@@ -74,6 +74,7 @@ import { makeGemScene } from './gemscene';
 import { GEMS } from '../story/gems';
 import { loading } from '../story/loading';
 import { makeLoadArt } from '../ui/loadart';
+import { stats } from '../story/stats';
 
 const FOG = '#0b0912';
 // O Vestíbulo (3 salas) abre o jogo; depois vêm a Entrada, a Lacuna e as salas antigas.
@@ -4368,6 +4369,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       dieCine = 0;
       titleDieHome();
     }
+    stats.event(g.intro ? 'novo-jogo' : 'continuou'); // (as estatísticas do Pedro, DESIGN.md §107)
     if (g.intro) {
       veil = 0;
       veilGo = false;
@@ -5025,6 +5027,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       saveIn = Math.min(saveIn, 0.25); // entrou numa sala: salva
       const pa = performance.now();
       diary.visitRoom(rooms[ri].name);
+      stats.room(rooms[ri].name); // (até onde as pessoas chegam; uma vez por sala neste aparelho)
       if (PROBE) pf.visit = performance.now() - pa;
       const pb = performance.now();
       applyActive();

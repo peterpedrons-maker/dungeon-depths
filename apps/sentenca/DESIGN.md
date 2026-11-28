@@ -2612,3 +2612,26 @@ mas mexe em como o puzzle acende cada lampião, então fica para uma conversa co
 
 Ganchos de teste (só em desenvolvimento): `__mdd.cull(false)` desliga o corte das vizinhas (para comparar) e `__mdd.drawn()` diz quais salas
 ativas estão sendo desenhadas.
+
+## 107. Quantas pessoas jogaram: as estatísticas (pedido do Pedro)
+
+Pedido: "ver quantas pessoas jogaram meu jogo sem precisar criar um sistema de conta". O GitHub não mostra visitas ao site publicado (o
+Insights → Traffic conta a página do código), então o jogo avisa um contador: o **GoatCounter** do Pedro, **https://sentenca.goatcounter.com**
+(conta dele; grátis para projeto pessoal, sem cookies, nada pessoal guardado, sem aviso de consentimento).
+
+- **O que conta** (`src/story/stats.ts`):
+  - **abriu o jogo**: uma visita por aba, com de onde veio (WhatsApp, Discord...), país, celular ou PC (o Novo jogo recarrega a página e não
+    conta de novo);
+  - **`novo-jogo`** (a cena de acordar começou) e **`continuou`** (voltou a um jogo salvo);
+  - **`sala-NN`**: a 1ª vez que o aparelho chega em cada sala. É o funil: mostra até onde as pessoas vão e em que sala param;
+  - **`fim-capitulo-1`**;
+  - **`idioma-pt`/`-en`/`-es`**: o idioma escolhido na 1ª tela.
+- **Onde não conta:** o servidor de desenvolvimento, qualquer endereço que não seja o publicado (github.io), os testes automáticos e o trailer
+  (`navigator.webdriver`). Offline também não (não há como avisar).
+- **`?stats=0`** desliga as estatísticas NAQUELE aparelho para sempre (o Pedro abre uma vez assim no celular e no PC para não contar a si
+  mesmo); `?stats=1` liga de novo.
+- É um pedido de imagem por evento ao `/count` do GoatCounter (o mesmo que o script dele faz), sem carregar script de fora. O service worker não
+  mexe em pedidos para outros sites, então nada fica preso em cache. Os nomes dos eventos só aparecem no painel: `stats.ts` fica fora do
+  `verify_i18n`.
+- Testado com o build de produção servindo o endereço publicado e o GoatCounter interceptado: abrir, idioma e jogo novo saem uma vez cada, com o
+  tamanho da tela; com `?stats=0` nada sai. Este ambiente não alcança o goatcounter.com: a 1ª visita de verdade aparece no painel do Pedro.

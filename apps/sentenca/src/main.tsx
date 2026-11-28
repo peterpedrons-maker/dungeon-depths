@@ -1,9 +1,11 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { stats } from './story/stats';
 import './index.css';
 import './ui/frames.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
+stats.view(); // abriu o jogo (as estatísticas do Pedro, DESIGN.md §107: só no jogo publicado)
 
 // PWA: registra o service worker (só no build) e entrega a ele a lista do que já carregou,
 // pra o jogo abrir offline mesmo na primeira visita.

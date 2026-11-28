@@ -13,6 +13,8 @@ const SKIP = [
   'scene/rooms/vitrine.ts', 'scene/rooms/fireRooms.ts', 'book/mapdemo.ts', 'story/lexicon.ts', 'story/lexicon.json', 'i18n.ts', 'lang.ts',
   // o teste de desempenho (?bench=1, DESIGN.md §102) é ferramenta de desenvolvimento: o relatório é para colar na conversa conosco
   'ui/Bench.tsx',
+  // as estatísticas (DESIGN.md §107): os nomes só aparecem no painel do Pedro, não no jogo
+  'story/stats.ts',
 ];
 const files = [];
 const walk = (d) => {
