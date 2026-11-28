@@ -75,6 +75,7 @@ import { GEMS } from '../story/gems';
 import { loading } from '../story/loading';
 import { makeLoadArt } from '../ui/loadart';
 import { stats } from '../story/stats';
+import { players } from '../story/players';
 
 const FOG = '#0b0912';
 // O Vestíbulo (3 salas) abre o jogo; depois vêm a Entrada, a Lacuna e as salas antigas.
@@ -4370,6 +4371,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       titleDieHome();
     }
     stats.event(g.intro ? 'novo-jogo' : 'continuou'); // (as estatísticas do Pedro, DESIGN.md §107)
+    if (g.intro) players.newGame(); // (os jogadores no Supabase, §108)
     if (g.intro) {
       veil = 0;
       veilGo = false;
@@ -5011,6 +5013,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       if (mode === 'load') loadBackTick(rdt);
     } else if (!paused) {
       playTime += dt;
+      players.tick(dt); // (o tempo jogando de verdade, para a tela de administrador, §108)
       saveIn -= dt;
       if (saveIn <= 0) saveGame(undefined, true);
       const dOpen = ui.diaryOpen();
@@ -5028,6 +5031,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       const pa = performance.now();
       diary.visitRoom(rooms[ri].name);
       stats.room(rooms[ri].name); // (até onde as pessoas chegam; uma vez por sala neste aparelho)
+      players.room(rooms[ri].name);
       if (PROBE) pf.visit = performance.now() - pa;
       const pb = performance.now();
       applyActive();

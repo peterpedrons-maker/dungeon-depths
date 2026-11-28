@@ -15,6 +15,8 @@ const SKIP = [
   'ui/Bench.tsx',
   // as estatísticas (DESIGN.md §107): os nomes só aparecem no painel do Pedro, não no jogo
   'story/stats.ts',
+  // a tela de administrador do Pedro (?admin=1, DESIGN.md §108) e a gravação dos jogadores: ferramentas dele, só em português
+  'ui/Admin.tsx', 'story/players.ts',
 ];
 const files = [];
 const walk = (d) => {

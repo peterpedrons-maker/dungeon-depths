@@ -2635,3 +2635,34 @@ Insights → Traffic conta a página do código), então o jogo avisa um contado
   `verify_i18n`.
 - Testado com o build de produção servindo o endereço publicado e o GoatCounter interceptado: abrir, idioma e jogo novo saem uma vez cada, com o
   tamanho da tela; com `?stats=0` nada sai. Este ambiente não alcança o goatcounter.com: a 1ª visita de verdade aparece no painel do Pedro.
+
+## 108. Quem jogou e até onde: os jogadores no Supabase e a tela de administrador (pedido do Pedro)
+
+Pedido: ver "como meus amigos jogaram, se eles chegaram lá mais longe, quanto tempo jogaram", sem conta para o jogador, sem ranking e sem
+mandar um link diferente para cada um. O GoatCounter (§107) só conta visitas soltas; para saber de cada aparelho, o jogo grava numa tabela do
+**Supabase do Pedro** (projeto `crmdmzgeeukzwyrvjpla`), e ele lê numa tela do próprio jogo.
+
+- **A tabela** (`tools/supabase/jogadores.sql`, o Pedro colou no SQL Editor; no repositório o e-mail dele fica como `SEU_EMAIL_AQUI`, o
+  repositório é público): uma linha por APARELHO, com a primeira e a última vez, o aparelho ("iPhone · Safari", "+ · app" quando instalado), o
+  idioma, a sala mais adiante (número e nome), quantas salas pisou, o tempo jogado de verdade (fora de menus, pausa e telas de carregamento),
+  as gemas, se terminou o capítulo, quantos jogos novos e quantas aberturas. Sem nome, sem e-mail: o aparelho ganha um número aleatório
+  guardado nele (`mdd-jogador`). Reconhecer os amigos é pelo aparelho e pelo horário (decisão do Pedro: nada de link por pessoa nem de nome).
+- **Quem pode o quê** (regras no banco, não no jogo): o jogo, com a chave PÚBLICA (`sb_publishable_…`, feita para ficar no código), só chama a
+  função `registrar`, que grava a linha daquele aparelho, só deixa os números crescerem (a sala mais longe nunca desce; o tempo e os
+  contadores somam) e limita tudo (lixo é ignorado). Ninguém lê nem apaga pela chave pública; ler, só o usuário com o e-mail do Pedro; o
+  projeto não aceita cadastro novo. Testado num PostgreSQL local que imita o Supabase e depois no projeto de verdade: gravar dá 204; ler,
+  apagar e se cadastrar sem login são recusados.
+- **No jogo** (`src/story/players.ts`): ao abrir (uma vez por aba), no jogo novo, a cada sala NOVA para o aparelho, a cada minuto jogado (o
+  tempo), ao terminar o capítulo e quando a página some (fechar, trocar de aba, bloquear o celular; `keepalive`). Mesmas regras das
+  estatísticas: só no jogo publicado, nunca em testes automáticos; `?stats=0` desliga no aparelho. Para testar de verdade,
+  `localStorage['mdd-stats-force'] = '1'` liga em qualquer lugar e marca o aparelho como "TESTE · …" (a tela de administrador esconde).
+  Nenhum erro de rede atrapalha o jogo; offline, o pedido só não chega.
+- **A tela de administrador**: `…/sentenca/?admin=1` (`src/ui/Admin.tsx`, `admin.css`), no lugar do jogo (o motor nem carrega). Login com o
+  usuário do Pedro no Supabase (fica lembrado no aparelho dele até "Sair"). Mostra:
+  - o resumo: aparelhos, quantos começaram a jogar, quantos terminaram, o tempo médio e o total, quem jogou nos últimos 7 dias;
+  - **até onde chegaram**: uma barra por sala, 1 a 24 com o nome, quantos aparelhos chegaram nela ou além, e quantos pararam ali. Onde a
+    barra cai, o pessoal travou: é o termômetro da dificuldade (§17);
+  - a tabela dos aparelhos, do mais recente ao mais antigo.
+  Ferramenta do Pedro, não do jogador: só em português (fora do `verify_i18n`, como o teste de desempenho). As linhas "TESTE" ficam escondidas.
+- O plano grátis do Supabase pausa o projeto depois de uma semana sem ninguém usar; enquanto houver gente jogando, fica ativo (se pausar, é
+  religar no painel). O ambiente das sessões de código ganhou o endereço do projeto na lista de sites liberados, para testar daqui.

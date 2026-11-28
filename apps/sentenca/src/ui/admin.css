@@ -1,0 +1,67 @@
+/* A TELA DE ADMINISTRADOR (?admin=1, ui/Admin.tsx, DESIGN.md §108): a fonte do jogo, fundo escuro, ouro nos títulos. Os tamanhos seguem os
+   múltiplos de 10px da fonte (a letra fica nítida). A página rola sozinha (o jogo trava a rolagem do html; aqui a caixa é que rola). */
+:root {
+  --adm-bg: #0b0912;
+  --adm-panel: #15111b;
+  --adm-line: #2a2233;
+  --adm-ink: #efe6d0;
+  --adm-dim: #a89c86;
+  --adm-gold: #ffd36b;
+  --adm-bar: #c08a32; /* (conferido contra o fundo escuro: faixa de luminosidade e contraste) */
+  --adm-err: #ff9a7a;
+}
+.adm { position: fixed; inset: 0; overflow: auto; background: var(--adm-bg); color: var(--adm-ink); font-size: 20px; line-height: 1.4;
+  padding: 16px; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
+.adm * { box-sizing: border-box; }
+.adm h1 { font-size: 30px; font-weight: normal; color: var(--adm-gold); margin: 0 0 6px; }
+.adm h2 { font-size: 20px; font-weight: normal; color: var(--adm-gold); margin: 0 0 4px; }
+.adm-dim { color: var(--adm-dim); font-size: 10px; margin: 0 0 12px; }
+.adm-err { color: var(--adm-err); font-size: 20px; margin: 8px 0; }
+.adm button { font: inherit; font-size: 20px; color: var(--adm-ink); background: var(--adm-panel); border: 2px solid var(--adm-line);
+  padding: 6px 14px; cursor: pointer; }
+.adm button:hover:not(:disabled), .adm button:focus-visible { border-color: var(--adm-gold); color: var(--adm-gold); outline: none; }
+.adm button:disabled { opacity: 0.6; cursor: default; }
+
+.adm-login { max-width: 420px; margin: 8vh auto 0; background: var(--adm-panel); border: 2px solid var(--adm-line); padding: 20px; display: flex;
+  flex-direction: column; gap: 12px; }
+.adm-login label { display: flex; flex-direction: column; gap: 4px; font-size: 20px; color: var(--adm-dim); }
+.adm-login input { font: inherit; font-size: 20px; color: var(--adm-ink); background: var(--adm-bg); border: 2px solid var(--adm-line); padding: 6px 8px; }
+.adm-login input:focus { border-color: var(--adm-gold); outline: none; }
+
+.adm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.adm-actions { display: flex; gap: 8px; }
+
+/* o resumo: números grandes, a explicação embaixo */
+.adm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 8px 0 20px; }
+.adm-tile { background: var(--adm-panel); border: 2px solid var(--adm-line); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.adm-tile b { font-size: 30px; font-weight: normal; color: var(--adm-ink); white-space: nowrap; }
+.adm-tile span { font-size: 10px; color: var(--adm-dim); }
+
+.adm-sec { margin-bottom: 24px; }
+
+/* o funil: uma barra por sala, do zero, com o número na ponta */
+.adm-funnel { display: flex; flex-direction: column; gap: 2px; max-width: 980px; }
+.adm-frow { display: grid; grid-template-columns: minmax(120px, 300px) 1fr; align-items: center; gap: 10px; min-height: 22px; }
+.adm-frow:hover .adm-flabel { color: var(--adm-gold); }
+.adm-flabel { font-size: 10px; color: var(--adm-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-flabel em { font-style: normal; color: var(--adm-dim); }
+.adm-ftrack { position: relative; display: flex; align-items: center; gap: 8px; height: 20px; border-left: 1px solid var(--adm-line); }
+.adm-ftrack i { display: block; height: 14px; background: var(--adm-bar); border-radius: 0 4px 4px 0; min-width: 0; }
+.adm-ftrack b { font-weight: normal; font-size: 10px; color: var(--adm-ink); white-space: nowrap; }
+.adm-ftrack small { font-size: 10px; color: var(--adm-dim); }
+
+/* a tabela: rola de lado no celular, a página não */
+.adm-scroll { overflow-x: auto; border: 2px solid var(--adm-line); background: var(--adm-panel); }
+.adm-table { border-collapse: collapse; font-size: 10px; min-width: 760px; width: 100%; }
+.adm-table th { text-align: left; font-weight: normal; color: var(--adm-gold); padding: 6px 8px; border-bottom: 2px solid var(--adm-line); white-space: nowrap; }
+.adm-table td { padding: 5px 8px; border-bottom: 1px solid var(--adm-line); white-space: nowrap; }
+.adm-table tr:hover td { background: #1d1725; }
+.adm-table .adm-dim { margin: 0; }
+
+@media (max-width: 520px) {
+  .adm { font-size: 20px; padding: 12px; }
+  .adm h1 { font-size: 20px; }
+  .adm-frow { grid-template-columns: 110px 1fr; }
+  .adm-tiles { grid-template-columns: repeat(2, 1fr); }
+  .adm-tile b { font-size: 20px; }
+}

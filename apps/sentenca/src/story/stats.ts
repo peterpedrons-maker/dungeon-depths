@@ -10,8 +10,10 @@ const ENDPOINT = 'https://sentenca.goatcounter.com/count';
 const OFF_KEY = 'mdd-stats-off';
 const SEEN_KEY = 'mdd-stats-salas-v1';
 
-const on = (() => {
+// (testes: localStorage['mdd-stats-force'] = '1' liga mesmo fora do jogo publicado, para conferir a gravação de verdade)
+export const statsOn = (() => {
   try {
+    if (localStorage.getItem('mdd-stats-force') === '1') return true;
     if (import.meta.env.DEV) return false;
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
     const q = new URLSearchParams(location.search).get('stats');
@@ -26,7 +28,7 @@ const on = (() => {
 })();
 
 const send = (path: string, title: string, event: boolean) => {
-  if (!on) return;
+  if (!statsOn) return;
   try {
     const q = new URLSearchParams({
       p: path,
@@ -57,7 +59,7 @@ export type StatEvent = keyof typeof EVENTS;
 export const stats = {
   // abriu o jogo (uma visita, com a origem: WhatsApp, Discord...). Uma vez por aba: o Novo jogo recarrega a página e não conta de novo
   view() {
-    if (!on) return;
+    if (!statsOn) return;
     try {
       if (sessionStorage.getItem('mdd-stats-view')) return;
       sessionStorage.setItem('mdd-stats-view', '1');
@@ -71,7 +73,7 @@ export const stats = {
   },
   // chegou numa sala pela 1ª vez NESTE aparelho (o funil: até onde as pessoas chegam). `name` = "Sala N · Nome"
   room(name: string) {
-    if (!on) return;
+    if (!statsOn) return;
     try {
       const seen: string[] = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
       if (seen.includes(name)) return;

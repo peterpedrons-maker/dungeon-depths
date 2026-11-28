@@ -1,11 +1,18 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { stats } from './story/stats';
+import { players } from './story/players';
+import { Admin } from './ui/Admin';
 import './index.css';
 import './ui/frames.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
-stats.view(); // abriu o jogo (as estatísticas do Pedro, DESIGN.md §107: só no jogo publicado)
+// ?admin=1: a TELA DE ADMINISTRADOR do Pedro (ui/Admin.tsx, DESIGN.md §108) no lugar do jogo; nada de motor, nada contado
+const ADMIN = new URLSearchParams(location.search).has('admin');
+createRoot(document.getElementById('root')!).render(ADMIN ? <Admin /> : <App />);
+if (!ADMIN) {
+  stats.view(); // abriu o jogo (as estatísticas do Pedro, DESIGN.md §107: só no jogo publicado)
+  players.session(); // (e a linha deste aparelho no Supabase, §108)
+}
 
 // PWA: registra o service worker (só no build) e entrega a ele a lista do que já carregou,
 // pra o jogo abrir offline mesmo na primeira visita.

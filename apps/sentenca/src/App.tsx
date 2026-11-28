@@ -26,6 +26,7 @@ import { config, configStore, keyName } from './story/config';
 import type { IconName } from './ui/PixelIcon';
 import { T, tx, useLang } from './i18n';
 import { stats } from './story/stats';
+import { players } from './story/players';
 
 // o ícone de cada aviso de ação (pelo verbo do texto)
 // (o aviso já chega no idioma escolhido: os verbos dos três idiomas)
@@ -301,7 +302,10 @@ export default function App() {
         captionTimer.current = window.setTimeout(() => setCaption(null), 3800);
       },
       onComplete: (c) => {
-        if (!completeRef.current) stats.event('fim-capitulo-1');
+        if (!completeRef.current) {
+          stats.event('fim-capitulo-1');
+          players.done();
+        }
         completeRef.current = true;
         setComplete(c);
       },
