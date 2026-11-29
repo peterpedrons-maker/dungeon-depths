@@ -121,7 +121,8 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   cabeça por código; `?escrivao=antigo` volta ao de código; prévia `?vitrine=escrivao`; `?intro=poco` testa a cena do poço. **A roupa tem
   peso** (`DESIGN.md` §113): ossos de pano no arquivo (`tools/escrivao_pano.py`) simulados no jogo como molas (`src/scene/scribeCloth.ts`): a
   barra, a capa, a ponta do capuz, a estola e as mangas balançam e PENDEM (debruçado, a túnica cai na vertical), as pernas, o tronco e a mureta
-  empurram o pano, lá fora venta; `?pano=0` desliga, `preview-pano.html` testa; a **chave** do cinto é um objeto à parte, escondido até o
+  empurram o pano, as correntes vizinhas se seguram (o pano anda como uma peça só), a manga e a luva encostam no corpo em vez de
+  entrar nele (empurradas na placa de vídeo), lá fora venta; `?pano=0` desliga, `preview-pano.html` testa; a **chave** do cinto é um objeto à parte, escondido até o
   capítulo 4 (`setKey`). **Ícones** 16/24 pixel a pixel (`tools/build_icons.py` → `src/ui/icons.ts`) sem as formas que são
   palavras (pausa = ampulheta; nada de X, +, setas retas, duas barras, losango); aviso de ação = tecla de pedra + ícone + texto. **Logo** pixel
   «SENTENÇA» com o triângulo ACENDER (`tools/build_logo.py` → `src/ui/logo.ts`) e o ícone do app, que é o dado 2D da tela de carregamento, de rosto para quem vê (`tools/build_app_icon.mjs`, `DESIGN.md` §90).

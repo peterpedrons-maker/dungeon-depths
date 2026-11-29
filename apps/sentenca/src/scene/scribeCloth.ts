@@ -7,7 +7,13 @@
 // de volta para onde a animação a deixaria, com gravidade e atrito do ar), simulada no mundo: quando o Escrivão anda, a barra fica para trás e
 // balança a cada passo; quando ele para, o pano ainda vai um pouco e assenta; quando ele se debruça, a capa e a estola pendem; com o braço
 // erguido, a boca da manga cai. E nada atravessa nada: as pernas, o tronco e os braços são cápsulas que EMPURRAM o pano (a perna que vai à
-// frente leva a barra junto; a manga não entra no casaco), e a mureta à frente (`pose.press`) achata a barra em vez de deixá-la atravessar.
+// frente leva a barra junto; a manga não entra no casaco), a mureta à frente (`pose.press`) achata a barra em vez de deixá-la atravessar, e o
+// chão a segura. As correntes da mesma roda (as 8 da barra, as 8 da capa) se seguram umas às outras: o pano anda como uma peça só, sem abrir
+// fendas entre elas nem embolar.
+//
+// A MANGA ENCOSTA NO CORPO (`bodyPush`): além disso, cada ponto da manga e da luva é empurrado para fora do volume do corpo (o tronco e o sino
+// da túnica, que pende na vertical) na placa de vídeo, depois do esqueleto (`scribeRig.ts`): com o braço junto do corpo, a manga se achata
+// contra a roupa em vez de entrar nela.
 import * as THREE from 'three';
 
 interface Params {
@@ -21,9 +27,10 @@ interface Params {
 // (por família de corrente: o nome do osso é pano_<família><n>_<k>)
 const PARAMS: Record<string, Params> = {
   // (a barra pende: quando ele se debruça, o quadril inclina mas o pano cai na vertical, em vez de inclinar junto como uma tábua)
-  saia: { k: 26, damp: 0.08, grav: 0.5, hang: 0.85, r: 0.035, cols: ['coxaL', 'coxaR', 'canelaL', 'canelaR'] },
-  estola: { k: 14, damp: 0.05, grav: 0.7, hang: 0.95, r: 0.11, cols: ['coxaL', 'coxaR', 'canelaL', 'canelaR'] },
-  capa: { k: 90, damp: 0.12, grav: 0.4, hang: 0.4, r: 0.04, cols: ['bracoL', 'bracoR'] },
+  // (pano pesado: balança devagar e assenta logo, sem tremer)
+  saia: { k: 20, damp: 0.11, grav: 0.55, hang: 0.85, r: 0.035, cols: ['coxaL', 'coxaR', 'canelaL', 'canelaR'] },
+  estola: { k: 18, damp: 0.08, grav: 0.7, hang: 0.95, r: 0.07, cols: ['coxaL', 'coxaR', 'canelaL', 'canelaR'] },
+  capa: { k: 70, damp: 0.12, grav: 0.4, hang: 0.4, r: 0.04, cols: ['bracoL', 'bracoR'] },
   capuz: { k: 38, damp: 0.08, grav: 0.4, hang: 0, r: 0.02, cols: [] },
   manga: { k: 45, damp: 0.1, grav: 0.7, hang: 0, r: 0.07, cols: ['tronco', 'coxaL', 'coxaR'] },
   chave: { k: 3, damp: 0.035, grav: 1, hang: 1, r: 0.03, cols: ['coxaR', 'canelaR'] },
@@ -41,6 +48,10 @@ const CAPSULES: Record<string, { a: [string, [number, number, number] | null]; b
 };
 const H = 1 / 60;
 const G = 9.8;
+const RING_STIFF = 0.6; // o quanto as correntes vizinhas se seguram (0 = soltas, 1 = presas)
+// O CORPO para a manga encostar (coordenadas do modelo, na pose de ligação): o tronco do meio da cintura ao peito, e o sino da túnica da cintura
+// para baixo, em pé (ela pende na vertical); raios um pouco menores que a roupa, para a manga encostar nela e não flutuar longe
+export const BODY = { waist: [0, 1.0, 0] as [number, number, number], chest: [0, 1.3, 0] as [number, number, number], rTorso: 0.27, r0: 0.28, slope: 0.19 };
 
 interface Joint {
   bone: THREE.Bone;
@@ -54,6 +65,10 @@ interface Joint {
   hangDir: THREE.Vector3; // a direção de repouso na pose de ligação, no espaço do modelo (de pé)
   len: number;
   cols: Capsule[];
+  depth: number;
+  ring: string | null; // a roda de correntes (as 8 da barra no mesmo nível, as 8 da capa), e a posição nela
+  ringIx: number;
+  target: THREE.Vector3; // a ponta de repouso deste quadro
 }
 interface Capsule {
   a: THREE.Object3D;
@@ -80,6 +95,11 @@ export class ClothSim {
   private lastRoot = new THREE.Vector3();
   private caps: Capsule[] = [];
   private model: THREE.Object3D;
+  private levels: { joints: Joint[]; rings: Joint[][] }[] = [];
+  private waistB: THREE.Bone | null = null;
+  private waistL = new THREE.Vector3();
+  private chestB: THREE.Bone | null = null;
+  private chestL = new THREE.Vector3();
   wind = 0; // brisa (lugares abertos): 0 a 1
 
   // `bones`: os ossos pelo nome (sem "mixamorig"); chamar com o esqueleto na pose de ligação (antes da primeira animação)
@@ -101,6 +121,14 @@ export class ClothSim {
       capByName[n] = { a: ba, al: local(ba, c.a[1]), b: bb, bl: local(bb, c.b[1]), r: c.r, wa: new THREE.Vector3(), wb: new THREE.Vector3() };
     }
     this.caps = Object.values(capByName);
+    // o corpo para a manga encostar: pontos presos ao quadril e ao peito
+    const toLocal = (bone: THREE.Bone, p: [number, number, number]) => new THREE.Vector3(...p).applyMatrix4(root.matrixWorld).applyMatrix4(inv.copy(bone.matrixWorld).invert());
+    if (bones.Hips && bones.Spine2) {
+      this.waistB = bones.Hips;
+      this.waistL = toLocal(bones.Hips, BODY.waist);
+      this.chestB = bones.Spine2;
+      this.chestL = toLocal(bones.Spine2, BODY.chest);
+    }
     const names = Object.keys(bones).filter((n) => /^pano_.+_\d+$/.test(n));
     const depth = (o: THREE.Object3D) => {
       let d = 0;
@@ -113,6 +141,7 @@ export class ClothSim {
       if (!m) continue;
       const p = PARAMS[m[1]] ?? PARAMS.saia;
       const k = +m[3];
+      const inRing = (m[1] === 'saia' || m[1] === 'capa') && m[2] !== undefined && /^\d+$/.test(m[2]);
       const pre = n.slice(0, n.lastIndexOf('_'));
       const tailBone = bones[`${pre}_${k + 1}`] ?? bones[`${pre}_fim`];
       const bone = bones[n];
@@ -129,10 +158,32 @@ export class ClothSim {
         hangDir: tailBone.position.clone().normalize().applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(rootQi),
         len: 0,
         cols: p.cols.map((c) => capByName[c]).filter((c) => c),
+        depth: depth(bone),
+        ring: inRing ? `${m[1]}_${k}` : null,
+        ringIx: inRing ? +m[2] : 0,
+        target: new THREE.Vector3(),
       });
     }
-    // os pais antes dos filhos
-    this.joints.sort((x, y) => depth(x.bone) - depth(y.bone));
+    // os pais antes dos filhos; cada nível de profundidade anda junto (para as rodas se segurarem)
+    this.joints.sort((x, y) => x.depth - y.depth);
+    for (const j of this.joints) {
+      let L = this.levels[this.levels.length - 1];
+      if (!L || L.joints[0].depth !== j.depth) this.levels.push((L = { joints: [], rings: [] }));
+      L.joints.push(j);
+    }
+    for (const L of this.levels) {
+      const by: Record<string, Joint[]> = {};
+      for (const j of L.joints) if (j.ring) (by[j.ring] ??= []).push(j);
+      L.rings = Object.values(by).map((r) => r.sort((a, b) => a.ringIx - b.ringIx));
+    }
+  }
+
+  // o corpo, neste quadro (mundo): a cintura, o peito e os raios, para a manga encostar
+  body(out: { waist: THREE.Vector3; chest: THREE.Vector3 }) {
+    if (!this.waistB || !this.chestB) return false;
+    out.waist.copy(this.waistL).applyMatrix4(this.waistB.matrixWorld);
+    out.chest.copy(this.chestL).applyMatrix4(this.chestB.matrixWorld);
+    return true;
   }
 
   reset() {
@@ -170,42 +221,64 @@ export class ClothSim {
     this.fresh = false;
     const modelQ = this.model.getWorldQuaternion(new THREE.Quaternion());
     const hang = new THREE.Vector3();
-    for (const j of this.joints) {
-      const parent = j.bone.parent!;
-      // a cabeça do osso e a ponta de repouso (onde a animação a deixaria)
-      j.bone.quaternion.copy(j.restQ);
-      j.bone.updateMatrixWorld(false);
-      j.bone.getWorldPosition(j.head);
-      parent.getWorldQuaternion(_q).multiply(j.restQ);
-      j.len = j.tailLocal.length() * j.bone.getWorldScale(_v2).x;
-      j.restDir.copy(j.tailLocal).normalize().applyQuaternion(_q);
-      // a ponta de repouso: para onde o corpo a leva, misturado com o pano pendendo de pé (`hang`)
-      hang.copy(j.hangDir).applyQuaternion(modelQ).multiplyScalar(j.p.hang).addScaledVector(j.restDir, 1 - j.p.hang).normalize();
-      _v.copy(j.head).addScaledVector(hang, j.len);
-      if (fresh) {
-        j.tail.copy(_v);
-        j.prev.copy(_v);
+    for (const L of this.levels) {
+      for (const j of L.joints) {
+        const parent = j.bone.parent!;
+        // a cabeça do osso e a ponta de repouso (onde a animação a deixaria)
+        j.bone.quaternion.copy(j.restQ);
+        j.bone.updateMatrixWorld(false);
+        j.bone.getWorldPosition(j.head);
+        parent.getWorldQuaternion(_q).multiply(j.restQ);
+        j.len = j.tailLocal.length() * j.bone.getWorldScale(_v2).x;
+        j.restDir.copy(j.tailLocal).normalize().applyQuaternion(_q);
+        // a ponta de repouso: para onde o corpo a leva, misturado com o pano pendendo de pé (`hang`)
+        hang.copy(j.hangDir).applyQuaternion(modelQ).multiplyScalar(j.p.hang).addScaledVector(j.restDir, 1 - j.p.hang).normalize();
+        j.target.copy(j.head).addScaledVector(hang, j.len);
+        if (fresh) {
+          j.tail.copy(j.target);
+          j.prev.copy(j.target);
+        }
       }
       for (let i = 0; i < n; i++) {
-        // inércia + mola para o repouso + gravidade (+ brisa)
-        _v2.subVectors(j.tail, j.prev).multiplyScalar(1 - j.p.damp);
-        j.prev.copy(j.tail);
-        this.spring.subVectors(_v, j.tail);
-        j.tail.add(_v2).addScaledVector(this.spring, j.p.k * H * H).addScaledVector(DOWN, G * j.p.grav * sc * H * H);
-        if (this.wind > 0) {
-          const w = this.wind * (0.6 + 0.4 * Math.sin(t * 1.7 + j.head.y * 3) * Math.sin(t * 0.63)) * 2.2 * sc * H * H;
-          j.tail.x += w * 0.8;
-          j.tail.z += w * 0.5;
+        for (const j of L.joints) {
+          // inércia + mola para o repouso + gravidade (+ brisa)
+          _v2.subVectors(j.tail, j.prev).multiplyScalar(1 - j.p.damp);
+          j.prev.copy(j.tail);
+          this.spring.subVectors(j.target, j.tail);
+          j.tail.add(_v2).addScaledVector(this.spring, j.p.k * H * H).addScaledVector(DOWN, G * j.p.grav * sc * H * H);
+          if (this.wind > 0) {
+            const w = this.wind * (0.6 + 0.4 * Math.sin(t * 1.7 + j.head.y * 3) * Math.sin(t * 0.63)) * 2.2 * sc * H * H;
+            j.tail.x += w * 0.8;
+            j.tail.z += w * 0.5;
+          }
         }
-        this.constrain(j, sc, press);
+        // as vizinhas da mesma roda se seguram (a distância entre as pontas volta para a de repouso)
+        for (const R of L.rings) {
+          for (let it = 0; it < 2; it++)
+            for (let a = 0; a < R.length; a++) {
+              const A = R[a];
+              const B = R[(a + 1) % R.length];
+              const d0 = A.target.distanceTo(B.target);
+              _v2.subVectors(B.tail, A.tail);
+              const d = _v2.length();
+              if (d < 1e-6) continue;
+              const c = ((d - d0) / d) * 0.5 * RING_STIFF;
+              A.tail.addScaledVector(_v2, c);
+              B.tail.addScaledVector(_v2, -c);
+            }
+        }
+        for (const j of L.joints) this.constrain(j, sc, press);
       }
-      // o osso aponta para a ponta simulada
-      _v2.subVectors(j.tail, j.head).normalize();
-      _q2.setFromUnitVectors(j.restDir, _v2);
-      parent.getWorldQuaternion(_q);
-      const world = _q2.multiply(_q.clone().multiply(j.restQ));
-      j.bone.quaternion.copy(_q.invert().multiply(world));
-      j.bone.updateMatrixWorld(true);
+      for (const j of L.joints) {
+        // o osso aponta para a ponta simulada
+        const parent = j.bone.parent!;
+        _v2.subVectors(j.tail, j.head).normalize();
+        _q2.setFromUnitVectors(j.restDir, _v2);
+        parent.getWorldQuaternion(_q);
+        const world = _q2.multiply(_q.clone().multiply(j.restQ));
+        j.bone.quaternion.copy(_q.invert().multiply(world));
+        j.bone.updateMatrixWorld(true);
+      }
     }
   }
 
@@ -225,15 +298,18 @@ export class ClothSim {
         const dist = off.length();
         if (dist < r && dist > 1e-6) j.tail.addScaledVector(off, (r - dist) / dist);
       }
-      // a mureta à frente: abaixo de 0,9 m o pano se achata contra ela
-      if (press !== undefined) {
-        const lp = _v2.copy(j.tail).applyMatrix4(this.inv);
-        const lim = press - j.p.r;
-        if (lp.y < 0.9 && lp.z > lim) {
-          lp.z = lim;
-          j.tail.copy(lp.applyMatrix4(this.gm));
-        }
+      // a mureta à frente (abaixo de 0,9 m o pano se achata contra ela) e o chão (a barra não entra nele)
+      const lp = _v2.copy(j.tail).applyMatrix4(this.inv);
+      let moved = false;
+      if (press !== undefined && lp.y < 0.9 && lp.z > press - j.p.r) {
+        lp.z = press - j.p.r;
+        moved = true;
       }
+      if (lp.y < 0.015) {
+        lp.y = 0.015;
+        moved = true;
+      }
+      if (moved) j.tail.copy(lp.applyMatrix4(this.gm));
     }
   }
 }

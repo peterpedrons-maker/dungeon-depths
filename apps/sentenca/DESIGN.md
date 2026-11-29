@@ -2754,6 +2754,15 @@ ao braço, e a mão e a boca da manga entravam no casaco ao andar). O modelo con
   manto, porque os ossos do Mixamo ficam na frente do corpo, e as coxas empurram a manga; os braços empurram a capa); a mureta do poço (`press`)
   achata a barra abaixo de 0,9 m. E, andando, os pulsos ficam a 35 cm do meio do corpo (eram 28: a mão e a manga entravam no casaco).
 - **Lá fora venta:** o Escrivão da abertura (`topScribe`) tem brisa (`wind: 0.7`), e a roupa mexe mesmo com ele parado.
+- **A manga encosta no corpo** (2ª rodada, pedido do Pedro: "o pano da mão atravessa o corpo"). Empurrar só a ponta da mola não bastava: a boca
+  do sino é larga e a borda de dentro dela entrava no casaco. Agora, na placa de vídeo, depois do esqueleto, cada ponto da manga e da luva (o que
+  vai com o antebraço, a mão e a mola da manga; o braço de cima pela metade) que cairia dentro do corpo é levado para a superfície dele: o tronco
+  (da cintura ao peito, inclina com a coluna) e o sino da túnica (em pé, da cintura para baixo, abrindo como a túnica, porque ela pende na
+  vertical). A manga se achata contra a roupa em vez de entrar nela. Quando a mão vai buscar o dado dentro do manto, o empurrão se desliga aos
+  poucos (`scribeRig.ts`, `aPush` e `bodyPush`; as medidas em `BODY`, `scribeCloth.ts`).
+- **O pano anda como uma peça só:** as 8 correntes da barra (em cada altura) e as 8 da capa se seguram às vizinhas (a distância entre as pontas
+  volta para a de repouso, `RING_STIFF`), sem abrir fendas nem embolar; a barra ficou mais pesada (balança mais devagar e assenta sem tremer), a
+  estola não voa mais de lado, e o chão segura a barra.
 - **A chave** (`HISTORIA.md`: não aparece antes do capítulo 4) saiu do cinto: é um objeto à parte no arquivo ("Chave", no pêndulo), escondido;
   `setKey(true)` a mostra quando for a hora. O Escrivão de código (`scribe.ts`, o sentado da Galeria e da Biblioteca) também a esconde.
 - **Testes:** `preview-pano.html` (ferramenta, fora do build) anda, para, se debruça numa mureta e ergue o braço, filmado de lado e de frente;
