@@ -53,6 +53,7 @@ import { buildTribunal } from './rooms/tribunal';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
 import { buildCap2Estilo } from './rooms/cap2estilo';
+import { buildPassagemEstilo } from './rooms/passagemEstilo';
 import { PALETTES } from './palettes';
 import type { SketchKind } from './sketch';
 import { DieLife, type LifeTarget } from './dielife';
@@ -91,7 +92,9 @@ const BENCH = new URLSearchParams(location.search).has('bench');
 // (som) `?quarto=N`: o ambiente do capítulo N em qualquer sala, para ouvir antes de as salas existirem (docs/cap2/som.md)
 const QUARTO = Number(new URLSearchParams(location.search).get('quarto')) || 0;
 // (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
-const BUILDERS: RoomBuilder[] = VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
+// (?vitrine=passagem: a SALA DE EXEMPLO das passagens que esperam, rooms/passagemEstilo.ts; docs/passagens/arte.md)
+const VIT = new URLSearchParams(location.search).get('vitrine');
+const BUILDERS: RoomBuilder[] = VITRINE ? [VIT === 'cap2' ? buildCap2Estilo : VIT === 'passagem' ? buildPassagemEstilo : buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
 // o mundo montado pela PLANTA NOVA do capítulo 1 (DESIGN.md §73; plan.ts), o padrão: cada sala no seu lugar e com o seu giro, ligadas por
 // corredores com curvas. ?planta=0: a fila antiga (para comparar).
 function MAIN_BUILDERS(): RoomBuilder[] {
