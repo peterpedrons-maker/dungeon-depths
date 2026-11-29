@@ -81,6 +81,18 @@ check(!!nichoAberto.goal, 'se o cesto B se visse da ilha, nem o IGUAL faria falt
   const c = MEC.B.cesto;
   check(c + DADO > l && l > c, `a laje B sobe com o dado (${c}+${DADO} > ${l}) e cai sem ele (${l} > ${c}): o erro mostra o porquê`);
 }
+// ── O SEGREDO DA FOLHA p19 (camada 1 a 2): descer no poço A em cima da laje ──
+// No fundo do poço A, embaixo da borda da entrada (não se vê de cima; só o reflexo de uma luz na água do fundo), um nicho com a folha p19 («Pisei
+// numa placa e nada. Pus o dado e ela desceu.») e uma escadinha de serviço que sobe até uma grade na parede da entrada, que só abre por dentro.
+// Como se desce: com a laje A em cima (o IGUAL a segura), o jogador PISA nela (a Casa não pesa gente: nada acontece) e posiciona o dado aos pés:
+// laje 2 + dado 2 > cesto 2, ela desce com ele até o fundo. Recolhido o dado, ela fica lá (IGUAL). Sai-se pela escadinha.
+{
+  const desce = (lajeUp, jogadorNaLaje, dadoNaLaje) => lajeUp && jogadorNaLaje && MEC.A.laje + (dadoNaLaje ? DADO : 0) > MEC.A.cesto;
+  check(!desce(true, true, false), 'p19: o jogador em cima da laje A não a faz descer (pisar não pesa)');
+  check(desce(true, true, true), 'p19: o dado aos pés dele faz a laje descer com ele até o nicho do fundo (2 + 2 > 2)');
+  check(MEC.A.laje === MEC.A.cesto, 'p19: recolhido o dado, a laje fica no fundo (IGUAL); a escadinha de serviço devolve o jogador à entrada e a sala volta ao começo');
+  check(MEC.B.laje > MEC.B.cesto, 'p19: na laje B o mesmo gesto também desce (e ela fica no fundo, porque pende); o poço B também tem a escadinha, para ninguém ficar preso, mas não tem nicho');
+}
 console.log(`  estados alcançáveis: ${r.reach.size} (lugares do dado: ${Object.values(ALCANCE).flat().length}); testar à toa custa pouco,`);
 console.log('  mas sem notar o IGUAL do A o jogador fica preso no «um de cada vez» (o B sempre cai quando o dado sai)');
 console.log(fail ? '\nFALHOU' : '\nOK: O Contrapeso tem saída, o IGUAL é necessário e a ordem se deduz pelas pedras à vista.');

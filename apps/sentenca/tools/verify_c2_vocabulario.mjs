@@ -1,0 +1,82 @@
+// Verifica o ENSINO DA LÍNGUA no capítulo 2 (docs/cap2/puzzles.md), continuando o capítulo 1: lê a lista CAP1 de tools/verify_vocabulario.mjs
+// (sem copiá-la) e soma as salas do capítulo 2, com a mesma regra: toda palavra que um puzzle EXIGE tem de ser ensinada na própria sala por um
+// canal forte, ou ter aparecido antes pelo menos 2 vezes, uma delas por canal forte. Canais fortes: efeito, demo, rotulo, figura, dado, deducao,
+// pergunta. Fracos: frase, diario, fala. Uso: node tools/verify_c2_vocabulario.mjs
+// (Quando as salas entrarem no jogo, este bloco passa para o verify_vocabulario.mjs, como pede o enigmista.md.)
+import { readFileSync } from 'node:fs';
+const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
+const IDS = new Set((Array.isArray(LEX) ? LEX : Object.values(LEX)).map((w) => w.id));
+const FORTES = new Set(['efeito', 'demo', 'rotulo', 'figura', 'dado', 'deducao', 'pergunta']);
+const m = (canal, ...ws) => ws.map((w) => ({ w, canal }));
+const src = readFileSync(new URL('./verify_vocabulario.mjs', import.meta.url), 'utf8');
+const a = src.indexOf('const CAP1 = [');
+const b = src.indexOf('];', a);
+const CAP1 = new Function('m', `return ${src.slice(a + 'const CAP1 = '.length, b + 1)};`)(m);
+// o altar do Tribunal (DESIGN.md §77, §111): a linha 1 em giz e o IGUAL que acende com a face nova; a placa da porta («PLACA», o dado)
+const FIM_CAP1 = { sala: 'Tribunal · o altar e a placa', mostra: [...m('efeito', 'igual'), ...m('fala', 'placa'), ...m('frase', 'voce', 'acender', 'casa', 'boato')], exige: [] };
+const NUM = (...n) => n.map((x) => `n${x}`);
+const CAP2 = [
+  // s1: a frase da porta acende palavra por palavra com o efeito (PLACA ao afundar, ABRIR com a grade subindo, PORTA com ela em cima)
+  { sala: 's1 A Placa', mostra: [...m('efeito', 'placa', 'abrir', 'porta'), ...m('frase', 'conf')], exige: [] },
+  // s2: MAIS no prato que desce, MENOS no que sobe, IGUAL no poste com a balança no meio; DOIS e PEQUENO acendem com dois pequenos do outro lado
+  { sala: 's2 Os Quatro Pratos', mostra: [...m('efeito', 'mais', 'menos', 'igual', 'n2', 'pequeno'), ...m('frase', 'conf')], exige: ['igual', 'n2', 'pequeno'] },
+  // s3: o IGUAL talhado na roda do A acende quando a laje fica onde o dado a deixou
+  { sala: 's3 O Contrapeso', mostra: [...m('efeito', 'igual'), ...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
+  // s4 (respiro 1): o achado de E (relevo: dois braseiros acesos com E entre eles; embaixo, um aceso e um apagado, sem E) e a folha p20
+  { sala: 's4 A Casa das Máquinas (respiro 1)', mostra: [...m('figura', 'e', 'brasa'), ...m('diario', 'dado')], exige: [] },
+  // s5: as pedras penduradas têm PEDRA talhado (o achado de PEDRA, pedido pelo narrador para a s12); copiar DOIS, TRÊS e CINCO
+  { sala: 's5 A Lousa de Pedra', mostra: [...m('rotulo', 'pedra'), ...m('figura', ...NUM(2, 3, 5)), ...m('frase', 'acender', 'n1', 'n2')], exige: ['acender', 'n1', 'n2'] },
+  { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
+  // s7: o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois estão acesos): efeito de E e da lei
+  { sala: 's7 A Placa que Julga', mostra: [...m('efeito', 'e'), ...m('frase', 'acender', 'n3', 'brasa', 'placa', 'conf', 'boato', 'grande', 'n1', 'n2', 'igual', 'verdade')], exige: ['acender', 'n3', 'brasa', 'placa', 'conf', 'boato', 'grande', 'e', 'n1', 'n2', 'igual', 'verdade'] },
+  { sala: 's8 As Pontes Levadiças', mostra: [...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
+  // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos
+  // dois pratos de cada pedestal, e a frase do lintel «NOME IGUAL COISA CONFIRMADO» com os pedestais em equilíbrio embaixo (demonstração)
+  { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },
+  // s10: a tábua mais velha (o achado de CRIME); as tábuas com a linha 1 + CONFIRMADO; a tábua lisa que o giz lê
+  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'mentir', 'n1', 'n2', 'n3', 'n4', 'e', 'grande', 'pequeno', 'boato', 'igual', 'verdade', 'placa')], exige: ['acender', 'n3', 'brasa', 'placa', 'conf', 'boato', 'e', 'grande', 'pequeno', 'n1', 'n2', 'n4', 'igual', 'verdade'] },
+  // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24
+  { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
+  // s12: PEGAR acende e a Casa ergue as pedras com esses nomes (efeito); os números talhados nas pedras (rótulo)
+  { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'e', 'conf', 'acender', 'n1')], exige: ['pegar', 'pedra', 'e', 'conf', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'igual'] },
+  // s13: o mural da balança com o dado no prato e o glifo JULGAR (o poste e o travessão): o achado de JULGAR (textos.md §4 o punha na s18)
+  { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('frase', 'acender', 'n2')], exige: ['acender', 'n2'] },
+  // s14: a demonstração «COLOCAR UM PEQUENO CONFIRMADO» com brasa no soquete, sobre um prato vazio (cai um pequeno: COLOCAR e a quantidade)
+  { sala: 's14 O Móbile', mostra: [...m('demo', 'colocar', 'n1', 'pequeno'), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'todos', 'conf')], exige: ['colocar', 'pequeno', 'n1', 'n2', 'n3', 'igual', 'todos', 'conf'] },
+  { sala: 's15 A Balança que Fala', mostra: [...m('pergunta', 'pena'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'acender', 'n2', 'grande', 'pequeno', 'e', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n2', 'n3', 'grande', 'pequeno', 'e', 'conf', ...NUM(1, 4)] },
+  { sala: 's16 O Fio Pesado', mostra: [...m('figura', 'escrever'), ...m('frase', 'acender', 'n2')], exige: ['acender', 'n2'] },
+  { sala: 's17 O Ensaio', mostra: [...m('pergunta', 'esperar'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('frase', 'n1', 'n5', 'boato', 'verdade', 'igual', 'e', 'pequeno', 'grande', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
+  // s18: o altar do Eco (o ECO talhado no fundo do nicho acende com a face nova: efeito) e a linha 2 a giz
+  { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'eco'), ...m('frase', 'pena', 'igual', 'crime', 'boato', 'n4', 'grande')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
+];
+let ok = true;
+const vistos = new Map();
+const passa = (s, imprime) => {
+  for (const { w } of s.mostra) if (!IDS.has(w)) throw new Error(`palavra fora do léxico: ${w} (${s.sala})`);
+  const faltas = [];
+  for (const w of s.exige) {
+    if (!IDS.has(w)) throw new Error(`palavra exigida fora do léxico: ${w} (${s.sala})`);
+    const aqui = s.mostra.some((x) => x.w === w && FORTES.has(x.canal));
+    const antes = vistos.get(w) || [];
+    const fortesAntes = antes.filter((x) => FORTES.has(x.canal)).length;
+    if (!(aqui || (antes.length >= 2 && fortesAntes >= 1))) faltas.push(`${w} (visto ${antes.length}x antes, ${fortesAntes} forte)`);
+  }
+  if (imprime) console.log(`${faltas.length ? '✗' : '✓'} ${s.sala}${s.exige.length ? ` — exige: ${s.exige.join(', ')}` : ''}${faltas.length ? `\n     FALTA ENSINAR: ${faltas.join('; ')}` : ''}`);
+  if (faltas.length && imprime) ok = false;
+  for (const x of s.mostra) vistos.set(x.w, [...(vistos.get(x.w) || []), { sala: s.sala, canal: x.canal }]);
+};
+CAP1.forEach((s) => passa(s, false));
+passa(FIM_CAP1, false);
+console.log(`(o capítulo 1 lido de verify_vocabulario.mjs: ${CAP1.length} salas)`);
+CAP2.forEach((s) => passa(s, true));
+// as palavras da história do capítulo (HISTORIA.md K2: achado por canal forte antes de ser lida)
+const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 's17 (q14)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu']];
+for (const [w, onde, uso] of HIST) {
+  const v = vistos.get(w) || [];
+  const f = v.find((x) => FORTES.has(x.canal));
+  const bom = f && f.sala.startsWith(onde);
+  console.log(`${bom ? '✓' : '✗'} achado de ${w.toUpperCase()}: ${f ? `${f.sala} (${f.canal})` : 'nenhum'}, antes de ${uso}`);
+  if (!bom) ok = false;
+}
+console.log(ok ? '\nOK: toda palavra exigida no capítulo 2 é ensinada antes ou na própria sala.' : '\nFALHOU');
+process.exit(ok ? 0 : 1);

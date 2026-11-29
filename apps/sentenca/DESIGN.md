@@ -2834,3 +2834,14 @@ jogo recarregou, voltou à tela inicial ou reiniciou a sala com as opções na t
 palavra relida no fim do mesmo corredor (a porta da sala seguinte à vista, por exemplo) fazia o dado repetir a pergunta ali mesmo, 20 s
 depois. Agora a pergunta guarda a sala onde foi feita (`room` no registro de `quiz.ts`) e a que volta nunca volta na mesma sala: só no
 próximo lugar de pergunta. Testado no navegador (`__mdd.quizRead(palavra)` simula a releitura).
+
+## 120. Capítulo 2, fase 1: o projeto para o Pedro aprovar
+Antes de qualquer sala do capítulo 2 entrar no jogo, cada subagente deixou a sua parte em `docs/cap2/`:
+- `puzzles.md` (enigmista): as 18 salas (níveis 1 a 10, dois respiros), a gramática do Peso (o dado pesa como um GRANDE, a Casa não pesa
+  gente, só se julga com as peças travadas), segredos, gemas, constelações C7 e C8, os furos da face 4 e o que o motor precisa ganhar
+  (`pesoFisica.ts`); cada puzzle provado num `tools/verify_c2_*.mjs` (16 verificadores);
+- `textos.md` (narrador): folhas p19 a p27, a cena do giz, o Arquivo Alto, os achados CRIME/PENA/JULGAR e a linha 2 da acusação;
+- `som.md` (sonoplasta): o quarto do capítulo, ferro e correntes ao longe, os sons de placa, peso, corrente, elevador e o passo molhado;
+- `arte.md` (cenógrafo): a paleta verde e fria, o kit (`peso.ts`, `achados.ts`, o chão encharcado) e a sala de estilo `?vitrine=cap2`;
+- a música, «O Contrapeso» (§116), já ligada.
+As decisões abertas de cada um estão no fim do seu documento.
