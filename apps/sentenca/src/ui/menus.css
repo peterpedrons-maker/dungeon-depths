@@ -194,6 +194,49 @@
 .saving { padding: 4px 10px 4px 4px; background: rgba(11, 9, 18, 0.55); }
 @keyframes saving { 0% { opacity: 0; transform: translateY(-6px); } 6% { opacity: 0.5; transform: translateY(-3px); } 10%, 88% { opacity: 1; transform: none; } 94% { opacity: 0.5; } 100% { opacity: 0; } }
 
+/* botão de pausa (celular: o ÚNICO fixo na tela) e o do diário (só depois do caderno) */
+.hudbtns { position: absolute; right: 10px; top: 10px; display: flex; gap: 8px; }
+.hudbtns button { width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+  -webkit-tap-highlight-color: transparent; background: var(--st-face); border: 3px solid; border-color: var(--st-hi) var(--st-lo) var(--st-dark) var(--st-mid);
+  box-shadow: inset 0 0 0 2px var(--st-deep), 2px 2px 0 #05040a; }
+.hudbtns button:active { transform: translate(1px, 1px); }
+.hudbtns .badge { position: absolute; right: -5px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; font-size: var(--fs);
+  line-height: 15px; color: #1a0e08; background: var(--gold); }
+@media (max-height: 420px) { .hudbtns button { width: 36px; height: 36px; } }
+
+/* acessibilidade: mira só quando há algo a fazer (se o jogador quiser) */
+:root[data-cross='0'] .crosshair:not(.on) { display: none; }
+.crosshair.on { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: transparent; border: 2px solid #ffd36b; box-sizing: border-box; box-shadow: 0 0 0 1px #0b0912; }
+/* MIRA DE FOGO: sobre uma frase que o Fogo acende, a mira vira o ícone de acender (pulsando de leve) */
+.crosshair.fire { width: calc(44px * var(--ui, 1)); height: calc(44px * var(--ui, 1)); margin: calc(-22px * var(--ui, 1)) 0 0 calc(-22px * var(--ui, 1));
+  border: 0; background: transparent; box-shadow: none; opacity: 1; animation: crossFire 0.9s ease-in-out infinite alternate; }
+.crosshair.fire svg { width: 100%; height: 100%; display: block; }
+@keyframes crossFire { from { filter: drop-shadow(0 0 2px #ff8a3a); } to { filter: drop-shadow(0 0 6px #ffb048); } }
+
+/* acessibilidade: glifos da interface com mais contraste */
+:root[data-contrast='1'] .dlg-glyphs svg, :root[data-contrast='1'] .toast svg, :root[data-contrast='1'] .quiz svg { filter: brightness(1.35) contrast(1.4); }
+
+/* o nome da opção e as escolhas na MESMA letra (no celular a escolha saía com a metade do tamanho do nome; agora também dá para tocar);
+   no celular baixo, as abas cabem numa linha */
+.chip, .keycap, .adj-v { font-size: var(--fm); }
+@media (max-height: 520px) { .tab { font-size: var(--fs); padding: 3px 8px; } .tab.on { padding-bottom: 6px; } .tabs { flex-wrap: nowrap; } }
+
+/* tela inicial: as opções somem quando a transição começa */
+.title-scr { transition: opacity 0.35s steps(4); }
+.title-scr.leaving { opacity: 0; pointer-events: none; }
+.title-scr.rolling { background: linear-gradient(90deg, rgba(5, 4, 10, 0.7) 0%, rgba(5, 4, 10, 0.35) 50%, rgba(5, 4, 10, 0) 80%); }
+/* créditos que sobem (a câmera gira em volta do dado) */
+.credits-roll { position: absolute; left: 6vw; top: 0; bottom: 0; width: min(calc(440px * var(--ui)), 60vw); display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; gap: 12px; padding-bottom: 4vh; z-index: 41; }
+.roll-win { position: relative; flex: 1; width: 100%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 80%, transparent 100%); }
+.roll-txt { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: roll 34s linear infinite; text-shadow: 2px 2px 0 #05040a; }
+.roll-txt .logo { justify-content: center; margin-bottom: 30px; }
+.roll-txt h3 { margin: 26px 0 8px; font-size: var(--fl); font-weight: normal; color: var(--gold); }
+.roll-txt p { margin: 0 0 6px; font-size: var(--fm); line-height: 1.4; }
+@keyframes roll { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 90vh)); } }
+/* jogo novo: o branco do feixe vira o preto da cena de acordar */
+.white-in { position: absolute; inset: 0; z-index: 60; background: #f4f2ff; pointer-events: none; animation: whitein 1.1s steps(8) forwards; }
 @keyframes whitein { 0% { opacity: 1; background: #f4f2ff; } 45% { opacity: 1; background: #0b0912; } 100% { opacity: 0; background: #0b0912; } }
 
 /* A ABERTURA DA EDITORA (Pedra-Sabão) e a TELA DE CARREGAMENTO (DESIGN.md §80) */
