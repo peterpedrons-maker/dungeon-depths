@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { dieRostoCanvas, type RostoLook } from '../scene/textures';
 import { FACES } from '../faces';
+import { T, tx } from '../i18n';
 
 // O DADO SALVANDO (pedido do Pedro, DESIGN.md §115): o mesmo dado em 2D da tela de carregamento (ui/loadart.ts, DESIGN.md §83), só a face da
-// frente, chapada, com o rosto de afeição neutra. Enquanto o jogo salva, ele dá pulinhos (estica no ar, achata ao pousar) em cima de um sulco
+// frente, chapada, com o rosto de afeição neutra. Enquanto o jogo salva, ele dá pulinhos (sempre quadrado) em cima de um sulco
 // talhado, e a luz dourada corre pelo sulco da esquerda para a direita, como a frase da tela de carregamento enchendo; ele olha a ponta da luz e
-// pisca no fim. Nada escrito: o dado e a luz já dizem.
+// pisca no fim. Ao lado, «Salvando o jogo» (SaveBadge).
 // Desenhado num canvas no tamanho de pixel do desenho (a face tem 64 px) e ampliado em pixels inteiros pelo CSS.
 
 const S = 64; // a face
@@ -87,10 +88,9 @@ export function SaveDie({ scale = 1, period = 2.2, className }: { scale?: number
       const hp = (f * 2) % 1;
       const air = Math.sin(Math.PI * Math.min(1, hp / 0.55));
       const hop = hp < 0.55 ? Math.round(air * 9) : 0;
-      const land = hp >= 0.55 && hp < 0.75 ? Math.sin((Math.PI * (hp - 0.55)) / 0.2) : 0;
-      const k = hp < 0.55 ? 1 + air * 0.06 : 1 - land * 0.12;
-      const h = Math.round(D * k);
-      const w = Math.round(D / k);
+      // (pedido do Pedro) sempre QUADRADO: nada de esticar no ar nem achatar ao pousar, que o deixavam com cara de retângulo
+      const h = D;
+      const w = D;
       const look: Look = f > 0.86 && f < 0.94 ? 'pisca' : fill < 1 ? 'luz' : 'reto';
       const x = Math.round(SAVE_DIE_W / 2 - w / 2);
       const y = GY - 3 - hop - h;
@@ -113,5 +113,16 @@ export function SaveDie({ scale = 1, period = 2.2, className }: { scale?: number
       style={{ width: SAVE_DIE_W * scale, height: SAVE_DIE_H * scale, imageRendering: 'pixelated', display: 'block' }}
       aria-hidden="true"
     />
+  );
+}
+
+// o aviso inteiro: o dado salvando e, ao lado, «Salvando o jogo» na fonte do jogo (pedido do Pedro)
+const SAVING = T('Salvando o jogo', 'Saving the game', 'Guardando el juego');
+export function SaveBadge({ scale = 1 }: { scale?: number }) {
+  return (
+    <div className="savebadge" style={{ ['--s' as string]: scale }}>
+      <SaveDie scale={scale} />
+      <span>{tx(SAVING)}</span>
+    </div>
   );
 }

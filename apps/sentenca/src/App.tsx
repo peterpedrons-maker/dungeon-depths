@@ -602,7 +602,7 @@ export default function App() {
       {booting && <LoadingScreen auto onGo={() => sceneRef.current?.bootGo()} />}
       {whiteIn && <div className="white-in" onAnimationEnd={() => setWhiteIn(false)} />}
       {splashOn && !langAsk && !booting && <Splash ready={sceneReady} onDone={() => setSplashOn(false)} />}
-      {noticeOn && !splashOn && !langAsk && !booting && uis.menu === 'title' && <AutosaveNotice onDone={() => setNoticeOn(false)} />}
+      {noticeOn && sceneReady && !splashOn && !langAsk && !booting && uis.menu === 'title' && <AutosaveNotice onDone={() => setNoticeOn(false)} />}
       {langAsk && !booting && (
         <LanguagePick
           snd={sound}
