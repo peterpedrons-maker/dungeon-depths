@@ -2846,7 +2846,54 @@ Antes de qualquer sala do capítulo 2 entrar no jogo, cada subagente deixou a su
 - a música, «O Contrapeso» (§116), já ligada.
 As decisões abertas de cada um estão no fim do seu documento.
 
-## 121. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
+## 121. A Ponte de Frases com um julgamento só, e um erro que ensina (enigmista, pedido do Pedro)
+
+O Pedro jogou a sala 14 e a achou "meio estranha". Ele quis mudá-la pouco, com o mesmo tipo de puzzle e as mesmas frases, e marcou duas coisas:
+- **Julgar duas vezes.** A Casa pesava a ponte na última fileira e depois julgava de novo na frase da porta. Parecia repetido.
+- **O erro não ensinava.** A Casa citava as confirmadas que a mentira nega, mas na prática isso não deixava claro o que estava errado.
+
+A abertura (a ponte de quem veio antes) também confundiu: ele tentou acender as frases certas com elas já acesas e as apagou.
+
+**A causa da leitura errada.** Na linguagem de todo jogo, *o que brilha depois do erro é o culpado*. A Casa fazia brilhar as confirmadas, que o jogador
+mesmo tinha acendido e que estavam no caminho. Na abertura, as três confirmadas brilhavam quando a ponte caía, e a leitura natural era "foram estas".
+
+**O que mudou** (`rooms/chapter1c.ts`, `tools/verify_ponte_frases.mjs`; as dez frases, as lajes, a solução e a sala são os mesmos):
+- **Um julgamento só, num momento claro.** A Casa pesa a ponte quando o jogador pisa na última fileira, e só se a ponte estiver **inteira** (lajes
+  erguidas ligando a borda da entrada até ele). O tremor de 0,7 s é igual com e sem mentira: o veredito vem no fim.
+  - Sem mentira acesa, as travas assentam, a Casa **acende sozinha** a frase da porta («ACENDER VERDADE CONFIRMADO», a mesma legenda «A Casa leu · A
+    porta acordou.») e a porta abre. A frase da porta deixou de ser alvo do dado: ela é o veredito.
+  - O verificador prova que basta: entre os 256 conjuntos, só um é uma ponte inteira sem mentira, e é exatamente o das verdadeiras.
+  - **A ponte inteira é necessária.** Sem ela, de pé na penúltima fileira, dava para apagar tudo atrás de si menos duas lajes e pisar na da frente. Seriam
+    15 conjuntos errados aceitos, e o mais barato passaria 1 vez em 2 sem ler nada.
+  - Uma ponte quebrada atrás do jogador não é pesada: nada acontece, e o jogador sabe por quê, porque foi ele que a quebrou.
+- **O erro mostra a verdade negada de pé.** Quando a ponte cede, a Casa apaga tudo o que o jogador acendeu, **menos as confirmadas que a mentira nega**
+  (as de `FPF_CITA`, a mesma tabela). A laje delas não desce e a frase continua acesa: elas ficam sozinhas no fosso vazio, como um pilar.
+  - Quando a luz volta, a Casa as aponta (como antes) e a legenda diz «**A ponte cedeu** · Ficou de pé o que ela negava.» A legenda é nova, nos três
+    idiomas, e o narrador revisa.
+  - O que fica de pé é sempre uma confirmada, que o jogador já sabe verdadeira: o erro não diz nada sobre boato nenhum. Ele diz qual verdade a ponte
+    negou, e é o subtítulo da sala acontecendo («O que é verdade aguenta»). Achar a mentira continua sendo uma cadeia de 1 ou 2 passos entre as frases
+    acesas.
+- **A alternativa descartada** foi mostrar ONDE: a laje da mentira cedendo primeiro. É oráculo. Acender tudo e atravessar entregaria as três mentiras
+  numa queda só, sem ler nada (ou três quedas, se mostrasse uma por vez). O verificador registra a conta.
+- **A abertura.** A ponte de quem veio antes **não aceita o fogo do jogador** enquanto está em pé (`api.holdLines`): a mira não realça as frases e o dado
+  não as apaga. O único gesto que resta é atravessar. Ela cai na última fileira e ficam de pé as três confirmadas: a regra inteira, sem custo.
+  - Daí em diante o jogador só acende boatos, que estão apagados. Não há mais como apagar sem querer o que queria acender.
+  - Enquanto a Casa pesa, o fogo também não mexe na ponte.
+- **O custo de quem não pensa** (verificador):
+  - chutar rota: em média 2,5 quedas (pior caso 5);
+  - pelo óbvio: 3,5 quedas;
+  - acender tudo e ir apagando: ~31 quedas;
+  - o testador ideal que não lê: 3 quedas no pior caso.
+
+  A estratégia "testar de cima da ponte, um boato de cada vez" do §94 acabou: a ponte só aguenta inteira e sem mentira, o que já é a resposta. Quem
+  deduz atravessa de primeira. A régua não mudou (**nível 6**): a dedução exigida é a mesma; o erro só ficou legível.
+- **No motor** (`rooms/fire.ts`):
+  - `lock.judge: 'room'`: acender e apagar à vontade, a sala julga e chama `api.accept()`. A frase da porta é construída, mas não é alvo do dado,
+    nem mostra a brasa do soquete.
+  - `api.holdLines(on)`: a Casa recusa o fogo nas frases.
+  - O `judgeFail` da sala saiu (não há mais julgamento na porta). O modo `'door'` continua igual para O Boato Verdadeiro, na reserva.
+
+## 122. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
 - **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
   a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,
   pulando o puzzle (em um ponto, subia para a galeria do outro lado da parede). A laje e o aro da porta só barram até 3,5 m de altura

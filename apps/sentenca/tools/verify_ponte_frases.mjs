@@ -1,15 +1,17 @@
-// Verifica «A Ponte de Frases» (sala 14, nível 6; DESIGN.md §93; FIRE_PONTE_FRASES em src/scene/rooms/chapter1c.ts). Uso: node tools/verify_ponte_frases.mjs
+// Verifica «A Ponte de Frases» (sala 14, nível 6; DESIGN.md §93, §94 e §121; FIRE_PONTE_FRASES em src/scene/rooms/chapter1c.ts). Uso: node tools/verify_ponte_frases.mjs
 // (A versão anterior, a da laje que racha sozinha sob o pé, está no histórico do git; os dados dela ficam abaixo em OLD, para comparar.)
 //
-// A REGRA NOVA (proposta do enigmista, pedido do Pedro: "tem um atalho que é ficar pisando em qualquer um"):
+// A REGRA (§94, e o julgamento único do §121, pedido do Pedro: "julgar duas vezes parece repetido"; "o erro não deixou claro o que estava errado"):
 //  · O meio da sala é um FOSSO. Cada frase das paredes tem a SUA laje no fosso, logo embaixo dela; acender a frase faz a laje subir até o chão.
 //  · As lajes erguidas se TRAVAM umas nas outras: a ponte é UMA PEÇA SÓ. Pode-se andar nela à vontade, inclusive em laje de mentira.
-//  · A Casa PESA A PONTE quando o jogador pisa na ÚLTIMA FILEIRA (a que encosta na borda da porta). Se houver QUALQUER frase falsa acesa, a ponte
-//    inteira cede (a laje sob o pé, não a da mentira): a Casa apaga TUDO o que o jogador acendeu, as lajes caem juntas, ele cai, escuro, volta à
-//    entrada. A Casa não diz qual frase mentiu: ela CITA as confirmadas que a mentira nega (elas brilham no tremor, no escuro e um pouco depois).
-//  · A porta «ACENDER VERDADE CONFIRMADO» julga quando se acende a frase dela: o conjunto aceso tem de ser exatamente o das verdadeiras.
-//  · Abertura: a sala começa (e recomeça) com a ponte inteira e acesa ("a ponte de quem veio antes"). Ela aguenta até a última fileira e cai lá,
-//    citando as três confirmadas: a regra inteira mostrada sem palavras, antes de o jogador ter acendido qualquer coisa.
+//  · UM JULGAMENTO SÓ: a Casa PESA A PONTE quando o jogador pisa na ÚLTIMA FILEIRA com a ponte INTEIRA (lajes erguidas da borda da entrada até
+//    ele). O tremor é o mesmo nos dois casos; no fim, sem mentira acesa, a Casa acende sozinha a frase da porta e a porta abre. Com QUALQUER
+//    mentira acesa, a ponte cede: a Casa apaga tudo o que o jogador acendeu, ele cai, escuro, volta à entrada. A frase da porta não se acende
+//    com o dado (era o 2º julgamento).
+//  · O ERRO: a Casa não diz qual frase mentiu; as confirmadas que a mentira nega FICAM DE PÉ (a laje não desce, a frase continua acesa) no fosso
+//    vazio, e quando a luz volta ela as aponta, com a legenda «Ficou de pé o que ela negava».
+//  · Abertura: a sala começa (e recomeça) com a ponte inteira e acesa ("a ponte de quem veio antes"), que não aceita o fogo do jogador. Ela aguenta
+//    até a última fileira e cai lá; ficam de pé as três confirmadas: a regra inteira mostrada sem palavras, antes de o jogador acender nada.
 // A grade: duas colunas (E = junto da parede esquerda, D = junto da direita) e CINCO fileiras de 3 m (0 = junto da entrada, 4 = junto da porta).
 const R = 5;
 // [coluna, fileira, frase [a, rel, b], marca, demonstração]: a ordem é a de FPF_SLABS em chapter1c.ts
@@ -28,7 +30,8 @@ const SLABS = [
 // a ponte de antes (a que está no jogo até a troca), para comparar o custo do atalho
 const OLD = { R: 4, SLABS: [['E', 0, [1, 'antes', 2], 'conf', true], ['D', 0, [2, 'depois', 1], 'boato', true], ['E', 1, [1, 'depois', 3], 'conf', false], ['D', 1, [4, 'antes', 1], 'boato', false], ['E', 2, [3, 'antes', 4], 'boato', false], ['D', 2, [2, 'depois', 3], 'boato', false], ['E', 3, [3, 'depois', 1], 'boato', false], ['D', 3, [4, 'depois', 2], 'conf', false]] };
 // custo de uma tentativa (s): cada frase acesa é um arremesso (mirar, voar, o dado descansa 1,8 s e volta) ~3 s; andar da entrada à última
-// fileira (~16 m a 4,2 m/s) ~4 s; o tremor, a queda e o escuro ~3,6 s
+// fileira (~16 m a 4,2 m/s) ~4 s; o tremor, a queda e o escuro ~3,6 s. (As confirmadas que ficam de pé depois de uma queda não precisam ser
+// reacesas: as contas abaixo descontam TODAS as confirmadas de toda tentativa, o que só barateia o chute: o custo medido é um piso.)
 const T_THROW = 3;
 const T_WALK = 16 / 4.2;
 const T_FALL = 0.6 + 0.5 + 2.5;
@@ -100,14 +103,21 @@ for (const c of conf) {
   const sets = new Set(os.map((o) => free.filter((i) => holdsIn(o, S[i][2])).join()));
   check(sets.size > 1, `sem a pista ${txt(S[c])} a resposta não é única (${os.length} ordens, ${sets.size} conjuntos de frases verdadeiras)`);
 }
-let accepted = 0;
-for (let m = 0; m < 1 << free.length; m++) if (free.every((i) => !!(m & (1 << free.indexOf(i))) === truth[i])) accepted++;
-check(accepted === 1, `a porta aceita um conjunto só entre ${1 << free.length}: as verdadeiras (${free.filter((i) => truth[i]).map((i) => nm(S[i])).join(', ')})`);
-// atravessar sem cair = um conjunto que atravessa e não tem mentira: só o das verdadeiras (então quem atravessa já pode abrir a porta)
+// O JULGAMENTO ÚNICO (§121): a Casa pesa uma ponte inteira (atravessa) e aceita se não há mentira acesa. Aceito = o conjunto das verdadeiras?
 const safe = [];
 for (let m = 0; m < 1 << free.length; m++) if (crosses(upOf(m)) && !lieIn(m)) safe.push(m);
 const truthMask = maskOf(free.filter((i) => truth[i]));
-check(safe.length === 1 && safe[0] === truthMask, 'só um conjunto aceso atravessa sem a ponte cair, e é exatamente o das verdadeiras (cada verdade é um degrau necessário)');
+check(safe.length === 1 && safe[0] === truthMask, `um julgamento basta: entre ${1 << free.length} conjuntos, só um é uma ponte inteira sem mentira, e é exatamente o das verdadeiras (${free.filter((i) => truth[i]).map((i) => nm(S[i])).join(', ')}; cada verdade é um degrau necessário), então "a ponte aguenta" já é "a porta aceita"`);
+// por que a Casa só pesa uma ponte INTEIRA: de pé na penúltima fileira dá para apagar tudo atrás de si. Se ela pesasse só "há mentira acesa?"
+// com o jogador na última fileira, estes conjuntos (sem mentira, com laje na última fileira, mas sem ponte até a entrada) seriam aceitos
+const lastRow = free.filter((i) => S[i][1] === R - 1);
+const brokenOk = [];
+for (let m = 0; m < 1 << free.length; m++) if (m !== truthMask && !lieIn(m) && lastRow.some((i) => m & (1 << free.indexOf(i))) && !crosses(upOf(m))) brokenOk.push(m);
+// o atalho concreto: acender tudo, andar até a confirmada da penúltima fileira, apagar tudo atrás menos ela e a laje à frente, e pisar nesta
+const c3 = free.find((i) => S[i][1] === R - 2 && S[i][3] === 'conf');
+const f4 = c3 === undefined ? -1 : A.cellIdx(S[c3][0], R - 1);
+const pairM = c3 === undefined ? -1 : maskOf([c3, f4]);
+check(brokenOk.length > 0 && brokenOk.includes(pairM), `pesar a ponte INTEIRA é necessário: sem isso, ${brokenOk.length} conjuntos errados seriam aceitos (ex.: acender tudo, ir até ${nm(S[c3])}, apagar tudo atrás menos ${nm(S[c3])} e ${nm(S[f4])} e pisar em ${nm(S[f4])}: aceito se ${nm(S[f4])} for verdade, 1 chance em 2, sem ler)`);
 const route = free.filter((i) => truth[i]).map((i) => S[i]);
 check(new Set(route.map((s) => s[0])).size === 2, `o caminho troca de parede: ${['E', 'D'].map((c) => cellsOf(c)).join(' · ')}`);
 function cellsOf(c) {
@@ -133,7 +143,7 @@ for (const c of ['E', 'D']) strat(`a parede ${c === 'E' ? 'esquerda' : 'direita'
 check(free.filter((i) => truth[i] && S[i][3] === 'boato').some((i) => !restates(i)), 'há boato verdadeiro que só se prova por CADEIA (não repete nenhuma confirmada)');
 check(lies.some((i) => !contraDirect(i)), 'há mentira que só se desmente por CADEIA (não é o contrário de nenhuma confirmada)');
 
-console.log('\n── 3. O que a queda mostra: a Casa cita as confirmadas que a mentira nega ──');
+console.log('\n── 3. O que a queda mostra: as confirmadas que a mentira nega ficam de pé, e a Casa as cita ──');
 // a refutação mínima de uma mentira "x antes de y": a cadeia de confirmadas de y até x (a ordem é total, então a cadeia é única)
 const confRel = conf.map((c) => relOf(S[c][2]));
 const refutes = (i) => {
@@ -159,12 +169,19 @@ for (const i of lies) {
   check(uniqueMin(i), `mentira ${nm(S[i])} ${txt(S[i])}: a Casa cita ${cites[i].map((c) => `${nm(S[c])} ${txt(S[c])}`).join(' + ')}${cites[i].length > 1 ? ' (é preciso juntar as duas)' : ''}`);
 }
 check(new Set(lies.map((i) => cites[i].join())).size === lies.length, 'cada mentira cita um conjunto diferente de confirmadas (a citação diz QUAL verdade foi negada, mas não diz a frase: é preciso pensar)');
-check(new Set(lies.flatMap((i) => cites[i])).size === conf.length, 'com tudo aceso (e na abertura, a ponte de quem veio antes) a Casa cita as TRÊS confirmadas: não entrega nenhuma mentira');
+check(new Set(lies.flatMap((i) => cites[i])).size === conf.length, 'com tudo aceso (e na abertura, a ponte de quem veio antes) ficam de pé as TRÊS confirmadas: não entrega nenhuma mentira');
+check(lies.every((i) => cites[i].every((c) => S[c][3] === 'conf')), 'o que fica de pé é sempre uma CONFIRMADA (que o jogador já sabe verdadeira): nenhum boato fica de pé, então ficar de pé não diz nada sobre boato nenhum; diz qual verdade a ponte negou');
+// a alternativa rejeitada (pensada no §121): a laje da MENTIRA cedendo primeiro (mostrar ONDE). Quanto custaria resolver sem ler nada?
+{
+  console.log(`   rejeitado, "a laje da mentira cede primeiro": acender tudo e atravessar mostraria as ${lies.length} mentiras de uma vez (1 queda, sem ler); mostrando uma por queda, ${lies.length} quedas, sem ler. Por isso o erro mostra a VERDADE negada, nunca a mentira.`);
+}
 console.log('   ' + JSON.stringify(Object.fromEntries(lies.map((i) => [i, cites[i]]))) + '  ← tabela FPF_CITA para o código (índices de FPF_SLABS)');
 
 console.log('\n── 4. O atalho de antes acabou: pisar não diz nada ──');
-// regra nova: pisar numa laje das fileiras 0..R-2 não pesa nada; a última fileira só se alcança com um caminho inteiro
+// regra: pisar numa laje das fileiras 0..R-2 não pesa nada; a Casa só pesa uma ponte inteira até a última fileira
 check(minimal.every((m) => free.filter((i) => m & (1 << free.indexOf(i))).some((i) => S[i][1] === R - 1)), 'toda tentativa que dá resposta é uma travessia inteira até a última fileira (não há como testar uma frase sozinha)');
+// e, com o julgamento único, o único "aguentou" é a vitória: toda pesagem antes dela é uma queda (não há pesagem que aguente e ensine de graça)
+check(safe.length === 1, '"testar de cima da ponte, um boato de cada vez" (§94) acabou: a ponte só aguenta inteira e sem mentira, o que já é a resposta; cada teste errado é uma queda e uma ponte inteira de novo');
 // a sala antiga: a laje falsa rachava sob o pé, na hora. "Acender uma por uma e pisar": anda fileira por fileira, testa a laje da coluna em que
 // está; se racha, cai, volta, reacende as que já sabe boas e tenta a outra
 function oldOracle() {
@@ -203,9 +220,9 @@ const oldG = analyse(OLD);
 console.log(`   (e a grade antiga, 2×4, mesmo com a regra nova, só tem ${oldG.minimal.length} rotas: chutar acertaria de primeira 1 vez em ${oldG.minimal.length}; por isso 5 fileiras)`);
 
 console.log('\n── 5. O custo das estratégias bobas, medido ──');
-const nThrow = (m) => free.filter((i) => m & (1 << free.indexOf(i))).length;
+const nThrow = (m) => free.filter((i) => m & (1 << free.indexOf(i)) && S[i][3] !== 'conf').length; // (as confirmadas ficam de pé depois da abertura)
 const tFail = (m) => nThrow(m) * T_THROW + T_WALK + T_FALL;
-const tWin = nThrow(truthMask) * T_THROW + T_WALK + T_THROW; // a travessia certa + a frase da porta
+const tWin = nThrow(truthMask) * T_THROW + T_WALK + 0.7; // a travessia certa e a Casa pesando (sem a frase da porta: §121)
 // (c) chutar rotas
 const n = minimal.length;
 check(minimal.filter((m) => !lieIn(m)).length === 1 && n >= 6, `chutar rotas: ${n} rotas mínimas, uma só sem mentira`);
@@ -220,14 +237,14 @@ console.log(`   "pelo óbvio" (as colunas retas primeiro): ${fmt(eObvious)} qued
 const confFree = free.filter((i) => S[i][3] === 'conf');
 const byConf = minimal.filter((m) => confFree.every((i) => m & (1 << free.indexOf(i))));
 check(byConf.length >= 3 && byConf.filter((m) => !lieIn(m)).length === 1, `"pela rota que passa pelas confirmadas" (só olha as marcas): ${byConf.length} rotas servem, uma só sem mentira (acerta de primeira 1 vez em ${byConf.length}; em média ${fmt((byConf.length - 1) / 2)} queda(s))`);
-check(eRandom >= 2.5 && eObvious >= 3.5, 'chutar rota não é barato: duas quedas e meia em média (três e meia pelo óbvio), cada uma reacendendo a rota inteira e andando o fosso todo; e cada queda cita a verdade negada (o chute vira raciocínio)');
+check(eRandom >= 2.5 && eObvious >= 3.5, 'chutar rota não é barato: duas quedas e meia em média (três e meia pelo óbvio), cada uma reacendendo a rota inteira e andando o fosso todo; e cada queda deixa de pé a verdade negada (o chute vira raciocínio)');
 // (b) acender tudo e ir tirando (de uma em uma, de duas em duas...), confiando nas confirmadas
 const rumors = free.filter((i) => S[i][3] === 'boato');
 const C = (a, b) => (b < 0 || b > a ? 0 : b === 0 ? 1 : (C(a - 1, b - 1) * a) / b);
 let eSub = 0;
 for (let k = 0; k < lies.length; k++) eSub += C(rumors.length, k);
 eSub += (C(rumors.length, lies.length) - 1) / 2;
-check(eSub >= 10, `"acender tudo e ir apagando": ~${fmt(eSub)} quedas em média (tirando 1, depois 2, depois 3 boatos de ${rumors.length}), cada uma reacendendo ~${free.length - 1} frases (~${Math.round(eSub * (free.length * T_THROW + T_WALK + T_FALL) / 60)} min)`);
+check(eSub >= 10, `"acender tudo e ir apagando": ~${fmt(eSub)} quedas em média (tirando 1, depois 2, depois 3 boatos de ${rumors.length}), cada uma reacendendo ~${rumors.length - 1} boatos (~${Math.round(eSub * ((rumors.length - 1) * T_THROW + T_WALK + T_FALL) / 60)} min)`);
 // (a) uma por uma: ver §4 (pisar não responde); a única resposta é a travessia inteira, que é o chute de rota
 check(true, '"acender uma por uma e pisar": pisar não responde mais; vira o chute de rota (acima)');
 // (d) o testador ideal que não lê as frases: confia nas marcas, usa cada queda e cada recusa da porta da melhor forma possível, mas ignora as
@@ -246,67 +263,36 @@ for (let s = 0; s < 1 << rumors.length; s++) {
 }
 const memo = new Map();
 function worst(H) {
-  // H: índices em hyps. Devolve o número de tentativas (pontes e portas) até abrir a porta, no pior caso, jogando da melhor forma
-  if (H.length === 1) return 1;
+  // H: índices em hyps. Devolve o número de pesagens até a ponte aguentar (= a porta abrir, §121), no pior caso, jogando da melhor forma. Uma
+  // pesagem de uma ponte inteira t: no mundo h ela aguenta se t não tem mentira de h (t ⊆ h), e aí acabou; senão cai e sobra o resto
+  if (!H.length) return 0;
   const key = H.join(',');
   if (memo.has(key)) return memo.get(key);
   let best = Infinity;
-  const lb = Math.ceil(Math.log2(H.length)) + 1;
+  const lb = Math.ceil(Math.log2(H.length + 1));
   for (const t of tests) {
-    // a porta: abre se o aceso é exatamente a verdade
-    const doorFail = H.filter((h) => hyps[h] !== t.m);
-    if (doorFail.length < H.length) {
-      const v = 1 + (doorFail.length ? worst(doorFail) : 0);
-      if (v < best) best = v;
-    }
-    if (t.bridge) {
-      const hold = H.filter((h) => (t.m & ~hyps[h]) === 0);
-      const fall = H.filter((h) => (t.m & ~hyps[h]) !== 0);
-      if (hold.length && fall.length) {
-        const v = 1 + Math.max(worst(hold), worst(fall));
-        if (v < best) best = v;
-      }
-    }
+    if (!t.bridge) continue;
+    const fall = H.filter((h) => (t.m & ~hyps[h]) !== 0);
+    if (fall.length === H.length) continue;
+    const v = 1 + worst(fall);
+    if (v < best) best = v;
     if (best <= lb) break;
   }
   memo.set(key, best);
   return best;
 }
 const wIdeal = worst(hyps.map((_, k) => k));
-check(wIdeal >= 4, `o testador IDEAL que não lê (confia nas marcas, aproveita cada queda da melhor forma, ignora as citações): ${hyps.length} verdades possíveis, pior caso ${wIdeal} tentativas (~${wIdeal - 1} quedas)`);
-// (g) o testador sistemático DE CIMA DA PONTE (conferência do enigmista): a Casa pesa o que está aceso na hora, não a rota. Acende tudo, anda até a
-// confirmada da fileira 3 (D3), apaga tudo atrás de si menos ela e a vizinha da fileira 4 (D4), e testa os boatos UM POR UM pisando na D4. Cada
-// boato verdadeiro responde de graça; cada mentira custa uma queda e refazer a ponte (acender de novo tudo menos as mentiras já achadas, andar,
-// apagar atrás). Não é sorte, é trabalho: quantas quedas e quanto tempo?
-{
-  const conf3 = free.find((i) => S[i][1] === R - 2 && S[i][3] === 'conf');
-  const s4 = conf3 !== undefined ? A.cellIdx(S[conf3][0], R - 1) : -1;
-  if (conf3 === undefined || s4 < 0) warn('(g) não há confirmada na penúltima fileira: estratégia não se aplica');
-  else {
-    const order = rumors.filter((i) => i !== s4);
-    let t = free.length * T_THROW + T_WALK + (free.length - 2) * T_THROW; // montar: acender tudo, andar, apagar atrás
-    let falls = truth[s4] ? 0 : 1;
-    const found = [];
-    for (const i of order) {
-      t += T_THROW + 1.5; // acender o boato e pôr o pé na D4
-      if (truth[i]) t += T_THROW; // aguentou: apaga e passa ao próximo
-      else {
-        falls++;
-        found.push(i);
-        t += T_FALL + (free.length - found.length) * T_THROW + T_WALK + (free.length - found.length - 2) * T_THROW; // cai e refaz
-      }
-    }
-    check(falls >= lies.length, `"testar de cima da ponte, um boato de cada vez" (sem ler): ${falls} quedas, sempre (uma por mentira), ~${Math.round(t / 60)} min de mão; deduzir: nenhuma`);
-  }
-}
+check(wIdeal >= 4, `o testador IDEAL que não lê (confia nas marcas, aproveita cada queda da melhor forma, ignora o que fica de pé): ${hyps.length} verdades possíveis, pior caso ${wIdeal} pesagens (${wIdeal - 1} quedas)`);
 // (e) quem lê e deduz
-console.log(`   quem deduz: 0 quedas, 1 travessia (${nThrow(truthMask)} frases + a da porta, ~${Math.round(tWin)} s de mão), mais o tempo de ler e pensar`);
-// (f) quem pensa um pouco e erra um boato: uma queda, e a citação aponta a verdade negada
+console.log(`   quem deduz: 0 quedas, 1 travessia (${nThrow(truthMask)} boatos, as confirmadas já de pé; ~${Math.round(tWin)} s de mão), mais o tempo de ler e pensar`);
+// (f) quem pensa um pouco e erra um boato: uma queda, e fica de pé a verdade negada
 for (const i of lies) {
   const m = truthMask | maskOf([i]);
-  if (crosses(upOf(m))) console.log(`   errou só ${nm(S[i])}: cai uma vez e a Casa cita ${cites[i].map((c) => nm(S[c])).join(' + ')}; dali, uma cadeia de ${cites[i].length} passo(s) acha a mentira`);
+  if (crosses(upOf(m))) console.log(`   errou só ${nm(S[i])}: cai uma vez e fica de pé ${cites[i].map((c) => nm(S[c])).join(' + ')}; dali, uma cadeia de ${cites[i].length} passo(s) acha, entre as acesas, a que a nega`);
 }
-
+// (h) o erro é útil: o que fica de pé, sozinho (só as confirmadas citadas, sem as outras), já desmente a mentira. Quem lê o que ficou de pé e
+// procura, entre as frases que acendeu, a que contradiz aquilo acha a mentira (uma verdadeira nunca contradiz uma confirmada)
+check(lies.every((i) => ORDERS.filter((o) => cites[i].every((c) => holdsIn(o, S[c][2]))).every((o) => !holdsIn(o, S[i][2]))), 'o que fica de pé basta: as confirmadas de pé, sozinhas, já desmentem a mentira (a 3ª confirmada não é preciso olhar)');
 console.log('\n── 6. O jogo está igual a este verificador? ──');
 try {
   const { readFileSync } = await import('node:fs');
@@ -335,10 +321,15 @@ try {
     const holds = /if \(weigh >= 0 \|\| collapsing\) r\.push\(\[X0, Z0 - 0\.5, X1, gz0, \d+\]\)/.test(src);
     const f2 = (x) => x.toFixed(2).replace('.', ',');
     check(holds || runT > W + 0.3, `ninguém sai da última fileira antes de a ponte ceder: ${fmt(rowM)} m levam ${f2(walkT)} s andando e ${f2(runT)} s correndo, contra ${f2(W)} s de tremor${holds ? '; a ponte segura (a borda da porta fecha enquanto a Casa pesa)' : ''}`);
+    // §121: um julgamento só (a sala julga; a frase da porta não é alvo), só a ponte inteira, e a verdade negada fica de pé
+    check(/lock:\s*\{\s*judge:\s*'room'/.test(src) && /api\.accept\(\)/.test(src) && !/judgeFail\s*\(/.test(src), "chapter1c.ts julga uma vez só: `judge: 'room'` (a frase da porta é o veredito, a Casa a acende com api.accept) e sem o julgamento da porta (judgeFail)");
+    check(/whole\(under\)/.test(src), 'chapter1c.ts só pesa a ponte INTEIRA (whole(under))');
+    check(/api\.setLines\(keep\)/.test(src) && /cited = citeFor\(weighLies\)/.test(src), 'chapter1c.ts deixa de pé (acesas) as confirmadas citadas quando a ponte cede');
+    check(/api\.holdLines\(true\)/.test(src.slice(src.indexOf('const opening'), src.indexOf('const opening') + 600)), 'na abertura a ponte de quem veio antes não aceita o fogo do jogador (api.holdLines): não dá para apagar o que se queria acender');
   }
 } catch (e) {
   warn(`não consegui ler chapter1c.ts (${e.message})`);
 }
 
-console.log(fail ? '\nFALHOU' : '\nOK: A Ponte de Frases tem uma resposta só; pisar não é mais um oráculo; chutar custa quedas e cada queda cita a verdade negada; deduzir atravessa de primeira.');
+console.log(fail ? '\nFALHOU' : '\nOK: A Ponte de Frases tem uma resposta só e um julgamento só; pisar não é oráculo; chutar custa quedas e cada queda deixa de pé a verdade negada; deduzir atravessa de primeira.');
 process.exit(fail ? 1 : 0);

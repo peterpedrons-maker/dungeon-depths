@@ -1,17 +1,19 @@
-// SALA 14 · A PONTE DE FRASES (nível 6; DESIGN.md §93 e §94; verificador tools/verify_ponte_frases.mjs, projetado pelo enigmista). No lugar de
-// O Boato Verdadeiro (FIRE_VERDADE, na reserva), com a mesma porta, «ACENDER VERDADE CONFIRMADO». Ensina VERDADE: «dizer é fazer».
+// SALA 14 · A PONTE DE FRASES (nível 6; DESIGN.md §93, §94 e §121; verificador tools/verify_ponte_frases.mjs, projetado pelo enigmista). No lugar
+// de O Boato Verdadeiro (FIRE_VERDADE, na reserva), com a mesma porta, «ACENDER VERDADE CONFIRMADO». Ensina VERDADE: «dizer é fazer».
 // O meio da sala é um FOSSO. Cada frase da parede tem uma LAJE no fosso, logo embaixo dela (duas por fileira, cinco fileiras); acender a frase faz a
 // laje subir até o chão. As lajes erguidas se travam: a ponte é UMA PEÇA SÓ, e dá para andar nela à vontade (até em cima de uma mentira, para
-// chegar perto das frases e ler). A Casa PESA a ponte quando o jogador pisa na ÚLTIMA fileira: se houver qualquer frase falsa acesa, a ponte inteira
-// treme e cede (e SEGURA quem está nela: ninguém sai para a borda da porta antes de cair), a Casa apaga tudo o que ele acendeu, ele cai, fica
-// escuro e volta à entrada. Ela não diz qual frase mentiu: CITA as confirmadas que a mentira nega (a luz corre por elas de novo e de novo, no tremor,
-// no escuro e outra vez quando a luz volta). Pisar numa laje não responde nada (o atalho de testar laje por laje acabou, pedido do Pedro, §94).
-// A ABERTURA ensina a regra sem custo: a sala começa com a ponte inteira acesa ("a ponte de quem veio antes"); ela aguenta até a última fileira,
-// cai ali e a Casa cita as três confirmadas. A porta julga quando se acende a frase dela: o conjunto aceso tem de ser exatamente o das verdadeiras.
+// chegar perto das frases e ler). UM JULGAMENTO SÓ (§121, pedido do Pedro): a Casa PESA a ponte quando o jogador pisa na ÚLTIMA fileira com a ponte
+// INTEIRA (lajes erguidas da borda da entrada até ele). Ela treme 0,7 s (igual nos dois casos, e SEGURA quem está nela: ninguém sai para a borda da
+// porta) e decide: sem mentira acesa, as travas assentam, a Casa acende sozinha a frase da porta e a porta abre; com qualquer mentira acesa, a ponte
+// cede, a Casa apaga tudo o que ele acendeu, ele cai, fica escuro e volta à entrada. O ERRO ENSINA: não diz qual frase mentiu, mas as confirmadas
+// que a mentira nega FICAM DE PÉ (a laje delas não desce e a frase continua acesa) no meio do fosso vazio, e a Casa as aponta quando a luz volta
+// («Ficou de pé o que ela negava»). Pisar antes da última fileira não responde nada, e uma ponte quebrada atrás não é pesada (§94, §121).
+// A ABERTURA ensina a regra sem custo: a sala começa com a ponte inteira acesa ("a ponte de quem veio antes"), que não aceita o fogo do jogador
+// (não dá para apagar o que ele queria acender); ela aguenta até a última fileira, cai ali e ficam de pé as três confirmadas.
 // Confirmadas: 1 antes 2, 1 depois 3, 4 depois 2 → 3, 1, 2, 4. Verdadeiras: 3 antes 2, 4 depois 1, 3 antes 4 (e a demonstração, 2 depois 1).
 // Falsas: 4 antes 1, 3 depois 1, 2 antes 3.
-// Solução: acender «TRÊS ANTES DOIS», «QUATRO DEPOIS UM», «UM DEPOIS TRÊS», «QUATRO DEPOIS DOIS» e «TRÊS ANTES QUATRO», nenhuma falsa; atravessar
-// esquerda, esquerda, passa para a direita na 2ª fileira, direita, direita; acender a frase da porta.
+// Solução: atravessar a ponte de antes até cair; acender «TRÊS ANTES DOIS», «QUATRO DEPOIS UM» e «TRÊS ANTES QUATRO» (as confirmadas já estão de
+// pé), nenhuma falsa; atravessar esquerda, esquerda, passa para a direita na 2ª fileira, direita, direita: a ponte aguenta e a porta abre.
 import * as THREE from 'three';
 import type { FireExtra, FireExtraApi, FireSpec, FireTablet } from './fire';
 import { lambert, worldBoxUV } from '../kit';
@@ -40,9 +42,9 @@ const FPF_SLABS: ['E' | 'D', number, string[], boolean, boolean][] = [
   ['E', 4, ['n2', 'antes', 'n3', 'boato'], false, false],
   ['D', 4, ['n3', 'antes', 'n4', 'boato'], false, true],
 ];
-// quando a ponte cai por uma mentira acesa, a Casa CITA as confirmadas que ela nega (índices de FPF_SLABS; o verificador confere)
+// quando a ponte cai por uma mentira acesa, as confirmadas que ela nega FICAM DE PÉ e a Casa as cita (índices de FPF_SLABS; o verificador confere)
 const FPF_CITA: Record<number, number[]> = { 3: [0, 7], 6: [5], 8: [5, 0] };
-const WEIGH_S = 0.7; // o tremor antes de ceder (a ponte SEGURA quem está nela: a borda da porta fecha até ele cair)
+const WEIGH_S = 0.7; // a Casa pesa: o tremor antes do veredito, igual para aguentar e para ceder (a ponte SEGURA quem está nela: a borda da porta fecha)
 const CITE_S = 6; // quando a luz volta, a Casa ainda aponta as confirmadas negadas por estes segundos (a luz corre por elas de novo e de novo)
 // uma frase por tablete (cada uma em cima da sua laje)
 const FPF_TABLETS: FireTablet[] = FPF_SLABS.map(([col, row, words, demo, good]) => ({
@@ -278,16 +280,35 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
   };
 
   let falling = false; // caiu no fosso: o escuro vem e ele volta à entrada
-  let weigh = -1; // >= 0: a Casa está pesando a ponte (o tremor antes de ceder)
-  let collapsing = false; // a ponte cedeu: as lajes descem depressa
+  let weigh = -1; // >= 0: a Casa está pesando a ponte (o tremor antes do veredito)
+  let weighLies: number[] = []; // as mentiras acesas quando ela começou a pesar (o fogo fica parado enquanto ela pesa)
+  let collapsing = false; // a ponte cedeu: as lajes descem depressa (menos as da verdade negada)
   let cited: number[] = [];
-  // a citação à vista: 1 = a Casa citou e o escuro vai vir; 2 = no escuro. Quando a luz volta (o jogador está na entrada, ou na borda da porta
-  // depois do erro dela), a Casa aponta de novo, por CITE_S: a 1ª corrida da luz acaba no tremor e, sem esta, quase não se via a citação
+  // a citação à vista: 1 = a ponte cedeu e o escuro vai vir; 2 = no escuro. Quando a luz volta (o jogador está na entrada), a Casa aponta a
+  // verdade que ficou de pé, por CITE_S, com a legenda, e o dado da mão olha para ela
   let citeBack = 0;
   // as mentiras acesas agora (índices de FPF_SLABS)
   const liesLit = (L: ReturnType<typeof api.lines>) => cells.filter((c) => !c.demo && !c.good && L[c.i]?.lit).map((c) => c.i);
   const citeFor = (lies: number[]) => [...new Set(lies.flatMap((i) => FPF_CITA[i] ?? []))].sort((a, b) => a - b);
-  // A ABERTURA: a ponte de quem veio antes, inteira e acesa (todas as frases, as falsas também); aguenta até a última fileira e cai ali
+  // A PONTE INTEIRA: lajes erguidas (lá em cima) ligando a borda da entrada (a fileira 0, a demonstração) até a laje `to`, sem diagonal. A Casa
+  // só pesa uma ponte inteira: sem isto, quem acendesse tudo, andasse até a penúltima fileira e apagasse tudo atrás menos duas lajes seria
+  // aceito sem ler nada (o verificador mede); e "testar de cima da ponte, um boato de cada vez" (§94) deixaria de custar uma ponte inteira
+  const isUp = (c: (typeof cells)[number]) => c.y > -0.05;
+  const whole = (to: (typeof cells)[number]) => {
+    const seen = new Set<number>();
+    const q = cells.filter((c) => c.row === 0 && isUp(c));
+    while (q.length) {
+      const c = q.pop()!;
+      if (seen.has(c.i)) continue;
+      seen.add(c.i);
+      if (c === to) return true;
+      for (const n of cells)
+        if (!seen.has(n.i) && isUp(n) && ((n.row === c.row && n.col !== c.col) || (n.col === c.col && Math.abs(n.row - c.row) === 1))) q.push(n);
+    }
+    return false;
+  };
+  // A ABERTURA: a ponte de quem veio antes, inteira e acesa (todas as frases, as falsas também); aguenta até a última fileira e cai ali. Enquanto
+  // ela está em pé, a Casa não aceita o fogo do jogador nas frases (não é a ponte dele: atravesse primeiro)
   const opening = () => {
     api.setLines(cells.map(() => true));
     for (const c of cells) {
@@ -297,6 +318,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
       shade(c);
     }
     keySnap = true;
+    api.holdLines(true);
   };
   opening();
   if (import.meta.env.DEV) {
@@ -346,25 +368,36 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
       // (numa cena, como a do dado queimando a frase, a Casa espera: ela pesa à vista, depois de a frase acender. Antes, quem acendia uma
       // mentira de pé na última fileira tremia, caía e ia para o escuro com a câmera presa no dado, sem ver a mentira acender)
       const still = ctx.paused();
-      // PESAR: de pé numa laje erguida da ÚLTIMA fileira, com uma mentira acesa (em qualquer lugar da ponte): a Casa pesa a ponte inteira
-      if (weigh < 0 && !still && !falling && !api.solved() && under && under.row === PF.rows - 1 && under.y > -0.05 && Math.abs(feet - under.y) < 0.2) {
-        const lies = liesLit(L);
-        if (lies.length) {
-          weigh = 0;
-          cited = citeFor(lies);
-          citeNow(cited, 20); // (a Casa aponta a verdade negada no tremor e no escuro; quando a luz volta, de novo, por CITE_S)
-          citeBack = 1;
-          ctx.sfx('bridgeHold'); // (as travas mordem e a pedra range nas juntas: a ponte prende o pé, até ceder em t = WEIGH_S)
-          ctx.dieReact('shake'); // (o dado da mão treme junto)
-        }
+      // PESAR (o único julgamento, §121): de pé numa laje erguida da ÚLTIMA fileira, com a ponte inteira até ele. O tremor é o mesmo com e sem
+      // mentira: o veredito só vem no fim
+      if (weigh < 0 && !still && !falling && !collapsing && !api.lockRisen() && under && under.row === PF.rows - 1 && isUp(under) && Math.abs(feet - under.y) < 0.2 && whole(under)) {
+        weigh = 0;
+        weighLies = liesLit(L);
+        api.holdLines(true); // (enquanto ela pesa, o fogo não mexe na ponte)
+        ctx.sfx('bridgeHold'); // (as travas mordem e a pedra range nas juntas: a ponte prende o pé, até o veredito em t = WEIGH_S)
+        ctx.dieReact('shake'); // (o dado da mão treme junto)
       }
       if (weigh >= 0 && !still) {
         weigh += dt;
         // (cenógrafo) A PONTE PRENDE O PÉ: o chão treme cada vez mais e o passo quase não sai (a borda da porta já não recebe ninguém, rects())
         ctx.shake(0.35 + 0.65 * Math.min(1, weigh / WEIGH_S), 0.12, 0.8);
-        if (weigh > WEIGH_S) {
+        if (weigh > WEIGH_S && !weighLies.length) {
+          // AGUENTOU: as travas assentam de vez, a Casa acende a frase da porta (o veredito) e a porta abre
           weigh = -1;
-          api.failLines(1); // a Casa apaga tudo o que ele acendeu (o frio só cobre a queda: o relógio dele para no escuro, e na volta já se acende)
+          ctx.sfx('bridgeLock');
+          api.accept();
+        } else if (weigh > WEIGH_S) {
+          weigh = -1;
+          // CEDEU: a Casa apaga tudo o que ele acendeu, menos as confirmadas que a mentira nega: essas ficam acesas e DE PÉ no fosso vazio
+          // (o frio só cobre a queda: o relógio dele para no escuro, e na volta já se acende)
+          cited = citeFor(weighLies);
+          api.failLines(1);
+          const keep: boolean[] = [];
+          for (const k of cited) if (!cells[k].demo) keep[k] = true;
+          api.setLines(keep); // (as outras entradas ficam vazias: setLines não mexe nelas)
+          api.holdLines(false); // (a ponte de quem veio antes caiu: daqui em diante o fogo é do jogador)
+          citeNow(cited, 20); // (a luz corre pela verdade negada na queda e no escuro; quando a luz volta, de novo, por CITE_S)
+          citeBack = 1;
           collapsing = true;
           ctx.shake(1.6, 0.3, 0.8); // (o tranco: ela cedeu)
           ctx.sfx('bridgeBreak'); // (as travas estalam e soltam, as lajes raspam e batem no fundo do fosso, o entulho e as travas assentam)
@@ -385,16 +418,18 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
         falling = true;
         ctx.blackout(2.5, () => {
           collapsing = false;
+          keySnap = true; // (as travas entre duas lajes que ficaram de pé voltam caladas, no escuro)
           ctx.toEntrance();
           falling = false;
         });
       }
-      // a luz voltou depois de uma citação: a Casa aponta de novo, à vista
+      // a luz voltou depois de a ponte ceder: a verdade negada está de pé no fosso; a Casa a aponta de novo, à vista, e diz o que ela é
       if (citeBack === 1 && ctx.dark() >= 1) citeBack = 2;
       else if (citeBack === 2 && ctx.dark() < 0.6) {
         citeBack = 0;
         citeNow(cited, CITE_S);
-        // (cenógrafo) e o dado da mão MOSTRA a citada mais perto (no erro da porta, ela fica atrás do jogador: o dado se vira para o lado dela)
+        ctx.caption(T('A ponte cedeu', 'The bridge gave way', 'El puente cedió'), T('Ficou de pé o que ela negava.', 'What it denied is still standing.', 'Quedó en pie lo que negaba.'), '#cfc6e8');
+        // (cenógrafo) e o dado da mão MOSTRA a citada mais perto
         const near = glows.filter((g) => cited.includes(g.i)).sort((a, b) => a.at.distanceToSquared(p) - b.at.distanceToSquared(p))[0];
         if (near) ctx.dieLook(near.at, CITE_S - 1);
       }
@@ -499,14 +534,6 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
         g.em.intensity = g.k < 0.02 ? 0 : g.k * 46;
       }
     },
-    // a porta recusou o conjunto: se havia mentira acesa, a Casa também cita a verdade negada (no escuro e, quando a luz volta, de novo)
-    judgeFail(lit) {
-      const lies = cells.filter((c) => !c.demo && !c.good && lit[c.i]).map((c) => c.i);
-      if (!lies.length) return;
-      cited = citeFor(lies);
-      citeNow(cited, 20);
-      citeBack = 1;
-    },
     // o chão: as bordas no nível da sala; no fosso, o tampo da laje daquele ponto (afundada = o fundo)
     floorY(x, z) {
       const c = cellAt(x, z);
@@ -542,6 +569,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
     reset() {
       falling = false;
       weigh = -1;
+      weighLies = [];
       collapsing = false;
       cited = [];
       citeBack = 0;
@@ -559,6 +587,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
         shade(c);
       }
       keySnap = true;
+      api.holdLines(false);
     },
   };
 }
@@ -572,7 +601,8 @@ export const FIRE_PONTE_FRASES: FireSpec = {
   vault: true, // (cenógrafo, DESIGN.md §100)
   braziers: [],
   rule: { kind: 'custom', lamps: 1 },
-  lock: { judge: 'door', penalty: 8, judged: [T('A Casa leu', 'The House read it', 'La Casa lo leyó'), T('A porta acordou.', 'The door woke up.', 'La puerta despertó.')] },
+  // (§121) um julgamento só: a SALA julga quando a ponte inteira é pesada na última fileira; a frase da porta é o veredito, a Casa a acende
+  lock: { judge: 'room', judged: [T('A Casa leu', 'The House read it', 'La Casa lo leyó'), T('A porta acordou.', 'The door woke up.', 'La puerta despertó.')] },
   words: ['acender', 'verdade', 'conf'],
   tablets: FPF_TABLETS,
   floorGap: { x0: -PF.hx, x1: PF.hx, dz0: PF.back, dz1: PF.front, depth: PF.depth },
