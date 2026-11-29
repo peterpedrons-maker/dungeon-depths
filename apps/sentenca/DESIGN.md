@@ -2893,6 +2893,66 @@ mesmo tinha acendido e que estavam no caminho. Na abertura, as três confirmadas
   - `api.holdLines(on)`: a Casa recusa o fogo nas frases.
   - O `judgeFail` da sala saiu (não há mais julgamento na porta). O modo `'door'` continua igual para O Boato Verdadeiro, na reserva.
 
+### 121.2 · 2ª rodada: a Ponte de Frases vira um puzzle de COMPLETAR A FRASE (pedido do Pedro)
+
+A 1ª rodada acima ficou no commit 74b2319. O Pedro jogou e disse três coisas:
+- "do jeito que está parece que o jogador passa na tentativa e erro";
+- "falta no jogo o puzzle de completar a frase", e a Ponte de Frases pode ser o lugar;
+- "os glifos nas paredes estavam meio ruins de ler, pois a frase ficava mais adiante do que os pedestais".
+
+**Por que se chutava.** As confirmadas eram lajes do caminho: verdade de graça, que a marca entrega. Com elas acesas, sobravam 4 combinações, e
+cada queda deixava de pé a verdade negada, o que ajudava a eliminar no chute. Acender ou não acender é escolher entre 2, e a grade de 2 × 5 tinha
+só 6 rotas.
+
+**A sala nova** (`rooms/chapter1c.ts`, `tools/verify_ponte_frases.mjs`, solução em `PUZZLES.md`):
+- **Cinco fileiras, uma frase por fileira, com uma lacuna.** A lacuna é a pedra polida emoldurada que o giz usará (`null` nas palavras da
+  inscrição). Embaixo dela ficam **três glifos já vistos**, cada um uma frase acendível de um glifo só, com o seu soquete: o construtor cuida da mira,
+  do toque, do soquete e da luz.
+  - Acender um glifo o **escreve na lacuna**: o mesmo glifo, no tamanho da frase, acende lá, e a frase inteira acende junto.
+  - As duas lajes da fileira sobem com qualquer glifo; uma mentira também ergue a sua laje.
+  - Acender outro glifo da mesma fileira troca (o anterior se apaga); acender o aceso esvazia a lacuna.
+- **As confirmadas saem do fosso.** Ficam com moldura no alto das paredes da entrada, em cima da borda, já acesas pela Casa: são os dados, não
+  lajes. Ao lado da 1ª fica a demonstração, um boato aceso que diz o mesmo que ela com as palavras trocadas («TRÊS ANTES UM BOATO»).
+- **As frases das fileiras são BOATOS.** O jogador as completa para ficarem verdadeiras: boato também pode ser verdade.
+- **Um julgamento só, como na 1ª rodada.** A Casa pesa na última fileira com a ponte inteira. Com todas as frases verdadeiras, ela acende a porta;
+  com qualquer uma mentindo, a ponte cede.
+- **O erro ensina a regra, não a resposta.** Toda queda é igual: a legenda «A ponte cedeu · Havia mentira na ponte.» (nova, nos três idiomas; o
+  narrador revisa), a luz correndo de novo pelas confirmadas e o dado olhando para elas. Ela não diz qual frase, nem quantas.
+  - A tabela `FPF_CITA` e as confirmadas que ficavam de pé saíram.
+- **A abertura** continua: a ponte de quem veio antes, completa e acesa, não aceita o fogo e cai na última fileira.
+  - As escolhas dela têm uma fileira certa e quatro erradas, para que "fazer o contrário dela" não resolva.
+- **O raciocínio.**
+  1. Montar a ordem 3, 1, 4, 2 com as três confirmadas, que estão com ANTES/DEPOIS misturados.
+  2. Completar cinco frases, três delas só por cadeia.
+  3. A lacuna muda de lugar (o 1º número, a relação, o 2º número), e as opções erradas são da mesma família: IGUAL, o número que já está na frase, e
+     ANTES onde copiar a confirmada engana.
+  4. Uma opção que está nas confirmadas não basta: «QUATRO ▢ UM» pede DEPOIS, embora a confirmada diga «UM ANTES QUATRO».
+- **O chute, medido.**
+  - Antes: 6 rotas e 2,5 quedas em média; o testador ideal precisava de 3 no pior caso.
+  - Agora: 3⁵ = 243 combinações, e cada queda elimina só a testada. O testador que não lê precisa de 120,5 quedas em média (241 no pior caso),
+    a ~23 s cada.
+  - Quem só descarta IGUAL e o número repetido precisa de 15,5 quedas.
+  - Quem resolve as fileiras diretas e chuta as de cadeia precisa de 3,5: chutar uma dedução custa, mas não é só sorte (§91).
+  - Quem deduz cai 0 vezes.
+  - Nível 6, como antes: a dedução é a mesma família de ANTES/DEPOIS em cadeia, com uma forma nova de responder.
+- **A leitura** (o ponto do Pedro: "a frase ficava mais adiante do que os pedestais").
+  - Antes, a frase de cada laje começava no soquete e corria para a frente. Agora a frase e o trio de opções, com os soquetes, ficam **centrados na
+    fileira**: o teste no navegador mede o desvio em 0 cm.
+  - As fileiras alternam as paredes, então cada frase tem a parede só para si.
+  - A frase está a 2,0 m, maior (0,38 m), nítida e a meia luz (`fire` 0,5 nas palavras fixas; a cal sozinha sumia nesta sala escura). As opções
+    ficam a 1,35 m.
+  - Lê-se de pé na fileira anterior, no meio da coluna do lado da frase, virando ~40° para a parede.
+  - Ler a frase de frente, sem virar, pediria pedras de pé no caminho, viradas para a entrada (arte e motor); fica com o cenógrafo.
+- **No motor:** nada novo além da 1ª rodada (`judge: 'room'`, `api.accept`, `api.holdLines`). A lacuna escrita são inscrições de um glifo escondidas
+  em cima da lacuna, acesas por `p.fire` (a mesma luz das palavras talhadas, §55).
+- **A série.** O Pedro quer esse tipo mais vezes, sempre com uma variação. A proposta, para ele aprovar, está em `docs/puzzles_completar.md`:
+  - completar a marca (A Lei Pequena);
+  - a lacuna que muda o sentido (A Memória);
+  - completar com Peso (s5);
+  - com o giz (s12 A Lacuna, já projetada);
+  - duas lacunas presas uma à outra (s15);
+  - a frase completada errada de propósito (s17).
+
 ## 122. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
 - **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
   a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,
