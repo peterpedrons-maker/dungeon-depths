@@ -127,6 +127,9 @@ interface MasonryOpts {
   seed: number;
   theme: string;
   cracks?: number; // 0..1
+  // (capítulo 2, a pedra MOLHADA; docs/cap2/arte.md) quantos ESCORRIDOS por ladrilho: a água desce pela face dos blocos, do alto do ladrilho até
+  // embaixo (contínuo de um ladrilho para o de baixo, sem costura), escurecendo a pedra e afundando um pouco; a borda do escorrido pega luz
+  streaks?: number;
 }
 // CANTARIA: fiadas de alturas diferentes, blocos de comprimentos diferentes, juntas finas e fundas, quinas gastas e lascadas
 export function masonry(o: MasonryOpts): Tex2 {
@@ -205,6 +208,21 @@ export function masonry(o: MasonryOpts): Tex2 {
       x0 += bw;
     }
     y0 += rh;
+  }
+  // os escorridos: cada um desce o ladrilho inteiro e volta ao x de partida no fim (o de baixo continua o mesmo fio); a largura respira
+  for (let s = 0; s < (o.streaks ?? 0); s++) {
+    const xs = Math.floor(r() * W);
+    let x = xs;
+    const w0 = 1 + Math.floor(r() * 3);
+    const k = 0.62 + r() * 0.16;
+    for (let y = 0; y < H; y++) {
+      const back = H - y < Math.abs(x - xs) + 2; // (perto do fim, volta para o x de partida)
+      if (back) x += Math.sign(xs - x);
+      else if (r() < 0.18) x += r() < 0.5 ? -1 : 1;
+      const w = Math.max(1, w0 + (Math.sin(y * 0.21 + s) > 0.6 ? 1 : 0));
+      for (let i = 0; i < w; i++) b.dent(x + i, y, k + i * 0.05, 0.03);
+      if (r() < 0.35) b.dent(x + w, y, 1.12, 0); // a borda molhada pega um pouco de luz
+    }
   }
   return b.textures();
 }

@@ -115,6 +115,13 @@ export const THEMES: Record<string, Theme> = {
     floor: [hex('#4a566e'), hex('#546080'), hex('#404a60')],
     floorGap: '#121622',
   },
+  // CAPÍTULO 2 (Peso): a pedra MOLHADA, verde-cinza e mais escura que a da cripta; a argamassa quase preta, encharcada (docs/cap2/arte.md)
+  umida: {
+    stone: [hex('#465450'), hex('#4e5c57'), hex('#3d4a46'), hex('#4a5652'), hex('#52605a')],
+    mortar: '#0e1312',
+    floor: [hex('#3f4a46'), hex('#47524d'), hex('#38423e'), hex('#434d48')],
+    floorGap: '#0b0f0e',
+  },
 };
 
 // ── as texturas de alvenaria (paredes, pisos, pedra lavrada) ─────────────────────────────────────────────────────────────────

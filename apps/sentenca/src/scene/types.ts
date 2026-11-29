@@ -6,7 +6,7 @@ import type { Inscription } from './inscription';
 import type { Flag } from '../story/progress';
 
 // tipo de piso sob os pés (muda o som dos passos). Degrau não é piso: o motor percebe sozinho quando o passo subiu ou desceu.
-export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble';
+export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet'; // ('wet' = pedra molhada, o chão úmido do capítulo 2)
 
 // SOM DO LUGAR (DESIGN.md §60), opcional; coordenadas locais da sala. Sem isto, a sala soa como pedra fechada, com o "ar" de fundo.
 export interface Ambience {
@@ -134,6 +134,8 @@ export interface Room {
   name: string;
   subtitle: Text; // (os três idiomas)
   hint?: string;
+  // o CAPÍTULO da sala (padrão 1): escolhe a paleta (a LUT, palettes.ts) e o banho de cor do pós-processo (DIRECAO_DE_ARTE.md §4.1)
+  chapter?: number;
   theme?: string; // a pedra da sala (textures.ts THEMES): o corredor de ligação que sai dela usa a mesma (DESIGN.md §73)
   group: THREE.Group;
   surfaces: THREE.Object3D[]; // onde dá pra riscar com o giz

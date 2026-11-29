@@ -13,6 +13,12 @@ export type RenderOp =
   | [number, 'fire', number, number?]
   | [number, 'musicTest', Parameters<Sfx['musicTest']>[0]]
   | [number, 'breath']
+  // (o capítulo 2, docs/cap2/som.md) a corrente correndo e o elevador andando (nível 0..1, lado); a pedra arrastando por s segundos; o
+  // próximo ferro/corrente lá longe agora
+  | [number, 'chain', number, number?]
+  | [number, 'lift', number]
+  | [number, 'drag', number, number?]
+  | [number, 'iron']
   | [number, 'old', 'piece' | 'door' | 'error']
   // (o TRAILER, tools/trailer/) uma nota de um instrumento gravado, com envelope; um efeito gravado qualquer, pelo nome do arquivo
   // [t, 'sample', nome, volume, rate, reverberação, pan]
@@ -24,6 +30,7 @@ type Priv = {
   note(inst: string, midi: number, t: number, vol: number, o?: object): unknown;
   fxNote(inst: string, midi: number, vol: number, delay?: number, verb?: number, echo?: number): void;
   nextBreath: number;
+  nextIron: number;
   ac: BaseAudioContext;
 };
 
@@ -70,6 +77,18 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'breath':
           p.nextBreath = p.ac.currentTime;
+          break;
+        case 'chain':
+          s.chain(o[2], o[3] ?? 0);
+          break;
+        case 'lift':
+          s.lift(o[2]);
+          break;
+        case 'drag':
+          s.drag(o[2], o[3] ?? 1);
+          break;
+        case 'iron':
+          p.nextIron = p.ac.currentTime;
           break;
         case 'note':
           p.note(o[2], o[3], p.ac.currentTime, o[4], { toMusic: false, ...(o[5] ?? {}) });

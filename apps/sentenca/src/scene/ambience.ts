@@ -31,3 +31,30 @@ export function windNear(openings: Opening[], base = 0) {
     return w;
   };
 }
+
+// O QUARTO DE CADA CAPÍTULO (docs/cap2/som.md): a camada de ambiente que muda com o lugar no dado. O motor de som (audio.ts) lê isto pelo
+// capítulo da sala (`Room.chapter`, padrão 1) e vai de um quarto ao outro devagar, ao passar de uma sala para a outra. Só níveis e tempos:
+// as gravações estão em public/audio/sfx (créditos em CREDITS.txt).
+export interface ChapterRoom {
+  windTone: number; // quanto do "ar" de sempre (o vento grave, do outro lado da pedra) fica: 1 = todo
+  air: number; // o ar da catacumba funda (`c2_air`: um rio ouvido através da pedra, só o grave): nível de fundo, 0 = nenhum
+  trickle: number; // a água escorrendo pela pedra (`c2_trickle`) em toda a sala, bem baixo; 0 = nenhuma
+  trickleNear: number; // e quanto ela sobe perto de onde pinga (`Ambience.drips`)
+  dripBase: number; // gotas em qualquer lugar da sala, mesmo sem ponto de gota (a pedra úmida): 0..1, 0 = só onde a sala diz
+  dripEvery: [number, number]; // de quanto em quanto tempo (s) pode pingar
+  dripFar: number; // a chance de a gota ser uma lá longe (abafada, na sala longa)
+  bigDrips: number; // a chance de ser uma gota GRANDE (`drip2`: em água funda)
+  dripRate: [number, number]; // a altura das gotas (rate da gravação): mais baixo = gota mais pesada
+  iron: [number, number] | null; // de quanto em quanto tempo (s) range um ferro ou corre uma corrente em OUTRA sala; null = nunca
+  verbLP: number; // o brilho da reverberação (Hz): pedra molhada e teto baixo abafam o agudo do eco
+  sizeK: number; // a cauda longa da reverberação (o tamanho da sala multiplicado): teto baixo = menos cauda
+  nearK: number; // as reflexões de perto (a sala curta): teto baixo e pilares grossos = mais
+}
+
+export const CHAPTER_ROOM: Record<number, ChapterRoom> = {
+  // 1 · Fogo: a borda, catacumba seca, com luz de fora; é o som de sempre (DESIGN.md §60)
+  1: { windTone: 1, air: 0, trickle: 0, trickleNear: 0, dripBase: 0, dripEvery: [1.8, 6.5], dripFar: 0.22, bigDrips: 0, dripRate: [0.88, 1.12], iron: null, verbLP: 18000, sizeK: 1, nearK: 1 },
+  // 2 · Peso: mais fundo, mais baixo e mais pesado; pedra escura e úmida, ferro e correntes (HISTORIA.md F2, DIRECAO_DE_ARTE.md §9)
+  2: { windTone: 0.45, air: 0.11, trickle: 0.022, trickleNear: 0.11, dripBase: 0.32, dripEvery: [1.4, 5.0], dripFar: 0.4, bigDrips: 0.35, dripRate: [0.78, 1.02], iron: [28, 70], verbLP: 3200, sizeK: 0.82, nearK: 1.3 },
+};
+export const chapterRoom = (ch = 1): ChapterRoom => CHAPTER_ROOM[ch] ?? CHAPTER_ROOM[Math.max(...Object.keys(CHAPTER_ROOM).map(Number).filter((k) => k <= ch))] ?? CHAPTER_ROOM[1];

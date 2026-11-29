@@ -389,6 +389,201 @@ if want('bridge_break'):
                (nrm(hit2), T + 0.12, -6), (nrm(hit3), T + 0.24, -10),
                (nrm(rub1), T + 0.2, -14), (nrm(rub2), T + 0.5, -17), (nrm(pin), T + 0.42, -17)), 1.7, 0.4), 'bridge_break', peak=-3)
 
+# ══ 5ª leva: O CAPÍTULO 2, O PESO (docs/cap2/som.md) ══════════════════════════════════════════════════════════════════════
+# A catacumba mais funda: pedra escura e úmida, ferro azulado, correntes, contrapesos, o elevador de contrapeso, placas e balanças. Só coisa
+# física (o Pedro: nada de "mágico" nos efeitos, §79 e §86). Pacotes novos, todos CC0 (OpenGameArt): bart (Chain winch sounds; 68 Workshop
+# Sounds), rubberduck (100 CC0 metal and wood SFX), qubodup (Door Open, Door Close Set), themightyglider (Iron Door), bmaczero (Mechanical
+# Sounds), randommind (Sea and river wave sounds: o rio Vístula), ceoxblackj (Water drops). E os que o jogo já tinha.
+WM = p('x', '100-CC0-wood-metal-SFX')  # rubberduck
+WS = p('x', 'workshop', 'workshop')  # bart: ferramentas gravadas numa garagem
+DSET = p('x', 'qubodup-DoorSet', 'qubodup-DoorSet', 'ogg')  # qubodup: portas pesadas e rangentes
+win = lambda m: p('x', 'winch', f'winch - Marker #{m}.wav')  # bart: um guincho de corrente
+wsh = lambda n: f'{WS}/workshop - {n}.wav'
+
+
+def vary(x, r0, r1):
+    """a velocidade da fita muda de r0 para r1 ao longo do trecho (a corrente acelerando ou freando): altura e tempo juntos"""
+    n = int(len(x) / ((r0 + r1) / 2))
+    pos = np.cumsum(np.linspace(r0, r1, n))
+    pos = pos[pos < len(x) - 1]
+    return np.interp(pos, np.arange(len(x)), x).astype(np.float32)
+
+
+def rmsn(x):
+    """mesmo nível médio (para emendar tomadas diferentes sem degrau de volume)"""
+    return x / (float(np.sqrt(np.mean(x ** 2))) + 1e-9)
+
+
+def xcat(parts, X):
+    """emenda tomadas uma depois da outra, cada junta cruzada em X s (potência constante)"""
+    out, m = parts[0], int(X * SR)
+    k = np.linspace(0, 1, m)
+    for q in parts[1:]:
+        out = np.concatenate([out[:-m], out[-m:] * np.cos(k * np.pi / 2) + q[:m] * np.sin(k * np.pi / 2), q[m:]])
+    return out
+
+
+def env(x, w):
+    """o envelope (RMS numa janela de w s, suave)"""
+    m = max(1, int(w * SR))
+    c = np.concatenate([[0.0], np.cumsum(x.astype(np.float64) ** 2)])
+    i = np.arange(len(x))
+    a, b = np.clip(i - m // 2, 0, len(x)), np.clip(i + m // 2 + 1, 0, len(x))
+    return np.sqrt((c[b] - c[a]) / np.maximum(1, b - a)).astype(np.float32)
+
+
+def active(x, thr=-20, w=0.05):
+    """tira as pontas quietas de uma tomada (onde o som fica thr dB abaixo do máximo dela)"""
+    e = env(x, w)
+    on = np.where(e > e.max() * db(thr))[0]
+    return x[on[0]:on[-1] + 1] if len(on) else x
+
+
+def level(x, w=0.5, k=0.7):
+    """nivela devagar (como um operador de mesa segurando o fader): os trechos fracos sobem, os fortes descem, sem mexer no ataque de cada
+    elo (a janela é de meio segundo). k = quanto (0 = nada, 1 = tudo no mesmo nível)"""
+    e = env(x, w)
+    g = (np.median(e) / np.maximum(e, np.median(e) * 0.15)) ** k
+    return (x * g).astype(np.float32)
+
+
+def chain_bed():
+    """a corrente correndo sem parar (~7 s): quatro tomadas do guincho, sem as pontas quietas, emendadas e niveladas"""
+    f = 'highpass=f=120,lowpass=f=7000'
+    parts = [active(rd(win(m), 0, None, f)) for m in (9, 7, 5, 6)]
+    return level(xcat([rmsn(q) for q in parts], 0.25))
+
+
+# ── o QUARTO do capítulo 2 (o ambiente: audio.ts lê os níveis em ambience.ts, CHAPTER_ROOM) ──
+# o ar da catacumba funda: um rio de verdade (o Vístula, randommind) ouvido através da pedra. Uma oitava e meia abaixo (as ondas viram um
+# marulho lento, quase uma respiração), só o grave. Laço de 18 s
+if want('c2_air'):
+    # (dois filtros iguais: o corte fica mais íngreme)
+    wr(loop(rd(p('VistulaShort_0.mp3'), 40, 12.9, rate(0.62, 'highpass=f=28,lowpass=f=320,lowpass=f=320')), 18, 2.2), 'c2_air', peak=-3, br='48k')
+# a água escorrendo pela pedra: dois laços de água corrente do rubberduck emendados num de 16 s (o motor abafa longe e abre perto das gotas)
+if want('c2_trickle'):
+    a = rd(C2 + '/sfx100v2_loop_water_02.ogg', 0, None, 'highpass=f=180,lowpass=f=5200')
+    b = rd(C2 + '/sfx100v2_loop_water_03.ogg', 0, None, 'highpass=f=180,lowpass=f=5200')
+    wr(loop(xcat([rmsn(a), rmsn(b)], 0.8), 16, 1.5), 'c2_trickle', peak=-3, br='48k')
+# gotas GRANDES (quatro, em 0, 0,7, 1,4 e 2,1 s): pingos mais redondos caindo em água funda (ceoxblackj), para as salas úmidas do capítulo 2
+if want('drip2'):
+    DR = p('water drops.mp3')
+    drops = [fade(trim(rd(DR, t - 0.03, 0.62, 'highpass=f=350,lowpass=f=8000'), -40), 0.003, 0.3)[:int(0.66 * SR)] for t in (21.78, 28.49, 10.45, 97.40)]
+    drops = [nrm(d) * (0.7 if i else 1) for i, d in enumerate(drops)]
+    wr(mix(*[(d, 0.7 * i, 0) for i, d in enumerate(drops)]), 'drip2', peak=-3)
+# uma corrente correndo numa roldana em OUTRA sala (bem longe: o motor ainda abafa e põe na sala longa)
+if want('c2_chain_far'):
+    x = rd(win(9), 0.1, 3.6, rate(0.72, 'highpass=f=90,lowpass=f=2600'))
+    wr(fade(x, 0.6, 1.2), 'c2_chain_far', peak=-3, br='48k')
+# o ferro rangendo longe (duas tomadas, em 0 e 2,6 s): dobradiças de porta pesada (qubodup) duas oitavas abaixo, uma grade velha cedendo
+if want('c2_iron'):
+    g1 = fade(rd(f'{DSET}/qubodup-DoorOpen04.ogg', 0.25, 0.6, rate(0.42, 'highpass=f=70,lowpass=f=1900')), 0.25, 0.5)
+    g2 = fade(rd(f'{DSET}/qubodup-DoorOpen03.ogg', 0.5, 0.5, rate(0.5, 'highpass=f=70,lowpass=f=2100')), 0.2, 0.45)
+    wr(mix((nrm(g1), 0, 0), (nrm(g2), 2.6, -1)), 'c2_iron', peak=-3, br='48k')
+
+# ── passo em PEDRA MOLHADA: o sapato na pedra (Fantozzi) com a película de água por baixo (o passo molhado do rubberduck, só o estalo
+# agudo dele, baixo). Pé esquerdo e direito, sempre na mesma ordem ──
+for foot, take, wet in (('l', 'L2', 2), ('r', 'R2', 3)):
+    if not want(f'step_wet_{foot}'):
+        continue
+    x = trim(rd(f'{FZ}/Fantozzi-Stone{take}.flac', af=STEP))[:int(0.34 * SR)]
+    w = fade(trim(rd(f'{C2}/sfx100v2_footstep_wet_0{wet}.ogg', af='highpass=f=900,lowpass=f=8000')), 0, 0.12)[:int(0.3 * SR)]
+    wr(fade(mix((nrm(x), 0, 0), (nrm(w), 0.008, -7)), 0, 0.08), f'step_wet_{foot}', peak=-4)
+
+# ── os efeitos do PESO ──
+# a placa de pressão AFUNDA (~0,8 s): a laje desce 2 cm raspando, assenta com peso, e lá embaixo o mecanismo responde (uma trava de ferro e
+# um elo de corrente que pula)
+if want('plate_down'):
+    grind = fade(rd(p('stone_door.ogg'), 0.35, 0.3, rate(0.72, 'lowpass=f=1500,highpass=f=40')), 0.03, 0.12)
+    seat = fade(trim(rd(C1 + '/slam_02.ogg', af=rate(0.68, 'lowpass=f=1300,highpass=f=40'))), 0, 0.2)
+    mass = fade(trim(rd(p('boulder_drop.ogg'), af='lowpass=f=600'))[:int(0.2 * SR)], 0, 0.1)
+    latch = fade(trim(rd(p('clank1.wav'), af=rate(0.62, 'lowpass=f=3500,highpass=f=150'))), 0, 0.15)
+    link = fade(rd(win(6), 0.55, 0.25, rate(0.8, 'lowpass=f=2600,highpass=f=200')), 0.01, 0.12)
+    wr(cut(mix((nrm(grind), 0, -6), (nrm(seat), 0.17, 0), (nrm(mass), 0.17, -8), (nrm(latch), 0.27, -11), (nrm(link), 0.33, -20)), 0.85, 0.2),
+       'plate_down', peak=-3)
+# a placa VOLTA (~0,7 s): a trava solta (um estalo seco), a laje sobe raspando, mais leve, e encosta
+if want('plate_up'):
+    click = fade(trim(rd(p('squeakyclick1.wav'), af=rate(0.7, 'lowpass=f=5000,highpass=f=200'))), 0, 0.1)
+    grind = fade(rd(p('scrape-1.ogg'), 0.3, 0.38, rate(0.85, 'lowpass=f=2200,highpass=f=60')), 0.05, 0.12)
+    tap = fade(trim(rd(C1 + '/slam_04.ogg', af=rate(1.05, 'lowpass=f=1500'))), 0, 0.12)
+    wr(cut(mix((nrm(click), 0, -5), (nrm(grind), 0.06, -4), (nrm(tap), 0.42, -9)), 0.75, 0.2), 'plate_up', peak=-3)
+# o CONTRAPESO DESCE (~2,7 s): a corrente corre na roldana cada vez mais depressa (a fita acelerando), o peso bate no fundo do poço (pedra
+# e ferro) e a corrente frouxa chacoalha e assenta
+if want('weight_down'):
+    run = vary(chain_bed()[:int(2.6 * SR)], 0.62, 1.15)[:int(2.2 * SR)]
+    run = fade(run * np.linspace(0.45, 1, len(run)) ** 1.4, 0.15, 0.04)
+    thud = fade(trim(rd(p('boulder_drop.ogg'))), 0, 0.3)
+    iron = fade(trim(rd(WM + '/metal_slam_01.ogg', af=rate(0.66, 'lowpass=f=2500,highpass=f=50'))), 0, 0.25)
+    deep = fade(trim(rd(f'{BF}/bfh1_hit_02.ogg', af='lowpass=f=900')), 0, 0.3)
+    slack = fade(trim(rd(wsh('metal clatter'), af=rate(0.7, 'lowpass=f=4000,highpass=f=150'))), 0, 0.3)
+    grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_06.ogg', af='highpass=f=400,lowpass=f=6000')), 0, 0.15)
+    T = len(run) / SR
+    wr(cut(mix((nrm(run), 0, 4), (nrm(thud), T, 0), (nrm(iron), T + 0.005, -6), (nrm(deep), T, -4), (nrm(slack), T + 0.06, -11),
+               (nrm(grit), T + 0.1, -22)), T + 0.75, 0.35), 'weight_down', peak=-3)
+# o CONTRAPESO SOBE (~2,8 s): a lingueta da catraca estala devagar a cada elo puxado, a corrente range sob o peso e, no alto, o ferro trava
+if want('weight_up'):
+    ratch = fade(rd(wsh('ratchet1'), 0.2, 3.6, rate(0.66, 'lowpass=f=4500,highpass=f=200')), 0.05, 0.3)[:int(2.3 * SR)]
+    strain = vary(chain_bed()[int(1.0 * SR):int(3.4 * SR)], 0.7, 0.62)[:int(2.3 * SR)]
+    strain = fade(strain, 0.3, 0.3)
+    scr = fade(rd(p('scrape-5.ogg'), 0.1, 1.4, 'lowpass=f=1200'), 0.3, 0.4)
+    clunk = fade(trim(rd(WM + '/metal_close_01.ogg', af=rate(0.62, 'lowpass=f=3000,highpass=f=50'))), 0, 0.3)
+    pawl = fade(trim(rd(K + '/metalLatch.ogg', af=rate(0.6, 'lowpass=f=5000'))), 0, 0.1)
+    wr(cut(mix((nrm(ratch), 0, -2), (nrm(strain), 0, -4), (nrm(scr), 0.5, -18), (nrm(clunk), 2.25, 0), (nrm(pawl), 2.33, -7)), 2.95, 0.4),
+       'weight_up', peak=-3)
+# a CORRENTE CORRENDO NA ROLDANA (laço de 6 s; o motor toca enquanto algo se move, `chain(nível)`, e acompanha a velocidade)
+if want('chain_run'):
+    wr(loop(chain_bed(), 6.0, 0.35), 'chain_run', peak=-4)
+# o ELEVADOR DE PEDRA em movimento (laço de 9 s; `lift(nível)`): o ferro arrastado (bart) bem mais lento e grave, o ronco da plataforma, e a
+# corrente por cima
+if want('lift_run'):
+    iron = level(rd(wsh('dragging metal'), 0.6, 11.8, rate(0.6, 'lowpass=f=800,highpass=f=35')), 0.8, 0.8)
+    ch = np.resize(vary(chain_bed(), 0.72, 0.72), len(iron))  # (a corrente, mais lenta, repetida até o fim do ferro)
+    wr(loop(mix((rmsn(iron), 0, 0), (rmsn(ch), 0, -9)), 9.0, 1.6), 'lift_run', peak=-4, br='48k')
+# o elevador PARTE (~1,9 s): o freio de ferro solta (o portão de ferro, themightyglider), a plataforma dá um tranco, a corrente estica e a
+# pedra começa a raspar
+if want('lift_start'):
+    brake = fade(trim(rd(p('iron_door_0.ogg'), af=rate(0.68, 'lowpass=f=3500,highpass=f=50'))), 0, 0.25)
+    slam = fade(trim(rd(WM + '/metal_slam_01.ogg', af=rate(0.6, 'lowpass=f=2000'))), 0, 0.25)
+    jolt = fade(trim(rd(p('boulder_drop.ogg'), af='lowpass=f=500'))[:int(0.3 * SR)], 0, 0.15)
+    taut = fade(rd(win(8), 1.6, 1.4, rate(0.7, 'highpass=f=100,lowpass=f=3000')), 0.4, 0.3)
+    grind = fade(rd(p('stone_door.ogg'), 0.2, 1.3, rate(0.6, 'lowpass=f=900,highpass=f=35')), 0.35, 0.35)
+    wr(cut(mix((nrm(brake), 0, 0), (nrm(slam), 0.02, -7), (nrm(jolt), 0.06, -6), (nrm(taut), 0.3, -9), (nrm(grind), 0.35, -6)), 1.95, 0.4),
+       'lift_start', peak=-3)
+# o elevador CHEGA (~2,2 s): a corrente freia, a plataforma assenta com todo o peso (pedra no fundo e o ferro), a lingueta cai, um pó cai
+# e a corrente frouxa chacoalha
+if want('lift_stop'):
+    run = vary(chain_bed()[:int(1.2 * SR)], 0.95, 0.5)[:int(0.95 * SR)]
+    run = fade(run * np.linspace(1, 0.4, len(run)), 0.05, 0.15)
+    thud = fade(trim(rd(p('boulder_drop.ogg'))), 0, 0.3)
+    seat = fade(trim(rd(C1 + '/slam_02.ogg', af=rate(0.6, 'lowpass=f=1500,highpass=f=40'))), 0, 0.25)
+    deep = fade(trim(rd(f'{BF}/bfh1_hit_02.ogg', af='lowpass=f=800')), 0, 0.3)
+    pawl = fade(trim(rd(WM + '/lock_open_01.ogg', af=rate(0.7, 'lowpass=f=4000,highpass=f=150'))), 0, 0.12)
+    dust = fade(trim(rd(f'{BF}/bfh1_rock_falling_06.ogg', af='highpass=f=400')), 0, 0.2)
+    slack = fade(trim(rd(wsh('jingle3'), af=rate(0.5, 'lowpass=f=3500,highpass=f=150'))), 0, 0.3)
+    T = 0.82
+    wr(cut(mix((nrm(run), 0, -8), (nrm(thud), T, 0), (nrm(seat), T, -4), (nrm(deep), T + 0.01, -6), (nrm(pawl), T + 0.2, -10),
+               (nrm(dust), T + 0.12, -21), (nrm(slack), T + 0.15, -15)), 2.25, 0.5), 'lift_stop', peak=-3)
+# a BALANÇA ASSENTA (~1,9 s): o travessão de ferro range no pino (duas oscilações, cada uma menor), as correntes dos pratos tilintam e o
+# fiel encosta no batente
+if want('scale_settle'):
+    cr1 = fade(trim(rd(WM + '/wood_squeak_01.ogg', af=rate(0.55, 'lowpass=f=2800,highpass=f=120'))), 0.02, 0.2)
+    cr2 = fade(trim(rd(WM + '/wood_squeak_02.ogg', af=rate(0.6, 'lowpass=f=2600,highpass=f=120'))), 0.02, 0.2)
+    j1 = fade(trim(rd(wsh('jingle4'), af=rate(0.72, 'lowpass=f=5000,highpass=f=300'))), 0, 0.2)
+    j2 = fade(trim(rd(wsh('jingle3'), af=rate(0.68, 'lowpass=f=4500,highpass=f=300'))), 0, 0.25)
+    stop = fade(trim(rd(WM + '/metal_hit_03.ogg', af=rate(0.6, 'lowpass=f=2500,highpass=f=80'))), 0, 0.2)
+    wr(cut(mix((nrm(cr1), 0, 0), (nrm(j1), 0.04, -10), (nrm(cr2), 0.62, -6), (nrm(j2), 0.66, -15), (nrm(stop), 1.22, -9)), 1.9, 0.45),
+       'scale_settle', peak=-3)
+# PEDRA PESADA ARRASTANDO (~2,6 s, sem baque no fim: o motor toca só o trecho que precisar): o bloco enorme no chão de pedra, grave e lento,
+# com o pedregulho rolando por baixo e pedrisco
+if want('heavy_drag'):
+    g1 = rd(p('stone_door.ogg'), 0, None, rate(0.62, 'lowpass=f=1200,highpass=f=30'))
+    g2 = rd(p('stone_door.ogg'), 0.3, None, rate(0.7, 'lowpass=f=1400,highpass=f=30'))
+    mv = rd(p('move_boulder.ogg'), 0, None, rate(0.7, 'lowpass=f=900'))
+    scr = rd(p('scrape-5.ogg'), 0, None, rate(0.7, 'lowpass=f=2400,highpass=f=80'))
+    peb = trim(rd(f'{BF}/bfh1_rock_falling_04.ogg', af='highpass=f=300,lowpass=f=5000'))
+    wr(fade(cut(mix((nrm(g1), 0, 0), (nrm(g2), 1.1, -3), (nrm(mv), 0.3, -7), (nrm(scr), 0.2, -11), (nrm(peb), 1.3, -20)), 2.6, 0.5), 0.08, 0),
+       'heavy_drag', peak=-3)
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto
 NOTE = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
 def name(m):
@@ -407,6 +602,11 @@ INST = {
     'contrabass': (24, 48),     # C1..C3
     'voice_oohs': (48, 72),
     'blown_bottle': (60, 75),   # só as poucas notas que a peça usa
+    # a música do CAPÍTULO 2, «O Contrapeso» (DESIGN.md §116): o fagote canta o peso, a trompa responde de longe e o pizzicato grave é o
+    # pêndulo do contrapeso
+    'bassoon': (36, 60),        # C2..C4
+    'french_horn': (45, 69),
+    'pizzicato_strings': (36, 60),
 }
 # com nomes: só os sfx pedidos; `inst:<nome>` refaz um instrumento (o manifesto é atualizado, os outros ficam como estão)
 ONLY_INST = {n[5:] for n in ONLY if n.startswith('inst:')}

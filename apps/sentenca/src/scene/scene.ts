@@ -40,7 +40,7 @@ import { dialogue, dialogueStore } from '../story/dialogue';
 import { ui } from '../story/ui';
 import { MAX_STAGE, progress, progressStore, type Flag } from '../story/progress';
 import { chatter, chatterStore } from '../story/chatter';
-import { quiz, quizStore, type QuizDef } from '../story/quiz';
+import { QUIZ, quiz, quizStore, type QuizDef } from '../story/quiz';
 import { saves, slotKey, type SlotMeta } from '../story/save';
 import { layoutWorld, setWorld, shortRoom, type MapLink, type MapRoom, type World } from '../story/worldmap';
 import { buildVestibulo } from './rooms/vestibulo';
@@ -52,6 +52,8 @@ import { buildBiblioteca } from './rooms/biblioteca';
 import { buildTribunal } from './rooms/tribunal';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
+import { buildCap2Estilo } from './rooms/cap2estilo';
+import { PALETTES } from './palettes';
 import type { SketchKind } from './sketch';
 import { DieLife, type LifeTarget } from './dielife';
 import { layout as bookLayout, MAP_AREA, mapPreview } from '../book/pages';
@@ -86,7 +88,10 @@ const LAB = new URLSearchParams(location.search).has('lab');
 const VITRINE = new URLSearchParams(location.search).has('vitrine');
 // O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102): a câmera passeia sozinha por salas pesadas; nada é gravado no aparelho
 const BENCH = new URLSearchParams(location.search).has('bench');
-const BUILDERS: RoomBuilder[] = VITRINE ? [buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
+// (som) `?quarto=N`: o ambiente do capítulo N em qualquer sala, para ouvir antes de as salas existirem (docs/cap2/som.md)
+const QUARTO = Number(new URLSearchParams(location.search).get('quarto')) || 0;
+// (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
+const BUILDERS: RoomBuilder[] = VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
 // o mundo montado pela PLANTA NOVA do capítulo 1 (DESIGN.md §73; plan.ts), o padrão: cada sala no seu lugar e com o seu giro, ligadas por
 // corredores com curvas. ?planta=0: a fila antiga (para comparar).
 function MAIN_BUILDERS(): RoomBuilder[] {
@@ -254,46 +259,60 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     '#5e7068', '#7f958c', '#a9bdb2', '#e9f0e6',
     '#ffffff',
   ];
-  const palVec = PALETTE.map((h) => {
-    const n = parseInt(h.slice(1), 16);
-    return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-  });
-
   // Tabela 3D (cor → cor mais próxima da paleta): troca o laço de ~60 comparações por pixel
   // por uma única leitura de textura.
-  const LUT = 48;
-  const lutData = new Uint8Array(LUT * LUT * LUT * 4);
-  for (let bz = 0; bz < LUT; bz++) {
-    for (let gy = 0; gy < LUT; gy++) {
-      for (let rx = 0; rx < LUT; rx++) {
-        const cr = (rx + 0.5) / LUT;
-        const cg = (gy + 0.5) / LUT;
-        const cb = (bz + 0.5) / LUT;
-        let best = 0;
-        let bd = 1e9;
-        for (let i = 0; i < palVec.length; i++) {
-          const p = palVec[i];
-          const d = (cr - p.x) ** 2 * 0.6 + (cg - p.y) ** 2 + (cb - p.z) ** 2 * 0.45;
-          if (d < bd) {
-            bd = d;
-            best = i;
+  // (UMA POR CAPÍTULO, DIRECAO_DE_ARTE.md §4.1: a do capítulo 1 é esta; as outras vêm de palettes.ts e são montadas uma vez, quando a primeira
+  // sala daquele capítulo aparece; `Room.chapter`)
+  const buildLut = (pal: string[]) => {
+    const palVec = pal.map((h) => {
+      const n = parseInt(h.slice(1), 16);
+      return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+    });
+    const LUT = 48;
+    const lutData = new Uint8Array(LUT * LUT * LUT * 4);
+    for (let bz = 0; bz < LUT; bz++) {
+      for (let gy = 0; gy < LUT; gy++) {
+        for (let rx = 0; rx < LUT; rx++) {
+          const cr = (rx + 0.5) / LUT;
+          const cg = (gy + 0.5) / LUT;
+          const cb = (bz + 0.5) / LUT;
+          let best = 0;
+          let bd = 1e9;
+          for (let i = 0; i < palVec.length; i++) {
+            const p = palVec[i];
+            const d = (cr - p.x) ** 2 * 0.6 + (cg - p.y) ** 2 + (cb - p.z) ** 2 * 0.45;
+            if (d < bd) {
+              bd = d;
+              best = i;
+            }
           }
+          const o = ((bz * LUT + gy) * LUT + rx) * 4;
+          lutData[o] = Math.round(palVec[best].x * 255);
+          lutData[o + 1] = Math.round(palVec[best].y * 255);
+          lutData[o + 2] = Math.round(palVec[best].z * 255);
+          lutData[o + 3] = 255;
         }
-        const o = ((bz * LUT + gy) * LUT + rx) * 4;
-        lutData[o] = Math.round(palVec[best].x * 255);
-        lutData[o + 1] = Math.round(palVec[best].y * 255);
-        lutData[o + 2] = Math.round(palVec[best].z * 255);
-        lutData[o + 3] = 255;
       }
     }
-  }
-  const lutTex = new THREE.Data3DTexture(lutData, LUT, LUT, LUT);
-  lutTex.format = THREE.RGBAFormat;
-  lutTex.type = THREE.UnsignedByteType;
-  lutTex.minFilter = THREE.NearestFilter;
-  lutTex.magFilter = THREE.NearestFilter;
-  lutTex.unpackAlignment = 1;
-  lutTex.needsUpdate = true;
+    const tex = new THREE.Data3DTexture(lutData, LUT, LUT, LUT);
+    tex.format = THREE.RGBAFormat;
+    tex.type = THREE.UnsignedByteType;
+    tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.unpackAlignment = 1;
+    tex.needsUpdate = true;
+    return tex;
+  };
+  const lutTex = buildLut(PALETTE);
+  const lutCache = new Map<number, THREE.Data3DTexture>([[1, lutTex]]);
+  const lutFor = (ch: number) => {
+    let t = lutCache.get(ch);
+    if (!t) {
+      t = PALETTES[ch] ? buildLut(PALETTES[ch]) : lutTex;
+      lutCache.set(ch, t);
+    }
+    return t;
+  };
 
   // ── pós-processo: contorno + paleta + dithering ─────────────────────────
   const postScene = new THREE.Scene();
@@ -1885,6 +1904,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
       scene.add(room.group);
       rooms.push(room);
+      lutFor(room.chapter ?? 1); // (a paleta do capítulo já fica pronta no carregamento: nada de engasgo ao cruzar de um capítulo para o outro)
     });
     // OS TÍTULOS DOS AUTOS (HISTORIA.md, parte D; story/autos.ts): uma palavra a giz no alto da entrada de cada sala de puzzle, pelo lado de
     // dentro, em cima do arco. Vai para o caderno quando o jogador a lê, como toda escrita. Numa sala baixa demais (o teto logo acima do arco),
@@ -4893,7 +4913,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       }
     }
     const calm = mode === 'play' && !paused && !busy() && !cineCam && darkK === 0 && !dialogueStore.get() && !chatterStore.get();
-    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: darkK, quiet: !!a?.quiet });
+    // (o QUARTO vem do capítulo da sala, `Room.chapter`; `?quarto=2` põe o do capítulo 2 em qualquer sala, para ouvir; docs/cap2/som.md)
+    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: darkK, quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1 });
   };
   // (o resolvido: ver solvedWas lá em cima) uma sala que acabou de ficar resolvida, perto de um som dela, toca a recompensa; as outras
   // mudanças (carregar um jogo salvo, `skip`) não fazem som nenhum
@@ -4903,9 +4924,32 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const GRADE_A = new THREE.Vector3(0.95, 0.99, 1.07); // a primeira sala do capítulo
   const GRADE_B = new THREE.Vector3(1.08, 1.0, 0.9); // a última
   const gradeT = new THREE.Vector3(1, 1, 1);
+  // (os outros capítulos: o banho anda de A a B dentro de cada um, e a PALETA troca quando o jogador entra numa sala de outro capítulo,
+  // DIRECAO_DE_ARTE.md §4.1. O capítulo 2 começa frio e úmido, verde-cinza, e esquenta pouco: a pedra continua molhada até o fim)
+  const GRADES: Record<number, [THREE.Vector3, THREE.Vector3]> = { 1: [GRADE_A, GRADE_B], 2: [new THREE.Vector3(0.97, 1.01, 1.0), new THREE.Vector3(1.04, 1.0, 0.95)] };
+  let lutCh = 1;
+  const chRooms = new Map<number, number[]>(); // as salas de cada capítulo, em ordem
+  let chRoomsN = -1;
   const updateGrade = (dt: number) => {
-    const f = rooms.length > 1 ? curRoom / (rooms.length - 1) : 0;
-    gradeT.lerpVectors(GRADE_A, GRADE_B, f);
+    const ch = rooms[curRoom]?.chapter ?? 1;
+    if (ch !== lutCh) {
+      lutCh = ch;
+      postMat.uniforms.tLut.value = lutFor(ch);
+    }
+    if (chRoomsN !== rooms.length) {
+      chRoomsN = rooms.length;
+      chRooms.clear();
+      rooms.forEach((r, i) => {
+        const c = r.chapter ?? 1;
+        if (!chRooms.has(c)) chRooms.set(c, []);
+        chRooms.get(c)!.push(i);
+      });
+    }
+    const inCh = chRooms.get(ch) ?? [];
+    const k = inCh.indexOf(curRoom);
+    const f = inCh.length > 1 ? Math.max(0, k) / (inCh.length - 1) : 0;
+    const [ga, gb] = GRADES[ch] ?? GRADES[1];
+    gradeT.lerpVectors(ga, gb, f);
     (postMat.uniforms.uGrade.value as THREE.Vector3).lerp(gradeT, Math.min(1, Math.max(dt, 0.001) * 0.6));
   };
   // o AR QUENTE (DESIGN.md §100): os braseiros acesos mais perto, na frente da câmera, viram colunas de ar que treme no pós-processo
@@ -5667,6 +5711,16 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         });
       },
       quizAnswer: (i: number) => quiz.answer(i),
+      // (testes) dispara a pergunta `id` agora, sem esperar o corredor nem a calma
+      quizGo: (id: string) => {
+        const d = QUIZ.find((q) => q.id === id);
+        if (!d || quizPh !== 'idle') return false;
+        quizDef = d;
+        quizPh = 'shake';
+        quizT = 0;
+        quizBeat = false;
+        return true;
+      },
       feet: () => +(feetY - places[curRoom].pos.y).toFixed(2),
       surface: () => {
         const sr = roomAt(pos, feetY);
