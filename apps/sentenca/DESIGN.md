@@ -2687,3 +2687,9 @@ Conversa de lore com o Pedro, proposta do `narrador` em duas versões e registro
   mural, um objeto rotulado, sem mudar puzzle), com o capítulo dela no léxico passando a ser o do achado (tabela em `HISTORIA.md` K2: CASA e SALA no
   cap. 1, PENA e CRIME no 2, JULGAR no 2 ou 3, LANÇAR no 3).
 
+
+## 110. O nome de quem fala, em cima da caixa (pedido do Pedro)
+Na janela de conversa, o glifo dourado do nome (o Escrivão, o dado, um eco) ficava na mesma linha da fala, à esquerda: o jogador podia lê-lo
+como mais um símbolo do que estava sendo dito. Agora a placa do nome é uma **aba em cima da caixa**, como nos RPGs (`src/ui/story.css`,
+`.dlg.world .dlg-plate`), e fica parada lá enquanto ele fala; a do Escrivão continua com a borda dourada. Com o caderno aberto (a caixa sobe para
+o alto da tela), ela desce um pouco para a aba caber.
