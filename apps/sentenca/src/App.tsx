@@ -18,6 +18,7 @@ import { WordGlyph } from './ui/Glyph';
 import { useUiScale } from './ui/scale';
 import { Credits, LanguagePick, PauseMenu, SaveIndicator, TitleScreen, type TitleApi } from './ui/Menus';
 import { Splash } from './ui/Splash';
+import { AutosaveNotice } from './ui/AutosaveNotice';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { SkipIntro } from './ui/SkipIntro';
 import { AimNote, ReadingStrip } from './ui/NoteTags';
@@ -162,6 +163,8 @@ export default function App() {
   const [introSkip, setIntroSkip] = useState(false); // a abertura está em curso e dá para pular (DESIGN.md §92)
   const [sceneReady, setSceneReady] = useState(false); // a cena já desenhou e os modelos chegaram (a tela inicial pode aparecer)
   const [splashOn, setSplashOn] = useState(SPLASH);
+  // o aviso de salvamento automático: junto com a abertura da editora (uma vez por sessão), logo depois dela; ?aviso=0 pula, ?aviso=1 força
+  const [noticeOn, setNoticeOn] = useState(Q.get('aviso') === '1' || (SPLASH && Q.get('aviso') !== '0'));
   const [langAsk, setLangAsk] = useState(ASK_LANG);
   const [booting, setBooting] = useState(BOOT);
   const [titleShown, setTitleShown] = useState(false);
@@ -357,7 +360,7 @@ export default function App() {
   };
 
   const inMenu = uis.menu !== null;
-  const titleNow = uis.menu === 'title' && sceneReady && !splashOn && !langAsk && !booting;
+  const titleNow = uis.menu === 'title' && sceneReady && !splashOn && !noticeOn && !langAsk && !booting;
   useEffect(() => {
     if (titleNow && !titleShown) {
       setTitleShown(true);
@@ -599,6 +602,7 @@ export default function App() {
       {booting && <LoadingScreen auto onGo={() => sceneRef.current?.bootGo()} />}
       {whiteIn && <div className="white-in" onAnimationEnd={() => setWhiteIn(false)} />}
       {splashOn && !langAsk && !booting && <Splash ready={sceneReady} onDone={() => setSplashOn(false)} />}
+      {noticeOn && !splashOn && !langAsk && !booting && uis.menu === 'title' && <AutosaveNotice onDone={() => setNoticeOn(false)} />}
       {langAsk && !booting && (
         <LanguagePick
           snd={sound}
