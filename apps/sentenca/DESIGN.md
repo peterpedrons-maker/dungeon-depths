@@ -3018,3 +3018,21 @@ Depois da 2ª rodada, a frase e o trio de opções já ficavam centrados na file
   passar do corrimão, com base, faixa, capitel e remate (amarram a espiral e dão o prumo do fosso). Só a imagem: o chão continua sendo a
   rampa (`groundY`), e os pilares só barram o dado até a altura da escada (como os corrimãos), para não desviar arremessos da galeria para os
   braseiros do fundo. Nenhuma tocha, braseiro, frase ou soquete mudou de lugar; `verify_ponte` passa.
+
+## 123. Os corredores com luz: tochas e janelas (pedido do Pedro; cenógrafo)
+O Pedro jogou o capítulo 1 e achou os corredores de ligação "sem vida": todos com a mesma luz chapada, a mesma parede e nada para o olho
+pegar. Antes deles só havia pedra e marca (arcos, umidade, musgo, entulho, giz); a regra era "sem luz nova". Agora (`connector.ts`, `lightUp`,
+um sorteio fixo por corredor, que não mexe no resto do enfeite):
+- **Tochas acesas** no meio dos vãos entre os arcos, a cada dois vãos, trocando de lado (nunca uma de frente para a outra) e do outro lado do
+  desenho a giz, com fuligem em cima. Sempre acesas e de enfeite: o fogo do dado não faz nada nelas, e nenhuma fica apagada (uma tocha apagada
+  no caminho pareceria um segredo). Um em cada quatro corredores fica sem tocha nenhuma, para o escuro também contar.
+- **Uma janela alta e estreita** (uma seteira de 34 × 78 cm, com ombreiras, peitoril e verga de pedra lavrada e duas barras de ferro) em uns
+  sete de cada dez corredores do térreo para cima (no subsolo não há "fora"), num vão sem tocha nem desenho. A luz de fora entra num facho com
+  poeira fina e cai no chão do outro lado, com uma luz pálida e neutra. O azul-claro do primeiro teste caía no lilás dela, na paleta do
+  capítulo 1, e foi trocado. Ela é retangular e fica na parede: os 21 furos REDONDOS do teto continuam sendo outra coisa, a que conta no mapa.
+- **No motor:** as luzes do corredor entram no rodízio de luzes da sala dona dele (`adoptLights`, nas coordenadas dela) e o corredor perto tem
+  relógio próprio (`Connector.tick`: a chama anima e a luz oscila). O escuro de castigo apaga essas luzes junto com as da sala (é a mesma escala).
+  As tochas do corredor oscilam só na força, sem o tremor da posição: com ele, a sombra delas seria refeita a cada quadro.
+- Nada disso tem colisão nem fica no caminho; nenhuma sala, puzzle, frase ou tocha de sala mudou.
+- Ficou para depois (pergunta ao Pedro): **símbolos nas paredes**. Glifos de verdade são língua (vão para o caderno, ensinam palavras): o texto
+  seria do narrador e o peso no ensino, do enigmista. Sem língua, dá para pôr relevos de figura, nichos com velas e mais desenhos a giz.

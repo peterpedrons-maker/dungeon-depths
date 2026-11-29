@@ -42,7 +42,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   solto no teto (`Room.skyHoles`), e as faces só aparecem no mapa do caderno, que marca cada furo: capítulo 1 = faces 1, 2 e 3 (o Poço sozinho; o par
   Lousa e Fio; a diagonal exata Cisterna, Biblioteca e Banhos), capítulo 2 = 4, 3 = 5, 4 = 6; na Lousa o furo corta a abóbada (`vault(..., furos)`). **Level design novo** (`DESIGN.md` §73, `tools/planta/`): o mundo deixa de ser uma fila de
   salas; planta do capítulo 1 aprovada pelo Pedro (espiral em volta da Biblioteca, subsolo, a Escadaria saindo na passarela do Átrio, cata-vento em
-  volta do claustro, atalho secreto ao Poço); passos 2 e 3 feitos: cada sala tem posição e giro (`src/scene/place.ts`), corredores de ligação em L/Z/U (`src/scene/connector.ts`), a planta em
+  volta do claustro, atalho secreto ao Poço); passos 2 e 3 feitos: cada sala tem posição e giro (`src/scene/place.ts`), corredores de ligação em L/Z/U (`src/scene/connector.ts`; com tochas acesas de enfeite e, do térreo para cima, uma seteira com facho de luz, `DESIGN.md` §123), a planta em
   `src/scene/planta.json` (gerada por `tools/planta/planta_cap1.py`; as salas perguntam a `src/scene/plan.ts` de que parede sai a porta), o mapa do caderno
   gerado do 3D, portas e entradas em qualquer parede (`doorFrame`/`entryFrame` no kit), a Escadaria com galeria alta saindo na passarela do Átrio da
   Biblioteca e uma ponte até o Fogo que Corre (corredor com trecho aberto, `pontes` na planta); a planta nova é o PADRÃO (`?planta=0` volta à fila antiga);

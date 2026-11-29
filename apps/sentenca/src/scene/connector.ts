@@ -3,8 +3,9 @@
 // (1,9 m de largura, 2,65 m de altura), reto, em L ou em Z, sempre em ângulos retos: sai reto da porta, vira no meio e chega reto na entrada.
 // Coordenadas do MUNDO (o grupo fica na origem). O corredor pertence à sala da porta (é a saída dela).
 import * as THREE from 'three';
-import { ARCH_TOP, CORRIDOR, DW, Kit } from './kit';
+import { ARCH_TOP, CORRIDOR, DW, Kit, lambert, type Emitter } from './kit';
 import { tallyTexture } from './textures';
+import { fineDust, lightShaft } from './fx';
 import { chalkTexture, decalRes } from './chalkdraw';
 import type { Rect } from './types';
 
@@ -78,6 +79,10 @@ export interface Connector {
   floors: Rect[]; // o chão, retângulo por trecho (para saber se um ponto está no corredor)
   rects: Rect[]; // as paredes (colisão)
   see: number[]; // outras salas que ficam desenhadas enquanto o jogador está aqui (a Biblioteca, vista da passarela)
+  // as chamas e as janelas do corredor (coordenadas do MUNDO; o motor as passa para a sala dona, que as põe no rodízio de luzes) e o relógio
+  // delas (a chama anima, a luz oscila, o brilho falso some quando a luz de verdade chega)
+  emitters: Emitter[];
+  tick(dt: number, t: number): void;
   dispose(): void;
 }
 export interface ConnectorOpts {
@@ -213,6 +218,8 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
     floors,
     rects,
     see: o.see ?? [],
+    emitters: kit.emitters,
+    tick: (dt, t) => kit.tick(dt, t),
     dispose() {
       group.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -222,8 +229,8 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
   };
 }
 
-// A VIDA DO CORREDOR (pedido do Pedro: os corredores de ligação compridos ficavam escuros, lisos e iguais). Só pedra e marca, sem luz nova (chama
-// é coisa de puzzle, e o corredor não entra no rodízio de luzes) e nada no caminho: arcos de reforço a cada 3 m (o ritmo, como na Lousa), o chão
+// A VIDA DO CORREDOR (pedido do Pedro: os corredores de ligação compridos ficavam escuros, lisos e iguais). Pedra e marca (e, desde o §123, as
+// tochas e a janela de `lightUp`, no fim) e nada no caminho: arcos de reforço a cada 3 m (o ritmo, como na Lousa), o chão
 // gasto no meio, manchas de umidade nas paredes e musgo no pé delas (mais no subsolo), entulho e teia no canto de fora das curvas, pedras soltas
 // junto da parede e, em alguns, os riscos de giz de alguém contando os dias. Tudo sai de um sorteio fixo por corredor (igual toda vez).
 function decorate(
@@ -265,6 +272,8 @@ function decorate(
     run.push(pts[k + 1]);
   }
   flush();
+  // os VÃOS entre os arcos (o meio de cada um), em ordem pelo caminho: é onde vão as tochas e a janela (`chalk`: o lado do desenho a giz, se houver)
+  const bays: { k: number; t: number; d: XZ; p: XZ; chalk: number }[] = [];
   let longest = -1;
   let longL = 0;
   for (let k = 0; k < n; k++) {
@@ -307,6 +316,7 @@ function decorate(
     }
     // manchas de umidade no meio de cada vão entre os arcos (de um lado ou do outro); musgo no pé da parede
     const spots = ribs.length ? [ribs[0] - RIB / 2, ...ribs.map((t) => t + RIB / 2)] : [L / 2];
+    for (const t of spots) if (t >= s0 && t <= L - s1) bays.push({ k, t, d, p: at(t), chalk: 0 });
     for (const t of spots) {
       if (t < s0 || t > L - s1) continue;
       const side = rnd() < 0.5 ? -1 : 1;
@@ -338,6 +348,8 @@ function decorate(
       const side = rnd() < 0.5 ? -1 : 1;
       const [ox, oz] = nl0(d, side);
       const [px, pz] = at(t);
+      const bay = bays.find((b) => b.k === k && Math.abs(b.t - t) < 0.01);
+      if (bay && roll < 0.8) bay.chalk = side;
       if (roll < 0.45) {
         const days = 7 + (seed * 13) % 31;
         kit.decal(1.3, 0.65, `tally-con${days}`, () => tallyTexture(days), px + ox * (w / 2 - 0.02), y + 1.45, pz + oz * (w / 2 - 0.02), 0, Math.atan2(-ox, -oz));
@@ -373,6 +385,85 @@ function decorate(
       kit.web(wx, y + h - 0.42, wz, -din[0], -din[1], rnd() < 0.5, 0.8); // (a teia espelhada não se junta: o espelho vira as faces do avesso)
     }
   }
+  lightUp(kit, bays, y, w, seed);
+}
+
+// A LUZ DO CORREDOR (pedido do Pedro, DESIGN.md §123: os corredores pareciam "sem vida"). Um sorteio próprio (não mexe no resto do enfeite):
+//  · TOCHAS sempre acesas, de enfeite (o fogo do dado não faz nada nelas, e nenhuma fica apagada: tocha apagada no caminho parece segredo), a
+//    cada dois vãos, trocando de lado (nunca uma de frente para a outra), longe do desenho a giz; um em cada quatro corredores fica sem tocha
+//    nenhuma (o escuro também conta, e a janela, quando há, fica sozinha).
+//  · uma JANELA alta e estreita (seteira) nos corredores do térreo para cima: a luz fria e pálida de fora entra em facho com poeira e cai no
+//    chão do outro lado. Retangular e na parede (os 21 furos REDONDOS do teto são outra coisa e contam no mapa do caderno).
+// As luzes entram no rodízio da sala dona do corredor (o motor as passa para ela); nada disso tem colisão nem fica no caminho.
+let IRON: THREE.Material | null = null; // (o ferro das barras: um material só para todos os corredores)
+function lightUp(kit: Kit, bays: { k: number; t: number; d: XZ; p: XZ; chalk: number }[], y: number, w: number, seed: number) {
+  let st = (seed * 104729 + 7) >>> 0;
+  const rnd = () => {
+    st = (st + 0x6d2b79f5) >>> 0;
+    let t = st;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  if (!bays.length) return;
+  const dark = bays.length >= 2 && rnd() < 0.25;
+  const used = new Map<number, number>(); // vão -> lado da tocha
+  if (!dark) {
+    const start = bays.length <= 2 ? Math.floor((bays.length - 1) / 2) : rnd() < 0.5 ? 0 : 1;
+    let side = rnd() < 0.5 ? -1 : 1;
+    for (let i = start; i < bays.length; i += 2) {
+      const b = bays[i];
+      const sd = b.chalk === side ? -side : side; // (do outro lado do desenho a giz)
+      const [ox, oz] = nl0(b.d, sd);
+      const x = b.p[0] + ox * (w / 2 - 0.1);
+      const z = b.p[1] + oz * (w / 2 - 0.1);
+      kit.torch(x, y + 1.62, z, -ox, -oz, seed * 0.37 + i * 1.7, 0xffa860, 24);
+      kit.soot(b.p[0] + ox * (w / 2 - 0.01), y + 2.35, b.p[1] + oz * (w / 2 - 0.01), -ox, -oz);
+      used.set(i, sd);
+      side = -side;
+    }
+  }
+  // a janela: só do térreo para cima (no subsolo não há "fora"), num vão sem tocha nem desenho, de preferência longe das tochas
+  if (y < -2 || rnd() > 0.7) return;
+  const free = bays.map((b, i) => ({ b, i })).filter(({ b, i }) => !used.has(i) && !b.chalk);
+  if (!free.length) return;
+  const { b } = free[Math.floor(rnd() * free.length)];
+  const sd = rnd() < 0.5 ? -1 : 1;
+  const [ox, oz] = nl0(b.d, sd);
+  const nx = -ox;
+  const nz = -oz;
+  const fx = b.p[0] + ox * (w / 2); // a face da parede
+  const fz = b.p[1] + oz * (w / 2);
+  const WW = 0.34;
+  const WH = 0.78;
+  const y0 = y + 1.5;
+  const along = (u: number, n: number): XZ => [fx + b.d[0] * u + nx * n, fz + b.d[1] * u + nz * n];
+  const box = (a: number, hh: number, dep: number, mat: THREE.Material, u: number, yy: number, n: number) => {
+    const [cx, cz] = along(u, n);
+    kit.box(b.d[0] !== 0 ? a : dep, hh, b.d[0] !== 0 ? dep : a, mat, cx, yy, cz, false);
+  };
+  // o vão: a luz de fora (pálida, fria, sem neblina: é o dia lá longe)
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(WW, WH), new THREE.MeshBasicMaterial({ color: 0xe4e2d4, fog: false }));
+  const [sx, sz] = along(0, 0.006);
+  sky.position.set(sx, y0 + WH / 2, sz);
+  sky.rotation.y = Math.atan2(nx, nz);
+  kit.group.add(sky);
+  // o aro de pedra lavrada (ombreiras, peitoril saliente, verga) e duas barras de ferro
+  box(0.12, WH + 0.2, 0.1, kit.slab, -(WW / 2 + 0.06), y0 + WH / 2, 0.05);
+  box(0.12, WH + 0.2, 0.1, kit.slab, WW / 2 + 0.06, y0 + WH / 2, 0.05);
+  box(WW + 0.34, 0.08, 0.16, kit.slab, 0, y0 - 0.04, 0.08);
+  box(WW + 0.28, 0.13, 0.1, kit.slab, 0, y0 + WH + 0.065, 0.05);
+  const iron = IRON ?? (IRON = lambert(null, 0x2a2a30));
+  for (const u of [-WW / 6, WW / 6]) box(0.03, WH, 0.03, iron, u, y0 + WH / 2, 0.03);
+  // o facho: da janela até o chão do outro lado, com a poeira fina dentro; e a luz fria que ele traz
+  const [ax, az] = along(0, 0.08);
+  const [bx, bz] = along(0.35, w * 0.8);
+  const from = new THREE.Vector3(ax, y0 + WH * 0.55, az);
+  const to = new THREE.Vector3(bx, y + 0.02, bz);
+  lightShaft(kit.group, from, to, 0.15, 0.4, 0xe0e4d8, 0.07);
+  fineDust(kit.group, from, to, 0.13, 0.36, 80, 0xf0eee4);
+  const [lx, lz] = along(0, 0.6);
+  kit.light(lx, y0 + 0.2, lz, 0xd2d4c4, 8);
 }
 
 // a normal "para fora" de um dos dois lados (`side` = -1 ou +1) de quem anda na direção `d`

@@ -1880,6 +1880,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     return out;
   };
   const connectors: Connector[] = [];
+  // as chamas e as janelas do corredor (DESIGN.md §123) entram no rodízio de luzes da sala dona dele (nas coordenadas dela)
+  const adoptLights = (c: Connector) => {
+    for (const e of c.emitters) {
+      toL(c.from, e.pos);
+      rooms[c.from].emitters.push(e);
+    }
+  };
   // AS PASSAGENS ENTRE SALAS VIZINHAS (DESIGN.md §106): a porta de saída de uma sala, o corredor e a entrada da seguinte, numa caixa. A sala
   // vizinha só se vê por ela; se a caixa está fora do campo de visão (ou além da névoa), a sala vizinha não é desenhada naquele quadro
   const portals: { a: number; b: number; box: THREE.Box3 }[] = [];
@@ -2023,6 +2030,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         applyShadowFlags(c.group);
         scene.add(c.group);
         connectors.push(c);
+        adoptLights(c);
         portals[portals.length - 1].box.union(new THREE.Box3().setFromObject(c.group));
         continue;
       }
@@ -2032,6 +2040,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       applyShadowFlags(c.group);
       scene.add(c.group);
       connectors.push(c);
+      adoptLights(c);
       portals[portals.length - 1].box.union(new THREE.Box3().setFromObject(c.group));
     }
   };
@@ -5428,6 +5437,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       }
     });
     activeRooms.forEach((i) => dripUpd[i]?.forEach((f) => f(t)));
+    // (as tochas dos corredores perto: a chama anima e a luz oscila)
+    for (const c of connectors) if (c.emitters.length && (activeRooms.has(c.from) || activeRooms.has(c.to))) c.tick(dt, t);
     if (PROBE) pf.rooms = performance.now() - qr;
     const q0 = PROBE ? performance.now() : 0;
     solvedTick();
