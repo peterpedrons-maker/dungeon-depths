@@ -2801,3 +2801,18 @@ menu) e melhorar o aviso:
   da tela, o jogo está salvando. Não feche o jogo nessa hora.» (pt/en/es). ~4,5 s; depois de um instante, um toque ou tecla pula.
   `?aviso=0` pula, `?aviso=1` força.
 - Fica para depois (conversado): pedir ao navegador para não apagar os dados, guardar/carregar o jogo em arquivo e salvar na nuvem.
+
+## 116. A música do capítulo 2, «O Contrapeso» (pedido do Pedro; ainda não ligada)
+`src/scene/music2.ts`: Ré menor, acordes de 20 s (Ré menor, Sol menor, Mi bemol maior, Lá maior), mais grave e mais lenta que a do capítulo 1.
+O pizzicato grave é o pêndulo do contrapeso; o contrabaixo é o chão; coro e cordas o ar; o FAGOTE canta o tema que sobe e volta igual e a
+TROMPA responde de longe; tímpano, sino tubular grave e harpa, raros. Três instrumentos novos do FluidR3_GM (fagote, trompa, pizzicato;
+`tools/build_audio.py`). Entra no jogo quando as salas do capítulo 2 existirem.
+
+## 117. Tela preta ao abrir o caderno no celular (bug do Pedro)
+O caderno tem o seu próprio contexto gráfico, em resolução cheia, por cima do jogo; com os dois desenhando a toda velocidade, o celular ficava sem
+memória de vídeo e o navegador derrubava um contexto: a tela ficava preta e o jogo voltava estragado. Agora:
+- com o caderno TODO aberto (ele cobre a tela e o jogador está parado), o mundo atrás é redesenhado só a cada 4 quadros (o canvas do jogo guarda
+  o último quadro);
+- no celular o caderno desenha com no máximo 1,5 pixel de tela por pixel (antes 2): as páginas são pixel art ampliada e continuam nítidas;
+- se um contexto cair mesmo assim (`webglcontextlost`, no do jogo ou no do caderno), o jogo salva e recarrega a página já dentro do mesmo jogo
+  (como Continuar), em vez de seguir estragado. Fora do jogo, só recarrega.

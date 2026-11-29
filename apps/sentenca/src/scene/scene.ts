@@ -1071,17 +1071,40 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   bookRenderer.setClearColor(0x000000, 0);
   const bookScene = new THREE.Scene();
   bookScene.add(new THREE.AmbientLight(0x9a8aa8, 1.6), key.clone(), fill.clone());
+  const bookDpr = () => Math.min(window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1);
   const sizeBook = () => {
-    bookRenderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    // (no celular, no máximo 1,5: as páginas são pixel art ampliada e continuam nítidas, e o contexto do caderno pesa bem menos na placa; §117)
+    bookRenderer.setPixelRatio(bookDpr());
     bookRenderer.setSize(window.innerWidth, window.innerHeight, false);
   };
   sizeBook();
   window.addEventListener('resize', sizeBook);
   let bookShown = false;
+  let bookSkip = 0;
+  // A PLACA DE VÍDEO CAIU (DESIGN.md §117): no celular, sem memória, o navegador derruba o contexto gráfico (do jogo ou do caderno) e a tela
+  // fica preta; o three tenta reerguer, mas o jogo voltava estragado. Em vez disso: salva (sem foto) e recarrega a página já dentro do mesmo
+  // jogo (saves.play), como quem aperta Continuar. Fora do jogo (tela inicial, carregamento), só recarrega.
+  let disposed = false;
+  let recovering = false;
+  const onContextLost = () => {
+    if (disposed || recovering) return;
+    recovering = true;
+    try {
+      if (mode === 'play') writeSave();
+    } catch {
+      /* (salvar é o melhor que dá; se não der, volta do último salvamento) */
+    }
+    window.setTimeout(() => {
+      if (mode === 'play' && saves.saving()) saves.play(saves.active());
+      else location.reload();
+    }, 300);
+  };
+  canvas.addEventListener('webglcontextlost', onContextLost);
+  bookCanvas.addEventListener('webglcontextlost', onContextLost);
   const book = createDiaryBook({ scene: bookScene, cam: dieCam, dom: canvas, sound: (n) => sfx.play(n), halfW: () => hudHalfW });
   let pixScale = 3; // quantos pixels de tela tem um pixel do jogo (resize)
   // a cena da gema (DESIGN.md §69): na cena do livro, por cima do jogo
-  const gemFx = makeGemScene({ scene: bookScene, cam: dieCam, book, sfx: (n) => sfx.play(n), px: () => pixScale / Math.min(2, window.devicePixelRatio || 1) });
+  const gemFx = makeGemScene({ scene: bookScene, cam: dieCam, book, sfx: (n) => sfx.play(n), px: () => pixScale / bookDpr() });
 
   let tool: Tool = 'die';
   let dieU = 0; // 0 = dado na mão principal, 1 = na auxiliar
@@ -5612,6 +5635,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     updateGrade(dt);
     cullNeighbors();
     updateWorld();
+    // (bug do Pedro, DESIGN.md §117: tela preta ao abrir o caderno no celular) com o caderno TODO aberto, cobrindo a tela, o mundo atrás só é
+    // redesenhado a cada 4 quadros: o jogador está parado e o caderno tem o seu próprio contexto gráfico; os dois a toda velocidade esgotavam a
+    // placa de vídeo do celular, e o navegador derrubava o contexto. (O canvas do jogo guarda o último quadro desenhado.)
+    const bookCovers = book.opened() >= 0.99 && !gemFx.active() && mode === 'play';
+    bookSkip = bookCovers ? (bookSkip + 1) % 4 : 0;
+    if (bookSkip === 0) {
     renderer.info.reset();
     const pr = performance.now();
     if (PROBE) pf.logic = pr - p0;
@@ -5638,6 +5667,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
     renderer.render(postScene, postCam);
     drawn++;
+    }
     const bookOut = book.isOut() || gemFx.active();
     if (bookOut !== bookShown) {
       bookShown = bookOut;
@@ -6136,6 +6166,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     benchRes: () => ({ w: rt.width, h: rt.height }),
     benchReady: () => warmState === 'done' && (texQueue.length === 0 || performance.now() - warmT0 > 25000),
     dispose() {
+      disposed = true;
       cancelAnimationFrame(raf);
       unsubProgress();
       unsubDiaryFaces();
