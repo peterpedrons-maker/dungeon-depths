@@ -46,6 +46,7 @@ export interface Inscription {
   seeT: number; // tempo seguido olhando pra ela
   hidden: boolean; // ainda não foi escrita
   chalk?: boolean; // escrita A GIZ (os boatos da Galeria), não talhada: a cópia do caderno diz isso (DESIGN.md §101)
+  autos?: boolean; // o TÍTULO DOS AUTOS de uma sala (story/autos.ts): lido, vai para o mapa do caderno, pequeno dentro da sala
   gap?: THREE.Mesh; // a lacuna (superfície de giz), se houver
   setReveal(i: number, v: number): void; // v 0..1 do painel i
   extras: THREE.MeshLambertMaterial[]; // molduras (acompanham o brilho)

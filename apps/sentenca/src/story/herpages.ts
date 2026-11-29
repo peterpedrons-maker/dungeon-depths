@@ -43,6 +43,27 @@ export const HER_RELATO: Tx[][] = [
 // os furos, só os redondos", entregava o fim; tudo aqui tem de ser ambíguo e discreto.) Os fios valem nos três idiomas: a mão é "closed hand"/"mano cerrada"
 // (não "fist"/"puño": é a mão que sacode o dado), a luz é sempre "light"/"luz", e o "apagar" da Casa é o mesmo verbo em cada língua (p4, p5, o relato).
 export const HER_PAGES: HerPage[] = [
+  // A NOTA (HISTORIA.md, E5): a primeira folha depois do relato, e a única arrancada que não está em parte nenhuma do capítulo 1. O buraco dela fica
+  // à vista desde o começo, logo depois de "não acredite em tudo o que eu"; ela cai do Escrivão no capítulo 5 e continua a frase do relato ("escrevi.").
+  // Não conta na contagem de folhas do índice até ser achada (pages.ts). O último parágrafo desbota e perde letra (efeito de desenho, a fazer no cap. 5).
+  // [TRAD] a costura com o relato: "o que eu / escrevi.", "everything I / wrote.", "todo lo que yo / escribí."; "risquinho/little line/rayita" como na p3.
+  {
+    id: 'nota',
+    where: 'cap. 5 (sala ~6 de 16): cai do Escrivão e escorrega pela pedra polida até o jogador (HISTORIA.md, E5)',
+    body: [
+      T('escrevi.', 'wrote.', 'escribí.'),
+      T(
+        'Na parede lisa não lembrei a palavra. Pus o risquinho com os dois pontos em cima.',
+        'At the smooth wall I forgot the word. I drew the little line with two dots on top.',
+        'En la pared lisa olvidé la palabra. Puse la rayita con dos puntos arriba.',
+      ),
+      T(
+        'A Casa aceitou. A mão escreve sozinha. Perco uma letra por',
+        'The House took it. My hand writes alone. I lose a letter a',
+        'La Casa la aceptó. La mano escribe sola. Pierdo una letra por',
+      ),
+    ],
+  },
   {
     id: 'p8',
     where: 'A Lousa (sala 3; o nicho atrás da coluna esquerda, depois de escrever CINCO no soquete frio sob o dado de cinco pontos)',
@@ -157,6 +178,7 @@ export const HER_PAGES: HerPage[] = [
     id: 'p12',
     where: 'Os Banhos Secos (sala 9; o nicho atrás do estandarte de BOATO bordado, depois que ele queima)',
     // (ERRO PLANTADO, de pavio longo: o dado PODE mentir, HISTORIA.md "O dado: o Boato"; quando ele mentir pela 1ª vez, esta folha vira o engano dela)
+    // (é o mesmo dado que o jogador carrega: o dado era o dela, HISTORIA.md B7; a mentira chega no cap. 3)
     // (em inglês, "to see if it would die" faria trocadilho com "die", o dado; fica "to see if I could kill it", que leva bem ao "I said sorry")
     body: [
       T(
@@ -182,7 +204,8 @@ export const HER_PAGES: HerPage[] = [
   {
     id: 'p14',
     where: 'A Biblioteca (sala 11; a constelação C-Bib, a página da mesa do Escrivão: o nicho do Átrio, parede do fundo, à esquerda da porta)',
-    // (o "de capuz" é o Escrivão; ela não sabe o nome. Ambíguo de propósito: nunca dizer se ele traiu ou protegeu)
+    // (o "de capuz" é o Escrivão ANTERIOR, o 5º, que escrevia a sentença DELA; hoje é o Contador (HISTORIA.md B5). "Dele"/"his" certos: era um
+    // homem. O texto não muda; para o jogador, continua parecendo o Escrivão de sempre, e isso segura o palpite cedo demais)
     body: [
       T(
         'O de capuz escreve de costas, sem parar. Nunca vi o rosto dele.',

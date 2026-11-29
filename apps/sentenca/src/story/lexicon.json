@@ -382,7 +382,7 @@
   "pt": "muitos",
   "en": "many",
   "fam": "mod",
-  "cap": 4,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -1050,7 +1050,7 @@
   "pt": "julgar",
   "en": "judge",
   "fam": "verbo",
-  "cap": 7,
+  "cap": 2,
   "lote": 1,
   "g": {
    "F": "",
@@ -1832,7 +1832,7 @@
   "pt": "sala",
   "en": "room",
   "fam": "coisa",
-  "cap": 5,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "full",
@@ -2305,7 +2305,7 @@
   "pt": "crime",
   "en": "crime",
   "fam": "conceito",
-  "cap": 7,
+  "cap": 2,
   "lote": 1,
   "g": {
    "F": "N",
@@ -2372,7 +2372,7 @@
   "pt": "pena",
   "en": "penalty",
   "fam": "conceito",
-  "cap": 7,
+  "cap": 2,
   "lote": 1,
   "g": {
    "F": "N",
@@ -3072,7 +3072,7 @@
   "pt": "casa",
   "en": "house",
   "fam": "coisa",
-  "cap": 5,
+  "cap": 1,
   "lote": 2,
   "c": [
    "sala",
@@ -3661,7 +3661,7 @@
   "pt": "lançar",
   "en": "throw / cast",
   "fam": "verbo",
-  "cap": 2,
+  "cap": 3,
   "lote": 2,
   "c": [
    "ir",

@@ -12,6 +12,7 @@
 // IGUAL da lei se acende, a pedra abre e o dado volta com a face do Peso. Na frente da porta há uma PLACA: só o Peso a afunda, e só então a
 // porta abre (uma demonstração de um passo, não um puzzle novo).
 import * as THREE from 'three';
+import { makeInscription } from '../inscription';
 import data from './tribunal.json';
 import { buildFireRoom, type FireExtra, type FireExtraApi, type FireLine, type FireSpec, type FireTablet } from './fire';
 import { LINGER_MS } from '../../story/writing';
@@ -122,6 +123,29 @@ function altarExtra(api: FireExtraApi): FireExtra {
     kit.group.add(m);
   }
 
+  // A LINHA 1 DA ACUSAÇÃO (HISTORIA.md, parte C): «VOCÊ ACENDER CASA BOATO» ("dizem que você acendeu a Casa"), a giz, no TAMPO do altar (de pé
+  // não se vê o fundo do nicho). Escondida até a pedra abrir (assim nunca se mistura com as frases do puzzle); depois fica, e vai para o caderno
+  // quando o jogador a lê, olhando para baixo. Sem pensamento nenhum: só a frase. É o primeiro pedaço do "algo comprido" que leram para ele.
+  const accusation = (() => {
+    const g = new THREE.Group();
+    g.position.set(AX, TOP + 0.072, Z0 + D / 2 + 0.04);
+    g.rotation.x = -Math.PI / 2; // deitada, virada para cima; o alto das letras para o lado da parede
+    kit.group.add(g);
+    const ins = makeInscription(g, { words: ['voce', 'acender', 'casa', 'boato'], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.2, age: 0.08, seed: 771, hidden: true }, []);
+    ins.center.set(AX, TOP + 0.08, Z0 + D / 2 + 0.04);
+    ins.chalk = true;
+    kit.inscriptions.push(ins);
+    return [ins];
+  })();
+  const showAccusation = (on: boolean) =>
+    accusation.forEach((ins) => {
+      if (on) ins.reveal();
+      else {
+        ins.hidden = true;
+        ins.panels.forEach((_, i) => ins.setReveal(i, 0));
+      }
+    });
+
   // A PEDRA que tampa a boca: rachada quando a ordem certa é acesa; empurrada, ela recua e desce para dentro do bloco
   const slab = new THREE.Group();
   const slabMesh = new THREE.Mesh(new THREE.BoxGeometry(OW - 0.02, OW - 0.02, 0.08), stone);
@@ -225,6 +249,7 @@ function altarExtra(api: FireExtraApi): FireExtra {
     glow = glowTo = 0.18; // fica uma brasa de luz lá dentro
     crack.visible = false;
     if (lawIgual) lawIgual.fire = 1;
+    showAccusation(true);
   };
   const toSealed = () => {
     st = 'sealed';
@@ -239,13 +264,14 @@ function altarExtra(api: FireExtraApi): FireExtra {
     readyAt = 0;
     lookLawIn = -1;
     if (lawIgual) lawIgual.fire = 0;
+    showAccusation(false);
   };
   const begin = () => (ctx.flag('peso') ? toDone() : toSealed());
   begin();
   if (import.meta.env.DEV) {
     // (testes) o estado do altar; `crack()` racha a pedra sem precisar resolver a ordem
     (globalThis as Record<string, unknown>).__altar = {
-      state: () => ({ st, slabK: +slabK.toFixed(2), glow: +glow.toFixed(2), slab: slab.position.toArray().map((v) => +v.toFixed(3)), vis: slab.visible }),
+      state: () => ({ st, slabK: +slabK.toFixed(2), glow: +glow.toFixed(2), slab: slab.position.toArray().map((v) => +v.toFixed(3)), vis: slab.visible, acc: accusation.map((i) => [i.hidden, i.panels.map((p) => p.mesh.visible), i.panels[0]?.mesh.position.toArray().map((v) => +v.toFixed(3))]) }),
       crack: () => {
         st = 'cracked';
         crack.visible = true;
@@ -336,6 +362,7 @@ function altarExtra(api: FireExtraApi): FireExtra {
         if (k > 1.3) {
           st = 'open';
           crack.visible = false;
+          showAccusation(true);
           if (!talked) {
             talked = true;
             // o dado olha para dentro e fala: «EU DENTRO» · «VOCÊ ESPERAR» (só depois dá para pô-lo lá)

@@ -40,6 +40,7 @@ export interface DiaryState {
   herKnown?: boolean; // já leu o relato e sabe que o caderno era DELA, outra condenada (antes disso o índice não diz "Dela")
   newPage?: string | null; // a folha dela que acabou de ser achada e ainda não foi lida: o botão do caderno pulsa e ele abre nela (DESIGN.md §78)
   rooms: string[]; // salas visitadas (para o mapa)
+  autos?: string[]; // salas cujo TÍTULO DOS AUTOS (story/autos.ts) o jogador já leu: o mapa mostra o glifo pequeno dentro da sala
   strokes: Stroke[]; // o que o jogador escreveu à mão no mapa
   stamps: Stamp[]; // símbolos já avistados que o jogador carimbou no mapa
   here: string; // sala atual
@@ -114,6 +115,11 @@ export const diary = {
     return true;
   },
   hasGem: (id: string) => (diaryStore.get().gems ?? []).includes(id),
+  // leu o título dos autos em cima da entrada de uma sala (HISTORIA.md, parte D)
+  markAutos(room: string) {
+    if ((diaryStore.get().autos ?? []).includes(room)) return;
+    diaryStore.set((s) => ({ ...s, autos: [...(s.autos ?? []), room] }));
+  },
   // leu o relato: a partir daqui o caderno é "dela"
   knowHer() {
     if (!diaryStore.get().herKnown) diaryStore.set((s) => ({ ...s, herKnown: true }));

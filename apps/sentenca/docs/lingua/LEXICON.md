@@ -34,7 +34,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | agente | -dor (quem faz) | doer | 3 | puzzle | símbolo próprio |
 | resultado | -do (o que foi feito) | done to | 3 | puzzle | símbolo próprio |
 | oposto | o contrário | opposite | 3 | puzzle | símbolo próprio |
-| muitos | muitos | many | 4 | puzzle | símbolo próprio |
+| muitos | muitos | many | 1 | puzzle | símbolo próprio |
 | lugar | lugar de | place of | 4 | puzzle | símbolo próprio |
 
 ## Verbos
@@ -60,7 +60,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | prender | prender | bind | 7 | história | símbolo próprio |
 | dar | dar | give | 4 | puzzle | símbolo próprio |
 | contar | contar | count | 2 | puzzle | símbolo próprio |
-| julgar | julgar | judge | 7 | história | símbolo próprio |
+| julgar | julgar | judge | 2 | história | símbolo próprio |
 | querer | querer | want | 7 | história | símbolo próprio |
 | ler | ler | read | 3 | puzzle | escrever + oposto |
 | saber | saber | know | 3 | história | ver + conf |
@@ -84,7 +84,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | morrer | morrer | die | 6 | história | igual + morte |
 | pensar | pensar | think | 3 | história | dizer + dentro |
 | sentir | sentir | feel | 4 | história | pegar + dentro |
-| lancar | lançar | throw / cast | 2 | história | ir + dado |
+| lancar | lançar | throw / cast | 3 | história | ir + dado |
 | pousar | pousar | land | 2 | história | vir + chao |
 | achar | achar | find | 3 | história | ver + pegar |
 | perder | perder | lose | 3 | história | achar + oposto |
@@ -114,11 +114,11 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | caminho | caminho | path | 5 | puzzle | símbolo próprio |
 | trilho | trilho | rail | 5 | puzzle | símbolo próprio |
 | ponte | ponte | bridge | 5 | puzzle | símbolo próprio |
-| sala | sala | room | 5 | puzzle | símbolo próprio |
+| sala | sala | room | 1 | puzzle | símbolo próprio |
 | sino | sino | bell | 3 | puzzle | símbolo próprio |
 | coisa | coisa | thing | 2 | puzzle | símbolo próprio |
 | mundo | mundo | world | 5 | história | todos + coisa |
-| casa | casa | house | 5 | história | sala + muitos |
+| casa | casa | house | 1 | história | sala + muitos |
 | palavra | palavra | word | 3 | história | dizer + resultado |
 | oque | o quê | what | 3 | história | coisa + perg |
 
@@ -157,9 +157,9 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | escolha | escolha | choice | 4 | puzzle | símbolo próprio |
 | tempo | tempo | time | 3 | puzzle | símbolo próprio |
 | nome | nome | name | 2 | história | símbolo próprio |
-| crime | crime | crime | 7 | história | símbolo próprio |
+| crime | crime | crime | 2 | história | símbolo próprio |
 | sentenca | sentença | sentence | 7 | história | símbolo próprio |
-| pena | pena | penalty | 7 | história | símbolo próprio |
+| pena | pena | penalty | 2 | história | símbolo próprio |
 | medo | medo | fear | 4 | história | símbolo próprio |
 | liberdade | liberdade | freedom | 7 | história | símbolo próprio |
 | vida | vida | life | 6 | história | símbolo próprio |

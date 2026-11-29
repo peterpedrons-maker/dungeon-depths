@@ -1,0 +1,27 @@
+// OS AUTOS DO PROCESSO (HISTORIA.md, parte D): cada sala de puzzle tem, além do nome que ELA deu (o apelido em português, roomnames.ts), um
+// TÍTULO em glifo, uma palavra só, escrito a giz no alto da entrada, pelo lado de dentro. Foi ela quem escreveu, já como Escrivão, para o
+// processo dele. Os respiros não têm título: são as pausas ("cada sala é uma palavra, cada porta uma pausa").
+// Nada no jogo explica isto: os títulos são avistados (vão para o caderno), quase nenhum se lê no capítulo 1, e no mapa do caderno o título já
+// visto aparece em sépia no meio da sala. Às vezes os dois não batem (A Lei Pequena: os autos dizem só UM; é o erro dela).
+// A chave é o nome da sala em português (o mesmo de roomnames.ts); o valor, o id da palavra no léxico.
+export const ROOM_AUTOS: Record<string, string> = {
+  'O Poço': 'voce', // (no aro do furo do teto, não em cima de porta: o Poço não tem entrada)
+  'O Vestíbulo': 'livro',
+  'A Lousa': 'contar',
+  'O Fio de Fogo': 'fogo',
+  'A Casa Escreve': 'ordem',
+  'A Chama Curta': 'tempo',
+  'O Que a Casa Confirma': 'boato',
+  'O Pano': 'pedra',
+  'A Biblioteca': 'sentenca',
+  'A Balança': 'pena',
+  'A Ponte de Madeira': 'cair',
+  'A Ponte de Frases': 'verdade',
+  'A Sombra': 'luz',
+  'O Escuro': 'ver',
+  'A Lei Pequena': 'n1',
+  'O Fogo que Corre': 'seguir',
+  'O Claustro do Vento': 'eco',
+  'A Memória da Casa': 'memoria',
+  'O Tribunal dos Rumores': 'julgar',
+};

@@ -824,7 +824,10 @@ A história nunca trava um puzzle.
 ---
 
 ## Para quando formos ao código
-Nada disto foi aplicado. Em ordem de prioridade:
+Feitos (29/11, a passada do capítulo 1, `DESIGN.md` §111): 1, 2, 4, 5 (CASA e SALA no cap. 1, com o achado da Escadaria; PENA, CRIME, JULGAR e
+LANÇAR já com o capítulo novo no léxico, os achados deles vêm com os capítulos 2 e 3), 6, 7, 8, 15 e 15b (a chave do modelo do Escrivão é parte
+da malha e não dá para esconder, mas nas cenas do cap. 1 ela fica pequena e escura demais para ler). O resto continua em aberto. Em ordem de
+prioridade:
 1. **`src/story/herpages.ts`:** a folha `nota` entra **em primeiro** em `HER_PAGES` (texto de E5, pt/en/es), para o buraco dela ficar logo depois do
    relato desde o começo, vazio até o cap. 5; o último parágrafo desbotando e com letra faltando.
 2. **`herpages.ts`, comentários:** p14 → "(o 'de capuz' é o Escrivão ANTERIOR, o 5º, que escrevia a sentença DELA; hoje é o Contador. 'Dele'/'his'

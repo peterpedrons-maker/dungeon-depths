@@ -289,7 +289,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       ['sino', (x, y, z) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 0.22, 10), metal); b.position.set(x, y + 0.13, z); kit.group.add(b); }],
       ['giz', (x, y, z) => kit.box(0.16, 0.06, 0.06, lambert(null, 0xe8e4d8), x, y + 0.03, z, false)],
       ['dado', (x, y, z) => kit.box(0.18, 0.18, 0.18, lambert(null, 0x1a1a2a), x, y + 0.09, z, false)],
-      ['', () => {}], // o pedestal vazio (o objeto está em outra parte da Biblioteca)
+      ['', () => {}], // o pedestal vazio: fica vazio o jogo todo (a outra CHAVE é a dela; HISTORIA.md, o Museu)
     ];
     objs.forEach(([name, place], k) => {
       const row = k < 4 ? 0 : 1;

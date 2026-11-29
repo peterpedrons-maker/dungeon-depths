@@ -36,6 +36,12 @@ button, input, textarea { font-family: inherit; font-synthesis: none; }
 .caption b { font-size: var(--fl); color: var(--accent); }
 .caption span { font-size: var(--fm); opacity: 0.85; }
 @keyframes cap { 0% { opacity: 0; transform: translateY(6px); } 6%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+/* O NOME DA SALA vem na letra DELA (HISTORIA.md, parte D: os nomes em português foram dados por ela, que escrevia por onde passava): a tinta
+   sépia do caderno numa tira de papel, como as notas dela. O subtítulo, mais apagado. */
+.caption.hers { background: #e6d8b0; background-image: radial-gradient(rgba(120, 90, 40, 0.12) 1px, transparent 1px); background-size: 6px 6px;
+  border-top: none; text-shadow: none; box-shadow: 4px 4px 0 rgba(5, 4, 10, 0.75); padding: 6px 22px 7px; }
+.caption.hers b { color: #8a5a34; }
+.caption.hers span { color: #6e5038; opacity: 0.9; }
 
 .hint { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-size: var(--fm); line-height: 1.5; pointer-events: none;
   text-shadow: 2px 2px 0 #05040a; animation: hint 9s forwards; padding: 0 100px; }

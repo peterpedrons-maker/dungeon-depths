@@ -157,7 +157,35 @@ export function buildRespiro3(ctx: Ctx): Room {
   let scribeK = 0; // 0 = sentado; sobe; some
   let moonTick = 0;
   let scribeGone = false;
-  const chalkMark = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.06), new THREE.MeshBasicMaterial({ color: 0xece8dc, fog: true }));
+  // a marca de giz FRESCA que ele deixa no banco: o quinto risco, atravessado, que fecha um grupo de cinco (a contagem dos condenados; HISTORIA.md,
+  // parte E: os quatro primeiros riscos já estavam ali, velhos; o atravessado é branco e novo). Dica de força 1: quem conta é quem passou por aqui.
+  const tallyTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = 48;
+    c.height = 24;
+    const g = c.getContext('2d')!;
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(176, 170, 156, 0.75)'; // os quatro velhos, gastos
+    g.lineWidth = 2;
+    for (let k = 0; k < 4; k++) {
+      g.beginPath();
+      g.moveTo(10 + k * 8, 4);
+      g.lineTo(11 + k * 8, 20);
+      g.stroke();
+    }
+    g.strokeStyle = '#f4f0e4'; // o quinto, novo
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(5, 17);
+    g.lineTo(43, 6);
+    g.stroke();
+    const t = new THREE.CanvasTexture(c);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const chalkMark = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.16), new THREE.MeshBasicMaterial({ map: tallyTex, transparent: true, alphaTest: 0.05, fog: true }));
   chalkMark.rotation.x = -Math.PI / 2;
   chalkMark.position.set(X0 + 0.45, 0.455, -20);
   chalkMark.visible = false;

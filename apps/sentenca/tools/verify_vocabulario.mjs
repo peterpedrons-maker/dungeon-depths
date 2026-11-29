@@ -35,12 +35,13 @@ const CAP1 = [
   { sala: '12 A Sombra', mostra: [...m('frase', 'acender', 'brasa'), ...m('efeito', 'n3')], exige: ['n3'] },
   { sala: '13 O Escuro', mostra: [...m('efeito', 'escuro'), ...m('frase', 'acender', 'ordem', 'n1', 'n2', 'n5', 'antes', 'conf', 'boato')], exige: ['n1', 'n2', 'n5', 'antes', 'conf', 'boato'] },
   { sala: '14 A Lei Pequena', mostra: [...m('figura', 'igual'), ...m('frase', 'n1', 'n2', 'n3', 'n4', 'antes', 'depois', 'conf', 'boato', 'igual', 'verdade')], exige: ['igual', 'verdade', 'boato', 'conf', 'antes', 'depois', 'n1', 'n2', 'n3', 'n4'] },
-  { sala: 'R4 A Escadaria', mostra: [...m('pergunta', 'igual'), ...m('frase', 'casa')], exige: [] },
+  // (o achado de SALA e CASA, HISTORIA.md K2: dois relevos com figura, uma sala e muitas salas em andares; a linha 1 do Tribunal usa CASA)
+  { sala: 'R4 A Escadaria', mostra: [...m('pergunta', 'igual'), ...m('figura', 'sala', 'casa')], exige: [] },
   { sala: '15 O Fogo que Corre', mostra: [...m('efeito', 'tempo'), ...m('frase', 'acender', 'n2', 'n4', 'menos')], exige: ['n2', 'n4'] },
   { sala: '16 O Claustro do Vento', mostra: [...m('frase', 'grande', 'pequeno', 'igual', 'verdade', 'boato', 'conf', 'antes', 'depois', 'todos', 'ordem', 'acender', 'n1')], exige: ['grande', 'pequeno', 'igual', 'verdade', 'boato', 'conf', 'antes', 'depois', 'todos', 'ordem', 'n1'] },
   { sala: 'R5 A Antecâmara Fria', mostra: [...m('efeito', 'abrir', 'escuro'), ...m('frase', 'porta', 'conf')], exige: [] },
   { sala: '17 A Memória da Casa', mostra: [...m('efeito', 'todos', 'ordem'), ...m('frase', 'grande', 'pequeno', 'igual', 'verdade', 'antes', 'depois', 'conf', 'boato')], exige: ['todos', 'ordem', 'grande', 'pequeno', 'igual', 'verdade', 'antes', 'depois', 'conf', 'boato'] },
-  { sala: '18 O Tribunal', mostra: [...m('pergunta', 'todos'), ...m('frase', 'acender', 'todos', 'brasa', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno')], exige: ['todos', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'n1', 'n2', 'n3', 'n4', 'n5'] },
+  { sala: '18 O Tribunal', mostra: [...m('pergunta', 'todos'), ...m('frase', 'acender', 'todos', 'brasa', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'voce', 'casa')], exige: ['todos', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'n1', 'n2', 'n3', 'n4', 'n5'] },
 ];
 
 let ok = true;

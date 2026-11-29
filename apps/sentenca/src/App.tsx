@@ -128,6 +128,7 @@ interface Caption {
   title: string;
   sub: string;
   color: string;
+  kind?: 'room'; // o nome da sala: na letra DELA (HISTORIA.md, parte D)
 }
 
 export default function App() {
@@ -296,8 +297,8 @@ export default function App() {
         }
         if (thumbRef.current) thumbRef.current.style.transform = `translate(${st.x * STICK_R}px, ${st.y * STICK_R}px)`;
       },
-      onCaption: (title, sub, color) => {
-        setCaption({ id: performance.now(), title, sub, color });
+      onCaption: (title, sub, color, kind) => {
+        setCaption({ id: performance.now(), title, sub, color, kind });
         window.clearTimeout(captionTimer.current);
         captionTimer.current = window.setTimeout(() => setCaption(null), 3800);
       },
@@ -433,7 +434,7 @@ export default function App() {
       </div>
 
       {caption && !speaking && !toast && !uis.bookOut && !inMenu && (
-        <div key={caption.id} className="caption" style={{ '--accent': caption.color } as CSSProperties}>
+        <div key={caption.id} className={`caption${caption.kind === 'room' ? ' hers' : ''}`} style={{ '--accent': caption.color } as CSSProperties}>
           <b>{caption.title}</b>
           {caption.sub && <span>{caption.sub}</span>}
         </div>

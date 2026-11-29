@@ -2693,3 +2693,21 @@ Na janela de conversa, o glifo dourado do nome (o Escrivão, o dado, um eco) fic
 como mais um símbolo do que estava sendo dito. Agora a placa do nome é uma **aba em cima da caixa**, como nos RPGs (`src/ui/story.css`,
 `.dlg.world .dlg-plate`), e fica parada lá enquanto ele fala; a do Escrivão continua com a borda dourada. Com o caderno aberto (a caixa sobe para
 o alto da tela), ela desce um pouco para a aba caber.
+
+## 111. O capítulo 1 na história nova (a bíblia aplicada, 29/11)
+O que a bíblia (§109, `HISTORIA.md`) pede do capítulo 1, já no jogo:
+- **A nota dela, como buraco.** A folha `nota` é a 1ª de `HER_PAGES` (`src/story/herpages.ts`): fica logo depois do relato, como uma folha
+  arrancada, até o capítulo 5. O índice não a conta enquanto não for achada (0/18 no começo).
+- **O Tribunal dos Boatos** é o nome na tela (a chave no código continua «O Tribunal dos Rumores»).
+- **Léxico:** CASA e SALA passam a ser do capítulo 1; PENA, CRIME, JULGAR e LANÇAR mudaram de capítulo (os achados que as ensinam vêm com o 2 e o
+  3, `HISTORIA.md` K2).
+- **O achado de CASA e SALA** na Escadaria (`respiro4.ts`, `reliefAt`): dois relevos ao lado da porta dos seis pontos, cada um com a palavra
+  talhada embaixo: uma sala com a porta (SALA) e as salas em três andares com escadas (CASA). Entra no `verify_vocabulario`.
+- **A linha 1 da acusação** no altar do Tribunal (`tribunal.ts`): VOCÊ ACENDER CASA BOATO, a giz, no tampo do altar, aparece quando a pedra
+  sobe. Sem pensamento e sem segundos a mais na cena.
+- **Os títulos dos autos** (`src/story/autos.ts`, `scene.ts` "OS TÍTULOS DOS AUTOS"): uma palavra a giz no alto da entrada de cada sala de puzzle,
+  pelo lado de dentro (no Poço, no teto, ao lado do furo); o tamanho se ajusta ao espaço entre o arco e o teto (raio para cima) e, sem espaço, a
+  sala fica sem título (hoje, O Escuro). Os respiros não têm. Olhar o título manda a palavra ao caderno e marca a sala (`diary.markAutos`); no
+  **mapa do caderno**, a sala marcada mostra o glifo em sépia no meio dela. Nada explica o que são.
+- **O nome da sala na letra dela:** o cartão que aparece ao entrar numa sala agora é uma tira de papel em sépia (`.caption.hers`), a tinta do caderno.
+- **A marca fresca da Galeria** é o 5º risco de um grupo de cinco (quatro velhos, cinzentos, e a diagonal nova, branca).
