@@ -32,6 +32,7 @@ export interface Scribe {
   animate(dt: number, t: number, pose: ScribePose): void;
   hand: THREE.Object3D; // a palma da mão direita (onde o dado fica)
   head: THREE.Object3D; // o capuz (para a câmera mirar)
+  setKey?(on: boolean): void; // a chave no cinto: escondida até o capítulo 4 (HISTORIA.md)
 }
 
 // ── paleta da referência ──
@@ -320,6 +321,7 @@ export function makeScribe(): Scribe {
   const keyG = new THREE.Group();
   keyG.position.set(-0.17, 0.97, 0.285);
   keyG.rotation.z = -0.08;
+  keyG.visible = false; // (a chave só aparece no cinto a partir do capítulo 4: decisão do Pedro, HISTORIA.md; `setKey(true)` a mostra)
   hips.add(keyG);
   const loop = mesh(new THREE.TorusGeometry(0.03, 0.009, 4, 8, Math.PI), ropeMat, new THREE.Vector3(0, 0, -1)); // a alça de corda que segura a chave
   loop.rotation.z = Math.PI;
@@ -680,6 +682,9 @@ export function makeScribe(): Scribe {
       lastT = t;
       animate(dt, t, { reach: arm * 0.8 });
       armR.elbow.rotation.x += Math.sin(t * 9) * 0.08 * arm; // traços curtos (escrevendo)
+    },
+    setKey(on) {
+      keyG.visible = on;
     },
   };
 }

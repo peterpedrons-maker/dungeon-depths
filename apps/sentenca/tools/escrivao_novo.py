@@ -1,4 +1,7 @@
-"""O Escrivão NOVO (DESIGN.md §109): o mesmo personagem da folha do Pedro, refeito peça por peça no Blender com pano de verdade.
+"""O Escrivão NOVO (DESIGN.md §110): o mesmo personagem da folha do Pedro, refeito peça por peça no Blender com pano de verdade.
+
+NÃO É USADO NO JOGO: o Pedro preferiu o Escrivão de antes (mais "do jogo"); o que ele queria era a roupa com vida, que veio em
+`tools/escrivao_pano.py`. Fica como ferramenta.
 
 O de antes era o Escrivão de código assado numa malha só (facetas chapadas, ~5,8 mil vértices, pano duro como papel). Este é construído aqui,
 por código, em volta do MESMO esqueleto do Mixamo e com as MESMAS animações (andar e olhar), lidos do arquivo de base:

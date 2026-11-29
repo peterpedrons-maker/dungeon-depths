@@ -2687,3 +2687,31 @@ Conversa de lore com o Pedro, proposta do `narrador` em duas versões e registro
   mural, um objeto rotulado, sem mudar puzzle), com o capítulo dela no léxico passando a ser o do achado (tabela em `HISTORIA.md` K2: CASA e SALA no
   cap. 1, PENA e CRIME no 2, JULGAR no 2 ou 3, LANÇAR no 3).
 
+
+## 110. A roupa do Escrivão com vida, e a chave fora do cinto (cenógrafo, pedido do Pedro)
+O Pedro gosta do Escrivão como ele é (o desenho da folha, facetado, "com cara de fazer parte do jogo"); o que quebrava a cena era o **movimento**:
+a roupa inteira grudada nos ossos do corpo (a túnica e o casaco iam com o quadril como uma peça dura, o capuz não mexia, a manga era um tubo preso
+ao braço, e a mão e a boca da manga entravam no casaco ao andar). O modelo continua o mesmo; ganhou peso no pano.
+- **Ossos de pano** (`tools/escrivao_pano.py`, Blender, a partir de `tools/escrivao_base.glb`, que é o arquivo de antes): a malha é toda em
+  triângulos soltos (o sombreado facetado), então as peças saem soldando os vértices iguais (51 peças: capuz, golas, capa, sobremangas, mangas,
+  túnica, casaco, estola, cinto, nó, chave, luvas, dedos, sapatos). Ganham correntes de ossos: a **barra** (8 correntes de dois ossos em volta do
+  corpo, do cinto ao joelho e do joelho à barra; a túnica, o casaco e a estola de baixo vão nelas, e não mais nas pernas, §81), a **ponta da
+  estola** na frente e atrás (filha da corrente da barra), a **capa curta** (8 ossos dos ombros à barra dela; metade do peso antigo continua, ela
+  ainda acompanha os braços), o **capuz** (dois ossos até a ponta; a moldura do rosto fica firme), as **mangas em sino** (do cotovelo à boca) e o
+  pêndulo da **chave**. Cada corrente termina num osso "_fim" (sem peso) que diz onde a ponta fica em repouso. Arquivo: 510 KB (era 424).
+- **A simulação** (`src/scene/scribeCloth.ts`, `ClothSim`, chamada pelo `scribeRig.ts` depois da animação e dos braços por código): cada osso de
+  pano é uma mola com peso no mundo (a ponta tem inércia, volta para onde o corpo a leva, tem gravidade e atrito do ar; passos fixos de 1/60 s,
+  até 4 por quadro; um salto de lugar recomeça do repouso). Por família: rigidez, atrito, gravidade e **`hang`**: o quanto a ponta **pende**
+  (só segue para onde o corpo está virado, não a inclinação dele). Com isso, quando ele se debruça no poço o quadril inclina mas a túnica cai na
+  vertical, em vez de inclinar inteira como uma tábua; andando, a barra fica para trás e balança a cada passo; parando, o pano ainda vai e
+  assenta; a ponta do capuz dobra com a cabeça; com o braço erguido, a boca da manga cai.
+- **Nada atravessa:** cápsulas presas aos ossos empurram o pano (coxas e canelas: a perna que vai à frente leva a barra; o tronco, pelo meio do
+  manto, porque os ossos do Mixamo ficam na frente do corpo, e as coxas empurram a manga; os braços empurram a capa); a mureta do poço (`press`)
+  achata a barra abaixo de 0,9 m. E, andando, os pulsos ficam a 35 cm do meio do corpo (eram 28: a mão e a manga entravam no casaco).
+- **Lá fora venta:** o Escrivão da abertura (`topScribe`) tem brisa (`wind: 0.7`), e a roupa mexe mesmo com ele parado.
+- **A chave** (`HISTORIA.md`: não aparece antes do capítulo 4) saiu do cinto: é um objeto à parte no arquivo ("Chave", no pêndulo), escondido;
+  `setKey(true)` a mostra quando for a hora. O Escrivão de código (`scribe.ts`, o sentado da Galeria e da Biblioteca) também a esconde.
+- **Testes:** `preview-pano.html` (ferramenta, fora do build) anda, para, se debruça numa mureta e ergue o braço, filmado de lado e de frente;
+  `?pano=0` desliga a roupa (para comparar), em qualquer página do jogo.
+- **Refeito e não usado:** `tools/escrivao_novo.py` monta um Escrivão novo inteiro no Blender (dobras, capuz de duas bandas, luvas de cinco
+  dedos); o Pedro preferiu o de antes, mais "do jogo". Fica como ferramenta.

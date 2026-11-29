@@ -13,8 +13,11 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { makeScribe, type Scribe, type ScribePose } from './scribe';
+import { ClothSim } from './scribeCloth';
 
 export const SCRIBE_RIG = typeof location === 'undefined' || new URLSearchParams(location.search).get('escrivao') !== 'antigo';
+// `?pano=0` desliga a roupa com peso (para comparar: DESIGN.md §110)
+const CLOTH = typeof location === 'undefined' || new URLSearchParams(location.search).get('pano') !== '0';
 
 let rigP: Promise<GLTF | null> | null = null;
 // começa a baixar já (a cena do poço acontece logo no começo do jogo)
@@ -252,7 +255,8 @@ function twoBoneIK(up: THREE.Bone, low: THREE.Bone, end: THREE.Bone, target: THR
   }
 }
 
-export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Promise<boolean> } {
+// `wind`: brisa nos lugares abertos (0 a 1), mexe a roupa mesmo parado
+export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe & { ready: Promise<boolean> } {
   const fallback = makeScribe();
   if (!SCRIBE_RIG) return { ...fallback, ready: Promise.resolve(false) };
   const group = new THREE.Group();
@@ -277,7 +281,10 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     touched: THREE.Bone[];
     restHand: { L: THREE.Quaternion | null; R: THREE.Quaternion | null };
     base: THREE.Quaternion[];
+    cloth: ClothSim;
   } = null;
+  let showKey = false;
+  let keyMesh: THREE.Object3D | null = null;
   const applyAlpha = () => {
     group.visible = alpha > 0.01;
     for (const m of mats) {
@@ -312,6 +319,12 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     });
     if (!b.Head || !b.RightHand || !b.LeftHand) return false;
     root.updateMatrixWorld(true);
+    // a roupa com peso (os ossos de pano; com o esqueleto ainda na pose de ligação)
+    const cloth = new ClothSim(root, b);
+    cloth.wind = o.wind ?? 0;
+    // A CHAVE fica à parte e escondida: ela só aparece no cinto a partir do capítulo 4 (decisão do Pedro, HISTORIA.md); `setKey(true)` a mostra
+    keyMesh = root.getObjectByName('Chave') ?? null;
+    if (keyMesh) keyMesh.visible = showKey;
     // os olhos quadrados acesos e o halo deles, presos ao osso da cabeça (posições da pose de ligação = as do Escrivão de código)
     const eyeM = new THREE.MeshBasicMaterial({ color: 0xfff2cc, fog: false });
     const haloCv = document.createElement('canvas');
@@ -381,7 +394,7 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
       return tr ? new THREE.Quaternion().fromArray(Array.from(interp(tr).evaluate(IDLE_T) as ArrayLike<number>)) : null;
     };
     const restHand = { L: handAt('LeftHand'), R: handAt('RightHand') };
-    rig = { root, mixer, walk, idle, look, walkSpeed: loop.speed, lookDur: olhar.duration, b, touched, base: touched.map((x) => x.quaternion.clone()), restHand };
+    rig = { root, mixer, walk, idle, look, walkSpeed: loop.speed, lookDur: olhar.duration, b, touched, base: touched.map((x) => x.quaternion.clone()), restHand, cloth };
     applyAlpha();
     return true;
   });
@@ -446,7 +459,8 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     }
     // OS BRAÇOS ANDANDO (DESIGN.md §81): o "Start Walking" abria os braços para os lados, de pinguim, com a mão esquerda torta à frente da
     // barriga. Andando, as mãos caem junto do corpo, um pouco à frente, e balançam pouco, cada uma ao contrário do pé do mesmo lado (como no
-    // Escrivão de código); o que sobra da animação (1 − ARM_HOLD) dá o resto do jeito.
+    // Escrivão de código); o que sobra da animação (1 − ARM_HOLD) dá o resto do jeito. (O pulso fica a 35 cm do meio do corpo: mais perto, a
+    // mão e a boca da manga entravam no casaco, que ali já abre em sino; DESIGN.md §110.)
     const hold = cur.wW * ARM_HOLD;
     let swing = 0;
     if (hold > 0.001) {
@@ -460,7 +474,7 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     }
     // a mão ESQUERDA: a animação segurava uma tocha; aqui ela fica junto do corpo ou pousada na borda à frente (rest)
     {
-      const side = tv.set(0.3 - 0.02 * cur.wW, 0.86 + 0.02 * cur.wW, 0.08 + (0.03 + 0.07 * swing) * cur.wW);
+      const side = tv.set(0.3 + 0.05 * cur.wW, 0.86 + 0.02 * cur.wW, 0.08 + (0.04 + 0.07 * swing) * cur.wW);
       const ledge = new THREE.Vector3(0.22, 0.86, (pose.press ?? 0.12) + 0.14);
       side.lerp(ledge, cur.rest);
       group.localToWorld(side);
@@ -476,7 +490,7 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
       if (wR > 0.001) {
         const tgt = new THREE.Vector3();
         const s = cur.back + cur.raise + cur.reach + hR + 1e-6;
-        tgt.addScaledVector(new THREE.Vector3(-0.28, 0.88, 0.11 - 0.07 * swing), hR / s);
+        tgt.addScaledVector(new THREE.Vector3(-0.35, 0.88, 0.12 - 0.07 * swing), hR / s);
         tgt.addScaledVector(new THREE.Vector3(-0.22, 1.02, -0.2), cur.back / s);
         // (erguido = estendido à frente, sobre o meio da boca do poço: a 1 m do corpo e 1,5 m do chão; é de lá que o dado cai)
         tgt.addScaledVector(new THREE.Vector3(-0.1, 1.5, 1.0), cur.raise / s);
@@ -497,6 +511,9 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
         b.RightHand.updateMatrixWorld(true);
       }
     }
+    // a roupa: as molas de pano, depois de tudo o que o corpo fez neste quadro
+    if (group.visible && CLOTH) rig.cloth.step(dt, t, group, pose.press);
+    else rig.cloth.reset();
     // o dado: em cima da palma (o meio entre o pulso e a base dos dedos, um pouco acima)
     b.RightHand.getWorldPosition(tv);
     const fing = (b.RightHandIndex1 ?? b.RightHand).getWorldPosition(new THREE.Vector3());
@@ -519,6 +536,11 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     },
     update(t, arm) {
       fallback.update(t, arm);
+    },
+    setKey(on) {
+      showKey = on;
+      fallback.setKey?.(on);
+      if (keyMesh) keyMesh.visible = on;
     },
   };
 }
