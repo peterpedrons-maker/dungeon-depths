@@ -1,19 +1,20 @@
 // SALA 14 · A PONTE DE FRASES (nível 6; DESIGN.md §93, §94 e §121; verificador tools/verify_ponte_frases.mjs, projetado pelo enigmista). No lugar
 // de O Boato Verdadeiro (FIRE_VERDADE, na reserva), com a mesma porta, «ACENDER VERDADE CONFIRMADO». Ensina VERDADE: «dizer é fazer».
-// O meio da sala é um FOSSO. Cada frase da parede tem uma LAJE no fosso, logo embaixo dela (duas por fileira, cinco fileiras); acender a frase faz a
-// laje subir até o chão. As lajes erguidas se travam: a ponte é UMA PEÇA SÓ, e dá para andar nela à vontade (até em cima de uma mentira, para
-// chegar perto das frases e ler). UM JULGAMENTO SÓ (§121, pedido do Pedro): a Casa PESA a ponte quando o jogador pisa na ÚLTIMA fileira com a ponte
-// INTEIRA (lajes erguidas da borda da entrada até ele). Ela treme 0,7 s (igual nos dois casos, e SEGURA quem está nela: ninguém sai para a borda da
-// porta) e decide: sem mentira acesa, as travas assentam, a Casa acende sozinha a frase da porta e a porta abre; com qualquer mentira acesa, a ponte
-// cede, a Casa apaga tudo o que ele acendeu, ele cai, fica escuro e volta à entrada. O ERRO ENSINA: não diz qual frase mentiu, mas as confirmadas
-// que a mentira nega FICAM DE PÉ (a laje delas não desce e a frase continua acesa) no meio do fosso vazio, e a Casa as aponta quando a luz volta
-// («Ficou de pé o que ela negava»). Pisar antes da última fileira não responde nada, e uma ponte quebrada atrás não é pesada (§94, §121).
-// A ABERTURA ensina a regra sem custo: a sala começa com a ponte inteira acesa ("a ponte de quem veio antes"), que não aceita o fogo do jogador
-// (não dá para apagar o que ele queria acender); ela aguenta até a última fileira, cai ali e ficam de pé as três confirmadas.
-// Confirmadas: 1 antes 2, 1 depois 3, 4 depois 2 → 3, 1, 2, 4. Verdadeiras: 3 antes 2, 4 depois 1, 3 antes 4 (e a demonstração, 2 depois 1).
-// Falsas: 4 antes 1, 3 depois 1, 2 antes 3.
-// Solução: atravessar a ponte de antes até cair; acender «TRÊS ANTES DOIS», «QUATRO DEPOIS UM» e «TRÊS ANTES QUATRO» (as confirmadas já estão de
-// pé), nenhuma falsa; atravessar esquerda, esquerda, passa para a direita na 2ª fileira, direita, direita: a ponte aguenta e a porta abre.
+// COMPLETAR A FRASE (§121, 2ª rodada, pedido do Pedro: "falta o puzzle de completar a frase"; "parece que o jogador passa na tentativa e erro").
+// O meio da sala é um FOSSO de cinco fileiras. Cada fileira tem UMA frase na parede (as fileiras alternam as paredes), CENTRADA na fileira, com
+// uma LACUNA; embaixo dela, três glifos talhados que o jogador já viu, cada um com o seu soquete. Acender um glifo com o Fogo o ESCREVE na lacuna
+// (o mesmo glifo acende nela, no tamanho da frase) e a laje da fileira sobe; acender outro glifo da mesma fileira troca; acender o aceso o apaga.
+// As CONFIRMADAS são os dados: talhadas com moldura no alto das paredes da entrada, já acesas, com um boato aceso que diz o mesmo que uma delas
+// (boato também pode ser verdade). As frases das fileiras são BOATOS: completá-las para ficarem VERDADEIRAS.
+// UM JULGAMENTO SÓ: a Casa PESA a ponte quando o jogador pisa na ÚLTIMA fileira com a ponte INTEIRA. Ela treme 0,7 s (igual nos dois casos, e
+// SEGURA quem está nela) e decide: todas verdadeiras, as travas assentam, a Casa acende sozinha a frase da porta e a porta abre; qualquer uma
+// mentindo, a ponte cede, tudo se apaga, ele cai, fica escuro e volta à entrada.
+// O ERRO ENSINA A REGRA, NÃO A RESPOSTA: toda queda é igual («A ponte cedeu · Havia mentira na ponte», e a Casa aponta as confirmadas). Ela não
+// diz qual frase mentiu: uma queda só elimina a combinação inteira (3 × 3 × 3 × 3 × 3 = 243; chutar custa ~120 quedas).
+// A ABERTURA: a sala começa com a ponte de quem veio antes completa e acesa (uma fileira certa, quatro erradas), que não aceita o fogo; cai na
+// última fileira.
+// Confirmadas: 1 depois 3, 1 antes 4, 2 depois 4 → 3, 1, 4, 2.
+// Solução: «QUATRO DEPOIS UM», «QUATRO DEPOIS TRÊS», «TRÊS ANTES DOIS», «DOIS DEPOIS UM», «UM ANTES QUATRO» (acender DEPOIS, TRÊS, ANTES, DOIS e UM).
 import * as THREE from 'three';
 import type { FireExtra, FireExtraApi, FireSpec, FireTablet } from './fire';
 import { lambert, worldBoxUV } from '../kit';
@@ -25,35 +26,48 @@ const mkBox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: n
   max: new THREE.Vector3(x1, y1, z1),
 });
 
-// o fosso: da borda da entrada (17,5 m do fundo) à borda da porta (2,5 m do fundo), a sala inteira de largura; cinco fileiras de duas lajes (3 m)
+// o fosso: da borda da entrada (17,5 m do fundo) à borda da porta (2,5 m do fundo), a sala inteira de largura; cinco fileiras de 3 m (duas lajes
+// cada, que sobem juntas)
 const PF = { hx: 5.6, z0: -19, h: 3.8, front: 17.5, back: 2.5, depth: 2.6, rows: 5 };
 const ROW_L = (PF.front - PF.back) / PF.rows;
 const rowDz = (r: number) => PF.front - ROW_L * (r + 0.5);
-// [coluna (E = esquerda, D = direita), fileira (0 = junto da entrada), frase, demonstração, verdadeira]: a ordem do verificador (SLABS)
-const FPF_SLABS: ['E' | 'D', number, string[], boolean, boolean][] = [
-  ['E', 0, ['n1', 'antes', 'n2', 'conf'], true, true],
-  ['D', 0, ['n2', 'depois', 'n1', 'boato'], true, true],
-  ['E', 1, ['n3', 'antes', 'n2', 'boato'], false, true],
-  ['D', 1, ['n4', 'antes', 'n1', 'boato'], false, false],
-  ['E', 2, ['n4', 'depois', 'n1', 'boato'], false, true],
-  ['D', 2, ['n1', 'depois', 'n3', 'conf'], false, true],
-  ['E', 3, ['n3', 'depois', 'n1', 'boato'], false, false],
-  ['D', 3, ['n4', 'depois', 'n2', 'conf'], false, true],
-  ['E', 4, ['n2', 'antes', 'n3', 'boato'], false, false],
-  ['D', 4, ['n3', 'antes', 'n4', 'boato'], false, true],
+// [a frase (null = a LACUNA; sempre BOATO), as três opções, a certa (índice)]: a ordem do verificador (ROWS); fileira 0 junto da entrada
+const FPF_ROWS: [(string | null)[], string[], number][] = [
+  [['n4', null, 'n1', 'boato'], ['antes', 'depois', 'igual'], 1],
+  [['n4', 'depois', null, 'boato'], ['n3', 'n2', 'n4'], 0],
+  [['n3', null, 'n2', 'boato'], ['depois', 'igual', 'antes'], 2],
+  [[null, 'depois', 'n1', 'boato'], ['n3', 'n2', 'n1'], 1],
+  [[null, 'antes', 'n4', 'boato'], ['n2', 'n1', 'n4'], 1],
 ];
-// quando a ponte cai por uma mentira acesa, as confirmadas que ela nega FICAM DE PÉ e a Casa as cita (índices de FPF_SLABS; o verificador confere)
-const FPF_CITA: Record<number, number[]> = { 3: [0, 7], 6: [5], 8: [5, 0] };
+// as CONFIRMADAS (os dados do problema) e a demonstração: um boato aceso que diz o mesmo que a 1ª, com as palavras trocadas
+const FPF_CONF: string[][] = [
+  ['n1', 'depois', 'n3', 'conf'],
+  ['n1', 'antes', 'n4', 'conf'],
+  ['n2', 'depois', 'n4', 'conf'],
+];
+const FPF_DEMO = ['n3', 'antes', 'n1', 'boato'];
+// a ponte de quem veio antes: o glifo aceso em cada fileira (só a 2ª está certa; "fazer o contrário dela" não resolve)
+const FPF_OPENING = [0, 0, 0, 2, 0];
 const WEIGH_S = 0.7; // a Casa pesa: o tremor antes do veredito, igual para aguentar e para ceder (a ponte SEGURA quem está nela: a borda da porta fecha)
-const CITE_S = 6; // quando a luz volta, a Casa ainda aponta as confirmadas negadas por estes segundos (a luz corre por elas de novo e de novo)
-// uma frase por tablete (cada uma em cima da sua laje)
-const FPF_TABLETS: FireTablet[] = FPF_SLABS.map(([col, row, words, demo, good]) => ({
-  lines: [{ words, preLit: demo || undefined, good: (!demo && good) || undefined, worn: words[3] === 'boato' || undefined }],
-  wall: col === 'E' ? 'left' : 'right',
-  dz: rowDz(row),
-  size: 0.35, // (uma linha de 4 glifos a 0,4 m não cabe com a moldura numa fileira de 3 m)
-  lit: true,
-}));
+const CITE_S = 6; // quando a luz volta, a Casa ainda aponta as confirmadas por estes segundos
+// LEITURA (pedido do Pedro: "a frase ficava mais adiante do que os pedestais"): a frase de cada fileira e as suas três opções ficam CENTRADAS na
+// fileira, no eixo do caminho. A frase alta (2,0 m) e as opções embaixo (1,35 m), cada uma com o soquete à esquerda de quem lê.
+const rowWall = (r: number): 'left' | 'right' => (r % 2 === 0 ? 'left' : 'right');
+const SENT_SIZE = 0.38; // (0,35 e gasta, a 4 m de lado, sumia na parede: a frase é nítida; o BOATO no fim já diz o que ela é)
+const SENT_Y = 2.02;
+const OPT_SIZE = 0.33;
+const HALF = 0.5; // o brilho das palavras fixas das frases das fileiras
+const OPT_Y = 1.35;
+const OPT_STEP = 1.0; // entre os centros de duas opções
+const OPT_SHIFT = (0.9 * OPT_SIZE + 0.25) / 2; // (o soquete fica à esquerda de cada glifo: desloca o trio para ele ficar centrado, soquetes incluídos)
+// o centro da opção k (0 = a da esquerda de quem lê) da fileira r, em distância do fundo. "Direita de quem lê": na parede esquerda, rumo à porta
+// (dz diminui); na direita, rumo à entrada. O soquete fica à esquerda de cada glifo: o trio, com os soquetes, fica centrado
+const optDz = (r: number, k: number) => rowDz(r) + (rowWall(r) === 'left' ? -1 : 1) * ((k - 1) * OPT_STEP + OPT_SHIFT);
+// as opções são frases acendíveis de um glifo só (o construtor cuida da mira, do toque, do soquete e da luz): FPF_ROWS em ordem, três por fileira
+const FPF_TABLETS: FireTablet[] = FPF_ROWS.flatMap(([, opts, good], r) =>
+  opts.map((w, k): FireTablet => ({ lines: [{ words: [w], good: k === good || undefined }], wall: rowWall(r), dz: optDz(r, k), size: OPT_SIZE, y: OPT_Y, lit: true })),
+);
+const optLine = (r: number, k: number) => r * 3 + k; // índice em api.lines()
 
 // a quina das lajes (um aro claro com a sombra do chanfro por dentro; o meio é vazado), em pixels grossos: 5,5 × 3 m em 88 × 48
 let rimTex: THREE.CanvasTexture | null = null;
@@ -119,7 +133,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
   // (cenógrafo) cada laje tem os seus materiais: a face de cima escurece quando ela está lá embaixo (no escuro do fosso) e clareia conforme
   // sobe para a luz, e os lados escurecem para baixo, como as paredes do fosso. Antes, a laje afundada tinha a mesma cor do chão das bordas e,
   // da entrada, o fosso parecia só um piso mais escuro.
-  const cells = FPF_SLABS.map(([col, row, , demo, good], i) => {
+  const cells = FPF_ROWS.flatMap((_, r) => (['E', 'D'] as const).map((col) => [col, r] as const)).map(([col, row], i) => {
     const x0 = col === 'E' ? X0 : 0;
     const x1 = col === 'E' ? 0 : X1;
     const z1 = gz1 - ROW_L * row;
@@ -141,7 +155,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
     const topMat = kit.slab.clone();
     topMat.vertexColors = true;
     const mesh = new THREE.Mesh(geo, [side, side, topMat, side, side, side]);
-    mesh.position.set((x0 + x1) / 2, (demo ? 0 : SUNK) - D / 2, (z0 + z1) / 2);
+    mesh.position.set((x0 + x1) / 2, SUNK - D / 2, (z0 + z1) / 2);
     mesh.userData.noPlan = true; // (a laje afundada passa do fundo do fosso: não conta na planta da sala)
     kit.add(mesh);
     // a quina lavrada em volta do tampo: cada laje é UM bloco (lê-se qual é qual, lá embaixo ou em cima) e a beirada dela, de longe, é uma
@@ -151,9 +165,9 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
     rim.rotation.x = -Math.PI / 2;
     rim.position.y = D / 2 + 0.004;
     mesh.add(rim);
-    const box = mkBox(x0, -D, z0, x1, demo ? 0 : SUNK, z1);
+    const box = mkBox(x0, -D, z0, x1, SUNK, z1);
     boxes.push(box);
-    return { i, col, row, x0, x1, z0, z1, demo, good, y: demo ? 0 : SUNK, mesh, box, upSnd: false, side, topMat, rimMat };
+    return { i, col, row, x0, x1, z0, z1, y: SUNK, mesh, box, upSnd: false, side, topMat, rimMat };
   });
   // o quanto de luz chega no tampo: no fundo, pouco; na altura do chão, toda (a laje "sobe para a luz")
   const shade = (c: (typeof cells)[number]) => {
@@ -201,8 +215,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
   // (no fundo do fosso, as brasas velhas nas frestas são o chão do buraco, no construtor: fire.ts, `floorGap`; sem luz própria, o fundo fica
   // escuro e a profundidade se lê pela luz que some)
 
-  // ── (cenógrafo) AS TRAVAS: a ponte é UMA PEÇA SÓ, e isso se vê. Em cada junta entre duas lajes erguidas que a Casa pesa (a demonstração não
-  // faz parte da peça) assenta um grampo de bronze em cauda de andorinha: dois em cada junta entre fileiras, dois na junta do meio. Ele desce
+  // ── (cenógrafo) AS TRAVAS: a ponte é UMA PEÇA SÓ, e isso se vê. Em cada junta entre duas lajes erguidas assenta um grampo de bronze em cauda de andorinha: dois em cada junta entre fileiras, dois na junta do meio. Ele desce
   // na junta quando as duas lajes chegam em cima; sai quando uma desce (a frase apagada); no tremor, chacoalha e range; quando a ponte
   // cede, todos saltam e caem no fosso. Uma malha só para todos (InstancedMesh) ──
   type Cell = (typeof cells)[number];
@@ -210,7 +223,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
   const keyList: { a: Cell; b: Cell; x: number; z: number; ry: number; st: KeySt; t: number; p: THREE.Vector3; v: THREE.Vector3; rx: number; rz: number; spin: number }[] = [];
   for (const a of cells)
     for (const b of cells) {
-      if (a.demo || b.demo || a.i >= b.i) continue;
+      if (a.i >= b.i) continue;
       const mk = (x: number, z: number, ry: number) => keyList.push({ a, b, x, z, ry, st: 'off', t: 0, p: new THREE.Vector3(x, 0, z), v: new THREE.Vector3(), rx: 0, rz: 0, spin: 0 });
       if (a.col === b.col && Math.abs(a.row - b.row) === 1) {
         const z = gz1 - ROW_L * Math.max(a.row, b.row); // a junta entre as duas fileiras
@@ -259,40 +272,97 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
     dv[q * 3 + 2] = (Math.random() - 0.5) * 0.35;
     dl[q] = 0.6 + Math.random() * 0.6;
   };
-  // ── a CITAÇÃO de longe: a frase citada esquenta a parede em volta dela, com uma luz de verdade perto (curta, para não dourar a vizinha;
-  // nunca uma faixa atrás da escrita, §58). Da entrada, a frase do fundo citada vira uma mancha quente na parede rasante, e não só um ponto.
-  // (Sem sombra: ela quase nunca ganharia uma das luzes com sombra, e cada troca refaz um mapa.) A força é FIRME e alta: o motor empresta as
-  // luzes de verdade pela força dividida pela distância ao quadrado, e com a força das frases (4 a 11) a citada do fundo nunca ganhava uma
-  // vaga vista da entrada (medido: a 12ª vaga fica com nota ~0,1). A 46, ela ganha. A luz fica 1,4 m fora da parede e acima da frase: o
-  // mais claro cai em cima dela e na laje embaixo, e os glifos não perdem o contraste; o alcance curto (2,6 m) segura a luz na frase dela
-  // (a vizinha recebe uns 5%) ──
-  const glows = [...new Set(Object.values(FPF_CITA).flat())].map((i) => {
-    const c = cells[i];
-    const z = Z0 + rowDz(c.row);
-    const em = kit.light(c.col === 'E' ? X0 + 1.4 : X1 - 1.4, 2.3, z, 0xffc070, 0);
+  // ── AS CONFIRMADAS (os dados): talhadas com moldura no alto das paredes da entrada, em cima da borda (fora do fosso), já acesas pela Casa. À
+  // esquerda a 1ª e, embaixo dela, a demonstração (um boato aceso que diz o mesmo, sem moldura e gasto); à direita as outras duas ──
+  const confZ = Z0 + 19.4;
+  const board: { ins: ReturnType<typeof kit.inscribe>; at: THREE.Vector3 }[] = [];
+  const carve = (words: string[], left: boolean, y: number, plaque: boolean, seed: number) => {
+    const ins = kit.inscribe({ words, x: left ? X0 + 0.025 : X1 - 0.025, y, z: confZ, nx: left ? 1 : -1, nz: 0, size: 0.33, age: plaque ? 0.18 : 0.55, seed, plaque });
+    for (const pn of ins.panels) pn.fire = 1; // (acesas: a mesma luz dourada das frases acesas)
+    board.push({ ins, at: new THREE.Vector3(left ? X0 + 0.3 : X1 - 0.3, y, confZ) });
+  };
+  carve(FPF_CONF[0], true, 2.2, true, 311);
+  carve(FPF_DEMO, true, 1.62, false, 317);
+  carve(FPF_CONF[1], false, 2.2, true, 331);
+  carve(FPF_CONF[2], false, 1.62, true, 337);
+  // ── a CITAÇÃO de longe (cenógrafo, §96): quando a Casa aponta as confirmadas, a parede em volta delas esquenta com uma luz de verdade perto
+  // (curta, nunca uma faixa atrás da escrita, §58; força firme 46 para ganhar uma das luzes emprestadas; sem sombra) e a luz corre de novo pelos
+  // sulcos delas ──
+  const glows = [true, false].map((left) => {
+    const em = kit.light(left ? X0 + 1.4 : X1 - 1.4, 2.6, confZ, 0xffc070, 0);
     em.range = 2.6;
-    return { i, em, t: 0, k: 0, at: new THREE.Vector3(c.col === 'E' ? X0 + 0.3 : X1 - 0.3, 1.65, z) };
+    return { em, t: 0, k: 0, at: new THREE.Vector3(left ? X0 + 0.3 : X1 - 0.3, 1.9, confZ) };
   });
-  // a Casa aponta estas frases por `secs` (a luz corre por elas; fire.ts) e a parede em volta delas esquenta junto
-  const citeNow = (idx: number[], secs: number) => {
-    api.cite(idx, secs);
-    for (const g of glows) if (idx.includes(g.i)) g.t = secs;
+  let citeRun = -1; // >= 0: a luz corre de novo pelas confirmadas (segundos desde o começo da corrida)
+  const citeConf = (secs: number) => {
+    for (const g of glows) g.t = secs;
+    citeRun = 0;
+  };
+  // ── AS LACUNAS: cada frase é talhada com a lacuna lisa (pedra polida emoldurada); em cima da lacuna, um glifo para cada opção, escondido. Acender
+  // a opção o mostra ali, aceso: o fogo "escreve" na lacuna ──
+  const sentences = FPF_ROWS.map(([words, opts], r) => {
+    const left = rowWall(r) === 'left';
+    const z = Z0 + rowDz(r);
+    const ins = kit.inscribe({ words, x: left ? X0 + 0.025 : X1 - 0.025, y: SENT_Y, z, nx: left ? 1 : -1, nz: 0, size: SENT_SIZE, age: 0.25, seed: 401 + r * 17 });
+    // (as palavras fixas da frase ficam a meia luz: de lado, a 4 m, a cal sozinha sumia na parede desta sala escura; a lacuna fica escura, e o glifo
+    // escrito nela acende inteiro)
+    for (const pn of ins.panels) if (pn.id) pn.fire = HALF;
+    const gp = ins.panels.find((pn) => pn.id === null)!.mesh.position;
+    const fills = opts.map((w, k) => {
+      const f = kit.inscribe({ words: [w], x: gp.x + (left ? 0.006 : -0.006), y: gp.y, z: gp.z, nx: left ? 1 : -1, nz: 0, size: SENT_SIZE, age: 0.18, seed: 431 + r * 17 + k, hidden: true });
+      return f;
+    });
+    if (import.meta.env.DEV) {
+      // (a conta de optDz supõe a frase centrada na fileira; confere que o trio de opções ficou embaixo da frase)
+      const mid = (optDz(r, 0) + optDz(r, 2)) / 2 - (left ? -OPT_SHIFT : OPT_SHIFT);
+      if (Math.abs(mid - rowDz(r)) > 0.02) console.warn('[ponte de frases] opções fora do centro da fileira', r, mid, rowDz(r));
+    }
+    return { ins, fills, chosen: -1, k: 0 };
+  });
+  const showFill = (r: number, k: number) => {
+    const S = sentences[r];
+    S.fills.forEach((f, j) => {
+      const on = j === k;
+      for (const pn of f.panels) {
+        pn.mesh.visible = on;
+        if (!on) pn.fire = 0;
+      }
+    });
+    S.chosen = k;
+    S.k = 0;
+    for (const pn of S.ins.panels) if (pn.id) pn.fire = HALF;
   };
 
   let falling = false; // caiu no fosso: o escuro vem e ele volta à entrada
   let weigh = -1; // >= 0: a Casa está pesando a ponte (o tremor antes do veredito)
-  let weighLies: number[] = []; // as mentiras acesas quando ela começou a pesar (o fogo fica parado enquanto ela pesa)
-  let collapsing = false; // a ponte cedeu: as lajes descem depressa (menos as da verdade negada)
-  let cited: number[] = [];
-  // a citação à vista: 1 = a ponte cedeu e o escuro vai vir; 2 = no escuro. Quando a luz volta (o jogador está na entrada), a Casa aponta a
-  // verdade que ficou de pé, por CITE_S, com a legenda, e o dado da mão olha para ela
+  let weighLie = false; // havia frase mentindo quando ela começou a pesar (o fogo fica parado enquanto ela pesa)
+  let collapsing = false; // a ponte cedeu: as lajes descem depressa
+  // a citação à vista: 1 = a ponte cedeu e o escuro vai vir; 2 = no escuro. Quando a luz volta (o jogador está na entrada), a Casa aponta as
+  // confirmadas, por CITE_S, com a legenda, e o dado da mão olha para elas
   let citeBack = 0;
-  // as mentiras acesas agora (índices de FPF_SLABS)
-  const liesLit = (L: ReturnType<typeof api.lines>) => cells.filter((c) => !c.demo && !c.good && L[c.i]?.lit).map((c) => c.i);
-  const citeFor = (lies: number[]) => [...new Set(lies.flatMap((i) => FPF_CITA[i] ?? []))].sort((a, b) => a - b);
-  // A PONTE INTEIRA: lajes erguidas (lá em cima) ligando a borda da entrada (a fileira 0, a demonstração) até a laje `to`, sem diagonal. A Casa
-  // só pesa uma ponte inteira: sem isto, quem acendesse tudo, andasse até a penúltima fileira e apagasse tudo atrás menos duas lajes seria
-  // aceito sem ler nada (o verificador mede); e "testar de cima da ponte, um boato de cada vez" (§94) deixaria de custar uma ponte inteira
+  // o glifo aceso de cada fileira (-1 = a lacuna vazia), lido das frases acendíveis; se duas da mesma fileira acendem, fica a mais nova
+  let prevLit: boolean[] = [];
+  const readChoices = (L: ReturnType<typeof api.lines>) => {
+    FPF_ROWS.forEach(([, opts], r) => {
+      const lit = opts.map((_, k) => !!L[optLine(r, k)]?.lit);
+      const fresh = lit.findIndex((on, k) => on && !prevLit[optLine(r, k)]);
+      let k = sentences[r].chosen;
+      if (fresh >= 0) k = fresh;
+      else if (k >= 0 && !lit[k]) k = lit.findIndex(Boolean);
+      if (k >= 0 && lit.filter(Boolean).length > 1) {
+        // (trocou de glifo: o de antes se apaga, a lacuna fica com o novo)
+        const off: boolean[] = [];
+        lit.forEach((on, j) => on && j !== k && (off[optLine(r, j)] = false));
+        api.setLines(off);
+        ctx.sfx('burnout');
+      }
+      if (k !== sentences[r].chosen) showFill(r, k);
+    });
+    prevLit = api.lines().map((l) => l.lit);
+  };
+  const lying = () => sentences.some((S, r) => S.chosen !== FPF_ROWS[r][2]);
+  // A PONTE INTEIRA: lajes erguidas (lá em cima) ligando a borda da entrada até a laje `to`, sem diagonal. A Casa só pesa uma ponte inteira (as
+  // cinco frases completas)
   const isUp = (c: (typeof cells)[number]) => c.y > -0.05;
   const whole = (to: (typeof cells)[number]) => {
     const seen = new Set<number>();
@@ -307,10 +377,14 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
     }
     return false;
   };
-  // A ABERTURA: a ponte de quem veio antes, inteira e acesa (todas as frases, as falsas também); aguenta até a última fileira e cai ali. Enquanto
+  // A ABERTURA: a ponte de quem veio antes, completa e acesa (uma fileira certa, quatro erradas); aguenta até a última fileira e cai ali. Enquanto
   // ela está em pé, a Casa não aceita o fogo do jogador nas frases (não é a ponte dele: atravesse primeiro)
   const opening = () => {
-    api.setLines(cells.map(() => true));
+    const on: boolean[] = [];
+    FPF_ROWS.forEach(([, opts], r) => opts.forEach((_, k) => (on[optLine(r, k)] = k === FPF_OPENING[r])));
+    api.setLines(on);
+    prevLit = api.lines().map((l) => l.lit);
+    FPF_OPENING.forEach((k, r) => showFill(r, k));
     for (const c of cells) {
       c.y = 0;
       c.box.max.y = 0;
@@ -323,15 +397,19 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
   opening();
   if (import.meta.env.DEV) {
     (globalThis as Record<string, unknown>).__ponteFrases = () => ({
-      cells: cells.map((c) => ({ c: `${c.col}${c.row}`, y: +c.y.toFixed(2), good: c.good })),
+      rows: sentences.map((S) => S.chosen),
+      good: FPF_ROWS.map((row) => row[2]),
+      y: cells.filter((c) => c.col === 'E').map((c) => +c.y.toFixed(2)),
       lines: api.lines().map((l) => l.lit),
       risen: api.lockRisen(),
       solved: api.solved(),
       falling,
       weigh: +weigh.toFixed(2),
-      cited,
       keys: keyList.map((k) => k.st).join(''),
-      glows: glows.map((g) => `${g.i}:${g.em.intensity.toFixed(1)}:${g.em.lit.toFixed(1)}`), // (índice : força : luz de verdade que o motor deu)
+      // (testes de leitura) onde ficam a frase, a lacuna e as opções de cada fileira, em distância do fundo
+      read: sentences.map((S, r) => ({ wall: rowWall(r), row: +rowDz(r).toFixed(2), sent: +(S.ins.center.z - Z0).toFixed(2), gap: +(S.fills[0].center.z - Z0).toFixed(2), opts: [0, 1, 2].map((k) => +optDz(r, k).toFixed(2)) })),
+      glows: glows.map((g) => `${g.em.intensity.toFixed(1)}:${g.em.lit.toFixed(1)}`), // (força : luz de verdade que o motor deu)
+      gapAt: sentences.map((S) => [S.ins.panels.find((pn) => pn.id === null)!.mesh.position.z, ...S.fills.map((f) => f.panels[0].mesh.position.z)].map((v) => +v.toFixed(3))),
     });
     // (testes) quais lampiões podem ganhar sombra (para medir o custo): uma lista de 0/1, do 1º (junto da entrada) ao 4º
     (globalThis as Record<string, unknown>).__pfLamps = (on: number[]) => lampEms.forEach((e, k) => (e.shadow = !!on[k]));
@@ -341,9 +419,11 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
       for (const [k, f] of lamps.entries()) f.material.map = kit.frame(t * 8 + k * 3);
       if (api.lockRisen() && !api.solved()) api.markSolved();
       const L = api.lines();
-      // as lajes: sobem quando a frase acende, descem quando ela apaga; quando a ponte cede, descem todas depressa
+      readChoices(L);
+      // as lajes: as duas da fileira sobem quando a frase dela está completa (com qualquer glifo: a laje de uma mentira também sobe) e descem
+      // quando a lacuna se esvazia; quando a ponte cede, descem todas depressa
       for (const c of cells) {
-        const want = c.demo || L[c.i]?.lit ? 0 : SUNK;
+        const want = sentences[c.row].chosen >= 0 ? 0 : SUNK;
         if (want > c.y) {
           if (!c.upSnd) {
             ctx.sfx('bridgeRise'); // (o arrasto da laje subindo, sem o baque e sem o violoncelo do pilar: a laje de uma mentira também sobe)
@@ -354,8 +434,8 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
           c.upSnd = false;
           c.y = Math.max(want, c.y - dt * (collapsing ? 6 : 2.4));
         }
-        // o tremor: a Casa pesa a ponte inteira (todas as lajes erguidas tremem juntas; a demonstração não)
-        const shake = weigh >= 0 && !c.demo && c.y > SUNK + 0.2;
+        // o tremor: a Casa pesa a ponte inteira (todas as lajes erguidas tremem juntas)
+        const shake = weigh >= 0 && c.y > SUNK + 0.2;
         const jx = shake ? Math.sin(t * 61 + c.i) * 0.025 : 0;
         const jz = shake ? Math.cos(t * 53 + c.i) * 0.025 : 0;
         c.mesh.position.set((c.x0 + c.x1) / 2 + jx, c.y - D / 2, (c.z0 + c.z1) / 2 + jz);
@@ -372,7 +452,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
       // mentira: o veredito só vem no fim
       if (weigh < 0 && !still && !falling && !collapsing && !api.lockRisen() && under && under.row === PF.rows - 1 && isUp(under) && Math.abs(feet - under.y) < 0.2 && whole(under)) {
         weigh = 0;
-        weighLies = liesLit(L);
+        weighLie = lying();
         api.holdLines(true); // (enquanto ela pesa, o fogo não mexe na ponte)
         ctx.sfx('bridgeHold'); // (as travas mordem e a pedra range nas juntas: a ponte prende o pé, até o veredito em t = WEIGH_S)
         ctx.dieReact('shake'); // (o dado da mão treme junto)
@@ -381,22 +461,19 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
         weigh += dt;
         // (cenógrafo) A PONTE PRENDE O PÉ: o chão treme cada vez mais e o passo quase não sai (a borda da porta já não recebe ninguém, rects())
         ctx.shake(0.35 + 0.65 * Math.min(1, weigh / WEIGH_S), 0.12, 0.8);
-        if (weigh > WEIGH_S && !weighLies.length) {
+        if (weigh > WEIGH_S && !weighLie) {
           // AGUENTOU: as travas assentam de vez, a Casa acende a frase da porta (o veredito) e a porta abre
           weigh = -1;
           ctx.sfx('bridgeLock');
           api.accept();
         } else if (weigh > WEIGH_S) {
           weigh = -1;
-          // CEDEU: a Casa apaga tudo o que ele acendeu, menos as confirmadas que a mentira nega: essas ficam acesas e DE PÉ no fosso vazio
-          // (o frio só cobre a queda: o relógio dele para no escuro, e na volta já se acende)
-          cited = citeFor(weighLies);
+          // CEDEU: a Casa apaga tudo o que ele acendeu e esvazia as lacunas (o frio só cobre a queda: o relógio dele para no escuro, e na volta
+          // já se acende). Ela não diz qual frase mentia: aponta as confirmadas, as mesmas em toda queda
           api.failLines(1);
-          const keep: boolean[] = [];
-          for (const k of cited) if (!cells[k].demo) keep[k] = true;
-          api.setLines(keep); // (as outras entradas ficam vazias: setLines não mexe nelas)
+          FPF_ROWS.forEach((_, r) => showFill(r, -1));
           api.holdLines(false); // (a ponte de quem veio antes caiu: daqui em diante o fogo é do jogador)
-          citeNow(cited, 20); // (a luz corre pela verdade negada na queda e no escuro; quando a luz volta, de novo, por CITE_S)
+          citeConf(20);
           citeBack = 1;
           collapsing = true;
           ctx.shake(1.6, 0.3, 0.8); // (o tranco: ela cedeu)
@@ -418,20 +495,34 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
         falling = true;
         ctx.blackout(2.5, () => {
           collapsing = false;
-          keySnap = true; // (as travas entre duas lajes que ficaram de pé voltam caladas, no escuro)
           ctx.toEntrance();
           falling = false;
         });
       }
-      // a luz voltou depois de a ponte ceder: a verdade negada está de pé no fosso; a Casa a aponta de novo, à vista, e diz o que ela é
+      // a luz voltou depois de a ponte ceder: a Casa aponta as confirmadas, à vista ("confira com isto"), e diz o que houve, sem dizer onde
       if (citeBack === 1 && ctx.dark() >= 1) citeBack = 2;
       else if (citeBack === 2 && ctx.dark() < 0.6) {
         citeBack = 0;
-        citeNow(cited, CITE_S);
-        ctx.caption(T('A ponte cedeu', 'The bridge gave way', 'El puente cedió'), T('Ficou de pé o que ela negava.', 'What it denied is still standing.', 'Quedó en pie lo que negaba.'), '#cfc6e8');
-        // (cenógrafo) e o dado da mão MOSTRA a citada mais perto
-        const near = glows.filter((g) => cited.includes(g.i)).sort((a, b) => a.at.distanceToSquared(p) - b.at.distanceToSquared(p))[0];
+        citeConf(CITE_S);
+        ctx.caption(T('A ponte cedeu', 'The bridge gave way', 'El puente cedió'), T('Havia mentira na ponte.', 'There was a lie in the bridge.', 'Había una mentira en el puente.'), '#cfc6e8');
+        // (cenógrafo) e o dado da mão MOSTRA as confirmadas (a parede mais perto)
+        const near = glows.slice().sort((a, b) => a.at.distanceToSquared(p) - b.at.distanceToSquared(p))[0];
         if (near) ctx.dieLook(near.at, CITE_S - 1);
+      }
+      // a luz corre de novo pelos sulcos das confirmadas enquanto a Casa as aponta (uma corrida a cada 1,6 s; numa cena, ela espera)
+      if (citeRun >= 0 && !still) {
+        citeRun += dt;
+        const pointing = glows.some((g) => g.t > 0);
+        const u = pointing ? Math.min(1, (citeRun % 1.6) / 0.9) : 1;
+        for (const B of board) for (const pn of B.ins.panels) if (pn.id) pn.fire = u;
+        if (!pointing) citeRun = -1;
+      }
+      // a lacuna: o glifo escolhido acende nela, a luz correndo pelos sulcos como numa frase acesa
+      for (const S of sentences) {
+        if (S.chosen < 0) continue;
+        S.k = Math.min(1, S.k + dt * 1.6);
+        for (const pn of S.fills[S.chosen].panels) pn.fire = S.k;
+        for (const pn of S.ins.panels) if (pn.id) pn.fire = HALF + (1 - HALF) * S.k; // (completa, a frase inteira acende)
       }
       const dk = 1 - 0.92 * ctx.dark(); // (no escuro da Casa o pó e o brilho das travas apagam como o resto)
       // as travas: descem na junta quando as duas lajes chegam em cima, saem quando uma desce, chacoalham no tremor, voam quando a ponte cede
@@ -569,19 +660,22 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
     reset() {
       falling = false;
       weigh = -1;
-      weighLies = [];
+      weighLie = false;
       collapsing = false;
-      cited = [];
       citeBack = 0;
+      citeRun = -1;
       for (const g of glows) g.t = g.k = g.em.intensity = 0;
+      for (const B of board) for (const pn of B.ins.panels) if (pn.id) pn.fire = 1;
       dl.fill(0);
       for (let q = 0; q < DN; q++) dp[q * 3 + 1] = -50;
       opening(); // (recomeçar a sala: de novo a ponte de quem veio antes)
     },
-    // salvamento: a sala volta resolvida (o construtor reacende as frases certas e a da porta; as lajes delas sobem já em cima)
+    // salvamento: a sala volta resolvida (o construtor reacende os glifos certos e a frase da porta; as lacunas se escrevem e as lajes ficam em cima)
     skip() {
+      FPF_ROWS.forEach((row, r) => showFill(r, row[2]));
+      prevLit = api.lines().map((l) => l.lit);
       for (const c of cells) {
-        c.y = c.demo || c.good ? 0 : SUNK;
+        c.y = 0;
         c.box.max.y = c.y;
         c.mesh.position.y = c.y - D / 2;
         shade(c);
