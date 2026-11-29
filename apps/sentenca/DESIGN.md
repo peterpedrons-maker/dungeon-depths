@@ -2733,7 +2733,15 @@ O que a bíblia (§109, `HISTORIA.md`) pede do capítulo 1, já no jogo:
   de traço, sem ponto) e o movimento da ação em volta: duas setas curvas rodando o dado; o dado baixando até a marca no chão; o dado no ar no fim
   de uma curva pontilhada; e o dado chegando na mão em concha. Os de 16 px continuam nos avisos.
 
-## 113. A roupa do Escrivão com vida, e a chave fora do cinto (cenógrafo, pedido do Pedro)
+## 113. VOCÊ ganha um achado; GIRAR só com a 2ª face (pedido do Pedro)
+- **O achado de VOCÊ** (`rooms/biblioteca.ts`, Museu dos Nomes): a última peça do Museu não está num pedestal. É uma laje no chão com duas
+  pegadas de pé descalço talhadas, de frente para o Átrio, e o nome VOCÊ talhado no chão na frente dela, com a moldura dos rótulos dos
+  pedestais. A peça exposta é quem pisa ali. Na 1ª vez que o jogador pisa nas pegadas, o dado da mão diz VOCÊ num balão. Assim VOCÊ fica
+  ensinado (e não só ouvido) antes da linha 1 da acusação no altar do Tribunal (`verify_vocabulario`).
+- **O botão GIRAR** (celular) e a dica de trocar a face (PC e celular) só aparecem quando o dado tem mais de uma face liberada: no capítulo 1,
+  que é só o Fogo, não há para onde girar. Chegam com o Peso, no altar do Tribunal (`App.tsx`, `oneFace`).
+
+## 114. A roupa do Escrivão com vida, e a chave fora do cinto (cenógrafo, pedido do Pedro)
 O Pedro gosta do Escrivão como ele é (o desenho da folha, facetado, "com cara de fazer parte do jogo"); o que quebrava a cena era o **movimento**:
 a roupa inteira grudada nos ossos do corpo (a túnica e o casaco iam com o quadril como uma peça dura, o capuz não mexia, a manga era um tubo preso
 ao braço, e a mão e a boca da manga entravam no casaco ao andar). O modelo continua o mesmo; ganhou peso no pano.

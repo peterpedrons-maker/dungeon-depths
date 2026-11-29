@@ -1253,7 +1253,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const startScribeDrop = (done: () => void) => {
     const sh = shaftWorld();
     if (!topScribe) {
-      topScribe = makeScribeRig({ fog: false, wind: 0.7 }); // (lá fora venta: a roupa mexe mesmo com ele parado, DESIGN.md §113)
+      topScribe = makeScribeRig({ fog: false, wind: 0.7 }); // (lá fora venta: a roupa mexe mesmo com ele parado, DESIGN.md §114)
       // sem a névoa da sala e com o manto um pouco aceso: de baixo, a silhueta (capuz, vazio do rosto, braço) se lê contra o céu
       topScribe.group.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
@@ -2643,7 +2643,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           continue;
         }
         // (os títulos dos autos só contam À VISTA: o da Lousa fica atrás do braseiro do nicho, e ler através dele apontava a armadilha da
-        // sala; parecer do enigmista, DESIGN.md §113)
+        // sala; parecer do enigmista, DESIGN.md §114)
         if (ins.autos && blocked(i, toW(i, ins.center, autosAt), d, performance.now() / 1000)) {
           ins.seeT = Math.max(0, ins.seeT - dt);
           continue;

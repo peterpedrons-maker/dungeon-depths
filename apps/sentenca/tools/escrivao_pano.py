@@ -1,4 +1,4 @@
-"""A ROUPA DO ESCRIVÃO COM VIDA (DESIGN.md §113): põe "ossos de pano" no Escrivão animado e tira a chave do cinto.
+"""A ROUPA DO ESCRIVÃO COM VIDA (DESIGN.md §114): põe "ossos de pano" no Escrivão animado e tira a chave do cinto.
 
 O Escrivão (o de antes, da folha do Pedro; `tools/escrivao_base.glb` é o arquivo dele antes deste passo) tinha a roupa inteira grudada nos ossos
 do corpo: a túnica e o casaco iam com o quadril como uma peça dura, o capuz não mexia, a manga era um tubo preso ao braço. Aqui:
@@ -78,7 +78,7 @@ def bbox(ix):
     return q.min(0), q.max(0)
 
 
-# classificação pela caixa de cada peça (medida no arquivo; ver DESIGN.md §113)
+# classificação pela caixa de cada peça (medida no arquivo; ver DESIGN.md §114)
 part_of = np.full(len(P), '', dtype=object)
 for r, ix in ISL.items():
     lo, hi = bbox(ix)

@@ -15,7 +15,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { makeScribe, type Scribe, type ScribePose } from './scribe';
 import { ClothSim, BODY } from './scribeCloth';
 
-// A MANGA ENCOSTA NO CORPO (DESIGN.md §113): depois do esqueleto, cada ponto da manga e da luva (`aPush`) que cairia dentro do corpo é
+// A MANGA ENCOSTA NO CORPO (DESIGN.md §114): depois do esqueleto, cada ponto da manga e da luva (`aPush`) que cairia dentro do corpo é
 // empurrado para a superfície dele: o sino da túnica (em pé, da cintura para baixo) e o tronco (da cintura ao peito). Tudo no espaço da malha.
 const PUSH_GLSL = `
 attribute float aPush;
@@ -43,7 +43,7 @@ vec3 bodyPush(vec3 p) {
 `;
 
 export const SCRIBE_RIG = typeof location === 'undefined' || new URLSearchParams(location.search).get('escrivao') !== 'antigo';
-// `?pano=0` desliga a roupa com peso (para comparar: DESIGN.md §113)
+// `?pano=0` desliga a roupa com peso (para comparar: DESIGN.md §114)
 const CLOTH = typeof location === 'undefined' || new URLSearchParams(location.search).get('pano') !== '0';
 
 let rigP: Promise<GLTF | null> | null = null;
@@ -521,7 +521,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     // OS BRAÇOS ANDANDO (DESIGN.md §81): o "Start Walking" abria os braços para os lados, de pinguim, com a mão esquerda torta à frente da
     // barriga. Andando, as mãos caem junto do corpo, um pouco à frente, e balançam pouco, cada uma ao contrário do pé do mesmo lado (como no
     // Escrivão de código); o que sobra da animação (1 − ARM_HOLD) dá o resto do jeito. (O pulso fica a 35 cm do meio do corpo: mais perto, a
-    // mão e a boca da manga entravam no casaco, que ali já abre em sino; DESIGN.md §113.)
+    // mão e a boca da manga entravam no casaco, que ali já abre em sino; DESIGN.md §114.)
     const hold = cur.wW * ARM_HOLD;
     let swing = 0;
     if (hold > 0.001) {

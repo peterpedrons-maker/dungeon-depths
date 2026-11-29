@@ -1,4 +1,4 @@
-"""O Escrivão NOVO (DESIGN.md §113): o mesmo personagem da folha do Pedro, refeito peça por peça no Blender com pano de verdade.
+"""O Escrivão NOVO (DESIGN.md §114): o mesmo personagem da folha do Pedro, refeito peça por peça no Blender com pano de verdade.
 
 NÃO É USADO NO JOGO: o Pedro preferiu o Escrivão de antes (mais "do jogo"); o que ele queria era a roupa com vida, que veio em
 `tools/escrivao_pano.py`. Fica como ferramenta.

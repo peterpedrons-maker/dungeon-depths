@@ -32,6 +32,7 @@ import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
 import { ponteThrough } from '../plan';
 import { T as Tr } from '../../i18n';
 import { bat } from '../critters';
+import { makeInscription } from '../inscription';
 
 const AX = 6; // o Átrio: x ∈ [-6, 6]
 const Z0 = -26;
@@ -303,6 +304,49 @@ export function buildBiblioteca(ctx: Ctx): Room {
       if (name) kit.inscribe({ words: [label], x, y: 0.5, z: z + (row === 0 ? 0.305 : -0.305), nx: 0, nz: row === 0 ? 1 : -1, size: 0.26, age: 0.12, seed: 331 + k, frame: true });
       else kit.inscribe({ words: ['chave'], x, y: 0.5, z: z - 0.305, nx: 0, nz: -1, size: 0.26, age: 0.5, seed: 339, frame: true }); // só o nome, sem o objeto
     });
+  }
+
+  // ── O ACHADO DE VOCÊ (pedido do Pedro, DESIGN.md §113) ──
+  // A última peça do Museu não está num pedestal: é uma laje no chão com duas pegadas talhadas, de frente para o Átrio, e o nome talhado no
+  // chão na frente dela, como os rótulos dos pedestais. A peça exposta é quem pisa ali. Na 1ª vez que o jogador pisa nas pegadas, o dado da mão
+  // diz VOCÊ (um balão). Ensina VOCÊ antes da linha 1 da acusação, no altar do Tribunal.
+  const YOU = { x: 10.3, z: -7 };
+  let youSaid = false;
+  {
+    const feet = canvasTex(64, 64, (g) => {
+      g.clearRect(0, 0, 64, 64);
+      // duas pegadas de pé descalço, apontando para cima (o Átrio, depois de girada a laje): sola, calcanhar e cinco dedos, em sulco escuro
+      const foot = (cx: number, flip: number) => {
+        g.fillStyle = 'rgba(20, 14, 12, 0.8)';
+        g.beginPath();
+        g.ellipse(cx, 36, 6, 11, flip * 0.08, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.ellipse(cx + flip * 0.5, 50, 5, 6, 0, 0, Math.PI * 2);
+        g.fill();
+        [[-4, 22, 2.2], [-1, 20, 2], [2, 20.5, 1.8], [4.6, 22, 1.6], [6.6, 24.5, 1.4]].forEach(([dx, y, r]) => {
+          g.beginPath();
+          g.arc(cx + dx * flip, y, r, 0, Math.PI * 2);
+          g.fill();
+        });
+      };
+      foot(24, -1);
+      foot(40, 1);
+    });
+    kit.box(0.9, 0.03, 0.9, kit.slab, YOU.x, 0.015, YOU.z, false);
+    const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshLambertMaterial({ map: feet, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    fm.rotation.set(-Math.PI / 2, 0, Math.PI / 2); // (os dedos para -x: quem pisa olha o Átrio)
+    fm.position.set(YOU.x, 0.032, YOU.z);
+    kit.group.add(fm);
+    // o nome, talhado no chão na frente da laje, de pé para quem chega do Átrio (o alto da palavra aponta para a laje)
+    const g = new THREE.Group();
+    g.position.set(YOU.x - 0.75, 0.012, YOU.z);
+    g.rotation.set(-Math.PI / 2, 0, -Math.PI / 2, 'YXZ');
+    kit.group.add(g);
+    const ins = makeInscription(g, { words: ['voce'], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.3, age: 0.12, seed: 347, frame: true }, []);
+    ins.center.set(YOU.x - 0.75, 0.02, YOU.z);
+    ins.normal.set(0, 1, 0);
+    kit.inscriptions.push(ins);
   }
 
   // ── A SALA DE AULA: três lousas e o mural de encaixe ──
@@ -701,6 +745,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
       }
       if (!paperGem && books.filter((b) => b.kind === 'boato').every((b) => b.cloth && b.cloth.k >= 1)) paperNiche.open();
       const lp = ctx.player.pos;
+      if (!youSaid && Math.abs(lp.x - YOU.x) < 0.4 && Math.abs(lp.z - YOU.z) < 0.4) {
+        youSaid = true;
+        ctx.dieTalk([{ glyphs: ['voce'] }], { delay: 0.4 });
+      }
       if (lostPage && !(lp.x < -AX && lp.z > WINGS.papel[0] && lp.z < WINGS.papel[1])) {
         // saiu da ala: os cadernos voltam (a página volta com eles)
         for (const b of books) if (b.kind === 'caderno') b.cloth?.restore();

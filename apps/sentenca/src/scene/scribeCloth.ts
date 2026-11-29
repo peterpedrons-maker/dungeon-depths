@@ -1,4 +1,4 @@
-// A ROUPA DO ESCRIVÃO COM VIDA (DESIGN.md §113). O arquivo do Escrivão animado traz, além do esqueleto do Mixamo, "ossos de pano"
+// A ROUPA DO ESCRIVÃO COM VIDA (DESIGN.md §114). O arquivo do Escrivão animado traz, além do esqueleto do Mixamo, "ossos de pano"
 // (`tools/escrivao_pano.py`): correntes que nascem no corpo e vão até a ponta de cada peça solta — a barra (8 correntes do cinto ao joelho e do
 // joelho à barra), a ponta da estola, a capa curta (8), o capuz (2 ossos até a ponta), as mangas em sino e o pêndulo da chave. Cada corrente
 // termina num osso "_fim", que diz onde fica a ponta em repouso.
