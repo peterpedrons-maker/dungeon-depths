@@ -26,6 +26,7 @@ export interface InscribeOpts {
   hidden?: boolean; // começa invisível (será escrita por uma cena)
   frame?: boolean; // moldura talhada em volta de cada símbolo (rótulo de pedestal)
   plaque?: boolean; // moldura talhada em volta da FRASE inteira (tablete confirmado)
+  chalk?: boolean; // escrita A GIZ, à mão (os títulos dos autos, a acusação do altar): sem sulco, sem cal e sem brilho; branco frio e falhado
   lead?: boolean; // ornamento de ABERTURA: um losango talhado antes da 1ª palavra (marca onde a frase começa; não é palavra)
 }
 
@@ -76,6 +77,45 @@ function tex(c: HTMLCanvasElement): THREE.CanvasTexture {
 }
 
 // uma palavra talhada: sulco escuro com a cal por dentro, falhas conforme a idade
+// uma palavra A GIZ (DESIGN.md §112, parecer do enigmista): ela não talha nada. O traço é branco frio (o da Galeria), engordado só um pouco,
+// tremido (cada passada sai um tico fora do lugar) e falhado (o giz pula na pedra áspera). Sem sulco escuro, sem cal, sem moldura: quem vê
+// a diferença entre talhado (é da Casa) e riscado (alguém escreveu) não confunde o título com uma frase confirmada.
+const CHALK = '#dfe8f2';
+function chalkCanvas(id: string, seed: number): { c: HTMLCanvasElement; parts: number } {
+  const glyphs = glyphsOf(id);
+  const parts = Math.max(1, glyphs.length);
+  const c = document.createElement('canvas');
+  c.width = parts * CELL + PAD * 2;
+  c.height = CELL + PAD * 2;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  const r = rng(seed);
+  // (o traço engordado como a cal das talhadas, para ler a 5 m, mas sem o sulco: cada passada um pouco fora do lugar)
+  for (let pass = 0; pass < 4; pass++) {
+    const jx = (r() - 0.5) * 4;
+    const jy = (r() - 0.5) * 4;
+    for (let a = 0; a < 8; a++) {
+      const dx = Math.round(jx + Math.cos((a / 8) * Math.PI * 2) * 2.5);
+      const dy = Math.round(jy + Math.sin((a / 8) * Math.PI * 2) * 2.5);
+      glyphs.forEach((g, i) => drawGlyph(ctx, g, Math.round(PAD + CELL * (i + 0.5) + dx), Math.round(PAD + CELL / 2 + dy), GLYPH_SIZE, CHALK));
+    }
+  }
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  for (let y = 0; y < c.height; y++) {
+    for (let x = 0; x < c.width; x++) {
+      const o = (y * c.width + x) * 4;
+      if (d[o + 3] === 0) continue;
+      const rr = r();
+      // o giz pula: falhas em riscos inclinados (a direção da mão) e grãos soltos
+      const streak = Math.sin((x + y * 0.6) * 0.9 + seed) > 0.72;
+      if ((streak && rr < 0.55) || rr < 0.12) d[o + 3] = 0;
+      else if (rr < 0.4) d[o + 3] = 150;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return { c, parts };
+}
+
 function wordCanvas(id: string, age: number, seed: number, frame = false): { c: HTMLCanvasElement; parts: number } {
   const glyphs = glyphsOf(id);
   const parts = Math.max(1, glyphs.length);
@@ -184,7 +224,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     c: HTMLCanvasElement;
   }
   const leadW = o.lead ? size * 0.85 : 0;
-  const items: Item[] = o.words.map((w, i) => (w ? { id: w, c: wordCanvas(w, age, seed + i * 31, !!o.frame).c } : { id: null, c: gapCanvas() }));
+  const items: Item[] = o.words.map((w, i) => (w ? { id: w, c: o.chalk ? chalkCanvas(w, seed + i * 31).c : wordCanvas(w, age, seed + i * 31, !!o.frame).c } : { id: null, c: gapCanvas() }));
   const widths = items.map((it) => it.c.width * pxm);
   const total = widths.reduce((a, b) => a + b, 0) + GAP * (items.length - 1) + (o.lead ? leadW + GAP : 0);
   const h = (CELL + PAD * 2) * pxm;
@@ -215,7 +255,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
       transparent: true,
       alphaTest: 0.02,
       depthWrite: false,
-      emissive: 0xffffff,
+      emissive: o.chalk ? 0x23272c : 0xffffff, // (o giz não brilha com a cal: só não some de todo no escuro, como o giz claro na pedra)
       emissiveMap: it.id ? t : null,
       emissiveIntensity: 0,
       polygonOffset: true,
@@ -280,6 +320,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     read: false,
     seeT: 0,
     hidden: !!o.hidden,
+    chalk: o.chalk || undefined,
     gap,
     setReveal(i, v) {
       const p = panels[i];
@@ -298,6 +339,10 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
       if (!ins.burnable)
         panels.forEach((p, k) => {
           if (!p.id) return;
+          if (o.chalk) {
+            p.mat.emissiveIntensity = 1;
+            return;
+          }
           const f = p.fire ?? 0;
           p.mat.emissive.setRGB(1, 1 - 0.2 * f, 1 - 0.45 * f); // a cal em volta pega um pouco do dourado
           p.mat.emissiveIntensity = v + 0.35 * f;

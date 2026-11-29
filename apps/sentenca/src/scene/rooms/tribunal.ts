@@ -131,7 +131,7 @@ function altarExtra(api: FireExtraApi): FireExtra {
     g.position.set(AX, TOP + 0.072, Z0 + D / 2 + 0.04);
     g.rotation.x = -Math.PI / 2; // deitada, virada para cima; o alto das letras para o lado da parede
     kit.group.add(g);
-    const ins = makeInscription(g, { words: ['voce', 'acender', 'casa', 'boato'], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.2, age: 0.08, seed: 771, hidden: true }, []);
+    const ins = makeInscription(g, { words: ['voce', 'acender', 'casa', 'boato'], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.2, age: 0.08, seed: 771, hidden: true, chalk: true }, []);
     ins.center.set(AX, TOP + 0.08, Z0 + D / 2 + 0.04);
     ins.chalk = true;
     kit.inscriptions.push(ins);

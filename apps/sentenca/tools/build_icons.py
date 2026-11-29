@@ -584,6 +584,80 @@ def _(g):
     ], 0, 2)
 
 
+# ── O DADO NOS BOTÕES DE TOQUE (24; DESIGN.md §112, pedido do Pedro) ──
+# Os quatro botões do dado mostram O MESMO dadinho (um cubo de traço, sem ponto: quadrado com ponto no meio é o número UM) e, em volta dele, o
+# movimento da ação: girar = duas setas curvas rodando em volta do dado; posicionar = o dado baixando até a marca no chão; arremessar = o dado
+# no ar no fim de uma curva pontilhada; recolher = a curva voltando até a mão em concha.
+CUBE = [
+    '...ooooooo',
+    '..obbbbboo',
+    '.obbbbboso',
+    'ooooooosso',
+    'o.....osso',
+    'o.....osso',
+    'o.....osso',
+    'o.....oso.',
+    'o.....oo..',
+    'ooooooo...',
+]
+
+
+def cube(g, ox, oy):
+    g.draw(CUBE, ox, oy)
+
+
+def dotted_arc(g, cx, cy, rx, ry, a0, a1, c='b', every=2):
+    steps = int(max(rx, ry) * 14 + 24)
+    pts = []
+    for i in range(steps + 1):
+        a = math.radians(a0 + (a1 - a0) * i / steps)
+        pt = (int(round(cx + math.cos(a) * rx)), int(round(cy + math.sin(a) * ry)))
+        if not pts or pts[-1] != pt:
+            pts.append(pt)
+    for k, pt in enumerate(pts):
+        if k % every == 0:
+            g.set(*pt, c)
+
+
+@icon24('girar')
+def _(g):
+    cube(g, 7, 7)
+    g.arc(11.5, 12, 10.5, 10, 200, 315)
+    g.arc(11.5, 12, 10.5, 10, 20, 135)
+    g.draw(['...o', '...o', 'oooo'], 17, 4)   # ponta da seta de cima: o vértice aponta para baixo e para a direita (gira no sentido do relógio)
+    g.draw(['oooo', 'o...', 'o...'], 3, 18)   # ponta da seta de baixo: o vértice aponta para cima e para a esquerda
+
+
+@icon24('posicionar')
+def _(g):
+    cube(g, 7, 5)
+    # a marca no chão onde a mira aponta: uma elipse e a brasa no meio, embaixo do dado
+    g.arc(11.5, 19.5, 10, 3, 0, 360, 'b')
+    g.dot(11, 19, 'r', 2)
+    # o dado desce devagar: dois tracinhos curvos dos lados, como quem pousa
+    g.arc(4, 9, 2, 4, 100, 200, 'o')
+    g.arc(19, 9, 2, 4, -20, 80, 'o')
+
+
+@icon24('arremessar')
+def _(g):
+    cube(g, 12, 0)
+    dotted_arc(g, 13, 23, 12, 17, 182, 254)
+    g.dot(0, 21, 'r', 2)   # de onde saiu (a mão)
+
+
+@icon24('recolher')
+def _(g):
+    # o contrário do arremessar: a curva pontilhada vem do alto à direita e o dado já chegou, pousado na mão em concha (uma tigela)
+    dotted_arc(g, 23, 12, 11, 11, 270, 192)
+    cube(g, 1, 9)
+    g.draw([
+        'o..........o',
+        '.o........o.',
+        '..oooooooo..',
+    ], 0, 19)
+
+
 def png(w, h, pix):
     raw = b''.join(b'\x00' + b''.join(bytes(pix.get((x, y), (11, 9, 18, 255))) for x in range(w)) for y in range(h))
 

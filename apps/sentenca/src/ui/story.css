@@ -116,31 +116,29 @@
 .quiz-opts.answered button.picked { opacity: 1; border-color: #f2e6c9; }
 @media (max-height: 520px) { .quiz-opts button { font-size: var(--fm); min-height: 44px; } .quiz-opts { bottom: 1.5vh; } }
 
-/* ── CAIXAS DE TEXTO (INTERFACE.md §5) ───────────────────────────────────────────────────────
-   o MUNDO fala numa tábua de pedra (moldura em 9 pedaços, frames.css, estica sem deformar), com a placa do nome em pedra; a do Escrivão
-   tem a borda dourada do manto dele. O JOGADOR pensa numa tira de papel, com a tinta do diário. */
-.dlg.world { background: #1d1922; background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), radial-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px);
-  background-size: 7px 7px, 5px 5px; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent;
-  border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated; box-shadow: 5px 5px 0 rgba(5, 4, 10, 0.8);
-  padding: calc(6px * var(--ui, 1)) calc(12px * var(--ui, 1)) calc(6px * var(--ui, 1)) calc(6px * var(--ui, 1)); }
-.dlg.world.who-escrivao { border-image-source: var(--frame-gold); }
-/* a placa do nome: uma plaquinha de pedra embutida, mais escura */
-/* (pedido do Pedro) a placa do NOME fica EM CIMA da caixa, como a aba de nome dos RPGs, e não na mesma linha da fala: assim ninguém lê o nome
-   dourado como mais um símbolo do que está sendo dito. Ela fica parada lá em cima enquanto ele fala. */
-.dlg.world { margin-top: calc(30px * var(--ui, 1)); }
-.dlg.world .dlg-plate { position: absolute; left: calc(10px * var(--ui, 1)); bottom: calc(100% + var(--px, 1px) * 8 - 3px); min-width: 0;
-  padding: calc(3px * var(--ui, 1)) calc(10px * var(--ui, 1)); background: #14111a; border: 3px solid; border-color: #0e0b12 #5a5460 #6e6862 #0e0b12;
-  box-shadow: inset 0 0 0 1px #05040a, 3px 3px 0 rgba(5, 4, 10, 0.8); }
-.dlg.world .dlg-plate svg { height: calc(34px * var(--ui, 1)); width: auto; }
-.dlg.world.who-escrivao .dlg-plate { border-color: #0e0b12 #8a6a30 #c9a35a #0e0b12; }
-.stage.book-out .dlg.world { top: calc(1% + 42px * var(--ui, 1)); }
-/* o pensamento: tira de papel rasgada nas pontas, letra do diário em tinta */
-.dlg.thought { background: #e6d8b0; background-image: radial-gradient(rgba(120, 90, 40, 0.12) 1px, transparent 1px); background-size: 6px 6px; border: none;
-  box-shadow: 4px 4px 0 rgba(5, 4, 10, 0.75); padding: calc(8px * var(--ui, 1)) calc(26px * var(--ui, 1));
+/* ── CAIXAS DE TEXTO (INTERFACE.md §5; DESIGN.md §112) ───────────────────────────────────────
+   (pedido do Pedro) TODA fala é a mesma tira de PAPEL do caderno, rasgada nas pontas: o pensamento do jogador, o dado, o Escrivão, os ecos.
+   Os glifos do mundo são escritos nela em tinta, como no caderno. O papel é desenhado num ::before (o recorte rasgado não pode cortar a aba
+   do nome, que fica para fora); a sombra é um drop-shadow na caixa inteira, para pegar a tira e a aba juntas. */
+.dlg.world, .dlg.thought { background: none; border: none; box-shadow: none; filter: drop-shadow(4px 4px 0 rgba(5, 4, 10, 0.75));
+  padding: calc(8px * var(--ui, 1)) calc(26px * var(--ui, 1)); }
+.dlg.world::before, .dlg.thought::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: #e6d8b0; background-image: radial-gradient(rgba(120, 90, 40, 0.12) 1px, transparent 1px); background-size: 6px 6px;
   clip-path: polygon(0 6%, 2% 0, 98% 4%, 100% 12%, 99% 30%, 100% 52%, 98.6% 74%, 100% 94%, 97% 100%, 3% 96%, 0 100%, 1.2% 78%, 0 56%, 1% 34%); }
+/* o NOME de quem fala: uma orelha do mesmo papel, saindo da borda de cima, com o glifo do nome em tinta vermelha (a rubrica dos manuscritos:
+   o nome em vermelho, a fala em preto). Fica parada lá enquanto ele fala e nunca na linha da fala, para ninguém lê-la como mais um símbolo. */
+.dlg.world { margin-top: calc(28px * var(--ui, 1)); }
+.dlg.world .dlg-plate { position: absolute; left: calc(22px * var(--ui, 1)); bottom: calc(100% - 3px); min-width: 0;
+  padding: calc(4px * var(--ui, 1)) calc(12px * var(--ui, 1)) calc(2px * var(--ui, 1)); border: none; box-shadow: none;
+  background: #e6d8b0; background-image: radial-gradient(rgba(120, 90, 40, 0.12) 1px, transparent 1px); background-size: 6px 6px;
+  clip-path: polygon(0 100%, 4% 22%, 12% 0, 88% 5%, 96% 26%, 100% 100%); }
+.dlg.world .dlg-plate svg { height: calc(32px * var(--ui, 1)); width: auto; }
+.stage.book-out .dlg.world { top: calc(1% + 34px * var(--ui, 1)); }
 .dlg.thought p { color: #3a2614; text-shadow: none; }
-.dlg.thought .dlg-next, .dlg.thought ~ .dlg-next { border-top-color: #7a5030; }
-.dlg.thought .dlg-next { filter: none; }
+/* em papel, tudo em tinta: as anotações a lápis, o símbolo apontado e o triângulo de "continua" */
+.dlg.world .gnote { color: #6a5a4a; }
+.dlg.world .dlg-tile.hov::after { background: rgba(58, 34, 20, 0.55); }
+.dlg .dlg-next { border-top-color: #7a5030; filter: none; }
 
 /* a pergunta do dado: 5 plaquinhas de pedra; "não sei" lisa, sem talho */
 .quiz-opts button { background: #26212c; border: 3px solid; border-color: #9a9286 #3e3a38 #2a2628 #6e6862;
@@ -168,10 +166,6 @@
 .keycap-hud { min-width: 1.6em; padding: 2px 6px 4px; text-align: center; font-size: var(--fm); color: #fff6dc; background: #2a2530; border: 3px solid;
   border-color: #9a9286 #3e3a38 #2a2628 #6e6862; box-shadow: 0 3px 0 #05040a; }
 @media (pointer: coarse) { .prompt { bottom: 22%; } }
-/* botões de toque: ícone (16 x 16 em dobro) ao lado do texto nos botões baixos */
-.btn-place { flex-direction: row !important; gap: 6px !important; }
-.touchbtns .btn-place span:last-child, .touchbtns .btn-rotate span:last-child { font-size: var(--fs); }
-.touchbtns .btn-place, .touchbtns .btn-rotate { width: auto; min-width: 92px; padding: 0 8px; }
 
 /* com o caderno aberto, os pensamentos sobem para o alto (o rodapé das páginas tem as ferramentas do mapa) */
 .stage.book-out .dlg { top: 2%; bottom: auto; animation-name: dlgin-top; }

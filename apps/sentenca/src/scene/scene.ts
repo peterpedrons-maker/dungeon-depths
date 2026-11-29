@@ -1903,6 +1903,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         const hit = rc.intersectObjects(meshes, false)[0]; // (só malhas: sprites e pontos não são teto)
         return hit ? ly + hit.distance : Infinity;
       };
+      const AUTOS_SIDE: Record<string, number> = { 'A Lousa': 1.5 }; // metros para o lado, ao longo da parede da entrada
       rooms.forEach((room, i) => {
         const word = ROOM_AUTOS[bare(room.name)];
         if (!word || !room.inscriptions) return;
@@ -1917,20 +1918,23 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           g.position.set(hx, cy - 0.015, hz);
           g.rotation.set(Math.PI / 2, 0, 0);
           room.group.add(g);
-          const ins = makeInscription(g, { words: [word], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.34, age: 0.2, seed: 901 }, []);
+          const ins = makeInscription(g, { words: [word], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.34, age: 0.2, seed: 901, chalk: true }, []);
           ins.center.set(hx, cy, hz);
           ins.chalk = ins.autos = true;
           room.inscriptions.push(ins);
           return;
         }
-        const en = entryOf(room);
+        const e0 = entryOf(room);
+        // (a Lousa tem o nicho alto do 4º braseiro bem em cima do arco: o título vai para o lado, para não ficar atrás dele)
+        const side = AUTOS_SIDE[bare(room.name)] ?? 0;
+        const en = { ...e0, x: e0.x + e0.dz * side, z: e0.z - e0.dx * side };
         const y0 = room.entranceY ?? 0;
         const cy = ceilAt(room, en.x + en.dx * 0.6, y0 + 2.2, en.z + en.dz * 0.6);
         // (o arco da entrada acaba em ~2,95 m; a palavra fica logo acima, do tamanho que couber até o teto, no máximo 0,5 m)
         const size = Math.min(0.5, cy - 0.06 - (y0 + 3.0));
         if (size < 0.22) return; // (sem lugar em cima do arco)
         const y = y0 + 3.0 + size / 2;
-        const ins = makeInscription(room.group, { words: [word], x: en.x + en.dx * 0.025, y, z: en.z + en.dz * 0.025, nx: en.dx, nz: en.dz, size, age: 0.2, seed: 900 + i }, []);
+        const ins = makeInscription(room.group, { words: [word], x: en.x + en.dx * 0.025, y, z: en.z + en.dz * 0.025, nx: en.dx, nz: en.dz, size, age: 0.2, seed: 900 + i, chalk: true }, []);
         ins.chalk = ins.autos = true;
         room.inscriptions.push(ins);
       });
@@ -2455,6 +2459,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // Olhar para uma inscrição por um instante manda os símbolos dela para o diário (como "avistados").
   const lookDir = new THREE.Vector3();
   const toIns = new THREE.Vector3();
+  const autosAt = new THREE.Vector3();
   // AS ANOTAÇÕES JUNTO DOS SÍMBOLOS (DESIGN.md §101; story/reading.ts):
   //  · a escrita que o jogador está LENDO agora (olhando de frente, a menos de 6 m): abrir o caderno nesse instante faz a cópia dela;
   //  · a palavra sob a MIRA (raio do centro da tela, a menos de 5 m, parada ~0,3 s): a anotação só dela, numa etiqueta;
@@ -2634,6 +2639,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         toIns.divideScalar(d);
         // olhando de frente (ângulo estreito) e do lado de onde se lê
         if (lookDir.dot(toIns) < 0.88 || toIns.dot(nrmW(i, ins.normal)) > -0.2) {
+          ins.seeT = Math.max(0, ins.seeT - dt);
+          continue;
+        }
+        // (os títulos dos autos só contam À VISTA: o da Lousa fica atrás do braseiro do nicho, e ler através dele apontava a armadilha da
+        // sala; parecer do enigmista, DESIGN.md §111)
+        if (ins.autos && blocked(i, toW(i, ins.center, autosAt), d, performance.now() / 1000)) {
           ins.seeT = Math.max(0, ins.seeT - dt);
           continue;
         }

@@ -2711,3 +2711,24 @@ O que a bíblia (§109, `HISTORIA.md`) pede do capítulo 1, já no jogo:
   **mapa do caderno**, a sala marcada mostra o glifo em sépia no meio dela. Nada explica o que são.
 - **O nome da sala na letra dela:** o cartão que aparece ao entrar numa sala agora é uma tira de papel em sépia (`.caption.hers`), a tinta do caderno.
 - **A marca fresca da Galeria** é o 5º risco de um grupo de cinco (quatro velhos, cinzentos, e a diagonal nova, branca).
+- **Revisão do enigmista** (nenhuma solução mudou; os 22 verificadores passam):
+  - Os títulos e a linha do altar eram desenhados como as inscrições talhadas (sulco e cal que brilha), o que confundia duas regras do capítulo:
+    talhado quer dizer "é da Casa" e moldura talhada quer dizer CONFIRMADO. Agora são **giz de verdade** (`chalk` em `makeInscription`): traço
+    branco frio, tremido e falhado, sem sulco, sem cal e sem brilho.
+  - O título da **Lousa** ficava atrás do braseiro do nicho alto e era anotado mesmo escondido, o que apontava a armadilha da sala. Ele foi para
+    o lado do nicho (`AUTOS_SIDE`) e todo título só é anotado **à vista** (o mesmo raio com obstáculos das anotações).
+  - O UM da Lei Pequena lido como "acenda o 1 primeiro" ainda deixa três ordens, entre elas a crescente: registrado no `verify_lei`.
+  - FOGO, LUZ e CAIR passaram para "depois" em `HISTORIA.md` D3 (nenhum achado do cap. 1 os ensina).
+
+## 112. A fala no papel e os botões do dado (pedido do Pedro)
+- **Toda fala é a mesma tira de papel** (`src/ui/story.css`): antes o dado, o Escrivão e os ecos falavam numa tábua de pedra escura e só o
+  pensamento do jogador era papel. Agora todos são a tira rasgada do caderno, com os glifos escritos em tinta (`DialogueBox.tsx`, `INK`). O papel
+  é um `::before`, para o recorte rasgado não cortar a aba do nome, e a sombra é um `drop-shadow` na caixa inteira.
+- **O nome de quem fala** (§110) virou uma **orelha do mesmo papel** saindo da borda de cima, com o glifo do nome em **vermelho** (a rubrica dos
+  manuscritos: o nome em vermelho, a fala em preto). A plaquinha de pedra escura solta em cima da caixa saiu.
+- **Os botões de toque do dado** (`src/index.css`, `.touchbtns`): antes cada um tinha uma borda de uma cor (cinza, dourada, azul) e um tamanho.
+  Agora são todos a mesma plaquinha de pedra (a moldura de 9 pedaços das caixas), do mesmo tamanho, com o ícone em cima e o nome embaixo. O
+  principal (arremessar, recolher, agir) leva a moldura dourada.
+- **Ícones novos** de 24 px para GIRAR, POSICIONAR, ARREMESSAR e RECOLHER (`tools/build_icons.py`): todos mostram **o mesmo dadinho** (um cubo
+  de traço, sem ponto) e o movimento da ação em volta: duas setas curvas rodando o dado; o dado baixando até a marca no chão; o dado no ar no fim
+  de uma curva pontilhada; e o dado chegando na mão em concha. Os de 16 px continuam nos avisos.
