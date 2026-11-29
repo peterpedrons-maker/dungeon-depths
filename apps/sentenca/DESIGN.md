@@ -2845,3 +2845,17 @@ Antes de qualquer sala do capítulo 2 entrar no jogo, cada subagente deixou a su
 - `arte.md` (cenógrafo): a paleta verde e fria, o kit (`peso.ts`, `achados.ts`, o chão encharcado) e a sala de estilo `?vitrine=cap2`;
 - a música, «O Contrapeso» (§116), já ligada.
 As decisões abertas de cada um estão no fim do seu documento.
+
+## 120. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
+- **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
+  a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,
+  pulando o puzzle (em um ponto, subia para a galeria do outro lado da parede). A laje e o aro da porta só barram até 3,5 m de altura
+  (`buildDoor`), e em cima da ponte o pé está a 4 m. Agora, entre 2,5 e 7 m, a parede em cima da porta barra (`rects` em `ponte.ts`).
+  Conferido no navegador: o jogador para na parede em todos os pontos da ponte, e empurrar contra as paredes e o corrimão por toda a escada
+  (quatro direções, a cada 80 cm) não leva para fora do fosso.
+- **A escada ficou escada:** os trechos inclinados eram uma laje lisa com o ladrilho do chão esticado em cima. Agora são **degraus de pedra
+  lavrada** (piso claro com focinho, espelho de alvenaria, ~18 cm), um **meio-fio** de pedra na borda de dentro que sobe com a escada e sai
+  4 cm sobre o vazio (a linha que se lê lá de baixo, onde antes era só tijolo) e **quatro pilares** nos cantos de dentro, do chão do fundo até
+  passar do corrimão, com base, faixa, capitel e remate (amarram a espiral e dão o prumo do fosso). Só a imagem: o chão continua sendo a
+  rampa (`groundY`), e os pilares só barram o dado até a altura da escada (como os corrimãos), para não desviar arremessos da galeria para os
+  braseiros do fundo. Nenhuma tocha, braseiro, frase ou soquete mudou de lugar; `verify_ponte` passa.

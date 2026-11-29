@@ -152,28 +152,93 @@ export function buildPonte(ctx: Ctx): Room {
   rail(PX, PZ0, PX + PAR, PZ1, flatTop);
 
   // ── a rampa em espiral (o patamar fica em frente à entrada): do patamar vai para o leste, desce pelo lado leste, cruza por cima da porta, desce pelo oeste e chega ao fundo pelo norte ──
+  // (cenógrafo, DESIGN.md §120) os trechos inclinados são uma ESCADA de pedra, não uma laje lisa: degraus de pedra lavrada (piso claro com
+  // focinho, espelho de alvenaria) e, na borda de dentro, um MEIO-FIO de pedra que sobe com a escada e sai um pouco sobre o vazio (a linha
+  // que se lê lá de baixo). Só a imagem: o chão continua sendo a rampa (`groundY`/`rampY`), as colisões e o dado não mudam.
+  // `inner`: o lado da borda de dentro ('x0' | 'x1' | 'z0' | 'z1'); os degraus correm pelo outro eixo.
+  const RUN = 0.62; // largura de cada degrau (espelho de ~18 cm com a inclinação da rampa)
+  const SINK = 0.45; // a massa da rampa fica esse tanto abaixo da linha da rampa (os degraus cobrem)
+  const CURB = 0.22;
+  const flight = (x0: number, z0: number, x1: number, z1: number, inner: 'x0' | 'x1' | 'z0' | 'z1') => {
+    solid(x0, z0, x1, z1, (x, z) => rampY(x, z) - SINK);
+    const alongX = inner[0] === 'z'; // borda de dentro em z: os degraus correm em x
+    // o meio-fio (na borda de dentro, CURB de largura, 4 cm sobre o vazio)
+    const cx0 = inner === 'x0' ? x0 - 0.04 : inner === 'x1' ? x1 - CURB : x0;
+    const cx1 = inner === 'x0' ? x0 + CURB : inner === 'x1' ? x1 + 0.04 : x1;
+    const cz0 = inner === 'z0' ? z0 - 0.04 : inner === 'z1' ? z1 - CURB : z0;
+    const cz1 = inner === 'z0' ? z0 + CURB : inner === 'z1' ? z1 + 0.04 : z1;
+    const at = (x: number, z: number) => rampY(Math.min(x1 - 1e-3, Math.max(x0 + 1e-3, x)), Math.min(z1 - 1e-3, Math.max(z0 + 1e-3, z)));
+    kit.add(wedge(cx0, cz0, cx1, cz1, (x, z) => at(x, z) + 0.12, kit.slab, kit.slab, (x, z) => at(x, z) - 0.62));
+    // os degraus, entre o meio-fio e a parede do fosso
+    const tx0 = inner === 'x0' ? x0 + CURB : x0;
+    const tx1 = inner === 'x1' ? x1 - CURB : x1;
+    const tz0 = inner === 'z0' ? z0 + CURB : z0;
+    const tz1 = inner === 'z1' ? z1 - CURB : z1;
+    const a0 = alongX ? x0 : z0;
+    const a1 = alongX ? x1 : z1;
+    const n = Math.max(1, Math.round((a1 - a0) / RUN));
+    const yA = (s: number) => (alongX ? at(s, (tz0 + tz1) / 2) : at((tx0 + tx1) / 2, s));
+    const down = yA(a1 - 1e-3) < yA(a0 + 1e-3) ? 1 : -1; // para que lado a escada desce
+    const TH = 0.07;
+    const NOSE = 0.04;
+    for (let k = 0; k < n; k++) {
+      const sa = a0 + ((a1 - a0) * k) / n;
+      const sb = a0 + ((a1 - a0) * (k + 1)) / n;
+      const top = yA((sa + sb) / 2);
+      const bottom = Math.min(yA(sa), yA(sb)) - SINK - 0.02;
+      const len = sb - sa;
+      // o focinho avança para o lado de baixo (sobre o degrau seguinte)
+      const na = down > 0 ? sa : sa - NOSE;
+      const nb = down > 0 ? sb + NOSE : sb;
+      if (alongX) {
+        kit.box(len, top - TH - bottom, tz1 - tz0, kit.stone, (sa + sb) / 2, (top - TH + bottom) / 2, (tz0 + tz1) / 2);
+        kit.box(nb - na, TH, tz1 - tz0, kit.slab, (na + nb) / 2, top - TH / 2, (tz0 + tz1) / 2);
+      } else {
+        kit.box(tx1 - tx0, top - TH - bottom, len, kit.stone, (tx0 + tx1) / 2, (top - TH + bottom) / 2, (sa + sb) / 2);
+        kit.box(tx1 - tx0, TH, nb - na, kit.slab, (tx0 + tx1) / 2, top - TH / 2, (na + nb) / 2);
+      }
+    }
+  };
+  // os PILARES dos cantos de dentro: sobem do chão do fundo e passam do corrimão (amarram a escada e dão o prumo do fosso visto de baixo)
+  const newelRects: Rect[] = [];
+  const newel = (x: number, z: number, y: number) => {
+    const S2 = 0.36;
+    const hTop = y + PH + 0.2;
+    kit.box(S2 + 0.1, 0.3, S2 + 0.1, kit.slab, x, 0.15, z); // a base
+    kit.box(S2, hTop - 0.3, S2, kit.stone, x, 0.3 + (hTop - 0.3) / 2, z);
+    kit.box(S2 + 0.08, 0.1, S2 + 0.08, kit.slab, x, y + 0.05, z); // a faixa onde a escada encosta
+    kit.box(S2 + 0.12, 0.12, S2 + 0.12, kit.slab, x, hTop + 0.06, z); // o capitel
+    kit.box(0.16, 0.18, 0.16, kit.slab, x, hTop + 0.21, z); // o remate
+    newelRects.push([x - S2 / 2, z - S2 / 2, x + S2 / 2, z + S2 / 2]);
+    // (para o dado, só até a escada, como os corrimãos: o pilar não pode desviar um arremesso da galeria para os braseiros do fundo)
+    boxes.push(mkBox(x - S2 / 2, 0, z - S2 / 2, x + S2 / 2, y, z + S2 / 2));
+  };
   // lado norte, começo (logo depois do patamar) e o canto NE
-  solid(LAND.x1, ZN, IN, PZ1, rampY);
+  flight(LAND.x1, ZN, IN, PZ1, 'z0');
   rail(LAND.x1, ZN, IN + PAR, ZN + PAR, rampY);
   solid(IN, ZN, PX, PZ1, flat(H.NE));
+  newel(IN + PAR / 2, ZN + PAR / 2, H.NE);
   // lado leste
-  solid(IN, ZS, PX, ZN, rampY);
+  flight(IN, ZS, PX, ZN, 'x0');
   rail(IN, ZS - PAR, IN + PAR, ZN, rampY);
   solid(IN, PZ0, PX, ZS, flat(H.SE));
+  newel(IN + PAR / 2, ZS - PAR / 2, H.SE);
   // lado sul: desce, a ponte de pedra sobre a porta (plana, com um parapeito maciço onde a frase está talhada), desce de novo
-  solid(BAY, PZ0, IN, ZS, rampY);
+  flight(BAY, PZ0, IN, ZS, 'z1');
   rail(BAY, ZS - PAR, IN, ZS, rampY);
   solid(-BAY, PZ0, BAY, ZS, flat(H.BR), LINTEL, sideDark);
   solid(-BAY, ZS - PAR, BAY, ZS, flat(H.BR + PH), H.BR, sideDark);
-  solid(-IN, PZ0, -BAY, ZS, rampY);
+  flight(-IN, PZ0, -BAY, ZS, 'z1');
   rail(-IN, ZS - PAR, -BAY, ZS, rampY);
   solid(-PX, PZ0, -IN, ZS, flat(H.SW));
+  newel(-IN - PAR / 2, ZS - PAR / 2, H.SW);
   // lado oeste
-  solid(-PX, ZS, -IN, ZN, rampY);
+  flight(-PX, ZS, -IN, ZN, 'x1');
   rail(-IN - PAR, ZS, -IN, ZN + PAR, rampY);
   solid(-PX, ZN, -IN, PZ1, flat(H.NW));
+  newel(-IN - PAR / 2, ZN + PAR / 2, H.NW);
   // lado norte, o fim (chega ao fundo sob o patamar)
-  solid(-IN, ZN, LAND.x0, PZ1, rampY);
+  flight(-IN, ZN, LAND.x0, PZ1, 'z0');
   rail(-IN, ZN, LAND.x0, ZN + PAR, rampY);
   // o patamar de cima: laje e gradis do lado do vazio
   solid(LAND.x0, ZN, LAND.x1, PZ1, flat(TOP), TOP - 0.3, sideDark);
@@ -499,6 +564,10 @@ export function buildPonte(ctx: Ctx): Room {
       r.push([BAY, ZS - PAR, IN + PAR, ZS], [-IN - PAR, ZS - PAR, -BAY, ZS]);
       r.push([-IN - PAR, ZN, LAND.x0, ZN + PAR], [LAND.x1, ZN, IN + PAR, ZN + PAR]);
       if (f > 2.5) r.push([-BAY, ZS - PAR, BAY, ZS]); // o parapeito da ponte de pedra (por baixo passa-se para a porta)
+      // a parede em cima da porta, para quem está na ponte de pedra: a laje e o aro da porta só barram até 3,5 m, e quem andava da ponte
+      // para o fundo atravessava a parede e caía no corredor do outro lado da porta fechada (ou subia para a galeria)
+      if (f > 2.5 && f < 7) r.push([-BAY - 0.2, OZ0, BAY + 0.2, PZ0]);
+      r.push(...newelRects);
       if (f > 5) r.push([LAND.x0, ZN, LAND.x1, ZN + PAR], [LAND.x0, ZN, LAND.x0 + PAR, PZ1]); // os parapeitos do patamar
       // os lados do vão da porta e o fundo do vão sob o patamar (só barram quem está embaixo)
       r.push([-IN - PAR, PZ0, -BAY, ZS, H.SW + 0.2], [BAY, PZ0, IN + PAR, ZS, H.BR + 0.2], [LAND.x1, ZN, IN + PAR, PZ1, H.NE - 0.3]);
