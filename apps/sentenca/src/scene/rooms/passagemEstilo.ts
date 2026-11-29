@@ -5,68 +5,104 @@
 // A CARA DA PROMESSA (sempre a mesma, para o jogador aprender sozinho): um trecho de parede de PEDRA LAVRADA EM BLOCOS GRANDES no meio do tijolo
 // (outra mão, outra época), assentado sem argamassa: pelas juntas passa um fio de luz fria e sai um sopro de ar (a poeira fina corre para fora;
 // o vento se ouve de perto). Ao lado, a frase talhada com a lacuna (a pedra polida emoldurada que o giz vai preencher).
-// ?aberta=1 mostra a câmara aberta; E perto da lacuna abre (só nesta sala de exemplo: no jogo, quem abre é a regra do enigmista).
+// A CHAVE é o GIZ (pedido do Pedro: "ter que escrever com o giz", não escolher): a frase é «ABRIR ▢ CONFIRMADO» (a L1 do narrador, falta PORTA)
+// e o jogador ESCREVE o glifo na lacuna, à mão (Tab/Q troca para o giz nesta sala). Quando ele para de riscar, a Casa lê o que está na pedra
+// polida (`readGap`: o traço tem de cobrir o glifo e quase nada fora dele); se for PORTA, o selo afunda. ?aberta=1 mostra a câmara aberta.
+// A câmara de exemplo é VER (docs/passagens/textos.md §1.2): o vulto de perfil olha um braseiro aceso; o outro braseiro, atrás dele, não recebe
+// o olhar. O mesmo vulto e o mesmo talho dos relevos do capítulo 2 (`achados.ts`).
 import * as THREE from 'three';
 import { Kit } from '../kit';
+import { canvasTex, carve, vulto, type Pt } from '../achados';
+import { drawGlyph } from '../../book/font';
+import { glyphsOf, WORDS } from '../../story/lexicon';
+import { CELL, GLYPH_SIZE, PAD } from '../glyphcell';
 import { roomShell, mkBox } from './shell';
 import { windNear } from '../ambience';
 import { fineDust, lightShaft } from '../fx';
-import type { Box, Ctx, Interactable, Rect, Room } from '../types';
+import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
 // a câmara: um caixote de alvenaria encostado na parede da esquerda; a frente dele é a parede da promessa
 const CX1 = -2.0; // a face da parede da promessa (virada para o salão, +x)
 const TH = 0.3; // espessura dela
-const CZ0 = -8; // o fundo e a frente da câmara
+const CZ0 = -9.2; // o fundo e a frente da câmara (o fundo longe do selo: a frase cabe ao lado dele)
 const CZ1 = -4;
 const SZ0 = -6.7; // o vão do selo (os blocos lavrados)
 const SZ1 = -5.3;
 const SH = 2.3; // altura do selo
 
-// o desenho de exemplo, no estilo dos relevos da Escadaria (traço de cal com a sombra do sulco): duas portas em arco e o rastro de pés de uma
-// para a outra (a palavra de mentira é CAMINHO; o narrador escolhe as de verdade)
-function reliefTex() {
+// O DESENHO da câmara de VER (160 × 100, como os achados do capítulo 2): o vulto de perfil à esquerda do meio, os três traços em leque que
+// saem do olho até o braseiro aceso à direita; atrás dele, à esquerda, outro braseiro aceso que NÃO recebe traço nenhum (é isso que separa
+// VER de LUZ: não é o fogo que faz o olhar, é o olhar que escolhe)
+function braseiro(g: CanvasRenderingContext2D, x: number, foot: number, s = 1) {
+  const k = (v: number) => v * s;
+  // a bacia, o pé e a base
+  carve(g, [[[x - k(11), foot - k(22)], [x + k(11), foot - k(22)], [x + k(7), foot - k(15)], [x - k(7), foot - k(15)], [x - k(11), foot - k(22)]]], 2);
+  carve(g, [[[x, foot - k(15)], [x, foot - k(3)]], [[x - k(7), foot], [x + k(7), foot]]], 2);
+  // a chama (uma gota de três línguas), talhada como tudo
+  carve(g, [[[x - k(8), foot - k(23)], [x - k(6), foot - k(31)], [x - k(2), foot - k(27)], [x, foot - k(38)], [x + k(3), foot - k(28)], [x + k(6), foot - k(32)], [x + k(8), foot - k(23)]]], 2);
+}
+function verTexture() {
+  return canvasTex(160, 100, (g) => {
+    g.clearRect(0, 0, 160, 100);
+    const foot = 92;
+    braseiro(g, 26, foot, 0.95); // o de trás (ninguém olha para ele)
+    braseiro(g, 132, foot, 1.05); // o que ele vê
+    const vx = 70;
+    const s = 1.5;
+    carve(g, vulto(vx, foot, s, { arm: [[6, 12]], lean: 2 }), 2);
+    // o olho: no lado da cabeça virado para a direita; o leque de três traços até a chama do braseiro da direita
+    const eye: Pt = [vx + 2 * 0.7 + 3 * s, foot - 38 * s + 3 * s];
+    const fy = foot - 30 * 1.05;
+    carve(g, [[eye, [118, fy - 6]], [eye, [121, fy + 2]], [eye, [118, fy + 10]]], 1);
+  });
+}
+
+// O LEITOR DA LACUNA: a pedra polida tem o tamanho de uma célula de glifo (CELL + 2·PAD px, `inscription.ts`); o glifo esperado é desenhado no
+// meio dela, no tamanho de toda escrita. Os pontos de giz viram pixels dessa célula; vale se o traço cobre o glifo (quase todo) e fica nele
+// (quase nada fora). O giz não precisa ser bonito: precisa ser aquela palavra.
+function glyphInk(id: string): Pt[] {
+  const n = CELL + PAD * 2;
   const c = document.createElement('canvas');
-  c.width = 120;
-  c.height = 90;
-  const g = c.getContext('2d')!;
-  g.imageSmoothingEnabled = false;
-  const line = (pts: number[][], w = 2) => {
-    for (const [col, lw, d] of [['#15110f', w + 2, 1], ['#cfc8b6', w, 0]] as [string, number, number][]) {
-      g.strokeStyle = col;
-      g.lineWidth = lw;
-      g.beginPath();
-      pts.forEach(([x, y], i) => (i ? g.lineTo(x + d, y + d) : g.moveTo(x + d, y + d)));
-      g.stroke();
-    }
-  };
-  const arch = (x: number) => {
-    const pts: number[][] = [[x, 76], [x, 40]];
-    for (let k = 0; k <= 8; k++) {
-      const a = Math.PI - (Math.PI * k) / 8;
-      pts.push([x + 11 + 11 * Math.cos(a), 40 - 11 * Math.sin(a)]);
-    }
-    pts.push([x + 22, 76]);
-    line(pts);
-  };
-  arch(8);
-  arch(90);
-  line([[4, 78], [116, 78]], 1);
-  // as pegadas: pares de ovais, alternando, da porta da esquerda à da direita
-  for (let k = 0; k < 6; k++) {
-    const x = 36 + k * 9;
-    const y = 70 + (k % 2 ? -4 : 0);
-    for (const [col, d] of [['#15110f', 1], ['#cfc8b6', 0]] as [string, number][]) {
-      g.fillStyle = col;
-      g.fillRect(x + d, y + d, 5, 3);
-      g.fillRect(x + 5 + d, y + 1 + d, 2, 2);
+  c.width = n;
+  c.height = n;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  const def = glyphsOf(id)[0];
+  if (def) drawGlyph(g, def, n / 2, n / 2, GLYPH_SIZE, '#fff');
+  const d = g.getImageData(0, 0, n, n).data;
+  const out: Pt[] = [];
+  for (let y = 0; y < n; y += 3) for (let x = 0; x < n; x += 3) if (d[(y * n + x) * 4 + 3] > 40) out.push([x, y]);
+  return out;
+}
+// A Casa compara o que está na pedra com TODOS os glifos de um símbolo só da língua e fica com o mais parecido (a nota de cada um é a média
+// de "o traço cobre o glifo" e "o traço fica no glifo", com 9 px de folga, um terço da distância entre dois pontos da grade). Só vale se o
+// mais parecido for a palavra esperada e a nota dela passar de 0,7. Sem essa comparação, SALA, CASA, LIVRO e CHAVE (a mesma moldura de PORTA
+// com traços a mais) passavam por PORTA.
+const INKS = new Map<string, Pt[]>();
+const inkOf = (id: string) => {
+  let v = INKS.get(id);
+  if (!v) INKS.set(id, (v = glyphInk(id)));
+  return v;
+};
+function score(ink: Pt[], dots: Pt[]) {
+  const near = (p: Pt, list: Pt[], r: number) => list.some((q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < r * r);
+  const recall = ink.filter((p) => near(p, dots, 9)).length / ink.length;
+  const precision = dots.filter((p) => near(p, ink, 9)).length / dots.length;
+  return { recall, precision, f: recall + precision > 0 ? (2 * recall * precision) / (recall + precision) : 0 };
+}
+export function readGap(want: string, dots: Pt[]): { ok: boolean; best: string; f: number } {
+  if (dots.length < 10) return { ok: false, best: '', f: 0 };
+  let best = '';
+  let bf = -1;
+  for (const w of WORDS) {
+    if (glyphsOf(w.id).length !== 1) continue;
+    const { f } = score(inkOf(w.id), dots);
+    if (f > bf) {
+      bf = f;
+      best = w.id;
     }
   }
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+  return { ok: best === want && bf >= 0.7, best, f: bf };
 }
 
 export function buildPassagemEstilo(ctx: Ctx): Room {
@@ -133,21 +169,25 @@ export function buildPassagemEstilo(ctx: Ctx): Room {
   kit.group.add(draft);
   fineDust(draft, new THREE.Vector3(CX1 + 0.02, 1.2, (SZ0 + SZ1) / 2), new THREE.Vector3(CX1 + 1.1, 1.0, (SZ0 + SZ1) / 2 + 0.25), 0.3, 0.55, 90, 0xf0eee4);
 
-  // a frase com a lacuna, na parede da promessa, à esquerda do selo (palavras de mentira: ABRIR ▢; a frase de verdade é do narrador)
-  const sign = kit.inscribe({ words: ['abrir', null], x: CX1 + 0.005, y: 1.6, z: (CZ0 + SZ0) / 2 - 0.05, nx: 1, nz: 0, size: 0.26, age: 0.2, seed: 41 });
+  // a frase com a lacuna, na parede da promessa, à esquerda do selo: «ABRIR ▢ CONFIRMADO» (a L1 do narrador; falta PORTA). Grande, para dar
+  // para escrever na lacuna com a mão (a pedra polida tem ~52 cm)
+  const SIGN = 0.4;
+  const sign = kit.inscribe({ words: ['abrir', null, 'conf'], x: CX1 + 0.005, y: 1.5, z: (CZ0 + SZ0) / 2, nx: 1, nz: 0, size: SIGN, age: 0.2, seed: 41 });
+  const gapMesh = sign.gap!;
+  const pxm = SIGN / CELL; // metros por pixel da célula
 
   // ── dentro: o GLIFO talhado em cima e, logo abaixo, o DESENHO (pedido do Pedro); a luz fria de uma fresta alta na parede do fundo ──
   const GZ = (CZ0 + CZ1) / 2;
-  kit.inscribe({ words: ['caminho'], x: X0 + 0.026, y: 2.3, z: GZ, nx: 1, nz: 0, size: 0.46, age: 0.1, seed: 43 });
+  kit.inscribe({ words: ['ver'], x: X0 + 0.026, y: 2.3, z: GZ, nx: 1, nz: 0, size: 0.46, age: 0.1, seed: 43 });
   const rel = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.2, 0.9),
-    new THREE.MeshLambertMaterial({ map: reliefTex(), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    new THREE.PlaneGeometry(1.36, 0.85),
+    new THREE.MeshLambertMaterial({ map: verTexture(), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
   );
-  rel.position.set(X0 + 0.01, 1.3, GZ);
+  rel.position.set(X0 + 0.01, 1.25, GZ);
   rel.rotation.y = Math.PI / 2;
   kit.group.add(rel);
   // a laje lisa em que os dois estão talhados (um pouco saliente, pedra lavrada)
-  kit.box(0.04, 1.9, 1.5, kit.slab, X0 + 0.0, 1.75, GZ, false);
+  kit.box(0.04, 1.95, 1.6, kit.slab, X0 + 0.0, 1.72, GZ, false);
   rel.position.x = X0 + 0.03;
   // a fresta alta (a luz fria de longe) e o facho que desce sobre a laje
   const slit = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.12), new THREE.MeshBasicMaterial({ color: 0xe4e2d4, fog: false }));
@@ -180,18 +220,28 @@ export function buildPassagemEstilo(ctx: Ctx): Room {
   const sealRect: Rect = [CX1 - TH, SZ0, CX1, SZ1];
   sealBox = mkBox(CX1 - TH, 0, SZ0, CX1, SH, SZ1);
   setOpen(open);
-  const use: Interactable = {
-    pos: new THREE.Vector3(CX1 + 0.6, 1.2, (CZ0 + SZ0) / 2),
-    r: 1.6,
-    label: T('Abrir a passagem (só nesta sala de exemplo)', 'Open the passage (example room only)', 'Abrir el pasaje (solo en esta sala de ejemplo)'),
-    enabled: () => open === 0 && !opening,
-    use() {
-      opening = true;
-      ctx.shake(0.35, 1.6);
-      ctx.sfx('secret');
-    },
+  const begin = () => {
+    if (open > 0 || opening) return;
+    opening = true;
+    ctx.shake(0.35, 1.6);
+    ctx.sfx('secret');
   };
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__passagem = { open: () => use.use(), state: () => open };
+  // a Casa lê a lacuna quando o jogador para de riscar (0,8 s sem traço novo)
+  let lastRev = -1;
+  let idle = 0;
+  let lastRead = { ok: false, best: '', f: 0, n: 0 };
+  const readNow = () => {
+    const ry = Math.PI / 2; // a parede olha +x: o "à direita de quem lê" é -z
+    const dots: Pt[] = ctx.chalk.dotsOn(gapMesh).map((d) => {
+      const u = (d.x - gapMesh.position.x) * Math.cos(ry) - (d.z - gapMesh.position.z) * Math.sin(ry);
+      const w = d.y - gapMesh.position.y;
+      return [(CELL + PAD * 2) / 2 + u / pxm, (CELL + PAD * 2) / 2 - w / pxm];
+    });
+    const r = readGap('porta', dots);
+    lastRead = { ...r, n: dots.length };
+    if (r.ok) begin();
+  };
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__passagem = { open: () => begin(), state: () => open, read: () => lastRead, gap: () => gapMesh.position.toArray() };
 
   return {
     name: 'A Passagem que Espera',
@@ -200,7 +250,7 @@ export function buildPassagemEstilo(ctx: Ctx): Room {
     surfaces: kit.surfaces,
     emitters: kit.emitters,
     inscriptions: kit.inscriptions,
-    interactables: [use],
+    interactables: [],
     doorZ: Z0,
     entranceZ: Z1,
     start: new THREE.Vector3(0.6, 0, 1.0),
@@ -223,6 +273,12 @@ export function buildPassagemEstilo(ctx: Ctx): Room {
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
+      if (open === 0 && !opening) {
+        if (ctx.chalk.revision !== lastRev) {
+          lastRev = ctx.chalk.revision;
+          idle = 0;
+        } else if ((idle += dt) > 0.8 && idle - dt <= 0.8) readNow();
+      }
       if (opening && open < 1) {
         setOpen(Math.min(1, open + dt / 2.2));
         if (open >= 1) opening = false;

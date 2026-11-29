@@ -14,11 +14,11 @@ import type { Kit } from './kit';
 import type { Batch, PesoMats } from './peso';
 import type { Box } from './types';
 
-type Pt = [number, number];
+export type Pt = [number, number];
 const SULCO = '#15110f';
 const CAL = '#e9e1cc'; // (a mesma cal dos relevos do capítulo 1)
 
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -32,7 +32,7 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
 }
 
 // o talho: o sulco escuro (deslocado um pixel para baixo e para a direita: a sombra do corte) e a cal por cima
-function carve(g: CanvasRenderingContext2D, paths: Pt[][], w = 2) {
+export function carve(g: CanvasRenderingContext2D, paths: Pt[][], w = 2) {
   for (const [color, lw, d] of [[SULCO, w + 2, 1], [CAL, w, 0]] as [string, number, number][]) {
     g.strokeStyle = color;
     g.lineWidth = lw;
@@ -62,7 +62,7 @@ function dots(g: CanvasRenderingContext2D, pts: Pt[], s = 2) {
   }
 }
 // um glifo da língua talhado no relevo (a marca BOATO em cima da fala): o sulco e a cal, pequeno
-function carveGlyph(g: CanvasRenderingContext2D, id: string, cx: number, cy: number, size: number) {
+export function carveGlyph(g: CanvasRenderingContext2D, id: string, cx: number, cy: number, size: number) {
   const def = glyphsOf(id)[0];
   if (!def) return;
   drawGlyph(g, def, cx + 1, cy + 1, size, SULCO);
@@ -71,7 +71,7 @@ function carveGlyph(g: CanvasRenderingContext2D, id: string, cx: number, cy: num
 
 // O VULTO (o condenado da série): de pé em (x, pé), escala s (1 = 38 px de altura, como nos murais do capítulo 1). `arm`: para onde vai a mão,
 // relativa ao ombro (pode ser mais de um braço); `lean`: o tronco inclinado (px no ombro)
-function vulto(x: number, foot: number, s = 1, o: { arm?: Pt[]; lean?: number } = {}): Pt[][] {
+export function vulto(x: number, foot: number, s = 1, o: { arm?: Pt[]; lean?: number } = {}): Pt[][] {
   const k = (v: number) => v * s;
   const head = foot - k(38);
   const lean = o.lean ?? 0;

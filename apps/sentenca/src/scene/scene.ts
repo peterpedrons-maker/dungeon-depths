@@ -1223,7 +1223,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // o jogador começa SEM NADA nas mãos: o dado e o giz são achados (progresso salvo)
   let hasDie = progress.has('dado');
   // o GIZ só existe a partir do capítulo 2 (DIRECAO_DE_ARTE.md §4.9): no capítulo 1 ele não aparece nem em saves antigos; só na sala de teste
-  const CHALK_OK = LAB;
+  const CHALK_OK = LAB || VIT === 'passagem'; // (o giz: só na sala de teste e na sala de exemplo das passagens, que se abrem escrevendo)
   let hasChalk = CHALK_OK && progress.has('giz');
 
   let camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number } = null;

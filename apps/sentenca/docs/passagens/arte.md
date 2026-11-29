@@ -7,11 +7,24 @@
 ## 1. Como ver
 | endereço | o que mostra |
 |---|---|
-| `?vitrine=passagem` | a sala de exemplo (`src/scene/rooms/passagemEstilo.ts`): a parede da promessa fechada; **E** perto da lacuna abre (só nesta sala) |
+| `?vitrine=passagem` | a sala de exemplo (`src/scene/rooms/passagemEstilo.ts`): a parede da promessa fechada. Nesta sala o jogador já tem o **giz** (Tab/Q troca): ele **escreve PORTA na lacuna à mão** e o selo afunda |
 | `?vitrine=passagem&aberta=1` | a mesma sala com a câmara já aberta |
 
-As palavras da sala de exemplo são de mentira (a frase «ABRIR ▢» e a câmara de CAMINHO, com duas portas e o rastro de pés), só para ver a
-parede inteira. As de verdade vêm do `textos.md`.
+A frase da sala de exemplo é a L1 do narrador, «ABRIR ▢ CONFIRMADO» (falta PORTA), e a câmara é a de VER (`textos.md` §1.2); quais frases e
+quais câmaras entram de verdade, e onde, é do `regras.md` (o enigmista preferiu outras frases: a L1 tem duas respostas depois da s17).
+
+## 1b. A chave é ESCREVER (pedido do Pedro: "escrever com o giz", não escolher o glifo)
+- A lacuna é a pedra polida de sempre (`inscription.ts`, `words` com `null`), do tamanho de uma célula de glifo: na sala de exemplo, a frase
+  tem 40 cm por símbolo, e a lacuna ~52 cm, para dar para desenhar à mão.
+- O jogador risca com o giz (o giz livre do jogo, `chalk.ts`). Quando ele para de riscar (0,8 s sem traço novo), a Casa lê a pedra
+  (`readGap` em `passagemEstilo.ts`): compara os pontos de giz com **todos os glifos de um símbolo da língua** e fica com o mais parecido (a
+  nota é a média de "o traço cobre o glifo" e "o traço fica no glifo", com 9 px de folga, um terço da distância entre dois pontos da grade).
+  Só abre se o mais parecido for a palavra esperada, com nota 0,7 ou mais.
+- **Testado no navegador** (riscando com `__mdd.stroke`): PORTA certinho, PORTA tremido, menor e deslocado, e PORTA maior e deslocado abrem;
+  SALA, CASA, LIVRO, CHAVE (a mesma moldura com traços a mais) e ABRIR não abrem. Antes da comparação com todos os glifos, SALA, CASA, LIVRO e
+  CHAVE passavam por PORTA. **Não testado:** a mão de uma pessoa de verdade, no PC e no celular (o traço de quem desenha com o dedo).
+- No erro, nada acontece (o giz fica; o jogador apaga e tenta de novo). O que o erro mostra é do enigmista.
+- O giz só está ligado nesta sala de exemplo e na sala de teste (`CHALK_OK` em `scene.ts`); no jogo, ele chega no capítulo 2.
 
 ## 2. A cara da PROMESSA (sempre a mesma, em todo o jogo)
 O jogador tem de aprender sozinho, sem texto: "esta parede tem alguma coisa; ainda não sei abrir". Para isso a promessa tem sempre os mesmos
@@ -38,7 +51,8 @@ alcançar ou acertar. Proposta (ainda não feita): o dado da mão olhar para ela
 ## 4. A CÂMARA de significado (o pedido do Pedro)
 - Pequena (1,6 × 4 m na sala de exemplo), com a luz fria de uma fresta alta no fundo, sem tocha: um lugar quieto.
 - Na parede do fundo, uma **laje lisa de pedra lavrada** com o **glifo talhado em cima** (o mesmo talhe com cal de toda escrita da Casa, sem
-  moldura) e, **logo abaixo, o desenho** no estilo dos relevos da Escadaria (CASA e SALA): traço de cal com a sombra do sulco, figuras simples,
+  moldura) e, **logo abaixo, o desenho** com o mesmo vulto e o mesmo talho dos relevos do capítulo 2 (`achados.ts`: `vulto`, `carve`; o 1º
+  desenho, de duas portas, ficou mal feito, palavras do Pedro, e foi refeito assim): traço de cal com a sombra do sulco, figuras simples,
   sem escrita dentro do desenho e sem pontos em grade (a forma da língua). O traço do desenho é um marfim mais apagado que o da escrita, para
   não puxar para o dourado da frase acesa na paleta.
 - Olhar o glifo manda a palavra ao caderno, como toda inscrição; o desenho é o que a ensina (canal forte `figura` do `verify_vocabulario`).
