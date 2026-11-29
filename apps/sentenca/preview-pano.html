@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Escrivão: a roupa (prévia)</title>
+<style>html,body{margin:0;background:#1a1220;overflow:hidden}canvas{display:block}#t{position:fixed;left:8px;top:6px;color:#e8d8b0;font:14px monospace}</style>
+</head>
+<body>
+<div id="t"></div>
+<!-- Ferramenta de desenvolvimento (DESIGN.md §114): o Escrivão animado anda, para, vira, se debruça numa mureta e ergue o braço, filmado de lado
+     e de frente, para ver a roupa com peso. ?pano=0 desliga a roupa (para comparar). O relógio é posto à mão: window.__frame(n) avança n quadros
+     de 1/60 s (o teste grava quadro a quadro); sem chamar, roda sozinho. Não entra no build. -->
+<script type="module">
+import * as THREE from 'three';
+import { makeScribeRig } from '/src/scene/scribeRig.ts';
+const W = 1280, H = 640;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(W, H);
+renderer.setScissorTest(true);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a2230);
+scene.add(new THREE.AmbientLight(0xb8a8d0, 1.3));
+const key = new THREE.DirectionalLight(0xfff0e0, 2.2);
+key.position.set(2, 5, 4);
+scene.add(key);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: 0x4a4038 }));
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+// marcas no chão a cada metro (para ver o andar)
+for (let x = -10; x <= 10; x++) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 3), new THREE.MeshBasicMaterial({ color: 0x6a5a48 }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(x, 0.002, 0);
+  scene.add(m);
+}
+// a mureta (para o debruçar)
+const wall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.85, 3), new THREE.MeshLambertMaterial({ color: 0x6a6070 }));
+scene.add(wall);
+const sc = makeScribeRig({ wind: new URLSearchParams(location.search).get('vento') ? 1 : 0 });
+scene.add(sc.group);
+const camS = new THREE.PerspectiveCamera(32, (W / 2) / H, 0.1, 60);
+const camF = new THREE.PerspectiveCamera(32, (W / 2) / H, 0.1, 60);
+// o roteiro: anda para +x 3,2 s, para, vira de frente para a câmera da frente, se debruça na mureta, ergue o braço, solta
+const X0 = -3;
+const STOP = 3.2;
+const WALL_X = X0 + 0.8 * STOP + 0.55; // a face da mureta: 55 cm à frente de onde ele para
+wall.position.set(WALL_X + 0.2, 0.425, 0);
+let t = 0;
+let x = X0;
+function pose(t) {
+  if (t < STOP) return { walk: 0.8 };
+  if (t < 5.5) return {};
+  if (t < 9) return { lean: 1, rest: 1, press: 0.55 };
+  if (t < 11) return { lean: 0.8, rest: 0.6, raise: 1, press: 0.55 };
+  return { lean: 0.8, rest: 0.6, raise: 1, open: 1, press: 0.55 };
+}
+function step(dt) {
+  t += dt;
+  const p = pose(t);
+  if (t < STOP) x += 0.8 * dt;
+  sc.group.position.set(x, 0, 0);
+  sc.group.rotation.y = Math.PI / 2; // de frente para +x
+  sc.animate(dt, t, p);
+  document.getElementById('t').textContent = `${t.toFixed(1)} s  ${t < STOP ? 'andando' : t < 5.5 ? 'parou' : t < 9 ? 'debruçado' : 'braço erguido'}  pano ${new URLSearchParams(location.search).get('pano') === '0' ? 'DESLIGADO' : 'ligado'}`;
+}
+function render() {
+  // (?perto=1: as câmeras chegam perto, na altura do quadril, para ver a manga contra o corpo)
+  const near = new URLSearchParams(location.search).get('perto') ? 0.45 : 1;
+  camS.position.set(x, 1.25 - (1 - near) * 0.4, 5.2 * near);
+  camS.lookAt(x, 1.05 - (1 - near) * 0.2, 0);
+  camF.position.set(x + 2.4 * near, 2.1 - (1 - near) * 1.0, 3.0 * near);
+  camF.lookAt(x, 1.05 - (1 - near) * 0.15, 0);
+  renderer.setViewport(0, 0, W / 2, H);
+  renderer.setScissor(0, 0, W / 2, H);
+  renderer.render(scene, camS);
+  renderer.setViewport(W / 2, 0, W / 2, H);
+  renderer.setScissor(W / 2, 0, W / 2, H);
+  renderer.render(scene, camF);
+}
+let manual = false;
+window.__ready = false;
+sc.ready.then(() => { window.__ready = true; });
+window.__frame = (n) => {
+  manual = true;
+  for (let i = 0; i < n; i++) step(1 / 60);
+  render();
+  return t;
+};
+function loop() {
+  if (!manual && window.__ready) step(1 / 60);
+  render();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

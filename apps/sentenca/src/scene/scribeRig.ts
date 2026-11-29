@@ -13,8 +13,38 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { makeScribe, type Scribe, type ScribePose } from './scribe';
+import { ClothSim, BODY } from './scribeCloth';
+
+// A MANGA ENCOSTA NO CORPO (DESIGN.md §114): depois do esqueleto, cada ponto da manga e da luva (`aPush`) que cairia dentro do corpo é
+// empurrado para a superfície dele: o sino da túnica (em pé, da cintura para baixo) e o tronco (da cintura ao peito). Tudo no espaço da malha.
+const PUSH_GLSL = `
+attribute float aPush;
+uniform vec3 uWaist;
+uniform vec3 uChest;
+uniform vec3 uUp;
+uniform vec4 uBody; // raio do tronco, raio do sino na cintura, quanto o sino abre por metro, o quanto está ligado (0 a 1)
+vec3 bodyPush(vec3 p) {
+  vec3 w = p - uWaist;
+  float hy = dot(w, uUp);
+  if (hy < 0.05) {
+    float r = uBody.y + max(-hy, 0.0) * uBody.z;
+    vec3 hor = w - uUp * hy;
+    float l = length(hor);
+    if (l < r && l > 1e-5) p += hor * (r / l - 1.0);
+  }
+  vec3 ab = uChest - uWaist;
+  float t = clamp(dot(p - uWaist, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+  vec3 c = uWaist + ab * t;
+  vec3 d = p - c;
+  float l2 = length(d);
+  if (l2 < uBody.x && l2 > 1e-5) p = c + d * (uBody.x / l2);
+  return p;
+}
+`;
 
 export const SCRIBE_RIG = typeof location === 'undefined' || new URLSearchParams(location.search).get('escrivao') !== 'antigo';
+// `?pano=0` desliga a roupa com peso (para comparar: DESIGN.md §114)
+const CLOTH = typeof location === 'undefined' || new URLSearchParams(location.search).get('pano') !== '0';
 
 let rigP: Promise<GLTF | null> | null = null;
 // começa a baixar já (a cena do poço acontece logo no começo do jogo)
@@ -252,7 +282,8 @@ function twoBoneIK(up: THREE.Bone, low: THREE.Bone, end: THREE.Bone, target: THR
   }
 }
 
-export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Promise<boolean> } {
+// `wind`: brisa nos lugares abertos (0 a 1), mexe a roupa mesmo parado
+export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe & { ready: Promise<boolean> } {
   const fallback = makeScribe();
   if (!SCRIBE_RIG) return { ...fallback, ready: Promise.resolve(false) };
   const group = new THREE.Group();
@@ -277,7 +308,12 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     touched: THREE.Bone[];
     restHand: { L: THREE.Quaternion | null; R: THREE.Quaternion | null };
     base: THREE.Quaternion[];
+    cloth: ClothSim;
+    push: { mesh: THREE.SkinnedMesh; u: Record<string, THREE.IUniform> } | null;
   } = null;
+  let showKey = false;
+  let keyMesh: THREE.Object3D | null = null;
+  const bodyW = { waist: new THREE.Vector3(), chest: new THREE.Vector3() };
   const applyAlpha = () => {
     group.visible = alpha > 0.01;
     for (const m of mats) {
@@ -290,6 +326,8 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
   const ready = preloadScribeRig().then((g) => {
     if (!g) return false;
     const root = cloneSkinned(g.scene);
+    let pushMesh: THREE.SkinnedMesh | null = null;
+    let pushU: Record<string, THREE.IUniform> | null = null;
     const b: Record<string, THREE.Bone> = {};
     root.traverse((x) => {
       if ((x as THREE.Bone).isBone) b[x.name.replace('mixamorig', '')] = x as THREE.Bone;
@@ -304,6 +342,36 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
       }
       // (como no Escrivão de código: o pano tem um brilho próprio de ~25% da cor, para a silhueta não sumir no escuro)
       const lm = new THREE.MeshLambertMaterial({ map: sm.map, emissive: 0xffffff, emissiveMap: sm.map, emissiveIntensity: 0.25, side: THREE.DoubleSide, fog: o.fog ?? true });
+      // a manga e a luva encostam no corpo: quem é empurrado é o que vai com o antebraço, a mão e a mola da manga (o braço de cima, pela metade)
+      if (m.isSkinnedMesh && m.name !== 'Chave' && !pushMesh) {
+        const geo = m.geometry;
+        const si = geo.attributes.skinIndex;
+        const sw = geo.attributes.skinWeight;
+        const names = m.skeleton.bones.map((bn) => bn.name.replace('mixamorig', ''));
+        const fac = names.map((n) => (/^(Left|Right)(ForeArm|Hand|HandIndex\d)$/.test(n) || /^pano_manga/.test(n) ? 1 : /^(Left|Right)Arm$/.test(n) ? 0.6 : 0));
+        const push = new Float32Array(si.count);
+        for (let i = 0; i < si.count; i++) {
+          let best = 0;
+          let bw = -1;
+          for (let k = 0; k < 4; k++)
+            if (sw.getComponent(i, k) > bw) {
+              bw = sw.getComponent(i, k);
+              best = si.getComponent(i, k);
+            }
+          push[i] = fac[best] ?? 0;
+        }
+        geo.setAttribute('aPush', new THREE.BufferAttribute(push, 1));
+        const u: Record<string, THREE.IUniform> = { uWaist: { value: new THREE.Vector3() }, uChest: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3(0, 1, 0) }, uBody: { value: new THREE.Vector4() } };
+        pushU = u;
+        lm.onBeforeCompile = (sh) => {
+          Object.assign(sh.uniforms, u);
+          sh.vertexShader = sh.vertexShader
+            .replace('#include <common>', `#include <common>\n${PUSH_GLSL}`)
+            .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n\tif (aPush * uBody.w > 0.0) transformed = mix(transformed, bodyPush(transformed), aPush * uBody.w);');
+        };
+        lm.customProgramCacheKey = () => 'escrivao-corpo';
+        pushMesh = m;
+      }
       m.material = lm;
       mats.push(lm);
       m.castShadow = true;
@@ -312,6 +380,12 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     });
     if (!b.Head || !b.RightHand || !b.LeftHand) return false;
     root.updateMatrixWorld(true);
+    // a roupa com peso (os ossos de pano; com o esqueleto ainda na pose de ligação)
+    const cloth = new ClothSim(root, b);
+    cloth.wind = o.wind ?? 0;
+    // A CHAVE fica à parte e escondida: ela só aparece no cinto a partir do capítulo 4 (decisão do Pedro, HISTORIA.md); `setKey(true)` a mostra
+    keyMesh = root.getObjectByName('Chave') ?? null;
+    if (keyMesh) keyMesh.visible = showKey;
     // os olhos quadrados acesos e o halo deles, presos ao osso da cabeça (posições da pose de ligação = as do Escrivão de código)
     const eyeM = new THREE.MeshBasicMaterial({ color: 0xfff2cc, fog: false });
     const haloCv = document.createElement('canvas');
@@ -381,7 +455,7 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
       return tr ? new THREE.Quaternion().fromArray(Array.from(interp(tr).evaluate(IDLE_T) as ArrayLike<number>)) : null;
     };
     const restHand = { L: handAt('LeftHand'), R: handAt('RightHand') };
-    rig = { root, mixer, walk, idle, look, walkSpeed: loop.speed, lookDur: olhar.duration, b, touched, base: touched.map((x) => x.quaternion.clone()), restHand };
+    rig = { root, mixer, walk, idle, look, walkSpeed: loop.speed, lookDur: olhar.duration, b, touched, base: touched.map((x) => x.quaternion.clone()), restHand, cloth, push: pushMesh && pushU ? { mesh: pushMesh, u: pushU } : null };
     applyAlpha();
     return true;
   });
@@ -446,7 +520,8 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     }
     // OS BRAÇOS ANDANDO (DESIGN.md §81): o "Start Walking" abria os braços para os lados, de pinguim, com a mão esquerda torta à frente da
     // barriga. Andando, as mãos caem junto do corpo, um pouco à frente, e balançam pouco, cada uma ao contrário do pé do mesmo lado (como no
-    // Escrivão de código); o que sobra da animação (1 − ARM_HOLD) dá o resto do jeito.
+    // Escrivão de código); o que sobra da animação (1 − ARM_HOLD) dá o resto do jeito. (O pulso fica a 35 cm do meio do corpo: mais perto, a
+    // mão e a boca da manga entravam no casaco, que ali já abre em sino; DESIGN.md §114.)
     const hold = cur.wW * ARM_HOLD;
     let swing = 0;
     if (hold > 0.001) {
@@ -460,7 +535,7 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     }
     // a mão ESQUERDA: a animação segurava uma tocha; aqui ela fica junto do corpo ou pousada na borda à frente (rest)
     {
-      const side = tv.set(0.3 - 0.02 * cur.wW, 0.86 + 0.02 * cur.wW, 0.08 + (0.03 + 0.07 * swing) * cur.wW);
+      const side = tv.set(0.3 + 0.05 * cur.wW, 0.86 + 0.02 * cur.wW, 0.08 + (0.04 + 0.07 * swing) * cur.wW);
       const ledge = new THREE.Vector3(0.22, 0.86, (pose.press ?? 0.12) + 0.14);
       side.lerp(ledge, cur.rest);
       group.localToWorld(side);
@@ -476,7 +551,7 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
       if (wR > 0.001) {
         const tgt = new THREE.Vector3();
         const s = cur.back + cur.raise + cur.reach + hR + 1e-6;
-        tgt.addScaledVector(new THREE.Vector3(-0.28, 0.88, 0.11 - 0.07 * swing), hR / s);
+        tgt.addScaledVector(new THREE.Vector3(-0.35, 0.88, 0.12 - 0.07 * swing), hR / s);
         tgt.addScaledVector(new THREE.Vector3(-0.22, 1.02, -0.2), cur.back / s);
         // (erguido = estendido à frente, sobre o meio da boca do poço: a 1 m do corpo e 1,5 m do chão; é de lá que o dado cai)
         tgt.addScaledVector(new THREE.Vector3(-0.1, 1.5, 1.0), cur.raise / s);
@@ -496,6 +571,21 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
         b.RightHand.quaternion.copy(_q3.invert().multiply(_q2));
         b.RightHand.updateMatrixWorld(true);
       }
+    }
+    // a roupa: as molas de pano, depois de tudo o que o corpo fez neste quadro
+    if (group.visible && CLOTH) rig.cloth.step(dt, t, group, pose.press);
+    else rig.cloth.reset();
+    // o corpo para a manga encostar, no espaço da malha (desligado quando a mão vai para dentro do manto buscar o dado)
+    if (rig.push && rig.cloth.body(bodyW)) {
+      const { mesh, u } = rig.push;
+      mesh.updateMatrixWorld(true);
+      const ms = mesh.getWorldScale(_e).x || 1;
+      const sc = group.getWorldScale(_d).x;
+      mesh.worldToLocal((u.uWaist.value as THREE.Vector3).copy(bodyW.waist));
+      mesh.worldToLocal((u.uChest.value as THREE.Vector3).copy(bodyW.chest));
+      mesh.getWorldQuaternion(_q3);
+      (u.uUp.value as THREE.Vector3).set(0, 1, 0).applyQuaternion(_q3.invert());
+      (u.uBody.value as THREE.Vector4).set((BODY.rTorso * sc) / ms, (BODY.r0 * sc) / ms, BODY.slope, CLOTH ? 1 - THREE.MathUtils.smoothstep(cur.back, 0.1, 0.5) : 0);
     }
     // o dado: em cima da palma (o meio entre o pulso e a base dos dedos, um pouco acima)
     b.RightHand.getWorldPosition(tv);
@@ -519,6 +609,11 @@ export function makeScribeRig(o: { fog?: boolean } = {}): Scribe & { ready: Prom
     },
     update(t, arm) {
       fallback.update(t, arm);
+    },
+    setKey(on) {
+      showKey = on;
+      fallback.setKey?.(on);
+      if (keyMesh) keyMesh.visible = on;
     },
   };
 }
