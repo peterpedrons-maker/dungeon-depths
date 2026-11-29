@@ -32,7 +32,7 @@ import { Sfx, type AudioMode, type StepKind } from './audio';
 import { CORRIDOR, DW, dbg, lightEnv } from './kit';
 import { Place, QUARTER } from './place';
 import { buildConnector, CHALK_SPOTS, corridorEnd, route, type Connector, type XZ } from './connector';
-import { PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace } from './plan';
+import { CAP2, PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace } from './plan';
 import { createDiaryBook } from '../book/book3d';
 import { diary, diaryStore } from '../story/diary';
 import { LEX } from '../story/lexicon';
@@ -50,6 +50,7 @@ import { buildRespiro4 } from './rooms/respiro4';
 import { buildRespiro3 } from './rooms/respiro3';
 import { buildBiblioteca } from './rooms/biblioteca';
 import { buildTribunal } from './rooms/tribunal';
+import { buildC2Placa } from './rooms/c2placa';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
 import { buildCap2Estilo } from './rooms/cap2estilo';
@@ -123,6 +124,8 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     buildRespiro5, // RESPIRO R5 A ANTECÂMARA FRIA (sem puzzle): o soquete frio traz o escuro e a cal na moldura; a porta abre (ensina a sala seguinte)
     (c) => buildFireRoom(c, FIRE_MEMORIA), // NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
     buildTribunal, // NÍVEL 10. O TRIBUNAL DOS RUMORES: o fim do capítulo 1
+    // ── CAPÍTULO 2 · PESO (em construção, só com ?cap2=1: DESIGN.md §123) ──
+    ...(CAP2 ? [buildC2Placa] : []), // NÍVEL 2. A PLACA: o Peso segura; as correntes cruzam (só o Peso)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.
@@ -1925,6 +1928,19 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       }
       const e = planPlace(bare(room.name));
       if (e && p0) pl.set(QUARTER[e.d] ?? 0, e.x - p0.x, pl.pos.y, e.z - p0.z); // (o Poço fica na origem: a abertura e a tela inicial contam com isso)
+      else if (p0 && i > 0) {
+        // FORA DA PLANTA (as salas do capítulo 2, até a planta dele existir: DESIGN.md §123): a sala segue reta a porta da anterior, com o mesmo
+        // giro, a um corredor de distância (a porta da anterior, a direção dela, e a entrada desta no meio da parede da frente)
+        const pv = places[i - 1];
+        const ex = exitOf(rooms[i - 1]);
+        const dW = pv.dirToWorld(new THREE.Vector3(ex.dx, 0, ex.dz));
+        const q = (Math.round(Math.atan2(-dW.x, -dW.z) / (Math.PI / 2)) + 4) % 4; // (o giro em que o -z da sala nova aponta para fora da porta)
+        const doorW = pv.toWorld(new THREE.Vector3(ex.x, 0, ex.z));
+        const en = entryOf(room);
+        const tmpP = new Place().set(q, 0, 0, 0);
+        const enW = tmpP.toWorld(new THREE.Vector3(en.x, 0, en.z));
+        pl.set(q, doorW.x + dW.x * CORRIDOR - enW.x, pl.pos.y, doorW.z + dW.z * CORRIDOR - enW.z);
+      }
       pl.apply(room.group);
       if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
       scene.add(room.group);
@@ -2979,10 +2995,11 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // para o fogo lá em cima e o cartão de abertura chegam com a 1ª sala do capítulo 2 (etapa 2). Uma vez só; o dado volta para a mão já na face
   // do Peso; o dado não fala, só reage com o corpo. ──
   const PS = { quake: 1.5, tilt: 2.3, back: 3.4, still: 7, card: 9 };
-  let passage: null | { t: number; fired: Set<string>; end: number } = null;
+  let passage: null | { t: number; fired: Set<string>; end: number; go: boolean } = null;
   let passRoll = 0;
-  const startPassage = () => {
-    passage = { t: 0, fired: new Set(), end: 0 };
+  // `go`: o capítulo 2 está no jogo, e a passagem termina no próprio jogo (o cartão sai e o controle volta) em vez da tela de fim
+  const startPassage = (go = false) => {
+    passage = { t: 0, fired: new Set(), end: 0, go };
     holds++;
     ui.setBars(true);
     autoWalk = null;
@@ -3036,7 +3053,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     if (p.end && t >= p.end) {
       passage = null;
       passRoll = 0;
-      opts.onComplete?.({ gem: gems > 0 });
+      if (p.go) {
+        // (etapa 2, por enquanto: o cartão de fecho sai e o controle volta, já no capítulo 2; a descida e o cartão de abertura vêm com o poço de carga)
+        opts.onChapterCard?.(null);
+        holds = Math.max(0, holds - 1);
+        ui.setBars(false);
+        complete = false;
+      } else opts.onComplete?.({ gem: gems > 0 });
     }
   };
   // pular (segurando, como a abertura, DESIGN.md §92): direto ao fim do cartão
@@ -5548,7 +5571,16 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       gems = (diaryStore.get().gems ?? []).filter((g) => GEMS.some((x) => x.id === g && x.chapter === 1)).length;
       progress.set('cap1'); // fim do capítulo 1: a tela inicial passa a mostrar o último lugar salvo
       saveIn = 0.5;
-      startPassage();
+      // (com o capítulo 2 no jogo, a passagem já foi dada na entrada dele: aqui é só o fim da demonstração)
+      if (CAP2) opts.onComplete?.({ gem: gems > 0 });
+      else startPassage();
+    }
+    // COM O CAPÍTULO 2 NO JOGO (?cap2=1): a passagem começa quando o jogador entra na 1ª sala dele (uma vez só: o marco `passagem1`)
+    if (CAP2 && !passage && !complete && (rooms[curRoom]?.chapter ?? 1) === 2 && !progress.has('passagem1') && mode === 'play') {
+      progress.set('cap1');
+      progress.set('passagem1');
+      saveIn = 0.5;
+      startPassage(true);
     }
     if (passage) passageTick(dt);
 
@@ -6019,6 +6051,15 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       reset: () => reset(),
       goto: (i: number) => spawnIn(i),
       // (testes) põe o jogador num ponto LOCAL da sala i (x, z da sala; o ângulo também é o da sala)
+      // (testes, gravações) vira o olhar sem mexer o corpo (ângulos da sala), e a posição do jogador na sala
+      lookIn: (i: number, y: number, p: number) => {
+        yaw = y + places[i].yaw;
+        pitch = p;
+      },
+      where: (i: number) => {
+        const l = toL(i, pos.clone());
+        return { x: +l.x.toFixed(2), z: +l.z.toFixed(2), yaw: +(yaw - places[i].yaw).toFixed(3), pitch: +pitch.toFixed(3) };
+      },
       placeIn: (i: number, x: number, z: number, y: number, p: number, feet?: number) => {
         toW(i, pos.set(x, 0, z));
         feetY = places[i].pos.y + (feet ?? rooms[i].groundY(x, z, feetY - places[i].pos.y));

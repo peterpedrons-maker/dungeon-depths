@@ -6,6 +6,8 @@ import type { DoorSide, EntrySide } from './kit';
 
 const Q = new URLSearchParams(location.search);
 // o mundo pela planta nova (o padrão desde o passo 3 do §73); ?planta=0 volta à fila antiga (para comparar)
+// O CAPÍTULO 2 em construção (DESIGN.md §123): ?cap2=1 põe as salas dele depois do Tribunal. Sem isso o jogo publicado termina no capítulo 1.
+export const CAP2 = Q.has('cap2');
 export const PLANTA_ON = !Q.has('lab') && !Q.has('vitrine') && Q.get('planta') !== '0';
 
 interface Entry {

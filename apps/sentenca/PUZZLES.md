@@ -438,6 +438,24 @@ vira para ela. O altar é o bloco de pedra encostado no fundo, à direita da por
 - Voltar à sala (ou reiniciá-la) com o Peso já ganho: o nicho fica aberto e vazio e só falta a ordem e a placa.
 
 
+## CAPÍTULO 2 · PESO (em construção; só com `?cap2=1`; projeto em `docs/cap2/puzzles.md`, DESIGN.md §123)
+
+### Sala 25 (cap. 2, s1) — A Placa  — NÍVEL 2 (só o Peso; `tools/verify_c2_placa.mjs`; `rooms/c2placa.ts`)
+A primeira coisa que o Peso faz: **segurar**. A placa afunda só com o dado de Peso (face 2) parado nela; gente não afunda placa; o dado de Fogo nela
+é «Leve demais». Cada grade tem um **postigo** no peito (uma janelinha sem barras): é por ele que se **posiciona** o dado do outro lado. (A ficha
+pedia um vão em cima da grade para arremessar por cima; o dado de Peso não voa: o arremesso dele não passa de metro e meio.)
+- **O corredor (a regra):** uma placa a 2 m da grade. Pôr o dado na placa: a grade sobe. Atravessar e recolher o dado: a grade desce atrás.
+- **A sala (a torção):** duas grades em fila, G1 e G2, e duas placas, pE (antes de G1) e pM (entre G1 e G2). As correntes **cruzam** por cima do
+  muro de G1: **pE levanta G2** e **pM levanta G1**. O óbvio (o dado em pE) levanta a grade do fundo, atrás de G1 fechada.
+- **A frase** sobre o arco do corredor e sobre o de G2: «PLACA ABRIR PORTA CONFIRMADO», que acende palavra por palavra com o efeito.
+
+**Solução:**
+1. Trocar para o Peso (face 2). Posicionar o dado na placa do corredor; a grade sobe. Passar e recolher o dado.
+2. Diante de G1, **pelo postigo**, posicionar o dado em **pM** (a placa do outro lado): G1 sobe.
+3. Entrar e recolher o dado (G1 desce atrás).
+4. De dentro, **pelo postigo de G1**, posicionar o dado em **pE** (a placa de fora): G2 sobe.
+5. Sair por G2 sem recolher (o dado volta para a mão depois). Resolvida, a Casa deixa G2 e a grade do corredor abertas.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
