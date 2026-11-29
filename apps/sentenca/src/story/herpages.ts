@@ -309,6 +309,77 @@ export const HER_PAGES: HerPage[] = [
       T('Contar não me tira daqui.', "Counting won't get me out of here.", 'Contar no me saca de aquí.'),
     ],
   },
+  // a P1 já pode abrir no capítulo 1 (o Peso chega no altar do Tribunal, e o caminho de volta à Biblioteca fica livre): a folha dela entra aqui,
+  // depois da última do capítulo 1, e o buraco dela fica no caderno até a laje afundar. Quando as folhas do cap. 2 entrarem, a p28 vai para
+  // depois da p22 (docs/passagens/textos.md §6.5).
+  {
+    id: 'p28',
+    where: 'P1 · A Laje Pesada (Biblioteca, Átrio; abre com o dado de Peso na placa: já no fim do cap. 1, depois do altar do Tribunal; na prática, na volta do cap. 2 s9): no banco da câmara de EU',
+    // (ela conta tudo, e conta isto também. Acha que a diferença estava nela; quem lê sabe que estava no dado, que agora pesa. "let me in" no
+    // inglês: "the wall let me" sozinho soa cortado. "Duodécima" é o ordinal certo e soa como ela, que conta com cuidado)
+    body: [
+      T('Passei por aqui onze vezes. Contei.', 'I came past here eleven times. I counted.', 'Pasé por aquí once veces. Las conté.'),
+      T(
+        'Na décima segunda, a parede deixou. Não sei o que eu tinha de diferente.',
+        "On the twelfth, the wall let me in. I don't know what was different about me.",
+        'A la duodécima, la pared me dejó. No sé qué tenía yo de distinto.',
+      ),
+    ],
+  },
+];
+
+// AS FOLHAS DAS PASSAGENS QUE ESPERAM (docs/passagens/, aprovadas pelo Pedro em 29/11; "Decidido para o jogo" em docs/passagens/textos.md).
+// As quatro paredes de pedra lavrada do capítulo 1 que só abrem depois (P1 com o Peso, P2 com o giz, P3 com COLOCAR, P4 com o ZERO). Atrás de
+// cada uma, uma câmara com uma palavra e um desenho e, num banco de pedra, uma folha dela: ela passou por todas e escrevia por onde passava.
+// As quatro palavras (EU, VER, CONTAR, ALGUÉM) são as de quem conta o que viu; ninguém diz isso. As folhas fazem um arco curto: ela passa
+// onze vezes sem saber por que a parede não deixa (p28), escreve a palavra que faltava (p29), entende tarde uma frase (p30) e junta as palavras
+// das salas, sem a lembrança que as completaria (p31). Força 0 no texto; p29 e o lugar da p31 são força 1 (HISTORIA.md E3).
+// FORA DE HER_PAGES DE PROPÓSITO (menos a p28, que já está lá: a P1 abre com o Peso, que chega no fim do capítulo 1): uma folha na lista vira um
+// buraco no caderno e entra na contagem do índice (pages.ts: n / total). Entram em HER_PAGES quando as passagens puderem abrir, cada uma no lugar do caminho em que abre
+// (ela as escreveu ao abrir): p28 e p29 depois da folha do Museu (p22, cap. 2 s9), p30 depois da p25 (cap. 2 s12, antes da s16), p31 entre as
+// folhas do cap. 3, depois do Contador (s10). Antes disso, nenhum nicho pode entregar estes ids (o índice contaria uma folha que não existe).
+// A p28, a p29 e a p30 são A MAIS do orçamento (o cap. 2 passa a ter 12 para achar); a p31 é uma das 5 em segredo do cap. 3. Total: 49.
+export const HER_PASSAGENS: HerPage[] = [
+  {
+    id: 'p29',
+    where: 'P2 · O Mural sem Nome (Biblioteca, Ala das Pedras; abre escrevendo GIZ na lacuna, cap. 2 s9): no banco da câmara de VER',
+    // ("a minha": a sentença dela, sem dizer; "la mía" e "mine" guardam o mesmo vão. É a premissa do jogo, escrever a palavra que falta, vista
+    // como vontade. Força 1: relida depois da nota, a sentença do jogador é que ficou assim. Não empurra final nenhum)
+    body: [
+      T(
+        'Faltava uma palavra na pedra. Escrevi a que eu achava, e a parede abriu.',
+        'A word was missing from the stone. I wrote the one I thought, and the wall opened.',
+        'Faltaba una palabra en la piedra. Escribí la que creía, y la pared se abrió.',
+      ),
+      T('Queria que a minha fosse assim.', 'I wish mine were like that.', 'Ojalá la mía fuera así.'),
+    ],
+  },
+  {
+    id: 'p30',
+    where: 'P3 · O Funil Parado (corredor junto da Biblioteca; abre com COLOCAR DOIS, o Fogo e o Peso, depois da s14 do cap. 2): no banco da câmara de CONTAR',
+    // (a frase da parede tem duas casas: uma é um número, que ela já sabia; a outra, o verbo do funil, que ela não conhecia. Ela acha a folha
+    // DEPOIS de abrir: não ensina a resposta. "Reler as outras" ecoa "não acredite em tudo o que eu" e a p4, sem corrigir nada. Força 0)
+    body: [
+      T(
+        'Esta frase estava aqui no primeiro dia. Faltavam duas palavras. Uma eu não conhecia.',
+        "This sentence was here on my first day. Two words were missing. One I didn't know.",
+        'Esta frase estaba aquí el primer día. Faltaban dos palabras. Una no la conocía.',
+      ),
+      T('Hoje conheço. Agora tenho medo de reler as outras.', "Today I do. Now I'm afraid to reread the others.", 'Hoy la conozco. Ahora me da miedo releer las otras.'),
+    ],
+  },
+  {
+    id: 'p31',
+    where: 'P4 · A Porta dos Seis (Escadaria, patamar alto; abre com UM ZERO, cap. 3 depois do Contador): no banco da câmara de ALGUÉM',
+    // (a 2ª passagem dela: já lê melhor. "Contar" é contar e narrar em português e em espanhol; em inglês "tell", que também já foi contar.
+    // Ela acha que falta a lembrança; o que falta é que houvesse o que lembrar (HISTORIA.md B9), e isso o jogo nunca diz. Sem seis, sem
+    // "sexta", sem rosto, sem capuz. Força 0 no texto; o lugar, a porta que abre com UM ZERO, é força 1: só pesa depois do Contador do cap. 6)
+    body: [
+      T('Juntei as palavras destas salas escondidas.', 'I put together the words from these hidden rooms.', 'Junté las palabras de estas salas escondidas.'),
+      T('Quase dá para contar o que aconteceu.', 'I can almost tell what happened.', 'Casi puedo contar lo que pasó.'),
+      T('Só falta eu lembrar.', 'I just need to remember.', 'Solo me falta acordarme.'),
+    ],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

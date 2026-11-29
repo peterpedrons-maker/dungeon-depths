@@ -1,8 +1,10 @@
 # As passagens que esperam · a arte (cenógrafo, proposta para o Pedro aprovar)
 
 > A cara da promessa, da câmara e da parede que abre, os lugares na planta e as regras de cenário. As regras de cada passagem são do enigmista
-> (`regras.md`), as palavras, os desenhos pedidos e as folhas são do narrador (`textos.md`). **Nada daqui está no jogo**: só a sala de exemplo,
-> fora da lista de salas.
+> (`regras.md`), as palavras, os desenhos pedidos e as folhas são do narrador (`textos.md`). **Agora no jogo** (`DESIGN.md` §124,
+> `src/scene/passagem.ts`); a sala de exemplo continua fora da lista de salas. Mudou ao entrar: a P3 foi para o corredor de ENTRADA da
+> Biblioteca (o da Balança desembocava no puzzle da Balança); a portinha da P4 foi do canto do patamar alto para a galeria (ali cabe a câmara,
+> e as lacunas ficam na parede fixa); o glifo fica em cima do desenho; P1 e P4 afundam, P2 e P3 correm de lado.
 
 ## 1. Como ver
 | endereço | o que mostra |

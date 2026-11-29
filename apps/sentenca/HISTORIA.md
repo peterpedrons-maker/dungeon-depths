@@ -366,6 +366,9 @@ folha da chave do Museu (cap. 2); a chave no cinto fica.
 | 1 (15) | Galeria (existe) | sentado, escreve; some; deixa uma marca de giz fresca: o 5º risco de um grupo de cinco | | 1 |
 | 2 (9) | 2º andar da Biblioteca | **de perto**; escreve a premissa e dá o giz | `eu escrever sentenca` · `voce ler sentenca perg` · `eu esperar voce` | 0 (promessa de reencontro) |
 | 2 (15) | um salão de pesos, do alto | escreve um título a giz em cima de uma porta à frente e vai | | 1 |
+| 2 (9, opcional) | a câmara da P2 (`docs/passagens/`) | a folha p29: "Queria que a minha fosse assim." (relida depois da nota, a sentença dele é que ficou com a palavra faltando) | | 1 |
+| 2 e 3 (opcional) | as quatro câmaras das passagens, as folhas p28, p30 e o texto da p31 | um glifo e um desenho; ela passando, relendo, juntando palavras | | 0 |
+| 3 (10, opcional) | a câmara da P4 | a folha p31 atrás da porta que abre com UM ZERO (só pesa depois do Contador do cap. 6) | | 1 |
 | 3 (5) | a galeria longa de eco | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco | | 1 |
 | 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
 | 4 (12) | o Arquivo na rocha | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; a chave à vista; o dado olha muito tempo e fica quieto quando ele vai | | 3 |
@@ -426,13 +429,13 @@ Escrivão depois da nota.
 | cap. | face | salas | respiros | folhas dela | gemas | furos | Escrivão | momentos de história no caminho principal |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Fogo | 24 (feito) | 5 + Biblioteca | 18 | 3 | 6 | 4 (de longe) | (novos) a linha 1 no altar; os títulos a giz |
-| 2 | Peso | 18 | 2 + a volta à Biblioteca | 9 | 3 | 4 | 2 | o giz e a premissa (s9); o Arquivo alto (s10); a linha 2 (s18) |
+| 2 | Peso | 18 | 2 + a volta à Biblioteca | 9 + 3 das passagens (I1) | 3 | 4 | 2 | o giz e a premissa (s9); o Arquivo alto (s10); a linha 2 (s18) |
 | 3 | Eco | 17 | 3 | 7 | 3 | 5 | 2 | a galeria de eco (s5); o Contador (s10); a mentira do dado (s12); a linha 3 (s17) |
 | 4 | Troca | 17 | 3 | 6 | 4 | 6 | 1 (de perto) | a pedra de origem (s9); o Arquivo na rocha (s12); a virada (s17) |
 | 5 | Deslizar | 16 | 2 | 4 + a nota | 4 | 0 | 4 (cada vez mais perto) | os autos já escritos (s4); **a nota (s6)**; ela espera (s8); ela vai na frente (s13); a linha 5 (s16) |
 | 6 | Atravessar | 15 | 3 | 2 | 4 | 0 | 2 | a sentença dela (s4); o Contador (s8); «VOCÊ ESCOLHER ?» (s14); a linha 6 (s15) |
 | 7 | veredito | 3 | 0 | 0 | | | 1 | a descida; o Juiz; a parede |
-| | | **~110** | | **46 + relato + nota** | **21** | **21** | | |
+| | | **~110** | | **49 + relato + nota** (46 + as 3 das passagens) | **21** | **21** | | |
 
 - **Ritmo de cada capítulo:** começo (3 a 4 salas que ensinam a face nova, sem história), um respiro com uma folha dela, o meio (o encontro do
   capítulo), mais um respiro, o fim (a sala mais difícil e o altar com a linha). Pelo menos três momentos de história no caminho obrigatório por
@@ -731,6 +734,8 @@ discreto.)
 
 ### H4. As folhas pelo jogo
 18, 9, 7, 6, 4 + a nota, 2: **46 folhas, mais o relato e a nota.** Rareiam porque ela escrevia menos. Os textos já escritos estão nas fichas (F2 a F6).
+**Mais 3 nas passagens que esperam** (I1; Pedro, 29/11): p28, p29 e p30 se acham no cap. 2; a p31 é uma das 5 em segredo do cap. 3. **Total: 49.**
+Por capítulo em que se acham: 18, 12, 7, 6, 4, 2.
 
 ---
 
@@ -738,6 +743,17 @@ discreto.)
 Como nos Metroidvanias: dá para chegar ao fim sem ver quase nada. A profundidade é opcional: salas secretas, a língua inteira, as folhas completas, o
 passado do Escrivão. Quem só passa correndo acha um final. Quem lê tudo acha o porquê. Quem acha as 21 gemas e a palavra LANÇAR acha o final secreto.
 A história nunca trava um puzzle.
+
+### I1. As passagens que esperam (aprovadas pelo Pedro, 29/11; `docs/passagens/`, a decisão em `textos.md` §6)
+- Quatro paredes de pedra lavrada do cap. 1 que só abrem depois: P1 (Átrio, Peso, cap. 2), P2 (Ala das Pedras, GIZ, cap. 2), P3 (corredor,
+  COLOCAR DOIS, cap. 2), P4 (a portinha dos seis da Escadaria, UM ZERO, cap. 3). Atrás de cada uma, uma câmara com **uma palavra e um desenho**
+  e uma **folha dela**: EU + p28, VER + p29, CONTAR + p30, ALGUÉM + p31.
+- **O sentido (dos autores, nunca dito):** são **as palavras de quem conta o que viu**. As câmaras são da Casa mais antiga, do tempo em que os
+  Contáveis julgavam lançando e uma testemunha dizia «EU VER ALGUÉM ...» para o dado confirmar. O boato de origem não tinha testemunha (tinha
+  ALGUÉM, não tinha EU VER); depois da pergunta do Juiz nenhuma veio, e as câmaras ficaram esperando. A primeira mentira do dado (cap. 3) é um
+  testemunho falso feito com estas palavras; ALGUÉM com o ZERO dá NINGUÉM.
+- **Ela passou por todas** e deixou uma folha em cada; a p31 junta as palavras e "só falta eu lembrar" (ela erra e acerta: o que falta é que
+  houvesse o que lembrar, B9).
 
 ## Parte J. Duração e ritmo
 - **Meta decidida: 6 a 8 horas, sem teto rígido**, com ~110 salas (capítulos 1 a 6 com 15 a 20 salas, o 7 com 3). Se o cap. 1 levar de 1h a 1h30,

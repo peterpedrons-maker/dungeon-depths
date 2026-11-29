@@ -89,6 +89,7 @@ export interface ConnectorOpts {
   open?: boolean[]; // por trecho: true = de outra sala (a passarela da Biblioteca): sem malha; só o chão e um parapeito dos dois lados
   openW?: number; // a largura dos trechos abertos
   see?: number[];
+  cuts?: { x: number; z: number; w: number; h: number; clear: number; solid?: Rect[] }[]; // vãos na parede (mundo), Room.wallCuts
 }
 
 const MATS = new Map<string, { wallM: THREE.Material; ceilM: THREE.Material; floorM: THREE.Material }>(); // (um jogo de texturas por tema)
@@ -194,7 +195,28 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
       const cz = (az + bz) / 2 + (v[1] * WALL) / 2;
       const sx = d[0] !== 0 ? len : WALL;
       const sz = d[0] !== 0 ? WALL : len;
-      kit.box(sx, h, sz, wallM, cx, y + h / 2, cz, false);
+      // um VÃO (Room.wallCuts): a parede em três pedaços (os dois lados e o que fica em cima); a colisão continua inteira
+      const cut = o.cuts?.find((c) => {
+        const across = d[0] !== 0 ? Math.abs(c.z - (az + bz) / 2) : Math.abs(c.x - (ax + bx) / 2);
+        const along = d[0] !== 0 ? c.x : c.z;
+        const [lo, hi] = d[0] !== 0 ? [Math.min(ax, bx), Math.max(ax, bx)] : [Math.min(az, bz), Math.max(az, bz)];
+        return across < 0.15 && along - c.w / 2 > lo && along + c.w / 2 < hi;
+      });
+      if (cut) {
+        const ax2 = d[0] !== 0;
+        const lo = ax2 ? cx - sx / 2 : cz - sz / 2;
+        const hi = ax2 ? cx + sx / 2 : cz + sz / 2;
+        const c0 = (ax2 ? cut.x : cut.z) - cut.w / 2;
+        const c1 = (ax2 ? cut.x : cut.z) + cut.w / 2;
+        const piece = (a: number, b: number, y0: number, y1: number) => {
+          if (b - a < 0.01 || y1 - y0 < 0.01) return;
+          if (ax2) kit.box(b - a, y1 - y0, sz, wallM, (a + b) / 2, y + (y0 + y1) / 2, cz, false);
+          else kit.box(sx, y1 - y0, b - a, wallM, cx, y + (y0 + y1) / 2, (a + b) / 2, false);
+        };
+        piece(lo, c0, 0, h);
+        piece(c1, hi, 0, h);
+        piece(c0, c1, cut.h, h);
+      } else kit.box(sx, h, sz, wallM, cx, y + h / 2, cz, false);
       rects.push([cx - sx / 2, cz - sz / 2, cx + sx / 2, cz + sz / 2, top]);
       // o canto de fora da curva (atrás das duas paredes): fechado na colisão
       if (k < n - 1 && turnAt(k + 1)) {
@@ -205,7 +227,8 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
       }
     }
   }
-  decorate(kit, pts, y, w, h, top, from, rects, dirOf, turnAt, isOpen);
+  for (const c of o.cuts ?? []) rects.push(...(c.solid ?? []));
+  decorate(kit, pts, y, w, h, top, from, rects, dirOf, turnAt, isOpen, o.cuts ?? []);
   kit.bake();
   const group = kit.group;
   group.userData.connector = true;
@@ -245,7 +268,9 @@ function decorate(
   dirOf: (k: number) => XZ,
   turnAt: (k: number) => boolean,
   isOpen: (k: number) => boolean,
+  cuts: { x: number; z: number; clear: number }[] = [],
 ) {
+  const busy = (p: XZ, pad = 0) => cuts.some((c) => Math.hypot(p[0] - c.x, p[1] - c.z) < c.clear + pad); // (perto de um vão: nada de enfeite)
   let st = (seed * 7919 + 1013) >>> 0;
   const rnd = () => {
     st = (st + 0x6d2b79f5) >>> 0;
@@ -300,7 +325,7 @@ function decorate(
     const nr = Math.floor((L - s0 - s1) / RIB);
     const t0 = s0 + (L - s0 - s1 - nr * RIB) / 2 + RIB / 2;
     const ribs: number[] = [];
-    for (let i = 0; i < nr; i++) ribs.push(t0 + i * RIB);
+    for (let i = 0; i < nr; i++) if (!busy(at(t0 + i * RIB), 0.3)) ribs.push(t0 + i * RIB);
     for (const t of ribs) {
       const [px, pz] = at(t);
       for (const side of [-1, 1]) {
@@ -316,9 +341,9 @@ function decorate(
     }
     // manchas de umidade no meio de cada vão entre os arcos (de um lado ou do outro); musgo no pé da parede
     const spots = ribs.length ? [ribs[0] - RIB / 2, ...ribs.map((t) => t + RIB / 2)] : [L / 2];
-    for (const t of spots) if (t >= s0 && t <= L - s1) bays.push({ k, t, d, p: at(t), chalk: 0 });
+    for (const t of spots) if (t >= s0 && t <= L - s1 && !busy(at(t), 0.6)) bays.push({ k, t, d, p: at(t), chalk: 0 });
     for (const t of spots) {
-      if (t < s0 || t > L - s1) continue;
+      if (t < s0 || t > L - s1 || busy(at(t), 0.6)) continue;
       const side = rnd() < 0.5 ? -1 : 1;
       const [ox, oz] = nl0(d, side);
       const [px, pz] = at(t + (rnd() - 0.5) * 0.8);
@@ -342,7 +367,7 @@ function decorate(
     }
     // os riscos de giz (em uns 4 de cada 10 corredores, no trecho mais comprido, entre dois arcos) ou, em outros, UM DESENHO A GIZ de quem
     // passou por aqui (a porta, a mão, a luz do poço, quem passa de capuz, o dado, o braseiro; scene/chalkdraw.ts, DESIGN.md §80)
-    if (k === longest && L >= 4.5) {
+    if (k === longest && L >= 4.5 && !busy(at(spots.length > 1 ? spots[Math.floor(spots.length / 2)] : L / 2), 0.6)) {
       const roll = L >= 6 ? rnd() : 0.45 + rnd() * 0.55; // (os riscos pedem um trecho de 6 m; um desenho cabe em 4,5)
       const t = spots.length > 1 ? spots[Math.floor(spots.length / 2)] : L / 2;
       const side = rnd() < 0.5 ? -1 : 1;

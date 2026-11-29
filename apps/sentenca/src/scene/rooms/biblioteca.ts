@@ -14,7 +14,10 @@
 //  · O ESCRITÓRIO do Escrivão (trancado; visto por uma grade, ao fundo à direita): a mesa, a página, o toco de giz, a lamparina. Ele está lá, escrevendo,
 //    de costas; quando o jogador chega perto da grade, a lamparina apaga e ele não está mais (3ª aparição).
 import * as THREE from 'three';
-import { floorTexture } from '../textures';
+import { floorTexture, plateTexture } from '../textures';
+import { HER_PAGES } from '../../story/herpages';
+import { carveGlyph } from '../achados';
+import { drawingTexture, gapDots, makePassagem, onChalkPause, readGlyph } from '../passagem';
 import { buildDoor, buildEntrance, Kit, lambert, T } from '../kit';
 import { makeCloth, makeGemNiche, makeTorch, makeWallBoard, type Torch } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
@@ -30,7 +33,7 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { windNear } from '../ambience';
 import { bakeProps, loadPack, placeProp } from '../props';
 import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
-import { ponteThrough } from '../plan';
+import { PLANTA_ON, ponteThrough } from '../plan';
 import { T as Tr } from '../../i18n';
 import { bat } from '../critters';
 import { makeInscription } from '../inscription';
@@ -46,6 +49,14 @@ const SKY: [number, number][] = [[3.4, -1.8]]; // o furo de luz (DESIGN.md §73,
 const TABLES_X = [-3.2, 0, 3.2];
 const TABLES_Z = [-19, -13.5, -8]; // linha 0 = a do fundo (perto da porta e do escritório)
 const tableAt = (i: number): [number, number] => [TABLES_X[i % 3], TABLES_Z[Math.floor(i / 3)]];
+// AS PASSAGENS QUE ESPERAM (DESIGN.md §124, scene/passagem.ts): a P1 num cômodo de pedra no canto da entrada do Átrio (embaixo da passarela; a
+// porta olha para o Átrio, a placa na frente dela); a P2 na parede do fundo da Ala das Pedras, ao lado do 5º mural (o espaço atrás, até a
+// entrada, está livre na planta)
+const P1 = { x: -4.2, z: 1.0, w: 1.2, h: 2.2, len: 1.8, depth: 1.2, ceil: 2.7 }; // a face do cômodo, o meio da porta
+const P1PLATE = { x: -3.25, z: 1.0, half: 0.5 };
+const P2X = -9.95; // o meio da porta da P2 (na parede z = -3 da ala)
+const P2M = -11.0; // o 5º mural
+const P2SIZE = 0.34; // o tamanho da lacuna (m por símbolo)
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas');
@@ -105,6 +116,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const interactables: Interactable[] = [];
+  let p2Sign: ReturnType<Kit['inscribe']> | null = null;
   const L = Z1 - Z0;
   const zm = (Z0 + Z1) / 2;
   // ══ o ÁTRIO ══
@@ -189,7 +201,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
   // ══ as ALAS (câmaras baixas ao lado do Átrio) ══
   // `torch`: onde fica a tocha da ala [x, z, nx] (sem: no meio da parede de fora). As alas do Papel e da Aula têm a tocha na parede do lado do
   // Átrio, longe dos livros e das lousas (antes ela ficava colada nas escritas; DESIGN.md §67)
-  const wing = (side: number, z0: number, z1: number, seed: number, torch?: [number, number, number]) => {
+  // `z1Door`: um vão na parede do fundo da ala (a de z1), [x0, x1, altura]: a porta de uma passagem que espera (DESIGN.md §124)
+  const wing = (side: number, z0: number, z1: number, seed: number, torch?: [number, number, number], z1Door?: [number, number, number]) => {
     const x0 = side < 0 ? -WX : AX;
     const x1 = side < 0 ? -AX : WX;
     const w = x1 - x0;
@@ -200,8 +213,18 @@ export function buildBiblioteca(ctx: Ctx): Room {
     kit.plane(w, l, kit.brick([w / T, l / T], 0.6, seed), cx, WH, cz, Math.PI / 2);
     kit.plane(l, WH, kit.brick([l / T, WH / T], 0.95, seed + 1), side * WX, WH / 2, cz, 0, side < 0 ? Math.PI / 2 : -Math.PI / 2);
     kit.plane(w, WH, kit.brick([w / T, WH / T], 0.95, seed + 2), cx, WH / 2, z0, 0, 0);
-    kit.plane(w, WH, kit.brick([w / T, WH / T], 0.95, seed + 3), cx, WH / 2, z1, 0, Math.PI);
-    rects.push(side < 0 ? [-WX - 2, z0, -WX, z1] : [WX, z0, WX + 2, z1], [x0, z0 - 2, x1, z0], [x0, z1, x1, z1 + 2]);
+    if (!z1Door) kit.plane(w, WH, kit.brick([w / T, WH / T], 0.95, seed + 3), cx, WH / 2, z1, 0, Math.PI);
+    else {
+      // a parede do fundo em três pedaços: dos dois lados do vão e em cima dele
+      const [d0, d1, dh] = z1Door;
+      const piece = (a: number, b: number, y0: number, y1: number, sd: number) => kit.plane(b - a, y1 - y0, kit.brick([(b - a) / T, (y1 - y0) / T], 0.95, sd), (a + b) / 2, (y0 + y1) / 2, z1, 0, Math.PI);
+      piece(x0, d0, 0, WH, seed + 3);
+      piece(d1, x1, 0, WH, seed + 4);
+      piece(d0, d1, dh, WH, seed + 5);
+    }
+    rects.push(side < 0 ? [-WX - 2, z0, -WX, z1] : [WX, z0, WX + 2, z1], [x0, z0 - 2, x1, z0]);
+    if (!z1Door) rects.push([x0, z1, x1, z1 + 2]);
+    else rects.push([x0, z1, z1Door[0], z1 + 2], [z1Door[1], z1, x1, z1 + 2]);
     kit.aoSides(x0, x1, z0, z1, WH);
     if (torch) kit.torch(torch[0], 2.4, torch[1], torch[2], 0, seed, 0xffa860, 24);
     else kit.torch(side * (WX - 0.1), 2.4, cz, -side, 0, seed, 0xffa860, 24);
@@ -215,12 +238,13 @@ export function buildBiblioteca(ctx: Ctx): Room {
 
   // ── A ALA DAS PEDRAS ──
   {
-    const W = wing(-1, WINGS.pedras[0], WINGS.pedras[1], 71);
+    const W = wing(-1, WINGS.pedras[0], WINGS.pedras[1], 71, undefined, [P2X - 0.6, P2X + 0.6, 2.3]);
     // tábuas de pedra nas paredes: frases da lei, sempre com CONFIRMADO
     kit.inscribe({ words: ['condenado', 'ler', 'sentenca', 'conf'], x: W.cx, y: 2.3, z: W.z0 + 0.025, nx: 0, nz: 1, size: 0.3, age: 0.12, seed: 301, plaque: true });
     kit.inscribe({ words: ['escrivao', 'escrever', 'sentenca', 'conf'], x: W.cx, y: 1.5, z: W.z0 + 0.025, nx: 0, nz: 1, size: 0.3, age: 0.12, seed: 303, plaque: true });
     // a tábua do índice: «CONDENADO CRIME ?» (nem a Casa sabe qual foi o crime)
-    kit.inscribe({ words: ['condenado', 'crime', 'perg'], x: W.cx, y: 2.0, z: W.z1 - 0.025, nx: 0, nz: -1, size: 0.34, age: 0.15, seed: 305, plaque: true });
+    // (mais perto da passagem do Átrio: o canto da parede ficou com o 5º mural e a porta da P2, DESIGN.md §124)
+    kit.inscribe({ words: ['condenado', 'crime', 'perg'], x: -7.6, y: 2.0, z: W.z1 - 0.025, nx: 0, nz: -1, size: 0.34, age: 0.15, seed: 305, plaque: true });
     // murais com figura: ESCREVER, LER, ESCRIVÃO, SENTENÇA (a figura em cima, a palavra embaixo)
     const murals: [string, () => THREE.Texture, number][] = [
       // (dois de cada lado da tocha da ala, a 1,6 m ou mais dela: antes a tocha ficava em cima do mural do Escrivão)
@@ -235,6 +259,17 @@ export function buildBiblioteca(ctx: Ctx): Room {
       m.rotation.y = Math.PI / 2;
       kit.group.add(m);
       kit.inscribe({ words: [word], x: -WX + 0.025, y: 1.6, z, nx: 1, nz: 0, size: 0.32, age: 0.12, seed: 311 + Math.round(z * 3), frame: true });
+    }
+    // ── A P2 · O MURAL SEM NOME (docs/passagens/regras.md §2): o 5º mural da fileira, virando o canto, na parede do fundo da ala. A figura é um
+    // toco de giz deitado, sozinho; embaixo, no lugar do nome, a LACUNA. Ao lado, a porta que espera. Abre escrevendo GIZ na lacuna, com o giz
+    // (que só chega no capítulo 2); guarda a câmara de VER ──
+    {
+      const mz = W.z1 - 0.02;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.56), new THREE.MeshLambertMaterial({ map: drawingTexture('giz'), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+      m.position.set(P2M, 2.4, mz);
+      m.rotation.y = Math.PI;
+      kit.group.add(m);
+      p2Sign = kit.inscribe({ words: [null], x: P2M, y: 1.6, z: W.z1 - 0.025, nx: 0, nz: -1, size: P2SIZE, age: 0.12, seed: 317 });
     }
     // estantes de tábuas (blocos de pedra com riscos), uma de cada lado da passagem (no meio da ala, elas tapavam as placas das paredes do fundo)
     for (const z of [-9.6, -4.4]) {
@@ -667,9 +702,124 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const tmp = new THREE.Vector3();
   void tmp;
 
+  // ══ AS PASSAGENS QUE ESPERAM (DESIGN.md §124) ══
+  // P1 · A LAJE PESADA: o cômodo de pedra no canto da entrada (a frente dele é a parede da promessa); na frente, a placa. Só o dado de Peso
+  // (que o altar do Tribunal dá) afunda a placa; aí a laje desce, e fica aberta. No capítulo 1, nada a afunda (sem legenda: a "Leve demais"
+  // anunciaria o Peso antes do altar). Guarda a câmara de EU.
+  const p1 = makePassagem(kit, ctx, { id: 'p1', x: P1.x, z: P1.z, nx: 1, nz: 0, w: P1.w, h: P1.h, len: P1.len, depth: P1.depth, ceil: P1.ceil, open: 'sink', word: 'eu', drawing: 'eu', page: 'p28' });
+  {
+    // a frente do cômodo (a parede da sala, neste caso): dos dois lados da porta e em cima dela, e a laje do teto (embaixo da passarela)
+    const fx0 = P1.x - 0.3;
+    const zA = P1.z - P1.len / 2 - 0.3;
+    const zB = Math.min(Z1, P1.z + P1.len / 2 + 0.3);
+    const top = P1.ceil + 0.3;
+    const front = kit.brick([1, 1], 0.95, 83);
+    const piece = (z0: number, z1: number, y0: number, y1: number) => {
+      kit.box(0.3, y1 - y0, z1 - z0, front, fx0 + 0.15, (y0 + y1) / 2, (z0 + z1) / 2);
+      boxes.push(mkBox(fx0, y0, z0, P1.x, y1, z1));
+    };
+    piece(zA, P1.z - P1.w / 2, 0, top);
+    piece(P1.z + P1.w / 2, zB, 0, top);
+    piece(P1.z - P1.w / 2, P1.z + P1.w / 2, P1.h, top);
+    rects.push([fx0, zA, P1.x, P1.z - P1.w / 2], [fx0, P1.z + P1.w / 2, P1.x, zB]);
+    kit.box(fx0 + AX + 0.3, 0.16, zB - zA + 0.1, kit.slab, (fx0 + 0.3 - AX) / 2, top + 0.08, (zA + zB) / 2, false); // o teto, com beiral
+    kit.contact(P1.x - 0.9, P1.z, 2.6, 1.6);
+    // a placa (a mesma laje com borda de bronze das placas do jogo)
+    kit.zone('plate', (x, z) => Math.abs(x - P1PLATE.x) < P1PLATE.half && Math.abs(z - P1PLATE.z) < P1PLATE.half);
+    const side = lambert(null, 0x3a3638);
+    kit.box(P1PLATE.half * 2, 0.07, P1PLATE.half * 2, [side, side, lambert(plateTexture()), side, side, side], P1PLATE.x, 0.035, P1PLATE.z);
+    boxes.push(mkBox(P1PLATE.x - P1PLATE.half, 0, P1PLATE.z - P1PLATE.half, P1PLATE.x + P1PLATE.half, 0.07, P1PLATE.z + P1PLATE.half));
+  }
+  boxes.push(...p1.boxes);
+  interactables.push(...p1.interactables);
+  const onP1Plate = () => {
+    const p = ctx.die.pos;
+    return Math.abs(p.x - P1PLATE.x) < P1PLATE.half + 0.05 && Math.abs(p.z - P1PLATE.z) < P1PLATE.half + 0.05 && p.y < 0.6;
+  };
+  // P2 · O MURAL SEM NOME: a porta ao lado do 5º mural; a câmara atrás da parede do fundo da ala. Abre escrevendo GIZ na lacuna do mural.
+  const p2 = makePassagem(kit, ctx, { id: 'p2', x: P2X, z: WINGS.pedras[1], nx: 0, nz: -1, w: 1.2, h: 2.3, len: 1.8, depth: 1.6, ceil: 2.9, open: 'slide', word: 'ver', drawing: 'ver', page: HER_PAGES.some((pg) => pg.id === 'p29') ? 'p29' : undefined }); // (a folha só quando o cap. 2 a puser no caderno: herpages.ts)
+  boxes.push(...p2.boxes);
+  interactables.push(...p2.interactables);
+  const p2Gap = p2Sign!.gap!;
+  let p2Read = { id: '', f: 0 };
+  const p2Pause = onChalkPause(ctx, () => {
+    p2Read = readGlyph(gapDots(ctx, p2Gap, P2SIZE, 0, -1));
+    if (p2Read.id === 'giz') p2.open();
+  });
+  // (a câmara da P2 fica fora da caixa da ala: o dado que entra nela não pode ser empurrado de volta para o Átrio)
+  const inP2 = (x: number, z: number) => z > WINGS.pedras[1] - 0.05 && z < WINGS.pedras[1] + 2.0 && x > P2X - 1.2 && x < P2X + 1.2;
+  // P3 · O FUNIL PARADO (docs/passagens/regras.md §3): no corredor de ENTRADA da Biblioteca (o trecho reto, parede oeste), fora da sala e longe
+  // da Balança (uma balancinha com pedras numeradas logo antes daquele puzzle confundiria). A promessa: a pedra lavrada das passagens; a frase
+  // «▢ ▢ PEQUENO CONFIRMADO» com o soquete embaixo; e uma balancinha travada por pinos de ferro, com três pedras presas por grampos no prato da
+  // esquerda (GRANDE «TRÊS», PEQUENO «CINCO», PEQUENO «QUATRO»: nomes, não pesos) e o prato da direita vazio, embaixo de um funil com quatro
+  // pedras pequenas. Abre no cap. 2, depois da s14 (COLOCAR DOIS, acender, o Peso no prato da direita): a regra é do cap. 2 (o funil, a ordem
+  // COLOCAR, o julgamento do travessão) e ainda não existe; no cap. 1 nada aqui reage (o soquete aceita o dado, a frase não acende, sem castigo).
+  // O corredor (connector.ts) não desenha a parede no vão e não põe enfeite em volta (Room.wallCuts).
+  const P3X = -0.95; // a face da parede oeste do corredor (o corredor corre no eixo x = 0 da sala, de Z1 para +z)
+  const P3Z = Z1 + 4.8;
+  const wallCuts: NonNullable<Room['wallCuts']> = [];
+  let p3: ReturnType<typeof makePassagem> | null = null;
+  if (PLANTA_ON) {
+    p3 = makePassagem(kit, ctx, { id: 'p3', x: P3X, z: P3Z, nx: 1, nz: 0, w: 1.2, h: 2.2, len: 1.8, depth: 1.4, ceil: 2.7, open: 'slide', word: 'contar', drawing: 'contar', page: HER_PAGES.some((pg) => pg.id === 'p30') ? 'p30' : undefined });
+    // a frase, à direita da parede lavrada (de quem olha), e o soquete embaixo
+    const PZ = Z1 + 3.0;
+    kit.inscribe({ words: [null, null, 'pequeno', 'confirmado'], x: P3X + 0.025, y: 1.65, z: PZ, nx: 1, nz: 0, size: 0.3, age: 0.2, seed: 737 });
+    kit.box(0.26, 0.06, 0.34, kit.slab, P3X + 0.13, 1.08, PZ, false);
+    kit.box(0.2, 0.025, 0.26, lambert(null, 0x24222a), P3X + 0.13, 1.115, PZ, false); // (a cova do soquete)
+    // a balancinha travada, à esquerda, numa prateleira de pedra sobre mísula
+    const BZ = Z1 + 6.4;
+    const bronze = lambert(null, 0x5a4630);
+    const iron = lambert(null, 0x34343c);
+    const sx = P3X + 0.24;
+    kit.box(0.5, 0.1, 1.3, kit.slab, P3X + 0.25, 0.9, BZ, false);
+    kit.box(0.3, 0.25, 0.3, kit.stone, P3X + 0.15, 0.72, BZ, false);
+    kit.box(0.05, 0.5, 0.05, bronze, sx, 1.2, BZ, false); // o poste
+    kit.box(0.05, 0.05, 1.0, bronze, sx, 1.45, BZ, false); // o travessão
+    kit.box(0.04, 0.12, 0.03, bronze, sx, 1.53, BZ, false); // o fiel, parado no meio
+    for (const dz of [-0.45, 0.45]) {
+      const pz = BZ + dz;
+      for (const k of [-1, 1]) kit.box(0.012, 0.36, 0.012, iron, sx + k * 0.08, 1.27, pz, false); // as correntinhas
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.03, 14), bronze);
+      plate.position.set(sx, 1.08, pz);
+      kit.group.add(plate);
+      kit.box(0.03, 0.13, 0.03, iron, sx, 1.01, pz, false); // o PINO que trava o prato na prateleira
+    }
+    kit.box(0.14, 0.02, 0.02, iron, sx, 1.36, BZ, false); // o pino que trava o travessão no poste
+    // as três pedras do prato da ESQUERDA (de quem olha: +z), presas por grampos, com o NOME talhado na face da frente
+    const glyphTex = (id: string) => canvasTex(48, 48, (g) => carveGlyph(g, id, 24, 24, 34));
+    const stones: [number, number, number, string][] = [[0.03, -0.06, 0.19, 'n3'], [0.06, 0.11, 0.12, 'n5'], [-0.09, 0.06, 0.11, 'n4']];
+    stones.forEach(([dx, dz, sz, id]) => {
+      const x = sx + dx;
+      const z = BZ + 0.45 + dz;
+      const y = 1.095 + sz / 2;
+      kit.box(sz, sz, sz, kit.stone, x, y, z, false);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(sz * 0.9, sz * 0.9), new THREE.MeshLambertMaterial({ map: glyphTex(id), transparent: true, alphaTest: 0.05 }));
+      m.position.set(x + sz / 2 + 0.003, y, z);
+      m.rotation.y = Math.PI / 2;
+      kit.group.add(m);
+      kit.box(sz + 0.02, 0.015, 0.02, iron, x, y + sz / 2 + 0.006, z, false); // o grampo
+    });
+    // o FUNIL, preso na parede em cima do prato da direita, com quatro pedras pequenas paradas na boca
+    const fz = BZ - 0.45;
+    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.025, 0.17, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x3e3428, side: THREE.DoubleSide }));
+    funnel.position.set(sx, 1.62, fz);
+    kit.group.add(funnel);
+    kit.box(0.24, 0.03, 0.03, iron, P3X + 0.12, 1.68, fz, false); // o braço que o prende na parede
+    for (let i = 0; i < 4; i++) {
+      const g = new THREE.Mesh(new THREE.DodecahedronGeometry(0.03, 0), kit.stone);
+      g.position.set(sx + [-0.035, 0.03, 0.0, 0.04][i], 1.71 + (i === 2 ? 0.035 : 0), fz + [0.03, 0.035, -0.015, -0.035][i]);
+      g.rotation.set(i, i * 2, i * 0.5);
+      kit.group.add(g);
+    }
+    // uma tocha acesa na parede da frente (o trecho fica sem as do corredor, que se afastam do vão)
+    kit.torch(-P3X, 1.62, Z1 + 5.7, -1, 0, 2.3);
+    wallCuts.push({ x: P3X, z: P3Z, w: 1.2, h: 2.2, clear: 2.4, solid: [[P3X, BZ - 0.68, P3X + 0.52, BZ + 0.68]] });
+  }
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__passagens = { p1: () => p1.isOpen(), p2: () => p2.isOpen(), open: (k: 1 | 2) => (k === 1 ? p1 : p2).open(), read: () => p2Read, dbg: () => ({ st: ctx.die.state, f: ctx.die.face, p: [ctx.die.pos.x, ctx.die.pos.y, ctx.die.pos.z], on: onP1Plate(), op: p1.opening() }), gap: () => [p2Gap.position.x, p2Gap.position.y, p2Gap.position.z] };
   const floorOf = () => 0;
   return {
     skyHoles: SKY,
+    wallCuts,
     name: 'A Biblioteca',
     subtitle: Tr('O Arquivo das Sentenças.', 'The Archive of Sentences.', 'El Archivo de las Sentencias.'),
     group: kit.group,
@@ -688,9 +838,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes],
     bonus: () => C.bonus() || paperGem || aulaGem,
     rects() {
-      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true)];
+      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...p1.rects(), ...p2.rects()];
     },
     clampDie(p, vel, e, R) {
+      if (inP2(p.x, p.z)) return; // (dentro da câmara da P2: as paredes dela seguram o dado)
       const w = inWing(p.x, p.z);
       const top = w ? WH : H;
       if (p.y > top - R) {
@@ -737,6 +888,15 @@ export function buildBiblioteca(ctx: Ctx): Room {
       kit.tick(dt, t);
       gate.tick();
       C.update(dt, t);
+      // as passagens: a placa da P1 (só o Peso parado nela) e a lacuna da P2 (lida quando o jogador para de riscar)
+      p1.update(dt, t);
+      p2.update(dt, t);
+      p3?.update(dt, t);
+      if (!p1.isOpen() && !p1.opening() && ctx.die.state === 'rest' && ctx.die.face === 2 && onP1Plate()) {
+        ctx.sfx('plate');
+        p1.open();
+      }
+      if (!p2.isOpen() && !p2.opening()) p2Pause(dt);
       paperNiche.update(dt, t);
       aulaNiche.update(dt, t);
       // ── os livros que mentem ──

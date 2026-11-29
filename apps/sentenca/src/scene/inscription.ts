@@ -48,7 +48,8 @@ export interface Inscription {
   hidden: boolean; // ainda não foi escrita
   chalk?: boolean; // escrita A GIZ (os boatos da Galeria), não talhada: a cópia do caderno diz isso (DESIGN.md §101)
   autos?: boolean; // o TÍTULO DOS AUTOS de uma sala (story/autos.ts): lido, vai para o mapa do caderno, pequeno dentro da sala
-  gap?: THREE.Mesh; // a lacuna (superfície de giz), se houver
+  gap?: THREE.Mesh; // a lacuna (superfície de giz), se houver (a última, se houver mais de uma)
+  gaps?: THREE.Mesh[]; // todas as lacunas, na ordem da frase (as passagens que esperam: «▢ ▢ PEQUENO CONFIRMADO»)
   setReveal(i: number, v: number): void; // v 0..1 do painel i
   extras: THREE.MeshLambertMaterial[]; // molduras (acompanham o brilho)
   setGlow(v: number): void; // brilho da cal (cresce conforme o jogador aprende)
@@ -234,6 +235,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
   const panels: InscriptionPanel[] = [];
   let cursor = -total / 2;
   let gap: THREE.Mesh | undefined;
+  const gaps: THREE.Mesh[] = [];
   let leadMat: THREE.MeshLambertMaterial | null = null;
   if (o.lead) {
     const t = tex(leadCanvas());
@@ -272,6 +274,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     group.add(mesh);
     if (!it.id) {
       gap = mesh;
+      gaps.push(mesh);
       surfaces.push(mesh); // dá pra riscar com o giz
       mat.depthWrite = true;
       mat.transparent = false;
@@ -322,6 +325,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     hidden: !!o.hidden,
     chalk: o.chalk || undefined,
     gap,
+    gaps,
     setReveal(i, v) {
       const p = panels[i];
       if (!p || !p.id) return;

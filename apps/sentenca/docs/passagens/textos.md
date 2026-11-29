@@ -1,6 +1,7 @@
 # As passagens que esperam · os textos (proposta do `narrador`, para o Pedro aprovar)
 
-> **Nada daqui está no jogo** e nada mudou em `HISTORIA.md`, `LINGUA.md`, no léxico ou em `src/`. As regras, os lugares e a prova são do
+> **O Pedro aprovou as passagens (29/11). A decisão final está na seção 6, "Decidido para o jogo"**; as seções 0 a 5 ficam como registro da
+> proposta. As quatro folhas já estão no código (`HER_PASSAGENS` em `src/story/herpages.ts`, fora do caderno até as passagens abrirem). As regras, os lugares e a prova são do
 > `enigmista` (`regras.md`); a cara, a planta e a parede que abre são do `cenógrafo` (`arte.md`). Aqui: as palavras das câmaras e os desenhos
 > pedidos, as folhas dela a mais (nos três idiomas) e as frases talhadas que as passagens precisam. Onde depende de outro agente:
 > **[enigmista]**, **[cenógrafo]**, **[motor]**. Decisões do Pedro: **[DECIDIR]**, juntas no fim.
@@ -286,3 +287,140 @@ a p28 passam para uma promessa vista no capítulo 2, que abre no 3.
 7. **L1 `ABRIR ▢ CONFIRMADO` com PORTA**: o jogador já sabe a resposta no cap. 1 e não tem com que escrever. Fica, ou prefere uma lacuna que
    ele ainda não saiba responder no cap. 1?
 8. **Silêncio total nas passagens**: nenhum pensamento ao achar a parede, ao abri-la ou ao entrar na câmara.
+
+---
+
+## 6. Decidido para o jogo (narrador, 29/11, depois do "pode pôr" do Pedro)
+
+> O Pedro: "A gente só tem que pensar o que vai colocar atrás das portas. Se você quiser adicionar mais folhas, mais textos, qualquer outra
+> coisa. Tem que ter um sentido." As regras de cada porta são as do `regras.md` (P1 a P4), sem mudança nenhuma. Aqui: o que fica atrás delas
+> e por quê.
+
+### 6.1 O sentido (só dos autores; o jogo nunca diz)
+**As quatro câmaras são as palavras de quem conta o que viu: EU, VER, CONTAR, ALGUÉM.**
+- **Quem as fez:** a Casa mais antiga, do tempo em que os Contáveis ainda julgavam lançando (por isso a pedra lavrada sem argamassa, "outra mão,
+  outra época", `arte.md` §2). No tribunal deles uma testemunha dizia o que viu («EU VER ALGUÉM ...»), contava, e o dado confirmava ou não
+  (`HISTORIA.md` B1: dizer era fazer; a frase só valia confirmada pelo dado). As câmaras guardavam, ao lado do caminho do acusado, as palavras da
+  testemunha.
+- **Por que esperam:** o boato de origem, «ALGUÉM ACENDER CASA», não tinha testemunha: tinha ALGUÉM e não tinha EU VER. O Juiz perguntou em vez de
+  lançar, a Casa trocou ALGUÉM por VOCÊ (B2) e desde então nenhuma testemunha veio. As câmaras ficaram esperando uma testemunha que nunca chegou.
+  Ninguém as trancou: abrem, como tudo na Casa, com o que se aprende depois.
+- **Ela passou por todas** (nas duas passagens) e deixou uma folha em cada, num banco de pedra: ela escrevia por onde passava. As quatro folhas
+  fazem um arco pequeno: passa onze vezes sem entender por que a parede não deixa (p28); escreve a palavra que faltava e queria que a sentença
+  dela também tivesse uma (p29); entende tarde uma frase e tem medo de reler as outras (p30); junta as palavras das câmaras e quase consegue
+  contar o que aconteceu, só falta lembrar (p31). Ela acerta e erra ao mesmo tempo: as palavras servem para contar; o que falta não é a memória
+  dela, é que houvesse o que lembrar (B9: ninguém acendeu a Casa antes do boato). Isso fica sem dizer.
+- **O que paga na história:** o capítulo 3 é o das testemunhas ("quem viu só repete", F3) e a primeira mentira do dado é um testemunho falso,
+  «EU VER VOCÊ ACENDER CONFIRMADO», feito justamente com estas palavras (o boato querendo virar verdade, B7). Quem abriu as câmaras lê a mentira
+  inteira. ALGUÉM, aberta na porta que ensina o ZERO, dá NINGUÉM (`alguem` + `n0`) e QUEM (`alguem` + `perg`), e prepara a linha 4 e a pedra de
+  origem do capítulo 4. Nenhuma câmara ensina marca nem verbo de final (§3.0).
+
+### 6.2 A 4ª palavra: ALGUÉM
+Fica **ALGUÉM**, com o enigmista. Três razões: (1) com o ZERO que a P4 acabou de pedir, o jogador lê NINGUÉM e QUEM, duas palavras de história
+de uma vez; (2) é a palavra do boato de origem e da linha 4, e fecha o sentido das quatro (a testemunha precisa dizer de quem); (3) CONDENADO
+abriria cedo a primeira frase do dado, que a bíblia guarda para o fim (A6), e FOGO não tem lugar no sentido (FOGO continua precisando de um achado
+no caminho, ver 6.6).
+
+### 6.3 A tabela
+
+| passagem | abre | palavra da câmara | o desenho (160 × 100, o vulto e o talho de `achados.ts`) | folha (no banco) | o sentido |
+|---|---|---|---|---|---|
+| **P1** A Laje Pesada (Biblioteca, Átrio) | cap. 2, s9 (Peso na placa) | **EU** (`eu`) | dois vultos frente a frente; o da esquerda fala com a mão no próprio peito, o da direita ouve | **p28** "Passei por aqui onze vezes." | quem conta: alguém falando de si |
+| **P2** O Mural sem Nome (Ala das Pedras) | cap. 2, s9 (GIZ a giz) | **VER** (`ver`) | o vulto olha um braseiro aceso; o outro, também aceso, atrás dele, não recebe o olhar (já feito em `passagemEstilo.ts`) | **p29** "Faltava uma palavra na pedra." | o que se viu |
+| **P3** O Funil Parado (corredor junto da Biblioteca) | cap. 2, depois da s14 (COLOCAR DOIS) | **CONTAR** (`contar`) | quatro mãos erguidas, com um, dois, três e quatro dedos, e embaixo de cada uma tantas pedras soltas | **p30** "Esta frase estava aqui no primeiro dia." | contar (e, em pt e es, narrar) |
+| **P4** A Porta dos Seis (Escadaria, patamar alto) | cap. 3, depois do Contador (UM ZERO) | **ALGUÉM** (`alguem`) | uma pequena multidão apagada (só o sulco) e um só vulto dela talhado com cal, igual aos outros | **p31** "Juntei as palavras destas salas escondidas." | de quem: um qualquer, sem rosto e sem nome |
+
+### 6.4 Os desenhos, para o cenógrafo (o que vale para todos e cada um)
+**Para todos:** a laje lisa de pedra lavrada no fundo da câmara; **o glifo em cima, sem moldura** (corrijo o §1.0: moldura talhada é a marca de
+CONFIRMADO; vale a regra de `achados.ts` e do `arte.md` §4); **o desenho logo abaixo**, 160 × 100, o mesmo `vulto` (escala 1 = 38 px) e o mesmo
+`carve` (sulco escuro deslocado 1 px, cal marfim mais apagada que a escrita); uma linha de chão de (10, 92) a (150, 92). Nunca no desenho:
+escrita (nem glifo, ao contrário do CRIME, que tem o BOATO: aqui o glifo já está em cima), pontos soltos em fileira ou grade, molduras em volta
+de coisas, vulto de capuz, caderno, chave, rosto, riscos de cinco, e nenhum conjunto de exatamente seis de qualquer coisa. Ao lado do desenho, um
+banco de pedra baixo com a folha dela em cima (o nicho de segredo de sempre, `makeGemNiche` com o id da folha, ou o banco do `arte.md` §4).
+
+**EU** (P1). Dois vultos de escala 1,6, os pés na linha do chão: um em x = 56, outro em x = 108, de frente um para o outro.
+- O da esquerda **fala de si**: o braço sai do ombro, dobra no cotovelo (uns 8 px para a frente e 7 para baixo, na escala) e volta, **a mão
+  espalmada no próprio peito** (um traço curto deitado logo abaixo do ombro, colado no corpo). Da boca, **a fala** (`fala(...)` de `achados.ts`,
+  os três traços em leque) **para a direita**, para o outro.
+- O da direita **ouve**: o mesmo vulto, de frente para o primeiro, os braços caídos ao lado do corpo, sem fala.
+- Como se lê: o glifo é da família dos seres; a figura é quem diz, falando de si (a mão no peito). Separa EU de DIZER (a estela dos Banhos, sem a
+  mão no peito) e de VOCÊ (as pegadas do Museu).
+
+**VER** (P2). Confirmo o que está em `passagemEstilo.ts` (`camaraVer`): o vulto de perfil com o olho, os três traços que nascem juntos no olho e se
+abrem no braseiro aceso da frente; atrás das costas dele, outro braseiro aceso, sem traço nenhum. Os dois acesos, um só olhado: é o olhar, não a
+luz.
+
+**CONTAR** (P3). **Quatro momentos**, da esquerda para a direita, centrados em x = 24, 62, 100 e 138, sem divisória:
+- em cada um, **uma mão erguida, de palma para quem vê**: a palma como um contorno arredondado de uns 12 × 12 px (topo em y = 34), os dedos
+  erguidos como traços de 10 px saindo do topo (**um, dois, três, quatro**), o polegar dobrado como um traço curto de lado; dedo baixado não
+  aparece. Nunca um punho (a mão fechada é o sonho da p13).
+- **embaixo de cada mão, no chão, tantas pedras quantos dedos** (1, 2, 3, 4): contornos irregulares de 5 a 7 pontos, de tamanhos diferentes
+  (7 a 11 px), encostados na linha do chão e uns nos outros, nunca em fila reta, nunca redondos como pontos de dado, nunca quadrados.
+- Por que quatro e não três: um, dois e três somam seis pedras, e nenhum conjunto de seis entra num desenho (o seis é o número dela, B5); com
+  quatro, dez.
+- Como se lê: cada número sozinho o jogador já lê; o que ele não tem é a passagem de um para o outro. A fila que cresce é o contar.
+
+**ALGUÉM** (P4). **Uma pequena multidão e, dentro dela, um.**
+- Três fileiras desencontradas de vultos, todos de braços caídos, iguais: **a de trás** em escala 0,8 com os pés em y = 72, **a do meio** em
+  escala 1 com os pés em y = 82, **a da frente** em escala 1,25 com os pés na linha do chão; espaçamentos irregulares, os de trás meio
+  encobertos pelos da frente (só cabeça e ombros), umas dez a doze figuras no todo, de modo que **não dê para contar** e que nenhuma fileira tenha
+  cinco ou seis figuras inteiras.
+- **Todos só no sulco, sem cal** (como a rachadura da tábua mais velha em `achados.ts`), apagados; se o sulco sozinho não se ler no jogo, todos
+  com traço de 1 px.
+- **Um só**, na fileira do meio, fora do centro do desenho (em x ≈ 100), nem o maior nem o da frente, **talhado com a cal** como todo vulto da
+  série (ou com traço de 2 px). **Nada o distingue além disso**: sem rosto, sem capuz, sem caderno, sem chave, sem fala, sem apontar, sem
+  ninguém apontando para ele.
+- Como se lê: o glifo é um ser com um ponto (um ser, um); a figura é um, qualquer um, entre muitos. Separa ALGUÉM de VOCÊ (as pegadas) e de EU
+  (a mão no peito). Que esse "um qualquer" seja exatamente o que a Casa troca por VOCÊ é coisa dos autores.
+
+### 6.5 As folhas (no código: `HER_PASSAGENS`, `src/story/herpages.ts`)
+Ids `p28`, `p29`, `p30`, `p31` (a forma `p` + número de `isPage`). As do capítulo 3 passam a começar em `p32`.
+
+| id | pt | en | es | linhas pt / en / es (máx. 13) |
+|---|---|---|---|---|
+| p28 | Passei por aqui onze vezes. Contei. / Na décima segunda, a parede deixou. Não sei o que eu tinha de diferente. | I came past here eleven times. I counted. / On the twelfth, the wall let me in. I don't know what was different about me. | Pasé por aquí once veces. Las conté. / A la duodécima, la pared me dejó. No sé qué tenía yo de distinto. | 10 / 10 / 9 |
+| p29 | Faltava uma palavra na pedra. Escrevi a que eu achava, e a parede abriu. / Queria que a minha fosse assim. | A word was missing from the stone. I wrote the one I thought, and the wall opened. / I wish mine were like that. | Faltaba una palabra en la piedra. Escribí la que creía, y la pared se abrió. / Ojalá la mía fuera así. | 9 / 9 / 9 |
+| p30 | Esta frase estava aqui no primeiro dia. Faltavam duas palavras. Uma eu não conhecia. / Hoje conheço. Agora tenho medo de reler as outras. | This sentence was here on my first day. Two words were missing. One I didn't know. / Today I do. Now I'm afraid to reread the others. | Esta frase estaba aquí el primer día. Faltaban dos palabras. Una no la conocía. / Hoy la conozco. Ahora me da miedo releer las otras. | 11 / 11 / 11 |
+| p31 | Juntei as palavras destas salas escondidas. / Quase dá para contar o que aconteceu. / Só falta eu lembrar. | I put together the words from these hidden rooms. / I can almost tell what happened. / I just need to remember. | Junté las palabras de estas salas escondidas. / Casi puedo contar lo que pasó. / Solo me falta acordarme. | 11 / 11 / 11 |
+
+- **p30 mudou** em relação ao §2.2: a frase da P3 tem duas casas, uma é um número (que ela sabia) e a outra é COLOCAR (que não sabia), e a folha diz
+  exatamente isso. A folha está dentro da câmara, então só se lê depois de abrir: não ensina a resposta.
+- **p31 é nova:** é a folha que dá às quatro o sentido, na voz dela, como palpite. "Contar" é contar e narrar em português e espanhol; "tell" em
+  inglês também já foi contar.
+- **[TRAD]** como no §2.2; na p30 em inglês "Today I do" responde ao "One I didn't know" sem repetir o verbo.
+
+**O caderno e a contagem.** As quatro ficam **fora de `HER_PAGES`** por enquanto: o capítulo 1 não abre nenhuma das paredes, e uma folha na lista
+vira um buraco no caderno e entra no "n / total" do índice (`pages.ts`). Quando as passagens puderem abrir, entram em `HER_PAGES` **no lugar do
+caminho em que abrem** (ela as escreveu ao abrir): p28 e p29 depois da p22 (cap. 2, s9, o Museu), p30 entre a p25 e a p26, p31 entre as folhas do
+cap. 3, depois do Contador. **Atenção [motor]/[cenógrafo]:** nenhum nicho pode entregar estes ids antes de eles estarem em `HER_PAGES` (o índice
+contaria uma folha a mais que o total, e o caderno não acharia a folha nova para abrir nela). Esta é a minha recomendação para o [DECIDIR] 5
+acima (a outra opção, pô-las entre as folhas do cap. 1, deixaria quatro buracos que não se enchem no capítulo 1).
+
+**O orçamento.** p28, p29 e p30 são **a mais** (o cap. 2 passa a ter 12 folhas para achar: as 9 dele e as 3 das passagens); a p31 é **uma das 5
+em segredo do cap. 3** (como no `regras.md`). Total: **49** folhas, mais o relato e a nota. Continuam rareando: 18, 12, 7, 6, 4, 2.
+
+**Silêncio nas passagens:** nenhum pensamento ao achar, abrir ou entrar (o [DECIDIR] 8 acima fica como proposto). Só o que o motor já faz com
+toda folha achada. Opcional **[motor]**: o dado diz a palavra num balão na 1ª vez que a mira para no glifo (o gancho do VOCÊ das pegadas); na
+câmara de EU, o dado dizendo EU de si mesmo.
+
+### 6.6 A força (para a tabela E3 do `HISTORIA.md`, já registrada lá)
+
+| cap. | onde | o quê | força |
+|---|---|---|---|
+| 2 e 3 | as quatro câmaras | um glifo e um desenho; nenhum capuz, caderno, chave, rosto, risco de cinco nem conjunto de seis | 0 |
+| 2 | p28, p30 | ela passando e relendo | 0 |
+| 2 | p29 | "Queria que a minha fosse assim.": relida depois da nota, a sentença do jogador é que ficou com a palavra faltando. Antes, não aponta para ninguém | 1 |
+| 3 | p31 (o texto) | ela junta as palavras e não lembra | 0 |
+| 3 | p31 (o lugar) | a folha dela atrás da porta que abre com UM ZERO: só pesa depois do Contador do cap. 6 (`n1 n0` apontando para ela) | 1 |
+
+Se nos testes alguém ligar a p29 ao Escrivão antes da nota, a 2ª linha troca por **"Queria que tudo aqui fosse assim." / "I wish everything here
+were like that." / "Ojalá todo aquí fuera así."** (força 0; perde o vão da sentença, fica a vontade).
+
+### 6.7 O que fica em aberto
+- **[enigmista]** `tools/verify_passagens.mjs` ainda descreve a folha da P4 como "uma das 5 em segredo do cap. 3" sem id e imprime o total
+  "46 → 49": dar a ela o id `p31` e conferir o total 49 (é do enigmista; eu não mexo no verificador).
+- **[cenógrafo]** os desenhos de EU, CONTAR e ALGUÉM (6.4) e o banco com a folha em cada câmara; conferir no jogo se a multidão "só no sulco" se
+  lê (senão, traço de 1 px).
+- **Achados no caminho (K2), que as câmaras não substituem por serem opcionais:** VER antes da cap. 3 s12; ALGUÉM antes da linha 4 (cap. 4);
+  CONTAR antes do Contador, se alguma linha ou título precisar; FOGO (título do Fio de Fogo e linha 5) continua sem achado nenhum.
+- **[DECIDIR] do Pedro, se quiser mudar:** a ordem no caderno (6.5, recomendação acima) e a troca da p29 (6.6).

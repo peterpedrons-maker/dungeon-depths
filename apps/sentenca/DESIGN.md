@@ -3098,3 +3098,36 @@ um sorteio fixo por corredor, que não mexe no resto do enfeite):
 - Nada disso tem colisão nem fica no caminho; nenhuma sala, puzzle, frase ou tocha de sala mudou.
 - Ficou para depois (pergunta ao Pedro): **símbolos nas paredes**. Glifos de verdade são língua (vão para o caderno, ensinam palavras): o texto
   seria do narrador e o peso no ensino, do enigmista. Sem língua, dá para pôr relevos de figura, nichos com velas e mais desenhos a giz.
+
+## 124. As passagens que esperam, no jogo (pedido do Pedro; cenógrafo, com o enigmista e o narrador)
+O Pedro aprovou as passagens (`docs/passagens/`) e pediu: "Pode colocar elas no jogo", e que o que fica atrás das portas "tenha um sentido".
+São quatro paredes de **pedra lavrada sem argamassa** (outra mão, outra época), com um **fio de luz fria nas juntas** e **poeira saindo
+delas**, que só abrem voltando com uma ferramenta ou uma palavra que ainda não se tinha. Atrás de cada uma, uma **câmara de significado**: uma
+laje com o glifo talhado em cima e, logo abaixo, o desenho no estilo dos achados do capítulo 2, mais uma **folha dela** num nicho na parede do
+lado. As quatro palavras são as de quem conta o que viu: **EU, VER, CONTAR, ALGUÉM** (o sentido é só dos autores, `textos.md` §6.1).
+- **A peça comum** (`src/scene/passagem.ts`, `makePassagem`): o selo 3 × 5 com a verga, as juntas acesas, o sopro, a câmara com a fresta de luz e
+  o nicho da folha, a parede que **afunda** ou **corre de lado** (2,2 s, o chão tremendo, o som do segredo). Aberta, fica aberta: é salva como
+  marco (`progress`: `p1` a `p4`). Toda peça sólida entra nas superfícies da sala (sem isso, o dado posicionado atravessava o selo). A câmara pode
+  ficar no alto (`y`: a P4 está a 9 m). A luz da folha é mais fraca que a dos nichos de segredo (`makeGemNiche(..., glow)`): numa câmara de 1,8 m,
+  a luz cheia estourava o desenho.
+- **A chave a giz** (`readGlyph`): a Casa lê a lacuna 0,8 s depois do último traço e compara o giz com **todos** os glifos de um símbolo (sem
+  isso, SALA, CASA, LIVRO e CHAVE passavam por PORTA). UM (um ponto cheio) e ZERO (um anel no mesmo ponto) davam a mesma nota com a folga de
+  9 px: quando o melhor é um dos dois, decide o **meio vazio** do que foi riscado. No erro o giz fica (o jogador apaga).
+- **P1 · A Laje Pesada** (Biblioteca, Átrio, parede esquerda, num caixote de alvenaria embaixo da passarela): o **dado de Peso parado na placa**
+  da frente; o Fogo não afunda. Câmara de **EU** (dois vultos; o da esquerda fala com a mão no peito). Como o Peso chega no altar do Tribunal e a
+  volta fica livre, **a P1 já abre no fim do capítulo 1**: por isso a **p28** entrou no caderno (`HER_PAGES`, depois da p18).
+- **P2 · O Mural sem Nome** (Ala das Pedras): o 5º mural, um toco de giz desenhado, e a lacuna embaixo na parede fixa; escrever **GIZ** a giz
+  abre a porta ao lado, que corre. Câmara de **VER** (o olhar vai a um braseiro, não ao outro).
+- **P3 · O Funil Parado** (o corredor de **entrada** da Biblioteca, vindo do Pano, parede oeste; não o corredor da Balança, porque uma balancinha
+  com pedras numeradas logo antes daquele puzzle confundiria): a frase «▢ ▢ PEQUENO CONFIRMADO» com o soquete embaixo e uma balancinha
+  travada por pinos (três pedras com nomes presas por grampos à esquerda, o prato da direita vazio sob um funil com quatro pedras). **Só a
+  promessa**: a regra (COLOCAR, o funil, o julgamento com o Peso) é do capítulo 2; no capítulo 1 nada reage. Câmara de **CONTAR** (quatro mãos
+  com um a quatro dedos e as pedras embaixo). No motor: `Room.wallCuts` abre o vão na parede do corredor (`connector.ts`; a colisão fica) e o
+  corredor não põe arco, tocha, mancha nem desenho em volta; a sala põe uma tocha na parede da frente.
+- **P4 · A Porta dos Seis** (Escadaria): a portinha dos seis pontos de bronze foi do canto do patamar alto para a **galeria** do patamar alto, na
+  mesma parede, porque ali cabe a câmara e as duas lacunas ficam na parede fixa. A Casa lê as duas casas como um número de dois algarismos de
+  seis em seis e **acende um ponto a cada 0,4 s**: seis abre; mais de seis, os seis piscam; menos, apagam. **UM ZERO** abre (só o Contador do
+  capítulo 3 ensina o ZERO). Câmara de **ALGUÉM** (uma multidão só no sulco e um só vulto em cal).
+- **As folhas** p29, p30 e p31 só aparecem na câmara quando o capítulo delas as puser no caderno (o índice contaria uma folha que não existe).
+- **O que abre hoje:** só a P1 (o giz e o ZERO ainda não chegam). Para testar: `?giz=1` (só em desenvolvimento) liga o giz; `__passagens` e
+  `__p4` no console abrem e leem.

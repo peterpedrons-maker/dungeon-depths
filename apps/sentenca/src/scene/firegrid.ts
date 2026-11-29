@@ -672,7 +672,8 @@ export function makeRiser(kit: Kit, ctx: Ctx, x: number, z: number, scale = 1, b
 // `prize`: o id de uma GEMA (story/gems.ts: vai para o fundo do caderno com a cena da gema, DESIGN.md §69) ou de uma FOLHA ARRANCADA do caderno
 // dela ('p1', 'p2'... em story/herpages.ts), que volta para o caderno. Se o jogador já pegou, o nicho abre vazio.
 export const isPage = (id: string) => /^p\d+$/.test(id);
-export function makeGemNiche(kit: Kit, ctx: Ctx, x: number, y: number, z: number, nx: number, nz: number, onTake: (() => void) | undefined, prize: string) {
+// `glow`: a força da luz do segredo (1; menos num lugar pequeno, como a câmara das passagens, onde a luz cheia estoura a parede em frente)
+export function makeGemNiche(kit: Kit, ctx: Ctx, x: number, y: number, z: number, nx: number, nz: number, onTake: (() => void) | undefined, prize: string, glow = 1) {
   const page = isPage(prize) ? prize : undefined;
   const g = new THREE.Group();
   g.position.set(x, y, z);
@@ -749,7 +750,7 @@ export function makeGemNiche(kit: Kit, ctx: Ctx, x: number, y: number, z: number
       slab.visible = open < 0.99;
       gem.rotation.y = page ? Math.sin(t * 0.8) * 0.3 : t * 1.4;
       gem.position.y = -0.05 + Math.sin(t * 2) * 0.03;
-      if (!taken) light.intensity = open * (8 + 2 * Math.sin(t * 3));
+      if (!taken) light.intensity = open * glow * (8 + 2 * Math.sin(t * 3));
     },
     // a gema fica com o jogador; a laje só volta a fechar se ela não foi pega
     reset() {

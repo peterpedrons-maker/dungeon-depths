@@ -165,6 +165,10 @@ export interface Room {
   mapRects?: Rect[];
   // os furos redondos de luz no teto desta sala (x, z da sala; DESIGN.md §73, passo 4): o mapa do caderno marca cada um
   skyHoles?: [number, number][];
+  // VÃOS nos corredores de ligação (as passagens que esperam, docs/passagens/: a P3 fica no corredor de entrada da Biblioteca): o ponto da face
+  // da parede do corredor (coordenadas da sala), a largura e a altura do vão (o corredor não desenha a parede ali; a colisão fica) e o raio em
+  // volta em que o corredor não põe arco, tocha, janela, mancha nem desenho a giz
+  wallCuts?: { x: number; z: number; w: number; h: number; clear: number; solid?: Rect[] }[]; // (`solid`: o que sai da parede para o corredor)
   start: THREE.Vector3; // pés do jogador (ponto de reinício da sala)
   startYaw: number;
   fog: { color: string; near: number; far: number };

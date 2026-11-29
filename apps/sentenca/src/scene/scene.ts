@@ -1223,7 +1223,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // o jogador começa SEM NADA nas mãos: o dado e o giz são achados (progresso salvo)
   let hasDie = progress.has('dado');
   // o GIZ só existe a partir do capítulo 2 (DIRECAO_DE_ARTE.md §4.9): no capítulo 1 ele não aparece nem em saves antigos; só na sala de teste
-  const CHALK_OK = LAB || VIT === 'passagem'; // (o giz: só na sala de teste e na sala de exemplo das passagens, que se abrem escrevendo)
+  const CHALK_OK = LAB || VIT === 'passagem' || (import.meta.env.DEV && new URLSearchParams(location.search).get('giz') === '1'); // (o giz: só na sala de teste e na sala de exemplo das passagens, que se abrem escrevendo)
   let hasChalk = CHALK_OK && progress.has('giz');
 
   let camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number } = null;
@@ -2016,6 +2016,11 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         portals.push({ a: i, b: i + 1, box });
       }
       // uma PONTE (plan.ts): o caminho passa pelos pontos dela (pela passarela da Biblioteca) antes de seguir até a entrada
+      // os vãos das passagens que esperam nas paredes deste corredor (Room.wallCuts das duas salas, no mundo)
+      const cuts = [[a, pa], [b, pb]].flatMap(([r, pl]) => ((r as Room).wallCuts ?? []).map((c) => {
+        const [x, z] = (pl as Place).xz(c.x, c.z);
+        return { ...c, x, z, solid: (c.solid ?? []).map((r) => (pl as Place).rectToWorld(r)) };
+      }));
       const pn = PONTES.find((p) => p.de === bare(a.name));
       if (pn && p0) {
         const via: XZ[] = pn.via.map(([x, z]) => [x - p0.x, z - p0.z]);
@@ -2029,7 +2034,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         // os trechos abertos: entre os pontos `aberto` da ponte
         const open = pts.slice(0, -1).map((p, k) => pn.aberto.some(([u, w]) => Math.hypot(p[0] - via[u][0], p[1] - via[u][1]) < 0.05 && Math.hypot(pts[k + 1][0] - via[w][0], pts[k + 1][1] - via[w][1]) < 0.05));
         const see = pn.ver.map((nm) => rooms.findIndex((r) => bare(r.name) === nm)).filter((k) => k >= 0);
-        const c = buildConnector(i, i + 1, pts, pa.pos.y + (a.exitDy ?? 0), a.theme ?? 'crypt', { open, openW: pn.largura, see });
+        const c = buildConnector(i, i + 1, pts, pa.pos.y + (a.exitDy ?? 0), a.theme ?? 'crypt', { open, openW: pn.largura, see, cuts });
         applyShadowFlags(c.group);
         scene.add(c.group);
         connectors.push(c);
@@ -2039,7 +2044,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       }
       if (Math.hypot(end[0] - ent[0], end[1] - ent[1]) < 0.05) continue;
       const pts: XZ[] = route(end, [Math.round(da.x), Math.round(da.z)], ent, [Math.round(db.x), Math.round(db.z)]);
-      const c = buildConnector(i, i + 1, pts, pa.pos.y + (a.exitDy ?? 0), a.theme ?? 'crypt');
+      const c = buildConnector(i, i + 1, pts, pa.pos.y + (a.exitDy ?? 0), a.theme ?? 'crypt', { cuts });
       applyShadowFlags(c.group);
       scene.add(c.group);
       connectors.push(c);

@@ -15,6 +15,9 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
 import { bat } from '../critters';
 import { mistBank } from '../fx';
+import { gapDots, makePassagem, onChalkPause, readGlyph } from '../passagem';
+import { HER_PAGES } from '../../story/herpages';
+import { progress } from '../../story/progress';
 
 const X0 = -4;
 const X1 = 4;
@@ -28,6 +31,10 @@ const L2 = 6; // patamar da frente
 const L3 = 9; // patamar do alto (a porta)
 const hA = (z: number) => L1 * Math.min(1, Math.max(0, -z / -ZB)); // z de 0 a ZB
 const hB = (z: number) => L1 + (L2 - L1) * Math.min(1, Math.max(0, (z - ZB) / (ZF - ZB))); // de ZB a ZF
+// P4 · a Porta dos Seis: o vão na galeria do patamar alto (parede esquerda)
+const P4Z = -5.0;
+const P4W = 1.0;
+const P4H = 2.0;
 const hC = (z: number) => L2 + (L3 - L2) * Math.min(1, Math.max(0, (ZF - z) / (ZF - ZB))); // de ZF a ZB
 
 // A PLANTA NOVA (DESIGN.md §73, passo 3): a porta sai pela parede ESQUERDA, no alto: uma GALERIA estreita no nível do patamar alto corre ao
@@ -54,6 +61,7 @@ function groundY(x: number, z: number, feet = 0) {
 }
 // o dado: só os lances maciços (A e B) e o chão
 function dieFloor(x: number, z: number) {
+  if (x < X0 && z > P4Z - 1 && z < P4Z + 1) return L3; // (a câmara da P4)
   if (x > SX && z <= 0 && z >= ZB) return hA(z);
   if (x < -SX && z >= ZB && z <= ZF) return hB(z);
   return 0;
@@ -201,7 +209,12 @@ export function buildRespiro4(ctx: Ctx): Room {
   const DSPAN = 1.6;
   if (GAL) {
     // a parede esquerda em volta da peça da porta (lá em cima) e o fundo inteiro
-    kit.plane(DZ - DSPAN - Z0, H, kit.brick([(DZ - DSPAN - Z0) / T, H / T], 0.95, 33), X0, H / 2, (Z0 + DZ - DSPAN) / 2, 0, Math.PI / 2);
+    // (com o vão da P4, a Porta dos Seis, na galeria: a parede em quatro pedaços em volta dele)
+    const [pa, pb] = [P4Z - P4W / 2, P4Z + P4W / 2];
+    kit.plane(pa - Z0, H, kit.brick([(pa - Z0) / T, H / T], 0.95, 33), X0, H / 2, (Z0 + pa) / 2, 0, Math.PI / 2);
+    kit.plane(DZ - DSPAN - pb, H, kit.brick([(DZ - DSPAN - pb) / T, H / T], 0.95, 37), X0, H / 2, (pb + DZ - DSPAN) / 2, 0, Math.PI / 2);
+    kit.plane(P4W, L3, kit.brick([P4W / T, L3 / T], 0.95, 38), X0, L3 / 2, P4Z, 0, Math.PI / 2);
+    kit.plane(P4W, H - L3 - P4H, kit.brick([P4W / T, (H - L3 - P4H) / T], 0.95, 42), X0, (H + L3 + P4H) / 2, P4Z, 0, Math.PI / 2);
     kit.plane(Z1 - DZ - DSPAN, H, kit.brick([(Z1 - DZ - DSPAN) / T, H / T], 0.95, 34), X0, H / 2, (DZ + DSPAN + Z1) / 2, 0, Math.PI / 2);
     kit.plane(2 * DSPAN, L3, kit.brick([(2 * DSPAN) / T, L3 / T], 0.95, 36), X0, L3 / 2, DZ, 0, Math.PI / 2);
     kit.plane(W, H, kit.brick([W / T, H / T], 0.95, 41), 0, H / 2, Z0, 0, 0);
@@ -258,26 +271,49 @@ export function buildRespiro4(ctx: Ctx): Room {
   // o achado de SALA e CASA: na parede esquerda, no chão, logo à esquerda de quem entra (antes de começar a subir)
   reliefAt(kit, 'sala', X0 + 0.02, 0.2, 431);
   reliefAt(kit, 'casa', X0 + 0.02, 1.5, 433);
-  // a porta dos SEIS pontos, ao lado da porta, no patamar alto (fechada)
-  {
-    const g = new THREE.Group();
-    g.position.set(X0 + 0.02, L3, -7.25);
-    g.rotation.y = Math.PI / 2;
-    kit.group.add(g);
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.0, 0.12), lambert(null, 0x3a2a22));
-    slab.position.set(0, 1.0, 0.02);
-    g.add(slab);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.24, 2.2, 0.08), kit.slab);
-    frame.position.set(0, 1.1, -0.02);
-    g.add(frame);
-    const bronze = new THREE.MeshLambertMaterial({ color: 0xb08040, emissive: 0x3a2008, emissiveIntensity: 0.4 });
-    for (let k = 0; k < 6; k++) {
-      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 10), bronze);
-      s.rotation.x = Math.PI / 2;
-      s.position.set(k % 2 ? 0.2 : -0.2, 1.55 - Math.floor(k / 2) * 0.32, 0.1);
-      g.add(s);
-    }
+  // P4 · A PORTA DOS SEIS (docs/passagens/, regras.md §4): na galeria do patamar alto, a parede de pedra lavrada das passagens com os seis
+  // pontos de bronze; ao lado, na parede que não se mexe, duas lacunas. A Casa lê as duas casas como um número de dois algarismos na conta dos
+  // Contáveis (de seis em seis: UM ZERO = seis, que só o Contador do cap. 3 ensina) e acende um ponto por vez, tantos quanto ele vale: passou de
+  // seis, os seis piscam; faltou, os acesos se apagam; seis, a parede afunda. Guarda a câmara de ALGUÉM (e a p31, quando o cap. 3 a puser no caderno)
+  const p4 = makePassagem(kit, ctx, {
+    id: 'p4', x: X0, z: P4Z, nx: 1, nz: 0, y: L3, w: P4W, h: P4H, len: 2.0, depth: 1.4, ceil: 2.6, open: 'sink', word: 'alguem', drawing: 'alguem',
+    page: HER_PAGES.some((pg) => pg.id === 'p31') ? 'p31' : undefined,
+  });
+  boxes.push(...p4.boxes);
+  const bronzeMats: THREE.MeshLambertMaterial[] = [];
+  for (let k = 0; k < 6; k++) {
+    const mat = new THREE.MeshLambertMaterial({ color: 0xb08040, emissive: 0x3a2008, emissiveIntensity: 0.4 });
+    bronzeMats.push(mat);
+    const s6 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 10), mat);
+    s6.rotation.z = Math.PI / 2;
+    // (a ordem em que acendem: de cima para baixo, da esquerda para a direita de quem olha)
+    s6.position.set(X0 + 0.03, L3 + 1.6 - Math.floor(k / 2) * 0.3, P4Z + (k % 2 ? -0.18 : 0.18));
+    kit.group.add(s6);
+    p4.carry(s6);
   }
+  // as duas lacunas, lado a lado, à direita da porta (na parede fixa: o giz não anda com a laje)
+  const P4SIZE = 0.3;
+  const gaps = [P4Z - P4W / 2 - 0.3, P4Z - P4W / 2 - 0.3 - 0.42].map((z) => kit.inscribe({ words: [null], x: X0 + 0.025, y: L3 + 1.45, z, nx: 1, nz: 0, size: P4SIZE, age: 0.15, seed: 611 }).gap!);
+  const digit = (id: string) => (/^n[0-5]$/.test(id) ? Number(id[1]) : -1);
+  // a contagem dos pontos: lit = quantos acesos; `show` = a sequência que está passando
+  let show: { t: number; n: number; over: boolean } | null = null;
+  const setLit = (n: number, blink = 1) =>
+    bronzeMats.forEach((m, i) => {
+      const on = i < n;
+      m.emissive.setHex(on ? 0xffa040 : 0x3a2008);
+      m.emissiveIntensity = on ? 1.4 * blink : 0.4;
+    });
+  if (progress.has('p4')) setLit(6);
+  let p4Read: string[] = [];
+  const p4Pause = onChalkPause(ctx, () => {
+    if (show || p4.isOpen() || p4.opening()) return;
+    p4Read = gaps.map((g) => readGlyph(gapDots(ctx, g, P4SIZE, 1, 0)).id);
+    const [a, b] = p4Read.map(digit);
+    if (a < 0 || b < 0) return; // (a Casa só lê com as duas casas escritas, e só números)
+    const v = a * 6 + b;
+    show = { t: 0, n: v, over: v > 6 };
+  });
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__p4 = { open: () => p4.open(), isOpen: () => p4.isOpen(), read: () => p4Read, dots: () => gaps.map((g) => readGlyph(gapDots(ctx, g, P4SIZE, 1, 0))).concat(gaps.map((g) => ({ id: JSON.stringify(gapDots(ctx, g, P4SIZE, 1, 0).map((d) => d.map(Math.round))), f: ctx.chalk.dotsOn(g).length }))), gaps: () => gaps.map((g) => [g.position.x, g.position.y, g.position.z]) };
   // a folha dela, no patamar do meio
   const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.004, 0.3), lambert(null, 0xd8b880));
   leaf.position.set(-1.2, L1 + 0.01, -7.2);
@@ -299,6 +335,7 @@ export function buildRespiro4(ctx: Ctx): Room {
       },
     },
   ];
+  interactables.push(...p4.interactables);
   // luz: tochas ao longo da subida e um feixe pálido que desce do alto
   kit.torch(X1 - 0.1, hA(-3.2) + 2.1, -3.2, -1, 0, 0.3);
   kit.torch(X0 + 0.1, hB(-2.6) + (GAL ? 1.6 : 2.1), -2.6, 1, 0, 1.1); // (com a galeria por cima, um pouco mais baixa)
@@ -354,15 +391,19 @@ export function buildRespiro4(ctx: Ctx): Room {
     ambient: { color: 0x7078a8, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
     rects() {
-      const left: Rect[] = GAL ? [[X0 - 2, Z0, X0, DZ - DSPAN], [X0 - 2, DZ + DSPAN, X0, Z1 + 0.5], [X0 - 2, DZ - DSPAN, X0, DZ + DSPAN, L3 - 0.3]] : [[X0 - 2, Z0, X0, Z1 + 0.5]];
-      return [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true), ...left, [X1, Z0, X1 + 2, Z1 + 0.5]];
+      const [pa, pb] = [P4Z - P4W / 2, P4Z + P4W / 2];
+      const left: Rect[] = GAL
+        ? [[X0 - 2, Z0, X0, pa], [X0 - 2, pb, X0, DZ - DSPAN], [X0 - 2, pa, X0, pb, L3 - 0.3], [X0 - 2, DZ + DSPAN, X0, Z1 + 0.5], [X0 - 2, DZ - DSPAN, X0, DZ + DSPAN, L3 - 0.3]]
+        : [[X0 - 2, Z0, X0, Z1 + 0.5]];
+      return [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true), ...left, ...p4.rects(), [X1, Z0, X1 + 2, Z1 + 0.5]];
     },
     clampDie(p, vel, e, R) {
       if (p.y > H - R) {
         p.y = H - R;
         if (vel.y > 0) vel.y = -vel.y * e;
       }
-      if (p.x < X0 + R) {
+      const inP4 = p4.isOpen() && p.z > P4Z - P4W / 2 + R && p.z < P4Z + P4W / 2 - R && p.y > L3 && p.y < L3 + P4H - R;
+      if (p.x < X0 + R && !inP4 && p.x > X0 - 0.5) {
         p.x = X0 + R;
         if (vel.x < 0) vel.x = -vel.x * e;
       } else if (p.x > X1 - R) {
@@ -398,6 +439,27 @@ export function buildRespiro4(ctx: Ctx): Room {
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
+      p4.update(dt, t);
+      if (!p4.isOpen() && !p4.opening()) p4Pause(dt);
+      if (show) {
+        // um ponto a cada 0,4 s; depois: seis = abre; mais = os seis piscam; menos = apagam
+        show.t += dt;
+        const k = Math.min(6, Math.floor(show.t / 0.4) + 1);
+        const lit = Math.min(k, show.n, 6);
+        const end = Math.min(show.n, 6) * 0.4 + 0.3;
+        if (show.t < end) setLit(lit);
+        else if (show.n === 6) {
+          setLit(6);
+          ctx.sfx('piece');
+          p4.open();
+          show = null;
+        } else if (show.over && show.t < end + 1.8) setLit(6, Math.sin((show.t - end) * 14) > 0 ? 1.3 : 0.15);
+        else if (!show.over && show.t < end + 0.6) setLit(lit);
+        else {
+          setLit(0);
+          show = null;
+        }
+      }
     },
     skip() {},
     isSolved: () => true,

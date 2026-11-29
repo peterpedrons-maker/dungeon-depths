@@ -1,6 +1,7 @@
-# As passagens que esperam (proposta, para o Pedro aprovar)
+# As passagens que esperam (aprovadas pelo Pedro; NO JOGO desde 29/11, `DESIGN.md` §124)
 
-> **Nada daqui está no jogo.** É o projeto das passagens secretas que se abrem voltando com uma ferramenta ou uma palavra que ainda não se
+> **No jogo** (`DESIGN.md` §124): as quatro estão no lugar delas (P1 e P2 na Biblioteca, P3 no corredor de entrada da Biblioteca, P4 na
+> galeria da Escadaria); hoje só a P1 abre (com o Peso, depois do altar do Tribunal). É o projeto das passagens secretas que se abrem voltando com uma ferramenta ou uma palavra que ainda não se
 > tinha. Cada agente tem o seu arquivo nesta pasta: `regras.md` (enigmista: as regras, a prova e o verificador `tools/verify_passagens.mjs`),
 > `textos.md` (narrador: as palavras, os desenhos pedidos e as folhas a mais) e `arte.md` (cenógrafo: a cara, os lugares na planta, a parede
 > que abre). As decisões do Pedro ficam no fim de cada um.
