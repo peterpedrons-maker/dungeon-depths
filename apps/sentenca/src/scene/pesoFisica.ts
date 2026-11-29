@@ -97,7 +97,7 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
 // ── A GRADE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Barras de ferro num arco (meia largura `hw`, em x, no plano z = `z`), presas a uma TRAVE em cima; ela sobe `rise` metros para dentro da parede
 // quando `open` vai a 1. Um POSTIGO no peito (uma janelinha sem barras) deixa a mira passar: é por ele que se POSICIONA o dado do outro lado (o
-// dado de Peso não voa: o arremesso dele não passa de um metro e meio). O CONTRAPESO dela fica num nicho ao lado do arco, à vista: ele desce
+// dado de Peso não voa por cima de grade: o centro dele sobe no máximo a 2,19 m e a trave pede 2,42 m). O CONTRAPESO dela fica num nicho ao lado do arco, à vista: ele desce
 // quando a grade sobe (a corrente que chega nele vem da placa ligada). Devolve as caixas do dado e o retângulo do jogador (só fechada).
 export interface Gate {
   open: number; // alvo: 0 fechada, 1 aberta
@@ -109,7 +109,7 @@ export interface Gate {
   cw: THREE.Object3D; // o contrapeso (para a corrente chegar nele)
   cwTop(): THREE.Vector3; // a orelha do contrapeso agora (local da sala)
 }
-export function makeGate(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x?: number; z: number; hw?: number; y?: number; top?: number; rise?: number; cwSide?: 1 | -1; postigo?: boolean }): Gate {
+export function makeGate(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x?: number; z: number; hw?: number; y?: number; top?: number; rise?: number; cwSide?: 1 | -1; postigo?: boolean; cwY?: number }): Gate {
   const x = o.x ?? 0;
   const hw = o.hw ?? 1.0;
   const y = o.y ?? 0;
@@ -143,24 +143,63 @@ export function makeGate(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x?: num
     g.add(m);
     bars.push(m);
   }
-  if (o.postigo !== false)
+  if (o.postigo !== false) {
     for (const yy of [P0, P1]) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(2 * PW + 0.08, 0.05, 0.06), M.ironDark);
       m.position.set(0, yy, 0);
       g.add(m);
       bars.push(m);
     }
+    // (cenógrafo) O POSTIGO LÊ COMO PASSAGEM: a moldura de chapa em volta (as duas ombreiras mais grossas que as barras) e o PEITORIL, uma chapa
+    // larga dos dois lados da grade, com a borda de cima GASTA, clara, de tanto dado escorregar por ela; os cantos de baixo também gastos.
+    // Só desenho: nada disto recebe a mira nem segura o dado (o postigo continua do mesmo tamanho)
+    const worn = new THREE.MeshLambertMaterial({ map: M.iron.map, color: 0xf4f7ff });
+    for (const sx of [-1, 1]) {
+      const j = new THREE.Mesh(new THREE.BoxGeometry(0.05, P1 - P0 + 0.05, 0.09), M.ironDark);
+      j.position.set(sx * (PW + 0.005), (P0 + P1) / 2, 0);
+      g.add(j);
+      const e = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 0.092), worn); // (a quina de dentro, gasta embaixo)
+      e.position.set(sx * (PW - 0.026), P0 + 0.1, 0);
+      g.add(e);
+    }
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(2 * PW + 0.12, 0.035, 0.2), M.ironDark);
+    sill.position.set(0, P0 - 0.03, 0);
+    g.add(sill);
+    const wear = new THREE.Mesh(new THREE.BoxGeometry(2 * PW - 0.12, 0.006, 0.2), worn);
+    wear.position.set(0, P0 - 0.009, 0);
+    g.add(wear);
+  }
   // as barras recebem a mira (o posicionar não atravessa ferro; só o postigo)
   for (const b of bars) kit.surfaces.push(b);
+  // (enigmista) a mira não passa ENTRE as barras: uma superfície de mira invisível no arco inteiro, menos no postigo, que sobe com a grade
+  // (o mesmo truque do cilindro do braseiro). Dos dois lados: mira-se de fora e de dentro.
+  const aimM = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const aimTop = top + 0.7; // até o alto do arco: o vão acima da trave também
+  const panel = (x0: number, x1: number, y0: number, y1: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), aimM);
+    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0);
+    m.visible = false;
+    m.userData.aimOnly = true;
+    g.add(m);
+    kit.surfaces.push(m);
+  };
+  if (o.postigo === false) panel(-hw, hw, 0, aimTop);
+  else {
+    panel(-hw, -PW, 0, aimTop);
+    panel(PW, hw, 0, aimTop);
+    panel(-PW, PW, 0, P0 + 0.025);
+    panel(-PW, PW, P1 - 0.025, aimTop);
+  }
   // o contrapeso num nicho ao lado do arco (do lado `side`), pendurado pela orelha
   const cw = counterweight(M, 0.5, 0.7, 0.42);
   const cwX = x + side * (hw + 0.55);
-  const cwY0 = top + 0.35; // em cima (grade fechada)
+  const cwY0 = o.cwY ?? top + 0.35; // em cima (grade fechada); `cwY`: mais baixo, onde o teto é baixo (a orelha e a corrente precisam de lugar)
   cw.position.set(cwX, y + cwY0, o.z + 0.32);
   kit.group.add(cw);
   // o nicho: o fundo escuro e as guias de ferro
-  const niche = new THREE.Mesh(new THREE.PlaneGeometry(0.66, top + 1.1), new THREE.MeshBasicMaterial({ color: 0x070909 }));
-  niche.position.set(cwX, y + (top + 1.1) / 2, o.z + 0.06);
+  const nicheH = Math.max(top + 1.1, cwY0 + 1.05);
+  const niche = new THREE.Mesh(new THREE.PlaneGeometry(0.66, nicheH), new THREE.MeshBasicMaterial({ color: 0x070909 }));
+  niche.position.set(cwX, y + nicheH / 2, o.z + 0.06);
   kit.group.add(niche);
   for (const s of [-1, 1]) {
     const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, top + 1.1, 0.04), M.ironDark);

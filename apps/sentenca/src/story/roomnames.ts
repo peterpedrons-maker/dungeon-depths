@@ -28,6 +28,7 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'A Memória da Casa': T('A Memória da Casa', 'The Memory of the House', 'La Memoria de la Casa'),
   'O Tribunal dos Rumores': T('O Tribunal dos Boatos', 'The Court of Rumors', 'El Tribunal de los Rumores'),
   // capítulo 2 (DESIGN.md §123)
+  'O Poço de Carga': T('O Poço de Carga', 'The Cargo Shaft', 'El Pozo de Carga'),
   'A Placa': T('A Placa', 'The Plate', 'La Placa'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');

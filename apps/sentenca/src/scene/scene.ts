@@ -51,6 +51,7 @@ import { buildRespiro3 } from './rooms/respiro3';
 import { buildBiblioteca } from './rooms/biblioteca';
 import { buildTribunal } from './rooms/tribunal';
 import { buildC2Placa } from './rooms/c2placa';
+import { buildC2Descida } from './rooms/c2descida';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
 import { buildCap2Estilo } from './rooms/cap2estilo';
@@ -125,6 +126,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     (c) => buildFireRoom(c, FIRE_MEMORIA), // NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
     buildTribunal, // NÍVEL 10. O TRIBUNAL DOS RUMORES: o fim do capítulo 1
     // ── CAPÍTULO 2 · PESO (em construção, só com ?cap2=1: DESIGN.md §123) ──
+    ...(CAP2 ? [buildC2Descida] : []), // O POÇO DE CARGA (sem puzzle): a descida do capítulo 1 para o 2, o cenário da passagem (DESIGN.md §123.1)
     ...(CAP2 ? [buildC2Placa] : []), // NÍVEL 2. A PLACA: o Peso segura; as correntes cruzam (só o Peso)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
@@ -2160,6 +2162,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // entrada e o fim do corredor da porta, e dentro da largura e da altura dela (`feet` = a altura dos pés; há salas umas por cima das outras,
   // DESIGN.md §73). Duas salas no mesmo ponto: fica a do jogador. Fora de todas: a mais perto.
   const rA = new THREE.Vector3();
+  // (duas salas no mesmo ponto: fica a do jogador e, depois dela, uma VIZINHA dela, que é para onde ele pode ter andado. As salas do capítulo 2,
+  // fora da planta, passam por baixo de salas do capítulo 1 que não são vizinhas: a Galeria, a Sombra; DESIGN.md §123.1)
+  const near = (i: number) => (i === curRoom ? 2 : Math.abs(i - curRoom) === 1 ? 1 : 0);
   const roomAt = (p: THREE.Vector3, feet = p.y) => {
     const cn = connectorAt(p, feet + 0.1);
     if (cn) return cn.from; // (o corredor de ligação é a saída da sala da porta)
@@ -2173,15 +2178,15 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       if (fy < b.min.y - 2 || fy > b.max.y + 1) continue;
       // o corredor da porta (em qualquer parede) é da sala
       if (inExitCorridor(r, rA)) {
-        if (hit < 0 || i === curRoom) hit = i;
+        if (hit < 0 || near(i) > near(hit)) hit = i;
         continue;
       }
       // a sala: entre a frente e o fundo (com o corredor, se a porta é no fundo); dos lados, a caixa dela
       const zLo = exitOf(r).dz === -1 ? r.doorZ - CORRIDOR : r.doorZ - 0.3;
       if (rA.z > r.entranceZ || rA.z <= zLo) continue;
-      if (loose < 0 || i === curRoom) loose = i;
+      if (loose < 0 || near(i) > near(loose)) loose = i;
       if (rA.x < b.min.x - 1 || rA.x > b.max.x + 1) continue;
-      if (hit < 0 || i === curRoom) hit = i;
+      if (hit < 0 || near(i) > near(hit)) hit = i;
     }
     if (hit >= 0) return hit;
     if (loose >= 0) return loose;
@@ -3271,6 +3276,20 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     dieRoom = curRoom;
     handWorld(dieP);
     toL(dieRoom, dieP); // a posição (e a velocidade) do dado são locais à sala dele
+    {
+      // (enigmista, DESIGN.md §123) a mão fica 0,6 m à frente do olho: colado numa grade ou num muro, o dado nascia DO OUTRO LADO deles.
+      // Agora ele sai do último ponto livre entre o olho e a mão (no espaço aberto, nada muda)
+      const eyeL = toL(dieRoom, new THREE.Vector3().copy(camera.position));
+      const q = new THREE.Vector3();
+      const hit = (p: THREE.Vector3) => rooms[dieRoom].boxes.some((b) => (p.x - clamp(p.x, b.min.x, b.max.x)) ** 2 + (p.y - clamp(p.y, b.min.y, b.max.y)) ** 2 + (p.z - clamp(p.z, b.min.z, b.max.z)) ** 2 < R * R);
+      let free = 0;
+      for (let k = 1; k <= 12; k++) {
+        q.lerpVectors(eyeL, dieP, k / 12);
+        if (hit(q)) break;
+        free = k / 12;
+      }
+      if (free < 1) dieP.copy(q.lerpVectors(eyeL, dieP, free));
+    }
     dieV.copy(fwdV).multiplyScalar(ph.speed);
     dieV.y += ph.up * ph.speed;
     dieV.addScaledVector(moveVel, 0.6); // herda um pouco do movimento de quem arremessa
