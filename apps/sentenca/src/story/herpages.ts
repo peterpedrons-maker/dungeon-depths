@@ -311,8 +311,8 @@ export const HER_PAGES: HerPage[] = [
   },
   // a P1 já pode abrir no capítulo 1 (o Peso chega no altar do Tribunal, e o caminho de volta à Biblioteca fica livre): a folha dela entra aqui,
   // depois da última do capítulo 1 (o índice do cap. 1 conta 19 + a nota), e o buraco dela fica no caderno até a laje afundar (quem não volta, a
-  // s9 do cap. 2). Quando as folhas do cap. 2 entrarem, a recomendação do narrador é que ela FIQUE aqui (para quem a achou no cap. 1 ela não muda
-  // de lugar no caderno; docs/passagens/textos.md §6.5). O "Contei." logo depois do "Parei de contar." da p18 é recaída, não erro (o relato mostra
+  // s9 do cap. 2). Quando as folhas do cap. 2 entrarem, ela FICA aqui, logo depois da p18 (decisão do Pedro, 29/11, pela recomendação do narrador;
+  // tools/verify_passagens.mjs confere): para quem a achou no cap. 1 ela não muda de lugar no caderno; docs/passagens/textos.md §6.5). O "Contei." logo depois do "Parei de contar." da p18 é recaída, não erro (o relato mostra
   // que ela voltou a contar). Força 0, também lida no fim do cap. 1.
   {
     id: 'p28',

@@ -3118,7 +3118,8 @@ lado. As quatro palavras são as de quem conta o que viu: **EU, VER, CONTAR, ALG
   (a lacuna dá um brilho curto e um estalo de pedra) separa "a Casa leu e não é" de "a Casa não leu".
 - **P1 · A Laje Pesada** (Biblioteca, Átrio, parede esquerda, num caixote de alvenaria embaixo da passarela): o **dado de Peso parado na placa**
   da frente; o Fogo não afunda. Câmara de **EU** (dois vultos; o da esquerda fala com a mão no peito). Como o Peso chega no altar do Tribunal e a
-  volta fica livre, **a P1 já abre no fim do capítulo 1**: por isso a **p28** entrou no caderno (`HER_PAGES`, depois da p18).
+  volta fica livre, **a P1 já abre no fim do capítulo 1**: por isso a **p28** entrou no caderno (`HER_PAGES`, depois da p18), e ali fica mesmo quando as folhas do capítulo 2 entrarem (decisão
+  do Pedro, pela recomendação do narrador: quem a achou no capítulo 1 não a vê mudar de lugar; `tools/verify_passagens.mjs` confere).
 - **P2 · O Mural sem Nome** (Ala das Pedras): o 5º mural, um toco de giz desenhado, e a lacuna embaixo na parede fixa; escrever **GIZ** a giz
   abre a porta ao lado, que corre. Câmara de **VER** (o olhar vai a um braseiro, não ao outro).
 - **P3 · O Funil Parado** (o corredor de **entrada** da Biblioteca, vindo do Pano, parede oeste; não o corredor da Balança, porque uma balancinha
@@ -3211,7 +3212,8 @@ O Pedro aprovou o projeto (§120.1) e pediu para seguir com as salas. Enquanto o
     descem mais depressa, batendo embaixo. Ao lado do arco fica o contrapeso, num nicho, descendo quando ela sobe; as barras recebem a mira.
   - **o postigo:** uma janelinha sem barras no peito de cada grade. É por ela que se POSICIONA o dado do outro lado.
     - A ficha da s1 pedia um vão em cima da grade, para arremessar por cima.
-    - Só que o dado de Peso não voa: com a física dele (velocidade 6,5, gravidade 30), o arremesso chega a 1,4 m de distância e 0,7 m de altura.
+    - Só que o dado de Peso não voa por cima dela: com a física dele (velocidade 6,5, gravidade 30), o centro sobe no máximo a 2,19 m, e passar a
+      trave pede 2,42 m. (Pelo chão ele vai longe: toca a uns 2,5 m do olho e ainda rola.)
     - E a mira do posicionar é reta, não passa por cima de uma grade de 2,2 m.
     - O postigo guarda a ideia (pôr o dado do outro lado de uma grade fechada) com a física que existe. O enigmista confere.
 - **A Placa** (`rooms/c2placa.ts`, a s1; a solução em `PUZZLES.md`):
@@ -3227,3 +3229,102 @@ O Pedro aprovou o projeto (§120.1) e pediu para seguir com as salas. Enquanto o
     de fim, que agora fica no fim da última sala.
 - **Ganchos de teste:** `__c2placa()` (placas, grades, resolvida); `__mdd.lookIn(i, yaw, pitch)` e `__mdd.where(i)` (gravações); o servidor sem
   recarga automática `vite.nohmr.config.ts` (porta 5312; fora do repositório), para as gravações não recarregarem no meio.
+
+- **A conferência do enigmista** (`verify_c2_placa.mjs`, que lê as medidas do código): a lógica passou, mas a regra "a grade segura o dado"
+  falhava em dois pontos do motor, e corrigi os dois:
+  - **a mira passava entre as barras.** Agora há painéis de mira invisíveis no arco inteiro, menos no postigo (`userData.aimOnly`), subindo com
+    a grade;
+  - **o arremesso atravessava grade e muro.** A mão fica 0,6 m à frente do olho: colado numa grade, o dado nascia do outro lado. Agora ele sai do
+    último ponto livre entre o olho e a mão (`throwDie`). Isso vale para o jogo inteiro; no espaço aberto, nada muda.
+  - **A placa do corredor passa para depois da grade dele** (recomendação do enigmista, aplicada pelo cenógrafo): o corredor ensina o postigo, e a
+    sala fica só com o cruzamento.
+
+### 126.1 · O Poço de Carga: a descida do capítulo 1 para o 2 (cenógrafo)
+
+Sala nova sem puzzle, `rooms/c2descida.ts`, entre o Tribunal e A Placa, só com `?cap2=1`. É o cenário da passagem do §125 (opção B,
+`docs/cap2/cena_entre_capitulos.md` §3, §4 e §8).
+- **O lugar:** o poço por onde a Casa descia a carga. Quadrado, 7,2 m por dentro; o patamar fica 6,4 m acima do fundo e o poço sobe mais 7 m.
+  - Entra-se por cima, num **patamar** na beira. Dali uma **galeria** corre pela parede da direita e pela do fundo até a cabeça da escada.
+  - A escada desce rente às paredes em **três lances** (esquerda, frente, direita), com dois patamares de canto. Cada lance tem os degraus e, do
+    lado da parede, a **rampa de carga** lisa, com o ferro da borda e a parede riscada na altura do fardo.
+  - O último lance desce de frente para a **porta de A Placa**, a 2 m dela; do último degrau se vê a grade do corredor de A Placa.
+  - No fundo, uma **cisterna** com meio-fio e água parada. De um **arco** lá em cima pende uma roda de ferro; quatro correntes descem dela e do
+    arco até a água.
+- **A arquitetura muda descendo.** Abaixo da **cinta de pedra a 3,4 m**, é o capítulo 2: pedra molhada e escorrida, pilar quadrado, viga reta, a
+  porta com verga. Acima, o capítulo 1: cantaria seca, a entrada em arco, a **mísula de arquinhos** sob as galerias, o arco da roda. O lance de
+  cima mostra a troca numa peça só: ele assenta numa viga sobre dois pilares, e a alvenaria dele, por cima da viga, já é a do capítulo 1. Embaixo
+  dele fica o vão da carga: o trenó quebrado, uma aduela do capítulo 1 partida no chão e uma corrente largada.
+- **A luz:** a tocha do patamar é a única fonte quente, com sombra (a sombra de quem desce vai pela parede). Embaixo é frio: a luz do corredor
+  de A Placa ficou verde-cinza, e a água brilha.
+- **Lá no alto,** acima do patamar (a partir de uns 2,7 m), ficam **cerca de cinquenta aberturas** tortas nas quatro paredes: seteiras, frestas, bocas de canaleta,
+  buracos de pedra caída. Atrás de cada uma treme o fogo das salas do capítulo 1. É uma malha só, com um sombreador; o escuro da Casa também as
+  apaga. Nenhuma redonda, nenhuma fria, sem ritmo nem figura. Algumas quase apagadas, e só as maiores têm um brilho que sobe pela parede.
+- **O guarda-corpo** da beira é de ferro sobre um meio-fio, como na sala de estilo: o vão do poço tem só 3,4 m, e uma mureta cheia escondia o fundo.
+- **O pó solto:** grãos nas capas, nas bordas das galerias e nas impostas do arco, para o tremor ter o que derrubar.
+- **A paleta:** a sala é do capítulo 1 em cima e do 2 embaixo. `chapter` é um getter que segue a altura dos pés: vira 2 ao chegar ao patamar de
+  baixo e volta a 1 meio metro acima, com folga para não piscar. A cena pode forçar um dos dois. O "quarto" do som e a música seguem junto.
+  **Atenção:** a passagem de hoje (`scene.ts`) dispara quando a sala vira capítulo 2, isto é, no patamar de baixo, e não no de cima. A cena
+  nova precisa mudar o gatilho para a chegada ao patamar.
+- **Andar de verdade:**
+  - `groundY` escolhe entre os chãos sobrepostos (galeria, lance, fundo) pela altura dos pés;
+  - `rects` com topo e pé: as muretas e os guarda-corpos não barram quem passa embaixo, e os lances maciços barram quem está no fundo;
+  - `boxes`, `clampDie` e `dieFloor` para o dado (ele pode cair na cisterna e volta à mão como sempre);
+  - um roteiro desceu a escada inteira com a tecla W, voltou ao patamar do meio, empurrou o guarda-corpo da beira sem cair e passou pela porta
+    até A Placa.
+- **No mundo:** fora da planta, a sala segue reta a porta do Tribunal, como A Placa (§126), e A Placa fica 6,4 m mais baixa. As duas passam por
+  baixo de salas do capítulo 1 que não são vizinhas (a Galeria e a Sombra).
+  - O `roomAt` agora prefere a sala atual e, depois dela, uma vizinha. Antes, a primeira sala da lista ganhava, e entrar no corredor da porta
+    jogaria o jogador "dentro" da Galeria.
+  - No mapa do caderno, A Placa encosta no Fio de Fogo (os dois no térreo): é provisório, até a planta do capítulo 2.
+- **O gancho da cena** (`__c2descida()`, só em desenvolvimento), com pontos locais da sala (use `__mdd.placeIn`/`lookIn` com o índice dela):
+  - `patamar`: onde ele para, no meio da galeria da direita, de frente para o poço e com a tocha atrás;
+  - `caminho`: os pontos da descida;
+  - `meio`: o patamar do meio (de canto), com `olhar` lá no alto;
+  - `fim`: o pé da escada, de frente para a porta;
+  - `correntes`: grupos pendurados pelo alto, pêndulos amortecidos (~7 s). Balança-se com `empurrar(vx, vz)` ou com um ângulo em `user`;
+  - `roda`, `tocha` (a luz e a chama), `po` e `poMundo()` (para `puffs.fall`);
+  - `aberturas` (a força do fogo lá em cima) e `capitulo(n)` (forçar a paleta).
+
+### 126.2 · A arte de A Placa (cenógrafo, com a conferência do enigmista)
+
+- **As correntes são o que se lê.** Cada uma sai de uma orelha na borda da placa, corre pelo chão até uma roda, sobe, passa pelas rodas do teto e
+  desce ao contrapeso.
+  - As duas da sala **sobem pela direita**: a de pE na parede, na frente de G1; a de pM na face do muro de G2, à vista pelo arco de G1.
+  - Elas **cruzam em X na frente do muro de G1**, à vista da entrada, e a de pM passa por cima da de pE (3,84 m contra 3,5 m). Atrás do muro,
+    o X lia como um V.
+  - Elas **descem pela esquerda**, nos dois contrapesos. O contrapeso de G1 passou para a esquerda: a corrente que sobe à direita nunca parece
+    presa a ele, e no celular o dado da mão não o cobre mais.
+  - **A corrente corre inteira:** os elos (instâncias de um elo só) andam da placa para o contrapeso tanto quanto ele desce, e as rodas giram.
+  - O ferro das correntes ficou um pouco mais claro, com um fio de brilho próprio; no teto escuro, a corrente sumia.
+- **O corredor** (com a placa depois da grade, como o enigmista pediu): a corrente de pC sobe pela parede da direita atrás da grade e volta por
+  cima do muro de GC, num **rebaixo sobre o nicho** do contrapeso (o muro desce a 2,98 m só ali; a frase continua no muro cheio). O contrapeso de
+  GC ficou mais baixo (`makeGate` ganhou `cwY`): a orelha dele ficava no teto do corredor.
+- **O postigo lê como passagem:** ombreiras de chapa mais grossas, o peitoril largo dos dois lados da grade, com a borda gasta e clara de tanto
+  dado escorregar, e os cantos de baixo gastos. É só desenho: nada disso recebe a mira nem segura o dado. Os painéis de mira do enigmista ficam
+  como estão.
+- **Verga e pilar:** duas vigas de pedra correm a sala pelo teto, sobre pilares grossos encostados nas paredes. Por cima de G1 elas passam
+  soltas; a da esquerda rachou no vão longo, levou um estribo e pinga numa poça. O corredor ganhou duas vergas atravessadas.
+- **Luz:** uma tocha no muro de G1, à direita do arco, acende o cruzamento logo acima. As tochas da sala foram para onde acendem as placas e as
+  subidas das correntes. Todas ficam a 1,6 m ou mais das frases.
+- **Intocado:** as posições das placas e das grades (com a pC nova do enigmista), as alturas, o postigo, o alcance, a frase sobre os arcos, a
+  lógica (`LINK`, `apply`) e o vão acima da trave de G1, por onde se vê a frase de G2 acender. O `verify_c2_placa.mjs` dá OK.
+
+### 126.3 A passagem do capítulo 1 para o 2, inteira (§125, etapa 2)
+Com `?cap2=1`, a passagem acontece no **Poço de Carga** (a sala com `Room.passage`, um `PassageRig`: o patamar, o caminho da descida, o meio,
+o fim, as correntes, o pó e a paleta). O gatilho é a entrada na sala (uma vez só: o marco `passagem1`). As fases (`passageTick` em `scene.ts`):
+1. **chega:** ele anda sozinho até a beira do patamar (`autoWalk`) e olha para baixo, para a cisterna com as correntes.
+2. **pende:**
+   - o estrondo, o chão treme e a imagem inclina ~3° e volta;
+   - as correntes deitam juntas e voltam como pêndulos (`push`) e o pó cai das bordas;
+   - o dado fecha os olhos e treme e, quando passa, olha para o jogador;
+   - o cartão de fecho «UM · O Ato» com a linha 1 a giz, e «O Poço» entra.
+3. **desce1:** o cartão sai e ele desce sozinho pelo caminho da escada. No 1º degrau, o dado afunda na mão (o Peso).
+4. **olha:** no patamar do meio, o olhar sobe devagar até as aberturas acesas lá no alto, com um zoom leve, e vem o pensamento «Acendi tudo o que
+   encontrei.» (pt/en/es). Ao virar para baixo, a paleta passa para a do capítulo 2 (`chapter(2)`).
+5. **desce2:** o resto da escada, até o pé, de frente para a porta e a grade de A Placa.
+6. **abre:** o cartão de abertura «DOIS · A Medida» (só o número e o nome, nunca a linha do capítulo novo). O controle volta; a paleta volta a
+   seguir a altura; «O Contrapeso» vem depois de um silêncio.
+
+**Pular** (segurando) leva direto ao pé da escada, na face do Peso, já no capítulo 2. Sem o capítulo 2 no jogo, continua a forma do §125 (o
+cartão de fecho e a tela de fim no fim do corredor do Tribunal). O pensamento de entrada da s1 sai (decisão 15 do narrador e item 5 da passagem):
+ele agora é o da escada. Testado no navegador, as seis fases do começo ao fim (~57 s de jogo).

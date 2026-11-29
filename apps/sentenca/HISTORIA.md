@@ -741,7 +741,7 @@ discreto.)
 18, 9, 7, 6, 4 + a nota, 2: **46 folhas, mais o relato e a nota.** Rareiam porque ela escrevia menos. Os textos já escritos estão nas fichas (F2 a F6).
 **Mais 3 nas passagens que esperam** (I1; Pedro, 29/11): p28, p29 e p30 são a mais; a p31 é uma das 5 em segredo do cap. 3. **Total: 49.**
 A p28 já se pode achar no fim do cap. 1 (a P1 abre com o Peso, que chega no altar do Tribunal) e já está no caderno do cap. 1 (`HER_PAGES`, depois
-da p18); a p29 e a p30 se acham no cap. 2. Por capítulo em que se acham, **pela volta natural** (a P1 na s9 do cap. 2): 18, 12, 7, 6, 4, 2;
+da p18, e ali fica quando as do cap. 2 entrarem: decisão do Pedro, 29/11); a p29 e a p30 se acham no cap. 2. Por capítulo em que se acham, **pela volta natural** (a P1 na s9 do cap. 2): 18, 12, 7, 6, 4, 2;
 **pelo mais cedo**: 19, 11, 7, 6, 4, 2.
 
 ---

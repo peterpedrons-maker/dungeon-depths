@@ -396,7 +396,7 @@ Peso, que chega no altar do Tribunal, e a volta à Biblioteca fica livre; ela en
 não volta no fim do cap. 1 deixa o buraco, que a s9 do cap. 2 enche. As outras esperam em `HER_PASSAGENS`: a p29 depois da p22 (cap. 2, s9, o
 Museu), a p30 entre a p25 e a p26, a p31 entre as folhas do cap. 3, depois do Contador. **Atenção [motor]/[cenógrafo]:** nenhum nicho pode
 entregar estes ids antes de eles estarem em `HER_PAGES` (o índice contaria uma folha a mais que o total, e o caderno não acharia a folha nova
-para abrir nela). **Recomendação:** quando as folhas do cap. 2 entrarem, a p28 **fica depois da p18** (não vai para depois da p22): para quem a
+para abrir nela). **Decidido (Pedro, 29/11, pela recomendação):** quando as folhas do cap. 2 entrarem, a p28 **fica depois da p18** (não vai para depois da p22): para quem a
 achou no cap. 1, a folha não muda de lugar no caderno; e a Laje é do cap. 1.
 
 **A p28 lida no fim do cap. 1 (conferido):** continua força 0 e coerente. "Não sei o que eu tinha de diferente" agora se paga na hora: o

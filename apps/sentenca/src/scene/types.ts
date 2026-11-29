@@ -191,12 +191,29 @@ export interface Room {
   holdsDie(): boolean; // true = não recolhe o dado sozinho (ex.: placa apertada)
   onDieRest?(): void;
   exitReached?(): boolean; // só a última sala: fim da demonstração
+  passage?: PassageRig; // (a sala de passagem entre capítulos: o Poço de Carga)
   reset(): void;
   // salvamento: deixar a sala como resolvida (ao carregar um jogo salvo, as salas de trás voltam abertas) e saber se ela está resolvida
   skip?(): void;
   isSolved?(): boolean;
   bonus?(): boolean; // achou o segredo da sala?
   dispose(): void;
+}
+
+// A PASSAGEM ENTRE CAPÍTULOS (DESIGN.md §125): o que uma sala de passagem (o Poço de Carga) dá à cena. Pontos LOCAIS da sala (pés em `feet`).
+export interface PassagePoint {
+  x: number;
+  z: number;
+  feet: number;
+}
+export interface PassageRig {
+  patamar: PassagePoint & { olhar: THREE.Vector3 }; // onde o jogador para, na beira, e para onde olha (para baixo)
+  caminho: PassagePoint[]; // a descida, do patamar ao pé da escada
+  meio: PassagePoint & { olhar: THREE.Vector3 }; // de onde se olha para cima, e para onde
+  fim: PassagePoint & { olhar: THREE.Vector3 }; // o pé da escada, e para onde se olha (a porta da sala seguinte)
+  push(vx: number, vz: number): void; // a Casa pende: as correntes balançam
+  dust(): THREE.Vector3[]; // o pó solto (pontos do MUNDO), para o tremor derrubar
+  chapter(n: number | null): void; // força a paleta (null = pela altura)
 }
 
 export type RoomBuilder = (ctx: Ctx) => Room;

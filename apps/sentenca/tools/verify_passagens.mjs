@@ -487,6 +487,7 @@ console.log('\n── O que está no jogo (lido do código)');
   const herPass = idsDe(her.slice(cut, her.indexOf('];', cut)));
   const nCap1 = herPages.filter((x) => x !== 'nota').length;
   check(herPages.includes('p28') && !['p29', 'p30', 'p31'].some((x) => herPages.includes(x)), `herpages.ts · no caderno de hoje (HER_PAGES) entra a p28 (a P1 já abre no fim do cap. 1) e não a p29, a p30 nem a p31 (as passagens delas não abrem no jogo de hoje)`);
+  check(herPages.indexOf('p28') === herPages.indexOf('p18') + 1, `herpages.ts · a p28 vem logo depois da p18, e fica ali mesmo quando as folhas do cap. 2 entrarem (decisão do Pedro, 29/11, pela recomendação do narrador: para quem a achou no cap. 1, ela não muda de lugar no caderno)`);
   check(['p29', 'p30', 'p31'].every((x) => herPass.includes(x)), `herpages.ts · a p29, a p30 e a p31 esperam em HER_PASSAGENS`);
   check(nCap1 === FOLHAS[1] + 1, `herpages.ts · o índice do cap. 1 conta ${nCap1} folhas + a nota (as ${FOLHAS[1]} do cap. 1 + a p28)`);
   check(/HER_PAGES\.some\(\(pg\) => pg\.id === 'p29'\)/.test(bib) && /HER_PAGES\.some\(\(pg\) => pg\.id === 'p30'\)/.test(bib) && /HER_PAGES\.some\(\(pg\) => pg\.id === 'p31'\)/.test(esc), 'as câmaras da P2, da P3 e da P4 só põem a folha quando ela estiver em HER_PAGES (nenhum nicho entrega uma folha que o índice não conta)');

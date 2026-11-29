@@ -19,7 +19,7 @@
 
 | s | nome provisório | faces | nível | a ideia em uma linha | verificador |
 |---|---|---|---|---|---|
-| 1 | A Placa | Peso | **2** | o corredor ensina a placa; na sala as correntes cruzam: o dado vai na placa do outro lado da grade, arremessado por cima dela | `verify_c2_placa` |
+| 1 | A Placa | Peso | **2** | o corredor ensina a placa; na sala as correntes cruzam: o dado vai na placa do outro lado da grade, posicionado pelo postigo dela | `verify_c2_placa` |
 | 2 | Os Quatro Pratos | Peso | **3** | a 1ª metade mostra que o dado pesa como um GRANDE; a porta, travada, pede «IGUAL TRÊS PEQUENO»: o dado pesa junto com o pequeno preso no prato | `verify_c2_pratos` |
 | 3 | O Contrapeso | Peso | **4** | a laje IGUAL fica; a ponte B e o elevador dividem a roda: o dado no elevador ergue a ponte, e recolhê-lo, de dentro, leva o jogador para cima | `verify_c2_contrapeso` |
 | 4 | A Casa das Máquinas | (Peso + Fogo no segredo) | respiro 1 | área livre; a folha p20; o achado de E; a constelação C7 (gema) | `verify_c2_constelacoes` (C7) |
@@ -144,7 +144,7 @@ existe hoje, a não ser o que está marcado.
 | `holdsDie` geral | o dado parado em QUALQUER lugar de peso (prato, cesto, laje, gangorra, placa) não volta sozinho para a mão (hoje volta em 1,8 s fora da placa: `restReturn` em `scene.ts`) | parcial |
 | `Corda` | o Fogo queima a corda (mira e ajuda de mira como na Balança, `fireAim`/`fireNear`); a pedra cai no prato, no cesto, no chão ou no poço | existe na Balança (`balanca.ts`) |
 | braseiro pendurado (s7, s10) | um braseirinho numa corda que passa pela boca dele: aceso (o alvo do Fogo é o braseiro), a corda queima quando a cena do dado queimando termina e ele cai no prato **ainda aceso**; conta como braseiro aceso para as frases e como massa (o tamanho) para a balança; no escuro do erro volta ao alto, apagado | não (a corda e o braseiro existem separados) |
-| grade com vão (s1) | a grade de ferro ligada a uma placa por corrente (a ligação configurável, para cruzar); a colisão do dado nas barras só até a trave: o arremesso passa por cima, as barras seguram | não |
+| grade com postigo (s1) | a grade de ferro ligada a uma placa por corrente (a ligação configurável, para cruzar); um postigo no peito por onde se POSICIONA o dado do outro lado; a mira e o arremesso não passam no resto da grade | `makeGate` (falta a mira só no postigo e a guarda do arremesso: ficha s1) |
 | `Funil` + frase COLOCAR | frase acendível com uma casa lisa; o giz escreve um número (o glifo desenhado na grade 3×3 da casa); acesa, caem N pequenos; N maior que o funil: não faz nada e o giz desbota (é boato) | a frase acendível existe (`burnline.ts`); a casa lisa lida pelo giz, não |
 | frase PEGAR PEDRA ▢ | a mesma casa lisa, mas o que se escreve é um NOME; acesa, a Casa ergue a pedra que tem esse nome (só se for exatamente uma) | não (a Lacuna guardada lia três pontos: `room2.ts`) |
 | leitura do glifo a giz | reconhecer, numa casa lisa, o glifo desenhado (pontos e linhas na grade 3×3), com folga de traço | parcial na reserva (A Lacuna antiga) |
@@ -165,31 +165,50 @@ Cada ficha: o que é, a forma, o que se lê, a **solução em passos** (pronta p
 o erro ensina, as palavras exigidas e onde foram ensinadas, e o que o cenógrafo precisa construir. As frases em glifos são propostas: o `narrador`
 revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da entrada, `HISTORIA.md` D1) estão no fim da seção, como sugestão.
 
-### s1 · A Placa · nível 2 · Peso · `verify_c2_placa.mjs` (2ª rodada: regra e torção)
-- **A ideia.** A primeira coisa que o Peso faz no capítulo: segurar. Agora em duas partes, como uma fileira dentro da sala. O corredor ensina as
-  regras de toda placa (só o dado de Peso afunda; o jogador não; ela só fica embaixo enquanto o dado está nela); a sala acrescenta um detalhe não
-  óbvio: a corrente de cada placa **cruza** e levanta a grade do OUTRO lado.
-- **A forma.** *Regra:* o corredor de entrada, curto e baixo, o primeiro lugar com a cara do capítulo (pilar quadrado, viga reta, pedra molhada): uma
-  placa a 2 m de uma grade de ferro; a corrente sobe pela parede, passa por uma roda e desce até o contrapeso da grade, num nicho à vista. *Torção:*
-  a sala, com duas grades em fila (G1 e G2) e duas placas: pE antes de G1, pM entre as duas. As duas correntes sobem, **cruzam numa viga** por cima
-  do vão (de frente para quem entra) e descem cada uma até o contrapeso da grade do outro lado: pE levanta G2, pM levanta G1. As grades não chegam
-  ao arco: um **vão de ~50 cm em cima** deixa passar o dado arremessado (as barras não deixam).
-- **O que se lê.** Sobre o arco do corredor e o da porta, «PLACA ABRIR PORTA CONFIRMADO»: PLACA acende quando a placa afunda, ABRIR quando a grade sobe,
-  PORTA quando ela chega em cima.
+### s1 · A Placa · nível 2 · Peso · `verify_c2_placa.mjs` (2ª rodada: regra e torção; 3ª: o POSTIGO, conferida no jogo, `?cap2=1`)
+- **A ideia.** A primeira coisa que o Peso faz no capítulo: segurar. Em duas partes, como uma fileira dentro da sala. O corredor ensina as regras de
+  toda placa (só o dado de Peso afunda; o jogador não; ela só fica embaixo enquanto o dado está nela); a sala acrescenta um detalhe não óbvio: a
+  corrente de cada placa **cruza** e levanta a grade do OUTRO lado.
+- **O postigo (3ª rodada, no lugar do vão em cima).** O dado de Peso não voa alto: com a física dele (`PHYS[2]`: velocidade 6,5, gravidade 30) o
+  centro do dado não passa de 2,19 m nem olhando reto para cima, e a trave da grade, com o raio do dado, pede 2,42 m. (Pelo chão ele vai longe:
+  toca a ~2,5 m do olho e ainda rola.) E a mira do posicionar é reta (3,2 m). Por isso cada grade tem um **postigo**: uma janelinha sem barras no
+  peito (de 0,86 a 1,5 m de altura, 68 cm de largura), por onde se **POSICIONA** o dado na placa do outro lado. As placas da sala ficam a 1,8 m das
+  grades: pelo postigo, de um mesmo lugar, alcança-se até 82% da placa do outro lado.
+- **A forma.** *Regra:* o corredor de entrada, curto e baixo: uma placa e uma grade de ferro; a corrente sobe pela parede, passa por uma roda e desce
+  até o contrapeso da grade, num nicho à vista. *Torção:* a sala, com duas grades em fila (G1 e G2) e duas placas: pE antes de G1, pM entre as duas.
+  As duas correntes sobem, **cruzam por cima do muro de G1** (que não chega ao teto; de frente para quem entra) e descem cada uma até o contrapeso
+  da grade do outro lado: pE levanta G2, pM levanta G1.
+- **O que se lê.** Sobre o arco do corredor e o de G2, «PLACA ABRIR PORTA CONFIRMADO»: PLACA acende quando a placa afunda, ABRIR quando a grade
+  sobe, PORTA e CONFIRMADO quando ela chega em cima. A de G2 se vê de E por cima da trave de G1: quem põe o dado em pE vê a frase do fundo acender.
 - **Solução.** *Corredor:* 1) Trocar para o Peso (face 2). 2) O dado na placa: a grade sobe. 3) Atravessar e recolher o dado do outro lado (a grade
-  desce atrás: é o que ensina que o Peso SEGURA). *Sala:* 4) Da entrada, arremessar o dado por cima de G1 na placa do meio (pM): G1 sobe. 5) Entrar.
-  6) Recolher (G1 desce atrás). 7) Arremessar o dado de volta, por cima de G1, na placa da entrada (pE): G2 sobe. 8) Sair sem recolher (o dado volta
-  para a mão na sala seguinte).
+  desce atrás: é o que ensina que o Peso SEGURA). *Sala:* 4) Diante de G1, **pelo postigo**, posicionar o dado na placa do meio (pM): G1 sobe.
+  5) Entrar. 6) Recolher (G1 desce atrás). 7) De dentro, **pelo postigo de G1**, posicionar o dado na placa da entrada (pE): G2 sobe. 8) Sair (sem
+  recolher; ou recolhendo depois de passar: resolvida, a Casa deixa G2 e a grade do corredor abertas).
 - **Dedução?** Nível 2: uma regra e um detalhe não óbvio. O óbvio (o dado na placa mais perto, pE) levanta a grade do FUNDO, atrás de G1 fechada: o
-  jogador vê qual grade subiu e segue a corrente com os olhos. O verificador prova que, com as correntes retas, a sala seria o corredor de novo, e
-  que sem o vão em cima não haveria saída (arremessar por cima é parte da sala).
-- **Testar à força.** Duas placas: acha-se em 2 ou 3 lances. Sem punição, e ninguém fica preso (os 7 estados alcançáveis levam à saída).
-- **O erro ensina.** A grade que sobe é a do fundo: o efeito aponta a corrente. Pisar na placa: nada. O dado de Fogo nela: «Leve demais».
+  jogador vê qual grade subiu e segue a corrente com os olhos. O verificador lê as medidas do código e prova, com a geometria de verdade (o olho a
+  1,6 m, o alcance, os muros, os arcos, as barras): que pelo postigo se alcança a placa do outro lado nos dois sentidos; que todo caminho passa por
+  «pM de fora, entrar, recolher, pE de dentro»; que com as correntes retas a sala seria o corredor de novo; que **sem o postigo não há saída**; que
+  o postigo não abre atalho (de fora, S, pE não se alcança; o postigo de G2 só alcança pM, que não muda nada lá).
+- **A grade tem de segurar** (o que o verificador cobra do motor; no jogo de 29/11 ainda falha, ver «[motor]»): a mira só passa pelo postigo, não
+  entre as barras; e o arremesso não atravessa a grade nem o muro dela.
+- **Testar à força.** Quem pensa: 2 posicionamentos na sala. O óbvio primeiro (a placa mais perto, sem repetir): 4. Ao acaso: ~22 em média, de ~2 s
+  cada, sem punição; e testar ensina, porque cada teste mostra qual grade subiu. Ninguém fica preso: os 11 estados alcançáveis (com o corredor)
+  levam à saída, e de todos se volta ao começo do corredor (pC se alcança de E pelo postigo de GC).
+- **O erro ensina.** A grade que sobe é a do fundo: o efeito aponta a corrente. Pisar na placa: nada. O dado de Fogo nela: «Leve demais» (e ele fica
+  lá: a placa segura o dado de qualquer face, o jogador recolhe quando quiser). O dado de Peso arremessado contra a grade: bate e cai do lado de cá.
 - **Palavras.** Nenhuma exigida (PLACA, ABRIR, PORTA acendem pelo efeito).
-- **Cenógrafo.** O cruzamento das correntes legível da entrada (as duas rodas à vista, uma corrente passando por cima da outra); o vão em cima das
-  grades evidente (a grade termina numa trave, e o arco fica vazio acima dela); pM a ~2 m de G1, à vista pelas barras.
-- **[motor]** A colisão do dado na grade só até a trave (o arremesso passa por cima; as barras seguram); o recolher voa pelo vão; a frase que acende
-  palavra por palavra com o efeito.
+- **Recomendação (enigmista, 3ª rodada): o corredor ensina o postigo.** Hoje a placa do corredor fica ANTES da grade, e o postigo de GC não é usado:
+  a sala pede duas coisas novas de uma vez (o postigo e o cruzamento). Com a placa do corredor 1,8 m ALÉM da grade (`P_C.z = G_C - 1,8`), o corredor
+  pede o postigo (sem ele, do começo não se alcança placa nenhuma: provado numa variante do verificador) e a sala fica com uma coisa nova só, o
+  cruzamento. O hábito que o corredor deixa («a placa atrás da grade abre a grade») funciona em G1 por acaso e falha em G2: a torção aparece por
+  dentro, como numa fileira de The Witness. Pisar na placa (nada) passa a ser visto em pE.
+- **Cenógrafo (a leitura).** Ver o parecer da 3ª rodada: as duas correntes inteiras da placa ao contrapeso, contínuas e com luz onde se cruzam; a
+  corrente que CORRE inteira quando a placa afunda (as rodas girando no cruzamento); o contrapeso de G1 à vista da entrada (no celular, fora do canto
+  do dado da mão); o postigo lido como passagem; pM à vista pelo postigo de G1, e pE à vista pelo postigo, de dentro.
+- **[motor]** (1) A grade ganha uma superfície de mira invisível no plano dela, no arco todo MENOS o postigo (`pesoFisica.ts`, `makeGate`), como o
+  cilindro do braseiro (`aimOnly`). (2) O arremesso confere as caixas entre o olho e a mão (`scene.ts`, `throwDie`): hoje a mão fica 0,6 m à frente
+  do olho e, colado na grade ou no muro, o dado sai do outro lado (no jogo: de E, olhando um pouco para baixo, ele pousa em pM através das barras).
+  A frase que acende palavra por palavra com o efeito já está no jogo.
 
 ### s2 · Os Quatro Pratos · nível 3 · Peso · `verify_c2_pratos.mjs` (2ª rodada: regra e torção)
 - **A ideia.** Quanto o dado pesa e, na porta, que ele pesa **junto com o que já está no prato**. Ensina a balança (IGUAL volta ao meio), MAIS e
@@ -656,10 +675,15 @@ e a s10 exigem agora). Os outros dez não mudaram (no `verify_c2_movel`, só um 
 Resultado (`for f in tools/verify_*.mjs; do node $f; done`): **todos os 38 terminam em OK** (os 16 do capítulo 2 e os 22 de antes, inclusive o
 `verify_i18n` e o `verify_vocabulario`). Nenhum arquivo do jogo foi tocado.
 
+**3ª rodada (29/11, A Placa no jogo com `?cap2=1`).** `verify_c2_placa` refeito para o postigo: lê as medidas de `rooms/c2placa.ts`,
+`pesoFisica.ts` e `scene.ts` e prova o alcance com a geometria de verdade. Termina em **FALHOU** até o motor ganhar as duas guardas da ficha s1
+(a mira só no postigo; o arremesso que não atravessa a grade nem o muro); a lógica da sala (saída, passos obrigatórios, sem atalho, ninguém
+preso) já passa. Os outros 37 verificadores terminam em OK.
+
 Os números que importam, de cada verificador:
 | sala | combinações | testar à força | quem lê |
 |---|---|---|---|
-| s1 | 2 placas | 2 a 3 lances, sem punição; ninguém fica preso | 1 |
+| s1 | 2 placas, 11 estados | quem pensa 2; o óbvio 4; ao acaso ~22 de ~2 s, sem punição; ninguém fica preso | 1 |
 | s2 porta | 8 lugares | ~4,5 tentativas de ~10 s, cada erro com escuro | 1 |
 | s3 | 22 estados | sem punição; sem ler as correntes, preso no «um de cada vez» | 1 |
 | s5 porta | 150 | mais de 10 min ao acaso | 1 |
