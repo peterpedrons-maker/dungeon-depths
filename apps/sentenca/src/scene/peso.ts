@@ -77,7 +77,8 @@ function ironTexture() {
           const v = r();
           // o ferro velho: azul-acinzentado com batidas (poros escuros) e a FERRUGEM em manchas que escorrem para baixo
           const rust = Math.sin(x * 0.31 + Math.sin(y * 0.13) * 2.2) + Math.sin(y * 0.09 + x * 0.05) > 1.62 - (y / 64) * 0.4; // (pouca: o ferro é azul)
-          g.fillStyle = rust ? (v < 0.5 ? '#7a3e22' : v < 0.8 ? '#5e3220' : '#94562e') : v < 0.06 ? '#1c222c' : v < 0.55 ? '#3e4a5c' : v < 0.9 ? '#465468' : '#56667e';
+          // (a ferrugem é MARROM, apagada: a vermelha caía nos vermelhos do fogo da paleta e lia como brasa ou sangue no ferro)
+          g.fillStyle = rust ? (v < 0.5 ? '#584034' : v < 0.8 ? '#52443a' : '#6a5040') : v < 0.06 ? '#1c222c' : v < 0.55 ? '#3e4a5c' : v < 0.9 ? '#465468' : '#56667e';
           g.fillRect(x, y, 1, 1);
         }
     },
@@ -435,13 +436,12 @@ function tideTexture() {
   const W = 128;
   const H = 32;
   const top: number[] = [];
-  let v = 20;
+  // (a borda de cima é LISA e larga, ondas de meio metro: uma franja miúda, com o fio de sal por cima, lia como capim contra a parede)
+  const ph = [r() * 6, r() * 6, r() * 6];
   for (let x = 0; x < W; x++) {
-    v += (r() - 0.5) * 2.2 + (18 - v) * 0.08;
-    top.push(Math.round(v + Math.sin(x * 0.19) * 2));
+    const u = (x / W) * Math.PI * 2;
+    top.push(Math.round(19 + 3.2 * Math.sin(u * 2 + ph[0]) + 1.8 * Math.sin(u * 5 + ph[1]) + 0.8 * Math.sin(u * 11 + ph[2])));
   }
-  // (as pontas iguais: o ladrilho repete ao longo da parede sem costura)
-  for (let x = 0; x < 8; x++) top[W - 8 + x] = Math.round(top[W - 8 + x] + ((top[0] - top[W - 8 + x]) * (x + 1)) / 9);
   tideT = canvasTex(
     W,
     H,
@@ -452,15 +452,17 @@ function tideTexture() {
           const yy = H - 1 - y; // (y da imagem: 0 em cima)
           const fromTop = yy - (H - t);
           if (fromTop < 0) continue;
-          // o fio de sal na borda de cima (1 px), e a mancha que escurece para baixo em pontilhado
-          if (fromTop === 0 && r() < 0.8) {
-            g.fillStyle = '#7e8c84';
-            g.fillRect(x, yy, 1, 1);
+          // o fio de sal na borda (1 px, falhado), e a mancha que escurece para baixo em pontilhado, do ralo ao cheio
+          if (fromTop === 0) {
+            if (dith(x, yy) < 0.45) {
+              g.fillStyle = '#56625c';
+              g.fillRect(x, yy, 1, 1);
+            }
             continue;
           }
-          const k = Math.min(1, 0.45 + fromTop / t);
+          const k = Math.min(1, 0.12 + (fromTop / t) * 1.25);
           if (dith(x, yy) < k) {
-            g.fillStyle = fromTop < 3 ? '#1a2220' : '#121816';
+            g.fillStyle = '#121816';
             g.fillRect(x, yy, 1, 1);
           }
         }
@@ -552,6 +554,61 @@ export function shallowPool(kit: Kit, x: number, y: number, z: number, rx: numbe
     return (lx / rx) ** 2 + (lz / rz) ** 2 < 0.85;
   });
   return water;
+}
+
+// O CHÃO ENCHARCADO: onde a água junta sem fazer poça (o canto para onde o chão escorre, o pé de um dreno, embaixo de uma junta que pinga). A
+// pedra fica MAIS ESCURA e com o brilho frio da água (o reflexo anda com o jogador), numa mancha de borda irregular que some em degradê (o
+// pontilhado do pós-processo faz a borda); as lajes continuam aparecendo por baixo. O piso vira 'wet' (o passo molhado: docs/cap2/som.md).
+// (x, z) = o meio; rx, rz = os raios; `rot` gira a mancha. Ponha o meio DENTRO do canto ou da parede de onde a água vem: a mancha nasce dali.
+const wetTex = new Map<number, THREE.CanvasTexture>();
+function wetTexture(seed: number) {
+  const hit = wetTex.get(seed);
+  if (hit) return hit;
+  const r = rng(seed * 61 + 3);
+  const N = 64;
+  const ph = [r() * 6, r() * 6, r() * 6, r() * 6];
+  const t = canvasTex(N, N, (g) => {
+    const img = g.createImageData(N, N);
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const u = (x + 0.5) / N - 0.5;
+        const v = (y + 0.5) / N - 0.5;
+        const a = Math.atan2(v, u);
+        const edge = 0.5 * (1 + 0.14 * Math.sin(a * 3 + ph[0]) + 0.09 * Math.sin(a * 5 + ph[1]) + 0.05 * Math.sin(a * 9 + ph[2]));
+        const d = Math.hypot(u, v) / edge; // (0 no meio, 1 na borda)
+        const grain = 0.08 * Math.sin(x * 0.9 + ph[3]) * Math.sin(y * 0.7 + ph[0]);
+        const k = Math.max(0, Math.min(1, (1 - d) * 1.6 + grain));
+        const o = (y * N + x) * 4;
+        const al = Math.round(Math.min(0.62, k * 0.62) * 255); // (o `alphaMap` lê o verde)
+        img.data[o] = al;
+        img.data[o + 1] = al;
+        img.data[o + 2] = al;
+        img.data[o + 3] = 255;
+      }
+    g.putImageData(img, 0, 0);
+  });
+  t.magFilter = THREE.LinearFilter; // (o degradê é da mancha; o pixel do jogo vem do pós-processo)
+  t.minFilter = THREE.LinearFilter;
+  t.colorSpace = THREE.NoColorSpace;
+  wetTex.set(seed, t);
+  return t;
+}
+export function wetPatch(kit: Kit, x: number, y: number, z: number, rx: number, rz: number, seed = 1, rot = 0) {
+  const mat = new THREE.MeshPhongMaterial({ color: 0x0a1110, alphaMap: wetTexture(seed), transparent: true, depthWrite: false, specular: 0x3c4e5c, shininess: 34, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(2 * rx, 2 * rz), mat);
+  p.rotation.set(-Math.PI / 2, 0, rot);
+  p.position.set(x, y + 0.006, z);
+  p.renderOrder = 1;
+  p.userData.noShadow = true;
+  kit.group.add(p);
+  kit.zone('wet', (px, pz) => {
+    const c = Math.cos(-rot);
+    const s = Math.sin(-rot);
+    const lx = (px - x) * c - (pz - z) * s;
+    const lz = (px - x) * s + (pz - z) * c;
+    return (lx / rx) ** 2 + (lz / rz) ** 2 < 0.7;
+  });
+  return p;
 }
 
 // ── O FURO ESTREITO ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

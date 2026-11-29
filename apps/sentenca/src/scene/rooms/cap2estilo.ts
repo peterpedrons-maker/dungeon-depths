@@ -15,7 +15,9 @@ import { stainTexture } from '../textures';
 import { ceilingWithHoles } from '../skyhole';
 import { traces } from './dress';
 import { wedge } from './shell';
-import { Batch, catenary, chainGeometry, corbel, counterweight, joists, narrowHole, perMeter, pesoMats, pier, pressurePlate, pulley, ringBolt, seep, shallowPool, stoneBeam, tideLine, weightShaft } from '../peso';
+import { Batch, catenary, chainGeometry, corbel, counterweight, joists, narrowHole, perMeter, pesoMats, pier, pressurePlate, pulley, ringBolt, seep, shallowPool, stoneBeam, tideLine, weightShaft, wetPatch } from '../peso';
+import { achadoRelief, achadoTexture, stoneDie } from '../achados';
+import { makeBurnLine } from '../burnline';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -36,6 +38,9 @@ const WHEEL = { x: -4.6 - 0.47, y: BEAM_Y - 0.62, z: -12.6, r: 0.45 }; // (a cor
 const HOLE = { x: 0, z: -6.2 }; // o furo estreito
 const PLATE = { x: 0, z: -11.4 };
 const BRAZ = { x: 4.5, z: -13.9 };
+const DRAIN_X = -3.4; // o dreno no pé do muro de arrimo
+const WET = { z1: -4.6 }; // até onde o canto molhado sobe na parede da esquerda
+const RELIEF_Z = -5.45; // o meio da tábua do achado (parede da esquerda)
 const CRACK_F = 0.82; // onde a viga da esquerda rachou (0..1 a partir da parede da porta): por cima do patamar
 const CRACK_Z = Z0 + (Z1 - Z0) * CRACK_F;
 const rampY = (z: number) => (z >= ZL ? 0 : z <= ZR ? LOW : (LOW * (ZL - z)) / (ZL - ZR));
@@ -85,7 +90,7 @@ export function buildCap2Estilo(ctx: Ctx): Room {
   rects.push([X0, ZL - 0.25, RX0 - 0.3, ZL + 0.3]);
   // o dreno no pé do muro de arrimo: a água do patamar sai por ele (grade de ferro, o escorrido e a poça na frente)
   {
-    const dx = -3.4;
+    const dx = DRAIN_X;
     const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.34), new THREE.MeshBasicMaterial({ color: 0x030404 }));
     hole.position.set(dx, LOW + 0.24, ZL - 0.255);
     hole.rotation.y = Math.PI;
@@ -213,13 +218,25 @@ export function buildCap2Estilo(ctx: Ctx): Room {
   rects.push(braz.rect);
   kit.soot(BRAZ.x, LOW + 1.5, Z0, 0, 1, 1.1, 1.6);
   boxes.push(pressurePlate(kit, PLATE.x, LOW, PLATE.z));
+  // (?vitrine=cap2&gram=1: a PROVA DA GRAMÁTICA na paleta do capítulo, na parede da porta, a 2 m do braseiro: em cima uma escrita comum (cal),
+  // no meio uma frase acendível APAGADA (marfim) e embaixo a mesma ACESA (dourado). As três têm de continuar diferentes na LUT nova)
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('gram')) {
+    const GX = 2.75;
+    kit.inscribe({ words: ['acender', 'brasa'], x: GX, y: LOW + 2.1, z: Z0 + 0.02, nx: 0, nz: 1, size: 0.3, age: 0.3, seed: 5 });
+    const lines = [LOW + 1.62, LOW + 1.14].map((y, i) => makeBurnLine(kit, kit.inscribe({ words: ['acender', 'brasa'], x: GX, y, z: Z0 + 0.025, nx: 0, nz: 1, size: 0.3, age: 0.25, seed: 7 + i, lead: true }), { size: 0.3 }));
+    lines[1].set(true, true);
+    upd.push((dt, t) => lines.forEach((l) => l.update(dt, t)));
+  }
 
   // ══ O DESGASTE (cada mancha com o seu porquê) ══
   // a linha da umidade no pé das paredes do salão (menos perto do braseiro: o fogo seca a pedra) e na face do arrimo
-  tideLine(kit, X0, Z0, X0, ZL, LOW, 1, 0, 0.75);
+  // (no CANTO MOLHADO, junto do dreno, a água sobe mais; a linha não passa por cima da boca do dreno)
+  tideLine(kit, X0, Z0, X0, WET.z1, LOW, 1, 0, 0.75);
+  tideLine(kit, X0, WET.z1, X0, ZL, LOW, 1, 0, 1.15);
   tideLine(kit, X1, ZR, X1, Z0 + 3.2, LOW, -1, 0, 0.6);
   tideLine(kit, X0, Z0, -1.6, Z0, LOW, 0, 1, 0.7);
-  tideLine(kit, X0, ZL - 0.25, RX0 - 0.3, ZL - 0.25, LOW, 0, -1, 0.55);
+  tideLine(kit, X0, ZL - 0.25, DRAIN_X - 0.45, ZL - 0.25, LOW, 0, -1, 0.95);
+  tideLine(kit, DRAIN_X + 0.45, ZL - 0.25, RX0 - 0.3, ZL - 0.25, LOW, 0, -1, 0.55);
   // os escorridos: das juntas do teto, nas paredes do salão; na viga rachada, a gota cai no patamar (uma poça ao lado do caminho)
   seep(kit, X0, CEIL - 0.05, -7.4, 1, 0, 3.6, 0.6);
   seep(kit, X0, CEIL - 0.05, -3.1, 1, 0, 2.6, 0.5);
@@ -230,6 +247,22 @@ export function buildCap2Estilo(ctx: Ctx): Room {
   upd.push((_dt, t) => d3(t));
   // a água escorre para o poço: um rastro molhado no chão, da poça do furo para o canto
   shallowPool(kit, -2.6, LOW, -11.1, 0.5, 0.3, 13, -0.5);
+  // O CANTO MOLHADO (o exemplo do chão 'wet'): o canto entre a parede da esquerda e o muro de arrimo, para onde o patamar despeja pelo dreno.
+  // A mancha nasce dentro do canto (o meio dela fica atrás das paredes) e uma segunda, menor, sai da poça do dreno. Ali, no encharcado, um DADO
+  // DE PEDRA (os dados que pousaram: é onde uma sala do capítulo põe a folha p21; aqui, só o objeto)
+  wetPatch(kit, X0 + 0.2, LOW, ZL - 0.2, 3.3, 2.3, 3, 0.15);
+  wetPatch(kit, DRAIN_X + 0.2, LOW, ZL - 1.2, 1.3, 0.9, 5, -0.4);
+  stoneDie(kit, X0 + 0.55, LOW, -3.55, 0.5);
+  boxes.push({ min: new THREE.Vector3(X0 + 0.36, LOW, -3.74), max: new THREE.Vector3(X0 + 0.74, LOW + 0.3, -3.36) });
+  rects.push([X0 + 0.3, -3.8, X0 + 0.8, -3.3]); // (sem altura: ninguém sobe num dado)
+  // O RELEVO DE ACHADO (exemplo da série CRIME · PENA · JULGAR, docs/cap2/textos.md §4): a balança da PENA, na parede da esquerda, entre o
+  // canto molhado e os contrapesos de reserva. Vê-se do patamar, por cima do guarda-corpo, e de perto no salão. A tocha mais perto fica a
+  // 2,4 m; as palavras embaixo são as do narrador (rótulos, da esquerda para a direita), aqui só para ver a tábua inteira
+  {
+    const r = achadoRelief(kit, B, M, 'pena', { x: X0, y: LOW + 1.75, z: RELIEF_Z, nx: 1, nz: 0, w: 1.7, words: ['pena', 'igual', 'crime'], wordSize: 0.24, seed: 223 });
+    boxes.push(r.box);
+    rects.push(r.rect);
+  }
   // ══ OS OBJETOS (poucos, com motivo: quem cuidava dos pesos guardava os de reserva aqui) ══
   // os contrapesos de reserva encostados na parede da esquerda, um em cima do outro, e um caído e partido; a argola na parede com a corrente
   // que os prendia, frouxa; um rolo de corrente no chão
@@ -284,6 +317,17 @@ export function buildCap2Estilo(ctx: Ctx): Room {
   if (import.meta.env.DEV) {
     // (para as capturas: onde pôr a câmera; x, z do mundo = da sala, yaw 0 olha para -z)
     (globalThis as Record<string, unknown>).__cap2g = kit.group;
+    // (os três desenhos da série de achados, para ver lado a lado: devolve uma imagem em data URL)
+    (globalThis as Record<string, unknown>).__achados = () => {
+      const c = document.createElement('canvas');
+      c.width = 3 * 168;
+      c.height = 108;
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#56635d';
+      g.fillRect(0, 0, c.width, c.height);
+      (['crime', 'pena', 'julgar'] as const).forEach((k, i) => g.drawImage(achadoTexture(k).image as HTMLCanvasElement, 4 + i * 168, 4));
+      return c.toDataURL();
+    };
     (globalThis as Record<string, unknown>).__cap2 = () => ({
       entrada: [0, 1.2, 0.04, -0.2],
       parapeito: [-0.6, -1.3, 0.12, -0.42],
@@ -293,11 +337,16 @@ export function buildCap2Estilo(ctx: Ctx): Room {
       viga: [-0.55, 0.3, 1.25, 0.42],
       braseiro: [3.6, -7.5, -0.05, -0.08],
       furo: [1.6, -3.6, 0.42, 0.18],
+      canto: [-3.3, -6.3, 2.55, -0.32],
+      relevo: [-3.4, -5.45, 1.5708, 0.02],
+      relevoAlto: [-3.1, -1.55, 0.72, -0.3],
+      gram: [2.75, -11.9, 0, 0.12],
+      gramLonge: [2.4, -10.6, 0.08, -0.16],
     });
   }
 
   return {
-    chapter: 2,
+    chapter: import.meta.env.DEV && new URLSearchParams(location.search).get('cap') === '1' ? 1 : 2, // (?cap=1: a mesma sala na paleta do capítulo 1, para comparar)
     name: 'Quadro de estilo · Capítulo 2',
     subtitle: T('A casa dos pesos.', 'The house of weights.', 'La casa de los pesos.'),
     theme: 'umida',
@@ -336,7 +385,13 @@ export function buildCap2Estilo(ctx: Ctx): Room {
       }
     },
     groundY: (x, z) => (z > ZL ? 0 : x > RX0 && z > ZR ? rampY(z) : LOW),
-    surfaceAt: (x, z) => kit.surfaceAt(x, z),
+    // o chão do salão é PEDRA MOLHADA (o passo 'wet'), menos em volta do braseiro (o fogo seca a pedra) e nos frisos da rampa; o patamar é
+    // pedra seca, fora a poça da viga rachada; o canto do dreno, a poça do furo e a placa decidem antes
+    surfaceAt: (x, z) => {
+      const s = kit.surfaceAt(x, z);
+      if (s !== 'stone' || z > ZL || (x > RX0 && z > ZR)) return s;
+      return Math.hypot(x - BRAZ.x, z - BRAZ.z) < 2.6 ? 'stone' : 'wet';
+    },
     dieFloor: (x, z) => (shaft.inside(x, z) ? shaft.floor : z > ZL ? 0 : x > RX0 && z > ZR ? rampY(z) : LOW),
     holdsDie: () => false,
     update(dt, t) {
