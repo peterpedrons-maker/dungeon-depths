@@ -140,6 +140,19 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   Publicado em `/sentenca/` (https://peterpedrons-maker.github.io/dungeon-depths/sentenca/; a pasta se chamava `masmorra-do-dado` até a troca de nome, `DESIGN.md` §89). Colado numa conversa, o link vira um **cartão** com a imagem da tela inicial (`public/og.jpg`, Open Graph no `index.html`, `DESIGN.md` §103). **Estatísticas** sem conta para o jogador (`src/story/stats.ts`, `DESIGN.md` §107): o GoatCounter do Pedro (https://sentenca.goatcounter.com, sem cookies) recebe as visitas e os momentos `novo-jogo`, `continuou`, `sala-NN` (a 1ª chegada em cada sala, o funil), `fim-capitulo-1` e o idioma; só no jogo publicado, nunca em testes; `?stats=0` desliga no aparelho. **Quem jogou e até onde** (`DESIGN.md` §108): uma linha por aparelho no Supabase do Pedro (`src/story/players.ts`, tabela e regras em `tools/supabase/jogadores.sql`: o jogo só grava pela função `registrar`, ler só o administrador), com a sala mais longe, o tempo jogado, gemas e se terminou; a **tela de administrador** é `?admin=1` (`src/ui/Admin.tsx`: login do Pedro, resumo, a barra de cada sala e a tabela dos aparelhos). **Três idiomas** (português, inglês e espanhol; escolha na 1ª tela e em Configurações → Idioma; `src/i18n.ts`, `DESIGN.md` §98; ver a convenção abaixo). É um PWA instalável (manifest + service worker em
   `public/`, funciona offline depois da primeira visita; a instalação fica com o navegador).
 
+## REGRA ACIMA DAS OUTRAS (sentenca): o MAPA vem antes de qualquer sala
+
+Pedido do Pedro: **em todo capítulo novo, a primeira coisa a fazer, antes de gerar qualquer sala, é a PLANTA (o mapa)**. O mapa faz parte da lore
+do jogo: os furos redondos de luz (21 no jogo todo, um por sala) desenham as faces do dado no mapa do caderno (cap. 1 = faces 1, 2 e 3; cap. 2 =
+4; cap. 3 = 5; cap. 4 = 6; `DESIGN.md` §73), e tudo tem de caber. Por isso, nesta ordem:
+1. a planta do capítulo inteiro (`tools/planta/`, como `planta_cap1.py`), com todas as salas, os andares, os corredores, os atalhos e o que se vê
+   de onde, encaixada nas plantas dos capítulos anteriores;
+2. os furos do capítulo no lugar certo, com a PROVA numérica de que desenham a face dele no mapa (sem se misturar com as faces anteriores e sem
+   iluminar puzzle), e a conta dos 21 conferida;
+3. a aprovação do Pedro, com a imagem da planta;
+4. só então as salas, uma por uma.
+Nenhuma sala de capítulo novo entra no jogo fora da planta aprovada (no máximo como teste atrás de uma chave, como `?cap2=1`).
+
 ## Subagentes do projeto
 
 - **`narrador`** (`.claude/agents/narrador.md`): roteirista/narrador de «Sentença». Use para escrever e revisar pensamentos do jogador,

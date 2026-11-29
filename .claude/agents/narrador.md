@@ -120,3 +120,8 @@ vi na parede. Como já estão aqui?").
 **Palavras da história (decisão do Pedro, 29/11):** toda palavra que a história usa numa linha da acusação, num título ou numa cena tem de ter um
 **achado** que a ensine por um canal forte (papel dela com desenho, mural com figura, objeto rotulado, demonstração) ANTES de ser lida, sem mudar
 nenhum puzzle; o capítulo da palavra no léxico é o do achado. A lista e os lugares sugeridos estão em `apps/sentenca/HISTORIA.md` K2.
+
+## Regra acima das outras: o MAPA vem antes de qualquer sala
+Em todo capítulo novo, antes de projetar ou gerar qualquer sala, vem a PLANTA do capítulo (`tools/planta/`), encaixada nas anteriores, com os
+furos redondos de luz desenhando a face do capítulo no mapa do caderno (prova numérica; `DESIGN.md` §73 e §125) e aprovada pelo Pedro. O mapa faz
+parte da lore: se uma sala não cabe na planta, a sala muda, não o mapa. (`CLAUDE.md`, «REGRA ACIMA DAS OUTRAS».)

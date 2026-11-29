@@ -3344,3 +3344,15 @@ a pedra do altar; o Escrivão debruçado na Galeria (a caixa some com ele); a gr
 
 **Decisão do Pedro (§124):** as duas exceções de circulação ficam como estão. O jogador passa pelas canaletas no ar do Fogo que Corre, e na Ponte de
 Madeira passa por cima da calha, que só barra o dado.
+
+## 125. Regra acima das outras: o mapa antes das salas (pedido do Pedro)
+
+Em todo capítulo novo, a primeira coisa a fazer, antes de gerar qualquer sala, é a planta (o mapa). Ele faz parte da lore: os furos redondos de
+luz desenham as faces do dado no mapa do caderno (§73), e as salas têm de caber nele. Por isso, nesta ordem:
+1. a planta do capítulo inteiro, encaixada nas anteriores;
+2. os furos com a prova numérica da face e a conta dos 21 conferida;
+3. a aprovação do Pedro, com a imagem;
+4. só então as salas.
+
+Está no topo das regras do `CLAUDE.md` e nos quatro agentes. O capítulo 2 começou com duas salas antes da planta (O Poço de Carga e A Placa, atrás
+de `?cap2=1`); a planta dele está sendo feita agora e as duas vão para o lugar dela.
