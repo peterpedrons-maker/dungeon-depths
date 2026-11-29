@@ -23,6 +23,10 @@ export interface ScribePose {
   rest?: number; // 0..1 mão esquerda pousada à frente (na borda do poço)
   press?: number; // encostado num muro baixo (a mureta do poço) a esta distância à frente (m, local): abaixo de 0,85 m o pano se ACHATA contra ele em vez de atravessá-lo
   raise?: number; // 0..1 braço direito erguido ALTO, à frente e acima do capuz
+  // (só o Escrivão animado, scribeRig.ts, DESIGN.md §114)
+  write?: number; // 0..1 a mão direita escrevendo: riscos curtos em `writeAt`
+  writeAt?: [number, number, number]; // onde o pulso direito escreve (m, nas coordenadas dele; de pé numa estante: [-0,2, 1,36, 0,5])
+  ledgeY?: number; // a altura da borda em que a mão esquerda pousa (`rest`; a mureta do poço: 0,86)
 }
 
 export interface Scribe {

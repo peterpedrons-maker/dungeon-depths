@@ -309,6 +309,7 @@ export class ClothSim {
         lp.y = 0.015;
         moved = true;
       }
+
       if (moved) j.tail.copy(lp.applyMatrix4(this.gm));
     }
   }

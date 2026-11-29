@@ -17,7 +17,8 @@ import * as THREE from 'three';
 import { floorTexture } from '../textures';
 import { buildDoor, buildEntrance, Kit, lambert, T } from '../kit';
 import { makeCloth, makeGemNiche, makeTorch, makeWallBoard, type Torch } from '../firegrid';
-import { makeScribe } from '../scribe';
+import { makeScribeRig } from '../scribeRig';
+import { adoptLayers } from '../models';
 import { sketchCanvas } from '../sketch';
 import { glyphsOf } from '../../story/lexicon';
 import { drawGlyph } from '../../book/font';
@@ -578,8 +579,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
   lampFlame.position.set(DX - 0.55, 1.05, DZ);
   kit.group.add(lampFlame);
   kit.box(0.1, 0.18, 0.1, lambert(null, 0x8a6a3a), DX - 0.55, 0.92, DZ, false);
-  const scribe = makeScribe();
-  scribe.group.position.set(DX + 0.6, 0.15, Z0 + 0.9);
+  // (o animado, com a roupa com peso, DESIGN.md §114)
+  const scribe = makeScribeRig();
+  void scribe.ready.then((ok) => ok && adoptLayers(kit.group, scribe.group));
+  scribe.group.position.set(DX + 0.6, 0, Z0 + 0.9);
   scribe.group.rotation.y = Math.PI; // de costas para o jogador: escreve numa estante junto à parede do fundo
   kit.box(0.9, 1.2, 0.4, lambert(null, 0x3a2418), DX + 0.6, 0.6, Z0 + 0.3, false); // a estante onde ele escreve
   scribe.group.scale.setScalar(0.92);
@@ -777,7 +780,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       });
       // ── o Escrivão no escritório: escreve, de costas; o jogador chega perto da grade e ele some (a lamparina apaga) ──
       if (!scribeGone) {
-        scribe.animate(dt, t, { walk: 0, lean: 0.45, headPitch: 0.5, reach: 0.3 + 0.06 * Math.sin(t * 6) });
+        scribe.animate(dt, t, { walk: 0, lean: 0.3, headPitch: 0.45, write: 1, writeAt: [-0.2, 1.36, 0.5] });
         lampFlame.material.map = kit.frame(t * 8);
         if (lp.x > OX0 - 0.6 && lp.z < OZ1 + 1.3 && lp.z > OZ1) {
           scribeGone = true;

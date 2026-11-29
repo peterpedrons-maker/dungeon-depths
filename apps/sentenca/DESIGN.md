@@ -1218,8 +1218,8 @@ soquete; os verificadores (`tools/verify_*.mjs`) continuam passando.
   Mixamo: *Start Walking* (andar) e *Standing Torch Inspect Downward* (olhar para baixo). Arquivo: `public/models/escrivao.glb` (424 KB), refeito por
   `tools/escrivao_glb.py`. Código: `src/scene/scribeRig.ts`, com a mesma interface do de código (`Scribe`): as cenas não mudaram.
 - **Onde aparece.** Na cena do poço (ele chega andando, se debruça na mureta, tira o dado do manto, estende o braço sobre o furo e solta) e na
-  galeria vista pela janela de grade dos Nichos. Sentado na Galeria dos Condenados e no escritório da Biblioteca continua o de código (não há
-  animação de sentar). `?escrivao=antigo` volta ao de código em tudo; enquanto o arquivo não chega, aparece o de código.
+  galeria vista pela janela de grade dos Nichos. (Na Galeria dos Condenados e no escritório da Biblioteca era o de código até a §114: hoje é
+  o animado em todas as cenas.) `?escrivao=antigo` volta ao de código em tudo; enquanto o arquivo não chega, aparece o de código.
 - **Como as animações viram a pose do jogo:**
   - **andar**: o *Start Walking* é a partida (parado → dois passos). O jogo recorta o ciclo estável (1,15 s a 2,48 s; hoje 1,067 s + 1,484 s, §78), costura o fim no começo
     (0,3 s) e tira o avanço da raiz (quem move o Escrivão é o jogo); o passo acompanha a velocidade pedida (a túnica no quadril e os braços junto do corpo: §81);
@@ -2771,8 +2771,16 @@ ao braço, e a mão e a boca da manga entravam no casaco ao andar). O modelo con
 - **O pano anda como uma peça só:** as 8 correntes da barra (em cada altura) e as 8 da capa se seguram às vizinhas (a distância entre as pontas
   volta para a de repouso, `RING_STIFF`), sem abrir fendas nem embolar; a barra ficou mais pesada (balança mais devagar e assenta sem tremer), a
   estola não voa mais de lado, e o chão segura a barra.
+- **O mesmo Escrivão em todas as cenas** (pedido do Pedro): a Galeria dos Condenados, o escritório da Biblioteca e A Entrada (em reserva)
+  usam agora o animado, com a roupa com peso; o de código só fica na vitrine (para comparar) e com `?escrivao=antigo`. Duas poses novas por
+  código: **escrever** (`write`, o pulso direito vai a `writeAt` e risca curto, com pausas) e a mão esquerda pousada numa borda de qualquer
+  altura (`ledgeY`). Na **Galeria** ele era sentado no banco; com este modelo, sentado, a túnica não dobra sobre o colo (de poucos pedaços,
+  ela se desmancha em abas e mostra o escuro de dentro), então ele escreve **de pé, debruçado sobre o mesmo banco**, a mão esquerda na borda e a
+  direita riscando a giz entre a vela e o rolo, dentro da luz fria da fresta; quando o jogador chega, ele se endireita e some, e fica a marca
+  fresca no banco (onde sempre esteve). No **escritório da Biblioteca**, de costas, escreve no alto da estante.
 - **A chave** (`HISTORIA.md`: não aparece antes do capítulo 4) saiu do cinto: é um objeto à parte no arquivo ("Chave", no pêndulo), escondido;
-  `setKey(true)` a mostra quando for a hora. O Escrivão de código (`scribe.ts`, o sentado da Galeria e da Biblioteca) também a esconde.
+  `setKey(true)` a mostra quando for a hora. O Escrivão de código (`scribe.ts`, que hoje só aparece na vitrine e com `?escrivao=antigo`)
+  também a esconde. (Na 1ª versão a argola em losango tinha ficado no corpo: a peça media 12 cm de largura e o filtro pedia menos; corrigido.)
 - **Testes:** `preview-pano.html` (ferramenta, fora do build) anda, para, se debruça numa mureta e ergue o braço, filmado de lado e de frente;
   `?pano=0` desliga a roupa (para comparar), em qualquer página do jogo.
 - **Refeito e não usado:** `tools/escrivao_novo.py` monta um Escrivão novo inteiro no Blender (dobras, capuz de duas bandas, luvas de cinco
