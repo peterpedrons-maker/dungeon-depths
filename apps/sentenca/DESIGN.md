@@ -2846,7 +2846,7 @@ Antes de qualquer sala do capítulo 2 entrar no jogo, cada subagente deixou a su
 - a música, «O Contrapeso» (§116), já ligada.
 As decisões abertas de cada um estão no fim do seu documento.
 
-## 120. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
+## 121. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
 - **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
   a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,
   pulando o puzzle (em um ponto, subia para a galeria do outro lado da parede). A laje e o aro da porta só barram até 3,5 m de altura

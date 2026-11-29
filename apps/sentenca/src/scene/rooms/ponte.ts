@@ -152,7 +152,7 @@ export function buildPonte(ctx: Ctx): Room {
   rail(PX, PZ0, PX + PAR, PZ1, flatTop);
 
   // ── a rampa em espiral (o patamar fica em frente à entrada): do patamar vai para o leste, desce pelo lado leste, cruza por cima da porta, desce pelo oeste e chega ao fundo pelo norte ──
-  // (cenógrafo, DESIGN.md §120) os trechos inclinados são uma ESCADA de pedra, não uma laje lisa: degraus de pedra lavrada (piso claro com
+  // (cenógrafo, DESIGN.md §121) os trechos inclinados são uma ESCADA de pedra, não uma laje lisa: degraus de pedra lavrada (piso claro com
   // focinho, espelho de alvenaria) e, na borda de dentro, um MEIO-FIO de pedra que sobe com a escada e sai um pouco sobre o vazio (a linha
   // que se lê lá de baixo). Só a imagem: o chão continua sendo a rampa (`groundY`/`rampY`), as colisões e o dado não mudam.
   // `inner`: o lado da borda de dentro ('x0' | 'x1' | 'z0' | 'z1'); os degraus correm pelo outro eixo.
