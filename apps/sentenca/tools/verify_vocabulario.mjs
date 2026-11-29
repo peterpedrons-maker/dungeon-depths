@@ -28,10 +28,11 @@ const CAP1 = [
   // A Balança (DESIGN.md §93): PEQUENO e GRANDE brilham com esses pesos nos pratos, IGUAL com o travessão parado no meio; IGUAL talhado no poste
   { sala: '9 A Balança', mostra: [...m('efeito', 'grande', 'pequeno', 'igual'), ...m('rotulo', 'igual', 'n1', 'n2', 'n4'), ...m('frase', 'n2', 'conf')], exige: ['grande', 'pequeno', 'igual', 'n2'] },
   { sala: '10 A Ponte de Madeira', mostra: [...m('pergunta', 'depois'), ...m('frase', 'acender', 'n2', 'mais')], exige: ['n2'] },
-  // A Ponte de Frases (§93, §121, 2ª rodada: completar a frase): a demonstração acesa (um boato aceso que diz o mesmo que uma confirmada) e o
-  // efeito (completas e verdadeiras, a ponte aguenta e a Casa acende sozinha «ACENDER VERDADE CONFIRMADO» na porta). As opções das lacunas são
-  // palavras já vistas: UM a QUATRO, ANTES, DEPOIS e IGUAL (a Balança), que é a opção errada "da mesma família" e precisa ser entendida.
-  { sala: '11 A Ponte de Frases', mostra: [...m('pergunta', 'pequeno'), ...m('demo', 'verdade'), ...m('efeito', 'verdade'), ...m('frase', 'antes', 'depois', 'conf', 'boato', 'igual', 'n1', 'n2', 'n3', 'n4')], exige: ['verdade', 'antes', 'depois', 'conf', 'boato', 'igual', 'n1', 'n2', 'n3', 'n4'] },
+  // A Ponte de Frases (§93, §121.4: a ponte que se acende): as frases contam os braseiros acesos (ACENDER n GRANDE/PEQUENO BRASEIRO; TODOS); o
+  // efeito ensina (escrever GRANDE ou PEQUENO acende aquele braseiro; o glifo do tamanho está talhado na coluna de cada braseiro, um rótulo; a ponte
+  // de quem veio antes mostra frases escritas e os braseiros que elas acenderam) e a VERDADE (completas e verdadeiras, a Casa acende sozinha
+  // «ACENDER VERDADE CONFIRMADO» na porta). As palavras exigidas já foram vistas: os números, ACENDER, BRASEIRO, GRANDE/PEQUENO (a Balança), TODOS.
+  { sala: '11 A Ponte de Frases', mostra: [...m('pergunta', 'pequeno'), ...m('efeito', 'verdade', 'acender', 'grande', 'pequeno'), ...m('rotulo', 'grande', 'pequeno'), ...m('demo', 'acender', 'brasa'), ...m('frase', 'acender', 'brasa', 'todos', 'boato', 'n1', 'n2', 'n3', 'n4')], exige: ['verdade', 'acender', 'brasa', 'grande', 'pequeno', 'todos', 'boato', 'n1', 'n2', 'n3', 'n4'] },
   { sala: 'R3 A Galeria dos Condenados', mostra: [...m('frase', 'ordem', 'igual', 'boato', 'verdade', 'antes', 'depois'), ...m('pergunta', 'verdade'), ...m('frase', 'condenado', 'ler', 'sentenca'), ...m('figura', 'igual', 'grande', 'pequeno'), ...m('diario', 'pequeno')], exige: [] },
   { sala: '12 A Sombra', mostra: [...m('frase', 'acender', 'brasa'), ...m('efeito', 'n3')], exige: ['n3'] },
   { sala: '13 O Escuro', mostra: [...m('efeito', 'escuro'), ...m('frase', 'acender', 'ordem', 'n1', 'n2', 'n5', 'antes', 'conf', 'boato')], exige: ['n1', 'n2', 'n5', 'antes', 'conf', 'boato'] },

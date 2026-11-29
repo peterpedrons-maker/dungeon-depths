@@ -196,42 +196,67 @@ corda curta; sobre o prato da **direita**, um **grande com um pequeno pendurado 
 - **Constelação C3 (folha p16):** com a cruz acesa lá embaixo, **os quatro cantos da grade ficam escuros**. Na boca do fosso há **8 tochas apagadas de pé no gradil**: uma em cada canto do fosso e uma no meio de cada lado (a do lado da entrada fica na ponta direita do gradil do patamar). Vistas do alto, caem sobre as casas da grade. **Acenda só as 4 tochas dos CANTOS do fosso, e nenhuma outra** (nem as dos meios, nem as 3 tochas-isca das paredes do fundo); elas duram 70 s, então dê a volta na galeria sem parar. Um **braseiro sobe no patamar do canto da rampa** (o canto do fundo à esquerda, a meia altura); **acenda-o**: abre-se um nicho com uma **folha dela, a p16**, na parede ao lado dele. (1 conjunto aceito de 2048.)
 - **Palavra vista:** MAIS (só o desenho é exigido). **Dificuldade: 6 de 10.**
 
-## Sala 14 — A Ponte de Frases  (ACENDER · VERDADE · CONFIRMADO)  — NÍVEL 6 (completar a frase; `tools/verify_ponte_frases.mjs`; DESIGN.md §93, §94 e §121)
-**Completar a frase** (§121, 2ª rodada). O meio da sala é um **fosso** de **cinco fileiras** (as duas lajes de cada fileira sobem juntas). Cada
-fileira tem **uma frase** na parede (as fileiras alternam as paredes, começando pela esquerda), **centrada na fileira**, com uma **lacuna** (uma pedra
-polida emoldurada). Embaixo dela, **três glifos** já vistos, cada um com o seu soquete. **Acender um glifo com o Fogo o escreve na lacuna** (ele
-acende lá, e a frase inteira acende) e **a laje da fileira sobe**, com qualquer glifo. Acender outro da mesma fileira troca; acender o aceso o apaga.
-As **confirmadas** ficam com moldura no alto das paredes da entrada, já acesas: «UM DEPOIS TRÊS CONFIRMADO» (com o boato aceso «TRÊS ANTES UM
-BOATO» embaixo, que diz o mesmo), «UM ANTES QUATRO CONFIRMADO» e «DOIS DEPOIS QUATRO CONFIRMADO». As frases das fileiras são **BOATOS**: completá-las
-para ficarem **verdadeiras**.
-**Um julgamento só:** a Casa pesa a ponte quando você pisa na **última fileira** com a ponte inteira. Ela treme 0,7 s e segura você. Se **todas as
-frases estão verdadeiras**, a Casa acende sozinha «ACENDER VERDADE CONFIRMADO» e a porta abre. Se **qualquer uma mente**, a ponte cede, tudo se
-apaga, você cai, fica escuro e volta à entrada; a Casa aponta as confirmadas e diz «**A ponte cedeu** · Havia mentira na ponte.» Ela **não diz
-qual frase**, nem quantas.
-- **A abertura:** a sala começa com a ponte de quem veio antes, completa e acesa (uma fileira certa, quatro erradas). Ela não aceita o seu fogo:
-  atravesse. Ela cai na última fileira e as lacunas se esvaziam.
+## Sala 14 — A Ponte de Frases  (ACENDER · VERDADE · CONFIRMADO)  — NÍVEL 7 (a ponte que se acende; `tools/verify_ponte_frases.mjs`; DESIGN.md §93, §94 e §121.4)
+**A frase que muda o que conta** (§121.4, o conceito I, escolhido pelo Pedro). O meio da sala é um **fosso** de **cinco fileiras** (as duas lajes
+de cada fileira sobem juntas). Cada fileira tem **uma frase** (BOATO) na parede, centrada na fileira, com uma ou duas **lacunas** (pedra polida
+emoldurada). As fileiras alternam as paredes: a 0 fica na direita.
+- **Lacuna de NÚMERO:** embaixo dela, três glifos de número (UM, DOIS, TRÊS, QUATRO ou TODOS), cada um com o seu soquete. Acender um com o Fogo o
+  escreve na lacuna; acender outro troca; acender o aceso o apaga.
+- **Lacuna de TAMANHO:** embaixo dela, numa bancada baixa de pedra, um **par de braseiros de verdade**, um GRANDE e um PEQUENO, com o glifo do tamanho
+  talhado na coluna. **Acender um escreve a palavra na lacuna e acende aquele braseiro**; acender o outro troca (o primeiro se apaga).
+- **A laje da fileira sobe** quando todas as lacunas dela estão preenchidas, com qualquer escolha.
+- **O que as frases dizem:** «ACENDER DOIS PEQUENO BRASEIRO» é verdade se há **exatamente** dois braseiros PEQUENO acesos na sala; «ACENDER TODOS
+  GRANDE BRASEIRO», se **todos** os braseiros GRANDE estão acesos.
+- **Contam todos os braseiros da sala:**
+  - os da Casa: na borda da entrada, à esquerda do caminho, um GRANDE **aceso**; na borda da porta, um GRANDE e um PEQUENO **frios**, que não
+    acendem (o dado de Fogo neles levanta cinza);
+  - os dos pares, inclusive o que ficou apagado (ele também é braseiro).
+- **Um julgamento só:** a Casa pesa a ponte quando você pisa na **última fileira** com a ponte inteira. Ela treme 0,7 s e segura você.
+  - Se as cinco frases estão verdadeiras, a Casa acende sozinha «ACENDER VERDADE CONFIRMADO» e a porta abre.
+  - Se qualquer uma mente, a ponte cede: os glifos se apagam, os braseiros dos pares se apagam em cascata com as lajes, você cai, fica escuro e
+    volta à entrada.
+  - Quando a luz volta, a legenda diz «**A ponte cedeu** · Havia mentira na ponte.», e a Casa aponta os braseiros dela: o aceso cresce e os frios
+    soltam cinza. Ela não diz qual frase mentia.
+- **A abertura:** a sala começa com a ponte de quem veio antes, completa, e com os braseiros que as frases dela acenderam. Ela não aceita o seu fogo:
+  atravesse. A ponte cai na última fileira e os braseiros dela se apagam com ela.
+  - O que ela escreveu: «ACENDER TODOS GRANDE», «ACENDER UM GRANDE», «ACENDER DOIS GRANDE», «ACENDER UM GRANDE», «ACENDER UM GRANDE».
+  - O erro dela: contou só o GRANDE da Casa, e cada GRANDE que escreveu acendeu mais um (havia cinco acesos).
 
-| Fileira (parede) | Frase | Opções | Certa |
+| Fileira (parede) | Frase | Lacunas e opções | Certa |
 |---|---|---|---|
-| 0 (esq.) | «QUATRO ▢ UM BOATO» | ANTES · DEPOIS · IGUAL | **DEPOIS** |
-| 1 (dir.) | «QUATRO DEPOIS ▢ BOATO» | TRÊS · DOIS · QUATRO | **TRÊS** |
-| 2 (esq.) | «TRÊS ▢ DOIS BOATO» | DEPOIS · IGUAL · ANTES | **ANTES** |
-| 3 (dir.) | «▢ DEPOIS UM BOATO» | TRÊS · DOIS · UM | **DOIS** |
-| 4 (esq.) | «▢ ANTES QUATRO BOATO» | DOIS · UM · QUATRO | **UM** |
+| 0 (dir.) | «ACENDER ▢ ▢ BRASEIRO BOATO» | número: DOIS · QUATRO · TODOS; tamanho: GRANDE · PEQUENO | **DOIS + PEQUENO** |
+| 1 (esq.) | «ACENDER ▢ GRANDE BRASEIRO BOATO» | número: UM · TRÊS · TODOS | **TRÊS** |
+| 2 (dir.) | «ACENDER DOIS ▢ BRASEIRO BOATO» | tamanho: GRANDE · PEQUENO | **PEQUENO** |
+| 3 (esq.) | «ACENDER ▢ ▢ BRASEIRO BOATO» | número: TRÊS · UM · TODOS; tamanho: GRANDE · PEQUENO | **TRÊS + GRANDE** |
+| 4 (dir.) | «ACENDER ▢ ▢ BRASEIRO BOATO» | número: UM · TRÊS · QUATRO; tamanho: GRANDE · PEQUENO | **TRÊS + GRANDE** |
 
-1. Confirmadas: 3 antes de 1, 1 antes de 4, 4 antes de 2 → a ordem é **3, 1, 4, 2**.
-2. Fileira 0: 1 vem antes de 4, então «QUATRO **DEPOIS** UM» (ANTES é a armadilha de copiar a palavra da confirmada sem ver que os números trocaram
-   de lugar; IGUAL nunca serve para dois números diferentes). Fileira 1: o que vem antes do 4 é 3 ou 1; entre as opções, **TRÊS** (3 → 1 → 4).
-   Fileira 2: 3 → 1 → 4 → 2, então «TRÊS **ANTES** DOIS». Fileira 3: depois do 1 vêm 4 e 2; entre as opções, **DOIS**. Fileira 4: antes do 4 vêm 3 e
-   1; entre as opções, **UM**.
-3. **Solução:** atravessar a ponte de quem veio antes até ela cair. Acender **DEPOIS** (fileira 0), **TRÊS** (1), **ANTES** (2), **DOIS** (3) e **UM**
-   (4). Atravessar e pisar na última fileira: a ponte aguenta, a frase da porta acende e a porta abre.
-- **Por que é única** (`node tools/verify_ponte_frases.mjs`): a ordem é uma só e cada confirmada é necessária. Cada fileira tem uma só opção
-  verdadeira. Os hábitos errados caem: boato é mentira, a ordem natural 1-2-3-4, copiar ANTES/DEPOIS da confirmada, sempre a mesma posição. **Chutar:**
-  3⁵ = 243 combinações, e cada queda só elimina a combinação testada, então o testador que não lê precisa de **120,5 quedas em média** (241 no pior
-  caso, ~23 s cada). Quem só descarta IGUAL e o número repetido precisa de 15,5. Quem resolve as fileiras diretas e chuta as de cadeia, 3,5.
-- **Palavra nova:** VERDADE (a frase da porta acende quando a ponte aguenta). Opções já vistas: UM a QUATRO, ANTES, DEPOIS, IGUAL (A Balança).
-  **Dificuldade: 6 de 10.**
+1. Olhar a sala: um GRANDE aceso da Casa, e um GRANDE e um PEQUENO frios.
+2. Escrever um tamanho acende um braseiro. As fileiras 0, 2, 3 e 4 têm lacuna de tamanho, então a ponte completa acende mais quatro. Se x desses
+   forem GRANDE, haverá 1 + x GRANDE acesos e 4 − x PEQUENO acesos.
+3. TODOS nunca serve: os frios e o braseiro que fica apagado em cada par também são braseiros.
+4. A fileira 2 pede exatamente dois acesos de um tamanho: x = 1 (dois GRANDE) ou x = 2 (dois PEQUENO).
+5. Se x = 1 (2 GRANDE, 3 PEQUENO), as fileiras PEQUENO diriam TRÊS. A fileira 0 não tem TRÊS, então seria a GRANDE, e a fileira 2, PEQUENO, diria
+   DOIS com três acesos. Não fecha.
+6. Então x = 2 (3 GRANDE, 2 PEQUENO): a fileira 2 é **PEQUENO**; a fileira 0 só tem DOIS, então **DOIS PEQUENO**; as fileiras 3 e 4 são **TRÊS
+   GRANDE**; a fileira 1 é **TRÊS**.
+7. **Solução:** atravessar a ponte de quem veio antes até ela cair. Acender:
+   - na fileira 0, DOIS e o braseiro PEQUENO;
+   - na fileira 1, TRÊS;
+   - na fileira 2, o braseiro PEQUENO;
+   - na fileira 3, TRÊS e o braseiro GRANDE;
+   - na fileira 4, TRÊS e o braseiro GRANDE.
+
+   Antes de pisar, dá para conferir olhando: GRANDE acesos, o da Casa mais os das fileiras 3 e 4, são 3; PEQUENO, os das fileiras 0 e 2, são 2.
+   Atravessar e pisar na última fileira: a ponte aguenta e a porta abre.
+- **Por que é única** (`node tools/verify_ponte_frases.mjs`):
+  - entre 1.296 combinações, uma só deixa as cinco frases verdadeiras;
+  - quem **conta só os braseiros da Casa** (esquece que escrever acende) **não acha resposta nenhuma**;
+  - TODOS nunca é a certa; tudo GRANDE, tudo PEQUENO e "sempre o número da mesma posição" não fecham;
+  - "fazer o contrário dela" não resolve, e ela acerta só 2 das 8 lacunas;
+  - trocar o tamanho de uma fileira muda a contagem das outras.
+- **Chutar:** quem não lê precisa de ~647 quedas em média, e quem só descarta TODOS, ~191 (a ~29 s cada). Quem deduz não cai nenhuma vez.
+- **Palavras:** ACENDER, BRASEIRO, os números, TODOS, GRANDE e PEQUENO (A Balança) e BOATO. VERDADE é a palavra nova, na frase da porta, que acende
+  quando a ponte aguenta. **Dificuldade: 7 de 10.**
 
 ## Sala 15 — A Galeria dos Condenados  — RESPIRO R3 (área livre, sem trava; um puzzle opcional)
 Galeria longa e alta, bancos de pedra, centenas de **marcas de contagem** a giz nas paredes e desenhos de outros condenados (um rosto apagado, uma porta).
