@@ -113,6 +113,10 @@ export interface FireExtraApi {
   // não acende nem conta no julgamento). Chamar de novo recomeça a contagem e a corrida.
   cite(idx: number[], secs: number): void;
   setLines(on: boolean[]): void; // acende/apaga as frases sem animação (as de demonstração e a da porta ficam como estão)
+  // (trava `judge: 'room'`) a SALA julgou e a Casa aceitou: a frase da porta acende sozinha (a luz corre por ela), com a legenda `judged`
+  accept(): void;
+  // a Casa não aceita fogo nas frases enquanto `on` (a mira não as realça e o toque não conta): a ponte de quem veio antes, a Casa pesando
+  holdLines(on: boolean): void;
 }
 export interface FireExtra {
   update?(dt: number, t: number): void;
@@ -152,8 +156,10 @@ export interface FireSpec {
   // `ordered`: as frases com `ord` têm de ser acesas nessa ordem; senão (padrão) basta acender todas as `good`, em qualquer ordem.
   // `judge: 'door'`: acender ou apagar frases não pune; a Casa só JULGA quando o jogador acende a frase da porta (o conjunto aceso tem de ser
   // exatamente as `good`). Tocar de novo numa frase acesa a apaga (para desfazer um engano).
+  // `judge: 'room'`: como 'door' (acender e apagar à vontade), mas quem julga é a SALA (`extra`), num momento dela, e chama `api.accept()`; a frase
+  // da porta não é do jogador (não se acende com o dado): é o veredito, e a Casa a acende quando aceita (A Ponte de Frases, DESIGN.md §121)
   // `judged`: a legenda quando a Casa aceita o conjunto (padrão: os pilares de fogo subiram)
-  lock?: { ordered?: boolean; penalty?: number; judge?: 'door'; judged?: [Text, Text] };
+  lock?: { ordered?: boolean; penalty?: number; judge?: 'door' | 'room'; judged?: [Text, Text] };
   // um FOSSO no chão (A Ponte de Frases): o chão some entre `dz0` e `dz1` (distância do fundo), de `x0` a `x1`, com `depth` metros de fundo.
   // O construtor faz o chão em volta, as paredes e o fundo do buraco; a sala (`extra`) cuida do que pisa (floorY, rects, dieFloor, clampDie).
   floorGap?: { x0: number; x1: number; dz0: number; dz1: number; depth: number };
@@ -729,8 +735,8 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
     for (let i = 1; i < solo.length; i++) wallTorch(side, Z0 + ((solo[i - 1].dz ?? 8) + (solo[i].dz ?? 8)) / 2, (solo[i].y ?? 1.85) + 0.05, 0.9 + i);
   }
 
-  // ── a frase da porta também se acende (trava `judge: 'door'`): é ela que pede o julgamento ──
-  if (spec.lock?.judge === 'door' && sign === 'back') {
+  // ── a frase da porta também se acende (trava `judge: 'door'`): é ela que pede o julgamento (com `judge: 'room'`, é a Casa que a acende) ──
+  if (spec.lock?.judge && sign === 'back') {
     const cx = -(spec.hx + 1.25) / 2;
     const hw = (units * size) / 2;
     const fx = cx - hw - size * 0.5 - 0.1;
@@ -903,7 +909,7 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
   kit.cornice(X0, X1, Z0, Z1, H);
   wallTorch('left', -1.2, 1.8, 0.7);
   wallTorch('right', -1.2, 1.8, 2.4);
-  if (!(spec.lock?.judge === 'door')) kit.torch(X1 - 0.9, 1.8, Z0 + 0.1, 0, 1, 4.1);
+  if (!spec.lock?.judge) kit.torch(X1 - 0.9, 1.8, Z0 + 0.1, 0, 1, 4.1);
   else kit.torch(X1 - 0.6, 1.8, Z0 + 0.1, 0, 1, 4.1);
   // salas compridas: tochas espaçadas nas paredes, alternando os lados, para dar para ver o caminho
   for (let z = -7, k = 0; !fewTorches && z > Z0 + 3; z -= 7, k++) {
@@ -949,13 +955,15 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
   let lockCold = 0; // a Casa recusa o fogo nas frases depois de um erro
   let lockBeep = 0;
   let risen = !spec.lock; // pilares já subiram?
-  const judgeDoor = spec.lock?.judge === 'door';
+  const judgeDoor = !!spec.lock?.judge; // ('door' ou 'room': acender e apagar à vontade, o julgamento é um momento só)
+  const judgeRoom = spec.lock?.judge === 'room'; // (a sala julga; a frase da porta é o veredito, não um alvo)
+  let linesHeld = false; // (api.holdLines) a Casa não aceita fogo nas frases agora
   const needed = litLines.filter((l) => (spec.lock?.ordered ? l.ord >= 0 : l.good)).length;
   const gate = shotGate(ctx.die);
   // MIRA DE FOGO: a frase acendível sob a mira (o motor pergunta a cada quadro, com a face de Fogo na mão)
   let aimLine: LitLine | null = null;
   let aimMark = false;
-  const canLight = (l: LitLine) => !risen && lockCold <= 0 && !l.preLit && (!l.lit || judgeDoor);
+  const canLight = (l: LitLine) => !risen && lockCold <= 0 && !linesHeld && !l.preLit && !(judgeRoom && l.door) && (!l.lit || judgeDoor);
   // o ponto da frase, na altura dela, afastado 0,25 m da parede, `a` metros do centro ao longo dela
   const linePoint = (l: LitLine, a: number) => {
     const c = Math.max(-l.hw, Math.min(l.hw, a));
@@ -1016,6 +1024,21 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
             l.fire = l.lit ? 1 : 0;
           });
         },
+        accept() {
+          if (risen) return;
+          risen = true;
+          const dl = litLines.find((l) => l.door);
+          if (dl) {
+            dl.lit = true;
+            ctx.sfx('ignite', dl.key);
+          }
+          ctx.sfx('rise');
+          const lk = spec.lock;
+          ctx.caption(...(lk?.judged ?? [Tr('A Casa leu', 'The House read it', 'La Casa lo leyó'), Tr('A porta acordou.', 'The door woke up.', 'La puerta despertó.')]), '#ffd36b');
+        },
+        holdLines(on) {
+          linesHeld = on;
+        },
       })
     : {};
 
@@ -1031,6 +1054,7 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
       l.burn.set(l.preLit, true);
     });
     restoreCloths();
+    linesHeld = false;
     extra.reset?.();
     lockProg = 0;
     lockCold = 0;
@@ -1238,11 +1262,11 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
             lockCold -= dt;
             lockBeep -= dt;
           }
-          if (lockCold <= 0 && (d.state === 'flying' || d.state === 'rest') && d.face === 3) {
+          if (lockCold <= 0 && !linesHeld && (d.state === 'flying' || d.state === 'rest') && d.face === 3) {
             let best: LitLine | null = null;
             let bd = Infinity;
             for (const l of litLines) {
-              if (l.preLit || (l.lit && !judgeDoor)) continue;
+              if (l.preLit || (l.lit && !judgeDoor) || (judgeRoom && l.door)) continue;
               // a folga do toque: ao longo, a frase inteira e a prateleira; na vertical, até a metade do caminho para a frase vizinha; afastado
               // da parede, até 1,5 m (o dado que passa perto conta)
               let along = Math.abs(l.axis === 'z' ? d.pos.z - l.z : d.pos.x - l.x);
@@ -1325,7 +1349,7 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
         aimMark = false;
         for (const l of litLines) {
           // a brasa fraca do soquete pulsa enquanto a frase espera
-          l.emb.visible = !risen && !l.lit && l.fire < 0.15 && lockCold <= 0;
+          l.emb.visible = !risen && !l.lit && l.fire < 0.15 && lockCold <= 0 && !(judgeRoom && l.door); // (a frase-veredito não espera o fogo do jogador)
           const es = 0.17 + 0.07 * (0.5 + 0.5 * Math.sin(t * 3 + l.z));
           l.emb.scale.set(es, es, 1);
           if (l.cite) {

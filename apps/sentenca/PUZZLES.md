@@ -196,19 +196,24 @@ corda curta; sobre o prato da **direita**, um **grande com um pequeno pendurado 
 - **Constelação C3 (folha p16):** com a cruz acesa lá embaixo, **os quatro cantos da grade ficam escuros**. Na boca do fosso há **8 tochas apagadas de pé no gradil**: uma em cada canto do fosso e uma no meio de cada lado (a do lado da entrada fica na ponta direita do gradil do patamar). Vistas do alto, caem sobre as casas da grade. **Acenda só as 4 tochas dos CANTOS do fosso, e nenhuma outra** (nem as dos meios, nem as 3 tochas-isca das paredes do fundo); elas duram 70 s, então dê a volta na galeria sem parar. Um **braseiro sobe no patamar do canto da rampa** (o canto do fundo à esquerda, a meia altura); **acenda-o**: abre-se um nicho com uma **folha dela, a p16**, na parede ao lado dele. (1 conjunto aceito de 2048.)
 - **Palavra vista:** MAIS (só o desenho é exigido). **Dificuldade: 6 de 10.**
 
-## Sala 14 — A Ponte de Frases  (ACENDER · VERDADE · CONFIRMADO)  — NÍVEL 6 ("dizer é fazer"; `tools/verify_ponte_frases.mjs`; DESIGN.md §93 e §94)
+## Sala 14 — A Ponte de Frases  (ACENDER · VERDADE · CONFIRMADO)  — NÍVEL 6 ("dizer é fazer"; `tools/verify_ponte_frases.mjs`; DESIGN.md §93, §94 e §121)
 O meio da sala é um **fosso** (2,6 m). O fundo é feito de **lajes**, duas por fileira (uma junto de cada parede), em **cinco fileiras**. Cada frase da
 parede fica em cima da sua laje: acendê-la faz a laje **subir até o chão**; tocar de novo a apaga. As lajes erguidas se travam: **a ponte é uma peça
-só**, e dá para andar nela à vontade (até em cima de uma mentira, para chegar perto das frases e ler). **A Casa pesa a ponte quando você pisa na
-última fileira.** Se **qualquer** frase falsa estiver acesa, a ponte inteira treme e cede: a Casa apaga tudo o que você acendeu, você cai, fica escuro e
-volta à entrada. Enquanto ela pesa, **a ponte segura você** (a borda da porta não deixa subir: ninguém sai da fileira antes de cair) e, numa cena (o
-dado queimando a frase), ela **espera a cena acabar** para pesar. Ela **não diz qual frase mentiu**: **cita as confirmadas que a mentira nega** (a luz
-corre por elas de novo e de novo: no tremor, no escuro e outra vez por 6 s quando a luz volta). Cair por andar para fora de uma laje só devolve você
-à entrada. Pisar numa laje antes da última fileira não responde nada.
-A porta diz «**ACENDER VERDADE CONFIRMADO**»: a Casa julga quando se acende a frase dela; o conjunto aceso tem de ser exatamente o das verdadeiras
-(errado: escuro, as frases se apagam, as lajes descem, a Casa recusa o fogo por 8 s e, se havia mentira acesa, cita a verdade negada).
-- **A abertura (sem custo):** a sala começa com a ponte inteira e acesa (a ponte de quem veio antes). Ela aguenta até a última fileira, cai ali e a
-  Casa cita as três confirmadas. Fica só a demonstração.
+só**, e dá para andar nela à vontade (até em cima de uma mentira, para chegar perto das frases e ler).
+**Um julgamento só** (§121): **a Casa pesa a ponte quando você pisa na última fileira com a ponte inteira** (lajes erguidas da borda da entrada até
+você). Ela treme 0,7 s, igual nos dois casos, e **segura você** (a borda da porta não deixa subir); numa cena (o dado queimando a frase), ela espera
+a cena acabar. Depois:
+- **sem nenhuma mentira acesa, a ponte aguenta**: as travas assentam, a Casa **acende sozinha** a frase da porta, «**ACENDER VERDADE CONFIRMADO**»,
+  e a porta abre. A frase da porta não se acende com o dado: ela é o veredito.
+- **com qualquer frase falsa acesa, a ponte cede**: a Casa apaga tudo o que você acendeu, você cai, fica escuro e volta à entrada. Ela não diz qual
+  frase mentiu, mas **as confirmadas que a mentira nega ficam de pé**: a laje delas não desce e a frase continua acesa, sozinhas no fosso vazio.
+  Quando a luz volta, a Casa as aponta (a luz corre por elas por 6 s e a parede em volta esquenta), o dado da mão olha para a mais perto e a legenda
+  diz «**A ponte cedeu** · Ficou de pé o que ela negava.»
+Uma ponte quebrada atrás de você (você apagou uma laje do caminho) não é pesada. Pisar numa laje antes da última fileira não responde nada. Cair por
+andar para fora de uma laje só devolve você à entrada.
+- **A abertura (sem custo):** a sala começa com a ponte inteira e acesa (a ponte de quem veio antes). **Ela não aceita o seu fogo** (a mira não
+  realça as frases e o dado não as apaga): atravesse. Ela aguenta até a última fileira e cai ali; **ficam de pé as três confirmadas** (a da
+  demonstração, «UM DEPOIS TRÊS» e «QUATRO DEPOIS DOIS»). Dali em diante o fogo é seu.
 - **Demonstração** (fileira 0, junto da entrada, sempre acesa): «UM ANTES DOIS CONFIRMADO» e «DOIS DEPOIS UM BOATO».
 
 | Fileira | Esquerda | Direita |
@@ -221,13 +226,18 @@ A porta diz «**ACENDER VERDADE CONFIRMADO**»: a Casa julga quando se acende a 
 1. Confirmadas: 1 antes de 2, 1 depois de 3, 4 depois de 2 → **3, 1, 2, 4**.
 2. Boatos: «TRÊS ANTES DOIS» verdade (3 → 1 → 2); «QUATRO DEPOIS UM» verdade (1 → 2 → 4); «TRÊS ANTES QUATRO» verdade (a cadeia inteira);
    «QUATRO ANTES UM» falso (1 → 2 → 4); «TRÊS DEPOIS UM» falso (o contrário de «UM DEPOIS TRÊS»); «DOIS ANTES TRÊS» falso (3 → 1 → 2).
-3. **Solução:** acender «TRÊS ANTES DOIS», «QUATRO DEPOIS UM», «UM DEPOIS TRÊS», «QUATRO DEPOIS DOIS» e «TRÊS ANTES QUATRO», e **nenhuma falsa**.
-   Atravessar **esquerda, esquerda, passa para a direita na 2ª fileira, direita, direita**. Acender a frase da porta.
-- **Se cair**, compare as confirmadas citadas com o que você acendeu: «UM DEPOIS TRÊS» sozinha → a mentira é «TRÊS DEPOIS UM»; «UM ANTES DOIS» +
-  «QUATRO DEPOIS DOIS» → «QUATRO ANTES UM»; «UM DEPOIS TRÊS» + «UM ANTES DOIS» → «DOIS ANTES TRÊS».
-- **Por que é única** (`node tools/verify_ponte_frases.mjs`): a ordem é uma só e cada confirmada é necessária; a porta aceita 1 conjunto entre 256 e só
-  ele atravessa sem cair; os hábitos errados (só as confirmadas, boato = mentira, colunas retas, acender tudo) não atravessam ou caem; pisar não diz
-  nada antes da última fileira, e chutar rota custa em média 2,5 quedas, cada uma citando a verdade negada (o chute vira raciocínio).
+3. **Solução:** atravessar a ponte de quem veio antes até ela cair (ficam de pé as três confirmadas). Acender «TRÊS ANTES DOIS», «QUATRO DEPOIS UM» e
+   «TRÊS ANTES QUATRO» (com «UM DEPOIS TRÊS» e «QUATRO DEPOIS DOIS», que já estão de pé), e **nenhuma falsa**. Atravessar **esquerda, esquerda, passa
+   para a direita na 2ª fileira, direita, direita** e pisar na última fileira: a ponte aguenta, a frase da porta acende e a porta abre.
+- **Se cair**, olhe o que ficou de pé e procure, entre as frases que você acendeu, a que contradiz aquilo: «UM DEPOIS TRÊS» sozinha → a mentira é
+  «TRÊS DEPOIS UM»; «UM ANTES DOIS» + «QUATRO DEPOIS DOIS» → «QUATRO ANTES UM»; «UM DEPOIS TRÊS» + «UM ANTES DOIS» → «DOIS ANTES TRÊS». (Uma
+  confirmada que desceu não estava errada: só não era a que a mentira negava. Reacenda-a.)
+- **Por que é única** (`node tools/verify_ponte_frases.mjs`): a ordem é uma só e cada confirmada é necessária; entre 256 conjuntos, só um é uma ponte
+  inteira sem mentira, e é o das verdadeiras (por isso um julgamento basta: "a ponte aguenta" já é "a porta aceita"); sem exigir a ponte inteira, 15
+  conjuntos errados passariam (acender tudo, ir até «QUATRO DEPOIS DOIS», apagar tudo atrás e pisar na laje da frente: 1 chance em 2, sem ler); os
+  hábitos errados (só as confirmadas, boato = mentira, colunas retas, acender tudo) não atravessam ou caem; pisar não diz nada antes da última
+  fileira; chutar rota custa em média 2,5 quedas; o testador ideal que não lê precisa de 3 quedas no pior caso. Mostrar a laje da MENTIRA na queda
+  foi descartado: acender tudo e atravessar entregaria as três de uma vez.
 - **Palavra nova:** VERDADE. **Dificuldade: 6 de 10.**
 
 ## Sala 15 — A Galeria dos Condenados  — RESPIRO R3 (área livre, sem trava; um puzzle opcional)
