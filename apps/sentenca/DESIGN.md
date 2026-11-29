@@ -2953,6 +2953,58 @@ só 6 rotas.
   - duas lacunas presas uma à outra (s15);
   - a frase completada errada de propósito (s17).
 
+### 121.3 · As estações de leitura (cenógrafo, a leitura que o Pedro pediu)
+
+Depois da 2ª rodada, a frase e o trio de opções já ficavam centrados na fileira, mas as capturas ainda liam mal. Havia três causas:
+- **O tijolo brigava com os glifos.** As juntas claras e escuras a cada 25 cm têm o mesmo tamanho e o mesmo contraste dos traços. A 4 m, de lado,
+  os números de pontos (UM a QUATRO) se perdiam nas juntas.
+- **O marfim apagado não tinha luz.** As opções apagadas são marfim **fosco** (§53, Lambert, sem emissão: é assim que elas não parecem acesas).
+  Só que a luz da sala vinha dos lampiões do meio, a 5,6 m da parede, e nas paredes elas sumiam, sobretudo no celular.
+- **O dado da mão** fica no terço direito da tela.
+
+**O que mudou** (só `rooms/chapter1c.ts`: frases, opções, posições, alturas, soquetes, tamanhos e julgamento ficaram iguais):
+- **A pedra de leitura.** Cada fileira tem uma laje lisa e escura embutida no tijolo, atrás da frase e das três opções.
+  - O tamanho sai das próprias inscrições: a frase e o trio, com os soquetes, mais 14 cm de folga.
+  - Ela é um plano a 1 cm da parede, atrás dos glifos (2,5 cm) e das molduras das opções (2,1 cm). Não é alvo nem colisão.
+  - A textura é feita por código, a 32 px/m, num tom frio e escuro: sob a lanterna quente ela não vira marrom, e o marfim continua marfim. Tem
+    manchas largas, a junta escura em volta, a sombra da capa no alto, a beirada de baixo pegando a luz, duas lascas e um fio de rachadura.
+  - **Nada de marcas** nela: riscos de contagem são números neste puzzle.
+  - A lacuna (pedra polida, cinza) se destaca como "o lugar vazio".
+- **Uma moldura de arquitetura, não de cal.** Em cima vai uma capa de pedra lavrada com duas mísulas, saindo 12 cm (a laje parece estar "para
+  dentro", à sombra dela). Embaixo, um peitoril de 6 cm, em que as mísulas dos soquetes assentam.
+  - Não há fio de cal em volta da frase: a moldura talhada continua sendo só das confirmadas (§53), e as da entrada continuam no tijolo, na
+    linguagem delas.
+  - Capa e peitoril não têm colisão do dado, como as cornijas do kit: são rasos demais para o dado se apoiar, e assim ele não fica preso a 2,5 m.
+- **A lanterna de leitura.** Um braço de ferro sai da parede a 3,42 m, com escora, e na ponta pende uma gaiola com chama baixa, a 1,62 m da
+  parede e a 3,0 m de altura, no meio da fileira.
+  - É a Casa deixando luz para quem lê.
+  - A luz é curta (alcance 4,2 m, força 13) e menos alaranjada que o fogo (`0xffd8a8`), para o marfim apagado não parecer dourado. Não tem
+    sombra.
+  - Fica a 1,6 m ou mais de todo glifo e acima deles. O modo de desenvolvimento confere contra todas as inscrições da sala e avisa se não.
+  - Ela entra em `kit.keepClear`, para nenhuma tocha de enfeite deslizar para perto.
+  - Não está na linha de quem lê da fileira anterior: fica na fileira da frase, 1 m acima e uns 20° ao lado. Também não está no caminho dos
+    arremessos, que passam bem abaixo, e não tem colisão.
+- **O ritmo.** Da entrada e da porta, as cinco pedras escuras com as suas lanternas alternam as paredes, uma por fileira. Antes de ler, o
+  jogador já vê que cada laje tem a sua frase.
+
+**Testes:**
+- No navegador, PC 1280×720 e celular 844×390, de pé na fileira anterior de cada fileira (a mira na frase e a mira na opção do meio), na
+  abertura e depois da queda (lacunas vazias).
+- A sala foi resolvida **só com arremessos**, de pé na fileira anterior: 5 de 5.
+- O teste funcional do enigmista (abertura, queda, troca de glifo, erro, solução) passa.
+- `verify_ponte_frases.mjs` e todos os `verify_*.mjs` passam, assim como `tsc` e o build.
+- Custo: 5 luzes emprestadas a mais, sem sombra (o motor só as acende perto do jogador), 5 planos com textura própria e as caixas de ferro e
+  pedra juntadas no `bake`.
+
+**O que ficou para decisão:**
+- **O dado da mão na parede direita.** Com a mira na frase, ele não tapa a frase em nenhuma fileira. Com a mira na opção do meio, nas fileiras
+  da direita (1 e 3), ele cobre a 3ª opção, a do lado do jogador; mirando a própria opção, ela fica livre. Resolver isso é motor (o dado vivo,
+  §23): por exemplo, o dado descer um palmo enquanto a mira fica parada numa escrita (a mesma condição que mostra a anotação).
+- **Os números de um e dois pontos** (UM, DOIS) seguem pequenos de longe no celular: é o tamanho do glifo (`OPT_SIZE` 0,33), não a luz.
+  Subir para ~0,38 mexe no leiaute do trio (molduras e soquetes de opções vizinhas se encostam com `OPT_STEP` 1,0) e fica com o enigmista.
+- **Ler sem virar o pescoço** pediria inclinar a laje da escrita para o caminho. O construtor (`fire.ts`) só põe tabletes `lines` de frente
+  para x (mira, soquete, caixas de colisão alinhadas aos eixos). Seria uma opção nova do construtor (`FireTablet.yaw`), para outra rodada.
+
 ## 122. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
 - **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
   a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,

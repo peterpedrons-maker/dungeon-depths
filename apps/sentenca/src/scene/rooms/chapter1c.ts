@@ -100,6 +100,72 @@ function slabRimTexture() {
   return rimTex;
 }
 
+// (cenógrafo, §121.3) A PEDRA DE LEITURA de cada fileira: uma laje lisa e ESCURA embutida no tijolo, atrás da frase e das três opções. O tijolo
+// (juntas claras e escuras a cada 25 cm) brigava com os glifos, que são traços; na pedra lisa e escura, a cal da frase, a lacuna (pedra polida,
+// mais clara) e o marfim fosco das opções apagadas se leem de longe e de lado. Pixels grossos, a 32 por metro (como o resto da pedra): o tom
+// varia em manchas largas, a junta em volta é escura, a beirada de baixo pega a luz (a laje fica um dedo para dentro da parede, embaixo da capa)
+// e há uma ou duas lascas e um fio de rachadura. Nada de marcas (riscos de contagem são números neste puzzle)
+function readStoneTexture(wm: number, hm: number, seed: number) {
+  const PX = 32;
+  const W = Math.round(wm * PX);
+  const H = Math.round(hm * PX);
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d')!;
+  let s = seed;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const img = g.createImageData(W, H);
+  // manchas largas (a pedra não é chapada)
+  const blobs = Array.from({ length: 7 }, () => [r() * W, r() * H, 10 + r() * 22, r() < 0.5 ? -1 : 1] as const);
+  const put = (x: number, y: number, rgb: [number, number, number], k: number) => {
+    const q = (y * W + x) * 4;
+    img.data[q] = Math.min(255, rgb[0] * k);
+    img.data[q + 1] = Math.min(255, rgb[1] * k);
+    img.data[q + 2] = Math.min(255, rgb[2] * k);
+    img.data[q + 3] = 255;
+  };
+  const base: [number, number, number] = [44, 42, 50]; // (fria e escura: sob a lanterna quente ela não pode virar marrom, senão o marfim fosco parece aceso)
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      let k = 0.94 + r() * 0.07;
+      for (const [bx, by, br, sg] of blobs) {
+        const d = Math.hypot(x - bx, (y - by) * 1.4) / br;
+        if (d < 1) k += sg * 0.06 * (1 - d);
+      }
+      put(x, y, base, k);
+    }
+  // a junta em volta (escura), a sombra da capa no alto e a beirada de baixo, que pega a luz
+  for (let x = 0; x < W; x++) {
+    put(x, 0, base, 0.3);
+    put(x, 1, base, 0.62);
+    put(x, 2, base, 0.82);
+    put(x, H - 1, base, 0.3);
+    put(x, H - 2, base, 1.38);
+  }
+  for (let y = 0; y < H; y++) {
+    put(0, y, base, 0.3);
+    put(W - 1, y, base, 0.3);
+    put(1, y, base, 0.78);
+    put(W - 2, y, base, 0.78);
+  }
+  // lascas nas quinas de baixo (onde se encosta) e um fio de rachadura descendo de cima
+  for (const [x, y] of [[2, H - 3], [3, H - 3], [W - 4, H - 3], [W - 3, H - 4]] as [number, number][]) put(x, y, base, 1.25);
+  let cx = Math.floor(W * (0.15 + r() * 0.7));
+  for (let y = 2; y < H * 0.35; y++) {
+    if (r() < 0.8) put(cx, y, base, 0.55);
+    cx += r() < 0.3 ? (r() < 0.5 ? -1 : 1) : 0;
+    cx = Math.max(2, Math.min(W - 3, cx));
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.anisotropy = 4;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 // (cenógrafo) A TRAVA: um grampo de bronze em cauda de andorinha, a peça que os pedreiros embutem atravessando a junta de dois blocos. Deitado
 // no tampo, com o eixo comprido em x; o tampo dele fica 6 mm acima da laje (lê-se por cima da quina clara), claro onde se pisa e escuro dos lados
 function keyGeometry() {
@@ -319,6 +385,82 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
     }
     return { ins, fills, chosen: -1, k: 0 };
   });
+  // ── (cenógrafo, §121.3) AS ESTAÇÕES DE LEITURA: cada fileira tem a sua pedra de leitura (laje lisa e escura atrás da frase e das opções), uma
+  // capa de pedra lavrada em cima (a laje fica "para dentro", à sombra dela) e um peitoril embaixo, e uma LANTERNA num braço de ferro, posta
+  // pela Casa para quem lê. A lanterna fica a 1,62 m da parede, mais alta que a frase (a 1,6 m ou mais de todo glifo, §53): a luz cai de cima e
+  // da frente, e o marfim fosco das opções apagadas (que não brilha) passa a ter luz para ser lido; a acesa continua dourada e com bloom.
+  // Nada aqui é alvo nem tem colisão do dado (capa e peitoril saem 12 e 6 cm, como as cornijas do kit); nada tapa a linha de quem lê da fileira
+  // anterior (a lanterna fica na mesma fileira da frase, 1 m acima dela) ──
+  const LAMP_OUT = 1.62;
+  const LAMP_Y = 3.0;
+  const readLamps: THREE.Vector3[] = [];
+  sentences.forEach((S, r) => {
+    const left = rowWall(r) === 'left';
+    const nx = left ? 1 : -1;
+    const wx = left ? X0 : X1;
+    const dir = left ? -1 : 1; // a "direita de quem lê", em z (como no construtor)
+    // o que a pedra tem de abraçar: a frase e o trio (cada opção: o soquete à esquerda de quem lê, 0,76 m do centro do glifo; a moldura dela,
+    // 0,36 m à direita)
+    const zs: number[] = [];
+    for (const pn of S.ins.panels) {
+      const w = (pn.mesh.geometry as THREE.PlaneGeometry).parameters.width;
+      zs.push(pn.mesh.position.z - w / 2, pn.mesh.position.z + w / 2);
+    }
+    for (let k = 0; k < 3; k++) {
+      const oz = Z0 + optDz(r, k);
+      zs.push(oz - dir * 0.76, oz + dir * 0.36);
+    }
+    const za = Math.min(...zs) - 0.14;
+    const zb = Math.max(...zs) + 0.14;
+    const zc = (za + zb) / 2;
+    const wz = zb - za;
+    const sh = (S.ins.panels[0].mesh.geometry as THREE.PlaneGeometry).parameters.height;
+    const y0 = OPT_Y - 0.38; // (embaixo dos soquetes: as mísulas deles assentam no peitoril)
+    const y1 = SENT_Y + sh / 2 + 0.1;
+    const panel = new THREE.Mesh(
+      new THREE.PlaneGeometry(wz, y1 - y0),
+      new THREE.MeshLambertMaterial({ map: readStoneTexture(wz, y1 - y0, 7001 + r * 97), polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1 }),
+    );
+    panel.position.set(wx + nx * 0.01, (y0 + y1) / 2, zc);
+    panel.rotation.y = left ? Math.PI / 2 : -Math.PI / 2;
+    panel.userData.noPlan = true;
+    kit.add(panel);
+    // a capa (com duas mísulas nas pontas) e o peitoril, de pedra lavrada clara: a moldura é de ARQUITETURA, longe da escrita (não é o fio de
+    // cal das confirmadas, §53)
+    kit.box(0.12, 0.13, wz + 0.26, kit.slab, wx + nx * 0.06, y1 + 0.065, zc, false);
+    for (const e of [za + 0.07, zb - 0.07]) kit.box(0.09, 0.16, 0.12, kit.slab, wx + nx * 0.045, y1 - 0.08, e, false);
+    kit.box(0.06, 0.07, wz + 0.1, kit.slab, wx + nx * 0.03, y0 - 0.035, zc, false);
+    // a lanterna: uma placa na parede, o braço com o pé de apoio, a corrente curta e a gaiola com a chama
+    const ay = 3.42;
+    const lx = wx + nx * LAMP_OUT;
+    const lz = Z0 + rowDz(r);
+    kit.box(0.04, 0.26, 0.14, iron, wx + nx * 0.02, ay - 0.05, lz, false);
+    kit.box(LAMP_OUT + 0.03, 0.045, 0.045, iron, wx + (nx * (LAMP_OUT + 0.03)) / 2, ay, lz, false);
+    kit.box(0.04, 0.42, 0.04, iron, wx + nx * 0.05, ay - 0.3, lz, false); // (o pé do braço, rente à parede)
+    kit.box(0.34, 0.04, 0.04, iron, wx + nx * 0.2, ay - 0.16, lz, false); // (a escora)
+    kit.box(0.025, 0.2, 0.025, iron, lx, ay - 0.12, lz, false);
+    kit.box(0.2, 0.05, 0.2, iron, lx, LAMP_Y + 0.17, lz, false);
+    kit.box(0.16, 0.04, 0.16, iron, lx, LAMP_Y - 0.16, lz, false);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kit.box(0.022, 0.3, 0.022, iron, lx + sx * 0.075, LAMP_Y, lz + sz * 0.075, false);
+    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+    f.scale.set(0.2, 0.24, 1);
+    f.position.set(lx, LAMP_Y - 0.02, lz);
+    kit.group.add(f);
+    lamps.push(f);
+    const em = kit.light(lx, LAMP_Y, lz, 0xffd8a8, 13); // (quente, mas menos alaranjada que o fogo: o marfim apagado fica marfim, não dourado)
+    em.range = 4.2; // (curta: acende a pedra de leitura e o caminho embaixo, não a ponte toda)
+    readLamps.push(new THREE.Vector3(lx, LAMP_Y, lz));
+    kit.keepClear.push([new THREE.Vector3(lx, LAMP_Y, lz), 1.8]); // (nenhuma tocha de enfeite vem para perto)
+  });
+  if (import.meta.env.DEV) {
+    // (a regra das chamas perto da escrita, §53: a lanterna a 1,6 m ou mais de todo glifo da sala, e acima dele)
+    for (const L of readLamps)
+      for (const ins of kit.inscriptions)
+        for (const pn of ins.panels) {
+          const d = pn.mesh.position.distanceTo(L) - (pn.mesh.geometry as THREE.PlaneGeometry).parameters.height / 2;
+          if (d < 1.6 || pn.mesh.position.y > L.y) console.warn('[ponte de frases] lanterna de leitura perto de escrita', L.toArray(), pn.id, d.toFixed(2));
+        }
+  }
   const showFill = (r: number, k: number) => {
     const S = sentences[r];
     S.fills.forEach((f, j) => {
