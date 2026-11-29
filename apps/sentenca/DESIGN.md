@@ -3240,3 +3240,23 @@ Sala nova sem puzzle, `rooms/c2descida.ts`, entre o Tribunal e A Placa, só com 
   subidas das correntes. Todas ficam a 1,6 m ou mais das frases.
 - **Intocado:** as posições das placas e das grades (com a pC nova do enigmista), as alturas, o postigo, o alcance, a frase sobre os arcos, a
   lógica (`LINK`, `apply`) e o vão acima da trave de G1, por onde se vê a frase de G2 acender. O `verify_c2_placa.mjs` dá OK.
+
+### 123.3 A passagem do capítulo 1 para o 2, inteira (§122, etapa 2)
+Com `?cap2=1`, a passagem acontece no **Poço de Carga** (a sala com `Room.passage`, um `PassageRig`: o patamar, o caminho da descida, o meio,
+o fim, as correntes, o pó e a paleta). O gatilho é a entrada na sala (uma vez só: o marco `passagem1`). As fases (`passageTick` em `scene.ts`):
+1. **chega:** ele anda sozinho até a beira do patamar (`autoWalk`) e olha para baixo, para a cisterna com as correntes.
+2. **pende:**
+   - o estrondo, o chão treme e a imagem inclina ~3° e volta;
+   - as correntes deitam juntas e voltam como pêndulos (`push`) e o pó cai das bordas;
+   - o dado fecha os olhos e treme e, quando passa, olha para o jogador;
+   - o cartão de fecho «UM · O Ato» com a linha 1 a giz, e «O Poço» entra.
+3. **desce1:** o cartão sai e ele desce sozinho pelo caminho da escada. No 1º degrau, o dado afunda na mão (o Peso).
+4. **olha:** no patamar do meio, o olhar sobe devagar até as aberturas acesas lá no alto, com um zoom leve, e vem o pensamento «Acendi tudo o que
+   encontrei.» (pt/en/es). Ao virar para baixo, a paleta passa para a do capítulo 2 (`chapter(2)`).
+5. **desce2:** o resto da escada, até o pé, de frente para a porta e a grade de A Placa.
+6. **abre:** o cartão de abertura «DOIS · A Medida» (só o número e o nome, nunca a linha do capítulo novo). O controle volta; a paleta volta a
+   seguir a altura; «O Contrapeso» vem depois de um silêncio.
+
+**Pular** (segurando) leva direto ao pé da escada, na face do Peso, já no capítulo 2. Sem o capítulo 2 no jogo, continua a forma do §122 (o
+cartão de fecho e a tela de fim no fim do corredor do Tribunal). O pensamento de entrada da s1 sai (decisão 15 do narrador e item 5 da passagem):
+ele agora é o da escada. Testado no navegador, as seis fases do começo ao fim (~57 s de jogo).

@@ -24,7 +24,7 @@ import { drip, floorPlane, masonry, reliefMat, ST } from '../arch';
 import { wedge } from './shell';
 import { Batch, chainGeometry, perMeter, pesoMats, ringBolt, seep, tideLine, wetPatch } from '../peso';
 import { fxClock, fxDim } from '../fx';
-import type { Box, Ctx, Rect, Room } from '../types';
+import type { PassageRig, Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
 const X0 = -3.6;
@@ -677,7 +677,24 @@ export function buildC2Descida(ctx: Ctx): Room {
       };
     };
 
+  // o que a CENA da passagem usa (DESIGN.md §122): os pontos, as correntes, o pó e a paleta
+  const rig: PassageRig = {
+    patamar: { ...PAT, olhar: PAT_LOOK.clone() },
+    caminho: path.map((p) => ({ ...p })),
+    meio: { ...MEIO, olhar: MEIO_LOOK.clone() },
+    fim: { ...FIM, olhar: FIM_LOOK.clone() },
+    push: (vx, vz) => swing.forEach((c, i) => ((c.vx += vx * (1 + 0.06 * i)), (c.vz += vz * (1 - 0.05 * i)))),
+    dust: () => {
+      kit.group.updateMatrixWorld(true);
+      return dust.map((p) => kit.group.localToWorld(p.clone()));
+    },
+    chapter: (n) => {
+      forced = n;
+    },
+  };
+
   return {
+    passage: rig,
     get chapter() {
       return chapterNow();
     },
