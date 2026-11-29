@@ -2802,11 +2802,15 @@ menu) e melhorar o aviso:
   `?aviso=0` pula, `?aviso=1` força.
 - Fica para depois (conversado): pedir ao navegador para não apagar os dados, guardar/carregar o jogo em arquivo e salvar na nuvem.
 
-## 116. A música do capítulo 2, «O Contrapeso» (pedido do Pedro; ainda não ligada)
+## 116. A música do capítulo 2, «O Contrapeso» (pedido do Pedro; ligada, aprovada por ele)
 `src/scene/music2.ts`: Ré menor, acordes de 20 s (Ré menor, Sol menor, Mi bemol maior, Lá maior), mais grave e mais lenta que a do capítulo 1.
 O pizzicato grave é o pêndulo do contrapeso; o contrabaixo é o chão; coro e cordas o ar; o FAGOTE canta o tema que sobe e volta igual e a
 TROMPA responde de longe; tímpano, sino tubular grave e harpa, raros. Três instrumentos novos do FluidR3_GM (fagote, trompa, pizzicato;
-`tools/build_audio.py`). Entra no jogo quando as salas do capítulo 2 existirem.
+`tools/build_audio.py`). **Ligada** (o Pedro ouviu a faixa e aprovou): em toda sala com `Room.chapter === 2` a frase da música do jogo
+vem de `phrase2` (uma volta de 80 s, ou duas, com a coda de ~14 s; a 1ª frase e as áreas livres, uma) e `audio.ts` agenda a lista 2 s à
+frente, com as mesmas regras de frase e silêncio do §79 (o resolvido encerra a frase; nos respiros o silêncio é mais longo). Ao cruzar para
+uma sala de OUTRO capítulo no meio da frase, ela sai em ~1,6 s e, depois de 10 a 16 s de silêncio, a próxima já é a do capítulo novo.
+`?quarto=2` também troca a música (para ouvir em qualquer sala); `__mdd.audio().music` mostra `phraseCh` e `list2`.
 
 ## 117. Tela preta ao abrir o caderno no celular (bug do Pedro)
 O caderno tem o seu próprio contexto gráfico, em resolução cheia, por cima do jogo; com os dois desenhando a toda velocidade, o celular ficava sem

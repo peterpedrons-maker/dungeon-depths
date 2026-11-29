@@ -4,6 +4,7 @@
 // e uma para o jogo, que toca em FRASES com silêncios entre elas (DESIGN.md §79). Créditos em public/audio/CREDITS.txt.
 // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
 import { chapterRoom } from './ambience';
+import { phrase2, type Note2 } from './music2';
 
 export type SfxName =
   | 'throw'
@@ -351,6 +352,13 @@ export class Sfx {
   private musicScene: MusicScene = 'game';
   private wantScene: { s: MusicScene; wait?: number } | null = null;
   private gm = { st: 'rest' as GameMusic, until: 6, left: 0, phraseEnd: 0, fadeAt: 0, faded: false, started: false };
+  // a frase do capítulo 2 (music2.ts) é uma LISTA de notas pronta: agendada aos poucos a partir de `l2At`; `phraseCh` é o capítulo da frase
+  // que está tocando (ao cruzar para uma sala de outro capítulo, ela sai e a próxima já é a do capítulo novo)
+  private l2: Note2[] | null = null;
+  private l2i = 0;
+  private l2At = 0;
+  private l2Len = 0;
+  private phraseCh = 1;
   private mt: { chords?: number; rest?: number } = {}; // (testes) frases e silêncios mais curtos
   private chordAt = 0;
   private chordIdx = 0;
@@ -391,6 +399,8 @@ export class Sfx {
       title: this.titleOn,
       titleChords: this.tIdx, // quantos acordes da peça do menu já foram agendados
       gameChords: this.chordIdx,
+      phraseCh: this.phraseCh, // o capítulo da frase (2 = «O Contrapeso», music2.ts)
+      list2: this.l2 ? `${this.l2i}/${this.l2.length}` : null, // quantas notas da frase do capítulo 2 já foram agendadas
       st: this.gm.st,
       chordsLeft: this.gm.left,
       untilIn: +(this.gm.until - now).toFixed(1),
@@ -409,7 +419,14 @@ export class Sfx {
   // (testes) encurta as frases (`chords` acordes antes do fim) e os silêncios (`rest` s); `end` termina a frase já
   musicTest(o: { chords?: number; rest?: number; end?: boolean; restNow?: number }) {
     this.mt = { chords: o.chords ?? this.mt.chords, rest: o.rest ?? this.mt.rest };
-    if (o.end && this.gm.st === 'play') this.gm.left = 0;
+    if (o.end && this.gm.st === 'play') {
+      this.gm.left = 0;
+      if (this.l2 && this.ac) {
+        // (a do capítulo 2: pula para o fim da lista e some já)
+        this.l2i = this.l2.length;
+        this.l2Len = this.ac.currentTime - this.l2At + 4;
+      }
+    }
     if (o.restNow !== undefined && this.ac) {
       this.gm.st = 'rest';
       this.gm.until = this.ac.currentTime + o.restNow;
@@ -601,6 +618,7 @@ export class Sfx {
     this.nextGust = t0 + rand(6, 14);
     this.nextIron = t0 + rand(15, 35);
     this.gm = { st: 'rest', until: t0 + 6, left: 0, phraseEnd: 0, fadeAt: 0, faded: false, started: false };
+    this.l2 = null;
     this.applyMode();
     const w = this.wantScene;
     this.wantScene = null;
@@ -1635,6 +1653,21 @@ export class Sfx {
       }
       return;
     }
+    // (o jogador cruzou para uma sala de outro capítulo no meio da frase: ela sai por baixo, e depois de um silêncio curto a próxima já é a
+    // do capítulo novo)
+    const chap = this.amb.chapter ?? 1;
+    if (chap !== this.phraseCh) {
+      this.laneTo('game', 0, 1.6, now);
+      g.st = 'rest';
+      g.until = now + 6 + rand(4, 10);
+      this.l2 = null;
+      this.phraseCh = chap;
+      return;
+    }
+    if (this.l2) {
+      this.listMusic(now);
+      return;
+    }
     // ── tocando: acordes de baixo + cordas + coro, harpa, celesta, flauta e tímpano ──
     if (this.chordAt < now - 0.5) {
       // (a música esteve desligada no meio da frase: ela segue daqui, sem tocar de uma vez os acordes que ficaram para trás)
@@ -1682,12 +1715,47 @@ export class Sfx {
     }
   }
 
+  // a frase do capítulo 2 tocando: agenda as notas da lista 2 s à frente; no fim da lista (a coda já está nela), a música some e descansa
+  private listMusic(now: number) {
+    const g = this.gm;
+    const list = this.l2!;
+    if (this.l2i < list.length && this.l2At + list[this.l2i].t < now - 0.5) {
+      // (a música esteve desligada no meio da frase: ela segue daqui, sem tocar de uma vez as notas que ficaram para trás)
+      this.l2At += now + 0.2 - (this.l2At + list[this.l2i].t);
+    }
+    while (this.l2i < list.length && this.l2At + list[this.l2i].t < now + 2) {
+      const n = list[this.l2i++];
+      this.note(n.inst, n.midi, this.l2At + n.t, n.vol, n.o);
+    }
+    if (this.l2i >= list.length) {
+      g.st = 'fade';
+      g.fadeAt = this.l2At + this.l2Len - 4;
+      g.faded = false;
+      g.until = this.l2At + this.l2Len;
+      this.l2 = null;
+    }
+  }
+
   private startPhrase(now: number) {
     const g = this.gm;
     const first = !g.started;
     g.started = true;
     // a 1ª frase do jogo tem duas voltas; depois, uma ou duas; nas áreas livres, uma
     const cycles = this.amb.quiet ? 1 : first ? 2 : 1 + Math.floor(Math.random() * 2);
+    this.phraseCh = this.amb.chapter ?? 1;
+    if (this.phraseCh === 2) {
+      // o capítulo 2, «O Contrapeso» (music2.ts, DESIGN.md §116): voltas de 80 s, uma ou duas (nas áreas livres, uma); a coda vem na lista
+      const p = phrase2(this.mt.chords ? Math.max(1, Math.round(this.mt.chords / 4)) : Math.min(cycles, first ? 1 : 2));
+      this.l2 = p.notes;
+      this.l2i = 0;
+      this.l2At = now + 0.2;
+      this.l2Len = p.len;
+      g.st = 'play';
+      g.phraseEnd = this.l2At + p.len - 14;
+      this.echoTime(0.6);
+      this.laneTo('game', 1, 3.5);
+      return;
+    }
     this.chordIdx = 0;
     this.chordAt = now + 0.2;
     g.left = this.mt.chords ?? cycles * PROG.length;
@@ -1712,6 +1780,7 @@ export class Sfx {
       this.laneTo('game', 0, 1.3, now + 0.4);
       g.st = 'rest';
       g.until = now + 4 + rest;
+      this.l2 = null;
     } else g.until = Math.max(g.until, now + 0.6 * rest);
   }
 
