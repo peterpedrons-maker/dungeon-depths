@@ -3066,3 +3066,51 @@ Quem conta só os braseiros da Casa não acha resposta nenhuma (0 soluções). A
 
 **Os textos:** nenhum novo. A legenda da queda é a mesma da 2ª rodada. As frases em glifo são novas (a lista está no `PUZZLES.md`), e o narrador
 confere a ordem «ACENDER DOIS GRANDE BRASEIRO» (número, tamanho, coisa).
+
+## 122. A passagem entre capítulos (pedido do Pedro; opção B do narrador, aprovada)
+
+O Pedro pediu uma cena entre os capítulos. O narrador propôs duas opções (`docs/cap2/cena_entre_capitulos.md`) e o Pedro escolheu a **B,
+«O que ficou aceso»**, sem o plano de fora (B.2). Todas as outras decisões da proposta (seção 10) ficam como o narrador recomendou:
+- os títulos são as partes da acusação (O Ato, A Medida, As Testemunhas, O Nome, A Ordem, O Silêncio, O Veredito), com o número em glifo;
+- o capítulo 1 não tem cartão no começo do jogo;
+- a linha do cartão de fecho leva as anotações dele a lápis;
+- «Acendi tudo o que encontrei.» sai da s1 e vem para a passagem;
+- o Escrivão fica fora do 1→2;
+- o dado fica calado e só reage com o corpo.
+
+**O molde de toda passagem:** o gatilho, a Casa pende, o cartão de fecho, o que ficou, a descida, o cartão de abertura e a chegada.
+
+**Etapa 1 (feita):** o fim da demonstração de hoje.
+- **No gatilho** (`exitReached` da última sala):
+  - a cena trava (`holds`, faixas de cinema, a mira some);
+  - o dado volta para a mão (estava na placa da porta) e vira, sem legenda, para a face do Peso;
+  - o capítulo fica marcado (`cap1`) e o jogo salva.
+- **A Casa pende** (1,5 s):
+  - o estrondo de sempre (`fanfare`) e o chão tremendo;
+  - a imagem inclina ~3° (`passRoll`, que soma ao giro da câmera), segura meio segundo e volta;
+  - o pó cai do teto à frente;
+  - o dado recua, fecha os olhos e treme. Aos 7 s ele abre os olhos e olha para o jogador.
+  - Com "reduzir movimento", a imagem não inclina nem treme.
+- **O cartão de fecho** (9 s; `src/ui/ChapterCard.tsx`, dados em `src/story/chapters.ts`):
+  - o escuro devagar (um fade, não o escuro da Casa);
+  - o número do capítulo em glifo, em ouro, e o nome «O Ato» na fonte do jogo;
+  - a linha 1, `voce acender casa boato`, a giz frio e falhado (filtro SVG de borda roída e falhas), escrita palavra por palavra, traço a traço,
+    com o risco do giz;
+  - embaixo de cada símbolo, a anotação dele, se houver;
+  - o cartão não manda nada ao caderno;
+  - «O Poço» entra 6 s depois do estrondo, como antes.
+- **O fim, por enquanto:** sem o capítulo 2 no jogo, a passagem para no fim do cartão (`cardMs`) e a tela «Fim da demonstração» aparece por cima
+  dele, embaixo (`.done.over-card`). No celular o cartão sobe e encolhe para não se encostar nela.
+- **Pular:** a mesma plaquinha da abertura (§92), com «Segure para pular» (`SKIP_PASSAGE`, pt/en/es). Leva direto ao cartão com a tela de fim
+  (`skipPassage`; `onIntroSkip(on, 'passage')`).
+- **Testes:** `__mdd.passage()` dispara a passagem sem jogar o Tribunal; `__mdd.passageState()` dá o tempo, o fim e a inclinação.
+
+**Etapa 2 (com a 1ª sala do capítulo 2):**
+- o patamar na beira do poço de carga, com as correntes balançando como pêndulos;
+- a descida pela escada de verdade, com a mão afundando no 1º degrau;
+- no meio da escada, o olhar para cima, para o fogo das salas acesas, com o pensamento;
+- a paleta mudando na dissolução pontilhada;
+- a sombra dele descendo, o cartão de abertura «DOIS · A Medida» e a chegada à s1;
+- o marco `passagem1` (uma vez só) e os cartões na parede no escuro (a arte da tela de carregamento).
+
+O cenógrafo faz o poço de carga e o fundo das aberturas acesas, e o sonoplasta amarra as correntes e os passos molhados ao relógio da passagem.

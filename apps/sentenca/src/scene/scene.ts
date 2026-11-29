@@ -79,6 +79,7 @@ import { loading } from '../story/loading';
 import { makeLoadArt } from '../ui/loadart';
 import { stats } from '../story/stats';
 import { players } from '../story/players';
+import { cardMs } from '../story/chapters';
 
 const FOG = '#0b0912';
 // O Vestíbulo (3 salas) abre o jogo; depois vêm a Entrada, a Lacuna e as salas antigas.
@@ -155,6 +156,7 @@ export interface SceneOptions {
   onStick?: (s: StickState) => void;
   onCaption?: (title: string, sub: string, color: string, kind?: 'room') => void; // ('room': o nome da sala, na letra dela)
   onComplete?: (info: { gem: boolean }) => void;
+  onChapterCard?: (c: { n: number; kind: 'close' | 'open' } | null) => void; // o cartão de capítulo da passagem (DESIGN.md §122)
   onDie?: (state: 'hand' | 'flying' | 'rest') => void;
   onTool?: (tool: Tool) => void;
   onLook?: (s: 'locked' | 'free' | 'denied') => void; // mouse capturado, solto ou negado (PC)
@@ -168,7 +170,7 @@ export interface SceneOptions {
   onBooted?: () => void; // a tela de carregamento da abertura terminou (o dado saiu pulando): vêm o idioma, a editora e a tela inicial
   onPause?: () => void;
   onCine?: (on: boolean) => void; // cena em curso: a interface esconde a mira // o mouse foi solto no meio do jogo (Esc no PC): abrir a pausa
-  onIntroSkip?: (on: boolean) => void; // a abertura está em curso e pode ser pulada (DESIGN.md §92)
+  onIntroSkip?: (on: boolean, kind?: 'intro' | 'passage') => void; // a abertura (ou a passagem entre capítulos) está em curso e pode ser pulada (DESIGN.md §92, §122)
 }
 
 export interface SceneApi {
@@ -2972,8 +2974,92 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
   };
 
+  // ── A PASSAGEM ENTRE CAPÍTULOS (DESIGN.md §122; docs/cap2/cena_entre_capitulos.md, opção B, aprovada pelo Pedro). ETAPA 1 (enquanto o capítulo 2
+  // não está no jogo): o gatilho, a Casa pende e o cartão de fecho; a tela «Fim da demonstração» aparece por cima do cartão. A descida, o olhar
+  // para o fogo lá em cima e o cartão de abertura chegam com a 1ª sala do capítulo 2 (etapa 2). Uma vez só; o dado volta para a mão já na face
+  // do Peso; o dado não fala, só reage com o corpo. ──
+  const PS = { quake: 1.5, tilt: 2.3, back: 3.4, still: 7, card: 9 };
+  let passage: null | { t: number; fired: Set<string>; end: number } = null;
+  let passRoll = 0;
+  const startPassage = () => {
+    passage = { t: 0, fired: new Set(), end: 0 };
+    holds++;
+    ui.setBars(true);
+    autoWalk = null;
+    if (hasDie && dieState !== 'hand') recall(); // (deixou o dado na placa da porta: ele volta para a mão)
+  };
+  const passageTick = (dt: number) => {
+    const p = passage!;
+    p.t += dt;
+    const t = p.t;
+    const once = (k: string, at: number, f: () => void) => {
+      if (t >= at && !p.fired.has(k)) {
+        p.fired.add(k);
+        f();
+      }
+    };
+    // a face do Peso na mão (sem legenda: a cena é muda)
+    once('face', 0.6, () => {
+      if (hasDie && FACES[1]?.unlocked && face !== 2) applyFace(2);
+    });
+    // A CASA PENDE: o estrondo de hoje, o chão treme, a imagem inclina ~3° para um lado, segura meio segundo e volta; o pó cai do teto
+    once('quake', PS.quake, () => {
+      sfx.play('fanfare');
+      sfx.scene('title', { wait: 6 }); // «O Poço» entra no cartão de fecho (DESIGN.md §79: o fim do capítulo fica com a música da tela inicial)
+      shakeK = 1;
+      shakeT = 2.2;
+      shakeHold = 1;
+      life.react('flinch'); // o dado recua, fecha os olhos e treme
+      life.react('shake');
+      const fwd = tmpV.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+      for (let k = 0; k < 4; k++) {
+        const at = pos.clone().addScaledVector(fwd, 1.2 + k * 1.4).add(new THREE.Vector3((k % 2 ? 1 : -1) * 0.7, 1.1, 0));
+        fallQ.push({ t: 0.1 + k * 0.35, at, n: 16 + k * 3, spread: 0.5, floor: feetY });
+      }
+    });
+    const ease = (u: number) => u * u * (3 - 2 * u);
+    const TILT = 0.052; // ~3°
+    if (!dbg.bob) passRoll = 0; // ("reduzir movimento": sem inclinar)
+    else if (t < PS.quake) passRoll = 0;
+    else if (t < PS.tilt) passRoll = TILT * ease((t - PS.quake) / (PS.tilt - PS.quake));
+    else if (t < PS.tilt + 0.5) passRoll = TILT;
+    else if (t < PS.back + 1.2) passRoll = TILT * (1 - ease((t - PS.tilt - 0.5) / (PS.back + 1.2 - PS.tilt - 0.5)));
+    else passRoll = 0;
+    // quando passa, o dado abre os olhos e olha para o jogador
+    once('still', PS.still, () => life.react('perk'));
+    // o cartão de fecho: UM · O Ato e a linha 1 a giz
+    once('card', PS.card, () => {
+      opts.onChapterCard?.({ n: 1, kind: 'close' });
+      p.end = PS.card + cardMs(1, 'close') / 1000;
+    });
+    // ETAPA 1: sem capítulo 2 no jogo, a passagem para no cartão de fecho e a tela de fim aparece por cima dele
+    if (p.end && t >= p.end) {
+      passage = null;
+      passRoll = 0;
+      opts.onComplete?.({ gem: gems > 0 });
+    }
+  };
+  // pular (segurando, como a abertura, DESIGN.md §92): direto ao fim do cartão
+  const passageSkippable = () => passage !== null && passage.t < (passage.end || 1e9) - 0.5;
+  const skipPassage = () => {
+    const p = passage;
+    if (!p) return;
+    passRoll = 0;
+    shakeT = 0;
+    if (!p.fired.has('quake')) {
+      p.fired.add('quake');
+      sfx.scene('title', { wait: 0.5 });
+    }
+    p.fired.add('still');
+    if (!p.fired.has('card')) {
+      p.fired.add('card');
+      opts.onChapterCard?.({ n: 1, kind: 'close' });
+    }
+    p.end = p.t; // a tela de fim no próximo quadro, por cima do cartão
+  };
+
   // nas CENAS o jogador não olha em volta (a câmera é da cena) e a mira some: abertura, o dado falando no centro, cenas travadas, o caderno achado
-  const lookLocked = () => pinned || holds > 0 || intro !== null || camTween !== null || dieCine > 0.5 || ui.bookCall() || gemFx.active() || altar !== null;
+  const lookLocked = () => pinned || holds > 0 || intro !== null || camTween !== null || dieCine > 0.5 || ui.bookCall() || gemFx.active() || altar !== null || passage !== null;
   let cineWas: boolean | null = null; // (null: avisa a interface já no 1º quadro)
   let skipWas: boolean | null = null;
   const busy = () => complete || ui.blocked() || book.isOut() || holds > 0 || intro !== null || burn !== null || gemFx.active() || altar !== null; // fim de jogo, conversa ou diário (inclusive o livro subindo/descendo): o jogador fica parado
@@ -3781,6 +3867,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // (até o dado estar na mão, e também enquanto ele explica, no centro da tela, logo depois de ser pego: a explicação é parte da abertura)
   const introSkippable = () => mode === 'play' && curRoom === 0 && !LAB && !VITRINE && !complete && !progress.has('fogo') && (!hasDie || dieCineTarget > 0.5);
   const skipIntro = () => {
+    if (passageSkippable()) return skipPassage();
     if (!introSkippable()) return;
     introGen++;
     talkGen++;
@@ -3838,6 +3925,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const restart = () => {
     gems = 0;
     complete = false;
+    passage = null;
+    passRoll = 0;
+    opts.onChapterCard?.(null);
     chalk.clear();
     announced.clear();
     rooms.forEach((r) => r.reset());
@@ -5253,7 +5343,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       pitch = benchCam.pitch;
     }
     camera.position.set(pos.x + shX * Math.cos(yaw), pos.y + bobY - introDrop + shY, pos.z - shX * Math.sin(yaw));
-    camera.rotation.set(pitch + shR, yaw, introRoll + shR * 0.6);
+    camera.rotation.set(pitch + shR, yaw, introRoll + passRoll + shR * 0.6);
     if (cineCam && !benchCam) {
       // câmera de cinema (cena da abertura): solta do jogador
       camera.position.copy(cineCam.pos);
@@ -5455,13 +5545,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const lastRoom = rooms[rooms.length - 1];
     if (!complete && curRoom === rooms.length - 1 && lastRoom.exitReached?.()) {
       complete = true;
-      sfx.play('fanfare');
-      sfx.scene('title', { wait: 6 }); // o fim do capítulo (e os créditos dele) fica com a música do Poço, a da tela inicial
       gems = (diaryStore.get().gems ?? []).filter((g) => GEMS.some((x) => x.id === g && x.chapter === 1)).length;
       progress.set('cap1'); // fim do capítulo 1: a tela inicial passa a mostrar o último lugar salvo
       saveIn = 0.5;
-      opts.onComplete?.({ gem: gems > 0 });
+      startPassage();
     }
+    if (passage) passageTick(dt);
 
     // ── giz ──
     eraseArmed = Math.max(0, eraseArmed - dt);
@@ -5687,10 +5776,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         cineWas = c;
         opts.onCine?.(c);
       }
-      const sk = introSkippable();
+      const sk = introSkippable() || passageSkippable();
       if (sk !== skipWas) {
         skipWas = sk;
-        opts.onIntroSkip?.(sk);
+        opts.onIntroSkip?.(sk, passage ? 'passage' : 'intro');
       }
     }
     // a foto da miniatura espera o jogador parar (ou, no máximo, 30 s)
@@ -5749,6 +5838,14 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       },
       quizAnswer: (i: number) => quiz.answer(i),
       quizRead: (w: string) => quiz.wordRead(w), // (testes) como se o jogador lesse uma inscrição nova com a palavra
+      passage: () => {
+        // (testes) a passagem entre capítulos sem jogar o Tribunal
+        if (!complete) {
+          complete = true;
+          startPassage();
+        }
+      },
+      passageState: () => (passage ? { t: passage.t, end: passage.end, roll: passRoll } : null),
       // (testes) dispara a pergunta `id` agora, sem esperar o corredor nem a calma
       quizGo: (id: string) => {
         const d = QUIZ.find((q) => q.id === id);
