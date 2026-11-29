@@ -156,7 +156,7 @@ escadas desabaram) e **nove mesas de leitura** em grade, cada uma com uma lampar
   E num bloco e E noutro troca os dois. **Solução:** cada desenho com o seu nome (PORTA, LIVRO, CHAVE, SINO); os nomes estão no **Museu dos Nomes**, ao lado.
   Também abre o nicho da sala de aula.
 - **O Museu dos Nomes (leste perto da entrada):** objetos em pedestais com o nome talhado (PORTA, CHAVE, LIVRO, MESA, SINO, GIZ, DADO) e um pedestal vazio só
-  com o nome (o objeto está em outra parte da Biblioteca: fica para o capítulo 2).
+  com o nome CHAVE (pela história nova, a chave está com ela, no cinto do Escrivão: o pedestal fica vazio; `HISTORIA.md`, `DESIGN.md` §109).
 - **A Ala das Pedras (oeste perto da entrada):** tábuas talhadas com CONFIRMADO, murais com figura (ESCREVER, LER, ESCRIVÃO, SENTENÇA) e a tábua do índice
   «CONDENADO CRIME ?» (nem a Casa sabe qual foi o crime).
 - **O Escrivão (3ª aparição):** no escritório, de costas, escrevendo; quando o jogador chega junto da grade, a lamparina apaga e ele não está mais.

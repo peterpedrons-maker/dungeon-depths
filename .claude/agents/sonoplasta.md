@@ -82,6 +82,11 @@ jogo, e que **ajude o jogador a entender** o que aconteceu (acertou, errou, algo
 6. **Registre**: `CREDITS.txt`; uma seção curta no `DESIGN.md` com o que mudou no som e por quê; atualize o `CLAUDE.md` se a descrição do som
    mudar. **Não faça commit** quando for chamado como subagente: quem te chamou revisa e commita.
 
+## A história (`HISTORIA.md`)
+- **Adivinhar cedo (regra para todos os subagentes):** nenhuma pista sobre quem é o Escrivão antes da nota (cap. 5) pode ser mais forte do que a
+  escada de dicas prevista (`HISTORIA.md` E2 e E3). Vale para o som: antes da nota, nada no som do Escrivão (passos, giz, respiração) pode lembrar
+  "a que veio antes" mais do que a tabela permite.
+
 ## O que NÃO é seu
 - A música (só convivência com ela), os textos, os puzzles, os gráficos e o workflow de deploy (`.github/workflows/deploy.yml`: nunca edite).
 - Se algum texto que o jogador lê mudar por causa do som (um rótulo nas Configurações, por exemplo), ele vai nos três idiomas com

@@ -223,7 +223,11 @@ aula, escritório do Escrivão. Para o jogador, é um lugar enorme.
    escondidas. Mas **nem todo papel é boato**: os cadernos dos condenados (em português, sem marca) **não** devem ser queimados. Quem queima um
    perde aquela página até sair da ala (ela volta). Ensina **cuidado com o fogo**: a primeira vez que queimar pode custar alguma coisa.
 4. **O Museu dos Nomes.** Objetos em pedestais, cada um com o **nome talhado**: PORTA, CHAVE, LIVRO, MESA, SINO, GIZ, um dado (DADO). Um pedestal
-   está **vazio, só com o nome**: o objeto está em outra parte da Biblioteca (achá-lo e trazê-lo? fica para o capítulo 2, com o Peso).
+   está **vazio, só com o nome** CHAVE. **Decidido (29/11, `HISTORIA.md` B10):** a chave não se acha; está com ela, no cinto do Escrivão, e o
+   pedestal fica vazio o jogo inteiro (volta a ter a chave só no final Cumprir). No capítulo 2, com o Peso, **o Museu pesa nomes**: cada pedestal
+   vira uma balança entre o objeto e o nome talhado; todos se equilibram, menos o vazio, que pende sempre (o puzzle não depende dele; a recompensa
+   é a folha dela sobre a chave). O puzzle é do `enigmista`, a projetar. (Hoje há também um pedestal CHAVE com a chave, que o mural de encaixe usa:
+   ver `HISTORIA.md`, Decisões em aberto, item 1.)
 5. **A Sala de Aula do Escrivão.** Bancos, e três **lousas de exercício** de fogo, cada uma ao lado de um **mural com figura**, com uma frase e uma
    casa vazia: (a) o mural mostra **quatro** braseiros → «ACENDER ▢ BRASEIRO» → QUATRO; (b) o mural mostra uma mão acendendo o 2 depois o 1 →
    «▢ ANTES UM» → DOIS; (c) o mural mostra um braseiro grande ao lado de um pequeno (prepara a sala 9 sem estragar a armadilha: o mural mostra
@@ -430,7 +434,7 @@ entre os pilares, e quando as tochas das pontas acendem, o fogo corre pelo friso
   do capítulo 2, as constelações passam a pedir as ferramentas novas, **em paralelo** com os puzzles principais (§3c).
 - **Sempre tochas a mais.** Nunca só as tochas do glifo: a sala tem tochas em **todos** os pilares e colunas, mais tochas nas paredes.
   O verificador exige pelo menos tantas tochas sobrando quanto tochas no glifo. O que diz quais acender é a **pista**, nunca a quantidade.
-- **Gemas, diários e um 4º final**, mas o 4º final **se acumula**: não se ganha numa sala secreta, ele muda o fim do jogo (§3d).
+- **Gemas, diários e um final secreto** («LANÇAR CASA»), que **se acumula**: não se ganha numa sala secreta, ele muda o fim do jogo (§3d).
 
 **Por que não é demais:** nunca é obrigatória, usa a mesma língua do resto do jogo (o jogador já escreveu nas lousas), e só aparece em
 algumas salas. Para não virar chute:
@@ -479,18 +483,33 @@ Cada face nova muda **o puzzle principal e a constelação ao mesmo tempo**. A c
 | 5 | Deslizar (ENTÃO) | sequências, trilhos | o fogo **desliza** por trilhos de tocha em tocha; a constelação vira um caminho com começo e fim |
 | 6 | Atravessar (NÃO) | negar, apagar | **a constelação em negativo**: o glifo é o das tochas **apagadas** numa sala toda acesa ("NÃO acender") |
 
-## 3d. O 4º final: o que se acumula
-Os três finais já nascem da gramática (`HISTORIA.md`: cumprir, absolver, repetir), escritos na sala do veredito. O 4º segue a mesma
-regra: **é uma frase que o jogador escreve no fim**, mas que ele só consegue escrever se tiver juntado, ao longo do jogo, três coisas:
-1. **As palavras:** **LANÇAR** e **CASA** (as duas existem no léxico) só aparecem nos **diários das câmaras secretas**. Sem elas não há como escrever a frase.
-2. **O entendimento:** que **a Casa é um dado** (S9). Ninguém diz isso; o jogador junta os poços e as faces no mapa.
-3. **O dado inteiro:** as gemas de cada capítulo desenham aquela **face** no mapa (S9). Com as seis faces completas, a Casa está
-   "inteira", e um dado inteiro pode ser lançado. Com face faltando, a frase é escrita, mas a Casa não responde.
-- **O 4º final: «LANÇAR CASA».** Em vez de cumprir, negar ou repetir a sentença que nunca foi lançada, o jogador **lança a Casa inteira**:
-  quem decide o veredito passa a ser o dado, como os Contáveis faziam. O jogador sai pelo poço e vê, de fora, o dado gigante rolar e pousar.
-- É um final de **conhecimento e coleção juntos**: quem fez 100% mas não entendeu não sabe escrever a frase; quem entendeu mas não
-  juntou as faces escreve e nada acontece.
-- **Decidido (25/11):** o dado pousa mostrando **SEIS**, a face que a língua não tem (ver §6, item 3). O 4º final não destrava nada além de uma última página do diário.
+## 3d. O final secreto «LANÇAR CASA» (decidido em 29/11; a história em `HISTORIA.md` G3 e G4)
+Os três finais já nascem da gramática (`HISTORIA.md`: cumprir, absolver, repetir), escritos no quadro vazio da linha 7, na parede lisa. O
+secreto segue a mesma regra: **é uma frase que o jogador escreve no fim**, embaixo do quadro (não dentro dele), com o verbo primeiro, como as
+ordens do mundo. Ele **absorve o antigo epílogo das 21 gemas** (que não vem mais depois de qualquer final). Pede três coisas juntadas ao longo
+do jogo:
+1. **As palavras.** **CASA** está no **caminho principal** (a frase da Escadaria no cap. 1 e a linha 1 da acusação no altar do Tribunal):
+   saber CASA é parte do jogo. O segredo é **LANÇAR**, que se aprende **três vezes, todas fora do caminho principal** (os puzzles são do
+   `enigmista`, a projetar): (1) cap. 3, num segredo: o eco de um Contável lançando um dado num pocinho, com LANÇAR na borda (demonstração);
+   (2) cap. 4, no segredo atrás da pedra de origem: a lei perdida «JULGAR IGUAL LANÇAR CONFIRMADO»; (3) a folha dela ao lado da lei ("um
+   risco que sobe e um dado... acho que é o dado indo embora") e a nota dela em LANÇAR no dicionário ("o dado vai embora?"). Como LANÇAR =
+   IR + DADO, quem conhece as duas pode até compor a palavra sozinho.
+2. **O entendimento:** que **a Casa é um dado** (S9). Ninguém diz isso; o jogador junta os furos, as faces no mapa e as gemas.
+3. **O dado inteiro: as 21 gemas** (o dado aberto em cruz no fundo do caderno, cheio). Quando a 21ª entra, o dado do caderno balança uma vez,
+   como quem quer rolar.
+- **Sem as gemas:** a frase é escrita, a Casa não responde, o giz desbota (é boato) e a parede volta a esperar; ele ainda pode escrever uma das
+  três. **Com as gemas e sem a palavra:** ele vê um dos três finais (pedido do Pedro).
+- **A cena:** o dado sai da mão e entra no quadro vazio; lá em cima, o giz dela cai e quebra; o dado do fundo do caderno sai do livro, a cruz se
+  dobra, ele racha, a luz vaza pelos 21 furos; ele rola e **pousa com o UM para cima e o SEIS embaixo** (faces opostas somam sete: o UM é o
+  Poço, o laço com o começo; o SEIS, o número que a língua não escreve e o dela, é o chão em que a Casa pousa); a câmera entra no furo do UM; o
+  jogador cai no poço de novo e **a boca está vazia** (nem Escrivão, nem «VOCÊ VIVER ?», nem dado). Ao acordar, no chão, ao lado dele, **a chave
+  e a última página dela, de letra firme**: "Acordei embaixo da luz. / Desta vez ninguém leu nada para mim." Silêncio, a luz redonda lá em cima.
+- **A pergunta proibida:** se o jogador escreve a marca PERGUNTA na parede, a mão do Escrivão desce e segura o giz; se escreve LANÇAR, ela solta
+  o próprio giz, que cai e quebra.
+- É um final de **conhecimento e coleção juntos**: quem fez 100% mas não sabe LANÇAR vê um dos três; quem sabe a palavra mas não tem as 21
+  gemas escreve e nada acontece.
+- **Revisto (29/11):** o plano de 25/11 (o dado pousa mostrando **SEIS** para cima; LANÇAR e CASA só nos diários secretos; as gemas desenhando
+  as faces no mapa) foi trocado pelo de cima. Ver §6, item 3.
 
 ## 3b. Mapa dos segredos (três camadas, como em *Animal Well* / *Fez*)
 
@@ -516,8 +535,15 @@ regra: **é uma frase que o jogador escreve no fim**, mas que ele só consegue e
   sala 1 e acende o soquete frio. A Casa pune (não foi pedido): apaga tudo, **inclusive a luz do poço** (uma sombra fecha a boca lá em cima). No
   escuro, as paredes do tubo do poço mostram, em cal fosforescente, a **sentença do jogador**: «VOCÊ · CONDENADO», e depois dela, no lugar onde
   toda frase termina com a sua marca, **um quadro vazio**. Nenhuma marca. Ninguém confirmou. (A virada do meio do jogo, `HISTORIA.md`, escondida
-  no primeiro cenário.) Ao voltar a luz, no chão, a **última página arrancada** dela: *"Eu também vi. Não tem marca. Então ninguém lançou o dado
-  por mim. Então quem é que me prendeu aqui?"* É a última página do caderno dela: o buraco que faltava no fim.
+  no primeiro cenário.) Ao voltar a luz, no chão, uma **folha arrancada** dela (texto revisto em 29/11; não é mais "a última página", que agora
+  é a de letra firme do final secreto, §3d):
+
+  | pt | en | es |
+  |---|---|---|
+  | Eu também vi. O quadro vazio no fim da frase. / Ninguém lançou o dado por mim. | I saw it too. The empty frame at the end of the sentence. / No one cast the die for me. | Yo también lo vi. El marco vacío al final de la frase. / Nadie lanzó el dado por mí. |
+
+  Cabe na página (pt 5 linhas, en 6, es 6, de 16 letras, fora a linha em branco entre os parágrafos). **[TRAD]** "quadro vazio" em pt (a palavra dela); "empty frame" e "marco vacío"
+  seguem a legenda da Antecâmara Fria ("An empty frame." / "Un marco vacío."); "cast the die" para LANÇAR.
 - **S10 · «DIZER IGUAL FAZER» (sala 4, camada 2):** a plaquinha fria do balcão só se entende com o lema dos Contáveis, achado num diário
   bem depois. Com uma ignição, o chão da sala 4 escreve FAZER (ver a sala 4 na seção 5).
 - **S11 · O rosto do Boato (capítulo final; ideia do Pedro):** numa sala do último capítulo, a **saída fica no alto** (o jogador sobe
@@ -527,10 +553,10 @@ regra: **é uma frase que o jogador escreve no fim**, mas que ele só consegue e
   outro lugar, é só entulho. Não pode ser escancarado: quem está atento percebe.
   - **Por que no fim e não antes:** a dica é forte demais. Quem vê o rosto entende que **a Casa é um dado** (S9), e isso explica tudo o
     que vem depois. Perto do fim ela vira **confirmação**: quem já tinha percebido sente "eu sabia"; quem não tinha ganha a epifania a
-    tempo de entender o resto (os poços, as faces do mapa, o 4º final).
+    tempo de entender o resto (os poços, as faces do mapa, o final secreto).
   - **O rosto olha de volta:** o dado é o Boato, "o boato sobre você". Se a Casa tem o rosto dele, o jogador passou o jogo inteiro
     **dentro do boato**. É uma virada de história, não só de puzzle.
-  - **Não entrega o 4º final:** ver o rosto dá o *entendimento*; o 4º final continua pedindo as palavras (LANÇAR, CASA) e as seis faces (§3d).
+  - **Não entrega o final secreto:** ver o rosto dá o *entendimento*; o final secreto continua pedindo a palavra LANÇAR e as 21 gemas (§3d).
   - **Eco opcional no capítulo 1:** dois pontos de luz num teto qualquer, que só parecem "olhos" depois de o jogador ter visto o rosto.
 - **S9 · A Casa é um dado (a maior epifania; a história já diz isso):** os **pontos de um dado são buracos**. **O poço do teto da sala 1
   é um ponto**: o jogador caiu pela face UM. O capítulo 1 é a face UM (um ponto só: o poço). O capítulo 2 tem **dois poços**, o 3 tem
@@ -1371,7 +1397,7 @@ brilhando no teto."* (a pista da sala 13).
 
 ## 6. Decisões
 **Já decididas pelo Pedro:** a Casa (o jogo todo) é **um dado** (S9); constelações do capítulo 1 só com Fogo, e com as ferramentas novas
-a partir do capítulo 2; sempre tochas a mais; gemas (100%), diários com vocabulário e um **4º final que se acumula** (§3d).
+a partir do capítulo 2; sempre tochas a mais; gemas (100%), diários com vocabulário e um **final secreto que se acumula**, «LANÇAR CASA» (§3d).
 
 **Fechadas em 25/11** (o Pedro pediu "ajuste tudo que falta"; cada uma pode ser revertida, e o que muda se ele reverter está dito):
 1. **Errar de propósito: SIM.** Toda punição apaga também a luz ambiente por 2,5 s (ficha 1, §4). É a forma mais barata: a cal só segue o próprio
@@ -1379,9 +1405,10 @@ a partir do capítulo 2; sempre tochas a mais; gemas (100%), diários com vocabu
    escuro por uma frase sob pano, e C5, S5 e S8 saem.
 2. **Pedra = CONFIRMADO, pano e papel = BOATO, o fogo queima o boato: SIM,** como regra do mundo inteiro. Já vale nas salas 8, 16 e na Biblioteca.
    Exceção única e de propósito: os cadernos dos condenados (papel sem marca) não são boato, e queimá-los custa uma página (§2d).
-3. **O que o dado gigante mostra no 4º final: a face SEIS, sempre.** É o número que a língua dos Contáveis não tem (não há glifo de SEIS; a porta de
-   seis pontos da R4 é a semente). O veredito cai fora da língua da sentença: ninguém pode lê-lo, então não há sentença. Fixo, não sorteado, para
-   que o final seja um só e possa ser antecipado por quem reparar na porta. Não destrava nada além de uma última página no diário.
+3. ~~**O que o dado gigante mostra no 4º final: a face SEIS, sempre.**~~ **Revisto em 29/11 (Pedro, `HISTORIA.md` G3): o UM para cima e o SEIS
+   embaixo.** O UM é o Poço (o laço com o começo); o SEIS, o número que a língua não tem (a porta de seis pontos da R4 continua a semente) e o
+   número dela, a sexta Escrivã, fica contra o chão: é onde a Casa pousa. O SEIS para cima, um veredito que ninguém lê, seria outra pergunta, o erro
+   de origem de novo. Fixo, não sorteado. A recompensa é a última página dela, de letra firme, com a chave, no chão do Poço.
 4. **Formas das salas:** a sessão principal já fez a rotunda (9) e o fosso em espiral (10). Para o resto, a base mais barata está nas fichas do §4:
    mezanino = molde do Mirante (`room4.ts`); claustro = pátio sem teto com o céu da abertura; hub = rotunda + 3 corredores curtos; plataformas =
    degraus largos. A sala em L da 11 ficou como está no jogo (não muda o puzzle).

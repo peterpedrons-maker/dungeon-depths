@@ -251,3 +251,101 @@ Como aplicar (para todo capítulo novo):
   (CC0) e os packs estilo PS1 do itch.io (a maioria pede crédito).
 - O que é **gramática de puzzle** (frases, braseiros, lousas, soquetes, tochas das constelações) mantém a mesma cara em todos os capítulos, para o
   jogador nunca ter de reaprender a ler.
+
+**Visual aprovado dos capítulos 2 a 6** (mockups mostrados ao Pedro, aprovados como direção; a LUT de cada capítulo sai daqui):
+
+| Capítulo | Cara | Cores que mandam | Paleta |
+|---|---|---|---|
+| **2 · Peso** | pedra molhada, pilares grossos, vigas, o poço de contrapeso | verde-cinza da pedra úmida, ferro azulado, ferrugem | ~42 cores |
+| **3 · Eco** | metade cantaria, metade rocha | o azul-escuro do vazio | ~33 cores |
+| **4 · Troca** | caverna com pedaços construídos soltos (um arco no meio do nada) | cristais verde-cobre | ~30 cores |
+| **5 · Deslizar** | rocha polida, **poças-espelho de verdade** | violeta frio | ~25 cores |
+| **6 · Atravessar** | lâminas finas de rocha | quase sem cor: **a escrita branca é a luz** | ~22 cores |
+
+- **O laranja do fogo é o mesmo em todos** (e o dourado da escrita acesa também): são as entradas da LUT que nunca saem.
+- **Rocha bruta por código**: uma caixa deformada por ruído, com faces chapadas (normal por face, sem suavizar), na mesma textura em metros e no
+  mesmo relevo das peças de `arch.ts`. Isso dispensa os packs de modelos da linha acima: modelo novo só para personagem novo, e a escada das
+  formas (§10) dispensa até isso.
+
+---
+
+## 10. Os personagens: a escada das formas
+**Decidido pelo Pedro** (a história é do `narrador`, em `HISTORIA.md`; aqui é só o que se VÊ). Quem fica na Casa perde a língua em camadas
+(português → só glifos → só números → só as marcas → silêncio) e, junto com a língua, **perde a forma**: o que sobra de cada um vira **escrita**
+(pontos, linhas e molduras, a língua dos Contáveis). **Quanto mais antigo, menos corpo e mais escrita.** É a mesma regra do §9 (quanto mais fundo,
+menos mão humana) aplicada às pessoas: o Contador mora no meio do caminho (cap. 3), o Juiz no centro (cap. 7).
+
+| Degrau | Quem | Fala | Forma | Feito de | Onde |
+|---|---|---|---|---|---|
+| 0 | o jogador (condenado) | a própria língua | humano; **nunca se vê** (só a sombra, §6) | | todo o jogo |
+| 1 | **ela, o Escrivão** (6ª) | só glifos | corpo ainda humano (manto, mãos, o andar); o **rosto já foi**: escuro no capuz, dois olhos quadrados acesos, já um glifo | o modelo de hoje (`public/models/escrivao.glb`, `src/scene/scribeRig.ts`) | caps. 1 a 7 |
+| 2 | os **ecos mudos** (2º a 4º) | nada | vultos de gente feitos de **pontos de luz** (poeira acesa) repetindo um gesto antigo; mal se vê que foram gente | pontos | cap. 3 (o coro de ecos) |
+| 3 | o **Contador** (5º) | só números | uma figura de **riscos de contagem** (grupos de cinco) e **pontos de dado**, sempre incompleta, que se refaz quando conta | giz | caps. 3 e 6 |
+| 4 | o **Juiz** (1º) | só CONFIRMADO e BOATO | **nenhum corpo**: só as duas marcas, enormes, na parede do centro; a voz dele é a marca que acende | a luz das frases acesas | cap. 7 |
+| 5 | depois | silêncio | nada | | |
+
+**Nenhum modelo 3D novo.** Tudo, menos ela, é feito por código no pixel do jogo, com o que já existe: pontos em `THREE.Points` com shader (como a
+poeira dos feixes e as brasas, `src/scene/fx.ts`, um desenho por grupo), o giz feito à mão de `src/scene/chalkdraw.ts`, o traço a traço de
+`src/story/writing.ts` e a luz dourada das frases acesas (`src/scene/burnline.ts`, `src/scene/firefx.ts`, o pulso do `DESIGN.md` §59).
+
+### 10.1 Como cada um se desenha
+**Ela, o Escrivão.** Segue a folha de referência aprovada (§4.10): silhueta primeiro, o capuz pontudo, a capa em V, as mangas em sino. Mantém as
+cores próprias (roxo, debrum de ouro, estola vermelha) em todos os capítulos: quando a paleta encolhe (§9: 22 cores no cap. 6), **o roxo, o ouro
+do debrum e o vermelho dela ficam na LUT**, como o laranja do fogo. Nos capítulos fundos ela vira, sem fazer nada, a coisa de mais cor do quadro.
+Tamanho de gente (1,8 m); enquadrada como pintor (§4.10): um ponto de luz, o resto em penumbra. Os **olhos quadrados acesos são só dela**: nenhum
+eco, figura ou objeto do cenário tem dois quadrados acesos lado a lado.
+
+**Os ecos mudos.** Um vulto do tamanho de uma pessoa feito de **120 a 250 pontos de um pixel** (como a poeira, `DESIGN.md` §100), mais densos na
+borda (a silhueta é o que lê) e quase vazios no meio. Cor: um **branco-palha frio**, a cor da poeira num feixe, que no azul-escuro do cap. 3 lê como
+luz velha. **Nunca dourado** (é a escrita acesa) **nem verde-limão** (é a cal). Cintilam como a poeira e tremem um pixel. Repetem **um gesto só**
+(sentar, escrever no ar, olhar para cima, estender a mão), num laço longo (6 a 10 s) com uma pausa e um atraso diferente por eco, para não
+parecer GIF. Entram e saem por **dissolução pontilhada** (a mesma do rabisco do dado, `src/scene/sketch.ts`). Sem rosto, sem mãos com dedos,
+sem roupa: de longe, gente; de perto, poeira.
+- As silhuetas que a face do Eco repete (cap. 3, os acontecimentos antigos de uma sala) usam a **mesma linguagem** de pontos. Não acrescentam
+  nada que ligue alguém ao Escrivão: sem capuz, sem a capa em V, sem roxo. Um objeto na mão (um caderno) vira um retângulo de pontos; o que ele
+  significa é do texto, não do desenho.
+
+**O Contador.** Uma figura de **giz**: o corpo montado de grupos de cinco (quatro riscos e o que corta), os braços e as pernas em riscos soltos.
+**Onde seria a cabeça, um grupo de pontos de dado** (o número que ele está dizendo naquela hora), nunca dois pontos lado a lado que leiam como
+olhos, nunca boca. **Sempre incompleta**: falta sempre um risco (o último do grupo, a perna de um lado). **Quando conta, se refaz**: os riscos novos
+se desenham um a um (rápido, ~0,15 s por risco, no ritmo de quem conta) e os mais velhos somem por dissolução; parado, ele é um desenho na
+pedra. Vive **nas superfícies** (parede, chão, a face de um pilar) e anda redesenhando-se na superfície seguinte, para não virar um sprite
+flutuando; só no ar se a sala não tiver parede perto. O giz dele é **velho**: cinza-amarelado e meio apagado, diferente do giz fresco e branco
+dela. Tamanho: um pouco menor que uma pessoa, com o grupo de pontos da cabeça à altura dos olhos do jogador (é com quem ele fala). **Sem capuz**
+nunca (o de capuz da p14 é ele; o desenho não confirma antes do cap. 6). O "conta nos dedos" do cap. 6 é uma mão de cinco riscos que se desenha
+um dedo por vez.
+
+**O Juiz.** Só as marcas **CONFIRMADO e BOATO**, enormes (de 3 a 4 m), talhadas na parede lisa do centro. Apagadas, são o sulco marfim fosco das
+frases acendíveis; quando ele "fala", a marca acende com a **mesma luz dourada** das frases (o clarão que anda e assenta, §59), porque ele é a
+origem dessa escrita. Silêncio = as duas apagadas. No final secreto ele se cala para sempre: as marcas apagam, a fuligem sobe e a parede fica
+lisa. Nenhum movimento além da luz: o Juiz não se mexe, não tem olhos, não tem rosto, não tem silhueta.
+
+### 10.2 O manto dela se desfaz (só depois da nota)
+- **Caps. 1 a 4 e o cap. 5 até a nota (s6):** o modelo como é hoje, intacto. Nenhuma mudança na forma.
+- **Depois da nota (cap. 5):** a barra da capa e a ponta das mangas começam a perder pixels por dissolução pontilhada, e um pó de giz cai de vez em
+  quando quando ela anda (poucos pontos, um desenho só, só perto da barra).
+- **Cap. 6:** um pouco mais, e **pedaços de traço** aparecem no tecido no **ouro opaco do debrum** (sem brilho; o dourado luminoso é da escrita
+  acesa): pontos e ligações soltos, como o começo de um glifo, **nunca um glifo inteiro legível** (seria texto, e é do `narrador`).
+- **Cap. 7, na mureta:** a silhueta do Poço, igual (é o espelho da abertura); o desgaste continua, mas de longe quase não se vê.
+- **Discreto sempre**: ela nunca vira um eco na frente do jogador. O desgaste diz "está indo", não "vai virar aquilo".
+
+### 10.3 O dado diante dela
+O dado (o Boato) era dela. A reação dele segue o `DESIGN.md` §51 (rosto sempre de afeição neutra: a boca não muda; só olhar, pálpebras e o corpo).
+- **Antes da nota:** só reações pequenas que pareçam **curiosidade**: olha para ela um pouco mais do que olharia para um braseiro, pisca, inclina
+  um pouco. A exceção é a prevista no cap. 4 (s12, o Arquivo na rocha): olha **muito tempo** e, quando ela vai, as pálpebras descem e o olhar cai
+  (o "abatido" que ele já tem nas perguntas).
+- **Depois da nota (a animação de perto, para o motor, `src/scene/dielife.ts`):** **olhar fixo** nela (para de vaguear), um **recuo** lento (como
+  ao acender, mas devagar) e **fica quieto**: não cochila, não fala, não treme, até ela sair de vista. Uma vez com a fala `eu lembrar ele` (cap. 5,
+  s8, texto do `narrador`); nas outras, só o silêncio.
+- Aos ecos, ao Contador e ao Juiz o dado reage como a qualquer coisa nova (olha). **Nunca como reage a ela.**
+
+### 10.4 O que NÃO fazer
+- **Nada de fantasma genérico**: figura humana translúcida azul, borda brilhante (fresnel), véu, névoa verde, olhos vermelhos. Os ecos são
+  pontos e os antigos são escrita; nada é "transparente".
+- **Nada de rosto** no Contador nem no Juiz (nem dois pontos que leiam como olhos, nem uma curva que leia como boca).
+- **Nenhuma dica visual da identidade dela antes da nota do cap. 5** que seja mais forte que o previsto na escada de dicas (`HISTORIA.md`):
+  a **chave no cinto no cap. 4 é a mais forte**. Até lá a chave nunca aparece em close nem pega luz (nos caps. 1 a 3 ela está sempre longe).
+  Nada que ligue os ecos ou o Contador a ela (capuz, capa em V, roxo, os olhos quadrados), nem o manto se desfazendo antes da hora.
+- Nada de modelo 3D novo para os ecos, o Contador ou o Juiz; nada de partícula no ar inteiro para "dar clima" a eles (pontos só no vulto,
+  pó de giz só na barra dela).
+- Nada de dourado luminoso nos ecos nem no Contador: dourado aceso é a voz do Juiz e a escrita da Casa (a gramática visual de `.claude/agents/cenografo.md`).

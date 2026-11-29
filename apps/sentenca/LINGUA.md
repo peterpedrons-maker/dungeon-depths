@@ -36,6 +36,8 @@ Fonte única: **`tools/lexicon.mjs`** (vocabulário + desenho de cada símbolo).
 - **Sentimentos** são compostos (SAUDADE = MEMÓRIA + QUERER, ESPERANÇA = QUERER + DEPOIS, ALEGRIA = VIDA + MAIS).
 - **Modificadores** (5): AGENTE (quem faz), FEITO, O CONTRÁRIO, MUITOS, LUGAR DE.
 - **A negação** é o verbo ATRAVESSAR antes de outra palavra (NUNCA = NÃO + SEMPRE, FORA = NÃO + DENTRO, SEM = NÃO + COM).
+- **ELE serve para ele e para ela** (o glifo é um ser sem gênero; no léxico, "ele / ela"). As traduções escolhem o pronome pelo contexto, e onde a
+  história pede ambiguidade (o Escrivão, «EU LEMBRAR ELE»), os textos evitam pronome, fora das falas escolhidas (`HISTORIA.md` E4 e E5).
 - **Os conceitos VERDADE, MENTIRA, DÚVIDA e MEMÓRIA** repetem o desenho das marcas do dado dentro da moldura ⊓.
   É o dado "em abstrato".
 - **Números em base 6:** o seis se escreve "10" (UM + ZERO).
@@ -55,6 +57,17 @@ e não lançado.
   interrogação.
 - **Sem exclamação:** ordens do mundo já são "verbo primeiro" (ACENDER UM BRASEIRO) e a ênfase vem de MUITOS/MAIS.
 - Dentro do mundo o "?" latino não aparece; só o símbolo PERGUNTA. No diário, o jogador escreve em português normal.
+
+## Um verbo no lugar da marca (decidido em 29/11; a parede lisa)
+- **Um verbo no lugar da marca final vale para a frase inteira.** «VOCÊ CONDENADO NÃO» é a frase riscada (atravessada), não "você não condenado";
+  «VOCÊ CONDENADO DE NOVO» é a frase outra vez. Com a marca (CONFIRMADO, BOATO, PERGUNTA), a frase só ganha o tom; com o verbo, a frase sofre a
+  ação dele.
+- É a gramática dos finais (`HISTORIA.md` C e G): na parede lisa, o quadro vazio da linha 7 («VOCÊ CONDENADO ▢») aceita CONFIRMADO, NÃO ou DE NOVO,
+  e aceitaria uma PERGUNTA (o Escrivão não deixa: a mão dela segura o giz). A linha 6 da acusação usa as duas leituras de NÃO:
+  «VOCÊ NÃO DIZER NÃO BOATO» (`voce atravessar dizer atravessar boato`): o primeiro NÃO nega o verbo; o segundo é a palavra que ele não disse.
+- **NÃO não atravessa o confirmado:** uma frase que termina em CONFIRMADO não pode ser riscada. Só uma sentença sem a marca pode ser negada.
+- **«LANÇAR CASA»** não entra no quadro: é uma **frase nova**, embaixo, com o verbo primeiro, como as ordens do mundo (o final secreto).
+- Antes de virar puzzle, esta regra passa pelo `enigmista` (o capítulo 7 ainda não existe).
 
 ## Tamanho
 **174 palavras** (121 símbolos próprios e 53 compostas; 97 de puzzle e 77 de história). Cada palavra tem um **capítulo** provisório de introdução
@@ -77,8 +90,17 @@ O vocabulário completo, com português, inglês e capítulo, está em `docs/lin
 ## A abertura é ilegível de propósito (decidido)
 As falas do capítulo 1 que vêm antes de o jogador ter como entender (a abertura do Escrivão e do dado: EU, CAIR, CONDENADO, DAR, VIVER...)
 usam palavras de capítulos posteriores **de propósito**: o jogador ouve a sentença sem entender, como ouviu a voz comprida que leu para ele.
-Elas vão para o caderno como "avistadas" e só se leem no fim (o final "Repetir"). As regras de "uma palavra desconhecida por frase" valem
-para as frases que o jogo **espera** que o jogador leia (puzzles, portas, pistas), não para essas.
+Elas vão para o caderno como "avistadas" e só se leem bem mais tarde: «VOCÊ VIVER ?» no capítulo 6, quando se aprende VIDA (VIVER = IGUAL +
+VIDA); a abertura inteira, relida no fim (no final "Repetir", ela se lê na tela). As regras de "uma palavra desconhecida por frase" valem para as
+frases que o jogo **espera** que o jogador leia (puzzles, portas, pistas), não para essas.
+
+## Palavras que a história adianta (decidido em 29/11; pendência no léxico)
+- **PENA** se ensina no **capítulo 2** (mural com a Balança grande; linha 2 da acusação, «PENA IGUAL CRIME BOATO»; é o título a giz da Balança no
+  cap. 1, avistado). No `tools/lexicon.mjs` ela ainda está no capítulo 7: mudar para 2.
+- **VIDA** se ensina no **caminho principal do capítulo 6** (no léxico já está no 6); com ela, «VOCÊ VIVER ?» do poço se lê.
+- A conferir com `tools/verify_vocabulario.mjs` quando as salas existirem: CRIME (7 no léxico, mas lido no cap. 1 e na linha 2), JULGAR (7; título
+  do Tribunal), CASA e SALA (5; CASA está no caminho do cap. 1) e LANÇAR (2; aprendido nos segredos dos caps. 3 e 4). Nenhuma palavra nova é
+  necessária para a história (`HISTORIA.md`, "Para quando formos ao código").
 
 ## Próximos passos da língua
 1. Revisar os símbolos (alguns são parecidos entre si e precisam ser testados com jogadores).

@@ -13,7 +13,8 @@ certo. Responda sempre em **português do Brasil**.
 - `DESIGN.md`: §17 (a **régua de dificuldade**: da sala 3 em diante só sobe), §38 (escrever com fogo), §49 (o escuro da Casa: toda punição apaga a
   luz), §91 (as decisões do Pedro: o ensaio Memória→Tribunal é bom; a dificuldade sobe com as ferramentas novas; passar da duração média não é
   problema; respostas repetidas não são problema; chutar uma dedução não é problema, mas **não pode ser SÓ sorte**), §93 em diante.
-- `PUZZLES_PROPOSTAS.md` (a curva do capítulo, as fichas), `LINGUA.md` e `tools/lexicon.mjs` (as palavras), `HISTORIA.md` (o porquê).
+- `PUZZLES_PROPOSTAS.md` (a curva do capítulo, as fichas), `LINGUA.md` e `tools/lexicon.mjs` (as palavras), `HISTORIA.md` (o porquê: é a
+  **bíblia** da história; da parte B em diante, a verdade dos autores, que o jogo nunca diz).
 - O código da sala (`src/scene/rooms/`) e o verificador dela (`tools/verify_*.mjs`).
 
 ## O que um puzzle de «Sentença» precisa ter (é isto que você confere)
@@ -31,6 +32,24 @@ certo. Responda sempre em **português do Brasil**.
 5. **Leitura**: tudo o que o jogador precisa ver, distinguir e alcançar está visível de onde ele está (teste no PC e no celular).
 6. **Régua**: o nível da sala cabe na curva (§17) e respeita o que o capítulo já ensinou; as ferramentas do capítulo 1 são só o Fogo.
 7. **Coerência**: a Casa pune com o escuro (§49); nada "mágico" sem regra; a língua dos Contáveis é a única escrita do mundo.
+
+## A história e os puzzles (`HISTORIA.md`)
+- **Quem é o Escrivão** (verdade dos autores): é ela, "a que veio antes", em ciclo. **Nunca dizer "era ela"** num puzzle, numa frase de parede ou
+  numa solução. **Nenhum puzzle nem frase empurra um final** (NÃO, CONFIRMADO, DE NOVO ou LANÇAR).
+- **Adivinhar cedo (regra para todos os subagentes):** nenhuma pista sobre a identidade do Escrivão antes da nota (cap. 5) pode ser mais forte do
+  que a escada de dicas prevista (`HISTORIA.md` E2 e E3): nada nos caps. 1 a 3 além do previsto (força 1 no máximo), força 3 no máximo no cap. 4.
+  Um puzzle que mostre algo dela junto do Escrivão entra na tabela, com a força, antes de ir para o jogo.
+- **A gramática dos finais** (`LINGUA.md`, "Um verbo no lugar da marca"): um verbo no lugar da marca vale para a frase inteira; NÃO não atravessa o
+  confirmado; «LANÇAR CASA» é uma frase nova embaixo do quadro. Confira-a quando o capítulo 7 for projetado.
+- **Pedidos de história que você vai projetar no futuro** (nenhum existe ainda; a história de cada um está no `HISTORIA.md`):
+  1. **O Museu que pesa nomes** (cap. 2, no térreo da Biblioteca, com o Peso; B10): cada pedestal vira uma balança entre o objeto e o nome talhado;
+     todos se equilibram, menos o pedestal vazio da CHAVE, que pende sempre. O puzzle não depende dele (é a exceção que se vê); a recompensa é a
+     folha dela sobre a chave. Hoje o Museu tem também um pedestal CHAVE com a chave, que o mural de encaixe usa (Decisões em aberto, item 1).
+  2. **Os três lugares de LANÇAR** (a palavra do final secreto; G4), todos fora do caminho principal: cap. 3, um segredo com o eco de um Contável
+     lançando um dado num pocinho, LANÇAR na borda (demonstração); cap. 4, o segredo atrás da pedra de origem, com a lei perdida «JULGAR IGUAL
+     LANÇAR CONFIRMADO» e a folha dela ao lado.
+  3. Também da história, para quando os capítulos existirem: a câmara da sentença dela no cap. 6 (s4), que mostra que NÃO não atravessa uma linha
+     CONFIRMADA; VIDA ensinada no caminho do cap. 6; PENA ensinada no cap. 2 (mural com a Balança grande).
 
 ## Como você trabalha
 - **Projetar**: proponha a mecânica em poucas linhas, depois prove com o verificador (solução única, pistas necessárias, armadilhas, o custo das

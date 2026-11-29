@@ -1,135 +1,841 @@
-# A Sentença: resumo da história (rascunho v1)
+# «Sentença»: a história (bíblia)
 
-> Falas e nomes são provisórios. O que importa aqui é a estrutura. Itens marcados **[DECIDIR]** esperam escolha.
+> **Documento oficial da história**, aprovado pelo Pedro em 29/11 (proposta do `narrador`, versão 2). Substitui o rascunho v1.
+> Tem duas metades que não se misturam:
+> - **Parte A, o que o jogador vê:** a premissa como chega na tela, sempre por demonstração.
+> - **Partes B em diante, material dos autores. O jogo nunca diz isto.** A parte B é a verdade inteira; as partes C a H dizem o que entra no jogo
+>   e por quê (linhas, títulos, cenas, folhas). Serve para que cada pista tenha um porquê. Nenhuma explicação daqui vira fala, legenda ou
+>   pensamento: aparece só em fatos (um objeto, um gesto, uma frase que já existia e muda de sentido quando relida).
+>
+> A história fica **em camadas**: quem só quer zerar e fazer os puzzles nunca é travado por ela. Todo texto que entra no jogo vai em português,
+> inglês e espanhol (`DESIGN.md` §98); onde a tradução pede cuidado, **[TRAD]**. Itens **[DECIDIR]** esperam o Pedro. O que falta fazer no código
+> está no fim, em "Para quando formos ao código".
 
-## Em uma frase
-Você foi **lançado, como um dado**, dentro de uma Casa que é ao mesmo tempo o seu julgamento e a frase que o condena, escrita numa língua que você não lê. Para sair, é preciso aprender a ler essa frase até o fim e **escrever a palavra que falta**.
+---
 
-## O mundo
-- **Os Contáveis** foram um povo que só falava com pontos de dado. Para eles **dizer era fazer**: uma frase só era verdadeira se o dado a **confirmasse**. Uma frase sem confirmação era boato.
+## Parte A. O que o jogador vê
+
+### A1. Em uma frase
+Você foi **lançado, como um dado**, dentro de uma Casa que é ao mesmo tempo o seu julgamento e a frase que o condena, escrita numa língua que você
+não lê. Para sair, é preciso aprender a ler essa frase até o fim e **escrever a palavra que falta**.
+
+### A2. O mundo
+- **Os Contáveis** foram um povo que só falava com pontos de dado. Para eles **dizer era fazer**: uma frase só era verdadeira se o dado a
+  **confirmasse**. Uma frase sem confirmação era boato.
 - **A Casa** é a sentença deles: cada sala é uma palavra, cada porta uma pausa. Quem entra "cumpre a pena" aprendendo a ler.
-- **A língua** é feita do dado: pontos, linhas e molduras. Todo o mundo fala nela. Só os humanos (o jogador e os outros condenados) escrevem em português.
+- **A língua** é feita do dado: pontos, linhas e molduras (`LINGUA.md`). Todo o mundo fala nela. Só os humanos (o jogador e os outros condenados)
+  escrevem em português.
 
-## Quem é você
-- **Sem nome.** Lembra de duas coisas: de ter sido **lançado** (de cair, não de ter sido carregado) e de uma voz lendo algo comprido, numa língua que não entendeu. **Não lembra do crime.**
-- Ganha um **dado** logo no começo (o Escrivão o joga pelo poço). O **giz** (todo condenado recebe um) só chega **no meio do capítulo 2**, das mãos do Escrivão, de perto pela primeira vez, no 2º andar da
-  Biblioteca (decidido pelo Pedro: duas ferramentas novas não chegam juntas; `DESIGN.md` §84).
+### A3. Quem é você
+- **Sem nome.** Lembra de duas coisas: de ter sido **lançado** (de cair, não de ter sido carregado) e de uma voz lendo algo comprido, numa língua
+  que não entendeu. **Não lembra do crime.** Nunca fala em voz alta.
+- Ganha um **dado** logo no começo (o Escrivão o solta pelo poço). O **giz** (todo condenado recebe um) só chega **no meio do capítulo 2**, das
+  mãos do Escrivão, de perto pela primeira vez, no 2º andar da Biblioteca (decidido pelo Pedro: duas ferramentas novas não chegam juntas;
+  `DESIGN.md` §84).
 
-## O dado: o Boato
+### A4. O dado: o Boato
 - É **o boato sobre você**: a acusação que ninguém confirmou. Por isso te segue para todo lado: ele é *sobre* você.
-- Companheiro e ferramenta. Fala em glifos e **pode mentir**: usa a marca CONFIRMADO em frases falsas, e o jogador aprende a desconfiar.
+- Companheiro e ferramenta. Fala em glifos, só por balão, e **pode mentir**: usa a marca CONFIRMADO em frases falsas, e o jogador aprende a
+  desconfiar. A primeira mentira é no capítulo 3.
 - **Nunca morre.** Queima no fogo e renasce na mão. Só quer uma coisa: **pousar**, ser confirmado.
 
-## Os NPCs (4, mais o dado)
-| NPC | Quando aparece | Papel |
+### A5. Os personagens
+| quem | quando aparece | como o jogador o conhece |
 |---|---|---|
-| **O Escrivão** | de longe no capítulo 1 (4 vezes); de perto no meio do capítulo 2, quando deixa o giz; e no fim | Escreve com o mesmo giz branco. Ensina **fazendo**: escreve uma frase e a sala a obedece. Fala em glifos. Foi quem escreveu a sua sentença, e **deixou de fora a marca de confirmação**. |
-| **O Contador** | capítulo 2 ou 3 | Eco de um Contável que só fala em números. Ensina a base 6. Humor seco. |
-| **A que veio antes** | os diários dela estão pelo caminho (em português); aparece **uma vez**, perto do fim | Outra condenada. Errou o final. Seus diários são as dicas: às vezes certas, às vezes não. |
-| **O Juiz** | sala do veredito | Quem leu a sentença. Só fala com as marcas CONFIRMADO e BOATO. |
+| **O Escrivão** | de longe no cap. 1 (4 vezes: o Poço, a janela dos Nichos, o escritório da Biblioteca, a Galeria); de perto no meio do cap. 2, quando deixa o giz; cada vez mais perto no cap. 5, depois da nota; frente a frente no cap. 6; na mureta no cap. 7 | Escreve a giz. Ensina **fazendo**: escreve uma frase e a sala a obedece. Fala em glifos, com o tique VOCÊ ... PERGUNTA. Escreveu a sentença do jogador e **deixou de fora a marca de confirmação**. |
+| **A que veio antes** | as folhas dela pelo caminho, em português; a nota, no cap. 5 | Outra condenada. Errou o final. Suas folhas são as dicas: às vezes certas, às vezes não. |
+| **O Contador** | cap. 3 (um respiro) e cap. 6 | Um eco que só fala em números. Ensina a base 6. Humor seco. |
+| **O Juiz** | cap. 7 | Sem corpo: só as marcas CONFIRMADO e BOATO acesas na parede do centro. |
+| **Os ecos mudos** | cap. 3 | Vultos de pontos de luz que repetem um gesto antigo. |
 
-## Como começa
-**Decidido: o poço** (implementado: acordar deitado, olhar a luz no teto, ver `DESIGN.md` §12). A primeira sala tem um **buraco redondo no teto, com luz lá em cima**, alto demais para alcançar. Não há porta atrás de você: ninguém te trouxe, você foi **jogado**. Isso liga com o tema (você é um dado lançado) e dá o final de graça: a luz do começo é o destino.
-- **Alternativa B:** acordar numa sala com a porta de trás trancada. Mais simples, mas some o tema do lançamento.
-- **Alternativa C:** acordar numa cela. Mais comum e menos misterioso.
+Quem eles são de verdade está na parte B (B4 e B5).
 
-### A primeira mensagem (rascunho)
-1. Tela preta, um baque surdo, poeira. A luz entra.
-2. O dado fala, em glifos: `VOCÊ · CONDENADO · BOATO` ("dizem que você está condenado"). O jogador **não entende nada**, mas os símbolos vão para o diário.
-3. Pensamentos do jogador, em português: ele acorda **sem nada**. A porta está trancada; um barulho no poço, ele vai até lá e vê, no alto, o **Escrivão**, que diz `VOCÊ VIVER ?` · `EU DAR DADO` · `VOCÊ LER` e joga o dado lá de cima (primeira aparição dele, de longe). O dado é quem fala com o jogador e vai para a sua mão. O giz só vem depois, deixado pelo Escrivão.
-- **Detalhe:** essa primeira frase do dado só é entendida **no final do jogo**. Quando o jogador a relê, ela diz que ele foi acusado, e que ninguém nunca confirmou.
+### A6. Como começa: o poço (decidido e implementado, `DESIGN.md` §12, §29, §32, §33)
+A primeira sala tem um **buraco redondo no teto, com luz lá em cima**, alto demais para alcançar. Não há porta atrás de você: ninguém te trouxe, você
+foi **jogado**. Isso liga com o tema (você é um dado lançado) e dá o final de graça: a luz do começo é o destino. (Descartadas: acordar com a porta de
+trás trancada; acordar numa cela.)
+1. Tela preta, um baque surdo, poeira. A luz entra. Ele acorda **sem nada**.
+2. A porta está trancada. Um barulho no poço; ele vai até lá e vê, no alto, o **Escrivão**, que diz `VOCÊ VIVER ?` · `EU DAR DADO` · `VOCÊ LER` e
+   solta o dado lá de cima.
+3. O dado, pego, fala: `VOCÊ · CONDENADO · BOATO` ("dizem que você está condenado"). O jogador **não entende nada**, mas os símbolos vão para o
+   caderno.
+- Essas frases são ilegíveis de propósito (`LINGUA.md`). «VOCÊ VIVER ?» se lê no cap. 6, quando se aprende VIDA; relida no fim, a frase do dado
+  diz que ele foi acusado e que ninguém nunca confirmou.
 
-## Como a premissa é revelada cedo (palavras-chave)
-O jogador não precisa de tudo, só de poucas palavras logo de início. Elas viram **puzzle do começo** (não opcionais): **VOCÊ, EU, ESCREVER, LER, SENTENÇA**.
-1. Os 3 primeiros puzzles ensinam números e ACENDER.
-2. No meio do capítulo 2 (o primeiro encontro de perto, no 2º andar da Biblioteca, `DESIGN.md` §84), **o Escrivão aparece** escrevendo na parede: `EU · ESCREVER · SENTENÇA`. Cada símbolo brilha conforme ele escreve.
-3. Em seguida ele escreve `VOCÊ · LER · SENTENÇA` com a marca de pergunta, e **espera**.
-4. As frases das portas já vistas acendem uma depois da outra: a Casa inteira é uma frase. O jogador pensa: *"(Esta casa inteira é uma frase. E eu estou dentro dela.)"*
+### A7. Como a premissa é revelada cedo (palavras-chave)
+O jogador não precisa de tudo, só de poucas palavras logo de início. Elas viram **puzzle do começo** (não opcionais): **VOCÊ, EU, ESCREVER, LER,
+SENTENÇA**.
+1. Os primeiros puzzles ensinam números e ACENDER.
+2. No meio do capítulo 2 (o primeiro encontro de perto, no 2º andar da Biblioteca, `DESIGN.md` §84), **o Escrivão aparece** escrevendo na parede:
+   `EU · ESCREVER · SENTENÇA`. Cada símbolo brilha conforme ele escreve.
+3. Em seguida escreve `VOCÊ · LER · SENTENÇA` com a marca de pergunta, e **espera**.
+4. As frases das portas já vistas acendem uma depois da outra: a Casa inteira é uma frase. O jogador pensa: *"(Esta casa inteira é uma frase. E eu
+   estou dentro dela.)"*
 - Pronto: ele sabe que está preso a uma sentença, que ler é o caminho, e que o Escrivão é um aliado estranho. **Sem explicação, só demonstração.**
 
-## Começo, meio e fim
-**Começo (cap. 1, Fogo).** O poço, o Vestíbulo dos Números, o Escrivão. O jogador aprende a ler números e ACENDER, e a premissa. O capítulo
-fecha no Tribunal: resolvido, o altar embaixo da lei do IGUAL se abre, o dado entra nele e volta com o **Peso**, o primeiro altar das faces.
+### A8. Começo, meio e fim
+**Começo (cap. 1, Fogo).** O poço, o Vestíbulo, o Escrivão de longe, o caderno dela. O jogador aprende a ler números e ACENDER. O capítulo fecha no
+Tribunal: o altar embaixo da lei do IGUAL se abre, o dado entra e volta com o **Peso** (`DESIGN.md` §77); por dentro da pedra, a giz, a primeira
+linha da acusação.
 
-**Meio (cap. 2 a 6).** Cada face do dado é um capítulo e um altar (Peso, Eco, Troca, Deslizar, Atravessar). Os diários de "a que veio antes" mostram erros e destinos. Os ecos dos Contáveis ensinam a lei. O Boato mente e diz a verdade. A virada do meio: o jogador descobre que **a sentença dele não tem a marca de confirmação**. Ele está condenado por um boato.
+**Meio (caps. 2 a 6).** Cada face do dado é um capítulo e um altar (Peso, Eco, Troca, Deslizar, Atravessar), e cada altar mostra uma linha da
+acusação. As folhas dela mostram erros e destinos; os ecos ensinam a lei; o Boato mente e diz a verdade. **A virada (fim do cap. 4):** nenhuma
+linha da sentença dele tem a marca de confirmação. Ele está condenado por um boato. **A nota (cap. 5):** uma folha dela cai das mãos do Escrivão.
 
-**Fim (cap. 7, o veredito).** A sala do Juiz: **parede lisa, sem ajuda**. O jogador escreve a última palavra de memória. Ele chega **pelo alto, sob a mesma luz do poço do começo**.
+**Fim (cap. 7, o veredito).** Ele chega **pelo alto, sob a mesma luz do poço do começo**. A sala do Juiz: **parede lisa, sem ajuda**. Ele escreve a
+última palavra de memória.
 
-## Os três finais (decididos pela gramática, não por um menu)
-- **Cumprir (confirmar a sentença).** O dado pousa sobre ela e vira fato. O Boato descansa. O jogador cumpre a pena.
-- **Absolver (negar, com NÃO).** A frase é falsa. A Casa se desfaz. A acusação some, e o dado vira um dado comum, que pousa.
-- **Repetir (DE NOVO).** O julgamento é lançado outra vez. O jogador **cai pelo poço de novo**, agora sabendo ler: a primeira frase do dado, que antes era ilegível, passa a ser legível.
+### A9. O tom e a economia (decidido)
+**Ler sem entender.** O jogador lê e pensa como quem está diante de algo que não compreende: constata o que vê, quase sem explicar, e só de vez em
+quando faz uma pergunta a si mesmo (o Pedro pediu menos indagações). O caderno começa pelo **relato de "a que veio antes"** (duas páginas logo
+depois do índice: data perdida, "a Casa apagou tudo de novo", "acordei embaixo da luz", "leram algo comprido para mim", "não acredite em tudo o
+que eu", e para). Nada explica o jogo: nem o caderno, nem as legendas das salas, nem os pensamentos.
 
-## O epílogo: o dado das 21 gemas (decidido pelo Pedro)
-**Não é um quarto final.** A gramática continua decidindo só entre Cumprir, Absolver e Repetir. O epílogo vem **depois de qualquer um dos três**, e só
-para quem achou **as 21 gemas**.
-- **As gemas.** São 21 no jogo todo, a soma das faces de um dado (1+2+3+4+5+6): **3, 3, 3, 4, 4, 4** por capítulo. Cada uma vai para um furo do
-  **dado aberto em cruz** talhado no fundo do caderno (a parte dura de dentro da capa de trás). Elas enchem o dado **em ordem**, não por sala: a 1ª
-  fecha a face 1; a 2ª e a 3ª, a face 2; da 4ª à 6ª, a face 3; e assim até a 21ª (`src/story/gems.ts`). No capítulo 1 são três: a da Cisterna (sala 5),
-  a da Ala do Papel (sala 11) e a da constelação C6 (sala 21). Os outros 11 segredos do capítulo guardam **folhas arrancadas dela** (p8 a p18).
-- **Os furos.** Em todo o jogo há exatamente **21 furos redondos de luz** nos tetos: os pontos do dado. **Só os redondos contam** (frestas, pátios e o
-  claustro não). A Casa fica dentro do dado e o capítulo 1 é a borda (`DIRECAO_DE_ARTE.md` §9), então quase todos ficam nos capítulos 1 e 2; o **Poço**
-  do começo é o furo do UM. Ninguém diz isso no jogo, nem as folhas dela: ela só fica parada embaixo da luz do teto sem saber por quê (p8), conta tudo por
-  mania, as luzes lá em cima também (p7), e um dia para de contar (p18). (Pedido do Pedro: nada de ela mandar contar os furos; tudo ambíguo e discreto.)
-- **A cena.** O dado montado no fundo do caderno sai do livro: a cruz se dobra e vira um cubo. Zoom: ele está rachando, e a luz vaza pelos 21 furos.
-  Ele rola e para no UM. O furo do UM é o Poço do começo: a câmera entra nele com a luz brilhando, tudo fica branco, e o jogador se vê caindo dentro do
-  poço de novo. Um laço: **a Casa fica dentro do dado**.
-- **Não é o Repetir.** O Repetir também volta ao poço, mas é o **julgamento recomeçando** (a sentença lançada outra vez, a primeira frase do dado
-  agora legível). O epílogo é a **revelação da escala**: a mesma queda, vista de fora. Por isso alguma coisa tem de estar diferente na volta.
-  **Decidido (Pedro): a boca do poço vazia.** A queda e o acordar são os mesmos, mas lá em cima não há ninguém: nem o Escrivão na mureta, nem
-  `VOCÊ VIVER ?`, nem o dado caindo. Ninguém lança o julgamento; o jogador veio de fora e caiu sozinho. É a diferença mais clara para o Repetir (em
-  que alguém joga o dado de novo), não precisa de palavra nenhuma e custa pouco (a abertura sem a cena do Escrivão). Fecha na luz redonda lá em cima,
-  em silêncio. (As outras propostas do `narrador`, guardadas: ele acordar no ponto exato onde o dado caiu; uma sombra passando pela luz do furo.)
-  - **Não:** a primeira frase do dado ficar legível (é o que o Repetir já faz) nem uma frase nova que diga a escala em glifos (o dado explicaria o
-    que a cena acabou de mostrar).
-- **Depois do epílogo (para bem depois, quando os finais existirem):** a ideia do Pedro é um **New Game Plus** com outras coisas, para qualquer
-  final. Também fica para lá decidir a ordem com o Repetir, que também termina numa queda (o epílogo no lugar da queda do Repetir ou depois dela,
-  com os créditos no meio).
+**Economia:** o personagem fala pouco, só nos momentos críticos, em frases curtas e assertivas, sem redundância. O subagente `narrador`
+(`.claude/agents/narrador.md`) guarda essas regras.
 
-## As folhas dela no capítulo 1
+---
+
+## Parte B. A verdade dos autores (o jogo nunca diz isto)
+
+### B0. A verdade em dez frases
+1. A Casa é um **dado** gigante, feito pelos Contáveis para julgar: o acusado é **lançado** dentro dele, anda da face até o centro lendo a própria
+   sentença, e no centro o dado **pousa**.
+2. Um dia correu um boato: **«ALGUÉM ACENDER CASA»**. Não havia acusado. A lei mandava **lançar** o dado. O Juiz, em vez disso, **perguntou** à
+   Casa: «ALGUÉM ACENDER CASA ?». Foi o primeiro erro, e é o erro que todos repetem.
+3. A Casa só sabe responder pegando um **VOCÊ**. Trocou ALGUÉM por VOCÊ. Desde então toda sentença é aquela mesma, endereçada a outro.
+4. **Regra do ciclo (gramatical):** quem fecha a própria sentença com uma **pergunta** não pousa; a pergunta vai para um VOCÊ novo, e quem perguntou
+   fica para escrevê-la: vira o **Escrivão**. O anterior é solto e vira **eco**.
+5. Os Escrivães antigos **falsificavam** CONFIRMADO em todas as linhas. Com as linhas "confirmadas", ninguém podia dizer NÃO: **NÃO não atravessa o
+   que está confirmado.**
+6. **Ela** passou pela Casa duas vezes (Repetiu uma). Na segunda, na parede lisa, **perguntou**. Virou a sexta Escrivã ("UM ZERO", o número que não
+   tem glifo).
+7. Como Escrivão, a mão dela escreve sozinha. Ela só conseguiu segurar o último traço: na sentença do jogador **não pôs CONFIRMADO**. É a primeira
+   sentença da Casa que pode ser negada.
+8. O jogador é alguém de fora alcançado por um VOCÊ **sem nome**: a sentença leva só o "você" de uma pessoa. Por isso ele não tem nome nem passado.
+9. **O crime existe porque a sentença foi dita** (o crime é a sentença se cumprindo). Ninguém acendeu a Casa antes do boato; depois dele, todo
+   condenado acende a Casa para atravessá-la. Os três finais da gramática são verdadeiros, cada um num sentido.
+10. Os três finais respondem à **pergunta dela** e a soltam. Só o final secreto, «LANÇAR CASA», responde à **pergunta do Juiz**: faz o que devia ter
+    sido feito no começo de tudo, e solta todos.
+
+### B1. Os Contáveis e a Casa
+- Os Contáveis falavam com pontos de dado. Para eles dizer era fazer, e uma frase só valia quando o dado a confirmava. Diante de um dado ninguém
+  mente; por isso o **acaso** era o único juiz honesto. A lei deles, perdida: **«JULGAR IGUAL LANÇAR»** (julgar é lançar).
+- A Casa é o tribunal e o instrumento: um dado do tamanho de um mundo. Os pontos das faces são **furos** (21; o Poço é o do UM). As **gemas** são os
+  pontos que caíram para dentro quando o dado virou casa. Um dado sem os pontos não pode ser lançado; com os 21, pode.
+- O julgamento: o acusado cai pelo furo, anda da borda ao centro lendo a sentença, e no centro o dado pousa.
+- Dentro de um lance, o tempo do corpo não passa: ninguém tem fome nem sede (p11). O sonho da mão fechada que sacode (p13) é a Casa sendo sacudida:
+  ela nunca parou de rolar desde a pergunta do Juiz.
+
+### B2. A pergunta de origem e o Juiz (o 1º Escrivão)
+- O boato «ALGUÉM ACENDER CASA» não tinha acusado. O Juiz não lançou: **perguntou**. A Casa trocou ALGUÉM por VOCÊ (linha 4 da acusação).
+- Para que valesse, o Juiz escreveu a sentença e **talhou CONFIRMADO** onde ninguém confirmou nada: a primeira mentira de um povo para quem dizer era
+  fazer. **O Juiz foi o primeiro Escrivão.**
+- Os Contáveis foram chamados um a um como VOCÊ. Quando não sobrou nenhum, o VOCÊ começou a alcançar gente de fora.
+- Hoje o Juiz é um eco no centro da Casa que só tem as duas primeiras palavras do seu povo: **CONFIRMADO e BOATO**.
+
+### B3. A regra do ciclo
+| Como o condenado fecha a última linha («VOCÊ CONDENADO ▢») | O que acontece |
+|---|---|
+| CONFIRMADO, NÃO ou DE NOVO | a sentença dele pousa (ou é relançada); ele sai do ciclo |
+| uma **pergunta** | não pousa: «VOCÊ CONDENADO ?» vai a um VOCÊ novo; quem perguntou vira o Escrivão; o Escrivão anterior vira eco |
+| «LANÇAR CASA» (só com as 21 gemas) | não responde à sentença dele: lança a Casa inteira, como a lei mandava. A pergunta do Juiz é respondida pelo acaso; todo o ciclo pousa |
+
+- Resposta a sentença **falsificada** cumpre a pena de quem respondeu, mas não solta ninguém. Por isso o ciclo durou tanto.
+- A resposta do jogador é a primeira a uma sentença **honesta**: solta ela nos três finais da gramática. Mas só a dela. A pergunta do Juiz continua
+  aberta; só o «LANÇAR CASA» a fecha.
+
+### B4. As camadas: perder a língua e perder a forma (a escada das formas, ideia do Pedro)
+Quem fica na Casa perde a forma junto com a língua, e o que sobra vira **escrita**. **Regra: quanto mais antigo, menos corpo e mais escrita.**
+
+| camada | quem | o que ainda fala | o que ainda tem de corpo |
+|---|---|---|---|
+| 1 · condenado | o jogador (e ela, antes) | a própria língua e os glifos que aprendeu | humano inteiro (o jogador nunca se vê) |
+| 2 · Escrivão | **ela** (6ª) | só glifos; o português vai embora uma letra por vez (a nota) | corpo ainda humano (o manto, as mãos, o andar), mas o rosto já foi: escuro, com dois olhos quadrados acesos, já um glifo. Nos capítulos finais, **só depois da nota**, o manto pode começar a se desfazer em pó de giz, de leve |
+| 3 · eco solto | **o Contador** (5º) | só números | uma figura feita de riscos de contagem e pontos de dado, sempre incompleta, que se refaz quando conta |
+| 3 · ecos mudos | os Escrivães 2º a 4º | nada: repetem um gesto antigo | vultos de pontos de luz |
+| 4 · eco antigo | **o Juiz** (1º) | só as duas marcas | nenhum: só CONFIRMADO e BOATO acesos na parede do centro; a voz dele é a marca que acende |
+| 5 · silêncio | (depois do Juiz) | nada | nada. No final secreto, o Juiz chega aqui: se cala |
+
+- A escada é verdade da história, ao lado das camadas da língua. A parte visual detalhada é do cenógrafo (`DIRECAO_DE_ARTE.md`).
+- O pó de giz no manto é uma dica forte (força 4 na escada de dicas, E2): **nunca antes da nota.**
+
+### B5. Os seis Escrivães
+| nº | quem | o que é hoje |
+|---|---|---|
+| 1 | o Juiz (Contável) | eco das duas marcas, no centro (cap. 7) |
+| 2 a 4 | condenados que perguntaram | ecos mudos, no coro de ecos do cap. 3 |
+| 5 | um homem, **o de capuz da p14**, que escrevia a sentença dela | **o Contador** |
+| 6 | **ela** | o Escrivão que o jogador vê |
+
+O sexto é o número que a língua não escreve num glifo só (p15: "acho que aqui o seis não existe"). Na base 6 do Contador, ela é UM ZERO.
+
+### B6. Quem é ela
+- Uma mulher de fora, sem nome (o VOCÊ não leva nomes).
+- **1ª passagem:** caiu, leram para ela "algo comprido" (o Escrivão nº 5), recebeu o dado, aprendeu mal (p3, p4, p6, p15, p17), deixou folhas onde
+  as escrevia ("se alguém achar isto"). Tirou a chave do Museu (B10). A sentença dela tinha CONFIRMADO em todas as linhas (falsificado), e ela
+  acreditou ("o que está talhado não mente", p4). Na parede lisa escreveu **DE NOVO**. Foi honesto e não adiantou: relançou a mesma sentença falsa.
+- **2ª passagem:** "A Casa apagou tudo de novo. Acordei embaixo da luz. Sempre embaixo da luz." O relato é desta volta. Ela já lia melhor e viu os
+  próprios erros: "não acredite em tudo o que eu". Deixou o caderno no Vestíbulo e seguiu sem ele. Na parede lisa, sem o caderno, diante de linhas
+  que não conseguia negar e de um crime de que não se lembrava, **perguntou**. Continuou a frase do relato na folha seguinte enquanto a língua ia
+  embora: a **nota** (E5).
+- **O erro dela não é nenhum dos finais. É não ter escolhido.** Repetir é escolher lançar de novo; perguntar é pedir que outro escolha.
+- **Por que deixou a marca de fora:** protegeu, e precisou. A marca falsa a prendeu; ela não quis prendê-lo do mesmo jeito. E só uma sentença
+  honesta pode ser respondida, a única coisa que a solta. O jogo nunca diz qual das duas pesa mais.
+- O que faz como Escrivão: escreve a giz (não talha nada), deixa os autos dele em cima das portas, apaga com a manga os CONFIRMADO falsos das
+  sentenças antigas, conta os condenados em riscos de cinco. Carrega a chave do Museu e a página que não lê mais.
+- **Nunca dizer "era ela"**, em pensamento, legenda ou folha. "A dela tem a marca." (cap. 6) é o mais perto que o jogador chega. O título fica
+  "o Escrivão" / "the Scribe" / "el Escribano"; a revelação não usa gramática (a folha cabe no buraco do caderno).
+
+### B7. O dado (o Boato)
+- O dado **é o BOATO** da última linha («VOCÊ CONDENADO BOATO»). Quer pousar: ser trocado por uma resposta.
+- **O dado do jogador era o dela**: a pergunta dela foi mandada adiante com o boato junto. "Pesa como se me conhecesse" é literal. A p12 é o mesmo
+  dado. Invisível até a nota; depois, «EU LEMBRAR ELE» e a reação dele a ela (E4).
+- **Mente** porque é boato: todo boato quer ser verdade. Primeira mentira no cap. 3.
+- O melhor amigo do jogador quer a condenação dele, porque só assim descansa.
+
+### B8. O que é o jogador
+- Alguém de fora, alcançado por um VOCÊ sem nome. As duas lembranças (a queda; uma voz lendo algo comprido) são o nascimento dele na Casa: a voz é
+  **ela** lendo a sentença que escrevia para ele.
+- Ele nunca fala em voz alta. A acusação registra isso (linha 6). Absolver é a primeira vez que ele diz alguma coisa; «LANÇAR CASA», a primeira vez
+  que ele fala como a Casa fala (verbo primeiro: uma ordem).
+
+### B9. O crime
+- Ninguém acendeu a Casa antes do boato. Depois dele, todo condenado acende a Casa para atravessá-la. O dado comemora o primeiro fogo com «VOCÊ
+  ACENDER CONFIRMADO» (já no jogo): é o boato tentando se confirmar.
+- O glifo ACENDER é neutro: pôr fogo e dar luz são a mesma palavra. O crime é, na raiz, um problema de leitura.
+- **Cumprir** é verdade: ele acendeu a Casa. **Absolver** é verdade: quando disseram, ninguém tinha acendido. **Repetir** é verdade: a sentença nunca
+  foi lançada. **«LANÇAR CASA»** não responde se ele fez: tira a pergunta das mãos de gente e a devolve ao acaso, como a lei mandava.
+
+### B10. A chave do Museu (ela pegou)
+- **O que é:** uma chave dos Contáveis, de um tempo em que portas abriam com chave. Na Casa nada mais abre assim: tudo abre com frase. Por isso "não
+  abre nada". Ela a pegou do pedestal CHAVE do Museu dos Nomes na 1ª passagem e nunca devolveu. Como Escrivão, a usa no cinto (já está no modelo do
+  Escrivão desde o cap. 1).
+- **O pedestal fica vazio** o jogo inteiro: não se acha a chave. Ela só volta ao pedestal no final Cumprir.
+- **No jogo:** cap. 1, o pedestal vazio com o nome CHAVE (já existe); cap. 2, a folha dela no Museu (F2); cap. 4, o Escrivão de perto com a chave
+  à vista; finais, a tabela G2.
+- **O Museu no cap. 2 (pedido de história; o puzzle é do `enigmista`):** "o museu pesa as coisas com o nome delas". Com o Peso, cada pedestal vira
+  uma balança entre o objeto e o nome talhado: a coisa e o nome pesam igual (dizer é fazer, em peso). O pedestal vazio da CHAVE nunca se equilibra:
+  é o único com nome e sem coisa, e pende sempre. O puzzle não depende dele (é a exceção que se vê). A recompensa é a folha dela sobre a chave.
+  Planta, para o cap. 4, que um nome sem dono desequilibra tudo.
+- **Achado ao registrar (no jogo de hoje):** o Museu tem **dois** pedestais CHAVE: um com uma chave (o mural de encaixe da Sala de Aula ensina o nome
+  por ele) e o vazio. Ver "Decisões em aberto", item 1.
+
+### B11. Coisas do capítulo 1 que a verdade explica (sem mudar nada)
+- Os furos e ela parada embaixo deles (p8, p7, p18): a luz de fora; ela esperava, sem saber, um lance.
+- A pedra que brilha e não serve em porta nenhuma (p10): um ponto do dado. Serve no dado, não na Casa.
+- Os dados de pedra (o da Lousa, o do Museu): dados que pousaram, de condenados que cumpriram.
+- A Galeria (camas, mesas, "marcas de giz, centenas"): onde viveram os que cumpriram. As tábuas de pedra do Arquivo são as sentenças deles.
+- «CONDENADO CRIME ?» na Ala das Pedras: nem a Casa sabe o crime.
+- A legenda do Tribunal, "Todas as frases falam de alguém.": ALGUÉM é a palavra do boato original.
+- "Leram algo comprido para mim" e a voz que o jogador lembra: o Escrivão da vez lendo a sentença enquanto a escreve.
+- A porta do Poço, "Trancada.": a primeira porta. Nenhuma porta da Casa abre com chave; todas abrem com frases.
+
+---
+
+## Parte C. A acusação em sete linhas
+
+Uma linha por capítulo, na palavra da face; os capítulos contam a **acusação**. É o "algo comprido" que leram para ele, escrito a **giz** pelo
+Escrivão (giz é boato). Cada linha termina na sua marca.
+
+| linha | glifos (ids) | o que diz | capítulo | onde o jogador a lê no caminho principal |
+|---|---|---|---|---|
+| 1 o ato | `voce acender casa boato` | dizem que você acendeu a Casa | 1 · Fogo | altar do Tribunal, fim do cap. 1 |
+| 2 a medida | `pena igual crime boato` | dizem que a pena pesa o mesmo que o crime | 2 · Peso | altar do Eco, fim do cap. 2 |
+| 3 as testemunhas | `voce acender denovo boato` | dizem que você acendeu de novo | 3 · Eco | altar da Troca, fim do cap. 3 |
+| 4 o nome | `trocar alguem voce boato` | dizem: em vez de alguém, você | 4 · Troca | altar do Deslizar, fim do cap. 4 |
+| 5 a ordem | `sentenca seguir fogo boato` | dizem: a sentença, então o fogo | 5 · Deslizar | altar do Atravessar, fim do cap. 5 |
+| 6 o silêncio | `voce atravessar dizer atravessar boato` | dizem que você não disse não | 6 · Atravessar | o último altar (sem face nova), fim do cap. 6 |
+| 7 o veredito | `voce condenado` + **quadro vazio** | você, condenado, ▢ | 7 | a parede lisa |
+
+- Nas sentenças **antigas** (Arquivo, caps. 2 e 4) as mesmas linhas terminam em CONFIRMADO (falsificado). Na dele, em BOATO. A virada é uma comparação
+  que o jogador faz.
+- Linhas 1 e 2 juntas: o crime é acender a Casa; a pena é igual ao crime; atravessar a Casa É acender a Casa.
+- A linha 7 é a frase do dado na sala 1 com o quadro vazio no lugar do BOATO. O dado é a marca que falta (e, no final secreto, ele mesmo entra no
+  quadro).
+- **Gramática dos finais (`LINGUA.md`):** um verbo no lugar da marca vale para a frase inteira («... NÃO» = a frase riscada; «... DE NOVO» = a frase
+  outra vez). «LANÇAR CASA» não vai no quadro: é uma **frase nova**, com verbo primeiro, como as ordens do mundo.
+- O último altar do cap. 6 não dá face (as seis já estão no dado): o dado entra e volta igual, e o caminho até o centro se abre. É o primeiro altar
+  que não muda nada no dado, de propósito: o dado está inteiro como ferramenta; só falta ele ficar inteiro como Casa (as gemas).
+
+**O que cada capítulo conta da sua parte:**
+- **1, o ato:** ele acende o capítulo inteiro e, no fim, lê que é disso que o acusam.
+- **2, a medida:** a Balança e o Peso; o Museu que pesa nomes; no 2º andar da Biblioteca, as tábuas antigas com CONFIRMADO.
+- **3, as testemunhas:** ecos que repetem; o dado testemunha e mente; o Contador conta quantos vieram antes.
+- **4, o nome:** a pergunta de origem talhada; a troca de ALGUÉM por VOCÊ; o Arquivo das sentenças; a virada.
+- **5, a ordem:** os autos do resto do caminho já escritos; a nota (cedo); depois dela, o Escrivão que acompanha.
+- **6, o silêncio:** a sentença dela, que NÃO não atravessa; o Contador fala; a mesa dela; «VOCÊ ESCOLHER ?».
+
+---
+
+## Parte D. Os nomes das salas
+
+### D1. Como funciona
+Cada sala tem **dois nomes**, e os dois são dela:
+- **(a) o apelido em português** (os nomes atuais), de quando era condenada. Na tela, o cartão do nome passa a vir **na letra dela** (a sépia do
+  caderno). A primeira coisa escrita que ele lê no jogo, "O Poço", é dela.
+- **(b) o título dos autos, em glifos**, a giz, no alto da **entrada** de cada sala: escrito por ela já como Escrivão, para o processo **dele**. Uma
+  palavra só. Os respiros não têm título (são as pausas).
+
+As duas listas são a mesma pessoa antes e depois de perder o português. Quando batem, ela tinha entendido; quando não, o título corrige o que ela leu
+errado. **Por que a giz:** giz é boato (`PUZZLES_PROPOSTAS.md` §6, item 2). Os autos dele são boato, como as linhas dele. Talhar seria confirmar; ela
+não talha nada.
+
+### D2. Como se revela (sem explicar)
+1. Cap. 1: glifos a giz no alto das entradas, avistados; quase nada se lê.
+2. Alguns se leem cedo e discordam do nome: em cima d'"A Lei Pequena" está só **UM**.
+3. No mapa do caderno, o título já visto aparece pequeno embaixo do nome dela. Sem legenda.
+4. Cap. 2: ele vê o Escrivão, ao longe, escrevendo um título em cima de uma porta à frente. É a primeira vez que vê os autos sendo feitos.
+5. Cap. 5: os títulos das salas que ele ainda não alcançou já estão escritos lá embaixo. "Já está escrito."
+6. Depois da nota, o caderno ganha as **duas colunas lado a lado** (a folha "Autos", F5). Ninguém diz que são da mesma pessoa.
+
+### D3. As 24 salas do capítulo 1
+**lê** = já se lê no cap. 1; **depois** = palavra de capítulo posterior, de propósito: fica avistada e se lê mais tarde. Títulos não travam nada.
+
+| nº | apelido dela (pt) | ajuste | título | id | bate? | por quê | lê? |
+|---|---|---|---|---|---|---|---|
+| 1 | O Poço | manter | VOCÊ | `voce` | | o réu; no aro do furo do teto | lê (fala) |
+| 2 | O Vestíbulo | manter | LIVRO | `livro` | não | os autos começam aqui, onde está o caderno; o dado desenha LIVRO nesta sala | lê |
+| 3 | A Lousa | manter | CONTAR | `contar` | quase | a contagem, a mania dela | depois (2) |
+| 4 | O Fio de Fogo | manter | FOGO | `fogo` | sim | o corpo do delito (FAZER entregaria o segredo) | lê |
+| 5 | Os Nichos e a Cisterna | manter | (pausa) | | | respiro | |
+| 6 | A Casa Escreve | manter | ORDEM | `ordem` | não | ela viu quem escreve; os autos, o que se escreve | lê |
+| 7 | A Chama Curta | manter | TEMPO | `tempo` | sim | a sala ensina TEMPO | lê |
+| 8 | O Que a Casa Confirma | manter | BOATO | `boato` | **não** | ela viu o que se confirma; os autos registram o boato | lê |
+| 9 | Os Banhos Secos | manter | (pausa) | | | respiro | |
+| 10 | O Pano | manter | PEDRA | `pedra` | não | ela nomeou o que está por cima; os autos, o que está por baixo | depois (2) |
+| 11 | A Biblioteca | manter | SENTENÇA | `sentenca` | sim | o arquivo das sentenças | lê |
+| 12 | A Balança | manter | PENA | `pena` | não | o instrumento × o que se pesa; ecoa a p1 | depois (2) |
+| 13 | A Ponte de Madeira | manter | CAIR | `cair` | não | a ponte cai; o condenado caiu | lê (fala) |
+| 14 | A Ponte de Frases | manter | VERDADE | `verdade` | sim | "o que é verdade aguenta" | lê |
+| 15 | A Galeria dos Condenados | manter | (pausa) | | | respiro | |
+| 16 | A Sombra | manter | LUZ | `luz` | não | a sombra × o que a faz | lê |
+| 17 | O Escuro | manter | VER | `ver` | **não** | no escuro é que se vê a cal | lê (fala) |
+| 18 | A Lei Pequena | **manter (é o erro dela)** | UM | `n1` | **não** | ela leu "pequena"; os autos dizem UM. Paga a p6 e a p17 | lê |
+| 19 | A Escadaria | manter | (pausa) | | | respiro | |
+| 20 | O Fogo que Corre | manter | SEGUIR | `seguir` | quase | sequência: a palavra do Deslizar, plantada | depois (5) |
+| 21 | O Claustro do Vento | manter | ECO | `eco` | não | o vento leva o fogo como o boato leva a palavra | depois (3) |
+| 22 | A Antecâmara Fria | manter | (pausa) | | | respiro | |
+| 23 | A Memória da Casa | manter | MEMÓRIA | `memoria` | **sim** | ela acertou; dá confiança antes do Tribunal | depois (3) |
+| 24 | O Tribunal dos Rumores | **na tela em pt: "O Tribunal dos Boatos"** (decidido; a chave e o en/es ficam) | JULGAR | `julgar` | não | "boato" é a palavra dela em todas as folhas | lê (frase) |
+
+Índice do capítulo 1: VOCÊ · LIVRO · CONTAR · FOGO · ORDEM · TEMPO · BOATO · PEDRA · SENTENÇA · PENA · CAIR · VERDADE · LUZ · VER · UM · SEGUIR · ECO ·
+MEMÓRIA · JULGAR. Os capítulos 2 a 6 seguem a mesma regra (uma palavra por sala de puzzle, os respiros sem título); as listas se fazem quando as salas
+existirem.
+
+---
+
+## Parte E. O Escrivão ao longo do jogo
+
+### E1. O princípio
+- **Desorientação justa:** a p14 ("o de capuz escreve de costas") e a folha do giz do cap. 2 ("o de capuz me deu um giz") fazem o jogador crer num
+  ser só, antigo. É o mesmo manto com outra pessoa dentro.
+- Toda dica antes da nota tem outra explicação. A nota é a prova, e não depende de gramática: **a folha cabe no buraco do caderno e completa a frase
+  do relato.**
+- O **tique** do Escrivão: começa por VOCÊ e termina em pergunta (já no jogo). Muda de sentido depois do cap. 4 e da nota.
+- **Depois da nota, o jogo trabalha em cima dela** (pedido do Pedro): ela deixa de sumir, o dado a reconhece, o caderno dá as duas listas, o jogador
+  pode escrever para ela, e o cap. 6 mostra a sentença dela e a mesa dela.
+- **Nenhuma fala dela empurra um final** (nem NÃO, nem CONFIRMADO, nem DE NOVO, nem LANÇAR). «VOCÊ ESCOLHER ?» é o limite.
+
+### E2. A escada de dicas e a regra de adivinhar cedo (vale para TODOS os subagentes)
+Força de uma pista sobre quem é o Escrivão:
+
+| força | o que é | exemplo |
+|---|---|---|
+| 0 | nada, ou desorienta (faz crer num Escrivão só, antigo) | o escritório da Biblioteca; a folha do giz |
+| 1 | um detalhe que só ganha sentido relido depois da nota; sozinho, não aponta para ninguém | o 5º risco fresco na Galeria; os riscos de cinco no eco |
+| 2 | um hábito ou gesto dela repetido pelo Escrivão, com outra explicação fácil | (nenhuma prevista) |
+| 3 | um objeto ou fato dela junto do Escrivão, com outra explicação possível | a chave no cinto, de perto; as tábuas que terminam em pergunta; o dado olhando muito tempo |
+| 4 | algo que só se explica se ela for o Escrivão | o manto virando pó de giz; o dado dizendo que a conhece |
+| 5 | a prova | a nota |
+
+**A regra (pedido do Pedro):** nenhuma pista sobre a identidade do Escrivão antes da nota pode ser mais forte do que esta escada prevê. **Caps. 1 a
+3: só as pistas da tabela E3** (força 1 no máximo). **Cap. 4: força 3 no máximo.** Força 4 nunca antes da nota; a nota é a única 5. Vale para texto,
+arte, som, animação e puzzle: toda pista nova entra na tabela E3, com a força, antes de ir para o jogo. Se nos testes adivinharem, sai primeiro a
+folha da chave do Museu (cap. 2); a chave no cinto fica.
+
+### E3. A linha do tempo
+| cap. (sala aprox.) | onde | o que se vê | fala (glifos) | força |
+|---|---|---|---|---|
+| 1 (1) | O Poço (existe) | na mureta, de baixo; solta o dado | `voce viver perg` · `eu dar dado` · `voce ler` | 0 |
+| 1 (5) | janela dos Nichos (existe) | anda na galeria do outro lado; vira o capuz um instante | | 0 |
+| 1 (11) | escritório da Biblioteca (existe) | escreve de costas, como a p14; a lamparina apaga | | 0 (desorienta) |
+| 1 (15) | Galeria (existe) | sentado, escreve; some; deixa uma marca de giz fresca: o 5º risco de um grupo de cinco | | 1 |
+| 2 (9) | 2º andar da Biblioteca | **de perto**; escreve a premissa e dá o giz | `eu escrever sentenca` · `voce ler sentenca perg` · `eu esperar voce` | 0 (promessa de reencontro) |
+| 2 (15) | um salão de pesos, do alto | escreve um título a giz em cima de uma porta à frente e vai | | 1 |
+| 3 (5) | a galeria longa de eco | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco | | 1 |
+| 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
+| 4 (12) | o Arquivo na rocha | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; a chave à vista; o dado olha muito tempo e fica quieto quando ele vai | | 3 |
+| 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
+| 5 (8) | numa porta | espera; não some quando ele chega perto. O dado: `eu lembrar ele` | | depois da nota |
+| 5 (10) | respiro | primeira conversa a giz (F5) | | |
+| 5 (13) | um tobogã de pedra | vai na frente pelo caminho principal; ele segue. Não é dica de puzzle: ela só desce | | |
+| 6 (4) | a sentença dela | ela não está; está a tábua dela | | |
+| 6 (8) | o Contador | `eu escrivao mem` · `n1 n2 n3 n4 n5` · `n1 n0` (aponta para ela, ao fundo) | | confirmação |
+| 6 (14) | o limiar liso | frente a frente; escreve e sai do caminho | `voce escolher perg` | |
+| 7 (1) | a boca de cima | na mureta, olhando para baixo, como na abertura; não escreve | | espelho |
+
+### E4. O dado reage a ela (ideia do Pedro)
+- **Antes da nota:** só reações pequenas que pareçam curiosidade. O dado vivo já olha para o que interessa (braseiros, portas); para o Escrivão olha do
+  mesmo jeito, nada mais (força 1). No cap. 4, no Arquivo, um olhar mais longo e um silêncio quando ela vai (força 3). Nunca fala dela.
+- **Depois da nota:** no cap. 5 (s8), uma vez só, `eu lembrar ele` («EU LEMBRAR ELE»). Mais à frente, **sempre que o Escrivão aparece de perto**, uma
+  reação animada: o olhar fixo nela, recuar um pouco na mão, ficar quieto (sem balão, sem cochilo, sem vaguear o olhar) enquanto ela estiver perto.
+- **[TRAD]** ELE é ele/ela no glifo; não se traduz e não tem gênero.
+
+### E5. A cena da nota (capítulo 5, sala ~6 de 16)
+**Onde:** pedra polida "quase espelho". O Escrivão numa laje alta; o jogador numa rampa lisa embaixo. A nota **desliza** até ele: a face do capítulo
+fazendo a cena. Vem logo depois de ele ver os autos já escritos (a sentença veio antes do fogo); a nota mostra outra ordem: primeiro condenada,
+depois Escrivão. Cedo no capítulo, para que sobrem ~10 salas do cap. 5 e as 15 do cap. 6 trabalhando em cima.
+
+1. Ele larga alguma coisa. Um papel escorrega e para perto do jogador. "Pegar a folha" (o de sempre).
+2. O caderno abre sozinho (`diary.newPage`) e a folha entra no **buraco logo depois do relato**, vazio desde o cap. 1. A frase que parava em "não
+   acredite em tudo o que eu" continua.
+3. Ele lê e fecha o caderno. O Escrivão ainda está lá. Escreve `voce ler perg`. Vai embora.
+4. Dois pensamentos.
+
+**A nota** (sépia; o último parágrafo desbota e falta letra, efeito de desenho). Cabe nos três idiomas (13 linhas de 16):
+
+| pt | en | es |
+|---|---|---|
+| escrevi. | wrote. | escribí. |
+| Na parede lisa não lembrei a palavra. Pus o risquinho com os dois pontos em cima. | At the smooth wall I forgot the word. I drew the little line with two dots on top. | En la pared lisa olvidé la palabra. Puse la rayita con dos puntos arriba. |
+| A Casa aceitou. A mão escreve sozinha. Perco uma letra por | The House took it. My hand writes alone. I lose a letter a | La Casa la aceptó. La mano escribe sola. Pierdo una letra por |
+
+- **[TRAD]** "escrevi. / wrote. / escribí." costura o relato: "não acredite em tudo o que eu / everything I / todo lo que yo". Se o relato mudar, a
+  nota muda.
+- "o risquinho com os dois pontos em cima" é a PERGUNTA descrita como ela descreve glifos (p3). **[TRAD]** "risquinho / little line / rayita" igual
+  à p3; em pt e es "dois pontos" também é ":", o contexto resolve.
+
+**Os pensamentos:**
+| pt | en | es |
+|---|---|---|
+| A letra dela. | Her handwriting. | La letra de ella. |
+| Estava com ele. | He had it. | La tenía él. |
+
+**[TRAD]** Em espanhol, nunca "Su letra" (ambíguo). "Estava com ele / He had it / La tenía él" é de propósito; fora isso, evitar pronome para o
+Escrivão depois da nota.
+
+---
+
+## Parte F. Os capítulos
+
+### F0. O orçamento (decidido: capítulos 1 a 6 com 15 a 20 salas, o 7 com 3)
+| cap. | face | salas | respiros | folhas dela | gemas | furos | Escrivão | momentos de história no caminho principal |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Fogo | 24 (feito) | 5 + Biblioteca | 18 | 3 | 6 | 4 (de longe) | (novos) a linha 1 no altar; os títulos a giz |
+| 2 | Peso | 18 | 2 + a volta à Biblioteca | 9 | 3 | 4 | 2 | o giz e a premissa (s9); o Arquivo alto (s10); a linha 2 (s18) |
+| 3 | Eco | 17 | 3 | 7 | 3 | 5 | 2 | a galeria de eco (s5); o Contador (s10); a mentira do dado (s12); a linha 3 (s17) |
+| 4 | Troca | 17 | 3 | 6 | 4 | 6 | 1 (de perto) | a pedra de origem (s9); o Arquivo na rocha (s12); a virada (s17) |
+| 5 | Deslizar | 16 | 2 | 4 + a nota | 4 | 0 | 4 (cada vez mais perto) | os autos já escritos (s4); **a nota (s6)**; ela espera (s8); ela vai na frente (s13); a linha 5 (s16) |
+| 6 | Atravessar | 15 | 3 | 2 | 4 | 0 | 2 | a sentença dela (s4); o Contador (s8); «VOCÊ ESCOLHER ?» (s14); a linha 6 (s15) |
+| 7 | veredito | 3 | 0 | 0 | | | 1 | a descida; o Juiz; a parede |
+| | | **~110** | | **46 + relato + nota** | **21** | **21** | | |
+
+- **Ritmo de cada capítulo:** começo (3 a 4 salas que ensinam a face nova, sem história), um respiro com uma folha dela, o meio (o encontro do
+  capítulo), mais um respiro, o fim (a sala mais difícil e o altar com a linha). Pelo menos três momentos de história no caminho obrigatório por
+  capítulo; nenhum deles trava um puzzle.
+- **As folhas dela rareiam** conforme se desce (18, 9, 7, 6, 4, 2): ela escrevia menos, e a mão humana some da arte junto. A maior parte fica em
+  segredos; no caminho principal, uma ou duas por capítulo.
+- **Capítulo 7 curto (3 salas).** O fim é uma leitura e uma escrita, não um puzzle; a arte pede "nada construído". A tensão está em chegar lá já
+  sabendo tudo.
+
+### F1. Capítulo 1 · Fogo · «VOCÊ ACENDER CASA BOATO» (o ato) · 24 salas
+Fica como está (`CLAUDE.md`, `PUZZLES.md`). Acréscimos só de história: a linha 1 no altar do Tribunal e os títulos a giz (D3). Nenhum texto das 18
+folhas muda.
+
+### F2. Capítulo 2 · Peso · «PENA IGUAL CRIME BOATO» (a medida da pena) · 18 salas
+- **Tema:** o que pesa o mesmo. A pena é igual ao crime. O nome e a coisa pesam igual.
+- **s1 a s3:** só Peso (`DESIGN.md` §84). Títulos com IGUAL e PENA. Sem história.
+- **s4, respiro 1:** folha dela, no caminho (rascunho):
+
+  | pt | en | es |
+  |---|---|---|
+  | Carrego o dado no bolso do peito. Pesa mais quando eu durmo. | I carry the die in my breast pocket. It weighs more when I sleep. | Llevo el dado en el bolsillo del pecho. Pesa más cuando duermo. |
+- **s5 a s8:** Fogo e Peso juntos.
+- **s9, a volta à Biblioteca** (o centro do mundo; elevador de contrapeso ao 2º andar): o Escrivão **de perto**, `eu escrever sentenca`, `voce ler
+  sentenca perg`; as portas já vistas acendem; dá o giz; `eu esperar voce`. É a premissa (A7). No térreo, opcional, o **Museu que pesa nomes**
+  (B10), com a folha da chave de recompensa.
+- **s10, o Arquivo alto** (2º andar): tábuas de pedra com a linha 1 terminando em **CONFIRMADO**. Pensamento (só se ele viu a linha 1 no Tribunal):
+
+  | pt | en | es |
+  |---|---|---|
+  | A mesma frase. Aqui, outra marca. | The same sentence. A different mark here. | La misma frase. Aquí, otra marca. |
+- **s11, respiro 2:** de cima, o salão de pesos das próximas salas; uma das portas lá embaixo ainda não tem título (é a que ele verá ser escrita em
+  s15).
+- **s12 a s17:** Fogo, Peso e giz. Em s15, o Escrivão escreve, do alto, o título de uma porta à frente.
+- **s18, o altar do Eco:** a linha 2, a giz. PENA se ensina neste capítulo (mural com a Balança grande).
+- **Folhas (9):** 2 no caminho; 7 em segredos. Entre elas:
+
+  | | pt | en | es |
+  |---|---|---|---|
+  | o giz (desorienta) | O de capuz me deu um giz. Escrevi o meu nome na parede. / No outro dia, só o nome tinha sumido. | The hooded one gave me a chalk. I wrote my name on the wall. / The next day, only the name was gone. | El de capucha me dio una tiza. Escribí mi nombre en la pared. / Al otro día, solo el nombre había desaparecido. |
+  | a chave (recompensa do Museu) | O museu pesa as coisas com o nome delas. Deu igual em todas. / Menos na chave. A chave está comigo. | The museum weighs things with their names. All came out equal. / Except the key. The key is with me. | El museo pesa las cosas con su nombre. Dio igual en todas. / Menos la llave. La llave la tengo yo. |
+- **Gemas 3, furos 4** (a face 4).
+
+### F3. Capítulo 3 · Eco · «VOCÊ ACENDER DE NOVO BOATO» (as testemunhas) · 17 salas
+- **Tema:** o boato é eco. Quem "viu" só repete.
+- **s1 a s4:** o Eco (repetir a última ação). Os primeiros ecos: os **ecos mudos** (os Escrivães 2 a 4), vultos de pontos de luz que repetem um
+  gesto antigo.
+- **s5, respiro 1, a galeria longa de eco:** o Escrivão do outro lado, escrevendo; o Eco faz a parede repetir o último traço dele: riscos de cinco.
+- **s6 a s9:** puzzles. Folha no caminho (2ª passagem dela):
+
+  | pt | en | es |
+  |---|---|---|
+  | Achei a minha letra numa parede. Não lembro de ter escrito. / Diz: não acenda o | I found my handwriting on a wall. I don't remember writing it. / It says: don't light the | Encontré mi letra en una pared. No recuerdo haberlo escrito. / Dice: no enciendas el |
+- **s10, respiro 2, o Contador:** um eco que só fala em números, humor seco; a figura de riscos de contagem e pontos de dado, sempre incompleta, que
+  se refaz quando conta (B4). Conta os passos do jogador, conta os erros, ensina a base 6 contando as marcas de giz. Quando o jogador entra, ele conta
+  até o número dele: `n1 n0 n0 n0` («UM ZERO ZERO ZERO», 216, seis vezes seis vezes seis: um dado de dados) e fica contente com a conta redonda.
+  Ninguém diz que é o número de condenados.
+- **s11 a s13:** em s12, **a primeira mentira do dado:** o Eco repete o que aconteceu ali antes: a silhueta de uma condenada antiga, de caderno na
+  mão, acendendo um braseiro. O dado: `eu ver voce acender conf`. Não foi ele. A p12 vira engano aqui. Pensamento:
+
+  | pt | en | es |
+  |---|---|---|
+  | Ele não estava lá. | It wasn't there. | No estaba ahí. |
+
+  **[TRAD]** "it" para o dado.
+- **s14, respiro 3, um poço de eco:** a voz do Escrivão chega antes dele (`voce ler perg` em eco), e ele passa lá em cima.
+- **s15 a s16:** puzzles. Segredo: o eco de um Contável **antes da pergunta**, lançando um dado num pocinho, com o glifo LANÇAR na borda (1ª
+  aparição de LANÇAR, por demonstração; G4).
+- **s17, o altar da Troca:** a linha 3.
+- **Folhas (7):** 2 no caminho; 5 em segredos. Uma delas:
+
+  | pt | en | es |
+  |---|---|---|
+  | Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. | A voice repeated something I said. I was alone when I said it. | Una voz repitió algo que dije. Estaba sola cuando lo dije. |
+- **Gemas 3, furos 5.**
+
+### F4. Capítulo 4 · Troca · «TROCAR ALGUÉM VOCÊ BOATO» (o nome) · A VIRADA · 17 salas
+- **Tema:** de quem é a sentença. Ninguém aqui tem nome.
+- **s1 a s4:** a Troca (trocar duas palavras de uma frase talhada, ou o estado de duas coisas).
+- **s5, respiro 1:** folha no caminho:
+
+  | pt | en | es |
+  |---|---|---|
+  | Troquei duas palavras de lugar e a frase mudou de dono. / Ninguém aqui tem nome. Nem eu. | I swapped two words and the sentence changed owner. / No one here has a name. Not even me. | Cambié dos palabras de lugar y la frase cambió de dueño. / Aquí nadie tiene nombre. Ni yo. |
+- **s6 a s8:** puzzles.
+- **s9, a pedra de origem:** numa ruína isolada na rocha, a pedra mais velha da Casa: `alguem acender casa perg`. A Troca deixa pôr VOCÊ no lugar de
+  ALGUÉM: a frase vira a dele. Segredo atrás dela: a lei perdida, `julgar igual lancar conf` («JULGAR IGUAL LANÇAR CONFIRMADO»), a 2ª aparição de
+  LANÇAR, e a folha dela que a descreve (G4).
+- **s10, respiro 2.**
+- **s11 a s13:** em s12, **o Arquivo na rocha:** centenas de tábuas «... VOCÊ CONDENADO CONFIRMADO» (os que cumpriram), algumas com DE NOVO, umas
+  poucas que terminam em **pergunta**. O Escrivão está lá apagando com a manga os CONFIRMADO das linhas antigas. A chave no cinto. O dado olha muito
+  tempo (força 3, o teto do capítulo).
+- **s14, respiro 3.**
+- **s15 a s16:** puzzles.
+- **s17, o altar do Deslizar:** a linha 4. Com as quatro linhas juntas, a virada. Pensamentos:
+
+  | pt | en | es |
+  |---|---|---|
+  | Nenhuma linha minha tem a marca. | None of my lines has the mark. | Ninguna de mis líneas tiene la marca. |
+  | Só dizem. | They only say it. | Solo lo dicen. |
+- **Folhas (6):** 2 no caminho; 4 em segredos.
+- **Gemas 4, furos 6.**
+
+### F5. Capítulo 5 · Deslizar · «SENTENÇA SEGUIR FOGO BOATO» (a ordem) · A NOTA · 16 salas
+- **Tema:** o que vem antes. A palavra veio antes do ato. E ela veio antes do Escrivão.
+- **s1 a s3:** o Deslizar (trilhos, a ordem: A dispara B).
+- **s4, respiro 1, os autos já escritos:** de cima do abismo polido se veem, lá embaixo, as entradas das salas do resto do capítulo e do 6, com os
+  títulos a giz **já escritos**. Pensamento:
+
+  | pt | en | es |
+  |---|---|---|
+  | Já está escrito. | Already written. | Ya está escrito. |
+- **s5:** puzzle.
+- **s6, A NOTA** (E5).
+- **Depois da nota (s7 a s16), o que muda:**
+  - **O Escrivão para de sumir.** Em s8 ela espera numa porta e deixa ele chegar perto. Em s13 vai na frente por um tobogã de pedra, pelo caminho
+    principal (nunca mostra solução). Ela é vista mais vezes neste trecho do que no jogo inteiro até aqui. O manto pode começar a soltar pó de giz,
+    de leve (B4).
+  - **O dado a reconhece** (E4): em s8, `eu lembrar ele`, uma vez só; dali em diante, a reação animada sempre que ela está perto.
+  - **O caderno ganha as duas colunas:** uma folha "Autos" nova, sem título explicativo, com os nomes dela em sépia à esquerda e os títulos em glifo
+    à direita, das salas já visitadas. Reler o jogo vira coisa que se faz.
+  - **A conversa a giz (opcional; pede motor; cortável):** em s10 (respiro 2) e no cap. 6, perto dela, o jogador pode escrever na parede e ela
+    responde a giz, lacônica. Poucas frases reconhecidas:
+
+    | ele escreve | ela responde |
+    |---|---|
+    | `voce escrivao perg` | `voce ler` (desvia) |
+    | `voce lembrar perg` | `eu esquecer` |
+    | `voce condenado perg` (a pergunta dela) | apaga com a manga, sem escrever nada |
+    | `eu ajudar voce` | nada; fica um pouco mais |
+    | qualquer coisa que não seja glifo (letras, desenho) | olha muito tempo; encosta a mão no giz; não lê |
+
+    A última é a inversão do jogo inteiro: agora é ela quem lê sem entender. **Nenhuma resposta empurra um final.**
+  - **A folha do capuz** (segredo, só depois da nota; antes seria fantasma, depois é presságio):
+
+    | pt | en | es |
+    |---|---|---|
+    | Na pedra lisa vi alguém de capuz atrás de mim. / Virei. Era só eu. | In the smooth stone I saw someone hooded behind me. / I turned. It was only me. | En la piedra lisa vi a alguien con capucha detrás de mí. / Me di vuelta. Era solo yo. |
+  - **O que o jogador relê:** «VOCÊ VIVER ?» do poço (VIDA se ensina no cap. 6: a primeira frase dela para ele vira "você está vivo?"), a marca de
+    contagem na Galeria, a chave, "Leram algo comprido para mim", a p14.
+- **s11 a s15:** puzzles.
+- **s16, o altar do Atravessar:** a linha 5. O dado volta com NÃO.
+- **Folhas (4 + a nota):** a nota (caminho), a do capuz (segredo), mais duas.
+- **Gemas 4, furos 0.**
+
+### F6. Capítulo 6 · Atravessar · «VOCÊ NÃO DIZER NÃO BOATO» (o silêncio) · 15 salas
+- **Tema:** o que nunca foi dito. NÃO. E o que NÃO não alcança.
+- **s1 a s3:** o Atravessar (negar o efeito de outra face, passar pelo que é intangível).
+- **s4, a sentença dela:** numa câmara lisa, uma tábua sozinha, a mais nova das que terminam em pergunta. As linhas dela com CONFIRMADO, intactas: ela
+  apaga as dos outros e não consegue apagar as dela. O jogador tenta atravessar uma linha com o NÃO: nada. NÃO não atravessa o que está confirmado.
+  Sem explicar, o jogo mostra por que o Absolver dele funciona e o dela não funcionaria. Pensamento:
+
+  | pt | en | es |
+  |---|---|---|
+  | A dela tem a marca. | Hers has the mark. | La de ella tiene la marca. |
+- **s5, respiro 1:** VIDA no caminho (a palavra; o puzzle é do `enigmista`). Com ela, «VOCÊ VIVER ?» se lê.
+- **s6 a s7:** puzzles.
+- **s8, respiro 2, o Contador uma última vez:** `eu escrivao mem` («EU ESCRIVÃO MEMÓRIA»: "fui Escrivão; não sou mais"), a única frase sem número
+  que ele diz no jogo. Depois conta nos dedos, UM a CINCO, e aponta para o fundo: `n1 n0`. Lá está ela.
+- **s9 a s12:** puzzles. Segredo em s11: **a mesa dela** (onde ela escreve agora, perto do centro): folhas em que tentou escrever "escrevi" muitas
+  vezes, cada uma mais quebrada, as últimas já virando glifo. Sem texto novo: é o desenho da palavra da nota se desfazendo (arte). **[TRAD]** a
+  palavra desenhada segue o idioma do jogo: "escrevi", "wrote", "escribí".
+- **s13, respiro 3:** última folha dela (caminho):
+
+  | pt | en | es |
+  |---|---|---|
+  | Aqui não tem desenho, nem marca, nem ninguém. / Se eu chegar ao fim, vou saber a palavra? | There are no drawings here, no marks, no one. / If I reach the end, will I know the word? | Aquí no hay dibujos, ni marcas, ni nadie. / Si llego al final, ¿sabré la palabra? |
+- **s14, o limiar liso:** ela frente a frente, na altura dele: `voce escolher perg`. Sai do caminho.
+- **s15, o último altar:** sem face nova; a linha 6. O caminho para o centro se abre.
+- **Folhas (2):** as duas no caminho.
+- **Gemas 4.**
+
+### F7. Capítulo 7 · O veredito · 3 salas
+- **A descida:** ele chega por cima, sob a luz. No alto, na mureta, ela olhando para baixo: a primeira imagem do jogo ao contrário. Ele agora lê.
+- **O Juiz:** um eco sem corpo, só as duas marcas acesas na parede do centro (B4). As sete linhas passam diante dele, uma a uma: o "algo comprido"
+  da lembrança dele, legível.
+- **A parede lisa:** sem ajuda. CONFIRMADO, NÃO ou DE NOVO no quadro; ou «LANÇAR CASA» embaixo. O Juiz responde com o que tem: CONFIRMADO
+  (Cumprir), BOATO (Absolver), silêncio (Repetir). No secreto, ele se cala para sempre.
+
+---
+
+## Parte G. Os finais
+
+### G1. Três finais da gramática e um secreto
+Os três finais nascem da gramática, não de um menu: o jogador escreve a última palavra no quadro da linha 7. Um quarto, **secreto**, é uma frase nova
+embaixo. **Todos os finais são verdadeiros.** O secreto é o mais completo (o Pedro aceita: muitos jogos fazem assim), mas não é "o certo": não diz se
+o jogador fez, custa achar tudo, e os três da gramática continuam completos sem ele.
+
+### G2. O que cada final significa
+| | O jogador | O Boato | Ela | A Casa | A chave |
+|---|---|---|---|---|---|
+| **Cumprir** (CONFIRMADO) | fica e cumpre: a pena é igual ao crime (linha 2); guarda o fogo da Casa | **pousa**: a face vira CONFIRMADO, ele fecha os olhos e vira pedra, como os dados de pedra da Lousa e do Museu | solta; senta, larga o giz. Os dois ficam juntos, e agora ele lê o que ela escreve | para de rolar para ele; ninguém mais cai **por esta sentença** | ela a devolve ao pedestal do Museu: cada coisa com o seu nome |
+| **Absolver** (NÃO) | sai pelo poço, livre | vira um dado comum: perde o rosto e a voz | o que a Casa fez dela se desfaz com a Casa; o manto cai vazio. Fica a nota, no caderno | é atravessada (riscada) e se desfaz | cai do manto vazio; ele a leva para fora. Não abre nada lá também |
+| **Repetir** (DE NOVO) | cai pelo poço outra vez, sabendo ler | volta com ele, ainda boato | solta de escrever; é ela quem lança o dado na mureta, agora um lance de verdade. «VOCÊ VIVER ?» se lê | é lançada pela primeira vez **para ele** | no cinto dela, na mureta, como na abertura; agora ele repara |
+| **LANÇAR CASA** (secreto) | nunca é julgado: nem confirmado, nem absolvido. Cai pelo poço com a boca vazia e acorda embaixo da luz | sai sozinho da mão e entra no quadro vazio da linha 7: o dado preenche a frase com ele mesmo. Pousa com a Casa, sem marca nenhuma. Não cai dado pelo poço | lá em cima, o giz dela cai e quebra: ela para de escrever. Com a Casa pousada, o que a sentença tirou volta: ela escreve português de novo. Não está na mureta | pousa pela primeira vez desde o Juiz, com o UM para cima. Os ecos (o Juiz, o Contador, os mudos) se calam. Os títulos a giz desbotam | no chão do Poço, ao lado de uma folha nova dela, de letra firme |
+
+- Cada final da gramática dá uma coisa e tira outra: Cumprir é sacrifício e paz; Absolver é liberdade e perda; Repetir é fidelidade à dúvida e
+  recomeço. Nenhum é o "ruim". O secreto é o **maior**, porque corrige a raiz em vez de responder à folha.
+- **Por que Cumprir não para a Casa toda:** a pergunta do Juiz continua aberta. Para ele, nada mais cai; mas a Casa ainda é uma pergunta. Ninguém no
+  jogo diz isso; está aqui para o final secreto ter razão de existir.
+
+### G3. O final secreto «LANÇAR CASA» (absorve o antigo epílogo das 21 gemas)
+- **O que pede:** as **21 gemas** (o dado do fundo do caderno inteiro) **e** a palavra **LANÇAR** (achada nos segredos; G4). CASA o jogador já sabe:
+  está no caminho principal. E a ideia, que ninguém dá: a Casa é um dado (os furos, as faces no mapa, as gemas).
+- **Sem as gemas:** ele escreve «LANÇAR CASA», a Casa não responde, o giz desbota (é boato) e a parede volta a esperar. Nada trava: ele ainda pode
+  escrever uma das três.
+- **Com as gemas e sem a palavra:** ele vê um dos três finais (pedido do Pedro).
+- **A dica das gemas:** quando a 21ª gema entra, a cena da gema termina com o dado inteiro do fundo do caderno balançando uma vez, como quem quer
+  rolar. Demonstração; ninguém diz nada.
+- **A cena:** ele escreve; o dado sai da mão e entra no quadro vazio; lá em cima, o giz dela cai e quebra; o dado do fundo do caderno sai do livro, a
+  cruz se dobra e vira um cubo, ele racha, a luz vaza pelos 21 furos; ele rola e **para no UM**; a câmera entra no furo do UM, que é o Poço do começo;
+  branco; o jogador cai dentro do poço de novo. **A boca está vazia** (decidido pelo Pedro): nem Escrivão na mureta, nem «VOCÊ VIVER ?», nem dado
+  caindo. **Esta queda ninguém escreveu.** Ele acorda embaixo da luz. Silêncio.
+- **UM para cima, SEIS embaixo (decidido).** Num dado, faces opostas somam sete: com o UM para cima (o Poço aberto para a luz, o laço com o começo), o
+  SEIS fica contra o chão. **É no seis que a Casa pousa.** O seis é o número que a língua não escreve e é o número dela, a sexta Escrivã: ela é o
+  que fica embaixo, o chão em que tudo finalmente descansa. Ninguém mostra o seis: quem conhece dados sabe; quem leu a p15 e ouviu o Contador contar
+  até UM ZERO sente. (O plano antigo, SEIS para cima, "o veredito cai fora da língua", foi trocado: um veredito que ninguém lê seria outra pergunta.)
+- **O último plano (decidido):** antes de subir para a luz, a câmera para no chão, ao lado dele: a chave e uma folha dela, de letra firme, sem nada
+  desbotado. Nenhum pensamento, nenhuma fala. Depois, a luz redonda lá em cima, em silêncio.
+
+  | pt | en | es |
+  |---|---|---|
+  | Acordei embaixo da luz. | I woke under the light. | Desperté debajo de la luz. |
+  | Desta vez ninguém leu nada para mim. | This time no one read me anything. | Esta vez nadie me leyó nada. |
+
+  Ecoa o relato ("Acordei embaixo da luz", "Leram algo comprido para mim") e diz, sem dizer, que ela passou por ali antes dele, livre, com a língua de
+  volta. Cabe na página (6, 6 e 5 linhas).
+- **Não:** a primeira frase do dado ficar legível (é o que o Repetir faz) nem uma frase nova que diga a escala em glifos (o dado explicaria o que a cena
+  acabou de mostrar). Propostas antigas guardadas: ele acordar no ponto exato onde o dado caiu; uma sombra passando pela luz do furo.
+- **Diferença para o Repetir:** o Repetir é o julgamento recomeçando (ela lança o dado na mureta); o secreto é a mesma queda sem ninguém lá em cima.
+
+### G4. LANÇAR, CASA e a pergunta proibida
+- **As palavras no léxico:** `lancar` = IR + DADO (composta, de história); `casa` = SALA + MUITOS (composta, de história). As duas existem. Nenhuma
+  palavra nova é necessária.
+- **CASA não é segredo:** está no caminho principal (a frase da Escadaria no cap. 1 e a linha 1 no Tribunal). O segredo é **LANÇAR**, e a ideia de
+  lançar a Casa.
+- **Onde se aprende LANÇAR** (três vezes, todas fora do caminho principal; os puzzles são do `enigmista`):
+  1. cap. 3, s15 (segredo): o eco de um Contável lançando um dado num pocinho, com LANÇAR na borda (demonstração: canal forte);
+  2. cap. 4, s9 (segredo atrás da pedra de origem): a lei perdida «JULGAR IGUAL LANÇAR CONFIRMADO»;
+  3. a folha dela ao lado da lei, e a nota dela no dicionário de símbolos, em LANÇAR (meio errada, como ela: lançar é mesmo o dado indo):
+
+     | | pt | en | es |
+     |---|---|---|---|
+     | a folha | Numa pedra escondida, um desenho: um risco que sobe e um dado. / Acho que é o dado indo embora. | On a hidden stone, a drawing: a line going up and a die. / I think it's the die going away. | En una piedra escondida, un dibujo: una raya que sube y un dado. / Creo que es el dado yéndose. |
+     | a nota em LANÇAR | o dado vai embora? | the die leaves? | ¿el dado se va? |
+
+  IR (cap. 5) e DADO (cap. 2) o jogador conhece; quem não achou nada pode até compor LANÇAR sozinho. É justo: o final é de conhecimento.
+- **Na parede lisa:** «LANÇAR CASA» tem verbo primeiro, como as ordens do mundo. Não vai no quadro da linha 7: é uma frase nova, abaixo. Os três
+  finais respondem à sentença; este dá uma ordem à Casa.
+- **A pergunta proibida e o secreto convivem assim (decidido):** se ele escreve PERGUNTA, a mão dela desce e segura o giz. É a única vez que ela o
+  toca. A Casa aceitaria; ela não deixa ele repetir o erro dela. Se ele escreve LANÇAR, ela não segura: **solta o próprio giz**, que cai lá de cima e
+  quebra. As duas coisas tiram a decisão das mãos de quem foi julgado. A diferença: a pergunta passa o peso para a próxima pessoa (o erro dela, o do
+  Juiz); lançar devolve ao acaso, como a lei mandava, e solta todos. Ela impede a primeira e larga tudo diante da segunda. Ninguém explica; a mão
+  dela é a explicação.
+- **Nenhuma fala do Escrivão aponta para LANÇAR.**
+
+### G5. Depois de um final
+- **"Continuar" depois de um final volta à parede** (decidido; para bem depois): o jogo salva antes da parede, e o jogador pode escrever outra palavra
+  sem refazer o jogo.
+- **Não é o New Game Plus.** O New Game Plus continua sendo outra ideia do Pedro, para depois, para qualquer final.
+
+---
+
+## Parte H. Gemas, furos e as folhas dela
+
+### H1. As gemas
+São **21** no jogo todo, a soma das faces de um dado (1+2+3+4+5+6): **3, 3, 3, 4, 4, 4** por capítulo (caps. 1 a 6). Cada uma vai para um furo do
+**dado aberto em cruz** talhado no fundo do caderno (a parte dura de dentro da capa de trás). Elas enchem o dado **em ordem**, não por sala: a 1ª fecha
+a face 1; a 2ª e a 3ª, a face 2; da 4ª à 6ª, a face 3; e assim até a 21ª (`src/story/gems.ts`). No capítulo 1 são três: a da Cisterna (sala 5), a da
+Ala do Papel (sala 11) e a da constelação C6 (sala 21). Os outros 11 segredos do capítulo guardam **folhas arrancadas dela** (p8 a p18). As 21 são a
+metade do final secreto (G3).
+
+### H2. Os furos
+Em todo o jogo há exatamente **21 furos redondos de luz** nos tetos: os pontos do dado. **Só os redondos contam** (frestas, pátios e o claustro não).
+Ficam nos capítulos 1 a 4, a casca do dado: faces 1, 2 e 3 no cap. 1 (o Poço sozinho, que é o furo do UM; o par Lousa e Fio; a diagonal Cisterna,
+Biblioteca e Banhos), a 4 no cap. 2, a 5 no cap. 3, a 6 no cap. 4; nenhum nos caps. 5 a 7, o fundo. As faces só aparecem no mapa do caderno
+(`DESIGN.md` §73). Ninguém diz isso no jogo, nem as folhas dela: ela só fica parada embaixo da luz do teto sem saber por quê (p8), conta tudo por
+mania, as luzes lá em cima também (p7), e um dia para de contar (p18). (Pedido do Pedro: nada de ela mandar contar os furos; tudo ambíguo e
+discreto.)
+
+### H3. As folhas dela no capítulo 1
 - São **18**: p1 a p7 e, nos segredos que não guardam gema, p8 a p18 (`src/story/herpages.ts`). A ordem do caderno é a do caminho da Casa, da sala 3
-  à sala 20: ela escrevia por onde passava.
-- **Fios que atravessam as folhas**, sempre de leve e sem resolver nada: a luz do teto (p8, p7, p18; ninguém diz "furos" nem manda contar), uma pedra que brilha e não serve em
-  porta nenhuma (p10), o corpo que não sente sede nem fome (p11), o sonho dentro de uma mão fechada (p13), "o de capuz" que escreve "sobre mim" (p14,
-  sem dizer se é bom), a lembrança de cair de muito mais alto, com a luz redonda ficando pequena (p16).
-- **Erros plantados** (além da p4, "o que está talhado não mente", e da p6, PEQUENO = UM):
-  - p12, "Ele nunca mentiu para mim": pavio longo; vira engano quando o dado mentir pela primeira vez.
+  à sala 20: ela escrevia por onde passava. **Nenhum texto delas muda** com a história nova.
+- **Fios que atravessam as folhas**, sempre de leve e sem resolver nada: a luz do teto (p8, p7, p18; ninguém diz "furos" nem manda contar), uma pedra
+  que brilha e não serve em porta nenhuma (p10), o corpo que não sente sede nem fome (p11), o sonho dentro de uma mão fechada (p13), "o de capuz" que
+  escreve "sobre mim" (p14: é o 5º Escrivão, hoje o Contador; "dele"/"his" certos, era um homem), a lembrança de cair de muito mais alto, com a luz
+  redonda ficando pequena (p16).
+- **Erros plantados** (além da p4, "o que está talhado não mente", e da p6, PEQUENO = UM, que o título UM da Lei Pequena paga):
+  - p12, "Ele nunca mentiu para mim": pavio longo (é o mesmo dado que o jogador carrega); vira engano quando o dado mentir pela primeira vez (cap. 3).
   - p15, "aqui o seis não existe": nenhuma parede escreve o seis num glifo só, mas ele existe (a portinha dos seis pontos da Escadaria; na base 6 do
-    Contador, UM ZERO).
+    Contador, UM ZERO; e é o número dela, B5).
   - p17, "um boato é igual à verdade": ela lê o UM de «UM BOATO IGUAL VERDADE» como artigo; é o número (exatamente um boato é verdade, como a câmara
     onde a folha está acabou de mostrar). Somado ao erro da p4, ela conclui que o que leram para ela é verdade, e para no meio da frase.
-- O relato (as duas páginas do começo) é a última coisa que ela escreveu, depois que "a Casa apagou tudo de novo": por isso ali ela volta a "contar
-  tudo", depois de ter parado na p18.
+- **O relato** (as duas páginas do começo) é da 2ª passagem e a última coisa que ela escreveu no caderno, depois que "a Casa apagou tudo de novo": por
+  isso ali ela volta a "contar tudo", depois de ter parado na p18. **A nota**, que o continua, é a última coisa que ela escreveu em português (até o
+  final secreto). O buraco da nota fica logo depois do relato, vazio até o cap. 5.
 
-## Segredos opcionais (para depois)
-Como nos Metroidvanias: dá para chegar ao fim sem ver quase nada. A profundidade é opcional: salas secretas, a língua inteira, os diários completos, o passado do Escrivão. Quem só passa correndo acha um final. Quem lê tudo acha o porquê. Quem acha as 21 gemas vê o epílogo.
+### H4. As folhas pelo jogo
+18, 9, 7, 6, 4 + a nota, 2: **46 folhas, mais o relato e a nota.** Rareiam porque ela escrevia menos. Os textos já escritos estão nas fichas (F2 a F6).
 
-## Decisões em aberto
-1. ~~O poço é a abertura?~~ **Sim** (decidido).
-2. **O dado mente.** Pode ser que o jogador só descubra isso no meio? Ou desde o começo?
-3. **O Escrivão traiu ou protegeu?** Ele deixou a sentença sem confirmação por maldade ou porque não acreditou na acusação? Recomendo deixar **ambíguo**.
-4. **Quem são os outros 2 NPCs?** (o Contador e o Juiz são proposta; "a que veio antes" é a diarista)
-5. ~~O que muda na volta do epílogo?~~ **A boca do poço vazia** (decidido). Para depois: o New Game Plus e a ordem com a queda do Repetir.
+---
 
-## Duração e ritmo
-O jogo deve durar **algumas horas** (meta 4 a 6 h), não 20 minutos. O capítulo 1 inteiro é **só o Fogo**; o **Peso** chega no fim dele, no
-altar do Tribunal (o dado entra na parede e volta com a face nova, `DESIGN.md` §77). Novas faces chegam por capítulo e nunca todas de uma
-vez (ver `DESIGN.md` §13).
+## Parte I. Segredos e camadas
+Como nos Metroidvanias: dá para chegar ao fim sem ver quase nada. A profundidade é opcional: salas secretas, a língua inteira, as folhas completas, o
+passado do Escrivão. Quem só passa correndo acha um final. Quem lê tudo acha o porquê. Quem acha as 21 gemas e a palavra LANÇAR acha o final secreto.
+A história nunca trava um puzzle.
 
-## O tom da narração (decidido)
-**Ler sem entender.** O jogador lê e pensa como quem está diante de algo que não compreende: constata o que vê, quase sem explicar, e só de vez em quando faz uma pergunta a si mesmo (o Pedro pediu menos indagações).
-O caderno começa pelo **relato de "a que veio antes"** (duas páginas logo depois do índice: data perdida, "a Casa apagou tudo de novo", "acordei
-embaixo da luz", "leram algo comprido para mim", "não acredite em tudo o que eu" — e para). Nada explica o jogo: nem o caderno, nem as legendas
-das salas, nem os pensamentos. O subagente `narrador` (`.claude/agents/narrador.md`) guarda essas regras.
+## Parte J. Duração e ritmo
+- **Meta decidida: 6 a 8 horas, sem teto rígido**, com ~110 salas (capítulos 1 a 6 com 15 a 20 salas, o 7 com 3). Se o cap. 1 levar de 1h a 1h30,
+  a estimativa dá 7 a 9 h; se passar das 8 nos testes, os capítulos 5 e 6 são os primeiros a descer para 15 (a história deles cabe; o que cai são
+  puzzles de prática).
+- O capítulo 1 inteiro é **só o Fogo**; o **Peso** chega no fim dele, no altar do Tribunal (`DESIGN.md` §77). Novas faces chegam por capítulo e nunca
+  todas de uma vez (`DESIGN.md` §13).
 
-**Economia (decidido):** o personagem fala pouco, só nos momentos críticos, em frases curtas e assertivas, sem redundância.
+---
 
-## Decisões da revisão de coerência (narrador, com o Pedro)
+## Parte K. Decisões tomadas
+
+### K1. Da revisão de coerência (narrador, com o Pedro)
 - **A primeira frase do dado** é uma só: `VOCÊ · CONDENADO · BOATO` ("dizem que você está condenado"), ilegível no começo, legível no fim.
-- **Ela erra:** a folha "O que está talhado não mente." é um erro plantado; O Boato Verdadeiro e o Tribunal mostram que o talhado também pode ser boato.
+- **Ela erra:** a folha "O que está talhado não mente." é um erro plantado; O Boato Verdadeiro (hoje em reserva; no jogo, a Ponte de Frases, onde
+  frases talhadas mentem) e o Tribunal mostram que o talhado também pode ser boato.
 - **CONFIRMADO nas portas** só depois de a sala 8 (O Que a Casa Confirma) ensinar a marca; as portas antes dela não a têm.
 - **O quiz** não traduz: as opções são só palavras ("confirmado", "boato"), sem a explicação entre parênteses.
 - **O objeto é o "caderno"** em todo texto do jogo e da interface (nunca "diário" ou "livro" na tela).
-- **De quem é o caderno se descobre lendo:** antes do relato nada diz "ela" (o índice mostra "Folhas"); só depois de ler "Dizem que estou condenada." o jogador sabe que era de uma mulher, condenada, e o índice passa a dizer "Dela".
-- **A R5 (A Antecâmara Fria) fica no capítulo 1, entre as salas 16 e 17:** ela existe para ensinar o que a sala 17 pede (soquete frio → escuro → a
-  moldura vazia mostra em cal uma frase CONFIRMADA e a Casa obedece). Enquanto as salas 15 a 17 não existem, fica logo antes do Tribunal.
+- **De quem é o caderno se descobre lendo:** antes do relato nada diz "ela" (o índice mostra "Folhas"); só depois de ler "Dizem que estou condenada."
+  o jogador sabe que era de uma mulher, condenada, e o índice passa a dizer "Dela".
+- **A R5 (A Antecâmara Fria) é a sala 22 do capítulo 1**, entre O Claustro do Vento (21) e A Memória da Casa (23): ela existe para ensinar o que a
+  sala seguinte pede (soquete frio → escuro → a moldura vazia mostra em cal uma frase CONFIRMADA e a Casa obedece). (No plano de 18 puzzles de
+  `PUZZLES_PROPOSTAS.md` ela aparece "entre as salas 16 e 17": é a mesma posição, na numeração do plano.)
+
+### K2. Da história completa (29/11)
+- Ela é o Escrivão, em ciclo; virar Escrivão é perder o português; a nota cai no cap. 5 (sala ~6 de 16) e o jogador a pega.
+- O erro dela foi a pergunta. As duas passagens dela (Repetiu na 1ª, perguntou na 2ª).
+- Os Escrivães antigos falsificavam CONFIRMADO; NÃO não atravessa o confirmado.
+- A acusação em sete linhas (C) e a regra "verbo no lugar da marca vale para a frase inteira" (`LINGUA.md`).
+- "O crime é a sentença se cumprindo": verdade dos autores, nunca dita.
+- O dado é o dela; só «EU LEMBRAR ELE», depois da nota, revela.
+- O Contador é o 5º Escrivão (o de capuz da p14); o Juiz é o 1º. O Contador conta até `n1 n0 n0 n0` (216).
+- A chave está com ela; o pedestal do Museu fica vazio; o Museu do cap. 2 pesa nomes; a chave volta ao pedestal só no Cumprir.
+- Três finais da gramática + o final secreto «LANÇAR CASA», que absorve o epílogo das 21 gemas (o epílogo não vem mais depois de qualquer final);
+  quem tem as gemas sem a palavra vê um dos três. O secreto é o mais completo; todos são verdadeiros.
+- No secreto: UM para cima, SEIS embaixo; a folha de letra firme e a chave no chão do Poço; a boca do poço vazia.
+- A conversa a giz (opcional, cortável); a pergunta proibida (a mão dela segura o giz) e o giz que ela solta no secreto.
+- Nunca dizer "era ela".
+- "O Tribunal dos Boatos" só na tela em português.
+- PENA se ensina no cap. 2; VIDA no cap. 6.
+- "Continuar" depois de um final volta à parede (para bem depois; não é o New Game Plus).
+- O dado reage a ela (E4); a escada das formas (B4); a regra de adivinhar cedo (E2).
+- Capítulos 1 a 6 com 15 a 20 salas, o 7 com 3, ~110 salas, 6 a 8 h.
+- A história em camadas: nunca trava quem só quer zerar.
+
+### K3. Fechadas da lista antiga
+1. ~~O poço é a abertura?~~ **Sim.**
+2. ~~O dado mente desde quando?~~ **No cap. 3** (s12, a silhueta dela no Eco).
+3. ~~O Escrivão traiu ou protegeu?~~ **Para os autores: protegeu, e precisou** (B6). O jogo nunca diz.
+4. ~~Quem são os outros NPCs?~~ **O Contador (5º Escrivão) e o Juiz (1º)**; "a que veio antes" é o próprio Escrivão; os ecos mudos são os 2º a 4º.
+5. ~~O que muda na volta do epílogo?~~ **A boca do poço vazia**, agora no final secreto. ~~A ordem do epílogo com a queda do Repetir~~ deixou de
+   existir: o secreto é um final próprio.
+
+## Parte L. Decisões em aberto
+1. **[DECIDIR] Os dois pedestais CHAVE do Museu.** No jogo de hoje há um pedestal CHAVE com a chave (o mural de encaixe ensina o nome por ele) e outro
+   vazio com o mesmo nome. Opções: (a) manter os dois: eram duas chaves iguais, e a que falta é a dela; a do pedestal tem o mesmo desenho da chave no
+   cinto do Escrivão, e no Museu do cap. 2 a cheia se equilibra e a vazia pende (mesmo nome, uma com dono, outra sem); (b) tirar a chave do pedestal
+   cheio e deixar só o vazio (o mural precisaria de outro objeto). **Recomendo (a):** não muda o puzzle e reforça o Museu do cap. 2. Atenção à
+   escada: reconhecer a chave dela no cinto do Escrivão é força 3, só no cap. 4.
+2. **[DECIDIR] A chave à vista no cap. 2.** O Escrivão de perto no 2º andar (s9) e a folha da chave no Museu (mesma volta à Biblioteca) juntos dariam
+   uma pista de força 3 no cap. 2, acima do teto. Opções: (a) na cena do giz, o cinto fica fora do quadro (o manto ou a estola cobrem a chave), e a
+   chave só aparece clara no cap. 4; (b) a folha da chave vai para o cap. 4; (c) aceitar. **Recomendo (a).**
+3. **Os ecos mudos e o Juiz na escada das formas.** Os mudos (2º a 4º) são mais novos que o Juiz e já não falam; o Juiz, mais antigo, ainda tem as duas
+   marcas. Proposta para os autores: as marcas ficaram com ele porque foram as primeiras palavras do povo dele e a mentira que ele talhou (B2); a
+   forma segue a regra (pontos soltos têm menos corpo que a figura do Contador; o Juiz não tem nenhum). Basta?
+4. **O New Game Plus** (ideia do Pedro, para depois, qualquer final).
+5. **Os títulos dos capítulos 2 a 6**, quando as salas existirem (uma palavra por sala de puzzle).
+6. **A conversa a giz** depende do motor; se não couber, corta-se e fica o resto (ela que não some, o dado que a reconhece, as duas colunas, o
+   cap. 6).
+7. Os puzzles de história que são do `enigmista`: o Museu que pesa nomes (cap. 2), os três segredos de LANÇAR (caps. 3 e 4), a demonstração de que
+   NÃO não atravessa o confirmado (cap. 6, s4), a palavra VIDA no caminho do cap. 6, a gramática da parede lisa.
+
+---
+
+## Para quando formos ao código
+Nada disto foi aplicado. Em ordem de prioridade:
+1. **`src/story/herpages.ts`:** a folha `nota` entra **em primeiro** em `HER_PAGES` (texto de E5, pt/en/es), para o buraco dela ficar logo depois do
+   relato desde o começo, vazio até o cap. 5; o último parágrafo desbotando e com letra faltando.
+2. **`herpages.ts`, comentários:** p14 → "(o 'de capuz' é o Escrivão ANTERIOR, o 5º, que escrevia a sentença DELA; hoje é o Contador. 'Dele'/'his'
+   certos: era um homem. O texto não muda)"; p12 → acrescentar "(é o mesmo dado que o jogador carrega; a mentira chega no cap. 3)".
+3. **`herpages.ts`, `HER_NOTES`:** mais tarde, `lancar`: "o dado vai embora?" / "the die leaves?" / "¿el dado se va?".
+4. **`src/story/roomnames.ts`:** `'O Tribunal dos Rumores': T('O Tribunal dos Boatos', 'The Court of Rumors', 'El Tribunal de los Rumores')` (a chave
+   fica; só o pt da tela muda).
+5. **Léxico (`tools/lexicon.mjs`):** PENA do capítulo 7 para o 2. VIDA já está no 6; falta pô-la no caminho do cap. 6. Conferir com
+   `tools/verify_vocabulario.mjs` os capítulos das palavras que a bíblia usa antes do marcado: CRIME (7; aparece na Biblioteca e na linha 2), JULGAR
+   (7; título do Tribunal), CASA (5; Escadaria e linha 1), SALA (5) e LANÇAR (2; se aprende nos caps. 3 e 4).
+6. **A linha 1 no altar do Tribunal** (`tribunal.ts`): a giz, por dentro da pedra que sobe ou no fundo do nicho: `voce acender casa boato`. Sem
+   pensamento; o dado olha para ela. Não acrescenta segundos à cena.
+7. **Os títulos a giz** no alto das entradas (D3; no Poço, no aro do furo), e no mapa do caderno, pequenos, embaixo do nome.
+8. **O cartão do nome da sala na letra dela** (a sépia do caderno).
+9. **A folha "Autos"** no caderno depois da nota: as duas colunas.
+10. **A reação do dado a ela** (`src/scene/dielife.ts`, E4): curiosidade discreta antes da nota; `eu lembrar ele` uma vez; depois, olhar fixo, recuar
+    na mão e ficar quieto quando ela está perto.
+11. **A conversa a giz** (F5): reconhecer as cinco frases perto dela e "qualquer coisa que não seja glifo".
+12. **A parede do fim:** o quadro da linha 7 e uma frase abaixo («LANÇAR CASA»); a mão dela que segura o giz na PERGUNTA; o giz dela que cai e quebra no
+    LANÇAR.
+13. **"Continuar" depois de um final volta à parede** (salvar antes dela).
+14. **O final secreto:** a abertura sem o Escrivão (a boca vazia), o dado parando no UM, a chave e a folha de letra firme no chão do Poço; o dado do
+    fundo do caderno balançando uma vez quando a 21ª gema entra.
+15. **A marca fresca da Galeria** como o 5º risco de um grupo de cinco.
+16. **Documentos que ainda falam do plano antigo** (fora desta revisão): `DESIGN.md` linha ~848 e `PUZZLES.md` (Museu, "o objeto está em outra parte
+    da Biblioteca: fica para o capítulo 2"), o comentário do pedestal vazio em `biblioteca.ts`, e o `CLAUDE.md` ("com as 21, um epílogo depois de
+    qualquer final"): trocar pelo pedestal que fica vazio e pelo final secreto.

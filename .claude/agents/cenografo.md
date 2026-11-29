@@ -70,6 +70,13 @@ Estes sinais têm significado no jogo; **nunca os use como enfeite**:
 Tochas de decoração ficam **a 1,6 m ou mais de qualquer escrita** e acima dela (não ofuscam nem competem). Nada brilhante perto de um alvo
 que se parece com ele.
 
+## Os personagens (a escada das formas)
+Ela (o Escrivão), os ecos mudos, o Contador e o Juiz seguem `DIRECAO_DE_ARTE.md` §10: quanto mais antigo, menos corpo e mais escrita (ela com o
+modelo de hoje; ecos = pontos de luz; Contador = giz em riscos de cinco e pontos de dado; Juiz = só as marcas acesas), tudo por código, sem modelo
+novo, sem fantasma translúcido e sem rosto no Contador nem no Juiz. **Regra das dicas:** nenhuma pista visual sobre quem é o Escrivão antes da nota
+do cap. 5 pode ser mais forte do que o previsto em `HISTORIA.md` (a chave no cinto, no cap. 4, é a mais forte); o manto dela só começa a se desfazer
+depois da nota, e o dado só reage a ela com curiosidade até lá. O visual de cada capítulo (paletas dos caps. 2 a 6) está no §9.
+
 ## As regras de level design
 - **Circulação:** pé de escada a **2 m ou mais** de parede, virado para espaço livre; nada estreitando o caminho até ele (pilastra, braseiro,
   tocha); passagens com **1,5 m** úteis; parapeito/mureta onde há queda; o jogador tem raio 0,3 m. Toda massa sólida precisa de **colisão**:

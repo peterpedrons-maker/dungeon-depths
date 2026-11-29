@@ -845,7 +845,7 @@ Apelidos), a R5 entre a 16 e a 17 do plano e o Tribunal no fim. Soluções em `P
 - **O escuro** também apaga a luz que o dado da mão carrega e a marca de mira (numa sala baixa elas acendiam o teto e cobriam a cal).
 - **As folhas dela** 5, 6 e 7 ganharam texto (Galeria: a pista do Escuro e o erro sobre PEQUENO; Escadaria: "a forma de alguma coisa que eu conheço").
 - **Ainda fora:** os segredos que dependem de voltar (S5, as palavras do escuro nas salas 2, 7 e 11; S8, o soquete do poço), os atalhos dos respiros e a
-  cena da página do Escrivão que some ao voltar; o pedestal vazio do Museu fica para o capítulo 2.
+  cena da página do Escrivão que some ao voltar; o pedestal vazio do Museu fica para o capítulo 2 (mudou com a história nova, §109: a chave está com ela, no cinto do Escrivão; o pedestal fica vazio e o Museu do cap. 2 pesa nomes).
 
 ## 53. Frases acendíveis: apagada × acesa e fácil de acertar (pedido do Pedro, jogando)
 Dois problemas: a frase apagada era cal branca e brilhava com a luz da sala (acender só punha uma chaminha no soquete: apagada e acesa pareciam
@@ -2666,3 +2666,21 @@ mandar um link diferente para cada um. O GoatCounter (§107) só conta visitas s
   Ferramenta do Pedro, não do jogador: só em português (fora do `verify_i18n`, como o teste de desempenho). As linhas "TESTE" ficam escondidas.
 - O plano grátis do Supabase pausa o projeto depois de uma semana sem ninguém usar; enquanto houver gente jogando, fica ativo (se pausar, é
   religar no painel). O ambiente das sessões de código ganhou o endereço do projeto na lista de sites liberados, para testar daqui.
+
+## 109. A história completa (a bíblia) e a escada das formas (decidido pelo Pedro, 29/11)
+Conversa de lore com o Pedro, proposta do `narrador` em duas versões e registro nos documentos; **nada de código mudou**.
+- **`HISTORIA.md` virou a bíblia oficial.** A parte A é o que o jogador vê; da parte B em diante é material dos autores, que o jogo nunca diz. O
+  essencial: a condenada ("a que veio antes") é o **Escrivão**, num **ciclo** (quem fecha a própria sentença com uma pergunta vira o Escrivão; o
+  anterior vira eco; o Juiz foi o 1º, o Contador o 5º, ela a 6ª); os Escrivães antigos falsificavam o CONFIRMADO, ela recusou na sentença do
+  jogador; a **nota** dela cai no cap. 5 (sala ~6 de 16) e completa o relato do caderno; o dado era o dela; a **acusação em sete linhas**, uma por
+  capítulo, todas terminando em BOATO; **dois nomes por sala** (o apelido dela em sépia e o título dos autos a giz em cima da entrada); os
+  capítulos 2 a 7 em fichas (18, 17, 17, 16, 15 e 3 salas; ~110 no total, 6 a 8 h).
+- **Os finais:** Cumprir, Absolver e Repetir (a gramática) + o **final secreto «LANÇAR CASA»** (as 21 gemas e a palavra LANÇAR), que absorve o
+  antigo epílogo das 21 gemas (a queda com a boca do poço vazia; o dado para com o UM para cima e o SEIS embaixo). Substitui o antigo 4º final de
+  `PUZZLES_PROPOSTAS.md` §3d. Escrever a pergunta na parede: a mão dela segura o giz.
+- **A escada das formas** (`DIRECAO_DE_ARTE.md` §10): quem fica na Casa perde a forma junto com a língua, e o que sobra vira escrita (ela: corpo
+  humano e rosto já ido; ecos mudos: pontos de luz; o Contador: riscos de contagem; o Juiz: só as marcas). Tudo por código, menos ela.
+- **Regra de todos os subagentes:** nenhuma pista da identidade do Escrivão antes da nota mais forte que a escada de dicas (`HISTORIA.md` parte E).
+- O que pede código está listado no fim do `HISTORIA.md` ("Para quando formos ao código"); as palavras fora de lugar no léxico (PENA e outras), em
+  `LINGUA.md`. Achado: o Museu tem hoje dois pedestais CHAVE (`biblioteca.ts`); a decisão está nas "Decisões em aberto" do `HISTORIA.md`.
+

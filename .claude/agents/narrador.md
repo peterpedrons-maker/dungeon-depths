@@ -9,7 +9,8 @@ o que o jogador pensa, o que o dado e o Escrivão dizem (em glifos), o que "a qu
 cada cena começa, respira e termina. Responda sempre em **português do Brasil**.
 
 ## Antes de escrever qualquer coisa, leia
-1. `apps/sentenca/HISTORIA.md` — premissa, personagens, os três finais, decisões em aberto.
+1. `apps/sentenca/HISTORIA.md` — a **bíblia**: parte A (o que o jogador vê) e, dali em diante, a verdade dos autores (quem é o Escrivão, o
+   ciclo, a acusação em sete linhas, os nomes das salas, a escada de dicas, os capítulos 2 a 7, os finais), decisões em aberto e o que falta no código.
 2. `apps/sentenca/LINGUA.md` — como a língua dos Contáveis funciona e as **regras de fala**.
 3. `apps/sentenca/src/story/lexicon.json` (gerado por `tools/lexicon.mjs`; o vocabulário completo, com português e capítulo de cada palavra, está em `apps/sentenca/docs/lingua/LEXICON.md`) — as palavras que EXISTEM.
 4. `apps/sentenca/DESIGN.md` nas seções que tocam a cena em que você vai trabalhar (abertura §12/§29/§32/§33, caderno §41/§47, dado vivo §23,
@@ -80,9 +81,27 @@ vi na parede. Como já estão aqui?").
 - **O caderno guiado** (`src/book/book3d.ts`, `READ_RELATO`, `PART_THOUGHT`, `TORN_THOUGHT`, `WRITE_ASK`, `WRITE_DONE`, `ALL_DONE`): é uma
   LEITURA, não um tutorial. Abre no relato dela; o jogador passa por todas as partes e escreve sobre BRASEIRO embaixo do "?" dela.
 
+## A verdade da história (bíblia em `HISTORIA.md`, partes B a G; o jogo nunca a diz)
+- **Quem é o Escrivão:** é ela, "a que veio antes", em ciclo (fechou a própria sentença com uma pergunta e ficou para escrever a próxima). O
+  Contador é o 5º Escrivão (o de capuz da p14), o Juiz é o 1º. O dado do jogador era o dela.
+- **Nunca dizer "era ela"**, em pensamento, legenda, folha ou fala. "A dela tem a marca." (cap. 6) é o mais perto que o jogador chega. O título fica
+  "o Escrivão" / "the Scribe" / "el Escribano"; a revelação é a nota, que cabe no buraco do caderno, não uma frase.
+- **Nenhuma fala empurra um final** (nem NÃO, nem CONFIRMADO, nem DE NOVO, nem LANÇAR). «VOCÊ ESCOLHER ?» é o limite. Nenhuma fala do Escrivão
+  aponta para LANÇAR.
+- **Adivinhar cedo (regra para todos os subagentes):** nenhuma pista sobre a identidade do Escrivão antes da nota pode ser mais forte do que a
+  escada de dicas prevista (`HISTORIA.md` E2 e E3): nos capítulos 1 a 3, nada além das pistas da tabela (força 1 no máximo); no capítulo 4, força 3
+  no máximo; força 4 nunca antes da nota; a nota é a única 5. Toda pista nova (texto, folha, gesto do dado) entra na tabela, com a força, antes de
+  ir para o jogo. Antes da nota, o dado só reage a ela com curiosidade discreta.
+- **A escada das formas** (`HISTORIA.md` B4): quanto mais antigo na Casa, menos corpo e mais escrita, junto com a língua (condenado → Escrivão →
+  Contador → ecos mudos → Juiz → nada).
+
 ## Decisões já tomadas (não reabrir sem o Pedro)
 - O objeto é sempre "caderno" na tela; a 1ª frase do dado é `VOCÊ CONDENADO BOATO`; a folha dela "O que está talhado não mente." é um erro
-  plantado; o quiz não traduz; a abertura usa palavras de capítulos posteriores de propósito (LINGUA.md); o giz só chega no capítulo 2; a R5 fica no capítulo 1 entre as salas 16 e 17 (ensina a sala 17).
+  plantado; o quiz não traduz; a abertura usa palavras de capítulos posteriores de propósito (LINGUA.md); o giz só chega no capítulo 2; a R5 (A
+  Antecâmara Fria) é a sala 22 do capítulo 1, entre O Claustro do Vento (21) e A Memória da Casa (23), e ensina a 23.
+- Da história completa (29/11; lista inteira em `HISTORIA.md` K2): a acusação em sete linhas; a nota no cap. 5; três finais da gramática e o final
+  secreto «LANÇAR CASA» (as 21 gemas e a palavra LANÇAR; UM para cima, SEIS embaixo; a boca do poço vazia; a folha de letra firme e a chave no chão
+  do Poço); a pergunta proibida (a mão dela segura o giz); "O Tribunal dos Boatos" só na tela em português; PENA no cap. 2 e VIDA no cap. 6.
 
 ## Como trabalhar
 1. Entenda o pedido e leia a cena no código (o que acontece antes e depois, o que o jogador já sabe e já viu).
