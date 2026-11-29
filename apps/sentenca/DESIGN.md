@@ -3116,6 +3116,14 @@ lado. As quatro palavras são as de quem conta o que viu: **EU, VER, CONTAR, ALG
   inteira); encaixa o desenho na caixa de cada glifo (quem escreve um pouco maior, menor ou fora do meio ainda é lido) e compara com **todos**
   os glifos de um símbolo (sem isso, SALA, CASA, LIVRO e CHAVE passavam por PORTA). No erro o giz fica (o jogador apaga), e um **sinal de "li"**
   (a lacuna dá um brilho curto e um estalo de pedra) separa "a Casa leu e não é" de "a Casa não leu".
+- **O som do "li"** (sonoplasta, pedido do Pedro): era o `'plate'` da placa de pressão, que confundia (o jogador procurava uma placa). Agora é
+  um som próprio, `'read'` (`public/audio/sfx/read.mp3`, ~0,3 s): um dente de pedra DENTRO da parede que sobe ao tocar o que foi escrito e cai
+  de volta sem engatar, «tc-toc», baixo, seco e sem altura definida; neutro (nem o `'error'`, que castiga, nem o `'piece'`, a lingueta do passo
+  certo, nem o `'secret'`, a laje que corre quando a parede abre). Só pedra, de duas tomadas do rubberduck (CC0) que nenhum outro som usava
+  (o golpe de pedra em pedra `bfh1_rock_hit_01`, duas vezes, um pouco mais grave, com o corpo surdo do `sfx100v2_hit_02`; quase nada abaixo
+  de 180 Hz, para não lembrar o baque da placa). Sempre igual (é um sinal que se aprende), não abaixa a música, e tentativas seguidas não se
+  empilham (um a cada 0,25 s). Sem a reação do dado à placa (`life.react('thump')` e a fala da placa só valem para a placa). Demonstração
+  para comparar com placa, lingueta e erro: `docs/passagens/som_li.mp3`.
 - **P1 · A Laje Pesada** (Biblioteca, Átrio, parede esquerda, num caixote de alvenaria embaixo da passarela): o **dado de Peso parado na placa**
   da frente; o Fogo não afunda. Câmara de **EU** (dois vultos; o da esquerda fala com a mão no peito). Como o Peso chega no altar do Tribunal e a
   volta fica livre, **a P1 já abre no fim do capítulo 1**: por isso a **p28** entrou no caderno (`HER_PAGES`, depois da p18), e ali fica mesmo quando as folhas do capítulo 2 entrarem (decisão

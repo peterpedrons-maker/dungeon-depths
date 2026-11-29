@@ -28,6 +28,9 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     (metal_hit 01, 03, 04, 05), o grampo solto caindo (metal_falling_02), a
     pedra rachando (rock_breaking_02) e o baque fundo (hit_02) das lajes
     batendo no fundo do fosso.
+    Nas passagens que esperam: o golpe de pedra em pedra (rock_hit_01),
+    duas vezes, é o sinal de "li" (a Casa leu o que foi escrito a giz e não
+    é isso), com o corpo de uma pancada surda do 100 CC0 SFX #2 (hit_02).
   - Metal footsteps on concrete: o peso do passo no degrau (bota em concreto).
   - Fantozzi's Footsteps (Grass/Sand & Stone) — Fantozzi, recortados por
     qubodup: os passos em pedra, degrau e entulho (sapato em pedra); e o

@@ -588,6 +588,22 @@ if want('heavy_drag'):
     wr(fade(cut(mix((nrm(g1), 0, 0), (nrm(g2), 1.1, -3), (nrm(mv), 0.3, -7), (nrm(scr), 0.2, -11), (nrm(peb), 1.3, -20)), 2.6, 0.5), 0.08, 0),
        'heavy_drag', peak=-3)
 
+# ══ 6ª leva: AS PASSAGENS QUE ESPERAM (DESIGN.md §124) ════════════════════════════════════════════════════════════════════
+# O sinal de "LI" (`readSign` em passagem.ts): a Casa leu o glifo a giz na lacuna e ele não abre. Nem o erro (que castiga), nem a lingueta do
+# passo certo, nem a placa, nem a laje do segredo: um dente de pedra DENTRO da parede que sobe ao tocar o que foi escrito e cai de volta sem
+# engatar ("tc-toc", ~0,3 s). Neutro, baixo, seco e sem altura definida, para tocar várias vezes seguidas sem cansar. Só dos pacotes que o
+# jogo já baixa (rubberduck), com tomadas que nenhum outro som usa: o golpe de pedra em pedra (75 CC0 breaking/falling/hit, `bfh1_rock_hit_01`),
+# um pouco mais grave e sem o fio agudo (está atrás da pedra), com o corpo de uma pancada curta e surda (100 CC0 SFX #2, `sfx100v2_hit_02`);
+# o dente sobe (a 1ª batida) e, um instante depois, cai de volta (a 2ª, mais grave e mais fraca). Quase nada abaixo de ~180 Hz: não ronca nem lembra o baque da placa
+if want('read'):
+    rk = f'{BF}/bfh1_rock_hit_01.ogg'
+    hb = C2 + '/sfx100v2_hit_02.ogg'
+    tap = fade(trim(rd(rk, af=rate(0.82, 'highpass=f=200,lowpass=f=5000'))), 0, 0.04)
+    body = fade(trim(rd(hb, af=rate(0.85, 'highpass=f=190,highpass=f=190,lowpass=f=1600'))), 0, 0.08)
+    back = fade(trim(rd(rk, af=rate(0.66, 'highpass=f=180,lowpass=f=3500'))), 0, 0.05)
+    body2 = fade(trim(rd(hb, af=rate(0.7, 'highpass=f=170,highpass=f=170,lowpass=f=1100'))), 0, 0.08)
+    wr(cut(mix((nrm(tap), 0, 0), (nrm(body), 0.001, -4), (nrm(back), 0.11, -7), (nrm(body2), 0.111, -10)), 0.32, 0.08), 'read', peak=-4)
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto
 NOTE = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
 def name(m):

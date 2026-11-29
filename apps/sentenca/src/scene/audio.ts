@@ -76,7 +76,10 @@ export type SfxName =
   | 'liftStart'
   | 'liftStop'
   | 'scaleSettle'
-  | 'heavyDrag';
+  | 'heavyDrag'
+  // AS PASSAGENS QUE ESPERAM (DESIGN.md §124): o sinal de "LI", a Casa leu o glifo a giz na lacuna e ele não abre. Um dente de pedra dentro da
+  // parede que sobe e cai sem engatar ("tc-toc", ~0,3 s): neutro, nem o erro, nem a lingueta do passo certo, nem a placa, nem o segredo
+  | 'read';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -104,7 +107,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 11;
+const AUDIO_VERSION = 12;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -117,6 +120,8 @@ const SFX_FILES = [
   // o capítulo 2 (docs/cap2/som.md): o quarto úmido, o passo em pedra molhada e os efeitos do Peso
   'c2_air', 'c2_trickle', 'drip2', 'c2_chain_far', 'c2_iron', 'step_wet_l', 'step_wet_r',
   'plate_down', 'plate_up', 'weight_down', 'weight_up', 'chain_run', 'lift_run', 'lift_start', 'lift_stop', 'scale_settle', 'heavy_drag',
+  // as passagens que esperam: o sinal de "li"
+  'read',
 ];
 // as gotas grandes do drip2.mp3 (início em s; ~0,66 s cada) e os dois rangidos de ferro do c2_iron.mp3 (início, duração)
 const DRIPS2 = [0, 0.7, 1.4, 2.1];
@@ -345,6 +350,7 @@ export class Sfx {
   private flipN = 0; // (a próxima tomada da virada de página)
   // a Ponte de Frases: várias lajes de uma vez não viram um estrondo (um arrasto só; as travas em cascata curta)
   private bridgeRiseAt = -9;
+  private readAt = -9; // (o último sinal de "li" das passagens)
   private bridgeLockAt = -9;
   private bridgeLockN = 0;
   private solvedAt = -99;
@@ -1228,6 +1234,14 @@ export class Sfx {
         this.note('orchestral_harp', 69, now + 0.5, 0.036, { fadeIn: 0.004, fadeOut: 1.0, verb: 0.6, echo: 0.15, toMusic: false });
         break;
       // a Casa recusa: o "toc" seco de madeira e, por baixo, um baque de pedra abafado (curto: repete-se quando o braseiro está frio)
+      // a Casa LEU o que foi escrito na lacuna e não é isso (as passagens, §124): o dente de pedra sobe e cai de volta sem engatar, baixo e
+      // seco, quase sem sala (está dentro da parede). Sempre igual (é um sinal: o jogador aprende a reconhecê-lo) e sem abaixar a música; as
+      // tentativas seguidas não se empilham (uma a cada 0,25 s)
+      case 'read':
+        if (now - this.readAt < 0.25) break;
+        this.readAt = now;
+        this.sample('read', 0.5 * v, 1, 0, 0.12);
+        break;
       case 'error':
         this.sample('error', 0.72, 0.8);
         this.sample('bounce4', 0.32, 0.55, 0.004, 0.2, 0, 650);

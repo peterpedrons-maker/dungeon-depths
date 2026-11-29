@@ -305,7 +305,7 @@ export function onChalkPause(ctx: Ctx, sig: () => string, read: () => void) {
 }
 // a assinatura do giz de umas lacunas (para `onChalkPause`)
 export const gapsSig = (ctx: Ctx, gaps: THREE.Mesh[]) => () => gaps.map((g) => ctx.chalk.dotsOn(g).map((d) => `${d.x.toFixed(3)},${d.y.toFixed(3)}`).join(';')).join('|');
-// o SINAL DE "LI": a Casa leu um glifo de verdade e ele não abre. A moldura da lacuna dá um brilho curto e um estalo de pedra (sem ele, "a Casa
+// o SINAL DE "LI": a Casa leu um glifo de verdade e ele não abre. A moldura da lacuna dá um brilho curto e o "tc-toc" de pedra (sem ele, "a Casa
 // leu e não é" ficava igual a "a Casa não leu"). Devolve o relógio do brilho, para a sala chamar no update.
 export function readSign(ctx: Ctx, gaps: THREE.Mesh[]) {
   let t = 1;
@@ -313,7 +313,8 @@ export function readSign(ctx: Ctx, gaps: THREE.Mesh[]) {
   return {
     flash() {
       t = 0;
-      ctx.sfx('plate'); // (um estalo de pedra: nem o do erro, que castiga, nem o da lingueta, que é passo certo)
+      ctx.sfx('read'); // (o som próprio do "li": um dente de pedra dentro da parede que sobe e cai sem engatar; nem o erro, que castiga, nem a
+      // lingueta, que é passo certo, nem a placa, nem a laje do segredo)
     },
     update(dt: number) {
       if (t >= 1) return;
