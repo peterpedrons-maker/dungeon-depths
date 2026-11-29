@@ -189,6 +189,7 @@ export function buildRespiro2(ctx: Ctx): Room {
   for (const [x, c] of [[X0, WEST], [X1, EAST]] as const) {
     for (const z of [c.d0 + 0.11, c.d1 - 0.11]) solidBox(x - 0.25, HALL, z - 0.11, x + 0.25, HALL + 2.3, z + 0.11, kit.slab);
     kit.box(0.5, 0.18, c.d1 - c.d0, kit.slab, x, HALL + 2.39, (c.d0 + c.d1) / 2, false);
+    boxes.push(mkBox(x - 0.25, HALL + 2.3, c.d0, x + 0.25, HALL + 2.48, c.d1)); // (a verga, para o dado: §124)
   }
   rects.push([X0 - 0.3, WEST.d1, X0, Z1 + 1], [X0 - 0.3, Z0 - 1, X0, WEST.d0], [X1, Z0 - 1, X1 + 0.3, EAST.d0]);
   if (SIDE) {
@@ -256,7 +257,7 @@ export function buildRespiro2(ctx: Ctx): Room {
     const E = 0.25;
     const edge = (x0: number, z0: number, x1: number, z1: number) => {
       kit.box(x1 - x0, 0.06, z1 - z0, kit.stone, (x0 + x1) / 2, HALL + 0.03, (z0 + z1) / 2, false);
-      boxes.push(mkBox(x0, p.y, z0, x1, HALL, z1));
+      boxes.push(mkBox(x0, p.y, z0, x1, HALL + 0.06, z1)); // (até o alto da borda de pedra, §124)
       rects.push([x0, z0, x1, z1, HALL]);
     };
     edge(p.x0 - E, p.z0 - E, p.x0, p.z1 + E);
@@ -271,7 +272,7 @@ export function buildRespiro2(ctx: Ctx): Room {
     kit.box(1.35, 0.3, 1.35, kit.stone, cx, HALL + 0.15, cz);
     kit.contact(cx, cz, 2.3, 2.3, HALL);
     kit.box(1.35, 0.3, 1.35, kit.stone, cx, CEIL - 0.15, cz);
-    boxes.push(mkBox(cx - 0.55, HALL, cz - 0.55, cx + 0.55, CEIL, cz + 0.55));
+    boxes.push(mkBox(cx - 0.55, HALL, cz - 0.55, cx + 0.55, CEIL, cz + 0.55), mkBox(cx - 0.675, HALL, cz - 0.675, cx + 0.675, HALL + 0.3, cz + 0.675)); // (e a base, mais larga)
     rects.push([cx - 0.68, cz - 0.68, cx + 0.68, cz + 0.68]);
   }
 
@@ -299,6 +300,7 @@ export function buildRespiro2(ctx: Ctx): Room {
     solidBox(cx - 1.45, HALL, z - 0.2, cx + 1.45, HALL + 2.25, z + 0.2, kit.brick([1, 1], 1.0, seed));
     kit.contact(cx, z + 0.25, 3.4, 1.0, HALL);
     kit.box(3.1, 0.14, 0.52, kit.stone, cx, HALL + 2.32, z, false);
+    boxes.push(mkBox(cx - 1.55, HALL + 2.25, z - 0.26, cx + 1.55, HALL + 2.39, z + 0.26)); // (a capa, mais larga: §124)
     const t = canvasTex(128, 56, (g) => {
       g.fillStyle = '#7a7470';
       g.fillRect(0, 0, 128, 56);
@@ -339,6 +341,7 @@ export function buildRespiro2(ctx: Ctx): Room {
     dm.position.copy(diePos);
     dm.rotation.y = 0.35;
     kit.group.add(dm);
+    kit.solid(new THREE.Box3(new THREE.Vector3(diePos.x - 0.31, diePos.y - 0.24, diePos.z - 0.2), new THREE.Vector3(diePos.x + 0.31, diePos.y + 0.17, diePos.z + 0.2))); // (a prateleira e o dado de pedra: sólidos, §124)
   }
   // 2) na beira da piscina média, gasta: «CONTÁVEIS MENTIR BOATO»: alguém cochichando no ouvido de outro
   const S2 = { x: -5.2, z: -14.95 };

@@ -352,6 +352,14 @@ export function makeWallBoard(kit: Kit, ctx: Ctx, o: WallBoardOpts): WallBoard {
       },
     };
   });
+  // SÓLIDA (DESIGN.md §124): da parede até a boca dos lampiões (15 cm), o jogador e o dado batem nela. (O dado de Fogo que bate para a 37 cm da
+  // parede, dentro do alcance de `hit`, 45 cm.) A porta-lousa (de bronze), que sobe com a laje, fica de fora: a caixa não sobe junto
+  if (!o.parent && !o.bronze) {
+    const half = size / 2;
+    const a = new THREE.Vector3(o.x, o.y - half, o.z).addScaledVector(right, -half);
+    const b = new THREE.Vector3(o.x, o.y + half, o.z).addScaledVector(right, half).addScaledVector(n, 0.15);
+    kit.solid(new THREE.Box3(a.clone().min(b), a.max(b)));
+  }
   const light = kit.light(o.x + n.x * 1.1, o.y, o.z + n.z * 1.1, 0xff8a2a, 0);
   const grid = new FireGrid(nodes, edges, 0.6, () => ctx.sfx('spread'));
   const center = new THREE.Vector3(o.x, o.y, o.z);
@@ -519,7 +527,13 @@ export function makeTorch(kit: Kit, ctx: Ctx, x: number, y: number, z: number, n
         holder.add(b);
       }),
     );
-  else oldTorch((w, h, d, m, px, py, pz) => kit.box(w, h, d, m, px, py, pz, false));
+  // (a tocha de pé é alvo do Fogo: o dado tem de chegar a 55 cm da chama, e numa constelação ele pode passar por perto de outra; uma caixa mudaria
+  // o quique. Ela fica de fora da colisão, como as tochas de parede; quem a segura é a mesa, o corrimão ou o pedestal: DESIGN.md §124)
+  else
+    oldTorch((w, h, d, m, px, py, pz) => {
+      const b = kit.box(w, h, d, m, px, py, pz, false);
+      b.userData.noCollide = true;
+    });
   // a chama alta, igual à das tochas de enfeite (DESIGN.md §99): o pé fica no alto do cabo, 15 cm abaixo do ponto que o dado acende
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
   const FH = (0.27 * FLAME_H) / FLAME_W;
@@ -711,6 +725,8 @@ export function makeGemNiche(kit: Kit, ctx: Ctx, x: number, y: number, z: number
     const hx = Math.abs(nx) * 0.225 + Math.abs(nz) * 0.5;
     const hz = Math.abs(nz) * 0.225 + Math.abs(nx) * 0.5;
     kit.rects.push([cx - hx, cz - hz, cx + hx, cz + hz, y + 0.56, y - 1.3]);
+    // (e o dado bate na frente dele, aberto ou fechado: DESIGN.md §124)
+    kit.boxes.push({ min: new THREE.Vector3(cx - hx, y - 0.56, cz - hz), max: new THREE.Vector3(cx + hx, y + 0.56, cz + hz) });
   }
   const light = kit.light(x + nx * 0.5, y, z + nz * 0.5, page ? 0xffd8a0 : 0x7ad8ff, 0);
   let open = 0;
@@ -907,12 +923,14 @@ export function makeCloth(kit: Kit, ctx: Ctx, o: { x: number; y: number; z: numb
   const tx = tex(cv);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tx, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
   mesh.rotation.y = Math.atan2(n.x, n.z);
+  mesh.userData.noCollide = true; // (o pano é fino e pende rente à pedra ou dentro de uma gaiola, que tem caixa; o dado de Fogo que chega nele o queima: §124)
   const cc = new THREE.Vector3(o.x, o.y, o.z).addScaledVector(n, 0.06);
   mesh.position.copy(cc);
   kit.group.add(mesh);
   const rod = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, w + 0.2), lambert(null, 0x4a3020));
   rod.rotation.y = Math.atan2(n.x, n.z) + Math.PI / 2;
   rod.position.set(cc.x + n.x * 0.02, top + 0.02, cc.z + n.z * 0.02);
+  rod.userData.noCollide = true; // (a vara do pano: 6 cm, colada na parede; o dado que vem queimar o pano tem de chegar nele, DESIGN.md §124)
   kit.group.add(rod);
   // o jogador "lê" o pano como uma inscrição (as palavras bordadas vão para o diário)
   const fake: Inscription = { words: [...o.words, ...(o.mark === false ? [] : ['boato'])], center: cc.clone(), normal: n.clone(), panels: [], read: false, seeT: 0, hidden: false, setReveal() {}, extras: [], setGlow() {}, reveal() {} };

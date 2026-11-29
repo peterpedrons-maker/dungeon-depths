@@ -139,9 +139,16 @@ export function buildBiblioteca(ctx: Ctx): Room {
       if (k % 2 === 0) wall(side, cuts[k], cuts[k + 1]);
       else wall(side, cuts[k], cuts[k + 1], 2.8, H - 2.8);
     }
+    // (o dado bate nas paredes do Átrio, nas ombreiras e nas vergas das passagens, e o jogador nas ombreiras: DESIGN.md §124)
+    const wx0 = side < 0 ? -AX - WT : AX;
+    for (let k = 0; k < cuts.length - 1; k++) boxes.push(mkBox(wx0, k % 2 === 0 ? 0 : 2.8, cuts[k], wx0 + WT, H, cuts[k + 1]));
     for (const m of mids) {
-      for (const z of [m - 1.1, m + 1.1]) kit.box(0.4, 2.9, 0.3, kit.slab, side * (AX - 0.15), 1.45, z, false);
+      for (const z of [m - 1.1, m + 1.1]) {
+        kit.box(0.4, 2.9, 0.3, kit.slab, side * (AX - 0.15), 1.45, z, false);
+        kit.solid(new THREE.Box3(new THREE.Vector3(side < 0 ? -AX - 0.05 : AX - 0.35, 0, z - 0.15), new THREE.Vector3(side < 0 ? -AX + 0.35 : AX + 0.05, 2.9, z + 0.15)));
+      }
       kit.box(0.4, 0.3, 2.5, kit.slab, side * (AX - 0.15), 2.95, m, false);
+      boxes.push(mkBox(side < 0 ? -AX - 0.05 : AX - 0.35, 2.8, m - 1.25, side < 0 ? -AX + 0.35 : AX + 0.05, 3.1, m + 1.25));
     }
     // o Átrio (para o jogador): as paredes, menos as passagens
     for (let k = 0; k < cuts.length - 1; k += 2) rects.push(side < 0 ? [-AX - 0.4, cuts[k], -AX, cuts[k + 1]] : [AX, cuts[k], AX + 0.4, cuts[k + 1]]);
@@ -158,6 +165,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     m.position.set(x, s * 0.7, z);
     m.rotation.set(x, z, s * 4);
     kit.group.add(m);
+    kit.solid(m, { pad: -0.04 }); // (o entulho é sólido: §124)
   }
   // um lance quebrado pendurado (com a passarela em uso, ele fica pendurado embaixo dela)
   if (PONTE) {
@@ -267,6 +275,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       const z = -19.2 + k * 0.85;
       if (kind === 'pedra') {
         kit.box(0.2, 0.9, 0.55, kit.slab, -WX + 0.12, 1.5, z);
+        boxes.push(mkBox(-WX, 1.05, z - 0.275, -WX + 0.22, 1.95, z + 0.275)); // (o livro de pedra: o dado de Fogo bate nele, §124)
         kit.inscribe({ words: ['conf'], x: -WX + 0.225, y: 1.5, z, nx: 1, nz: 0, size: 0.22, age: 0.12, seed: 321 });
         books.push({ kind, z });
         return;
@@ -275,6 +284,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       books.push({ kind, cloth, z });
     });
     kit.box(0.3, 0.06, 5.4, kit.slab, -WX + 0.15, 0.98, -17, false); // a prateleira
+    kit.solid(new THREE.Box3(new THREE.Vector3(-WX, 0.95, -19.7), new THREE.Vector3(-WX + 0.3, 1.01, -14.3))); // (§124: o dado e o jogador batem na prateleira)
   }
   let lostPage = false;
 
@@ -300,7 +310,12 @@ export function buildBiblioteca(ctx: Ctx): Room {
       kit.box(0.6, 0.9, 0.6, kit.slab, x, 0.45, z);
       boxes.push(mkBox(x - 0.3, 0, z - 0.3, x + 0.3, 0.9, z + 0.3));
       rects.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3]);
+      const n0 = kit.group.children.length;
       place(x, 0.9, z);
+      // (a peça exposta segura o dado: a caixa dela, em cima do pedestal; §124)
+      const pb = new THREE.Box3();
+      for (const c of kit.group.children.slice(n0)) pb.union(new THREE.Box3().setFromObject(c));
+      if (!pb.isEmpty()) kit.solid(pb, { rect: false });
       const label = name || 'sino';
       if (name) kit.inscribe({ words: [label], x, y: 0.5, z: z + (row === 0 ? 0.305 : -0.305), nx: 0, nz: row === 0 ? 1 : -1, size: 0.26, age: 0.12, seed: 331 + k, frame: true });
       else kit.inscribe({ words: ['chave'], x, y: 0.5, z: z - 0.305, nx: 0, nz: -1, size: 0.26, age: 0.5, seed: 339, frame: true }); // só o nome, sem o objeto
@@ -419,6 +434,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const blockIns: ReturnType<typeof kit.inscribe>[] = [];
   const blockMeshes: THREE.Mesh[] = [];
   const BZ = WINGS.aula[1] - 0.02;
+  kit.solid(new THREE.Box3(new THREE.Vector3(6.9, 1.45, BZ - 0.3), new THREE.Vector3(10.95, 1.85, BZ + 0.02))); // (os blocos trocáveis, puxados ou não: §124)
   {
     const sk: Record<string, 'porta' | 'livro' | 'escrever' | 'abrir'> = { porta: 'porta', livro: 'livro', chave: 'abrir', sino: 'escrever' };
     SLOT_WORDS.forEach((w, k) => {
@@ -557,6 +573,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
   for (const [dx, dz] of [[-0.62, -0.32], [0.62, -0.32], [-0.62, 0.32], [0.62, 0.32]]) kit.box(0.07, 0.78, 0.07, lambert(null, 0x3a2418), DX + dx, 0.39, DZ + dz, false);
   kit.box(0.5, 0.06, 0.5, lambert(null, 0x3a2418), DX, 0.5, DZ - 0.75, false); // a cadeira (do outro lado)
   kit.box(0.5, 0.7, 0.06, lambert(null, 0x3a2418), DX, 0.88, DZ - 1.0, false);
+  // (atrás da grade, mas sólidos mesmo assim: a mesa, a cadeira, a estante dele e o candelabro; §124)
+  kit.solid(new THREE.Box3(new THREE.Vector3(DX - 0.7, 0, DZ - 1.05), new THREE.Vector3(DX + 0.7, 1.25, DZ + 0.4)));
+  kit.solid(new THREE.Box3(new THREE.Vector3(DX + 0.15, 0, Z0), new THREE.Vector3(DX + 1.05, 1.45, Z0 + 0.5)));
+  kit.solid(new THREE.Box3(new THREE.Vector3(2.4, 0, -25.8), new THREE.Vector3(3.2, 1.75, -25.2)));
   // a página: escrita do lado dele (PEGAR em cima; BRASEIRO DOIS embaixo) e girada 180° para o jogador
   const pageTex = canvasTex(96, 72, (g) => {
     g.fillStyle = '#e0d4b4';
@@ -630,6 +650,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     for (let i = 0; i < 9; i++) {
       const [x, z] = tableAt(i);
       put(onTable[(i * 2 + Math.floor(i / 3)) % 3], x - 0.66, 0.82, z - 0.26, ((i * 37) % 11) * 0.25 - 1.2);
+      boxes.push(mkBox(x - 0.84, 0.82, z - 0.44, x - 0.48, 1.04, z - 0.08)); // (o livro ou o rolo na mesa: o dado bate nele, §124)
     }
     // o escritório do Escrivão (atrás da grade): uma estante na parede da direita, o candelabro num canto, livros e velas APAGADAS
     shelf(AX, -24.6, -1, 0);
@@ -656,7 +677,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
   }
   // luz geral do Átrio (velas nas mesas não acendem sozinhas)
   for (const [x, z] of [[-AX + 0.1, -11], [AX - 0.1, -6.5], [-AX + 0.1, -18.6], [AX - 0.1, -22]] as [number, number][]) kit.torch(x, 3.2, z, x < 0 ? 1 : -1, 0, x + z, 0xb8c4f0, 20);
-  kit.skirting(-AX, AX, Z0, Z1, 1.3);
+  // (o rodapé para nas passagens das alas: antes ele atravessava o chão delas, uma soleira de 20 cm que ninguém via; §124)
+  kit.skirting(-AX, AX, Z0, Z1, 1.3, { L: [WINGS.pedras, WINGS.papel].map(([a, b]) => (a + b) / 2), R: [WINGS.museu, WINGS.aula].map(([a, b]) => (a + b) / 2), B: [0], F: [0] });
   kit.aoSides(-AX, AX, Z0, Z1, H);
   kit.wear([[0, 1.5], [0.4, -10], [0, -24]], 1.4);
   // (cenógrafo) um morcego cruza o alto do Átrio, acima das passarelas (DESIGN.md §100)

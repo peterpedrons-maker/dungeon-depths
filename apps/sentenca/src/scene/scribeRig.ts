@@ -285,8 +285,11 @@ function twoBoneIK(up: THREE.Bone, low: THREE.Bone, end: THREE.Bone, target: THR
 // `wind`: brisa nos lugares abertos (0 a 1), mexe a roupa mesmo parado
 export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe & { ready: Promise<boolean> } {
   const fallback = makeScribe();
+  // (personagem: a conferência de colisão não o mede como objeto; cada sala põe a caixa dele onde ele está, DESIGN.md §124)
+  fallback.group.userData.noCollide = true;
   if (!SCRIBE_RIG) return { ...fallback, ready: Promise.resolve(false) };
   const group = new THREE.Group();
+  group.userData.noCollide = true;
   group.add(fallback.group);
   fallback.group.visible = true;
   // as âncoras que as cenas usam (o dado na mão, a câmera mirando o capuz): ficam no Escrivão de código até o modelo chegar

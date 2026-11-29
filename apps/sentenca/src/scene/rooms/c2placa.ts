@@ -112,8 +112,12 @@ export function buildC2Placa(ctx: Ctx): Room {
     B.stone(2 * hw, h - top, 0.4, M.wall, 0, (top + h) / 2, z);
     boxes.push({ min: new THREE.Vector3(-hw, top, z - 0.2), max: new THREE.Vector3(hw, h, z + 0.2) });
     // as ombreiras e a verga de pedra lavrada, saltadas da parede
-    for (const s of [-1, 1]) B.stone(0.16, top, 0.5, M.dressed, s * (hw + 0.08), top / 2, z);
+    for (const s of [-1, 1]) {
+      B.stone(0.16, top, 0.5, M.dressed, s * (hw + 0.08), top / 2, z);
+      boxes.push({ min: new THREE.Vector3(s < 0 ? -hw - 0.16 : hw, 0, z - 0.25), max: new THREE.Vector3(s < 0 ? -hw : hw + 0.16, top, z + 0.25) }); // (a ombreira, §124)
+    }
     B.stone(2 * hw + 0.32, 0.24, 0.52, M.dressed, 0, top + 0.12, z);
+    boxes.push({ min: new THREE.Vector3(-hw - 0.16, top, z - 0.26), max: new THREE.Vector3(hw + 0.16, top + 0.24, z + 0.26) }); // (a verga)
     // a capa do muro, onde ele não chega ao teto (a corrente passa por cima dela)
     if (h < ceil - 0.05) B.stone(x1 - x0, 0.08, 0.48, M.dressed, (x0 + x1) / 2, h + 0.04, z);
     if (notch < h - 0.05) B.stone(nx1 - nx0, 0.07, 0.2, M.dressed, (nx0 + nx1) / 2, notch + 0.035, z - 0.1);
@@ -392,6 +396,10 @@ function runningChain(kit: Kit, B: Batch, M: PesoMats, path: THREE.Vector3[], ga
   const inst = new THREE.InstancedMesh(geo, chainMat(M), N);
   inst.castShadow = true;
   inst.frustumCulled = false;
+  // (a corrente que corre fica fora da colisão: ela anda deitada no chão e rente às paredes e passa por cima dos muros das grades; a pedra
+  // embaixo dela segura o dado. Uma caixa em cima do muro mudaria por onde o dado de Peso passa nesta sala de puzzle: a decidir com o
+  // enigmista. As rodas do chão, sim, são sólidas. DESIGN.md §124)
+  inst.userData.noCollide = true;
   kit.group.add(inst);
   // as rodas nas curvas: o centro um raio para dentro da curva, o eixo perpendicular aos dois trechos
   const wheels: { g: THREE.Group; r: number }[] = [];
@@ -409,6 +417,7 @@ function runningChain(kit: Kit, B: Batch, M: PesoMats, path: THREE.Vector3[], ga
     for (const pg of parts) g.add(new THREE.Mesh(pg, M.iron));
     kit.group.add(g);
     wheels.push({ g, r });
+    if (p.y < 1) kit.solid(new THREE.Box3(g.position.clone().subScalar(r + 0.05), g.position.clone().addScalar(r + 0.05)), { pad: 0.02 }); // (a roda do chão: sólida, §124)
     // o suporte: a chapa que prende a roda na pedra (no teto, se ela está no alto; no chão, se está embaixo)
     const up = p.y > 1;
     const len = up ? Math.max(0.12, 0.42 - r) : 0.1;

@@ -16,13 +16,15 @@
 // luz fria, e muitas e tortas demais para contar (nunca 21, 24 nem 6; não formam figura).
 // A PALETA: a sala é do capítulo 1 em cima e do 2 embaixo (`chapter` muda com a altura dos pés, no patamar do meio de baixo, com folga para não
 // piscar); a cena pode forçar um dos dois (`__c2descida().capitulo(n)`).
-// O que a cena usa (só em desenvolvimento): `__c2descida()` devolve os pontos (patamar, caminho, meio, fim), as correntes (pêndulos que se
-// podem empurrar), a roda, a tocha e os pontos de pó solto nas bordas.
+// AS CORRENTES têm corpo (DESIGN.md §124, chains.ts): nós ligados, presos no alto, batendo na pedra, na roda, no arco e umas nas outras.
+// O que a cena usa (só em desenvolvimento): `__c2descida()` devolve os pontos (patamar, caminho, meio, fim), as correntes (os nós; `empurrar`
+// dá o tranco; `conferir` mede se alguma entra em alguma coisa), a roda, a tocha e os pontos de pó solto nas bordas.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
 import { drip, floorPlane, masonry, reliefMat, ST } from '../arch';
 import { wedge } from './shell';
 import { Batch, chainGeometry, perMeter, pesoMats, ringBolt, seep, tideLine, wetPatch } from '../peso';
+import { makeHangingChains } from '../chains';
 import { fxClock, fxDim } from '../fx';
 import type { PassageRig, Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -53,6 +55,7 @@ const PIERS_Z = [-2.3, 0.4];
 const SUMP = { x0: -1.45, x1: 1.5, z0: -3.1, z1: -0.1, curb: 0.2, h: 0.55, water: -0.25, floor: -1.2 };
 const ARCH = { z: -1.6, spring: 9.2, r: 3.6, thick: 0.45, depth: 0.55 };
 const WHEEL = { y: 11.3, r: 0.9 };
+const CHAIN_R = 0.1; // o raio de colisão das correntes (meia largura do elo)
 // as alturas dos lances (contínuas: o passo segue a rampa; os degraus são o desenho)
 const hA = (z: number) => TOP - R * clamp01((z - ZB) / (ZF - ZB)); // da cabeça (fundo) ao meio da frente
 const hB = (x: number) => TOP - R - R * clamp01((x - XI) / (XJ - XI)); // da frente esquerda à frente direita
@@ -118,7 +121,12 @@ export function buildC2Descida(ctx: Ctx): Room {
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const upd: ((dt: number, t: number) => void)[] = [];
-  const st = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, mat: THREE.Material) => B.stone(x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  // (toda pedra posta com `st` vira também uma caixa de verdade para as CORRENTES: o que se vê é o que elas não atravessam, DESIGN.md §124)
+  const solids: Box[] = [];
+  const st = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, mat: THREE.Material) => {
+    solids.push(box3(x0, y0, z0, x1, y1, z1));
+    return B.stone(x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  };
   const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
     const m = new THREE.Mesh(g, mat);
     m.position.set(x, y, z);
@@ -146,11 +154,16 @@ export function buildC2Descida(ctx: Ctx): Room {
   // A PORTA COM VERGA (capítulo 2): ombreiras de pedra lavrada molhada e uma verga reta e grossa por cima do arco (o arco de sempre fica dentro)
   for (const s of [-1, 1]) st(DX + s * 1.25 - 0.17, 0, Z0, DX + s * 1.25 + 0.17, 2.95, Z0 + 0.22, M.dressed);
   st(DX - 1.6, 2.95, Z0, DX + 1.6, 3.35, Z0 + 0.26, M.dressed);
+  // (as ombreiras e a verga seguram o jogador e o dado: §124)
+  for (const s of [-1, 1]) boxes.push(box3(DX + s * 1.25 - 0.17, 0, Z0, DX + s * 1.25 + 0.17, 2.95, Z0 + 0.22));
+  boxes.push(box3(DX - 1.6, 2.95, Z0, DX + 1.6, 3.35, Z0 + 0.26));
+  rects.push([DX - 1.42, Z0, DX - 1.08, Z0 + 0.22], [DX + 1.08, Z0, DX + 1.42, Z0 + 0.22]);
   // A CINTA DE PEDRA a 3,4 m, em volta das quatro paredes: onde a Casa de baixo encontra a de cima
   st(X0, MID - 0.06, Z0, X0 + 0.12, MID + 0.16, Z1, M.dressed);
   st(X1 - 0.12, MID - 0.06, Z0, X1, MID + 0.16, Z1, M.dressed);
   st(X0, MID - 0.06, Z0, X1, MID + 0.16, Z0 + 0.12, M.dressed);
   st(X0, MID - 0.06, Z1 - 0.12, X1, MID + 0.16, Z1, M.dressed);
+  boxes.push(box3(X0, MID - 0.06, Z0, X0 + 0.12, MID + 0.16, Z1), box3(X1 - 0.12, MID - 0.06, Z0, X1, MID + 0.16, Z1), box3(X0, MID - 0.06, Z0, X1, MID + 0.16, Z0 + 0.12), box3(X0, MID - 0.06, Z1 - 0.12, X1, MID + 0.16, Z1));
   // o teto, no escuro (lajes da cantaria)
   {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), perMeter(M1.wall));
@@ -213,7 +226,9 @@ export function buildC2Descida(ctx: Ctx): Room {
       const sa = o.s1 - (L * k) / NSTEP; // da ponta baixa para a alta
       const sb = o.s1 - (L * (k + 1)) / NSTEP;
       const top = o.y1 + rise * (k + 1);
-      boxes.push(bx(sa, sb, rampEnd, parA, o.base, top - 0.07, o.body));
+      const sb0 = bx(sa, sb, rampEnd, parA, o.base, top - 0.07, o.body);
+      sb0.max.y = top; // (a caixa do degrau vai até o piso de pedra lavrada, que fica por cima: §124)
+      boxes.push(sb0);
       // o piso de pedra lavrada, saliente na frente (o focinho, virado para a ponta baixa)
       bx(sa + dir * 0.05, sb, rampEnd, parA, top - 0.07, top, o.tread);
     }
@@ -285,6 +300,7 @@ export function buildC2Descida(ctx: Ctx): Room {
   // as muretas dos cantos, do lado do poço (fecham a quina entre um lance e o outro)
   st(XI - PT, MID, ZF, XI, TOP - R + 0.95, ZF + PT, M1.wall);
   st(XJ, 0, ZF, XJ + PT, TOP - 2 * R + 0.95, ZF + PT, M.wall);
+  boxes.push(box3(XI - PT, MID, ZF, XI, TOP - R + 0.95, ZF + PT), box3(XJ, 0, ZF, XJ + PT, TOP - 2 * R + 0.95, ZF + PT));
   // O QUE SEGURA O LANCE DE CIMA (capítulo 2, embaixo): uma viga reta de pedra lavrada de parede a parede, sobre dois pilares quadrados; por
   // cima dela, a alvenaria do lance já é a do capítulo 1
   {
@@ -294,7 +310,10 @@ export function buildC2Descida(ctx: Ctx): Room {
     boxes.push(box3(BEAM_X - bw / 2, MID - bh, Z0, BEAM_X + bw / 2, MID, Z1));
     for (const z of [Z0, Z1]) {
       const s = z === Z0 ? 1 : -1;
-      for (const [d, h, w, y] of [[0.4, 0.18, 0.86, MID - bh - 0.09], [0.24, 0.16, 0.7, MID - bh - 0.26]] as const) st(BEAM_X - w / 2, y - h / 2, z + (s > 0 ? 0 : -d), BEAM_X + w / 2, y + h / 2, z + (s > 0 ? d : 0), M.dressed);
+      for (const [d, h, w, y] of [[0.4, 0.18, 0.86, MID - bh - 0.09], [0.24, 0.16, 0.7, MID - bh - 0.26]] as const) {
+        st(BEAM_X - w / 2, y - h / 2, z + (s > 0 ? 0 : -d), BEAM_X + w / 2, y + h / 2, z + (s > 0 ? d : 0), M.dressed);
+        boxes.push(box3(BEAM_X - w / 2, y - h / 2, z + (s > 0 ? 0 : -d), BEAM_X + w / 2, y + h / 2, z + (s > 0 ? d : 0))); // (as mísulas da viga, §124)
+      }
     }
     // a rachadura que a viga levou no vão do meio, e o estribo de ferro que a Casa pôs nela
     const cz = -1.0;
@@ -303,6 +322,7 @@ export function buildC2Descida(ctx: Ctx): Room {
       for (const t of [0.12, 0.44]) B.add(placed(new THREE.BoxGeometry(0.06, 0.06, 0.06), M.iron, BEAM_X + sx * (bw / 2 + 0.04), MID - bh + bh * t, cz));
     }
     B.add(placed(new THREE.BoxGeometry(bw + 0.06, 0.04, 0.2), M.iron, BEAM_X, MID - bh - 0.02, cz));
+    boxes.push(box3(BEAM_X - bw / 2 - 0.07, MID - bh - 0.04, cz - 0.1, BEAM_X + bw / 2 + 0.07, MID, cz + 0.1)); // (o estribo)
     for (const pz of PIERS_Z) {
       const w = 0.7;
       const top = MID - bh;
@@ -389,10 +409,16 @@ export function buildC2Descida(ctx: Ctx): Room {
     put(arcade(XJ - X0), X0, ZB - 0.3, 0); // sob a galeria do fundo
     put(arcade(XJ - PX), PX, ZF, 0); // sob as duas beiras do patamar
     put(arcade(Z1 - ZF), PX, Z1, Math.PI / 2);
+    // (a mísula de arquinhos segura o dado e as correntes: a faixa de 60 cm sob a borda de cada laje, §124)
+    for (const b of [box3(XJ, y, ZB, XJ + 0.3, y + 0.6, ZF), box3(X0, y, ZB - 0.3, XJ, y + 0.6, ZB), box3(PX, y, ZF, XJ, y + 0.6, ZF + 0.3), box3(PX, y, ZF, PX + 0.3, y + 0.6, Z1)]) {
+      boxes.push(b);
+      solids.push(b);
+    }
   }
 
   // ══ O ARCO LÁ EM CIMA (capítulo 1) e a RODA de ferro que pende dele, com as quatro correntes até a água ══
-  const swing: { obj: THREE.Group; L: number; ax: number; az: number; vx: number; vz: number; user: { x: number; z: number }; ph: number }[] = [];
+  // (as correntes que pendem: onde cada uma se prende e o comprimento até a ponta, dentro da água; a física vem depois do bake, com as caixas)
+  const hangs: { pivot: THREE.Vector3; length: number }[] = [];
   const wheel = new THREE.Group();
   {
     // as aduelas: pedras de verdade, uma a uma, com a junta entre elas (de longe lê como arco de pedra, não como um tubo)
@@ -407,7 +433,10 @@ export function buildC2Descida(ctx: Ctx): Room {
       B.add(m);
     }
     // as impostas nas paredes, onde o arco nasce
-    for (const s of [-1, 1]) st(s < 0 ? X0 : X1 - 0.3, ARCH.spring - 0.3, ARCH.z - 0.42, s < 0 ? X0 + 0.3 : X1, ARCH.spring, ARCH.z + 0.42, M1.dressed);
+    for (const s of [-1, 1]) {
+      st(s < 0 ? X0 : X1 - 0.3, ARCH.spring - 0.3, ARCH.z - 0.42, s < 0 ? X0 + 0.3 : X1, ARCH.spring, ARCH.z + 0.42, M1.dressed);
+      boxes.push(box3(s < 0 ? X0 : X1 - 0.3, ARCH.spring - 0.3, ARCH.z - 0.42, s < 0 ? X0 + 0.3 : X1, ARCH.spring, ARCH.z + 0.42));
+    }
     // a roda: aro com o canal da corrente, seis raios, cubo e eixo; gira no plano yz (o eixo corre em x), pendurada da chave do arco por duas
     // chapas de ferro
     wheel.position.set(0, WHEEL.y, ARCH.z);
@@ -427,10 +456,12 @@ export function buildC2Descida(ctx: Ctx): Room {
     kit.group.add(wheel);
     const crown = ARCH.spring + ARCH.r; // o intradorso na chave
     B.add(placed(new THREE.CylinderGeometry(0.05, 0.05, 0.56, 6).rotateZ(Math.PI / 2), M.ironDark, 0, WHEEL.y, ARCH.z));
+    solids.push(box3(-0.28, WHEEL.y - 0.05, ARCH.z - 0.05, 0.28, WHEEL.y + 0.05, ARCH.z + 0.05)); // (o eixo)
     for (const s of [-1, 1]) {
       const h = crown - WHEEL.y + 0.1;
       B.add(placed(new THREE.BoxGeometry(0.05, h, 0.24), M.ironDark, s * 0.22, WHEEL.y + h / 2 - 0.1, ARCH.z));
       B.add(placed(new THREE.BoxGeometry(0.14, 0.05, 0.5), M.iron, s * 0.22, crown - 0.02, ARCH.z));
+      solids.push(box3(s * 0.22 - 0.025, WHEEL.y - 0.1, ARCH.z - 0.12, s * 0.22 + 0.025, crown, ARCH.z + 0.12)); // (as chapas que seguram a roda)
     }
     // a corrente por cima da roda (parada) e as duas pontas que descem; e mais duas, de argolas no intradorso do arco
     const arc: THREE.Vector3[] = [];
@@ -442,25 +473,16 @@ export function buildC2Descida(ctx: Ctx): Room {
     ca.userData.merge = true;
     kit.group.add(ca);
     const bottom = SUMP.water - 0.7; // (a ponta some dentro da água)
-    const hang = (x: number, y: number, z: number, ph: number) => {
-      const g = new THREE.Group();
-      g.position.set(x, y, z);
-      const L = y - bottom;
-      const m = new THREE.Mesh(chainGeometry([V(0, 0, 0), V(0, -L, 0)], 0.22, 0.042), M.iron);
-      m.castShadow = true;
-      g.add(m);
-      kit.group.add(g);
-      swing.push({ obj: g, L, ax: 0, az: 0, vx: 0, vz: 0, user: { x: 0, z: 0 }, ph });
-    };
-    hang(0, WHEEL.y, ARCH.z - WHEEL.r - 0.05, 0.3);
-    hang(0, WHEEL.y, ARCH.z + WHEEL.r + 0.05, 1.9);
+    const hang = (x: number, y: number, z: number) => hangs.push({ pivot: V(x, y, z), length: y - bottom });
+    hang(0, WHEEL.y, ARCH.z - WHEEL.r - 0.05);
+    hang(0, WHEEL.y, ARCH.z + WHEEL.r + 0.05);
     for (const s of [-1, 1]) {
       const x = s * 0.85;
       const y = ARCH.spring + Math.sqrt(ARCH.r * ARCH.r - x * x) - 0.05;
       const ring = placed(new THREE.TorusGeometry(0.1, 0.025, 5, 10), M.iron, x, y - 0.05, ARCH.z);
       ring.rotation.y = Math.PI / 2;
       B.add(ring);
-      hang(x, y - 0.14, ARCH.z, s > 0 ? 3.1 : 4.4);
+      hang(x, y - 0.14, ARCH.z);
     }
   }
 
@@ -496,9 +518,13 @@ export function buildC2Descida(ctx: Ctx): Room {
     d2(t);
   });
   // a fuligem velha das tochas de antes, no alto (as argolas vazias): a casa já desceu carga com mais luz
-  ringBolt(B, M, X0, TOP - R + 1.4, 1.2, 1, 0);
-  ringBolt(B, M, X1, TOP - 2 * R + 1.4, 1.3, -1, 0);
-  ringBolt(B, M, X1, 1.4, -4.6, -1, 0);
+  for (const [x, y, z, nx] of [[X0, TOP - R + 1.4, 1.2, 1], [X1, TOP - 2 * R + 1.4, 1.3, -1], [X1, 1.4, -4.6, -1]] as const) {
+    ringBolt(B, M, x, y, z, nx, 0);
+    // (a argola sai 16 cm da parede: segura o jogador e o dado, §124)
+    const b = box3(Math.min(x, x + nx * 0.17), y - 0.14, z - 0.13, Math.max(x, x + nx * 0.17), y + 0.23, z + 0.13);
+    boxes.push(b);
+    rects.push([b.min.x, b.min.z, b.max.x, b.max.z, b.max.y, b.min.y > 2.5 ? b.min.y - 1.3 : undefined]);
+  }
   // O PÓ SOLTO nas bordas (para o tremor ter o que derrubar): grãos e lascas nas capas das muretas, nas bordas das galerias e nas impostas do arco
   const dust: THREE.Vector3[] = [V(1.1, TOP + 0.96, ZF + 0.09), V(PX + 0.09, TOP + 0.96, 1.2), V(XJ + 0.09, TOP + 0.96, -1.6), V(-0.8, TOP + 0.96, ZB - 0.09), V(1.2, TOP + 0.96, ZB - 0.09), V(-3.3, ARCH.spring + 0.02, ARCH.z), V(3.3, ARCH.spring + 0.02, ARCH.z), V(0, MID + 0.17, Z0 + 0.06), V(XJ - 0.25, TOP - 0.36, -2.4), V(-2.6, TOP - 0.36, ZB - 0.3)];
   grit(kit, [
@@ -540,8 +566,9 @@ export function buildC2Descida(ctx: Ctx): Room {
     }
     B.addGroup(g);
     kit.contact(-2.95, -3.9, 1.3, 1.6);
-    boxes.push(box3(-3.4, 0, -4.55, -2.5, 0.2, -3.25));
-    rects.push([-3.4, -4.55, -2.5, -3.25, 0.2]);
+    // (a tábua partida sobe até ~0,5 m: o trenó segura o jogador e o dado até ali, §124)
+    boxes.push(box3(-3.4, 0, -4.55, -2.5, 0.2, -3.25), box3(-2.62, 0, -4.25, -2.25, 0.52, -3.75));
+    rects.push([-3.4, -4.55, -2.5, -3.25, 0.2], [-2.62, -4.25, -2.25, -3.75, 0.52]);
     // a ADUELA que desceu e quebrou: uma pedra do capítulo 1 (do arco que se vê lá em cima), em cunha, deitada no fundo, partida em duas
     for (const [x, z, ry, sx] of [[-2.9, -0.9, 0.4, 1], [-2.75, -0.35, -0.2, 0.55]] as const) {
       const sh = new THREE.Shape();
@@ -588,23 +615,73 @@ export function buildC2Descida(ctx: Ctx): Room {
   kit.bake();
   kit.group.userData.ownShadows = false;
 
-  // ══ O MOVIMENTO: as correntes pendem (um respiro de ar no poço; e os pêndulos da cena), a roda acompanha, as aberturas tremem ══
-  upd.push((dt, t) => {
-    const g = 9.8;
-    for (const c of swing) {
-      // pêndulo amortecido (a cena empurra com `empurrar`); por cima, um respiro de ar quase parado
-      const w2 = g / c.L;
-      c.vx += (-w2 * c.ax - 0.35 * c.vx) * dt;
-      c.vz += (-w2 * c.az - 0.35 * c.vz) * dt;
-      c.ax += c.vx * dt;
-      c.az += c.vz * dt;
-      const idle = 0.0025;
-      c.obj.rotation.z = c.ax + c.user.z + idle * Math.sin(t * 0.37 + c.ph);
-      c.obj.rotation.x = c.az + c.user.x + idle * Math.sin(t * 0.29 + c.ph * 1.7);
-    }
-    const a = swing[0];
-    wheel.rotation.x = (a.az - (swing[1]?.az ?? 0)) * 2.5;
+  // ══ O MOVIMENTO: as correntes pendem e balançam de verdade (DESIGN.md §124, chains.ts): pesadas, presas no alto, com corpo; batem na pedra, no
+  // ferro, na roda, no arco e umas nas outras, e não atravessam nada; na água da cisterna elas param depressa. A roda acompanha as duas dela ══
+  const chainMat = M.iron;
+  const chains = makeHangingChains({
+    chains: hangs,
+    link: 0.22,
+    thick: 0.042,
+    mat: chainMat,
+    colliders: [...solids, ...boxes],
+    radius: CHAIN_R,
+    floor: (x, z) => (inSump(x, z) ? SUMP.floor : 0),
+    water: { y: SUMP.water, inside: inSump, drag: 5 },
+    air: 0.3,
+    breeze: 0.05,
+    bounce: 0.2,
+    push: (p, r) => {
+      // o jogador (um cilindro de 30 cm, dos pés à cabeça): a corrente que passa por cima da mureta não entra nele
+      const eye = ctx.player.pos;
+      const feet = ctx.feetY();
+      if (p.y > feet - r && p.y < eye.y + 0.25 + r) {
+        const dx = p.x - eye.x;
+        const dz = p.z - eye.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.3 + r && d > 1e-6) {
+          p.x = eye.x + (dx / d) * (0.3 + r);
+          p.z = eye.z + (dz / d) * (0.3 + r);
+        }
+      }
+      // as paredes do poço e o teto
+      p.x = Math.max(X0 + r, Math.min(X1 - r, p.x));
+      p.z = Math.max(Z0 + r, Math.min(Z1 - r, p.z));
+      if (p.y > HT - r) p.y = HT - r;
+      // a roda: um disco de ferro no plano yz (o canal da corrente fica a 0,95 m do eixo)
+      if (Math.abs(p.x) < 0.12 + r) {
+        const dy = p.y - WHEEL.y;
+        const dz = p.z - ARCH.z;
+        const d = Math.hypot(dy, dz);
+        const R0 = WHEEL.r + 0.03;
+        if (d < R0 && d > 1e-6) {
+          p.y = WHEEL.y + (dy / d) * R0;
+          p.z = ARCH.z + (dz / d) * R0;
+        }
+      }
+      // o arco: a pedra começa no intradorso (raio ARCH.r, na faixa do arco); a corrente fica embaixo dele
+      if (Math.abs(p.z - ARCH.z) < ARCH.depth / 2 + r && p.y > ARCH.spring) {
+        const dy = p.y - ARCH.spring;
+        const d = Math.hypot(p.x, dy);
+        if (d > ARCH.r - r) {
+          p.x *= (ARCH.r - r) / d;
+          p.y = ARCH.spring + (dy * (ARCH.r - r)) / d;
+        }
+      }
+    },
   });
+  kit.group.add(chains.mesh);
+  upd.push((dt, t) => {
+    chains.update(dt, t);
+    wheel.rotation.x = (chains.tilt(0).z - chains.tilt(1).z) * 2.5;
+  });
+  // (conferência) a corrente que mais entra em alguma coisa: as pedras, as caixas, as paredes, a roda e o arco
+  const chainCheck = (rr: number) =>
+    chains.check([...solids, ...boxes], rr, (p) => {
+      let w = Math.max(X0 + rr - p.x, p.x - (X1 - rr), Z0 + rr - p.z, p.z - (Z1 - rr), 0);
+      if (Math.abs(p.x) < 0.12) w = Math.max(w, WHEEL.r - 0.02 - Math.hypot(p.y - WHEEL.y, p.z - ARCH.z));
+      if (Math.abs(p.z - ARCH.z) < ARCH.depth / 2 && p.y > ARCH.spring) w = Math.max(w, Math.hypot(p.x, p.y - ARCH.spring) - ARCH.r + rr);
+      return w;
+    });
 
   // a PALETA: em cima, o capítulo 1; embaixo, o 2 (troca no patamar de baixo, com folga para não piscar); a cena pode forçar
   let chap = 1;
@@ -660,8 +737,17 @@ export function buildC2Descida(ctx: Ctx): Room {
         fim: pt(FIM, FIM_LOOK),
         // as correntes: cada uma é um grupo pendurado pelo alto (`obj.position` = o pivô). Para balançar: `empurrar(vx, vz)` dá um tranco em
         // todas (rad/s; x = para os lados, z = para a frente), ou some um ângulo fixo em `user.x`/`user.z` (rad). Pêndulo amortecido, ~7 s
-        correntes: swing.map((c) => ({ obj: c.obj, pivo: c.obj.position.clone(), comprimento: +c.L.toFixed(2), user: c.user, estado: () => ({ x: +c.ax.toFixed(4), z: +c.az.toFixed(4) }) })),
-        empurrar: (vx: number, vz: number) => swing.forEach((c, i) => ((c.vx += vx * (1 + 0.06 * i)), (c.vz += vz * (1 - 0.05 * i)))),
+        correntes: hangs.map((c, i) => ({ pivo: c.pivot.clone(), comprimento: +c.length.toFixed(2), nos: () => chains.nodes[i].map((p) => p.toArray().map((v) => +v.toFixed(3))), estado: () => chains.tilt(i) })),
+        empurrar: (vx: number, vz: number) => chains.push(vx, vz),
+        // (DESIGN.md §124) a conferência: quanto a corrente entra na pedra (m) com um raio de elo `r`, quantos pontos e a menor distância entre duas
+        conferir: (r = 0.08) => chainCheck(r),
+        // (desempenho) quanto custa um quadro das correntes (ms), em média, balançando
+        custo: (n = 200) => {
+          chains.push(0.6, 0.22);
+          const t0 = performance.now();
+          for (let k = 0; k < n; k++) chains.update(1 / 60, k / 60);
+          return +((performance.now() - t0) / n).toFixed(3);
+        },
         roda: wheel,
         tocha: { pos: torchLight.pos.clone(), luz: torchLight, chama: torchFlame },
         // o pó solto: onde o tremor derruba (locais; `poMundo` dá os do mundo, para `puffs.fall`)
@@ -683,7 +769,7 @@ export function buildC2Descida(ctx: Ctx): Room {
     caminho: path.map((p) => ({ ...p })),
     meio: { ...MEIO, olhar: MEIO_LOOK.clone() },
     fim: { ...FIM, olhar: FIM_LOOK.clone() },
-    push: (vx, vz) => swing.forEach((c, i) => ((c.vx += vx * (1 + 0.06 * i)), (c.vz += vz * (1 - 0.05 * i)))),
+    push: (vx, vz) => chains.push(vx, vz),
     dust: () => {
       kit.group.updateMatrixWorld(true);
       return dust.map((p) => kit.group.localToWorld(p.clone()));
@@ -714,7 +800,7 @@ export function buildC2Descida(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#07090a', near: 7, far: 26 },
     ambient: { color: 0x56706c, intensity: 0.86 },
-    boxes: [...boxes, ...kit.boxes],
+    boxes: [...boxes, ...kit.boxes, ...chains.boxes], // (as das correntes andam com elas: o dado bate nelas, §124)
     ambience: { quiet: true, size: (_x, _z, f) => 0.62 + 0.25 * Math.min(1, f / TOP), drips: [{ x: 0.9, y: SUMP.water, z: -3.0 }, { x: 3.0, y: 0, z: -4.4 }] },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects];

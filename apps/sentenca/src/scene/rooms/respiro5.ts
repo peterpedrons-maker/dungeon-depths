@@ -77,17 +77,23 @@ export function buildRespiro5(ctx: Ctx): Room {
   const SY = 0.98;
   const sockPos = new THREE.Vector3(FX, SY + 0.12, Z0 + 0.32);
   kit.box(0.34, 0.12, 0.34, kit.stone, FX, SY - 0.06, Z0 + 0.2, false);
+  // (o suporte de pedra é sólido; a tigela é o alvo do Fogo: o dado tem de chegar a 45 cm dela, e fica de fora, como a cesta do braseiro. §124)
+  kit.solid(new THREE.Box3(new THREE.Vector3(FX - 0.2, SY - 0.12, Z0), new THREE.Vector3(FX + 0.2, SY, Z0 + 0.52)), { box: false });
+  kit.boxes.push({ min: new THREE.Vector3(FX - 0.17, SY - 0.12, Z0), max: new THREE.Vector3(FX + 0.17, SY, Z0 + 0.37) });
   const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.12, 0.13, 10, 1, true), lambert(null, 0x6a5234));
   bowl.position.set(FX, SY + 0.065, Z0 + 0.32);
+  bowl.userData.noCollide = true;
   kit.add(bowl, false);
   const bowlIn = new THREE.Mesh(new THREE.CircleGeometry(0.17, 10), new THREE.MeshBasicMaterial({ color: 0x1a1412 }));
   bowlIn.rotation.x = -Math.PI / 2;
   bowlIn.position.set(FX, SY + 0.11, Z0 + 0.32);
+  bowlIn.userData.noCollide = true;
   kit.add(bowlIn, false);
   // a rachadura e a borda que pega luz
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 4, 16, Math.PI * 1.7), new THREE.MeshBasicMaterial({ color: 0x9a7a4a }));
   rim.rotation.x = -Math.PI / 2;
   rim.position.set(FX, SY + 0.13, Z0 + 0.32);
+  rim.userData.noCollide = true;
   kit.add(rim, false);
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
   flame.scale.set(0.32, 0.28, 1);

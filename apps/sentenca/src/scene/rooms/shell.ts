@@ -241,7 +241,7 @@ export function stairs(kit: Kit, o: { x0: number; x1: number; zLow: number; zHig
     const ta = dir < 0 ? za : za - NOSE;
     const tb = dir < 0 ? zb + NOSE : zb;
     kit.box(o.x1 - o.x0, TH, tb - ta, kit.slab, (o.x0 + o.x1) / 2, top - TH / 2, (ta + tb) / 2);
-    out.push(mkBox(o.x0, y0, za, o.x1, top, zb));
+    out.push(mkBox(o.x0, y0, za, o.x1, top, zb), mkBox(o.x0, top - TH, ta, o.x1, top, tb)); // (e o focinho do piso, DESIGN.md §124)
   }
   return out;
 }
@@ -267,7 +267,7 @@ export function stairsX(kit: Kit, o: { z0: number; z1: number; xLow: number; xHi
     const ta = dir < 0 ? xa : xa - NOSE;
     const tb = dir < 0 ? xb + NOSE : xb;
     kit.box(tb - ta, TH, d, kit.slab, (ta + tb) / 2, top - TH / 2, zc);
-    out.push(mkBox(xa, y0, o.z0, xb, top, o.z1));
+    out.push(mkBox(xa, y0, o.z0, xb, top, o.z1), mkBox(ta, top - TH, o.z0, tb, top, o.z1));
   }
   return out;
 }

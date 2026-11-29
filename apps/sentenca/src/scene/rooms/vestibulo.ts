@@ -357,6 +357,7 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
       m.position.set(SHAFT.x + dx, sz * 0.7, SHAFT.z + dz);
       m.rotation.set(rot, rot * 1.7, 0);
       kit.group.add(m);
+      kit.solid(m, { pad: -0.04 }); // (o entulho segura o jogador e o dado, DESIGN.md §124)
     }
     kit.zone('rubble', (x, z) => (x - SHAFT.x) ** 2 + (z - SHAFT.z) ** 2 < 1.8 ** 2); // os passos no entulho (som, §60)
     dieLie = new THREE.Vector3(SHAFT.x - 0.15, 0.0, SHAFT.z + 1.05); // no chão, à beira da mancha de luz

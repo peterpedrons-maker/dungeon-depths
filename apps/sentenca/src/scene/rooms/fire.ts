@@ -572,12 +572,17 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
       kit.box(SHELF_D, 0.07, 0.5, kit.slab, wx + (nx * SHELF_D) / 2, top - 0.035, at, false);
       kit.box(0.22, 0.22, 0.3, kit.stone, wx + nx * 0.11, top - 0.18, at, false); // a mísula
       boxes.push(mkBox(Math.min(wx, wx + nx * SHELF_D), top - 0.07, at - 0.25, Math.max(wx, wx + nx * SHELF_D), top, at + 0.25));
+      // (a mísula embaixo segura o dado, e a prateleira inteira segura o jogador, que antes entrava nela até a cintura: DESIGN.md §124)
+      boxes.push(mkBox(Math.min(wx, wx + nx * 0.22), top - 0.29, at - 0.15, Math.max(wx, wx + nx * 0.22), top - 0.07, at + 0.15));
+      rects.push([Math.min(wx, wx + nx * SHELF_D), at - 0.25, Math.max(wx, wx + nx * SHELF_D), at + 0.25, top, top - 2.0]);
       shelves.push({ x: wx + (nx * SHELF_D) / 2, y: top, z: at, r: 0.6 });
       return new THREE.Vector3(wx + nx * 0.2, top, at);
     }
     kit.box(0.5, 0.07, SHELF_D, kit.slab, at, top - 0.035, wx + (nz * SHELF_D) / 2, false);
     kit.box(0.3, 0.22, 0.22, kit.stone, at, top - 0.18, wx + nz * 0.11, false);
     boxes.push(mkBox(at - 0.25, top - 0.07, Math.min(wx, wx + nz * SHELF_D), at + 0.25, top, Math.max(wx, wx + nz * SHELF_D)));
+    boxes.push(mkBox(at - 0.15, top - 0.29, Math.min(wx, wx + nz * 0.22), at + 0.15, top - 0.07, Math.max(wx, wx + nz * 0.22)));
+    rects.push([at - 0.25, Math.min(wx, wx + nz * SHELF_D), at + 0.25, Math.max(wx, wx + nz * SHELF_D), top, top - 2.0]);
     shelves.push({ x: at, y: top, z: wx + (nz * SHELF_D) / 2, r: 0.6 });
     return new THREE.Vector3(at, top, wx + nz * 0.2);
   };

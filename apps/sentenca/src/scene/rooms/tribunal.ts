@@ -103,6 +103,7 @@ function altarExtra(api: FireExtraApi): FireExtra {
   }
   // a capa de pedra lavrada em cima e um degrau de base (o altar não é uma caixa)
   kit.box(W + 0.12, 0.07, D + 0.08, stone, AX, TOP + 0.035, Z0 + (D + 0.08) / 2);
+  boxes.push({ min: new THREE.Vector3(AX - W / 2 - 0.06, TOP, Z0), max: new THREE.Vector3(AX + W / 2 + 0.06, TOP + 0.07, Z0 + D + 0.08) }); // (a capa: §124)
   kit.box(W + 0.16, 0.06, D + 0.1, stone, AX, 0.03, Z0 + (D + 0.1) / 2);
   kit.contact(AX, Z0 + D / 2 + 0.05, W + 0.4, D + 0.4);
   // o fundo do nicho, escuro (sem luz: a boca se lê sempre como um buraco; o dado lá dentro tem brilho próprio)
@@ -159,7 +160,15 @@ function altarExtra(api: FireExtraApi): FireExtra {
   const SLAB_Z = ZF - 0.04; // rente à frente do bloco
   const SLAB_IN = ZF - 0.1; // empurrada (e fechada de novo, um pouco funda: sobra a fresta por onde a luz vaza)
   const SLAB_DOWN = OY0 - OW / 2 - 0.02; // escondida dentro do bloco
-  const setSlab = (z: number, y: number) => slab.position.set(AX, y, z);
+  // (a pedra segura o dado e anda com ele: fechada, tampa a boca; empurrada, desce para dentro do bloco junto com a caixa dela. §124)
+  const slabBox: Box = { min: new THREE.Vector3(), max: new THREE.Vector3() };
+  boxes.push(slabBox);
+  const setSlab = (z: number, y: number) => {
+    slab.position.set(AX, y, z);
+    slabBox.min.set(AX - OW / 2 + 0.01, y - OW / 2 + 0.01, z - 0.04);
+    slabBox.max.set(AX + OW / 2 - 0.01, y + OW / 2 - 0.01, z + 0.04);
+  };
+  setSlab(SLAB_Z, (OY0 + OY1) / 2); // (já no lugar: antes do 1º quadro da sala ela ficava no meio do chão, e de longe, com a sala parada, aparecia lá; §124)
 
   // as FRESTAS de luz em volta da pedra (só brilham na cena) e a luz que vaza do nicho
   const seamMat = new THREE.MeshBasicMaterial({ color: 0xffc860, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });

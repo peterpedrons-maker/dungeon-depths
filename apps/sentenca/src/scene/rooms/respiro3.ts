@@ -163,6 +163,9 @@ export function buildRespiro3(ctx: Ctx): Room {
   let scribeK = 0; // 0 = sentado; sobe; some
   let moonTick = 0;
   let scribeGone = false;
+  // (o Escrivão debruçado no banco segura o dado enquanto está ali; quando some, a caixa vai embora: DESIGN.md §124)
+  const scribeBox = mkBox(X0 + 0.85, 0, -20.45, X0 + 1.75, 1.75, -19.55);
+  boxes.push(scribeBox);
   // a marca de giz FRESCA que ele deixa no banco: o quinto risco, atravessado, que fecha um grupo de cinco (a contagem dos condenados; HISTORIA.md,
   // parte E: os quatro primeiros riscos já estavam ali, velhos; o atravessado é branco e novo). Dica de força 1: quem conta é quem passou por aqui.
   const tallyTex = (() => {
@@ -210,7 +213,12 @@ export function buildRespiro3(ctx: Ctx): Room {
     kit.plane(cw, CH.h, reliefPlaneMat(wallT, cw, CH.h, 4.5), cx, CH.h / 2, CH.z0, 0, 0);
     kit.plane(cw, CH.h, reliefPlaneMat(wallT, cw, CH.h, 4.5), cx, CH.h / 2, CH.z1, 0, Math.PI);
     // o batente da passagem, com a frase «ACENDER BRASEIRO ORDEM» por cima (do lado da galeria)
-    for (const z of [CZ - 1.05, CZ + 1.05]) kit.box(0.34, 2.7, 0.3, kit.slab, X0 + 0.12, 1.35, z, false); // os batentes da passagem
+    for (const z of [CZ - 1.05, CZ + 1.05]) {
+      kit.box(0.34, 2.7, 0.3, kit.slab, X0 + 0.12, 1.35, z, false); // os batentes da passagem
+      kit.solid(new THREE.Box3(new THREE.Vector3(X0 - 0.05, 0, z - 0.15), new THREE.Vector3(X0 + 0.29, 2.7, z + 0.15))); // (sólidos, §124)
+    }
+    // (a parede da esquerda em volta da passagem: o dado pode entrar na câmara pela passagem, e por isso `clampDie` deixa o lado livre ali)
+    boxes.push(mkBox(X0 - TW, 0, CH.z0, X0, HT, CZ - 0.9), mkBox(X0 - TW, 0, CZ + 0.9, X0, HT, CH.z1), mkBox(X0 - TW, 2.6, CZ - 0.9, X0, HT, CZ + 0.9), mkBox(X0 - 0.03, 2.55, CZ - 1.2, X0 + 0.19, 2.72, CZ + 1.2));
     // a verga: mais fina e mais rasa que os batentes (a de 30 cm × 34 cm entrava na frase «ACENDER BRASA ORDEM» logo acima, e de baixo a
     // escondia; esta deixa a frase inteira à vista de 2 m da parede para lá; §67)
     kit.box(0.22, 0.17, 2.4, kit.slab, X0 + 0.08, 2.635, CZ, false);
@@ -321,7 +329,8 @@ export function buildRespiro3(ctx: Ctx): Room {
   // puxada e outra caída
   {
     put('t', 'table_wood', X0 + 0.65, 0, -8.45, Math.PI / 2, TH('table_wood'));
-    block(X0, -9.95, X0 + 1.25, -6.95, 0.85);
+    block(X0, -9.95, X0 + 1.45, -6.95, 0.85); // (até a borda do tampo, que sai além dos pés)
+    boxes.push(mkBox(X0 + 0.25, 0.85, -7.8, X0 + 0.75, 1.25, -7.3), mkBox(X0 + 0.2, 0.85, -9.7, X0 + 0.5, 1.3, -9.2)); // (o saco e o castiçal na mesa)
     put('t', 'sack_2', X0 + 0.5, 0.8, -7.55, 0.6, 0.42);
     put('q', 'Mug', X0 + 0.95, 0.8, -8.25, 0.9);
     put('q', 'Table_Plate', X0 + 0.75, 0.8, -8.8, 0);
@@ -331,7 +340,7 @@ export function buildRespiro3(ctx: Ctx): Room {
     block(X0 + 1.3, -8.1, X0 + 1.8, -7.6, 0.6);
     const fallen = put('q', 'Stool', X0 + 1.75, 0.235, -9.55, 0.9);
     fallen.rotation.x = Math.PI / 2;
-    block(X0 + 1.45, -9.85, X0 + 2.05, -9.25, 0.5);
+    block(X0 + 1.45, -9.85, X0 + 2.05, -8.9, 0.5); // (a banqueta caída, com as pernas para fora)
     put('q', 'Bucket_Wooden_1', X0 + 0.45, 0, -7.1, 0.3);
   }
   // 3 · A DESPENSA (direita, junto da entrada): o barril, o caixote com um saco em cima, o balde; a caneca esquecida no barril
@@ -341,6 +350,7 @@ export function buildRespiro3(ctx: Ctx): Room {
     put('q', 'Crate_Wooden', X1 - 0.5, 0, 0.1, 0.12);
     block(X1 - 0.95, -0.37, X1, 0.57, 0.93);
     put('t', 'sack_2', X1 - 0.5, 0.93, 0.15, 2.1, 0.4);
+    boxes.push(mkBox(X1 - 0.7, 0.93, -0.05, X1 - 0.3, 1.35, 0.35)); // (o saco no caixote)
     put('q', 'Bucket_Wooden_1', X1 - 1.25, 0, 0.95, 0.6);
     block(X1 - 1.47, 0.75, X1 - 1.03, 1.15, 0.3);
     put('q', 'Mug', X1 - 0.45, 0.9, 1.25, 2.4);
@@ -353,6 +363,7 @@ export function buildRespiro3(ctx: Ctx): Room {
     put('q', 'Pot_1', X1 - 0.2, 1.66, -13.45, 0.4, 0.16);
     put('q', 'Candle_1', X1 - 0.2, 1.66, -13.85, 0);
     candle(X1 - 0.2, 1.66, -13.85, 0.16, 3.5);
+    kit.solid(new THREE.Box3(new THREE.Vector3(X1 - 0.42, 1.3, -14.0), new THREE.Vector3(X1, 1.86, -12.45))); // (a prateleira e o que está nela: sólidos, §124)
     put('t', 'basket', X1 - 0.45, 0, -12.55, 0.8, TH('basket'));
     block(X1 - 0.8, -12.9, X1, -12.2, 0.62);
     put('q', 'Vase_Rubble_Medium', X1 - 0.6, 0, -13.85, 0.9);
@@ -374,6 +385,7 @@ export function buildRespiro3(ctx: Ctx): Room {
       l.rotation.set(0, k % 2 ? 0 : Math.PI / 2, 0);
       piece(l);
     }
+    kit.solid(new THREE.Box3(new THREE.Vector3(X1 - 0.24, 0.2, -19.78), new THREE.Vector3(X1, 1.5, -19.42))); // (a argola e a corrente que desce dela)
     put('q', 'Chain_Coil', X1 - 0.6, 0, -19.75, 0.6, 0.07);
     put('q', 'Rope_1', X1 - 0.45, 0, -21.15, 1.7);
   }
@@ -498,6 +510,8 @@ export function buildRespiro3(ctx: Ctx): Room {
           if (scribeK > 1.5) {
             scribeGone = true;
             scribe.group.visible = false;
+            scribeBox.min.set(0, -50, 0);
+            scribeBox.max.set(0, -50, 0);
             chalkMark.visible = true;
             moon.shadow.needsUpdate = true;
             ctx.sfx('burnout');

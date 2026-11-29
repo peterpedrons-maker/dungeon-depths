@@ -3260,3 +3260,84 @@ o fim, as correntes, o pó e a paleta). O gatilho é a entrada na sala (uma vez 
 **Pular** (segurando) leva direto ao pé da escada, na face do Peso, já no capítulo 2. Sem o capítulo 2 no jogo, continua a forma do §122 (o
 cartão de fecho e a tela de fim no fim do corredor do Tribunal). O pensamento de entrada da s1 sai (decisão 15 do narrador e item 5 da passagem):
 ele agora é o da escada. Testado no navegador, as seis fases do começo ao fim (~57 s de jogo).
+
+## 124. Tudo o que se vê é sólido: as correntes com corpo e a conferência de colisão (cenógrafo, pedido do Pedro)
+
+O Pedro viu o vídeo da passagem (§122, §123.1) e pediu: «as correntes precisam ter física e colisão própria, pois elas passaram por dentro das
+paredes! Não apenas isso, todos objetos 3D do jogo precisam de física e colisão.»
+
+### 124.1 · As correntes do Poço de Carga (`src/scene/chains.ts`, `rooms/c2descida.ts`)
+- **Antes:** quatro pêndulos rígidos (um grupo girando no pivô). O tranco do tremor (1,4 e 0,5 rad/s) as deitava a ~1,3 rad: passavam por
+  dentro das galerias, das muretas, da escada e da parede.
+- **Agora, corrente de verdade:** cada uma é uma fileira de nós a cada ~25 cm, com distância fixa entre eles (Verlet, como o pano do Escrivão,
+  mas sem esticar), presa no alto. Pesa, balança junto, volta ao prumo; o ar amortece um pouco, a água da cisterna muito.
+- **Colisão:** os nós e três pontos de cada elo contra as caixas da sala (toda pedra posta com `st` agora também vira caixa, mais as do dado),
+  contra as paredes, o teto, a roda (um disco de ferro) e o arco (o intradorso). Uma corrente não atravessa a outra (elo com elo, pelo ponto mais
+  perto entre os dois segmentos). Ao bater, ela quica pouco e perde metade do raspão. Também não entra no jogador (um cilindro de 30 cm).
+- **O passo encolhe** quando ela anda depressa (nenhum nó anda mais que meio raio por passo): não pula uma mureta fina.
+- **Desenho:** os elos são instâncias de um elo só, postos ao longo dos nós, um deitado e o outro em pé (o mesmo elo de antes).
+- **O dado bate nelas:** caixas que andam com a corrente, uma a cada meio metro.
+- **O tranco ficou menor** (`scene.ts`, `quakeTick`: 0,6 e 0,22 rad/s). Com corpo, o de antes as jogava contra a mureta da galeria, na cara de
+  quem está na beira. Agora elas deitam juntas para o lado da galeria, encostam nela e voltam. É uma linha só, se o Pedro quiser mais forte.
+- **A roda** gira com a diferença entre as duas correntes dela, como antes.
+- **Custo:** ~0,4 a 1,2 ms por quadro enquanto balançam (no navegador sem placa de vídeo dos testes); paradas por 1,5 s, elas dormem e não
+  custam nada até o próximo tranco.
+- **Conferência:** `__c2descida().conferir(r)` mede quanto um ponto da corrente (a cada 5 cm) entra em qualquer caixa, parede, na roda ou no
+  arco, e a menor distância entre duas correntes. Na cena de verdade (o jogador anda até a beira, a Casa pende), quadro a quadro: **0 cm de
+  entrada** em todos os quadros e as correntes nunca a menos de 20 cm uma da outra (o diâmetro). Testado também com o tranco antigo e com o dobro
+  dele: 0 cm.
+
+### 124.2 · A conferência de colisão de todas as salas (`src/scene/colcheck.ts`, `tools/verify_colisao.mjs`)
+Uma coisa que se repete, e não olho: `node tools/verify_colisao.mjs [--detalhe] [--sala N] [--resolvidas] [--grao G]` abre o jogo (`?cap2=1`) e,
+em cada sala, pergunta ao gancho `__mdd.colisao(i)`:
+1. **Onde o jogador chega:** anda numa grade de 10 cm com as regras do motor (o círculo de 0,3 m contra os `rects` na altura dos pés,
+   `clampPlayer`, o chão de `groundY` escolhido pelos pés, as paredes dos corredores de ligação; as passagens para as salas vizinhas ficam tampadas).
+2. **O que se vê:** cada malha visível e sólida, amostrada na superfície a cada 8 cm.
+3. **Buraco do jogador:** um ponto da superfície a menos de 20 cm de onde o centro do jogador consegue ficar, na altura do corpo (de 30 cm acima
+   do chão daquele ponto, o degrau que o motor sobe sozinho, ou 45 cm numa escada, até 1,85 m).
+4. **Buraco do dado:** um ponto até 2,5 m acima de um chão que o jogador pisa (a 1 m dele), acima do chão do dado, fora de toda caixa (folga de
+   5 cm) e dentro dos limites de `clampDie`.
+5. Os pontos viram **montinhos** (um objeto) e o relatório dá o lugar, o tamanho, de onde o jogador encosta e a malha.
+
+**O que não precisa de colisão** (o critério): o que não é malha (chamas, brilhos, partículas, linhas); o invisível; o transparente que é luz;
+os decalques e escritas (`polygonOffset`: fuligem, musgo, riscos, sombras de contato, tapetes); a parede de fora leva junto o que sai menos de
+12 cm dela (relevo, argola, pano rente); os **miúdos** (menos de 20 cm acima do que está embaixo: lascas, uma vela num nicho, um livro na mesa);
+os personagens (cada sala põe a caixa do Escrivão onde ele está); e o que a sala marca com `userData.noCollide` (sempre com o motivo no código).
+`userData.walkOver` = o dado bate, o jogador passa por cima. `kit.bake` agora junta as peças respeitando essas marcas.
+
+**Ganchos de teste** (só em desenvolvimento): `__mdd.colisao(i, { G, trace: [x, z] })` (o relatório de uma sala; `trace` devolve o caminho
+do jogador até um ponto, para achar por onde ele vaza), `__mdd.boxesNear(i, x, y, z, r)` (as caixas do dado perto de um ponto), `__mdd.pick()`
+agora devolve também o triângulo acertado; `__c2descida().conferir(r)` e `.custo(n)` (as correntes).
+
+**Ferramentas novas:** `kit.solid(objeto ou caixa, { pad, rect, box, floor })` (a caixa vira `rect` do jogador, com a altura, e `box` do dado);
+as caixas do dado nos aros de porta e entrada (`ringBoxes`, o arco em gomos de 10°), no nicho, no batente, na pilastra, na lousa de parede (até a
+boca dos lampiões, 15 cm), no nicho da gema, na mísula das prateleiras (com `rect`), no focinho dos degraus de `stairs`.
+
+**Antes e depois** (montinhos = objetos; as salas como o jogador as encontra; o "antes" é o código de antes medido com a mesma régua):
+**284 antes (61 do jogador, 223 do dado) → 0 depois, nas 26 salas**, e 0 também com cada sala resolvida (`--resolvidas`: o jogador vai até
+ela, portas abertas, grades em cima, pilares de pé). Os que mais tinham: a Biblioteca (11 / 30), a Escadaria (3 / 18), o Fio de Fogo (6 / 15), o
+Fogo que Corre (7 / 15), a Ponte de Frases (5 / 13), os Nichos (9 / 12), os Banhos (0 / 12). O chão que o jogador alcança encolheu só onde
+entrou um objeto sólido (as quatro alas da Biblioteca, as galerias dos Nichos, o balcão do Fio e o fundo do fosso continuam alcançados) e onde
+antes se saía da sala pela parede (os Nichos e a Escadaria).
+
+**Buracos de verdade que a conferência achou** (além dos objetos sem caixa):
+- **Os Nichos:** com a entrada do lado, a parede da frente da 1ª célula não tinha nada atrás; o jogador saía da sala por ela (`walk` de teste:
+  de z 1,3 a 9,5). E o dado caía pelo chão da câmara alta (agora sólido).
+- **A Escadaria:** do patamar do meio, o jogador atravessava a parede do fundo (caía lá fora); do patamar da frente, a parede acima da entrada.
+- **A Ponte de Madeira:** o canto da última peça da rampa vinha um fio abaixo de `ZN` e caía na conta do lado oeste: um bloco torto de 0,9 m no pé
+  da rampa, que o jogador atravessava (folga de 1 mm em `rampY`).
+- **O Tribunal:** a pedra do altar ficava no meio do chão até o 1º quadro da sala (de longe, com a sala parada, aparecia lá).
+- **A Biblioteca:** o rodapé atravessava o chão das quatro passagens das alas.
+
+**O que se mexe e agora não atravessa nada:** as correntes; a balança (o travessão em oito pedaços, os pratos, a agulha do fiel e os pesos que
+caem no prato); a calha da Ponte de Madeira (seis caixas que a seguem quando cai e quando a Casa repõe outra); o contrapeso das grades do Peso;
+a pedra do altar; o Escrivão debruçado na Galeria (a caixa some com ele); a grade da Lousa (já tinha).
+
+**Deixados de fora de propósito** (com o motivo no código):
+- tochas de parede e tochas de pé (alvos do Fogo; quem segura o dado é a mesa, o poste, o gradil);
+- a boca dos alvos do Fogo: as brasas do braseiro, o cesto dos fogaréus, a tigela do soquete frio e do braseirinho da balança (o dado tem de
+  chegar a 36–55 cm do meio; uma caixa na boca o seguraria fora, vindo de lado). O suporte embaixo de cada um é sólido;
+- os panos e a vara deles (finos, rentes à parede ou dentro de gaiola com caixa; o Fogo os queima pela distância);
+- **a decidir (enigmista):** os pesos pendurados da Balança (a corda CURTA tem 30 cm entre dois pesos, menos que o dado); as canaletas no ar
+  do Fogo que Corre (barrar o jogador fecharia a circulação; no dado, mudariam o arremesso de um puzzle com tempo); a corrente que corre em A
+  Placa (passa por cima do muro de G1); a calha da Ponte de Madeira só para o jogador (34 cm; barrar fecharia a passagem entre as casas 1 e 3).

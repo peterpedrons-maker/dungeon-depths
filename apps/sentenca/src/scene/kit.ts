@@ -154,6 +154,35 @@ export class Kit {
   brick(repeat: [number, number], tint = 1, seed = 11) {
     return lambert(brickTexture(repeat, tint, seed, this.theme));
   }
+
+  // O QUE É SÓLIDO (DESIGN.md §124): a caixa de um objeto (ou uma caixa dada), nas coordenadas da sala, vira obstáculo do jogador (`rects`, com a
+  // altura do topo: o que tem menos de 30 cm ele passa por cima, como um degrau) e do dado (`boxes`). `pad` = folga em volta, em planta (m);
+  // `rect: false` = só o dado; `box: false` = só o jogador; `floor` = o chão em que ele está (padrão 0). Um objeto no ar (o fundo a mais de 1,8 m
+  // do chão) não barra quem passa embaixo.
+  solid(o: THREE.Object3D | THREE.Box3, opt: { pad?: number; rect?: boolean; box?: boolean; floor?: number } = {}) {
+    let b: THREE.Box3;
+    if (o instanceof THREE.Box3) b = o.clone();
+    else {
+      this.group.updateMatrixWorld(true);
+      const inv = this.group.matrixWorld.clone().invert();
+      b = new THREE.Box3();
+      const t = new THREE.Box3();
+      o.updateWorldMatrix(true, true);
+      o.traverse((c) => {
+        const m = c as THREE.Mesh;
+        if (!m.isMesh || !m.geometry) return;
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        t.copy(m.geometry.boundingBox!).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+        b.union(t);
+      });
+    }
+    if (b.isEmpty()) return b;
+    const pad = opt.pad ?? 0;
+    const floor = opt.floor ?? 0; // (o chão debaixo do objeto: num andar alto, quem está bem embaixo não bate)
+    if (opt.box !== false) this.boxes.push({ min: b.min.clone(), max: b.max.clone() });
+    if (opt.rect !== false) this.rects.push([b.min.x - pad, b.min.z - pad, b.max.x + pad, b.max.z + pad, b.max.y, b.min.y - floor > 1.8 ? b.min.y - 1.3 : floor > 0.5 ? floor : undefined]);
+    return b;
+  }
   floorMat(repeat: [number, number]) {
     return lambert(floorTexture(repeat, this.theme));
   }
@@ -360,6 +389,10 @@ export class Kit {
     this.box(dx, h - 0.5, dz, m, x + ox, h / 2, z + oz, false);
     this.box(nx !== 0 ? 0.16 : w + 0.1, 0.25, nz !== 0 ? 0.16 : w + 0.1, this.stone, x + nx * 0.08, 0.125, z + nz * 0.08, false);
     this.box(nx !== 0 ? 0.16 : w + 0.1, 0.25, nz !== 0 ? 0.16 : w + 0.1, this.stone, x + nx * 0.08, h - 0.25, z + nz * 0.08, false);
+    // (sólida, DESIGN.md §124: a base e o capitel saem 16 cm da parede)
+    const a = new THREE.Vector3(x - (nz !== 0 ? (w + 0.1) / 2 : 0), 0, z - (nx !== 0 ? (w + 0.1) / 2 : 0));
+    const b = new THREE.Vector3(x + (nz !== 0 ? (w + 0.1) / 2 : nx * 0.16), h, z + (nx !== 0 ? (w + 0.1) / 2 : nz * 0.16));
+    this.solid(new THREE.Box3(a.clone().min(b), a.max(b)));
   }
 
   // tapete no chão (sem rotação)
@@ -477,6 +510,7 @@ export class Kit {
       this.box(0.44, 0.14, 0.42, this.slab, x, y0 + DH + 0.17, z + dir * 0.19, false); // a imposta
       this.box(0.44, 0.1, 0.42, this.slab, x, y0 + 0.05, z + dir * 0.19, false); // o pé
       this.rects.push([x - 0.22, Math.min(z, z + dir * 0.42), x + 0.22, Math.max(z, z + dir * 0.42), y0 + 2]);
+      this.boxes.push({ min: new THREE.Vector3(x - 0.22, y0, Math.min(z, z + dir * 0.4)), max: new THREE.Vector3(x + 0.22, y0 + DH + 0.24, Math.max(z, z + dir * 0.4)) });
     }
     this.box(2 * DW + 0.5, 0.04, 0.5, this.slab, cx, y0 + 0.02, z + dir * 0.2, false); // a soleira, gasta no meio
   }
@@ -488,6 +522,7 @@ export class Kit {
       this.box(0.42, 0.14, 0.44, this.slab, x + dir * 0.19, y0 + DH + 0.17, z, false);
       this.box(0.42, 0.1, 0.44, this.slab, x + dir * 0.19, y0 + 0.05, z, false);
       this.rects.push([Math.min(x, x + dir * 0.42), z - 0.22, Math.max(x, x + dir * 0.42), z + 0.22, y0 + 2, y0 > 0.5 ? y0 : undefined]); // (num andar alto, não barra quem passa embaixo)
+      this.boxes.push({ min: new THREE.Vector3(Math.min(x, x + dir * 0.4), y0, z - 0.22), max: new THREE.Vector3(Math.max(x, x + dir * 0.4), y0 + DH + 0.24, z + 0.22) });
     }
     this.box(0.5, 0.04, 2 * DW + 0.5, this.slab, x + dir * 0.2, y0 + 0.02, cz, false);
   }
@@ -518,6 +553,17 @@ export class Kit {
     const cz = z + nz * D * 0.5;
     const hw = (w + 0.3) / 2;
     this.rects.push(Math.abs(nx) > 0.5 ? [cx - D / 2, cz - hw, cx + D / 2, cz + hw, y + h + 0.3] : [cx - hw, cz - D / 2, cx + hw, cz + D / 2, y + h + 0.3]);
+    // o dado bate na moldura (o peitoril, as ombreiras e a verga); o vão de dentro fica livre, para ele entrar no nicho
+    const P = (u: number, v: number, d: number) => new THREE.Vector3(x + u * nz + d * nx, y + v, z - u * nx + d * nz); // (do grupo do nicho para a sala)
+    const nb = (u0: number, u1: number, v0: number, v1: number) => {
+      const a = P(u0, v0, 0);
+      const b = P(u1, v1, D);
+      this.boxes.push({ min: a.clone().min(b), max: a.max(b) });
+    };
+    nb(-hw, hw, -0.12, 0);
+    nb(-hw, -w / 2, 0, h);
+    nb(w / 2, hw, 0, h);
+    nb(-hw, hw, h, h + 0.16);
     return g;
   }
 
@@ -645,16 +691,21 @@ export class Kit {
         if (mo.length) moths(this.group, mo);
       }
     }
-    const byMat = new Map<THREE.Material, THREE.Mesh[]>();
+    // (juntam-se as peças do mesmo material e da mesma regra de colisão: o que fica fora dela, `noCollide`/`walkOver`, continua fora, §124)
+    const byMat = new Map<string, THREE.Mesh[]>();
+    const matOf = new Map<string, THREE.Material>();
     for (const o of [...this.group.children]) {
       const m = o as THREE.Mesh;
       if (m.isMesh && m.userData.merge && !Array.isArray(m.material)) {
-        const arr = byMat.get(m.material) ?? [];
+        const key = `${m.material.uuid}|${m.userData.noCollide ? 1 : 0}${m.userData.walkOver ? 1 : 0}`;
+        const arr = byMat.get(key) ?? [];
         arr.push(m);
-        byMat.set(m.material, arr);
+        byMat.set(key, arr);
+        matOf.set(key, m.material);
       }
     }
-    byMat.forEach((meshes, material) => {
+    byMat.forEach((meshes, key) => {
+      const material = matOf.get(key)!;
       if (meshes.length < 2) return;
       const geos = meshes.map((m) => {
         m.updateMatrix();
@@ -668,6 +719,8 @@ export class Kit {
       out.castShadow = meshes.some((m) => m.castShadow); // (as peças que fazem sombra continuam fazendo, juntas)
       out.receiveShadow = meshes.some((m) => m.receiveShadow);
       if (meshes.every((m) => m.userData.noShadow)) out.userData.noShadow = true;
+      if (meshes[0].userData.noCollide) out.userData.noCollide = true;
+      if (meshes[0].userData.walkOver) out.userData.walkOver = true;
       this.group.add(out);
       meshes.forEach((m) => {
         this.group.remove(m);
@@ -780,6 +833,28 @@ const frameRect = (q: number, ox: number, oz: number, r: Rect): Rect => {
   const [bx, bz] = frameDir(q, r[2], r[3]);
   return [Math.min(ax, bx) + ox, Math.min(az, bz) + oz, Math.max(ax, bx) + ox, Math.max(az, bz) + oz, r[4], r[5]];
 };
+
+// AS CAIXAS DO DADO no aro de pedra de uma porta ou entrada (DESIGN.md §124): as duas ombreiras e o arco em gomos de 10° (o gomo invade o vão
+// no máximo 1,5 cm), no quadro da abertura (`q`, `FX`, `FZ`); `za`..`zb` = a espessura do aro, no quadro
+function ringBoxes(out: Box[], q: number, FX: number, FZ: number, y0: number, za: number, zb: number) {
+  const R2 = DW + 0.3;
+  const put = (x0: number, x1: number, ya: number, yb: number) => {
+    const r = frameRect(q, FX, FZ, [x0, za, x1, zb]);
+    out.push({ min: new THREE.Vector3(r[0], y0 + ya, r[1]), max: new THREE.Vector3(r[2], y0 + yb, r[3]) });
+  };
+  put(-R2, -DW, 0, DH);
+  put(DW, R2, 0, DH);
+  const N = 9;
+  for (let k = 0; k < N; k++) {
+    const a0 = (k / N) * (Math.PI / 2);
+    const a1 = ((k + 1) / N) * (Math.PI / 2);
+    for (const s of [-1, 1]) {
+      const xa = s * DW * Math.cos(a1);
+      const xb = s * R2 * Math.cos(a0);
+      put(Math.min(xa, xb), Math.max(xa, xb), DH + DW * Math.sin(a0), DH + R2 * Math.sin(a1));
+    }
+  }
+}
 
 export interface DoorOpts {
   x0: number;
@@ -948,6 +1023,12 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
     g.add(gem);
   }
 
+  ringBoxes(kit.boxes, q, FX, FZ, y0, o.z0, o.z0 + 0.3);
+  // (a pedra da chave, em cima do aro)
+  {
+    const r = frameRect(q, FX, FZ, [-0.2, o.z0 + 0.02, 0.2, o.z0 + 0.36]);
+    kit.boxes.push({ min: new THREE.Vector3(r[0], y0 + ARCH_TOP - 0.04, r[1]), max: new THREE.Vector3(r[2], y0 + ARCH_TOP + 0.34, r[3]) });
+  }
   const zEnd = o.z0 - CORRIDOR;
   const [odx, odz] = frameDir(q, 0, -1);
   const exit: Opening = { x: fr ? FX : 0, z: fr ? FZ : o.z0, dx: Math.round(odx), dz: Math.round(odz) };
@@ -1040,6 +1121,7 @@ export function buildEntrance(kit: Kit, o0: { x0: number; x1: number; z: number;
   rm.position.y = o.y0 ?? 0;
   add(rm);
 
+  ringBoxes(kit.boxes, q, FX, FZ, o.y0 ?? 0, o.z - 0.3, o.z);
   const [idx, idz] = frameDir(q, 0, -1);
   const entry: Opening = { x: FX, z: fr ? FZ : o.z, dx: Math.round(idx), dz: Math.round(idz) };
   return {

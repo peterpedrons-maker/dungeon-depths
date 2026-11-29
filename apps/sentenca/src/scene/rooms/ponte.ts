@@ -59,14 +59,16 @@ const inPit = (x: number, z: number) => Math.abs(x) < PX && z < PZ1 && z > PZ0;
 const inInner = (x: number, z: number) => Math.abs(x) < IN && z < ZN && z > ZS;
 // altura da rampa (para pontos do anel entre a parede do fosso e o chão do fundo)
 function rampY(x: number, z: number) {
-  if (z >= ZN) {
+  // (com folga de um milímetro nas bordas: o canto da peça do fim da rampa, em z = ZN, vinha um fio abaixo de ZN e caía na conta do lado oeste;
+  // o canto subia 0,89 m e virava um bloco torto no pé da rampa, que o jogador atravessava. DESIGN.md §124)
+  if (z >= ZN - 1e-3) {
     if (x > IN) return H.NE;
     if (x >= LAND.x1) return TOP - (x - LAND.x1) * S;
     if (x < -IN) return H.NW;
     if (x <= LAND.x0) return (LAND.x0 - x) * S;
     return TOP; // o patamar
   }
-  if (z <= ZS) {
+  if (z <= ZS + 1e-3) {
     if (x > IN) return H.SE;
     if (x < -IN) return H.SW;
     if (x > BAY) return H.BR + (x - BAY) * S;
@@ -141,6 +143,19 @@ export function buildPonte(ctx: Ctx): Room {
       const bz = alongX ? cz : z0 + (len * k) / n;
       const by = yAt(Math.min(x1 - 0.001, Math.max(x0 + 0.001, bx)), Math.min(z1 - 0.001, Math.max(z0 + 0.001, bz)));
       kit.box(0.07, PH - 0.08, 0.07, kit.stone, bx, by + (PH - 0.08) / 2, bz, false);
+      boxes.push(mkBox(bx - 0.035, by, bz - 0.035, bx + 0.035, by + PH - 0.08, bz + 0.035)); // (o balaústre: o dado bate nele, e passa entre dois)
+    }
+    // o corrimão, em pedaços que acompanham a rampa (DESIGN.md §124: o gradil segura o dado; entre os balaústres, 63 cm, ele ainda passa)
+    const segs = Math.max(1, Math.round(len / 1.2));
+    for (let k = 0; k < segs; k++) {
+      const a = k / segs;
+      const b = (k + 1) / segs;
+      const xa = alongX ? x0 + (x1 - x0) * a : cx - 0.07;
+      const xb = alongX ? x0 + (x1 - x0) * b : cx + 0.07;
+      const za = alongX ? cz - 0.07 : z0 + (z1 - z0) * a;
+      const zb = alongX ? cz + 0.07 : z0 + (z1 - z0) * b;
+      const ys = [yAt(xa, za), yAt(xb, zb), yAt(xa, zb), yAt(xb, za)];
+      boxes.push(mkBox(xa, Math.min(...ys) + PH - 0.1, za, xb, Math.max(...ys) + PH, zb));
     }
   };
   const flatTop = flat(TOP);
@@ -232,6 +247,26 @@ export function buildPonte(ctx: Ctx): Room {
     g.rotation.y = yaw;
     kit.group.add(g);
     const PY = 0.34;
+    // A CALHA É SÓLIDA PARA O DADO (DESIGN.md §124): seis caixas ao longo dela, que andam com ela (quando cai de lado e quando a Casa repõe outra).
+    // O jogador passa por cima, como antes: 34 cm, e barrá-lo fecharia a passagem entre as casas 1 e 3 (`walkOver`: a conferência sabe)
+    g.userData.walkOver = true;
+    const PB = 6;
+    const pBoxes: Box[] = Array.from({ length: PB }, () => mkBox(0, 0, 0, 0, 0, 0));
+    boxes.push(...pBoxes);
+    const corner = new THREE.Vector3();
+    const placeBoxes = () => {
+      g.updateMatrix();
+      pBoxes.forEach((b, k) => {
+        b.min.set(Infinity, Infinity, Infinity);
+        b.max.set(-Infinity, -Infinity, -Infinity);
+        for (let c = 0; c < 8; c++) {
+          corner.set((len * (k + (c & 1))) / PB, c & 2 ? PY + 0.065 : 0, c & 4 ? 0.25 : -0.25).applyMatrix4(g.matrix);
+          b.min.min(corner);
+          b.max.max(corner);
+        }
+      });
+    };
+    placeBoxes();
     const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a30 });
     const woodDark = new THREE.MeshLambertMaterial({ color: 0x5e3c20 });
     const part = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material = wood) => {
@@ -369,6 +404,7 @@ export function buildPonte(ctx: Ctx): Room {
           lamp.intensity = 0;
           if (k >= 1) st = 'ok';
         } else lamp.intensity = front.visible ? 16 : 0;
+        placeBoxes();
         if (st === 'ok' || st === 'burning') lamp.pos.set(home.x + ux * len * Math.max(0.3, runK), 0.9, home.z + uz * len * Math.max(0.3, runK));
       },
     };
@@ -389,6 +425,7 @@ export function buildPonte(ctx: Ctx): Room {
   const sockMats: THREE.MeshBasicMaterial[] = [];
   for (const sx of [-1.55, -0.95]) {
     kit.box(0.26, 0.26, 0.1, kit.stone, sx, 3.72, ZS + 0.05, false);
+    boxes.push(mkBox(sx - 0.13, 3.59, ZS, sx + 0.13, 3.85, ZS + 0.12)); // (o soquete que conta: sólido, §124)
     const m = new THREE.MeshBasicMaterial({ color: 0x2a1a14, fog: false });
     sockMats.push(m);
     const dot = new THREE.Mesh(new THREE.CircleGeometry(0.07, 6), m);

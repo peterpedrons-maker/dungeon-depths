@@ -157,7 +157,7 @@ function sombraExtra(api: FireExtraApi): FireExtra {
   const ae = braziers[2];
   kit.box(0.8, 1.8, 0.8, kit.stone, ae.x, 0.9, ae.z);
   kit.box(0.95, 0.12, 0.95, kit.slab, ae.x, 1.76, ae.z);
-  boxes.push(mkBox(ae.x - 0.4, 0, ae.z - 0.4, ae.x + 0.4, 1.8, ae.z + 0.4));
+  boxes.push(mkBox(ae.x - 0.4, 0, ae.z - 0.4, ae.x + 0.4, 1.8, ae.z + 0.4), mkBox(ae.x - 0.475, 1.7, ae.z - 0.475, ae.x + 0.475, 1.82, ae.z + 0.475)); // (e a capa, mais larga: §124)
   rects.push([ae.x - 0.45, ae.z - 0.45, ae.x + 0.45, ae.z + 0.45]);
   const f = braziers[0];
   kit.box(0.8, 0.7, 0.8, kit.stone, f.x, 0.35, f.z);
@@ -405,7 +405,7 @@ function leiExtra(api: FireExtraApi): FireExtra {
   kit.box(X1 - X0, LV, MZ, kit.stone, 0, LV / 2, (Z0 + MZE) / 2);
   kit.plane(X1 - X0, MZ, kit.floorMat([(X1 - X0) / 2, MZ / 2]), 0, LV + 0.002, (Z0 + MZE) / 2, -Math.PI / 2);
   kit.box(X1 - X0, 0.12, 0.3, kit.slab, 0, LV - 0.06, MZE + 0.1, false); // a capa da borda
-  boxes.push(mkBox(X0, 0, Z0, X1, LV, MZE));
+  boxes.push(mkBox(X0, 0, Z0, X1, LV, MZE), mkBox(X0, LV - 0.12, MZE, X1, LV, MZE + 0.25)); // (e a capa, que sai 25 cm: §124)
   // o parapeito (deixa o vão da rampa)
   kit.box(RX - X0, 0.95, 0.24, kit.stone, (X0 + RX) / 2, LV + 0.475, MZE + 0.12);
   kit.box(RX - X0 + 0.06, 0.08, 0.32, kit.slab, (X0 + RX) / 2, LV + 0.99, MZE + 0.12, false);
@@ -509,7 +509,7 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
     kit.box(FC_PH * 2, c.y, FC_PH * 2, kit.stone, c.x, c.y / 2, z);
     kit.box(FC_PH * 2 + 0.1, 0.08, FC_PH * 2 + 0.1, kit.slab, c.x, c.y - 0.04, z, false);
     kit.contact(c.x, z, FC_PH * 2 + 0.6);
-    boxes.push(mkBox(c.x - FC_PH, 0, z - FC_PH, c.x + FC_PH, c.y, z + FC_PH));
+    boxes.push(mkBox(c.x - FC_PH, 0, z - FC_PH, c.x + FC_PH, c.y, z + FC_PH), mkBox(c.x - FC_PH - 0.05, c.y - 0.08, z - FC_PH - 0.05, c.x + FC_PH + 0.05, c.y, z + FC_PH + 0.05)); // (e o tampo, que sai 5 cm)
     rects.push([c.x - FC_PH, z - FC_PH, c.x + FC_PH, z + FC_PH, c.y]);
   }
   const platAt = (x: number, z: number) => {
@@ -575,10 +575,14 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
         const mid = q0.clone().add(q1).multiplyScalar(0.5);
         const l = q0.distanceTo(q1);
         const g = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, l + 0.02), grooveMat);
+        // (as canaletas ficam de fora da colisão, a decidir com o Pedro e o enigmista: são calhas no ar entre as plataformas, de 0,3 a 1,85 m;
+        // barrar o jogador nelas fecharia a circulação entre as plataformas, e no dado mudariam o arremesso de um puzzle com tempo. DESIGN.md §124)
+        g.userData.noCollide = true;
         g.position.copy(mid).setY(mid.y - 0.02);
         g.lookAt(q1.x, mid.y - 0.02 + (q1.y - q0.y) / 2, q1.z);
         kit.group.add(g);
         const f = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, l + 0.02), offMat);
+        f.userData.noCollide = true;
         f.position.copy(mid).setY(mid.y + 0.015);
         f.lookAt(q1.x, mid.y + 0.015 + (q1.y - q0.y) / 2, q1.z);
         kit.group.add(f);
@@ -614,6 +618,9 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
     const tx = c.x + 0.85;
     const tz = Z0 + c.dz + 0.85;
     kit.box(0.14, 1.4, 0.14, lambert(null, 0x4a3426), tx, c.y + 0.7, tz, false);
+    // (o poste é sólido até o alto: o dado que bate no topo dele fica a ~25 cm da chama e a acende, como antes; §124)
+    boxes.push(mkBox(tx - 0.07, c.y, tz - 0.07, tx + 0.07, c.y + 1.4, tz + 0.07));
+    rects.push([tx - 0.07, tz - 0.07, tx + 0.07, tz + 0.07, c.y + 1.4, c.y]);
     torches.push(makeTorch(kit, ctx, tx, c.y + 1.3, tz, 0, 1, 40, true));
     cells.push(i);
   }
@@ -872,7 +879,8 @@ function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
   // quadrado sobrava 1 m nas diagonais, justo onde ficam os dois fogaréus do lado: entre o poste e a quina invisível sobravam 63 cm, e o
   // jogador (60 cm) esbarrava no ar a mais de 1 m da pedra. Agora a passagem é a que se vê (~1 m na parte mais justa, junto ao pé do poste)
   const round = (r: number) => [9, 27, 45, 63, 81].map((a) => [r * Math.cos((a * Math.PI) / 180), r * Math.sin((a * Math.PI) / 180)]);
-  for (const [hx, hz] of round(1.4)) boxes.push(mkBox(fx - hx, 0, fz - hz, fx + hx, 0.55, fz + hz));
+  // (o dado: nove retângulos, até o pé da bacia, que é mais largo; a borda redonda fica a menos de 1 cm deles: §124)
+  for (const a of [5, 15, 25, 35, 45, 55, 65, 75, 85]) boxes.push(mkBox(fx - 1.47 * Math.cos((a * Math.PI) / 180), 0, fz - 1.47 * Math.sin((a * Math.PI) / 180), fx + 1.47 * Math.cos((a * Math.PI) / 180), 0.55, fz + 1.47 * Math.sin((a * Math.PI) / 180)));
   const basinRects: Rect[] = round(1.45).map(([hx, hz]) => [fx - hx, fz - hz, fx + hx, fz + hz, 0.55]);
   boxes.push(mkBox(fx - 0.95, 0, fz - 0.25, fx + 0.95, 2.45, fz + 0.47));
   kit.contact(fx, fz, 3.4);
@@ -1046,6 +1054,7 @@ function buildWind(api: FireExtraApi, BN: typeof DM_BANNERS, banners: ReturnType
     const hb = big ? 0.34 : 0.24;
     const basket = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.6, hb, 8, 1, true), iron);
     basket.position.set(x, ph + 0.12, z);
+    basket.userData.noCollide = true; // (o cesto é o alvo; a caixa do fogaréu vai até a metade dele, como no braseiro: §124)
     kit.add(basket, false);
     // (cenógrafo) um CESTO de fogo e não uma taça num poste: aro grosso na boca e garras de ferro que sobem dele (o fogaréu dos pátios). Fica
     // longe da cara das tochas da constelação (tocha de parede, nas colunas): nada aqui parece uma delas
@@ -1054,6 +1063,9 @@ function buildWind(api: FireExtraApi, BN: typeof DM_BANNERS, banners: ReturnType
     rim.rotation.x = Math.PI / 2;
     rim.position.set(x, rimY, z);
     rim.userData.merge = true;
+    // (a boca do cesto, as garras e o carvão são o ALVO do Fogo: o dado tem de chegar a 45 cm do meio do cesto, e uma caixa na boca o seguraria
+    // a 44 cm vindo de lado; quem segura o dado é o cesto até a metade, como no braseiro. DESIGN.md §124)
+    rim.userData.noCollide = true;
     kit.group.add(rim);
     for (let q = 0; q < 6; q++) {
       const a = (q / 6) * Math.PI * 2 + 0.3;
@@ -1061,11 +1073,13 @@ function buildWind(api: FireExtraApi, BN: typeof DM_BANNERS, banners: ReturnType
       claw.position.set(x + Math.cos(a) * (r + 0.02), rimY + (big ? 0.09 : 0.065), z + Math.sin(a) * (r + 0.02));
       claw.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35); // (abertas para fora)
       claw.userData.merge = true;
+      claw.userData.noCollide = true;
       kit.group.add(claw);
     }
     // o carvão: um monte (cone baixo), que de lado aparece na boca do cesto
     const coals = new THREE.Mesh(new THREE.ConeGeometry(r * 0.8, big ? 0.16 : 0.12, 8), new THREE.MeshBasicMaterial({ color: 0x2a1610 }));
     coals.position.set(x, rimY - (big ? 0.06 : 0.05), z);
+    coals.userData.noCollide = true;
     kit.group.add(coals);
     // a brasa fraca que pulsa no carvão: a mesma dos soquetes das frases ("isto pode ser aceso")
     const ember = new THREE.Sprite(new THREE.SpriteMaterial({ map: emberTexture(), fog: false, transparent: true, depthWrite: false }));
@@ -1320,7 +1334,7 @@ function memoriaExtra(api: FireExtraApi): FireExtra {
     }
     kit.box(0.5, 0.5, 1.8, kit.slab, x, 2.75, zm, false); // a verga
     kit.box(0.4, H - 3.0, 1.8, kit.stone, x, (H + 3.0) / 2, zm, false);
-    boxes.push(mkBox(x - 0.2, 3.0, zm - 0.9, x + 0.2, H, zm + 0.9));
+    boxes.push(mkBox(x - 0.25, 2.5, zm - 0.9, x + 0.25, H, zm + 0.9)); // (desde o pé da verga, que desce a 2,5 m: §124)
     // as paredes de fundo e frente do anexo (fecham a câmara)
     for (const z of [z0, z1]) {
       kit.box(Math.abs(X1) - AX, H, 0.4, kit.brick([1, 1], 0.95, 71 + Math.round(z)), side * (AX + (Math.abs(X1) - AX) / 2), H / 2, z);
@@ -1364,12 +1378,17 @@ function memoriaExtra(api: FireExtraApi): FireExtra {
   const SY = 1.0;
   const sock = new THREE.Vector3(X0 + 0.32, SY + 0.12, QZ);
   kit.box(0.34, 0.12, 0.34, kit.stone, X0 + 0.2, SY - 0.06, QZ, false);
+  // (o suporte de pedra é sólido; a tigela é o alvo do Fogo e fica de fora, como a cesta do braseiro: DESIGN.md §124)
+  boxes.push(mkBox(X0, SY - 0.12, QZ - 0.17, X0 + 0.37, SY, QZ + 0.17));
+  rects.push([X0, QZ - 0.2, X0 + 0.52, QZ + 0.2, SY + 0.13]);
   const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.12, 0.13, 10, 1, true), lambert(null, 0x6a5234));
   bowl.position.set(X0 + 0.32, SY + 0.065, QZ);
+  bowl.userData.noCollide = true;
   kit.add(bowl, false);
   const bowlIn = new THREE.Mesh(new THREE.CircleGeometry(0.17, 10), new THREE.MeshBasicMaterial({ color: 0x1a1412 }));
   bowlIn.rotation.x = -Math.PI / 2;
   bowlIn.position.set(X0 + 0.32, SY + 0.11, QZ);
+  bowlIn.userData.noCollide = true;
   kit.add(bowlIn, false);
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
   flame.scale.set(0.3, 0.26, 1);

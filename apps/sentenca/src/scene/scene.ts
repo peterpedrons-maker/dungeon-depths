@@ -3044,7 +3044,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       life.react('shake');
       const rig = p.mode === 'desce' ? rooms[p.room].passage : undefined;
       if (rig) {
-        rig.push(1.4, 0.5); // as correntes deitam juntas para o mesmo lado e voltam devagar, como pêndulos
+        // as correntes deitam juntas para o mesmo lado e voltam devagar, como pêndulos. Agora com corpo (DESIGN.md §124, chains.ts): batem na pedra e
+        // umas nas outras; o tranco é menor que antes (1,4 e 0,5 rad/s as jogava a 1,3 rad, por cima das galerias e para dentro das paredes)
+        rig.push(0.6, 0.22);
         rig.dust().forEach((at, k) => fallQ.push({ t: 0.1 + (k % 6) * 0.25, at, n: 14, spread: 0.45, floor: at.y - 6 }));
       } else {
         const fwd = tmpV.set(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -6024,7 +6026,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           const m = h.object as THREE.Mesh;
           const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshLambertMaterial;
           const lp = toL(curRoom, h.point.clone());
-          return { type: m.type, geo: m.geometry?.type, color: mat?.color?.getHexString?.(), op: mat?.opacity, tr: mat?.transparent, p: lp.toArray().map((v) => +v.toFixed(2)), d: +h.distance.toFixed(2) };
+          const pa = m.geometry?.attributes.position as THREE.BufferAttribute | undefined;
+          const tri = h.face && pa ? [h.face.a, h.face.b, h.face.c].map((k) => toL(curRoom, new THREE.Vector3().fromBufferAttribute(pa, k).applyMatrix4(m.matrixWorld)).toArray().map((v) => +v.toFixed(2))) : null;
+          return { type: m.type, geo: m.geometry?.type, color: mat?.color?.getHexString?.(), op: mat?.opacity, tr: mat?.transparent, p: lp.toArray().map((v) => +v.toFixed(2)), d: +h.distance.toFixed(2), tri };
         });
       },
       quizAnswer: (i: number) => quiz.answer(i),
@@ -6269,6 +6273,23 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         }),
       connectors: () => connectors.map((c) => ({ from: c.from, to: c.to, y: c.y, pts: c.pts.map(([x, z]) => [+x.toFixed(2), +z.toFixed(2)]) })),
       skipRoom: (i: number) => rooms[i].skip?.(),
+      // (testes) as caixas do dado da sala i perto de um ponto (local)
+      boxesNear: (i: number, x: number, y: number, z: number, r = 0.5) =>
+        rooms[i].boxes.filter((b) => x > b.min.x - r && x < b.max.x + r && y > b.min.y - r && y < b.max.y + r && z > b.min.z - r && z < b.max.z + r).map((b) => [...b.min.toArray(), ...b.max.toArray()].map((v) => +v.toFixed(2))),
+      // (testes) a conferência de colisão da sala i (DESIGN.md §124, src/scene/colcheck.ts; tools/verify_colisao.mjs roda em todas)
+      colisao: async (i: number, o?: { G?: number; trace?: [number, number] }) => {
+        // (as paredes dos corredores de ligação desta sala, na coordenada dela: o jogador não sai pela passagem)
+        const pl = places[i];
+        const extra: Rect[] = [];
+        for (const c of connectors)
+          if (c.from === i || c.from === i - 1)
+            for (const r of c.rects) {
+              const a = pl.toLocal(new THREE.Vector3(r[0], 0, r[1]));
+              const b = pl.toLocal(new THREE.Vector3(r[2], 0, r[3]));
+              extra.push([Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z), r[4] === undefined ? undefined : r[4] - pl.pos.y, r[5] === undefined ? undefined : r[5] - pl.pos.y]);
+            }
+        return (await import('./colcheck')).collisionCheck(rooms[i], bounds[i], { ...o, extra });
+      },
       save: () => saveGame(),
       darkLevel: () => darkK,
       blackout: (s: number) => (darkQ = { secs: s }),

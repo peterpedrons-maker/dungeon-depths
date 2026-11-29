@@ -206,15 +206,19 @@ export function makeGate(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x?: num
     r.position.set(cwX + s * 0.3, y + (top + 1.1) / 2, o.z + 0.12);
     B.add(r);
   }
+  // (o fundo do nicho e as guias: o dado não entra na parede atrás do contrapeso)
+  kit.boxes.push(box(cwX - 0.34, y, o.z - 0.2, cwX + 0.34, y + nicheH, o.z + 0.14));
   let k = 0;
   let wasMoving = false;
   const dieBox = box(x - hw, y, o.z - 0.07, x + hw, y + top, o.z + 0.07);
+  // o contrapeso é sólido e anda com a grade (a pedra, as cintas de ferro e a orelha): DESIGN.md §124
+  const cwBox = box(cwX - 0.28, 0, o.z + 0.32 - 0.27, cwX + 0.28, 0, o.z + 0.32 + 0.27);
   const self: Gate = {
     open: 0,
     get k() {
       return k;
     },
-    boxes: [dieBox],
+    boxes: [dieBox, cwBox],
     rect: () => (k < 0.85 ? [x - hw, o.z - 0.12, x + hw, o.z + 0.12] : null),
     cw,
     cwTop: () => new THREE.Vector3(cwX, cw.position.y + 0.7 + 0.15, cw.position.z),
@@ -241,6 +245,8 @@ export function makeGate(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x?: num
     cw.position.y = y + cwY0 - (rise * 0.9) * e;
     dieBox.min.y = y + rise * e;
     dieBox.max.y = y + top + rise * e;
+    cwBox.min.y = cw.position.y;
+    cwBox.max.y = cw.position.y + 0.85;
   };
   apply();
   return self;
