@@ -2841,7 +2841,7 @@ Antes de qualquer sala do capítulo 2 entrar no jogo, cada subagente deixou a su
   gente, só se julga com as peças travadas), segredos, gemas, constelações C7 e C8, os furos da face 4 e o que o motor precisa ganhar
   (`pesoFisica.ts`); cada puzzle provado num `tools/verify_c2_*.mjs` (16 verificadores);
 - `textos.md` (narrador): folhas p19 a p27, a cena do giz, o Arquivo Alto, os achados CRIME/PENA/JULGAR e a linha 2 da acusação;
-- `som.md` (sonoplasta): o quarto do capítulo, ferro e correntes ao longe, os sons de placa, peso, corrente, elevador e o passo molhado;
+- `som.md` (sonoplasta): o quarto do capítulo, ferro e correntes ao longe, os sons de placa, peso, corrente, elevador e o chão molhado em dois pisos (decisão do Pedro: `'wet'` só ao lado da água, úmido e abafado, sem som de água; `'water'` na água);
 - `arte.md` (cenógrafo): a paleta verde e fria, o kit (`peso.ts`, `achados.ts`, o chão encharcado) e a sala de estilo `?vitrine=cap2`;
 - a música, «O Contrapeso» (§116), já ligada.
 As decisões abertas de cada um estão no fim do seu documento.

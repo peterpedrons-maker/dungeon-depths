@@ -30,7 +30,9 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     batendo no fundo do fosso.
   - Metal footsteps on concrete: o peso do passo no degrau (bota em concreto).
   - Fantozzi's Footsteps (Grass/Sand & Stone) — Fantozzi, recortados por
-    qubodup: os passos em pedra, degrau e entulho (sapato em pedra).
+    qubodup: os passos em pedra, degrau e entulho (sapato em pedra); e o
+    passo na pedra úmida ao lado da água (capítulo 2): o sapato em pedra,
+    abafado, com o sapato na areia por baixo.
   - Drawing with chalk: giz riscando pedra.
   - Pencil sounds: borracha.
   - Stone door — bonebrah: a porta de pedra e o pilar arrastando; o peso da
@@ -65,8 +67,8 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     funda, um rio ouvido através da pedra (só o grave, bem mais lento).
   - Water drops — ceoxblackj: as gotas grandes, em água funda.
   - E dos pacotes que já estavam: os laços de água corrente do 100 CC0 SFX #2
-    (rubberduck) viram a água escorrendo pela pedra, e o passo molhado dele dá
-    a película de água do passo em pedra molhada.
+    (rubberduck) viram a água escorrendo pela pedra, e o passo molhado dele é
+    o pé na água (as poças e o córrego raso).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

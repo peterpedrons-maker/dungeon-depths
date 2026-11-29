@@ -481,14 +481,18 @@ if want('c2_iron'):
     g2 = fade(rd(f'{DSET}/qubodup-DoorOpen03.ogg', 0.5, 0.5, rate(0.5, 'highpass=f=70,lowpass=f=2100')), 0.2, 0.45)
     wr(mix((nrm(g1), 0, 0), (nrm(g2), 2.6, -1)), 'c2_iron', peak=-3, br='48k')
 
-# ── passo em PEDRA MOLHADA: o sapato na pedra (Fantozzi) com a película de água por baixo (o passo molhado do rubberduck, só o estalo
-# agudo dele, baixo). Pé esquerdo e direito, sempre na mesma ordem ──
-for foot, take, wet in (('l', 'L2', 2), ('r', 'R2', 3)):
+# ── passo em PEDRA ÚMIDA (decisão do Pedro: o 'wet' é só AO LADO da água, a pedra encharcada e a terra úmida perto do córrego e das poças;
+# pisar NA água é a poça, 'water'). Surdo e macio, SEM estalo de água nem respingo: o sapato de couro na pedra (Fantozzi, as mesmas tomadas
+# da pedra seca) sem os agudos (a pedra molhada não devolve o brilho), e por baixo o mesmo sapato na areia (Fantozzi), mais lento e grave,
+# que dá o "ceder" da lama fina. Nenhuma camada do passo molhado do rubberduck. Pé esquerdo e direito, sempre na mesma ordem ──
+WETF = 'highpass=f=55,lowpass=f=1800,lowpass=f=1800'  # (dois filtros iguais: o corte fica mais íngreme)
+# (a areia de cada pé com o seu ganho: as duas tomadas ficam com o mesmo peso no grave)
+for foot, take, sand, sg in (('l', 'L2', 'L1', -3), ('r', 'R2', 'R3', -5)):
     if not want(f'step_wet_{foot}'):
         continue
-    x = trim(rd(f'{FZ}/Fantozzi-Stone{take}.flac', af=STEP))[:int(0.34 * SR)]
-    w = fade(trim(rd(f'{C2}/sfx100v2_footstep_wet_0{wet}.ogg', af='highpass=f=900,lowpass=f=8000')), 0, 0.12)[:int(0.3 * SR)]
-    wr(fade(mix((nrm(x), 0, 0), (nrm(w), 0.008, -7)), 0, 0.08), f'step_wet_{foot}', peak=-4)
+    x = fade(trim(rd(f'{FZ}/Fantozzi-Stone{take}.flac', af=WETF))[:int(0.32 * SR)], 0, 0.1)
+    s = fade(trim(rd(f'{FZ}/Fantozzi-Sand{sand}.flac', af=rate(0.8, 'highpass=f=90,lowpass=f=900,lowpass=f=900')))[:int(0.36 * SR)], 0, 0.14)
+    wr(fade(mix((nrm(x), 0, 0), (nrm(s), 0.006, sg)), 0, 0.1), f'step_wet_{foot}', peak=-4)
 
 # ── os efeitos do PESO ──
 # a placa de pressão AFUNDA (~0,8 s): a laje desce 2 cm raspando, assenta com peso, e lá embaixo o mecanismo responde (uma trava de ferro e

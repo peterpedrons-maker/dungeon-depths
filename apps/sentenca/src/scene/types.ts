@@ -6,7 +6,7 @@ import type { Inscription } from './inscription';
 import type { Flag } from '../story/progress';
 
 // tipo de piso sob os pés (muda o som dos passos). Degrau não é piso: o motor percebe sozinho quando o passo subiu ou desceu.
-export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet'; // ('wet' = pedra molhada, o chão úmido do capítulo 2)
+export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet'; // ('wet' = a pedra úmida SÓ ao lado da água, capítulo 2: passo surdo, sem som de água; dentro da poça/córrego é 'water')
 
 // SOM DO LUGAR (DESIGN.md §60), opcional; coordenadas locais da sala. Sem isto, a sala soa como pedra fechada, com o "ar" de fundo.
 export interface Ambience {

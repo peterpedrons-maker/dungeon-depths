@@ -82,7 +82,7 @@ export type SfxName =
 export type AudioMode = 0 | 1 | 2;
 
 // o que soa sob os pés: o piso (Room.surfaceAt) ou, se o passo subiu/desceu, o degrau
-export type StepKind = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'stair' | 'wet'; // ('wet' = pedra molhada, capítulo 2)
+export type StepKind = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'stair' | 'wet'; // ('wet' = pedra úmida ao lado da água, capítulo 2; na água é 'water')
 
 // qual música: a da tela inicial (e dos créditos) ou a do jogo
 export type MusicScene = 'title' | 'game';
@@ -104,7 +104,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 10;
+const AUDIO_VERSION = 11;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -1324,11 +1324,12 @@ export class Sfx {
     const b = this.buf.get(`step_${surface}_${side}`) ?? this.buf.get(`step_${surface}`) ?? this.buf.get(`step_stone_${side}`);
     if (!b) return;
     this.dbg(`step_${surface}_${side}`);
-    // (wet = pedra molhada, capítulo 2: o passo de pedra com a película de água; um pouco mais claro e com um pouco mais de eco)
-    const vol = { stone: 0.36, stair: 0.42, rubble: 0.4, rug: 0.4, plate: 0.5, water: 0.42, wet: 0.38 }[surface];
-    const rate = { stone: 0.94, stair: 0.9, rubble: 0.95, rug: 0.86, plate: 0.84, water: 0.9, wet: 0.93 }[surface];
-    const cut = { stone: 2600, stair: 2300, rubble: 3600, rug: 700, plate: 950, water: 2400, wet: 4200 }[surface];
-    const verb = { stone: 0.16, stair: 0.18, rubble: 0.14, rug: 0.03, plate: 0.14, water: 0.12, wet: 0.18 }[surface];
+    // (wet = pedra ÚMIDA, capítulo 2, só AO LADO da água (decisão do Pedro; pisar NA água é 'water'): surda e macia, sem estalo de água;
+    // mais grave e mais fechada que a pedra seca, e com menos eco: a pedra encharcada não devolve o agudo)
+    const vol = { stone: 0.36, stair: 0.42, rubble: 0.4, rug: 0.4, plate: 0.5, water: 0.45, wet: 0.21 }[surface];
+    const rate = { stone: 0.94, stair: 0.9, rubble: 0.95, rug: 0.86, plate: 0.84, water: 0.9, wet: 0.9 }[surface];
+    const cut = { stone: 2600, stair: 2300, rubble: 3600, rug: 700, plate: 950, water: 3600, wet: 1600 }[surface];
+    const verb = { stone: 0.16, stair: 0.18, rubble: 0.14, rug: 0.03, plate: 0.14, water: 0.12, wet: 0.1 }[surface];
     const s = ac.createBufferSource();
     s.buffer = b;
     s.playbackRate.value = rate;

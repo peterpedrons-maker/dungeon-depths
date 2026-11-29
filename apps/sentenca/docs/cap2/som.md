@@ -66,9 +66,21 @@ pesada abrem espaço na música e baixam o ambiente, como a porta. Volumes medid
 aprovados: porta −13,8, pilar −13,5, porta fechando −19,3, placa do capítulo 1 −20,6, erro −25,3): placa afunda −19,4, volta −21,0;
 contrapeso desce −16,8, sobe −16,3; puxão de corrente −22,5; elevador parte −14,3, chega −17,3; balança −21,4; pedra pesada −15,9.
 
-**O passo em pedra molhada**: piso novo **`'wet'`** (em `Surface` e `StepKind`): o sapato de couro na pedra (Fantozzi, as mesmas tomadas da
-pedra) com a película de água por baixo (o estalo agudo do passo molhado do rubberduck, baixo), pé esquerdo e direito sempre na mesma ordem.
-A **poça** continua o `'water'` de antes (`kit.puddle`).
+**O chão molhado: dois pisos, só onde há água de verdade** (decidido pelo Pedro: "do lado de muita água, por exemplo do lado do córrego,
+vai ter um som mais abafado de chão, meio úmido, mas não de pisar na água; quando pisar na água em si, aí sim vai ter som de água"):
+
+- **`'wet'`, a pedra úmida AO LADO da água** (a margem do córrego, a borda das poças, o canto onde a água escorre; em `Surface` e
+  `StepKind`): um passo **surdo e macio**, sem estalo de água nem respingo. É o sapato de couro na pedra (Fantozzi, as mesmas tomadas L2/R2
+  da pedra seca) sem os agudos (corte íngreme em 1,8 kHz no arquivo e 1,6 kHz no motor; a pedra encharcada não devolve o brilho) e, por
+  baixo, o mesmo sapato na **areia** (Fantozzi, tomadas L1/R3), uma terça abaixo, que dá o "ceder" da lama fina. Um pouco mais grave
+  (rate 0,9) e com menos eco que a pedra seca. Nenhuma camada do passo molhado do rubberduck. Pé esquerdo e direito sempre na mesma ordem.
+- **`'water'`, pisar NA água** (a poça, `kit.puddle`, o córrego raso): o passo na água de sempre (rubberduck), agora com o filtro do motor
+  mais aberto (3,6 kHz em vez de 2,4) para o respingo se ouvir claramente como água.
+
+Medido no motor (8 passos, sem ambiente; pico do volume momentâneo / integrado): pedra seca −32,1 / −33,5 LUFS; **úmido −33,0 / −35,8**
+(0,9 dB abaixo da pedra no pico: abafado, não sumido); **água −33,7 / −34,9** (antes −35,1 / −36,3). Brilho (centroide do espectro):
+pedra 1,64 kHz, **úmido 0,94 kHz** (acima de 4 kHz, −61 dB: nada de água), **água 2,04 kHz** (acima de 4 kHz, −10,5 dB: o respingo).
+Os três se separam pelo timbre, não pelo volume.
 
 ## 3. A faixa de demonstração
 
@@ -80,7 +92,7 @@ pelo **próprio motor de som do jogo** (`audioRender.ts`, os mesmos arquivos e a
 |---|---|
 | 0 a 6 s | **o capítulo 1, para comparar**: pedra seca, o ar de sempre, passos em pedra |
 | 6,5 s | **entra o capítulo 2**: o ar desce (o rio atrás da pedra), o eco abafa e encurta, a pedra começa a pingar |
-| 8,5 a 12,5 s | passos em **pedra molhada** |
+| 8,5 a 12,5 s | passos em **pedra molhada** (o `'wet'` ANTIGO, com a película de água; o novo, úmido e abafado, está na faixa `passo_umido_demo.mp3`, seção 6) |
 | 14,5 s | um **ferro rangendo** lá longe (às vezes seguido de uma corrente) |
 | 16,5 a 21 s | chegando perto de onde **escorre e pinga** (à esquerda): a água sobe; passos molhados e, aos 19,7 s, três na **poça** |
 | 23 s / 25,4 s | a **placa** afunda / volta |
@@ -102,7 +114,7 @@ pelo **próprio motor de som do jogo** (`audioRender.ts`, os mesmos arquivos e a
 - **Mechanical Sounds**, bmaczero: https://opengameart.org/content/mechanical-sounds
 - **Sea and river wave sounds** (o rio Vístula), randommind: https://opengameart.org/content/sea-and-river-wave-sounds
 - **Water drops**, ceoxblackj: https://opengameart.org/content/water-drops
-- E, dos pacotes que o jogo já tinha: os laços de água e o passo molhado do 100 CC0 SFX #2 (rubberduck), os passos do Fantozzi, os
+- E, dos pacotes que o jogo já tinha: os laços de água do 100 CC0 SFX #2 (rubberduck), os passos do Fantozzi (pedra e areia: o passo úmido), os
   arrastos (AntumDeluge), a porta de pedra (bonebrah), o pedregulho (themightyglider), as quedas (rubberduck) e o trinco (Kenney).
 
 Créditos em `public/audio/CREDITS.txt`; downloads em `tools/fetch_audio.sh` (5ª leva); recortes em `tools/build_audio.py` (5ª leva). Para
@@ -110,13 +122,16 @@ refazer só estes sons: `python3 -I tools/build_audio.py <pasta dos downloads> p
 step_wet_l step_wet_r plate_down plate_up weight_down weight_up chain_run lift_run lift_start lift_stop scale_settle heavy_drag`.
 
 **Tamanho**: 17 arquivos, 0,52 MB (o maior é o ar, 106 KB, e a água, 94 KB, laços de 18 e 16 s a 48 kbps). O áudio inteiro foi de 3,60 para
-4,13 MB (já contando os três instrumentos novos da música do capítulo 2). `AUDIO_VERSION` 10; cache `sentenca-v152`.
+4,13 MB (já contando os três instrumentos novos da música do capítulo 2). `AUDIO_VERSION` 10; cache `sentenca-v152`. (O passo úmido novo
+tem o mesmo tamanho do antigo, 3,6 KB por pé; `AUDIO_VERSION` 11, cache `sentenca-v161`.)
 
 ## 5. O que falta ligar quando as salas existirem
 
 1. **`Room.chapter = 2`** em cada sala do capítulo (já escolhe o quarto inteiro).
 2. **`ambience.drips`** onde a água pinga e escorre (o motor já põe a gota visível, §100); `size` como sempre, ou deixar o motor estimar.
-3. **Pisos**: `kit.zone('wet', ...)` no chão úmido (ou a sala inteira `surfaceAt = () => 'wet'`), `kit.puddle` nas poças.
+3. **Pisos**: o chão do capítulo é **pedra seca** (`'stone'`); `'wet'` **só ao lado da água** (`kit.zone('wet', ...)` numa faixa de ~0,8 m
+   em volta das poças, na margem do córrego e nas manchas onde a água escorre); `'water'` dentro das poças e do córrego raso (`kit.puddle`).
+   Nunca a sala inteira `'wet'` (decisão do Pedro). A sala de estilo (`?vitrine=cap2`) já faz assim.
 4. **Os efeitos**: acrescentar os nomes novos à lista de `Ctx.sfx` em `types.ts` (hoje ela aceita só os do capítulo 1) e chamar
    `ctx.sfx('plateDown')` etc. nos momentos certos.
 5. **O contínuo**: expor `chain(nível, lado)`, `lift(nível)` e `drag(s)` no `Ctx` (duas linhas em `types.ts` e `scene.ts`; o lado é o
@@ -129,8 +144,9 @@ step_wet_l step_wet_r plate_down plate_up weight_down weight_up chain_run lift_r
 - **O ar do capítulo 2** é um rio de verdade, bem grave, atrás da pedra. É a camada de mais peso da faixa (~−38 dB sozinho). Se ficar
   presente demais junto da música nova, é um número em `CHAPTER_ROOM` (`air`).
 - **As gotas grandes** (35% das gotas) e o **ferro longe** (de 28 a 70 s): mais ou menos raros?
-- **O passo em pedra molhada** é uma camada fina por cima da pedra de sempre (o jogador anda nele o capítulo inteiro, então ficou discreto).
-  Se quiser mais "água", dá para subir a película.
+- ~~**O passo em pedra molhada**~~ **Decidido pelo Pedro**: o chão molhado só onde há água, em dois pisos: `'wet'` ao lado da água (úmido
+  e abafado, sem som de água) e `'water'` na água (seção 2). Faixa para comparar:
+  `/tmp/claude-0/-home-user-dungeon-depths/d4cf686d-f3ce-5fe0-9bec-cafa2f051157/scratchpad/passo_umido_demo.mp3`.
 - Não deu para ouvir: tudo foi escolhido e calibrado por medida (nível, espectro, envelope) e pela comparação com os sons aprovados. A
   **convivência com a música do capítulo 2** (fagote, trompa e pizzicato graves, na mesma região do ar) não foi testada: a música ainda não
   está ligada.
