@@ -205,28 +205,68 @@ function score(ink: Pt[], dots: Pt[]) {
   const precision = dots.filter((p) => near(p, ink, 9)).length / dots.length;
   return recall + precision > 0 ? (2 * recall * precision) / (recall + precision) : 0;
 }
-// o glifo que está escrito (o id do mais parecido, ou '' se não é nenhum)
-export function readGlyph(dots: Pt[]): { id: string; f: number } {
-  if (dots.length < 10) return { id: '', f: 0 };
+// o glifo que está escrito (o id do mais parecido, ou '' se não é nenhum). `size` = o tamanho da lacuna (m por símbolo).
+// Conferido pelo enigmista com giz escrito do jeito de gente (um quadradinho de 4,2 cm a cada 2 cm de arrasto; um clique é UM quadradinho;
+// docs/passagens/regras.md §7, item 5):
+//  a) lê a partir de um pontinho (um clique já É o UM);
+//  b) o ZERO é reconhecido ANTES de comparar, pelo que se vê: um anel centrado, com buraco maior que meio quadradinho de giz e a volta inteira
+//     (nenhum vão de ângulo maior que 60°: assim IGUAL e ABRIR, dois traços, não viram ZERO). Sem isso, o UM "enchido" virava ZERO e o ZERO
+//     grande virava VER ou TODOS;
+//  c) o desenho é encaixado na caixa de cada glifo antes da nota (a mesma escala nos dois eixos, entre 0,75 e 1,35): quem escreve um pouco
+//     maior, menor ou fora do meio ainda é lido;
+//  d) se no fim der ZERO sem anel que se vê, é UM.
+const S_GRID = (34 * GLYPH_SIZE) / 130; // a distância entre dois pontos da grade do glifo, em px da célula
+const boxOf = (pts: Pt[]) => {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const [x, y] of pts) {
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x);
+    y1 = Math.max(y1, y);
+  }
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(x1 - x0, y1 - y0) };
+};
+function isRing(dots: Pt[], size: number) {
+  if (dots.length < 6) return false;
+  const n = CELL + PAD * 2;
+  const cx = dots.reduce((a, d) => a + d[0], 0) / dots.length;
+  const cy = dots.reduce((a, d) => a + d[1], 0) / dots.length;
+  if (Math.hypot(cx - n / 2, cy - n / 2) > 12) return false;
+  const r = dots.map((d) => Math.hypot(d[0] - cx, d[1] - cy));
+  const rmax = Math.max(...r);
+  const rmin = Math.min(...r);
+  const half = 0.021 / (size / CELL); // meio quadradinho de giz, em px
+  if (rmax >= 1.3 * S_GRID || rmin <= 0.55 * rmax || rmin <= half + 1) return false;
+  const ang = dots.map((d) => Math.atan2(d[1] - cy, d[0] - cx)).sort((p, q) => p - q);
+  let gap = ang[0] + Math.PI * 2 - ang[ang.length - 1];
+  for (let i = 1; i < ang.length; i++) gap = Math.max(gap, ang[i] - ang[i - 1]);
+  return gap <= Math.PI / 3;
+}
+export function readGlyph(dots: Pt[], size: number): { id: string; f: number } {
+  if (!dots.length) return { id: '', f: 0 };
+  if (isRing(dots, size)) return { id: 'n0', f: 1 };
+  const db = boxOf(dots);
   let best = '';
   let bf = -1;
   for (const w of WORDS) {
     if (glyphsOf(w.id).length !== 1) continue;
-    const f = score(inkOf(w.id), dots);
+    const ink = inkOf(w.id);
+    let pts = dots;
+    const gb = boxOf(ink);
+    if (db.s > 30 && gb.s > 30) {
+      const k = Math.min(1.35, Math.max(0.75, gb.s / db.s));
+      pts = dots.map(([x, y]) => [gb.cx + (x - db.cx) * k, gb.cy + (y - db.cy) * k] as Pt);
+    }
+    const f = score(ink, pts);
     if (f > bf) {
       bf = f;
       best = w.id;
     }
   }
-  // UM (um ponto cheio) e ZERO (um anel no mesmo ponto) só diferem no meio: com a folga de 9 px os dois dão nota igual. Decide o vazio do
-  // meio: no anel, quase nenhum traço fica perto do centro do que foi riscado; no ponto, o traço enche o meio
-  if (best === 'n0' || best === 'n1') {
-    const cx = dots.reduce((a, d) => a + d[0], 0) / dots.length;
-    const cy = dots.reduce((a, d) => a + d[1], 0) / dots.length;
-    const r = dots.map((d) => Math.hypot(d[0] - cx, d[1] - cy));
-    const rmax = Math.max(...r, 1);
-    best = r.filter((v) => v < rmax * 0.45).length / dots.length < 0.08 ? 'n0' : 'n1';
-  }
+  if (best === 'n0') best = 'n1'; // (ZERO sem anel que se vê: é o ponto do UM)
   return bf >= 0.7 ? { id: best, f: bf } : { id: '', f: bf };
 }
 // os pontos de giz de uma lacuna, em pixels da célula. `size` = o tamanho da inscrição (m por símbolo), `nx/nz` = para onde a parede olha
@@ -241,10 +281,12 @@ export function gapDots(ctx: Ctx, gap: THREE.Mesh, size: number, nx: number, nz:
     return [n / 2 + u / pxm, n / 2 - w / pxm] as Pt;
   });
 }
-// a Casa lê quando o jogador PARA de riscar (0,8 s sem traço novo); `read` é chamado uma vez por pausa
-export function onChalkPause(ctx: Ctx, read: () => void) {
+// a Casa lê quando o jogador PARA de riscar (0,8 s sem traço novo), e só se o giz NAS LACUNAS mudou desde a última leitura (`sig`: uma
+// assinatura dos pontinhos delas; sem isso, qualquer traço na sala repetia a leitura e a P4 recontava o mesmo número errado)
+export function onChalkPause(ctx: Ctx, sig: () => string, read: () => void) {
   let rev = -1;
   let idle = 0;
+  let last = '';
   return (dt: number) => {
     if (ctx.chalk.revision !== rev) {
       rev = ctx.chalk.revision;
@@ -253,7 +295,35 @@ export function onChalkPause(ctx: Ctx, read: () => void) {
     }
     const was = idle;
     idle += dt;
-    if (was <= 0.8 && idle > 0.8) read();
+    if (was <= 0.8 && idle > 0.8) {
+      const s = sig();
+      if (s === last) return;
+      last = s;
+      read();
+    }
+  };
+}
+// a assinatura do giz de umas lacunas (para `onChalkPause`)
+export const gapsSig = (ctx: Ctx, gaps: THREE.Mesh[]) => () => gaps.map((g) => ctx.chalk.dotsOn(g).map((d) => `${d.x.toFixed(3)},${d.y.toFixed(3)}`).join(';')).join('|');
+// o SINAL DE "LI": a Casa leu um glifo de verdade e ele não abre. A moldura da lacuna dá um brilho curto e um estalo de pedra (sem ele, "a Casa
+// leu e não é" ficava igual a "a Casa não leu"). Devolve o relógio do brilho, para a sala chamar no update.
+export function readSign(ctx: Ctx, gaps: THREE.Mesh[]) {
+  let t = 1;
+  const mats = gaps.map((g) => g.material as THREE.MeshLambertMaterial);
+  return {
+    flash() {
+      t = 0;
+      ctx.sfx('plate'); // (um estalo de pedra: nem o do erro, que castiga, nem o da lingueta, que é passo certo)
+    },
+    update(dt: number) {
+      if (t >= 1) return;
+      t = Math.min(1, t + dt / 0.6);
+      const k = Math.sin(t * Math.PI);
+      for (const m of mats) {
+        m.emissive.setHex(0xc8b890);
+        m.emissiveIntensity = 0.45 * k;
+      }
+    },
   };
 }
 

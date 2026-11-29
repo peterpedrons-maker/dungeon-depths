@@ -15,7 +15,7 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
 import { bat } from '../critters';
 import { mistBank } from '../fx';
-import { gapDots, makePassagem, onChalkPause, readGlyph } from '../passagem';
+import { gapDots, gapsSig, makePassagem, onChalkPause, readGlyph, readSign } from '../passagem';
 import { HER_PAGES } from '../../story/herpages';
 import { progress } from '../../story/progress';
 
@@ -305,15 +305,20 @@ export function buildRespiro4(ctx: Ctx): Room {
     });
   if (progress.has('p4')) setLit(6);
   let p4Read: string[] = [];
-  const p4Pause = onChalkPause(ctx, () => {
+  const p4Sign = readSign(ctx, gaps);
+  const p4Pause = onChalkPause(ctx, gapsSig(ctx, gaps), () => {
     if (show || p4.isOpen() || p4.opening()) return;
-    p4Read = gaps.map((g) => readGlyph(gapDots(ctx, g, P4SIZE, 1, 0)).id);
+    p4Read = gaps.map((g) => readGlyph(gapDots(ctx, g, P4SIZE, 1, 0), P4SIZE).id);
     const [a, b] = p4Read.map(digit);
-    if (a < 0 || b < 0) return; // (a Casa só lê com as duas casas escritas, e só números)
+    if (a < 0 || b < 0) {
+      if (p4Read.every((id) => id)) p4Sign.flash(); // (leu as duas casas, e não são números)
+      return; // (a Casa só lê com as duas casas escritas, e só números)
+    }
     const v = a * 6 + b;
+    if (v === 0) p4Sign.flash(); // (ZERO ZERO: nenhum ponto acende; o sinal diz que leu)
     show = { t: 0, n: v, over: v > 6 };
   });
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__p4 = { open: () => p4.open(), isOpen: () => p4.isOpen(), read: () => p4Read, dots: () => gaps.map((g) => readGlyph(gapDots(ctx, g, P4SIZE, 1, 0))).concat(gaps.map((g) => ({ id: JSON.stringify(gapDots(ctx, g, P4SIZE, 1, 0).map((d) => d.map(Math.round))), f: ctx.chalk.dotsOn(g).length }))), gaps: () => gaps.map((g) => [g.position.x, g.position.y, g.position.z]) };
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__p4 = { open: () => p4.open(), isOpen: () => p4.isOpen(), read: () => p4Read, dots: () => gaps.map((g) => readGlyph(gapDots(ctx, g, P4SIZE, 1, 0), P4SIZE)).concat(gaps.map((g) => ({ id: JSON.stringify(gapDots(ctx, g, P4SIZE, 1, 0).map((d) => d.map(Math.round))), f: ctx.chalk.dotsOn(g).length }))), gaps: () => gaps.map((g) => [g.position.x, g.position.y, g.position.z]) };
   // a folha dela, no patamar do meio
   const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.004, 0.3), lambert(null, 0xd8b880));
   leaf.position.set(-1.2, L1 + 0.01, -7.2);
@@ -441,6 +446,7 @@ export function buildRespiro4(ctx: Ctx): Room {
       kit.tick(dt, t);
       p4.update(dt, t);
       if (!p4.isOpen() && !p4.opening()) p4Pause(dt);
+      p4Sign.update(dt);
       if (show) {
         // um ponto a cada 0,4 s; depois: seis = abre; mais = os seis piscam; menos = apagam
         show.t += dt;

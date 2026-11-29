@@ -3110,9 +3110,12 @@ lado. As quatro palavras são as de quem conta o que viu: **EU, VER, CONTAR, ALG
   marco (`progress`: `p1` a `p4`). Toda peça sólida entra nas superfícies da sala (sem isso, o dado posicionado atravessava o selo). A câmara pode
   ficar no alto (`y`: a P4 está a 9 m). A luz da folha é mais fraca que a dos nichos de segredo (`makeGemNiche(..., glow)`): numa câmara de 1,8 m,
   a luz cheia estourava o desenho.
-- **A chave a giz** (`readGlyph`): a Casa lê a lacuna 0,8 s depois do último traço e compara o giz com **todos** os glifos de um símbolo (sem
-  isso, SALA, CASA, LIVRO e CHAVE passavam por PORTA). UM (um ponto cheio) e ZERO (um anel no mesmo ponto) davam a mesma nota com a folga de
-  9 px: quando o melhor é um dos dois, decide o **meio vazio** do que foi riscado. No erro o giz fica (o jogador apaga).
+- **A chave a giz** (`readGlyph`, conferido pelo enigmista com giz escrito do jeito de gente: um quadradinho de 4,2 cm a cada 2 cm de arrasto,
+  um clique é um quadradinho): a Casa lê a lacuna 0,8 s depois do último traço, e só se o giz NAS LACUNAS mudou. Lê a partir de um pontinho
+  (um clique já é o UM); reconhece o **ZERO** antes de tudo pelo que se vê (um anel centrado, com buraco maior que meio quadradinho e a volta
+  inteira); encaixa o desenho na caixa de cada glifo (quem escreve um pouco maior, menor ou fora do meio ainda é lido) e compara com **todos**
+  os glifos de um símbolo (sem isso, SALA, CASA, LIVRO e CHAVE passavam por PORTA). No erro o giz fica (o jogador apaga), e um **sinal de "li"**
+  (a lacuna dá um brilho curto e um estalo de pedra) separa "a Casa leu e não é" de "a Casa não leu".
 - **P1 · A Laje Pesada** (Biblioteca, Átrio, parede esquerda, num caixote de alvenaria embaixo da passarela): o **dado de Peso parado na placa**
   da frente; o Fogo não afunda. Câmara de **EU** (dois vultos; o da esquerda fala com a mão no peito). Como o Peso chega no altar do Tribunal e a
   volta fica livre, **a P1 já abre no fim do capítulo 1**: por isso a **p28** entrou no caderno (`HER_PAGES`, depois da p18).

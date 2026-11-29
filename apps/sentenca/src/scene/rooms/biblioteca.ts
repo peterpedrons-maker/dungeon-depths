@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { floorTexture, plateTexture } from '../textures';
 import { HER_PAGES } from '../../story/herpages';
 import { carveGlyph } from '../achados';
-import { drawingTexture, gapDots, makePassagem, onChalkPause, readGlyph } from '../passagem';
+import { drawingTexture, gapDots, gapsSig, makePassagem, onChalkPause, readGlyph, readSign } from '../passagem';
 import { buildDoor, buildEntrance, Kit, lambert, T } from '../kit';
 import { makeCloth, makeGemNiche, makeTorch, makeWallBoard, type Torch } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
@@ -742,10 +742,13 @@ export function buildBiblioteca(ctx: Ctx): Room {
   interactables.push(...p2.interactables);
   const p2Gap = p2Sign!.gap!;
   let p2Read = { id: '', f: 0 };
-  const p2Pause = onChalkPause(ctx, () => {
-    p2Read = readGlyph(gapDots(ctx, p2Gap, P2SIZE, 0, -1));
+  const p2Sign2 = readSign(ctx, [p2Gap]);
+  const p2Pause = onChalkPause(ctx, gapsSig(ctx, [p2Gap]), () => {
+    p2Read = readGlyph(gapDots(ctx, p2Gap, P2SIZE, 0, -1), P2SIZE);
     if (p2Read.id === 'giz') p2.open();
+    else if (p2Read.id) p2Sign2.flash(); // (leu um glifo de verdade, e não é)
   });
+
   // (a câmara da P2 fica fora da caixa da ala: o dado que entra nela não pode ser empurrado de volta para o Átrio)
   const inP2 = (x: number, z: number) => z > WINGS.pedras[1] - 0.05 && z < WINGS.pedras[1] + 2.0 && x > P2X - 1.2 && x < P2X + 1.2;
   // P3 · O FUNIL PARADO (docs/passagens/regras.md §3): no corredor de ENTRADA da Biblioteca (o trecho reto, parede oeste), fora da sala e longe
@@ -763,13 +766,14 @@ export function buildBiblioteca(ctx: Ctx): Room {
     p3 = makePassagem(kit, ctx, { id: 'p3', x: P3X, z: P3Z, nx: 1, nz: 0, w: 1.2, h: 2.2, len: 1.8, depth: 1.4, ceil: 2.7, open: 'slide', word: 'contar', drawing: 'contar', page: HER_PAGES.some((pg) => pg.id === 'p30') ? 'p30' : undefined });
     // a frase, à direita da parede lavrada (de quem olha), e o soquete embaixo
     const PZ = Z1 + 3.0;
-    kit.inscribe({ words: [null, null, 'pequeno', 'confirmado'], x: P3X + 0.025, y: 1.65, z: PZ, nx: 1, nz: 0, size: 0.3, age: 0.2, seed: 737 });
+    kit.inscribe({ words: [null, null, 'pequeno', 'conf'], x: P3X + 0.025, y: 1.65, z: PZ, nx: 1, nz: 0, size: 0.3, age: 0.2, seed: 737 });
     kit.box(0.26, 0.06, 0.34, kit.slab, P3X + 0.13, 1.08, PZ, false);
     kit.box(0.2, 0.025, 0.26, lambert(null, 0x24222a), P3X + 0.13, 1.115, PZ, false); // (a cova do soquete)
     // a balancinha travada, à esquerda, numa prateleira de pedra sobre mísula
     const BZ = Z1 + 6.4;
     const bronze = lambert(null, 0x5a4630);
     const iron = lambert(null, 0x34343c);
+    const pin = lambert(null, 0x8a8a96); // (os PINOS que travam: ferro claro, para se verem)
     const sx = P3X + 0.24;
     kit.box(0.5, 0.1, 1.3, kit.slab, P3X + 0.25, 0.9, BZ, false);
     kit.box(0.3, 0.25, 0.3, kit.stone, P3X + 0.15, 0.72, BZ, false);
@@ -782,12 +786,14 @@ export function buildBiblioteca(ctx: Ctx): Room {
       const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.03, 14), bronze);
       plate.position.set(sx, 1.08, pz);
       kit.group.add(plate);
-      kit.box(0.03, 0.13, 0.03, iron, sx, 1.01, pz, false); // o PINO que trava o prato na prateleira
+      kit.box(0.045, 0.15, 0.045, pin, sx, 1.0, pz, false); // o PINO que trava o prato na prateleira
     }
-    kit.box(0.14, 0.02, 0.02, iron, sx, 1.36, BZ, false); // o pino que trava o travessão no poste
+    kit.box(0.18, 0.035, 0.035, pin, sx, 1.36, BZ, false); // o pino que trava o travessão no poste
+    kit.box(0.035, 0.035, 0.035, pin, sx + 0.1, 1.36, BZ, false); // (a cabeça dele)
     // as três pedras do prato da ESQUERDA (de quem olha: +z), presas por grampos, com o NOME talhado na face da frente
     const glyphTex = (id: string) => canvasTex(48, 48, (g) => carveGlyph(g, id, 24, 24, 34));
-    const stones: [number, number, number, string][] = [[0.03, -0.06, 0.19, 'n3'], [0.06, 0.11, 0.12, 'n5'], [-0.09, 0.06, 0.11, 'n4']];
+    // (as PEQUENAS do prato e as do funil têm o mesmo tamanho, 9 cm: a conta 2 + 2 = 4 depende de serem iguais; a GRANDE, 17 cm)
+    const stones: [number, number, number, string][] = [[0.03, -0.06, 0.17, 'n3'], [0.05, 0.1, 0.09, 'n5'], [-0.08, 0.07, 0.09, 'n4']];
     stones.forEach(([dx, dz, sz, id]) => {
       const x = sx + dx;
       const z = BZ + 0.45 + dz;
@@ -801,13 +807,15 @@ export function buildBiblioteca(ctx: Ctx): Room {
     });
     // o FUNIL, preso na parede em cima do prato da direita, com quatro pedras pequenas paradas na boca
     const fz = BZ - 0.45;
-    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.025, 0.17, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x3e3428, side: THREE.DoubleSide }));
-    funnel.position.set(sx, 1.62, fz);
+    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.03, 0.2, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x3e3428, side: THREE.DoubleSide }));
+    funnel.position.set(sx, 1.64, fz);
     kit.group.add(funnel);
-    kit.box(0.24, 0.03, 0.03, iron, P3X + 0.12, 1.68, fz, false); // o braço que o prende na parede
+    kit.box(0.24, 0.03, 0.03, iron, P3X + 0.12, 1.72, fz, false); // o braço que o prende na parede
     for (let i = 0; i < 4; i++) {
-      const g = new THREE.Mesh(new THREE.DodecahedronGeometry(0.03, 0), kit.stone);
-      g.position.set(sx + [-0.035, 0.03, 0.0, 0.04][i], 1.71 + (i === 2 ? 0.035 : 0), fz + [0.03, 0.035, -0.015, -0.035][i]);
+      const g = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), kit.stone); // (do tamanho e da forma das PEQUENAS do prato)
+      const [px, py, pz] = ([[-0.05, 1.77, -0.05], [0.05, 1.77, 0.05], [0.05, 1.77, -0.05], [-0.02, 1.85, 0.01]] as const)[i]; // (três na boca e uma por cima)
+      g.position.set(sx + px, py, fz + pz);
+      g.rotation.y = i * 0.4;
       g.rotation.set(i, i * 2, i * 0.5);
       kit.group.add(g);
     }
@@ -897,6 +905,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
         p1.open();
       }
       if (!p2.isOpen() && !p2.opening()) p2Pause(dt);
+      p2Sign2.update(dt);
       paperNiche.update(dt, t);
       aulaNiche.update(dt, t);
       // ── os livros que mentem ──

@@ -46,6 +46,18 @@ const CAP1 = [
   { sala: '18 O Tribunal', mostra: [...m('pergunta', 'todos'), ...m('frase', 'acender', 'todos', 'brasa', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'voce', 'casa')], exige: ['todos', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'n1', 'n2', 'n3', 'n4', 'n5'] },
 ];
 
+// AS CÂMARAS DAS PASSAGENS QUE ESPERAM (docs/passagens/regras.md §7.8; src/scene/passagem.ts): cada uma ensina uma palavra por FIGURA (o glifo
+// talhado e, embaixo, o desenho), no capítulo em que pode abrir. São OPCIONAIS: ficam FORA da conta acima. Um achado opcional não pode ser o
+// ensino de uma palavra que um puzzle exige (quem não abre a câmara tem de aprender a palavra no caminho), então elas não entram em `vistos`.
+// No jogo de hoje só a P1 abre (com o Peso, depois do altar do Tribunal, o fim do capítulo 1). As outras ficam listadas para o capítulo delas.
+// (tools/verify_passagens.mjs lê esta lista e confere a palavra e o momento de cada câmara com a regra da passagem)
+const CAMARAS = [
+  { p: 'P1', cap: 1, quando: 'depois do altar do Tribunal (o Peso)', sala: 'Biblioteca, Átrio: a câmara de EU', mostra: [...m('figura', 'eu')] },
+  { p: 'P2', cap: 2, quando: 's9 (o giz)', sala: 'Biblioteca, Ala das Pedras: a câmara de VER', mostra: [...m('figura', 'ver')] },
+  { p: 'P3', cap: 2, quando: 's14 (COLOCAR)', sala: 'o corredor do Pano para a Biblioteca: a câmara de CONTAR', mostra: [...m('figura', 'contar')] },
+  { p: 'P4', cap: 3, quando: 's10 (o Contador, o ZERO)', sala: 'A Escadaria, galeria alta: a câmara de ALGUÉM', mostra: [...m('figura', 'alguem')] },
+];
+
 let ok = true;
 const vistos = new Map(); // palavra -> [{sala, canal}]
 for (const s of CAP1) {
@@ -62,6 +74,16 @@ for (const s of CAP1) {
   for (const x of s.mostra) vistos.set(x.w, [...(vistos.get(x.w) || []), { sala: s.sala, canal: x.canal }]);
 }
 const exigidas = new Set(CAP1.flatMap((s) => s.exige));
+// as câmaras opcionais do capítulo 1: listadas, sem contar como ensino; e nenhuma palavra delas pode ser exigida no capítulo sem outro achado
+for (const c of CAMARAS.filter((x) => x.cap === 1)) {
+  for (const { w } of c.mostra) {
+    if (!IDS.has(w)) throw new Error(`palavra fora do léxico: ${w} (${c.sala})`);
+    const ensinada = (vistos.get(w) || []).some((x) => FORTES.has(x.canal));
+    const precisa = exigidas.has(w) && !ensinada;
+    console.log(`${precisa ? '✗' : '·'} (opcional, ${c.quando}) ${c.sala}: figura de ${w.toUpperCase()}; não conta como ensino${precisa ? `\n     ${w} é exigida e só a câmara a ensinaria` : ''}`);
+    if (precisa) ok = false;
+  }
+}
 console.log(`\nPalavras exigidas no capítulo 1: ${exigidas.size}. Palavras mostradas: ${vistos.size}.`);
 console.log(ok ? 'OK: nenhuma palavra é exigida antes de o jogo dar um jeito de entendê-la.' : 'FALHOU: há palavras exigidas sem ensino.');
 process.exit(ok ? 0 : 1);

@@ -160,6 +160,9 @@ escadas desabaram) e **nove mesas de leitura** em grade, cada uma com uma lampar
 - **A Ala das Pedras (oeste perto da entrada):** tábuas talhadas com CONFIRMADO, murais com figura (ESCREVER, LER, ESCRIVÃO, SENTENÇA) e a tábua do índice
   «CONDENADO CRIME ?» (nem a Casa sabe qual foi o crime).
 - **O Escrivão (3ª aparição):** no escritório, de costas, escrevendo; quando o jogador chega junto da grade, a lamparina apaga e ele não está mais.
+- **As passagens que esperam:** três paredes de pedra lavrada (fio de luz nas juntas, sopro de poeira) ficam aqui e no corredor de entrada, e
+  não abrem no começo: a **P1** (canto da entrada do Átrio, com a placa), a **P2** (o 5º mural da Ala das Pedras) e a **P3** (o corredor que vem do
+  Pano). Soluções na seção "As passagens que esperam", depois do Tribunal.
 
 ## Sala 12 — A Balança  (DOIS · PEQUENO · IGUAL · GRANDE · CONFIRMADO)  — NÍVEL 6, em ROTUNDA (`tools/verify_balanca.mjs`; DESIGN.md §93)
 A mesma sala **redonda** de Os Apelidos (que foi para a reserva). No meio, uma **balança** de pedra e bronze: o poste, o travessão e dois pratos.
@@ -318,6 +321,8 @@ Um poço de 12 m com três lances colados às paredes (direita, esquerda, direit
 onde está a porta). Janelas de grade dão para salas já feitas, vistas de cima: **A Casa Escreve** (as nove colunas em grade: a dica mais clara de que
 elas eram a grade da constelação C1), o fosso da **Ponte** e a capela do **Pano**. No patamar do meio, a **folha arrancada nº 7** dela. No alto, ao lado
 da porta, uma portinha com **seis** pontos de bronze, fechada (a face que a língua não tem; abre num capítulo posterior). Nada é obrigatório.
+A portinha agora fica na **galeria do patamar alto**, com duas lacunas ao lado: é a passagem **P4 · A Porta dos Seis** (ver "As passagens que
+esperam", abaixo do Tribunal; abre no cap. 3).
 
 ## Sala 20 — O Fogo que Corre  (ACENDER · DOIS · BRASEIRO · TEMPO + o glifo QUATRO)  — NÍVEL 8 ("o desenho existe num instante"; `tools/verify_fogo_corre.mjs`)
 Salão aberto com **nove plataformas** em grade 3×3, de alturas diferentes, um braseiro em cada. **Canaletas** descem de uma plataforma a outra (o fogo só
@@ -436,6 +441,36 @@ vira para ela. O altar é o bloco de pedra encostado no fundo, à direita da por
   («Leve demais · Só o dado pesado afunda a placa»).
 - O Peso fica **selado** até aqui: o capítulo 1 inteiro é só o Fogo (`progress.ts`, marco `peso`).
 - Voltar à sala (ou reiniciá-la) com o Peso já ganho: o nicho fica aberto e vazio e só falta a ordem e a placa.
+
+## As passagens que esperam  — quatro promessas do capítulo 1 que só abrem voltando (`docs/passagens/regras.md`; `tools/verify_passagens.mjs`)
+Paredes de pedra lavrada em blocos sem argamassa, com um fio de luz nas juntas e um sopro de poeira: sempre a mesma cara. Nenhuma está no
+caminho de nenhum puzzle; todas são opcionais; o erro nunca trava. Atrás de cada uma, uma **câmara** com uma palavra talhada e um desenho embaixo,
+e uma **folha dela** num banco. Aberta, a parede fica aberta (salvo: marcos `p1` a `p4`). **No jogo de hoje só a P1 pode abrir**; a P2, a P3 e
+a P4 pedem o giz e capítulos que **ainda não existem** (2 e 3).
+- **P1 · A Laje Pesada** — NÍVEL 1 (Biblioteca, canto da entrada do Átrio, à esquerda, embaixo da passarela; **abre já no fim do capítulo 1**,
+  depois do altar do Tribunal, e pela volta natural no cap. 2, s9). Um cômodo de pedra com uma placa de borda de bronze na frente. No capítulo 1
+  nada a afunda (pisar não; o dado de Fogo bate seco, sem legenda). **Solução:** com o Peso (o altar do Tribunal), face **2** e o dado **parado
+  na placa** (posicionado ou arremessado): a laje desce e fica aberta. É a placa da porta do Tribunal de novo. Guarda a câmara de **EU** (dois
+  vultos, um fala com a mão no peito) e a folha **p28**.
+- **P2 · O Mural sem Nome** — NÍVEL 2 (Biblioteca, Ala das Pedras: o 5º mural com figura, virando o canto na parede do fundo da ala, e a porta ao
+  lado; **só abre no cap. 2**, com o giz). A figura é um toco de giz sozinho; embaixo, no lugar do nome, uma lacuna. **Solução:** escrever **GIZ**
+  na lacuna (o rótulo do giz no Museu dos Nomes; cada mural da ala é a figura com o seu nome). A Casa lê quando se para de riscar; a porta corre.
+  ESCREVER (o que o giz faz; sem moldura), PEDRA ou DADO: nada acontece, e o giz fica (apaga-se e escreve-se de novo). Guarda a câmara de **VER** e
+  a folha **p29**.
+- **P3 · O Funil Parado** — NÍVEL 4 (o corredor de entrada da Biblioteca, que vem do Pano, parede oeste; **só abre no cap. 2, depois da s14**; no
+  jogo de hoje é só a promessa, e a regra ainda não está no código). Uma balancinha travada por pinos: no prato da esquerda, presas por grampos,
+  uma pedra GRANDE com «TRÊS», uma PEQUENA com «CINCO» e uma PEQUENA com «QUATRO» (os nomes, não os pesos); em cima do prato da direita, um funil
+  com quatro PEQUENAS; na parede, «▢ ▢ PEQUENO CONFIRMADO» com um soquete. **Solução:** com o giz, **COLOCAR** e **DOIS** nas casas; acender a
+  frase com o Fogo (caem dois pequenos no prato da direita); face 2 e o dado de Peso no prato da **direita**: 2 + 2 = 4 = a esquerda (GRANDE 2 +
+  PEQUENO 1 + PEQUENO 1; o dado pesa como um GRANDE). Errar: o travessão pende para o lado mais pesado, escuro de 2,5 s, as pedras voltam ao funil.
+  Armadilhas: COLOCAR UM (a demonstração da s14), TRÊS (contar as pedras), QUATRO (esquecer o dado), TODOS, o dado na esquerda, ler os nomes como
+  pesos (12 não cabe), PEGAR e ACENDER (a frase não age). Guarda a câmara de **CONTAR** e a folha **p30**.
+- **P4 · A Porta dos Seis** — NÍVEL 3 (A Escadaria, a galeria do patamar alto: a portinha dos seis pontos de bronze, com duas lacunas à direita,
+  na parede fixa; **só abre no cap. 3, depois do Contador**, que conta em base 6: «… CINCO · UM ZERO · UM UM …»). A Casa lê as duas casas como
+  um número, **esquerda · 6 + direita** (a da esquerda é a mais perto da porta), e acende um ponto por vez, tantos quanto ele vale.
+  **Solução:** **UM** na casa da esquerda e **ZERO** na da direita (UM ZERO = seis). Errar: os pontos contam o número escrito (passou de seis:
+  os seis piscam e apagam; faltou: os acesos apagam); o giz fica. CINCO UM (somar) vale 31; ZERO UM (ao contrário) vale um; no cap. 2, sem o
+  ZERO, o menor número de dois algarismos é UM UM = 7, e os seis sempre piscam. Guarda a câmara de **ALGUÉM** e a folha **p31**.
 
 
 ## As perguntas do dado ("você sabe o que é isso?")
