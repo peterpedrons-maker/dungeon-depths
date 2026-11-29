@@ -2682,5 +2682,8 @@ Conversa de lore com o Pedro, proposta do `narrador` em duas versões e registro
   humano e rosto já ido; ecos mudos: pontos de luz; o Contador: riscos de contagem; o Juiz: só as marcas). Tudo por código, menos ela.
 - **Regra de todos os subagentes:** nenhuma pista da identidade do Escrivão antes da nota mais forte que a escada de dicas (`HISTORIA.md` parte E).
 - O que pede código está listado no fim do `HISTORIA.md` ("Para quando formos ao código"); as palavras fora de lugar no léxico (PENA e outras), em
-  `LINGUA.md`. Achado: o Museu tem hoje dois pedestais CHAVE (`biblioteca.ts`); a decisão está nas "Decisões em aberto" do `HISTORIA.md`.
+  `LINGUA.md`. Decidido depois (Pedro): os dois pedestais CHAVE do Museu ficam (um cheio, um vazio); na cena do giz do cap. 2 o cinto do Escrivão fica fora
+  do quadro (a chave ali seria dica forte demais); e **toda palavra que a história usa tem um achado que a ensina** antes de ser lida (um papel, um
+  mural, um objeto rotulado, sem mudar puzzle), com o capítulo dela no léxico passando a ser o do achado (tabela em `HISTORIA.md` K2: CASA e SALA no
+  cap. 1, PENA e CRIME no 2, JULGAR no 2 ou 3, LANÇAR no 3).
 

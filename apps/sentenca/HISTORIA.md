@@ -780,6 +780,27 @@ A história nunca trava um puzzle.
 - O dado reage a ela (E4); a escada das formas (B4); a regra de adivinhar cedo (E2).
 - Capítulos 1 a 6 com 15 a 20 salas, o 7 com 3, ~110 salas, 6 a 8 h.
 - A história em camadas: nunca trava quem só quer zerar.
+- **Os dois pedestais CHAVE do Museu ficam como estão** (Pedro, 29/11): um com a chave (o mural de encaixe ensina o nome por ele) e o vazio. Eram
+  duas chaves iguais; a que falta é a dela. No Museu do cap. 2, a cheia se equilibra e a vazia pende (mesmo nome, uma com dono, outra sem).
+- **Na cena do giz (cap. 2, 2º andar da Biblioteca), o cinto do Escrivão fica fora do quadro** (Pedro, 29/11: a chave ali seria uma dica forte
+  demais para tão cedo): o manto ou a estola cobrem a chave, e ela só aparece clara no cap. 4 (força 3). Vale para toda cena antes do cap. 4: a
+  chave no cinto nunca em close nem pegando luz (já é regra do `DIRECAO_DE_ARTE.md` §10.4).
+- **Toda palavra que a história usa tem um achado que a ensina** (Pedro, 29/11). Uma linha da acusação ou um título só "conta" se o jogador puder
+  aprender a palavra ANTES de lê-la, por um canal forte (mural com figura, rótulo num objeto, demonstração, ou um papel dela com desenho, como "o
+  risquinho com o ponto no meio"). O jeito: um **achado no caminho** (um papel, um mural, um objeto rotulado) que não muda nenhum puzzle, e o
+  capítulo da palavra no léxico passa a ser o do achado. Os títulos a giz que só se leem depois (marcados "depois" em D3) continuam valendo:
+  ficam avistados e se leem quando a palavra chega. A lista:
+
+  | palavra | onde a história a usa primeiro | o achado que a ensina | léxico (hoje → novo) |
+  |---|---|---|---|
+  | CASA (= SALA + MUITOS) | a linha 1, no altar do Tribunal (cap. 1) | no cap. 1, antes do Tribunal: junto da frase que já tem CASA na Escadaria (R4), um mural ou papel com a figura de muitas salas formando uma casa; ensina SALA junto (e MUITOS, se ainda não foi) | 5 → 1 (SALA 5 → 1; MUITOS 4 → 1, se preciso) |
+  | PENA | a linha 2 (altar do fim do cap. 2); título da Balança (cap. 1, "depois") | no cap. 2: o mural com a Balança grande (já previsto em F2) | 7 → 2 |
+  | CRIME | a linha 2 (cap. 2); já aparece como frase na Biblioteca (cap. 1) | no cap. 2: no Arquivo alto, uma tábua com figura | 7 → 2 |
+  | JULGAR | título do Tribunal (cap. 1, "depois"); a lei perdida (cap. 4) | no cap. 2 ou 3: um mural com a balança e o dado | 7 → 2 ou 3 |
+  | LANÇAR (= IR + DADO) | os segredos dos caps. 3 e 4; o final secreto | as três demonstrações já previstas (F7) | 2 → 3 (o capítulo em que se vê pela 1ª vez) |
+  | VIDA | «VOCÊ VIVER ?» se lê no cap. 6 | o achado no caminho do cap. 6 (já previsto) | 6 (fica) |
+
+  Quem decide o lugar exato de cada achado é o `enigmista` (e o `narrador` escreve os papéis), conferindo com `tools/verify_vocabulario.mjs`.
 
 ### K3. Fechadas da lista antiga
 1. ~~O poço é a abertura?~~ **Sim.**
@@ -790,22 +811,14 @@ A história nunca trava um puzzle.
    existir: o secreto é um final próprio.
 
 ## Parte L. Decisões em aberto
-1. **[DECIDIR] Os dois pedestais CHAVE do Museu.** No jogo de hoje há um pedestal CHAVE com a chave (o mural de encaixe ensina o nome por ele) e outro
-   vazio com o mesmo nome. Opções: (a) manter os dois: eram duas chaves iguais, e a que falta é a dela; a do pedestal tem o mesmo desenho da chave no
-   cinto do Escrivão, e no Museu do cap. 2 a cheia se equilibra e a vazia pende (mesmo nome, uma com dono, outra sem); (b) tirar a chave do pedestal
-   cheio e deixar só o vazio (o mural precisaria de outro objeto). **Recomendo (a):** não muda o puzzle e reforça o Museu do cap. 2. Atenção à
-   escada: reconhecer a chave dela no cinto do Escrivão é força 3, só no cap. 4.
-2. **[DECIDIR] A chave à vista no cap. 2.** O Escrivão de perto no 2º andar (s9) e a folha da chave no Museu (mesma volta à Biblioteca) juntos dariam
-   uma pista de força 3 no cap. 2, acima do teto. Opções: (a) na cena do giz, o cinto fica fora do quadro (o manto ou a estola cobrem a chave), e a
-   chave só aparece clara no cap. 4; (b) a folha da chave vai para o cap. 4; (c) aceitar. **Recomendo (a).**
-3. **Os ecos mudos e o Juiz na escada das formas.** Os mudos (2º a 4º) são mais novos que o Juiz e já não falam; o Juiz, mais antigo, ainda tem as duas
+1. **Os ecos mudos e o Juiz na escada das formas.** Os mudos (2º a 4º) são mais novos que o Juiz e já não falam; o Juiz, mais antigo, ainda tem as duas
    marcas. Proposta para os autores: as marcas ficaram com ele porque foram as primeiras palavras do povo dele e a mentira que ele talhou (B2); a
    forma segue a regra (pontos soltos têm menos corpo que a figura do Contador; o Juiz não tem nenhum). Basta?
-4. **O New Game Plus** (ideia do Pedro, para depois, qualquer final).
-5. **Os títulos dos capítulos 2 a 6**, quando as salas existirem (uma palavra por sala de puzzle).
-6. **A conversa a giz** depende do motor; se não couber, corta-se e fica o resto (ela que não some, o dado que a reconhece, as duas colunas, o
+2. **O New Game Plus** (ideia do Pedro, para depois, qualquer final).
+3. **Os títulos dos capítulos 2 a 6**, quando as salas existirem (uma palavra por sala de puzzle).
+4. **A conversa a giz** depende do motor; se não couber, corta-se e fica o resto (ela que não some, o dado que a reconhece, as duas colunas, o
    cap. 6).
-7. Os puzzles de história que são do `enigmista`: o Museu que pesa nomes (cap. 2), os três segredos de LANÇAR (caps. 3 e 4), a demonstração de que
+5. Os puzzles de história que são do `enigmista`: o Museu que pesa nomes (cap. 2), os três segredos de LANÇAR (caps. 3 e 4), a demonstração de que
    NÃO não atravessa o confirmado (cap. 6, s4), a palavra VIDA no caminho do cap. 6, a gramática da parede lisa.
 
 ---
@@ -819,9 +832,9 @@ Nada disto foi aplicado. Em ordem de prioridade:
 3. **`herpages.ts`, `HER_NOTES`:** mais tarde, `lancar`: "o dado vai embora?" / "the die leaves?" / "¿el dado se va?".
 4. **`src/story/roomnames.ts`:** `'O Tribunal dos Rumores': T('O Tribunal dos Boatos', 'The Court of Rumors', 'El Tribunal de los Rumores')` (a chave
    fica; só o pt da tela muda).
-5. **Léxico (`tools/lexicon.mjs`):** PENA do capítulo 7 para o 2. VIDA já está no 6; falta pô-la no caminho do cap. 6. Conferir com
-   `tools/verify_vocabulario.mjs` os capítulos das palavras que a bíblia usa antes do marcado: CRIME (7; aparece na Biblioteca e na linha 2), JULGAR
-   (7; título do Tribunal), CASA (5; Escadaria e linha 1), SALA (5) e LANÇAR (2; se aprende nos caps. 3 e 4).
+5. **Léxico (`tools/lexicon.mjs`) e os achados que ensinam as palavras** (K2, a tabela): CASA e SALA para o cap. 1 (com o achado na Escadaria,
+   que precisa existir ANTES da linha 1 no altar do Tribunal, item 6), PENA e CRIME para o 2, JULGAR para o 2 ou 3, LANÇAR para o 3; cada achado novo
+   entra no `tools/verify_vocabulario.mjs`.
 6. **A linha 1 no altar do Tribunal** (`tribunal.ts`): a giz, por dentro da pedra que sobe ou no fundo do nicho: `voce acender casa boato`. Sem
    pensamento; o dado olha para ela. Não acrescenta segundos à cena.
 7. **Os títulos a giz** no alto das entradas (D3; no Poço, no aro do furo), e no mapa do caderno, pequenos, embaixo do nome.
@@ -836,6 +849,8 @@ Nada disto foi aplicado. Em ordem de prioridade:
 14. **O final secreto:** a abertura sem o Escrivão (a boca vazia), o dado parando no UM, a chave e a folha de letra firme no chão do Poço; o dado do
     fundo do caderno balançando uma vez quando a 21ª gema entra.
 15. **A marca fresca da Galeria** como o 5º risco de um grupo de cinco.
+15b. **A chave no cinto antes do cap. 4:** conferir as cenas do cap. 1 com o Escrivão de perto (a abertura do poço, a janela dos Nichos) para a
+   chave do modelo não ficar legível nem pegar luz; na cena do giz do cap. 2, o cinto fora do quadro.
 16. **Documentos que ainda falam do plano antigo** (fora desta revisão): `DESIGN.md` linha ~848 e `PUZZLES.md` (Museu, "o objeto está em outra parte
     da Biblioteca: fica para o capítulo 2"), o comentário do pedestal vazio em `biblioteca.ts`, e o `CLAUDE.md` ("com as 21, um epílogo depois de
     qualquer final"): trocar pelo pedestal que fica vazio e pelo final secreto.

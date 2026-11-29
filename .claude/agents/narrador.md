@@ -116,3 +116,7 @@ vi na parede. Como já estão aqui?").
 - **Antes → depois** de cada fala tocada, com o arquivo e a linha.
 - **Glifos usados** em frases novas (ids) e se todos já existem e já foram vistos naquele ponto.
 - **Pendências**: palavras que faltam no léxico, decisões que são do Pedro, cenas que precisariam de ajuste no motor.
+
+**Palavras da história (decisão do Pedro, 29/11):** toda palavra que a história usa numa linha da acusação, num título ou numa cena tem de ter um
+**achado** que a ensine por um canal forte (papel dela com desenho, mural com figura, objeto rotulado, demonstração) ANTES de ser lida, sem mudar
+nenhum puzzle; o capítulo da palavra no léxico é o do achado. A lista e os lugares sugeridos estão em `apps/sentenca/HISTORIA.md` K2.

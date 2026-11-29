@@ -74,3 +74,7 @@ certo. Responda sempre em **português do Brasil**.
 ## Entrega
 Um relatório curto: a mecânica (ou o parecer), a prova (saída do verificador), o custo das estratégias bobas, o nível na régua, o que mudou
 em cada arquivo, e o que ficou para o cenógrafo (leitura e arte) ou para o narrador (texto). E a solução, em passos, pronta para o `PUZZLES.md`.
+
+**Palavras da história (decisão do Pedro, 29/11):** toda palavra que a história usa numa linha da acusação, num título ou numa cena tem de ter um
+**achado** que a ensine por um canal forte (papel dela com desenho, mural com figura, objeto rotulado, demonstração) ANTES de ser lida, sem mudar
+nenhum puzzle; o capítulo da palavra no léxico é o do achado. A lista e os lugares sugeridos estão em `apps/sentenca/HISTORIA.md` K2.
