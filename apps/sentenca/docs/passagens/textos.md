@@ -1,7 +1,8 @@
 # As passagens que esperam · os textos (proposta do `narrador`, para o Pedro aprovar)
 
 > **O Pedro aprovou as passagens (29/11). A decisão final está na seção 6, "Decidido para o jogo"**; as seções 0 a 5 ficam como registro da
-> proposta. As quatro folhas já estão no código (`HER_PASSAGENS` em `src/story/herpages.ts`, fora do caderno até as passagens abrirem). As regras, os lugares e a prova são do
+> proposta. As quatro folhas já estão no código (`src/story/herpages.ts`): a p28 no caderno (`HER_PAGES`, depois da p18, porque a P1 já abre no
+> fim do cap. 1) e a p29, a p30 e a p31 em `HER_PASSAGENS`, fora do caderno até as passagens delas abrirem. As regras, os lugares e a prova são do
 > `enigmista` (`regras.md`); a cara, a planta e a parede que abre são do `cenógrafo` (`arte.md`). Aqui: as palavras das câmaras e os desenhos
 > pedidos, as folhas dela a mais (nos três idiomas) e as frases talhadas que as passagens precisam. Onde depende de outro agente:
 > **[enigmista]**, **[cenógrafo]**, **[motor]**. Decisões do Pedro: **[DECIDIR]**, juntas no fim.
@@ -325,10 +326,10 @@ no caminho, ver 6.6).
 
 | passagem | abre | palavra da câmara | o desenho (160 × 100, o vulto e o talho de `achados.ts`) | folha (no banco) | o sentido |
 |---|---|---|---|---|---|
-| **P1** A Laje Pesada (Biblioteca, Átrio) | cap. 2, s9 (Peso na placa) | **EU** (`eu`) | dois vultos frente a frente; o da esquerda fala com a mão no próprio peito, o da direita ouve | **p28** "Passei por aqui onze vezes." | quem conta: alguém falando de si |
+| **P1** A Laje Pesada (Biblioteca, Átrio) | Peso na placa: já no fim do cap. 1, depois do altar do Tribunal; pela volta natural, cap. 2 s9 | **EU** (`eu`) | dois vultos frente a frente; o da esquerda fala com a mão no próprio peito, o da direita ouve | **p28** "Passei por aqui onze vezes." | quem conta: alguém falando de si |
 | **P2** O Mural sem Nome (Ala das Pedras) | cap. 2, s9 (GIZ a giz) | **VER** (`ver`) | o vulto olha um braseiro aceso; o outro, também aceso, atrás dele, não recebe o olhar (já feito em `passagemEstilo.ts`) | **p29** "Faltava uma palavra na pedra." | o que se viu |
-| **P3** O Funil Parado (corredor junto da Biblioteca) | cap. 2, depois da s14 (COLOCAR DOIS) | **CONTAR** (`contar`) | quatro mãos erguidas, com um, dois, três e quatro dedos, e embaixo de cada uma tantas pedras soltas | **p30** "Esta frase estava aqui no primeiro dia." | contar (e, em pt e es, narrar) |
-| **P4** A Porta dos Seis (Escadaria, patamar alto) | cap. 3, depois do Contador (UM ZERO) | **ALGUÉM** (`alguem`) | uma pequena multidão apagada (só o sulco) e um só vulto dela talhado com cal, igual aos outros | **p31** "Juntei as palavras destas salas escondidas." | de quem: um qualquer, sem rosto e sem nome |
+| **P3** O Funil Parado (o corredor de entrada da Biblioteca, vindo do Pano) | cap. 2, depois da s14 (COLOCAR DOIS) | **CONTAR** (`contar`) | quatro mãos erguidas, com um, dois, três e quatro dedos, e embaixo de cada uma tantas pedras soltas | **p30** "Esta frase estava aqui no primeiro dia." | contar (e, em pt e es, narrar) |
+| **P4** A Porta dos Seis (Escadaria, na galeria do patamar alto) | cap. 3, depois do Contador (UM ZERO) | **ALGUÉM** (`alguem`) | uma pequena multidão apagada (só o sulco) e um só vulto dela talhado com cal, igual aos outros | **p31** "Juntei as palavras destas salas escondidas." | de quem: um qualquer, sem rosto e sem nome |
 
 ### 6.4 Os desenhos, para o cenógrafo (o que vale para todos e cada um)
 **Para todos:** a laje lisa de pedra lavrada no fundo da câmara; **o glifo em cima, sem moldura** (corrijo o §1.0: moldura talhada é a marca de
@@ -373,7 +374,7 @@ luz.
 - Como se lê: o glifo é um ser com um ponto (um ser, um); a figura é um, qualquer um, entre muitos. Separa ALGUÉM de VOCÊ (as pegadas) e de EU
   (a mão no peito). Que esse "um qualquer" seja exatamente o que a Casa troca por VOCÊ é coisa dos autores.
 
-### 6.5 As folhas (no código: `HER_PASSAGENS`, `src/story/herpages.ts`)
+### 6.5 As folhas (no código: `src/story/herpages.ts`; a p28 em `HER_PAGES`, as outras em `HER_PASSAGENS`)
 Ids `p28`, `p29`, `p30`, `p31` (a forma `p` + número de `isPage`). As do capítulo 3 passam a começar em `p32`.
 
 | id | pt | en | es | linhas pt / en / es (máx. 13) |
@@ -389,15 +390,23 @@ Ids `p28`, `p29`, `p30`, `p31` (a forma `p` + número de `isPage`). As do capít
   inglês também já foi contar.
 - **[TRAD]** como no §2.2; na p30 em inglês "Today I do" responde ao "One I didn't know" sem repetir o verbo.
 
-**O caderno e a contagem.** As quatro ficam **fora de `HER_PAGES`** por enquanto: o capítulo 1 não abre nenhuma das paredes, e uma folha na lista
-vira um buraco no caderno e entra no "n / total" do índice (`pages.ts`). Quando as passagens puderem abrir, entram em `HER_PAGES` **no lugar do
-caminho em que abrem** (ela as escreveu ao abrir): p28 e p29 depois da p22 (cap. 2, s9, o Museu), p30 entre a p25 e a p26, p31 entre as folhas do
-cap. 3, depois do Contador. **Atenção [motor]/[cenógrafo]:** nenhum nicho pode entregar estes ids antes de eles estarem em `HER_PAGES` (o índice
-contaria uma folha a mais que o total, e o caderno não acharia a folha nova para abrir nela). Esta é a minha recomendação para o [DECIDIR] 5
-acima (a outra opção, pô-las entre as folhas do cap. 1, deixaria quatro buracos que não se enchem no capítulo 1).
+**O caderno e a contagem.** Uma folha em `HER_PAGES` vira um buraco no caderno e entra no "n / total" do índice (`pages.ts`), então cada uma
+entra **quando a passagem dela já puder abrir, no lugar do caminho em que abre** (ela as escreveu ao abrir). **A p28 já está:** a P1 abre com o
+Peso, que chega no altar do Tribunal, e a volta à Biblioteca fica livre; ela entrou depois da p18, e o índice do cap. 1 conta **19 + a nota**. Quem
+não volta no fim do cap. 1 deixa o buraco, que a s9 do cap. 2 enche. As outras esperam em `HER_PASSAGENS`: a p29 depois da p22 (cap. 2, s9, o
+Museu), a p30 entre a p25 e a p26, a p31 entre as folhas do cap. 3, depois do Contador. **Atenção [motor]/[cenógrafo]:** nenhum nicho pode
+entregar estes ids antes de eles estarem em `HER_PAGES` (o índice contaria uma folha a mais que o total, e o caderno não acharia a folha nova
+para abrir nela). **Recomendação:** quando as folhas do cap. 2 entrarem, a p28 **fica depois da p18** (não vai para depois da p22): para quem a
+achou no cap. 1, a folha não muda de lugar no caderno; e a Laje é do cap. 1.
 
-**O orçamento.** p28, p29 e p30 são **a mais** (o cap. 2 passa a ter 12 folhas para achar: as 9 dele e as 3 das passagens); a p31 é **uma das 5
-em segredo do cap. 3** (como no `regras.md`). Total: **49** folhas, mais o relato e a nota. Continuam rareando: 18, 12, 7, 6, 4, 2.
+**A p28 lida no fim do cap. 1 (conferido):** continua força 0 e coerente. "Não sei o que eu tinha de diferente" agora se paga na hora: o
+jogador acabou de ganhar a face que pesa, e a diferença é o dado, não ela. Não fala de capuz, de quem escreve, de chave nem de pergunta; que o
+dado fosse o mesmo dela (B5) ninguém lê ali. "Onze vezes" cabe no Átrio, que é o centro da espiral do cap. 1. Logo depois do "Parei de contar."
+da p18, o "Contei." soa como recaída, e é: o relato mostra que ela voltou a contar. O texto não muda.
+
+**O orçamento.** p28, p29 e p30 são **a mais**; a p31 é **uma das 5 em segredo do cap. 3** (como no `regras.md`). Total: **49** folhas, mais o
+relato e a nota. Por capítulo em que se acham, pela volta natural (a P1 na s9 do cap. 2): 18, 12, 7, 6, 4, 2; pelo mais cedo: 19, 11, 7, 6, 4,
+2. Continuam rareando.
 
 **Silêncio nas passagens:** nenhum pensamento ao achar, abrir ou entrar (o [DECIDIR] 8 acima fica como proposto). Só o que o motor já faz com
 toda folha achada. Opcional **[motor]**: o dado diz a palavra num balão na 1ª vez que a mira para no glifo (o gancho do VOCÊ das pegadas); na
@@ -407,8 +416,9 @@ câmara de EU, o dado dizendo EU de si mesmo.
 
 | cap. | onde | o quê | força |
 |---|---|---|---|
-| 2 e 3 | as quatro câmaras | um glifo e um desenho; nenhum capuz, caderno, chave, rosto, risco de cinco nem conjunto de seis | 0 |
-| 2 | p28, p30 | ela passando e relendo | 0 |
+| 1 (fim) a 3 | as quatro câmaras (a da P1 já no fim do cap. 1) | um glifo e um desenho; nenhum capuz, caderno, chave, rosto, risco de cinco nem conjunto de seis | 0 |
+| 1 (fim) ou 2 | p28 | ela passando; a diferença é o dado, que pesa | 0 |
+| 2 | p30 | ela relendo | 0 |
 | 2 | p29 | "Queria que a minha fosse assim.": relida depois da nota, a sentença do jogador é que ficou com a palavra faltando. Antes, não aponta para ninguém | 1 |
 | 3 | p31 (o texto) | ela junta as palavras e não lembra | 0 |
 | 3 | p31 (o lugar) | a folha dela atrás da porta que abre com UM ZERO: só pesa depois do Contador do cap. 6 (`n1 n0` apontando para ela) | 1 |

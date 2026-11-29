@@ -411,8 +411,14 @@ const porCapFolhas = (quandoDe) => {
 };
 const natural = porCapFolhas((p) => p.revisita.t);
 const cedo = porCapFolhas((p) => (p.cedo ? p.cedo.t : p.revisita.t));
-check(h4.includes(`Por capítulo em que se acham: ${natural}`), `por capítulo, pela volta natural: ${natural} (HISTORIA.md H4)`);
-console.log(`  pelo mais cedo em que já se pode achar (o índice do caderno): ${cedo} (a p28 já no cap. 1, depois do altar)`);
+// (a H4 diz as duas contas: "pela volta natural ...: 18, 12, ..." e "pelo mais cedo: 19, 11, ..."; sem negrito, em qualquer quebra de linha)
+const h4txt = h4.replace(/\*\*/g, '').replace(/\s+/g, ' ');
+const seq = (re) => (h4txt.match(re)?.[1] ?? '').trim().replace(/[.,]$/, '');
+const naturalH4 = seq(/volta natural[^:]*:\s*([\d, ]+\d)/);
+const cedoH4 = seq(/mais cedo[^:]*:\s*([\d, ]+\d)/);
+check(naturalH4 === natural, `por capítulo, pela volta natural: ${natural} (HISTORIA.md H4: ${naturalH4 || '?'})`);
+if (cedoH4) check(cedoH4 === cedo, `por capítulo, pelo mais cedo (o índice do caderno; a p28 já no cap. 1): ${cedo} (HISTORIA.md H4: ${cedoH4})`);
+else console.log(`  pelo mais cedo em que já se pode achar (o índice do caderno): ${cedo} (a p28 já no cap. 1, depois do altar)`);
 if (!/p28[^\n]*(cap\. 1|capítulo 1)/.test(h4)) aviso('[narrador] HISTORIA.md H4 diz que a p28 se acha no cap. 2; ela já pode ser achada no fim do cap. 1 (depois do altar), e o índice do caderno do cap. 1 conta 19 + a nota. Vale uma linha lá (e em I1: "P1 (Átrio, Peso, cap. 2)" → "fim do cap. 1 ou cap. 2")');
 // a lacuna nunca fica no lugar da marca (textos.md §3.0, de acordo): as frases com lacuna e onde ela cai
 const FRASES = { P2: [null], P3: [null, null, 'pequeno', 'conf'], P4: [null, null] }; // (P2: o mural, uma palavra só, sem marca; P4: um número)
@@ -450,13 +456,15 @@ console.log('\n── O que está no jogo (lido do código)');
   const maior = Math.max(...pedras.map((p) => p.sz));
   const lidas = pedras.map((p) => ({ tam: p.sz === maior ? 'grande' : 'pequeno', nome: p.nome }));
   check(pedras.length === 3 && JSON.stringify(lidas) === JSON.stringify(ESQ) && maior >= 1.4 * Math.max(...pedras.filter((p) => p.sz < maior).map((p) => p.sz)), `P3 · as pedras do prato da esquerda: ${pedras.map((p) => `${p.sz * 100} cm «${NOME(p.nome)}»`).join(', ')} = GRANDE TRÊS, PEQUENO CINCO, PEQUENO QUATRO`);
-  const funil = bib.match(/for \(let i = 0; i < (\d+); i\+\+\) \{\s*const g = new THREE\.Mesh\(new THREE\.DodecahedronGeometry\(([\d.]+)/);
+  // (as pedras do funil: um laço de N malhas, caixa (lado) ou dodecaedro (raio))
+  const funil = bib.match(/for \(let i = 0; i < (\d+); i\+\+\) \{\s*const g = new THREE\.Mesh\(new THREE\.(Box|Dodecahedron)Geometry\(([\d.]+)/);
   check(!!funil && Number(funil[1]) === FUNIL, `P3 · o funil tem ${funil?.[1] ?? '?'} pedras (a regra: ${FUNIL})`);
   if (funil) {
-    const dFunil = 2 * Number(funil[2]);
+    const dFunil = funil[2] === 'Box' ? Number(funil[3]) : 2 * Number(funil[3]);
     const pequenas = pedras.filter((p) => p.sz < maior).map((p) => p.sz);
     if (dFunil < 0.8 * Math.min(...pequenas))
       aviso(`[cenógrafo] P3 · as pedras do funil têm ~${(dFunil * 100).toFixed(0)} cm e as PEQUENAS do prato ${pequenas.map((s) => s * 100).join(' e ')} cm: parecem um TERCEIRO tamanho (seixo), e a conta 2 + 2 = 4 depende de elas serem PEQUENAS iguais às da esquerda. Antes de a regra entrar (cap. 2), o mesmo tamanho das pequenas (ou as pequenas do prato no tamanho delas)`);
+    else check(true, `P3 · as pedras do funil (${(dFunil * 100).toFixed(0)} cm) têm o tamanho das PEQUENAS do prato (${pequenas.map((s) => Math.round(s * 100)).join(' e ')} cm): são PEQUENAS, não um terceiro tamanho`);
   }
   // P4: o lugar, a ordem das casas, a conta e o que abre
   const p4z = Number(esc.match(/const P4Z = (-?[\d.]+);/)?.[1]);
@@ -469,7 +477,7 @@ console.log('\n── O que está no jogo (lido do código)');
   const gz = esc.match(/const gaps = \[P4Z - P4W \/ 2 - ([\d.]+), P4Z - P4W \/ 2 - ([\d.]+) - ([\d.]+)\][^\n]*nx: 1, nz: 0/);
   // (a parede olha para +x: quem a lê olha para -x, e a ESQUERDA dele é +z; gaps[0] é o mais perto da porta, com z maior)
   check(!!gz && /const \[a, b\] = p4Read\.map\(digit\)/.test(esc) && /const v = a \* 6 \+ b;/.test(esc), 'P4 · a casa da ESQUERDA (a mais perto da porta, z maior) é o algarismo de cima: valor = esquerda · 6 + direita');
-  check(/\/\^n\[0-5\]\$\//.test(esc) && /if \(a < 0 \|\| b < 0\) return;/.test(esc), 'P4 · só lê com as duas casas escritas, e só algarismos (n0 a n5): qualquer outro glifo, nada');
+  check(/\/\^n\[0-5\]\$\//.test(esc) && /if \(a < 0 \|\| b < 0\) (return;|\{[\s\S]{0,160}?return;)/.test(esc), 'P4 · só lê com as duas casas escritas, e só algarismos (n0 a n5): qualquer outro glifo, nada');
   check(/show\.n === 6\)[\s\S]{0,80}p4\.open\(\)/.test(esc) && /over: v > 6/.test(esc), 'P4 · seis abre; mais de seis, os seis piscam; menos, os acesos apagam (a conta se vê, ponto a ponto)');
   check(/id: 'p4'[\s\S]{0,200}word: 'alguem'/.test(esc), 'P4 · a câmara é a de ALGUÉM');
   // as folhas no caderno: só entra em HER_PAGES a folha de passagem que já pode abrir no jogo de hoje
@@ -492,7 +500,8 @@ console.log('\n── O que está no jogo (lido do código)');
 console.log('\n── O leitor do giz (cópia de readGlyph, src/scene/passagem.ts), com giz escrito do jeito de gente');
 {
   const pas = rd('../src/scene/passagem.ts');
-  const marca = ['near(p, dots, 9)', 'bf >= 0.7', 'dots.length < 10', 'rmax * 0.45', '< 0.08'];
+  // (as marcas da versão de 29/11, com a correção do §7.5 do regras.md: um pontinho basta, o anel antes de comparar, o encaixe na caixa)
+  const marca = ['near(p, dots, 9)', 'bf >= 0.7', 'if (!dots.length)', 'if (dots.length < 6) return false', '> 12) return false', 'rmax >= 1.3 * S_GRID', 'rmin <= 0.55 * rmax', 'rmin <= half + 1', 'const half = 0.021 / (size / CELL)', 'gap <= Math.PI / 3', 'db.s > 30 && gb.s > 30', 'Math.min(1.35, Math.max(0.75, gb.s / db.s))', "if (best === 'n0') best = 'n1'"];
   const igual = marca.every((s) => pas.includes(s));
   if (!igual) aviso('[enigmista] o readGlyph de passagem.ts mudou: refaça a cópia abaixo antes de confiar nestas medidas');
   const CELL = 96;
@@ -554,21 +563,44 @@ console.log('\n── O leitor do giz (cópia de readGlyph, src/scene/passagem.t
     const pr = dots.filter((p) => near(p, inkPts, 9)).length / dots.length;
     return rc + pr > 0 ? (2 * rc * pr) / (rc + pr) : 0;
   };
-  const readGlyph = (dots) => {
-    if (dots.length < 10) return '';
+  // (a cópia de readGlyph(dots, size), passagem.ts: o anel do ZERO antes de comparar, o encaixe na caixa de cada glifo, ZERO sem anel = UM)
+  const box = (pts) => {
+    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of pts) (x0 = Math.min(x0, x)), (y0 = Math.min(y0, y)), (x1 = Math.max(x1, x)), (y1 = Math.max(y1, y));
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(x1 - x0, y1 - y0) };
+  };
+  const INKBOX = new Map(INK.map(([id, i]) => [id, box(i)]));
+  const isRing = (dots, size) => {
+    if (dots.length < 6) return false;
+    const cx = dots.reduce((a, d) => a + d[0], 0) / dots.length;
+    const cy = dots.reduce((a, d) => a + d[1], 0) / dots.length;
+    if (Math.hypot(cx - c, cy - c) > 12) return false;
+    const r = dots.map((d) => Math.hypot(d[0] - cx, d[1] - cy));
+    const [rmax, rmin] = [Math.max(...r), Math.min(...r)];
+    const half = 0.021 / (size / CELL);
+    if (rmax >= 1.3 * S || rmin <= 0.55 * rmax || rmin <= half + 1) return false;
+    const ang = dots.map((d) => Math.atan2(d[1] - cy, d[0] - cx)).sort((p, q) => p - q);
+    let gap = ang[0] + Math.PI * 2 - ang[ang.length - 1];
+    for (let i = 1; i < ang.length; i++) gap = Math.max(gap, ang[i] - ang[i - 1]);
+    return gap <= Math.PI / 3;
+  };
+  const readGlyph = (dots, size) => {
+    if (!dots.length) return '';
+    if (isRing(dots, size)) return 'n0';
+    const db = box(dots);
     let best = '';
     let bf = -1;
     for (const [id, i] of INK) {
-      const f = score(i, dots);
+      const gb = INKBOX.get(id);
+      let pts = dots;
+      if (db.s > 30 && gb.s > 30) {
+        const kk = Math.min(1.35, Math.max(0.75, gb.s / db.s));
+        pts = dots.map(([x, y]) => [gb.cx + (x - db.cx) * kk, gb.cy + (y - db.cy) * kk]);
+      }
+      const f = score(i, pts);
       if (f > bf) (bf = f), (best = id);
     }
-    if (best === 'n0' || best === 'n1') {
-      const cx = dots.reduce((s, d) => s + d[0], 0) / dots.length;
-      const cy = dots.reduce((s, d) => s + d[1], 0) / dots.length;
-      const r = dots.map((d) => Math.hypot(d[0] - cx, d[1] - cy));
-      const rmax = Math.max(...r, 1);
-      best = r.filter((v) => v < rmax * 0.45).length / dots.length < 0.08 ? 'n0' : 'n1';
-    }
+    if (best === 'n0') best = 'n1';
     return bf >= 0.7 ? best : '';
   };
   // o giz de gente, em px da célula: traços com um quadradinho a cada 2 cm; o ponto, um clique; o anel, um círculo
@@ -600,7 +632,7 @@ console.log('\n── O leitor do giz (cópia de readGlyph, src/scene/passagem.t
     }
     return out;
   };
-  const casos = (id, size, vs) => vs.map((v) => readGlyph(escreve(id, size, v)));
+  const casos = (id, size, vs) => vs.map((v) => readGlyph(escreve(id, size, v), size));
   const mede = (rotulo, id, size, vs, deve) => {
     const r = casos(id, size, vs);
     const certos = r.filter((x) => x === deve).length;
@@ -608,23 +640,31 @@ console.log('\n── O leitor do giz (cópia de readGlyph, src/scene/passagem.t
     console.log(`  ${certos === r.length ? '·' : '!'} ${rotulo}: ${certos}/${r.length} lidos ${NOME(deve)}${outros.length ? `; senão: ${outros.join(', ')}` : ''}`);
     return certos / r.length;
   };
+  // ±20% de tamanho e até 2,8 cm fora do meio (o UM, um ponto só, até 2 cm: UM e AGENTE só diferem pela posição do ponto)
   const jeitos = [];
-  for (const s of [0.9, 1, 1.1]) for (const [ox, oy] of [[0, 0], [0.02, 0], [0, -0.02]]) jeitos.push({ s, ox, oy });
+  for (const s of [0.8, 0.9, 1, 1.1, 1.2]) for (const [ox, oy] of [[0, 0], [0.02, 0], [0, -0.02], [-0.02, 0.02]]) jeitos.push({ s, ox, oy });
+  const perto = jeitos.filter((v) => Math.hypot(v.ox, v.oy) <= 0.02);
   const P4S = 0.3;
   const P2S = 0.34;
-  const um = mede('P4 · UM com um clique no meio da lacuna (o glifo É um ponto)', 'n1', P4S, [{}], 'n1');
+  const um = mede('P4 · UM com um clique (até 2 cm do meio)', 'n1', P4S, perto, 'n1');
   const umCheio = mede('P4 · UM "enchido em círculos" (2 cm de raio: um ponto cheio para quem vê)', 'n1', P4S, [{ ponto: 'circulos' }], 'n1');
-  const zero = mede('P4 · ZERO como anel de 4,5 / 6 / 8 cm de raio (buraco que se vê)', 'n0', P4S, [{ anel: 0.045 }, { anel: 0.06 }, { anel: 0.08 }], 'n0');
-  const digitos = ['n2', 'n3', 'n4', 'n5'].map((d) => mede(`P4 · ${NOME(d)} com cliques (o erro que conta os pontos)`, d, P4S, jeitos, d));
-  const giz = mede('P2 · GIZ (moldura + risco), ±10% de tamanho e 2 cm fora do meio', 'giz', P2S, jeitos, 'giz');
+  const zero = mede('P4 · ZERO como anel de 3,5 / 4,5 / 6 / 8 cm de raio, fora do meio', 'n0', P4S, [0.035, 0.045, 0.06, 0.08].flatMap((anel) => jeitos.map((v) => ({ ...v, anel }))), 'n0');
+  const digitos = ['n2', 'n3', 'n4', 'n5'].map((d) => mede(`P4 · ${NOME(d)} com cliques`, d, P4S, jeitos, d));
+  const giz = mede('P2 · GIZ (moldura + risco)', 'giz', P2S, jeitos, 'giz');
   const escGiz = casos('escrever', P2S, jeitos).filter((x) => x === 'giz').length;
-  check(escGiz === 0, `P2 · a armadilha fecha no leitor também: ESCREVER escrito à mão nunca é lido como GIZ (0/${jeitos.length} lidos GIZ: ${escGiz})`);
-  if (um < 1 || umCheio < 1 || zero < 1)
-    aviso('[motor] P4 · o leitor não lê o UM de um clique (pede 10 pontinhos: `dots.length < 10`), lê o UM cheio de círculos como ZERO (o desempate olha os pontinhos, não o que se vê: o quadradinho de 4,2 cm tapa o buraco) e lê o ZERO maior que ~5 cm como VER ou TODOS. A resposta certa (UM ZERO) pode não abrir sem nada que diga por quê: erro de execução que parece erro de ideia. Correção sugerida em passagem.ts (readGlyph), ver o parecer do enigmista');
-  if (digitos.some((x) => x < 1))
-    aviso('[motor] P4 · os algarismos de ponto (DOIS a CINCO) escritos com cliques não são lidos: o erro que conta os pontos (CINCO UM = 31, os seis piscam) não acontece, e o jogador não aprende por que errou');
-  if (giz < 1) aviso('[motor] P2 · o GIZ escrito à mão só é lido no tamanho exato (±10% ou 2 cm fora do meio já falham): a resposta certa pode não abrir. Correção sugerida: encaixar o desenho na caixa de cada glifo antes de comparar');
-  aviso('[motor] P2 e P4 · um glifo LIDO mas errado não dá sinal nenhum (P2) e o ZERO ZERO não acende nenhum ponto (P4): para quem joga, "a Casa leu e não é" fica igual a "a Casa não leu". Sugestão: um sinal curto quando a Casa lê um glifo de verdade (a moldura da lacuna dá um brilho e um estalo de pedra), e nada quando não lê');
+  check(escGiz === 0, `P2 · a armadilha fecha no leitor também: ESCREVER escrito à mão nunca é lido como GIZ (${escGiz}/${jeitos.length})`);
+  // nenhum ZERO falso: o ZERO só sai do anel (a comparação devolve UM no lugar dele), então basta o anel não pegar nenhum outro glifo à mão
+  const falsos = new Set();
+  for (const w of WORDS) if (w.g && w.id !== 'n0') for (const v of jeitos) for (const ponto of ['clique', 'circulos']) if (isRing(escreve(w.id, P4S, { ...v, ponto }), P4S)) falsos.add(w.id);
+  check(falsos.size === 0, `o anel do ZERO não pega nenhum outro glifo escrito à mão (${WORDS.filter((w) => w.g).length - 1} glifos × ${jeitos.length * 2} jeitos${falsos.size ? `; pega: ${[...falsos].join(', ')}` : ''})`);
+  if (um < 1 || umCheio < 1 || zero < 1) aviso('[motor] P4 · o leitor ainda não lê o UM de um clique, o UM cheio ou o ZERO de 3,5 a 8 cm (regras.md §7, item 5)');
+  if (digitos.some((x) => x < 1)) aviso('[motor] P4 · os algarismos de ponto (DOIS a CINCO) escritos com cliques não são todos lidos: o erro que conta os pontos pode não acontecer');
+  if (giz < 1) aviso('[motor] P2 · o GIZ escrito à mão não é lido com ±20% de tamanho ou 2,8 cm fora do meio');
+  const bib = rd('../src/scene/rooms/biblioteca.ts');
+  const esc = rd('../src/scene/rooms/respiro4.ts');
+  const sinal = /readSign\(/.test(bib) && /else if \(p2Read\.id\) p2Sign2\.flash\(\)/.test(bib) && /readSign\(/.test(esc) && /if \(v === 0\) p4Sign\.flash\(\)/.test(esc);
+  check(sinal, 'o sinal de "li" (readSign): na P2 quando lê um glifo que não é GIZ; na P4 quando lê as duas casas e não são números, e no ZERO ZERO (nada acende, mas a Casa diz que leu)');
+  check(/gapsSig\(ctx, \[p2Gap\]\)/.test(bib) && /gapsSig\(ctx, gaps\)/.test(esc) && pas.includes('if (s === last) return;'), 'a Casa só lê quando o giz NAS LACUNAS muda (gapsSig): um traço noutra parede da sala não refaz a contagem');
 }
 
 // ── as frases propostas pelo narrador (docs/passagens/textos.md §3), conferidas com a mesma régua ───────────────────────────────────────────
@@ -650,5 +690,5 @@ P.forEach((p) => porVolta.set(p.revisita.t, (porVolta.get(p.revisita.t) || 0) + 
 check(Math.max(...porVolta.values()) <= 2, `nunca mais de duas na mesma volta (${[...porVolta].map(([t, n]) => `${quando(t)}: ${n}`).join('; ')})`);
 
 console.log(`\nResumo: ${P.map((p) => `${p.id} ${p.nome} (abre: ${quando(p.abreDeclarado)}; guarda ${NOME(p.guarda.camara)} + ${p.guarda.folha})`).join(' · ')}`);
-console.log(fail ? '\nFALHOU' : `\nOK: as quatro passagens só abrem depois da chave, têm uma solução só, ninguém as abre chutando e nada do caminho depende delas${avisos ? ` (${avisos} avisos: as voltas naturais e o que falta ao leitor do giz)` : ''}.`);
+console.log(fail ? '\nFALHOU' : `\nOK: as quatro passagens só abrem depois da chave, têm uma solução só, ninguém as abre chutando e nada do caminho depende delas${avisos ? ` (${avisos} avisos)` : ''}.`);
 process.exit(fail ? 1 : 0);

@@ -367,7 +367,8 @@ folha da chave do Museu (cap. 2); a chave no cinto fica.
 | 2 (9) | 2º andar da Biblioteca | **de perto**; escreve a premissa e dá o giz | `eu escrever sentenca` · `voce ler sentenca perg` · `eu esperar voce` | 0 (promessa de reencontro) |
 | 2 (15) | um salão de pesos, do alto | escreve um título a giz em cima de uma porta à frente e vai | | 1 |
 | 2 (9, opcional) | a câmara da P2 (`docs/passagens/`) | a folha p29: "Queria que a minha fosse assim." (relida depois da nota, a sentença dele é que ficou com a palavra faltando) | | 1 |
-| 2 e 3 (opcional) | as quatro câmaras das passagens, as folhas p28, p30 e o texto da p31 | um glifo e um desenho; ela passando, relendo, juntando palavras | | 0 |
+| 1 (24, opcional, depois do altar) | a câmara da P1 e a folha p28 | o glifo EU e o desenho; ela passando onze vezes; "o que eu tinha de diferente" é o dado, que agora pesa | | 0 |
+| 2 e 3 (opcional) | as outras três câmaras das passagens, a folha p30 e o texto da p31 | um glifo e um desenho; ela relendo, juntando palavras | | 0 |
 | 3 (10, opcional) | a câmara da P4 | a folha p31 atrás da porta que abre com UM ZERO (só pesa depois do Contador do cap. 6) | | 1 |
 | 3 (5) | a galeria longa de eco | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco | | 1 |
 | 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
@@ -718,6 +719,10 @@ discreto.)
 ### H3. As folhas dela no capítulo 1
 - São **18**: p1 a p7 e, nos segredos que não guardam gema, p8 a p18 (`src/story/herpages.ts`). A ordem do caderno é a do caminho da Casa, da sala 3
   à sala 20: ela escrevia por onde passava. **Nenhum texto delas muda** com a história nova.
+- **Mais uma, opcional, no fim do capítulo:** a **p28**, atrás da P1 (A Laje Pesada, no Átrio; I1). O Peso chega no altar do Tribunal e a volta à
+  Biblioteca fica livre, então a laje já afunda no cap. 1. Ela entra no caderno depois da p18: o índice do cap. 1 conta **19 + a nota**, e quem
+  não volta deixa o buraco para a s9 do cap. 2. O "Contei." logo depois do "Parei de contar." da p18 é recaída, não erro: o relato mostra que ela
+  voltou a contar.
 - **Fios que atravessam as folhas**, sempre de leve e sem resolver nada: a luz do teto (p8, p7, p18; ninguém diz "furos" nem manda contar), uma pedra
   que brilha e não serve em porta nenhuma (p10), o corpo que não sente sede nem fome (p11), o sonho dentro de uma mão fechada (p13), "o de capuz" que
   escreve "sobre mim" (p14: é o 5º Escrivão, hoje o Contador; "dele"/"his" certos, era um homem), a lembrança de cair de muito mais alto, com a luz
@@ -734,8 +739,10 @@ discreto.)
 
 ### H4. As folhas pelo jogo
 18, 9, 7, 6, 4 + a nota, 2: **46 folhas, mais o relato e a nota.** Rareiam porque ela escrevia menos. Os textos já escritos estão nas fichas (F2 a F6).
-**Mais 3 nas passagens que esperam** (I1; Pedro, 29/11): p28, p29 e p30 se acham no cap. 2; a p31 é uma das 5 em segredo do cap. 3. **Total: 49.**
-Por capítulo em que se acham: 18, 12, 7, 6, 4, 2.
+**Mais 3 nas passagens que esperam** (I1; Pedro, 29/11): p28, p29 e p30 são a mais; a p31 é uma das 5 em segredo do cap. 3. **Total: 49.**
+A p28 já se pode achar no fim do cap. 1 (a P1 abre com o Peso, que chega no altar do Tribunal) e já está no caderno do cap. 1 (`HER_PAGES`, depois
+da p18); a p29 e a p30 se acham no cap. 2. Por capítulo em que se acham, **pela volta natural** (a P1 na s9 do cap. 2): 18, 12, 7, 6, 4, 2;
+**pelo mais cedo**: 19, 11, 7, 6, 4, 2.
 
 ---
 
@@ -745,9 +752,11 @@ passado do Escrivão. Quem só passa correndo acha um final. Quem lê tudo acha 
 A história nunca trava um puzzle.
 
 ### I1. As passagens que esperam (aprovadas pelo Pedro, 29/11; `docs/passagens/`, a decisão em `textos.md` §6)
-- Quatro paredes de pedra lavrada do cap. 1 que só abrem depois: P1 (Átrio, Peso, cap. 2), P2 (Ala das Pedras, GIZ, cap. 2), P3 (corredor,
-  COLOCAR DOIS, cap. 2), P4 (a portinha dos seis da Escadaria, UM ZERO, cap. 3). Atrás de cada uma, uma câmara com **uma palavra e um desenho**
-  e uma **folha dela**: EU + p28, VER + p29, CONTAR + p30, ALGUÉM + p31.
+- Quatro paredes de pedra lavrada do cap. 1 que só abrem depois (no jogo: `DESIGN.md` §124): P1 (Átrio da Biblioteca, Peso: **já no fim do
+  cap. 1**, depois do altar do Tribunal; pela volta natural, cap. 2 s9), P2 (Ala das Pedras, GIZ, cap. 2), P3 (o corredor de entrada da
+  Biblioteca, vindo do Pano; COLOCAR DOIS, cap. 2), P4 (a portinha dos seis, na galeria do patamar alto da Escadaria; UM ZERO, cap. 3). Atrás de
+  cada uma, uma câmara com **uma palavra e um desenho** e uma **folha dela**: EU + p28, VER + p29, CONTAR + p30, ALGUÉM + p31. A p28 já está no
+  caderno (`HER_PAGES`); as outras três esperam em `HER_PASSAGENS` até o capítulo delas.
 - **O sentido (dos autores, nunca dito):** são **as palavras de quem conta o que viu**. As câmaras são da Casa mais antiga, do tempo em que os
   Contáveis julgavam lançando e uma testemunha dizia «EU VER ALGUÉM ...» para o dado confirmar. O boato de origem não tinha testemunha (tinha
   ALGUÉM, não tinha EU VER); depois da pergunta do Juiz nenhuma veio, e as câmaras ficaram esperando. A primeira mentira do dado (cap. 3) é um

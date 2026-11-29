@@ -7,7 +7,7 @@
 > do `narrador` (`textos.md` §6). Onde depende de outro: **[cenógrafo]**, **[narrador]**, **[motor]**, **[cap. 3]**. As decisões estão no fim.
 > **O que mudou na entrada no jogo (29/11):** a P3 foi para o corredor de ENTRADA da Biblioteca e a P4 para a galeria alta da Escadaria (§5); a P1
 > já abre no fim do cap. 1 e guarda a p28 (§1); o giz errado não desbota, fica (o motor não apaga giz; o jogador apaga); a laje da P1 fica aberta
-> (sem a argola de dentro). E o leitor do giz precisa de correção antes de o giz entrar (§7, item 5).
+> (sem a argola de dentro). O leitor do giz foi corrigido (§7, item 5), com um sinal de "li".
 >
 > Regras seguidas: nenhuma promessa dentro de um puzzle nem no que um puzzle precisa ver, alcançar ou acertar; nenhuma no caminho obrigatório;
 > o erro nunca trava nem pune forte (são opcionais); uma solução só, por dedução; nenhuma resposta é marca nem verbo de final (a lacuna nunca
@@ -62,7 +62,7 @@ promessa: a parede com aquela cara guarda alguma coisa, e voltar com o que é no
 diz `eu escrever sentenca`. Até ali, EU só aparece em fala (canal fraco), e a câmara é o 1º ensino forte. A cena do giz continua sendo o ensino
 do caminho (por demonstração, `verify_c2_vocabulario`); a câmara está em `verify_vocabulario.mjs` (CAMARAS) como figura do cap. 1, fora da conta.
 A p28 entrou em `HER_PAGES` depois da última do capítulo 1 (`herpages.ts`): o índice do cap. 1 conta 19 + a nota. Não quebra conta nenhuma:
-o total segue 49 (§7); só muda o capítulo em que ela pode ser achada mais cedo (**[narrador]** o `HISTORIA.md` H4 e I1 ainda dizem "cap. 2").
+o total segue 49 (§7); só muda o capítulo em que ela pode ser achada mais cedo (o `HISTORIA.md` H3, H4, I1 e E3 já dizem isso).
 
 ---
 
@@ -79,7 +79,8 @@ giz é um pedido à planta (§5).
 **A regra.** A fileira ensina sozinha: cada figura vem com o seu nome. O nome de um objeto é o rótulo talhado nele, e o giz tem o rótulo dele
 no Museu dos Nomes (cap. 1). Escrever na lacuna o nome da coisa desenhada abre: a Casa lê quando o jogador para de riscar (0,8 s) e a porta corre.
 Um glifo errado: **nada acontece, e o giz fica** (o motor não apaga giz; o jogador apaga e escreve de novo). Eu tinha proposto que desbotasse;
-ficar é aceitável (o jogador vê o que escreveu ao lado da figura), mas falta um sinal de "li" (§7, item 5).
+ficar é aceitável (o jogador vê o que escreveu ao lado da figura). Um glifo lido que não é GIZ dá o **sinal de "li"** (a lacuna brilha 0,6 s
+e um estalo de pedra); um risco que não é glifo nenhum, nada (§7, item 5).
 
 **Solução.** 1) Pegar o giz (s9). 2) Escrever **GIZ** na lacuna. 3) Entrar.
 
@@ -111,14 +112,12 @@ aparece na câmara quando o cap. 2 a puser em `HER_PAGES` (hoje espera em `HER_P
 passagens, a frase à direita dela e, à esquerda, numa prateleira de pedra, uma balancinha de pratos (a balança do cap. 2: IGUAL assenta no meio)
 **travada por pinos** de ferro à vista. Mudou de lugar porque o corredor da Biblioteca para a Balança desemboca direto no puzzle da Balança: uma
 balancinha com pedras numeradas logo antes dele o confundiria.
-- **Prato da ESQUERDA** (de quem olha a parede): três pedras **presas por grampos** (a Casa não as ergue): um GRANDE com **TRÊS** talhado (19 cm),
-  um PEQUENO com **CINCO** (12 cm) e um PEQUENO com **QUATRO** (11 cm). São nomes, não pesos.
-- **Prato da DIREITA:** vazio. Em cima dele, um **funil** com **quatro pedras PEQUENAS sem número**, à vista. **[cenógrafo]** hoje as do funil têm
-  ~6 cm e parecem um terceiro tamanho (seixo); a conta 2 + 2 = 4 depende de elas serem PEQUENAS iguais às do prato: o mesmo tamanho antes de a
-  regra entrar (cap. 2).
+- **Prato da ESQUERDA** (de quem olha a parede): três pedras **presas por grampos** (a Casa não as ergue): um GRANDE com **TRÊS** talhado (17 cm),
+  um PEQUENO com **CINCO** (9 cm) e um PEQUENO com **QUATRO** (9 cm). São nomes, não pesos.
+- **Prato da DIREITA:** vazio. Em cima dele, um **funil** com **quatro pedras PEQUENAS sem número**, à vista, do tamanho e da forma das PEQUENAS
+  do prato (9 cm; a GRANDE tem 17): a conta 2 + 2 = 4 depende de elas serem PEQUENAS iguais às da esquerda. Os pinos, mais grossos, em ferro claro.
 - **Na parede:** «**▢ ▢ PEQUENO CONFIRMADO**», com um soquete embaixo. No cap. 1 nada reage (o dado não acende a frase vazia), sem punição.
-  **[motor] defeito:** a frase está escrita com o id `'confirmado'`, que não existe no léxico, e a marca não aparece (`biblioteca.ts:766`; o id é
-  `'conf'`). Sem a marca, a frase vista no cap. 1 é «▢ ▢ PEQUENO», e a regra de que a lacuna nunca fica no lugar da marca deixa de se ver.
+  (Corrigido em 29/11: a marca estava com o id `'confirmado'`, fora do léxico, e não aparecia; agora é `'conf'`.)
 - O corredor não estreita: a prateleira deixa 1,38 m livres.
 
 **Abre quando.** Na **s14** (O Móbile), que mostra o funil e **COLOCAR** por demonstração («COLOCAR UM PEQUENO CONFIRMADO»: cai um pequeno) e
@@ -184,7 +183,8 @@ ficam **à direita dela, na parede fixa** (o giz não anda com a laje que afunda
 esquerda é a mais perto da porta), e **acende um ponto de bronze a cada 0,4 s, tantos quanto ele vale**. Se passa de seis, os seis piscam e
 apagam. Se falta, os acesos se apagam. Com seis, os seis ficam acesos e a portinha afunda. A Casa só lê com as duas casas escritas e só
 algarismos (ZERO a CINCO); qualquer outro glifo: nada. **O giz fica no erro** (não desbota; o jogador apaga): bom para aprender, porque o número
-escrito e a contagem ficam lado a lado. ZERO ZERO vale zero: nenhum ponto acende, e isso hoje parece "não li" (§7, item 5).
+escrito e a contagem ficam lado a lado. ZERO ZERO vale zero: nenhum ponto acende, mas as lacunas dão o sinal de "li"; duas casas lidas que
+não são números também (§7, item 5).
 
 **Solução.** Escrever **UM** na casa da esquerda e **ZERO** na da direita (UM ZERO = seis).
 
@@ -256,7 +256,7 @@ As câmaras não têm furo redondo de luz (são 21 no jogo, fixos). A luz delas 
 **p31** é uma das 5 em segredo do cap. 3. Total: **46 + 3 = 49** (`HISTORIA.md` H4). Por capítulo, pela volta natural: 18, 12, 7, 6, 4, 2. Pelo
 mais cedo em que já se pode achar: 19, 11, 7, 6, 4, 2, porque a P1 abre no fim do cap. 1 e a p28 está no índice do cap. 1 (`HER_PAGES`: 19 + a
 nota). Isso não quebra conta nenhuma: a regra "toda folha do índice existe e pode ser achada no jogo de hoje" vale (a p28 pode), e as outras três
-esperam em `HER_PASSAGENS` até o capítulo delas. **[narrador]** H4 e I1 ainda dizem que a p28 é do cap. 2.
+esperam em `HER_PASSAGENS` até o capítulo delas (no `HISTORIA.md`, H4 e I1 já atualizados).
 
 **Pendências (fora deste pedido, mas a regra K2 do Pedro pede):** as câmaras adiantam e reforçam; não são o achado do caminho, porque são
 opcionais. Por isso estão em `verify_vocabulario.mjs` (CAMARAS) como figura, no capítulo em que abrem, mas **fora da conta do ensino**: uma
@@ -265,38 +265,24 @@ palavra exigida por um puzzle tem de ter o seu achado no caminho. Continuam falt
 
 **[motor]** O que já está feito (29/11): as promessas que leem o estado (o marco `peso`, a face 2 parada), os marcos salvos `p1` a `p4`, a
 lacuna a giz com a leitura (`readGlyph`), a contagem dos seis pontos, a parede que abre e a câmara, a p28 em `HER_PAGES` e a p29 a p31 em
-`HER_PASSAGENS`, as câmaras em `verify_vocabulario.mjs`. O que falta:
-1. **Defeito, já:** `biblioteca.ts:766`, a frase da P3 usa o id `'confirmado'`, que não existe no léxico (`glyphsOf` devolve nada e a marca não
-   se desenha). Trocar por `'conf'`. É o único item que deixa o verificador em FALHOU, e se vê no cap. 1.
-2. P3: o funil e a frase-ordem COLOCAR, a balança travada com o julgamento pelo dado (a regra `commit`), MAIS no prato que desce, o escuro e a
-   reposição (cap. 2, com a s14). Antes, as pedras do funil do tamanho das PEQUENAS do prato (**[cenógrafo]**).
-3. Opcional: o glifo errado acende de leve onde ele "mora" (P2); o balão do dado com a palavra na 1ª vez (o gancho do VOCÊ das pegadas).
-4. A legenda «Leve demais» na placa da P1 só depois do marco `peso`, se o Pedro quiser (hoje não há legenda nenhuma, e está bom).
-5. **O leitor do giz (`passagem.ts`, `readGlyph`), antes de o giz entrar no cap. 2.** Conferido com giz escrito do jeito de gente (um quadradinho
-   de 4,2 cm a cada 2 cm de arrasto; um clique é UM quadradinho), na cópia do verificador e no próprio jogo (o `readGlyph` de verdade, no
-   navegador, deu os mesmos resultados):
-   - o **UM de um clique** não é lido (pede 10 pontinhos), e um clique já É o glifo (o ponto do UM tem 3,4 cm; o quadradinho, 4,2);
-   - **DOIS a CINCO de cliques** também não (2 a 5 pontinhos): o erro que conta os pontos (CINCO UM = 31, os seis piscam) não acontece;
-   - o **UM "enchido em círculos"** (2 cm de raio, um ponto cheio para quem vê) é lido como **ZERO**: o desempate olha os pontinhos, não o que se
-     vê (o quadradinho tapa o buraco). UM ZERO escrito assim vira ZERO ZERO, nenhum ponto acende, e parece que a ideia estava errada;
-   - o **ZERO** só é lido entre ~4 e ~5,5 cm de raio: um anel de 7 cm vira VER, um "O" de 10 cm vira TODOS;
-   - o **GIZ** só é lido no tamanho exato (±10% ou 2 cm fora do meio já falham às vezes; ±20%, quase sempre).
-   A correção que eu sugiro (medida na cópia, com ±20% de tamanho e até 2,8 cm fora do meio: ZERO de 3,5 a 8 cm de raio 100%; DOIS a CINCO de
-   cliques 100%; UM de clique 100% até 2 cm do meio (a 2,8 cm, não: UM e AGENTE só diferem pela posição do ponto); UM cheio de círculos lido UM;
-   GIZ 100%; nenhum glifo lido como ZERO por engano; ESCREVER nunca vira GIZ):
-   a) aceitar a partir de 1 pontinho (o `dots.length < 10` sai; a leitura já espera a pausa de 0,8 s);
-   b) **o ZERO antes de comparar:** é ZERO se há 6 pontinhos ou mais, o centro deles fica a menos de 12 px do meio da lacuna, o mais longe fica a
-      menos de 1,3 · S (a distância entre dois pontos da grade, 27 px), o mais perto fica a mais de 0,55 do mais longe **e a mais de meio
-      quadradinho de giz + 1 px** (o buraco se VÊ), e a volta é inteira (nenhum vão de ângulo maior que 60° entre dois pontinhos vizinhos: assim
-      IGUAL e ABRIR, que são dois traços, não viram ZERO). Para saber o meio quadradinho, `readGlyph` recebe o tamanho da lacuna (0,021 m ÷ (size
-      ÷ CELL) px);
-   c) **comparar com o desenho encaixado:** para cada glifo, se a caixa do desenho e a do glifo passam de 30 px, levar o desenho para a caixa do
-      glifo (mesma escala nos dois eixos, presa entre 0,75 e 1,35, o centro no centro) antes da nota; senão, como está;
-   d) depois de comparar, se o melhor for ZERO (sem anel que se vê), é UM.
-   E um **sinal de "li"**: quando a Casa lê um glifo de verdade (nota ≥ 0,7) e ele não abre, a moldura da lacuna dá um brilho curto e um estalo
-   de pedra (P2; na P4 a contagem já é o sinal, menos no ZERO ZERO); quando não lê, nada. Sem isso, "a Casa leu e não é" fica igual a "a Casa
-   não leu". (Menor: a leitura dispara com qualquer traço de giz na sala, porque `onChalkPause` olha a revisão do giz todo; a P4 repete a contagem
-   errada sem que as casas mudem. Ler só quando os pontinhos das lacunas mudarem.)
+`HER_PASSAGENS`, as câmaras em `verify_vocabulario.mjs`; e, na mesma rodada, o id `'conf'` da frase da P3, as pedras do funil do tamanho das
+PEQUENAS, o leitor do giz corrigido, o sinal de "li" e a leitura só quando o giz das lacunas muda. O que falta:
+1. P3: o funil e a frase-ordem COLOCAR, a balança travada com o julgamento pelo dado (a regra `commit`), MAIS no prato que desce, o escuro e a
+   reposição (cap. 2, com a s14).
+2. Opcional: o glifo errado acende de leve onde ele "mora" (P2); o balão do dado com a palavra na 1ª vez (o gancho do VOCÊ das pegadas).
+3. A legenda «Leve demais» na placa da P1 só depois do marco `peso`, se o Pedro quiser (hoje não há legenda nenhuma, e está bom).
+4. **[sonoplasta]** o sinal de "li" usa o som `'plate'` (a placa de pressão) como estalo de pedra; vale um estalo próprio, curto, se ele achar
+   que se confunde com uma placa.
+5. **O leitor do giz (`passagem.ts`, `readGlyph(dots, size)`): FEITO.** Conferido com giz escrito do jeito de gente (um quadradinho de 4,2 cm a
+   cada 2 cm de arrasto; um clique é UM quadradinho), com ±20% de tamanho e até 2,8 cm fora do meio, na cópia do verificador (com alarme se o
+   original mudar): UM de um clique (até 2 cm do meio: UM e AGENTE só diferem pela posição do ponto), UM cheio de círculos, ZERO de 3,5 a 8 cm de
+   raio, DOIS a CINCO de cliques e GIZ, todos lidos; ESCREVER nunca vira GIZ; o anel do ZERO não pega nenhum dos outros 120 glifos.
+   Como ficou: a) lê a partir de 1 pontinho; b) o ZERO antes de comparar (6 pontinhos ou mais, centro a menos de 12 px do meio, o mais longe a
+   menos de 1,3 · S, o mais perto a mais de 0,55 do mais longe e a mais de meio quadradinho + 1 px, nenhum vão de ângulo maior que 60°); c) o
+   desenho encaixado na caixa de cada glifo (escala entre 0,75 e 1,35); d) ZERO sem anel que se vê é UM. O **sinal de "li"** (`readSign`): a
+   lacuna brilha 0,6 s com um estalo quando a Casa lê um glifo que não abre (P2), duas casas que não são números ou ZERO ZERO (P4); risco que não
+   é glifo, nada. E a Casa só lê quando o giz NAS LACUNAS muda (`gapsSig`). Um cuidado que fica: a leitura vem 0,8 s depois do último traço, e
+   quem para no meio de um glifo pode ver o sinal antes de terminar; não engana (ao terminar, ela lê de novo).
 
 ---
 
@@ -316,9 +302,8 @@ jogador tem e sabe a cada sala. Para cada passagem, ele prova:
    casas da P4, a conta `esquerda · 6 + direita`, as folhas em `HER_PAGES` e `HER_PASSAGENS`, os marcos salvos;
 7. o leitor do giz, numa cópia do `readGlyph` (com um alarme se o original mudar), com giz escrito do jeito de gente.
 
-Ele também confere as frases do `textos.md` §3. **Hoje termina em FALHOU por um item só**, o id `'confirmado'` da frase da P3 (§7, item 1), com
-9 avisos: as três voltas naturais (§5), a linha da p28 na `HISTORIA.md`, o tamanho das pedras do funil, e quatro do leitor do giz (§7, item 5).
-Trocado o id, termina em OK. Os outros verificadores continuam em OK.
+Ele também confere as frases do `textos.md` §3. **Termina em OK**, com 3 avisos para o cenógrafo: as voltas naturais do §5 (a P2 depois da cena
+do giz, a P3 depois da s14, a P4 no cap. 3). Os outros verificadores continuam em OK.
 
 ---
 

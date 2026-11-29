@@ -310,8 +310,10 @@ export const HER_PAGES: HerPage[] = [
     ],
   },
   // a P1 já pode abrir no capítulo 1 (o Peso chega no altar do Tribunal, e o caminho de volta à Biblioteca fica livre): a folha dela entra aqui,
-  // depois da última do capítulo 1, e o buraco dela fica no caderno até a laje afundar. Quando as folhas do cap. 2 entrarem, a p28 vai para
-  // depois da p22 (docs/passagens/textos.md §6.5).
+  // depois da última do capítulo 1 (o índice do cap. 1 conta 19 + a nota), e o buraco dela fica no caderno até a laje afundar (quem não volta, a
+  // s9 do cap. 2). Quando as folhas do cap. 2 entrarem, a recomendação do narrador é que ela FIQUE aqui (para quem a achou no cap. 1 ela não muda
+  // de lugar no caderno; docs/passagens/textos.md §6.5). O "Contei." logo depois do "Parei de contar." da p18 é recaída, não erro (o relato mostra
+  // que ela voltou a contar). Força 0, também lida no fim do cap. 1.
   {
     id: 'p28',
     where: 'P1 · A Laje Pesada (Biblioteca, Átrio; abre com o dado de Peso na placa: já no fim do cap. 1, depois do altar do Tribunal; na prática, na volta do cap. 2 s9): no banco da câmara de EU',
@@ -329,16 +331,19 @@ export const HER_PAGES: HerPage[] = [
 ];
 
 // AS FOLHAS DAS PASSAGENS QUE ESPERAM (docs/passagens/, aprovadas pelo Pedro em 29/11; "Decidido para o jogo" em docs/passagens/textos.md).
-// As quatro paredes de pedra lavrada do capítulo 1 que só abrem depois (P1 com o Peso, P2 com o giz, P3 com COLOCAR, P4 com o ZERO). Atrás de
+// As quatro paredes de pedra lavrada do capítulo 1 que só abrem depois (P1 com o Peso, P2 com o giz, P3 com COLOCAR, P4 com o ZERO; os lugares
+// em DESIGN.md §124: a P3 no corredor de entrada da Biblioteca, vindo do Pano, e a P4 na galeria do patamar alto da Escadaria). Atrás de
 // cada uma, uma câmara com uma palavra e um desenho e, num banco de pedra, uma folha dela: ela passou por todas e escrevia por onde passava.
 // As quatro palavras (EU, VER, CONTAR, ALGUÉM) são as de quem conta o que viu; ninguém diz isso. As folhas fazem um arco curto: ela passa
 // onze vezes sem saber por que a parede não deixa (p28), escreve a palavra que faltava (p29), entende tarde uma frase (p30) e junta as palavras
 // das salas, sem a lembrança que as completaria (p31). Força 0 no texto; p29 e o lugar da p31 são força 1 (HISTORIA.md E3).
-// FORA DE HER_PAGES DE PROPÓSITO (menos a p28, que já está lá: a P1 abre com o Peso, que chega no fim do capítulo 1): uma folha na lista vira um
-// buraco no caderno e entra na contagem do índice (pages.ts: n / total). Entram em HER_PAGES quando as passagens puderem abrir, cada uma no lugar do caminho em que abre
-// (ela as escreveu ao abrir): p28 e p29 depois da folha do Museu (p22, cap. 2 s9), p30 depois da p25 (cap. 2 s12, antes da s16), p31 entre as
-// folhas do cap. 3, depois do Contador (s10). Antes disso, nenhum nicho pode entregar estes ids (o índice contaria uma folha que não existe).
-// A p28, a p29 e a p30 são A MAIS do orçamento (o cap. 2 passa a ter 12 para achar); a p31 é uma das 5 em segredo do cap. 3. Total: 49.
+// AQUI FICAM SÓ A p29, A p30 E A p31, FORA DE HER_PAGES DE PROPÓSITO (a p28 já está em HER_PAGES, depois da p18: a P1 abre com o Peso, que chega
+// no fim do capítulo 1): uma folha na lista vira um buraco no caderno e entra na contagem do índice (pages.ts: n / total). Entram em HER_PAGES
+// quando a passagem delas puder abrir, cada uma no lugar do caminho em que abre (ela as escreveu ao abrir): p29 depois da folha do Museu (p22,
+// cap. 2 s9), p30 depois da p25 (cap. 2 s12, antes da s16), p31 entre as folhas do cap. 3, depois do Contador (s10). Antes disso, nenhum nicho
+// pode entregar estes ids (o índice contaria uma folha que não existe).
+// A p28, a p29 e a p30 são A MAIS do orçamento; a p31 é uma das 5 em segredo do cap. 3. Total: 49. Por capítulo em que se acham, pela volta
+// natural: 18, 12, 7, 6, 4, 2; pelo mais cedo (a p28 no fim do cap. 1): 19, 11, 7, 6, 4, 2.
 export const HER_PASSAGENS: HerPage[] = [
   {
     id: 'p29',
