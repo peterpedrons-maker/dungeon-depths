@@ -3198,3 +3198,32 @@ O cenógrafo faz o poço de carga e o fundo das aberturas acesas, e o sonoplasta
   - a s7 virou «A Balança Acesa», com braseiros pendurados que caem nos pratos quando acesos;
   - a s10 é a torção dela, com a confirmada lisa que só o giz lê.
 - **Verificadores:** saiu o `verify_c2_placa_julga.mjs` e entrou o `verify_c2_balanca_acesa.mjs`.
+
+## 126. O capítulo 2 começa a entrar no jogo: o motor do Peso e A Placa (`?cap2=1`)
+
+O Pedro aprovou o projeto (§120.1) e pediu para seguir com as salas. Enquanto o capítulo não tem salas bastantes, ele só entra com **`?cap2=1`**
+(`CAP2` em `plan.ts`); sem isso, o jogo publicado continua terminando no capítulo 1 (com a passagem do §125).
+
+- **O motor do Peso** (`src/scene/pesoFisica.ts`), as peças da gramática do capítulo (`docs/cap2/puzzles.md` §1.2):
+  - **a placa** (`makePlate`): a laje desce 7 cm só com o dado de Peso parado nela; gente não afunda placa; o dado de outra face é «Leve demais».
+    Segura o dado: ele não volta sozinho para a mão;
+  - **a grade** (`makeGate`): barras de ferro presas a uma trave, que sobem para dentro da parede. Sobem devagar, com a corrente correndo, e
+    descem mais depressa, batendo embaixo. Ao lado do arco fica o contrapeso, num nicho, descendo quando ela sobe; as barras recebem a mira.
+  - **o postigo:** uma janelinha sem barras no peito de cada grade. É por ela que se POSICIONA o dado do outro lado.
+    - A ficha da s1 pedia um vão em cima da grade, para arremessar por cima.
+    - Só que o dado de Peso não voa: com a física dele (velocidade 6,5, gravidade 30), o arremesso chega a 1,4 m de distância e 0,7 m de altura.
+    - E a mira do posicionar é reta, não passa por cima de uma grade de 2,2 m.
+    - O postigo guarda a ideia (pôr o dado do outro lado de uma grade fechada) com a física que existe. O enigmista confere.
+- **A Placa** (`rooms/c2placa.ts`, a s1; a solução em `PUZZLES.md`):
+  - **o corredor:** uma placa e uma grade;
+  - **a sala:** G1 e G2, com as placas pE e pM. As correntes cruzam por cima do muro de G1, que não chega ao teto: pE levanta G2 e pM levanta G1;
+  - **a frase:** «PLACA ABRIR PORTA CONFIRMADO» sobre o arco do corredor e o de G2, acendendo palavra por palavra com o efeito;
+  - **resolvida:** a Casa deixa G2 e a grade do corredor abertas, e a volta fica livre.
+- **No mundo:** a sala entra logo depois do Tribunal.
+  - **O lugar:** enquanto a planta do capítulo 2 não existe, uma sala fora da planta segue reta a porta da anterior, com o mesmo giro e a um
+    corredor de distância (`buildWorld`).
+  - **O Tribunal:** com `?cap2=1`, ele deixa de ser a última sala; a porta dele dá no corredor e não mais na luz.
+  - **A passagem do §125:** começa na entrada da 1ª sala do capítulo 2 (o marco `passagem1`). O cartão de fecho sai e o controle volta, sem a tela
+    de fim, que agora fica no fim da última sala.
+- **Ganchos de teste:** `__c2placa()` (placas, grades, resolvida); `__mdd.lookIn(i, yaw, pitch)` e `__mdd.where(i)` (gravações); o servidor sem
+  recarga automática `vite.nohmr.config.ts` (porta 5312; fora do repositório), para as gravações não recarregarem no meio.

@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { makeInscription } from '../inscription';
 import data from './tribunal.json';
+import { CAP2 } from '../plan';
 import { buildFireRoom, type FireExtra, type FireExtraApi, type FireLine, type FireSpec, type FireTablet } from './fire';
 import { LINGER_MS } from '../../story/writing';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
@@ -448,7 +449,7 @@ export function buildTribunal(ctx: Ctx): Room {
   ];
   const spec: FireSpec = {
     name: data.nome,
-    last: true, // o fim do capítulo 1
+    last: !CAP2, // o fim do capítulo 1 (com o capítulo 2 no jogo, a porta dá no corredor que desce para ele)
     subtitle: Tr('Todas as frases falam de alguém.', 'Every sentence speaks of someone.', 'Todas las frases hablan de alguien.'),
     hx: 6.2,
     z0: -16,
