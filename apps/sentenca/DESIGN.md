@@ -3341,3 +3341,6 @@ a pedra do altar; o Escrivão debruçado na Galeria (a caixa some com ele); a gr
 - **a decidir (enigmista):** os pesos pendurados da Balança (a corda CURTA tem 30 cm entre dois pesos, menos que o dado); as canaletas no ar
   do Fogo que Corre (barrar o jogador fecharia a circulação; no dado, mudariam o arremesso de um puzzle com tempo); a corrente que corre em A
   Placa (passa por cima do muro de G1); a calha da Ponte de Madeira só para o jogador (34 cm; barrar fecharia a passagem entre as casas 1 e 3).
+
+**Decisão do Pedro (§124):** as duas exceções de circulação ficam como estão. O jogador passa pelas canaletas no ar do Fogo que Corre, e na Ponte de
+Madeira passa por cima da calha, que só barra o dado.
