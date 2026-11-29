@@ -152,6 +152,9 @@ do jogo: os furos redondos de luz (21 no jogo todo, um por sala) desenham as fac
 3. a aprovação do Pedro, com a imagem da planta;
 4. só então as salas, uma por uma.
 Nenhuma sala de capítulo novo entra no jogo fora da planta aprovada (no máximo como teste atrás de uma chave, como `?cap2=1`).
+O porquê (Pedro): um trabalho de cada vez, sem refazer sala depois; e, pensando o mapa primeiro (o nome de cada sala, os corredores, onde fica
+cada coisa, o trajeto do jogador, onde ele desce e sobe), as salas nascem do mapa e ficam mais elaboradas (uma vê a outra de cima, um poço liga dois
+andares, uma janela mostra o objetivo), em vez de puzzles soltos ligados depois. As duas salas do capítulo 2 feitas antes da planta ficam como estão.
 
 ## Subagentes do projeto
 
