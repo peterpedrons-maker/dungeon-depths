@@ -4776,7 +4776,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         quizCool = 0.3;
         if (!quizCalm()) return;
         const w = quizWhere();
-        const d = w && quiz.due(w.room, w.at);
+        // (uma pergunta perdida: a sala dela vem ANTES desta na ordem do jogo, ou é esta mesma e o jogador já está na chegada da seguinte)
+        const passed = (name: string) => {
+          const k = rooms.findIndex((r) => r.name.replace(/^Sala \d+ · /, '') === name);
+          return k >= 0 && k < curRoom;
+        };
+        const d = w && quiz.due(w.room, w.at, passed);
         if (!d) return;
         quizDef = d;
         quizPh = 'shake';
@@ -5728,7 +5733,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   if (import.meta.env.DEV) {
     (window as unknown as Record<string, unknown>).__mdd = {
       yaw: () => yaw,
-      quiz: () => ({ ph: quizPh, ...quiz.debug() }),
+      quiz: () => ({ ph: quizPh, where: quizWhere(), calm: quizCalm(), why: { hasDie, caderno: progress.has('caderno'), dieState, tool, busy: busy(), pinned, autoWalk, sketchOn: !!sketchOn, vy, chatter: chatterStore.get() !== null, talk: performance.now() > talkUntil + 400 }, ...quiz.debug() }),
       dieShadow: () => ({ vis: dieShadow.visible, p: dieShadow.position.toArray().map((v) => +v.toFixed(2)), s: dieShadow.scale.x, o: dieShadowMat.opacity, die: worldDie.position.toArray().map((v) => +v.toFixed(2)) }),
       pick: () => {
         const rc = new THREE.Raycaster();

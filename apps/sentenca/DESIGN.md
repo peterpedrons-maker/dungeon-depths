@@ -2816,3 +2816,9 @@ memória de vídeo e o navegador derrubava um contexto: a tela ficava preta e o 
 - no celular o caderno desenha com no máximo 1,5 pixel de tela por pixel (antes 2): as páginas são pixel art ampliada e continuam nítidas;
 - se um contexto cair mesmo assim (`webglcontextlost`, no do jogo ou no do caderno), o jogo salva e recarrega a página já dentro do mesmo jogo
   (como Continuar), em vez de seguir estragado. Fora do jogo, só recarrega.
+
+## 118. A pergunta do dado que se perdia (bug do Pedro)
+Cada pergunta do dado tem o seu lugar (o corredor de saída de uma sala, ou a chegada a uma área livre) e só sai num momento calmo (o dado na
+mão, sem falar, o jogador parado no chão). Quem passava pelo corredor com o dado ainda comentando a porta, ou com o dado jogado longe, perdia a
+pergunta para sempre. Agora uma pergunta perdida (a sala dela já ficou para trás) vem no próximo lugar calmo de pergunta (`quiz.due(..., passed)`).
+O que o jogador anotou no caderno não interfere na pergunta. (`__mdd.quiz()` mostra, em desenvolvimento, qual condição de calma está faltando.)

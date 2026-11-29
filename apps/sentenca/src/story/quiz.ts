@@ -128,13 +128,21 @@ export const quiz = {
   active: () => quizStore.get() !== null,
   // Qual pergunta cabe AGORA? `room` = nome da sala sem o número; `at` = onde o jogador está nela.
   // 1º a pergunta própria do lugar (se ainda não foi feita); senão, uma antiga que voltou (o jogador releu a palavra em outro lugar).
-  due(room: string, at: 'after' | 'arrive'): QuizDef | null {
+  // `passed(sala)`: o jogador já passou daquela sala? (bug do Pedro, DESIGN.md §118) cada pergunta tem o SEU lugar, mas só sai num momento calmo;
+  // quem passava pelo corredor com o dado ainda falando, ou com o dado jogado longe, perdia a pergunta para sempre. Agora a perdida vem no
+  // próximo lugar calmo de pergunta (um corredor de saída ou a chegada a uma área livre).
+  due(room: string, at: 'after' | 'arrive', passed?: (room: string) => boolean): QuizDef | null {
     const seen = diaryStore.get().seen;
     for (const q of QUIZ) {
       if (!q.when || q.when.room !== room || q.when.at !== at) continue;
       const r = rec(q.id);
       if (r.tries === 0 && seen[q.word]) return q;
     }
+    if (passed)
+      for (const q of QUIZ) {
+        if (!q.when || q.when.room === room) continue;
+        if (rec(q.id).tries === 0 && seen[q.word] && passed(q.when.room)) return q;
+      }
     for (const q of QUIZ) {
       const r = rec(q.id);
       if (r.tries > 0 && !r.ok && !r.wait && r.tries < MAX_TRIES && seen[q.word]) return q;
