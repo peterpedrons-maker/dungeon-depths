@@ -268,7 +268,7 @@ companheiro que, de repente, quer saber. E é o único lugar do jogo onde algué
 - **Gancho para mais tarde (a decidir):** o dado é o Boato. Numa pergunta tardia, ele pode **comemorar uma resposta errada** (mentir). Quem
   já desconfia dele percebe pelo contexto.
 
-### As perguntas do capítulo 1 (10)
+### As perguntas do capítulo 1 (11)
 | # | Quando (logo depois de…) | Glifo | Opções (a certa em **negrito**) |
 |---|---|---|---|
 | 1 | sala 3 (A Lousa), no corredor para a sala 4 — **tutorial da cena** | ACENDER | **acender** · braseiro · fogo · dois |
@@ -281,6 +281,7 @@ companheiro que, de repente, quer saber. E é o único lugar do jogo onde algué
 | 8 | chegada à Galeria dos Condenados (R3, depois da sala 11) | VERDADE | **verdade** · mentira · dúvida · boato |
 | 9 | chegada à Escadaria (R4, depois da sala 14) | IGUAL | **igual** · dois · lei · mais |
 | 10 | sala 17, antes do Tribunal | TODOS | **todos** · nove · muitos · nenhum |
+| 11 | saindo da Galeria dos Condenados (R3), antes da sala 12 (§2f, passo G) | SENTENÇA | **sentença** · livro · lei · parede |
 Notas: a 7ª usa de propósito a armadilha da sala 9 ("um", porque o glifo PEQUENO tem o ponto do meio). Na 4ª e na 5ª, "confirmado" e "boato" vêm
 com o sentido entre parênteses, para a pergunta ser sobre a ideia, não sobre o nome da marca.
 
@@ -301,6 +302,71 @@ pede alguma coisa. O jogador responde **com o mundo**, sem menu:
 **Motor:** gatilhos por lugar (com as condições de calma acima); tremor do dado; `ctx.dieCenter` com um painel de 5 opções embaralhadas;
 gravar a escolha na anotação do glifo (acrescentando, nunca apagando); fila de perguntas pendentes que reaparecem depois de nova aparição
 da palavra; para apontar: o mesmo raio da mira que já existe, com a coisa-alvo marcada na sala.
+
+## 2f. As palavras da premissa: o jogador tem de entender a HISTÓRIA, não só os puzzles (29/11)
+
+**O problema** (achado ao rever o ensino da língua): os puzzles exigem 16 palavras e as ensinam bem, mas as palavras da **premissa** (VOCÊ, EU,
+ESCREVER, LER, SENTENÇA e a marca de PERGUNTA) só apareciam em falas, murais opcionais e frases soltas. Nenhum puzzle precisava delas. E é com
+elas que o Escrivão revela a premissa no fim do capítulo (`HISTORIA.md`): «EU · ESCREVER · SENTENÇA» e «VOCÊ · LER · SENTENÇA · ?». Um jogador que
+não explorou chegava a essa cena **sem conseguir ler**. A ferramenta (`verify_vocabulario.mjs`) agora cobra essas palavras na cena e **não conta
+o que só se vê em lugar opcional** (a Ala das Pedras da Biblioteca, por exemplo): sem os passos abaixo, ela falha em EU, VOCÊ, PERGUNTA,
+ESCREVER, LER e SENTENÇA.
+
+**A regra dos passos:** cada um é um **portão sem puzzle** no caminho principal (como acender o braseiro da sala 1), ensina **uma palavra** pelo
+efeito, e a frase tem no máximo uma palavra nova. Ninguém trava. **CONDENADO fica de fora de propósito**: é palavra do capítulo final (`LINGUA`,
+cap. 7); no capítulo 1 ela continua sendo um glifo que o jogador vê e não lê, o que guarda o peso da primeira frase do dado («VOCÊ CONDENADO
+BOATO») para mais tarde.
+
+| Passo | Onde (caminho principal) | Palavra | Canal |
+|---|---|---|---|
+| A | **A Porta de Dois**: começo do Corredor dos Nichos (R1), logo depois da sala 4 | **EU** e **VOCÊ** | efeito |
+| B | 1ª pergunta do dado (depois da sala 3) | **PERGUNTA** (?) | efeito |
+| C | sala 5, A Casa Escreve: o glifo sobre a lousa da Casa | **ESCREVER** | efeito |
+| D | Biblioteca, no meio do átrio: a estante de leitura | **SENTENÇA** | rótulo |
+| E | Biblioteca, a saída do átrio para a sala 9 | ESCREVER e VOCÊ, **usadas** | efeito |
+| F | R3, a porta de saída da Galeria dos Condenados | **LER** | efeito |
+| G | pergunta nº 11 do dado (saindo da Galeria) | SENTENÇA, conferida | pergunta |
+| — | **Cena do Escrivão** (fim do capítulo) | tudo junto, lido sozinho | — |
+
+**A. A Porta de Dois** (início do Corredor dos Nichos). Uma porta baixa, fechada, com duas frases curtas, cada uma com o seu soquete:
+«**EU** ACENDER» (à esquerda) e «**VOCÊ** ACENDER» (à direita).
+- Ao chegar perto, **o dado da mão se vira para a frase da esquerda, brilha, e ela acende sozinha**, com o fogo saindo dele (`ctx.dieLook` e a
+  linha acende). O glifo EU pulsa e o dado dá aquele pulinho de orgulho.
+- Depois o dado **se vira para o jogador**, de frente, e a frase da direita pulsa. O jogador acende «VOCÊ ACENDER» com o Fogo. A porta abre.
+- **Por que se entende:** quem disse EU foi quem acendeu (o dado); VOCÊ é quem o dado olhou (o jogador). A forma ajuda: EU é a moldura com o ponto
+  **embaixo**, perto de quem fala; VOCÊ, o ponto **no meio**, na frente. Daí em diante, toda fala do dado com EU e VOCÊ fica legível.
+- **Como passa:** acender a frase da direita. Não há como errar: a da esquerda já está acesa.
+
+**B. A marca de PERGUNTA** (1ª pergunta do dado, já no jogo). O dado mostra «VOCÊ · SABER · ?» e **as opções aparecem**: é o efeito do "?".
+Repetida em todas as 10 (agora 11) perguntas do capítulo. Nenhuma mudança na cena; só passa a contar como ensino.
+
+**C. ESCREVER** (sala 5). Acima da lousa da Casa, talhado na moldura, o glifo **ESCREVER** (é o nome da sala). **Cada vez que um lampião da lousa
+acende no laço, o glifo ESCREVER brilha junto.** A Casa está escrevendo, e o glifo diz isso. O puzzle da sala não muda.
+
+**D. SENTENÇA** (Biblioteca, átrio). No meio do caminho do átrio, uma **estante de leitura de pedra** com um rolo aberto; no pé dela, talhado,
+**SENTENÇA**. O glifo parece uma página (a moldura com três linhas), e o rolo mostra as mesmas três linhas. Nas tábuas das estantes do átrio, a
+lombada de cada uma tem o mesmo glifo pequeno: é o **Arquivo das Sentenças**.
+
+**E. A saída do átrio** (Biblioteca → sala 9). A porta tem uma **lousa** ao lado e a frase «**VOCÊ ESCREVER TRÊS**». Quando o jogador escreve TRÊS
+na lousa, o glifo ESCREVER da frase **brilha a cada lampião** (como na sala 5) e a porta abre. VOCÊ, de novo, é ele. É a primeira vez que uma
+porta **diz o que fazer** com palavras que não são número nem ACENDER. (TRÊS e não QUATRO: o QUATRO já se repete muito no começo.)
+- **Como passa:** escrever TRÊS (a diagonal) na lousa.
+
+**F. LER** (R3, a porta de saída da Galeria). Na porta, só «**VOCÊ LER**»; acima dela, grande, «CONDENADO LER SENTENÇA» (já estava no design).
+- Não há nada para acender. A porta abre quando o jogador **olha para a frase por 1,5 s** (o mesmo olhar que manda os glifos ao diário): os glifos
+  brilham um a um, conforme o olhar passa, e a porta abre. **LER é o que ele acabou de fazer.**
+- **O bônus do sistema:** LER se escreve ESCREVER + a marca pequena de "o contrário". Quem conhece ESCREVER (passos C e E) pode perceber sozinho:
+  "o contrário de escrever". É a primeira palavra composta que o jogador entende (prepara a língua dos próximos capítulos).
+- A frase grande de cima fica quase toda legível: «??? LER SENTENÇA». Alguém lê a sentença. O jogador desconfia de quem.
+- **Como passa:** olhar para «VOCÊ LER».
+
+**G. Pergunta nº 11 do dado** (saindo da Galeria, antes da sala 12): o glifo SENTENÇA, opções **sentença** · livro · lei · parede.
+
+**A cena do Escrivão** (fim do capítulo), como em `HISTORIA.md`: ele escreve «EU ESCREVER SENTENÇA», cada glifo brilhando ao ser escrito, e
+depois «VOCÊ LER SENTENÇA ?», e espera. Agora o jogador **lê as duas frases sozinho**: *"ele escreveu a sentença; eu tenho de lê-la"*.
+
+**Também corrigido (a ferramenta achou):** a porta da sala 16 diz «ACENDER **TODOS** BRASEIRO ORDEM», mas TODOS só era ensinado na sala 17. Agora o
+glifo TODOS da porta **enche ponto a ponto** conforme os braseiros acendem **já na sala 16** (como na 17).
 
 ## 2b. Respiros: lugares livres entre os puzzles (pedido do Pedro)
 
@@ -570,6 +636,7 @@ de madeira, a rotunda, as perguntas do dado (`quiz.ts`, `pointask.ts`) e os lamp
 | 9b | **R5 A Antecâmara Fria** (entre 16 e 17) | soquete frio do `firegrid` + o escuro (1) | nenhuma: soquete → escuro 4 s → cal na moldura → a porta abre |
 | 10 | **Sala 17 A Memória da Casa** | hub redondo (`apelidos.ts`) + 3 anexos curtos; soquete frio do `firegrid` | soquete que dispara o escuro (1) e um quadro vazio com cal |
 | 11 | **Mover o Tribunal** para depois da 17 | lista `MAIN_BUILDERS` | nenhuma |
+| 12 | **As palavras da premissa** (§2f): 3 portões sem puzzle, 2 glifos que reagem, 1 pergunta | `fire.ts` (frases acendíveis), `makeWallBoard`, o olhar de `ctx.seen` | o dado acender uma frase sozinho; porta que abre pelo olhar |
 
 ### Ficha 1 · O escuro da punição (M6)
 - **Quando:** toda punição de toda sala de fogo (o `cold` atual) chama `ctx.blackout(2.5)`. Ambiente e emissores caem a ~8% em 0,15 s, ficam 2,5 s e
@@ -639,6 +706,18 @@ de madeira, a rotunda, as perguntas do dado (`quiz.ts`, `pointask.ts`) e os lamp
 - Câmara 4×6 m, teto 2,4, porta fechada sem frase. Moldura vazia (a mesma peça do anexo C da sala 17) e soquete frio embaixo, de frente para a entrada.
 - Acender o soquete: `ctx.blackout(4)`; cal «ABRIR PORTA CONFIRMADO» na moldura; a porta abre durante o escuro. Repetível.
 - **Teste:** entrar e, sem ler nada, a única coisa que reage ao Fogo é o soquete; o dado olha para ele.
+
+### Ficha 11 · As palavras da premissa (§2f)
+- **A Porta de Dois** (começo do Corredor dos Nichos): porta fechada, «EU ACENDER» e «VOCÊ ACENDER» com soquetes. Ao chegar perto: o dado olha a
+  da esquerda e ela acende sozinha (fogo saindo do dado); depois ele olha o jogador e a da direita pulsa; acendê-la abre a porta.
+- **Sala 5:** glifo ESCREVER na moldura da lousa da Casa, brilhando a cada lampião do laço.
+- **Biblioteca:** estante de leitura de pedra no meio do átrio, rótulo SENTENÇA (e o glifo pequeno nas lombadas); a porta da saída para a sala 9 com
+  lousa e «VOCÊ ESCREVER TRÊS» (o glifo ESCREVER brilha a cada lampião; TRÊS escrito abre).
+- **Galeria (R3), porta de saída:** «VOCÊ LER»; abre quando o olhar fica 1,5 s na frase (glifos brilham um a um). Acima, «CONDENADO LER SENTENÇA».
+- **Pergunta nº 11** do dado (SENTENÇA) ao sair da Galeria.
+- **Sala 16:** o glifo TODOS da porta enche conforme os braseiros acendem (como na 17).
+- **Teste:** `node tools/verify_vocabulario.mjs`; jogar até a cena do Escrivão sem entrar em nenhuma área opcional e conferir que as palavras
+  das duas frases dele estão no diário.
 
 ### Ficha 10 · Sala 17 A Memória da Casa
 - Hub redondo (como a rotunda da sala 9) com 4 braseiros e a porta; 3 anexos curtos (A pedra, B paredes gastas, C a lei + quadro vazio).

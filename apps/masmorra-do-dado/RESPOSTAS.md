@@ -140,6 +140,12 @@ Acender exatamente **dois** dos três braseiros.
 
 ---
 
+## As palavras da premissa (portões sem puzzle, §2f)
+- **A Porta de Dois** (início do Corredor dos Nichos): o dado acende «EU ACENDER» sozinho; acender «VOCÊ ACENDER» → a porta abre. (EU = o dado; VOCÊ = o jogador.)
+- **Biblioteca, saída do átrio:** «VOCÊ ESCREVER TRÊS» → escrever **TRÊS** (0, 4, 8) na lousa.
+- **Galeria, porta de saída:** «VOCÊ LER» → **olhar** para a frase por 1,5 s.
+- **Pergunta nº 11:** SENTENÇA → **sentença**.
+
 ## Perguntas do dado (capítulo 1)
 1 ACENDER = **acender** · 2 QUATRO = **quatro** · 3 ANTES = **antes** · 4 CONFIRMADO = **confirmado (é verdade)** · 5 BOATO = **boato (dizem que)** ·
 6 DEPOIS = **depois** · 7 PEQUENO = **pequeno** (não "um") · 8 VERDADE = **verdade** · 9 IGUAL = **igual** · 10 TODOS = **todos**.
