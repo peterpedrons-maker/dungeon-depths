@@ -2837,7 +2837,7 @@ próximo lugar de pergunta. Testado no navegador (`__mdd.quizRead(palavra)` simu
 
 ## 120. Capítulo 2, fase 1: o projeto para o Pedro aprovar
 Antes de qualquer sala do capítulo 2 entrar no jogo, cada subagente deixou a sua parte em `docs/cap2/`:
-- `puzzles.md` (enigmista): as 18 salas (níveis 1 a 10, dois respiros), a gramática do Peso (o dado pesa como um GRANDE, a Casa não pesa
+- `puzzles.md` (enigmista): as 18 salas (níveis 2 a 10 pela régua do §17, dois respiros; as três primeiras só de Peso e todo puzzle depois delas com Peso e Fogo, decisão do Pedro de 29/11), a gramática do Peso (o dado pesa como um GRANDE, a Casa não pesa
   gente, só se julga com as peças travadas), segredos, gemas, constelações C7 e C8, os furos da face 4 e o que o motor precisa ganhar
   (`pesoFisica.ts`); cada puzzle provado num `tools/verify_c2_*.mjs` (16 verificadores);
 - `textos.md` (narrador): folhas p19 a p27, a cena do giz, o Arquivo Alto, os achados CRIME/PENA/JULGAR e a linha 2 da acusação;
@@ -3114,3 +3114,20 @@ O Pedro pediu uma cena entre os capítulos. O narrador propôs duas opções (`d
 - o marco `passagem1` (uma vez só) e os cartões na parede no escuro (a arte da tela de carregamento).
 
 O cenógrafo faz o poço de carga e o fundo das aberturas acesas, e o sonoplasta amarra as correntes e os passos molhados ao relógio da passagem.
+
+### 120.1 As decisões do Pedro sobre o projeto (29/11)
+- **18 salas**, sem contar os corredores.
+- **A gramática do Peso como está.**
+- **O clima verde e molhado** da sala de estilo, com pilares, vigas e ferro.
+- **Os detalhes de todos os documentos como recomendado.**
+- **A régua não recomeça do 1:**
+  - a curva é 2, 3, 4, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10;
+  - a s1 fica no 2 por ser a 1ª vez que o dado pesa;
+  - a escala é a mesma do §17, por conjunto de ferramentas.
+- **As três primeiras salas são só do Peso**, para ensinar o que dá para fazer com ele; todo puzzle depois delas mistura Peso e Fogo, com o Fogo
+  dentro da dedução.
+- **O que o enigmista mudou** (`docs/cap2/puzzles.md`):
+  - s1, s2 e s3 ganharam uma 2ª parte que pede pensar;
+  - a s7 virou «A Balança Acesa», com braseiros pendurados que caem nos pratos quando acesos;
+  - a s10 é a torção dela, com a confirmada lisa que só o giz lê.
+- **Verificadores:** saiu o `verify_c2_placa_julga.mjs` e entrou o `verify_c2_balanca_acesa.mjs`.
