@@ -291,13 +291,15 @@ não talha nada.
 
 ### D3. As 24 salas do capítulo 1
 **lê** = já se lê no cap. 1; **depois** = palavra de capítulo posterior, de propósito: fica avistada e se lê mais tarde. Títulos não travam nada.
+(Revisão do enigmista, 29/11: FOGO, LUZ e CAIR passaram para "depois" porque nenhum achado do cap. 1 os ensina; VOCÊ só se ensina em fala, pelo
+Escrivão no Poço e pela pergunta do dado na Cisterna, o que basta para a linha 1 do altar se o Pedro quiser, ou ganha um achado no cap. 2.)
 
 | nº | apelido dela (pt) | ajuste | título | id | bate? | por quê | lê? |
 |---|---|---|---|---|---|---|---|
 | 1 | O Poço | manter | VOCÊ | `voce` | | o réu; no aro do furo do teto | lê (fala) |
 | 2 | O Vestíbulo | manter | LIVRO | `livro` | não | os autos começam aqui, onde está o caderno; o dado desenha LIVRO nesta sala | lê |
 | 3 | A Lousa | manter | CONTAR | `contar` | quase | a contagem, a mania dela | depois (2) |
-| 4 | O Fio de Fogo | manter | FOGO | `fogo` | sim | o corpo do delito (FAZER entregaria o segredo) | lê |
+| 4 | O Fio de Fogo | manter | FOGO | `fogo` | sim | o corpo do delito (FAZER entregaria o segredo) | depois (ainda sem achado no cap. 1) |
 | 5 | Os Nichos e a Cisterna | manter | (pausa) | | | respiro | |
 | 6 | A Casa Escreve | manter | ORDEM | `ordem` | não | ela viu quem escreve; os autos, o que se escreve | lê |
 | 7 | A Chama Curta | manter | TEMPO | `tempo` | sim | a sala ensina TEMPO | lê |
@@ -306,10 +308,10 @@ não talha nada.
 | 10 | O Pano | manter | PEDRA | `pedra` | não | ela nomeou o que está por cima; os autos, o que está por baixo | depois (2) |
 | 11 | A Biblioteca | manter | SENTENÇA | `sentenca` | sim | o arquivo das sentenças | lê |
 | 12 | A Balança | manter | PENA | `pena` | não | o instrumento × o que se pesa; ecoa a p1 | depois (2) |
-| 13 | A Ponte de Madeira | manter | CAIR | `cair` | não | a ponte cai; o condenado caiu | lê (fala) |
+| 13 | A Ponte de Madeira | manter | CAIR | `cair` | não | a ponte cai; o condenado caiu | depois (só em fala; sem achado no cap. 1) |
 | 14 | A Ponte de Frases | manter | VERDADE | `verdade` | sim | "o que é verdade aguenta" | lê |
 | 15 | A Galeria dos Condenados | manter | (pausa) | | | respiro | |
-| 16 | A Sombra | manter | LUZ | `luz` | não | a sombra × o que a faz | lê |
+| 16 | A Sombra | manter | LUZ | `luz` | não | a sombra × o que a faz | depois (ainda sem achado no cap. 1) |
 | 17 | O Escuro | manter | VER | `ver` | **não** | no escuro é que se vê a cal | lê (fala) |
 | 18 | A Lei Pequena | **manter (é o erro dela)** | UM | `n1` | **não** | ela leu "pequena"; os autos dizem UM. Paga a p6 e a p17 | lê |
 | 19 | A Escadaria | manter | (pausa) | | | respiro | |
@@ -824,7 +826,10 @@ A história nunca trava um puzzle.
 ---
 
 ## Para quando formos ao código
-Nada disto foi aplicado. Em ordem de prioridade:
+Feitos (29/11, a passada do capítulo 1, `DESIGN.md` §111): 1, 2, 4, 5 (CASA e SALA no cap. 1, com o achado da Escadaria; PENA, CRIME, JULGAR e
+LANÇAR já com o capítulo novo no léxico, os achados deles vêm com os capítulos 2 e 3), 6, 7, 8, 15 e 15b (a chave do modelo do Escrivão é parte
+da malha e não dá para esconder, mas nas cenas do cap. 1 ela fica pequena e escura demais para ler). O resto continua em aberto. Em ordem de
+prioridade:
 1. **`src/story/herpages.ts`:** a folha `nota` entra **em primeiro** em `HER_PAGES` (texto de E5, pt/en/es), para o buraco dela ficar logo depois do
    relato desde o começo, vazio até o cap. 5; o último parágrafo desbotando e com letra faltando.
 2. **`herpages.ts`, comentários:** p14 → "(o 'de capuz' é o Escrivão ANTERIOR, o 5º, que escrevia a sentença DELA; hoje é o Contador. 'Dele'/'his'

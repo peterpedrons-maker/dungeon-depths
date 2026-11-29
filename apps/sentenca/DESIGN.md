@@ -2694,7 +2694,46 @@ como mais um símbolo do que estava sendo dito. Agora a placa do nome é uma **a
 `.dlg.world .dlg-plate`), e fica parada lá enquanto ele fala; a do Escrivão continua com a borda dourada. Com o caderno aberto (a caixa sobe para
 o alto da tela), ela desce um pouco para a aba caber.
 
-## 111. A roupa do Escrivão com vida, e a chave fora do cinto (cenógrafo, pedido do Pedro)
+## 111. O capítulo 1 na história nova (a bíblia aplicada, 29/11)
+O que a bíblia (§109, `HISTORIA.md`) pede do capítulo 1, já no jogo:
+- **A nota dela, como buraco.** A folha `nota` é a 1ª de `HER_PAGES` (`src/story/herpages.ts`): fica logo depois do relato, como uma folha
+  arrancada, até o capítulo 5. O índice não a conta enquanto não for achada (0/18 no começo).
+- **O Tribunal dos Boatos** é o nome na tela (a chave no código continua «O Tribunal dos Rumores»).
+- **Léxico:** CASA e SALA passam a ser do capítulo 1; PENA, CRIME, JULGAR e LANÇAR mudaram de capítulo (os achados que as ensinam vêm com o 2 e o
+  3, `HISTORIA.md` K2).
+- **O achado de CASA e SALA** na Escadaria (`respiro4.ts`, `reliefAt`): dois relevos ao lado da porta dos seis pontos, cada um com a palavra
+  talhada embaixo: uma sala com a porta (SALA) e as salas em três andares com escadas (CASA). Entra no `verify_vocabulario`.
+- **A linha 1 da acusação** no altar do Tribunal (`tribunal.ts`): VOCÊ ACENDER CASA BOATO, a giz, no tampo do altar, aparece quando a pedra
+  sobe. Sem pensamento e sem segundos a mais na cena.
+- **Os títulos dos autos** (`src/story/autos.ts`, `scene.ts` "OS TÍTULOS DOS AUTOS"): uma palavra a giz no alto da entrada de cada sala de puzzle,
+  pelo lado de dentro (no Poço, no teto, ao lado do furo); o tamanho se ajusta ao espaço entre o arco e o teto (raio para cima) e, sem espaço, a
+  sala fica sem título (hoje, O Escuro). Os respiros não têm. Olhar o título manda a palavra ao caderno e marca a sala (`diary.markAutos`); no
+  **mapa do caderno**, a sala marcada mostra o glifo em sépia no meio dela. Nada explica o que são.
+- **O nome da sala na letra dela:** o cartão que aparece ao entrar numa sala agora é uma tira de papel em sépia (`.caption.hers`), a tinta do caderno.
+- **A marca fresca da Galeria** é o 5º risco de um grupo de cinco (quatro velhos, cinzentos, e a diagonal nova, branca).
+- **Revisão do enigmista** (nenhuma solução mudou; os 22 verificadores passam):
+  - Os títulos e a linha do altar eram desenhados como as inscrições talhadas (sulco e cal que brilha), o que confundia duas regras do capítulo:
+    talhado quer dizer "é da Casa" e moldura talhada quer dizer CONFIRMADO. Agora são **giz de verdade** (`chalk` em `makeInscription`): traço
+    branco frio, tremido e falhado, sem sulco, sem cal e sem brilho.
+  - O título da **Lousa** ficava atrás do braseiro do nicho alto e era anotado mesmo escondido, o que apontava a armadilha da sala. Ele foi para
+    o lado do nicho (`AUTOS_SIDE`) e todo título só é anotado **à vista** (o mesmo raio com obstáculos das anotações).
+  - O UM da Lei Pequena lido como "acenda o 1 primeiro" ainda deixa três ordens, entre elas a crescente: registrado no `verify_lei`.
+  - FOGO, LUZ e CAIR passaram para "depois" em `HISTORIA.md` D3 (nenhum achado do cap. 1 os ensina).
+
+## 112. A fala no papel e os botões do dado (pedido do Pedro)
+- **Toda fala é a mesma tira de papel** (`src/ui/story.css`): antes o dado, o Escrivão e os ecos falavam numa tábua de pedra escura e só o
+  pensamento do jogador era papel. Agora todos são a tira rasgada do caderno, com os glifos escritos em tinta (`DialogueBox.tsx`, `INK`). O papel
+  é um `::before`, para o recorte rasgado não cortar a aba do nome, e a sombra é um `drop-shadow` na caixa inteira.
+- **O nome de quem fala** (§110) virou uma **orelha do mesmo papel** saindo da borda de cima, com o glifo do nome em **vermelho** (a rubrica dos
+  manuscritos: o nome em vermelho, a fala em preto). A plaquinha de pedra escura solta em cima da caixa saiu.
+- **Os botões de toque do dado** (`src/index.css`, `.touchbtns`): antes cada um tinha uma borda de uma cor (cinza, dourada, azul) e um tamanho.
+  Agora são todos a mesma plaquinha de pedra (a moldura de 9 pedaços das caixas), do mesmo tamanho, com o ícone em cima e o nome embaixo. O
+  principal (arremessar, recolher, agir) leva a moldura dourada.
+- **Ícones novos** de 24 px para GIRAR, POSICIONAR, ARREMESSAR e RECOLHER (`tools/build_icons.py`): todos mostram **o mesmo dadinho** (um cubo
+  de traço, sem ponto) e o movimento da ação em volta: duas setas curvas rodando o dado; o dado baixando até a marca no chão; o dado no ar no fim
+  de uma curva pontilhada; e o dado chegando na mão em concha. Os de 16 px continuam nos avisos.
+
+## 113. A roupa do Escrivão com vida, e a chave fora do cinto (cenógrafo, pedido do Pedro)
 O Pedro gosta do Escrivão como ele é (o desenho da folha, facetado, "com cara de fazer parte do jogo"); o que quebrava a cena era o **movimento**:
 a roupa inteira grudada nos ossos do corpo (a túnica e o casaco iam com o quadril como uma peça dura, o capuz não mexia, a manga era um tubo preso
 ao braço, e a mão e a boca da manga entravam no casaco ao andar). O modelo continua o mesmo; ganhou peso no pano.

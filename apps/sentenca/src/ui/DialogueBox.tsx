@@ -10,6 +10,10 @@ import { configStore } from '../story/config';
 import { readTalk, shortNote } from '../story/reading';
 import './story.css';
 
+// (DESIGN.md §112) a fala é uma tira de papel: os glifos em tinta do caderno, o nome de quem fala em vermelho (a rubrica)
+const INK = '#2e1c10';
+const NAME_INK = '#9a2c18';
+
 // Janela de conversa estilo RPG clássico, no rodapé. O mundo fala em glifos (aparecem um a um);
 // os pensamentos do jogador vêm em português, letra a letra.
 export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' | 'write', v?: number) => void }) {
@@ -150,7 +154,7 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
     <div key={c.id} className={`dlg ${thought ? 'thought' : `world who-${line.who}`}${block ? '' : ' free'}`} role="dialog" aria-live="polite">
       {!thought && (
         <div className="dlg-plate">
-          <WordGlyph id={SPEAKER_WORD[line.who as Exclude<typeof line.who, 'thought'>]} size={Math.round(34 * k)} color="#ffd36b" />
+          <WordGlyph id={SPEAKER_WORD[line.who as Exclude<typeof line.who, 'thought'>]} size={Math.round(32 * k)} color={NAME_INK} />
         </div>
       )}
       <div className="dlg-body">
@@ -160,7 +164,7 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
               const n = notesOn || peek === i ? shortNote(id, peek === i ? 18 : 11) : '';
               return (
                 <span className={`dlg-tile${hov === i ? ' hov' : ''}`} key={`${key}-${i}`} data-i={i}>
-                  <WordGlyph id={id} size={Math.round(50 * k)} draw={skipped ? 0 : PART_MS - 100} />
+                  <WordGlyph id={id} size={Math.round(50 * k)} color={INK} draw={skipped ? 0 : PART_MS - 100} />
                   {n && (peek === i ? <span className="gtag">{n}</span> : <span className="gnote">{n}</span>)}
                 </span>
               );

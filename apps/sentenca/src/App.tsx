@@ -128,6 +128,7 @@ interface Caption {
   title: string;
   sub: string;
   color: string;
+  kind?: 'room'; // o nome da sala: na letra DELA (HISTORIA.md, parte D)
 }
 
 export default function App() {
@@ -296,8 +297,8 @@ export default function App() {
         }
         if (thumbRef.current) thumbRef.current.style.transform = `translate(${st.x * STICK_R}px, ${st.y * STICK_R}px)`;
       },
-      onCaption: (title, sub, color) => {
-        setCaption({ id: performance.now(), title, sub, color });
+      onCaption: (title, sub, color, kind) => {
+        setCaption({ id: performance.now(), title, sub, color, kind });
         window.clearTimeout(captionTimer.current);
         captionTimer.current = window.setTimeout(() => setCaption(null), 3800);
       },
@@ -433,7 +434,7 @@ export default function App() {
       </div>
 
       {caption && !speaking && !toast && !uis.bookOut && !inMenu && (
-        <div key={caption.id} className="caption" style={{ '--accent': caption.color } as CSSProperties}>
+        <div key={caption.id} className={`caption${caption.kind === 'room' ? ' hers' : ''}`} style={{ '--accent': caption.color } as CSSProperties}>
           <b>{caption.title}</b>
           {caption.sub && <span>{caption.sub}</span>}
         </div>
@@ -473,7 +474,7 @@ export default function App() {
 
       {!complete && !inMenu && !inv.die && prompt && !speaking && (
         <div className="touchbtns">
-          <button className="btn-throw" onPointerDown={(e) => { e.preventDefault(); sceneRef.current?.action(); }} aria-label={prompt}>
+          <button className="btn-throw main" onPointerDown={(e) => { e.preventDefault(); sceneRef.current?.action(); }} aria-label={prompt}>
             <span className="ico"><PixelIcon name={actionIcon(prompt)} size={32} /></span>
             <span>{tx(A.act)}</span>
           </button>
@@ -490,7 +491,7 @@ export default function App() {
             }}
             aria-label={tx(A.turnDie)}
           >
-            <span className="ico"><PixelIcon name="girar" size={32} /></span>
+            <span className="ico"><PixelIcon name="girar" size={48} grid={24} /></span>
             <span>{tx(A.turn)}</span>
           </button>
           {!dieOut && (
@@ -502,19 +503,19 @@ export default function App() {
               }}
               aria-label={tx(A.placeDie)}
             >
-              <span className="ico"><PixelIcon name="posicionar" size={32} /></span>
+              <span className="ico"><PixelIcon name="posicionar" size={48} grid={24} /></span>
               <span>{tx(A.place)}</span>
             </button>
           )}
           <button
-            className="btn-throw"
+            className="btn-throw main"
             onPointerDown={(e) => {
               e.preventDefault();
               sceneRef.current?.action();
             }}
             aria-label={dieOut ? tx(A.recallDie) : tx(A.throwDie)}
           >
-            <span className="ico"><PixelIcon name={prompt ? actionIcon(prompt) : dieOut ? 'recolher' : 'arremessar'} size={32} /></span>
+            <span className="ico">{prompt ? <PixelIcon name={actionIcon(prompt)} size={32} /> : <PixelIcon name={dieOut ? 'recolher' : 'arremessar'} size={48} grid={24} />}</span>
             <span>{prompt ? tx(A.act) : dieOut ? tx(A.recall) : tx(A.throw)}</span>
           </button>
         </div>

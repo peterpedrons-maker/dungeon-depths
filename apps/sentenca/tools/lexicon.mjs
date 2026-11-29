@@ -46,7 +46,7 @@ W('perg', 'pergunta', 'question', 'marca', 1, { p: [0, 2], big: [0, 2], l: [[3, 
 W('agente', '-dor (quem faz)', 'doer', 'mod', 3, { s: 1, p: [1] });
 W('resultado', '-do (o que foi feito)', 'done to', 'mod', 3, { s: 1, l: [[6, 8]] });
 W('oposto', 'o contrário', 'opposite', 'mod', 3, { s: 1, l: [[0, 3]] });
-W('muitos', 'muitos', 'many', 'mod', 4, { s: 1, p: [2, 5] });
+W('muitos', 'muitos', 'many', 'mod', 1, { s: 1, p: [2, 5] });
 W('lugar', 'lugar de', 'place of', 'mod', 4, { s: 1, l: [[5, 8], [8, 7]] });
 
 // ── verbos: as seis faces do dado ──────────────────────────────────────
@@ -70,7 +70,7 @@ W('quebrar', 'quebrar', 'break', 'verbo', 6, { l: [[1, 4], [4, 5], [5, 8]] });
 W('prender', 'prender', 'bind', 'verbo', 7, { l: [[1, 7], [7, 6]] });
 W('dar', 'dar', 'give', 'verbo', 4, { l: [[3, 5], [5, 8]] });
 W('contar', 'contar', 'count', 'verbo', 2, { p: [5], l: [[0, 6], [1, 7]] });
-W('julgar', 'julgar', 'judge', 'verbo', 7, { l: [[1, 7], [3, 5]] });
+W('julgar', 'julgar', 'judge', 'verbo', 2, { l: [[1, 7], [3, 5]] });
 W('querer', 'querer', 'want', 'verbo', 7, { l: [[6, 4], [4, 5]] });
 // ── verbos compostos ───────────────────────────────────────────────────
 C('ler', 'ler', 'read', 'verbo', 3, ['escrever', 'oposto']);
@@ -105,7 +105,7 @@ W('poco', 'poço', 'well', 'coisa', 6, { F, ring: [4], p: [0, 2, 6, 8] });
 W('caminho', 'caminho', 'path', 'coisa', 5, { F, l: [[6, 1], [8, 1]] });
 W('trilho', 'trilho', 'rail', 'coisa', 5, { F, l: [[0, 6], [2, 8], [3, 5]] });
 W('ponte', 'ponte', 'bridge', 'coisa', 5, { F, l: [[3, 5], [3, 6], [5, 8]] });
-W('sala', 'sala', 'room', 'coisa', 5, { F, l: [[0, 2], [2, 8], [8, 6], [6, 0]] });
+W('sala', 'sala', 'room', 'coisa', 1, { F, l: [[0, 2], [2, 8], [8, 6], [6, 0]] });
 W('sino', 'sino', 'bell', 'coisa', 3, { F, l: [[1, 4], [4, 6], [4, 8], [6, 8]] });
 
 // ── seres (moldura aberta em cima) ─────────────────────────────────────
@@ -130,9 +130,9 @@ W('ordem', 'ordem', 'order', 'conceito', 5, { F: N, l: [[0, 2]], p: [1] });
 W('escolha', 'escolha', 'choice', 'conceito', 4, { F: N, l: [[7, 0], [7, 2]] });
 W('tempo', 'tempo', 'time', 'conceito', 3, { F: N, l: [[0, 2], [2, 6], [6, 8], [8, 0]] });
 W('nome', 'nome', 'name', 'conceito', 2, { F: N, p: [3, 4, 5, 7] });
-W('crime', 'crime', 'crime', 'conceito', 7, { F: N, l: [[0, 4], [4, 8]] });
+W('crime', 'crime', 'crime', 'conceito', 2, { F: N, l: [[0, 4], [4, 8]] });
 W('sentenca', 'sentença', 'sentence', 'conceito', 7, { F: N, l: [[0, 2], [3, 5], [6, 8]] });
-W('pena', 'pena', 'penalty', 'conceito', 7, { F: N, l: [[0, 6], [6, 8]] });
+W('pena', 'pena', 'penalty', 'conceito', 2, { F: N, l: [[0, 6], [6, 8]] });
 W('medo', 'medo', 'fear', 'conceito', 4, { F: N, p: [1, 3, 5, 7] });
 W('liberdade', 'liberdade', 'freedom', 'conceito', 7, { F: N, l: [[6, 1], [1, 8]] });
 W('vida', 'vida', 'life', 'conceito', 6, { F: N, l: [[7, 4], [3, 4], [4, 5]] });
@@ -175,7 +175,7 @@ W('amigo', 'amigo', 'friend', 'ser', 4, { F: 'U', l: [[3, 5]] });
 // ── coisas gerais ──────────────────────────────────────────────────────
 W('coisa', 'coisa', 'thing', 'coisa', 2, { F, p: [4] });
 C('mundo', 'mundo', 'world', 'coisa', 5, ['todos', 'coisa']);
-C('casa', 'casa', 'house', 'coisa', 5, ['sala', 'muitos']);
+C('casa', 'casa', 'house', 'coisa', 1, ['sala', 'muitos']);
 C('palavra', 'palavra', 'word', 'coisa', 3, ['dizer', 'resultado']);
 // ── perguntas (a marca PERGUNTA junto de outra palavra) ────────────────
 C('quem', 'quem', 'who', 'ser', 3, ['alguem', 'perg']);
@@ -209,7 +209,7 @@ C('viver', 'viver', 'live', 'verbo', 6, ['igual', 'vida']);
 C('morrer', 'morrer', 'die', 'verbo', 6, ['igual', 'morte']);
 C('pensar', 'pensar', 'think', 'verbo', 3, ['dizer', 'dentro']);
 C('sentir', 'sentir', 'feel', 'verbo', 4, ['pegar', 'dentro']);
-C('lancar', 'lançar', 'throw / cast', 'verbo', 2, ['ir', 'dado']);
+C('lancar', 'lançar', 'throw / cast', 'verbo', 3, ['ir', 'dado']);
 C('pousar', 'pousar', 'land', 'verbo', 2, ['vir', 'chao']);
 // ── sentimentos (compostos) ────────────────────────────────────────────
 C('esperanca', 'esperança', 'hope', 'conceito', 6, ['querer', 'depois']);

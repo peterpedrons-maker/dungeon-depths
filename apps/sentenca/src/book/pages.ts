@@ -51,6 +51,7 @@ const P = {
 };
 import { glyphsOf, LEX } from '../story/lexicon';
 import { HER_NOTES, HER_PAGES as HER_ALL, HER_RELATO } from '../story/herpages';
+import { ROOM_AUTOS } from '../story/autos';
 // (só as folhas que já existem no jogo: as que ainda não foram escritas não aparecem como buracos nem contam no índice)
 const HER_PAGES = HER_ALL.filter((p) => p.body.length > 0);
 
@@ -840,7 +841,8 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
       ctx.fillRect(x0 + 8, 40, CW - 16, 1);
       // [rótulo, contagem, folha, ícone]
       const rows: [string, string, number, number][] = [
-        [tx(herKnown(d) ? P.hers : HER_ROW_BEFORE), `${(d.pages ?? []).length}/${HER_PAGES.length}`, lay.herAt, 3],
+        // (a NOTA, a 1ª folha depois do relato, só cai no cap. 5: até ser achada, não entra na contagem; o buraco dela fica à vista)
+        [tx(herKnown(d) ? P.hers : HER_ROW_BEFORE), `${(d.pages ?? []).length}/${HER_PAGES.length - ((d.pages ?? []).includes('nota') ? 0 : 1)}`, lay.herAt, 3],
         [tx(P.symbols), `${d.order.length}`, lay.dictAt, 0],
         [tx(P.faces), `${FACES.filter((f) => f.unlocked).length}/6`, lay.facesAt, 1],
         [tx(P.texts), `${d.texts.length}`, lay.textsAt, 2],
@@ -1288,6 +1290,21 @@ function buildMap(view: View, d: DiaryState, lay: Layout): { cvs: HTMLCanvasElem
     }
   }
   for (const r of roomsHere) if (visited(r.key)) drawRoom(cx, r, ox, oy, !!d.here && named(r.key, [d.here]), !!w.px);
+  // OS TÍTULOS DOS AUTOS já lidos (HISTORIA.md, parte D): o glifo pequeno no meio da sala, em sépia, sem legenda nenhuma
+  for (const r of roomsHere) {
+    if (!visited(r.key) || !named(r.key, d.autos ?? [])) continue;
+    const full = d.rooms.find((n) => n === r.key || n.startsWith(`${r.key} `)) ?? r.key; // (a chave do mapa é "Sala N"; o nome guardado, "Sala N · Nome")
+    const word = ROOM_AUTOS[full.replace(/^Sala \d+ · /, '')];
+    if (!word || !LEX[word]) continue;
+    const box = r.parts?.length && w.px
+      ? r.parts.reduce((b, q) => ({ x0: Math.min(b.x0, q.x), y0: Math.min(b.y0, q.y), x1: Math.max(b.x1, q.x + q.w), y1: Math.max(b.y1, q.y + q.h) }), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity })
+      : w.px
+        ? { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }
+        : { x0: r.x * CELL_W, y0: r.y * CELL_H, x1: (r.x + r.w) * CELL_W, y1: (r.y + r.h) * CELL_H };
+    const b = stampBox(word);
+    if (box.x1 - box.x0 < b.w + 2 || box.y1 - box.y0 < b.h + 2) continue; // (sala pequena demais no papel)
+    drawWord(cx, word, Math.round(ox + (box.x0 + box.x1) / 2 - b.w / 2), Math.round(oy + (box.y0 + box.y1) / 2 - b.h / 2), b.w, b.h, SEPIA);
+  }
   if (w.px) {
     // as bocas dos corredores: o miolo do corredor passa por cima do contorno da sala (a porta aberta)
     cx.fillStyle = HILITE;

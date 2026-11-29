@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { makePuffs } from './puffs';
 import { fxEye, fxView } from './fx';
 import { aimNoteStore, lookingStore, readingStore, shortNote } from '../story/reading';
-import type { Inscription } from './inscription';
+import { makeInscription, type Inscription } from './inscription';
+import { ROOM_AUTOS } from '../story/autos';
 import { drip } from './arch';
 import { puddleTexture } from './textures';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -147,7 +148,7 @@ export type ChalkMode = 'draw' | 'erase';
 
 export interface SceneOptions {
   onStick?: (s: StickState) => void;
-  onCaption?: (title: string, sub: string, color: string) => void;
+  onCaption?: (title: string, sub: string, color: string, kind?: 'room') => void; // ('room': o nome da sala, na letra dela)
   onComplete?: (info: { gem: boolean }) => void;
   onDie?: (state: 'hand' | 'flying' | 'rest') => void;
   onTool?: (tool: Tool) => void;
@@ -1147,7 +1148,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const rightV = new THREE.Vector3();
   const gN = new THREE.Vector3();
 
-  const caption = (title: Text, sub: Text, color: string) => opts.onCaption?.(tx(title), tx(sub), color); // (os três idiomas: src/i18n.ts)
+  const caption = (title: Text, sub: Text, color: string, kind?: 'room') => opts.onCaption?.(tx(title), tx(sub), color, kind); // (os três idiomas: src/i18n.ts)
 
   // ── jogador ─────────────────────────────────────────────────────────────
   const EYE = 1.6;
@@ -1252,7 +1253,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const startScribeDrop = (done: () => void) => {
     const sh = shaftWorld();
     if (!topScribe) {
-      topScribe = makeScribeRig({ fog: false, wind: 0.7 }); // (lá fora venta: a roupa mexe mesmo com ele parado, DESIGN.md §111)
+      topScribe = makeScribeRig({ fog: false, wind: 0.7 }); // (lá fora venta: a roupa mexe mesmo com ele parado, DESIGN.md §113)
       // sem a névoa da sala e com o manto um pouco aceso: de baixo, a silhueta (capuz, vazio do rosto, braço) se lê contra o céu
       topScribe.group.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
@@ -1885,6 +1886,59 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       scene.add(room.group);
       rooms.push(room);
     });
+    // OS TÍTULOS DOS AUTOS (HISTORIA.md, parte D; story/autos.ts): uma palavra a giz no alto da entrada de cada sala de puzzle, pelo lado de
+    // dentro, em cima do arco. Vai para o caderno quando o jogador a lê, como toda escrita. Numa sala baixa demais (o teto logo acima do arco),
+    // a palavra desce até onde couber; se não couber nada, a sala fica sem. O Poço não tem entrada: o dele fica no teto, ao lado do furo.
+    {
+      const rc = new THREE.Raycaster();
+      const up = new THREE.Vector3(0, 1, 0);
+      const ceilAt = (room: Room, lx: number, ly: number, lz: number) => {
+        room.group.updateMatrixWorld(true);
+        rc.set(room.group.localToWorld(new THREE.Vector3(lx, ly, lz)), up);
+        rc.far = 30;
+        const meshes: THREE.Object3D[] = [];
+        room.group.traverse((o) => {
+          if ((o as THREE.Mesh).isMesh && !(o as THREE.Mesh & { isSprite?: boolean }).isSprite && o.visible) meshes.push(o);
+        });
+        const hit = rc.intersectObjects(meshes, false)[0]; // (só malhas: sprites e pontos não são teto)
+        return hit ? ly + hit.distance : Infinity;
+      };
+      const AUTOS_SIDE: Record<string, number> = { 'A Lousa': 1.5 }; // metros para o lado, ao longo da parede da entrada
+      rooms.forEach((room, i) => {
+        const word = ROOM_AUTOS[bare(room.name)];
+        if (!word || !room.inscriptions) return;
+        if (i === 0 || !(room.entry || room.entranceZ !== undefined)) {
+          // no teto, ao lado do primeiro furo, virado para baixo (lido de pé, olhando para cima)
+          const hole = room.skyHoles?.[0];
+          if (!hole) return;
+          const [hx, hz] = [hole[0], hole[1] - 1.9];
+          const cy = ceilAt(room, hx, 1.6, hz);
+          if (!Number.isFinite(cy)) return;
+          const g = new THREE.Group();
+          g.position.set(hx, cy - 0.015, hz);
+          g.rotation.set(Math.PI / 2, 0, 0);
+          room.group.add(g);
+          const ins = makeInscription(g, { words: [word], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.34, age: 0.2, seed: 901, chalk: true }, []);
+          ins.center.set(hx, cy, hz);
+          ins.chalk = ins.autos = true;
+          room.inscriptions.push(ins);
+          return;
+        }
+        const e0 = entryOf(room);
+        // (a Lousa tem o nicho alto do 4º braseiro bem em cima do arco: o título vai para o lado, para não ficar atrás dele)
+        const side = AUTOS_SIDE[bare(room.name)] ?? 0;
+        const en = { ...e0, x: e0.x + e0.dz * side, z: e0.z - e0.dx * side };
+        const y0 = room.entranceY ?? 0;
+        const cy = ceilAt(room, en.x + en.dx * 0.6, y0 + 2.2, en.z + en.dz * 0.6);
+        // (o arco da entrada acaba em ~2,95 m; a palavra fica logo acima, do tamanho que couber até o teto, no máximo 0,5 m)
+        const size = Math.min(0.5, cy - 0.06 - (y0 + 3.0));
+        if (size < 0.22) return; // (sem lugar em cima do arco)
+        const y = y0 + 3.0 + size / 2;
+        const ins = makeInscription(room.group, { words: [word], x: en.x + en.dx * 0.025, y, z: en.z + en.dz * 0.025, nx: en.dx, nz: en.dz, size, age: 0.2, seed: 900 + i, chalk: true }, []);
+        ins.chalk = ins.autos = true;
+        room.inscriptions.push(ins);
+      });
+    }
     // os corredores de ligação: da ponta do corredor da porta de cada sala até a entrada da seguinte (em fila, as duas coincidem e não há nada)
     for (let i = 0; i + 1 < rooms.length; i++) {
       const a = rooms[i];
@@ -2405,6 +2459,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // Olhar para uma inscrição por um instante manda os símbolos dela para o diário (como "avistados").
   const lookDir = new THREE.Vector3();
   const toIns = new THREE.Vector3();
+  const autosAt = new THREE.Vector3();
   // AS ANOTAÇÕES JUNTO DOS SÍMBOLOS (DESIGN.md §101; story/reading.ts):
   //  · a escrita que o jogador está LENDO agora (olhando de frente, a menos de 6 m): abrir o caderno nesse instante faz a cópia dela;
   //  · a palavra sob a MIRA (raio do centro da tela, a menos de 5 m, parada ~0,3 s): a anotação só dela, numa etiqueta;
@@ -2587,6 +2642,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           ins.seeT = Math.max(0, ins.seeT - dt);
           continue;
         }
+        // (os títulos dos autos só contam À VISTA: o da Lousa fica atrás do braseiro do nicho, e ler através dele apontava a armadilha da
+        // sala; parecer do enigmista, DESIGN.md §113)
+        if (ins.autos && blocked(i, toW(i, ins.center, autosAt), d, performance.now() / 1000)) {
+          ins.seeT = Math.max(0, ins.seeT - dt);
+          continue;
+        }
         ins.seeT += dt;
         if (ins.seeT > 0.6) {
           // só as palavras À VISTA vão para o diário: a que o pano cobre só conta quando o pano queima (DESIGN.md §101)
@@ -2603,6 +2664,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           }
           if (all) ins.read = true;
           else ins.seeT = 0; // (olha de novo depois: quando o pano queimar, a palavra de baixo entra)
+          if (ins.read && ins.autos) diary.markAutos(rooms[i].name);
         }
       }
     });
@@ -3740,7 +3802,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     blendAtmosphere(0, true);
     announced.add(0);
     diary.visitRoom(rooms[0].name);
-    caption(roomTitle(rooms[0].name), rooms[0].subtitle, '#ffd36b');
+    caption(roomTitle(rooms[0].name), rooms[0].subtitle, '#ffd36b', 'room');
   };
 
   let chatFn: (key: string) => void = () => {};
@@ -4295,7 +4357,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       }
       for (let i = 0; i <= m.room; i++) announced.add(i);
       diary.visitRoom(r.name);
-      goPending = { cap: () => caption(roomTitle(r.name), r.subtitle, '#ffd36b'), intro: false };
+      goPending = { cap: () => caption(roomTitle(r.name), r.subtitle, '#ffd36b', 'room'), intro: false };
     } else {
       spawnIn(0);
       announced.add(0);
@@ -5043,7 +5105,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       if (!announced.has(ri)) {
         announced.add(ri);
         sfx.play('room');
-        caption(roomTitle(rooms[ri].name), rooms[ri].subtitle, '#ffd36b');
+        caption(roomTitle(rooms[ri].name), rooms[ri].subtitle, '#ffd36b', 'room');
       }
     }
     blendAtmosphere(dt);
@@ -5615,6 +5677,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       say: (lines: Parameters<typeof dialogue.say>[0], block = true) => dialogue.say(lines, { block }),
       seen: (id: string) => diary.markSeen(id, rooms[curRoom]?.name),
       visit: (name: string) => diary.visitRoom(name),
+      autosRead: (name: string) => diary.markAutos(name),
       bookClick: (id: string) => book.click(id),
       // (testes) o tutorial do caderno: abre como na 1ª vez; o estado dele; um risco no mapa
       bookTutorial: () => {
@@ -5830,6 +5893,19 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         yaw = Math.atan2(q.nx, q.nz);
         pitch = -0.02;
         return { n: CHALK_SPOTS.length, kind: q.kind };
+      },
+      // (testes) onde está o título dos autos da sala i (centro e normal, nas coordenadas da sala)
+      autos: (i: number) => {
+        const ins = rooms[i]?.inscriptions?.find((x) => x.autos);
+        return ins ? [ins.center.x, ins.center.y, ins.center.z, ins.normal.x, ins.normal.z] : null;
+      },
+      autosHide: (i: number, v = false) => rooms[i]?.inscriptions?.filter((x) => x.autos).forEach((x) => x.panels.forEach((p) => (p.mesh.visible = v))),
+      autosDbg: (i: number) => {
+        const ins = rooms[i]?.inscriptions?.find((x) => x.autos);
+        if (!ins) return null;
+        const m = ins.panels[0]?.mesh;
+        const w = m ? m.getWorldPosition(new THREE.Vector3()) : null;
+        return { w: w?.toArray(), vis: m?.visible, layers: m?.layers.mask, op: ins.panels[0]?.mat.opacity, parent: m?.parent?.type, cam: camera.position.toArray(), n: ins.panels.length };
       },
       noHud: (v = true) => {
         devNoHud = v;

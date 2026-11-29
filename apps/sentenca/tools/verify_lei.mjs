@@ -16,6 +16,7 @@ const PUZZLES = [
   },
   {
     nome: 'Sala 14 · A Lei Pequena',
+    tituloUm: true, // o título dos autos a giz em cima da entrada é UM (HISTORIA.md D3; DESIGN.md §111)
     n: 4, k: 1, nomes: {},
     conf: [{ a: 4, r: 'depois', b: 1 }, { a: 2, r: 'antes', b: 3 }],
     boatos: [{ a: 2, r: 'antes', b: 1 }, { a: 1, r: 'depois', b: 2 }, { a: 2, r: 'depois', b: 4 }],
@@ -59,6 +60,12 @@ for (const p of PUZZLES) {
   p.boatos.forEach((x, i) => p.boatos.forEach((y, j) => { if (i < j && eqv(x, y)) pares.push([i, j]); }));
   check(pares.length === 1 && tv[pares[0][0]] === tv[pares[0][1]], `há um par de boatos que dizem o mesmo: «${pares.map(([i, j]) => `${txt(p.boatos[i])}» = «${txt(p.boatos[j])}`).join('')}» (ambos ${pares.length ? (tv[pares[0][0]] ? 'verdadeiros' : 'falsos') : '?'})`);
   check(p.solucao.join() !== [...p.solucao].sort((a, b) => a - b).join(), 'a ordem não é a crescente');
+  // (parecer do enigmista) o título UM lido como instrução, "acenda o 1 primeiro", não pode bastar: com as confirmadas ainda sobra mais de uma
+  // ordem, e entre elas a crescente (o hábito), então a lei e os boatos continuam necessários
+  if (p.tituloUm) {
+    const r = sat(p.conf, [], null).filter((o) => o[0] === 1);
+    check(r.length > 1 && r.some((o) => o.join() === [...o].sort((a, b) => a - b).join()), `o título UM como instrução ("o 1 primeiro"): ${r.length} ordens (${r.map((o) => o.join('')).join(' ')}), ainda precisa da lei`);
+  }
 }
 console.log(ok ? '\nOK.' : '\nFALHOU.');
 process.exit(ok ? 0 : 1);
