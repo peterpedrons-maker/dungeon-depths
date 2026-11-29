@@ -49,7 +49,17 @@ const WALL_X = X0 + 0.8 * STOP + 0.55; // a face da mureta: 55 cm à frente de o
 wall.position.set(WALL_X + 0.2, 0.425, 0);
 let t = 0;
 let x = X0;
+// ?cena=banco: debruçado sobre um banco de 45 cm (como na Galeria), escrevendo nele; aos 6 s se endireita
+const SENT = new URLSearchParams(location.search).get('cena') === 'banco';
+const bench = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.45, 2.2), new THREE.MeshLambertMaterial({ color: 0x6a6070 }));
+bench.visible = SENT;
+scene.add(bench);
 function pose(t) {
+  if (SENT) {
+    const up = Math.min(1, Math.max(0, (t - 6) * 1.6));
+    const f = 0.48, top = 0.45;
+    return { lean: 1 - 0.8 * up, rest: 1 - up, press: f, ledgeY: top + 0.25, write: 1 - up, writeAt: [-0.08, top + 0.36, f + 0.42], headPitch: 0.25 * (1 - up) };
+  }
   if (t < STOP) return { walk: 0.8 };
   if (t < 5.5) return {};
   if (t < 9) return { lean: 1, rest: 1, press: 0.55 };
@@ -59,7 +69,12 @@ function pose(t) {
 function step(dt) {
   t += dt;
   const p = pose(t);
-  if (t < STOP) x += 0.8 * dt;
+  if (t < STOP && !SENT) x += 0.8 * dt;
+  if (SENT) {
+    x = 0;
+    wall.visible = false;
+    bench.position.set(x + 0.48 + 0.4, 0.225, 0); // (o banco: a borda da frente 48 cm à frente dele; ele olha para +x)
+  }
   sc.group.position.set(x, 0, 0);
   sc.group.rotation.y = Math.PI / 2; // de frente para +x
   sc.animate(dt, t, p);
@@ -72,6 +87,13 @@ function render() {
   camS.lookAt(x, 1.05 - (1 - near) * 0.2, 0);
   camF.position.set(x + 2.4 * near, 2.1 - (1 - near) * 1.0, 3.0 * near);
   camF.lookAt(x, 1.05 - (1 - near) * 0.15, 0);
+  if (SENT) {
+    // (no banco: de lado e de trás, como o jogador chega)
+    camS.position.set(x, 1.0, 2.6);
+    camS.lookAt(x, 0.65, 0);
+    camF.position.set(x - 2.2, 1.5, 1.2);
+    camF.lookAt(x + 0.2, 0.8, 0);
+  }
   renderer.setViewport(0, 0, W / 2, H);
   renderer.setScissor(0, 0, W / 2, H);
   renderer.render(scene, camS);

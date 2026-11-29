@@ -311,6 +311,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     cloth: ClothSim;
     push: { mesh: THREE.SkinnedMesh; u: Record<string, THREE.IUniform> } | null;
   } = null;
+  let lastT = -1;
   let showKey = false;
   let keyMesh: THREE.Object3D | null = null;
   const bodyW = { waist: new THREE.Vector3(), chest: new THREE.Vector3() };
@@ -461,7 +462,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
   });
 
   // ── estado (cada parte da pose chega no alvo com um atraso: peso de pano) ──
-  const cur = { walk: 0, lean: 0, headYaw: 0, headPitch: 0, reach: 0, back: 0, open: 0, rest: 0, raise: 0, wW: 0 };
+  const cur = { walk: 0, lean: 0, headYaw: 0, headPitch: 0, reach: 0, back: 0, open: 0, rest: 0, raise: 0, wW: 0, write: 0 };
   const follow = (k: keyof typeof cur, target: number, rate: number, dt: number) => {
     cur[k] += (target - cur[k]) * (1 - Math.exp(-dt * rate));
   };
@@ -488,6 +489,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     follow('raise', pose.raise ?? 0, 3, dt);
     follow('reach', pose.reach ?? 0, 4, dt);
     follow('open', pose.open ?? 0, 8, dt);
+    follow('write', pose.write ?? 0, 3, dt);
     // andar: o passo na velocidade pedida
     walk.timeScale = THREE.MathUtils.clamp((pose.walk ?? 0) / rig.walkSpeed, 0.6, 1.7);
     // debruçar: a inclinação escolhe o quadro do "olhar para baixo"; no fundo, um vaivém lento
@@ -536,7 +538,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     // a mão ESQUERDA: a animação segurava uma tocha; aqui ela fica junto do corpo ou pousada na borda à frente (rest)
     {
       const side = tv.set(0.3 + 0.05 * cur.wW, 0.86 + 0.02 * cur.wW, 0.08 + (0.04 + 0.07 * swing) * cur.wW);
-      const ledge = new THREE.Vector3(0.22, 0.86, (pose.press ?? 0.12) + 0.14);
+      const ledge = new THREE.Vector3(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
       side.lerp(ledge, cur.rest);
       group.localToWorld(side);
       pole.set(0.7, 0.9, -0.5);
@@ -560,6 +562,16 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
         pole.set(-0.9, cur.raise > cur.back ? -0.4 : 0.6, cur.back > cur.raise ? 0.4 : -0.3);
         group.localToWorld(pole);
         twoBoneIK(b.RightArm, b.RightForeArm, b.RightHand, tgt, pole, wR);
+      }
+      // ESCREVER (DESIGN.md §114): o pulso direito vai a `writeAt` e risca curto (vai e volta, com pausas de vez em quando)
+      if (cur.write > 0.01) {
+        const scrib = 0.55 + 0.45 * Math.sin(t * 0.9);
+        const w = pose.writeAt ?? [-0.2, 1.36, 0.5];
+        tv.set(w[0] + 0.035 * Math.sin(t * 9) * scrib, w[1] + 0.012 * Math.abs(Math.sin(t * 4.5)) * scrib, w[2] + 0.03 * Math.cos(t * 7) * scrib);
+        group.localToWorld(tv);
+        pole.set(-0.9, 0.5, -0.35);
+        group.localToWorld(pole);
+        twoBoneIK(b.RightArm, b.RightForeArm, b.RightHand, tv, pole, cur.write);
       }
       // abrir: a palma se inclina para fora
       if (cur.open > 0.01) {
@@ -608,7 +620,11 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
       if (rig) applyAlpha();
     },
     update(t, arm) {
-      fallback.update(t, arm);
+      // (a cena antiga, A Entrada: escrevendo na parede com o braço estendido)
+      if (!rig) return fallback.update(t, arm);
+      const dt = lastT < 0 ? 0.016 : Math.min(0.1, Math.max(0, t - lastT));
+      lastT = t;
+      animate(dt, t, { write: arm, lean: 0.25 * arm, headPitch: 0.15 });
     },
     setKey(on) {
       showKey = on;

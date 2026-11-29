@@ -94,8 +94,8 @@ for r, ix in ISL.items():
         name = 'casaco'
     elif hi[2] < 1.04 and lo[2] < 0.5 and abs(c[0]) < 0.05:
         name = 'estolaF' if c[1] < 0 else 'estolaC'
-    elif -0.3 < c[0] < -0.08 and -0.32 < c[1] < -0.24 and 0.6 < lo[2] and hi[2] < 0.96 and hi[0] - lo[0] < 0.12:
-        name = 'chave'
+    elif -0.3 < c[0] < -0.08 and -0.32 < c[1] < -0.24 and 0.6 < lo[2] and hi[2] < 0.96 and hi[0] - lo[0] < 0.16:
+        name = 'chave'  # (a alça, a argola em losango, a haste e os dois dentes; o nó do cinto, mais alto, fica)
     elif 1.1 < lo[2] < 1.2 and hi[2] > 1.4 and hi[0] - lo[0] > 0.7:
         name = 'capa'
     elif abs(c[0]) > 0.45 and lo[2] < 0.9 and hi[2] > 1.2 and n >= 18:
@@ -109,6 +109,8 @@ for r, ix in ISL.items():
 for nm in ('capuz', 'tunica', 'casaco', 'estolaF', 'estolaC', 'chave', 'capa', 'mangaL', 'mangaR', 'mangaInL', 'mangaInR', 'sapato'):
     print(f'  {nm:9s} {int((part_of == nm).sum()):5d} vértices')
 assert (part_of == 'chave').sum() > 40, 'a chave não foi achada'
+# (as 5 peças da chave: a alça, a argola, a haste e os dois dentes)
+assert len({isl_v[i] for i in np.where(part_of == 'chave')[0]}) == 5, 'a chave deveria ter 5 peças'
 
 # ══ 2. os ossos de pano ══
 bpy.context.view_layer.objects.active = arm

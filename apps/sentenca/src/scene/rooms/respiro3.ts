@@ -11,7 +11,8 @@ import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit, lambert } from '../kit';
 import { makeBrazier } from '../brazier';
 import { makeGemNiche } from '../firegrid';
-import { makeScribe } from '../scribe';
+import { makeScribeRig } from '../scribeRig';
+import { adoptLayers } from '../models';
 import { chalkTexture, decalRes } from '../chalkdraw';
 import { mkBox, Z1 } from './shell';
 import { diary, diaryStore } from '../../story/diary';
@@ -148,12 +149,17 @@ export function buildRespiro3(ctx: Ctx): Room {
     return it;
   };
   const interactables: Interactable[] = [leaf('p6', X1 - 0.45, 0.46, -4.4), leaf('p5', X1 - 0.45, 0.46, -23.4)];
-  // ── o Escrivão, sentado no fim da galeria, escrevendo ──
-  const scribe = makeScribe();
-  scribe.group.position.set(X0 + 0.6, 0.2, -20);
-  scribe.group.rotation.y = Math.PI / 2; // de lado, virado para a parede da frente
+  // ── o Escrivão, de pé diante do banco do fundo, debruçado sobre ele, escrevendo a giz no banco, entre a vela e o rolo ──
+  // (o animado, com a roupa com peso, DESIGN.md §114. Era sentado no banco; sentado, a túnica deste modelo não dobra sobre o colo, então ele
+  // escreve debruçado, de pé: a mão esquerda apoiada na borda do banco, a direita riscando onde fica a marca fresca)
+  const scribe = makeScribeRig();
+  void scribe.ready.then((ok) => ok && adoptLayers(kit.group, scribe.group));
+  scribe.group.position.set(X0 + 1.33, 0, -20);
+  scribe.group.rotation.y = -Math.PI / 2; // de frente para o banco e a parede da esquerda
   scribe.group.scale.setScalar(0.92);
   kit.group.add(scribe.group);
+  // o banco, nas coordenadas dele (a borda da frente a 44 cm, o assento a 45 cm do chão)
+  const SB = { front: (X0 + 1.33 - (X0 + 0.85)) / 0.92, top: 0.45 / 0.92 };
   let scribeK = 0; // 0 = sentado; sobe; some
   let moonTick = 0;
   let scribeGone = false;
@@ -187,7 +193,7 @@ export function buildRespiro3(ctx: Ctx): Room {
   })();
   const chalkMark = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.16), new THREE.MeshBasicMaterial({ map: tallyTex, transparent: true, alphaTest: 0.05, fog: true }));
   chalkMark.rotation.x = -Math.PI / 2;
-  chalkMark.position.set(X0 + 0.45, 0.455, -20);
+  chalkMark.position.set(X0 + 0.45, 0.455, -20.1); // (onde a mão direita dele escrevia)
   chalkMark.visible = false;
   kit.group.add(chalkMark);
 
@@ -483,10 +489,11 @@ export function buildRespiro3(ctx: Ctx): Room {
       if (!scribeGone) {
         const pz = ctx.player.pos.z;
         const near = pz < -14;
-        scribe.animate(dt, t, { walk: 0, lean: 0.35 + 0.05 * Math.sin(t * 2), headPitch: 0.4, reach: 0.25 + 0.05 * Math.sin(t * 5) });
+        // (debruçado escrevendo; quando o jogador chega perto, ele se endireita e some)
+        const up = Math.min(1, scribeK * 1.6);
+        scribe.animate(dt, t, { walk: 0, lean: 1 - 0.8 * up, rest: 1 - up, press: SB.front, ledgeY: SB.top + 0.25, write: 1 - up, writeAt: [-0.08, SB.top + 0.36, SB.front + 0.42], headPitch: 0.25 * (1 - up) });
         if (near) scribeK += dt;
         if (scribeK > 0) {
-          scribe.group.position.y = 0.2 + Math.min(0.3, scribeK * 0.6);
           scribe.setAlpha(Math.max(0, 1 - (scribeK - 0.8) / 0.7));
           if (scribeK > 1.5) {
             scribeGone = true;

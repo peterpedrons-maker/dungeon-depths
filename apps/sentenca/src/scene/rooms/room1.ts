@@ -5,7 +5,8 @@
 
 import * as THREE from 'three';
 import { crackTexture, floorTexture, gemTexture, plateTexture, sparkTexture } from '../textures';
-import { makeScribe } from '../scribe';
+import { makeScribeRig } from '../scribeRig';
+import { adoptLayers } from '../models';
 import { ARCH_TOP, buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../kit';
 import type { Box, Ctx, Room } from '../types';
 
@@ -112,7 +113,8 @@ export function buildRoom1(ctx: Ctx): Room {
   const scribeA = kit.inscribe({ words: ['eu', 'escrever', 'sentenca'], x: X0 + 0.02, y: 2.1, z: -5.0, nx: 1, nz: 0, size: 0.36, age: 0.1, seed: 5, hidden: true });
   const scribeB = kit.inscribe({ words: ['voce', 'ler', 'sentenca', 'perg'], x: X0 + 0.02, y: 1.5, z: -5.0, nx: 1, nz: 0, size: 0.36, age: 0.1, seed: 9, hidden: true });
   // o próprio Escrivão: encapuzado, de rosto coberto, junto à parede (só existe durante a cena)
-  const scribe = makeScribe();
+  const scribe = makeScribeRig(); // (o animado, com a roupa com peso, DESIGN.md §114)
+  void scribe.ready.then((ok) => ok && adoptLayers(kit.group, scribe.group));
   scribe.group.position.set(X0 + 0.95, 0, -3.1);
   scribe.group.rotation.y = -Math.PI / 2; // de frente pra parede da esquerda
   scribe.setAlpha(0);
