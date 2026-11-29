@@ -2643,7 +2643,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           continue;
         }
         // (os títulos dos autos só contam À VISTA: o da Lousa fica atrás do braseiro do nicho, e ler através dele apontava a armadilha da
-        // sala; parecer do enigmista, DESIGN.md §114)
+        // sala; parecer do enigmista, DESIGN.md §111)
         if (ins.autos && blocked(i, toW(i, ins.center, autosAt), d, performance.now() / 1000)) {
           ins.seeT = Math.max(0, ins.seeT - dt);
           continue;

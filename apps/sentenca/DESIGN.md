@@ -2785,3 +2785,18 @@ ao braço, e a mão e a boca da manga entravam no casaco ao andar). O modelo con
   `?pano=0` desliga a roupa (para comparar), em qualquer página do jogo.
 - **Refeito e não usado:** `tools/escrivao_novo.py` monta um Escrivão novo inteiro no Blender (dobras, capuz de duas bandas, luvas de cinco
   dedos); o Pedro preferiu o de antes, mais "do jogo". Fica como ferramenta.
+
+## 115. O aviso de salvamento: o dado salvando (pedido do Pedro)
+O jogo já salvava sozinho (ao entrar numa sala, ao resolver um puzzle, ao fechar o caderno, ao pausar e ao sair), mas o aviso era um quadradinho
+girando por pouco mais de um segundo e quase ninguém via. O Pedro preferiu continuar com o salvamento automático (sem altares nem salvar pelo
+menu) e melhorar o aviso:
+- **O dado salvando** (`src/ui/SaveDie.tsx`): o mesmo dado 2D da tela de carregamento (§83), só a face da frente com o rosto neutro, dá dois
+  pulinhos (estica no ar, achata ao pousar, sombra pontilhada) em cima de um sulco talhado; a luz dourada corre pelo sulco da esquerda para a
+  direita, como a frase da tela de carregamento; ele olha a ponta da luz e pisca no fim. Nada escrito (uma palavra só para isso seria jogada
+  fora). Fica no canto de cima à direita por ~2,4 s a cada salvamento (no celular, embaixo do botão da pausa; no PC de tela grande, em pixels
+  dobrados). `SaveIndicator` em `Menus.tsx`.
+- **O aviso no começo** (`src/ui/AutosaveNotice.tsx`), como nos outros jogos: ao abrir o jogo, uma vez por sessão, depois da abertura da editora
+  e antes da tela inicial, o escuro com o dado salvando grande e duas linhas: «Este jogo salva sozinho.» e «Quando este dado aparecer no canto
+  da tela, o jogo está salvando. Não feche o jogo nessa hora.» (pt/en/es). ~4,5 s; depois de um instante, um toque ou tecla pula.
+  `?aviso=0` pula, `?aviso=1` força.
+- Fica para depois (conversado): pedir ao navegador para não apagar os dados, guardar/carregar o jogo em arquivo e salvar na nuvem.

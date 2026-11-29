@@ -1,3 +1,4 @@
+import { SaveDie } from './SaveDie';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SLOTS, occupied, readMeta, saveStore, saves, type SlotMeta } from '../story/save';
 import { ACTION_LABEL, DEFAULT_KEYS, config, configStore, keyName, type Action, type Config } from '../story/config';
@@ -150,8 +151,12 @@ export function Logo({ px, big }: { px?: number; big?: boolean }) {
 }
 
 // ── o dadinho girando: "salvou" (INTERFACE.md §2) ──
+// (pedido do Pedro, DESIGN.md §115) o aviso de que o jogo salvou: o dado 2D da tela de carregamento dando pulinhos sobre o sulco que a luz enche
+// (ui/SaveDie.tsx), no canto de cima à direita (no celular, embaixo do botão da pausa), por ~2,4 s a cada salvamento (sala nova, puzzle resolvido,
+// caderno fechado, pausa). Nada escrito na tela; o nome fica para quem usa leitor de tela.
 export function SaveIndicator({ hidden }: { hidden: boolean }) {
   const n = useStore(saveStore);
+  const big = useStore(uiScaleStore) >= 1.6; // (PC de tela grande: o dado em pixels dobrados)
   const [on, setOn] = useState(0);
   const first = useRef(true);
   useEffect(() => {
@@ -160,19 +165,13 @@ export function SaveIndicator({ hidden }: { hidden: boolean }) {
       return;
     }
     setOn(n);
-    const t = window.setTimeout(() => setOn(0), 1200);
+    const t = window.setTimeout(() => setOn(0), 2400);
     return () => window.clearTimeout(t);
   }, [n]);
   if (!on || hidden) return null;
   return (
-    <div key={on} className="saving" aria-label={tx(T('Jogo salvo', 'Game saved', 'Juego guardado'))}>
-      <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-        <rect x={1} y={1} width={10} height={10} fill="#ffd36b" />
-        <rect x={2} y={2} width={8} height={8} fill="#1d1922" />
-        <rect x={3} y={3} width={2} height={2} fill="#ffd36b" />
-        <rect x={7} y={7} width={2} height={2} fill="#ffd36b" />
-        <rect x={5} y={5} width={2} height={2} fill="#ff8a3a" />
-      </svg>
+    <div key={on} className="saving" role="status" aria-label={tx(T('Jogo salvo', 'Game saved', 'Juego guardado'))}>
+      <SaveDie scale={big ? 2 : 1} />
     </div>
   );
 }
