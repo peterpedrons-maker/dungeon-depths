@@ -4743,6 +4743,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let quizT = 0;
   let quizDef: QuizDef | null = null;
   let quizCool = 5; // segundos até poder perguntar de novo
+  let quizRoom = ''; // a sala onde a pergunta acontece (a que volta não volta nela)
   let quizDur = 0;
   let quizBeat = false;
   const quizWhere = (): { room: string; at: 'after' | 'arrive' } | null => {
@@ -4784,6 +4785,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         const d = w && quiz.due(w.room, w.at, passed);
         if (!d) return;
         quizDef = d;
+        quizRoom = w.room;
         quizPh = 'shake';
         quizT = 0;
         quizBeat = false;
@@ -4818,7 +4820,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         return;
       case 'rise':
         if (quizT < 1.05) return;
-        quiz.start(quizDef!); // o painel escreve o glifo, grande, traço a traço
+        quiz.start(quizDef!, quizRoom); // o painel escreve o glifo, grande, traço a traço
         sfx.play('write', 1);
         quizPh = 'glyph';
         quizT = 0;
@@ -5746,11 +5748,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         });
       },
       quizAnswer: (i: number) => quiz.answer(i),
+      quizRead: (w: string) => quiz.wordRead(w), // (testes) como se o jogador lesse uma inscrição nova com a palavra
       // (testes) dispara a pergunta `id` agora, sem esperar o corredor nem a calma
       quizGo: (id: string) => {
         const d = QUIZ.find((q) => q.id === id);
         if (!d || quizPh !== 'idle') return false;
         quizDef = d;
+        quizRoom = quizWhere()?.room ?? '';
         quizPh = 'shake';
         quizT = 0;
         quizBeat = false;

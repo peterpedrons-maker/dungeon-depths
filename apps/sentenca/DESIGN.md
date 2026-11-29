@@ -2826,3 +2826,11 @@ Cada pergunta do dado tem o seu lugar (o corredor de saída de uma sala, ou a ch
 mão, sem falar, o jogador parado no chão). Quem passava pelo corredor com o dado ainda comentando a porta, ou com o dado jogado longe, perdia a
 pergunta para sempre. Agora uma pergunta perdida (a sala dela já ficou para trás) vem no próximo lugar calmo de pergunta (`quiz.due(..., passed)`).
 O que o jogador anotou no caderno não interfere na pergunta. (`__mdd.quiz()` mostra, em desenvolvimento, qual condição de calma está faltando.)
+
+## 119. A mesma pergunta duas vezes (conferência pedida pelo Pedro)
+Quando uma pergunta do dado pode se repetir: **nunca**, se o jogador acertou. Se ele errou ou disse "não sei", ela volta só depois de ele
+LER a palavra de novo numa inscrição que ainda não tinha lido (até 3 vezes no total); e se a pergunta foi interrompida antes da resposta (o
+jogo recarregou, voltou à tela inicial ou reiniciou a sala com as opções na tela), ela conta como não feita e vem de novo. Havia um furo: a
+palavra relida no fim do mesmo corredor (a porta da sala seguinte à vista, por exemplo) fazia o dado repetir a pergunta ali mesmo, 20 s
+depois. Agora a pergunta guarda a sala onde foi feita (`room` no registro de `quiz.ts`) e a que volta nunca volta na mesma sala: só no
+próximo lugar de pergunta. Testado no navegador (`__mdd.quizRead(palavra)` simula a releitura).

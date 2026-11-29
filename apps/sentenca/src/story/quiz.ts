@@ -81,6 +81,7 @@ interface Rec {
   tries: number; // quantas vezes já foi perguntada
   ok: boolean; // acertou
   wait: boolean; // errou ou "não sei": espera o jogador LER a palavra de novo em outro lugar
+  room?: string; // a sala onde foi perguntada pela última vez: a pergunta que volta nunca volta na MESMA sala (pedido do Pedro, DESIGN.md §119)
 }
 type Saved = Record<string, Rec>;
 
@@ -114,6 +115,7 @@ export interface QuizLive {
   result: 'ok' | 'bad' | 'idk' | null;
 }
 export const quizStore = createStore<QuizLive | null>(null);
+let here: string | undefined; // a sala da pergunta em cena
 
 const shuffle = <T,>(a: T[]): T[] => {
   const b = [...a];
@@ -143,9 +145,11 @@ export const quiz = {
         if (!q.when || q.when.room === room) continue;
         if (rec(q.id).tries === 0 && seen[q.word] && passed(q.when.room)) return q;
       }
+    // (a que volta: o jogador errou ou disse "não sei" e depois releu a palavra; nunca no mesmo lugar onde acabou de ser perguntada, senão
+    // uma palavra lida no fim do corredor fazia o dado repetir a pergunta ali mesmo, 20 s depois)
     for (const q of QUIZ) {
       const r = rec(q.id);
-      if (r.tries > 0 && !r.ok && !r.wait && r.tries < MAX_TRIES && seen[q.word]) return q;
+      if (r.tries > 0 && !r.ok && !r.wait && r.tries < MAX_TRIES && r.room !== room && seen[q.word]) return q;
     }
     return null;
   },
@@ -161,7 +165,8 @@ export const quiz = {
     }
     if (changed) save();
   },
-  start(def: QuizDef) {
+  start(def: QuizDef, room?: string) {
+    here = room;
     quizStore.set({ def, options: [...shuffle([def.right, ...def.wrong]), IDK], phase: 'glyph', picked: -1, result: null });
   },
   ask() {
@@ -174,7 +179,7 @@ export const quiz = {
     const label = s.options[i];
     const result = label === IDK ? 'idk' : label === s.def.right ? 'ok' : 'bad';
     const r = rec(s.def.id);
-    saved = { ...saved, [s.def.id]: { tries: r.tries + 1, ok: result === 'ok', wait: result !== 'ok' } };
+    saved = { ...saved, [s.def.id]: { tries: r.tries + 1, ok: result === 'ok', wait: result !== 'ok', room: here } };
     save();
     if (result !== 'idk') {
       const old = diaryStore.get().notes[s.def.word] ?? '';
