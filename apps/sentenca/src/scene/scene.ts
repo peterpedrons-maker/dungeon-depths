@@ -1252,7 +1252,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const startScribeDrop = (done: () => void) => {
     const sh = shaftWorld();
     if (!topScribe) {
-      topScribe = makeScribeRig({ fog: false, wind: 0.7 }); // (lá fora venta: a roupa mexe mesmo com ele parado, DESIGN.md §110)
+      topScribe = makeScribeRig({ fog: false, wind: 0.7 }); // (lá fora venta: a roupa mexe mesmo com ele parado, DESIGN.md §111)
       // sem a névoa da sala e com o manto um pouco aceso: de baixo, a silhueta (capuz, vazio do rosto, braço) se lê contra o céu
       topScribe.group.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
