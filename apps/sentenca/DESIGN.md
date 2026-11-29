@@ -3005,6 +3005,68 @@ Depois da 2ª rodada, a frase e o trio de opções já ficavam centrados na file
 - **Ler sem virar o pescoço** pediria inclinar a laje da escrita para o caminho. O construtor (`fire.ts`) só põe tabletes `lines` de frente
   para x (mira, soquete, caixas de colisão alinhadas aos eixos). Seria uma opção nova do construtor (`FireTablet.yaw`), para outra rodada.
 
+### 121.4 · O conceito I, escolhido pelo Pedro: "a ponte que se acende"
+
+O Pedro gostou do completar a frase (§121.2), mas disse que montar a ordem com ANTES/DEPOIS "o jogador já aprende lá na sala 8". Na 3ª rodada ele
+leu três propostas e descartou "só a marca" (C) também, por ser a sala 8 de novo. Ele pediu mais lacunas por frase, presas umas às outras, e
+conteúdo que se OLHA na sala. Escolheu o conceito I da 4ª rodada (os números e as alternativas estão na resposta do enigmista daquela rodada).
+
+**A sala** (`rooms/chapter1c.ts`, `tools/verify_ponte_frases.mjs`, solução em `PUZZLES.md`):
+- **As frases contam os braseiros acesos da sala.** «ACENDER n s BRASEIRO» é verdade se há exatamente n braseiros acesos do tamanho s; «ACENDER
+  TODOS s BRASEIRO», se todos os do tamanho s estão acesos.
+- **Uma ou duas lacunas por frase.**
+  - A de número se completa com glifos acendíveis: UM a QUATRO e TODOS.
+  - A de tamanho se completa com um **par de braseiros de verdade** numa bancada embaixo dela (GRANDE e PEQUENO, glifo talhado na coluna). **Acender
+    um escreve a palavra e acende aquele braseiro.**
+  - A frase muda o que ela conta, e a escolha de tamanho numa fileira muda o número que as outras precisam dizer.
+- **Os dados que se olham.** Na borda da entrada, à esquerda do caminho, um GRANDE aceso da Casa. Na borda da porta, um GRANDE e um PEQUENO frios,
+  que não acendem: o dado de Fogo neles levanta cinza e a Casa recusa.
+- **Todo braseiro conta**, inclusive o do par que ficou apagado. Por isso TODOS nunca fecha: é a isca de observar.
+- **Continua da 1ª e da 2ª rodada:**
+  - um julgamento só, na última fileira com a ponte inteira;
+  - a frase da porta acesa pela Casa;
+  - a queda sempre igual («A ponte cedeu · Havia mentira na ponte.»).
+
+  O que mudou: depois da queda, a Casa aponta os **braseiros dela** (o aceso cresce e os frios soltam cinza), e o dado da mão olha para o mais perto.
+  Os braseiros dos pares se apagam em cascata com as lajes.
+- **A abertura é a demonstração.** A ponte de quem veio antes chega completa, com os braseiros que as frases dela acenderam (cinco GRANDE acesos).
+  - Ela contou só o GRANDE da Casa e escreveu «UM GRANDE» em três frases (e TODOS GRANDE, DOIS GRANDE). Cada GRANDE que escreveu acendeu mais um.
+  - O erro dela é a armadilha da sala, mostrada antes de o jogador acender qualquer coisa.
+  - Ela não vaza a solução: acerta 2 de 8 lacunas, e "fazer o contrário dela" não resolve (o verificador confere).
+
+**O raciocínio novo** (a sala 8 não pede nada disto):
+- frases que descrevem o mundo que elas mesmas mudam;
+- raciocinar por casos sobre o estado final ("se x tamanhos forem GRANDE...");
+- olhar a sala: aceso, frio, grande, pequeno.
+
+Quem conta só os braseiros da Casa não acha resposta nenhuma (0 soluções). Antes de pisar, dá para conferir olhando.
+
+**Os números:** 1.296 combinações e uma solução. Quem não lê precisa de ~647 quedas em média, e quem descarta TODOS, ~191. Antes: 243 combinações
+(2ª rodada) e 6 rotas (1ª rodada). **Nível 7:** autorreferência simples com raciocínio por casos; a primeira impressão engana. Fica entre a Balança
+(6) e a Sombra (7).
+
+**A leitura** (pedidos do Pedro e do coordenador):
+- **Posição:**
+  - cada frase centrada na sua fileira, e cada grupo de opções centrado embaixo da SUA lacuna (a sala confere no modo de desenvolvimento, e o
+    teste no navegador mediu);
+  - a frase a 2,55 m (0,38 m), os glifos de número a 1,9 m (0,4 m, para o UM e o DOIS se lerem no celular), os pares numa bancada a 0,15 m;
+  - a fileira 0 fica na parede direita, para o trio de números não passar da beira do fosso junto da tocha da entrada.
+- **As estações de leitura do cenógrafo (§121.3) ficam:** a pedra abraça o conjunto de cada fileira (frase, trio, bancada) e desce até a bancada
+  quando há par. A lanterna sobe para 3,35 m e sai para 1,8 m da parede, para seguir a 1,6 m ou mais da frase.
+- **A luz dos pares.** A luz laranja do braseiro GRANDE aceso deixava o glifo apagado logo acima com cara de aceso (medido: a frase não estava
+  acesa). Por isso:
+  - `makeBrazier` ganhou `lightK` (padrão 1; os outros braseiros do jogo não mudam);
+  - os pares usam 30% da luz e a chama a 80%.
+
+**O que fica para o cenógrafo:**
+- o dado da mão cobre o canto inferior direito da tela, e nas fileiras da parede direita isso pega o PEQUENO do par; só dá para resolver no motor
+  (o dado descer quando a mira para numa escrita, como ele já propôs no §121.3);
+- o contraste entre o glifo escolhido (o soquete com chama) e os apagados ainda é discreto;
+- a frase da fileira 0 termina a ~0,2 m da tocha da entrada.
+
+**Os textos:** nenhum novo. A legenda da queda é a mesma da 2ª rodada. As frases em glifo são novas (a lista está no `PUZZLES.md`), e o narrador
+confere a ordem «ACENDER DOIS GRANDE BRASEIRO» (número, tamanho, coisa).
+
 ## 122. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
 - **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
   a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,

@@ -21,7 +21,9 @@ export interface Brazier {
   update(t: number): void;
 }
 
-export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit = false, scale = 1, y0 = 0, poolR = 1.9): Brazier {
+// `lightK`: a força da luz de verdade (padrão 1). A Ponte de Frases usa menos nos braseiros-opção, que ficam logo embaixo de glifos apagados (a luz
+// laranja forte deixava o marfim deles parecendo aceso)
+export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit = false, scale = 1, y0 = 0, poolR = 1.9, lightK = 1): Brazier {
   const s = scale; // braseiros menores/maiores (o tamanho pode dizer quanto a chama dura)
   kit.keepClear.push([new THREE.Vector3(x, y0 + 1.1 * scale, z), 1.3]); // (nenhuma chama de enfeite logo acima de um braseiro: parece aceso)
   const useModel = !!brazierModelMode;
@@ -132,9 +134,9 @@ export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit =
       if (kit.lively) {
         // chama viva: a luz oscila e o ponto de luz treme (com sombra, as sombras dançam)
         n = 0.25 * Math.sin(t * 6.7 + x) + 0.15 * Math.sin(t * 12.3 + z) + 0.1 * Math.sin(t * 21.1 + x * 2);
-        lamp.intensity = 40 * k * (1 + 0.2 * n);
+        lamp.intensity = 40 * lightK * k * (1 + 0.2 * n);
         lamp.jit.set(Math.sin(t * 5.9 + z) * 0.05, n * 0.04, Math.cos(t * 4.7 + x) * 0.05);
-      } else lamp.intensity = 40 * k * (dbg.flicker ? 0.96 + 0.065 * Math.sin(t * 5.3 + x) + 0.04 * Math.sin(t * 12.1 + z) + 0.025 * Math.sin(t * 21 + x * 2) : 1); // (a luz do braseiro oscila uns 10%, DESIGN.md §100)
+      } else lamp.intensity = 40 * lightK * k * (dbg.flicker ? 0.96 + 0.065 * Math.sin(t * 5.3 + x) + 0.04 * Math.sin(t * 12.1 + z) + 0.025 * Math.sin(t * 21 + x * 2) : 1); // (a luz do braseiro oscila uns 10%, DESIGN.md §100)
       flame.scale.set(flameW * k, flameH * k * (1 + 0.08 * n), 1); // a chama encolhe quando está acabando (e estica com a luz)
       flame.material.map = kit.frame(t * 9 + x * 2.3 + z * 1.7, true); // (cada braseiro no seu passo)
       glow.material.opacity = 0.3 * k * (1 + 0.25 * n) * lightEnv.scale; // (no escuro da Casa o brilho do ar some junto com a luz)
