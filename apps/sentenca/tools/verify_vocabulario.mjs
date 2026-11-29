@@ -24,7 +24,7 @@ const CAP1 = [
   { sala: '7 O Que a Casa Confirma', mostra: [...m('efeito', 'conf', 'boato'), ...m('diario', 'conf', 'boato'), ...m('frase', 'acender', 'n3', 'n4', 'antes', 'depois', 'n1', 'n2')], exige: ['conf', 'boato', 'antes', 'depois', 'n1', 'n2', 'n3', 'n4'] },
   { sala: 'R2 Os Banhos Secos', mostra: [...m('pergunta', 'conf'), ...m('rotulo', 'dado'), ...m('figura', 'dizer', 'mentir'), ...m('frase', 'contaveis', 'conf', 'boato', 'acender', 'n2', 'n1'), ...m('diario', 'conf', 'boato')], exige: [] },
   { sala: '8 O Pano', mostra: [...m('demo', 'brasa'), ...m('frase', 'todos', 'n2', 'n3', 'n4', 'antes', 'conf', 'boato')], exige: ['n2', 'n3', 'n4', 'antes', 'conf', 'boato'] },
-  { sala: 'Biblioteca (térreo)', mostra: [...m('pergunta', 'boato'), ...m('rotulo', 'livro', 'mesa', 'chave', 'sino', 'porta', 'giz'), ...m('figura', 'escrever', 'ler', 'escrivao', 'sentenca', 'todos', 'mais', 'menos'), ...m('frase', 'condenado', 'julgar')], exige: [] },
+  { sala: 'Biblioteca (térreo)', mostra: [...m('pergunta', 'boato'), ...m('rotulo', 'livro', 'mesa', 'chave', 'sino', 'porta', 'giz', 'voce') /* (VOCÊ: a laje das pegadas no Museu, DESIGN.md §113) */, ...m('figura', 'escrever', 'ler', 'escrivao', 'sentenca', 'todos', 'mais', 'menos'), ...m('frase', 'condenado', 'julgar')], exige: [] },
   // A Balança (DESIGN.md §93): PEQUENO e GRANDE brilham com esses pesos nos pratos, IGUAL com o travessão parado no meio; IGUAL talhado no poste
   { sala: '9 A Balança', mostra: [...m('efeito', 'grande', 'pequeno', 'igual'), ...m('rotulo', 'igual', 'n1', 'n2', 'n4'), ...m('frase', 'n2', 'conf')], exige: ['grande', 'pequeno', 'igual', 'n2'] },
   { sala: '10 A Ponte de Madeira', mostra: [...m('pergunta', 'depois'), ...m('frase', 'acender', 'n2', 'mais')], exige: ['n2'] },

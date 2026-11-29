@@ -4,6 +4,7 @@ import { startMapDemo } from './book/mapdemo';
 import { LAB_WORDS } from './scene/rooms/lab';
 import { diary, diaryStore } from './story/diary';
 import { progressStore } from './story/progress';
+import { FACES } from './faces';
 import { dialogue, dialogueStore } from './story/dialogue';
 import { chatterStore } from './story/chatter';
 import { useStore } from './story/store';
@@ -42,6 +43,8 @@ const A = {
   hintPc2: T('1-6 trocam a face · E age · J caderno', '1-6 change the face · E acts · J notebook', '1-6 cambian la cara · E actúa · J cuaderno'),
   hintT1: T('esquerda: andar · direita: olhar', 'left: walk · right: look', 'izquierda: andar · derecha: mirar'),
   hintT2: T('botões: arremessar, posicionar, girar', 'buttons: throw, place, turn', 'botones: lanzar, colocar, girar'),
+  hintPc2One: T('E age · J caderno', 'E acts · J notebook', 'E actúa · J cuaderno'),
+  hintT2One: T('botões: arremessar, posicionar', 'buttons: throw, place', 'botones: lanzar, colocar'),
   act: T('AGIR', 'ACT', 'ACTUAR'),
   turnDie: T('Girar o dado', 'Turn the die', 'Girar el dado'),
   turn: T('GIRAR', 'TURN', 'GIRAR'),
@@ -169,6 +172,9 @@ export default function App() {
   const uis = useStore(uiStore);
   const prog = useStore(progressStore);
   // o diário só existe depois que o jogador acha o caderno (sala 2); a demonstração e a sala de teste já começam com ele
+  // (pedido do Pedro) com uma face só (o capítulo 1 é só o Fogo) não há para onde girar: o botão GIRAR e a dica de trocar a face só aparecem
+  // quando outra face chega (o Peso, no altar do Tribunal). `prog` refaz a tela quando um marco muda as faces (story/progress.ts)
+  const oneFace = FACES.filter((f) => f.unlocked).length < 2;
   const hasBook = !!prog.flags.caderno || /[?&](demo|lab)=/.test(location.search);
   // REGRA: nada se sobrepõe na tela. Enquanto alguém fala (caixa de conversa, balão do dado) ou há cena (faixas), avisos, legendas, dicas e botões esperam ou somem.
   const speaking = talking || dieTalking || uis.bars;
@@ -462,12 +468,12 @@ export default function App() {
           <span className="hint-pc">
             {tx(A.hintPc1)}
             <br />
-            {tx(A.hintPc2)}
+            {tx(oneFace ? A.hintPc2One : A.hintPc2)}
           </span>
           <span className="hint-touch">
             {tx(A.hintT1)}
             <br />
-            {tx(A.hintT2)}
+            {tx(oneFace ? A.hintT2One : A.hintT2)}
           </span>
         </div>
       )}
@@ -483,7 +489,7 @@ export default function App() {
 
       {!complete && !inMenu && inv.die && tool === 'die' && !uis.bars && !uis.bookOut && !cine && ( // (com o caderno na mão ou numa cena, os botões do dado somem: nada deles funciona ali e eles tapavam a página)
         <div className="touchbtns">
-          <button
+          {!oneFace && (<button
             className="btn-rotate"
             onPointerDown={(e) => {
               e.preventDefault();
@@ -493,7 +499,7 @@ export default function App() {
           >
             <span className="ico"><PixelIcon name="girar" size={48} grid={24} /></span>
             <span>{tx(A.turn)}</span>
-          </button>
+          </button>)}
           {!dieOut && (
             <button
               className="btn-place"

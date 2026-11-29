@@ -292,7 +292,8 @@ não talha nada.
 ### D3. As 24 salas do capítulo 1
 **lê** = já se lê no cap. 1; **depois** = palavra de capítulo posterior, de propósito: fica avistada e se lê mais tarde. Títulos não travam nada.
 (Revisão do enigmista, 29/11: FOGO, LUZ e CAIR passaram para "depois" porque nenhum achado do cap. 1 os ensina; VOCÊ só se ensina em fala, pelo
-Escrivão no Poço e pela pergunta do dado na Cisterna, o que basta para a linha 1 do altar se o Pedro quiser, ou ganha um achado no cap. 2.)
+Escrivão no Poço e pela pergunta do dado na Cisterna. Decidido pelo Pedro: VOCÊ ganha um achado, a laje das pegadas no Museu dos Nomes da
+Biblioteca, `DESIGN.md` §113.)
 
 | nº | apelido dela (pt) | ajuste | título | id | bate? | por quê | lê? |
 |---|---|---|---|---|---|---|---|
