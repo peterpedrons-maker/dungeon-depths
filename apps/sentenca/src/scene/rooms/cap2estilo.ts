@@ -50,6 +50,12 @@ export function buildCap2Estilo(ctx: Ctx): Room {
   kit.lively = true;
   const M = pesoMats(640);
   const B = new Batch();
+  // as poças (para o chão ÚMIDO em volta delas: decisão do Pedro, docs/cap2/arte.md §8: 'wet' só ao lado da água, 'water' dentro dela)
+  const POOLS: [number, number, number, number][] = [];
+  const pool = (x: number, y: number, z: number, rx: number, rz: number, seed: number, rot: number) => {
+    POOLS.push([x, z, rx, rz]);
+    shallowPool(kit, x, y, z, rx, rz, seed, rot);
+  };
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const upd: ((dt: number, t: number) => void)[] = [];
@@ -97,7 +103,7 @@ export function buildCap2Estilo(ctx: Ctx): Room {
     kit.group.add(hole);
     for (const ox of [-0.2, -0.07, 0.07, 0.2]) B.add(placedBox(0.035, 0.34, 0.035, M.ironDark, dx + ox, LOW + 0.24, ZL - 0.27));
     B.stone(0.86, 0.12, 0.14, M.dressed, dx, LOW + 0.47, ZL - 0.3);
-    shallowPool(kit, dx + 0.1, LOW, ZL - 0.9, 0.7, 0.42, 3, 0.2);
+    pool(dx + 0.1, LOW, ZL - 0.9, 0.7, 0.42, 3, 0.2);
   }
   // A RAMPA DE CARGA: lajes com frisos de pedra atravessados (o pé não escorrega com peso nas costas) e a mureta que acompanha a descida
   {
@@ -197,7 +203,7 @@ export function buildCap2Estilo(ctx: Ctx): Room {
   // ══ A LUZ ══
   // o furo estreito no meio (a luz fria, fina, que vem de longe) e a chuva que entra por ele: a poça embaixo, o limo em volta, a gota
   narrowHole(kit, HOLE.x, HOLE.z, CEIL, { r: 0.5, tube: 3.6, floorY: LOW, light: 18 });
-  shallowPool(kit, HOLE.x + 0.15, LOW, HOLE.z + 0.1, 0.95, 0.7, 7, 0.4);
+  pool(HOLE.x + 0.15, LOW, HOLE.z + 0.1, 0.95, 0.7, 7, 0.4);
   for (const [mx, mz, s] of [[-0.95, 0.6, 0.9], [1.05, -0.7, 0.7], [0.55, 0.95, 0.6], [-0.6, -0.95, 0.65]] as const) kit.decal(s, s, 'p2moss', () => stainTexture('moss'), HOLE.x + mx, LOW + 0.011, HOLE.z + mz, -Math.PI / 2, 0, mx * 2);
   const d2 = drip(kit.group, HOLE.x + 0.32, CEIL - 0.02, HOLE.z - 0.18, 2.3, LOW);
   upd.push((_dt, t) => d2(t));
@@ -242,11 +248,11 @@ export function buildCap2Estilo(ctx: Ctx): Room {
   seep(kit, X0, CEIL - 0.05, -3.1, 1, 0, 2.6, 0.5);
   seep(kit, X1, CEIL - 0.05, -10.8, -1, 0, 3.4, 0.6);
   seep(kit, -2.6, CEIL - 0.05, Z0, 0, 1, 3.1, 0.55);
-  shallowPool(kit, -PIER_X + 0.15, 0, CRACK_Z + 0.1, 0.42, 0.3, 11, 0.9);
+  pool(-PIER_X + 0.15, 0, CRACK_Z + 0.1, 0.42, 0.3, 11, 0.9);
   const d3 = drip(kit.group, -PIER_X + 0.1, BEAM_Y - 0.02, CRACK_Z, 2.9, 0);
   upd.push((_dt, t) => d3(t));
   // a água escorre para o poço: um rastro molhado no chão, da poça do furo para o canto
-  shallowPool(kit, -2.6, LOW, -11.1, 0.5, 0.3, 13, -0.5);
+  pool(-2.6, LOW, -11.1, 0.5, 0.3, 13, -0.5);
   // O CANTO MOLHADO (o exemplo do chão 'wet'): o canto entre a parede da esquerda e o muro de arrimo, para onde o patamar despeja pelo dreno.
   // A mancha nasce dentro do canto (o meio dela fica atrás das paredes) e uma segunda, menor, sai da poça do dreno. Ali, no encharcado, um DADO
   // DE PEDRA (os dados que pousaram: é onde uma sala do capítulo põe a folha p21; aqui, só o objeto)
@@ -385,12 +391,14 @@ export function buildCap2Estilo(ctx: Ctx): Room {
       }
     },
     groundY: (x, z) => (z > ZL ? 0 : x > RX0 && z > ZR ? rampY(z) : LOW),
-    // o chão do salão é PEDRA MOLHADA (o passo 'wet'), menos em volta do braseiro (o fogo seca a pedra) e nos frisos da rampa; o patamar é
-    // pedra seca, fora a poça da viga rachada; o canto do dreno, a poça do furo e a placa decidem antes
+    // os passos (decisão do Pedro, docs/cap2/arte.md §8): o chão é PEDRA seca; só AO LADO da água ele é ÚMIDO ('wet', um passo abafado, sem
+    // som de água): até 0,8 m da borda de cada poça e nas manchas do canto do dreno (`wetPatch`). DENTRO da poça é 'water' (o pé na água).
+    // A placa, as poças e as manchas decidem antes (kit.surfaceAt)
     surfaceAt: (x, z) => {
       const s = kit.surfaceAt(x, z);
-      if (s !== 'stone' || z > ZL || (x > RX0 && z > ZR)) return s;
-      return Math.hypot(x - BRAZ.x, z - BRAZ.z) < 2.6 ? 'stone' : 'wet';
+      if (s !== 'stone') return s;
+      const near = POOLS.some(([px, pz, rx, rz]) => Math.hypot((x - px) / (rx + 0.8), (z - pz) / (rz + 0.8)) < 1);
+      return near ? 'wet' : 'stone';
     },
     dieFloor: (x, z) => (shaft.inside(x, z) ? shaft.floor : z > ZL ? 0 : x > RX0 && z > ZR ? rampY(z) : LOW),
     holdsDie: () => false,

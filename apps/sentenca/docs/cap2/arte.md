@@ -3,7 +3,7 @@
 > O kit visual do capítulo 2 e a sala-quadro de estilo. **Nenhuma sala do jogo mudou**: a sala de estilo fica fora da lista (`?vitrine=cap2`),
 > e a paleta nova só vale para salas com `Room.chapter = 2` (hoje, só ela). O capítulo 1 continua com a paleta de sempre (conferido com
 > captura). A direção vem de `DIRECAO_DE_ARTE.md` §4.1 e §9; os pedidos ao cenógrafo vêm de `docs/cap2/textos.md` (narrador) e
-> `docs/cap2/som.md` (sonoplasta). Decisões do Pedro: **[DECIDIR]**, juntas no fim (seção 8).
+> `docs/cap2/som.md` (sonoplasta). As decisões do Pedro estão no fim (seção 8).
 
 ---
 
@@ -56,7 +56,7 @@ capítulo para o outro). Dentro do capítulo variam a luz e a névoa.
    (`#4a1020`) e a porta parecia pintada de sangue. Entrou **um** marrom escuro de madeira (`#382818`, puxado para o oliva): a porta voltou a
    ler como madeira. O preço: nas paredes acesas de longe aparece um pouco mais de marrom no pontilhado. Testei também dois marrons mais
    vermelhos (`#2a1a10` e `#442a18`, como no capítulo 1): a porta ficava perfeita, mas o fundo da sala puxava para o vermelho-tijolo e o
-   capítulo perdia o verde. **[DECIDIR]** item 1.
+   capítulo perdia o verde. Decidido: o primeiro (seção 8).
 3. **A gramática na LUT nova**: com `&gram=1` e `&cap=1` lado a lado, a escrita comum, a frase apagada e a acesa ficam iguais às do capítulo 1
    (o mesmo dourado, o mesmo marfim). Ressalva honesta: a 2 m de um braseiro, nas duas paletas, as três linhas ficam quentes demais para eu
    jurar que o marfim e a cal se distinguem pela cor; isso já é assim no capítulo 1 (a diferença vem do sulco e do brilho, não da cor).
@@ -122,8 +122,8 @@ contrapeso à esquerda e o calor do braseiro à direita. **Os pés:** o patamar,
 - **O relevo de achado** (exemplo da série): a balança da PENA numa tábua na parede da esquerda, entre o canto molhado e os contrapesos de
   reserva, a 2,4 m da tocha mais perto; vê-se do patamar por cima do guarda-corpo e de perto no salão. As palavras embaixo (`pena igual
   crime`) são as do narrador, aqui só para ver a tábua inteira.
-- **Os passos:** o chão do salão é pedra molhada (`'wet'`), menos a 2,6 m do braseiro (o fogo seca a pedra) e nos frisos da rampa; o patamar
-  é pedra seca, fora a poça da viga rachada; poças, placa e manchas decidem antes.
+- **Os passos** (decisão do Pedro, seção 8): o chão é pedra seca; **ao lado da água** (até 0,8 m da borda de cada poça e nas manchas do canto
+  do dreno) é úmido (`'wet'`, um passo abafado, sem som de água); **dentro da poça** é `'water'` (o pé na água). A placa decide antes.
 
 ## 6. O que fica para as salas do capítulo (regras)
 
@@ -132,7 +132,8 @@ contrapeso à esquerda e o calor do braseiro à direita. **Os pés:** o patamar,
 - **Pilares de 1,15 m** com plinto: contam como obstáculo na circulação (o pé de escada a 2 m ou mais, passagens de 1,5 m livres, já
   descontado o plinto).
 - **A água tem causa e o fogo seca:** limo, poça e linha da umidade longe dos braseiros e das tochas; perto deles, fuligem e pedra seca. O
-  chão molhado é `'wet'` (sala inteira ou zonas), as poças são `'water'`.
+  chão úmido (`'wet'`) só AO LADO da água (margem do córrego, borda de poça, canto onde a água escorre), as poças e o córrego raso são
+  `'water'`; o resto é pedra (decisão do Pedro, seção 8).
 - **Tochas:** mais do que no capítulo 1, nas paredes (na face estreita de um pilar o brilho sobra para o ar), nunca de frente uma para a
   outra, sempre a 1,6 m ou mais de qualquer escrita e acima dela. Em sala de constelação: nenhuma tocha a mais.
 - **Ferro:** corrente, argola, estribo e cinta onde algo pesa ou rachou; nunca na frente do que se lê nem na trajetória de um arremesso.
@@ -167,15 +168,14 @@ contrapeso à esquerda e o calor do braseiro à direita. **Os pés:** o patamar,
    dado. O desenho já está pronto para as duas versões.
 2. Se alguma inscrição de ambiente (nunca de puzzle) for bem-vinda no salão de pesos do respiro 2, eu proponho o lugar; o texto é dele.
 
-## 8. [DECIDIR] (o que é do Pedro)
+## 8. Decidido pelo Pedro (29/11)
 
-1. **A madeira na paleta:** o marrom oliva `#382818` (a porta lê como madeira com um fio vermelho na borda; o capítulo segue verde) ou os dois
-   marrons do capítulo 1 (a porta perfeita; a sala puxa para o vermelho-tijolo). Recomendo o primeiro.
-2. **A paleta com 47 cores** (a direção dizia ~42): fica, ou tiro dois tons?
-3. **O chão inteiro molhado no som** (todo o salão é `'wet'`, menos perto do fogo) ou só manchas (`wetPatch`) e poças? Recomendo o salão
-   inteiro nas salas de baixo e pedra seca nos patamares, como na sala de estilo.
-4. **A sala de estilo como régua:** se o Pedro aprovar o clima (pilares, vigas, ferro, água, a porta), as salas do capítulo saem dela, como as
-   do capítulo 1 saíram da Lousa.
+1. **A madeira:** o marrom oliva `#382818` (a sala segue verde). Já é o que está na paleta.
+2. **A paleta com 47 cores:** fica como está.
+3. **O chão molhado no som:** só onde há água de verdade, em dois níveis. **Ao lado da água** (a margem do córrego, a borda das poças, o canto
+   do dreno) o passo é **úmido e abafado** (`'wet'`): pedra encharcada, sem som de água. **Pisando na água** (a poça, o córrego raso) é o som
+   de água (`'water'`). Nada de sala inteira `'wet'`. A sala de estilo já segue isso; o som novo do `'wet'` é do sonoplasta (`som.md`).
+4. **A casa dos pesos é a régua** do capítulo, por enquanto: as salas saem dela.
 
 ## 9. O que não foi feito ou não foi testado
 
