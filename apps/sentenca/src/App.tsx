@@ -20,7 +20,8 @@ import { Credits, LanguagePick, PauseMenu, SaveIndicator, TitleScreen, type Titl
 import { Splash } from './ui/Splash';
 import { AutosaveNotice } from './ui/AutosaveNotice';
 import { LoadingScreen } from './ui/LoadingScreen';
-import { SkipIntro } from './ui/SkipIntro';
+import { SKIP_PASSAGE, SkipIntro } from './ui/SkipIntro';
+import { ChapterCard } from './ui/ChapterCard';
 import { AimNote, ReadingStrip } from './ui/NoteTags';
 import { Bench } from './ui/Bench';
 import { saves } from './story/save';
@@ -161,6 +162,8 @@ export default function App() {
   const completeRef = useRef(false);
   const [cine, setCine] = useState(true); // cena em curso (a mira some). Começa escondida: a cena avisa no 1º quadro se o jogo já começou
   const [introSkip, setIntroSkip] = useState(false); // a abertura está em curso e dá para pular (DESIGN.md §92)
+  const [skipKind, setSkipKind] = useState<'intro' | 'passage'>('intro');
+  const [chCard, setChCard] = useState<{ n: number; kind: 'close' | 'open' } | null>(null); // o cartão de capítulo (DESIGN.md §125)
   const [sceneReady, setSceneReady] = useState(false); // a cena já desenhou e os modelos chegaram (a tela inicial pode aparecer)
   const [splashOn, setSplashOn] = useState(SPLASH);
   // o aviso de salvamento automático: junto com a abertura da editora (uma vez por sessão), logo depois dela; ?aviso=0 pula, ?aviso=1 força
@@ -325,7 +328,11 @@ export default function App() {
       boot: BOOT,
       onBooted: () => setBooting(false),
       onCine: setCine,
-      onIntroSkip: setIntroSkip,
+      onIntroSkip: (on, kind) => {
+        setIntroSkip(on);
+        if (kind) setSkipKind(kind);
+      },
+      onChapterCard: setChCard,
       onPause: () => openPauseRef.current(),
       onDie: (st) => setDieOut(st !== 'hand'),
       onTool: setTool,
@@ -417,7 +424,7 @@ export default function App() {
       {/* o caderno acabou de ser achado: a tela escurece e só o botão do diário fica aceso, pulsando */}
       <div className={`book-call${uis.bookCall && !uis.bookOut ? ' on' : ''}`} aria-hidden="true" />
 
-      {introSkip && !inMenu && !uis.bookOut && <SkipIntro coarse={coarse} onSkip={() => sceneRef.current?.skipIntro()} />}
+      {introSkip && !inMenu && !uis.bookOut && <SkipIntro coarse={coarse} label={skipKind === 'passage' ? SKIP_PASSAGE : undefined} onSkip={() => sceneRef.current?.skipIntro()} />}
       {/* NADA FIXO NO PC (INTERFACE.md §4). No celular, só a pausa; o diário ganha um botão depois do caderno. No PC o botão do diário só aparece
           no momento em que o caderno é achado (a tela escurece e ele pulsa) */}
       {!inMenu && !complete && (
@@ -629,8 +636,9 @@ export default function App() {
       )}
       <SaveIndicator hidden={uis.menu === 'title' || uis.menu === 'loading'} />
 
+      {chCard && <ChapterCard n={chCard.n} kind={chCard.kind} onSound={sound} />}
       {complete && (
-        <div className="done">
+        <div className={chCard ? 'done over-card' : 'done'}>
           <h1>{tx(A.demoEnd)}</h1>
           <p>{complete.gem ? tx(A.gemFound) : tx(A.gemsLeft)}</p>
           <div className="row-btns">

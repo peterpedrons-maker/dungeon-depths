@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { T, tx } from '../i18n';
+import { T, tx, type Tx } from '../i18n';
 import { keyName } from '../story/config';
 
 const SKIP = T('Segure para pular a introdução', 'Hold to skip the intro', 'Mantén pulsado para saltar la introducción');
+// a mesma plaquinha nas passagens entre capítulos (DESIGN.md §125)
+export const SKIP_PASSAGE = T('Segure para pular', 'Hold to skip', 'Mantén pulsado para saltar');
 
 // PULAR A INTRODUÇÃO (DESIGN.md §92, pedido do Pedro): uma plaquinha de pedra no alto, à direita, enquanto a abertura dura (do acordar até o dado
 // estar na mão). SEGURAR (não basta tocar, para ninguém pular sem querer): no PC, a tecla Espaço (o mouse está preso no jogo); no celular, o
 // dedo na plaquinha. Uma faixa de ouro enche em 1 segundo; cheia, pula.
 const HOLD_MS = 1000;
 
-export function SkipIntro({ onSkip, coarse }: { onSkip: () => void; coarse: boolean }) {
+export function SkipIntro({ onSkip, coarse, label = SKIP }: { onSkip: () => void; coarse: boolean; label?: Tx }) {
   const [k, setK] = useState(0);
   const key = useRef(false);
   const ptr = useRef(false);
@@ -70,7 +72,7 @@ export function SkipIntro({ onSkip, coarse }: { onSkip: () => void; coarse: bool
     <div
       className={`skipintro${k > 0 ? ' holding' : ''}`}
       role="button"
-      aria-label={tx(SKIP)}
+      aria-label={tx(label)}
       onPointerDown={(e) => {
         e.stopPropagation();
         try {
@@ -86,7 +88,7 @@ export function SkipIntro({ onSkip, coarse }: { onSkip: () => void; coarse: bool
       onLostPointerCapture={release}
     >
       {!coarse && <span className="keycap-hud">{keyName(' ')}</span>}
-      <span className="skipintro-t">{tx(SKIP)}</span>
+      <span className="skipintro-t">{tx(label)}</span>
       <i className="skipintro-bar" style={{ transform: `scaleX(${k})` }} />
     </div>
   );

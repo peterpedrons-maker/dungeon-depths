@@ -173,3 +173,25 @@
 .stage.book-out .dlg { top: 1%; width: min(calc(760px * var(--ui, 1)), 80vw); padding-top: 4px; padding-bottom: 4px; }
 .stage.book-out .dlg-body { min-height: 0; }
 .stage.book-out .dlg.thought p { font-size: var(--fm); line-height: 1.35; }
+
+/* O CARTÃO DE CAPÍTULO (DESIGN.md §125): o escuro devagar, o número em glifo e o nome; no fecho, a linha a giz com as anotações a lápis embaixo */
+.chcard { position: absolute; inset: 0; z-index: 26; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(26px * var(--ui, 1)); pointer-events: none; background: radial-gradient(ellipse at 50% 45%, #14121b 0%, #07060b 70%);
+  animation: chcard-in 1.2s ease-in both; }
+@keyframes chcard-in { from { opacity: 0; } to { opacity: 1; } }
+.chcard-head { display: flex; flex-direction: column; align-items: center; gap: calc(8px * var(--ui, 1)); animation: chcard-in 1.1s ease-out both; }
+.chcard-num { display: flex; gap: 2px; }
+.chcard-title { font-size: var(--fl); color: #efe6d0; letter-spacing: 0.06em; text-shadow: 3px 3px 0 #05040a; }
+.chcard-line { display: flex; gap: calc(14px * var(--ui, 1)); align-items: flex-start; }
+.chcard-word { display: flex; flex-direction: column; align-items: center; min-width: calc(60px * var(--ui, 1)); }
+.chcard-chalk { display: block; min-height: 64px; filter: url(#chalk-rough); opacity: 0.92; }
+.chcard-note { margin-top: 4px; font-size: var(--fs); color: #9a958c; opacity: 0; animation: chcard-in 0.8s ease-out forwards; }
+.done.over-card { justify-content: flex-end; padding-bottom: 6vh; background: linear-gradient(to top, rgba(7, 6, 11, 0.85), rgba(7, 6, 11, 0) 45%); z-index: 27; }
+@media (max-height: 520px) {
+  .chcard { justify-content: flex-start; padding-top: 4vh; gap: 10px; }
+  .chcard-num svg { height: 44px; width: auto; }
+  .chcard-chalk { min-height: 42px; }
+  .chcard-chalk svg { height: 42px; width: auto; }
+  .chcard-line { gap: 8px; }
+  .done.over-card { padding-bottom: 3vh; gap: 4px; }
+}

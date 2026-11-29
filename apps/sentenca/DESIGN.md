@@ -2837,7 +2837,7 @@ próximo lugar de pergunta. Testado no navegador (`__mdd.quizRead(palavra)` simu
 
 ## 120. Capítulo 2, fase 1: o projeto para o Pedro aprovar
 Antes de qualquer sala do capítulo 2 entrar no jogo, cada subagente deixou a sua parte em `docs/cap2/`:
-- `puzzles.md` (enigmista): as 18 salas (níveis 1 a 10, dois respiros), a gramática do Peso (o dado pesa como um GRANDE, a Casa não pesa
+- `puzzles.md` (enigmista): as 18 salas (níveis 2 a 10 pela régua do §17, dois respiros; as três primeiras só de Peso e todo puzzle depois delas com Peso e Fogo, decisão do Pedro de 29/11), a gramática do Peso (o dado pesa como um GRANDE, a Casa não pesa
   gente, só se julga com as peças travadas), segredos, gemas, constelações C7 e C8, os furos da face 4 e o que o motor precisa ganhar
   (`pesoFisica.ts`); cada puzzle provado num `tools/verify_c2_*.mjs` (16 verificadores);
 - `textos.md` (narrador): folhas p19 a p27, a cena do giz, o Arquivo Alto, os achados CRIME/PENA/JULGAR e a linha 2 da acusação;
@@ -3131,3 +3131,67 @@ lado. As quatro palavras são as de quem conta o que viu: **EU, VER, CONTAR, ALG
 - **As folhas** p29, p30 e p31 só aparecem na câmara quando o capítulo delas as puser no caderno (o índice contaria uma folha que não existe).
 - **O que abre hoje:** só a P1 (o giz e o ZERO ainda não chegam). Para testar: `?giz=1` (só em desenvolvimento) liga o giz; `__passagens` e
   `__p4` no console abrem e leem.
+## 125. A passagem entre capítulos (pedido do Pedro; opção B do narrador, aprovada)
+
+O Pedro pediu uma cena entre os capítulos. O narrador propôs duas opções (`docs/cap2/cena_entre_capitulos.md`) e o Pedro escolheu a **B,
+«O que ficou aceso»**, sem o plano de fora (B.2). Todas as outras decisões da proposta (seção 10) ficam como o narrador recomendou:
+- os títulos são as partes da acusação (O Ato, A Medida, As Testemunhas, O Nome, A Ordem, O Silêncio, O Veredito), com o número em glifo;
+- o capítulo 1 não tem cartão no começo do jogo;
+- a linha do cartão de fecho leva as anotações dele a lápis;
+- «Acendi tudo o que encontrei.» sai da s1 e vem para a passagem;
+- o Escrivão fica fora do 1→2;
+- o dado fica calado e só reage com o corpo.
+
+**O molde de toda passagem:** o gatilho, a Casa pende, o cartão de fecho, o que ficou, a descida, o cartão de abertura e a chegada.
+
+**Etapa 1 (feita):** o fim da demonstração de hoje.
+- **No gatilho** (`exitReached` da última sala):
+  - a cena trava (`holds`, faixas de cinema, a mira some);
+  - o dado volta para a mão (estava na placa da porta) e vira, sem legenda, para a face do Peso;
+  - o capítulo fica marcado (`cap1`) e o jogo salva.
+- **A Casa pende** (1,5 s):
+  - o estrondo de sempre (`fanfare`) e o chão tremendo;
+  - a imagem inclina ~3° (`passRoll`, que soma ao giro da câmera), segura meio segundo e volta;
+  - o pó cai do teto à frente;
+  - o dado recua, fecha os olhos e treme. Aos 7 s ele abre os olhos e olha para o jogador.
+  - Com "reduzir movimento", a imagem não inclina nem treme.
+- **O cartão de fecho** (9 s; `src/ui/ChapterCard.tsx`, dados em `src/story/chapters.ts`):
+  - o escuro devagar (um fade, não o escuro da Casa);
+  - o número do capítulo em glifo, em ouro, e o nome «O Ato» na fonte do jogo;
+  - a linha 1, `voce acender casa boato`, a giz frio e falhado (filtro SVG de borda roída e falhas), escrita palavra por palavra, traço a traço,
+    com o risco do giz;
+  - embaixo de cada símbolo, a anotação dele, se houver;
+  - o cartão não manda nada ao caderno;
+  - «O Poço» entra 6 s depois do estrondo, como antes.
+- **O fim, por enquanto:** sem o capítulo 2 no jogo, a passagem para no fim do cartão (`cardMs`) e a tela «Fim da demonstração» aparece por cima
+  dele, embaixo (`.done.over-card`). No celular o cartão sobe e encolhe para não se encostar nela.
+- **Pular:** a mesma plaquinha da abertura (§92), com «Segure para pular» (`SKIP_PASSAGE`, pt/en/es). Leva direto ao cartão com a tela de fim
+  (`skipPassage`; `onIntroSkip(on, 'passage')`).
+- **Testes:** `__mdd.passage()` dispara a passagem sem jogar o Tribunal; `__mdd.passageState()` dá o tempo, o fim e a inclinação.
+
+**Etapa 2 (com a 1ª sala do capítulo 2):**
+- o patamar na beira do poço de carga, com as correntes balançando como pêndulos;
+- a descida pela escada de verdade, com a mão afundando no 1º degrau;
+- no meio da escada, o olhar para cima, para o fogo das salas acesas, com o pensamento;
+- a paleta mudando na dissolução pontilhada;
+- a sombra dele descendo, o cartão de abertura «DOIS · A Medida» e a chegada à s1;
+- o marco `passagem1` (uma vez só) e os cartões na parede no escuro (a arte da tela de carregamento).
+
+O cenógrafo faz o poço de carga e o fundo das aberturas acesas, e o sonoplasta amarra as correntes e os passos molhados ao relógio da passagem.
+
+### 120.1 As decisões do Pedro sobre o projeto (29/11)
+- **18 salas**, sem contar os corredores.
+- **A gramática do Peso como está.**
+- **O clima verde e molhado** da sala de estilo, com pilares, vigas e ferro.
+- **Os detalhes de todos os documentos como recomendado.**
+- **A régua não recomeça do 1:**
+  - a curva é 2, 3, 4, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10;
+  - a s1 fica no 2 por ser a 1ª vez que o dado pesa;
+  - a escala é a mesma do §17, por conjunto de ferramentas.
+- **As três primeiras salas são só do Peso**, para ensinar o que dá para fazer com ele; todo puzzle depois delas mistura Peso e Fogo, com o Fogo
+  dentro da dedução.
+- **O que o enigmista mudou** (`docs/cap2/puzzles.md`):
+  - s1, s2 e s3 ganharam uma 2ª parte que pede pensar;
+  - a s7 virou «A Balança Acesa», com braseiros pendurados que caem nos pratos quando acesos;
+  - a s10 é a torção dela, com a confirmada lisa que só o giz lê.
+- **Verificadores:** saiu o `verify_c2_placa_julga.mjs` e entrou o `verify_c2_balanca_acesa.mjs`.

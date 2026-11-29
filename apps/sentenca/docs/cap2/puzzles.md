@@ -1,41 +1,87 @@
-# Capítulo 2 · Peso · «PENA IGUAL CRIME BOATO» · os puzzles (FASE 1, projeto do `enigmista` para o Pedro aprovar)
+# Capítulo 2 · Peso · «PENA IGUAL CRIME BOATO» · os puzzles (FASE 1, projeto do `enigmista`; **2ª rodada**, com as decisões do Pedro de 29/11)
 
 > **Nada daqui está no jogo.** É o projeto das 18 salas, dos segredos e do que o motor precisa ganhar. Toda sala de puzzle tem verificador em
 > `tools/verify_c2_*.mjs` (Node puro, termina com OK ou FALHOU). Os textos são do `narrador` (`docs/cap2/textos.md`); o som, do `sonoplasta`
 > (`docs/cap2/som.md`); a arte e a planta, do `cenógrafo` (`src/scene/peso.ts`, `rooms/cap2estilo.ts`). Onde algo depende de outro, está marcado
-> **[narrador]**, **[cenógrafo]**, **[motor]**; as decisões do Pedro estão juntas na seção 6, marcadas **[DECIDIR n]**.
-> Regras seguidas: a régua (`DESIGN.md` §17, que vale por conjunto de ferramentas, §91) só sobe da s3 em diante; s1 a s3 só Peso; s5 a s8 Fogo e
-> Peso; o giz chega na s9; s12 a s18 as três; o Eco no altar da s18 (`DESIGN.md` §84); o escuro é a punição (§49); nenhum puzzle empurra um final
-> nem diz quem é o Escrivão (`HISTORIA.md` E2).
+> **[narrador]**, **[cenógrafo]**, **[motor]**; as decisões do Pedro estão na seção 6.
+> **O que o Pedro decidiu (29/11):** as 18 salas, aprovadas; a gramática do Peso (1.2 e 1.4), aprovada como está; as 11 decisões da seção 6, todas
+> como recomendadas (a 3 também: o erro mostra o lado); **a régua não precisa ir de 1 a 10** («pode subir um pouquinho já»); e **todo puzzle mistura
+> o Peso e o Fogo**, menos as 2 ou 3 primeiras salas, que são só do Peso. Esta rodada aplica as duas últimas: a curva nova (0.1), as três salas de
+> Peso refeitas para começar mais alto (s1, s2, s3), e as duas salas em que o Peso era só o «enviar» trocadas por salas em que ele entra na conta
+> (s7, s10). As outras onze fichas de puzzle (s5, s6, s8, s9, s12 a s18) foram conferidas uma a uma (0.2) e já misturavam de verdade.
+> Regras seguidas: a régua (`DESIGN.md` §17, que vale por conjunto de ferramentas, §91) só sobe da s3 em diante; s1 a s3 só Peso; da s5 em diante
+> **toda** sala de puzzle pede o Peso e o Fogo **na dedução**; o giz chega na s9; o Eco no altar da s18 (`DESIGN.md` §84); o escuro é a punição (§49);
+> nenhum puzzle empurra um final nem diz quem é o Escrivão (`HISTORIA.md` E2).
 
 ---
 
 ## 0. As 18 salas, de relance
 
-| s | nome provisório | nível | ferramentas | a ideia em uma frase | verificador |
+| s | nome provisório | faces | nível | a ideia em uma linha | verificador |
 |---|---|---|---|---|---|
-| 1 | A Placa | 1 | Peso | o dado de Peso segura a grade aberta; o jogador em cima da placa não pesa nada | `verify_c2_placa` |
-| 2 | Os Quatro Pratos | 2 | Peso | o dado pesa como um GRANDE: iguale dois pequenos (e o grande, que também iguala, é a armadilha) | `verify_c2_pratos` |
-| 3 | O Contrapeso | 3 | Peso | duas lajes em correntes: a IGUAL fica onde o dado a deixou, a que pende cai; a ordem se deduz das pedras | `verify_c2_contrapeso` |
-| 4 | A Casa das Máquinas | respiro 1 | (Fogo, Peso) | a sala-quadro do cenógrafo como área livre; a folha p20; o achado de E; a constelação C7 (gema) | `verify_c2_constelacoes` (C7) |
-| 5 | A Lousa de Pedra | 4 | Fogo + Peso | escrever com peso: a corda queimada derruba pedras nas placas; o dado é o último ponto | `verify_c2_lousa_pedra` |
-| 6 | As Gangorras | 5 | Fogo + Peso | o Fio de Fogo com calhas que viram: a IGUAL fica, a que pende volta; o fogo precisa do dado na mão | `verify_c2_gangorras` |
-| 7 | A Placa que Julga | 5 | Fogo + Peso | seis braseiros, frases e a lei; o Peso na placa manda a Casa julgar, e o erro mostra a conta | `verify_c2_placa_julga` |
-| 8 | As Pontes Levadiças | 6 | Fogo + Peso | três pontes em contrapeso; uma corda certa (debaixo da laje), outra que mata a sala; volta-se à entrada | `verify_c2_levadicas` |
-| 9 | A Volta à Biblioteca | 6 | Fogo + Peso (+ giz no fim) | o elevador de contrapeso até o 2º andar (o PEQUENO, não o GRANDE); a cena do giz; o Museu que pesa nomes | `verify_c2_elevador` |
-| 10 | O Arquivo Alto | 6 | Fogo + Peso + giz | a 1ª sala com giz: o giz LÊ a confirmada lisa; o PEQUENO é o QUATRO | `verify_c2_arquivo` |
-| 11 | O Mirante dos Pesos | respiro 2 | (as três) | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema) | `verify_c2_constelacoes` (C8) |
-| 12 | A Lacuna | 7 | Fogo + Peso + giz | o giz escreve o NOME na ordem «PEGAR PEDRA ▢ E PEDRA ▢»; o nome não é o peso | `verify_c2_lacuna` |
-| 13 | A Lousa de Giz | 7 | Fogo + Peso + giz | pedras e dado põem os pontos, o giz risca as linhas: JULGAR (e a cruz MAIS é a armadilha) | `verify_c2_lousa_giz` |
-| 14 | O Móbile | 8 | Fogo + Peso + giz | uma balança pendurada em outra; «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
-| 15 | A Balança que Fala | 8 | Fogo + Peso + giz | cestos fechados; só as frases dizem quanto pesam; «PENA IGUAL CRIME»; o Escrivão escreve um título lá no alto | `verify_c2_cestos` |
-| 16 | O Fio Pesado | 9 | Fogo + Peso + giz | escrever ESCREVER: o fogo põe os pontos, o peso fecha as saídas, o giz risca a linha que fogo nenhum faz | `verify_c2_fio_pesado` |
-| 17 | O Ensaio | 9 | Fogo + Peso + giz | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: o ensaio do fim (como a Memória antes do Tribunal) | `verify_c2_cestos` |
-| 18 | A Balança Grande | 10 | Fogo + Peso + giz | cinco cestos, o CRIME fechado com a frase lisa, quatro boatos e a lei DOIS; o altar do Eco; a linha 2 | `verify_c2_cestos` |
+| 1 | A Placa | Peso | **2** | o corredor ensina a placa; na sala as correntes cruzam: o dado vai na placa do outro lado da grade, arremessado por cima dela | `verify_c2_placa` |
+| 2 | Os Quatro Pratos | Peso | **3** | a 1ª metade mostra que o dado pesa como um GRANDE; a porta, travada, pede «IGUAL TRÊS PEQUENO»: o dado pesa junto com o pequeno preso no prato | `verify_c2_pratos` |
+| 3 | O Contrapeso | Peso | **4** | a laje IGUAL fica; a ponte B e o elevador dividem a roda: o dado no elevador ergue a ponte, e recolhê-lo, de dentro, leva o jogador para cima | `verify_c2_contrapeso` |
+| 4 | A Casa das Máquinas | (Peso + Fogo no segredo) | respiro 1 | área livre; a folha p20; o achado de E; a constelação C7 (gema) | `verify_c2_constelacoes` (C7) |
+| 5 | A Lousa de Pedra | Peso + Fogo | 4 | escrever com peso: o fogo queima as cordas e as pedras caem nas placas; o dado é o último ponto | `verify_c2_lousa_pedra` |
+| 6 | As Gangorras | Peso + Fogo | 5 | o Fio de Fogo com calhas que viram: o peso decide para onde o fogo corre, e a que pende precisa do dado na mão para acender | `verify_c2_gangorras` |
+| 7 | **A Balança Acesa** (nova) | Peso + Fogo | 5 | braseiros pendurados sobre os pratos: aceso, cai; a balança diz o GRANDE e o lado do dado, as frases e a lei dizem os outros dois | `verify_c2_balanca_acesa` |
+| 8 | As Pontes Levadiças | Peso + Fogo | 6 | três pontes em contrapeso; uma corda certa (debaixo da laje), outra que mata a sala; volta-se à entrada | `verify_c2_levadicas` |
+| 9 | A Volta à Biblioteca | Peso + Fogo (+ giz no fim) | 6 | o elevador de contrapeso até o 2º andar (queimar o PEQUENO, não o GRANDE); a cena do giz; o Museu que pesa nomes | `verify_c2_elevador` |
+| 10 | **O Arquivo Alto** (refeito) | Peso + Fogo + giz | 6 | a torção da s7: tamanhos misturados, a porta não diz quantos, a confirmada é lisa (o giz lê) e o dado vai no outro prato | `verify_c2_arquivo` |
+| 11 | O Mirante dos Pesos | (as três no segredo) | respiro 2 | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema) | `verify_c2_constelacoes` (C8) |
+| 12 | A Lacuna | Peso + Fogo + giz | 7 | o giz escreve o NOME em «PEGAR PEDRA ▢ E PEDRA ▢»; o fogo acende a ordem e queima a corda que falta; o nome não é o peso | `verify_c2_lacuna` |
+| 13 | A Lousa de Giz | Peso + Fogo + giz | 7 | o fogo derruba as pedras, o dado põe o último ponto, o giz risca as linhas: JULGAR (e a cruz MAIS é a armadilha) | `verify_c2_lousa_giz` |
+| 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
+| 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam; o fogo escolhe quais caem, o dado fecha «PENA IGUAL CRIME» | `verify_c2_cestos` |
+| 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos, o peso fecha as saídas (e segura a que pende enquanto o fogo desce), o giz risca a linha | `verify_c2_fio_pesado` |
+| 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: o ensaio do fim | `verify_c2_cestos` |
+| 18 | A Balança Grande | Peso + Fogo + giz | 10 | cinco cestos, o CRIME fechado com a frase lisa, quatro boatos e a lei DOIS; o altar do Eco; a linha 2 | `verify_c2_cestos` |
 
-A régua, sala a sala: 1, 2, 3, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10. A ordem dos tipos alterna espaço e lógica, para não repetir o fim
-do capítulo 1 (§91, item 1, ainda em aberto): espaço (1, 3, 8, 9, 16), escrever na grade (5, 6, 13), contas de peso (2, 12, 14), frases e lei
-(7, 10, 15, 17, 18). E o vocabulário inteiro do capítulo confere: `node tools/verify_c2_vocabulario.mjs` (seção 5).
+A régua, sala a sala: **2, 3, 4**, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10 (era 1, 2, 3, (R), 4, ...). A ordem dos tipos alterna espaço e lógica
+(§91, item 1, ainda em aberto): espaço (1, 3, 8, 9, 16), escrever na grade (5, 6, 13), contas de peso (2, 12, 14), frases e balança (7, 10, 15,
+17, 18). E o vocabulário inteiro do capítulo confere: `node tools/verify_c2_vocabulario.mjs` (seção 5).
+
+### 0.1 A curva (2ª rodada): a mesma régua, começando mais alto
+- **A escala é a mesma do §17**, com os mesmos números e as mesmas definições (1 = uma regra, a resposta à vista; 3 = duas regras juntas e é preciso
+  deduzir; 4 a 5 = três camadas, planejar antes de agir; ...; 8 a 10 = combinações de tudo). Ela continua valendo **por conjunto de ferramentas**
+  (§91): o 10 do capítulo 2 é o fim com Peso, Fogo e giz juntos, mais pesado que o Tribunal, que era o 10 só com o Fogo. Não criei uma régua nova
+  nem continuei os números do capítulo 1 (11, 12...): a tabela só define até 10, e a s1 de uma ferramenta nova ganharia um número que não descreve a
+  sala que o jogador vê.
+- **O que muda é onde ela começa.** O capítulo 1 passou três salas no 1 e no 2 (o Poço, o Vestíbulo, a Lousa) porque o jogador não sabia nada. Quem
+  sai do Tribunal já lê, já entende marcas, a lei da contagem e o Fogo. Uma sala de nível 1 («se puder ser vencida sem pensar, ainda é nível 1»)
+  não ensina mais nada a ele: só gasta o tempo dele. Por isso **nenhuma sala do capítulo 2 fica no 1**.
+- **Por que 2, e não mais, na s1.** A s1 é a 1ª vez que o dado pesa, e o jogador ainda está descobrindo o que o Peso faz (afunda? segura? passa por
+  cima da grade? volta?). Uma sala de nível 3 ou mais na 1ª vez faria um erro de ideia parecer erro de leitura da física. O 2 é exatamente «uma
+  regra e um detalhe não óbvio»: a regra no corredor, o detalhe (a corrente cruza) na sala. Daí a curva sobe um degrau por sala: **a s2 já pede
+  dedução (3)** e **a s3 já pede planejar (4)**. O trecho só de Peso termina no 4, aonde o capítulo 1 só chegava na sala 7 (A Chama Curta).
+- **Da s3 em diante só sobe** (§17): 4, 4, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 10. A s5 fica no 4 com a s3 porque é a 1ª sala que mistura as duas
+  ferramentas (a camada nova é a mistura, não a lógica). O meio e o fim não mudam de número: as salas novas (s7, s10) foram projetadas para caber
+  no lugar das antigas, no mesmo nível.
+- **Em termos do capítulo 1**, para comparar: a s1 tem o tamanho da Lousa (sala 3, nível 2), a s2 o do Fio de Fogo (nível 3), a s3 o da Chama Curta
+  (nível 4).
+
+### 0.2 Todo puzzle mistura o Peso e o Fogo (a conferência pedida pelo Pedro)
+A regra: o Fogo tem de ser parte da **dedução** (acender o braseiro do julgamento não conta), e, pelo mesmo critério, o Peso também (pôr o dado na
+placa do julgamento não conta). Ficha por ficha:
+
+| s | o que o Fogo decide | o que o Peso decide | a interação | veredito |
+|---|---|---|---|---|
+| 5 | quais cordas queimam (quais pedras caem em quais placas) | onde o dado é o último ponto | o fogo que queima a corda põe peso na placa | mistura |
+| 6 | onde está a única ignição | quais gangorras virar e qual não virar | o peso decide para onde o fogo corre; a que pende obriga a ordem | mistura |
+| 7 (antes) | quais três braseiros | nada: o dado na placa era o «enviar» | nenhuma | **trocada** (A Balança Acesa) |
+| 7 (agora) | quais três braseiros caem nos pratos | o lado do dado e o peso dele (2) | o fogo escolhe os pesos; o peso faz duas frases dizerem o mesmo | mistura |
+| 8 | qual corda queimar (ry, debaixo da laje; rx mata a sala) | quais pontes segurar e em que ordem | o fogo muda o peso de uma ponte de vez | mistura |
+| 9 | queimar o PEQUENO e não o GRANDE | o dado de dentro da gaiola leva para cima | o fogo tira o peso certo para o dado vencer | mistura |
+| 10 (antes) | quais três braseiros | nada: a placa era o «enviar» | nenhuma | **refeita** (a torção da s7) |
+| 10 (agora) | quais braseiros caem (quantos, a balança diz) | o lado do dado; o peso de cada braseiro se lê nele | a lisa (giz) dá um, a balança dá a forma, as frases e a lei o par | mistura |
+| 12 | acender a ordem e queimar a corda do pequeno da direita (sem ela não dá) | o lado do dado | o fogo põe o peso que faltava | mistura |
+| 13 | quais barras queimam (quais pedras caem) | onde o dado é o ponto | (como a s5, com o giz por cima) | mistura |
+| 14 | quais cordas queimar (em cima soma, embaixo tira) e acender o COLOCAR | o prato do dado | o fogo põe e tira peso nas duas vigas | mistura |
+| 15, 17, 18 | quais cestos caem (é a resposta) | o prato do dado (2 na conta) | o fogo escolhe os pesos, o dado fecha a soma | mistura |
+| 16 | onde estão as duas ignições | quais gangorras virar; segurar a que pende DEPOIS de acender | o peso fecha as saídas do fogo, com tempo | mistura |
+
+Os respiros, a Biblioteca e as áreas livres ficam como estão; os segredos que já misturam: a C7 (Peso + Fogo), a C8 (as três), o elevador da s9.
 
 ---
 
@@ -49,9 +95,9 @@ ele pesa em algum lugar, o Fogo não existe (é preciso o dado na mão para acen
 ### 1.2 As quatro máquinas (cada uma tem uma regra só, e ela não muda no capítulo)
 | máquina | onde | regra | o que se vê |
 |---|---|---|---|
-| **placa** | s1, s3, s5, s7, s8, s10, s13, C8, p21, p26 | afunda com **pedra ou o dado de Peso** parados nela; sobe quando saem. **Gente não afunda placa.** | a laje desce 7 cm; a corrente da coisa ligada a ela corre (`plateDown`/`plateUp`) |
-| **balança** (dois pratos num travessão com o eixo em cima) | s2, s12, s14, s15, s17, s18, o Museu | o lado mais pesado desce; **IGUAL assenta no meio** (é estável, volta ao meio); MAIS acende no prato que desce, MENOS no que sobe, IGUAL no fiel | o travessão balança e assenta (`scaleSettle`) |
-| **corrente na roda** (laje ou gaiola de um lado, cesto do outro) | s3, s8, s9, s15 (o mirante do Escrivão), C7 | o lado mais pesado desce; **IGUAL fica onde está** (a catraca da roda segura; a roda tem IGUAL talhado, que acende) | a corrente corre na roda, o peso bate no fundo (`weightDown`/`weightUp`, `chainRun`, `liftStart`/`liftStop`) |
+| **placa** | s1, s3, s5, s8, s13, C8, p21, p26 | afunda com **pedra ou o dado de Peso** parados nela; sobe quando saem. **Gente não afunda placa.** | a laje desce 7 cm; a corrente da coisa ligada a ela corre (`plateDown`/`plateUp`) |
+| **balança** (dois pratos num travessão com o eixo em cima) | s2, s7, s10, s12, s14, s15, s17, s18, o Museu | o lado mais pesado desce; **IGUAL assenta no meio** (é estável, volta ao meio); MAIS acende no prato que desce, MENOS no que sobe, IGUAL no fiel | o travessão balança e assenta (`scaleSettle`) |
+| **corrente na roda** (laje ou gaiola de um lado, cesto ou outra laje do outro) | s3 (a ponte B e o elevador na mesma roda), s8, s9, s15 (o mirante do Escrivão), C7 | o lado mais pesado desce; **IGUAL fica onde está** (a catraca da roda segura; a roda tem IGUAL talhado, que acende) | a corrente corre na roda, o peso bate no fundo (`weightDown`/`weightUp`, `chainRun`, `liftStart`/`liftStop`) |
 | **gangorra** (calha de pedra sobre um eixo) | s6, s16 | a ponta mais pesada desce e o óleo corre para ela; **vazia ou IGUAL, fica como está**; a que tem uma pedrinha presa numa ponta **pende** e volta quando o dado sai | a calha vira com um baque (`heavyDrag` curto) |
 
 A diferença entre a balança (IGUAL volta ao meio) e a corrente (IGUAL fica) é física de verdade e se ensina cedo, cada uma na sua sala, sem
@@ -74,12 +120,13 @@ punição: a balança na s2, a corrente na s3. Nenhuma sala mistura as duas leit
    mexe vai junto (é assim que se sobe e se desce). Resposta à pendência do narrador: **a folha p19 vale** (seção 3.5).
 2. **Nada de peso que não se lê.** Um peso escondido (o cesto fechado da s15 em diante) só existe com frases que o determinam; o verificador exige
    isso para todo peso de 1 a 9.
-3. **Nenhuma balança que mede de graça num julgamento.** Onde a Casa julga um conjunto (s7, s10, s14, s15, s17, s18), as peças ficam **travadas**
-   (pinos de ferro, a catraca) até o dado de Peso descansar: ele é o «enviar» (a regra `commit` da sala de teste). Balança solta, que responde na
-   hora, só nas salas que ensinam (s2, s12) e onde medir É o puzzle (o Museu). Motivo: a balança solta vira o oráculo que dispensa ler (medido na
+3. **Nenhuma balança que mede de graça num julgamento.** Onde a Casa julga um conjunto (a porta da s2, s7, s10, s14, s15, s17, s18), as peças ficam
+   **travadas** (pinos de ferro, a catraca) até o dado de Peso descansar: ele é o «enviar» (a regra `commit` da sala de teste), mas nunca SÓ o
+   enviar: o peso dele (2) e o prato onde ele pousa entram na conta (0.2). Balança solta, que responde na hora, só onde se ensina (a 1ª metade da
+   s2, s12) e onde medir É o puzzle (o Museu). Motivo: a balança solta vira o oráculo que dispensa ler (medido na
    s18: seção 2, ficha 18).
 4. **O erro mostra o porquê**, nunca só o «não»: a balança pende para o lado mais pesado antes do escuro (MAIS/MENOS acendem), o fogo que vaza se vê
-   correndo no chão, a laje que pende cai na frente do jogador, a Casa conta os boatos (s7, s10).
+   correndo no chão, a laje que pende cai na frente do jogador, a Casa conta os boatos (s7, s10, quando a balança ficou no meio).
 5. **O escuro é a punição** (§49): 2,5 s, e a Casa repõe (as pedras sobem, as cordas esfriam, os cestos voltam). Cair num poço: escuro e a volta à
    entrada da sala (`ctx.toEntrance`, como na Ponte de Frases). **Nada irreversível sai da sala**: o que queimou ou caiu volta quando ele sai.
 6. **Pedras penduradas sempre com corda e olhal à vista** (a regra do cenógrafo na Balança, §96): nada flutua, nada cai de lugar nenhum.
@@ -91,11 +138,13 @@ existe hoje, a não ser o que está marcado.
 |---|---|---|
 | `massas` | cada coisa pesável tem massa (PEQUENO 1, GRANDE 2, o dado 2 só com `ctx.die.face === 2` e `state === 'rest'`), nome talhado opcional, e onde está (prato, cesto, laje, placa, chão, poço) | não |
 | `Balanca` | travessão com dois pratos; alvo = sinal da diferença; assenta no meio no IGUAL; `travada` até o julgamento; acende MAIS/MENOS/IGUAL (rótulos `p.fire`) | só a mola da Balança do cap. 1 (`balanca.ts`) |
-| `Corrente` | laje/gaiola × cesto numa roda; desce o mais pesado, IGUAL fica (catraca); velocidade e batentes; **leva o jogador junto** (plataforma que se mexe: o `groundY` da sala passa a ler a altura da peça e o motor soma o deslocamento ao jogador parado nela) | `groundY` existe; carregar o jogador, não |
+| `Corrente` | laje/gaiola × cesto (ou duas plataformas) numa roda; desce o mais pesado, IGUAL fica (catraca); velocidade e batentes; **leva o jogador junto** (plataforma que se mexe: o `groundY` da sala passa a ler a altura da peça e o motor soma o deslocamento ao jogador parado nela; o dado parado nela vai junto). Na s3 já é o caminho principal (o elevador) | `groundY` existe; carregar o jogador, não |
 | `Gangorra` | calha de 2 estados; IGUAL fica, PENDE volta; muda o sentido da canaleta do `firegrid.ts` | as canaletas existem (`firegrid.ts`); virar, não |
 | `Placa` (generalizar a de `fire.ts`) | afunda com pedra **ou** o dado de Peso; `holdsDie` verdadeiro enquanto o dado está nela | existe para o dado (`onPlate`, `holdsDie`) |
 | `holdsDie` geral | o dado parado em QUALQUER lugar de peso (prato, cesto, laje, gangorra, placa) não volta sozinho para a mão (hoje volta em 1,8 s fora da placa: `restReturn` em `scene.ts`) | parcial |
 | `Corda` | o Fogo queima a corda (mira e ajuda de mira como na Balança, `fireAim`/`fireNear`); a pedra cai no prato, no cesto, no chão ou no poço | existe na Balança (`balanca.ts`) |
+| braseiro pendurado (s7, s10) | um braseirinho numa corda que passa pela boca dele: aceso (o alvo do Fogo é o braseiro), a corda queima quando a cena do dado queimando termina e ele cai no prato **ainda aceso**; conta como braseiro aceso para as frases e como massa (o tamanho) para a balança; no escuro do erro volta ao alto, apagado | não (a corda e o braseiro existem separados) |
+| grade com vão (s1) | a grade de ferro ligada a uma placa por corrente (a ligação configurável, para cruzar); a colisão do dado nas barras só até a trave: o arremesso passa por cima, as barras seguram | não |
 | `Funil` + frase COLOCAR | frase acendível com uma casa lisa; o giz escreve um número (o glifo desenhado na grade 3×3 da casa); acesa, caem N pequenos; N maior que o funil: não faz nada e o giz desbota (é boato) | a frase acendível existe (`burnline.ts`); a casa lisa lida pelo giz, não |
 | frase PEGAR PEDRA ▢ | a mesma casa lisa, mas o que se escreve é um NOME; acesa, a Casa ergue a pedra que tem esse nome (só se for exatamente uma) | não (a Lacuna guardada lia três pontos: `room2.ts`) |
 | leitura do glifo a giz | reconhecer, numa casa lisa, o glifo desenhado (pontos e linhas na grade 3×3), com folga de traço | parcial na reserva (A Lacuna antiga) |
@@ -116,51 +165,87 @@ Cada ficha: o que é, a forma, o que se lê, a **solução em passos** (pronta p
 o erro ensina, as palavras exigidas e onde foram ensinadas, e o que o cenógrafo precisa construir. As frases em glifos são propostas: o `narrador`
 revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da entrada, `HISTORIA.md` D1) estão no fim da seção, como sugestão.
 
-### s1 · A Placa · nível 1 · só Peso · `verify_c2_placa.mjs`
-- **A ideia.** A primeira coisa que o Peso faz no capítulo: segurar. Ensina as três regras de toda placa: só o dado de Peso afunda (o jogador não);
-  ela só fica embaixo enquanto o dado está nela; o dado que fica para trás segura a porta e volta para a mão na sala seguinte.
-- **A forma.** Sala curta e baixa, a primeira com a cara do capítulo (pilar quadrado, viga reta, pedra molhada). A porta é uma **grade de ferro**
-  ligada à placa por uma corrente que sobe pela parede, passa por uma roda e desce até o contrapeso da grade, num nicho à vista.
-- **O que se lê.** Sobre o arco, «PLACA ABRIR PORTA CONFIRMADO»: PLACA acende quando a placa afunda, ABRIR quando a grade sobe, PORTA quando ela chega
-  em cima.
-- **Solução.** 1) Trocar para o Peso (face 2). 2) Posicionar o dado na placa: ela afunda e a grade sobe. 3) Atravessar sem recolher o dado (ele
-  volta para a mão na sala seguinte).
-- **Dedução?** Nível 1: uma regra, a resposta à vista. Quem pisa na placa primeiro (quase todos) vê que nada acontece; o dado de Fogo nela dá
-  «Leve demais». Recolher com o jogador do outro lado não acontece (o dado volta sozinho na sala seguinte); recolher antes de passar mostra a grade
-  descendo.
-- **Testar à força.** Não há o que testar. Sem punição.
-- **Palavras exigidas.** Nenhuma (PLACA, ABRIR, PORTA acendem pelo efeito).
-- **Cenógrafo.** A corrente da placa à grade inteira à vista (é ela que diz «segura»); o contrapeso da grade num nicho iluminado; a placa no chão
-  na frente da grade, a 2 m dela (o jogador vê a grade subir de onde pôs o dado).
+### s1 · A Placa · nível 2 · Peso · `verify_c2_placa.mjs` (2ª rodada: regra e torção)
+- **A ideia.** A primeira coisa que o Peso faz no capítulo: segurar. Agora em duas partes, como uma fileira dentro da sala. O corredor ensina as
+  regras de toda placa (só o dado de Peso afunda; o jogador não; ela só fica embaixo enquanto o dado está nela); a sala acrescenta um detalhe não
+  óbvio: a corrente de cada placa **cruza** e levanta a grade do OUTRO lado.
+- **A forma.** *Regra:* o corredor de entrada, curto e baixo, o primeiro lugar com a cara do capítulo (pilar quadrado, viga reta, pedra molhada): uma
+  placa a 2 m de uma grade de ferro; a corrente sobe pela parede, passa por uma roda e desce até o contrapeso da grade, num nicho à vista. *Torção:*
+  a sala, com duas grades em fila (G1 e G2) e duas placas: pE antes de G1, pM entre as duas. As duas correntes sobem, **cruzam numa viga** por cima
+  do vão (de frente para quem entra) e descem cada uma até o contrapeso da grade do outro lado: pE levanta G2, pM levanta G1. As grades não chegam
+  ao arco: um **vão de ~50 cm em cima** deixa passar o dado arremessado (as barras não deixam).
+- **O que se lê.** Sobre o arco do corredor e o da porta, «PLACA ABRIR PORTA CONFIRMADO»: PLACA acende quando a placa afunda, ABRIR quando a grade sobe,
+  PORTA quando ela chega em cima.
+- **Solução.** *Corredor:* 1) Trocar para o Peso (face 2). 2) O dado na placa: a grade sobe. 3) Atravessar e recolher o dado do outro lado (a grade
+  desce atrás: é o que ensina que o Peso SEGURA). *Sala:* 4) Da entrada, arremessar o dado por cima de G1 na placa do meio (pM): G1 sobe. 5) Entrar.
+  6) Recolher (G1 desce atrás). 7) Arremessar o dado de volta, por cima de G1, na placa da entrada (pE): G2 sobe. 8) Sair sem recolher (o dado volta
+  para a mão na sala seguinte).
+- **Dedução?** Nível 2: uma regra e um detalhe não óbvio. O óbvio (o dado na placa mais perto, pE) levanta a grade do FUNDO, atrás de G1 fechada: o
+  jogador vê qual grade subiu e segue a corrente com os olhos. O verificador prova que, com as correntes retas, a sala seria o corredor de novo, e
+  que sem o vão em cima não haveria saída (arremessar por cima é parte da sala).
+- **Testar à força.** Duas placas: acha-se em 2 ou 3 lances. Sem punição, e ninguém fica preso (os 7 estados alcançáveis levam à saída).
+- **O erro ensina.** A grade que sobe é a do fundo: o efeito aponta a corrente. Pisar na placa: nada. O dado de Fogo nela: «Leve demais».
+- **Palavras.** Nenhuma exigida (PLACA, ABRIR, PORTA acendem pelo efeito).
+- **Cenógrafo.** O cruzamento das correntes legível da entrada (as duas rodas à vista, uma corrente passando por cima da outra); o vão em cima das
+  grades evidente (a grade termina numa trave, e o arco fica vazio acima dela); pM a ~2 m de G1, à vista pelas barras.
+- **[motor]** A colisão do dado na grade só até a trave (o arremesso passa por cima; as barras seguram); o recolher voa pelo vão; a frase que acende
+  palavra por palavra com o efeito.
 
-### s2 · Os Quatro Pratos · nível 2 · só Peso · `verify_c2_pratos.mjs`
-- **A ideia.** Quanto o dado pesa: como um GRANDE (ou dois PEQUENOS). Ensina a balança (IGUAL volta ao meio) e MAIS/MENOS.
-- **A forma.** Quatro balancinhas em fila. No prato da esquerda de cada uma, pedras presas: A um pequeno, B dois pequenos, C um grande, D um grande e
-  um pequeno. O da direita, vazio, com o encaixe do dado. Plaquinhas nos pratos: MAIS acende no que desce, MENOS no que sobe; IGUAL no poste.
-- **O que se lê.** A porta: «IGUAL DOIS PEQUENO CONFIRMADO».
-- **Solução.** Pôr o dado de Peso no prato vazio da balança **B** (dois pequenos): fica no meio, IGUAL acende no poste e DOIS e PEQUENO na porta.
-- **Dedução?** Nível 2: dá para vencer tentando (8 lugares). A armadilha: a balança C (um grande) também fica no meio com o dado; acende IGUAL, mas
-  DOIS e PEQUENO ficam apagados: o erro mostra qual palavra não é verdade.
-- **Testar à força.** 8 lugares, média 4,5; sem punição.
-- **Palavras.** IGUAL, DOIS, PEQUENO: acendem pelo efeito na própria sala (e IGUAL veio do altar do Tribunal).
-- **Cenógrafo.** As quatro em fila na mesma altura, legíveis de uma vez; as pedras com o tamanho bem diferente (o grande é o dobro do pequeno);
-  MAIS e MENOS nos pratos grandes o bastante para ler a 4 m.
+### s2 · Os Quatro Pratos · nível 3 · Peso · `verify_c2_pratos.mjs` (2ª rodada: regra e torção)
+- **A ideia.** Quanto o dado pesa e, na porta, que ele pesa **junto com o que já está no prato**. Ensina a balança (IGUAL volta ao meio), MAIS e
+  MENOS, e o julgamento pelo dado (as peças travadas até o dado descansar: a regra 1.4 item 3 de todo o capítulo, aprendida aqui sem frase nenhuma).
+- **A forma.** *A 1ª metade* (regra; a balança SOLTA, sem punição): quatro balancinhas em fila, com pedras presas no prato da esquerda (A um pequeno,
+  B dois pequenos, C um grande, D um grande e um pequeno) e o prato da direita vazio, com o encaixe do dado; a grade do meio da sala com «IGUAL DOIS
+  PEQUENO CONFIRMADO». *A 2ª metade* (torção; a porta, as balanças TRAVADAS por pinos de ferro): quatro balanças, e agora o prato do encaixe também
+  tem pedra presa.
 
-### s3 · O Contrapeso · nível 3 · só Peso · `verify_c2_contrapeso.mjs`
-- **A ideia.** A corrente na roda: IGUAL fica onde o dado deixou; o mais leve não segura o mais pesado. Duas regras juntas e a ordem se deduz.
-- **A forma.** Dois poços cortam a sala: entre a ENTRADA e a ILHA, o poço A; entre a ILHA e o PATAMAR da porta, o poço B. Sobre cada poço, uma
-  laje numa corrente que passa por uma roda no teto e desce até um cesto. Laje A: um GRANDE; cesto A: dois PEQUENOS (IGUAL). Laje B: um GRANDE;
-  cesto B: um PEQUENO (pende). As duas lajes começam no fundo. O cesto B fica num nicho que **só se vê da entrada** (a corrente dele passa por cima
-  do poço A). A porta, no patamar, com a placa («PLACA ABRIR PORTA CONFIRMADO»).
-- **Solução.** 1) Da entrada, o dado de Peso no cesto A: a laje A sobe. 2) Recolher: ela fica (IGUAL; o IGUAL da roda A acende). 3) Ainda da
-  entrada, o dado no cesto B: a laje B sobe. 4) Atravessar A e B. 5) Recolher (a laje B cai atrás). 6) O dado na placa: a porta abre.
-- **Dedução?** As pedras estão à vista: 2 contra 2 e 2 contra 1. Sem notar o IGUAL do A, o jogador fica preso no «um de cada vez» (o verificador
-  prova que, sem o IGUAL, não há saída; e que o nicho só visível da entrada é parte da pista).
-- **Testar à força.** 18 estados; testar custa pouco, mas quem faz o B primeiro vê, ao tirar o dado para fazer o A, a laje B cair (o pequeno não
-  segura o grande): o erro mostra o porquê.
-- **Palavras.** Nenhuma nova (IGUAL na roda pelo efeito).
-- **Cenógrafo.** Poços fundos (cair é escuro e volta à entrada); cada cesto com as pedras visíveis por cima (cesto aberto); a corrente do B
-  atravessando por cima do poço A até o nicho; a **escadinha de serviço** em cada poço (seção 3.5, folha p19).
+  | balança | esquerda | direita (o encaixe) | com o dado na direita |
+  |---|---|---|---|
+  | W | três pequenos | vazio | o dado sobe (2 contra 3) |
+  | **X** | três pequenos | um pequeno preso | **no meio, com três pequenos do outro lado** |
+  | Y | um grande e um pequeno | um pequeno preso | no meio, mas sem três pequenos (só IGUAL acende) |
+  | Z | três pequenos | um grande preso | o dado desce (4 contra 3) |
+- **O que se lê.** A grade do meio: «IGUAL DOIS PEQUENO CONFIRMADO». A porta: «IGUAL TRÊS PEQUENO CONFIRMADO». MAIS e MENOS nos pratos, IGUAL nos postes.
+- **Solução.** 1) O dado de Peso no prato vazio da balança **B**: fica no meio e a grade do meio sobe. 2) Passar e recolher. 3) O dado no prato da
+  direita da balança **X**, onde já há um pequeno preso: o dado e o pequeno pesam como três pequenos. Os pinos saem, a balança assenta, a porta abre.
+- **Dedução?** Nível 3: duas regras juntas (o dado pesa 2, aprendido na 1ª metade; o que já está no prato pesa junto) e deduzir antes de pôr. As três
+  balanças erradas são o espelho de três erros de ideia: W é «o dado pesa 3» (ou «onde estão os três pequenos»), Z é «o dado pesa 1», Y é «basta ficar
+  no meio». Quem não conta a pedra presa junto com o dado não acha lugar nenhum. A armadilha da 1ª metade fica: na C (um grande) o dado também
+  fica no meio, mas DOIS e PEQUENO não acendem.
+- **Testar à força.** Na porta, 8 lugares, ~4,5 tentativas de ~10 s (o veredito, o escuro de 2,5 s, os pinos voltando); só nos 4 pratos de encaixe,
+  2,5 na média. Barato de propósito (é a 2ª sala da ferramenta), mas cada erro apaga a luz.
+- **O erro ensina.** Os pinos saem e a balança mostra o lado (MAIS no prato que desce, MENOS no que sobe), ou fica no meio só com o IGUAL aceso: o
+  jogador vê qual palavra não é verdade. Depois o escuro (§49) e os pinos voltam.
+- **Palavras.** IGUAL, DOIS, TRÊS, PEQUENO (pelo efeito na sala; os números do cap. 1), CONFIRMADO (cap. 1).
+- **Cenógrafo.** As duas metades separadas pela grade do meio; a pedra presa no prato do encaixe tão visível quanto as da esquerda (presa com uma
+  cinta de ferro); os pinos de ferro da 2ª metade à vista (é o que diz «esta balança espera»); as pedras com o tamanho bem diferente (o grande é o
+  dobro do pequeno); MAIS e MENOS legíveis a 4 m.
+
+### s3 · O Contrapeso · nível 4 · Peso · `verify_c2_contrapeso.mjs` (2ª rodada: o elevador)
+- **A ideia.** A corrente na roda, nos dois sentidos: o IGUAL fica onde o dado deixou; o que pende volta. E o que se faz com isso: **subir**. A Casa
+  não pesa gente, mas leva quem está em cima.
+- **A forma.** ENTRADA (alta) · poço A · ILHA · poço B · o PÉ DO POÇO do elevador, e acima dele o PATAMAR da porta.
+  - Corrente A: a laje A (um GRANDE) × o cesto A (dois PEQUENOS): IGUAL.
+  - Corrente B: a laje B (um GRANDE) e o **ELEVADOR** (uma plataforma com um PEQUENO preso no piso) **na mesma roda**. Sozinhos, a laje B pesa mais:
+    ela está no fundo do poço B, e o elevador lá em cima, rente ao patamar.
+  - O elevador lá em cima só se alcança com o dado **da ENTRADA** (da ilha, a borda do patamar o tapa); o cesto A, da entrada e da ilha. Do pé do
+    poço, uma escadinha de serviço volta à entrada. A porta, no patamar, com a placa («PLACA ABRIR PORTA CONFIRMADO»).
+- **Solução.** 1) Da entrada, o dado no cesto A: a laje A sobe. 2) Recolher: ela fica (o IGUAL da roda acende). 3) Ainda da entrada, arremessar o
+  dado no elevador lá em cima: 1 + 2 contra 2, ele desce até o pé do poço e a laje B sobe. 4) Atravessar A e B. 5) Subir no elevador, onde está o
+  dado. 6) **Recolher o dado**: o elevador sobe com o jogador até o patamar (e a laje B cai atrás). 7) O dado na placa.
+- **Dedução?** Nível 4: planejar antes de agir. O dado tem de estar no elevador ANTES de atravessar (só a entrada o alcança), e para isso a laje A
+  tem de ficar em cima sozinha (o IGUAL). E o gesto que surpreende: recolher, dentro do elevador, é o que leva para cima. O verificador prova que
+  tirar qualquer peça deixa a sala sem saída: sem o IGUAL do A; sem a carona; se a Casa pesasse gente (o elevador com ele em cima nunca subiria). E
+  que, se o elevador se alcançasse da ilha, o IGUAL não faria falta: o lugar de onde se vê o elevador é parte da pista.
+- **Testar à força.** 22 estados; sem punição. O erro mais natural (recolher do chão do pé do poço, para levar o dado à placa) manda o elevador para
+  cima VAZIO e a ponte B para o fundo: o jogador vê o que o dado segurava. A escadinha de serviço volta à entrada, e de lá o dado alcança o elevador
+  de novo (os 22 estados ainda levam à porta). Quem empurra a laje A para o fundo estando na ilha a levanta de novo pelo cesto. Cair num poço: o
+  escuro e a volta à entrada (1.4 item 5).
+- **Palavras.** Nenhuma nova (IGUAL na roda, pelo efeito).
+- **Cenógrafo.** Os dois lados da roda B legíveis juntos da entrada (a laje B no fundo e o elevador em cima, na mesma corrente); o elevador lá em
+  cima visível da entrada e tapado da ilha; o cesto A aberto, com as pedras por cima; o pé do poço com a escadinha de serviço; poços fundos; a
+  escadinha da p19 no poço A (3.5).
+- **[motor]** A plataforma que leva o jogador e o dado em cima dela (1.5, `Corrente`): é a 1ª sala que precisa dela no caminho principal.
 
 ### s4 · A Casa das Máquinas · respiro 1 · área livre
 - **O que é.** A sala-quadro do cenógrafo (`rooms/cap2estilo.ts`: o patamar alto com parapeito, a rampa de carga, os pilares grossos, a roda e o
@@ -201,17 +286,36 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Palavras.** ACENDER, UM (cap. 1); IGUAL (rótulo no eixo).
 - **Cenógrafo.** Gangorra legível de longe: a calha inclinada, com a ponta baixa escura de óleo; a pedrinha presa da que pende bem visível.
 
-### s7 · A Placa que Julga · nível 5 · Fogo + Peso · `verify_c2_placa_julga.mjs`
-- **A ideia.** A regra `commit` da sala de teste, sem o giz: o Fogo monta o conjunto, o Peso na placa manda a Casa julgar.
-- **O que se lê.** Seis braseiros: UM a CINCO no pedestal e um GRANDE sem número. Porta: «ACENDER TRÊS BRASEIRO PLACA CONFIRMADO». Confirmada:
-  «ACENDER GRANDE». Boatos: «DOIS E GRANDE» · «ACENDER TRÊS» · «DOIS E TRÊS» · «UM E DOIS». Lei: «DOIS BOATO IGUAL VERDADE».
-- **Solução.** Acender **UM, DOIS e o GRANDE** e pôr o dado de Peso na placa.
-- **Dedução.** O GRANDE está aceso (confirmada). Sem o DOIS, no máximo um boato é verdade: a lei descarta; com o DOIS: com o TRÊS seriam três
-  verdadeiros, com o UM dois (a resposta), com o QUATRO ou o CINCO um só.
-- **Testar à força.** 20 conjuntos; cada erro ~15 s. **O erro mostra a conta:** os boatos que eram verdade para aquele conjunto acendem um por um e
-  o DOIS da lei pulsa (é o efeito que ensina E e a lei; não diz a resposta).
-- **Palavras.** E (figura na s4, efeito aqui), as do Tribunal (cap. 1), PLACA (s1).
-- **Segredo:** a folha **p21** (3.5).
+### s7 · A Balança Acesa · nível 5 · Peso + Fogo · `verify_c2_balanca_acesa.mjs` (nova; substitui «A Placa que Julga»)
+- **Por que mudou.** Na Placa que Julga o Peso só apertava o «enviar» (o dado na placa): o Fogo fazia a dedução sozinho e o Peso era enfeite. Aqui o
+  fogo escolhe os pesos e o peso fecha a conta, e a sala continua ensinando o E e a lei.
+- **A ideia.** Braseirinhos de ferro pendurados sobre os pratos de uma balança: aceso, o fogo come a corda e o braseiro **cai no prato**, ainda aceso.
+  O que se acende é o que pesa. O dado de Peso entra na conta (2) e é ele que manda a Casa pesar.
+- **A forma.** Uma balança grande, travada por pinos de ferro, com bacias de areia nos pratos. Sobre o prato da esquerda, três braseirinhos PEQUENOS,
+  UM, DOIS e TRÊS (o número no aro); sobre o da direita, dois pequenos, QUATRO e CINCO, e um GRANDE sem número (o aro só tem o glifo GRANDE). Cada um
+  pendurado numa corda que passa pela boca dele, à vista até a viga.
+- **O que se lê.** A porta: «ACENDER TRÊS BRASEIRO» e, no fiel da balança, «IGUAL CONFIRMADO». Numa moldura ao lado: os boatos «ACENDER UM» · «UM E
+  GRANDE» · «TRÊS E QUATRO» · «TRÊS E GRANDE» e a lei «UM BOATO IGUAL VERDADE» (a da Lei Pequena).
+- **Solução.** Acender **TRÊS, CINCO e o GRANDE** (caem nos pratos) e pôr o dado de Peso no prato da **ESQUERDA**: 1 + 2 = 1 + 2.
+- **Dedução.** (1) *A balança:* três caem e o dado (2) entra; o único jeito de ficar no meio é o GRANDE cair, mais um de cada lado, com o dado na
+  esquerda (seis jeitos). (2) Com o GRANDE caído, «ACENDER UM» e «UM E GRANDE» dizem a mesma coisa (como os dois boatos do Tribunal): a lei (um só)
+  derruba as duas, o UM fica apagado. (3) «TRÊS E GRANDE» passa a dizer «o TRÊS caiu»: sem o TRÊS (só o DOIS à esquerda) nenhum boato seria
+  verdade; com o TRÊS, ela é a verdadeira, e «TRÊS E QUATRO» tem de mentir: o CINCO. **É o peso que faz duas frases dizerem o mesmo**: a interação
+  está dentro da dedução, não ao lado dela.
+- **Armadilhas.** Sem a balança (só as frases): 9 conjuntos. «Boato é mentira» deixa 2; «boato é verdade», contradição. O dado pesando 1 ou 3, ou o
+  GRANDE contando 1: outras respostas ou nenhuma (as regras do Peso entram na conta).
+- **Testar à força.** 40 combinações; ao acaso, ~20 tentativas de ~22 s (~7 min). Quem entende só a balança e testa os seis que ficam no meio: 3,5 na
+  média, 6 no pior caso (~2 min), e na ordem de quem testa sem ler (UM, DOIS, TRÊS com o QUATRO, depois com o CINCO) a resposta é a última. Quem lê
+  tudo: 1. Chutar a última parte é possível, mas não é só sorte: a balança tem de ter sido entendida para chegar a seis.
+- **O erro ensina.** Se a balança não fica no meio, os pinos saem e ela pende (MAIS e MENOS nos pratos): o erro é de peso. Se fica no meio, a Casa
+  conta: os boatos verdadeiros daquele conjunto acendem um por um e o UM da lei pulsa (o efeito que ensina o E e a lei; não diz a resposta). Depois o
+  escuro; no escuro a Casa repõe (os braseiros voltam ao alto, apagados, nas cordas refeitas).
+- **Palavras.** E (figura na s4, efeito aqui), ACENDER, TRÊS, BRASEIRO, UM, QUATRO, GRANDE (rótulo no aro), BOATO, IGUAL, VERDADE, CONFIRMADO.
+- **Cenógrafo.** Os seis braseiros legíveis de onde se lê a moldura (o número no aro; o GRANDE visivelmente o dobro); a corda passando pela boca do
+  braseiro (é o que diz «aceso, cai»); a balança de frente para a porta; o furo de luz longe dela (3.3).
+- **[motor]** O braseiro pendurado (1.5, `Corda`): acender queima a corda quando a cena do dado queimando termina; o braseiro cai no prato e continua
+  aceso; a balança travada até o dado; a contagem dos boatos no erro; a reposição no escuro.
+- **Segredo:** a folha **p21** (3.5), num canto longe da balança.
 
 ### s8 · As Pontes Levadiças · nível 6 · Fogo + Peso · `verify_c2_levadicas.mjs`
 - **A ideia.** A s3 com três poços e o Fogo. Algumas pedras pendem de uma corda (debaixo da laje ou dentro do cesto): queimada, cai no poço e aquele
@@ -245,20 +349,30 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Cenógrafo.** A gaiola, a roda e o cesto (o cesto a ~3 m, à vista e ao alcance do arremesso pela grade do teto da gaiola com ela embaixo); o
   2º andar acessível só pelo elevador (as escadas seguem desabadas, como no cap. 1); a mesa do escritório **sem o toco de giz** depois da cena.
 
-### s10 · O Arquivo Alto · nível 6 · Fogo + Peso + giz · `verify_c2_arquivo.mjs`
-- **A ideia.** A 1ª sala com o giz, e o giz que LÊ (esfregar uma tábua lisa mostra a frase). Seis braseiros: UM a CINCO e um GRANDE sem número; o
-  **QUATRO é o menor da sala** (o PEQUENO: dois nomes para o mesmo braseiro, como no Tribunal).
-- **O que se lê.** Porta: «ACENDER TRÊS BRASEIRO PLACA CONFIRMADO». Confirmada, numa tábua LISA (só aparece esfregando o giz): «ACENDER QUATRO».
-  Boatos: «UM E GRANDE» · «QUATRO E GRANDE» · «UM E PEQUENO» · «TRÊS E GRANDE». Lei: «DOIS BOATO IGUAL VERDADE».
-- **Solução.** 1) Esfregar o giz na tábua lisa: «ACENDER QUATRO». 2) Acender **TRÊS, QUATRO e o GRANDE**. 3) O dado de Peso na placa.
-- **Dedução.** Sem o GRANDE, no máximo um boato é verdade: o GRANDE está aceso. Com o QUATRO e o GRANDE, o terceiro: UM daria três verdadeiros
-  («UM E GRANDE», «QUATRO E GRANDE», «UM E PEQUENO»), TRÊS dá dois, DOIS ou CINCO dariam um.
-- **Armadilhas.** Sem esfregar a lisa sobram 2 conjuntos (o giz é necessário). Ler PEQUENO pelo desenho (o ponto do meio) como UM não fecha numa
-  resposta errada: deixa em dúvida.
-- **Testar à força.** 20 conjuntos; cada erro ~15 s e a conta dos boatos daquele conjunto (como na s7).
-- **A história** (`textos.md` §3): as tábuas da linha 1 com CONFIRMADO, a tábua mais velha (o achado de CRIME), a vaga vazia (folha p23). **As
-  frases do puzzle ficam em tábuas de outra forma** (molduras talhadas perto dos braseiros), longe das estantes: a tábua de história nunca é pista.
-- **Cenógrafo.** O QUATRO visivelmente o menor dos seis; a tábua lisa reconhecível como lisa (a moldura sem nada dentro).
+### s10 · O Arquivo Alto · nível 6 · Peso + Fogo + giz · `verify_c2_arquivo.mjs` (2ª rodada: a torção da Balança Acesa)
+- **Por que mudou.** O mesmo problema da s7 antiga: o Peso só julgava. Agora é a torção da s7 (fileira regra → torção), na 1ª sala com o giz, o giz
+  que LÊ (esfregar uma tábua lisa mostra a frase).
+- **A ideia.** A máquina da s7 com quatro mudanças: (1) os tamanhos se misturam (o peso de cada braseiro se lê nele); (2) a porta **não diz quantos**
+  (quantos caem sai da conta); (3) a confirmada está numa tábua **LISA**; (4) o dado vai no **outro** prato (o hábito da s7 não serve).
+- **A forma.** A balança travada, com os braseiros pendurados: sobre a esquerda, UM (GRANDE), DOIS (GRANDE) e TRÊS (PEQUENO); sobre a direita, QUATRO
+  e CINCO (PEQUENOS). As frases em molduras talhadas perto da balança, longe das estantes (a tábua de história nunca é pista).
+- **O que se lê.** A porta: só «IGUAL CONFIRMADO», no fiel. A confirmada, LISA: «ACENDER TRÊS». Boatos: «ACENDER UM» · «UM E QUATRO» · «DOIS E TRÊS» ·
+  «TRÊS E QUATRO». Lei: «DOIS BOATO IGUAL VERDADE» (a do Tribunal).
+- **Solução.** 1) Esfregar o giz na tábua lisa: «ACENDER TRÊS». 2) Acender **DOIS, TRÊS e QUATRO**. 3) O dado de Peso no prato da **DIREITA**: 2 + 1
+  = 1 + 2.
+- **Dedução.** (1) O TRÊS cai (a lisa). (2) A balança, com o TRÊS caído: um GRANDE da esquerda (UM ou DOIS), um pequeno da direita (QUATRO ou CINCO) e
+  o dado na direita; três caem, embora a porta não diga. (3) Com o TRÊS caído, «DOIS E TRÊS» diz «o DOIS caiu» e «TRÊS E QUATRO» diz «o QUATRO caiu».
+  Com o UM seriam três verdadeiros (com o QUATRO) ou um (com o CINCO); com o DOIS e o QUATRO, dois: a lei.
+- **Armadilhas.** Sem esfregar a lisa sobram 2 respostas (o giz é necessário). Sem a balança, 4 conjuntos. O número como peso (o TRÊS pesaria 3, a
+  armadilha da Balança do cap. 1): contradição. O dado na esquerda (o hábito da s7): com o TRÊS caído, nada fica no meio. Os hábitos «boato é
+  mentira» e «boato é verdade»: contradição.
+- **Testar à força.** 62 combinações; ao acaso, ~31 tentativas de ~22 s (mais de 11 min). Quem entende só a balança: 8 que ficam no meio (4,5 na
+  média); com a lisa lida, 4. Quem lê tudo: 1. O erro mostra a conta, como na s7.
+- **A história** (`textos.md` §3): as tábuas da linha 1 com CONFIRMADO, a tábua mais velha (o achado de CRIME), a vaga vazia (folha p23). As frases
+  do puzzle ficam em molduras de outra forma, perto da balança: a tábua de história nunca é pista.
+- **Cenógrafo.** Os tamanhos legíveis lado a lado (o GRANDE o dobro do PEQUENO, como na s7); a tábua lisa reconhecível como lisa (a moldura sem nada
+  dentro); a balança longe das estantes.
+- **[motor]** A mesma máquina da s7; o `rub` da tábua lisa (existe em `fire.ts`).
 
 ### s11 · O Mirante dos Pesos · respiro 2 · área livre
 - **O que é.** Uma galeria alta que dá para o **salão de pesos** lá embaixo, por onde passam as salas 12 a 16 (de cima se veem as portas delas; uma
@@ -459,7 +573,7 @@ Vestíbulo do cap. 1 mexeria na arte e na planta de uma sala pronta, e a máquin
 ### 3.3 Os furos de luz da face 4 (4)
 Quatro furos redondos, um por sala, nas salas **s4, s7, s11 e s14**. **Pedido para a planta [cenógrafo]:** no mapa do caderno do capítulo 2, as
 quatro têm de cair nos **quatro cantos de um quadrado** (a face 4), de preferência em volta da Biblioteca. Nenhum ilumina coisa de puzzle (na s7,
-longe dos braseiros e da placa; na s14, longe do móbile). Fora da conta: a s16 (o segredo pede o escuro inteiro) e a s18. Os «furos estreitos» de
+longe da balança e dos braseiros; na s14, longe do móbile). Fora da conta: a s16 (o segredo pede o escuro inteiro) e a s18. Os «furos estreitos» de
 `peso.ts` (`narrowHole`) contam como furo redondo: só essas quatro salas os usam.
 
 ### 3.4 O Museu que pesa nomes (s9, térreo, opcional) · `verify_c2_elevador.mjs`
@@ -478,7 +592,7 @@ longe dos braseiros e da placa; na s14, longe do móbile). Fora da conta: a s16 
 | id | onde | camada | a anomalia e o gesto |
 |---|---|---|---|
 | **p19** | s3, fundo do poço A | 1 a 2 | do alto, o reflexo de uma luz na água do fundo, embaixo da borda da entrada. Com a laje A em cima (o IGUAL), o jogador **pisa nela** (nada acontece: a Casa não pesa gente) e posiciona o dado aos pés: ela desce com ele até o fundo. Lá, o nicho com a folha («Pisei numa placa e nada. Pus o dado e ela desceu.») e uma escadinha de serviço que sobe até uma grade na parede da entrada, que só abre por dentro. O poço B também tem escadinha (ninguém fica preso), sem nicho. Verificado em `verify_c2_contrapeso.mjs`. |
-| **p21** | s7, num canto | 1 | duas placas lado a lado embaixo de um nicho fechado; numa delas, um **dado de pedra**, frio, sem rosto, afundando-a; a outra vazia. O dado de Peso na placa vazia, **do lado do de pedra**: o nicho abre (as duas placas juntas). As duas são menores que a placa do julgamento e ficam longe dela **[cenógrafo]**, para ninguém confundir. «Pus o meu do lado. Ficou quieto muito tempo.» Ensina, de graça, que duas placas juntas pedem dois pesos (semente para o Eco do cap. 3). |
+| **p21** | s7, num canto | 1 | duas placas lado a lado embaixo de um nicho fechado; numa delas, um **dado de pedra**, frio, sem rosto, afundando-a; a outra vazia. O dado de Peso na placa vazia, **do lado do de pedra**: o nicho abre (as duas placas juntas). As duas são as únicas placas da sala e ficam num canto longe da balança **[cenógrafo]**, para ninguém confundir. «Pus o meu do lado. Ficou quieto muito tempo.» Ensina, de graça, que duas placas juntas pedem dois pesos (semente para o Eco do cap. 3). |
 | **p22** | s9, o Museu | 1 | 3.4. |
 | **p23** | s10, a vaga vazia de uma estante | 1 | uma ala do Arquivo escura demais para ver, com um **soquete frio** na ponta da estante (a gramática do cap. 1: soquete frio = acendível, a Casa não anuncia). Aceso, a ala clareia e mostra a única vaga vazia entre as tábuas, com a folha nela. |
 | **p25** | s12, num canto | 1 (depois de resolver a sala) | uma frase talhada pequena, «PEGAR PEDRA ▢ CONFIRMADO», com a casa lisa manchada de um giz velho apagado (o nome que sumiu). Num nicho com grade, uma pedra pequena sozinha, com UM talhado, sobre uma placa. Escrever UM (ou PEQUENO: é a única) e acender: a Casa ergue a pedra, a placa sobe e a grade abre. |
@@ -534,9 +648,10 @@ prevista, e longe da borda dele de propósito), a cena da s15 (1, prevista). Nen
 
 ## 5. Os verificadores (rodados nesta rodada)
 
-**Novos:** `verify_c2_placa` (s1), `verify_c2_movel` (s14), `verify_c2_cestos` (s15, s17, s18), `verify_c2_fio_pesado` (s16),
-`verify_c2_constelacoes` (C7, C8), `verify_c2_vocabulario` (o ensino da língua do capítulo inteiro, lendo o capítulo 1 do `verify_vocabulario.mjs`).
-**Ampliado:** `verify_c2_contrapeso` (o segredo da p19). **Os outros nove** da rodada anterior não mudaram.
+**2ª rodada (29/11).** **Refeitos:** `verify_c2_placa` (s1: o corredor e as correntes cruzadas), `verify_c2_pratos` (s2: a regra solta e a porta
+travada), `verify_c2_contrapeso` (s3: o elevador na roda da ponte B, e a p19 de antes), `verify_c2_arquivo` (s10: a torção da Balança Acesa).
+**Novo:** `verify_c2_balanca_acesa` (s7). **Saiu:** `verify_c2_placa_julga` (a s7 antiga). **Ajustado:** `verify_c2_vocabulario` (o que a s2, a s7
+e a s10 exigem agora). Os outros dez não mudaram (no `verify_c2_movel`, só um comentário que citava a s7 antiga).
 
 Resultado (`for f in tools/verify_*.mjs; do node $f; done`): **todos os 38 terminam em OK** (os 16 do capítulo 2 e os 22 de antes, inclusive o
 `verify_i18n` e o `verify_vocabulario`). Nenhum arquivo do jogo foi tocado.
@@ -544,10 +659,14 @@ Resultado (`for f in tools/verify_*.mjs; do node $f; done`): **todos os 38 termi
 Os números que importam, de cada verificador:
 | sala | combinações | testar à força | quem lê |
 |---|---|---|---|
+| s1 | 2 placas | 2 a 3 lances, sem punição; ninguém fica preso | 1 |
+| s2 porta | 8 lugares | ~4,5 tentativas de ~10 s, cada erro com escuro | 1 |
+| s3 | 22 estados | sem punição; sem ler as correntes, preso no «um de cada vez» | 1 |
 | s5 porta | 150 | mais de 10 min ao acaso | 1 |
 | s6 | 72 | escuro + revirar a cada erro | 1 |
-| s7, s10 | 20 conjuntos | ~15 s cada, e o erro mostra a conta | 1 |
+| s7 | 40 | ~7 min ao acaso; só pela balança, 6 (3,5 na média) | 1 |
 | s8 | 38 estados mortos com rx | queimar a corda errada mata a sala | 1 |
+| s10 | 62 | mais de 11 min ao acaso; só pela balança, 8; com a lisa, 4 | 1 |
 | s12 | 168 | ~25 s cada | 1 |
 | s13 | 150 | escuro e giz apagado | 1 |
 | s14 | 192 | ~96 tentativas de ~21 s ao acaso | 1 |
@@ -558,21 +677,32 @@ Os números que importam, de cada verificador:
 
 ---
 
-## 6. Decisões para o Pedro
+## 6. Decisões do Pedro
 
-1. **As 18 salas** (seção 0), com a régua 1-2-3-R-4-5-5-6-6-6-R-7-7-8-8-9-9-10 e o fim em três salas de cestos fechados (regra, ensaio, final).
-2. **A gramática do Peso** (1.2 e 1.4): o dado pesa como um GRANDE; a balança assenta no meio no IGUAL e a corrente fica onde está; a Casa não pesa
-   gente; julgamento só com as peças travadas.
-3. **O erro mostra o lado** na balança (s14, s15, s17, s18): recomendado (ensina quem leu e errou uma conta). Custo: quem não lê e usa a balança como
-   medidor sai da s18 em ~8 julgamentos (~3 min); sem mostrar o lado, ~15. Alternativa: só o escuro, sem o lado.
-4. **O CRIME fechado** nas s15, s17 e s18, com o peso dele dito por frase (na s18, lisa: o giz lê o crime). Correção desta rodada (ficha 18).
-5. **COLOCAR** como a palavra nova da s14 e a regra «número antes da coisa = quantidade» (s14 e s15).
-6. **ESCREVER** como o glifo da s16, e o título dela, o que o Escrivão escreve na s15.
-7. **A C7 sai do Vestíbulo** (era o plano do §3 do `PUZZLES_PROPOSTAS.md`) e vai para a s4; a C8 escreve CONTAR, não PENA (PENA tem moldura).
-8. **A saída da s18**: a placa de sempre («PLACA»), deixando a demonstração do Eco para quando a regra dele for projetada.
-9. **JULGAR na s13** (o mural da Lousa de Giz), não na s18; **E** com achado na s4; **PEDRA** com rótulo na s5.
-10. **O Museu no cap. 2:** a balancinha sobre cada pedestal, NOME e COISA nos pratos, a frase no lintel e o dado de pedra caído do pedestal DADO.
-11. **Os furos da face 4** nas s4, s7, s11 e s14, e o pedido à planta de pô-las num quadrado.
+### 6.1 Aprovadas (29/11)
+1. ~~**As 18 salas**~~ **APROVADO** (sem contar corredores). A régua foi refeita nesta rodada (decisão 12).
+2. ~~**A gramática do Peso** (1.2 e 1.4)~~ **APROVADO como está**: o dado pesa como um GRANDE; a balança assenta no meio no IGUAL e a corrente fica
+   onde está; a Casa não pesa gente; julgamento só com as peças travadas.
+3. ~~**O erro mostra o lado** na balança~~ **APROVADO** (s2, s7, s10, s14, s15, s17, s18): quem leu e errou uma conta vê por quê. Custo medido: quem
+   não lê e usa a balança como medidor sai da s18 em ~8 julgamentos (~3 min); sem mostrar o lado seriam ~15.
+4. ~~**O CRIME fechado** nas s15, s17 e s18~~ **APROVADO**, com o peso dele dito por frase (na s18, lisa: o giz lê o crime).
+5. ~~**COLOCAR** na s14 e «número antes da coisa = quantidade»~~ **APROVADO** (s14 e s15).
+6. ~~**ESCREVER** como o glifo da s16~~ **APROVADO**, e o título dela é o que o Escrivão escreve na s15.
+7. ~~**A C7 sai do Vestíbulo** e vai para a s4; a C8 escreve CONTAR, não PENA~~ **APROVADO**.
+8. ~~**A saída da s18**: a placa de sempre («PLACA»)~~ **APROVADO**; a demonstração do Eco fica para quando a regra dele for projetada.
+9. ~~**JULGAR na s13**, **E** com achado na s4, **PEDRA** com rótulo na s5~~ **APROVADO**.
+10. ~~**O Museu no cap. 2**~~ **APROVADO**: a balancinha sobre cada pedestal, NOME e COISA nos pratos, a frase no lintel e o dado de pedra caído.
+11. ~~**Os furos da face 4** nas s4, s7, s11 e s14, num quadrado na planta~~ **APROVADO**.
+12. **A régua não precisa ir de 1 a 10** («pode subir um pouquinho já»): **aplicado** (0.1). A mesma régua do §17, por conjunto de ferramentas,
+    começando no 2: 2, 3, 4, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10. As s1 a s3 foram refeitas para subir.
+13. **Todo puzzle mistura o Peso e o Fogo**, menos as 2 ou 3 primeiras salas: **aplicado** (0.2). As três primeiras são só do Peso (uma máquina
+    cada: placa, balança, corrente). Duas fichas trocadas: a s7 (A Placa que Julga → A Balança Acesa) e a s10 (refeita como a torção dela).
+
+### 6.2 Para o Pedro olhar (pequenas, consequência desta rodada; o enigmista recomenda as duas)
+14. **A porta da s2 apaga a luz no erro.** Na 1ª rodada as três primeiras salas não puniam; agora a s2 precisa (é o nível 3 e é onde o julgamento
+    pelo dado se aprende). A 1ª metade da s2, a s1 e a s3 continuam sem punição.
+15. **A s7 e a s10 usam a mesma máquina** (os braseiros pendurados que caem nos pratos), como regra e torção. O tipo da sala é «frases e balança»,
+    como as s15, s17 e s18: o capítulo fica com cinco salas desse tipo (eram cinco «frases e lei» na 1ª rodada; o §91 item 1 continua em aberto).
 
 ---
 
@@ -580,10 +710,29 @@ Os números que importam, de cada verificador:
 - **[cenógrafo]** As formas de cada ficha; o subsolo fundo e o salão de pesos; a escadinha de serviço dos poços da s3; a borda alta da s15; a grade
   da s17 para a s18; o Museu (balancinhas, dado de pedra caído); a mesa do escritório sem giz; a planta do capítulo e o quadrado dos furos; a
   leitura no PC e no celular de: as pedras da s2 (tamanho), o móbile inteiro de um ponto (s14), a canaleta longa da s16 (o relógio), as tábuas lisas.
+  **Da 2ª rodada:** o corredor e as duas grades da s1, com as correntes cruzando numa viga à vista e o vão em cima das grades; a s2 em duas metades
+  (a pedra presa no prato do encaixe e os pinos da 2ª metade à vista); a s3 com o elevador na mesma roda da ponte B, visível da entrada e tapado da
+  ilha, e a escadinha do pé do poço; a balança da s7 e da s10 com os braseiros pendurados (o número no aro, o GRANDE o dobro do PEQUENO, a corda
+  passando pela boca), e na s10 as molduras do puzzle longe das estantes.
 - **[narrador]** A forma final das frases das portas e paredes (todas aqui são propostas de glifos já do léxico: PLACA, ABRIR, PORTA, IGUAL, DOIS,
-  PEQUENO, ACENDER, PEDRA, COLOCAR, PEGAR, E, CRIME, PENA, TODOS, os números, CONFIRMADO, BOATO, NOME, COISA); a porta da s14 («IGUAL TODOS»); o relevo
-  de E (s4); os riscos de contagem da C8; os títulos (2, fim); o 3º balão do altar da s18.
-- **[motor]** 1.5. A ordem sugerida: `pesoFisica.ts` com balança, corrente e placa (s1 a s3); gangorra e canaleta que vira (s6); a casa lisa lida
-  pelo giz (s12, s14); a linha de giz no chão (s13, s16).
+  TRÊS, PEQUENO, ACENDER, PEDRA, COLOCAR, PEGAR, E, CRIME, PENA, TODOS, os números, CONFIRMADO, BOATO, NOME, COISA); a porta da s14 («IGUAL TODOS»); o
+  relevo de E (s4); os riscos de contagem da C8; os títulos (2, fim); o 3º balão do altar da s18. **Da 2ª rodada:** a porta da s2 («IGUAL TRÊS
+  PEQUENO CONFIRMADO»); a porta da s7 («ACENDER TRÊS BRASEIRO» e, no fiel, «IGUAL CONFIRMADO») e os boatos dela; a s10 («IGUAL CONFIRMADO» no fiel;
+  a lisa «ACENDER TRÊS»; os boatos); o nome «A Balança Acesa» (a s7 deixou de ser «A Placa que Julga», que segue sendo o nome da sala de teste
+  `?lab=1`); a legenda do erro de peso e a da conta dos boatos, nos três idiomas.
+- **[motor]** 1.5. A ordem sugerida, agora com as três primeiras salas na frente:
+  1. **s1:** a `Placa` geral (afunda com o dado de Peso parado ou com pedra; `holdsDie`, o dado não volta sozinho dela); a **grade** ligada a uma
+     placa por corrente, com a ligação configurável (para cruzar), subindo e descendo com o som (`plateDown`, `plateUp`, `chainRun`); a colisão do
+     dado na grade só até a trave (o vão em cima deixa o arremesso passar, as barras não); o recolher que voa pelo vão; a frase que acende palavra
+     por palavra com o efeito (PLACA ao afundar, ABRIR ao subir, PORTA em cima).
+  2. **s2:** a `Balanca` SOLTA (massas nos pratos, o encaixe do dado, o alvo pelo sinal da diferença, assenta no meio no IGUAL; MAIS, MENOS e IGUAL
+     acendendo; `scaleSettle`); a frase da grade do meio ligada ao estado da balança; a `Balanca` TRAVADA (pinos de ferro; o dado de Peso descansando
+     num prato é o julgamento; mostra o lado; abre, ou o escuro de 2,5 s e os pinos voltam); pedra presa no prato do encaixe contando junto.
+  3. **s3:** a `Corrente` na roda (o mais pesado desce, IGUAL fica, com catraca e batentes; o IGUAL da roda acende); duas plataformas na mesma roda
+     (a laje B e o elevador); a **carona** (a plataforma leva o jogador e o dado parados nela: o `groundY` lê a altura da peça e o motor soma o
+     deslocamento); o dado pousando numa plataforma alta por arremesso; o poço (cair: escuro e `ctx.toEntrance`, a Casa repõe); a escadinha de
+     serviço; a placa da porta da s1.
+  4. depois: o braseiro pendurado que cai aceso (s7, s10); gangorra e canaleta que vira (s6); a casa lisa lida pelo giz (s12, s14); a linha de giz no
+     chão (s13, s16).
 - **[enigmista]** Quando as salas existirem: jogar a solução e os erros principais no navegador, medir os tempos (o 5 s da s16, os ~21 s por tentativa
-  das salas de cestos) e passar o bloco do `verify_c2_vocabulario.mjs` para o `verify_vocabulario.mjs`.
+  das salas de cestos e da s7/s10) e passar o bloco do `verify_c2_vocabulario.mjs` para o `verify_vocabulario.mjs`.

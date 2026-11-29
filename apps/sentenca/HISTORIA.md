@@ -843,6 +843,7 @@ A história nunca trava um puzzle.
 ---
 
 ## Para quando formos ao código
+Passagem entre capítulos (29/11, `DESIGN.md` §125, aprovada pelo Pedro, opção B): os capítulos se chamam pelas partes da acusação (`src/story/chapters.ts`); a Casa pende no fim de cada capítulo (o tremor e o prumo: uma pista fraca do eixo do final secreto, ao lado da p13, em G3); o marco `passagem1` vem com a etapa 2.
 Feitos (29/11, a passada do capítulo 1, `DESIGN.md` §111): 1, 2, 4, 5 (CASA e SALA no cap. 1, com o achado da Escadaria; PENA, CRIME, JULGAR e
 LANÇAR já com o capítulo novo no léxico, os achados deles vêm com os capítulos 2 e 3), 6, 7, 8, 15 e 15b (a chave do modelo do Escrivão é parte
 da malha e não dá para esconder, mas nas cenas do cap. 1 ela fica pequena e escura demais para ler). O resto continua em aberto. Em ordem de

@@ -8,8 +8,8 @@
 //   R: um GRANDE preso (2) · em cima, um GRANDE numa corda (+2) · EMBAIXO do prato, um GRANDE pendurado numa corda (queimar = ele cai no chão: -2)
 //      e, sobre R, um FUNIL com três PEQUENOS à vista, com a frase talhada «COLOCAR ▢ PEQUENO CONFIRMADO» (a casa lisa: o giz escreve o número;
 //      o Fogo acende a frase no soquete; a Casa faz: caem N pequenos no prato R; uma vez só, até a Casa repor).
-// As vigas ficam TRAVADAS por pinos de ferro até o dado de Peso descansar num prato: é ele que manda a Casa pesar (o julgamento, como a placa da
-// Placa que Julga). Certo: os pinos saem, as vigas assentam no meio, o IGUAL de cada eixo acende, a porta abre. Errado: os pinos saem e as vigas
+// As vigas ficam TRAVADAS por pinos de ferro até o dado de Peso descansar num prato: é ele que manda a Casa pesar (o julgamento, como a balança da
+// Balança Acesa, s7). Certo: os pinos saem, as vigas assentam no meio, o IGUAL de cada eixo acende, a porta abre. Errado: os pinos saem e as vigas
 // PENDEM para o lado mais pesado (MAIS e MENOS acendem nos pratos, a palavra da s2), e só então o escuro; as pedras voltam ao lugar.
 // Gramática que a sala paga: o número ANTES da coisa é QUANTIDADE («COLOCAR DOIS PEQUENO» = dois pequenos); o número DEPOIS da coisa é NOME («PEGAR
 // PEDRA DOIS», A Lacuna, s12). Quem chega da Lacuna com «número = nome» na cabeça lê aqui «coloque o pequeno chamado dois» e não acha pequeno

@@ -18,23 +18,26 @@ const NUM = (...n) => n.map((x) => `n${x}`);
 const CAP2 = [
   // s1: a frase da porta acende palavra por palavra com o efeito (PLACA ao afundar, ABRIR com a grade subindo, PORTA com ela em cima)
   { sala: 's1 A Placa', mostra: [...m('efeito', 'placa', 'abrir', 'porta'), ...m('frase', 'conf')], exige: [] },
-  // s2: MAIS no prato que desce, MENOS no que sobe, IGUAL no poste com a balança no meio; DOIS e PEQUENO acendem com dois pequenos do outro lado
-  { sala: 's2 Os Quatro Pratos', mostra: [...m('efeito', 'mais', 'menos', 'igual', 'n2', 'pequeno'), ...m('frase', 'conf')], exige: ['igual', 'n2', 'pequeno'] },
-  // s3: o IGUAL talhado na roda do A acende quando a laje fica onde o dado a deixou
+  // s2 (2ª rodada): a 1ª metade, solta: MAIS no prato que desce, MENOS no que sobe, IGUAL no poste com a balança no meio; DOIS e PEQUENO acendem
+  // com dois pequenos do outro lado. A porta, travada: «IGUAL TRÊS PEQUENO CONFIRMADO» (TRÊS acende com três pequenos do outro lado; o TRÊS é do cap. 1)
+  { sala: 's2 Os Quatro Pratos', mostra: [...m('efeito', 'mais', 'menos', 'igual', 'n2', 'pequeno', 'n3'), ...m('frase', 'conf')], exige: ['igual', 'n2', 'n3', 'pequeno', 'conf'] },
+  // s3: o IGUAL talhado na roda do A acende quando a laje fica onde o dado a deixou (o elevador não pede palavra)
   { sala: 's3 O Contrapeso', mostra: [...m('efeito', 'igual'), ...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
   // s4 (respiro 1): o achado de E (relevo: dois braseiros acesos com E entre eles; embaixo, um aceso e um apagado, sem E) e a folha p20
   { sala: 's4 A Casa das Máquinas (respiro 1)', mostra: [...m('figura', 'e', 'brasa'), ...m('diario', 'dado')], exige: [] },
   // s5: as pedras penduradas têm PEDRA talhado (o achado de PEDRA, pedido pelo narrador para a s12); copiar DOIS, TRÊS e CINCO
   { sala: 's5 A Lousa de Pedra', mostra: [...m('rotulo', 'pedra'), ...m('figura', ...NUM(2, 3, 5)), ...m('frase', 'acender', 'n1', 'n2')], exige: ['acender', 'n1', 'n2'] },
   { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
-  // s7: o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois estão acesos): efeito de E e da lei
-  { sala: 's7 A Placa que Julga', mostra: [...m('efeito', 'e'), ...m('frase', 'acender', 'n3', 'brasa', 'placa', 'conf', 'boato', 'grande', 'n1', 'n2', 'igual', 'verdade')], exige: ['acender', 'n3', 'brasa', 'placa', 'conf', 'boato', 'grande', 'e', 'n1', 'n2', 'igual', 'verdade'] },
+  // s7 (2ª rodada, A Balança Acesa): o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois caíram acesos): efeito de E
+  // e da lei; o GRANDE tem o glifo no aro (rótulo); IGUAL no fiel, MAIS e MENOS nos pratos quando a balança pende
+  { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual', 'mais', 'menos'), ...m('rotulo', 'grande', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'brasa', 'conf', 'boato', 'n1', 'igual', 'verdade')], exige: ['acender', 'n3', 'brasa', 'conf', 'boato', 'grande', 'e', 'n1', 'n4', 'igual', 'verdade'] },
   { sala: 's8 As Pontes Levadiças', mostra: [...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
   // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos
   // dois pratos de cada pedestal, e a frase do lintel «NOME IGUAL COISA CONFIRMADO» com os pedestais em equilíbrio embaixo (demonstração)
   { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },
-  // s10: a tábua mais velha (o achado de CRIME); as tábuas com a linha 1 + CONFIRMADO; a tábua lisa que o giz lê
-  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'mentir', 'n1', 'n2', 'n3', 'n4', 'e', 'grande', 'pequeno', 'boato', 'igual', 'verdade', 'placa')], exige: ['acender', 'n3', 'brasa', 'placa', 'conf', 'boato', 'e', 'grande', 'pequeno', 'n1', 'n2', 'n4', 'igual', 'verdade'] },
+  // s10 (2ª rodada): a tábua mais velha (o achado de CRIME); as tábuas com a linha 1 + CONFIRMADO; a tábua lisa que o giz lê («ACENDER TRÊS»);
+  // os braseiros pendurados da s7, com o número no aro (rótulo); a porta é só «IGUAL CONFIRMADO» no fiel
+  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'mais', 'menos', 'e'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'mentir', 'n1', 'n2', 'n3', 'n4', 'e', 'boato', 'igual', 'verdade')], exige: ['acender', 'conf', 'boato', 'e', 'n1', 'n2', 'n3', 'n4', 'igual', 'verdade'] },
   // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24
   { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
   // s12: PEGAR acende e a Casa ergue as pedras com esses nomes (efeito); os números talhados nas pedras (rótulo)
