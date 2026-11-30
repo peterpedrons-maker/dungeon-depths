@@ -333,6 +333,11 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **[motor]** Ver a lista 7 (s3): a `Corrente` na roda com catraca, a carona, o `holdsDie` das peças, os `Rect` que andam com as peças e as zonas de
   queda do poço.
 - **Segredo:** a folha **p19** (3.5), no fundo do poço A, descendo com o píer.
+- **O peitoril da mureta (30/11, relato do cenógrafo).** Do meio do píer (x 9,35 a 10,95), mirando o elevador, a mira batia na face da mureta a
+  menos de 3,2 m, sem «Longe demais»: o dado nascia do lado do píer, caía nele e o píer descia 5 m com o jogador (o caminho da p19 por um erro de
+  pontaria, que parecia erro de ideia; ninguém ficava preso, mas custava ~1 min e estragava o segredo). Agora essa face, com o píer em cima, é um
+  peitoril: posicionar nela põe o dado no ALTO da mureta, que não é peça de corrente; ele volta sozinho à mão e nada muda. Arremessar continua
+  físico (o dado que bate na mureta e cai no píer afunda o píer). Provado em `verify_c2_contrapeso.mjs`; conferido no jogo.
 
 ### s4 · A Casa das Máquinas · respiro 1 · área livre
 - **O que é.** A sala-quadro do cenógrafo (`rooms/cap2estilo.ts`: o patamar alto com parapeito, a rampa de carga, os pilares grossos, a roda e o
@@ -341,7 +346,8 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   o glifo E entre eles; embaixo, um aceso e um apagado, sem o E. **[narrador]** confere a figura; **[cenógrafo]** o relevo.
 - **Segredo:** a constelação **C7** (gema 1 do capítulo), seção 3.2. **Furo** de luz: o furo estreito da sala-quadro é um dos 4 da face 4 (3.3).
 - **Cenógrafo.** Os nove postes da C7 em grade no salão de baixo, vistos do patamar; as duas vigas com canaleta por cima das fileiras do fundo e da
-  frente; os postes 0 e 8 afundados, com corrente e cesto à vista.
+  frente; os postes 0 e 8 afundados, com corrente e cesto à vista. A regra está em `src/scene/c7.ts` (`makeC7`, com o gancho `C7Hook` da sala;
+  3.2, 2ª rodada).
 
 ### s5 · A Lousa de Pedra · nível 4 · Fogo + Peso · `verify_c2_lousa_pedra.mjs`
 - **A ideia.** Escrever com peso. No chão, placas numa grade 3×3 (afundada = ponto). Numa viga, pedras penduradas por cordas, sozinhas ou numa
@@ -650,6 +656,20 @@ Vestíbulo do cap. 1 mexeria na arte e na planta de uma sala pronta, e a máquin
   recolher (o 8 desce, o braseiro fica) e acender o braseiro: o nicho abre com a gema. **Prova:** com as quatro tochas dos cantos, só os dois postes
   em cima escrevem; as vigas só desenham as linhas de uma palavra; o QUATRO (a resposta-hábito do cap. 1, os mesmos cantos) não se escreve aqui,
   porque a viga risca a linha.
+  - **2ª rodada (contra o motor, 30/11; `src/scene/c7.ts`, a lógica; `rooms/c2maquinas.ts`, a cena):** as **massas** são as da s3: o poste
+    afundado leva um GRANDE (2); o cesto do 0, um GRANDE (2 × 2: IGUAL, fica, a cartela IGUAL da roda acende); o do 8, um PEQUENO (2 × 1: pende;
+    com o dado, 2 × 3, sobe). O dado de Peso no alto de um poste que anda pesa do lado dele (só o afunda). **Geometria** (a da sala): passo de 3 m;
+    chama a 2,55 m na altura, a 1,25 m afundada (curso 1,3); o fundo da viga a 3,0 (o dado de Peso arremessado não passa de 2,41); o fundo do
+    cesto a 0,9 m, borda 0,5. **Alcance real:** o Fogo (8,5 m/s, g 16) chega a uma chama a 2,55 m até ~5,0 m de distância, parado, e a uma a
+    1,25 m até ~6,4: com passo de 3 m, as quatro dos cantos se acendem de pé ao lado do poste do meio (a 3,8 e 4,7 m); com 3,6 m, não davam. **O
+    que mudou para caber no motor:** (1) o **cesto** ganha uma caixa de mira invisível com soquete (`C7Hook.basket`), como o cilindro do braseiro:
+    com a borda a 1,4 m e o olho a 1,6, a mira batia na grade e o dado caía fora (o verificador prova que sem isso não se posiciona); (2) a tocha
+    **conta enquanto a chama lambe a canaleta**, até 0,3 m abaixo da altura: IGUAL segura o poste 0 em qualquer ponto do curso, e quem recolhe o
+    dado com o poste quase em cima não pode errar por centímetros que não se veem; (3) a Casa lê quando as **duas vigas estão cheias** (1,2 s
+    depois de as quatro contarem). **Do patamar:** o guarda-corpo é vazado; a grade e as vigas se veem de logo embaixo. **Tempo:** da 1ª chama à
+    leitura, ~14 s com a mão firme e ~25 s devagar, antes de a 1ª chama encolher (34 s). **Custo:** com um dado só, 40 960 estados alcançáveis e
+    uma leitura só; ao acaso, mais de 5000 ações; só nos postes e cestos, ~2500; quem pensa, 9. Camada 1 (notar), gema 1 do capítulo; nada da
+    história nela (força 0).
 - **C8 · s11 · CONTAR** (camada 2). No salão de baixo, uma lousa de placas 3×3 velha, com pesos em cordas (a regra da s5) e o risco de giz como
   linha (a regra da s13). A pista: no parapeito, riscos de giz de alguém que contava, duas barras e um ponto, na disposição do glifo (o PENA do mural
   não serve: tem moldura, e placa não faz moldura). **Solução:** queimar a barra 0-1 e a barra 6-7, o dado na placa 5, riscar com o giz 0-6 e 1-7

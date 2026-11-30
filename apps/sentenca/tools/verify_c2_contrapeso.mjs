@@ -510,6 +510,21 @@ console.log(`  o voo até o mesmo nível: ${vooMax(0).toFixed(2)} m da mão corr
   let nPos = 0, xmin = 99, xminPos = 99;
   for (let c = 0; c < Wp.N; c++) if (Wp.kind[c] === 'pier' && Wp.stand[c]) { if (ap[c]) xmin = Math.min(xmin, cx(c % NX)); if (ap[c] === 1) { nPos++; xminPos = Math.min(xminPos, cx(c % NX)); } }
   check(nPos > 0, `do píer em cima, por cima da mureta, POSICIONA-SE o dado no elevador (de x ${xminPos.toFixed(2)} em diante: o último ~${(G.pier.x1 - PR - xminPos).toFixed(1)} m do píer); arremessando, de x ${xmin.toFixed(2)}`);
+  // O PEITORIL (o relato do cenógrafo): o posicionar do jogo mira QUALQUER superfície a até 3,2 m do olho, inclusive a face da mureta do lado do
+  // píer. Antes de chegar à ponta, mirando o elevador, a mira batia nessa face sem «Longe demais», o dado nascia do lado do píer e o píer descia
+  // com o jogador (2 + 2 > 2). A faixa onde isso acontece: a face (x 12,35, y 0 a 0,7, z -4,15 a -1,75) ao alcance, e o elevador não. No jogo, essa
+  // face é um peitoril (`lip` na sala): o dado vai para o ALTO da mureta, que não é peça de corrente nenhuma, e volta à mão. Não muda nada.
+  {
+    let bx0 = 99, bx1 = -99, nBand = 0;
+    for (let c = 0; c < Wp.N; c++) {
+      if (Wp.kind[c] !== 'pier' || !Wp.stand[c] || ap[c] === 1) continue;
+      const ex = cx(c % NX), ez = cz(Math.floor(c / NX)), ey = EYE;
+      const zf = Math.min(-1.75, Math.max(G.mureta.z0, ez)), yf = Math.min(G.mureta.h, Math.max(0, ey));
+      if (Math.hypot(G.mureta.x0 - ex, yf - ey, zf - ez) <= PLACE_RANGE) { nBand++; bx0 = Math.min(bx0, ex); bx1 = Math.max(bx1, ex); }
+    }
+    check(nBand > 0 && bx1 < xminPos, `o peitoril da mureta: de x ${bx0.toFixed(2)} a ${bx1.toFixed(2)} do píer a mira alcança a face da mureta e não o elevador; ali o dado vai para o alto da mureta, não pesa nada e volta (sem ele, caía no píer e o píer descia com o jogador)`);
+    check(!['pier', 'elev', 'lajeB', 'cesto', 'placa'].includes(cellOf({ A: 1, L: 0 }, (G.mureta.x0 + G.mureta.x1) / 2, -2.75).k), 'o alto da mureta não é peça de corrente nem placa: o dado ali não muda estado nenhum');
+  }
   const Wb = S.WW({ A: 0, L: 0 }), ab = S.reach[mKey({ A: 0, L: 0 })].elev;
   let nb = 0;
   for (let c = 0; c < Wb.N; c++) if (ab[c] && !['patamar', 'placa', 'elev'].includes(Wb.kind[c])) nb++;

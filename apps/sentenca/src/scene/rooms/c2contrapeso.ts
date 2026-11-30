@@ -276,6 +276,30 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   // a mureta da boca do poço do elevador (e o lado norte): pedra até 0,7, desde o fundo
   block(G.mureta.x0, G.mureta.x1, G.mureta.z0, G.mureta.z1, POCO, G.mureta.h, true, M.dressed);
   block(G.mureta.x1, G.muroN.x1, G.muroN.z0, G.muroN.z1, POCO, G.muroN.h, true, M.dressed);
+  // O PEITORIL (enigmista, a pedido do cenógrafo): do meio do píer (x 9,3 a 11), mirando o elevador, a mira batia na face da mureta a menos de
+  // 3,2 m, sem «Longe demais»: o dado nascia encostado nela, do lado do píer, caía no píer e o píer descia 5 m com o jogador (o caminho da p19, por
+  // um erro de pontaria que parecia erro de ideia). Agora a face da mureta do lado do píer, acima dele, é um peitoril: posicionar nela põe o dado
+  // EM CIMA da mureta, onde ele não pesa nada e volta sozinho para a mão (1,8 s). Lê-se: «o dado chegou até a mureta, não passou». Só com o píer
+  // em cima (com ele embaixo, a faixa sai do caminho). A mira é invisível e só serve ao posicionar (o giz risca a pedra de verdade, atrás dela).
+  const lip = new THREE.Group();
+  {
+    const z0 = G.mureta.z0;
+    const z1 = G.guarda.z0; // (ao sul disto, a grade alta do píer já barra)
+    const n = Math.round((z1 - z0) / 0.3);
+    for (let i = 0; i < n; i++) {
+      const za = z0 + ((z1 - z0) * i) / n;
+      const zb = z0 + ((z1 - z0) * (i + 1)) / n;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(zb - za, G.mureta.h).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial());
+      m.position.set(G.mureta.x0 - 0.005, G.mureta.h / 2, (za + zb) / 2);
+      m.visible = false;
+      m.userData.aimOnly = true;
+      m.userData.noCollide = true; // (a mira do posicionar, colada na face da mureta, que já barra o jogador e o dado)
+      m.userData.socket = { x: (G.mureta.x0 + G.mureta.x1) / 2, y: G.mureta.h, z: (za + zb) / 2, r: 1 };
+      lip.add(m);
+      kit.surfaces.push(m);
+    }
+  }
+  kit.group.add(lip);
   // os fundos dos poços
   floor(G.E.x1, G.patamar.x0, Z0, G.pier.z1, POCO);
   floor(G.pe.x0, G.mureta.x1, G.pier.z1, G.pe.z0, POCO); // (a fresta entre o pé e a grade alta)
@@ -524,6 +548,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     lajeG.position.y = lajeBY;
     lajeBox.min.y = lajeBY - LB_H;
     lajeBox.max.y = lajeBY;
+    lip.position.y = pierY > -0.05 ? 0 : -50; // (o peitoril da mureta só existe com o píer em cima)
   };
   place();
 

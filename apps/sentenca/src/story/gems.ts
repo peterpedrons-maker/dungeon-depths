@@ -11,6 +11,7 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'cisterna', chapter: 1, room: 'Os Nichos e a Cisterna', where: 'o reflexo na água da Cisterna (sala 5)' },
   { id: 'papel', chapter: 1, room: 'A Biblioteca', where: 'atrás do terceiro livro de boato queimado, na Ala do Papel (sala 11)' },
   { id: 'c6', chapter: 1, room: 'O Claustro do Vento', where: 'a constelação C6 (sala 21)' },
+  { id: 'c7', chapter: 2, room: 'A Casa das Máquinas', where: 'a constelação C7 (cap. 2, s4): o IGUAL das vigas, o braseiro que sobe' },
 ];
 
 // quantas faces estão completas com n gemas

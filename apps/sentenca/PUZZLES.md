@@ -516,11 +516,42 @@ peça fica onde está** (a catraca segura; a balança, ao contrário, volta ao m
   levam de volta a E, e o píer ainda está em cima. *Recolher em cima da laje B:* ela cai com ele no poço B: o escuro (2,5 s) e a volta à entrada.
   *O dado aos pés, no píer em cima:* o píer desce com ele até o fundo (sem escuro: vai junto); recolhido, fica lá (IGUAL). *Cair de E, do píer ou da
   ilha num poço* (ou no cesto): o escuro e a volta à entrada, com o dado na mão. *Pisar no píer, no elevador, na laje B:* nada.
+  *Mirar o elevador de longe* (do meio do píer, x 9,35 a 10,95, onde a face da mureta está a menos de 3,2 m e o elevador não): o fantasma do dado
+  aparece colado na mureta e o dado vai para o **alto da mureta**, que não é peça de corrente nenhuma; ali não pesa nada e volta à mão em 1,8 s.
+  Nada muda: «chegou até a mureta, não passou; chegue mais perto». (Antes, o dado nascia do lado do píer, caía nele e o píer descia 5 m com o
+  jogador: um erro de pontaria que parecia erro de ideia. O peitoril, `lip` na sala, só existe com o píer em cima; o arremesso que bate na mureta
+  e cai no píer continua valendo: arremessar é físico.)
 - **Custo de chutar:** 31 estados, 5 ações para quem pensa; ao acaso ~550 ações, testando uma por uma ~475 (cada uma de 5 a 15 s). Não há chute:
   é um caminho que só se abre entendendo cada corrente. Ninguém fica preso.
 - **Segredo (a folha p19, a fazer):** do píer embaixo, um túnel de serviço sobe pela parede de E (25 degraus) até uma grade no chão da entrada, que
   só abre por dentro; o nicho da folha fica junto da boca dele. O caminho está no jogo; a folha ainda não (falta a p19 em `herpages.ts`).
 - **Palavras:** nenhuma nova (IGUAL na roda, pelo efeito; PLACA, ABRIR, PORTA, CONFIRMADO, da sala 1). Conferida pelo `enigmista` (30/11), no jogo.
+
+### Sala 29 (cap. 2, s4) — A Casa das Máquinas — RESPIRO 1 (área livre, sem trava; só o segredo C7, a gema 1 do capítulo)
+A sala é do cenógrafo (`rooms/c2maquinas.ts`); a regra da constelação é do enigmista (`src/scene/c7.ts`, `makeC7`; `tools/verify_c2_constelacoes.mjs`).
+- **Constelação C7 (gema `c7`):** no salão de baixo, nove postes de tocha em grade 3×3 (passo de 3 m), vistos de cima do patamar, 7,6 m acima,
+  pelo guarda-corpo vazado; duas **vigas** de pedra com canaleta de ferro correm logo atrás da fileira do fundo (0-1-2) e da da frente (6-7-8): de
+  cima, são as duas barras do **IGUAL**, o glifo da face do Peso. Uma tocha só conta **na altura das vigas** (a chama lambe a canaleta). Os postes **0**
+  (fundo, oeste) e **8** (frente, leste) estão **afundados** 1,3 m, cada um numa corrente com roda e **cesto** ao lado: o do 0 tem um GRANDE contra o
+  GRANDE do poste (**IGUAL**: o dado de Peso no cesto o sobe e, recolhido, ele **fica**; a cartela IGUAL da roda acende); o do 8 tem um PEQUENO
+  (**pende**: sobe com o dado no cesto e desce quando ele sai). A regra das correntes é a da sala 28.
+- **Solução:** 1) o dado de Peso no **cesto do 0**; recolher (o poste 0 fica em cima). 2) Trocar para o Fogo e acender as tochas **0, 2 e 6** (de pé, ao
+  lado do poste do meio, alcançam-se as quatro dos cantos). 3) Acender a tocha do **8 lá embaixo**, afundada. 4) Trocar para o
+  Peso e pôr o dado no **cesto do 8**: o poste sobe com a chama, as duas vigas pegam fogo de ponta a ponta e o **braseiro sobe** das rachaduras
+  frias, na frente da grade. 5) Recolher (o 8 desce; o braseiro fica) e acender o braseiro com o Fogo: o **nicho** na face do arrimo da rampa abre
+  com a gema.
+- **Por que é dedução:** um dado só. Com ele no cesto do 8 não há Fogo, então a tocha do 8 tem de ser acesa embaixo, antes de subir; o 0, que
+  fica (IGUAL), é o que se sobe primeiro. O hábito do capítulo 1 (os quatro cantos, o QUATRO) não serve: com os postes afundados, só 2 e 6
+  contam e as vigas ficam apagadas, e o que falta se vê (as duas chamas baixas, longe da canaleta). Acender tudo põe pontos a mais (e as três
+  iscas de parede); uma tocha afundada acesa não conta nem atrapalha. Em 40 960 estados alcançáveis com um dado só, a Casa lê num só.
+- **Tempo:** as tochas duram 40 s (a chama encolhe nos últimos 6). Da 1ª chama à leitura: ~14 s com a mão firme, ~25 s devagar.
+- **Custo de chutar:** ao acaso, mais de 5000 ações (~3 h); só nos postes e nos cestos, ~2500 (~1 h 45); quem pensa, 9 ações, ~1 min. Sem punição:
+  é área livre (só o tempo e as tochas que se apagam).
+- **Execução:** mirar o cesto põe o dado no fundo dele (uma caixa de mira invisível com soquete, como o cilindro do braseiro: a borda vazada do
+  cesto, a 1,4 m, fica 20 cm abaixo do olho e barrava a mira; falta a sala passar `basket` no gancho). Se o dado for recolhido antes de o poste 0
+  chegar em cima, ele para onde está (IGUAL), e a tocha dele conta enquanto a chama ainda lamber a canaleta (até 0,3 m abaixo da altura).
+  Conferida no jogo (30/11) na sala do cenógrafo e com um gancho de teste: o hábito não lê; o 0 fica; o 8 pende; a leitura sobe o braseiro; o
+  braseiro aceso abre o nicho e a gema vem.
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
