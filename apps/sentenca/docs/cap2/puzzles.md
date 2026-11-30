@@ -33,10 +33,10 @@
 | 12 | A Lacuna | Peso + Fogo + giz | 7 | o giz escreve o NOME em «PEGAR PEDRA ▢ E PEDRA ▢»; o fogo acende a ordem e queima a corda que falta; o nome não é o peso | `verify_c2_lacuna` |
 | 13 | A Lousa de Giz | Peso + Fogo + giz | 7 | o fogo derruba as pedras, o dado põe o último ponto, o giz risca as linhas: JULGAR (e a cruz MAIS é a armadilha) | `verify_c2_lousa_giz` |
 | 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
-| 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam; o fogo escolhe quais caem, o dado fecha «PENA IGUAL CRIME» | `verify_c2_cestos` |
+| 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto VAZIO e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME» (no jogo, `?cap2=1`) | `verify_c2_cestos` |
 | 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos, o peso fecha as saídas (e segura a que pende enquanto o fogo desce), o giz risca a linha | `verify_c2_fio_pesado` |
-| 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: o ensaio do fim | `verify_c2_cestos` |
-| 18 | A Balança Grande | Peso + Fogo + giz | 10 | cinco cestos, o CRIME fechado com a frase lisa, quatro boatos e a lei DOIS; o altar do Eco; a linha 2 | `verify_c2_cestos` |
+| 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; dois vazios fazem dois boatos dizerem o mesmo; o dado no CRIME | `verify_c2_cestos` |
+| 18 | A Balança Grande | Peso + Fogo + giz | 10 | cinco cestos, um deles sobre o prato do CRIME (o que cai lá conta contra); o CRIME com a frase lisa, quatro boatos e a lei DOIS; o altar do Eco; a linha 2 | `verify_c2_cestos` |
 
 A régua, sala a sala: **2, 3, 4**, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10 (era 1, 2, 3, (R), 4, ...). A ordem dos tipos alterna espaço e lógica
 (§91, item 1, ainda em aberto): espaço (1, 3, 8, 9, 16), escrever na grade (5, 6, 13), contas de peso (2, 12, 14), frases e balança (7, 10, 15,
@@ -82,6 +82,45 @@ placa do julgamento não conta). Ficha por ficha:
 | 16 | onde estão as duas ignições | quais gangorras virar; segurar a que pende DEPOIS de acender | o peso fecha as saídas do fogo, com tempo | mistura |
 
 Os respiros, a Biblioteca e as áreas livres ficam como estão; os segredos que já misturam: a C7 (Peso + Fogo), a C8 (as três), o elevador da s9.
+
+### 0.3 Nada se repete sem subir (pedido do Pedro, 30/11; enigmista; DESIGN.md §142)
+Um tipo de puzzle pode voltar, mas cada vez um pouco mais complexo. O capítulo se apoia em balanças (s2, s7, s10, s12, s14, s15), em cestos fechados
+(s15, s17, s18) e na grade 3×3 (s5, C8, s13). **A escada dos cestos** (o `verify_c2_cestos` confere que o jeito da sala anterior não resolve a
+seguinte):
+
+| sala | a ideia nova | o que acrescenta à anterior | por que repetir a anterior não dá |
+|---|---|---|---|
+| **s15** (8) | o peso só se lê e se calcula juntando frases; o cesto vazio; a 2ª ignição que não pesa | (sobre a s14 e a s10) os pesos saem de igualdades entre cestos, não da vista nem de aceso/apagado | não há pedra à vista para contar (s14), e testar cada frase contra a escolha (s10) não dá pesos |
+| **s17** (9) | supor e conferir: as frases de peso podem ser boatos, a lei UM decide; dois vazios fazem dois boatos dizerem o mesmo; o dado vai no CRIME | a s15 fechava juntando confirmadas; aqui elas deixam várias contas, e cada boato é uma hipótese | só com as confirmadas, nenhuma resposta garantida; «um vazio e um que feche, o dado na PENA» não nivela |
+| **s18** (10) | um cesto pende sobre o prato do CRIME: o que cai lá conta contra; a resposta é uma diferença; o CRIME liso | tudo da s17 (boatos, a lei DOIS), cinco cestos, o lado de cada um | contando tudo na PENA (o hábito da s17), nenhuma resposta garantida; sem esfregar o CRIME, nenhuma |
+
+**As 18 salas, de relance (o mecanismo, as ferramentas, a ideia nova):**
+| s | mecanismo | ferramentas | a ideia nova |
+|---|---|---|---|
+| 1 | placa e grade com postigo, correntes cruzadas | Peso | o dado pesa; a placa certa é a do outro lado |
+| 2 | balança travada | Peso | o dado pesa como um GRANDE; IGUAL volta ao meio; o dado soma com o que está no prato |
+| 3 | corrente na roda | Peso | IGUAL fica; a Casa não pesa gente e leva quem está em cima |
+| 4 | respiro; C7 | (Peso + Fogo, segredo) | a constelação cujo poste sobe pelo peso |
+| 5 | grade de placas, cordas | Fogo + Peso | escrever com peso; o dado é o último ponto |
+| 6 | Fio de Fogo com calhas que viram | Fogo + Peso | o peso decide para onde o fogo corre |
+| 7 | balança com braseiros pendurados | Fogo + Peso | o que se acende cai e pesa; o peso faz duas frases dizerem o mesmo |
+| 8 | três pontes em contrapeso | Fogo + Peso | de que lado da conta se tira o peso; voltar |
+| 9 | elevador de contrapeso | Fogo + Peso (+ giz na cena) | tirar o peso certo para o dado vencer; subir de dentro |
+| 10 | a máquina da s7 | Fogo + Peso + giz | o giz LÊ; a porta não diz quantos; o dado no outro prato |
+| 11 | respiro; C8 | (as três, segredo) | a constelação com giz |
+| 12 | balança e frase com casas | Fogo + Peso + giz | o giz ESCREVE um nome; a Casa faz o que a frase diz |
+| 13 | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto |
+| 14 | balança pendurada noutra e funil | Fogo + Peso + giz | o número antes da coisa é quantidade; uma viga sente tudo o que pende dela |
+| 15 | cestos fechados | Fogo + Peso + giz | o peso só se lê, juntando frases; o cesto vazio; a ignição que não pesa |
+| 16 | Fio de Fogo, gangorras, braseiros de parede | Fogo + Peso + giz | segurar a que pende DEPOIS de acender, com o fogo correndo; a linha a giz por cima do apagado |
+| 17 | cestos fechados com boatos | Fogo + Peso + giz | supor e conferir; o vazio faz dois boatos dizerem o mesmo; o dado no CRIME |
+| 18 | cestos dos dois lados | Fogo + Peso + giz | o que cai no CRIME conta contra (uma diferença); o crime liso; o altar do Eco |
+
+**Os pares que se repetem sem subir:** (1) **a C8 depois da s13**: a C8 é a regra da s13 antiga e a camada 2 manda voltar depois da s13, sabendo
+mais do que ela pede; proposta (decisão do Pedro: muda um segredo pronto): a C8 ganha um ponto que a Casa já pôs e o glifo não tem (a ideia da s13 ao
+contrário), ou passa a valer na 1ª passagem; (2) **a gema `esc` e a s3**: a mesma lição de subir, sem nada novo; é camada 2 (notar), à vista; fica, e
+se o Pedro quiser mais, a laje começa IGUAL e pede uma corda queimada antes (a s9). (3) **s16**: ainda por fazer; a novidade é o tempo; na hora,
+conferir que não vira «a s6 com mais calhas». Os outros pares sobem (a tabela).
 
 ---
 
@@ -678,6 +717,17 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   diferentes; o funil com as três pedras à vista; a demonstração perto da entrada e longe do móbile.
 
 ### s15 · A Balança que Fala · nível 8 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo)
+> **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2cestos.ts` e o motor `pesoCestos.ts`; DESIGN.md §142; PUZZLES.md, Sala 40).** A máquina, os
+> cestos e a resposta (TRÊS e QUATRO, o dado na PENA) são os de baixo; mudaram as frases e os pesos, porque a ficha estava no nível da s14 ou abaixo:
+> - **o cesto vazio:** o ferro não pesa no capítulo (s3, s9, o cesto aberto do segredo daqui); com o 0 na conta, a ficha deixava de ter uma resposta
+>   só. Agora o vazio é a ideia: **«CRIME IGUAL TRÊS PEQUENO»** (3); moldura **«UM IGUAL QUATRO E PEQUENO»**, **«DOIS E TRÊS IGUAL GRANDE»** e, na
+>   lisa, **«UM E TRÊS IGUAL DOIS»**; dentro, UM 2, DOIS 2, **TRÊS vazio**, QUATRO 1;
+> - **a dedução:** pela lisa, DOIS = UM + TRÊS; em «DOIS E TRÊS IGUAL GRANDE», UM + dois TRÊS = 2; o UM tem pelo menos um pequeno (é o QUATRO e mais
+>   um): o TRÊS está vazio, UM = DOIS = 2, QUATRO = 1. O QUATRO e o dado já pesam o CRIME, mas a porta pede DUAS ignições: a outra é o vazio;
+> - **o que mudou na conta do atalho:** pesando às cegas, ~5,6 julgamentos (era 3; chutar é ~6,5); sem a lisa, ~3,6 (era 1: a lisa não fazia falta);
+>   cada frase é necessária para TER CERTEZA (um critério mais forte que a unicidade estrita, agora no verificador para as três salas);
+> - **a armadilha nova:** «todo cesto fechado tem alguma coisa dentro» não fecha (contradição); com uma corda só, a Casa não pesa e o soquete pisca.
+> A ficha de antes fica abaixo como registro.
 - **A ideia.** Pesos que não se veem: quatro cestos de ferro **fechados**, iguais por fora, cada um com o número talhado (o nome), pendurados em
   cordas sobre o prato PENA de uma balança grande. No prato CRIME, um cesto grande fechado, o próprio CRIME. **Só as frases dizem quanto pesam.** É a
   regra da fileira que fecha o capítulo (s15 regra, s17 torção, s18 reprise). E o momento de história: o Escrivão escreve, do alto, o título da
@@ -725,6 +775,24 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a folha **p26** (3.5). Sem furo de luz (o segredo pede o escuro inteiro).
 
 ### s17 · O Ensaio · nível 9 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo)
+> **2ª rodada (enigmista, 30/11; DESIGN.md §142.2).** A ficha de baixo quebrava com o cesto vazio (duas respostas) e quem lia só as confirmadas
+> acertava na 1ª: era a s15 com mais frases. **A ficha nova** (provada no `verify_c2_cestos`):
+> - **O que se lê.** Porta: «ACENDER DOIS» e «PENA IGUAL CRIME CONFIRMADO». No CRIME: «CRIME IGUAL DOIS GRANDE». Confirmadas: «UM E DOIS IGUAL UM»
+>   · «TRÊS E QUATRO IGUAL UM». Boatos: «UM E TRÊS IGUAL TRÊS PEQUENO» · «TRÊS IGUAL PEQUENO» · «DOIS E TRÊS IGUAL PEQUENO». Lei: «UM BOATO IGUAL
+>   VERDADE». (Pesos: UM 3, DOIS vazio, TRÊS vazio, QUATRO 3; CRIME 4.)
+> - **Solução.** Queimar **UM** e **QUATRO** e o dado de Peso no prato do **CRIME**: 3 + 3 = 4 + 2.
+> - **Dedução.** «UM E DOIS IGUAL UM»: o DOIS está vazio (a s15 ensinou que pode). Com ele vazio, «TRÊS IGUAL PEQUENO» e «DOIS E TRÊS IGUAL PEQUENO»
+>   dizem a mesma coisa (como os boatos do Tribunal e da s7): os dois verdadeiros ou os dois falsos; a lei (um só) derruba os dois, e o verdadeiro é
+>   «UM E TRÊS IGUAL TRÊS PEQUENO». Como «TRÊS E QUATRO IGUAL UM», o UM pesa pelo menos o TRÊS; com os dois somando 3, o TRÊS é vazio ou um pequeno,
+>   e um pequeno a lei já derrubou: o TRÊS está vazio, UM = 3, QUATRO = 3. Duas cordas e o dado: o par pesa 6, o crime 4: **o dado vai no CRIME**.
+> - **A ideia nova (sobre a s15):** supor e conferir com a lei (as confirmadas sozinhas deixam várias contas); o vazio fazendo dois boatos dizerem o
+>   mesmo; o par mais pesado que o crime. **O jeito da s15 não serve:** só com as confirmadas, nenhuma resposta garantida; «um vazio e um que feche, o
+>   dado na PENA» não nivela com nenhum dos dois vazios.
+> - **Armadilhas.** «Boato é mentira»: nenhuma resposta; «boato é verdade»: outras duas; o número como peso: DOIS e QUATRO com o dado no CRIME (a
+>   PENA sobe); «UM E TRÊS IGUAL TRÊS PEQUENO» lido com o número como nome: outra resposta, que a balança desmente; «todo cesto tem alguma coisa»:
+>   contradição.
+> - **Testar à força.** 12 combinações (~6,5 ao acaso); pesando às cegas, ~5,2 julgamentos. Quem lê: 1.
+> A ficha de antes fica abaixo como registro.
 - **A ideia.** A s15 com boatos e a lei da Lei Pequena: o ensaio do fim (o Pedro aprovou o ensaio Memória → Tribunal, §91). Quatro cestos fechados,
   o CRIME fechado.
 - **O que se lê.** Porta: «ACENDER DOIS» e «PENA IGUAL CRIME CONFIRMADO». No CRIME: «CRIME IGUAL CINCO PEQUENO». Confirmadas: «UM E TRÊS IGUAL DOIS»
@@ -742,6 +810,25 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a folha **p27** (3.5).
 
 ### s18 · A Balança Grande · nível 10 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo) · o altar do Eco
+> **2ª rodada (enigmista, 30/11; DESIGN.md §142.2).** A ficha de baixo era a s17 maior (o mesmo raciocínio com mais frases) e quebrava com o cesto
+> vazio. **A ideia nova: um cesto pende sobre o prato do CRIME**; o que cai lá conta contra, e a resposta é uma diferença (um cesto em cada prato),
+> não uma soma. **A ficha nova** (provada no `verify_c2_cestos`):
+> - **A forma.** Cinco cestos fechados; UM a QUATRO sobre a PENA, **CINCO sobre o CRIME** (na mesma trave, do lado de lá do fiel). O CRIME fechado
+>   com a frase **lisa**.
+> - **O que se lê.** Porta: «ACENDER DOIS» e «PENA IGUAL CRIME CONFIRMADO». No CRIME, liso: «CRIME IGUAL DOIS GRANDE». Confirmadas: «DOIS IGUAL
+>   PEQUENO» · «DOIS E CINCO IGUAL TRÊS» · «UM E CINCO IGUAL QUATRO». Boatos: «DOIS IGUAL CINCO» · «QUATRO IGUAL DOIS E GRANDE» · «QUATRO IGUAL
+>   QUATRO PEQUENO» (o boato de que o nome é o peso) · «UM IGUAL TRÊS E PEQUENO». Lei: «DOIS BOATO IGUAL VERDADE». (Pesos: UM 2, DOIS 1, TRÊS 2,
+>   QUATRO 3, CINCO 1; CRIME 4.)
+> - **Solução.** 1) Esfregar o giz no CRIME: 4. 2) Queimar **QUATRO** (cai na PENA) e **CINCO** (cai no CRIME). 3) O dado no prato da **PENA**: 3 + 2
+>   = 4 + 1. O travessão assenta e a pedra do altar racha (o resto como abaixo: o Eco, a linha 2).
+> - **A dedução** (curta): DOIS = 1; TRÊS = 1 + CINCO; QUATRO = UM + CINCO. A lei DOIS sobre os quatro boatos só fecha com «DOIS IGUAL CINCO» e
+>   «QUATRO IGUAL DOIS E GRANDE» verdadeiros: CINCO = 1, QUATRO = 3, UM = 2, TRÊS = 2. Com o CINCO do lado do crime, QUATRO (3) + o dado (2) = o
+>   crime (4) + CINCO (1).
+> - **O jeito da s17 não serve:** contando tudo na PENA, nenhuma resposta garantida, e nem com os pesos certos a resposta nivelaria assim.
+> - **Testar à força.** 20 combinações (~10,5 ao acaso); pesando às cegas, ~9,2 julgamentos; sem a lisa, nenhuma resposta (pesando, ~3,6).
+> - **[motor]** `makeCestos` ganha o lado de cada cesto. **[cenógrafo]** o cesto sobre o CRIME tem de se ler como do lado do crime. **[narrador]**
+>   as frases acima são do enigmista (glifos já ensinados); a linha 2 continua só no altar.
+> A ficha de antes fica abaixo como registro.
 - **A ideia.** O fim do capítulo: cinco cestos fechados, o CRIME fechado com a frase **lisa** (o peso do crime, só o giz lê), três confirmadas, quatro
   boatos e a lei DOIS. A balança grande do mural da s11, em pedra e bronze.
 - **O que se lê.** Porta: «ACENDER DOIS» e «PENA IGUAL CRIME CONFIRMADO». No CRIME, liso: «CRIME IGUAL QUATRO GRANDE». Confirmadas: «DOIS E CINCO
@@ -777,7 +864,7 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 | 10 | CRIME | lê (a tábua mais velha) | |
 | 12 | NOME | lê se viu o Museu | o nome não é o peso |
 | 13 | ~~JULGAR~~ **MENOS** (narrador, 30/11) | lê (desde a s2) | tirar um ponto; JULGAR já é do Tribunal (`textos.md` §3) |
-| 14 | COLOCAR | lê (a demonstração) | |
+| 14 | ~~COLOCAR~~ **MAIS** (narrador, 30/11) | lê (desde a s2) | pôr pedras; COLOCAR repetiria a estela; par com o MENOS da s13 (`textos.md` §3) |
 | 15 | DIZER | lê (cap. 1) | a balança que fala |
 | 16 | ESCREVER | lê | é o que o Escrivão escreve, do alto, na s15 |
 | 17 | DE NOVO | depois (cap. 3) | o ensaio; e o Eco que chega na sala seguinte |
@@ -795,7 +882,7 @@ nenhum segredo trava nada; os dois no caminho (p20 na s4, p24 na s11) não são 
 |---|---|---|---|---|
 | **c7** | s4, A Casa das Máquinas | 1 (notar) | a constelação C7 (3.2) | Fogo + Peso |
 | **c8** | s11, O Mirante dos Pesos | 2 (voltar depois da s13) | a constelação C8 (3.2) | as três |
-| **esc** | s15, a borda alta de onde o Escrivão escreveu o título | 2 (a lição de subir da s3 e da s9) | uma laje em contrapeso sobe até a borda: laje GRANDE + PEQUENO contra cesto GRANDE (pende). O jogador PISA na laje, posiciona o dado no cesto, que fica ao lado, ao alcance (4 contra 3: ela sobe com ele). Lá em cima, a gema no nicho da parede, onde o giz dele ainda solta pó. Recolhido o dado, a laje cai; desce-se pulando (a borda tem 3 m: altura de queda sem punição, como a beirada do Mirante guardado) | Peso |
+| **esc** | s15, a borda alta de onde o Escrivão escreveu o título | 2 (a lição de subir da s3 e da s9) | uma laje em contrapeso sobe até a borda: laje GRANDE + PEQUENO contra cesto GRANDE (pende). O jogador PISA na laje, posiciona o dado no cesto, que fica ao lado, ao alcance (4 contra 3: ela sobe com ele). Lá em cima, a gema no nicho da parede, onde o giz dele ainda solta pó. Recolhido o dado, a laje desce; ou desce-se pulando (no jogo a borda ficou a 4,4 m, acima da galeria da entrada, a 3: o jogo não pune queda). **No jogo** (DESIGN.md §142.5; PUZZLES.md, Sala 40) | Peso |
 A gema na borda do Escrivão não junta nada dela com ele (a gema não é dela): força 0. A folha p26 fica longe dali de propósito (3.5).
 
 ### 3.2 As constelações do capítulo 2 · `verify_c2_constelacoes.mjs` (novo)

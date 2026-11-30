@@ -53,8 +53,11 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // (o apelido dela, o da ficha: a 3ª lousa, depois d'A Lousa (cap. 1) e d'A Lousa de Pedra (s5); ela nomeia pela novidade, como na de Pedra.
   // "Pizarra de Tiza" faz par com "Pizarra de Piedra". Narrador, 30/11)
   'A Lousa de Giz': T('A Lousa de Giz', 'The Chalk Slate', 'La Pizarra de Tiza'),
-  // (o nome da ficha; placeholder do enigmista para o narrador, como o subtítulo)
-  'O Móbile': T('O Móbile', 'The Mobile', 'El Móvil'),
+  // (o apelido dela: o brinquedo que pende sobre o berço, visto da galeria. Em espanhol, "El Móvil" lê telefone (o próprio jogo diz "Gira el
+  // móvil" no aviso de girar a tela); "El Colgante" é a coisa que pende, curto como "El Hueco". Narrador, 30/11)
+  'O Móbile': T('O Móbile', 'The Mobile', 'El Colgante'),
+  // (placeholder do enigmista, a ficha: a balança que fala, porque só as frases dizem os pesos; o narrador decide)
+  'A Balança que Fala': T('A Balança que Fala', 'The Speaking Scale', 'La Balanza que Habla'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');

@@ -64,6 +64,7 @@ import { buildC2Mirante } from './rooms/c2mirante';
 import { buildC2Lacuna } from './rooms/c2lacuna';
 import { buildC2LousaGiz } from './rooms/c2lousagiz';
 import { buildC2Movel } from './rooms/c2movel';
+import { buildC2Cestos } from './rooms/c2cestos';
 import { buildC2Descida } from './rooms/c2descida';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
@@ -154,6 +155,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2Lacuna] : []), // NÍVEL 7. A LACUNA (Fogo + Peso + giz): o giz escreve o NOME nas casas da ordem, o fogo a acende e queima a corda; o nome não é o peso (DESIGN.md §139)
     ...(CAP2 ? [buildC2LousaGiz] : []), // NÍVEL 7. A LOUSA DE GIZ (Fogo + Peso + giz): pedras, o dado e o giz escrevem JULGAR; o centro começa afundado e só sobe pelo IGUAL da roda (DESIGN.md §140)
     ...(CAP2 ? [buildC2Movel] : []), // NÍVEL 8. O MÓBILE (Fogo + Peso + giz): uma balança pendurada noutra (P = Q, P + Q = R); o fogo põe e tira peso, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade (DESIGN.md §141)
+    ...(CAP2 ? [buildC2Cestos] : []), // NÍVEL 8. A BALANÇA QUE FALA (Fogo + Peso + giz): cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto vazio e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME»; o Escrivão escreve do alto; a gema da borda (DESIGN.md §142)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.

@@ -117,7 +117,9 @@ export function makeMovel(
   kit: Kit,
   ctx: Ctx,
   M: PesoMats,
-  o: { x: number; z: number; hook: number; root: MovelNo; panY: number; pan: { w: number; d: number }; dadoDz: number; cartela?: number; seed?: number; words?: string[] },
+  // `alto` (opcional, padrão 0,32): até quanto acima da bandeja o dado parado ainda está «no prato» (a s15: em cima de um cesto caído no prato,
+  // ele pesa ali; DESIGN.md §142)
+  o: { x: number; z: number; hook: number; root: MovelNo; panY: number; pan: { w: number; d: number }; dadoDz: number; cartela?: number; seed?: number; words?: string[]; alto?: number },
 ): Movel {
   if ('prato' in o.root) throw new Error('makeMovel: a raiz é uma viga');
   const R = ctx.die.R;
@@ -280,7 +282,7 @@ export function makeMovel(
     const s = ctx.die.state;
     if (s !== 'rest' && s !== 'placing') return false;
     const d = ctx.die.pos;
-    return Math.abs(d.x - p.px) < PW / 2 + 0.1 && Math.abs(d.z - o.z) < PD / 2 + 0.1 && d.y < p.py + R + 0.32 && d.y > p.py - 0.12;
+    return Math.abs(d.x - p.px) < PW / 2 + 0.1 && Math.abs(d.z - o.z) < PD / 2 + 0.1 && d.y < p.py + R + (o.alto ?? 0.32) && d.y > p.py - 0.12;
   };
   const dieOn = () => pratoList.find(onPan)?.id ?? null;
   const panMass = (id: string) => {

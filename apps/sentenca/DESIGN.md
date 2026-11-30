@@ -4,6 +4,37 @@
 > Itens marcados **[DECIDIR]** ainda esperam escolha. O vocabulário e a gramática ficam em `LINGUA.md`.
 > Imagens de referência de estilo em `docs/lingua/`.
 
+## Índice: como é hoje (leia isto primeiro)
+
+Este arquivo é o **diário do projeto**: as seções estão em ordem de data e as mais novas valem sobre as antigas. Para saber **como uma coisa é
+hoje**, vá pela tabela abaixo (a seção que vale). **Onde estamos e o que vem**: `ROTEIRO.md`. Atualizar esta tabela quando uma seção nova
+substituir uma antiga.
+
+| assunto | vale hoje | substituído (só histórico) |
+|---|---|---|
+| as faces do dado | §7c (tabela; Eco = o dado deixa um eco, Pedro 30/11); o dado se **arremessa e se posiciona** | o "sem arremesso" do §7c; Ricochete como quique |
+| a abertura (o poço, o Escrivão, pular) | §29, §32, §33, §37, §92, §99 | §9, §15 |
+| o Escrivão (aparência, animação, pano) | §37, §70, §81, §114 | §14, §22, §36 |
+| o dado vivo e o rosto | §23, §27, §39, §51 | |
+| o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101 | §5 (o plano inicial) |
+| a língua e o ensino das palavras | `LINGUA.md`; §24, §84 | |
+| as frases acendíveis | §53 a §59 | |
+| puzzles: régua, dedução, o enigmista | §17, §18, §94 | |
+| o escuro da Casa e a cal | §49 | |
+| a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
+| os furos de luz e as gemas | §69, §72, §73 | |
+| arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124 | |
+| som e música | §60, §79, §86, §116 | |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115 | §28 |
+| as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
+| os três idiomas | §98 | |
+| desempenho | §102, §104, §106 | |
+| publicação e estatísticas | §89, §103, §107, §108 | |
+| a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
+| o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §142 (uma por sala), §135 (a cena do giz) | |
+| próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
+
 ## 1. Pitch
 
 Um puzzle de exploração em primeira pessoa, sem combate. O jogador está **condenado**: a masmorra é a sua
@@ -5197,3 +5228,195 @@ para a porta da s14); os erros (o dado no Q; tudo queimado e TRÊS; QUATRO recus
 - **[narrador]** o nome («O Móbile» / «The Mobile» / «El Móvil», placeholder), o subtítulo («Tudo pende de um gancho só.», placeholder), o título dos
   autos (COLOCAR, a sugestão da ficha, em `autos.ts`), a frase da porta «IGUAL TODOS CONFIRMADO» (a proposta da ficha), a legenda do erro
   («A Casa não aceitou · O móbile pendeu.»). Sem pensamento. A pergunta q13 (PENA) vai no corredor depois da s14 (o coordenador liga).
+  **Feito (narrador, 30/11; decisões de detalhe pela recomendação, em `docs/cap2/textos.md` §3):** o nome fica «O Móbile» / «The Mobile», e em
+  espanhol «El Colgante» ("El Móvil" lê telefone); a legenda «Daqui de cima, parece brinquedo.»; o título dos autos **MAIS** (COLOCAR repetiria a
+  estela; par com o MENOS da s13); o erro e a frase da porta ficam; a anotação dela em PENA («o que pesa?», item 14) entrou no caderno.
+
+### 141.1 O Móbile: a arte, e o giz mais largo no chão (cenógrafo)
+
+**A intenção.** A sala de **pesar o que pende**. O que ia ser pesado esperava atado na **trave** (do prédio, de pé no chão) e caía no prato quando a
+corda era cortada; o funil dava os pequenos que a ordem da estela pedia; quem conferia olhava da galeria. Verga, não arco. O que pesa é claro, o
+ferro é escuro, o resto é pedra no escuro. **Nada do puzzle mudou:** o bloco `SALA` (que o verificador lê), as vigas, os pratos, as pedras, as cordas
+e as zonas de queima, a pedra de baixo, o funil (a caixa, os pequenos, a calha), a frase, a casa, o soquete, a demonstração, a porta e o furo da face
+4 em (84, -28) ficaram onde estavam, com as mesmas caixas; o que entrou de novo tem caixa própria. Arremessos de Fogo de verdade nas quatro cordas
+(12 lugares por corda, a até 3 m) dão **o mesmo resultado** antes e depois (comparado com o código de antes num servidor à parte): P 11/12, Q 12/12,
+R de cima 9/12 (as três falhas atrás do funil, como no verificador), R de baixo 10/12 (as duas falhas a 3 m).
+- **A trave é do prédio, não do móbile** (o pedido do enigmista): pilares de pedra lavrada que ficam no chão (plinto, fuste, cepo com a sapata de
+  ferro), a viga em I das outras salas (abas claras, alma escura, rebites) e, em cada braço, uma **mísula de ferro** rebitada na alma, com a
+  mão-francesa embaixo (atrás das correntes de trás do prato) e o olhal na ponta. A **corda de cima** sobe da pedra, dá um nó na ponta do braço,
+  **corre por cima do braço até a viga**, dá voltas na aba de cima e o rabo pende na frente: está atada na trave. A corda inteira é do material da
+  corda, então a mira clareia o caminho todo até o nó na viga, e o fogo a escurece inteira. De frente, o topo de cada corda cai na linha da viga em I
+  que atravessa atrás dos três pratos; de lado e da galeria, o nó e as voltas na viga se veem.
+- **O braço da pedra de baixo é peça do prato:** a braçadeira do mesmo ferro claro da borda abraça a borda da frente (por cima e na frente, com dois
+  rebites), o braço tem a borda clara por cima como as vigas do móbile, uma alma embaixo o firma, e o olhal na ponta. Fica no vão entre MAIS e MENOS,
+  acima das palavras do avental.
+- **O funil:** uma **mesa** de pedra lavrada em cima do pedestal (o funil é mais largo que ele), com a mísula e o colar no pé; cantoneiras nas quinas e
+  rebites na barra da frente; e, no lado da boca, a **comporta**: uma chapa pendurada numa dobradiça que **abre para cada pequeno que sai** e bate
+  quando a Casa não tem tantos (o tremor de sempre). A mesma peça no funil da demonstração.
+- **A estela vira monumento** (a da Lacuna): um pilarete em cada ponta, a cimalha em dois degraus e as duas argolas por onde foi içada; e o
+  **lampião dela** num braço de ferro chumbado na capa, em cima da frase (a 1,75 m da frase, acima dela). Era um ponto de luz provisório; agora a luz
+  tem causa. **A demonstração** é da mesma família: o 2º degrau da cimalha, o pé lavrado e o lampião no braço (1,6 m da frase): quem desce a escada
+  vê, antes de tudo, uma ordem com a luz dela, e a reconhece depois na estela.
+- **A luz do móbile e da pilha do R** (o pedido): uma viga de pedra nova a 2 m na frente do móbile (z -7,6) leva **dois lampiões**, um de cada lado
+  (x -3,5 e 3,1), a chama a 4,2 m. As pedras, os pratos e a pilha do R ficam acesos de frente e as sombras caem para trás. **Decisão de detalhe (pela
+  recomendação):** a chama fica acima da cartela de baixo (3,11 m) e **abaixo da de cima** (4,66 m), mas a 3,4 m dela e de lado; a 4,75 m, acima das
+  duas, a luz chegava fraca demais aos pratos (testado). Os lampiões ficam fora das linhas de quem olha as cartelas da galeria e do lugar de leitura,
+  e fora do alcance dos arremessos. A luz deles é o quente **pálido** da Lacuna, não o laranja das tochas (o marfim das frases continua marfim).
+- **A tocha do fundo** saiu de x -3,6 para x -6,0: estava bem atrás do P, e de frente o clarão dela ficava atrás das cordas (o lugar mais claro do
+  quadro era o fundo, não as pedras).
+- **A arquitetura e o desgaste:** a verga (a viga dos lampiões e uma atrás, rachada, com o estribo); embaixo da galeria, quatro mísulas e duas
+  lesenas; um banco de pedra na galeria, à direita da entrada; a linha da umidade no pé das paredes, um escorrido no canto de trás à direita com o
+  chão encharcado; a vela e a contagem de quem passou na parede de trás, atrás da trave; fuligem velha em cima das tochas; os lampiões balançam dois
+  dedos.
+- **A leitura de um ponto só (87°):** a arte não resolve sem mexer no bloco `SALA`. No celular (844 × 390) os 87° cabem, mas a ponta direita da frase
+  fica embaixo dos botões GIRAR e POSICIONAR. **Proposta ao enigmista:** aproximar a estela do móbile (x 5,4 → ~4,6) ou virá-la ~15° para o lugar de
+  leitura; os dois são números do `SALA` que o verificador lê, então não mexi.
+
+**O giz no chão (o motor, `chalk.ts`, a nota do §140.1):** o pontinho de giz no **chão** (normal para cima) tem meio lado de **3 cm** (era 2,1, e
+continua 2,1 nas paredes e no teto). Só o desenho: a Casa lê o centro dos pontinhos, que não mudou. Conferido: todos os verificadores (inclusive
+`verify_c2_lacuna`, `verify_c2_lousa_giz`, `verify_c2_constelacoes`, `verify_c2_movel` e `verify_lab`); no navegador, a mesma leitura antes e depois
+(com o código de antes num servidor à parte) na s13 (o roteiro inteiro do enigmista: `1-4, 3-4, 4-5, 4-7`), na C8 (o mesmo risco, a mesma leitura) e
+na s12 (giz na casa, que é parede: o código das paredes não mudou). De perto, o risco fica um pouco mais cheio; a 8 m, os pontos soltos viram
+tracinhos mais ligados, mas **de raspão ainda se partem** (a 8 m, com o olho a 1,6 m, 6 cm de largura no chão viram ~1 cm na tela, abaixo de um
+pixel). Para a linha inteira de longe, a saída seria no desenho e não no tamanho: um mínimo de 1 pixel de tela no vértice (proposta, não feita).
+
+**Testes:** `tsc`, `npm run build`, todos os `tools/verify_*.mjs` (OK), `verify_colisao --sala 39` e `--resolvidas` (zero buracos; o olhal novo da
+mísula ganhou caixa). No navegador (servidor próprio, PC 1280 × 720 e celular deitado 844 × 390): a solução inteira com arremessos de Fogo de
+verdade, o giz pelo pincel do motor e o dado de Peso posicionado no R (a porta abre); a demonstração acesa; um passeio com W pela escada, pela
+frente do móbile, por trás da estela e pela galeria.
+
+## 142. A sala 15 do capítulo 2: A Balança que Fala, o cesto vazio, e a escada dos cestos (`?cap2=1`; enigmista)
+
+**O pedido do Pedro (30/11): o jogo não pode ficar repetitivo.** Um tipo de puzzle pode voltar, mas cada vez um pouco mais complexo; senão o jogador
+aprende uma vez e faz todos. O capítulo 2 se apoia muito em balanças (s2, s7, s10, s12, s14), em cestos fechados (s15, s17, s18) e na grade 3×3 (s5,
+C8, s13). Esta seção põe a s15 no jogo como um degrau de verdade acima da s14 e da s10, refaz a s17 e a s18 (de projeto) para que nenhuma se resolva
+com o jeito da anterior, e confere as 18 salas. Solução da s15 no `PUZZLES.md`, Sala 40; a prova em `tools/verify_c2_cestos.mjs` (as três salas).
+
+### 142.1 A s15: o que a ficha tinha, e por que mudou
+A ficha (DOIS = 3; UM + TRÊS = DOIS; UM = QUATRO + 1; o CRIME 4) estava no nível da s14 ou abaixo: cada frase dava um peso quase direto, e o
+verificador mostrou três furos. (1) **O cesto vazio não estava na conta.** O ferro do cesto não pesa no capítulo (o cesto da s3, o da s9, o aberto
+do segredo desta sala); um cesto fechado pode estar vazio. Com o 0 na conta, a resposta deixava de ser a única possível (num dos pesos que
+as frases aceitavam, UM e DOIS com o dado no CRIME também nivelavam). (2) **Pesar às cegas saía barato:** 3
+julgamentos usando o lado que a balança pende. (3) **A lisa não fazia falta na prática:** quem lia só as outras e supunha cestos pequenos acertava na
+1ª tentativa.
+
+**A s15 agora** (os mesmos cestos, a mesma balança, a mesma resposta TRÊS e QUATRO com o dado na PENA; mudaram as frases e os pesos):
+- no CRIME: «CRIME IGUAL TRÊS PEQUENO» (3); na moldura: «UM IGUAL QUATRO E PEQUENO», «DOIS E TRÊS IGUAL GRANDE» e, na lisa, «UM E TRÊS IGUAL DOIS»;
+- dentro: UM 2, DOIS 2, **TRÊS vazio**, QUATRO 1.
+
+**O que o jogador precisa entender de novo aqui** (nenhuma sala anterior pedia):
+1. **Juntar duas frases para saber o que nenhuma diz sozinha.** Pela lisa, DOIS = UM + TRÊS; posta dentro de «DOIS E TRÊS IGUAL GRANDE», vira UM +
+   dois TRÊS = GRANDE. Na s7 e na s10 as frases diziam o que estava aceso (uma de cada vez, contra a escolha); na s14 os pesos estavam à vista. Aqui o
+   peso só existe na frase, e uma frase fala do peso de outra.
+2. **Um cesto fechado pode estar vazio.** O UM tem pelo menos um pequeno (é o QUATRO e mais um); se o TRÊS tivesse qualquer coisa, o UM ficaria sem
+   nada: o TRÊS está vazio. Quem acha que todo cesto tem alguma coisa dentro não acha peso nenhum que feche (contradição): é o sinal de que leu certo e
+   pensou errado.
+3. **A ignição que não pesa.** O QUATRO e o dado já pesam o CRIME (1 + 2 = 3). Mas a porta diz «ACENDER DOIS»: com uma corda só, a Casa não pesa e
+   o soquete que falta pisca (sem punir). A 2ª corda tem de ser a de um cesto que não muda a conta: o vazio. É a mesma regra da porta da s7 (a porta
+   conta), usada ao contrário.
+
+**A prova** (`verify_c2_cestos`): uma resposta só entre 12, para todo peso de 0 a 9 compatível com as frases; os pesos ficam determinados; **cada
+frase é necessária para ter certeza** (sem qualquer uma, nenhuma combinação nivela em todos os pesos que sobram: um critério mais forte que o da
+ficha); as armadilhas (o número como peso, o número antes da coisa lido como nome, «todo cesto tem alguma coisa», a 2ª ignição em qualquer um) dão
+outra coisa ou nada, e o erro mostra o lado. **O custo de não pensar:** ao acaso, ~6,5 tentativas de ~21 s; pesando às cegas com o MAIS/MENOS de cada
+erro (o jogador que escolhe sempre a combinação mais provável, supondo cestos de 0 a 3, média de 200 jogos), ~5,6: o lado que a balança pende não
+vira oráculo. Sem a lisa, quem pesa com as outras três precisa de ~3,6. Quem lê: 1. **Régua:** 8 (três camadas: a substituição, o vazio, a porta
+que conta), no mesmo número da s14 e acima dela no que pede; a s14 era uma conta de pesos à vista.
+
+### 142.2 A escada dos cestos (s15, s17, s18): uma ideia nova em cada, e o jeito da anterior não serve
+A mesma máquina nas três (`pesoCestos.ts`, a regra no alto do `verify_c2_cestos`); o verificador confere, além de cada sala, **a escada**: o jeito
+de resolver a sala anterior não resolve a seguinte.
+
+| sala | a ideia nova | o que acrescenta à anterior | por que repetir a anterior não dá |
+|---|---|---|---|
+| **s15** A Balança que Fala (8) | o peso só se lê e se calcula juntando frases; o cesto vazio; a 2ª ignição que não pesa | (sobre a s14 e a s10) os pesos saem de igualdades entre cestos, não da vista nem de aceso/apagado | o jeito da s14 (contar o que se vê) não tem o que contar; o da s10 (testar cada frase contra a escolha) não acha pesos |
+| **s17** O Ensaio (9) | **supor e conferir**: as frases de peso podem ser boatos, e a lei «UM BOATO IGUAL VERDADE» decide; **dois cestos vazios fazem dois boatos dizerem o mesmo** (como no Tribunal); o dado vai no **CRIME** | a s15 resolvia juntando frases até fechar; aqui as confirmadas sozinhas deixam várias contas, e cada boato é uma hipótese | só com as confirmadas (o jeito da s15): nenhuma resposta garantida. O hábito «um vazio e um que feche, o dado na PENA» não nivela com nenhum dos dois vazios: o par certo pesa MAIS que o crime |
+| **s18** A Balança Grande (10) | **um cesto pende sobre o prato do CRIME**: o que cai lá conta contra; a resposta é uma **diferença** (um cesto em cada prato), não uma soma; o CRIME é liso | tudo da s17 (boatos, a lei, agora DOIS) com cinco cestos, mais o lado de cada um | contando tudo na PENA (o hábito da s17), nenhuma resposta garantida, e com os pesos certos a resposta não nivelaria; sem esfregar o CRIME, nenhuma |
+
+**A s17 refeita** (projeto; a ficha nova em `docs/cap2/puzzles.md`): CRIME «DOIS GRANDE» (4); confirmadas «UM E DOIS IGUAL UM» (o DOIS está vazio,
+dito com todas as letras: a s15 ensinou que pode) e «TRÊS E QUATRO IGUAL UM»; boatos «UM E TRÊS IGUAL TRÊS PEQUENO», «TRÊS IGUAL PEQUENO», «DOIS E
+TRÊS IGUAL PEQUENO»; lei «UM BOATO IGUAL VERDADE». Com o DOIS vazio, os dois últimos boatos dizem o mesmo (o TRÊS pesa um pequeno): a lei derruba os
+dois, o 1º é o verdadeiro (UM + TRÊS = 3), e só fecha com o TRÊS também vazio: UM 3, QUATRO 3. **Queimar UM e QUATRO e o dado no CRIME**: 6 = 4 +
+2. A ficha antiga quebrava com o vazio (duas respostas) e quem lia só as confirmadas acertava na 1ª.
+
+**A s18 refeita** (projeto): cinco cestos, **o CINCO pende sobre o CRIME**; CRIME liso «DOIS GRANDE» (4); confirmadas «DOIS IGUAL PEQUENO», «DOIS E
+CINCO IGUAL TRÊS», «UM E CINCO IGUAL QUATRO»; boatos «DOIS IGUAL CINCO», «QUATRO IGUAL DOIS E GRANDE», «QUATRO IGUAL QUATRO PEQUENO» (o boato de que
+o nome é o peso), «UM IGUAL TRÊS E PEQUENO»; lei «DOIS BOATO IGUAL VERDADE». Pesos UM 2, DOIS 1, TRÊS 2, QUATRO 3, CINCO 1. **Queimar QUATRO (cai na
+PENA) e CINCO (cai no CRIME) e o dado na PENA**: 3 + 2 = 4 + 1. Pesando às cegas, ~9,2 julgamentos de 10,5 ao acaso. A ficha antiga era a s17 maior
+(o mesmo raciocínio com mais frases). **[motor, para quando a s18 for feita]** `makeCestos` ganha o lado de cada cesto (`lado: 'crime'`: pende de
+uma trave sobre o prato do CRIME e cai nele); **[cenógrafo]** o cesto do CRIME pendurado tem de se ler como «do lado do crime» de onde se lê. A linha
+2 («PENA IGUAL CRIME BOATO») continua só no altar da s18; nenhuma das frases acima a antecipa.
+
+### 142.3 As 18 salas do capítulo 2: o mecanismo, as ferramentas e a ideia nova de cada uma
+| s | sala | o mecanismo | ferramentas | a ideia nova |
+|---|---|---|---|---|
+| 1 | A Placa | placa e grade com postigo; correntes cruzadas | Peso | o dado pesa; a placa certa é a do outro lado (a corrente cruza) |
+| 2 | Os Quatro Pratos | balança travada | Peso | o dado pesa como um GRANDE; IGUAL volta ao meio; o dado soma com o que está no prato |
+| 3 | O Contrapeso | corrente na roda | Peso | IGUAL fica onde está; a Casa não pesa gente e leva quem está em cima |
+| 4 | A Casa das Máquinas | respiro; C7 | (Peso + Fogo, segredo) | a constelação cujo poste sobe pelo peso |
+| 5 | A Lousa de Pedra | grade 3×3 de placas, cordas | Fogo + Peso | escrever com peso: o fogo põe pedras, o dado é o último ponto |
+| 6 | As Gangorras | Fio de Fogo com calhas que viram | Fogo + Peso | o peso decide para onde o fogo corre |
+| 7 | A Balança Acesa | balança com braseiros pendurados | Fogo + Peso | o que se acende cai e pesa; o peso faz duas frases dizerem o mesmo |
+| 8 | As Pontes Levadiças | três pontes em contrapeso | Fogo + Peso | de que lado da conta se tira o peso; voltar |
+| 9 | A Gaiola | elevador de contrapeso | Fogo + Peso (+ giz na cena) | tirar o peso certo (o PEQUENO) para o dado vencer; subir de dentro |
+| 10 | O Arquivo Alto | a máquina da s7 | Fogo + Peso + giz | o giz LÊ; a porta não diz quantos; o dado no outro prato |
+| 11 | O Mirante dos Pesos | respiro; C8 | (as três, segredo) | a constelação com giz |
+| 12 | A Lacuna | balança e frase com casas | Fogo + Peso + giz | o giz ESCREVE um nome; a Casa faz o que a frase diz; o nome não é o peso |
+| 13 | A Lousa de Giz | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto (o centro começa afundado) |
+| 14 | O Móbile | balança pendurada noutra e funil | Fogo + Peso + giz | o número antes da coisa é quantidade; uma viga sente tudo o que pende dela |
+| 15 | A Balança que Fala | cestos fechados | Fogo + Peso + giz | o peso só se lê e se calcula juntando frases; o cesto vazio; a ignição que não pesa |
+| 16 | O Fio Pesado | Fio de Fogo, gangorras, braseiros de parede | Fogo + Peso + giz | segurar a que pende DEPOIS de acender, com o fogo correndo (o tempo); a linha a giz por cima do apagado |
+| 17 | O Ensaio | cestos fechados com boatos | Fogo + Peso + giz | supor e conferir (a lei); o vazio faz dois boatos dizerem o mesmo; o dado no CRIME |
+| 18 | A Balança Grande | cestos dos dois lados | Fogo + Peso + giz | o peso que cai no CRIME conta contra (uma diferença); o crime liso; o altar do Eco |
+
+**Os pares que se repetem sem subir** (a conferência pedida):
+- **s13 e a C8 (s11).** A C8 é a regra da s13 antiga (queimar duas barras, o dado embaixo da pedra que não é dele, o giz nas linhas), e a camada 2
+  dela manda voltar **depois** da s13: o jogador chega lá sabendo mais do que ela pede. Como segredo (recompensa de notar, não de pensar) é
+  aceitável, mas pela regra do Pedro é um passo para trás. **Proposta (para o Pedro decidir; muda um segredo pronto):** a C8 ganha a ideia da s13
+  ao contrário (um ponto que a Casa já pôs e que o glifo da constelação não tem), ou passa a valer na 1ª passagem pelo Mirante (camada 1).
+- **A gema `esc` (s15) e a s3.** O segredo é a lição da s3 (pisar na laje, o dado no cesto, subir) sem nada novo. É camada 2 de propósito (notar o
+  cesto aberto e lembrar), e está à vista; fica como está. Se o Pedro quiser mais, a laje pode começar IGUAL (o cesto com um GRANDE e um PEQUENO) e
+  pedir primeiro uma corda queimada, como a s9.
+- **s7 e s10**, **s6 e s16**, **s5 e s13**: sobem (a torção da s10, o tempo da s16, as linhas e o ponto tirado da s13). **s2, s7, s10, s12, s14,
+  s15**: cada balança pede uma coisa que a anterior não pedia (a tabela).
+- **s16** ainda não existe; a ficha (escrever ESCREVER, segurar a gangorra depois de acender) é a reprise de três salas, e a novidade é o tempo. Na hora
+  de fazer, conferir com esta tabela que ela não vira só «a s6 com mais calhas».
+
+### 142.4 A s14: a estela fica onde está
+O cenógrafo (§141.1) viu que, do lugar de leitura, a frase da estela cai embaixo dos botões no celular. A conta, agora no `verify_c2_movel`: no
+celular deitado (844 × 390), olhando o meio do vão, o P começa a 137 px e a ponta da frase acaba a 707 px; os botões começam a 742. **O que tapa a
+frase de perto é o dado da mão, não os botões.** E o que tem de ser visto junto é a conta (as três cargas e o funil, 61°), com folga; a frase se lê e
+se escreve na própria estela, porque o giz pede 1,4 m. As duas mudanças propostas pioravam outra coisa: aproximar a estela (x 5,4 → 4,6) esbarra no
+funil (as caixas se cruzam) e, recuada para não esbarrar, o soquete fica atrás do funil visto do lugar de leitura; girá-la 15° para o lugar de leitura
+traz a ponta direita para a frente e **alarga** o vão. Nada mudou no `SALA` da s14.
+
+### 142.5 A sala no jogo
+- **A sala** (`rooms/c2cestos.ts`, a planta `planta_cap2.py`, a caixa de 16 × 12 m girada para o sul com a origem em (90, -8)): entra-se na galeria a
+  -6 no mundo (o corredor plano da porta da s14) e desce-se 3 m pela escada da parede da esquerda; a porta, a -8, fica num patamar 1 m acima do chão,
+  com degraus. A moldura na parede da esquerda, depois da escada; os rótulos CRIME e PENA em pedrinhas ao lado dos pratos; a tábua da porta com os
+  dois soquetes. O fim da demonstração com `?cap2=1` passou para a porta desta sala.
+- **O Escrivão** (`HISTORIA.md` E3, cap. 2, s15: «um salão de pesos, do alto; escreve um título a giz em cima de uma porta à frente e vai»; força 1,
+  a prevista): na borda alta (4,4 m, nas paredes do fundo e da direita), de costas, escrevendo ESCREVER a giz em cima da porta (o título da s16)
+  enquanto o jogador está na sala; depois vira e sai pelo arco da direita, que dá para o salão de pesos. Sem fala. O pó do giz continua caindo.
+- **O segredo** (a gema `esc`, a 6ª do jogo, `gems.ts`): a laje em contrapeso no canto da direita (pesoRoda.ts, a regra da s3) sobe 4,25 m com quem
+  está nela quando o dado vai no cesto aberto do poço; da borda, o nicho ao lado do título. A mira do cesto vai até a alça (de cima da laje, por cima
+  do meio-fio do poço, o que se vê do cesto é a borda e a alça). Nada dela junto do Escrivão: força 0 (a gema não é dela).
+- **O motor:** `pesoCestos.ts` (`makeCestos`: a balança do móbile com uma viga só, os cestos nas cordas, o Fogo pelo toque a cada passo da física,
+  «ACENDER n» com os soquetes que piscam, o julgamento pelo dado, o erro que pende e então o escuro com `ctx.here()`, o dado de volta à mão antes de
+  julgar de novo; `makeLisa`, a tábua lisa); `pesoMovel.ts` ganhou `alto` (o dado em cima de um cesto caído ainda pesa no prato).
+- **Colisão:** a capa do meio-fio do poço, os trilhos e as braçadeiras acima dele, a capa da galeria e o lado dos degraus baixos ganharam caixa;
+  `verify_colisao --sala 40` e `--resolvidas`: zero buracos (a s14 também).
+- **Testes:** `tsc`, `npm run build`, todos os `tools/verify_*.mjs`, `verify_i18n`. No navegador (servidor próprio, PC 1280 × 720 e celular deitado
+  844 × 390): a solução com arremessos de Fogo de verdade, o giz pelo pincel do motor na lisa e o dado posicionado na PENA (a porta abre, a saída
+  fecha a demonstração); os erros (DOIS e TRÊS com o dado no CRIME: a PENA sobe; QUATRO e UM com o dado na PENA: desce; uma corda só: o soquete
+  pisca; a 3ª corda não pega); o segredo inteiro (a laje sobe, a borda, o nicho, a gema).
+
+**Para os outros:**
+- **[narrador]** o nome («A Balança que Fala», placeholder), o subtítulo («Os cestos estão fechados.», placeholder), o título dos autos (DIZER, a
+  sugestão da ficha, em `autos.ts`); a legenda do erro é a de sempre («A Casa não aceitou · A balança pendeu.»). As frases novas da s15 estão acima;
+  as da s17 e da s18, na ficha. Uma frase de pensamento para quem fica preso na contradição do vazio seria bem-vinda, mas não é necessária (o soquete
+  que pisca já pede a 2ª ignição).
+- **[cenógrafo]** a arte da sala (o que está aqui é o funcional legível); em especial: os quatro cestos idênticos e o nome bem legível na plaqueta; o
+  cesto aberto do segredo, que é o único que mostra o que tem dentro (ele ensina que o ferro não pesa: ler bem o GRANDE dentro dele, de onde se
+  passa); a borda alta e o arco do Escrivão; no celular, o dado da mão tapa a parte de baixo dos cestos vistos do lugar de leitura (o jogador anda,
+  mas vale olhar).

@@ -222,7 +222,17 @@ put(R2(113, 'Lousa de Giz', 'A Lousa de Giz', None, None, None, -2.0, 5.5, 2.0, 
 S[114] = {'n': 'O Móbile', 'x0': -8.0, 'x1': 8.0, 'z0': -16.0, 'z1': 2.0, 'door': -16.0, 'ent': 2, 'exit': [0, -16, 0, -1], 'entry': [0, 2, 0, -1], 'y': -6.0, 'h': 7.5}
 MOVEL = Room(114, 'S', 90.0, -31.0)
 put(R2(114, 'O Móbile', 'O Móbile', None, None, None, -6.0, 1.5, -2.0, -6.0, hole=(84.0, -28.0), room=MOVEL))
-put(mk(115, 'Balança que Fala', 'A Balança que Fala', (82.0, -10.0, 98.0, 2.0), 'N', 90.0, 'S', 'S', 90.0, 'S', -9.0, -1.0, -6.0, -8.0))
+# (a s15 já existe no jogo: rooms/c2cestos.ts; DESIGN.md §142. A caixa é a da estimativa, 16 × 12 m (82–98 × -10–2), girada para o SUL com a
+# origem em (90, -8): entra-se pela parede norte em x 90 e sai-se pela parede sul em x 90, as duas no meio de x local 0. O chão fica a -9, como a
+# planta; a ENTRADA a -6 (a porta da s14, `level_out(114)`): uma galeria a -6 e a escada da parede da esquerda, como a s12 a s14; a PORTA a -8,
+# num patamar 1 m acima do chão. A borda alta do Escrivão (+4,4 no local, -4,6 no mundo) corre pelas paredes do fundo e da direita, e um arco na
+# da direita dá para o lado do salão. O POÇO do cesto do contrapeso da gema desce 4,85 m no canto da entrada à direita (local 5,95; 0,85): é a
+# faixa da sala que não fica em cima da s7 (a s7 começa em y -5 no plano), e passa a 1,9 m do corredor 6→7. Sem furo)
+S[115] = {'n': 'A Balança que Fala', 'x0': -8.0, 'x1': 8.0, 'z0': -10.0, 'z1': 2.0, 'door': -10.0, 'ent': 2, 'exit': [0, -10, 0, -1], 'entry': [0, 2, 0, -1], 'y': -9.0, 'h': 8.0}
+BALFALA = Room(115, 'S', 90.0, -8.0)
+_px, _py = BALFALA.P(5.95, 0.85)
+put(R2(115, 'Balança que Fala', 'A Balança que Fala', None, None, None, -9.0, -1.0, -6.0, -8.0, room=BALFALA,
+       parts=[(None, -9.0, -1.0), ((_px - 0.72, _py - 0.72, _px + 0.72, _py + 0.72), -13.85, -9.0)]))
 put(mk(116, 'O Fio Pesado', 'O Fio Pesado', (58.0, 2.5, 78.0, 13.5), 'E', 8.0, 'W', 'W', 8.0, 'W', -8.0, -3.5, -8.0, -8.0))
 put(mk(117, 'O Ensaio', 'O Ensaio', (43.0, -21.0, 55.0, 1.0), 'S', 49.0, 'N', 'E', -12.0, 'E', -12.0, -7.5, -8.0, -16.0))
 SALAO = (58.0, -22.0, 78.0, -2.0)
@@ -474,7 +484,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz'), (MOVEL, 'O Móbile')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz'), (MOVEL, 'O Móbile'), (BALFALA, 'A Balança que Fala')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo

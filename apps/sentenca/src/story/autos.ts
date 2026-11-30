@@ -56,7 +56,11 @@ export const ROOM_AUTOS: Record<string, string> = {
   // relevo da própria sala; GIZ só repetiria o apelido. Não ajuda no puzzle: o modelo já mostra o centro vazio, e MENOS não diz qual ponto nem
   // como (o IGUAL). Narrador, 30/11. Força 0 na escada E2: fala da sala e do nome que se perde, não de quem escreve)
   'A Lousa de Giz': 'menos',
-  // (a sugestão da ficha, docs/cap2/puzzles.md «Os títulos dos autos»: COLOCAR, o verbo que a sala ensina pela demonstração. Placeholder do
-  // enigmista: o narrador decide; força 0 na escada E2)
-  'O Móbile': 'colocar',
+  // (não bate: ela viu um brinquedo; os autos, o que se pôs nos pratos. Faz par com o MENOS da sala anterior: tirar um ponto, pôr uma pedra, a
+  // medida do capítulo como conta, sem ninguém dizer. Lê-se desde a s2 (MAIS no prato que desce). COLOCAR, a sugestão da ficha, só repetiria a
+  // estela e a demonstração (o critério da Lacuna e da Lousa de Giz). Não ajuda no puzzle: não diz em que prato nem quanto. Narrador, 30/11.
+  // Força 0 na escada E2: fala do que se faz na sala, não de quem escreve)
+  'O Móbile': 'mais',
+  // (placeholder do enigmista: DIZER, a sugestão da ficha, «a balança que fala»; o léxico a põe no cap. 3, então lê depois. O narrador decide)
+  'A Balança que Fala': 'dizer',
 };

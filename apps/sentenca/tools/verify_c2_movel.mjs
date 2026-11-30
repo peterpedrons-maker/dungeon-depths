@@ -463,6 +463,20 @@ for (let x = S.X0; x <= S.X1; x += 0.25) for (let z = S.Z0; z <= S.GZ; z += 0.25
   const esq = ang(lv.P - PW / 2, MV.z);
   const dir = ang(FR.x + FTOT / 2, FR.z);
   check(dir - esq < 95, `do lugar de leitura (${lx}, ${lz}): do P à ponta da frase são ${(dir - esq).toFixed(0)}° (a tela do PC mostra 95° na horizontal): as três cargas, o funil e a frase de um lugar só`);
+  // no celular deitado (844 × 390, 66° na vertical): os botões GIRAR/POSICIONAR/ARREMESSAR começam a 742 px; o que fica livre vai da borda
+  // esquerda até eles. A conta (o enigmista, 30/11, o pedido do cenógrafo no §141.1): com o olhar no meio do vão, a ponta da frase cai antes dos
+  // botões; e o que tem de ser visto JUNTO (as três cargas e o funil, a conta da sala) cabe com folga. A frase se lê e se escreve na própria
+  // estela (o giz pede 1,4 m), então a estela fica onde está (aproximá-la em x esbarra no funil; recuá-la põe o soquete atrás dele; girá-la para
+  // o lugar de leitura traz a ponta direita para a frente e alarga o vão)
+  {
+    const tH = Math.tan((33 * Math.PI) / 180) * (844 / 390);
+    const bot = ((742 / 844) * 2 - 1) * tH; // (a tangente do ângulo onde começam os botões)
+    const meio = (esq + dir) / 2;
+    const xPx = (a) => ((Math.tan(((a - meio) * Math.PI) / 180) / tH + 1) / 2) * 844;
+    const fun = ang(FX + 0.31, FZ);
+    check(Math.tan(((dir - meio) * Math.PI) / 180) < bot && Math.tan(((esq - meio) * Math.PI) / 180) > -tH, `celular deitado, olhando o meio do vão: o P começa em ${xPx(esq).toFixed(0)} px e a ponta da frase acaba em ${xPx(dir).toFixed(0)} px (os botões começam em 742)`);
+    check(fun - esq < 2 * Math.atan(bot) * (180 / Math.PI), `o que se vê junto (do P ao funil, a conta da sala): ${(fun - esq).toFixed(0)}°, com folga na área livre do celular`);
+  }
   const px = (s, d, lines, fov) => (s / d) * (lines / (2 * Math.tan((fov * Math.PI) / 360)));
   const dR = Math.hypot(lv.R - lx, MV.z - lz, MV.panY - EYE);
   const dF = Math.hypot(FR.x - lx, FR.z - lz, FR.y - EYE);

@@ -13,6 +13,7 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'c6', chapter: 1, room: 'O Claustro do Vento', where: 'a constelação C6 (sala 21)' },
   { id: 'c7', chapter: 2, room: 'A Casa das Máquinas', where: 'a constelação C7 (cap. 2, s4): o IGUAL das vigas, o braseiro que sobe' },
   { id: 'c8', chapter: 2, room: 'O Mirante dos Pesos', where: 'a constelação C8 (cap. 2, s11): CONTAR com pedras, o dado e o giz na lousa velha, o braseiro que sobe' },
+  { id: 'esc', chapter: 2, room: 'A Balança que Fala', where: 'a borda alta do Escrivão (cap. 2, s15): a laje em contrapeso sobe com quem pisa nela e põe o dado no cesto' },
 ];
 
 // quantas faces estão completas com n gemas

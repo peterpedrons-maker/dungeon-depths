@@ -35,7 +35,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s10 | O Arquivo Alto | pronta |
 | s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
-| s15 | A Balança que Fala (3ª gema) | **em construção** (enigmista) |
+| s15 | A Balança que Fala (3ª gema, `esc`) | pronta (arte e textos a fazer) |
 | s16 | O Fio Pesado | por fazer |
 | s17 | O Ensaio | por fazer |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
