@@ -39,4 +39,7 @@ export const ROOM_AUTOS: Record<string, string> = {
   // no começo de tudo e sobe de outro até o Escrivão, que espera lá em cima. Só se lê no cap. 6, quando POÇO chega; força 0 na escada E2:
   // fala do lugar, não de quem escreve. ACIMA, a alternativa, só se lê no cap. 5 e repetiria a direção do VOLTAR da sala anterior)
   'A Volta à Biblioteca': 'poco',
+  // (bate, e lê: CRIME é o achado da sala, a tábua mais velha. A sugestão da ficha; [narrador] decide. Força 0 na escada E2: a tábua fala dos que
+  // vieram antes, não de quem escreve)
+  'O Arquivo Alto': 'crime',
 };

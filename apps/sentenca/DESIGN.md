@@ -4563,3 +4563,102 @@ z -22,15 na passarela. A porta do alto da s9 não encerra mais nada (`exitReache
 - **[enigmista]**
   - o Fogo nas cordas da s9 (§134.1) continua: na prova da cena, a corda foi queimada pelo gancho;
   - o `exitReached` da s9 saiu (o fim da demonstração é o `demoEnd` da Biblioteca); o verificador da s9 não o lia.
+
+**Decidido pelo Pedro (30/11):** o friso fica com **os títulos dos autos** (uma palavra por sala já passada; as frases das portas dariam ~130
+símbolos numa faixa só) e a **porta nova do Átrio** fica como está no capítulo 1, fechada, com a gema apagada e o glifo (uma promessa, não um
+puzzle: nada nela se acende nem se mexe). As cordas da s9 já queimam com o arremesso de verdade (§133.2).
+
+## 136. A sala 10 do capítulo 2: O Arquivo Alto, a torção da Balança Acesa, e o giz que lê (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2arquivo.ts`; ficha s10 em `docs/cap2/puzzles.md`, 3ª rodada; nível 6; `tools/verify_c2_arquivo.mjs`, reescrito: ele
+LÊ o bloco `SALA` da sala; a solução no `PUZZLES.md`, Sala 35). A mesma máquina da s7 (`pesoRoberval.ts`, os braseiros pendurados que caem acesos)
+com as quatro torções da ficha: os tamanhos misturados (UM e DOIS GRANDES e TRÊS PEQUENO à esquerda, QUATRO e CINCO PEQUENOS à direita), a porta
+sem conta (só «IGUAL CONFIRMADO» na cartela), a confirmada numa **tábua lisa** que o giz lê e o dado no outro prato.
+- **Onde fica:** S[110] em `planta_cap2.py`, agora uma `Room` de verdade (`Room(110, 'E', 64, 37, 'L', -10, 'F', 0)`): o retângulo da planta
+  aprovada, sem mudar nada (62–80 × 30–44, 18 × 14 m, o chão a +7,3, o teto a +11,8), girado para o leste. Entra-se pela parede oeste, em z 37,
+  vindo da **porta alta da Biblioteca** (DOOR_BIB2); sai-se pela parede da esquerda (a norte), em x 74, para o Mirante (o corredor 10→11, 22 m,
+  continua o da planta). Sem furo. `--checar` não acusa nada; o quadrado da face 4 continua exato. As duas imagens da planta foram refeitas.
+- **A geometria, as massas e as frases** ficam no bloco `const SALA = {...}; // fim da SALA`, em JSON puro, que o verificador lê.
+
+**A 3ª rodada da ficha (o que não cabia no motor):**
+- **«ACENDER TRÊS» e «ACENDER UM» viraram «ACENDER BRASEIRO TRÊS» (a lisa) e «ACENDER BRASEIRO UM» (o boato)**, como na s7: o número depois da coisa
+  é nome (`LINGUA.md`). Lida como quantidade («acender três»), a lisa chega à mesma resposta (o verificador mostra): não abre outra.
+- **As bacias cresceram** (raio 1,1 m, braço 1,65): dois GRANDES e um PEQUENO cabem atrás, com 6 cm entre eles, e o dado (44 cm) na frente.
+- **A lisa fica à esquerda da moldura, no mesmo plano** (a estela dela), atrás da bacia da esquerda, perto dos braseiros dela; a moldura talhada de
+  frase confirmada (a `plaque`) aparece, a frase não. Esfrega-se de pé na frente da bacia da esquerda (3,45 m; o giz risca até 4,5).
+- **A frotagem:** com a cal de sempre, a palavra revelada era branco sobre o giz branco e não se lia. Nas tábuas que se esfregam, as palavras
+  ficam por cima do giz e ESCURAS (o sulco no meio do giz); a sala cuida da cor delas (`burnable`). Aceita, a lisa acende em ouro, e se mostra
+  também para quem acertou sem esfregá-la.
+- **O ensino do giz que lê** (orgânico, sem aviso e sem punição): a 1ª tábua da estante da direita, perto da entrada, na altura dos olhos, está
+  gasta e lisa, e alguém já esfregou giz na metade dela: VOCÊ ACENDER aparece (o giz de outra pessoa, um decalque, e o toco gasto no chão
+  embaixo); esfregar o resto mostra a mesma frase das vizinhas. É a demonstração antes da lisa do puzzle.
+- **O erro mostra o porquê, com três sinais:** pende (MAIS e MENOS); no meio, a Casa conta os boatos verdadeiros um por um e, se a conta não dá
+  dois, o DOIS da lei pulsa; se o TRÊS não caiu, a moldura da lisa pulsa (a legenda nova «A Casa confirmou outra coisa.», **[narrador]**). Quem
+  ignora a lisa e tenta a outra resposta que as frases deixam vê só a lisa pulsar.
+- **Um julgamento por erro:** na s7, depois do escuro, o dado de Peso que ficava na bacia não julgava de novo porque a porta pedia três ignições.
+  Aqui a porta não conta: o escuro repunha a sala e o dado, ainda na bacia, mandava pesar de novo (um 2º escuro). O julgamento agora espera o dado
+  voltar à mão depois de um erro.
+- **O Fogo nos braseiros, a regra da s8** (§133.2): o dado de Fogo acende o braseiro quando encosta na cesta ou na corda dele (o fogo desce pela
+  corda até as brasas), conferido a cada passo da física em `clampDie` (`queima` no bloco `SALA`), com a mira (`fireAim`), a ajuda de mira
+  (`fireNear`), a trava «só o mirado» (`lock`) e um toque por arremesso (`shotGate`). Os pendurados não têm caixa: o dado passa pelos vizinhos.
+- **O escuro pergunta `ctx.here()`:** quem sai da sala no meio do erro encontra tudo reposto, sem escuro.
+
+**A prova** (`verify_c2_arquivo.mjs`, OK): uma resposta entre 64 (qualquer conjunto × o lado do dado); só a balança deixa 8; sem a balança, 4
+conjuntos; sem a lisa, 2 (o giz é necessário); com o TRÊS caído, a balança obriga um GRANDE da esquerda, um PEQUENO da direita e o dado na
+direita (4); cada boato e a lei são necessários; os hábitos, o número como peso, o hábito da s7, as leituras erradas do E e as do número fecham;
+todo erro no meio mostra o que falhou. **A geometria com o arremesso do motor** (a mão, o ponto livre, o arco de `arcTo`, a ajuda de mira, passos
+de 1/120 s, o quique nas caixas da balança, da moldura, da lisa e das réguas): numa grade de 25 cm na frente da balança, cada braseiro acende de
+167 a 184 lugares (PC e celular iguais); do lugar de leitura, os cinco. O posicionar alcança as duas bacias; os nomes (9 px no celular) e a
+moldura (10 px) se leem do lugar de leitura; a linha do olho até a moldura passa por cima das chamas baixas e por baixo dos pendurados; a lisa
+se esfrega e se lê; a tábua mais velha se vê inteira da entrada; o ensino e as tábuas da história ficam longe da balança; o soquete da p23 fica a
+3,2 m dos pratos e da lisa. **O custo:** ao acaso ~32 tentativas de ~17 s (~9 min); quem entende só a balança, 4,5 na média; com a lisa, 2,5; quem
+lê tudo, 1. **A régua:** 6, o mesmo da ficha; mais pesado que a s9 (três ferramentas, três camadas e a torção da s7).
+
+**A história** (`docs/cap2/textos.md` §3): as estantes até o teto (a da direita, com um pilar e a tocha no meio, e a do fundo), as tábuas legíveis
+na altura dos olhos perto da entrada («VOCÊ ACENDER CASA CONFIRMADO» e «PENA IGUAL CRIME CONFIRMADO»; ao olhar a primeira, se o marco `peso` existe,
+o pensamento «A mesma frase. Aqui, outra marca.», uma vez, sem travar); a **tábua mais velha** no fundo, de frente para quem entra (o relevo do vulto
+que fala com a marca BOATO e os que apontam; «CRIME IGUAL MENTIR CONFIRMADO»; o achado de CRIME); a **ala escura** no canto do fundo à esquerda,
+com o **soquete frio** na ponta da estante (o segredo da p23: o dado de Fogo nele acende a lamparina da ala e mostra a vaga vazia; a folha aparece
+quando a p23 existir em `herpages.ts`). Força 0 na escada E2.
+
+**O motor** (edições pontuais):
+- **`Room.linkedEntry`** (`types.ts`, `scene.ts`): a entrada desta sala não vem da porta da anterior na lista (a s9, que leva ao vão alto), e sim de
+  uma ligação (`links`, §135). O motor não faz o corredor da fila, nem a passagem, nem o caminho do mapa entre as duas. A ligação `bib-arquivo` vai
+  da face de dentro da entrada do Arquivo (a dona do corredor, como os corredores da fila, que cobrem a espessura da parede) até a porta alta da
+  Biblioteca: 5,3 m retos, a +7,3.
+- **A Biblioteca** (`biblioteca.ts`, só com `CAP2`): o trecho do fundo da parede leste (z -26 a -18) virou uma peça com o vão em arco na altura da
+  passarela, em z -23,05 (ARQ_Z), com o mesmo aro, pedra-chave e soleira do vão alto (o código do aro virou uma função, `aro(z)`, para os dois); as
+  caixas do dado e os retângulos do jogador (no térreo a parede inteira; em cima, menos o vão); o chão do vão no `onPass`; a ligação nos `links`.
+  Sem `?cap2=1`, nada muda.
+- **O fim da demonstração passou para a porta do Arquivo Alto** (a última sala: `exitReached`, pela porta da esquerda, depois de a Casa aceitar). O
+  `demoEnd` da Biblioteca (seguir o Escrivão no escuro) saiu, de `biblioteca.ts` e de `bibGiz.ts`. O Escrivão continua indo embora rumo à porta do
+  Arquivo e sumindo na distância.
+- **O giz depois de recarregar:** `CHALK_OK` era só a sala de teste; com `?cap2=1` o giz da cena da s9 sumia ao voltar ao jogo salvo (o marco `giz`
+  ficava, a mão não). Agora vale também com `CAP2`.
+
+**Conferida no jogo** (servidor próprio na 5327, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390, com toque): entrar andando da
+passarela da Biblioteca pela porta alta; a solução inteira, nos dois, com arremessos de Fogo de verdade e o dado posicionado; o erro sem a lisa
+(UM + DOIS + QUATRO + CINCO, o dado na direita: no meio, acendem os dois boatos do UM e a lisa pulsa); o hábito da s7 (DOIS + TRÊS + QUATRO com o
+dado na esquerda: pende); um escuro por erro e o dado de volta à mão; o giz de verdade (o pincel do motor) na lisa e na tábua do ensino; o
+pensamento; o soquete da ala; a saída pela porta da esquerda (o fim da demonstração). `verify_colisao --sala 35` e `--sala 11` sem buracos,
+também com `--resolvidas`.
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira (hoje é o funcional legível, tema `umida`): o arquivo como lugar (as estantes, as tábuas, a luz; a tocha na lisa da estante do
+    ensino deixa a pedra laranja demais), a balança da s7 com as bacias maiores;
+  - a lisa reconhecível como lisa e polida (hoje um retângulo claro com a moldura); a tábua do ensino fica a 68° do olhar de quem entra: um
+    pouco mais de vida em volta dela (o toco de giz, o pó) ajuda a ser achada;
+  - a ala escura escura de verdade (a luz ambiente da sala a deixa visível) e a vaga vazia;
+  - a tábua mais velha (o relevo é um desenho provisório no traço dos Banhos Secos) e a grade no chão para a Balança do cap. 1 lá embaixo (a
+    oportunidade da planta, §7);
+  - a porta alta na Biblioteca (o vão e o aro são os do vão alto; a parede nova é uma peça só com o vão) e o corredor de ligação.
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'O Arquivo Alto': T('O Arquivo Alto', 'The High Archive', 'El Archivo Alto')`; o apelido dela pode ser
+    outro) e o subtítulo «Tábuas até o teto.» (o de `textos.md` §3);
+  - o título dos autos (pus CRIME, a sugestão da ficha: lê, e é o achado da sala);
+  - a legenda nova do erro da lisa, «A Casa confirmou outra coisa.» (e as outras duas, que são as da s7);
+  - a forma da lisa «ACENDER BRASEIRO TRÊS CONFIRMADO» e do boato «ACENDER BRASEIRO UM»;
+  - a 2ª linha das tábuas («PENA IGUAL CRIME CONFIRMADO», menor) e a frase da tábua mais velha;
+  - a página p23 (a vaga vazia está pronta).
+- **[Pedro]** O fim da demonstração com `?cap2=1` agora é a porta do Arquivo Alto (não mais seguir o Escrivão no escuro da passarela).

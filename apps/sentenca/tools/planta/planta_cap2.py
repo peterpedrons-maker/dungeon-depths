@@ -184,7 +184,12 @@ DOOR_BIB = (56.0, 60.0)  # na parede leste do Átrio, perto da entrada, depois d
 LIFT = (65.1, 61.5)  # o elevador: a gaiola da s9 (no plano, o meio dela)
 DOOR_BIB2 = (56.0, 37.0)  # a porta do 2º andar: na parede leste do Átrio, no fim da passarela alta da direita, depois da Sala de Aula
 # ── a 2ª metade: o 2º andar (Arquivo e Mirante) e a ESPIRAL que desce em volta do salão de pesos ──
-put(mk(110, 'Arquivo Alto', 'O Arquivo Alto', (62.0, 30.0, 80.0, 44.0), 'W', 37.0, 'E', 'N', 74.0, 'N', 7.3, 11.8, 7.3, 7.3))
+# (a s10 já existe no jogo: rooms/c2arquivo.ts; DESIGN.md §136. A caixa é a da estimativa, 18 × 14 m, o teto a +11,8, girada para o LESTE: entra-se
+# pela parede oeste em z 37, vindo da porta alta da Biblioteca (DOOR_BIB2) por uma ligação fora da fila (a sala é a dona do corredor), e sai-se pela
+# parede da ESQUERDA (a norte) em x 74, para o Mirante. Sem furo)
+S[110] = {'n': 'O Arquivo Alto', 'x0': -7.0, 'x1': 7.0, 'z0': -16.0, 'z1': 2.0, 'door': -16.0, 'ent': 2, 'exit': [-7.0, -10.0, -1, 0], 'entry': [0, 2, 0, -1], 'y': 7.3, 'h': 4.5}
+ARQUIVO = Room(110, 'E', 64.0, 37.0, 'L', -10.0, 'F', 0.0)
+put(R2(110, 'Arquivo Alto', 'O Arquivo Alto', None, None, None, 7.3, 11.8, 7.3, 7.3, room=ARQUIVO))
 put(mk(111, 'Mirante dos Pesos', 'O Mirante dos Pesos', (48.0, -2.0, 80.0, 8.0), 'S', 74.0, 'N', 'W', 3.0, 'W', 7.3, 12.0, 7.3, 7.3, hole=(52.0, 4.0), kind='respiro'))
 put(mk(112, 'A Lacuna', 'A Lacuna', (37.0, -24.0, 50.0, -4.0), 'S', 43.5, 'N', 'N', 43.5, 'N', 2.0, 6.5, 2.0, 2.0))
 put(mk(113, 'Lousa de Giz', 'A Lousa de Giz', (56.0, -44.0, 80.0, -30.0), 'W', -36.0, 'E', 'E', -36.0, 'E', -2.0, 2.5, -2.0, -2.0))
@@ -441,7 +446,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo

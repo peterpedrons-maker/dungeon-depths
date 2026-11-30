@@ -549,6 +549,17 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   2º andar acessível só pelo elevador (as escadas seguem desabadas, como no cap. 1); a mesa do escritório **sem o toco de giz** depois da cena.
 
 ### s10 · O Arquivo Alto · nível 6 · Peso + Fogo + giz · `verify_c2_arquivo.mjs` (2ª rodada: a torção da Balança Acesa)
+> **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2arquivo.ts`; DESIGN.md §136; PUZZLES.md, Sala 35).** A lógica e a resposta são as mesmas; o que
+> mudou para caber no motor e se ler:
+> - **«ACENDER BRASEIRO TRÊS»** (a lisa) e **«ACENDER BRASEIRO UM»** (o boato): o número depois da coisa é nome (a nota do narrador, abaixo).
+> - **A porta não conta mesmo:** qualquer conjunto, de nenhum a cinco, chega ao julgamento (64 tentativas possíveis, não 62). O julgamento espera o
+>   dado voltar à mão depois de um erro (sem a conta da s7, o dado que ficava na bacia julgava de novo depois do escuro).
+> - **As bacias maiores** (raio 1,1 m): dois GRANDES e um PEQUENO cabem atrás, o dado na frente.
+> - **A lisa** fica à esquerda da moldura, no mesmo plano, com a moldura de frase confirmada à vista; a frase aparece escura no meio do giz
+>   (frotagem). No erro em que ela não vale, a moldura dela pulsa.
+> - **O ensino do giz que lê:** uma tábua da história, perto da entrada, gasta e meio esfregada por alguém (VOCÊ ACENDER à mostra).
+> - **O segredo da p23:** a ala escura no canto do fundo à esquerda, o soquete frio na ponta da estante, a vaga vazia.
+> - **O Fogo** acende o braseiro quando encosta na cesta ou na corda dele, a cada passo da física (a regra da s8).
 - **Por que mudou.** O mesmo problema da s7 antiga: o Peso só julgava. Agora é a torção da s7 (fileira regra → torção), na 1ª sala com o giz, o giz
   que LÊ (esfregar uma tábua lisa mostra a frase).
 - **A ideia.** A máquina da s7 com quatro mudanças: (1) os tamanhos se misturam (o peso de cada braseiro se lê nele); (2) a porta **não diz quantos**

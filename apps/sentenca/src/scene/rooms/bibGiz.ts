@@ -462,8 +462,6 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
     interactable,
     update,
     hidden: () => ph === 10,
-    // o fim da demonstração (DESIGN.md §135): com o giz na mão, quem segue o Escrivão no escuro, rumo à porta do Arquivo
-    demoEnd: () => ph === 10 && ctx.have().chalk && upstairs && ctx.player.pos.z < o.ARQ_Z + 0.9,
     state: () => ({ ph, t: +t.toFixed(2), shown, lit: entries.filter((e) => e.on).length, chalk: stick.visible, scribe: [+sc.x.toFixed(2), +sc.z.toFixed(2)] }),
   };
 }

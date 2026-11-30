@@ -201,6 +201,9 @@ export interface Room {
   // andares). `id` junta as duas pontas; `at` = onde a geometria da sala acaba (local; dx, dz = para fora dela); `y` = o chão ali (local); a
   // ponta com `own` é a dona do corredor de ligação. O motor faz o corredor, a passagem para desenhar uma sala da outra e o caminho no mapa
   links?: { id: string; at: Opening; y: number; own?: boolean }[];
+  // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
+  // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
+  linkedEntry?: boolean;
   passage?: PassageRig; // (a sala de passagem entre capítulos: o Poço de Carga)
   // O CORREDOR VESTIDO (DESIGN.md §126.1): a sala veste o corredor de ligação que sai da porta dela (`pts` e `y` do MUNDO; `toRoom` leva um
   // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.

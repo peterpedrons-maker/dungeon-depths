@@ -40,9 +40,10 @@ const CAP2 = [
   // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos
   // dois pratos de cada pedestal, e a frase do lintel «NOME IGUAL COISA CONFIRMADO» com os pedestais em equilíbrio embaixo (demonstração)
   { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },
-  // s10 (2ª rodada): a tábua mais velha (o achado de CRIME); as tábuas com a linha 1 + CONFIRMADO; a tábua lisa que o giz lê («ACENDER TRÊS»);
-  // os braseiros pendurados da s7, com o número no aro (rótulo); a porta é só «IGUAL CONFIRMADO» no fiel
-  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'mais', 'menos', 'e'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'mentir', 'n1', 'n2', 'n3', 'n4', 'e', 'boato', 'igual', 'verdade')], exige: ['acender', 'conf', 'boato', 'e', 'n1', 'n2', 'n3', 'n4', 'igual', 'verdade'] },
+  // s10 (3ª rodada, no jogo: rooms/c2arquivo.ts): a tábua mais velha (o achado de CRIME, relevo + frase); as tábuas da estante com a linha 1 e a 2
+  // (VOCÊ ACENDER CASA CONFIRMADO · PENA IGUAL CRIME CONFIRMADO); a lisa que o giz lê («ACENDER BRASEIRO TRÊS CONFIRMADO»); os braseiros da s7 com o
+  // número no corpo (rótulo); a Casa conta os boatos no meio (efeito de E e da lei); IGUAL na cartela, MAIS e MENOS nos aventais
+  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'mais', 'menos', 'e'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'pena', 'igual', 'crime', 'mentir', 'brasa', 'n1', 'n2', 'n3', 'n4', 'e', 'boato', 'verdade')], exige: ['acender', 'brasa', 'conf', 'boato', 'e', 'n1', 'n2', 'n3', 'n4', 'igual', 'verdade'] },
   // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24
   { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
   // s12: PEGAR acende e a Casa ergue as pedras com esses nomes (efeito); os números talhados nas pedras (rótulo)

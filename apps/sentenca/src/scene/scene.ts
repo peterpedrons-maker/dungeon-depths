@@ -59,6 +59,7 @@ import { buildC2Gangorras } from './rooms/c2gangorras';
 import { buildC2BalancaAcesa } from './rooms/c2balancaacesa';
 import { buildC2Levadicas } from './rooms/c2levadicas';
 import { buildC2Elevador } from './rooms/c2elevador';
+import { buildC2Arquivo } from './rooms/c2arquivo';
 import { buildC2Descida } from './rooms/c2descida';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
@@ -144,6 +145,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2BalancaAcesa] : []), // NÍVEL 5. A BALANÇA ACESA (Fogo + Peso): o que se acende cai no prato; a balança, os boatos e a lei (DESIGN.md §132)
     ...(CAP2 ? [buildC2Levadicas] : []), // NÍVEL 6. AS PONTES LEVADIÇAS (Fogo + Peso): três pontes em contrapeso que sobem 6 m; uma corda certa e a volta à entrada (DESIGN.md §133)
     ...(CAP2 ? [buildC2Elevador] : []), // NÍVEL 6. A VOLTA À BIBLIOTECA (Fogo + Peso): o poço do elevador ao lado da Biblioteca; queimar o PEQUENO e subir de dentro (DESIGN.md §134)
+    ...(CAP2 ? [buildC2Arquivo] : []), // NÍVEL 6. O ARQUIVO ALTO (Fogo + Peso + giz): a torção da Balança Acesa; entra-se pela porta alta da Biblioteca (DESIGN.md §136)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.
@@ -1242,8 +1244,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let holds = 0;
   // o jogador começa SEM NADA nas mãos: o dado e o giz são achados (progresso salvo)
   let hasDie = progress.has('dado');
-  // o GIZ só existe a partir do capítulo 2 (DIRECAO_DE_ARTE.md §4.9): no capítulo 1 ele não aparece nem em saves antigos; só na sala de teste
-  const CHALK_OK = LAB;
+  // o GIZ só existe a partir do capítulo 2 (DIRECAO_DE_ARTE.md §4.9): no capítulo 1 ele não aparece nem em saves antigos; só na sala de teste e
+  // com o capítulo 2 (`?cap2=1`: o giz da cena da s9 continua na mão ao voltar ao jogo salvo, e o Arquivo Alto o pede, §136)
+  const CHALK_OK = LAB || CAP2;
   let hasChalk = CHALK_OK && progress.has('giz');
 
   let camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number } = null;
@@ -2030,6 +2033,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     for (let i = 0; i + 1 < rooms.length; i++) {
       const a = rooms[i];
       const b = rooms[i + 1];
+      if (b.linkedEntry) continue; // (a entrada dela vem por uma ligação fora da fila, §136: o corredor é o da ligação, mais abaixo)
       const pa = places[i];
       const pb = places[i + 1];
       const ex = exitOf(a);
@@ -2125,6 +2129,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     });
     const paths: { a: number; b: number; pts: XZ[]; y: number }[] = [];
     for (let i = 0; i + 1 < rooms.length; i++) {
+      if (rooms[i + 1].linkedEntry) continue; // (§136: o caminho até ela é o da ligação, que entra abaixo)
       const ex = exitOf(rooms[i]);
       const en = entryOf(rooms[i + 1]);
       const door = places[i].xz(ex.x, ex.z);

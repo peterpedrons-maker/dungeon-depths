@@ -147,16 +147,18 @@ export function buildBiblioteca(ctx: Ctx): Room {
     const gaps = side < 0 ? [WINGS.pedras, WINGS.papel] : [WINGS.museu, WINGS.aula];
     const mids = gaps.map(([a, b]) => (a + b) / 2);
     const cuts = [Z0, ...mids.flatMap((m) => [m - 1, m + 1]).sort((a, b) => a - b), Z1];
-    // (com o capítulo 2, o último trecho da parede leste, entre a Ala do Museu e a frente, é a parede da porta nova e do vão alto: mais abaixo)
+    // (com o capítulo 2, o último trecho da parede leste, entre a Ala do Museu e a frente, é a parede da porta nova e do vão alto: mais abaixo;
+    // e o primeiro, do fundo até a passagem da Sala de Aula, é a parede da porta alta do Arquivo, DESIGN.md §136: também mais abaixo)
     const novaSeg = (k: number) => CAP2 && side > 0 && k === cuts.length - 2;
+    const arqSeg = (k: number) => CAP2 && side > 0 && k === 0;
     for (let k = 0; k < cuts.length - 1; k++) {
-      if (novaSeg(k)) continue;
+      if (novaSeg(k) || arqSeg(k)) continue;
       if (k % 2 === 0) wall(side, cuts[k], cuts[k + 1]);
       else wall(side, cuts[k], cuts[k + 1], 2.8, H - 2.8);
     }
     // (o dado bate nas paredes do Átrio, nas ombreiras e nas vergas das passagens, e o jogador nas ombreiras: DESIGN.md §124)
     const wx0 = side < 0 ? -AX - WT : AX;
-    for (let k = 0; k < cuts.length - 1; k++) boxes.push(mkBox(wx0, k % 2 === 0 ? 0 : 2.8, cuts[k], wx0 + WT, H, cuts[k + 1]));
+    for (let k = 0; k < cuts.length - 1; k++) if (!arqSeg(k)) boxes.push(mkBox(wx0, k % 2 === 0 ? 0 : 2.8, cuts[k], wx0 + WT, H, cuts[k + 1]));
     for (const m of mids) {
       for (const z of [m - 1.1, m + 1.1]) {
         kit.box(0.4, 2.9, 0.3, kit.slab, side * (AX - 0.15), 1.45, z, false);
@@ -166,7 +168,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       boxes.push(mkBox(side < 0 ? -AX - 0.05 : AX - 0.35, 2.8, m - 1.25, side < 0 ? -AX + 0.35 : AX + 0.05, 3.1, m + 1.25));
     }
     // o Átrio (para o jogador): as paredes, menos as passagens
-    for (let k = 0; k < cuts.length - 1; k += 2) if (!novaSeg(k)) rects.push(side < 0 ? [-AX - 0.4, cuts[k], -AX, cuts[k + 1]] : [AX, cuts[k], AX + 0.4, cuts[k + 1]]);
+    for (let k = 0; k < cuts.length - 1; k += 2) if (!novaSeg(k) && !arqSeg(k)) rects.push(side < 0 ? [-AX - 0.4, cuts[k], -AX, cuts[k + 1]] : [AX, cuts[k], AX + 0.4, cuts[k + 1]]);
     // as passarelas dos andares de cima (vazias, sem acesso: as escadas desabaram). Com o capítulo 2, a de cima da direita é de andar (chega-se
     // nela pelo vão alto, do alto da s9): desce 12,5 cm, para o chão ficar rente ao alto da s9
     for (const y0 of [WALK_Y, 8.8]) {
@@ -186,34 +188,72 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const NOVA_Z0 = (WINGS.museu[0] + WINGS.museu[1]) / 2 + 1; // (-6: o fim da passagem da Ala do Museu)
   if (CAP2) {
     nova = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: true, wallMat: atrioWallM, uvScale: T, thick: WT, frame: { q: 3, x: AX, z: NOVA_Z, a: NOVA_Z0 - NOVA_Z, b: Z1 - NOVA_Z }, holes: [{ x: VAO_Z - NOVA_Z, y: PASS_Y, w: 2 * DW, h: ARCH_TOP }] });
-    // o aro do vão alto (a mesma forma do aro das portas: as ombreiras e o arco, 30 cm para dentro, sobre a passarela) e a pedra-chave
-    const g = new THREE.Group();
-    g.position.set(AX, PASS_Y, VAO_Z);
-    g.rotation.y = (3 * Math.PI) / 2;
-    kit.group.add(g);
+    // o aro de um vão alto (a mesma forma do aro das portas: as ombreiras e o arco, 30 cm para dentro, sobre a passarela), a pedra-chave e a
+    // soleira: o do vão para a s9 e o da porta alta do Arquivo (§136)
     const R2 = DW + 0.3;
-    const ring = new THREE.Shape();
-    ring.moveTo(-R2, 0);
-    ring.lineTo(-R2, DH);
-    ring.absarc(0, DH, R2, Math.PI, 0, true);
-    ring.lineTo(R2, 0);
-    ring.lineTo(DW, 0);
-    ring.lineTo(DW, DH);
-    ring.absarc(0, DH, DW, 0, Math.PI, false);
-    ring.lineTo(-DW, 0);
-    ring.closePath();
-    const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: 0.3, bevelEnabled: false, curveSegments: 12 }), kit.slab);
-    g.add(rm);
-    kit.surfaces.push(rm);
-    const key = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.38, 0.34), kit.stone);
-    key.position.set(0, ARCH_TOP + 0.15, 0.19);
-    g.add(key);
-    kit.surfaces.push(key);
-    // a soleira (pedra lavrada, no chão do vão, na espessura da parede)
-    kit.box(WT + 0.02, 0.04, 2 * DW, kit.slab, AX + WT / 2, PASS_Y + 0.02, VAO_Z, false);
-    // (o dado bate no aro do vão: as ombreiras e o arco em três caixas)
-    for (const s of [-1, 1]) boxes.push(mkBox(AX - 0.3, PASS_Y, VAO_Z + (s < 0 ? -R2 : DW), AX, PASS_Y + DH, VAO_Z + (s < 0 ? -DW : R2)));
-    boxes.push(mkBox(AX - 0.3, PASS_Y + DH, VAO_Z - R2, AX, PASS_Y + ARCH_TOP + 0.34, VAO_Z + R2));
+    const aro = (zc: number) => {
+      const g = new THREE.Group();
+      g.position.set(AX, PASS_Y, zc);
+      g.rotation.y = (3 * Math.PI) / 2;
+      kit.group.add(g);
+      const ring = new THREE.Shape();
+      ring.moveTo(-R2, 0);
+      ring.lineTo(-R2, DH);
+      ring.absarc(0, DH, R2, Math.PI, 0, true);
+      ring.lineTo(R2, 0);
+      ring.lineTo(DW, 0);
+      ring.lineTo(DW, DH);
+      ring.absarc(0, DH, DW, 0, Math.PI, false);
+      ring.lineTo(-DW, 0);
+      ring.closePath();
+      const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: 0.3, bevelEnabled: false, curveSegments: 12 }), kit.slab);
+      g.add(rm);
+      kit.surfaces.push(rm);
+      const key = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.38, 0.34), kit.stone);
+      key.position.set(0, ARCH_TOP + 0.15, 0.19);
+      g.add(key);
+      kit.surfaces.push(key);
+      // a soleira (pedra lavrada, no chão do vão, na espessura da parede)
+      kit.box(WT + 0.02, 0.04, 2 * DW, kit.slab, AX + WT / 2, PASS_Y + 0.02, zc, false);
+      // (o dado bate no aro do vão: as ombreiras e o arco em três caixas)
+      for (const s of [-1, 1]) boxes.push(mkBox(AX - 0.3, PASS_Y, zc + (s < 0 ? -R2 : DW), AX, PASS_Y + DH, zc + (s < 0 ? -DW : R2)));
+      boxes.push(mkBox(AX - 0.3, PASS_Y + DH, zc - R2, AX, PASS_Y + ARCH_TOP + 0.34, zc + R2));
+    };
+    aro(VAO_Z);
+    // A PORTA ALTA DO ARQUIVO (s10, §136): o trecho do fundo da parede leste (z -26 a -18) com um vão em arco na altura da passarela, o mesmo do
+    // vão alto. A parede é uma peça só, com a espessura dela, e o vão furado (a forma deitada na parede: o x dela é -z, e a espessura vai para
+    // fora, em +x)
+    {
+      const [za, zb] = [Z0, (WINGS.aula[0] + WINGS.aula[1]) / 2 - 1];
+      const sh = new THREE.Shape();
+      sh.moveTo(-zb, 0);
+      sh.lineTo(-za, 0);
+      sh.lineTo(-za, H);
+      sh.lineTo(-zb, H);
+      sh.closePath();
+      const hole = new THREE.Path();
+      const u = -ARQ_Z;
+      hole.moveTo(u - DW, PASS_Y);
+      hole.lineTo(u + DW, PASS_Y);
+      hole.lineTo(u + DW, PASS_Y + DH);
+      hole.absarc(u, PASS_Y + DH, DW, 0, Math.PI, false);
+      hole.lineTo(u - DW, PASS_Y);
+      sh.holes.push(hole);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: WT, bevelEnabled: false, curveSegments: 12 });
+      const uv = geo.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / T, uv.getY(i) / T);
+      const wm = new THREE.Mesh(geo, atrioWallM);
+      wm.rotation.y = Math.PI / 2;
+      wm.position.set(AX, 0, 0);
+      kit.add(wm);
+      // (o dado: a parede dos dois lados do vão, embaixo dele e em cima do arco)
+      boxes.push(mkBox(AX, 0, za, AX + WT, H, ARQ_Z - DW), mkBox(AX, 0, ARQ_Z + DW, AX + WT, H, zb));
+      boxes.push(mkBox(AX, 0, ARQ_Z - DW, AX + WT, PASS_Y, ARQ_Z + DW), mkBox(AX, PASS_Y + ARCH_TOP, ARQ_Z - DW, AX + WT, H, ARQ_Z + DW));
+      // (o jogador: no térreo, a parede inteira; lá em cima, a parede menos o vão)
+      rects.push([AX, za, AX + 0.4, zb, 3.5], [AX, za, AX + 0.4, ARQ_Z - DW, undefined, 3.5], [AX, ARQ_Z + DW, AX + 0.4, zb, undefined, 3.5]);
+      rects.push([AX - 0.3, ARQ_Z - R2, AX, ARQ_Z - DW, PASS_Y + 3.5, PASS_Y], [AX - 0.3, ARQ_Z + DW, AX, ARQ_Z + R2, PASS_Y + 3.5, PASS_Y]);
+    }
+    aro(ARQ_Z);
     // a passarela de cima da direita é de andar: o dado pousa nela e bate no guarda-corpo
     boxes.push(mkBox(PASS_X0, PASS_Y - 0.25, Z0, AX, PASS_Y, Z1), mkBox(RAIL_X - 0.05, PASS_Y, Z0, RAIL_X + 0.05, PASS_Y + 0.95, Z1));
     // (para o jogador lá em cima: o guarda-corpo, a parede do fundo, as paredes de cima das passagens das alas da direita; quem está no térreo
@@ -797,7 +837,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   void tmp;
 
   // o chão: o térreo, e (com o capítulo 2) a passarela de cima da direita e o chão do vão alto, para quem está lá em cima
-  const onPass = (x: number, z: number, feet: number) => CAP2 && feet > PASS_Y - 0.6 && z >= Z0 && z <= Z1 && ((x >= PASS_X0 - 0.05 && x <= AX) || (x > AX && x <= AX + WT + 0.05 && Math.abs(z - VAO_Z) <= DW));
+  const onPass = (x: number, z: number, feet: number) => CAP2 && feet > PASS_Y - 0.6 && z >= Z0 && z <= Z1 && ((x >= PASS_X0 - 0.05 && x <= AX) || (x > AX && x <= AX + WT + 0.05 && (Math.abs(z - VAO_Z) <= DW || Math.abs(z - ARQ_Z) <= DW)));
   const floorOf = (x = 0, z = 0, feet = 0) => (onPass(x, z, feet) ? PASS_Y : 0);
   return {
     skyHoles: SKY,
@@ -866,12 +906,13 @@ export function buildBiblioteca(ctx: Ctx): Room {
     holdsDie: () => false,
     ...(CAP2
       ? {
-          // (DESIGN.md §135) as passagens para a s9: o corredor da porta nova (térreo) e o vão alto (passarela de cima)
+          // (DESIGN.md §135) as passagens para a s9: o corredor da porta nova (térreo) e o vão alto (passarela de cima); (§136) e a porta alta do
+          // Arquivo, no fim da passarela (o corredor é do Arquivo). O fim da demonstração passou para a porta do Arquivo Alto
           links: [
             { id: 'bib-terreo', at: { x: AX + CORRIDOR, z: NOVA_Z, dx: 1, dz: 0 }, y: 0 },
             { id: 'bib-alto', at: { x: AX + WT, z: VAO_Z, dx: 1, dz: 0 }, y: PASS_Y },
+            { id: 'bib-arquivo', at: { x: AX + WT, z: ARQ_Z, dx: 1, dz: 0 }, y: PASS_Y },
           ],
-          demoEnd: () => !!giz?.demoEnd(),
         }
       : {}),
     update(dt, t) {

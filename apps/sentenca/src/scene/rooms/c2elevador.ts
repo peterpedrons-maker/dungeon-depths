@@ -996,7 +996,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
     dieFloor: (x, z) => floorAt(x, z, dieY() + 0.1).h,
     holdsDie: () => onGaiola() || onCesto(),
-    // (a porta do alto leva ao 2º andar da Biblioteca, §135: o fim da demonstração passou para a Biblioteca, depois da cena do giz, `demoEnd`)
+    // (a porta do alto leva ao 2º andar da Biblioteca, §135; o fim da demonstração é a porta do Arquivo Alto, a s10, §136)
     update(dt, t) {
       kit.tick(dt, t);
       update(dt, t);
