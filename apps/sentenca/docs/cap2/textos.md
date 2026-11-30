@@ -29,7 +29,7 @@ gemas) é o `enigmista` **[enigmista]**.
 | p20 | s4, respiro 1 | **caminho** | 0 | 8 / 9 / 8 |
 | p21 | s5 a s8 (Fogo + Peso), ao lado de um dado de pedra | segredo | 0 | 8 / 8 / 8 |
 | p22 | s9, térreo: a recompensa do Museu que pesa nomes | segredo | **1** | 10 / 11 / 9 |
-| p23 | s10, o Arquivo alto: na vaga vazia de uma estante | segredo | 0 | 8 / 11 / 9 |
+| p23 | s10, o Arquivo alto: na vaga vazia de uma estante (no jogo) | segredo | 0 | 9 / 11 / 8 |
 | p24 | s11, respiro 2, o mirante sobre o salão de pesos | **caminho** | 0 | 9 / 10 / 9 |
 | p25 | s12 a s14 (já com giz), um segredo de giz | segredo | 0 (desorienta) | 8 / 8 / 10 |
 | p26 | s15 ou s16 | segredo | **1** | 7 / 7 / 7 |
@@ -85,14 +85,12 @@ gemas) é o `enigmista` **[enigmista]**.
     id: 'p23',
     where: 'cap. 2, s10 (o Arquivo alto): na única vaga vazia de uma estante de tábuas [cenógrafo]',
     // (ela tinha parado de contar na p18; volta a contar, e sabe. "Duzentas e poucas": o Contador chega a 216 no cap. 3, e ninguém diz o que é.
-    // "Lugar vazio para mais uma": a próxima sentença, a dela ou a dele. Força 0: não aponta para ninguém)
+    // "Cabe mais uma": a próxima sentença, a dela ou a dele. Força 0: não aponta para ninguém)
+    // (NO JOGO, 30/11, em herpages.ts: "lá de cima" saiu, porque a folha está no próprio Arquivo; "Tem lugar vazio para mais uma" virou duas
+    // constatações, a 2ª mais fria; "Room for one more" no inglês. 9 / 11 / 8 linhas)
     body: [
-      T(
-        'Prometi parar de contar. Contei as tábuas lá de cima: duzentas e poucas.',
-        'I promised to stop counting. I counted the tablets up there: two hundred and some.',
-        'Prometí dejar de contar. Conté las tablas de arriba: doscientas y pico.',
-      ),
-      T('Tem lugar vazio para mais uma.', "There's an empty space for one more.", 'Hay un hueco para una más.'),
+      T('Prometi parar de contar. Contei as tábuas: duzentas e poucas.', 'I promised to stop counting. I counted the tablets: two hundred and something.', 'Prometí dejar de contar. Conté las tablas: doscientas y pico.'),
+      T('Tem um lugar vazio. Cabe mais uma.', 'There is one empty space. Room for one more.', 'Hay un hueco. Cabe una más.'),
     ],
   },
   {
@@ -262,7 +260,14 @@ Nada mais. Nenhum segundo pensamento ao olhar outras tábuas (todas iguais já d
 **Legenda da sala** (se o Arquivo alto for sala própria; se for parte da Biblioteca, não há legenda nova):
 | pt | en | es |
 |---|---|---|
-| Tábuas até o teto. | Tablets up to the ceiling. | Tablas hasta el techo. |
+| Tábuas até o teto. | Tablets to the ceiling. | Tablas hasta el techo. |
+
+**No jogo (30/11, `rooms/c2arquivo.ts`):** o nome «O Arquivo Alto» / «The High Archive» / «El Archivo Alto»; o título dos autos **CRIME** (não bate:
+ela nomeou o lugar, os autos o que ele guarda; a sala fica em cima da Balança do cap. 1, cujo título é PENA); as legendas do erro «A balança pendeu.»,
+«A Casa contou outra coisa.» e, a nova, «A Casa confirmou outra coisa.» / «The House confirmed something else.» / «La Casa confirmó otra cosa.»;
+a lisa «ACENDER BRASEIRO TRÊS CONFIRMADO» e o boato «ACENDER BRASEIRO UM BOATO» (o número depois da coisa é nome, como na s7); as tábuas com
+«PENA IGUAL CRIME CONFIRMADO» embaixo, menor (avistada); a tábua mais velha com «CRIME IGUAL MENTIR CONFIRMADO» (item 7). Sem pensamento no ensino do
+giz, na tábua mais velha nem na ala escura.
 
 **Força:** 0. As tábuas com CONFIRMADO são da Casa e dos condenados antigos; não falam do Escrivão. (As que terminam em pergunta, força 3,
 ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)

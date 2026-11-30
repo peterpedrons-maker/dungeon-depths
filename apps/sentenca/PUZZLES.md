@@ -921,8 +921,8 @@ balança da s7** (pratos por cima, travada pelo ferrolho), com bacias maiores.
   vulto falando com a marca BOATO sobre a fala e os outros apontando para ele, e «**CRIME IGUAL MENTIR CONFIRMADO**» (o achado de CRIME).
 - **Segredo: a ala escura e a folha p23** (camada 1, notar; `verify_c2_arquivo.mjs`, «o segredo da p23»). No canto do fundo à esquerda, uma ala
   fechada por uma estante; na ponta dela, de frente para a sala, um **soquete frio** (a gramática do cap. 1). **Pôr o dado de Fogo nele** (ou
-  acertá-lo): a lamparina da ala acende e mostra a única **vaga vazia** entre as tábuas, com a folha (quando a página existir em `herpages.ts`;
-  hoje só a vaga). Fica a mais de 3 m dos pratos e da lisa: não mexe no puzzle.
+  acertá-lo): a lamparina da ala acende e mostra a única **vaga vazia** entre as tábuas, com a folha p23 (em `herpages.ts` desde 30/11, só com
+  `?cap2=1`); pegar a folha. Fica a mais de 3 m dos pratos e da lisa: não mexe no puzzle.
 - **Conferida no jogo** (enigmista, 30/11, `?cap2=1`, servidor próprio na 5327; PC 1280 × 720 e celular deitado 844 × 390): entrar andando da
   passarela da Biblioteca pela porta alta; a solução inteira com arremessos de Fogo de verdade (a mira na cesta) e o dado posicionado na bacia,
   nos dois; o erro sem a lisa (UM + DOIS + QUATRO + CINCO, o dado na direita: no meio, acendem os boatos do UM, a lisa pulsa); o hábito da s7

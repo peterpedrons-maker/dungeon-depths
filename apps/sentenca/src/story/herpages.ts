@@ -354,6 +354,22 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  // (a p22, a da chave, entra AQUI quando o Museu do cap. 2 existir: o caderno segue a ordem do caminho)
+  {
+    id: 'p23',
+    where: 'O Arquivo Alto (cap. 2, s10): a ala escura no canto do fundo à esquerda; o dado de Fogo no soquete frio da ponta da estante acende a lamparina e mostra a única vaga vazia entre as tábuas, com a folha nela',
+    // (força 0, E2: não fala do Escrivão. Ela tinha parado de contar na p18 e volta, contra a promessa: a mania que o relato confirma ("Conto
+    // tudo"). "Duzentas e poucas": o Contador chega a 216 no cap. 3, e ninguém liga uma coisa à outra; "e poucas" porque as de cima não se alcançam.
+    // "Cabe mais uma": a próxima sentença, a dela ou a de quem achar a folha; ela não diz de quem. A folha está na própria vaga: ela a deixou onde
+    // caberia a tábua. "Room for one more" guarda o sentido de sala ("room") no inglês; "hueco" é a vaga, sem o "vacío" redundante.
+    // Medida: 9 / 11 / 8 linhas de 16 letras)
+    body: CAP2
+      ? [
+          T('Prometi parar de contar. Contei as tábuas: duzentas e poucas.', 'I promised to stop counting. I counted the tablets: two hundred and something.', 'Prometí dejar de contar. Conté las tablas: doscientas y pico.'),
+          T('Tem um lugar vazio. Cabe mais uma.', 'There is one empty space. Room for one more.', 'Hay un hueco. Cabe una más.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

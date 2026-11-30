@@ -41,7 +41,8 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // (o apelido dela é a coisa que ela viu: a gaiola lá em cima, vista do fundo. «A Volta à Biblioteca» é nome de quem já sabe aonde o poço
   // leva, e entregava a chegada. A chave continua a antiga, por causa da planta, como a do Tribunal)
   'A Volta à Biblioteca': T('A Gaiola', 'The Cage', 'La Jaula'),
-  // [narrador] o nome da ficha (s10); o apelido dela pode ser outro (o que ela viu: as tábuas até o teto)
+  // (o apelido dela: o térreo da Biblioteca já é um arquivo de sentenças, e este fica em cima. "Alto" é o andar e as estantes até o teto; e
+  // prepara o Arquivo na rocha do cap. 4, o mesmo lugar lá embaixo. Narrador, 30/11)
   'O Arquivo Alto': T('O Arquivo Alto', 'The High Archive', 'El Archivo Alto'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };
