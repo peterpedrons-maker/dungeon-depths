@@ -55,7 +55,7 @@ s18).
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
-4. Arrumação do código (aos poucos, sem parar as salas): dividir `src/scene/scene.ts` (6,7 mil linhas); mover as salas fora do jogo para
+4. Arrumação do código: dividir `src/scene/scene.ts` (quase 7 mil linhas), quando houver cota (as salas fora do jogo já foram para
    `src/scene/rooms/reserva/`.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
@@ -78,5 +78,6 @@ s18).
 | o projeto do capítulo 2 | `docs/cap2/` (planta, puzzles, textos, arte, som, a passagem) |
 | as decisões e o porquê (o diário do projeto) | `DESIGN.md`; o índice «como é hoje» fica no começo dele |
 | as regras de trabalho (planta antes, 3 idiomas, enigmista, decisões de detalhe) | `CLAUDE.md` da raiz |
+| o catálogo completo do que existe no jogo | `docs/VISAO_GERAL.md` |
 | a interface de lançamento | `INTERFACE.md` |
 | as propostas antigas da sessão de puzzles (histórico) | `PUZZLES_PROPOSTAS.md` |
