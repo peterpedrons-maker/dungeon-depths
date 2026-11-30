@@ -46,6 +46,8 @@ Fonte única: **`tools/lexicon.mjs`** (vocabulário + desenho de cada símbolo).
 Ordem: **verbo, número, coisa, marca.** SE (frase) ENTÃO (frase). IGUAL liga uma coisa a um número ou a outra coisa.
 EM VEZ DE + duas coisas. Marca MEMÓRIA para o passado, PERGUNTA para perguntas, BOATO para o que foi dito
 e não lançado.
+**O número antes da coisa é quantidade** (ACENDER TRÊS BRASEIRO, UM BOATO); **sozinho ou depois da coisa, é nome** (BRASEIRO UM; UM E
+GRANDE; UM DEPOIS QUATRO). Apresentado na Balança Acesa (cap. 2, s7), num par mínimo com a frase da porta; a s12 o firma (narrador, 30/11).
 
 ## Frases e pontuação (proposta; **[DECIDIR]**)
 - **Mesma ordem para todo tipo de frase.** O que muda o "tom" é a **marca final**, não a ordem das palavras. Assim o jogador

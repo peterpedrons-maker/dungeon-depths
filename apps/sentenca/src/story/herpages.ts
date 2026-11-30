@@ -340,6 +340,20 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p21',
+    where: 'A Balança Acesa (cap. 2, s7; ficha 3.5): o nicho fechado num canto longe da balança, em cima das duas placas juntas; numa, o dado de pedra, frio e sem rosto; o dado de Peso na placa vazia, do lado dele, abre o nicho',
+    // (força 0, E2: não fala do Escrivão. "Outro": ela já tinha visto o da Lousa e o do Museu (os dados que pousaram, HISTORIA.md B11). O dado que
+    // fica quieto perto do que pousou é o dado querendo pousar (B7); e dá outra explicação ao olhar longo e quieto do cap. 4 (força 3), o que ajuda a
+    // segurar o palpite. Achada DEPOIS do gesto ("pus o meu do lado"): não entrega o segredo, conta o que o jogador acabou de fazer.
+    // "quieto" é parado e calado; o espanhol fica com "callado" (o dado que não fala), o inglês com "quiet", que guarda os dois)
+    body: CAP2
+      ? [
+          T('Achei outro dado de pedra. Frio, sem rosto.', 'I found another stone die. Cold, no face.', 'Encontré otro dado de piedra. Frío, sin cara.'),
+          T('Pus o meu do lado. Ficou quieto muito tempo.', 'I set mine beside it. It was quiet for a long time.', 'Puse el mío al lado. Se quedó callado mucho rato.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

@@ -28,4 +28,7 @@ export const ROOM_AUTOS: Record<string, string> = {
   // Contrapeso esperam (PLACA, IGUAL, PENA); A Casa das Máquinas é respiro.
   'A Lousa de Pedra': 'pedra', // (bate: ela entendeu; e é aqui que o PEDRA do Pano, no cap. 1, passa a se ler, pelo rótulo do pedestal)
   'As Gangorras': 'fazer', // (não bate: ela nomeou a máquina, os autos o que o fogo faz; o mesmo glifo da porta e do segredo do Fio)
+  // (bate: o que se acende é o que se pesa. É o verbo da linha 1, «VOCÊ ACENDER CASA», em cima de uma balança: o ato posto no prato, a medida da
+  // linha 2 sem dizê-la. Lê desde o cap. 1. CONTAR, a sugestão da ficha, já é o título da Lousa e não tem achado no cap. 2)
+  'A Balança Acesa': 'acender',
 };
