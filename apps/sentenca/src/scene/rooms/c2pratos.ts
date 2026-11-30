@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, perMeter, pesoMats, seep, wetPatch } from '../peso';
+import { Batch, catenary, chainGeometry, corbel, perMeter, pesoMats, ringBolt, seep, shallowPool, stoneBeam, tideLine, wetPatch } from '../peso';
 import { makeGate, makeScale, type Mass, type Scale } from '../pesoFisica';
 import { stairs } from './shell';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -69,9 +69,47 @@ export function buildC2Pratos(ctx: Ctx): Room {
   // ══ AS PAREDES ══
   wallBox(-RX - TW, Z0, -RX, Z1, RH, LOW);
   wallBox(RX, Z0, RX + TW, Z1, RH, LOW);
-  // a escada desce entre dois maciços de pedra (do muro da grade até o pé dela); a face deles dá para a sala de baixo
-  wallBox(-RX, ZS1, -SHW, ZG - 0.2, RH, LOW);
-  wallBox(SHW, ZS1, RX, ZG - 0.2, RH, LOW);
+  // O BALCÃO (cenógrafo, DESIGN.md §127.1): a escada desce entre dois maciços de pedra (do muro da grade até o pé dela), que agora param na
+  // altura do chão de cima, com uma mureta: passada a grade, o jogador vê de cima a sala do julgamento inteira (as quatro balanças travadas e a
+  // porta) antes de descer, e pode andar pelos dois lados do balcão. A face dos maciços dá para a sala de baixo (2,5 m de pedra e a mureta).
+  const PAR = 0.95; // a mureta
+  const PT = 0.32;
+  for (const sg of [-1, 1]) {
+    const xa = sg < 0 ? -RX : SHW;
+    const xb = sg < 0 ? -SHW : RX;
+    wallBox(xa, ZS1, xb, ZG - 0.2, 0, LOW);
+    rects.pop(); // (o maciço barra quem está embaixo; quem está no balcão anda por cima dele; dos três degraus de cima se sobe para ele)
+    rects.push([xa, ZS1, xb, ZG - 0.2, -0.1]);
+    kit.add(floorPlane(xa, xb, ZS1, ZG - 0.2, 0, M.floor, 2 * ST));
+    // a mureta da frente (para a sala de baixo) e a da escada, que começa no 4º degrau (a 0,7 m de fundura): entre ela e o muro da grade fica
+    // a passagem da escada para o balcão, de 1,35 m (com a mureta logo no 2º degrau sobravam 60 cm, a largura exata do jogador)
+    const zp = ZS0 - 1.3;
+    const ix = sg < 0 ? -SHW - PT : SHW; // (a mureta da escada, por cima da borda do maciço)
+    // (a da escada é de pedra; a da frente é um GUARDA-CORPO de ferro sobre um meio-fio baixo: uma mureta cheia de 95 cm tapava justamente as
+    // balanças lá embaixo, que ficam a 48° abaixo do olho de quem se debruça)
+    B.stone(PT, PAR - 0.08, zp - ZS1, M.wall, ix + PT / 2, (PAR - 0.08) / 2, (ZS1 + zp) / 2);
+    B.stone(PT + 0.06, 0.08, zp - ZS1 + 0.06, M.dressed, ix + PT / 2, PAR - 0.04, (ZS1 + zp) / 2); // (a capa de pedra lavrada)
+    const CURB = 0.22;
+    B.stone(xb - xa, CURB, PT, M.dressed, (xa + xb) / 2, CURB / 2, ZS1 + PT / 2);
+    const rz = ZS1 + PT / 2;
+    const n = Math.round((xb - xa - 0.3) / 0.9);
+    const ironAt0 = (w: number, h: number, d: number, mat: THREE.Material, x: number, yy: number, z: number) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, yy, z);
+      B.add(m);
+    };
+    for (let k = 0; k <= n; k++) {
+      const x = xa + 0.15 + ((xb - xa - 0.3) * k) / n;
+      ironAt0(0.07, PAR - CURB, 0.07, M.iron, x, (PAR + CURB) / 2, rz); // o pilarete
+      ironAt0(0.12, 0.04, 0.12, M.ironDark, x, CURB + 0.02, rz); // a sapata chumbada no meio-fio
+    }
+    ironAt0(xb - xa, 0.06, 0.09, M.iron, (xa + xb) / 2, PAR - 0.03, rz); // o corrimão
+    ironAt0(xb - xa, 0.035, 0.04, M.ironDark, (xa + xb) / 2, 0.58, rz); // a travessa do meio
+    for (const [x0, z0, x1, z1] of [[xa, ZS1, xb, ZS1 + PT], [ix, ZS1, ix + PT, zp]] as const) {
+      boxes.push({ min: V3(x0 - 0.03, 0, z0 - 0.03), max: V3(x1 + 0.03, PAR, z1 + 0.03) });
+      rects.push([x0, z0, x1, z1, PAR]);
+    }
+  }
   // o muro da grade do meio: cheio dos lados, o vão no meio com ombreiras e verga de pedra lavrada (o capítulo 2 é de verga), e a pedra acima
   wallBox(-RX, ZG - 0.2, -HW - 1.2, ZG + 0.2, RH);
   wallBox(HW, ZG - 0.2, RX, ZG + 0.2, RH);
@@ -118,15 +156,67 @@ export function buildC2Pratos(ctx: Ctx): Room {
   const phD = phrase(['igual', 'n3', 'pequeno', 'conf'], Z0 + 0.21, LOW + 3.45, 0.3, 62);
   const lit = (p: { fire?: number }, on: boolean, dt: number) => (p.fire = (p.fire ?? 0) + ((on ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 6));
 
-  // ══ VERGA E PILAR, A ÁGUA ══ (o mínimo; a arte é do cenógrafo)
-  B.stone(2 * RX, 0.32, 0.5, M.dressed, 0, RH - 0.16, -2.2);
-  B.stone(2 * RX, 0.32, 0.5, M.dressed, 0, RH - 0.16, -18.6);
-  // a água da Cisterna, lá em cima, escorre por uma junta do teto na parede da esquerda (a umidade tem causa)
-  seep(kit, -RX + 0.02, RH, -7.0, 1, 0, 2.6, 0.7);
-  wetPatch(kit, -RX + 0.6, 0.004, -7.0, 0.7, 0.5, 3);
-  // tochas: nas paredes, longe das frases e dos pratos
-  for (const [x, y, z, nx] of [[-RX + 0.05, 2.1, -1.0, 1], [RX - 0.05, 2.1, -1.0, -1], [-RX + 0.05, LOW + 2.6, -19.4, 1], [RX - 0.05, LOW + 2.6, -19.4, -1], [-RX + 0.05, LOW + 2.6, -14.8, 1], [RX - 0.05, LOW + 2.6, -14.8, -1]] as const)
-    kit.torch(x, y, z, nx, 0, x * 0.7 + z * 0.3);
+  // ══ A ARQUITETURA, A LUZ E A ÁGUA ══ (cenógrafo, DESIGN.md §127.1)
+  // VERGA, não arco: vigas retas de pedra lavrada atravessando a sala, sobre mísulas nas paredes, com o fundo bem acima de onde o dado chega
+  // (2,4 m). Duas na metade de cima (uma antes das balancinhas, outra entre elas e a grade) e uma, mais alta e mais grossa, no salão de baixo,
+  // atrás da fila das balanças travadas: ela rachou no vão comprido e levou um estribo de ferro (o peso à vista). Nenhuma passa por cima de prato.
+  for (const [z, h, w, cr] of [[-2.4, 0.4, 0.5, []], [-7.7, 0.4, 0.5, []], [-18.2, 0.55, 0.62, [0.8]]] as const) {
+    boxes.push(stoneBeam(kit, B, M, [-RX, z], [RX, z], RH - h, { h, w, cracks: [...cr] }));
+    corbel(B, M, -RX, RH - h, z, 1, 0, w + 0.3);
+    corbel(B, M, RX, RH - h, z, -1, 0, w + 0.3);
+    // (as mísulas são sólidas: o dado que sobe junto da parede bate nelas)
+    for (const sg of [-1, 1]) boxes.push({ min: V3(sg < 0 ? -RX : RX - 0.5, RH - h - 0.55, z - (w + 0.3) / 2), max: V3(sg < 0 ? -RX + 0.5 : RX, RH - h, z + (w + 0.3) / 2) });
+  }
+  // a água da Cisterna, lá em cima, escorre por uma junta do teto na parede da esquerda (a umidade tem causa), junto da mísula da viga
+  seep(kit, -RX + 0.02, RH, -6.85, 1, 0, 2.6, 0.7);
+  wetPatch(kit, -RX + 0.6, 0.004, -6.85, 0.7, 0.5, 3);
+  // e o chão de cima escoa para baixo: uma BOCA DE FERRO na face do balcão (o lado da Cisterna) pinga numa poça no salão do julgamento, longe
+  // das balanças; a linha da umidade sobe no pé das paredes de baixo (o fundo da sala), menos perto das tochas (o fogo seca a pedra)
+  const SPX = -3.9;
+  const ironAt = (w: number, h: number, d: number, mat: THREE.Material, x: number, yy: number, z: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, yy, z);
+    B.add(m);
+  };
+  ironAt(0.2, 0.2, 0.22, M.ironDark, SPX, LOW + 2.2, ZS1 - 0.1);
+  ironAt(0.26, 0.05, 0.06, M.iron, SPX, LOW + 2.32, ZS1 - 0.03);
+  const spoutHole = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), new THREE.MeshBasicMaterial({ color: 0x030404 }));
+  spoutHole.position.set(SPX, LOW + 2.2, ZS1 - 0.212);
+  spoutHole.rotation.y = Math.PI;
+  kit.group.add(spoutHole);
+  kit.solid(new THREE.Box3(V3(SPX - 0.13, LOW + 2.08, ZS1 - 0.22), V3(SPX + 0.13, LOW + 2.36, ZS1)), { rect: false });
+  seep(kit, SPX, LOW + 2.1, ZS1, 0, -1, 1.7, 0.5);
+  shallowPool(kit, SPX + 0.1, LOW, ZS1 - 0.5, 0.55, 0.32, 5, 0.15);
+  tideLine(kit, -RX, ZS1, -SHW - 0.2, ZS1, LOW, 0, -1, 0.75);
+  tideLine(kit, -RX, -15.6, -RX, Z0, LOW, 1, 0, 0.6);
+  tideLine(kit, RX, -15.6, RX, Z0, LOW, -1, 0, 0.45);
+  // a argola e a corrente frouxa na parede da direita do salão de baixo, onde se prendia o que descia (longe da fila e da porta; rente à
+  // parede: o jogador para a 30 cm dela)
+  ringBolt(B, M, RX, LOW + 1.75, -18.9, -1, 0);
+  ringBolt(B, M, RX, LOW + 1.75, -20.3, -1, 0);
+  for (const z of [-18.9, -20.3]) kit.solid(new THREE.Box3(V3(RX - 0.2, LOW + 1.6, z - 0.14), V3(RX, LOW + 1.96, z + 0.14))); // (a argola é sólida)
+  const slack = new THREE.Mesh(chainGeometry(catenary(V3(RX - 0.07, LOW + 1.67, -18.9), V3(RX - 0.07, LOW + 1.67, -20.3), 0.45), 0.09, 0.017), M.iron);
+  slack.userData.noCollide = true; // (rente à parede, a 7 cm: o jogador para a 30 cm dela e o dado bate na parede antes)
+  slack.userData.merge = true; // (sem UV: não entra no lote do ferro; o `bake` do kit a junta)
+  kit.group.add(slack);
+  // TOCHAS (todas nas paredes, longe das frases e dos pratos, nenhum par de frente para o prato de uma balança):
+  //  - duas nas paredes do lado, perto da entrada, a 3,6 m da fila: mais perto, a cal das palavras APAGADAS pegava o laranja da chama e o
+  //    brilho, e lia como acesa;
+  //  - duas no muro da grade, uma de cada lado: emolduram a grade e a frase de cima (o ponto para onde se anda), a 2 m dela;
+  //  - duas no salão de baixo, perto do balcão (a luz de lado na fila travada) e duas na parede da porta, acima da frase e a 2 m dela.
+  for (const [x, yy, z, nx, nz] of [
+    [-RX + 0.05, 2.1, -1.0, 1, 0],
+    [RX - 0.05, 2.1, -1.0, -1, 0],
+    [-2.75, 2.25, ZG + 0.25, 0, 1],
+    [2.75, 2.25, ZG + 0.25, 0, 1],
+    [-RX + 0.05, LOW + 2.6, -14.8, 1, 0],
+    [RX - 0.05, LOW + 2.6, -14.8, -1, 0],
+    [-3.0, LOW + 3.6, Z0 + 0.25, 0, 1],
+    [3.0, LOW + 3.6, Z0 + 0.25, 0, 1],
+  ] as const) {
+    kit.torch(x, yy, z, nx, nz, x * 0.7 + z * 0.3);
+    kit.soot(x - nx * 0.0, yy + 0.35, z, nx, nz, 0.7, 1.1); // (a fuligem acima da chama: a fumaça sobe)
+  }
   B.flush(kit);
 
   // ══ O ESTADO ══
@@ -227,9 +317,9 @@ export function buildC2Pratos(ctx: Ctx): Room {
     });
 
   const groundY = (x: number, z: number) => {
-    void x;
     if (z >= ZS0) return 0;
     if (z <= ZS1) return LOW;
+    if (Math.abs(x) > SHW) return 0; // (o balcão)
     const k = Math.min(NSTEP - 1, Math.floor(((z - ZS1) / (ZS0 - ZS1)) * NSTEP));
     return LOW + ((0 - LOW) * (k + 1)) / NSTEP;
   };
@@ -237,7 +327,7 @@ export function buildC2Pratos(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'Os Quatro Pratos',
-    subtitle: T('O peso se soma.', 'Weight adds up.', 'El peso se suma.'),
+    subtitle: T('O peso decide.', 'Weight decides.', 'El peso decide.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -252,7 +342,7 @@ export function buildC2Pratos(ctx: Ctx): Room {
     ambient: { color: 0x5c7c76, intensity: 0.9 },
     boxes: [...boxes, ...kit.boxes, ...gate.boxes, ...scales.flatMap((s) => s.boxes)],
     sockets: scales.flatMap((s) => s.sockets),
-    ambience: { size: 0.6, drips: [{ x: -RX + 0.6, y: 0, z: -7.0 }] },
+    ambience: { size: 0.6, drips: [{ x: -RX + 0.6, y: 0, z: -6.85 }, { x: SPX + 0.1, y: LOW, z: ZS1 - 0.5 }] },
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.9), ...scales.flatMap((s) => s.rects), ...(gate.rect() ? [gate.rect()!] : [])],
     clampDie(p, vel, e, R) {
       if (p.y > RH - R) {
@@ -276,7 +366,7 @@ export function buildC2Pratos(ctx: Ctx): Room {
     },
     groundY,
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
-    dieFloor: (x, z) => (z < ZS0 ? (z <= ZS1 ? LOW : groundY(x, z)) : 0),
+    dieFloor: (x, z) => groundY(x, z),
     holdsDie: () => scales.some((s) => s.dieSide() !== 0),
     exitReached: () => ctx.player.pos.z < Z0 - 1.2,
     update(dt, t) {

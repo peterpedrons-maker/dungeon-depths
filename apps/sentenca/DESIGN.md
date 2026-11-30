@@ -2916,7 +2916,7 @@ só 6 rotas.
 - **As frases das fileiras são BOATOS.** O jogador as completa para ficarem verdadeiras: boato também pode ser verdade.
 - **Um julgamento só, como na 1ª rodada.** A Casa pesa na última fileira com a ponte inteira. Com todas as frases verdadeiras, ela acende a porta;
   com qualquer uma mentindo, a ponte cede.
-- **O erro ensina a regra, não a resposta.** Toda queda é igual: a legenda «A ponte cedeu · Havia mentira na ponte.» (nova, nos três idiomas; o
+- **O erro ensina a regra, não a resposta.** Toda queda é igual: a legenda «Alguma frase mentia.» (revisão do narrador, nos três idiomas; antes «A ponte cedeu · Havia mentira na ponte.»; o
   narrador revisa), a luz correndo de novo pelas confirmadas e o dado olhando para elas. Ela não diz qual frase, nem quantas.
   - A tabela `FPF_CITA` e as confirmadas que ficavam de pé saíram.
 - **A abertura** continua: a ponte de quem veio antes, completa e acesa, não aceita o fogo e cai na última fileira.
@@ -3025,7 +3025,7 @@ conteúdo que se OLHA na sala. Escolheu o conceito I da 4ª rodada (os números 
 - **Continua da 1ª e da 2ª rodada:**
   - um julgamento só, na última fileira com a ponte inteira;
   - a frase da porta acesa pela Casa;
-  - a queda sempre igual («A ponte cedeu · Havia mentira na ponte.»).
+  - a queda sempre igual («Alguma frase mentia.»).
 
   O que mudou: depois da queda, a Casa aponta os **braseiros dela** (o aceso cresce e os frios soltam cinza), e o dado da mão olha para o mais perto.
   Os braseiros dos pares se apagam em cascata com as lajes.
@@ -3447,3 +3447,45 @@ verdadeira por 0,8 s e **fica aberta** (a volta é livre).
 **Para o cenógrafo** (leitura, apontada pelo enigmista): os pinos de frente são só duas argolinhas (pedem presença: um ferrolho atravessado em x,
 à frente do eixo, em ferro claro); MAIS e MENOS a 0,31 m do chão caem no rodapé da tela a 4 m, e aceso é pouco mais claro que apagado; PEQUENO e
 GRANDE quase iguais no celular a 3 m; o dado (0,44 m) esconde a pedra presa do prato do encaixe.
+
+### 127.1 Os Quatro Pratos: a arte e a leitura (cenógrafo)
+
+Só aparência, leitura, colisão e vida: massas, quem julga, quando a grade e a porta abrem, o veredito no pouso, as posições das balanças, dos
+encaixes e das frases não mudaram (`verify_c2_pratos` e a solução inteira no navegador conferidos depois).
+
+**A balança** (`makeScale`, vale para as salas 7, 10, 12, 14, 15, 17 e 18):
+- **O ferrolho** no lugar dos pinos: uma barra de ferro liso, claro e azulado (sem a textura do ferro velho, que a apagava contra o travessão; branca,
+  ela pegava o laranja da tocha e brilhava como escrita acesa), deitada em x logo abaixo do travessão e à frente do eixo, passando por um passador
+  no garfo e por uma **alça pendurada no travessão**. Travada, atravessa a alça; destravada, **corre 26 cm para a esquerda**. Só as balanças que
+  nascem travadas têm ferrolho (`bolt`, padrão `locked`): a diferença entre as soltas da 1ª metade e as travadas da 2ª se vê de longe.
+- **MAIS e MENOS no avental do prato**: uma plaqueta de pedra pendurada na frente de cada bandeja, a ~0,6 m do chão (antes, no batente, a 0,31 m),
+  com os glifos maiores (0,17 m); os painéis entram no grupo do prato e **andam com ele** (a palavra está no prato de que fala; a luz dourada nasce
+  no mesmo grupo). O batente ficou liso.
+- **IGUAL numa cartela** de pedra com capa, presa na frente do poste, a 1,13 m, com o glifo de 0,24 m (no poste de 24 cm ele era um risco).
+- **Aceso × apagado**: a palavra apagada da balança reflete só metade da luz (`color` 0,5 → 1 com o `fire`); a cal continua à vista no escuro (o
+  brilho dela é o da Casa). Perto de uma tocha, a cal apagada pegava o laranja e lia como acesa.
+- **PEQUENO × GRANDE**: a pedra aferida dos pesos é lisa e clara (`lambert` sem textura: uma junta de cantaria no GRANDE fazia dele dois); o
+  pequeno 15 × 13 × 15 cm, o grande 24 × 27 × 24 cm (o dobro na altura). Sem cinta no meio e sem tira na frente (desenhavam uma cruz: o grande lia
+  como quatro pedrinhas): uma **sapata** de ferro no pé, chumbada na bandeja, com as orelhas dos lados. A bandeja virou **ferro escuro** com a
+  borda clara: as pedras saltam dela. As caixas das pedras subiram para 0,27 m: o dado pousado em cima delas continua contando como no prato.
+- **Desempenho**: o travessão e cada prato viram uma malha por material (`bakeParts`); com oito balanças, peça por peça passava de 300 desenhos.
+
+**A sala** (`rooms/c2pratos.ts`):
+- **O balcão**: os dois maciços ao lado da escada pararam na altura do chão de cima. Passada a grade, o jogador anda pelos dois lados do balcão e
+  vê de cima a sala do julgamento inteira (as quatro balanças travadas e a porta) antes de descer. Para a sala de baixo, um **guarda-corpo de
+  ferro** sobre um meio-fio (uma mureta cheia de 95 cm tapava as balanças, que ficam a 48° abaixo do olho); ao longo da escada, mureta de pedra a
+  partir do 4º degrau (entre ela e o muro da grade, a passagem de 1,35 m da escada ao balcão). `groundY`/`dieFloor` sabem do balcão; retângulos com altura.
+- **Verga**: três vigas retas de pedra lavrada sobre mísulas (z = −2,4 e −7,7 em cima; −18,2, mais alta e grossa, no salão de baixo, rachada no
+  vão comprido com o estribo de ferro), todas com o fundo bem acima de onde o dado chega e nenhuma por cima de prato.
+- **Luz** (oito tochas, todas em parede, com fuligem acima): duas perto da entrada (a 3,6 m da fila; mais perto, a cal apagada lia como acesa),
+  duas no muro da grade emoldurando a grade e a frase (a 2 m dela), duas no salão de baixo junto do balcão e duas na parede da porta, acima da frase
+  e a 2 m dela. Sem furo de luz (os da face 4 são das salas 4, 7, 11 e 14).
+- **Água com causa**: a junta do teto escorrendo junto da mísula (em cima, com o chão encharcado); uma **boca de ferro** na face do balcão (o lado
+  da Cisterna) pingando numa poça no salão de baixo, longe das balanças; a linha da umidade no pé das paredes de baixo, menos perto das tochas;
+  as duas gotas no som ambiente. Na parede da direita de baixo, duas argolas com uma corrente frouxa.
+- **Colisão**: `verify_colisao --sala 27` sem buracos, também com a sala resolvida (`--resolvidas`): mísulas e argolas sólidas.
+
+**O que não deu**: o dado pousado (0,44 m) ainda esconde, **de frente**, a pedra presa do prato do encaixe: para ela aparecer por cima dele seria
+preciso pedra mais alta que ~0,4 m, e o dado pousado em cima dela deixaria de contar como no prato (a regra do `onPan`). Ela aparece de lado,
+do balcão e da escada. O dado da mão no PC cobre o prato da direita só enquanto a mira está no poste; mirando o prato (o encaixe), ele fica no
+meio da tela, livre: nada a fazer na sala.
