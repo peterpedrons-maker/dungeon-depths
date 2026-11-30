@@ -26,21 +26,37 @@ export interface Plate {
   force(down: boolean): void; // (salvamento: a sala resolvida volta com a placa como ficou)
 }
 // `load`: outra coisa pesando nela agora (a pedra que caiu em cima, na Lousa de Pedra); `quiet`: não dizer «Leve demais» agora (o dado de Fogo
-// arremessado numa corda cai em cima das placas o tempo todo: o aviso é para quem PÕE o dado errado nela)
-export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: number; half?: number; onChange?: (down: boolean) => void; load?: () => boolean; quiet?: () => boolean }): Plate & { boxes: Box[] } {
+// arremessado numa corda cai em cima das placas o tempo todo: o aviso é para quem PÕE o dado errado nela). `batch`: a moldura e o fundo vão para
+// o lote da sala (uma malha por material para TODAS as placas; numa sala com 27 placas, eram 5 desenhos por placa só nisso).
+// (cenógrafo) Os materiais são os mesmos para todas as placas, e a laje tem três grupos em vez de seis (lados, topo, lados): a mesma imagem.
+let plateM: { side: THREE.MeshLambertMaterial; rim: THREE.MeshLambertMaterial; top: THREE.MeshLambertMaterial; pit: THREE.MeshBasicMaterial } | null = null;
+const plateMats = () => (plateM ??= { side: lambert(null, 0x2e3230), rim: lambert(null, 0x3c4442), top: lambert(plateTexture()), pit: new THREE.MeshBasicMaterial({ color: 0x050606 }) });
+export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: number; half?: number; onChange?: (down: boolean) => void; load?: () => boolean; quiet?: () => boolean; batch?: Batch }): Plate & { boxes: Box[] } {
   const y = o.y ?? 0;
   const half = o.half ?? 0.7;
   const DROP = 0.07;
   kit.zone('plate', (px, pz) => Math.abs(px - o.x) < half && Math.abs(pz - o.z) < half);
   // a moldura de pedra (parada) e a laje (desce)
-  const side = lambert(null, 0x2e3230);
-  const rim = lambert(null, 0x3c4442);
-  for (const [w, d, dx, dz] of [[2 * half + 0.16, 0.08, 0, -half - 0.04], [2 * half + 0.16, 0.08, 0, half + 0.04], [0.08, 2 * half, -half - 0.04, 0], [0.08, 2 * half, half + 0.04, 0]] as const) kit.box(w, 0.08, d, rim, o.x + dx, y + 0.04, o.z + dz);
-  const pit = new THREE.Mesh(new THREE.PlaneGeometry(2 * half, 2 * half), new THREE.MeshBasicMaterial({ color: 0x050606 }));
+  const { side, rim, top: topM, pit: pitM } = plateMats();
+  for (const [w, d, dx, dz] of [[2 * half + 0.16, 0.08, 0, -half - 0.04], [2 * half + 0.16, 0.08, 0, half + 0.04], [0.08, 2 * half, -half - 0.04, 0], [0.08, 2 * half, half + 0.04, 0]] as const) {
+    if (!o.batch) kit.box(w, 0.08, d, rim, o.x + dx, y + 0.04, o.z + dz);
+    else {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), rim);
+      m.position.set(o.x + dx, y + 0.04, o.z + dz);
+      o.batch.add(m);
+    }
+  }
+  const pit = new THREE.Mesh(new THREE.PlaneGeometry(2 * half, 2 * half), pitM);
   pit.rotation.x = -Math.PI / 2;
   pit.position.set(o.x, y - DROP - 0.005, o.z);
-  kit.group.add(pit);
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(2 * half - 0.02, 0.07, 2 * half - 0.02), [side, side, lambert(plateTexture()), side, side, side]);
+  if (o.batch) o.batch.add(pit);
+  else kit.group.add(pit);
+  const slabG = new THREE.BoxGeometry(2 * half - 0.02, 0.07, 2 * half - 0.02);
+  slabG.clearGroups(); // (+x, -x | +y | -y, +z, -z: seis índices por face)
+  slabG.addGroup(0, 12, 0);
+  slabG.addGroup(12, 6, 1);
+  slabG.addGroup(18, 18, 0);
+  const slab = new THREE.Mesh(slabG, [side, topM]);
   slab.position.set(o.x, y + 0.035, o.z);
   slab.receiveShadow = true;
   kit.group.add(slab);

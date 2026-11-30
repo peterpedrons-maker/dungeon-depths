@@ -3669,8 +3669,8 @@ s3 (puzzles.md §0.1).
   PEDRA, como um rótulo do Museu).
 
 **O que mais está na sala:**
-- **A grade para o fundo do salão** (o atalho da planta, que só abre depois da s18), na parede sul, na lousa 2 (`GRADE_Z`; plano x 74). Hoje
-  são as barras com o escuro atrás; a planta ganhou o ponto novo.
+- **A grade para o fundo do salão** (o atalho da planta, que só abre depois da s18), na parede sul, na lousa 2 (`GRADE_Z`; plano x 74). A
+  planta ganhou o ponto novo; a vista preparada atrás dela está no §130.1.
 - **Colisão:** `verify_colisao --sala 30` sem buracos, também resolvida (os soquetes têm retângulo; o dado não entra no vão da grade do salão).
 
 **Para os outros:**
@@ -3684,6 +3684,73 @@ s3 (puzzles.md §0.1).
   - o subtítulo provisório «A pedra escreve.»;
   - o título dos autos (sugestão da ficha: PEDRA);
   - a legenda do erro, que hoje é a da Lousa («A Casa não aceitou / Não era isso.»).
+
+### 130.1 A Lousa de Pedra: a arte e a leitura (cenógrafo)
+
+Só a aparência, a leitura, a colisão e o desenho por quadro. As soluções, as placas, os alcances, as pedras a 2,1 m, o `groundY`, a geometria de
+`LOUSAS` e `GEO`, o modelo e a cópia à esquerda do arco, as frases, a mira das cordas e os tempos não mudaram. Depois da mudança, `verify_c2_lousa_pedra`
+passou, as três lousas foram resolvidas no navegador no PC e no celular (com um erro na lousa 2: as pedras voltaram para cima no escuro) e
+`verify_colisao --sala 30` deu zero buracos, também com `--resolvidas`.
+
+**O lugar.** É a sala de ditado da Casa: três quadros em fila, e no teto a mesma grade do chão.
+- **O teto em grade:** em cima de cada lousa, nervuras de pedra lavrada desenham as nove casas do chão, de cabeça para baixo, 7 cm abaixo da laje.
+  De baixo se vê em que casa cada pedra pende.
+- **Os furos das cordas:** cada corda sobe por um furo de ferro no teto (chapa, bucha e o escuro do furo), por onde a Casa a puxa de volta no
+  escuro. Em volta de cada furo há uma mancha de fuligem velha, macia e transparente, de quem queimou cordas antes. Preta e recortada, ela lia como
+  um buraco no teto.
+- **A verga do capítulo:** em cada parede de fundo, uma viga de pedra lavrada atravessa a sala sobre duas mísulas (`stoneBeam`, `corbel`), rente à
+  parede e acima de 4 m. A do meio rachou e levou o estribo.
+
+**O que pesa é claro, o resto é escuro** (o vocabulário das salas 2 a 4):
+- **As pedras** usam a pedra aferida dos pesos da balança (§127.1): lisas e claras, sem junta e sem marca, só com o grão e a quina um tom abaixo.
+  O nome continua só no pedestal da amostra. A cor ficou em 0,76 porque, logo acima da cabeça, a luz que anda com a câmera estourava a pedra em
+  laranja.
+- **O ferro de cada pedra:** um estribo de ferro escuro passa por cima e desce pelas faces de leste e oeste, sem cortar a face da frente. A pedra
+  sozinha tem a chapa com o olhal dela em cima.
+- **A barra («uma corda, duas pedras»).** Antes era um ferro fino com a textura do ferro velho, que de longe lia como viga de pedra. Agora:
+  - um ferro grosso (15 × 8 cm), liso e azulado, o mesmo do ferrolho da balança, deitado nas duas pedras numa sela escura aparafusada no estribo;
+  - no meio, em pé, a orelha com a chapa rebitada e a argola grande, onde a corda amarra.
+
+  De baixo e de longe se lê uma corda, um olhal, um ferro e duas pedras. A corda ficou mais grossa (5,5 cm).
+- **A amostra do pedestal** é a mesma pedra com o mesmo ferro, deitada um pouco torta e com um toco de corda queimada no olhal. O rótulo PEDRA
+  continua no pedestal.
+
+**O quadro de ardósia** (o que o jogador precisa ler):
+- Modelo, «ACENDER N», cópia e soquetes ficam num quadro de ardósia escura, verde-azulada, em lâminas, com cantoneiras de ferro e 14 cm de margem.
+  Ele é calculado a partir das escritas: as posições e as alturas delas não mudaram, as escritas só saíram até 3,5 cm da parede, junto com o quadro.
+- A cal do modelo salta do escuro, e o modelo e a cópia se leem como um par.
+- **A cópia vazia:** com o brilho próprio em 0,3, a casa lisa sumia na parede no celular. Agora o brilho é 0,55 (`COPY_GLOW`) sobre a ardósia
+  escura, e ela se lê como um quadrado claro à espera. A cor é a mesma de antes: só o ouro diz «certo».
+- **Apagado × aceso:** apagadas, as escritas do quadro refletem 62% da luz, como as da balança. A 2 m da tocha, a cal pegava o laranja e lia como
+  acesa. Acesas, voltam à cor cheia com a luz dourada por cima.
+
+**O nicho do contrapeso** das grades G1 e G2 lia como uma 2ª porta: um rasgo preto de 1,1 × 4,4 m ao lado do arco. Agora tem:
+- o fundo de pedra, na frente do fundo preto do `makeGate`;
+- a verga de pedra lavrada a 3,55 m, com a parede cheia em cima;
+- a corrente que desce da verga até a orelha do contrapeso e encurta quando a grade sobe.
+
+**A grade da parede sul** (para o fundo do salão, o atalho que abre depois da s18):
+- atrás dela começa o corredor da planta: 6 m de pedra com vigotas a cada 1,5 m (o ritmo diz «isto vai longe») e uma boca de pedra lavrada;
+- no fim, um pano de névoa fria, clara no meio e no chão, e a única luz fria da sala, fraca, lavando o chão molhado até a grade;
+- ela ficou sem tocha do lado: emoldurada pelo fogo, lia como a saída;
+- tudo o que fica atrás da parede é `noPlan` e não entra na caixa da sala nem no mapa do caderno.
+
+  **A vista é provisória.** Quando a s18 existir, o corredor segue até ela e o pano sai, para se ver o salão e a Balança Grande por ali.
+
+**O desgaste, com causa:**
+- a linha da umidade no pé das paredes;
+- dois escorridos do teto só onde não há tocha perto, com o chão encharcado embaixo (as gotas do som foram para lá);
+- o chão gasto embaixo dos arcos, na entrada e na frente de cada quadro, onde se para para ler;
+- no canto da entrada, longe das lousas, a vela e a contagem riscada de quem passou (`traces`).
+
+**O desenho por quadro:**
+- Cada grupo pendurado virou uma malha por material, que anda inteira.
+- As molduras e os fundos das 27 placas entram no lote da sala. Para isso, `makePlate` ganhou o `batch` opcional e materiais
+  compartilhados, e a laje ficou com três grupos e dois materiais em vez de seis, com a mesma imagem. A Placa e O Contrapeso não passam `batch` e não mudaram de
+  cara.
+- Os objetos de desenho da sala caíram de 619 para 324.
+- Nos quadros inteiros, no PC: na entrada, de 625 para 601 desenhos; olhando de volta do fundo, de 793 para 518; na porta, 234 → 238; na lousa
+  2, 426 → 474. As duas últimas sobem porque agora a sala 6 existe e aparece pela porta.
 
 ## 131. A sala 6 do capítulo 2: As Gangorras, o peso decide para onde o fogo corre (`?cap2=1`)
 
