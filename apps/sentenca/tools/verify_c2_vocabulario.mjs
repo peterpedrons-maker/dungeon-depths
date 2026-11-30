@@ -34,7 +34,9 @@ const CAP2 = [
   // acesos): efeito de E e da lei; o nome no corpo de cada braseiro (rótulo; o GRANDE com o glifo); IGUAL na cartela, MAIS e MENOS nos aventais
   // quando a balança pende; «ACENDER BRASEIRO UM» (o nome depois da coisa) ao lado de «ACENDER TRÊS BRASEIRO» (a quantidade antes)
   { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual', 'mais', 'menos'), ...m('rotulo', 'grande', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'brasa', 'conf', 'boato', 'n1', 'igual', 'verdade')], exige: ['acender', 'n3', 'brasa', 'conf', 'boato', 'grande', 'e', 'n1', 'n4', 'igual', 'verdade'] },
-  { sala: 's8 As Pontes Levadiças', mostra: [...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
+  // s8 (3ª rodada, no jogo: rooms/c2levadicas.ts): o IGUAL talhado na cartela das rodas X e Y acende quando a ponte fica onde o dado a deixou (o
+  // mesmo efeito da s3); a porta repete a frase da s1 (PLACA ABRIR PORTA CONFIRMADO, que acende palavra por palavra). Nenhuma palavra exigida.
+  { sala: 's8 As Pontes Levadiças', mostra: [...m('efeito', 'igual', 'placa', 'abrir', 'porta'), ...m('frase', 'conf')], exige: [] },
   // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos
   // dois pratos de cada pedestal, e a frase do lintel «NOME IGUAL COISA CONFIRMADO» com os pedestais em equilíbrio embaixo (demonstração)
   { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },

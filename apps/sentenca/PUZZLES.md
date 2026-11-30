@@ -730,6 +730,59 @@ areia** que sobem e descem sem inclinar; por cima delas não há nada. Ela está
   alcança os seis e o posicionar alcança as duas bacias), a balança pendendo (TRÊS + CINCO + GRANDE com o dado na direita), DOIS + CINCO + GRANDE
   (o UM da lei pulsa) e UM + QUATRO + GRANDE (acendem os dois boatos do UM). `verify_colisao --sala 32` sem buracos, também resolvida.
 
+### Sala 33 (cap. 2, s8) — As Pontes Levadiças — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_levadicas.mjs`; `rooms/c2levadicas.ts`)
+**Três pontes levadiças que sobem 6 m.** A sala sobe em três lances, cada um do outro lado de um poço de parede a parede: a **entrada** (0), a
+**ilha 1** (de 0 a 2, com uma escada), a **ilha 2** (de 2 a 4) e o **patamar** (de 4 a 6, com a placa e a porta). Sobre cada poço, uma **ponte**: a
+**laje** (um GRANDE, a pedra clara) numa corrente que passa por uma roda até o **cesto**, do outro lado. A regra é a do Contrapeso (sala 28): o lado
+mais pesado desce; **IGUAL, fica onde está** (o IGUAL da cartela da roda acende); a Casa não pesa gente; o dado de Peso parado num cesto pesa 2.
+- **Ponte X** (a 0): laje um GRANDE · cesto um PEQUENO preso e um PEQUENO pendurado num braço de ferro embaixo dele (corda **rx**) → **IGUAL** (2 × 2).
+- **Ponte Y** (a 2): laje um GRANDE e um PEQUENO pendurado num braço na face esquerda dela (corda **ry**) · cesto como o da X (corda **ry2**) → **pende**
+  (3 × 2).
+- **Ponte Z** (a 4): laje um GRANDE · cesto um PEQUENO, **num nicho no canto da entrada, à direita** (atrás de quem entra): a corrente da Z sobe até o
+  teto e corre por ele até o nicho → **pende** (2 × 1).
+- **O Fogo queima uma corda**: a pedra cai no fundo do poço, que não é peça de corrente nenhuma, e aquele lado fica mais leve. **Cair num poço** (ou ir
+  junto com uma laje que desce para dentro dele): o escuro, a volta à entrada, e a Casa repõe tudo (as pedras nas cordas, as pontes no fundo).
+- **A porta:** «PLACA ABRIR PORTA CONFIRMADO» (a frase da sala 1); a placa fica no alto do patamar.
+
+**Solução, em passos:**
+1. Face de Peso. Da entrada, **pôr o dado no cesto X** (à direita, rente à borda): 1 + 1 + 2 contra 2, o cesto desce e a ponte X sobe.
+2. **Recolher**: a X fica (2 × 2, IGUAL; a cartela acende).
+3. Atravessar a X e subir a escada da ilha 1.
+4. Face de Fogo. **Queimar a corda ry** (a pedra pendurada do lado ESQUERDO da laje Y, lá embaixo): a Y fica 2 × 2.
+5. Face de Peso. **Pôr o dado no cesto Y** (do alto da ilha 1): a Y sobe. **Recolher**: ela fica.
+6. **Voltar à entrada** (pela Y não precisa; pela X) e **pôr o dado no cesto Z**, no nicho do canto: 1 + 2 contra 2, a Z sobe lá no fundo.
+7. Atravessar a X, a Y e a Z, e subir ao alto do patamar.
+8. **Recolher** (a Z cai atrás) e **pôr o dado na placa**: a porta abre.
+
+- **Por que é dedução:**
+  - **Um dado só.** A Z pende e o cesto dela só se alcança da entrada: o dado tem de estar no cesto Z enquanto se atravessa tudo. Então a X e a Y
+    têm de ficar em cima sozinhas: IGUAL. A X já é; a Y pende por um PEQUENO.
+  - **De que lado se tira o peso.** A Y tem duas pedras penduradas: uma do lado da laje (ry), uma do contrapeso (ry2). Tirar da laje deixa 2 × 2
+    (IGUAL); tirar do contrapeso deixa 3 × 1, e com o dado 3 × 3: a ponte nem sobe.
+  - **A primeira impressão engana**: o caminho «um de cada vez, para a frente» (o hábito do Contrapeso) chega à ilha 2 sem cesto para a Z; a
+    corrente dela, correndo pelo teto até a entrada, é o que manda voltar.
+- **As iscas fecham** (o verificador prova):
+  - **queimar rx** (a primeira corda que se vê, da entrada: o hábito «queimar tudo»): a X deixa de ser IGUAL e cai quando o dado sai;
+  - **queimar ry2**: a Y fica 3 × 1 e o dado não a ergue (3 × 3);
+  - **queimar tudo**, **não queimar nada**: sem saída; dos 8 conjuntos de cordas, só {ry} sai;
+  - **para a frente, sem voltar à entrada**: sem saída;
+  - **as pistas são necessárias**: sem a pedra da laje Y, a sala sairia sem Fogo; sem a do cesto X, não haveria saída; se o cesto Z se alcançasse
+    da ilha 2, sairia sem Fogo e sem voltar; com o cesto Z IGUAL, o Fogo sobraria.
+- **O erro mostra o porquê:** a ponte que pende **cai** na frente do jogador quando o dado sai do cesto (a X, depois de rx); a Y **não sobe** com o
+  dado depois de ry2; a pedra que cai bate no fundo do poço, à vista. Uma sala morta (rx ou ry2 queimada) volta com o escuro: cair num poço repõe
+  tudo (ou Reiniciar a sala, na pausa).
+- **Custo de chutar** (cada ação ~6 a 15 s: andar entre os lances, as escadas, a corrente a ~1 m/s):
+  - ao acaso, a mediana passa de 4000 ações; testando um por um, ~3000 (horas);
+  - quem entendeu as pontes e só chuta as cordas: 1 conjunto em 8, 4,5 tentativas na média (~6 min);
+  - quem tem o hábito (queima a corda que vê primeiro): 1,5 escuro na média, e cada um mostra o porquê;
+  - quem lê os pesos: 1 (8 ações com o dado, ~2 min).
+- **Palavras:** nenhuma nova (IGUAL, pelo efeito na cartela das rodas X e Y; PLACA, ABRIR, PORTA, CONFIRMADO, da sala 1).
+- **Conferida no jogo** (enigmista, 30/11, `?cap2=1`): a solução mirando de verdade (o dado posicionado em cada cesto pela caixa de mira com
+  soquete; o Fogo na corda ry pela mira de Fogo, do alto da ilha 1); os erros rx (a X cai quando o dado sai), ry2 (a Y não sobe), «sem voltar» (a Y
+  cai atrás de quem recolhe da ilha 2) e a queda no poço com rx queimada (o escuro, a volta à entrada, a corda de volta). A leitura conferida no PC e
+  no celular (a pedra da ry, no fundo escuro do poço, ainda é pequena: pedido ao cenógrafo). `verify_colisao --sala 33` sem buracos, também
+  resolvida.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

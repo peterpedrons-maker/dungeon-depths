@@ -26,7 +26,7 @@
 | 5 | A Lousa de Pedra | Peso + Fogo | 4 | escrever com peso: o fogo queima as cordas e as pedras caem nas placas; o dado é o último ponto, embaixo da pedra que não é dele (no jogo, `?cap2=1`) | `verify_c2_lousa_pedra` |
 | 6 | As Gangorras | Peso + Fogo | 5 | o Fio de Fogo com calhas que viram: o peso decide para onde o fogo corre, e a que pende precisa do dado na mão para acender | `verify_c2_gangorras` |
 | 7 | **A Balança Acesa** (nova) | Peso + Fogo | 5 | braseiros pendurados sobre os pratos: aceso, cai; a balança diz o GRANDE e o lado do dado, as frases e a lei dizem os outros dois | `verify_c2_balanca_acesa` |
-| 8 | As Pontes Levadiças | Peso + Fogo | 6 | três pontes em contrapeso; uma corda certa (debaixo da laje), outra que mata a sala; volta-se à entrada | `verify_c2_levadicas` |
+| 8 | As Pontes Levadiças | Peso + Fogo | 6 | três pontes em contrapeso que sobem 6 m; uma corda certa (do lado da laje), as do contrapeso matam a sala; volta-se à entrada (no jogo, `?cap2=1`) | `verify_c2_levadicas` |
 | 9 | A Volta à Biblioteca | Peso + Fogo (+ giz no fim) | 6 | o elevador de contrapeso até o 2º andar (queimar o PEQUENO, não o GRANDE); a cena do giz; o Museu que pesa nomes | `verify_c2_elevador` |
 | 10 | **O Arquivo Alto** (refeito) | Peso + Fogo + giz | 6 | a torção da s7: tamanhos misturados, a porta não diz quantos, a confirmada é lisa (o giz lê) e o dado vai no outro prato | `verify_c2_arquivo` |
 | 11 | O Mirante dos Pesos | (as três no segredo) | respiro 2 | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema) | `verify_c2_constelacoes` (C8) |
@@ -71,7 +71,7 @@ placa do julgamento não conta). Ficha por ficha:
 | 6 | onde está a única ignição | quais gangorras virar e qual não virar | o peso decide para onde o fogo corre; a que pende obriga a ordem | mistura |
 | 7 (antes) | quais três braseiros | nada: o dado na placa era o «enviar» | nenhuma | **trocada** (A Balança Acesa) |
 | 7 (agora) | quais três braseiros caem nos pratos | o lado do dado e o peso dele (2) | o fogo escolhe os pesos; o peso faz duas frases dizerem o mesmo | mistura |
-| 8 | qual corda queimar (ry, debaixo da laje; rx mata a sala) | quais pontes segurar e em que ordem | o fogo muda o peso de uma ponte de vez | mistura |
+| 8 | qual corda queimar (ry, do lado da laje Y; rx e ry2, do contrapeso, matam a sala) | quais pontes segurar e em que ordem | o fogo muda o peso de uma ponte de vez | mistura |
 | 9 | queimar o PEQUENO e não o GRANDE | o dado de dentro da gaiola leva para cima | o fogo tira o peso certo para o dado vencer | mistura |
 | 10 (antes) | quais três braseiros | nada: a placa era o «enviar» | nenhuma | **refeita** (a torção da s7) |
 | 10 (agora) | quais braseiros caem (quantos, a balança diz) | o lado do dado; o peso de cada braseiro se lê nele | a lisa (giz) dá um, a balança dá a forma, as frases e a lei o par | mistura |
@@ -469,19 +469,43 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a folha **p21** (3.5), num canto longe da balança.
 
 ### s8 · As Pontes Levadiças · nível 6 · Fogo + Peso · `verify_c2_levadicas.mjs`
+> **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2levadicas.ts`; DESIGN.md §133; PUZZLES.md, Sala 33).** O que a ficha da 2ª rodada não aguentava
+> no motor e na planta, e o que mudou (a ideia, a ordem e a corda certa são as mesmas):
+> - **«Dois níveis» não cabia na planta.** A sala sobe 6 m (de -14 a -8) em 26 m. Ficou em três lances: a entrada a 0, a ilha 1 de 0 a 2, a ilha 2
+>   de 2 a 4, o patamar de 4 a 6. Cada ponte fica, em cima, rente aos dois lados do poço dela (X a 0, Y a 2, Z a 4), e cada ilha tem uma escada de
+>   degraus de 0,2 m (o motor sobe sozinho). Os dois lados de cada poço ficam na mesma altura: nenhum se atravessa caindo ou correndo (provado).
+> - **A pedra «dentro do cesto» não ficava mais leve.** Uma pedra pendurada DENTRO do cesto cai no cesto e continua pesando nele. Toda pedra que se
+>   queima pende de um **braço de ferro** preso à peça, para fora dela, e cai no fundo do poço, que não é peça de corrente nenhuma (o contrário da
+>   Lousa de Pedra, em que a pedra caía na placa e pesava). E a corda embaixo do MEIO do cesto ficava escondida pelo próprio cesto: o arco do Fogo
+>   batia nele antes (provado com o arco de verdade, `arcTo`, e o cesto como caixa pendurada).
+> - **A corda ry «por baixo da laje» não se via.** Com a laje no fundo do poço, o que pende embaixo dela fica embaixo dela. O braço da ry sai da
+>   face ESQUERDA da laje Y: de cima da ilha 1 vê-se a pedra pendurada ao lado da ponte.
+> - **O cesto Y era um GRANDE.** Agora é um PEQUENO preso e um PEQUENO pendurado (**ry2**), igual ao cesto X: a Y pesa 3 contra 2, e a ilha 1 tem
+>   duas cordas da Y, uma de cada lado da conta. A pergunta deixa de ser «qual das duas cordas que eu vejo» (rx na entrada, ry na ilha) e vira
+>   «de que lado se tira o peso»: da laje (ry, a Y fica IGUAL) ou do contrapeso (ry2: 3 × 1, e com o dado 3 × 3, a ponte nem sobe). As duas cordas
+>   dos cestos (rx, ry2) são a mesma isca, e o erro de uma ensina a outra.
+> - **O cesto Z no nicho.** O nicho fica no canto da entrada, à direita, atrás de quem entra; a corrente da Z sobe da laje até o teto e corre por ele,
+>   de volta, até o nicho (três polias): da ilha 2, sem cesto à vista, segue-se a corrente com os olhos.
+> - **O alcance de verdade.** O cesto Z só da entrada; o X da entrada e do pé da ilha 1; o Y do alto da ilha 1 e do pé da ilha 2; a placa só do
+>   patamar; rx da entrada e da ilha 1; ry e ry2 da ilha 1 e da ilha 2, nunca da entrada. Cada cesto tem uma caixa de mira com soquete (como a C7): a
+>   borda vazada barrava a mira e o dado ficava em cima dela.
+> - **Números:** nenhum (a porta é a frase da s1); a regra do número-nome não entra.
 - **A ideia.** A s3 com três poços e o Fogo. Algumas pedras pendem de uma corda (debaixo da laje ou dentro do cesto): queimada, cai no poço e aquele
   lado fica mais leve até a Casa repor (cair no poço: escuro e volta à entrada). A forma de O Mirante guardado: dois níveis.
-- **A forma.** ENTRADA, ILHA 1, ILHA 2, PATAMAR. Ponte X: laje GRANDE; cesto PEQUENO preso + PEQUENO na corda rx (IGUAL). Ponte Y: laje GRANDE + PEQUENO
-  na corda ry debaixo dela; cesto GRANDE (pende; queimando ry fica IGUAL). Ponte Z: laje GRANDE; cesto PEQUENO (pende; só o dado a segura). O cesto
-  Z num nicho que só se vê da entrada. Porta com placa.
+- **A forma (3ª rodada).** ENTRADA (0), ILHA 1 (0 → 2), ILHA 2 (2 → 4), PATAMAR (4 → 6). Ponte X: laje GRANDE; cesto PEQUENO preso + PEQUENO no
+  braço (corda rx) → IGUAL. Ponte Y: laje GRANDE + PEQUENO no braço da face esquerda (ry); cesto PEQUENO preso + PEQUENO no braço (ry2) → pende
+  (3 × 2). Ponte Z: laje GRANDE; cesto PEQUENO, no nicho da entrada, com a corrente pelo teto → pende. Porta com placa, no alto do patamar.
 - **Solução.** 1) Dado no cesto X, recolher (fica). 2) Atravessar X. 3) Da ilha 1, queimar ry. 4) Dado no cesto Y, recolher (fica). 5) Voltar pela X
   à entrada. 6) Dado no cesto Z. 7) Atravessar X, Y e Z. 8) Recolher (a Z cai atrás). 9) Dado na placa.
-- **Dedução?** Toda saída queima exatamente ry; sem ela, a Y pende e o dado não segura Y e Z ao mesmo tempo. O cesto Z só visível da entrada pede a
-  volta (sem o nicho, a sala sairia sem fogo).
-- **Testar à força.** O chute que custa é o fogo: queimar rx (o «queimar tudo») mata a sala: a X deixa de ser IGUAL e cai quando o dado sai; nenhum
-  dos 38 estados com rx queimada sai. A saída é cair no poço (o escuro repõe).
-- **Palavras.** Nenhuma nova.
-- **Cenógrafo.** Os dois níveis (o patamar alto); a corda ry à vista por baixo da laje Y, vista da ilha 1.
+- **Dedução?** Toda saída queima exatamente ry; sem ela, a Y pende e o dado não segura Y e Z ao mesmo tempo. Tirar o peso do contrapeso (rx ou ry2)
+  é o lado errado da conta. O cesto Z no nicho da entrada pede a volta (sem o nicho, a sala sairia sem fogo e sem voltar).
+- **Testar à força (3ª rodada, `verify_c2_levadicas`).** Dos 8 conjuntos de cordas, só {ry} sai. Queimar rx ou ry2 mata a sala (56 + 42 estados,
+  nenhum sai sem o escuro). Para a frente, sem voltar: sem saída. Testando um por um, ~3000 ações; quem só chuta as cordas, 4,5 tentativas (~6
+  min); quem tem o hábito (a corda que vê primeiro), 1,5 escuro na média; quem lê os pesos, 1 (8 ações, ~2 min). A saída de uma sala morta é cair no
+  poço (o escuro repõe tudo) ou Reiniciar a sala na pausa.
+- **Palavras.** Nenhuma nova (IGUAL na cartela das rodas X e Y, pelo efeito; a frase da s1 na porta).
+- **Cenógrafo.** A subida em três lances; o braço da ry e a pedra pendurada ao lado da laje Y, vistos da ilha 1; a corrente da Z correndo pelo teto
+  até o nicho (é ela que manda voltar); o nicho no canto da entrada, que ninguém vê ao entrar (atrás de quem chega).
 
 ### s9 · A Volta à Biblioteca · nível 6 (o elevador) · `verify_c2_elevador.mjs`
 - **O que é.** O centro do mundo, de novo, como área livre, com uma coisa obrigatória (o elevador) e duas cenas: a do giz (2º andar) e o Museu que

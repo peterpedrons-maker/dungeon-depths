@@ -4015,3 +4015,62 @@ mesmo com a verga, a laje, o fiel, o nicho e o canto.
   delas, o dado de Peso na outra abre o nicho). Hoje o nicho fica aberto com a folha à vista, e o texto dela («Pus o meu do lado») conta um gesto
   que o jogador não fez. O mecanismo é regra de segredo: fica para o **[enigmista]**; o lugar está pronto.
 - Apagados e vistos de baixo, os braseiros ainda são massas escuras: a forma de braseiro aparece de lado e, sem dúvida, aceso e caído.
+
+## 133. A sala 8 do capítulo 2: As Pontes Levadiças, de que lado se tira o peso (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2levadicas.ts`; ficha s8 da 3ª rodada em `docs/cap2/puzzles.md`; nível 6; `tools/verify_c2_levadicas.mjs`; a solução no
+`PUZZLES.md`, Sala 33). Três pontes levadiças na corrente da roda (`makeRoda`, a regra do Contrapeso, §128), cada uma um lance mais alta: o Fogo tira
+peso de um lado de uma ponte, o Peso segura a que não fica sozinha, e um dado só obriga a voltar à entrada.
+- **Onde fica:** na planta aprovada, S[108] em `planta_cap2.py`, girada para o sul (`Room(108, 'S', 88, 17)`), a caixa da estimativa (14 × 26 m),
+  por baixo da Chama Curta. Entra-se pela parede norte em x 88, vindo da porta da s7 por um corredor reto de 4 m (-14); sai-se pela parede sul em
+  x 88, a -8 (`exitDy` 6), para o 8b, que ainda não existe. Os poços descem a -18,5; o teto fica a -4,5. Sem furo. `--checar` não acusa nada e o
+  quadrado da face 4 continua exato.
+- **A geometria, as massas e as cordas** ficam num bloco `const SALA = {...}; // fim da SALA` no topo da sala, em JSON puro, que o verificador LÊ.
+
+**A 3ª rodada da ficha (o que não cabia):**
+- **A subida.** A planta pede 6 m de subida em 26 m; «dois níveis» não cabia. Três lances: a entrada a 0, a ilha 1 de 0 a 2, a ilha 2 de 2 a 4, o
+  patamar de 4 a 6, cada ilha com uma escada de degraus de 0,2 × 0,25 m de parede a parede. Cada ponte, em cima, fica rente aos dois lados do poço
+  dela (X a 0, Y a 2, Z a 4): nenhum poço se atravessa caindo ou correndo.
+- **A pedra que se queima pende de um braço de ferro, para fora da peça**, e cai no fundo do poço (que não é peça de corrente): dentro do cesto,
+  ela cairia no cesto e continuaria pesando; embaixo do meio do cesto, o próprio cesto escondia a corda do arco do Fogo.
+- **A corda ry** sai da face esquerda da laje Y (vista do alto da ilha 1, ao lado da ponte); por baixo da laje no fundo do poço, ela não se via.
+- **O cesto Y virou o do X** (um PEQUENO preso e um pendurado, ry2): a pergunta da ilha 1 é «de que lado se tira o peso»; ry2 (o contrapeso)
+  deixa 3 × 1, e com o dado 3 × 3: a ponte nem sobe. rx e ry2 são a mesma isca.
+- **O cesto Z fica num nicho no canto da entrada**, à direita (atrás de quem entra), e a corrente dele corre pelo teto desde a laje Z (três polias):
+  é ela que, da ilha 2, manda voltar.
+- **A caixa de mira de cada cesto** (invisível, com soquete, anda com ele; a mesma da C7): a borda vazada barrava a mira do posicionar e o dado
+  parava em cima dela. O que descansa no cesto (no fundo, no PEQUENO preso ou na borda) pesa nele.
+
+**As peças:** a laje (pedra aferida de 0,6 m, as cintas e a orelha da corrente na face direita), o cesto (ferro vazado com o PEQUENO preso na
+metade de dentro e as correntinhas até o olhal) e as pedras penduradas (o PEQUENO com a cinta e o olhal, numa corda que o Fogo queima) são grupos
+que andam com a roda; as caixas do dado e os retângulos andam junto. As rodas X e Y ficam por cima de cada poço, entre a laje e o cesto, com a
+cartela do IGUAL na frente do cubo, de frente para quem chega; acende quando a roda segura (`held`). A Z tem três polias (em cima da laje, no canto
+do teto da entrada, em cima do nicho).
+
+**O Fogo nas cordas** (como na Lousa de Pedra): a mira de Fogo realça a corda sob a mira (o raio passa a menos de 20 cm dela, na altura dela) e o
+arremesso vai até ela; o dado de Fogo a menos de 24 cm da corda a acende; ela solta 0,8 s depois da cena do dado queimando; a pedra cai com g 14 e
+bate no fundo (`weightDown`). Deste quadro em diante ela não pesa na corrente: a ponte responde na hora.
+
+**Cair num poço** (o pé 0,6 m abaixo do nível da ponte dele, no fundo, num cesto, ou indo junto com uma laje que desce): `ctx.blackout(2,5)`, a
+Casa repõe tudo (as pedras nas cordas, as três pontes no fundo) e `ctx.toEntrance()`. É também a saída de uma sala morta (rx ou ry2 queimada).
+
+**A prova** (`verify_c2_levadicas.mjs`, OK, ~1,5 min): o alcance real (posicionar a 3,2 m; o arremesso de Peso simulado; o Fogo pelo arco de
+`arcTo` com as peças como caixas penduradas), a grade de 10 cm do jogador com as quedas com embalo, e os 156 estados. Uma saída só (8 ações com o
+dado); toda saída queima exatamente ry; rx e ry2 matam a sala; dos 8 conjuntos de cordas só {ry} sai; sem voltar à entrada, sem saída; as pistas
+são necessárias (a pedra da laje Y, a do cesto X, o nicho, a Z que pende); o custo (um por um, ~3000 ações; quem só chuta as cordas, 4,5
+tentativas; quem lê, 1).
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira (hoje é o funcional legível, tema `umida`, onze tochas);
+  - a subida: os três lances como uma escadaria de pontes, cada uma mais alta (o patamar e a porta lá em cima, à vista da entrada);
+  - o braço da ry e a pedra pendurada do lado da laje Y, legíveis do alto da ilha 1 («esta pedra é da ponte»), e os braços do contrapeso do outro
+    lado («esta é do cesto»);
+  - a corrente da Z correndo pelo teto até o nicho (é a pista da volta: hoje é a corrente de elos, fina, a 8,7 m);
+  - o nicho no canto da entrada: um lugar, não um buraco no chão;
+  - a luz no fundo dos poços (as pedras caídas lá embaixo, à vista).
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'As Pontes Levadiças': T('As Pontes Levadiças', 'The Drawbridges', 'Los Puentes Levadizos')` em
+    `roomnames.ts`);
+  - o subtítulo provisório «Cada ponte tem o seu peso.» (nos três idiomas);
+  - o título dos autos.
