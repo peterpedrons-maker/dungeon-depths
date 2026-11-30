@@ -329,8 +329,8 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   wallBox(RX, Z0, RX + TW, Z1, RH);
   wallBox(-RX - TW, Z0 - TW, RX + TW, Z0, RH);
   const entrance = buildEntrance(kit, { x0: -RX, x1: RX, z: Z1, h: RH, wallMat: M.wall, uvScale: ST, thick: TW });
-  // a porta: na parede da ESQUERDA (o norte, para o Mirante), fechada até a Casa aceitar
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: RH, lamps: 1, connected: false, wallMat: M.wall, uvScale: ST, thick: TW, frame: doorFrame('L', SALA.porta.z, -RX, RX, Z0, Z1) });
+  // a porta: na parede da ESQUERDA (o norte, para o Mirante), fechada até a Casa aceitar (o corredor desemboca no Mirante, s11, §137)
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: RH, lamps: 1, connected: true, wallMat: M.wall, uvScale: ST, thick: TW, frame: doorFrame('L', SALA.porta.z, -RX, RX, Z0, Z1) });
 
   // ══ A GRADE E O POÇO (a arte, §136.1): a soleira de pedra lavrada em volta, as barras de ferro em xadrez rentes ao chão, e o poço de pedra
   // descendo 3,8 m até o teto da Balança ══
@@ -1434,7 +1434,8 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     // o dado de Peso numa bacia fica (é ele que manda pesar); o de Fogo volta sozinho; depois do erro, o de Peso também volta
     holdsDie: () => !releaseDie && ctx.die.face === 2 && bal.dieSide() !== 0,
     bonus: () => alaLit && (taken || !leaf),
-    // o fim da demonstração (DESIGN.md §136): pela porta da esquerda, depois de a Casa aceitar (passou para cá da Biblioteca, §135)
+    // a saída pela porta da esquerda, depois de a Casa aceitar (era o fim da demonstração, §136; desde o Mirante, §137, o motor só pergunta à
+    // última sala da lista)
     exitReached: () => solved && ctx.player.pos.x < -RX - 1.2 && Math.abs(ctx.player.pos.z - SALA.porta.z) < 1.2,
     update(dt, t) {
       kit.tick(dt, t);

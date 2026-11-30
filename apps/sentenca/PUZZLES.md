@@ -929,6 +929,39 @@ balança da s7** (pratos por cima, travada pelo ferrolho), com bacias maiores.
   (DOIS + TRÊS + QUATRO, o dado na esquerda: pende); o giz de verdade esfregando a lisa e a tábua do ensino; o soquete da ala; a saída pela porta
   da esquerda (o fim da demonstração). `verify_colisao --sala 35` e `--sala 11` (a Biblioteca, com a porta alta) sem buracos, também resolvidas.
 
+### Sala 36 (cap. 2, s11) — O Mirante dos Pesos — RESPIRO 2 (área livre, sem trava; o segredo C8, a gema 2 do capítulo)
+A sala é do cenógrafo (`rooms/c2mirante.ts`); a regra da constelação é do enigmista (`src/scene/c8.ts`, `makeC8`, a geometria em `C8_GEO`;
+`tools/verify_c2_constelacoes.mjs`, que lê o `C8_GEO`). Camada 2: a lousa está à vista desde a 1ª passagem, mas a regra do giz como linha vem da
+s13 (A Lousa de Giz); volta-se depois dela.
+- **Constelação C8 (gema `c8`):** no pátio, 2,25 m abaixo da galeria, uma **lousa velha de placas** 3×3 (placas de 0,9 m, passo de 1,8 m), vista
+  inteira por cima do parapeito. Em cima de **cada** placa pende uma coisa só, presa numa trave por corda: as **barras** de ferro 0-1, 3-4 e 6-7
+  (uma pedra em cada ponta) e as **pedras sozinhas** 2, 5 e 8. As regras são as que o capítulo já ensinou: o dado de Fogo queima a corda e o que ela
+  segura cai e afunda a placa (s5); o dado de Peso numa placa **livre** é o último ponto, e é com ele lá que a Casa lê (s5); um **risco de giz no
+  chão**, de uma placa a outra, é a **linha** do glifo (s13). **A pista:** na capa do parapeito, de onde se vê a lousa, os riscos de giz de quem
+  contava: **duas barras e um ponto**, na disposição do glifo (as barras apontam para a lousa; o ponto à direita, na altura do meio): **CONTAR**
+  (pontos 0, 1, 5, 6, 7; linhas 0-6 e 1-7). A fileira 0-1-2 é a de lá, a coluna 0-3-6 a da esquerda de quem olha do parapeito.
+- **Solução:** 1) Descer ao pátio. Com o Fogo, queimar a corda da **barra 0-1** e a da **barra 6-7** (de pé no meio da lousa, as seis cordas se
+  alcançam; anda-se por baixo das pedras). 2) Com o giz, riscar no chão de **0 a 6** e de **1 a 7**, passando por cima das placas 3 e 4 (de pé
+  entre as duas colunas, as duas se riscam sem andar). 3) O dado de Peso na **placa 5**, embaixo da pedra sozinha, que **não** se queima. O
+  braseiro sobe das rachaduras frias, na cabeceira da lousa; acendê-lo com o Fogo (posicionar o dado nele) abre o **nicho** na face do arrimo do
+  terraço, com a gema. A ordem do giz é livre; o dado entra depois das pedras (para queimar, ele tem de estar na mão).
+- **Por que é dedução:** um jeito só entre 640 (as cordas × a placa do dado). Os pontos 0, 1, 6 e 7 só vêm em barras; o 5 tem a pedra dele, mas o
+  dado tem de ser um ponto e o 5 é o único que sobra para ele. Os hábitos fecham: **encher a coluna** (queimar também a barra 3-4) afunda as placas
+  3 e 4 embaixo das linhas, dois pontos a mais; **o ponto feito de pedra** (queimar a pedra do 5) deixa o glifo inteiro no chão, mas o dado não tem
+  placa livre que seja de CONTAR, e nada acontece; **só os pontos** ou **só o giz**: nada (o verbo pede os dois). O desenho da pista lido girado ou
+  espelhado nem se monta com essas cordas (só a posição certa). Sem a pista, a lousa afunda os pontos de 13 palavras do léxico.
+- **O que o mundo responde:** errado, nada (área livre, sem escuro). Quando o dado de Peso sai de uma placa sem a Casa ter lido, ela **puxa as
+  pedras caídas de volta** pelas cordas (~4 s): é o jeito de desfazer. O giz fica até o jogador apagar.
+- **O giz que a Casa lê:** o chão entre duas placas vizinhas, vão por vão (12 retos e 8 diagonais); um risco que passa a menos de 28 cm de cinco
+  pontos do vão conta. Riscos tremidos de verdade (até ~26 cm fora da reta) leem certo em 1500 de 1500; um risco num vão nunca acende o vizinho;
+  um risco solto no meio do vão, ou 33 cm fora da reta, não conta.
+- **Custo de chutar:** ao acaso, mesmo com o giz certo de graça, ~650 tentativas (~3 h); o giz ao acaso nunca (2^20 desenhos). Quem leu a pista e
+  cai num hábito: 2 a 3 tentativas. Quem pensa: 1, ~1 min. Sem relógio: as pedras caídas ficam até o dado sair da placa.
+- **Execução:** mirar uma corda em qualquer altura manda o dado de Fogo ao pé dela, logo acima do olhal, pelo arco baixo (de até ~3,2 m de
+  distância, sem precisar acertar a altura); mais longe, mirando mais alto. A trava do arremesso só deixa queimar a corda mirada. Conferida no
+  jogo (30/11) na sala do cenógrafo e numa sala de teste: a solução inteira com arremessos de verdade, o giz riscado com o pincel do motor, o dado
+  posicionado; os dois hábitos não leem e a Casa repõe as pedras ao recolher o dado; o braseiro aceso abre o nicho e a gema vem.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

@@ -44,4 +44,6 @@ export const ROOM_AUTOS: Record<string, string> = {
   // «PENA IGUAL CRIME», empilhada na planta, sem ninguém dizer. Narrador, 30/11. Força 0 na escada E2: fala dos que vieram antes, não de quem
   // escreve)
   'O Arquivo Alto': 'crime',
+  // (O Mirante dos Pesos, s11, é respiro: sem título, como A Casa das Máquinas. O que se escreve a giz ali são os títulos das portas do salão,
+  // vistos de cima, e a da s16 ainda sem nenhum, HISTORIA.md F2)
 };

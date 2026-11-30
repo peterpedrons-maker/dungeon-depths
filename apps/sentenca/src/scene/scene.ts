@@ -60,6 +60,7 @@ import { buildC2BalancaAcesa } from './rooms/c2balancaacesa';
 import { buildC2Levadicas } from './rooms/c2levadicas';
 import { buildC2Elevador } from './rooms/c2elevador';
 import { buildC2Arquivo } from './rooms/c2arquivo';
+import { buildC2Mirante } from './rooms/c2mirante';
 import { buildC2Descida } from './rooms/c2descida';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
@@ -146,6 +147,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2Levadicas] : []), // NÍVEL 6. AS PONTES LEVADIÇAS (Fogo + Peso): três pontes em contrapeso que sobem 6 m; uma corda certa e a volta à entrada (DESIGN.md §133)
     ...(CAP2 ? [buildC2Elevador] : []), // NÍVEL 6. A VOLTA À BIBLIOTECA (Fogo + Peso): o poço do elevador ao lado da Biblioteca; queimar o PEQUENO e subir de dentro (DESIGN.md §134)
     ...(CAP2 ? [buildC2Arquivo] : []), // NÍVEL 6. O ARQUIVO ALTO (Fogo + Peso + giz): a torção da Balança Acesa; entra-se pela porta alta da Biblioteca (DESIGN.md §136)
+    ...(CAP2 ? [buildC2Mirante] : []), // RESPIRO 2 do capítulo 2 (sem trava). O MIRANTE DOS PESOS: a galeria sobre o salão de pesos, o mural da PENA, a folha p24, a constelação C8 (DESIGN.md §137)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.
@@ -585,6 +587,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const accentLight = new THREE.PointLight(0x5be7ff, 5, 0, 2);
   accentLight.position.set(0.35, -0.3, -0.6);
   camera.add(accentLight);
+  let accentK = 1; // (o quanto dela: baixa com o giz na mão, DESIGN.md §138)
   let fogColor = FOG;
 
   // ── o dado ──────────────────────────────────────────────────────────────
@@ -2304,7 +2307,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const applyActive = () => {
     activeRooms.clear();
     surfCache = [];
-    for (let i = Math.max(0, curRoom - 1); i <= Math.min(rooms.length - 1, curRoom + 1); i++) activeRooms.add(i);
+    for (let i = Math.max(0, curRoom - 1); i <= Math.min(rooms.length - 1, curRoom + 1); i++) {
+      // (DESIGN.md §138) a vizinha da lista SEM passagem não conta: entre uma sala de entrada ligada (`linkedEntry`, o Arquivo Alto) e a anterior
+      // (a s9) não há corredor da fila; ativa, a s9 era desenhada o tempo todo do Arquivo e as lamparinas dela tomavam luzes reais da sala (e
+      // a iluminavam através da parede). Se elas se ligam por outro caminho, as `portals` abaixo as põem de volta
+      if ((i === curRoom - 1 && rooms[curRoom].linkedEntry) || (i === curRoom + 1 && rooms[i].linkedEntry)) continue;
+      activeRooms.add(i);
+    }
     // (DESIGN.md §135) e as ligadas por uma passagem fora da fila (a s9 e a Biblioteca); as da fila já entraram acima
     for (const pt of portals) if (pt.a === curRoom || pt.b === curRoom) activeRooms.add(pt.a === curRoom ? pt.b : pt.a);
     // (e as salas que se veem de um caminho especial: a Biblioteca, da passarela)
@@ -5592,7 +5601,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         darkHold -= dt;
       }
     } else darkK = Math.max(0, darkK - dt / 0.6);
-    accentLight.intensity = 5 * lightScale(); // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
+    // (DESIGN.md §138) com o GIZ na mão, a luz da face baixa a um quarto: de perto (menos de 1 m) ela vence as tochas e tingia de laranja a pedra
+    // clara que se esfrega e se lê com o giz (a tábua do ensino da s10, a lisa); o dado foi para a outra mão, a cor da face não é a ferramenta
+    accentK += ((tool === 'chalk' ? 0.25 : 1) - accentK) * Math.min(1, dt * 6);
+    accentLight.intensity = 5 * accentK * lightScale(); // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
     shapeLight();
     landKick = Math.max(0, landKick - dt * 4);
     // o tremor do chão (ctx.shake): uns milímetros de câmera e um quase nada de giro, que somem no fim; "reduzir movimento" não treme

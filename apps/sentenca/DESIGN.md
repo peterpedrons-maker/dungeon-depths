@@ -4758,3 +4758,122 @@ direita, e o canto de leitura do ensino, perto da entrada. **Nada do puzzle mudo
   - a s9 é vizinha do Arquivo na lista e não tem passagem até ele (`linkedEntry`). Por isso ela fica ativa e é desenhada o tempo todo enquanto
     se está no Arquivo (`cullNeighbors` desenha quem não tem passagem). Custo, não erro; vale conferir.
 - **[narrador]** Nenhuma palavra nova. A placa da porta alta é sem texto; se um dia ela tiver uma palavra, o lugar é a tábua do meio.
+
+## 137. A sala 11 do capítulo 2: O Mirante dos Pesos, o respiro 2 (`?cap2=1`; cenógrafo)
+
+> `src/scene/rooms/c2mirante.ts`; na lista logo depois do Arquivo Alto (`MAIN_BUILDERS`, com `CAP2`); `roomnames.ts` («O Mirante dos Pesos» / «The
+> Weights Lookout» / «El Mirador de los Pesos», placeholder para o narrador); `autos.ts` sem título (respiro, como a Casa das Máquinas). Área livre:
+> sem trava, `isSolved` sempre verdadeiro; a porta já aberta. A C8 é do enigmista (§138); aqui, o desenho e o gancho.
+
+**O lugar.** A galeria de onde se **assistia** às pesagens: uma loggia de verga (dois pilares, um com cinta, e a viga reta da borda) na borda sul do
+salão de pesos, com **bancos de pedra** virados para o vão, como numa arquibancada. Quem assiste fica na meia-luz; a luz é do salão. No eixo da
+entrada, a **varanda** avança 2,6 m sobre o vão (laje em três mísulas grandes; guarda de ferro sem meio-fio nem travessa do meio, para o olho descer
+a ~70° até o fundo), e ao lado dela o **portão trancado** (corrente e cadeado) do patamar da **escada de serviço**, que desce rente às paredes leste e
+norte do salão até o fundo: o atalho que abre depois da s18 (`planta.md` §7). A oeste, rebaixado 2,25 m, o **pátio da lousa velha** (a C8), com a
+escada de 13 degraus rente ao arrimo da galeria; uma **passarela** rente à parede sul passa por cima dele e chega ao **terraço** do oeste: o furo da
+face 4, o mural da Balança grande e a porta para a s12.
+
+**A planta.** A caixa é a da estimativa (`planta_cap2.py`, S[111]: 32 × 10 m, origem 74 · 6, girada para o norte; a entrada na parede sul em x 74, a
+porta na parede oeste em z 3, as duas a +7,3). O pátio fica a **+5,05**: ainda o 2º andar no mapa (a aba sai da altura do chão, da entrada e da porta;
+a +5,0 ou menos ele viraria térreo e encostaria na Casa Escreve no mapa). O furo cai em (52, 4) no plano, local (-22, -2), **no terraço**: um andar
+acima da lousa e a 3 m dela, com a parede de arrimo no meio. `--checar` limpo; no jogo, `__mdd.skyHoles()` dá a s4, a s7 e a s11 em três cantos de
+um quadrado de 32,000 m (a s14 fecha o quarto). A varanda avança sobre o volume do salão (a s18): no mapa a sala encosta nele de propósito (`planta.md`
+§9). `doorZ` fica na ponta da varanda: o motor acha a sala do jogador entre a frente e o `doorZ`, e na varanda ele caía no Arquivo.
+
+**O salão de pesos, visto daqui (cenário provisório da s18; `buildHall`, tudo `noPlan`).** Um poço de cantaria de 28 m do fundo ao teto, com uma
+cornija a cada andar da espiral (lê-se a fundura contando as faixas), três vigas de ferro no teto e duas **correntes de carga** com gancho e um
+**lampião** cada (uma alta, na linha do olho de quem entra; a outra funda, vista da varanda): a luz flutuando no vazio é o que mostra que ele é fundo.
+Nas paredes, as **portas da espiral** na altura do chão de cada sala (s12 a oeste a +2, s13 ao norte a -2, s14 e s15 a leste a -6 e -8, a **s16 ao
+sul, embaixo do Mirante, sem título**: o Escrivão o escreve na s15, `HISTORIA.md` F2), cada uma com um balcãozinho de parapeito cheio, uma tocha e
+o título a giz em cima, ilegível daqui (traços tortos que não formam glifo); as **grades** da s17 e da s5 rente ao fundo; e lá embaixo a **Balança
+Grande** (pedra e bronze, a do mural) entre duas tochas, num **chão aceso pintado em pontilhado** (não somado: a poça de luz somada, vista de 25 m,
+caía nos vermelhos da paleta e lia como brasa ou sangue; e a luz de verdade lá embaixo perde a disputa com as chamas de perto, `updateLights`). Um
+morcego cruza o alto de vez em quando; névoa rala no fundo. **Quando a s18 existir:** este bloco sai e a sala ganha `views: [{ room: 'A Balança
+Grande', box }]` (a boca da borda), como a grade do Arquivo Alto; as portas e os balcões ficam como referência para quem fizer as salas 12 a 17.
+
+**A lousa velha (o desenho da C8).** As três **traves** de ferro em I, uma em cima de cada fileira, com o fundo em `C8_GEO.corda` acima do pátio,
+penduradas por tirantes nas vigas do teto (o teto do pátio fica a 6,95 m; a trave é o teto das cordas). Em cada olhal, uma corda até o grupo dela: a
+pedra aferida com o estribo (a família da s5) ou a barra de ferro liso com a orelha e a argola no meio. `setGroup` anda com o grupo, encurta a corda
+quando a Casa puxa de volta, escurece a corda que queima (com a chama no olhal), clareia a corda sob a mira e deixa o toco queimado preso na trave
+depois da queda; no teto, em cima de cada corda, a fuligem velha de quem queimou antes. Pendurados, os grupos ficam fora da colisão (acima da
+cabeça; caídos, as caixas são as do módulo). O gancho: `cell(i)` com a fileira 0 a oeste (a de lá, para quem olha do parapeito) e a coluna 0 ao sul
+(a esquerda dele); `chalkFloor` = o chão do pátio; as rachaduras frias na cabeceira da lousa, no eixo, fora da grade; o nicho da gema na face do
+arrimo do terraço, perto do canto noroeste da lousa.
+
+**A pista.** Na capa do **parapeito de pedra** da galeria (0,92 m: por cima dele a lousa inteira se vê, de 23° a 40° abaixo do olho), no eixo da
+lousa, onde quem olha encosta as mãos: duas barras e um ponto em giz, na disposição de CONTAR, as barras apontando para a lousa, e um toco de giz
+gasto ao lado. Giz **sem luz** (como o pó de giz da s10), acompanhando a luz geral da Casa: iluminado, com o Fogo na mão, o ponto virava um
+quadradinho laranja (brasa, §138); sem luz própria, ele não aparece aceso no escuro, que é o lugar da cal. Nenhum outro risco de contagem na sala (os
+rastros da entrada são duas velas, não riscos na parede).
+
+**O mural e a p24.** O achado de PENA (`achadoRelief('pena')`) na parede oeste do terraço, no fim da passarela: quem anda pela passarela tem o mural
+de frente, o facho frio do furo à direita e a porta logo depois. Os rótulos talhados embaixo de cada parte (a ficha de `textos.md` §4): **PENA**
+embaixo do prato da esquerda, **IGUAL** embaixo do fiel, **CRIME** embaixo do da direita, sem marca (o item 8 do narrador, rótulos ou a frase
+inteira, segue aberto). O mural fica na **luz fria do furo**, sem tocha perto: na luz da tocha a cal da tábua pegava o laranja e lia quase dourada (a
+cor da escrita acesa); `tone` 0,42. O **nicho da p24** na parede sul, perto do mural (vazio até a folha existir em `herpages.ts`, com a vela gasta;
+pegar a folha só com os pés no terraço).
+
+**Os pés.** A entrada, a varanda (opcional), a galeria para o oeste ao longo dos bancos, a passarela (o pátio embaixo, à direita, pela guarda de
+ferro), o terraço, a porta. O pátio é desvio (a C8, camada 2). O pé da escada fica a 4,3 m da parede norte, virado para ela, com a lousa à esquerda.
+Desgaste no caminho de quem passou e no parapeito onde se olhava; o alto da Casa é **seco** (o chão do Arquivo); a única água é a chuva do furo (poça,
+encharcado, limo, uma gota).
+
+**Testes.** tsc, build, todos os `tools/verify_*.mjs` e o `verify_i18n`; `planta_cap2.py --checar` limpo; `verify_colisao --sala 36` e
+`--resolvidas`: zero buracos (e a s10, com a porta agora ligada ao corredor, também). Andando com W: a varanda para na guarda e no portão, os
+parapeitos seguram, a escada desce e sobe, a lousa e o arrimo do terraço seguram, e a porta do terraço fecha a demonstração. A C8 testada com as
+cordas 0-1 e 6-7 queimadas (as pedras caem e ficam; `__c8()`); a solução inteira, o enigmista (§138). Capturas PC 1280 × 720 e celular 844 × 390.
+
+**Para depois.** (1) A `accentLight` (a luz da câmera, na cor da face) ainda esquenta a pedra clara de perto em todas as salas (a borda da capa do
+parapeito fica laranja com o Fogo na mão): a proposta do §138 (a luz mais perto do olho, ou mais fraca de perto) é do motor e mexe em todas. (2) O
+risco de giz some em cima das placas (§138): só os vãos guardam o traço. (3) A s12 começa a +7,3; o pátio já desce 2,25 m, e a espiral pode
+continuar descendo dentro da s12.
+
+## 138. A constelação C8 do Mirante dos Pesos, e as três notas do Arquivo Alto (`?cap2=1`; enigmista)
+
+> Escrita junto com a sala 11 do cenógrafo (§137, `rooms/c2mirante.ts`): a regra é daqui, o desenho é de lá, e os dois só se falam pelo gancho.
+
+**A C8** (`src/scene/c8.ts`, `makeC8`; a geometria no bloco `C8_GEO`, em JSON puro, que `tools/verify_c2_constelacoes.mjs` LÊ; a solução no
+`PUZZLES.md`, Sala 36). A ficha da s11 (`docs/cap2/puzzles.md` §3.2) com uma mudança: as cordas. A ficha pendurava uma pedra sozinha no 3 e no 4
+e, ao mesmo tempo, a barra 3-4 (duas coisas em cima da mesma placa) e deixava o 5 sem nada, e a casa vazia entregava o lugar do dado. Agora
+pende **uma coisa só em cima de cada placa**: as barras 0-1, 3-4 e 6-7 e as pedras sozinhas 2, 5 e 8. O 5 tem pedra, e o dado vai embaixo dela
+(a torção da s5: o dado é o último ponto, embaixo da pedra que não é dele). Continua um jeito só (640 combinações de cordas e placa do dado), e
+cada isca é um hábito: a barra 3-4 (encher a coluna), a pedra do 5 (fazer o ponto sozinho de pedra), a 2 e a 8.
+- **O módulo faz** as nove placas (as do motor, `makePlate`), as cordas (o Fogo queima a corda que toca, com a mira `fireAim`, a ajuda
+  `fireNear`, a trava «só a mirada» e um toque por arremesso, conferido também a cada passo da física pelo `probe` no `clampDie` da sala), as
+  pedras caindo e as caixas delas, a leitura (as placas afundadas e o giz do chão), a Casa repondo as pedras quando o dado de Peso sai de uma placa
+  sem leitura (~4 s), o braseiro que sobe e o nicho (gema `c8`, em `story/gems.ts`). **A sala faz** o desenho das pedras, das barras, das cordas e
+  da trave (`setGroup`, com o estado, a queda, a queima e a mira), o chão da lousa (`chalkFloor`), a pista e o lugar do braseiro e do nicho.
+- **O giz que a Casa lê** (novo no motor; a s13 vai usar o mesmo): em cada vão entre duas placas vizinhas (12 retos, 8 diagonais) a Casa olha
+  cinco pontos (quatro nas diagonais, fora do cruzamento); o vão conta se o giz passa a menos de 28 cm de todos. A linha do glifo (0-6) é a soma
+  dos vãos (0-3 e 3-6), com a placa do meio EM CIMA. O verificador risca à mão (riscos tremidos de até ~26 cm fora da reta, 1500 vezes): lê certo
+  sempre; um risco num vão nunca acende outro; um pedaço solto no meio do vão não conta.
+- **O alcance, com o arremesso do motor:** o arco baixo do motor (`arcTo`) não chega a um ponto alto da corda a 3 m (a 3,2 m de altura, só até
+  ~2 m); o dado saía reto e passava por baixo dela (visto no jogo). Por isso a mira de uma corda, em qualquer altura dela, manda o dado ao **pé** da
+  corda, logo acima do olhal: pelo arco, de todo lugar a até 3 m (até ~3,2 m), sem acertar a altura; de pé no meio da lousa, as seis. Posicionar na
+  placa 5 de fora (1,95 m de mira) ou da placa 8; as duas colunas se riscam de um lugar só (2,2 m).
+- **Conferida no jogo** (servidor próprio na 5351; PC 1280 × 720): na sala do cenógrafo, a solução inteira (arremessos de Fogo de verdade, o giz
+  pelo pincel do motor, o dado posicionado, o braseiro, o nicho, a gema); numa sala de teste à parte (apagada depois), os dois hábitos (nada; ao
+  recolher o dado, a Casa repõe as pedras e o giz fica). `verify_colisao --sala 36`, também resolvida: sem buracos. A régua: respiro (segredo de
+  camada 2), mais pesado que a C7 (três ferramentas).
+- **[cenógrafo]** (1) o risco de giz some em cima das placas (elas não são superfície de giz; o chão embaixo delas é, e fica escondido pela laje):
+  a coluna riscada aparece em pedaços, só nos vãos. Não muda a leitura (a Casa só olha os vãos); se quiser a linha inteira, a laje das placas 3 e 4
+  teria de aceitar giz. (2) Com o Fogo na mão, de pé no parapeito, o PONTO da pista vira um quadradinho laranja aceso (a `accentLight`, abaixo): lê
+  como brasa. Do celular, também. Vale o tratamento do pó de giz da s10 (cinza frio, que não pega o laranja).
+
+**As três notas do §136.1:**
+1. **A grade no chão do Arquivo** (na frente do prato da direita): **não muda.** Conferida no jogo (PC e celular), do lugar de leitura e de longe:
+   é ferro escuro em xadrez, rente ao chão, sem moldura e sem a textura da placa; o alvo forte é a bacia da direita, clara, 50 cm atrás dela. O
+   dado de Peso posicionado nela fica parado em cima, não pesa nada (a balança não muda) e volta para a mão: não há estado errado nem punição, e a
+   resposta é imediata. Também não atravessa: ninguém perde o dado lá embaixo.
+2. **A `accentLight`** (a luz presa à câmera, na cor da face): ela fica 60 cm à frente do olho, junto do dado da mão, com queda pelo quadrado da
+   distância; a menos de ~1 m de uma parede ela vence as tochas (na tábua do ensino da s10, a 0,9 m, a pedra clara fica laranja de chapa e o VOCÊ
+   ACENDER esfregado some no laranja; sem ela, a tábua é cinza e o giz se lê). **Feito** (`scene.ts`, `accentK`): com o giz na mão ela baixa a um
+   quarto, em ~0,2 s (o dado foi para a outra mão; a cor da face não é a ferramenta). **Fica para o cenógrafo** (mexe na arte de todas as salas): com
+   o Fogo na mão, de perto, a pedra clara e o giz pegam o laranja (o ponto da pista da C8 vira brasa; uma frase apagada de perto puxa para o
+   dourado). Proposta: a luz mais perto do olho (no lugar de 60 cm à frente) ou mais fraca de perto.
+3. **A s9 enquanto se está no Arquivo:** **era real, e foi corrigido** (`scene.ts`, `applyActive`). A vizinha da lista sem passagem não conta mais
+   como ativa: entre uma sala de entrada ligada (`linkedEntry`) e a anterior, nem a anterior entra da sala ligada, nem o contrário. Medido no jogo,
+   do Arquivo: a s9 era desenhada sempre (142 malhas, ~14 mil triângulos e 3 a 7 desenhos a mais) e, pior, as lamparinas dela tomavam **2 a 4 das 12
+   luzes reais** e iluminavam o Arquivo através da parede. Depois: a s9 sai das ativas e as luzes ficam com o Arquivo, a Biblioteca e a Balança. A
+   s9 volta a ser ativa pela Biblioteca (a passagem), e da s9 o Arquivo não se vê (a porta alta fica a 21 m do vão alto, na mesma parede).
+   (Custo do `update` da s9: desprezível, ~0,02 ms.)
