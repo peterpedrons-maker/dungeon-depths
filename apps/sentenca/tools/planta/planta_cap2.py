@@ -147,7 +147,12 @@ put(R2(103, 'O Contrapeso', 'O Contrapeso', None, None, None, -12.0, -2.4, -6.4,
 S[104] = {'n': 'A Casa das Máquinas', 'x0': -5.5, 'x1': 17.5, 'z0': -20.0, 'z1': 2.0, 'door': -20.0, 'ent': 2, 'exit': [17.5, -12.0, 1, 0], 'entry': [0, 2, 0, -1], 'y': -14.0, 'h': 11.1}
 MAQUINAS = Room(104, 'N', 40.5, -26.0, 'R', -12.0, 'F', 0.0)
 put(R2(104, 'Casa das Máquinas', 'A Casa das Máquinas', None, None, None, -14.0, -2.9, -6.4, -14.0, hole=(52.0, -28.0), room=MAQUINAS, kind='respiro'))
-put(mk(105, 'Lousa de Pedra', 'A Lousa de Pedra', (62.0, -45.0, 86.0, -32.0), 'W', -38.0, 'E', 'E', -38.0, 'E', -14.0, -9.6, -14.0, -14.0))
+# (a s5 já existe no jogo: rooms/c2lousapedra.ts; a caixa de verdade: 10 × 24 m (a estimativa tinha 13 de largura: as três grades 3×3 e os
+# corredores em volta pedem 10), o teto a -9,6; entra-se pelo oeste, em frente à porta da s4, e sai-se pelo leste, as duas a -14; a grade para o
+# fundo do salão fica na parede sul, na lousa 2 (local z -10: plano x 74))
+S[105] = {'n': 'A Lousa de Pedra', 'x0': -5.0, 'x1': 5.0, 'z0': -22.0, 'z1': 2.0, 'door': -22.0, 'ent': 2, 'exit': [0, -22, 0, -1], 'entry': [0, 2, 0, -1], 'y': -14.0, 'h': 4.4}
+LOUSAP = Room(105, 'E', 64.0, -38.0)
+put(R2(105, 'Lousa de Pedra', 'A Lousa de Pedra', None, None, None, -14.0, -9.6, -14.0, -14.0, room=LOUSAP))
 put(mk(106, 'As Gangorras', 'As Gangorras', (88.0, -33.0, 100.0, -11.0), 'N', 94.0, 'S', 'S', 94.0, 'S', -14.0, -9.6, -14.0, -14.0))
 put(mk(107, 'Balança Acesa', 'A Balança Acesa', (80.0, -5.0, 96.0, 11.0), 'N', 88.0, 'S', 'S', 88.0, 'S', -14.0, -9.6, -14.0, -14.0, hole=(84.0, 4.0)))
 put(mk(108, 'Pontes Levadiças', 'As Pontes Levadiças', (81.0, 15.0, 95.0, 41.0), 'N', 88.0, 'S', 'S', 88.0, 'S', -14.0, -4.5, -14.0, -8.0))
@@ -194,11 +199,11 @@ SPECIAL2 = [  # (nome, pontos, altura, meia largura, as salas das pontas)
 ATALHOS2 = [
     ('o elevador da Biblioteca (s9), nos dois sentidos depois de usado', [LIFT, LIFT], 'elevador'),
     ('a escada de serviço do fundo do salão (s18) até o Mirante (s11)', [(76.5, -3.5), (76.5, -20.5), (59.5, -20.5)], 'escada'),
-    ('a grade da Lousa de Pedra (s5) para o fundo do salão: abre por dentro, depois da s18', [(70.0, -32.0), (70.0, -22.0)], 'grade'),
+    ('a grade da Lousa de Pedra (s5) para o fundo do salão: abre por dentro, depois da s18', [(74.0, -33.0), (74.0, -22.0)], 'grade'),
 ]
 VIEWS = [  # o que se vê de onde (as oportunidades de quem desenha as salas): de, para, o quê
     ((74.0, 0.0), (68.0, -14.0), 'Mirante: o salão inteiro, as portas de 12 a 16 e a Balança Grande lá no fundo'),
-    ((74.0, -33.0), (70.0, -20.0), 'Lousa de Pedra (s5): por uma grade, o fundo do salão e a Balança Grande (o objetivo, 30 m antes)'),
+    ((74.0, -34.0), (70.0, -20.0), 'Lousa de Pedra (s5): por uma grade, o fundo do salão e a Balança Grande (o objetivo, 30 m antes)'),
     ((90.0, -8.0), (79.0, -10.0), 'Balança que Fala (s15): a borda alta do Escrivão, no salão'),
     ((50.0, -10.0), (59.0, -12.0), 'Ensaio (s17): a grade para a Balança Grande lá embaixo'),
 ]
@@ -413,7 +418,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo

@@ -23,7 +23,7 @@
 | 2 | Os Quatro Pratos | Peso | **3** | a 1ª metade mostra que o dado pesa como um GRANDE; a porta, travada, pede «IGUAL TRÊS PEQUENO»: o dado pesa junto com o pequeno preso no prato | `verify_c2_pratos` |
 | 3 | O Contrapeso | Peso | **4** | o píer IGUAL fica em cima e é o único lugar que alcança o elevador; o dado nele ergue a ponte B, e recolhê-lo, de dentro, leva o jogador para cima | `verify_c2_contrapeso` |
 | 4 | A Casa das Máquinas | (Peso + Fogo no segredo) | respiro 1 | área livre; a folha p20; o achado de E; a constelação C7 (gema) | `verify_c2_constelacoes` (C7) |
-| 5 | A Lousa de Pedra | Peso + Fogo | 4 | escrever com peso: o fogo queima as cordas e as pedras caem nas placas; o dado é o último ponto | `verify_c2_lousa_pedra` |
+| 5 | A Lousa de Pedra | Peso + Fogo | 4 | escrever com peso: o fogo queima as cordas e as pedras caem nas placas; o dado é o último ponto, embaixo da pedra que não é dele (no jogo, `?cap2=1`) | `verify_c2_lousa_pedra` |
 | 6 | As Gangorras | Peso + Fogo | 5 | o Fio de Fogo com calhas que viram: o peso decide para onde o fogo corre, e a que pende precisa do dado na mão para acender | `verify_c2_gangorras` |
 | 7 | **A Balança Acesa** (nova) | Peso + Fogo | 5 | braseiros pendurados sobre os pratos: aceso, cai; a balança diz o GRANDE e o lado do dado, as frases e a lei dizem os outros dois | `verify_c2_balanca_acesa` |
 | 8 | As Pontes Levadiças | Peso + Fogo | 6 | três pontes em contrapeso; uma corda certa (debaixo da laje), outra que mata a sala; volta-se à entrada | `verify_c2_levadicas` |
@@ -349,22 +349,49 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   frente; os postes 0 e 8 afundados, com corrente e cesto à vista. A regra está em `src/scene/c7.ts` (`makeC7`, com o gancho `C7Hook` da sala;
   3.2, 2ª rodada).
 
-### s5 · A Lousa de Pedra · nível 4 · Fogo + Peso · `verify_c2_lousa_pedra.mjs`
-- **A ideia.** Escrever com peso. No chão, placas numa grade 3×3 (afundada = ponto). Numa viga, pedras penduradas por cordas, sozinhas ou numa
-  BARRA de ferro com uma pedra em cada ponta. O Fogo queima a corda e as pedras caem nas placas e ficam; o dado de Peso afunda uma placa. A frase
-  «ACENDER N» diz quantas cordas. Quando as queimas acabaram e o dado descansa numa placa, a Casa lê a grade (a casa lisa da frase copia ao vivo,
-  como na Lousa do cap. 1). Fileira de três lousas: regra, torção, porta.
-- **O que se lê.** As pedras têm **PEDRA** talhado (o achado de PEDRA, pedido pelo narrador para a s12 e para a fala «eu pedra» do dado). Lousa 1:
-  copiar DOIS, «ACENDER UM»; lousa 2: copiar TRÊS, «ACENDER UM»; porta: o glifo CINCO grande e «ACENDER DOIS».
-- **Solução.** Lousa 1: queimar a corda da pedra do canto (0) e o dado no canto oposto (8). Lousa 2: queimar a barra dos dois cantos (0 e 8) e o
-  dado no centro (4). Porta: queimar a barra 4-6 e a barra 0-2 e o dado no canto da frente à direita (8).
-- **Dedução?** O dado é sempre um ponto e entra por último (só com pedras não dá, nas três). Na lousa 2 a pedra sozinha do centro é a isca; na porta
-  o hábito da lousa 2 («o dado é o centro») não fecha, e as duas pedras sozinhas são iscas: a do canto é o lugar do DADO.
-- **Testar à força.** Porta: 150 combinações; ao acaso, mais de 10 min, cada uma com escuro e as pedras subindo (~10 s).
-- **O erro ensina.** A casa lisa mostra o desenho que ele fez; o escuro devolve as pedras.
+### s5 · A Lousa de Pedra · nível 4 · Fogo + Peso · `verify_c2_lousa_pedra.mjs` (3ª rodada: a física de verdade; no jogo com `?cap2=1`, `rooms/c2lousapedra.ts`, DESIGN.md §130)
+- **A ideia (a mesma).** Escrever com peso. No chão, placas numa grade 3×3 (afundada = ponto). Do teto pendem pedras em cordas, sozinhas ou numa
+  BARRA de ferro com uma pedra em cada ponta. O Fogo queima a corda e as pedras caem nas placas e ficam; o dado de Peso afunda uma placa e é só
+  ele que faz a Casa ler (é o último ponto: o Fogo precisa do dado na mão). «ACENDER N» diz quantas cordas (os soquetes contam; a N-ésima
+  esfria as outras). A casa lisa ao lado do modelo copia ao vivo o chão. Fileira de três lousas: regra, torção, porta.
+- **O que mudou na 3ª rodada (conferido contra o motor):**
+  - **Cada casa tem um lugar só em cima.** A barra ocupa as duas pontas e o caminho entre elas (a casa do meio, numa barra longa; a junta ou
+    a quina, numa curta), e duas coisas não se cruzam. As três lousas da 2ª rodada não cabiam: o «4» três vezes na lousa 2, o «4» e o «5» duas
+    vezes na porta.
+  - **A barra longa caída deita sobre a casa do meio**, na altura da pedra, e o dado não cabe embaixo. A resposta da lousa 2 da ficha velha (a
+    barra 0-8 e o dado no centro) não existia.
+  - **O alcance:** o jogador anda em cima das placas (gente não afunda placa). As pedras ficam a 2,1 m, acima da cabeça, e a corda começa a
+    2,4 m. Com o arremesso de Fogo de verdade (8,5 m/s, g 16, a mão 26 cm abaixo do olho), a corda se alcança a até 3,2 m da mão, e
+    posicionar na placa vizinha pede 2,4 m de mira (o limite é 3,2).
+  - **A leitura:** o modelo e a cópia ficam lado a lado à esquerda do arco, porque à direita o dado da mão os cobre. Eles e a frase ficam
+    abaixo da linha das pedras, de qualquer ponto da grade.
+  - **PEDRA vai num pedestal**, não nas faces das pedras penduradas: com o glifo, uma pedra lia como um dado mostrando três.
+- **O que se lê.** O modelo (DOIS, TRÊS, CINCO), «ACENDER UM / UM / DOIS», a cópia, os soquetes; PEDRA no pedestal da amostra.
+- **As lousas** (casas 0 a 8; a 0 é o canto do fundo à esquerda):
+  - **Lousa 1 (a regra):** DOIS, «ACENDER UM». Pendem a pedra no 0, a pedra no 4 e a barra 6-7. A resposta: queimar a pedra 0 e o dado no 8,
+    onde nada pende.
+  - **Lousa 2 (a torção):** TRÊS, «ACENDER UM». Pendem a barra 4-8, a pedra no 0 e a pedra no 2. A resposta: queimar a barra 4-8 e o dado
+    no 0, embaixo da pedra sozinha.
+  - **Porta:** CINCO, «ACENDER DOIS». Pendem a barra longa 0-2, a barra 4-6, a pedra no 8, a barra 5-7 e a pedra no 3. A resposta: queimar a
+    barra 0-2 e a barra 4-6 e o dado no 8, embaixo da pedra sozinha.
+- **Dedução.**
+  - A conta: o dado é sempre um ponto, então as cordas dão os pontos do modelo menos um. Na lousa 2, uma corda para dois pontos tem de ser
+    uma barra; na porta, duas cordas para quatro pontos, as duas barras inteiras no glifo.
+  - A torção: a pedra sozinha em cima do glifo é o lugar do DADO (o hábito da lousa 1 a queima e sobram pontos demais para um dado).
+  - Na porta, três grupos estão inteiros em cima do CINCO; só a conta escolhe.
+  - As iscas fecham: a pedra do centro na lousa 1 («UM» lido pelo desenho), o modelo de ponta-cabeça, «DOIS» lido pelo desenho na porta, «o
+    dado no centro». «ACENDER N» é necessária: com uma corda a mais, as pedras escreveriam o modelo sozinhas.
+- **Testar à força.**
+  - Ao acaso: 23, 23 e 54 combinações (a porta, ~8,5 min na média).
+  - Queimando ao acaso e pondo o dado onde a cópia mais parece o modelo: 2, 2 e 5,5 tentativas (~1,7 min na porta).
+  - Queimando só o que está inteiro no glifo, sem contar: 1, 1,5 e 2.
+  - A grade 3×3 é pequena: o custo baixo é o preço de uma sala que ensina a mistura (o nível dela é o da s3). Cada erro custa o escuro e as
+    pedras subindo.
+- **O erro ensina.** A cópia pisca o desenho que ele fez, ao lado do modelo; depois o escuro, e as pedras voltam para cima.
 - **Palavras.** ACENDER, UM, DOIS (cap. 1); PEDRA (rótulo, aqui).
-- **Cenógrafo.** As barras de ferro com olhal no meio (lê-se «uma corda, duas pedras»); a viga não pode tapar a frase.
-- **Segredo:** nenhum (p21 foi para a s7, para não repetir o «ponha o seu dado onde estava o de pedra» do Museu).
+- **Cenógrafo.** A barra tem de ler «uma corda, duas pedras» de baixo e de longe (hoje é um ferro fino). A cópia vazia está escura demais no
+  celular. A vista do salão pela grade da parede sul, quando a s18 existir.
+- **Segredo:** nenhum (a p21 foi para a s7).
 
 ### s6 · As Gangorras · nível 5 · Fogo + Peso · `verify_c2_gangorras.mjs`
 - **A ideia.** O chão do Fio de Fogo (cap. 1) de novo, mas quatro trechos são gangorras: o óleo corre para a ponta mais baixa e o dado numa ponta a

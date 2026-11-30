@@ -25,7 +25,9 @@ export interface Plate {
   reset(): void;
   force(down: boolean): void; // (salvamento: a sala resolvida volta com a placa como ficou)
 }
-export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: number; half?: number; onChange?: (down: boolean) => void }): Plate & { boxes: Box[] } {
+// `load`: outra coisa pesando nela agora (a pedra que caiu em cima, na Lousa de Pedra); `quiet`: não dizer «Leve demais» agora (o dado de Fogo
+// arremessado numa corda cai em cima das placas o tempo todo: o aviso é para quem PÕE o dado errado nela)
+export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: number; half?: number; onChange?: (down: boolean) => void; load?: () => boolean; quiet?: () => boolean }): Plate & { boxes: Box[] } {
   const y = o.y ?? 0;
   const half = o.half ?? 0.7;
   const DROP = 0.07;
@@ -64,8 +66,8 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
     holds: () => on(),
     update(dt: number) {
       const here = on() && ctx.die.state === 'rest';
-      const heavy = here && ctx.die.face === 2;
-      if (here && !heavy && !lightTold) {
+      const heavy = (here && ctx.die.face === 2) || !!o.load?.();
+      if (here && ctx.die.face !== 2 && !lightTold && !o.quiet?.()) {
         lightTold = true;
         ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado afunda a placa.', 'Only the heavy die sinks the plate.', 'Solo el dado pesado hunde la placa.'), '#d9a066');
       }

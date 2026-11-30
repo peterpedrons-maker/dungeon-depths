@@ -3628,3 +3628,59 @@ anda (os postes, os cestos) uma malha por material; 165 a 182 desenhos por quadr
 **O que ficou de fora / a conferir**: o escuro sem fim no salão (o Contrapeso, sala vizinha ativa, conta como «caiu no poço» quem está mais de 3,3 m
 abaixo do chão dele, mesmo fora dele: a regra precisa ignorar `floorAt(...).k === 'fora'`; o arquivo é do enigmista); a folha p20 em `HER_PAGES`
 [narrador]; o nome em inglês e espanhol e o subtítulo provisório «O peso desce.» [narrador].
+
+## 130. A sala 5 do capítulo 2: A Lousa de Pedra, escrever com peso (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2lousapedra.ts`; ficha s5 da 3ª rodada em `docs/cap2/puzzles.md`; nível 4; `tools/verify_c2_lousa_pedra.mjs`; a
+solução no `PUZZLES.md`, Sala 30). É a 1ª sala do capítulo que mistura o Fogo e o Peso: a camada nova é a mistura, e a lógica fica no nível da
+s3 (puzzles.md §0.1).
+- **Onde fica:** na planta aprovada, S[105] em `planta_cap2.py`, girada para o leste (`Room(105, 'E', 64, -38)`), a -14. Entra-se pela parede
+  oeste, 4 m depois da porta da s4, no chão do salão de baixo dela (`exitDy` -7,6). Sai-se pela parede leste, as duas portas no meio.
+- **A caixa:** 10 × 24 m e 4,4 m de altura. A estimativa tinha 13 m de largura; as três grades e os corredores em volta pedem 10. `--checar` não
+  acusa nada, e o quadrado da face 4 não muda (a s5 não tem furo).
+- **As três seções:** cada lousa tem uma grade 3×3 de placas (`makePlate`, passo 1,8 m) e, no fundo, uma parede com arco: G1 e G2 (`makeGate`,
+  sem postigo) e, na porta, a parede do fundo da sala.
+- **A geometria** é a do verificador (`LOUSAS` e `GEO`, copiados no topo da sala: mude os dois juntos).
+
+**A mecânica:**
+- **As pedras:** cada grupo pendurado é uma pedra sozinha ou uma barra de ferro por cima de duas pedras, com o olhal no meio. Uma corda vai do
+  alto da pedra (ou do olhal) a um argolão no teto. As pedras ficam a 2,1 m, acima da cabeça, e fora da colisão, como os pesos da Balança.
+- **A queima:** o dado de Fogo que passa a 24 cm da corda a queima. A cena do dado queimando o para ali, e ele volta à mão. A corda solta 0,8 s
+  depois da cena; o grupo cai, pousa na placa e a afunda (`makePlate` ganhou `load`, «outra coisa pesa aqui»). Caído, ele é sólido: as pedras e
+  a barra (a diagonal em pedaços).
+- **A mira:** a mira de Fogo realça a corda (`fireAim`). O arremesso que mirou uma corda só queima aquela; a ajuda de mira (`fireNear`) também
+  só vai a ela.
+- **As cordas e a leitura:**
+  - só se queima na lousa da seção em que o jogador está;
+  - a N-ésima corda esfria as outras, e a corda fria responde com o som de erro;
+  - quando as N caíram e o dado de Peso descansa 0,6 s numa placa livre, a Casa lê.
+- **O dado na placa:** o de Peso fica (`holdsDie`). O de Fogo volta sozinho e não ouve «Leve demais», porque arremessado ele cai nas placas o
+  tempo todo (`makePlate` ganhou `quiet`).
+- **O certo:** a cópia fica de ouro, o modelo e «ACENDER N» acendem e a grade sobe (na porta, a porta abre).
+- **O errado:** a cópia pisca o desenho errado por 1,4 s e vem o escuro (2,5 s). No escuro, as pedras daquela lousa sobem e o dado volta à
+  mão. As outras lousas não mudam.
+
+**A leitura** (conferida no PC e no celular):
+- **O modelo e a cópia ficam lado a lado, à esquerda do arco,** a 1,35 m, com «ACENDER N» e os soquetes em cima, a 1,85 m. À direita, o dado
+  da mão os cobria. A linha do olho até eles passa por baixo das pedras penduradas, de qualquer ponto da grade (o verificador mede: 23 cm no
+  pior lugar).
+- **As pedras são lisas e mais largas que altas.** Com o PEDRA talhado nas faces (três pontos num quadro), uma pedra cúbica lia como um dado
+  mostrando três, numa sala em que os pontos são números. O nome fica no pedestal da pedra de amostra, logo depois da entrada (o achado de
+  PEDRA, como um rótulo do Museu).
+
+**O que mais está na sala:**
+- **A grade para o fundo do salão** (o atalho da planta, que só abre depois da s18), na parede sul, na lousa 2 (`GRADE_Z`; plano x 74). Hoje
+  são as barras com o escuro atrás; a planta ganhou o ponto novo.
+- **Colisão:** `verify_colisao --sala 30` sem buracos, também resolvida (os soquetes têm retângulo; o dado não entra no vão da grade do salão).
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira; a barra tem de ler «uma corda, duas pedras» de baixo e de longe (hoje é um ferro fino);
+  - a cópia vazia é escura demais no celular;
+  - a vista do salão pela grade, quando a s18 existir.
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'A Lousa de Pedra': T('A Lousa de Pedra', 'The Stone Slate', 'La Pizarra de Piedra')` em
+    `roomnames.ts`);
+  - o subtítulo provisório «A pedra escreve.»;
+  - o título dos autos (sugestão da ficha: PEDRA);
+  - a legenda do erro, que hoje é a da Lousa («A Casa não aceitou / Não era isso.»).

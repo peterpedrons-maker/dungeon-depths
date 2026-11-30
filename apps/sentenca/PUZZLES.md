@@ -553,6 +553,69 @@ A sala é do cenógrafo (`rooms/c2maquinas.ts`); a regra da constelação é do 
   Conferida no jogo (30/11) na sala do cenógrafo e com um gancho de teste: o hábito não lê; o 0 fica; o 8 pende; a leitura sobe o braseiro; o
   braseiro aceso abre o nicho e a gema vem.
 
+### Sala 30 (cap. 2, s5) — A Lousa de Pedra — NÍVEL 4 (Fogo + Peso, a 1ª sala que mistura os dois; `tools/verify_c2_lousa_pedra.mjs`; `rooms/c2lousapedra.ts`)
+**Escrever com peso.** Três lousas em fila. Cada uma é uma grade 3×3 de **placas** no chão: placa afundada = **ponto**. A linha do fundo da grade é
+a de cima do glifo, a da frente é a de baixo, como o mapa do salão na Casa Escreve. Em cima de cada lousa pendem **pedras** do teto, cada uma
+numa corda: ou uma **pedra sozinha**, ou uma **barra de ferro** com uma pedra em cada ponta (uma corda só para as duas casas).
+- **O Fogo** queima uma corda (o arremesso de Fogo para na corda, como nas cordas da Balança). O que ela segura cai e **fica**, e a placa afunda.
+- **O dado de Peso** afunda **uma** placa livre. Só ele faz a Casa ler, e por isso é sempre o **último ponto**: para acender, o dado tem de estar
+  na mão.
+- Na parede do fundo, à esquerda do arco, estão lado a lado:
+  - o **modelo** (o glifo a copiar), com «**ACENDER N**» em cima: quantas cordas se pode queimar;
+  - a **cópia** (uma casa lisa que mostra, ao vivo, o que está escrito no chão), com os **N soquetes** em cima: cada corda gasta acende um, e a
+    última esfria as outras.
+- **Quando a Casa lê:** depois que as N cordas caíram e o dado de Peso descansa numa placa livre.
+  - **Certo:** a cópia fica de ouro e a grade sobe (na porta, a porta abre).
+  - **Errado:** a cópia pisca o desenho que ele fez, e vem o escuro (2,5 s). No escuro as pedras voltam para cima e o dado volta para a mão.
+- **O achado de PEDRA:** logo depois da entrada, à esquerda, uma pedra igual às penduradas num pedestal com **PEDRA** talhado (o objeto e o nome
+  juntos). As pedras penduradas são lisas: com o glifo nas faces (três pontos num quadro), uma pedra lia como um dado mostrando três.
+
+**As lousas (casas 0 a 8, linha a linha; a casa 0 é o canto do fundo à esquerda, a 8 o canto da frente à direita):**
+| lousa | modelo | frase | o que pende | a resposta |
+|---|---|---|---|---|
+| 1 (a regra) | DOIS (0, 8) | ACENDER UM | pedra no 0, pedra no 4 (o centro), barra 6-7 | queimar a pedra do **0**; o dado no **8** |
+| 2 (a torção) | TRÊS (0, 4, 8) | ACENDER UM | barra 4-8, pedra no 0, pedra no 2 | queimar a **barra 4-8**; o dado no **0**, embaixo da pedra sozinha |
+| porta | CINCO (0, 2, 4, 6, 8) | ACENDER DOIS | barra longa 0-2 (passa por cima do 1), barra 4-6, pedra no 8, barra 5-7, pedra no 3 | queimar a **barra 0-2** e a **barra 4-6**; o dado no **8**, embaixo da pedra sozinha |
+
+**Solução, em passos:**
+1. **Lousa 1:** com o Fogo, queimar a corda da pedra do canto do fundo à esquerda. Trocar para o Peso e pôr o dado na placa do canto da frente à
+   direita (não tem nada pendurado em cima). A cópia mostra DOIS e a grade G1 sobe.
+2. **Lousa 2:** com o Fogo, queimar a corda da barra que liga o centro ao canto da frente à direita (caem duas pedras). Pôr o dado na placa do
+   canto do fundo à esquerda, **embaixo** da pedra sozinha que continua pendurada lá. A grade G2 sobe.
+3. **Porta:** com o Fogo, queimar a barra longa do fundo (os dois cantos de trás) e a barra que liga o centro ao canto da frente à esquerda. Pôr o
+   dado na placa do canto da frente à direita, embaixo da pedra sozinha. A porta abre.
+
+- **Por que é dedução (uma conta, não um olhar):**
+  - O dado é sempre um ponto, e o último: «ACENDER N» + o dado = os pontos do modelo.
+  - Na lousa 2, um ponto a mais que cordas: a corda tem de ser uma barra.
+  - Na porta, cinco pontos e duas cordas: as duas têm de ser barras inteiras em cima do glifo (2 + 2 + o dado).
+  - Nas duas, a pedra sozinha em cima do glifo é o lugar do DADO, não uma corda. Ela parece «a mais fácil de queimar», e é o hábito da lousa 1.
+  - Na porta, três grupos estão inteiros em cima do CINCO (a barra 0-2, a barra 4-6 e a pedra 8). Só olhar não decide; a conta decide.
+- **As iscas fecham** (o verificador prova):
+  - a pedra do centro na lousa 1 (quem lê «UM» pelo desenho, o ponto do meio);
+  - o hábito da lousa 1 nas outras duas (queimar a pedra sozinha do glifo: sobram pontos demais para um dado só);
+  - o modelo lido de ponta-cabeça na lousa 1 e na 2 (sem resposta);
+  - «DOIS» lido pelo desenho na porta (queimar o que está em cima dos cantos 0 e 8);
+  - «o dado no centro» na porta (o centro é a ponta da barra 4-6);
+  - com menos cordas, a cópia nunca fica igual ao modelo antes da hora.
+  - **«ACENDER N» é necessária:** com uma corda a mais, as pedras escreveriam o modelo sozinhas (a pedra embaixo da qual o dado vai também
+    cairia).
+- **Custo de chutar** (cada tentativa ~13,5 s com uma corda, ~18,5 s com duas: as queimas, o dado, a leitura, o escuro, as pedras subindo):
+  - Ao acaso: lousa 1 e lousa 2, 23 combinações cada (12 tentativas na média, ~2,7 min); porta, 54 (27,5 na média, ~8,5 min).
+  - Queimando ao acaso e pondo o dado onde a cópia mais parece o modelo: 2, 2 e 5,5 tentativas (~1,7 min na porta).
+  - Queimando só o que está inteiro em cima do glifo, sem contar: 1, 1,5 e 2 tentativas.
+  - Quem conta: 1. Chutar a porta não é só sorte: até o chute pede pôr o modelo no chão e ver as barras.
+- **Física (o porquê da 3ª rodada da ficha):**
+  - Cada casa tem **um** lugar em cima. A barra ocupa as duas pontas e o caminho entre elas; duas coisas não se cruzam.
+  - A barra longa caída deita por cima da casa do meio, na altura da pedra: o dado não cabe embaixo, e o verificador conta isso.
+  - As pedras penduradas ficam a 2,1 m, acima da cabeça (o jogador anda em cima das placas: gente não afunda placa) e fora da colisão; caídas,
+    são sólidas.
+  - Uma corda que se mira é a única que queima naquele arremesso. Uma corda fria (as N já gastas) responde com o som de erro.
+- **Palavras:** ACENDER, UM, DOIS (cap. 1); os modelos DOIS, TRÊS, CINCO são figuras a copiar; PEDRA, pelo rótulo no pedestal.
+- **Conferida no jogo** (enigmista, 30/11, PC e celular): as três lousas resolvidas mirando de verdade; o erro da lousa 2 (o hábito: queimar a
+  pedra sozinha do canto) com a cópia piscando, o escuro, as pedras de volta e o dado na mão; a terceira corda da porta, fria.
+  `verify_colisao --sala 30` sem buracos, também resolvida.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
