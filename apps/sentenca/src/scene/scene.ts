@@ -1111,7 +1111,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   bookRenderer.setClearColor(0x000000, 0);
   const bookScene = new THREE.Scene();
   bookScene.add(new THREE.AmbientLight(0x9a8aa8, 1.6), key.clone(), fill.clone());
-  const bookDpr = () => Math.min(window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1);
+  const COARSE = window.matchMedia('(pointer: coarse)').matches;
+  // (no celular e no tablet, além do 1,5, no máximo ~0,9 milhão de pixels no caderno, DESIGN.md §144: um tablet deitado a 1,5 passava de 2 milhões)
+  const bookDpr = () => Math.min(COARSE ? Math.min(1.5, Math.sqrt(0.9e6 / Math.max(1, window.innerWidth * window.innerHeight))) : 2, window.devicePixelRatio || 1);
   const sizeBook = () => {
     // (no celular, no máximo 1,5: as páginas são pixel art ampliada e continuam nítidas, e o contexto do caderno pesa bem menos na placa; §117)
     bookRenderer.setPixelRatio(bookDpr());
@@ -1121,14 +1123,22 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   window.addEventListener('resize', sizeBook);
   let bookShown = false;
   let bookSkip = 0;
+  let drawnSize = 0; // (o tamanho do canvas do jogo no último quadro desenhado)
+  let worldDim = false; // (o mundo escurecido atrás do caderno)
   // A PLACA DE VÍDEO CAIU (DESIGN.md §117): no celular, sem memória, o navegador derruba o contexto gráfico (do jogo ou do caderno) e a tela
   // fica preta; o three tenta reerguer, mas o jogo voltava estragado. Em vez disso: salva (sem foto) e recarrega a página já dentro do mesmo
   // jogo (saves.play), como quem aperta Continuar. Fora do jogo (tela inicial, carregamento), só recarrega.
   let disposed = false;
   let recovering = false;
-  const onContextLost = () => {
+  const onContextLost = (ev: Event) => {
     if (disposed || recovering) return;
     recovering = true;
+    // (DESIGN.md §144) o que estava acontecendo quando a placa de vídeo caiu, para a gente saber da próxima vez (o mesmo `mdd-erro` dos erros)
+    try {
+      localStorage.setItem('mdd-erro', JSON.stringify({ where: ev.target === bookCanvas ? 'contexto do caderno perdido' : 'contexto do jogo perdido', msg: `gema ${gemFx.active() ? 'em cena' : 'não'}, caderno ${book.opened().toFixed(2)}`, room: rooms[curRoom]?.name ?? '', at: new Date().toISOString(), ua: navigator.userAgent })); // i18n-ok
+    } catch {
+      /* sem armazenamento */
+    }
     try {
       if (mode === 'play') writeSave();
     } catch {
@@ -2317,6 +2327,22 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const updateWorld = () => {
     for (const ch of scene.children) if (!idleGroups.has(ch)) ch.updateMatrixWorld();
   };
+  const setLayer = (g: THREE.Object3D, layer: number) =>
+    g.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints) o.layers.set(layer);
+    });
+  // as salas vizinhas CORTADAS (a passagem fora da vista, §106): iam para `visible = false`, e com elas as luzes de verdade da sala (a lua do
+  // Vestíbulo, a chama do nicho da Lousa); o número de luzes mudava e o three remontava TODOS os materiais na hora, no meio do jogo
+  // (DESIGN.md §144). Agora só as malhas vão para uma camada que a câmera não vê (2); a sala e as luzes dela ficam
+  const culledRooms = new Set<number>();
+  const setCulled = (i: number, hide: boolean) => {
+    const g = rooms[i].group;
+    if (!g.visible) g.visible = true;
+    if (hide === culledRooms.has(i)) return;
+    if (hide) culledRooms.add(i);
+    else culledRooms.delete(i);
+    setLayer(g, hide ? 2 : 0);
+  };
   const applyActive = () => {
     activeRooms.clear();
     surfCache = [];
@@ -2332,11 +2358,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // (e as salas que se veem de um caminho especial: a Biblioteca, da passarela)
     for (const c of connectors) if (c.from === curRoom) for (const k of c.see) activeRooms.add(k);
     activeRooms.forEach((i) => surfCache.push(...rooms[i].surfaces));
-    const setLayer = (g: THREE.Object3D, layer: number) =>
-      g.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints) o.layers.set(layer);
-      });
     rooms.forEach((r, i) => setLayer(r.group, activeRooms.has(i) ? 0 : 1));
+    culledRooms.clear(); // (as ativas voltaram para a camada 0: o corte abaixo recomeça do zero)
     connectors.forEach((c) => setLayer(c.group, activeRooms.has(c.from) || activeRooms.has(c.to) ? 0 : 1));
     // (as salas que não estão sendo desenhadas nem rodando não recalculam a posição das peças a cada quadro: ver `updateWorld`)
     idleGroups.clear();
@@ -3681,12 +3704,45 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let devNoHud = false; // (testes: capturas sem o dado da mão)
   let shadowsOn = true;
   let diaryWas = false;
+  // A RESOLUÇÃO DINÂMICA DO CELULAR (DESIGN.md §144, pedido do Pedro): quando os quadros ficam lentos (abaixo de ~25 por segundo por 3 s),
+  // o pixel do jogo fica um ponto de tela maior (no Pixel 7 deitado, de ~206 para ~137 linhas: o mesmo pixel art, mais graúdo); com folga
+  // (acima de ~48 por segundo) por um tempo, volta. Se voltar e pesar de novo logo, espera o dobro antes de tentar outra vez. Só no celular
+  // (toque), nunca no teste de desempenho; o caderno, a gema e as pausas não contam
+  let dynStep = 0;
+  let dynEma = 16;
+  let dynT = 0;
+  let dynWait = 8;
+  let dynUpAt = -1e9;
+  let dynPrev = 0;
+  const DYN = COARSE && !new URLSearchParams(location.search).has('bench');
+  const dynTick = (now: number, counting: boolean) => {
+    const gap = dynPrev ? now - dynPrev : 16;
+    dynPrev = now;
+    if (!DYN || !counting) {
+      dynT = 0;
+      return;
+    }
+    dynEma += (Math.min(gap, 200) - dynEma) * 0.05;
+    dynT += gap / 1000;
+    if (dynStep < 1 && dynEma > 40 && dynT > 3) {
+      dynStep++;
+      dynT = 0;
+      if (now - dynUpAt < 20000) dynWait = Math.min(120, dynWait * 2);
+      resize();
+    } else if (dynStep > 0 && dynEma < 21 && dynT > dynWait) {
+      dynStep--;
+      dynT = 0;
+      dynUpAt = now;
+      dynEma = 24;
+      resize();
+    }
+  };
   const resize = () => {
     // Linhas na vertical: no celular ~200 (pixel bem visível); no PC e telas grandes, um meio-termo (~240 a 290): com 200 linhas num monitor
     // grande cada pixel virava um bloco de 5 a 7 e ficava difícil de entender; com 360 o pixel art sumia demais (pedidos do Pedro).
     const big = window.innerHeight >= 600;
     const pixelLines = big ? (pixelSize === 'fino' ? 360 : pixelSize === 'grosso' ? 200 : 280) : pixelSize === 'fino' ? 270 : pixelSize === 'grosso' ? 150 : 200;
-    const scale = Math.max(2, Math.round(window.innerHeight / pixelLines));
+    const scale = Math.max(2, Math.round(window.innerHeight / pixelLines)) + dynStep; // (+ a resolução dinâmica do celular, §144)
     pixScale = scale;
     const w = Math.max(64, Math.ceil(window.innerWidth / scale));
     const h = Math.max(64, Math.ceil(window.innerHeight / scale));
@@ -3729,7 +3785,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     postMat.uniforms.uBloom.value = c.quality === 'baixa' ? 0 : 1;
     postMat.uniforms.uGlowK.value = c.reduceFlash ? 0.08 : 0.16;
     if ((BUDGET[c.quality] ?? BUDGET.alta) !== budget || (SHADOWS[c.shadows] ?? SHADOWS.altas) !== shadowCfg) buildLightPools(c.quality, c.shadows);
-    postMat.uniforms.uAO.value = shadowCfg.ao;
+    postMat.uniforms.uAO.value = COARSE && c.quality !== 'alta' ? 0 : shadowCfg.ao; // (no celular, a oclusão de ambiente só na qualidade alta, §144)
     // a luz principal da sala (a fresta, a chama do nicho): com sombra nas sombras médias e altas, num mapa do tamanho escolhido
     shadowsOn = shadowCfg.room > 0;
     rooms.forEach((r) => {
@@ -4920,6 +4976,142 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       if (u) for (const k in u) if ((u[k]?.value as THREE.Texture)?.isTexture) out.add(u[k].value as THREE.Texture);
     }
   };
+  // A MEMÓRIA DA PLACA NO CELULAR (DESIGN.md §144). A fila acima punha na placa as texturas de TODAS as salas: ~1700 texturas, ~140 MB no
+  // capítulo 1 e ~225 MB com o capítulo 2, para sempre, mais o contexto do caderno. No celular, é essa conta que derruba a placa de vídeo
+  // quando um segundo contexto entra (a gema, o caderno). Agora, no celular (toque), só sobem as texturas das salas PERTO do jogador (a
+  // caixa da sala a menos de 15 m da caixa da sala atual, ou a anterior e a seguinte na lista), e as das salas LONGE (mais de 35 m e fora
+  // da vizinhança da lista) saem da placa quando ele muda de sala. Uma textura usada por qualquer sala perto, ou por nada de sala (o HUD, o
+  // corredor), fica. Se uma sala longe aparecer, o motor sobe as dela na hora, como antes do §104. `?vram=tudo` volta ao de antes.
+  const VRAM = COARSE && new URLSearchParams(location.search).get('vram') !== 'tudo' ? { keep: 15, drop: 35 } : null;
+  const roomBoxes: THREE.Box3[] = [];
+  const texOwners = new Map<THREE.Texture, number[]>();
+  let vramRoom = -1;
+  const vramStats = { dropped: 0, kept: 0, queued: 0 };
+  const boxGap = (a: THREE.Box3, b: THREE.Box3) => {
+    if (a.isEmpty() || b.isEmpty()) return Infinity;
+    const dx = Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x);
+    const dy = Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y);
+    const dz = Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z);
+    return Math.hypot(dx, dy, dz);
+  };
+  const vramIndex = () => {
+    if (roomBoxes.length) return;
+    rooms.forEach((r, i) => {
+      roomBoxes[i] = new THREE.Box3().setFromObject(r.group);
+      const set = new Set<THREE.Texture>();
+      r.group.traverse((o) => texOf(o, set));
+      set.forEach((tx) => {
+        const own = texOwners.get(tx);
+        if (own) own.push(i);
+        else texOwners.set(tx, [i]);
+      });
+    });
+    // o que não é de sala nenhuma (corredores, HUD, efeitos soltos na cena) conta como sempre perto (-1)
+    const roomGroups = new Set<THREE.Object3D>(rooms.map((r) => r.group));
+    const loose = new Set<THREE.Texture>();
+    scene.children.forEach((c) => !roomGroups.has(c) && c.traverse((o) => texOf(o, loose)));
+    loose.forEach((tx) => {
+      const own = texOwners.get(tx);
+      if (own) own.push(-1);
+    });
+  };
+  // perto (`r` = keep) ou não-longe (`r` = drop) da sala atual
+  const vramNear = (cur: number, r: number) => {
+    const n = rooms.map((_, i) => Math.abs(i - cur) <= 1 || boxGap(roomBoxes[i], roomBoxes[cur]) < r);
+    return Object.assign(n, { [-1]: true }) as boolean[];
+  };
+  const onCard = (tx: THREE.Texture) => (renderer.properties.get(tx) as { __webglInit?: boolean }).__webglInit === true;
+  const vramMove = () => {
+    vramRoom = curRoom;
+    vramIndex();
+    const near = vramNear(curRoom, VRAM!.keep);
+    const notFar = vramNear(curRoom, VRAM!.drop);
+    const want: THREE.Texture[] = [];
+    texOwners.forEach((own, tx) => {
+      if (own.some((i) => near[i])) {
+        if (!onCard(tx)) want.push(tx);
+      } else if (!own.some((i) => notFar[i]) && onCard(tx)) {
+        tx.dispose(); // (sai da placa; a imagem fica na memória e sobe de novo se a sala voltar a ficar perto)
+        vramStats.dropped++;
+      }
+    });
+    // a fila passa a ser só a das salas perto, as da sala atual por último (pop tira do fim)
+    want.sort((a, b) => Math.min(...texOwners.get(b)!.map((i) => Math.abs(i - curRoom))) - Math.min(...texOwners.get(a)!.map((i) => Math.abs(i - curRoom))));
+    texQueue.length = 0;
+    texQueue.push(...want);
+    vramStats.queued += want.length;
+  };
+  // deixa visível, só durante `fn`, tudo o que está escondido embaixo de `root`. As LUZES ficam como estavam (uma luz a mais muda a conta dos
+  // materiais, e o material montado com ela não serviria): a luz de uma sala escondida que ficaria acesa com a sala é apagada nesse meio-tempo
+  const showAll = <R,>(root: THREE.Object3D, fn: () => R): R => {
+    const lit = new Set<THREE.Object3D>();
+    root.traverseVisible((o) => (o as THREE.Light).isLight && lit.add(o));
+    const hidden: THREE.Object3D[] = [];
+    const dark: THREE.Object3D[] = [];
+    root.traverse((o) => {
+      if ((o as THREE.Light).isLight) {
+        if (o.visible && !lit.has(o)) {
+          dark.push(o);
+          o.visible = false;
+        }
+      } else if (!o.visible) {
+        hidden.push(o);
+        o.visible = true;
+      }
+    });
+    try {
+      return fn();
+    } finally {
+      for (const o of hidden) o.visible = false;
+      for (const o of dark) o.visible = true;
+    }
+  };
+  // UM QUADRO DE TUDO, na tela de carregamento (DESIGN.md §144, pedido do Pedro: pagar ali toda "primeira vez"). Montar os materiais não basta:
+  // a primeira vez que algo é DESENHADO ainda sobe as malhas para a placa, e as sombras montam os materiais delas (a sombra de cada chama).
+  // Então o mundo inteiro (todas as salas, o escondido também, sem cortar o que está fora da câmera) é desenhado uma vez na imagem do
+  // pós-processo, com as sombras, e o dado e o giz do HUD também. O quadro seguinte desenha por cima; o jogador nunca vê este
+  const fullWarm = () => {
+    const t0 = performance.now();
+    const culled: THREE.Object3D[] = [];
+    const prevRt = renderer.getRenderTarget();
+    try {
+      showAll(scene, () => {
+        scene.traverse((o) => {
+          if (o.frustumCulled) {
+            culled.push(o);
+            o.frustumCulled = false;
+          }
+        });
+        renderer.shadowMap.needsUpdate = true;
+        // (e todas as luzes com sombra refazem o mapa: as chamas do pool e a luz principal de cada sala montam os materiais da sombra)
+        scene.traverse((o) => {
+          const l = o as THREE.PointLight;
+          if (l.isLight && l.castShadow && l.shadow) l.shadow.needsUpdate = true;
+        });
+        renderer.setRenderTarget(rt);
+        // (as salas longe e as vizinhas cortadas ficam nas camadas 1 e 2, que a câmera não vê: neste quadro ela vê)
+        const mask = camera.layers.mask;
+        camera.layers.enable(1);
+        camera.layers.enable(2);
+        try {
+          renderer.render(scene, camera);
+        } finally {
+          camera.layers.mask = mask;
+        }
+      });
+      showAll(dieScene, () => {
+        renderer.setRenderTarget(rtHud);
+        renderer.render(dieScene, dieCam);
+      });
+    } catch (e) {
+      if (import.meta.env.DEV) console.warn('[placa de vídeo] o quadro de tudo falhou (cada coisa se prepara na primeira vez):', e);
+    } finally {
+      for (const o of culled) o.frustumCulled = true;
+      renderer.setRenderTarget(prevRt);
+      shadowsDirty = true;
+    }
+    if (import.meta.env.DEV) console.info(`[placa de vídeo] um quadro de tudo em ${Math.round(performance.now() - t0)} ms (${renderer.info.memory.geometries} malhas na placa)`);
+  };
   const warmUp = () => {
     warmState = 'going';
     warmT0 = performance.now();
@@ -4940,16 +5132,59 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       };
       order.forEach((i) => take(rooms[i].group));
       take(scene);
-      texQueue.push(...queue.reverse()); // (pop tira do fim: o fim é o mais perto)
+      let warmList = queue;
+      if (VRAM) {
+        // (celular, §144: só as texturas das salas perto, e as que não são de sala nenhuma)
+        vramIndex();
+        vramRoom = curRoom;
+        const near = vramNear(curRoom, VRAM.keep);
+        warmList = queue.filter((tx) => {
+          const own = texOwners.get(tx);
+          return !own || own.some((i) => near[i]);
+        });
+        vramStats.kept = warmList.length;
+      }
+      texQueue.push(...warmList.reverse()); // (pop tira do fim: o fim é o mais perto)
       // os materiais: montados para a imagem do pós-processo (a sala é desenhada nela, não direto na tela; senão a placa de vídeo monta
       // tudo de novo na primeira vez de cada sala)
       const prevRt = renderer.getRenderTarget();
       renderer.setRenderTarget(rt);
-      const job = renderer.compileAsync(scene, camera);
-      renderer.setRenderTarget(prevRt);
-      job
+      // (DESIGN.md §144) com TUDO visível durante a chamada: o three só monta o que está visível, e o que nasce escondido (a gema no nicho, o
+      // pilar que sobe, a cal, a chama do dado queimando, os efeitos) montava o material na primeira vez que aparecia, no meio do jogo
+      let job: Promise<unknown>;
+      try {
+        job = showAll(scene, () => renderer.compileAsync(scene, camera));
+      } finally {
+        renderer.setRenderTarget(prevRt);
+      }
+      // O CADERNO TAMBÉM (DESIGN.md §144): o contexto gráfico do caderno só montava os materiais e recebia as texturas na primeira vez que
+      // aparecia, e numa partida continuada essa primeira vez era a cena da gema (9 materiais e 8 texturas no meio dela). Agora tudo dele (o
+      // livro, as folhas que viram, a placa do fundo, a gema, o halo e o pó) é montado aqui, com tudo visível só durante a chamada
+      const bookJob = (() => {
+        try {
+          const j = showAll(bookScene, () => bookRenderer.compileAsync(bookScene, dieCam));
+          const bt = new Set<THREE.Texture>();
+          bookScene.traverse((o) => texOf(o, bt));
+          bt.forEach((tx) => bookRenderer.initTexture(tx));
+          // e desenha o caderno uma vez, escondido (o canvas dele está fora da tela), para subir as malhas: a primeira vez que ele aparece
+          // (a tecla J, a gema) já não monta nada
+          return j
+            .catch(() => undefined)
+            .then(() => {
+              showAll(bookScene, () => bookRenderer.render(bookScene, dieCam));
+              bookRenderer.clear();
+            })
+            .catch(() => undefined);
+        } catch {
+          return Promise.resolve(); // (se falhar, o caderno se prepara na primeira vez, como antes)
+        }
+      })();
+      Promise.all([job.catch(() => undefined), bookJob])
         .catch(() => undefined)
         .finally(() => {
+          fullWarm();
+          // (no celular, o quadro de tudo subiu as texturas de todas as salas: as das salas longe saem da placa no 1º quadro de jogo)
+          if (VRAM) vramRoom = -1;
           warmState = 'done';
           if (import.meta.env.DEV) console.info(`[placa de vídeo] materiais de todas as salas prontos em ${Math.round(performance.now() - warmT0)} ms; ${texQueue.length} texturas na fila`);
         });
@@ -4958,7 +5193,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
   };
   const warmTex = () => {
+    if (VRAM && warmState === 'done' && vramRoom !== curRoom && mode === 'play') vramMove();
     if (!texQueue.length) return;
+    // (§144: nada sobe para a placa no meio da cena da gema nem com o caderno na mão)
+    if (gemFx.active() || book.isOut()) return;
     const budget = mode === 'load' ? 12 : mode === 'title' ? 6 : 2; // (na tela inicial o dado ainda se mexe: menos de uma vez)
     const t0 = performance.now();
     do {
@@ -5482,13 +5720,64 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       caption(T('Algo falhou (o jogo seguiu)', 'Something failed (the game went on)', 'Algo falló (el juego siguió)'), `${where}: ${msg}`.slice(0, 90), '#c89a90');
     }
   };
+  // O GUARDA DAS CENAS (DESIGN.md §144, o congelamento da gema). Fora do quadro, para valer mesmo que o quadro quebre antes de chegar na cena:
+  //  · a cena da gema, a do dado queimando e o giro de câmera têm um tempo máximo de RELÓGIO; passou, a cena acaba e o jogador volta a mexer;
+  //  · em desenvolvimento, um quadro de mais de 200 ms numa cena (gema, caderno, dado queimando, altar, passagem) avisa no console;
+  //  · `cineStats` guarda o pior quadro e o pior intervalo entre quadros nas cenas (tools/verify_gema.mjs e o teste de desempenho)
+  const cineStats = { worstFrame: 0, worstGap: 0, slow: 0, frames: 0, worldDraws: 0, bookDraws: 0, aborted: [] as string[] };
+  let cinePrev = 0;
+  let burnWall = 0;
+  let tweenWall = 0;
+  const guardScenes = (now: number, ms: number) => {
+    const cine = gemFx.active() || book.isOut() || burn !== null || altar !== null || passage !== null;
+    if (cine) {
+      const gap = cinePrev ? now - cinePrev : 0;
+      cinePrev = now;
+      cineStats.frames++;
+      cineStats.worstFrame = Math.max(cineStats.worstFrame, ms);
+      cineStats.worstGap = Math.max(cineStats.worstGap, gap);
+      if (ms > 200 || gap > 250) {
+        cineStats.slow++;
+        if (import.meta.env.DEV) console.warn(`[quadro lento numa cena] ${Math.round(ms)} ms de trabalho, ${Math.round(gap)} ms desde o anterior (gema ${gemFx.active()}, caderno ${book.opened().toFixed(2)}, queimar ${burn !== null}, altar ${altar !== null})`, PROBE?.[PROBE.length - 1] ?? '');
+      }
+    } else cinePrev = 0;
+    const out = (what: string) => {
+      cineStats.aborted.push(what);
+      console.warn(`[guarda das cenas] ${what} passou do tempo máximo e foi encerrada`);
+    };
+    try {
+      if (gemFx.overdue()) {
+        out('gema');
+        gemFx.abort();
+      }
+    } catch {
+      /* (a cena da gema se encerra sozinha no próximo quadro) */
+    }
+    burnWall = burn ? burnWall || now : 0;
+    if (burn && now - burnWall > 8000) {
+      out('dado queimando'); // i18n-ok (só no console)
+      try {
+        endBurn();
+      } catch {
+        burn = null;
+      }
+    }
+    tweenWall = camTween ? tweenWall || now : 0;
+    if (camTween && now - tweenWall > 8000) {
+      out('giro de câmera'); // i18n-ok (só no console)
+      camTween = null;
+    }
+  };
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
+    const f0 = performance.now();
     try {
       frame(now);
     } catch (e) {
       loopError(e, tx(T('quadro', 'frame', 'fotograma')));
     }
+    guardScenes(now, performance.now() - f0);
+    dynTick(now, mode === 'play' && ui.menu() === null && !book.isOut() && !gemFx.active() && !document.hidden);
   };
   let benchCam: { yaw: number; pitch: number } | null = null;
   let rsFrames = 0;
@@ -5510,9 +5799,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const seeing = new Set<number>();
     for (const c of connectors) if (c.from === curRoom) for (const k of c.see) seeing.add(k);
     activeRooms.forEach((i) => {
-      const g = rooms[i].group;
       if (!cullOn || i === curRoom || seeing.has(i) || mode !== 'play') {
-        g.visible = true;
+        setCulled(i, false);
         return;
       }
       let linked = false;
@@ -5522,7 +5810,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         linked = true;
         if (pt.box.containsPoint(camera.position) || (cullFrustum.intersectsBox(pt.box) && pt.box.distanceToPoint(camera.position) < far)) vis = true;
       }
-      g.visible = linked ? vis : true;
+      setCulled(i, linked ? !vis : false);
     });
   };
   let stillYaw = 0;
@@ -5537,6 +5825,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // pausa e tela de carregamento: o mundo pára (fogo, tempo), só a imagem continua; na tela de carregamento o dado do canto vive (rdt)
     const paused = ui.menu() === 'pause' || mode === 'load';
     const rdt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+    // (DESIGN.md §144) o caderno e a cena da gema andam no RELÓGIO (até 1/4 s por quadro): com o tempo cortado em 50 ms, a 3 quadros por segundo
+    // a cena da gema durava sete vezes mais, com o jogador travado, e parecia o jogo congelado
+    const wallDt = paused ? 0 : Math.max(0, Math.min(0.25, (now - last) / 1000));
     const dt = paused ? 0 : rdt * (import.meta.env.DEV ? (((globalThis as Record<string, unknown>).__timeScale as number | undefined) ?? 1) : 1); // (testes: câmera lenta)
     last = now;
     t += dt;
@@ -6042,12 +6333,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       // (a cena da gema nunca pode prender o jogo: um erro nela a encerra com a gema guardada, e o caderno, se foi aberto por cima dela, fecha)
       try {
         if (gemFx.active() && ui.diaryOpen()) ui.setDiary(false);
-        gemFx.update(dt);
+        gemFx.update(dt > 0 ? wallDt : 0);
       } catch (e) {
         loopError(e, tx(T('cena da gema', 'gem scene', 'escena de la gema')));
         gemFx.abort();
       }
-      const hide = book.update(dt, t);
+      const hide = book.update(dt > 0 ? wallDt : 0, t);
       if (hide > 0) {
         dieGroup.position.y -= hide * 0.95; // dado e giz saem da frente enquanto o livro está na mão
         soapGroup.position.y -= hide * 0.95;
@@ -6084,9 +6375,17 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // (bug do Pedro, DESIGN.md §117: tela preta ao abrir o caderno no celular) com o caderno TODO aberto, cobrindo a tela, o mundo atrás só é
     // redesenhado a cada 4 quadros: o jogador está parado e o caderno tem o seu próprio contexto gráfico; os dois a toda velocidade esgotavam a
     // placa de vídeo do celular, e o navegador derrubava o contexto. (O canvas do jogo guarda o último quadro desenhado.)
-    const bookCovers = book.opened() >= 0.99 && !gemFx.active() && mode === 'play';
-    bookSkip = bookCovers ? (bookSkip + 1) % 4 : 0;
-    if (bookSkip === 0) {
+    // (DESIGN.md §144) a cena da gema era a única exceção, e é nela que os dois contextos desenhavam a toda velocidade ao mesmo tempo: agora o
+    // caderno aberto vale também para ela, e, enquanto a gema voa (o jogador parado, só o fogo da sala se mexe), no celular o mundo é
+    // redesenhado em quadros alternados
+    // (pedido do Pedro, §144) com o caderno TODO aberto o mundo NÃO é redesenhado: o canvas do jogo mostra o último quadro (só se a tela mudou
+    // de tamanho, quando o canvas se apaga, ele desenha de novo)
+    const bookCovers = book.opened() >= 0.99 && mode === 'play';
+    const worldEvery = gemFx.active() && COARSE ? 2 : 1;
+    bookSkip = worldEvery > 1 ? (bookSkip + 1) % worldEvery : 0;
+    const sizeNow = canvas.width * 65536 + canvas.height;
+    if ((bookSkip === 0 && !bookCovers) || sizeNow !== drawnSize) {
+    drawnSize = sizeNow;
     renderer.info.reset();
     const pr = performance.now();
     if (PROBE) pf.logic = pr - p0;
@@ -6113,13 +6412,27 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
     renderer.render(postScene, postCam);
     drawn++;
+    if (gemFx.active() || book.isOut()) cineStats.worldDraws++;
     }
     const bookOut = book.isOut() || gemFx.active();
     if (bookOut !== bookShown) {
       bookShown = bookOut;
       bookCanvas.style.display = bookOut ? 'block' : 'none';
     }
-    if (bookOut) bookRenderer.render(bookScene, dieCam);
+    {
+      // (pedido do Pedro, §144) com o caderno na mão, o mundo atrás fica ESCURECIDO e um pouco borrado: quando o caderno termina de abrir, o
+      // mundo para de ser desenhado e o que se vê atrás é o último quadro, parado (o filtro é da página, não custa nada à cena)
+      const dim = book.isOut() && mode === 'play';
+      if (dim !== worldDim) {
+        worldDim = dim;
+        canvas.style.transition = 'filter 0.45s ease-out';
+        canvas.style.filter = dim ? 'brightness(0.5) saturate(0.75) blur(1.5px)' : '';
+      }
+    }
+    if (bookOut) {
+      bookRenderer.render(bookScene, dieCam);
+      cineStats.bookDraws++;
+    }
     {
       const c = mode !== 'play' || lookLocked(); // (tela inicial e de carregamento contam como cena: a mira só aparece com o jogo de fato começado)
       if (c !== cineWas) {
@@ -6135,7 +6448,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // a foto da miniatura espera o jogador parar (ou, no máximo, 30 s)
     if (thumbPending && !thumbWant && mode === 'play') {
       const turning = Math.abs(yaw - stillYaw) + Math.abs(pitch - stillPitch) > 0.002;
-      stillT = moveVel.lengthSq() < 0.0025 && !turning && !cineCam && !ui.diaryOpen() ? stillT + rdt : 0;
+      stillT = moveVel.lengthSq() < 0.0025 && !turning && !cineCam && !ui.diaryOpen() && !book.isOut() && !gemFx.active() ? stillT + rdt : 0; // (nem no meio da cena da gema, §144)
       thumbAge += rdt;
       if (stillT >= 0.6 || thumbAge > 30) {
         thumbWant = true;
@@ -6281,6 +6594,18 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         makeCtx(curRoom).gem(id, at);
       },
       gemState: () => ({ active: gemFx.active(), gems: [...(diaryStore.get().gems ?? [])], book: book.opened() }),
+      // (testes, §144) o pior quadro e o pior intervalo nas cenas desde a última leitura, e quantas vezes cada contexto desenhou
+      cineStats: (reset = false) => {
+        const r = { ...cineStats, worstFrame: Math.round(cineStats.worstFrame), worstGap: Math.round(cineStats.worstGap), aborted: [...cineStats.aborted] };
+        if (reset) Object.assign(cineStats, { worstFrame: 0, worstGap: 0, slow: 0, frames: 0, worldDraws: 0, bookDraws: 0, aborted: [] });
+        return r;
+      },
+      // (testes, DESIGN.md §144) abrir/guardar o caderno como a tecla J, e a memória dos DOIS contextos gráficos (o do jogo e o do caderno)
+      diary: (on: boolean) => ui.setDiary(on),
+      gfx: () => {
+        const one = (r: THREE.WebGLRenderer) => ({ geo: r.info.memory.geometries, tex: r.info.memory.textures, progs: r.info.programs?.length ?? 0, w: r.domElement.width, h: r.domElement.height });
+        return { game: one(renderer), book: one(bookRenderer), bookCanvas: bookCanvas.style.display, texQueue: texQueue.length, vram: VRAM ? { ...vramStats, room: vramRoom } : null, dyn: { step: dynStep, ema: Math.round(dynEma), lines: renderer.domElement.height } };
+      },
       altarState: () => (altar ? { t: +altar.t.toFixed(2), die: dieState, holds } : null), // (testes) a cena do altar (DESIGN.md §77)
       // (testes) uma folha dela achada agora (o aviso: pensamento, botão pulsando, o caderno abre nela; §78), um marco, e "já sabe que é dela"
       addPage: (id: string) => diary.addPage(id),
@@ -6520,7 +6845,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       puffs: () => puffs.count(), // (testes) quantos grãos de poeira/fagulha estão vivos
       note: (id: string, text: string) => diary.setNote(id, text), // (testes) escreve uma anotação no caderno
       cull: (on: boolean) => (cullOn = on), // (testes) liga/desliga o corte das salas vizinhas (DESIGN.md §106)
-      drawn: () => rooms.map((r, i) => (activeRooms.has(i) ? `${i}:${r.group.visible ? 'v' : '-'}` : '')).filter(Boolean).join(' '),
+      drawn: () => rooms.map((_, i) => (activeRooms.has(i) ? `${i}:${culledRooms.has(i) ? '-' : 'v'}` : '')).filter(Boolean).join(' '),
       // (testes) os programas de desenho já montados pela placa de vídeo, e se a preparação de todas as salas terminou (DESIGN.md §104)
       progs: () => ({ warm: warmState, list: (renderer.info.programs ?? []).map((pg) => [pg.name, (pg as unknown as { cacheKey: string }).cacheKey]) }),
       // (testes) quanta memória de vídeo as texturas de cada sala ocupam (MB, com mipmaps)

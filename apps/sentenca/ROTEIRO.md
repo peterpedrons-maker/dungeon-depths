@@ -35,7 +35,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s10 | O Arquivo Alto | pronta |
 | s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
-| s15 | A Balança que Fala (3ª gema, `esc`) | pronta (arte e textos a fazer) |
+| s15 | A Balança que Fala (3ª gema, `esc`) | pronta (arte feita, DESIGN.md §142.6; textos do narrador) |
 | s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | pronta (arte e textos a fazer; a folha p26, o segredo, a fazer) |
 | s17 | O Ensaio | por fazer |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
@@ -47,7 +47,11 @@ muito neste capítulo; o enigmista mantém a tabela «o que cada sala traz de no
 s18).
 
 ## Próximos passos (em ordem)
-0. **Urgente: o congelamento ao pegar a gema** (Pedro, Android, app instalado, a 1ª gema, da Cisterna): o cenógrafo investiga e corrige (§144).
+0. **Desempenho (prioridade do Pedro, 30/11).** Feito (§144): a gema da Cisterna não congela mais (a cena anda pelo relógio, com guarda);
+   o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
+   do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o
+   trabalho de cada quadro no celular (picos ainda acima de 50 ms; medir com `tools/verify_desempenho.mjs`) e testar no Android do Pedro.
+   **As salas estão PAUSADAS** até o Pedro voltar a pedir: a arte da s15, a s16 e a C8 nova estão guardadas em `docs/pausado/` (patch).
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.

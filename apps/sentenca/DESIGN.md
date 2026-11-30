@@ -5420,3 +5420,56 @@ traz a ponta direita para a frente e **alarga** o vão. Nada mudou no `SALA` da 
   cesto aberto do segredo, que é o único que mostra o que tem dentro (ele ensina que o ferro não pesa: ler bem o GRANDE dentro dele, de onde se
   passa); a borda alta e o arco do Escrivão; no celular, o dado da mão tapa a parte de baixo dos cestos vistos do lugar de leitura (o jogador anda,
   mas vale olhar).
+
+## 144. O congelamento da gema (bug do Pedro, 30/11)
+No celular (Android, o app instalado), ao pegar a 1ª gema, a da Cisterna, o jogo travou e foi preciso fechar e abrir de novo. Medido no navegador
+com um Pixel 7 emulado (deitado, com toque) e a CPU 4 vezes mais lenta (`tools/verify_gema.mjs`; o Chromium daqui desenha na CPU, então os
+milissegundos são piores que num celular, mas as contagens e os tempos de relógio valem):
+- **A cena andava no tempo do QUADRO, cortado em 50 ms.** A 2 ou 3 quadros por segundo, a cena da gema (~6 s) passava de 30 s com o jogador
+  travado (busy, mira escondida), e a rede de segurança (20 s de CENA) só soltava depois de ~3 min: para quem joga, o jogo congelou. Agora a
+  cena da gema e o caderno andam no RELÓGIO (até 1/4 s por quadro), e há um limite de relógio: 14 s na 1ª gema, 9 s nas outras. Antes: não
+  terminou em 32,5 s. Depois: 5,7 s, e o jogador volta a mexer.
+- **O GUARDA das cenas** (`guardScenes` no laço, fora do quadro: vale mesmo se o quadro quebrar antes de chegar na cena): a gema, o dado
+  queimando (8 s) e o giro de câmera (8 s) têm tempo máximo de relógio; passou, a cena acaba e o jogador volta. Em desenvolvimento, um quadro
+  de mais de 200 ms (ou 250 ms entre quadros) numa cena avisa no console; `__mdd.cineStats()` guarda o pior quadro e o pior intervalo.
+- **Os dois contextos gráficos a toda velocidade.** A cena da gema era a única exceção do §117: o mundo e o caderno desenhavam juntos em todo
+  quadro. Agora o caderno aberto vale também para ela (o mundo a cada 4 quadros) e, enquanto a gema voa, no celular o mundo é redesenhado em
+  quadros alternados (na 1ª gema: o mundo 20 vezes, o caderno 53).
+- **O caderno montava tudo na primeira vez que aparecia**, e numa partida continuada essa primeira vez era a gema: 9 materiais e 8 texturas no
+  meio da cena. Agora o contexto do caderno (o livro, as folhas que viram, a placa do fundo, a gema, o halo e o pó) é montado no carregamento,
+  junto do jogo. Antes: 9 montagens na gema. Depois: 0, na gema, ao abrir o caderno e na folha nova.
+- **A memória da placa no celular.** A fila do §104 punha na placa as texturas de TODAS as salas (~1700 texturas, ~140 MB no capítulo 1, ~225 MB
+  com o capítulo 2), para sempre, e o caderno entra por cima. No celular (toque), só sobem as das salas PERTO (a caixa da sala a menos de 15 m
+  da atual, ou a anterior e a seguinte na lista) e as das salas LONGE (mais de 35 m, fora da vizinhança) saem da placa quando o jogador muda de
+  sala; uma textura de corredor, do HUD ou de qualquer sala perto fica. Na Cisterna: 677 texturas na placa em vez de 1700. Nada sobe para a
+  placa no meio da gema ou com o caderno na mão. `?vram=tudo` volta ao de antes.
+- **O caderno no celular** desenha com no máximo 1,5 pixel por pixel e, agora, no máximo ~0,9 milhão de pixels (um tablet deitado passava de 2).
+- A foto da miniatura não é tirada no meio da gema nem com o caderno na mão; o salvamento já esperava o fim da cena.
+- **Se a placa cair mesmo assim:** o jogo grava em `mdd-erro` o que estava acontecendo (qual contexto, a gema em cena ou não, o caderno, a sala)
+  antes de recarregar; e se, ao abrir, o navegador não deixar criar o desenho 3D (no celular, depois de uma queda, ele às vezes bloqueia o 3D
+  da página até ser fechado), a tela diz para fechar o jogo e abrir de novo, em vez de ficar parada.
+Testado: `tsc`, `npm run build`, todos os `tools/verify_*.mjs` (colisão sem buraco), `verify_i18n`, e `tools/verify_gema.mjs` (Pixel 7, CPU 4x):
+1ª gema em 5,7 s, 2ª em 3,0 s, caderno abre em 1,2 s e guarda em 1,1 s, a folha nova em 1,3 s, nenhum material montado no caderno, e, com o
+tempo do jogo parado à força, a cena encerrada pelo relógio em 9,4 s com a gema guardada e o jogador solto.
+
+### 144.1 A tela de carregamento paga as "primeiras vezes", o caderno com o mundo parado e o perfil do celular (pedido do Pedro)
+- **Os materiais que se montavam no meio do jogo.** O three só monta o que está VISÍVEL, e o corte das salas vizinhas (§106) escondia a sala
+  inteira (`visible = false`) e, com ela, as luzes de verdade dela (a lua do Vestíbulo, a chama do nicho da Lousa, a lua da Galeria): o número de
+  luzes mudava e o three remontava TODOS os materiais na hora. Agora a sala cortada só manda as malhas para uma camada que a câmera não vê (2);
+  as luzes ficam, e a conta das luzes não muda mais. E, no carregamento, o mundo inteiro é montado com tudo visível (o que nasce escondido
+  também) e desenhado UMA vez (todas as salas, sem cortar o que está fora da câmera, com os mapas de sombra de todas as luzes, mais o dado e o
+  giz do HUD), o que sobe as malhas e monta os materiais das sombras. Medido nas salas 1, 2, 3, 4, 5, 7, 11, 14, 21 e 24 (Pixel 7, uma volta
+  olhando em volta): **antes, 38 materiais montados no meio do jogo; depois, 2.**
+- **O caderno** (o contexto, as folhas, a placa do fundo, a gema, o pó) é montado e desenhado uma vez, escondido, no carregamento.
+- **Com o caderno aberto, o mundo NÃO é desenhado** (antes, a cada 4 quadros): o canvas do jogo fica com o último quadro, escurecido e um pouco
+  borrado (um filtro da página, de graça), e volta ao normal quando o caderno fecha. No celular: com o caderno aberto, 0 desenhos do mundo em 2 s.
+- **O perfil do celular** (`config.ts`): no celular (toque), qualidade "média" (10 luzes de verdade em vez de 12), sombras "baixas" (uma chama com
+  sombra, sem a sombra da luz principal) e sem oclusão de ambiente (no celular ela só fica na qualidade alta). Aplicado uma vez por aparelho
+  (`imageAuto`): quem estava com o que o jogo escolhia antes passa para o perfil; quem tinha mudado fica com a sua escolha. O PC continua alto.
+- **A resolução dinâmica** (só no celular): abaixo de ~25 quadros por segundo por 3 s, o pixel do jogo fica um ponto de tela maior (no Pixel 7
+  deitado, de 206 para 137 linhas: o mesmo pixel art, mais graúdo); acima de ~48 por um tempo, volta; se pesar de novo logo, espera o dobro.
+- **A memória da placa no celular:** o quadro de tudo sobe as texturas de todas as salas no carregamento; no 1º quadro de jogo as das salas longe
+  saem (na Cisterna, ~35 MB de texturas na placa em vez de ~140).
+- Ficou para depois: o lixo de memória por quadro vem quase todo das chamadas de desenho do próprio navegador (as nossas funções somam menos de
+  10%); o trabalho por quadro no celular ainda passa de 25 ms em p95 nas salas grandes (`tools/verify_desempenho.mjs` mede sala por sala e serve
+  de guarda daqui em diante).

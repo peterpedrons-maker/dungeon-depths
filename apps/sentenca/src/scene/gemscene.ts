@@ -98,6 +98,10 @@ export function makeGemScene(env: { scene: THREE.Scene; cam: THREE.PerspectiveCa
   } = null;
   let skip = false;
   let doneT = 0;
+  // (DESIGN.md §144) o relógio de PAREDE da cena: o tempo dela (`s.t`) anda com o quadro, e num celular que cai a poucos quadros por segundo a
+  // cena se arrastava (a 1ª gema, ~6 s, passava de 30 s, com o jogador travado). O limite de verdade é em segundos de relógio
+  let wall0 = 0;
+  const WALL_MAX = { first: 14000, again: 9000 };
 
   const center = new THREE.Vector3();
   const timesOf = (first: boolean) =>
@@ -136,6 +140,7 @@ export function makeGemScene(env: { scene: THREE.Scene; cam: THREE.PerspectiveCa
         onDone,
       };
       skip = false;
+      wall0 = performance.now();
       env.book.board({ n: s.k, flash: -1, fk: 1 });
       gem.visible = true;
       halo.visible = true;
@@ -169,10 +174,14 @@ export function makeGemScene(env: { scene: THREE.Scene; cam: THREE.PerspectiveCa
       s = null;
       cb?.();
     },
+    // passou do tempo máximo de relógio (o motor também pergunta isto fora do quadro, §144: se o quadro quebrar antes de chegar aqui)
+    overdue: () => s !== null && performance.now() - wall0 > (s.first ? WALL_MAX.first : WALL_MAX.again),
+    // `dt` = segundos de RELÓGIO desde o quadro anterior (o motor não corta em 50 ms aqui: a cena dura o mesmo em qualquer aparelho)
     update(dt: number) {
       if (!s) return;
-      // (rede de segurança: a cena inteira dura ~6 s; se passar de 20 s, algo a prendeu, e ela acaba)
-      if (s.t > 20) {
+      // (rede de segurança: a cena inteira dura ~6 s; se passar de 20 s de cena ou do limite de relógio, algo a prendeu, e ela acaba)
+      if (s.t > 20 || this.overdue()) {
+        if (import.meta.env.DEV) console.warn(`[gema] a cena passou do limite (${Math.round(performance.now() - wall0)} ms de relógio, ${s.t.toFixed(2)} s de cena): encerrada com a gema guardada`);
         this.abort();
         return;
       }

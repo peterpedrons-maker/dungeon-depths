@@ -298,8 +298,13 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, []);
 
+  // (DESIGN.md §144) a placa de vídeo do aparelho não deixou criar o desenho (no celular, depois de ela cair, o navegador às vezes bloqueia o
+  // 3D da página até ser fechado): antes, a tela ficava parada sem explicação; agora diz o que fazer
+  const [gfxFail, setGfxFail] = useState(false);
   useEffect(() => {
-    const scene = createScene(canvasRef.current!, {
+    let made: ReturnType<typeof createScene>;
+    try {
+    made = createScene(canvasRef.current!, {
       // o analógico mexe direto no DOM (sem re-renderizar o React a cada toque)
       onStick: (st: StickState) => {
         setStickOn((on) => (on === st.active ? on : st.active));
@@ -347,6 +352,12 @@ export default function App() {
         }
       },
     });
+    } catch (e) {
+      console.error('[sentença] sem desenho 3D:', e);
+      setGfxFail(true);
+      return;
+    }
+    const scene = made;
     sceneRef.current = scene;
     return () => {
       scene.dispose();
@@ -405,6 +416,11 @@ export default function App() {
   return (
     <div className={`stage${uis.bookOut ? ' book-out' : ''}`}>
       <canvas ref={canvasRef} />
+      {gfxFail && (
+        <div className="gfx-fail" style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8vh 10vw', background: '#0b0912', color: '#d8c8a8', textAlign: 'center', fontSize: 'calc(16px * var(--ui, 1))', lineHeight: 1.5 }}>
+          {tx(T('A placa de vídeo do aparelho parou. Feche o jogo por completo e abra de novo; ele continua do último salvamento.', "The device's graphics stopped. Close the game completely and open it again; it picks up from the last save.", 'La gráfica del dispositivo se detuvo. Cierra el juego por completo y ábrelo de nuevo; sigue desde el último guardado.'))}
+        </div>
+      )}
       <div className="vignette" />
       <div className={`bars${uis.bars ? ' on' : ''}`} aria-hidden="true">
         <i />
