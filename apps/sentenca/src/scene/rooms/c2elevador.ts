@@ -519,7 +519,8 @@ export function buildC2Elevador(ctx: Ctx): Room {
   const interactables: Interactable[] = manivelas.map((mv) => ({
     pos: V3(SALA.manivela.x, mv.y + 1.15, MAN_Z + 0.2),
     r: 1.6,
-    label: T('Girar a manivela', 'Turn the crank', 'Girar la manivela'),
+    // (narrador: «Rodar», não «Girar»: no celular, GIRAR é o botão que troca a face do dado, ao lado do AGIR deste aviso)
+    label: T('Rodar a manivela', 'Wind the crank', 'Mover la manivela'),
     enabled: () => crankOk() && Math.abs(ctx.feetY() - mv.y) < 0.6,
     use: () => {
       cranking = true;
@@ -651,7 +652,8 @@ export function buildC2Elevador(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'A Volta à Biblioteca',
-    subtitle: T('O peso leva quem fica.', 'Weight carries whoever stays.', 'El peso lleva a quien se queda.'),
+    // (narrador: ele olha para cima do fundo de um poço, como ao acordar; a regra da sala fica com a sala)
+    subtitle: T('De novo no fundo.', 'At the bottom again.', 'Otra vez en el fondo.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
