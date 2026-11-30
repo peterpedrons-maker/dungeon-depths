@@ -3489,3 +3489,37 @@ encaixes e das frases não mudaram (`verify_c2_pratos` e a solução inteira no 
 preciso pedra mais alta que ~0,4 m, e o dado pousado em cima dela deixaria de contar como no prato (a regra do `onPan`). Ela aparece de lado,
 do balcão e da escada. O dado da mão no PC cobre o prato da direita só enquanto a mira está no poste; mirando o prato (o encaixe), ele fica no
 meio da tela, livre: nada a fazer na sala.
+
+## 128. A sala 3 do capítulo 2: O Contrapeso e a corrente na roda (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2contrapeso.ts`, ficha s3 da 3ª rodada em `docs/cap2/puzzles.md`, nível 4, `tools/verify_c2_contrapeso.mjs`; a
+solução no `PUZZLES.md`, Sala 28): a geometria é a do verificador (o objeto `G`, copiado no topo da sala: mude os dois juntos), na caixa da planta
+aprovada (`planta_cap2.py`, S[103], a porta na parede leste em z -3,5, por `doorFrame('R', ...)`). Da entrada (E, a 0) vê-se o poço A com o
+**píer** no fundo e o **cesto** pendurado rente à borda (a roda A, com IGUAL talhado), o **elevador** rente ao patamar da porta na mesma roda da
+**laje B**, e embaixo, a -2,4, a ilha, a laje B e o pé. O dado no cesto ergue o píer; recolhido, o píer fica (IGUAL); da ponta do píer, por cima da
+mureta, o dado no elevador o faz descer e ergue a laje B; quem entra no elevador e recolhe o dado de dentro sobe com ele até a placa.
+- **As peças são colunas**, como no verificador: o píer vai do fundo até o alto dele (5,6 m), o elevador tem 2,4 m, a laje B 0,75 m; o dado e o
+  jogador batem na face delas e ninguém passa por baixo. O chão (`groundY`) é o `cellOf` do verificador com as alturas de agora; o jogador escolhe
+  o piso pelos pés só no túnel da p19 e no cesto, e o dado (`dieFloor`) pela altura dele (dentro do cesto ou por baixo dele). Duas frestas de 2 a 5
+  cm que o verificador não vê (a ilha e o píer; a laje B e as paredes do poço B) foram fechadas.
+- **Os retângulos com altura** andam com as peças (o píer, a grade alta, o cesto, o elevador, a laje B); os parados são os da ficha (as beiradas só
+  de descer saem sozinhas: cada região barra quem está mais de 0,3 m abaixo dela). Nos degraus, **nenhum retângulo por degrau**: com o raio de 0,3
+  m do jogador, o degrau 0,4 m acima, a 25 cm, barrava quem sobe (a escadinha fica entre o muro de E e a parede; o rebaixo tem um retângulo só, na
+  altura do degrau de baixo, que barra quem está no poço B).
+- **Cair no poço** (abaixo de -3,3, a não ser em cima do píer ou no túnel; cair de mais de 0,3 m dentro do poço A, mesmo no píer embaixo; ou o
+  cesto): `ctx.blackout(2,5)` e `ctx.toEntrance()`; o dado volta à mão e as correntes respondem. Descer junto com o píer não é cair (a p19); descer
+  junto com a laje B é (ela vai a -4,8).
+- **A p19**: o túnel de serviço sobe da boca, ao pé da parede de E (o píer embaixo), 25 degraus até uma **grade no chão** da entrada, que abre
+  quando o jogador vem subindo por baixo e de cima é chão (só sobe); o teto do túnel acompanha os degraus 2,3 m acima. O nicho está lá, vazio: a
+  folha p19 ainda não existe em `herpages.ts` (o texto está em `docs/cap2/textos.md` §1).
+- **Conferida no jogo** (enigmista, 30/11): a solução inteira andando, e os erros (recolher do chão do pé, recolher na laje B, o dado aos pés no
+  píer e o túnel, o elevador fora de alcance da entrada e do meio do píer, cair da entrada); `verify_colisao --sala 28` sem buracos, também
+  resolvida. A arte é mínima (blocos, ferro, varas no lugar das correntes, nove tochas): a de verdade é do cenógrafo.
+
+**A corrente na roda** (`src/scene/pesoRoda.ts`, `makeRoda`; serve às salas 3, 8, 9, 15 e à C7): duas peças na mesma corrente, `a` e `b`, cada uma
+com a massa dela (PEQUENO 1, GRANDE 2), a altura em cima e `on()` (o dado parado nela). O lado mais pesado desce e o outro sobe o mesmo tanto
+(`k`, de 0 a 1, e `ya`/`yb`); **IGUAL, fica onde está**, no fim do curso ou no meio (a catraca freia seco); `held` diz que a catraca segura (iguais,
+parada, depois de ter andado: é quando o IGUAL da roda acende). A Casa não pesa gente: conta só o dado de Peso em repouso (2); com outra face,
+«Leve demais». O dado parado numa peça anda com ela; o jogador, pela sala (`groundY`; o `vertical` do motor cola quem está na peça que sobe ou que
+desce a ~1 m/s). Arranca a 3 m/s² até ~1 m/s; os sons: `chainRun` e `liftStart` ao arrancar, `liftStop` ao parar e `weightDown` no batente.
+`turn` (os metros que a corrente correu) gira as rodas. O `pesoFisica.ts` não mudou.

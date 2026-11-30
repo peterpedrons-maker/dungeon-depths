@@ -136,7 +136,11 @@ put(R2(101, 'A Placa', 'A Placa', None, None, None, -3.9, 0.1, -3.9, -3.9, room=
 S[102] = {'n': 'Os Quatro Pratos', 'x0': -6.0, 'x1': 6.0, 'z0': -21.4, 'z1': 2.4, 'door': -21, 'ent': 2, 'exit': [0, -21, 0, -1], 'entry': [0, 2, 0, -1], 'y': -6.4, 'h': 5.8}
 PRATOS = Room(102, 'N', 12.0, 33.5)
 put(R2(102, 'Os Quatro Pratos', 'Os Quatro Pratos', None, None, None, -6.4, -0.6, -3.9, -6.4, room=PRATOS))
-put(mk(103, 'O Contrapeso', 'O Contrapeso', (10.0, -10.0, 35.5, 1.0), 'S', 14.0, 'N', 'E', -4.5, 'E', -12.0, -2.4, -6.4, -6.4))
+# (a s3 já existe no jogo: rooms/c2contrapeso.ts; a caixa de verdade, a mesma da estimativa: 25,5 × 11 m, os poços a -12, o teto a -2,4; entra-se
+# pelo sul em x 14 e sai-se pela parede LESTE em z -4,5, as duas a -6,4)
+S[103] = {'n': 'O Contrapeso', 'x0': -4.0, 'x1': 21.5, 'z0': -9.0, 'z1': 2.0, 'door': -9.0, 'ent': 2, 'exit': [21.5, -3.5, 1, 0], 'entry': [0, 2, 0, -1], 'y': -12.0, 'h': 9.6}
+CONTRAPESO = Room(103, 'N', 14.0, -1.0, 'R', -3.5, 'F', 0.0)
+put(R2(103, 'O Contrapeso', 'O Contrapeso', None, None, None, -12.0, -2.4, -6.4, -6.4, room=CONTRAPESO))
 put(mk(104, 'Casa das Máquinas', 'A Casa das Máquinas', (35.0, -46.0, 58.0, -24.0), 'S', 40.5, 'N', 'E', -38.0, 'E', -14.0, -2.9, -6.4, -14.0, hole=(52.0, -28.0), kind='respiro'))
 put(mk(105, 'Lousa de Pedra', 'A Lousa de Pedra', (62.0, -45.0, 86.0, -32.0), 'W', -38.0, 'E', 'E', -38.0, 'E', -14.0, -9.6, -14.0, -14.0))
 put(mk(106, 'As Gangorras', 'As Gangorras', (88.0, -33.0, 100.0, -11.0), 'N', 94.0, 'S', 'S', 94.0, 'S', -14.0, -9.6, -14.0, -14.0))
@@ -404,8 +408,8 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos')):
-    print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta no fundo (como hoje); caixa %s' % (nm, rr.d, rr.ox, rr.oy, tuple(round(v, 1) for v in rr.rect())))
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso')):
+    print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo
 # (as que têm `room`, a Room de verdade); as outras entram aqui quando forem feitas. plan.ts junta este arquivo ao do capítulo 1 com ?cap2=1. ──

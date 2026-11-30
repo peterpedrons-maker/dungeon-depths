@@ -491,6 +491,37 @@ abaixo, depois da grade do meio e de uma escada.
   (o pouso já foi o julgamento). Conferida pelo `enigmista` (30/11).
 - **Palavras:** IGUAL, DOIS, TRÊS, PEQUENO, CONFIRMADO (todas do capítulo 1); MAIS e MENOS pelo efeito, nos batentes.
 
+### Sala 28 (cap. 2, s3) — O Contrapeso — NÍVEL 4 (só o Peso; `tools/verify_c2_contrapeso.mjs`; `rooms/c2contrapeso.ts`, a corrente na roda em `pesoRoda.ts`)
+A corrente na roda: duas peças penduradas na mesma corrente, uma de cada lado de uma roda com catraca. O lado mais pesado **desce**; **IGUAL, a
+peça fica onde está** (a catraca segura; a balança, ao contrário, volta ao meio). A Casa não pesa gente: quem está em cima de uma peça que se mexe
+**vai junto**. O dado de Peso (face 2) parado numa peça pesa 2 e anda com ela (com outra face, «Leve demais»).
+- **O que se vê da entrada (E, a 0):** o poço A, com o **píer** (a laje A, um GRANDE) lá no fundo e o **cesto** aberto (dois PEQUENOS) pendurado
+  rente à borda de E, na mesma roda (a roda A, com IGUAL talhado numa tábua entre as rodinhas). Depois do poço, o **elevador** (um PEQUENO preso no
+  piso), rente ao **patamar** da porta, na mesma roda da **laje B** (um GRANDE), que está no fundo do poço B. Embaixo, a -2,4: a **ilha**, a laje B
+  e o **pé** do poço do elevador. A escadinha de serviço desce de E à ilha (e sobe); o rebaixo de serviço leva do pé à ilha (só nesse sentido).
+- **A porta** na parede leste, com «PLACA ABRIR PORTA CONFIRMADO» (a frase da sala 1); a placa fica no patamar.
+- **De onde se alcança:** o cesto, de E (posicionando da borda). O elevador lá em cima, **só da ponta do píer em cima**, por cima da mureta (o último
+  ~1 m do píer); de E ele está a 5,5 m, e de baixo fica 2,4 m acima dos pés. A placa, só do patamar. O patamar, só subindo no elevador.
+
+**Solução:**
+1. Trocar para o Peso (face 2). Da borda da entrada, posicionar o dado no **cesto**: 2 + 2 contra 2, o cesto desce e o **píer sobe** do fundo
+   até a altura de E.
+2. **Recolher** o dado: o píer **fica** em cima (os dois lados iguais; o IGUAL da roda acende).
+3. Andar até a **ponta do píer** e, por cima da mureta, posicionar o dado no **elevador**: 1 + 2 contra 2, ele desce até o pé e a **laje B sobe**.
+4. Descer à **ilha** (pulando da borda sul do píer, onde não há grade, ou pela escadinha de E).
+5. Atravessar a **laje B** até o pé e **entrar no elevador**, onde está o dado.
+6. **Recolher o dado de dentro do elevador**: ele sobe COM o jogador até o patamar (a laje B cai atrás).
+7. Posicionar o dado na **placa**: a porta abre (e fica aberta).
+- **Os erros e o que mostram:** *recolher do chão do pé* (para levar o dado à placa): o elevador sobe VAZIO e a laje B cai; o rebaixo e a escadinha
+  levam de volta a E, e o píer ainda está em cima. *Recolher em cima da laje B:* ela cai com ele no poço B: o escuro (2,5 s) e a volta à entrada.
+  *O dado aos pés, no píer em cima:* o píer desce com ele até o fundo (sem escuro: vai junto); recolhido, fica lá (IGUAL). *Cair de E, do píer ou da
+  ilha num poço* (ou no cesto): o escuro e a volta à entrada, com o dado na mão. *Pisar no píer, no elevador, na laje B:* nada.
+- **Custo de chutar:** 31 estados, 5 ações para quem pensa; ao acaso ~550 ações, testando uma por uma ~475 (cada uma de 5 a 15 s). Não há chute:
+  é um caminho que só se abre entendendo cada corrente. Ninguém fica preso.
+- **Segredo (a folha p19, a fazer):** do píer embaixo, um túnel de serviço sobe pela parede de E (25 degraus) até uma grade no chão da entrada, que
+  só abre por dentro; o nicho da folha fica junto da boca dele. O caminho está no jogo; a folha ainda não (falta a p19 em `herpages.ts`).
+- **Palavras:** nenhuma nova (IGUAL na roda, pelo efeito; PLACA, ABRIR, PORTA, CONFIRMADO, da sala 1). Conferida pelo `enigmista` (30/11), no jogo.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
