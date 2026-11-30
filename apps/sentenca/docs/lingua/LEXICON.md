@@ -183,8 +183,8 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 |---|---|---|---|---|---|
 | primeiro | primeiro | first | 2 | puzzle | símbolo próprio |
 | ultimo | último | last | 7 | puzzle | símbolo próprio |
-| grande | grande | big | 4 | puzzle | símbolo próprio |
-| pequeno | pequeno | small | 4 | puzzle | símbolo próprio |
+| grande | grande | big | 1 | puzzle | símbolo próprio |
+| pequeno | pequeno | small | 1 | puzzle | símbolo próprio |
 | novo | novo | new | 3 | história | símbolo próprio |
 | velho | velho | old | 3 | história | símbolo próprio |
 | bom | bom | good | 4 | história | símbolo próprio |
