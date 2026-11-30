@@ -1111,7 +1111,7 @@
   "pt": "ler",
   "en": "read",
   "fam": "verbo",
-  "cap": 3,
+  "cap": 1,
   "lote": 1,
   "c": [
    "escrever",
@@ -1988,7 +1988,7 @@
   "pt": "o Escrivão",
   "en": "the Scribe",
   "fam": "ser",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "c": [
    "escrever",
@@ -2335,7 +2335,7 @@
   "pt": "sentença",
   "en": "sentence",
   "fam": "conceito",
-  "cap": 7,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "N",
@@ -2952,7 +2952,7 @@
   "pt": "eu",
   "en": "I",
   "fam": "ser",
-  "cap": 3,
+  "cap": 2,
   "lote": 2,
   "g": {
    "F": "U",
@@ -3596,7 +3596,7 @@
   "pt": "esperar",
   "en": "wait",
   "fam": "verbo",
-  "cap": 3,
+  "cap": 2,
   "lote": 2,
   "c": [
    "ficar",

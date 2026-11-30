@@ -62,7 +62,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | contar | contar | count | 2 | puzzle | símbolo próprio |
 | julgar | julgar | judge | 2 | história | símbolo próprio |
 | querer | querer | want | 7 | história | símbolo próprio |
-| ler | ler | read | 3 | puzzle | escrever + oposto |
+| ler | ler | read | 1 | puzzle | escrever + oposto |
 | saber | saber | know | 3 | história | ver + conf |
 | lembrar | lembrar | remember | 3 | história | ver + mem |
 | esquecer | esquecer | forget | 3 | história | lembrar + oposto |
@@ -79,7 +79,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | ficar | ficar | stay | 3 | puzzle | símbolo próprio |
 | dever | dever | must | 7 | história | seguir + lei |
 | ajudar | ajudar | help | 4 | história | dar + com |
-| esperar | esperar | wait | 3 | história | ficar + depois |
+| esperar | esperar | wait | 2 | história | ficar + depois |
 | viver | viver | live | 6 | história | igual + vida |
 | morrer | morrer | die | 6 | história | igual + morte |
 | pensar | pensar | think | 3 | história | dizer + dentro |
@@ -130,12 +130,12 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | alguem | alguém | someone | 3 | história | símbolo próprio |
 | contaveis | os Contáveis | the Countables | 2 | história | símbolo próprio |
 | eco | eco | echo | 3 | história | símbolo próprio |
-| escrivao | o Escrivão | the Scribe | 2 | história | escrever + agente |
+| escrivao | o Escrivão | the Scribe | 1 | história | escrever + agente |
 | juiz | juiz | judge | 7 | história | julgar + agente |
 | condenado | condenado | condemned | 7 | história | condenar + resultado |
 | boatodado | o Boato (o dado) | the Rumor (the die) | 1 | puzzle | dado + boato |
 | ninguem | ninguém | no one | 3 | história | alguem + n0 |
-| eu | eu | I | 3 | história | símbolo próprio |
+| eu | eu | I | 2 | história | símbolo próprio |
 | ele | ele / ela | he / she | 3 | história | símbolo próprio |
 | nos | nós | we | 3 | história | símbolo próprio |
 | amigo | amigo | friend | 4 | história | símbolo próprio |
@@ -158,7 +158,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | tempo | tempo | time | 3 | puzzle | símbolo próprio |
 | nome | nome | name | 2 | história | símbolo próprio |
 | crime | crime | crime | 2 | história | símbolo próprio |
-| sentenca | sentença | sentence | 7 | história | símbolo próprio |
+| sentenca | sentença | sentence | 1 | história | símbolo próprio |
 | pena | pena | penalty | 2 | história | símbolo próprio |
 | medo | medo | fear | 4 | história | símbolo próprio |
 | liberdade | liberdade | freedom | 7 | história | símbolo próprio |

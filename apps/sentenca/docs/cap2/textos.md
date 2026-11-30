@@ -419,6 +419,12 @@ cena do giz feita assim, DESIGN §135); **6 e 7 aprovados** (só as linhas 1 e 2
 conf`); **MENTIR passa ao capítulo 1** no léxico (parte do item 16); e a **vaga da p23 fica com a marca clara** no fundo: as duas leituras
 convivem ("já houve uma tábua ali" e "cabe mais uma") e nunca se diz quem tirou a tábua.
 
+**E depois (Pedro, 30/11): "todas essas decisões você pode ir pelo recomendado".** Valem as recomendações dos agentes em tudo o que estava
+aberto: o item 8 fica **só com os rótulos** (como está no Mirante); os demais itens desta lista seguem a recomendação escrita em cada um (9:
+JULGAR no cap. 2, sem o dado no relevo; 10: a folha da chave ajustada; 12: p22 e p26 com força 1; 13: "Que crime?" ao ler a linha 2; 14: a
+anotação dela em PENA, "o que pesa?"; 15: "Acendi tudo o que encontrei."; 16: o léxico como proposto; 17 e 18 como propostos); e os nomes,
+subtítulos e títulos dos autos provisórios das salas s3 a s11 ficam como estão no jogo.
+
 1. **"As portas já vistas acendem" (A7):** (A, recomendado) um **friso talhado** na galeria do 2º andar com as frases das portas em ordem, que
    acende até onde o Escrivão está e fica escuro além dele; ou (B) uma montagem de cortes para as portas de verdade, sala por sala (mais
    cara: as salas longe não estão desenhadas, §106).

@@ -156,6 +156,12 @@ O porquê (Pedro): um trabalho de cada vez, sem refazer sala depois; e, pensando
 cada coisa, o trajeto do jogador, onde ele desce e sobe), as salas nascem do mapa e ficam mais elaboradas (uma vê a outra de cima, um poço liga dois
 andares, uma janela mostra o objetivo), em vez de puzzles soltos ligados depois. As duas salas do capítulo 2 feitas antes da planta ficam como estão.
 
+## Decisões de detalhe (sentenca)
+
+Pedido do Pedro (30/11): nas decisões de detalhe que os agentes levantam (nomes, subtítulos, títulos dos autos, um texto de parede, um ajuste de
+luz), **siga a recomendação do agente** e registre a decisão no documento dela; só pergunte ao Pedro o que muda a história, um puzzle já
+aprovado, a planta ou o rumo do jogo.
+
 ## Subagentes do projeto
 
 - **`narrador`** (`.claude/agents/narrador.md`): roteirista/narrador de «Sentença». Use para escrever e revisar pensamentos do jogador,
