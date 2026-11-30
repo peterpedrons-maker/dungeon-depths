@@ -50,7 +50,13 @@ export const ROOM_AUTOS: Record<string, string> = {
   // do nome do capítulo (o Museu, a p25 da s13, a p26). PEGAR e PEDRA, as alternativas, só repetiriam a frase da estela. Narrador, 30/11.
   // Força 0 na escada E2: fala do que se escreve, não de quem escreve)
   'A Lacuna': 'nome',
-  // (a sugestão da ficha, docs/cap2/puzzles.md «Os títulos dos autos»: JULGAR, o que a sala escreve no chão; lê-se pelo relevo da parede do fundo.
-  // O narrador decide; força 0 na escada E2)
-  'A Lousa de Giz': 'julgar',
+  // (não bate: ela nomeou o instrumento; os autos, o que a sala pede, que é tirar: a 1ª sala em que um ponto tem de SAIR do glifo. Embaixo do
+  // título, à esquerda do batente, a casa com o nome dela esfregado e a p25 ("só o nome tinha sumido"): a medida do capítulo como subtração, sem
+  // ninguém dizer. Lê-se desde a s2 (MENOS no prato que sobe). JULGAR, a sugestão da ficha, já é o título do Tribunal e repetiria o modelo e o
+  // relevo da própria sala; GIZ só repetiria o apelido. Não ajuda no puzzle: o modelo já mostra o centro vazio, e MENOS não diz qual ponto nem
+  // como (o IGUAL). Narrador, 30/11. Força 0 na escada E2: fala da sala e do nome que se perde, não de quem escreve)
+  'A Lousa de Giz': 'menos',
+  // (a sugestão da ficha, docs/cap2/puzzles.md «Os títulos dos autos»: COLOCAR, o verbo que a sala ensina pela demonstração. Placeholder do
+  // enigmista: o narrador decide; força 0 na escada E2)
+  'O Móbile': 'colocar',
 };

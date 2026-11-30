@@ -5080,3 +5080,120 @@ zero buracos.
   o mesmo do Tribunal); a legenda do erro é «A Casa não aceitou · O peso e o giz escreveram outra coisa.» (a da s5 dizia «O peso escreveu outra
   coisa.»); o relevo de JULGAR com o rótulo embaixo (`textos.md` §4 o punha na s18, que fica como reforço); a nota «PRONTA PARA LIGAR» da p25 no
   `textos.md` §1 pode virar «ligada».
+- **[narrador] feito (30/11, `docs/cap2/textos.md` §3, «A Lousa de Giz»):** o nome fica («A Lousa de Giz» / «The Chalk Slate» / «La Pizarra de
+  Tiza»); a legenda «Uma pedra já desceu.» / «One stone is already down.» / «Una piedra ya bajó.»; o título dos autos **MENOS** (não bate: a sala
+  pede tirar um ponto; JULGAR já é do Tribunal e seria o terceiro JULGAR da sala); a legenda do erro e o rótulo do relevo ficam; a p25 confere
+  (só o inglês: "gave me chalk") e está marcada como ligada; sem pensamento.
+
+### 140.1 A Lousa de Giz: a arte (cenógrafo)
+
+**A intenção.** A sala do **ditado a giz**: aqui se ditava um verbo à Casa. Quem ditava riscava as linhas numa lousa no chão, as pedras desciam nos
+pontos, a Casa lia o desenho inteiro, e quem conferia olhava da galeria. O que pesa é claro (as pedras, as placas), o giz é o mais claro de todos, a
+ardósia é escura e lisa, o resto é pedra no escuro. **Nada do puzzle mudou:** o bloco `SALA`, as nove placas, as cordas, as pedras, a roda, a
+corrente, o cesto, o GRANDE, o quadro, o relevo, a leitura do giz (`gridFloor`, o retângulo de `readChalk`), a p25 e a porta ficaram onde estavam,
+com as mesmas caixas; o que entrou de novo tem caixa própria.
+- **A lousa do chão** (o pedido do giz): um plano de ardósia 4 mm acima do chão da grade, exatamente no retângulo em que a Casa lê o giz, vazado nas
+  nove placas (a placa afundada fica rente ao chão e tem de se ver). Lajes de ardósia verde-azulada em fiadas de 60 cm e comprimentos soltos (nunca do
+  tamanho de uma placa nem alinhadas com a grade), as lâminas ao comprido, a junta escura com um fio claro. **Não é superfície do giz:** o risco
+  atravessa e cai no `gridFloor` de sempre (a leitura não mudou; `verify_c2_lousa_giz` e a solução no navegador conferem). Em volta, um **meio-fio**
+  largo e baixo de pedra lavrada, por fora do retângulo: diz «aqui se escreve» e marca até onde a Casa lê; sem a borda escura e a laje clara das
+  placas, não lê como placa. Com a ardósia, o risco de 4 cm, que no chão de pedra sumia entre as juntas e os grãos claros, salta do escuro de perto e
+  a meia distância (PC e celular); a placa e a pedra claras também saltam dela, e de longe a grade se lê como um quadro escuro com nove casas. Depois
+  de um primeiro tom (quase preto), a ardósia subiu um pouco: da galeria a grade era um buraco.
+- **A galeria:** o parapeito de pedra virou a **guarda de ferro** da Lacuna (meio-fio baixo, montantes, balaústres a cada 32 cm, corrimão); a caixa do
+  dado e o retângulo do jogador são os de antes. Da entrada, entre os balaústres, já se veem a lousa, as pedras penduradas, a roda e o cesto. Um
+  **banco** de pedra de quem conferia, à direita da entrada (o segredo da p25 fica do outro lado). Embaixo da borda, quatro mísulas e duas **lesenas**.
+- **O ferro:** cada trave das cordas virou uma **viga em I** (abas claras, alma escura) na mesma caixa, assentada em **mísulas** de pedra nas duas
+  paredes; as duas vigas juntas da linha do cesto viraram uma **viga dupla** amarrada por chapas (é a que leva a roda). A roda desce da viga dupla
+  por duas **chapas** de ferro com a sapata rebitada e o mancal no eixo (eram dois ferros finos sem caixa; as chapas têm caixa do dado, de 3,15 a
+  4,2 m, em z ±0,26 do eixo). Conferido no navegador: os arremessos à pequena do cesto acertam e erram nos mesmos lugares com e sem a caixa das chapas
+  (os de lado, na fileira do meio, já erravam: a roda e o centro estão no caminho, como o verificador diz).
+- **O GRANDE do centro:** pousado, é a mesma pedra clara com o estribo das pedras caídas, dentro da placa afundada: lê como «a pedra que já está no
+  chão». No ar, ele **balança** em volta do olhal (até ~2° enquanto a roda anda, e vai se acalmando até um resto quase parado; pousado, para): lê como
+  pendurado, e embaixo dele a placa do centro aparece em cima, clara e vazia, igual às outras vazias. O balanço é de 1 cm, dentro da caixa dele.
+- **A verga do capítulo:** quatro vigas de pedra lavrada atravessam o alto em mísulas, a 6,5 m (bem acima da trave das cordas, a 4,2, e da roda); a
+  1ª corre na borda da galeria e a 2ª rachou e levou o estribo.
+- **A luz:** uma tocha a mais, **embaixo da galeria** (entre as mísulas, longe da ardósia e de toda escrita): quem volta da lousa vê o caminho de volta,
+  a vela de quem esperou e a água no pé da parede (era um muro preto). A luz fria de cima da lousa ficou um pouco mais forte (5 → 7; a ardósia
+  devolve pouco). Fuligem velha em cima de todas as tochas.
+- **O desgaste, com causa:** a água fica longe da lousa (a ardósia é mantida seca): a linha da umidade no pé das paredes, dois escorridos onde não há
+  tocha perto, com o chão encharcado embaixo; no canto embaixo da galeria, o mais longe da lousa, a vela e a contagem de quem passou (`traces`);
+  teias no alto dos cantos. A mancha de sombra grande que cobria a grade inteira saiu (a ardósia faz esse papel).
+- **Decisão de detalhe (pela recomendação, regra do Pedro): o nicho da p25 fica o de laje** (`makeGemNiche`), não uma grade como dizia a ficha. A
+  laje que desce é a cara do segredo em doze salas: uma grade nova ensinaria uma coisa nova sem motivo, e no capítulo do Peso uma grade lê como as
+  grades G1 e G2 da s5, que são caminho e não segredo.
+
+**Para os outros:**
+- **[motor, proposta]** de longe (da galeria, a 15 m; do pé da escada, a 8 m) o risco de giz no chão ainda some em pontos soltos: 4,2 cm visto de
+  raspão fica abaixo de um pixel do jogo, e os pontos que sobram caem num creme-amarelado na paleta. Não confunde (não é laranja nem pulsa como as
+  brasas), mas um traço de chão um pouco mais largo (`Chalk`, `HALF` de 2,1 para ~3 cm só quando a normal é de chão) daria a linha inteira de mais
+  longe, em todas as salas com giz no chão (a C8 também). Não mexi (é do motor e vale para o jogo todo).
+- **[enigmista]** nada mudou na regra. O que pode interessar: o meio-fio da lousa marca na sala o retângulo exato de `readChalk`.
+
+**Testes:** `tsc` (limpo no que é meu; ver o relatório), todos os `tools/verify_*.mjs` (OK, inclusive `verify_c2_lousa_giz` e `verify_i18n`),
+`verify_colisao --sala 38` e `--resolvidas`. No navegador (servidor próprio, PC 1280 × 720 e celular deitado 844 × 390): a solução inteira com
+arremessos de Fogo de verdade, o dado de Peso no cesto e recolhido, o giz pelo pincel do motor e o dado na placa 1 (a porta abre); o erro da cruz
+MAIS; os arremessos à pequena do cesto de sete lugares, com e sem a caixa das chapas; e a pé (W) da entrada pela galeria, a escada, a frente da
+lousa até a porta e o canto embaixo da galeria.
+
+## 141. A sala 14 do capítulo 2: O Móbile, uma balança pendurada noutra, e COLOCAR (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2movel.ts`; o motor novo `src/scene/pesoMovel.ts`; ficha s14 em `docs/cap2/puzzles.md`, 2ª rodada; nível 8;
+`tools/verify_c2_movel.mjs`, reescrito: ele LÊ o bloco `SALA` da sala e usa o mesmo leitor de giz do jogo; a solução no `PUZZLES.md`, Sala 39).
+A viga de cima pende do teto; na ponta da esquerda pende a viga de baixo (pratos P e Q), na da direita o prato R. Nivelado quando P = Q e
+P + Q = R. As cordas de CIMA pendem de uma trave fixa (queimadas, a pedra cai dentro do prato); a de BAIXO do R pende do próprio prato (já pesa
+nele; queimada, a pedra cai no chão); o funil com três pequenos lisos e a estela «COLOCAR ▢ PEQUENO CONFIRMADO» (o giz escreve o número, o Fogo
+acende, caem N pequenos no R). Solução: queimar a de cima do Q e a de cima do R, DOIS, o dado no R (4 = 4; 2 + 2 + 2 + 2 = 8).
+
+- **O motor `makeMovel`** (reutilizável): uma árvore de vigas e pratos (`{ prato }` ou `{ braco, thmax, desce, l, r }`), a regra das balanças do
+  capítulo viga por viga (o mais pesado desce, IGUAL assenta no meio, travada pelos ferrolhos até o julgamento, MAIS e MENOS nos aventais, IGUAL na
+  cartela de cada eixo); o que uma viga sente numa ponta é a soma de tudo o que pende dela. Os pratos pendem por quatro correntes; cada coisa pende
+  da ponta da de cima (as posições se calculam da raiz para baixo). O dado de Peso pesa 2 parado num prato e anda com ele; `dieFrozen` no
+  julgamento; a mira em qualquer lugar da bandeja leva o dado ao lugar dele, na frente (o soquete do prato, r 0,75). Serve à s15 a s18 se elas
+  quiserem pendurar balanças.
+- **A ficha corrigida (decisão de detalhe, pela recomendação):** a ficha tinha, no R, um GRANDE preso **e** um GRANDE pendurado embaixo, e a conta
+  dela tratava o R como 2. Pendurado do prato, o de baixo pesa nele: com os dois, o R começa com 4 e a sala teria **4 respostas** (o verificador
+  mostra). O R começa **vazio por dentro**: o que pesa nele é só a pedra de baixo (2). A solução, as iscas e os números do erro ficam os da ficha
+  (192 tentativas, 47 erros acertam só a viga de baixo e 4 só a de cima). Ganhou-se uma armadilha nova e boa: quem esquece que a pedra de baixo
+  pesa (ela não está DENTRO do prato) não acha resposta nenhuma (precisaria de COLOCAR 4) e volta a olhar.
+- **Outras decisões de detalhe (pela recomendação, regra do Pedro):** (1) **cada vez que a frase acende, a Casa faz** (cumulativo: UM e depois UM
+  dão dois); a frase acesa não reacende (é preciso mudar o giz, que a apaga); o que caiu fica até o escuro. (2) Um número que o funil não tem
+  (QUATRO, CINCO): os pequenos estremecem e o giz sai; o que não é quantidade: o giz sai; TODOS vale o que resta (cheio, é TRÊS). (3) **O giz fica**
+  depois do erro (é dele, como na s13); o escuro repõe as pedras, as cordas, o funil e a demonstração. (4) A pedra de baixo pende de um braço de
+  ferro na **frente** do avental (embaixo do prato, o avental a escondia e o arremesso batia na bandeja: de 165 lugares na frente, 0 queimavam;
+  agora 93%). (5) **A demonstração é acesa pelo jogador** (brasa no soquete, o convite ao Fogo), ao pé da escada, de frente para quem desce; ela é
+  de graça: escrever outro número por cima do UM velho mostra outra quantidade. (6) A porta «IGUAL TODOS CONFIRMADO» acende sozinha quando as duas
+  vigas assentam (não é exigida: o verificador mostra que «todos os pratos iguais» é uma leitura que falha, à vista).
+- **Onde fica:** S[114] em `planta_cap2.py`, agora uma `Room` de verdade (`Room(114, 'S', 90, -31)`): o retângulo da planta aprovada, sem mudar
+  (82–98 × -33–-15, 16 × 18 m), girada para o sul; entrada no norte e porta no sul, as duas em x 90. **O chão fica a -6, como a planta; a entrada,
+  não:** o corredor 13→14 é plano e chega na altura da porta da s13 (-2), então a sala entra numa galeria a -2 e desce 4 m pela escada da parede
+  da esquerda (22 degraus), como a s12 e a s13. O teto da planta subiu de -1 para +1,5. **O furo da face 4 em (84, -28)**, exato: no local da sala,
+  (6, -3), à direita, logo depois da borda da galeria, a 6,9 m do puzzle mais perto (`narrowHole`). `--checar` limpo; o quadrado da face 4 conferido
+  no jogo com `__mdd.skyHoles()`: (42,55; -137,95), (74,55; -137,95), (74,55; -105,95), (42,55; -105,95), lados de 32,000 m. As duas imagens da
+  planta foram refeitas.
+- **O motor:** nada mais. O Fogo queima a corda quando encosta nela ou na pedra e no ferro dela, a cada passo da física (`clampDie`); a mira trava
+  na corda mirada; o escuro só com o jogador na sala (`ctx.here()`); depois do erro, o dado volta para a mão antes de pesar de novo.
+
+**A prova** (`verify_c2_movel.mjs`, OK): uma resposta entre 192; cada ferramenta necessária; as iscas fecham (a corda do P, a de baixo do R, queimar
+tudo, o dado no Q, TRÊS, esquecer a pedra de baixo, «todos os pratos iguais», o número como nome); todo erro faz pender uma viga, à vista. O giz:
+DOIS, UM e TRÊS à mão em 99,6% a 100%, nunca como outra quantidade; dez palavras que não são quantidade, nunca. A geometria com o arremesso do
+motor (a trava da mira, a ajuda de 0,5 e 0,75 m): as cordas queimam de 87% a 97% dos lugares na frente a até 3 m; a leitura do lugar de leitura
+(do P à ponta da frase, 87°; no celular, um PEQUENO no prato mais longe tem 4 px e um GRANDE 8). **O custo:** ao acaso ~97 tentativas de ~26 s
+(~42 min); quem usa o móbile como medidor sem contar, ~12 (~5 min); quem lê, 1. **A régua:** 8 (a ficha): a 1ª balança dentro de outra (somar o
+que pende), o número antes da coisa, a pedra que pesa sem estar no prato, e a 1ª impressão (o dado no mais leve) erra; mais pesada que a s13.
+
+**Conferida no jogo** (servidor próprio na 5391, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390): da porta da s13 pelo corredor até a
+galeria, a pé; a escada até o chão; a demonstração (o UM velho; depois DOIS por cima: caem dois); a solução inteira com arremessos de Fogo de
+verdade, o giz pelo pincel do motor (`__mdd.stroke`) e o dado de Peso posicionado no R (a porta abre; o fim da demonstração com `?cap2=1` passa
+para a porta da s14); os erros (o dado no Q; tudo queimado e TRÊS; QUATRO recusado). `verify_colisao --sala 39` e `--sala 38`, também com
+`--resolvidas`: zero buracos.
+
+**Para os outros:**
+- **[cenógrafo]** a arte inteira (hoje é o funcional legível, tema `umida`): o móbile (as vigas, os estribos com as cartelas do IGUAL, os
+  ferrolhos, as correntes dos pratos), a trave e os braços das cordas de cima (têm de ler como presos à trave, não ao móbile: é o que diz que a pedra
+  ainda não pesa), o braço da pedra de baixo (tem de ler como preso ao prato: é o que diz que ela já pesa), o funil e a calha, a estela, a
+  demonstração; a luz (o móbile e a pilha de pequenos no R ficam escuros; o lampião da estela é um ponto de luz provisório); da galeria, a guarda
+  de ferro; o furo. A leitura de um ponto só (o lugar de leitura, 1,5; -5) mostra as três cargas, o funil e a frase em 87°: no celular é largo.
+- **[narrador]** o nome («O Móbile» / «The Mobile» / «El Móvil», placeholder), o subtítulo («Tudo pende de um gancho só.», placeholder), o título dos
+  autos (COLOCAR, a sugestão da ficha, em `autos.ts`), a frase da porta «IGUAL TODOS CONFIRMADO» (a proposta da ficha), a legenda do erro
+  («A Casa não aceitou · O móbile pendeu.»). Sem pensamento. A pergunta q13 (PENA) vai no corredor depois da s14 (o coordenador liga).

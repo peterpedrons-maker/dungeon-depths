@@ -1083,6 +1083,68 @@ glifo (a do quadro), a coluna da esquerda é a de quem olha o quadro.
   giz pelo pincel do motor e o dado na placa 1; a porta. O erro da cruz MAIS (a cópia pisca a cruz com o ponto do meio, o escuro repõe e o giz
   fica). A p25 com UM escrito e o soquete aceso. `verify_colisao --sala 38`, também com `--resolvidas`: zero buracos.
 
+### Sala 39 (cap. 2, s14) — O Móbile — NÍVEL 8 (Fogo + Peso + giz; `tools/verify_c2_movel.mjs`; `rooms/c2movel.ts` e o motor `pesoMovel.ts`; DESIGN.md §141)
+**Uma balança pendurada noutra, e a palavra nova COLOCAR.** A viga de cima pende do teto por uma corrente; na ponta da esquerda pende a viga de
+baixo, com os pratos **P** e **Q**; na da direita, o prato **R**. Cada viga é uma balança do capítulo (o lado mais pesado desce, IGUAL assenta no
+meio), e uma viga sente numa ponta **tudo o que pende dela**: a de cima compara o R com **P + Q**. Pedras: GRANDE 2, PEQUENO 1; o dado de Peso 2.
+- **P:** dois GRANDES presos (4); em cima, um GRANDE numa corda, presa na trave de ferro atrás do móbile (queimada, a pedra cai **dentro** do prato).
+- **Q:** um GRANDE preso (2); em cima, um GRANDE numa corda.
+- **R:** a bandeja **vazia**; em cima, um GRANDE numa corda; na **frente** do prato, pendurado num braço de ferro da borda, um GRANDE numa corda (ele
+  pende do prato: **já pesa nele**, 2; queimada, a pedra cai no **chão**); ao lado, o **funil** com três PEQUENOS lisos à vista e a estela
+  «**COLOCAR ▢ PEQUENO CONFIRMADO**»: o giz escreve o número na casa, o Fogo acende a frase (mirando nela ou no soquete) e a Casa faz: **N
+  pequenos** descem pela calha para dentro do R. Cada vez que a frase acende, ela faz de novo (o que cai fica até o escuro). Um número que o
+  funil não tem (QUATRO, CINCO): os pequenos estremecem e o giz sai. O que não é quantidade (PEQUENO, GRANDE, um verbo): o giz sai.
+- As vigas ficam **travadas** pelos ferrolhos até o dado de Peso descansar num prato: é ele que manda pesar. Certo: os ferrolhos correm, as vigas
+  assentam no meio, o **IGUAL** das duas cartelas acende, a frase da porta «**IGUAL TODOS CONFIRMADO**» acende e a porta abre. Errado: as vigas
+  **pendem** (MAIS no prato que desce, MENOS no que sobe, em cada viga) e só então o escuro (2,5 s), que repõe as pedras, as cordas e o funil (e o
+  da demonstração). O giz é dele: fica.
+- **A demonstração**, ao pé da escada, na parede da esquerda: «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a giz velho, brasa no soquete e um funil
+  pequeno sobre um prato vazio. Acesa, cai **um** pequeno. Escrever outro número por cima e acender de novo mostra outra quantidade, de graça.
+
+**Solução:**
+1. Com o Fogo, queimar a corda de **CIMA do Q**: o GRANDE cai no Q. P = 4, Q = 4 (a viga de baixo fica certa).
+2. Queimar a corda de **CIMA do R**: o GRANDE cai no R (R = 2 de baixo + 2 = 4).
+3. Com o giz, escrever **DOIS** na casa da estela (dois pontos em diagonal) e acender a frase: caem **dois pequenos** no R (R = 6).
+4. Trocar para o Peso e pôr o dado no prato **R**: R = 8 = P + Q = 4 + 4. As duas vigas assentam no meio, os dois IGUAL acendem, a porta abre.
+- A ordem dos passos 1 a 3 é livre; o dado é o último (ele manda pesar).
+
+- **Por que é dedução (o verificador prova que é a única de 192: 16 jeitos de queimar as quatro cordas × 4 quantidades × 3 pratos):**
+  - O P (4) não precisa de nada (a corda dele o deixaria com 6, e o Q chega no máximo a 6 com a corda e o dado: o R precisaria de 12).
+  - O Q precisa de +2: a corda de cima dele ou o dado.
+  - O R precisa de P + Q = 8. Com o dado no Q, ele teria de chegar a 8 sozinho, e chega no máximo a 2 + 2 + 3 = 7. Então a corda do Q, e o
+    dado vai no R: 2 + 2 (de cima) + 2 (o dado) + **DOIS**. A pedra de baixo fica (queimá-la tira 2 de quem precisa de mais).
+- **Cada ferramenta é necessária:** sem o giz (COLOCAR nada), nenhuma resposta; sem queimar corda, nenhuma; o número não é «tudo o que o funil
+  tem» (TRÊS) nem UM.
+- **As armadilhas fecham:**
+  - **a corda de cima do P** (o único prato que já está certo) e **a de baixo do R** («queimar tudo», «tirar o que pende»): não estão na resposta;
+  - **o dado no Q** (o mais leve da viga de baixo, a 1ª impressão): com ele lá, o R não chega a 8;
+  - **TRÊS** («tudo o que o funil tem»);
+  - **esquecer que a pedra de baixo pesa no R** (ela não está DENTRO do prato): na conta de quem esquece, o R começa vazio e precisaria de
+    COLOCAR 4: não há resposta, e a contradição manda olhar de novo;
+  - **«IGUAL TODOS» como «todos os pratos iguais»** (P = Q = R): 7 jeitos de fazer isso, e em todos a viga de cima pende para a esquerda (o R
+    sobe: MENOS nele). TODOS são as duas vigas;
+  - **o número como nome** (a gramática da sala 37, «o pequeno chamado DOIS»): os pequenos do funil são lisos; a frase só tem a leitura da
+    quantidade (o número ANTES da coisa).
+- **O erro ensina:** de 191 erros, 47 acertam a viga de baixo (o IGUAL dela acende) e 4 a de cima; os outros pendem nas duas. Quem errou vê qual
+  viga e para que lado antes do escuro.
+- **Custo de chutar:** ao acaso, ~97 tentativas de ~26 s (~42 min, cada uma com o escuro). Quem usa o móbile como medidor, sem contar (só o
+  sentido de cada coisa e o lado que pendeu): ~12 tentativas (~5 min; no pior caso 26). Quem lê: 1, ~1,5 min.
+- **O giz:** DOIS, UM e TRÊS escritos à mão (tremida, pequena, num canto, metade espelhada) leem certo em 99,6% a 100%, nunca como outra quantidade;
+  dez palavras que não são quantidade, nunca. TODOS vale o que o funil tem (cheio, é TRÊS: não abre resposta nova).
+- **Alcance (o motor de verdade, a trava da mira):** as cordas de cima queimam de ≥ 87% dos lugares na frente a até 3 m (as que faltam ficam atrás
+  do funil); a de baixo, de 93% (a mira vai à frente da pedra). O arremesso mirado numa corda só queima ela. O dado: a mira em qualquer lugar da
+  bandeja o leva ao lugar dele, na frente do prato.
+- **A sala:** entra-se no alto (a galeria a -2 no mundo; o corredor plano vem da porta da sala 38) e desce-se 4 m pela escada da parede da
+  esquerda até o chão (-6, a planta). Da galeria se vê o móbile inteiro de cima. O furo da face 4 fica à direita, logo depois da borda da galeria,
+  a 6,9 m do puzzle.
+- **Palavras:** COLOCAR (a demonstração, aqui), PEQUENO e os números (cap. 1), IGUAL (as cartelas), MAIS e MENOS (os aventais), CONFIRMADO;
+  TODOS (cap. 1) só na frase da porta, que acende sozinha.
+- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): da porta da sala 38 pelo corredor até a galeria, a pé; a
+  escada até o chão; a demonstração (o UM velho e, por cima, DOIS); a solução inteira com arremessos de Fogo de verdade, o giz pelo pincel do motor
+  e o dado posicionado no R; a porta. Os erros: o dado no Q (a viga de cima pende para a esquerda, a de baixo fica IGUAL); tudo queimado + TRÊS
+  (as duas pendem); QUATRO na casa (os pequenos estremecem, o giz sai). `verify_colisao --sala 39` e `--sala 38`, também com `--resolvidas`: zero
+  buracos.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

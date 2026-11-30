@@ -121,12 +121,13 @@ gemas) é o `enigmista` **[enigmista]**.
     // p26 (s16). "ya no estaba" no espanhol: mais falado que "había desaparecido", e cabe em 9 linhas. Medida: 8 / 8 / 9 linhas)
     body: CAP2
       ? [
-          T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me a chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
+          T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
           T('No outro dia, só o nome tinha sumido.', 'The next day, only the name was gone.', 'Al otro día, solo el nombre ya no estaba.'),
         ]
       : [],
   },
-  // (PRONTA PARA LIGAR: entra em herpages.ts DEPOIS da p24, quando a s13 existir e o segredo der a folha. [enigmista] o segredo de 3.5 vai para a
+  // (LIGADA, 30/11: está em herpages.ts depois da p24, e o segredo da s13 dá a folha (PUZZLES.md, Sala 38). No inglês, "gave me chalk" (era
+  // "a chalk", que não soa natural). O que segue é a nota de antes de ligar, que valeu. [enigmista] o segredo de 3.5 vai para a
   // s13 como está, com um nome que nenhuma outra pedra da s13 tenha talhado (se a s13 não tiver pedras com nome, UM, o da ficha). [cenógrafo] o
   // lugar: a parede oeste (a da entrada), por dentro, de um lado do batente, na altura dos olhos, a mais de 3 m da grade de placas e do outro lado
   // da sala do mural de JULGAR (ao lado da porta leste); vê-se ao se virar para voltar, como os títulos dos autos. A mancha da casa é giz velho
@@ -156,7 +157,7 @@ gemas) é o `enigmista` **[enigmista]**.
 **[TRAD]**
 - p20: em espanhol, "su marca" é a do dado (o sujeito da frase anterior); não há ambiguidade com ela.
 - p22: "Esa la tengo yo" e "That one's with me" seguram o mesmo peso seco do "Essa está comigo".
-- p25: "tiza" é feminino (a pickup da cena do giz diz "Me la dejó", seção 2).
+- p25: "gave me chalk", sem artigo: "a chalk" é calque de "um giz". "tiza" é feminino (a pickup da cena do giz diz "Me la dejó", seção 2).
 - p26: o inglês e o espanhol param no mesmo lugar que o português ("with" / "con"), como "o que eu" / "everything I" no relato.
 
 ### Uma anotação dela no dicionário (opcional, `HER_NOTES`)
@@ -304,6 +305,31 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
   baixo é a demonstração mais «E PEDRA ▢», e sem ele «PEDRA TRÊS E CINCO» admitiria uma pedra só chamada TRÊS-E-CINCO. O número depois de PEDRA é
   nome (LINGUA.md); a qualidade no lugar do nome nomeia quando há uma só (a regra nova anotada no LINGUA.md).
 - **A p25 vai para a s13** (A Lousa de Giz), na seção 1.
+
+### A Lousa de Giz (s13; no jogo, `rooms/c2lousagiz.ts`, narrador 30/11)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | A Lousa de Giz | The Chalk Slate | La Pizarra de Tiza |
+| legenda | Uma pedra já desceu. | One stone is already down. | Una piedra ya bajó. |
+| título dos autos | MENOS (`menos`; não bate) | | |
+| erro | A Casa não aceitou · O peso e o giz escreveram outra coisa. | The House did not accept it · The weight and the chalk wrote something else. | La Casa no lo aceptó · El peso y la tiza escribieron otra cosa. |
+
+- **O nome fica:** é a 3ª lousa dela (A Lousa, a de Pedra, a de Giz), e ela nomeia pela novidade, como na s5.
+- **A legenda** era «Uma pedra já está no chão.» (placeholder). Ficou mais curta e sem "chão" (já é da s6); "desceu" e não "caiu", porque ela está
+  na corrente. Constata a anomalia que se vê da galeria sem dizer se aquela pedra é um ponto dado ou um estorvo: serve tanto à isca (a cruz MAIS)
+  quanto à saída.
+- **O título dos autos: MENOS, não JULGAR.** JULGAR já é o título do Tribunal, e na s13 seria o terceiro JULGAR da sala (o modelo, o relevo, o
+  título); pelo mesmo critério da Balança Acesa (CONTAR já era da Lousa) e da Lacuna (PEGAR e PEDRA repetiriam a estela), sai. GIZ só repetiria o
+  apelido. MENOS não bate: ela nomeou o instrumento; os autos, o que a sala pede, que é tirar um ponto do glifo (a 1ª vez no jogo). E fica em cima
+  da casa com o nome dela esfregado e da p25 ("só o nome tinha sumido"). Lê-se desde a s2 (MENOS acende no prato que sobe). Não ajuda no puzzle: o
+  modelo já mostra o centro vazio, e MENOS não diz qual ponto nem como (o IGUAL). Força 0 na escada E2.
+- **O erro fica** («O peso e o giz escreveram outra coisa.»): é a família da s5 («O peso escreveu outra coisa.») e da C8 («O peso e o giz
+  escreveram alguma coisa.»), e diz só que o desenho não é o do modelo.
+- **O relevo de JULGAR** (o achado, à esquerda da porta): o rótulo `julgar` embaixo, uma palavra só, sem marca (é rótulo, não frase de porta),
+  como os rótulos do mural de PENA. Confere com a seção 4. O da s18 fica como reforço.
+- **Sem pensamento.** A cópia que pisca a cruz com o ponto do meio, ao lado do modelo sem ele, já diz o porquê do erro.
+- **As frases ficam** (os glifos são do enigmista): «ACENDER DOIS» no quadro (como o «ACENDER UM/DOIS» das lousas da s5, que também não termina
+  em marca: é o orçamento do quadro, não frase de porta) e «PEGAR PEDRA ▢ CONFIRMADO» no segredo da p25.
 
 ---
 

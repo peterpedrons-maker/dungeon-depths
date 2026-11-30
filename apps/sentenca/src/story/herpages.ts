@@ -397,7 +397,7 @@ export const HER_PAGES: HerPage[] = [
     // escrever UM (ou PEQUENO: é a única pedra da frase) na casa e acender; a Casa ergue a pedra, a placa sobe e o nicho abre. 8 / 8 / 9 linhas)
     body: CAP2
       ? [
-          T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me a chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
+          T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
           T('No outro dia, só o nome tinha sumido.', 'The next day, only the name was gone.', 'Al otro día, solo el nombre ya no estaba.'),
         ]
       : [],

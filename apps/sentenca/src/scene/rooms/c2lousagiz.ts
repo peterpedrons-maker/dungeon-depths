@@ -23,7 +23,8 @@ import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, chainGeometry, pesoMats, perMeter } from '../peso';
+import { Batch, chainGeometry, corbel, pesoMats, perMeter, seep, stoneBeam, tideLine, wetPatch } from '../peso';
+import { traces } from './dress';
 import { makePlate, type Plate } from '../pesoFisica';
 import { makeRoda, rodaChain, rodaWheel, arcOver } from '../pesoRoda';
 import { glyphPattern, makeGemNiche, makeLivePanel } from '../firegrid';
@@ -112,6 +113,56 @@ function smearTexture() {
   return smearT;
 }
 
+// (a arte, DESIGN.md §140.1) A LOUSA DO CHÃO: lajes de ardósia escura, verde-azulada, em fiadas de 60 cm e comprimentos soltos (nunca do tamanho
+// de uma placa, nem alinhadas com a grade), as lâminas ao comprido de cada laje, a junta escura com o fio claro de um lado. Tudo bem abaixo do giz
+// (o giz é o mais claro do quadro: o risco de 4 cm, que no chão de pedra sumia entre as juntas e os grãos claros, salta do escuro liso).
+// 160 px para 3 m (53 px por metro, como as cantarias).
+let slateFloorT: THREE.CanvasTexture | null = null;
+function slateFloorTexture() {
+  if (slateFloorT) return slateFloorT;
+  const N = 160;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  let s = 9173;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const tones = ['#253032', '#283335', '#263133', '#2a3437', '#243032'];
+  for (let row = 0; row < 5; row++) {
+    const y0 = row * 32;
+    const xs: number[] = [Math.floor(r() * 40)];
+    for (let x = xs[0] + 58 + Math.floor(r() * 34); x < xs[0] + N - 40; x += 58 + Math.floor(r() * 34)) xs.push(x); // (a última laje vai até a 1ª da volta seguinte)
+    for (let k = 0; k < xs.length; k++) {
+      const a = xs[k];
+      const b = k + 1 < xs.length ? xs[k + 1] : xs[0] + N;
+      const base = tones[Math.floor(r() * tones.length)];
+      for (let px = a; px < b; px++)
+        for (let py = y0; py < y0 + 32; py++) {
+          const X = px % N;
+          const v = r();
+          const lam = (py - y0) % 7 === 3 && v < 0.75;
+          g.fillStyle = lam ? '#1f292b' : v < 0.06 ? '#1d2628' : v < 0.93 ? base : '#303b3d';
+          g.fillRect(X, py, 1, 1);
+        }
+      // a junta de topo (escura, com o fio claro à direita)
+      g.fillStyle = '#121819';
+      g.fillRect(a % N, y0, 1, 32);
+      g.fillStyle = '#36423f';
+      g.fillRect((a + 1) % N, y0 + 1, 1, 30);
+    }
+    // a junta da fiada
+    g.fillStyle = '#121819';
+    g.fillRect(0, y0, N, 1);
+    g.fillStyle = '#36423f';
+    g.fillRect(0, y0 + 1, N, 1);
+  }
+  slateFloorT = new THREE.CanvasTexture(c);
+  slateFloorT.magFilter = THREE.NearestFilter;
+  slateFloorT.minFilter = THREE.NearestMipmapNearestFilter;
+  slateFloorT.wrapS = slateFloorT.wrapT = THREE.RepeatWrapping;
+  slateFloorT.colorSpace = THREE.SRGBColorSpace;
+  return slateFloorT;
+}
+
 export function buildC2LousaGiz(ctx: Ctx): Room {
   const kit = new Kit('umida');
   kit.lively = true;
@@ -162,9 +213,22 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   B.stone(X1 - X0 + 0.1, 0.16, 0.24, M.dressed, (X0 + X1) / 2, GAL - 0.08, GZ - 0.05);
   boxes.push({ min: V(X0, GAL - 0.16, GZ - 0.17), max: V(X1, GAL, GZ) });
   {
+    // (a arte, DESIGN.md §140.1) a GUARDA DE FERRO da Lacuna (era um parapeito de pedra de 0,95 m, que tapava a grade de quem entra): o meio-fio
+    // baixo de pedra, os montantes, os balaústres a cada 32 cm (o dado não passa entre eles: a caixa de antes continua valendo) e o corrimão. Da
+    // entrada, entre os balaústres, já se veem a lousa do chão, as pedras penduradas, a roda e o cesto
     const PH = 0.95;
-    B.stone(ES.x0 - X0, PH, 0.26, M.wall, (X0 + ES.x0) / 2, GAL + PH / 2, GZ + 0.13);
-    B.stone(ES.x0 - X0 + 0.06, 0.08, 0.34, M.dressed, (X0 + ES.x0) / 2, GAL + PH + 0.04, GZ + 0.13);
+    const RH = PH + 0.06;
+    const RZ = GZ + 0.13;
+    const px1 = ES.x0;
+    B.stone(px1 - X0, 0.1, 0.26, M.dressed, (X0 + px1) / 2, GAL + 0.05, RZ);
+    const nP = 7;
+    for (let k = 0; k <= nP; k++) {
+      const x = X0 + 0.05 + ((px1 - 0.05 - (X0 + 0.05)) * k) / nP;
+      B.add(placed(new THREE.BoxGeometry(0.07, RH - 0.1, 0.07), M.iron, x, GAL + 0.1 + (RH - 0.1) / 2, RZ));
+    }
+    for (let x = X0 + 0.37; x < px1 - 0.2; x += 0.32) B.add(placed(new THREE.BoxGeometry(0.035, RH - 0.14, 0.035), M.ironDark, x, GAL + 0.1 + (RH - 0.14) / 2, RZ));
+    B.add(placed(new THREE.BoxGeometry(px1 - X0, 0.06, 0.09), M.iron, (X0 + px1) / 2, GAL + RH - 0.03, RZ));
+    B.add(placed(new THREE.BoxGeometry(px1 - X0, 0.025, 0.05), M.ironDark, (X0 + px1) / 2, GAL + 0.115, RZ)); // (a barra do pé, presa no meio-fio)
     boxes.push({ min: V(X0, GAL, GZ), max: V(ES.x0, GAL + PH + 0.08, GZ + 0.3) });
   }
   rects.push([X0, GZ - 0.02, ES.x0 + 0.02, GZ + 0.3]);
@@ -196,8 +260,29 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   {
     const zs = [...new Set(SALA.grupos.map((g) => +ropeXZ(g)[1].toFixed(2)).concat([+c3[1].toFixed(2)]))];
     for (const z of zs) {
-      B.add(placed(new THREE.BoxGeometry(X1 - X0, 0.14, 0.12), M.ironDark, (X0 + X1) / 2, RT + 0.07, z));
+      // (a arte, §140.1) a viga em I (as abas claras, a alma escura), na mesma caixa de antes; as pontas assentam em mísulas de pedra nas paredes
+      B.add(placed(new THREE.BoxGeometry(X1 - X0, 0.026, 0.12), M.iron, (X0 + X1) / 2, RT + 0.127, z));
+      B.add(placed(new THREE.BoxGeometry(X1 - X0, 0.026, 0.12), M.iron, (X0 + X1) / 2, RT + 0.013, z));
+      B.add(placed(new THREE.BoxGeometry(X1 - X0, 0.09, 0.035), M.ironDark, (X0 + X1) / 2, RT + 0.07, z));
       boxes.push({ min: V(X0, RT, z - 0.06), max: V(X1, RT + 0.14, z + 0.06) });
+    }
+    // as mísulas: uma por viga, ou uma só para as duas vigas juntas da roda (a viga dupla, que leva a roda, ganha as chapas que a amarram)
+    const zsS = [...zs].sort((a, b) => a - b);
+    const groups: number[][] = [];
+    for (const z of zsS) {
+      const last = groups[groups.length - 1];
+      if (last && z - last[last.length - 1] < 0.4) last.push(z);
+      else groups.push([z]);
+    }
+    for (const gz of groups) {
+      const zc = (gz[0] + gz[gz.length - 1]) / 2;
+      const w = gz[gz.length - 1] - gz[0] + 0.36;
+      for (const [x, nx] of [[X0, 1], [X1, -1]] as const) {
+        corbel(B, M, x, RT, zc, nx, 0, w);
+        boxes.push({ min: V(nx > 0 ? x : x - 0.5, RT - 0.54, zc - w / 2), max: V(nx > 0 ? x + 0.5 : x, RT, zc + w / 2) });
+      }
+      if (gz.length > 1)
+        for (let x = X0 + 1.2; x < X1 - 0.6; x += 1.6) B.add(placed(new THREE.BoxGeometry(0.1, 0.1, gz[gz.length - 1] - gz[0] + 0.12), M.ironDark, x, RT + 0.07, zc));
     }
   }
 
@@ -275,7 +360,13 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   const WC = V(WX, RO.y, WZ);
   const wheel = rodaWheel(kit, M, { c: WC, r: RO.r, axis: 'z', aSide: V(c4[0], RO.y, WZ), ratchet: 0.2 });
   // o garfo da roda, pendurado da trave da linha do cesto
-  for (const s of [-1, 1]) B.add(placed(new THREE.BoxGeometry(0.06, RT - RO.y, 0.06), M.ironDark, WX, (RT + RO.y) / 2, WZ + s * 0.26));
+  // (a arte, §140.1) duas CHAPAS de ferro descem da viga dupla até o eixo, com a sapata rebitada em cima e o mancal em volta do eixo
+  for (const s of [-1, 1]) {
+    B.add(placed(new THREE.BoxGeometry(0.16, RT - RO.y, 0.03), M.ironDark, WX, (RT + RO.y) / 2, WZ + s * 0.26));
+    B.add(placed(new THREE.BoxGeometry(0.3, 0.05, 0.08), M.iron, WX, RT - 0.025, WZ + s * 0.26));
+    B.add(placed(new THREE.BoxGeometry(0.2, 0.2, 0.05), M.iron, WX, RO.y, WZ + s * 0.27));
+    boxes.push({ min: V(WX - 0.1, RO.y - 0.1, WZ + s * 0.26 - 0.03), max: V(WX + 0.1, RT, WZ + s * 0.26 + 0.03) });
+  }
   B.add(placed(new THREE.BoxGeometry(0.06, 0.06, 0.6), M.ironDark, WX, RO.y, WZ));
   boxes.push({ min: V(WX - RO.r, RO.y - RO.r, WZ - 0.09), max: V(WX + RO.r, RO.y + RO.r, WZ + 0.09) }); // (o disco da roda: o dado bate nele)
   // o IGUAL da roda: uma tabuinha de pedra no eixo, de frente para quem vem da galeria (acende quando os dois lados pesam o mesmo e a roda para)
@@ -286,11 +377,17 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   const TG = TAM.G;
   const centro = new THREE.Group();
   kit.group.add(centro);
+  // (a arte, §140.1) o GRANDE pende do olhal: no ar ele balança um pouco em volta dele (`centroSw`), e assenta quando pousa na placa
+  const EYE = TG.h + 0.12;
+  const centroSw = new THREE.Group();
+  centroSw.position.y = EYE;
+  centro.add(centroSw);
   {
     const Pt = new Parts();
-    stoneWithIron(Pt, TG.w, TG.h, 0, 0, 0, true);
-    Pt.bake(centro, null, true); // (a caixa `centroBox` anda com ela)
+    stoneWithIron(Pt, TG.w, TG.h, 0, -EYE, 0, true);
+    Pt.bake(centroSw, null, true); // (a caixa `centroBox` anda com ela; o balanço é de 1 cm, dentro da folga dela)
   }
+  let swayA = 0;
   const centroBox: Box = { min: V(c4[0] - TG.w / 2, 0, c4[1] - TG.w / 2), max: V(c4[0] + TG.w / 2, TG.h, c4[1] + TG.w / 2) };
   const cesto = new THREE.Group();
   kit.group.add(cesto);
@@ -577,12 +674,136 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   kit.torch(X1 - 0.05, 2.2, -19.4, -1, 0, 0.9);
   kit.torch(2.6, GAL + 1.9, Z1 - 0.05, 0, -1, 1.2);
   kit.torch(X0 + 0.05, GAL + 1.9, -0.4, 1, 0, 2.7);
-  const fillLight: Emitter = kit.light(GD.x, 4.6, GD.z + 1.5, 0xcfd8e0, 5);
-  fillLight.range = 9;
+  // (a arte, §140.1) embaixo da galeria, entre as mísulas: quem volta da lousa vê o caminho de volta, a vela de quem esperou e a água no pé da
+  // parede; longe da ardósia e de toda escrita
+  kit.torch(-5.0, 2.3, GZ - 0.05, 0, -1, 3.7);
+  // a luz fria de cima da lousa (um pouco mais forte que a de antes: a ardósia escura devolve pouco, e as placas e as pedras claras têm de saltar
+  // dela de longe, da galeria)
+  const fillLight: Emitter = kit.light(GD.x, 4.6, GD.z + 1.5, 0xcfd8e0, 7);
+  fillLight.range = 9.5;
   kit.wear([[0, 1.4], [3.4, -0.6], [5.1, -1.4]], 1.1, GAL);
   kit.wear([[5.1, -8.8], [2.0, -12.6], [-2.4, -13.2]], 1.2);
   kit.wear([[0.6, -19.6], [0, -21.2]], 1.1);
-  kit.contact(GD.x, GD.z, 3 * P + 0.6, 3 * P + 0.6);
+
+  // ══ A ARTE (cenógrafo, DESIGN.md §140.1): a sala do ditado a giz ══
+  // Para que servia: aqui se ditava um verbo à Casa. Quem ditava riscava as linhas na LOUSA DO CHÃO, as pedras desciam nos pontos, e a Casa lia o
+  // desenho inteiro; quem conferia olhava da galeria. A lousa do chão é exatamente onde a Casa lê o giz (o retângulo de `readChalk`): fora dela, a
+  // pedra de sempre. O que pesa é claro (as pedras, as placas), o giz é o mais claro de todos, a ardósia é escura e lisa, o resto é pedra no escuro.
+  {
+    // A LOUSA DO CHÃO: um plano de ardósia 4 mm acima do chão da grade, vazado nas nove placas (a placa afundada fica rente ao chão e tem de se
+    // ver). NÃO é superfície do giz: o risco atravessa e cai no `gridFloor`, que é o que a Casa lê (nada mudou na leitura)
+    const lx0 = GD.x - 1.5 * P - 0.5;
+    const lx1 = GD.x + 1.5 * P + 0.5;
+    const lz0 = GD.z - 1.5 * P - 0.5;
+    const lz1 = GD.z + 1.5 * P + 0.5;
+    const sh = new THREE.Shape();
+    sh.moveTo(lx0, -lz1);
+    sh.lineTo(lx1, -lz1);
+    sh.lineTo(lx1, -lz0);
+    sh.lineTo(lx0, -lz0);
+    sh.closePath();
+    for (let i = 0; i < 9; i++) {
+      const [x, z] = cell(i);
+      const h = GD.meia + 0.01; // (até o meio da moldura: a laje da placa nunca fica embaixo da ardósia)
+      const hole = new THREE.Path();
+      hole.moveTo(x - h, -(z + h));
+      hole.lineTo(x - h, -(z - h));
+      hole.lineTo(x + h, -(z - h));
+      hole.lineTo(x + h, -(z + h));
+      hole.closePath();
+      sh.holes.push(hole);
+    }
+    const sg = new THREE.ShapeGeometry(sh);
+    sg.rotateX(-Math.PI / 2);
+    sg.translate(0, 0.004, 0);
+    {
+      const p = sg.attributes.position as THREE.BufferAttribute;
+      const uv = sg.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 3, -p.getZ(i) / 3);
+    }
+    const slateM = lambert(slateFloorTexture(), 0xffffff);
+    slateM.polygonOffset = true;
+    slateM.polygonOffsetFactor = -1;
+    slateM.polygonOffsetUnits = -1;
+    const slate = new THREE.Mesh(sg, slateM);
+    slate.receiveShadow = true;
+    slate.userData.noCollide = true; // (rente ao chão, 4 mm: é pele, não objeto)
+    kit.group.add(slate);
+    // O MEIO-FIO de pedra lavrada em volta (por fora do retângulo da leitura): a moldura diz «aqui se escreve», e é larga e baixa, sem a borda
+    // escura e a laje clara das placas (não lê como placa)
+    const curbM = lambert(M.dressed.map, 0xd0d2c6);
+    curbM.polygonOffset = true;
+    curbM.polygonOffsetFactor = -1;
+    curbM.polygonOffsetUnits = -1;
+    const CB = 0.28;
+    for (const [a0, a1, b0, b1] of [
+      [lx0 - CB, lx1 + CB, lz0 - CB, lz0],
+      [lx0 - CB, lx1 + CB, lz1, lz1 + CB],
+      [lx0 - CB, lx0, lz0, lz1],
+      [lx1, lx1 + CB, lz0, lz1],
+    ] as const) {
+      const m = floorPlane(a0, a1, b0, b1, 0.005, curbM, ST);
+      m.receiveShadow = true;
+      m.userData.noCollide = true; // (rente ao chão)
+      m.userData.merge = true; // (o `kit.bake` junta as quatro faixas num desenho só)
+      kit.group.add(m);
+    }
+  }
+  // A VERGA DO CAPÍTULO: quatro vigas de pedra lavrada atravessam o alto em mísulas (bem acima da trave das cordas e da roda; a 2ª rachou e levou o
+  // estribo). A 1ª corre na borda da galeria
+  {
+    const BY = TETO - 0.5;
+    for (const [z, cr] of [[GZ - 0.3, []], [-7.8, [0.34]], [-13.6, []], [-19.4, []]] as [number, number[]][]) {
+      boxes.push(stoneBeam(kit, B, M, [X0, z], [X1, z], BY, { h: 0.5, w: 0.5, cracks: cr }));
+      corbel(B, M, X0, BY, z, 1, 0, 0.62);
+      corbel(B, M, X1, BY, z, -1, 0, 0.62);
+      boxes.push({ min: V(X0, BY - 0.54, z - 0.31), max: V(X0 + 0.5, BY, z + 0.31) }, { min: V(X1 - 0.5, BY - 0.54, z - 0.31), max: V(X1, BY, z + 0.31) });
+    }
+  }
+  // AS LESENAS e as mísulas embaixo da borda da galeria (a parede de 4 m que se vê ao voltar da lousa deixa de ser um muro liso); longe da escada
+  {
+    const CBy = GAL - 0.16;
+    for (const x of [-6.4, -3.6, -0.8, 2.0]) {
+      const les = x === -6.4 || x === -0.8;
+      for (const [k, d, w] of [[0, 0.17, 0.44], [1, 0.12, 0.36], [2, 0.07, 0.28]] as const) B.stone(w, 0.14, d, M.dressed, x, CBy - 0.07 - k * 0.14, GZ - d / 2);
+      boxes.push({ min: V(x - 0.22, CBy - 0.42, GZ - 0.17), max: V(x + 0.22, CBy, GZ) });
+      if (!les) continue;
+      const top = CBy - 0.42;
+      B.stone(0.5, top - 0.24, 0.08, M.drum, x, 0.24 + (top - 0.24) / 2, GZ - 0.04);
+      B.stone(0.62, 0.24, 0.1, M.dressed, x, 0.12, GZ - 0.05);
+      boxes.push({ min: V(x - 0.31, 0, GZ - 0.1), max: V(x + 0.31, top, GZ) });
+      rects.push([x - 0.31, GZ - 0.1, x + 0.31, GZ + 0.05]);
+    }
+  }
+  // O BANCO de quem conferia, na galeria, à direita da entrada (pedra, sem encosto, de frente para o vão; o segredo fica do outro lado)
+  {
+    const bx0 = 1.2;
+    const bx1 = 3.3;
+    const bz = Z1 - 0.45;
+    B.stone(bx1 - bx0, 0.09, 0.42, M.dressed, (bx0 + bx1) / 2, GAL + 0.42, bz);
+    for (const f of [0.12, 0.5, 0.88]) B.stone(0.3, 0.38, 0.34, M.wall, bx0 + (bx1 - bx0) * f, GAL + 0.19, bz);
+    kit.contact((bx0 + bx1) / 2, bz, bx1 - bx0 + 0.5, 0.8, GAL);
+    boxes.push({ min: V(bx0, GAL, bz - 0.21), max: V(bx1, GAL + 0.47, bz + 0.21) });
+    rects.push([bx0, bz - 0.21, bx1, bz + 0.21, GAL + 0.47]);
+  }
+  // A ÁGUA, longe da lousa (a ardósia é mantida seca; a água fica nos pés das paredes e embaixo da galeria): a linha da umidade, dois escorridos
+  // onde não há tocha perto, e o chão encharcado no pé deles
+  tideLine(kit, X0, GZ, X0, Z0, 0, 1, 0, 0.55);
+  tideLine(kit, X1, ES.zPe, X1, Z0, 0, -1, 0, 0.5);
+  tideLine(kit, X0, GZ, ES.x0 - 0.3, GZ, 0, 0, -1, 0.7);
+  seep(kit, X0, GAL - 0.4, -6.2, 1, 0, 3.0, 0.5);
+  wetPatch(kit, X0 + 0.7, 0, -6.2, 0.75, 1.1, 13, 0);
+  seep(kit, 0.6, GAL - 0.3, GZ, 0, -1, 2.8, 0.45);
+  wetPatch(kit, 0.6, 0, GZ - 0.6, 0.9, 0.6, 17, 0);
+  // QUEM PASSOU: no canto embaixo da galeria (o mais longe da lousa), a vela de alguém e a contagem dele
+  traces(kit, 1, X0 + 0.6, GZ - 0.9, { x: X0, z: GZ - 1.2, nx: 1, nz: 0 }, 7);
+  // a fuligem velha em cima das tochas, as teias no alto dos cantos
+  for (const [x, z, nx] of [[X0, -11.5, 1], [X0, -19.6, 1], [X1, -12.6, -1], [X1, -19.4, -1]] as const) kit.soot(x, 2.7, z, nx, 0, 0.6, 1.2);
+  kit.soot(-5.0, 2.8, GZ, 0, -1, 0.6, 0.6);
+  kit.soot(X0, GAL + 2.4, -0.4, 1, 0, 0.55, 0.9);
+  kit.soot(2.6, GAL + 2.4, Z1, 0, -1, 0.55, 0.9);
+  kit.web(X0 + 0.05, TETO - 1.0, Z0 + 0.05, 1, 0, true, 0.9);
+  kit.web(X1 - 0.05, TETO - 1.0, Z1 - 0.05, -1, 0, false, 0.8);
 
   B.flush(kit);
   kit.bake();
@@ -758,6 +979,14 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     // ── a roda (a regra da s3) e as placas ──
     roda.update(ctx.paused() ? 0 : dt);
     placeWheel();
+    {
+      // (a arte) no ar, o GRANDE balança: mais enquanto a roda anda, e vai se acalmando; pousado, para
+      const up = Math.min(1, Math.max(0, (centroY - 0.12) / 0.3));
+      const want = up * (roda.moving ? 1 : 0.2);
+      swayA += (want - swayA) * Math.min(1, dt * (want > swayA ? 2.5 : 0.35));
+      centroSw.rotation.x = swayA * 0.035 * Math.sin(t * 2.2);
+      centroSw.rotation.z = swayA * 0.02 * Math.sin(t * 1.7 + 1.1);
+    }
     for (const p of plates) p.update(dt);
     // o IGUAL da roda: aceso quando os dois lados pesam o mesmo e ela está parada
     const igual = roda.equal && !roda.moving;
@@ -919,8 +1148,9 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'A Lousa de Giz',
-    // (placeholder do enigmista: o narrador revisa. O que se vê da galeria: a grade, a roda e o cesto, e o centro que já está no chão)
-    subtitle: T('Uma pedra já está no chão.', 'One stone is already down.', 'Una piedra ya está en el suelo.'),
+    // (o que se vê da galeria: das pedras que pendem, uma já desceu. Constata a anomalia sem dizer se ela é ponto ou estorvo (serve à isca da cruz
+    // MAIS e à saída); "desceu", e não "caiu": ela está na corrente. Sem "chão", que já é da s6. Narrador, 30/11)
+    subtitle: T('Uma pedra já desceu.', 'One stone is already down.', 'Una piedra ya bajó.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

@@ -50,8 +50,11 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // (o apelido dela: a casa lisa da ordem, a que falta escrever. Os autos dizem NOME e batem com ele. "La Laguna" lia lagoa numa sala úmida;
   // "El Hueco" é o vão que se preenche, sem o "vacío" de mais. Narrador, 30/11)
   'A Lacuna': T('A Lacuna', 'The Gap', 'El Hueco'),
-  // (o nome da ficha; placeholder do enigmista para o narrador, como o subtítulo)
+  // (o apelido dela, o da ficha: a 3ª lousa, depois d'A Lousa (cap. 1) e d'A Lousa de Pedra (s5); ela nomeia pela novidade, como na de Pedra.
+  // "Pizarra de Tiza" faz par com "Pizarra de Piedra". Narrador, 30/11)
   'A Lousa de Giz': T('A Lousa de Giz', 'The Chalk Slate', 'La Pizarra de Tiza'),
+  // (o nome da ficha; placeholder do enigmista para o narrador, como o subtítulo)
+  'O Móbile': T('O Móbile', 'The Mobile', 'El Móvil'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');

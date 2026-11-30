@@ -63,6 +63,8 @@ A tolerância da ferramenta é 5 cm e 0,1°; o desenho é exato.
 - O **centro** do quadrado é o meio do salão de pesos: lá não há furo. O mais perto fica a 60 m, então a figura lê como 4, e não como 5.
 - **Nenhum furo ilumina coisa de puzzle (a regra das fichas, `puzzles.md` §3.3).** Cada furo fica num canto da sala, a 2 m ou mais das paredes,
   e longe do meio. Ainda assim, quem desenhar a s7 e a s14 deixa a balança e o móbile longe dele.
+  **No jogo (30/11, DESIGN.md §141):** o furo da s14 está em (84, -28), exato, a 6,9 m do móbile; a s14 entra numa galeria a -2 (o corredor
+  do motor é plano e vem da porta da s13) e desce 4 m até o chão (-6, como aqui); o teto subiu de -1 para +1,5. O quadrado conferido no jogo: 32,000 m.
 - **O poço de cada furo sobe livre até o céu.** Os furos da s4, da s7 e da s14 ficam em salas fundas: cada um é um poço estreito e comprido
   (o `narrowHole`). A ferramenta confere que nenhum deles passa por dentro de sala, corredor ou ponte dos andares de cima, e que nenhuma sala
   nova tampa um furo do capítulo 1.

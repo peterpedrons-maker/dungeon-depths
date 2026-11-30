@@ -646,6 +646,16 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Testar à força.** 150 combinações de cordas e dado, e as linhas por cima; cada erro: escuro, as pedras sobem, o giz do chão é apagado.
 
 ### s14 · O Móbile · nível 8 · Fogo + Peso + giz · `verify_c2_movel.mjs` (novo)
+> **2ª rodada (enigmista, 30/11: no jogo, `rooms/c2movel.ts` e o motor `pesoMovel.ts`; DESIGN.md §141; PUZZLES.md, Sala 39).** A solução e as iscas
+> são as de baixo; o que mudou para a conta fechar e se ler:
+> - **o R começa vazio por dentro:** a pedra de baixo pende do prato e pesa nele (2); com o GRANDE preso da ficha, o R começaria com 4 e a sala
+>   teria 4 respostas. A conta da ficha (R = 2) já era essa;
+> - **a pedra de baixo pende na frente do avental**, de um braço de ferro da borda do prato (embaixo dele, o avental a escondia e o arremesso batia
+>   na bandeja); as cordas de cima pendem de uma **trave fixa** atrás do móbile (é o que diz que a pedra de cima ainda não pesa);
+> - **cada vez que a frase acende, a Casa faz** (o que cai fica até o escuro); um número que o funil não tem: os pequenos estremecem e o giz sai;
+> - **a demonstração** fica ao pé da escada (a sala entra numa galeria a -2 e desce 4 m, como a s12 e a s13); acesa pelo jogador, com o UM a giz
+>   velho; outro número por cima mostra outra quantidade, de graça;
+> - armadilha nova: quem esquece que a pedra de baixo pesa não acha resposta (precisaria de COLOCAR 4).
 - **A ideia.** Uma balança pendurada em outra, e a palavra nova COLOCAR. A viga de cima tem, na ponta esquerda, a viga de baixo (pratos P e Q) e, na
   direita, o prato R. Fica tudo nivelado quando P = Q e P + Q = R.
 - **A forma.** P: dois GRANDE presos, e um GRANDE numa corda em cima. Q: um GRANDE preso, e um GRANDE numa corda em cima. R: um GRANDE preso, um GRANDE
@@ -766,7 +776,7 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 | 8 | PONTE | depois (cap. 5) | |
 | 10 | CRIME | lê (a tábua mais velha) | |
 | 12 | NOME | lê se viu o Museu | o nome não é o peso |
-| 13 | JULGAR | lê (o mural ao lado) | |
+| 13 | ~~JULGAR~~ **MENOS** (narrador, 30/11) | lê (desde a s2) | tirar um ponto; JULGAR já é do Tribunal (`textos.md` §3) |
 | 14 | COLOCAR | lê (a demonstração) | |
 | 15 | DIZER | lê (cap. 1) | a balança que fala |
 | 16 | ESCREVER | lê | é o que o Escrivão escreve, do alto, na s15 |
