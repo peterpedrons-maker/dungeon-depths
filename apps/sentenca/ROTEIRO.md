@@ -36,7 +36,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
 | s15 | A Balança que Fala (3ª gema, `esc`) | pronta (arte e textos a fazer) |
-| s16 | O Fio Pesado | por fazer |
+| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | pronta (arte e textos a fazer; a folha p26, o segredo, a fazer) |
 | s17 | O Ensaio | por fazer |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
 | — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
@@ -47,6 +47,7 @@ muito neste capítulo; o enigmista mantém a tabela «o que cada sala traz de no
 s18).
 
 ## Próximos passos (em ordem)
+0. **Urgente: o congelamento ao pegar a gema** (Pedro, Android, app instalado, a 1ª gema, da Cisterna): o cenógrafo investiga e corrige (§144).
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
@@ -54,8 +55,9 @@ s18).
    `src/scene/rooms/reserva/`.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
-- **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria, bem escondida (achar que existe já é parte do
-  puzzle). A C8 do Mirante está sendo refeita por isso (era a versão simples da grade da s13); o enigmista confere também a C7.
+- **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria e **difícil de achar** (achar que existe já é
+  parte do puzzle); nem toda constelação precisa dar gema. O capítulo 1 fica como está (C1, C2, C3, C6 e a C-Bib); o capítulo 2 tem duas (C7 e
+  a C8, que está sendo refeita: era a versão simples da grade da s13); dos capítulos 3 em diante, menos (uma por capítulo, no máximo duas).
 - O giz no chão de longe vira pontinhos: garantir no mínimo 1 pixel de tela no traço (proposta do cenógrafo, `DESIGN.md` §141.1).
 - Build da armação do dado; ranking por número de arremessos; minimapa com anotações persistentes (`CLAUDE.md`, «ficam para depois»).
 - Os segredos opcionais estilo Metroidvania que precisam de faces futuras (a gema escondida da sala 4 do cap. 1 espera o Eco).
