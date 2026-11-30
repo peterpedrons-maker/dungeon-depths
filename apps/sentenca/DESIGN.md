@@ -4653,12 +4653,108 @@ também com `--resolvidas`.
   - a tábua mais velha (o relevo é um desenho provisório no traço dos Banhos Secos) e a grade no chão para a Balança do cap. 1 lá embaixo (a
     oportunidade da planta, §7);
   - a porta alta na Biblioteca (o vão e o aro são os do vão alto; a parede nova é uma peça só com o vão) e o corredor de ligação.
-- **[narrador]**
-  - o nome nos três idiomas (proposta: `'O Arquivo Alto': T('O Arquivo Alto', 'The High Archive', 'El Archivo Alto')`; o apelido dela pode ser
-    outro) e o subtítulo «Tábuas até o teto.» (o de `textos.md` §3);
-  - o título dos autos (pus CRIME, a sugestão da ficha: lê, e é o achado da sala);
-  - a legenda nova do erro da lisa, «A Casa confirmou outra coisa.» (e as outras duas, que são as da s7);
-  - a forma da lisa «ACENDER BRASEIRO TRÊS CONFIRMADO» e do boato «ACENDER BRASEIRO UM»;
-  - a 2ª linha das tábuas («PENA IGUAL CRIME CONFIRMADO», menor) e a frase da tábua mais velha;
-  - a página p23 (a vaga vazia está pronta).
+- **[narrador]** (feito, 30/11; `textos.md` §3, «No jogo»)
+  - o nome fica «O Arquivo Alto» / «The High Archive» / «El Archivo Alto» (o térreo já é um arquivo de sentenças; prepara o Arquivo na rocha do
+    cap. 4); o subtítulo «Tábuas até o teto.» / «Tablets to the ceiling.» / «Tablas hasta el techo.»;
+  - o título dos autos fica CRIME (não bate: ela nomeou o lugar, os autos o que ele guarda; e a sala fica em cima da Balança do cap. 1, título
+    PENA: «PENA IGUAL CRIME» empilhada na planta);
+  - as três legendas do erro ficam («A Casa confirmou outra coisa.» é da família de «A Casa contou outra coisa.» e «O fogo escreveu outra coisa.»);
+  - as formas «ACENDER BRASEIRO TRÊS CONFIRMADO» e «ACENDER BRASEIRO UM BOATO» ficam (nome depois da coisa, como na s7);
+  - a 2ª linha das tábuas e a frase da tábua mais velha ficam como estão (a 2ª linha é avistada, para a s18);
+  - a **p23** entrou em `herpages.ts` (com `CAP2`): «Prometi parar de contar. Contei as tábuas: duzentas e poucas.» / «Tem um lugar vazio. Cabe
+    mais uma.»; com ela, a folha aparece na vaga quando a ala acende.
 - **[Pedro]** O fim da demonstração com `?cap2=1` agora é a porta do Arquivo Alto (não mais seguir o Escrivão no escuro da passarela).
+
+### 136.1 O Arquivo Alto: a arte (`?cap2=1`; cenógrafo)
+
+**A intenção.** O cartório da Casa: as sentenças dos condenados antigos guardadas uma a uma, até o teto. É o alto da Casa, **seco**: pó, não
+água. O foco é a balança com a moldura e a lisa, enquadradas pelas estantes. Depois vem a tábua mais velha, no fim da perspectiva da estante da
+direita, e o canto de leitura do ensino, perto da entrada. **Nada do puzzle mudou:**
+- o bloco `SALA` está igual, e também as posições e alturas da balança, dos braseiros, das bacias, da lisa, da moldura e da porta;
+- `verify_c2_arquivo.mjs` passa;
+- o arremesso mais alto do verificador passa a ~3 m (medido); as vigas novas começam em 3,95 m.
+
+**O que mudou** (`src/scene/rooms/c2arquivo.ts`, fora do bloco `SALA`):
+- **As tábuas.** As caixas lisas de antes viravam degradês laranja e vermelhos na paleta, perto da chama, e liam como armazém. Agora são quatro
+  texturas em metros: tábuas em pé de lado, deitadas em pilha, de frente gastas (riscos rasos e escuros, nunca cal) e lisas. A pedra é a
+  verde-cinza do capítulo.
+- **As estantes viraram escaninhos**, com divisórias a cada ~55 cm. A grade de nichos separa um arquivo de uma biblioteca: as tábuas em fila
+  liam como livros. Em cada nicho fica uma coisa só: a pilha deitada, o maço em pé (às vezes com uma tombada na folga), uma de frente encostada
+  no fundo, ou nada. Por cima, uma cornija; nada passa de 3,92 m.
+- **A verga do capítulo.** São quatro vigas de pedra lavrada (z 0,3, -4,4, -12 e -14,6) sobre mísulas na parede da esquerda; na direita, elas
+  assentam na cornija das estantes. A do fundo assenta na estante da ala. A de -12 rachou e levou estribo. Todas têm caixa e ficam longe da
+  régua dos braseiros (z -8,8).
+- **A escada de mão.** É de madeira velha, encostada na estante da direita (z -5,65), com caixa. É cenário.
+- **A luz:**
+  - saiu a tocha da parede da entrada, à direita: a 3 m do ensino, ela o deixava laranja e chapado;
+  - no lugar dela entrou o **lampião do canto de leitura**:
+    - fica pendurado do teto por corrente, 1,9 m acima e ao lado da tábua (acima da escrita, a mais de 1,6 m);
+    - a luz é pálida e de óleo, mais fraca que as tochas, e balança um nada;
+    - faz uma ilha quieta em volta do **banquinho** de quem leu;
+  - a tocha do fundo foi 0,8 m para a direita, mais longe da ala.
+- **O ensino** (a pedido do enigmista):
+  - a tábua está puxada 3,5 cm para fora das vizinhas, a silhueta que quebra a fileira;
+  - é de pedra lisa, mais clara e limpa (as outras têm pó);
+  - embaixo dela, o banquinho, o toco de giz e um caco, e o pó de giz no chão. O pó é **cinza frio**: branco, sob a chama, virava pontos laranja
+    no chão, e isso é a gramática das brasas.
+- **A lisa.** Pedra polida do tamanho da tábua (53 px por metro): grão fino, um veio e o polido pintado em duas faixas diagonais bem leves. Um
+  reflexo de verdade viraria borrão no pixel.
+- **A tábua mais velha:**
+  - o relevo agora é o desenho da série dos achados, `achadoTexture('crime')`, com a cal mais baixa (ela pegava o laranja da tocha e lia
+    dourada);
+  - a tábua é uma peça só, mais grossa, com a **quina de cima à direita partida** fora do desenho e o caco no pedestal;
+  - a rachadura do desenho continua na pedra.
+- **A ala escura** (escura de verdade):
+  - as peças dela têm materiais só dela, a 22% da cor;
+  - um preto em degradê cobre o chão, a parede e o teto da ala, e um véu na boca dela;
+  - a marca clara da vaga fica escura também (no escuro, entregava o segredo);
+  - acesa a lamparina, tudo clareia em ~1 s;
+  - o soquete fica fora, à luz da sala.
+- **O chão é seco** (as lajes sem o brilho molhado), sem linha de umidade, com pó: a sombra de contato no pé das estantes e teias nos cantos
+  altos.
+- **A grade no chão** (a oportunidade da planta): o Arquivo fica em cima da Balança do capítulo 1, e a balança nova bem em cima da velha.
+  - Onde: x -0,05 a 1,15, z -6,9 a -5,7 (`GRADE`), na frente do prato da direita; o lugar de leitura fica 25 cm à esquerda.
+  - Como é: ferro em xadrez rente ao chão e o poço de cantaria de 3,8 m até o teto da Balança.
+  - Sem soleira: qualquer moldura em volta fazia da grade uma laje emoldurada, a cara da placa de pressão.
+  - O caminho gasto do chão passa ao lado dela (por cima, tampava a grade).
+  - No meio do poço há um **véu frio e escuro**: a luz das tochas daqui atravessa o chão e deixava a sala de baixo quente, e os pontos de luz
+    embaixo de uma grade liam como brasa.
+  - O que se vê: o prato da direita da velha e os pesos caídos nele, lá longe, no escuro. Pisa-se por cima, e o dado para nela.
+- **O corredor da porta alta é a antessala do Arquivo.**
+  - De um lado, um parapeito baixo de pedra com pilhas de tábuas em cima; do outro, tábuas encostadas na parede.
+  - Ficam longe do arco do meio, com 1,5 m livres.
+- **A placa da porta alta** (`biblioteca.ts`, só com `CAP2`): em cima do arco, uma prateleirinha de pedra com três tábuas, sem palavra. Ela
+  diferencia esta porta do vão alto da s9, que é igual. No nível dos olhos corre o friso, com o trecho liso das frases a giz logo ao norte, por
+  isso ela fica no alto. Ressalva: lê-se pouco (pequena e escura de longe; da passarela, rente à parede, quase não se vê).
+
+**O motor** (edições pontuais):
+- **`Room.links[].dress`**: a ponta dona veste o corredor de ligação, como `dressCorridor` (com `toRoom`).
+- **`Room.views`**: uma sala vista de outra por uma abertura que não é passagem. O motor faz só a passagem do desenho (a outra sala entra nas
+  ativas e só se desenha com a caixa da abertura à vista), sem corredor e sem caminho no mapa. Hoje só a grade do Arquivo usa.
+- **A Balança** (`balanca.ts`, só com `CAP2`): a boca do poço no teto (o furo com o aro de ferro, atrás do suporte do prato da direita) **só
+  aparece depois de a sala resolvida**. Enquanto o puzzle está de pé, o teto é o de sempre: um alçapão logo atrás das cordas leria como parte
+  delas. `GRADE_ARQ` tem de casar com `GRADE`.
+
+**Conferido** (servidor próprio na 5341, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390, com toque):
+- a sala inteira resolvida com arremessos de verdade, nos dois:
+  - entrar andando pela porta alta;
+  - no PC, o erro do hábito da s7 (pende, escuro, tudo reposto);
+  - o giz de verdade na lisa;
+  - DOIS, TRÊS e QUATRO acesos e o dado de Peso na direita;
+  - a Casa aceita, e a saída pela porta da esquerda até o fim da demonstração;
+- a ala acesa pelo dado de Fogo no soquete;
+- a Balança sem resolver (teto inteiro) e resolvida (a boca);
+- `verify_colisao --sala 35`, `--sala 11` e `--sala 12`, também com `--resolvidas`: zero buracos;
+- todos os `tools/verify_*.mjs`, `tsc` e o build passam;
+- **sem `?cap2=1`**, as 24 salas ficam idênticas: as mesmas malhas, pontos e casas de `__mdd.colisao(i)`, sala por sala, comparadas com o
+  HEAD numa cópia à parte.
+
+**Para os outros:**
+- **[enigmista]**
+  - nada do puzzle mudou (ver acima);
+  - a grade fica no chão, na frente do prato da direita: ninguém põe o dado de Peso nela por engano? Ela não tem moldura e não é placa;
+  - o laranja que ainda aparece no ensino **de perto** é da `accentLight`, a luz presa à câmera na cor da face (o Fogo é laranja). É do motor
+    e vale para toda pedra clara perto da câmera. Proposta: baixá-la com o giz na mão;
+  - a s9 é vizinha do Arquivo na lista e não tem passagem até ele (`linkedEntry`). Por isso ela fica ativa e é desenhada o tempo todo enquanto
+    se está no Arquivo (`cullNeighbors` desenha quem não tem passagem). Custo, não erro; vale conferir.
+- **[narrador]** Nenhuma palavra nova. A placa da porta alta é sem texto; se um dia ela tiver uma palavra, o lugar é a tábua do meio.

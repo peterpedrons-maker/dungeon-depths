@@ -20,23 +20,28 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { floorPlane, ST, stoneBox } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, chainGeometry, perMeter, pesoMats, tideLine } from '../peso';
+import { Batch, chainGeometry, corbel, perMeter, pesoMats, stoneBeam } from '../peso';
 import { makeRoberval } from '../pesoRoberval';
+import { achadoTexture } from '../achados';
 import type { Inscription } from '../inscription';
 import { FLAME_H, FLAME_W } from '../textures';
 import { shotGate } from './shell';
 import { traces } from './dress';
 import { PLANTA_ON, planDoors } from '../plan';
-import { drawGlyph } from '../../book/font';
-import { glyphsOf } from '../../story/lexicon';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
+import type { CorridorDress } from '../connector';
 import { T, type Tx } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
 
 const ROPE = 0x9c937a; // (a corda de cânhamo, cinza-palha, a mesma da s7)
+// A GRADE NO CHÃO (a arte, DESIGN.md §136.1; a oportunidade da planta, docs/cap2/planta.md): o Arquivo fica em cima da Balança do capítulo 1, e a
+// balança nova bem em cima da velha (girada 90°). Por uma grade de ferro na frente do prato da direita se vê, 3,8 m abaixo do poço, o prato da
+// direita da velha e os pesos caídos nele (o teto dela tem o mesmo furo: `GRADE_ARQ` em balanca.ts). Pisa-se por cima; o dado para nela. Fora
+// do bloco SALA: não é do puzzle (a balança, a moldura e a lisa ficam como estão; o lugar de leitura fica 25 cm à esquerda dela)
+const GRADE = { x0: -0.05, x1: 1.15, z0: -6.9, z1: -5.7, fundo: 3.8 };
 
 // ── A SALA (tools/verify_c2_arquivo.mjs LÊ este bloco: JSON puro entre `const SALA =` e `// fim da SALA`) ──
 // Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z). `lado` -1 = a bacia da esquerda; `dx` = do centro da bacia;
@@ -90,28 +95,6 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-// o relevo talhado (sulco escuro + cal), o mesmo traço dos murais dos Banhos Secos (respiro2.ts)
-function carve(g: CanvasRenderingContext2D, paths: [number, number][][], w = 2) {
-  for (const [color, lw, dx] of [['#15110f', w + 2, 1], ['#e9e1cc', w, 0]] as [string, number, number][]) {
-    g.strokeStyle = color;
-    g.lineWidth = lw;
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    for (const p of paths) {
-      g.beginPath();
-      p.forEach(([x, y], i) => (i ? g.lineTo(x + dx, y + dx) : g.moveTo(x + dx, y + dx)));
-      g.stroke();
-    }
-  }
-}
-// uma pessoa em traços (a dos Banhos Secos): cabeça, corpo, pernas e um braço para o lado `sgn` (`ay` = a altura da mão: apontando, mais alta)
-const person = (x: number, sgn: number, lean0 = 0, ay = 21): [number, number][][] => [
-  [[x - 3, 12], [x + 3, 12], [x + 3, 18], [x - 3, 18], [x - 3, 12]],
-  [[x + lean0, 18], [x, 38]],
-  [[x, 38], [x - 5, 50]],
-  [[x, 38], [x + 5, 50]],
-  [[x + lean0 * 0.5, 24], [x + sgn * 10, ay]],
-];
 // o giz que outra pessoa esfregou (a tábua do ensino): grãos frios, mais densos no meio, em passadas inclinadas
 let smearT: THREE.CanvasTexture | null = null;
 function smearTexture() {
@@ -146,6 +129,175 @@ function crackTexture() {
   return crackT;
 }
 
+// ── A ARTE DO ARQUIVO (cenógrafo, DESIGN.md §136.1) ─────────────────────────────────────────────────────────────────────────────────────────
+// AS TÁBUAS: pedra verde-cinza do capítulo (perto da chama, oliva; nunca o marrom-avermelhado que lia como tijolo ou brasa). Quatro texturas
+// pequenas, todas em metros (`stoneBox`: 128 px a cada 2,4 m, ~1,9 cm por pixel):
+//  - 'spine': tábuas EM PÉ, de lado, apertadas como livros (a borda de 4 a 7 cm de cada uma, com a fresta escura entre elas): é o que diz
+//    «arquivo» de longe, numa massa só;
+//  - 'layer': tábuas DEITADAS, em pilha (as camadas);
+//  - 'face': a face de uma tábua virada para a sala, gasta: só riscos rasos e quebrados, mais escuros que a pedra (nada de cal: não é escrita);
+//  - 'smooth': a pedra lisa e polida (a lisa do puzzle, a tábua do ensino, as legíveis): grão fino, quase sem marca.
+const tabTex = new Map<string, THREE.CanvasTexture>();
+function tabletTexture(kind: 'spine' | 'layer' | 'face' | 'smooth') {
+  const hit = tabTex.get(kind);
+  if (hit) return hit;
+  let s0 = { spine: 7, layer: 11, face: 13, smooth: 17 }[kind];
+  const rnd = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647);
+  const TONES = ['#6a716c', '#727a74', '#666d68', '#787e78', '#6e746f'];
+  const N = kind === 'smooth' ? 32 : 128;
+  const t = canvasTex(N, N, (g) => {
+    if (kind === 'spine') {
+      let x = 0;
+      while (x < N) {
+        const w = 3 + Math.floor(rnd() * 3); // (de 6 a 10 cm: pedra é grossa; mais fino, lia como lombada de livro)
+        const tone = TONES[Math.floor(rnd() * TONES.length)];
+        g.fillStyle = tone;
+        g.fillRect(x, 0, w, N);
+        // o grão da pedra, a quina que pega a luz (o pixel da esquerda) e os lascados
+        for (let k = 0; k < 10 * w; k++) {
+          g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.06)';
+          g.fillRect(x + Math.floor(rnd() * w), Math.floor(rnd() * N), 1, 1);
+        }
+        g.fillStyle = 'rgba(214,222,210,0.09)';
+        g.fillRect(x, 0, 1, N);
+        g.fillStyle = 'rgba(10,14,12,0.35)';
+        for (let k = 0; k < 6; k++) g.fillRect(x + Math.floor(rnd() * w), Math.floor(rnd() * N), 1, 1 + Math.floor(rnd() * 3));
+        g.fillStyle = '#1a1f1c'; // (a fresta)
+        g.fillRect(x + w, 0, 1, N);
+        x += w + 1;
+      }
+      // o pó: mais claro e ralo em faixas (a poeira assenta no alto de cada tábua; a faixa repete a cada 2,4 m, não se nota)
+      g.fillStyle = 'rgba(170,176,160,0.10)';
+      for (let k = 0; k < 220; k++) g.fillRect(Math.floor(rnd() * N), Math.floor(rnd() * N), 1, 1);
+    } else if (kind === 'layer') {
+      let y = 0;
+      while (y < N) {
+        const h = 2 + Math.floor(rnd() * 2);
+        g.fillStyle = TONES[Math.floor(rnd() * TONES.length)];
+        g.fillRect(0, y, N, h);
+        g.fillStyle = 'rgba(214,222,210,0.14)';
+        g.fillRect(0, y, N, 1);
+        g.fillStyle = '#1a1f1c';
+        g.fillRect(0, y + h, N, 1);
+        // (as tábuas da pilha não têm todas o mesmo comprimento: um degrau escuro aqui e ali)
+        for (let k = 0; k < 3; k++) g.fillRect(Math.floor(rnd() * N), y, 1, h);
+        y += h + 1;
+      }
+    } else if (kind === 'face' || kind === 'smooth') {
+      g.fillStyle = kind === 'face' ? '#737b75' : '#a4aaa2';
+      g.fillRect(0, 0, N, N);
+      for (let k = 0; k < (kind === 'face' ? 900 : 60); k++) {
+        g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.07)';
+        g.fillRect(Math.floor(rnd() * N), Math.floor(rnd() * N), 1 + Math.floor(rnd() * 2), 1);
+      }
+      if (kind === 'face') {
+        // as linhas gastas: riscos rasos, curtos e quebrados, em fileiras tortas (a escrita que o tempo comeu; ninguém a lê)
+        for (let row = 4; row < N; row += 6 + Math.floor(rnd() * 3)) {
+          let x = 3 + Math.floor(rnd() * 6);
+          while (x < N - 4) {
+            const w = 1 + Math.floor(rnd() * 4);
+            if (rnd() < 0.55) {
+              g.fillStyle = 'rgba(28,34,30,0.32)';
+              g.fillRect(x, row + (rnd() < 0.2 ? 1 : 0), w, 1);
+            }
+            x += w + 1 + Math.floor(rnd() * 3);
+          }
+        }
+      } else {
+        // um veio ou dois, quase sumidos (a pedra polida)
+        g.strokeStyle = 'rgba(120,128,118,0.45)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(0, 9);
+        g.bezierCurveTo(10, 4, 20, 16, 32, 11);
+        g.stroke();
+      }
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  tabTex.set(kind, t);
+  return t;
+}
+// a pedra lisa numa caixa de UV de 0 a 1 (a lisa, a tábua do ensino): a textura repetida para ficar em metros (32 px a cada 0,6 m)
+function smoothMat(w: number, h: number, color: number) {
+  const t = tabletTexture('smooth').clone();
+  t.repeat.set(w / 0.6, h / 0.6);
+  t.needsUpdate = true;
+  return lambert(t, color);
+}
+// A LISA (o puzzle): pedra POLIDA, do tamanho da tábua (53 px por metro, nada esticado): o grão fino, um veio, e o BRILHO pintado em duas faixas
+// diagonais (o polido no pixel; um reflexo de verdade, numa parede virada para o jogador, viraria borrão: peso.ts). Clara e lisa ao lado da
+// cantaria e das tábuas gastas: lê-se como «aqui não há nada talhado... ainda»
+let lisaT: THREE.CanvasTexture | null = null;
+function lisaTexture(w: number, h: number) {
+  if (lisaT) return lisaT;
+  const W = Math.round(w * 53);
+  const H = Math.round(h * 53);
+  lisaT = canvasTex(W, H, (g) => {
+    let s0 = 4243;
+    const rnd = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647);
+    g.fillStyle = '#a9b0a8';
+    g.fillRect(0, 0, W, H);
+    for (let k = 0; k < W * H * 0.05; k++) {
+      g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.06)';
+      g.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * H), 1, 1);
+    }
+    // o veio
+    g.strokeStyle = 'rgba(132,140,130,0.55)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, H * 0.7);
+    g.bezierCurveTo(W * 0.3, H * 0.45, W * 0.55, H * 0.95, W, H * 0.6);
+    g.stroke();
+    // o polido: duas faixas claras em diagonal (uma larga, uma fina), recortadas em degraus de pixel
+    for (const [x0, bw, a] of [[W * 0.24, 10, 0.08], [W * 0.37, 3, 0.1]] as const) {
+      g.fillStyle = `rgba(236,242,234,${a})`;
+      for (let y = 0; y < H; y++) g.fillRect(Math.round(x0 + (H - y) * 0.9), y, bw, 1);
+    }
+    // a borda: um fio mais escuro (a quina chanfrada da tábua)
+    g.fillStyle = 'rgba(40,46,42,0.35)';
+    g.fillRect(0, 0, W, 1);
+    g.fillRect(0, H - 1, W, 1);
+    g.fillRect(0, 0, 1, H);
+    g.fillRect(W - 1, 0, 1, H);
+  });
+  return lisaT;
+}
+// o pó de giz no chão, embaixo de onde alguém esfregou (grãos frios, espalhados, mais densos no meio)
+let chalkDustT: THREE.CanvasTexture | null = null;
+function chalkDustTexture() {
+  if (chalkDustT) return chalkDustT;
+  chalkDustT = canvasTex(32, 24, (g) => {
+    let s0 = 977;
+    const rnd = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647);
+    for (let k = 0; k < 150; k++) {
+      const a = rnd() * Math.PI * 2;
+      const r = Math.pow(rnd(), 1.6) * 11;
+      g.fillStyle = rnd() < 0.6 ? 'rgba(168,176,184,0.85)' : 'rgba(140,148,156,0.7)'; // (cinza frio: branco, sob a chama, virava pontos laranja, que liam como brasa no chão)
+      g.fillRect(Math.round(16 + Math.cos(a) * r * 1.3), Math.round(12 + Math.sin(a) * r), 1, 1);
+    }
+  });
+  return chalkDustT;
+}
+// a ESCURIDÃO da ala (um degradê preto, mais fechado no fundo): no chão, nas paredes e no teto da ala, e um véu na boca dela
+let shadeT: THREE.CanvasTexture | null = null;
+function shadeTexture() {
+  if (shadeT) return shadeT;
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 32;
+  const g = c.getContext('2d')!;
+  const gr = g.createLinearGradient(0, 0, 0, 32);
+  gr.addColorStop(0, 'rgba(0,0,0,1)');
+  gr.addColorStop(0.65, 'rgba(0,0,0,0.85)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 4, 32);
+  shadeT = new THREE.CanvasTexture(c);
+  shadeT.colorSpace = THREE.SRGBColorSpace;
+  return shadeT;
+}
+
 export function buildC2Arquivo(ctx: Ctx): Room {
   const kit = new Kit('umida');
   kit.lively = true;
@@ -168,7 +320,9 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   if (import.meta.env.DEV && PLANTA_ON && (PD.exit.side !== 'L' || Math.abs(PD.exit.at - SALA.porta.z) > 0.05 || PD.entry.side !== 'F')) console.warn('O Arquivo Alto: a planta não põe a porta na parede da esquerda e a entrada na frente', PD); // i18n-ok
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(-RX, RX, Z0, Z1, 0, M.floor, 2 * ST));
+  // (a arte, §136.1) o chão SECO (o alto da Casa: pó, não água; as lajes de sempre sem o brilho molhado do subsolo), com o furo da GRADE
+  const dryFloor = lambert(M.floorT.map, 0xb8bab2);
+  for (const [x0, x1, z0, z1] of [[-RX, RX, Z0, GRADE.z0], [-RX, RX, GRADE.z1, Z1], [-RX, GRADE.x0, GRADE.z0, GRADE.z1], [GRADE.x1, RX, GRADE.z0, GRADE.z1]]) kit.add(floorPlane(x0, x1, z0, z1, 0, dryFloor, 2 * ST));
   const ceilM = perMeter(M.ceil);
   ceilM.side = THREE.DoubleSide;
   kit.group.add(ceilingWithHoles(-RX, RX, Z0, Z1, RH, [], ceilM, 0.5));
@@ -177,6 +331,49 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   const entrance = buildEntrance(kit, { x0: -RX, x1: RX, z: Z1, h: RH, wallMat: M.wall, uvScale: ST, thick: TW });
   // a porta: na parede da ESQUERDA (o norte, para o Mirante), fechada até a Casa aceitar
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: RH, lamps: 1, connected: false, wallMat: M.wall, uvScale: ST, thick: TW, frame: doorFrame('L', SALA.porta.z, -RX, RX, Z0, Z1) });
+
+  // ══ A GRADE E O POÇO (a arte, §136.1): a soleira de pedra lavrada em volta, as barras de ferro em xadrez rentes ao chão, e o poço de pedra
+  // descendo 3,8 m até o teto da Balança ══
+  {
+    const { x0, x1, z0, z1, fundo } = GRADE;
+    const gw = x1 - x0;
+    const gd = z1 - z0;
+    const parts: THREE.BufferGeometry[] = [];
+    const put = (g: THREE.BufferGeometry, x: number, y: number, z: number) => parts.push(lean(g.translate(x, y, z)));
+    // o aro (chapa larga) e as barras: as de um sentido por cima das do outro, como ferro batido
+    const fw = 0.07;
+    put(new THREE.BoxGeometry(gw, 0.03, fw), (x0 + x1) / 2, -0.012, z0 + fw / 2);
+    put(new THREE.BoxGeometry(gw, 0.03, fw), (x0 + x1) / 2, -0.012, z1 - fw / 2);
+    put(new THREE.BoxGeometry(fw, 0.03, gd - 2 * fw), x0 + fw / 2, -0.012, (z0 + z1) / 2);
+    put(new THREE.BoxGeometry(fw, 0.03, gd - 2 * fw), x1 - fw / 2, -0.012, (z0 + z1) / 2);
+    const n = 6;
+    for (let k = 1; k < n; k++) {
+      put(new THREE.BoxGeometry(0.035, 0.05, gd - 2 * fw), x0 + (gw * k) / n, -0.03, (z0 + z1) / 2);
+      put(new THREE.BoxGeometry(gw - 2 * fw, 0.03, 0.035), (x0 + x1) / 2, -0.012, z0 + (gd * k) / n);
+    }
+    // os rebites do aro (pegam a luz: de longe, a grade é um quadrado pontilhado no chão)
+    for (let k = 0; k <= 4; k++)
+      for (const [x, z] of [[x0 + fw / 2, z0 + (gd * k) / 4], [x1 - fw / 2, z0 + (gd * k) / 4], [x0 + (gw * k) / 4, z0 + fw / 2], [x0 + (gw * k) / 4, z1 - fw / 2]] as const) put(new THREE.BoxGeometry(0.04, 0.02, 0.04), x, 0.008, z);
+    const grate = new THREE.Mesh(mergeGeometries(parts)!, M.iron);
+    grate.userData.walkOver = true; // (rente ao chão: pisa-se por cima, e o dado para nela, `dieFloor`)
+    grate.receiveShadow = true;
+    kit.group.add(grate);
+    // (sem soleira: qualquer moldura em volta fazia da grade uma laje emoldurada, a cara da placa de pressão, gramática de puzzle; o aro de
+    // ferro basta)
+    // o poço: quatro paredes de cantaria, viradas para dentro, até o teto da Balança (abaixo do chão: ninguém encosta)
+    const wallIn = (w: number, d: number, x: number, z: number) => B.stone(w, fundo - 0.012, d, M.wall, x, -fundo / 2 - 0.006, z); // (o topo 1 cm abaixo do chão: rente, brigava com ele)
+    wallIn(gw + 0.6, 0.3, (x0 + x1) / 2, z0 - 0.15);
+    wallIn(gw + 0.6, 0.3, (x0 + x1) / 2, z1 + 0.15);
+    wallIn(0.3, gd, x0 - 0.15, (z0 + z1) / 2);
+    wallIn(0.3, gd, x1 + 0.15, (z0 + z1) / 2);
+    // o fundo é FUNDO: um véu frio e escuro no meio do poço (a luz das tochas daqui atravessa o chão e deixava a sala de baixo quente e vermelha,
+    // pontos de luz embaixo de uma grade que liam como brasa; agora é uma sala velha, lá longe, no escuro)
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(gw, gd), new THREE.MeshBasicMaterial({ color: 0x0a1014, transparent: true, opacity: 0.45, depthWrite: false }));
+    veil.rotation.x = -Math.PI / 2;
+    veil.position.set((x0 + x1) / 2, -1.4, (z0 + z1) / 2);
+    veil.userData.noCollide = true; // (o escuro do poço: não é sólido)
+    kit.group.add(veil);
+  }
 
   // ══ A BALANÇA (a da s7, com bacias maiores: três braseiros, dois deles GRANDES, cabem atrás e o dado na frente) ══
   const bal = makeRoberval(kit, ctx, B, M, { x: BA.x, z: BA.z, arm: BA.arm, panR: BA.panR, panY: BA.panY, thmax: BA.thmax, cartela: BA.cartela, dadoZ: SALA.dado_z, words: SALA.fiel, seed: 881 });
@@ -236,7 +433,9 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       p.mat.emissiveIntensity = 0;
     }
   };
-  const lisaM = lambert(null, 0xb9b4a6); // (a pedra polida: clara e lisa, sem as juntas da cantaria)
+  // (a pedra polida: clara e lisa, sem as juntas da cantaria; a arte, §136.1: o grão fino e um veio, em metros, para ela ler como pedra POLIDA,
+  // e não como um retângulo claro chapado)
+  const lisaM = lambert(lisaTexture(LI.w_, LI.h_), 0xd6dcd4);
   const lisaSlab = new THREE.Mesh(new THREE.BoxGeometry(LI.w_, LI.h_, 0.05), lisaM);
   lisaSlab.position.set(LI.x, LI.y, MO.z + 0.025);
   kit.add(lisaSlab); // (é superfície: o giz risca nela)
@@ -375,33 +574,92 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   // ══ AS ESTANTES (a história): a da direita, do canto da entrada ao fundo, e a do fundo, à direita da balança. As tábuas ficam em pé, de frente
   // para a sala, todas da mesma pedra; as de baixo de tudo e as de cima não se leem (gastas, longe). A ALA ESCURA, no canto do fundo à esquerda ══
   const ES = SALA.estante;
-  const tabM = lambert(null, 0x8b867a);
-  const tabDark = lambert(null, 0x6f6a60);
+  // (a arte, §136.1) as tábuas: a massa delas EM PÉ, de lado, apertadas como livros (é o que diz «arquivo» de longe), pilhas deitadas, uma ou
+  // outra de frente encostada no maço de trás, uma tombada numa folga; a pedra verde-cinza do capítulo, com textura em metros (as caixas lisas
+  // de antes viravam degradês laranja e vermelhos na paleta, perto da chama). As da história, a do ensino e a mais velha ficam lisas (`smooth`)
+  const spineM = lambert(tabletTexture('spine'), 0xffffff);
+  const layerM = lambert(tabletTexture('layer'), 0xffffff);
+  const faceM = lambert(tabletTexture('face'), 0xffffff);
+  const tabM = lambert(tabletTexture('smooth'), 0x8e968f);
+  type ShelfMats = { post: THREE.Material; spine: THREE.Material; layer: THREE.Material; face: THREE.Material };
+  const shelfMats: ShelfMats = { post: M.dressed, spine: spineM, layer: layerM, face: faceM };
+  // (a ala escura: as mesmas peças em materiais só dela, que a sala escurece e, com a lamparina acesa, clareia)
+  const ALA_DARK = 0.22;
+  const alaMats: ShelfMats = { post: M.dressed.clone(), spine: spineM.clone(), layer: layerM.clone(), face: faceM.clone() };
+  for (const m of Object.values(alaMats)) (m as THREE.MeshLambertMaterial).color.setScalar(ALA_DARK);
   const shelfLevels = [0.3, 0.85, ES.tabua, 1.95, 2.5, 3.05, 3.6];
+  const SHELF_TOP = 3.92; // (nada na estante passa disto: as vigas do teto descem até 3,95)
   let seedS = 31;
   const rnd = () => ((seedS = (seedS * 16807) % 2147483647) / 2147483647);
   // uma estante ao longo de uma parede: de `a` a `b` (no eixo da parede), com a frente em `f` e o fundo em `f + dir * d`; `axis` 'z' = a parede
   // é x = const (a da direita); 'x' = a parede é z = const (a do fundo). `skip` = trechos sem tábua (as que a sala põe à parte, a vaga vazia)
-  const estante = (axis: 'x' | 'z', a: number, b: number, f: number, dir: number, skip: [number, number, number][] = []) => {
+  const estante = (axis: 'x' | 'z', a: number, b: number, f: number, dir: number, skip: [number, number, number][] = [], mats: ShelfMats = shelfMats) => {
     const d = ES.d;
     const C = (u: number, w: number, y: number, h: number, depth: number, off: number, mat: THREE.Material) =>
       axis === 'z' ? B.stone(depth, h, w, mat, f + dir * off, y, u) : B.stone(w, h, depth, mat, u, y, f + dir * off);
+    // (uma peça girada: `tilt` deita o topo para o fundo da estante; `roll` tomba a peça de lado, ao longo dela)
+    const R = (u: number, w: number, y: number, h: number, depth: number, off: number, mat: THREE.Material, tilt: number, roll: number) => {
+      const m = axis === 'z' ? stoneBox(depth, h, w, mat, f + dir * off, y, u) : stoneBox(w, h, depth, mat, u, y, f + dir * off);
+      if (axis === 'z') m.rotation.set(roll, 0, -tilt * dir);
+      else m.rotation.set(tilt * dir, 0, roll);
+      B.add(m);
+    };
     const n = Math.max(1, Math.round((b - a) / 1.6));
-    for (let k = 0; k <= n; k++) C(a + ((b - a) * k) / n, 0.1, RH / 2, RH, d, d / 2, M.dressed); // os montantes, até o teto
-    for (const y of shelfLevels) C((a + b) / 2, b - a, y - 0.025, 0.05, d, d / 2, M.dressed); // as prateleiras
-    for (const y of shelfLevels) {
-      let u = a + 0.08;
-      while (u < b - 0.12) {
-        const w = 0.28 + rnd() * 0.32;
-        if (u + w > b - 0.06) break;
-        const mid = u + w / 2;
-        if (!skip.some(([s0, s1, sy]) => Math.abs(sy - y) < 0.01 && mid > s0 && mid < s1)) {
-          const h = 0.32 + rnd() * 0.16;
-          C(mid, w, y + h / 2, h, 0.05, 0.1 + rnd() * 0.06, rnd() < 0.35 ? tabDark : tabM);
+    for (let k = 0; k <= n; k++) C(a + ((b - a) * k) / n, 0.1, RH / 2, RH, d, d / 2, mats.post); // os montantes, até o teto
+    for (const y of shelfLevels) C((a + b) / 2, b - a, y - 0.025, 0.05, d, d / 2, mats.post); // as prateleiras
+    // (e a cornija no alto, de montante a montante: a estante é uma peça só da parede, não um móvel)
+    C((a + b) / 2, b - a + 0.1, RH - 0.09, 0.18, d + 0.06, d / 2 - 0.03, mats.post);
+    // OS ESCANINHOS: entre os montantes, divisórias de pedra a cada ~55 cm em cada prateleira (a grade de nichos é o que separa um ARQUIVO de
+    // uma biblioteca: as tábuas guardadas uma a uma, não livros em fila). Em cada nicho, uma coisa: a pilha deitada, o maço em pé (de um lado,
+    // com folga do outro), uma de frente encostada no fundo, uma tombada, ou nada
+    const posts = Array.from({ length: n + 1 }, (_, k) => a + ((b - a) * k) / n);
+    const inSlot = (u0: number, u1: number, y: number) => skip.some(([s0, s1, sy]) => Math.abs(sy - y) < 0.01 && u0 < s1 && u1 > s0);
+    shelfLevels.forEach((y, li) => {
+      const ceilY = li + 1 < shelfLevels.length ? shelfLevels[li + 1] - 0.05 : RH - 0.18;
+      const hc = ceilY - y;
+      const top = Math.min(hc - 0.05, SHELF_TOP - y);
+      for (let k = 0; k < n; k++) {
+        const p0 = posts[k] + 0.05;
+        const p1 = posts[k + 1] - 0.05;
+        const m = Math.max(1, Math.round((p1 - p0) / 0.55));
+        const cw = (p1 - p0) / m;
+        for (let c = 0; c < m; c++) {
+          const c0 = p0 + c * cw;
+          const c1 = c0 + cw;
+          if (c > 0 && !inSlot(c0 - 0.03, c0 + 0.03, y)) C(c0, 0.04, y + hc / 2, hc, d - 0.03, d / 2 + 0.015, mats.post); // a divisória
+          if (inSlot(c0, c1, y)) continue;
+          const i0 = c0 + (c > 0 ? 0.03 : 0.01);
+          const i1 = c1 - 0.02;
+          const iw = i1 - i0;
+          const r = rnd();
+          if (r < 0.4) {
+            // a pilha deitada
+            const h = Math.min(top, (2 + Math.floor(rnd() * 5)) * 0.055);
+            const dep = 0.3 + rnd() * 0.14;
+            const w = iw - 0.02 - rnd() * 0.08;
+            C(i0 + w / 2 + 0.01, w, y + h / 2, h, dep, dep / 2 + 0.06 + rnd() * 0.05, mats.layer);
+          } else if (r < 0.72) {
+            // o maço em pé, encostado num lado do nicho
+            const h = Math.min(top, 0.3 + rnd() * 0.14);
+            const w = iw * (0.5 + rnd() * 0.5);
+            const left = rnd() < 0.5;
+            C(left ? i0 + w / 2 : i1 - w / 2, w, y + h / 2, h, d - 0.12, (d - 0.12) / 2 + 0.06, mats.spine);
+            // na folga, às vezes a que tombou de lado
+            if (iw - w > 0.18 && rnd() < 0.5) {
+              const hh = Math.min(top - 0.02, 0.3);
+              const ph = (left ? -1 : 1) * (0.5 + rnd() * 0.2);
+              R(left ? i0 + w + 0.1 : i1 - w - 0.1, 0.05, y + (hh / 2) * Math.cos(ph) + 0.03, hh, 0.28, 0.2, mats.spine, 0, ph);
+            }
+          } else if (r < 0.86) {
+            // uma de frente, encostada no fundo (o topo deitado para trás)
+            const h = Math.min(top - 0.02, 0.3 + rnd() * 0.1);
+            const th = 0.1 + rnd() * 0.08;
+            R((i0 + i1) / 2, iw * 0.82, y + (h / 2) * Math.cos(th), h, 0.05, 0.12 + (h / 2) * Math.sin(th), mats.face, th, 0);
+          }
+          // (o resto fica vazio: o nicho escuro também conta, o arquivo não está cheio por igual)
         }
-        u += w + 0.03 + rnd() * 0.04;
       }
-    }
+    });
     const [x0, x1, z0, z1] = axis === 'z' ? [Math.min(f, f + dir * d), Math.max(f, f + dir * d), a, b] : [a, b, Math.min(f, f + dir * d), Math.max(f, f + dir * d)];
     // (os montantes das pontas saem 5 cm além de `a` e `b`)
     const [ex0, ex1, ez0, ez1] = axis === 'z' ? [x0, x1, z0 - 0.05, z1 + 0.05] : [x0 - 0.05, x1 + 0.05, z0, z1];
@@ -428,10 +686,13 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   // A TÁBUA DO ENSINO: a mesma frase, mas gasta, lisa. Alguém já esfregou giz na metade dela: VOCÊ ACENDER aparecem, o resto está liso. Esfregar
   // o resto mostra a frase inteira (a demonstração do giz que LÊ, antes da lisa do puzzle)
   const EN = SALA.ensino;
-  const ensinoSlab = new THREE.Mesh(new THREE.BoxGeometry(0.05, TB.h, TB.w), lambert(null, 0xa29d90));
-  ensinoSlab.position.set(tabFace + 0.025, tabY, EN.z);
+  // (a arte, §136.1) puxada 3,5 cm para fora das vizinhas (a silhueta que quebra a fileira) e de pedra mais clara e limpa: alguém a pegou há
+  // pouco; as outras têm pó
+  const enFace = tabFace - 0.035;
+  const ensinoSlab = new THREE.Mesh(new THREE.BoxGeometry(0.05, TB.h, TB.w), smoothMat(TB.w, TB.h, 0xb4bab0));
+  ensinoSlab.position.set(enFace + 0.025, tabY, EN.z);
   kit.add(ensinoSlab);
-  const ensino = kit.inscribe({ words: ['voce', 'acender', 'casa', 'conf'], x: tabFace - 0.002, y: tabY + 0.04, z: EN.z, nx: -1, nz: 0, size: TB.size * 1.1, age: 0.05, seed: 941 });
+  const ensino = kit.inscribe({ words: ['voce', 'acender', 'casa', 'conf'], x: enFace - 0.002, y: tabY + 0.04, z: EN.z, nx: -1, nz: 0, size: TB.size * 1.1, age: 0.05, seed: 941 });
   ensino.panels.forEach((_, k) => ensino.setReveal(k, k < EN.pre ? 1 : 0));
   frottage(ensino);
   ensino.hidden = true;
@@ -441,12 +702,35 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     for (let k = 0; k < EN.pre; k++) b.expandByObject(ensino.panels[k].mesh);
     const w = b.max.z - b.min.z + 0.05;
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(w, TB.size * 2.1), new THREE.MeshBasicMaterial({ map: smearTexture(), transparent: true, alphaTest: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }));
-    sm.position.set(tabFace - 0.004, tabY + 0.04, (b.min.z + b.max.z) / 2);
+    sm.position.set(enFace - 0.004, tabY + 0.04, (b.min.z + b.max.z) / 2);
     sm.rotation.y = -Math.PI / 2;
     sm.renderOrder = 2;
     kit.group.add(sm);
-    // e o toco gasto que ficou no chão, embaixo (um pedacinho de giz)
-    B.add(placed(new THREE.BoxGeometry(0.05, 0.025, 0.025), lambert(null, 0xdfe6ee), ES.x - 0.4, 0.013, EN.z + 0.2));
+    // e o toco gasto que ficou no chão, embaixo (um pedacinho de giz), com o pó que caiu enquanto esfregavam
+    const chalkM = lambert(null, 0xdfe6ee);
+    B.add(placed(new THREE.BoxGeometry(0.05, 0.025, 0.025), chalkM, ES.x - 0.4, 0.013, EN.z + 0.2));
+    const bit = placed(new THREE.BoxGeometry(0.022, 0.018, 0.02), chalkM, ES.x - 0.22, 0.009, EN.z - 0.17);
+    bit.rotation.y = 0.7;
+    B.add(bit);
+    kit.decal(0.75, 0.55, 'arq-giz-po', chalkDustTexture, ES.x - 0.3, 0.012, EN.z, -Math.PI / 2, 0, 0.3).userData.merge = true;
+    // O BANQUINHO de quem leu (madeira velha do capítulo, um pouco torto, virado para a tábua): diz «aqui alguém parou e leu», de longe, e não
+    // fica no caminho de quem esfrega (de pé a 1,2 m da tábua sobra o lugar ao lado dele)
+    const woodM = lambert(null, 0x4a3a26);
+    const st = new THREE.Group();
+    const leg = new THREE.BoxGeometry(0.05, 0.42, 0.05);
+    for (const [lx, lz] of [[-0.15, -0.13], [0.15, -0.13], [-0.15, 0.13], [0.15, 0.13]]) {
+      const l = new THREE.Mesh(leg, woodM);
+      l.position.set(lx, 0.21, lz);
+      st.add(l);
+    }
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.36), woodM);
+    seat.position.y = 0.445;
+    st.add(seat);
+    st.position.set(ES.x - 0.75, 0, EN.z + 0.72);
+    st.rotation.y = 0.32;
+    B.addGroup(st);
+    kit.solid(new THREE.Box3(V(ES.x - 1.0, 0, EN.z + 0.47), V(ES.x - 0.5, 0.47, EN.z + 0.97)));
+    kit.contact(ES.x - 0.75, EN.z + 0.72, 0.6, 0.55);
   }
   // A ALA ESCURA (o segredo da p23): o canto do fundo à esquerda, fechado por uma estante que sai da parede do fundo; na ponta dela, de frente
   // para a sala, o SOQUETE FRIO (a gramática do cap. 1: soquete frio = acendível, a Casa não anuncia). Aceso, a lamparina da ala acende e mostra
@@ -454,8 +738,43 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   const P23 = SALA.p23;
   const [ax0, ax1, az0, az1] = P23.ala;
   const vaga: [number, number, number] = [ax0 + 1.2, ax0 + 1.7, ES.tabua];
-  estante('x', ax0, ax1, Z0 + ES.d, -1, [vaga]);
-  estante('z', az0 + ES.d, az1, ax1 - ES.d, 1);
+  estante('x', ax0, ax1, Z0 + ES.d, -1, [vaga], alaMats);
+  estante('z', az0 + ES.d, az1, ax1 - ES.d, 1, [], alaMats);
+  // A ESCURIDÃO DA ALA (a arte, §136.1): a luz ambiente da sala chega a todo canto, e a ala ficava à vista. As peças dela são escuras
+  // (`alaMats`), e um preto em degradê cobre o chão, a parede, o teto e a boca da ala (o véu, mais fechado embaixo e no fundo); acesa a
+  // lamparina, tudo isso clareia. O soquete fica FORA, na ponta da estante, à luz da sala (a gramática: o soquete frio se vê)
+  const shades: THREE.MeshBasicMaterial[] = [];
+  {
+    const shadeM = (o: number) => {
+      const m = new THREE.MeshBasicMaterial({ map: shadeTexture(), color: 0x000000, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+      m.userData.o = o;
+      shades.push(m);
+      return m;
+    };
+    const ax1i = ax1 - ES.d; // (a face de fora da estante que fecha a ala)
+    // o chão: o degradê sobe do fundo (z0) para a boca, e passa um pouco dela
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(ax1i - ax0, az1 + 0.9 - Z0), shadeM(0.82));
+    fl.rotation.x = -Math.PI / 2;
+    fl.position.set((ax0 + ax1i) / 2, 0.014, (Z0 + az1 + 0.9) / 2);
+    kit.group.add(fl);
+    // a parede da esquerda dentro da ala (x = -RX), o teto e a face de dentro da estante que fecha a ala
+    const wl = new THREE.Mesh(new THREE.PlaneGeometry(RH, az1 + 0.6 - Z0), shadeM(0.85));
+    wl.rotation.set(0, Math.PI / 2, -Math.PI / 2); // (o degradê corre em z: fechado no fundo)
+    wl.position.set(-RX + 0.012, RH / 2, (Z0 + az1 + 0.6) / 2);
+    kit.group.add(wl);
+    const ce = new THREE.Mesh(new THREE.PlaneGeometry(ax1i - ax0, az1 + 0.9 - Z0), shadeM(0.8));
+    ce.rotation.set(Math.PI / 2, 0, Math.PI); // (virado para baixo, fechado no fundo)
+    ce.position.set((ax0 + ax1i) / 2, RH - 0.012, (Z0 + az1 + 0.9) / 2);
+    kit.group.add(ce);
+    // o véu na boca (vertical, de parede a estante): escurece o que se vê lá dentro, de fora; mais fechado embaixo, onde ficam a vaga e as
+    // tábuas, e ralo em cima (o ar)
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(ax1i - ax0 - 0.02, RH), shadeM(0.55));
+    veil.rotation.z = Math.PI;
+    veil.position.set((ax0 + ax1i) / 2, RH / 2, az1 + 0.02);
+    veil.userData.noCollide = true; // (o escuro: não é sólido)
+    kit.group.add(veil);
+    for (const m of [fl, wl, ce]) m.userData.noCollide = true;
+  }
   const sockY = P23.y;
   B.stone(0.3, sockY, 0.3, M.dressed, P23.x, sockY / 2, P23.z);
   boxes.push({ min: V(P23.x - 0.15, 0, P23.z - 0.15), max: V(P23.x + 0.15, sockY + 0.08, P23.z + 0.15) }); // (com o copo do soquete)
@@ -474,7 +793,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   let alaLit = false;
   const vagaZ = Z0 + ES.d - 0.12;
   const vagaX = (vaga[0] + vaga[1]) / 2;
-  kit.decal(0.46, 0.42, 'vaga', () => canvasTex(8, 8, (g) => ((g.fillStyle = '#9a958a'), g.fillRect(0, 0, 8, 8))), vagaX, ES.tabua + 0.22, Z0 + 0.004, 0, 0); // (a marca clara no fundo, onde a tábua ficava)
+  const vagaMat = kit.decal(0.46, 0.42, 'vaga', () => canvasTex(8, 8, (g) => ((g.fillStyle = '#9a958a'), g.fillRect(0, 0, 8, 8))), vagaX, ES.tabua + 0.22, Z0 + 0.004, 0, 0).material as THREE.MeshLambertMaterial; // (a marca clara no fundo, onde a tábua ficava)
   const P23P = HER_PAGES.find((pg) => pg.id === 'p23');
   let leaf: THREE.Mesh | null = null;
   let taken = (diaryStore.get().pages ?? []).includes('p23');
@@ -504,27 +823,43 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   // em volta apontando para ele. Embaixo, talhado: «CRIME IGUAL MENTIR CONFIRMADO» ══
   const CR = SALA.crime;
   B.stone(CR.w + 0.3, CR.ped, 0.6, M.dressed, CR.x, CR.ped / 2, CR.z);
-  B.stone(CR.w, CR.h, 0.16, tabM, CR.x, CR.ped + CR.h / 2, CR.z);
   kit.solid(new THREE.Box3(V(CR.x - CR.w / 2 - 0.15, 0, CR.z - 0.3), V(CR.x + CR.w / 2 + 0.15, CR.ped + CR.h, CR.z + 0.3)));
   kit.contact(CR.x, CR.z, CR.w + 0.8, 1.0);
   {
-    const t = canvasTex(128, 64, (g) => {
-      g.fillStyle = '#8b867a';
-      g.fillRect(0, 0, 128, 64);
-      g.fillStyle = '#7d786d';
-      for (let i = 0; i < 50; i++) g.fillRect((i * 37) % 128, (i * 23) % 64, 2, 1);
-      // o que fala, no meio: os traços da fala saindo da boca, e a marca BOATO em cima deles
-      carve(g, [...person(52, 1), [[58, 15], [66, 13]], [[58, 18], [68, 18]], [[58, 21], [66, 23]]]);
-      // os que apontam para ele, dos dois lados (o braço erguido na altura da cabeça)
-      carve(g, [...person(20, 1, 0, 14), ...person(34, 1, 0, 15), ...person(90, -1, 0, 15), ...person(106, -1, 0, 14)]);
-      for (const gl of glyphsOf('boato')) drawGlyph(g, gl, 67, 6, 9, '#e9e1cc');
-    });
-    const rel = new THREE.Mesh(new THREE.PlaneGeometry(CR.w - 0.12, (CR.w - 0.12) / 2), new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-    rel.position.set(CR.x, CR.ped + CR.h - 0.36, CR.z + 0.082);
+    // (a arte, §136.1) A TÁBUA: uma peça só, mais grossa que as da estante, com a QUINA DE CIMA À DIREITA PARTIDA (fora do desenho) e o caco
+    // caído no pedestal. O relevo é o da série dos achados (`achadoTexture('crime')`, achados.ts: o mesmo vulto do PENA e do JULGAR, com a
+    // rachadura do próprio desenho), em cal fosca, um pouco abaixo da luz (`tone`): longe da chama, ele não pode ler como escrita acesa
+    const hw = CR.w / 2;
+    const sh = new THREE.Shape();
+    sh.moveTo(-hw, 0);
+    sh.lineTo(hw, 0);
+    sh.lineTo(hw, CR.h - 0.43);
+    sh.lineTo(hw - 0.055, CR.h - 0.29);
+    sh.lineTo(hw - 0.025, CR.h - 0.2);
+    sh.lineTo(hw - 0.105, CR.h - 0.09);
+    sh.lineTo(hw - 0.135, CR.h);
+    sh.lineTo(-hw + 0.04, CR.h);
+    sh.lineTo(-hw, CR.h - 0.035);
+    sh.closePath();
+    const tg = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: false });
+    tg.translate(0, 0, -0.08);
+    const tab = new THREE.Mesh(tg, tabM);
+    tab.position.set(CR.x, CR.ped, CR.z);
+    B.add(tab);
+    // o caco, deitado na beirada do pedestal, embaixo da quina
+    const caco = placed(new THREE.DodecahedronGeometry(0.075, 0).scale(1.3, 0.45, 1), tabM, CR.x + hw - 0.12, CR.ped + 0.03, CR.z + 0.19);
+    caco.rotation.set(0.1, 0.7, 0.05);
+    B.add(caco);
+    const RW = 1.04; // (a largura do desenho: deixa a quina partida de fora)
+    const rel = new THREE.Mesh(
+      new THREE.PlaneGeometry(RW, (RW * 100) / 160),
+      new THREE.MeshLambertMaterial({ map: achadoTexture('crime'), color: new THREE.Color(0.66, 0.68, 0.66), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    );
+    rel.position.set(CR.x - 0.05, CR.ped + CR.h - 0.4, CR.z + 0.082);
     kit.group.add(rel);
-    // (a rachadura desce do alto pelo relevo e para antes da frase)
-    const crack = new THREE.Mesh(new THREE.PlaneGeometry(0.1, CR.h * 0.45), new THREE.MeshBasicMaterial({ map: crackTexture(), transparent: true, alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }));
-    crack.position.set(CR.x + CR.w * 0.3, CR.ped + CR.h * 0.775, CR.z + 0.084);
+    // (a rachadura do desenho continua na pedra, do alto da tábua até ele)
+    const crack = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.1), new THREE.MeshBasicMaterial({ map: crackTexture(), transparent: true, alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }));
+    crack.position.set(CR.x - 0.05 - RW / 2 + (118.5 / 160) * RW, CR.ped + CR.h - 0.04, CR.z + 0.084);
     kit.group.add(crack);
   }
   kit.inscribe({ words: ['crime', 'igual', 'mentir', 'conf'], x: CR.x, y: CR.y, z: CR.z + 0.085, nx: 0, nz: 1, size: CR.size, age: 0.45, seed: 951 });
@@ -534,17 +869,104 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   B.stone(0.12, RH, 1.1, M.dressed, PIL + 0.06, RH / 2, -8.0);
   boxes.push({ min: V(PIL, 0, -8.55), max: V(RX, RH, -7.45) });
   rects.push([PIL, -8.55, RX, -7.45]);
-  for (const [x, z, nx, nz] of [[-RX, -2.6, 1, 0], [-RX, -6.4, 1, 0], [PIL, -8.0, -1, 0], [-4.2, Z1, 0, -1], [3.4, Z1, 0, -1], [0.6, Z0, 0, 1]] as const) {
+  // (a arte, §136.1) a tocha da parede da entrada, à direita, saiu: a 3 m da tábua do ensino ela a deixava laranja e chapada (o giz branco sumia
+  // no laranja). No lugar, o LAMPIÃO do canto de leitura, logo abaixo. A do fundo foi 0,8 m para a direita (mais longe da ala escura; a 2,7 m da
+  // frase da tábua mais velha)
+  for (const [x, z, nx, nz] of [[-RX, -2.6, 1, 0], [-RX, -6.4, 1, 0], [PIL, -8.0, -1, 0], [-4.2, Z1, 0, -1], [1.4, Z0, 0, 1]] as const) {
     kit.torch(x + nx * 0.05, 2.0, z + nz * 0.05, nx, nz, x * 3 + z, 0xff9a3c, 30);
     kit.soot(x, 2.5, z, nx, nz, 0.6, 1.4);
   }
+  // O LAMPIÃO DO CANTO DE LEITURA (a arte, §136.1): pendurado do teto por uma corrente, 1,9 m acima e ao lado da tábua do ensino (acima da
+  // escrita, a mais de 1,6 m dela), luz amarela e pálida, de óleo, mais fraca que a das tochas: uma ilha de luz quieta em volta do banquinho, que
+  // se vê de canto ao entrar e puxa o olho para a tábua clara puxada para fora. Balança um nada
+  const LAMP = V(ES.x - 1.1, RH - 0.04, EN.z + 0.15);
+  const lampPivot = new THREE.Group();
+  lampPivot.position.copy(LAMP);
+  kit.group.add(lampPivot);
+  const lampLight = kit.light(LAMP.x, LAMP.y - 1.38, LAMP.z, 0xffe8cc, 11);
+  lampLight.range = 5.5;
+  let lampFlame: THREE.Sprite;
+  {
+    const parts: THREE.BufferGeometry[] = [];
+    const put = (g: THREE.BufferGeometry, x: number, y: number, z: number) => parts.push(lean(g.translate(x, y, z)));
+    put(chainGeometry([V(0, 0, 0), V(0, -0.95, 0)], 0.08, 0.012), 0, 0, 0);
+    put(new THREE.TorusGeometry(0.035, 0.01, 4, 8), 0, -0.98, 0);
+    put(new THREE.ConeGeometry(0.12, 0.08, 4).rotateY(Math.PI / 4), 0, -1.04, 0); // o chapéu
+    put(new THREE.BoxGeometry(0.18, 0.02, 0.18), 0, -1.09, 0);
+    for (const [cx, cz] of [[-0.08, -0.08], [0.08, -0.08], [-0.08, 0.08], [0.08, 0.08]]) put(new THREE.BoxGeometry(0.018, 0.18, 0.018), cx, -1.19, cz);
+    put(new THREE.BoxGeometry(0.18, 0.025, 0.18), 0, -1.29, 0); // a base
+    const cage = new THREE.Mesh(mergeGeometries(parts)!, new THREE.MeshBasicMaterial({ color: 0x16181c }));
+    cage.userData.noShadow = true;
+    cage.userData.noCollide = true; // (a 3 m do chão, pendurado: ninguém alcança; o dado bate no teto de sempre antes)
+    lampPivot.add(cage);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, 0.15), new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glass.position.y = -1.19;
+    glass.userData.noShadow = glass.userData.noCollide = true;
+    lampPivot.add(glass);
+    lampFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+    lampFlame.scale.set(0.1, 0.09, 1);
+    lampFlame.position.set(0, -1.22, 0);
+    lampPivot.add(lampFlame);
+    lampPivot.add(kit.flameGlow(0, -1.2, 0, 0.7, 0xffc880));
+    kit.decal(0.5, 0.5, 'arq-fuligem-lamp', () => canvasTex(16, 16, (g) => {
+      const gr = g.createRadialGradient(8, 8, 1, 8, 8, 8);
+      gr.addColorStop(0, 'rgba(8,8,8,0.55)');
+      gr.addColorStop(1, 'rgba(8,8,8,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 16, 16);
+    }), LAMP.x, RH - 0.006, LAMP.z, Math.PI / 2, 0).userData.merge = true; // (a fuligem no teto, em cima dele)
+  }
 
-  // ══ QUEM PASSOU (no canto da entrada à esquerda) e o desgaste ══
+  // ══ A VERGA (a arte, §136.1): vigas de pedra lavrada de uma parede à outra, sobre mísulas na da esquerda e assentadas na cornija das estantes
+  // na da direita; o fundo delas a 3,95 m, acima de tudo o que o dado alcança num arremesso (o mais alto passa a ~3 m: o verificador), e longe da
+  // régua dos braseiros (z -8,8). A do fundo assenta na estante da ala. Uma rachou, e levou o estribo ══
+  const BEAM_Y = 3.95;
+  const RIGHT_END = ES.x - 0.06; // (a frente da cornija da estante da direita)
+  for (const [zb, xa] of [[0.3, -RX], [-4.4, -RX], [-12.0, -RX], [-14.6, ax1]] as const) {
+    boxes.push(stoneBeam(kit, B, M, [xa, zb], [RIGHT_END, zb], BEAM_Y, { h: RH - BEAM_Y, w: 0.42, cracks: zb === -12.0 ? [0.74] : [] }));
+    if (xa !== -RX) continue;
+    corbel(B, M, -RX, BEAM_Y, zb, 1, 0, 0.52);
+    for (const [d, y0, y1, ww] of [[0.5, -0.2, 0, 0.52], [0.32, -0.38, -0.2, 0.36], [0.16, -0.54, -0.38, 0.2]] as const)
+      boxes.push({ min: V(-RX, BEAM_Y + y0, zb - ww / 2), max: V(-RX + d, BEAM_Y + y1, zb + ww / 2) });
+  }
+
+  // ══ A ESCADA DE MÃO (a arte, §136.1): madeira velha, encostada na estante da direita entre as tábuas legíveis e o pilar; é como se chega às
+  // de cima (tábuas até o teto). Não se sobe: é cenário, com caixa ══
+  {
+    const woodM = lambert(null, 0x4a3a26);
+    const L = Math.hypot(0.68, 3.86);
+    const lean0 = Math.atan2(0.68, 3.86);
+    const lad = new THREE.Group();
+    for (const sz of [-0.24, 0.24]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, L, 0.06), woodM);
+      r.position.set(0, L / 2, sz);
+      lad.add(r);
+    }
+    for (let y = 0.32; y < L - 0.1; y += 0.32) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.48), woodM);
+      r.position.set(0.01, y, 0);
+      lad.add(r);
+    }
+    lad.position.set(ES.x - 0.7, 0, -5.65);
+    lad.rotation.z = -lean0;
+    B.addGroup(lad);
+    kit.solid(new THREE.Box3(V(ES.x - 0.76, 0, -5.95), V(ES.x, 3.9, -5.35)));
+    kit.contact(ES.x - 0.68, -5.65, 0.35, 0.7);
+  }
+
+  // ══ QUEM PASSOU (no canto da entrada à esquerda) e o desgaste: o alto da Casa é SECO (sem linha de umidade: a água não chega aqui), com pó
+  // e teias onde ninguém alcança ══
   traces(kit, 2, -6.2, 1.2, { x: -RX, z: 0.9, nx: 1, nz: 0 }, 13);
-  kit.wear([[0, Z1 - 0.4], [-0.3, -3.0], [SALA.leitura[0], SALA.leitura[1] + 0.1]], 1.1);
-  kit.wear([[0, Z1 - 0.4], [3.8, -1.5], [5.6, -2.8]], 0.9);
-  tideLine(kit, -RX, Z1, -RX, Z0, 0, 1, 0, 0.4);
+  kit.wear([[0, Z1 - 0.4], [-0.5, -3.0], [-0.75, SALA.leitura[1] + 0.1]], 1.0); // (o caminho gasto passa ao lado da grade: por cima, ele a tampava)
+  kit.wear([[0, Z1 - 0.4], [3.0, -0.5], [ES.x - 1.0, EN.z + 0.1]], 0.85);
   kit.contact(BA.x, BA.z, 2 * (BA.arm + BA.panR) + 0.6, 2.4);
+  // (o pé das estantes: a sombra de contato e o pó que se junta embaixo da prateleira de baixo)
+  kit.contact(ES.x - 0.05, (ES.z0 - 8.6) / 2, 0.5, -8.6 - ES.z0 + 0.2);
+  kit.contact(ES.x - 0.05, (-7.4 + ES.z1) / 2, 0.5, ES.z1 + 7.4 + 0.2);
+  kit.contact((ES.fundo + RX) / 2, Z0 + ES.d + 0.05, RX - ES.fundo + 0.2, 0.5);
+  kit.web(-RX, RH - 0.45, Z1 - 0.5, 1, 0, false, 0.9);
+  kit.web(-RX, RH - 0.45, az1 + 0.4, 1, 0, true, 0.8);
+  kit.web(-3.2, RH - 0.45, Z0, 0, 1, false, 0.9);
 
   B.flush(kit);
   kit.bake();
@@ -620,6 +1042,14 @@ export function buildC2Arquivo(ctx: Ctx): Room {
 
   const update = (dt: number, t: number) => {
     clock += dt;
+    // (a arte, §136.1) o lampião do canto de leitura: a chama, um balanço mínimo (o ar do corredor da porta alta) e a luz que anda com ele
+    {
+      lampFlame.material.map = kit.frame(t * 8 + 3);
+      const sw = 0.025 * Math.sin(t * 0.9) + 0.012 * Math.sin(t * 2.3 + 1);
+      lampPivot.rotation.set(sw * 0.6, 0, sw);
+      lampLight.pos.set(LAMP.x + Math.sin(sw) * 1.22, LAMP.y - 1.38, LAMP.z - Math.sin(sw * 0.6) * 1.22);
+      lampLight.intensity = 11 * (0.95 + 0.05 * Math.sin(t * 7.3) * Math.sin(t * 3.1));
+    }
     gate.tick();
     const d = ctx.die;
     if (prevState === 'hand' && d.state === 'flying') lock = d.face === 3 && clock - lastAimT < 0.25 ? lastAim : -1;
@@ -659,6 +1089,13 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     sockFlame.visible = alaLit;
     if (alaLit) sockFlame.material.map = kit.frame(t * 9 + 5, true);
     alaLight.intensity += ((alaLit ? 10 : 0) - alaLight.intensity) * Math.min(1, dt * 2);
+    {
+      // (a arte, §136.1) a lamparina clareia a ala: as peças dela voltam à cor e o escuro em degradê se abre
+      const k = alaLight.intensity / 10;
+      for (const m of Object.values(alaMats)) (m as THREE.MeshLambertMaterial).color.setScalar(ALA_DARK + (0.85 - ALA_DARK) * k);
+      for (const m of shades) m.opacity = (m.userData.o as number) * (1 - 0.85 * k);
+      vagaMat.color.setScalar(ALA_DARK + (1 - ALA_DARK) * k); // (a marca clara da vaga só se vê com a lamparina: no escuro ela entregava o segredo)
+    }
     if (leaf) leaf.visible = alaLit && !taken;
     // ── a corda queimando, a queda, o pouso na areia ──
     for (const p of pend) {
@@ -758,7 +1195,8 @@ export function buildC2Arquivo(ctx: Ctx): Room {
         } else {
           pulseLei = !leiOk;
           pulseLisa = !lisaOk;
-          // (a confirmada que não aconteceu vem antes: CONFIRMADO é o que a Casa garante) [narrador: as duas legendas]
+          // (a confirmada que não aconteceu vem antes: CONFIRMADO é o que a Casa garante. As legendas são da família de «O fogo escreveu
+          // outra coisa.» (s6) e «A Casa contou outra coisa.» (s7): dizem qual conta falhou, não o que a tábua diz; narrador, 30/11)
           fail(2.6, lisaOk ? T('A Casa contou outra coisa.', 'The House counted something else.', 'La Casa contó otra cosa.') : T('A Casa confirmou outra coisa.', 'The House confirmed something else.', 'La Casa confirmó otra cosa.'));
         }
       }
@@ -824,16 +1262,80 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       bowl: (i: number) => bowlC(pend[i]).toArray(),
       pan: (side: -1 | 1) => [bal.panX(side), bal.panY(side), BA.z + SALA.dado_z],
       lisa: () => [LI.x, LI.y, MO.z + 0.05],
-      ensino: () => [tabFace - 0.01, tabY, EN.z],
+      ensino: () => [enFace - 0.01, tabY, EN.z],
       ignite: (i: number) => armed() && pend[i].state === 'hang' && ignite(pend[i]),
       SALA,
     };
 
+  // O CORREDOR DA PORTA ALTA (a arte, §136.1; `links[].dress`): a antessala do Arquivo. As tábuas começam antes da sala: de um lado, um parapeito
+  // baixo de pedra com pilhas de tábuas em cima (as que não couberam); do outro, tábuas encostadas na parede, no chão. Longe do arco do meio do
+  // corredor (`decorate`), e com 1,5 m livres entre os dois. Coordenadas do MUNDO; o dado não sai da sala (`clampDie`), então nada aqui é dele
+  const dressLink = (pts: [number, number][], y: number): CorridorDress => ({
+    build({ kit: ck, pts: P, w }) {
+      const [ax, az] = P[0];
+      const [bx, bz] = P[P.length - 1];
+      const L = Math.hypot(bx - ax, bz - az);
+      const dx = (bx - ax) / L;
+      const dz = (bz - az) / L;
+      const at = (t: number, side: number, off: number): [number, number] => [ax + dx * t - dz * side * off, az + dz * t + dx * side * off];
+      const alongX = Math.abs(dx) > 0.5;
+      // uma caixa ao longo do corredor (`len` no sentido dele, `dep` para a parede)
+      const piece = (t: number, side: number, off: number, len: number, hh: number, dep: number, y0: number, mat: THREE.Material, solid = false) => {
+        const [x, z] = at(t, side, off);
+        const m = alongX ? stoneBox(len, hh, dep, mat, x, y0 + hh / 2, z) : stoneBox(dep, hh, len, mat, x, y0 + hh / 2, z);
+        m.userData.merge = true;
+        ck.group.add(m);
+        if (solid) ck.solid(new THREE.Box3(V(x - (alongX ? len : dep) / 2, y0, z - (alongX ? dep : len) / 2), V(x + (alongX ? len : dep) / 2, y0 + hh, z + (alongX ? dep : len) / 2)), { floor: y });
+        return m;
+      };
+      const ledgeM = ck.slab;
+      const lay = lambert(tabletTexture('layer'), 0xffffff);
+      const spi = lambert(tabletTexture('spine'), 0xffffff);
+      const fac = lambert(tabletTexture('face'), 0xffffff);
+      fac.color.setScalar(1.45); // (na penumbra do corredor, encostadas na parede, sumiam nela)
+      const half = w / 2;
+      const T0 = Math.min(0.7, L * 0.15);
+      const T1 = Math.max(T0 + 0.8, L * 0.42);
+      // o parapeito de pedra (0,26 m de fundo) e o que está em cima dele
+      const LD = 0.26;
+      piece((T0 + T1) / 2, 1, half - LD / 2, T1 - T0, 0.42, LD, y, ledgeM, true);
+      let s = 5;
+      const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      let t = T0 + 0.06;
+      while (t < T1 - 0.2) {
+        const len = Math.min(T1 - 0.06 - t, 0.3 + r() * 0.25);
+        if (r() < 0.6) piece(t + len / 2, 1, half - 0.13, len, (2 + Math.floor(r() * 4)) * 0.055, 0.22, y + 0.42, lay);
+        else piece(t + len / 2, 1, half - 0.13, len, 0.3 + r() * 0.12, 0.2, y + 0.42, spi);
+        t += len + 0.04 + r() * 0.08;
+      }
+      // do outro lado, depois do arco: tábuas encostadas na parede, no chão, de frente para quem passa (o topo deitado para a parede)
+      const T2 = Math.max(T1 + 1.0, L * 0.6);
+      t = T2;
+      while (t < L - 0.55) {
+        const len = 0.34 + r() * 0.14;
+        const hh = 0.42 + r() * 0.14;
+        const th = 0.16 + r() * 0.08;
+        const m = piece(t + len / 2, -1, half - 0.06 - (hh / 2) * Math.sin(th), len, hh, 0.05, y - 0.02, fac);
+        // (o topo para a parede: a parede daquele lado fica em (dz, -dx))
+        if (alongX) m.rotation.x = -Math.sign(dx) * th;
+        else m.rotation.z = -Math.sign(dz) * th;
+        t += len + 0.03;
+      }
+      if (T2 < L - 0.55) {
+        const [x0, z0] = at(T2, -1, half - 0.08);
+        const [x1, z1] = at(Math.min(t, L - 0.4), -1, half - 0.08);
+        ck.solid(new THREE.Box3(V(Math.min(x0, x1) - 0.08, y, Math.min(z0, z1) - 0.08), V(Math.max(x0, x1) + 0.08, y + 0.55, Math.max(z0, z1) + 0.08)), { floor: y });
+      }
+      ck.wear([at(0, 0, 0), at(L, 0, 0)], 0.8, y);
+      void pts;
+    },
+  });
+
   return {
     chapter: 2,
     name: 'O Arquivo Alto',
-    // [narrador] a legenda proposta em textos.md §3
-    subtitle: T('Tábuas até o teto.', 'Tablets up to the ceiling.', 'Tablas hasta el techo.'),
+    // (textos.md §3; narrador, 30/11: o que se vê ao entrar, sem tocar no puzzle. "Tablets"/"tablas", as das leis de pedra)
+    subtitle: T('Tábuas até o teto.', 'Tablets to the ceiling.', 'Tablas hasta el techo.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -846,7 +1348,9 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     // (DESIGN.md §136) a entrada vem da porta alta da Biblioteca (o fim da passarela de cima), não da porta da sala anterior na lista (a s9, que
     // leva ao vão alto): o motor faz o corredor desta ligação, e esta sala é a dona dele
     linkedEntry: true,
-    links: [{ id: 'bib-arquivo', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 0, dz: 1 }, y: 0, own: true }], // (da face de dentro, como os corredores da fila: o corredor cobre a espessura da parede)
+    links: [{ id: 'bib-arquivo', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 0, dz: 1 }, y: 0, own: true, dress: dressLink }], // (da face de dentro, como os corredores da fila: o corredor cobre a espessura da parede)
+    // (a arte, §136.1) pela grade no chão, a Balança do capítulo 1 lá embaixo (a caixa é a boca da grade e o poço)
+    views: [{ room: 'A Balança', box: [GRADE.x0, -GRADE.fundo - 0.1, GRADE.z0, GRADE.x1, 0.05, GRADE.z1] }], // i18n-ok (o nome da sala é chave)
     start: new THREE.Vector3(0, 0, 1.2),
     startYaw: 0,
     fog: { color: '#0b0a0a', near: 8, far: 30 },

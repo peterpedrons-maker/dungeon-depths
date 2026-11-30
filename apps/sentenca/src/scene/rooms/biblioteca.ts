@@ -254,6 +254,18 @@ export function buildBiblioteca(ctx: Ctx): Room {
       rects.push([AX - 0.3, ARQ_Z - R2, AX, ARQ_Z - DW, PASS_Y + 3.5, PASS_Y], [AX - 0.3, ARQ_Z + DW, AX, ARQ_Z + R2, PASS_Y + 3.5, PASS_Y]);
     }
     aro(ARQ_Z);
+    // (a arte, DESIGN.md §136.1) A PLACA DO ARQUIVO sem palavra: em cima do arco, uma prateleirinha de pedra lavrada com três tábuas em pé (as
+    // tábuas que enchem o Arquivo lá dentro). É o que diferencia esta porta do vão alto da s9, igual a ela, a 21 m dali na mesma passarela
+    {
+      const sy = PASS_Y + ARCH_TOP + 0.62;
+      kit.box(0.16, 0.08, 1.5, kit.slab, AX - 0.08, sy - 0.04, ARQ_Z, false);
+      boxes.push(mkBox(AX - 0.16, sy - 0.08, ARQ_Z - 0.75, AX, sy, ARQ_Z + 0.75));
+      for (const [dz, h, tilt] of [[-0.42, 0.44, 0], [0.02, 0.5, 0], [0.43, 0.4, 0.12]] as const) {
+        const t = kit.box(0.06, h, 0.32, kit.slab, AX - 0.07, sy + h / 2, ARQ_Z + dz, false);
+        t.rotation.x = tilt;
+        boxes.push(mkBox(AX - 0.1, sy, ARQ_Z + dz - 0.18, AX - 0.04, sy + h, ARQ_Z + dz + 0.18));
+      }
+    }
     // a passarela de cima da direita é de andar: o dado pousa nela e bate no guarda-corpo
     boxes.push(mkBox(PASS_X0, PASS_Y - 0.25, Z0, AX, PASS_Y, Z1), mkBox(RAIL_X - 0.05, PASS_Y, Z0, RAIL_X + 0.05, PASS_Y + 0.95, Z1));
     // (para o jogador lá em cima: o guarda-corpo, a parede do fundo, as paredes de cima das passagens das alas da direita; quem está no térreo

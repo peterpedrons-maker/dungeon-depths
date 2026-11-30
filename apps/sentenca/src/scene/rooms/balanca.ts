@@ -19,6 +19,7 @@ import { emberTexture } from './fire';
 import { drawGlyphPart } from '../../book/font';
 import { glyphsOf } from '../../story/lexicon';
 import { mkBox, shotGate } from './shell';
+import { CAP2 } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
 
@@ -106,6 +107,38 @@ export function buildBalanca(ctx: Ctx): Room {
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = H;
   kit.add(ceil);
+  // (capítulo 2, só com ?cap2=1; DESIGN.md §136.1) O ARQUIVO ALTO fica em cima desta sala, e a grade no chão dele dá para cá: o poço desce 3,8 m e
+  // sai no teto, atrás do suporte do prato da direita. A boca só existe DEPOIS de a sala resolvida (a Casa a abre): enquanto o puzzle está de pé, o
+  // teto é o de sempre (um alçapão logo atrás das cordas leria como parte delas). Daqui é uma boca escura com o aro de ferro, alto demais para o
+  // dado (`clampDie` segura em H); o poço e a grade são do Arquivo
+  const GRADE_ARQ = [1.1, 2.3, -1.75, -0.55]; // (x0, x1, z0, z1, local; o Arquivo diz onde, `GRADE` em c2arquivo.ts)
+  let hatch: THREE.Group | null = null;
+  if (CAP2) {
+    const sh = new THREE.Shape().absarc(0, 0, R, 0, Math.PI * 2, false);
+    const [gx0, gx1, gz0, gz1] = GRADE_ARQ;
+    // (o círculo deitado com +90° em x leva o y da forma para +z: o furo vai em (x, z))
+    sh.holes.push(new THREE.Path().moveTo(gx0, gz0).lineTo(gx0, gz1).lineTo(gx1, gz1).lineTo(gx1, gz0).lineTo(gx0, gz0));
+    const hg = new THREE.ShapeGeometry(sh, 56);
+    // (a mesma UV do círculo: de 0 a 1 no diâmetro, o tijolo no mesmo lugar)
+    const p = hg.attributes.position as THREE.BufferAttribute;
+    const uv = hg.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + R) / (2 * R), (p.getY(i) + R) / (2 * R));
+    hatch = new THREE.Group();
+    const holed = new THREE.Mesh(hg, ceil.material);
+    holed.rotation.x = Math.PI / 2;
+    holed.position.y = H;
+    hatch.add(holed);
+    // a boca: o aro de ferro em volta do furo, rente ao teto
+    const iron = lambert(null, 0x2a2e34);
+    const fw = 0.08;
+    for (const [w, d, x, z] of [[gx1 - gx0 + 2 * fw, fw, (gx0 + gx1) / 2, gz0 - fw / 2], [gx1 - gx0 + 2 * fw, fw, (gx0 + gx1) / 2, gz1 + fw / 2], [fw, gz1 - gz0, gx0 - fw / 2, (gz0 + gz1) / 2], [fw, gz1 - gz0, gx1 + fw / 2, (gz0 + gz1) / 2]] as const) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), iron);
+      b.position.set(x, H - 0.03, z);
+      hatch.add(b);
+    }
+    hatch.visible = false;
+    kit.group.add(hatch);
+  }
   const door = buildDoor(kit, { x0: -HALF, x1: HALF, z0: -ZH, h: H, lamps: 5, connected: true });
   const entrance = buildEntrance(kit, { x0: -HALF, x1: HALF, z: ZH, h: H });
   // um anel de pedra clara no chão em volta da balança
@@ -686,6 +719,11 @@ export function buildBalanca(ctx: Ctx): Room {
       prevWant = want;
       doorOpen += (want - doorOpen) * Math.min(1, dt * 2.4);
       door.setOpen(doorOpen);
+      if (hatch) {
+        // (§136.1) a boca do poço do Arquivo Alto só depois de resolvida
+        hatch.visible = solved;
+        ceil.visible = !solved;
+      }
     },
     // salvamento: a sala já resolvida (os três pesos certos nos pratos, a porta aberta, sem som)
     skip() {

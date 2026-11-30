@@ -2102,12 +2102,27 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         if (dA[1] !== 0 && Math.abs(e[0] - s[0]) < 0.1) e[0] = s[0];
         const pts = route(s, dA, e, [Math.round(db.x), Math.round(db.z)], 0);
         const y = places[i].pos.y + la.y;
-        const c = buildConnector(i, j, pts, y, a.theme ?? 'crypt');
+        const c = buildConnector(i, j, pts, y, a.theme ?? 'crypt', { dress: la.dress?.(pts, y, (v) => places[i].toLocal(v.clone())) });
         applyShadowFlags(c.group);
         scene.add(c.group);
         connectors.push(c);
         const box = new THREE.Box3().setFromObject(c.group).expandByScalar(1.2);
         box.expandByPoint(new THREE.Vector3(s[0], y + 3, s[1])).expandByPoint(new THREE.Vector3(e[0], y + 3, e[1]));
+        portals.push({ a: i, b: j, box });
+      }
+    });
+    // AS SALAS VISTAS POR UMA ABERTURA (DESIGN.md §136.1; `Room.views`): só a passagem para o desenho (a grade do Arquivo Alto e a Balança lá
+    // embaixo), sem corredor e sem caminho no mapa
+    rooms.forEach((a, i) => {
+      for (const v of a.views ?? []) {
+        const j = rooms.findIndex((r, k) => k !== i && bare(r.name) === v.room);
+        if (j < 0) continue;
+        const [x0, y0, z0, x1, y1, z1] = v.box;
+        const box = new THREE.Box3();
+        for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
+          const [wx, wz] = places[i].xz(x, z);
+          box.expandByPoint(new THREE.Vector3(wx, places[i].pos.y + y0, wz)).expandByPoint(new THREE.Vector3(wx, places[i].pos.y + y1, wz));
+        }
         portals.push({ a: i, b: j, box });
       }
     });

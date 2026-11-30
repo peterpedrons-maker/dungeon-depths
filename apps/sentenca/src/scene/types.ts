@@ -200,7 +200,12 @@ export interface Room {
   // LIGAÇÕES FORA DA FILA (DESIGN.md §135): uma passagem desta sala para uma sala que não é a vizinha na lista (a s9 e a Biblioteca, nos dois
   // andares). `id` junta as duas pontas; `at` = onde a geometria da sala acaba (local; dx, dz = para fora dela); `y` = o chão ali (local); a
   // ponta com `own` é a dona do corredor de ligação. O motor faz o corredor, a passagem para desenhar uma sala da outra e o caminho no mapa
-  links?: { id: string; at: Opening; y: number; own?: boolean }[];
+  // (§136.1) `dress`: a ponta dona veste o corredor de ligação, como `dressCorridor` (o Arquivo Alto: o corredor da porta alta)
+  links?: { id: string; at: Opening; y: number; own?: boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
+  // (DESIGN.md §136.1) UMA SALA VISTA DE OUTRA por uma abertura que não é passagem (a grade no chão do Arquivo Alto, por onde se vê a Balança do
+  // capítulo 1 lá embaixo): `room` = o nome da outra (sem «Sala N ·»), `box` = a caixa da abertura (local: x0, y0, z0, x1, y1, z1). O motor
+  // desenha a outra sala só quando essa caixa está à vista, como as vizinhas
+  views?: { room: string; box: [number, number, number, number, number, number] }[];
   // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
   // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
   linkedEntry?: boolean;
