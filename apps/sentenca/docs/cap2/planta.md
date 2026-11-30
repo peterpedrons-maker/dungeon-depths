@@ -1,7 +1,7 @@
-# Capítulo 2 · a planta (PROPOSTA do `cenografo` para o Pedro aprovar)
+# Capítulo 2 · a planta (do `cenografo`, APROVADA pelo Pedro)
 
-> **Nada disto está no jogo.** `src/scene/planta.json`, as salas e o motor não mudaram. A planta do capítulo 2 é desenhada e conferida por
-> `tools/planta/planta_cap2.py`, que só lê a do capítulo 1:
+> **APROVADA pelo Pedro** (DESIGN.md §126). No jogo (com `?cap2=1`) já estão as duas salas que existem, no lugar daqui, e o mapa em quatro abas com o poço dos furos; as outras salas entram quando forem feitas. A planta é desenhada e conferida por
+> `tools/planta/planta_cap2.py`, que lê a do capítulo 1 e grava `src/scene/planta_cap2.json` (só as salas do capítulo 2 que já existem):
 > - `python3 tools/planta/planta_cap2.py --checar`: as conferências e a prova do quadrado;
 > - `python3 tools/planta/planta_cap2.py docs/cap2/planta_cap2.png`: o desenho sem as faces;
 > - `python3 tools/planta/planta_cap2.py docs/cap2/planta_cap2_faces.png faces`: o desenho com as faces.
@@ -193,7 +193,7 @@ Também mede os corredores. O mais longo é o C→1, com 34 m (8 s andando, por 
 
 Uma diferença aceita: o Mirante encosta no salão no mapa, de propósito, porque é a borda dele (um espaço só).
 
-## 10. O que precisa da decisão do Pedro
+## 10. O que o Pedro decidiu: APROVOU TUDO (o salão vira o volume da s18; DESIGN.md §126)
 
 1. **A forma:** a espiral em volta do salão de pesos, ao norte do capítulo 1 (e não em volta da Biblioteca, seção 4).
 2. **Os furos entre andares no mapa:** o anel nas abas de cima (motor: `realWorld` e `drawHoles`). Sem ele, o 4 nunca aparece inteiro.

@@ -3355,4 +3355,67 @@ luz desenham as faces do dado no mapa do caderno (§73), e as salas têm de cabe
 4. só então as salas.
 
 Está no topo das regras do `CLAUDE.md` e nos quatro agentes. O capítulo 2 começou com duas salas antes da planta (O Poço de Carga e A Placa, atrás
-de `?cap2=1`); a planta dele está sendo feita agora e as duas vão para o lugar dela.
+de `?cap2=1`); a planta dele foi aprovada e as duas já estão no lugar dela (§126).
+
+## 126. A planta do capítulo 2, aprovada, no jogo
+
+O Pedro aprovou a planta do cenógrafo inteira (`docs/cap2/planta.md`, `docs/cap2/planta_cap2_faces.png`): a espiral em volta do salão de pesos ao
+norte do capítulo 1, a face 4 num quadrado exato de 32 m nos cantos do salão (s4, s14, s7, s11), as quatro abas do mapa, o Poço de Carga girado
+para o oeste e A Placa no bolsão do oeste (com o corredor de 34 m por baixo do Vestíbulo), e a porta nova, a porta alta e o elevador da
+Biblioteca. Sobre o corredor longo, o Pedro pediu: «colocar algumas coisas no meio... na primeira vez que o jogador passar, acontecer algum tipo de
+tremor, poeira, algum tipo de mini evento... bem iluminado... coisas nas paredes para o jogador ficar sempre incentivado e curioso a continuar»
+(§126.1).
+
+**O que já entrou** (tudo só com `?cap2=1`):
+- `tools/planta/planta_cap2.py` grava `src/scene/planta_cap2.json` com as salas do capítulo 2 que **já existem no jogo** (hoje o Poço de Carga e
+  A Placa); as outras entram nele quando forem feitas, cada uma com a caixa de verdade (`__mdd.footprints()`), e o quadrado é conferido de novo com
+  `__mdd.skyHoles()`. `plan.ts` junta o arquivo ao do capítulo 1. A planta do capítulo 1 (`planta.json`, `planta_cap1.py`) não muda.
+- As duas salas no lugar novo; o motor faz os corredores sozinho (Tribunal → Poço de Carga: sai para o norte e vira para o oeste; Poço de Carga →
+  A Placa: 7 m para o oeste e 23 m para o norte, a -3,9 m, por baixo do Vestíbulo). Colisão conferida: zero buracos.
+- **O mapa do caderno em quatro andares** (`realWorld` no `scene.ts`, `src/book/pages.ts`): 2º andar (de +5 m para cima), térreo (de -3,5 a +5;
+  o corte era -4 e desceu meio metro, só para A Placa sair do térreo), subsolo (de -11 a -3,5) e subsolo fundo. Só aparecem as abas que têm sala,
+  na ordem do prédio (2, T, S, S2; em inglês 2, G, B, B2). Os **índices** dos andares não mudaram (térreo 0, subsolo 1, os novos depois: fundo 2,
+  2º andar 3), porque os riscos do jogador no mapa guardam o índice; a ordem de mostrar fica em `World.tabs`. Nenhuma sala do capítulo 1 mudou
+  de aba com o corte novo (conferido nas duas abas).
+- **O poço de cada furo nas abas de cima** (`World.shafts`, `drawShaft`): o mesmo aro do furo, sem o céu dentro, em toda aba que tem sala e fica
+  acima da sala do furo; só depois de visitada a sala do furo. Assim, quando houver 2º andar, as faces 1 a 4 aparecem juntas nele.
+
+**O que fica para quando as salas existirem:** o salão de pesos vira uma sala do motor (o volume da s18, com a Balança Grande no fundo e a escada
+de serviço: a escolha mais simples para o motor, porque as portas de 12 a 16 dão nele); a porta nova, a porta alta e o elevador da Biblioteca
+entram com a s8 e a s10 (conferindo as lamparinas e o escritório do Escrivão no 3D); a conferência da C7 com o patamar mais alto da s4.
+
+### 126.1 O corredor de carga (cenógrafo, pedido do Pedro)
+
+O corredor de ligação do Poço de Carga até A Placa tem ~30 m em L (7 m para o oeste, 23,4 m para o norte, a -3,9 m) e passa por baixo do
+Vestíbulo. Pedido do Pedro: no corredor comprido, coisas no meio, bem iluminado, coisas nas paredes que deixem o jogador curioso para seguir, e na
+1ª passagem um mini evento (tremor, poeira).
+
+- **O gancho no motor** (o mínimo): uma sala pode vestir o corredor que sai da porta dela, `Room.dressCorridor(pts, y, toRoom)` (`types.ts`),
+  que devolve um `CorridorDress` (`connector.ts`): `holes` (furos no teto, o corredor parte a laje em volta), `plain` (sem a vida genérica de
+  `decorate`) e `build` (monta no kit do corredor, no mundo, antes do `bake`; o que vai para `kit.solid` vira `rects` do corredor). O `scene.ts` só
+  passa o vestido para o `buildConnector` no laço dos corredores. As luzes e as caixas do dado do corredor ficam com a sala dona (o dado e o rodízio
+  de luzes são dela), convertidas por `toRoom`. Hoje só o Poço de Carga usa (`c2descida.ts` → `src/scene/corredorCarga.ts`).
+- **O lugar** (capítulo 2: verga, ferro, água): trilhos de ferro sobre dormentes no chão, com a curva na esquina e um **carrinho tombado** no
+  canto de fora (descarrilou ali; a carga de pedras espalhada); **vigas de ferro** em I sobre pilastras de pedra lavrada a cada 3 m (o ritmo);
+  **lampiões** pendurados nas vigas (a gaiola é uma silhueta escura em volta da chama; o próximo sempre à vista) e um num braço de ferro na
+  esquina, em cima do carrinho (do começo do corredor, é ele que chama até a curva); dois **ganchos de carga** pendurados (a ponta a 1,95 m: passa-se
+  embaixo); nas paredes, um a cada vão e alternando os lados: a argola com a corrente frouxa logo na saída, os riscos da carga na altura do fardo,
+  a contagem de alguém, um **contrapeso velho** encostado (sem número nem marca, com o toco de corrente na orelha), a régua de ganchos com um rolo
+  de corda, a figura a giz de quem passou, a corrente entre duas argolas, o desenho a giz da luz do poço logo ao lado da grade, um contrapeso
+  partido com as lascas e o pedaço de trilho arrancado, e o desenho da porta perto da saída.
+- **Debaixo do Vestíbulo**: o teto foi **escorado** (dois quadros de madeira, com mãos-francesas), rachado e pingando (uma goteira com a poça);
+  a linha da umidade sobe nas paredes. Depois, a **grade no teto**: um respiro quadrado de 0,9 m que sobe 1,05 m e acaba no **fundo das lajes do
+  chão do Vestíbulo**; a luz fria do poço do Vestíbulo entra pelas **juntas** entre as lajes (não há buraco no chão do Vestíbulo: o respiro para
+  a 15 cm do chão dele, e o corredor nem é desenhado quando o jogador está lá em cima). Embaixo, o facho fraco e um pouco inclinado (a luz vem de
+  lado, do poço), a poeira fina dentro dele, a poça de luz com a sombra das barras, musgo e chão molhado onde a luz cai, e uma luz fria fraca
+  (um emissor do pool). Não é redonda e não entra em `skyHoles`: não conta entre os 21 furos.
+- **O mini evento** (uma vez só, marco `corredor1` em `progress.ts`, salvo): 3 m antes da 2ª escora (dali a grade fica 6 m à frente, o gancho
+  logo adiante e o lampião de trás). Alguma coisa pesada é **arrastada lá em cima** (`heavyDrag`): a sombra dela atravessa as juntas da grade e o
+  facho, a poça e a luz fria somem e voltam; vem o **baque** (`liftStop`, com o grave do poço); o chão **treme** de leve por 1,15 s (`ctx.shake`,
+  o passo a ~55%: ninguém para); o dado da mão estremece; o **pó cai** das juntas do teto à frente, do chapéu da escora e pela grade (um desenho
+  só, só durante o evento; o da grade pega a luz fria); os lampiões **balançam** (a luz anda com a chama: a sombra mexe na parede) e os ganchos
+  também, e tudo assenta em ~8 s. Sem texto. Fora do evento, os lampiões oscilam a chama e quase não balançam.
+- **Colisão**: tudo o que se vê no corredor é sólido (`kit.solid`); conferido com a mesma conta da `colcheck.ts` numa "sala" feita do corredor:
+  zero buracos. **Desempenho**: tudo parado num lote por material; 6 emissores (5 lampiões e a luz fria da grade) emprestados ao pool; nenhuma
+  sombra nova além das que o motor já dá às chamas.
+

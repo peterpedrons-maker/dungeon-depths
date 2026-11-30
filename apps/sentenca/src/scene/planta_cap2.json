@@ -1,0 +1,35 @@
+{
+ "_": "gerado por tools/planta/planta_cap2.py (não edite à mão)",
+ "salas": [
+  {
+   "n": "O Poço de Carga",
+   "d": "W",
+   "x": 27.4,
+   "z": 99.7,
+   "andar": "T",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Placa",
+   "d": "N",
+   "x": 12.0,
+   "z": 72.0,
+   "andar": "S",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  }
+ ]
+}

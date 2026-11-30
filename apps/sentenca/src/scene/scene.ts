@@ -2048,7 +2048,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       }
       if (Math.hypot(end[0] - ent[0], end[1] - ent[1]) < 0.05) continue;
       const pts: XZ[] = route(end, [Math.round(da.x), Math.round(da.z)], ent, [Math.round(db.x), Math.round(db.z)]);
-      const c = buildConnector(i, i + 1, pts, pa.pos.y + (a.exitDy ?? 0), a.theme ?? 'crypt');
+      // (a sala da porta pode vestir o corredor dela: o corredor de carga do Poço de Carga, DESIGN.md §126.1)
+      const dress = a.dressCorridor?.(pts, pa.pos.y + (a.exitDy ?? 0), (v) => pa.toLocal(v.clone()));
+      const c = buildConnector(i, i + 1, pts, pa.pos.y + (a.exitDy ?? 0), a.theme ?? 'crypt', { dress });
       applyShadowFlags(c.group);
       scene.add(c.group);
       connectors.push(c);
@@ -2056,11 +2058,14 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
   };
   // O MAPA DO CADERNO SAI DO 3D (DESIGN.md §73): cada sala é a caixa dela, no lugar dela; cada corredor, o caminho dele (da porta até a
-  // entrada da próxima). Deitado nas duas páginas: o norte do mundo (-z) fica para a direita e o oeste (-x) em cima. Dois andares: o térreo
-  // (com o claustro, 2,5 m acima) e o subsolo; o fosso e a escadaria aparecem nos dois.
+  // entrada da próxima). Deitado nas duas páginas: o norte do mundo (-z) fica para a direita e o oeste (-x) em cima. QUATRO andares (a planta
+  // do capítulo 2, DESIGN.md §125): o 2º andar (de +5 m para cima), o térreo (com o claustro, 2,5 m acima; o corte desce a -3,5 m para A Placa,
+  // a -3,9, sair dele), o subsolo (até -11 m) e o subsolo fundo; o fosso, a escadaria e o Poço de Carga aparecem em mais de um. Só aparecem as
+  // abas que têm sala. Os índices ficam os de antes (T 0, S 1; os novos depois: F 2, 2º 3), porque os riscos do jogador guardam o índice.
   function realWorld(): World {
-    const CUT = -4; // abaixo disto (m), o subsolo
-    const flOf = (y: number) => (y < CUT ? 1 : 0);
+    const KEYS = ['T', 'S', 'F', '2'];
+    const HIGH = [3, 0, 1, 2]; // (a ordem das abas, de cima para baixo no prédio)
+    const flOf = (y: number) => (y >= 5 ? 3 : y >= -3.5 ? 0 : y >= -11 ? 1 : 2);
     const rects = rooms.map((_, i) => {
       const b = bounds[i];
       const [ax, az] = places[i].xz(b.min.x, b.min.z);
@@ -2107,8 +2112,16 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       return { key: shortRoom(r.name), floor: fl[0], floors: fl.length > 1 ? fl : undefined, x: U(z1), y: V(x0), w: (z1 - z0) * s, h: (x1 - x0) * s, parts, holes };
     });
     const links: MapLink[] = paths.map((p) => ({ a: shortRoom(rooms[p.a].name), b: shortRoom(rooms[p.b].name), path: [], floor: flOf(p.y), pts: p.pts.map(([x, z]) => [U(z), V(x)] as [number, number]) }));
-    const two = mrooms.some((r) => r.floor === 1 || r.floors?.includes(1));
-    return { floors: two ? ['T', 'S'] : ['T'], cols: 0, rows: 0, rooms: mrooms, links, px: { pw: Math.ceil((u1 - u0) * s), ph: Math.ceil((v1 - v0) * s) } };
+    const used = new Set(mrooms.flatMap((r) => r.floors ?? [r.floor]));
+    used.add(0);
+    const tabs = HIGH.filter((f) => used.has(f));
+    // o poço de cada furo: nas abas que têm sala e ficam ACIMA do andar mais alto da sala do furo (ele sobe livre até o céu: a planta confere)
+    const shafts = mrooms.flatMap((r) => {
+      const top = Math.min(...(r.floors ?? [r.floor]).map((f) => HIGH.indexOf(f)));
+      const above = tabs.filter((f) => HIGH.indexOf(f) < top);
+      return above.length ? (r.holes ?? []).map((h) => ({ key: r.key, x: h.x, y: h.y, floors: above })) : [];
+    });
+    return { floors: KEYS.slice(0, Math.max(...tabs) + 1), tabs, shafts, cols: 0, rows: 0, rooms: mrooms, links, px: { pw: Math.ceil((u1 - u0) * s), ph: Math.ceil((v1 - v0) * s) } };
   }
   // a porta e a entrada de uma sala (nas coordenadas dela): as que ela declarou, ou as de sempre (meio do fundo, meio da frente)
   function exitOf(r: Room) {

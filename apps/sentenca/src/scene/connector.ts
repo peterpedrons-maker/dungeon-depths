@@ -84,6 +84,16 @@ export interface ConnectorOpts {
   open?: boolean[]; // por trecho: true = de outra sala (a passarela da Biblioteca): sem malha; só o chão e um parapeito dos dois lados
   openW?: number; // a largura dos trechos abertos
   see?: number[];
+  dress?: CorridorDress; // a sala da porta veste ESTE corredor (Room.dressCorridor; DESIGN.md §126.1)
+}
+// O CORREDOR VESTIDO (DESIGN.md §126.1): a sala dona de um corredor de ligação pode montar o cenário dele (o corredor de carga do Poço de Carga).
+// `holes` = furos no teto (retângulos do mundo: x0, z0, x1, z1; a grade, o respiro), `plain` = sem a vida genérica de `decorate` (os arcos, as
+// manchas, o giz sorteado: a sala põe a dela), `build` = monta no kit do corredor (coordenadas do MUNDO; antes do `bake`). O que ela der a
+// `kit.solid` vira colisão do corredor (os `rects` do jogador); as caixas do dado ficam com a sala (o dado é dela).
+export interface CorridorDress {
+  holes?: [number, number, number, number][];
+  plain?: boolean;
+  build(c: { kit: Kit; pts: XZ[]; y: number; w: number; h: number; rects: Rect[] }): void;
 }
 
 const MATS = new Map<string, { wallM: THREE.Material; ceilM: THREE.Material; floorM: THREE.Material }>(); // (um jogo de texturas por tema)
@@ -152,7 +162,36 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
     if (x1 - x0 < 0.01 || z1 - z0 < 0.01) continue;
     floors.push([x0, z0, x1, z1]);
     kit.box(x1 - x0, 0.2, z1 - z0, floorM, (x0 + x1) / 2, y - 0.1, (z0 + z1) / 2, false);
-    kit.box(x1 - x0, 0.2, z1 - z0, ceilM, (x0 + x1) / 2, y + h + 0.1, (z0 + z1) / 2, false);
+    // o teto, com os furos que a sala pediu (`dress.holes`): o retângulo do trecho em faixas ao longo dele, pulando cada furo
+    const hs = (o.dress?.holes ?? []).filter((q) => q[0] < x1 && q[2] > x0 && q[1] < z1 && q[3] > z0);
+    if (!hs.length) kit.box(x1 - x0, 0.2, z1 - z0, ceilM, (x0 + x1) / 2, y + h + 0.1, (z0 + z1) / 2, false);
+    else {
+      const along = dx !== 0; // (ao longo do x)
+      const cuts = hs.map((q) => (along ? [Math.max(x0, q[0]), Math.min(x1, q[2])] : [Math.max(z0, q[1]), Math.min(z1, q[3])])).sort((a, b) => a[0] - b[0]);
+      let from = along ? x0 : z0;
+      const end = along ? x1 : z1;
+      const piece = (a: number, b: number) => {
+        if (b - a < 0.01) return;
+        if (along) kit.box(b - a, 0.2, z1 - z0, ceilM, (a + b) / 2, y + h + 0.1, (z0 + z1) / 2, false);
+        else kit.box(x1 - x0, 0.2, b - a, ceilM, (x0 + x1) / 2, y + h + 0.1, (a + b) / 2, false);
+      };
+      hs.forEach((q, k) => {
+        const [a, b] = cuts[k];
+        piece(from, a);
+        // dos lados do furo, a laje continua (o furo é só no meio)
+        const lo = along ? z0 : x0;
+        const hi = along ? z1 : x1;
+        const qa = along ? q[1] : q[0];
+        const qb = along ? q[3] : q[2];
+        for (const [u, v] of [[lo, Math.max(lo, qa)], [Math.min(hi, qb), hi]]) {
+          if (v - u < 0.01) continue;
+          if (along) kit.box(b - a, 0.2, v - u, ceilM, (a + b) / 2, y + h + 0.1, (u + v) / 2, false);
+          else kit.box(v - u, 0.2, b - a, ceilM, (u + v) / 2, y + h + 0.1, (a + b) / 2, false);
+        }
+        from = b;
+      });
+      piece(from, end);
+    }
   }
   // as paredes: as duas bordas do caminho, afastadas meia largura (nas curvas, as bordas se encontram no canto)
   for (const side of [-1, 1]) {
@@ -200,7 +239,11 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
       }
     }
   }
-  decorate(kit, pts, y, w, h, top, from, rects, dirOf, turnAt, isOpen);
+  if (!o.dress?.plain) decorate(kit, pts, y, w, h, top, from, rects, dirOf, turnAt, isOpen);
+  if (o.dress) {
+    o.dress.build({ kit, pts, y, w, h, rects });
+    rects.push(...kit.rects); // (o que a sala deu a `kit.solid`, no mundo)
+  }
   kit.bake();
   const group = kit.group;
   group.userData.connector = true;

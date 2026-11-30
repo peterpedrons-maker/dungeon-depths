@@ -2,7 +2,8 @@
 # (2º andar, térreo, subsolo, subsolo fundo), com o trajeto, os corredores, os atalhos, a porta nova da Biblioteca, o elevador, o salão de pesos
 # e os furos (a face 4 em evidência), e confere tudo em 3D: salas que se cruzam, corredores que atravessam salas ou voltam para trás, salas que
 # encostam no mapa do caderno, o poço de cada furo livre até o céu, e o QUADRADO da face 4 (lados iguais e ângulos retos).
-# NÃO grava src/scene/planta.json (a planta do jogo continua a do capítulo 1: tools/planta/planta_cap1.py). Só lê.
+# APROVADA pelo Pedro (DESIGN.md §125). Não mexe em src/scene/planta.json (a do capítulo 1: tools/planta/planta_cap1.py); grava
+# src/scene/planta_cap2.json com as salas do capítulo 2 que já existem no jogo.
 # Uso: python3 tools/planta/planta_cap2.py saida.png [faces]      (com `faces`, os desenhos das faces 1 a 4 por cima dos furos)
 #      python3 tools/planta/planta_cap2.py --checar                (só as conferências, sem desenho)
 import sys, os, math, json
@@ -402,6 +403,16 @@ for nm, L in COR_LEN:
 print('── as duas salas que já existem (o que muda) ──')
 for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta no fundo (como hoje); caixa %s' % (nm, rr.d, rr.ox, rr.oy, tuple(round(v, 1) for v in rr.rect())))
+
+# ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo
+# (as que têm `room`, a Room de verdade); as outras entram aqui quando forem feitas. plan.ts junta este arquivo ao do capítulo 1 com ?cap2=1. ──
+JS2 = os.path.join(HERE, '..', '..', 'src', 'scene', 'planta_cap2.json')
+with open(JS2, 'w') as fh:
+    json.dump({'_': 'gerado por tools/planta/planta_cap2.py (não edite à mão)',
+               'salas': [{'n': S[i]['n'], 'd': r.room.d, 'x': round(r.room.ox, 3), 'z': round(r.room.oy, 3), 'andar': tab_of(r.yin),
+                          'saida': [r.room.exit_side, r.room.exit_off], 'entrada': [r.room.ent_side, r.room.ent_off]}
+                         for i, r in sorted(C2.items()) if getattr(r, 'room', None) is not None]},
+              fh, ensure_ascii=False, indent=1)
 
 if ONLY_CHECK or not OUT:
     sys.exit(0)

@@ -9,7 +9,7 @@ import { roomTitle } from '../story/roomnames';
 // o que o caderno escreve por conta própria (títulos, índice) e a letra DELA nas páginas vazias, nos três idiomas (src/i18n.ts). As páginas são
 // estreitas (16 letras por linha): as traduções foram medidas para caber
 // os andares do mapa: térreo (T) e subsolo (S); em inglês G(round) e B(asement), em espanhol B(aja) e S(ótano)
-const FLOORS: Record<string, ReturnType<typeof T>> = { T: T('T', 'G', 'B'), S: T('S', 'B', 'S') };
+const FLOORS: Record<string, ReturnType<typeof T>> = { T: T('T', 'G', 'B'), S: T('S', 'B', 'S'), F: T('S2', 'B2', 'S2'), '2': T('2', '2', '2') };
 const floorLabel = (k: string) => (FLOORS[k] ? tx(FLOORS[k]) : k);
 
 const P = {
@@ -1076,6 +1076,18 @@ function drawHoles(ctx: CanvasRenderingContext2D, r: MapRoom, ox: number, oy: nu
   }
 }
 
+// O POÇO DE UM FURO num andar de cima (DESIGN.md §125): o mesmo aro do furo, sem o céu dentro (o furo é de uma sala mais embaixo; por ali só
+// passa o poço dele, até o céu). É o que deixa as faces inteiras na aba de cima: no 2º andar, as quatro juntas.
+function drawShaft(ctx: CanvasRenderingContext2D, fx: number, fy: number) {
+  const x = Math.round(fx);
+  const y = Math.round(fy);
+  ctx.fillStyle = INK;
+  ctx.fillRect(x - 1, y - 2, 3, 1);
+  ctx.fillRect(x - 1, y + 2, 3, 1);
+  ctx.fillRect(x - 2, y - 1, 1, 3);
+  ctx.fillRect(x + 2, y - 1, 1, 3);
+}
+
 // "AQUI" (pedido do Pedro): escrito em vermelho FORA da sala, num pedaço vazio do papel, com uma seta CURVA até ela (a seta reta é palavra
 // da língua da Casa: INTERFACE.md §6), e PISCANDO devagar (o vermelho é também uma caneta do jogador: o que pisca é do caderno, não dele).
 // Nada por cima da sala, nem do furo de luz. O lugar: o mais perto da sala onde a palavra fica só em papel (não cobre sala, corredor nem a dobra
@@ -1226,10 +1238,12 @@ function buildMap(view: View, d: DiaryState, lay: Layout): { cvs: HTMLCanvasElem
   const { ox, oy } = mapOrigin();
   regs.push({ x: MAP_AREA.x, y: MAP_AREA.y, w: MAP_AREA.w, h: MAP_AREA.h, id: 'map' });
 
-  // abas dos andares (a chave é 'T'/'S', térreo e subsolo; só o rótulo muda com o idioma)
-  w.floors.forEach((key, i) => {
+  // abas dos andares (a chave é 'T'/'S'/'F'/'2': térreo, subsolo, subsolo fundo, 2º andar; só o rótulo muda com o idioma), na ordem do prédio
+  // (`tabs`: de cima para baixo), cada uma com o índice dela de sempre
+  (w.tabs ?? w.floors.map((_, i) => i)).forEach((i, slot) => {
+    const key = w.floors[i];
     const label = floorLabel(key);
-    const bx = 14 + i * 22;
+    const bx = 14 + slot * 22;
     const on = i === fl;
     if (on) {
       cx.fillStyle = HILITE;
@@ -1290,6 +1304,7 @@ function buildMap(view: View, d: DiaryState, lay: Layout): { cvs: HTMLCanvasElem
     }
   }
   for (const r of roomsHere) if (visited(r.key)) drawRoom(cx, r, ox, oy, !!d.here && named(r.key, [d.here]), !!w.px);
+  for (const sh of w.shafts ?? []) if (sh.floors.includes(fl) && visited(sh.key)) drawShaft(cx, ox + sh.x, oy + sh.y);
   // OS TÍTULOS DOS AUTOS já lidos (HISTORIA.md, parte D): o glifo pequeno no meio da sala, em sépia, sem legenda nenhuma
   for (const r of roomsHere) {
     if (!visited(r.key) || !named(r.key, d.autos ?? [])) continue;

@@ -4,6 +4,7 @@ import type { Text } from '../i18n';
 import type { Emitter, Opening } from './kit';
 import type { Inscription } from './inscription';
 import type { Flag } from '../story/progress';
+import type { CorridorDress, XZ } from './connector';
 
 // tipo de piso sob os pés (muda o som dos passos). Degrau não é piso: o motor percebe sozinho quando o passo subiu ou desceu.
 export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet'; // ('wet' = pedra molhada, o chão úmido do capítulo 2)
@@ -188,6 +189,9 @@ export interface Room {
   onDieRest?(): void;
   exitReached?(): boolean; // só a última sala: fim da demonstração
   passage?: PassageRig; // (a sala de passagem entre capítulos: o Poço de Carga)
+  // O CORREDOR VESTIDO (DESIGN.md §126.1): a sala veste o corredor de ligação que sai da porta dela (`pts` e `y` do MUNDO; `toRoom` leva um
+  // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.
+  dressCorridor?(pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3): CorridorDress | undefined;
   reset(): void;
   // salvamento: deixar a sala como resolvida (ao carregar um jogo salvo, as salas de trás voltam abertas) e saber se ela está resolvida
   skip?(): void;

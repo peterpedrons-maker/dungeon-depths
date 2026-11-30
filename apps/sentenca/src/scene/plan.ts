@@ -1,7 +1,8 @@
 // A PLANTA DO MUNDO (DESIGN.md §73): onde fica cada sala e de que parede saem a porta e a entrada dela. Os números estão em `planta.json`,
-// gravado pela ferramenta `tools/planta/planta_cap1.py` (não edite o JSON à mão). As salas perguntam aqui onde pôr a porta (`planDoors`); o
+// gravado pela ferramenta `tools/planta/planta_cap1.py`, e o capítulo 2 em `planta_cap2.json`, por `planta_cap2.py` (não edite os JSON à mão). As salas perguntam aqui onde pôr a porta (`planDoors`); o
 // motor, onde pôr a sala (`planPlace`).
 import PLANTA from './planta.json';
+import PLANTA2 from './planta_cap2.json';
 import type { DoorSide, EntrySide } from './kit';
 
 const Q = new URLSearchParams(location.search);
@@ -19,7 +20,8 @@ interface Entry {
   saida: (string | number)[];
   entrada: (string | number)[];
 }
-const SALAS = (PLANTA as { salas: Entry[] }).salas;
+// (o capítulo 2 só com ?cap2=1: a planta dele foi aprovada pelo Pedro, DESIGN.md §125, mas as salas ainda estão em construção)
+const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : [])];
 // PONTES: caminhos especiais entre duas salas, que passam por dentro de uma terceira (a Escadaria sai na passarela alta da Biblioteca e uma
 // ponte leva às salas do claustro). `via` = pontos do caminho depois da porta (plano); `aberto` = trechos [i, i+1] que são de outra sala (a
 // passarela: sem paredes, com parapeito); `ver` = as salas que ficam desenhadas enquanto o jogador está no caminho; `largura` do trecho aberto.

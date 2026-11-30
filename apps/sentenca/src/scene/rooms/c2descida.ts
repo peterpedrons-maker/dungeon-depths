@@ -25,6 +25,7 @@ import { drip, floorPlane, masonry, reliefMat, ST } from '../arch';
 import { wedge } from './shell';
 import { Batch, chainGeometry, perMeter, pesoMats, ringBolt, seep, tideLine, wetPatch } from '../peso';
 import { makeHangingChains } from '../chains';
+import { cargoCorridor } from '../corredorCarga';
 import { fxClock, fxDim } from '../fx';
 import type { PassageRig, Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -779,8 +780,15 @@ export function buildC2Descida(ctx: Ctx): Room {
     },
   };
 
+  // O CORREDOR DE CARGA (DESIGN.md §126.1): o corredor de ligação até A Placa é vestido por esta sala (o motor chama `dressCorridor` com o
+  // caminho); as luzes e as caixas do dado dele ficam aqui
+  const roomBoxes: Box[] = [...boxes, ...kit.boxes, ...chains.boxes]; // (as das correntes andam com elas: o dado bate nelas, §124)
+  const carga = cargoCorridor(ctx, { emitters: kit.emitters, boxes: roomBoxes });
+  upd.push((dt, t) => carga.update(dt, t));
+
   return {
     passage: rig,
+    dressCorridor: carga.dress,
     get chapter() {
       return chapterNow();
     },
@@ -800,7 +808,7 @@ export function buildC2Descida(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#07090a', near: 7, far: 26 },
     ambient: { color: 0x56706c, intensity: 0.86 },
-    boxes: [...boxes, ...kit.boxes, ...chains.boxes], // (as das correntes andam com elas: o dado bate nelas, §124)
+    boxes: roomBoxes,
     ambience: { quiet: true, size: (_x, _z, f) => 0.62 + 0.25 * Math.min(1, f / TOP), drips: [{ x: 0.9, y: SUMP.water, z: -3.0 }, { x: 3.0, y: 0, z: -4.4 }] },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects];
