@@ -358,6 +358,45 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 - **A pergunta q13 (PENA)** no corredor depois da s14: as opções «pena · peso · crime · pedra» ficam (en penalty · weight · crime · stone; es pena ·
   peso · crimen · piedra). "Peso" é o erro dela, e agora a anotação dela em PENA está no caderno (`HER_NOTES`), como o item 14 decidiu.
 
+### A Balança que Fala (s15; no jogo, `rooms/c2cestos.ts`, narrador 30/11)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | A Balança que Fala | The Scale that Speaks | La Balanza que Habla |
+| legenda | Iguais por fora. | Alike on the outside. | Iguales por fuera. |
+| título dos autos | DIZER (`dizer`; bate; lê no cap. 3) | | |
+| erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
+
+- **O nome fica.** Os cestos não se abrem; quem diz o peso é a balança, pelas frases. Ela pôs a fala na máquina, como pôs a escrita na Casa (A Casa
+  Escreve). Faz par com «A Balança Acesa». **Em inglês, «The Scale that Speaks»** (era «The Speaking Scale», placeholder): "The Talking Scale" lê a
+  balança de banheiro que fala o peso; a frase relativa segue a dela, como "What the House Confirms".
+- **A legenda** era «Os cestos estão fechados.» (placeholder): descrevia a tela e esbarrava no cesto aberto do segredo, no canto. Agora constata o que
+  a galeria mostra (quatro cestos idênticos) e deixa a dúvida no "por fora", sem dizer vazio nem a conta; o IGUAL do capítulo no ouvido, e a leitura
+  "pesam igual" a balança desmente no 1º erro. **Força 1** (registrada em `HISTORIA.md` E3): aparece com o Escrivão na borda, e relida depois da nota
+  ("o mesmo manto com outra pessoa dentro", E1) ganha outro sentido; antes dela, fala de cestos.
+- **O título dos autos fica DIZER.** Bate: ela ouviu a balança falar; os autos registram o que se diz, e aqui o peso só existe dito. Avistado agora,
+  lê-se no cap. 3 (a figura já está na estela dos Banhos Secos, «CONTÁVEIS DIZER CONFIRMADO»). No mapa do caderno, ao lado do ESCREVER da s16 (que o
+  Escrivão escreve nesta sala): o dito e o escrito. VAZIO e DENTRO entregariam o puzzle; LER é o tique do Escrivão («VOCÊ LER ?») e puxaria o olho
+  para ele. Não ajuda no puzzle. Força 0.
+- **Sem pensamento**, também na contradição do cesto vazio. Uma frase ali ("E se não tiver nada dentro?") seria a resposta; uma mais vaga só repetiria
+  a legenda. A contradição (as frases não fecham) e o soquete que pisca já falam. Se os testes mostrarem gente presa no vazio, a ajuda é de cena, não
+  de texto: um cesto aberto e vazio largado no chão, perto da moldura **[cenógrafo + enigmista]**.
+- **Sem pensamento no Escrivão** (E3, sem fala; o "O giz ainda solta pó." do §6 fica de fora: o pó se vê).
+- **As frases ficam** (os glifos e a prova são do enigmista; conferidas contra o LINGUA.md): «CRIME IGUAL TRÊS PEQUENO CONFIRMADO» (5), «UM IGUAL QUATRO E
+  PEQUENO CONFIRMADO» (6), «DOIS E TRÊS IGUAL GRANDE CONFIRMADO» (6), «UM E TRÊS IGUAL DOIS CONFIRMADO» (6, na lisa); todas as palavras lidas antes,
+  nenhuma desconhecida. O número antes da coisa é quantidade (TRÊS PEQUENO), sozinho é nome (IGUAL DOIS): a s15 é onde os dois lados se encontram,
+  como o LINGUA.md prevê. PEQUENO e GRANDE sozinhos depois de E ou IGUAL são "um pequeno", "um grande"; a laje do segredo tem o único PEQUENO à vista,
+  e a leitura "a pequena da laje" (a qualidade que nomeia) dá a mesma conta. «ACENDER DOIS» sem marca na tábua da porta é o orçamento com os
+  soquetes, como «ACENDER TRÊS BRASA» na porta da s7; a frase da porta é a de baixo, e termina em CONFIRMADO.
+- **«PENA IGUAL CRIME CONFIRMADO» na porta não estraga a s18; prepara.** É a forma das sentenças antigas (C: "as mesmas linhas terminam em
+  CONFIRMADO"), já avistada nas tábuas da s10, e aqui o jogador a cumpre com as mãos: põe a pena igual ao crime e a Casa confirma. A s17 e a s18
+  repetem a porta; no altar da s18, a mesma frase com BOATO, a dele. A virada continua sendo uma comparação que o jogador faz (C), e fica mais nítida
+  com três portas iguais antes. Nenhuma das frases dos cestos diz a linha 2 inteira.
+- **As frases da s17 e da s18** (a ficha nova, §142.2) também passam: todas as palavras lidas antes, uma desconhecida no máximo (nenhuma). Duas
+  observações, sem mudança: «UM E TRÊS IGUAL TRÊS PEQUENO BOATO» tem 7 símbolos (o mesmo excesso aceito na Lacuna) e põe o TRÊS nome e o TRÊS
+  quantidade na mesma frase, que é a lição da s15 cobrada; «UM E DOIS IGUAL UM CONFIRMADO» lê bem porque o UM do fim está sozinho (nome). Na s18,
+  «QUATRO IGUAL QUATRO PEQUENO BOATO», o boato de que o nome é o peso, e as outras "X IGUAL Y BOATO" treinam, na mesma sala, a forma da linha 2:
+  quando o altar disser «PENA IGUAL CRIME BOATO», ele já sabe que um boato pode ser verdade (B9) e não sabe qual.
+
 ---
 
 ## 4. Os achados das palavras novas (e o léxico)
@@ -410,8 +449,9 @@ pedra; ele empurra; a pedra desce; por dentro, a giz, no tampo do altar:
 |---|---|---|
 | 2 · a medida | `pena igual crime boato` | quando a pedra desce, como a linha 1 (`showAccusation`) |
 
-Todas as palavras já se leem aqui (PENA s11, IGUAL cap. 1, CRIME s10, BOATO cap. 1). O jogador viu a mesma frase com CONFIRMADO duas vezes
-(as tábuas da s10 e, se for o caso, o mural da s11).
+Todas as palavras já se leem aqui (PENA s11, IGUAL cap. 1, CRIME s10, BOATO cap. 1). O jogador viu a mesma frase com CONFIRMADO antes
+(as tábuas da s10, avistada; o mural da s11 só com os rótulos) e a leu inteira nas portas da s15, da s17 e da própria s18, onde ele mesmo a cumpre
+na balança (narrador, 30/11: isso prepara a virada em vez de estragá-la; ver «A Balança que Fala», §3).
 
 **O dado, na pedra aberta:** repete **as mesmas palavras** do Tribunal (o Eco é repetir; o jogador ouve o ritual se repetindo):
 ```ts

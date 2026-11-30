@@ -365,7 +365,7 @@ folha da chave do Museu (cap. 2); a chave no cinto fica.
 | 1 (11) | escritório da Biblioteca (existe) | escreve de costas, como a p14; a lamparina apaga | | 0 (desorienta) |
 | 1 (15) | Galeria (existe) | sentado, escreve; some; deixa uma marca de giz fresca: o 5º risco de um grupo de cinco | | 1 |
 | 2 (9) | 2º andar da Biblioteca | **de perto**; escreve a premissa e dá o giz | `eu escrever sentenca` · `voce ler sentenca perg` · `eu esperar voce` | 0 (promessa de reencontro) |
-| 2 (15) | um salão de pesos, do alto | escreve um título a giz em cima de uma porta à frente e vai | | 1 |
+| 2 (15) | um salão de pesos, do alto (A Balança que Fala, na borda alta) | escreve um título a giz (ESCREVER) em cima de uma porta à frente e vai; a legenda da sala, ao mesmo tempo, é «Iguais por fora.» (dos cestos; relida depois da nota, do manto) | | 1 |
 | 3 (5) | a galeria longa de eco | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco | | 1 |
 | 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
 | 4 (12) | o Arquivo na rocha | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; a chave à vista; o dado olha muito tempo e fica quieto quando ele vai | | 3 |
