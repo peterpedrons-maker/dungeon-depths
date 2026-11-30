@@ -4075,6 +4075,85 @@ tentativas; quem lê, 1).
   - o subtítulo provisório «Cada ponte tem o seu peso.» (nos três idiomas);
   - o título dos autos.
 
+### 133.1 As Pontes Levadiças: a arte e a leitura (cenógrafo)
+
+Só aparência, leitura, colisão e o desenho por quadro. Não mudaram: o bloco `SALA` (alturas, lances de 2 m, degraus de 0,2 m, pontes, massas,
+cordas, cestos, polias, nicho, placa), as caixas de mira dos cestos, `floorAt`, o `groundY`, a queda no poço, a mira de Fogo nas cordas, os tempos
+nem a regra da roda. Depois da mudança, `verify_c2_levadicas` e os outros verificadores passaram; `verify_colisao --sala 33` deu zero buracos,
+também com `--resolvidas`; a sala foi resolvida no navegador (os nove passos, a porta abre) e o erro conferido (rx queimada: a X cai quando o dado
+sai; depois, cair no poço X: o escuro, a volta à entrada, a rx de volta na corda).
+
+**O lugar.** É a casa das pontes: a Casa ergue e baixa as travessias de um andar a outro pela corrente, e cada poço tem a sua máquina em cima.
+- **A verga:** uma viga de pedra lavrada atravessa a sala em cima de cada poço, a 8,9 m, sobre mísulas (as rodas X e Y e a polia da Z pendem
+  dela), e uma no canto da entrada, onde ficam as polias do nicho. A do poço Y rachou e levou o estribo. Os garfos das rodas ficaram chapas
+  largas com travessas. Tudo acima da corrente da Z (8,7 m) e de onde o Fogo chega de uma ilha (~8,4 m); as mísulas têm caixa.
+- **As beiras:** nos dois lados de cada poço, uma faixa de pedra lavrada mais clara no chão (35 cm) e o lábio que sai 6 cm na parede do poço (só
+  fora do caminho da laje, |x| > 1,45). De longe, cada fosso é uma faixa escura entre duas linhas claras.
+- **O fundo:** embaixo de cada uma das três pedras penduradas, a laje do fundo rachada em estrela e lascada (as três iguais: nada diz qual corda);
+  a água do capítulo (chão encharcado, duas poças embaixo das gotas do som, a linha da umidade no pé das paredes, três escorridos do teto).
+- **Quem passou:** a vela e a contagem riscada no canto da entrada à esquerda (`traces`); o chão gasto da entrada à ponte X, em cada ilha do pé
+  da ponte ao pé da escada e do alto dela à ponte seguinte, e no patamar até a placa.
+- **A corda** passou a ser o cânhamo cinza-palha da Balança Acesa (a de antes caía no vermelho da paleta).
+
+**A luz** (onze tochas viraram seis tochas e seis lampiões, cada um com motivo):
+- **Um lampião em cima de cada poço**, na parede da esquerda, 1,3 m acima da beira: da entrada, três pontos de luz que sobem em fila, um por
+  travessia. As tochas das ilhas ficaram na parede da direita, entre as rodas; nenhuma tocha sobre um poço.
+- **A porta, lá no alto:** as duas tochas do patamar saíram das paredes dos lados e ficaram na parede da porta, uma de cada lado do arco (a 2 m
+  da frase). Da entrada, a porta é o arco escuro entre as duas chamas, no fim da escadaria.
+- **O fundo do poço Y:** dois lampiões embaixo da beira da ilha 1, um de cada lado, virados para o fundo. Do alto da ilha 1 eles não se veem,
+  mas acendem a face das pedras penduradas virada para quem olha de cima. Na parede de lá, a luz batia nas costas da ry e ela continuava escura.
+  A ry e a ry2 recebem a mesma luz: nenhuma das duas é «a certa» pela luz.
+- **A pedra aferida tem um fundo de luz própria, fraco** (`PALE.emissive`): vistas de cima, na sombra do braço, as pedras sumiam no preto. Vale
+  para todas as peças claras, para nenhuma pedra ler mais que a outra.
+
+**De quem é cada braço:**
+- **O da ry é da ponte:** uma cinta de ferro claro abraça a laje no meio (a face da orelha, o fundo e a face do braço) e continua para fora como o
+  braço, com a mão-francesa por baixo (até o meio do braço) e o olhal na ponta. É o ferro das cintas da laje, em cima da pedra clara.
+- **Os da rx e da ry2 são do cesto:** o ferro escuro das varas do cesto, com a vara do aro mais grossa ali e o esquadro que desce do aro até a
+  ponta do braço: cesto e braço são uma peça só.
+
+**A corrente da Z, a pista da volta:**
+- os elos são maiores (21 cm) e o ferro um pouco mais claro;
+- ela corre embaixo da **viga-guia**, uma viga longa no teto, em z, de cima do poço Z até a viga da entrada (uma linha no teto que leva de volta);
+- passa por cima de cinco **roletes** pendurados na viga-guia, que giram com ela;
+- o caminho e o comprimento são os mesmos.
+
+**O nicho do cesto Z (um lugar, não um buraco):**
+- as duas paredes do poço do contrapeso, forradas de pedra lavrada até 3,2 m, com uma cornija de duas fiadas em cima;
+- os trilhos de ferro do cesto, chumbados na parede leste;
+- a cantoneira de ferro na beira da mureta;
+- na frente, uma laje lavrada mais clara e gasta, onde se para para pôr o dado;
+- em cima, o lampião, no fim da corrente: quem se vira na entrada, ou olha para trás de uma ilha, vê a corrente descer até uma luz.
+
+  Nada fica entre a entrada e o cesto.
+
+**O subtítulo:** «A porta, lá no alto.» (a alternativa do narrador). Da entrada, a 1ª travessia lê como fosso, e as rodas X e Y e os três
+lampiões em fila sugerem as outras duas. Mas os poços Y e Z ficam escondidos atrás do alto de cada ilha, e a polia da Z fica de lado para quem
+entra. Por isso «Três fossos até a porta.» não se lê ali.
+
+**O desenho por quadro:** tudo o que é parado vai para o lote da sala (`Batch`) e para o `kit.bake` (que a sala não chamava: agora as tochas têm
+fumaça e as sombras de contato se juntam). Os lampiões são três desenhos cada (a gaiola, o vidro, a chama), e os roletes um cada. Nos quadros
+inteiros, no PC: na entrada, de 240 para 276 desenhos; no alto da ilha 1, de 220 para 241; no patamar olhando de volta, de 337 para 383. Os
+triângulos caíram (de 81,9 mil para 73,7 mil na entrada).
+
+**O que fica para decidir:**
+- **[enigmista] O Fogo na ry, arremessado, quase não pega no navegador.** O braço fica em cima da corda: de cima, o dado bate no braço (ou na beira
+  da laje) antes de entrar na janela da queima (`ropeHit`: a menos de 24 cm da corda e abaixo de `top + 0,1`). Com o arquivo de antes da arte,
+  27 arremessos de nove lugares da ilha 1 e da ilha 2, mirando três alturas da corda, não queimaram nenhuma vez; com a arte final, também
+  nenhuma (numa versão intermediária, com a mão-francesa até a ponta do braço, duas).
+
+  A prova no navegador usou o gancho `__levadicas.burn('ry')` nesse passo. O verificador modela o arco com as peças como caixas e acha
+  caminho; o jogo, não.
+
+  Ideias (regra, não arte):
+  - o dado que toca o braço queimar a corda;
+  - a janela de altura chegar até o braço;
+  - o braço ficar fora da colisão do dado.
+- **[enigmista] A s9 (`c2elevador.ts`) confere a queda mesmo com o jogador na s8** (salas vizinhas também rodam `update`). Com os pés da s8
+  abaixo do `standY` dela, ela chama `ctx.blackout` e a s8 fica no escuro o tempo todo (`__mdd.darkLevel()` = 1). As capturas da arte foram
+  feitas desligando a queda da s9 só no navegador do teste. A s8 só confere a queda dentro da caixa dela (`floorAt` devolve «fora»).
+- Do alto da ilha 1, a ry é uma pedra de 30 cm a 6 m, ao lado da laje clara: ficou legível, mas pequena.
+
 ## 134. A sala 9 do capítulo 2: A Volta à Biblioteca, o elevador; e o segredo da p21 na Balança Acesa (`?cap2=1`)
 
 **A sala** (`src/scene/rooms/c2elevador.ts`; ficha s9 da 3ª rodada em `docs/cap2/puzzles.md`; nível 6; `tools/verify_c2_elevador.mjs`; a solução no

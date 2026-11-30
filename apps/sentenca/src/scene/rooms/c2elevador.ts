@@ -607,7 +607,10 @@ export function buildC2Elevador(ctx: Ctx): Room {
     const feet = ctx.feetY();
     if (!solved && feet > TO.y - 0.1 && (inR(TOPO_MAIN, p.x, p.z) || inR(TOPO_FAIXA, p.x, p.z) || inGaiola(p.x, p.z, feet))) solved = true;
     // ── CAIR (mais de 1,2 m abaixo de onde estava de pé, fora da gaiola que desce): o escuro e a volta à entrada ──
-    if (!falling) {
+    // (só com o jogador DENTRO da sala: as salas vizinhas também rodam o `update`, e quem anda na s8, mais baixa, caía no escuro em laço)
+    const inside = p.x >= X0 - 0.05 && p.x <= X1 + 0.05 && p.z >= Z0 - 0.05 && p.z <= Z1 + 0.05;
+    if (!inside) standY = feet;
+    else if (!falling) {
       const f = floorAt(p.x, p.z, feet);
       if (Math.abs(feet - f.h) < 0.05) standY = feet;
       if (feet < standY - 1.2 || (f.k === 'cesto' && feet < f.h + 0.15)) {
