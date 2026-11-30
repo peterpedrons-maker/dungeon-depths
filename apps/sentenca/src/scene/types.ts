@@ -124,6 +124,7 @@ export interface Ctx {
   };
   chalk: {
     dotsOn(surface: THREE.Object3D): ChalkDot[];
+    clear(surface: THREE.Object3D): number; // (DESIGN.md §139) a Casa apaga o giz desta superfície (devolve quantos pontinhos saíram)
     readonly revision: number; // muda sempre que o desenho muda
   };
 }

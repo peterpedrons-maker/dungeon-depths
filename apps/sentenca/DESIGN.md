@@ -4885,3 +4885,81 @@ cada isca é um hábito: a barra 3-4 (encher a coluna), a pedra do 5 (fazer o po
    luzes reais** e iluminavam o Arquivo através da parede. Depois: a s9 sai das ativas e as luzes ficam com o Arquivo, a Biblioteca e a Balança. A
    s9 volta a ser ativa pela Biblioteca (a passagem), e da s9 o Arquivo não se vê (a porta alta fica a 21 m do vão alto, na mesma parede).
    (Custo do `update` da s9: desprezível, ~0,02 ms.)
+
+## 139. A sala 12 do capítulo 2: A Lacuna, o giz escreve o nome (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2lacuna.ts`; ficha s12 em `docs/cap2/puzzles.md`, 3ª rodada; nível 7; `tools/verify_c2_lacuna.mjs`, reescrito: ele
+LÊ o bloco `SALA` da sala e USA o mesmo leitor de giz do jogo; a solução no `PUZZLES.md`, Sala 37). A 1ª ordem que o jogador completa:
+«PEGAR PEDRA ▢ E PEDRA ▢ CONFIRMADO». O giz escreve nas casas; o Fogo acende a frase; acesa, a Casa faz o que ela diz: em cada casa, se o glifo
+nomeia **exatamente uma** pedra da balança, o gancho em cima dela a ergue (ela deixa de pesar). A balança é a da s7 (`pesoRoberval.ts`, travada).
+Solução: escrever TRÊS e CINCO (os dois GRANDES, pelo nome), acender, queimar a corda da pequena da direita, o dado de Peso na direita.
+
+- **Onde fica:** S[112] em `planta_cap2.py`, agora uma `Room` de verdade (`Room(112, 'N', 43.5, -6)`): o retângulo da planta aprovada, sem mudar
+  nada (37–50 × -24–-4, 13 × 20 m), girada para o norte. A entrada na parede sul, no ALTO (+7,3: o corredor do terraço do Mirante, §137, chega
+  em L); a porta no fundo (norte), no chão (+2), para a s13. A espiral desce dentro da sala, como o cenógrafo previu: a **galeria** da entrada
+  (3,6 m de fundo, com parapeito) e a **escada** da parede leste (30 degraus de 18 cm, 30°). No jogo, y = 0 é o chão do puzzle e a entrada fica em
+  `entranceY` 5,3. O teto a +11,5. Sem furo. `--checar` limpo; o quadrado da face 4 segue exato; as duas imagens da planta foram refeitas.
+- **A 3ª rodada da ficha (o que mudou para caber no motor e se ler):**
+  - **Os nomes das GRANDES passaram a TRÊS e CINCO** (a ficha tinha UM e QUATRO). GRANDE é o glifo QUATRO com as duas laterais, e PEQUENO é o UM com
+    elas: com as GRANDES chamadas UM e QUATRO, quem escrevesse GRANDE ou PEQUENO e esquecesse as laterais ergueria uma GRANDE por acaso. Agora quem
+    esquece a moldura ergue uma PEQUENA com aquele nome talhado: vê o que escreveu, e ninguém acerta sem ler.
+  - **A corda da direita não tem mais frase** («ACENDER UM» saiu): com a regra do número depois da coisa, ela leria «acender o UM», e há uma
+    pedra chamada UM. A pequena da corda não tem nome (não é das pedras da ordem).
+  - **A Casa ergue por GANCHOS** (o pórtico de ferro em cima da balança; um gancho parado 30 cm acima de cada olhal, com o prato no alto do curso
+    ainda sobram 10 cm): nada flutua (§1.4, item 6) e a pedra no prato pesa à vista (o gancho não a toca).
+  - **O erro de GRANDE mostra o porquê sem pesar:** os ganchos das pedras que respondem à palavra estremecem (dois para GRANDE, três para PEQUENO) e
+    o giz daquela casa some num pó. Um nome que ninguém tem, ou um glifo com linhas, só some.
+  - **A demonstração** (nova, no alto da escada): «PEGAR PEDRA [PEQUENO] CONFIRMADO», o PEQUENO a giz velho de alguém, e uma pedra pequena sem nome
+    sozinha num pedestal. Acesa, a Casa a ergue: ensina o «escrever e acender» e a palavra que vale quando há uma só; embaixo, com duas GRANDES e
+    três PEQUENAS, o mesmo PEQUENO é recusado (a torção). Ela não ensina o nome: isso é o puzzle.
+  - **Mudar o giz de uma casa com a frase acesa apaga a frase** e devolve as pedras ao prato: a ordem é o que está escrito. Acender de novo relê
+    tudo. Resolvida, a ordem de baixo fica.
+  - **A frase inteira é o alvo do Fogo** (a gramática do capítulo 1, `fire.ts`): encostar em qualquer parte dela, ou pousar o dado na cuba do
+    soquete, a acende; a luz corre parte por parte (as palavras talhadas são frases acendíveis, `burnline.ts`) e lê cada casa quando chega nela. A
+    escrita espera a cena do dado queimando terminar.
+  - **As casas são ardósias** (pedra polida escura, 56 cm: 1,7 vezes uma palavra talhada): o giz branco se lê nelas de longe; aceita, a casa doura
+    por baixo do giz, que continua legível.
+- **A Casa lê o giz** (`src/scene/gizLer.js`, JavaScript puro, com os tipos em `gizLer.d.ts`: o jogo e o verificador usam o mesmo arquivo): os
+  pontinhos de giz da casa, na ordem em que o motor os pôs, viram peças (seguidos no mesmo risco, a menos de 4,5 cm, ou encostados, a menos de
+  3 cm); cada peça é um ponto, uma lateral de pé (com os pontos que encostaram nela separados) ou um risco; com qualquer risco não é nome; os
+  pontos vão para a grade 3×3 pelo desenho deles mesmos (do tamanho que a mão escreveu) e, se não der palavra, pela casa inteira; com as duas
+  laterais, pela grade delas, e os pontos têm de ficar por dentro, com folga (os pontos do verbo ABRIR ficam NAS linhas dele). O conjunto é
+  procurado no léxico (os glifos só de pontos, com ou sem as laterais). DOIS e TRÊS na outra diagonal valem o mesmo.
+- **O motor** (edições pontuais): `ctx.chalk.clear(superfície)` (`types.ts`, `scene.ts`, `Chalk.clearOn` em `chalk.ts`): a Casa apaga o giz de uma
+  superfície só (o boato da casa; o escuro do erro).
+- **O fim da demonstração** passou para a porta da Lacuna (a última sala da lista: `exitReached`, pela porta do fundo, depois de a Casa aceitar).
+
+**A prova** (`verify_c2_lacuna.mjs`, OK): uma resposta entre 420 (14 escritas possíveis em cada casa, a corda, o lado do dado; 64 estados
+diferentes na balança); sem a corda, sem o dado ou com o dado na esquerda, nenhuma; sem a regra do «uma só», 16; os hábitos fecham (o número como
+peso: contradição; DOIS e DOIS: sobe uma PEQUENA; GRANDE/PEQUENO: os ganchos estremecem; sem as laterais: sobe uma PEQUENA com o nome); todo erro
+pende (63 de 63 para a esquerda). **A leitura do giz** com a mão simulada como o motor risca (de 2 a 4 cm entre pontinhos, conforme a pressa; um
+toque, um rabisco ou uma bolinha por ponto; tremida, pequena, num canto; metade espelhada), 1500 vezes cada: TRÊS e CINCO certos em 99,4% a 100%,
+UM, DOIS e QUATRO em 100%, nenhum lido como o nome de outra pedra; 12 glifos com linhas ou moldura de coisa, 400 vezes cada: nenhum vira palavra.
+**A geometria** (o arremesso do motor, a ajuda de mira, passos de 1/120 s, o quique nas caixas): a corda queima de 168 lugares na frente da
+balança e do lugar de leitura; a frase acende de toda a faixa atrás da balança (de onde se escreve; da frente, a 5 m, o arco baixo bate na
+cartela e nas pedras: acende-se de perto); os nomes (8 px no celular) e a frase (8,7 px) se leem do lugar de leitura, e a linha do olho até a
+frase passa por cima das pedras paradas e por baixo das erguidas; do parapeito da galeria se vê o puzzle inteiro de cima. **O custo:** ao acaso
+~32 tentativas de ~27 s (~15 min, cada uma com o escuro e o giz apagado); usando o lado do erro como medidor, ~17 (~8 min); testar nomes é de
+graça e só mostra o que está talhado; quem lê, 1. **A régua:** 7 (a ficha): a 1ª vez que o giz escreve para a Casa ler, a gramática do nome
+(a s7 a apresentou, a s12 a firma, a s14 traz a quantidade), três camadas (o nome, a conta, a corda) e a primeira impressão engana (GRANDE, o
+número como peso); mais pesada que a s10.
+
+**Conferida no jogo** (servidor próprio na 5367, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390, com toque): do corredor do Mirante
+à galeria a pé; a escada até o chão; a demonstração acesa por arremesso; a solução inteira com o giz pelo pincel do motor (`__mdd.stroke`), a frase
+e a corda por arremessos de Fogo de verdade, o dado de Peso posicionado na direita; o soquete por posicionar; o erro GRANDE + DOIS (os ganchos das
+GRANDES estremecem, o giz some, sobe a PEQUENA «DOIS», pende para a esquerda, o escuro repõe e apaga o giz); a porta e o fim da demonstração.
+`verify_colisao --sala 37` e `--sala 36`, também com `--resolvidas`: zero buracos.
+
+**Para os outros:**
+- **[cenógrafo]** a arte inteira (hoje é o funcional legível, tema `umida`): a sala alta como o corte da espiral (a galeria, a escada, o vão de
+  9,5 m); o pórtico, os ganchos e as correntes (a corrente esticada estica os elos); as pedras aferidas com os nomes (eles pegam o laranja das
+  tochas); a estela, as ardósias e a cuba do soquete; a demonstração e o giz velho dela; a luz (a cartela da balança tapa o meio da estela de quem
+  lê da frente; as tochas da estela). Da entrada, o parapeito de pedra tapa o chão: o puzzle se vê de cima só encostado nele (uma guarda de ferro,
+  como a da varanda do Mirante, mostraria de mais longe).
+- **[narrador]** o nome («A Lacuna» / «The Gap» / «La Laguna», placeholder) e o subtítulo («Falta o nome.» / «The name is missing.» / «Falta el
+  nombre.», placeholder); o título dos autos (NOME, a sugestão da ficha, em `autos.ts`); a forma das duas frases; a legenda do erro é a de sempre
+  («A Casa não aceitou · A balança pendeu.»).
+- **[enigmista]** a folha **p25** (o segredo de giz da ficha) não foi feita: a ficha a punha aqui com uma pedra chamada UM sozinha num nicho, e
+  hoje UM é o nome de uma pedra da balança (a regra do «uma só» ficaria ambígua para quem lê com cuidado) e a pedra sozinha sem nome virou a
+  demonstração. Proposta: a p25 vai para a s13 ou a s14 (onde o `textos.md` também a admite), com a mesma gramática e um nome que não se repete.
+- **[Pedro]** O fim da demonstração com `?cap2=1` agora é a porta da Lacuna. A pergunta q12 (CRIME) fica no corredor depois dela, como pedido.

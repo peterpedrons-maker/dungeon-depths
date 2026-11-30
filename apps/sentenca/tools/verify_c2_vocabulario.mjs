@@ -46,8 +46,11 @@ const CAP2 = [
   { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'mais', 'menos', 'e'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'pena', 'igual', 'crime', 'mentir', 'brasa', 'n1', 'n2', 'n3', 'n4', 'e', 'boato', 'verdade')], exige: ['acender', 'brasa', 'conf', 'boato', 'e', 'n1', 'n2', 'n3', 'n4', 'igual', 'verdade'] },
   // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24
   { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
-  // s12: PEGAR acende e a Casa ergue as pedras com esses nomes (efeito); os números talhados nas pedras (rótulo)
-  { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'e', 'conf', 'acender', 'n1')], exige: ['pegar', 'pedra', 'e', 'conf', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'igual'] },
+  // s12 (3ª rodada, no jogo: rooms/c2lacuna.ts, DESIGN.md §139): a demonstração do alto da escada, «PEGAR PEDRA [PEQUENO a giz] CONFIRMADO»: acesa,
+  // a Casa ergue a pedra pequena (PEGAR e PEQUENO por demonstração); embaixo, a ordem com as duas casas: o gancho ergue a pedra que tem o nome
+  // escrito (efeito); os números talhados nas pedras (rótulo); IGUAL na cartela. (A corda da pequena da direita não tem mais frase: «ACENDER UM»
+  // saiu, ela leria «acender o UM» e há uma pedra chamada UM)
+  { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('demo', 'pegar', 'pequeno'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'e', 'conf')], exige: ['pegar', 'pedra', 'e', 'conf', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'igual'] },
   // s13: o mural da balança com o dado no prato e o glifo JULGAR (o poste e o travessão): o achado de JULGAR (textos.md §4 o punha na s18)
   { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('frase', 'acender', 'n2')], exige: ['acender', 'n2'] },
   // s14: a demonstração «COLOCAR UM PEQUENO CONFIRMADO» com brasa no soquete, sobre um prato vazio (cai um pequeno: COLOCAR e a quantidade)

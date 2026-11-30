@@ -160,6 +160,20 @@ export class Chalk {
     return n;
   }
 
+  // (DESIGN.md §139) a Casa apaga o giz de UMA superfície (a casa lisa da Lacuna que não nomeou uma pedra só: o boato some)
+  clearOn(surface: number): number {
+    const keep = this.dots.filter((d) => d.s !== surface);
+    const removed = this.dots.length - keep.length;
+    if (removed > 0) {
+      this.dots.length = 0;
+      for (const d of keep) this.dots.push(d);
+      this.rebuild();
+      this.revision++;
+    }
+    this.last = null;
+    return removed;
+  }
+
   dotsOn(surface: number): ChalkDot[] {
     return this.dots.filter((d) => d.s === surface);
   }

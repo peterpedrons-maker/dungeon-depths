@@ -38,6 +38,8 @@ export const QUIZ: QuizDef[] = [
   // CAPÍTULO 2 (docs/cap2/textos.md §6; só com ?cap2=1, porque a sala só existe lá): a 11ª firma o EU da cena do giz, no corredor depois do
   // Arquivo Alto (as outras, CRIME, PENA e ESPERAR, entram quando as salas delas existirem)
   { id: 'q11', word: 'eu', right: 'eu', wrong: ['você', 'nós', 'alguém'], when: { room: 'O Arquivo Alto', at: 'after' } },
+  // a 12ª, CRIME, no corredor depois da Lacuna: «mentira» é a armadilha justa (a tábua mais velha do Arquivo diz CRIME IGUAL MENTIR)
+  { id: 'q12', word: 'crime', right: 'crime', wrong: ['mentira', 'pena', 'nome'], when: { room: 'A Lacuna', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -80,6 +82,9 @@ const MEAN: Record<string, Tx> = {
   'você': T('você', 'you', 'tú'),
   'nós': T('nós', 'we', 'nosotros'),
   'alguém': T('alguém', 'someone', 'alguien'),
+  crime: T('crime', 'crime', 'crimen'),
+  pena: T('pena', 'penalty', 'pena'),
+  nome: T('nome', 'name', 'nombre'),
 };
 export const optLabel = (k: string) => tx(MEAN[k] ?? k);
 const MAX_TRIES = 3; // depois disso o dado desiste da pergunta

@@ -61,6 +61,7 @@ import { buildC2Levadicas } from './rooms/c2levadicas';
 import { buildC2Elevador } from './rooms/c2elevador';
 import { buildC2Arquivo } from './rooms/c2arquivo';
 import { buildC2Mirante } from './rooms/c2mirante';
+import { buildC2Lacuna } from './rooms/c2lacuna';
 import { buildC2Descida } from './rooms/c2descida';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
@@ -148,6 +149,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2Elevador] : []), // NÍVEL 6. A VOLTA À BIBLIOTECA (Fogo + Peso): o poço do elevador ao lado da Biblioteca; queimar o PEQUENO e subir de dentro (DESIGN.md §134)
     ...(CAP2 ? [buildC2Arquivo] : []), // NÍVEL 6. O ARQUIVO ALTO (Fogo + Peso + giz): a torção da Balança Acesa; entra-se pela porta alta da Biblioteca (DESIGN.md §136)
     ...(CAP2 ? [buildC2Mirante] : []), // RESPIRO 2 do capítulo 2 (sem trava). O MIRANTE DOS PESOS: a galeria sobre o salão de pesos, o mural da PENA, a folha p24, a constelação C8 (DESIGN.md §137)
+    ...(CAP2 ? [buildC2Lacuna] : []), // NÍVEL 7. A LACUNA (Fogo + Peso + giz): o giz escreve o NOME nas casas da ordem, o fogo a acende e queima a corda; o nome não é o peso (DESIGN.md §139)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.
@@ -1875,6 +1877,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
             pl.dirToLocal(gn.set(d.nx, d.ny, d.nz));
             return { ...d, x: gp.x, y: gp.y, z: gp.z, nx: gn.x, ny: gn.y, nz: gn.z };
           }),
+        clear: (o) => chalk.clearOn(o.id),
         get revision() {
           return chalk.revision;
         },

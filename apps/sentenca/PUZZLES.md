@@ -962,6 +962,65 @@ s13 (A Lousa de Giz); volta-se depois dela.
   jogo (30/11) na sala do cenógrafo e numa sala de teste: a solução inteira com arremessos de verdade, o giz riscado com o pincel do motor, o dado
   posicionado; os dois hábitos não leem e a Casa repõe as pedras ao recolher o dado; o braseiro aceso abre o nicho e a gema vem.
 
+### Sala 37 (cap. 2, s12) — A Lacuna — NÍVEL 7 (Fogo + Peso + giz; `tools/verify_c2_lacuna.mjs`; `rooms/c2lacuna.ts`; DESIGN.md §139)
+**A 1ª ordem que o jogador completa: o giz escreve o NOME.** Entra-se no ALTO, numa galeria (+7,3, continuando o terraço do Mirante); do parapeito
+se vê o puzzle inteiro lá embaixo. A escada da parede leste desce 5,3 m até o chão (+2).
+- **A demonstração** (no alto da escada, na parede leste da galeria, sem punição): «**PEGAR PEDRA [PEQUENO] CONFIRMADO**», com o PEQUENO já escrito a
+  giz por alguém numa casa lisa (uma ardósia), e ao lado, num pedestal, **uma pedra pequena sem nome**, com um gancho de ferro em cima. O Fogo na
+  frase (mirando nela, ou o dado posicionado na cuba do soquete, à esquerda): a luz corre, chega à casa, e **o gancho desce e ergue a pedra**.
+- **Embaixo, a balança** (a da s7, travada pelo ferrolho) debaixo de um **pórtico** de ferro:
+  - no prato da **esquerda**, cinco pedras em fila, cada uma com o **número talhado na frente** (o NOME) e um gancho parado em cima dela:
+    PEQUENO «**UM**», GRANDE «**CINCO**», PEQUENO «**DOIS**», GRANDE «**TRÊS**», PEQUENO «**QUATRO**» (o tamanho é o peso: 1, 2, 1, 2, 1 = 7);
+  - no da **direita**, o lugar do dado na frente e, pendurada numa **corda** acima dele, uma **PEQUENA sem nome**;
+  - na cartela do poste, «**IGUAL CONFIRMADO**».
+- **Atrás da balança, a ordem**, numa estela: «**PEGAR PEDRA ▢ E PEDRA ▢ CONFIRMADO**», as duas casas lisas maiores que as palavras (é onde a mão
+  escreve), e a cuba do soquete à esquerda. Entre a balança e a estela, uma faixa por onde se anda: é de lá que se escreve e se acende.
+- **A Casa lê:** acesa a frase, a luz corre e, em cada casa, a Casa lê o glifo a giz:
+  - se ele nomeia **exatamente uma** pedra da balança (o número dela, ou GRANDE/PEQUENO se só houvesse uma), o gancho dela desce e **a ergue**: ela
+    fica lá em cima e **não pesa mais**; a casa doura por baixo do giz;
+  - se nomeia **mais de uma** (GRANDE: duas; PEQUENO: três), **os ganchos de todas elas estremecem** (a Casa não sabe qual) e **o giz daquela casa
+    some** num pó (é boato);
+  - se não nomeia nenhuma (um número que nenhuma pedra tem, um glifo com linhas, um rabisco), o giz some, sem ganchos;
+  - mudar o giz de uma casa com a frase acesa apaga a frase e devolve as pedras ao prato (escreve-se e acende-se de novo).
+- **O julgamento:** o dado de **Peso** (2) parado num prato manda a Casa pesar. Pendeu: MAIS e MENOS, «A Casa não aceitou · A balança pendeu.» e o
+  **escuro** (2,5 s), que repõe tudo (as pedras no prato, a corda nova, a frase apagada) e **apaga o giz das casas**; o dado volta à mão. No meio:
+  IGUAL CONFIRMADO acende e a porta do fundo abre.
+
+**Solução, em passos:**
+1. (Opcional, a demonstração.) Na galeria, acender a frase da parede leste: a pedra pequena sobe.
+2. Descer a escada. Ler as pedras: os dois GRANDES se chamam **TRÊS** e **CINCO**.
+3. Na faixa atrás da balança, com o **giz** (Tab/Q, ou GIZ no celular): escrever **TRÊS** numa casa e **CINCO** na outra (três pontos na diagonal;
+   os quatro cantos e o meio, como nas pedras).
+4. Face de **Fogo**, a frase (mirando nela, ou o dado na cuba do soquete): os ganchos erguem as duas GRANDES. A esquerda fica com os três PEQUENOS.
+5. Face de Fogo, **a corda** da pequena da direita: ela queima e a pedra cai no prato da direita.
+6. Face de **Peso**, o dado no prato da **DIREITA** (posicionar, de pé na frente dele): 1 + 1 + 1 = 1 + 2. A balança fica no meio, IGUAL CONFIRMADO
+   acende e a porta abre (por ela, o fim da demonstração, por ora).
+
+- **Por que é dedução:** a esquerda pesa 7, e a direita, no máximo, 1 da corda + 2 do dado = 3. Duas casas erguem no máximo duas pedras: para a
+  esquerda chegar a 3, as duas têm de ser as GRANDES (7 − 4). **GRANDE não serve** (há duas: a Casa não sabe qual, e a demonstração ensinou que a
+  palavra vale só quando é uma): é preciso o **NOME** de cada uma, o número talhado. E sem a corda não dá (o dado sozinho pesa 2); o dado na
+  esquerda nunca fica no meio. O Fogo entra duas vezes (a ordem e a corda), o Peso fecha a conta.
+- **As iscas fecham** (o verificador prova):
+  - **«o número é o peso»** (o hábito da Balança do cap. 1: UM 1, ..., CINCO 5, 15 à esquerda): nenhuma resposta; e as pedras mostram o contrário
+    (a GRANDE se chama TRÊS, a PEQUENA QUATRO);
+  - **«tirar as de peso dois»** escrevendo DOIS e DOIS: sobe UMA pedra, PEQUENA (a que se chama DOIS), à vista, antes de pesar;
+  - **«PEGAR PEDRA DOIS» = «pegar duas pedras»**: o número depois da coisa é nome (LINGUA.md);
+  - **GRANDE e PEQUENO**: os ganchos de duas e de três pedras estremecem e o giz some (o erro mostra o porquê, sem pesar);
+  - **a leitura pelo desenho do glifo**: GRANDE escrito sem as laterais é QUATRO, PEQUENO sem elas é UM; o que sobe é uma pedra PEQUENA com esse
+    nome talhado (quem esqueceu a moldura vê o que escreveu; e ninguém acerta por acaso: os GRANDES se chamam TRÊS e CINCO);
+  - sem a regra do «uma só» (se a Casa erguesse tudo o que responde) haveria 16 respostas: é ela que obriga o nome.
+- **Testar à força:** 64 estados diferentes na balança (o que sobe, a corda, o lado do dado); ao acaso, ~32 tentativas de ~27 s (cada uma com o
+  escuro e o giz apagado: reescrever, acender, queimar, pesar), ~15 min; quem usa o lado do erro como medidor, sem fazer a conta, ~17 (~8 min).
+  Testar nomes (acender a ordem e ver qual pedra sobe) é de graça, sem escuro, mas só mostra o que já está talhado; a conta continua do jogador.
+- **A leitura do giz** (`src/scene/gizLer.js`, o mesmo arquivo no jogo e no verificador): glifos de pontos e as duas laterais (as qualidades); a
+  casa é uma ardósia de 56 cm (o giz do motor risca quadrados de 4,2 cm). TRÊS e CINCO escritos à mão (1500 vezes, tremidos, pequenos, num canto,
+  pela metade espelhados na outra diagonal) leem certo em 99,4% a 100% e nunca como o nome de outra pedra; um verbo (com linhas) nunca vira palavra.
+  DOIS e TRÊS na outra diagonal (como num dado de verdade) valem o mesmo.
+- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): do corredor do Mirante à galeria a pé, a escada abaixo, a
+  demonstração acesa, a solução inteira com o giz pelo pincel do motor, arremessos de Fogo de verdade (a frase e a corda), o soquete por
+  posicionar, o dado de Peso posicionado no prato, a porta e o fim da demonstração; o erro GRANDE + DOIS (os ganchos das GRANDES estremecem, o giz
+  some, sobe a PEQUENA «DOIS», pende para a esquerda, o escuro repõe tudo e apaga o giz).
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

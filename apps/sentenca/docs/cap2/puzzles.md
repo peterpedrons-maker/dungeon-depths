@@ -597,6 +597,15 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   parapeito; os riscos de contagem a giz no parapeito (a pista da C8).
 
 ### s12 · A Lacuna · nível 7 · Fogo + Peso + giz · `verify_c2_lacuna.mjs`
+> **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2lacuna.ts`; DESIGN.md §139; PUZZLES.md, Sala 37).** A lógica é a mesma (erguer as duas GRANDES
+> pelo nome, a corda, o dado na direita); o que mudou para caber no motor e se ler:
+> - **as GRANDES se chamam TRÊS e CINCO** (eram UM e QUATRO, os pontos de dentro de PEQUENO e GRANDE: quem esquecesse as laterais erguia uma
+>   GRANDE por acaso); os PEQUENOS, UM, DOIS e QUATRO; em fila: UM, CINCO, DOIS, TRÊS, QUATRO;
+> - **a corda da direita não tem frase** («ACENDER UM» leria «acender o UM»), e a pequena dela não tem nome;
+> - **a Casa ergue por ganchos** num pórtico (nada flutua); com GRANDE ou PEQUENO, os ganchos de todas as que respondem estremecem e o giz some;
+> - **a demonstração** no alto da escada: «PEGAR PEDRA [PEQUENO] CONFIRMADO» com uma pedra pequena sem nome, sozinha (a palavra vale quando há uma só);
+> - **a sala desce:** entra-se a +7,3 numa galeria e a escada desce até o chão do puzzle (+2), como a planta pede;
+> - **a p25 não foi feita aqui** (UM já é nome de pedra da balança, e a pedra sozinha sem nome virou a demonstração): proposta, na s13 ou s14.
 - **A ideia.** A 1ª ORDEM que o jogador completa: uma frase talhada, CONFIRMADA, com duas casas lisas, «PEGAR PEDRA ▢ E PEDRA ▢ CONFIRMADO». O giz
   escreve nas casas; o Fogo acende a frase (soquete); acesa, a Casa FAZ o que ela diz: ergue do prato as pedras com esses NOMES. Casa que não nomeia
   exatamente uma pedra não faz nada e o giz dela desbota (é boato).
@@ -900,7 +909,7 @@ Os números que importam, de cada verificador:
 | s7 | 40 | ~7 min ao acaso; só pela balança, 6 (3,5 na média) | 1 |
 | s8 | 38 estados mortos com rx | queimar a corda errada mata a sala | 1 |
 | s10 | 62 | mais de 11 min ao acaso; só pela balança, 8; com a lisa, 4 | 1 |
-| s12 | 168 | ~25 s cada | 1 |
+| s12 | 64 estados (420 escritas; 3ª rodada) | ~32 de ~27 s ao acaso (~15 min); medindo pelo lado do erro, ~17 | 1 |
 | s13 | 150 | escuro e giz apagado | 1 |
 | s14 | 192 | ~96 tentativas de ~21 s ao acaso | 1 |
 | s15 | 12 | ~2 min ao acaso; pesar às cegas 3 | 1 |
