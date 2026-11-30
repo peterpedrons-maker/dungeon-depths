@@ -9,19 +9,29 @@
 // meio: MAIS e MENOS acendem nos aventais, e o escuro. Ficou no meio: a Casa conta, os boatos verdadeiros daquele conjunto acendem um por um;
 // um só, CONFIRMADO acende e a porta abre; senão o UM da lei pulsa, e o escuro. No escuro a Casa repõe (os braseiros voltam ao alto, apagados).
 // Solução (o verificador prova): acender o TRÊS, o CINCO e o GRANDE e pôr o dado de Peso na bacia da ESQUERDA.
-// (A ARTE fina é do cenógrafo: aqui é o funcional legível.)
+// A ARTE (cenógrafo, DESIGN.md §132.1): a CASA DA PESAGEM. Uma sala de verga, como as outras do capítulo: as vigas de pedra correm de parede a
+// parede e a mais grossa, a VIGA DA BALANÇA, segura a régua de ferro de onde pendem os seis braseiros. A balança assenta numa laje de pedra
+// lavrada e seca (o fogo cai ali); atrás dela, a moldura é uma estela com pé e contrafortes. O furo fica à direita, com a chuva e o limo; no
+// canto da entrada à direita, o nicho da folha p21; no da esquerda, quem passou (a vela, a contagem) e o rolo de corda de reserva da Casa.
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, Kit, type Emitter } from '../kit';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buildDoor, buildEntrance, Kit, lambert, type Emitter } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, narrowHole, perMeter, pesoMats, seep, shallowPool, tideLine, wetPatch } from '../peso';
+import { Batch, chainGeometry, corbel, narrowHole, perMeter, pesoMats, seep, shallowPool, stoneBeam, tideLine, wetPatch } from '../peso';
 import { makeRoberval } from '../pesoRoberval';
-import { FLAME_H, FLAME_W } from '../textures';
+import { FLAME_H, FLAME_W, stainTexture } from '../textures';
 import { shotGate } from './shell';
+import { traces } from './dress';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Inscription } from '../inscription';
-import type { Box, Ctx, Rect, Room } from '../types';
-import { T } from '../../i18n';
+import type { Box, Ctx, Interactable, Rect, Room } from '../types';
+import { T, type Tx } from '../../i18n';
+import { diary, diaryStore } from '../../story/diary';
+import { HER_PAGES } from '../../story/herpages';
+
+const RV = 5.0; // (a arte) o teto que se VÊ: as vigas ficam entre o teto do dado (SALA.sala.TETO) e ele; o dado bate no de sempre
+const ROPE = 0x9c937a; // (a corda de cânhamo, cinza-palha: a de antes, 0x8a7550, caía no vermelho da paleta e lia como sangue)
 
 // ── A SALA (tools/verify_c2_balanca_acesa.mjs LÊ este bloco: JSON puro entre `const SALA =` e `// fim da SALA`) ──
 // Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z). `lado` -1 = a bacia da esquerda; `dx` = do centro da bacia;
@@ -52,6 +62,33 @@ interface Pend {
   box: Box;
 }
 
+const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
+  const m = new THREE.Mesh(g, mat);
+  m.position.set(x, y, z);
+  return m;
+};
+// a AREIA espalhada no chão (decalque): grãos claros e escuros em pontilhado, mais densos no meio e soltos na borda (a cor da areia das bacias)
+let sandT: THREE.CanvasTexture | null = null;
+function sandTexture() {
+  if (sandT) return sandT;
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d')!;
+  let s0 = 977;
+  const rnd = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647);
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      const d = Math.hypot(x - 15.5 + Math.sin(y * 0.4) * 2, (y - 15.5) * 1.3) / 15;
+      if (rnd() > 1.05 - d * 1.1 || d > 1) continue;
+      g.fillStyle = rnd() < 0.7 ? '#8a7d62' : rnd() < 0.5 ? '#a49676' : '#6a604c';
+      g.fillRect(x, y, 1, 1);
+    }
+  sandT = new THREE.CanvasTexture(c);
+  sandT.magFilter = sandT.minFilter = THREE.NearestFilter;
+  sandT.colorSpace = THREE.SRGBColorSpace;
+  return sandT;
+}
+
 export function buildC2BalancaAcesa(ctx: Ctx): Room {
   const kit = new Kit('umida');
   kit.lively = true;
@@ -77,13 +114,15 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   kit.add(floorPlane(-RX, RX, Z0, Z1, 0, M.floor, 2 * ST));
   const ceilM = perMeter(M.ceil);
   ceilM.side = THREE.DoubleSide;
-  kit.group.add(ceilingWithHoles(-RX, RX, Z0, Z1, RH, [[HX, HZ]], ceilM, 0.5));
-  wallBox(-RX - TW, Z0, -RX, Z1, RH);
-  wallBox(RX, Z0, RX + TW, Z1, RH);
+  // (a arte) o teto que se VÊ sobe para RV: as vigas ficam entre RH e RV, acima de onde o dado chega (ele bate no teto invisível de sempre, RH)
+  kit.group.add(ceilingWithHoles(-RX, RX, Z0, Z1, RV, [[HX, HZ]], ceilM, 0.5));
+  wallBox(-RX - TW, Z0, -RX, Z1, RV);
+  wallBox(RX, Z0, RX + TW, Z1, RV);
   const entrance = buildEntrance(kit, { x0: -RX, x1: RX, z: Z1, h: RH, wallMat: M.wall, uvScale: ST, thick: TW });
   const door = buildDoor(kit, { x0: -RX, x1: RX, z0: Z0, h: RH, lamps: 2, connected: true, wallMat: M.wall, uvScale: ST, thick: TW });
+  for (const zc of [Z1 + TW / 2, Z0 - TW / 2]) B.stone(2 * (RX + TW), RV - RH, TW, M.wall, 0, (RH + RV) / 2, zc); // (o pano de parede acima das duas portas, até o teto novo)
   // o furo (um dos quatro da face 4: `skyHoles`) e o que a água fez embaixo dele
-  narrowHole(kit, HX, HZ, RH, { r: 0.5, tube: 3.4, floorY: 0, light: 14 });
+  narrowHole(kit, HX, HZ, RV, { r: 0.5, tube: 3.4, floorY: 0, light: 14 });
   shallowPool(kit, HX + 0.1, 0, HZ + 0.15, 0.9, 0.7, 11, 0.3);
   wetPatch(kit, HX, 0, HZ, 1.9, 1.5, 12, 0.2);
 
@@ -103,6 +142,38 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   const boatos = SALA.boatos.map((b, k) =>
     kit.inscribe({ words: b.w, x: MO.x + (k % 2 ? 1 : -1) * MO.col, y: MO.linhas[Math.floor(k / 2)], z: WZ, nx: 0, nz: 1, size: MO.size, age: 0.18, seed: 783 + k * 2, lead: true }),
   );
+  // (a arte) a ESTELA: o pé de pedra lavrada (um degrau em volta), dois contrafortes nas costas e o DIVISOR talhado entre as duas colunas de
+  // boatos (de longe, os dois boatos de uma linha quase se emendavam). O divisor é um filete em relevo, só na vertical e sem tocar a borda nem a
+  // lei: uma linha que fechasse uma caixa em volta de uma coluna leria como moldura talhada, a marca de CONFIRMADO. O lugar dele sai das próprias
+  // escritas (o meio do vão entre as colunas; o `lead` puxa as duas um pouco para a direita), e ele fica abaixo da lei
+  {
+    const zb = MO.z - MO.d;
+    B.stone(MO.w + 0.24, 0.2, MO.d + 0.32, M.dressed, MO.x, 0.1, mz);
+    rects.push([MO.x - MO.w / 2 - 0.12, zb - 0.16, MO.x + MO.w / 2 + 0.12, MO.z + 0.16, MO.h + 0.1]);
+    boxes.push({ min: V(MO.x - MO.w / 2 - 0.12, 0, zb - 0.16), max: V(MO.x + MO.w / 2 + 0.12, 0.2, MO.z + 0.16) });
+    for (const s of [-1, 1]) {
+      const cx = MO.x + s * (MO.w / 2 - 0.35);
+      B.stone(0.34, 2.0, 0.46, M.dressed, cx, 1.0, zb - 0.23);
+      B.stone(0.42, 0.08, 0.54, M.dressed, cx, 2.04, zb - 0.23); // (a capa)
+      boxes.push({ min: V(cx - 0.21, 0, zb - 0.5), max: V(cx + 0.21, 2.08, zb) });
+      rects.push([cx - 0.21, zb - 0.5, cx + 0.21, zb, 2.08]);
+    }
+    kit.contact(MO.x, mz - 0.1, MO.w + 1.0, 1.3);
+    const bb = (ins: Inscription) => {
+      const b = new THREE.Box3();
+      for (const p of ins.panels) b.expandByObject(p.mesh);
+      return b;
+    };
+    const divX = (bb(boatos[0]).max.x + bb(boatos[1]).min.x - MO.size * 1.4) / 2; // (o losango de abertura da coluna da direita, `lead`, fica antes do 1º painel: 0,85 + 0,55 do tamanho)
+    const top = bb(lei).min.y - 0.05;
+    const bot = bb(boatos[2]).min.y - 0.03;
+    // (uma nervura de 5 cm que sai 7 cm da face, em pedra mais clara: rasa e da mesma pedra, ela sumia no pixel; funda, ganha o contorno
+    // e um lado aceso e o outro na sombra)
+    const ribM = lambert(null, 0x8e8c80);
+    const rib = (w: number, h: number, d: number, y: number) => B.add(placed(new THREE.BoxGeometry(w, h, d), ribM, divX, y, MO.z + d / 2));
+    rib(0.05, top - bot, 0.07, (top + bot) / 2); // (sem dente nas pontas: com eles, a nervura lia como um «I»)
+    boxes.push({ min: V(divX - 0.025, bot, MO.z), max: V(divX + 0.025, top, MO.z + 0.07) });
+  }
 
   // ══ A FRASE DA PORTA (à direita do arco) e os três soquetes ══
   const PO = SALA.porta;
@@ -122,7 +193,57 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   rects.push([PO.x - 0.6, Z0 - 0.05, PO.x + 0.6, Z0 + 0.13, PO.y - 0.3]);
 
   // ══ OS BRASEIROS PENDURADOS ══
-  const ironBowl = M.iron;
+  // (a arte) o BRASEIRO DE PENDURAR, não a panela: a bacia de ferro escuro com o lábio aberto, TRÊS TIRAS de ferro claro (as pernas, com o pé
+  // dobrado para fora, subindo pelo corpo) e, acima da boca, três correntinhas que se juntam na ARGOLA. A corda
+  // passa pela argola e desce pela boca até a travessa, nas brasas (é o que diz «aceso, cai»: o fogo come a corda ali). Uma panela pende de uma
+  // alça só; o braseiro, de três. Nenhuma tira passa na frente do nome (ficam a ±62° e atrás), nada desce abaixo do pé (a linha do olho até a
+  // lei passa 8 cm embaixo) e o que sobe acima da boca, caído na bacia, fica abaixo da chama baixa (a linha até a moldura passa por cima).
+  // Por braseiro, um desenho por material.
+  const bowlGeo = new Map<string, { dark: THREE.BufferGeometry; frame: THREE.BufferGeometry; coal: THREE.BufferGeometry }>();
+  const bowlOf = (tam: 'P' | 'G') => {
+    const hit = bowlGeo.get(tam);
+    if (hit) return hit;
+    const { r, h } = SALA.tam[tam];
+    const lean = (g0: THREE.BufferGeometry) => {
+      const n = g0.index ? g0.toNonIndexed() : g0;
+      for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k);
+      if (!n.attributes.uv) n.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2));
+      return n;
+    };
+    const prof = [[0.001, 0.1], [0.64, 0.1], [0.85, 0.19], [0.97, 0.32], [1, 0.42], [1, 0.86], [1.14, 1], [1.07, 1], [0.95, 0.9]].map(([u, v]) => new THREE.Vector2(u * r, v * h));
+    const dark = mergeGeometries([lean(new THREE.LatheGeometry(prof, 14))])!;
+    const fr: THREE.BufferGeometry[] = [];
+    const t = 0.02 + r * 0.05; // (a espessura do ferro)
+    const ringY = h + (tam === 'G' ? 0.22 : 0.18); // a argola, acima da boca (caído, o GRANDE fica com ela a 1,45 m: abaixo da linha até a moldura)
+    fr.push(lean(new THREE.TorusGeometry(1.11 * r, t * 0.55, 4, 16).rotateX(Math.PI / 2).translate(0, h, 0))); // o lábio
+    fr.push(lean(new THREE.BoxGeometry(2.0 * r, t * 0.8, t * 0.8).translate(0, h * 0.97, 0))); // a travessa da boca
+    fr.push(lean(new THREE.TorusGeometry(0.03 + t * 0.4, t * 0.45, 4, 8).translate(0, ringY + 0.02, 0))); // a argola
+    const up = new THREE.Vector3(0, 1, 0);
+    const strap = (a: THREE.Vector3, b: THREE.Vector3, w: number) => {
+      const d = b.clone().sub(a);
+      const q = new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize());
+      fr.push(lean(new THREE.BoxGeometry(w, d.length(), w * 0.75).applyQuaternion(q).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)));
+    };
+    for (const deg of [62, -62, 180]) {
+      const rad = (deg * Math.PI) / 180;
+      const [sx, sz] = [Math.sin(rad), Math.cos(rad)];
+      const R0 = r + t * 0.35;
+      const R1 = 1.12 * r;
+      const P = (rr: number, y: number) => new THREE.Vector3(sx * rr, y, sz * rr);
+      strap(P(R0 + t * 1.4, 0), P(R0, 0.34 * h), t * 1.25); // a perna, com o pé abrindo
+      strap(P(R0, 0.34 * h), P(R0, 0.86 * h), t); // pelo corpo
+      // a CORRENTINHA, do lábio até a argola (de longe um tracejado; com hastes lisas, as três acesas desenhavam um triângulo, o glifo ACENDER)
+      fr.push(lean(chainGeometry([P(R1, h + 0.01), new THREE.Vector3(sx * 0.03, ringY, sz * 0.03)], 0.05, 0.007 + r * 0.02)));
+      fr.push(lean(new THREE.BoxGeometry(t * 2.4, t * 0.6, t * 2.4).translate(sx * (R0 + t * 1.5), t * 0.3, sz * (R0 + t * 1.5)))); // o pé
+    }
+    const frame = mergeGeometries(fr)!;
+    // as brasas: o leito escuro na boca e cinco pedaços por cima (acesas, elas brilham)
+    const co: THREE.BufferGeometry[] = [lean(new THREE.CircleGeometry(1.0 * r, 12).rotateX(-Math.PI / 2).translate(0, h * 0.93, 0))];
+    for (let k = 0; k < 5; k++) co.push(lean(new THREE.DodecahedronGeometry(r * (0.26 + 0.05 * (k % 2))).translate(Math.cos(k * 1.4) * r * 0.5, h - 0.015, Math.sin(k * 1.4) * r * 0.5)));
+    const out = { dark, frame, coal: mergeGeometries(co)! };
+    bowlGeo.set(tam, out);
+    return out;
+  };
   const ropeGeo = new THREE.BoxGeometry(0.035, 1, 0.035);
   const pend: Pend[] = SALA.braseiros.map((b, i) => {
     const S = SALA.tam[b.tam as 'P' | 'G'];
@@ -139,23 +260,26 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
       g.add(m);
       return m;
     };
-    // a cesta: o corpo de ferro, a borda, as brasas e a travessa por onde a corda entra na boca
-    add(new THREE.CylinderGeometry(S.r, S.r * 0.72, S.h, 12), ironBowl, 0, S.h / 2, 0);
-    add(new THREE.TorusGeometry(S.r, 0.016, 4, 14).rotateX(Math.PI / 2), M.ironDark, 0, S.h, 0);
-    add(new THREE.BoxGeometry(2 * S.r, 0.025, 0.025), M.ironDark, 0, S.h * 0.75, 0);
+    // a cesta: a bacia escura, o ferro claro (pernas, lábio, travessa) e as brasas
+    const geo = bowlOf(b.tam as 'P' | 'G');
+    add(geo.dark, M.ironDark, 0, 0, 0);
+    add(geo.frame, M.iron, 0, 0, 0);
     const coal = new THREE.MeshLambertMaterial({ color: 0x1c1516, emissive: 0x000000 });
-    for (let k = 0; k < 4; k++) add(new THREE.DodecahedronGeometry(S.r * 0.32), coal, Math.cos(k * 1.7) * S.r * 0.45, S.h - 0.02, Math.sin(k * 1.7) * S.r * 0.45);
+    add(geo.coal, coal, 0, 0, 0);
     // o NOME no corpo da cesta, de frente para quem lê a moldura: os pontos do número (ou o glifo GRANDE) talhados no ferro, com cal, sem
     // plaqueta nem moldura (uma plaqueta quadrada com pontos lia como a face de um dado, a lição da pedra da s5)
     const lab = b.tam === 'G' ? SALA.aroG : SALA.aro;
     const label = kit.inscribe({ words: [b.nome], x, y: SALA.pendura + S.h * 0.5, z: z + S.r + 0.012, nx: 0, nz: 1, size: lab, age: 0.12, seed: 801 + i * 3 });
     for (const p of label.panels) g.attach(p.mesh);
-    // a corda: do furo de ferro do teto até a boca
-    const ropeMat = new THREE.MeshLambertMaterial({ color: 0x8a7550 });
+    // a corda: da argola da régua, embaixo da viga da balança, até a boca
+    const ropeMat = new THREE.MeshLambertMaterial({ color: ROPE });
     const rope = new THREE.Mesh(ropeGeo, ropeMat);
     rope.userData.noCollide = true;
     kit.group.add(rope);
-    kit.box(0.12, 0.04, 0.12, M.ironDark, x, RH - 0.02, z, false); // (a bucha de ferro no teto)
+    B.add(placed(new THREE.BoxGeometry(0.1, 0.035, 0.12), M.ironDark, x, RH - 0.055, z)); // (a bucha: a chapa aparafusada na régua)
+    const eye = placed(new THREE.TorusGeometry(0.035, 0.012, 4, 8), M.iron, x, RH - 0.1, z);
+    eye.rotation.y = Math.PI / 2;
+    B.add(eye);
     // a chama (aparece acesa) e a luz dela
     const fw = S.r * 2.8;
     const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
@@ -186,7 +310,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     p.y = 0;
     p.vy = 0;
     p.g.position.y = SALA.pendura;
-    p.ropeMat.color.setHex(0x8a7550);
+    p.ropeMat.color.setHex(ROPE);
     setRope(p, ropeFull(p));
     p.box.min.y = p.box.max.y = -50;
   };
@@ -198,17 +322,154 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     return l;
   };
 
-  // ══ A LUZ (tochas nas paredes dos lados, longe das escritas e do furo) e o desgaste ══
+  // ══ A LUZ (tochas nas paredes dos lados, longe das escritas e do furo) ══
   for (const sx of [-1, 1]) {
     for (const z of [-2.8, -11.8]) {
       kit.torch(sx * (RX - 0.05), 2.0, z, -sx, 0, z + sx, 0xff9a3c, 30);
-      kit.soot(sx * RX, 2.5, z, -sx, 0, 0.6, Math.min(0.9, RH - 2.55));
+      kit.soot(sx * RX, 2.5, z, -sx, 0, 0.6, 1.4);
     }
   }
+
+  // ══ A VERGA (a arte): vigas de pedra lavrada de parede a parede, sobre mísulas, e a VIGA DA BALANÇA ══
+  // Todas com o fundo acima de onde o dado chega (RH; ele bate no teto invisível de sempre). A da balança, mais larga, passa em cima da linha
+  // dos braseiros e segura a RÉGUA de ferro, aparafusada embaixo dela, de onde pendem as seis cordas. A viga perto do furo rachou (a água que
+  // entra por ele) e levou o estribo. As mísulas descem abaixo do teto do dado: têm caixa.
+  const BZ = BA.z + SALA.dz; // (a linha dos braseiros)
+  const beams: [number, number, number][] = [[-2.0, RH + 0.05, 0.5], [-5.2, RH + 0.05, 0.5], [BZ, RH, 0.62], [-11.0, RH + 0.05, 0.5], [Z0 + 0.3, RH + 0.05, 0.5]];
+  for (const [zb, y, w] of beams) {
+    stoneBeam(kit, B, M, [-RX, zb], [RX, zb], y, { h: RV - y, w, cracks: zb === -5.2 ? [0.71] : [] });
+    if (zb === Z0 + 0.3) continue; // (a da parede da porta assenta na própria parede)
+    for (const sx of [-1, 1]) {
+      corbel(B, M, sx * RX, y, zb, -sx, 0, w + 0.1);
+      for (const [d, y0, y1, ww] of [[0.5, -0.2, 0, w + 0.1], [0.32, -0.38, -0.2, w - 0.06], [0.16, -0.54, -0.38, w - 0.22]] as const) {
+        const xa = sx * RX;
+        const xb = sx * (RX - d);
+        boxes.push({ min: V(Math.min(xa, xb), y + y0, zb - ww / 2), max: V(Math.max(xa, xb), y + y1, zb + ww / 2) });
+      }
+    }
+  }
+  {
+    // a régua: a chapa de ferro embaixo da viga, da ponta do UM à do CINCO, com os parafusos; a fuligem de cada braseiro sobe pela viga
+    const x0 = BA.x - BA.arm - 0.85;
+    const x1 = BA.x + BA.arm + 0.85;
+    B.add(placed(new THREE.BoxGeometry(x1 - x0, 0.04, 0.14), M.iron, (x0 + x1) / 2, RH - 0.02, BZ));
+    for (let x = x0 + 0.15; x < x1; x += 0.62) B.add(placed(new THREE.BoxGeometry(0.06, 0.025, 0.06), M.ironDark, x, RH - 0.05, BZ + 0.035));
+    kit.solid(new THREE.Box3(V(x0, RH - 0.15, BZ - 0.07), V(x1, RH, BZ + 0.07)), { rect: false });
+    for (const p of pend)
+      for (const s of [-1, 1]) {
+        const sm = kit.soot(p.x, RH, BZ + s * 0.31, 0, s, p.r > 0.2 ? 0.75 : 0.5, RV - RH - 0.02);
+        sm.userData.merge = true;
+      }
+  }
+
+  // ══ A LAJE DA PESAGEM (a arte): a balança assenta num chão de pedra lavrada, seca e mais clara (o fogo cai ali), com a guia em volta ══
+  // A frente da laje é o pé de quem lê: o lugar de leitura fica na borda dela, e o caminho gasto da entrada até lá (onde todos pararam).
+  {
+    const [lx0, lx1, lz0, lz1] = [BA.x - 2.7, BA.x + 2.7, MO.z - MO.d - 0.55, SALA.leitura[1] - 0.55];
+    const dryM = new THREE.MeshLambertMaterial({ map: M.floorT.map, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    dryM.color.setScalar(1.45);
+    kit.add(floorPlane(lx0, lx1, lz0, lz1, 0.002, dryM, 2 * ST));
+    const kerbM = new THREE.MeshLambertMaterial({ color: 0x5c5a54, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const KW = 0.18;
+    for (const [x0, x1, z0, z1] of [[lx0 - KW, lx1 + KW, lz0 - KW, lz0], [lx0 - KW, lx1 + KW, lz1, lz1 + KW], [lx0 - KW, lx0, lz0, lz1], [lx1, lx1 + KW, lz0, lz1]]) {
+      const k = floorPlane(x0, x1, z0, z1, 0.003, kerbM, 1);
+      k.userData.merge = true;
+      kit.add(k);
+    }
+    // a areia que pulou das bacias (os braseiros caíram ali muitas vezes): na frente e dos lados de cada prato, no chão da laje
+    for (const [x, z, sz, rot] of [[BA.x - BA.arm - 0.2, BA.z + 1.0, 0.9, 0.3], [BA.x - BA.arm - 1.0, BA.z + 0.2, 0.7, 1.2], [BA.x + BA.arm + 0.3, BA.z + 1.05, 0.8, 2.1], [BA.x + BA.arm + 0.95, BA.z - 0.3, 0.65, 0.7], [BA.x, BA.z + 0.75, 0.55, 2.6]] as const) {
+      const d = kit.decal(sz, sz, 'sand', sandTexture, x, 0.012, z, -Math.PI / 2, 0, rot);
+      d.userData.merge = true;
+    }
+    kit.wear([[0, Z1 - 0.4], [-0.9, -1.6], [-2.1, -4.6], [SALA.leitura[0], SALA.leitura[1] + 0.1]], 1.1);
+  }
+
+  // ══ O FURO E A ÁGUA (a arte): o limo nasce só na luz dele, em volta da poça; a água corre para um ralo de ferro no chão ══
+  // (a luz dele, fria, fica à direita: chega à frase da porta e à moldura só de raspão, como antes; nada de puzzle embaixo dela)
+  {
+    for (const [dx, dz, sz, rot] of [[-0.85, 0.5, 0.8, 0.4], [0.9, -0.45, 0.65, 2.0]] as const) {
+      const d = kit.decal(sz, sz, 'moss', () => stainTexture('moss'), HX + dx, 0.011, HZ + dz, -Math.PI / 2, 0, rot);
+      d.userData.merge = true;
+    }
+    const [rx, rz] = [HX + 1.7, HZ - 1.15];
+    wetPatch(kit, (HX + rx) / 2 + 0.2, 0, (HZ + rz) / 2, 1.2, 0.55, 14, -0.55);
+    // o ralo: a tampa redonda de ferro com quatro barras, rente ao chão (pisa-se por cima)
+    const grate: THREE.BufferGeometry[] = [new THREE.TorusGeometry(0.2, 0.025, 4, 14).rotateX(Math.PI / 2).translate(0, 0.012, 0)];
+    for (const o of [-0.1, 0, 0.1]) grate.push(new THREE.BoxGeometry(0.03, 0.02, 0.38 - Math.abs(o) * 1.4).translate(o, 0.01, 0));
+    const gm = new THREE.Mesh(mergeGeometries(grate.map((q) => (q.index ? q.toNonIndexed() : q)).map((q) => (q.deleteAttribute('uv'), q)))!, M.iron);
+    gm.position.set(rx, 0, rz);
+    gm.rotation.y = 0.4;
+    gm.userData.walkOver = true; // (uma tampa de 2 cm no chão: pisa-se por cima)
+    kit.group.add(gm);
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.19, 12).rotateX(-Math.PI / 2), lambert(null, 0x040606));
+    hole.position.set(rx, 0.006, rz);
+    hole.userData.walkOver = true;
+    kit.group.add(hole);
+  }
+
+  // ══ QUEM PASSOU E A CORDA DA CASA (no canto da entrada à esquerda, longe da balança) ══
+  // a vela e a contagem de alguém; na parede, num gancho, o rolo de corda de reserva (é com ela que a Casa refaz as cordas no escuro)
+  traces(kit, 1, -7.25, 1.25, { x: -RX, z: 0.9, nx: 1, nz: 0 }, 9);
+  {
+    const ropeM = lambert(null, ROPE);
+    const coil: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < 4; k++) coil.push(new THREE.TorusGeometry(0.19 - k * 0.012, 0.03, 5, 14).rotateY(Math.PI / 2).rotateX(k * 0.12).translate(0.04 + k * 0.025, -k * 0.02, k * 0.012));
+    coil.push(new THREE.BoxGeometry(0.035, 0.5, 0.035).translate(0.1, -0.42, 0.06)); // (a ponta solta, pendendo)
+    const cm = new THREE.Mesh(mergeGeometries(coil.map((q) => (q.index ? q.toNonIndexed() : q)).map((q) => (q.deleteAttribute('uv'), q)))!, ropeM);
+    cm.position.set(-RX + 0.05, 1.55, -0.7);
+    kit.add(cm, false);
+    B.add(placed(new THREE.BoxGeometry(0.1, 0.04, 0.04), M.ironDark, -RX + 0.05, 1.74, -0.7)); // (o gancho)
+    kit.solid(new THREE.Box3(V(-RX, 0.85, -0.95), V(-RX + 0.22, 1.8, -0.45))); // (até a ponta solta, que pende a 0,88 m)
+  }
+
+  // ══ O NICHO DA FOLHA p21 (no canto da entrada à direita, o mais longe da balança, na parede leste) ══
+  // (a folha dela, a p21 de HER_PAGES (story/herpages.ts, só com ?cap2=1). Sem corpo, o nicho fica vazio. O chão na frente do nicho fica livre:
+  // é ali que a ficha põe as duas placas do segredo, a da direita com o dado de pedra. Ao pegar, o pensamento é o de toda folha achada (§78))
+  const interactables: Interactable[] = [];
+  {
+    const NZ = -0.25; // (o meio do nicho, em z)
+    const [w, h, d, y] = [0.5, 0.42, 0.3, 1.1];
+    const xi = RX - d; // (a boca do nicho)
+    B.stone(d, 0.14, w + 0.36, M.dressed, RX - d / 2, y - 0.07, NZ); // o peitoril
+    B.stone(d + 0.06, 0.06, w + 0.44, M.dressed, RX - (d + 0.06) / 2, y - 0.17, NZ); // (o dente embaixo)
+    B.stone(d + 0.04, 0.2, w + 0.36, M.dressed, RX - (d + 0.04) / 2, y + h + 0.1, NZ); // a verga
+    for (const s of [-1, 1]) B.stone(d, h, 0.18, M.dressed, RX - d / 2, y + h / 2, NZ + s * (w / 2 + 0.09));
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lambert(null, 0x1a1c1c));
+    back.position.set(RX - 0.01, y + h / 2, NZ);
+    back.rotation.y = -Math.PI / 2;
+    kit.group.add(back);
+    boxes.push({ min: V(xi - 0.06, y - 0.2, NZ - w / 2 - 0.22), max: V(RX, y + h + 0.2, NZ + w / 2 + 0.22) });
+    rects.push([xi - 0.06, NZ - w / 2 - 0.22, RX, NZ + w / 2 + 0.22, y + h + 0.2]);
+    const P21 = HER_PAGES.find((pg) => pg.id === 'p21');
+    if (P21 && P21.body.length > 0) {
+      // a folha encostada no fundo do vão (pálida: amarelada, na luz da tocha, ela virava um ponto laranja que lia como brasa; §128.1)
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.26, 0.19), lambert(null, 0xc9c2ae));
+      leaf.position.set(RX - 0.07, y + 0.135, NZ + 0.04);
+      leaf.rotation.set(0.04, 0.08, 0.28);
+      leaf.userData.noCollide = true; // (uma folha de papel dentro do vão do nicho, que tem caixa)
+      kit.group.add(leaf);
+      let taken = (diaryStore.get().pages ?? []).includes('p21');
+      leaf.visible = !taken;
+      interactables.push({
+        pos: leaf.position.clone(),
+        r: 1.6,
+        label: T('Pegar a folha', 'Take the page', 'Tomar la hoja'),
+        enabled: () => !taken,
+        use: () => {
+          taken = true;
+          leaf.visible = false;
+          diary.addPage('p21');
+          ctx.sfx('gem');
+        },
+      });
+    }
+  }
+
+  // ══ O DESGASTE (a água do capítulo; perto do fogo a pedra é seca) ══
   tideLine(kit, -RX, Z1, -RX, Z0, 0, 1, 0, 0.6);
   tideLine(kit, RX, Z1, RX, Z0, 0, -1, 0, 0.5);
-  seep(kit, RX, RH - 0.05, -4.0, -1, 0, 2.2, 0.5);
-  seep(kit, -RX, RH - 0.05, -12.6, 1, 0, 2.4, 0.5);
+  seep(kit, RX, RV - 0.05, -4.0, -1, 0, 2.8, 0.5);
+  seep(kit, -RX, RV - 0.05, -12.6, 1, 0, 3.0, 0.5);
   wetPatch(kit, 5.6, 0, -12.2, 0.8, 1.1, 13, 0.1);
 
   B.flush(kit);
@@ -257,11 +518,11 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     fase = 'livre';
     ft = 0;
   };
-  const fail = (t: number) => {
+  const fail = (t: number, why: Tx) => {
     fase = 'erro';
     failT = t;
     ctx.sfx('error');
-    ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), T('Não era isso.', "That wasn't it.", 'No era eso.'), '#cfc6e8');
+    ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), why, '#cfc6e8');
   };
 
   const update = (dt: number, t: number) => {
@@ -292,7 +553,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
       if (p.state === 'lit') {
         if (!p.waitHand && !ctx.paused()) p.t += dt;
         const k = Math.min(1, p.t / SALA.tempo.corda);
-        p.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : p.waitHand ? 0x8a7550 : 0x5a4630);
+        p.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : p.waitHand ? ROPE : 0x5a4630);
         if (k >= 1) {
           p.state = 'fall';
           p.vy = 0;
@@ -335,7 +596,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     // o braseiro sob a mira clareia a corda
     const aimed = aimIdx;
     aimIdx = -1;
-    for (const p of pend) if (p.state === 'hang') p.ropeMat.color.setHex(aimed === p.i ? 0xe0b878 : 0x8a7550);
+    for (const p of pend) if (p.state === 'hang') p.ropeMat.color.setHex(aimed === p.i ? 0xe0b878 : ROPE);
     // ── a balança e o julgamento ──
     bal.load = panLoad();
     bal.update(dt);
@@ -357,7 +618,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     } else if (fase === 'pesa') {
       ft += dt;
       if (ft > SALA.tempo.pesa && bal.settled) {
-        if (bal.target() !== 0) fail(2.4); // (pende: MAIS e MENOS dizem o lado; o erro é de peso)
+        if (bal.target() !== 0) fail(2.4, T('A balança pendeu.', 'The scale tipped.', 'La balanza se inclinó.')); // (pende: MAIS e MENOS dizem o lado; o erro é de peso)
         else {
           fase = 'conta';
           ft = 0;
@@ -381,7 +642,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
           door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
         } else {
           pulse = true;
-          fail(2.6);
+          fail(2.6, T('A Casa contou outra coisa.', 'The House counted something else.', 'La Casa contó otra cosa.'));
         }
       }
     } else if (fase === 'erro') {
@@ -443,7 +704,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'A Balança Acesa',
-    subtitle: T('O que se acende, pesa.', 'What is lit has weight.', 'Lo que se enciende, pesa.'), // (provisório: o narrador revisa)
+    subtitle: T('Tudo aqui pende.', 'Everything here hangs.', 'Aquí todo pende.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -460,6 +721,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     ambient: { color: 0x5c7c76, intensity: 1.0 },
     boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...pend.map((p) => p.box)],
     sockets: bal.sockets,
+    interactables,
     ambience: { size: 0.85, drips: [{ x: HX + 0.1, y: 0, z: HZ + 0.15 }, { x: 5.6, y: 0, z: -12.2 }] },
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.9), ...bal.rects],
     // a mira de Fogo: sobre um braseiro ainda pendurado, enquanto há ignições

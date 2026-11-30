@@ -3954,3 +3954,64 @@ repondo os braseiros e o dado voltando à mão. `verify_colisao --sala 32` sem b
   - a forma dos boatos, em especial «ACENDER BRASEIRO UM» (o porquê acima) e se «a E b», sem verbo, lê como «os dois acesos»;
   - o título dos autos;
   - a legenda do erro (hoje a da Lousa) e a de «Leve demais / Só o dado pesado pesa no prato.».
+
+### 132.1 A Balança Acesa: a arte e a leitura (cenógrafo)
+
+Só aparência, leitura, colisão e o desenho por quadro. Não mudaram: o bloco `SALA` (posições, massas, alturas, tamanhos, a moldura, o lugar de
+leitura, os tempos), a mira de Fogo, a queda, a chama baixa na areia, o julgamento, o `holdsDie` nem as regras de `pesoRoberval.ts`. Depois da
+mudança, `verify_c2_balanca_acesa` e os outros verificadores passaram; a sala foi resolvida no navegador mirando de verdade (TRÊS, CINCO e GRANDE,
+o dado na esquerda) e o erro conferido no PC e no celular deitado (o dado na direita: pende, «A balança pendeu.», o escuro repõe tudo e o dado
+volta à mão). `verify_colisao --sala 32` deu zero buracos, também com `--resolvidas`.
+
+**O lugar.** É a casa da pesagem: onde a Casa pesava o fogo.
+- **A verga:** cinco vigas retas de pedra lavrada de parede a parede, sobre mísulas (a da parede da porta sem mísula). A mais larga, a **viga da
+  balança**, passa em cima da linha dos braseiros e segura a **régua de ferro** aparafusada embaixo dela; cada corda desce de uma bucha com argola.
+  Nas duas faces da viga, em cima de cada braseiro, a fuligem de quem acendeu antes. A viga perto do furo rachou (a água que entra por ele) e levou o
+  estribo.
+- **O teto que se vê subiu para 5 m** (`RV`, como nas Gangorras): as vigas ficam entre 4,4 e 5 m. O dado continua batendo no teto de sempre
+  (4,4 m); o furo desce do teto novo (o facho e a luz dele subiram 60 cm; o lugar no plano é o mesmo). As mísulas descem até 3,9 m e têm caixa.
+- **A laje da pesagem:** a balança e a estela assentam numa laje de pedra lavrada, seca e mais clara (o fogo cai ali), com a guia em volta. A frente
+  dela é o pé de quem lê: o lugar de leitura fica na borda, e o caminho gasto da entrada leva até lá. Na laje, a areia que pulou das bacias (os
+  braseiros caíram ali muitas vezes).
+- **A estela:** a moldura ganhou um pé de pedra lavrada e dois contrafortes nas costas.
+- **O furo e a água:** o limo nasce só na luz dele, em volta da poça; a água corre para um ralo de ferro no chão (pisa-se por cima). A luz fria
+  continua à direita e chega à moldura e à frase da porta só de raspão, como antes.
+- **Quem passou:** no canto da entrada à esquerda, a vela e a contagem riscada de alguém (`traces`) e, num gancho, o rolo de corda de reserva da
+  Casa (é com ela que a Casa refaz as cordas no escuro).
+
+**A balança** (`pesoRoberval.ts`, vale também para a s10):
+- **O fiel:** uma agulha de ferro (uma lâmina chata, 7 cm no pé e 1,5 na ponta) sobe do eixo do travessão de cima, atrás do poste, e gira com ele;
+  passa dentro de um **garfo** fixo (duas hastes e um arco por cima, com o risco do meio). No meio, a agulha fica no risco; pendendo, encosta numa
+  haste. Tudo atrás da cartela, que fica livre. O alto do garfo (1,43 m) passa 10 cm abaixo da linha do olho até a moldura e cai no meio dela, na
+  altura do divisor, onde não há escrita. Com uma travessa reta, o garfo lia como um banquinho: o arco resolveu.
+- **Os travessões** viraram ferro escuro com a **borda clara** por cima (o vocabulário do capítulo, §127.1): de longe, as duas linhas claras mostram
+  o paralelogramo pendendo.
+- Um degrau largo embaixo do plinto (a balança assenta numa laje própria) e a sombra de contato.
+
+**Os braseiros pendurados:**
+- **O braseiro, não a panela:** uma bacia de ferro escuro com o lábio aberto, três tiras de ferro claro que são as pernas (com o pé dobrado para fora)
+  e sobem pelo corpo, e, acima da boca, **três correntinhas** que se juntam numa argola. A corda passa pela argola e desce pela boca até a travessa
+  nas brasas (é o que diz «aceso, cai»). Uma panela pende de uma alça só; o braseiro, de três. Com hastes lisas no lugar das correntinhas, as três
+  acesas desenhavam um triângulo, o glifo ACENDER: saíram.
+- **O nome** continua onde estava, legível (nenhuma tira passa na frente dele: ficam a ±62° e atrás). Nada desce abaixo do pé (a linha do olho até a
+  lei passa 8 cm embaixo dele) e, caído na bacia, o GRANDE fica com a argola a 1,45 m, abaixo da chama baixa e da linha até a moldura.
+- **A corda** é de cânhamo cinza-palha: a de antes caía no vermelho da paleta e lia como sangue. O clarão da mira e a corda queimando são os mesmos.
+
+**A moldura:** uma **nervura vertical** de pedra clara (5 cm, saindo 7 cm da face) no meio do vão entre as duas colunas de boatos, das linhas até
+logo abaixo da lei. O lugar sai das próprias escritas (o losango de abertura da coluna da direita conta). Só na vertical e sem tocar a borda nem a
+lei: uma linha que fechasse uma caixa em volta de uma coluna leria como moldura talhada, a marca de CONFIRMADO. Rasa e da mesma pedra, ela sumia no
+pixel; com pontas largas, lia como um «I».
+
+**A folha p21:** um nicho de pedra lavrada na parede leste, no canto da entrada à direita (o mais longe da balança), a 1,1 m; a folha aparece só se a
+página tiver corpo (`HER_PAGES`) e vai para o caderno com `diary.addPage('p21')`, como a p20 da s4. O chão na frente do nicho ficou livre para as
+duas placas da ficha.
+
+**O desenho por quadro:** cada braseiro anda com três desenhos (a bacia, o ferro e as brasas) além do nome, da chama e da corda; cada travessão,
+com dois. Tudo o que é parado vai para o lote da sala. Os objetos de desenho da sala foram de 184 para 180 (215 para 211 com a sala resolvida),
+mesmo com a verga, a laje, o fiel, o nicho e o canto.
+
+**O que fica para decidir:**
+- **O segredo da p21 ainda não tem o mecanismo da ficha** (§3.5 de `docs/cap2/puzzles.md`: o nicho fechado, as duas placas, o dado de pedra numa
+  delas, o dado de Peso na outra abre o nicho). Hoje o nicho fica aberto com a folha à vista, e o texto dela («Pus o meu do lado») conta um gesto
+  que o jogador não fez. O mecanismo é regra de segredo: fica para o **[enigmista]**; o lugar está pronto.
+- Apagados e vistos de baixo, os braseiros ainda são massas escuras: a forma de braseiro aparece de lado e, sem dúvida, aceso e caído.

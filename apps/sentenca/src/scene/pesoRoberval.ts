@@ -8,6 +8,7 @@
 // conta (`dieFrozen`): o veredito é o que a Casa pesou no pouso.
 // (A ARTE fina é do cenógrafo: aqui é o funcional legível, nas cores e nos materiais da balança do capítulo.)
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Kit, lambert } from './kit';
 import type { Box, Ctx, Rect } from './types';
 import { Batch, type PesoMats } from './peso';
@@ -15,6 +16,12 @@ import type { Inscription } from './inscription';
 import { T } from '../i18n';
 
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: new THREE.Vector3(x0, y0, z0), max: new THREE.Vector3(x1, y1, z1) });
+// (a geometria no formato que o mergeGeometries aceita: sem índice, só posição, normal e uv)
+const lean = (g: THREE.BufferGeometry) => {
+  const n = g.index ? g.toNonIndexed() : g;
+  for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k);
+  return n;
+};
 
 export interface Roberval {
   readonly x: number;
@@ -59,6 +66,10 @@ export function makeRoberval(
   // ── o que é parado: o plinto, o poste com a cartela, os batentes ──
   const st = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) => B.stone(w, h, d, mat, X + x, y, Z + z);
   st(0.8, 0.14, 0.62, M.dressed, 0, 0.07, 0);
+  // (a arte) o degrau largo embaixo do plinto: a balança assenta numa laje própria, não no chão (cabe entre os batentes; o jogador não chega)
+  st(1.12, 0.06, 0.88, M.dressed, 0, 0.03, 0);
+  kit.solid(new THREE.Box3(new THREE.Vector3(X - 0.56, 0, Z - 0.44), new THREE.Vector3(X + 0.56, 0.06, Z + 0.44)), { rect: false });
+  kit.contact(X, Z, 2 * A + 1.4, 1.5);
   const POST_TOP = o.cartela - 0.17;
   st(0.22, POST_TOP - 0.14, 0.22, M.dressed, 0, 0.14 + (POST_TOP - 0.14) / 2, 0);
   // a CARTELA no alto do poste: «IGUAL CONFIRMADO», de frente para quem chega. Ela é o fiel: IGUAL acende com os pratos parados no meio
@@ -84,6 +95,25 @@ export function makeRoberval(
   iron(0.05, 0.12, 0.02, M.ironDark, 0, UP, 0.24);
   iron(0.05, 0.02, 0.12, M.ironDark, 0, UP - 0.05, 0.19);
   kit.solid(new THREE.Box3(new THREE.Vector3(X - 0.03, UP - 0.06, Z + 0.11), new THREE.Vector3(X + 0.03, UP + 0.06, Z + 0.25)), { rect: false }); // (o passador: o dado bate nele, §124)
+  // (a arte) o GARFO do fiel, atrás do poste: dois braços saem das costas do poste, sobem em duas hastes e fecham num arco por cima, com o
+  // risco do meio embaixo da travessa. A agulha (no travessão, abaixo) passa entre as hastes: no meio, a balança está igual. Tudo atrás da
+  // cartela, que fica livre; o alto (1,43 m) passa 10 cm abaixo da linha do olho até a moldura, e só no meio dela, entre as duas colunas
+  const FZ = -0.235; // (o plano do garfo; a agulha corre em z -0,19, entre ele e o poste)
+  const F0 = o.cartela - 0.08;
+  const F1 = o.cartela + 0.38;
+  const FR = 0.1; // (a meia largura do garfo; o arco de cima tem esse raio)
+  for (const s of [-1, 1]) {
+    iron(0.03, 0.03, 0.15, M.ironDark, s * FR, F0, -0.17); // o braço, das costas do poste até o plano do garfo
+    iron(0.025, F1 - FR - F0, 0.025, M.iron, s * FR, (F0 + F1 - FR) / 2, FZ); // a haste
+  }
+  {
+    // o ARCO por cima (meia volta de ferro: de longe, o garfo lê como o de uma balança, não como um banquinho) e o risco do meio, pendurado nele
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(FR, 0.014, 4, 10, Math.PI), M.iron);
+    arc.position.set(X, F1 - FR, Z + FZ);
+    B.add(arc);
+  }
+  iron(0.014, 0.05, 0.02, M.ironDark, 0, F1 - 0.025, FZ + 0.01); // o risco do meio
+  kit.solid(new THREE.Box3(new THREE.Vector3(X - 0.115, F0 - 0.015, Z + FZ - 0.015), new THREE.Vector3(X + 0.115, F1 + 0.025, Z - 0.095)), { rect: false });
   // ── o que mexe: os dois travessões (um par de barras, na frente e atrás do poste), as colunas e as bacias ──
   const g = new THREE.Group();
   g.position.set(X, 0, Z);
@@ -102,8 +132,27 @@ export function makeRoberval(
     const b = new THREE.Group();
     b.position.set(0, yy, 0);
     g.add(b);
-    for (const sz of [-1, 1]) mk(new THREE.BoxGeometry(2 * A + 0.1, 0.07, 0.035), M.iron, b, 0, 0, sz * 0.15);
-    mk(new THREE.CylinderGeometry(0.035, 0.035, 0.36, 8).rotateX(Math.PI / 2), M.ironDark, b, 0, 0, 0); // o eixo
+    // (a arte) o travessão é ferro escuro com a BORDA CLARA por cima (o vocabulário do capítulo: o que se mexe é escuro com a borda clara, §127.1;
+    // de longe, as duas linhas claras são o que mostra o paralelogramo pendendo). Uma malha por material em cada travessão
+    const parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    const part = (g0: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
+      const l = parts.get(mat) ?? [];
+      l.push(lean(g0.translate(x, y, z)));
+      parts.set(mat, l);
+    };
+    for (const sz of [-1, 1]) {
+      part(new THREE.BoxGeometry(2 * A + 0.1, 0.07, 0.035), M.ironDark, 0, 0, sz * 0.15);
+      part(new THREE.BoxGeometry(2 * A + 0.1, 0.018, 0.045), M.iron, 0, 0.044, sz * 0.15);
+    }
+    part(new THREE.CylinderGeometry(0.035, 0.035, 0.36, 8).rotateX(Math.PI / 2), M.ironDark, 0, 0, 0); // o eixo
+    if (yy === UP) {
+      // o FIEL: a agulha que sobe do eixo, atrás do poste, até o garfo; anda com o travessão (no meio = igual)
+      // (uma lâmina chata que afina: 7 cm no pé, 1,5 na ponta; mais fina, ela sumia no pixel)
+      const L = o.cartela + 0.33 - UP; // (a ponta chega a 1,38 m, logo abaixo do risco do garfo)
+      part(new THREE.CylinderGeometry(0.008, 0.036, L, 4).scale(1, 1, 0.3), M.iron, 0, L / 2, -0.19);
+      part(new THREE.BoxGeometry(0.06, 0.07, 0.05), M.ironDark, 0, 0, -0.18); // (o cubo que prende a agulha ao eixo)
+    }
+    parts.forEach((geos, mat) => mk(mergeGeometries(geos)!, mat, b, 0, 0, 0));
     beams.push(b);
   }
   // a alça do ferrolho, no travessão de cima, à direita do eixo
