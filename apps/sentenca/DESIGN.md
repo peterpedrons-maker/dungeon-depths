@@ -3577,3 +3577,54 @@ mudaram (`verify_c2_contrapeso` e os roteiros do enigmista conferidos depois). O
 **O que não deu**: o PEQUENO no chão do elevador **não se vê da entrada** (a mureta de 0,7 esconde todo o piso do elevador de quem está a 0 em E;
 da entrada só passaria uma coisa com mais de ~0,5 m de altura). Vê-se da ponta e da metade de lá do píer, do pé e do patamar. Da entrada, o que
 diz que o elevador pende é a corrente que sobe dele até a roda B e o lampião em cima dele.
+
+## 129. A sala 4 do capítulo 2: A Casa das Máquinas, a grande descida (`?cap2=1`)
+
+O respiro 1 do capítulo (área livre, sem trava; ficha s4 de `docs/cap2/puzzles.md`), feito a partir da planta aprovada: `src/scene/rooms/c2maquinas.ts`,
+no canto noroeste do salão de pesos. `planta_cap2.py` ganhou a caixa de verdade (`S[104]`, a mesma da estimativa: 23 × 22 m, origem no plano 40,5 · -26,
+anda para o norte), grava a sala em `planta_cap2.json`; `--checar` sem problemas e o quadrado da face 4 continua exato (32 m de lado, 90°). Entra-se
+pelo sul (o corredor de 24,5 m que vem da porta leste do Contrapeso), a -6,4; sai-se pela parede leste em z -38 do plano, no chão do salão, a -14
+(`exitDy` -7,6). O teto fica a -2,9 (em cima vêm a Lacuna e a Lousa de Giz).
+
+**O lugar** (a sala-quadro `cap2estilo.ts` em grande): a casa das máquinas do peso, de verga. O **patamar** da entrada, com guarda-corpo de ferro
+vazado sobre o meio-fio (dali se vê o salão inteiro, 7,6 m abaixo; um parapeito cheio esconderia a grade); a **rampa de carga** desce rente às
+paredes, 1:4 como a da sala-quadro, com frisos atravessados e guarda-corpo de ferro: a rampa 1 para o norte, ao longo da parede oeste, até o
+**descanso** no canto noroeste (a meio caminho, a -3,6), e a rampa 2 para o leste, ao longo da parede norte, até o pé, a 4,4 m da parede da porta.
+Sempre com o salão à direita. As tochas da parede norte descem em degraus junto com a rampa (de longe, desenham o caminho). Dois **pilares grossos**
+no salão seguram três vigas de ferro em I no teto (de parede a parede, nas mísulas) e as duas vigas de pedra da C7; barrotes de pedra entre as
+vigas de ferro. No canto sudeste, o **furo** estreito (um dos quatro da face 4, `skyHoles`, no plano em 52 · -28, conferido com `__mdd.skyHoles()`):
+o facho frio cai 11 m até a poça e o limo; ao lado, a **roda grande** presa no teto, com a corrente que sai de uma boca de ferro na parede leste e o
+**contrapeso** escuro pendurado no ar, por cima do poço dele (respira dois dedos num ciclo de 13 s: a máquina do outro lado). Na parede leste, as
+argolas com a corrente frouxa e a porta com as duas luzes.
+
+**O relevo do E** (o achado de E, puzzles.md §s4): na parede oeste do patamar, bem na cabeça da rampa (quem vai descer anda de frente para ele). Uma
+tábua da série de relevos (`achados.ts`, tipo novo `'e'`): em cima, dois braseiros acesos (três línguas talhadas) com o glifo E entre eles,
+talhado de verdade (`kit.inscribe`, vai ao caderno); embaixo, depois de um friso, um aceso e um apagado (só os carvões, sem fumaça) e o meio liso. O
+traço é cal fosca: `achadoRelief` ganhou `tone` (aqui 0,55), porque a cal inteira, na luz da sala, pegava o laranja e o brilho do pós-processo e lia
+como escrita acesa. [narrador] confere a figura.
+
+**A folha p20**: no descanso, num nicho de pedra lavrada na parede norte, de frente para quem chega pela rampa 1, com o toco de vela no peitoril; ao
+lado, encostada na parede oeste, a coberta enrolada sobre um pano (ela dormiu no meio da descida: «Pesa mais quando eu durmo»). A folha e o «Pegar
+a folha» (`diary.addPage('p20')`) só aparecem quando a página existir em `HER_PAGES` (o texto está pronto em `docs/cap2/textos.md` §1); até lá, o
+nicho fica vazio.
+
+**A constelação C7** (a regra é do enigmista: `src/scene/c7.ts`, `makeC7`; a sala entrega o gancho `C7Hook`): nove postes de tocha em grade 3×3 de
+passo 3 m (o poste na altura a 1,8 m, a chama a 2,55; os números que o enigmista conferiu contra o alcance do dado), as duas vigas de pedra logo
+atrás da fileira do fundo e da da frente, com a canaleta de ferro na face sul, bem em cima das chamas (com o óleo escuro, os bicos sobre as pontas
+e a faixa de fogo escondida), do contraforte no arrimo da rampa 1 à mísula do pilar. Os postes 0 e 8 afundados 1,3 m num poço justo, cada um com
+um GRANDE de pedra aferida preso na cinta, a corrente que corre de verdade por uma roda pendurada no garfo debaixo da viga (com a catraca e a
+cartela do IGUAL, que acende quando a catraca segura) até um cesto de ferro vazado na altura da cintura, para fora da grade (com a pedra dele na
+faixa de trás: o do 0 um GRANDE, o do 8 um PEQUENO, pelo `C7_MASS` do módulo). Três iscas apagadas nas paredes do salão, fora das linhas da grade;
+as rachaduras frias na frente da grade, no eixo dela; o nicho da gema na face do arrimo da rampa 1. **Resolvida no navegador, na sala de
+verdade**: o dado no cesto do 0 e recolher (o poste fica: IGUAL); as tochas 0, 2 e 6; a do 8 lá embaixo; o dado no cesto do 8 (o poste sobe, as
+duas vigas correm, o braseiro sobe); recolher (o 8 desce, o braseiro fica) e acendê-lo: o nicho abre com a gema `c7`.
+
+**A luz**: tochas a 42 nas paredes, nenhuma nos postes; duas na face do arrimo, embaixo do patamar (de cima não se veem: a luz cai no chão do salão e
+os postes fazem sombra comprida para o norte); névoa de 13 a 44 m e o ambiente a 1,2 (o salão é alto e as paredes ficam longe das chamas: com a
+névoa das salas 2 e 3, o salão visto do patamar sumia). **Colisão**: `verify_colisao --sala 29` sem buracos; os blocos das rampas em pedaços que
+descem (a altura da ponta baixa + 10 cm), o guarda-corpo em retângulos por trecho. **Desempenho**: o parado num lote por material, cada peça que
+anda (os postes, os cestos) uma malha por material; 165 a 182 desenhos por quadro no salão.
+
+**O que ficou de fora / a conferir**: o escuro sem fim no salão (o Contrapeso, sala vizinha ativa, conta como «caiu no poço» quem está mais de 3,3 m
+abaixo do chão dele, mesmo fora dele: a regra precisa ignorar `floorAt(...).k === 'fora'`; o arquivo é do enigmista); a folha p20 em `HER_PAGES`
+[narrador]; o nome em inglês e espanhol e o subtítulo provisório «O peso desce.» [narrador].

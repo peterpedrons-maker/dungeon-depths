@@ -32,6 +32,7 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'A Placa': T('A Placa', 'The Plate', 'La Placa'),
   'Os Quatro Pratos': T('Os Quatro Pratos', 'The Four Pans', 'Los Cuatro Platillos'),
   'O Contrapeso': T('O Contrapeso', 'The Counterweight', 'El Contrapeso'),
+  'A Casa das Máquinas': T('A Casa das Máquinas', 'The Engine House', 'La Casa de Máquinas'), // (provisório: o narrador revisa)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

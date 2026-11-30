@@ -784,7 +784,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     if (!falling) {
       const f = floorAt(p.x, p.z, feet);
       const air = feet > f.h + 0.15;
-      const dead = f.k !== 'tunel' && ((feet < G.morte && (air || f.k !== 'pier')) || (f.k === 'cesto' && !air));
+      const dead = f.k !== 'tunel' && f.k !== 'fora' && ((feet < G.morte && (air || f.k !== 'pier')) || (f.k === 'cesto' && !air));
       if (dead) {
         falling = true;
         ctx.blackout(2.5, () => {
