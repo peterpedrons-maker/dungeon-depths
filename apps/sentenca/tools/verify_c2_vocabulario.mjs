@@ -27,7 +27,9 @@ const CAP2 = [
   { sala: 's4 A Casa das Máquinas (respiro 1)', mostra: [...m('figura', 'e', 'brasa'), ...m('diario', 'dado')], exige: [] },
   // s5: as pedras penduradas têm PEDRA talhado (o achado de PEDRA, pedido pelo narrador para a s12); copiar DOIS, TRÊS e CINCO
   { sala: 's5 A Lousa de Pedra', mostra: [...m('rotulo', 'pedra'), ...m('figura', ...NUM(2, 3, 5)), ...m('frase', 'acender', 'n1', 'n2')], exige: ['acender', 'n1', 'n2'] },
-  { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
+  // s6 (3ª rodada, no jogo: rooms/c2gangorras.ts): IGUAL nas bochechas do eixo, que acende enquanto a calha segura sozinha (rótulo e efeito); FAZER
+  // é o modelo a copiar (um desenho, como no Fio: não se exige o sentido); «ACENDER UM» na porta, UM acende com a ignição
+  { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n1'), ...m('figura', 'fazer'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
   // s7 (2ª rodada, A Balança Acesa): o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois caíram acesos): efeito de E
   // e da lei; o GRANDE tem o glifo no aro (rótulo); IGUAL no fiel, MAIS e MENOS nos pratos quando a balança pende
   { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual', 'mais', 'menos'), ...m('rotulo', 'grande', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'brasa', 'conf', 'boato', 'n1', 'igual', 'verdade')], exige: ['acender', 'n3', 'brasa', 'conf', 'boato', 'grande', 'e', 'n1', 'n4', 'igual', 'verdade'] },

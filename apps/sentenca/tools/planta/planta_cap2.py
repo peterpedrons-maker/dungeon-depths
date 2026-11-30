@@ -153,7 +153,11 @@ put(R2(104, 'Casa das Máquinas', 'A Casa das Máquinas', None, None, None, -14.
 S[105] = {'n': 'A Lousa de Pedra', 'x0': -5.0, 'x1': 5.0, 'z0': -22.0, 'z1': 2.0, 'door': -22.0, 'ent': 2, 'exit': [0, -22, 0, -1], 'entry': [0, 2, 0, -1], 'y': -14.0, 'h': 4.4}
 LOUSAP = Room(105, 'E', 64.0, -38.0)
 put(R2(105, 'Lousa de Pedra', 'A Lousa de Pedra', None, None, None, -14.0, -9.6, -14.0, -14.0, room=LOUSAP))
-put(mk(106, 'As Gangorras', 'As Gangorras', (88.0, -33.0, 100.0, -11.0), 'N', 94.0, 'S', 'S', 94.0, 'S', -14.0, -9.6, -14.0, -14.0))
+# (a s6 já existe no jogo: rooms/c2gangorras.ts; a caixa de verdade é a da estimativa: 12 × 22 m, o teto a -9,6; girada para o SUL (anda do norte
+# para o sul): entra-se pela parede norte em x 94, vindo do corredor em L da s5, e sai-se pela parede sul em x 94, para a s7. Sem furo)
+S[106] = {'n': 'As Gangorras', 'x0': -6.0, 'x1': 6.0, 'z0': -20.0, 'z1': 2.0, 'door': -20.0, 'ent': 2, 'exit': [0, -20, 0, -1], 'entry': [0, 2, 0, -1], 'y': -14.0, 'h': 4.4}
+GANGORRAS = Room(106, 'S', 94.0, -31.0)
+put(R2(106, 'As Gangorras', 'As Gangorras', None, None, None, -14.0, -9.6, -14.0, -14.0, room=GANGORRAS))
 put(mk(107, 'Balança Acesa', 'A Balança Acesa', (80.0, -5.0, 96.0, 11.0), 'N', 88.0, 'S', 'S', 88.0, 'S', -14.0, -9.6, -14.0, -14.0, hole=(84.0, 4.0)))
 put(mk(108, 'Pontes Levadiças', 'As Pontes Levadiças', (81.0, 15.0, 95.0, 41.0), 'N', 88.0, 'S', 'S', 88.0, 'S', -14.0, -4.5, -14.0, -8.0))
 put(mk(119, 'o poço que sobe', 'O Poço que Sobe (o fim da s8)', (63.0, 44.1, 66.5, 62.0), 'E', 45.6, 'W', 'W', 60.0, 'W', -8.0, 2.5, -8.0, -1.5, kind='passagem'))
@@ -418,7 +422,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo

@@ -3684,3 +3684,67 @@ s3 (puzzles.md §0.1).
   - o subtítulo provisório «A pedra escreve.»;
   - o título dos autos (sugestão da ficha: PEDRA);
   - a legenda do erro, que hoje é a da Lousa («A Casa não aceitou / Não era isso.»).
+
+## 131. A sala 6 do capítulo 2: As Gangorras, o peso decide para onde o fogo corre (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2gangorras.ts`; a calha em `src/scene/pesoGangorra.ts`, que também servirá à s16; ficha s6 da 3ª rodada em
+`docs/cap2/puzzles.md`; nível 5; `tools/verify_c2_gangorras.mjs`; a solução no `PUZZLES.md`, Sala 31). O chão do Fio de Fogo (cap. 1) de novo,
+com cinco trechos que viram: a 1ª sala em que o Peso muda o caminho do Fogo, e não só o fim dele.
+- **Onde fica:** na planta aprovada, S[106] em `planta_cap2.py`, girada para o sul (`Room(106, 'S', 94, -31)`), a -14. Entra-se pela parede
+  norte, em x 94, vindo da porta da s5 por um corredor em L de 13 m; sai-se pela parede sul, em x 94, para a s7. A caixa é a da estimativa
+  (12 × 22 m, teto a 4,4 m); `--checar` não acusa nada e o quadrado da face 4 não muda (a s6 não tem furo).
+- **A geometria e a rede** ficam num bloco `const REDE = {...}; // fim da REDE` no topo da sala, em JSON puro, que o verificador LÊ do arquivo:
+  os dois não se separam.
+
+**A gangorra** (`makeGangorra`):
+- uma calha de pedra num eixo de ferro entre duas bochechas, com batentes embaixo das pontas: vazia, ela descansa num batente e FICA (é a
+  diferença para a balança, que tem o eixo em cima e volta ao meio);
+- o dado de Peso (2) parado numa ponta, fora de uma zona morta de 25 cm em volta do eixo, a vira em 0,5 s (`heavyDrag` no batente); com outra
+  face, «Leve demais» (calado para o dado de Fogo arremessado, que cai nas calhas o tempo todo);
+- a que PENDE tem uma pedra PEQUENA cintada de ferro numa ponta (1 contra 2): recolhido o dado, volta;
+- o IGUAL nas duas bochechas acende enquanto uma IGUAL virada segura sozinha (a lição do Contrapeso);
+- o óleo é uma poça escura na ponta baixa, que escorre em 0,9 s quando a calha vira; só então ela está **assentada** e leva fogo;
+- a calha entra na `FireGrid` como uma aresta cujas pontas a sala acerta a cada quadro pelo sentido assentado; a queima corre da ponta alta para a
+  baixa, com a frente de fogo e a luz andando;
+- **a poça que queima:** quando um braseiro pega, as calhas encostadas nele que não levam o fogo dali (descem PARA ele, ou não estão
+  assentadas) se gastam: a poça da ponta queima ali num clarão curto e a calha não leva mais fogo (o fogo não sobe).
+
+**A sala:**
+- nove braseiros em grade (passo 2,8 m; a linha do fundo em z -15,4), as canaletas fixas no chão (`makeFloorChannel`) e as cinco calhas
+  (0–4, 2–4 e 4–8 nas diagonais, 1–2 e 5–8 de lado); nada se cruza (o verificador mede);
+- **o mirante** na frente da grade: um patamar de 1,2 m com parapeito, a sacada do Fio em pequeno; sobe-se pela escada da frente e desce-se
+  pelas dos lados; de lá a calha mais longe é vista 15° para baixo (do chão, uns 9°);
+- **a parede da porta:** FAZER grande sobre o arco; a cópia à esquerda, na mesma altura; «ACENDER UM» e o soquete embaixo da cópia; tochas só
+  nas paredes dos lados;
+- **o fogo e o dado:** a sala segura o fogo parado durante a cena do dado queimando (o relógio começa com o dado já na mão); o dado de Peso numa
+  calha fica (`holdsDie`); depois do erro, volta;
+- **a pedra áspera:** o dado de Peso numa calha curta (8,8°) escorregaria até o eixo (no motor, ele chega a g·senθ/atrito = 0,65 m/s, acima dos
+  0,45 m/s em que é dado por parado). O `clampDie` da sala para o dado devagar (abaixo de 1,2 m/s) em cima de uma calha. Achado na prova do
+  navegador; o verificador agora confere;
+- **a leitura:** 2 s depois de o fogo parar. Certo: a cópia de ouro, FAZER acende, a porta abre. Errado: a cópia pisca o que o fogo escreveu
+  (2,6 s), o escuro (2,5 s), e no escuro tudo volta (`resetAll`); a 2ª ignição responde só com o som de erro.
+
+**A prova** (`verify_c2_gangorras.mjs`, OK): uma resposta entre 144 combinações; o centro, «virar tudo», «só as do desenho» e o glifo espelhado ou
+de ponta-cabeça não fecham; a pedra presa e «ACENDER UM» são necessárias; o verificador roda o motor quadro a quadro (a `FireGrid` com as poças
+que queimam: a conta sem ordem erra em 666 de 1440 casos); alcance de cada ponta a ~1,2 m do chão livre (o posicionar vai a 3,2 m); segurar a
+que pende depois de acender perde por 0,9 s; os custos de chutar (ao acaso ~25 min, só os pontos do glifo ~16 min, quem entendeu a que pende
+~3 min, quem lê tudo 1 tentativa).
+
+**Conferida no jogo** (enigmista, 30/11, PC e celular): a solução mirando de verdade; o hábito do Fio (fogo no centro); «só as do desenho»; a que
+pende voltando; o escuro repondo as calhas. `verify_colisao --sala 31` sem buracos, também resolvida (a capa do parapeito do mirante ganhou caixa
+própria: sobrava 4 a 5 cm).
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira (hoje é o funcional legível, tema `umida` com o desgaste da água do capítulo);
+  - a gangorra legível de longe: a calha inclinada, a ponta baixa escura de óleo, os chevrons; a pedrinha presa da que pende bem visível (hoje é
+    um cubo cinza com duas cintas);
+  - do mirante, no celular, as calhas escuras se perdem no chão escuro, e o dado da mão cobre o canto da frente à direita (o 8, onde vai o
+    fogo);
+  - o clarão da poça que queima na ponta baixa tem de ler «o fogo parou aqui» (é o que ensina a regra);
+  - a vista de cima do mirante, se a sala ganhar luz de cima (sem furo: a face 4 não passa aqui).
+- **[narrador]**
+  - o nome nos três idiomas (proposta, já em `roomnames.ts`: `T('As Gangorras', 'The Seesaws', 'Los Balancines')`);
+  - o subtítulo provisório «O peso decide para onde o fogo corre.» (nos três idiomas);
+  - o título dos autos;
+  - a legenda do erro, que hoje é a da Lousa («A Casa não aceitou / Não era isso.»), e a de «Leve demais / Só o dado pesado vira a calha.».

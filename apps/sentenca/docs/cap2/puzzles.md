@@ -394,16 +394,34 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** nenhum (a p21 foi para a s7).
 
 ### s6 · As Gangorras · nível 5 · Fogo + Peso · `verify_c2_gangorras.mjs`
-- **A ideia.** O chão do Fio de Fogo (cap. 1) de novo, mas quatro trechos são gangorras: o óleo corre para a ponta mais baixa e o dado numa ponta a
+> **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2gangorras.ts`, `pesoGangorra.ts`; DESIGN.md §131; PUZZLES.md, Sala 31).** O que a ficha da 2ª
+> rodada não aguentava no espaço e no motor, e o que mudou:
+> - **A rede cruzava.** A canaleta fixa 1→3 passava por baixo do eixo da gangorra 0–4 (as duas diagonais do mesmo quadrado), e a 5→1 por baixo
+>   do eixo da 2–4. Uma calha que vira não pode ter uma canaleta embaixo. As canaletas fixas foram refeitas nas bordas: 3→0, 6→3, 6→7, 7→4, 1→0.
+> - **A 3ª camada do nível 5.** A ficha tinha uma isca só (a 1–2, que fica). Entrou uma 5ª gangorra, a **5–8**, que começa vazando do 8 para o
+>   5 e tem de ser virada para ENTRAR no 8. A regra a entender é uma só: as calhas do desenho descem a partir da ignição, e as que encostam no
+>   desenho por fora têm de descer PARA ele. «Virar tudo» vaza pela 1–2; «virar só as do desenho» vaza pela 5–8; «fogo no centro» não alcança o 8.
+> - **A ordem importa.** Quando uma casa pega, a poça das calhas que descem PARA ela queima ali (o fogo não sobe) e a calha fica gasta, mesmo que
+>   a outra ponta pegue depois. Uma conta sem ordem erra em 666 de 1440 casos; o verificador agora roda o motor quadro a quadro (a `FireGrid`).
+> - **O dado escorregava.** O dado de Peso (gravidade 30, atrito 7) numa calha de 8,8° chega a 0,65 m/s, e o motor só o dá por parado abaixo de
+>   0,45: ele descia até o eixo. A pedra da calha é áspera: abaixo de 1,2 m/s o dado para em cima dela (`clampDie` da sala).
+> - **O tempo.** O fogo corre uma calha em 0,8 s; uma calha virada leva 0,5 s para bater no batente e 0,9 s para o óleo escorrer. Segurar a que
+>   pende DEPOIS de acender não chega a tempo: o centro pega 0,9 s antes de ela assentar.
+- **A ideia.** O chão do Fio de Fogo (cap. 1) de novo, mas cinco trechos são gangorras: o óleo corre para a ponta mais baixa e o dado numa ponta a
   faz descer. A gangorra IGUAL (eixo com IGUAL talhado) fica virada; a que PENDE (uma pedrinha presa numa ponta) volta quando o dado sai. E o fogo
   precisa do dado na mão.
-- **O que se lê.** «ACENDER UM» e o glifo FAZER grande sobre o arco (a Casa lê pontos e linhas queimadas).
-- **Solução.** 1) Virar a gangorra 0-4 (dado na ponta do 0, recolher) e a 2-4 (dado na ponta do 2, recolher). 2) Pôr fogo no canto da frente à
-  direita (8): o fogo desce pela gangorra que pende (8 → 4) e o centro o manda ao 0 e ao 2. A 1-2 fica como está (isca).
-- **Dedução?** A lição do Fio («fogo no centro») também escreveria FAZER, mas só com a gangorra que pende virada para o 8: o dado teria de estar nela
-  e na mão ao mesmo tempo. Como a sala começa, nenhuma ignição escreve FAZER.
-- **Testar à força.** 72 combinações; cada erro: escuro, 4 s de frio, e virar de novo custa 2 a 3 idas.
-- **Palavras.** ACENDER, UM (cap. 1); IGUAL (rótulo no eixo).
+- **A rede** (casas 0 a 8 linha a linha; a linha 0 é a do fundo, a da porta): canaletas fixas 3→0, 6→3, 6→7, 7→4, 1→0; gangorras 0–4, 2–4,
+  1–2 e 5–8 (IGUAL) e 4–8 (PENDE, a pedra na ponta do 4). No começo: 0–4 e 2–4 descem para o 4, a que pende leva do 8 ao 4, a 1–2 do 1 ao 2, a
+  5–8 do 8 ao 5.
+- **O que se lê.** «ACENDER UM» e o glifo FAZER grande sobre o arco (a Casa lê pontos e linhas queimadas), com a cópia ao lado.
+- **Solução.** 1) Virar a 0–4 (dado na ponta do 0, recolher), a 2–4 (dado na ponta do 2) e a 5–8 (dado na ponta do 8). 2) Pôr fogo no canto da
+  frente à direita (8): o fogo desce pela que pende até o centro, e o centro o manda ao 0 e ao 2. A poça da 5–8 queima no 8, a da 1–2 no 2.
+- **Dedução?** A lição do Fio («fogo no centro») só escreveria FAZER com a que pende virada para o 8: o dado teria de estar nela e na mão ao mesmo
+  tempo. Como a sala começa, nenhuma ignição escreve FAZER.
+- **Testar à força.** 144 combinações (16 montagens × 9 ignições), 72,5 tentativas na média ao acaso (~25 min); testando só os pontos do glifo,
+  52 (~16 min); quem entendeu a que pende (o fogo no 8), 8,5 (~3 min); quem lê tudo, 1. Cada erro: a cópia pisca o que o fogo escreveu, o
+  escuro, e no escuro a Casa repõe as calhas (virar de novo custa ~5 s cada).
+- **Palavras.** ACENDER, UM (cap. 1); IGUAL (rótulo no eixo, que acende enquanto ela segura sozinha); FAZER é um desenho a copiar.
 - **Cenógrafo.** Gangorra legível de longe: a calha inclinada, com a ponta baixa escura de óleo; a pedrinha presa da que pende bem visível.
 
 ### s7 · A Balança Acesa · nível 5 · Peso + Fogo · `verify_c2_balanca_acesa.mjs` (nova; substitui «A Placa que Julga»)

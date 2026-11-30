@@ -616,6 +616,65 @@ numa corda: ou uma **pedra sozinha**, ou uma **barra de ferro** com uma pedra em
   pedra sozinha do canto) com a cópia piscando, o escuro, as pedras de volta e o dado na mão; a terceira corda da porta, fria.
   `verify_colisao --sala 30` sem buracos, também resolvida.
 
+### Sala 31 (cap. 2, s6) — As Gangorras — NÍVEL 5 (Fogo + Peso; `tools/verify_c2_gangorras.mjs`; `rooms/c2gangorras.ts`, `pesoGangorra.ts`)
+**O Fio de Fogo com calhas que viram.** O chão do Fio de Fogo de novo: nove braseiros em grade (passo 2,8 m) ligados por canaletas de óleo que
+descem num sentido só (os chevrons mostram). Cinco trechos são **gangorras**: uma calha de pedra num eixo, entre dois braseiros, com óleo dentro.
+- **O óleo corre para a ponta mais baixa, e o fogo desce com ele.** A ponta baixa se vê: a calha inclinada, a poça escura de óleo, os chevrons.
+- **O dado de Peso numa ponta faz essa ponta descer** (perto do eixo não vira nada; outra face: «Leve demais»).
+- **A gangorra IGUAL** (IGUAL talhado nas bochechas do eixo) fica como está quando o dado sai, e o IGUAL acende enquanto ela segura sozinha.
+- **A gangorra que PENDE** (uma pedra pequena cintada de ferro numa ponta) volta para o lado da pedra quando o dado sai.
+- **O fogo precisa do dado na mão:** enquanto o dado pesa numa calha, não há Fogo.
+- **Cada calha tem uma carga de óleo.** Quando um braseiro pega, o fogo desce pelas calhas que descem DELE; a poça das que descem PARA ele queima
+  ali mesmo (o fogo não sobe) e a calha fica gasta. Uma calha que acabou de virar só leva fogo depois de bater no batente e o óleo escorrer
+  (~1,4 s).
+- **A porta:** o glifo FAZER grande sobre o arco, a cópia (casa lisa) à esquerda dele e «ACENDER UM» embaixo da cópia (uma ignição só; o
+  soquete ao lado acende quando ela é gasta). Quando o fogo para, a Casa espera 2 s e lê os pontos (braseiros acesos) e as linhas (canaletas e
+  calhas queimadas).
+  - **Certo:** a cópia fica de ouro, FAZER acende e a porta abre.
+  - **Errado:** «A Casa não aceitou»; a cópia pisca o que o fogo escreveu; vem o escuro (2,5 s), e no escuro a Casa repõe tudo (braseiros
+    apagados, calhas no começo com óleo novo, o dado na mão).
+- **O mirante:** um patamar de 1,2 m na frente da grade (sobe-se de frente, desce-se pelos lados), de onde a rede inteira se vê de cima.
+
+**A rede (casas 0 a 8, linha a linha; a 0 é o canto do fundo à esquerda, junto da porta; a 8, o canto da frente à direita, junto da entrada):**
+- canaletas fixas: 3→0, 6→3, 6→7, 7→4, 1→0;
+- gangorras, como a sala começa: **0–4** IGUAL (desce para o 4), **2–4** IGUAL (para o 4), **4–8** que PENDE (a pedra na ponta do 4: leva do 8
+  ao 4), **1–2** IGUAL (do 1 para o 2), **5–8** IGUAL (do 8 para o 5);
+- FAZER = os pontos 0, 2, 4, 8 e as linhas 0–4, 2–4, 4–8 (um V com o rabo para o canto da frente à direita).
+
+**Solução, em passos:**
+1. Face de Peso. **Pôr o dado na ponta do 0 da calha 0–4** (a diagonal do canto do fundo à esquerda ao centro): ela vira para o 0. Recolher o
+   dado: ela fica (IGUAL).
+2. **Pôr o dado na ponta do 2 da calha 2–4** (a diagonal do canto do fundo à direita ao centro) e recolher.
+3. **Pôr o dado na ponta do 8 da calha 5–8** (a curta, na direita, entre o meio e o canto da frente) e recolher: agora ela desce para o 8.
+4. Não mexer na 1–2 nem na que pende (ela já leva do 8 ao centro).
+5. Face de Fogo. **Acender o braseiro do canto da frente à direita (8).** O fogo desce pela que pende até o centro, e o centro o manda ao 0 e ao
+   2. A poça da 5–8 queima no 8 e a da 1–2 queima no 2: nada vaza. A cópia mostra FAZER e a porta abre.
+
+- **Por que é dedução:**
+  - O fogo é UM e só desce: de uma ignição ele tem de alcançar os quatro pontos do FAZER. O rabo (4–8) é a calha que PENDE, e ela só leva do 8
+    para o centro (não fica virada sem o dado). Então a ignição é o 8, e do centro o fogo tem de descer para o 0 e para o 2.
+  - O hábito do Fio («fogo no centro») só escreveria FAZER com a que pende virada para o 8, e para isso o dado teria de estar nela e na mão ao
+    mesmo tempo. A pedra presa é a pista que tira o fogo do centro.
+  - As calhas do desenho descem a partir da ignição (0–4 e 2–4 viram para fora do centro). As que encostam no desenho por fora têm de descer
+    PARA ele (a 5–8 vira para entrar no 8; a 1–2 já entra no 2 e fica).
+- **As iscas fecham** (o verificador prova):
+  - «fogo no centro», em qualquer montagem possível (o centro não alcança o 8);
+  - «virar todas as gangorras» (o 2 vaza pela 1–2 para o 1);
+  - «virar só as do desenho» (o 8 vaza pela 5–8 para o 5: o erro mais provável, que acende o 5 e queima a 5–8 a mais, à vista no chão e na cópia);
+  - FAZER lido espelhado ou de ponta-cabeça (a sala não tem as calhas dele);
+  - segurar a que pende DEPOIS de acender (o truque da s16): o centro pega 0,9 s antes de a calha assentar;
+  - **as pistas são necessárias:** sem a pedra presa (a que pende como IGUAL) haveria 4 respostas; com duas ignições, mais 2.
+- **Custo de chutar** (cada tentativa ~21 s em média: virar as calhas, acender, o fogo correr, a leitura, o erro e o escuro):
+  - ao acaso, 144 combinações (16 montagens × 9 ignições): 72,5 tentativas na média, ~25 min;
+  - testando só os pontos do glifo (centro primeiro), montagem por montagem: 52 tentativas, ~16 min;
+  - quem entendeu a que pende (o fogo no 8) e testa as montagens: 8,5 na média, ~3 min;
+  - quem virou as duas do desenho e acende no 8, sem olhar as de fora: 2,5 na média, e o erro mostra o vazamento correndo para o 5;
+  - quem lê tudo: 1 (três viradas e um fogo, ~30 s).
+- **Palavras:** ACENDER, UM (cap. 1); IGUAL (rótulo e efeito no eixo); FAZER é um desenho a copiar (o segredo do Fio, cap. 1).
+- **Conferida no jogo** (enigmista, 30/11, PC e celular): a solução mirando de verdade (o posicionar a 1,5 m de cada ponta), o hábito do Fio
+  (fogo no centro com as três viradas: acende 0, 2, 4, falta o rabo, a cópia pisca, o escuro repõe as calhas e o dado volta à mão), «só as do
+  desenho» (acende o 5), a que pende voltando quando o dado sai. `verify_colisao --sala 31` sem buracos, também resolvida.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

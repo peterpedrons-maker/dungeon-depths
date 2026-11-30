@@ -36,6 +36,7 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // Em espanhol, "casa de máquinas" é o nome comum do lugar, como em português)
   'A Casa das Máquinas': T('A Casa das Máquinas', 'The Machine House', 'La Casa de Máquinas'),
   'A Lousa de Pedra': T('A Lousa de Pedra', 'The Stone Slate', 'La Pizarra de Piedra'),
+  'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 
