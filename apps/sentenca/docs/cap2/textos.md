@@ -105,6 +105,10 @@ gemas) é o `enigmista` **[enigmista]**.
         'Creo que aquí se pesa lo que uno hizo. No sé qué ponen en el otro platillo.',
       ),
     ],
+    // (NO JOGO, 30/11, em herpages.ts: a 1ª linha mudou para o que a sala tem. Não há "pesos do tamanho de gente" lá embaixo; há a Balança
+    // Grande, com pratos onde cabe uma pessoa: "Lá embaixo, uma balança. Num prato cabe uma pessoa." / "Down there, a scale. A person fits on a
+    // pan." / "Allá abajo, una balanza. En un platillo cabe una persona." A 2ª linha fica. O erro dela fica mais nítido e o mural, a um passo,
+    // responde: no prato do vulto curvado, PENA; no outro, CRIME. 10 / 10 / 10 linhas)
   },
   {
     id: 'p25',
@@ -428,6 +432,10 @@ convivem ("já houve uma tábua ali" e "cabe mais uma") e nunca se diz quem tiro
    com o relevo, sem frase.
 8. **O mural de PENA só com rótulos** (PENA · IGUAL · CRIME) ou com a frase inteira `pena igual crime conf` (a linha 2 com CONFIRMADO, como as
    tábuas).
+   **Recomendação do narrador (30/11, com a sala pronta): só rótulos, como está.** (a) Figura + rótulo embaixo de cada parte é o canal mais forte
+   (K2), sem gramática para decifrar. (b) Lidos da esquerda para a direita, os rótulos já dizem PENA IGUAL CRIME, **sem marca**: nas tábuas da s10
+   a mesma frase tem CONFIRMADO, no altar da s18 tem BOATO, e quem compara é o jogador. Com a frase inteira, seria a 3ª vez com CONFIRMADO e o
+   mural viraria lei, adiantando a virada do altar. (c) Nenhum glifo muda.
 9. **JULGAR no cap. 2** (relevo acima do altar do Eco, s18) ou no cap. 3; e, no relevo, um dado na mão do Contável (sem lançar), semente da lei
    perdida do cap. 4. Recomendo cap. 2 sem o dado.
 10. **A folha da chave ajustada aos dois pedestais:** "Deu igual em todas, menos numa das chaves. / Essa está comigo. Não abre nada." (era

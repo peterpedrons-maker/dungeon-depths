@@ -4828,6 +4828,14 @@ parapeito fica laranja com o Fogo na mão): a proposta do §138 (a luz mais pert
 risco de giz some em cima das placas (§138): só os vãos guardam o traço. (3) A s12 começa a +7,3; o pátio já desce 2,25 m, e a espiral pode
 continuar descendo dentro da s12.
 
+**[narrador] Os textos (30/11).** A legenda «Bancos virados para o vazio.» / «Benches facing the void.» / «Bancos de cara al vacío.» (no lugar de
+«Lá embaixo, o salão inteiro.», que dizia o que a tela já mostra). O nome em inglês «The Lookout over the Weights» (era «The Weights Lookout»); o
+espanhol fica. A **p24** entrou em `herpages.ts` (só com `CAP2`; o nicho já a mostra): «Lá embaixo, uma balança. Num prato cabe uma pessoa.» /
+«Acho que aqui se pesa o que a gente fez. Não sei o que põem no outro prato.», força 0, com um erro leve que o mural ao lado responde
+(`textos.md` §1). A legenda da C8 («O peso e o giz escreveram alguma coisa.») fica: é a família da C1 e da C7 («As tochas escreveram alguma
+coisa.»), e "o peso" é o mesmo sujeito do erro da s5. Sem pensamento ao entrar (respiro). O item 8 (rótulos ou frase no mural) segue com o
+Pedro; a recomendação é só rótulos (`textos.md` §7). **[cenógrafo]** a Balança Grande da s18 tem de manter pratos onde caiba uma pessoa (a p24 diz).
+
 ## 138. A constelação C8 do Mirante dos Pesos, e as três notas do Arquivo Alto (`?cap2=1`; enigmista)
 
 > Escrita junto com a sala 11 do cenógrafo (§137, `rooms/c2mirante.ts`): a regra é daqui, o desenho é de lá, e os dois só se falam pelo gancho.

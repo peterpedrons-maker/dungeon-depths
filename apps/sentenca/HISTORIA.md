@@ -464,7 +464,8 @@ folhas muda.
   |---|---|---|
   | A mesma frase. Aqui, outra marca. | The same sentence. A different mark here. | La misma frase. Aquí, otra marca. |
 - **s11, respiro 2:** de cima, o salão de pesos das próximas salas; uma das portas lá embaixo ainda não tem título (é a que ele verá ser escrita em
-  s15).
+  s15). A folha do caminho (p24, força 0) erra de leve: ela acha que no prato da balança vai "o que a gente fez" e não sabe o que vai no outro;
+  o mural de PENA, ao lado, mostra o vulto com a pedra (PENA) num prato e o CRIME no outro. O caderno não corrige; a parede, sim.
 - **s12 a s17:** Fogo, Peso e giz. Em s15, o Escrivão escreve, do alto, o título de uma porta à frente.
 - **s18, o altar do Eco:** a linha 2, a giz. PENA se ensina neste capítulo (mural com a Balança grande).
 - **Folhas (9):** 2 no caminho; 7 em segredos. Entre elas:

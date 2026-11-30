@@ -44,8 +44,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // (o apelido dela: o térreo da Biblioteca já é um arquivo de sentenças, e este fica em cima. "Alto" é o andar e as estantes até o teto; e
   // prepara o Arquivo na rocha do cap. 4, o mesmo lugar lá embaixo. Narrador, 30/11)
   'O Arquivo Alto': T('O Arquivo Alto', 'The High Archive', 'El Archivo Alto'),
-  // (placeholder do cenógrafo, §137: o narrador revisa o tom nos três)
-  'O Mirante dos Pesos': T('O Mirante dos Pesos', 'The Weights Lookout', 'El Mirador de los Pesos'),
+  // (o apelido dela: o lugar de onde se olhava o salão de pesos. "The Weights Lookout" lia como substantivo empilhado; "over" diz de cima, que é
+  // o que o lugar é. Em espanhol, "mirador" já é isso. Narrador, 30/11)
+  'O Mirante dos Pesos': T('O Mirante dos Pesos', 'The Lookout over the Weights', 'El Mirador de los Pesos'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');

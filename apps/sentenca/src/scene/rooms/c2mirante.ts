@@ -618,8 +618,9 @@ export function buildC2Mirante(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'O Mirante dos Pesos',
-    // (placeholder para o narrador: o que se vê ao entrar, sem tocar no puzzle)
-    subtitle: T('Lá embaixo, o salão inteiro.', 'Below, the whole hall.', 'Abajo, el salón entero.'),
+    // (narrador, 30/11: o que se vê da entrada, os bancos entre ele e o vão. Constata que alguém assistia, sem dizer a quê; o "vazio" é o vão e
+    // o que sobrou dele. O salão inteiro a tela já mostra)
+    subtitle: T('Bancos virados para o vazio.', 'Benches facing the void.', 'Bancos de cara al vacío.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

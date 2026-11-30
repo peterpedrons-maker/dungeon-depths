@@ -370,6 +370,25 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p24',
+    where: 'O Mirante dos Pesos (cap. 2, s11, respiro 2; NO CAMINHO): o nicho da parede sul do terraço, perto do mural da Balança grande, com a vela gasta',
+    // (força 0, E2: não fala do Escrivão. O que ela viu lá embaixo é o que o jogador vê: a Balança Grande, com pratos onde cabe gente (o rascunho
+    // dizia "pesos do tamanho de gente", que a sala não tem). ERRO PLANTADO, de leve: ela acha que no prato vai "o que a gente fez", e não sabe o
+    // outro. O mural a um passo responde e a corrige sem dizer: no prato do vulto curvado está PENA, no outro, CRIME. O caderno não corrige; a
+    // parede, sim. [cenógrafo] a balança da s18 tem de manter pratos onde caiba uma pessoa. "pan" é o prato, "plate" é a PLACA; "platillo", como nos
+    // Quatro Pratos. "what you did" é o "a gente" genérico que acerta o jogador; "lo que uno hizo" no espanhol. Medida: 10 / 10 / 10 linhas)
+    body: CAP2
+      ? [
+          T('Lá embaixo, uma balança. Num prato cabe uma pessoa.', 'Down there, a scale. A person fits on a pan.', 'Allá abajo, una balanza. En un platillo cabe una persona.'),
+          T(
+            'Acho que aqui se pesa o que a gente fez. Não sei o que põem no outro prato.',
+            "I think this is where they weigh what you did. I don't know what goes on the other pan.",
+            'Creo que aquí se pesa lo que uno hizo. No sé qué ponen en el otro platillo.',
+          ),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.
