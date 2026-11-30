@@ -168,13 +168,21 @@ export function achadoTexture(kind: AchadoKind) {
       crimeScene(g, 117, 20, 143, 50, 1);
     } else if (kind === 'e') {
       // O E (s4, a Casa das Máquinas; puzzles.md §s4): em cima, DOIS braseiros acesos, e entre eles o lugar do glifo E (a sala o talha por
-      // cima, com `kit.inscribe`, para ele ir ao caderno quando o jogador olha); embaixo, separados por um friso, um aceso e um APAGADO, e o
-      // meio liso, sem o E. Lido de cima para baixo: os dois acesos = E; um só, não.
+      // cima, com `kit.inscribe`, para ele ir ao caderno quando o jogador olha); embaixo, separados por um friso, DOIS PARES menores, cada um
+      // com o meio liso, sem o E: à esquerda um aceso e um apagado, à direita dois apagados. Lido de cima para baixo: os dois acesos = E; um só,
+      // não; e dois IGUAIS também não (o par apagado mata a leitura «E = mesmo estado», que abria uma 2ª resposta na s7). Os dois braseiros de
+      // cada par têm o mesmo tamanho de propósito: tamanho diferente puxaria GRANDE/PEQUENO, e a fileira de cima (iguais) passaria a ler como
+      // «E = mesmo tamanho».
       carve(g, [[[10, 51], [150, 51]]], 1);
       brazierCarving(g, 30, 45, true);
       brazierCarving(g, 130, 45, true);
-      brazierCarving(g, 30, 94, true);
-      brazierCarving(g, 130, 94, false);
+      // (0,78: o maior que cabe; de longe, da entrada do patamar, o que separa aceso de apagado são as línguas de fogo, e elas somem antes do resto)
+      const S = 0.78;
+      const PAR = 15; // (cada braseiro a 15 px do meio do par: ~10 px de pedra lisa entre os dois e ~34 px entre os pares; os pares em x 38 e 122)
+      for (const [mx, a, b] of [[38, true, false], [122, false, false]] as [number, boolean, boolean][]) {
+        brazierCarving(g, mx - PAR, 92, a, S);
+        brazierCarving(g, mx + PAR, 92, b, S);
+      }
     } else {
       // JULGAR (s18): a balança cujo poste e travessão SÃO o glifo (a cruz com um ponto em cada ponta). Num prato, um vulto de pé; no outro,
       // uma tábua de sentença (riscos de escrita). Atrás, um Contável feito de pontos, com a mão no poste
