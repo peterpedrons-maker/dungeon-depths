@@ -21,7 +21,7 @@
 |---|---|---|---|---|---|
 | 1 | A Placa | Peso | **2** | o corredor ensina a placa; na sala as correntes cruzam: o dado vai na placa do outro lado da grade, posicionado pelo postigo dela | `verify_c2_placa` |
 | 2 | Os Quatro Pratos | Peso | **3** | a 1ª metade mostra que o dado pesa como um GRANDE; a porta, travada, pede «IGUAL TRÊS PEQUENO»: o dado pesa junto com o pequeno preso no prato | `verify_c2_pratos` |
-| 3 | O Contrapeso | Peso | **4** | a laje IGUAL fica; a ponte B e o elevador dividem a roda: o dado no elevador ergue a ponte, e recolhê-lo, de dentro, leva o jogador para cima | `verify_c2_contrapeso` |
+| 3 | O Contrapeso | Peso | **4** | o píer IGUAL fica em cima e é o único lugar que alcança o elevador; o dado nele ergue a ponte B, e recolhê-lo, de dentro, leva o jogador para cima | `verify_c2_contrapeso` |
 | 4 | A Casa das Máquinas | (Peso + Fogo no segredo) | respiro 1 | área livre; a folha p20; o achado de E; a constelação C7 (gema) | `verify_c2_constelacoes` (C7) |
 | 5 | A Lousa de Pedra | Peso + Fogo | 4 | escrever com peso: o fogo queima as cordas e as pedras caem nas placas; o dado é o último ponto | `verify_c2_lousa_pedra` |
 | 6 | As Gangorras | Peso + Fogo | 5 | o Fio de Fogo com calhas que viram: o peso decide para onde o fogo corre, e a que pende precisa do dado na mão para acender | `verify_c2_gangorras` |
@@ -243,31 +243,96 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   cinta de ferro); os pinos de ferro da 2ª metade à vista (é o que diz «esta balança espera»); as pedras com o tamanho bem diferente (o grande é o
   dobro do pequeno); MAIS e MENOS legíveis a 4 m.
 
-### s3 · O Contrapeso · nível 4 · Peso · `verify_c2_contrapeso.mjs` (2ª rodada: o elevador)
-- **A ideia.** A corrente na roda, nos dois sentidos: o IGUAL fica onde o dado deixou; o que pende volta. E o que se faz com isso: **subir**. A Casa
-  não pesa gente, mas leva quem está em cima.
-- **A forma.** ENTRADA (alta) · poço A · ILHA · poço B · o PÉ DO POÇO do elevador, e acima dele o PATAMAR da porta.
-  - Corrente A: a laje A (um GRANDE) × o cesto A (dois PEQUENOS): IGUAL.
-  - Corrente B: a laje B (um GRANDE) e o **ELEVADOR** (uma plataforma com um PEQUENO preso no piso) **na mesma roda**. Sozinhos, a laje B pesa mais:
-    ela está no fundo do poço B, e o elevador lá em cima, rente ao patamar.
-  - O elevador lá em cima só se alcança com o dado **da ENTRADA** (da ilha, a borda do patamar o tapa); o cesto A, da entrada e da ilha. Do pé do
-    poço, uma escadinha de serviço volta à entrada. A porta, no patamar, com a placa («PLACA ABRIR PORTA CONFIRMADO»).
-- **Solução.** 1) Da entrada, o dado no cesto A: a laje A sobe. 2) Recolher: ela fica (o IGUAL da roda acende). 3) Ainda da entrada, arremessar o
-  dado no elevador lá em cima: 1 + 2 contra 2, ele desce até o pé do poço e a laje B sobe. 4) Atravessar A e B. 5) Subir no elevador, onde está o
-  dado. 6) **Recolher o dado**: o elevador sobe com o jogador até o patamar (e a laje B cai atrás). 7) O dado na placa.
-- **Dedução?** Nível 4: planejar antes de agir. O dado tem de estar no elevador ANTES de atravessar (só a entrada o alcança), e para isso a laje A
-  tem de ficar em cima sozinha (o IGUAL). E o gesto que surpreende: recolher, dentro do elevador, é o que leva para cima. O verificador prova que
-  tirar qualquer peça deixa a sala sem saída: sem o IGUAL do A; sem a carona; se a Casa pesasse gente (o elevador com ele em cima nunca subiria). E
-  que, se o elevador se alcançasse da ilha, o IGUAL não faria falta: o lugar de onde se vê o elevador é parte da pista.
-- **Testar à força.** 22 estados; sem punição. O erro mais natural (recolher do chão do pé do poço, para levar o dado à placa) manda o elevador para
-  cima VAZIO e a ponte B para o fundo: o jogador vê o que o dado segurava. A escadinha de serviço volta à entrada, e de lá o dado alcança o elevador
-  de novo (os 22 estados ainda levam à porta). Quem empurra a laje A para o fundo estando na ilha a levanta de novo pelo cesto. Cair num poço: o
-  escuro e a volta à entrada (1.4 item 5).
-- **Palavras.** Nenhuma nova (IGUAL na roda, pelo efeito).
-- **Cenógrafo.** Os dois lados da roda B legíveis juntos da entrada (a laje B no fundo e o elevador em cima, na mesma corrente); o elevador lá em
-  cima visível da entrada e tapado da ilha; o cesto A aberto, com as pedras por cima; o pé do poço com a escadinha de serviço; poços fundos; a
-  escadinha da p19 no poço A (3.5).
-- **[motor]** A plataforma que leva o jogador e o dado em cima dela (1.5, `Corrente`): é a 1ª sala que precisa dela no caminho principal.
+### s3 · O Contrapeso · nível 4 · Peso · `verify_c2_contrapeso.mjs` (3ª rodada: a geometria de verdade, com o alcance real do dado)
+- **Por que mudou (30/11).** A 2ª rodada mandava «da entrada, arremessar o dado no elevador lá em cima», por cima de dois poços e de uma ilha. Com a
+  física do Peso (`scene.ts`: `PHYS[2]`, 6,5 m/s, gravidade 30; `PLACE_RANGE` 3,2 m) isso não existe: o centro do dado sobe no máximo a **2,19 m**
+  dos pés; até o mesmo nível o voo vai a **2,44 m** da mão parado e **4,0 m** correndo com Shift (a mão herda 0,6 da velocidade, 5,67 m/s), e depois
+  rola menos de 1 m; posicionar alcança 3,2 m do olho, em linha reta. A ideia fica (o IGUAL fica, o que pende volta; subir de carona recolhendo o
+  dado de dentro do elevador); muda o lugar de onde o elevador se alcança.
+- **A ideia, em uma frase.** A laje A virou um **píer**: o dado no cesto a ergue do poço até a boca do poço do elevador, e é só da ponta dele (com o
+  dado de volta na mão, porque o IGUAL segura o píer) que se põe o dado no elevador; o elevador desce, a laje B sobe, e quem entra nele e recolhe o
+  dado sobe junto até a porta.
+- **A planta (não mudou).** A caixa da planta aprovada (`planta_cap2.py`, sala 103): no plano, x 10 a 35,5 e z -10 a 1; entra-se pelo sul em
+  x 14 e sai-se pelo leste em z -4,5, as duas a -6,4; os poços a -12; o teto a -2,4. Nada sai da caixa, nenhuma porta muda.
+- **As medidas, em coordenadas LOCAIS** (x para leste a partir da entrada, no mundo x - 14; z +2 na parede da entrada e -9 no fundo, no mundo z + 1;
+  y 0 = o chão da entrada, no mundo -6,4; a caixa vai de x -4 a 21,5; os poços a y -5,6; o teto a +4,0). As mesmas medidas estão no topo do verificador
+  (`G`), e é dele que a sala deve copiar:
+
+  | peça | x | z | y (em cima / embaixo) | o que é |
+  |---|---|---|---|---|
+  | ENTRADA (E) | -4 a 7 | +2 a -9 | 0 | o salão de entrada, de onde se vê a máquina inteira |
+  | escadinha de serviço | 4 a 7 | +2 a +0,9 | 0 → -2,4 | 12 degraus de 0,2 × 0,25 m, descendo para leste, rente à parede sul; liga E e a ilha nos dois sentidos |
+  | poço A | 7 a 14,5 | -1,6 a -9 | fundo -5,6 | o poço do píer e do cesto (ao norte do píer vai até x 14,5) |
+  | **píer (laje A)** = um GRANDE | 7 a 12,35 | -1,62 a -3,9 | **0** / -5,0 | 5,35 × 2,3 m; encosta em E pelo oeste e na mureta pelo leste; em cima continua o chão de E |
+  | grade alta do píer | 9,5 a 12,35 | -1,62 a -1,75 | +2,2 acima do píer (anda com ele) | grade de ferro na borda sul: barra o jogador e o dado (o pico do dado é 2,19) |
+  | **cesto A** = dois PEQUENOS | 7,7 a 8,7 | -6 a -7 | fundo 0 / **-5,0** (o contrário do píer) | aberto, com as pedras por cima; borda 0,5 acima do fundo; a 0,7 m da borda de E |
+  | mureta da boca do poço | 12,35 a 12,5 (e o lado norte, 12,35 a 14,5 × -4,0 a -4,15) | -1,5 a -4,15 | +0,7 | pedra; barra o jogador (sobe mais de 0,3), deixa passar a mira por cima |
+  | **ELEVADOR** = um PEQUENO preso no piso | 12,5 a 14,5 | -1,5 a -4,0 | **0** (rente ao patamar) / -2,4 (rente ao pé) | 2 × 2,5 m; aberto para o leste em cima e para o sul embaixo |
+  | PATAMAR da porta | 14,5 a 21,5 | -1,5 a -9 | 0 | a porta na parede leste, em (21,5; -3,5) |
+  | placa da porta | 19,4 a 20,2 | -6,2 a -7,0 | 0 | «PLACA ABRIR PORTA CONFIRMADO» sobre a porta (a frase da s1) |
+  | ILHA | 7 a 9,5 | +2 a -1,6 | -2,4 | embaixo de E e do píer; a escadinha chega nela |
+  | poço B | 9,5 a 12 | -1,6 a +1,2 | fundo -5,6 | |
+  | **laje B** = um GRANDE | 9,55 a 11,95 | -1,45 a +1,1 | -2,4 (ponte) / **-4,8** | na MESMA roda do elevador |
+  | rebaixo de serviço | 9,5 a 12 | +1,2 a +2 | -3,0 (3 degraus de 0,2 na ponta oeste, até a ilha) | rente à parede sul, por dentro do poço B |
+  | PÉ do poço | 12 a 21,5 | +2 a -1,5 | -2,4 | o elevador embaixo abre para ele |
+
+  - **Corrente A:** o píer (2) × o cesto (2): IGUAL. O dado no cesto (4 > 2) ergue o píer; recolhido, o píer fica (a catraca; o IGUAL da roda acende).
+  - **Corrente B:** a laje B (2) × o elevador (1), na mesma roda (a corrente B corre numa viga entre o poço do elevador e o poço B, à vista de E).
+    Sozinhos, a laje B pesa mais: ela fica no fundo do poço B e o elevador em cima, rente ao patamar. O dado no elevador (3 > 2): ele desce até o pé e
+    a laje B sobe e vira ponte. Recolhido, ele volta para cima e a laje B cai.
+  - **Beiradas só de descer** (o motor sobe sozinho qualquer degrau; cada uma destas precisa de um `Rect` com altura do lado de baixo): E sobre a ilha
+    (2,4 m, de z +0,9 a -1,6); a borda sul do píer em cima sobre a ilha (de x 7 a 9,5); o pé sobre o rebaixo (0,6 m, x 12, z +1,2 a +2); o rebaixo
+    sob a laje B em cima (0,6 m); o pé sob o patamar (2,4 m, z -1,5, x 14,5 a 21,5); o pé e a ilha sob o píer e sob o elevador em cima (2,4 m).
+    Muros que barram dos dois lados: a mureta (0,7) e a grade alta do píer (2,2).
+  - **O poço:** o pé abaixo de -3,3 fora do píer, ou cair (mais de 0,3 m) dentro do poço A, mesmo em cima do píer embaixo, ou no cesto: é cair no
+    poço, o escuro e a volta à entrada (`ctx.blackout`, `ctx.toEntrance`; o dado volta à mão e as correntes respondem a isso; nada mais se repõe).
+    Descer **junto** com o píer não é cair (a p19). Descer junto com a laje B é cair (ela vai a -4,8, dentro do poço).
+- **De onde se alcança cada coisa** (provado no verificador: posicionar célula a célula, de 10 em 10 cm, com a mira reta e os muros; o arremesso
+  simulado com a física do Peso, de 30 em 30 cm, parado e correndo em três direções):
+  - **o cesto em cima:** de E, posicionando, da borda (0,7 m; a mira passa por cima da borda do cesto).
+  - **o elevador em cima:** **só da ponta do píer em cima**, por cima da mureta: posicionando do último ~1 m do píer (x 11,05 a 12,05 com o jogador
+    encostado na mureta; a mira cai na metade de lá da plataforma), arremessando de até x 8,35. Com o píer embaixo, de lugar nenhum (E fica a 5,5 m
+    da boca do poço). De baixo (ilha, laje B, pé, rebaixo) ele fica 2,4 m acima dos pés: nem o arremesso chega (o dado pousa a no máximo 1,97 m).
+    Do patamar, sim, mas o patamar é o fim.
+  - **a placa:** só do patamar (e do elevador em cima).
+  - **o jogador:** o patamar não se alcança andando nem caindo de lugar nenhum: só subindo no elevador. Do píer não se pula no elevador (a mureta) nem
+    no pé (a grade alta); pula-se na ilha. Da ilha ao pé, só pela laje B em cima; do pé se volta pelo rebaixo (só nesse sentido) à ilha e pela
+    escadinha a E.
+  - **A grade alta é necessária** (a 1ª versão do verificador tinha um guarda-corpo de 0,9 m): correndo da borda de E, um arremesso rasante quicava
+    em cima do guarda-corpo, raspava a mureta e caía no elevador. Com 2,2 m o dado não passa.
+- **Solução.** 1) Da entrada, o dado de Peso no **cesto**: o cesto desce e o **píer** sobe do poço até a boca do poço do elevador. 2) **Recolher**: o
+  píer fica (o IGUAL da roda acende). 3) Andar até a ponta do píer e, por cima da mureta, **posicionar o dado no elevador**: 1 + 2 contra 2, ele desce
+  até o pé e a **laje B** sobe. 4) Descer à ilha (pulando da borda sul do píer, ou pela escadinha de E). 5) Atravessar a laje B até o pé. 6) Entrar no
+  elevador, onde está o dado. 7) **Recolher o dado**: o elevador sobe com o jogador até o patamar (e a laje B cai atrás). 8) O dado na **placa**.
+- **Dedução?** Nível 4: planejar antes de agir, com três camadas. (1) *O lugar:* de E o elevador está longe demais, e só o píer leva perto; mas
+  quem está no píer precisa do dado na mão, então o píer tem de ficar em cima sozinho (o IGUAL, que a 1ª ação ensina pelo efeito: o hábito da s1,
+  «recolhido, volta», falha aqui de propósito). (2) *O contrapeso:* para chegar ao elevador é preciso mandá-lo para BAIXO (o peso o traz até o
+  jogador), e o mesmo dado ergue a ponte B: um dado segura duas coisas porque elas são a mesma corrente. (3) *A carona:* o dado tem de ser
+  recolhido de DENTRO do elevador; de fora ele sobe vazio. O verificador prova que tirar qualquer peça deixa a sala sem saída: sem o IGUAL (o cesto
+  com um pequeno só); sem a carona; se a Casa pesasse gente (o píer afundaria com ele e o elevador com ele em cima nunca subiria). E que, se o
+  elevador se alcançasse da ilha (sem o desnível de 2,4 m), um de cada vez bastaria e o IGUAL não faria falta: o lugar de onde se alcança é a pista.
+  Com o cesto mais pesado que o píer, a sala viraria corredor (o píer já começaria em cima).
+- **Testar à força.** 31 estados; 5 ações para quem pensa. Um agente cego (ação qualquer entre as que alcança) precisa de ~550 em média (mediana
+  ~370); o que testa uma de cada vez, sem repetir, ~475. Sem punição além das quedas, mas cada ação custa de 5 a 15 s de caminhada e de corrente
+  (~1 m/s). Não há chute: a sala é um caminho que só se abre entendendo cada corrente. Ninguém fica preso: dos 31 estados, todos chegam à porta.
+- **O erro ensina.**
+  - *Recolher do chão do pé* (para levar o dado à placa, o erro mais natural): o elevador sobe **vazio** e a laje B cai. O jogador vê o que o dado
+    segurava e fica no pé; o rebaixo de serviço o devolve à ilha, a escadinha a E, e o píer ainda está em cima (IGUAL): da ponta, o dado de novo.
+  - *Recolher em cima da laje B:* ela cai com ele no poço B: o escuro e a volta à entrada (o píer continua em cima).
+  - *O dado aos pés, no píer em cima:* 2 + 2 > 2, o píer desce com ele até o fundo do poço A (a p19); recolhido, fica lá (IGUAL); a escadinha do
+    nicho o devolve a E, e o cesto ergue o píer de novo.
+  - *O dado no píer, de E:* o píer afunda (o dado vai junto); recolher, o cesto de novo. *Pisar no píer, no elevador, na laje B:* nada (a Casa não pesa
+    gente). *Cair de E, do píer ou da ilha no poço:* o escuro e a volta à entrada; cair também devolve o dado à mão (conta como recolher).
+- **Palavras.** Nenhuma nova (IGUAL na roda A, pelo efeito; PLACA, ABRIR, PORTA, CONFIRMADO na porta, da s1).
+- **Cenógrafo (a leitura).** De E, à vista juntos: o píer no fundo do poço A, o cesto aberto com as duas pedras, a roda A com o IGUAL talhado, o
+  elevador lá em cima rente ao patamar com o PEQUENO preso no piso, a corrente B indo dele por uma viga até a laje B no fundo do poço B (os dois lados
+  da roda B legíveis juntos), e a porta com a frase. Da ponta do píer, a mureta baixa e a plataforma do elevador bem iluminada (a metade de lá é onde a
+  mira cai); a grade alta do píer lida como «por aqui não», e a borda sul sem grade (x 7 a 9,5) como «por aqui se desce». O rebaixo de serviço e a
+  escadinha legíveis como caminho de serviço (degraus gastos, corrimão de ferro). No celular: a plataforma do elevador e o PEQUENO visíveis da ponta
+  do píer fora do canto do dado da mão. O furo de luz da sala (3.3) longe do elevador e do píer.
+- **[motor]** Ver a lista 7 (s3): a `Corrente` na roda com catraca, a carona, o `holdsDie` das peças, os `Rect` que andam com as peças e as zonas de
+  queda do poço.
+- **Segredo:** a folha **p19** (3.5), no fundo do poço A, descendo com o píer.
 
 ### s4 · A Casa das Máquinas · respiro 1 · área livre
 - **O que é.** A sala-quadro do cenógrafo (`rooms/cap2estilo.ts`: o patamar alto com parapeito, a rampa de carga, os pilares grossos, a roda e o
@@ -613,7 +678,7 @@ longe da balança e dos braseiros; na s14, longe do móbile). Fora da conta: a s
 ### 3.5 As folhas dela em segredo (onde e como; os textos são do `textos.md` §1)
 | id | onde | camada | a anomalia e o gesto |
 |---|---|---|---|
-| **p19** | s3, fundo do poço A | 1 a 2 | do alto, o reflexo de uma luz na água do fundo, embaixo da borda da entrada. Com a laje A em cima (o IGUAL), o jogador **pisa nela** (nada acontece: a Casa não pesa gente) e posiciona o dado aos pés: ela desce com ele até o fundo. Lá, o nicho com a folha («Pisei numa placa e nada. Pus o dado e ela desceu.») e uma escadinha de serviço que sobe até uma grade na parede da entrada, que só abre por dentro. O poço B também tem escadinha (ninguém fica preso), sem nicho. Verificado em `verify_c2_contrapeso.mjs`. |
+| **p19** | s3, fundo do poço A | 1 a 2 | do alto, o reflexo de uma luz na água do fundo, embaixo da borda da entrada. Com a laje A em cima (o IGUAL), o jogador **pisa nela** (nada acontece: a Casa não pesa gente) e posiciona o dado aos pés: ela desce com ele até o fundo. Lá, o nicho com a folha («Pisei numa placa e nada. Pus o dado e ela desceu.») e uma escadinha de serviço que sobe até uma grade na parede da entrada, que só abre por dentro. O píer é a laje A da 3ª rodada da s3: a folha fica no nicho do pé da parede de E, junto da ponta oeste do píer embaixo, e a escadinha da p19 só sobe. O poço B não tem escadinha (cair nele é o escuro e a volta à entrada); quem fica no pé sai pelo rebaixo de serviço. Verificado em `verify_c2_contrapeso.mjs`. |
 | **p21** | s7, num canto | 1 | duas placas lado a lado embaixo de um nicho fechado; numa delas, um **dado de pedra**, frio, sem rosto, afundando-a; a outra vazia. O dado de Peso na placa vazia, **do lado do de pedra**: o nicho abre (as duas placas juntas). As duas são as únicas placas da sala e ficam num canto longe da balança **[cenógrafo]**, para ninguém confundir. «Pus o meu do lado. Ficou quieto muito tempo.» Ensina, de graça, que duas placas juntas pedem dois pesos (semente para o Eco do cap. 3). |
 | **p22** | s9, o Museu | 1 | 3.4. |
 | **p23** | s10, a vaga vazia de uma estante | 1 | uma ala do Arquivo escura demais para ver, com um **soquete frio** na ponta da estante (a gramática do cap. 1: soquete frio = acendível, a Casa não anuncia). Aceso, a ala clareia e mostra a única vaga vazia entre as tábuas, com a folha nela. |
@@ -671,7 +736,7 @@ prevista, e longe da borda dele de propósito), a cena da s15 (1, prevista). Nen
 ## 5. Os verificadores (rodados nesta rodada)
 
 **2ª rodada (29/11).** **Refeitos:** `verify_c2_placa` (s1: o corredor e as correntes cruzadas), `verify_c2_pratos` (s2: a regra solta e a porta
-travada), `verify_c2_contrapeso` (s3: o elevador na roda da ponte B, e a p19 de antes), `verify_c2_arquivo` (s10: a torção da Balança Acesa).
+travada), `verify_c2_contrapeso` (s3: o píer, o elevador na roda da laje B e o alcance real do dado, e a p19), `verify_c2_arquivo` (s10: a torção da Balança Acesa).
 **Novo:** `verify_c2_balanca_acesa` (s7). **Saiu:** `verify_c2_placa_julga` (a s7 antiga). **Ajustado:** `verify_c2_vocabulario` (o que a s2, a s7
 e a s10 exigem agora). Os outros dez não mudaram (no `verify_c2_movel`, só um comentário que citava a s7 antiga).
 
@@ -688,7 +753,7 @@ Os números que importam, de cada verificador:
 |---|---|---|---|
 | s1 | 2 placas, 11 estados | quem pensa 2; o óbvio 4; ao acaso ~22 de ~2 s, sem punição; ninguém fica preso | 1 |
 | s2 porta | 8 lugares | ~4,5 tentativas de ~10 s, cada erro com escuro | 1 |
-| s3 | 22 estados | sem punição; sem ler as correntes, preso no «um de cada vez» | 1 |
+| s3 | 31 estados | 5 ações para quem pensa; cego ~550, um de cada vez ~475 (de 5 a 15 s cada); só as quedas punem; ninguém fica preso | 1 |
 | s5 porta | 150 | mais de 10 min ao acaso | 1 |
 | s6 | 72 | escuro + revirar a cada erro | 1 |
 | s7 | 40 | ~7 min ao acaso; só pela balança, 6 (3,5 na média) | 1 |
@@ -738,8 +803,8 @@ Os números que importam, de cada verificador:
   da s17 para a s18; o Museu (balancinhas, dado de pedra caído); a mesa do escritório sem giz; a planta do capítulo e o quadrado dos furos; a
   leitura no PC e no celular de: as pedras da s2 (tamanho), o móbile inteiro de um ponto (s14), a canaleta longa da s16 (o relógio), as tábuas lisas.
   **Da 2ª rodada:** o corredor e as duas grades da s1, com as correntes cruzando numa viga à vista e o vão em cima das grades; a s2 em duas metades
-  (a pedra presa no prato do encaixe e os pinos da 2ª metade à vista); a s3 com o elevador na mesma roda da ponte B, visível da entrada e tapado da
-  ilha, e a escadinha do pé do poço; a balança da s7 e da s10 com os braseiros pendurados (o número no aro, o GRANDE o dobro do PEQUENO, a corda
+  (a pedra presa no prato do encaixe e os pinos da 2ª metade à vista); a s3 da 3ª rodada (a ficha: o píer, a mureta, a grade alta, o elevador na mesma roda
+  da laje B, à vista de E; o rebaixo de serviço e a escadinha); a balança da s7 e da s10 com os braseiros pendurados (o número no aro, o GRANDE o dobro do PEQUENO, a corda
   passando pela boca), e na s10 as molduras do puzzle longe das estantes.
 - **[narrador]** A forma final das frases das portas e paredes (todas aqui são propostas de glifos já do léxico: PLACA, ABRIR, PORTA, IGUAL, DOIS,
   TRÊS, PEQUENO, ACENDER, PEDRA, COLOCAR, PEGAR, E, CRIME, PENA, TODOS, os números, CONFIRMADO, BOATO, NOME, COISA); a porta da s14 («IGUAL TODOS»); o
@@ -755,10 +820,15 @@ Os números que importam, de cada verificador:
   2. **s2:** a `Balanca` SOLTA (massas nos pratos, o encaixe do dado, o alvo pelo sinal da diferença, assenta no meio no IGUAL; MAIS, MENOS e IGUAL
      acendendo; `scaleSettle`); a frase da grade do meio ligada ao estado da balança; a `Balanca` TRAVADA (pinos de ferro; o dado de Peso descansando
      num prato é o julgamento; mostra o lado; abre, ou o escuro de 2,5 s e os pinos voltam); pedra presa no prato do encaixe contando junto.
-  3. **s3:** a `Corrente` na roda (o mais pesado desce, IGUAL fica, com catraca e batentes; o IGUAL da roda acende); duas plataformas na mesma roda
-     (a laje B e o elevador); a **carona** (a plataforma leva o jogador e o dado parados nela: o `groundY` lê a altura da peça e o motor soma o
-     deslocamento); o dado pousando numa plataforma alta por arremesso; o poço (cair: escuro e `ctx.toEntrance`, a Casa repõe); a escadinha de
-     serviço; a placa da porta da s1.
+  3. **s3** (3ª rodada): a `Corrente` na roda (o lado mais pesado desce, IGUAL fica, com catraca, batentes e ~1 m/s; o IGUAL da roda acende quando
+     a catraca segura); duas peças na mesma roda (a laje B e o elevador); a **carona** (o `groundY` da sala lê a altura do píer, do elevador e da laje
+     B; subindo, o `vertical` já cola o jogador; descendo a 1 m/s ele desce colado, sem cair); as **massas** (o dado conta 2 só com a face 2 e em
+     repouso; a gente não conta); o `holdsDie` do cesto, do píer, do elevador, da laje B e da placa (o dado parado neles não volta sozinho em 1,8 s) e o
+     dado andando com a peça (como no prato da `makeScale`); os `Rect` com altura que **andam com as peças** (as bordas do píer, a grade alta, a laje
+     B) e os fixos da ficha (as beiradas só de descer); a mureta e a grade alta como caixas do dado também (`kit.solid`); as **zonas de queda**
+     (poço A, poço B, o cesto: `ctx.blackout` e `ctx.toEntrance`; descer junto com o píer não conta, cair nele embaixo conta); a escadinha da p19 com a
+     grade que só abre por dentro; a placa da porta da s1. Conferir no `aimPoint` que o `doorZ` da sala é o fundo (-9) e que a exclusão do corredor
+     da porta, na parede leste, não come a placa.
   4. depois: o braseiro pendurado que cai aceso (s7, s10); gangorra e canaleta que vira (s6); a casa lisa lida pelo giz (s12, s14); a linha de giz no
      chão (s13, s16).
 - **[enigmista]** Quando as salas existirem: jogar a solução e os erros principais no navegador, medir os tempos (o 5 s da s16, os ~21 s por tentativa
