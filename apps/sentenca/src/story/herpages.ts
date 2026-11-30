@@ -2,6 +2,7 @@
 // Algumas folhas foram ARRANCADAS e estão espalhadas pela Casa; achadas, voltam para o lugar. Na voz dela (às vezes certa, às vezes não), nos três
 // idiomas (src/i18n.ts): o inglês e o espanhol são a voz dela em cada língua, não tradução palavra por palavra.
 import { T, type Tx } from '../i18n';
+import { CAP2 } from '../scene/plan';
 
 // (cada folha: no máximo 13 linhas de 16 letras na página, NOS TRÊS IDIOMAS; o que passa disso é cortado. Se não couber, enxugar a tradução, nunca o português)
 export interface HerPage {
@@ -308,6 +309,21 @@ export const HER_PAGES: HerPage[] = [
       T('Parei de contar. Cada vez dava outro número.', 'I stopped counting. Every time it came out a different number.', 'Dejé de contar. Cada vez daba otro número.'),
       T('Contar não me tira daqui.', "Counting won't get me out of here.", 'Contar no me saca de aquí.'),
     ],
+  },
+  // ── CAPÍTULO 2 (docs/cap2/textos.md §1): as folhas p19 a p27, na ordem do caminho. Só existem com ?cap2=1 (`CAP2`): sem corpo, o caderno não
+  // mostra o buraco nem conta a folha (pages.ts), e o capítulo 1 publicado continua com as 18 dele.
+  {
+    id: 'p19',
+    where: 'O Contrapeso (cap. 2, s3; ficha 3.5): o nicho do túnel de serviço, no fundo do poço A, descendo junto com o píer e o dado aos pés',
+    // (força 0. A Casa não pesa gente, puzzles.md 1.4: ela pisa e nada, o dado pesa e a pedra desce, e ela vai junto, como o jogador acabou de ir.
+    // "a pedra", não "a placa" do rascunho: aqui é o píer, e ela não sabe o nome; "comigo" é a carona. "Sou eu que carrego": o Peso visto por quem
+    // o leva, a semente da p20, "pesa mais quando eu durmo")
+    body: CAP2
+      ? [
+          T('Pisei na pedra e nada. Pus o dado e ela desceu comigo.', 'I stepped on the stone and nothing. I put the die down and it sank with me.', 'Pisé la piedra y nada. Puse el dado y bajó conmigo.'),
+          T('Ele pesa mais do que eu. E sou eu que carrego.', "It weighs more than me. And I'm the one who carries it.", 'Pesa más que yo. Y soy yo la que lo carga.'),
+        ]
+      : [],
   },
 ];
 

@@ -43,7 +43,7 @@ gemas) é o `enigmista` **[enigmista]**.
     where: 'cap. 2, s2 ou s3 (só Peso): um nicho (segredo a definir pelo enigmista)',
     // (vale só se, no cap. 2, o jogador em cima de uma placa não a afunda, como hoje no Tribunal: só o dado com o Peso. [enigmista])
     body: [
-      T('Pisei numa placa e nada. Pus o dado e ela desceu.', 'I stepped on a plate and nothing. I put the die on it and it sank.', 'Pisé una placa y nada. Puse el dado y bajó.'),
+      T('Pisei na pedra e nada. Pus o dado e ela desceu comigo.', 'I stepped on the stone and nothing. I put the die down and it sank with me.', 'Pisé la piedra y nada. Puse el dado y bajó conmigo.'), // (2ª rodada: no píer da s3, não numa placa; está em herpages.ts)
       T('Ele pesa mais do que eu. E sou eu que carrego.', "It weighs more than me. And I'm the one who carries it.", 'Pesa más que yo. Y soy yo la que lo carga.'),
     ],
   },
