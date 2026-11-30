@@ -3421,3 +3421,29 @@ Vestíbulo. Pedido do Pedro: no corredor comprido, coisas no meio, bem iluminado
   zero buracos. **Desempenho**: tudo parado num lote por material; 6 emissores (5 lampiões e a luz fria da grade) emprestados ao pool; nenhuma
   sombra nova além das que o motor já dá às chamas.
 
+
+## 127. A sala 2 do capítulo 2: Os Quatro Pratos e a balança do Peso (`?cap2=1`)
+
+A 1ª sala feita **a partir da planta aprovada** (§126): `src/scene/rooms/c2pratos.ts`, por baixo da ponta oeste da Cisterna (origem no plano
+12 · 33,5, anda para o norte), 12 × 23 m, o teto a +3,3 (em cima fica o chão da Cisterna) e a **2ª metade 2,5 m abaixo** da 1ª, por uma escada
+entre dois maciços de pedra depois da grade do meio. Ficha s2 de `docs/cap2/puzzles.md`; solução no `PUZZLES.md` («Sala 27 · Os Quatro Pratos»);
+`tools/verify_c2_pratos.mjs`. A ferramenta `planta_cap2.py` ganhou a caixa de verdade dela (`S[102]`) e a grava em `planta_cap2.json`; o quadrado
+da face 4 e as conferências continuam passando.
+
+**A balança** (`makeScale`, no fim de `src/scene/pesoFisica.ts`; a máquina das salas 2, 7, 10, 12, 14, 15, 17 e 18): poste com o eixo, travessão de
+ferro, dois pratos (bandejas rasas penduradas por quatro varas), o fiel contra um mostrador e, embaixo de cada prato, o **batente** (o prato encosta
+nele no fim do curso) com MAIS e MENOS talhados; IGUAL no poste. O mais pesado desce, IGUAL volta ao meio (uma mola amortecida: passa um pouco e
+assenta). PEQUENO = 1, GRANDE = 2, o dado de Peso = 2 parado no prato (com outra face, «Leve demais»); o dado parado anda com o prato. As pedras
+presas ficam na metade de trás do prato, com uma cinta de ferro; o dado pousa na da frente (o encaixe, `sockets`). **Travada** (`locked`): os pinos
+de ferro seguram o travessão no meio até `unlock()`; `lock()` a traz de volta ao meio e os pinos entram. A sala diz quando as palavras falam (`show`).
+
+**O julgamento** (2ª metade): o dado de Peso parado num prato de uma balança travada. Os pinos saem, ela vai para o lado e assenta; na porta
+«IGUAL TRÊS PEQUENO CONFIRMADO», cada palavra por si (IGUAL = no meio; TRÊS PEQUENO = o outro prato tem exatamente três pequenos). Certo: CONFIRMADO
+e a porta abre. Errado: 2,2 s com as palavras à vista, o escuro (2,5 s), e no escuro os pinos voltam. **O veredito é o que a Casa pesou no POUSO**
+(conferência do enigmista): recolher o dado durante o julgamento não muda nada (antes, quem recolhia cedo da X, a certa, levava o escuro: um erro
+de execução com cara de erro de ideia); e não cancela, para não virar uma espiada grátis. A grade do meio sobe quando «IGUAL DOIS PEQUENO» fica
+verdadeira por 0,8 s e **fica aberta** (a volta é livre).
+
+**Para o cenógrafo** (leitura, apontada pelo enigmista): os pinos de frente são só duas argolinhas (pedem presença: um ferrolho atravessado em x,
+à frente do eixo, em ferro claro); MAIS e MENOS a 0,31 m do chão caem no rodapé da tela a 4 m, e aceso é pouco mais claro que apagado; PEQUENO e
+GRANDE quase iguais no celular a 3 m; o dado (0,44 m) esconde a pedra presa do prato do encaixe.

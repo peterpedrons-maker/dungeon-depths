@@ -461,6 +461,36 @@ guardas do motor (a mira só no postigo, o arremesso que não atravessa) estão 
 4. De dentro, **pelo postigo de G1**, posicionar o dado em **pE** (a placa de fora): G2 sobe.
 5. Sair por G2 sem recolher (o dado volta para a mão depois). Resolvida, a Casa deixa G2 e a grade do corredor abertas.
 
+### Sala 27 (cap. 2, s2) — Os Quatro Pratos — NÍVEL 3 (só o Peso; `tools/verify_c2_pratos.mjs`; `rooms/c2pratos.ts`, a balança em `makeScale`, `pesoFisica.ts`)
+Quanto o dado pesa e, na porta, que ele pesa **junto com o que já está no prato**. A balança: o lado mais pesado desce; IGUAL assenta no meio.
+O tamanho é o peso: PEQUENO = 1, GRANDE = 2, o dado de Peso = 2 (com outra face, «Leve demais»). Nos batentes embaixo dos pratos, MAIS (acende
+no prato que desce) e MENOS (no que sobe); IGUAL no poste (acende com a balança parada no meio). A sala tem duas metades: a de baixo fica 2,5 m
+abaixo, depois da grade do meio e de uma escada.
+- **A 1ª metade (a regra; as balanças SOLTAS, sem punição):** quatro balancinhas em fila, A B C D da esquerda para a direita, com pedras presas no
+  prato da esquerda (A um pequeno, B dois pequenos, C um grande, D um grande e um pequeno) e o prato da direita vazio, com o encaixe do dado.
+  Sobre a grade do meio, «IGUAL DOIS PEQUENO CONFIRMADO»: IGUAL acende com o dado deixando uma balança no meio; DOIS PEQUENO, quando o outro prato
+  tem exatamente dois pequenos; as três verdadeiras: CONFIRMADO e a grade sobe e fica aberta. A armadilha: na C (um grande) o dado também fica
+  no meio, mas DOIS PEQUENO não acende.
+- **A 2ª metade (a torção; as balanças TRAVADAS por pinos de ferro):** W X Y Z, e agora o prato do encaixe também pode ter pedra presa:
+  W três pequenos | vazio; X três pequenos | um pequeno; Y um grande e um pequeno | um pequeno; Z três pequenos | um grande. Travadas, ficam no
+  meio mesmo desequilibradas (é o que diz «esta balança espera»). O dado de Peso **parado num prato** (qualquer um dos oito, posicionado ou
+  arremessado) é o julgamento, e o veredito é o que a Casa pesou **no pouso**: os pinos saem, a balança vai para o lado do peso e, na porta,
+  «IGUAL TRÊS PEQUENO CONFIRMADO», IGUAL acende se ficou no meio e TRÊS PEQUENO se o outro prato tem exatamente três pequenos, cada um por si.
+  Errado: 2,2 s com as palavras à vista, depois o escuro de 2,5 s e os pinos voltam (o dado fica onde está; julga de novo quando sair e pousar).
+
+**Solução:**
+1. Trocar para o Peso (face 2). Posicionar o dado no prato vazio da balança **B** (dois pequenos do outro lado): ela assenta no meio, a frase da
+   grade acende inteira e a grade sobe (e fica).
+2. Recolher o dado, passar a grade e descer a escada.
+3. Posicionar o dado no prato da direita da balança **X**, onde já há **um pequeno preso**: o dado (2) e o pequeno (1) pesam como os três
+   pequenos do outro lado. Os pinos saem, ela fica no meio, IGUAL e TRÊS PEQUENO acendem, CONFIRMADO, e a porta abre.
+- **Os erros e o que mostram:** W (o óbvio, «onde estão os três pequenos»): o prato do dado SOBE (2 contra 3), TRÊS PEQUENO acende e IGUAL não.
+  Y: fica no meio (3 contra 3), IGUAL acende e TRÊS PEQUENO não (um grande e um pequeno não são três pequenos). Z: o prato do dado DESCE (4 contra
+  3). Qualquer prato da esquerda: pende para a esquerda. Quem não conta a pedra presa junto com o dado não acha lugar nenhum.
+- **Custo de chutar:** 8 pratos, ~4,5 tentativas de ~10 s, cada erro com o escuro; recolher o dado no meio do julgamento não cancela nem espia
+  (o pouso já foi o julgamento). Conferida pelo `enigmista` (30/11).
+- **Palavras:** IGUAL, DOIS, TRÊS, PEQUENO, CONFIRMADO (todas do capítulo 1); MAIS e MENOS pelo efeito, nos batentes.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

@@ -234,7 +234,10 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Testar à força.** Na porta, 8 lugares, ~4,5 tentativas de ~10 s (o veredito, o escuro de 2,5 s, os pinos voltando); só nos 4 pratos de encaixe,
   2,5 na média. Barato de propósito (é a 2ª sala da ferramenta), mas cada erro apaga a luz.
 - **O erro ensina.** Os pinos saem e a balança mostra o lado (MAIS no prato que desce, MENOS no que sobe), ou fica no meio só com o IGUAL aceso: o
-  jogador vê qual palavra não é verdade. Depois o escuro (§49) e os pinos voltam.
+  jogador vê qual palavra não é verdade. Depois o escuro (§49) e os pinos voltam. **O veredito é o pouso** (conferência no jogo, 30/11): a Casa
+  decide com o que pesou quando o dado parou; recolher o dado no meio do julgamento não muda nada (antes, a X recolhida cedo pendia e dava erro:
+  erro de execução com cara de erro de ideia; e cancelar em silêncio abriria uma espiada grátis: ver a W e a Z começarem a pender e fugir do escuro).
+  Qualquer dos oito pratos julga (o da esquerda sempre pende): o prato da esquerda não é um lugar neutro para testar.
 - **Palavras.** IGUAL, DOIS, TRÊS, PEQUENO (pelo efeito na sala; os números do cap. 1), CONFIRMADO (cap. 1).
 - **Cenógrafo.** As duas metades separadas pela grade do meio; a pedra presa no prato do encaixe tão visível quanto as da esquerda (presa com uma
   cinta de ferro); os pinos de ferro da 2ª metade à vista (é o que diz «esta balança espera»); as pedras com o tamanho bem diferente (o grande é o

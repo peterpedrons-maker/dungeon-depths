@@ -51,6 +51,7 @@ import { buildRespiro3 } from './rooms/respiro3';
 import { buildBiblioteca } from './rooms/biblioteca';
 import { buildTribunal } from './rooms/tribunal';
 import { buildC2Placa } from './rooms/c2placa';
+import { buildC2Pratos } from './rooms/c2pratos';
 import { buildC2Descida } from './rooms/c2descida';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
@@ -128,6 +129,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     // ── CAPÍTULO 2 · PESO (em construção, só com ?cap2=1: DESIGN.md §123) ──
     ...(CAP2 ? [buildC2Descida] : []), // O POÇO DE CARGA (sem puzzle): a descida do capítulo 1 para o 2, o cenário da passagem (DESIGN.md §123.1)
     ...(CAP2 ? [buildC2Placa] : []), // NÍVEL 2. A PLACA: o Peso segura; as correntes cruzam (só o Peso)
+    ...(CAP2 ? [buildC2Pratos] : []), // NÍVEL 3. OS QUATRO PRATOS: a balança; o dado pesa junto com o que está no prato (só o Peso)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.
