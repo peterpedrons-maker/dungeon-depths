@@ -24,4 +24,8 @@ export const ROOM_AUTOS: Record<string, string> = {
   'O Claustro do Vento': 'eco',
   'A Memória da Casa': 'memoria',
   'O Tribunal dos Rumores': 'julgar',
+  // capítulo 2 (HISTORIA.md D3, F2; a sugestão do enigmista em docs/cap2/puzzles.md, «Os títulos dos autos»). A Placa, Os Quatro Pratos e O
+  // Contrapeso esperam (PLACA, IGUAL, PENA); A Casa das Máquinas é respiro.
+  'A Lousa de Pedra': 'pedra', // (bate: ela entendeu; e é aqui que o PEDRA do Pano, no cap. 1, passa a se ler, pelo rótulo do pedestal)
+  'As Gangorras': 'fazer', // (não bate: ela nomeou a máquina, os autos o que o fogo faz; o mesmo glifo da porta e do segredo do Fio)
 };

@@ -261,7 +261,8 @@ export function buildC2Gangorras(ctx: Ctx): Room {
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
           } else {
             ctx.sfx('error');
-            ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), T('Não era isso.', "That wasn't it.", 'No era eso.'), '#cfc6e8');
+            // (a cópia está piscando o que o fogo escreveu; par com a Lousa de Pedra, onde quem escreve é o peso)
+            ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), T('O fogo escreveu outra coisa.', 'The fire wrote something else.', 'El fuego escribió otra cosa.'), '#cfc6e8');
             failT = 2.6; // (a cópia pisca o que o fogo escreveu; depois o escuro, e no escuro a Casa repõe)
           }
         }
@@ -299,7 +300,8 @@ export function buildC2Gangorras(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'As Gangorras',
-    subtitle: T('O peso decide para onde o fogo corre.', 'Weight decides where the fire runs.', 'El peso decide hacia dónde corre el fuego.'), // (provisório: o narrador revisa)
+    // (o chão do Fio de Fogo de novo: ele reconhece, não explica; a série «O peso...» fechou na Casa das Máquinas)
+    subtitle: T('Esse chão eu conheço.', 'I know this floor.', 'Este suelo lo conozco.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
