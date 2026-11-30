@@ -793,7 +793,7 @@ export function buildC2Descida(ctx: Ctx): Room {
       return chapterNow();
     },
     name: 'O Poço de Carga',
-    subtitle: T('Para baixo.', 'Downward.', 'Hacia abajo.'),
+    subtitle: T('Agora a carga sou eu.', "Now I'm the cargo.", 'Ahora la carga soy yo.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

@@ -3087,7 +3087,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       p.end = t0 + (PS.card - PS.quake) + cardMs(1, 'close') / 1000;
     });
   };
+  let lateAnnounce = -1; // (a sala cuja tira do nome ficou para depois da passagem)
   const releasePassage = () => {
+    if (lateAnnounce >= 0) {
+      const r = rooms[lateAnnounce];
+      lateAnnounce = -1;
+      setTimeout(() => caption(roomTitle(r.name), r.subtitle, '#ffd36b', 'room'), 900);
+    }
     passage = null;
     passRoll = 0;
     autoWalk = null;
@@ -5466,8 +5472,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       else if (!announced.has(ri) && Math.random() < 0.3) chatFn('room');
       if (!announced.has(ri)) {
         announced.add(ri);
-        sfx.play('room');
-        caption(roomTitle(rooms[ri].name), rooms[ri].subtitle, '#ffd36b', 'room');
+        // (a sala da passagem entre capítulos: a tira do nome espera a descida acabar, para não cobrir «a Casa pende»; §30, revisão do narrador)
+        if (CAP2 && rooms[ri].passage && !progress.has('passagem1')) lateAnnounce = ri;
+        else {
+          sfx.play('room');
+          caption(roomTitle(rooms[ri].name), rooms[ri].subtitle, '#ffd36b', 'room');
+        }
       }
     }
     blendAtmosphere(dt);

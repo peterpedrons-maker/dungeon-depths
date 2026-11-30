@@ -215,7 +215,7 @@ emoldurada). As fileiras alternam as paredes: a 0 fica na direita.
   - Se as cinco frases estão verdadeiras, a Casa acende sozinha «ACENDER VERDADE CONFIRMADO» e a porta abre.
   - Se qualquer uma mente, a ponte cede: os glifos se apagam, os braseiros dos pares se apagam em cascata com as lajes, você cai, fica escuro e
     volta à entrada.
-  - Quando a luz volta, a legenda diz «**A ponte cedeu** · Havia mentira na ponte.», e a Casa aponta os braseiros dela: o aceso cresce e os frios
+  - Quando a luz volta, a legenda diz «**Alguma frase mentia.**», e a Casa aponta os braseiros dela: o aceso cresce e os frios
     soltam cinza. Ela não diz qual frase mentia.
 - **A abertura:** a sala começa com a ponte de quem veio antes, completa, e com os braseiros que as frases dela acenderam. Ela não aceita o seu fogo:
   atravesse. A ponte cai na última fileira e os braseiros dela se apagam com ela.
