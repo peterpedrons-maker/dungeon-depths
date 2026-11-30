@@ -4,7 +4,7 @@
 //  - o lado mais PESADO desce, e o outro sobe o mesmo tanto (a corrente não estica);
 //  - IGUAL, a peça FICA ONDE ESTÁ: a catraca da roda segura, no fim do curso ou no meio dele (é a diferença para a balança, que volta ao meio);
 //  - a Casa NÃO PESA GENTE: conta só a massa de cada lado (PEQUENO = 1, GRANDE = 2) e o dado de PESO (2) parado na peça, com a face 2 e em
-//    repouso (com outra face, «Leve demais»);
+//    repouso (com outra face, «Leve demais», menos o de Fogo arremessado, que fica calado);
 //  - o dado parado numa peça (qualquer face) anda com ela. O jogador em cima também: isso é da sala, que lê a altura da peça no `groundY` (o motor
 //    cola o jogador no chão que sobe, e no que desce devagar: o `vertical` de scene.ts);
 //  - ~1 m/s, com arranque curto; a catraca freia seco. O som: a corrente correndo e a peça arrancando (`chainRun`, `liftStart`), o freio
@@ -73,10 +73,13 @@ export function makeRoda(ctx: Ctx, o: { a: RodaLado; b: RodaLado; travel: number
     },
     mass: (s) => massOf(s === 'a' ? o.a : o.b),
     update(dt) {
+      // («Leve demais» é para quem PÕE o dado leve na peça: o de Fogo ARREMESSADO, que erra uma corda ou uma tocha e cai num cesto, fica calado,
+      // como nas Gangorras, na Lousa de Pedra e na Balança Acesa; um aviso no meio da queima confundia. A lição já veio na placa da s1)
+      const quiet = ctx.die.face === 3 && ctx.die.thrown;
       for (const s of ['a', 'b'] as const) {
         const l = o[s];
         const here = l.on() && ctx.die.state === 'rest';
-        if (here && ctx.die.face !== 2 && !told[s]) {
+        if (here && ctx.die.face !== 2 && !quiet && !told[s]) {
           told[s] = true;
           ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado move a corrente.', 'Only the heavy die moves the chain.', 'Solo el dado pesado mueve la cadena.'), '#d9a066');
         }

@@ -30,3 +30,6 @@ dist-ssr
 dist-artifact/
 apps/*/dist-artifact/
 apps/sentenca/public/models/_vitrine/
+
+# Claude Code: permissões locais deste aparelho
+.claude/settings.local.json

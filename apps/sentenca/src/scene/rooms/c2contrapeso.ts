@@ -781,7 +781,8 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     // CAIR NO POÇO (abaixo de -3,3, a não ser em cima do píer ou no túnel; ou cair, de mais de 0,3 m, dentro do poço A, mesmo no píer embaixo; ou
     // no cesto): o escuro e a volta à entrada (o dado volta à mão, e as correntes respondem a isso). Descer JUNTO com o píer não é cair (a p19);
     // descer junto com a laje B é (ela vai a -4,8, dentro do poço).
-    if (!falling) {
+    // (só com o jogador NESTA sala: as vizinhas também rodam o `update`, e quem descia a rampa da Casa das Máquinas caía no escuro daqui)
+    if (!falling && ctx.here()) {
       const f = floorAt(p.x, p.z, feet);
       const air = feet > f.h + 0.15;
       const dead = f.k !== 'tunel' && f.k !== 'fora' && ((feet < G.morte && (air || f.k !== 'pier')) || (f.k === 'cesto' && !air));

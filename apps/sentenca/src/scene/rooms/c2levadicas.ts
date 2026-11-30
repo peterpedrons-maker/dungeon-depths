@@ -25,6 +25,7 @@ import { shotGate } from './shell';
 import { traces } from './dress';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
+import { dialogueStore } from '../../story/dialogue';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para a direita de quem entra, z +2 na parede da entrada e -24 no fundo, y 0 = o chão da entrada. A sala SOBE 6 m: a
@@ -58,6 +59,7 @@ const SALA = {
     { "id": "ry2", "ponte": "Y", "lado": "cesto", "peso": 1, "x": 4.8, "z": -10.2, "comp": 0.8 }
   ],
   "pedra": 0.3,
+  "queima": { "folga": 0.1, "braco": 0.3 },
   "nicho": { "mureta": 0.5, "x0": 5.1, "z0": 0.2, "poco": { "x0": 5.3, "x1": 7, "z0": 0.4, "z1": 2 } },
   "placa": { "x": 2.6, "z": -23.1, "half": 0.4 },
   "dado": 2
@@ -69,9 +71,16 @@ type Ponte = (typeof SALA.pontes)[number];
 type Corda = (typeof SALA.cordas)[number];
 const inR = (r: R4, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
 const TW = 0.4;
-const HIT = 0.24; // o dado de Fogo a menos disto de uma corda a queima (como na Lousa de Pedra)
+// O FOGO NA CORDA (enigmista, DESIGN.md §133.2): o dado de Fogo queima a corda quando ENCOSTA nela ou no ferro de onde ela pende (a ponta do braço,
+// o olhal; no cesto, o esquadro em cima da ponta). Antes só valia a corda, a 24 cm do centro do dado; mas o braço fica bem em cima dela, e o dado
+// (raio 22 cm) que vem de cima, de uma ilha, batia no braço e voltava antes de chegar perto: a ry só queimava mirando o pé dela, e só com muitos
+// quadros por segundo (no navegador dos testes, nunca). Agora a zona
+// é um cilindro em volta da corda, de raio R + `queima.folga` (32 cm), do pé da pedra até o alto do ferro + R: o dado que bate na ponta do braço
+// queima. A conta é feita a cada passo da física do dado (`clampDie`, 120 por segundo, antes de a caixa o empurrar), não só uma vez por quadro: o
+// quique no braço não escapa. `tools/verify_c2_levadicas.mjs` simula o mesmo arremesso (a mão, o arco da mira, as caixas, esta zona).
+const FOLGA = SALA.queima.folga;
 const BURN = 0.8; // a corda queimando até soltar (depois da cena do dado)
-const ARM = 0.3; // o braço de ferro (o alto da corda) abaixo do alto da laje
+const ARM = SALA.queima.braco; // o braço de ferro (o alto da corda) abaixo do alto da laje
 const PEDRA = SALA.pedra;
 const { X0, X1, Z0, Z1, TETO: RH, POCO } = SALA.sala;
 const PY = SALA.sala.porta.y;
@@ -698,6 +707,11 @@ export function buildC2Levadicas(ctx: Ctx): Room {
   let lock = -1;
   let prevState = ctx.die.state;
   const gate = shotGate(ctx.die);
+  // O PENSAMENTO DA SALA SEM SAÍDA (narrador; enigmista, DESIGN.md §133.2): a pedra de rx ou de ry2 já está no fundo e o jogador vê o que isso
+  // fez: a ponte daquela corda (X ou Y) volta ao fundo depois de ter subido, ou o dado de Peso fica parado no cesto Y e a Y não sai do lugar
+  // (3 contra 3). Uma vez só; nunca na hora da queima (diria qual corda era a certa): 1 s depois de a ponte parar no fundo, ou 2 s de dado parado.
+  // Não vem se ele já caiu num poço aqui (o escuro já disse que algo saiu errado), na queda, com outra fala na tela nem com a sala resolvida.
+  const semSaida = { done: false, fell: false, rose: [false, false], still: [0, 0], cestoT: 0, cestoK: -1, due: -1 };
   const lit = (p: { fire?: number }, on: boolean, dt: number) => (p.fire = (p.fire ?? 0) + ((on ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 6));
   const hang = (q: Pend) => {
     q.state = 'hang';
@@ -707,6 +721,10 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     q.ropeMat.color.setHex(ROPE);
   };
   const resetAll = () => {
+    semSaida.rose = [false, false];
+    semSaida.still = [0, 0];
+    semSaida.cestoT = 0;
+    semSaida.due = -1;
     for (const q of pend) hang(q);
     for (const pc of pecas) pc.roda.reset();
     place();
@@ -717,10 +735,60 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     q.t = 0;
     ctx.sfx('ignite', `levad-${q.c.id}`);
   };
+  // o alto do ferro de onde a corda pende (a caixa do braço da laje; no cesto, a do esquadro, que vai do aro até a ponta)
+  const ironTop = (q: Pend) => (q.c.lado === 'cesto' ? pecaOf(q.p).cestoY + q.p.cesto.borda + 0.03 : pecaOf(q.p).lajeY - ARM + 0.04);
   const ropeHit = (q: Pend, p: THREE.Vector3) => {
     if (q.state !== 'hang') return false;
     const s = seg(q);
-    return Math.hypot(p.x - q.c.x, p.z - q.c.z) < HIT && p.y > s.bot - 0.3 && p.y < s.top + 0.1;
+    return Math.hypot(p.x - q.c.x, p.z - q.c.z) < R + FOLGA && p.y > s.bot - 0.3 && p.y < ironTop(q) + R + 0.03;
+  };
+  // (a física do dado chama `clampDie` a cada passo: o Fogo que entra na zona de uma corda fica anotado aqui, e o `update` do quadro o usa)
+  let touch = -1;
+  // o pensamento da sala sem saída (o estado em `semSaida`, lá em cima)
+  const SEM_SAIDA = T('A pedra ficou lá embaixo. Não volta sozinha.', "The stone stayed down there. It won't come back on its own.", 'La piedra quedó allá abajo. No vuelve sola.');
+  const pensarSemSaida = (dt: number) => {
+    const S = semSaida;
+    if (S.done) return;
+    const down = (id: string) => pend.find((q) => q.c.id === id)!.state === 'down';
+    // (a) a ponte da corda caída (rx → X, ry2 → Y) chega ao fundo depois de ter subido: 1 s depois de parar
+    (['rx', 'ry2'] as const).forEach((id, i) => {
+      const r = pecas[i].roda;
+      if (r.k < 0.98) S.rose[i] = true;
+      const before = S.still[i];
+      S.still[i] = r.k >= 1 && !r.moving ? before + dt : 0;
+      if (before < 1 && S.still[i] >= 1 && S.rose[i] && down(id)) {
+        S.rose[i] = false;
+        if (S.due < 0) S.due = 0;
+      }
+    });
+    // (b) com ry2 no fundo, o dado de Peso parado no cesto Y e a Y no mesmo lugar (3 contra 3): 2 s
+    const pY = pecas[1];
+    const onY = down('ry2') && ctx.die.face === 2 && ctx.die.state === 'rest' && onCesto(pY.p, pY.cestoY);
+    if (!onY) {
+      S.cestoT = 0;
+      S.cestoK = -1;
+    } else {
+      if (S.cestoK < 0) S.cestoK = pY.roda.k; // (o pouso: onde a Y estava)
+      if (pY.roda.moving || Math.abs(pY.roda.k - S.cestoK) > 1e-3) S.cestoK = 9; // (a Y andou: não é este pouso; espera o dado sair)
+      else if ((S.cestoT += dt) >= 2) {
+        S.cestoK = 9;
+        if (S.due < 0) S.due = 0;
+      }
+    }
+    if (S.due < 0) return;
+    // na hora: sem queda, sem outra fala, fora de cena, sala aberta; esperando, no máximo 5 s (depois desiste e espera a próxima vez)
+    if (S.fell || falling || solved) {
+      S.due = -1;
+      return;
+    }
+    if (ctx.paused() || dialogueStore.get() !== null) {
+      S.due += dt;
+      if (S.due > 5) S.due = -1;
+      return;
+    }
+    S.done = true;
+    S.due = -1;
+    ctx.say([{ who: 'thought', text: SEM_SAIDA }], { block: false });
   };
 
   // o chão de cada ponto, com as peças onde estão agora (a mesma ordem do `cellOf` do verificador); `feet` escolhe o piso nas peças
@@ -756,16 +824,17 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     if (prevState === 'hand' && d.state === 'flying') lock = d.face === 3 && clock - lastAimT < 0.25 ? lastAim : -1;
     if (d.state === 'hand') lock = -1;
     prevState = d.state;
-    // ── o dado de Fogo nas cordas ──
+    // ── o dado de Fogo nas cordas (o toque anotado num passo da física, ou o dado parado ali) ──
     if (d.face === 3 && (d.state === 'flying' || d.state === 'rest') && gate.ready()) {
       for (const [i, q] of pend.entries()) {
-        if (!ropeHit(q, d.pos)) continue;
+        if (i !== touch && !ropeHit(q, d.pos)) continue;
         if (lock >= 0 && lock !== i) continue;
         if (!gate.take()) break;
         burn(q);
         break;
       }
     }
+    touch = -1;
     // ── as cordas queimando e as pedras caindo no fundo do poço ──
     for (const q of pend) {
       if (q.state === 'burn') {
@@ -805,6 +874,7 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     for (const pc of pecas) pc.roda.update(dt);
     place();
     for (const pc of pecas) if (pc.igual) lit(pc.igual.panels[0], pc.roda.held, dt);
+    pensarSemSaida(dt);
     // (a arte) as chamas dos lampiões
     for (const [i, l] of lamps.entries()) {
       const fl = 1 + 0.06 * Math.sin(t * 5.3 + l.ph) + 0.04 * Math.sin(t * 12.1 + l.ph * 2) + 0.025 * Math.sin(t * 21.7 + l.ph * 3);
@@ -831,8 +901,9 @@ export function buildC2Levadicas(ctx: Ctx): Room {
       const p = ctx.player.pos;
       const feet = ctx.feetY();
       const f = floorAt(p.x, p.z, feet);
-      if (f.lvl !== undefined && (feet < f.lvl - 0.6 || (f.k === 'cesto' && feet < f.h + 0.15))) {
+      if (ctx.here() && f.lvl !== undefined && (feet < f.lvl - 0.6 || (f.k === 'cesto' && feet < f.h + 0.15))) {
         falling = true;
+        semSaida.fell = true;
         ctx.blackout(2.5, () => {
           resetAll();
           ctx.toEntrance();
@@ -852,7 +923,9 @@ export function buildC2Levadicas(ctx: Ctx): Room {
         solved,
         falling,
         lock,
+        semSaida: { ...semSaida },
       }),
+      reset: () => resetAll(),
       // onde ficam as coisas (para os testes mirarem de verdade)
       rope: (id: string) => {
         const q = pend.find((r) => r.c.id === id)!;
@@ -947,6 +1020,13 @@ export function buildC2Levadicas(ctx: Ctx): Room {
       return best;
     },
     clampDie(p, vel, e, r) {
+      // (o Fogo encostando numa corda ou no ferro dela, neste passo, antes de a caixa do braço o empurrar de volta)
+      if (touch < 0 && ctx.die.face === 3 && ctx.die.state === 'flying' && gate.ready())
+        for (const [i, q] of pend.entries())
+          if ((lock < 0 || lock === i) && ropeHit(q, p)) {
+            touch = i;
+            break;
+          }
       if (p.y > RH - r) {
         p.y = RH - r;
         if (vel.y > 0) vel.y = -vel.y * e;

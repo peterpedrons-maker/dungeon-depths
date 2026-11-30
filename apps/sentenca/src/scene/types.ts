@@ -97,8 +97,15 @@ export interface Ctx {
   // a cena fica TRAVADA esperando o jogador agir: ele não anda nem olha em volta, mas pode interagir (E/AGIR) com o que está na frente
   pin(on: boolean): void;
   introGen(): number;
+  // o jogador está NESTA sala agora (no chão dela ou no corredor da porta dela). As salas vizinhas também rodam o `update`, com o jogador nas
+  // coordenadas delas: toda queda (o escuro e a volta à entrada) pergunta isto antes (DESIGN.md §133.2; o Contrapeso e a Gaiola já apagaram a
+  // luz com o jogador na sala do lado)
+  here(): boolean;
   toEntrance(): void; // o jogador volta ao começo desta sala (a sala não recomeça; o dado volta para a mão) // muda quando o jogador pula a abertura: o que a sala agendou antes (falas, cenas) não deve mais acontecer
   freeze(on: boolean): void; // segura o jogador parado durante uma cena (chame com false pra soltar)
+  // (DESIGN.md §135) uma CENA DA SALA que se pode pular como a abertura (a plaquinha «Segure para pular»): `skip` deixa o estado final da cena;
+  // null = a cena acabou (a plaquinha some). Pular também limpa a conversa em curso
+  cutscene?(skip: (() => void) | null): void;
   // O ESCURO (PUZZLES_PROPOSTAS §4, Ficha 1): a Casa apaga tudo por `secs` segundos (ambiente e luzes a ~8%; cai em 0,15 s, volta em 0,6 s).
   // Se há uma conversa ou o balão do dado na tela, ele espera. `onDark` é chamado quando já está escuro (a porta da R5 abre nele).
   blackout(secs: number, onDark?: () => void): void;
@@ -188,6 +195,12 @@ export interface Room {
   holdsDie(): boolean; // true = não recolhe o dado sozinho (ex.: placa apertada)
   onDieRest?(): void;
   exitReached?(): boolean; // só a última sala: fim da demonstração
+  // (DESIGN.md §135) o fim da demonstração numa sala que não é a última (a Biblioteca: depois da cena do giz, quem segue o Escrivão no escuro)
+  demoEnd?(): boolean;
+  // LIGAÇÕES FORA DA FILA (DESIGN.md §135): uma passagem desta sala para uma sala que não é a vizinha na lista (a s9 e a Biblioteca, nos dois
+  // andares). `id` junta as duas pontas; `at` = onde a geometria da sala acaba (local; dx, dz = para fora dela); `y` = o chão ali (local); a
+  // ponta com `own` é a dona do corredor de ligação. O motor faz o corredor, a passagem para desenhar uma sala da outra e o caminho no mapa
+  links?: { id: string; at: Opening; y: number; own?: boolean }[];
   passage?: PassageRig; // (a sala de passagem entre capítulos: o Poço de Carga)
   // O CORREDOR VESTIDO (DESIGN.md §126.1): a sala veste o corredor de ligação que sai da porta dela (`pts` e `y` do MUNDO; `toRoom` leva um
   // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.

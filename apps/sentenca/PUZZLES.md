@@ -759,7 +759,9 @@ mais pesado desce; **IGUAL, fica onde está** (o IGUAL da cartela da roda acende
 1. Face de Peso. Da entrada, **pôr o dado no cesto X** (à direita, rente à borda): 1 + 1 + 2 contra 2, o cesto desce e a ponte X sobe.
 2. **Recolher**: a X fica (2 × 2, IGUAL; a cartela acende).
 3. Atravessar a X e subir a escada da ilha 1.
-4. Face de Fogo. **Queimar a corda ry** (a pedra pendurada do lado ESQUERDO da laje Y, lá embaixo): a Y fica 2 × 2.
+4. Face de Fogo. **Queimar a corda ry** (a pedra pendurada do lado ESQUERDO da laje Y, lá embaixo): a Y fica 2 × 2. Da beira do alto da ilha 1
+   (ou do pé da ilha 2), mirar a corda: a mira de Fogo a realça e o arremesso vai até ela. O dado que encosta na corda **ou na ponta do braço de
+   ferro de onde ela pende** (o olhal) a queima: vindo de cima, ele bate no braço, e isso basta.
 5. Face de Peso. **Pôr o dado no cesto Y** (do alto da ilha 1): a Y sobe. **Recolher**: ela fica.
 6. **Voltar à entrada** (pela Y não precisa; pela X) e **pôr o dado no cesto Z**, no nicho do canto: 1 + 2 contra 2, a Z sobe lá no fundo.
 7. Atravessar a X, a Y e a Z, e subir ao alto do patamar.
@@ -782,6 +784,10 @@ mais pesado desce; **IGUAL, fica onde está** (o IGUAL da cartela da roda acende
 - **O erro mostra o porquê:** a ponte que pende **cai** na frente do jogador quando o dado sai do cesto (a X, depois de rx); a Y **não sobe** com o
   dado depois de ry2; a pedra que cai bate no fundo do poço, à vista. Uma sala morta (rx ou ry2 queimada) volta com o escuro: cair num poço repõe
   tudo (ou Reiniciar a sala, na pausa).
+- **O pensamento da sala sem saída** (narrador): «A pedra ficou lá embaixo. Não volta sozinha.» Vem quando a pedra de rx ou de ry2 já está no
+  fundo e o jogador vê o que isso fez: a ponte daquela corda (a X, ou a Y) volta ao fundo depois de ter subido (1 s depois de parar), ou o dado de
+  Peso fica 2 s parado no cesto Y e a Y não sai do lugar (3 × 3). Uma vez só; nunca na hora da queima (diria qual corda era a certa); não vem se
+  ele já caiu num poço nesta sala, na queda, com outra fala na tela, nem com a sala resolvida.
 - **Custo de chutar** (cada ação ~6 a 15 s: andar entre os lances, as escadas, a corrente a ~1 m/s):
   - ao acaso, a mediana passa de 4000 ações; testando um por um, ~3000 (horas);
   - quem entendeu as pontes e só chuta as cordas: 1 conjunto em 8, 4,5 tentativas na média (~6 min);
@@ -793,6 +799,10 @@ mais pesado desce; **IGUAL, fica onde está** (o IGUAL da cartela da roda acende
   cai atrás de quem recolhe da ilha 2) e a queda no poço com rx queimada (o escuro, a volta à entrada, a corda de volta). A leitura conferida no PC e
   no celular (a pedra da ry, no fundo escuro do poço, ainda é pequena: pedido ao cenógrafo). `verify_colisao --sala 33` sem buracos, também
   resolvida.
+- **O Fogo na ry, corrigido** (enigmista, 30/11, `DESIGN.md` §133.2): o cenógrafo achou que, no jogo, nenhum arremesso queimava a ry (o braço de
+  ferro fica bem em cima da corda, e o dado, vindo de cima, batia nele e voltava). A queima agora vale para a corda e para a ponta do ferro de onde
+  ela pende, conferida a cada passo da física (não mais uma vez por quadro). O verificador simula o arremesso do motor (a mão, o arco da mira de
+  Fogo, a ajuda de mira, as caixas e o quique) e o navegador confere, com arremessos de verdade (`act()`, sem o gancho `burn`).
 
 ### Sala 34 (cap. 2, s9) — A Volta à Biblioteca: o elevador — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_elevador.mjs`; `rooms/c2elevador.ts`)
 **O poço do elevador, colado na Biblioteca.** Entra-se **embaixo** (a saída das Pontes Levadiças). À direita, uma **escada** sobe 6,5 m pela parede
@@ -814,7 +824,8 @@ do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Bibliot
 
 **Solução, em passos:**
 1. Face de Fogo. Da borda do poço, embaixo, **queimar a corda do PEQUENO** (k2, a da direita): o cesto fica com 2 e a gaiola (3) **desce** até o
-   patamar.
+   patamar. Rente à beira, mirar a corda: o dado que encosta nela **ou no braço de ferro de onde ela pende** a queima (a regra das Pontes
+   Levadiças, `DESIGN.md` §133.2). Mais para trás, a borda tapa o arco: a corda fica só 70 cm além dela, 1,7 m abaixo.
 2. **Subir a escada** e **entrar na gaiola** (pelo lado da direita, que só abre com ela parada ali).
 3. Face de Peso. De dentro, **pôr o dado no cesto** (à frente, por cima da grade baixa): 2 + 2 = 4 contra 3, a gaiola **sobe com o jogador** até o
    alto.
@@ -844,6 +855,11 @@ do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Bibliot
   soquete: a gaiola leva o jogador ao alto); a queda no poço (o escuro, a volta à entrada). A leitura no PC e no celular (as pedras do cesto da
   borda; os pesos da gaiola do patamar e, com ela no patamar, da borda do poço; a cartela da roda da galeria). `verify_colisao --sala 34` sem
   buracos, também resolvida.
+- **O Fogo nas cordas, corrigido** (enigmista, 30/11, `DESIGN.md` §133.2): com a arte, os braços do cesto ficaram bem em cima das cordas, e o
+  cenógrafo não queimou nenhuma (0 em 14 arremessos de 7 lugares da borda, 0 em 6 posicionando). Agora vale a regra da s8: encostar na corda ou
+  no braço dela, conferido a cada passo da física. O verificador simula o arremesso do motor (k1 de 33 em 40 lugares da beira, k2 de 24 em 40 e
+  de todos os 20 rente à beira; com a zona velha, 0 e 5). No navegador, com arremessos de verdade: k1 e k2
+  queimaram de 3 em 3 lugares rente à beira; a 1 m dela, nada, como o verificador prevê.
 - **Ainda não está aqui** (DESIGN.md §134): a porta nova para o térreo da Biblioteca (o lugar dela, no patamar, fica livre), o caminho do alto
   até a passarela do Átrio, a cena do giz e o Museu que pesa nomes (o segredo p22; a regra está provada em `verify_c2_elevador.mjs`).
 

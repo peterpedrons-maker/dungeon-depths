@@ -11,16 +11,21 @@
 // 3, ela sobe com o jogador. Queimar o GRANDE também a traz, mas o dado dá 3 contra 3: IGUAL, não sobe (a cartela acende na gaiola).
 // A MANIVELA (no patamar e no alto; área livre, sem escuro) repõe a Casa inteira: as pedras nas cordas e a gaiola lá em cima.
 // Os dois sentidos depois: dentro da gaiola, recolher o dado a traz de volta ao patamar (ou o dado no piso dela, lá do alto).
-// A arte é mínima (blocos, ferro, tochas): a de verdade é do cenógrafo.
+// A ARTE (cenógrafo, DESIGN.md §134.1): o poço de carga do Arquivo, visto do fundo. As cintas de pedra marcam os andares (o patamar, o alto, a
+// coroa); os trilhos-guia da gaiola sobem pela parede do fundo até ela, e um lampião pendurado embaixo dela é a única luz quente lá no alto (o
+// objetivo, e a luz nos pesos dela); a borda do poço do contrapeso tem capa clara e cantoneira, e dois lampiões baixos acendem por igual as duas
+// pedras do cesto; a água desce lá de cima (o escorrido, a gota de 15 m, a linha da umidade); a vela e a contagem de quem esperou no fundo.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildDoor, buildEntrance, doorFrame, Kit, lambert } from '../kit';
+import { buildDoor, buildEntrance, CORRIDOR, doorFrame, Kit, lambert } from '../kit';
 import { floorPlane, ST, stoneBox } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, chainGeometry, perMeter, pesoMats } from '../peso';
+import { Batch, chainGeometry, corbel, perMeter, pesoMats, seep, tideLine, wetPatch } from '../peso';
 import { arcOver, makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
 import { PLANTA_ON, planDoors } from '../plan';
 import { shotGate } from './shell';
+import { traces } from './dress';
+import { bat } from '../critters';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -29,7 +34,7 @@ import { T } from '../../i18n';
 // `poco` = o poço do contrapeso (embaixo do patamar, à esquerda); `abertura` = o vão do patamar por onde o cesto passa; `topo.faixa` = a faixa da
 // galeria de cima ao lado da gaiola (a porta dela é o lado da direita); `cesto.acima` = o piso do cesto acima do patamar, com a gaiola no patamar.
 // prettier-ignore
-const SALA = {"sala":{"X0":-2,"X1":2,"Z0":-13.9,"Z1":2,"TETO":21.5},"escada":{"x0":0.7,"x1":2,"z1":-0.4,"n":32,"piso":0.25},"patamar":{"y":6.5,"z1":-8.4,"esp":0.4,"guarda":0.6},"poco":{"x0":-2,"x1":0.7,"z1":-8.9,"y":-2.9},"topo":{"y":15.3,"z0":-10.3,"z1":-7.2,"esp":0.3,"faixa":{"x0":0.4,"x1":2,"z0":-13.9,"z1":-10.3}},"roda":{"x":-0.6,"y":19.8,"z":-10.8,"r":1.2},"gaiola":{"x0":-1.6,"x1":0.4,"z0":-13,"z1":-11,"alto":2.5,"grade":1.0,"pesos":[2,1]},"cesto":{"w":1.1,"borda":0.5,"peso":0,"acima":0.7},"abertura":{"x0":-2,"x1":0.7,"z0":-10.3,"z1":-8.9},"cordas":[{"id":"k1","tam":"G","peso":2,"x":-1.6,"comp":0.65},{"id":"k2","tam":"P","peso":1,"x":0.4,"comp":0.65}],"pedra":{"P":0.3,"G":0.44},"curso":8.8,"igual":0.3,"igualRoda":0.45,"porta":{"z":-8.6},"portaNova":{"z":-10.5},"manivela":{"x":1.2},"dado":2}; // fim da SALA
+const SALA = {"sala":{"X0":-2,"X1":2,"Z0":-13.9,"Z1":2,"TETO":21.5},"escada":{"x0":0.7,"x1":2,"z1":-0.4,"n":32,"piso":0.25},"patamar":{"y":6.5,"z1":-8.4,"esp":0.4,"guarda":0.6},"poco":{"x0":-2,"x1":0.7,"z1":-8.9,"y":-2.9},"topo":{"y":15.3,"z0":-10.3,"z1":-7.2,"esp":0.3,"faixa":{"x0":0.4,"x1":2,"z0":-13.9,"z1":-10.3}},"roda":{"x":-0.6,"y":19.8,"z":-10.8,"r":1.2},"gaiola":{"x0":-1.6,"x1":0.4,"z0":-13,"z1":-11,"alto":2.5,"grade":1.0,"pesos":[2,1]},"cesto":{"w":1.1,"borda":0.5,"peso":0,"acima":0.7},"abertura":{"x0":-2,"x1":0.7,"z0":-10.3,"z1":-8.9},"cordas":[{"id":"k1","tam":"G","peso":2,"x":-1.6,"comp":0.65},{"id":"k2","tam":"P","peso":1,"x":0.4,"comp":0.65}],"pedra":{"P":0.3,"G":0.44},"queima":{"folga":0.1},"curso":8.8,"igual":0.3,"igualRoda":0.45,"porta":{"z":-8.6},"portaNova":{"z":-10.5},"manivela":{"x":1.2},"dado":2}; // fim da SALA
 
 type R4 = { x0: number; x1: number; z0: number; z1: number };
 const inR = (r: R4, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
@@ -51,7 +56,11 @@ const CESTO_R: R4 = { x0: CX - CE.w / 2, x1: CX + CE.w / 2, z0: CZ - CE.w / 2, z
 const GAI: R4 = { x0: GA.x0, x1: GA.x1, z0: GA.z0, z1: GA.z1 };
 const CESTO_TOP = PA.y + CE.acima; // o piso do cesto com a gaiola no patamar (k = 1)
 const TW = 0.4;
-const HIT = 0.24; // o dado de Fogo a menos disto de uma corda a queima (como nas Pontes Levadiças)
+// O FOGO NA CORDA (enigmista, DESIGN.md §133.2, a mesma regra das Pontes Levadiças): o dado de Fogo queima a corda quando ENCOSTA nela ou no braço
+// de ferro de onde ela pende. A zona é um cilindro em volta da corda, de raio R + `queima.folga` (32 cm), do pé da pedra até o alto do braço + R; a
+// conta é feita a cada passo da física (`clampDie`), não uma vez por quadro. Antes (24 cm, só a corda), o dado que vinha de cima, da borda do
+// poço, batia no braço do cesto e voltava: nenhum arremesso nem posicionar queimava (cenógrafo: 0 em 14, e 0 em 6 posicionando)
+const FOLGA = SALA.queima.folga;
 const BURN = 0.8; // a corda queimando até soltar (depois da cena do dado)
 const CRANK = 1.2; // a manivela: m/s da gaiola voltando para cima
 // os pedaços fixos do patamar e da galeria de cima (para o jogador e o dado)
@@ -64,6 +73,13 @@ const TOPO_FAIXA: R4 = TO.faixa;
 const MAN_Z = Z0 + 0.12;
 const PEDRAS_X0 = Math.min(CESTO_R.x0, ...SALA.cordas.map((c) => c.x - SALA.pedra[c.tam as 'P' | 'G'] / 2 - 0.04));
 const PEDRAS_X1 = Math.max(CESTO_R.x1, ...SALA.cordas.map((c) => c.x + SALA.pedra[c.tam as 'P' | 'G'] / 2 + 0.04));
+// (cenógrafo) a arte: os trilhos-guia da gaiola na parede do fundo (o x de cada um e o z da lâmina), o lampião embaixo dela (o z) e os
+// lampiões baixos do poço do contrapeso (o z e a altura: nos cantos da frente, fora do caminho do cesto, dos braços e das pedras)
+const RAILS_X = [GA.x0 + 0.25, GA.x1 - 0.25];
+const RAIL_Z = GA.z0 - 0.17;
+const LAMP_Z = GA.z1 - 0.12;
+const LAMP_DY = 1.02; // (a chama do lampião da gaiola, abaixo do piso dela: pende um pouco abaixo dos pesos e acende a cara de baixo deles)
+const POCO_LAMP = { z: PO.z1 - 0.1, y: -1.55 };
 
 export function buildC2Elevador(ctx: Ctx): Room {
   const kit = new Kit('umida');
@@ -81,14 +97,85 @@ export function buildC2Elevador(ctx: Ctx): Room {
     if (rect) rects.push([x0, z0, x1, z1, rect.top ?? y1, rect.foot]);
   };
   const floor = (x0: number, x1: number, z0: number, z1: number, y: number) => kit.add(floorPlane(x0, x1, z0, z1, y, M.floor, 2 * ST));
+  // ── (cenógrafo) OS LAMPIÕES: o chapéu, as varetas e a base de ferro escuro, o vidro quente e a chama (os mesmos do corredor de carga e das Pontes
+  // Levadiças). `lampBody` monta o corpo com o alto do chapéu em (x, y, z) dentro de `parent` (a gaiola leva o dela junto); `wallLamp`, o de
+  // parede, com o braço chumbado. As chamas oscilam no `update`.
+  interface Lamp {
+    flame: THREE.Sprite;
+    glow: THREE.Sprite;
+    e: ReturnType<Kit['light']>;
+    base: number;
+    ph: number;
+  }
+  const lamps: Lamp[] = [];
+  const cageM = new THREE.MeshBasicMaterial({ color: 0x16181c });
+  const glassM = new THREE.MeshBasicMaterial({ color: 0xff9a40, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending });
+  const leanAt = (out: THREE.BufferGeometry[], g: THREE.BufferGeometry, px: number, py: number, pz: number) => {
+    const gg = (g.index ? g.toNonIndexed() : g).translate(px, py, pz);
+    gg.deleteAttribute('uv');
+    out.push(gg);
+  };
+  const lampBody = (parent: THREE.Object3D, x: number, y: number, z: number, parts: THREE.BufferGeometry[], glowSize = 0.8) => {
+    leanAt(parts, new THREE.ConeGeometry(0.11, 0.07, 4).rotateY(Math.PI / 4), x, y - 0.02, z); // o chapéu
+    leanAt(parts, new THREE.BoxGeometry(0.17, 0.02, 0.17), x, y - 0.06, z);
+    for (const [cx, cz] of [[-0.075, -0.075], [0.075, -0.075], [-0.075, 0.075], [0.075, 0.075]]) leanAt(parts, new THREE.BoxGeometry(0.018, 0.17, 0.018), x + cx, y - 0.155, z + cz);
+    leanAt(parts, new THREE.BoxGeometry(0.17, 0.025, 0.17), x, y - 0.24, z); // a base
+    const cage = new THREE.Mesh(mergeGeometries(parts)!, cageM);
+    cage.userData.noShadow = true; // (a luz está dentro dela)
+    parent.add(cage);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.15, 0.14), glassM);
+    glass.position.set(x, y - 0.155, z);
+    glass.userData.noShadow = true;
+    glass.userData.noCollide = true; // (o vidro fosco está dentro da gaiola do lampião, que tem a caixa)
+    parent.add(glass);
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+    flame.scale.set(0.11, 0.095, 1);
+    flame.position.set(x, y - 0.18, z);
+    parent.add(flame);
+    const glow = kit.flameGlow(x, y - 0.16, z, glowSize);
+    parent.add(glow);
+    return { flame, glow };
+  };
+  const wallLamp = (x: number, y: number, z: number, nx: number, nz: number, inten: number, range: number) => {
+    const out = 0.36; // (o braço: o lampião pende a 36 cm da parede)
+    const lx = x + nx * out;
+    const lz = z + nz * out;
+    const arm: THREE.BufferGeometry[] = [];
+    leanAt(arm, new THREE.BoxGeometry(nx ? out + 0.04 : 0.04, 0.04, nz ? out + 0.04 : 0.04), x + (nx * out) / 2, y + 0.12, z + (nz * out) / 2);
+    leanAt(arm, new THREE.BoxGeometry(nx ? 0.03 : 0.14, 0.18, nz ? 0.03 : 0.14), x + nx * 0.015, y + 0.08, z + nz * 0.015); // a chapa chumbada
+    leanAt(arm, new THREE.BoxGeometry(0.03, 0.1, 0.03), lx, y + 0.06, lz); // o gancho
+    const { flame, glow } = lampBody(kit.group, lx, y, lz, arm);
+    const e = kit.light(lx, y - 0.2, lz, 0xffa048, inten);
+    e.range = range;
+    e.shadow = true;
+    lamps.push({ flame, glow, e, base: inten, ph: lamps.length * 1.9 });
+    kit.soot(x, y + 0.05, z, nx, nz, 0.45, 0.9);
+    const b = new THREE.Box3(V3(Math.min(x, lx) - 0.1, y - 0.26, Math.min(z, lz) - 0.1), V3(Math.max(x, lx) + 0.1, y + 0.15, Math.max(z, lz) + 0.1));
+    boxes.push({ min: b.min, max: b.max });
+    rects.push([b.min.x, b.min.z, b.max.x, b.max.z, b.max.y, b.min.y - 1.6]);
+  };
   const PD = planDoors('A Volta à Biblioteca'); // i18n-ok (a chave da planta)
   if (import.meta.env.DEV && PLANTA_ON && (PD.exit.side !== 'R' || PD.entry.side !== 'F')) console.warn('A Volta à Biblioteca: a planta não põe a porta na direita e a entrada na frente', PD); // i18n-ok
 
   // ══ AS PAREDES, O TETO, A ENTRADA (embaixo) E A PORTA (no alto, na parede da direita: para o 2º andar da Biblioteca) ══
   block(X0 - TW, X0, Z0 - TW, Z1 + TW, PO.y, RH, false);
   rects.push([X0 - TW, Z0 - TW, X0, Z1 + TW]);
-  block(X1, X1 + TW, Z0 - TW, Z1 + TW, PO.y, TO.y, false); // (a parede da direita até o alto; a da porta vem dela)
-  rects.push([X1, Z0 - TW, X1 + TW, Z1 + TW, TO.y - 0.3]);
+  // (a parede da direita até o alto; a da porta vem dela. No patamar, o VÃO DA PORTA NOVA da Biblioteca, o térreo dela (DESIGN.md §135): a
+  // passagem de 1,9 × 2,65 m na espessura da parede, com a verga de pedra lavrada; o corredor de ligação até a porta nova é do motor, `links`)
+  {
+    const NZ = SALA.portaNova.z;
+    const NW = 0.95;
+    const NH = PA.y + 2.65;
+    boxes.push({ min: V3(X1, PO.y, Z0 - TW), max: V3(X1 + TW, TO.y, Z1 + TW) }); // (o dado não passa: a parede inteira, como antes)
+    const wallPiece = (y0: number, y1: number, z0: number, z1: number) => B.stone(TW, y1 - y0 - 0.01, z1 - z0, M.wall, X1 + TW / 2, (y0 + y1 - 0.01) / 2, (z0 + z1) / 2);
+    wallPiece(PO.y, PA.y, Z0 - TW, Z1 + TW);
+    wallPiece(NH, TO.y, Z0 - TW, Z1 + TW);
+    wallPiece(PA.y, NH, Z0 - TW, NZ - NW);
+    wallPiece(PA.y, NH, NZ + NW, Z1 + TW);
+    B.stone(TW + 0.02, 0.26, 2 * NW + 0.3, M.dressed, X1 + TW / 2, NH - 0.13, NZ); // a verga
+    B.stone(TW + 0.02, 0.04, 2 * NW, M.dressed, X1 + TW / 2, PA.y + 0.02, NZ); // a soleira
+    rects.push([X1, Z0 - TW, X1 + TW, NZ - NW, TO.y - 0.3], [X1, NZ + NW, X1 + TW, Z1 + TW, TO.y - 0.3], [X1, NZ - NW, X1 + TW, NZ + NW, PA.y], [X1, NZ - NW, X1 + TW, NZ + NW, TO.y - 0.3, NH]);
+  }
   block(X0, X1, Z0 - TW, Z0, PO.y, RH, false);
   rects.push([X0, Z0 - TW, X1, Z0]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: RH, wallMat: M.wall, uvScale: ST, thick: TW });
@@ -161,6 +248,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
 
   // ══ AS PEÇAS QUE ANDAM: a GAIOLA (com os pesos embaixo e a cartela do IGUAL dentro) e o CESTO (com as pedras penduradas) ══
   const PALE = lambert(null, 0xaab4ac); // (a pedra aferida dos pesos, como nas outras salas)
+  PALE.emissive.setHex(0x23282a); // (um fundo de luz própria, fraco, o mesmo das Pontes Levadiças: no escuro do poço as pedras não somem no preto)
   const ironM = M.iron;
   const darkM = M.ironDark;
   const GW = GA.x1 - GA.x0;
@@ -181,9 +269,13 @@ export function buildC2Elevador(ctx: Ctx): Room {
     const xp = GA.x1 - 0.45;
     P.add(stoneBox(sG, sG, sG, PALE, xg, -FT - sG / 2, GZ));
     P.add(stoneBox(sP, sP, sP, PALE, xp, -FT - sP / 2, GZ));
+    // (cenógrafo) as cintas descem pelos lados e só dobram um dedo por baixo, em ferro escuro: a cara de baixo da pedra fica inteira e clara,
+    // que é o que se vê do patamar (o GRANDE e o PEQUENO são duas manchas claras de tamanhos diferentes no ferro escuro do piso)
     for (const [x, s] of [[xg, sG], [xp, sP]] as const) {
-      P.box(s + 0.04, 0.03, 0.08, ironM, x, -FT - s + 0.01, GZ);
-      for (const sd of [-1, 1]) P.box(0.03, s + 0.02, 0.08, ironM, x + sd * (s / 2 + 0.015), -FT - s / 2, GZ);
+      for (const sd of [-1, 1]) {
+        P.box(0.03, s + 0.02, 0.07, darkM, x + sd * (s / 2 + 0.015), -FT - s / 2, GZ);
+        P.box(0.05, 0.02, 0.07, darkM, x + sd * (s / 2 - 0.01), -FT - s - 0.01, GZ);
+      }
     }
     gb(xg - sG / 2, xg + sG / 2, GZ - sG / 2, GZ + sG / 2, -FT - sG, -FT);
     gb(xp - sP / 2, xp + sP / 2, GZ - sP / 2, GZ + sP / 2, -FT - sP, -FT);
@@ -205,6 +297,12 @@ export function buildC2Elevador(ctx: Ctx): Room {
     }
     // a viga da frente, lá em cima, com a cartela do IGUAL virada para dentro (a catraca da gaiola: acende quando a corrente segura)
     P.box(0.7, 0.32, 0.06, M.dressed, GX, A - 0.28, GA.z1 - 0.09);
+    // (cenógrafo) as sapatas de trás, embaixo e em cima: abraçam os trilhos-guia da parede do fundo
+    for (const x of RAILS_X)
+      for (const y of [0.22, A - 0.3]) {
+        P.box(0.16, 0.22, 0.14, darkM, x, y, GA.z0 - 0.07);
+        gb(x - 0.08, x + 0.08, GA.z0 - 0.14, GA.z0, y - 0.11, y + 0.11);
+      }
     P.bake(gaiola, kit.surfaces);
     // o teto: duas barras em cruz até a argola da corrente (finas: o dado passa por entre elas)
     const roof: THREE.BufferGeometry[] = [];
@@ -234,6 +332,19 @@ export function buildC2Elevador(ctx: Ctx): Room {
     portao.traverse((o) => (o.userData.noCollide = true)); // (a grade da porta: quem a segura é o retângulo da gaiola em movimento, abaixo)
     gaiola.add(portao);
   }
+  // (cenógrafo) O LAMPIÃO DA GAIOLA: pende de uma haste de 70 cm embaixo do piso, na beira da frente, no meio. Lá no alto, visto do fundo, é a única
+  // luz quente do poço (o objetivo da sala), e acende a cara de baixo e a da frente dos dois pesos, que é o que se lê do patamar. Anda com ela
+  // (a luz é levada no `place`). Longe da cartela do IGUAL (2,7 m) e sem sombra (anda).
+  const gLamp = (() => {
+    const hook: THREE.BufferGeometry[] = [];
+    leanAt(hook, new THREE.BoxGeometry(0.03, 0.72, 0.03), GX, -0.48, LAMP_Z);
+    const { flame, glow } = lampBody(gaiola, GX, -0.84, LAMP_Z, hook, 0.45);
+    const e = kit.light(GX, TO.y - LAMP_DY, LAMP_Z, 0xffb060, 4);
+    e.range = 4.5;
+    lamps.push({ flame, glow, e, base: 4, ph: 0.7 });
+    gb(GX - 0.1, GX + 0.1, LAMP_Z - 0.1, LAMP_Z + 0.1, -1.1, -0.12);
+    return e;
+  })();
 
   // o CESTO: ferro vazado, vazio, com os dois braços embaixo para fora (as pedras penduradas: k1 à esquerda, k2 à direita)
   const cesto = new THREE.Group();
@@ -380,17 +491,22 @@ export function buildC2Elevador(ctx: Ctx): Room {
     P.bake(g, null);
     kit.group.add(g);
     B.stone(0.5, 0.5, 0.12, M.dressed, SALA.manivela.x, y + 1.15, MAN_Z); // (o mancal na parede)
-    boxes.push({ min: V3(SALA.manivela.x - 0.32, y + 0.8, Z0), max: V3(SALA.manivela.x + 0.32, y + 1.5, Z0 + 0.32) });
-    rects.push([SALA.manivela.x - 0.32, Z0, SALA.manivela.x + 0.32, Z0 + 0.32, y + 1.5, y]);
+    // (a caixa: o disco, o braço e o punho, que gira a 0,32 m do eixo e sai 0,24 m para a frente do disco; a de antes deixava a ponta do punho
+    // de fora, ~8 cm, e a conferência de colisão a achava do alto)
+    boxes.push({ min: V3(SALA.manivela.x - 0.38, y + 0.76, Z0), max: V3(SALA.manivela.x + 0.38, y + 1.54, MAN_Z + 0.08 + 0.29) });
+    rects.push([SALA.manivela.x - 0.38, Z0, SALA.manivela.x + 0.38, MAN_Z + 0.08 + 0.29, y + 1.54, y]);
     manivelas.push({ g, y });
   }
 
-  // ══ A LUZ (tochas nas paredes, a 1,6 m ou mais das escritas) ══
+  // ══ A LUZ (cenógrafo, DESIGN.md §134.1; tochas a 1,6 m ou mais das escritas, as cartelas do IGUAL) ══
+  // Poucas e com motivo. No fundo: a da entrada, a do meio da escada (na parede de frente, acende os degraus) e a do fim do corredor, que acende
+  // a borda. No poço do contrapeso, dois lampiões baixos, um em cada canto da frente, fora do caminho do cesto: a mesma luz nas duas pedras
+  // (nenhuma é «a certa» pela luz), na cara que se vê da borda. No patamar, a do fundo e a de cima do vão do cesto; no alto, as duas da porta;
+  // e o lampião da gaiola. Saiu a tocha do fundo do poço: atrás do cesto, ela acendia as costas das pedras e o canto que ninguém vê.
   for (const [x, y, z, nx, nz] of [
     [X0 + 0.05, 2.2, 0.6, 1, 0],
     [X0 + 0.05, 2.2, -6.6, 1, 0],
     [X0 + 0.05, 4.6, -3.6, 1, 0],
-    [X0 + 0.05, -0.6, -12.6, 1, 0],
     [1.65, PA.y + 2.5, Z0 + 0.05, 0, 1],
     [X0 + 0.05, PA.y + 3.4, -9.6, 1, 0],
     [X0 + 0.05, TO.y + 2.1, -8.4, 1, 0],
@@ -399,6 +515,97 @@ export function buildC2Elevador(ctx: Ctx): Room {
     kit.torch(x, y, z, nx, nz, x * 0.7 + z * 0.3 + y);
     kit.soot(x, y + 0.35, z, nx, nz, 0.7, 1.0);
   }
+  for (const s of [-1, 1]) wallLamp(s < 0 ? X0 : PO.x1, POCO_LAMP.y, POCO_LAMP.z, -s, 0, 5, 4);
+
+  // ══ A ARTE (cenógrafo, DESIGN.md §134.1): o poço de carga do Arquivo, visto do fundo ══
+  const copeM = (M.dressed as THREE.MeshLambertMaterial).clone(); // (a pedra lavrada clara das beiras, a das Pontes Levadiças, com um fundo de luz)
+  copeM.color.setScalar(1.65);
+  copeM.emissive.setHex(0x14181a);
+  copeM.polygonOffset = true;
+  copeM.polygonOffsetFactor = -1;
+  copeM.polygonOffsetUnits = -1;
+  const lipM = (M.dressed as THREE.MeshLambertMaterial).clone();
+  lipM.color.setScalar(1.45);
+  lipM.emissive.setHex(0x101414);
+  // A BORDA DO POÇO DO CONTRAPESO (aberta, como nas Pontes Levadiças): no chão, a capa clara de 35 cm rente ao vão, com a cantoneira de ferro
+  // na quina, por cima do chão. Do corredor, no escuro, é uma linha clara que diz «aqui acaba o chão». (Nada sai da quina para o poço: é por
+  // cima dela que o dado de Fogo desce até as cordas; a cantoneira tem 3 cm e não tem caixa, o dado passa por cima.)
+  kit.add(floorPlane(X0, PO.x1, PO.z1, PO.z1 + 0.35, 0.003, copeM, ST));
+  {
+    const cant = placed(new THREE.BoxGeometry(PO.x1 - X0, 0.03, 0.05), ironM, (X0 + PO.x1) / 2, 0.015, PO.z1 + 0.025);
+    cant.userData.noCollide = true; // (3 cm no chão, na quina: o jogador e o dado passam por cima)
+    kit.add(cant, false);
+  }
+  // A ESCADA: a capa clara no alto do parapeito, degrau a degrau (da entrada, uma linha clara que sobe até o patamar)
+  for (let i = 0; i < ES.n; i++) {
+    const zb = ES.z1 - i * ES.piso;
+    const h = (i + 1) * ALTO;
+    B.stone(0.14, 0.05, ES.piso + 0.005, lipM, ES.x0 - 0.05, h + 0.925, zb - ES.piso / 2);
+    boxes.push({ min: V3(ES.x0 - 0.12, h + 0.9, zb - ES.piso), max: V3(ES.x0 + 0.02, h + 0.95, zb) });
+  }
+  // AS CINTAS DOS ANDARES: uma fiada de pedra lavrada que sai 7 cm, na altura do patamar e na do alto (nas paredes que se veem do fundo: a da
+  // esquerda, a da frente e a da direita, até o patamar), e a coroa embaixo do teto, nas quatro. Olhando para cima do fundo, três anéis que
+  // dizem quantos andares o poço tem.
+  // (a pedra lavrada lisa e clara do kit, não a cantaria: uma fiada só, sem juntas de bloco, que se lê como linha; sai 10 cm, o bastante para o
+  // contorno do pós-processo desenhá-la, e menos de 12, a parede que o dado já respeita)
+  const bandM = kit.slab.clone();
+  bandM.color.setScalar(1.7);
+  const ring = (y: number, zTo: number, back: boolean) => {
+    const hh = 0.22;
+    const d = 0.1;
+    const yc = y - hh / 2;
+    kit.box(d, hh, Z1 - zTo, bandM, X0 + d / 2, yc, (Z1 + zTo) / 2, false);
+    kit.box(d, hh, Z1 - zTo, bandM, X1 - d / 2, yc, (Z1 + zTo) / 2, false);
+    kit.box(X1 - X0 - 2 * d, hh, d, bandM, 0, yc, Z1 - d / 2, false);
+    if (back) kit.box(X1 - X0 - 2 * d, hh, d, bandM, 0, yc, Z0 + d / 2, false);
+  };
+  ring(PA.y, PA.z1, false);
+  ring(TO.y, TO.z1, false);
+  ring(RH - 0.2, Z0, true);
+  // OS BARROTES do teto (pedra lavrada, a cada 1,8 m: o ritmo do teto, 21 m acima do fundo)
+  for (let z = Z1 - 0.7; z > Z0; z -= 1.8) B.stone(X1 - X0, 0.26, 0.3, M.dressed, 0, RH - 0.13, z);
+  // OS MANCAIS DA RODA: o eixo assenta num bloco de pedra lavrada com a tampa de ferro, sobre uma mísula, em cada parede
+  for (const sx of [-1, 1]) {
+    const xw = sx < 0 ? X0 : X1;
+    corbel(B, M, xw, RD.y - 0.17, RD.z, -sx, 0, 0.7);
+    B.stone(0.28, 0.3, 0.5, M.dressed, xw - sx * 0.14, RD.y - 0.02, RD.z);
+    B.add(placed(new THREE.BoxGeometry(0.3, 0.08, 0.36), ironM, xw - sx * 0.15, RD.y + 0.17, RD.z));
+    boxes.push({ min: V3(Math.min(xw, xw - sx * 0.5), RD.y - 0.73, RD.z - 0.35), max: V3(Math.max(xw, xw - sx * 0.5), RD.y + 0.21, RD.z + 0.35) });
+  }
+  // OS TRILHOS-GUIA DA GAIOLA: dois perfis em T na parede do fundo, presos por mãos-francesas, de cima da caixa da máquina do patamar até acima da
+  // gaiola lá no alto (as sapatas dela correm neles). Do fundo, duas linhas de ferro que sobem até ela
+  {
+    const y0 = PA.y + 1.2;
+    const y1 = TO.y + GA.alto + 0.6;
+    const L = y1 - y0;
+    for (const x of RAILS_X) {
+      B.add(placed(new THREE.BoxGeometry(0.14, L, 0.03), darkM, x, (y0 + y1) / 2, RAIL_Z - 0.06)); // a mesa
+      B.add(placed(new THREE.BoxGeometry(0.035, L, 0.09), ironM, x, (y0 + y1) / 2, RAIL_Z)); // a lâmina
+      for (let y = y0 + 0.5; y < y1; y += 1.6) B.add(placed(new THREE.BoxGeometry(0.1, 0.08, RAIL_Z - 0.075 - Z0), darkM, x, y, (Z0 + RAIL_Z - 0.075) / 2));
+      boxes.push({ min: V3(x - 0.08, y0, Z0), max: V3(x + 0.08, y1, RAIL_Z + 0.05) });
+    }
+  }
+  // A ÁGUA: entra pelas juntas do teto e desce pelas paredes (o escorrido); a linha da umidade no pé das paredes do fundo e do poço; o chão
+  // molhado embaixo da gota que cai lá do alto (a laje do alto, 15 m acima), perto da borda
+  seep(kit, X0, RH - 0.3, -4.4, 1, 0, 5.5, 0.6);
+  seep(kit, X0, RH - 0.3, 0.6, 1, 0, 3.6, 0.5);
+  seep(kit, X1, RH - 0.3, -2.4, -1, 0, 4.4, 0.55);
+  seep(kit, -0.9, RH - 0.3, Z0, 0, 1, 6.2, 0.6);
+  tideLine(kit, X0, Z1 - 0.4, X0, PO.z1, 0, 1, 0, 0.7);
+  tideLine(kit, X0, PO.z1, X0, Z0, PO.y, 1, 0, 0.8);
+  tideLine(kit, PO.x1, PO.z1, PO.x1, Z0, PO.y, -1, 0, 0.8);
+  tideLine(kit, X0, Z0, PO.x1, Z0, PO.y, 0, 1, 0.8);
+  tideLine(kit, X0, PO.z1, PO.x1, PO.z1, PO.y, 0, -1, 0.8);
+  wetPatch(kit, -1.3, 0, -7.4, 1.0, 0.8, 31, 0.3);
+  // O CHÃO GASTO: da entrada até a borda e até o pé da escada; no patamar, do alto da escada até a porta da gaiola; no alto, da gaiola à porta
+  kit.wear([[-0.5, Z1 - 0.3], [-0.5, PO.z1 + 0.7]], 1.1, 0);
+  kit.wear([[-0.3, Z1 - 0.5], [(ES.x0 + X1) / 2, ES.z1 + 0.2]], 0.9, 0);
+  kit.wear([[(ES.x0 + X1) / 2, PA.z1 - 0.2], [(ES.x0 + X1) / 2, (GA.z0 + GA.z1) / 2], [GA.x1 + 0.15, (GA.z0 + GA.z1) / 2]], 0.9, PA.y);
+  kit.wear([[GA.x1 + 0.7, (GA.z0 + GA.z1) / 2], [GA.x1 + 0.7, TO.z0 + 0.4], [X1 - 0.5, SALA.porta.z]], 0.9, TO.y);
+  // QUEM ESPEROU NO FUNDO: a vela e a contagem riscada no canto da entrada, à esquerda (longe do caminho, da escada e da borda)
+  traces(kit, 1, X0 + 0.38, Z1 - 0.55, { x: X0, z: Z1 - 0.7, nx: 1, nz: 0 }, 9);
+  // um morcego cruza o alto do poço, embaixo da coroa (DESIGN.md §100: os bichos longe, sem som, de vez em quando)
+  kit.fxUpd.push(bat(kit, V3(-1.3, 19.4, 1.0), V3(1.2, 18.6, -6.6), 75));
   B.flush(kit);
 
   // ══ O ESTADO ══
@@ -450,6 +657,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
     }
     chain.update();
     wheel.spin(roda.turn);
+    gLamp.pos.set(GX, gaiolaY - LAMP_DY, LAMP_Z); // (o lampião da gaiola leva a luz junto)
     igualG.center.y = gaiolaY + GA.alto - 0.28;
   };
   const setRope = (q: Pend, top: number, bot: number) => {
@@ -465,6 +673,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
     chain.update(true);
   };
   place();
+  kit.bake(); // (cenógrafo: a fumaça das tochas e as sombras de contato num desenho só; depois do `place`, com a cartela da gaiola no lugar)
   const burn = (q: Pend) => {
     q.state = 'burn';
     q.t = 0;
@@ -473,13 +682,17 @@ export function buildC2Elevador(ctx: Ctx): Room {
   const ropeHit = (q: Pend, p: THREE.Vector3) => {
     if (q.state !== 'hang') return false;
     const top = cestoY - 0.06;
-    return Math.hypot(p.x - q.c.x, p.z - CZ) < HIT && p.y > top - q.c.comp - q.s - 0.1 && p.y < top + 0.1;
+    // (o alto do braço do cesto é cestoY - 0,02: a caixa dele, `cestoBoxes`)
+    return Math.hypot(p.x - q.c.x, p.z - CZ) < R + FOLGA && p.y > top - q.c.comp - q.s - 0.1 && p.y < cestoY - 0.02 + R + 0.03;
   };
+  // (a física do dado chama `clampDie` a cada passo: o Fogo que entra na zona de uma corda fica anotado aqui, e o `update` do quadro o usa)
+  let touch = -1;
   const inGaiola = (x: number, z: number, feet: number) => inR({ x0: GA.x0 + 0.05, x1: GA.x1 - 0.02, z0: GA.z0 + 0.05, z1: GA.z1 - 0.05 }, x, z) && Math.abs(feet - gaiolaY) < 0.45;
 
   // o chão de cada ponto, com as peças onde estão agora; `feet` escolhe o andar (embaixo, no patamar, no alto, na gaiola)
   const floorAt = (x: number, z: number, feet: number): { h: number; k: string } => {
     if (z > Z1) return { h: 0, k: 'fora' };
+    if (x > X1 && Math.abs(z - SALA.portaNova.z) < 0.95 && feet > PA.y - 0.6 && feet < PA.y + 2) return { h: PA.y, k: 'fora' }; // (o vão da porta nova, §135)
     if (x > X1) return { h: feet > PA.y + 2 ? TO.y : 0, k: 'fora' };
     x = Math.min(X1, Math.max(X0, x));
     z = Math.max(Z0, z);
@@ -532,6 +745,13 @@ export function buildC2Elevador(ctx: Ctx): Room {
 
   const update = (dt: number, t: number) => {
     clock += dt;
+    // (cenógrafo) as chamas dos lampiões
+    for (const l of lamps) {
+      l.flame.material.map = kit.frame(t * 8 + l.ph * 3);
+      const f = 1 + 0.06 * Math.sin(t * 5.3 + l.ph) + 0.04 * Math.sin(t * 12.1 + l.ph * 2);
+      l.e.intensity = l.base * f;
+      l.glow.material.opacity = 0.24 * f;
+    }
     gate.tick();
     const d = ctx.die;
     if (prevState === 'hand' && d.state === 'flying') lock = d.face === 3 && clock - lastAimT < 0.25 ? lastAim : -1;
@@ -540,13 +760,14 @@ export function buildC2Elevador(ctx: Ctx): Room {
     // ── o dado de Fogo nas cordas ──
     if (d.face === 3 && (d.state === 'flying' || d.state === 'rest') && gate.ready() && !cranking) {
       for (const [i, q] of pend.entries()) {
-        if (!ropeHit(q, d.pos)) continue;
+        if (i !== touch && !ropeHit(q, d.pos)) continue;
         if (lock >= 0 && lock !== i) continue;
         if (!gate.take()) break;
         burn(q);
         break;
       }
     }
+    touch = -1;
     // ── as cordas queimando, as pedras caindo no fundo do poço (e subindo de volta com a manivela) ──
     for (const q of pend) {
       if (q.state === 'burn') {
@@ -609,7 +830,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
     // ── CAIR (mais de 1,2 m abaixo de onde estava de pé, fora da gaiola que desce): o escuro e a volta à entrada ──
     // (só com o jogador DENTRO da sala: as salas vizinhas também rodam o `update`, e quem anda na s8, mais baixa, caía no escuro em laço)
     const inside = p.x >= X0 - 0.05 && p.x <= X1 + 0.05 && p.z >= Z0 - 0.05 && p.z <= Z1 + 0.05;
-    if (!inside) standY = feet;
+    if (!inside || !ctx.here()) standY = feet; // (e `ctx.here()`, a guarda de todas as quedas, DESIGN.md §133.2)
     else if (!falling) {
       const f = floorAt(p.x, p.z, feet);
       if (Math.abs(feet - f.h) < 0.05) standY = feet;
@@ -649,6 +870,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
         if (q.state === 'hang') burn(q);
       },
       crank: () => crankOk() && interactables[0].use(),
+      reset: () => resetAll(), // (testes: a Casa repõe, sem a manivela)
       SALA,
     };
 
@@ -665,6 +887,12 @@ export function buildC2Elevador(ctx: Ctx): Room {
     doorZ: Z0,
     entranceZ: Z1,
     exit: door.exit,
+    // (DESIGN.md §135) as duas passagens para a Biblioteca: do vão do patamar à porta nova do térreo dela, e da ponta do corredor da porta do alto
+    // ao vão da passarela de cima (o motor faz os corredores; esta sala é a dona dos dois)
+    links: [
+      { id: 'bib-terreo', at: { x: X1 + TW, z: SALA.portaNova.z, dx: 1, dz: 0 }, y: PA.y, own: true },
+      { id: 'bib-alto', at: { x: X1 + CORRIDOR, z: SALA.porta.z, dx: 1, dz: 0 }, y: TO.y, own: true },
+    ],
     entry: entrance.entry,
     exitDy: TO.y,
     start: new THREE.Vector3(0, 0, 1.2),
@@ -674,9 +902,11 @@ export function buildC2Elevador(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes, ...gaiolaBoxes.map((g) => g.b), ...cestoBoxes.map((c) => c.b), ...pend.map((q) => q.box)],
     sockets: [],
     interactables,
-    ambience: { size: 0.9, drips: [{ x: -1.2, y: PO.y, z: -12.6 }, { x: 1.6, y: 0, z: 1.2 }] },
+    // (as gotas: uma no fundo do poço, embaixo do patamar; a outra cai lá do alto, 15 m, perto da borda, no chão molhado)
+    ambience: { size: 0.9, drips: [{ x: -1.2, y: PO.y, z: -12.6 }, { x: -1.45, y: 0, z: -7.5 }] },
     rects: () => {
-      const out: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true)];
+      // (as paredes do corredor da porta do alto só barram lá em cima: embaixo delas, no patamar, fica o vão da porta nova, §135)
+      const out: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true).map((r): Rect => [r[0], r[1], r[2], r[3], r[4], TO.y])];
       // a gaiola: as grades dela (só para quem está dentro, na altura dela); a porta (o lado da direita) fecha enquanto ela anda
       const gy = gaiolaY;
       out.push([GA.x0, GA.z0, GA.x0 + 0.1, GA.z1, gy + 1.2, gy], [GA.x0, GA.z0, GA.x1, GA.z0 + 0.1, gy + 1.2, gy], [GA.x0, GA.z1 - 0.1, GA.x1, GA.z1, gy + 1.2, gy]);
@@ -736,6 +966,13 @@ export function buildC2Elevador(ctx: Ctx): Room {
       return best;
     },
     clampDie(p, vel, e, r) {
+      // (o Fogo encostando numa corda ou no braço dela, neste passo, antes de a caixa do braço o empurrar de volta)
+      if (touch < 0 && !cranking && ctx.die.face === 3 && ctx.die.state === 'flying' && gate.ready())
+        for (const [i, q] of pend.entries())
+          if ((lock < 0 || lock === i) && ropeHit(q, p)) {
+            touch = i;
+            break;
+          }
       if (p.y > RH - r) {
         p.y = RH - r;
         if (vel.y > 0) vel.y = -vel.y * e;
@@ -759,7 +996,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
     dieFloor: (x, z) => floorAt(x, z, dieY() + 0.1).h,
     holdsDie: () => onGaiola() || onCesto(),
-    exitReached: () => ctx.player.pos.x > X1 + 1.2 && Math.abs(ctx.player.pos.z - SALA.porta.z) < 1.5 && ctx.feetY() > TO.y - 1,
+    // (a porta do alto leva ao 2º andar da Biblioteca, §135: o fim da demonstração passou para a Biblioteca, depois da cena do giz, `demoEnd`)
     update(dt, t) {
       kit.tick(dt, t);
       update(dt, t);

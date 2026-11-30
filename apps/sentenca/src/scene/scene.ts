@@ -1794,6 +1794,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       toEntrance: () => {
         if (curRoom === idx) spawnIn(idx);
       },
+      here: () => curRoom === idx,
+      cutscene: (f) => {
+        roomSkip = f ? { room: idx, f } : null; // (DESIGN.md §135: a cena da sala que se pula como a abertura)
+      },
       dieCenter: (on) => {
         dieCineTarget = on ? 1 : 0;
         ui.setBars(on);
@@ -1816,6 +1820,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         holds = Math.max(0, holds + (on ? 1 : -1));
       },
       blackout: (secs, onDark) => {
+        // (enigmista, DESIGN.md §133.2) o escuro pedido por uma sala em que o jogador NÃO está: até hoje, sempre uma queda falsa (a sala vizinha
+        // lendo o jogador nas coordenadas dela). O motor não o ignora (o `onDark` de muitas salas repõe o puzzle e solta o `falling`: sem ele, a
+        // sala ficaria presa), só avisa no desenvolvimento; as quedas perguntam `ctx.here()` antes
+        if (import.meta.env.DEV && curRoom !== idx) console.warn(`[escuro] ${rooms[idx]?.name} pediu o escuro com o jogador em ${rooms[curRoom]?.name}`); // i18n-ok
         darkQ = { secs, onDark };
       },
       dark: () => darkK,
@@ -2072,6 +2080,33 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       connectors.push(c);
       portals[portals.length - 1].box.union(new THREE.Box3().setFromObject(c.group));
     }
+    // AS LIGAÇÕES FORA DA FILA (DESIGN.md §135; `Room.links`): a s9 e a Biblioteca se ligam nos dois andares (do patamar à porta nova do térreo, do
+    // alto ao vão da passarela de cima). A ponta `own` é a dona do corredor; o corredor sai reto de onde a geometria de cada sala acaba (com até
+    // 10 cm de desvio de lado, que a planta arredonda) e vira uma passagem (o motor desenha uma sala vista da outra e junta as paredes das duas)
+    rooms.forEach((a, i) => {
+      for (const la of a.links ?? []) {
+        if (!la.own) continue;
+        const j = rooms.findIndex((r, k) => k !== i && (r.links ?? []).some((l) => l.id === la.id));
+        if (j < 0) continue;
+        const lb = rooms[j].links!.find((l) => l.id === la.id)!;
+        const s = places[i].xz(la.at.x, la.at.z);
+        const e = places[j].xz(lb.at.x, lb.at.z);
+        const da = places[i].dirToWorld(new THREE.Vector3(la.at.dx, 0, la.at.dz));
+        const db = places[j].dirToWorld(new THREE.Vector3(-lb.at.dx, 0, -lb.at.dz));
+        const dA: XZ = [Math.round(da.x), Math.round(da.z)];
+        if (dA[0] !== 0 && Math.abs(e[1] - s[1]) < 0.1) e[1] = s[1];
+        if (dA[1] !== 0 && Math.abs(e[0] - s[0]) < 0.1) e[0] = s[0];
+        const pts = route(s, dA, e, [Math.round(db.x), Math.round(db.z)], 0);
+        const y = places[i].pos.y + la.y;
+        const c = buildConnector(i, j, pts, y, a.theme ?? 'crypt');
+        applyShadowFlags(c.group);
+        scene.add(c.group);
+        connectors.push(c);
+        const box = new THREE.Box3().setFromObject(c.group).expandByScalar(1.2);
+        box.expandByPoint(new THREE.Vector3(s[0], y + 3, s[1])).expandByPoint(new THREE.Vector3(e[0], y + 3, e[1]));
+        portals.push({ a: i, b: j, box });
+      }
+    });
   };
   // O MAPA DO CADERNO SAI DO 3D (DESIGN.md §73): cada sala é a caixa dela, no lugar dela; cada corredor, o caminho dele (da porta até a
   // entrada da próxima). Deitado nas duas páginas: o norte do mundo (-z) fica para a direita e o oeste (-x) em cima. QUATRO andares (a planta
@@ -2097,6 +2132,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       const c = connectors.find((x) => x.from === i);
       paths.push({ a: i, b: i + 1, pts: c ? [door, ...c.pts] : [door, ent], y: places[i].pos.y + (rooms[i].exitDy ?? 0) });
     }
+    for (const c of connectors) if (Math.abs(c.to - c.from) !== 1) paths.push({ a: c.from, b: c.to, pts: c.pts, y: c.y }); // (as ligações fora da fila, §135)
     let u0 = Infinity;
     let u1 = -Infinity;
     let v0 = Infinity;
@@ -2249,6 +2285,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     activeRooms.clear();
     surfCache = [];
     for (let i = Math.max(0, curRoom - 1); i <= Math.min(rooms.length - 1, curRoom + 1); i++) activeRooms.add(i);
+    // (DESIGN.md §135) e as ligadas por uma passagem fora da fila (a s9 e a Biblioteca); as da fila já entraram acima
+    for (const pt of portals) if (pt.a === curRoom || pt.b === curRoom) activeRooms.add(pt.a === curRoom ? pt.b : pt.a);
     // (e as salas que se veem de um caminho especial: a Biblioteca, da passarela)
     for (const c of connectors) if (c.from === curRoom) for (const k of c.see) activeRooms.add(k);
     activeRooms.forEach((i) => surfCache.push(...rooms[i].surfaces));
@@ -3962,7 +4000,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       if (feetY > pl.pos.y + b.max.y - 0.2 || feetY + 1.8 < pl.pos.y + b.min.y) continue;
       for (const r of rooms[i].rects(feetY - pl.pos.y)) out.push(pl.rectToWorld(r));
     }
-    for (const c of connectors) if (c.from === curRoom || c.from === curRoom - 1) out.push(...c.rects);
+    // (DESIGN.md §135: o corredor de uma ligação fora da fila conta também na sala de chegada, a Biblioteca)
+    for (const c of connectors) if (c.from === curRoom || c.from === curRoom - 1 || c.to === curRoom) out.push(...c.rects);
     return out;
   };
 
@@ -4081,11 +4120,24 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // explicando) até o dado estar na mão. Desmonta a cena que estiver rodando e deixa o jogador de pé no Poço com o dado de Fogo na mão, como se
   // tivesse visto tudo: as marcas da abertura, os símbolos que ela mostra (vão para o caderno quando ele for achado) e o salvamento.
   let introGen = 0;
+  // (DESIGN.md §135) a cena de uma sala que se pula do mesmo jeito (a cena do giz na Biblioteca): a sala registra o que deixar no fim
+  let roomSkip: { room: number; f: () => void } | null = null;
+  const roomSkippable = () => mode === 'play' && !!roomSkip && roomSkip.room === curRoom;
   const INTRO_GLYPHS = ['voce', 'viver', 'perg', 'eu', 'dar', 'dado', 'ler', 'cair', 'ajudar', 'condenado', 'boato', 'acender', 'brasa'];
   // (até o dado estar na mão, e também enquanto ele explica, no centro da tela, logo depois de ser pego: a explicação é parte da abertura)
   const introSkippable = () => mode === 'play' && curRoom === 0 && !LAB && !VITRINE && !complete && !progress.has('fogo') && (!hasDie || dieCineTarget > 0.5);
   const skipIntro = () => {
     if (passageSkippable()) return skipPassage();
+    if (roomSkippable()) {
+      const f = roomSkip!.f;
+      roomSkip = null;
+      talkGen++;
+      dialogue.clear();
+      chatter.clear();
+      camTween = null;
+      f();
+      return;
+    }
     if (!introSkippable()) return;
     introGen++;
     talkGen++;
@@ -5765,7 +5817,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
     puffs.update(dt);
     const lastRoom = rooms[rooms.length - 1];
-    if (!complete && curRoom === rooms.length - 1 && lastRoom.exitReached?.()) {
+    if (!complete && ((curRoom === rooms.length - 1 && lastRoom.exitReached?.()) || rooms[curRoom]?.demoEnd?.())) {
       complete = true;
       gems = (diaryStore.get().gems ?? []).filter((g) => GEMS.some((x) => x.id === g && x.chapter === 1)).length;
       progress.set('cap1'); // fim do capítulo 1: a tela inicial passa a mostrar o último lugar salvo
@@ -6008,10 +6060,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         cineWas = c;
         opts.onCine?.(c);
       }
-      const sk = introSkippable() || passageSkippable();
+      const sk = introSkippable() || passageSkippable() || roomSkippable();
       if (sk !== skipWas) {
         skipWas = sk;
-        opts.onIntroSkip?.(sk, passage ? 'passage' : 'intro');
+        opts.onIntroSkip?.(sk, passage || roomSkippable() ? 'passage' : 'intro');
       }
     }
     // a foto da miniatura espera o jogador parar (ou, no máximo, 30 s)

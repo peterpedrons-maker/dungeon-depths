@@ -786,7 +786,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
         }
       }
       // caiu no fosso (a ponte cedeu, ou ele andou para fora de uma laje): o escuro, e ele volta à entrada
-      if (!falling && feet < -1) {
+      if (!falling && feet < -1 && ctx.here()) { // (só com o jogador nesta sala: as vizinhas também rodam o `update`)
         falling = true;
         ctx.blackout(2.5, () => {
           collapsing = false;

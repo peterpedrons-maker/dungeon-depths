@@ -217,6 +217,96 @@ function arcoLivre(e, p, obst) {
   }
   return true;
 }
+// O FOGO DE VERDADE (enigmista, DESIGN.md §133.2): o mesmo arremesso do motor, como em verify_c2_levadicas (`voaFogo`): a mão (0,6 m à frente do
+// olho, 0,3 à direita, 0,26 abaixo), o arco baixo da mira de Fogo até um ponto da corda, o voo em passos de 1/120 s com a ajuda de mira (0,5 m),
+// as caixas (o chão da entrada e a borda do poço, a escada e o parapeito, os lampiões do poço, o cesto, os BRAÇOS, as pedras) com o quique, e a
+// zona de queima a cada passo: a menos de R + folga do eixo da corda, do pé da pedra − 0,1 até o alto do braço + R. O `arcoLivre` de antes parava
+// 20 cm antes da corda e não tinha o braço: achava caminho, e o jogo não queimava (0 em 14 arremessos do cenógrafo).
+const FOLGA = SALA.queima.folga;
+const bx = (x0, x1, y0, y1, z0, z1) => ({ x0, x1, y0, y1, z0, z1 });
+const STAT9 = [bx(X0, X1, PO.y, 0, PO.z1, Z1), bx(ES.x0, X1, PO.y, PA.y, Z0, PA.z1), bx(X0, X1, PA.y - PA.esp, PA.y, AB.z1, PA.z1)];
+for (let i = 0; i < ES.n; i++) {
+  const zb = ES.z1 - i * ES.piso, h = (i + 1) * (PA.y / ES.n);
+  STAT9.push(bx(ES.x0, ES.x1, 0, h, zb - ES.piso, zb), bx(ES.x0 - 0.1, ES.x0, 0, h + 0.9, zb - ES.piso, zb));
+}
+for (const [x, nx] of [[X0, 1], [PO.x1, -1]]) {
+  const lx = x + nx * 0.36, y = -1.55, z = PO.z1 - 0.1;
+  STAT9.push(bx(Math.min(x, lx) - 0.1, Math.max(x, lx) + 0.1, y - 0.26, y + 0.15, z - 0.1, z + 0.1));
+}
+const cestoCaixas = (cy, queimadas = []) => {
+  const C = cestoR, out = [bx(C.x0, C.x1, cy - 0.07, cy, C.z0, C.z1)];
+  for (const [x0, x1, z0, z1] of [[C.x0, C.x1, C.z0, C.z0 + 0.08], [C.x0, C.x1, C.z1 - 0.08, C.z1], [C.x0, C.x0 + 0.08, C.z0, C.z1], [C.x1 - 0.08, C.x1, C.z0, C.z1]]) out.push(bx(x0, x1, cy, cy + CE.borda, z0, z1));
+  for (const c of CORDAS) {
+    const a0 = c.x > CX ? C.x1 : C.x0, s = SALA.pedra[c.tam];
+    out.push(bx(Math.min(a0, c.x) - 0.04, Math.max(a0, c.x) + 0.04, cy - 0.1, cy - 0.02, CZ - 0.06, CZ + 0.06));
+    const y = queimadas.includes(c.id) ? PO.y + s : cy - 0.06 - c.comp;
+    out.push(bx(c.x - s / 2, c.x + s / 2, y - s - 0.02, y + 0.04, CZ - s / 2, CZ + s / 2));
+  }
+  return out;
+};
+const naZona9 = (c, cy, x, y, z, velha) => {
+  const top = cy - 0.06, s = SALA.pedra[c.tam], h = Math.hypot(x - c.x, z - CZ);
+  if (velha) return h < 0.24 && y > top - c.comp - s - 0.1 && y < top + 0.1;
+  return h < R + FOLGA && y > top - c.comp - s - 0.1 && y < cy - 0.02 + R + 0.03;
+};
+function collide9(b, P, V, e) {
+  const qx = Math.min(b.x1, Math.max(b.x0, P[0])), qy = Math.min(b.y1, Math.max(b.y0, P[1])), qz = Math.min(b.z1, Math.max(b.z0, P[2]));
+  let nx = P[0] - qx, ny = P[1] - qy, nz = P[2] - qz;
+  const dd = nx * nx + ny * ny + nz * nz;
+  if (dd >= R * R) return;
+  let pen;
+  if (dd > 1e-10) { const d = Math.sqrt(dd); nx /= d; ny /= d; nz /= d; pen = R - d; }
+  else { const o = [[P[0] - b.x0, -1, 0, 0], [b.x1 - P[0], 1, 0, 0], [P[1] - b.y0, 0, -1, 0], [b.y1 - P[1], 0, 1, 0], [P[2] - b.z0, 0, 0, -1], [b.z1 - P[2], 0, 0, 1]].sort((u, v) => u[0] - v[0])[0]; [, nx, ny, nz] = o; pen = o[0] + R; }
+  P[0] += nx * pen; P[1] += ny * pen; P[2] += nz * pen;
+  const vn = V[0] * nx + V[1] * ny + V[2] * nz;
+  if (vn < 0) { V[0] -= (1 + e) * vn * nx; V[1] -= (1 + e) * vn * ny; V[2] -= (1 + e) * vn * nz; }
+}
+// um arremesso de Fogo do olho e até o ponto t da corda c (o cesto em cy); true = queimou
+function voaFogo9(e, t, c, cy, velha = false) {
+  const top = cy - 0.06, ty = Math.max(top - c.comp + 0.06, Math.min(top - 0.06, top - t * c.comp));
+  const tx = c.x, tz = CZ;
+  const boxes = [...STAT9, ...cestoCaixas(cy)];
+  const dx = tx - e.x, dy = ty - e.y, dz = tz - e.z, L = Math.hypot(dx, dy, dz);
+  const fx = dx / L, fz = dz / L, hl = Math.hypot(fx, fz) || 1;
+  let hx = e.x + 0.6 * fx - 0.3 * fz / hl, hy = e.y - HAND_DY, hz = e.z + 0.6 * fz + 0.3 * fx / hl;
+  const hit = (x, y, z) => boxes.some((b) => (x - Math.min(b.x1, Math.max(b.x0, x))) ** 2 + (y - Math.min(b.y1, Math.max(b.y0, y))) ** 2 + (z - Math.min(b.z1, Math.max(b.z0, z))) ** 2 < R * R);
+  { let free = 0; for (let k = 1; k <= 12; k++) { const u = k / 12; if (hit(e.x + (hx - e.x) * u, e.y + (hy - e.y) * u, e.z + (hz - e.z) * u)) break; free = u; } if (free < 1) { hx = e.x + (hx - e.x) * free; hy = e.y + (hy - e.y) * free; hz = e.z + (hz - e.z) * free; } }
+  const X = Math.hypot(tx - hx, tz - hz);
+  if (X < 0.05) return false;
+  const v2 = FOGO.speed ** 2, g = FOGO.g, disc = v2 * v2 - g * (g * X * X + 2 * (ty - hy) * v2);
+  if (disc < 0) return false;
+  const th = Math.atan((v2 - Math.sqrt(disc)) / (g * X)), vh = FOGO.speed * Math.cos(th);
+  const P = [hx, hy, hz], V = [((tx - hx) / X) * vh, FOGO.speed * Math.sin(th), ((tz - hz) / X) * vh];
+  const dt = 1 / 120;
+  for (let i = 0; i < 360; i++) {
+    const nx = c.x - P[0], ny = Math.max(top - c.comp + 0.06, Math.min(top - 0.06, P[1])) - P[1], nz = CZ - P[2], nd = Math.hypot(nx, ny, nz);
+    if (nd < 0.5 && nd > 0.02 && nx * V[0] + ny * V[1] + nz * V[2] > 0) {
+      const sp = Math.max(5, Math.hypot(V[0], V[1], V[2])) / nd, k = 1 - Math.exp(-dt * 14);
+      V[0] += (nx * sp - V[0]) * k; V[1] += (ny * sp - V[1]) * k; V[2] += (nz * sp - V[2]) * k;
+    }
+    V[1] -= g * dt;
+    P[0] += V[0] * dt; P[1] += V[1] * dt; P[2] += V[2] * dt;
+    if (P[1] < PO.y + R) return false;
+    if ((!velha || i % 2 === 1) && naZona9(c, cy, P[0], P[1], P[2], velha)) return true;
+    if (P[0] < X0 + R || P[0] > X1 - R || P[2] < Z0 + R || P[2] > Z1 - R) return false;
+    for (const b of boxes) collide9(b, P, V, 0.5);
+    if (Math.hypot(V[0], V[1], V[2]) < 0.45) return false;
+  }
+  return false;
+}
+{
+  // da borda do poço (aberta), com o cesto no fundo (o começo): de pé na beira (a 5 e a 30 cm dela), de 10 em 10 cm de x. Mais para trás, a borda
+  // tapa o arco (a corda fica só 70 cm além dela, 1,7 m abaixo): olhar para dentro do poço é chegar à beira
+  const lug = [];
+  for (let x = X0 + 0.35; x <= ES.x0 - 0.1 - 0.3 + 1e-9; x += 0.1) for (const dz of [0.05, 0.3]) lug.push({ x, y: EYE, z: PO.z1 + dz });
+  const T5 = [0.1, 0.3, 0.5, 0.7, 0.9];
+  for (const c of CORDAS) {
+    const nova = lug.filter((e) => T5.some((t) => voaFogo9(e, t, c, cestoBot))).length;
+    const beira = lug.filter((e) => e.z === PO.z1 + 0.05 && T5.some((t) => voaFogo9(e, t, c, cestoBot))).length;
+    const velha = lug.filter((e) => T5.some((t) => voaFogo9(e, t, c, cestoBot, true))).length;
+    check(nova >= lug.length / 2 && beira >= (3 * lug.length) / 8 && nova >= 3 * velha, `a corda ${c.id} (${c.tam === 'G' ? 'GRANDE' : 'PEQUENO'}) se queima de baixo, da beira do poço, com o cesto no fundo (o começo), com o arremesso do motor: de ${nova} em ${lug.length} lugares (${beira} de ${lug.length / 2} rente à beira); com a zona velha, só a corda, de ${velha} (aproximado, a 60 quadros)`);
+  }
+}
 {
   const cestoBox = (cy) => ({ ...cestoR, y0: cy - 0.08, y1: cy + CE.borda });
   // o patamar (a laje), com as duas aberturas: a parte da frente da abertura do cesto e a de trás
@@ -226,10 +316,7 @@ function arcoLivre(e, p, obst) {
   const doPatamar = {};
   for (const c of CORDAS) {
     // de baixo, na borda do poço (aberta), com o cesto no fundo (o começo)
-    const pts = [0.25, 0.5, 0.75].map((t) => ({ x: c.x, y: cestoBot - 0.06 - t * c.comp, z: CZ }));
-    const olho = (x, dz) => ({ x, y: EYE - HAND_DY, z: PO.z1 + dz });
-    const deBaixo = [-1.6, -0.6, 0.3].some((x) => [0.1, 0.6, 1.5].some((dz) => pts.some((p) => arcoLivre(olho(x, dz), p, [cestoBox(cestoBot), lajeFrente]))));
-    check(deBaixo, `a corda ${c.id} (${c.tam === 'G' ? 'GRANDE' : 'PEQUENO'}) se queima de baixo, da borda do poço, com o cesto no fundo (o começo)`);
+    // (de baixo, com o cesto no fundo: o arremesso de verdade, logo acima)
     // do patamar, com o cesto em cima (não é preciso: a manivela repõe e o cesto volta ao fundo; só se registra)
     const ptsA = [0.25, 0.5, 0.75].map((t) => ({ x: c.x, y: cestoTop - 0.06 - t * c.comp, z: CZ }));
     doPatamar[c.id] = [{ x: AB.x1 + 0.35, z: CZ }, { x: AB.x1 + 0.35, z: AB.z1 + 0.35 }, { x: 1.6, z: CZ }].some((o) => ptsA.some((p) => arcoLivre({ x: o.x, y: PA.y + EYE - HAND_DY, z: o.z }, p, [cestoBox(cestoTop), ...guardaAb])));
