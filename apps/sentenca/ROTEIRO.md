@@ -54,6 +54,8 @@ s18).
    `src/scene/rooms/reserva/`.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+- **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria, bem escondida (achar que existe já é parte do
+  puzzle). A C8 do Mirante está sendo refeita por isso (era a versão simples da grade da s13); o enigmista confere também a C7.
 - O giz no chão de longe vira pontinhos: garantir no mínimo 1 pixel de tela no traço (proposta do cenógrafo, `DESIGN.md` §141.1).
 - Build da armação do dado; ranking por número de arremessos; minimapa com anotações persistentes (`CLAUDE.md`, «ficam para depois»).
 - Os segredos opcionais estilo Metroidvania que precisam de faces futuras (a gema escondida da sala 4 do cap. 1 espera o Eco).
