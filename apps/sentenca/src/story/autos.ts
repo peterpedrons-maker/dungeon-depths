@@ -31,4 +31,8 @@ export const ROOM_AUTOS: Record<string, string> = {
   // (bate: o que se acende é o que se pesa. É o verbo da linha 1, «VOCÊ ACENDER CASA», em cima de uma balança: o ato posto no prato, a medida da
   // linha 2 sem dizê-la. Lê desde o cap. 1. CONTAR, a sugestão da ficha, já é o título da Lousa e não tem achado no cap. 2)
   'A Balança Acesa': 'acender',
+  // (não bate: ela nomeou as pontes; os autos, o que a sala obriga a fazer. O título fica no alto da entrada, por dentro: quem se vira para
+  // procurar aonde vai a corrente da ponte Z o vê. Só se lê no cap. 5, quando já não ajuda: de volta, é uma piscadela, não uma dica. PONTE, a
+  // sugestão da ficha, só repetiria o apelido. Força 0 na escada E2: diz o caminho da sala, não aponta para ninguém)
+  'As Pontes Levadiças': 'voltar',
 };
