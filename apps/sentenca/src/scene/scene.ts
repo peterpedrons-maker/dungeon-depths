@@ -5123,6 +5123,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let quizT = 0;
   let quizDef: QuizDef | null = null;
   let quizCool = 5; // segundos até poder perguntar de novo
+  let quizCalmT = 0; // há quanto tempo o jogador está calmo (a pergunta devida, fora dos lugares marcados)
   let quizRoom = ''; // a sala onde a pergunta acontece (a que volta não volta nela)
   let quizDur = 0;
   let quizBeat = false;
@@ -5153,14 +5154,20 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         cineDroop = Math.max(0, cineDroop - dt * 2);
         walkK = 1;
         quizCool -= dt;
+        quizCalmT = quizCalm() ? quizCalmT + dt : 0;
         if (quizCool > 0) return;
         quizCool = 0.3;
         if (!quizCalm()) return;
-        const w = quizWhere();
-        // (uma pergunta perdida: a sala dela vem ANTES desta na ordem do jogo, ou é esta mesma e o jogador já está na chegada da seguinte)
+        // TODA PERGUNTA CHEGA (Pedro, 30/11): fora do corredor e da chegada, numa sala já resolvida (ou área livre) com o jogador calmo há 1,5 s, o
+        // dado faz a pergunta que ficou devendo (o corredor foi atravessado com o dado ainda comemorando, ou depressa); nunca dentro de um
+        // puzzle por resolver
+        const rHere = rooms[curRoom];
+        const solvedHere = rHere.isSolved?.() ?? true; // (sem trava = área livre)
+        const w = quizWhere() ?? (solvedHere && quizCalmT > 1.5 ? { room: rHere.name.replace(/^Sala \d+ · /, ''), at: 'free' as const } : null);
+        // (uma pergunta perdida: a sala dela vem ANTES desta na ordem do jogo, ou é esta mesma e já está resolvida)
         const passed = (name: string) => {
           const k = rooms.findIndex((r) => r.name.replace(/^Sala \d+ · /, '') === name);
-          return k >= 0 && k < curRoom;
+          return k >= 0 && (k < curRoom || (k === curRoom && solvedHere));
         };
         const d = w && quiz.due(w.room, w.at, passed);
         if (!d) return;
