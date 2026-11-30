@@ -258,6 +258,42 @@ const apex = (X, dy) => {
   check(ds.every(([, d]) => d >= 2.5), `o facho do furo (${hx}, ${hz}; raio 1,5 m no chão) fica longe: ${ds.map(([n, d]) => `${n} a ${d.toFixed(1)} m`).join(', ')}`);
 }
 
+// ══ O SEGREDO DA p21 (docs/cap2/puzzles.md §3.5; camada 1: notar, não deduzir) ══
+// O nicho da folha, FECHADO, no canto da entrada à direita (a parede leste). No chão, na frente dele, duas placas lado a lado; na da direita (de
+// quem olha o nicho), um dado de pedra, frio e sem rosto, que a afunda. A placa é a de sempre (pesoFisica.ts, `makePlate`): afunda com pedra ou
+// com o dado de PESO parado nela; gente não afunda placa; com outra face, «Leve demais». As duas afundadas e quietas um tempo: o nicho abre.
+console.log('\nO segredo da p21 (opcional)');
+{
+  const P = SALA.p21;
+  const zP = P.nz + P.pedra * P.dz; // a do dado de pedra
+  const zV = P.nz - P.pedra * P.dz; // a vazia
+  // (1) a regra: todas as maneiras de deixar o dado (e o jogador) perto delas; abre só uma
+  const afunda = (onde, face) => onde === 'vazia' && face === 2; // (a da pedra fica sempre embaixo: a pedra)
+  const casos = [];
+  for (const onde of ['mão', 'vazia', 'em cima do dado de pedra', 'no chão ao lado']) for (const face of [2, 3]) for (const pisa of [false, true]) casos.push({ onde, face, pisa, abre: afunda(onde, face) });
+  const abrem = casos.filter((c) => c.abre);
+  check(abrem.length === 2 && abrem.every((c) => c.onde === 'vazia' && c.face === 2), `um gesto só abre o nicho: o dado de Peso parado na placa vazia, do lado do de pedra (com o jogador em cima da placa ou não: a Casa não pesa gente); com o dado de Fogo, «Leve demais»`);
+  // (2) onde ficam: lado a lado, na frente do nicho, a pedra à direita de quem olha o nicho (olhando para +x, a direita é +z)
+  const gap = 2 * P.dz - 2 * P.half;
+  check(gap > 0.1 && gap < 0.4 && Math.min(zP, zV) < P.nz && Math.max(zP, zV) > P.nz && zP > zV, `as duas placas lado a lado (${gap.toFixed(2)} m entre elas) na frente do nicho, o dado de pedra na da direita de quem olha para ele`);
+  // (3) longe da balança, da moldura, do lugar de leitura e da luz do furo (o segredo não se mistura com o puzzle)
+  const BAp = SALA.balanca;
+  const pans = [-1, 1].map((s) => [BAp.x + s * BAp.arm, BAp.z]);
+  const dPan = Math.min(...[zP, zV].flatMap((z) => pans.map(([x, pz]) => Math.hypot(P.x - x, z - pz) - BAp.panR - P.half)));
+  const dLei = Math.min(...[zP, zV].map((z) => Math.hypot(P.x - SALA.leitura[0], z - SALA.leitura[1])));
+  const dFuro = Math.min(...[zP, zV].map((z) => Math.hypot(P.x - SALA.furo[0], z - SALA.furo[1]) - 1.5));
+  check(dPan >= 4 && dLei >= 4 && dFuro >= 2, `longe do puzzle: ${dPan.toFixed(1)} m dos pratos, ${dLei.toFixed(1)} m do lugar de leitura, ${dFuro.toFixed(1)} m do facho do furo`);
+  // (4) não interfere: as placas não são prato (o dado nelas não manda a Casa pesar: o julgamento pede o dado num prato), e o que pesa nos pratos
+  // são só os braseiros caídos e o dado; o escuro do erro repõe os braseiros e não toca nas placas
+  const dentroDoPrato = [zP, zV].some((z) => pans.some(([x, pz]) => Math.hypot(P.x - x, z - pz) < BAp.panR + P.half));
+  check(!dentroDoPrato, 'o dado na placa não está em prato nenhum: a balança não pesa e a solução da sala não muda (os pratos só contam os braseiros caídos e o dado)');
+  // (5) o alcance: posicionar de pé na frente das placas
+  const ex = P.x - P.half - 0.5, ey = 1.6;
+  const dPos = Math.hypot(P.x - ex, 0.07 - ey, zV - P.nz);
+  check(dPos <= 3.2, `de pé na frente delas, a placa vazia fica a ${dPos.toFixed(2)} m do olho (posicionar alcança 3,2)`);
+  console.log(`  da entrada, o canto fica à direita (a ${Math.round((Math.atan2(P.x, SALA.sala.Z1 - P.nz) * 180) / Math.PI)}° do olhar de quem chega): quem olha a sala em volta vê o nicho fechado, as duas placas e o dado de pedra.`);
+}
+
 // ══ O CUSTO DE QUEM NÃO PENSA ══
 console.log('\nO custo (o caminho de quem não pensa)');
 const segIgn = 1.2 + 0.3 + SALA.tempo.corda + SALA.tempo.queda; // mirar e arremessar, a cena do dado (0,3 s depois da 1ª), a corda, a queda

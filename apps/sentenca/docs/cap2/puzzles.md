@@ -508,6 +508,30 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   até o nicho (é ela que manda voltar); o nicho no canto da entrada, que ninguém vê ao entrar (atrás de quem chega).
 
 ### s9 · A Volta à Biblioteca · nível 6 (o elevador) · `verify_c2_elevador.mjs`
+> **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2elevador.ts`; DESIGN.md §134; PUZZLES.md, Sala 34).** O que a ficha não aguentava no motor e
+> na planta, e o que mudou (a ideia, as massas e a resposta são as mesmas: queimar o PEQUENO e subir de dentro):
+> - **O elevador saiu do canto do Átrio.** O `LIFT` da planta (local 4,6 · -24,5) cai em cima do escritório do Escrivão (`biblioteca.ts`, DX 4,1 ·
+>   DZ -23,5). Ele foi para o poço ao lado da Biblioteca, no lugar do «8b» (S[109], 4 × 15,9 m, a leste das alas do Museu e da Aula): a sala 9 é
+>   esse poço. Embaixo (-8), a entrada; a escada do 8b sobe 6,5 m até o **patamar** (-1,5, o térreo da Biblioteca: o lugar da porta nova fica ali,
+>   livre, em frente a `DOOR_BIB`); a gaiola sobe do patamar ao **alto** (+7,3), onde fica a porta da sala, de frente para a passarela do Átrio (o
+>   2º andar). A Biblioteca não mudou nesta rodada.
+> - **«O cesto a ~3 m, pela grade do teto da gaiola» não cabia:** a corrente é uma só, então o cesto anda o mesmo que a gaiola (8,8 m) e não pode
+>   ficar em cima dela. Ele fica **ao lado**, na frente da gaiola, 0,7 m acima do piso do patamar, do outro lado de uma mureta baixa: de dentro, por
+>   cima da grade da frente (baixa), o dado se põe nele (1,95 m; o olho 0,4 m acima da borda, vê-se dentro). Com a gaiola no alto, o cesto fica no
+>   fundo do poço do contrapeso, ao pé da entrada: é dali, da borda, que se queimam as cordas (é onde se chega primeiro).
+> - **A manivela repõe a Casa inteira** (as pedras e a gaiola lá em cima). A da ficha só re-pendurava as pedras; com a gaiola embaixo segura pelo
+>   IGUAL, o dado no cesto (3 + 2) a levantava: «queimar qualquer corda, manivela, subir» passava sem a dedução (o verificador mostra o caminho).
+> - **A cartela do IGUAL** vai também na gaiola (a catraca dela, na viga da frente, por dentro): a da roda fica a 11 m do patamar, atrás da galeria
+>   de cima, e só se lê de lá de cima. O erro acontece dentro da gaiola, de frente para a cartela.
+> - **Os pesos da gaiola** ficam embaixo do piso dela: no começo, do patamar, olhando para cima (o GRANDE a ~10 px no celular, o PEQUENO a ~7);
+>   com a gaiola no patamar, da borda do poço, por baixo da laje (~9).
+> - **Os dois sentidos** saem da regra, sem peça nova: dentro da gaiola no alto, recolher o dado a traz de volta (a lição do Contrapeso); se ela
+>   desceu vazia, a manivela do alto a repõe lá em cima, e o dado no piso dela a leva para baixo.
+> - **A cena do giz não cabe nesta sala:** ela pede a galeria em volta do vão do Átrio, com o friso das frases (`textos.md` §2). Ela fica para o
+>   2º andar da Biblioteca, entre a porta do alto desta sala e a porta alta do Arquivo (s10), junto com a passarela e a porta nova (DESIGN.md §134).
+> - **Régua:** a lógica é curta (dois passos), o erro é barato (sem escuro, ~33 s) e mostra a conta. O 6 vem do espaço e da 1ª vez que o Fogo tira
+>   peso para o Peso usar; é o 6 mais leve do capítulo (s8 e s10 pedem mais). Fica como a ficha pediu; se o Pedro quiser, ela pode ser lida como um
+>   5 de hub, entre dois 6.
 - **O que é.** O centro do mundo, de novo, como área livre, com uma coisa obrigatória (o elevador) e duas cenas: a do giz (2º andar) e o Museu que
   pesa nomes (térreo, opcional).
 - **O elevador.** No canto do Átrio, uma gaiola pendurada numa roda lá no alto (no 2º andar); a corrente desce do outro lado até um cesto. A gaiola
@@ -533,6 +557,10 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   e CINCO (PEQUENOS). As frases em molduras talhadas perto da balança, longe das estantes (a tábua de história nunca é pista).
 - **O que se lê.** A porta: só «IGUAL CONFIRMADO», no fiel. A confirmada, LISA: «ACENDER TRÊS». Boatos: «ACENDER UM» · «UM E QUATRO» · «DOIS E TRÊS» ·
   «TRÊS E QUATRO». Lei: «DOIS BOATO IGUAL VERDADE» (a do Tribunal).
+  > **Para quando a sala for feita (o narrador, 30/11; a regra nova do `LINGUA.md`: número antes da coisa = quantidade, depois = nome):** «ACENDER
+  > TRÊS» e «ACENDER UM» aqui são NOMES (o braseiro TRÊS aceso, o braseiro UM aceso), e lidas como quantidade dariam outra conta (a mesma
+  > ambiguidade que a s7 teve com «ACENDER UM»). Devem virar **«ACENDER BRASEIRO TRÊS»** (a lisa) e **«ACENDER BRASEIRO UM»** (o boato), como na s7.
+  > A lógica não muda; o `verify_c2_arquivo.mjs` passa a conferir as palavras de cada frase (como o da s7) quando a sala existir.
 - **Solução.** 1) Esfregar o giz na tábua lisa: «ACENDER TRÊS». 2) Acender **DOIS, TRÊS e QUATRO**. 3) O dado de Peso no prato da **DIREITA**: 2 + 1
   = 1 + 2.
 - **Dedução.** (1) O TRÊS cai (a lisa). (2) A balança, com o TRÊS caído: um GRANDE da esquerda (UM ou DOIS), um pequeno da direita (QUATRO ou CINCO) e
@@ -781,7 +809,7 @@ longe da balança e dos braseiros; na s14, longe do móbile). Fora da conta: a s
 | id | onde | camada | a anomalia e o gesto |
 |---|---|---|---|
 | **p19** | s3, fundo do poço A | 1 a 2 | do alto, o reflexo de uma luz na água do fundo, embaixo da borda da entrada. Com a laje A em cima (o IGUAL), o jogador **pisa nela** (nada acontece: a Casa não pesa gente) e posiciona o dado aos pés: ela desce com ele até o fundo. Lá, o nicho com a folha («Pisei na pedra e nada. Pus o dado e ela desceu comigo.», `herpages.ts`) e uma escadinha de serviço que sobe até uma grade na parede da entrada, que só abre por dentro. O píer é a laje A da 3ª rodada da s3: a folha fica no nicho do pé da parede de E, junto da ponta oeste do píer embaixo, e a escadinha da p19 só sobe. O poço B não tem escadinha (cair nele é o escuro e a volta à entrada); quem fica no pé sai pelo rebaixo de serviço. Verificado em `verify_c2_contrapeso.mjs`. |
-| **p21** | s7, num canto | 1 | duas placas lado a lado embaixo de um nicho fechado; numa delas, um **dado de pedra**, frio, sem rosto, afundando-a; a outra vazia. O dado de Peso na placa vazia, **do lado do de pedra**: o nicho abre (as duas placas juntas). As duas são as únicas placas da sala e ficam num canto longe da balança **[cenógrafo]**, para ninguém confundir. «Pus o meu do lado. Ficou quieto muito tempo.» Ensina, de graça, que duas placas juntas pedem dois pesos (semente para o Eco do cap. 3). |
+| **p21** | s7, num canto (no jogo: o canto da entrada à direita, parede leste; `verify_c2_balanca_acesa.mjs`, PUZZLES.md Sala 32) | 1 | duas placas lado a lado embaixo de um nicho fechado; numa delas, um **dado de pedra**, frio, sem rosto, afundando-a; a outra vazia. O dado de Peso na placa vazia, **do lado do de pedra**: o nicho abre (as duas placas juntas). As duas são as únicas placas da sala e ficam num canto longe da balança **[cenógrafo]**, para ninguém confundir. «Pus o meu do lado. Ficou quieto muito tempo.» Ensina, de graça, que duas placas juntas pedem dois pesos (semente para o Eco do cap. 3). |
 | **p22** | s9, o Museu | 1 | 3.4. |
 | **p23** | s10, a vaga vazia de uma estante | 1 | uma ala do Arquivo escura demais para ver, com um **soquete frio** na ponta da estante (a gramática do cap. 1: soquete frio = acendível, a Casa não anuncia). Aceso, a ala clareia e mostra a única vaga vazia entre as tábuas, com a folha nela. |
 | **p25** | s12, num canto | 1 (depois de resolver a sala) | uma frase talhada pequena, «PEGAR PEDRA ▢ CONFIRMADO», com a casa lisa manchada de um giz velho apagado (o nome que sumiu). Num nicho com grade, uma pedra pequena sozinha, com UM talhado, sobre uma placa. Escrever UM (ou PEQUENO: é a única) e acender: a Casa ergue a pedra, a placa sobe e a grade abre. |

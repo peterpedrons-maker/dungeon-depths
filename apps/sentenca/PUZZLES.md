@@ -729,6 +729,17 @@ areia** que sobem e descem sem inclinar; por cima delas não há nada. Ela está
 - **Conferida no jogo** (enigmista, 30/11, PC e celular, `?cap2=1`): a solução mirando de verdade (do lugar de leitura, a 2 m da balança, o Fogo
   alcança os seis e o posicionar alcança as duas bacias), a balança pendendo (TRÊS + CINCO + GRANDE com o dado na direita), DOIS + CINCO + GRANDE
   (o UM da lei pulsa) e UM + QUATRO + GRANDE (acendem os dois boatos do UM). `verify_colisao --sala 32` sem buracos, também resolvida.
+- **Segredo: a folha p21** (camada 1, notar; `verify_c2_balanca_acesa.mjs`, «o segredo da p21»; DESIGN.md §134). No canto da entrada, à
+  direita (a parede leste, o mais longe da balança), um **nicho fechado** por uma laje. No chão, na frente dele, **duas placas lado a lado** (as
+  únicas da sala); na da direita de quem olha o nicho, um **dado de pedra**, frio, sem rosto (só os pontos talhados; o 2 em cima), que a afunda. A
+  outra está vazia.
+  1. Face de Peso. **Pôr o dado na placa vazia**, do lado do dado de pedra.
+  2. As duas ficam afundadas; depois de um segundo quieto, a laje desce e o nicho abre. **Pegar a folha** («Achei outro dado de pedra. Frio, sem
+     rosto. / Pus o meu do lado. Ficou quieto muito tempo.»).
+  - Só o dado de Peso afunda a placa (com o de Fogo, «Leve demais»; a Casa não pesa gente). As placas não são prato: o dado nelas não manda a Casa
+    pesar e não mexe na solução da balança (ficam a mais de 4 m dos pratos e do lugar de leitura). Aberto, fica aberto; com a folha no caderno, o
+    nicho já começa aberto. Ensina de graça que duas placas juntas pedem dois pesos (semente do Eco).
+  - Conferido no jogo (30/11, `?cap2=1`): o dado posicionado na placa vazia abre o nicho; `verify_colisao --sala 32` sem buracos, também resolvida.
 
 ### Sala 33 (cap. 2, s8) — As Pontes Levadiças — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_levadicas.mjs`; `rooms/c2levadicas.ts`)
 **Três pontes levadiças que sobem 6 m.** A sala sobe em três lances, cada um do outro lado de um poço de parede a parede: a **entrada** (0), a
@@ -782,6 +793,59 @@ mais pesado desce; **IGUAL, fica onde está** (o IGUAL da cartela da roda acende
   cai atrás de quem recolhe da ilha 2) e a queda no poço com rx queimada (o escuro, a volta à entrada, a corda de volta). A leitura conferida no PC e
   no celular (a pedra da ry, no fundo escuro do poço, ainda é pequena: pedido ao cenógrafo). `verify_colisao --sala 33` sem buracos, também
   resolvida.
+
+### Sala 34 (cap. 2, s9) — A Volta à Biblioteca: o elevador — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_elevador.mjs`; `rooms/c2elevador.ts`)
+**O poço do elevador, colado na Biblioteca.** Entra-se **embaixo** (a saída das Pontes Levadiças). À direita, uma **escada** sobe 6,5 m pela parede
+até o **patamar** (a altura do térreo da Biblioteca). À esquerda, embaixo do patamar, o **poço do contrapeso**, de borda aberta. Lá no alto, no fim
+do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Biblioteca), ao lado de onde a gaiola chega.
+- **A corrente na roda** (a regra do Contrapeso, sala 28): o lado mais pesado desce; **IGUAL, fica onde está**; a Casa não pesa gente; o dado de
+  Peso parado numa peça pesa 2 (com outra face, «Leve demais»).
+  - **A gaiola:** um GRANDE e um PEQUENO aparafusados **embaixo do piso** dela (3; vê-se de baixo: do patamar, olhando para cima, no começo).
+  - **O cesto:** vazio, com um **GRANDE pendurado num braço** (corda k1, à esquerda) e um **PEQUENO noutro** (corda k2, à direita): 3.
+  - **IGUAL:** a gaiola está lá no alto e não se mexe. O cesto está no fundo do poço do contrapeso, ao pé da entrada, com as duas pedras penduradas
+    embaixo dele, à vista da borda.
+  - Com a gaiola no patamar, o cesto fica ao lado dela, um pouco acima do piso, do outro lado de uma mureta baixa: de dentro da gaiola, por cima da
+    grade da frente (baixa), o dado se põe nele.
+- **A cartela do IGUAL** fica na viga da frente da gaiola, por dentro (a catraca dela), e outra na roda, de frente para a galeria de cima: acendem
+  enquanto a corrente segura sozinha.
+- **A manivela** (no patamar e no alto, na parede do fundo, ao lado da gaiola; área livre, sem escuro): **a Casa repõe** — as pedras caídas sobem de
+  volta para as cordas e a gaiola volta lá para cima.
+- **Cair** no poço do contrapeso (ou no vão da gaiola, sem ela): o escuro e a volta à entrada.
+
+**Solução, em passos:**
+1. Face de Fogo. Da borda do poço, embaixo, **queimar a corda do PEQUENO** (k2, a da direita): o cesto fica com 2 e a gaiola (3) **desce** até o
+   patamar.
+2. **Subir a escada** e **entrar na gaiola** (pelo lado da direita, que só abre com ela parada ali).
+3. Face de Peso. De dentro, **pôr o dado no cesto** (à frente, por cima da grade baixa): 2 + 2 = 4 contra 3, a gaiola **sobe com o jogador** até o
+   alto.
+4. Sair para a galeria de cima: a porta está aberta.
+- (**Voltar** depois: dentro da gaiola, recolher o dado a traz de volta ao patamar, a lição do Contrapeso; ou, lá do alto, a manivela e o dado no
+  piso dela.)
+
+- **Por que é dedução:** quem chega vê a gaiola longe, lá em cima, e o cesto ao alcance, com 3 contra 3. Para a gaiola descer, o cesto tem de
+  perder peso; mas depois o dado, de dentro dela, vai ter de levantá-la: cesto + 2 > 3, então o cesto tem de ficar com 2. Sai o PEQUENO.
+- **A armadilha** (o verificador prova, com todos os estados alcançáveis):
+  - **queimar o GRANDE** («tirar o peso grande»): a gaiola também desce, mas o dado no cesto dá 1 + 2 = 3 contra 3: **IGUAL**, ela não sai do
+    lugar, e a cartela acende dentro da gaiola, na cara do jogador. O erro mostra a conta;
+  - **queimar as duas**: desce, e o dado sozinho (2) não a levanta;
+  - **não queimar nada** e pôr o dado no cesto: 5 contra 3, ela já está em cima;
+  - **pôr o dado no cesto de fora da gaiola** (do patamar): ela sobe **vazia**; recolher a traz de volta. Mostra que é preciso estar dentro;
+  - em toda 1ª chegada ao alto, a corda queimada desde a última manivela é k2, e só ela.
+- **Por que a manivela repõe a gaiola também:** se ela só re-pendurasse as pedras (a 2ª rodada da ficha), a gaiola ficaria embaixo, segura pelo
+  IGUAL, e o dado no cesto (3 + 2) a levantaria sem pensar: queimar qualquer corda, girar a manivela, subir. Provado no verificador.
+- **Custo de chutar** (~33 s por tentativa: queimar, a gaiola descer, subir a escada, o dado; um erro e a manivela, mais ~33 s; sem escuro):
+  - chutar uma das duas cordas: 1,5 tentativa na média (~50 s); o hábito «tirar o grande» erra a 1ª sempre (~66 s); entre as três queimas, 2;
+  - quem lê: 1. **Nota para a régua:** a lógica é curta (dois passos) e o erro é barato e ensina na hora; o 6 da ficha vem do espaço (dois
+    andares, o cesto embaixo e depois ao lado, entrar antes de pôr o peso) e da primeira vez que o Fogo tira peso para o Peso usar. É o 6 mais
+    leve do capítulo (DESIGN.md §134).
+- **Palavras:** nenhuma exigida (IGUAL, pelo efeito nas cartelas; GRANDE e PEQUENO pelo tamanho das pedras).
+- **Conferida no jogo** (enigmista, 30/11, `?cap2=1`, servidor próprio): k1 e k2 queimadas pela mira de Fogo de verdade, da borda do poço; o erro
+  (k1: IGUAL acende, a gaiola fica); a manivela (a gaiola volta lá para cima, as pedras sobem); a solução (k2, entrar, o dado no cesto pelo
+  soquete: a gaiola leva o jogador ao alto); a queda no poço (o escuro, a volta à entrada). A leitura no PC e no celular (as pedras do cesto da
+  borda; os pesos da gaiola do patamar e, com ela no patamar, da borda do poço; a cartela da roda da galeria). `verify_colisao --sala 34` sem
+  buracos, também resolvida.
+- **Ainda não está aqui** (DESIGN.md §134): a porta nova para o térreo da Biblioteca (o lugar dela, no patamar, fica livre), o caminho do alto
+  até a passarela do Átrio, a cena do giz e o Museu que pesa nomes (o segredo p22; a regra está provada em `verify_c2_elevador.mjs`).
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

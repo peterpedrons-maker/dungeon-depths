@@ -4074,3 +4074,81 @@ tentativas; quem lê, 1).
     `roomnames.ts`);
   - o subtítulo provisório «Cada ponte tem o seu peso.» (nos três idiomas);
   - o título dos autos.
+
+## 134. A sala 9 do capítulo 2: A Volta à Biblioteca, o elevador; e o segredo da p21 na Balança Acesa (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2elevador.ts`; ficha s9 da 3ª rodada em `docs/cap2/puzzles.md`; nível 6; `tools/verify_c2_elevador.mjs`; a solução no
+`PUZZLES.md`, Sala 34). O poço do elevador, colado na Biblioteca: a corrente na roda (`makeRoda`, a regra do Contrapeso, §128) leva a gaiola do
+térreo ao 2º andar dela; o Fogo tira o peso certo do contrapeso, e o Peso, posto de dentro, leva o jogador junto.
+- **Onde fica:** S[109] em `planta_cap2.py`, no lugar do «8b» (o poço que subia da s8), girada para o sul (`Room(109, 'S', 64.5, 49.5, 'R', -8.6)`),
+  4 × 15,9 m, a leste das alas do Museu e da Aula (x 62,5 a 66,5; z 47,5 a 63,4). Entra-se embaixo, pela parede norte em x 64,5, a -8, vindo da
+  porta da s8 por um corredor em Z de 30 m (por baixo da Balança do capítulo 1 e do Arquivo); sai-se no alto, pela parede oeste em z 58,1, a +7,3
+  (`exitDy` 15,3), de frente para a passarela do Átrio. O poço do contrapeso desce a -10,9 (a aba do subsolo); a roda fica a +11,8; o teto a +13,5.
+  Sem furo. `--checar` não acusa nada; o quadrado da face 4 continua exato (32,000 m, 90,000°). As imagens da planta foram refeitas.
+- **O que mudou na planta:** sai o 8b (119) e a ligação «o poço que sobe → a porta nova»; entra a s9 com o corredor 8→9 e duas ligações
+  reservadas (`SPECIAL2`): a do patamar (-1,5) até a porta nova da Biblioteca (`DOOR_BIB`, o mesmo lugar) e a do alto (+7,3) até a passarela do
+  Átrio. O `LIFT` (o elevador no canto do fundo do Átrio, «a conferir com o escritório») caía em cima do escritório do Escrivão: o elevador agora é
+  a gaiola desta sala. A Biblioteca (`biblioteca.ts`) não mudou.
+- **A geometria e as massas** ficam num bloco `const SALA = {...}; // fim da SALA` no topo da sala, em JSON puro, que o verificador LÊ.
+
+**A 3ª rodada da ficha (o que não cabia):**
+- **O cesto não fica em cima da gaiola.** A corrente é uma só: o cesto anda o mesmo que a gaiola (8,8 m) e, em cima dela, as duas se cruzariam.
+  Ele fica ao lado, na frente da gaiola: 0,7 m acima do piso do patamar com a gaiola ali (de dentro, por cima da grade baixa da frente, o dado se
+  põe nele: 1,95 m, o olho 0,4 m acima da borda), e no fundo do poço do contrapeso com a gaiola no alto (é dali, da borda aberta do poço, que se
+  queimam as cordas, com a mira de Fogo). Daí as alturas: o patamar a 6,5 do chão de baixo e o alto a 15,3 saem da conta do cesto, e caem no térreo
+  e no 2º andar da Biblioteca.
+- **A manivela repõe a Casa inteira** (no patamar e no alto, na parede do fundo; E/AGIR, de fora da gaiola, com o dado fora das peças): as pedras
+  caídas sobem pelas cordas novas e a gaiola volta lá para cima (1,2 m/s). Só re-pendurar as pedras abria o atalho «queimar qualquer corda,
+  manivela, o dado no cesto».
+- **A cartela do IGUAL** vai na viga da frente da gaiola, por dentro (a catraca dela), e na roda, de frente para a galeria de cima: acendem com a
+  corrente segurando sozinha (`equal` e parada). O erro (queimar o GRANDE) acontece dentro da gaiola, de frente para ela.
+- **A porta da gaiola** (o lado da direita) só abre com ela parada no patamar ou no alto: uma grade de duas barras que desce enquanto ela anda, e os
+  vãos do patamar e do alto ficam fechados sem ela (retângulos). Quem está dentro vai junto (o `groundY` lê a gaiola; a regra do §128).
+- **Cair** no poço do contrapeso (a borda é aberta, como nos poços das Pontes Levadiças) ou de mais de 1,2 m: o escuro e a volta à entrada; nada se
+  repõe (área livre).
+- **A porta da sala fica aberta:** chegar ao alto é a sala (resolvida quando o jogador pisa a galeria de cima ou chega nela na gaiola).
+
+**A prova** (`verify_c2_elevador.mjs`, OK): todos os estados alcançáveis (o jogador embaixo, no patamar, na gaiola, no alto; a gaiola; as cordas; o
+dado): o caminho mais curto é a solução da ficha, e em toda 1ª chegada ao alto a corda queimada desde a última manivela é k2, e só ela; k1, as duas
+ou nenhuma não sobem; o dado no cesto de fora manda a gaiola vazia (a lição); a manivela antiga abria atalho e esta não; os dois sentidos depois. A
+geometria: o posicionar de dentro da gaiola, por cima das grades; o Fogo nas duas cordas da borda do poço (o arco de `arcTo`); a leitura (as pedras
+do cesto da borda; os pesos da gaiola do patamar e, com ela embaixo, da borda; as cartelas); o lugar livre da porta nova; o Museu que pesa nomes (a
+regra, um lugar só). O custo: ~33 s por tentativa, sem escuro; chutar uma corda, 1,5 tentativa; o hábito «tirar o grande» erra a 1ª.
+**A régua:** a lógica é curta e o erro, barato e claro; o 6 vem do espaço (dois andares, o cesto embaixo e depois ao lado, entrar antes de pôr o
+peso) e da 1ª vez que o Fogo tira peso para o Peso usar. É o 6 mais leve do capítulo; fica como a ficha pediu (se o Pedro preferir, é um 5 de hub
+entre dois 6: a decisão é dele).
+
+**O segredo da p21 na Balança Acesa** (`rooms/c2balancaacesa.ts`; `verify_c2_balanca_acesa.mjs`, «o segredo da p21»; PUZZLES.md, Sala 32). O nicho
+que o cenógrafo pôs no canto da entrada, à direita, agora está **fechado** por uma laje, e na frente dele ficam **duas placas lado a lado** (`makePlate`,
+a de sempre), as únicas da sala; na da direita de quem olha o nicho, um **dado de pedra** (o tamanho do dado do jogador, pedra fria, os pontos
+talhados, o 2 em cima, sem rosto) que a afunda. O dado de Peso na placa vazia: as duas afundadas e quietas 1 s, a laje desce para dentro do
+peitoril (`secret`) e a folha se pega. Aberto, fica aberto; com a folha no caderno, começa aberto. As placas ficam a mais de 4 m dos pratos e do
+lugar de leitura, não são prato (o dado nelas não manda a Casa pesar) e o escuro do erro da balança não as toca; `holdsDie` segura o dado de Peso
+nelas; `bonus` diz se o nicho abriu. Camada 1 (notar): da entrada, o canto fica a ~70° à direita.
+
+**A s10, para quando chegarmos lá:** «ACENDER TRÊS» e «ACENDER UM» (a lisa e um boato) viram «ACENDER BRASEIRO TRÊS» e «ACENDER BRASEIRO UM» (o
+número depois da coisa é nome, `LINGUA.md`), como na s7; anotado na ficha.
+
+**Testado no navegador** (servidor próprio na 5316, sem recarga, desligado no fim; PC 960 × 540 e celular 740 × 360): as cordas queimadas pela mira
+de Fogo de verdade; o erro k1 (IGUAL, a gaiola fica); a manivela; a solução (a gaiola leva o jogador de 6,5 a 15,3); a queda no poço; o segredo da
+p21 (o dado posicionado na placa vazia abre o nicho). `verify_colisao --sala 34` e `--sala 32` sem buracos, também resolvidas.
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira da s9 (hoje é o funcional legível, tema `umida`, oito tochas): o poço alto, a escada, o patamar, a gaiola, o cesto, a roda;
+  - a borda aberta do poço do contrapeso legível no escuro (a pedra da borda, a luz no fundo: as cordas e as pedras penduradas à vista);
+  - os pesos embaixo da gaiola legíveis de baixo (o PEQUENO fica a ~7 px no celular do patamar, no começo);
+  - a Biblioteca (`biblioteca.ts`, com `CAP2`): abrir a porta nova na parede leste do Átrio (z local -0,05, a -1,5, para o patamar da s9), o vão no
+    alto da passarela da direita (para a porta do alto da s9, em z local -1,95) e a passarela de cima com acesso, onde ficam a cena do giz e a porta
+    alta do Arquivo; a mesa do escritório sem o giz depois da cena; o Museu que pesa nomes (as balancinhas, o dado de pedra caído, NOME e COISA);
+  - na s7: o canto do nicho com um pouco de luz e de vida (o dado de pedra é a anomalia que se nota), a laje que fecha o nicho e o caminho dela ao
+    abrir (hoje ela desce para dentro do peitoril e some).
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'A Volta à Biblioteca': T('A Volta à Biblioteca', 'Back to the Library', 'De vuelta a la Biblioteca')` em
+    `roomnames.ts`);
+  - o subtítulo provisório «O peso leva quem fica.» (nos três idiomas: «Weight carries whoever stays.» / «El peso lleva a quien se queda.»);
+  - o rótulo da manivela («Girar a manivela» / «Turn the crank» / «Girar la manivela»);
+  - o título dos autos;
+  - a s10: «ACENDER BRASEIRO TRÊS» e «ACENDER BRASEIRO UM».
+- **[motor]** a cena do giz (`textos.md` §2: o friso, a caixa escrevendo com a mão, o pular) e o caminho do alto da s9 até a passarela do Átrio e
+  dela até o Arquivo (uma ponte como a da Escadaria, `pontes` na planta).

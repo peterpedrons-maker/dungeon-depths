@@ -1,0 +1,818 @@
+// CAPÍTULO 2 · SALA 9 · A VOLTA À BIBLIOTECA: O ELEVADOR (docs/cap2/puzzles.md, ficha s9, 3ª rodada; nível 6; `tools/verify_c2_elevador.mjs`;
+// DESIGN.md §134). Fogo + Peso. O POÇO DO ELEVADOR, colado na Biblioteca (a leste das alas do Museu e da Aula, no lugar do «8b» da planta):
+// entra-se EMBAIXO (-8, a saída das Pontes Levadiças); uma ESCADA sobe 6,5 m pela parede da direita até o PATAMAR (-1,5, o térreo da Biblioteca:
+// ali fica, reservado, o lugar da porta nova); a GAIOLA sobe do patamar ao ALTO (+7,3, o 2º andar da Biblioteca), onde fica a porta da sala.
+// A corrente na roda (`pesoRoda.ts`: o mais pesado desce; IGUAL, fica onde está; a Casa não pesa gente):
+//   a GAIOLA: um GRANDE e um PEQUENO aparafusados embaixo do piso (3);
+//   o CESTO: vazio, com um GRANDE pendurado num braço (corda k1) e um PEQUENO noutro (corda k2): 3. IGUAL: a gaiola está lá em cima e fica.
+// Com a gaiola em cima, o cesto está no FUNDO do poço do contrapeso, ao pé da entrada (as pedras penduradas à vista da borda, que é aberta: cair
+// ali é o escuro e a volta à entrada, como nas Pontes Levadiças). Com a gaiola no patamar, o cesto fica ao lado dela, um pouco acima do piso.
+// Solução: queimar a corda do PEQUENO (k2): o cesto fica com 2 e a gaiola desce; subir, entrar, e de dentro o dado de Peso no cesto: 4 contra
+// 3, ela sobe com o jogador. Queimar o GRANDE também a traz, mas o dado dá 3 contra 3: IGUAL, não sobe (a cartela acende na gaiola).
+// A MANIVELA (no patamar e no alto; área livre, sem escuro) repõe a Casa inteira: as pedras nas cordas e a gaiola lá em cima.
+// Os dois sentidos depois: dentro da gaiola, recolher o dado a traz de volta ao patamar (ou o dado no piso dela, lá do alto).
+// A arte é mínima (blocos, ferro, tochas): a de verdade é do cenógrafo.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buildDoor, buildEntrance, doorFrame, Kit, lambert } from '../kit';
+import { floorPlane, ST, stoneBox } from '../arch';
+import { ceilingWithHoles } from '../skyhole';
+import { Batch, chainGeometry, perMeter, pesoMats } from '../peso';
+import { arcOver, makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
+import { PLANTA_ON, planDoors } from '../plan';
+import { shotGate } from './shell';
+import type { Box, Ctx, Interactable, Rect, Room } from '../types';
+import { T } from '../../i18n';
+
+// ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
+// Coordenadas LOCAIS: x para a direita de quem entra, z +2 na parede da entrada e -13,9 no fundo, y 0 = o chão da entrada (no mundo, -8).
+// `poco` = o poço do contrapeso (embaixo do patamar, à esquerda); `abertura` = o vão do patamar por onde o cesto passa; `topo.faixa` = a faixa da
+// galeria de cima ao lado da gaiola (a porta dela é o lado da direita); `cesto.acima` = o piso do cesto acima do patamar, com a gaiola no patamar.
+// prettier-ignore
+const SALA = {"sala":{"X0":-2,"X1":2,"Z0":-13.9,"Z1":2,"TETO":21.5},"escada":{"x0":0.7,"x1":2,"z1":-0.4,"n":32,"piso":0.25},"patamar":{"y":6.5,"z1":-8.4,"esp":0.4,"guarda":0.6},"poco":{"x0":-2,"x1":0.7,"z1":-8.9,"y":-2.9},"topo":{"y":15.3,"z0":-10.3,"z1":-7.2,"esp":0.3,"faixa":{"x0":0.4,"x1":2,"z0":-13.9,"z1":-10.3}},"roda":{"x":-0.6,"y":19.8,"z":-10.8,"r":1.2},"gaiola":{"x0":-1.6,"x1":0.4,"z0":-13,"z1":-11,"alto":2.5,"grade":1.0,"pesos":[2,1]},"cesto":{"w":1.1,"borda":0.5,"peso":0,"acima":0.7},"abertura":{"x0":-2,"x1":0.7,"z0":-10.3,"z1":-8.9},"cordas":[{"id":"k1","tam":"G","peso":2,"x":-1.6,"comp":0.65},{"id":"k2","tam":"P","peso":1,"x":0.4,"comp":0.65}],"pedra":{"P":0.3,"G":0.44},"curso":8.8,"igual":0.3,"igualRoda":0.45,"porta":{"z":-8.6},"portaNova":{"z":-10.5},"manivela":{"x":1.2},"dado":2}; // fim da SALA
+
+type R4 = { x0: number; x1: number; z0: number; z1: number };
+const inR = (r: R4, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+const { X0, X1, Z0, Z1, TETO: RH } = SALA.sala;
+const ES = SALA.escada;
+const PA = SALA.patamar;
+const PO = SALA.poco;
+const TO = SALA.topo;
+const RD = SALA.roda;
+const GA = SALA.gaiola;
+const CE = SALA.cesto;
+const AB = SALA.abertura;
+const CURSO = SALA.curso;
+const ALTO = PA.y / ES.n; // (a altura de cada degrau)
+const CX = RD.x;
+const CZ = RD.z + RD.r; // o meio do cesto (a corrente desce do lado da frente da roda)
+const GZ = RD.z - RD.r; // e o da gaiola (do lado de trás)
+const CESTO_R: R4 = { x0: CX - CE.w / 2, x1: CX + CE.w / 2, z0: CZ - CE.w / 2, z1: CZ + CE.w / 2 };
+const GAI: R4 = { x0: GA.x0, x1: GA.x1, z0: GA.z0, z1: GA.z1 };
+const CESTO_TOP = PA.y + CE.acima; // o piso do cesto com a gaiola no patamar (k = 1)
+const TW = 0.4;
+const HIT = 0.24; // o dado de Fogo a menos disto de uma corda a queima (como nas Pontes Levadiças)
+const BURN = 0.8; // a corda queimando até soltar (depois da cena do dado)
+const CRANK = 1.2; // a manivela: m/s da gaiola voltando para cima
+// os pedaços fixos do patamar e da galeria de cima (para o jogador e o dado)
+const MURETA_MEIO: R4 = { x0: X0, x1: AB.x1, z0: GA.z1, z1: AB.z0 }; // entre a gaiola e o vão do cesto (0,6 m: por cima dela se põe o dado)
+const FRENTE: R4 = { x0: X0, x1: AB.x1, z0: AB.z1, z1: PA.z1 }; // o parapeito da frente do patamar (sobre o fim do corredor de baixo)
+const CASA_TRAS: R4 = { x0: X0, x1: GA.x1, z0: Z0, z1: GA.z0 }; // a caixa da máquina atrás da gaiola (no patamar)
+const CASA_ESQ: R4 = { x0: X0, x1: GA.x0, z0: GA.z0, z1: GA.z1 }; // e à esquerda dela
+const TOPO_MAIN: R4 = { x0: X0, x1: X1, z0: TO.z0, z1: TO.z1 };
+const TOPO_FAIXA: R4 = TO.faixa;
+const MAN_Z = Z0 + 0.12;
+const PEDRAS_X0 = Math.min(CESTO_R.x0, ...SALA.cordas.map((c) => c.x - SALA.pedra[c.tam as 'P' | 'G'] / 2 - 0.04));
+const PEDRAS_X1 = Math.max(CESTO_R.x1, ...SALA.cordas.map((c) => c.x + SALA.pedra[c.tam as 'P' | 'G'] / 2 + 0.04));
+
+export function buildC2Elevador(ctx: Ctx): Room {
+  const kit = new Kit('umida');
+  kit.lively = true;
+  const M = pesoMats(790);
+  const B = new Batch();
+  const boxes: Box[] = [];
+  const rects: Rect[] = [];
+  const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const R = ctx.die.R;
+  // um bloco de pedra parado: a malha, a caixa do dado e (com `top`) o retângulo do jogador (`foot`: só barra quem está desta altura para cima)
+  const block = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, rect: false | { foot?: number; top?: number } = {}, mat: THREE.Material = M.wall) => {
+    B.stone(x1 - x0, y1 - y0 - 0.01, z1 - z0, mat, (x0 + x1) / 2, (y0 + y1 - 0.01) / 2, (z0 + z1) / 2);
+    boxes.push({ min: V3(x0, y0, z0), max: V3(x1, y1, z1) });
+    if (rect) rects.push([x0, z0, x1, z1, rect.top ?? y1, rect.foot]);
+  };
+  const floor = (x0: number, x1: number, z0: number, z1: number, y: number) => kit.add(floorPlane(x0, x1, z0, z1, y, M.floor, 2 * ST));
+  const PD = planDoors('A Volta à Biblioteca'); // i18n-ok (a chave da planta)
+  if (import.meta.env.DEV && PLANTA_ON && (PD.exit.side !== 'R' || PD.entry.side !== 'F')) console.warn('A Volta à Biblioteca: a planta não põe a porta na direita e a entrada na frente', PD); // i18n-ok
+
+  // ══ AS PAREDES, O TETO, A ENTRADA (embaixo) E A PORTA (no alto, na parede da direita: para o 2º andar da Biblioteca) ══
+  block(X0 - TW, X0, Z0 - TW, Z1 + TW, PO.y, RH, false);
+  rects.push([X0 - TW, Z0 - TW, X0, Z1 + TW]);
+  block(X1, X1 + TW, Z0 - TW, Z1 + TW, PO.y, TO.y, false); // (a parede da direita até o alto; a da porta vem dela)
+  rects.push([X1, Z0 - TW, X1 + TW, Z1 + TW, TO.y - 0.3]);
+  block(X0, X1, Z0 - TW, Z0, PO.y, RH, false);
+  rects.push([X0, Z0 - TW, X1, Z0]);
+  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: RH, wallMat: M.wall, uvScale: ST, thick: TW });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, y0: TO.y, h: RH - TO.y, lamps: 2, connected: true, wallMat: M.wall, uvScale: ST, thick: TW, frame: doorFrame('R', SALA.porta.z, X0, X1, Z0, Z1) });
+  door.setOpen(1); // (a porta fica aberta: chegar lá em cima é a sala)
+  const ceilM = perMeter(M.ceil);
+  ceilM.side = THREE.DoubleSide;
+  kit.group.add(ceilingWithHoles(X0, X1, Z0, Z1, RH, [], ceilM, 0.5));
+
+  // ══ O CHÃO DE BAIXO, O POÇO DO CONTRAPESO, A ESCADA E O MACIÇO DO PATAMAR ══
+  block(X0, X1, PO.z1, Z1, PO.y, 0, false); // (o chão da entrada, com a borda do poço)
+  floor(X0, X1, PO.z1, Z1, 0);
+  floor(PO.x0, PO.x1, Z0, PO.z1, PO.y); // o fundo do poço
+  // a escada: degraus de ALTO × piso, de parede a parede da faixa da direita (o motor sobe sozinho). Quem está embaixo e mais de 1 m abaixo de um
+  // degrau não entra nele (o retângulo); quem está na escada não cai para a esquerda (o parapeito, uma parede que sobe com os degraus)
+  for (let i = 0; i < ES.n; i++) {
+    const zb = ES.z1 - i * ES.piso;
+    const h = (i + 1) * ALTO;
+    block(ES.x0, ES.x1, zb - ES.piso, zb, 0, h, false, M.dressed);
+    rects.push([ES.x0, zb - ES.piso, ES.x1, zb, h - 0.7]);
+    floor(ES.x0, ES.x1, zb - ES.piso, zb, h);
+    block(ES.x0 - 0.1, ES.x0, zb - ES.piso, zb, 0, h + 0.9, false, M.dressed); // (o parapeito: a parede da escada, do chão até 0,9 m acima do degrau)
+    rects.push([ES.x0 - 0.12, zb - ES.piso, ES.x0, zb, h + 1.0]);
+  }
+  // o maciço da direita, embaixo do patamar (o topo dele é o caminho do patamar até a gaiola)
+  block(ES.x0, X1, Z0, PA.z1, PO.y, PA.y, false);
+  rects.push([ES.x0, Z0, X1, PA.z1, PA.y - 0.7]);
+  floor(ES.x0, X1, Z0, PA.z1, PA.y);
+
+  // ══ O PATAMAR (-1,5 no mundo): a laje sobre o poço, com o vão do cesto e o da gaiola; o parapeito da frente, a mureta do meio e as caixas
+  // da máquina em volta do vão da gaiola (o lado da direita é a porta dela, com a grade que só se abre com a gaiola ali) ══
+  const LF = PA.y - PA.esp; // (o fundo da laje)
+  const below = { foot: LF }; // (os retângulos do patamar não barram quem passa embaixo)
+  block(FRENTE.x0, FRENTE.x1, FRENTE.z0, FRENTE.z1, LF, PA.y + PA.guarda, { ...below }, M.dressed);
+  block(MURETA_MEIO.x0, MURETA_MEIO.x1, MURETA_MEIO.z0, MURETA_MEIO.z1, LF, PA.y + PA.guarda, { ...below }, M.dressed);
+  block(CASA_TRAS.x0, CASA_TRAS.x1, CASA_TRAS.z0, CASA_TRAS.z1, LF, PA.y + 1.2, { ...below });
+  block(CASA_ESQ.x0, CASA_ESQ.x1, CASA_ESQ.z0, CASA_ESQ.z1, LF, PA.y + 1.2, { ...below });
+  block(GA.x1, ES.x0, Z0, GA.z1, LF, PA.y, false); // (o pedaço de laje à direita do vão da gaiola: o caminho até a porta dela)
+  floor(GA.x1, ES.x0, Z0, GA.z1, PA.y);
+  // a guarda do vão do cesto, do lado do caminho (por cima dela se vê e se põe o dado no cesto)
+  block(AB.x1, AB.x1 + 0.08, AB.z0, AB.z1, PA.y, PA.y + PA.guarda, { foot: PA.y }, M.ironDark);
+  rects.push([AB.x1 - 0.02, AB.z0, AB.x1 + 0.12, AB.z1, PA.y + 1.2, PA.y]);
+  // (o lugar da PORTA NOVA da Biblioteca, o térreo: a parede da direita do caminho do patamar, em z `portaNova`, fica livre; DESIGN.md §134. A
+  // Biblioteca ainda não abriu a parede dela, e nada aqui a desenha)
+
+  // ══ O ALTO (+7,3 no mundo): a galeria de cima (o caminho da gaiola à porta), com o furo da corrente do cesto ══
+  const TF = TO.y - TO.esp;
+  {
+    // (a laje em pedaços em volta do furo da corrente do cesto: 30 cm)
+    const h0 = 0.15;
+    const pieces: [number, number, number, number][] = [
+      [TOPO_MAIN.x0, CX - h0, TOPO_MAIN.z0, TOPO_MAIN.z1],
+      [CX + h0, TOPO_MAIN.x1, TOPO_MAIN.z0, TOPO_MAIN.z1],
+      [CX - h0, CX + h0, TOPO_MAIN.z0, CZ - h0],
+      [CX - h0, CX + h0, CZ + h0, TOPO_MAIN.z1],
+      [TOPO_FAIXA.x0, TOPO_FAIXA.x1, TOPO_FAIXA.z0, TOPO_FAIXA.z1],
+    ];
+    for (const [x0, x1, z0, z1] of pieces) {
+      block(x0, x1, z0, z1, TF, TO.y, false);
+      floor(x0, x1, z0, z1, TO.y);
+    }
+    // os parapeitos: na frente (sobre a escada), atrás (sobre o vão entre a galeria e a gaiola) e o da faixa, atrás da gaiola
+    const g = 0.9;
+    block(X0, X1, TO.z1 - 0.1, TO.z1, TO.y, TO.y + g, { foot: TO.y }, M.dressed);
+    block(X0, GA.x1, TO.z0, TO.z0 + 0.1, TO.y, TO.y + g, { foot: TO.y }, M.dressed);
+    block(GA.x1, GA.x1 + 0.1, Z0, GA.z0, TO.y, TO.y + g, { foot: TO.y }, M.dressed);
+    block(GA.x1, GA.x1 + 0.1, GA.z1, TO.z0, TO.y, TO.y + g, { foot: TO.y }, M.dressed); // (a quina da faixa, entre a gaiola e a galeria)
+    rects.push([X0, TO.z1 - 0.15, X1, TO.z1 + 0.05, TO.y + 1.2, TO.y], [X0, TO.z0 - 0.05, GA.x1, TO.z0 + 0.15, TO.y + 1.2, TO.y], [GA.x1 - 0.05, Z0, GA.x1 + 0.15, GA.z0, TO.y + 1.2, TO.y], [GA.x1 - 0.05, GA.z1, GA.x1 + 0.15, TO.z0, TO.y + 1.2, TO.y]);
+  }
+
+  // ══ AS PEÇAS QUE ANDAM: a GAIOLA (com os pesos embaixo e a cartela do IGUAL dentro) e o CESTO (com as pedras penduradas) ══
+  const PALE = lambert(null, 0xaab4ac); // (a pedra aferida dos pesos, como nas outras salas)
+  const ironM = M.iron;
+  const darkM = M.ironDark;
+  const GW = GA.x1 - GA.x0;
+  const GD = GA.z1 - GA.z0;
+  const GX = (GA.x0 + GA.x1) / 2;
+  const gaiola = new THREE.Group();
+  kit.group.add(gaiola);
+  const gaiolaBoxes: { b: Box; y0: number; y1: number }[] = [];
+  const gb = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number) => gaiolaBoxes.push({ b: { min: V3(x0, 0, z0), max: V3(x1, 0, z1) }, y0, y1 });
+  {
+    const P = new Parts();
+    const FT = 0.12; // a espessura do piso (o alto dele é o y da gaiola)
+    P.box(GW, FT, GD, darkM, GX, -FT / 2, GZ);
+    // os pesos aparafusados EMBAIXO do piso: um GRANDE e um PEQUENO, com as cintas de ferro (de baixo se veem: 3)
+    const sG = SALA.pedra.G;
+    const sP = SALA.pedra.P;
+    const xg = GA.x0 + 0.45;
+    const xp = GA.x1 - 0.45;
+    P.add(stoneBox(sG, sG, sG, PALE, xg, -FT - sG / 2, GZ));
+    P.add(stoneBox(sP, sP, sP, PALE, xp, -FT - sP / 2, GZ));
+    for (const [x, s] of [[xg, sG], [xp, sP]] as const) {
+      P.box(s + 0.04, 0.03, 0.08, ironM, x, -FT - s + 0.01, GZ);
+      for (const sd of [-1, 1]) P.box(0.03, s + 0.02, 0.08, ironM, x + sd * (s / 2 + 0.015), -FT - s / 2, GZ);
+    }
+    gb(xg - sG / 2, xg + sG / 2, GZ - sG / 2, GZ + sG / 2, -FT - sG, -FT);
+    gb(xp - sP / 2, xp + sP / 2, GZ - sP / 2, GZ + sP / 2, -FT - sP, -FT);
+    gb(GA.x0, GA.x1, GA.z0, GA.z1, -FT, 0);
+    // os cantos, a grade de trás e a da esquerda (altas), a da frente (baixa: por cima dela se põe o dado no cesto) e a moldura do teto
+    const A = GA.alto;
+    for (const [x, z] of [[GA.x0 + 0.04, GA.z0 + 0.04], [GA.x1 - 0.04, GA.z0 + 0.04], [GA.x0 + 0.04, GA.z1 - 0.04], [GA.x1 - 0.04, GA.z1 - 0.04]]) P.box(0.08, A, 0.08, darkM, x, A / 2, z);
+    for (const y of [0.05, GA.grade, A - 0.04]) {
+      P.box(GW, 0.05, 0.05, ironM, GX, y, GA.z0 + 0.03);
+      P.box(0.05, 0.05, GD, ironM, GA.x0 + 0.03, y, GZ);
+      P.box(GW, 0.05, 0.05, ironM, GX, y, GA.z1 - 0.03);
+    }
+    P.box(0.05, 0.05, GD, ironM, GA.x1 - 0.03, A - 0.04, GZ); // (o lintel da porta)
+    for (let i = 1; i < 8; i++) {
+      const t = i / 8;
+      P.box(0.025, A, 0.025, darkM, GA.x0 + GW * t, A / 2, GA.z0 + 0.03);
+      P.box(0.025, A, 0.025, darkM, GA.x0 + 0.03, A / 2, GA.z0 + GD * t);
+      P.box(0.025, GA.grade, 0.025, darkM, GA.x0 + GW * t, GA.grade / 2, GA.z1 - 0.03);
+    }
+    // a viga da frente, lá em cima, com a cartela do IGUAL virada para dentro (a catraca da gaiola: acende quando a corrente segura)
+    P.box(0.7, 0.32, 0.06, M.dressed, GX, A - 0.28, GA.z1 - 0.09);
+    P.bake(gaiola, kit.surfaces);
+    // o teto: duas barras em cruz até a argola da corrente (finas: o dado passa por entre elas)
+    const roof: THREE.BufferGeometry[] = [];
+    for (const [x, z] of [[GA.x0 + 0.04, GA.z0 + 0.04], [GA.x1 - 0.04, GA.z0 + 0.04], [GA.x0 + 0.04, GA.z1 - 0.04], [GA.x1 - 0.04, GA.z1 - 0.04]]) roof.push(chainGeometry([V3(x, A, z), V3(RD.x, A + 0.35, GZ)], 0.09, 0.016));
+    const rm = new THREE.Mesh(mergeGeometries(roof)!, ironM);
+    rm.userData.noCollide = true; // (as correntinhas finas do teto da gaiola até a argola: o dado e a mira passam por entre elas)
+    gaiola.add(rm);
+    gb(GA.x0, GA.x0 + 0.08, GA.z0, GA.z1, 0, A);
+    gb(GA.x0, GA.x1, GA.z0, GA.z0 + 0.08, 0, A);
+    gb(GA.x0, GA.x1, GA.z1 - 0.08, GA.z1, 0, GA.grade + 0.03);
+    gb(GA.x1 - 0.08, GA.x1, GA.z1 - 0.08, GA.z1, 0, A); // (os postes da porta, até o teto)
+    gb(GA.x1 - 0.08, GA.x1, GA.z0, GA.z0 + 0.08, 0, A);
+    gb(GX - 0.35, GX + 0.35, GA.z1 - 0.12, GA.z1, A - 0.44, A);
+    gb(GA.x0, GA.x1, GA.z0, GA.z1, A - 0.07, A); // (a moldura do teto)
+  }
+  // a cartela do IGUAL dentro da gaiola (anda com ela: os painéis da escrita entram no grupo dela)
+  const nIns = kit.group.children.length;
+  const igualG = kit.inscribe({ words: ['igual'], x: GX, y: GA.alto - 0.28, z: GA.z1 - 0.125, nx: 0, nz: -1, size: SALA.igual, age: 0.2, seed: 913, frame: true });
+  const igualMeshes = kit.group.children.slice(nIns);
+  for (const m of igualMeshes) gaiola.attach(m);
+  // a grade da porta da gaiola (o lado da direita): duas barras que descem enquanto ela anda e sobem quando ela para
+  const portao = new THREE.Group();
+  {
+    const P = new Parts();
+    for (const y of [0.45, 0.95]) P.box(0.04, 0.05, GD - 0.1, ironM, GA.x1 - 0.03, y, GZ);
+    P.bake(portao, null);
+    portao.traverse((o) => (o.userData.noCollide = true)); // (a grade da porta: quem a segura é o retângulo da gaiola em movimento, abaixo)
+    gaiola.add(portao);
+  }
+
+  // o CESTO: ferro vazado, vazio, com os dois braços embaixo para fora (as pedras penduradas: k1 à esquerda, k2 à direita)
+  const cesto = new THREE.Group();
+  kit.group.add(cesto);
+  const CW = CE.w;
+  const B0 = CE.borda;
+  {
+    const P = new Parts();
+    const C = CESTO_R;
+    P.box(CW, 0.05, CW, darkM, CX, -0.025, CZ);
+    for (const [x, z] of [[C.x0 + 0.03, C.z0 + 0.03], [C.x1 - 0.03, C.z0 + 0.03], [C.x0 + 0.03, C.z1 - 0.03], [C.x1 - 0.03, C.z1 - 0.03]]) P.box(0.06, B0 + 0.03, 0.06, darkM, x, (B0 + 0.03) / 2, z);
+    for (const y of [0.03, B0 / 2 + 0.02, B0 - 0.025]) {
+      P.box(CW, 0.045, 0.04, ironM, CX, y, C.z0 + 0.025);
+      P.box(CW, 0.045, 0.04, ironM, CX, y, C.z1 - 0.025);
+      P.box(0.04, 0.045, CW, ironM, C.x0 + 0.025, y, CZ);
+      P.box(0.04, 0.045, CW, ironM, C.x1 - 0.025, y, CZ);
+    }
+    for (let i = 1; i < 5; i++) {
+      const t = i / 5;
+      P.box(0.025, B0, 0.025, darkM, C.x0 + CW * t, B0 / 2, C.z0 + 0.025);
+      P.box(0.025, B0, 0.025, darkM, C.x0 + CW * t, B0 / 2, C.z1 - 0.025);
+      P.box(0.025, B0, 0.025, darkM, C.x0 + 0.025, B0 / 2, C.z0 + CW * t);
+      P.box(0.025, B0, 0.025, darkM, C.x1 - 0.025, B0 / 2, C.z0 + CW * t);
+    }
+    for (const c of SALA.cordas) {
+      const a0 = c.x > CX ? C.x1 : C.x0;
+      P.box(Math.abs(c.x - a0) + 0.06, 0.06, 0.08, darkM, (c.x + a0) / 2, -0.06, CZ);
+    }
+    P.bake(cesto, kit.surfaces);
+    const apex = V3(CX, 1.2, CZ);
+    const bail: THREE.BufferGeometry[] = [];
+    for (const [x, z] of [[C.x0 + 0.04, C.z0 + 0.04], [C.x1 - 0.04, C.z0 + 0.04], [C.x0 + 0.04, C.z1 - 0.04], [C.x1 - 0.04, C.z1 - 0.04]]) bail.push(chainGeometry([V3(x, B0 + 0.02, z), apex.clone().add(V3(0, -0.06, 0))], 0.07, 0.012));
+    const bm = new THREE.Mesh(mergeGeometries(bail)!, ironM);
+    bm.userData.noCollide = true; // (as correntinhas finas por cima do cesto: a mira e o dado passam por entre elas)
+    cesto.add(bm);
+  }
+  // a caixa de mira do cesto (invisível, só do posicionar; anda com ele): o soquete leva o dado ao fundo (como nas Pontes Levadiças e na C7)
+  const sock = { x: CX, y: 0, z: CZ, r: 1 };
+  {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(CW + 0.12, B0 + 0.1, CW + 0.12), new THREE.MeshBasicMaterial());
+    m.visible = false;
+    m.userData.aimOnly = true;
+    m.userData.noCollide = true; // (a mira em volta do cesto, que tem as caixas dele)
+    m.userData.socket = sock;
+    m.position.set(CX, (B0 + 0.1) / 2 - 0.04, CZ);
+    cesto.add(m);
+    kit.surfaces.push(m);
+  }
+  const cestoBoxes = [
+    { b: { min: V3(CESTO_R.x0, 0, CESTO_R.z0), max: V3(CESTO_R.x1, 0, CESTO_R.z1) }, y0: -0.07, y1: 0.0 },
+    ...[[CESTO_R.x0, CESTO_R.x1, CESTO_R.z0, CESTO_R.z0 + 0.08], [CESTO_R.x0, CESTO_R.x1, CESTO_R.z1 - 0.08, CESTO_R.z1], [CESTO_R.x0, CESTO_R.x0 + 0.08, CESTO_R.z0, CESTO_R.z1], [CESTO_R.x1 - 0.08, CESTO_R.x1, CESTO_R.z0, CESTO_R.z1]].map(([x0, x1, z0, z1]) => ({ b: { min: V3(x0, 0, z0), max: V3(x1, 0, z1) }, y0: 0, y1: B0 })),
+    ...SALA.cordas.map((c) => {
+      const a0 = c.x > CX ? CESTO_R.x1 : CESTO_R.x0;
+      return { b: { min: V3(Math.min(a0, c.x) - 0.04, 0, CZ - 0.06), max: V3(Math.max(a0, c.x) + 0.04, 0, CZ + 0.06) }, y0: -0.1, y1: -0.02 };
+    }),
+  ];
+
+  // as pedras penduradas e as cordas
+  const ROPE = 0x9c937a;
+  interface Pend {
+    c: (typeof SALA.cordas)[number];
+    s: number; // o lado da pedra
+    state: 'hang' | 'burn' | 'fall' | 'down' | 'rise';
+    t: number;
+    y: number; // o alto da pedra
+    vy: number;
+    rope: THREE.Mesh;
+    ropeMat: THREE.MeshLambertMaterial;
+    stone: THREE.Group;
+    box: Box;
+    flame: THREE.Sprite;
+  }
+  const pend: Pend[] = [];
+  for (const c of SALA.cordas) {
+    const s = SALA.pedra[c.tam as 'P' | 'G'];
+    const ropeMat = new THREE.MeshLambertMaterial({ color: ROPE });
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 5), ropeMat);
+    rope.userData.noCollide = true; // (a corda: fina, o dado de Fogo passa por ela e a queima)
+    kit.group.add(rope);
+    const stone = new THREE.Group();
+    {
+      const P = new Parts();
+      P.add(stoneBox(s, s, s, PALE, 0, -s / 2, 0));
+      P.box(s + 0.04, 0.04, s + 0.04, ironM, 0, -0.02, 0); // a cinta de ferro com o olhal
+      P.add(placed(new THREE.TorusGeometry(0.04, 0.012, 4, 8), ironM, 0, 0.03, 0));
+      P.bake(stone, kit.surfaces);
+    }
+    kit.group.add(stone);
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+    flame.scale.set(0.16, 0.2, 1);
+    flame.visible = false;
+    kit.group.add(flame);
+    pend.push({ c, s, state: 'hang', t: 0, y: 0, vy: 0, rope, ropeMat, stone, box: { min: V3(c.x - s / 2, 0, CZ - s / 2), max: V3(c.x + s / 2, 0, CZ + s / 2) }, flame });
+  }
+  const hangs = (q: Pend) => q.state === 'hang' || q.state === 'burn';
+  const massaCesto = () => pend.reduce((m, q) => m + (hangs(q) ? q.c.peso : 0), CE.peso);
+  const GAIOLA_PESO = GA.pesos.reduce((s, v) => s + v, 0);
+
+  // onde está o dado
+  const onGaiola = () => {
+    const s = ctx.die.state;
+    if (s !== 'rest' && s !== 'placing') return false;
+    const d = ctx.die.pos;
+    return inR({ x0: GA.x0 - 0.05, x1: GA.x1 + 0.05, z0: GA.z0 - 0.05, z1: GA.z1 + 0.05 }, d.x, d.z) && Math.abs(d.y - R - gaiolaY) < 0.25;
+  };
+  const onCesto = () => {
+    const s = ctx.die.state;
+    if (s !== 'rest' && s !== 'placing') return false;
+    const d = ctx.die.pos;
+    return inR({ x0: CESTO_R.x0 - 0.05, x1: CESTO_R.x1 + 0.05, z0: CESTO_R.z0 - 0.05, z1: CESTO_R.z1 + 0.05 }, d.x, d.z) && d.y - R > cestoY - 0.1 && d.y - R < cestoY + B0 + 0.15;
+  };
+  let gaiolaY = TO.y;
+  let cestoY = CESTO_TOP - CURSO;
+  const roda = makeRoda(ctx, {
+    a: { mass: GAIOLA_PESO, top: TO.y, on: onGaiola },
+    b: { get mass() { return massaCesto(); }, top: CESTO_TOP, on: onCesto },
+    travel: CURSO,
+    k0: 0,
+  });
+
+  // ══ A RODA, A CORRENTE E A CARTELA DA RODA (de frente para a galeria de cima) ══
+  const rc = V3(RD.x, RD.y, RD.z);
+  const wheel = rodaWheel(kit, M, { c: rc, r: RD.r - 0.04, axis: 'x', aSide: V3(RD.x, 0, GZ), ratchet: 0.2 });
+  B.add(placed(new THREE.CylinderGeometry(0.06, 0.06, X1 - X0, 6).rotateZ(Math.PI / 2), ironM, 0, RD.y, RD.z)); // o eixo, de parede a parede
+  boxes.push({ min: V3(RD.x - 0.25, RD.y - RD.r - 0.08, RD.z - RD.r - 0.08), max: V3(RD.x + 0.3, RD.y + RD.r + 0.08, RD.z + RD.r + 0.08) }, { min: V3(X0, RD.y - 0.08, RD.z - 0.08), max: V3(X1, RD.y + 0.08, RD.z + 0.08) });
+  // (a cartela da roda: pendurada do eixo ao lado dela, de frente para a galeria de cima, de onde se lê)
+  const PLX = RD.x + 0.85;
+  const PLY = RD.y - 0.6;
+  B.stone(0.7, 0.7, 0.06, M.dressed, PLX, PLY, RD.z);
+  for (const s of [-1, 1]) B.add(placed(new THREE.BoxGeometry(0.03, 0.3, 0.03), ironM, PLX + s * 0.25, RD.y - 0.15, RD.z));
+  boxes.push({ min: V3(PLX - 0.36, PLY - 0.36, RD.z - 0.04), max: V3(PLX + 0.36, RD.y, RD.z + 0.04) });
+  const igualR = kit.inscribe({ words: ['igual'], x: PLX, y: PLY, z: RD.z + 0.035, nx: 0, nz: 1, size: SALA.igualRoda, age: 0.2, seed: 917, frame: true });
+  const chain = rodaChain(kit, M, () => [V3(RD.x, gaiolaY + GA.alto + 0.35, GZ), ...arcOver(rc, RD.r, V3(0, 0, -1), 14), V3(CX, cestoY + 1.2, CZ)]);
+
+  // ══ AS MANIVELAS (no patamar e no alto, na parede do fundo, ao lado da gaiola): a Casa repõe ══
+  const manivelas: { g: THREE.Group; y: number }[] = [];
+  for (const y of [PA.y, TO.y]) {
+    const g = new THREE.Group();
+    g.position.set(SALA.manivela.x, y + 1.15, MAN_Z + 0.08);
+    const P = new Parts();
+    P.add(placed(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 12).rotateX(Math.PI / 2), darkM, 0, 0, 0));
+    P.box(0.05, 0.36, 0.05, ironM, 0, 0.16, 0.05);
+    P.add(placed(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 6).rotateX(Math.PI / 2), ironM, 0, 0.32, 0.14));
+    P.bake(g, null);
+    kit.group.add(g);
+    B.stone(0.5, 0.5, 0.12, M.dressed, SALA.manivela.x, y + 1.15, MAN_Z); // (o mancal na parede)
+    boxes.push({ min: V3(SALA.manivela.x - 0.32, y + 0.8, Z0), max: V3(SALA.manivela.x + 0.32, y + 1.5, Z0 + 0.32) });
+    rects.push([SALA.manivela.x - 0.32, Z0, SALA.manivela.x + 0.32, Z0 + 0.32, y + 1.5, y]);
+    manivelas.push({ g, y });
+  }
+
+  // ══ A LUZ (tochas nas paredes, a 1,6 m ou mais das escritas) ══
+  for (const [x, y, z, nx, nz] of [
+    [X0 + 0.05, 2.2, 0.6, 1, 0],
+    [X0 + 0.05, 2.2, -6.6, 1, 0],
+    [X0 + 0.05, 4.6, -3.6, 1, 0],
+    [X0 + 0.05, -0.6, -12.6, 1, 0],
+    [1.65, PA.y + 2.5, Z0 + 0.05, 0, 1],
+    [X0 + 0.05, PA.y + 3.4, -9.6, 1, 0],
+    [X0 + 0.05, TO.y + 2.1, -8.4, 1, 0],
+    [X1 - 0.05, TO.y + 2.1, -12.4, -1, 0],
+  ] as const) {
+    kit.torch(x, y, z, nx, nz, x * 0.7 + z * 0.3 + y);
+    kit.soot(x, y + 0.35, z, nx, nz, 0.7, 1.0);
+  }
+  B.flush(kit);
+
+  // ══ O ESTADO ══
+  let solved = false;
+  let falling = false;
+  let clock = 0;
+  let aimIdx = -1;
+  let lastAim = -1;
+  let lastAimT = -1;
+  let lock = -1;
+  let prevState = ctx.die.state;
+  let cranking = false;
+  let standY = 0; // a altura em que o jogador estava de pé por último (para ver uma queda)
+  let gateK = 0; // a grade da porta da gaiola (0 = em cima, aberta; 1 = embaixo, fechada)
+  const gate = shotGate(ctx.die);
+  const lit = (p: { fire?: number }, on: boolean, dt: number) => (p.fire = (p.fire ?? 0) + ((on ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 6));
+  const atStop = (y: number) => Math.abs(gaiolaY - y) < 0.03 && !roda.moving && !cranking;
+  const pedraHang = (q: Pend) => cestoY - 0.06 - q.c.comp; // o alto da pedra pendurada
+  const hang = (q: Pend) => {
+    q.state = 'hang';
+    q.t = 0;
+    q.vy = 0;
+    q.flame.visible = false;
+    q.ropeMat.color.setHex(ROPE);
+  };
+  const place = () => {
+    gaiolaY = roda.ya;
+    cestoY = roda.yb;
+    gaiola.position.y = gaiolaY;
+    cesto.position.y = cestoY;
+    sock.y = cestoY;
+    for (const g of gaiolaBoxes) {
+      g.b.min.y = gaiolaY + g.y0;
+      g.b.max.y = gaiolaY + g.y1;
+    }
+    for (const c of cestoBoxes) {
+      c.b.min.y = cestoY + c.y0;
+      c.b.max.y = cestoY + c.y1;
+    }
+    for (const q of pend) {
+      const top = cestoY - 0.06;
+      if (q.state === 'hang' || q.state === 'burn') {
+        q.y = top - q.c.comp;
+        setRope(q, top, q.y);
+      } else if (q.state === 'down' || q.state === 'fall') setRope(q, top, top - q.c.comp * 0.35);
+      q.stone.position.set(q.c.x, q.y, CZ);
+      q.box.min.y = q.y - q.s - 0.02;
+      q.box.max.y = q.y + 0.04;
+    }
+    chain.update();
+    wheel.spin(roda.turn);
+    igualG.center.y = gaiolaY + GA.alto - 0.28;
+  };
+  const setRope = (q: Pend, top: number, bot: number) => {
+    q.rope.visible = top - bot > 0.01;
+    q.rope.scale.y = Math.max(0.01, top - bot);
+    q.rope.position.set(q.c.x, (top + bot) / 2, CZ);
+  };
+  const resetAll = () => {
+    for (const q of pend) hang(q);
+    roda.reset();
+    cranking = false;
+    place();
+    chain.update(true);
+  };
+  place();
+  const burn = (q: Pend) => {
+    q.state = 'burn';
+    q.t = 0;
+    ctx.sfx('ignite', `elev-${q.c.id}`);
+  };
+  const ropeHit = (q: Pend, p: THREE.Vector3) => {
+    if (q.state !== 'hang') return false;
+    const top = cestoY - 0.06;
+    return Math.hypot(p.x - q.c.x, p.z - CZ) < HIT && p.y > top - q.c.comp - q.s - 0.1 && p.y < top + 0.1;
+  };
+  const inGaiola = (x: number, z: number, feet: number) => inR({ x0: GA.x0 + 0.05, x1: GA.x1 - 0.02, z0: GA.z0 + 0.05, z1: GA.z1 - 0.05 }, x, z) && Math.abs(feet - gaiolaY) < 0.45;
+
+  // o chão de cada ponto, com as peças onde estão agora; `feet` escolhe o andar (embaixo, no patamar, no alto, na gaiola)
+  const floorAt = (x: number, z: number, feet: number): { h: number; k: string } => {
+    if (z > Z1) return { h: 0, k: 'fora' };
+    if (x > X1) return { h: feet > PA.y + 2 ? TO.y : 0, k: 'fora' };
+    x = Math.min(X1, Math.max(X0, x));
+    z = Math.max(Z0, z);
+    const g = inR(GAI, x, z);
+    if (g && feet >= gaiolaY - 0.45) return { h: gaiolaY, k: 'gaiola' };
+    // o alto
+    if (feet >= TO.y - 0.6 && (inR(TOPO_MAIN, x, z) || inR(TOPO_FAIXA, x, z))) return { h: TO.y, k: 'topo' };
+    // a escada e o maciço da direita (o topo dele é o patamar)
+    if (x >= ES.x0) {
+      if (z > ES.z1) return { h: 0, k: 'baixo' };
+      if (z > PA.z1) return { h: Math.min(ES.n, Math.ceil((ES.z1 - z) / ES.piso - 1e-9)) * ALTO, k: 'escada' };
+      return { h: PA.y, k: 'patamar' };
+    }
+    // o patamar (do lado do poço)
+    if (feet >= PA.y - 0.6 && z <= PA.z1) {
+      if (inR(AB, x, z)) {
+        if (inR(CESTO_R, x, z) && feet >= cestoY - 0.25) return { h: cestoY, k: 'cesto' };
+        return { h: PO.y, k: 'poco' };
+      }
+      if (g) return { h: PO.y, k: 'poco' }; // (o vão da gaiola, sem ela)
+      if (inR(FRENTE, x, z) || inR(MURETA_MEIO, x, z)) return { h: PA.y + PA.guarda, k: 'mureta' };
+      if (inR(CASA_TRAS, x, z) || inR(CASA_ESQ, x, z)) return { h: PA.y + 1.2, k: 'casa' };
+      return { h: PA.y, k: 'patamar' };
+    }
+    // embaixo: o corredor da entrada e o poço do contrapeso (de borda aberta)
+    if (z <= PO.z1) {
+      if (inR(CESTO_R, x, z) && feet >= cestoY - 0.25) return { h: cestoY, k: 'cesto' };
+      return { h: PO.y, k: 'poco' };
+    }
+    return { h: 0, k: 'baixo' };
+  };
+  const groundY = (x: number, z: number, feet = 0) => floorAt(x, z, feet).h;
+  const dieY = () => (ctx.die.state === 'hand' ? 99 : ctx.die.pos.y - R);
+
+  // a manivela: de fora da gaiola, com tudo parado e o dado fora das peças, quando há o que repor
+  const crankOk = () => !cranking && !roda.moving && !onGaiola() && !onCesto() && (pend.some((q) => !hangs(q)) || roda.k > 0.001) && !inGaiola(ctx.player.pos.x, ctx.player.pos.z, ctx.feetY());
+  const interactables: Interactable[] = manivelas.map((mv) => ({
+    pos: V3(SALA.manivela.x, mv.y + 1.15, MAN_Z + 0.2),
+    r: 1.6,
+    label: T('Girar a manivela', 'Turn the crank', 'Girar la manivela'),
+    enabled: () => crankOk() && Math.abs(ctx.feetY() - mv.y) < 0.6,
+    use: () => {
+      cranking = true;
+      ctx.sfx('chainRun');
+      ctx.sfx('liftStart');
+      for (const q of pend) if (!hangs(q)) q.state = 'rise';
+    },
+  }));
+
+  const update = (dt: number, t: number) => {
+    clock += dt;
+    gate.tick();
+    const d = ctx.die;
+    if (prevState === 'hand' && d.state === 'flying') lock = d.face === 3 && clock - lastAimT < 0.25 ? lastAim : -1;
+    if (d.state === 'hand') lock = -1;
+    prevState = d.state;
+    // ── o dado de Fogo nas cordas ──
+    if (d.face === 3 && (d.state === 'flying' || d.state === 'rest') && gate.ready() && !cranking) {
+      for (const [i, q] of pend.entries()) {
+        if (!ropeHit(q, d.pos)) continue;
+        if (lock >= 0 && lock !== i) continue;
+        if (!gate.take()) break;
+        burn(q);
+        break;
+      }
+    }
+    // ── as cordas queimando, as pedras caindo no fundo do poço (e subindo de volta com a manivela) ──
+    for (const q of pend) {
+      if (q.state === 'burn') {
+        if (!ctx.paused()) q.t += dt; // (a corda só solta depois da cena do dado queimando)
+        const k = Math.min(1, q.t / BURN);
+        q.flame.visible = true;
+        q.flame.material.map = kit.frame(t * 9 + q.c.x);
+        q.flame.position.set(q.c.x, cestoY - 0.2, CZ + 0.03);
+        q.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : 0x5a4630);
+        if (k >= 1) {
+          q.state = 'fall'; // (a pedra soltou: deste quadro em diante ela não pesa no cesto)
+          q.vy = 0;
+          q.flame.visible = false;
+        }
+      } else if (q.state === 'fall') {
+        q.vy -= 14 * dt;
+        q.y += q.vy * dt;
+        const fl = PO.y + q.s;
+        if (q.y <= fl) {
+          q.y = fl;
+          q.state = 'down';
+          ctx.sfx('weightDown');
+        }
+      } else if (q.state === 'rise') {
+        // a manivela: a pedra sobe pela corda nova até o braço do cesto
+        q.ropeMat.color.setHex(ROPE);
+        q.y = Math.min(pedraHang(q), q.y + CRANK * 1.5 * dt);
+        setRope(q, cestoY - 0.06, q.y);
+      }
+    }
+    // a corda sob a mira clareia
+    const aimed = aimIdx;
+    aimIdx = -1;
+    for (const [i, q] of pend.entries()) if (q.state === 'hang') q.ropeMat.color.setHex(aimed === i ? 0xe0b878 : ROPE);
+    // ── a corrente: a regra da roda; com a manivela, a Casa gira a roda de volta (a gaiola sobe) ──
+    if (cranking) {
+      const k = Math.max(0, roda.k - (CRANK / CURSO) * dt);
+      roda.set(k);
+      for (const mv of manivelas) mv.g.rotation.z -= dt * 5;
+      const pedras = pend.every((q) => q.state !== 'rise' || q.y >= pedraHang(q) - 1e-3);
+      if (k <= 0 && pedras) {
+        for (const q of pend) if (q.state === 'rise') hang(q);
+        cranking = false;
+        roda.reset();
+        ctx.sfx('liftStop');
+      }
+    } else roda.update(dt);
+    place();
+    // a cartela do IGUAL (na gaiola e na roda): acende enquanto a corrente segura sozinha (os dois lados iguais e parada)
+    const igual = roda.equal && !roda.moving && !cranking;
+    lit(igualG.panels[0], igual, dt);
+    lit(igualR.panels[0], igual, dt);
+    // a grade da porta da gaiola: fecha enquanto ela anda
+    gateK += ((roda.moving || cranking ? 1 : 0) - gateK) * Math.min(1, dt * 8);
+    portao.position.y = (1 - gateK) * (GA.alto - 1.15);
+    // ── chegou ao alto: a sala está resolvida (a porta já está aberta) ──
+    const p = ctx.player.pos;
+    const feet = ctx.feetY();
+    if (!solved && feet > TO.y - 0.1 && (inR(TOPO_MAIN, p.x, p.z) || inR(TOPO_FAIXA, p.x, p.z) || inGaiola(p.x, p.z, feet))) solved = true;
+    // ── CAIR (mais de 1,2 m abaixo de onde estava de pé, fora da gaiola que desce): o escuro e a volta à entrada ──
+    if (!falling) {
+      const f = floorAt(p.x, p.z, feet);
+      if (Math.abs(feet - f.h) < 0.05) standY = feet;
+      if (feet < standY - 1.2 || (f.k === 'cesto' && feet < f.h + 0.15)) {
+        falling = true;
+        ctx.blackout(2.5, () => {
+          ctx.toEntrance();
+          standY = 0;
+          falling = false;
+        });
+      }
+    }
+  };
+
+  if (import.meta.env.DEV)
+    (globalThis as Record<string, unknown>).__elevador = {
+      state: () => ({
+        gaiola: +gaiolaY.toFixed(2),
+        cesto: +cestoY.toFixed(2),
+        k: +roda.k.toFixed(3),
+        massa: [roda.mass('a'), roda.mass('b')],
+        igual: roda.equal && !roda.moving,
+        moving: roda.moving,
+        cranking,
+        cordas: pend.map((q) => `${q.c.id}:${q.state}`),
+        on: { gaiola: onGaiola(), cesto: onCesto() },
+        solved,
+        falling,
+      }),
+      rope: (id: string) => {
+        const q = pend.find((r) => r.c.id === id)!;
+        return [q.c.x, cestoY - 0.06 - q.c.comp / 2, CZ];
+      },
+      cesto: () => [CX, cestoY, CZ],
+      burn: (id: string) => {
+        const q = pend.find((r) => r.c.id === id)!;
+        if (q.state === 'hang') burn(q);
+      },
+      crank: () => crankOk() && interactables[0].use(),
+      SALA,
+    };
+
+  return {
+    chapter: 2,
+    name: 'A Volta à Biblioteca',
+    subtitle: T('O peso leva quem fica.', 'Weight carries whoever stays.', 'El peso lleva a quien se queda.'),
+    theme: 'umida',
+    group: kit.group,
+    surfaces: kit.surfaces,
+    emitters: kit.emitters,
+    inscriptions: kit.inscriptions,
+    doorZ: Z0,
+    entranceZ: Z1,
+    exit: door.exit,
+    entry: entrance.entry,
+    exitDy: TO.y,
+    start: new THREE.Vector3(0, 0, 1.2),
+    startYaw: 0,
+    fog: { color: '#080b0b', near: 8, far: 34 },
+    ambient: { color: 0x5c7c76, intensity: 0.95 },
+    boxes: [...boxes, ...kit.boxes, ...gaiolaBoxes.map((g) => g.b), ...cestoBoxes.map((c) => c.b), ...pend.map((q) => q.box)],
+    sockets: [],
+    interactables,
+    ambience: { size: 0.9, drips: [{ x: -1.2, y: PO.y, z: -12.6 }, { x: 1.6, y: 0, z: 1.2 }] },
+    rects: () => {
+      const out: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true)];
+      // a gaiola: as grades dela (só para quem está dentro, na altura dela); a porta (o lado da direita) fecha enquanto ela anda
+      const gy = gaiolaY;
+      out.push([GA.x0, GA.z0, GA.x0 + 0.1, GA.z1, gy + 1.2, gy], [GA.x0, GA.z0, GA.x1, GA.z0 + 0.1, gy + 1.2, gy], [GA.x0, GA.z1 - 0.1, GA.x1, GA.z1, gy + 1.2, gy]);
+      if (roda.moving || cranking) out.push([GA.x1 - 0.12, GA.z0, GA.x1, GA.z1, gy + 1.2, gy]);
+      // os vãos da gaiola no patamar e no alto: fechados enquanto ela não está ali
+      if (!atStop(PA.y)) out.push([GA.x1 - 0.02, GA.z0, GA.x1 + 0.12, GA.z1, PA.y + 1.2, PA.y]);
+      if (!atStop(TO.y)) out.push([GA.x1 - 0.02, GA.z0, GA.x1 + 0.12, GA.z1, TO.y + 1.2, TO.y]);
+      // o cesto, os braços e as pedras (penduradas ou caídas no fundo), do fundo do poço para cima: quem chegasse ali já caiu (o escuro); no
+      // patamar, a guarda os separa do caminho
+      out.push([PEDRAS_X0, CESTO_R.z0, PEDRAS_X1, CESTO_R.z1, cestoY + B0, PO.y]);
+      return out;
+    },
+    // a mira de Fogo: sobre uma corda ainda presa (o raio passa a menos de 20 cm dela, na altura dela)
+    fireAim(o, dir) {
+      let best: THREE.Vector3 | null = null;
+      let bt = Infinity;
+      let bi = -1;
+      const hh = dir.x * dir.x + dir.z * dir.z;
+      if (!cranking && hh > 1e-4)
+        pend.forEach((q, i) => {
+          if (q.state !== 'hang') return;
+          const top = cestoY - 0.06;
+          const bot = top - q.c.comp - q.s;
+          // (o ponto do raio que passa mais perto da vertical da corda, no plano; ali ele tem de estar na altura da corda ou da pedra)
+          const tt = ((q.c.x - o.x) * dir.x + (CZ - o.z) * dir.z) / hh;
+          if (!(tt > 0.3 && tt < 12)) return;
+          const lat = Math.hypot(o.x + dir.x * tt - q.c.x, o.z + dir.z * tt - CZ);
+          const py = o.y + dir.y * tt;
+          // (olhando bem para baixo, um passo no plano vale muitos na altura: a folga cresce com a inclinação)
+          const slack = 0.08 * Math.abs(dir.y) / Math.sqrt(hh);
+          if (lat > 0.2 || py < bot - 0.15 - slack || py > top + 0.05 + slack) return;
+          if (tt < bt) {
+            bt = tt;
+            bi = i;
+            best = V3(q.c.x, Math.max(top - q.c.comp + 0.06, Math.min(top - 0.06, py)), CZ);
+          }
+        });
+      aimIdx = bi;
+      lastAim = bi;
+      lastAimT = clock;
+      return best;
+    },
+    fireNear(p, r) {
+      if (!gate.ready() || cranking) return null;
+      let best: THREE.Vector3 | null = null;
+      let bd = r;
+      pend.forEach((q, i) => {
+        if (q.state !== 'hang' || (lock >= 0 && lock !== i)) return;
+        const top = cestoY - 0.06;
+        const c = V3(q.c.x, Math.max(top - q.c.comp + 0.06, Math.min(top - 0.06, p.y)), CZ);
+        const dd = c.distanceTo(p);
+        if (dd < bd) {
+          bd = dd;
+          best = c;
+        }
+      });
+      return best;
+    },
+    clampDie(p, vel, e, r) {
+      if (p.y > RH - r) {
+        p.y = RH - r;
+        if (vel.y > 0) vel.y = -vel.y * e;
+      }
+      if (p.x < X0 + r) {
+        p.x = X0 + r;
+        if (vel.x < 0) vel.x = -vel.x * e;
+      } else if (p.x > X1 - r) {
+        p.x = X1 - r;
+        if (vel.x > 0) vel.x = -vel.x * e;
+      }
+      if (p.z < Z0 + r) {
+        p.z = Z0 + r;
+        if (vel.z < 0) vel.z = -vel.z * e;
+      } else if (p.z > Z1 - r) {
+        p.z = Z1 - r;
+        if (vel.z > 0) vel.z = -vel.z * e;
+      }
+    },
+    groundY,
+    surfaceAt: (x, z) => kit.surfaceAt(x, z),
+    dieFloor: (x, z) => floorAt(x, z, dieY() + 0.1).h,
+    holdsDie: () => onGaiola() || onCesto(),
+    exitReached: () => ctx.player.pos.x > X1 + 1.2 && Math.abs(ctx.player.pos.z - SALA.porta.z) < 1.5 && ctx.feetY() > TO.y - 1,
+    update(dt, t) {
+      kit.tick(dt, t);
+      update(dt, t);
+    },
+    reset() {
+      solved = false;
+      falling = false;
+      standY = 0;
+      resetAll();
+      for (const p of [igualG.panels[0], igualR.panels[0]]) p.fire = 0;
+    },
+    skip() {
+      // resolvida: a corda do PEQUENO queimada (a pedra no fundo do poço) e a gaiola no patamar (2 contra 3, sem o dado)
+      solved = true;
+      const k2 = pend.find((q) => q.c.id === 'k2')!;
+      k2.state = 'down';
+      k2.y = PO.y + k2.s;
+      roda.set(1);
+      place();
+      chain.update(true);
+    },
+    isSolved: () => solved,
+    dispose() {},
+  };
+}
+
+// ── as peças de desenho da sala (as mesmas das Pontes Levadiças) ────────────────────────────────────────────────────────────────────────────
+function placed(g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) {
+  const m = new THREE.Mesh(g, mat);
+  m.position.set(x, y, z);
+  return m;
+}
+// as partes de uma peça que anda, juntadas numa malha por material dentro do grupo dela (um desenho por material)
+class Parts {
+  private by = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  add(m: THREE.Mesh) {
+    m.updateMatrix();
+    let g = m.geometry.clone().applyMatrix4(m.matrix);
+    if (g.index) g = g.toNonIndexed();
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    const list = this.by.get(m.material as THREE.Material) ?? [];
+    list.push(g);
+    this.by.set(m.material as THREE.Material, list);
+    m.geometry.dispose();
+  }
+  box(w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) {
+    this.add(placed(new THREE.BoxGeometry(w, h, d), mat, x, y, z));
+  }
+  bake(parent: THREE.Object3D, surfaces: THREE.Object3D[] | null) {
+    this.by.forEach((geos, mat) => {
+      const m = new THREE.Mesh(mergeGeometries(geos)!, mat);
+      geos.forEach((g) => g.dispose());
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      surfaces?.push(m);
+    });
+    this.by.clear();
+  }
+}

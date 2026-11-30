@@ -12,7 +12,8 @@
 // A ARTE (cenógrafo, DESIGN.md §132.1): a CASA DA PESAGEM. Uma sala de verga, como as outras do capítulo: as vigas de pedra correm de parede a
 // parede e a mais grossa, a VIGA DA BALANÇA, segura a régua de ferro de onde pendem os seis braseiros. A balança assenta numa laje de pedra
 // lavrada e seca (o fogo cai ali); atrás dela, a moldura é uma estela com pé e contrafortes. O furo fica à direita, com a chuva e o limo; no
-// canto da entrada à direita, o nicho da folha p21; no da esquerda, quem passou (a vela, a contagem) e o rolo de corda de reserva da Casa.
+// canto da entrada à direita, o nicho FECHADO da folha p21, com as duas placas e o dado de pedra (o segredo: o dado de Peso na placa vazia, do
+// lado do de pedra, abre o nicho); no da esquerda, quem passou (a vela, a contagem) e o rolo de corda de reserva da Casa.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, Kit, lambert, type Emitter } from '../kit';
@@ -20,6 +21,7 @@ import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
 import { Batch, chainGeometry, corbel, narrowHole, perMeter, pesoMats, seep, shallowPool, stoneBeam, tideLine, wetPatch } from '../peso';
 import { makeRoberval } from '../pesoRoberval';
+import { makePlate } from '../pesoFisica';
 import { FLAME_H, FLAME_W, stainTexture } from '../textures';
 import { shotGate } from './shell';
 import { traces } from './dress';
@@ -37,7 +39,7 @@ const ROPE = 0x9c937a; // (a corda de cânhamo, cinza-palha: a de antes, 0x8a755
 // Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z). `lado` -1 = a bacia da esquerda; `dx` = do centro da bacia;
 // `dz` = os braseiros, atrás do centro da bacia (a metade da frente fica para o dado, em `dado_z`); `pendura` = o pé dos braseiros pendurados.
 // prettier-ignore
-const SALA = {"sala":{"RX":8,"Z1":2,"Z0":-14,"TETO":4.4},"furo":[4,-7],"balanca":{"x":-2.5,"z":-8.0,"arm":1.37,"panR":0.84,"panY":0.8,"thmax":0.11,"cartela":1.05},"braseiros":[{"nome":"n1","lado":-1,"tam":"P","dx":-0.45},{"nome":"n2","lado":-1,"tam":"P","dx":0},{"nome":"n3","lado":-1,"tam":"P","dx":0.45},{"nome":"n4","lado":1,"tam":"P","dx":-0.52},{"nome":"grande","lado":1,"tam":"G","dx":0},{"nome":"n5","lado":1,"tam":"P","dx":0.52}],"dz":-0.22,"dado_z":0.4,"pendura":2.25,"aro":0.15,"aroG":0.2,"tam":{"P":{"r":0.17,"h":0.24,"peso":1},"G":{"r":0.28,"h":0.4,"peso":2}},"dado":2,"porta":{"n":3,"frase":["acender","n3","brasa"],"x":3.3,"y":1.75},"fiel":["igual","conf"],"boatos":[{"e":[0],"w":["acender","brasa","n1","boato"]},{"e":[0,4],"w":["n1","e","grande","boato"]},{"e":[2,3],"w":["n3","e","n4","boato"]},{"e":[2,4],"w":["n3","e","grande","boato"]}],"lei":{"k":1,"w":["n1","boato","igual","verdade","conf"]},"moldura":{"x":-2.5,"z":-9.475,"lei":2.33,"leiSize":0.27,"linhas":[1.96,1.62],"col":0.95,"size":0.22,"w":3.9,"h":2.75,"d":0.25},"chamaCaida":{"P":0.2,"G":0.28},"leitura":[-2.5,-6.0],"frente":0.5,"solucao":{"set":["n3","n5","grande"],"lado":"esq"},"tempo":{"corda":0.8,"queda":0.45,"leitura":0.6,"pesa":1.4,"conta":0.75}}; // fim da SALA
+const SALA = {"sala":{"RX":8,"Z1":2,"Z0":-14,"TETO":4.4},"furo":[4,-7],"balanca":{"x":-2.5,"z":-8.0,"arm":1.37,"panR":0.84,"panY":0.8,"thmax":0.11,"cartela":1.05},"braseiros":[{"nome":"n1","lado":-1,"tam":"P","dx":-0.45},{"nome":"n2","lado":-1,"tam":"P","dx":0},{"nome":"n3","lado":-1,"tam":"P","dx":0.45},{"nome":"n4","lado":1,"tam":"P","dx":-0.52},{"nome":"grande","lado":1,"tam":"G","dx":0},{"nome":"n5","lado":1,"tam":"P","dx":0.52}],"dz":-0.22,"dado_z":0.4,"pendura":2.25,"aro":0.15,"aroG":0.2,"tam":{"P":{"r":0.17,"h":0.24,"peso":1},"G":{"r":0.28,"h":0.4,"peso":2}},"dado":2,"porta":{"n":3,"frase":["acender","n3","brasa"],"x":3.3,"y":1.75},"fiel":["igual","conf"],"boatos":[{"e":[0],"w":["acender","brasa","n1","boato"]},{"e":[0,4],"w":["n1","e","grande","boato"]},{"e":[2,3],"w":["n3","e","n4","boato"]},{"e":[2,4],"w":["n3","e","grande","boato"]}],"lei":{"k":1,"w":["n1","boato","igual","verdade","conf"]},"moldura":{"x":-2.5,"z":-9.475,"lei":2.33,"leiSize":0.27,"linhas":[1.96,1.62],"col":0.95,"size":0.22,"w":3.9,"h":2.75,"d":0.25},"chamaCaida":{"P":0.2,"G":0.28},"leitura":[-2.5,-6.0],"frente":0.5,"solucao":{"set":["n3","n5","grande"],"lado":"esq"},"tempo":{"corda":0.8,"queda":0.45,"leitura":0.6,"pesa":1.4,"conta":0.75},"p21":{"nz":-0.25,"x":6.95,"half":0.36,"dz":0.47,"pedra":1,"espera":1.0}}; // fim da SALA
 
 type PState = 'hang' | 'lit' | 'fall' | 'down';
 interface Pend {
@@ -423,11 +425,15 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   }
 
   // ══ O NICHO DA FOLHA p21 (no canto da entrada à direita, o mais longe da balança, na parede leste) ══
-  // (a folha dela, a p21 de HER_PAGES (story/herpages.ts, só com ?cap2=1). Sem corpo, o nicho fica vazio. O chão na frente do nicho fica livre:
-  // é ali que a ficha põe as duas placas do segredo, a da direita com o dado de pedra. Ao pegar, o pensamento é o de toda folha achada (§78))
+  // (a folha dela, a p21 de HER_PAGES (story/herpages.ts, só com ?cap2=1). Ao pegar, o pensamento é o de toda folha achada (§78))
+  // O SEGREDO (docs/cap2/puzzles.md §3.5; tools/verify_c2_balanca_acesa.mjs, «o segredo da p21»): o nicho está FECHADO por uma laje. No chão, na
+  // frente dele, duas placas lado a lado (as únicas da sala); na da direita, um DADO DE PEDRA, frio e sem rosto, que a afunda. O dado de Peso na
+  // placa vazia, do lado do de pedra: as duas afundadas, e depois de um tempo quieto a laje desce e o nicho abre. Não toca na balança: as placas
+  // não são prato, e o dado nelas não manda a Casa pesar. Aberto, fica aberto (achado é achado); com a folha já no caderno, começa aberto.
   const interactables: Interactable[] = [];
-  {
-    const NZ = -0.25; // (o meio do nicho, em z)
+  const S21 = SALA.p21;
+  const p21 = (() => {
+    const NZ = S21.nz; // (o meio do nicho, em z)
     const [w, h, d, y] = [0.5, 0.42, 0.3, 1.1];
     const xi = RX - d; // (a boca do nicho)
     B.stone(d, 0.14, w + 0.36, M.dressed, RX - d / 2, y - 0.07, NZ); // o peitoril
@@ -440,30 +446,112 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     kit.group.add(back);
     boxes.push({ min: V(xi - 0.06, y - 0.2, NZ - w / 2 - 0.22), max: V(RX, y + h + 0.2, NZ + w / 2 + 0.22) });
     rects.push([xi - 0.06, NZ - w / 2 - 0.22, RX, NZ + w / 2 + 0.22, y + h + 0.2]);
+    let taken = (diaryStore.get().pages ?? []).includes('p21');
+    // a laje que fecha a boca (dentro do vão, rente à boca): ao abrir, desce para dentro do peitoril
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(0.06, h + 0.02, w + 0.02), M.dressed);
+    lid.position.set(xi + 0.04, y + h / 2, NZ);
+    lid.userData.noCollide = true; // (a laje fica dentro do vão do nicho, que tem a caixa dele inteira)
+    kit.group.add(lid);
     const P21 = HER_PAGES.find((pg) => pg.id === 'p21');
+    let leaf: THREE.Mesh | null = null;
     if (P21 && P21.body.length > 0) {
       // a folha encostada no fundo do vão (pálida: amarelada, na luz da tocha, ela virava um ponto laranja que lia como brasa; §128.1)
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.26, 0.19), lambert(null, 0xc9c2ae));
+      leaf = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.26, 0.19), lambert(null, 0xc9c2ae));
       leaf.position.set(RX - 0.07, y + 0.135, NZ + 0.04);
       leaf.rotation.set(0.04, 0.08, 0.28);
       leaf.userData.noCollide = true; // (uma folha de papel dentro do vão do nicho, que tem caixa)
       kit.group.add(leaf);
-      let taken = (diaryStore.get().pages ?? []).includes('p21');
       leaf.visible = !taken;
+    }
+    // as duas placas (a da direita de quem olha o nicho é a do +z) e o dado de pedra
+    const zP = NZ + S21.pedra * S21.dz; // a do dado de pedra
+    const zV = NZ - S21.pedra * S21.dz; // a vazia
+    const plStone = makePlate(kit, ctx, { x: S21.x, z: zP, half: S21.half, load: () => true, quiet: () => true, batch: B });
+    const plEmpty = makePlate(kit, ctx, { x: S21.x, z: zV, half: S21.half, batch: B });
+    plStone.force(true);
+    {
+      // O DADO DE PEDRA: o tamanho do dado do jogador, pedra fria, os pontos talhados e nada mais (sem rosto)
+      const g = new THREE.Group();
+      const DS = 2 * ctx.die.R;
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(DS, DS, DS), lambert(null, 0x8b8a84));
+      cube.castShadow = true;
+      cube.receiveShadow = true;
+      g.add(cube);
+      const pipM = lambert(null, 0x2a2826);
+      const pip = new THREE.CircleGeometry(0.032, 8);
+      const L = DS * 0.27;
+      // (as faces que se veem: o 2 em cima, o 3 de frente para a sala, o 1 e o 6 dos lados; os opostos somam 7)
+      const faces: [THREE.Vector3, THREE.Euler, [number, number][]][] = [
+        [V(0, DS / 2 + 0.002, 0), new THREE.Euler(-Math.PI / 2, 0, 0), [[-L, -L], [L, L]]],
+        [V(-DS / 2 - 0.002, 0, 0), new THREE.Euler(0, -Math.PI / 2, 0), [[-L, -L], [0, 0], [L, L]]],
+        [V(0, 0, -DS / 2 - 0.002), new THREE.Euler(0, Math.PI, 0), [[0, 0]]],
+        [V(0, 0, DS / 2 + 0.002), new THREE.Euler(0, 0, 0), [[-L, -L], [-L, 0], [-L, L], [L, -L], [L, 0], [L, L]]],
+      ];
+      for (const [c, e, pts] of faces)
+        for (const [u, v] of pts) {
+          const m = new THREE.Mesh(pip, pipM);
+          m.position.copy(c);
+          m.rotation.copy(e);
+          m.translateX(u);
+          m.translateY(v);
+          m.userData.noCollide = true; // (o ponto talhado, rente à face do dado de pedra, que tem caixa)
+          g.add(m);
+        }
+      g.position.set(S21.x, DS / 2, zP);
+      g.rotation.y = 0.18;
+      kit.add(g);
+      kit.solid(new THREE.Box3(V(S21.x - DS / 2 - 0.03, 0, zP - DS / 2 - 0.03), V(S21.x + DS / 2 + 0.03, DS, zP + DS / 2 + 0.03)));
+    }
+    let open = taken;
+    let quietT = 0;
+    let lidK = open ? 1 : 0;
+    const setLid = () => {
+      lid.position.y = y + h / 2 - lidK * (h + 0.06);
+      lid.visible = lidK < 0.999;
+    };
+    setLid();
+    if (leaf)
       interactables.push({
         pos: leaf.position.clone(),
         r: 1.6,
         label: T('Pegar a folha', 'Take the page', 'Tomar la hoja'),
-        enabled: () => !taken,
+        enabled: () => !taken && lidK > 0.9,
         use: () => {
           taken = true;
-          leaf.visible = false;
+          leaf!.visible = false;
           diary.addPage('p21');
           ctx.sfx('gem');
         },
       });
-    }
-  }
+    return {
+      boxes: [...plStone.boxes, ...plEmpty.boxes],
+      holds: () => plEmpty.holds(),
+      get open() {
+        return open;
+      },
+      update(dt: number) {
+        plStone.update(dt);
+        plEmpty.update(dt);
+        // as duas afundadas e quietas um tempo: a laje desce («Pus o meu do lado. Ficou quieto muito tempo.»)
+        if (!open && plStone.down && plEmpty.down) {
+          if (!ctx.paused()) quietT += dt;
+          if (quietT > S21.espera) {
+            open = true;
+            ctx.sfx('secret');
+          }
+        } else quietT = 0;
+        if (open && lidK < 1) {
+          lidK = Math.min(1, lidK + dt / 0.7);
+          setLid();
+        }
+      },
+      reset() {
+        plEmpty.reset();
+        plStone.force(true);
+        quietT = 0;
+      },
+    };
+  })();
 
   // ══ O DESGASTE (a água do capítulo; perto do fogo a pedra é seca) ══
   tideLine(kit, -RX, Z1, -RX, Z0, 0, 1, 0, 0.6);
@@ -528,6 +616,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   const update = (dt: number, t: number) => {
     clock += dt;
     gate.tick();
+    p21.update(dt);
     const d = ctx.die;
     if (prevState === 'hand' && d.state === 'flying') lock = d.face === 3 && clock - lastAimT < 0.25 ? lastAim : -1;
     if (d.state === 'hand') {
@@ -686,6 +775,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
         fase,
         used,
         solved,
+        p21: p21.open,
         door: +doorK.toFixed(2),
         theta: +bal.theta.toFixed(3),
         locked: bal.locked,
@@ -698,6 +788,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
       bowl: (i: number) => bowlC(pend[i]).toArray(),
       pan: (side: -1 | 1) => [bal.panX(side), bal.panY(side), BA.z + SALA.dado_z],
       ignite: (i: number) => armed() && pend[i].state === 'hang' && ignite(pend[i]),
+      placa21: () => [SALA.p21.x, 0.07, SALA.p21.nz - SALA.p21.pedra * SALA.p21.dz],
       SALA,
     };
 
@@ -719,7 +810,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     skyHoles: [[HX, HZ]],
     fog: { color: '#080b0b', near: 7, far: 30 },
     ambient: { color: 0x5c7c76, intensity: 1.0 },
-    boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...pend.map((p) => p.box)],
+    boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...pend.map((p) => p.box), ...p21.boxes],
     sockets: bal.sockets,
     interactables,
     ambience: { size: 0.85, drips: [{ x: HX + 0.1, y: 0, z: HZ + 0.15 }, { x: 5.6, y: 0, z: -12.2 }] },
@@ -788,7 +879,9 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     dieFloor: () => 0,
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
     // o dado de Peso numa bacia fica (é ele que manda pesar); o de Fogo volta sozinho; depois do erro, o de Peso também volta
-    holdsDie: () => !releaseDie && ctx.die.face === 2 && bal.dieSide() !== 0,
+    // (e o de Peso na placa vazia do segredo da p21)
+    holdsDie: () => (!releaseDie && ctx.die.face === 2 && bal.dieSide() !== 0) || (ctx.die.face === 2 && p21.holds()),
+    bonus: () => p21.open,
     exitReached: () => ctx.player.pos.z < Z0 - 1.2,
     update(dt, t) {
       kit.tick(dt, t);
@@ -796,6 +889,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     },
     reset() {
       resetAll();
+      p21.reset();
       solved = false;
       doorK = 0;
       door.setOpen(0);

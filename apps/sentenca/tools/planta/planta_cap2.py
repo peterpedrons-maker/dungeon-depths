@@ -170,10 +170,18 @@ put(R2(107, 'Balança Acesa', 'A Balança Acesa', None, None, None, -14.0, -9.6,
 S[108] = {'n': 'As Pontes Levadiças', 'x0': -7.0, 'x1': 7.0, 'z0': -24.0, 'z1': 2.0, 'door': -24.0, 'ent': 2, 'exit': [0, -24, 0, -1], 'entry': [0, 2, 0, -1], 'y': -18.5, 'h': 14.0}
 LEVADICAS = Room(108, 'S', 88.0, 17.0)
 put(R2(108, 'Pontes Levadiças', 'As Pontes Levadiças', None, None, None, -18.5, -4.5, -14.0, -8.0, room=LEVADICAS))
-put(mk(119, 'o poço que sobe', 'O Poço que Sobe (o fim da s8)', (63.0, 44.1, 66.5, 62.0), 'E', 45.6, 'W', 'W', 60.0, 'W', -8.0, 2.5, -8.0, -1.5, kind='passagem'))
-# ── a Biblioteca (s9): a porta nova (térreo) e o elevador até o 2º andar ──
+# (a s9 já existe no jogo: rooms/c2elevador.ts; DESIGN.md §134. É O POÇO DO ELEVADOR, no lugar do «8b» desta planta, colado na Biblioteca, a leste
+# das alas do Museu e da Aula: 4 × 15,9 m, girado para o SUL. Entra-se EMBAIXO pela parede norte em x 64,5 (-8), vindo da porta da s8 por um
+# corredor em Z; a escada sobe pela parede da direita (oeste) até o PATAMAR (-1,5, o térreo da Biblioteca), onde fica, reservado, o lugar da porta
+# nova (a parede oeste do caminho, em z 60, em frente a DOOR_BIB); a GAIOLA sobe do patamar ao ALTO (+7,3), e a porta da sala sai pela parede
+# oeste em z 58,1, para o 2º andar da Biblioteca (a passarela do Átrio). O poço do contrapeso desce a -10,9; a roda fica a +13. Sem furo.
+# O elevador saiu do canto do Átrio (LIFT, «a conferir com o escritório»): ali fica o escritório do Escrivão (biblioteca.ts, DX 4,1 · DZ -23,5)
+S[109] = {'n': 'A Volta à Biblioteca', 'x0': -2.0, 'x1': 2.0, 'z0': -13.9, 'z1': 2.0, 'door': -13.9, 'ent': 2, 'exit': [2.0, -8.6, 1, 0], 'entry': [0, 2, 0, -1], 'y': -10.9, 'h': 24.4}
+ELEVADOR = Room(109, 'S', 64.5, 49.5, 'R', -8.6, 'F', 0.0)
+put(R2(109, 'Volta à Biblioteca', 'A Volta à Biblioteca', None, None, None, -10.9, 13.5, -8.0, 7.3, room=ELEVADOR))
+# ── a Biblioteca: a porta nova (térreo, a partir do patamar da s9) e a porta alta (2º andar, a partir do alto da s9 e para o Arquivo) ──
 DOOR_BIB = (56.0, 60.0)  # na parede leste do Átrio, perto da entrada, depois da Ala do Museu (o canto vazio entre a ala e a parede da frente)
-LIFT = (54.6, 35.6)  # o elevador: no canto do fundo, à direita (a conferir com o escritório)
+LIFT = (65.1, 61.5)  # o elevador: a gaiola da s9 (no plano, o meio dela)
 DOOR_BIB2 = (56.0, 37.0)  # a porta do 2º andar: na parede leste do Átrio, no fim da passarela alta da direita, depois da Sala de Aula
 # ── a 2ª metade: o 2º andar (Arquivo e Mirante) e a ESPIRAL que desce em volta do salão de pesos ──
 put(mk(110, 'Arquivo Alto', 'O Arquivo Alto', (62.0, 30.0, 80.0, 44.0), 'W', 37.0, 'E', 'N', 74.0, 'N', 7.3, 11.8, 7.3, 7.3))
@@ -187,9 +195,9 @@ put(mk(117, 'O Ensaio', 'O Ensaio', (43.0, -21.0, 55.0, 1.0), 'S', 49.0, 'N', 'E
 SALAO = (58.0, -22.0, 78.0, -2.0)
 put(R2(118, 'Balança Grande', 'A Balança Grande (o fundo do salão de pesos)', SALAO, ((58.0, -12.0), (1, 0)), ((78.0, -12.0), (1, 0)), -16.0, 12.0, -16.0, -16.0, tabs=['2', 'T', 'S', 'F'], kind='salao'))
 
-LINKS2 = [(24, 100), (100, 101), (101, 102), (102, 103), (103, 104), (104, 105), (105, 106), (106, 107), (107, 108), (108, 119),
+LINKS2 = [(24, 100), (100, 101), (101, 102), (102, 103), (103, 104), (104, 105), (105, 106), (106, 107), (107, 108), (108, 109),
           (110, 111), (111, 112), (112, 113), (113, 114), (114, 115), (115, 116), (116, 117)]
-NUM = {100: 'C', 101: '1', 102: '2', 103: '3', 104: '4', 105: '5', 106: '6', 107: '7', 108: '8', 119: '8b', 110: '10', 111: '11', 112: '12', 113: '13', 114: '14', 115: '15', 116: '16', 117: '17', 118: '18'}
+NUM = {100: 'C', 101: '1', 102: '2', 103: '3', 104: '4', 105: '5', 106: '6', 107: '7', 108: '8', 109: '9', 110: '10', 111: '11', 112: '12', 113: '13', 114: '14', 115: '15', 116: '16', 117: '17', 118: '18'}
 SQUARE = [104, 114, 107, 111]  # as quatro salas da face 4, na ordem em volta do quadrado (s4 noroeste, s14 nordeste, s7 sudeste, s11 sudoeste)
 
 
@@ -206,7 +214,8 @@ COR2 = []
 for a, b in LINKS2:
     COR2.append(('corredor %s→%s' % (NUM.get(a, a), NUM.get(b, b)), route(room_of(a), room_of(b)), level_out(a), 1.25, a, b))
 SPECIAL2 = [  # (nome, pontos, altura, meia largura, as salas das pontas)
-    ('o poço que sobe → a porta nova da Biblioteca', [C2[119].door()[0], DOOR_BIB], -1.5, 1.0, ('O Poço que Sobe (o fim da s8)', 'Biblioteca')),
+    ('o patamar da s9 → a porta nova da Biblioteca (térreo; reservada)', [ELEVADOR.P(2.0, -10.5), DOOR_BIB], -1.5, 1.0, ('A Volta à Biblioteca', 'Biblioteca')),
+    ('o alto da s9 → a porta alta: o 2º andar da Biblioteca (a passarela do Átrio)', [C2[109].door()[0], (56.0, C2[109].door()[0][1])], 7.3, 1.25, ('A Volta à Biblioteca', 'Biblioteca')),
     ('a Biblioteca, 2º andar → o Arquivo Alto', [DOOR_BIB2, C2[110].entrance()[0]], 7.3, 1.25, ('O Arquivo Alto', 'Biblioteca')),
     ('o salão: o Ensaio → a Balança Grande (no fundo)', [C2[117].door()[0], (60.0, -12.0)], -16.0, 1.0, ('O Ensaio', 'A Balança Grande')),
 ]
@@ -432,7 +441,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo
@@ -684,8 +693,8 @@ g.text((GAP, 18), 'Capítulo 2 · a planta (PROPOSTA) · os 4 andares, com o cap
 py0 = TOP + PH + 40
 g.text((GAP, py0 - 6), 'O TRAJETO EM CORTE: a altura do chão por onde o jogador passa, sala por sala (o capítulo 1 termina no Tribunal, a +2,5 m)', fill=INK, font=font(24, True))
 PROF = {100: 'Poço de|Carga', 101: 'A Placa', 102: 'Quatro|Pratos', 103: 'Contra-|peso', 104: 'Casa das|Máquinas', 105: 'Lousa de|Pedra', 106: 'Gangorras', 107: 'Balança|Acesa',
-        108: 'Pontes', 119: 'o poço|que sobe', 112: 'Lacuna', 113: 'Lousa|de Giz', 114: 'Móbile', 115: 'Balança|que Fala', 116: 'Fio|Pesado', 117: 'Ensaio'}
-seq = [('Tribunal', 'cap. 1', 2.5, 2.5)] + [(('C' if i == 100 else 's' + NUM[i]), PROF[i], C2[i].yin, C2[i].yout) for i in [100, 101, 102, 103, 104, 105, 106, 107, 108, 119]]
+        108: 'Pontes', 109: 'Volta à|Biblioteca', 112: 'Lacuna', 113: 'Lousa|de Giz', 114: 'Móbile', 115: 'Balança|que Fala', 116: 'Fio|Pesado', 117: 'Ensaio'}
+seq = [('Tribunal', 'cap. 1', 2.5, 2.5)] + [(('C' if i == 100 else 's' + NUM[i]), PROF[i], C2[i].yin, C2[i].yout) for i in [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]]
 seq += [('s9', 'Biblio-|teca', -1.5, 7.3), ('s10', 'Arquivo|Alto', 7.3, 7.3), ('s11', 'Mirante', 7.3, 7.3)] + [('s' + NUM[i], PROF[i], C2[i].yin, C2[i].yout) for i in [112, 113, 114, 115, 116, 117]] + [('s18', 'Balança|Grande', -16.0, -16.0)]
 gx0, gx1 = GAP + 120, W - GAP - 20
 gy_top, gy_bot = py0 + 50, py0 + PROF_H - 40
