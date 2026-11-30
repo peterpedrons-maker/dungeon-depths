@@ -314,7 +314,7 @@ export const HER_PAGES: HerPage[] = [
   // mostra o buraco nem conta a folha (pages.ts), e o capítulo 1 publicado continua com as 18 dele.
   {
     id: 'p19',
-    where: 'O Contrapeso (cap. 2, s3; ficha 3.5): o nicho do túnel de serviço, no fundo do poço A, descendo junto com o píer e o dado aos pés',
+    where: 'O Contrapeso (cap. 2, s3; ficha 3.5): o vão no pé da parede da entrada, junto da ponta oeste do píer lá embaixo, descendo junto com o píer e o dado aos pés',
     // (força 0. A Casa não pesa gente, puzzles.md 1.4: ela pisa e nada, o dado pesa e a pedra desce, e ela vai junto, como o jogador acabou de ir.
     // "a pedra", não "a placa" do rascunho: aqui é o píer, e ela não sabe o nome; "comigo" é a carona. "Sou eu que carrego": o Peso visto por quem
     // o leva, a semente da p20, "pesa mais quando eu durmo")

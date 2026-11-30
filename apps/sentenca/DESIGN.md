@@ -3523,3 +3523,57 @@ parada, depois de ter andado: é quando o IGUAL da roda acende). A Casa não pes
 «Leve demais». O dado parado numa peça anda com ela; o jogador, pela sala (`groundY`; o `vertical` do motor cola quem está na peça que sobe ou que
 desce a ~1 m/s). Arranca a 3 m/s² até ~1 m/s; os sons: `chainRun` e `liftStart` ao arrancar, `liftStop` ao parar e `weightDown` no batente.
 `turn` (os metros que a corrente correu) gira as rodas. O `pesoFisica.ts` não mudou.
+
+### 128.1 O Contrapeso: a arte e a leitura (cenógrafo)
+
+Só desenho, luz, colisão e a folha p19: o `G`, as caixas e os retângulos que contam, o `groundY`, as massas, as rodas (`makeRoda`) e os tempos não
+mudaram (`verify_c2_contrapeso` e os roteiros do enigmista conferidos depois). O que o jogador precisa ver, de onde:
+
+- **A linguagem do peso**: o que PESA é **pedra aferida**, lisa e clara, a dos pesos da balança (§127.1): o **píer** e a **laje B** (os GRANDES:
+  uma laje clara de 0,9 e 0,75 m, sem junta nenhuma, com cantoneiras e duas cintas de ferro, num fuste escuro), as **duas pedras do cesto** (cada
+  uma na sapata de ferro) e o **PEQUENO** preso no elevador (o desenho do PEQUENO da balança, 30 × 26 × 30 cm, na sapata com as orelhas). O resto é
+  estrutura: pedra escura, ferro. Lá embaixo, no começo, o píer claro e aceso no fundo do poço é a primeira coisa que o olho acha da borda.
+- **As correntes correm** (`pesoRoda.ts`: `rodaWheel`, `rodaChain`, `arcOver`, para as salas 8, 9, 15 e C7): os elos ficam presos à orelha de uma
+  peça e andam por cima da roda até a outra (uma malha por corrente, um elo instanciado); a roda gira o mesmo tanto (`turn / r`, o sentido tirado do
+  lado da peça `a`); a **catraca** é a roda dentada no mesmo eixo com a lingueta que bate de dente em dente enquanto a corrente corre. A corrente
+  e a roda ficam fora da colisão automática; a sala põe as caixas e os retângulos onde elas passam ao alcance (os trechos que descem até as peças
+  andam com elas: o retângulo só barra quem está na altura da peça ou acima).
+- **A roda A** é grande (2,5 m), pendurada no garfo da viga de x 8,2, **de frente para quem entra**, com o cesto vazado de um lado e a corrente
+  do píer do outro: da entrada, píer e cesto se leem como uma corrente só. O **IGUAL** está numa cartela de pedra presa no garfo, na frente do
+  cubo (parada; a roda gira atrás dela), a 2,1 m, na altura de quem olha da borda; acende como antes (`held`). A roda e o garfo têm três caixas
+  que seguem o aro e um retângulo que só alcança a borda norte do píer em cima.
+- **A roda B** fica na viga de x 12,15, por cima da quina da mureta: a laje B pendurada de um lado (x 11,7), o elevador do outro (pela orelha no
+  canto sudoeste, x 12,6), na mesma roda. Do elevador sai a corrente para cima; da entrada se vê a corrente descendo ao poço B.
+- **Verga, não arco**: quatro vigas retas de pedra lavrada de parede a parede, em mísulas (as duas das pontas rachadas, com estribo), tudo acima de
+  3,45 m (o pico do dado é 2,41). Trilhos de ferro onde as peças correm (na parede do patamar, dentro do poço do elevador; nas duas paredes do poço
+  B). O elevador: chapa de ferro lisa (a ferrugem da textura, debaixo do lampião, virava pontos vermelhos, que liam como brasa) com caixilho, e a
+  armação escura com as diagonais, que é o que se vê do pé quando ele está em cima.
+- **A luz**: um **lampião** pendurado do teto sobre o elevador (da ponta do píer, a metade de lá da plataforma, onde a mira cai, fica no claro; da
+  entrada, é o ponto de luz que chama o olho para o elevador); uma **tocha no fundo do poço A**, junto da boca do túnel, que acende o píer lá
+  embaixo e se reflete na poça ao pé da parede (a água escorre da parede da entrada); tochas na parede sul (a ilha e o poço B, o pé, e uma alta, de
+  frente para a roda B); na parede norte, uma no canto da entrada que dá de lado na cartela do IGUAL e no cesto. Todas a 1,6 m ou mais das
+  escritas. **A parede sul faltava** acima do chão da entrada de x 4 em diante (a `buildEntrance` gira a forma meia volta: numa sala que não é
+  simétrica em x, ela cobre -x1..-x0); o resto dela entrou só como desenho (os retângulos da entrada continuam os mesmos). Era o breu do lado
+  direito de quem olha da entrada.
+- **Por aqui não / por aqui se desce**: a grade alta do píer virou um gradil de lanças juntas, com três travessas e os mourões das pontas mais
+  grossos (uma malha por material; a mira continua batendo no plano invisível dela); a borda sul sem grade tem a pedra polida de quem pula, e
+  embaixo, na ilha, o chão batido onde se cai. A escadinha e o rebaixo têm **degraus gastos** (o meio de cada piso polido, um desenho só com os do
+  túnel) e **corrimão de ferro** na parede sul (sólido, rente à parede: tira 6 cm do degrau).
+- **O túnel da p19**: o teto em degraus de pedra lavrada, os degraus gastos, a **grade no chão** de barras num caixilho (vê-se o escuro e os degraus
+  por baixo; a mira e o giz pousam num plano invisível no lugar dela) e, no pé da parede da entrada, ao sul da boca do túnel, **o nicho**: um vão
+  de verdade de 0,45 × 0,45 m e 0,25 de fundo, na altura do peito de quem está no píer embaixo, junto da ponta oeste (é o lugar da ficha, `nicho.xMax`
+  7,6); com o píer em qualquer outra altura, a coluna dele o tampa. A **folha p19** fica encostada no fundo do vão, inclinada (deitada no peitoril
+  ela sumia), em papel pálido (o amarelado, na luz quente, virava um ponto laranja, que lia como brasa); «Pegar a folha» só lá embaixo (no túnel
+  ou no píer parado no fundo, junto da boca), e ela vai ao caderno (`diary.addPage('p19')`). No túnel, a boca e o nicho pegam o claro da tocha
+  do poço (uma luz fraca, que com o píer em cima fica dentro dele).
+- **A água com causa**: o escorrido da parede da entrada para a poça no fundo do poço A; a junta do teto no canto nordeste do poço A; no pé, a
+  junta que pinga numa poça com o chão encharcado em volta, longe da tocha; a linha da umidade no pé das paredes do pé e do fundo do poço A. As
+  gotas do som foram para onde as juntas estão.
+- **A entrada**: um contrapeso de reserva no canto noroeste (o monólito escuro, sem marca, preso à parede por uma corrente: não é peso de puzzle).
+- **Sem furo de luz** (os da face 4 são das salas 4, 7, 11 e 14).
+- **Desempenho**: as partes paradas num lote por material; cada peça que anda é um grupo com uma malha por material; cada corrente é um desenho
+  só; 11 tochas e o lampião, emprestados ao pool de luzes reais.
+
+**O que não deu**: o PEQUENO no chão do elevador **não se vê da entrada** (a mureta de 0,7 esconde todo o piso do elevador de quem está a 0 em E;
+da entrada só passaria uma coisa com mais de ~0,5 m de altura). Vê-se da ponta e da metade de lá do píer, do pé e do patamar. Da entrada, o que
+diz que o elevador pende é a corrente que sobe dele até a roda B e o lampião em cima dele.
