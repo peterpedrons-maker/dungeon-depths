@@ -653,8 +653,8 @@ export function buildC2Maquinas(ctx: Ctx): Room {
   }
 
   // ══ O DESCANSO (o meio da descida, no canto noroeste): o NICHO da folha p20, a coberta enrolada de quem dormiu ali, a vela ══
-  // (a folha dela: «Carrego o dado no bolso do peito. Pesa mais quando eu durmo.», docs/cap2/textos.md §1. Enquanto a página não existir em
-  // HER_PAGES, o nicho fica vazio: a folha só aparece quando o narrador a puser lá)
+  // (a folha dela: «Carrego o dado no bolso do peito. Pesa mais quando eu durmo.», a p20 de HER_PAGES (story/herpages.ts, só com ?cap2=1). Sem
+  // corpo, o nicho fica vazio. Ao pegar, o pensamento é o de toda folha achada (App.tsx, §78): aqui não vai pensamento próprio)
   const P20 = HER_PAGES.find((p) => p.id === 'p20');
   const hasP20 = !!P20 && P20.body.length > 0;
   const interactables: Interactable[] = [];
@@ -852,7 +852,10 @@ export function buildC2Maquinas(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'A Casa das Máquinas',
-    subtitle: T('O peso desce.', 'Weight goes down.', 'El peso baja.'), // (provisório: o narrador revisa)
+    // (a série das salas só de Peso: segura, decide, espera, desce. Aqui ela fecha virando para ele, que desce 7,6 m carregando o dado: o "Agora a
+    // carga sou eu." do Poço de Carga, e o "Eu também." dela nos Banhos Secos, p11. Da s5 em diante, com o Fogo de volta, a fórmula «O peso…» não
+    // se repete)
+    subtitle: T('O peso desce. Eu também.', 'Weight goes down. So do I.', 'El peso baja. Yo también.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

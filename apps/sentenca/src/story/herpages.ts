@@ -325,6 +325,21 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p20',
+    where: 'A Casa das Máquinas (cap. 2, s4, respiro 1; NO CAMINHO): o nicho de pedra lavrada na parede norte do descanso, no meio da descida, com o toco de vela no peitoril e a coberta enrolada ao lado, encostada na parede oeste',
+    // (força 0, E3. Ela dormiu no meio da descida: a coberta ao lado é a prova, e a folha não precisa dizer onde. "Pesa mais quando eu durmo": o Peso
+    // visto por quem dorme com ele, o fio da p19 ("sou eu que carrego"). "A marca dele": os pontos na pele, e a palavra que o jogo usa para
+    // CONFIRMADO/BOATO, de propósito. "its" no inglês: o dado é "it", como na p12; "su marca" no espanhol é a do dado, sujeito da frase anterior.
+    // CUIDADO para quem mexer na abertura: o Escrivão tira o dado DAS COSTAS, de dentro do manto (scene.ts). Se um dia ele o tirar do peito, esta
+    // folha passa a rimar com ele e sobe para força 1: entra na tabela E3 antes)
+    body: CAP2
+      ? [
+          T('Carrego o dado no bolso do peito. Pesa mais quando eu durmo.', 'I carry the die in my breast pocket. It weighs more when I sleep.', 'Llevo el dado en el bolsillo del pecho. Pesa más cuando duermo.'),
+          T('Acordo com a marca dele na pele.', 'I wake up with its mark on my skin.', 'Despierto con su marca en la piel.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

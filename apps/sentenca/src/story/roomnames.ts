@@ -32,7 +32,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'A Placa': T('A Placa', 'The Plate', 'La Placa'),
   'Os Quatro Pratos': T('Os Quatro Pratos', 'The Four Pans', 'Los Cuatro Platillos'),
   'O Contrapeso': T('O Contrapeso', 'The Counterweight', 'El Contrapeso'),
-  'A Casa das Máquinas': T('A Casa das Máquinas', 'The Engine House', 'La Casa de Máquinas'), // (provisório: o narrador revisa)
+  // ("Machine", não "Engine": aqui a máquina é roda, corrente e contrapeso, não motor; e o "House" fica, como a Casa de todas as falas em inglês.
+  // Em espanhol, "casa de máquinas" é o nome comum do lugar, como em português)
+  'A Casa das Máquinas': T('A Casa das Máquinas', 'The Machine House', 'La Casa de Máquinas'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 
