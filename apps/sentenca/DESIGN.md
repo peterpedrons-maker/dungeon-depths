@@ -4956,10 +4956,127 @@ GRANDES estremecem, o giz some, sobe a PEQUENA «DOIS», pende para a esquerda, 
   tochas); a estela, as ardósias e a cuba do soquete; a demonstração e o giz velho dela; a luz (a cartela da balança tapa o meio da estela de quem
   lê da frente; as tochas da estela). Da entrada, o parapeito de pedra tapa o chão: o puzzle se vê de cima só encostado nele (uma guarda de ferro,
   como a da varanda do Mirante, mostraria de mais longe).
-- **[narrador]** o nome («A Lacuna» / «The Gap» / «La Laguna», placeholder) e o subtítulo («Falta o nome.» / «The name is missing.» / «Falta el
-  nombre.», placeholder); o título dos autos (NOME, a sugestão da ficha, em `autos.ts`); a forma das duas frases; a legenda do erro é a de sempre
-  («A Casa não aceitou · A balança pendeu.»).
+- **[narrador] feito (30/11, `docs/cap2/textos.md` §3, «A Lacuna»):** o nome «A Lacuna» / «The Gap» / «El Hueco» ("La Laguna" lia lagoa); a
+  legenda «Os ganchos esperam.» / «The hooks are waiting.» / «Los ganchos esperan.» («Falta o nome.» entregava a virada); o título dos autos NOME
+  (bate); as duas frases ficam como estão (a qualidade no lugar do nome, anotada no `LINGUA.md`); a legenda do erro é a de sempre; sem pensamento.
 - **[enigmista]** a folha **p25** (o segredo de giz da ficha) não foi feita: a ficha a punha aqui com uma pedra chamada UM sozinha num nicho, e
   hoje UM é o nome de uma pedra da balança (a regra do «uma só» ficaria ambígua para quem lê com cuidado) e a pedra sozinha sem nome virou a
   demonstração. Proposta: a p25 vai para a s13 ou a s14 (onde o `textos.md` também a admite), com a mesma gramática e um nome que não se repete.
+  **Decidido (narrador, 30/11): a s13**, na parede da entrada, por dentro (`textos.md` §1, a folha pronta para ligar).
 - **[Pedro]** O fim da demonstração com `?cap2=1` agora é a porta da Lacuna. A pergunta q12 (CRIME) fica no corredor depois dela, como pedido.
+
+### 139.1. A arte da Lacuna, e duas mudanças do motor: a luz da face e o dado da mão olhando para baixo (cenógrafo)
+
+**A intenção.** A Lacuna era a **sala de içar**: quem ditava escrevia a ordem na estela, a Casa içava as pedras nomeadas pelo pórtico, e quem
+conferia assistia da galeria. Verga, não arco (o capítulo 2). O foco é a frase e os nomes; o resto é pedra no escuro. Nada do puzzle mudou: o bloco
+`SALA`, as pedras, os ganchos, a balança, as casas, a estela (o corpo, a frase e o soquete), a corda, a demonstração e a porta ficaram onde estavam,
+com as mesmas caixas.
+- **A galeria:** o parapeito de pedra de 1 m virou a **guarda de ferro** da varanda do Mirante (meio-fio baixo de pedra, montantes, balaústres a cada
+  32 cm, corrimão, sem a travessa do meio). Da entrada, entre os balaústres, já se veem a estela, o pórtico e as pedras penduradas; debruçado, o olho
+  passa por cima do corrimão. O dado (44 cm) não passa entre os balaústres: a caixa de antes continua valendo. Um **banco** de pedra de quem assistia,
+  a oeste da entrada.
+- **O pórtico é de ferro:** colunas de miolo escuro com cantoneiras claras, em sapatas de pedra com chapa e parafusos; a viga em I (abas claras, alma
+  escura com rebites); duas mãos-francesas por dentro dos cantos (a da UM fica a 15 cm da corrente dela). As caixas do pórtico são as de antes (mais
+  as das mãos-francesas).
+- **As correntes dos ganchos têm elos de tamanho fixo** (pedido do enigmista): cada gancho leva uma corrente de 2,6 m e mostra só os elos que cabem
+  até a viga (`setDrawRange`); o de cima entra na alma da viga, como se a Casa recolhesse a corrente. Na demonstração, a corrente entra numa caixa de
+  roldana na ponta do braço. (Antes a corrente era esticada pela escala, e os elos esticavam junto.)
+- **A arquitetura:** três **vigas de pedra** atravessam o alto em mísulas (a do meio rachou e levou um estribo); embaixo da galeria, três
+  **lesenas** e cinco mísulas seguram a cornija da borda (a parede de 5 m que se vê ao voltar da estela deixa de ser lisa). A **estela** virou
+  monumento: um pilarete de pedra lavrada em cada ponta e a cimalha em dois degraus, com as duas argolas por onde foi içada. Nada na frente da faixa
+  da frase; teias no alto dos cantos.
+- **A luz:** um **lampião** pende da viga do meio, em cima da faixa de escrever (x da frase, z -9,95, a chama a ~3,55 m: 1,9 m da frase e acima
+  dela). Ele ilumina a estela de frente, atrás do pórtico e da cartela, que ficam na frente dele (as sombras deles caem para o outro lado). A luz é
+  um quente **pálido** (`0xffd0a0`), não o laranja das tochas: de perto, o marfim da frase apagada continua marfim e não puxa para o dourado da
+  acesa (testado com o laranja: as casas e os glifos ficavam cor de âmbar). A tocha da parede oeste atrás da estela saiu (o lampião faz o papel
+  dela; a porta tem as duas dela). A luz fria de cima da balança ficou.
+- **Tirado depois de testar:** a poça de luz do lampião no chão (o laranja somado na pedra escura virava manchas vermelhas perto da balança, que leem
+  como brasa) e o pó de giz embaixo das casas e no pé da estela (com a luz quente, os pontinhos cinza viravam pontinhos âmbar: brasa de novo).
+- **A cartela «tapa o meio da estela» (nota do §139):** medido e conferido em captura, do lugar de leitura (-1, -6,4) e de toda a frente da balança:
+  o alto do garfo do fiel (1,43 m) fica 8,6 cm abaixo da linha do olho até a borda de baixo das casas, e os glifos (1,57 a 1,83 m) ficam 15 cm ou
+  mais acima dela. A cartela e o garfo cobrem a pedra embaixo da frase, não a frase. O quadrado laranja no meio da estela na captura `04_leitura`
+  do enigmista é o **fantasma do posicionar** (com o Fogo na mão, mirando além de 3,2 m), não a cartela. Mexer na cartela pede mudar o bloco
+  `SALA` (a altura dela) e o `pesoRoberval.ts` (o garfo, das s7 e s10), e mover o lugar de leitura também é do `SALA`: nada disso foi feito. Um
+  degrau de leitura (o olho 15 cm mais alto) foi considerado e **descartado**: uma laje baixa e quadrada no chão, na frente da balança, num capítulo
+  de placas de pressão, leria como placa. O que mudou foi a luz: a estela, antes acesa por trás (as tochas do fundo) e de lado, agora é acesa de frente.
+- **Da galeria**, a viga do pórtico (3,0 a 3,3 m) cruza a metade de cima da frase para quem olha do corrimão (a linha do olho até o alto das casas
+  passa a 3,1 m na viga). Não é preciso ler a frase de lá (o verificador só pede que ela se veja); fica anotado.
+
+**O motor (as duas mudanças valem para todas as salas):**
+1. **A luz da face** (`accentLight`, `scene.ts`; a proposta do §138): a luz saiu de 60 cm à frente do olho para junto dele (15 cm à direita, 12 abaixo,
+   12 à frente), um pouco mais forte (6, era 5) para o tingido a 3 m quase não mudar, e **mais fraca de perto** (`accentNear`): pela distância do que
+   está na mira (a mesma conta do fantasma do posicionar), ela cai com o quadrado da distância abaixo de 1,3 m, até 35%. Com o giz na mão continua a
+   um quarto (§138). Comparado em captura no capítulo 1, antes e depois, com o Fogo na mão: a 1 m da lousa de lampiões do Confirma, a pedra deixou de
+   ficar laranja de chapa e os quadrados da lousa voltaram ao creme; a 3 m da frase do Confirma e a 2 m do braseiro da Lousa, igual; a parede
+   iluminada por tocha, igual. A cal só aparece no escuro, em que a luz da face já caía a 8% (`lightScale`): não muda.
+2. **O dado da mão olhando para baixo** (a saída do §131 para o canto do 8 da s6 no celular): de 20° para baixo ele começa a baixar, até **um terço
+   da altura dele** a 45° ou mais (suave, `dieLow`). Só no jogo: nas cenas, no título e no carregamento, não. No celular, do corrimão da Lacuna olhando
+   o prato da direita, o prato e o lugar do dado ficam livres.
+
+**Testes:** `tsc`, `npm run build`, todos os `tools/verify_*.mjs` (OK, inclusive `verify_c2_lacuna`), `verify_colisao --sala 37` e `--resolvidas`
+(zero buracos; o chão alcançado caiu de 19019 para 18788 casas de 10 cm: as lesenas, os pilaretes e o banco) e `--sala 36`. No navegador (servidor
+próprio, PC 1280 × 720 e celular deitado 844 × 390): a solução inteira com o giz do motor e arremessos de Fogo de verdade (a demonstração, a frase,
+a corda; o dado de Peso posicionado na direita; a porta), e um passeio com W da entrada ao alto da escada, a escada, a faixa da estela, a volta
+pela esquerda da balança até o lugar de leitura e a porta.
+
+## 140. A sala 13 do capítulo 2: A Lousa de Giz, o centro que começa afundado (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2lousagiz.ts`; ficha s13 em `docs/cap2/puzzles.md`, 2ª rodada; nível 7; `tools/verify_c2_lousa_giz.mjs`, que LÊ o bloco
+`SALA` da sala; a solução no `PUZZLES.md`, Sala 38). Escrever o verbo JULGAR no chão: a grade de placas da s5 (placa afundada = ponto; o Fogo
+queima a corda e a pedra cai) e o giz que a Casa lê no chão entre as placas (a regra da C8, o mesmo código: `C8_GAPS`, `unitGaps` e os pontos de
+leitura de cada vão). «ACENDER DOIS» no quadro, os dois soquetes, a cópia ao vivo (agora com os riscos), o modelo JULGAR.
+- **Por que mudou (o pedido: mais difícil que a C8 e não repetida).** A ficha da s13 virou a regra da C8, que entrou antes no jogo (queimar duas
+  barras, o dado embaixo da pedra que não é dele, o giz por cima das placas que ficam em cima). A s13 ganhou o que nenhuma das duas tem: **tirar um
+  ponto**. O centro começa afundado por um GRANDE preso à corrente de uma roda (a da s3, `makeRoda`: o mais pesado desce; IGUAL, fica onde está),
+  que desce até um cesto em cima da placa 3, com um PEQUENO dentro; em cima do cesto, uma PEQUENA numa corda. Para o centro ficar vazio, o cesto tem
+  de ficar embaixo **sem o dado**: queimar a pequena (2 = 2, IGUAL, nada mexe), o dado no cesto (desce), recolher (IGUAL, fica). O cesto embaixo é o
+  ponto 3; sobram uma corda (a barra 5-7) e o dado (a placa 1). A cruz MAIS da ficha deixa de ser uma isca entre outras e vira o estado em que a sala
+  começa: o hábito da s5 e da C8 (completar os braços, o dado no 3 embaixo do cesto) escreve a cruz com o ponto do meio, e a cópia a mostra ao lado
+  do modelo, que não tem. Três ferramentas, quatro camadas (o centro vazio, o IGUAL que segura, a conta de três braços com uma corda e o dado, a cruz a
+  giz), e a primeira impressão engana: 7, mais pesada que a s12.
+- **Decisões de detalhe (pela recomendação, regra do Pedro):** (1) a Casa só lê com o dado de Peso numa **placa livre** (a regra da s5): no cesto ou
+  em cima do centro, não. Sem isso haveria duas respostas (o dado no cesto como ponto 3). (2) **O giz fica** depois do erro (é dele, como na C8): o
+  escuro repõe as pedras, a roda e as cordas, e o giz certo não precisa ser refeito a cada tentativa (punir com tempo não ensina). (3) **O IGUAL da
+  roda acende** quando os dois lados pesam o mesmo e ela está parada (a pequena no cesto: acende e nada mexe; é o que ensina). (4) Recolher o dado
+  com o cesto ainda descendo o deixa no meio (IGUAL fica onde está, a s3): o cesto fica no ar, a cópia não mostra o 3, e põe-se o dado de novo.
+  (5) O quadro fica **à direita da porta** e o relevo à esquerda: no celular, a corrente do centro tapava a cópia de quem olha da grade.
+- **Onde fica:** S[113] em `planta_cap2.py`, agora uma `Room` de verdade (`Room(113, 'E', 58, -36)`): o retângulo da planta aprovada, sem mudar
+  (56–80 × -44–-30, 24 × 14 m), girada para o leste; entrada no oeste e porta no leste, as duas em z -36. **O chão da grade fica a -2, como a planta;
+  a entrada, não:** o corredor 12→13 do motor é plano e chega na altura da porta da Lacuna (+2), então a sala entra numa galeria a +2 e desce 4 m
+  por dentro, pela escada da parede sul (22 degraus; a espiral, como na s12). O teto da planta subiu de +2,5 para +5,5 (7,5 m acima da grade; nada em
+  cima). `--checar` limpo, o quadrado da face 4 segue exato, as duas imagens da planta refeitas. No jogo, y = 0 é o chão da grade e a entrada fica em
+  `entranceY` 4. Sem furo.
+- **O motor:** nada novo. `makeRoda`, `rodaWheel`, `rodaChain` (s3), `makePlate` (s5), `makeLivePanel` com linhas, `achadoRelief('julgar')`, `lerGlifo`
+  (s12, para a p25), `makeGemNiche` (a folha). De `c2lousapedra.ts` passaram a ser exportados `Parts`, `paleStone`, `barIron`, `ropeMat0`, `slateMat`,
+  `sootMat` e `holeMat` (as pedras e o quadro são os da s5). O Fogo queima a corda quando encosta nela **ou no ferro e na pedra** que ela segura, a
+  cada passo da física (`clampDie`, a regra da s8); a mira de uma corda manda o dado ao pé dela (a da C8); o escuro só com o jogador na sala
+  (`ctx.here()`); depois do erro, o dado volta para a mão antes de qualquer leitura nova.
+- **A folha p25** (o segredo da ficha 3.5, que o narrador passou para a s13; o texto já estava pronto em `textos.md` §1 e entrou em `herpages.ts`
+  depois da p24): na galeria, na parede da entrada, à esquerda do batente, «PEGAR PEDRA ▢ CONFIRMADO» com a casa manchada de giz velho, a pedra
+  PEQUENA «UM» numa plaquinha num pedestal, com o gancho num braço de ferro, e o nicho da folha. UM (ou PEQUENO) e acender: o gancho ergue a pedra, a
+  plaquinha sobe e o nicho abre. A 15,7 m da grade e na parede oposta à do relevo de JULGAR.
+
+**A prova** (`verify_c2_lousa_giz.mjs`, OK): uma resposta entre 167 finais diferentes (2016 sequências de queimar, pôr o dado no cesto e tirar, e
+onde ele fica); cada peça é necessária (o IGUAL que fica, a regra da placa livre, as duas cordas, o PEQUENO que já está no cesto, a pequena de cima,
+o giz: os pontos 1, 3, 5, 7 são cinco palavras); as armadilhas fecham (a cruz MAIS, o hábito da s5, o dado no cesto como contrapeso, o fogo sozinho);
+a cruz riscada à mão lê certo 1500 de 1500; o alcance com o arremesso do motor e a roda como obstáculo de verdade; a p25 opcional e sem interferir
+(UM lido 100%, nenhuma leitura que abra outra coisa). **O custo:** ao acaso ~84 tentativas de ~16 s (~23 min, cada uma com o escuro); sem o cesto,
+nunca; quem lê, 1.
+
+**Conferida no jogo** (servidor próprio na 5377, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390): da porta da Lacuna pelo corredor
+até a galeria e a escada abaixo, a pé (W); a solução inteira com arremessos de Fogo de verdade, o dado de Peso posicionado no cesto e recolhido, o
+giz pelo pincel do motor e o dado na placa 1; a porta abre (o fim da demonstração com `?cap2=1` passa para a porta da s13). O erro da cruz MAIS:
+a cópia pisca a cruz com o ponto do meio, o escuro repõe, o giz fica. A p25. `verify_colisao --sala 38` e `--sala 37`, também com `--resolvidas`:
+zero buracos.
+
+**Para os outros:**
+- **[cenógrafo]** a arte inteira (hoje é o funcional legível, tema `umida`): a galeria (o parapeito de pedra tapa a grade de quem entra; a guarda de
+  ferro da s12 mostraria de longe), a trave de ferro das cordas, a roda com o IGUAL no eixo, as correntes, o cesto e a alça, o GRANDE do centro (de
+  pé na placa, ele tem de ler como "a pedra que já está no chão", e lá em cima, a 1 m, como "o centro vazio"), o quadro, o relevo de JULGAR, o giz no
+  chão escuro (o risco quase não aparece nas capturas), o segredo da p25 (a casa manchada, o pedestal, o gancho; a ficha falava em grade no nicho:
+  hoje é o nicho de laje de `makeGemNiche`).
+- **[narrador]** o nome («A Lousa de Giz» / «The Chalk Slate» / «La Pizarra de Tiza», placeholder) e o subtítulo («Uma pedra já está no chão.» /
+  «One stone is already down.» / «Una piedra ya está en el suelo.», placeholder); o título dos autos (JULGAR, a sugestão da ficha, em `autos.ts`;
+  o mesmo do Tribunal); a legenda do erro é «A Casa não aceitou · O peso e o giz escreveram outra coisa.» (a da s5 dizia «O peso escreveu outra
+  coisa.»); o relevo de JULGAR com o rótulo embaixo (`textos.md` §4 o punha na s18, que fica como reforço); a nota «PRONTA PARA LIGAR» da p25 no
+  `textos.md` §1 pode virar «ligada».

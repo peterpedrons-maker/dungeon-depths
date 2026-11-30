@@ -389,6 +389,19 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p25',
+    where: 'A Lousa de Giz (cap. 2, s13; ficha 3.5): na galeria da entrada, na parede oeste, à esquerda do batente, a frase pequena «PEGAR PEDRA ▢ CONFIRMADO» com a casa manchada de giz velho e, ao lado, a pedra pequena UM no pedestal e o nicho da folha',
+    // (A FOLHA DO GIZ, de F2. Desorienta (força 0): "o de capuz" é o 5º Escrivão, que deu o giz a ela. O nome que some: o VOCÊ não leva nomes,
+    // B6. Vem DEPOIS da cena do giz, na sala seguinte à Lacuna, com o pó ainda fresco. Texto do narrador, docs/cap2/textos.md §1. O segredo:
+    // escrever UM (ou PEQUENO: é a única pedra da frase) na casa e acender; a Casa ergue a pedra, a placa sobe e o nicho abre. 8 / 8 / 9 linhas)
+    body: CAP2
+      ? [
+          T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me a chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
+          T('No outro dia, só o nome tinha sumido.', 'The next day, only the name was gone.', 'Al otro día, solo el nombre ya no estaba.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

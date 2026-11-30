@@ -46,7 +46,11 @@ export const ROOM_AUTOS: Record<string, string> = {
   'O Arquivo Alto': 'crime',
   // (O Mirante dos Pesos, s11, é respiro: sem título, como A Casa das Máquinas. O que se escreve a giz ali são os títulos das portas do salão,
   // vistos de cima, e a da s16 ainda sem nenhum, HISTORIA.md F2)
-  // (a sugestão da ficha, docs/cap2/puzzles.md «Os títulos dos autos»: NOME, o que a sala obriga a escrever; lê-se desde o Museu da s9. Bate
-  // com o apelido dela, a casa que falta. O narrador decide; força 0 na escada E2)
+  // (bate: ela nomeou a casa que falta; os autos, o que vai nela. O que a sala obriga a escrever, e lê-se desde o rótulo do Museu, s9. É o fio
+  // do nome do capítulo (o Museu, a p25 da s13, a p26). PEGAR e PEDRA, as alternativas, só repetiriam a frase da estela. Narrador, 30/11.
+  // Força 0 na escada E2: fala do que se escreve, não de quem escreve)
   'A Lacuna': 'nome',
+  // (a sugestão da ficha, docs/cap2/puzzles.md «Os títulos dos autos»: JULGAR, o que a sala escreve no chão; lê-se pelo relevo da parede do fundo.
+  // O narrador decide; força 0 na escada E2)
+  'A Lousa de Giz': 'julgar',
 };

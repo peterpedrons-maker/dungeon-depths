@@ -62,6 +62,7 @@ import { buildC2Elevador } from './rooms/c2elevador';
 import { buildC2Arquivo } from './rooms/c2arquivo';
 import { buildC2Mirante } from './rooms/c2mirante';
 import { buildC2Lacuna } from './rooms/c2lacuna';
+import { buildC2LousaGiz } from './rooms/c2lousagiz';
 import { buildC2Descida } from './rooms/c2descida';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
@@ -150,6 +151,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2Arquivo] : []), // NÍVEL 6. O ARQUIVO ALTO (Fogo + Peso + giz): a torção da Balança Acesa; entra-se pela porta alta da Biblioteca (DESIGN.md §136)
     ...(CAP2 ? [buildC2Mirante] : []), // RESPIRO 2 do capítulo 2 (sem trava). O MIRANTE DOS PESOS: a galeria sobre o salão de pesos, o mural da PENA, a folha p24, a constelação C8 (DESIGN.md §137)
     ...(CAP2 ? [buildC2Lacuna] : []), // NÍVEL 7. A LACUNA (Fogo + Peso + giz): o giz escreve o NOME nas casas da ordem, o fogo a acende e queima a corda; o nome não é o peso (DESIGN.md §139)
+    ...(CAP2 ? [buildC2LousaGiz] : []), // NÍVEL 7. A LOUSA DE GIZ (Fogo + Peso + giz): pedras, o dado e o giz escrevem JULGAR; o centro começa afundado e só sobe pelo IGUAL da roda (DESIGN.md §140)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.
@@ -586,10 +588,14 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   fadeQuad.visible = false;
   camera.add(fadeQuad);
   // Luz presa à câmera, na cor da face escolhida: tinge de leve o que está perto.
-  const accentLight = new THREE.PointLight(0x5be7ff, 5, 0, 2);
-  accentLight.position.set(0.35, -0.3, -0.6);
+  // (DESIGN.md §139.1) junto do olho, um palmo à direita e abaixo (era 60 cm à frente: a menos de 1 m de uma parede ela ficava a 40 cm da pedra e
+  // vencia as tochas, a pedra clara virava laranja de chapa); um pouco mais forte para o tingido a 3 m continuar quase o mesmo, e mais fraca de
+  // perto (`accentNear`, pela distância do que está na mira)
+  const accentLight = new THREE.PointLight(0x5be7ff, 6, 0, 2);
+  accentLight.position.set(0.15, -0.12, -0.12);
   camera.add(accentLight);
   let accentK = 1; // (o quanto dela: baixa com o giz na mão, DESIGN.md §138)
+  let accentNear = 1; // (de perto ela baixa: a menos de 1,3 m do que está na mira, pelo quadrado da distância, até 35%)
   let fogColor = FOG;
 
   // ── o dado ──────────────────────────────────────────────────────────────
@@ -3658,6 +3664,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let handX = 0.44;
   let dieBaseY = -0.2;
   let dieScaleBase = 0.17;
+  let dieLow = 0; // (0 a 1: o dado da mão baixando com o olhar para baixo, DESIGN.md §139.1)
   // vindos das CONFIGURAÇÕES (story/config.ts)
   let pixelSize: 'fino' | 'medio' | 'grosso' = 'medio';
   let fovH = 95;
@@ -5607,7 +5614,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // (DESIGN.md §138) com o GIZ na mão, a luz da face baixa a um quarto: de perto (menos de 1 m) ela vence as tochas e tingia de laranja a pedra
     // clara que se esfrega e se lê com o giz (a tábua do ensino da s10, a lisa); o dado foi para a outra mão, a cor da face não é a ferramenta
     accentK += ((tool === 'chalk' ? 0.25 : 1) - accentK) * Math.min(1, dt * 6);
-    accentLight.intensity = 5 * accentK * lightScale(); // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
+    {
+      // (DESIGN.md §139.1) a distância do que está na mira (a mesma conta do fantasma do posicionar, até 3,2 m; sem mira, longe)
+      const dA = aimCache ? aimCache.p.distanceTo(camera.position) : 9;
+      const want = Math.max(0.35, Math.min(1, (dA / 1.3) ** 2));
+      accentNear += (want - accentNear) * Math.min(1, dt * 5);
+    }
+    accentLight.intensity = 6 * accentK * accentNear * lightScale(); // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
     shapeLight();
     landKick = Math.max(0, landKick - dt * 4);
     // o tremor do chão (ctx.shake): uns milímetros de câmera e um quase nada de giro, que somem no fim; "reduzir movimento" não treme
@@ -5969,9 +5982,16 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     if (cn > 0.01 && (cineDroop > 0.01 || cineWig > 0.01)) dieHolder.quaternion.premultiply(tmpQ.setFromEuler(wobbleEuler.set(0.42 * cineDroop * cn, 0, Math.sin(t * 15) * 0.2 * cineWig * cn)));
     const du = ease(dieU);
     dieGroup.scale.setScalar(dieScaleBase * (1 + handPop * 0.3) * (1 - 0.38 * du) * lo.scale * (1 + 0.75 * cn));
+    {
+      // (DESIGN.md §139.1) olhando para baixo mais de 20°, o dado da mão baixa, no máximo um terço da altura dele (a 45° ou mais): no celular ele
+      // cobria o que se olha embaixo (o canto do 8 da s6, o prato visto do parapeito). Só no jogo: nas cenas, no título e no carregamento, não
+      const pd = -pitch;
+      const want = mode === 'play' && !lookLocked() ? Math.max(0, Math.min(1, (pd - 0.349) / (0.785 - 0.349))) : 0;
+      dieLow += (want * want * (3 - 2 * want) - dieLow) * Math.min(1, hdt * 6);
+    }
     dieGroup.position.set(
       ((handX + (-handX - handX) * du) + lo.dx + Math.sin(t * 71) * 0.011 * quizShake * (calmFx ? 0.25 : 1)) * (1 - cn), // na cena: exatamente no centro da tela
-      (dieBaseY + Math.sin(t * 1.6) * 0.012 + (moving ? Math.sin(bob + 1) * 0.012 : 0) + Math.sin(Math.PI * du) * 0.05 + lo.dy + Math.sin(t * 93) * 0.008 * quizShake * (calmFx ? 0.25 : 1)) * (1 - cn) + (cineHop * 0.11 - cineDroop * 0.05) * cn,
+      (dieBaseY - (dieLow * dieGroup.scale.y) / 3 + Math.sin(t * 1.6) * 0.012 + (moving ? Math.sin(bob + 1) * 0.012 : 0) + Math.sin(Math.PI * du) * 0.05 + lo.dy + Math.sin(t * 93) * 0.008 * quizShake * (calmFx ? 0.25 : 1)) * (1 - cn) + (cineHop * 0.11 - cineDroop * 0.05) * cn,
       -1,
     );
     if (mode === 'title' || titleTr) titlePose(hdt, lo);

@@ -472,7 +472,7 @@ folhas muda.
 
   | | pt | en | es |
   |---|---|---|---|
-  | o giz (desorienta) | O de capuz me deu um giz. Escrevi o meu nome na parede. / No outro dia, só o nome tinha sumido. | The hooded one gave me a chalk. I wrote my name on the wall. / The next day, only the name was gone. | El de capucha me dio una tiza. Escribí mi nombre en la pared. / Al otro día, solo el nombre había desaparecido. |
+  | o giz (desorienta; p25, s13, A Lousa de Giz) | O de capuz me deu um giz. Escrevi o meu nome na parede. / No outro dia, só o nome tinha sumido. | The hooded one gave me a chalk. I wrote my name on the wall. / The next day, only the name was gone. | El de capucha me dio una tiza. Escribí mi nombre en la pared. / Al otro día, solo el nombre ya no estaba. |
   | a chave (recompensa do Museu) | O museu pesa as coisas com o nome delas. Deu igual em todas. / Menos na chave. A chave está comigo. | The museum weighs things with their names. All came out equal. / Except the key. The key is with me. | El museo pesa las cosas con su nombre. Dio igual en todas. / Menos la llave. La llave la tengo yo. |
 - **Gemas 3, furos 4** (a face 4).
 

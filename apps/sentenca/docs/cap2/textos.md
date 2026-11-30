@@ -31,7 +31,7 @@ gemas) é o `enigmista` **[enigmista]**.
 | p22 | s9, térreo: a recompensa do Museu que pesa nomes | segredo | **1** | 10 / 11 / 9 |
 | p23 | s10, o Arquivo alto: na vaga vazia de uma estante (no jogo) | segredo | 0 | 9 / 11 / 8 |
 | p24 | s11, respiro 2, o mirante sobre o salão de pesos | **caminho** | 0 | 9 / 10 / 9 |
-| p25 | s12 a s14 (já com giz), um segredo de giz | segredo | 0 (desorienta) | 8 / 8 / 10 |
+| p25 | **s13**, A Lousa de Giz: um segredo de giz (decidido 30/11, abaixo) | segredo | 0 (desorienta) | 8 / 8 / 9 |
 | p26 | s15 ou s16 | segredo | **1** | 7 / 7 / 7 |
 | p27 | s17, perto do altar | segredo | 0 | 7 / 8 / 7 |
 
@@ -112,14 +112,25 @@ gemas) é o `enigmista` **[enigmista]**.
   },
   {
     id: 'p25',
-    where: 'cap. 2, s12 a s14 (depois de o jogador ganhar o giz): um segredo de giz [enigmista]',
+    where: 'A Lousa de Giz (cap. 2, s13; ficha 3.5): na parede da entrada, por dentro, ao lado do batente, a frase pequena «PEGAR PEDRA ▢ CONFIRMADO» com a casa manchada de giz velho apagado e, ao lado, o nicho com grade, a pedra sozinha com nome e a folha',
     // (A FOLHA DO GIZ, de F2. Desorienta (força 0): "o de capuz" é o 5º Escrivão, que deu o giz a ela; o jogador acabou de ganhar o dele das
-    // mãos de outro, e lê um Escrivão só, antigo. O nome que some: o VOCÊ não leva nomes, B6. Tem de vir DEPOIS da cena do giz)
-    body: [
-      T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me a chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
-      T('No outro dia, só o nome tinha sumido.', 'The next day, only the name was gone.', 'Al otro día, solo el nombre había desaparecido.'),
-    ],
+    // mãos de outro, e lê um Escrivão só, antigo. O nome que some: o VOCÊ não leva nomes, B6. Tem de vir DEPOIS da cena do giz.
+    // NA s13, NÃO NA s12 (narrador, 30/11): a Lacuna é onde a Casa apaga o giz que não nomeia uma coisa só; a folha vem na sala seguinte, com o
+    // pó ainda fresco, e a casa manchada do segredo é o nome dela, que a Casa não achou em pedra nenhuma. Na s14 não: o Móbile ensina o número
+    // ANTES da coisa (quantidade), e uma pedra com nome na mesma sala turvaria a armadilha dele. O fio do nome fica espaçado: p22 (s9), p25 (s13),
+    // p26 (s16). "ya no estaba" no espanhol: mais falado que "había desaparecido", e cabe em 9 linhas. Medida: 8 / 8 / 9 linhas)
+    body: CAP2
+      ? [
+          T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me a chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
+          T('No outro dia, só o nome tinha sumido.', 'The next day, only the name was gone.', 'Al otro día, solo el nombre ya no estaba.'),
+        ]
+      : [],
   },
+  // (PRONTA PARA LIGAR: entra em herpages.ts DEPOIS da p24, quando a s13 existir e o segredo der a folha. [enigmista] o segredo de 3.5 vai para a
+  // s13 como está, com um nome que nenhuma outra pedra da s13 tenha talhado (se a s13 não tiver pedras com nome, UM, o da ficha). [cenógrafo] o
+  // lugar: a parede oeste (a da entrada), por dentro, de um lado do batente, na altura dos olhos, a mais de 3 m da grade de placas e do outro lado
+  // da sala do mural de JULGAR (ao lado da porta leste); vê-se ao se virar para voltar, como os títulos dos autos. A mancha da casa é giz velho
+  // esfregado, um borrão sem glifo legível: nada a ler ali. Sem pensamento ao achar a folha além do de sempre)
   {
     id: 'p26',
     where: 'cap. 2, s15 ou s16: um segredo',
@@ -275,6 +286,24 @@ giz, na tábua mais velha nem na ala escura.
 
 **Força:** 0. As tábuas com CONFIRMADO são da Casa e dos condenados antigos; não falam do Escrivão. (As que terminam em pergunta, força 3,
 ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
+
+### A Lacuna (s12; no jogo, `rooms/c2lacuna.ts`, narrador 30/11)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | A Lacuna | The Gap | El Hueco |
+| legenda | Os ganchos esperam. | The hooks are waiting. | Los ganchos esperan. |
+| título dos autos | NOME (`nome`; bate) | | |
+| erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
+
+- A legenda era «Falta o nome.», que entregava a virada (GRANDE não serve, é preciso o nome). Agora diz o que se vê de cima: o pórtico e os ganchos
+  parados sobre as pedras, à espera de uma ordem. "La Laguna" lia lagoa numa sala úmida.
+- **Sem pensamento.** O giz que some num pó e os ganchos que estremecem mostram o boato; uma frase ali descreveria a tela. Sem legenda nova no boato
+  (não é erro: não há escuro).
+- **As frases ficam** (os glifos são do enigmista): «PEGAR PEDRA [PEQUENO] CONFIRMADO» (4 símbolos; PEGAR é a desconhecida, ensinada pela própria
+  demonstração) e «PEGAR PEDRA ▢ E PEDRA ▢ CONFIRMADO» (7, um acima do ~6, todas já lidas). O PEDRA repetido fica: cada casa é a sua pedra, a de
+  baixo é a demonstração mais «E PEDRA ▢», e sem ele «PEDRA TRÊS E CINCO» admitiria uma pedra só chamada TRÊS-E-CINCO. O número depois de PEDRA é
+  nome (LINGUA.md); a qualidade no lugar do nome nomeia quando há uma só (a regra nova anotada no LINGUA.md).
+- **A p25 vai para a s13** (A Lousa de Giz), na seção 1.
 
 ---
 

@@ -617,9 +617,23 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   chama dois). Sem a corda não dá: o Fogo entra duas vezes.
 - **Testar à força.** 168 combinações; cada erro ~25 s (reescrever, acender, queimar, pesar), escuro, as pedras voltam e o giz é apagado.
 - **Palavras.** PEGAR (cap. 1, o dado no Vestíbulo e a C-Bib), PEDRA (s5), E (s4, s7), os números e GRANDE/PEQUENO (cap. 1).
-- **Segredo:** a folha **p25** (3.5).
+- **Segredo:** ~~a folha **p25** (3.5)~~ foi para a s13.
 
 ### s13 · A Lousa de Giz · nível 7 · Fogo + Peso + giz · `verify_c2_lousa_giz.mjs`
+> **2ª rodada (enigmista, 30/11: no jogo, `rooms/c2lousagiz.ts`; DESIGN.md §140; PUZZLES.md, Sala 38).** A ficha abaixo virou a regra da C8
+> (s11, um segredo), que entrou antes no jogo com a mesma máquina: queimar duas barras, o dado embaixo da pedra que não é dele, o giz nas duas
+> linhas por cima das placas que ficam em cima. Para a s13 ser a versão do caminho, mais pesada e não repetida, a novidade é **tirar um ponto**:
+> - **o centro já começa afundado:** um GRANDE na placa 4, preso a uma corrente numa roda (a da s3) que desce até um cesto em cima da placa 3, com
+>   um PEQUENO dentro; em cima do cesto, uma PEQUENA numa corda. A cruz MAIS deixa de ser uma isca entre outras e vira o estado em que a sala
+>   começa (o ponto do meio já está lá);
+> - **a solução:** queimar a pequena de cima do cesto (2 = 2: IGUAL, nada mexe), o dado no cesto (desce, o centro sobe), recolher (IGUAL: o cesto
+>   fica embaixo, o 3 vira ponto, o centro fica em cima), queimar a barra 5-7, a cruz a giz, o dado na placa 1 embaixo da pedra que não é dele;
+> - **a s5 e a C8 dão o hábito que erra:** completar os quatro braços com o dado no 3, embaixo do cesto, escreve a cruz com o ponto do meio;
+> - a Casa só lê com o dado numa placa livre (a s5), e por isso o dado no cesto não é o último ponto (o verificador mostra que, sem essa regra,
+>   seriam duas respostas);
+> - **a entrada no alto:** o corredor 12→13 é plano e chega a +2 (a porta da Lacuna); a sala entra numa galeria e desce 4 m até o chão da grade
+>   (-2, o da planta). O teto da planta subiu de +2,5 para +5,5;
+> - **o relevo de JULGAR** (o achado) fica na parede do fundo, à esquerda da porta; o quadro, à direita; **a p25** (3.5) na galeria da entrada.
 - **A ideia.** A grade de placas da s5 de novo; agora as LINHAS: o giz risca no chão de uma placa a outra, e a Casa lê o risco como a canaleta
   queimada do Fio de Fogo (verbo = pontos e linhas; número = só pontos).
 - **O que se lê.** «ACENDER DOIS» e, sobre o arco, o glifo **JULGAR** (o poste e o travessão de uma balança: as linhas 1-7 e 3-5, o centro vazio).
@@ -832,13 +846,13 @@ longe da balança e dos braseiros; na s14, longe do móbile). Fora da conta: a s
 | **p21** | s7, num canto (no jogo: o canto da entrada à direita, parede leste; `verify_c2_balanca_acesa.mjs`, PUZZLES.md Sala 32) | 1 | duas placas lado a lado embaixo de um nicho fechado; numa delas, um **dado de pedra**, frio, sem rosto, afundando-a; a outra vazia. O dado de Peso na placa vazia, **do lado do de pedra**: o nicho abre (as duas placas juntas). As duas são as únicas placas da sala e ficam num canto longe da balança **[cenógrafo]**, para ninguém confundir. «Pus o meu do lado. Ficou quieto muito tempo.» Ensina, de graça, que duas placas juntas pedem dois pesos (semente para o Eco do cap. 3). |
 | **p22** | s9, o Museu | 1 | 3.4. |
 | **p23** | s10, a vaga vazia de uma estante | 1 | uma ala do Arquivo escura demais para ver, com um **soquete frio** na ponta da estante (a gramática do cap. 1: soquete frio = acendível, a Casa não anuncia). Aceso, a ala clareia e mostra a única vaga vazia entre as tábuas, com a folha nela. |
-| **p25** | s12, num canto | 1 (depois de resolver a sala) | uma frase talhada pequena, «PEGAR PEDRA ▢ CONFIRMADO», com a casa lisa manchada de um giz velho apagado (o nome que sumiu). Num nicho com grade, uma pedra pequena sozinha, com UM talhado, sobre uma placa. Escrever UM (ou PEQUENO: é a única) e acender: a Casa ergue a pedra, a placa sobe e a grade abre. |
+| **p25** | **s13** (no jogo: a galeria da entrada, parede oeste, à esquerda do batente; decidido pelo narrador, `textos.md` §1; PUZZLES.md Sala 38; `verify_c2_lousa_giz.mjs`) | 1 | uma frase talhada pequena, «PEGAR PEDRA ▢ CONFIRMADO», com a casa lisa manchada de um giz velho apagado (o nome que sumiu). Num pedestal, uma pedra pequena sozinha, com UM talhado (nenhuma outra pedra da s13 tem nome), sobre uma plaquinha, e o nicho da folha ao lado. Escrever UM (ou PEQUENO: é a única da frase) e acender: a Casa ergue a pedra, a plaquinha sobe e o nicho abre. |
 | **p26** | s16, perto da entrada | 2 (errar de propósito, O Escuro do cap. 1) | no escuro de uma punição, a **cal** no chão contorna uma laje que parece chão: é uma placa. O dado de Peso nela: ela afunda e um nicho abre na parede ao lado. Longe da borda do Escrivão (3.1), para a folha de força 1 não ficar ao lado dele. |
 | **p27** | s17, num desvio antes da grade que dá para a s18 | 1 a 2 | uma tábua lisa com soquete frio; esfregada com o giz, mostra «ABRIR PEDRA CONFIRMADO» (a lição da Antecâmara Fria: a moldura mostra a frase, a Casa obedece); acesa com o Fogo, a pedra do nicho corre. Ao lado, talhada, a tábua «CONDENADO CRIME ?» (como a da Ala das Pedras): «Nem a pedra sabe. Ela também pergunta.» |
 
 ### 3.6 As respostas às pendências do narrador (`textos.md`)
 1. **O lugar dos segredos e das gemas:** 3.1 e 3.5. Mudanças nas sugestões dele: p19 na s3 (ele sugeriu s2 ou s3); p21 na s7 (ele sugeriu s5 a s8);
-   p25 na s12; p26 na s16; p27 na s17. As gemas: C7 (s4), C8 (s11), a borda do Escrivão (s15).
+   p25 na s13 (era a s12; o narrador decidiu, 30/11); p26 na s16; p27 na s17. As gemas: C7 (s4), C8 (s11), a borda do Escrivão (s15).
 2. **O jogador em cima de uma placa não a afunda:** confirmado e virou regra do capítulo (1.4, item 1). Hoje já é assim no código (`onPlate` em
    `fire.ts` só olha o dado); `verify_c2_placa.mjs` prova a regra. A p19 vale.
 3. **A frase do Museu:** «NOME IGUAL COISA CONFIRMADO», no lintel; NOME e COISA rotulados nos dois pratos de cada pedestal (3.4).

@@ -205,7 +205,14 @@ put(R2(111, 'Mirante dos Pesos', 'O Mirante dos Pesos', None, None, None, 5.05, 
 S[112] = {'n': 'A Lacuna', 'x0': -6.5, 'x1': 6.5, 'z0': -18.0, 'z1': 2.0, 'door': -18.0, 'ent': 2, 'exit': [0, -18, 0, -1], 'entry': [0, 2, 0, -1], 'y': 2.0, 'h': 9.5}
 LACUNA = Room(112, 'N', 43.5, -6.0)
 put(R2(112, 'A Lacuna', 'A Lacuna', None, None, None, 2.0, 11.5, 7.3, 2.0, room=LACUNA))
-put(mk(113, 'Lousa de Giz', 'A Lousa de Giz', (56.0, -44.0, 80.0, -30.0), 'W', -36.0, 'E', 'E', -36.0, 'E', -2.0, 2.5, -2.0, -2.0))
+# (a s13 já existe no jogo: rooms/c2lousagiz.ts; DESIGN.md §140. A caixa é a da estimativa, 24 × 14 m (56–80 × -44–-30), girada para o LESTE com a
+# origem em (58, -36): entra-se pela parede oeste em z -36 e sai-se pela parede leste em z -36, as duas no meio de x local 0. O chão da grade fica a
+# -2, como a planta pedia; a ENTRADA, não: o corredor 12→13 é plano e chega na altura da porta da Lacuna (+2, `level_out(112)`), então a sala
+# entra numa galeria a +2 e desce 4 m dentro dela, pela escada da parede sul (a espiral, como na s12). Por isso o teto subiu de +2,5 para +5,5
+# (7,5 m acima da grade; não há nada em cima, conferido no `--checar`). Sem furo)
+S[113] = {'n': 'A Lousa de Giz', 'x0': -8.0, 'x1': 6.0, 'z0': -22.0, 'z1': 2.0, 'door': -22.0, 'ent': 2, 'exit': [0, -22, 0, -1], 'entry': [0, 2, 0, -1], 'y': -2.0, 'h': 7.5}
+LOUSAG = Room(113, 'E', 58.0, -36.0)
+put(R2(113, 'Lousa de Giz', 'A Lousa de Giz', None, None, None, -2.0, 5.5, 2.0, -2.0, room=LOUSAG))
 put(mk(114, 'O Móbile', 'O Móbile', (82.0, -33.0, 98.0, -15.0), 'N', 90.0, 'S', 'S', 90.0, 'S', -6.0, -1.0, -6.0, -6.0, hole=(84.0, -28.0)))
 put(mk(115, 'Balança que Fala', 'A Balança que Fala', (82.0, -10.0, 98.0, 2.0), 'N', 90.0, 'S', 'S', 90.0, 'S', -9.0, -1.0, -6.0, -8.0))
 put(mk(116, 'O Fio Pesado', 'O Fio Pesado', (58.0, 2.5, 78.0, 13.5), 'E', 8.0, 'W', 'W', 8.0, 'W', -8.0, -3.5, -8.0, -8.0))
@@ -459,7 +466,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo

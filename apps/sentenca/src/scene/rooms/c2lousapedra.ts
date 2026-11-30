@@ -845,7 +845,7 @@ const turned = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: numb
   return m;
 };
 // as partes de uma peça que anda, juntadas numa malha por material dentro do grupo dela (um desenho por material; o mesmo do Contrapeso)
-class Parts {
+export class Parts {
   private by = new Map<THREE.Material, THREE.BufferGeometry[]>();
   add(m: THREE.Mesh) {
     m.updateMatrix();
@@ -903,7 +903,7 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
 // PEDRA nas faces, uma pedra cúbica lia como um DADO mostrando três, numa sala em que os pontos são números: o nome fica no pedestal da amostra).
 // Só o grão miúdo, uns poros e a quina um tom abaixo (sem ela, duas faces da mesma cor viravam uma mancha no pixel). 32 px por face de 44 cm.
 let paleM: THREE.MeshLambertMaterial | null = null;
-function paleStone() {
+export function paleStone() {
   if (paleM) return paleM;
   const r = rngOf(5303);
   const N = 32;
@@ -922,17 +922,17 @@ function paleStone() {
 }
 // o FERRO LISO da barra e do olhal: claro e azulado, sem a textura do ferro velho (o mesmo do ferrolho da balança, §127.1)
 let barM: THREE.MeshLambertMaterial | null = null;
-const barIron = () => (barM ??= lambert(null, 0x6e7b8e));
-const ropeMat0 = (() => {
+export const barIron = () => (barM ??= lambert(null, 0x6e7b8e));
+export const ropeMat0 = (() => {
   let m: THREE.MeshLambertMaterial | null = null;
   return () => (m ??= lambert(null, 0x8a7550));
 })();
 let holeM: THREE.MeshBasicMaterial | null = null;
-const holeMat = () => (holeM ??= new THREE.MeshBasicMaterial({ color: 0x030303 }));
+export const holeMat = () => (holeM ??= new THREE.MeshBasicMaterial({ color: 0x030303 }));
 // A ARDÓSIA do quadro: escura, verde-azulada, em lâminas (as linhas finas na horizontal, falhadas) e o grão; sem risco nenhum (risco é giz, e o
 // giz não é daqui). 48 px por metro, repetida.
 let slateM: THREE.MeshLambertMaterial | null = null;
-function slateMat() {
+export function slateMat() {
   if (slateM) return slateM;
   const r = rngOf(7717);
   const N = 64;
@@ -957,7 +957,7 @@ function slateMat() {
 // a FULIGEM no teto em volta do furo de cada corda: uma mancha macia e irregular (o pontilhado do pós-processo faz a borda), mais densa no meio
 // e mais rala para fora; transparente, nunca preta (preta e recortada, ela lia como um buraco no teto)
 let sootM: THREE.MeshBasicMaterial | null = null;
-function sootMat() {
+export function sootMat() {
   if (sootM) return sootM;
   const r = rngOf(919);
   const N = 32;

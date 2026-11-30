@@ -48,6 +48,9 @@ EM VEZ DE + duas coisas. Marca MEMÓRIA para o passado, PERGUNTA para perguntas,
 e não lançado.
 **O número antes da coisa é quantidade** (ACENDER TRÊS BRASEIRO, UM BOATO); **sozinho ou depois da coisa, é nome** (BRASEIRO UM; UM E
 GRANDE; UM DEPOIS QUATRO). Apresentado na Balança Acesa (cap. 2, s7), num par mínimo com a frase da porta; a s12 o firma (narrador, 30/11).
+**Uma qualidade no lugar do nome também nomeia** («PEGAR PEDRA PEQUENO»: a pequena; como GRANDE sozinho no cap. 1, «GRANDE DEPOIS TRÊS»), mas só
+quando há uma só: com duas, a Casa não sabe qual. Descrevendo, a qualidade vem antes da coisa («ACENDER DOIS PEQUENO BRASEIRO»). É a lição da
+Lacuna (cap. 2, s12; narrador, 30/11).
 
 ## Frases e pontuação (proposta; **[DECIDIR]**)
 - **Mesma ordem para todo tipo de frase.** O que muda o "tom" é a **marca final**, não a ordem das palavras. Assim o jogador

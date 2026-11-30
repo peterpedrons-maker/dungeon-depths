@@ -132,6 +132,8 @@ trechos da parede leste.
   jogador já esteve, pouco antes de as balanças do capítulo 2 ficarem sérias.
 - **A Lousa de Giz (13) fica bem em cima da Lousa de Pedra (5), com a mesma grade 3×3.** A Lousa de Giz pede as LINHAS; a de baixo, só os
   pontos. Uma grade no chão faria a de cima mostrar a de baixo.
+  **No jogo (30/11, DESIGN.md §140):** a grade fica a -2, como aqui; a entrada fica a +2 (o corredor do motor é plano e vem da porta da
+  Lacuna), numa galeria de onde se desce 4 m dentro da sala; o teto subiu de +2,5 para +5,5. A grade no chão para a s5 não foi feita (12 m abaixo).
 - **A 15 fica em cima da 6.** A borda alta do Escrivão (a gema da s15) dá para o salão.
 
 **Um poço que liga dois andares**

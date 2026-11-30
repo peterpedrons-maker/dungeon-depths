@@ -51,8 +51,11 @@ const CAP2 = [
   // escrito (efeito); os números talhados nas pedras (rótulo); IGUAL na cartela. (A corda da pequena da direita não tem mais frase: «ACENDER UM»
   // saiu, ela leria «acender o UM» e há uma pedra chamada UM)
   { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('demo', 'pegar', 'pequeno'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'e', 'conf')], exige: ['pegar', 'pedra', 'e', 'conf', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'igual'] },
-  // s13: o mural da balança com o dado no prato e o glifo JULGAR (o poste e o travessão): o achado de JULGAR (textos.md §4 o punha na s18)
-  { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('frase', 'acender', 'n2')], exige: ['acender', 'n2'] },
+  // s13 (no jogo: rooms/c2lousagiz.ts, DESIGN.md §140): o relevo de JULGAR na parede do fundo (a balança cujo poste e travessão são o glifo; o
+  // achado da palavra; textos.md §4 o punha na s18, que fica como reforço); o modelo JULGAR no quadro é COPIADO (um desenho, como o FAZER da s6:
+  // não se exige o sentido); «ACENDER DOIS» no quadro, os soquetes acendem a cada corda; o IGUAL da roda acende quando ela segura (efeito). A p25
+  // (opcional): «PEGAR PEDRA ▢ CONFIRMADO» e a pedra com UM talhado (rótulo)
+  { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('efeito', 'igual'), ...m('rotulo', 'n1'), ...m('frase', 'acender', 'n2', 'pegar', 'pedra', 'conf')], exige: ['acender', 'n2'] },
   // s14: a demonstração «COLOCAR UM PEQUENO CONFIRMADO» com brasa no soquete, sobre um prato vazio (cai um pequeno: COLOCAR e a quantidade)
   { sala: 's14 O Móbile', mostra: [...m('demo', 'colocar', 'n1', 'pequeno'), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'todos', 'conf')], exige: ['colocar', 'pequeno', 'n1', 'n2', 'n3', 'igual', 'todos', 'conf'] },
   { sala: 's15 A Balança que Fala', mostra: [...m('pergunta', 'pena'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'acender', 'n2', 'grande', 'pequeno', 'e', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n2', 'n3', 'grande', 'pequeno', 'e', 'conf', ...NUM(1, 4)] },
