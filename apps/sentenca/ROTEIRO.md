@@ -1,0 +1,74 @@
+# ROTEIRO de «Sentença»: onde estamos e o que vem
+
+Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
+(mapa abaixo); aqui fica só o estado e o próximo passo.
+
+Última atualização: 30/11.
+
+## O jogo em três linhas
+Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
+aprende a lê-la; o dado na mão é o companheiro (o Boato) e cada face é uma mecânica. Sem combate; mundo ligado, estilo Metroidvania.
+Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termina num altar com uma linha da acusação.
+
+## Os capítulos
+| cap. | face | o que o dado faz | salas | estado |
+|---|---|---|---|---|
+| 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado** |
+| 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **em construção**, só com `?cap2=1` (abaixo) |
+| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11) | 17 | por fazer: **a planta primeiro** |
+| 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | por fazer |
+| 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
+| 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
+| 7 | o veredito | a descida, o Juiz, a parede lisa; três finais e o secreto «LANÇAR CASA» | 3 | por fazer |
+
+Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): `HISTORIA.md` parte F0. A acusação: `HISTORIA.md` parte C.
+
+## Capítulo 2 agora (Peso · «PENA IGUAL CRIME BOATO»)
+16 salas de puzzle + 2 respiros. Ferramentas: só Peso nas 3 primeiras (ensinar), Peso + Fogo nas 5 seguintes, Peso + Fogo + giz da s10 em diante.
+
+| sala | nome | estado |
+|---|---|---|
+| s1–s3 | A Placa · Os Quatro Pratos · O Contrapeso | prontas |
+| s4 | A Casa das Máquinas (respiro 1, C7, folha p20) | pronta |
+| s5–s9 | A Lousa de Pedra · As Gangorras · A Balança Acesa · As Pontes Levadiças · A Gaiola | prontas |
+| — | a cena do giz (2º andar da Biblioteca) | pronta |
+| s10 | O Arquivo Alto | pronta |
+| s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
+| s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
+| s15 | A Balança que Fala (3ª gema) | **em construção** (enigmista) |
+| s16 | O Fio Pesado | por fazer |
+| s17 | O Ensaio | por fazer |
+| s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
+| — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
+
+Cada sala: enigmista (puzzle + verificador) → cenógrafo (arte) → narrador (textos), um commit por etapa. Fichas: `docs/cap2/puzzles.md`.
+**Cuidado com a repetição (pedido do Pedro, 30/11):** um tipo de puzzle pode voltar, mas sempre mais complexo. As balanças e os cestos voltam
+muito neste capítulo; o enigmista mantém a tabela «o que cada sala traz de novo» em `docs/cap2/puzzles.md` e a escada dos cestos (s15, s17,
+s18).
+
+## Próximos passos (em ordem)
+1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
+2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
+3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
+4. Arrumação do código (aos poucos, sem parar as salas): dividir `src/scene/scene.ts` (6,7 mil linhas); mover as salas fora do jogo para
+   `src/scene/rooms/reserva/`.
+
+## Ideias e pendências guardadas (não esquecer, não agora)
+- O giz no chão de longe vira pontinhos: garantir no mínimo 1 pixel de tela no traço (proposta do cenógrafo, `DESIGN.md` §141.1).
+- Build da armação do dado; ranking por número de arremessos; minimapa com anotações persistentes (`CLAUDE.md`, «ficam para depois»).
+- Os segredos opcionais estilo Metroidvania que precisam de faces futuras (a gema escondida da sala 4 do cap. 1 espera o Eco).
+- Apagar as linhas «TESTE» no Supabase do Pedro (quando ele quiser).
+
+## Onde está cada coisa
+| assunto | documento |
+|---|---|
+| o estado e o próximo passo | **este arquivo** |
+| a história inteira (a bíblia, aprovada) | `HISTORIA.md` |
+| a língua e a gramática | `LINGUA.md`; as 174 palavras em `tools/lexicon.mjs` → `docs/lingua/LEXICON.md` |
+| a direção de arte | `DIRECAO_DE_ARTE.md` |
+| a solução de cada puzzle | `PUZZLES.md` (provada em `tools/verify_*.mjs`) |
+| o projeto do capítulo 2 | `docs/cap2/` (planta, puzzles, textos, arte, som, a passagem) |
+| as decisões e o porquê (o diário do projeto) | `DESIGN.md`; o índice «como é hoje» fica no começo dele |
+| as regras de trabalho (planta antes, 3 idiomas, enigmista, decisões de detalhe) | `CLAUDE.md` da raiz |
+| a interface de lançamento | `INTERFACE.md` |
+| as propostas antigas da sessão de puzzles (histórico) | `PUZZLES_PROPOSTAS.md` |

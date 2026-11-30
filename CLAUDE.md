@@ -140,6 +140,11 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   Publicado em `/sentenca/` (https://peterpedrons-maker.github.io/dungeon-depths/sentenca/; a pasta se chamava `masmorra-do-dado` até a troca de nome, `DESIGN.md` §89). Colado numa conversa, o link vira um **cartão** com a imagem da tela inicial (`public/og.jpg`, Open Graph no `index.html`, `DESIGN.md` §103). **Estatísticas** sem conta para o jogador (`src/story/stats.ts`, `DESIGN.md` §107): o GoatCounter do Pedro (https://sentenca.goatcounter.com, sem cookies) recebe as visitas e os momentos `novo-jogo`, `continuou`, `sala-NN` (a 1ª chegada em cada sala, o funil), `fim-capitulo-1` e o idioma; só no jogo publicado, nunca em testes; `?stats=0` desliga no aparelho. **Quem jogou e até onde** (`DESIGN.md` §108): uma linha por aparelho no Supabase do Pedro (`src/story/players.ts`, tabela e regras em `tools/supabase/jogadores.sql`: o jogo só grava pela função `registrar`, ler só o administrador), com a sala mais longe, o tempo jogado, gemas e se terminou; a **tela de administrador** é `?admin=1` (`src/ui/Admin.tsx`: login do Pedro, resumo, a barra de cada sala e a tabela dos aparelhos). **Três idiomas** (português, inglês e espanhol; escolha na 1ª tela e em Configurações → Idioma; `src/i18n.ts`, `DESIGN.md` §98; ver a convenção abaixo). É um PWA instalável (manifest + service worker em
   `public/`, funciona offline depois da primeira visita; a instalação fica com o navegador).
 
+## Onde estamos (sentenca)
+
+**O estado do projeto, o plano dos capítulos e os próximos passos ficam em `apps/sentenca/ROTEIRO.md`** (uma página; atualizar a cada commit
+de sala ou decisão). O `DESIGN.md` é o diário do projeto: comece pelo índice «como é hoje» no começo dele.
+
 ## REGRA ACIMA DAS OUTRAS (sentenca): o MAPA vem antes de qualquer sala
 
 Pedido do Pedro: **em todo capítulo novo, a primeira coisa a fazer, antes de gerar qualquer sala, é a PLANTA (o mapa)**. O mapa faz parte da lore
