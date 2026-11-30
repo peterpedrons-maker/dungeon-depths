@@ -10,16 +10,23 @@
 // escuro a Casa repõe tudo (os braseiros apagam, as calhas voltam ao começo com óleo novo, o dado volta à mão).
 // Solução (o verificador prova): virar a 0–4 (o dado na ponta do 0), a 2–4 (na ponta do 2) e a 5–8 (na ponta do 8), recolhendo cada vez; a
 // 1–2 fica; acender o 8: o fogo desce pela que pende até o centro e o centro o manda ao 0 e ao 2.
-// (A ARTE fina é do cenógrafo: aqui é o funcional legível. O mirante na frente da grade é a sacada do Fio em pequeno, para ler a rede de cima.)
+// A ARTE (cenógrafo, DESIGN.md §131.1). O LUGAR: a casa do óleo, onde a Casa reparte o óleo dos seus fogos pelo peso. O chão do Fio de Fogo
+// virou uma laje de pedra SECA e clara no meio do chão molhado (perto do fogo a pedra seca, peso.ts), e nela a rede: as canaletas talhadas e as
+// cinco calhas (escuras, de borda clara, com o óleo na ponta baixa: pesoGangorra.ts). No teto, a VERGA do capítulo: vigas retas de pedra nas
+// mísulas, e entre elas, em cima da grade, as nervuras que desenham as nove casas (a mesma grade, de cabeça para baixo, como na Lousa de Pedra),
+// com a fuligem velha em cima de cada braseiro. O teto subiu para 5 m só na imagem: o dado continua batendo no de sempre (`REDE.sala.TETO`).
+// O CAMINHO DO OLHO: da entrada, a escada do mirante; de cima do parapeito, a laje clara com as calhas; no fundo, FAZER sobre o arco.
+// O mirante na frente da grade é a sacada do Fio em pequeno, para ler a rede de cima.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, perMeter, pesoMats, seep, tideLine, wetPatch } from '../peso';
+import { Batch, corbel, perMeter, pesoMats, seep, stoneBeam, tideLine, wetPatch } from '../peso';
 import { makeBrazier, type Brazier } from '../brazier';
 import { edgeKey, FireGrid, makeFloorChannel, makeLivePanel, type GridEdge } from '../firegrid';
 import { makeGangorra, type Gangorra } from '../pesoGangorra';
 import { shotGate, stairs, stairsX } from './shell';
+import { traces } from './dress';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -30,6 +37,7 @@ import { T } from '../../i18n';
 // prettier-ignore
 const REDE = {"sala":{"RX":6,"Z1":2,"Z0":-20,"TETO":4.4},"passo":2.8,"zc":-12.6,"fixas":[[3,0],[6,3],[6,7],[7,4],[1,0]],"gang":[{"e":[0,4],"t":"IGUAL","baixa":4},{"e":[2,4],"t":"IGUAL","baixa":4},{"e":[4,8],"t":"PENDE","baixa":4},{"e":[1,2],"t":"IGUAL","baixa":2},{"e":[5,8],"t":"IGUAL","baixa":5}],"calha":{"folga":0.62,"largura":0.46,"eixo":0.34,"ponta":0.12,"morto":0.25},"mirante":{"x":2.2,"z0":-7.0,"z1":-4.6,"y":1.2,"escada":2.4,"lado":2.0,"parapeito":0.8},"parede":{"modelo":[0,3.35,0.95],"copia":[-2.3,3.35,0.8],"frase":[-2.55,2.3,0.3],"soquete":[-1.65,2.3]},"alvo":"fazer","n":1,"corre":0.8,"vira":0.5,"oleo":0.9}; // fim da REDE
 const SOLUCAO = { baixa: [0, 2, 4, 2, 8], fogo: 8 }; // (a ponta baixa de cada gangorra e a ignição; só para o `skip` e os testes)
+const RV = 5.0; // (a arte) o teto que se vê: as vigas ficam entre o teto do dado (REDE.sala.TETO) e ele
 const GRIP = 1.2; // m/s: abaixo disto, o dado em cima de uma calha para (a pedra áspera; ver `clampDie`)
 
 export function buildC2Gangorras(ctx: Ctx): Room {
@@ -55,13 +63,15 @@ export function buildC2Gangorras(ctx: Ctx): Room {
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
   kit.add(floorPlane(-RX, RX, Z0, Z1, 0, M.floor, 2 * ST));
+  // (a arte) o teto que se VÊ sobe para RV: as vigas ficam entre RH e RV, acima de onde o dado chega (ele bate no teto invisível de sempre, RH)
   const ceilM = perMeter(M.ceil);
   ceilM.side = THREE.DoubleSide;
-  kit.group.add(ceilingWithHoles(-RX, RX, Z0, Z1, RH, [], ceilM, 0.5));
-  wallBox(-RX - TW, Z0, -RX, Z1, RH);
-  wallBox(RX, Z0, RX + TW, Z1, RH);
+  kit.group.add(ceilingWithHoles(-RX, RX, Z0, Z1, RV, [], ceilM, 0.5));
+  wallBox(-RX - TW, Z0, -RX, Z1, RV);
+  wallBox(RX, Z0, RX + TW, Z1, RV);
   const entrance = buildEntrance(kit, { x0: -RX, x1: RX, z: Z1, h: RH, wallMat: M.wall, uvScale: ST, thick: TW });
   const door = buildDoor(kit, { x0: -RX, x1: RX, z0: Z0, h: RH, lamps: 2, connected: true, wallMat: M.wall, uvScale: ST, thick: TW });
+  for (const zc of [Z1 + TW / 2, Z0 - TW / 2]) B.stone(2 * (RX + TW), RV - RH, TW, M.wall, 0, (RH + RV) / 2, zc); // (o pano de parede acima das duas portas, até o teto novo)
 
   // ══ O MIRANTE (a sacada do Fio em pequeno): sobe-se de frente, desce-se pelos lados; o parapeito dá para a grade ══
   const frontY = (z: number) => (MI.y * (MI.z1 + MI.escada - z)) / MI.escada;
@@ -76,8 +86,18 @@ export function buildC2Gangorras(ctx: Ctx): Room {
     B.stone(2 * MI.x, MI.y, MI.z1 - MI.z0, M.dressed, 0, MI.y / 2, (MI.z0 + MI.z1) / 2);
     boxes.push({ min: V(-MI.x, 0, MI.z0), max: V(MI.x, MI.y, MI.z1) });
     rects.push([-MI.x, MI.z0, MI.x, MI.z1, MI.y]);
+    // (os 48 degraus das três escadas vão para o lote da sala: um desenho por material; continuam superfície, a mira e o giz pousam neles)
+    const n0 = kit.group.children.length;
     boxes.push(...stairs(kit, { x0: -MI.x, x1: MI.x, zLow: MI.z1 + MI.escada, zHigh: MI.z1, yHigh: MI.y, n: 8 }));
     for (const sx of [-1, 1]) boxes.push(...stairsX(kit, { z0: MI.z0, z1: MI.z1, xLow: sx * (MI.x + MI.lado), xHigh: sx * MI.x, yHigh: MI.y, n: 8 }));
+    for (const o of kit.group.children.slice(n0)) {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || Array.isArray(m.material)) continue;
+      kit.group.remove(m);
+      const si = kit.surfaces.indexOf(m);
+      if (si >= 0) kit.surfaces.splice(si, 1);
+      B.add(m);
+    }
     // o parapeito da frente (para a grade), com capa de pedra lavrada
     const pz = MI.z0 + 0.11;
     B.stone(2 * MI.x, MI.parapeito, 0.22, M.wall, 0, MI.y + MI.parapeito / 2, pz);
@@ -100,6 +120,24 @@ export function buildC2Gangorras(ctx: Ctx): Room {
     }
   }
 
+  // ══ A LAJE SECA (o chão do Fio): a pedra clara e seca da grade, no meio do chão molhado, com a guia de pedra lavrada em volta ══
+  // (perto do fogo a pedra SECA; e as canaletas e as calhas escuras, que se perdiam no chão molhado, leem contra ela: é ela que mostra a rede)
+  {
+    const g0 = REDE.zc - 1.5 * P - 0.1;
+    const g1 = REDE.zc + 1.5 * P + 0.1;
+    const gx = 1.5 * P + 0.1;
+    const dryM = new THREE.MeshLambertMaterial({ map: M.floorT.map, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    dryM.color.setScalar(1.6);
+    kit.add(floorPlane(-gx, gx, g0, g1, 0.002, dryM, 2 * ST));
+    const kerbM = new THREE.MeshLambertMaterial({ color: 0x6e6a64, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const KW = 0.2;
+    for (const [x0, x1, z0, z1] of [[-gx - KW, gx + KW, g0 - KW, g0], [-gx - KW, gx + KW, g1, g1 + KW], [-gx - KW, -gx, g0, g1], [gx, gx + KW, g0, g1]]) {
+      const k = floorPlane(x0, x1, z0, z1, 0.003, kerbM, 1);
+      k.userData.merge = true;
+      kit.add(k);
+    }
+  }
+
   // ══ OS NOVE BRASEIROS E AS CANALETAS FIXAS ══
   const braz: Brazier[] = [];
   for (let i = 0; i < 9; i++) {
@@ -112,9 +150,13 @@ export function buildC2Gangorras(ctx: Ctx): Room {
 
   // ══ AS CINCO GANGORRAS ══
   const C = REDE.calha;
+  const BG = new Batch(); // (a estrutura parada das cinco: um desenho por material)
   const gangs: Gangorra[] = REDE.gang.map((s, k) =>
-    makeGangorra(kit, ctx, M, { a: cell(s.e[0]), b: cell(s.e[1]), ia: s.e[0], ib: s.e[1], tipo: s.t as 'IGUAL' | 'PENDE', baixa: s.baixa, ...C, vira: REDE.vira, oleo: REDE.oleo, seed: 610 + k * 2 }),
+    makeGangorra(kit, ctx, M, { a: cell(s.e[0]), b: cell(s.e[1]), ia: s.e[0], ib: s.e[1], tipo: s.t as 'IGUAL' | 'PENDE', baixa: s.baixa, ...C, vira: REDE.vira, oleo: REDE.oleo, seed: 610 + k * 2, statics: BG }),
   );
+  // (o pé, as bochechas, o eixo e os batentes ficam dentro dos `rects` de cada calha e embaixo do chão do dado dela, `top`: fora da colisão,
+  // como eram antes no grupo da gangorra, §124)
+  for (const m of BG.flush(kit, false)) m.userData.noCollide = true;
   edges.push(...gangs.map((gg) => gg.edge));
   const touches = (gg: Gangorra, i: number) => gg.o.ia === i || gg.o.ib === i;
   // quando um braseiro pega: as calhas encostadas nele que não vão levar o fogo (descem PARA ele, ou não estão assentadas) se gastam ali
@@ -167,6 +209,45 @@ export function buildC2Gangorras(ctx: Ctx): Room {
       kit.soot(sx * RX, 2.5, z, -sx, 0, 0.6, Math.min(0.9, RH - 2.55));
     }
   }
+  // ══ A VERGA E O TETO (o capítulo do Peso: viga reta, mísula, laje) ══
+  // vigas de pedra lavrada de parede a parede, a cada 2,8 m (o passo da grade), com o fundo a 5 cm acima do teto do dado; a do fundo rente à
+  // parede da porta, por cima do FAZER; a do meio da grade rachou e levou o estribo. Em cima da grade, entre as vigas, as nervuras desenham as
+  // nove casas. As mísulas descem abaixo do teto do dado: têm caixa.
+  const BEAM_Y = RH + 0.05;
+  const beamsZ = [Z0 + 0.3, -16.8, -14.0, -11.2, -8.4, -5.6, -2.8];
+  beamsZ.forEach((zb) => {
+    stoneBeam(kit, B, M, [-RX, zb], [RX, zb], BEAM_Y, { h: RV - BEAM_Y, w: 0.5, cracks: zb === -14.0 ? [0.62] : [] });
+    for (const sx of [-1, 1]) {
+      corbel(B, M, sx * RX, BEAM_Y, zb, -sx, 0, 0.6);
+      for (const [d, y0, y1, w] of [[0.5, -0.2, 0, 0.6], [0.32, -0.38, -0.2, 0.44], [0.16, -0.54, -0.38, 0.28]] as const) {
+        const xa = sx * RX;
+        const xb = sx * (RX - d);
+        boxes.push({ min: V(Math.min(xa, xb), BEAM_Y + y0, zb - w / 2), max: V(Math.max(xa, xb), BEAM_Y + y1, zb + w / 2) });
+      }
+    }
+  });
+  for (let b = 0; b < 3; b++) {
+    const za = -16.8 + b * 2.8 + 0.25;
+    const zb = za + 2.8 - 0.5;
+    for (const x of [-1.5 * P, -0.5 * P, 0.5 * P, 1.5 * P]) B.stone(0.18, 0.16, zb - za, M.dressed, x, RV - 0.08, (za + zb) / 2);
+  }
+  // a fuligem velha no teto, em cima de cada braseiro (a fumaça sobe e assenta ali: quem acendeu antes)
+  for (let i = 0; i < 9; i++) {
+    const [x, z] = cell(i);
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), ceilSoot());
+    sm.position.set(x, RV - 0.004, z);
+    sm.rotation.set(Math.PI / 2, 0, i * 1.3);
+    sm.renderOrder = 2;
+    sm.userData.merge = true;
+    kit.group.add(sm);
+  }
+
+  // ══ QUEM PASSOU E O ÓLEO DA CASA (no canto da entrada, longe da grade) ══
+  // dois barris de óleo no canto da direita (é daqui que a Casa enche as calhas) e, no da esquerda, a vela e a contagem de alguém
+  kit.barrel(5.3, 1.35);
+  kit.barrel(5.38, 0.66);
+  traces(kit, 1, -5.35, 1.3, { x: -RX, z: 1.0, nx: 1, nz: 0 }, 6);
+
   // ══ O DESGASTE (a água do capítulo) ══
   tideLine(kit, -RX, Z1, -RX, Z0, 0, 1, 0, 0.6);
   tideLine(kit, RX, Z1, RX, Z0, 0, -1, 0, 0.5);
@@ -295,6 +376,7 @@ export function buildC2Gangorras(ctx: Ctx): Room {
       bowl: (i: number) => braz[i].bowl.toArray(),
       aim: (k: number, side: number) => gangs[k].aimPoint(side).toArray(),
       REDE,
+      group: kit.group, // (testes: contar os desenhos da sala)
     };
 
   return {
@@ -395,4 +477,32 @@ export function buildC2Gangorras(ctx: Ctx): Room {
     isSolved: () => solved,
     dispose() {},
   };
+}
+
+// a FULIGEM do teto em cima dos braseiros: uma mancha macia e irregular, mais densa no meio, transparente (preta e recortada leria como um furo)
+let sootM: THREE.MeshBasicMaterial | null = null;
+function ceilSoot() {
+  if (sootM) return sootM;
+  const N = 32;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(N, N);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const u = (x + 0.5) / N - 0.5;
+      const v = (y + 0.5) / N - 0.5;
+      const a = Math.atan2(v, u);
+      const edge = 0.5 * (1 + 0.16 * Math.sin(a * 3 + 1.3) + 0.1 * Math.sin(a * 5 + 4.1) + 0.06 * Math.sin(a * 9 + 2.2));
+      const k = Math.max(0, Math.min(1, (1 - Math.hypot(u, v) / edge) * 1.3));
+      const o = (y * N + x) * 4;
+      img.data[o] = 12;
+      img.data[o + 1] = 10;
+      img.data[o + 2] = 9;
+      img.data[o + 3] = Math.round(k * k * 0.6 * 255);
+    }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return (sootM = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
 }

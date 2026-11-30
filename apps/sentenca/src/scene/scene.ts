@@ -56,6 +56,7 @@ import { buildC2Contrapeso } from './rooms/c2contrapeso';
 import { buildC2Maquinas } from './rooms/c2maquinas';
 import { buildC2LousaPedra } from './rooms/c2lousapedra';
 import { buildC2Gangorras } from './rooms/c2gangorras';
+import { buildC2BalancaAcesa } from './rooms/c2balancaacesa';
 import { buildC2Descida } from './rooms/c2descida';
 import { buildLab } from './rooms/lab';
 import { buildVitrine } from './rooms/vitrine';
@@ -138,6 +139,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2Maquinas] : []), // RESPIRO 1 do capítulo 2 (sem trava). A CASA DAS MÁQUINAS: a grande descida (7,6 m), o relevo do E, a folha p20, a constelação C7 (DESIGN.md §129)
     ...(CAP2 ? [buildC2LousaPedra] : []), // NÍVEL 4. A LOUSA DE PEDRA (Fogo + Peso): o fogo derruba as pedras nas placas, o dado de Peso é o último ponto (DESIGN.md §130)
     ...(CAP2 ? [buildC2Gangorras] : []), // NÍVEL 5. AS GANGORRAS (Fogo + Peso): o chão do Fio com calhas que viram; o peso decide para onde o fogo corre (DESIGN.md §131)
+    ...(CAP2 ? [buildC2BalancaAcesa] : []), // NÍVEL 5. A BALANÇA ACESA (Fogo + Peso): o que se acende cai no prato; a balança, os boatos e a lei (DESIGN.md §132)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.

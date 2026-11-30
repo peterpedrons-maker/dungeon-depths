@@ -30,8 +30,9 @@ const CAP2 = [
   // s6 (3ª rodada, no jogo: rooms/c2gangorras.ts): IGUAL nas bochechas do eixo, que acende enquanto a calha segura sozinha (rótulo e efeito); FAZER
   // é o modelo a copiar (um desenho, como no Fio: não se exige o sentido); «ACENDER UM» na porta, UM acende com a ignição
   { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n1'), ...m('figura', 'fazer'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
-  // s7 (2ª rodada, A Balança Acesa): o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois caíram acesos): efeito de E
-  // e da lei; o GRANDE tem o glifo no aro (rótulo); IGUAL no fiel, MAIS e MENOS nos pratos quando a balança pende
+  // s7 (3ª rodada, no jogo: rooms/c2balancaacesa.ts): o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois caíram
+  // acesos): efeito de E e da lei; o nome no corpo de cada braseiro (rótulo; o GRANDE com o glifo); IGUAL na cartela, MAIS e MENOS nos aventais
+  // quando a balança pende; «ACENDER BRASEIRO UM» (o nome depois da coisa) ao lado de «ACENDER TRÊS BRASEIRO» (a quantidade antes)
   { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual', 'mais', 'menos'), ...m('rotulo', 'grande', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'brasa', 'conf', 'boato', 'n1', 'igual', 'verdade')], exige: ['acender', 'n3', 'brasa', 'conf', 'boato', 'grande', 'e', 'n1', 'n4', 'igual', 'verdade'] },
   { sala: 's8 As Pontes Levadiças', mostra: [...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
   // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos

@@ -3815,3 +3815,142 @@ própria: sobrava 4 a 5 cm).
   - o subtítulo provisório «O peso decide para onde o fogo corre.» (nos três idiomas);
   - o título dos autos;
   - a legenda do erro, que hoje é a da Lousa («A Casa não aceitou / Não era isso.»), e a de «Leve demais / Só o dado pesado vira a calha.».
+
+### 131.1 As Gangorras: a arte e a leitura (cenógrafo)
+
+Só a aparência, a leitura e o desenho por quadro. Não mudaram: a REDE (posições, passo, calhas, inclinação, `folga`, `largura`, `eixo`, `ponta`,
+`morto`), o mirante, a parede da porta, as escritas, os tempos, o `top`, os `rects`, o `aimPoint`, a pedra áspera (`clampDie`, `GRIP`) nem as
+regras de `pesoGangorra.ts`. Depois da mudança, `verify_c2_gangorras` e os outros verificadores passaram; a sala foi resolvida no navegador no PC
+e no celular deitado, e os erros «fogo no centro» e «só as do desenho» também foram conferidos, com o escuro repondo as calhas. `verify_colisao
+--sala 31` deu zero buracos, também com `--resolvidas`.
+
+**O lugar.** É a casa do óleo, onde a Casa reparte o óleo dos fogos pelo peso.
+- **A laje seca:** o chão do Fio de Fogo virou uma laje de pedra seca e mais clara (o mesmo lajeado, fosco e 1,6 vez mais claro), com uma guia
+  de pedra lavrada em volta, no meio do chão molhado. Perto do fogo a pedra é seca (`peso.ts`). É ela que faz a rede ler: as canaletas e as calhas
+  escuras se perdiam no chão molhado, sobretudo no celular.
+- **A verga do capítulo:** sete vigas retas de pedra lavrada em mísulas, uma a cada 2,8 m (o passo da grade), e a última rente à parede da porta,
+  por cima do FAZER. A viga do meio da grade rachou e levou o estribo. Entre as vigas, em cima da grade, as nervuras desenham as nove casas, como na
+  Lousa de Pedra. Em cima de cada braseiro, no teto, há a fuligem velha de quem acendeu antes.
+- **O teto que se vê subiu para 5 m** (`RV`): as vigas ficam entre 4,45 e 5 m. O dado continua batendo no teto de sempre (4,4 m), como nas
+  abóbadas do capítulo 1, então nenhum arremesso muda. As mísulas descem até 3,9 m e têm caixa.
+- **Quem passou:** dois barris de óleo no canto da entrada, à direita (é daí que a Casa enche as calhas). À esquerda, a vela e a contagem
+  riscada de alguém (`traces`). Os dois cantos ficam longe da grade.
+
+**A calha** (`pesoGangorra.ts`, vale também para a s16), no vocabulário das bandejas da balança (§127.1): o que se move é escuro com a borda
+clara, e o que pesa é a pedra aferida.
+- **O corpo** é de pedra escura. **As duas bordas** são de pedra aferida: de longe, duas linhas claras que mostram a inclinação.
+- **O sulco** é de pedra limpa, num cinza médio (o óleo escorreu dali), com chevrons talhados escuros e grossos, de borda a borda, a cada 40 cm,
+  apontando para a ponta baixa. É o contrário da canaleta fixa, que é escura e está sempre com óleo.
+- O cinza é médio de propósito: claro, ele ficava laranja ao lado de um braseiro aceso, e a calha que não queimou parecia queimada.
+- **O óleo** enche a ponta baixa até a borda e passa por cima das bordas claras. É preto, liso e brilha com a luz, com um reflexo frio (um fio
+  laranja no óleo lia como brasa, a marca de «acendível»).
+- **De longe, a calha é uma barra clara com uma ponta preta.** Quando ela vira, a mancha preta escorre para a outra ponta em 0,9 s.
+- **A queima** corre na altura das bordas, por cima do óleo: do chão, um sulco no fundo da calha não se via.
+- **A estrutura parada:** o pé de pedra lavrada, as bochechas com capa, o eixo com as porcas e os batentes com a chapa de ferro batida. Tudo
+  escuro e no lote da sala (`GangorraOpts.statics`), marcado fora da colisão como antes: está dentro dos `rects` da calha e embaixo do `top` dela.
+  A face de fora das bochechas fica livre para o IGUAL.
+- **Embaixo de cada calha,** a mancha do óleo que pingou das duas pontas (a calha virou muitas vezes). As cinco manchas são um desenho só.
+- **A pedra da que pende** é um PEQUENO de pedra aferida, lisa e clara, de 30 × 26 × 30 cm. Fica numa sapata de ferro chumbada no fundo da calha,
+  com as orelhas sobre as bordas e sem cinta na face (a cinta de antes fazia duas pedrinhas). É a peça mais clara da grade: do mirante, ela se vê
+  junto do braseiro do meio.
+
+**A poça que queima («o fogo parou aqui»):**
+- o clarão é baixo e largo (um fogo de poça, que não se confunde com a chama alta do braseiro ao lado), com a luz da calha piscando na ponta;
+- a poça vira carvão (preto com cinza clara);
+- na borda de cima da poça, a do eixo, fica uma linha de brasa por 6 s, apagando devagar e tremendo, com a fumaça subindo dali;
+- o resto da calha fica limpo, porque o fogo não subiu. Escurecer o sulco inteiro dizia o contrário: foi testado e saiu.
+- No erro «fogo no centro», a que pende mostra, ao lado das duas calhas queimadas em laranja, uma barra limpa com a ponta do 4 em carvão, junto
+  da pedra.
+
+**O desenho por quadro:**
+- Os 48 degraus das três escadas do mirante foram para o lote da sala. Continuam superfície: a mira e o giz pousam neles.
+- A estrutura parada das cinco calhas também foi para o lote. Cada calha anda com quatro desenhos (corpo, bordas, sulco, óleo); a que pende,
+  com mais dois (a pedra e o ferro).
+- Os objetos de desenho da sala caíram de 264 para 203, mesmo com as vigas, a laje, as manchas e os barris.
+- O número por quadro varia muito com a sala vizinha à vista pela porta (a s7 entrou agora), por isso a comparação é a dos objetos da sala.
+
+**O que não deu, e fica para decidir:**
+- **No celular, do meio do mirante, o dado da mão ainda cobre o canto do 8** e a ponta baixa da que pende. A sala não resolve isso:
+  - olhando para o 8, ele fica no meio da tela, livre;
+  - de 1,6 m à direita do meio do mirante, olhando quase reto, o 8 ainda fica embaixo do dado;
+  - as saídas são do motor (o dado da mão baixar quando o olhar desce mais de uns 20°) ou da planta do mirante (passar o mirante 1,4 m para a
+    direita). O mirante está na REDE e o verificador mede a vista dele: não foi mexido.
+
+## 132. A sala 7 do capítulo 2: A Balança Acesa, o que se acende pesa (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2balancaacesa.ts`; a balança em `src/scene/pesoRoberval.ts`; ficha s7 da 3ª rodada em `docs/cap2/puzzles.md`;
+nível 5; `tools/verify_c2_balanca_acesa.mjs`; a solução no `PUZZLES.md`, Sala 32). A 1ª sala em que o Fogo escolhe os pesos e o Peso fecha a
+conta: o que se acende cai no prato, e a balança, as frases e a lei se resolvem juntas.
+- **Onde fica:** na planta aprovada, S[107] em `planta_cap2.py`, girada para o sul (`Room(107, 'S', 88, -3)`), a -14, o canto sudeste do salão de
+  pesos. Entra-se pela parede norte, em x 88, vindo da porta da s6 por um corredor em Z de 12 m; sai-se pela parede sul, em x 88, para a s8. A
+  caixa é a da estimativa (16 × 16 m, teto a 4,4 m). **O furo da face 4** fica em (84, 4) no plano, o local (4, -7): à direita de quem entra, no
+  meio da sala, com a poça e o chão molhado embaixo (`narrowHole`, `Room.skyHoles`). No mundo, `__mdd.skyHoles()` dá (74,55; -105,95), que é
+  (84, 4) no plano; `--checar` não acusa nada e o quadrado continua exato (lados 32,000 m, ângulos 90,000°).
+- **A geometria, os braseiros e as frases** ficam num bloco `const SALA = {...}; // fim da SALA` no topo da sala, em JSON puro, que o
+  verificador LÊ do arquivo.
+
+**A 3ª rodada da ficha (o que não cabia no motor):**
+- **A balança do capítulo (`makeScale`) não recebe o que cai de cima.** Os pratos dela pendem de quatro varas que se juntam 72 cm acima, sob a
+  ponta do travessão: um braseiro que caísse ali passaria pelo cabide. E as massas dela são as pedras presas no prato, fixas desde a montagem. A
+  regra é a mesma (o mais pesado desce, IGUAL volta ao meio, ferrolho, MAIS e MENOS no avental, IGUAL na cartela), mas a sala pede a **balança de
+  pratos por cima** (Roberval): os travessões embaixo, as bacias sempre na horizontal e nada por cima delas. Fica num módulo meu
+  (`pesoRoberval.ts`, `makeRoberval`), sem tocar em `makeScale`; a sala diz o que está em cada prato (`load`) e o dado de Peso pesa 2 sozinho.
+- **«ACENDER UM» era ambíguo.** Na s5 e na s6 (e no Fio, no cap. 1) «ACENDER N» é a quantidade. Lido assim («um braseiro aceso»), o boato é
+  sempre falso e a sala aceitava três conjuntos. O boato virou «**ACENDER BRASEIRO UM**»: o número depois da coisa é nome, e a porta, na mesma
+  sala, diz «ACENDER TRÊS BRASEIRO», com o número antes, a quantidade (um par mínimo). **[narrador]** confere a forma.
+- **A conta da porta tem dente.** «ACENDER TRÊS BRASEIRO» ganhou três soquetes, como a Lousa de Pedra: a 3ª ignição esfria os outros. Sem a conta,
+  a balança e a lei deixariam quatro conjuntos.
+- **O que se lê de onde.** O número numa plaqueta quadrada lia como a face de um dado (a lição da pedra da s5); o número agora são os pontos
+  talhados no corpo da cesta, com cal. As cestas cresceram (pequena 34 cm, a GRANDE 56 cm) e as bacias também (raio 84 cm).
+- **A chama na areia abaixa.** Acesa e pendurada, a chama é a de um braseiro; caída, ela abaixa (a areia abafa a cesta): alta, a do GRANDE tapava
+  justo «TRÊS E GRANDE» na moldura durante a conta.
+- **A mira de Fogo escolhe o braseiro mais perto da mira**, não o mais perto do olho: com a folga do raio, a mira no CINCO pegava o GRANDE.
+
+**A balança** (`makeRoberval`): plinto e poste de pedra; a cartela com «IGUAL CONFIRMADO» no alto do poste (é o fiel: IGUAL acende com as bacias
+paradas no meio, CONFIRMADO só quando a Casa aceita); dois travessões (um par de barras de ferro na frente e atrás do poste) e as colunas que sobem
+até o pé de cada bacia; as bacias de ferro com areia (a mira do posicionar pousa nela; o dado encaixa na metade da frente, `sockets`); o avental
+com MAIS e MENOS anda com a bacia; batentes de pedra embaixo das colunas (curso de 15 cm); o ferrolho corre para a esquerda no julgamento. Durante
+o julgamento o dado fica congelado na conta (`dieFrozen`): o veredito é o que a Casa pesou no pouso.
+
+**Os braseiros pendurados:** cestas de ferro com brasas, a travessa e a corda que desce do teto até a boca; o nome (os pontos, ou o glifo GRANDE)
+talhado no corpo, de frente para a moldura; a luz de cada um anda com ele. O dado de Fogo a menos de r + 15 cm da cesta a acende (só a mirada,
+quando a mira estava nela); a corda escurece e solta 0,8 s depois de o dado voltar à mão; a queda com g 14; na areia, `weightDown`, e ela
+acompanha a bacia.
+
+**O julgamento** (fases `livre`, `pesa`, `conta`, `certo`, `erro`): três caídos e o dado de Peso parado numa bacia por 0,6 s → o ferrolho corre
+(`pesa`, ~1,4 s até assentar) → pendeu: MAIS e MENOS, «A Casa não aceitou», 2,4 s, o escuro → no meio: IGUAL acende, os boatos verdadeiros acendem
+um a cada 0,75 s (`conta`) → um só: CONFIRMADO, a lei, a frase da porta e as lâmpadas da porta; senão o UM da lei pulsa, o erro, o escuro. No
+escuro a Casa repõe tudo (`resetAll`) e o dado volta à mão.
+
+**O lugar de leitura** (2 m na frente da balança): de lá se leem os seis nomes (8,6 px no celular no mais longe), a moldura inteira (9,9 px), o
+Fogo alcança os seis braseiros (2,9 m na horizontal; o limite é 3,4) e o posicionar alcança as duas bacias (1,8 m). A linha do olho até a moldura
+passa por cima da cartela e das chamas baixas na areia (6 cm de folga) e por baixo dos braseiros pendurados (8 cm). Quem não passa entre a
+balança e a moldura: um bloco só.
+
+**A prova** (`verify_c2_balanca_acesa.mjs`, OK): uma resposta entre 40; só a balança deixa seis (todos com o GRANDE e o dado na esquerda); sem a
+balança, nove; cada boato, a lei e a conta da porta são necessários; «boato é mentira» deixa dois, «boato é verdade» contradiz; o dado pesando 1
+ou 3, o GRANDE contando 1 e o número do aro como peso falham; **o E**: o relevo velho deixava duas leituras (os dois acesos; o mesmo estado), o
+refeito deixa uma; «mesmo estado» deixa dois (o certo e DOIS + CINCO + GRANDE), OU contradiz, «só um dos dois» erra à vista; o UM como quantidade
+deixa três (por isso «ACENDER BRASEIRO UM»); a geometria (as cestas cabem nas bacias com o dado na frente, alcance, leitura, o furo a 2,9 m ou
+mais de tudo o que é puzzle); o custo (ao acaso ~6 min; quem entende só a balança, 3,5 tentativas na média e a resposta é a última na ordem de
+quem testa sem ler; quem lê tudo, 1).
+
+**Conferida no jogo** (enigmista, 30/11, PC e celular): a solução mirando de verdade; TRÊS + CINCO + GRANDE com o dado na direita (pende: MAIS e
+MENOS); DOIS + CINCO + GRANDE (no meio, nenhum boato, o UM da lei pulsa); UM + QUATRO + GRANDE (no meio, acendem os dois boatos do UM); o escuro
+repondo os braseiros e o dado voltando à mão. `verify_colisao --sala 32` sem buracos, também resolvida (o passador do ferrolho ganhou caixa).
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira (hoje é o funcional legível, tema `umida`);
+  - a balança de pratos por cima: legível como balança de longe (hoje os travessões ficam baixos e escuros, e o curso de 15 cm se nota mais pelos
+    aventais); um fiel de verdade, se couber, sem tapar a cartela;
+  - as cestas: ler «braseiro» e não «panela»; a corda entrando na boca (é o que diz «aceso, cai»); o GRANDE visivelmente o dobro;
+  - a moldura: um divisor talhado entre as duas colunas de boatos (de longe, os dois boatos de uma linha quase se emendam);
+  - o furo e a poça à direita, longe da balança; a porta com a frase à direita do arco;
+  - a folha **p21** (segredo da ficha), num canto longe da balança, quando a página existir.
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'A Balança Acesa': T('A Balança Acesa', 'The Lit Scale', 'La Balanza Encendida')` em `roomnames.ts`);
+  - o subtítulo provisório «O que se acende, pesa.» (nos três idiomas);
+  - a forma dos boatos, em especial «ACENDER BRASEIRO UM» (o porquê acima) e se «a E b», sem verbo, lê como «os dois acesos»;
+  - o título dos autos;
+  - a legenda do erro (hoje a da Lousa) e a de «Leve demais / Só o dado pesado pesa no prato.».

@@ -675,6 +675,61 @@ descem num sentido só (os chevrons mostram). Cinco trechos são **gangorras**: 
   (fogo no centro com as três viradas: acende 0, 2, 4, falta o rabo, a cópia pisca, o escuro repõe as calhas e o dado volta à mão), «só as do
   desenho» (acende o 5), a que pende voltando quando o dado sai. `verify_colisao --sala 31` sem buracos, também resolvida.
 
+### Sala 32 (cap. 2, s7) — A Balança Acesa — NÍVEL 5 (Peso + Fogo; `tools/verify_c2_balanca_acesa.mjs`; `rooms/c2balancaacesa.ts`, `pesoRoberval.ts`)
+**O que se acende, pesa.** O canto sudeste do salão de pesos, no subsolo fundo (o furo da face 4 fica no meio da sala, à direita, longe da
+balança). No meio, à esquerda, uma **balança de pratos por cima**: dois travessões de ferro embaixo e, nas pontas, duas **bacias de ferro com
+areia** que sobem e descem sem inclinar; por cima delas não há nada. Ela está **travada** pelo ferrolho (a barra clara na frente do eixo).
+- **Os braseiros pendurados.** Sobre a bacia da **esquerda**, três braseirinhos de ferro: **UM, DOIS e TRÊS**. Sobre a da **direita**, **QUATRO**, o
+  **GRANDE** (o dobro dos outros, sem número: o glifo GRANDE no corpo) e **CINCO**. O número no corpo é o **nome**; o tamanho é o peso (PEQUENO 1,
+  GRANDE 2). Cada um pende de uma corda que desce do teto até a boca dele.
+- **Aceso, cai.** O dado de Fogo acende um braseiro; quando a cena do dado queimando termina e o dado volta à mão, o fogo come a corda e o
+  braseiro **cai na areia da bacia de baixo, ainda aceso** (a chama abaixa na areia).
+- **A porta (à direita do arco): «ACENDER TRÊS BRASEIRO»**, com três soquetes que acendem a cada ignição; a 3ª **esfria** os outros braseiros.
+  **Na cartela da balança: «IGUAL CONFIRMADO».**
+- **Na moldura atrás da balança:** a lei «**UM BOATO IGUAL VERDADE** CONFIRMADO» e quatro boatos: «**ACENDER BRASEIRO UM** BOATO» · «**UM E GRANDE**
+  BOATO» · «**TRÊS E QUATRO** BOATO» · «**TRÊS E GRANDE** BOATO». («a E b» = os dois acesos, o relevo da Casa das Máquinas.)
+- **O julgamento:** com os três caídos, o **dado de Peso** (2) parado numa bacia manda a Casa pesar: o ferrolho corre e a balança vai para o lado
+  mais pesado (o dado conta onde pousou).
+  - **Não ficou no meio:** MAIS acende no avental da bacia que desceu, MENOS na que subiu; «A Casa não aceitou» e o escuro.
+  - **Ficou no meio:** IGUAL acende e **a Casa conta**: os boatos verdadeiros para os três que caíram acendem um por um. Um só: CONFIRMADO acende,
+    a lei acende e a porta abre. Nenhum ou dois: o **UM da lei pulsa**, «A Casa não aceitou» e o escuro.
+  - No escuro (2,5 s) a Casa repõe: os braseiros voltam ao alto, apagados, nas cordas refeitas; a balança trava no meio; o dado volta à mão.
+
+**Solução, em passos:**
+1. Face de Fogo. **Acender o TRÊS** (o da direita na bacia da esquerda), **o CINCO** (o da direita na bacia da direita) **e o GRANDE**. Cada um
+   cai aceso na bacia de baixo.
+2. Face de Peso. **Pôr o dado na bacia da ESQUERDA** (posicionar, de pé na frente dela).
+3. A balança fica no meio (TRÊS + dado = 1 + 2; GRANDE + CINCO = 2 + 1), a Casa acende só «TRÊS E GRANDE», CONFIRMADO acende e a porta abre.
+
+- **Por que é dedução:**
+  - **A balança** (o Peso): três caem e o dado entra (2). O único jeito de ficar no meio é o GRANDE cair, mais um pequeno de cada lado, com o
+    dado na esquerda. Sobram seis.
+  - **O par** (como os dois boatos do Tribunal): com o GRANDE caído, «ACENDER BRASEIRO UM» e «UM E GRANDE» dizem a mesma coisa, e a lei (um só)
+    derruba as duas: o UM fica apagado.
+  - **«TRÊS E GRANDE»** passa a dizer só «o TRÊS caiu»: sem o TRÊS (o DOIS na esquerda) nenhum boato seria verdade; com o TRÊS ele é o verdadeiro,
+    e «TRÊS E QUATRO» tem de mentir: o CINCO. **É o peso que faz duas frases dizerem o mesmo.**
+- **As iscas fecham** (o verificador prova):
+  - só as frases, sem a balança: 9 conjuntos (e o lado do dado);
+  - «boato é mentira»: 2 (não decide); «boato é verdade»: contradição; sem «ACENDER TRÊS BRASEIRO»: 4;
+  - o dado pesando 1 ou 3, o GRANDE contando 1, o número do aro lido como peso: outras respostas ou nenhuma;
+  - **E lido como «mesmo estado»** (os dois acesos ou os dois apagados): passam o certo e DOIS + CINCO + GRANDE (não decide). O relevo da Casa das
+    Máquinas refeito (o par apagado/apagado sem E) já derruba essa leitura, e quem tentar DOIS + CINCO + GRANDE vê a Casa contar: nenhum boato
+    acende («TRÊS E QUATRO», com os dois apagados, não é verdade) e o UM da lei pulsa;
+  - E lido como OU: contradição; como «só um dos dois»: TRÊS + QUATRO + GRANDE, e o erro acende «TRÊS E QUATRO» e «TRÊS E GRANDE» (os dois
+    acesos);
+  - **o UM lido como quantidade** («um braseiro aceso», o hábito de «ACENDER UM» na Lousa de Pedra e nas Gangorras): por isso o boato diz
+    «ACENDER BRASEIRO UM» (o número depois da coisa é nome), ao lado de «ACENDER TRÊS BRASEIRO» na porta (o número antes é quantidade).
+- **Custo de chutar** (~18 s por tentativa: três ignições, o dado, a Casa pesando e contando, o escuro):
+  - ao acaso: 40 combinações (três de seis × o lado do dado), ~20 tentativas, ~6 min;
+  - quem entende só a balança e testa os seis que ficam no meio: 3,5 na média, 6 no pior caso (~2 min); na ordem de quem testa sem ler (UM, DOIS,
+    TRÊS, cada um com o QUATRO e depois com o CINCO), a resposta é a última;
+  - quem lê tudo: 1.
+- **Palavras:** ACENDER, TRÊS, BRASEIRO, UM, QUATRO, BOATO, VERDADE, CONFIRMADO (cap. 1); IGUAL, GRANDE (capítulos 1 e 2); E (o relevo da s4 e
+  o efeito aqui); MAIS e MENOS (efeito nos aventais).
+- **Conferida no jogo** (enigmista, 30/11, PC e celular, `?cap2=1`): a solução mirando de verdade (do lugar de leitura, a 2 m da balança, o Fogo
+  alcança os seis e o posicionar alcança as duas bacias), a balança pendendo (TRÊS + CINCO + GRANDE com o dado na direita), DOIS + CINCO + GRANDE
+  (o UM da lei pulsa) e UM + QUATRO + GRANDE (acendem os dois boatos do UM). `verify_colisao --sala 32` sem buracos, também resolvida.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

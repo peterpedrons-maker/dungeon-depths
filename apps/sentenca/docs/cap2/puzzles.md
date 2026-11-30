@@ -425,6 +425,19 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Cenógrafo.** Gangorra legível de longe: a calha inclinada, com a ponta baixa escura de óleo; a pedrinha presa da que pende bem visível.
 
 ### s7 · A Balança Acesa · nível 5 · Peso + Fogo · `verify_c2_balanca_acesa.mjs` (nova; substitui «A Placa que Julga»)
+> **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2balancaacesa.ts`, `pesoRoberval.ts`; DESIGN.md §132; PUZZLES.md, Sala 32).** O que a ficha da
+> 2ª rodada não aguentava no motor, e o que mudou (a lógica e a resposta são as mesmas):
+> - **A balança.** A de `makeScale` tem os pratos pendurados por varas que se juntam embaixo da ponta do travessão: o que cai de cima passaria
+>   pelo cabide; e as massas dela são fixas. A sala usa uma **balança de pratos por cima** (Roberval: travessões embaixo, bacias de areia sempre
+>   na horizontal, nada por cima), com a mesma regra, o ferrolho, MAIS e MENOS nos aventais e IGUAL na cartela.
+> - **«ACENDER UM» era ambíguo.** A s5, a s6 e o Fio usam «ACENDER N» como quantidade; lido assim, a sala aceitava três conjuntos. O boato virou
+>   **«ACENDER BRASEIRO UM»** (o número depois da coisa é nome), ao lado de «ACENDER TRÊS BRASEIRO» na porta (a quantidade antes). **[narrador]**
+> - **A porta conta de verdade:** três soquetes; a 3ª ignição esfria os outros (sem a conta, quatro conjuntos passavam).
+> - **O E:** o relevo refeito da s4 (o par apagado/apagado também sem E) derruba a leitura «mesmo estado», que deixava passar DOIS + CINCO +
+>   GRANDE; o erro também a derruba (nenhum boato acende).
+> - **A leitura:** o nome são os pontos talhados no corpo da cesta (uma plaqueta quadrada lia como face de dado); cestas e bacias maiores; a
+>   moldura atrás da balança, lida de 2 m na frente dela por cima da cartela e por baixo dos braseiros; a chama na areia abaixa (alta, tapava a
+>   moldura na conta). A ordem nas bacias: UM, DOIS, TRÊS à esquerda; QUATRO, GRANDE, CINCO à direita.
 - **Por que mudou.** Na Placa que Julga o Peso só apertava o «enviar» (o dado na placa): o Fogo fazia a dedução sozinho e o Peso era enfeite. Aqui o
   fogo escolhe os pesos e o peso fecha a conta, e a sala continua ensinando o E e a lei.
 - **A ideia.** Braseirinhos de ferro pendurados sobre os pratos de uma balança: aceso, o fogo come a corda e o braseiro **cai no prato**, ainda aceso.
@@ -432,8 +445,8 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **A forma.** Uma balança grande, travada por pinos de ferro, com bacias de areia nos pratos. Sobre o prato da esquerda, três braseirinhos PEQUENOS,
   UM, DOIS e TRÊS (o número no aro); sobre o da direita, dois pequenos, QUATRO e CINCO, e um GRANDE sem número (o aro só tem o glifo GRANDE). Cada um
   pendurado numa corda que passa pela boca dele, à vista até a viga.
-- **O que se lê.** A porta: «ACENDER TRÊS BRASEIRO» e, no fiel da balança, «IGUAL CONFIRMADO». Numa moldura ao lado: os boatos «ACENDER UM» · «UM E
-  GRANDE» · «TRÊS E QUATRO» · «TRÊS E GRANDE» e a lei «UM BOATO IGUAL VERDADE» (a da Lei Pequena).
+- **O que se lê.** A porta: «ACENDER TRÊS BRASEIRO» e, no fiel da balança, «IGUAL CONFIRMADO». Numa moldura ao lado: os boatos «ACENDER BRASEIRO UM»
+  (3ª rodada; era «ACENDER UM») · «UM E GRANDE» · «TRÊS E QUATRO» · «TRÊS E GRANDE» e a lei «UM BOATO IGUAL VERDADE» (a da Lei Pequena).
 - **Solução.** Acender **TRÊS, CINCO e o GRANDE** (caem nos pratos) e pôr o dado de Peso no prato da **ESQUERDA**: 1 + 2 = 1 + 2.
 - **Dedução.** (1) *A balança:* três caem e o dado (2) entra; o único jeito de ficar no meio é o GRANDE cair, mais um de cada lado, com o dado na
   esquerda (seis jeitos). (2) Com o GRANDE caído, «ACENDER UM» e «UM E GRANDE» dizem a mesma coisa (como os dois boatos do Tribunal): a lei (um só)
