@@ -3410,8 +3410,10 @@ Vestíbulo. Pedido do Pedro: no corredor comprido, coisas no meio, bem iluminado
   lado, do poço), a poeira fina dentro dele, a poça de luz com a sombra das barras, musgo e chão molhado onde a luz cai, e uma luz fria fraca
   (um emissor do pool). Não é redonda e não entra em `skyHoles`: não conta entre os 21 furos.
 - **O mini evento** (uma vez só, marco `corredor1` em `progress.ts`, salvo): 3 m antes da 2ª escora (dali a grade fica 6 m à frente, o gancho
-  logo adiante e o lampião de trás). Alguma coisa pesada é **arrastada lá em cima** (`heavyDrag`): a sombra dela atravessa as juntas da grade e o
-  facho, a poça e a luz fria somem e voltam; vem o **baque** (`liftStop`, com o grave do poço); o chão **treme** de leve por 1,15 s (`ctx.shake`,
+  logo adiante e o lampião de trás). **A Casa se acomoda lá em cima** (`houseSettle`: um estrondo surdo, abafado pelo chão do Vestíbulo, a pedra
+  rangendo devagar e o pedrisco caindo; os mesmos sons do fim do capítulo, menores). Ninguém arrasta nada: a 1ª versão tinha um arrasto com a
+  sombra de alguma coisa passando pela grade, e o Pedro perguntou «o que alguém estaria arrastando?»; sem resposta na história, saiu, e o evento
+  ficou sem texto. O pó que se solta entre as lajes faz o facho da grade tremer; o chão **treme** de leve por 1,15 s (`ctx.shake`,
   o passo a ~55%: ninguém para); o dado da mão estremece; o **pó cai** das juntas do teto à frente, do chapéu da escora e pela grade (um desenho
   só, só durante o evento; o da grade pega a luz fria); os lampiões **balançam** (a luz anda com a chama: a sombra mexe na parede) e os ganchos
   também, e tudo assenta em ~8 s. Sem texto. Fora do evento, os lampiões oscilam a chama e quase não balançam.

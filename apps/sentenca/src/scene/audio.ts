@@ -76,7 +76,8 @@ export type SfxName =
   | 'liftStart'
   | 'liftStop'
   | 'scaleSettle'
-  | 'heavyDrag';
+  | 'heavyDrag'
+  | 'houseSettle';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -951,7 +952,7 @@ export class Sfx {
     if (!this.ac || this.mode === 2) return;
     this.played++;
     const now = this.ac.currentTime;
-    if (name === 'door' || name === 'doorClose' || name === 'rise' || name === 'error' || name === 'dark' || name === 'gem' || name === 'gemBreak' || name === 'piece' || name === 'bridgeHold' || name === 'bridgeBreak' || name === 'weightDown' || name === 'weightUp' || name === 'liftStart' || name === 'liftStop' || name === 'heavyDrag') this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+    if (name === 'door' || name === 'doorClose' || name === 'rise' || name === 'error' || name === 'dark' || name === 'gem' || name === 'gemBreak' || name === 'piece' || name === 'bridgeHold' || name === 'bridgeBreak' || name === 'weightDown' || name === 'weightUp' || name === 'liftStart' || name === 'liftStop' || name === 'heavyDrag' || name === 'houseSettle') this.duckUntil = Math.max(this.duckUntil, now + 1.6);
     switch (name) {
       case 'throw':
         this.sample(pick(['throw1', 'throw2']), 0.9 * Math.min(1, 0.4 + v), rand(0.93, 1.07));
@@ -1178,6 +1179,15 @@ export class Sfx {
       // a pedra pesada arrastando, inteira (2,6 s); um trecho mais curto: `drag(s)`
       case 'heavyDrag':
         this.sample('heavy_drag', 0.95 * v, 1, 0, 0.4);
+        break;
+      // A CASA SE ACOMODA, lá em cima (o corredor de carga, DESIGN.md §126.1): ninguém arrasta nada; é a pedra da Casa assentando, como no fim
+      // do capítulo, só que menor e abafada pelo chão do Vestíbulo. Um estrondo grave e surdo, a pedra rangendo devagar, o pedrisco caindo
+      case 'houseSettle':
+        this.duckMusic(0.55, 2.4, 1.8);
+        this.sample('boom', 0.7 * v, 0.62, 0, 0.75, 0, 220, 0, 0, true);
+        this.sample('settle', 0.5 * v, 0.6, 0.25, 0.7, 0, 1400);
+        this.sample('step_rubble_l', 0.2 * v, 1.15, 1.0, 0.5, -0.3, 3000);
+        this.sample('step_rubble_r', 0.16 * v, 1.35, 1.25, 0.5, 0.3, 3000);
         break;
       // porta de pedra: a laje sobe arrastando e trava lá em cima (com pó caindo); a Casa aceita (violoncelo grave). Logo depois do
       // "resolvido", quem fala pela Casa é ele: a porta fica só com a pedra

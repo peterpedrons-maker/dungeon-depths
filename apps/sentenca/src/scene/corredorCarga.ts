@@ -7,8 +7,8 @@
 // carga, um contrapeso velho encostado e outro partido, as contagens e os desenhos a giz dos condenados. Debaixo do Vestíbulo o teto foi ESCORADO
 // (quadros de madeira) e pinga; mais adiante, uma GRADE no teto: um respiro que sobe até o chão do Vestíbulo, e a luz fria do poço dele entra
 // pelas juntas das lajes lá em cima (não há buraco no chão do Vestíbulo: a luz passa pelas frestas entre as pedras). Musgo embaixo, onde a luz cai.
-// O MINI EVENTO (uma vez, marco `corredor1`): debaixo do Vestíbulo, alguma coisa pesada é arrastada lá em cima (a sombra dela passa pelas juntas
-// da grade e o facho some e volta), um baque, o chão treme um pouco (o passo fica mais lento, sem parar o jogador), o pó cai das juntas do teto e
+// O MINI EVENTO (uma vez, marco `corredor1`): debaixo do Vestíbulo, a CASA SE ACOMODA (ninguém lá em cima: é a pedra dela assentando, como no
+// fim do capítulo, só que menor; pedido do Pedro): um estrondo surdo e a pedra rangendo, o facho da grade treme com o pó, o chão treme um pouco (o passo fica mais lento, sem parar o jogador), o pó cai das juntas do teto e
 // da grade, os lampiões e os ganchos balançam. Sem texto.
 // Coordenadas: o cenário é montado no kit do corredor, no MUNDO; as luzes e as caixas do dado vão para a sala (o Poço de Carga), nas coordenadas
 // dela (`toRoom`). Tudo parado num lote por material; os lampiões e os ganchos são malhas soltas (balançam).
@@ -762,10 +762,9 @@ export function cargoCorridor(ctx: Ctx, room: { emitters: Emitter[]; boxes: Box[
           slab.userData.noCollide = true; // (no teto do respiro, a 3,7 m do chão: nem o jogador nem o dado chegam lá)
           kit.group.add(slab);
           joints = new THREE.ShaderMaterial({
-            uniforms: { uMap: { value: jointTexture() }, uColor: { value: new THREE.Color(COLD) }, uK: { value: 1 }, uSweep: { value: -1 } },
+            uniforms: { uMap: { value: jointTexture() }, uColor: { value: new THREE.Color(COLD) }, uK: { value: 1 } },
             vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-            // (uSweep: a sombra do que é arrastado lá em cima, uma faixa que atravessa as juntas)
-            fragmentShader: 'uniform sampler2D uMap; uniform vec3 uColor; uniform float uK; uniform float uSweep; varying vec2 vUv; void main(){ float j = texture2D(uMap, vUv).r; float sh = 1.0 - 0.95 * (1.0 - smoothstep(0.0, 0.18, abs(vUv.x - uSweep))); gl_FragColor = vec4(uColor * j * uK * sh * 2.4, 1.0); }',
+            fragmentShader: 'uniform sampler2D uMap; uniform vec3 uColor; uniform float uK; varying vec2 vUv; void main(){ float j = texture2D(uMap, vUv).r; gl_FragColor = vec4(uColor * j * uK * 2.4, 1.0); }',
             transparent: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
@@ -968,19 +967,17 @@ export function cargoCorridor(ctx: Ctx, room: { emitters: Emitter[]; boxes: Box[
           f();
         }
       };
-      // alguma coisa pesada é arrastada lá em cima: a sombra dela atravessa as juntas da grade, e o facho some e volta
-      once('drag', 0, () => ctx.sfx('heavyDrag'));
-      const sw = (e.t - 0.2) / 2.2;
+      // a Casa se acomoda lá em cima: o estrondo surdo e a pedra rangendo; o pó que se solta entre as lajes faz o facho da grade tremer
+      once('settle', 0, () => ctx.sfx('houseSettle'));
+      const sw = (e.t - 0.35) / 2.0;
       if (L.joints) {
-        L.joints.uniforms.uSweep.value = sw >= 0 && sw <= 1 ? -0.2 + sw * 1.4 : -1;
-        const cover = sw >= 0 && sw <= 1 ? 1 - 0.75 * Math.sin(sw * Math.PI) : 1;
+        const cover = sw >= 0 && sw <= 1 ? 1 - 0.45 * Math.sin(sw * Math.PI) * (0.6 + 0.4 * Math.sin(e.t * 23)) : 1;
         L.beam.uniforms.uK.value = 0.07 * cover;
         L.pool.opacity = 0.34 * cover;
         L.gateLight.intensity = 9 * cover;
       }
-      // o baque (o grave do 'liftStop' chega 0,82 s depois): o chão treme pouco, o passo fica mais lento, o pó cai, tudo balança
-      once('thud', 1.55, () => ctx.sfx('liftStop'));
-      once('shake', 2.37, () => {
+      // com o estrondo, o chão treme pouco, o passo fica mais lento, o pó cai, tudo balança
+      once('shake', 0.3, () => {
         ctx.shake(0.75, 1.15, 0.45);
         ctx.dieReact('shake');
         release();
