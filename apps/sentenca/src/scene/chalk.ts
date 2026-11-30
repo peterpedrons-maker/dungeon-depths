@@ -7,6 +7,9 @@ import type { ChalkDot } from './types';
 
 const CAP = 24000; // máximo de pontinhos por sala
 const HALF = 0.021; // meio lado do pontinho (m)
+// (DESIGN.md §141.1) no CHÃO o pontinho é mais largo: o risco no chão é visto de raspão e de longe (da galeria a 15 m, do pé da escada a 8 m) e,
+// com 4,2 cm, caía abaixo de um pixel e se partia em pontos soltos. Só o desenho: a Casa lê o centro dos pontinhos, que não muda
+const HALF_FLOOR = 0.03;
 const STEP = 0.02; // espaçamento entre pontinhos ao arrastar (m)
 const LIFT = 0.012; // quanto "descola" da parede (evita z-fighting)
 
@@ -75,7 +78,7 @@ export class Chalk {
     const cz = d.z + d.nz * LIFT;
     const o = i * 12;
     const p = this.pos;
-    const h = HALF;
+    const h = d.ny > 0.9 ? HALF_FLOOR : HALF;
     p[o] = cx - tx * h - bx * h;
     p[o + 1] = cy - ty * h - by * h;
     p[o + 2] = cz - tz * h - bz * h;

@@ -410,4 +410,7 @@ export const HER_PAGES: HerPage[] = [
 export const HER_NOTES: Record<string, { text: Tx; doodle?: 'brasa' }> = {
   acender: { text: T('acho que é acender', 'ignite, I think', 'encender, creo') },
   brasa: { text: T('?', '?', '?'), doodle: 'brasa' },
+  // (docs/cap2/textos.md §1, item 14 aprovado: ela lê PENA como peso, erro pela metade. O caderno nunca corrige; a pergunta q13, sim, com
+  // "peso" entre as erradas)
+  pena: { text: T('o que pesa?', 'what weighs?', '¿lo que pesa?') },
 };

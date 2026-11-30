@@ -48,6 +48,9 @@ EM VEZ DE + duas coisas. Marca MEMÓRIA para o passado, PERGUNTA para perguntas,
 e não lançado.
 **O número antes da coisa é quantidade** (ACENDER TRÊS BRASEIRO, UM BOATO); **sozinho ou depois da coisa, é nome** (BRASEIRO UM; UM E
 GRANDE; UM DEPOIS QUATRO). Apresentado na Balança Acesa (cap. 2, s7), num par mínimo com a frase da porta; a s12 o firma (narrador, 30/11).
+O Móbile (s14) paga o lado da **quantidade**: na casa de «COLOCAR ▢ PEQUENO CONFIRMADO» o número vem antes da coisa, os pequenos do funil são
+lisos (nenhum tem nome) e a Casa põe tantos quantos o número diz; a demonstração ao pé da escada mostra UM e qualquer outro de graça. Sem
+pensamento nem legenda sobre isso: a pilha que cai é a explicação. A s15 junta os dois lados numa frase («DOIS IGUAL TRÊS PEQUENO»).
 **Uma qualidade no lugar do nome também nomeia** («PEGAR PEDRA PEQUENO»: a pequena; como GRANDE sozinho no cap. 1, «GRANDE DEPOIS TRÊS»), mas só
 quando há uma só: com duas, a Casa não sabe qual. Descrevendo, a qualidade vem antes da coisa («ACENDER DOIS PEQUENO BRASEIRO»). É a lição da
 Lacuna (cap. 2, s12; narrador, 30/11).

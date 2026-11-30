@@ -331,6 +331,33 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 - **As frases ficam** (os glifos são do enigmista): «ACENDER DOIS» no quadro (como o «ACENDER UM/DOIS» das lousas da s5, que também não termina
   em marca: é o orçamento do quadro, não frase de porta) e «PEGAR PEDRA ▢ CONFIRMADO» no segredo da p25.
 
+### O Móbile (s14; no jogo, `rooms/c2movel.ts`, narrador 30/11)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | O Móbile | The Mobile | El Colgante |
+| legenda | Daqui de cima, parece brinquedo. | From up here, it looks like a toy. | Desde aquí arriba, parece un juguete. |
+| título dos autos | MAIS (`mais`; não bate) | | |
+| erro | A Casa não aceitou · O móbile pendeu. | The House did not accept it · The mobile tipped. | La Casa no lo aceptó · El colgante se inclinó. |
+| anotação dela em PENA (`HER_NOTES`, item 14) | o que pesa? | what weighs? | ¿lo que pesa? |
+
+- **O nome fica** em português e inglês: ela vê o brinquedo de berço (é dela, humana, no meio das pedras). **Em espanhol, «El Colgante»**: "El Móvil"
+  lê telefone (o próprio jogo diz "Gira el móvil" no aviso de girar a tela), e "El Móvil colgante" continua com o telefone dentro. "Colgante" é a
+  coisa que pende, curto como "El Hueco".
+- **A legenda** era «Tudo pende de um gancho só.» (placeholder): repetia o «pende» da s7 e os ganchos da s12, e "um gancho só" apontava para a soma
+  (a viga de cima carrega tudo). Agora é o que se vê da galeria, onde a sala começa: de 4 m acima, parece brinquedo; lá embaixo são pedras de 2.
+  Conversa com o apelido sem explicá-lo e não diz nada da conta.
+- **O título dos autos: MAIS, não COLOCAR.** COLOCAR repetiria a estela e a demonstração (o critério da Lacuna e da Lousa de Giz). MAIS não bate:
+  ela viu um brinquedo; os autos, o que se pôs nos pratos. Faz par com o MENOS da s13 (tirar um ponto, pôr uma pedra): no mapa do caderno, lado a
+  lado, os autos do capítulo da Medida leem como uma conta. Lê-se desde a s2. Não ajuda no puzzle (não diz em que prato nem quanto). Força 0 na
+  escada E2. (Na tabela de `puzzles.md`, a linha 14 foi atualizada.)
+- **O erro fica** («O móbile pendeu.»): a família de «A balança pendeu.»; vale para qualquer erro (uma viga ou as duas).
+- **A frase da porta fica** «IGUAL TODOS CONFIRMADO» (proposta; os glifos são do enigmista): três símbolos, o verbo primeiro (IGUAL = pesar), a
+  marca no fim, todas lidas antes. É honesta: TODOS são as duas vigas, e a leitura "todos os pratos iguais" falha à vista (a viga de cima pende),
+  o que ensina a soma em vez de enganar. Acende sozinha; não é exigida.
+- **Sem pensamento**, também sobre o número antes da coisa: a demonstração e a pilha que cai já explicam (LINGUA.md, a regra anotada).
+- **A pergunta q13 (PENA)** no corredor depois da s14: as opções «pena · peso · crime · pedra» ficam (en penalty · weight · crime · stone; es pena ·
+  peso · crimen · piedra). "Peso" é o erro dela, e agora a anotação dela em PENA está no caderno (`HER_NOTES`), como o item 14 decidiu.
+
 ---
 
 ## 4. Os achados das palavras novas (e o léxico)
