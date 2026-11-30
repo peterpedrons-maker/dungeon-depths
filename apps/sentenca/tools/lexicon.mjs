@@ -77,7 +77,7 @@ C('ler', 'ler', 'read', 'verbo', 3, ['escrever', 'oposto']);
 C('saber', 'saber', 'know', 'verbo', 3, ['ver', 'conf']);
 C('lembrar', 'lembrar', 'remember', 'verbo', 3, ['ver', 'mem']);
 C('esquecer', 'esquecer', 'forget', 'verbo', 3, ['lembrar', 'oposto']);
-C('mentir', 'mentir', 'lie', 'verbo', 7, ['dizer', 'boato']);
+C('mentir', 'mentir', 'lie', 'verbo', 1, ['dizer', 'boato']); // cap. 1: figura nos Banhos Secos (Pedro, 30/11)
 C('escolher', 'escolher', 'choose', 'verbo', 4, ['pegar', 'trocar']);
 C('libertar', 'libertar', 'free', 'verbo', 7, ['prender', 'oposto']);
 C('absolver', 'absolver', 'absolve', 'verbo', 7, ['julgar', 'oposto']);

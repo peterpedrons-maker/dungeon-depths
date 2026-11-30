@@ -410,6 +410,11 @@ cenas dele (só olha, E4); nenhuma frase com **LEMBRAR** (fica guardada para «E
 
 ## 7. Decisões para o Pedro
 
+**Decidido pelo Pedro (30/11):** o item 1 vira o friso com **os títulos dos autos** (não as frases das portas); 2, 3, 4 e 5 como propostos (a
+cena do giz feita assim, DESIGN §135); **6 e 7 aprovados** (só as linhas 1 e 2 legíveis nas tábuas; CRIME ensinado por `crime igual mentir
+conf`); **MENTIR passa ao capítulo 1** no léxico (parte do item 16); e a **vaga da p23 fica com a marca clara** no fundo: as duas leituras
+convivem ("já houve uma tábua ali" e "cabe mais uma") e nunca se diz quem tirou a tábua.
+
 1. **"As portas já vistas acendem" (A7):** (A, recomendado) um **friso talhado** na galeria do 2º andar com as frases das portas em ordem, que
    acende até onde o Escrivão está e fica escuro além dele; ou (B) uma montagem de cortes para as portas de verdade, sala por sala (mais
    cara: as salas longe não estão desenhadas, §106).

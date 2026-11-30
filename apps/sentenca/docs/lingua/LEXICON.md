@@ -66,7 +66,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | saber | saber | know | 3 | história | ver + conf |
 | lembrar | lembrar | remember | 3 | história | ver + mem |
 | esquecer | esquecer | forget | 3 | história | lembrar + oposto |
-| mentir | mentir | lie | 7 | história | dizer + boato |
+| mentir | mentir | lie | 1 | história | dizer + boato |
 | escolher | escolher | choose | 4 | puzzle | pegar + trocar |
 | libertar | libertar | free | 7 | história | prender + oposto |
 | absolver | absolver | absolve | 7 | história | julgar + oposto |
