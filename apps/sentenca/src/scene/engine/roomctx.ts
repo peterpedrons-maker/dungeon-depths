@@ -1,0 +1,293 @@
+// O CONTEXTO DAS SALAS (makeCtx): o objeto `Ctx` (types.ts) que cada sala recebe para falar com o motor (som, legendas, o dado, o
+// caderno, o altar, a passagem) e o RESOLVIDO (DESIGN.md §79). Saiu do scene.ts (DESIGN.md §145); o estado do motor chega pelo contexto (cx).
+import * as THREE from 'three';
+import type { Opening } from '../kit';
+import { makePuffs } from '../puffs';
+import type { Text } from '../../i18n';
+import { Chalk } from '../chalk';
+import { Sfx } from '../audio';
+import { Place } from '../place';
+import { diary } from '../../story/diary';
+import { dialogue } from '../../story/dialogue';
+import { ui } from '../../story/ui';
+import { progress, type Flag } from '../../story/progress';
+import { DieLife } from '../dielife';
+import { configStore } from '../../story/config';
+import type { Ctx, DieState, Room } from '../types';
+import { makeGemScene } from '../gemscene';
+import type { SceneOptions } from './api';
+
+// o que o trecho usa do createScene (getters e setters lá no scene.ts)
+export interface RoomCtxCtx {
+  readonly busy: () => boolean;
+  readonly camera: THREE.PerspectiveCamera;
+  camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
+  readonly caption: (title: Text, sub: Text, color: string, kind?: "room") => void | undefined;
+  readonly chalk: Chalk;
+  readonly chatFn: (key: string) => void;
+  readonly clamp: (v: number, a: number, b: number) => number;
+  readonly curRoom: number;
+  readonly darkK: number;
+  darkQ: { secs: number; onDark?: () => void } | null;
+  dieCineTarget: number;
+  readonly dieP: THREE.Vector3;
+  readonly dieRoom: number;
+  readonly dieState: DieState;
+  readonly dieThrown: boolean;
+  readonly dieV: THREE.Vector3;
+  readonly endWorldRosto: () => void;
+  readonly exitOf: (r: Room) => Opening;
+  readonly fallQ: { t: number; at: THREE.Vector3; n: number; spread: number; floor: number }[];
+  readonly FAR: THREE.Vector3;
+  readonly feetY: number;
+  forcedLook: { p: THREE.Vector3; until: number } | null;
+  readonly gemFx: ReturnType<typeof makeGemScene>;
+  hasChalk: boolean;
+  hasDie: boolean;
+  readonly heldPiece: number[];
+  holds: number;
+  readonly introGen: number;
+  readonly life: DieLife;
+  readonly onMilestone: (f: Flag) => void;
+  readonly opts: SceneOptions;
+  readonly panOf: (wx: number, wz: number) => number;
+  pickup: (() => void) | null;
+  pinned: boolean;
+  pitch: number;
+  readonly places: Place[];
+  readonly pos: THREE.Vector3;
+  readonly puffs: ReturnType<typeof makePuffs>;
+  readonly R: number;
+  readonly recall: () => void;
+  readonly rooms: Room[];
+  roomSkip: { room: number; f: () => void } | null;
+  saveIn: number;
+  readonly saySay: (glyphs: string[], o?: { pic?: string; delay?: number; joy?: boolean; }) => void;
+  readonly sfx: Sfx;
+  shakeHold: number;
+  shakeK: number;
+  shakeT: number;
+  soapKick: number;
+  readonly spawnIn: (i: number) => void;
+  readonly startAltar: (room: number, o: Parameters<Ctx["altar"]>[0]) => boolean;
+  readonly startBurn: (first: boolean) => void;
+  readonly startScribeDrop: (done: () => void) => void;
+  talkGlow: number;
+  readonly talkSeq: (lines: { glyphs: string[]; pic?: string; joy?: boolean; }[], o?: { delay?: number; gap?: number; }) => number;
+  readonly thrownFace: number;
+  readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
+  yaw: number;
+}
+
+export function createRoomCtx(cx: RoomCtxCtx) {
+  // O RESOLVIDO (DESIGN.md §79): a 1ª vez que uma sala de puzzle fica resolvida (Room.isSolved passa de falso a verdadeiro logo depois de
+  // um som da própria sala: a peça final, a porta), toca a recompensa, uma vez por sala. O 'piece' espera o fim do quadro: se ele foi o
+  // passo que resolveu, quem toca é o resolvido.
+  const solvedWas: (boolean | undefined)[] = [];
+  const solvedRang = new Set<number>();
+  const solveWatch: number[] = []; // até quando (ms) a sala está sendo vigiada
+
+  const makeCtx = (idx: number): Ctx => {
+    const pl = cx.places[idx]; // (criado antes de a sala ser montada; buildWorld o põe no lugar depois)
+    const lp = new THREE.Vector3();
+    const gp = new THREE.Vector3();
+    const gn = new THREE.Vector3();
+    const aimO = new THREE.Vector3();
+    const aimD = new THREE.Vector3();
+    return {
+      caption: (a, b, c) => cx.caption(a, b, c),
+      sfx: (n, key) => {
+        if (n === 'spread') {
+          cx.sfx.play('ignite', 0.45);
+          return;
+        }
+        solveWatch[idx] = performance.now() + 1200; // (a porta do Vestíbulo só conta como aberta ~0,3 s depois do som)
+        if (n === 'piece') cx.heldPiece.push(idx);
+        else cx.sfx.play(n, 1, key);
+        // acender com o dado: ele queima. 1,5 s na 1ª vez de cada braseiro; depois só um instante (0,3 s)
+        if (n === 'ignite') {
+          // as fagulhas de quando o fogo pega (no dado, que está encostado no que acendeu)
+          if (cx.dieRoom === idx && (cx.dieState === 'flying' || cx.dieState === 'rest')) cx.puffs.sparks(cx.toW(idx, cx.dieP, new THREE.Vector3()), 16);
+          const first = key ? progress.firstBurn(`${idx}:${key}`) : true;
+          cx.startBurn(first);
+          cx.life.react('flinch');
+          if (first && progress.has('fogo')) cx.chatFn('burn'); // a 1ª de todas não tem medo: o dado comemora (sala 1)
+        } else if (n === 'plate') {
+          cx.life.react('thump');
+          cx.chatFn('plate');
+        } else if (n === 'door' || n === 'rise') {
+          // a porta que abre solta o pó da verga (DESIGN.md §100)
+          if (n === 'door' && cx.rooms[idx]) {
+            const e = cx.exitOf(cx.rooms[idx]);
+            const dy = cx.rooms[idx].exitDy ?? 0;
+            const at = cx.toW(idx, new THREE.Vector3(e.x, dy + 2.3, e.z));
+            cx.fallQ.push({ t: 0.25, at, n: 22, spread: 0.55, floor: at.y - 2.3 }, { t: 0.9, at: at.clone(), n: 12, spread: 0.55, floor: at.y - 2.3 });
+          }
+          // (o pilar que sobe soava como a porta; ganhou som próprio, mas o dado reage igual)
+          cx.life.react('perk');
+          cx.chatFn('door');
+          cx.saveIn = Math.min(cx.saveIn, 1.4); // puzzle resolvido: salva quando a porta terminar de abrir
+        } else if (n === 'error') {
+          cx.life.react('shake');
+          if (configStore.get().vibration && window.matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(70); // (celular: vibra no erro)
+        }
+        else if (n === 'piece' || n === 'gem' || n === 'secret') {
+          cx.life.react('joy');
+          cx.saveIn = Math.min(cx.saveIn, 1.2);
+        }
+        else if (n === 'burnout') cx.life.react('sad');
+      },
+      player: {
+        get pos() {
+          return pl.toLocal(cx.pos, lp);
+        },
+      },
+      feetY: () => cx.feetY - pl.pos.y,
+      glyphLight: (i, n, at) => {
+        pl.toWorld(at, gp);
+        cx.sfx.glyph(i, n, cx.panOf(gp.x, gp.z));
+      },
+      // pegou uma gema (`at` = onde ela estava, local da sala): a cena da gema leva ela ao fundo do caderno (DESIGN.md §69)
+      gem: (id, at, cap) => {
+        cx.life.react('joy');
+        if (diary.hasGem(id)) return;
+        const ndc = pl.toWorld(at, new THREE.Vector3()).project(cx.camera);
+        const first = progress.set('gema');
+        cx.gemFx.start(id, new THREE.Vector2(Math.max(-1.2, Math.min(1.2, ndc.x)), Math.max(-1.2, Math.min(1.2, ndc.y))), first, progress.has('caderno'), () => {
+          if (cap) cx.caption(cap[0], cap[1], cap[2]);
+          cx.saveIn = Math.min(cx.saveIn, 0.5);
+        });
+      },
+      altar: (o) => cx.startAltar(idx, o),
+      say: (lines, o) => dialogue.say(lines, o),
+      seen: (id) => diary.markSeen(id, cx.rooms[idx]?.name),
+      milestone: (f) => {
+        const fresh = progress.set(f);
+        if (fresh) cx.onMilestone(f);
+        return fresh;
+      },
+      flag: (f) => progress.has(f),
+      stage: () => progress.stage(),
+      paused: () => cx.busy(),
+      have: () => ({ die: cx.hasDie, chalk: cx.hasChalk }),
+      giveDie: (onDone) => {
+        if (cx.hasDie || cx.dieState !== 'rest') {
+          onDone?.();
+          return;
+        }
+        cx.pickup = onDone ?? (() => {});
+        cx.endWorldRosto(); // (o rosto do dado caído volta a ser a face de sempre: na mão, quem faz o rosto é o dado do HUD)
+        cx.recall(); // o dado caído voa até a mão
+      },
+      giveChalk: () => {
+        if (cx.hasChalk) return;
+        cx.hasChalk = true;
+        progress.set('giz');
+        cx.soapKick = 1;
+        cx.sfx.play('catch');
+        cx.opts.onInventory?.({ die: cx.hasDie, chalk: cx.hasChalk });
+      },
+      dieGlow: (v) => {
+        cx.talkGlow = v;
+      },
+      dropDie: (onLanded) => {
+        const sh = cx.rooms[0].shaft;
+        if (!sh) {
+          onLanded();
+          return;
+        }
+        cx.startScribeDrop(onLanded);
+      },
+      pin: (on) => {
+        cx.pinned = on;
+      },
+      introGen: () => cx.introGen,
+      // o jogador volta ao começo desta sala (a sala NÃO recomeça; o dado volta para a mão): quem cai no fosso da Ponte de Frases
+      toEntrance: () => {
+        if (cx.curRoom === idx) cx.spawnIn(idx);
+      },
+      here: () => cx.curRoom === idx,
+      cutscene: (f) => {
+        cx.roomSkip = f ? { room: idx, f } : null; // (DESIGN.md §135: a cena da sala que se pula como a abertura)
+      },
+      dieCenter: (on) => {
+        cx.dieCineTarget = on ? 1 : 0;
+        ui.setBars(on);
+        if (on) {
+          cx.life.react('perk');
+          cx.camTween = { y0: cx.yaw, p0: cx.pitch, y1: cx.yaw, p1: -0.04, t: 0, dur: 1.4 }; // os olhos sobem do chão: o dado fala de frente
+        }
+      },
+      dieSay: (glyphs, o) => cx.saySay(glyphs, o),
+      dieLook: (p, secs = 3) => {
+        cx.forcedLook = { p: pl.toWorld(p, new THREE.Vector3()), until: performance.now() + secs * 1000 };
+      },
+      dieReact: (k) => cx.life.react(k),
+      aim: () => {
+        cx.camera.getWorldDirection(aimD);
+        return { o: pl.toLocal(cx.camera.position, aimO), d: pl.dirToLocal(aimD) };
+      },
+      dieTalk: (lines, o) => cx.talkSeq(lines, o),
+      freeze: (on) => {
+        cx.holds = Math.max(0, cx.holds + (on ? 1 : -1));
+      },
+      blackout: (secs, onDark) => {
+        // (enigmista, DESIGN.md §133.2) o escuro pedido por uma sala em que o jogador NÃO está: até hoje, sempre uma queda falsa (a sala vizinha
+        // lendo o jogador nas coordenadas dela). O motor não o ignora (o `onDark` de muitas salas repõe o puzzle e solta o `falling`: sem ele, a
+        // sala ficaria presa), só avisa no desenvolvimento; as quedas perguntam `ctx.here()` antes
+        if (import.meta.env.DEV && cx.curRoom !== idx) console.warn(`[escuro] ${cx.rooms[idx]?.name} pediu o escuro com o jogador em ${cx.rooms[cx.curRoom]?.name}`); // i18n-ok
+        cx.darkQ = { secs, onDark };
+      },
+      dark: () => cx.darkK,
+      shake: (k, secs = 0.3, hold = 0) => {
+        cx.shakeK = k;
+        cx.shakeT = secs;
+        cx.shakeHold = Math.max(0, Math.min(1, hold));
+      },
+      lookAt: (p, dur = 0.9) => {
+        cx.camera.updateMatrixWorld();
+        pl.toWorld(p, gp);
+        const wx = gp.x - cx.pos.x;
+        const wy = gp.y - cx.pos.y;
+        const wz = gp.z - cx.pos.z;
+        const y1 = Math.atan2(-wx, -wz);
+        const dy = Math.atan2(Math.sin(y1 - cx.yaw), Math.cos(y1 - cx.yaw)); // caminho mais curto
+        cx.camTween = { y0: cx.yaw, p0: cx.pitch, y1: cx.yaw + dy, p1: cx.clamp(Math.atan2(wy, Math.hypot(wx, wz)), -1.0, 1.0), t: 0, dur };
+      },
+      die: {
+        get state() {
+          return cx.dieRoom === idx ? cx.dieState : 'hand';
+        },
+        get face() {
+          return cx.thrownFace;
+        },
+        get thrown() {
+          return cx.dieThrown;
+        },
+        get pos() {
+          return cx.dieRoom === idx ? cx.dieP : cx.FAR;
+        },
+        get vel() {
+          return cx.dieV;
+        },
+        get R() {
+          return cx.R;
+        },
+      },
+      chalk: {
+        dotsOn: (o) =>
+          cx.chalk.dotsOn(o.id).map((d) => {
+            pl.toLocal(gp.set(d.x, d.y, d.z));
+            pl.dirToLocal(gn.set(d.nx, d.ny, d.nz));
+            return { ...d, x: gp.x, y: gp.y, z: gp.z, nx: gn.x, ny: gn.y, nz: gn.z };
+          }),
+        clear: (o) => cx.chalk.clearOn(o.id),
+        get revision() {
+          return cx.chalk.revision;
+        },
+      },
+    };
+  };
+  return { solvedWas, solvedRang, solveWatch, makeCtx };
+
+}

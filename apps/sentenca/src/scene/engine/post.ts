@@ -1,0 +1,280 @@
+// O PÓS-PROCESSO: a paleta fixa (uma tabela 3D por capítulo), o contorno, o dithering e o shader que junta sala, HUD e transições.
+// Saiu do scene.ts (DESIGN.md §145).
+import * as THREE from 'three';
+import { PALETTES } from '../palettes';
+
+// o que o trecho usa do createScene (getters e setters lá no scene.ts)
+export interface PostCtx {
+  readonly CAM_FAR: number;
+  readonly CAM_NEAR: number;
+  readonly rt: THREE.WebGLRenderTarget<THREE.Texture<unknown, THREE.TextureEventMap>>;
+  readonly rtHud: THREE.WebGLRenderTarget<THREE.Texture<unknown, THREE.TextureEventMap>>;
+  readonly rtSnap: THREE.WebGLRenderTarget<THREE.Texture<unknown, THREE.TextureEventMap>>;
+}
+
+export function createPost(cx: PostCtx) {
+  // Paleta fixa (estilo pixel art de verdade): cada pixel vira a cor mais
+  // próxima desta lista, com um dithering ordenado bem leve só pra suavizar.
+  const PALETTE = [
+    '#000000', '#0b0912', '#1c1b26', '#2c2a3e', '#403e56', '#55536e', '#6e6c8a', '#8e8ca8', '#b8b4cc', '#e4e0f0',
+    '#1d1816', '#3a2a28', '#5a4540', '#7a5e54', '#9c7d6c', '#c2a48e',
+    '#2a180e', '#3a2214', '#4a2c1c', '#7a3420', '#8c4228', '#a05030', '#5a3a20', '#6a4028', '#7a5030', '#8c5a38', '#a06a3c', '#b07a4c', '#c88a4c', '#d8a070', '#e8b878', '#f0c890', '#ffe0b0',
+    '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#fff3a8',
+    '#123a4a', '#1f7a90', '#2ab8d6', '#6ff0ff', '#d8ffff',
+    '#6a4a1a', '#a87a28', '#d4ac4e', '#f0d880',
+    '#4a1020', '#a02840', '#ff4d6d',
+    '#1a3a30', '#3a7a62', '#7fffb0',
+    '#4a3a7a', '#7a5ab0', '#b18cff',
+    '#1c2438', '#2c3a58', '#3e4e76', '#5a6e98', '#8098c0', '#aabcdc',
+    '#5e7068', '#7f958c', '#a9bdb2', '#e9f0e6',
+    '#ffffff',
+  ];
+  // Tabela 3D (cor → cor mais próxima da paleta): troca o laço de ~60 comparações por pixel
+  // por uma única leitura de textura.
+  // (UMA POR CAPÍTULO, DIRECAO_DE_ARTE.md §4.1: a do capítulo 1 é esta; as outras vêm de palettes.ts e são montadas uma vez, quando a primeira
+  // sala daquele capítulo aparece; `Room.chapter`)
+  const buildLut = (pal: string[]) => {
+    const palVec = pal.map((h) => {
+      const n = parseInt(h.slice(1), 16);
+      return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+    });
+    const LUT = 48;
+    const lutData = new Uint8Array(LUT * LUT * LUT * 4);
+    for (let bz = 0; bz < LUT; bz++) {
+      for (let gy = 0; gy < LUT; gy++) {
+        for (let rx = 0; rx < LUT; rx++) {
+          const cr = (rx + 0.5) / LUT;
+          const cg = (gy + 0.5) / LUT;
+          const cb = (bz + 0.5) / LUT;
+          let best = 0;
+          let bd = 1e9;
+          for (let i = 0; i < palVec.length; i++) {
+            const p = palVec[i];
+            const d = (cr - p.x) ** 2 * 0.6 + (cg - p.y) ** 2 + (cb - p.z) ** 2 * 0.45;
+            if (d < bd) {
+              bd = d;
+              best = i;
+            }
+          }
+          const o = ((bz * LUT + gy) * LUT + rx) * 4;
+          lutData[o] = Math.round(palVec[best].x * 255);
+          lutData[o + 1] = Math.round(palVec[best].y * 255);
+          lutData[o + 2] = Math.round(palVec[best].z * 255);
+          lutData[o + 3] = 255;
+        }
+      }
+    }
+    const tex = new THREE.Data3DTexture(lutData, LUT, LUT, LUT);
+    tex.format = THREE.RGBAFormat;
+    tex.type = THREE.UnsignedByteType;
+    tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.unpackAlignment = 1;
+    tex.needsUpdate = true;
+    return tex;
+  };
+  const lutTex = buildLut(PALETTE);
+  const lutCache = new Map<number, THREE.Data3DTexture>([[1, lutTex]]);
+  const lutFor = (ch: number) => {
+    let t = lutCache.get(ch);
+    if (!t) {
+      t = PALETTES[ch] ? buildLut(PALETTES[ch]) : lutTex;
+      lutCache.set(ch, t);
+    }
+    return t;
+  };
+
+  // ── pós-processo: contorno + paleta + dithering ─────────────────────────
+  const postScene = new THREE.Scene();
+  const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const postMat = new THREE.ShaderMaterial({
+    uniforms: {
+      tRoom: { value: cx.rt.texture },
+      tDepth: { value: cx.rt.depthTexture },
+      tHud: { value: cx.rtHud.texture },
+      uRes: { value: new THREE.Vector2(64, 64) },
+      uNear: { value: cx.CAM_NEAR },
+      uFar: { value: cx.CAM_FAR },
+      uEdgeFog: { value: new THREE.Vector3(0, 1, 0) }, // (near, far, força): o contorno some junto com a névoa (só lá fora, na neblina, DESIGN.md §99)
+      tLut: { value: lutTex },
+      uBloom: { value: 1 },
+      uBright: { value: 1 },
+      uGlowK: { value: 0.16 },
+      uBlur: { value: 0 },
+      uFocus: { value: 1 },
+      tSnap: { value: cx.rtSnap.texture },
+      uDis: { value: -1 },
+      uAO: { value: 1 },
+      uTan: { value: new THREE.Vector2(1, 1) },
+      tBack: { value: null as THREE.Texture | null },
+      uBack: { value: 0 },
+      uShoulder: { value: 1 }, // o ombro das luzes fortes (DESIGN.md §99): 0 = o corte seco de antes
+      // o AR QUENTE em cima dos braseiros (DESIGN.md §100): até 4 colunas, cada uma (u, v do pé; meia largura em v; distância em m)
+      uHot: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+      // A COR QUE ANDA COM O CAPÍTULO (DESIGN.md §100): um banho de cor muito leve na imagem do mundo, que muda com a sala em que o jogador está
+      uGrade: { value: new THREE.Vector3(1, 1, 1) },
+      uTime: { value: 0 },
+    },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `
+      uniform sampler2D tRoom; uniform sampler2D tDepth; uniform sampler2D tHud;
+      uniform sampler2D tBack; uniform float uBack;
+      uniform vec2 uRes; uniform float uNear; uniform float uFar;
+      uniform vec3 uEdgeFog;
+      uniform highp sampler3D tLut;
+      uniform float uBloom;
+      uniform float uBright;
+      uniform float uGlowK;
+      uniform float uBlur; // profundidade de campo da tela inicial: o chão em volta do dado nítido, o resto da sala desfocado
+      uniform float uFocus; // a distância (m) em que está o dado (o plano em foco)
+      uniform sampler2D tSnap;
+      uniform float uDis; // transição em pontilhado: < 0 desligada; 0..1 = quanto da imagem nova já apareceu
+      uniform float uAO; // força da oclusão de ambiente (0 = desligada)
+      uniform vec2 uTan; // tangente da metade do campo de visão (x, y): para voltar da tela à posição no espaço da câmera
+      uniform float uShoulder;
+      uniform vec4 uHot[4];
+      uniform float uTime;
+      uniform vec3 uGrade;
+      varying vec2 vUv;
+      // O OMBRO DA LUZ (DESIGN.md §99): perto de uma chama a pedra recebe muito mais luz que 1. Cortar cada canal seco no 1 (o de antes)
+      // chapava a parede num creme sem desenho, com um anel vermelho duro em volta. Aqui cada canal entra numa curva macia a partir de 0,7
+      // (1 → 0,88; 1,5 → 0,94; 3 → 0,98): o vermelho enche primeiro, depois o verde, e a cor passa de laranja a amarelo e a branco aos poucos,
+      // como numa foto de fogo, e a pedra continua desenhada onde a luz é forte. Abaixo de 0,7 (quase tudo) nada muda.
+      vec3 shoulder(vec3 c){
+        const float K = 0.7;
+        vec3 x = max(c - K, 0.0);
+        return min(c, vec3(K)) + (1.0 - K) * x / (x + 0.2);
+      }
+      float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+      float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+      // inverso da distância: varia de forma LINEAR na tela dentro de uma superfície
+      // plana, então a derivada segunda só "acende" nas bordas de objetos.
+      float invZ(vec2 uv){
+        if (texture2D(tHud, uv).a > 0.5) return 2.5;
+        float d = texture2D(tDepth, uv).r;
+        float z = uNear * uFar / (uFar - d * (uFar - uNear));
+        return 1.0 / z;
+      }
+      float linZ(vec2 uv){
+        float d = texture2D(tDepth, uv).r;
+        return uNear * uFar / (uFar - d * (uFar - uNear));
+      }
+      vec3 viewP(vec2 uv){ float z = linZ(uv); return vec3((uv * 2.0 - 1.0) * uTan * z, -z); }
+      // OCLUSÃO DE AMBIENTE (DESIGN.md §66): a luz que vem "de todo lado" chega menos nos cantos, embaixo dos objetos, entre as pedras e onde
+      // um objeto encosta no outro. Oito amostras num disco de ~0,5 m em volta do ponto (girado pelo pontilhado: o ruído vira dither da paleta).
+      float ambientOccK(vec2 uv, vec2 o, float k);
+      float ambientOcc(vec2 uv, vec2 o){ return ambientOccK(uv, o, uAO); }
+      float ambientOccK(vec2 uv, vec2 o, float k){
+        uv = (floor(uv * uRes) + 0.5) / uRes;
+        float d0 = texture2D(tDepth, uv).r;
+        if (d0 > 0.99995) return 1.0;
+        vec3 P = viewP(uv);
+        vec3 pr = viewP(uv + vec2(o.x, 0.0)) - P;
+        vec3 pl = P - viewP(uv - vec2(o.x, 0.0));
+        vec3 pu = viewP(uv + vec2(0.0, o.y)) - P;
+        vec3 pd = P - viewP(uv - vec2(0.0, o.y));
+        vec3 N = normalize(cross(abs(pr.z) < abs(pl.z) ? pr : pl, abs(pu.z) < abs(pd.z) ? pu : pd));
+        const float R = 0.6;
+        float rs = min(R / (-P.z * uTan.y * 2.0), 0.15);
+        vec2 rv = vec2(rs * uRes.y / uRes.x, rs);
+        float rot = bayer4(floor(uv * uRes)) * 6.2832;
+        float occ = 0.0;
+        for (int k = 0; k < 8; k++) {
+          float a = rot + float(k) * 2.39996;
+          vec2 su = uv + vec2(cos(a), sin(a)) * rv * sqrt((float(k) + 0.5) / 8.0);
+          su = (floor(su * uRes) + 0.5) / uRes; // no centro do pixel (a profundidade é de pixel inteiro: senão o chão "entorta")
+          if (su.x < 0.0 || su.y < 0.0 || su.x > 1.0 || su.y > 1.0) continue;
+          vec3 v = viewP(su) - P;
+          float vv = dot(v, v);
+          occ += max(0.0, dot(v, N) * inversesqrt(vv + 1e-4) - 0.1) / (1.0 + 2.0 * vv / (R * R));
+        }
+        return clamp(1.0 - k * occ * 0.55, 0.0, 1.0);
+      }
+      void main(){
+        vec2 o = 1.0 / uRes;
+        vec4 hud = texture2D(tHud, vUv);
+        if (uBack > 0.5) {
+          // a TELA DE CARREGAMENTO: o fundo pintado (sRGB, volta ao linear) no lugar do mundo; o dado do HUD por cima; a mesma paleta e pontilhado
+          vec3 cb = hud.a > 0.5 ? hud.rgb : pow(texture2D(tBack, vUv).rgb, vec3(2.2));
+          cb = pow(clamp(cb * uBright, 0.0, 1.0), vec3(1.0 / 2.2));
+          cb += (bayer4(floor(vUv * uRes)) - 0.47) * 0.035;
+          gl_FragColor = vec4(texture(tLut, clamp(cb, 0.0, 1.0)).rgb, 1.0);
+          return;
+        }
+        // O AR QUENTE: em cima de cada braseiro aceso, as linhas da imagem escorregam um pixel para os lados, em ondas que sobem (só o que
+        // está ATRÁS da coluna de ar treme; o que está na frente dela, não)
+        vec2 ruv = vUv;
+        for (int i = 0; i < 4; i++) {
+          vec4 hs = uHot[i];
+          if (hs.z <= 0.0) continue;
+          vec2 hd = vec2((vUv.x - hs.x) / (hs.z * 1.6 * uRes.y / uRes.x), (vUv.y - hs.y) / (hs.z * 4.6));
+          if (hd.y > 0.0 && hd.y < 1.0 && abs(hd.x) < 1.0 && hud.a < 0.5) {
+            float hw = (1.0 - hd.x * hd.x) * sin(hd.y * 3.14159) * step(hs.w - 0.5, linZ(vUv));
+            ruv.x += sin(floor(vUv.y * uRes.y) * 1.7 - uTime * 7.0 + float(i) * 2.0) * hw * 1.2 / uRes.x;
+          }
+        }
+        vec3 room = texture2D(tRoom, ruv).rgb;
+        if (uAO < -150.0) { vec3 P = viewP(vUv); vec3 N = normalize(cross(viewP(vUv + vec2(o.x, 0.0)) - P, viewP(vUv + vec2(0.0, o.y)) - P)); gl_FragColor = vec4(N * 0.5 + 0.5, 1.0); return; }
+        if (uAO < -50.0) { gl_FragColor = vec4(vec3(fract(linZ(vUv))), 1.0); return; }
+        if (uAO < 0.0) { gl_FragColor = vec4(vec3(ambientOccK(vUv, o, -uAO)), 1.0); return; }
+        if (uAO > 0.0 && hud.a < 0.5 && uBlur < 0.01) {
+          // o que já está bem iluminado pela chama perto quase não escurece (a oclusão é da luz ambiente)
+          float lum = dot(room, vec3(0.299, 0.587, 0.114));
+          room *= mix(ambientOcc(vUv, o), 1.0, smoothstep(0.45, 1.6, lum));
+        }
+        float coc = 0.0; // círculo de confusão: 0 no plano do dado, 1 longe dele
+        if (uBlur > 0.01) {
+          float dz = texture2D(tDepth, vUv).r;
+          float zl = uNear * uFar / (uFar - dz * (uFar - uNear));
+          coc = clamp(abs(zl - uFocus) / max(zl, 0.05) * 1.5 - 0.22, 0.0, 1.0);
+        }
+        if (uBlur > 0.01 && hud.a < 0.5 && coc > 0.02) {
+          vec3 acc = room;
+          for (int k = 0; k < 14; k++) {
+            float a = float(k) * 2.39996;
+            float r = (0.6 + float(k) * 0.16) * uBlur * coc;
+            acc += texture2D(tRoom, vUv + vec2(cos(a), sin(a)) * o * r).rgb;
+          }
+          room = acc / 15.0;
+        }
+        vec3 c = hud.a > 0.5 ? hud.rgb : room;
+        float ic = invZ(vUv);
+        float lx = invZ(vUv - vec2(o.x, 0.0)) + invZ(vUv + vec2(o.x, 0.0)) - 2.0 * ic;
+        float ly = invZ(vUv - vec2(0.0, o.y)) + invZ(vUv + vec2(0.0, o.y)) - 2.0 * ic;
+        float edge = step(0.1 * ic + 0.025, max(lx, ly)) * (hud.a > 0.5 ? 1.0 : 1.0 - min(1.0, uBlur * 0.5 * coc));
+        if (uEdgeFog.z > 0.0 && hud.a < 0.5) {
+          // na neblina, quem está longe não tem contorno: some inteiro, e o contorno volta conforme ele chega (o lado de perto da borda manda)
+          float zc = min(linZ(vUv), min(min(linZ(vUv - vec2(o.x, 0.0)), linZ(vUv + vec2(o.x, 0.0))), min(linZ(vUv - vec2(0.0, o.y)), linZ(vUv + vec2(0.0, o.y)))));
+          edge *= 1.0 - uEdgeFog.z * smoothstep(uEdgeFog.x, uEdgeFog.y, zc);
+        }
+        // brilho (bloom barato): luz forte "vaza" pros pixels vizinhos
+        if (hud.a < 0.5 && uBloom > 0.5) {
+          vec3 glow = vec3(0.0);
+          for (int k = 0; k < 8; k++) {
+            float a = float(k) * 0.7853982;
+            vec3 sm = texture2D(tRoom, vUv + vec2(cos(a), sin(a)) * o * 2.5).rgb;
+            glow += max(sm - 0.7, 0.0);
+          }
+          c += glow * uGlowK;
+        }
+        c *= uBright;
+        if (hud.a < 0.5) c *= uGrade;
+        if (uShoulder > 0.5 && hud.a < 0.5) c = shoulder(c);
+        c = clamp(c, 0.0, 1.0);
+        c = pow(c, vec3(1.0 / 2.2));
+        float l = dot(c, vec3(0.299, 0.587, 0.114));
+        c = mix(vec3(l), c, 1.0);
+        c *= mix(1.0, 0.32, edge);
+        c += (bayer4(floor(vUv * uRes)) - 0.47) * 0.035;
+        gl_FragColor = vec4(texture(tLut, clamp(c, 0.0, 1.0)).rgb, 1.0);
+        if (uDis >= 0.0 && bayer4(floor(vUv * uRes)) >= uDis * 1.0) gl_FragColor = texture2D(tSnap, vUv);
+      }`,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
+  postQuad.frustumCulled = false;
+  postScene.add(postQuad);
+  return { lutFor, postScene, postCam, postMat };
+
+}

@@ -5473,3 +5473,29 @@ tempo do jogo parado à força, a cena encerrada pelo relógio em 9,4 s com a ge
 - Ficou para depois: o lixo de memória por quadro vem quase todo das chamadas de desenho do próprio navegador (as nossas funções somam menos de
   10%); o trabalho por quadro no celular ainda passa de 25 ms em p95 nas salas grandes (`tools/verify_desempenho.mjs` mede sala por sala e serve
   de guarda daqui em diante).
+
+## 145. A divisão do scene.ts (arrumação do código, sem mudar nada no jogo)
+O `src/scene/scene.ts` tinha ~7 mil linhas, quase tudo dentro de um `createScene` só. Os subsistemas grandes saíram para `src/scene/engine/`,
+sem mudar comportamento, visual nem ajuste nenhum (mesma ordem de montagem, mesmos números). O `createScene` continua dono do estado e do laço:
+cada módulo é uma **fábrica** (`createX(cx)`) que recebe `cx`, um objeto único montado no começo do `createScene` com getters (e setters, para
+o que o módulo muda) das variáveis dele; o valor é lido na hora do uso, então a ordem de montagem é a mesma de antes. O que a fábrica devolve
+volta a ser constante do `createScene` no mesmo lugar onde o trecho estava. A API pública (`createScene`, `SceneApi`, `SceneOptions`, `Tool`,
+`ChalkMode`, `StickState`) é reexportada pelo `scene.ts`; as salas não mudaram.
+
+O que mora onde (`src/scene/engine/`):
+- `api.ts`: os tipos públicos (opções do React e o que o `createScene` devolve). `constants.ts`: as chaves da URL (`?lab`, `?vitrine`, `?bench`,
+  `?quarto`), a lista das salas em ordem (`BUILDERS`) e as faces do dado. `kinds.ts`: tipos internos compartilhados (luz, caixa, fases).
+- `post.ts`: o pós-processo (paleta por capítulo em tabela 3D, contorno, pontilhado, o shader que junta sala, HUD e transições).
+- `opening.ts`: a abertura (o dado caído que acorda, a queda do Escrivão pelo poço, as câmeras de cena).
+- `roomctx.ts`: o `Ctx` que cada sala recebe (`makeCtx`) e o RESOLVIDO (§79).
+- `world.ts`: montar o mundo pela planta (salas, corredores, as gotas que se veem), o mapa do caderno (`realWorld`), `roomAt` e as salas ativas,
+  desenhadas ou escondidas (`applyActive`, `setCulled`).
+- `lights.ts`: o motor de luz (§64), as sombras e o som do fogo. `reading.ts`: olhar inscrições e as anotações junto dos símbolos (§101).
+- `passage.ts`: a passagem entre capítulos (§122). `quiz.ts`: as perguntas do dado (§42).
+- `input.ts`: teclado, toque, mouse e a captura do mouse. `movement.ts`: a colisão e o andar do jogador (rampas, degraus, gravidade).
+- `title.ts`: a tela inicial (§3.1 da INTERFACE). `boot.ts`: `begin`, as telas de carregamento, o aquecimento da placa e a VRAM do celular.
+- `debug.ts`: o `window.__mdd` dos verificadores (só em desenvolvimento; o `scene.ts` só o chama com `import.meta.env.DEV`, fora do build).
+
+Ficou no `scene.ts` (~3.270 linhas): o renderizador e as cenas, o dado (HUD, rosto, física, arremesso), o giz, o caderno, o altar, a queima, a
+cena de acordar, tamanho e qualidade (resolução dinâmica), o salvamento, a interação, a fala do dado, o som do lugar, o laço (`frame`) e a API.
+Para tirar mais um trecho: o mesmo molde (fábrica + `cx`); o `tsc` acusa o que faltar no contexto.

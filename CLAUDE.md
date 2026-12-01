@@ -30,7 +30,8 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
     `apps/sentenca/docs/VISAO_GERAL.md`;
   - **decisões e o porquê:** `apps/sentenca/DESIGN.md` (índice «como é hoje» no começo); a história: `HISTORIA.md`; a língua: `LINGUA.md`;
     a arte: `DIRECAO_DE_ARTE.md`; as soluções: `PUZZLES.md`; o capítulo 2: `docs/cap2/`;
-  - **código:** `src/scene/scene.ts` é o motor; uma sala por arquivo em `src/scene/rooms/` (as fora do jogo em `rooms/reserva/`); verificadores
+  - **código:** `src/scene/scene.ts` é o motor (o `createScene`, dono do estado e do laço); os subsistemas grandes em `src/scene/engine/`
+    (pós-processo, abertura, mundo, luz, leitura, passagem, perguntas, entrada, movimento, tela inicial, carregamento, `__mdd`; `DESIGN.md` §145); uma sala por arquivo em `src/scene/rooms/` (as fora do jogo em `rooms/reserva/`); verificadores
     em `tools/verify_*.mjs` (os que pedem servidor: `verify_colisao`, `verify_gema`, `verify_desempenho`).
   - **antes de commitar:** `npx tsc --noEmit -p .`, `npm run build`, todos os `tools/verify_*.mjs` (inclusive `verify_i18n`), a colisão das salas
     mexidas, e subir o cache do `public/sw.js`.
