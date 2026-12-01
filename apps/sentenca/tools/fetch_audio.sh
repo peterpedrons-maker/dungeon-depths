@@ -12,6 +12,8 @@
 # 5ª leva (o capítulo 2, docs/cap2/som.md): oito downloads novos, mais abaixo. Para refazer só os sons do capítulo 2:
 #   python3 -I tools/build_audio.py <pasta> public/audio c2_air c2_trickle drip2 c2_chain_far c2_iron step_wet_l step_wet_r plate_down \
 #     plate_up weight_down weight_up chain_run lift_run lift_start lift_stop scale_settle heavy_drag
+# 6ª leva (a troca de face do dado, DESIGN.md §147): nada novo. face_fire, face_weight e face_echo saem da 1ª e da 2ª leva
+# (LEGIT Audio, AntumDeluge, themightyglider, rubberduck):  python3 -I tools/build_audio.py <pasta> public/audio face_fire face_weight face_echo
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"

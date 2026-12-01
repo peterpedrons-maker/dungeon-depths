@@ -5560,4 +5560,15 @@ só por dentro (código, teclas 1 a 6) e nos **pontinhos pintados no dado 3D** (
   anotou para essa palavra no dicionário** (a última linha da anotação: as respostas às perguntas do dado entram embaixo; até duas linhas); sem
   anotação, uma linha pontilhada a lápis esperando. Tocar numa face com glifo abre a palavra no dicionário, no lugar de anotar.
 - Pendente (`ROTEIRO.md`): quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a
-  interrogação vira o IGUAL (textos com o narrador, 3 idiomas); um som curto por face na troca (sonoplasta).
+  interrogação vira o IGUAL (textos com o narrador, 3 idiomas).
+- **Som (sonoplasta, 01/12):** cada face ganhou a sua assinatura curta, por cima do toque de sempre do dado girando na mão (§86, `put2` e
+  `bounce1`, que continuam), toda de gravação real e sincronizada com o brilho: **Fogo** (`face_fire.mp3`, 0,73 s) é o sopro da chama pegando
+  (bastão de fogo, LEGIT Audio) com três estalos de lareira (AntumDeluge) em 0,10, 0,22 e 0,34 s, os instantes do fogo correndo pelo sulco;
+  **Peso** (`face_weight.mp3`, 0,55 s) é o baque surdo do pedregulho caindo (só o grave) com o corpo fosco de um metal grave batido
+  (rubberduck), tocado 0,10 s depois da troca para cair no baque do brilho (0,12 s) e no afundar do dado; **Eco** (`face_echo.mp3`, 0,34 s) é um
+  toque seco e macio (rubberduck) que se repete 0,40 s depois, a 40% da força, abafado (1,5 kHz) e com mais sala, junto do 2º brilho. As outras
+  faces e a palavra ainda não vista: só o dado girando; a selada continua com o som de selada. Volumes baixos (0,36 / 0,42 / 0,30 e 0,12, no
+  canal dos efeitos), com ±5% de altura e até −15% de força sorteados a cada troca para não soar mecânico; **uma troca nova corta em 40 ms o que
+  a anterior ainda tocava** (inclusive o eco que ainda não começou), para trocas rápidas não empilharem. Código: `audio.ts` (`faceMark`,
+  `faceCut`), chamado por `diehud.ts` (`flashFace`) só quando o efeito acende de fato; arquivos feitos por `tools/build_audio.py` (16 KB
+  os três). Demonstração: `docs/videos/troca_de_face_som.mp3` e `.mp4`.

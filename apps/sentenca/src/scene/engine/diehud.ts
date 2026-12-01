@@ -404,6 +404,7 @@ export function createDieHud(cx: DieHudCtx) {
     flashMat = DIE_FACES.indexOf(n);
     flashCol.set(f.color);
     flash.play(kind);
+    sfx.faceMark(kind); // (a assinatura da face no som, junto com o brilho: audio.ts)
   };
   const restoreFlashMap = () => {
     if (flashMat >= 0 && flashSaved && handMats[flashMat].emissiveMap !== flashSaved) {

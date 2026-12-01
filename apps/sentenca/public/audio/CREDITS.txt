@@ -22,6 +22,9 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     Na Ponte de Frases (sala 14): ferros batidos (metal_01, 02, 03, 11) nos
     grampos que travam, mordem e estalam, e a catraca de uma fechadura
     (lock_open_01) apertando no tremor.
+    Na troca de face do dado: um metal grave batido (metal_10, mais grave) dá o
+    corpo fosco do Peso (face_weight.mp3, com o grave do pedregulho do Moving
+    Boulder), e uma pancada seca (hit_04) é o toque do Eco (face_echo.mp3).
   - 75 CC0 breaking / falling / hit sfx — rubberduck: pedrinhas e pó caindo
     (porta, pilar, passos no entulho; e a Casa "assentando" em outra sala,
     três quedas de pedra em cascata). Na Ponte de Frases: ferros batidos
@@ -41,7 +44,9 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     da Ponte de Frases assentando e batendo no fundo do fosso.
   - Fire Staff Sound Effects — LEGIT Audio: a chama pegando (braseiro, tocha,
     pano), a chama sugada ao apagar, o fogo aceso (laço) e as faíscas.
-  - Fire Crackling — AntumDeluge: estalos de lareira.
+  - Fire Crackling — AntumDeluge: estalos de lareira (e os três estalos da
+    troca para a face do Fogo, face_fire.mp3, junto com um sopro curto do Fire
+    Staff da LEGIT Audio).
   - Steam Release Sounds: o chiado curto da brasa que apaga.
   - Storm Arwen 2022 — Tsorthan Grove: o vento e as rajadas.
   - Dripping water loop — Independent.nu (enviado por qubodup): as seis
