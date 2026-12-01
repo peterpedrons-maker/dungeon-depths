@@ -58,6 +58,9 @@ s18).
 4. Arrumação do código: feita (§145–146): o `scene.ts` caiu de ~7 mil para ~1.510 linhas; os subsistemas estão em `src/scene/engine/`
    (fábricas com o contexto `cx`), inclusive o laço (`frame.ts`), o dado (`diehud.ts`, `die.ts`), o salvamento e a qualidade. Se um dia
    precisar, ainda dá para tirar no mesmo molde o giz, o caderno, o altar, a queima e a cena de acordar.
+   Documentação revista (01/12): o `README.md` da raiz, as faces em `PUZZLES.md` e `docs/VISAO_GERAL.md` (no dado: 3 Fogo, 2 Peso, 1 Eco,
+   4 Troca, 5 Deslizar, 6 Atravessar; o Ricochete virou Eco) e **um comando só para conferir tudo: `npm run verificar`** (com `-- --tudo`,
+   também o build, a colisão e a gema). O `DESIGN.md` fica como diário, sem reorganizar.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
 - **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria e **difícil de achar** (achar que existe já é

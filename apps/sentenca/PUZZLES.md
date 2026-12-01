@@ -5,8 +5,8 @@
 
 Controles rápidos: **arremessar** (clique esq. / botão ARREMESSAR) · **posicionar** (botão direito, `G`,
 botão POSICIONAR) · **trocar a face** (`1`–`6`, roda do mouse, botão GIRAR) · **dado ↔ giz** (`Tab`/`Q`,
-botão GIZ/DADO). Faces: **1 Ricochete**, **2 Peso**, **3 Fogo**. O jogador **começa sem nada nas mãos**: o **dado** é achado na Sala 1 e o **giz** ainda não está no jogo principal (só na sala de teste); o **diário** é o caderno achado na Sala 2. Interagir com o que está à frente (porta, giz no chão): **E** (PC) ou o botão **AGIR** (celular). No capítulo 1 o dado tem **só o Fogo (3)**:
-o **Peso (2)** fica selado até o fim do capítulo (o altar do Tribunal, Sala 24) e o **Ricochete (1)** só chega bem mais tarde.
+botão GIZ/DADO). Faces (o número é o da face no dado): **3 Fogo** (cap. 1), **2 Peso** (cap. 2), **1 Eco** (cap. 3; antes se chamava Ricochete), **4 Troca**, **5 Deslizar**, **6 Atravessar**. O jogador **começa sem nada nas mãos**: o **dado** é achado na Sala 1 e o **giz** ainda não está no jogo principal (só na sala de teste); o **diário** é o caderno achado na Sala 2. Interagir com o que está à frente (porta, giz no chão): **E** (PC) ou o botão **AGIR** (celular). No capítulo 1 o dado tem **só o Fogo (3)**:
+o **Peso (2)** fica selado até o fim do capítulo (o altar do Tribunal, Sala 24) e o **Eco (1)** só chega no capítulo 3.
 Ao acender um braseiro o dado queima: 1,5 s na 1ª vez de cada braseiro, ~0,3 s nas seguintes.
 Olhar uns segundos para uma inscrição na parede manda os símbolos dela ao diário (como "avistado").
 
@@ -1295,7 +1295,7 @@ A porta tem duas gemas: placa (esquerda) e fogo (direita). As duas precisam esta
 3. **Não recolha o dado** — ele segura a placa. A porta abre; atravesse o corredor.
    (Ao entrar na sala seguinte o dado volta pra mão e a porta fecha atrás de você.)
 - **Gema escondida (opcional):** no nicho alto da parede direita. Só **arremessando** com
-  **Ricochete (1)** — o dado *posicionado* não conta. (O Ricochete está selado no começo: dá para voltar aqui mais tarde.)
+  a face **1** (escrito quando ela era o Ricochete; hoje é o **Eco**, do cap. 3, e este segredo será refeito para a mecânica do Eco). O dado *posicionado* não conta; dá para voltar aqui mais tarde.
 
 ### A Lacuna (antiga Sala 8) — A Lacuna  (ACENDER · ▢ · BRASEIRO)  — o 1º puzzle com o giz
 A sala é baixa e apertada. Os três braseiros já estão acesos. Na parede esquerda, a frase tem uma **placa lisa** no lugar da palavra do meio.

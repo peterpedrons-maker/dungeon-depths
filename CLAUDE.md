@@ -22,7 +22,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
 
 - `apps/sentenca/` — **«Sentença»**: puzzle de masmorra 3D em primeira pessoa, pixel art (Three.js + React + TypeScript, PWA, três idiomas).
   O jogador, condenado por uma sentença escrita numa língua inventada (os Contáveis), aprende a lê-la; o dado na mão é o companheiro e cada face
-  é uma mecânica (1 Fogo, 2 Peso, 3 Eco, 4 Troca, 5 Deslizar, 6 Atravessar); sem combate; mundo ligado estilo Metroidvania; 7 capítulos, ~110 salas.
+  é uma mecânica; na ordem dos capítulos: Fogo, Peso, Eco, Troca, Deslizar, Atravessar (no dado são as faces 3, 2, 1, 4, 5 e 6); sem combate; mundo ligado estilo Metroidvania; 7 capítulos, ~110 salas.
   Capítulo 1 completo e publicado (https://peterpedrons-maker.github.io/dungeon-depths/sentenca/); capítulo 2 em construção atrás de `?cap2=1`.
   Onde está cada coisa:
   - **estado e próximos passos:** `apps/sentenca/ROTEIRO.md` (comece por aqui);
@@ -34,8 +34,9 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
     (pós-processo, abertura, mundo, luz, leitura, passagem, perguntas, entrada, movimento, tela inicial, carregamento, o laço `frame`, o som e a cor do
     lugar, o dado (HUD e física), tamanho e qualidade, salvamento, `__mdd`; `DESIGN.md` §145–146); uma sala por arquivo em `src/scene/rooms/` (as fora do jogo em `rooms/reserva/`); verificadores
     em `tools/verify_*.mjs` (os que pedem servidor: `verify_colisao`, `verify_gema`, `verify_desempenho`).
-  - **antes de commitar:** `npx tsc --noEmit -p .`, `npm run build`, todos os `tools/verify_*.mjs` (inclusive `verify_i18n`), a colisão das salas
-    mexidas, e subir o cache do `public/sw.js`.
+  - **antes de commitar:** `npm run verificar -- --tudo` (dentro de `apps/sentenca/`: o tsc, o build, todos os `tools/verify_*.mjs`, inclusive
+    `verify_i18n`, a colisão de todas as salas e a cena da gema; sem `--tudo`, só o tsc e os verificadores sem servidor), e subir o cache do
+    `public/sw.js` quando o jogo mudar.
 
 ## Onde estamos (sentenca)
 
