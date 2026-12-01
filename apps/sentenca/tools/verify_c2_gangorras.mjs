@@ -25,10 +25,15 @@
 //    desenho» vaza pela 5–8; «fogo no centro» não alcança o 8.
 //  · o tempo: o motor é o de verdade (o Fio corria em 0,6 s; aqui 0,8 s por calha, o relógio parado durante a cena do dado queimando). O verificador
 //    prova que segurar a que pende DEPOIS de acender (o truque da s16) não chega a tempo aqui: a calha virada leva `vira` + `oleo` para assentar.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const SRC = readFileSync(new URL('../src/scene/rooms/c2gangorras.ts', import.meta.url), 'utf8');
-const SCENE = readFileSync(new URL('../src/scene/scene.ts', import.meta.url), 'utf8');
+// o motor: scene.ts e os módulos dele em engine/ (DESIGN.md §145–146; a física e o posicionar do dado moram em engine/die.ts). Nos módulos, o
+// estado do createScene chega pelo contexto (`cx.animT`...): tira-se o `cx.` para ler o texto como era no scene.ts
+const SCENE = [
+  readFileSync(new URL('../src/scene/scene.ts', import.meta.url), 'utf8'),
+  ...readdirSync(new URL('../src/scene/engine/', import.meta.url)).filter((f) => f.endsWith('.ts')).sort().map((f) => readFileSync(new URL(`../src/scene/engine/${f}`, import.meta.url), 'utf8')),
+].join('\n').replace(/\bcx\./g, '');
 const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
 const W = Object.fromEntries((Array.isArray(LEX) ? LEX : Object.values(LEX)).map((w) => [w.id, w]));
 
@@ -48,11 +53,11 @@ if (!mm) {
 }
 const REDE = JSON.parse(mm[1]);
 const { fixas: FIXAS, gang: GANG } = REDE;
-// ── o motor, lido de scene.ts ──
+// ── o motor, lido de scene.ts e engine/ ──
 const num = (re, nome) => {
   const x = SCENE.match(re);
   if (!x) {
-    console.log(`✗ não achei ${nome} em scene.ts`);
+    console.log(`✗ não achei ${nome} no motor (scene.ts e engine/)`);
     fail = true;
     return NaN;
   }

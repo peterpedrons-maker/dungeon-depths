@@ -23,8 +23,9 @@ const note = (m) => console.log(`  ${m}`);
 const src = (p) => readFileSync(new URL(`../src/scene/${p}`, import.meta.url), 'utf8');
 const ROOM = src('rooms/c2placa.ts');
 const PESO = src('pesoFisica.ts');
-// o motor: scene.ts e os módulos dele em engine/ (DESIGN.md §145; o PR, raio do jogador, mora em engine/movement.ts)
-const SCENE = [src('scene.ts'), ...readdirSync(new URL('../src/scene/engine/', import.meta.url)).filter((f) => f.endsWith('.ts')).sort().map((f) => src(`engine/${f}`))].join('\n');
+// o motor: scene.ts e os módulos dele em engine/ (DESIGN.md §145; o PR, raio do jogador, mora em engine/movement.ts). Nos módulos, o estado do
+// createScene chega pelo contexto (`cx.dieP`...): tira-se o `cx.` para ler o texto como era no scene.ts (§146)
+const SCENE = [src('scene.ts'), ...readdirSync(new URL('../src/scene/engine/', import.meta.url)).filter((f) => f.endsWith('.ts')).sort().map((f) => src(`engine/${f}`))].join('\n').replace(/\bcx\./g, '');
 const num = (s, name) => {
   const m = s.match(new RegExp(`const ${name} = (-?[\\d.]+);`));
   if (!m) throw new Error(`não achei ${name}`);

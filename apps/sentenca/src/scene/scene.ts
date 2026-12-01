@@ -6,52 +6,33 @@
 
 import * as THREE from 'three';
 import { makePuffs } from './puffs';
-import { fxEye, fxView } from './fx';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { T, tx, type Text } from '../i18n';
 import { roomTitle } from '../story/roomnames';
-import { FACES } from '../faces';
-import {
-  blobShadowTexture,
-  dieFaceTexture,
-  dieSketchBlend,
-  dieRostoBlend,
-  faceMarks,
-  dieGlowTexture,
-  flameFrames,
-  soapSideTexture,
-  soapTipTexture,
-  soapWrapTexture,
-} from './textures';
+import { dieSketchBlend, flameFrames, soapSideTexture, soapTipTexture, soapWrapTexture } from './textures';
 import { Chalk } from './chalk';
-import { Sfx, type StepKind } from './audio';
-import { dbg } from './kit';
+import { Sfx } from './audio';
 import { Place } from './place';
 import { CAP2, PLANTA_ON } from './plan';
 import { createDiaryBook } from '../book/book3d';
-import { diary, diaryStore } from '../story/diary';
-import { LEX } from '../story/lexicon';
-import { dialogue, dialogueStore } from '../story/dialogue';
+import { diary } from '../story/diary';
+import { dialogue } from '../story/dialogue';
 import { ui } from '../story/ui';
-import { MAX_STAGE, progress, progressStore, type Flag } from '../story/progress';
-import { chatter, chatterStore } from '../story/chatter';
+import { MAX_STAGE, progress, type Flag } from '../story/progress';
+import { chatter } from '../story/chatter';
 import { quiz, type QuizDef } from '../story/quiz';
-import { saves, slotKey, type SlotMeta } from '../story/save';
+import { saves } from '../story/save';
 import { layoutWorld, setWorld } from '../story/worldmap';
 import type { SketchKind } from './sketch';
-import { DieLife, type LifeTarget } from './dielife';
-import { configStore } from '../story/config';
-import type { AltarPhase, Ctx, DieState, Interactable, Room, Socket } from './types';
+import type { LifeTarget } from './dielife';
+import type { AltarPhase, Ctx, DieState, Interactable, Room } from './types';
 import { LINGER_MS, lineMs } from '../story/writing';
 import { type ScribePose } from './scribe';
 import { makeScribeRig, preloadScribeRig } from './scribeRig';
 import { makeGemScene } from './gemscene';
-import { GEMS } from '../story/gems';
-import { stats } from '../story/stats';
-import { players } from '../story/players';
 
-import { BENCH, DIE_FACES, FACE_EULER, FOG, LAB, QUARTO, VITRINE } from './engine/constants';
-import type { BoxT, PassPhase, Slot, TitleAct } from './engine/kinds';
+import { BENCH, FOG, LAB, VITRINE } from './engine/constants';
+import type { PassPhase, Slot, TitleAct } from './engine/kinds';
 import type { ChalkMode, SceneApi, SceneOptions, Tool } from './engine/api';
 export type { ChalkMode, SceneApi, SceneOptions, StickState, Tool } from './engine/api';
 import { createQuiz } from './engine/quiz';
@@ -67,115 +48,172 @@ import { createReading } from './engine/reading';
 import { BUDGET, SHADOWS, createLights } from './engine/lights';
 import { createInput } from './engine/input';
 import { createMovement } from './engine/movement';
+import { createAmbience } from './engine/ambience';
+import { createFrame } from './engine/frame';
+import { createDieHud } from './engine/diehud';
+import { createDie, createDieThrow } from './engine/die';
+import { createQuality } from './engine/quality';
+import { createSave } from './engine/save';
 
 export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}): SceneApi {
   // ── o contexto dos módulos de engine/ (DESIGN.md §145): getters (e setters) das variáveis daqui que eles usam (lidos na hora do uso) ──
   const cx = {
-    get action() { return action; }, get activeRooms() { return activeRooms; }, get altar() { return altar; }, get announced() { return announced; },
-    get applyFace() { return applyFace; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
-    get blendAtmosphere() { return blendAtmosphere; }, get body() { return body; }, get book() { return book; },
+    get accentK() { return accentK; }, set accentK(v) { accentK = v; }, get accentLight() { return accentLight; },
+    get accentNear() { return accentNear; }, set accentNear(v) { accentNear = v; }, get action() { return action; },
+    get activeRooms() { return activeRooms; }, get aimPoint() { return aimPoint; }, get altar() { return altar; },
+    get altarTick() { return altarTick; }, get ambient() { return ambient; }, get ambientSound() { return ambientSound; },
+    get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
+    get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
+    get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
+    get benchCam() { return benchCam; }, get blendAtmosphere() { return blendAtmosphere; }, get bob() { return bob; }, set bob(v) { bob = v; },
+    get bobAmp() { return bobAmp; }, set bobAmp(v) { bobAmp = v; }, get body() { return body; }, get book() { return book; },
     get bookCanvas() { return bookCanvas; }, get bookRenderer() { return bookRenderer; }, get bookScene() { return bookScene; },
-    get booting() { return booting; }, set booting(v) { booting = v; }, get bounds() { return bounds; }, get brush() { return brush; },
-    get budget() { return budget; }, set budget(v) { budget = v; }, get burn() { return burn; }, get busy() { return busy; },
-    get CAM_FAR() { return CAM_FAR; }, get CAM_NEAR() { return CAM_NEAR; }, get camera() { return camera; },
-    get camTween() { return camTween; }, set camTween(v) { camTween = v; }, get canvas() { return canvas; }, get caption() { return caption; },
+    get bookShown() { return bookShown; }, set bookShown(v) { bookShown = v; }, get bookSkip() { return bookSkip; },
+    set bookSkip(v) { bookSkip = v; }, get booting() { return booting; }, set booting(v) { booting = v; }, get bootTick() { return bootTick; },
+    get bounds() { return bounds; }, get brush() { return brush; }, get budget() { return budget; }, set budget(v) { budget = v; },
+    get buildLightPools() { return buildLightPools; }, get burn() { return burn; }, set burn(v) { burn = v; }, get burnHeat() { return burnHeat; },
+    get busy() { return busy; }, get calmFx() { return calmFx; }, set calmFx(v) { calmFx = v; }, get CAM_FAR() { return CAM_FAR; },
+    get CAM_NEAR() { return CAM_NEAR; }, get camera() { return camera; }, get camTween() { return camTween; }, set camTween(v) { camTween = v; },
+    get canvas() { return canvas; }, get caption() { return caption; }, get captureThumb() { return captureThumb; },
     get ceilingDust() { return ceilingDust; }, get chalk() { return chalk; }, get CHALK_OK() { return CHALK_OK; },
-    get chalkMode() { return chalkMode; }, get chatCool() { return chatCool; }, set chatCool(v) { chatCool = v; }, get chatFn() { return chatFn; },
-    get cineCam() { return cineCam; }, set cineCam(v) { cineCam = v; }, get cineDroop() { return cineDroop; }, set cineDroop(v) { cineDroop = v; },
-    get cineHop() { return cineHop; }, set cineHop(v) { cineHop = v; }, get cineHopV() { return cineHopV; }, set cineHopV(v) { cineHopV = v; },
-    get cineStats() { return cineStats; }, get cineWig() { return cineWig; }, set cineWig(v) { cineWig = v; }, get clamp() { return clamp; },
-    get clearChalk() { return clearChalk; }, get COARSE() { return COARSE; }, get complete() { return complete; }, set complete(v) { complete = v; },
+    get chalkDust() { return chalkDust; }, get chalkMode() { return chalkMode; }, get chatCool() { return chatCool; },
+    set chatCool(v) { chatCool = v; }, get chatFn() { return chatFn; }, get chatTick() { return chatTick; }, get cineCam() { return cineCam; },
+    set cineCam(v) { cineCam = v; }, get cineDroop() { return cineDroop; }, set cineDroop(v) { cineDroop = v; }, get cineHop() { return cineHop; },
+    set cineHop(v) { cineHop = v; }, get cineHopV() { return cineHopV; }, set cineHopV(v) { cineHopV = v; }, get cineStats() { return cineStats; },
+    get cineWas() { return cineWas; }, set cineWas(v) { cineWas = v; }, get cineWig() { return cineWig; }, set cineWig(v) { cineWig = v; },
+    get clamp() { return clamp; }, get clearChalk() { return clearChalk; }, get COARSE() { return COARSE; }, get coarse() { return coarse; },
+    get complete() { return complete; }, set complete(v) { complete = v; }, get computeTarget() { return computeTarget; },
     get connectorAt() { return connectorAt; }, get connectors() { return connectors; }, get culledRooms() { return culledRooms; },
-    get cullOn() { return cullOn; }, set cullOn(v) { cullOn = v; }, get curQ() { return curQ; },
-    get curRoom() { return curRoom; }, set curRoom(v) { curRoom = v; }, get cycleFace() { return cycleFace; }, get darkK() { return darkK; },
+    get cullOn() { return cullOn; }, set cullOn(v) { cullOn = v; }, get curQ() { return curQ; }, get curRoom() { return curRoom; },
+    set curRoom(v) { curRoom = v; }, get cycleFace() { return cycleFace; }, get darkCb() { return darkCb; }, set darkCb(v) { darkCb = v; },
+    get darkHold() { return darkHold; }, set darkHold(v) { darkHold = v; }, get darkK() { return darkK; }, set darkK(v) { darkK = v; },
     get darkQ() { return darkQ; }, set darkQ(v) { darkQ = v; }, get devNoHud() { return devNoHud; }, set devNoHud(v) { devNoHud = v; },
-    get DIE_IN_HAND() { return DIE_IN_HAND; }, get dieCam() { return dieCam; }, get dieCine() { return dieCine; }, set dieCine(v) { dieCine = v; },
-    get dieCineTarget() { return dieCineTarget; }, set dieCineTarget(v) { dieCineTarget = v; },
+    get diaryWas() { return diaryWas; }, set diaryWas(v) { diaryWas = v; }, get DIE_IN_HAND() { return DIE_IN_HAND; },
+    get dieBaseY() { return dieBaseY; }, set dieBaseY(v) { dieBaseY = v; }, get dieCam() { return dieCam; }, get dieCine() { return dieCine; },
+    set dieCine(v) { dieCine = v; }, get dieCineTarget() { return dieCineTarget; }, set dieCineTarget(v) { dieCineTarget = v; },
     get dieCssX() { return dieCssX; }, set dieCssX(v) { dieCssX = v; }, get dieCssY() { return dieCssY; }, set dieCssY(v) { dieCssY = v; },
-    get dieGroup() { return dieGroup; }, get dieHolder() { return dieHolder; },
-    get dieInWorld() { return dieInWorld; }, set dieInWorld(v) { dieInWorld = v; }, get dieMats() { return dieMats; },
-    get dieNdc() { return dieNdc; }, get dieOnScreen() { return dieOnScreen; }, get dieP() { return dieP; },
-    get dieRoom() { return dieRoom; }, set dieRoom(v) { dieRoom = v; }, get dieScene() { return dieScene; }, get dieShadow() { return dieShadow; },
+    get dieGroup() { return dieGroup; }, get dieHolder() { return dieHolder; }, get dieInWorld() { return dieInWorld; },
+    set dieInWorld(v) { dieInWorld = v; }, get dieLow() { return dieLow; }, set dieLow(v) { dieLow = v; }, get dieMats() { return dieMats; },
+    get dieNdc() { return dieNdc; }, get dieOnScreen() { return dieOnScreen; }, get dieP() { return dieP; }, get dieRoll() { return dieRoll; },
+    set dieRoll(v) { dieRoll = v; }, get dieRoom() { return dieRoom; }, set dieRoom(v) { dieRoom = v; }, get dieScaleBase() { return dieScaleBase; },
+    set dieScaleBase(v) { dieScaleBase = v; }, get dieScene() { return dieScene; }, get dieShadow() { return dieShadow; },
     get dieShadowMat() { return dieShadowMat; }, get dieState() { return dieState; }, set dieState(v) { dieState = v; },
-    get dieThrown() { return dieThrown; }, set dieThrown(v) { dieThrown = v; }, get dieV() { return dieV; }, get dieW() { return dieW; },
-    get disDir() { return disDir; }, set disDir(v) { disDir = v; }, get disT() { return disT; }, set disT(v) { disT = v; },
-    get drawn() { return drawn; }, set drawn(v) { drawn = v; }, get dropWatch() { return dropWatch; }, set dropWatch(v) { dropWatch = v; },
-    get dynEma() { return dynEma; }, get dynStep() { return dynStep; }, set dynStep(v) { dynStep = v; },
-    get endWorldRosto() { return endWorldRosto; }, get entryOf() { return entryOf; }, get exitOf() { return exitOf; }, get EYE() { return EYE; },
-    get eyesShut() { return eyesShut; }, set eyesShut(v) { eyesShut = v; }, get face() { return face; }, set face(v) { face = v; },
-    get FACE_N() { return FACE_N; }, get FACE_N_LOCAL() { return FACE_N_LOCAL; }, get FACE_UP() { return FACE_UP; }, get faceQ() { return faceQ; },
-    get fadeMat() { return fadeMat; }, get fadeQuad() { return fadeQuad; }, get fallQ() { return fallQ; }, get FAR() { return FAR; },
-    get feetY() { return feetY; }, set feetY(v) { feetY = v; }, get fill() { return fill; },
-    get forcedLook() { return forcedLook; }, set forcedLook(v) { forcedLook = v; },
-    get fovCine() { return fovCine; }, set fovCine(v) { fovCine = v; }, get FRONT() { return FRONT; }, get gemFx() { return gemFx; },
-    get gems() { return gems; }, set gems(v) { gems = v; }, get goT() { return goT; }, set goT(v) { goT = v; },
-    get handPop() { return handPop; }, set handPop(v) { handPop = v; }, get handTalk() { return handTalk; }, set handTalk(v) { handTalk = v; },
-    get hasChalk() { return hasChalk; }, set hasChalk(v) { hasChalk = v; }, get hasDie() { return hasDie; }, set hasDie(v) { hasDie = v; },
-    get heldPiece() { return heldPiece; }, get holds() { return holds; }, set holds(v) { holds = v; },
+    get dieThrown() { return dieThrown; }, set dieThrown(v) { dieThrown = v; }, get dieU() { return dieU; }, set dieU(v) { dieU = v; },
+    get dieV() { return dieV; }, get dieW() { return dieW; }, get disDir() { return disDir; }, set disDir(v) { disDir = v; },
+    get disT() { return disT; }, set disT(v) { disT = v; }, get disTick() { return disTick; }, get drawn() { return drawn; },
+    set drawn(v) { drawn = v; }, get drawnSize() { return drawnSize; }, set drawnSize(v) { drawnSize = v; }, get dripUpd() { return dripUpd; },
+    get dropWatch() { return dropWatch; }, set dropWatch(v) { dropWatch = v; }, get dustN() { return dustN; }, get dynEma() { return dynEma; },
+    set dynEma(v) { dynEma = v; }, get dynStep() { return dynStep; }, set dynStep(v) { dynStep = v; }, get dynTick() { return dynTick; },
+    get endBurn() { return endBurn; }, get endSketch() { return endSketch; }, get endWorldRosto() { return endWorldRosto; },
+    get entryOf() { return entryOf; }, get eraseArmed() { return eraseArmed; }, set eraseArmed(v) { eraseArmed = v; },
+    get exitOf() { return exitOf; }, get EYE() { return EYE; }, get eyesShut() { return eyesShut; }, set eyesShut(v) { eyesShut = v; },
+    get face() { return face; }, set face(v) { face = v; }, get FACE_N() { return FACE_N; }, get FACE_N_LOCAL() { return FACE_N_LOCAL; },
+    get FACE_UP() { return FACE_UP; }, get faceQ() { return faceQ; }, get fadeMat() { return fadeMat; }, get fadeQuad() { return fadeQuad; },
+    get fallQ() { return fallQ; }, get FAR() { return FAR; }, get feetY() { return feetY; }, set feetY(v) { feetY = v; }, get fill() { return fill; },
+    get finishGo() { return finishGo; }, get fireAimOn() { return fireAimOn; }, get fireAimPt() { return fireAimPt; },
+    get fogColor() { return fogColor; }, get forcedLook() { return forcedLook; }, set forcedLook(v) { forcedLook = v; },
+    get fovBase() { return fovBase; }, set fovBase(v) { fovBase = v; }, get fovCine() { return fovCine; }, set fovCine(v) { fovCine = v; },
+    get fpsCap() { return fpsCap; }, set fpsCap(v) { fpsCap = v; }, get FRONT() { return FRONT; }, get fwdV() { return fwdV; },
+    get gemFx() { return gemFx; }, get gems() { return gems; }, set gems(v) { gems = v; }, get ghost() { return ghost; },
+    get ghostMat() { return ghostMat; }, get gN() { return gN; }, get goT() { return goT; }, set goT(v) { goT = v; },
+    get handDim() { return handDim; }, set handDim(v) { handDim = v; }, get handPop() { return handPop; }, set handPop(v) { handPop = v; },
+    get handTalk() { return handTalk; }, set handTalk(v) { handTalk = v; }, get handWorld() { return handWorld; }, get handX() { return handX; },
+    set handX(v) { handX = v; }, get hasChalk() { return hasChalk; }, set hasChalk(v) { hasChalk = v; }, get hasDie() { return hasDie; },
+    set hasDie(v) { hasDie = v; }, get heldPiece() { return heldPiece; }, set heldPiece(v) { heldPiece = v; }, get holds() { return holds; },
+    set holds(v) { holds = v; }, get hudHalfW() { return hudHalfW; }, set hudHalfW(v) { hudHalfW = v; }, get idQ() { return idQ; },
     get inExitCorridor() { return inExitCorridor; }, get inscGlow() { return inscGlow; }, set inscGlow(v) { inscGlow = v; },
-    get interact() { return interact; }, get intro() { return intro; }, get introGen() { return introGen; }, get invY() { return invY; },
-    get key() { return key; }, get keys() { return keys; }, get landKick() { return landKick; }, set landKick(v) { landKick = v; },
-    get landQ() { return landQ; }, set landQ(v) { landQ = v; },
-    get lateAnnounce() { return lateAnnounce; }, set lateAnnounce(v) { lateAnnounce = v; }, get lcl() { return lcl; }, get life() { return life; },
-    get lifeGlow() { return lifeGlow; }, set lifeGlow(v) { lifeGlow = v; }, get lifeTarget() { return lifeTarget; },
-    get lightScale() { return lightScale; }, get loadT() { return loadT; }, set loadT(v) { loadT = v; }, get locked() { return locked; },
-    get lookAtWorld() { return lookAtWorld; }, get lookedPos() { return lookedPos; },
-    get lookedT() { return lookedT; }, set lookedT(v) { lookedT = v; }, get lookLocked() { return lookLocked; }, get lutFor() { return lutFor; },
-    get makeCtx() { return makeCtx; }, get mode() { return mode; }, set mode(v) { mode = v; }, get moveVel() { return moveVel; },
-    get nrmW() { return nrmW; }, get nW() { return nW; }, get onMilestone() { return onMilestone; }, get opts() { return opts; },
-    get outdoor() { return outdoor; }, get outsideAtmo() { return outsideAtmo; }, set outsideAtmo(v) { outsideAtmo = v; },
-    get paintAt() { return paintAt; }, get panOf() { return panOf; }, get passage() { return passage; }, set passage(v) { passage = v; },
-    get passRoll() { return passRoll; }, set passRoll(v) { passRoll = v; }, get pickup() { return pickup; }, set pickup(v) { pickup = v; },
+    get interact() { return interact; }, get intro() { return intro; }, get introDrop() { return introDrop; }, get introEase() { return introEase; },
+    get introGen() { return introGen; }, get introRoll() { return introRoll; }, get introSkippable() { return introSkippable; },
+    get invY() { return invY; }, set invY(v) { invY = v; }, get key() { return key; }, get keys() { return keys; },
+    get landKick() { return landKick; }, set landKick(v) { landKick = v; }, get landQ() { return landQ; }, set landQ(v) { landQ = v; },
+    get last() { return last; }, set last(v) { last = v; }, get lastDraw() { return lastDraw; }, set lastDraw(v) { lastDraw = v; },
+    get lastStepIdx() { return lastStepIdx; }, set lastStepIdx(v) { lastStepIdx = v; }, get lastStepY() { return lastStepY; },
+    set lastStepY(v) { lastStepY = v; }, get lateAnnounce() { return lateAnnounce; }, set lateAnnounce(v) { lateAnnounce = v; },
+    get lcl() { return lcl; }, get life() { return life; }, get lifeGlow() { return lifeGlow; }, set lifeGlow(v) { lifeGlow = v; },
+    get lifeQ() { return lifeQ; }, get lifeTarget() { return lifeTarget; }, get lightScale() { return lightScale; },
+    get loadBackTick() { return loadBackTick; }, get loadT() { return loadT; }, set loadT(v) { loadT = v; }, get loadTarget() { return loadTarget; },
+    get locked() { return locked; }, get lookAtWorld() { return lookAtWorld; }, get lookDir() { return lookDir; },
+    get lookedPos() { return lookedPos; }, get lookedT() { return lookedT; }, set lookedT(v) { lookedT = v; },
+    get lookLocked() { return lookLocked; }, get lutFor() { return lutFor; }, get makeCtx() { return makeCtx; },
+    get MAX_SPEED() { return MAX_SPEED; }, get mode() { return mode; }, set mode(v) { mode = v; }, get move() { return move; },
+    get moveVel() { return moveVel; }, get ndc0() { return ndc0; }, get nearSurfaces() { return nearSurfaces; }, get nrmW() { return nrmW; },
+    get nW() { return nW; }, get onMilestone() { return onMilestone; }, get opts() { return opts; }, get outdoor() { return outdoor; },
+    get outsideAtmo() { return outsideAtmo; }, set outsideAtmo(v) { outsideAtmo = v; }, get paintAt() { return paintAt; },
+    get panOf() { return panOf; }, get passage() { return passage; }, set passage(v) { passage = v; },
+    get passageSkippable() { return passageSkippable; }, get passageTick() { return passageTick; }, get passRoll() { return passRoll; },
+    set passRoll(v) { passRoll = v; }, get PHYS() { return PHYS; }, get pickup() { return pickup; }, set pickup(v) { pickup = v; },
     get pinned() { return pinned; }, set pinned(v) { pinned = v; }, get pitch() { return pitch; }, set pitch(v) { pitch = v; },
-    get place() { return place; }, get places() { return places; }, get pos() { return pos; }, get postMat() { return postMat; },
-    get promptLabel() { return promptLabel; }, set promptLabel(v) { promptLabel = v; }, get puffs() { return puffs; },
-    get quizBeat() { return quizBeat; }, set quizBeat(v) { quizBeat = v; }, get quizCalm() { return quizCalm; },
-    get quizDef() { return quizDef; }, set quizDef(v) { quizDef = v; }, get quizPh() { return quizPh; }, set quizPh(v) { quizPh = v; },
-    get quizRoom() { return quizRoom; }, set quizRoom(v) { quizRoom = v; },
-    get quizShake() { return quizShake; }, set quizShake(v) { quizShake = v; }, get quizT() { return quizT; }, set quizT(v) { quizT = v; },
-    get quizWhere() { return quizWhere; }, get R() { return R; }, get readySent() { return readySent; }, set readySent(v) { readySent = v; },
-    get recall() { return recall; }, get renderer() { return renderer; }, get requestLock() { return requestLock; }, get reset() { return reset; },
-    get restTimer() { return restTimer; }, set restTimer(v) { restTimer = v; }, get RIM_OUT() { return RIM_OUT; }, get roomAt() { return roomAt; },
-    get rooms() { return rooms; }, get roomSkip() { return roomSkip; }, set roomSkip(v) { roomSkip = v; }, get rostoP() { return rostoP; },
-    get rt() { return rt; }, get rtHud() { return rtHud; }, get rtSnap() { return rtSnap; }, get saveGame() { return saveGame; },
-    get saveIn() { return saveIn; }, set saveIn(v) { saveIn = v; }, get saySay() { return saySay; }, get scene() { return scene; },
-    get SCRIBE_AT() { return SCRIBE_AT; }, get SCRIBE_FROM() { return SCRIBE_FROM; },
-    get scribeDie() { return scribeDie; }, set scribeDie(v) { scribeDie = v; },
-    get scribeDrop() { return scribeDrop; }, set scribeDrop(v) { scribeDrop = v; }, get scribeHand() { return scribeHand; },
-    get scribeLook() { return scribeLook; }, get selectFace() { return selectFace; }, get sensMouse() { return sensMouse; },
-    get sensTouch() { return sensTouch; }, get setTool() { return setTool; }, get sfx() { return sfx; },
-    get shadowCfg() { return shadowCfg; }, set shadowCfg(v) { shadowCfg = v; },
-    get shadowsDirty() { return shadowsDirty; }, set shadowsDirty(v) { shadowsDirty = v; }, get shaftWorld() { return shaftWorld; },
-    get shakeHold() { return shakeHold; }, set shakeHold(v) { shakeHold = v; }, get shakeK() { return shakeK; }, set shakeK(v) { shakeK = v; },
-    get shakeT() { return shakeT; }, set shakeT(v) { shakeT = v; }, get showSketch() { return showSketch; }, get SKETCH_MAX() { return SKETCH_MAX; },
+    get pixScale() { return pixScale; }, set pixScale(v) { pixScale = v; }, get place() { return place; }, get places() { return places; },
+    get playTime() { return playTime; }, set playTime(v) { playTime = v; }, get portals() { return portals; }, get pos() { return pos; },
+    get postCam() { return postCam; }, get postMat() { return postMat; }, get postScene() { return postScene; },
+    get promptLabel() { return promptLabel; }, set promptLabel(v) { promptLabel = v; }, get publishDieScreen() { return publishDieScreen; },
+    get puffs() { return puffs; }, get puffWarm() { return puffWarm; }, get quizBeat() { return quizBeat; }, set quizBeat(v) { quizBeat = v; },
+    get quizCalm() { return quizCalm; }, get quizDef() { return quizDef; }, set quizDef(v) { quizDef = v; }, get quizPh() { return quizPh; },
+    set quizPh(v) { quizPh = v; }, get quizRoom() { return quizRoom; }, set quizRoom(v) { quizRoom = v; }, get quizShake() { return quizShake; },
+    set quizShake(v) { quizShake = v; }, get quizT() { return quizT; }, set quizT(v) { quizT = v; }, get quizTick() { return quizTick; },
+    get quizWhere() { return quizWhere; }, get R() { return R; }, get raf() { return raf; }, set raf(v) { raf = v; }, get ray() { return ray; },
+    get readInscriptions() { return readInscriptions; }, get readySent() { return readySent; }, set readySent(v) { readySent = v; },
+    get readyTick() { return readyTick; }, get recall() { return recall; }, get renderer() { return renderer; },
+    get requestLock() { return requestLock; }, get reset() { return reset; }, get resetDie() { return resetDie; }, get restQ() { return restQ; },
+    get restReturn() { return restReturn; }, set restReturn(v) { restReturn = v; }, get restTimer() { return restTimer; },
+    set restTimer(v) { restTimer = v; }, get rightV() { return rightV; }, get RIM_OUT() { return RIM_OUT; }, get roomAt() { return roomAt; },
+    get rooms() { return rooms; }, get roomSkip() { return roomSkip; }, set roomSkip(v) { roomSkip = v; },
+    get roomSkippable() { return roomSkippable; }, get rostoP() { return rostoP; }, get rt() { return rt; }, get rtHud() { return rtHud; },
+    get rtSnap() { return rtSnap; }, get saveGame() { return saveGame; }, get saveIn() { return saveIn; }, set saveIn(v) { saveIn = v; },
+    get saySay() { return saySay; }, get scanFireAim() { return scanFireAim; }, get scanInteract() { return scanInteract; },
+    get scene() { return scene; }, get SCRIBE_AT() { return SCRIBE_AT; }, get SCRIBE_FROM() { return SCRIBE_FROM; },
+    get scribeDie() { return scribeDie; }, set scribeDie(v) { scribeDie = v; }, get scribeDrop() { return scribeDrop; },
+    set scribeDrop(v) { scribeDrop = v; }, get scribeHand() { return scribeHand; }, get scribeLook() { return scribeLook; },
+    get selectFace() { return selectFace; }, get sensMouse() { return sensMouse; }, set sensMouse(v) { sensMouse = v; },
+    get sensTouch() { return sensTouch; }, set sensTouch(v) { sensTouch = v; }, get setCulled() { return setCulled; },
+    get setTool() { return setTool; }, get sfx() { return sfx; }, get shadowCfg() { return shadowCfg; }, set shadowCfg(v) { shadowCfg = v; },
+    get shadowsDirty() { return shadowsDirty; }, set shadowsDirty(v) { shadowsDirty = v; }, get shadowsOn() { return shadowsOn; },
+    set shadowsOn(v) { shadowsOn = v; }, get shaftWorld() { return shaftWorld; }, get shakeHold() { return shakeHold; },
+    set shakeHold(v) { shakeHold = v; }, get shakeK() { return shakeK; }, set shakeK(v) { shakeK = v; }, get shakeT() { return shakeT; },
+    set shakeT(v) { shakeT = v; }, get shapeLight() { return shapeLight; }, get showSketch() { return showSketch; }, get SK_IN1() { return SK_IN1; },
+    get SK_LIFE() { return SK_LIFE; }, get SKETCH_MAX() { return SKETCH_MAX; }, get SKETCH_SPIN() { return SKETCH_SPIN; },
     get SKETCH_WORDS() { return SKETCH_WORDS; }, get sketchCount() { return sketchCount; }, get sketchOn() { return sketchOn; },
+    set sketchOn(v) { sketchOn = v; }, get sketchP() { return sketchP; }, get skipWas() { return skipWas; }, set skipWas(v) { skipWas = v; },
     get slots() { return slots; }, set slots(v) { slots = v; }, get snapWant() { return snapWant; }, set snapWant(v) { snapWant = v; },
-    get soapKick() { return soapKick; }, set soapKick(v) { soapKick = v; }, get solvedRang() { return solvedRang; },
-    get spawnIn() { return spawnIn; }, get sPos() { return sPos; }, get sslots() { return sslots; }, set sslots(v) { sslots = v; },
-    get stageK() { return stageK; }, get startAltar() { return startAltar; }, get startBurn() { return startBurn; },
+    get SOAP_ROT() { return SOAP_ROT; }, get soapBase() { return soapBase; }, get soapGroup() { return soapGroup; },
+    get soapHolder() { return soapHolder; }, get soapKick() { return soapKick; }, set soapKick(v) { soapKick = v; }, get soapU() { return soapU; },
+    set soapU(v) { soapU = v; }, get solvedRang() { return solvedRang; }, get solvedTick() { return solvedTick; },
+    get solvedWas() { return solvedWas; }, get solveWatch() { return solveWatch; }, get spawnIn() { return spawnIn; }, get spin() { return spin; },
+    set spin(v) { spin = v; }, get spinHold() { return spinHold; }, set spinHold(v) { spinHold = v; }, get spinSnap() { return spinSnap; },
+    get spinTo() { return spinTo; }, set spinTo(v) { spinTo = v; }, get sPos() { return sPos; }, get sslots() { return sslots; },
+    set sslots(v) { sslots = v; }, get stageK() { return stageK; }, get startAltar() { return startAltar; }, get startBurn() { return startBurn; },
     get startIntro() { return startIntro; }, get startPassage() { return startPassage; }, get startScribeDrop() { return startScribeDrop; },
-    get stickX() { return stickX; }, set stickX(v) { stickX = v; }, get stickY() { return stickY; }, set stickY(v) { stickY = v; },
-    get stillT() { return stillT; }, get swapTool() { return swapTool; }, get tAct() { return tAct; }, set tAct(v) { tAct = v; },
-    get tActIn() { return tActIn; }, set tActIn(v) { tActIn = v; }, get talkGlow() { return talkGlow; }, set talkGlow(v) { talkGlow = v; },
-    get talkingNow() { return talkingNow; }, get talkSeq() { return talkSeq; },
+    get stepDie() { return stepDie; }, get stickX() { return stickX; }, set stickX(v) { stickX = v; }, get stickY() { return stickY; },
+    set stickY(v) { stickY = v; }, get stillT() { return stillT; }, set stillT(v) { stillT = v; }, get STRIDE() { return STRIDE; },
+    get swapTool() { return swapTool; }, get t() { return t; }, set t(v) { t = v; }, get tAct() { return tAct; }, set tAct(v) { tAct = v; },
+    get tActIn() { return tActIn; }, set tActIn(v) { tActIn = v; }, get talkGen() { return talkGen; }, get talkGlow() { return talkGlow; },
+    set talkGlow(v) { talkGlow = v; }, get talkingNow() { return talkingNow; }, get talkSeq() { return talkSeq; },
     get talkUntil() { return talkUntil; }, set talkUntil(v) { talkUntil = v; }, get targetQ() { return targetQ; }, get TB() { return TB; },
     get texQueue() { return texQueue; }, get thrownFace() { return thrownFace; }, set thrownFace(v) { thrownFace = v; },
-    get thumbAge() { return thumbAge; }, get thumbPending() { return thumbPending; }, set thumbPending(v) { thumbPending = v; },
-    get titleActTick() { return titleActTick; }, get titleCreditsOn() { return titleCreditsOn; }, get titleDieHome() { return titleDieHome; },
-    get titleFocus() { return titleFocus; }, get titleGone() { return titleGone; }, set titleGone(v) { titleGone = v; },
-    get titleIdle() { return titleIdle; }, set titleIdle(v) { titleIdle = v; }, get titleRim() { return titleRim; },
+    get thumbAge() { return thumbAge; }, set thumbAge(v) { thumbAge = v; }, get thumbPending() { return thumbPending; },
+    set thumbPending(v) { thumbPending = v; }, get thumbWant() { return thumbWant; }, set thumbWant(v) { thumbWant = v; },
+    get tilt() { return tilt; }, get tiltNow() { return tiltNow; }, get titleActTick() { return titleActTick; }, get titleCam() { return titleCam; },
+    get titleCreditsOn() { return titleCreditsOn; }, get titleDieHome() { return titleDieHome; }, get titleFocus() { return titleFocus; },
+    get titleGone() { return titleGone; }, set titleGone(v) { titleGone = v; }, get titleIdle() { return titleIdle; },
+    set titleIdle(v) { titleIdle = v; }, get titlePose() { return titlePose; }, get titleRim() { return titleRim; },
     get titleShadow() { return titleShadow; }, get titleTarget() { return titleTarget; }, set titleTarget(v) { titleTarget = v; },
-    get titleTr() { return titleTr; }, set titleTr(v) { titleTr = v; }, get titleY() { return titleY; }, set titleY(v) { titleY = v; },
-    get tmpV() { return tmpV; }, get toL() { return toL; }, get tool() { return tool; }, set tool(v) { tool = v; },
-    get topScribe() { return topScribe; }, set topScribe(v) { topScribe = v; }, get toW() { return toW; }, get TT() { return TT; },
-    get veil() { return veil; }, set veil(v) { veil = v; }, get veilGo() { return veilGo; }, set veilGo(v) { veilGo = v; },
-    get veilQuad() { return veilQuad; }, set veilQuad(v) { veilQuad = v; }, get VRAM() { return VRAM; },
-    get vramRoom() { return vramRoom; }, set vramRoom(v) { vramRoom = v; }, get vramStats() { return vramStats; },
-    get vy() { return vy; }, set vy(v) { vy = v; }, get wakeHopV() { return wakeHopV; }, set wakeHopV(v) { wakeHopV = v; },
-    get walkK() { return walkK; }, set walkK(v) { walkK = v; }, get warmState() { return warmState; }, set warmState(v) { warmState = v; },
-    get warmT0() { return warmT0; }, set warmT0(v) { warmT0 = v; }, get wellWorld() { return wellWorld; }, get worldDie() { return worldDie; },
-    get worldModel() { return worldModel; }, get wtmp() { return wtmp; }, get Y_AXIS() { return Y_AXIS; },
-    get yaw() { return yaw; }, set yaw(v) { yaw = v; },
+    get titleTick() { return titleTick; }, get titleTr() { return titleTr; }, set titleTr(v) { titleTr = v; }, get titleY() { return titleY; },
+    set titleY(v) { titleY = v; }, get tmpAxis() { return tmpAxis; }, get tmpC() { return tmpC; }, get tmpN() { return tmpN; },
+    get tmpQ() { return tmpQ; }, get tmpV() { return tmpV; }, get toIns() { return toIns; }, get toL() { return toL; }, get tool() { return tool; },
+    set tool(v) { tool = v; }, get topScribe() { return topScribe; }, set topScribe(v) { topScribe = v; }, get toW() { return toW; },
+    get TT() { return TT; }, get updateBurn() { return updateBurn; }, get updateGrade() { return updateGrade; },
+    get updateHot() { return updateHot; }, get updateIntro() { return updateIntro; }, get updateLights() { return updateLights; },
+    get updateMats() { return updateMats; }, get updateRostos() { return updateRostos; }, get updateScribeDrop() { return updateScribeDrop; },
+    get updateWorld() { return updateWorld; }, get veil() { return veil; }, set veil(v) { veil = v; }, get veilGo() { return veilGo; },
+    set veilGo(v) { veilGo = v; }, get veilQuad() { return veilQuad; }, set veilQuad(v) { veilQuad = v; }, get veilTick() { return veilTick; },
+    get vertical() { return vertical; }, get VRAM() { return VRAM; }, get vramRoom() { return vramRoom; }, set vramRoom(v) { vramRoom = v; },
+    get vramStats() { return vramStats; }, get vy() { return vy; }, set vy(v) { vy = v; }, get wakeHop() { return wakeHop; },
+    set wakeHop(v) { wakeHop = v; }, get wakeHopV() { return wakeHopV; }, set wakeHopV(v) { wakeHopV = v; }, get walkK() { return walkK; },
+    set walkK(v) { walkK = v; }, get warmState() { return warmState; }, set warmState(v) { warmState = v; }, get warmT0() { return warmT0; },
+    set warmT0(v) { warmT0 = v; }, get wellWorld() { return wellWorld; }, get wobble() { return wobble; }, get wobbleEuler() { return wobbleEuler; },
+    get worldDie() { return worldDie; }, get worldDim() { return worldDim; }, set worldDim(v) { worldDim = v; },
+    get worldModel() { return worldModel; }, get wtmp() { return wtmp; }, get Y_AXIS() { return Y_AXIS; }, get yaw() { return yaw; },
+    set yaw(v) { yaw = v; },
   };
   // ── (fim do contexto) ──
   // som: só liga depois do primeiro toque/tecla (regra dos navegadores)
@@ -278,278 +316,28 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let accentK = 1; // (o quanto dela: baixa com o giz na mão, DESIGN.md §138)
   let accentNear = 1; // (de perto ela baixa: a menos de 1,3 m do que está na mira, pelo quadrado da distância, até 35%)
   let fogColor = FOG;
-
-  // ── o dado ──────────────────────────────────────────────────────────────
-  // Cubo arredondado de obsidiana com filete dourado e gemas no lugar dos
-  // pontos (cada face com a cor da sua habilidade; as bloqueadas ficam
-  // apagadas). A face ESCOLHIDA é sempre a que está virada pra CIMA.
-  const makeMats = () =>
-    DIE_FACES.map((n) => {
-      const f = FACES[n - 1];
-      return new THREE.MeshLambertMaterial({
-        map: dieFaceTexture(n, f.color, !f.unlocked),
-        emissive: 0xffffff,
-        emissiveMap: dieGlowTexture(n, f.color, !f.unlocked),
-        emissiveIntensity: 0.5,
-      });
-    });
-  const dieMats = makeMats(); // dado arremessado (dentro da sala)
-  const handMats = makeMats(); // dado do HUD: escurece enquanto o outro está fora
-  const dieGeo = new RoundedBoxGeometry(1, 1, 1, 4, 0.15);
-  // rebites dourados nos 8 cantos
-  const studGeo = new THREE.IcosahedronGeometry(0.075, 1);
-  const studMat = new THREE.MeshLambertMaterial({ color: 0xd4ac4e, emissive: 0x6a4a10, emissiveIntensity: 0.6 });
-  const buildDie = (mats: THREE.Material[]) => {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(dieGeo, mats));
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
-      const st = new THREE.Mesh(studGeo, studMat);
-      st.position.set(sx * 0.41, sy * 0.41, sz * 0.41);
-      g.add(st);
-    }
-    return g;
-  };
-
-  // dado do HUD: cena separada, desenhada por cima da sala, sempre visível
-  const dieScene = new THREE.Scene();
-  dieScene.add(new THREE.AmbientLight(0x9a8aa8, 1.6));
-  const key = new THREE.DirectionalLight(0xffe2b8, 2.2);
-  key.position.set(-1, 1.6, 1.4);
-  dieScene.add(key);
-  const fill = new THREE.DirectionalLight(0x6a88ff, 0.7);
-  fill.position.set(1.2, -0.6, 1);
-  dieScene.add(fill);
-  const dieCam = new THREE.PerspectiveCamera(45, 1, 0.05, 10);
-  const dieGroup = new THREE.Group();
-  dieScene.add(dieGroup);
-  const dieHolder = new THREE.Group();
-  dieGroup.add(dieHolder);
-  dieHolder.add(buildDie(handMats));
-  // tela inicial: quanto a sala desfoca
-  const TB = { blur: 0.9 };
   // Na tela inicial o dado da mão é desenhado com a CÂMERA DO MUNDO, no ponto do chão da sala em que ele caiu (perspectiva e profundidade da
   // sala), mas continua na camada dele (luz própria, nítido, sem o bloom da sala). No jogo, com a câmera do HUD.
   let dieInWorld = false;
-  // onde o dado da mão está na tela (NDC)
-  const dieOnScreen = (out: THREE.Vector3) => out.copy(dieGroup.position).project(dieInWorld ? camera : dieCam);
-  // TELA INICIAL: uma luz fria de trás no dado do HUD (o feixe do poço). O chão e o entulho em volta dele são os DA SALA (ver titlePose)
-  const titleRim = new THREE.DirectionalLight(0xc8d6ff, 0);
-  titleRim.position.set(-0.4, 1.2, -1.6);
-  dieScene.add(titleRim);
-
-  // dado arremessado: vive dentro da sala, com física própria
-  const worldDie = new THREE.Group();
-  const worldModel = buildDie(dieMats);
-  worldModel.scale.setScalar(0.42);
-  worldModel.traverse((o) => (o.castShadow = true)); // o dado pousado também faz sombra nas chamas que projetam sombra
-  worldDie.add(worldModel);
-  worldDie.visible = false;
-  scene.add(worldDie);
-  // sombra de contato do dado no mundo (pontilhada): embaixo dele no chão; maior e mais fraca quanto mais alto ele está
-  const dieShadowMat = new THREE.MeshBasicMaterial({ map: blobShadowTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 });
-  const dieShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), dieShadowMat);
-  dieShadow.rotation.x = -Math.PI / 2;
-  dieShadow.renderOrder = 3;
-  dieShadow.visible = false;
-  scene.add(dieShadow);
-  // o CORPO do jogador para as sombras: invisível (não pinta nada), mas projeta a sombra dele quando há uma luz que projeta sombra
-  const bodyMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-  const body = new THREE.Group();
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 1.3, 8), bodyMat);
-  torso.position.y = 0.75;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), bodyMat);
-  head.position.y = 1.55;
-  for (const m of [torso, head]) {
-    m.castShadow = true;
-    body.add(m);
-  }
-  scene.add(body);
-  // "fantasma" do dado: mostra onde ele ficaria se for posicionado
-  const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false, fog: false });
-  const ghost = new THREE.Mesh(dieGeo, ghostMat);
-  ghost.scale.setScalar(0.42);
-  ghost.visible = false;
-  scene.add(ghost);
-
-  // visto de cima e de frente, girando devagar em torno do eixo vertical
-  const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0, 0)); // pouca inclinação: o rosto da frente fica reto para o jogador, e ainda se vê um pouco da face de cima
-  const targetQ = new THREE.Quaternion();
-  const curQ = new THREE.Quaternion();
-  const wobble = new THREE.Quaternion();
-  const wobbleEuler = new THREE.Euler();
-  const spinQ = new THREE.Quaternion();
-  const Y_AXIS = new THREE.Vector3(0, 1, 0);
-  const faceQ = (n: number) => {
-    const [x, y, z] = FACE_EULER[n] ?? FACE_EULER[1];
-    return new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
-  };
-  // leva a face n para CIMA (+y)
-  const upQ = (n: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)).multiply(faceQ(n));
-  const tiltNow = new THREE.Quaternion(); // a inclinação do dado: some na cena (o dado fica de frente, sem inclinar)
-  const idQ = new THREE.Quaternion();
-  const lifeQ = new THREE.Quaternion();
-  const computeTarget = (n: number, spin: number) =>
-    targetQ.copy(tiltNow).multiply(spinQ.setFromAxisAngle(Y_AXIS, spin)).multiply(upQ(n));
-
   let face = 1; // face escolhida (virada pra cima no HUD)
-  let rostosDirty = false; // a face escolhida mudou: refazer os rostos
   let thrownFace = 3; // face do dado que está lá fora
   let dieThrown = true; // false = foi posicionado (não pega a gema)
   let handDim = 0; // 0 = dado na mão, 1 = dado lá fora
   let burnHeat = 0; // 0..1: o dado esquentando na cena de queimar
   let talkGlow = 0; // o dado caído brilha quando fala
   let handTalk = 0; // o dado da mão pulsa quando fala
-  // ── o dado vivo: olha, pisca, se assusta, cochila (ver dielife.ts) ──
-  const rostoP = [0, 0, 0, 0, 0, 0]; // 0..1: quanto cada face é rosto agora
   let eyesShut = false; // (tela inicial: o piscar lento antes do jogo novo)
-  const life = new DieLife();
   let lifeGlow = 1; // multiplicador do brilho das gemas vindo da "vida"
-  const dieNdc = new THREE.Vector3();
-  const tgtNdc = new THREE.Vector3();
-  const lookedPos = new THREE.Vector3(); // última inscrição que o jogador encarou
   let lookedT = 99; // há quanto tempo
-  // para onde o dado olha agora: inscrição encarada > braseiro à frente > porta > nada (ele vagueia)
   let titleTarget: LifeTarget | null = null; // tela inicial: para onde o olho do dado vai (o mouse, a opção marcada, o dedo)
-  const lifeTarget = (): LifeTarget | null => {
-    if (mode === 'load' || booting) return loadTarget();
-    if (mode === 'title') return titleTarget;
-    if (dieCineTarget > 0.5) return { dx: 0, dy: 0, player: true }; // na cena, o dado olha DIRETO para o jogador
-    if (forcedLook && performance.now() < forcedLook.until) {
-      // o dado MOSTRA uma coisa (apontar): inclina-se para ela, com vontade
-      dieOnScreen(dieNdc);
-      // (a coisa está ATRÁS do jogador: a projeção inverteria o lado; ele se inclina todo para o lado dela, "olha por cima do ombro")
-      tgtNdc.copy(forcedLook.p).applyMatrix4(camera.matrixWorldInverse);
-      if (tgtNdc.z > -0.3) return { dx: tgtNdc.x >= 0 ? 1 : -1, dy: 0.15, eager: true, player: false };
-      tgtNdc.copy(forcedLook.p).project(camera);
-      const fx = tgtNdc.x - dieNdc.x;
-      const fy = tgtNdc.y - dieNdc.y;
-      if (Number.isFinite(fx + fy)) return { dx: fx, dy: fy, eager: true, player: false };
-    }
-    camera.getWorldDirection(lookDir);
-    const pick = (p: THREE.Vector3, minCos: number, maxD: number): number => {
-      toIns.copy(p).sub(camera.position);
-      const d = toIns.length();
-      if (d > maxD || d < 0.3) return -1;
-      toIns.divideScalar(d);
-      const c = lookDir.dot(toIns);
-      return c > minCos ? c : -1;
-    };
-    const ndcOf = (p: THREE.Vector3, eager = false, player = false): LifeTarget | null => {
-      dieOnScreen(dieNdc);
-      tgtNdc.copy(p).project(camera);
-      const dx = tgtNdc.x - dieNdc.x;
-      const dy = tgtNdc.y - dieNdc.y;
-      return Number.isFinite(dx + dy) ? { dx, dy, eager, player } : null;
-    };
-    if (lookedT < 1.6) return ndcOf(lookedPos);
-    if (dieState === 'hand') {
-      const eagerFire = hasDie && tool === 'die' && face === 3;
-      let best: THREE.Vector3 | null = null;
-      let bc = 0;
-      const sp = new THREE.Vector3();
-      for (const i of activeRooms) {
-        for (const s of rooms[i].sockets ?? []) {
-          if (s.r <= 0) continue; // pilar ainda escondido: o dado não o "vê"
-          toW(i, sp.set(s.x, s.y, s.z));
-          const c = pick(sp, 0.35, 7);
-          if (c > bc) {
-            bc = c;
-            best = sp.clone();
-          }
-        }
-      }
-      if (best) return ndcOf(best, eagerFire);
-      const r = rooms[curRoom];
-      if (r) {
-        const ex = exitOf(r);
-        toW(curRoom, sp.set(ex.x, 1.4 + (r.exitDy ?? 0), ex.z));
-        if (pick(sp, 0.6, 10) > 0) return ndcOf(sp);
-      }
-    }
-    return null;
-  };
   // fala do dado (balão): da mão ou, antes de pegá-lo, do dado caído no chão.
   // As falas da HISTÓRIA têm prioridade: enquanto uma está sendo escrita ou lida (`talkUntil`), a tradução por desenho e os comentários soltos esperam
   // (antes os dois disputavam o mesmo balão e um apagava o outro no meio da escrita).
   let talkUntil = 0;
-  // a boca mexe enquanto a fala está sendo ESCRITA no balão (o tempo real de escrita de cada fala)
-  let mouthUntil = 0;
-  let mouthId = -1;
-  const talkingNow = () => {
-    const ch = chatterStore.get();
-    if (ch && ch.id !== mouthId) {
-      mouthId = ch.id;
-      mouthUntil = performance.now() + lineMs(ch.glyphs, !!ch.pic);
-    }
-    return !!ch && performance.now() < mouthUntil;
-  };
   let forcedLook: { p: THREE.Vector3; until: number } | null = null;
   let talkGen = 0; // (pular a abertura cancela as falas do dado que ainda iam aparecer)
-  const saySay = (glyphs: string[], o?: { pic?: string; delay?: number; joy?: boolean }) => {
-    talkUntil = Math.max(talkUntil, performance.now() + (o?.delay ?? 0) * 1000 + 150 + lineMs(glyphs, !!o?.pic) + LINGER_MS);
-    const gen = talkGen;
-    window.setTimeout(() => {
-      if (gen !== talkGen) return;
-      if (!hasDie && !worldDie.visible) return;
-      chatter.say(glyphs, o?.pic);
-      handTalk = 1;
-      handPop = Math.max(handPop, 0.5);
-      chatCool = Math.max(chatCool, 30); // depois de falar de propósito, fica calado um tempo
-      sfx.play('uiblip', 0.6);
-      if (o?.joy) life.react('joy');
-    }, (o?.delay ?? 0) * 1000);
-  };
-  // posição do dado na tela, em % da janela (o balão de fala se centra nela)
-  let dieUp = 19;
   let dieCssX = -1;
   let dieCssY = -1;
-  const publishDieScreen = () => {
-    // de onde o balão de fala sai: do dado da mão, ou (antes de o jogador pegá-lo) do dado caído no chão
-    let x: number;
-    let y: number;
-    let up: number;
-    if (dieGroup.visible || !worldDie.visible) {
-      dieOnScreen(dieNdc);
-      x = ((dieNdc.x + 1) / 2) * 100;
-      y = ((1 - dieNdc.y) / 2) * 100;
-      up = 19 + 15 * dieCine; // o balão sobe junto quando o dado cresce na cena
-    } else {
-      // a ponta do balão no TOPO do dado (com o zoom da abertura ele fica grande: o balão não cobre o rosto)
-      dieNdc.copy(worldDie.position).setY(worldDie.position.y + 0.42 * worldModel.scale.x + 0.05).project(camera);
-      x = Math.max(14, Math.min(86, ((dieNdc.x + 1) / 2) * 100));
-      y = Math.max(26, Math.min(92, ((1 - dieNdc.y) / 2) * 100));
-      up = 2;
-    }
-    if (Math.abs(x - dieCssX) > 0.15 || Math.abs(y - dieCssY) > 0.15) {
-      dieCssX = x;
-      dieCssY = y;
-      const st = document.documentElement.style;
-      st.setProperty('--die-x', `${x.toFixed(2)}%`);
-      st.setProperty('--die-y', `${y.toFixed(2)}%`);
-    }
-    if (Math.abs(up - dieUp) > 0.2) {
-      dieUp = up;
-      document.documentElement.style.setProperty('--die-up', `${up.toFixed(1)}vh`);
-    }
-  };
-  // ── o dado "traduz" o glifo: ao olhar uma palavra que tem desenho, a face de CIMA mostra o rabisco por alguns segundos ──
-  const SKETCH_WORDS: Record<string, SketchKind> = { brasa: 'braseiro', acender: 'chama', porta: 'porta', placa: 'placa' }; // palavra (id do léxico) -> desenho
-  const SKETCH_MAX = 3; // só nas primeiras vezes que a palavra aparece: a ajuda diminui
-  const SKETCH_KEY = slotKey('sketch');
-  const SKETCH_SPIN = 0; // giro (rad) em que o desenho fica de pé para quem olha; o dado para de girar enquanto ele aparece
-  const sketchCount: Record<string, number> = (() => {
-    try {
-      return JSON.parse(localStorage.getItem(SKETCH_KEY) || '{}');
-    } catch {
-      return {};
-    }
-  })();
-  // linha do tempo (s): 0 a 0,4 as gemas escurecem e o dado dá um impulso; 0,4 a 1,3 o desenho entra pontilhado; ~1,3 o dado FALA (glifo + desenho);
-  // segura; nos últimos 0,9 s o desenho se desfaz do mesmo jeito e as gemas voltam.
-  const SK_IN0 = 0.4;
-  const SK_IN1 = 1.3;
-  const SK_LIFE = 6;
-  const SK_OUT = 0.9;
   let sketchOn: {
     i: number;
     age: number;
@@ -560,184 +348,16 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     em: THREE.Texture | null;
     blend: ReturnType<typeof dieSketchBlend>;
   } | null = null;
-  const endSketch = () => {
-    if (!sketchOn) return;
-    const m = handMats[sketchOn.i];
-    m.map = sketchOn.map;
-    m.emissiveMap = sketchOn.em;
-    m.needsUpdate = true;
-    sketchOn.blend.dispose();
-    sketchOn = null;
-  };
-  // 0 = face normal, 1 = desenho inteiro
-  const sketchP = () => {
-    if (!sketchOn) return 0;
-    const a = sketchOn.age;
-    const k = a < SK_IN1 ? Math.max(0, (a - SK_IN0) / (SK_IN1 - SK_IN0)) : a > SK_LIFE - SK_OUT ? Math.max(0, (SK_LIFE - a) / SK_OUT) : 1;
-    return k * k * (3 - 2 * k);
-  };
-  const showSketch = (word: string, force = false) => {
-    const kind = SKETCH_WORDS[word];
-    if (!kind || sketchOn) return;
-    if (!force && performance.now() < talkUntil) return; // o dado está no meio de uma fala da história
-    if (!force) {
-      if ((sketchCount[word] ?? 0) >= SKETCH_MAX) return;
-      sketchCount[word] = (sketchCount[word] ?? 0) + 1;
-      try {
-        if (!BENCH) localStorage.setItem(SKETCH_KEY, JSON.stringify(sketchCount));
-      } catch {
-        /* sem armazenamento: tudo bem */
-      }
-    }
-    const i = DIE_FACES.indexOf(face);
-    const f = FACES[face - 1];
-    const m = handMats[i];
-    const blend = dieSketchBlend(face, f.color, !f.unlocked, kind);
-    sketchOn = { i, age: 0, word, kind, spoke: false, map: m.map, em: m.emissiveMap, blend };
-    m.map = blend.map; // com p = 0 a mistura é idêntica à face normal: nenhum salto
-    m.emissiveMap = blend.glow;
-    m.needsUpdate = true;
-    handPop = Math.max(handPop, 0.5); // o impulso do dado
-    chatCool = Math.max(chatCool, 20); // não fala outra coisa por cima
-  };
-  const updateMats = () => {
-    DIE_FACES.forEach((n, i) => {
-      handMats[i].emissiveIntensity = (n === face ? 1.6 : 0.5) * (1 - 0.65 * handDim) * (1 + 1.6 * handTalk) * (sketchOn && sketchOn.i === i ? 1 + 0.5 * sketchP() : 1) * (sketchOn && sketchOn.age < SK_IN0 ? 1 - 0.6 * (sketchOn.age / SK_IN0) : 1) * lifeGlow * (1 + 0.7 * rostoP[i])
-      handMats[i].color.setScalar(1 - 0.5 * handDim);
-      dieMats[i].emissiveIntensity = (n === thrownFace ? 1.4 : 0.5) * (1 + 2.2 * burnHeat + 2.4 * talkGlow);
-    });
-  };
-  const applyFace = (n: number) => {
-    endSketch();
-    face = n;
-    rostosDirty = true;
-    updateMats();
-    accentLight.color.set(FACES[n - 1]?.color ?? '#ffffff');
-  };
-  applyFace(3); // o jogo começa na face Fogo
-  computeTarget(face, 0);
-  // ── o ROSTO de cada número: a face virada para o jogador (a de baixo, que ele vê de frente) vira um rosto; as gemas viram os olhos (ver `dieRostoBlend`) ──
-  let rostos: ReturnType<typeof dieRostoBlend>[] = [];
-  const rostoLast = [0, 0, 0, 0, 0, 0];
-  const rostoKey: string[] = ['', '', '', '', '', ''];
-  // quantos giros de 90° cada face lateral precisa para o rosto ficar de pé quando ela vem para a frente (depende da face escolhida, que fica em cima)
-  const FACE_UP = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 1, 0)];
-  const faceTurn = (i: number) => {
-    const q = upQ(face);
-    const nw = new THREE.Vector3().copy(FACE_N_LOCAL[i]).applyQuaternion(q);
-    if (Math.abs(nw.y) > 0.9) return 0; // a de cima (escolhida) e a de baixo
-    const up = new THREE.Vector3().copy(FACE_UP[i]).applyQuaternion(q);
-    up.applyAxisAngle(Y_AXIS, -Math.atan2(nw.x, nw.z)); // traz a face para a frente do jogador
-    const k = Math.round(Math.atan2(up.x, up.y) / (Math.PI / 2));
-    return (4 - (((k % 4) + 4) % 4)) % 4; // giros horários para desfazer a rotação
-  };
-  const buildRostos = () => {
-    rostos.forEach((r) => r.dispose());
-    rostos = DIE_FACES.map((n, i) => {
-      const f = FACES[n - 1];
-      const b = dieRostoBlend(n, f.color, !f.unlocked, faceTurn(i));
-      handMats[i].map = b.map;
-      handMats[i].emissiveMap = b.glow;
-      handMats[i].needsUpdate = true;
-      b.set(rostoP[i]);
-      rostoKey[i] = '';
-      return b;
-    });
-  };
-  const FRONT = new THREE.Vector3(0, -0.72, 0.7).normalize(); // para o jogador e para baixo
-  const FACE_N_LOCAL = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1)];
-  const FACE_N = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1)];
-  const nW = new THREE.Vector3();
-  let rostoLookT = 1;
-  let rostoLookUsed = false;
-  const updateRostos = (dt: number) => {
-    rostoLookT += dt;
-    rostoLookUsed = false;
-    if (rostosDirty) {
-      rostosDirty = false;
-      buildRostos(); // a face escolhida mudou: as faces laterais giram de outro jeito
-    }
-    FRONT.set(0, -0.72 * (1 - dieCine), 0.7 + 0.3 * dieCine).normalize(); // na cena, o rosto fica de frente (sem inclinar)
-    if (mode === 'load') FRONT.set(-dieGroup.position.x, -dieGroup.position.y, -dieGroup.position.z).normalize(); // (no canto: a face que olha para a câmera)
-    DIE_FACES.forEach((_, i) => {
-      nW.copy(FACE_N[i]).applyQuaternion(dieHolder.quaternion);
-      const d = nW.dot(FRONT);
-      const k = Math.max(0, Math.min(1, (d - 0.55) / 0.33));
-      const target = k * k * (3 - 2 * k);
-      rostoP[i] += (target - rostoP[i]) * Math.min(1, dt * 5);
-      // o rosto que está à vista olha em volta: os olhos e as sobrancelhas acompanham o olhar do dado (só refaz a textura quando o olhar muda um pixel)
-      if (rostoP[i] > 0.05 && rostos[i]) {
-        const lk = life.out.look;
-        const q = {
-          ex: Math.round(lk.x * 5),
-          ey: Math.round(-lk.y * 4),
-          by: Math.round(-lk.brow * 3),
-          closed: lk.closed || eyesShut,
-          mo: eyesShut ? 0 : Math.round(lk.mouth * 4),
-          mx: Math.round(lk.mx * 2),
-          mw: Math.round(lk.mw * 3),
-          sq: Math.round(lk.squint * 3),
-          nose: lk.nose,
-          bl: Math.round(lk.bl * 1.45),
-          br: Math.round(lk.br * 1.45),
-          sd: Math.round(lk.side * 4),
-          ir: lk.iris < -0.5 ? -1 : 0,
-        };
-        const key = `${q.ex},${q.ey},${q.by},${q.closed},${q.mo},${q.mx},${q.mw},${q.sq},${q.nose},${q.bl},${q.br},${q.sd},${q.ir}`;
-        // (o olhar refaz a textura no máximo ~15 vezes por segundo: cada troca recompõe e reenvia duas imagens à placa de vídeo, e o olho em
-        // pixel andando a 15 quadros por segundo não se nota; DESIGN.md §106)
-        if (rostoKey[i] !== key && rostoLookT >= 1 / 15) {
-          rostoKey[i] = key;
-          rostos[i].setLook(q);
-          rostoLookUsed = true;
-        }
-      }
-      if (Math.abs(rostoP[i] - rostoLast[i]) > 0.03 || (rostoP[i] < 0.005 && rostoLast[i] > 0) || (rostoP[i] > 0.995 && rostoLast[i] < 1)) {
-        if (!(sketchOn && sketchOn.i === i)) rostos[i]?.set(rostoP[i]);
-        rostoLast[i] = rostoP[i];
-      }
-    });
-    if (rostoLookUsed) rostoLookT = 0;
-  };
-  // a MARCA de cada face: o glifo do efeito (3 Fogo = ACENDER, 2 Peso = IGUAL/PESAR, 1 Ricochete = ECO), só depois de o jogador ter visto a palavra e com a face liberada;
-  // as outras ficam com a marca apagada (a palavra delas ainda não está definida na língua). Ver DESIGN.md §27.
-  const FACE_WORD: Record<number, string> = { 3: 'acender', 2: 'igual', 1: 'eco' };
-  const marksSig = () => {
-    let sig = '';
-    for (let n = 1; n <= 6; n++) {
-      const w = FACE_WORD[n];
-      const g = w && FACES[n - 1].unlocked && diaryStore.get().seen[w] ? LEX[w]?.g : undefined;
-      if (g) faceMarks[n] = g;
-      else faceMarks[n] = 'blank';
-      sig += g ? '1' : '0';
-    }
-    return sig;
-  };
-  // faces liberadas pela história: refaz as texturas do dado quando um marco libera uma nova
-  let facesSig = FACES.map((f) => +f.unlocked).join('') + marksSig();
-  const refreshFaces = () => {
-    const sig = FACES.map((f) => +f.unlocked).join('') + marksSig();
-    if (sig === facesSig) return; // só refaz se uma face mudou (o progresso também guarda outras coisas)
-    facesSig = sig;
-    endSketch();
-    for (const mats of [dieMats, handMats]) {
-      DIE_FACES.forEach((n, i) => {
-        const f = FACES[n - 1];
-        mats[i].map = dieFaceTexture(n, f.color, !f.unlocked);
-        mats[i].emissiveMap = dieGlowTexture(n, f.color, !f.unlocked);
-        mats[i].needsUpdate = true;
-      });
-    }
-    buildRostos(); // o dado da mão volta a ter os rostos
-  };
-  const unsubProgress = progressStore.subscribe(refreshFaces);
-  const unsubDiaryFaces = diaryStore.subscribe(refreshFaces);
-  buildRostos();
-  curQ.copy(targetQ);
   let spin = Math.PI; // começa com uma face lateral bem de frente
   let spinTo: number | null = null; // o próximo quarto de volta (o dado vira em PASSOS, não sem parar)
   let spinHold = 9;
-  const spinSnap = (x: number) => Math.PI + Math.round((x - Math.PI) / (Math.PI / 2)) * (Math.PI / 2);
+  // ── O DADO: AS MALHAS E O HUD (engine/diehud.ts) ──
+  const {
+    dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body,
+    ghostMat, ghost, tilt, targetQ, curQ, wobble, wobbleEuler, Y_AXIS, faceQ, tiltNow, idQ, lifeQ, computeTarget, rostoP, life, dieNdc, lookedPos,
+    lifeTarget, talkingNow, saySay, publishDieScreen, SKETCH_WORDS, SKETCH_MAX, SKETCH_SPIN, sketchCount, SK_IN1, SK_LIFE, endSketch, sketchP,
+    showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap,
+  } = createDieHud(cx);
 
 
   // ── pedra-sabão (giz) ───────────────────────────────────────────────────
@@ -1023,7 +643,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const { solvedWas, solvedRang, solveWatch, makeCtx } = createRoomCtx(cx);
 
   // ── O MUNDO (engine/world.ts) ──
-  const { bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, culledRooms, setCulled, applyActive, nearSurfaces } = createWorld(cx);
+  const {
+    bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld,
+    culledRooms, setCulled, applyActive, nearSurfaces,
+  } = createWorld(cx);
 
   // ── O MOTOR DE LUZ (engine/lights.ts) ──
   let budget = BUDGET.alta;
@@ -1123,142 +746,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
 
   // ── A LEITURA (engine/reading.ts) ──
   const { lookDir, toIns, readInscriptions } = createReading(cx);
-
-  // ── movimento e colisão do dado ─────────────────────────────────────────
-  const collideBox = (b: BoxT, e: number): THREE.Vector3 | null => {
-    tmpC.set(clamp(dieP.x, b.min.x, b.max.x), clamp(dieP.y, b.min.y, b.max.y), clamp(dieP.z, b.min.z, b.max.z));
-    tmpN.subVectors(dieP, tmpC);
-    const d2 = tmpN.lengthSq();
-    if (d2 >= R * R) return null;
-    let pen: number;
-    if (d2 > 1e-10) {
-      const d = Math.sqrt(d2);
-      tmpN.divideScalar(d);
-      pen = R - d;
-    } else {
-      // centro dentro da caixa: empurra pelo eixo de menor penetração
-      const opts6: [number, number, number, number][] = [
-        [dieP.x - b.min.x, -1, 0, 0],
-        [b.max.x - dieP.x, 1, 0, 0],
-        [dieP.y - b.min.y, 0, -1, 0],
-        [b.max.y - dieP.y, 0, 1, 0],
-        [dieP.z - b.min.z, 0, 0, -1],
-        [b.max.z - dieP.z, 0, 0, 1],
-      ];
-      opts6.sort((p, q) => p[0] - q[0]);
-      tmpN.set(opts6[0][1], opts6[0][2], opts6[0][3]);
-      pen = opts6[0][0] + R;
-    }
-    dieP.addScaledVector(tmpN, pen);
-    const vn = dieV.dot(tmpN);
-    if (vn < 0) dieV.addScaledVector(tmpN, -(1 + e) * vn);
-    return tmpN;
-  };
-
-  const puffWarm = new THREE.Color(0.3, 0.24, 0.18); // (um tanto da luz quente das chamas, que a ambiente não conta)
-  const puffN = new THREE.Vector3();
-  const puffAt = new THREE.Vector3();
-  let emberAcc = 0;
-  const stepDie = (dt: number) => {
-    const ph = PHYS[thrownFace] ?? PHYS[1];
-    dieV.y -= ph.g * dt;
-    dieP.addScaledVector(dieV, dt);
-    const vx0 = dieV.x;
-    const vy0 = dieV.y;
-    const vz0 = dieV.z;
-    let ground = false;
-    let flat = true;
-    // chão (plano ou rampa)
-    const room = rooms[dieRoom];
-    const fy = room.dieFloor(dieP.x, dieP.z) + R;
-    if (dieP.y < fy) {
-      const eps = 0.05;
-      const gx = (room.dieFloor(dieP.x + eps, dieP.z) - room.dieFloor(dieP.x - eps, dieP.z)) / (2 * eps);
-      const gz = (room.dieFloor(dieP.x, dieP.z + eps) - room.dieFloor(dieP.x, dieP.z - eps)) / (2 * eps);
-      gN.set(-gx, 1, -gz).normalize();
-      dieP.y = fy;
-      const vn = dieV.dot(gN);
-      if (vn < 0) dieV.addScaledVector(gN, -(1 + ph.e) * vn);
-      ground = true;
-      flat = gN.y > 0.98;
-    }
-    room.clampDie(dieP, dieV, ph.e, R);
-    for (const b of room.boxes) {
-      const n = collideBox(b, ph.e);
-      if (n && n.y > 0.7) ground = true;
-    }
-    const imp = Math.hypot(dieV.x - vx0, dieV.y - vy0, dieV.z - vz0);
-    sfx.bounce(imp);
-    // a pancada levanta poeira (DESIGN.md §100): no ponto do toque, espalhando rente à superfície. A normal é a direção do tranco
-    if (imp > 1.7) {
-      puffN.set(dieV.x - vx0, dieV.y - vy0, dieV.z - vz0).divideScalar(imp);
-      puffAt.copy(dieP).addScaledVector(puffN, -R);
-      toW(dieRoom, puffN.add(puffAt), puffN);
-      toW(dieRoom, puffAt);
-      puffs.hit(puffAt, puffN.sub(puffAt).normalize(), Math.min(1, (imp - 1.7) / 6));
-    }
-    // o dado de Fogo deixa brasas para trás no voo
-    if (thrownFace === 3 && (emberAcc += dt) > 0.034) {
-      emberAcc = 0;
-      toW(dieRoom, dieP, puffAt);
-      puffs.ember(puffAt, dieV);
-    }
-    if (ground) {
-      const k = Math.exp(-ph.fr * dt);
-      dieV.x *= k;
-      dieV.z *= k;
-      if (flat && Math.abs(dieV.y) < 0.6) dieV.y = 0;
-      dieW.set(dieV.z, 0, -dieV.x).divideScalar(R * 1.6); // rola no chão
-    }
-    dieRoll = ground && flat ? Math.min(1, Math.hypot(dieV.x, dieV.z) / 6) : 0;
-    if (ground && dieV.length() < 0.45) restTimer += dt;
-    else restTimer = 0;
-    if (restTimer > 0.2) {
-      dieState = 'rest';
-      dieV.set(0, 0, 0);
-      restReturn = 0;
-      if (landQ) {
-        restQ.copy(landQ); // o dado da abertura já chegou assim: nada de se debater no chão
-        landQ = null;
-      } else {
-        const yawQ = tmpQ.setFromAxisAngle(tmpAxis.set(0, 1, 0), Math.random() * Math.PI * 2);
-        restQ.copy(yawQ).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0))).multiply(faceQ(thrownFace));
-      }
-      room.onDieRest?.();
-      sfx.play('rest');
-      dieRoll = 0;
-    }
-  };
-
-  // onde fica o dado na mão (em coordenadas do mundo): por aqui ele sai e volta
-  const handWorld = (out: THREE.Vector3) => {
-    camera.updateMatrixWorld();
-    camera.getWorldDirection(fwdV);
-    rightV.set(Math.cos(yaw), 0, -Math.sin(yaw));
-    return out.copy(camera.position).addScaledVector(fwdV, 0.6).addScaledVector(rightV, 0.3).setY(camera.position.y - 0.26);
-  };
-  const animFrom = new THREE.Vector3();
-  const animTo = new THREE.Vector3();
   let animT = 0;
-
-  // recolher: o dado voa de volta até a mão (em vez de sumir)
-  const recall = () => {
-    if (dieState === 'hand' || dieState === 'returning' || dieState === 'placing') return;
-    animFrom.copy(worldDie.position);
-    animT = 0;
-    dieState = 'returning';
-    sfx.play('recall');
-  };
-
-  // vira a câmera suavemente para um ponto do MUNDO (o `ctx.lookAt` das salas faz o mesmo com um ponto da sala)
-  const lookAtWorld = (gp: THREE.Vector3, dur: number) => {
-    const wx = gp.x - pos.x;
-    const wy = gp.y - pos.y;
-    const wz = gp.z - pos.z;
-    const y1 = Math.atan2(-wx, -wz);
-    const dy = Math.atan2(Math.sin(y1 - yaw), Math.cos(y1 - yaw)); // caminho mais curto
-    camTween = { y0: yaw, p0: pitch, y1: yaw + dy, p1: clamp(Math.atan2(wy, Math.hypot(wx, wz)), -1.0, 1.0), t: 0, dur };
-  };
+  // ── O DADO: A FÍSICA (engine/die.ts) ──
+  const { puffWarm, stepDie, handWorld, animFrom, animTo, recall, lookAtWorld } = createDie(cx);
 
   // ── O ALTAR (DESIGN.md §77): o dado sai da mão, para na boca de um nicho da parede, vira para o jogador a face ainda selada e entra DEVAGAR;
   // a pedra fecha, a luz acende lá dentro (o marco que libera a face nova), a pedra abre e ele sai com a face nova virada para o jogador e volta
@@ -1563,157 +1053,14 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       }
     }
   };
-
-  const throwDie = () => {
-    if (dieState !== 'hand' || busy()) return;
-    thrownFace = face;
-    dieThrown = true;
-    updateMats();
-    const ph = PHYS[face] ?? PHYS[1];
-    camera.getWorldDirection(fwdV);
-    dieRoom = curRoom;
-    handWorld(dieP);
-    toL(dieRoom, dieP); // a posição (e a velocidade) do dado são locais à sala dele
-    {
-      // (enigmista, DESIGN.md §123) a mão fica 0,6 m à frente do olho: colado numa grade ou num muro, o dado nascia DO OUTRO LADO deles.
-      // Agora ele sai do último ponto livre entre o olho e a mão (no espaço aberto, nada muda)
-      const eyeL = toL(dieRoom, new THREE.Vector3().copy(camera.position));
-      const q = new THREE.Vector3();
-      const hit = (p: THREE.Vector3) => rooms[dieRoom].boxes.some((b) => (p.x - clamp(p.x, b.min.x, b.max.x)) ** 2 + (p.y - clamp(p.y, b.min.y, b.max.y)) ** 2 + (p.z - clamp(p.z, b.min.z, b.max.z)) ** 2 < R * R);
-      let free = 0;
-      for (let k = 1; k <= 12; k++) {
-        q.lerpVectors(eyeL, dieP, k / 12);
-        if (hit(q)) break;
-        free = k / 12;
-      }
-      if (free < 1) dieP.copy(q.lerpVectors(eyeL, dieP, free));
-    }
-    dieV.copy(fwdV).multiplyScalar(ph.speed);
-    dieV.y += ph.up * ph.speed;
-    dieV.addScaledVector(moveVel, 0.6); // herda um pouco do movimento de quem arremessa
-    places[dieRoom].dirToLocal(dieV);
-    if (face === 3 && fireAimOn) {
-      // MIRA DE FOGO: o dado vai até o ponto da frase realçada
-      const v = arcTo(dieP, toL(dieRoom, fireAimPt, tmpV), ph.speed, ph.g);
-      if (v) dieV.copy(v);
-    }
-    dieW.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
-    toW(dieRoom, dieP, worldDie.position);
-    worldModel.scale.setScalar(0.42);
-    worldDie.visible = true;
-    dieState = 'flying';
-    restTimer = 0;
-    sfx.play('throw');
-  };
-
-  // Posicionar: em vez de arremessar, o jogador coloca o dado com cuidado no ponto
-  // que a mira aponta (alcance curto). Serve pra apertar placa e acender o braseiro
-  // com precisão — mas o dado "posicionado" não pega segredos: pra eles
-  // ainda é preciso arremessar (ricochete).
-  const PLACE_RANGE = 3.2;
-  const aimPoint = (): { p: THREE.Vector3; n: THREE.Vector3; room: number; obj: THREE.Object3D } | null => {
-    camera.updateMatrixWorld();
-    ray.setFromCamera(ndc0, camera);
-    ray.far = PLACE_RANGE;
-    const hit = ray.intersectObjects(nearSurfaces(), false)[0];
-    if (!hit || !hit.face) return null;
-    // só dá pra posicionar dentro do salão (não no corredor, que é só passagem)
-    if (connectorAt(hit.point)) return null;
-    const ri = roomAt(hit.point);
-    const lp = toL(ri, hit.point, wtmp);
-    if (lp.z < rooms[ri].doorZ - 0.1 || lp.z > rooms[ri].entranceZ - 0.15) return null; // (a própria porta conta: há portas que são lousas)
-    if (inExitCorridor(rooms[ri], lp, 0.1)) return null;
-    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
-    if (n.dot(ray.ray.direction) > 0) n.negate();
-    return { p: hit.point, n, room: ri, obj: hit.object };
-  };
-  const placeDie = () => {
-    if (dieState !== 'hand' || busy()) return;
-    const a = aimPoint();
-    if (!a) {
-      caption(T('Longe demais', 'Too far', 'Demasiado lejos'), '', '#cfc6e8');
-      return;
-    }
-    thrownFace = face;
-    dieThrown = false;
-    updateMats();
-    dieRoom = a.room;
-    animTo.copy(a.p).addScaledVector(a.n, R + 0.02);
-    // encaixe: perto de um braseiro/altar, o dado vai exatamente pro centro, em cima dele
-    const ap = toL(a.room, a.p, wtmp);
-    let best = 0.6; // tolerância vertical (m)
-    for (const s of rooms[a.room].sockets ?? []) {
-      const dh = Math.hypot(ap.x - s.x, ap.z - s.z);
-      const dy = Math.abs(ap.y - s.y);
-      if (dh <= s.r && dy < best) {
-        best = dy;
-        toW(a.room, animTo.set(s.x, s.y + R + 0.02, s.z));
-      }
-    }
-    // a mira caiu no braseiro (o cilindro invisível do modelo 3D, em qualquer altura): o dado vai para cima da cesta
-    const sk = a.obj.userData.socket as Socket | undefined;
-    if (sk && sk.r > 0) toW(a.room, animTo.set(sk.x, sk.y + R + 0.02, sk.z));
-    handWorld(animFrom);
-    animT = 0;
-    dieV.set(0, 0, 0);
-    dieW.set(0, 0, 0);
-    worldDie.position.copy(animFrom);
-    worldModel.scale.setScalar(0.3);
-    worldDie.quaternion.setFromAxisAngle(tmpAxis.set(0, 1, 0), Math.random() * Math.PI * 2);
-    worldDie.visible = true;
-    dieState = 'placing';
-    sfx.play('throw', 0.4);
-  };
-
-  const place = () => {
-    if (!hasDie || tool !== 'die') return;
-    if (dieState === 'hand') placeDie();
-    else recall();
-  };
-
-  const action = () => {
-    if (interact()) return; // algo ao alcance (a porta, o giz no chão)? usa isso em vez de arremessar
-    if (!hasDie || tool !== 'die') return;
-    if (dieState === 'hand') throwDie();
-    else recall();
-  };
-
-  const selectFace = (n: number) => {
-    const f = FACES[n - 1];
-    if (!f) return;
-    if (!f.unlocked) {
-      caption(`${n} · ?`, T('Selada.', 'Sealed.', 'Sellada.'), '#8f86a8');
-      sfx.play('locked');
-      return;
-    }
-    if (tool !== 'die') setTool('die');
-    applyFace(n);
-    sfx.play('face', n);
-    caption(`${n} · ${tx(f.name)}`, f.desc, f.color);
-  };
-  const cycleFace = (dir: number) => {
-    if (tool !== 'die') {
-      setTool('die');
-      return;
-    }
-    let n = face;
-    for (let i = 0; i < 6; i++) {
-      n = ((n - 1 + dir + 6) % 6) + 1;
-      if (FACES[n - 1].unlocked) break;
-    }
-    selectFace(n);
-  };
-
-  // ── tamanho / proporção ─────────────────────────────────────────────────
-  const soapBase = new THREE.Vector3(-0.4, -0.15, -1);
+  // ── O DADO: ARREMESSAR, POSICIONAR E ESCOLHER A FACE (engine/die.ts) ──
+  const { aimPoint, place, action, selectFace, cycleFace } = createDieThrow(cx);
   let fovBase = 66;
   let handX = 0.44;
   let dieBaseY = -0.2;
   let dieScaleBase = 0.17;
   let dieLow = 0; // (0 a 1: o dado da mão baixando com o olhar para baixo, DESIGN.md §139.1)
-  // vindos das CONFIGURAÇÕES (story/config.ts)
-  let pixelSize: 'fino' | 'medio' | 'grosso' = 'medio';
-  let fovH = 95;
+  // vindos das CONFIGURAÇÕES (story/config.ts; aplicados em engine/quality.ts)
   let sensMouse = 1;
   let sensTouch = 1;
   let invY = 1;
@@ -1723,115 +1070,11 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let devNoHud = false; // (testes: capturas sem o dado da mão)
   let shadowsOn = true;
   let diaryWas = false;
-  // A RESOLUÇÃO DINÂMICA DO CELULAR (DESIGN.md §144, pedido do Pedro): quando os quadros ficam lentos (abaixo de ~25 por segundo por 3 s),
-  // o pixel do jogo fica um ponto de tela maior (no Pixel 7 deitado, de ~206 para ~137 linhas: o mesmo pixel art, mais graúdo); com folga
-  // (acima de ~48 por segundo) por um tempo, volta. Se voltar e pesar de novo logo, espera o dobro antes de tentar outra vez. Só no celular
-  // (toque), nunca no teste de desempenho; o caderno, a gema e as pausas não contam
+  // (a resolução dinâmica do celular, §144: o degrau e a média dos quadros; a conta mora em engine/quality.ts)
   let dynStep = 0;
   let dynEma = 16;
-  let dynT = 0;
-  let dynWait = 8;
-  let dynUpAt = -1e9;
-  let dynPrev = 0;
-  const DYN = COARSE && !new URLSearchParams(location.search).has('bench');
-  const dynTick = (now: number, counting: boolean) => {
-    const gap = dynPrev ? now - dynPrev : 16;
-    dynPrev = now;
-    if (!DYN || !counting) {
-      dynT = 0;
-      return;
-    }
-    dynEma += (Math.min(gap, 200) - dynEma) * 0.05;
-    dynT += gap / 1000;
-    if (dynStep < 1 && dynEma > 40 && dynT > 3) {
-      dynStep++;
-      dynT = 0;
-      if (now - dynUpAt < 20000) dynWait = Math.min(120, dynWait * 2);
-      resize();
-    } else if (dynStep > 0 && dynEma < 21 && dynT > dynWait) {
-      dynStep--;
-      dynT = 0;
-      dynUpAt = now;
-      dynEma = 24;
-      resize();
-    }
-  };
-  const resize = () => {
-    // Linhas na vertical: no celular ~200 (pixel bem visível); no PC e telas grandes, um meio-termo (~240 a 290): com 200 linhas num monitor
-    // grande cada pixel virava um bloco de 5 a 7 e ficava difícil de entender; com 360 o pixel art sumia demais (pedidos do Pedro).
-    const big = window.innerHeight >= 600;
-    const pixelLines = big ? (pixelSize === 'fino' ? 360 : pixelSize === 'grosso' ? 200 : 280) : pixelSize === 'fino' ? 270 : pixelSize === 'grosso' ? 150 : 200;
-    const scale = Math.max(2, Math.round(window.innerHeight / pixelLines)) + dynStep; // (+ a resolução dinâmica do celular, §144)
-    pixScale = scale;
-    const w = Math.max(64, Math.ceil(window.innerWidth / scale));
-    const h = Math.max(64, Math.ceil(window.innerHeight / scale));
-    renderer.setSize(w, h, false);
-    rt.setSize(w, h);
-    rtHud.setSize(w, h);
-    rtSnap.setSize(w, h);
-    if (rt.depthTexture) {
-      rt.depthTexture.image.width = w;
-      rt.depthTexture.image.height = h;
-      rt.depthTexture.dispose();
-    }
-    postMat.uniforms.uRes.value.set(w, h);
-    fxView.value = h;
-    const aspect = w / h;
-    const vFromH = (hDeg: number, a = aspect) => (2 * Math.atan(Math.tan((hDeg * Math.PI) / 360) / a) * 180) / Math.PI;
-    // telas mais largas que 16:9 (ultrawide 21:9, 32:9) veem MAIS dos lados com a mesma altura de visão (o campo de visão escolhido vale para
-    // 16:9). Antes o campo horizontal ficava fixo e, num monitor 3440×1440, a imagem parecia um "zoom": tudo grande e os pixels gordos.
-    // (o horizontal não passa de ~125°, para não distorcer nas bordas)
-    const aRef = Math.min(aspect, 16 / 9);
-    fovBase = aspect >= 1 ? Math.min(66 * (fovH / 95), vFromH(fovH, aRef), vFromH(125)) : Math.min(100, Math.max(66, vFromH(82 * (fovH / 95))));
-    camera.fov = fovBase;
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    dieCam.aspect = aspect;
-    dieCam.updateProjectionMatrix();
-    const halfW = Math.tan((45 * Math.PI) / 360) * aspect;
-    dieScaleBase = Math.min(0.235, halfW * 0.56);
-    dieBaseY = aspect < 1 ? -0.1 : -0.14;
-    handX = Math.min(halfW * 0.4, 0.47);
-    hudHalfW = halfW;
-    soapBase.set(-handX, dieBaseY + 0.02, -1);
-  };
-  resize();
-  window.addEventListener('resize', resize);
-  const applyConfig = () => {
-    const c = configStore.get();
-    sfx.setVolumes(c.volMaster / 10, c.volMusic / 10, c.volSfx / 10);
-    postMat.uniforms.uBright.value = 1 + c.brightness * 0.07;
-    postMat.uniforms.uBloom.value = c.quality === 'baixa' ? 0 : 1;
-    postMat.uniforms.uGlowK.value = c.reduceFlash ? 0.08 : 0.16;
-    if ((BUDGET[c.quality] ?? BUDGET.alta) !== budget || (SHADOWS[c.shadows] ?? SHADOWS.altas) !== shadowCfg) buildLightPools(c.quality, c.shadows);
-    postMat.uniforms.uAO.value = COARSE && c.quality !== 'alta' ? 0 : shadowCfg.ao; // (no celular, a oclusão de ambiente só na qualidade alta, §144)
-    // a luz principal da sala (a fresta, a chama do nicho): com sombra nas sombras médias e altas, num mapa do tamanho escolhido
-    shadowsOn = shadowCfg.room > 0;
-    rooms.forEach((r) => {
-      const l = r.shadowLight;
-      if (!l) return;
-      if (l.castShadow !== shadowsOn) l.castShadow = shadowsOn;
-      l.shadow.autoUpdate = false; // (o motor decide quando refazer: DESIGN.md §106)
-      if (shadowsOn && l.shadow.mapSize.x !== shadowCfg.room) {
-        l.shadow.mapSize.set(shadowCfg.room, shadowCfg.room);
-        l.shadow.map?.dispose();
-        l.shadow.map = null;
-        l.shadow.needsUpdate = true;
-      }
-      l.shadow.radius = shadowCfg.radius;
-    });
-    pixelSize = c.pixel;
-    fovH = c.fov;
-    sensMouse = c.mouseSens / 5;
-    sensTouch = c.touchSens / 5;
-    invY = c.invertY ? -1 : 1;
-    fpsCap = c.fpsCap;
-    calmFx = c.reduceFlash;
-    dbg.bob = !c.reduceMotion;
-    dbg.flicker = !c.reduceMotion; // (reduzir movimento: a luz das chamas também para de oscilar)
-    resize();
-  };
-  const unsubConfig = configStore.subscribe(applyConfig);
+  // ── TAMANHO, CONFIGURAÇÕES E RESOLUÇÃO DINÂMICA (engine/quality.ts) ──
+  const { soapBase, dynTick, resize, applyConfig, unsubConfig } = createQuality(cx);
 
   // ── A ENTRADA (engine/input.ts) ──
   let stickX = 0;
@@ -1969,92 +1212,15 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     hasDie = progress.has('dado');
     hasChalk = CHALK_OK && progress.has('giz');
   }
-  // ── ESPAÇOS DE JOGO E SALVAMENTO (INTERFACE.md §2, story/save.ts) ──
-  // Salva sozinho ao entrar numa sala, ao resolver um puzzle (a porta abre, a gema) e ao fechar o diário; também ao pausar e ao sair da página.
-  // O resumo (meta) guarda a sala, a posição, o tempo, as gemas e uma miniatura; o resto (marcos, diário, perguntas) cada loja grava sozinha.
-  const bonusSet = new Set<number>(saves.meta()?.bonus ?? []);
   let playTime = saves.meta()?.time ?? 0;
   let saveIn = Infinity; // segundos até salvar (agendado)
   let thumbWant = false;
-  let afterSave: (() => void) | null = null;
-  const thumbCanvas = document.createElement('canvas');
-  thumbCanvas.width = 192;
-  thumbCanvas.height = 108;
-  const canSave = () => mode === 'play' && saves.saving() && progress.has('intro') && intro === null && !LAB && !VITRINE && !BENCH;
-  const writeSave = (thumb?: string) => {
-    if (!canSave()) return;
-    rooms.forEach((r, i) => r.bonus?.() && bonusSet.add(i));
-    const r = rooms[curRoom];
-    const lp = toL(curRoom, pos, new THREE.Vector3());
-    const m: SlotMeta = {
-      room: curRoom,
-      roomName: r.name,
-      // (tudo LOCAL à sala, inclusive o ângulo: assim o salvo continua valendo se a sala mudar de lugar ou de giro na planta)
-      x: +lp.x.toFixed(2),
-      z: +lp.z.toFixed(2),
-      feet: +(feetY - places[curRoom].pos.y).toFixed(2),
-      yaw: +(yaw - places[curRoom].yaw).toFixed(3),
-      solvedHere: r.isSolved?.() ?? true,
-      bonus: [...bonusSet].sort((a, b) => a - b),
-      gems: (diaryStore.get().gems ?? []).length,
-      time: Math.round(playTime),
-      chapter: 1,
-      at: Date.now(),
-      thumb: thumb ?? saves.meta()?.thumb,
-    };
-    saves.writeMeta(m);
-  };
-  // pede um salvamento com miniatura (a imagem é copiada logo depois do próximo quadro).
-  // O ENGASGO AO ENTRAR NUMA SALA (DESIGN.md §104): copiar a imagem para a miniatura faz a placa de vídeo parar e entregar o quadro, e isso
-  // custava de 5 a 10 quadros de uma vez, toda vez que o jogador cruzava uma porta. Agora o salvamento AUTOMÁTICO (`quiet`: entrar numa
-  // sala, resolver um puzzle, fechar o caderno) grava na hora sem foto nova, e a foto fica para um momento PARADO (o jogador sem andar nem
-  // virar por 0,6 s), quando um quadro a mais não se vê. Pausar e voltar à tela inicial tiram a foto na hora (a imagem já está parada).
+  // (a foto da miniatura espera um momento parado: DESIGN.md §104, em engine/save.ts)
   let thumbPending = false;
   let stillT = 0;
   let thumbAge = 0;
-  const saveGame = (then?: () => void, quiet = false) => {
-    saveIn = Infinity;
-    if (!canSave()) {
-      then?.();
-      return;
-    }
-    if (quiet && !then) {
-      writeSave();
-      thumbPending = true;
-      thumbAge = 0;
-      stillT = 0;
-      return;
-    }
-    thumbWant = true;
-    thumbPending = false;
-    if (then) afterSave = then;
-  };
-  const captureThumb = () => {
-    thumbWant = false;
-    let url: string | undefined;
-    try {
-      const g = thumbCanvas.getContext('2d')!;
-      g.imageSmoothingEnabled = false;
-      // corta o meio da imagem em 16:9
-      const cw = canvas.width;
-      const ch = canvas.height;
-      const sh = Math.min(ch, (cw * 9) / 16);
-      const sw = (sh * 16) / 9;
-      g.drawImage(canvas, (cw - sw) / 2, (ch - sh) / 2, sw, sh, 0, 0, 192, 108);
-      url = thumbCanvas.toDataURL('image/jpeg', 0.7);
-    } catch {
-      url = undefined;
-    }
-    writeSave(url);
-    const f = afterSave;
-    afterSave = null;
-    f?.();
-  };
-  const onHide = () => {
-    if (document.visibilityState === 'hidden') writeSave();
-  };
-  document.addEventListener('visibilitychange', onHide);
-  window.addEventListener('pagehide', onHide);
+  // ── ESPAÇOS DE JOGO E SALVAMENTO (engine/save.ts) ──
+  const { writeSave, saveGame, captureThumb, onHide } = createSave(cx);
 
   // ── TELA INICIAL (engine/title.ts) ──
   let mode: 'title' | 'play' | 'load' = 'play';
@@ -2072,7 +1238,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let veil = 0;
   let veilGo = false;
   let veilQuad = false; // o véu está segurando o plano preto (a cena de acordar também usa esse plano: ela o toma para si)
-  const { titleFocus, TT, titleShadow, titleCam, titleActTick, titlePose, titleDieHome, enterTitle, veilTick, titleReveal, titleInput, onTitleMove, onTitleDown, onTitleKey, titleTick, disTick } = createTitle(cx);
+  const {
+    titleFocus, TT, titleShadow, titleCam, titleActTick, titlePose, titleDieHome, enterTitle, veilTick, titleReveal, titleInput, onTitleMove,
+    onTitleDown, onTitleKey, titleTick, disTick,
+  } = createTitle(cx);
   // ── O CARREGAMENTO (engine/boot.ts) ──
   let loadT = 0; // há quanto tempo a tela de carregamento está aberta
   let drawn = 0; // quadros desenhados (o 1º desenho de cada coisa compila os programas: é o que demora)
@@ -2216,934 +1385,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let bobAmp = 0;
   let lastStepIdx = 0;
   let lastStepY = 0; // altura dos pés no passo anterior (degrau)
-
-  // ── o SOM DO LUGAR (DESIGN.md §60): vento perto das aberturas, gotas, o tamanho da sala, e se é um momento calmo ──
-  const roomSize: number[] = [];
-  const sizeOf = (i: number, x: number, z: number, f: number) => {
-    const sz = rooms[i].ambience?.size;
-    if (typeof sz === 'function') return sz(x, z, f);
-    if (sz !== undefined) return sz;
-    if (roomSize[i] === undefined) {
-      // sem `ambience.size`: pelo volume da caixa da sala (200 m³ ou menos = abafado; 5000 m³ = salão enorme)
-      const b = new THREE.Box3().setFromObject(rooms[i].group);
-      const v = b.isEmpty() ? 300 : Math.max(1, (b.max.x - b.min.x) * (b.max.y - b.min.y) * (b.max.z - b.min.z));
-      roomSize[i] = Math.max(0, Math.min(1, (Math.log10(v) - 2.3) / 1.4));
-    }
-    return roomSize[i];
-  };
-  const ambientSound = (paused: boolean) => {
-    const i = curRoom;
-    const r = rooms[i];
-    if (!r) return;
-    const pl = places[i];
-    toL(i, pos, lcl);
-    const lx = lcl.x;
-    const lz = lcl.z;
-    const lf = feetY - pl.pos.y;
-    const a = r.ambience;
-    const wind = a?.wind ? Math.max(0, Math.min(1, a.wind(lx, lz, lf))) : 0;
-    let drip = 0;
-    let dripPan = 0;
-    for (const d of a?.drips ?? []) {
-      const dist = Math.hypot(d.x - lx, d.y - (lf + EYE), d.z - lz);
-      const k = Math.max(0, 1 - dist / 9) ** 2;
-      if (k > drip) {
-        drip = k;
-        const [dx, dz] = pl.xz(d.x, d.z);
-        dripPan = panOf(dx, dz);
-      }
-    }
-    const calm = mode === 'play' && !paused && !busy() && !cineCam && darkK === 0 && !dialogueStore.get() && !chatterStore.get();
-    // (o QUARTO vem do capítulo da sala, `Room.chapter`; `?quarto=2` põe o do capítulo 2 em qualquer sala, para ouvir; docs/cap2/som.md)
-    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: darkK, quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1 });
-  };
-  // (o resolvido: ver solvedWas lá em cima) uma sala que acabou de ficar resolvida, perto de um som dela, toca a recompensa; as outras
-  // mudanças (carregar um jogo salvo, `skip`) não fazem som nenhum
-  // A COR QUE ANDA COM O CAPÍTULO (DESIGN.md §100; ideia do Pedro: cada capítulo com a sua cor, mudando aos poucos conforme o jogador avança
-  // dentro dele). O capítulo 1 é o do FOGO: começa FRIO (o Poço, pedra cinza e luz de fora) e vai esquentando sala a sala até o âmbar do
-  // Tribunal. É um banho leve (uns 7%), que a paleta transforma em outra escolha de cores; muda devagar ao trocar de sala.
-  const GRADE_A = new THREE.Vector3(0.95, 0.99, 1.07); // a primeira sala do capítulo
-  const GRADE_B = new THREE.Vector3(1.08, 1.0, 0.9); // a última
-  const gradeT = new THREE.Vector3(1, 1, 1);
-  // (os outros capítulos: o banho anda de A a B dentro de cada um, e a PALETA troca quando o jogador entra numa sala de outro capítulo,
-  // DIRECAO_DE_ARTE.md §4.1. O capítulo 2 começa frio e úmido, verde-cinza, e esquenta pouco: a pedra continua molhada até o fim)
-  const GRADES: Record<number, [THREE.Vector3, THREE.Vector3]> = { 1: [GRADE_A, GRADE_B], 2: [new THREE.Vector3(0.97, 1.01, 1.0), new THREE.Vector3(1.04, 1.0, 0.95)] };
-  let lutCh = 1;
-  const chRooms = new Map<number, number[]>(); // as salas de cada capítulo, em ordem
-  let chRoomsN = -1;
-  const updateGrade = (dt: number) => {
-    const ch = rooms[curRoom]?.chapter ?? 1;
-    if (ch !== lutCh) {
-      lutCh = ch;
-      postMat.uniforms.tLut.value = lutFor(ch);
-    }
-    if (chRoomsN !== rooms.length) {
-      chRoomsN = rooms.length;
-      chRooms.clear();
-      rooms.forEach((r, i) => {
-        const c = r.chapter ?? 1;
-        if (!chRooms.has(c)) chRooms.set(c, []);
-        chRooms.get(c)!.push(i);
-      });
-    }
-    const inCh = chRooms.get(ch) ?? [];
-    const k = inCh.indexOf(curRoom);
-    const f = inCh.length > 1 ? Math.max(0, k) / (inCh.length - 1) : 0;
-    const [ga, gb] = GRADES[ch] ?? GRADES[1];
-    gradeT.lerpVectors(ga, gb, f);
-    (postMat.uniforms.uGrade.value as THREE.Vector3).lerp(gradeT, Math.min(1, Math.max(dt, 0.001) * 0.6));
-  };
-  // o AR QUENTE (DESIGN.md §100): os braseiros acesos mais perto, na frente da câmera, viram colunas de ar que treme no pós-processo
-  const hotV = new THREE.Vector3();
-  const hotList: { u: number; v: number; r: number; d: number }[] = [];
-  const updateHot = (t: number) => {
-    hotList.length = 0;
-    const p11 = 1 / Math.tan((camera.fov * Math.PI) / 360);
-    if (mode === 'play' || mode === 'title')
-      activeRooms.forEach((i) => {
-        for (const e of rooms[i].emitters) {
-          if (!e.hot || e.intensity < 0.5) continue;
-          toW(i, e.hot, hotV).applyMatrix4(camera.matrixWorldInverse);
-          const d = -hotV.z;
-          if (d < 0.6 || d > 13) continue;
-          hotV.applyMatrix4(camera.projectionMatrix);
-          if (Math.abs(hotV.x) > 1.2 || hotV.y > 1.1 || hotV.y < -1.6) continue;
-          hotList.push({ u: hotV.x * 0.5 + 0.5, v: hotV.y * 0.5 + 0.5, r: (e.hotR * p11 * 0.5) / d, d });
-        }
-      });
-    hotList.sort((a, b) => a.d - b.d);
-    const arr = postMat.uniforms.uHot.value as THREE.Vector4[];
-    for (let k = 0; k < 4; k++) {
-      const h = hotList[k];
-      if (h) arr[k].set(h.u, h.v, h.r, h.d);
-      else arr[k].set(0, 0, 0, 0);
-    }
-    postMat.uniforms.uTime.value = t % 1000;
-  };
-  // a sala resolvida ESTREMECE: fios de pó caem do teto em volta do jogador (DESIGN.md §100). Procura o teto com alguns raios para cima; onde
-  // não há teto (pátio, claustro), nada cai
-  const dustRay = new THREE.Raycaster();
-  const ceilingDust = (ri: number) => {
-    const up = new THREE.Vector3(0, 1, 0);
-    rooms[ri].group.updateMatrixWorld(true);
-    // (só as malhas sólidas: chamas, poeira e feixes não são teto)
-    const solid: THREE.Object3D[] = [];
-    rooms[ri].group.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh && m.visible && !(Array.isArray(m.material) ? m.material[0] : m.material)?.transparent) solid.push(m);
-    });
-    for (let k = 0; k < 9; k++) {
-      const a = yaw + Math.PI + (Math.random() - 0.5) * 2.6; // mais na frente do jogador que atrás
-      const d = 1.2 + Math.random() * 5.5;
-      const o = new THREE.Vector3(pos.x - Math.sin(a + Math.PI) * d, pos.y, pos.z - Math.cos(a + Math.PI) * d);
-      dustRay.set(o, up);
-      dustRay.far = 16;
-      const hit = dustRay.intersectObjects(solid, false)[0];
-      if (!hit || hit.distance < 0.6) continue;
-      fallQ.push({ t: 0.15 + Math.random() * 1.3, at: hit.point.clone().addScaledVector(up, -0.04), n: 13 + Math.floor(Math.random() * 12), spread: 0.2, floor: feetY });
-    }
-  };
-  const solvedTick = () => {
-    const ms = performance.now();
-    let rang = -1;
-    for (let i = 0; i < rooms.length; i++) {
-      const s = rooms[i].isSolved?.();
-      const was = solvedWas[i];
-      solvedWas[i] = s;
-      if (s === true && was === false && mode === 'play' && ms <= (solveWatch[i] ?? 0) && !solvedRang.has(i)) {
-        solvedRang.add(i);
-        rang = i;
-      }
-    }
-    if (rang >= 0) {
-      sfx.play('solved');
-      ceilingDust(rang);
-    }
-    for (const i of heldPiece) if (i !== rang) sfx.play('piece');
-    heldPiece = [];
-  };
-  let lastRev = 0;
-  let emittedDie: DieState | null = null;
-  let aimTick = 0;
-  let aimCache: ReturnType<typeof aimPoint> = null;
-  // O quadro seguinte é pedido ANTES de desenhar este: um erro no meio de um quadro (de qualquer parte do jogo) não pode mais parar o jogo
-  // inteiro. Antes, o próximo quadro só era pedido no fim, e um erro deixava a imagem congelada (o Pedro, no celular, ao pegar a gema da
-  // Cisterna). O erro é guardado (`mdd-erro`) e aparece uma vez numa legenda discreta, para a gente saber o que foi.
-  let loopErrs = 0;
-  const loopError = (e: unknown, where: string) => {
-    loopErrs++;
-    const msg = e instanceof Error ? e.message : String(e);
-    if (loopErrs <= 3) console.error(`[sentença] erro em ${where}:`, e);
-    if (loopErrs === 1) {
-      try {
-        localStorage.setItem('mdd-erro', JSON.stringify({ where, msg, stack: e instanceof Error ? (e.stack ?? '').slice(0, 1200) : '', room: rooms[curRoom]?.name ?? '', at: new Date().toISOString(), ua: navigator.userAgent }));
-      } catch {
-        /* sem armazenamento: tudo bem */
-      }
-      caption(T('Algo falhou (o jogo seguiu)', 'Something failed (the game went on)', 'Algo falló (el juego siguió)'), `${where}: ${msg}`.slice(0, 90), '#c89a90');
-    }
-  };
-  // O GUARDA DAS CENAS (DESIGN.md §144, o congelamento da gema). Fora do quadro, para valer mesmo que o quadro quebre antes de chegar na cena:
-  //  · a cena da gema, a do dado queimando e o giro de câmera têm um tempo máximo de RELÓGIO; passou, a cena acaba e o jogador volta a mexer;
-  //  · em desenvolvimento, um quadro de mais de 200 ms numa cena (gema, caderno, dado queimando, altar, passagem) avisa no console;
-  //  · `cineStats` guarda o pior quadro e o pior intervalo entre quadros nas cenas (tools/verify_gema.mjs e o teste de desempenho)
-  const cineStats = { worstFrame: 0, worstGap: 0, slow: 0, frames: 0, worldDraws: 0, bookDraws: 0, aborted: [] as string[] };
-  let cinePrev = 0;
-  let burnWall = 0;
-  let tweenWall = 0;
-  const guardScenes = (now: number, ms: number) => {
-    const cine = gemFx.active() || book.isOut() || burn !== null || altar !== null || passage !== null;
-    if (cine) {
-      const gap = cinePrev ? now - cinePrev : 0;
-      cinePrev = now;
-      cineStats.frames++;
-      cineStats.worstFrame = Math.max(cineStats.worstFrame, ms);
-      cineStats.worstGap = Math.max(cineStats.worstGap, gap);
-      if (ms > 200 || gap > 250) {
-        cineStats.slow++;
-        if (import.meta.env.DEV) console.warn(`[quadro lento numa cena] ${Math.round(ms)} ms de trabalho, ${Math.round(gap)} ms desde o anterior (gema ${gemFx.active()}, caderno ${book.opened().toFixed(2)}, queimar ${burn !== null}, altar ${altar !== null})`, PROBE?.[PROBE.length - 1] ?? '');
-      }
-    } else cinePrev = 0;
-    const out = (what: string) => {
-      cineStats.aborted.push(what);
-      console.warn(`[guarda das cenas] ${what} passou do tempo máximo e foi encerrada`);
-    };
-    try {
-      if (gemFx.overdue()) {
-        out('gema');
-        gemFx.abort();
-      }
-    } catch {
-      /* (a cena da gema se encerra sozinha no próximo quadro) */
-    }
-    burnWall = burn ? burnWall || now : 0;
-    if (burn && now - burnWall > 8000) {
-      out('dado queimando'); // i18n-ok (só no console)
-      try {
-        endBurn();
-      } catch {
-        burn = null;
-      }
-    }
-    tweenWall = camTween ? tweenWall || now : 0;
-    if (camTween && now - tweenWall > 8000) {
-      out('giro de câmera'); // i18n-ok (só no console)
-      camTween = null;
-    }
-  };
-  const loop = (now: number) => {
-    raf = requestAnimationFrame(loop);
-    const f0 = performance.now();
-    try {
-      frame(now);
-    } catch (e) {
-      loopError(e, tx(T('quadro', 'frame', 'fotograma')));
-    }
-    guardScenes(now, performance.now() - f0);
-    dynTick(now, mode === 'play' && ui.menu() === null && !book.isOut() && !gemFx.active() && !document.hidden);
-  };
+  // ── O SOM E A COR DO LUGAR (engine/ambience.ts) ──
+  const { ambientSound, updateGrade, updateHot, ceilingDust, solvedTick } = createAmbience(cx);
   let benchCam: { yaw: number; pitch: number } | null = null;
-  let rsFrames = 0;
-  let rsRoom = -1;
-  const rsBody = new THREE.Vector3();
-  const rsDie = new THREE.Vector3();
-  // SÓ DESENHAR A SALA VIZINHA QUANDO DÁ PARA VÊ-LA (DESIGN.md §106). O motor desenha a sala do jogador e as duas vizinhas; atrás das paredes, a
-  // vizinha não aparece, mas cada peça dela ainda custava uma ordem de desenho (no Claustro, a vizinha tinha o dobro de peças do próprio
-  // Claustro). Agora a vizinha só vai para o desenho se a passagem até ela (porta, corredor, entrada) está no campo de visão e mais perto que
-  // o fim da névoa. As salas que se veem de um caminho especial (a Biblioteca, da passarela) ficam sempre.
-  const cullFrustum = new THREE.Frustum();
-  const cullM = new THREE.Matrix4();
   let cullOn = true; // (testes: __mdd.cull(false) desliga, para comparar)
-  const cullNeighbors = () => {
-    camera.updateMatrixWorld();
-    cullM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    cullFrustum.setFromProjectionMatrix(cullM);
-    const far = ((scene.fog as THREE.Fog | null)?.far ?? 60) + 2;
-    const seeing = new Set<number>();
-    for (const c of connectors) if (c.from === curRoom) for (const k of c.see) seeing.add(k);
-    activeRooms.forEach((i) => {
-      if (!cullOn || i === curRoom || seeing.has(i) || mode !== 'play') {
-        setCulled(i, false);
-        return;
-      }
-      let linked = false;
-      let vis = false;
-      for (const pt of portals) {
-        if (!((pt.a === curRoom && pt.b === i) || (pt.b === curRoom && pt.a === i))) continue;
-        linked = true;
-        if (pt.box.containsPoint(camera.position) || (cullFrustum.intersectsBox(pt.box) && pt.box.distanceToPoint(camera.position) < far)) vis = true;
-      }
-      setCulled(i, linked ? !vis : false);
-    });
-  };
-  let stillYaw = 0;
-  let stillPitch = 0;
-  const PROBE = import.meta.env.DEV ? ((globalThis as Record<string, unknown>).__probe = (globalThis as Record<string, unknown>).__probe ?? []) as Record<string, number | string>[] : null;
-  let pf: Record<string, number | string> = {};
-  const frame = (now: number) => {
-    if (fpsCap > 0 && now - lastDraw < 1000 / fpsCap - 2) return; // limitar quadros (configurações)
-    const p0 = performance.now();
-    if (PROBE) pf = { room: curRoom };
-    lastDraw = now;
-    // pausa e tela de carregamento: o mundo pára (fogo, tempo), só a imagem continua; na tela de carregamento o dado do canto vive (rdt)
-    const paused = ui.menu() === 'pause' || mode === 'load';
-    const rdt = Math.max(0, Math.min(0.05, (now - last) / 1000));
-    // (DESIGN.md §144) o caderno e a cena da gema andam no RELÓGIO (até 1/4 s por quadro): com o tempo cortado em 50 ms, a 3 quadros por segundo
-    // a cena da gema durava sete vezes mais, com o jogador travado, e parecia o jogo congelado
-    const wallDt = paused ? 0 : Math.max(0, Math.min(0.25, (now - last) / 1000));
-    const dt = paused ? 0 : rdt * (import.meta.env.DEV ? (((globalThis as Record<string, unknown>).__timeScale as number | undefined) ?? 1) : 1); // (testes: câmera lenta)
-    last = now;
-    t += dt;
-    disTick(Math.max(0, Math.min(0.05, (now - last + 16) / 1000)));
-    veilTick(rdt);
-    readyTick(rdt);
-    if (mode === 'title') {
-      titleTick(dt);
-      titleCam();
-      if (booting) bootTick(rdt);
-    } else if (mode === 'load') {
-      loadT += rdt;
-      if (goT >= 0) {
-        goT += rdt;
-        if (goT >= 0.5) {
-          goT = -1;
-          finishGo(false);
-        }
-      }
-      if (mode === 'load') loadBackTick(rdt);
-    } else if (!paused) {
-      playTime += dt;
-      players.tick(dt); // (o tempo jogando de verdade, para a tela de administrador, §108)
-      saveIn -= dt;
-      if (saveIn <= 0) saveGame(undefined, true);
-      const dOpen = ui.diaryOpen();
-      if (diaryWas && !dOpen) saveIn = Math.min(saveIn, 0.6); // fechou o diário: salva
-      diaryWas = dOpen;
-    }
-
-    if (ui.diaryOpen() && locked()) document.exitPointerLock(); // o diário precisa do mouse livre
-    const moving = move(dt);
-    vertical(dt);
-    const ri = roomAt(pos, feetY);
-    if (ri !== curRoom && mode === 'play') {
-      curRoom = ri;
-      saveIn = Math.min(saveIn, 0.25); // entrou numa sala: salva
-      const pa = performance.now();
-      diary.visitRoom(rooms[ri].name);
-      stats.room(rooms[ri].name); // (até onde as pessoas chegam; uma vez por sala neste aparelho)
-      players.room(rooms[ri].name);
-      if (PROBE) pf.visit = performance.now() - pa;
-      const pb = performance.now();
-      applyActive();
-      if (PROBE) pf.active = performance.now() - pb;
-      // saiu da sala do dado: o dado volta pra mão (a porta atrás fecha)
-      if (dieState !== 'hand' && dieRoom !== curRoom) resetDie();
-      if (/Mirante/.test(rooms[ri].name)) chatFn('cold');
-      else if (!announced.has(ri) && Math.random() < 0.3) chatFn('room');
-      if (!announced.has(ri)) {
-        announced.add(ri);
-        // (a sala da passagem entre capítulos: a tira do nome espera a descida acabar, para não cobrir «a Casa pende»; §30, revisão do narrador)
-        if (CAP2 && rooms[ri].passage && !progress.has('passagem1')) lateAnnounce = ri;
-        else {
-          sfx.play('room');
-          caption(roomTitle(rooms[ri].name), rooms[ri].subtitle, '#ffd36b', 'room');
-        }
-      }
-    }
-    blendAtmosphere(dt);
-    // o escuro: espera a conversa e o balão do dado; cai em 0,15 s, fica, volta em 0,6 s
-    if (darkQ && !dialogueStore.get() && !chatterStore.get()) {
-      darkHold = Math.max(darkHold, darkQ.secs);
-      darkCb = darkQ.onDark ?? null;
-      darkQ = null;
-      sfx.play('dark');
-    }
-    if (darkHold > 0) {
-      darkK = Math.min(1, darkK + dt / 0.15);
-      if (darkK >= 1) {
-        if (darkCb) {
-          const f = darkCb;
-          darkCb = null;
-          f();
-        }
-        darkHold -= dt;
-      }
-    } else darkK = Math.max(0, darkK - dt / 0.6);
-    // (DESIGN.md §138) com o GIZ na mão, a luz da face baixa a um quarto: de perto (menos de 1 m) ela vence as tochas e tingia de laranja a pedra
-    // clara que se esfrega e se lê com o giz (a tábua do ensino da s10, a lisa); o dado foi para a outra mão, a cor da face não é a ferramenta
-    accentK += ((tool === 'chalk' ? 0.25 : 1) - accentK) * Math.min(1, dt * 6);
-    {
-      // (DESIGN.md §139.1) a distância do que está na mira (a mesma conta do fantasma do posicionar, até 3,2 m; sem mira, longe)
-      const dA = aimCache ? aimCache.p.distanceTo(camera.position) : 9;
-      const want = Math.max(0.35, Math.min(1, (dA / 1.3) ** 2));
-      accentNear += (want - accentNear) * Math.min(1, dt * 5);
-    }
-    accentLight.intensity = 6 * accentK * accentNear * lightScale(); // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
-    shapeLight();
-    landKick = Math.max(0, landKick - dt * 4);
-    // o tremor do chão (ctx.shake): uns milímetros de câmera e um quase nada de giro, que somem no fim; "reduzir movimento" não treme
-    shakeT = Math.max(0, shakeT - dt);
-    const shakeA = shakeT > 0 && dbg.bob ? shakeK * Math.min(1, shakeT / 0.12) : 0;
-    const shX = shakeA * 0.012 * (Math.sin(t * 67) + 0.6 * Math.sin(t * 41 + 1.7));
-    const shY = shakeA * 0.01 * (Math.sin(t * 59 + 0.4) + 0.5 * Math.sin(t * 97));
-    const shR = shakeA * 0.004 * Math.sin(t * 47 + 2.1);
-    const speedFrac = Math.min(1, Math.hypot(moveVel.x, moveVel.z) / MAX_SPEED);
-    // sensação de velocidade: o campo de visão abre um pouquinho correndo
-    const fovTarget = fovCine > 0 ? fovCine : fovBase + (dbg.bob ? 2.5 : 0) * Math.min(1.3, speedFrac); // (reduzir movimento: sem o campo de visão abrindo)
-    if (Math.abs(camera.fov - fovTarget) > 0.01) {
-      camera.fov += (fovTarget - camera.fov) * Math.min(1, dt * (fovCine > 0 ? 2.2 : 8));
-      camera.updateProjectionMatrix();
-    }
-    bobAmp += (speedFrac - bobAmp) * Math.min(1, dt * 8);
-    // 1 passo (meio ciclo do balanço) a cada STRIDE metros: sincroniza balanço e som
-    const walkSpeed = Math.hypot(moveVel.x, moveVel.z);
-    bob += dt * Math.PI * (walkSpeed / STRIDE);
-    const stepIdx = Math.floor(bob / Math.PI);
-    if (speedFrac <= 0.12) lastStepY = feetY;
-    if (stepIdx !== lastStepIdx) {
-      lastStepIdx = stepIdx;
-      if (speedFrac > 0.12 && vy === 0) {
-        const sr = roomAt(pos, feetY);
-        toL(sr, pos, lcl);
-        let kind: StepKind = connectorAt(pos, feetY + 0.1) ? 'stone' : (rooms[sr].surfaceAt?.(lcl.x, lcl.z) ?? 'stone');
-        // o passo subiu ou desceu (escada, rampa): o degrau, com o peso do corpo
-        if (kind === 'stone' && Math.abs(feetY - lastStepY) > 0.12) kind = 'stair';
-        lastStepY = feetY;
-        sfx.step(kind);
-      }
-    }
-    const bobY = dbg.bob ? Math.sin(bob) * 0.026 * bobAmp - landKick * 0.18 : 0;
-    pos.y = mode === 'title' ? titleY : feetY + EYE; // tela inicial: a câmera fica na altura que titleCam escolheu (baixa, no chão)
-    updateIntro(dt);
-    updateScribeDrop(dt, t);
-    if (camTween) {
-      const c = camTween;
-      c.t += dt;
-      const u = introEase(clamp(c.t / c.dur, 0, 1));
-      yaw = c.y0 + (c.y1 - c.y0) * u;
-      pitch = c.p0 + (c.p1 - c.p0) * u;
-      if (c.t >= c.dur) camTween = null;
-    }
-    if (benchCam) {
-      // o teste de desempenho segura a câmera: parada na entrada da sala, girando devagar (nenhuma cena nem toque a tira de lá)
-      yaw = benchCam.yaw;
-      pitch = benchCam.pitch;
-    }
-    camera.position.set(pos.x + shX * Math.cos(yaw), pos.y + bobY - introDrop + shY, pos.z - shX * Math.sin(yaw));
-    camera.rotation.set(pitch + shR, yaw, introRoll + passRoll + shR * 0.6);
-    if (cineCam && !benchCam) {
-      // câmera de cinema (cena da abertura): solta do jogador
-      camera.position.copy(cineCam.pos);
-      camera.lookAt(cineCam.look);
-    }
-    // (só em desenvolvimento) a câmera do TRAILER (tools/trailer/): posição e alvo no mundo, campo de visão e giro; assume a imagem
-    // enquanto `__trailerCam` estiver definida
-    if (import.meta.env.DEV) {
-      const tc = (globalThis as Record<string, unknown>).__trailerCam as { p: number[]; t: number[]; fov?: number; roll?: number } | undefined;
-      if (tc) {
-        camera.position.set(tc.p[0], tc.p[1], tc.p[2]);
-        camera.up.set(0, 1, 0);
-        camera.lookAt(tc.t[0], tc.t[1], tc.t[2]);
-        if (tc.roll) camera.rotateZ(tc.roll);
-        if (tc.fov && Math.abs(camera.fov - tc.fov) > 1e-3) {
-          camera.fov = tc.fov;
-          camera.updateProjectionMatrix();
-        }
-      }
-    }
-
-    // ── dado no mundo ──
-    wakeHopV -= 22 * dt;
-    wakeHop = Math.max(0, wakeHop + wakeHopV * dt);
-    if (wakeHop === 0 && wakeHopV < 0) wakeHopV = 0;
-    worldModel.position.y = wakeHop * 0.4;
-    if (altar) altarTick(dt); // (a cena do altar move o dado ela mesma; na volta, o recolher de sempre)
-    if (dieState === 'flying') {
-      const n = Math.max(1, Math.ceil(dt / (1 / 120)));
-      if (dropWatch && scribeDrop) {
-        // caindo pelo poço: velocidade-limite (o "ar" do poço) e uma leve guia para cair na frente do jogador, dentro da luz
-        dieV.y = Math.max(dieV.y, -6.5);
-        const sh0 = rooms[0].shaft!;
-        if (dieP.y > sh0.y - 2.5) {
-          // no poço: desce pelo meio, um pouco para longe do jogador; ao sair pelo furo do teto ganha um empurrão para a frente (quica e rola à vista)
-          dieV.x += ((sh0.x + 0.05 - dieP.x) * 1.4 - dieV.x) * Math.min(1, dt * 4);
-          dieV.z += ((sh0.z + 0.3 - dieP.z) * 1.4 - dieV.z) * Math.min(1, dt * 4);
-          if (dieP.y < sh0.y - 2.5 + 1.2) dieV.z = 0.8;
-        }
-        // do tamanho da mão (lá em cima) ao tamanho do mundo (ao passar pelo teto da sala)
-        const topY = rooms[0].wellTop ? rooms[0].wellTop.y + 1.5 : sh0.y + 14;
-        const kk = clamp((dieP.y - (sh0.y - 2.5)) / (topY - (sh0.y - 2.5)), 0, 1);
-        worldModel.scale.setScalar(0.42 + (DIE_IN_HAND - 0.42) * kk * kk);
-      }
-      if (thrownFace === 3 && dieThrown && !dropWatch) {
-        // AJUDA DE MIRA: um arremesso de Fogo que passa a ~0,5 m (0,75 m no celular) de uma frase acendível se curva até ela
-        const near = rooms[dieRoom].fireNear?.(dieP, coarse ? 0.75 : 0.5);
-        if (near) {
-          tmpV.copy(near).sub(dieP);
-          const dist = tmpV.length();
-          if (dist > 0.02 && tmpV.dot(dieV) > 0) {
-            tmpV.multiplyScalar(Math.max(5, dieV.length()) / dist);
-            dieV.lerp(tmpV, 1 - Math.exp(-dt * 14));
-          }
-        }
-      }
-      for (let i = 0; i < n && dieState === 'flying'; i++) stepDie(dt / n);
-      toW(dieRoom, dieP, worldDie.position);
-      const w = dieW.length();
-      if (w > 1e-4) {
-        tmpQ.setFromAxisAngle(tmpAxis.copy(dieW).normalize(), w * dt);
-        worldDie.quaternion.premultiply(tmpQ);
-      }
-      if (landQ && dropWatch) {
-        // nos últimos metros da queda o giro se acomoda: o dado chega ao chão já com a face certa para cima
-        const ceil = rooms[0].shaft!.y - 2.5;
-        if (dieP.y < ceil + 3.5) {
-          const k = 1 - clamp(dieP.y / (ceil + 3.5), 0, 1);
-          worldDie.quaternion.slerp(landQ, 1 - Math.exp(-dt * (3 + 10 * k)));
-          dieW.multiplyScalar(Math.exp(-dt * 6));
-        }
-      }
-    } else if (dieState === 'placing' && !altar) {
-      animT += dt / 0.36;
-      const u = Math.min(1, animT);
-      const e = u * u * (3 - 2 * u);
-      handWorld(animFrom);
-      worldDie.position.lerpVectors(animFrom, animTo, e);
-      worldDie.position.y += Math.sin(Math.PI * u) * 0.28;
-      worldModel.scale.setScalar(0.3 + 0.12 * e);
-      if (u >= 1) {
-        toL(dieRoom, animTo, dieP);
-        dieV.set(0, 0, 0);
-        dieW.set(0, 0, 0);
-        worldModel.scale.setScalar(0.42);
-        restTimer = 0;
-        dieState = 'flying';
-        sfx.play('put');
-      }
-    } else if (dieState === 'returning') {
-      animT += dt / 0.4;
-      const u = Math.min(1, animT);
-      const e = u * u; // acelera em direção à mão
-      handWorld(animTo);
-      worldDie.position.lerpVectors(animFrom, animTo, e);
-      worldDie.position.y += Math.sin(Math.PI * u) * 0.25;
-      worldModel.scale.setScalar(0.42 - 0.17 * e);
-      tmpQ.setFromAxisAngle(tmpAxis.set(0.6, 1, 0.3).normalize(), dt * 14);
-      worldDie.quaternion.premultiply(tmpQ);
-      if (u >= 1) {
-        dieState = 'hand';
-        worldDie.visible = false;
-        worldModel.scale.setScalar(0.42);
-        handPop = 1;
-        sfx.play('catch');
-        if (!hasDie) {
-          hasDie = true;
-          talkGlow = 0;
-          chatCool = 70; // acabou de ganhar o dado: um tempo calado
-          progress.set('dado');
-          opts.onInventory?.({ die: hasDie, chalk: hasChalk });
-          const f = pickup;
-          pickup = null;
-          f?.();
-        }
-      }
-    } else if (dieState === 'rest') {
-      worldDie.quaternion.slerp(restQ, 1 - Math.exp(-dt * 12));
-      toW(dieRoom, dieP, worldDie.position);
-      if (hasDie && !rooms[dieRoom].holdsDie()) {
-        restReturn += dt;
-        if (restReturn > 1.8) recall();
-      }
-    }
-
-    if (dropWatch && !camTween && (dieState === 'flying' || dieState === 'rest')) {
-      // a câmera ACOMPANHA o dado despencando (cinema): do buraco até o chão
-      toW(0, dieP, wtmp);
-      const wx = wtmp.x - pos.x;
-      const wy = wtmp.y - pos.y;
-      const wz = wtmp.z - pos.z;
-      const ty = Math.atan2(-wx, -wz);
-      const tp = clamp(Math.atan2(wy, Math.hypot(wx, wz)), -1.0, 1.5);
-      yaw += Math.atan2(Math.sin(ty - yaw), Math.cos(ty - yaw)) * Math.min(1, dt * 5);
-      pitch += (tp - pitch) * Math.min(1, dt * 5);
-    }
-    if (dropWatch && dieState === 'rest') {
-      dropWatch.t += dt;
-      if (dropWatch.t > 0.8) {
-        const f = dropWatch.cb;
-        dropWatch = null;
-        progress.set('caiu');
-        f();
-      }
-    }
-    if (worldDie.visible && rooms[dieRoom]) {
-      const fy = rooms[dieRoom].dieFloor(dieP.x, dieP.z);
-      const hgt = Math.max(0, dieP.y - R - fy);
-      dieShadow.visible = hgt < 3;
-      toW(dieRoom, dieShadow.position.set(dieP.x, fy + 0.015, dieP.z));
-      dieShadow.scale.setScalar(0.62 + hgt * 0.25);
-      dieShadowMat.opacity = Math.max(0, 1 - hgt / 3);
-    } else dieShadow.visible = false;
-    updateBurn(dt, t);
-    if (mode === 'play' && !BENCH) {
-      chatTick(dt, moving);
-      quizTick(dt);
-    }
-    if (dieState !== emittedDie) {
-      emittedDie = dieState;
-      opts.onDie?.(dieState === 'returning' || dieState === 'placing' ? 'flying' : dieState);
-    }
-
-    // ── salas ──
-    // (um erro na lógica de uma sala não pode parar o desenho: o quadro segue, e o erro fica guardado)
-    const qr = PROBE ? performance.now() : 0;
-    activeRooms.forEach((i) => {
-      try {
-        rooms[i].update(dt, t);
-      } catch (e) {
-        loopError(e, rooms[i].name);
-      }
-    });
-    activeRooms.forEach((i) => dripUpd[i]?.forEach((f) => f(t)));
-    if (PROBE) pf.rooms = performance.now() - qr;
-    const q0 = PROBE ? performance.now() : 0;
-    solvedTick();
-    readInscriptions(dt);
-    const q1 = PROBE ? performance.now() : 0;
-    scanInteract();
-    scanFireAim();
-    const q2 = PROBE ? performance.now() : 0;
-    updateLights(dt);
-    if (PROBE) {
-      pf.read = q1 - q0;
-      pf.scan = q2 - q1;
-      pf.lights = performance.now() - q2;
-    }
-    // a poeira pega a luz da sala (e some no escuro da Casa); o pó do teto solta na hora marcada
-    puffs.light.copy(ambient.color).multiplyScalar(Math.min(0.8, ambient.intensity * 0.32)).add(puffWarm).multiplyScalar(lightScale());
-    for (let k = fallQ.length - 1; k >= 0; k--) {
-      const f = fallQ[k];
-      if ((f.t -= dt) <= 0) {
-        puffs.fall(f.at, f.n, f.spread, f.floor);
-        fallQ.splice(k, 1);
-      }
-    }
-    puffs.update(dt);
-    const lastRoom = rooms[rooms.length - 1];
-    if (!complete && ((curRoom === rooms.length - 1 && lastRoom.exitReached?.()) || rooms[curRoom]?.demoEnd?.())) {
-      complete = true;
-      gems = (diaryStore.get().gems ?? []).filter((g) => GEMS.some((x) => x.id === g && x.chapter === 1)).length;
-      progress.set('cap1'); // fim do capítulo 1: a tela inicial passa a mostrar o último lugar salvo
-      saveIn = 0.5;
-      // (com o capítulo 2 no jogo, a passagem já foi dada na entrada dele: aqui é só o fim da demonstração)
-      if (CAP2) opts.onComplete?.({ gem: gems > 0 });
-      else startPassage();
-    }
-    // COM O CAPÍTULO 2 NO JOGO (?cap2=1): a passagem começa quando o jogador entra no Poço de Carga (a sala com `passage`; uma vez só: o marco
-    // `passagem1`)
-    if (CAP2 && !passage && !complete && rooms[curRoom]?.passage && !progress.has('passagem1') && mode === 'play' && !busy()) {
-      progress.set('cap1');
-      progress.set('passagem1');
-      saveIn = 0.5;
-      startPassage('desce');
-    }
-    if (passage) passageTick(dt);
-
-    // ── giz ──
-    eraseArmed = Math.max(0, eraseArmed - dt);
-    if (brush.active && tool === 'chalk') paintAt(brush.ndc, brush.erase);
-    const rv = chalk.revision;
-    sfx.scratch(brush.active && tool === 'chalk' && rv !== lastRev ? 1 : 0, brush.erase);
-    lastRev = rv;
-    sfx.roll(dieState === 'flying' ? dieRoll : 0);
-    ambientSound(paused);
-    sfx.tick(dt);
-
-    // fantasma de onde o dado seria posicionado
-    aimTick -= dt;
-    if (aimTick <= 0) {
-      aimTick = 0.05;
-      aimCache = dieState === 'hand' && tool === 'die' && !busy() ? aimPoint() : null;
-    }
-    const aim = dieState === 'hand' && tool === 'die' ? aimCache : null;
-    // some quando o ponto está colado na câmera (o fantasma tamparia a tela toda)
-    ghost.visible = !!aim && aim.p.distanceTo(camera.position) > 1.1 && !devNoHud && darkK < 0.3; // (no escuro, a marca some: não cobre a cal)
-    if (aim) {
-      ghost.position.copy(aim.p).addScaledVector(aim.n, R + 0.02);
-      ghost.rotation.y = t * 0.8;
-      ghostMat.color.copy(accentLight.color);
-    }
-
-    // ── mãos (dado e giz trocam de lugar com um deslize suave) ──
-    const hdt = mode === 'load' ? rdt : dt; // (na tela de carregamento o mundo pára, mas o dado do canto vive)
-    const swapK = Math.min(1, hdt * 9);
-    dieU += ((tool === 'die' ? 0 : 1) - dieU) * swapK;
-    soapU += ((tool === 'chalk' ? 0 : 1) - soapU) * swapK;
-    const ease = (u: number) => u * u * (3 - 2 * u);
-    handPop = Math.max(0, handPop - hdt * 4);
-    if (sketchOn) {
-      // o dado para de girar com a face do desenho de pé para quem olha, e volta a girar quando o desenho some
-      sketchOn.age += hdt;
-      if (import.meta.env.DEV && typeof (globalThis as Record<string, unknown>).__skAge === 'number') sketchOn.age = (globalThis as Record<string, unknown>).__skAge as number; // teste: congela a linha do tempo
-      sketchOn.blend.set(sketchP());
-      if (!sketchOn.spoke && sketchOn.age >= SK_IN1) {
-        // o dado FALA: o glifo da palavra e o desenho dela, juntos (fala sincera: as gemas ficam firmes e quentes)
-        sketchOn.spoke = true;
-        if (performance.now() >= talkUntil) {
-          // (se o dado está no meio de uma fala da história, o desenho aparece na face mas ele não fala por cima)
-          chatter.say([sketchOn.word], sketchOn.kind);
-          sfx.play('uiblip', 0.6);
-        }
-      }
-      let dsp = (SKETCH_SPIN - spin) % (Math.PI * 2);
-      if (dsp > Math.PI) dsp -= Math.PI * 2;
-      if (dsp < -Math.PI) dsp += Math.PI * 2;
-      spin += dsp * Math.min(1, hdt * 5);
-      spinTo = null;
-      if (sketchOn.age >= SK_LIFE) endSketch();
-    } else if (dieCine > 0.3) {
-      // na cena, o dado para de girar com uma face de frente para o jogador (o rosto aparece)
-      let dsp = (Math.PI - spin) % (Math.PI * 2);
-      if (dsp > Math.PI) dsp -= Math.PI * 2;
-      if (dsp < -Math.PI) dsp += Math.PI * 2;
-      spin += dsp * Math.min(1, hdt * 3);
-      spinTo = null;
-    } else if (!(import.meta.env.DEV && (globalThis as Record<string, unknown>).__spinFreeze !== undefined)) {
-      // na mão: fica um bom tempo com UMA face (o rosto) reta para o jogador e, de vez em quando, vira devagar um quarto de volta
-      if (spinTo === null) spinTo = spinSnap(spin);
-      spinHold -= hdt;
-      if (spinHold <= 0) {
-        spinHold = 11 + Math.random() * 6;
-        spinTo = spinSnap(spinTo) + Math.PI / 2;
-      }
-      spin += (spinTo - spin) * (1 - Math.exp(-hdt * 1.6));
-    }
-    else spin = (globalThis as Record<string, unknown>).__spinFreeze as number;
-    handDim += ((dieState === 'hand' ? 0 : 1) - handDim) * Math.min(1, hdt * 8);
-    lookedT += hdt;
-    dieCine += (dieCineTarget - dieCine) * Math.min(1, hdt * 2.6);
-    const cn = dieCine * dieCine * (3 - 2 * dieCine);
-    tiltNow.copy(idQ).slerp(tilt, 1 - cn);
-    const lo =
-      mode === 'title' && !booting
-        ? life.update({ dt: hdt, t, idle: titleIdle > 1, target: lifeTarget(), busy: false, sleepAfter: 30, face: Math.max(...rostoP), lively: true, glare: true })
-        : mode === 'load' || booting
-        ? life.update({ dt: hdt, t, idle: false, target: lifeTarget(), busy: false, face: 1, lively: true })
-        : life.update({ dt: hdt, t, idle: !moving && !busy() && dieState === 'hand', target: lifeTarget(), busy: busy(), face: Math.max(...rostoP), talking: talkingNow() });
-    lifeGlow = lo.glow * (quizShake > 0.05 && !calmFx ? (Math.sin(t * 26) > 0 ? 1.9 : 0.55) : 1); // tremendo: as gemas piscam
-    updateMats();
-    computeTarget(face, spin);
-    curQ.slerp(targetQ, 1 - Math.exp(-hdt * 9));
-    wobble.setFromEuler(wobbleEuler.set(Math.sin(t * 1.1) * 0.012 * (1 - cn), 0, Math.sin(t * 0.8) * 0.012 * (1 - cn)));
-    lifeQ.copy(lo.quat).slerp(idQ, cn);
-    dieHolder.quaternion.copy(lifeQ).multiply(curQ).multiply(wobble);
-    if (cn > 0.01 && (cineDroop > 0.01 || cineWig > 0.01)) dieHolder.quaternion.premultiply(tmpQ.setFromEuler(wobbleEuler.set(0.42 * cineDroop * cn, 0, Math.sin(t * 15) * 0.2 * cineWig * cn)));
-    const du = ease(dieU);
-    dieGroup.scale.setScalar(dieScaleBase * (1 + handPop * 0.3) * (1 - 0.38 * du) * lo.scale * (1 + 0.75 * cn));
-    {
-      // (DESIGN.md §139.1) olhando para baixo mais de 20°, o dado da mão baixa, no máximo um terço da altura dele (a 45° ou mais): no celular ele
-      // cobria o que se olha embaixo (o canto do 8 da s6, o prato visto do parapeito). Só no jogo: nas cenas, no título e no carregamento, não
-      const pd = -pitch;
-      const want = mode === 'play' && !lookLocked() ? Math.max(0, Math.min(1, (pd - 0.349) / (0.785 - 0.349))) : 0;
-      dieLow += (want * want * (3 - 2 * want) - dieLow) * Math.min(1, hdt * 6);
-    }
-    dieGroup.position.set(
-      ((handX + (-handX - handX) * du) + lo.dx + Math.sin(t * 71) * 0.011 * quizShake * (calmFx ? 0.25 : 1)) * (1 - cn), // na cena: exatamente no centro da tela
-      (dieBaseY - (dieLow * dieGroup.scale.y) / 3 + Math.sin(t * 1.6) * 0.012 + (moving ? Math.sin(bob + 1) * 0.012 : 0) + Math.sin(Math.PI * du) * 0.05 + lo.dy + Math.sin(t * 93) * 0.008 * quizShake * (calmFx ? 0.25 : 1)) * (1 - cn) + (cineHop * 0.11 - cineDroop * 0.05) * cn,
-      -1,
-    );
-    if (mode === 'title' || titleTr) titlePose(hdt, lo);
-    updateRostos(hdt);
-    publishDieScreen();
-    dieCam.position.set(0, 0, 0);
-
-    soapKick = Math.max(0, soapKick - dt * 3.5);
-    const su = ease(soapU);
-    const drawing = brush.active && tool === 'chalk' && !brush.erase;
-    const erasing = brush.active && tool === 'chalk' && brush.erase;
-    const kk = Math.max(Math.sin(soapKick * Math.PI), drawing ? 0.55 + 0.25 * Math.sin(t * 17) : erasing ? 0.5 + 0.3 * Math.sin(t * 22) : 0);
-    soapGroup.scale.setScalar(dieScaleBase * 1.18 * (1 - 0.34 * su));
-    // x: de +handX (principal) para -handX (auxiliar); o golpe puxa um pouco pro centro
-    const toCenter = -1 + 2 * su;
-    soapGroup.position.set(
-      handX + (-handX - handX) * su + toCenter * kk * 0.15,
-      soapBase.y + Math.sin(t * 1.4 + 1.3) * 0.012 + kk * 0.07 + (moving ? Math.sin(bob) * 0.012 : 0) + Math.sin(Math.PI * su) * 0.05,
-      soapBase.z,
-    );
-    const sgn = 2 * su - 1; // espelha a inclinação conforme a mão
-    {
-      const arr = chalkDust.geometry.attributes.position.array as Float32Array;
-      const active = drawing ? 1 : 0.25;
-      for (let i = 0; i < dustN; i++) {
-        const ph = (t * (0.7 + active) + i * 0.1) % 1;
-        arr[i * 3] = Math.sin(i * 12.9 + t) * 0.12 * ph;
-        arr[i * 3 + 1] = -ph * 0.55 * active;
-        arr[i * 3 + 2] = 0.78 + Math.cos(i * 7.7) * 0.08;
-      }
-      chalkDust.geometry.attributes.position.needsUpdate = true;
-      chalkDust.visible = drawing || su < 0.5;
-    }
-    soapHolder.rotation.set(
-      SOAP_ROT.x + kk * 0.5,
-      sgn * SOAP_ROT.y + Math.sin(t * 0.9) * 0.05 + sgn * kk * 0.3,
-      sgn * SOAP_ROT.z + Math.sin(t * 1.1) * 0.03,
-    );
-
-    // ── o diário: sobe da bolsa, abre a capa e vira as páginas ──
-    {
-      dieGroup.visible = ((hasDie && dieState === 'hand' && mode === 'play') || (mode === 'title' && !titleGone && !booting) || titleTr?.k === 'new') && !devNoHud; // (na tela de carregamento o dado é o 2D, pintado no fundo) // sem dado/giz nas mãos até achá-los; arremessado ou posicionado, o dado NÃO fica na mão
-      soapGroup.visible = hasChalk && mode === 'play';
-      // (a cena da gema nunca pode prender o jogo: um erro nela a encerra com a gema guardada, e o caderno, se foi aberto por cima dela, fecha)
-      try {
-        if (gemFx.active() && ui.diaryOpen()) ui.setDiary(false);
-        gemFx.update(dt > 0 ? wallDt : 0);
-      } catch (e) {
-        loopError(e, tx(T('cena da gema', 'gem scene', 'escena de la gema')));
-        gemFx.abort();
-      }
-      const hide = book.update(dt > 0 ? wallDt : 0, t);
-      if (hide > 0) {
-        dieGroup.position.y -= hide * 0.95; // dado e giz saem da frente enquanto o livro está na mão
-        soapGroup.position.y -= hide * 0.95;
-      }
-    }
-
-    body.position.set(pos.x, feetY, pos.z);
-    body.rotation.y = yaw;
-    // A SOMBRA DA LUZ PRINCIPAL DA SALA (a fresta, o furo do teto; DESIGN.md §106) era refeita TODO quadro: a sala inteira desenhada de
-    // novo para o mapa, mesmo com tudo parado (e era aí, girando a câmera parado, que o quadro escapava). Agora: quando o jogador ou o dado
-    // se mexem (a cada 2 quadros: a sombra dele acompanha a 30 por segundo), ao chegar na sala, e, de garantia, 10 vezes por segundo (o que se
-    // mexe na sala: pilares que sobem, pesos que caem, portas)
-    let roomShadow = false;
-    const rsl = shadowsOn ? rooms[curRoom]?.shadowLight : undefined;
-    if (rsl) {
-      rsFrames++;
-      const moved = rsBody.distanceToSquared(body.position) > 0.0004 || rsDie.distanceToSquared(worldDie.position) > 0.0004;
-      if (rsRoom !== curRoom || rsl.shadow.needsUpdate || (moved && rsFrames >= 2) || rsFrames >= 6) {
-        rsl.shadow.needsUpdate = true;
-        roomShadow = true;
-        rsRoom = curRoom;
-        rsFrames = 0;
-        rsBody.copy(body.position);
-        rsDie.copy(worldDie.position);
-      }
-    }
-    renderer.shadowMap.needsUpdate = roomShadow || shadowsDirty;
-    if (PROBE) pf.rs = roomShadow ? 1 : 0;
-    fxEye.copy(camera.position);
-    updateHot(t);
-    updateGrade(dt);
-    cullNeighbors();
-    updateWorld();
-    // (bug do Pedro, DESIGN.md §117: tela preta ao abrir o caderno no celular) com o caderno TODO aberto, cobrindo a tela, o mundo atrás só é
-    // redesenhado a cada 4 quadros: o jogador está parado e o caderno tem o seu próprio contexto gráfico; os dois a toda velocidade esgotavam a
-    // placa de vídeo do celular, e o navegador derrubava o contexto. (O canvas do jogo guarda o último quadro desenhado.)
-    // (DESIGN.md §144) a cena da gema era a única exceção, e é nela que os dois contextos desenhavam a toda velocidade ao mesmo tempo: agora o
-    // caderno aberto vale também para ela, e, enquanto a gema voa (o jogador parado, só o fogo da sala se mexe), no celular o mundo é
-    // redesenhado em quadros alternados
-    // (pedido do Pedro, §144) com o caderno TODO aberto o mundo NÃO é redesenhado: o canvas do jogo mostra o último quadro (só se a tela mudou
-    // de tamanho, quando o canvas se apaga, ele desenha de novo)
-    const bookCovers = book.opened() >= 0.99 && mode === 'play';
-    const worldEvery = gemFx.active() && COARSE ? 2 : 1;
-    bookSkip = worldEvery > 1 ? (bookSkip + 1) % worldEvery : 0;
-    const sizeNow = canvas.width * 65536 + canvas.height;
-    if ((bookSkip === 0 && !bookCovers) || sizeNow !== drawnSize) {
-    drawnSize = sizeNow;
-    renderer.info.reset();
-    const pr = performance.now();
-    if (PROBE) pf.logic = pr - p0;
-    const progs0 = renderer.info.programs?.length ?? 0;
-    const tex0 = renderer.info.memory.textures;
-    renderer.setRenderTarget(rt);
-    renderer.setClearColor(fogColor, 1);
-    renderer.clear();
-    renderer.render(scene, camera);
-    if (PROBE) {
-      pf.render = performance.now() - pr;
-      pf.newProgs = (renderer.info.programs?.length ?? 0) - progs0;
-      pf.newTex = renderer.info.memory.textures - tex0;
-    }
-    // dado e giz do HUD: alvo à parte (fundo transparente), colados por cima no pós-processo
-    renderer.setRenderTarget(rtHud);
-    renderer.setClearColor(0x000000, 0);
-    renderer.clear();
-    renderer.render(dieScene, dieInWorld ? camera : dieCam);
-    renderer.setRenderTarget(null);
-    {
-      const ty = Math.tan((camera.fov * Math.PI) / 360);
-      postMat.uniforms.uTan.value.set(ty * camera.aspect, ty);
-    }
-    renderer.render(postScene, postCam);
-    drawn++;
-    if (gemFx.active() || book.isOut()) cineStats.worldDraws++;
-    }
-    const bookOut = book.isOut() || gemFx.active();
-    if (bookOut !== bookShown) {
-      bookShown = bookOut;
-      bookCanvas.style.display = bookOut ? 'block' : 'none';
-    }
-    {
-      // (pedido do Pedro, §144) com o caderno na mão, o mundo atrás fica ESCURECIDO e um pouco borrado: quando o caderno termina de abrir, o
-      // mundo para de ser desenhado e o que se vê atrás é o último quadro, parado (o filtro é da página, não custa nada à cena)
-      const dim = book.isOut() && mode === 'play';
-      if (dim !== worldDim) {
-        worldDim = dim;
-        canvas.style.transition = 'filter 0.45s ease-out';
-        canvas.style.filter = dim ? 'brightness(0.5) saturate(0.75) blur(1.5px)' : '';
-      }
-    }
-    if (bookOut) {
-      bookRenderer.render(bookScene, dieCam);
-      cineStats.bookDraws++;
-    }
-    {
-      const c = mode !== 'play' || lookLocked(); // (tela inicial e de carregamento contam como cena: a mira só aparece com o jogo de fato começado)
-      if (c !== cineWas) {
-        cineWas = c;
-        opts.onCine?.(c);
-      }
-      const sk = introSkippable() || passageSkippable() || roomSkippable();
-      if (sk !== skipWas) {
-        skipWas = sk;
-        opts.onIntroSkip?.(sk, passage || roomSkippable() ? 'passage' : 'intro');
-      }
-    }
-    // a foto da miniatura espera o jogador parar (ou, no máximo, 30 s)
-    if (thumbPending && !thumbWant && mode === 'play') {
-      const turning = Math.abs(yaw - stillYaw) + Math.abs(pitch - stillPitch) > 0.002;
-      stillT = moveVel.lengthSq() < 0.0025 && !turning && !cineCam && !ui.diaryOpen() && !book.isOut() && !gemFx.active() ? stillT + rdt : 0; // (nem no meio da cena da gema, §144)
-      thumbAge += rdt;
-      if (stillT >= 0.6 || thumbAge > 30) {
-        thumbWant = true;
-        thumbPending = false;
-      }
-    }
-    stillYaw = yaw;
-    stillPitch = pitch;
-    if (thumbWant) {
-      const pt = performance.now();
-      captureThumb(); // (logo depois de desenhar: a imagem ainda está no canvas)
-      if (PROBE) pf.thumb = performance.now() - pt;
-    }
-    if (PROBE) {
-      pf.total = performance.now() - p0;
-      PROBE.push(pf);
-      if (PROBE.length > 4000) PROBE.splice(0, 1000);
-    }
-    if (snapWant) {
-      // guarda a imagem (ou o preto) para a transição em pontilhado
-      const u = postMat.uniforms.uDis.value;
-      postMat.uniforms.uDis.value = -1;
-      renderer.setRenderTarget(rtSnap);
-      if (snapWant === 'black') {
-        renderer.setClearColor(0x0b0912, 1);
-        renderer.clear();
-      } else renderer.render(postScene, postCam);
-      renderer.setRenderTarget(null);
-      postMat.uniforms.uDis.value = u;
-      snapWant = null;
-    }
-  };
+  // ── O LAÇO (engine/frame.ts) ──
+  const { cineStats, loop } = createFrame(cx);
   raf = requestAnimationFrame(loop);
 
   // ── Os ganchos de teste (engine/debug.ts) ──

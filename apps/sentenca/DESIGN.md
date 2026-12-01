@@ -5499,3 +5499,30 @@ O que mora onde (`src/scene/engine/`):
 Ficou no `scene.ts` (~3.270 linhas): o renderizador e as cenas, o dado (HUD, rosto, física, arremesso), o giz, o caderno, o altar, a queima, a
 cena de acordar, tamanho e qualidade (resolução dinâmica), o salvamento, a interação, a fala do dado, o som do lugar, o laço (`frame`) e a API.
 Para tirar mais um trecho: o mesmo molde (fábrica + `cx`); o `tsc` acusa o que faltar no contexto.
+
+## 146. A divisão do scene.ts, segunda parte (arrumação do código, sem mudar nada no jogo)
+Continuação do §145, no mesmo molde (fábrica `createX(cx)`, chamada no ponto do `createScene` onde o trecho estava; o estado que mais de um
+módulo lê ou muda continua sendo variável do `createScene` e chega pelo `cx`, com getter e setter). O `scene.ts` caiu de ~3.270 para ~1.510
+linhas. O que saiu (`src/scene/engine/`):
+- `frame.ts`: o laço inteiro: o quadro (`frame`), o `loop` que o chama, o guarda das cenas (§144), o erro guardado (`mdd-erro`) e a sala vizinha
+  só quando se vê (§106). Ficam no `createScene` o `raf`, o relógio (`last`, `t`), o balanço dos passos e o que a API mexe (`benchCam`, `cullOn`).
+- `ambience.ts`: o que o quadro chama do lugar: o som do lugar (§60), a cor do capítulo (LUT e grau), os pontos quentes, o pó do teto e o sino
+  do resolvido.
+- `diehud.ts`: o dado como malha e HUD: o dado da mão e o do mundo, a sombra, o corpo invisível do jogador, o fantasma do posicionar, o giro,
+  o dado vivo (olhar, falas, desenho do glifo), as faces e o rosto de cada número. A face, o giro e as falas (`face`, `spin`, `talkUntil`...)
+  continuam no `createScene`.
+- `die.ts`: duas fábricas: `createDie` (a física do dado arremessado, a mão no mundo, o recolher, o olhar dirigido) e `createDieThrow`
+  (arremessar, a mira e o posicionar, a ação, escolher a face), cada uma no lugar dela na montagem.
+- `quality.ts`: o tamanho da imagem (`resize`), as configurações (`applyConfig`) e a resolução dinâmica do celular (`dynTick`, §144).
+- `save.ts`: o resumo do salvo, quando salvar e a foto da miniatura no momento parado (§104).
+
+Ficou no `scene.ts`: o contexto `cx`, o renderizador e as cenas, a luz da sala e o escuro, o estado do dado e do jogador, o giz e a
+pedra-sabão, o caderno, o altar, a queima, a cena de acordar e o pular, a interação e a mira de Fogo, a fala do dado e a API.
+
+Riscos e cuidados (conferidos): (1) as variáveis `let` que o resto do motor também usa ficaram no `createScene`, declaradas logo antes da
+chamada da fábrica (antes ficavam no meio do trecho; os valores iniciais são constantes, então a ordem não muda nada); (2) nenhuma função era
+`function` içada: todas eram `const`, e nada as chama antes da fábrica rodar (o `tsc` acusaria); (3) caminho quente: cada fábrica nova lê UMA vez, ao ser montada, as
+constantes do `createScene` declaradas antes dela (`const { camera, rooms, pos, ... } = cx`: objetos e funções que nunca trocam de valor);
+pelo getter do `cx` só passa o estado que muda (`let`: `t`, `mode`, `dieState`...). Sem objeto nem função nova por quadro. Medido contra o
+commit anterior (trabalho do quadro sem o desenho e o teste de desempenho), a diferença ficou dentro do ruído da medição. Os verificadores que leem o texto do motor (`verify_c2_gangorras`, `verify_c2_placa`) leem
+`scene.ts` e `engine/` e tiram o `cx.` antes de procurar.

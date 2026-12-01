@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 30/11.
+Última atualização: 01/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -55,9 +55,9 @@ s18).
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
-4. Arrumação do código: feito o grosso (§145): o `scene.ts` caiu de ~7 mil para ~3.270 linhas; os subsistemas grandes estão em
-   `src/scene/engine/` (fábricas com o contexto `cx`). Falta, quando houver cota: o laço (`frame`), o dado (HUD e física), o salvamento e a
-   qualidade/resolução dinâmica, no mesmo molde.
+4. Arrumação do código: feita (§145–146): o `scene.ts` caiu de ~7 mil para ~1.510 linhas; os subsistemas estão em `src/scene/engine/`
+   (fábricas com o contexto `cx`), inclusive o laço (`frame.ts`), o dado (`diehud.ts`, `die.ts`), o salvamento e a qualidade. Se um dia
+   precisar, ainda dá para tirar no mesmo molde o giz, o caderno, o altar, a queima e a cena de acordar.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
 - **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria e **difícil de achar** (achar que existe já é
