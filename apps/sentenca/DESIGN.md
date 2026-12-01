@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124 | |
 | som e música | §60, §79, §86, §116 | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
@@ -442,6 +442,7 @@ O dado da mão **olha, reage, pisca e cochila** (tudo sutil: inclinação, pulin
 - **O dado conversa ao ser pego (sala 1)**: depois da fala do jogador ("…E aquele braseiro, apagado…"), o dado diz em glifos, com o desenho do braseiro, **ACENDER BRASEIRO** (`ctx.dieSay`). Se o jogador demorar 50 s sem acender, ele repete.
 - **Comemoração (1ª vez que o jogador acende)**: sem o medo de antes (a 1ª queimadura de todas não dispara a fala de medo); ~1,9 s depois (fim da cena do fogo) o dado pula e diz **VOCÊ ACENDER CONFIRMADO**, e uns 4 s depois **EU SENTIR ALEGRIA** (tudo em glifos; vai ao diário como avistado). Vale só na 1ª vez (estado `nudge` da sala 1).
 - Pendente: palavras para Troca/Deslizar/Atravessar no léxico (hoje a língua as lista como capítulos, não como palavras de efeito); o glifo da face selecionada pode piscar quando o efeito é usado.
+- **Atualização (§147, Pedro 01/12):** o mapa face → palavra mora em `story/faceglyph.ts` (1 hoje é o **Eco**, não mais Ricochete); a troca de face não mostra mais número nem nome: o glifo pintado na face acende com o efeito dela, e a página das faces do caderno vai de **?** para o glifo com a anotação do jogador.
 
 ## 28. Recomeçar o jogo do zero (substituído pelos espaços de jogo, §45)
 *(Histórico: saiu com a interface de lançamento; hoje um jogo novo se começa em Novo jogo, num dos três espaços, e apagar um jogo é na tela de espaços.)* Botão **ⓘ** (canto) > **Recomeçar o jogo do zero** > confirmação ("Sim, apagar tudo e recomeçar"). Apaga **todas** as chaves `mdd-*` do aparelho (progresso, diário com símbolos, notas, mapa e carimbos, ajudas do dado já vistas), **menos a preferência de som** (`mdd-audio`), e recarrega a página sem parâmetros: o jogo recomeça com a **cena de acordar**, sem dado nem giz. Antes de apagar, desliga a gravação (`progress.noSave`, `diary.noSave`) para nada ser regravado. O botão "Jogar de novo" do fim da demonstração continua só reiniciando a sala 1.
@@ -5526,3 +5527,37 @@ constantes do `createScene` declaradas antes dela (`const { camera, rooms, pos, 
 pelo getter do `cx` só passa o estado que muda (`let`: `t`, `mode`, `dieState`...). Sem objeto nem função nova por quadro. Medido contra o
 commit anterior (trabalho do quadro sem o desenho e o teste de desempenho), a diferença ficou dentro do ruído da medição. Os verificadores que leem o texto do motor (`verify_c2_gangorras`, `verify_c2_placa`) leem
 `scene.ts` e `engine/` e tiram o `cx.` antes de procurar.
+
+## 147. A troca de face sem número nem nome: o glifo do próprio dado acende (pedido do Pedro, 01/12)
+**Decisão (Pedro, 01/12):** as faces do dado **não mostram mais número nem nome na tela**. Trocar de face não abre mais a legenda
+`3 · Fogo / Queima.` (nem `n · ? / Selada.`): no lugar dela, um efeito curto que sai do próprio dado, na língua do jogo. Os números continuam
+só por dentro (código, teclas 1 a 6) e nos **pontinhos pintados no dado 3D** (os puzzles e os furos de luz do mapa dependem deles).
+- **O glifo que já está pintado no dado acende** (Pedro, 01/12, depois de ver o 1º vídeo: nada de glifo solto subindo por cima do dado). O
+  glifo de cada face (`story/faceglyph.ts`; 3 = ACENDER, 2 = IGUAL, 1 = ECO; 4 a 6 ainda sem palavra) mora na face de CIMA do dado da mão,
+  a escolhida. Na troca o dado já tomba para trazer a face nova para cima; junto, **o giro vai para o quarto de volta em que a face de cima
+  fica de pé para quem olha** (giro 0, o mesmo do desenho do dado, §26) e fica ali um tempo, e durante o efeito o dado **se inclina um pouco
+  para a frente** (até 0,5 rad, e volta), para essa face ficar de frente. Os pontinhos, o rosto e os puzzles não mudam.
+- **A base (toda face):** o dado brilha rápido na cor da face, só com as luzes que o dado da mão já tem (a de baixo puxa para a cor dela e a
+  de trás, a da tela inicial, apagada no jogo, acende um contorno; tudo volta ao normal no fim), e o glifo da face de cima brilha mais forte.
+- **Fogo:** o fogo **corre pelo sulco do glifo, traço por traço, na ordem da escrita** (as cores da luz dos glifos da parede, §56), com a parte
+  ainda apagada em brasa escura, a frente do fogo mais clara e duas ou três fagulhas atrás dela.
+- **Peso:** o glifo pisca em **ouro pesado e fosco com um baque** (a intensidade sobe devagar e estoura no baque, ~0,12 s), e o **dado afunda um
+  pouco na mão** logo depois e volta devagar.
+- **Eco** (face 1, selada por enquanto, mas pronta): o glifo **brilha duas vezes, a segunda mais fraca**, como um eco.
+- **As outras / palavra ainda não vista:** só um brilho curto da marca apagada (o losango), seguindo a regra do §27. **Face selada:** nada acende,
+  só o som de selada. **Dado fora da mão:** só o som.
+- **Regras:** 0,9 s; não segura a entrada (uma troca nova recomeça do zero, devolvendo antes o brilho da face anterior); "Reduzir o movimento"
+  tira o afundar e diminui a inclinação; "Reduzir tremores e clarões" deixa os brilhos mais fracos. Desempenho: nenhuma luz nova e nenhum
+  desenho no quadro. As variantes do brilho da face (os 12 quadros do fogo correndo e o ouro fosco do Peso, 64 × 64) são feitas uma vez por
+  glifo (`textures.ts`, `dieFlashTextures`) e só se troca o `emissiveMap` da face (o mesmo programa de desenho); o resto é a
+  `emissiveIntensity`. Código: `src/scene/engine/faceflash.ts` (o relógio e as curvas), `diehud.ts` (`flashFace`, a troca do brilho no fim
+  do `updateRostos`, as luzes), `die.ts` (`selectFace`), `frame.ts` (o afundar e a inclinação). `__mdd.faceFx(t)` congela o efeito no instante
+  t (`null` solta), para testes e gravações.
+- *(Histórico: a 1ª versão, mostrada ao Pedro no mesmo dia, punha um glifo 2D por cima do dado, nascendo do topo com raios de pixel e subindo;
+  ele preferiu que acendesse o glifo do próprio dado.)*
+- **O caderno, página das faces** (`book/pages.ts`): as seis faces começam numa **interrogação** (sem pontinhos nem nome). Quando a face ganha
+  glifo (a mesma regra), a interrogação vira o **glifo a tinta**, num cartãozinho colado como os do dicionário, e ao lado vai **o que o jogador
+  anotou para essa palavra no dicionário** (a última linha da anotação: as respostas às perguntas do dado entram embaixo; até duas linhas); sem
+  anotação, uma linha pontilhada a lápis esperando. Tocar numa face com glifo abre a palavra no dicionário, no lugar de anotar.
+- Pendente (`ROTEIRO.md`): quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a
+  interrogação vira o IGUAL (textos com o narrador, 3 idiomas); um som curto por face na troca (sonoplasta).

@@ -5,6 +5,7 @@ import { ADV, drawCentered, drawGlyph, drawText, drawWord, LINE, plot, textWidth
 import { CELL_H, CELL_W, getWorld, onFloor, shortRoom, type MapRoom } from '../story/worldmap';
 import { T, tx } from '../i18n';
 import { roomTitle } from '../story/roomnames';
+import { faceWord } from '../story/faceglyph';
 
 // o que o caderno escreve por conta própria (títulos, índice) e a letra DELA nas páginas vazias, nos três idiomas (src/i18n.ts). As páginas são
 // estreitas (16 letras por linha): as traduções foram medidas para caber
@@ -548,38 +549,27 @@ function wear(ctx: CanvasRenderingContext2D, side: 'L' | 'R', spread: number) {
   }
 }
 
-// um dadinho desenhado (cantos arredondados, os pontos da face); selada = tracejado e um "?" no meio
-const PIPS: Record<number, [number, number][]> = {
-  1: [[1, 1]],
-  2: [[0, 0], [2, 2]],
-  3: [[0, 0], [1, 1], [2, 2]],
-  4: [[0, 0], [2, 0], [0, 2], [2, 2]],
-  5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
-  6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]],
-};
-function dieFace(ctx: CanvasRenderingContext2D, x: number, y: number, n: number, open: boolean) {
-  const S = 16;
-  if (open) {
-    ctx.fillStyle = 'rgba(90,50,20,0.25)';
-    ctx.fillRect(x + 1, y + S, S - 1, 1);
-    ctx.fillRect(x + S, y + 1, 1, S - 1);
-    ctx.fillStyle = HILITE;
-    ctx.fillRect(x + 1, y + 1, S - 2, S - 2);
-  }
-  ctx.fillStyle = open ? INK : INK2;
-  for (let i = 1; i < S - 1; i++) {
-    if (open || i % 3 !== 0) {
+// a face no caderno (DESIGN.md §147): um cartãozinho colado no papel; uma interrogação até a face ter glifo (liberada e com a palavra já
+// vista), depois o glifo dela a tinta
+const PENCIL_LINE = 'rgba(122,80,48,0.55)';
+function faceCard(ctx: CanvasRenderingContext2D, x: number, y: number, word: string | null) {
+  const S = 28;
+  ctx.fillStyle = 'rgba(90,50,20,0.22)'; // sombrinha: o cartão está colado no papel
+  ctx.fillRect(x + 1, y + S, S, 1);
+  ctx.fillRect(x + S, y + 1, 1, S);
+  ctx.fillStyle = word ? HILITE : 'rgba(250,226,180,0.45)';
+  ctx.fillRect(x, y, S, S);
+  ctx.fillStyle = word ? INK : INK2;
+  for (let i = 0; i < S; i++) {
+    if (word || i % 3 !== 1) {
       ctx.fillRect(x + i, y, 1, 1);
       ctx.fillRect(x + i, y + S - 1, 1, 1);
       ctx.fillRect(x, y + i, 1, 1);
       ctx.fillRect(x + S - 1, y + i, 1, 1);
     }
   }
-  if (!open) {
-    drawCentered(ctx, '?', x + S / 2, y + 3, INK2);
-    return;
-  }
-  for (const [a, b] of PIPS[n] ?? []) ctx.fillRect(x + 3 + a * 4, y + 3 + b * 4, 2, 2);
+  if (word) drawWord(ctx, word, x + 2, y + 2, S - 4, S - 4, INK);
+  else drawCentered(ctx, '?', x + S / 2, y + 7, SEPIA, 2);
 }
 // os ícones do índice (8x8, a pena de quem escreve à mão)
 function indexIcon(ctx: CanvasRenderingContext2D, i: number, x: number, y: number) {
@@ -908,13 +898,29 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
   } else if (s === lay.copyAt && d.copy) {
     renderCopy(ctx, side, x0, d, view, regions);
   } else if (s === lay.facesAt) {
-    // as faces, sem explicação: o nome das que o dado já tem; nas outras, só o "?" dela
+    // as faces (DESIGN.md §147), sem número nem nome: todas começam numa interrogação; a face que o dado ganhou (e cuja palavra ele já viu)
+    // vira o GLIFO dela, a tinta, e ao lado vai o que ELE anotou para essa palavra no dicionário (a última linha: as respostas às perguntas
+    // do dado entram embaixo); nada anotado = a linha a lápis esperando. Tocar numa face com glifo abre a palavra no dicionário.
     if (side === 'L') heading(ctx, tx(P.FACES), side);
     const list = side === 'L' ? FACES.slice(0, 3) : FACES.slice(3, 6);
     list.forEach((f, i) => {
-      const y = 32 + i * 40;
-      dieFace(ctx, x0, y, f.n, f.unlocked);
-      drawText(ctx, f.unlocked ? tx(f.name) : '?', x0 + 22, y + 1, f.unlocked ? INK : SEPIA);
+      const y = (side === 'L' ? 34 : 22) + i * 40;
+      const w = faceWord(f.n, d);
+      faceCard(ctx, x0, y, w);
+      if (!w) return;
+      const tx0 = x0 + 36;
+      const note = (d.notes[w] ?? '').split('\n').map((l) => l.trim()).filter(Boolean).pop() ?? '';
+      const per = Math.floor((x0 + CW - tx0) / ADV);
+      if (note) {
+        const ls = wrap(note, per);
+        const two = ls.slice(0, 2);
+        if (ls.length > 2) two[1] = `${two[1].slice(0, per - 1).trimEnd()}…`;
+        two.forEach((l, k) => drawText(ctx, l, tx0, y + (two.length === 1 ? 9 : 4) + k * LINE, INK));
+      } else {
+        ctx.fillStyle = PENCIL_LINE;
+        for (let px = tx0; px < x0 + CW - 2; px += 2) ctx.fillRect(px, y + 19, 1, 1);
+      }
+      regions.push({ x: x0 - 2, y: y - 2, w: CW + 4, h: 32, id: `word:${w}` });
     });
   } else if (s >= lay.herAt && s < lay.dictAt) {
     // as páginas DELA: o relato (as duas primeiras, para no meio da frase) e, depois, as folhas arrancadas (buracos até serem achadas)

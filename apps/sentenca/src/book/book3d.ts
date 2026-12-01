@@ -609,7 +609,12 @@ export function createDiaryBook(env: BookEnv) {
     else if (id === 'next') goTo(view.spread + 1);
     else if (id === 'close') close();
     else if (id.startsWith('goto:')) goTo(Number(id.slice(5)));
-    else if (id.startsWith('sel:')) {
+    else if (id.startsWith('word:')) {
+      // (a página das faces, DESIGN.md §147) tocar numa face com glifo abre a palavra dela no dicionário, no lugar de anotar
+      stopEdit();
+      view.sel = id.slice(5);
+      goTo(symbolSpread(view.sel, d));
+    } else if (id.startsWith('sel:')) {
       stopEdit();
       view.sel = id.slice(4);
       refresh();

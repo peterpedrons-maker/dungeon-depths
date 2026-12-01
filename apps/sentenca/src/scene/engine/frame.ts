@@ -144,6 +144,7 @@ export interface FrameCtx {
   readonly fovBase: number;
   readonly fovCine: number;
   readonly fpsCap: number;
+  readonly faceFlash: { sink: () => number; tilt: () => number };
   readonly gemFx: ReturnType<typeof makeGemScene>;
   gems: number;
   readonly ghost: THREE.Mesh<RoundedBoxGeometry, THREE.MeshBasicMaterial>;
@@ -322,7 +323,7 @@ export function createFrame(cx: FrameCtx) {
     setCulled, sfx, shapeLight, SK_IN1, SK_LIFE, SKETCH_SPIN, sketchP, SOAP_ROT, soapBase, soapGroup, soapHolder, solvedTick, spinSnap, startPassage,
     stepDie, STRIDE, talkingNow, targetQ, tilt, tiltNow, titleCam, titlePose, titleTick, tmpAxis, tmpQ, tmpV, toL, toW, updateBurn, updateGrade,
     updateHot, updateIntro, updateLights, updateMats, updateRostos, updateScribeDrop, updateWorld, veilTick, vertical, wobble, wobbleEuler, worldDie,
-    worldModel, wtmp,
+    worldModel, wtmp, faceFlash,
   } = cx;
   let lastRev = 0;
   let emittedDie: DieState | null = null;
@@ -897,6 +898,11 @@ export function createFrame(cx: FrameCtx) {
     wobble.setFromEuler(wobbleEuler.set(Math.sin(cx.t * 1.1) * 0.012 * (1 - cn), 0, Math.sin(cx.t * 0.8) * 0.012 * (1 - cn)));
     lifeQ.copy(lo.quat).slerp(idQ, cn);
     dieHolder.quaternion.copy(lifeQ).multiply(curQ).multiply(wobble);
+    {
+      // (DESIGN.md §147) na troca de face o dado se inclina um pouco para a frente: a face de cima (a escolhida, com o glifo acendendo) fica mais de frente
+      const ft = faceFlash.tilt();
+      if (ft > 0) dieHolder.quaternion.premultiply(tmpQ.setFromEuler(wobbleEuler.set(ft * (1 - cn), 0, 0)));
+    }
     if (cn > 0.01 && (cx.cineDroop > 0.01 || cx.cineWig > 0.01)) dieHolder.quaternion.premultiply(tmpQ.setFromEuler(wobbleEuler.set(0.42 * cx.cineDroop * cn, 0, Math.sin(cx.t * 15) * 0.2 * cx.cineWig * cn)));
     const du = ease(cx.dieU);
     dieGroup.scale.setScalar(cx.dieScaleBase * (1 + cx.handPop * 0.3) * (1 - 0.38 * du) * lo.scale * (1 + 0.75 * cn));
@@ -909,7 +915,7 @@ export function createFrame(cx: FrameCtx) {
     }
     dieGroup.position.set(
       ((cx.handX + (-cx.handX - cx.handX) * du) + lo.dx + Math.sin(cx.t * 71) * 0.011 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn), // na cena: exatamente no centro da tela
-      (cx.dieBaseY - (cx.dieLow * dieGroup.scale.y) / 3 + Math.sin(cx.t * 1.6) * 0.012 + (moving ? Math.sin(cx.bob + 1) * 0.012 : 0) + Math.sin(Math.PI * du) * 0.05 + lo.dy + Math.sin(cx.t * 93) * 0.008 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn) + (cx.cineHop * 0.11 - cx.cineDroop * 0.05) * cn,
+      (cx.dieBaseY - (cx.dieLow * dieGroup.scale.y) / 3 - faceFlash.sink() * 0.09 * dieGroup.scale.y + Math.sin(cx.t * 1.6) * 0.012 + (moving ? Math.sin(cx.bob + 1) * 0.012 : 0) + Math.sin(Math.PI * du) * 0.05 + lo.dy + Math.sin(cx.t * 93) * 0.008 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn) + (cx.cineHop * 0.11 - cx.cineDroop * 0.05) * cn,
       -1,
     );
     if (cx.mode === 'title' || cx.titleTr) titlePose(hdt, lo);

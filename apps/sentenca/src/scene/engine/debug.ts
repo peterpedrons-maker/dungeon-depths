@@ -139,6 +139,7 @@ export interface installDebugHooksCtx {
   readonly scribeDrop: null | { ph: number; t: number; done: () => void; thrown: boolean; pose: ScribePose; yaw: number; arrived: boolean; leanT?: number };
   readonly scribeHand: THREE.Vector3;
   readonly selectFace: (n: number) => void;
+  readonly faceFlash: { freeze: (t: number | null) => void };
   readonly setTool: (t: Tool) => void;
   readonly sfx: Sfx;
   readonly showSketch: (word: string, force?: boolean) => void;
@@ -398,6 +399,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         cx.pitch = p;
       },
       face: (n: number) => cx.selectFace(n),
+      faceFx: (t: number | null) => cx.faceFlash.freeze(t), // (testes, gravações) congela o efeito da troca de face no instante t (s)
       act: () => cx.action(),
       put: () => cx.place(),
       reset: () => cx.reset(),

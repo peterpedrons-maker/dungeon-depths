@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { DIE_FACES, FACE_EULER, BENCH } from './constants';
 import { FACES } from '../../faces';
-import { dieFaceTexture, dieGlowTexture, blobShadowTexture, dieSketchBlend, dieRostoBlend, faceMarks } from '../textures';
+import { dieFaceTexture, dieGlowTexture, dieFlashTextures, blobShadowTexture, dieSketchBlend, dieRostoBlend, faceMarks } from '../textures';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { DieLife, type LifeTarget } from '../dielife';
 import { chatterStore, chatter } from '../../story/chatter';
@@ -14,6 +14,8 @@ import { slotKey } from '../../story/save';
 import { diaryStore } from '../../story/diary';
 import { LEX } from '../../story/lexicon';
 import { progressStore } from '../../story/progress';
+import { faceWord } from '../../story/faceglyph';
+import { createFaceFlash, FIRE_FRAMES } from './faceflash';
 import type { Sfx } from '../audio';
 import type { DieState, Room } from '../types';
 import type { Opening } from '../kit';
@@ -48,6 +50,9 @@ export interface DieHudCtx {
   readonly lookedT: number;
   readonly mode: 'title' | 'play' | 'load';
   readonly rooms: Room[];
+  spin: number;
+  spinHold: number;
+  spinTo: number | null;
   readonly scene: THREE.Scene;
   readonly sfx: Sfx;
   sketchOn: {
@@ -361,9 +366,86 @@ export function createDieHud(cx: DieHudCtx) {
     cx.handPop = Math.max(cx.handPop, 0.5); // o impulso do dado
     cx.chatCool = Math.max(cx.chatCool, 20); // não fala outra coisa por cima
   };
+  // ── a TROCA DE FACE (DESIGN.md §147): o glifo JÁ PINTADO na face escolhida (a de cima do dado da mão) acende com a assinatura da face
+  // (faceflash.ts: o relógio e as curvas; textures.ts dieFlashTextures: as variantes prontas do brilho), e o dado brilha na cor dela ──
+  const flash = createFaceFlash();
+  const flashCol = new THREE.Color();
+  const flashTex = new Map<string, THREE.CanvasTexture[]>(); // variantes do brilho por face e glifo (feitas uma vez)
+  let flashMaps: THREE.CanvasTexture[] | null = null; // as do efeito atual (fogo: os quadros; Peso: uma)
+  let flashMat = -1; // o material (índice em DIE_FACES) da face que está acendendo
+  let flashSaved: THREE.Texture | null = null; // o brilho que a face tinha antes (o do rosto/da face), para devolver
+  let flashOn = false;
+  const flashFace = (n: number) => {
+    const f = FACES[n - 1];
+    if (!f || !f.unlocked) return; // selada: só o som de selada (a marca apagada fica como está)
+    if (!(dieGroup.visible && cx.dieState === 'hand' && cx.mode === 'play')) return; // o dado não está na mão: nada a acender
+    const w = faceWord(n, diaryStore.get());
+    const g = w ? LEX[w]?.g : undefined;
+    const kind = !g ? 'base' : n === 3 ? 'fire' : n === 2 ? 'weight' : n === 1 ? 'echo' : 'base';
+    flashMaps = null;
+    if (g && (kind === 'fire' || kind === 'weight')) {
+      const key = `${n}:${w}:${kind}`;
+      let tx = flashTex.get(key);
+      if (!tx) {
+        tx = dieFlashTextures(n, f.color, g, kind === 'fire' ? 'fire' : 'dull', kind === 'fire' ? FIRE_FRAMES : 1);
+        flashTex.set(key, tx);
+      }
+      flashMaps = tx;
+    }
+    // o glifo DE PÉ para quem olha: o dado já tomba para trazer a face nova para cima; junto, o giro vai para o quarto de volta em que a face
+    // de cima fica direita (giro 0, o mesmo do desenho do dado; ele vira por curQ, suave) e fica ali um tempo
+    if (!cx.sketchOn) {
+      const up = Math.round(cx.spin / (Math.PI * 2)) * Math.PI * 2;
+      cx.spin = up;
+      cx.spinTo = up;
+      cx.spinHold = Math.max(cx.spinHold, 8);
+    }
+    restoreFlashMap(); // (uma troca no meio de outra: a face anterior volta ao normal antes)
+    flashMat = DIE_FACES.indexOf(n);
+    flashCol.set(f.color);
+    flash.play(kind);
+  };
+  const restoreFlashMap = () => {
+    if (flashMat >= 0 && flashSaved && handMats[flashMat].emissiveMap !== flashSaved) {
+      handMats[flashMat].emissiveMap = flashSaved;
+      handMats[flashMat].needsUpdate = false; // (trocar uma textura por outra não muda o programa de desenho)
+    }
+    flashSaved = null;
+  };
+  // chamado no fim do updateRostos (que pode remontar os brilhos das faces): põe a variante do quadro na face escolhida, ou devolve a normal
+  const applyFlashMap = () => {
+    const t = flash.time();
+    if (t < 0 || !flashMaps || flashMat < 0) {
+      if (flashSaved) restoreFlashMap();
+      return;
+    }
+    const m = handMats[flashMat];
+    const want = flashMaps.length > 1 ? flashMaps[Math.max(0, flash.fireFrame())] : flashMaps[0];
+    if (!flashMaps.includes(m.emissiveMap as THREE.CanvasTexture)) flashSaved = m.emissiveMap; // (o rosto pode ter remontado o brilho)
+    if (m.emissiveMap !== want) m.emissiveMap = want;
+  };
+  // o brilho na cor da face vem das luzes que o dado da mão JÁ tem (nenhuma luz nova): a de baixo (fill) puxa para a cor da face e a de trás
+  // (a da tela inicial, apagada durante o jogo) acende um contorno na cor dela; tudo volta ao normal quando o efeito acaba
+  const FILL_COL = fill.color.clone();
+  const FILL_I = fill.intensity;
   const updateMats = () => {
+    const fg = flash.glow(); // (só passa de 0 durante o efeito, que só começa com o dado na mão, no jogo)
+    const fm = flash.mark();
+    if (fg > 0) {
+      fill.color.copy(FILL_COL).lerp(flashCol, Math.min(1, 1.6 * fg));
+      fill.intensity = FILL_I + 3 * fg;
+      titleRim.color.copy(flashCol);
+      titleRim.intensity = 6 * fg;
+      flashOn = true;
+    } else if (flashOn) {
+      fill.color.copy(FILL_COL);
+      fill.intensity = FILL_I;
+      titleRim.color.setHex(0xc8d6ff);
+      titleRim.intensity = 0;
+      flashOn = false;
+    }
     DIE_FACES.forEach((n, i) => {
-      handMats[i].emissiveIntensity = (n === cx.face ? 1.6 : 0.5) * (1 - 0.65 * cx.handDim) * (1 + 1.6 * cx.handTalk) * (cx.sketchOn && cx.sketchOn.i === i ? 1 + 0.5 * sketchP() : 1) * (cx.sketchOn && cx.sketchOn.age < SK_IN0 ? 1 - 0.6 * (cx.sketchOn.age / SK_IN0) : 1) * cx.lifeGlow * (1 + 0.7 * rostoP[i])
+      handMats[i].emissiveIntensity = (n === cx.face ? 1.6 : 0.5) * (i === flashMat ? 1 + fm : 1) * (1 - 0.65 * cx.handDim) * (1 + 1.6 * cx.handTalk) * (cx.sketchOn && cx.sketchOn.i === i ? 1 + 0.5 * sketchP() : 1) * (cx.sketchOn && cx.sketchOn.age < SK_IN0 ? 1 - 0.6 * (cx.sketchOn.age / SK_IN0) : 1) * cx.lifeGlow * (1 + 0.7 * rostoP[i])
       handMats[i].color.setScalar(1 - 0.5 * cx.handDim);
       dieMats[i].emissiveIntensity = (n === cx.thrownFace ? 1.4 : 0.5) * (1 + 2.2 * cx.burnHeat + 2.4 * cx.talkGlow);
     });
@@ -459,15 +541,15 @@ export function createDieHud(cx: DieHudCtx) {
       }
     });
     if (rostoLookUsed) rostoLookT = 0;
+    applyFlashMap();
   };
-  // a MARCA de cada face: o glifo do efeito (3 Fogo = ACENDER, 2 Peso = IGUAL/PESAR, 1 Ricochete = ECO), só depois de o jogador ter visto a palavra e com a face liberada;
-  // as outras ficam com a marca apagada (a palavra delas ainda não está definida na língua). Ver DESIGN.md §27.
-  const FACE_WORD: Record<number, string> = { 3: 'acender', 2: 'igual', 1: 'eco' };
+  // a MARCA de cada face: o glifo do efeito (3 Fogo = ACENDER, 2 Peso = IGUAL/PESAR, 1 Eco = ECO), só depois de o jogador ter visto a palavra e com a face liberada;
+  // as outras ficam com a marca apagada (a palavra delas ainda não está definida na língua). Ver DESIGN.md §27 e story/faceglyph.ts.
   const marksSig = () => {
     let sig = '';
     for (let n = 1; n <= 6; n++) {
-      const w = FACE_WORD[n];
-      const g = w && FACES[n - 1].unlocked && diaryStore.get().seen[w] ? LEX[w]?.g : undefined;
+      const w = faceWord(n, diaryStore.get());
+      const g = w ? LEX[w]?.g : undefined;
       if (g) faceMarks[n] = g;
       else faceMarks[n] = 'blank';
       sig += g ? '1' : '0';
@@ -496,5 +578,5 @@ export function createDieHud(cx: DieHudCtx) {
   buildRostos();
   curQ.copy(targetQ);
   const spinSnap = (x: number) => Math.PI + Math.round((x - Math.PI) / (Math.PI / 2)) * (Math.PI / 2);
-  return { dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body, ghostMat, ghost, tilt, targetQ, curQ, wobble, wobbleEuler, Y_AXIS, faceQ, tiltNow, idQ, lifeQ, computeTarget, rostoP, life, dieNdc, lookedPos, lifeTarget, talkingNow, saySay, publishDieScreen, SKETCH_WORDS, SKETCH_MAX, SKETCH_SPIN, sketchCount, SK_IN1, SK_LIFE, endSketch, sketchP, showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap };
+  return { dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body, ghostMat, ghost, tilt, targetQ, curQ, wobble, wobbleEuler, Y_AXIS, faceQ, tiltNow, idQ, lifeQ, computeTarget, rostoP, life, dieNdc, lookedPos, lifeTarget, talkingNow, saySay, publishDieScreen, SKETCH_WORDS, SKETCH_MAX, SKETCH_SPIN, sketchCount, SK_IN1, SK_LIFE, endSketch, sketchP, showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap, flash, flashFace };
 }

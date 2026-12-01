@@ -70,6 +70,8 @@ s18).
 - Build da armação do dado; ranking por número de arremessos; minimapa com anotações persistentes (`CLAUDE.md`, «ficam para depois»).
 - Os segredos opcionais estilo Metroidvania que precisam de faces futuras (a gema escondida da sala 4 do cap. 1 espera o Eco).
 - Apagar as linhas «TESTE» no Supabase do Pedro (quando ele quiser).
+- Quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a interrogação vira o IGUAL
+  (textos com o narrador, 3 idiomas); som curto por face na troca (sonoplasta). (A troca de face sem número nem nome e a página das faces: `DESIGN.md` §147.)
 
 ## Onde está cada coisa
 | assunto | documento |

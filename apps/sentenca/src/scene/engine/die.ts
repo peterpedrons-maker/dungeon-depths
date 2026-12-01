@@ -8,7 +8,7 @@ import type { BoxT } from './kinds';
 import type { makePuffs } from '../puffs';
 import type { Sfx } from '../audio';
 import type { DieState, Room, Socket } from '../types';
-import { T, tx, type Text } from '../../i18n';
+import { T, type Text } from '../../i18n';
 import { FACES } from '../../faces';
 import type { Place } from '../place';
 import type { Connector } from '../connector';
@@ -215,6 +215,7 @@ export interface DieThrowCtx {
   readonly face: number;
   readonly fireAimOn: boolean;
   readonly fireAimPt: THREE.Vector3;
+  readonly flashFace: (n: number) => void;
   readonly fwdV: THREE.Vector3;
   readonly handWorld: (out: THREE.Vector3) => THREE.Vector3;
   readonly hasDie: boolean;
@@ -368,15 +369,16 @@ export function createDieThrow(cx: DieThrowCtx) {
   const selectFace = (n: number) => {
     const f = FACES[n - 1];
     if (!f) return;
+    // (DESIGN.md §147: sem número nem nome na tela; o glifo pintado na face de cima do dado da mão acende, com o efeito dela: faceflash.ts)
     if (!f.unlocked) {
-      caption(`${n} · ?`, T('Selada.', 'Sealed.', 'Sellada.'), '#8f86a8');
+      cx.flashFace(n); // (selada: nada acende, só o som)
       sfx.play('locked');
       return;
     }
     if (cx.tool !== 'die') setTool('die');
     applyFace(n);
     sfx.play('face', n);
-    caption(`${n} · ${tx(f.name)}`, f.desc, f.color);
+    cx.flashFace(n);
   };
   const cycleFace = (dir: number) => {
     if (cx.tool !== 'die') {

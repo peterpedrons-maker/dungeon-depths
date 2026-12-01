@@ -108,7 +108,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get entryOf() { return entryOf; }, get eraseArmed() { return eraseArmed; }, set eraseArmed(v) { eraseArmed = v; },
     get exitOf() { return exitOf; }, get EYE() { return EYE; }, get eyesShut() { return eyesShut; }, set eyesShut(v) { eyesShut = v; },
     get face() { return face; }, set face(v) { face = v; }, get FACE_N() { return FACE_N; }, get FACE_N_LOCAL() { return FACE_N_LOCAL; },
-    get FACE_UP() { return FACE_UP; }, get faceQ() { return faceQ; }, get fadeMat() { return fadeMat; }, get fadeQuad() { return fadeQuad; },
+    get FACE_UP() { return FACE_UP; }, get faceQ() { return faceQ; }, get faceFlash() { return faceFlash; }, get flashFace() { return flashFace; }, get fadeMat() { return fadeMat; }, get fadeQuad() { return fadeQuad; },
     get fallQ() { return fallQ; }, get FAR() { return FAR; }, get feetY() { return feetY; }, set feetY(v) { feetY = v; }, get fill() { return fill; },
     get finishGo() { return finishGo; }, get fireAimOn() { return fireAimOn; }, get fireAimPt() { return fireAimPt; },
     get fogColor() { return fogColor; }, get forcedLook() { return forcedLook; }, set forcedLook(v) { forcedLook = v; },
@@ -356,7 +356,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body,
     ghostMat, ghost, tilt, targetQ, curQ, wobble, wobbleEuler, Y_AXIS, faceQ, tiltNow, idQ, lifeQ, computeTarget, rostoP, life, dieNdc, lookedPos,
     lifeTarget, talkingNow, saySay, publishDieScreen, SKETCH_WORDS, SKETCH_MAX, SKETCH_SPIN, sketchCount, SK_IN1, SK_LIFE, endSketch, sketchP,
-    showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap,
+    showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap, flash: faceFlash, flashFace,
   } = createDieHud(cx);
 
 
@@ -862,7 +862,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       holds = Math.max(0, holds - 1);
       ui.setBars(false);
       talkGlow = 0;
-      selectFace(a.face); // a face nova na mão, com a legenda dela
+      selectFace(a.face); // a face nova na mão, com o glifo dela acendendo no dado (DESIGN.md §147)
       life.react('joy');
       saveIn = Math.min(saveIn, 1.5);
       a.on('done');
@@ -1482,6 +1482,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       cancelAnimationFrame(raf);
       unsubProgress();
       unsubDiaryFaces();
+      faceFlash.stop();
       window.removeEventListener('pointerdown', onSkip);
       window.removeEventListener('keydown', onSkip);
       book.dispose();
