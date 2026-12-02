@@ -99,6 +99,15 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
     perguntou, e a Casa, para responder, precisou de um VOCÊ. Fica sem resposta **quem escreveu o boato**. A civilização que aprendeu a escrever
     olhando o céu caiu por uma frase escrita olhando o céu.
 
+26. **Profissões** (Pedro aprovou, 02/12): além do juiz que lança e dos escrivães que talham, os **contadores** (guardavam as promessas abertas de
+    cada um, como um banco), os **lançadores de dados** (artesãos que faziam os dados de mão, muito respeitados) e os **leitores do céu** (liam as
+    estrelas e marcavam as estações). **O Contador da bíblia foi um contador** antes de ser chamado (por isso só fala em números); o `narrador`
+    confere com `HISTORIA.md` (ele é o 5º Escrivão, "um homem", o de capuz da p14).
+27. **Roupas** (Pedro aprovou, 02/12): deixam os pontos à mostra (braços, ombros, rosto). Esconder os pontos é esconder o nome: coisa de quem tem
+    vergonha ou quer enganar.
+28. **As casas por dentro** (Pedro aprovou, 02/12): paredes claras para escrever, a mesa da família no centro e uma abertura no teto para ver o céu
+    de dentro de casa (eco do Poço da Casa, a luz redonda lá em cima).
+
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
   o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
