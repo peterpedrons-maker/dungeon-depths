@@ -78,6 +78,11 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
 - **Murais do céu na Biblioteca** (02/12, depois, não agora): pintados como quadros, um **céu noturno qualquer** (estrelas, não as constelações
   dos puzzles; nada a ver com puzzle) e Contáveis olhando e cultuando as estrelas (a Noite das Constelações). Fica para o `cenografo` quando as
   salas voltarem.
+- **Os murais contam a história em sequência** (ideia do Pedro, 02/12): o mural do culto ao céu é o mais antigo (mais apagado); logo adiante, um
+  mural parecido em que os Contáveis apontam **uma estrela caindo do céu** sobre a Casa (o que viram naquela noite). É uma **pista da verdade**
+  (o boato nasceu de uma estrela, ninguém acendeu nada): antes de ir para o jogo, entra na tabela de pistas da bíblia (`HISTORIA.md` E3) com a
+  força dela, e o `narrador` decide onde fica (Biblioteca, cap. 1, ou mais adiante) para não entregar cedo demais. Deve ser ambíguo: a Casa não
+  aparece acesa, só a estrela caindo e as pessoas olhando.
 
 22. **A paisagem** (Pedro aprovou, 02/12): sem dizer o lugar exato do planeta; uma terra seca de pedra clara, vales e um céu muito limpo à noite,
     bom para ler estrelas (lembra, de longe, o Egito antigo).
