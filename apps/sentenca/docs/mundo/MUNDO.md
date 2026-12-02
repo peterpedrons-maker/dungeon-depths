@@ -108,6 +108,13 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
 28. **As casas por dentro** (Pedro aprovou, 02/12): paredes claras para escrever, a mesa da família no centro e uma abertura no teto para ver o céu
     de dentro de casa (eco do Poço da Casa, a luz redonda lá em cima).
 
+29. **O calendário de seis** (Pedro aprovou, 02/12): contam na base 6 (o seis se escreve "10"; o Contador ensina no jogo); a semana tem **seis dias,
+    um por face**, cada dia com o nome da sua face (o do Fogo é o de cozinhar e acender; o do Peso, o do comércio e das balanças; e assim por diante).
+30. **Jogar dado por diversão é pecado** (Pedro aprovou, 02/12): usar o sagrado à toa. Só as crianças podem, até o primeiro lance (o lance delas
+    "ainda não vale"). Semente de livro: um adulto que jogava escondido.
+31. **Quem morre vira um ponto no céu** (Pedro aprovou, 02/12): uma estrela nova, uma frase confirmada para sempre (além do nome talhado na pedra).
+    Na Noite das Constelações eles leem também os que já foram. Os chamados pela Casa **nunca viraram estrela**.
+
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
   o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
