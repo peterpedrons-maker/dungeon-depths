@@ -75,9 +75,12 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
     arte é a escrita bonita (paredes talhadas como poemas) e uma música feita do ritmo da escrita (giz e cinzel em compasso).
 
 ## Para o jogo, quando as salas voltarem (ideias do Pedro)
-- **Murais do céu na Biblioteca** (02/12, depois, não agora): pinturas nas paredes de um céu noturno, com Contáveis olhando e cultuando as
-  constelações (a Noite das Constelações). Bonito, e liga o sagrado deles às constelações escondidas da Casa (os puzzles C), sem entregar onde
-  elas estão. Fica para o `cenografo` (arte) quando as salas voltarem; o `enigmista` confere que nenhum mural vire pista fácil de uma constelação.
+- **Murais do céu na Biblioteca** (02/12, depois, não agora): pintados como quadros, um **céu noturno qualquer** (estrelas, não as constelações
+  dos puzzles; nada a ver com puzzle) e Contáveis olhando e cultuando as estrelas (a Noite das Constelações). Fica para o `cenografo` quando as
+  salas voltarem.
+
+22. **A paisagem** (Pedro aprovou, 02/12): sem dizer o lugar exato do planeta; uma terra seca de pedra clara, vales e um céu muito limpo à noite,
+    bom para ler estrelas (lembra, de longe, o Egito antigo).
 
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
