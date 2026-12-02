@@ -54,6 +54,16 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
     ACENDER; «até o pão espera o dado.» ao lado de PÃO BOM BOATO). Palavras de teste, fora do léxico: PÃO (losango na moldura), GRÃO (talo com
     sementes), COMER (DAR + DENTRO).
 
+14. **O juiz não julgava: lançava** (Pedro aprovou, 02/12). O juiz era quem segurava o dado na praça de lance, um cargo de confiança e não de
+    poder. Por isso o crime do Juiz é tão grave: o único cargo cuja tarefa era lançar foi o que deixou de lançar.
+15. **Os escrivães antes da queda** (Pedro aprovou, 02/12): uma profissão honesta, a de talhar na pedra as frases que o dado confirmava. O primeiro
+    Escrivão da Casa foi quem talhou CONFIRMADO sem lance; desde então a profissão virou condenação.
+16. **Por que a Casa existe** (Pedro aprovou, 02/12): era o **lance maior**. Para as frases grandes demais para uma praça (as que mudariam a cidade
+    inteira), construíram um dado em que a própria pessoa é lançada. Usado raramente, só para o que nenhum dado de mão podia decidir; até o boato
+    «ALGUÉM ACENDER CASA».
+17. **Quem escreveu o céu fica sem resposta** (Pedro aprovou, 02/12): os Contáveis não sabiam, e era o maior mistério deles; é a única frase que
+    nenhum dado podia confirmar.
+
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
   o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
