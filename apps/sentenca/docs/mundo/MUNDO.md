@@ -64,6 +64,21 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
 17. **Quem escreveu o céu fica sem resposta** (Pedro aprovou, 02/12): os Contáveis não sabiam, e era o maior mistério deles; é a única frase que
     nenhum dado podia confirmar.
 
+18. **Cada Contável tem o seu dado de mão** (Pedro aprovou, 02/12), recebido no primeiro lance; a coisa mais pessoal de alguém, um pedaço do céu
+    no bolso. São objetos comuns, sem rosto e sem voz; o Boato **ganhou vida dentro da Casa** (no final Absolver volta a ser um dado comum).
+19. **O dinheiro é a promessa** (Pedro aprovou, 02/12): uma frase aberta («EU DAR TRÊS PEIXE ?»); rico é quem tem muitas frases abertas a seu favor;
+    pagar é fechar a frase; dívida é a frase que nunca fecha. Depois da mentira do Juiz, **o comércio foi o primeiro a morrer**.
+20. **Crime antes da queda** (Pedro aprovou, 02/12): mentir era impossível, mas roubar, ferir e quebrar existiam. Acusar era escrever um boato; a
+    culpa só valia na praça de lance, com o dado. Às vezes um inocente perdia no dado, e eles aceitavam (o acaso não tem lado): essa crueldade
+    aceita é uma semente da queda.
+21. **Festas e arte** (Pedro aprovou, 02/12): a maior festa é a **Noite das Constelações** (a cidade apaga todo fogo e todos leem o céu juntos); a
+    arte é a escrita bonita (paredes talhadas como poemas) e uma música feita do ritmo da escrita (giz e cinzel em compasso).
+
+## Para o jogo, quando as salas voltarem (ideias do Pedro)
+- **Murais do céu na Biblioteca** (02/12, depois, não agora): pinturas nas paredes de um céu noturno, com Contáveis olhando e cultuando as
+  constelações (a Noite das Constelações). Bonito, e liga o sagrado deles às constelações escondidas da Casa (os puzzles C), sem entregar onde
+  elas estão. Fica para o `cenografo` (arte) quando as salas voltarem; o `enigmista` confere que nenhum mural vire pista fácil de uma constelação.
+
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
   o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
