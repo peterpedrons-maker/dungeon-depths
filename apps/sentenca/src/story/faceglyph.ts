@@ -1,11 +1,11 @@
 // O GLIFO DE CADA FACE DO DADO (DESIGN.md §27 e §147): a palavra do efeito dela na língua dos Contáveis. 3 Fogo = ACENDER, 2 Peso = IGUAL/PESAR,
-// 1 Eco = ECO. As faces 4, 5 e 6 ainda não têm palavra (ficam com a marca apagada). O glifo só aparece quando a face está liberada E o
+// 1 Eco = DE NOVO (Pedro, 02/12: a palavra da linha 3 da acusação e dos finais). As faces 4, 5 e 6 ainda não têm palavra (ficam com a marca apagada). O glifo só aparece quando a face está liberada E o
 // jogador já viu a palavra (diário); antes disso, a marca apagada (no dado) ou a interrogação (no caderno). Usado pelo dado (as marcas das
 // faces), pelo efeito da troca de face (engine/faceflash.ts) e pela página das faces do caderno (book/pages.ts).
 import { FACES } from '../faces';
 import type { DiaryState } from './diary';
 
-export const FACE_WORD: Record<number, string> = { 3: 'acender', 2: 'igual', 1: 'eco' }; // i18n-ok (ids do léxico)
+export const FACE_WORD: Record<number, string> = { 3: 'acender', 2: 'igual', 1: 'denovo' }; // i18n-ok (ids do léxico)
 
 // a palavra (id do léxico) que a face n mostra agora, ou null (face selada, sem palavra, ou palavra ainda não vista)
 export function faceWord(n: number, d: DiaryState): string | null {

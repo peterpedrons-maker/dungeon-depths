@@ -418,8 +418,8 @@ cometem o crime da própria lei, um pavio para o cap. 4). **[DECIDIR]** item 8 (
 `pena igual crime conf`). **[DECIDIR]** item 9 (JULGAR no cap. 2 ou no 3; um dado na mão do Contável do relevo, sem lançar, como semente da
 lei perdida). Os três ficam longe de braseiros e placas e não são parte de puzzle nenhum **[enigmista]** confere.
 
-**O Eco no altar (s18):** como o IGUAL da lei acendeu no altar do Tribunal, um **ECO talhado no fundo do nicho** do altar acende quando o dado
-volta com a face nova (canal `efeito`): é o que faz a face mostrar o glifo ECO depois (`CLAUDE.md`, faces com o glifo do efeito) **[cenógrafo]**.
+**O Eco no altar (s18):** como o IGUAL da lei acendeu no altar do Tribunal, um **DE NOVO talhado no fundo do nicho** do altar acende quando o dado
+volta com a face nova (canal `efeito`): é o que faz a face mostrar o glifo DE NOVO depois (Pedro, 02/12: a face do Eco mostra DE NOVO, não ECO) (`CLAUDE.md`, faces com o glifo do efeito) **[cenógrafo]**.
 
 ### O léxico (`tools/lexicon.mjs`): lista mínima
 Nenhuma palavra nova é necessária. Mudanças de capítulo (a do achado), para o `verify_vocabulario` do cap. 2 bater:
@@ -431,7 +431,7 @@ Nenhuma palavra nova é necessária. Mudanças de capítulo (a do achado), para 
 | `ler` | 3 | **1** | já tem mural com figura no cap. 1 |
 | `escrivao` | 2 | **1** | já tem mural com figura no cap. 1 (a conferir; não muda nada no jogo) |
 | `mentir` | 7 | **1** | já tem figura nos Banhos Secos (cap. 1); a tábua do CRIME depende dela |
-| `eco` | 3 | **2** | se o ECO acender no altar do fim do cap. 2 (acima) |
+| `denovo` | 3 | **2** | se o DE NOVO acender no altar do fim do cap. 2 (acima) |
 | `crime`, `pena`, `julgar` | 2 | 2 (fica) | os achados acima |
 | `nome` | 2 | 2 (fica) | o Museu que pesa nomes; se o `enigmista` puser uma frase na entrada do Museu (sugestão: `nome igual coisa conf`, ensinada pela demonstração dos pedestais), NOME e COISA precisam de ensino antes ou ali **[enigmista]** |
 | `pedra` | 2 | 2 (fica) | só se a fala `eu pedra` do dado entrar (seção 6); PEDRA é o título do Pano, "depois (2)": precisa de um rótulo no cap. 2 **[enigmista]** |
@@ -466,12 +466,12 @@ cena do altar **[DECIDIR]** item 13:
 |---|---|---|
 | Que crime? | What crime? | ¿Qué crimen? |
 
-**O dado volta com a 3ª face** (a cena `ctx.altar`, igual à do Peso: o dado entra, a pedra fecha, o ouro nas frestas e no ECO do fundo do
+**O dado volta com a 3ª face** (a cena `ctx.altar`, igual à do Peso: o dado entra, a pedra fecha, o ouro nas frestas e no DE NOVO do fundo do
 nicho, ele volta). Em vez de «IGUAL» · «PLACA»:
 ```ts
-ctx.dieTalk([{ glyphs: ['eco'], joy: true }, { glyphs: ['eco'] }, { glyphs: [/* a coisa da saída, quando o enigmista disser qual */] }], { delay: 0.4 })
+ctx.dieTalk([{ glyphs: ['denovo'], joy: true }, { glyphs: ['denovo'] }, { glyphs: [/* a coisa da saída, quando o enigmista disser qual */] }], { delay: 0.4 })
 ```
-O segundo «ECO» é o balão repetindo o primeiro: a face nova demonstrada na própria fala. Se der, o segundo balão sai **menor e mais claro**,
+O segundo «DE NOVO» é o balão repetindo o primeiro: a face nova demonstrada na própria fala. Se der, o segundo balão sai **menor e mais claro**,
 como um eco **[motor]**; se não, dois balões iguais já servem. O terceiro aponta a saída, como o «PLACA» do Tribunal (`ctx.dieLook` no
 mecanismo) **[enigmista]**. Nenhum pensamento sobre a face nova.
 
@@ -580,6 +580,6 @@ subtítulos e títulos dos autos provisórios das salas s3 a s11 ficam como est�
 13. **"Que crime?"** ao ler a linha 2 (a única pergunta do capítulo nos pensamentos), ou silêncio como na linha 1.
 14. **A anotação dela em PENA:** "o que pesa?" (erro pela metade; a pergunta q13 tem "peso" entre as erradas).
 15. **Ao entrar no cap. 2:** "Acendi tudo o que encontrei." (liga a linha 1 ao que ele fez, sem dizer se é culpa).
-16. **O léxico:** EU e ESPERAR para o cap. 2; SENTENÇA, LER, MENTIR (e ESCRIVÃO) para o 1, onde já têm figura; ECO para o 2 se acender no altar.
-17. **O dado no altar do Eco** repete «EU DENTRO» · «VOCÊ ESPERAR» do Tribunal e, com a face nova, «ECO» seguido de um «ECO» menor (pede motor).
+16. **O léxico:** EU e ESPERAR para o cap. 2; SENTENÇA, LER, MENTIR (e ESCRIVÃO) para o 1, onde já têm figura; DE NOVO para o 2 se acender no altar.
+17. **O dado no altar do Eco** repete «EU DENTRO» · «VOCÊ ESPERAR» do Tribunal e, com a face nova, «DE NOVO» seguido de um «DE NOVO» menor (pede motor).
 18. **A fala `eu pedra`** do dado (pede PEDRA rotulada no cap. 2) e o dado que **não diz LEMBRAR nem ELE** antes da nota (regra para os caps. 2 a 4).
