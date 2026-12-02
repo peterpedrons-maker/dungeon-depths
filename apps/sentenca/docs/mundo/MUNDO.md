@@ -43,6 +43,17 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
 11. **Comida e dia a dia** (Pedro aprovou, 02/12): comiam como nós (grão, pão, peixe, fruta); uma receita é uma frase em ordem e cozinhar é cumprir
     uma frase; as refeições são em volta de uma mesa onde todos escrevem. (Dentro da Casa ninguém tem fome: num lance o tempo do corpo não passa.)
 
+12. **Família** (Pedro aprovou, 02/12): homens e mulheres existem (corpo e nascimento como os nossos), mas a língua não marca isso: ELE/ELA é um
+    símbolo só, e **mãe e pai são a mesma palavra** (PAI = ALGUÉM + VELHO, "o mais velho que veio antes de você"; FILHO = ALGUÉM + NOVO). As
+    crianças nascem **lisas** e os pontos aparecem com a idade (a idade se conta na pele); o padrão da criança herda pedaços do padrão dos dois
+    mais velhos, então **a família se vê no corpo**. Virar adulto é o **primeiro lance**: a criança lança o dado sobre a frase do próprio nome, e o
+    nome passa a valer. O apego é tão forte quanto o nosso, mostrado escrevendo: cada casa tem a **mesa (ou parede) da família**, onde todos
+    escrevem uns para os outros; amar alguém é escrever o padrão dele ao lado do seu. Quem morre tem o nome **talhado na pedra**: a única vez que
+    um nome vira verdade para sempre.
+13. **Teste de livro aprovado** (02/12): «O pão», uma receita em ordens (verbo primeiro), desenhos à mão na margem, a nota dela a lápis («fogo» sob
+    ACENDER; «até o pão espera o dado.» ao lado de PÃO BOM BOATO). Palavras de teste, fora do léxico: PÃO (losango na moldura), GRÃO (talo com
+    sementes), COMER (DAR + DENTRO).
+
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
   o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
