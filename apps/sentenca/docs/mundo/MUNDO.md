@@ -82,6 +82,14 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
 22. **A paisagem** (Pedro aprovou, 02/12): sem dizer o lugar exato do planeta; uma terra seca de pedra clara, vales e um céu muito limpo à noite,
     bom para ler estrelas (lembra, de longe, o Egito antigo).
 
+23. **A queda foi lenta, ao longo de gerações** (Pedro aprovou, 02/12): os últimos nem sabiam por que tudo começou; os livros da Casa podem vir de
+    épocas diferentes da queda. Os passos: o boato sem dono → a pergunta do Juiz (CONFIRMADO talhado sem lance; a Casa começa a rolar) → a
+    desconfiança (descobrem o CONFIRMADO falso; as promessas deixam de valer, o comércio morre primeiro, as famílias param de escrever, o povo
+    fica em silêncio) → o chamado (a Casa chama VOCÊ, um por um, até não sobrar ninguém).
+24. **Quem começou o boato nunca é revelado** (Pedro aprovou, 02/12). Atenção à bíblia (`HISTORIA.md` B0 item 9): **ninguém acendeu a Casa antes do
+    boato**; o boato era falso quando foi dito, e é por isso que o final Absolver é verdadeiro. Como o boato nasceu sem fogo: em conversa
+    (proposta abaixo).
+
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
   o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
