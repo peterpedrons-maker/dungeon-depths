@@ -115,9 +115,15 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
 31. **Quem morre vira um ponto no céu** (Pedro aprovou, 02/12): uma estrela nova, uma frase confirmada para sempre (além do nome talhado na pedra).
     Na Noite das Constelações eles leem também os que já foram. Os chamados pela Casa **nunca viraram estrela**.
 
+32. **A estrela que caiu era "alguém"** (Pedro aprovou, 02/12): como quem morre vira estrela, para os Contáveis uma estrela é sempre alguém; quem viu
+    a estrela cair sobre a Casa leu um morto caindo e escreveu, com sinceridade, «ALGUÉM ACENDER CASA». Continua sendo boato (ninguém acendeu
+    nada, `HISTORIA.md` B0 item 9): a queda inteira nasceu de alguém ler o céu ao pé da letra.
+
+**O mundo está firme o bastante** (Pedro, 02/12): eles são humanoides e vivem como nós; a diferença principal é que só se comunicam pelos glifos.
+O resto se desenvolve com o tempo. Próximo passo: o `narrador` escreve o mini livro (a bíblia dos Contáveis) a partir das decisões acima.
+
 ## Em discussão
-- Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
-  o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
+- Nada aberto agora; novas ideias entram acima quando o Pedro aprova.
 
 ## Livros na Casa (ideia do Pedro, 02/12; depois do mundo e da bíblia)
 Como os livros de Skyrim: contos, receitas, viagens, um personagem qualquer, sem nada a ver com os puzzles, só para dar vida ao universo; nas
