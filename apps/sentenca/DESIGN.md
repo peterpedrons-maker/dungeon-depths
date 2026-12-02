@@ -5559,6 +5559,13 @@ só por dentro (código, teclas 1 a 6) e nos **pontinhos pintados no dado 3D** (
   glifo (a mesma regra), a interrogação vira o **glifo a tinta**, num cartãozinho colado como os do dicionário, e ao lado vai **o que o jogador
   anotou para essa palavra no dicionário** (a última linha da anotação: as respostas às perguntas do dado entram embaixo; até duas linhas); sem
   anotação, uma linha pontilhada a lápis esperando. Tocar numa face com glifo abre a palavra no dicionário, no lugar de anotar.
+- **O pensamento do passeio do caderno na página das faces** (narrador, 02/12; `book/book3d.ts`): era «As faces do dado. Só uma tem nome, por
+  enquanto.», do tempo em que a página mostrava nomes. Agora: «As faces do dado. Só uma tem símbolo, por enquanto. Ao lado, o que eu acho que é.» /
+  «The die's faces. Only one has a symbol, for now. Beside it, what I think it is.» / «Las caras del dado. Solo una tiene símbolo, por ahora. Al
+  lado, lo que creo que es.» Constata o que a página mostra (uma face com glifo, as outras na interrogação) e diz, na voz dele, o que vai ao lado
+  (a anotação dele, a mesma pergunta «o que eu acho» do dicionário), sem nomear face nem efeito. Na mesma passada, o nome e a descrição guardados
+  da face 1 em `src/faces.ts` (escondidos na tela desde este §) deixaram de ser «Ricochete / Quica nas paredes...» e passaram a «Eco · Repete.» /
+  «Echo · Repeats.» / «Eco · Repite.», no estilo de «Queima.» e «Pesa.».
 - Pendente (`ROTEIRO.md`): quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a
   interrogação vira o IGUAL (textos com o narrador, 3 idiomas).
 - **Som (sonoplasta, 01/12):** cada face ganhou a sua assinatura curta, por cima do toque de sempre do dado girando na mão (§86, `put2` e

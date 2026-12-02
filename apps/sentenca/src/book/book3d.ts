@@ -408,7 +408,9 @@ export function createDiaryBook(env: BookEnv) {
         done: [Tr('Anotado. Se eu entender melhor, mudo depois.', "Noted. If I understand it better, I'll change it later.", 'Anotado. Si lo entiendo mejor, lo cambio después.')],
       },
     ],
-    faces: [{ at: (l) => l.facesAt, say: [Tr('As faces do dado. Só uma tem nome, por enquanto.', "The die's faces. Only one has a name, for now.", 'Las caras del dado. Solo una tiene nombre, por ahora.')] }],
+    // (DESIGN.md §147: a página não tem nomes; as faces que ainda não chegaram são uma interrogação, e a que chegou mostra o glifo com a
+    // anotação do jogador ao lado. Narrador, 02/12)
+    faces: [{ at: (l) => l.facesAt, say: [Tr('As faces do dado. Só uma tem símbolo, por enquanto. Ao lado, o que eu acho que é.', "The die's faces. Only one has a symbol, for now. Beside it, what I think it is.", 'Las caras del dado. Solo una tiene símbolo, por ahora. Al lado, lo que creo que es.')] }],
     textos: [{ at: (l) => l.textsAt, say: [Tr('Aqui ficam as frases inteiras, quando eu achar alguma.', 'Whole sentences go here, when I find any.', 'Aquí van las frases enteras, cuando encuentre alguna.')] }],
     mapa: [
       {
