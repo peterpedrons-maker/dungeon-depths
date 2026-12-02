@@ -12,6 +12,15 @@ Fonte única: **`tools/lexicon.mjs`** (vocabulário + desenho de cada símbolo).
 - Por que não letras: viraria decifrar um código (e o jogador já saberia as palavras), amarraria o jogo a um idioma,
   e escrever "acender" letra por letra no giz, principalmente no celular, seria cansativo.
 
+## O som da língua (decidido pelo Pedro, 02/12)
+- Os Contáveis **falavam com pontos**: o sentido está no ponto escrito, talhado, aceso ou mostrado pelo dado, nunca no som. Não há palavras
+  faladas, nem pronúncia, nem fala com palavras em nenhuma cena.
+- Escrever faz barulho, e **esse barulho é a "voz" deles**: o raspar do giz na parede, a pedra sendo talhada, o estalo da marca que acende.
+  Quando alguém "fala" na língua, o que se ouve é o som da escrita. Quem lê em voz alta só murmura junto do traço, um som sem palavras.
+- Por isso: a "voz comprida" que o jogador lembra é o Escrivão escrevendo e lendo a sentença (o raspar e o murmúrio); a voz do Juiz é a marca que
+  acende; os ecos mudos só repetem o gesto; e o poço de eco do cap. 3 devolve o som da escrita, não uma palavra. **Para o `sonoplasta`:** a fala
+  do Escrivão e dos Contáveis soa como giz e pedra, nunca como voz cantada ou palavras.
+
 ## O alfabeto
 - Todo símbolo cabe numa grade **3×3** (no máximo 9 pontos), assimétrico, com um lado "de baixo" claro.
 - A **moldura** diz a família antes de o jogador saber o significado:

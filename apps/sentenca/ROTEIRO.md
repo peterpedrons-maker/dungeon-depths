@@ -73,6 +73,9 @@ s18).
 - Quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a interrogação vira o IGUAL
   (textos com o narrador, 3 idiomas). (A troca de face sem número nem nome e a página das faces: `DESIGN.md` §147.)
 
+- **Um projeto no mesmo universo, depois do jogo (ideia do Pedro, 02/12):** uma história de antes do jogo sobre os Contáveis (um joguinho, um
+  livro ou um diário). Só depois de «Sentença» terminado, para não entregar os segredos (a Casa ser um dado, a pergunta do Juiz).
+
 ## Onde está cada coisa
 | assunto | documento |
 |---|---|
