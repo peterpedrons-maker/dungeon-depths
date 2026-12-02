@@ -25,6 +25,17 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
    gente que se conta, cada um um número, um padrão de pontos; o **nome** de um Contável é o padrão dele.
 5. **O jogador** é alguém de fora; de onde, fica vago (o mistério de quem ele é faz parte do jogo).
 
+6. **O mundo é o nosso planeta, num passado muito antigo e esquecido** (Pedro, 02/12). A mesma natureza, os mesmos animais (os ratos e morcegos
+   da Casa), o mesmo céu. Os Contáveis viveram e se apagaram muito antes de nós; ninguém lembra deles. Liga com a bíblia: quando eles acabaram,
+   o VOCÊ passou a alcançar gente de fora, gente como nós.
+7. **Só os Contáveis, por enquanto** (Pedro, 02/12): nada de outros povos (os "que falam com a voz" ficam de fora, para não abrir um assunto que
+   depois teria de ser explicado).
+8. **O céu é a escrita divina** (ideia do Pedro, 02/12). Olhando as estrelas à noite, os Contáveis viam pontos formando glifos: **a escrita veio
+   das constelações**, e as constelações eram o sagrado deles. Daí a importância das constelações escondidas na Casa (os puzzles C): são o
+   divino deles dentro do tribunal. Proposta a conferir com o Pedro: as **estrelas fixas são frases já confirmadas** (não se mexem, como o que
+   é talhado), e os **astros que vagam** (planetas, cometas) são **boatos** no céu.
+9. **A joaninha é sagrada**: um dado vivo, pontos que se contam (Pedro gostou, 02/12).
+
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
   o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
