@@ -29,9 +29,9 @@ não lê. Para sair, é preciso aprender a ler essa frase até o fim e **escreve
 ### A3. Quem é você
 - **Sem nome.** Lembra de duas coisas: de ter sido **lançado** (de cair, não de ter sido carregado) e de uma voz lendo algo comprido, numa língua
   que não entendeu. **Não lembra do crime.** Nunca fala em voz alta.
-- Ganha um **dado** logo no começo (o Escrivão o solta pelo poço). O **giz** (todo condenado recebe um) só chega **no meio do capítulo 2**, das
-  mãos do Escrivão, de perto pela primeira vez, no 2º andar da Biblioteca (decidido pelo Pedro: duas ferramentas novas não chegam juntas;
-  `DESIGN.md` §84).
+- Ganha um **dado** logo no começo (o Escrivão o solta pelo poço). O **giz** (todo condenado recebe um) só chega **no meio do capítulo 2**, no
+  2º andar da Biblioteca: o Escrivão, de perto pela primeira vez, o **deixa na mureta** e vai; ele não o põe na mão do jogador (o único toque
+  dela fica para a pergunta proibida, G4). Decidido pelo Pedro: duas ferramentas novas não chegam juntas (`DESIGN.md` §84, §135).
 
 ### A4. O dado: o Boato
 - É **o boato sobre você**: a acusação que ninguém confirmou. Por isso te segue para todo lado: ele é *sobre* você.
@@ -66,11 +66,12 @@ trás trancada; acordar numa cela.)
 O jogador não precisa de tudo, só de poucas palavras logo de início. Elas viram **puzzle do começo** (não opcionais): **VOCÊ, EU, ESCREVER, LER,
 SENTENÇA**.
 1. Os primeiros puzzles ensinam números e ACENDER.
-2. No meio do capítulo 2 (o primeiro encontro de perto, no 2º andar da Biblioteca, `DESIGN.md` §84), **o Escrivão aparece** escrevendo na parede:
-   `EU · ESCREVER · SENTENÇA`. Cada símbolo brilha conforme ele escreve.
-3. Em seguida escreve `VOCÊ · LER · SENTENÇA` com a marca de pergunta, e **espera**.
-4. As frases das portas já vistas acendem uma depois da outra: a Casa inteira é uma frase. O jogador pensa: *"(Esta casa inteira é uma frase. E eu
-   estou dentro dela.)"*
+2. No meio do capítulo 2 (o primeiro encontro de perto, no 2º andar da Biblioteca, `DESIGN.md` §84 e §135), **o Escrivão aparece** escrevendo a
+   giz no trecho liso do friso: `EU · ESCREVER · SENTENÇA`. O giz não brilha (giz é boato): a frase dele fica fria.
+3. Em seguida escreve `VOCÊ · LER · SENTENÇA` com a marca de pergunta e, embaixo, menor, `EU · ESPERAR · VOCÊ`. Deixa o giz na mureta e vai.
+4. Quem brilha é a Casa: o friso talhado em volta da galeria, com **os títulos dos autos** das salas já passadas, acende em ordem até onde o
+   Escrivão está e fica escuro além dele (`docs/cap2/textos.md` §7, item 1). O jogador pensa: *"(A Casa inteira é uma frase. E eu estou dentro
+   dela.)"*
 - Pronto: ele sabe que está preso a uma sentença, que ler é o caminho, e que o Escrivão é um aliado estranho. **Sem explicação, só demonstração.**
 
 ### A8. Começo, meio e fim
@@ -478,8 +479,9 @@ folhas muda.
 
 ### F3. Capítulo 3 · Eco · «VOCÊ ACENDER DE NOVO BOATO» (as testemunhas) · 17 salas
 - **Tema:** o boato é eco. Quem "viu" só repete.
-- **s1 a s4:** o Eco (repetir a última ação). Os primeiros ecos: os **ecos mudos** (os Escrivães 2 a 4), vultos de pontos de luz que repetem um
-  gesto antigo.
+- **s1 a s4:** o Eco: o dado posto num lugar e recolhido deixa ali um eco que continua fazendo o que ele fazia (segura o peso, mantém o fogo),
+  enquanto o dado vai para outro lugar; um eco por vez (decidido pelo Pedro, 30/11; `DESIGN.md` §7c). Os primeiros ecos:
+  os **ecos mudos** (os Escrivães 2 a 4), vultos de pontos de luz que repetem um gesto antigo.
 - **s5, respiro 1, a galeria longa de eco:** o Escrivão do outro lado, escrevendo; o Eco faz a parede repetir o último traço dele: riscos de cinco.
 - **s6 a s9:** puzzles. Folha no caminho (2ª passagem dela):
 

@@ -297,7 +297,7 @@ export function createDieThrow(cx: DieThrowCtx) {
   // Posicionar: em vez de arremessar, o jogador coloca o dado com cuidado no ponto
   // que a mira aponta (alcance curto). Serve pra apertar placa e acender o braseiro
   // com precisão — mas o dado "posicionado" não pega segredos: pra eles
-  // ainda é preciso arremessar (ricochete).
+  // ainda é preciso arremessar.
   const PLACE_RANGE = 3.2;
   const aimPoint = (): { p: THREE.Vector3; n: THREE.Vector3; room: number; obj: THREE.Object3D } | null => {
     camera.updateMatrixWorld();

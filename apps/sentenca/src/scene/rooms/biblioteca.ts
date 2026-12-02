@@ -949,7 +949,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       const caderno = books.find((b) => b.kind === 'caderno' && b.cloth && b.cloth.k > 0.5);
       if (caderno && !lostPage) {
         lostPage = true;
-        ctx.caption(Tr('Um caderno de alguém', "Someone's notebook", 'El cuaderno de alguien'), Tr('Uma página se perdeu.', 'A page was lost.', 'Se perdió una página.'), '#d8b880');
+        ctx.caption(Tr('Um caderno de alguém', "Someone's notebook", 'El cuaderno de alguien'), Tr('Uma folha se perdeu.', 'A page was lost.', 'Se perdió una hoja.'), '#d8b880');
       }
       if (!paperGem && books.filter((b) => b.kind === 'boato').every((b) => b.cloth && b.cloth.k >= 1)) paperNiche.open();
       const lp = ctx.player.pos;

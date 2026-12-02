@@ -100,7 +100,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2Cestos] : []), // NÍVEL 8. A BALANÇA QUE FALA (Fogo + Peso + giz): cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto vazio e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME»; o Escrivão escreve do alto; a gema da borda (DESIGN.md §142)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
-    // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam nos capítulos 2 e 3.
+    // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).
   ];
 }
 

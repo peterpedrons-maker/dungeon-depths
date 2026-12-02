@@ -7,8 +7,8 @@ Fonte única: **`tools/lexicon.mjs`** (vocabulário + desenho de cada símbolo).
 ## Decisão: escrita por palavra, não por letras
 - Cada símbolo é **uma palavra** (logográfico), com composição: palavras novas nascem de combinar outras.
 - A língua é **independente de idioma**: não é uma cifra de português nem de inglês. O jogo todo (cenário, NPCs,
-  entalhes) é igual em qualquer idioma; só o diário, os pensamentos do jogador e a interface são traduzidos
-  (PT e EN; as chaves `pt`/`en` já estão no vocabulário).
+  entalhes) é igual em qualquer idioma; só o caderno, os pensamentos do jogador e a interface são traduzidos, em
+  **português, inglês e espanhol** (`DESIGN.md` §98; o vocabulário guarda `pt` e `en` de cada palavra, só para os autores).
 - Por que não letras: viraria decifrar um código (e o jogador já saberia as palavras), amarraria o jogo a um idioma,
   e escrever "acender" letra por letra no giz, principalmente no celular, seria cansativo.
 
@@ -89,7 +89,13 @@ O vocabulário completo, com português, inglês e capítulo, está em `docs/lin
 - O jogador **não precisa aprender as 174**. Está marcado em cada palavra (`uso` no vocabulário).
 
 ## Como as pessoas falam (regras de fala; servem de dica)
-- **Inscrições e ordens do mundo:** o verbo vem primeiro ("ACENDER QUATRO BRASEIRO").
+- **Ordens** (o que manda fazer: portas, frases acendíveis, pedidos do dado): o **verbo vem primeiro** ("ACENDER QUATRO BRASEIRO",
+  «PEGAR PEDRA PEQUENO»).
+- **Afirmações** (o que diz que algo é ou foi: murais, tábuas, leis, as linhas da acusação): o **sujeito vem primeiro**, depois o verbo
+  («VOCÊ ACENDER CASA BOATO», «O ESCRIVÃO ESCREVER SENTENÇA CONFIRMADO», «CRIME IGUAL MENTIR CONFIRMADO», «PLACA ABRIR PORTA
+  CONFIRMADO»: a placa abre a porta). Uma frase do mundo que começa por um verbo é sempre uma ordem; por isso «LANÇAR CASA», no fim, é uma
+  ordem à Casa (`HISTORIA.md` G4).
+  (Narrador, 02/12: é o que o jogo já fazia; nenhuma frase mudou.)
 - **Fala de gente (NPCs):** o sujeito vem primeiro. Quem fala de si **sempre começa com EU**; falando com o jogador,
   começa com VOCÊ; pergunta termina com a marca PERGUNTA.
 - Cada NPC tem uma **abertura fixa** (um "tique"), que o jogador aprende a reconhecer.
@@ -102,13 +108,16 @@ Elas vão para o caderno como "avistadas" e só se leem bem mais tarde: «VOCÊ 
 VIDA); a abertura inteira, relida no fim (no final "Repetir", ela se lê na tela). As regras de "uma palavra desconhecida por frase" valem para as
 frases que o jogo **espera** que o jogador leia (puzzles, portas, pistas), não para essas.
 
-## Palavras que a história adianta (decidido em 29/11; pendência no léxico)
-- **PENA** se ensina no **capítulo 2** (mural com a Balança grande; linha 2 da acusação, «PENA IGUAL CRIME BOATO»; é o título a giz da Balança no
-  cap. 1, avistado). No `tools/lexicon.mjs` ela ainda está no capítulo 7: mudar para 2.
-- **VIDA** se ensina no **caminho principal do capítulo 6** (no léxico já está no 6); com ela, «VOCÊ VIVER ?» do poço se lê.
-- A conferir com `tools/verify_vocabulario.mjs` quando as salas existirem: CRIME (7 no léxico, mas lido no cap. 1 e na linha 2), JULGAR (7; título
-  do Tribunal), CASA e SALA (5; CASA está no caminho do cap. 1) e LANÇAR (2; aprendido nos segredos dos caps. 3 e 4). Nenhuma palavra nova é
-  necessária para a história (`HISTORIA.md`, "Para quando formos ao código").
+## Palavras que a história adianta (decidido em 29/11; **feito** no léxico)
+O capítulo de cada palavra no `tools/lexicon.mjs` é o do **achado** que a ensina (`HISTORIA.md` K2). Feito:
+- **PENA** e **CRIME** no capítulo 2 (o mural da PENA no Mirante, s11; a tábua mais velha do Arquivo Alto, s10); **JULGAR** no 2 (o relevo da Lousa
+  de Giz, s13). Conferidos por `tools/verify_c2_vocabulario.mjs`.
+- **CASA** e **SALA** no capítulo 1 (os relevos da Escadaria, antes da linha 1 no Tribunal).
+- **LANÇAR** no capítulo 3 (a primeira das três demonstrações nos segredos, `HISTORIA.md` G4).
+- **VIDA** fica no 6 (o achado do caminho principal do cap. 6); com ela, «VOCÊ VIVER ?» do poço se lê.
+- (02/12) As palavras que o capítulo 1 já ensina por canal forte passaram para o 1: QUATRO, CINCO, TODOS, MAIS, MENOS, IGUAL, DIZER, ESCREVER,
+  DADO, GIZ, MESA, CHAVE, SINO, OS CONTÁVEIS, VERDADE, ORDEM, TEMPO, ANTES e DEPOIS (VER fica no 3: no cap. 1 só aparece em fala).
+Nenhuma palavra nova foi necessária para a história. Do capítulo 3 em diante, os capítulos do léxico são provisórios.
 
 ## Próximos passos da língua
 1. Revisar os símbolos (alguns são parecidos entre si e precisam ser testados com jogadores).

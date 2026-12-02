@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 01/12.
+Última atualização: 02/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -35,7 +35,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s10 | O Arquivo Alto | pronta |
 | s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
-| s15 | A Balança que Fala (3ª gema, `esc`) | pronta; textos feitos; a arte pausada (`docs/pausado/`) |
+| s15 | A Balança que Fala (3ª gema, `esc`) | pronta; textos feitos; a arte pausada (`docs/pausado/`). **Ao despausar:** aplicar também a legenda «Iguais por fora.» / «Alike on the outside.» / «Iguales por fuera.» e o inglês do nome «The Scale that Speaks» (`docs/cap2/textos.md` §3; hoje o jogo ainda mostra os placeholders) |
 | s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | feita e pausada antes do commit (`docs/pausado/`); arte, textos e a folha p26 a fazer |
 | s17 | O Ensaio | por fazer |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |

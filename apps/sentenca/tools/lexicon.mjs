@@ -24,17 +24,20 @@ const words = [];
 let LOTE = 1; // em que leva a palavra entrou (só para mostrar o que é novo)
 const W = (id, pt, en, fam, cap, g) => words.push({ id, pt, en, fam, cap, lote: LOTE, g });
 const C = (id, pt, en, fam, cap, c) => words.push({ id, pt, en, fam, cap, lote: LOTE, c });
+// (o `cap` é o capítulo do ACHADO que ensina a palavra, HISTORIA.md K2. Narrador, 02/12: QUATRO, CINCO, TODOS, MAIS, MENOS, IGUAL, DIZER,
+// ESCREVER, DADO, GIZ, MESA, CHAVE, SINO, OS CONTÁVEIS, VERDADE, ORDEM, TEMPO, ANTES e DEPOIS passaram para o 1, onde o capítulo 1 já as ensina
+// por canal forte (tools/verify_vocabulario.mjs). VER fica no 3: no cap. 1 só aparece em fala. Do capítulo 3 em diante, os números são provisórios)
 
 // ── números e quantidades ──────────────────────────────────────────────
 W('n0', 'zero', 'zero', 'numero', 1, { ring: [4] });
 W('n1', 'um', 'one', 'numero', 1, { p: [4] });
 W('n2', 'dois', 'two', 'numero', 1, { p: [0, 8] });
 W('n3', 'três', 'three', 'numero', 1, { p: [0, 4, 8] });
-W('n4', 'quatro', 'four', 'numero', 2, { p: [0, 2, 6, 8] });
-W('n5', 'cinco', 'five', 'numero', 2, { p: [0, 2, 4, 6, 8] });
-W('todos', 'todos', 'all', 'numero', 2, { p: [0, 1, 2, 3, 4, 5, 6, 7, 8] });
-W('mais', 'mais', 'more', 'numero', 2, { p: [1, 3, 4, 5, 7] });
-W('menos', 'menos', 'less', 'numero', 2, { p: [3, 4, 5] });
+W('n4', 'quatro', 'four', 'numero', 1, { p: [0, 2, 6, 8] });
+W('n5', 'cinco', 'five', 'numero', 1, { p: [0, 2, 4, 6, 8] });
+W('todos', 'todos', 'all', 'numero', 1, { p: [0, 1, 2, 3, 4, 5, 6, 7, 8] });
+W('mais', 'mais', 'more', 'numero', 1, { p: [1, 3, 4, 5, 7] });
+W('menos', 'menos', 'less', 'numero', 1, { p: [3, 4, 5] });
 
 // ── marcas do dado (fecham a frase) ────────────────────────────────────
 W('conf', 'confirmado', 'confirmed', 'marca', 1, { p: [4], big: [4], l: [[3, 5]] });
@@ -51,15 +54,15 @@ W('lugar', 'lugar de', 'place of', 'mod', 4, { s: 1, l: [[5, 8], [8, 7]] });
 
 // ── verbos: as seis faces do dado ──────────────────────────────────────
 W('acender', 'acender', 'ignite', 'verbo', 1, { l: [[1, 6], [6, 8], [8, 1]] });
-W('igual', 'igual / pesar', 'equal / weigh', 'verbo', 2, { l: [[0, 2], [6, 8]] });
+W('igual', 'igual / pesar', 'equal / weigh', 'verbo', 1, { l: [[0, 2], [6, 8]] });
 W('denovo', 'de novo', 'again', 'verbo', 3, { l: [[0, 2], [2, 6], [6, 8]] });
 W('trocar', 'em vez de', 'instead of', 'verbo', 4, { l: [[0, 8], [2, 6]] });
 W('seguir', 'então / seguir', 'then / follow', 'verbo', 5, { l: [[3, 5], [5, 1], [5, 7]] });
 W('atravessar', 'atravessar / não', 'cross / not', 'verbo', 6, { l: [[1, 7], [6, 2]] });
 // ── verbos gerais ──────────────────────────────────────────────────────
 W('ver', 'ver', 'see', 'verbo', 3, { p: [4], l: [[1, 3], [3, 7], [7, 5], [5, 1]] });
-W('dizer', 'dizer', 'say', 'verbo', 3, { l: [[4, 2], [4, 5], [4, 8]] });
-W('escrever', 'escrever', 'write', 'verbo', 2, { p: [3], l: [[6, 2]] });
+W('dizer', 'dizer', 'say', 'verbo', 1, { l: [[4, 2], [4, 5], [4, 8]] });
+W('escrever', 'escrever', 'write', 'verbo', 1, { p: [3], l: [[6, 2]] });
 W('ir', 'ir', 'go', 'verbo', 5, { l: [[7, 1], [1, 3], [1, 5]] });
 W('vir', 'vir', 'come', 'verbo', 5, { l: [[1, 7], [7, 3], [7, 5]] });
 W('pegar', 'pegar', 'take', 'verbo', 1, { l: [[0, 7], [2, 7]] });
@@ -89,16 +92,16 @@ W('brasa', 'braseiro', 'brazier', 'coisa', 1, { F, l: [[3, 7], [7, 5]] });
 W('porta', 'porta', 'door', 'coisa', 1, { F, l: [[6, 3], [3, 1], [1, 5], [5, 8]] });
 W('chao', 'chão', 'floor', 'coisa', 1, { F, l: [[6, 8]] });
 W('placa', 'placa', 'plate', 'coisa', 2, { F, p: [4], l: [[6, 8]] });
-W('dado', 'dado', 'die', 'coisa', 2, { F, p: [0, 2, 4, 6, 8] });
-W('giz', 'giz', 'chalk', 'coisa', 2, { F, l: [[6, 2]] });
+W('dado', 'dado', 'die', 'coisa', 1, { F, p: [0, 2, 4, 6, 8] });
+W('giz', 'giz', 'chalk', 'coisa', 1, { F, l: [[6, 2]] });
 W('parede', 'parede', 'wall', 'coisa', 2, { F, l: [[1, 7]] });
 W('pedra', 'pedra', 'stone', 'coisa', 2, { F, p: [3, 5, 7] });
 W('fogo', 'fogo', 'fire', 'coisa', 1, { F, l: [[1, 6], [6, 8], [8, 1]] });
 W('luz', 'luz', 'light', 'coisa', 1, { F, ring: [4], p: [1, 3, 5, 7] });
 W('livro', 'livro', 'book', 'coisa', 1, { F, l: [[0, 6], [1, 7], [2, 8]] });
-W('mesa', 'mesa', 'table', 'coisa', 4, { F, l: [[0, 2], [0, 6], [2, 8]] });
+W('mesa', 'mesa', 'table', 'coisa', 1, { F, l: [[0, 2], [0, 6], [2, 8]] });
 W('espelho', 'espelho', 'mirror', 'coisa', 4, { F, p: [2], l: [[1, 7]] });
-W('chave', 'chave', 'key', 'coisa', 4, { F, ring: [1], l: [[1, 4], [4, 7], [7, 8]] });
+W('chave', 'chave', 'key', 'coisa', 1, { F, ring: [1], l: [[1, 4], [4, 7], [7, 8]] });
 W('altar', 'altar', 'altar', 'coisa', 4, { F, l: [[3, 5], [4, 7]] });
 W('agua', 'água', 'water', 'coisa', 6, { F, l: [[3, 0], [0, 4], [4, 2], [2, 5]] });
 W('poco', 'poço', 'well', 'coisa', 6, { F, ring: [4], p: [0, 2, 6, 8] });
@@ -106,12 +109,12 @@ W('caminho', 'caminho', 'path', 'coisa', 5, { F, l: [[6, 1], [8, 1]] });
 W('trilho', 'trilho', 'rail', 'coisa', 5, { F, l: [[0, 6], [2, 8], [3, 5]] });
 W('ponte', 'ponte', 'bridge', 'coisa', 5, { F, l: [[3, 5], [3, 6], [5, 8]] });
 W('sala', 'sala', 'room', 'coisa', 1, { F, l: [[0, 2], [2, 8], [8, 6], [6, 0]] });
-W('sino', 'sino', 'bell', 'coisa', 3, { F, l: [[1, 4], [4, 6], [4, 8], [6, 8]] });
+W('sino', 'sino', 'bell', 'coisa', 1, { F, l: [[1, 4], [4, 6], [4, 8], [6, 8]] });
 
 // ── seres (moldura aberta em cima) ─────────────────────────────────────
 W('voce', 'você', 'you', 'ser', 1, { F: 'U', p: [4] });
 W('alguem', 'alguém', 'someone', 'ser', 3, { F: 'U', p: [1] });
-W('contaveis', 'os Contáveis', 'the Countables', 'ser', 2, { F: 'U', p: [3, 4, 5] });
+W('contaveis', 'os Contáveis', 'the Countables', 'ser', 1, { F: 'U', p: [3, 4, 5] });
 W('eco', 'eco', 'echo', 'ser', 3, { F: 'U', ring: [4] });
 C('escrivao', 'o Escrivão', 'the Scribe', 'ser', 1, ['escrever', 'agente']);
 C('juiz', 'juiz', 'judge', 'ser', 7, ['julgar', 'agente']);
@@ -121,14 +124,14 @@ C('ninguem', 'ninguém', 'no one', 'ser', 3, ['alguem', 'n0']);
 
 // ── conceitos (moldura aberta embaixo) ─────────────────────────────────
 const N = 'N';
-W('verdade', 'verdade', 'truth', 'conceito', 3, { F: N, p: [4], big: [4], l: [[3, 5]] });
+W('verdade', 'verdade', 'truth', 'conceito', 1, { F: N, p: [4], big: [4], l: [[3, 5]] });
 W('mentira', 'mentira', 'falsehood', 'conceito', 3, { F: N, p: [1], big: [1], l: [[3, 5]] });
 W('duvida', 'dúvida', 'doubt', 'conceito', 3, { F: N, p: [0, 2], big: [0, 2], l: [[3, 5]] });
 W('memoria', 'memória', 'memory', 'conceito', 3, { F: N, p: [7], big: [7], l: [[3, 5]] });
 W('acaso', 'acaso', 'chance', 'conceito', 3, { F: N, p: [0, 5, 7] });
-W('ordem', 'ordem', 'order', 'conceito', 5, { F: N, l: [[0, 2]], p: [1] });
+W('ordem', 'ordem', 'order', 'conceito', 1, { F: N, l: [[0, 2]], p: [1] });
 W('escolha', 'escolha', 'choice', 'conceito', 4, { F: N, l: [[7, 0], [7, 2]] });
-W('tempo', 'tempo', 'time', 'conceito', 3, { F: N, l: [[0, 2], [2, 6], [6, 8], [8, 0]] });
+W('tempo', 'tempo', 'time', 'conceito', 1, { F: N, l: [[0, 2], [2, 6], [6, 8], [8, 0]] });
 W('nome', 'nome', 'name', 'conceito', 2, { F: N, p: [3, 4, 5, 7] });
 W('crime', 'crime', 'crime', 'conceito', 2, { F: N, l: [[0, 4], [4, 8]] });
 W('sentenca', 'sentença', 'sentence', 'conceito', 1, { F: N, l: [[0, 2], [3, 5], [6, 8]] });
@@ -153,8 +156,8 @@ C('sem', 'sem', 'without', 'ligacao', 6, ['atravessar', 'com']);
 // ── posição e tempo (moldura aberta à esquerda) ────────────────────────
 const L = 'L';
 W('agora', 'agora', 'now', 'posicao', 1, { F: L, p: [4] });
-W('antes', 'antes', 'before', 'posicao', 3, { F: L, p: [3] });
-W('depois', 'depois', 'after', 'posicao', 3, { F: L, p: [5] });
+W('antes', 'antes', 'before', 'posicao', 1, { F: L, p: [3] });
+W('depois', 'depois', 'after', 'posicao', 1, { F: L, p: [5] });
 W('sempre', 'sempre', 'always', 'posicao', 3, { F: L, l: [[3, 5]] });
 W('acima', 'acima', 'above', 'posicao', 5, { F: L, p: [1] });
 W('abaixo', 'abaixo', 'below', 'posicao', 5, { F: L, p: [7] });

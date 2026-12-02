@@ -24,7 +24,7 @@ export const QUIZ: QuizDef[] = [
   { id: 'q2', word: 'n4', right: 'quatro', wrong: ['três', 'cinco', 'seis'], when: { room: 'Os Nichos e a Cisterna', at: 'arrive' } },
   { id: 'q3', word: 'antes', right: 'antes', wrong: ['depois', 'agora', 'ordem'], when: { room: 'A Casa Escreve', at: 'after' } },
   { id: 'q4', word: 'conf', right: 'confirmado', wrong: ['boato', 'pergunta', 'fim'], when: { room: 'Os Banhos Secos', at: 'arrive' } },
-  // a 5ª é na chegada à Biblioteca, que ainda não existe: por enquanto, no corredor depois do Pano
+  // a 5ª, no corredor depois do Pano (o plano antigo era a chegada à Biblioteca; ficou aqui)
   { id: 'q5', word: 'boato', right: 'boato', wrong: ['mentira', 'confirmado', 'pano'], when: { room: 'O Pano', at: 'after' } },
   { id: 'q6', word: 'depois', right: 'depois', wrong: ['antes', 'longe', 'agora'], when: { room: 'A Balança', at: 'after' } },
   { id: 'q7', word: 'pequeno', right: 'pequeno', wrong: ['um', 'grande', 'meio'], when: { room: 'A Ponte de Madeira', at: 'after' } },

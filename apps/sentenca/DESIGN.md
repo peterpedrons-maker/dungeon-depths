@@ -142,7 +142,8 @@ símbolos desenhados com a anotação que a pessoa fez ("acho que é acender"), 
 
 ## 7c. O dado e o giz: progressão e funções (rascunho cerebral)
 
-- O jogador **não começa com tudo**. **Decidido:** começa com o **giz** e o **dado só com Fogo**; o Peso vem no primeiro altar.
+- O jogador **não começa com tudo**. **Decidido:** começa com o **dado só com Fogo**; o Peso vem no primeiro altar (o do Tribunal, fim do cap. 1).
+  (Atualização: o giz não vem no começo; chega no meio do capítulo 2, deixado pelo Escrivão na mureta do 2º andar da Biblioteca, §84 e §135.)
 - As outras faces são destravadas em **altares** (cada altar é um puzzle e ensina a palavra da face).
 - Princípio: o dado é **um verbo que se coloca numa coisa**. Menos arremesso e mais posicionar, espelhando a
   gramática da língua (verbo + coisa): colocar o dado de Fogo num braseiro é "ACENDER BRASEIRO".
@@ -152,7 +153,7 @@ símbolos desenhados com a anotação que a pessoa fez ("acho que é acender"), 
 |---|---|---|
 | Fogo | ACENDER | acende e **revela** (escrita invisível só aparece à luz) |
 | Peso | IGUAL | o dado vale o **número da face** em balanças e placas (somas, base 6) |
-| Ricochete | DE NOVO | **Eco: o dado deixa um eco** (decidido pelo Pedro em 30/11, no lugar de "repetir a última ação" e do ricochete físico): o dado posto num lugar e recolhido deixa ali uma cópia fantasma que continua fazendo o que ele fazia (segura o peso na placa, mantém o braseiro aceso), enquanto o dado de verdade vai para outro lugar, até com outra face. Um eco por vez (fazer outro apaga o anterior); o puzzle é escolher o que deixar ecoando e quando. O eco é a testemunha falsa do cap. 3 (linha 3, «VOCÊ ACENDER DE NOVO BOATO»): diz o mesmo que o dado disse. Regras finas (duração, o que o eco não faz, como se lê) ficam para a fase 1 do cap. 3, com o enigmista |
+| Eco (antes, Ricochete) | DE NOVO (a palavra pintada na face está em aberto: ECO no §147, DE NOVO aqui e na linha 3 da acusação; com o Pedro) | **Eco: o dado deixa um eco** (decidido pelo Pedro em 30/11, no lugar de "repetir a última ação" e do ricochete físico): o dado posto num lugar e recolhido deixa ali uma cópia fantasma que continua fazendo o que ele fazia (segura o peso na placa, mantém o braseiro aceso), enquanto o dado de verdade vai para outro lugar, até com outra face. Um eco por vez (fazer outro apaga o anterior); o puzzle é escolher o que deixar ecoando e quando. O eco é a testemunha falsa do cap. 3 (linha 3, «VOCÊ ACENDER DE NOVO BOATO»): diz o mesmo que o dado disse. Regras finas (duração, o que o eco não faz, como se lê) ficam para a fase 1 do cap. 3, com o enigmista |
 | Troca | EM VEZ DE | troca de lugar o estado de duas coisas, ou duas palavras numa frase talhada (mudando o que ela manda) |
 | Deslizar | ENTÃO | define a **ordem** (A dispara B): puzzles de sequência |
 | Atravessar | NÃO | nega: apaga o efeito de outra face ou torna algo intangível ("não acender" = apagar) |

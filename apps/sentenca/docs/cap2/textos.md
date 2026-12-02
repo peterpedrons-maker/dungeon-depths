@@ -1,7 +1,9 @@
 # Capítulo 2 · Peso · «PENA IGUAL CRIME BOATO» · os textos (FASE 1, proposta do `narrador` para o Pedro aprovar)
 
-> Tudo o que o jogador lê no capítulo 2, nos três idiomas. **Nada daqui está no código** e nada mudou em `HISTORIA.md`, `DESIGN.md` ou nos
-> arquivos do jogo: o código vem quando as salas existirem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
+> Tudo o que o jogador lê no capítulo 2, nos três idiomas. **Atualização (02/12):** a proposta foi aprovada (§7) e quase tudo daqui já está no
+> código, sala por sala (s1 a s15, a cena do giz e a passagem 1→2); onde o jogo e este arquivo diferirem, vale o jogo e a seção da sala no
+> `DESIGN.md`. Exceção conhecida: os textos da s15 (a legenda «Iguais por fora.» e o inglês «The Scale that Speaks») esperam a volta das salas
+> pausadas (`docs/pausado/`, `ROTEIRO.md`). Texto original da proposta: o código vinha quando as salas existissem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
 > autos ficam para a 2ª rodada, com o `enigmista` (`docs/cap2/puzzles.md`). Onde um texto depende de puzzle, arte ou motor, está marcado
 > **[enigmista]**, **[cenógrafo]** ou **[motor]**. Decisões que são do Pedro: **[DECIDIR]**, juntas no fim (seção 7).
 >
@@ -478,6 +480,11 @@ mecanismo) **[enigmista]**. Nenhum pensamento sobre a face nova.
 ## 6. O dado, as perguntas e a entrada no capítulo
 
 ### Ao entrar no capítulo 2 (a 1ª sala depois do Tribunal)
+> **Atualização (02/12): o que vale é outro.** Ficou a opção B da passagem (`docs/cap2/cena_entre_capitulos.md` §5; `DESIGN.md` §123.1):
+> «Acendi tudo o que encontrei.» saiu da s1 e veio para a passagem 1→2, **sem condição**, no meio da escada, olhando o fogo lá em cima
+> (`engine/passage.ts`); a s1 fica em silêncio, e «O dado pesa diferente.» saiu (a mão que afunda no 1º degrau já mostra o Peso). A tabela abaixo
+> é a proposta original, guardada como histórico.
+
 Ao entrar na s1, com a legenda da sala já fora da tela (não travar):
 | condição | pt | en | es |
 |---|---|---|---|
