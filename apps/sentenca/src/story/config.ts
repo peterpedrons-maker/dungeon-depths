@@ -63,6 +63,8 @@ export interface Config {
   // idioma (src/i18n.ts): português, inglês ou espanhol; `langChosen` = o jogador já escolheu (senão, a 1ª tela pergunta)
   lang: Lang;
   langChosen: boolean;
+  // (DESIGN.md §148) mandar os relatórios de erro automáticos ao Pedro (erros, congelamentos, lentidão), sem nada pessoal; ligado por padrão
+  errReports: boolean;
   // (DESIGN.md §144) o perfil do celular já foi aplicado neste aparelho (1): depois disso, o que o jogador escolher em Imagem fica
   imageAuto?: number;
 }
@@ -95,6 +97,7 @@ export const DEFAULT_CONFIG: Config = {
   glyphNotes: false,
   lang: guessLang(),
   langChosen: false,
+  errReports: true,
   imageAuto: 1,
 };
 

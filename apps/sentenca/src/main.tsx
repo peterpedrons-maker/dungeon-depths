@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { stats } from './story/stats';
 import { players } from './story/players';
+import { reports } from './story/relatorios';
 import { Admin } from './ui/Admin';
 import './index.css';
 import './ui/frames.css';
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(ADMIN ? <Admin /> : <App />)
 if (!ADMIN) {
   stats.view(); // abriu o jogo (as estatísticas do Pedro, DESIGN.md §107: só no jogo publicado)
   players.session(); // (e a linha deste aparelho no Supabase, §108)
+  reports.start(); // (e os relatórios de erro automáticos, §148: só no jogo publicado)
 }
 
 // PWA: registra o service worker (só no build) e entrega a ele a lista do que já carregou,

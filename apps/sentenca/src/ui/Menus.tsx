@@ -251,6 +251,12 @@ const M = {
   cross: T('Mira sempre visível', 'Always show crosshair', 'Mira siempre visible'),
   glyphNotes: T('Minhas anotações embaixo dos símbolos', 'My notes under the symbols', 'Mis apuntes debajo de los símbolos'),
   langNote: T('O idioma muda o caderno, os pensamentos e a interface. Os glifos não mudam.', 'The language changes the notebook, the thoughts and the interface. The glyphs do not change.', 'El idioma cambia el cuaderno, los pensamientos y la interfaz. Los glifos no cambian.'),
+  errReports: T('Enviar relatórios de erro', 'Send error reports', 'Enviar informes de error'),
+  errNote: T(
+    'Se o jogo der erro, travar ou ficar lento, ele avisa o autor sozinho: a sala, o aparelho e o navegador. Nada pessoal e nada do que você escreveu.',
+    'If the game fails, freezes or slows down, it tells the author on its own: the room, the device and the browser. Nothing personal and nothing you wrote.',
+    'Si el juego falla, se congela o va lento, avisa al autor por sí solo: la sala, el dispositivo y el navegador. Nada personal y nada de lo que escribiste.',
+  ),
   credits: T('Créditos', 'Credits', 'Créditos'),
   cont: T('Continuar', 'Continue', 'Continuar'),
   newGame: T('Novo jogo', 'New game', 'Nuevo juego'),
@@ -689,6 +695,9 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                   snd={snd}
                 />
                 <p className="opt-note">{tx(M.langNote)}</p>
+                {/* (DESIGN.md §148) os relatórios de erro automáticos */}
+                <Choice label={tx(M.errReports)} value={c.errReports} options={yesNo()} onChange={set('errReports')} snd={snd} />
+                <p className="opt-note">{tx(M.errNote)}</p>
               </>
             )}
           </div>

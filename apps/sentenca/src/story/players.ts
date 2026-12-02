@@ -33,7 +33,7 @@ const ls = {
   },
 };
 
-const newId = () => {
+export const newId = () => {
   try {
     if (crypto.randomUUID) return crypto.randomUUID();
   } catch {
@@ -44,7 +44,8 @@ const newId = () => {
   h[8] = ((parseInt(h[8], 16) & 0x3f) | 0x80).toString(16);
   return `${h.slice(0, 4).join('')}-${h.slice(4, 6).join('')}-${h.slice(6, 8).join('')}-${h.slice(8, 10).join('')}-${h.slice(10).join('')}`;
 };
-const deviceId = () => {
+// (o número do aparelho também vai nos relatórios de erro, relatorios.ts)
+export const deviceId = () => {
   let id = ls.get(ID_KEY);
   if (!id) {
     id = newId();

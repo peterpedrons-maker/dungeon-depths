@@ -17,6 +17,8 @@ const SKIP = [
   'story/stats.ts',
   // a tela de administrador do Pedro (?admin=1, DESIGN.md §108) e a gravação dos jogadores: ferramentas dele, só em português
   'ui/Admin.tsx', 'story/players.ts',
+  // os relatórios de erro automáticos (DESIGN.md §148): o texto deles só aparece na tela de administrador
+  'story/relatorios.ts', 'ui/AdminRelatorios.tsx',
 ];
 const files = [];
 const walk = (d) => {

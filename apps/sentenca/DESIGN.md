@@ -29,7 +29,7 @@ substituir uma antiga.
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
-| publicação e estatísticas | §89, §103, §107, §108 | |
+| publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148 | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §142 (uma por sala), §135 (a cena do giz) | |
@@ -5580,3 +5580,57 @@ só por dentro (código, teclas 1 a 6) e nos **pontinhos pintados no dado 3D** (
   a anterior ainda tocava** (inclusive o eco que ainda não começou), para trocas rápidas não empilharem. Código: `audio.ts` (`faceMark`,
   `faceCut`), chamado por `diehud.ts` (`flashFace`) só quando o efeito acende de fato; arquivos feitos por `tools/build_audio.py` (16 KB
   os três). Demonstração: `docs/videos/troca_de_face_som.mp3` e `.mp4`.
+
+## 148. Os relatórios de erro automáticos (pedido do Pedro, 02/12)
+**Decisão (Pedro):** quando o jogo publicado dá problema na mão de alguém, um relatório pequeno chega sozinho ao Supabase dele, para ele ver
+na tela de administrador e colar na conversa com o Claude. Segue o molde dos jogadores (§108): a chave pública só deixa chamar uma função; ler
+e apagar, só o login do Pedro.
+- **O que é detectado** (`src/story/relatorios.ts`):
+  - **erro:** `window` `error` e `unhandledrejection`, e os erros que o próprio jogo já pegava: o erro do laço (`loopError` em `engine/frame.ts`,
+    o mesmo que grava `mdd-erro`, §144);
+  - **congelou:** um quadro (o intervalo entre dois `requestAnimationFrame`) de mais de 1 s com a página à vista; e a cena presa que o guarda
+    das cenas encerrou (gema, dado queimando, giro de câmera; §144). Não conta: a aba escondida, a página congelada pelo navegador, a janela
+    sem foco, o aparelho que dormiu (mais de 1 min), a tela inicial e o carregamento; depois de voltar (`visibilitychange`, `pageshow`,
+    `resume`, `focus`) os 5 primeiros quadros, e depois de começar a jogar os 60 primeiros, ficam de fora;
+  - **lento:** a mediana dos quadros de 10 s acima de 50 ms (no mínimo 20 quadros), uma vez por sala por abertura do jogo;
+  - **contexto:** a placa de vídeo derrubou o contexto do jogo ou do caderno (o `onContextLost` do `scene.ts`, que também grava `mdd-erro`);
+    o relatório sai antes de o jogo recarregar.
+  A conta por quadro (`reports.frameTick`, chamada no `loop` do `frame.ts`) só guarda o intervalo num anel (`Float32Array` de 2048) e faz
+  comparações: nada alocado por quadro (os dois tempos em ms ficam num `Float64Array`, porque um número quebrado numa variável do módulo vira um
+  objeto novo a cada escrita); ~20 ns por quadro; a mediana sai a cada 10 s (ordenar a janela, ~3 KB).
+- **O que vai** (um JSON de ~1 KB, nunca mais que ~3 KB): `tipo` (erro, congelou, lento, contexto), `mensagem` (até 300) e `pilha` (até 1,5 mil
+  caracteres, sem o endereço do site), `versao` (o nome do cache do `public/sw.js`, posto no build pelo `vite.config.ts` como `__VERSAO__`;
+  em desenvolvimento, `dev`), `sala` (o nome-chave) e `capitulo`, `estado` (tela inicial, carregando ou jogo, e pausa, caderno, gema, passagem,
+  pergunta do dado, altar, dado queimando, giro de câmera, sem o dado; o `scene.ts` registra com `reports.attach` e só é lido na hora do
+  relatório), `quadros` (mediana, p95 e o maior dos últimos 10 s, quantos; no congelou, `parado` = o quadro longo), `perfil` (qualidade/sombras/
+  pixel, a resolução dinâmica e o limite de quadros, celular ou PC, o tamanho da janela, o `devicePixelRatio`, o idioma), `navegador` (só a
+  família e a versão: «Android 14 · Chrome 131»), `aparelho` (o número aleatório de `players.ts`), `quando` e um `rid` (o número do relatório).
+- **O que NÃO vai:** nome, e-mail, endereço IP guardado (a tabela não tem), o user-agent inteiro, o save, e nada do que o jogador escreveu (as
+  anotações do caderno e do dicionário).
+- **Só no jogo publicado:** o mesmo guarda das estatísticas (`statsOn`: github.io, fora de desenvolvimento e de teste automático; `?stats=0`
+  desliga junto), e nunca em `?lab`, `?bench`, `?admin` ou `?vitrine`. **A opção** Configurações → Idioma → «Enviar relatórios de erro» /
+  «Send error reports» / «Enviar informes de error» (`errReports`, ligada por padrão, guardada com as outras configurações), com uma nota
+  curta nos três idiomas dizendo o que vai.
+- **Os freios:** no aparelho, o mesmo tipo + mensagem só uma vez por abertura (congelou e lento: por sala), no máximo 5 por dia
+  (`mdd-relatorios-dia`); cada relatório entra numa fila (`mdd-relatorios-fila`, até 8) e só sai dela quando o servidor responde: sem rede, ou
+  se a página sumir no meio (a placa caiu e o jogo recarregou), vai na próxima abertura (4 s depois) ou quando a rede volta; o servidor ignora o
+  repetido pelo `rid`. O pedido é `fetch` com `keepalive`, sem esperar resposta, e todo erro é engolido. No servidor: 20 por aparelho por dia e
+  3000 por dia no total.
+- **O Supabase:** `tools/supabase/relatorios.sql`, para o Pedro colar UMA vez no SQL Editor (as instruções estão no começo do arquivo; ele troca
+  `SEU_EMAIL_AQUI` pelo e-mail do login dele só lá, nunca no repositório). A tabela `relatorios` com RLS, sem acesso direto para a chave pública;
+  a função `relatar(p jsonb)` (security definer, a única que o jogo chama) confere tipos e tamanhos, segura o excesso e grava; ler, só o e-mail
+  do administrador (a mesma regra do `jogadores.sql`); `limpar_relatorios(dias)` apaga os mais velhos (0 = todos), só para ele. Pode rodar de
+  novo sem estragar nada (`if not exists`, `create or replace`).
+- **A tela de administrador** (`?admin=1`, aba **Relatórios**; `?admin=1&aba=relatorios` abre direto; `src/ui/AdminRelatorios.tsx`): a lista
+  do mais novo para o mais antigo (quando, tipo, mensagem, quantas vezes ela se repete, sala, o que acontecia, o aparelho abreviado, o
+  navegador, a versão), os filtros por tipo, os testes escondidos (com «mostrar testes»), o detalhe ao tocar numa linha (perfil, quadros,
+  pilha), **«Copiar para o Claude»** (um resumo em texto por grupo de tipo + mensagem, com o caso mais novo em detalhe e a pilha; dos marcados,
+  ou de todos os da lista; sem o número do aparelho) e «Apagar os de mais de 30 dias» / «Apagar todos».
+- **Testes:** `tools/verify_relatorios.mjs` (pede servidor; entra no `npm run verificar -- --tudo`), com todo pedido ao Supabase e ao
+  GoatCounter interceptado: o caminho publicado forçado com `mdd-stats-force` (como os testes de players/stats; os relatórios forçados vão com
+  `teste: true`), os campos, o repetido, a promessa, o limite de 5, a fila sem rede e na abertura seguinte, o congelou (e nada com a aba
+  escondida e de volta ou a página congelada e retomada), o lento, a opção desligada, o desenvolvimento sem forçar, e a aba Relatórios com dados
+  de mentira (filtro, repetidos, o texto copiado, apagar). Como o Chromium daqui desenha na CPU (quadros de 100 ms e picos de segundos de verdade),
+  o teste troca os desenhos WebGL por nada: mede o detector, não o desenho. Desempenho: `verify_desempenho` nas salas 1 a 4 igual ao de antes
+  (dentro do ruído).
+

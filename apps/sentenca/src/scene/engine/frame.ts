@@ -5,6 +5,7 @@ import type { DieState, AltarPhase, Room } from '../types';
 import { T, tx, type Text } from '../../i18n';
 import { ui } from '../../story/ui';
 import { players } from '../../story/players';
+import { reports } from '../../story/relatorios';
 import { diary, diaryStore } from '../../story/diary';
 import { stats } from '../../story/stats';
 import { CAP2 } from '../plan';
@@ -343,6 +344,7 @@ export function createFrame(cx: FrameCtx) {
       } catch {
         /* sem armazenamento: tudo bem */
       }
+      reports.error(e, where); // (DESIGN.md §148: e vai ao Pedro, no jogo publicado)
       caption(T('Algo falhou (o jogo seguiu)', 'Something failed (the game went on)', 'Algo falló (el juego siguió)'), `${where}: ${msg}`.slice(0, 90), '#c89a90');
     }
   };
@@ -370,6 +372,7 @@ export function createFrame(cx: FrameCtx) {
     const out = (what: string) => {
       cineStats.aborted.push(what);
       console.warn(`[guarda das cenas] ${what} passou do tempo máximo e foi encerrada`);
+      reports.stuck(what); // (DESIGN.md §148)
     };
     try {
       if (gemFx.overdue()) {
@@ -396,6 +399,8 @@ export function createFrame(cx: FrameCtx) {
   };
   const loop = (now: number) => {
     cx.raf = requestAnimationFrame(loop);
+    // (DESIGN.md §148) os relatórios automáticos: congelou (um quadro de mais de 1 s) e lento (a mediana de 10 s); só contas, nada alocado
+    reports.frameTick(now, cx.mode === 'play' && !cx.booting);
     const f0 = performance.now();
     try {
       frame(now);

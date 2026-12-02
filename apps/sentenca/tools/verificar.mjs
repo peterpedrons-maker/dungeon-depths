@@ -1,7 +1,8 @@
 // Roda todas as conferências de antes do commit com um comando só (o pedido do CLAUDE.md «antes de commitar»).
 // Uso (dentro de apps/sentenca):
 //   npm run verificar            os tipos (tsc) e todos os tools/verify_*.mjs que não pedem servidor (inclusive o verify_i18n)
-//   npm run verificar -- --tudo  isso e mais o build, a colisão de todas as salas e a cena da gema (sobe um vite próprio e o fecha no fim)
+//   npm run verificar -- --tudo  isso e mais o build, a colisão de todas as salas, a cena da gema e os relatórios de erro (sobe um vite
+//                                próprio e o fecha no fim)
 //   npm run verificar -- --rapido  só os verificadores, sem o tsc
 // O verify_desempenho fica de fora (é uma medição, não um passa/falha; rode à mão quando mexer no laço ou na qualidade).
 // Sai com código 1 se qualquer conferência falhar e mostra a saída das que falharam.
@@ -14,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const TUDO = args.includes('--tudo');
 const RAPIDO = args.includes('--rapido');
-const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs']);
+const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs']);
 const PORTA = 5317;
 
 const falhas = [];
@@ -48,6 +49,7 @@ if (TUDO) {
   else {
     roda('verify_colisao.mjs', 'node', ['tools/verify_colisao.mjs', '--url', url]);
     roda('verify_gema.mjs', 'node', ['tools/verify_gema.mjs', '--url', url]);
+    roda('verify_relatorios.mjs', 'node', ['tools/verify_relatorios.mjs', '--url', url]);
   }
   try { process.kill(-vite.pid); } catch { /* já saiu */ }
 }

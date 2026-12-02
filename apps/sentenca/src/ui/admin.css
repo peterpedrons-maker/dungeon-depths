@@ -65,3 +65,24 @@
   .adm-tiles { grid-template-columns: repeat(2, 1fr); }
   .adm-tile b { font-size: 20px; }
 }
+
+/* as abas (quem jogou, relatórios; DESIGN.md §148) */
+.adm-tabs { display: flex; gap: 8px; margin: 4px 0 12px; }
+.adm-tabs button.on, .adm-chips button.on { border-color: var(--adm-gold); color: var(--adm-gold); }
+
+/* os relatórios de erro: os filtros, os botões, a tabela e o detalhe de uma linha */
+.adm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
+.adm-chips button { font-size: 10px; padding: 4px 10px; }
+.adm-chips small { color: var(--adm-dim); font-size: 10px; }
+.adm-check { font-size: 10px; color: var(--adm-dim); display: flex; align-items: center; gap: 4px; margin-left: 6px; }
+.adm-relbar { flex-wrap: wrap; margin: 0 0 8px; }
+.adm-relbar button { font-size: 10px; padding: 4px 10px; }
+.adm-msg { color: var(--adm-gold); }
+.adm-reltable { min-width: 980px; }
+.adm-reltable tbody tr { cursor: pointer; }
+.adm-msgcell { max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+.adm-kind { color: var(--adm-gold); }
+.adm-k-erro .adm-kind, .adm-k-contexto .adm-kind { color: var(--adm-err); }
+.adm-reltable tr.open td { background: #1d1725; }
+.adm-reldet td { white-space: normal; color: var(--adm-dim); background: #120e17; }
+.adm-reldet pre { font-family: ui-monospace, monospace; font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--adm-ink); margin: 6px 0 0; }
