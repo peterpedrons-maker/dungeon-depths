@@ -36,6 +36,13 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
    é talhado), e os **astros que vagam** (planetas, cometas) são **boatos** no céu.
 9. **A joaninha é sagrada**: um dado vivo, pontos que se contam (Pedro gostou, 02/12).
 
+10. **Cidades para serem lidas** (Pedro aprovou, 02/12): toda parede é uma página; **o giz é boato** (apaga com a chuva e o tempo) e **a pedra
+    talhada é verdade** (o que o dado confirmou fica para sempre), como no próprio jogo; no centro de cada cidade, a **praça de lance**, uma mesa
+    de pedra ao ar livre, sob o céu, onde as frases importantes eram confirmadas; engenheiros do peso (balanças, contrapesos, roldanas, água;
+    nada mágico); cidades silenciosas, só o som da escrita.
+11. **Comida e dia a dia** (Pedro aprovou, 02/12): comiam como nós (grão, pão, peixe, fruta); uma receita é uma frase em ordem e cozinhar é cumprir
+    uma frase; as refeições são em volta de uma mesa onde todos escrevem. (Dentro da Casa ninguém tem fome: num lance o tempo do corpo não passa.)
+
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
   o dia a dia. Propostas em conversa com o Pedro; entram acima quando aprovadas.
