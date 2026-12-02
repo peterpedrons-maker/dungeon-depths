@@ -87,8 +87,12 @@ chamados um a um e, quando acabaram, o VOCÊ passou a alcançar gente de fora. O
     desconfiança (descobrem o CONFIRMADO falso; as promessas deixam de valer, o comércio morre primeiro, as famílias param de escrever, o povo
     fica em silêncio) → o chamado (a Casa chama VOCÊ, um por um, até não sobrar ninguém).
 24. **Quem começou o boato nunca é revelado** (Pedro aprovou, 02/12). Atenção à bíblia (`HISTORIA.md` B0 item 9): **ninguém acendeu a Casa antes do
-    boato**; o boato era falso quando foi dito, e é por isso que o final Absolver é verdadeiro. Como o boato nasceu sem fogo: em conversa
-    (proposta abaixo).
+    boato**; o boato era falso quando foi dito, e é por isso que o final Absolver é verdadeiro. Como o boato nasceu sem fogo:
+25. **A estrela que caiu** (Pedro aprovou, 02/12): na Noite das Constelações, com todo fogo apagado e a cidade olhando o céu, **uma estrela caiu bem
+    sobre a Casa** e, por um instante, a Casa pareceu acesa. Os astros que vagam são os boatos do céu: **o primeiro boato do mundo veio do próprio
+    céu**. Alguém viu a luz e escreveu «ALGUÉM ACENDER CASA»; ninguém tinha acendido nada. O certo era lançar (e o dado diria: boato); o Juiz
+    perguntou, e a Casa, para responder, precisou de um VOCÊ. Fica sem resposta **quem escreveu o boato**. A civilização que aprendeu a escrever
+    olhando o céu caiu por uma frase escrita olhando o céu.
 
 ## Em discussão
 - Onde eles vivem (que mundo é este), se há outros povos, os animais (ratos e morcegos aparecem na Casa), as cidades e as construções, a comida,
