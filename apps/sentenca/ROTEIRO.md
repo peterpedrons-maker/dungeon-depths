@@ -86,6 +86,9 @@ s18).
 - **O mundo dos Contáveis** (02/12): conversado com o Pedro em `docs/mundo/MUNDO.md` (a base do universo antes da bíblia e dos livros). Daí
   saem, depois: os livros da Biblioteca (estilo Skyrim) e os murais do céu noturno na Biblioteca.
 
+- **Botão de inspecionar e livros pela Casa: não por enquanto** (Pedro, 03/12). Talvez, perto do fim, uma sala com o resto do conhecimento dos
+  Contáveis (`docs/mundo/MUNDO.md`).
+
 ## Onde está cada coisa
 | assunto | documento |
 |---|---|

@@ -126,6 +126,9 @@ O resto se desenvolve com o tempo. Próximo passo: o `narrador` escreve o mini l
 - Nada aberto agora; novas ideias entram acima quando o Pedro aprova.
 
 ## Livros na Casa (ideia do Pedro, 02/12; depois do mundo e da bíblia)
+**Revisto pelo Pedro (03/12):** por enquanto, nada de livros espalhados nem de botão de inspecionar (seria demais). Se entrarem, só perto do fim
+do jogo, numa sala própria: **a sala onde está o resto do conhecimento dos Contáveis**, já que o mundo lá fora acabou.
+
 Como os livros de Skyrim: contos, receitas, viagens, um personagem qualquer, sem nada a ver com os puzzles, só para dar vida ao universo; nas
 estantes da Biblioteca e do Arquivo, todos na língua dos Contáveis (o jogador entende mais a cada palavra que aprende). Uma nota dela de vez em
 quando (um risco no glifo e o palpite embaixo, como «fogo» sob ACENDER), reforçando palavras que o jogo já ensinou; o `enigmista` só confere que
