@@ -16,7 +16,7 @@ substituir uma antiga.
 | a abertura (o poço, o Escrivão, pular) | §29, §32, §33, §37, §92, §99 | §9, §15 |
 | o Escrivão (aparência, animação, pano) | §37, §70, §81, §114 | §14, §22, §36 |
 | o dado vivo e o rosto | §23, §27, §39, §51 | |
-| o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101 | §5 (o plano inicial) |
+| o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101, §150 (o acabamento) | §5 (o plano inicial) |
 | a língua e o ensino das palavras | `LINGUA.md`; §24, §84 | |
 | as frases acendíveis | §53 a §59 | |
 | puzzles: régua, dedução, o enigmista | §17, §18, §94 | |
@@ -5568,7 +5568,7 @@ só por dentro (código, teclas 1 a 6) e nos **pontinhos pintados no dado 3D** (
   da face 1 em `src/faces.ts` (escondidos na tela desde este §) deixaram de ser «Ricochete / Quica nas paredes...» e passaram a «Eco · Repete.» /
   «Echo · Repeats.» / «Eco · Repite.», no estilo de «Queima.» e «Pesa.».
 - Quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a interrogação vira o IGUAL:
-  **textos prontos (narrador, 03/12), a implementar: §149.**
+  **§149** (textos do narrador, feito em 03/12).
 - **Som (sonoplasta, 01/12):** cada face ganhou a sua assinatura curta, por cima do toque de sempre do dado girando na mão (§86, `put2` e
   `bounce1`, que continuam), toda de gravação real e sincronizada com o brilho: **Fogo** (`face_fire.mp3`, 0,73 s) é o sopro da chama pegando
   (bastão de fogo, LEGIT Audio) com três estalos de lareira (AntumDeluge) em 0,10, 0,22 e 0,34 s, os instantes do fogo correndo pelo sulco;
@@ -5634,7 +5634,7 @@ e apagar, só o login do Pedro.
   o teste troca os desenhos WebGL por nada: mede o detector, não o desenho. Desempenho: `verify_desempenho` nas salas 1 a 4 igual ao de antes
   (dentro do ruído).
 
-## 149. O Peso chega e o dado pede o caderno: a página das faces (pedido do Pedro, 03/12; textos do narrador, a implementar)
+## 149. O Peso chega e o dado pede o caderno: a página das faces (pedido do Pedro, 03/12; textos do narrador; feito em 03/12)
 **Decisão (Pedro):** no fim do capítulo 1, logo depois de o dado voltar do altar do Tribunal com o Peso (§77), ele conversa um pouco e, **como no
 começo do jogo** (o Vestíbulo, `vestibulo.ts`: «VOCÊ ABRIR LIVRO» e o caderno pulsando), pede para abrir o caderno, que abre **na página das
 faces**, onde a interrogação da face 2 virou o IGUAL (§147). Só texto e ordem das falas; nenhum puzzle muda.
@@ -5670,4 +5670,47 @@ faces**, onde a interrogação da face 2 virou o IGUAL (§147). Só texto e orde
   6. Jogo carregado com o Peso já ganho (`skip()`, `toDone()`): nada disso (sem `newFace`).
 - **Para depois:** o mesmo campo (`newFace: n`) serve aos altares dos outros capítulos (o Eco no fim do capítulo 2); os pensamentos de cada um
   ficam com o narrador na hora (o 1º seria «Agora são três.»).
+- **Como ficou (03/12):** `story/diary.ts` (`newFace`, `setNewFace(n)`, `readFace()`; vai no save com o resto do diário); `App.tsx` (o botão do
+  caderno aparece e pulsa com `newFace` como com `newPage`, com a tecla embaixo no PC); `book/book3d.ts` (o ramo da face nova, depois do da folha
+  dela e antes do da cópia; os pensamentos por face em `FACE_THOUGHT`, só o 2 por enquanto: o Eco ganha a linha dele lá); `rooms/tribunal.ts`
+  (fase `done`: «IGUAL» · «VOCÊ ABRIR LIVRO»; quando o balão some, `setNewFace(2)`; o estado `call` (talk, wait, open, idle) diz a PLACA ao guardar
+  o caderno ou depois de 10 s sem abrir, uma vez só); `__mdd.newFace()` para os testes. Conferido no navegador (Playwright): as falas, o pulso
+  sem o escurecer do `bookCall`, a abertura nas faces com o IGUAL e o pensamento, a PLACA e o olhar ao guardar, o caminho sem abrir (PLACA aos
+  ~10 s, nada repetido, o pulso depois de recarregar e em outra sala), o Peso já ganho (`skip`) sem nada, e a folha dela vencendo a face nova.
+  Vídeo: `docs/videos/tribunal_peso_caderno.mp4` (a cena do altar acelerada); a página: `docs/videos/tribunal_peso_caderno_faces.png`.
 
+
+## 150. O caderno mais velho e mais objeto: acabamento sem mudar a estrutura (pedido do Pedro, 03/12; feito pelo `cenografo`)
+O mesmo caderno (as mesmas partes, folhas, tamanhos, toques, abertura e virada); só o acabamento, para ele parecer o caderno DELA, achado
+no Vestíbulo e usado muito (§34), e ler como um objeto de couro e papel:
+- **A capa** (`bookart.ts`): couro vinho mais escuro e mais pardo onde envelheceu (pátina), grão com relevo (o pixel em cima de cada poro pega
+  luz), beiradas e quinas ESFOLADAS (o couro fica pardo e fosco onde as mãos pegam), uns vincos tortos, a luz assada de cima à esquerda e a
+  quina do papelão com luz em cima e sombra embaixo. O OURO GASTO À MÃO: a folha de ouro varia de tom e saiu nas beiradas e em manchas (onde
+  saiu, fica só o sulco da gravação); o título (LEMBRAR) e o emblema, no meio, quase inteiros. Um pedaço da beirada de baixo CHAMUSCADO (o
+  caderno ficou perto demais de um braseiro: a Casa é do Fogo). As cantoneiras de latão oxidadas, com uma batida e um fio de azinhavre.
+  A lombada: as nervuras esfoladas e o ouro junto delas quase sumido; o pé e a cabeça puxados até o pardo. O emblema e o fundo do caderno
+  (o dado aberto com os 21 furos, §69) não mudaram de desenho; o ouro da face completa no fundo continua inteiro (é sinal, não enfeite).
+- **O miolo visto de lado**: as folhas uma sobre a outra (umas saem um tico, umas frestas), amareladas e mais sujas perto das capas. Antes a
+  textura corria de lado nas beiradas do corte e do lombo; agora o UV delas gira e as linhas valem nas quatro beiradas (vê-se ao abrir e ao fechar).
+- **O papel** (`pages.ts`): as fibras viraram fios curtos e tortos (antes, uma grade diagonal: cara de gerado); as manchas grandes mais
+  calmas; a beirada oxida AMARELANDO (não só escurecendo); a mancha de água no canto de baixo de fora, com a marca da maré (a mesma mancha
+  atravessa as folhas, como num caderno que molhou); o mofo em manchinhas redondas e moles (nunca ponto quadrado: não pode parecer glifo).
+- **As pautas**: as folhas onde se escreve corrido (o relato e as folhas dela, os textos, as anotações) ganham a mesma pauta azul-acinzentada
+  desbotada, fraca (o texto continua a coisa mais escura da folha); o índice, os símbolos e as faces ficam lisos.
+- **Os títulos**: o fio embaixo de cada título termina num rabicho de pena em onda (aberto: argola ou ponto na ponta seria coisa de glifo); o
+  índice ganhou o mesmo fio e um losango no fio de baixo.
+- **A guarda** (o avesso da capa): o mesmo padrão de losangos, agora IMPRESSO e apagado (a tinta pegou desigual e gastou em manchas), com a
+  beirada do papel escurecida pela cola. (Um papel marmorizado foi tentado e saiu: os veios liam como curvas de nível, e o caderno tem mapa.)
+- **Desempenho** (§144): nenhuma textura cresceu, nenhuma luz, nenhum desenho por quadro, nenhum material
+  novo para montar no jogo (o livro é montado no carregamento). Medido com CPU 4x mais lenta (mediana de 7, só a arte): a capa custa 49 ms em
+  vez de 26 (uma vez, no carregamento), o papel novo 58 ms em vez de 49 (uma vez por folha); mas o que se repete ficou mais barato: redesenhar
+  a folha do índice 3 ms em vez de 13 (a guarda era refeita pixel a pixel a cada redesenho; agora é desenhada uma vez), o fim do caderno 1 ms em
+  vez de 19, e a placa das gemas, na cena da gema, 6 ms em vez de 15 por quadro (o couro dela também é feito uma vez). E os papéis de todas as
+  folhas são feitos de antemão, um por vez, quando o navegador está à toa (`warmPaper`), para a 1ª virada até uma folha não pagar o papel
+  dela no meio da animação (na virada de 4 folhas, celular emulado, CPU 4x: pior quadro 89 ms em vez de 189).
+- **Os três acertos do Pedro (03/12, depois de ver):** (1) a MIRA some enquanto o caderno está fora (`App.tsx`, com `bookOut`) e volta quando
+  ele é guardado, no PC e no celular: ela ficava no meio do livro aberto, na dobra. (2) As FITAS marcadoras saíram de vez (malha, material e
+  textura): eram enfeite sem uso. (3) A DOBRA: entre as duas páginas aparecia uma fresta de couro vermelho, com uma faixa listrada
+  vermelho-ouro em cima e embaixo. Agora uma calha de papel em V cobre só a folga entre os papéis (as páginas e os toques não mudam) e afunda
+  na dobra escurecendo, uma sombra suave por cor de vértice, sem textura; na contracapa ela continua a guarda vinho, e no fim do caderno (a
+  parte dura com as gemas) não aparece. O cabeceado virou um cordão fino de linha torcida no vinho escuro do couro, afundado na dobra.

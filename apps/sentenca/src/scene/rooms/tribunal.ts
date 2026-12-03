@@ -19,6 +19,8 @@ import { buildFireRoom, type FireExtra, type FireExtraApi, type FireLine, type F
 import { LINGER_MS } from '../../story/writing';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
+import { diary, diaryStore } from '../../story/diary';
+import { ui } from '../../story/ui';
 
 const SCALE: Record<string, number> = { pequeno: 0.7, medio: 1, grande: 1.35 };
 interface Stmt {
@@ -243,6 +245,16 @@ function altarExtra(api: FireExtraApi): FireExtra {
   let glow = 0;
   let glowTo = 0;
   let nudge = -1; // o dado olha para a placa de novo, se o jogador demorar
+  // a face nova e o caderno (DESIGN.md §149): talk = o dado falando · wait = o caderno pulsando (a face nova marcada) · open = abriu na página
+  // das faces (ao guardar, a PLACA) · idle = nada (a PLACA já foi dita, ou o jogo carregou com o Peso)
+  let call: 'idle' | 'talk' | 'wait' | 'open' = 'idle';
+  let callT = 0;
+  const sayPlate = (delay: number) => {
+    call = 'idle';
+    ctx.dieTalk([{ glyphs: ['placa'] }], { delay });
+    ctx.dieLook(PLATE_AT, 4);
+    nudge = 22;
+  };
   let talked = false;
   let glowed = false; // na cena, a luz lá dentro já acendeu (o IGUAL da lei acende junto)
   let readyAt = 0; // o nicho abriu e o dado está falando: só quando ele termina de escrever (relógio de verdade, como o balão) dá para pô-lo lá
@@ -332,10 +344,16 @@ function altarExtra(api: FireExtraApi): FireExtra {
             ctx.lookAt(STONE_AT, 0.8); // e desce de volta para a pedra que abre
           } else if (p === 'done') {
             toDone();
-            // o dado comemora a face nova e mostra a placa da porta
-            ctx.dieTalk([{ glyphs: ['igual'], joy: true }, { glyphs: ['placa'] }], { delay: 0.4 });
-            ctx.dieLook(PLATE_AT, 4);
-            nudge = 22;
+            // o dado comemora a face nova e pede o caderno, como no Vestíbulo (DESIGN.md §149); quando o balão termina, o botão do caderno pulsa
+            // (a face nova no diário, como a folha nova do §78) e ele abre na página das faces. A PLACA vem depois do caderno.
+            call = 'talk';
+            const ms = ctx.dieTalk([{ glyphs: ['igual'], joy: true }, { glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }], { delay: 0.4 });
+            window.setTimeout(() => {
+              if (call !== 'talk') return;
+              diary.setNewFace(2);
+              call = 'wait';
+              callT = 0;
+            }, ms + 400);
           }
         },
       });
@@ -426,6 +444,12 @@ function altarExtra(api: FireExtraApi): FireExtra {
         dustGeo.attributes.position.needsUpdate = true;
         dustMat.opacity = Math.min(0.8, dustT);
       } else dustMat.opacity = 0;
+      // o caderno (§149): abriu na face nova → ao guardar, a PLACA; não abriu em ~10 s → a PLACA assim mesmo, uma vez só (a porta nunca depende
+      // do caderno; ele continua pulsando, sem o dado repetir)
+      if (call === 'wait') {
+        if (!diaryStore.get().newFace) call = 'open';
+        else if (!ui.diaryOpen() && !ctx.paused() && (callT += dt) > 10) sayPlate(0);
+      } else if (call === 'open' && !ui.diaryOpen() && !ctx.paused()) sayPlate(0.4);
       // o jogador demorou para usar a placa: o dado olha para ela de novo
       if (st === 'done' && nudge > 0 && !ctx.paused()) {
         nudge -= dt;

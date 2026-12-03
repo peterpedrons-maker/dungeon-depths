@@ -320,6 +320,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       setFlag: (f: Flag) => progress.set(f),
       knowHer: () => diary.knowHer(),
       newPage: () => diaryStore.get().newPage ?? null,
+      newFace: () => diaryStore.get().newFace ?? null, // (testes) a face nova que faz o caderno pulsar (§149)
       inscriptions: () => cx.rooms.map((r) => (r.inscriptions ?? []).map((i) => ({ w: i.words.join('+'), read: i.read }))),
       progressReset: () => progress.reset(),
       sketch: (w = 'brasa') => cx.showSketch(w, true),

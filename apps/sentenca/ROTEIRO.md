@@ -75,7 +75,7 @@ jogando e os relatórios de erro do aparelho dele.
 - Apagar as linhas «TESTE» no Supabase do Pedro (quando ele quiser).
 - **Relatórios de erro automáticos (02/12, `DESIGN.md` §148):** feitos (erro, congelou, lento, placa caiu → Supabase; `?admin=1` aba Relatórios,
   «Copiar para o Claude»). **Falta o Pedro rodar uma vez `tools/supabase/relatorios.sql`** no SQL Editor (com o e-mail dele no lugar do marcador).
-- **Em curso: textos prontos (03/12), falta implementar.** Quando o jogador ganha o Peso (Tribunal), o dado diz «IGUAL» · «VOCÊ ABRIR LIVRO»
+- **Feito (03/12), falta o Pedro ver o vídeo (`docs/videos/tribunal_peso_caderno.mp4`).** Quando o jogador ganha o Peso (Tribunal), o dado diz «IGUAL» · «VOCÊ ABRIR LIVRO»
   (a frase do Vestíbulo), o caderno pulsa como na folha nova e abre na página das faces, onde a interrogação virou o IGUAL; pensamento «Agora
   são duas.» · «O símbolo que acendeu na parede.» (3 idiomas); ao fechar, «PLACA». Os passos e o caso de quem não abre: `DESIGN.md` §149
   (a página das faces: §147).

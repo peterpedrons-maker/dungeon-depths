@@ -426,7 +426,8 @@ export default function App() {
         <i />
         <i />
       </div>
-      {!inMenu && !cine && !uis.bars && !uis.bookCall &&
+      {/* (a mira some com o caderno na mão: ela ficava no meio do livro aberto, na dobra; DESIGN.md §150) */}
+      {!inMenu && !cine && !uis.bars && !uis.bookCall && !uis.bookOut &&
         (fireAim && !speaking ? (
           <div className="crosshair fire on" aria-hidden="true">
             <PixelIcon name="fogo" size={32} />
@@ -445,12 +446,12 @@ export default function App() {
           no momento em que o caderno é achado (a tela escurece e ele pulsa) */}
       {!inMenu && !complete && (
         <div className="hudbtns">
-          {hasBook && (coarse || uis.bookCall || !!dry.newPage) && !uis.bookOut && (
-            <button className={`diary-btn${uis.bookCall || (uis.guided && uis.guidedNote) || dry.newPage ? ' call' : ''}`} onClick={toggleDiary} aria-label={tx(A.notebook)} title={`${tx(A.notebook)} (J)`}>
+          {hasBook && (coarse || uis.bookCall || !!dry.newPage || !!dry.newFace) && !uis.bookOut && (
+            <button className={`diary-btn${uis.bookCall || (uis.guided && uis.guidedNote) || dry.newPage || dry.newFace ? ' call' : ''}`} onClick={toggleDiary} aria-label={tx(A.notebook)} title={`${tx(A.notebook)} (J)`}>
               <PixelIcon name="diario" size={32} />
               {dry.unread > 0 && !uis.bookCall && <span className="badge">{dry.unread > 9 ? '9+' : dry.unread}</span>}
-              {/* (no PC, que não tem botão fixo: a folha nova faz o botão aparecer pulsando, com a tecla do caderno embaixo) */}
-              {dry.newPage && !uis.bookCall && <span className="keycap-hud hint-pc book-key">{keyName(cfg.keys.diario)}</span>}
+              {/* (no PC, que não tem botão fixo: a folha nova ou a face nova (§149) faz o botão aparecer pulsando, com a tecla do caderno embaixo) */}
+              {(dry.newPage || dry.newFace) && !uis.bookCall && <span className="keycap-hud hint-pc book-key">{keyName(cfg.keys.diario)}</span>}
             </button>
           )}
           {coarse && !uis.bookOut && (

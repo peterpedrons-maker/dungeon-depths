@@ -188,6 +188,7 @@ function rngf(seed: number) {
   };
 }
 const papers: Record<string, HTMLCanvasElement> = {};
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 // ruído suave (manchas largas do papel)
 function smooth(seed: number, cell: number) {
   const r = rngf(seed);
@@ -224,42 +225,84 @@ function paper(side: 'L' | 'R', v = 0): HTMLCanvasElement {
   const r = rngf(side === 'L' ? 41 : 42);
   const big = smooth(side === 'L' ? 7 : 8, 22);
   const mid = smooth(side === 'L' ? 9 : 10, 7);
+  const stain = smooth(side === 'L' ? 13 : 14, 40);
+  // as fibras do papel: fios curtos e tortos, uns mais claros e outros mais escuros (antes era uma grade diagonal: cara de gerado)
+  const fib = new Float32Array(PW * PH);
+  for (let i = 0; i < 190; i++) {
+    let x = r() * PW;
+    let y = r() * PH;
+    let a = (r() - 0.5) * 1.2 + (r() < 0.3 ? Math.PI / 2 : 0);
+    const len = 2 + r() * 6;
+    const sg = (r() < 0.55 ? -1 : 1) * (0.022 + r() * 0.026);
+    for (let k = 0; k < len; k++) {
+      const xi = Math.floor(x);
+      const yi = Math.floor(y);
+      if (xi >= 0 && yi >= 0 && xi < PW && yi < PH) fib[yi * PW + xi] += sg;
+      a += (r() - 0.5) * 0.6;
+      x += Math.cos(a);
+      y += Math.sin(a);
+    }
+  }
+  // pintas de mofo (foxing): manchinhas redondas e moles, castanho-ferrugem, com um miolo mais escuro (nunca um ponto quadrado: não pode
+  // parecer pedaço de glifo). Guardadas num mapa e misturadas no laço dos pixels
+  const fox = new Float32Array(PW * PH);
+  for (let i = 0; i < 6; i++) {
+    const cx = r() * PW;
+    const cy = r() * PH;
+    const R = 0.8 + r() * 2.2;
+    for (let dy = -5; dy <= 5; dy++)
+      for (let dx = -5; dx <= 5; dx++) {
+        const d = Math.hypot(dx, dy) + (r() - 0.5) * 0.8;
+        const X = Math.round(cx + dx);
+        const Y = Math.round(cy + dy);
+        if (d > R + 2.4 || X < 0 || Y < 0 || X >= PW || Y >= PH) continue;
+        const a = d < R * 0.5 ? 0.26 : d < R ? 0.16 : 0.07 * (R + 2.4 - d);
+        fox[Y * PW + X] = 1 - (1 - fox[Y * PW + X]) * (1 - a);
+      }
+  }
   const img = ctx.createImageData(PW, PH);
   for (let y = 0; y < PH; y++) {
     for (let x = 0; x < PW; x++) {
       const dSpine = side === 'L' ? PW - 1 - x : x;
       const dEdge = side === 'L' ? x : PW - 1 - x;
-      let k = 0.9 + 0.1 * big(x, y) + 0.05 * mid(x, y) + (r() - 0.5) * 0.06;
-      if ((x * 7 + y * 3) % 23 === 0 && r() < 0.5) k *= 0.96; // fibras
+      let k = 0.925 + 0.065 * big(x, y) + 0.04 * mid(x, y) + (r() - 0.5) * 0.045 + fib[y * PW + x];
       // sombra do lombo, suave (o papel afunda para dentro)
       if (dSpine < 22) k *= 0.6 + 0.4 * Math.pow(dSpine / 22, 0.7);
       else if (dSpine < 30) k *= 1.02; // a curva do papel pega um pouco de luz
-      // beirada gasta e escurecida (irregular)
-      const wob = 2.5 + 2 * mid(y * 0.7, x * 0.3);
+      // beirada gasta: mais escura e mais AMARELA (o papel oxida de fora para dentro), irregular
       const de = Math.min(dEdge, y, PH - 1 - y);
-      if (de < wob + 4) k *= 0.8 + 0.2 * Math.min(1, de / (wob + 4));
-      // manchas de umidade
-      k *= 1 - 0.09 * Math.max(0, big(y * 0.8 + 30, x * 0.9) - 0.55) * 3;
+      let yel = 0;
+      if (de < 11) {
+        const wob = 2.5 + 2 * mid(y * 0.7, x * 0.3);
+        if (de < wob + 6) {
+          const t = 1 - Math.min(1, de / (wob + 6));
+          k *= 1 - 0.17 * t;
+          yel = t;
+        }
+      }
+      // a MANCHA DE ÁGUA: o caderno molhou pelo canto de baixo, do lado de fora (a mesma mancha atravessa todas as folhas), com a MARCA DA
+      // MARÉ (a borda mais escura de quando a água secou)
+      const s0 = 0.45 * (y / PH) ** 2 + (dEdge < 60 ? ((60 - dEdge) / 60) * 0.3 : 0);
+      const sv = s0 > 0.22 ? stain(x, y) * 0.6 + s0 : 0; // (longe do canto molhado a mancha nunca chega: nem se calcula)
+      if (sv > 0.82) {
+        k *= 0.965;
+        yel = Math.max(yel, 0.25);
+        if (sv < 0.84) {
+          k *= 0.93;
+          yel = Math.max(yel, 0.6);
+        }
+      }
       const o = (y * PW + x) * 4;
-      img.data[o] = Math.min(255, 238 * k);
-      img.data[o + 1] = Math.min(255, 196 * k);
-      img.data[o + 2] = Math.min(255, 138 * k);
+      const f = fox[y * PW + x];
+      img.data[o] = Math.min(255, 238 * k) * (1 - f) + 150 * f;
+      img.data[o + 1] = Math.min(255, 196 * k * (1 - 0.04 * yel)) * (1 - f) + 84 * f;
+      img.data[o + 2] = Math.min(255, 138 * k * (1 - 0.14 * yel)) * (1 - f) + 42 * f;
       img.data[o + 3] = 255;
     }
   }
   ctx.putImageData(img, 0, 0);
-  // pintas de mofo (foxing): grupinhos castanhos
-  for (let i = 0; i < 7; i++) {
-    const cx = r() * PW;
-    const cy = r() * PH;
-    const n = 2 + Math.floor(r() * 5);
-    for (let k = 0; k < n; k++) {
-      ctx.fillStyle = `rgba(140,82,40,${0.18 + r() * 0.22})`;
-      ctx.fillRect(Math.round(cx + (r() - 0.5) * 6), Math.round(cy + (r() - 0.5) * 6), 1 + Math.floor(r() * 2), 1);
-    }
-  }
-  for (let i = 0; i < 60; i++) {
-    ctx.fillStyle = r() < 0.5 ? 'rgba(122,80,48,0.28)' : 'rgba(255,236,190,0.3)';
+  for (let i = 0; i < 50; i++) {
+    ctx.fillStyle = r() < 0.5 ? 'rgba(122,80,48,0.2)' : 'rgba(255,236,190,0.28)';
     ctx.fillRect(Math.floor(r() * PW), Math.floor(r() * PH), 1, 1);
   }
   // marcas de uso, cada uma num canto que o texto não usa
@@ -383,13 +426,15 @@ function heading(ctx: CanvasRenderingContext2D, text: string, side: 'L' | 'R', y
   drawCentered(ctx, text, cx, y, INK);
   rule(ctx, Math.round(cx), y + 13, CW / 2 - 8);
 }
-// fio com as pontas afinando (pontilhado) e um losango no meio
+// fio com um losango no meio e, nas pontas, um rabicho de pena em onda (aberto: nada de argola nem de ponto na ponta, que é coisa de glifo)
 function rule(ctx: CanvasRenderingContext2D, cx: number, y: number, half: number) {
   ctx.fillStyle = INK2;
-  ctx.fillRect(cx - half + 6, y, 2 * half - 12, 1);
-  for (let k = 0; k < 3; k++) {
-    ctx.fillRect(cx - half + k * 2, y, 1, 1);
-    ctx.fillRect(cx + half - 1 - k * 2, y, 1, 1);
+  ctx.fillRect(cx - half + 5, y, 2 * half - 10, 1);
+  // os caracóis: saem do fio, sobem e voltam por baixo (o da direita é o espelho)
+  const curl: [number, number][] = [[0, 0], [-1, -1], [-2, -1], [-3, 0], [-4, 1], [-5, 1], [-6, 0]];
+  for (const [dx, dy] of curl) {
+    ctx.fillRect(cx - half + 5 + dx, y + dy, 1, 1);
+    ctx.fillRect(cx + half - 6 - dx, y + dy, 1, 1);
   }
   ctx.fillStyle = PAPER_BG;
   ctx.fillRect(cx - 4, y, 9, 1);
@@ -397,6 +442,13 @@ function rule(ctx: CanvasRenderingContext2D, cx: number, y: number, half: number
   ctx.fillStyle = INK2;
   ctx.fillRect(cx - 6, y, 1, 1);
   ctx.fillRect(cx + 6, y, 1, 1);
+}
+// as pautas do caderno (as folhas onde se escreve corrido: o relato dela, os textos, as notas): um fio azul-acinzentado desbotado embaixo de
+// cada linha, fraco, para o texto continuar sendo a coisa mais escura da folha
+const RULING = 'rgba(96,108,128,0.2)';
+function ruled(ctx: CanvasRenderingContext2D, x0: number, y0: number, n: number) {
+  ctx.fillStyle = RULING;
+  for (let i = 0; i < n; i++) ctx.fillRect(x0 - 2, y0 + i * LINE + 9, CW + 2, 1);
 }
 
 function chrome(ctx: CanvasRenderingContext2D, side: 'L' | 'R', spread: number, lay: Layout, out: Region[], torn = false) {
@@ -607,37 +659,56 @@ function indexIcon(ctx: CanvasRenderingContext2D, i: number, x: number, y: numbe
     P([[5, 1], [6, 2], [4, 2], [6, 3], [3, 3], [5, 4], [2, 4], [4, 5]]);
   }
 }
-// guarda (o avesso da capa): papel vinho escuro, liso, com um padrão miúdo e apagado de losangos e pontinhos dourados,
-// e a etiqueta do dono colada: DIÁRIO, o dado e as duas linhas
-function endpaper(ctx: CanvasRenderingContext2D, label = true) {
-  const img = ctx.createImageData(PW, PH);
+// guarda (o avesso da capa): papel vinho escuro com um padrão miúdo de losangos e pontinhos dourados, IMPRESSO e já apagado (a tinta pegou
+// desigual e gastou: some em manchas), e a etiqueta do dono colada: DIÁRIO, o dado e as duas linhas. A dobra do couro cobre as beiradas.
+// O fundo é desenhado uma vez só (antes era refeito pixel a pixel a cada redesenho da folha do índice)
+let endBase: HTMLCanvasElement | null = null;
+function endpaperBase(): HTMLCanvasElement {
+  if (endBase) return endBase;
+  const c = document.createElement('canvas');
+  c.width = PW;
+  c.height = PH;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(PW, PH);
   const n = smooth(77, 18);
+  const fade = smooth(78, 13);
   const rr = rngf(79);
   for (let y = 0; y < PH; y++)
     for (let x = 0; x < PW; x++) {
       const dSpine = PW - 1 - x;
-      let k = (0.88 + 0.12 * n(x, y) + (rr() - 0.5) * 0.05) * (dSpine < 18 ? 0.6 + (0.4 * dSpine) / 18 : 1);
-      // o padrão: a cada 12 px um losango vazado, e um ponto no meio de cada vão
+      const k = (0.88 + 0.12 * n(x, y) + (rr() - 0.5) * 0.05) * (dSpine < 18 ? 0.6 + (0.4 * dSpine) / 18 : 1);
+      // o padrão: a cada 12 px um losango vazado, e um ponto no meio de cada vão; a impressão falha em manchas e pixel a pixel
       const gx = ((x % 12) + 12) % 12;
       const gy = ((y % 12) + 12) % 12;
       const dd = Math.abs(gx - 6) + Math.abs(gy - 6);
-      const gold = dd === 3 || (gx === 0 && gy === 0);
+      const ink = clamp01(fade(x, y) * 1.5 - 0.1) * (rr() < 0.12 ? 0.4 : 1);
+      const p = dd === 3 || (gx === 0 && gy === 0) ? ink : 0;
       const o = (y * PW + x) * 4;
-      if (gold) k *= 1;
-      img.data[o] = (gold ? 150 : 88) * k;
-      img.data[o + 1] = (gold ? 108 : 34) * k;
-      img.data[o + 2] = (gold ? 62 : 28) * k;
+      img.data[o] = (88 + (150 - 88) * p) * k;
+      img.data[o + 1] = (34 + (108 - 34) * p) * k;
+      img.data[o + 2] = (28 + (62 - 28) * p) * k;
       img.data[o + 3] = 255;
     }
-  ctx.putImageData(img, 0, 0);
-  // a dobra do couro por cima das beiradas da guarda
-  ctx.fillStyle = '#5a2216';
-  ctx.fillRect(0, 0, PW, 4);
-  ctx.fillRect(0, PH - 4, PW, 4);
-  ctx.fillRect(0, 0, 4, PH);
-  ctx.fillStyle = 'rgba(255,190,150,0.25)';
-  ctx.fillRect(4, 4, PW - 4, 1);
-  ctx.fillRect(4, 4, 1, PH - 8);
+  g.putImageData(img, 0, 0);
+  // a dobra do couro por cima das beiradas da guarda (com o couro esfolado na quina e a cola que escureceu a beirada do papel)
+  g.fillStyle = 'rgba(16,4,2,0.35)';
+  g.fillRect(4, 5, PW - 4, 2);
+  g.fillRect(4, PH - 6, PW - 4, 1);
+  g.fillRect(5, 4, 2, PH - 8);
+  g.fillStyle = '#5a2216';
+  g.fillRect(0, 0, PW, 4);
+  g.fillRect(0, PH - 4, PW, 4);
+  g.fillRect(0, 0, 4, PH);
+  g.fillStyle = 'rgba(142,90,58,0.45)';
+  for (const [x, y, w, h] of [[0, 0, 3, 2], [0, 0, 2, 3], [0, PH - 2, 3, 2], [0, PH - 3, 2, 3]]) g.fillRect(x, y, w, h);
+  g.fillStyle = 'rgba(255,190,150,0.25)';
+  g.fillRect(4, 4, PW - 4, 1);
+  g.fillRect(4, 4, 1, PH - 8);
+  endBase = c;
+  return c;
+}
+function endpaper(ctx: CanvasRenderingContext2D, label = true) {
+  ctx.drawImage(endpaperBase(), 0, 0);
   if (!label) return;
   // a etiqueta colada (papel claro, moldura dupla, levemente torta não: reta e limpa, para ler)
   // (CUADERNO e NOTEBOOK têm 8 letras: a etiqueta alarga 6 pixels e o passo das letras aperta 1)
@@ -670,6 +741,21 @@ function endpaper(ctx: CanvasRenderingContext2D, label = true) {
 
 // o papel de uma folha sem nada escrito (as folhas do meio de um maço virando de uma vez, book3d.ts)
 export const blankPaper = (side: 'L' | 'R') => paper(side, 0);
+// gera de antemão, UM pedaço por chamada, os papéis (cada folha com a sua marca de uso) e a guarda; o livro chama quando o navegador está à
+// toa, para a 1ª virada até cada folha não pagar o papel dela no meio da animação. Devolve se ainda falta algum
+export function warmPaper(): boolean {
+  for (const side of ['L', 'R'] as const)
+    for (let v = 0; v < 4; v++)
+      if (!papers[side + v]) {
+        paper(side, v);
+        return true;
+      }
+  if (!endBase) {
+    endpaperBase();
+    return true;
+  }
+  return false;
+}
 
 // a linha das folhas dela no índice, ANTES de o personagem ler o relato (ele ainda não sabe de quem é o caderno); depois, "Dela"
 export const HER_ROW_BEFORE = P.leaves;
@@ -827,8 +913,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
   if (s === 0) {
     {
       drawCentered(ctx, tx(P.index), PW / 2 + 4, 18, INK, 2);
-      ctx.fillStyle = INK2;
-      ctx.fillRect(x0 + 8, 40, CW - 16, 1);
+      rule(ctx, Math.round(x0 + CW / 2), 40, CW / 2 - 6);
       // [rótulo, contagem, folha, ícone]
       const rows: [string, string, number, number][] = [
         // (a NOTA, a 1ª folha depois do relato, só cai no cap. 5: até ser achada, não entra na contagem; o buraco dela fica à vista)
@@ -856,6 +941,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
       });
       ctx.fillStyle = INK2;
       ctx.fillRect(x0 + 8, 137, CW - 16, 1);
+      diamond(ctx, Math.round(x0 + CW / 2), 137, INK2);
       drawCentered(ctx, tx(P.putAway), x0 + CW / 2, 141, INK2);
       regions.push({ x: x0, y: 139, w: CW, h: 13, id: 'close' });
     }
@@ -926,10 +1012,12 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
     // as páginas DELA: o relato (as duas primeiras, para no meio da frase) e, depois, as folhas arrancadas (buracos até serem achadas)
     const k = (s - lay.herAt) * 2 + (side === 'L' ? 0 : 1);
     if (k < HER_RELATO.length) {
+      ruled(ctx, x0, 18, 13);
       lines(ctx, HER_RELATO[k].flatMap((p) => ['', ...wrap(tx(p), CH)]).slice(1), x0, 18, SEPIA, 13);
     } else if (k - HER_RELATO.length < HER_PAGES.length) {
       const pg = HER_PAGES[k - HER_RELATO.length];
       if ((d.pages ?? []).includes(pg.id)) {
+        ruled(ctx, x0, 18, 13);
         tape(ctx, side);
         lines(ctx, pg.body.flatMap((p) => ['', ...wrap(tx(p), CH)]).slice(1), x0, 18, SEPIA, 13);
       } else tornPage(ctx, side, k);
@@ -946,6 +1034,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
       const wrapped = all.flatMap((l, i) => (i < 2 ? wrap(l, CH) : [l]));
       const cap = Math.floor((PH - 46) / LINE);
       const part = wrapped.slice(side === 'L' ? 0 : cap, side === 'L' ? cap : cap * 2);
+      ruled(ctx, x0, 16, cap);
       part.forEach((l, i) => drawText(ctx, l, x0, 16 + i * LINE, side === 'L' && i === 0 ? INK : side === 'L' && i === 1 ? INK2 : INK));
     }
   } else {
@@ -955,17 +1044,11 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
     if (side === 'L') {
       heading(ctx, tx(P.NOTES), side);
       lines(ctx, all.length || editing ? all : wrap('...', CH), x0, 34, all.length || editing ? INK : INK2, 12);
-      for (let i = 0; i < 12; i++) {
-        ctx.fillStyle = 'rgba(122,80,48,0.28)';
-        ctx.fillRect(x0, 34 + i * LINE + 9, CW, 1);
-      }
+      ruled(ctx, x0, 34, 12);
       regions.push({ x: x0 - 2, y: 30, w: CW + 4, h: 124, id: 'edit:free' });
     } else {
       lines(ctx, all.slice(12), x0, 16, INK, 13);
-      for (let i = 0; i < 13; i++) {
-        ctx.fillStyle = 'rgba(122,80,48,0.28)';
-        ctx.fillRect(x0, 16 + i * LINE + 9, CW, 1);
-      }
+      ruled(ctx, x0, 16, 13);
       regions.push({ x: x0 - 2, y: 12, w: CW + 4, h: 140, id: 'edit:free' });
     }
   }
