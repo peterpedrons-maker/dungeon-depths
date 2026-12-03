@@ -77,6 +77,9 @@ s18).
 
 - **Um projeto no mesmo universo, depois do jogo (ideia do Pedro, 02/12):** uma história de antes do jogo sobre os Contáveis (um joguinho, um
   livro ou um diário). Só depois de «Sentença» terminado, para não entregar os segredos (a Casa ser um dado, a pergunta do Juiz).
+  Ideia de formato (Pedro, 03/12): um jogo de puzzle e aventura em **terceira pessoa, câmera isométrica**, personagem 3D e o mesmo pixel art;
+  um Contável como protagonista, **no auge da civilização**; os mesmos glifos e dados; talvez confrontos em que o dado usa frases em vez de armas.
+  Só depois de «Sentença» terminado.
 
 - **O mundo dos Contáveis** (02/12): conversado com o Pedro em `docs/mundo/MUNDO.md` (a base do universo antes da bíblia e dos livros). Daí
   saem, depois: os livros da Biblioteca (estilo Skyrim) e os murais do céu noturno na Biblioteca.
