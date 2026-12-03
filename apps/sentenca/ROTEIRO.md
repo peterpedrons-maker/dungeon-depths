@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 02/12.
+Última atualização: 03/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -75,8 +75,10 @@ jogando e os relatórios de erro do aparelho dele.
 - Apagar as linhas «TESTE» no Supabase do Pedro (quando ele quiser).
 - **Relatórios de erro automáticos (02/12, `DESIGN.md` §148):** feitos (erro, congelou, lento, placa caiu → Supabase; `?admin=1` aba Relatórios,
   «Copiar para o Claude»). **Falta o Pedro rodar uma vez `tools/supabase/relatorios.sql`** no SQL Editor (com o e-mail dele no lugar do marcador).
-- Quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a interrogação vira o IGUAL
-  (textos com o narrador, 3 idiomas). (A troca de face sem número nem nome e a página das faces: `DESIGN.md` §147.)
+- **Em curso: textos prontos (03/12), falta implementar.** Quando o jogador ganha o Peso (Tribunal), o dado diz «IGUAL» · «VOCÊ ABRIR LIVRO»
+  (a frase do Vestíbulo), o caderno pulsa como na folha nova e abre na página das faces, onde a interrogação virou o IGUAL; pensamento «Agora
+  são duas.» · «O símbolo que acendeu na parede.» (3 idiomas); ao fechar, «PLACA». Os passos e o caso de quem não abre: `DESIGN.md` §149
+  (a página das faces: §147).
 
 - **Um projeto no mesmo universo, depois do jogo (ideia do Pedro, 02/12):** uma história de antes do jogo sobre os Contáveis (um joguinho, um
   livro ou um diário). Só depois de «Sentença» terminado, para não entregar os segredos (a Casa ser um dado, a pergunta do Juiz).

@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124 | |
 | som e música | §60, §79, §86, §116 | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
@@ -5567,8 +5567,8 @@ só por dentro (código, teclas 1 a 6) e nos **pontinhos pintados no dado 3D** (
   (a anotação dele, a mesma pergunta «o que eu acho» do dicionário), sem nomear face nem efeito. Na mesma passada, o nome e a descrição guardados
   da face 1 em `src/faces.ts` (escondidos na tela desde este §) deixaram de ser «Ricochete / Quica nas paredes...» e passaram a «Eco · Repete.» /
   «Echo · Repeats.» / «Eco · Repite.», no estilo de «Queima.» e «Pesa.».
-- Pendente (`ROTEIRO.md`): quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a
-  interrogação vira o IGUAL (textos com o narrador, 3 idiomas).
+- Quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a interrogação vira o IGUAL:
+  **textos prontos (narrador, 03/12), a implementar: §149.**
 - **Som (sonoplasta, 01/12):** cada face ganhou a sua assinatura curta, por cima do toque de sempre do dado girando na mão (§86, `put2` e
   `bounce1`, que continuam), toda de gravação real e sincronizada com o brilho: **Fogo** (`face_fire.mp3`, 0,73 s) é o sopro da chama pegando
   (bastão de fogo, LEGIT Audio) com três estalos de lareira (AntumDeluge) em 0,10, 0,22 e 0,34 s, os instantes do fogo correndo pelo sulco;
@@ -5633,4 +5633,41 @@ e apagar, só o login do Pedro.
   de mentira (filtro, repetidos, o texto copiado, apagar). Como o Chromium daqui desenha na CPU (quadros de 100 ms e picos de segundos de verdade),
   o teste troca os desenhos WebGL por nada: mede o detector, não o desenho. Desempenho: `verify_desempenho` nas salas 1 a 4 igual ao de antes
   (dentro do ruído).
+
+## 149. O Peso chega e o dado pede o caderno: a página das faces (pedido do Pedro, 03/12; textos do narrador, a implementar)
+**Decisão (Pedro):** no fim do capítulo 1, logo depois de o dado voltar do altar do Tribunal com o Peso (§77), ele conversa um pouco e, **como no
+começo do jogo** (o Vestíbulo, `vestibulo.ts`: «VOCÊ ABRIR LIVRO» e o caderno pulsando), pede para abrir o caderno, que abre **na página das
+faces**, onde a interrogação da face 2 virou o IGUAL (§147). Só texto e ordem das falas; nenhum puzzle muda.
+- **O IGUAL já foi visto, sempre.** A face só mostra o glifo com a face liberada E a palavra vista (`story/faceglyph.ts`). As duas coisas
+  acontecem no mesmo instante, no brilho da cena (`scene.ts`, `once('glow')`: `progress.set('peso')`; `tribunal.ts`, fase `glow`:
+  `ctx.seen('igual')`), 5 s antes de o dado voltar à mão. Além disso, o IGUAL é ensinado e exigido desde a sala 9 (A Balança; `verify_vocabulario`
+  o põe em «exige» da Balança, da Lei Pequena, do Claustro, da Memória e do Tribunal) e está na lei da porta do Tribunal. O losango apagado
+  não aparece nesta cena (só num jogo de teste que pule o altar sem passar pelo `seen`).
+- **As falas do dado (glifos; todas do capítulo 1 e já vistas):**
+  1. «IGUAL» (`igual`, alegre): a que já existe.
+  2. «VOCÊ ABRIR LIVRO» (`voce abrir livro`, com o desenho `abrir`): **a mesma frase, com o mesmo desenho, do Vestíbulo**. O jogador a reconhece
+     pela forma; é o eco do começo. Nada de palavra nova.
+  3. «PLACA» (`placa`), olhando para a placa: a que já existe, **mudada de lugar**: vem depois do caderno (abaixo).
+  Força de pista sobre o Escrivão: zero (nada entra na tabela de `HISTORIA.md` E2).
+- **O pensamento, com o caderno aberto na página das faces** (não segura o jogo; o canal dos pensamentos do passeio, `thinkInBook`):
+  «Agora são duas.» · «O símbolo que acendeu na parede.» / «Now there are two.» · «The symbol that lit up on the wall.» / «Ahora son dos.» · «El
+  símbolo que se encendió en la pared.» A 1ª responde ao passeio do caderno («Só uma tem símbolo, por enquanto.», §147); a 2ª liga o glifo ao
+  IGUAL da lei que ele viu acender. Não diz o que a face faz nem nomeia o Peso.
+- **Os passos, para quem implementar:**
+  1. Fase `done` do altar (`tribunal.ts`): o dado volta na face 2 (o brilho do §147) e diz «IGUAL» (alegre) · «VOCÊ ABRIR LIVRO» (`pic:
+     'abrir'`) num só `dieTalk`, com o mesmo `delay: 0.4`. Sem `freeze` e sem `pin`: a cena do altar acabou de soltar o jogador.
+  2. Quando o balão termina, **o aviso da folha nova (§78), não o `ui.setBookCall`**: o `bookCall` é o da 1ª abertura (abre o passeio guiado,
+     escurece a tela e trava o olhar). O jeito: um campo novo no diário (por exemplo `newFace: 2`, guardado no save como o `newPage`) que faz o
+     botão do caderno pulsar em dourado (no PC, com a tecla J embaixo), igual ao da folha nova.
+  3. Ao abrir o caderno com o `newFace` marcado, ele abre **direto em `layout().facesAt`** (como o ramo do `newPage` em `book3d.ts`), apaga o
+     campo e, ~0,6 s depois de a página assentar, mostra o pensamento. **Esse ramo vem antes do da CÓPIA** (§101): o caderno aberto logo depois
+     de uma fala do dado abriria na cópia da fala. Se houver `newPage` e `newFace` juntos, a folha dela vence e o `newFace` continua pulsando.
+     (Opcional, do cenógrafo: na 1ª vez, o cartãozinho do IGUAL entra a tinta, por cima da interrogação.)
+  4. Ao fechar o caderno: «PLACA» e `dieLook(PLATE_AT, 4)`, e o `nudge` de antes (olha de novo a cada 25 s).
+  5. **Se o jogador não abrir:** o botão continua pulsando até ele abrir (passa de sala, de capítulo e de save), **sem repetir a fala** (no
+     Vestíbulo o dado repete a cada 8 s porque ali o passeio é obrigatório; aqui não). Para a porta nunca depender do caderno, se ele não abrir
+     em ~10 s o dado diz «PLACA» mesmo assim (uma vez só); se ele abrir o caderno depois, fechar não diz «PLACA» de novo.
+  6. Jogo carregado com o Peso já ganho (`skip()`, `toDone()`): nada disso (sem `newFace`).
+- **Para depois:** o mesmo campo (`newFace: n`) serve aos altares dos outros capítulos (o Eco no fim do capítulo 2); os pensamentos de cada um
+  ficam com o narrador na hora (o 1º seria «Agora são três.»).
 
