@@ -101,3 +101,7 @@ ffmpeg. As imagens `mockup_iso_v2_1..4.png` (deviceScaleFactor 2) estão aqui; a
 
 Arquivos: `main.js` (cena, roteiro, laço, pós-processo, céu), `npc.js` (os Contáveis), `audio.js` (o som), `tex.js` (texturas, glifos, escrita
 aos poucos, pele, estrelas), `rig.js` (o Escrivão).
+
+
+## Opinião do Pedro (03/12)
+Aprovado: "ficou muito bom". Os NPCs ficaram com formato estranho; quando voltarmos, fazer os Contáveis com o mesmo cuidado do Escrivão (modelo próprio, rig, roupa). Fica guardado até «Sentença» terminar.
