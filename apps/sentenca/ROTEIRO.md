@@ -62,6 +62,9 @@ s18).
    4 Troca, 5 Deslizar, 6 Atravessar; o Ricochete virou Eco) e **um comando só para conferir tudo: `npm run verificar`** (com `-- --tudo`,
    também o build, a colisão e a gema). O `DESIGN.md` fica como diário, sem reorganizar.
 
+**Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
+jogando e os relatórios de erro do aparelho dele.
+
 ## Ideias e pendências guardadas (não esquecer, não agora)
 - **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria e **difícil de achar** (achar que existe já é
   parte do puzzle); nem toda constelação precisa dar gema. O capítulo 1 fica como está (C1, C2, C3, C6 e a C-Bib); o capítulo 2 tem duas (C7 e
