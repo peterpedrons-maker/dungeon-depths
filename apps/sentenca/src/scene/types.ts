@@ -92,7 +92,9 @@ export interface Ctx {
   dieReact(kind: 'joy' | 'shake' | 'sad' | 'perk'): void; // o corpo do dado reage (sem som)
   aim(): { o: THREE.Vector3; d: THREE.Vector3 }; // o raio da mira (origem e direção, locais da sala): para o jogador APONTAR uma coisa
   // uma conversa do dado em várias frases, uma depois da outra (cada uma só começa quando a anterior terminou de ser ESCRITA e foi lida); devolve a duração total (ms)
-  dieTalk(lines: { glyphs: string[]; pic?: string; joy?: boolean }[], o?: { delay?: number; gap?: number }): number;
+  // `quiet`: é uma fala de ROTEIRO sem trava (o jogador segue no controle): o HUD fica quieto até ela acabar (sem mira, fantasma nem aviso;
+  // DESIGN.md §152). Com `freeze`/`pin` não precisa (a trava já limpa a tela); nos balões comuns, nunca
+  dieTalk(lines: { glyphs: string[]; pic?: string; joy?: boolean }[], o?: { delay?: number; gap?: number; quiet?: boolean }): number;
   paused(): boolean; // cena, conversa ou diário em andamento: cronômetros de puzzle devem esperar
   // a cena fica TRAVADA esperando o jogador agir: ele não anda nem olha em volta, mas pode interagir (E/AGIR) com o que está na frente
   pin(on: boolean): void;

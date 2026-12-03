@@ -53,6 +53,8 @@ export interface installDebugHooksCtx {
   readonly bounds: THREE.Box3[];
   readonly burn: null | { t: number; dur: number };
   readonly busy: () => boolean;
+  readonly hudQuiet: () => boolean;
+  readonly ghost: THREE.Object3D;
   readonly camera: THREE.PerspectiveCamera;
   readonly ceilingDust: (ri: number) => void;
   readonly chalk: Chalk;
@@ -294,6 +296,8 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       skyHoles: () => cx.rooms.flatMap((r, i) => (r.skyHoles ?? []).map(([hx, hz]) => { const [x, z] = cx.places[i].xz(hx, hz); return { n: r.name, x: +x.toFixed(2), z: +z.toFixed(2) }; })),
       flags: () => ({ ...progressStore.get().flags, stage: progress.stage() }),
       cine: () => ({ intro: cx.intro ? cx.intro.ph : null, burn: cx.burn ? +cx.burn.t.toFixed(2) : null, holds: cx.holds }),
+      // (testes, §152) o HUD quieto: a condição única, o fantasma do dado e o aviso de ação
+      hud: () => ({ quiet: cx.hudQuiet(), ghost: cx.ghost.visible, prompt: cx.promptLabel }),
       // (testes) a cena da gema: uma gema `id` 1,2 m à frente dos olhos; `first` = a cena inteira
       gem: (id: string, first = true) => {
         if (first) progressStore.set((st) => ({ ...st, flags: { ...st.flags, gema: undefined } }));

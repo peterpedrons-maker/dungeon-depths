@@ -180,6 +180,7 @@ export interface FrameCtx {
   readonly locked: () => boolean;
   lookedT: number;
   readonly lookLocked: () => boolean;
+  readonly hudQuiet: () => boolean;
   readonly MAX_SPEED: number;
   readonly mode: 'title' | 'play' | 'load';
   readonly move: (dt: number) => boolean;
@@ -318,7 +319,7 @@ export function createFrame(cx: FrameCtx) {
     bookCanvas, bookRenderer, bookScene, bootTick, brush, busy, camera, canvas, caption, captureThumb, chalk, chalkDust, chatTick, clamp, coarse,
     COARSE, computeTarget, connectorAt, connectors, curQ, DIE_IN_HAND, dieCam, dieGroup, dieHolder, dieP, dieScene, dieShadow, dieShadowMat, dieV,
     dieW, disTick, dripUpd, dustN, dynTick, endBurn, endSketch, EYE, fallQ, finishGo, gemFx, ghost, ghostMat, handWorld, idQ, introEase,
-    introSkippable, lcl, life, lifeQ, lifeTarget, lightScale, loadBackTick, locked, lookLocked, MAX_SPEED, move, moveVel, opts, paintAt,
+    introSkippable, lcl, life, lifeQ, lifeTarget, lightScale, loadBackTick, locked, lookLocked, hudQuiet, MAX_SPEED, move, moveVel, opts, paintAt,
     passageSkippable, passageTick, portals, pos, postCam, postMat, postScene, publishDieScreen, puffs, puffWarm, quizTick, R, readInscriptions,
     readyTick, recall, renderer, resetDie, restQ, roomAt, rooms, roomSkippable, rostoP, rt, rtHud, rtSnap, saveGame, scanFireAim, scanInteract, scene,
     setCulled, sfx, shapeLight, SK_IN1, SK_LIFE, SKETCH_SPIN, sketchP, SOAP_ROT, soapBase, soapGroup, soapHolder, solvedTick, spinSnap, startPassage,
@@ -826,12 +827,15 @@ export function createFrame(cx: FrameCtx) {
     sfx.tick(dt);
 
     // fantasma de onde o dado seria posicionado
+    // (§152) no momento de roteiro (`hudQuiet`) o fantasma some NA HORA, sem esperar o cache da mira (renovado a cada 0,05 s de tempo de jogo);
+    // antes ele só sumia com `busy`, e nas cenas que não paravam o jogador (o dado no centro, a passagem, a fala do Peso) ficava "rodando ao fundo"
+    const quiet = hudQuiet();
     aimTick -= dt;
     if (aimTick <= 0) {
       aimTick = 0.05;
-      aimCache = cx.dieState === 'hand' && cx.tool === 'die' && !busy() ? aimPoint() : null;
+      aimCache = cx.dieState === 'hand' && cx.tool === 'die' && !busy() && !quiet ? aimPoint() : null;
     }
-    const aim = cx.dieState === 'hand' && cx.tool === 'die' ? aimCache : null;
+    const aim = cx.dieState === 'hand' && cx.tool === 'die' && !quiet ? aimCache : null;
     // some quando o ponto está colado na câmera (o fantasma tamparia a tela toda)
     ghost.visible = !!aim && aim.p.distanceTo(camera.position) > 1.1 && !cx.devNoHud && cx.darkK < 0.3; // (no escuro, a marca some: não cobre a cal)
     if (aim) {
@@ -1068,7 +1072,7 @@ export function createFrame(cx: FrameCtx) {
       cineStats.bookDraws++;
     }
     {
-      const c = cx.mode !== 'play' || lookLocked(); // (tela inicial e de carregamento contam como cena: a mira só aparece com o jogo de fato começado)
+      const c = hudQuiet(); // (§152: a condição única do HUD quieto; a tela inicial e a de carregamento contam como cena: a mira só aparece com o jogo de fato começado)
       if (c !== cx.cineWas) {
         cx.cineWas = c;
         opts.onCine?.(c);

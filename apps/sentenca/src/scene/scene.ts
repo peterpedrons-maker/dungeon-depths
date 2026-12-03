@@ -136,7 +136,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get loadBackTick() { return loadBackTick; }, get loadT() { return loadT; }, set loadT(v) { loadT = v; }, get loadTarget() { return loadTarget; },
     get locked() { return locked; }, get lookAtWorld() { return lookAtWorld; }, get lookDir() { return lookDir; },
     get lookedPos() { return lookedPos; }, get lookedT() { return lookedT; }, set lookedT(v) { lookedT = v; },
-    get lookLocked() { return lookLocked; }, get lutFor() { return lutFor; }, get makeCtx() { return makeCtx; },
+    get lookLocked() { return lookLocked; }, get hudQuiet() { return hudQuiet; }, get quietUntil() { return quietUntil; }, set quietUntil(v) { quietUntil = v; },
+    get lutFor() { return lutFor; }, get makeCtx() { return makeCtx; },
     get MAX_SPEED() { return MAX_SPEED; }, get mode() { return mode; }, set mode(v) { mode = v; }, get move() { return move; },
     get moveVel() { return moveVel; }, get ndc0() { return ndc0; }, get nearSurfaces() { return nearSurfaces; }, get nrmW() { return nrmW; },
     get nW() { return nW; }, get onMilestone() { return onMilestone; }, get opts() { return opts; }, get outdoor() { return outdoor; },
@@ -882,6 +883,16 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let cineWas: boolean | null = null; // (null: avisa a interface já no 1º quadro)
   let skipWas: boolean | null = null;
   const busy = () => complete || ui.blocked() || book.isOut() || holds > 0 || intro !== null || burn !== null || gemFx.active() || altar !== null; // fim de jogo, conversa ou diário (inclusive o livro subindo/descendo): o jogador fica parado
+  // O HUD QUIETO (DESIGN.md §152, pedido do Pedro): a condição ÚNICA que limpa a tela nos momentos de roteiro. Com ela, somem a mira (`onCine`),
+  // o fantasma de onde o dado seria posicionado, o realce da mira de Fogo, a anotação e a tira de leitura e o aviso de ação. Vale para: as cenas
+  // que travam o olhar (`lookLocked`: abertura, cena travada, `freeze`/`pin`, o dado no centro, o caderno achado, a gema, o altar, a passagem), a
+  // conversa que segura o jogador (`block: true`), a pergunta do dado (desde o tremor), o caderno na mão e o passeio guiado, as faixas de cinema,
+  // a cena de sala que se pula (`ctx.cutscene`) e a fala de roteiro sem trava (`dieTalk` com `quiet`, até ela acabar: a do Peso no Tribunal, §149).
+  // NÃO vale para os balões comuns do dado, em que o jogador segue no controle. O aviso de ação continua na cena travada que espera uma ação
+  // (`pin`: «Pegar o dado», «Pegar o caderno»). Só leituras de estado: nada alocado por quadro.
+  let quietUntil = 0; // (relógio, ms) a fala de roteiro sem trava acaba aqui
+  const hudQuiet = () =>
+    mode !== 'play' || complete || lookLocked() || ui.blocked() || ui.bars() || book.isOut() || quizPh !== 'idle' || roomSkip !== null || (quietUntil > 0 && performance.now() < quietUntil);
 
   // ── marcos da história ──
   const onMilestone = (f: Flag) => {
@@ -1138,6 +1149,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     dieCine = 0;
     talkGlow = 0;
     talkUntil = 0;
+    quietUntil = 0;
     dialogue.clear();
     chatter.clear();
     // o que a abertura deixaria
@@ -1280,7 +1292,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       });
     }
     nearest = best;
-    const label: string | null = best ? tx((best as Interactable).label) : null;
+    // (§152) no momento de roteiro o aviso some; na cena travada que espera uma ação (`pin`) ele fica: é a ação que ela espera. O que a tecla faz
+    // não muda (só o que se vê)
+    const label: string | null = best && (pinned || !hudQuiet()) ? tx((best as Interactable).label) : null;
     if (label !== promptLabel) {
       promptLabel = label;
       opts.onPrompt?.(label);
@@ -1295,7 +1309,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const aimDL = new THREE.Vector3();
   const scanFireAim = () => {
     let on = false;
-    if (hasDie && tool === 'die' && dieState === 'hand' && face === 3 && !busy() && !lookLocked()) {
+    if (hasDie && tool === 'die' && dieState === 'hand' && face === 3 && !busy() && !hudQuiet()) {
       const r = rooms[curRoom];
       if (r.fireAim) {
         camera.getWorldDirection(lookDir);

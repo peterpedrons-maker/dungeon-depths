@@ -160,7 +160,10 @@ export default function App() {
   const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
   const captionTimer = useRef(0);
   const completeRef = useRef(false);
-  const [cine, setCine] = useState(true); // cena em curso (a mira some). Começa escondida: a cena avisa no 1º quadro se o jogo já começou
+  // o HUD QUIETO (DESIGN.md §152): momento de roteiro (cena, conversa que segura, pergunta do dado, caderno na mão, a fala do Peso...). A mira, a
+  // anotação, a tira de leitura e os botões do dado somem; o motor some com o fantasma e o aviso de ação (`hudQuiet` em scene.ts, a condição
+  // única). Começa escondida: a cena avisa no 1º quadro se o jogo já começou
+  const [cine, setCine] = useState(true);
   const [introSkip, setIntroSkip] = useState(false); // a abertura está em curso e dá para pular (DESIGN.md §92)
   const [skipKind, setSkipKind] = useState<'intro' | 'passage'>('intro');
   const [chCard, setChCard] = useState<{ n: number; kind: 'close' | 'open' } | null>(null); // o cartão de capítulo (DESIGN.md §122)
@@ -426,7 +429,7 @@ export default function App() {
         <i />
         <i />
       </div>
-      {/* (a mira some com o caderno na mão: ela ficava no meio do livro aberto, na dobra; DESIGN.md §150) */}
+      {/* (a mira some com o caderno na mão: ela ficava no meio do livro aberto, na dobra; DESIGN.md §150; e em todo momento de roteiro, `cine`, §152) */}
       {!inMenu && !cine && !uis.bars && !uis.bookCall && !uis.bookOut &&
         (fireAim && !speaking ? (
           <div className="crosshair fire on" aria-hidden="true">

@@ -25,6 +25,7 @@ export const ui = {
   setMenu: (m: 'title' | 'pause' | 'loading' | null) => uiStore.set((s) => (s.menu === m ? s : { ...s, menu: m })),
   diaryOpen: () => uiStore.get().diaryOpen,
   setDiary: (open: boolean) => uiStore.set((s) => (s.diaryOpen === open ? s : { ...s, diaryOpen: open })),
+  bars: () => uiStore.get().bars,
   setBars: (on: boolean) => uiStore.set((s) => (s.bars === on ? s : { ...s, bars: on })), // faixas de cinema (cenas)
   setBookOut: (out: boolean) => uiStore.set((s) => (s.bookOut === out ? s : { ...s, bookOut: out })),
   bookCall: () => uiStore.get().bookCall,

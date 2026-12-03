@@ -347,7 +347,8 @@ function altarExtra(api: FireExtraApi): FireExtra {
             // o dado comemora a face nova e pede o caderno, como no Vestíbulo (DESIGN.md §149); quando o balão termina, o botão do caderno pulsa
             // (a face nova no diário, como a folha nova do §78) e ele abre na página das faces. A PLACA vem depois do caderno.
             call = 'talk';
-            const ms = ctx.dieTalk([{ glyphs: ['igual'], joy: true }, { glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }], { delay: 0.4 });
+            // (§152) fala de roteiro sem trava: o HUD fica quieto (sem mira, fantasma nem aviso) até ela acabar, emendado na cena do altar
+            const ms = ctx.dieTalk([{ glyphs: ['igual'], joy: true }, { glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }], { delay: 0.4, quiet: true });
             window.setTimeout(() => {
               if (call !== 'talk') return;
               diary.setNewFace(2);

@@ -29,7 +29,7 @@ export interface SceneOptions {
   boot?: boolean; // (com `title`) a TELA DE CARREGAMENTO DA ABERTURA (DESIGN.md §105): a mesma do Novo jogo, por cima de tudo, até o jogo inteiro chegar
   onBooted?: () => void; // a tela de carregamento da abertura terminou (o dado saiu pulando): vêm o idioma, a editora e a tela inicial
   onPause?: () => void;
-  onCine?: (on: boolean) => void; // cena em curso: a interface esconde a mira // o mouse foi solto no meio do jogo (Esc no PC): abrir a pausa
+  onCine?: (on: boolean) => void; // momento de roteiro (o HUD quieto, `hudQuiet`, DESIGN.md §152): a interface esconde a mira // o mouse foi solto no meio do jogo (Esc no PC): abrir a pausa
   onIntroSkip?: (on: boolean, kind?: 'intro' | 'passage') => void; // a abertura (ou a passagem entre capítulos) está em curso e pode ser pulada (DESIGN.md §92, §122)
 }
 

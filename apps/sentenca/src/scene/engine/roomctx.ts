@@ -73,6 +73,7 @@ export interface RoomCtxCtx {
   readonly startBurn: (first: boolean) => void;
   readonly startScribeDrop: (done: () => void) => void;
   talkGlow: number;
+  quietUntil: number;
   readonly talkSeq: (lines: { glyphs: string[]; pic?: string; joy?: boolean; }[], o?: { delay?: number; gap?: number; }) => number;
   readonly thrownFace: number;
   readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
@@ -227,7 +228,11 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         cx.camera.getWorldDirection(aimD);
         return { o: pl.toLocal(cx.camera.position, aimO), d: pl.dirToLocal(aimD) };
       },
-      dieTalk: (lines, o) => cx.talkSeq(lines, o),
+      dieTalk: (lines, o) => {
+        const ms = cx.talkSeq(lines, o);
+        if (o?.quiet) cx.quietUntil = Math.max(cx.quietUntil, performance.now() + (o.delay ?? 0) * 1000 + ms); // (§152) o HUD quieto até a fala acabar
+        return ms;
+      },
       freeze: (on) => {
         cx.holds = Math.max(0, cx.holds + (on ? 1 : -1));
       },

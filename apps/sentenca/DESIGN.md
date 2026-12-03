@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124 | |
 | som e música | §60, §79, §86, §116 | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
@@ -5714,3 +5714,35 @@ no Vestíbulo e usado muito (§34), e ler como um objeto de couro e papel:
   vermelho-ouro em cima e embaixo. Agora uma calha de papel em V cobre só a folga entre os papéis (as páginas e os toques não mudam) e afunda
   na dobra escurecendo, uma sombra suave por cor de vértice, sem textura; na contracapa ela continua a guarda vinho, e no fim do caderno (a
   parte dura com as gemas) não aparece. O cabeceado virou um cordão fino de linha torcida no vinho escuro do couro, afundado na dobra.
+
+
+## 152. O HUD quieto nos momentos de roteiro: sem mira, sem fantasma do dado, sem aviso (pedido do Pedro, 03/12)
+**Pedido (Pedro):** nos momentos de ROTEIRO, em que o jogador fica segurado ou o dado fala por roteiro (pegar o dado e o caderno no começo, a
+conversa do dado depois do Peso no altar do Tribunal, §149, a cena da gema, a passagem, as cenas), a tela fica LIMPA: a mira e o FANTASMA do dado
+(a prévia de onde ele seria posicionado, que continuava "rodando ao fundo") somem enquanto o momento dura e voltam depois. É a regra das cenas
+do §47 («travar o olhar e esconder a mira») levada a tudo o que é roteiro, e a mesma do caderno na mão (§150).
+- **Uma condição só: `hudQuiet()`** (`scene.ts`, junto de `lookLocked` e `busy`). Vale quando: não se está jogando (tela inicial,
+  carregamento) ou o jogo acabou; as cenas que travam o olhar (`lookLocked`: a abertura, a cena travada do dado caído, `freeze`/`pin` das salas,
+  o dado no centro da tela, o caderno achado, a gema, o altar, o giro de câmera, a passagem); a conversa que segura o jogador (`block: true`);
+  o caderno fora da bolsa e o passeio guiado; a pergunta do dado, já desde o tremor na mão; as faixas de cinema; a cena de sala que se pula
+  (`ctx.cutscene`); e a FALA DE ROTEIRO SEM TRAVA: `ctx.dieTalk(..., { quiet: true })` deixa o HUD quieto até a fala acabar, sem segurar o
+  jogador. Hoje só a do Peso no Tribunal a usa («IGUAL» · «VOCÊ ABRIR LIVRO»): o §149 decidiu que ali o jogador já está solto (sem `freeze` nem
+  `pin`), então o HUD fica quieto sem mudar o controle, emendado na cena do altar, e volta quando o caderno começa a pulsar.
+- **O que ela esconde:** a mira (`onCine` → `cine` no `App.tsx`), a anotação da palavra sob a mira e a tira de leitura, os botões do dado no
+  celular, o fantasma do dado (`frame.ts`: some no mesmo quadro, sem esperar o cache da mira, que antes só respeitava `busy` e por isso
+  aparecia no dado no centro, na passagem e na fala do Peso), o realce da mira de Fogo e o aviso de ação (o texto «E · ...» e o botão AGIR).
+- **O que ela NÃO esconde:** os balões comuns do dado (murmúrios, os desenhos das palavras, os comentários, a alegria depois do caderno), em que
+  o jogador segue no controle; o dado queimando (a resposta de 0,3 a 1,5 s ao arremesso do próprio jogador: a mira piscaria a cada braseiro); e,
+  na cena travada que ESPERA uma ação (`pin`), o aviso dela («Pegar o dado», «Pegar o caderno»), porque é a ação que a cena pede (a mira some ali
+  desde o §47).
+- **Nada mudou de tempo nem de controle:** só o que se vê. O que a tecla E faz em cada momento é o mesmo de antes (o aviso some, a ação não).
+  A condição é só leitura de estado (sem alocar nada por quadro; o relógio só é lido enquanto há uma fala de roteiro marcada).
+- **Para depois:** a fala do altar dos próximos capítulos (o Eco no fim do capítulo 2) usa o mesmo `quiet: true`.
+- **Conferido no navegador (Playwright, PC 1280×720 e celular deitado com toque):** a mira (o elemento `.crosshair`), o fantasma
+  (`__mdd.hud()`, novo) e o aviso de ação amostrados a cada ~0,13 s durante e depois de cada momento: a abertura inteira até pegar o dado
+  («Trancada.», a cena do poço, o dado caído, a conversa no centro e «Pesa como se me conhecesse.»), pegar o caderno até o passeio guiado, a
+  cena do altar e a fala do Peso, a 1ª gema e a pergunta do dado. Depois: nenhuma amostra com mira, fantasma ou aviso durante (fora a folga de
+  um quadro no começo de cada trecho, o tempo de o React redesenhar), e os dois de volta depois, nos dois aparelhos, sem erro de página. Antes
+  da mudança (o mesmo teste no código anterior): a mira aparecia em «Trancada.» e nas conversas que seguram, mira e fantasma na fala do Peso
+  inteira e no tremor da pergunta. Fotos (fora do git): `docs/videos/hud_tribunal_fala_do_peso_{antes,depois}.png`,
+  `hud_porta_trancada_{antes,depois}.png`, `hud_pergunta_tremor_{antes,depois}.png`.
