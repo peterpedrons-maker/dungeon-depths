@@ -391,3 +391,166 @@ export function dieFace(n) {
   }
   return toTexture(c, null, false);
 }
+
+// ── ESCREVER AOS POUCOS (mockup v2): a mesma frase de phraseTexture, mas gravada ponto a ponto (cada fillRect de drawGlyph é um "toque" do
+// giz ou do cinzel, na ordem do traço: moldura, linhas, pontos). `reveal(n)` mostra os n primeiros toques; `at(n)` diz onde está a mão (px).
+export function writingTexture(lines, { cell = 20, gap = 6, pad = 6, mode = 'giz', seed = 3 } = {}) {
+  const gl = lines.map((ws) => ws.flatMap(glyphsOf));
+  const cols = Math.max(...gl.map((l) => l.length));
+  const W = pad * 2 + cols * cell + (cols - 1) * gap;
+  const H = pad * 2 + gl.length * cell + (gl.length - 1) * gap;
+  const ops = [];
+  const rec = { fillStyle: '', fillRect: (x, y, w, h) => ops.push([x, y, w, h]) };
+  const size = cell * 1.08;
+  const starts = [];
+  gl.forEach((line, li) => {
+    const lw = line.length * cell + (line.length - 1) * gap;
+    const x0 = (W - lw) / 2;
+    line.forEach((g, gi) => {
+      const cx = Math.round(x0 + gi * (cell + gap) + cell / 2);
+      const cy = Math.round(pad + li * (cell + gap) + cell / 2);
+      starts.push({ at: ops.length, cx, cy });
+      drawGlyph(rec, g, cx, cy, size, '#fff');
+    });
+  });
+  const { c, ctx } = canvas(W, H);
+  const under = canvas(W, H);
+  const over = canvas(W, H);
+  const r = rng(seed);
+  const t = toTexture(c, null, false);
+  let shown = 0;
+  let si = 0;
+  const drawOp = (k) => {
+    while (si < starts.length && starts[si].at <= k) {
+      const s = starts[si++];
+      if (mode === 'talhado') {
+        under.ctx.fillStyle = 'rgba(90,60,40,0.22)';
+        under.ctx.fillRect(s.cx - cell / 2, s.cy - cell / 2, cell, cell);
+      }
+    }
+    const [x, y, w, h] = ops[k];
+    if (mode === 'talhado') {
+      under.ctx.fillStyle = '#5a3a22';
+      under.ctx.fillRect(x, y, w + 2, h + 2);
+      under.ctx.fillStyle = '#7a4a20';
+      under.ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+      over.ctx.fillStyle = '#f8dc80';
+      over.ctx.fillRect(x, y, w, h);
+    } else {
+      for (let yy = y; yy < y + h; yy++)
+        for (let xx = x; xx < x + w; xx++) {
+          if (r() < 0.22) continue; // o giz falha
+          over.ctx.fillStyle = 'rgba(251,246,234,0.85)';
+          over.ctx.fillRect(xx, yy, 1, 1);
+          under.ctx.fillStyle = 'rgba(251,246,234,0.18)';
+          under.ctx.fillRect(xx + 1, yy + 1, 1, 1);
+        }
+      if (r() < 0.05) {
+        under.ctx.fillStyle = 'rgba(250,245,232,0.14)';
+        under.ctx.fillRect(x + Math.round((r() - 0.5) * 3), y + 2 + Math.floor(r() * 4), 1, 1 + Math.floor(r() * 2));
+      }
+    }
+  };
+  function reveal(n) {
+    n = Math.max(0, Math.min(ops.length, Math.floor(n)));
+    if (n < shown) {
+      // recomeça (uma parede lavada)
+      under.ctx.clearRect(0, 0, W, H);
+      over.ctx.clearRect(0, 0, W, H);
+      shown = 0;
+      si = 0;
+    }
+    if (n === shown) return false;
+    for (let k = shown; k < n; k++) drawOp(k);
+    shown = n;
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(under.c, 0, 0);
+    ctx.drawImage(over.c, 0, 0);
+    t.needsUpdate = true;
+    return true;
+  }
+  const at = (n) => {
+    const o = ops[Math.max(0, Math.min(ops.length - 1, Math.floor(n)))];
+    return [o[0] + o[2] / 2, o[1] + o[3] / 2];
+  };
+  return { tex: t, w: W, h: H, total: ops.length, reveal, at, glyphStarts: starts.map((s) => s.at) };
+}
+
+// ── A PELE DOS CONTÁVEIS (MUNDO.md §4, §12): os pontos fazem parte do corpo; a criança nasce lisa, os pontos vêm com a idade; o velho quase
+// coberto de número. Um padrão por pessoa (o nome dela), com pedaços herdados dos dois mais velhos (`inherit`). Devolve a cor e a máscara
+// (o emissivo: os pontos brilham um pouco, e mais na Noite das Constelações).
+export function skinTextures(w, h, density, seed, { skin = '#8c5a38', dot = '#f0d880', lines = 0, inherit = null } = {}) {
+  const r = rng(seed);
+  const col = canvas(w, h);
+  const msk = canvas(w, h);
+  const base = hex(skin);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const k = 0.94 + r() * 0.1;
+      col.ctx.fillStyle = `rgb(${base[0] * k},${base[1] * k},${base[2] * k})`;
+      col.ctx.fillRect(x, y, 1, 1);
+    }
+  msk.ctx.fillStyle = '#000';
+  msk.ctx.fillRect(0, 0, w, h);
+  // os pontos ficam numa grade (as casas ímpares), separados como os de um dado: a pele se conta
+  const cells = [];
+  for (let y = 1; y < h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) if (r() < density) cells.push([x, y]);
+  if (inherit) for (const [x, y] of inherit) if (x < w && y < h && !cells.some((c) => c[0] === x && c[1] === y)) cells.push([x, y]);
+  const put = (x, y, a = 1) => {
+    col.ctx.globalAlpha = a;
+    col.ctx.fillStyle = dot;
+    col.ctx.fillRect(x, y, 1, 1);
+    msk.ctx.globalAlpha = a;
+    msk.ctx.fillStyle = '#fff';
+    msk.ctx.fillRect(x, y, 1, 1);
+    col.ctx.globalAlpha = msk.ctx.globalAlpha = 1;
+  };
+  for (const [x, y] of cells) put(x, y);
+  // os mais velhos: dois pontos vizinhos se ligam por um risco (a pele vira escrita)
+  for (let i = 0; i < lines && cells.length > 1; i++) {
+    const [x0, y0] = cells[Math.floor(r() * cells.length)];
+    const [dx, dy] = [[2, 0], [0, 2], [-2, 0], [0, -2]][Math.floor(r() * 4)];
+    if (cells.some((c) => c[0] === x0 + dx && c[1] === y0 + dy)) put(x0 + dx / 2, y0 + dy / 2, 0.75);
+  }
+  return { map: toTexture(col.c, null, false), mask: toTexture(msk.c, null, false), cells };
+}
+
+// ── O CÉU: as constelações são glifos (MUNDO.md §8: a escrita veio das estrelas). Um mapa de estrelas com alguns glifos escondidos nele.
+export function starTexture(W, H, words, seed = 9) {
+  const { c, ctx } = canvas(W, H);
+  const r = rng(seed);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < W * H * 0.012; i++) {
+    const b = r();
+    ctx.fillStyle = b > 0.92 ? '#ffffff' : b > 0.6 ? '#aabcdc' : '#5a6e98';
+    ctx.fillRect(Math.floor(r() * W), Math.floor(r() * H), 1, 1);
+  }
+  // os glifos-constelação: só os pontos (estrelas fortes) e o anel; as linhas ficam por conta de quem lê
+  for (const { id, x, y, s } of words)
+    for (const g of glyphsOf(id)) {
+      const S = 34 * (s / 130);
+      const cell = (i) => [x + ((i % 3) - 1) * S, y + (Math.floor(i / 3) - 1) * S];
+      for (const i of g.p) {
+        const [px, py] = cell(i);
+        const X = Math.round(px), Y = Math.round(py);
+        ctx.fillStyle = 'rgba(255,240,200,0.45)';
+        ctx.fillRect(X - 1, Y, 4, 2);
+        ctx.fillRect(X, Y - 1, 2, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(X, Y, 2, 2);
+      }
+      for (const i of g.ring) {
+        const [px, py] = cell(i);
+        for (let a = 0; a < 6; a++) {
+          ctx.fillStyle = '#d8e4ff';
+          ctx.fillRect(Math.round(px + Math.cos(a) * 4), Math.round(py + Math.sin(a) * 4), 1, 1);
+        }
+      }
+    }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.generateMipmaps = false;
+  return t;
+}

@@ -148,7 +148,7 @@ function aimBone(bone, from, to) {
   bone.quaternion.copy(_q3.invert().multiply(_q2));
   bone.updateMatrixWorld(true);
 }
-function twoBoneIK(up, low, end, target, pole, w) {
+export function twoBoneIK(up, low, end, target, pole, w) {
   if (w <= 0.001) return;
   const keepU = up.quaternion.clone();
   const keepL = low.quaternion.clone();
