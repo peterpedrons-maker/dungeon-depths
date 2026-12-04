@@ -1,21 +1,50 @@
 import { SaveBadge } from './SaveDie';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SLOTS, occupied, readMeta, saveStore, saves, type SlotMeta } from '../story/save';
 import { ACTION_LABEL, DEFAULT_KEYS, config, configStore, keyName, type Action, type Config } from '../story/config';
 import { useStore } from '../story/store';
 import { T, tx, useLang, LANGS, type Lang } from '../i18n';
 import { roomTitle } from '../story/roomnames';
-import { PixelIcon } from './PixelIcon';
+import { PixelIcon, type IconName } from './PixelIcon';
 import { LOGO } from './logo';
-import { uiScaleStore } from './scale';
+import { kitPx, uiScaleStore } from './scale';
+import { useSlab, type SlabKind } from './uikit';
 import type React from 'react';
 import './menus.css';
 
 // AS TELAS DE MENU (INTERFACE.md §3): tela inicial, espaços de jogo, pausa, configurações e créditos.
-// Visual (DIRECAO_DE_ARTE.md §4.11 e INTERFACE.md §5): tudo em PEDRA (é o mundo): tábuas e plaquinhas talhadas, ouro só onde o olho deve ir,
-// a fonte em pixel do diário em todo texto, ícones desenhados à mão. Navega com mouse, toque ou teclado (setas, Enter, Esc).
+// Visual: o KIT DA INTERFACE (DESIGN.md §155, ui/uikit.ts). Pedra é o mundo: as tábuas, a estela da tela inicial e as teclas são pedra
+// pintada pixel a pixel, lascada e gasta; papel é o jogador: os espaços de jogo são folhas do caderno. As opções são PALAVRAS TALHADAS em
+// marfim, com um sulco embaixo: a escolhida acende como uma frase do jogo, o fogo correndo pelo sulco a partir de uma brasa que pula de
+// opção em opção. A fonte em pixel do diário em todo texto, ícones desenhados à mão. Navega com mouse, toque ou teclado (setas, Enter, Esc).
 
-export type UiSound = (name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write', v?: number) => void;
+export type UiSound = (name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write' | 'uiflip', v?: number) => void;
+
+// junta um ref de objeto (a navegação) e o ref de pintura do kit
+function useMerged<T>(...refs: (React.RefObject<T | null> | ((el: T | null) => void) | undefined)[]) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useCallback((el: T | null) => refs.forEach((r) => (typeof r === 'function' ? r(el) : r ? (r.current = el) : null)), refs);
+}
+
+// ── a BRASA que marca a opção: um carvão aceso que pula para o começo do sulco da opção escolhida (só nas listas de palavras talhadas) ──
+function moveEmber(root: HTMLElement, el: HTMLElement) {
+  const g = el.querySelector<HTMLElement>('.groove');
+  if (!el.classList.contains('rune') || !g) return;
+  let em = root.querySelector<HTMLElement>(':scope > .mnu-ember');
+  if (!em) {
+    em = document.createElement('i');
+    em.className = 'mnu-ember';
+    em.setAttribute('aria-hidden', 'true');
+    root.appendChild(em);
+  }
+  const kp = kitPx();
+  const rr = root.getBoundingClientRect();
+  const gr = g.getBoundingClientRect();
+  const x = Math.round((gr.left - rr.left - 4 * kp) / kp) * kp;
+  const y = Math.round((gr.top - rr.top - kp) / kp) * kp;
+  em.style.transform = `translate(${x}px, ${y}px)`;
+  em.classList.add('on');
+}
 
 // ── navegação pelo teclado: setas andam entre os itens da tela de cima; Esc volta ──
 function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement | null>, onBack: (() => void) | null, snd: UiSound) {
@@ -49,10 +78,18 @@ function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement | null>,
       snd('uiblip', 0.4);
     };
     window.addEventListener('keydown', kd);
+    // a brasa vai para a opção que ganha o foco (teclado, mouse por cima ou toque)
+    const r0 = root.current;
+    const fi = (e: FocusEvent) => r0 && e.target instanceof HTMLElement && moveEmber(r0, e.target);
+    r0?.addEventListener('focusin', fi);
     // o 1º item já vem escolhido (teclado e controle)
     const first = root.current?.querySelector<HTMLElement>('[data-nav]:not(:disabled)');
     if (first && !root.current?.contains(document.activeElement)) first.focus({ preventScroll: true });
-    return () => window.removeEventListener('keydown', kd);
+    else if (r0 && document.activeElement instanceof HTMLElement && r0.contains(document.activeElement)) moveEmber(r0, document.activeElement);
+    return () => {
+      window.removeEventListener('keydown', kd);
+      r0?.removeEventListener('focusin', fi);
+    };
   }, [active, root, snd]);
 }
 
@@ -83,10 +120,20 @@ function useScrollCue(board: React.RefObject<HTMLElement | null>) {
   }, [board]);
 }
 
-// plaquinha de pedra (botão)
-function Plaque({ children, onClick, disabled, tone, small, snd, onFocus }: { children: ReactNode; onClick: () => void; disabled?: boolean; tone?: 'gold' | 'danger' | 'plain'; small?: boolean; snd: UiSound; onFocus?: (el: HTMLElement) => void }) {
+// o texto de uma peça com o SULCO embaixo (o fogo corre nele quando a peça é a escolhida)
+const Grooved = ({ children }: { children: ReactNode }) => (
+  <span className="gt">
+    {children}
+    <i className="groove" aria-hidden="true" />
+  </span>
+);
+
+// TECLA de pedra (botão). `k` = o nome da pedra (a semente das lascas: a mesma tecla é sempre a mesma pedra)
+function Plaque({ children, onClick, disabled, tone, small, snd, onFocus, k }: { children: ReactNode; onClick: () => void; disabled?: boolean; tone?: 'gold' | 'danger' | 'plain'; small?: boolean; snd: UiSound; onFocus?: (el: HTMLElement) => void; k?: string }) {
+  const paint = useSlab<HTMLButtonElement>('key', k ?? (typeof children === 'string' ? children : 'tecla'));
   return (
     <button
+      ref={paint}
       data-nav
       onFocus={(e) => onFocus?.(e.currentTarget)}
       className={`plq${tone ? ` plq-${tone}` : ''}${small ? ' plq-s' : ''}`}
@@ -99,9 +146,52 @@ function Plaque({ children, onClick, disabled, tone, small, snd, onFocus }: { ch
         onClick();
       }}
     >
-      {children}
+      <Grooved>{children}</Grooved>
     </button>
   );
+}
+
+// PALAVRA TALHADA (as opções da estela da tela inicial, da pausa e do idioma): sem caixa, a palavra em marfim no sulco da pedra
+function Rune({ children, onClick, disabled, tone, snd, onFocus }: { children: ReactNode; onClick: () => void; disabled?: boolean; tone?: 'gold'; snd: UiSound; onFocus?: (el: HTMLElement) => void }) {
+  return (
+    <button
+      data-nav
+      className={`rune${tone ? ` rune-${tone}` : ''}`}
+      disabled={disabled}
+      onFocus={(e) => onFocus?.(e.currentTarget)}
+      onMouseEnter={(e) => {
+        if (!disabled) e.currentTarget.focus({ preventScroll: true });
+      }}
+      onClick={() => {
+        snd('uiblip', 0.8);
+        onClick();
+      }}
+    >
+      <Grooved>{children}</Grooved>
+    </button>
+  );
+}
+
+// o TÍTULO de uma tábua: o ícone, o nome em ouro velho e o fio talhado com a brasa no meio
+function Heading({ icon, children, name }: { icon?: IconName; children?: ReactNode; name: string }) {
+  const rule = useSlab<HTMLElement>('rule', name);
+  useStore(uiScaleStore);
+  const kp = kitPx();
+  return (
+    <h2 className="kit-h">
+      <span className="kit-h-t">
+        {icon && <PixelIcon name={icon} size={24 * kp} />}
+        {children}
+      </span>
+      <i ref={rule} className="kit-rule" aria-hidden="true" />
+    </h2>
+  );
+}
+
+// a TÁBUA de pedra pintada (a mesma pedra sempre: `name` é a semente)
+function useBoard<T extends HTMLElement>(kind: SlabKind, name: string, nav?: React.RefObject<T | null>) {
+  const paint = useSlab<T>(kind, name);
+  return useMerged<T>(nav, paint);
 }
 
 // ── o LOGO «SENTENÇA» em pixel, em pedra talhada (INTERFACE.md §7; a grade vem de tools/build_logo.py) ──
@@ -288,21 +378,22 @@ const M = {
   cFontTxt: T('a letra do caderno, desenhada pixel a pixel para o jogo', 'the notebook\'s lettering, drawn pixel by pixel for the game', 'la letra del cuaderno, dibujada píxel a píxel para el juego'),
 };
 
-// ── tábua de confirmação ──
+// ── tábua de confirmação: uma pedra pequena; o "sim" que apaga acende em brasa, não em ouro ──
 function Confirm({ text, sub, yes, no = tx(M.cancel), onYes, onNo, snd }: { text: string; sub?: string; yes: string; no?: string; onYes: () => void; onNo: () => void; snd: UiSound }) {
   useLang();
   const ref = useRef<HTMLDivElement>(null);
+  const board = useBoard('board', 'confirmar', ref);
   useMenuKeys(true, ref, onNo, snd);
   return (
     <div className="mnu-veil top">
-      <div ref={ref} className="board board-s">
+      <div ref={board} className="board board-s board-q-b">
         <p className="board-q">{text}</p>
         {sub && <p className="board-sub">{sub}</p>}
         <div className="row-btns">
-          <Plaque onClick={onNo} snd={snd}>
+          <Plaque onClick={onNo} snd={snd} k="nao">
             {no}
           </Plaque>
-          <Plaque onClick={onYes} tone="danger" snd={snd}>
+          <Plaque onClick={onYes} tone="danger" snd={snd} k="sim">
             {yes}
           </Plaque>
         </div>
@@ -324,66 +415,78 @@ const fmtDate = (ms: number) => {
 };
 const roomLabel = (m: SlotMeta | null) => (m ? roomTitle(m.roomName).replace(/\s*·\s*/, ' - ') : tx(M.start));
 
+// cada espaço é uma FOLHA do caderno (papel = o que é do jogador): a miniatura colada com dois pedaços de fita, o nome do espaço escrito à
+// tinta (o último usado em vermelho, a rubrica do caderno) e, embaixo da folha, na pedra, as teclas
+function SlotLeaf({ s, purpose, onPlay, onAsk, onNew, snd }: { s: number; purpose: 'load' | 'new'; onPlay: (slot: number) => void; onAsk: (a: { slot: number; step: 'new' | 'erase1' }) => void; onNew: (slot: number) => void; snd: UiSound }) {
+  const leaf = useSlab<HTMLDivElement>('paper', `espaco${s}`);
+  const occ = occupied(s);
+  const m = readMeta(s);
+  const last = s === saves.active() && occ;
+  return (
+    <div className={`slot-col${occ ? '' : ' empty'}${last ? ' last' : ''}`}>
+      <div ref={leaf} className="slot">
+        <div className="slot-thumb">{m?.thumb ? <img src={m.thumb} alt="" /> : <span>{occ ? '' : tx(M.empty)}</span>}</div>
+        <b>
+          {tx(M.slot)} {s}
+        </b>
+        {occ ? (
+          <ul>
+            <li>{roomLabel(m)}</li>
+            <li>
+              {tx(M.chapter)} {m?.chapter ?? 1} - {fmtTime(m?.time ?? 0)}
+            </li>
+            <li className="gems">
+              <PixelIcon name="gema" size={16} /> {m?.gems ?? 0} {m?.gems === 1 ? tx(M.gem) : tx(M.gems)}
+            </li>
+            <li className="dim">{m ? fmtDate(m.at) : ''}</li>
+          </ul>
+        ) : (
+          <ul>
+            <li className="dim">{tx(M.noGame)}</li>
+          </ul>
+        )}
+      </div>
+      <div className="slot-btns">
+        {purpose === 'load' ? (
+          <>
+            <Plaque small tone="gold" disabled={!occ} onClick={() => onPlay(s)} snd={snd} k={`carregar${s}`}>
+              {tx(M.load)}
+            </Plaque>
+            <Plaque small tone="plain" disabled={!occ} onClick={() => onAsk({ slot: s, step: 'erase1' })} snd={snd} k={`del${s}`}>
+              {tx(M.erase)}
+            </Plaque>
+          </>
+        ) : (
+          <Plaque small tone="gold" onClick={() => (occ ? onAsk({ slot: s, step: 'new' }) : onNew(s))} snd={snd} k={`usar${s}`}>
+            {occ ? tx(M.useThis) : tx(M.startHere)}
+          </Plaque>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Slots({ purpose, onBack, onPlay, onNew, snd }: { purpose: 'load' | 'new'; onBack: () => void; onPlay: (slot: number) => void; onNew: (slot: number) => void; snd: UiSound }) {
   useLang();
   const ref = useRef<HTMLDivElement>(null);
+  const board = useBoard('board', 'espacos', ref);
   const [, force] = useState(0);
   const [ask, setAsk] = useState<{ slot: number; step: 'new' | 'erase1' | 'erase2' } | null>(null);
   useMenuKeys(!ask, ref, onBack, snd);
   useScrollCue(ref);
+  useEffect(() => snd('uiflip'), [snd]); // as folhas saem do caderno
   const slots = Array.from({ length: SLOTS }, (_, i) => i + 1);
   return (
     <div className="mnu-veil">
-      <div ref={ref} className="board board-w">
-        <h2>{purpose === 'new' ? tx(M.newPick) : tx(M.load)}</h2>
+      <div ref={board} className="board board-w">
+        <Heading name="espacos">{purpose === 'new' ? tx(M.newPick) : tx(M.load)}</Heading>
         <div className="slots">
-          {slots.map((s) => {
-            const occ = occupied(s);
-            const m = readMeta(s);
-            return (
-              <div key={s} className={`slot${occ ? '' : ' empty'}${s === saves.active() && occ ? ' last' : ''}`}>
-                <div className="slot-thumb">{m?.thumb ? <img src={m.thumb} alt="" /> : <span>{occ ? '' : tx(M.empty)}</span>}</div>
-                <b>
-                  {tx(M.slot)} {s}
-                </b>
-                {occ ? (
-                  <ul>
-                    <li>{roomLabel(m)}</li>
-                    <li>
-                      {tx(M.chapter)} {m?.chapter ?? 1} - {fmtTime(m?.time ?? 0)}
-                    </li>
-                    <li className="gems">
-                      <PixelIcon name="gema" size={16} /> {m?.gems ?? 0} {m?.gems === 1 ? tx(M.gem) : tx(M.gems)}
-                    </li>
-                    <li className="dim">{m ? fmtDate(m.at) : ''}</li>
-                  </ul>
-                ) : (
-                  <ul>
-                    <li className="dim">{tx(M.noGame)}</li>
-                  </ul>
-                )}
-                <div className="slot-btns">
-                  {purpose === 'load' ? (
-                    <>
-                      <Plaque small tone="gold" disabled={!occ} onClick={() => onPlay(s)} snd={snd}>
-                        {tx(M.load)}
-                      </Plaque>
-                      <Plaque small tone="plain" disabled={!occ} onClick={() => setAsk({ slot: s, step: 'erase1' })} snd={snd}>
-                        {tx(M.erase)}
-                      </Plaque>
-                    </>
-                  ) : (
-                    <Plaque small tone="gold" onClick={() => (occ ? setAsk({ slot: s, step: 'new' }) : onNew(s))} snd={snd}>
-                      {occ ? tx(M.useThis) : tx(M.startHere)}
-                    </Plaque>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {slots.map((s) => (
+            <SlotLeaf key={s} s={s} purpose={purpose} onPlay={onPlay} onAsk={setAsk} onNew={onNew} snd={snd} />
+          ))}
         </div>
         <div className="row-btns">
-          <Plaque onClick={onBack} snd={snd}>
+          <Plaque onClick={onBack} snd={snd} k="voltar">
             {tx(M.back)}
           </Plaque>
         </div>
@@ -411,6 +514,8 @@ function Slots({ purpose, onBack, onPlay, onNew, snd }: { purpose: 'load' | 'new
 }
 
 // ── configurações ──
+// AJUSTE: um sulco na pedra com o fogo correndo até o PESO (o peso de pedra dos pratos do capítulo 2), que se arrasta com o dedo ou o mouse;
+// nas pontas, duas teclas pequenas (menos e mais)
 function Adjust({ label, value, min, max, step = 1, fmt, onChange, snd }: { label: string; value: number; min: number; max: number; step?: number; fmt?: (v: number) => string; onChange: (v: number) => void; snd: UiSound }) {
   const set = (v: number) => {
     const c = Math.min(max, Math.max(min, Math.round(v / step) * step));
@@ -421,6 +526,14 @@ function Adjust({ label, value, min, max, step = 1, fmt, onChange, snd }: { labe
   };
   const n = Math.round((max - min) / step);
   const k = Math.round((value - min) / step);
+  const dragging = useRef(false);
+  const fromX = (el: HTMLElement, clientX: number) => {
+    const r = el.getBoundingClientRect();
+    const t = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    set(min + Math.round(t * n) * step);
+  };
+  const lessK = useSlab<HTMLButtonElement>('key', 'menos');
+  const moreK = useSlab<HTMLButtonElement>('key', 'mais');
   return (
     <div className="opt">
       <span className="opt-l">{label}</span>
@@ -432,6 +545,8 @@ function Adjust({ label, value, min, max, step = 1, fmt, onChange, snd }: { labe
         role="slider"
         aria-label={label}
         aria-valuenow={value}
+        aria-valuemin={min}
+        aria-valuemax={max}
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft') {
             e.preventDefault();
@@ -442,16 +557,35 @@ function Adjust({ label, value, min, max, step = 1, fmt, onChange, snd }: { labe
           }
         }}
       >
-        <button tabIndex={-1} className="adj-b l" aria-label={tx(M.less)} onClick={() => set(value - step)} />
-        <span className="adj-bar">
-          {Array.from({ length: Math.min(n, 20) + 1 }, (_, i) => (
-            <i key={i} className={i <= (k * Math.min(n, 20)) / n ? 'on' : ''} />
-          ))}
+        <button ref={lessK} tabIndex={-1} className="adj-b l" aria-label={tx(M.less)} onClick={() => set(value - step)} />
+        <span
+          className="adj-track"
+          style={{ '--t': n ? k / n : 0, '--n': Math.min(n, 20) } as React.CSSProperties}
+          onPointerDown={(e) => {
+            dragging.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            fromX(e.currentTarget, e.clientX);
+          }}
+          onPointerMove={(e) => dragging.current && fromX(e.currentTarget, e.clientX)}
+          onPointerUp={() => (dragging.current = false)}
+          onPointerCancel={() => (dragging.current = false)}
+        >
+          <i className="adj-fire" />
+          <i className="adj-w" />
         </span>
-        <button tabIndex={-1} className="adj-b r" aria-label={tx(M.more)} onClick={() => set(value + step)} />
+        <button ref={moreK} tabIndex={-1} className="adj-b r" aria-label={tx(M.more)} onClick={() => set(value + step)} />
         <span className="adj-v">{fmt ? fmt(value) : value}</span>
       </div>
     </div>
+  );
+}
+// uma escolha do sulco: a escolhida é a tecla de pedra que sobe, com o sulco aceso
+function Chip({ on, off, label, onPick }: { on: boolean; off?: boolean; label: string; onPick: () => void }) {
+  const paint = useSlab<HTMLButtonElement>('key', `chip-${label}`);
+  return (
+    <button ref={paint} data-nav disabled={off} className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={onPick}>
+      <Grooved>{label}</Grooved>
+    </button>
   );
 }
 function Choice<T extends string | number | boolean>({ label, value, options, onChange, snd }: { label: string; value: T; options: { v: T; label: string; off?: boolean }[]; onChange: (v: T) => void; snd: UiSound }) {
@@ -460,18 +594,16 @@ function Choice<T extends string | number | boolean>({ label, value, options, on
       <span className="opt-l">{label}</span>
       <div className="choice">
         {options.map((o) => (
-          <button
+          <Chip
             key={String(o.v)}
-            data-nav
-            disabled={o.off}
-            className={`chip${o.v === value ? ' on' : ''}`}
-            onClick={() => {
+            on={o.v === value}
+            off={o.off}
+            label={o.label}
+            onPick={() => {
               snd('uiblip', 0.6);
               onChange(o.v);
             }}
-          >
-            {o.label}
-          </button>
+          />
         ))}
       </div>
     </div>
@@ -491,8 +623,29 @@ const TABS: [Tab, typeof M.tAudio, 'audio' | 'imagem' | 'controles' | 'acess' | 
   ['idioma', M.tLang, 'idioma'],
 ];
 
+// a ABA: uma tecla de pedra com o ícone; a escolhida fica acesa e afundada na laje
+function TabKey({ on, label, icon, onPick }: { on: boolean; label: string; icon: IconName; onPick: () => void }) {
+  const paint = useSlab<HTMLButtonElement>('key', `aba-${icon}`);
+  return (
+    <button ref={paint} data-nav role="tab" aria-selected={on} aria-label={label} title={label} className={`tab${on ? ' on' : ''}`} onClick={onPick}>
+      <PixelIcon name={icon} size={24} />
+      <Grooved>{label}</Grooved>
+    </button>
+  );
+}
+function KeyCap({ wait, label, onPick }: { wait: boolean; label: string; onPick: () => void }) {
+  const paint = useSlab<HTMLButtonElement>('key', 'tecla-remap');
+  return (
+    <button ref={paint} data-nav className={`keycap${wait ? ' wait' : ''}`} onClick={onPick}>
+      {label}
+    </button>
+  );
+}
+
 function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
   const ref = useRef<HTMLDivElement>(null);
+  const board = useBoard('board', 'configuracoes', ref);
+  const laje = useSlab<HTMLDivElement>('recess', 'laje');
   const c = useStore(configStore);
   const [tab, setTab] = useState<Tab>('audio');
   const [wait, setWait] = useState<Action | null>(null); // remapeando: esperando a tecla
@@ -533,29 +686,25 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
   };
   return (
     <div className="mnu-veil">
-      <div ref={ref} className="board board-w settings">
-        <h2>
-          <PixelIcon name="config" size={48} /> {tx(M.settings)}
-        </h2>
+      <div ref={board} className="board board-w settings">
+        <Heading name="configuracoes" icon="config">
+          {tx(M.settings)}
+        </Heading>
         <div className="tabs" role="tablist">
           {TABS.map(([t, label, ico]) => (
-            <button
+            <TabKey
               key={t}
-              data-nav
-              role="tab"
-              aria-selected={tab === t}
-              className={`tab${tab === t ? ' on' : ''}`}
-              onClick={() => {
+              on={tab === t}
+              label={tx(label)}
+              icon={ico}
+              onPick={() => {
                 snd('uiblip', 0.6);
                 setTab(t);
               }}
-            >
-              <PixelIcon name={ico} size={24} />
-              {tx(label)}
-            </button>
+            />
           ))}
         </div>
-        <div className="opts-wrap">
+        <div ref={laje} className="opts-wrap">
           <div className="opts">
             {tab === 'audio' && (
               <>
@@ -639,20 +788,18 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                     {(Object.keys(DEFAULT_KEYS) as Action[]).map((a) => (
                       <div key={a} className="opt">
                         <span className="opt-l">{tx(ACTION_LABEL[a])}</span>
-                        <button
-                          data-nav
-                          className={`keycap${wait === a ? ' wait' : ''}`}
-                          onClick={() => {
+                        <KeyCap
+                          wait={wait === a}
+                          label={wait === a ? tx(M.pressKey) : keyName(c.keys[a])}
+                          onPick={() => {
                             snd('uiblip', 0.6);
                             setWait(a);
                           }}
-                        >
-                          {wait === a ? tx(M.pressKey) : keyName(c.keys[a])}
-                        </button>
+                        />
                       </div>
                     ))}
                     <div className="row-btns left">
-                      <Plaque small onClick={() => config.resetKeys()} snd={snd}>
+                      <Plaque small onClick={() => config.resetKeys()} snd={snd} k="teclas-padrao">
                         {tx(M.resetKeys)}
                       </Plaque>
                     </div>
@@ -703,7 +850,7 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
           </div>
         </div>
         <div className="row-btns">
-          <Plaque onClick={onBack} snd={snd}>
+          <Plaque onClick={onBack} snd={snd} k="voltar">
             {tx(M.back)}
           </Plaque>
         </div>
@@ -716,6 +863,7 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
 export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSound; roll?: boolean }) {
   useLang();
   const ref = useRef<HTMLDivElement>(null);
+  const board = useBoard('board', 'creditos', ref);
   useMenuKeys(true, ref, onBack, snd);
   useScrollCue(ref);
   if (roll)
@@ -748,15 +896,15 @@ export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSoun
             <p>{tx(M.cFontTxt)}</p>
           </div>
         </div>
-        <Plaque onClick={onBack} snd={snd}>
+        <Plaque onClick={onBack} snd={snd} k="voltar">
           {tx(M.back)}
         </Plaque>
       </div>
     );
   return (
     <div className="mnu-veil top">
-      <div ref={ref} className="board board-w credits-b">
-        <h2>{tx(M.credits)}</h2>
+      <div ref={board} className="board board-w credits-b">
+        <Heading name="creditos">{tx(M.credits)}</Heading>
         <div className="credits-t">
           <p>
             <b>{tx(M.cInst)}</b>: {tx(M.cInstSrc)}: {tx(M.cInstList)}.
@@ -773,7 +921,7 @@ export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSoun
           </p>
         </div>
         <div className="row-btns">
-          <Plaque onClick={onBack} snd={snd}>
+          <Plaque onClick={onBack} snd={snd} k="voltar">
             {tx(M.back)}
           </Plaque>
         </div>
@@ -833,32 +981,36 @@ export function TitleScreen({ api, snd }: { api: TitleApi; snd: UiSound }) {
     api.mood(mood);
   };
   const anySaved = Array.from({ length: SLOTS }, (_, i) => occupied(i + 1)).some(Boolean);
+  // a ESTELA: uma laje de pedra em pé no poço, com as opções talhadas nela; pega a luz que desce do alto
+  const stele = useSlab<HTMLDivElement>('stele', 'estela');
   return (
     <div className={`title-scr${leaving ? ' leaving' : ''}${sub === 'credits' ? ' rolling' : ''}`}>
       {/* o título grande, centralizado no alto (não em cima dos botões) */}
       <div className="title-logo" style={sub !== 'main' ? { visibility: 'hidden' } : undefined}>
         <Logo big />
       </div>
-      <div ref={ref} className="title-col" style={sub !== 'main' ? { visibility: 'hidden' } : undefined} onMouseLeave={() => api.mood(null)}>
-        <div className="title-list">
-          {cont !== null && (
-            <Plaque tone="gold" onClick={() => go(cont)} snd={snd} onFocus={focusLook(null)}>
-              {tx(M.cont)}
-            </Plaque>
-          )}
-          <Plaque onClick={() => setSub('new')} snd={snd} onFocus={focusLook('new')}>
-            {tx(M.newGame)}
-          </Plaque>
-          <Plaque disabled={!anySaved} onClick={() => setSub('load')} snd={snd} onFocus={focusLook(null)}>
-            {tx(M.load)}
-          </Plaque>
-          <Plaque onClick={() => setSub('settings')} snd={snd} onFocus={focusLook(null)}>
-            {tx(M.settings)}
-          </Plaque>
-          <Plaque onClick={() => setSub('credits')} snd={snd} onFocus={focusLook(null)}>
-            {tx(M.credits)}
-          </Plaque>
-          {/* Sair: só nas versões instaladas pelas lojas (na web, fecha-se a aba); com o cursor nele, o dado fica abatido (api.mood('quit')) */}
+      <div className="title-col" style={sub !== 'main' ? { visibility: 'hidden' } : undefined} onMouseLeave={() => api.mood(null)}>
+        <div ref={useMerged(ref, stele)} className="title-stele">
+          <div className="title-list">
+            {cont !== null && (
+              <Rune tone="gold" onClick={() => go(cont)} snd={snd} onFocus={focusLook(null)}>
+                {tx(M.cont)}
+              </Rune>
+            )}
+            <Rune onClick={() => setSub('new')} snd={snd} onFocus={focusLook('new')}>
+              {tx(M.newGame)}
+            </Rune>
+            <Rune disabled={!anySaved} onClick={() => setSub('load')} snd={snd} onFocus={focusLook(null)}>
+              {tx(M.load)}
+            </Rune>
+            <Rune onClick={() => setSub('settings')} snd={snd} onFocus={focusLook(null)}>
+              {tx(M.settings)}
+            </Rune>
+            <Rune onClick={() => setSub('credits')} snd={snd} onFocus={focusLook(null)}>
+              {tx(M.credits)}
+            </Rune>
+            {/* Sair: só nas versões instaladas pelas lojas (na web, fecha-se a aba); com o cursor nele, o dado fica abatido (api.mood('quit')) */}
+          </div>
         </div>
       </div>
       {(sub === 'load' || sub === 'new') && <Slots purpose={sub} onBack={() => setSub('main')} onPlay={go} onNew={fresh} snd={snd} />}
@@ -872,15 +1024,14 @@ export function TitleScreen({ api, snd }: { api: TitleApi; snd: UiSound }) {
 // vem primeiro. O título fica nos três idiomas, cada um na sua língua ──
 export function LanguagePick({ onPick, snd }: { onPick: (l: Lang) => void; snd: UiSound }) {
   const ref = useRef<HTMLDivElement>(null);
+  const board = useBoard('board', 'idioma', ref);
   useMenuKeys(true, ref, null, snd);
   const first = configStore.get().lang;
   const list = [...LANGS].sort((a, b) => (a.v === first ? -1 : b.v === first ? 1 : 0));
   return (
     <div className="mnu-veil lang-pick">
-      <div ref={ref} className="board board-s">
-        <h2>
-          <PixelIcon name="idioma" size={48} />
-        </h2>
+      <div ref={board} className="board board-s">
+        <Heading name="idioma" icon="idioma" />
         <p className="board-sub lang-q">
           {/* i18n-ok: a pergunta, escrita nas três línguas ao mesmo tempo */}
           Escolha o idioma
@@ -891,9 +1042,9 @@ export function LanguagePick({ onPick, snd }: { onPick: (l: Lang) => void; snd: 
         </p>
         <div className="title-list">
           {list.map((o) => (
-            <Plaque key={o.v} tone={o.v === first ? 'gold' : undefined} onClick={() => onPick(o.v)} snd={snd}>
+            <Rune key={o.v} tone={o.v === first ? 'gold' : undefined} onClick={() => onPick(o.v)} snd={snd}>
               {o.label}
-            </Plaque>
+            </Rune>
           ))}
         </div>
       </div>
@@ -905,32 +1056,33 @@ export function LanguagePick({ onPick, snd }: { onPick: (l: Lang) => void; snd: 
 export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, snd }: { onResume: () => void; onDiary: () => void; onResetRoom: () => void; onTitle: () => void; hasBook: boolean; snd: UiSound }) {
   useLang();
   const ref = useRef<HTMLDivElement>(null);
+  const board = useBoard('board', 'pausa', ref);
   const [sub, setSub] = useState<Sub>('main');
   useMenuKeys(sub === 'main', ref, onResume, snd);
   return (
     <div className="mnu-veil pause">
-      <div ref={ref} className="board board-s" style={sub !== 'main' ? { visibility: 'hidden' } : undefined}>
-        <h2>
-          <PixelIcon name="pausa" size={48} /> {tx(M.pause)}
-        </h2>
+      <div ref={board} className="board board-s" style={sub !== 'main' ? { visibility: 'hidden' } : undefined}>
+        <Heading name="pausa" icon="pausa">
+          {tx(M.pause)}
+        </Heading>
         <div className="title-list">
-          <Plaque tone="gold" onClick={onResume} snd={snd}>
+          <Rune tone="gold" onClick={onResume} snd={snd}>
             {tx(M.cont)}
-          </Plaque>
+          </Rune>
           {hasBook && (
-            <Plaque onClick={onDiary} snd={snd}>
+            <Rune onClick={onDiary} snd={snd}>
               {tx(M.notebook)}
-            </Plaque>
+            </Rune>
           )}
-          <Plaque onClick={() => setSub('settings')} snd={snd}>
+          <Rune onClick={() => setSub('settings')} snd={snd}>
             {tx(M.settings)}
-          </Plaque>
-          <Plaque onClick={onResetRoom} snd={snd}>
+          </Rune>
+          <Rune onClick={onResetRoom} snd={snd}>
             {tx(M.resetRoom)}
-          </Plaque>
-          <Plaque onClick={() => setSub('askTitle')} snd={snd}>
+          </Rune>
+          <Rune onClick={() => setSub('askTitle')} snd={snd}>
             {tx(M.toTitle)}
-          </Plaque>
+          </Rune>
         </div>
       </div>
       {sub === 'settings' && <Settings onBack={() => setSub('main')} snd={snd} />}

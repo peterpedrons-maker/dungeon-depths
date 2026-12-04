@@ -5,6 +5,9 @@ import { configStore } from '../story/config';
 // para não ficarem minúsculos. Também vira a variável CSS --ui (multiplicador de tamanhos em px).
 const calc = () => Math.max(0.8, Math.min(2.6, Math.min(window.innerHeight / 470, window.innerWidth / 900) * (configStore.get().uiSize / 100))); // (o tamanho da interface vem da aba Acessibilidade)
 export const uiScaleStore = createStore(1);
+// o PIXEL DO KIT DOS MENUS (DESIGN.md §155): o mesmo pixel da letra dos menus (--fm / 10), para a pedra, as teclas e as folhas terem o mesmo
+// grão do texto escrito nelas (no celular deitado, ~200 linhas, como o jogo)
+export const kitPx = (f = uiScaleStore.get()) => Math.max(2, Math.round(1.4 * f));
 const apply = () => {
   const f = Math.round(calc() * 100) / 100;
   uiScaleStore.set(f);
@@ -16,7 +19,8 @@ const apply = () => {
   const c = configStore.get();
   document.documentElement.dataset.contrast = c.highContrast ? '1' : '0';
   document.documentElement.dataset.cross = c.crosshair ? '1' : '0';
-  st.setProperty('--fm', `${10 * Math.max(2, Math.round(1.4 * f))}px`);
+  st.setProperty('--fm', `${10 * kitPx(f)}px`);
+  st.setProperty('--kp', `${kitPx(f)}px`);
   st.setProperty('--fl', `${10 * Math.max(2, Math.round(1.8 * f))}px`);
 };
 if (typeof window !== 'undefined') {

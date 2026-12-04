@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151 | |
 | som e música | §60, §79, §86, §116 | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
@@ -5889,4 +5889,49 @@ lida claramente como névoa e nunca como céu (o bug do §153 era uma névoa cor
   porta vista da entrada) ~45% → 64%; os frisos da C6 vistos do pátio ~28% → 43% apagados, ~5% a 8% acesos. É acima do limite de leitura que
   eu tinha posto na segunda passada, por decisão do Pedro: de longe, a pedra e as placas apagadas viram silhueta; de perto (a menos de ~6 m)
   tudo se lê. Quadros (DSF 2): `docs/videos/neblina_claustro3_patio.png`, `docs/videos/neblina_claustro3_cima.png`.
+
+## 155. O kit da interface: pedra pintada, a estela, as folhas do caderno e a palavra que acende (pedido do Pedro, 04/12; feito pelo `cenografo`)
+O Pedro achou a tela inicial e a pausa (com as Configurações, os espaços etc.) **genéricas**, sobretudo as caixas. A auditoria (capturas
+`docs/videos/ui_antes_*.png`, PC 1280 × 720 e celular 844 × 390, DSF 2) achou: todas as caixas eram o MESMO retângulo cinza com chanfro uniforme
+e fundo de pontinhos; os botões, retângulos de borda CSS iguais; o escolhido, uma borda dourada com dois quadradinhos (cara de foco de
+navegador); o ajuste, uma barra de progresso segmentada; na pausa do celular, "Reiniciar a sala" e "Voltar à tela inicial" quebravam em duas
+linhas; os botões dos espaços tinham 27 px de altura no celular; e **um defeito de toque**: na confirmação "Apagar este jogo?", tocar em
+"Apagar" não fazia nada (a plaquinha crescia ao ganhar foco, com os pontinhos `::before/::after` entrando no fluxo, e o toque caía no vão).
+A fonte não mudou (é a do jogo); os textos, as opções, as funções e os três idiomas também não.
+
+**O kit** (`src/ui/uikit.ts`): as peças são **pintadas pixel a pixel uma vez**, no tamanho exato de cada uma, e entram como fundo estático
+(PNG em memória; um único `ResizeObserver` repinta só quando o tamanho em pixels de arte muda, e o mesmo tamanho sai do cache). Nada se redesenha
+por quadro; com o menu fechado não sobra nada. O pixel do kit é o **pixel da letra dos menus** (`--kp` = `--fm` / 10, `kitPx()` em `scale.ts`):
+no celular deitado dá ~200 linhas, como o jogo. Cada peça tem uma semente (o nome dela): a pausa é sempre a mesma pedra, com as mesmas lascas.
+- **Pedra** (o mundo, a Casa): ardósia com veios deitados, a quina de cima clara e a de baixo escura com o chanfro talhado à mão (a largura
+  varia), cantos **lascados** cada um de um jeito (a pedra recém-quebrada mais clara), mossas na beirada, uma ou duas trincas tortas que nascem
+  da borda, umidade embaixo, o sulco talhado por dentro (gasto em trechos) com o rabicho de pena nos cantos, e a sombra dura projetada.
+- **A estela** (tela inicial): a mesma pedra com forma de estela (capitel em dois degraus em cima, pé mais largo), mais clara em cima e à
+  direita (a luz que desce do poço) e com **musgo** onde essa luz bate. As opções saíram das plaquinhas e são **palavras talhadas** nela.
+- **A palavra talhada que acende** (estela, pausa, idioma): marfim (o marfim das frases acendíveis apagadas, §57) com um sulco fraco embaixo;
+  a escolhida **acende como as frases do jogo**: o fogo corre pelo sulco em degraus, da brasa para o ouro, com a ponta branco-dourada tremulando,
+  e a palavra fica dourada. Uma **brasa** pula de opção em opção para o começo do sulco (`moveEmber` em `Menus.tsx`). É a gramática do mundo
+  usada na interface: o menu é escrita que a Casa acende.
+- **Teclas de pedra** (botões): pedra pequena levantada, o lado de baixo mais grosso, o meio polido de tanto apertar; a escolhida acende o sulco;
+  a que apaga acende em brasa vermelha; a lisa ("Apagar") não tem sulco. Apertar afunda 1 pixel. **Nada muda de tamanho ao ganhar foco** (o
+  defeito do toque acabou). No toque, todo alvo tem pelo menos 44 px.
+- **O título** de cada tábua: o nome em ouro velho e embaixo o **fio do caderno talhado na pedra** (o rabicho de pena nas pontas) com uma
+  brasa numa tigelinha no meio (o losango do caderno não: na pedra ele seria a palavra VER).
+- **Os espaços de jogo são folhas do caderno** (papel é o jogador): o papel do §150 (fibras, mofo, beirada amarelada e desfiada, às vezes a
+  orelha dobrada), a miniatura **colada com dois pedaços de fita**, o nome do espaço à tinta (o último usado em **vermelho**, a rubrica), o
+  espaço vazio com o lugar da miniatura riscado a lápis; as teclas ficam embaixo da folha, na pedra. As folhas entram uma depois da outra, com o
+  som de página (`uiflip`, a gravação do caderno; nenhum som novo).
+- **Configurações**: as abas são teclas com o ícone (a escolhida acesa e afundada); as opções numa **laje cavada** (rebaixo pintado); a escolha
+  marcada é a tecla que sobe no sulco, com o sulco aceso; a linha em que se está ganha a brasa antes do nome. O **ajuste** é um sulco com o fogo
+  correndo até um **peso de pedra** (o dos pratos do capítulo 2), que agora também se **arrasta** com o dedo ou o mouse (antes só as setas).
+- **No celular deitado** a tábua grande dá a altura toda para a lista: o Voltar sobe para o canto de cima à esquerda, o título das
+  Configurações sai (as abas fazem o papel dele) e as abas de fora mostram só o ícone (o nome fica na escolhida; o nome continua no
+  `aria-label`). Antes cabiam 2 linhas das opções; agora 4. As três folhas dos espaços cabem inteiras.
+- **Movimento**: as tábuas **assentam** em degraus (descem 6 pixels, passam 1 e voltam), as folhas sobem uma após a outra, a brasa pisca em
+  dois quadros; tudo CSS, só enquanto o menu está aberto.
+O teste de desempenho (`?bench=1`, `Bench.tsx`) usa as mesmas classes sem o kit e continua com a moldura de 9 pedaços de antes.
+*Regra que vale para o kit (INTERFACE.md §6):* nada de pontos em grade nem retas ligando pontos (seriam glifos/números): por isso **não**
+usei os pontos do dado nem a grade 3 × 3 nos cantos, como a ideia inicial sugeria; o enfeite dos cantos é o rabicho de pena do caderno.
+Capturas: `docs/videos/ui_depois_*.png` (uma para cada `ui_antes_*.png`); vídeo de 18 s (PC com teclado e mouse, celular com toque, a pausa
+dentro do jogo): `docs/videos/ui_kit.mp4`. Retrato no celular continua sendo o aviso de girar (o jogo é deitado).
 

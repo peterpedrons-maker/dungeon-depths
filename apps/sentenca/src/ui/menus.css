@@ -1,6 +1,8 @@
-/* ── MENUS EM PEDRA (INTERFACE.md §3 e §5, DIRECAO_DE_ARTE.md §4.11) ─────────────────────────────────────────────
-   Pedra é o mundo: tábuas de ardósia com borda talhada (quina de cima clara, de baixo escura) e cantos lascados; o ouro só no que está escolhido.
-   Nada de fonte do navegador nem de símbolos: a letra do diário e ícones à mão. */
+/* ── MENUS: O KIT DA INTERFACE (DESIGN.md §155; INTERFACE.md §3 e §5; DIRECAO_DE_ARTE.md §4.11) ─────────────────────────────────────────
+   Pedra é o mundo; papel é o jogador. As peças (tábuas, estela, teclas, folhas, rebaixos, o fio dos títulos) são PINTADAS pixel a pixel uma
+   vez por tamanho (ui/uikit.ts) e entram como fundo estático, no pixel da letra dos menus (--kp). As opções são PALAVRAS TALHADAS em marfim com
+   um sulco embaixo; a escolhida ACENDE como as frases do jogo: o fogo corre pelo sulco (em degraus), a palavra fica dourada e uma brasa pula
+   para o começo do sulco. Nada muda de tamanho ao ganhar foco (o toque cai sempre na peça certa). */
 :root {
   --st-face: #1d1922; /* ardósia */
   --st-deep: #0e0b12;
@@ -12,6 +14,13 @@
   --gold-old: #c9a35a;
   --ember: #ff8a3a;
   --chalk: #efe6d0;
+  --marfim: #e9dcbc; /* a palavra talhada, apagada (o marfim das frases acendíveis) */
+  --ink: #3a2214; /* a tinta do caderno */
+  --ink2: #6a4428;
+  --rubric: #a8321a;
+  --kp: 2px;
+  --carve: calc(var(--kp) * -0.5) calc(var(--kp) * -0.5) 0 rgba(5, 4, 10, 0.9), var(--kp) var(--kp) 0 #05040a;
+  --lit: var(--kp) var(--kp) 0 #2a1206, 0 0 calc(var(--kp) * 3) rgba(255, 138, 58, 0.45);
 }
 
 /* véu: o jogo escurece por baixo */
@@ -20,18 +29,25 @@
 .mnu-veil.top { z-index: 45; background: rgba(5, 4, 10, 0.55); }
 .mnu-veil.pause { background: rgba(5, 4, 10, 0.7); }
 
-/* a TÁBUA de pedra: a mesma moldura de 9 pedaços das caixas de fala e dos avisos (frames.css; quina de cima clara, sulco e cantos
-   lascados pixel a pixel), na escala de pixel da tela (--px) */
+/* a TÁBUA de pedra. Sem o kit (o teste de desempenho) continua a moldura de 9 pedaços de antes (frames.css) */
 .board { position: relative; box-sizing: border-box; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: auto;
   padding: calc(10px * var(--ui)) calc(14px * var(--ui)); color: var(--chalk); text-align: center; background: var(--st-face);
   background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), radial-gradient(rgba(0, 0, 0, 0.18) 1px, transparent 1px);
   background-size: 7px 7px, 5px 5px; background-position: 0 0, 3px 2px; background-clip: padding-box;
   border: calc(var(--px, 1px) * 8) solid transparent; border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch;
   box-shadow: 6px 6px 0 rgba(5, 4, 10, 0.8); animation: board-in 0.22s steps(4); }
+/* com o kit: a pedra pintada é o fundo (com a sombra e as lascas dentro da imagem); a tábua ASSENTA, em degraus, como pedra posta no lugar */
+.kit { background-color: transparent; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.board.kit { border: 0; border-image: none; box-shadow: none; background-clip: border-box;
+  padding: calc(var(--kp) * 12) calc(var(--kp) * 16) calc(var(--kp) * 14) calc(var(--kp) * 14); animation: slab-in 0.3s steps(5) both; }
+@keyframes slab-in { 0% { opacity: 0; transform: translateY(calc(var(--kp) * -6)); } 60% { opacity: 1; transform: translateY(var(--kp)); } 100% { opacity: 1; transform: none; } }
 /* a tela inicial aparece DEPOIS do cenário (DESIGN.md §80): o preto se abre, o logo surge no lugar e o menu em seguida, sem subir de baixo */
 @keyframes title-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes board-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .board-s { width: min(calc(420px * var(--ui)), 92vw); }
+.board-s.board-q-b { width: min(calc(540px * var(--ui)), 92vw); }
+.board-q-b .row-btns { flex-wrap: nowrap; }
+.board-q-b .row-btns .plq { min-width: 0; }
 .board-w { width: min(calc(820px * var(--ui)), 96vw); }
 /* tábua grande (configurações, espaços, créditos): o título, as abas e o Voltar ficam SEMPRE à vista; só o meio rola, com uma barra de
    pedra fina (antes a tábua inteira rolava junto com a lista: duas barras e o Voltar sumindo embaixo em janela baixa ou estreita) */
@@ -55,137 +71,213 @@
 .board-w ::-webkit-scrollbar-thumb { background: #5a534e; }
 .board h2 { margin: 0 0 calc(10px * var(--ui)); font-size: var(--fl); font-weight: normal; color: var(--gold); text-shadow: 2px 2px 0 #05040a;
   display: flex; align-items: center; justify-content: center; gap: 10px; }
-@media (max-height: 520px) { .board h2 svg { width: 24px; height: 24px; } .board h2 { margin-bottom: 6px; } }
 .board-q { margin: 4px 0 6px; font-size: var(--fl); text-shadow: 2px 2px 0 #05040a; }
 .board-sub { margin: 0 0 12px; font-size: var(--fm); opacity: 0.75; }
+.board.kit .board-q { color: var(--marfim); text-shadow: var(--carve); margin: calc(var(--kp) * 2) 0 calc(var(--kp) * 3); }
+.board.kit .board-sub { color: #b9ad94; opacity: 1; text-shadow: var(--kp) var(--kp) 0 #05040a; line-height: 1.4; }
 
-/* PLAQUINHA (botão) */
-.plq { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: calc(220px * var(--ui)); padding: calc(6px * var(--ui)) 18px; box-sizing: border-box;
-  font: inherit; font-size: var(--fm); color: var(--chalk); cursor: pointer; text-shadow: 2px 2px 0 #05040a; outline: none;
+/* o TÍTULO da tábua: o nome em ouro velho e, embaixo, o fio talhado (o fio do caderno, com o rabicho de pena e a brasa no meio) */
+.board h2.kit-h { flex-direction: column; gap: calc(var(--kp) * 2); margin: 0 0 calc(var(--kp) * 6); color: var(--gold-old); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+.kit-h-t { display: flex; align-items: center; justify-content: center; gap: calc(var(--kp) * 5); }
+.kit-h-t svg { flex: none; }
+.kit-rule { display: block; align-self: stretch; height: calc(var(--kp) * 11); margin: 0 calc(var(--kp) * 4); background-repeat: no-repeat; image-rendering: pixelated; }
+@media (max-height: 520px) { .board h2.kit-h { font-size: var(--fm); margin-bottom: calc(var(--kp) * 3); } .kit-h-t svg { width: calc(var(--kp) * 12); height: calc(var(--kp) * 12); } }
+
+/* o SULCO embaixo do texto de uma peça e o fogo que corre nele */
+.gt { position: relative; display: inline-block; }
+.groove { position: absolute; left: calc(var(--kp) * -2); right: calc(var(--kp) * -2); bottom: calc(var(--kp) * -3); height: var(--kp);
+  background: rgba(5, 4, 10, 0.5); box-shadow: 0 var(--kp) 0 rgba(170, 158, 140, 0.1); pointer-events: none; }
+.groove::after { content: ''; position: absolute; inset: 0; transform: scaleX(0); transform-origin: left center;
+  background: linear-gradient(90deg, var(--ember), var(--gold) 28%, #ffe7a8 60%, var(--gold)); box-shadow: 0 0 calc(var(--kp) * 3) rgba(255, 138, 58, 0.55);
+  transition: transform 0.32s steps(8); }
+/* a frente do fogo: um ponto branco-dourado que corre na ponta e fica tremulando no fim */
+.groove::before { content: ''; position: absolute; z-index: 1; left: 0; top: calc(var(--kp) * -1); width: calc(var(--kp) * 2); height: calc(var(--kp) * 3);
+  background: #fff3cc; box-shadow: 0 0 calc(var(--kp) * 3) #ffb048; opacity: 0; transition: left 0.32s steps(8), opacity 0.05s steps(1); }
+@keyframes flame-tip { 50% { opacity: 0.55; transform: translateY(calc(var(--kp) * -1)); } }
+
+/* a BRASA que pula de opção em opção (Menus.tsx, moveEmber) */
+.mnu-ember { position: absolute; left: 0; top: 0; z-index: 2; width: calc(var(--kp) * 3); height: calc(var(--kp) * 3); pointer-events: none; opacity: 0;
+  background: var(--ember); box-shadow: inset calc(var(--kp) * -1) calc(var(--kp) * -1) 0 #a8321a, inset var(--kp) var(--kp) 0 #ffd36b, 0 0 calc(var(--kp) * 4) rgba(255, 138, 58, 0.7);
+  transition: transform 0.15s steps(3); }
+.mnu-ember.on { opacity: 1; animation: ember-flick 0.7s steps(2) infinite; }
+@keyframes ember-flick { 50% { box-shadow: inset calc(var(--kp) * -1) calc(var(--kp) * -1) 0 #a8321a, inset var(--kp) var(--kp) 0 #fff3cc, 0 0 calc(var(--kp) * 6) rgba(255, 160, 72, 0.85); } }
+
+/* PALAVRA TALHADA (estela da tela inicial, pausa, idioma): sem caixa; marfim talhado; acesa quando escolhida */
+.rune { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%;
+  min-height: max(44px, calc(var(--fm) + var(--kp) * 12)); padding: 0 calc(var(--kp) * 8) var(--kp); margin: 0; border: 0; background: transparent;
+  font: inherit; font-size: var(--fm); color: var(--marfim); text-shadow: var(--carve); white-space: nowrap; cursor: pointer; outline: none;
+  -webkit-tap-highlight-color: transparent; }
+.rune-gold { color: #e6c27a; }
+.rune:focus { color: var(--gold); text-shadow: var(--lit); }
+.rune:focus .groove::after, .plq:focus .groove::after, .chip.on .groove::after, .tab.on .groove::after { transform: scaleX(1); }
+.rune:focus .groove::before, .plq:focus .groove::before { left: calc(100% - var(--kp) * 2); opacity: 1; animation: flame-tip 0.5s steps(2) 0.32s infinite; }
+.rune:active .gt { transform: translateY(var(--kp)); }
+.rune:disabled { color: #7d7466; opacity: 0.55; cursor: default; }
+.rune:disabled .groove { opacity: 0.5; }
+
+/* TECLA de pedra (botão). Sem o kit, a plaquinha de antes (borda de CSS) */
+.plq { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: calc(220px * var(--ui)); padding: calc(6px * var(--ui)) 18px; box-sizing: border-box;
+  font: inherit; font-size: var(--fm); color: var(--chalk); cursor: pointer; text-shadow: 2px 2px 0 #05040a; outline: none; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
   background: #26212c; border: 3px solid; border-color: var(--st-hi) var(--st-lo) var(--st-dark) var(--st-mid);
-  box-shadow: inset 0 0 0 2px var(--st-deep), 2px 2px 0 #05040a;
-  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
-/* escolhida: borda de ouro e os dois pontinhos do lado (como os pontos dos glifos) */
-.plq:focus-visible, .plq:focus, .plq:hover { border-color: var(--gold) var(--gold-old) #6a5024 #c9a35a; color: #fff6dc; background: #2e2733; }
-.plq:focus::before, .plq:hover::before, .plq:focus::after, .plq:hover::after { content: ''; width: 6px; height: 6px; background: var(--gold); box-shadow: 1px 1px 0 #05040a; }
-.plq:active { transform: translate(1px, 1px); }
+  box-shadow: inset 0 0 0 2px var(--st-deep), 2px 2px 0 #05040a; }
+.plq:not(.kit):focus, .plq:not(.kit):hover { border-color: var(--gold) var(--gold-old) #6a5024 #c9a35a; color: #fff6dc; background: #2e2733; }
+.plq.kit { border: 0; box-shadow: none; min-height: max(44px, calc(var(--fm) + var(--kp) * 14)); padding: calc(var(--kp) * 3) calc(var(--kp) * 11) calc(var(--kp) * 6) calc(var(--kp) * 10);
+  color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+.plq.kit:focus { color: var(--gold); text-shadow: var(--lit); }
+.plq.kit:active:not(:disabled) .gt { transform: translateY(var(--kp)); }
 .plq:disabled { opacity: 0.38; cursor: default; }
-.plq:disabled::before, .plq:disabled::after { display: none; }
 .plq-gold { color: var(--gold); }
-.plq-danger:focus, .plq-danger:hover { border-color: var(--ember) #a8321a #6a1e10 #c9542a; }
-.plq-danger:focus::before, .plq-danger:hover::before, .plq-danger:focus::after, .plq-danger:hover::after { background: var(--ember); }
-/* "não sei", "apagar": plaquinha lisa, sem talho */
-.plq-plain { background: #1b1820; border-color: #4e4844 #2e2a2a #221e20 #403a38; }
-.plq-s { min-width: 0; font-size: var(--fs); padding: 4px 10px; }
+.plq.kit.plq-gold { color: #e6c27a; }
+/* a que apaga: o fogo do sulco é brasa vermelha, a palavra cor de brasa */
+.plq-danger .groove::after { background: linear-gradient(90deg, #6a1e10, var(--rubric) 30%, var(--ember)); box-shadow: 0 0 calc(var(--kp) * 3) rgba(200, 60, 30, 0.6); }
+.plq-danger .groove::before { background: #ffd0a0; }
+.plq.kit.plq-danger:focus { color: #ffb48a; text-shadow: var(--kp) var(--kp) 0 #2a0a04, 0 0 calc(var(--kp) * 3) rgba(220, 70, 30, 0.5); }
+/* "não sei", "apagar": a tecla lisa, sem sulco */
+.plq-plain .groove { visibility: hidden; }
+.plq:not(.kit).plq-plain { background: #1b1820; border-color: #4e4844 #2e2a2a #221e20 #403a38; }
+.plq-s { min-width: 0; }
+.plq-s:not(.kit) { font-size: var(--fs); padding: 4px 10px; }
 
-.title-list { display: flex; flex-direction: column; align-items: stretch; gap: calc(8px * var(--ui)); width: calc(260px * var(--ui)); max-width: 80vw; margin: 0 auto; }
-.row-btns { display: flex; justify-content: center; gap: 12px; margin-top: calc(12px * var(--ui)); flex-wrap: wrap; }
+.title-list { display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--kp) * 1); width: max-content; min-width: calc(200px * var(--ui)); max-width: 86vw; margin: 0 auto; }
+.row-btns { display: flex; justify-content: center; gap: calc(var(--kp) * 6); margin-top: calc(var(--kp) * 6); flex-wrap: wrap; }
 .row-btns.left { justify-content: flex-start; }
-.row-btns .plq { min-width: calc(150px * var(--ui)); }
+.row-btns .plq { min-width: calc(130px * var(--ui)); }
 
-/* ── TELA INICIAL ── */
+/* ── TELA INICIAL: a ESTELA no poço, com as opções talhadas ── */
 .title-scr { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
-  background: linear-gradient(90deg, rgba(5, 4, 10, 0.78) 0%, rgba(5, 4, 10, 0.45) 45%, rgba(5, 4, 10, 0) 75%); }
-.title-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-left: 8vw; padding-bottom: 3vh; animation: title-in 0.7s steps(6) 0.95s both; }
+  background: linear-gradient(90deg, rgba(5, 4, 10, 0.6) 0%, rgba(5, 4, 10, 0.3) 40%, rgba(5, 4, 10, 0) 65%); }
+.title-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-left: 7vw; padding-bottom: 3vh; animation: title-in 0.7s steps(6) 0.95s both; }
+.title-stele { position: relative; padding: calc(var(--kp) * 15) calc(var(--kp) * 16) calc(var(--kp) * 17) calc(var(--kp) * 15); }
+.title-stele:not(.kit) { background: var(--st-face); }
 .title-logo { align-self: stretch; display: flex; justify-content: center; padding-top: 5vh; pointer-events: none; animation: title-in 0.9s steps(7) 0.45s both;
   background: linear-gradient(180deg, rgba(5, 4, 10, 0.55), rgba(5, 4, 10, 0)); }
-@media (max-height: 520px) { .title-logo { padding-top: 3vh; } .title-list { gap: 5px; } .title-list .plq { padding-top: 3px; padding-bottom: 3px; } }
+@media (max-height: 520px) { .title-logo { padding-top: 2vh; } .title-col { padding-bottom: 1vh; } .title-stele { padding-top: calc(var(--kp) * 11); padding-bottom: calc(var(--kp) * 12); } }
 @media (max-width: 700px) { .title-col { margin-left: 4vw; } }
 .logo { display: flex; line-height: 0; }
 .logo svg { display: block; overflow: visible; }
 
-/* ── ESPAÇOS ── */
-.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(12px * var(--ui)); }
-.slot { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 8px; text-align: left; min-width: 0;
-  background: #17141b; border: 3px solid; border-color: var(--st-lo) var(--st-dark) #1a1718 #34302e; box-shadow: inset 0 0 0 2px var(--st-deep); }
-.slot.last { border-color: var(--gold-old) #6a5024 #4a3a1c #8a6a30; }
-.slot-thumb { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: #0b0912; border: 2px solid #05040a; overflow: hidden; }
+/* ── ESPAÇOS: três folhas do caderno na pedra ── */
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--kp) * 7); padding: var(--kp) calc(var(--kp) * 2) calc(var(--kp) * 2); }
+.slot-col { display: flex; flex-direction: column; gap: calc(var(--kp) * 3); min-width: 0; animation: leaf-in 0.3s steps(4) both; }
+.slot-col:nth-child(2) { animation-delay: 0.06s; margin-top: calc(var(--kp) * 2); }
+.slot-col:nth-child(3) { animation-delay: 0.12s; margin-top: var(--kp); }
+@keyframes leaf-in { from { opacity: 0; transform: translateY(calc(var(--kp) * 4)); } to { opacity: 1; transform: none; } }
+.slot { display: flex; flex-direction: column; align-items: stretch; gap: var(--kp); padding: calc(var(--kp) * 6) calc(var(--kp) * 7) calc(var(--kp) * 6) calc(var(--kp) * 6);
+  text-align: left; min-width: 0; color: var(--ink); text-shadow: none; }
+.slot:not(.kit) { background: #e3bb84; }
+/* a miniatura colada com dois pedaços de fita */
+.slot-thumb { position: relative; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: #0b0912;
+  border: var(--kp) solid #2a1a10; margin-bottom: calc(var(--kp) * 2); }
 .slot-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
-.slot-thumb span { font-size: var(--fs); opacity: 0.5; }
-.slot b { font-size: var(--fm); font-weight: normal; color: var(--gold); text-shadow: 2px 2px 0 #05040a; }
-.slot ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs); line-height: 1.5; min-height: 6em; }
+.slot-thumb::before, .slot-thumb::after { content: ''; position: absolute; top: calc(var(--kp) * -4); width: calc(var(--kp) * 16); height: calc(var(--kp) * 7);
+  background: var(--kit-tape) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.slot-thumb::before { left: calc(var(--kp) * -5); }
+.slot-thumb::after { right: calc(var(--kp) * -5); top: calc(var(--kp) * -3); }
+.slot-thumb span { font-size: var(--fm); color: rgba(90, 64, 44, 0.75); }
+/* espaço vazio: o lugar da miniatura riscado a lápis, sem fita */
+.empty .slot-thumb { background: transparent; border: var(--kp) dashed rgba(90, 70, 52, 0.45); }
+.empty .slot-thumb::before, .empty .slot-thumb::after { display: none; }
+.slot b { font-size: var(--fm); font-weight: normal; color: var(--ink); padding-bottom: var(--kp); border-bottom: var(--kp) solid rgba(122, 80, 48, 0.35); }
+.last .slot b { color: var(--rubric); }
+.slot ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs); line-height: 1.5; min-height: 6em; color: var(--ink2); }
 .slot li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot .gems { display: flex; align-items: center; gap: 6px; }
-.slot .dim { opacity: 0.6; }
-.slot-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-.slot-btns .plq { flex: 1; }
-.slot.empty .slot-thumb { opacity: 0.6; }
+.slot .dim { color: rgba(106, 68, 40, 0.75); }
+.slot-btns { display: flex; gap: calc(var(--kp) * 2); }
+.slot-btns .plq { flex: 1; padding-left: calc(var(--kp) * 4); padding-right: calc(var(--kp) * 5); }
+@media (min-height: 521px) { .slot ul, .slot li { font-size: var(--fm); line-height: 1.35; } .slot ul { min-height: 5.4em; } }
 @media (max-height: 520px) {
   .slot ul { min-height: 0; line-height: 1.3; }
   .slot-thumb { aspect-ratio: 16 / 7; }
+  .slot-btns .plq { font-size: var(--fs); }
 }
 
-/* ── CONFIGURAÇÕES (DESIGN.md §88) ──
-   As abas são entalhes no alto de uma LAJE (o painel das opções): a escolhida é da mesma pedra da laje e se emenda nela, com a quina clara
-   em cima; as outras ficam atrás, mais escuras. Cada opção é uma linha da laje: o nome à esquerda, as escolhas num SULCO talhado à direita
-   (a escolhida é a pedrinha que sobe, em ouro); a linha em que se está ganha um ponto de ouro antes do nome. Ouro só no que está escolhido. */
-.settings { text-align: left; --slab: #25202b; --b: calc(3 * var(--px, 1px)); --b2: calc(2 * var(--px, 1px)); --dot: calc(6 * var(--px, 1px)); }
-/* (as peças de pixel, bordas, pontos, setas, entalhes e ícones, crescem em pixels inteiros com a tela, --px, junto com as letras) */
-.tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(4 * var(--px, 1px)); justify-content: center; padding: 0 8px; position: relative; z-index: 1; }
-.tab { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fm); color: #a89f8f; cursor: pointer; padding: 4px 12px; outline: none;
-  text-shadow: 2px 2px 0 #05040a; background: #17141b; border: var(--b) solid; border-bottom: 0; border-color: #3e3a38 #221e22 transparent #34302e; }
-.tab svg { opacity: 0.7; width: calc(24 * var(--px, 1px)); height: calc(24 * var(--px, 1px)); }
-.tab:hover, .tab:focus-visible { color: var(--chalk); border-top-color: var(--gold-old); }
+/* ── CONFIGURAÇÕES (DESIGN.md §88, refeitas no kit, §155) ──
+   As abas são teclas de pedra em cima de uma LAJE cavada (o rebaixo pintado); a escolhida fica acesa e afundada. Cada opção é uma linha da
+   laje: o nome em marfim à esquerda, as escolhas num SULCO talhado à direita, onde a escolhida é a tecla que sobe com o sulco aceso. A linha
+   em que se está ganha a brasa antes do nome. Os ajustes são um sulco com o fogo correndo até um PESO de pedra (arrasta-se). */
+.settings { text-align: left; --slab: #25202b; --b: calc(3 * var(--px, 1px)); --b2: var(--kp); --dot: calc(var(--kp) * 3); }
+.tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--kp) * 2); justify-content: center; padding: 0 calc(var(--kp) * 4); position: relative; z-index: 1;
+  margin-bottom: calc(var(--kp) * -2); }
+.tab { position: relative; display: inline-flex; align-items: center; gap: calc(var(--kp) * 3); font: inherit; font-size: var(--fm); color: #a89f8f; cursor: pointer; outline: none;
+  padding: calc(var(--kp) * 3) calc(var(--kp) * 9) calc(var(--kp) * 6) calc(var(--kp) * 7); min-height: 44px; border: 0; text-shadow: var(--kp) var(--kp) 0 #05040a;
+  -webkit-tap-highlight-color: transparent; }
+.tab:not(.kit) { background: #17141b; }
+.tab svg { opacity: 0.6; width: 24px; height: 24px; flex: none; }
+.tab:focus-visible { color: var(--chalk); }
+@media (hover: hover) { .tab:hover { color: var(--chalk); } }
 .tab:hover svg, .tab:focus-visible svg, .tab.on svg { opacity: 1; }
-.tab.on { position: relative; color: var(--gold); background: var(--slab); border-color: var(--st-hi) var(--st-lo) transparent var(--st-mid);
-  padding-bottom: calc(4px + var(--b)); margin-bottom: calc(-1 * var(--b)); }
-.tab.on:focus-visible { border-top-color: var(--gold); }
-/* a laje: um pouco mais clara que a tábua, quina de cima clara e a de baixo escura */
-.opts-wrap { background: var(--slab); background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 6px 6px;
-  border: var(--b) solid; border-color: var(--st-mid) var(--st-dark) #141118 #4c4752; box-shadow: var(--b) var(--b) 0 rgba(5, 4, 10, 0.55); }
-.opts { display: flex; flex-direction: column; min-height: 120px; padding: 4px 6px; }
-.opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(5px * var(--ui)) 8px calc(5px * var(--ui)) 4px;
-  border-bottom: var(--b2) solid #19151d; box-shadow: 0 1px 0 rgba(138, 130, 120, 0.08); }
+.tab.on { color: var(--gold); text-shadow: var(--lit); transform: translateY(var(--kp)); }
+/* a laje cavada */
+.opts-wrap { padding: calc(var(--kp) * 3) calc(var(--kp) * 3) calc(var(--kp) * 2); }
+.opts-wrap:not(.kit) { background: var(--slab); }
+.opts { display: flex; flex-direction: column; min-height: 120px; padding: var(--kp) calc(var(--kp) * 3); }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--kp) * 2) calc(var(--kp) * 2) calc(var(--kp) * 2) var(--kp);
+  border-bottom: var(--kp) solid rgba(5, 4, 10, 0.55); box-shadow: 0 var(--kp) 0 rgba(150, 140, 128, 0.07); }
 .opt:last-child { border-bottom: 0; box-shadow: none; }
-.opt-l { font-size: var(--fm); color: #d9cfbb; text-shadow: 2px 2px 0 #05040a; }
-.opt-l::before { content: ''; display: inline-block; width: var(--dot); height: var(--dot); margin-right: calc(8 * var(--px, 1px)); vertical-align: middle; background: transparent; }
-/* a linha em que se está: pelo teclado (ponto de ouro) ou com o mouse por cima (ponto mais apagado); no toque, nada fica marcado */
-.opt:has(:focus-visible) { background: rgba(255, 246, 220, 0.035); }
+.opt-l { font-size: var(--fm); color: var(--marfim); text-shadow: var(--carve); }
+.opt-l::before { content: ''; display: inline-block; width: var(--dot); height: var(--dot); margin-right: calc(var(--kp) * 4); vertical-align: middle; background: transparent; }
+/* a linha em que se está: pelo teclado (a brasa acesa) ou com o mouse por cima (a brasa mais apagada); no toque, nada fica marcado */
 .opt:has(:focus-visible) .opt-l { color: #fff6dc; }
-.opt:has(:focus-visible) .opt-l::before { background: var(--gold); box-shadow: 1px 1px 0 #05040a; }
+.opt:has(:focus-visible) .opt-l::before { background: var(--ember); box-shadow: inset var(--kp) var(--kp) 0 #ffd36b, 0 0 calc(var(--kp) * 4) rgba(255, 138, 58, 0.7); animation: ember-dot 0.7s steps(2) infinite; }
+@keyframes ember-dot { 50% { box-shadow: inset var(--kp) var(--kp) 0 #fff3cc, 0 0 calc(var(--kp) * 6) rgba(255, 160, 72, 0.9); } }
 @media (hover: hover) {
-  .opt:hover { background: rgba(255, 246, 220, 0.035); }
   .opt:hover .opt-l { color: #fff6dc; }
-  .opt:hover:not(:has(:focus-visible)) .opt-l::before { background: var(--gold-old); }
+  .opt:hover:not(:has(:focus-visible)) .opt-l::before { background: #8a4a1c; }
 }
-.opt-h { margin: 10px 4px 0; padding-bottom: 4px; font-size: var(--fm); color: var(--gold); text-shadow: 2px 2px 0 #05040a; border-bottom: var(--b2) solid #3e3a38; }
-.opt-note { margin: 8px 4px 2px; font-size: var(--fs); opacity: 0.7; }
-/* o sulco das escolhas */
-.choice { display: flex; gap: var(--b2); flex-wrap: wrap; justify-content: flex-end; padding: var(--b2); background: #0f0d13; border: var(--b2) solid;
-  border-color: #05040a #3a3540 #4a4450 #05040a; }
-.chip { font: inherit; font-size: var(--fs); color: #a89f8f; cursor: pointer; padding: 3px 10px; outline: none; text-shadow: 2px 2px 0 #05040a;
-  background: transparent; border: var(--b2) solid transparent; }
-@media (hover: hover) { .chip:hover:not(:disabled) { color: var(--chalk); background: #1d1922; } }
-.chip:focus-visible { border-color: var(--gold-old); }
-.chip.on { color: var(--gold); background: #2e2733; border-color: var(--st-hi) var(--st-dark) #1a1718 var(--st-mid); box-shadow: 0 var(--b2) 0 #05040a; }
-.chip.on:focus-visible { border-color: var(--gold) var(--gold-old) #6a5024 #c9a35a; }
-.chip.on::before { content: ''; display: inline-block; width: var(--dot); height: var(--dot); margin-right: var(--dot); vertical-align: middle; background: var(--gold); }
+.opt-h { margin: calc(var(--kp) * 6) var(--kp) 0; padding-bottom: calc(var(--kp) * 2); font-size: var(--fm); color: var(--gold-old); text-shadow: var(--kp) var(--kp) 0 #05040a;
+  border-bottom: var(--kp) solid rgba(5, 4, 10, 0.7); box-shadow: 0 var(--kp) 0 rgba(150, 140, 128, 0.12); }
+.opt-note { margin: calc(var(--kp) * 3) var(--kp) var(--kp); font-size: var(--fs); color: #b9ad94; }
+/* o sulco das escolhas: a pedra cavada */
+.choice { display: flex; gap: var(--kp); flex-wrap: wrap; justify-content: flex-end; padding: var(--kp); background: #0e0b12;
+  border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a; }
+.chip { position: relative; font: inherit; font-size: var(--fm); color: #a89f8f; cursor: pointer; outline: none; text-shadow: var(--kp) var(--kp) 0 #05040a;
+  padding: calc(var(--kp) * 2) calc(var(--kp) * 7) calc(var(--kp) * 4) calc(var(--kp) * 6); border: 0; -webkit-tap-highlight-color: transparent; }
+.chip:not(.on) { background-image: none !important; background-color: transparent; }
+.chip .groove { opacity: 0; }
+@media (hover: hover) { .chip:hover:not(:disabled):not(.on) { color: var(--chalk); } }
+.chip:focus-visible:not(.on) { color: var(--chalk); }
+.chip:focus-visible:not(.on) .groove { opacity: 1; }
+.chip.on { color: var(--gold); text-shadow: var(--lit); }
+.chip.on .groove { opacity: 1; }
+.chip.on:not(.kit) { background: #2e2733; }
 .chip:disabled { opacity: 0.4; cursor: default; }
-/* ajuste: as duas pontas de pedra e, entre elas, a fileira de entalhes num sulco; o número em seguida */
-.adj { display: flex; align-items: center; gap: calc(6 * var(--px, 1px)); outline: none; padding: var(--b2); border: var(--b2) solid transparent; }
-.adj:focus-visible { border-color: var(--gold-old); }
-.adj-b { width: calc(24 * var(--px, 1px)); height: calc(24 * var(--px, 1px)); padding: 0; cursor: pointer; background: #2a2530; border: var(--b2) solid;
-  border-color: var(--st-hi) var(--st-dark) #1a1718 var(--st-mid); box-shadow: 0 var(--b2) 0 #05040a; position: relative; }
-.adj-b:active { transform: translateY(var(--b2)); box-shadow: none; }
-.adj-b::after { content: ''; position: absolute; left: 50%; top: 50%; width: 0; height: 0; border: calc(5 * var(--px, 1px)) solid transparent; transform: translate(-50%, -50%); }
-.adj-b.l::after { border-right-color: var(--chalk); margin-left: calc(-3 * var(--px, 1px)); }
-.adj-b.r::after { border-left-color: var(--chalk); margin-left: calc(3 * var(--px, 1px)); }
-.adj-b:hover::after { filter: brightness(1.2); }
-.adj-bar { display: flex; gap: var(--b2); padding: calc(3 * var(--px, 1px)); background: #0f0d13; border: var(--b2) solid; border-color: #05040a #3a3540 #4a4450 #05040a; }
-.adj-bar i { display: block; width: calc(8 * var(--px, 1px)); height: calc(14 * var(--px, 1px)); background: #1f1b25; }
-.adj-bar i.on { background: var(--gold-old); box-shadow: inset 0 var(--b2) 0 var(--gold), inset 0 calc(-1 * var(--b2)) 0 #8a6a30; }
-.adj-v { min-width: 4.5em; text-align: left; font-size: var(--fs); color: #d9cfbb; text-shadow: 2px 2px 0 #05040a; }
-@media (max-width: 760px) { .adj-bar i { width: 5px; } .adj-v { min-width: 3em; } }
-/* tecla de pedra */
-.keycap { min-width: 7em; font: inherit; font-size: var(--fs); color: var(--chalk); cursor: pointer; padding: 4px 10px; outline: none;
-  background: #2a2530; border: var(--b, 3px) solid; border-color: var(--st-hi) var(--st-lo) var(--st-dark) var(--st-mid); box-shadow: 0 var(--b, 3px) 0 #05040a; }
-.keycap:focus, .keycap:hover { border-color: var(--gold) var(--gold-old) #6a5024 #c9a35a; }
+@media (pointer: coarse) { .chip { min-height: 44px; } }
+/* ajuste: as duas teclas pequenas e, entre elas, o sulco com o fogo até o peso; o número em seguida */
+.adj { display: flex; align-items: center; gap: calc(var(--kp) * 3); outline: none; padding: var(--kp); border: var(--kp) solid transparent; }
+.adj:focus-visible { border-color: rgba(201, 163, 90, 0.5); }
+.adj-b { position: relative; flex: none; width: calc(var(--kp) * 14); height: calc(var(--kp) * 14); padding: 0; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+.adj-b:not(.kit) { background: #2a2530; }
+@media (pointer: coarse) { .adj-b { width: 44px; height: 44px; } }
+.adj-b:active { transform: translateY(var(--kp)); }
+.adj-b::after { content: ''; position: absolute; left: 50%; top: 45%; width: 0; height: 0; border: calc(var(--kp) * 3) solid transparent; transform: translate(-50%, -50%); }
+.adj-b.l::after { border-right-color: var(--marfim); margin-left: calc(var(--kp) * -1.5); }
+.adj-b.r::after { border-left-color: var(--marfim); margin-left: calc(var(--kp) * 1.5); }
+.adj-track { position: relative; flex: none; width: calc(var(--kp) * 62); height: calc(var(--kp) * 7); box-sizing: border-box; cursor: pointer; touch-action: none;
+  background: #0e0b12; border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a;
+  background-image: repeating-linear-gradient(90deg, transparent 0, transparent calc((100% - var(--kp)) / var(--n) - var(--kp)), rgba(90, 82, 88, 0.5) calc((100% - var(--kp)) / var(--n) - var(--kp)), rgba(90, 82, 88, 0.5) calc((100% - var(--kp)) / var(--n))); }
+@media (pointer: coarse) { .adj-track { height: 44px; background-clip: content-box; padding: calc((44px - var(--kp) * 7) / 2) 0; border-width: 0; } .adj-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--kp) * 7); margin-top: calc(var(--kp) * -3.5); box-sizing: border-box; border: var(--kp) solid; border-color: #05040a #4a4450 #5c5660 #05040a; pointer-events: none; } }
+.adj-fire { position: absolute; left: var(--kp); top: 50%; height: calc(var(--kp) * 3); margin-top: calc(var(--kp) * -1.5); width: calc((100% - var(--kp) * 2) * var(--t));
+  background: linear-gradient(90deg, #a8321a, var(--ember) 20%, var(--gold) 55%, #ffe7a8); box-shadow: 0 0 calc(var(--kp) * 3) rgba(255, 138, 58, 0.5); pointer-events: none; }
+/* o peso: a argola em cima, o corpo em trapézio (ui/uikit.ts) */
+.adj-w { position: absolute; top: 50%; left: calc(var(--kp) + (100% - var(--kp) * 2) * var(--t)); width: calc(var(--kp) * 9); height: calc(var(--kp) * 11);
+  margin: calc(var(--kp) * -7) 0 0 calc(var(--kp) * -4.5); background: var(--kit-weight) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none;
+  filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.8)); }
+.adj-v { min-width: 4.5em; text-align: left; font-size: var(--fm); color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
+@media (max-width: 760px) { .adj-track { width: calc(var(--kp) * 44); } .adj-v { min-width: 3em; } }
+/* tecla de pedra (remapear) */
+.keycap { min-width: 7em; font: inherit; font-size: var(--fm); color: var(--marfim); cursor: pointer; outline: none; border: 0; text-shadow: var(--kp) var(--kp) 0 #05040a;
+  padding: calc(var(--kp) * 3) calc(var(--kp) * 8) calc(var(--kp) * 6); }
+.keycap:not(.kit) { background: #2a2530; }
+.keycap:focus { color: var(--gold); text-shadow: var(--lit); }
+@media (hover: hover) { .keycap:hover { color: var(--gold); } }
 .keycap.wait { color: var(--gold); animation: blink 0.9s steps(2) infinite; }
 
 .credits-b { text-align: left; }
-.credits-t { font-size: var(--fm); line-height: 1.45; }
+.credits-t { font-size: var(--fm); line-height: 1.45; color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
 .credits-t p { margin: 0 0 10px; }
-.credits-t b { color: var(--gold); font-weight: normal; }
+.credits-t b { color: var(--gold-old); font-weight: normal; }
 
 /* ── o dado salvando (DESIGN.md §115): o dado 2D dando pulinhos sobre o sulco que a luz enche; entra e sai em degraus ── */
 .saving { position: absolute; right: 16px; top: 12px; z-index: 18; pointer-events: none; animation: saving 2.4s steps(1) forwards;
@@ -219,7 +311,8 @@
 /* o nome da opção e as escolhas na MESMA letra (no celular a escolha saía com a metade do tamanho do nome; agora também dá para tocar);
    no celular baixo, as abas cabem numa linha */
 .chip, .keycap, .adj-v { font-size: var(--fm); }
-@media (max-height: 520px) { .tab { font-size: var(--fs); padding: 3px 8px; } .tab.on { padding-bottom: 6px; } .tabs { flex-wrap: nowrap; } }
+/* no celular deitado, as abas de fora mostram só o ícone (o nome fica na aba escolhida), e cabem numa linha */
+@media (max-height: 520px) { .tabs { flex-wrap: nowrap; } .tab:not(.on) .gt { display: none; } .tab:not(.on) { padding-left: calc(var(--kp) * 6); padding-right: calc(var(--kp) * 7); } }
 
 /* tela inicial: as opções somem quando a transição começa */
 .title-scr { transition: opacity 0.35s steps(4); }
@@ -309,3 +402,16 @@
 @keyframes savetxt { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 .autosave .savebadge span { font-size: var(--fl); }
 @media (pointer: coarse) { .saving .savebadge span { font-size: var(--fs); } }
+
+
+/* NO CELULAR DEITADO (altura curta): a tábua grande dá a altura toda para a lista. O Voltar sobe para o canto de cima à esquerda (na linha do
+   título), o título das configurações sai (as abas são o título) e as bordas da pedra ficam mais finas */
+@media (max-height: 520px) {
+  .board.kit { padding: calc(var(--kp) * 8) calc(var(--kp) * 12) calc(var(--kp) * 9) calc(var(--kp) * 10); }
+  .board-w.kit > .row-btns { position: absolute; z-index: 2; left: calc(var(--kp) * 9); top: calc(var(--kp) * 7); margin: 0; }
+  .board-w.kit > .row-btns .plq { min-width: 0; padding-left: calc(var(--kp) * 7); padding-right: calc(var(--kp) * 8); }
+  .board-w.kit.more-below > .row-btns::before { display: none; }
+  .board-w.kit > h2.kit-h { margin-left: calc(var(--kp) * 50); margin-right: calc(var(--kp) * 50); }
+  .settings.kit > h2.kit-h { display: none; }
+  .settings.kit > .tabs { padding-left: calc(var(--kp) * 50); }
+}

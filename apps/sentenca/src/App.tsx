@@ -192,7 +192,7 @@ export default function App() {
   const [toastQ, setToastQ] = useState<{ id: string; n: number }[]>([]); // avisos de "avistado" esperando o fim da conversa
   const toastTimer = useRef(0);
 
-  const sound = useCallback((name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write', v?: number) => sceneRef.current?.playUi(name, v), []);
+  const sound = useCallback((name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write' | 'uiflip', v?: number) => sceneRef.current?.playUi(name, v), []);
   const hasBookRef = useRef(hasBook);
   hasBookRef.current = hasBook;
   const toggleDiary = useCallback(() => {
