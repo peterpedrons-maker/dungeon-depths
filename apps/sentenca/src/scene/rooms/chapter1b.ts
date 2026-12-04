@@ -11,6 +11,7 @@ import { makeCal, type CalText } from '../cal';
 import { shotGate, slopedWall, wedge } from './shell';
 import type { Box, Rect } from '../types';
 import { windNear } from '../ambience';
+import { descendingFog, NEBLINA_OFF } from '../neblina';
 import { T } from '../../i18n';
 
 const mkBox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({
@@ -812,6 +813,9 @@ const VT_FIRES: [number, number, number, number][] = [
   [0, 6.0, 1.8, 8],
 ];
 const VT_PHASE = 6;
+// (§154) a névoa do ar do Claustro do Vento: densidade por metro (constante; a do alto, no topo das paredes; a escala da altura; a rente ao
+// chão; a escala dela) e as cores (embaixo; perto da abertura). Ajustada para a frase da porta, no fundo, ainda se ler da entrada no celular
+const HAZE = { a: 0.022, b: 0.14, S: 1.8, c: 0.12, s2: 0.3, lo: new THREE.Color('#4a4862'), hi: new THREE.Color('#827e9e') };
 const VT_BURN = 4;
 const VT_DIRS: [number, number][] = [
   [0, -1],
@@ -890,7 +894,9 @@ function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
     const [x, dz] = b.at;
     const rodTop = R - 0.45;
     // (no Claustro do Vento o bordado é grosso: o estandarte fica no alto e atrás das barras da gaiola, e o traço fino não se lia do pátio)
-    return makeCloth(kit, ctx, { x: x + b.n[0] * 0.08, y: rodTop - 0.55, z: Z0 + dz + b.n[1] * 0.08, nx: b.n[0], nz: b.n[1], words: b.words, size: 0.34, color: ['#8a3040', '#5a4280', '#8a5a2a', '#3a6a4a', '#7a3a6a'][k], tall: 0.25, key: `dm${k}`, secs: 2.2, thick: vento ? 3 : undefined });
+    // (§151) SOLTOS: pendem entre as colunas, sem parede atrás, e balançam para os dois lados; no Claustro, dentro da gaiola (até 15 cm do prumo,
+    // longe das barras), com o vento dele
+    return makeCloth(kit, ctx, { x: x + b.n[0] * 0.08, y: rodTop - 0.55, z: Z0 + dz + b.n[1] * 0.08, nx: b.n[0], nz: b.n[1], words: b.words, size: 0.34, color: ['#8a3040', '#5a4280', '#8a5a2a', '#3a6a4a', '#7a3a6a'][k], tall: 0.25, key: `dm${k}`, secs: 2.2, thick: vento ? 3 : undefined, free: vento ? 0.15 : 0.6, wind: 0.45 });
   });
   const wind = vento ? buildWind(api, BN, banners, fx, fz) : null;
   let restoreT = -1;
@@ -910,7 +916,6 @@ function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
   // luz das galerias (o pátio já tem o céu)
   for (const [x, z] of [[X0 + 0.1, Z0 + 6], [X0 + 0.1, Z0 + 12], [X1 - 0.1, Z0 + 6], [X1 - 0.1, Z0 + 12]] as [number, number][]) kit.torch(x, 3.0, z, x < 0 ? 1 : -1, 0, x + z, 0xffa860, 22);
   kit.light(0, H + 2, Z0 + 9, 0xc8d0e8, 30);
-  void H;
   return {
     update(dt, t) {
       C.update(dt, t);
@@ -953,6 +958,11 @@ function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
     },
     bonus: C.bonus,
     rects: () => [...C.rect(), ...basinRects, [fx - 1.0, fz - 0.3, fx + 1.0, fz + 0.5] as Rect, ...(wind?.rects ?? [])],
+    // (cenógrafo, §154) a NÉVOA DO AR do Claustro: a neblina que entra pela abertura se espalha pela sala. Densa no alto e perto da abertura,
+    // um véu fino na altura do olho e uma camada rente ao chão; engrossa um pouco quando a onda chega. O que brilha atravessa (post.ts)
+    haze: vento && !NEBLINA_OFF
+      ? { box: [X0, 0, Z0, X1, H + 1, 2], dens: [HAZE.a, HAZE.b, HAZE.S, HAZE.c, HAZE.s2], H, lo: HAZE.lo, hi: HAZE.hi, k: () => 1 + 0.7 * (wind?.fogLevel() ?? 0) }
+      : undefined,
     interactables: [C.niche.interactable],
   };
 }
@@ -1146,6 +1156,26 @@ function buildWind(api: FireExtraApi, BN: typeof DM_BANNERS, banners: ReturnType
     }
     leafGeo.attributes.position.needsUpdate = true;
   };
+  // (cenógrafo, §154) a NEBLINA QUE DESCE pela abertura, em ondas, com o MESMO vento das folhas (neblina.ts). Some perto do cata-vento e das
+  // gaiolas, afina na altura dos frisos da C6 e nunca desce abaixo de ~3 m nem entra embaixo dos telhados das galerias
+  const fog = descendingFog(kit, {
+    X0: api.X0,
+    X1: api.X1,
+    Z0,
+    Z1: 2,
+    H: api.H,
+    roof: R + 0.15,
+    court: [-DM.gx, Z0 + DM.gz[0], DM.gx, Z0 + DM.gz[2]],
+    // (§154: ela desce mais, até ~2,5 m no meio aberto do pátio; perto do que se lê ou se acerta some antes da altura do olho: a estela e o
+    // cata-vento, as gaiolas, os braseiros e os fogaréus)
+    clear: [
+      [fx, fz + 0.36, 1.5, 3.6] as [number, number, number, number],
+      ...banners.map((b) => [b.center.x, b.center.z, 1.1, 3.9] as [number, number, number, number]),
+      ...api.braziers.map((b) => [b.x, b.z, 0.9, 2.9] as [number, number, number, number]),
+      ...VT_FIRES.map(([x, dz]) => [x, Z0 + dz, 0.7, 2.9] as [number, number, number, number]),
+    ],
+    thin: ([[0, 2], [2, 6], [6, 8]] as [number, number][]).map(([a, b]) => [dmCell(a)[0], Z0 + dmCell(a)[1], dmCell(b)[0], Z0 + dmCell(b)[1], R - 0.3] as [number, number, number, number, number]),
+  });
   let next = 0;
   let wt = 0; // o relógio do vento (para durante cenas e conversas)
   let vaneA = 0;
@@ -1192,6 +1222,9 @@ function buildWind(api: FireExtraApi, BN: typeof DM_BANNERS, banners: ReturnType
       vaneA += da * Math.min(1, dt * 6);
       arrow.rotation.y = vaneA + Math.sin(t * 7) * 0.04;
       if (!paused) blowLeaves(dt, t, ux, uz);
+      fog.update(paused ? 0 : dt, lvx, lvz); // (§154) a neblina anda com o vento das folhas (o mesmo que vira os estandartes)
+      // (§151) os estandartes balançam com o MESMO vento das folhas (viram junto com ele, devagar): pano só repete o que o cata-vento já diz
+      for (const b of banners) b.sim.setWind(lvx, lvz, 0.8);
       // o dado de Fogo num cesto acende o fogaréu
       gate.tick();
       const d = ctx.die;
@@ -1261,6 +1294,7 @@ function buildWind(api: FireExtraApi, BN: typeof DM_BANNERS, banners: ReturnType
     },
     douse,
     rects,
+    fogLevel: fog.level,
   };
 }
 

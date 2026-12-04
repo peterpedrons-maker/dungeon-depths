@@ -114,6 +114,16 @@ export function createPost(cx: PostCtx) {
       // A COR QUE ANDA COM O CAPÍTULO (DESIGN.md §100): um banho de cor muito leve na imagem do mundo, que muda com a sala em que o jogador está
       uGrade: { value: new THREE.Vector3(1, 1, 1) },
       uTime: { value: 0 },
+      // A NÉVOA DO CLAUSTRO (DESIGN.md §154): o ar com névoa de uma sala (`Room.haze`), pela altura e pela distância, só dentro da caixa dela.
+      // Desligada (uHazeOn = 0) em todo lugar onde essa sala não está ativa: ali o pós-processo não faz conta nenhuma a mais
+      uHazeOn: { value: 0 },
+      uHazeM: { value: new THREE.Matrix4() }, // da câmera para a sala
+      uHazeB0: { value: new THREE.Vector3() }, // a caixa da sala (coordenadas dela)
+      uHazeB1: { value: new THREE.Vector3() },
+      uHazeD: { value: new THREE.Vector4() }, // densidade (por metro): constante, a do alto (no topo das paredes), escala da altura, a do chão
+      uHazeE: { value: new THREE.Vector4() }, // escala da camada do chão, topo das paredes, força (as ondas), luz do mundo (o escuro da Casa)
+      uHazeLo: { value: new THREE.Color() }, // a cor embaixo
+      uHazeHi: { value: new THREE.Color() }, // a cor no alto (perto da abertura)
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
@@ -135,6 +145,8 @@ export function createPost(cx: PostCtx) {
       uniform vec4 uHot[4];
       uniform float uTime;
       uniform vec3 uGrade;
+      uniform float uHazeOn; uniform mat4 uHazeM; uniform vec3 uHazeB0; uniform vec3 uHazeB1; uniform vec4 uHazeD; uniform vec4 uHazeE;
+      uniform vec3 uHazeLo; uniform vec3 uHazeHi;
       varying vec2 vUv;
       // O OMBRO DA LUZ (DESIGN.md §99): perto de uma chama a pedra recebe muito mais luz que 1. Cortar cada canal seco no 1 (o de antes)
       // chapava a parede num creme sem desenho, com um anel vermelho duro em volta. Aqui cada canal entra numa curva macia a partir de 0,7
@@ -190,6 +202,46 @@ export function createPost(cx: PostCtx) {
         }
         return clamp(1.0 - k * occ * 0.55, 0.0, 1.0);
       }
+      // ∫ e^(y/S) ao longo de um trecho reto de L metros, da altura yA à yB (a névoa que cresce ou cai com a altura, sem amostrar)
+      float hzExp(float yA, float yB, float L, float S){
+        float dy = yB - yA;
+        if (abs(dy) < 1e-3) return L * exp(0.5 * (yA + yB) / S);
+        return L * S * (exp(yB / S) - exp(yA / S)) / dy;
+      }
+      // A NÉVOA DA SALA (DESIGN.md §154): quanto do raio do olho até este pixel passa DENTRO da caixa da sala, e quanta névoa há nesse trecho
+      // (uma camada fina constante + a que engrossa para o alto, perto da abertura + uma camada rente ao chão). O que brilha (chamas, brasa,
+      // escrita acesa, o fogo dos frisos) atravessa a névoa quase inteiro, como uma chama azul num salão enevoado. Devolve a fração (0..1)
+      float hzF = 0.0;
+      vec3 haze(vec3 room, vec2 uv){
+        float d = texture2D(tDepth, uv).r;
+        vec3 P = viewP(uv);
+        // (o céu fica como está: misturado à névoa, o cinza-lilás claro dele caía no verde-acinzentado da paleta; contra o céu, quem
+        // mostra a névoa são os fiapos)
+        if (d > 0.99995) return room;
+        vec3 ro = (uHazeM * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        vec3 v = (uHazeM * vec4(P, 1.0)).xyz - ro;
+        vec3 iv = 1.0 / (v + vec3(1e-6));
+        vec3 t0 = (uHazeB0 - ro) * iv;
+        vec3 t1 = (uHazeB1 - ro) * iv;
+        vec3 tn = min(t0, t1);
+        vec3 tx = max(t0, t1);
+        float ta = max(max(tn.x, tn.y), max(tn.z, 0.0));
+        float tb = min(min(tx.x, tx.y), min(tx.z, 1.0));
+        if (tb <= ta) return room;
+        float ya = ro.y + v.y * ta;
+        float yb = ro.y + v.y * tb;
+        float L = length(v) * (tb - ta);
+        float H = uHazeE.y;
+        float tau = uHazeD.x * L + uHazeD.y * hzExp(ya - H, yb - H, L, uHazeD.z) + uHazeD.w * hzExp(-ya, -yb, L, uHazeE.x);
+        float f = 1.0 - exp(-tau * uHazeE.z);
+        float mx = max(room.r, max(room.g, room.b));
+        f *= 1.0 - 0.85 * smoothstep(0.5, 1.15, mx);
+        // degraus de pixel na névoa (a paleta faria faixas lisas): o pontilhado da tela, mais forte onde há mais névoa
+        f = clamp(f + (bayer4(floor(uv * uRes)) - 0.5) * 0.09 * f, 0.0, 0.94);
+        hzF = f;
+        vec3 col = mix(uHazeLo, uHazeHi, smoothstep(1.2, H, 0.35 * min(ya, yb) + 0.65 * max(ya, yb))) * uHazeE.w;
+        return mix(room, col, f);
+      }
       void main(){
         vec2 o = 1.0 / uRes;
         vec4 hud = texture2D(tHud, vUv);
@@ -222,6 +274,7 @@ export function createPost(cx: PostCtx) {
           float lum = dot(room, vec3(0.299, 0.587, 0.114));
           room *= mix(ambientOcc(vUv, o), 1.0, smoothstep(0.45, 1.6, lum));
         }
+        if (uHazeOn > 0.5 && hud.a < 0.5) room = haze(room, vUv);
         float coc = 0.0; // círculo de confusão: 0 no plano do dado, 1 longe dele
         if (uBlur > 0.01) {
           float dz = texture2D(tDepth, vUv).r;
@@ -242,6 +295,7 @@ export function createPost(cx: PostCtx) {
         float lx = invZ(vUv - vec2(o.x, 0.0)) + invZ(vUv + vec2(o.x, 0.0)) - 2.0 * ic;
         float ly = invZ(vUv - vec2(0.0, o.y)) + invZ(vUv + vec2(0.0, o.y)) - 2.0 * ic;
         float edge = step(0.1 * ic + 0.025, max(lx, ly)) * (hud.a > 0.5 ? 1.0 : 1.0 - min(1.0, uBlur * 0.5 * coc));
+        edge *= 1.0 - min(1.0, hzF * 1.4); // (dentro da névoa o contorno some junto: o que está longe vira silhueta macia, não desenho a traço)
         if (uEdgeFog.z > 0.0 && hud.a < 0.5) {
           // na neblina, quem está longe não tem contorno: some inteiro, e o contorno volta conforme ele chega (o lado de perto da borda manda)
           float zc = min(linZ(vUv), min(min(linZ(vUv - vec2(o.x, 0.0)), linZ(vUv + vec2(o.x, 0.0))), min(linZ(vUv - vec2(0.0, o.y)), linZ(vUv + vec2(0.0, o.y)))));

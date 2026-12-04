@@ -23,7 +23,7 @@ substituir uma antiga.
 | o escuro da Casa e a cal | §49 | |
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73 | |
-| arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124 | |
+| arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151 | |
 | som e música | §60, §79, §86, §116 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
@@ -32,6 +32,7 @@ substituir uma antiga.
 | publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148 | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
+| o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §142 (uma por sala), §135 (a cena do giz) | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
@@ -5715,6 +5716,38 @@ no Vestíbulo e usado muito (§34), e ler como um objeto de couro e papel:
   na dobra escurecendo, uma sombra suave por cor de vértice, sem textura; na contracapa ela continua a guarda vinho, e no fim do caderno (a
   parte dura com as gemas) não aparece. O cabeceado virou um cordão fino de linha torcida no vinho escuro do couro, afundado na dobra.
 
+## 151. Os panos com peso: balançam, não atravessam a parede e queimam no pano deformado (pedido do Pedro, 03/12; feito pelo `cenografo`)
+Pedido: «os panos precisam de alguma física; não precisa ser perfeito como o manto do Escrivão, mas têm de se mexer, não parecer colados na
+parede, e funcionar pendurados numa viga, sem parede, balançando soltos». Antes, cada pano (os de BOATO que o Fogo queima, os estandartes, os
+livros cobertos da Biblioteca, o trapo da entrada do Pano) era uma placa rígida colada a 6 cm da pedra.
+- **O pano** (`src/scene/hangcloth.ts`, `HangCloth`): uma grade de 6×8 pontos (Verlet), a fileira de cima presa na vara. Gravidade; vizinhos
+  de lado, diagonais e de dois em dois seguram a forma (quase não dobra), as colunas não esticam mais de 3%, e uma mola fraca o puxa para a
+  forma de repouso: os símbolos tecidos são pista de puzzle e continuam legíveis (o balanço é de 3 a 10 cm na barra dos panos de parede).
+  A luz das dobras é metade da normal de repouso: com a paleta fixa, cada quadradinho da grade virava uma faixa diagonal por cima do bordado.
+- **O ar de cada sala:** dentro de casa, uma corrente fraca que sai da parede e anda um pouco de lado, em rajadas, com momentos de calma em que o
+  pano assenta (`wind`: 0,2 por padrão; 0,15 na ala do papel da Biblioteca; 0,3 nos Banhos, que têm furos no teto; 0,45 num pátio aberto). O
+  trapo da entrada do Pano tremula mais (o braseiro aceso embaixo, `heat`); o que está queimando também. No **Claustro do Vento** os
+  estandartes recebem o MESMO vento das folhas secas (`sim.setWind`), e viram com ele: o pano só repete o que o cata-vento e as folhas já dizem.
+- **Quem passa empurra o ar:** o jogador que anda perto (a velocidade dele, caindo com a distância) e o corpo dele (um cilindro de 34 cm) mexem o
+  pano; o dado que voa perto o empurra (uma esfera do tamanho dele).
+- **Parede atrás** (padrão): um plano o segura a 2,5 cm da pedra (não atravessa, não fica colado). **Solto** (`free`): sem parede, balança para
+  os dois lados até `free` metros do prumo: os estandartes dos Que Dizem o Mesmo (entre colunas, 0,6 m) e os do Claustro (dentro da gaiola, 15 cm,
+  longe das barras). Uma viga de teste com um pano solto só na sala de teste (`?lab=1`, `rooms/lab.ts`); nenhuma sala do jogo ganhou pano novo.
+- **A queima** segue o pano deformado: o material (o mesmo programa para todos os panos, `pano-queima`: nada se monta no meio do jogo) apaga o
+  que está abaixo da linha do fogo, com a borda irregular, um fio em brasa e a faixa chamuscada acima; as três chamas andam na borda do pano de
+  verdade (`at`). O resto não mudou: a palavra talhada embaixo só aparece com o pano meio queimado (continua escondida por visibilidade, o
+  balanço não a mostra), o teste do dado de Fogo continua no plano de repouso (folga de 0,5 m para a frente e para trás, maior que o balanço),
+  o pano volta inteiro e no prumo quando o jogador sai da sala ou a Casa pendura de novo, e pano e vara continuam `noCollide` (§124).
+- **O custo (§144):** 48 pontos, duas voltas de restrições por passo de 1/60 s (no máximo dois passos por quadro), tudo no lugar, nada alocado
+  por quadro, nenhuma luz nova, a esfera de recorte fixa. O pano só anda se foi DESENHADO no quadro anterior (fora da tela, numa sala escondida
+  ou atrás da névoa, congela), congela a mais de 18 m, e sem vento e parado por ~1 s dorme. Medido no celular emulado (Pixel 7, CPU 4x),
+  olhando para os panos: a simulação custa 0,15 ms por quadro nos Banhos (1 pano), 0,15 no Pano, ~0,4 na Biblioteca (4 a 5 livros à vista)
+  e ~0,4 no Claustro (3 a 4 estandartes), contra um quadro de ~25 ms; `?panofisica=0` (só em desenvolvimento) desliga a simulação para
+  comparar, e `__panos()` mostra cada pano e o custo. No `verify_desempenho` (antes → depois, mediana do trabalho do quadro, nesta máquina
+  carregada: ruído de ±5 ms): Banhos 33,9 → 32,6; Pano 40 → 34,8; Biblioteca 41,6 → 40; Claustro 29,1 → 32,6; nenhum material montado
+  jogando (o Pano tinha 1 antes).
+- Vídeo: `docs/videos/panos_fisica.mp4` (15 s, quadro a quadro: o estandarte dos Banhos, o vento do Claustro virando, o Fogo queimando o pano
+  da porta do Pano, o pano solto na viga da sala de teste); quadros: `docs/videos/panos_fisica_queima.png`, `docs/videos/panos_fisica_viga.png`.
 
 ## 152. O HUD quieto nos momentos de roteiro: sem mira, sem fantasma do dado, sem aviso (pedido do Pedro, 03/12)
 **Pedido (Pedro):** nos momentos de ROTEIRO, em que o jogador fica segurado ou o dado fala por roteiro (pegar o dado e o caderno no começo, a
@@ -5746,3 +5779,114 @@ do §47 («travar o olhar e esconder a mira») levada a tudo o que é roteiro, e
   da mudança (o mesmo teste no código anterior): a mira aparecia em «Trancada.» e nas conversas que seguram, mira e fantasma na fala do Peso
   inteira e no tremor da pergunta. Fotos (fora do git): `docs/videos/hud_tribunal_fala_do_peso_{antes,depois}.png`,
   `hud_porta_trancada_{antes,depois}.png`, `hud_pergunta_tremor_{antes,depois}.png`.
+
+## 153. O céu do Claustro no infinito: a cúpula que anda com a câmera e a névoa acima das paredes (bug do Pedro, 03/12; feito pelo `cenografo`)
+**Bug (Pedro):** «o céu que existe na sala que tem o teto aberto tá bem abaixo do restante». A única sala sem teto do jogo é O Claustro do Vento
+(`FireSpec.sky`; Os Que Dizem o Mesmo, na reserva, é o mesmo claustro). Os furos redondos, os óculos e as janelas têm teto e o disco de céu no
+fim do tubo: conferidos (Cisterna, Lousa, Banhos), estão certos e não mudaram.
+- **Por que acontecia (duas causas).** (1) A NÉVOA: os véus do `mistBank` (a mesma cor do céu) boiavam com o centro entre 4,9 e 8,3 m e até 7 m
+  de altura, ou seja, desciam até ~1,5 m, para dentro das galerias e NA FRENTE das paredes. Da entrada, olhando o pátio, o que se lia como
+  "céu" era essa névoa, abaixo do topo da parede do fundo (o céu de verdade, ali, nem aparecia). (2) O CÉU: era uma placa plana de nuvens 10 m
+  acima das paredes, de 54 × 60 m. De baixo, as listras entravam em perspectiva como um forro; e, perto das paredes, a placa passava do
+  alcance da câmera (40 m) e era cortada, então o céu virava uma tampa baixa colada no topo delas, com uma fresta escura em cima do muro.
+- **O que mudou.** O céu virou uma CÚPULA (`src/scene/sky.ts`, `openSky`): meia esfera com degradê por cor de vértice (a névoa clara do §99:
+  `#9896aa` no horizonte, a cor da placa antiga logo acima, quase branco no zênite), sem textura, que anda com a câmera (vai para o olho na
+  hora de desenhar: sem paralaxe, lê-se infinitamente longe) e é desenhada na profundidade máxima, depois das malhas opacas: só pinta onde
+  nada foi desenhado. Por isso nunca corta parede, aro ou telhado e não depende do tamanho da sala. O pós-processo a trata como fundo (sem
+  oclusão de ambiente nem contorno no meio do céu). Não é alvo de mira nem de raio (gotas, poeira do teto, oclusão de leitura), não entra
+  na planta e apaga no escuro da Casa como as janelas (`lightEnv`). A névoa subiu: centro entre H + 3,5 e H + 5,5, véus de 3,5 a 6 m; a borda
+  de baixo, com o balanço, fica ≥ 20 cm acima do topo das paredes. Ela continua passando pela abertura (contra o céu), nunca na frente das
+  paredes nem embaixo dos telhados das galerias.
+- **A regra (para toda sala com céu à vista, de qualquer capítulo):** o céu fica no infinito (`openSky`, nunca uma placa a uma altura); o que
+  boia "no céu" fica inteiro acima do topo das paredes; aberturas fechadas (furos, óculos, janelas) seguem com o disco/placa de céu no fim do
+  tubo, que já é plano e sem textura.
+- **Intocado:** os braseiros, os estandartes nas gaiolas, os fogaréus, as tochas da C6 e os frisos, as frases, o vento e as fagulhas, a luz do
+  pátio (`kit.light` em H + 2) e todos os tempos. Nenhuma luz nova; uma textura a menos (a de nuvens, 64 × 64); o mesmo número de desenhos (a
+  cúpula no lugar da placa).
+- **Conferido:** vazamento (a cúpula pintada de vermelho, vista das salas vizinhas pela porta e de dentro do Claustro: só aparece na abertura
+  do pátio); Playwright PC 1280×720 e celular 844×390 com toque, sem erro de página. Fotos (DSF 2):
+  `docs/videos/ceu_{antes,depois}_claustro_{entrada,zenite,fundo,diagonal,galeria,volta}_pc.png` e `..._{entrada,fundo,diagonal}_cel.png`.
+
+## 154. A neblina que desce no Claustro do Vento: ondas de névoa pela abertura, com o vento da sala (pedido do Pedro, 04/12; feito pelo `cenografo`)
+**Pedido (Pedro):** na única sala sem teto, uma névoa que DESCE do céu para dentro da construção pela abertura, visível e mexendo como fumaça;
+lida claramente como névoa e nunca como céu (o bug do §153 era uma névoa cor de céu na frente das paredes, lida como um céu baixo).
+- **Como é:** fiapos de névoa rolam por cima da borda das paredes do lado de onde o vento vem (a parte de baixo do tufo fica escondida atrás do
+  topo da parede e vai aparecendo à medida que ele entra: escorre pela borda), descem devagar, deitam em cima dos telhados das galerias (a
+  metade de baixo some no telhado), escorrem para o pátio (o lugar mais baixo), afinam ao descer no poço e se desfazem antes da altura do olho.
+  Metade da onda cai direto do céu, em cima do pátio. Densa no alto e na abertura; rala abaixo de ~4,5 m; some de vez por volta de 3,5 m.
+- **Em ONDAS:** uma onda (de 60 a 90% dos fiapos) chega em ~4 a 6 s, desce e se desfaz em ~15 a 20 s; quando o último fiapo dela some, o ar
+  fica limpo de 4 a 10 s; vem a próxima (tamanho, força e pausa sorteados).
+- **Com o vento da sala:** cada fiapo segue o MESMO vento das folhas, do cata-vento e dos estandartes (`lvx`, `lvz` de `buildWind`), com um
+  pouco mais de inércia (~1 a 2 s), um redemoinho lento e rajadas: quando o vento vira, a névoa faz a curva. Só lê o vento; não muda nada nele.
+- **Para ler como névoa e não como céu:** cada fiapo é um tufo com ruído que se retorce por dentro (a textura de ruído anda devagar), a barriga
+  fria (`#7c789c`) e a crista clara na luz de cima (`#f2eefc`), e no fundo do poço o topo perde a luz e o tufo fica todo na cor da barriga. A
+  transparência é em PONTILHADO, como a fumaça das tochas: a densidade decide quantos pixels da tela o tufo cobre (o padrão 4 × 4) e cada
+  pixel coberto mistura 72% de névoa. Uma transparência lisa não funcionava: contra o céu claro, na paleta fixa, a mistura só mudava de cor
+  onde passava do meio entre duas cores (manchas de borda dura) e, no meio do caminho, caía no verde-acinzentado da tabela. As duas cores foram
+  escolhidas contra a paleta: misturadas com o céu e com a pedra caem nos cinza-lilases. Sem lado quente: no capítulo 1 o quente é o fogo e a
+  escrita (DIRECAO_DE_ARTE.md §4.1) e lá fora não há sol (§100); uma névoa alaranjada se leria como brasa.
+- **O céu, de passagem (§153):** o degradê da cúpula ficou um pouco mais lilás perto do horizonte (`#a8a4c0` → `#c4c1cf`): os tons entre
+  `#8e8ca8` e `#b8b4cc` caíam no verde-acinzentado e o céu tinha um anel esverdeado atrás da neblina. A regra do §153 continua: o céu no
+  infinito, nenhum véu chapado na frente das paredes.
+- **O puzzle (nada muda):** a neblina não esconde o que se lê ou se acerta. Nunca entra embaixo dos telhados das galerias (onde estão as frases,
+  a porta, o nicho da gema C6 e as tochas de parede); abaixo de ~4 m é quase nada e não passa de ~3,5 m (os braseiros, os fogaréus, a estela a
+  1,95 m e o cata-vento até 3,35 m ficam abaixo dela); some perto do cata-vento e das cinco gaiolas dos estandartes, afina para 35% na faixa dos
+  frisos da C6 (a 3,9 m) e some perto da câmera (de ~1 a ~3 m). Apaga no escuro da Casa. Não é alvo de mira nem de raio (leitura, gotas). O
+  vento, os tempos, as fagulhas e as faixas não mudaram (`verify_vento`, `verify_dizem_mesmo` iguais).
+- **O custo (§144):** um desenho (as instâncias de um quadrado virado para a câmera), um material (montado no carregamento, com o resto), uma
+  textura de ruído de 64 × 64 feita uma vez, nenhuma luz, nada alocado por quadro. 26 fiapos no PC (22 na qualidade média), 14 no celular e na
+  qualidade baixa (18 no celular na alta). Entre as ondas a malha nem é desenhada; só anda com a sala ativa e só manda dados para a placa se
+  foi desenhada no quadro anterior. No celular emulado (Pixel 7 deitado, CPU 4x, máquina carregada; ruído de vários ms), sem → com neblina:
+  `verify_desempenho` da sala 21 (mediana / p95 do trabalho do quadro, duas rodadas cada) 32,1 / 69,9 e 34,8 / 73,2 → 36,5 / 71,0, 36,1 / 65,2
+  e 35,7 / 65,8; chamadas 580 → 581; nenhum material montado jogando. No pior caso (uma onda cheia, olhando para a abertura e em volta):
+  25,1 a 28,3 / 40,9 a 45,9 → 22,5 a 30,4 / 36,9 a 48,9; a lógica das salas 0,9 → 0,9 a 1,25 ms (mediana). Os picos isolados (nas duas versões)
+  são do SwiftShader desenhando na CPU: nenhum programa nem textura novos neles. (O Claustro já passava do orçamento de p95 nesta máquina antes
+  da neblina: 75,4 na medição de antes.) `?neblina=0` (só em desenvolvimento) desliga para comparar; `__neblina` (estado, `wave()`, `clear()`).
+- **Arquivos:** `src/scene/neblina.ts` (`descendingFog`), ligado em `buildWind` (`rooms/chapter1b.ts`); `fx.ts` exporta o relógio, a névoa
+  e o pontilhado comuns; o degradê do céu em `sky.ts`.
+- **Conferido:** Playwright PC 1280×720 e celular 844×390 com toque, sem erro de página; `npm run verificar -- --tudo` («tudo certo»).
+  Vídeo: `docs/videos/neblina_claustro.mp4` (22 s, quadro a quadro a 30 fps: a onda rola pela borda do fundo, desce pela abertura, o vento vira
+  quatro vezes e o cata-vento junto, e a onda se desfaz com o olhar no pátio). Quadros (DSF 2): `docs/videos/neblina_claustro_borda.png`,
+  `neblina_claustro_cima.png`, `neblina_claustro_olho.png` (na altura do olho: a lei da estela, os braseiros, os estandartes e o cata-vento
+  limpos, a névoa em cima) e `neblina_claustro_olho_cel.png`.
+- **Segunda passada (pedido do Pedro, 04/12, com uma imagem de referência: um salão tomado por névoa azulada, as colunas sumindo ao longe, uma
+  camada fina no chão e as chamas brilhando através dela): «a névoa tem de descer mais, entrar de verdade na sala e se espalhar».**
+  - **A névoa do ar da sala** (`Room.haze`, calculada no pós-processo, `post.ts`): para cada pixel, quanto do raio do olho até ele passa DENTRO
+    da caixa do Claustro (x de −9 a 9, z de −18 a 2, de 0 a H + 1) e quanta névoa há nesse trecho, sem amostrar: uma camada fina constante
+    (0,006/m), a que engrossa para o alto até o topo das paredes (0,075/m em y = H, escala de 1,5 m: na altura do olho ~0,003/m) e uma camada
+    rente ao chão (0,07/m no chão, escala de 0,25 m). As três têm integral exata ao longo do raio. A cor vai de `#4a4862` embaixo a `#827e9e`
+    perto da abertura (mais escura que o céu: o alto das paredes some num cinza-lilás, nunca na cor do céu: a regra do §153). Em degraus de
+    pontilhado; o contorno some junto com a névoa. O CÉU não recebe névoa (misturado a ela, caía no verde-acinzentado da paleta): contra o
+    céu, a névoa são os fiapos.
+  - **O que brilha atravessa:** a névoa de um pixel cai até 85% conforme o brilho dele (o canal mais forte acima de 0,5): os braseiros, as
+    chamas e as tochas, o fogo dos frisos, a escrita acesa e a brasa dos soquetes aparecem quase inteiros dentro da névoa, como a chama azul da
+    referência; a pedra some com a distância.
+  - **Só no Claustro:** a caixa corta o raio. De uma sala vizinha, só o trecho visto dentro do Claustro fica enevoado; fora das salas em que o
+    Claustro está ativo, o pós-processo nem entra na conta (`uHazeOn = 0`). A névoa comum da sala (a que escurece o longe) não mudou.
+  - **As ondas:** quando uma onda entra, a névoa do ar engrossa até 45% (sobe em ~4 s) e clareia devagar (~8 s) depois que ela se desfaz
+    (`fog.level()` em `neblina.ts`).
+  - **Os fiapos descem mais:** o centro de um fiapo vai até 2,5 m no pátio (era 3,2); eles afinam menos ao descer; ralos perto do olho no meio
+    aberto do pátio, mas somem antes da altura do olho perto da estela e do cata-vento (raio de 1,5 m, abaixo de 3,6 m), das gaiolas, dos cinco
+    braseiros (0,9 m, abaixo de 2,9 m) e dos três fogaréus (0,7 m, abaixo de 2,9 m), e perto da câmera.
+  - **O que se lê (a conta, na altura do olho):** a 4 m (a lei da estela), a névoa tira ~3% do contraste; a 13 m (as frases das paredes vistas do
+    outro lado do pátio), ~10%, 15% no pico da onda; a 19 m (a frase da porta vista da entrada), ~16%, 22% no pico; os frisos da C6 vistos do
+    pátio, ~8% a 11% (e acesos atravessam quase inteiros). Conferido nos quadros do celular: a lei, as placas das paredes, os braseiros, os
+    estandartes e o cata-vento se leem.
+  - **O custo:** é conta por pixel no passe que já existe (uma leitura de profundidade, a caixa e três exponenciais), sem desenho a mais. No
+    `verify_desempenho` (celular emulado, CPU 4x; mediana / p95 do trabalho do quadro, sem → com névoa e fiapos, `?neblina=0` desliga os dois):
+    Claustro 32,6 / 63,4 e 31,1 / 62,1 → 33,6 / 66,0 e 34,7 / 61,3; as vizinhas (O Fogo que Corre 24,6 / 78,5 e 21,7 / 76,2 → 27,1 / 79,5 e
+    26,0 / 74,1; a Antecâmara Fria 26,7 / 46,5 e 28,3 / 45,5 → 28,0 / 45,0 e 26,1 / 44,7): dentro do ruído desta máquina. Nenhum material
+    montado jogando; chamadas 580 → 581 (uma rodada mediu 680 no Claustro, um pico que não se repetiu e não é da névoa, que é um desenho só).
+  - Vídeo: `docs/videos/neblina_claustro2.mp4` (20 s, quadro a quadro, 30 fps). Quadros (DSF 2): `neblina_claustro2_cima.png`,
+    `neblina_claustro2_olho.png`, `neblina_claustro2_patio.png` (do meio do pátio para as frases da parede da esquerda); celular:
+    `neblina_claustro2_olho_cel.png`, `neblina_claustro2_patio_cel.png`.
+- **Terceira passada (Pedro, 04/12: «a névoa do ar está leve demais; pode engrossar, não se preocupe com o puzzle»).** A névoa do ar ficou bem
+  mais grossa: constante 0,022/m (era 0,006), a do alto 0,14/m no topo das paredes (era 0,075) com escala de 1,8 m (era 1,5: desce mais), a
+  do chão 0,12/m com escala de 0,3 m; a onda engrossa até 70% (era 45%). As paredes e colunas do fundo afundam na névoa como na referência; o
+  que brilha continua atravessando (a mesma regra dos 85%), o céu continua sem névoa e o alto das paredes continua num cinza-lilás mais
+  escuro que o céu (§153). Custo: o mesmo (só números). **Contraste perdido na altura do olho (normal → pico da onda), para o registro do
+  `enigmista`:** a 4 m (a lei da estela) ~12% → 19%; a 13 m (as frases das paredes do outro lado do pátio) ~34% → 50%; a 19 m (a frase da
+  porta vista da entrada) ~45% → 64%; os frisos da C6 vistos do pátio ~28% → 43% apagados, ~5% a 8% acesos. É acima do limite de leitura que
+  eu tinha posto na segunda passada, por decisão do Pedro: de longe, a pedra e as placas apagadas viram silhueta; de perto (a menos de ~6 m)
+  tudo se lê. Quadros (DSF 2): `docs/videos/neblina_claustro3_patio.png`, `docs/videos/neblina_claustro3_cima.png`.
+

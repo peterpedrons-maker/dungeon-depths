@@ -290,7 +290,7 @@ export function buildRespiro2(ctx: Ctx): Room {
   kit.box(0.34, 0.3, 0.3, kit.stone, 0, HALL + 1.25, FZ + 0.5, false); // a bica (uma cabeça de pedra gasta)
   kit.box(0.1, 0.08, 0.2, lambert(null, 0x1a1614), 0, HALL + 1.16, FZ + 0.66, false);
   for (const bx of [-0.62, 0.62]) kit.box(0.06, 0.06, 0.5, lambert(null, 0x4a3020), bx, HALL + 4.16, FZ + 0.6, false); // os braços que seguram a vara
-  const banner = makeCloth(kit, ctx, { x: 0, y: HALL + 3.35, z: FZ + 0.8, nx: 0, nz: 1, words: ['boato'], size: 0.62, color: '#a03a48', mark: false, tall: 0.5, key: 'estandarte' });
+  const banner = makeCloth(kit, ctx, { x: 0, y: HALL + 3.35, z: FZ + 0.8, nx: 0, nz: 1, words: ['boato'], size: 0.62, color: '#a03a48', mark: false, tall: 0.5, key: 'estandarte', wind: 0.3 }); // (§151: os furos do teto deixam entrar um ar um pouco mais forte)
   let bonusBanner = false;
   const niche = makeGemNiche(kit, ctx, 0, HALL + 3.3, FZ + 0.35, 0, 1, () => (bonusBanner = true), 'p12'); // (era uma gema; agora uma folha dela: DESIGN.md §69)
 

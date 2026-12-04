@@ -14,7 +14,9 @@ import { shotGate } from './shell';
 import { ratAlongWall } from '../critters';
 import { barrelCeiling, traces, wallWithWindows } from './dress';
 import { mistBank } from '../fx';
+import { openSky } from '../sky';
 import { makeBurnLine, type BurnLine } from '../burnline';
+import { HangCloth, PANO_FISICA } from '../hangcloth';
 import type { Inscription } from '../inscription';
 import type { Ambience, Box, Ctx, Interactable, Rect, Room, Socket } from '../types';
 import { T as Tr } from '../../i18n';
@@ -130,6 +132,7 @@ export interface FireExtra {
   clampDie?(p: THREE.Vector3, vel: THREE.Vector3, e: number, R: number): void;
   judgeFail?(lit: boolean[]): void; // (trava julgada na porta) a Casa recusou o conjunto; `lit` = as frases acesas ANTES de ela apagar tudo
   skip?(): void; // salvamento: a sala volta resolvida (grades em cima etc.)
+  haze?: Room['haze']; // (§154) a névoa do ar da sala, no pós-processo
 }
 
 export interface FireSpec {
@@ -350,29 +353,9 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
   let vaultTop: ((x: number) => number) | null = null;
   if (spec.vault && !spec.sky) vaultTop = barrelCeiling(kit, X0, X1, Z0, Z1, H, spec.vault === true ? {} : spec.vault);
   else if (!spec.sky) kit.plane(W, L, kit.brick([W / T, L / T], 0.65, 19), 0, H, zm, Math.PI / 2);
-  else {
-    // o céu: uma placa clara bem acima das paredes, com nuvens em pixels (sem luz e sem névoa)
-    const c = document.createElement('canvas');
-    c.width = 64;
-    c.height = 64;
-    const g = c.getContext('2d')!;
-    // (DESIGN.md §100: o céu é NÉVOA, como no pátio da abertura. Antes era azul pálido com nuvens: via-se "o lado de fora")
-    g.fillStyle = '#a4a2b4';
-    g.fillRect(0, 0, 64, 64);
-    for (let k = 0; k < 90; k++) {
-      const x = (k * 37) % 64;
-      const y = (k * 23 + (k % 7) * 5) % 64;
-      g.fillStyle = k % 3 ? '#adabbc' : '#9a98ab';
-      g.fillRect(x, y, 6 + (k % 5), 2);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.NearestFilter;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(4, 4);
-    t.colorSpace = THREE.SRGBColorSpace;
-    kit.plane(W * 3, L * 3, new THREE.MeshBasicMaterial({ map: t, fog: false }), 0, H + 10, zm, Math.PI / 2, 0, false);
-  }
+  // o céu (DESIGN.md §100: é NÉVOA, como no pátio da abertura). §152: era uma placa de nuvens 10 m acima das paredes e, de baixo, lia-se como
+  // uma tampa baixa colada no topo delas; agora é a cúpula que anda com a câmera e fica no fundo de tudo (sky.ts)
+  else openSky(kit);
   if (import.meta.env.DEV && typeof spec.vault === 'object' && spec.vault.oculus) {
     // (o feixe do óculo não pode cair em cima de coisa de puzzle)
     const lz = spec.vault.oculus === 'B' ? Z0 + (spec.vault.reach ?? 3.4) : Z1 - (spec.vault.reach ?? 3.4);
@@ -761,7 +744,7 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
   // ── panos (boatos tecidos sobre a pedra) ──
   interface Cloth {
     mesh: THREE.Mesh;
-    tex: THREE.CanvasTexture;
+    sim: HangCloth; // o pano com peso (DESIGN.md §151)
     top: number;
     h: number;
     w: number;
@@ -838,15 +821,17 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
     tx.magFilter = THREE.NearestFilter;
     tx.minFilter = THREE.NearestFilter;
     tx.colorSpace = THREE.SRGBColorSpace;
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tx, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
-    mesh.rotation.y = Math.atan2(n.x, n.z);
     const cc = center.clone().addScaledVector(n, 0.06);
-    mesh.position.set(cc.x, top - h / 2, cc.z);
+    // (§151) a grade com peso: pende da vara, o ar da sala a mexe (mais num pátio aberto), a pedra atrás a segura a 2,5 cm. Ela continua COBRINDO
+    // a palavra talhada (que só aparece com o pano meio queimado) e os símbolos tecidos continuam legíveis: o balanço é de poucos centímetros
+    const sim = new HangCloth({ w, h, top: new THREE.Vector3(cc.x, top, cc.z), n, map: tx, wall: 0.06, wind: spec.sky ? 0.45 : 0.2, seed: ci * 17.3 + 3 });
+    const mesh = sim.mesh; // (noCollide: fino e rente à pedra; o Fogo o queima pela distância, §124)
     kit.group.add(mesh);
     // a vara de onde ele pende
     const rod = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, w + 0.2), lambert(null, 0x4a3020));
     rod.rotation.y = Math.atan2(n.x, n.z) + Math.PI / 2;
     rod.position.set(cc.x + n.x * 0.02, top + 0.02, cc.z + n.z * 0.02);
+    rod.userData.noCollide = true; // (a vara: 6 cm, colada na parede; §124)
     kit.group.add(rod);
     if (covered) covered.visible = false;
     const fake: Inscription = {
@@ -870,17 +855,15 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
       kit.group.add(f);
       return f;
     });
-    return { mesh, tex: tx, top, h, w, center: new THREE.Vector3(cc.x, top - h / 2, cc.z), n, right, covered, fake, k: 0, burning: false, flames, lamp: kit.light(cc.x + n.x * 0.5, top - h / 2, cc.z + n.z * 0.5, 0xff7a2e, 0) };
+    return { mesh, sim, top, h, w, center: new THREE.Vector3(cc.x, top - h / 2, cc.z), n, right, covered, fake, k: 0, burning: false, flames, lamp: kit.light(cc.x + n.x * 0.5, top - h / 2, cc.z + n.z * 0.5, 0xff7a2e, 0) };
   });
   const restoreCloths = () => {
     for (const c of cloths) {
       c.k = 0;
       c.burning = false;
       c.mesh.visible = true;
-      c.mesh.scale.y = 1;
-      c.mesh.position.y = c.top - c.h / 2;
-      c.tex.repeat.y = 1;
-      c.tex.offset.y = 0;
+      c.sim.burn.value = 0;
+      c.sim.reset();
       c.fake.hidden = false;
       c.flames.forEach((f) => (f.visible = false));
       c.lamp.intensity = 0;
@@ -1108,9 +1091,10 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
     if (kind < 4 && !busy && !spec.doorY) traces(kit, kind, tx, tz, { x: sx * spec.hx, z: tz - 0.9, nx: -sx, nz: 0 }, hsh % 97);
     if (import.meta.env.DEV) (((globalThis as Record<string, unknown>).__rastros ??= {}) as Record<string, unknown>)[spec.name] = { kind, busy: !!busy, tx, tz };
   }
-  // (cenógrafo) a NÉVOA nos lugares abertos (DESIGN.md §100): numa sala a céu aberto, véus de névoa boiam no alto das paredes, tapando o céu
-  // (lá fora nunca se vê nada). Ficam todos acima de 3,4 m: não passam na frente do que se lê nem das fagulhas.
-  if (spec.sky) kit.fxUpd.push(mistBank(kit.group, { x0: X0 + 1, x1: X1 - 1, z0: Z0 + 1, z1: Z1 - 1, y0: Math.max(3.6, H - 1.6), y1: H + 1.8, n: 9, size: [4, 7], opacity: 0.55 }));
+  // (cenógrafo) a NÉVOA nos lugares abertos (DESIGN.md §100): numa sala a céu aberto, véus de névoa boiam acima das paredes, tapando o céu
+  // (lá fora nunca se vê nada). §152: o véu INTEIRO fica acima do topo das paredes (a borda de baixo de um véu de 6 m, com o balanço, fica a
+  // 20 cm acima delas). Antes os véus desciam até a altura das galerias e, da entrada, liam-se como um pedaço do céu ABAIXO do topo da parede
+  if (spec.sky) kit.fxUpd.push(mistBank(kit.group, { x0: X0 + 1, x1: X1 - 1, z0: Z0 + 1, z1: Z1 - 1, y0: H + 3.5, y1: H + 5.5, n: 9, size: [3.5, 6], opacity: 0.55 }));
   // (cenógrafo) UM RATO rente à parede mais livre da sala (DESIGN.md §100): só sai com o jogador longe, corre de uma toca a outra e some
   {
     const span = (side: 'L' | 'R'): [number, number][] => [
@@ -1169,6 +1153,7 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
     start: new THREE.Vector3(0, 0, 1.2),
     startYaw: 0,
     fog: spec.fog ?? { color: '#0a0a11', near: 3.5, far: 18 },
+    haze: extra.haze,
     ambient: spec.ambient ?? { color: 0x706ea8, intensity: 1.6 },
     boxes: [...boxes, ...kit.boxes],
     sockets: [...braziers.map((b) => b.socket), ...shelves],
@@ -1408,16 +1393,16 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
           }
           if (c.burning) {
             c.k = Math.min(1, c.k + dt / 2);
+            c.sim.burn.value = c.k;
+          }
+          if (PANO_FISICA) c.sim.step(dt, t, ctx);
+          if (c.burning) {
             const rest = 1 - c.k;
-            c.mesh.scale.y = Math.max(0.001, rest);
-            c.mesh.position.y = c.top - (c.h * rest) / 2;
-            c.tex.repeat.y = Math.max(0.001, rest);
-            c.tex.offset.y = c.k;
-            const by = c.top - c.h * rest;
+            // as chamas andam na borda que queima, no pano de verdade (deformado)
             c.flames.forEach((f, k) => {
               f.visible = rest > 0.02;
-              f.position.copy(c.center).addScaledVector(c.right, (k - 1) * c.w * 0.33).addScaledVector(c.n, 0.08);
-              f.position.y = by + 0.12;
+              c.sim.at(0.5 + (k - 1) * 0.33, Math.min(1, c.k + 0.02), f.position).addScaledVector(c.n, 0.08);
+              f.position.y += 0.12;
               f.material.map = kit.frame(t * 10 + k * 2);
             });
             c.lamp.intensity = rest > 0.02 ? 30 : 0;

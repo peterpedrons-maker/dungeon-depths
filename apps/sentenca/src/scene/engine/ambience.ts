@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { dialogueStore } from '../../story/dialogue';
 import { chatterStore } from '../../story/chatter';
 import { QUARTO } from './constants';
+import { lightEnv } from '../kit';
 import type { Sfx } from '../audio';
 import type { Place } from '../place';
 import type { Room } from '../types';
@@ -144,6 +145,34 @@ export function createAmbience(cx: AmbienceCtx) {
       else arr[k].set(0, 0, 0, 0);
     }
     postMat.uniforms.uTime.value = t % 1000;
+    updateHaze();
+  };
+  // A NÉVOA DO AR (DESIGN.md §154): a primeira sala ativa que tem `haze` manda a caixa, a densidade e as cores para o pós-processo; sem
+  // nenhuma, ele não faz a conta (uHazeOn = 0). A caixa corta o raio: de uma sala vizinha, só o trecho visto DENTRO do Claustro fica enevoado
+  const hzU = postMat.uniforms;
+  const hzInv = new THREE.Matrix4();
+  let hzRooms: number[] = []; // as salas com névoa (só o Claustro): procuradas de novo só quando a lista de salas muda
+  let hzN = -1;
+  const updateHaze = () => {
+    if (hzN !== rooms.length) {
+      hzN = rooms.length;
+      hzRooms = rooms.flatMap((r, i) => (r.haze ? [i] : []));
+    }
+    let hi = -1;
+    if (cx.mode === 'play' || cx.mode === 'title') for (const i of hzRooms) if (activeRooms.has(i)) { hi = i; break; }
+    hzU.uHazeOn.value = hi >= 0 ? 1 : 0;
+    if (hi < 0) return;
+    const h = rooms[hi].haze!;
+    camera.updateMatrixWorld();
+    rooms[hi].group.updateMatrixWorld();
+    hzInv.copy(rooms[hi].group.matrixWorld).invert();
+    (hzU.uHazeM.value as THREE.Matrix4).multiplyMatrices(hzInv, camera.matrixWorld);
+    (hzU.uHazeB0.value as THREE.Vector3).set(h.box[0], h.box[1], h.box[2]);
+    (hzU.uHazeB1.value as THREE.Vector3).set(h.box[3], h.box[4], h.box[5]);
+    (hzU.uHazeD.value as THREE.Vector4).set(h.dens[0], h.dens[1], h.dens[2], h.dens[3]);
+    (hzU.uHazeE.value as THREE.Vector4).set(h.dens[4], h.H, h.k(), Math.max(0.1, lightEnv.scale));
+    (hzU.uHazeLo.value as THREE.Color).copy(h.lo);
+    (hzU.uHazeHi.value as THREE.Color).copy(h.hi);
   };
   // a sala resolvida ESTREMECE: fios de pó caem do teto em volta do jogador (DESIGN.md §100). Procura o teto com alguns raios para cima; onde
   // não há teto (pátio, claustro), nada cai

@@ -422,7 +422,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
         books.push({ kind, z });
         return;
       }
-      const cloth = makeCloth(kit, ctx, { x: -WX + 0.06, y: 1.5, z, nx: 1, nz: 0, words: kind === 'boato' ? ['livro'] : [], size: 0.22, color: kind === 'boato' ? '#6a2a2a' : '#c8b890', mark: kind === 'boato', key: `livro${k}`, secs: 1.6 });
+      const cloth = makeCloth(kit, ctx, { x: -WX + 0.06, y: 1.5, z, nx: 1, nz: 0, words: kind === 'boato' ? ['livro'] : [], size: 0.22, color: kind === 'boato' ? '#6a2a2a' : '#c8b890', mark: kind === 'boato', key: `livro${k}`, secs: 1.6, wind: 0.15 }); // (§151: a ala é fechada: um ar bem fraco)
       books.push({ kind, cloth, z });
     });
     kit.box(0.3, 0.06, 5.4, kit.slab, -WX + 0.15, 0.98, -17, false); // a prateleira

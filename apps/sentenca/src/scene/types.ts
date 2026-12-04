@@ -179,6 +179,10 @@ export interface Room {
   start: THREE.Vector3; // pés do jogador (ponto de reinício da sala)
   startYaw: number;
   fog: { color: string; near: number; far: number };
+  // (DESIGN.md §154) a NÉVOA DO AR desta sala, no pós-processo, só dentro da caixa dela (o Claustro do Vento): `box` = x0, y0, z0, x1, y1, z1
+  // (coordenadas da sala); `dens` = por metro: constante, a do alto (no topo das paredes, y = H), escala da altura (m), a rente ao chão, escala
+  // dela (m); `lo`/`hi` = a cor embaixo e perto da abertura (já em linear); `k()` = a força agora (as ondas engrossam a névoa)
+  haze?: { box: [number, number, number, number, number, number]; dens: [number, number, number, number, number]; H: number; lo: THREE.Color; hi: THREE.Color; k(): number };
   ambient: { color: number; intensity: number };
   boxes: Box[]; // sólidos para o dado
   sockets?: Socket[]; // pontos de encaixe ao posicionar o dado
