@@ -24,6 +24,7 @@ import { buildC2Lacuna } from '../rooms/c2lacuna';
 import { buildC2LousaGiz } from '../rooms/c2lousagiz';
 import { buildC2Movel } from '../rooms/c2movel';
 import { buildC2Cestos } from '../rooms/c2cestos';
+import { buildC2FioPesado } from '../rooms/c2fiopesado';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
@@ -98,6 +99,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2LousaGiz] : []), // NÍVEL 7. A LOUSA DE GIZ (Fogo + Peso + giz): pedras, o dado e o giz escrevem JULGAR; o centro começa afundado e só sobe pelo IGUAL da roda (DESIGN.md §140)
     ...(CAP2 ? [buildC2Movel] : []), // NÍVEL 8. O MÓBILE (Fogo + Peso + giz): uma balança pendurada noutra (P = Q, P + Q = R); o fogo põe e tira peso, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade (DESIGN.md §141)
     ...(CAP2 ? [buildC2Cestos] : []), // NÍVEL 8. A BALANÇA QUE FALA (Fogo + Peso + giz): cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto vazio e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME»; o Escrivão escreve do alto; a gema da borda (DESIGN.md §142)
+    ...(CAP2 ? [buildC2FioPesado] : []), // NÍVEL 9. O FIO PESADO (Fogo + Peso + giz): escrever ESCREVER no chão do Fio; o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede (o tempo), o giz risca a linha por cima do apagado (DESIGN.md §143)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).

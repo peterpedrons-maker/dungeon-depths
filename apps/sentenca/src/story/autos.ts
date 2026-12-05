@@ -61,6 +61,14 @@ export const ROOM_AUTOS: Record<string, string> = {
   // estela e a demonstração (o critério da Lacuna e da Lousa de Giz). Não ajuda no puzzle: não diz em que prato nem quanto. Narrador, 30/11.
   // Força 0 na escada E2: fala do que se faz na sala, não de quem escreve)
   'O Móbile': 'mais',
-  // (placeholder do enigmista: DIZER, a sugestão da ficha, «a balança que fala»; o léxico a põe no cap. 3, então lê depois. O narrador decide)
+  // (bate: ela ouviu a balança falar; os autos registram o que se diz, e aqui o peso só existe dito. Lê-se no cap. 3 (já tem figura na estela dos
+  // Banhos Secos, a que fala, «CONTÁVEIS DIZER CONFIRMADO»): avistado agora, relido depois. No mapa do caderno, ao lado do ESCREVER da s16, que o Escrivão escreve nesta
+  // sala: o dito e o escrito, a giz. VAZIO e DENTRO entregariam o puzzle; LER é a palavra da fala dele. Não ajuda no puzzle. Narrador, 30/11.
+  // Força 0 na escada E2: fala da sala, não de quem escreve)
   'A Balança que Fala': 'dizer',
+  // (bate, e não é sugestão: é o título que o Escrivão escreve a giz, do alto da s15, em cima da porta desta sala, a mesma porta que se via SEM
+  // título do Mirante, HISTORIA.md F2. É também o glifo que a sala pede no chão (o modelo sobre o arco da porta do fundo): o que ele escreveu na
+  // entrada é o que o jogador escreve dentro. Lê-se desde o cap. 1. Força 1, a prevista para a cena da s15 (E3); a sala não acrescenta nada a
+  // ela. Enigmista, 30/11; o narrador confere)
+  'O Fio Pesado': 'escrever',
 };

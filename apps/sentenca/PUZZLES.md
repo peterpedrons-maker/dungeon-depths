@@ -1202,6 +1202,80 @@ cesto não pesa** (como no cesto aberto do canto da sala, no do Contrapeso e no 
   demonstração). Os erros: DOIS e TRÊS com o dado no CRIME (a PENA sobe), QUATRO e UM com o dado na PENA (desce); uma corda só (o soquete
   pisca); a 3ª corda não pega. O segredo: a laje sobe, a borda, o nicho, a gema. `verify_colisao --sala 40` (também `--resolvidas`): zero buracos.
 
+### Sala 41 (cap. 2, s16) — O Fio Pesado — NÍVEL 9 (Fogo + Peso + giz; `tools/verify_c2_fio_pesado.mjs`; `rooms/c2fiopesado.ts`, `pesoGangorra.ts`; DESIGN.md §143)
+**Escrever ESCREVER no chão do Fio de Fogo: o fogo põe os pontos, o peso fecha as saídas, o giz risca a linha.** O chão das Gangorras (sala 31) de
+novo: nove braseiros em grade (casas 0 a 8, linha a linha; a linha 0 é a do fundo, a da porta; a coluna 0, a da esquerda), canaletas de óleo que
+descem num sentido só (os chevrons mostram) e quatro **gangorras**: a **2-1**, a **2-5** e a **6-7** são IGUAL (ficam como o dado as deixa; o IGUAL
+das bochechas acende), a **3-4 PENDE** (uma pedra presa na ponta do 4: recolhido o dado, ela volta). Fixas: 1→0, 1→4, 0→3, 4→7, 4→8, 7→8, 5→8.
+Mais dois **braseiros de parede**, em prateleiras de pedra, fora da grade: **F** à esquerda (entre a 2ª e a 3ª fileira) e **G** à direita (entre a
+1ª e a 2ª). Cada um tem duas canaletas **longas** que descem a parede em zigue-zague e atravessam o chão até uma casa: **F → 3** e **F → 6**;
+**G → 2** e **G → 5**. O fogo desce a parede **devagar** (6,5 s até o 3; 4 s até o 6), aceso o tempo todo; nas da grade, 0,8 s.
+- **Na porta:** «**ACENDER DOIS**» (duas ignições; um soquete acende a cada uma, a 3ª não pega; com uma só e o fogo parado, o soquete que falta
+  pisca) e o glifo **ESCREVER** grande sobre o arco (os pontos 2, 3 e 6 e uma linha só, de 2 a 6, que passa por cima do braseiro do meio), com a
+  **cópia** ao lado, que mostra ao vivo o que está escrito no chão.
+- **O que a Casa lê**, 2 s depois de o fogo parar, com as duas ignições feitas: os **pontos** = braseiros acesos **da grade**; as **linhas** =
+  canaletas e calhas **da grade** por onde o fogo correu + **riscos de giz no chão** de um braseiro a outro (a regra da Lousa de Giz, sala 38). F,
+  G e as canaletas de parede não são lidos. Certo: a cópia fica de ouro, ESCREVER e «ACENDER DOIS» acendem, a porta abre. Errado: a cópia pisca o
+  que foi escrito, a legenda e o escuro (2,5 s), que repõe tudo (braseiros apagados, calhas no começo, óleo novo; o dado volta à mão). O giz fica.
+
+**Solução:**
+1. Com o giz, riscar no chão a linha **2-6** (do canto do fundo à direita ao canto da frente à esquerda), por cima do braseiro do meio, que fica
+   apagado. (A cópia a mostra; o giz tem de estar lá antes de o fogo parar.)
+2. Com o Peso, virar a **2-1** (o dado na ponta do 2) e a **6-7** (na ponta do 6), recolhendo o dado cada vez. A **2-5 fica** como está.
+3. Com o Fogo, acender o **2**.
+4. Acender o braseiro de parede **F** (mais fácil de perto, entre o 3 e o 6, com a mira sobre a cesta; de dentro da grade, a ~4,6 m, lançando
+   alto). O fogo começa a descer a parede da esquerda.
+5. **Enquanto ele desce** (6,5 s com o dado já de volta à mão), trocar para o Peso e pôr o dado na **ponta do 3 da 3-4** (a que pende): ela vira
+   para o 3. O fogo chega ao 3, a poça da calha queima ali, e o 4 fica apagado. O 6 acende pelo outro braço de F e não vaza (a 6-7 desce para ele).
+6. A Casa lê: 2, 3 e 6 acesos, nenhuma linha de fogo na grade, a linha de giz 2-6: ESCREVER. A porta abre.
+- A ordem do 2 e de F pode ser trocada (F primeiro, segurar a 3-4 enquanto o fogo desce, recolher, acender o 2): o que importa é o dado estar na
+  ponta do 3 quando o fogo de F chegar lá.
+
+- **A dedução (o verificador prova que é a única: 632 610 casos, todos os pares de ignições, as duas ordens, a hora da 2ª e todo estado das calhas,
+  inclusive mudar QUALQUER calha depois de acender):**
+  - a linha de ESCREVER passa pelo 4, que não é ponto: fogo nenhum a risca (o fogo que corre acende a ponta). É do giz, e **o fogo não pode correr em
+    canaleta nenhuma da grade**;
+  - três pontos, duas ignições e nenhuma linha entre eles: **um braseiro de parede acende dois de uma vez, por fora**. F dá o 3 e o 6; G daria o 2 e
+    o **5**, que sobra. Então **F e o 2**;
+  - toda saída de óleo dos três pontos tem de descer **para** eles: a 2-1 (sai do 2) e a 6-7 (sai do 6) viram; a 2-5 já desce para o 2;
+  - a **3-4 pende** para o 4: no sentido dela o 3 vaza, e virada ela não fica. O dado é preciso na mão para acender... mas o fogo de F leva 6,5 s
+    descendo a parede, à vista: **dá tempo de o mesmo dado pesar depois de acender**.
+- **A ideia nova desta sala** (o que a sala 31, As Gangorras, e o Fio de Fogo e O Fogo que Corre, do cap. 1, não pediam):
+  - **o tempo do fogo vira ferramenta**: depois de acender, enquanto o fogo desce, o mesmo dado faz um segundo trabalho (pesar). Nas Gangorras,
+    segurar a que pende depois de acender perdia por 0,9 s, e a resposta usava o sentido dela; no Fogo que Corre o tempo era contra (a chama
+    morria). Aqui o tempo é a janela, e o relógio é o próprio fogo descendo a parede;
+  - **o peso fecha, não guia**: nas Gangorras as calhas levavam o fogo para riscar as linhas de FAZER; aqui nenhuma pode levar (a linha é do giz), e
+    cada calha encostada num ponto tem de descer para ele;
+  - **uma fonte fora da grade** que a Casa não lê acende dois pontos sem linha entre eles.
+- **O jeito das Gangorras não serve:** montar tudo antes e acender (com a que pende no sentido dela) não escreve ESCREVER com nenhum par, nenhuma
+  montagem, nenhuma hora; o verificador prova.
+- **As armadilhas fecham:**
+  - **«virar tudo»** (a 2-5 também): o 2 vaza para o 5;
+  - **«os dois braseiros de parede»** (F e G, a simetria): o G acende também o 5;
+  - **«fogo no centro»** (a lição do Fio): o 4 aceso é um ponto a mais; e **acender a linha** (fogo descendo de 2 a 6) não existe: não há canaleta nos
+    vãos 2-4 e 4-6 (ali é o chão do giz);
+  - **dois dos três pontos direto**: o terceiro fica apagado (e o 3 aceso direto vaza na hora pela 3-4);
+  - **não segurar a 3-4, ou chegar tarde**: o fogo de F chega ao 3 e escorre pela calha para o 4 e adiante, à vista no chão e na cópia (o erro de
+    mão se vê como de mão).
+- **Cada pista é necessária:** sem a pedra presa (a 3-4 como IGUAL), viraria-se antes, sem tempo; com as canaletas de parede curtas (0,8 s), não
+  daria tempo (a mão leva ~2,3 s); sem o giz, os pontos 2, 3 e 6 não são palavra.
+- **O tempo (a janela tem relógio):** o relógio do fogo para durante a cena do dado queimando e só anda com o dado de volta à mão; daí, 6,5 s até o
+  3. Quem já está no lugar leva ~2,3 s (reagir, trocar de face, mirar, posicionar, o dado assentar); o lento, ~3,6 s: sobram ~2,9 s. Do lugar de
+  segurar (dentro da grade, entre o 3, o 4, o 6 e o 7), mirando a ponta do 3, o fogo descendo a parede da esquerda fica na tela inteiro.
+- **Custo de chutar:** ao acaso, 880 combinações (8 montagens das IGUAL × 55 pares de ignição × segurar ou não), ~441 tentativas de ~24 s
+  (~3 h). Quem entendeu F e o 2 e testa as calhas: ~8,5 tentativas (~4 min). Quem traz o jeito das Gangorras: nenhuma das 440 montagens serve.
+  Quem lê: 1 (~25 s). Virar uma calha por vez não escreve nada sozinho.
+- **Alcance:** as duas pontas de toda calha se posicionam do chão livre (a 1,15 m); o Fogo alcança F (de 525 lugares de 20 cm de onde também se
+  põe o dado na ponta do 3), G e o 2 por arremesso de verdade (a conta do motor: a mão 0,6 m à frente do olho, 0,3 à direita, 0,26 abaixo).
+- **A mira nas cestas de parede (05/12):** F e G ficam a 2,15 m, acima do olho; com a face de Fogo, a mira sobre a cesta vira o ícone de acender e
+  o dado vai em arco até ela, quando o arco alcança (de perto: 219 lugares de onde também se põe o dado na ponta do 3 sem andar). De longe a mira
+  não acende, e lança-se alto, como no capítulo 1. Sem isso, o arremesso reto batia no ferro e um quique podia cair no braseiro 6 e gastar uma
+  ignição (DESIGN.md §143.6).
+- **A sala:** entra-se pela parede leste (a porta da sala 40, no mesmo nível); o mirante da sala 31 na frente da grade (de lá, a calha mais longe a
+  16° para baixo, F e G a 56° e 35° do meio); a porta no fundo. Em cima da entrada, por dentro, o título dos autos a giz: **ESCREVER**, o que o
+  Escrivão escreveu na sala 40.
+- **Palavras:** ACENDER e DOIS (cap. 1); ESCREVER é o modelo a copiar (um desenho), e o título.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

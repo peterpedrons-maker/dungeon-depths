@@ -233,7 +233,13 @@ BALFALA = Room(115, 'S', 90.0, -8.0)
 _px, _py = BALFALA.P(5.95, 0.85)
 put(R2(115, 'Balança que Fala', 'A Balança que Fala', None, None, None, -9.0, -1.0, -6.0, -8.0, room=BALFALA,
        parts=[(None, -9.0, -1.0), ((_px - 0.72, _py - 0.72, _px + 0.72, _py + 0.72), -13.85, -9.0)]))
-put(mk(116, 'O Fio Pesado', 'O Fio Pesado', (58.0, 2.5, 78.0, 13.5), 'E', 8.0, 'W', 'W', 8.0, 'W', -8.0, -3.5, -8.0, -8.0))
+# (a s16 já existe no jogo: rooms/c2fiopesado.ts; DESIGN.md §143. A caixa é a da estimativa, 20 × 11 m (58–78 × 2,5–13,5), girada para o OESTE
+# com a origem em (76, 8): entra-se pela parede leste em z 8 (o corredor plano da porta da s15, a -8) e sai-se pela parede oeste em z 8, para a
+# s17; o chão a -8, o teto a -3,5, como a planta. A parede da DIREITA de quem entra é a do norte, a do lado do salão de pesos (a 4,5 m dele): a
+# porta da s16 que o Mirante vê sem título, no salão, fica no prolongamento da sala, no x 66 (local z -10, o meio da grade). Sem furo)
+S[116] = {'n': 'O Fio Pesado', 'x0': -5.5, 'x1': 5.5, 'z0': -18.0, 'z1': 2.0, 'door': -18.0, 'ent': 2, 'exit': [0, -18, 0, -1], 'entry': [0, 2, 0, -1], 'y': -8.0, 'h': 4.5}
+FIOPES = Room(116, 'W', 76.0, 8.0)
+put(R2(116, 'O Fio Pesado', 'O Fio Pesado', None, None, None, -8.0, -3.5, -8.0, -8.0, room=FIOPES))
 put(mk(117, 'O Ensaio', 'O Ensaio', (43.0, -21.0, 55.0, 1.0), 'S', 49.0, 'N', 'E', -12.0, 'E', -12.0, -7.5, -8.0, -16.0))
 SALAO = (58.0, -22.0, 78.0, -2.0)
 put(R2(118, 'Balança Grande', 'A Balança Grande (o fundo do salão de pesos)', SALAO, ((58.0, -12.0), (1, 0)), ((78.0, -12.0), (1, 0)), -16.0, 12.0, -16.0, -16.0, tabs=['2', 'T', 'S', 'F'], kind='salao'))
@@ -484,7 +490,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz'), (MOVEL, 'O Móbile'), (BALFALA, 'A Balança que Fala')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz'), (MOVEL, 'O Móbile'), (BALFALA, 'A Balança que Fala'), (FIOPES, 'O Fio Pesado')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo

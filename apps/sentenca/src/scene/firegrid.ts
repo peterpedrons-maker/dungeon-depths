@@ -67,6 +67,7 @@ export interface GridEdge {
   a: number;
   b: number;
   vis?: GridEdgeVis;
+  time?: number; // (s) quanto o fogo leva para correr esta canaleta; sem isto, o `runTime` da grade (as canaletas longas de parede da s16)
 }
 export class FireGrid {
   lit: boolean[] = Array(9).fill(false);
@@ -91,7 +92,7 @@ export class FireGrid {
   }
   tick(dt: number) {
     for (const r of [...this.runs]) {
-      r.u += dt / this.runTime;
+      r.u += dt / (r.e.time ?? this.runTime);
       r.e.vis?.set(Math.min(1, r.u), false);
       if (r.u >= 1) {
         this.runs.splice(this.runs.indexOf(r), 1);

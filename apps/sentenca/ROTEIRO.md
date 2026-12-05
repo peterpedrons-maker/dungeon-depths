@@ -36,7 +36,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
 | s15 | A Balança que Fala (3ª gema, `esc`) | **pronta**: puzzle, textos e arte (05/12: a arte trazida de volta de `docs/pausado/`, DESIGN §142.6; a legenda «Iguais por fora.» e o inglês «The Scale that Speaks» já no jogo) |
-| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **a próxima**: feita e pausada antes do commit (`docs/pausado/`, ainda no patch); trazer de volta, conferir com o enigmista; arte, textos e a folha p26 a fazer |
+| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **puzzle no jogo** (05/12: trazida do patch e conferida pelo enigmista, DESIGN §143.6; resolvida no navegador com arremessos de verdade, PC e celular; a mira de Fogo nas cestas de parede é nova). **Falta:** a arte (cenógrafo), os textos (narrador: nome, subtítulo e legenda são placeholders) e a folha p26 |
 | s17 | O Ensaio | por fazer |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
 | — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
@@ -51,8 +51,8 @@ s18).
    o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
    do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o
    trabalho de cada quadro no celular (picos ainda acima de 50 ms; medir com `tools/verify_desempenho.mjs`) e testar no Android do Pedro.
-   **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 já está no jogo (§142.6); a s16 e a C8 nova continuam no patch de
-   `docs/pausado/` (o patch ainda tem a parte da s15: ao trazer a s16, pular os trechos de `c2cestos.ts` e `pesoCestos.ts`).
+   **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6) e o puzzle da s16 (§143.6) já estão no jogo; só a C8 nova continua
+   no patch de `docs/pausado/` (`c8.ts`, `c2mirante.ts`, `verify_c2_constelacoes.mjs`), esperando a decisão do Pedro (abaixo).
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
@@ -69,7 +69,10 @@ jogando e os relatórios de erro do aparelho dele.
 ## Ideias e pendências guardadas (não esquecer, não agora)
 - **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria e **difícil de achar** (achar que existe já é
   parte do puzzle); nem toda constelação precisa dar gema. O capítulo 1 fica como está (C1, C2, C3, C6 e a C-Bib); o capítulo 2 tem duas (C7 e
-  a C8, que está sendo refeita: era a versão simples da grade da s13); dos capítulos 3 em diante, menos (uma por capítulo, no máximo duas).
+  a C8, que está sendo refeita: era a versão simples da grade da s13; no jogo ainda está a antiga, das pedras nas cordas); dos capítulos 3 em
+  diante, menos (uma por capítulo, no máximo duas). **A C8 nova espera o Pedro (05/12):** a do patch (a lona que queima e esconde a lousa, a capa
+  polida do parapeito que só o giz esfregado mostra, as placas que travam e fazem do dado a pena) ou outra ideia (o enigmista
+  levou duas opções ao Pedro em 05/12; nada da C8 nova entra antes da decisão).
 - O giz no chão de longe vira pontinhos: garantir no mínimo 1 pixel de tela no traço (proposta do cenógrafo, `DESIGN.md` §141.1).
 - Build da armação do dado; ranking por número de arremessos; minimapa com anotações persistentes (`CLAUDE.md`, «ficam para depois»).
 - Os segredos opcionais estilo Metroidvania que precisam de faces futuras (a gema escondida da sala 4 do cap. 1 espera o Eco).

@@ -34,7 +34,7 @@
 | 13 | A Lousa de Giz | Peso + Fogo + giz | 7 | o fogo derruba as pedras, o dado põe o último ponto, o giz risca as linhas: JULGAR (e a cruz MAIS é a armadilha) | `verify_c2_lousa_giz` |
 | 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
 | 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto VAZIO e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME» (no jogo, `?cap2=1`) | `verify_c2_cestos` |
-| 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos, o peso fecha as saídas (e segura a que pende enquanto o fogo desce), o giz risca a linha | `verify_c2_fio_pesado` |
+| 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede, o giz risca a linha (no jogo, `?cap2=1`) | `verify_c2_fio_pesado` |
 | 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; dois vazios fazem dois boatos dizerem o mesmo; o dado no CRIME | `verify_c2_cestos` |
 | 18 | A Balança Grande | Peso + Fogo + giz | 10 | cinco cestos, um deles sobre o prato do CRIME (o que cai lá conta contra); o CRIME com a frase lisa, quatro boatos e a lei DOIS; o altar do Eco; a linha 2 | `verify_c2_cestos` |
 
@@ -79,7 +79,7 @@ placa do julgamento não conta). Ficha por ficha:
 | 13 | quais barras queimam (quais pedras caem) | onde o dado é o ponto | (como a s5, com o giz por cima) | mistura |
 | 14 | quais cordas queimar (em cima soma, embaixo tira) e acender o COLOCAR | o prato do dado | o fogo põe e tira peso nas duas vigas | mistura |
 | 15, 17, 18 | quais cestos caem (é a resposta) | o prato do dado (2 na conta) | o fogo escolhe os pesos, o dado fecha a soma | mistura |
-| 16 | onde estão as duas ignições | quais gangorras virar; segurar a que pende DEPOIS de acender | o peso fecha as saídas do fogo, com tempo | mistura |
+| 16 | onde estão as duas ignições (F, o de parede, e o 2) | quais gangorras virar; segurar a que pende DEPOIS de acender | o peso fecha as saídas do fogo; o tempo do fogo dá o dado de volta para pesar | mistura |
 
 Os respiros, a Biblioteca e as áreas livres ficam como estão; os segredos que já misturam: a C7 (Peso + Fogo), a C8 (as três), o elevador da s9.
 
@@ -112,15 +112,16 @@ seguinte):
 | 13 | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto |
 | 14 | balança pendurada noutra e funil | Fogo + Peso + giz | o número antes da coisa é quantidade; uma viga sente tudo o que pende dela |
 | 15 | cestos fechados | Fogo + Peso + giz | o peso só se lê, juntando frases; o cesto vazio; a ignição que não pesa |
-| 16 | Fio de Fogo, gangorras, braseiros de parede | Fogo + Peso + giz | segurar a que pende DEPOIS de acender, com o fogo correndo; a linha a giz por cima do apagado |
+| 16 | Fio de Fogo, gangorras, braseiros de parede com canaletas longas | Fogo + Peso + giz | **o tempo do fogo é ferramenta**: o mesmo dado acende e, enquanto o fogo desce a parede (6,5 s, à vista), pesa na que pende (na s6 não dava tempo; no Fogo que Corre o tempo era contra); **o peso fecha, não guia** (nenhuma canaleta da grade pode queimar: a linha é do giz, por cima do apagado); uma fonte fora da grade acende dois pontos. O jeito da s6 (montar antes e acender) não escreve com nenhum par, nenhuma montagem, nenhuma hora |
 | 17 | cestos fechados com boatos | Fogo + Peso + giz | supor e conferir; o vazio faz dois boatos dizerem o mesmo; o dado no CRIME |
 | 18 | cestos dos dois lados | Fogo + Peso + giz | o que cai no CRIME conta contra (uma diferença); o crime liso; o altar do Eco |
 
 **Os pares que se repetem sem subir:** (1) **a C8 depois da s13**: a C8 é a regra da s13 antiga e a camada 2 manda voltar depois da s13, sabendo
 mais do que ela pede; proposta (decisão do Pedro: muda um segredo pronto): a C8 ganha um ponto que a Casa já pôs e o glifo não tem (a ideia da s13 ao
 contrário), ou passa a valer na 1ª passagem; (2) **a gema `esc` e a s3**: a mesma lição de subir, sem nada novo; é camada 2 (notar), à vista; fica, e
-se o Pedro quiser mais, a laje começa IGUAL e pede uma corda queimada antes (a s9). (3) **s16**: ainda por fazer; a novidade é o tempo; na hora,
-conferir que não vira «a s6 com mais calhas». Os outros pares sobem (a tabela).
+se o Pedro quiser mais, a laje começa IGUAL e pede uma corda queimada antes (a s9). (3) **s16** (feita, 30/11; DESIGN.md §143): não é «a s6 com mais
+calhas». Ela pede três coisas que a s6 não pedia (o tempo do fogo como janela para o dado pesar depois de acender; fechar as saídas em vez de
+guiar o fogo; a fonte fora da grade), e o `verify_c2_fio_pesado` prova que o jeito da s6 não resolve. Os outros pares sobem (a tabela).
 
 ---
 
@@ -191,7 +192,7 @@ existe hoje, a não ser o que está marcado.
 | giz que LÊ | esfregar uma tábua lisa mostra a frase (s10, s15, s18, p27) | existe (`rub` em `fire.ts`) |
 | julgamento pelo dado | o dado de Peso descansando num prato (ou placa) dispara o julgamento: destrava, mostra o lado, abre ou apaga | existe como regra `commit` na placa (`fire.ts`) |
 | erro que repõe | o escuro (`ctx.blackout`), e então tudo volta: pedras sobem, cestos sobem, cordas refeitas e frias por 4 s, funis cheios, giz das casas apagado | o escuro existe |
-| canaleta longa com tempo | o fogo leva ~5 s para descer uma canaleta de parede (s16); **o relógio só começa quando a cena do dado queimando termina** (a 1ª vez de cada braseiro dura 1,5 s) | canaletas com tempo existem (O Fogo que Corre) |
+| canaleta longa com tempo | o fogo leva ~5 s para descer uma canaleta de parede (s16); **o relógio só começa quando a cena do dado queimando termina** (a 1ª vez de cada braseiro dura 1,5 s) | existe: `GridEdge.time` em `firegrid.ts` (s16: 6,5 s e 4 s) |
 | constelação com poste que sobe | a tocha só conta na altura da viga; viga com canaleta (o friso do cap. 1, agora numa viga reta) | a constelação e o friso existem |
 | o altar do Eco | `ctx.altar` reaproveitado com o marco do Eco e a face nova; o ECO talhado no fundo do nicho acende (`textos.md` §4) | existe (`ctx.altar`, §77) |
 | sons | `plateDown`, `plateUp`, `weightDown`, `weightUp`, `chainRun`, `liftStart`, `liftStop`, `scaleSettle`, `heavyDrag` | gravados (`docs/cap2/som.md`), sem sala |
@@ -748,6 +749,21 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a gema 3, no alto de onde o Escrivão escreveu (3.1).
 
 ### s16 · O Fio Pesado · nível 9 · Fogo + Peso + giz · `verify_c2_fio_pesado.mjs` (novo)
+> **2ª rodada (enigmista, 30/11: no jogo, `rooms/c2fiopesado.ts`; DESIGN.md §143; PUZZLES.md, Sala 41).** A ideia é a da ficha (ESCREVER; o fogo
+> põe os pontos, o peso fecha as saídas e segura a que pende enquanto o fogo desce, o giz risca a linha); o que mudou para caber no espaço, se ler
+> e não repetir a s6:
+> - **a bica do F saiu** (era mais uma calha de guiar o fogo, a ideia da s6): F tem duas canaletas fixas, ao 3 e ao 6;
+> - **a que pende é a 3-4, com a pedra no 4** (era a 6-7): quem segura de dentro da grade vê o fogo descendo a canaleta F→3 inteiro enquanto mira a
+>   ponta da calha (com a 6-7, a canaleta corria às costas dele); a 6-7 virou IGUAL e vira para o 6;
+> - **G dá o 2 e o 5** (era o 5 e o 8): a isca da simetria (F e G) acende um ponto do glifo e mais o 5;
+> - **as fixas** são 1→0, 1→4, 0→3, 4→7, 4→8, 7→8 e 5→8 (a 4→6 saiu: o vão 4-6 é o chão do giz);
+> - **os tempos**: F→3 6,5 s, F→6 4 s, G→2 e G→5 6,5 s; na grade, 0,8 s; o relógio do fogo para na cena do dado queimando e em toda cena ou
+>   conversa;
+> - **a solução**: o giz em 2-6; virar a 2-1 (ponta do 2) e a 6-7 (ponta do 6); a 2-5 fica; acender o 2 e F; enquanto o fogo de F desce, o dado na
+>   ponta do 3 da 3-4. Uma resposta só em 632 610 casos (todos os pares, as duas ordens, a hora da 2ª ignição e todo estado das calhas, mesmo
+>   mudando qualquer calha depois de acender); o jeito da s6 não escreve; ao acaso ~3 h, quem entendeu F e o 2 ~4 min, quem lê 1;
+> - **a p26** (3.5) fica para depois: a folha ainda não está no caderno (`herpages.ts`), e o escuro da punição já existe aqui (o segredo cabe).
+> A ficha de antes fica abaixo como registro.
 - **A ideia.** Sala de ESPAÇO (não de frases), a reprise do Fio de Fogo, das Gangorras e da Lousa de Giz juntos. Escrever **ESCREVER** (o verbo do
   giz, os pontos 2, 3 e 6 e uma linha só, 2-6, que passa por cima do braseiro do meio sem tocá-lo).
 - **A forma.** Nove braseiros em grade, canaletas que descem num sentido só e gangorras (2-1, 2-5 e 3-4, IGUAL; 6-7, que PENDE para o 7). Mais dois
@@ -865,7 +881,7 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 | 12 | NOME | lê se viu o Museu | o nome não é o peso |
 | 13 | ~~JULGAR~~ **MENOS** (narrador, 30/11) | lê (desde a s2) | tirar um ponto; JULGAR já é do Tribunal (`textos.md` §3) |
 | 14 | ~~COLOCAR~~ **MAIS** (narrador, 30/11) | lê (desde a s2) | pôr pedras; COLOCAR repetiria a estela; par com o MENOS da s13 (`textos.md` §3) |
-| 15 | DIZER | lê (cap. 1) | a balança que fala |
+| 15 | DIZER (narrador, 30/11: fica) | depois (cap. 3; figura nos Banhos Secos) | a balança que fala; bate (`textos.md` §3) |
 | 16 | ESCREVER | lê | é o que o Escrivão escreve, do alto, na s15 |
 | 17 | DE NOVO | depois (cap. 3) | o ensaio; e o Eco que chega na sala seguinte |
 | 18 | SENTENÇA | lê (cap. 1) | |

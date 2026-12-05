@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §142 (uma por sala), §135 (a cena do giz) | |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143 (uma por sala), §135 (a cena do giz) | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -5368,7 +5368,7 @@ uma trave sobre o prato do CRIME e cai nele); **[cenógrafo]** o cesto do CRIME 
 | 13 | A Lousa de Giz | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto (o centro começa afundado) |
 | 14 | O Móbile | balança pendurada noutra e funil | Fogo + Peso + giz | o número antes da coisa é quantidade; uma viga sente tudo o que pende dela |
 | 15 | A Balança que Fala | cestos fechados | Fogo + Peso + giz | o peso só se lê e se calcula juntando frases; o cesto vazio; a ignição que não pesa |
-| 16 | O Fio Pesado | Fio de Fogo, gangorras, braseiros de parede | Fogo + Peso + giz | segurar a que pende DEPOIS de acender, com o fogo correndo (o tempo); a linha a giz por cima do apagado |
+| 16 | O Fio Pesado | Fio de Fogo, gangorras, braseiros de parede com canaletas longas | Fogo + Peso + giz | o tempo do fogo é ferramenta: o dado acende e, enquanto o fogo desce a parede, pesa na que pende; o peso fecha as saídas em vez de guiar o fogo (a linha é do giz, por cima do apagado); uma fonte fora da grade acende dois pontos (§143) |
 | 17 | O Ensaio | cestos fechados com boatos | Fogo + Peso + giz | supor e conferir (a lei); o vazio faz dois boatos dizerem o mesmo; o dado no CRIME |
 | 18 | A Balança Grande | cestos dos dois lados | Fogo + Peso + giz | o peso que cai no CRIME conta contra (uma diferença); o crime liso; o altar do Eco |
 
@@ -5382,8 +5382,8 @@ uma trave sobre o prato do CRIME e cai nele); **[cenógrafo]** o cesto do CRIME 
   pedir primeiro uma corda queimada, como a s9.
 - **s7 e s10**, **s6 e s16**, **s5 e s13**: sobem (a torção da s10, o tempo da s16, as linhas e o ponto tirado da s13). **s2, s7, s10, s12, s14,
   s15**: cada balança pede uma coisa que a anterior não pedia (a tabela).
-- **s16** ainda não existe; a ficha (escrever ESCREVER, segurar a gangorra depois de acender) é a reprise de três salas, e a novidade é o tempo. Na hora
-  de fazer, conferir com esta tabela que ela não vira só «a s6 com mais calhas».
+- **s16** (feita, §143): não virou «a s6 com mais calhas». Pede três coisas que a s6 não pedia, e o verificador prova que o jeito da s6 (montar
+  antes e acender) não a resolve.
 
 ### 142.4 A s14: a estela fica onde está
 O cenógrafo (§141.1) viu que, do lugar de leitura, a frase da estela cai embaixo dos botões no celular. A conta, agora no `verify_c2_movel`: no
@@ -5464,6 +5464,119 @@ aberto (as caixas do dado são as chapas de antes), o poço, a roda, a borda, o 
   No navegador, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página: a solução com arremessos de Fogo de verdade (TRÊS e QUATRO, o dado de
   Peso na PENA: `solved`, a porta abre) de dois lugares no PC e de um no celular. Capturas: `docs/videos/c2s15_entrada.png`, `c2s15_balanca.png`,
   `c2s15_plaquetas.png`, `c2s15_cesto_aberto.png`; o passeio: `docs/videos/c2s15.mp4`.
+
+## 143. A sala 16 do capítulo 2: O Fio Pesado, o tempo do fogo como ferramenta (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2fiopesado.ts`; as calhas são as da s6, `pesoGangorra.ts`; a ficha s16, 2ª rodada, em `docs/cap2/puzzles.md`; nível 9;
+`tools/verify_c2_fio_pesado.mjs`; a solução no `PUZZLES.md`, Sala 41). Escrever **ESCREVER** (os pontos 2, 3 e 6 e uma linha só, 2-6, por cima do
+braseiro do meio, que fica apagado) no chão do Fio de Fogo, com as gangorras da s6 e dois **braseiros de parede** fora da grade. A rede e a
+geometria ficam no bloco `const SALA = {...}; // fim da SALA`, que o verificador lê do arquivo.
+
+### 143.1 O que o jogador precisa entender de novo (o pedido do Pedro: nada se repete sem subir)
+A s16 volta ao chão de três salas (o Fio de Fogo e O Fogo que Corre, do cap. 1; As Gangorras, s6). O que ela pede que nenhuma delas pedia:
+1. **O tempo do fogo é uma ferramenta.** O fogo de um braseiro de parede leva 6,5 s descendo a parede em zigue-zague, aceso o tempo todo, e o
+   relógio só anda com o dado de volta à mão. Nesse tempo, **o mesmo dado que acendeu faz um segundo trabalho**: pesa na ponta de uma calha que
+   pende, antes de o fogo chegar. Na s6, segurar a que pende depois de acender perdia por 0,9 s (o verificador de lá prova), e a resposta usava
+   o sentido dela; no Fogo que Corre o tempo era contra o jogador (a chama morria). Aqui é a janela, e o relógio é o próprio fogo.
+2. **O peso fecha, não guia.** Na s6 as calhas levavam o fogo para riscar as linhas de FAZER. Aqui a única linha passa por cima de um braseiro que
+   não é ponto: fogo nenhum a risca (o fogo que corre acende a ponta), ela é do giz (a regra da s13). Então **nenhuma** canaleta da grade pode
+   queimar, e cada calha encostada num ponto tem de descer PARA ele. A que já está certa (a 2-5) é a isca do «virar tudo».
+3. **Uma fonte fora da grade, que a Casa não lê**, acende dois pontos sem linha entre eles: três pontos com duas ignições. F dá o 3 e o 6; G, o 2 e
+   o 5 (o 5 sobra: «os dois braseiros de parede», a simetria, é a isca).
+
+**Por que o jeito da s6 falha:** a s6 se resolvia montando as calhas antes e dando uma ignição na ponta da que pende, para que ela levasse o fogo no
+sentido dela. Aqui o 3 tem de acender e o 4 não, e a 3-4 pende para o 4: no sentido dela o 3 vaza, e nenhuma ignição a usa a favor. O verificador
+prova que «montar tudo antes e acender» não escreve ESCREVER com nenhum par de ignições, nenhuma montagem e nenhuma hora da 2ª ignição.
+
+### 143.2 O que mudou da ficha (2ª rodada)
+- **A bica do F saiu.** A ficha mandava o óleo de F para o 0 ou para o 6 por uma bica IGUAL; era mais uma calha de guiar o fogo (a ideia da s6), sem
+  nada novo. F tem agora duas canaletas fixas, ao 3 e ao 6.
+- **A que pende passou da 6-7 para a 3-4 (a pedra no 4).** O relógio tem de estar na tela de quem segura: mirando a ponta da calha, o fogo
+  descendo a parede precisa aparecer. Com a 6-7, a canaleta de F corria às costas de quem mirava (até 105° do meio da mira). Com a 3-4, quem segura
+  de dentro da grade (entre o 3, o 4, o 6 e o 7) vê a canaleta F→3 inteira enquanto mira; de lá F está a ~4,6 m, ao alcance do arremesso.
+- **G dá o 2 e o 5** (a ficha: o 5 e o 8). O 2 é um ponto do glifo: a isca da simetria fica forte (quem pensa «um braseiro de parede de cada lado»
+  acende 2, 3, 5 e 6).
+- **A canaleta fixa 4→6 saiu**: estava no vão 4-6, que é o chão do giz (o risco não se lê em cima de um sulco). O verificador confere que os vãos
+  2-4 e 4-6 ficam livres, com os pontos de leitura do giz a 0,28 m ou mais de qualquer canaleta, calha ou braseiro.
+
+### 143.3 A prova (`verify_c2_fio_pesado.mjs`, OK)
+- **Uma resposta só** entre 632 610 casos: os 55 pares de braseiros (os nove, F e G), as duas ordens, 71 horas da 2ª ignição (de logo depois a
+  14 s) e os 81 estados das quatro calhas na hora em que o fogo chega a elas (baixa de um lado, do outro, ou virando). A prova é FOLGADA: deixa o
+  jogador mudar qualquer calha depois de acender, todas ao mesmo tempo, se o fogo chega a ela 0,3 s depois da 1ª ignição. Mesmo assim: o 2 e F, e
+  as quatro calhas fechando.
+- O motor do verificador é a `FireGrid` com o `onLit` das gangorras, por eventos e com o tempo de cada canaleta.
+- **As armadilhas:** o jeito da s6; «virar tudo»; F e G; fogo no centro; dois dos três pontos direto; não segurar (ou chegar tarde): o fogo
+  escorre do 3 para o 4, à vista.
+- **Cada pista necessária:** sem a pedra, a 3-4 se viraria antes; com as canaletas de parede curtas (0,8 s), ninguém chega (a janela contada da
+  última ignição, a mão a ~2,3 s); sem o giz, os pontos 2, 3 e 6 não são palavra.
+- **O tempo:** 6,5 s até o 3, com o dado na mão; quem está no lugar leva ~2,3 s, o lento ~3,6 s: 2,9 s de folga. A chama da parede anda 1,4 m/s
+  (as da grade, 3,5 m/s): lê-se como o relógio. Do melhor lugar de segurar, 100% da canaleta F→3 na tela mirando a ponta do 3.
+- **O espaço:** nada se cruza no chão; as canaletas de parede saem da prateleira, só descem, não se cruzam; as pontas de toda calha se posicionam do
+  chão livre; o Fogo alcança F (525 lugares de 20 cm de onde também se segura a 3-4), G e o 2, com o arremesso do motor (a mão 0,6 m à frente do
+  olho, 0,3 à direita, 0,26 abaixo).
+- **O custo de não pensar:** ao acaso, 880 combinações, ~441 tentativas de ~24 s (~3 h); quem entendeu F e o 2 e testa as calhas, ~8,5 (~4 min);
+  quem traz o jeito da s6, nenhuma serve. Quem lê: 1.
+- **Régua:** 9, acima da s15 (8): quatro camadas (a linha do giz por cima do apagado, a fonte de fora, fechar em vez de guiar, e o tempo), e a do
+  tempo pede planejar a ordem e o lugar antes de agir.
+
+### 143.4 A sala no jogo
+- **A planta** (`planta_cap2.py`): a caixa da estimativa, 20 × 11 m (58–78 × 2,5–13,5 no plano), girada para o OESTE com a origem em (76, 8); entra-se
+  pela parede leste (o corredor plano da porta da s15, a -8), sai-se pela oeste para a s17; chão a -8, teto a -3,5. Sem furo (a face 4 não passa
+  aqui). `--checar` sem problemas.
+- **A porta que o Mirante vê sem título** (o salão de pesos, `c2mirante.ts`, plano (66, -2) a -8): é a da s16 do lado do salão. A parede direita
+  da sala é a do norte, a 4,5 m do salão, e o ponto da porta do salão cai no prolongamento dela, no meio da grade (local z -10). A sala não tem
+  abertura para o salão (como a s12 a s14; a s15 tem o arco escuro da borda). O título é o que o Escrivão escreve na s15: **ESCREVER**, que vira o
+  título dos autos desta sala (`autos.ts`), a giz em cima da entrada, por dentro. É também o glifo que a sala pede: o que ele escreveu na entrada é o
+  que o jogador escreve dentro. Força 1, a prevista para a cena da s15; a sala não acrescenta nada a ela.
+- **O fim da demonstração** com `?cap2=1` passou para a porta desta sala (é a última da lista; `exitReached` com a porta aberta).
+- **A sala:** o mirante da s6 na frente da grade; nove braseiros em grade (passo 2,8 m); as canaletas fixas; quatro calhas; as prateleiras de F e G
+  (1 m de altura) nas paredes dos lados, com as canaletas de parede (o sulco com chevrons na parede e no chão, a queima correndo com a frente de
+  fogo e a luz); na parede da porta, ESCREVER sobre o arco, a cópia ao vivo (pontos acesos da grade, linhas de fogo e de giz) e «ACENDER DOIS» com
+  dois soquetes.
+- **O motor:** `GridEdge.time` em `firegrid.ts` (cada canaleta pode ter o seu tempo; sem ele, o `runTime` da grade, como antes). O fogo da sala
+  para durante a cena do dado queimando e em qualquer cena ou conversa (`ctx.paused()`: a janela é justa), e só anda com o dado de volta à mão.
+  Os erros escurecem só com o jogador na sala (`ctx.here()`).
+- **Testes:** no navegador (servidor próprio, PC 1280 × 720 e celular deitado 844 × 390): a solução com o giz pelo pincel do motor, as viradas
+  posicionando o dado, as ignições com arremesso de verdade (o 2 e F, de dentro da grade) e o dado posto na ponta do 3 enquanto o fogo desce; os
+  erros (chegar tarde, F e G, virar tudo). `tsc`, `npm run build`, todos os verificadores, `verify_i18n`, `verify_colisao` nesta sala e na s15.
+
+### 143.5 Para os outros
+- **[narrador]** o nome («O Fio Pesado», placeholder: «The Heavy Thread», «El Hilo Pesado»), o subtítulo («O fogo da parede não tem pressa.»,
+  placeholder), a legenda do erro («A Casa não aceitou · O fogo e o giz escreveram outra coisa.»). O título dos autos é ESCREVER (o da cena da s15),
+  não uma escolha livre. A pergunta q14 (ESPERAR) no corredor depois daqui fica com quem liga as perguntas (`textos.md` §6).
+- **[cenógrafo]** a arte inteira (hoje é o funcional legível sobre o desenho da s6). Em especial: as prateleiras de F e G como coisa da casa do óleo
+  (o braseiro de parede é diferente dos nove do chão); as canaletas de parede com relevo de verdade (hoje são sulcos chapados na pedra) e a chama
+  que desce legível de dentro da grade e do mirante (é o relógio); a pedra da 3-4 bem clara, junto do braseiro do meio; no celular, conferir que
+  de dentro da grade a canaleta F→3 e a ponta do 3 ficam fora do dado da mão. A porta do salão no Mirante: hoje sem título sempre; depois da s15,
+  ela poderia mostrar o ESCREVER (pede um marco da cena da s15; não mexi). Se um dia ela virar abertura de verdade, cai na parede de G e das
+  canaletas dele.
+
+### 143.6 A volta ao jogo (05/12; enigmista): o que mudou ao trazer a sala do patch
+Feita em 30/11 e guardada em `docs/pausado/` antes do commit (§144); trazida à mão sobre o motor dividido (§145–146): o construtor entrou em
+`engine/constants.ts` (o último da lista com `?cap2=1`, então o fim da demonstração é a porta desta sala), o nome em `roomnames.ts`, os autos
+(ESCREVER) em `autos.ts`, a planta (`planta_cap2.py` e o `planta_cap2.json` gerado, idêntico ao do patch; `--checar` sem problema), o tempo por
+canaleta (`GridEdge.time`) em `firegrid.ts`. O puzzle é o mesmo da 2ª rodada (a solução, a rede e os tempos não mudaram). Três coisas novas:
+- **O verificador lê o motor de hoje.** `verify_c2_fio_pesado.mjs` procurava as constantes do dado (o posicionar, o repouso, o alcance, o olho, o
+  Fogo) no `scene.ts`; elas moram agora em `engine/` (`die.ts`, `frame.ts`). Ele passou a ler `scene.ts` e `engine/*.ts`, como o da s6. Sem isso
+  a prova de unicidade não rodava (nenhuma das constantes era achada).
+- **A mira de Fogo nas cestas de parede (achado no navegador).** As cestas de F e G ficam a 2,15 m, acima do olho. Mirado nelas, o arremesso reto
+  batia no ferro da cesta ou na prateleira e voltava: no navegador, de 4,6 m, só entrava lançado a ~30° para cima, e um quique na prateleira de F
+  chegou a cair no braseiro 6, gastando uma ignição (o erro de mão parecia de ideia: §4 da régua do enigmista). Agora a sala tem `fireAim` e
+  `fireNear` só para F e G (a regra das cordas da s14 e do elevador): com a mira sobre a cesta, a mira vira o ícone de acender e o motor calcula o
+  arco até ela. Ela só liga **quando o arco do motor alcança** (o `arcTo` não usa o impulso para cima do arremesso; a velocidade e a gravidade do
+  Fogo estão no bloco SALA, `arco`, e o verificador confere que são as do motor): de longe, nada acende na mira, e quem quer chega perto ou lança
+  alto, como no capítulo 1. O verificador conta: 219 lugares de onde a mira alcança F e o posicionar alcança a ponta do 3 sem andar; em 17 deles,
+  mirando a ponta, o relógio fica na tela (dentro da grade, x -1,6 a -1,2); dos outros, um passo para a direita (com 2,9 s de folga). Os nove
+  braseiros do chão ficam sem ajuda (estão na altura de sempre).
+- **Nada mais mudou na lógica.** Os textos continuam os placeholders marcados (o nome, o subtítulo, a legenda do erro; §143.5).
+
+**Testes (05/12):** `tsc`, `verify_c2_fio_pesado` (OK), `verify_c2_vocabulario`, `verify_vocabulario`, `verify_i18n`, `npm run verificar -- --tudo`
+(com a colisão desta sala). No navegador (o servidor de desenvolvimento, PC 1280 × 720 e celular deitado 844 × 390 com toque), sem erro de página:
+a solução com o giz pelo pincel do motor (os vãos 2-4 e 4-6 lidos), as viradas posicionando o dado de Peso (2-1 e 6-7, recolhendo), os arremessos de
+Fogo de verdade (o 2, e F de (-2,6; -8,6) com a mira nova), o dado posto na ponta do 3 enquanto o fogo desce (no relógio do jogo, 1,3 s depois de o
+dado voltar à mão; o fogo chega ao 3 6,5 s depois), a porta abre, anda-se com W pela porta e vem o fim da demonstração. No celular, a troca de face
+pelo botão GIRAR, o arremesso pelo botão e o posicionar pelo botão POSICIONAR. Os erros no PC: não segurar a 3-4 (o fogo escorre do 3 para o 4, o 7 e
+o 8; a cópia pisca; o escuro repõe as calhas e apaga tudo; o giz fica) e F com G (acende a grade quase inteira).
 
 ## 144. O congelamento da gema (bug do Pedro, 30/11)
 No celular (Android, o app instalado), ao pegar a 1ª gema, a da Cisterna, o jogo travou e foi preciso fechar e abrir de novo. Medido no navegador

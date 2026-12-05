@@ -61,7 +61,10 @@ const CAP2 = [
   // IGUAL nas cartelas das duas vigas, MAIS e MENOS nos aventais (efeito); a porta «IGUAL TODOS CONFIRMADO» acende sozinha (frase: não se exige)
   { sala: 's14 O Móbile', mostra: [...m('demo', 'colocar', 'n1', 'pequeno'), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'todos', 'conf')], exige: ['colocar', 'pequeno', 'n1', 'n2', 'n3', 'igual', 'conf'] },
   { sala: 's15 A Balança que Fala', mostra: [...m('pergunta', 'pena'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'acender', 'n2', 'grande', 'pequeno', 'e', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n2', 'n3', 'grande', 'pequeno', 'e', 'conf', ...NUM(1, 4)] },
-  { sala: 's16 O Fio Pesado', mostra: [...m('figura', 'escrever'), ...m('frase', 'acender', 'n2')], exige: ['acender', 'n2'] },
+  // s16 (no jogo: rooms/c2fiopesado.ts, DESIGN.md §143): ESCREVER é o modelo a copiar sobre o arco (um desenho, como o FAZER da s6 e o JULGAR da
+  // s13: não se exige o sentido), e o título a giz em cima da entrada, o que o Escrivão escreveu na s15 (frase); IGUAL nas bochechas das três
+  // calhas IGUAL, que acende quando ela segura sozinha (rótulo e efeito); «ACENDER DOIS» na porta, um soquete aceso a cada ignição (efeito do DOIS)
+  { sala: 's16 O Fio Pesado', mostra: [...m('figura', 'escrever'), ...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n2'), ...m('frase', 'acender', 'n2', 'escrever')], exige: ['acender', 'n2'] },
   { sala: 's17 O Ensaio', mostra: [...m('pergunta', 'esperar'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('frase', 'n1', 'n5', 'boato', 'verdade', 'igual', 'e', 'pequeno', 'grande', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
   // s18: o altar do Eco (o ECO talhado no fundo do nicho acende com a face nova: efeito) e a linha 2 a giz
   { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'eco'), ...m('frase', 'pena', 'igual', 'crime', 'boato', 'n4', 'grande')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },

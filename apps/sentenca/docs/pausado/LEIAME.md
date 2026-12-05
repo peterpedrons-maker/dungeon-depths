@@ -12,6 +12,11 @@ fora do jogo, para não se perder:
 **05/12:** a arte da s15 voltou ao jogo (DESIGN.md §142.6), portada à mão sobre o código de hoje. O patch ainda a contém: ao trazer a s16 e
 a C8, pular os trechos de `c2cestos.ts`, `pesoCestos.ts` e a linha da s15 em `roomnames.ts` (já aplicados).
 
+**05/12 (2):** a s16 voltou ao jogo (DESIGN.md §143.6): `c2fiopesado.ts`, `firegrid.ts`, a planta, os autos, o nome, o `PUZZLES.md`, a ficha e os
+verificadores. **No patch, só falta a C8 nova** (`c8.ts`, `c2mirante.ts`, `verify_c2_constelacoes.mjs`), que espera a decisão do Pedro; ao trazê-la,
+pular também os trechos da s16 (já aplicados) e o do `DESIGN.md` (o §143 já está lá; o §144 do patch, o da C8, terá de ganhar outro número: o §144
+de hoje é o congelamento da gema).
+
 ## Para retomar
 ```
 git apply apps/sentenca/docs/pausado/cap2-s15arte-s16-c8.patch
