@@ -481,7 +481,7 @@ export function buildC2Gangorras(ctx: Ctx): Room {
 
 // a FULIGEM do teto em cima dos braseiros: uma mancha macia e irregular, mais densa no meio, transparente (preta e recortada leria como um furo)
 let sootM: THREE.MeshBasicMaterial | null = null;
-function ceilSoot() {
+export function ceilSoot() {
   if (sootM) return sootM;
   const N = 32;
   const c = document.createElement('canvas');

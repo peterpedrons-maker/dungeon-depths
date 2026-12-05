@@ -15,9 +15,11 @@
 // (A ARTE é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo, sobre o desenho da s6.)
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { floorPlane, ST, stoneBox } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, corbel, perMeter, pesoMats, seep, stoneBeam, tideLine, wetPatch } from '../peso';
+import { Batch, chainGeometry, corbel, crackTexture, perMeter, pesoMats, seep, stoneBeam, tideLine, wetPatch, type PesoMats } from '../peso';
+import { ceilSoot } from './c2gangorras';
 import { makeBrazier, type Brazier } from '../brazier';
 import { burntTexture, edgeKey, FireGrid, glyphPattern, grooveTexture, makeFloorChannel, makeLivePanel, type GridEdge, type GridEdgeVis } from '../firegrid';
 import { makeGangorra, type Gangorra } from '../pesoGangorra';
@@ -36,11 +38,110 @@ import { T } from '../../i18n';
 // prettier-ignore
 const SALA = {"sala":{"X":5.5,"Z1":2,"Z0":-18,"TETO":4.4,"RV":4.5},"passo":2.8,"zc":-10,"alvo":"escrever","n":2,"corre":0.8,"vira":0.5,"oleo":0.9,"fixas":[[1,0],[1,4],[0,3],[4,7],[7,8],[4,8],[5,8]],"gang":[{"e":[2,1],"t":"IGUAL","baixa":1},{"e":[2,5],"t":"IGUAL","baixa":2},{"e":[6,7],"t":"IGUAL","baixa":7},{"e":[3,4],"t":"PENDE","baixa":4}],"calha":{"folga":0.62,"largura":0.46,"eixo":0.34,"ponta":0.12,"morto":0.25},"parede":[{"id":"F","n":9,"lado":-1,"z":-7.6,"y":1.0,"prat":{"d":0.9,"w":1.3},"canais":[{"para":3,"t":6.5,"pts":[[-5.42,0.97,-8.25],[-5.42,0.5,-12.5],[-5.42,0.06,-10.0],[-3.35,0.01,-10.0]]},{"para":6,"t":4.0,"pts":[[-5.42,0.97,-6.95],[-5.42,0.5,-5.0],[-5.42,0.06,-6.6],[-3.37,0.01,-7.05]]}]},{"id":"G","n":10,"lado":1,"z":-11.4,"y":1.0,"prat":{"d":0.9,"w":1.3},"canais":[{"para":2,"t":6.5,"pts":[[5.42,0.97,-12.05],[5.42,0.5,-14.6],[5.42,0.06,-12.8],[3.35,0.01,-12.8]]},{"para":5,"t":6.5,"pts":[[5.42,0.97,-10.75],[5.42,0.5,-8.2],[5.42,0.06,-10.0],[3.35,0.01,-10.0]]}]}],"mirante":{"x":2.2,"z0":-4.6,"z1":-2.6,"y":1.2,"escada":2.4,"lado":2.0,"parapeito":0.8},"porta":{"modelo":[0,3.35,0.95],"copia":[-2.3,3.35,0.8],"frase":[-2.6,2.3,0.3],"soquetes":[[-1.7,2.3],[-1.3,2.3]]},"giz":{"meia":0.6,"lat":0.28,"orto":[0.2,0.35,0.5,0.65,0.8],"diag":[0.15,0.3,0.7,0.85]},"tempo":{"leitura":2.0,"erro":2.6,"escuro":2.5},"arco":{"v":8.5,"g":16},"solucao":{"baixa":[2,2,6,3],"fogo":[2,9]}}; // fim da SALA
 const RV = 4.5; // (a arte) o teto que se vê; o dado bate em SALA.sala.TETO
+const UPV = new THREE.Vector3(0, 1, 0);
+const placedBox = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  return m;
+};
 const GRIP = 1.2; // m/s: abaixo disto, o dado em cima de uma calha para (a pedra áspera; ver `clampDie`, a regra da s6)
 
+// ── A ARTE (cenógrafo, DESIGN.md §143.7): a casa do óleo ──────────────────────────────────────────────────────────────────────────────────
+// A sala onde a Casa escrevia com fogo no chão do Fio, e o óleo dos braseiros de parede descia por canaletas talhadas num cordão de pedra
+// lavrada encostado na parede. O fogo correu ali muitas vezes: a parede em cima das canaletas e das cestas está preta de fuligem, e SECA (a linha
+// da umidade do capítulo some onde o fogo passa). O que todas as canaletas de parede dividem vai junto (um desenho por material): os sulcos, a
+// fuligem e o cordão de pedra (no lote da sala).
+interface WallArt {
+  grooves: THREE.BufferGeometry[]; // os sulcos com chevrons (o mesmo desenho de antes, agora numa malha só)
+  soot: THREE.BufferGeometry[]; // a fuligem em faixa por cima de cada trecho de parede
+  B: Batch;
+  M: PesoMats;
+}
+// um sulco com chevrons de `a` a `b`, comprimento `L`, largura `W`, virado para `n` (o chevron aponta de a para b, o sentido do óleo; a textura
+// repete a cada 32 cm como antes)
+function grooveGeo(a: THREE.Vector3, d: THREE.Vector3, n: THREE.Vector3, L: number, W: number, lift = 0.006) {
+  const y = new THREE.Vector3().crossVectors(n, d).normalize();
+  const n2 = new THREE.Vector3().crossVectors(d, y).normalize();
+  const g = new THREE.PlaneGeometry(L, W).translate(L / 2, 0, 0);
+  const uv = g.attributes.uv as THREE.BufferAttribute;
+  for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * (L / 0.32));
+  g.applyMatrix4(new THREE.Matrix4().makeBasis(d, y, n2).setPosition(a.clone().addScaledVector(n2, lift)));
+  return g;
+}
+// a FULIGEM EM FAIXA (a fumaça do óleo que queimou sobe e enegrece a parede em cima da canaleta): escura embaixo, rala e recortada em cima,
+// pontilhada; repete na horizontal a cada 1,6 m (nada esticado)
+let sootBandT: THREE.CanvasTexture | null = null;
+function sootBandTexture() {
+  if (sootBandT) return sootBandT;
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 32;
+  const g = c.getContext('2d')!;
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  let s = 977;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let x = 0; x < 64; x++) {
+    const u = (x / 64) * Math.PI * 2;
+    const top = 17 + 6 * Math.sin(u * 2 + 0.7) + 3 * Math.sin(u * 5 + 2.1) + 1.5 * Math.sin(u * 9 + 4.4); // (a franja: lambidas da fumaça)
+    for (let yy = 0; yy < 32; yy++) {
+      const h = 31 - yy; // (0 embaixo)
+      if (h > top) continue;
+      const k = Math.pow(1 - h / top, 1.25) * (0.88 + r() * 0.24);
+      if ((BY[(yy & 3) * 4 + (x & 3)] + 0.5) / 16 >= k) continue;
+      g.fillStyle = k > 0.62 ? 'rgba(6,4,5,0.88)' : 'rgba(12,9,10,0.62)';
+      g.fillRect(x, yy, 1, 1);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.wrapS = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  sootBandT = t;
+  return t;
+}
+// o ÓLEO que escorreu da cesta pela frente da prateleira: fios escuros que descem da capa e afinam, com um ponto de brilho frio (o óleo na
+// parede é preto-castanho; nada de laranja, que é brasa)
+let oilDripT: THREE.CanvasTexture | null = null;
+function oilDripTexture() {
+  if (oilDripT) return oilDripT;
+  const c = document.createElement('canvas');
+  c.width = 32;
+  c.height = 32;
+  const g = c.getContext('2d')!;
+  let s = 4519;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (const [x0, w0, len] of [[5, 3, 30], [12, 2, 18], [19, 3, 26], [26, 2, 12]] as const) {
+    let x = x0;
+    for (let y = 0; y < len; y++) {
+      if (r() < 0.12) x += r() < 0.5 ? -1 : 1;
+      const w = Math.max(1, Math.round(w0 * (1 - (y / len) * 0.7)));
+      g.fillStyle = y < 3 ? '#0a0706' : '#130d0a';
+      g.fillRect(x, y, w, 1);
+      if (y > 2 && y % 7 === 3) {
+        g.fillStyle = '#4a545c';
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+    g.fillStyle = '#0a0706';
+    g.fillRect(x, len - 1, w0, 2); // (a gota na ponta)
+  }
+  g.fillStyle = '#0a0706';
+  g.fillRect(0, 0, 32, 2); // (a borda da capa, onde transbordou)
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  oilDripT = t;
+  return t;
+}
+
 // UMA CANALETA DE PAREDE: o sulco (com os chevrons para onde o óleo desce) em cada trecho do caminho, na parede (de frente para a sala) ou no
-// chão (para cima); a queima corre pelo caminho inteiro na velocidade da canaleta, com a frente de fogo e a luz andando (é o relógio)
-function wallChannel(kit: Kit, pts: number[][], lado: number, X: number): GridEdgeVis {
+// chão (para cima); a queima corre pelo caminho inteiro na velocidade da canaleta, com a frente de fogo e a luz andando (é o relógio).
+// (a arte) Na parede, o sulco corre num CORDÃO de pedra lavrada que sai 8 cm da parede (antes o sulco boiava 8 cm na frente dela), com a capa em
+// cima do primeiro trecho e o peitoril embaixo do último (nenhuma borda passa na frente de outro sulco: no «<» os dois trechos correm juntos);
+// em cima de cada trecho, a fuligem; no pé da parede, a bica de pedra onde o sulco desce ao chão. A frente de fogo leva um brilho no ar.
+function wallChannel(kit: Kit, art: WallArt, pts: number[][], lado: number, X: number): GridEdgeVis {
   const P = pts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
   const segL = P.slice(1).map((q, i) => q.distanceTo(P[i]));
   const total = segL.reduce((a, b) => a + b, 0);
@@ -48,23 +149,57 @@ function wallChannel(kit: Kit, pts: number[][], lado: number, X: number): GridEd
   const burns: THREE.Mesh[] = [];
   const bms: THREE.MeshBasicMaterial[] = [];
   const W = 0.22;
+  const nWall = P.slice(1).filter((q, i) => onWall(P[i], q)).length;
+  const UP = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i + 1 < P.length; i++) {
     const a = P[i];
     const b = P[i + 1];
     const d = b.clone().sub(a).normalize();
-    const n = onWall(a, b) ? new THREE.Vector3(-lado, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const wall = onWall(a, b);
+    const n = wall ? new THREE.Vector3(-lado, 0, 0) : new THREE.Vector3(0, 1, 0);
     const y = new THREE.Vector3().crossVectors(n, d).normalize();
     const n2 = new THREE.Vector3().crossVectors(d, y).normalize();
     const basis = new THREE.Matrix4().makeBasis(d, y, n2);
     const L = segL[i] + (i + 2 < P.length ? W / 2 : 0); // (a emenda: cada trecho passa um pouco do canto)
-    const gt = grooveTexture().clone();
-    gt.needsUpdate = true;
-    gt.repeat.set(L / 0.32, 1);
-    const g = new THREE.Mesh(new THREE.PlaneGeometry(L, W).translate(L / 2, 0, 0), new THREE.MeshLambertMaterial({ map: gt, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }));
-    g.quaternion.setFromRotationMatrix(basis);
-    g.position.copy(a).addScaledVector(n2, 0.006);
-    g.userData.noCollide = true; // (um sulco rente à pedra)
-    kit.group.add(g);
+    art.grooves.push(grooveGeo(a, d, n, L, W)); // (um sulco rente à pedra: a malha de todos fica fora da colisão)
+    const g = { quaternion: new THREE.Quaternion().setFromRotationMatrix(basis) };
+    if (wall) {
+      // o cordão: a pedra entre a parede (8 cm atrás do sulco) e o sulco, 6 cm mais larga de cada lado; entra 2 cm na parede
+      const cord = stoneBox(L + 0.24, W + 0.12, 0.1, art.M.dressed, L / 2, 0, -0.054);
+      cord.geometry.translate(L / 2, 0, -0.054);
+      cord.position.copy(a);
+      cord.quaternion.copy(g.quaternion);
+      art.B.add(cord);
+      // a capa do primeiro trecho (em cima) e o peitoril do último (embaixo): uma borda que sai 3 cm na frente do sulco
+      const lip = (side: number) => {
+        const m = stoneBox(L + 0.12, 0.06, 0.04, art.M.dressed, L / 2, side * (W / 2 + 0.06), 0.012);
+        m.geometry.translate(L / 2, side * (W / 2 + 0.06), 0.012);
+        m.position.copy(a);
+        m.quaternion.copy(g.quaternion);
+        art.B.add(m);
+      };
+      const upSide = y.dot(UP) > 0 ? 1 : -1; // (o lado de y que fica em cima)
+      if (i === 0) lip(upSide);
+      if (i === nWall - 1) lip(-upSide);
+      // a fuligem em cima do trecho, na face da parede (o cordão a tapa embaixo)
+      const up = UP.clone().addScaledVector(d, -d.dot(UP)).normalize();
+      const fx = lado * (X - 0.012);
+      const o0 = W / 2 + 0.02;
+      const h = 0.78;
+      const q = [a.clone().addScaledVector(up, o0), b.clone().addScaledVector(up, o0), b.clone().addScaledVector(up, o0 + h), a.clone().addScaledVector(up, o0 + h)];
+      const sg = new THREE.BufferGeometry();
+      sg.setAttribute('position', new THREE.Float32BufferAttribute(q.flatMap((v) => [fx, v.y, v.z]), 3));
+      sg.setAttribute('normal', new THREE.Float32BufferAttribute(q.flatMap(() => [-lado, 0, 0]), 3));
+      sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, segL[i] / 1.6, 0, segL[i] / 1.6, 1, 0, 1], 2));
+      sg.setIndex([0, 1, 2, 0, 2, 3]);
+      art.soot.push(sg.toNonIndexed());
+    } else if (i > 0) {
+      // a bica: o sulco desce da parede ao chão por uma laje de pedra lavrada rente ao pé da parede (5 cm: o pé passa por cima; o dado também)
+      const bica = stoneBox(0.4, 0.05, W + 0.14, art.M.dressed, lado * (X - 0.2), 0.025, a.z);
+      bica.userData.noCollide = true; // (5 cm de altura, rente à parede: não segura nem o pé nem o dado; as quatro juntam-se no `kit.bake`)
+      bica.userData.merge = true;
+      kit.group.add(bica);
+    }
     const bt = burntTexture().clone();
     bt.needsUpdate = true;
     bt.repeat.set(L / 0.32, 1);
@@ -84,6 +219,10 @@ function wallChannel(kit: Kit, pts: number[][], lado: number, X: number): GridEd
   front.center.set(0.5, 0.15);
   front.visible = false;
   kit.group.add(front);
+  // (a arte) o brilho no ar em volta da frente de fogo: de dentro da grade, a 5 m, a chama pequena do sulco virava um ponto; com o halo ela é o
+  // relógio que o olho acha de relance, sem acender nada em volta (somado, sem névoa, sem gravar profundidade)
+  const halo = kit.flameGlow(P[0].x, P[0].y, P[0].z, 0.95, 0xff8a3a);
+  halo.visible = false;
   const lamp = kit.light(P[0].x, P[0].y + 0.4, P[0].z, 0xff7a2e, 0);
   const at = new THREE.Vector3();
   return {
@@ -106,6 +245,9 @@ function wallChannel(kit: Kit, pts: number[][], lado: number, X: number): GridEd
       const wall = onWall(P[seg], P[seg + 1]);
       front.position.set(at.x - (wall ? lado * 0.08 : 0), at.y + 0.02, at.z);
       front.material.map = kit.frame(performance.now() / 110);
+      halo.visible = front.visible;
+      halo.position.set(front.position.x - lado * 0.06, front.position.y + 0.1, front.position.z);
+      halo.material.opacity = 0.34 + 0.06 * Math.sin(performance.now() / 85);
       lamp.pos.set(at.x - lado * 0.4, at.y + 0.4, at.z);
       lamp.intensity = front.visible ? 18 : 0;
     },
@@ -216,6 +358,7 @@ export function buildC2FioPesado(ctx: Ctx): Room {
     boxes.push(...b.boxes);
   }
   const edges: GridEdge[] = SALA.fixas.map(([a, b]) => ({ a, b, vis: makeFloorChannel(kit, ...cell(a), ...cell(b), 0.55) }));
+  const art: WallArt = { grooves: [], soot: [], B, M };
   for (const w of SALA.parede) {
     const x0 = w.lado < 0 ? -X : X - w.prat.d;
     const x1 = w.lado < 0 ? -X + w.prat.d : X;
@@ -232,7 +375,59 @@ export function buildC2FioPesado(ctx: Ctx): Room {
     const b = makeBrazier(kit, ctx, (x0 + x1) / 2, w.z, false, 1, w.y);
     braz.push(b);
     boxes.push(...b.boxes);
-    for (const c of w.canais) edges.push({ a: w.n, b: c.para, time: c.t, vis: wallChannel(kit, c.pts, w.lado, X) });
+    for (const c of w.canais) edges.push({ a: w.n, b: c.para, time: c.t, vis: wallChannel(kit, art, c.pts, w.lado, X) });
+    // (a arte) A PRATELEIRA DO ÓLEO: o braseiro de parede não é um dos nove do chão. A prateleira ganha o plinto de pedra lavrada (dentro da caixa
+    // de sempre), a cinta de ferro com rebites onde a pedra rachou com o calor (a rachadura desce dela), o óleo que transbordou da cesta e
+    // escorreu pela frente, os dois sulcos curtos na capa (da cesta aos cantos de trás, onde as canaletas começam: o óleo de F e de G se divide
+    // ali, à vista) e, na parede, a fuligem grossa que sobe da cesta até o teto, com a mancha no teto em cima.
+    {
+      const s = -w.lado; // (para a sala)
+      const front = w.lado < 0 ? x1 : x0;
+      const cxm = (x0 + x1) / 2;
+      const ry = Math.atan2(s, 0);
+      B.stone(x1 - x0 + 0.04, 0.14, z1 - z0 + 0.06, M.dressed, cxm + s * 0.02, 0.07, w.z);
+      B.add(placedBox(0.03, 0.12, z1 - z0 + 0.06, M.iron, front + s * 0.015, 0.56, w.z));
+      for (const sz of [-1, 1]) B.add(placedBox(x1 - x0, 0.12, 0.03, M.iron, cxm, 0.56, w.z + sz * (w.prat.w / 2 + 0.015)));
+      for (const t of [-0.45, 0, 0.45]) B.add(placedBox(0.04, 0.05, 0.05, M.ironDark, front + s * 0.035, 0.56, w.z + t));
+      const crack = kit.decal(0.3, 0.46, 'p2crack', crackTexture, front + s * 0.012, 0.27, w.z + 0.22 * w.lado, 0, ry);
+      crack.userData.merge = true;
+      const oil = kit.decal(0.62, 0.62, 'fpOil', oilDripTexture, front + s * 0.013, w.y - 0.39, w.z - 0.2 * w.lado, 0, ry);
+      oil.userData.merge = true;
+      for (const c of w.canais) {
+        const corner = V(c.pts[0][0], w.y, c.pts[0][2]);
+        const dir = corner.clone().sub(V(cxm, w.y, w.z)).normalize();
+        const a0 = V(cxm, w.y, w.z).addScaledVector(dir, 0.3);
+        art.grooves.push(grooveGeo(a0, dir, UPV, a0.distanceTo(corner), 0.14, 0.004));
+      }
+      const sootW = kit.soot(w.lado * X, 2.2, w.z, s, 0, 1.5, RV - 2.2);
+      sootW.userData.merge = true;
+      const cs = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), ceilSoot());
+      cs.position.set(w.lado * (X - 0.6), RV - 0.004, w.z);
+      cs.rotation.set(Math.PI / 2, 0, w.n * 0.9);
+      cs.renderOrder = 2;
+      cs.userData.merge = true;
+      kit.group.add(cs);
+    }
+  }
+  // (a arte) as canaletas de parede: o sulco de todas numa malha, a fuligem de todas noutra; o cordão saiu 11 cm da parede no máximo (o dado,
+  // que a parede segura a 22 cm, nunca chega nele), e o jogador fica a 0,3 m dele (§124: os retângulos ao longo dos trechos de parede)
+  {
+    const gm = new THREE.Mesh(mergeGeometries(art.grooves)!, new THREE.MeshLambertMaterial({ map: grooveTexture(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }));
+    gm.userData.noCollide = true; // (sulcos rentes à pedra)
+    kit.group.add(gm);
+    art.grooves.forEach((g) => g.dispose());
+    const sm = new THREE.Mesh(mergeGeometries(art.soot)!, new THREE.MeshBasicMaterial({ map: sootBandTexture(), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    sm.renderOrder = 2;
+    sm.userData.noShadow = true;
+    kit.group.add(sm);
+    art.soot.forEach((g) => g.dispose());
+    for (const w of SALA.parede) {
+      const zs = w.canais.flatMap((c) => c.pts.filter((p) => Math.abs(p[0]) > X - 0.2).map((p) => p[2]));
+      const za = Math.min(...zs) - 0.25;
+      const zb = Math.max(...zs) + 0.25;
+      rects.push(w.lado < 0 ? [-X, za, -X + 0.14, zb, 1.2] : [X - 0.14, za, X, zb, 1.2]);
+      boxes.push(w.lado < 0 ? { min: V(-X, 0, za), max: V(-X + 0.13, 1.2, zb) } : { min: V(X - 0.13, 0, za), max: V(X, 1.2, zb) }); // (o dado nem chega: a parede o segura a 22 cm)
+    }
   }
 
   // ══ AS QUATRO GANGORRAS ══
@@ -295,7 +490,7 @@ export function buildC2FioPesado(ctx: Ctx): Room {
   // ══ A LUZ (tochas nas paredes dos lados, longe das escritas, das prateleiras e das canaletas de parede) ══
   for (const [sx, z] of [[-1, -2.6], [-1, -15.6], [1, -2.6], [1, -6.8], [1, -16.2]] as const) {
     kit.torch(sx * (X - 0.05), 2.1, z, -sx, 0, z + sx, 0xff9a3c, 30);
-    kit.soot(sx * X, 2.6, z, -sx, 0, 0.6, Math.min(0.9, RH - 2.65));
+    kit.soot(sx * X, 2.6, z, -sx, 0, 0.6, Math.min(0.9, RH - 2.65)).userData.merge = true; // (a fuligem de todas as chamas numa malha)
   }
   // ══ A VERGA (vigas retas de pedra, a do capítulo), acima do teto do dado ══
   const BEAM_Y = RH + 0.02;
@@ -303,11 +498,114 @@ export function buildC2FioPesado(ctx: Ctx): Room {
     stoneBeam(kit, B, M, [-X, zb], [X, zb], BEAM_Y, { h: RV - BEAM_Y, w: 0.4, cracks: zb === -10.0 ? [0.4] : [] });
     for (const sx of [-1, 1]) corbel(B, M, sx * X, BEAM_Y, zb, -sx, 0, 0.5);
   }
+  // (a arte) a fuligem velha no teto, em cima de cada um dos nove (a fumaça sobe e assenta ali: quem acendeu antes; a mancha da s6)
+  for (let i = 0; i < 9; i++) {
+    const [x, z] = cell(i);
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), ceilSoot());
+    sm.position.set(x, RV - 0.004, z);
+    sm.rotation.set(Math.PI / 2, 0, i * 1.3);
+    sm.renderOrder = 2;
+    sm.userData.merge = true;
+    kit.group.add(sm);
+  }
+
+  // ══ (a arte) O CONTRAPESO DA PORTA ══
+  // A porta da Casa sobe; quem a segura é um contrapeso de pedra na parede do fundo, à direita do arco, entre dois trilhos de ferro, preso a uma
+  // corrente que entra na viga por um aro de ferro. Quando a porta abre, ele desce até o batente de pedra no chão (a máquina do Peso à vista, e
+  // o «certo» da sala com um corpo). Grande, escuro, sem número nem marca (não é peso de puzzle); a 2,6 m do ESCREVER, longe da cópia, da frase
+  // e dos soquetes (que ficam à esquerda).
+  const CW = { x: 3.2, w: 0.8, h: 1.0, d: 0.46, y0: 2.3, y1: 0.32 };
+  const cwZ = Z0 + 0.06 + CW.d / 2;
+  const cwG = new THREE.Group();
+  const cwChain = new THREE.Mesh(chainGeometry([V(0, CW.h + 0.2, 0), V(0, CW.h + 0.2 + (RH - CW.y1 - CW.h) + 0.2, 0)], 0.12, 0.024), M.iron);
+  let cwLinkV = 0; // (vértices por elo: a corrente acima da viga não se desenha, `setDrawRange`)
+  {
+    // (o monólito do kit, um tom mais claro: encostado na parede escura do fundo, o escuro dele lia como um buraco na pedra)
+    const monoM = M.mono.clone();
+    monoM.color.setHex(0xe4ebe6);
+    const mono = stoneBox(CW.w, CW.h, CW.d, monoM, ST / 2, ST / 2, ST / 2);
+    mono.position.set(0, CW.h / 2, 0);
+    cwG.add(mono);
+    const ir: THREE.BufferGeometry[] = [];
+    const put = (w: number, h: number, d: number, x: number, y: number, z: number) => ir.push(new THREE.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed());
+    for (const yy of [0.18, CW.h - 0.18]) {
+      put(CW.w + 0.06, 0.15, 0.04, 0, yy, CW.d / 2 + 0.02);
+      for (const sx of [-1, 1]) put(0.04, 0.15, CW.d + 0.02, sx * (CW.w / 2 + 0.02), yy, 0.01);
+    }
+    for (const sx of [-1, 1]) put(0.06, CW.h * 0.6, 0.1, sx * (CW.w / 2 + 0.06), CW.h / 2, -CW.d / 2 + 0.07); // (as sapatas que correm nos trilhos)
+    put(0.3, 0.06, 0.2, 0, CW.h + 0.03, 0);
+    ir.push(new THREE.TorusGeometry(0.09, 0.028, 5, 10).rotateY(Math.PI / 2).translate(0, CW.h + 0.13, 0).toNonIndexed());
+    cwG.add(new THREE.Mesh(mergeGeometries(ir)!, M.iron));
+    ir.forEach((g) => g.dispose());
+    cwG.add(cwChain);
+    const nLinks = Math.max(1, Math.round((RH - CW.y1 - CW.h + 0.2) / (0.12 * 0.78)));
+    cwLinkV = cwChain.geometry.attributes.position.count / nLinks;
+    cwG.traverse((o) => {
+      o.castShadow = true;
+      o.userData.noCollide = true; // (anda: a caixa do dado acompanha, `cwBox`; o batente e o retângulo seguram o jogador)
+    });
+    cwG.position.set(CW.x, CW.y0, cwZ);
+    kit.group.add(cwG);
+    // os trilhos (perfil em T, chumbados na parede, com as braçadeiras) e o aro de ferro na viga
+    for (const sx of [-1, 1]) {
+      const rx = CW.x + sx * (CW.w / 2 + 0.06);
+      B.add(placedBox(0.05, RH, 0.1, M.ironDark, rx, RH / 2, Z0 + 0.05));
+      B.add(placedBox(0.12, RH, 0.03, M.iron, rx, RH / 2, Z0 + 0.1));
+      for (let yy = 0.7; yy < RH; yy += 1.3) B.add(placedBox(0.24, 0.07, 0.05, M.ironDark, rx, yy, Z0 + 0.025));
+    }
+    B.add(placedBox(0.34, 0.03, 0.34, M.iron, CW.x, BEAM_Y - 0.015, cwZ));
+    // o batente no chão: pedra lavrada com a chapa de ferro batida, onde ele assenta com a porta aberta
+    B.stone(CW.w + 0.36, CW.y1 - 0.02, CW.d + 0.22, M.dressed, CW.x, (CW.y1 - 0.02) / 2, Z0 + (CW.d + 0.22) / 2);
+    B.add(placedBox(CW.w * 0.8, 0.02, CW.d * 0.7, M.ironDark, CW.x, CW.y1 - 0.01, cwZ));
+    kit.contact(CW.x, Z0 + 0.4, 1.6, 1.0);
+    const x0 = CW.x - CW.w / 2 - 0.2;
+    const x1 = CW.x + CW.w / 2 + 0.2;
+    rects.push([x0, Z0, x1, Z0 + CW.d + 0.24]); // (o batente, os trilhos e o vão do contrapeso: ninguém passa por baixo dele)
+    boxes.push({ min: V(x0 + 0.02, 0, Z0), max: V(x1 - 0.02, CW.y1, Z0 + CW.d + 0.22) });
+  }
+  const cwBox: Box = { min: V(CW.x - CW.w / 2 - 0.09, 0, Z0), max: V(CW.x + CW.w / 2 + 0.09, 0, Z0 + CW.d + 0.08) };
+  const cwChainBox: Box = { min: V(CW.x - 0.06, 0, cwZ - 0.06), max: V(CW.x + 0.06, RH, cwZ + 0.06) };
+  boxes.push(cwBox, cwChainBox);
+  const setWeight = (k: number) => {
+    const y = CW.y0 + (CW.y1 - CW.y0) * k;
+    cwG.position.y = y;
+    cwBox.min.y = y;
+    cwBox.max.y = y + CW.h + 0.2;
+    cwChainBox.min.y = y + CW.h + 0.1;
+    // (só os elos abaixo da viga)
+    const vis = Math.ceil((BEAM_Y - (y + CW.h + 0.2)) / (0.12 * 0.78)) + 1;
+    cwChain.geometry.setDrawRange(0, Math.max(0, vis) * cwLinkV);
+  };
+  setWeight(0);
+
   // ══ QUEM PASSOU E A ÁGUA DO CAPÍTULO ══
   kit.barrel(4.8, 1.2);
   traces(kit, 1, -4.85, 1.3, { x: -X, z: 1.0, nx: 1, nz: 0 }, 16);
-  tideLine(kit, -X, Z1, -X, Z0, 0, 1, 0, 0.5);
-  tideLine(kit, X, Z1, X, Z0, 0, -1, 0, 0.5);
+  // (a arte) a linha da umidade some onde o fogo passa: as paredes das canaletas e das prateleiras ficam secas e pretas de fuligem
+  // (os quatro trechos dividem um material: a repetição da textura vai para o UV de cada um, e o `kit.bake` os junta)
+  let tideM: THREE.MeshLambertMaterial | null = null;
+  for (const [ax, az, bz, nx, h] of [[-X, Z1, -4.6, 1, 0.5], [-X, -13.0, Z0, 1, 0.6], [X, Z1, -7.7, -1, 0.5], [X, -15.1, Z0, -1, 0.6]] as const) {
+    const tl = tideLine(kit, ax, az, ax, bz, 0, nx, 0, h);
+    const mat = tl.material as THREE.MeshLambertMaterial;
+    const uv = tl.geometry.attributes.uv as THREE.BufferAttribute;
+    for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * mat.map!.repeat.x);
+    if (!tideM) {
+      mat.map!.repeat.set(1, 1);
+      tideM = mat;
+    } else {
+      mat.map!.dispose();
+      mat.dispose();
+      tl.material = tideM;
+    }
+    tl.userData.merge = true;
+  }
+  // (a arte) o caminho gasto: da entrada à escada do mirante, e da borda da grade à porta (a laje do giz fica limpa: é nela que se escreve)
+  {
+    const n0 = kit.group.children.length;
+    kit.wear([[0, 1.8], [0, -0.1]], 1.3);
+    kit.wear([[0, -14.6], [0, -17.6]], 1.2);
+    for (const o of kit.group.children.slice(n0)) o.userData.merge = true;
+  }
   seep(kit, X, RH - 0.05, -15.0, -1, 0, 2.0, 0.5);
   wetPatch(kit, 4.3, 0, -16.4, 0.8, 1.1, 21, 0.3);
 
@@ -471,6 +769,7 @@ export function buildC2FioPesado(ctx: Ctx): Room {
     for (const p of modelo.panels) p.fire = solved && readT > 0.6 ? Math.min(1, (readT - 0.6) * 2) : 0;
     doorK += ((solved && readT > 1.0 ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
     door.setOpen(doorK);
+    setWeight(doorK); // (a arte: o contrapeso desce enquanto a porta sobe)
   };
 
   if (import.meta.env.DEV)
@@ -609,6 +908,7 @@ export function buildC2FioPesado(ctx: Ctx): Room {
       solved = false;
       doorK = 0;
       door.setOpen(0);
+      setWeight(0);
       releaseDie = false;
       door.lampMats.forEach((m) => m.color.setHex(0x120f18));
     },
@@ -628,6 +928,7 @@ export function buildC2FioPesado(ctx: Ctx): Room {
       readT = 99;
       doorK = 1;
       door.setOpen(1);
+      setWeight(1);
       door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
     },
     isSolved: () => solved,

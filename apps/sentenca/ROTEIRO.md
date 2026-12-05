@@ -36,7 +36,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
 | s15 | A Balança que Fala (3ª gema, `esc`) | **pronta**: puzzle, textos e arte (05/12: a arte trazida de volta de `docs/pausado/`, DESIGN §142.6; a legenda «Iguais por fora.» e o inglês «The Scale that Speaks» já no jogo) |
-| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **puzzle no jogo** (05/12: trazida do patch e conferida pelo enigmista, DESIGN §143.6; resolvida no navegador com arremessos de verdade, PC e celular; a mira de Fogo nas cestas de parede é nova). **Falta:** a arte (cenógrafo), os textos (narrador: nome, subtítulo e legenda são placeholders) e a folha p26 |
+| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **puzzle e arte no jogo** (05/12: puzzle trazido do patch e conferido pelo enigmista, DESIGN §143.6; a arte, §143.7: as canaletas de parede num cordão de pedra com fuligem, o brilho da frente de fogo, as prateleiras do óleo, o contrapeso da porta que desce quando ela abre; resolvida no navegador com arremessos de verdade, PC e celular). **Falta:** os textos (narrador: nome, subtítulo e legenda são placeholders) e a folha p26 (o segredo perto da entrada; o chão de lá ficou livre) |
 | s17 | O Ensaio | por fazer |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
 | — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
@@ -51,7 +51,7 @@ s18).
    o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
    do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o
    trabalho de cada quadro no celular (picos ainda acima de 50 ms; medir com `tools/verify_desempenho.mjs`) e testar no Android do Pedro.
-   **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6) e o puzzle da s16 (§143.6) já estão no jogo; só a C8 nova continua
+   **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6), o puzzle da s16 (§143.6) e a arte dela (§143.7) já estão no jogo; só a C8 nova continua
    no patch de `docs/pausado/` (`c8.ts`, `c2mirante.ts`, `verify_c2_constelacoes.mjs`), esperando a decisão do Pedro (abaixo).
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.

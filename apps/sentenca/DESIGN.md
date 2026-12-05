@@ -5578,6 +5578,55 @@ dado voltar à mão; o fogo chega ao 3 6,5 s depois), a porta abre, anda-se com 
 pelo botão GIRAR, o arremesso pelo botão e o posicionar pelo botão POSICIONAR. Os erros no PC: não segurar a 3-4 (o fogo escorre do 3 para o 4, o 7 e
 o 8; a cópia pisca; o escuro repõe as calhas e apaga tudo; o giz fica) e F com G (acende a grade quase inteira).
 
+### 143.7 O Fio Pesado: a arte (cenógrafo, 05/12)
+**A intenção.** A casa do óleo: a sala onde a Casa escrevia com fogo no chão do Fio, e o óleo dos dois braseiros de parede descia por canaletas
+talhadas na parede. O fogo correu ali muitas vezes: em cima das canaletas e das cestas a pedra está preta de fuligem e SECA (a água do capítulo
+some onde o fogo passa). O ponto focal continua o da s6 (a grade e o ESCREVER sobre o arco); o que a arte acrescenta é que **o relógio se lê**: o
+fogo que desce a parede é a coisa mais viva da sala. **Nada do puzzle mudou:** o bloco `SALA` inteiro (a grade, as calhas, os caminhos e os tempos
+das canaletas de parede, as prateleiras e a altura delas, o mirante, a parede da porta, o giz, o arco), os nove braseiros e as cestas de F e G, a
+mira de Fogo, as calhas (`pesoGangorra.ts`, que é da s6 também), a laje do giz e os tempos. `verify_c2_fio_pesado` passa igual.
+- **As canaletas de parede com relevo:** antes o sulco boiava 8 cm na frente da parede; agora corre num **cordão de pedra lavrada** que sai da
+  parede, com uma capa em cima do primeiro trecho e um peitoril embaixo do último (só nesses dois lados: no «<» os dois trechos de cada canaleta
+  correm juntos por ~1,5 m, e uma borda no meio taparia o fogo do outro trecho). No pé da parede, a bica de pedra onde o sulco desce ao chão (5 cm,
+  fora da colisão). Em cima de cada trecho, a **fuligem em faixa** (textura própria que repete a cada 1,6 m: nada esticado). Os chevrons são os de
+  sempre (o mesmo desenho, a cada 32 cm, no sentido do óleo); os doze sulcos viraram **uma malha** (eram doze materiais).
+- **O relógio:** a frente de fogo da parede ganhou um **brilho no ar** (o `flameGlow` das tochas, somado, sem gravar profundidade), que anda com
+  ela; de dentro da grade, a 5 m, a chama pequena do sulco era um ponto. A luz que anda com a frente é a de antes.
+- **As prateleiras de F e G (a casa do óleo, o braseiro de parede não é um dos nove):** plinto de pedra lavrada, uma **cinta de ferro** com rebites
+  onde a pedra rachou com o calor (a rachadura desce dela), o **óleo que transbordou** da cesta e escorreu pela frente (preto-castanho, brilho frio,
+  nada de laranja), **dois sulcos curtos na capa** com chevrons, da cesta aos dois cantos de trás, onde as canaletas começam (o óleo de F e de G se
+  divide ali, à vista: é a verdade da rede, não uma pista nova), e a **fuligem grossa** que sobe da cesta até o teto, com a mancha no teto. Tudo
+  dentro da caixa e do retângulo de sempre (§124).
+- **O contrapeso da porta (a máquina do Peso à vista):** à direita do arco, a 2,6 m do ESCREVER (longe da cópia, da frase e dos soquetes, que ficam
+  à esquerda), um contrapeso de pedra entre dois trilhos de ferro, preso a uma corrente que entra na viga por um aro de ferro. Quando a porta sobe,
+  ele **desce** até o batente de pedra no chão: o «certo» da sala com um corpo. Grande, sem número nem marca (não é peso de puzzle). A corrente acima
+  da viga não se desenha (`setDrawRange`, sem atravessar o teto da planta); a caixa do dado acompanha o bloco e a corrente; o retângulo cobre
+  batente, trilhos e vão (ninguém passa por baixo). O monólito leva um tom mais claro que o do kit (contra a parede escura, o escuro lia como buraco).
+  Ressalva: numa foto parada, de longe, ele ainda é discreto; ele lê pelo movimento, quando a porta abre.
+- **Desgaste com causa:** a fuligem velha no teto em cima dos nove (a da s6); a linha da umidade cortada onde o fogo passa (as paredes das canaletas
+  e das prateleiras ficam secas), em quatro trechos com um material só; o caminho gasto da entrada à escada do mirante e da borda da grade à porta
+  (a laje do giz fica limpa). Perto da entrada não pus nada no chão: é lá que fica o segredo da p26 (a placa que a cal contorna no escuro).
+- **As calhas** ficaram como estão: o desenho delas (pedra escura de borda clara, chevrons, óleo na ponta baixa, a pedra clara da que pende) é o da
+  s6, onde o jogador aprendeu a lê-las, e o arquivo é o mesmo nas duas salas; trocar por ferro ou bronze mudaria a cara de uma peça de puzzle já
+  ensinada. Nas capturas, os chevrons e a pedra da 3-4 leem de dentro da grade.
+- **Colisão (§124):** os cordões ganharam retângulo (o jogador fica a 0,3 m) e caixa do dado ao longo dos trechos de parede (o dado nem chega: a
+  parede o segura a 22 cm); o contrapeso como acima. `verify_colisao --sala 41 --resolvidas`: zero buracos (um miúdo, à parte).
+- **Desempenho** (`verify_desempenho --salas 40-41 --query '&cap2=1'`, Pixel 7 emulado, CPU 4×; a máquina oscila muito entre passadas, a s15 serve
+  de régua): antes (com as mudanças guardadas, na mesma sessão) p50 49,8 ms, p95 158,7, chamadas 429, triângulos 142 mil; depois, três passadas:
+  p50 55,0 / 54,3 / 57,2, p95 137,9 / 116,4 / 149,5, chamadas 502 / 490 / 444, triângulos 164 / 156 / 154 mil. Luzes 16, sombra 1, placa 72 → 73 MB,
+  nenhum material montado jogando (uma passada acusou 2; repetida com o registro dos programas, nenhum novo). Como o número de chamadas da varredura
+  oscila, contei em seis lugares fixos da sala, antes e depois: **as mesmas chamadas** (215 × 222 na entrada, 480 × 485 de frente para a porta;
+  ±8) e 0,7 a 1,6 mil triângulos a mais (a corrente e os cordões). O que entrou foi pago juntando: os doze sulcos numa malha, as fuligens de todas as
+  chamas numa, os quatro trechos da umidade num material, o desgaste, as rachaduras, o óleo e as bicas no `kit.bake`. Nenhuma luz nova (o brilho da
+  frente é um sprite, só aceso com o fogo correndo).
+- **Testes (05/12):** `tsc`, `verify_c2_fio_pesado` (igual), `verify_colisao` nesta sala, `npm run verificar -- --tudo`. No navegador, PC 1280 × 720 e
+  celular 844 × 390 com toque, sem erro de página: a solução inteira com arremessos de Fogo de verdade (o 2 e F com a mira nova; o dado de Peso na
+  ponta do 3 enquanto o fogo desce; no celular pelos botões GIRAR, ARREMESSAR e POSICIONAR), a porta abre e anda-se por ela até o fim da
+  demonstração; e de novo na gravação do vídeo, no relógio virtual. Capturas: `docs/videos/c2s16_entrada.png`, `c2s16_mirante.png`,
+  `c2s16_fogo_na_parede.png`, `c2s16_calha.png`; o passeio (15 s: a entrada, F aceso, o fogo descendo a parede, o dado segurando a 3-4, o 3 acende, a
+  porta abre e o contrapeso desce): `docs/videos/c2s16.mp4`.
+- Duas exportações sem mudança de comportamento: `ceilSoot` (a fuligem do teto da s6, `c2gangorras.ts`) e `crackTexture` (`peso.ts`).
+
 ## 144. O congelamento da gema (bug do Pedro, 30/11)
 No celular (Android, o app instalado), ao pegar a 1ª gema, a da Cisterna, o jogo travou e foi preciso fechar e abrir de novo. Medido no navegador
 com um Pixel 7 emulado (deitado, com toque) e a CPU 4 vezes mais lenta (`tools/verify_gema.mjs`; o Chromium daqui desenha na CPU, então os

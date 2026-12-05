@@ -212,7 +212,7 @@ const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: numb
 
 // a rachadura (decalque): uma linha torta que desce, com galhos curtos; funda (quase preta) com a borda de baixo clara
 let crackT: THREE.CanvasTexture | null = null;
-function crackTexture() {
+export function crackTexture() {
   if (crackT) return crackT;
   const r = rng(733);
   crackT = canvasTex(16, 48, (g) => {
