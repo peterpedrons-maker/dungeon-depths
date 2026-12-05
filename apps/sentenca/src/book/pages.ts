@@ -1,7 +1,7 @@
 import { FACES } from '../faces';
 import type { DiaryState, Stroke } from '../story/diary';
 import { TEXTS } from '../story/texts';
-import { ADV, drawCentered, drawGlyph, drawText, drawWord, LINE, plot, textWidth, wrap } from './font';
+import { ADV, drawCentered, drawGlyph, drawStrokes, drawText, drawWord, INK_TIP, LINE, plot, textWidth, wrap, type InkPlan } from './font';
 import { CELL_H, CELL_W, getWorld, onFloor, shortRoom, type MapRoom } from '../story/worldmap';
 import { T, tx } from '../i18n';
 import { roomTitle } from '../story/roomnames';
@@ -121,6 +121,7 @@ export interface View {
   blink?: boolean;
   hereOff?: boolean; // o "aqui" do mapa pisca devagar: na fase apagada ele não é pintado
   copySel?: number | null; // na CÓPIA: o símbolo tocado (índice na frase copiada); a página da direita vira o lugar de anotar ele
+  inkCard?: number | null; // a face nova que está entrando a tinta (DESIGN.md §149): a página sai SEM o cartão dela (quem o desenha é o book3d)
 }
 // a moldura dourada que pisca em volta de onde o tutorial pede para tocar
 function guideFrame(ctx: CanvasRenderingContext2D, regs: Region[], view: View) {
@@ -604,24 +605,75 @@ function wear(ctx: CanvasRenderingContext2D, side: 'L' | 'R', spread: number) {
 // a face no caderno (DESIGN.md §147): um cartãozinho colado no papel; uma interrogação até a face ter glifo (liberada e com a palavra já
 // vista), depois o glifo dela a tinta
 const PENCIL_LINE = 'rgba(122,80,48,0.55)';
-function faceCard(ctx: CanvasRenderingContext2D, x: number, y: number, word: string | null) {
-  const S = 28;
-  ctx.fillStyle = 'rgba(90,50,20,0.22)'; // sombrinha: o cartão está colado no papel
-  ctx.fillRect(x + 1, y + S, S, 1);
-  ctx.fillRect(x + S, y + 1, 1, S);
-  ctx.fillStyle = word ? HILITE : 'rgba(250,226,180,0.45)';
+export const FACE_CARD = 28; // o lado do cartãozinho de uma face (px da página)
+// onde fica o cartão da face n (as faces 1 a 3 na página da esquerda, 4 a 6 na da direita)
+export function faceCardRect(n: number): { side: 'L' | 'R'; x: number; y: number } {
+  const k = FACES.findIndex((f) => f.n === n);
+  const side = k < 3 ? 'L' : 'R';
+  return { side, x: X0(side), y: (side === 'L' ? 34 : 22) + (k % 3) * 40 };
+}
+// o fundo do cartão: a sombrinha (está colado no papel), o papel dele e a borda (cheia quando tem glifo; tracejada na interrogação)
+function cardBase(ctx: CanvasRenderingContext2D, x: number, y: number, solid: boolean) {
+  const S = FACE_CARD;
+  ctx.fillStyle = solid ? HILITE : 'rgba(250,226,180,0.45)';
   ctx.fillRect(x, y, S, S);
-  ctx.fillStyle = word ? INK : INK2;
+  ctx.fillStyle = solid ? INK : INK2;
   for (let i = 0; i < S; i++) {
-    if (word || i % 3 !== 1) {
+    if (solid || i % 3 !== 1) {
       ctx.fillRect(x + i, y, 1, 1);
       ctx.fillRect(x + i, y + S - 1, 1, 1);
       ctx.fillRect(x, y + i, 1, 1);
       ctx.fillRect(x + S - 1, y + i, 1, 1);
     }
   }
+}
+function cardShadow(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.fillStyle = 'rgba(90,50,20,0.22)';
+  ctx.fillRect(x + 1, y + FACE_CARD, FACE_CARD, 1);
+  ctx.fillRect(x + FACE_CARD, y + 1, 1, FACE_CARD);
+}
+function faceCard(ctx: CanvasRenderingContext2D, x: number, y: number, word: string | null) {
+  const S = FACE_CARD;
+  cardShadow(ctx, x, y);
+  cardBase(ctx, x, y, !!word);
   if (word) drawWord(ctx, word, x + 2, y + 2, S - 4, S - 4, INK);
   else drawCentered(ctx, '?', x + S / 2, y + 7, SEPIA, 2);
+}
+// A FACE NOVA ENTRA A TINTA (DESIGN.md §149): um quadro do cartão no instante t (s, 0..INK_DUR). A interrogação some enquanto o cartão
+// assenta (0 a 0,35 s) e o glifo se escreve traço por traço, na ordem da escrita (0,25 a 1,1 s), com o trecho recém-escrito preto-azulado (tinta
+// molhada) e uma gota na ponta da pena; no fim, seca no tom da tinta de sempre. Desenha só o cartão (quem chama repõe o papel embaixo antes),
+// sem alocar nada: o `plan` é feito uma vez (`wordStrokes`), no mesmo lugar em que `drawWord` desenharia a palavra.
+export const INK_DUR = 1.2;
+const WET = '#1f1d33'; // a tinta ferrogálica sai preto-azulada da pena e seca parda (a INK)
+// o cartão da interrogação, sem sombra, num canvas próprio (FACE_CARD x FACE_CARD, fundo transparente): feito uma vez, para a tinta
+export function drawQCard(ctx: CanvasRenderingContext2D) {
+  cardBase(ctx, 0, 0, false);
+  drawCentered(ctx, '?', FACE_CARD / 2, 7, SEPIA, 2);
+}
+export function drawInkCard(ctx: CanvasRenderingContext2D, x: number, y: number, plan: InkPlan, t: number, q: CanvasImageSource) {
+  const a = Math.min(1, Math.max(0, t / 0.35));
+  cardShadow(ctx, x, y);
+  ctx.globalAlpha = a;
+  cardBase(ctx, x, y, true);
+  if (a < 1) {
+    ctx.globalAlpha = 1 - a;
+    ctx.drawImage(q, x, y);
+  }
+  ctx.globalAlpha = 1;
+  const f = Math.min(1, Math.max(0, (t - 0.25) / 0.85));
+  if (f <= 0) return;
+  drawStrokes(ctx, plan, 0, f, INK);
+  const wet = t < 1.1 ? 1 : Math.max(0, 1 - (t - 1.1) / 0.1); // (seca nos últimos 0,1 s)
+  if (wet > 0) {
+    ctx.globalAlpha = wet;
+    drawStrokes(ctx, plan, Math.max(0, f - 0.2), f, WET);
+    ctx.globalAlpha = 1;
+    if (f < 1) {
+      // a gota na ponta da pena (2 x 2: o traço tem 1 px)
+      ctx.fillStyle = WET;
+      ctx.fillRect(Math.round(INK_TIP.x) - 1, Math.round(INK_TIP.y) - 1, 2, 2);
+    }
+  }
 }
 // os ícones do índice (8x8, a pena de quem escreve à mão)
 function indexIcon(ctx: CanvasRenderingContext2D, i: number, x: number, y: number) {
@@ -992,7 +1044,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
     list.forEach((f, i) => {
       const y = (side === 'L' ? 34 : 22) + i * 40;
       const w = faceWord(f.n, d);
-      faceCard(ctx, x0, y, w);
+      if (!(w && view.inkCard === f.n)) faceCard(ctx, x0, y, w); // (a que entra a tinta é desenhada à parte, por cima do papel)
       if (!w) return;
       const tx0 = x0 + 36;
       const note = (d.notes[w] ?? '').split('\n').map((l) => l.trim()).filter(Boolean).pop() ?? '';

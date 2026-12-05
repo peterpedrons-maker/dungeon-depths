@@ -5679,6 +5679,19 @@ faces**, onde a interrogação da face 2 virou o IGUAL (§147). Só texto e orde
   sem o escurecer do `bookCall`, a abertura nas faces com o IGUAL e o pensamento, a PLACA e o olhar ao guardar, o caminho sem abrir (PLACA aos
   ~10 s, nada repetido, o pulso depois de recarregar e em outra sala), o Peso já ganho (`skip`) sem nada, e a folha dela vencendo a face nova.
   Vídeo: `docs/videos/tribunal_peso_caderno.mp4` (a cena do altar acelerada); a página: `docs/videos/tribunal_peso_caderno_faces.png`.
+- **A face entra a tinta (o opcional do passo 3, aprovado pelo Pedro; feito pelo `cenografo` em 05/12):** na abertura pela face nova, o cartão
+  dela começa como a interrogação de antes e, com o caderno assentado e um respiro (0,35 s), entra a tinta em 1,2 s: a interrogação e a borda
+  tracejada somem enquanto o cartão colado assenta (0,35 s), e o glifo se escreve **traço por traço, na ordem da escrita** (a mesma do fogo que
+  corre na frase acesa, §56), com o trecho recém-escrito **preto-azulado** (a tinta ferrogálica sai assim da pena e seca parda) e uma gota de 2 × 2
+  na ponta; nos últimos 0,1 s o molhado seca no tom da tinta de sempre. O pensamento («Agora são duas.») vem 0,35 s depois. Só uma vez por face:
+  o `newFace` já é lido ao abrir, então a próxima abertura mostra o cartão pronto; **virar a folha ou guardar o caderno no meio completa calado**
+  (o cartão sai pronto). Genérico: qualquer face com glifo (o Eco do cap. 2 usa o mesmo, palavra composta inclusive).
+  Desempenho: por quadro, só o cartão (29 × 29 px) é refeito no canvas da página, sem alocar nada: o papel embaixo dele é guardado uma vez
+  (a página sai sem o cartão, `view.inkCard`) e reposto antes de cada quadro, a interrogação é um canvas feito uma vez, e o glifo é um plano de
+  traços medido uma vez (`font.ts`: `glyphStrokes`/`wordStrokes` + `drawStrokes`, que desenha um trecho [f0, f1]; o `drawGlyphPart` do fogo
+  passou a usar os mesmos, e o trecho parcial cai agora exatamente nos pixels do traço inteiro). Código: `pages.ts` (`faceCardRect`,
+  `drawInkCard`, `drawQCard`), `book3d.ts` (o `ink`, o `inkFrame`, o `dropInk` no `startFlip` e ao guardar). Testes: `__mdd.setNewFace(n)` e
+  `__mdd.bookInk()`. Vídeo: `docs/videos/igual_tinta.mp4`; o quadro do meio: `docs/videos/igual_tinta_meio.png`.
 
 
 ## 150. O caderno mais velho e mais objeto: acabamento sem mudar a estrutura (pedido do Pedro, 03/12; feito pelo `cenografo`)

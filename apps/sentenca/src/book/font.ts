@@ -174,6 +174,41 @@ export function plot(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: 
   }
 }
 
+// o MESMO traço de `plot`, mas só os pixels entre as frações u0 e u1 dele (o trecho cai em cima dos pixels do traço inteiro: a tinta molhada
+// por cima da seca não escorrega um pixel). Deixa em INK_TIP o último pixel pintado.
+function plotPart(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, w: number, u0: number, u1: number) {
+  x0 = Math.round(x0);
+  y0 = Math.round(y0);
+  x1 = Math.round(x1);
+  y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0);
+  const dy = -Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1;
+  const sy = y0 < y1 ? 1 : -1;
+  const steps = Math.max(dx, -dy) || 1;
+  const n0 = Math.ceil(u0 * steps - 1e-6);
+  const n1 = Math.floor(u1 * steps + 1e-6);
+  let err = dx + dy;
+  const o = Math.floor((w - 1) / 2);
+  for (let n = 0; n <= n1 && n < 400; n++) {
+    if (n >= n0) {
+      ctx.fillRect(x0 - o, y0 - o, w, w);
+      INK_TIP.x = x0;
+      INK_TIP.y = y0;
+    }
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) {
+      err += dy;
+      x0 += sx;
+    }
+    if (e2 <= dx) {
+      err += dx;
+      y0 += sy;
+    }
+  }
+}
+
 // (cx, cy) = centro da moldura do símbolo; size = altura da área do símbolo
 export function drawGlyph(ctx: CanvasRenderingContext2D, g: GlyphDef, cx: number, cy: number, size: number, color: string) {
   const k = size / 130;
@@ -227,6 +262,15 @@ export function drawGlyph(ctx: CanvasRenderingContext2D, g: GlyphDef, cx: number
 // Usado pelo FOGO que corre pelos sulcos de uma frase acesa (scene/burnline.ts).
 export function drawGlyphPart(ctx: CanvasRenderingContext2D, g: GlyphDef, cx: number, cy: number, size: number, color: string, f: number, thick = 0) {
   if (f <= 0) return;
+  drawStrokes(ctx, glyphStrokes(g, cx, cy, size, thick), 0, f, color);
+}
+
+// O PLANO DA ESCRITA de um símbolo (ou de uma palavra): os traços já medidos, na ordem em que se escrevem. Feito UMA vez; depois `drawStrokes`
+// desenha qualquer trecho dele sem alocar nada (a face nova que entra a tinta no caderno, DESIGN.md §149, desenha um trecho por quadro).
+// k: 0 = segmento (x0,y0 → x1,y1, largura w), 1 = ponto (centro x0,y0, lado w), 2 = anel (centro x0,y0, lado w, espessura x1)
+export type InkStroke = { k: 0 | 1 | 2; x0: number; y0: number; x1: number; y1: number; w: number; len: number };
+export type InkPlan = { st: InkStroke[]; total: number };
+export function glyphStrokes(g: GlyphDef, cx: number, cy: number, size: number, thick = 0, plan: InkPlan = { st: [], total: 0 }): InkPlan {
   const k = size / 130;
   const S = 34 * k;
   const cell = (i: number): [number, number] => [cx + ((i % 3) - 1) * S, cy + (Math.floor(i / 3) - 1) * S];
@@ -237,9 +281,8 @@ export function drawGlyphPart(ctx: CanvasRenderingContext2D, g: GlyphDef, cx: nu
   const R = cx + h;
   const T = cy - h;
   const B = cy + h;
-  type St = { a: [number, number]; b: [number, number]; w: number } | { dot: [number, number]; d: number } | { ring: [number, number]; d: number };
-  const st: St[] = [];
-  const seg = (x0: number, y0: number, x1: number, y1: number, w: number) => st.push({ a: [x0, y0], b: [x1, y1], w });
+  const st = plan.st;
+  const seg = (x0: number, y0: number, x1: number, y1: number, w: number) => st.push({ k: 0, x0, y0, x1, y1, w, len: Math.hypot(x1 - x0, y1 - y0) });
   if (g.F === 'full') (seg(L, T, R, T, fw), seg(R, T, R, B, fw), seg(R, B, L, B, fw), seg(L, B, L, T, fw));
   else if (g.F === 'U') (seg(L, T, L, B, fw), seg(L, B, R, B, fw), seg(R, B, R, T, fw));
   else if (g.F === 'N') (seg(L, B, L, T, fw), seg(L, T, R, T, fw), seg(R, T, R, B, fw));
@@ -252,32 +295,66 @@ export function drawGlyphPart(ctx: CanvasRenderingContext2D, g: GlyphDef, cx: nu
     seg(xa, ya, xb, yb, lw);
   }
   const rp = (g.s ? 4.2 : 7) * k;
-  for (const i of g.p) st.push({ dot: cell(i), d: Math.max(2, Math.round((g.big.includes(i) ? 10 * k : rp) * 2)) + thick });
-  for (const i of g.ring) st.push({ ring: cell(i), d: Math.max(4, Math.round(20 * k)) + thick });
-  const len = (s: St) => ('a' in s ? Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) : 'dot' in s ? S * 0.6 : S * 1.2);
-  const total = st.reduce((a, s) => a + len(s), 0);
-  let left = f * total;
+  for (const i of g.p) {
+    const [x, y] = cell(i);
+    st.push({ k: 1, x0: x, y0: y, x1: 0, y1: 0, w: Math.max(2, Math.round((g.big.includes(i) ? 10 * k : rp) * 2)) + thick, len: S * 0.6 });
+  }
+  for (const i of g.ring) {
+    const [x, y] = cell(i);
+    st.push({ k: 2, x0: x, y0: y, x1: Math.max(1, 1 + Math.round(thick / 2)), y1: 0, w: Math.max(4, Math.round(20 * k)) + thick, len: S * 1.2 });
+  }
+  plan.total = st.reduce((a, s) => a + s.len, 0);
+  return plan;
+}
+// o plano de uma palavra inteira, no mesmo lugar em que `drawWord` a desenha (as compostas: um símbolo depois do outro)
+export function wordStrokes(id: string, x: number, y: number, w: number, h: number): InkPlan {
+  const plan: InkPlan = { st: [], total: 0 };
+  const parts = glyphsOf(id);
+  const n = parts.length;
+  if (!n) return plan;
+  const size = Math.min(h / 0.86, w / n / 0.86);
+  const slot = w / n;
+  parts.forEach((g, i) => glyphStrokes(g, Math.round(x + slot * (i + 0.5)), Math.round(y + h / 2), size, 0, plan)); // (o total soma todos)
+  return plan;
+}
+// a ponta da pena: onde o último `drawStrokes` parou (px do canvas). Um objeto só, reaproveitado (nada alocado por quadro)
+export const INK_TIP = { x: 0, y: 0 };
+// desenha o trecho [f0, f1] (frações da escrita, 0..1) de um plano. Os pontos e os anéis vão até onde f1 chegou neles (um ponto cresce, um
+// anel se fecha no sentido horário)
+export function drawStrokes(ctx: CanvasRenderingContext2D, plan: InkPlan, f0: number, f1: number, color: string) {
+  if (f1 <= 0 || f1 <= f0) return;
+  const st = plan.st;
+  const a0 = f0 * plan.total;
+  const a1 = f1 * plan.total;
   ctx.fillStyle = color;
-  for (const s of st) {
-    if (left <= 0) break;
-    const l = len(s);
-    const u = Math.min(1, left / l);
-    left -= l;
-    if ('a' in s) plot(ctx, s.a[0], s.a[1], s.a[0] + (s.b[0] - s.a[0]) * u, s.a[1] + (s.b[1] - s.a[1]) * u, s.w);
-    else if ('dot' in s) {
-      const d = Math.max(1, Math.round(s.d * Math.min(1, u * 1.6)));
-      ctx.fillRect(Math.round(s.dot[0] - d / 2), Math.round(s.dot[1] - d / 2), d, d);
+  let acc = 0;
+  for (let i = 0; i < st.length; i++) {
+    const s = st[i];
+    const l = s.len;
+    const start = acc;
+    acc += l;
+    if (start >= a1) break;
+    if (acc <= a0) continue;
+    const u = Math.min(1, (a1 - start) / l);
+    if (s.k === 0) plotPart(ctx, s.x0, s.y0, s.x1, s.y1, s.w, Math.max(0, (a0 - start) / l), u);
+    else if (s.k === 1) {
+      const d = Math.max(1, Math.round(s.w * Math.min(1, u * 1.6)));
+      ctx.fillRect(Math.round(s.x0 - d / 2), Math.round(s.y0 - d / 2), d, d);
+      INK_TIP.x = s.x0;
+      INK_TIP.y = s.y0;
     } else {
-      const d = s.d;
-      const x0 = Math.round(s.ring[0] - d / 2);
-      const y0 = Math.round(s.ring[1] - d / 2);
-      const t = Math.max(1, 1 + Math.round(thick / 2));
+      const d = s.w;
+      const x0 = Math.round(s.x0 - d / 2);
+      const y0 = Math.round(s.y0 - d / 2);
+      const t = s.x1;
       // o anel se fecha no sentido horário
       const p4 = u * 4;
       if (p4 > 0) ctx.fillRect(x0, y0, Math.round(d * Math.min(1, p4)), t);
       if (p4 > 1) ctx.fillRect(x0 + d - t, y0, t, Math.round(d * Math.min(1, p4 - 1)));
       if (p4 > 2) ctx.fillRect(x0 + d - Math.round(d * Math.min(1, p4 - 2)), y0 + d - t, Math.round(d * Math.min(1, p4 - 2)), t);
       if (p4 > 3) ctx.fillRect(x0, y0 + d - Math.round(d * Math.min(1, p4 - 3)), t, Math.round(d * Math.min(1, p4 - 3)));
+      INK_TIP.x = s.x0;
+      INK_TIP.y = s.y0 - d / 2;
     }
   }
 }

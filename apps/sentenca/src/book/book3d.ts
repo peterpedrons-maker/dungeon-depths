@@ -6,8 +6,10 @@ import { HER_PAGES, HER_RELATO } from '../story/herpages';
 import { dialogue, dialogueStore } from '../story/dialogue';
 import { BOARD_H, BOARD_W, diaryCoverArt, diaryEdgeArt, diaryLeatherArt, diarySpineArt, drawGemBoard, gemSocketPx } from './bookart';
 import { readingStore, TALK_COPY_MS } from '../story/reading';
-import { blankPaper, copyCells, currentFloor, ERASER_PEN, FREE_MAX, layout, MAP_AREA, NOTE_MAX, PH, PW, renderPage, stampBox, stampChoice, STAMP_PEN, symbolSpread, TRAY_N, trayStart, warmPaper, type Region, type View } from './pages';
+import { blankPaper, copyCells, currentFloor, drawInkCard, drawQCard, ERASER_PEN, FACE_CARD, faceCardRect, FREE_MAX, INK_DUR, layout, MAP_AREA, NOTE_MAX, PH, PW, renderPage, stampBox, stampChoice, STAMP_PEN, symbolSpread, TRAY_N, trayStart, warmPaper, type Region, type View } from './pages';
 import { T as Tr, tx, type Text } from '../i18n';
+import { wordStrokes, type InkPlan } from './font';
+import { faceWord } from '../story/faceglyph';
 
 // O diário: um livro de verdade, no HUD. Duas metades presas ao lombo, folhas que viram, e as páginas
 // (desenhadas em pixels no próprio papel) que se escolhem pelo índice da contracapa.
@@ -521,6 +523,29 @@ export function createDiaryBook(env: BookEnv) {
     pg.t.needsUpdate = true;
     return regs;
   };
+  // A FACE NOVA ENTRA A TINTA (DESIGN.md §149): na 1ª abertura pela face nova, o cartão dela troca a interrogação pelo glifo escrito traço por
+  // traço (pages.ts, drawInkCard). Por quadro, só o cartão (29 x 29 px) é refeito: o papel embaixo dele é guardado uma vez (`inkBg`, a cada
+  // redesenho da página, que sai sem o cartão) e reposto antes de cada quadro; nada alocado por quadro. Virar a folha ou guardar o caderno no
+  // meio: completa calado (o cartão fica pronto, e a face não se escreve de novo: o `newFace` já foi lido ao abrir).
+  const inkBg = document.createElement('canvas');
+  inkBg.width = inkBg.height = FACE_CARD + 1;
+  const inkBgCtx = inkBg.getContext('2d')!;
+  const inkQ = document.createElement('canvas'); // o cartão da interrogação, que some no começo
+  inkQ.width = inkQ.height = FACE_CARD;
+  drawQCard(inkQ.getContext('2d')!);
+  let ink: { t: number; spread: number; x: number; y: number; pg: ReturnType<typeof mkPage>; plan: InkPlan } | null = null;
+  const inkFrame = () => {
+    if (!ink) return;
+    const c = ink.pg.ctx;
+    c.clearRect(ink.x, ink.y, FACE_CARD + 1, FACE_CARD + 1);
+    c.drawImage(inkBg, ink.x, ink.y);
+    drawInkCard(c, ink.x, ink.y, ink.plan, Math.max(0, ink.t), inkQ);
+    ink.pg.t.needsUpdate = true;
+  };
+  const dropInk = () => {
+    ink = null;
+    view.inkCard = null;
+  };
   const refresh = () => {
     if (flip) return;
     const d = dState();
@@ -531,6 +556,12 @@ export function createDiaryBook(env: BookEnv) {
     regR = renderPage(pgR.ctx, 'R', vv, d, lay);
     pgL.t.needsUpdate = true;
     pgR.t.needsUpdate = true;
+    if (ink && view.spread === ink.spread) {
+      // a página saiu sem o cartão: guarda o papel embaixo dele e põe o cartão no ponto em que está
+      inkBgCtx.clearRect(0, 0, FACE_CARD + 1, FACE_CARD + 1);
+      inkBgCtx.drawImage(ink.pg.c, ink.x, ink.y, FACE_CARD + 1, FACE_CARD + 1, 0, 0, FACE_CARD + 1, FACE_CARD + 1);
+      inkFrame();
+    }
   };
   const unsub = diaryStore.subscribe(() => {
     if (T > 0.01) refresh();
@@ -605,6 +636,7 @@ export function createDiaryBook(env: BookEnv) {
 
   // ── virar páginas ──
   const startFlip = (lo: number, hi: number, dir: 1 | -1) => {
+    dropInk(); // (virou a folha no meio da tinta: a página das faces sai pronta)
     // embaixo, à esquerda a página de `lo` e à direita a de `hi`; a folha (ou o maço) leva a direita de `lo` e traz a esquerda de `hi`
     draw(pgL, 'L', lo);
     draw(pgR, 'R', hi);
@@ -896,6 +928,7 @@ export function createDiaryBook(env: BookEnv) {
     },
     click: (id: string) => act(id), // (também usado nos testes)
     // (testes) em que ponto está o tutorial e qual linha do índice ele espera
+    ink: () => (ink ? Math.round(ink.t * 1000) / 1000 : null), // (testes) a face nova entrando a tinta: o instante (s), ou null
     tut: () => ({ phase: tut.phase, part: TOUR[tut.i] ?? null, stop: tut.stop, want: tut.phase === 'pick' ? `goto:${ROW[TOUR[tut.i]](layout(dState()))}` : null, spread: view.spread, guide: view.guide ?? null, editing: view.editing }),
     update(dt: number, t: number) {
       const want = ui.diaryOpen() || presenting ? 1 : 0;
@@ -924,11 +957,24 @@ export function createDiaryBook(env: BookEnv) {
           flip = null;
           leaves.forEach((lf) => (lf.group.visible = false));
           view.spread = target = layout(dState()).facesAt;
+          // na 1ª vez, o cartão da face entra a tinta (espera o caderno assentar e mais um respiro; o pensamento vem depois)
+          const fw = faceWord(nf!, dState());
+          if (fw) {
+            const r = faceCardRect(nf!);
+            view.inkCard = nf!;
+            ink = { t: -0.35, spread: view.spread, x: r.x, y: r.y, pg: r.side === 'L' ? pgL : pgR, plan: wordStrokes(fw, r.x + 2, r.y + 2, FACE_CARD - 4, FACE_CARD - 4) };
+          }
           refresh();
           diary.readFace();
           faceThink = { n: nf!, wait: 0.6 };
         }
-        if (!want) faceThink = null;
+        if (!want) {
+          faceThink = null;
+          if (ink) {
+            dropInk(); // guardou no meio da tinta: o cartão fica pronto
+            refresh();
+          }
+        }
         // A CÓPIA (DESIGN.md §101): abriu o caderno LENDO (olhando uma escrita da parede, ou logo depois de uma conversa): ele abre na página
         // com a frase copiada e as anotações embaixo de cada símbolo
         const rd = readingStore.get();
@@ -1027,7 +1073,15 @@ export function createDiaryBook(env: BookEnv) {
           refresh();
         }
       }
-      if (faceThink && T >= 0.99 && !flip && view.spread === target) {
+      if (ink && T >= 0.99) {
+        if (flip || view.spread !== ink.spread) dropInk();
+        else if ((ink.t += dt) >= INK_DUR) {
+          dropInk();
+          refresh(); // (o cartão pronto, desenhado como sempre)
+          if (faceThink) faceThink.wait = 0.35; // o pensamento vem logo depois da tinta
+        } else if (ink.t > 0) inkFrame();
+      }
+      if (faceThink && !ink && T >= 0.99 && !flip && view.spread === target) {
         if (view.spread !== layout(dState()).facesAt) faceThink = null; // (já folheou para outra página)
         else if ((faceThink.wait -= dt) <= 0) {
           const lines = FACE_THOUGHT[faceThink.n];

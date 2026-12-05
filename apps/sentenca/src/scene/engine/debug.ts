@@ -252,6 +252,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         ui.setDiary(true);
       },
       bookTut: () => cx.book.tut(),
+      bookInk: () => cx.book.ink(), // (testes) a face nova entrando a tinta no caderno (§149): o instante, ou null
       bookStroke: () => diary.addStroke({ f: 0, c: 0, p: [80, 120, 110, 140, 140, 120] }),
       bookLayout: () => bookLayout(diaryStore.get()),
       strokes: () => diaryStore.get().strokes.length,
@@ -325,6 +326,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       knowHer: () => diary.knowHer(),
       newPage: () => diaryStore.get().newPage ?? null,
       newFace: () => diaryStore.get().newFace ?? null, // (testes) a face nova que faz o caderno pulsar (§149)
+      setNewFace: (n: number) => diary.setNewFace(n), // (testes) o que o altar faz quando o balão do dado some (§149): o caderno pulsa e abre nas faces
       inscriptions: () => cx.rooms.map((r) => (r.inscriptions ?? []).map((i) => ({ w: i.words.join('+'), read: i.read }))),
       progressReset: () => progress.reset(),
       sketch: (w = 'brasa') => cx.showSketch(w, true),
