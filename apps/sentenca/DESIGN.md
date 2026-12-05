@@ -6399,3 +6399,64 @@ nicho; e três do celular).
 - **[s18]** a parede oeste do salão precisa de um vão em frente à grade (plano 55; -19,3, a -11) para a vista; a entrada da s18 fica a -12, na
   parede oeste, em z -12 do plano (a porta da s17), e desce 4 m até o fundo.
 
+
+### 157.5 O Ensaio: a arte (cenógrafo, 05/12)
+(O pedido chamou esta seção de §157.1, mas o número já era do enigmista; ela fica no fim do §157, como a arte da s15 ficou no §142.6.)
+
+**A intenção.** A s17 é a ANTESSALA do salão de pesos: aqui a Casa ensaiava a pesagem numa balança menor antes de descer à Balança Grande. Quem
+vinha a julgamento descia a escada, lia a parede, pesava e esperava no banco do fundo; num desvio atrás de um muro, os pesadores olhavam o salão
+pela grade. Para não ser a s15 repetida (a sala de ler, quente, com quatro lampiões e a borda do Escrivão), a s17 é uma NAVE: comprida, alta (entra-se
+4 m acima do chão), mais fria e mais molhada, com a luz só no que se lê e o resto, pedra no escuro. O marco é o **lampião da roldana** em cima da
+tábua da porta, no fundo. **Nada do puzzle mudou:** o bloco `SALA` inteiro, as frases, os pesos, a balança, os cestos, a trave, a moldura, a tábua da
+porta e os soquetes (lugar, altura, tamanho), as áreas de acerto, o desvio, a grade, a lisa, o soquete e o nicho da p27 (lugar e regra) e a colisão
+do caminho; `verify_c2_cestos` passa igual (o ângulo da tábua, a linha do olho por cima dos cestos e por baixo da trave, os pilares).
+
+- **A causa da luz da tábua da porta: o lampião da roldana.** Um lampião 1,4 vez o da s15 pende de uma roldana no teto, 1,15 m à frente da parede
+  do fundo, com a chama a 5,6 m (2 m acima da frase, acima dela). A corrente sobe, passa pela roldana, corre rente ao teto até a parede da esquerda,
+  desce por outra roldana e se amarra num **cunho** de ferro a 1,35 m; a sobra pende em barriga e se enrola no chão (quem acendia, baixava-o: o peso
+  à vista, o capítulo do Peso). Fica acima de toda linha do olho até a tábua (da galeria, a linha passa a 3,9 m ali; o lampião começa a 5,4) e longe
+  dos arremessos (as cordas ficam a 7,6 m). O ponto de luz sai por baixo do chapéu (4,3 m, 1,8 m à frente da parede): a mancha clara cai na tábua,
+  não no teto. Balança dois dedos. A corrente é uma versão leve da `chainGeometry` (`lightChain`: elos de 36 triângulos em vez de 64; a 6 m de
+  altura o elo é um tracejado de dois pixels) e não faz sombra.
+- **A causa da luz da lei: uma lanterna num nicho** de pedra lavrada na parede da esquerda, em cima da moldura (a chama a 1,9 m da lei, acima dela;
+  luz pálida 0xffe2c4, a mesma da s15: o marfim das confirmadas continua marfim). Da galeria e do fundo, o nicho aceso é a primeira coisa que se vê
+  daquele lado. O nicho é feito no lote da sala (o `kit.niche` faz seis malhas soltas). A moldura de duas colunas, a lei e as frases não mudaram.
+- **A tocha que estava no fundo saiu** (x -2,6): ficava ABAIXO da tábua da porta e a 2,3 m dela, e a chama laranja ao lado dos soquetes que piscam
+  laranja competia com o «ACENDER DOIS». A luz do fundo é a do lampião; o canto do fundo à esquerda fica com a tocha da parede da esquerda.
+- **Arquitetura (verga):** duas vigas de pedra a mais, como a da balança (a -4,6 e a -17,4, esta com a rachadura e o estribo), em mísulas; barrotes
+  de uma viga à outra (correm em z, a cada 1,55 m) dão o ritmo do teto; nada pende em cima do puzzle. A tábua da porta assenta em **duas mísulas**
+  (lê como uma placa alta presa na parede, não como uma porta falsa: a porta é na parede da direita).
+- **O desvio e a grade:** um **cunhal** de pedra lavrada na ponta do muro (lê como passagem construída). Atrás das barras, um **vão de pedra** de
+  2,6 m na parede grossa (as paredes, o teto, o chão), que vai para o escuro: um pano preto no fim (`fundo`), em vez do chapado de antes. **Quando a
+  s18 existir, o pano sai** e o vão acaba na boca do salão (a vista declarada em `views`); o vão e o pano são `noPlan` (não entram na caixa da sala nem
+  no mapa). Uma **teia** pequena no canto de cima da grade balança no ar frio do salão (a única coisa que se mexe ali: «tem um lugar grande lá»). A
+  **tocha do desvio** foi da face de dentro do muro (de frente para a lisa) para a parede da DIREITA, junto do muro: acende a grade de lado e chega
+  rasante na lisa; por cima do muro, o brilho dela no teto chama o curioso. A linha da umidade é mais alta no desvio (o ar do salão entra pela grade).
+- **A anomalia à vista, sem gritar:** a lisa é a MESMA pedra polida da s15 (o giz lê; o jogador já a conhece), num tom mais frio (`lisaFria`, um clone
+  de `lisaMat` com a cor 0xb8bfb4; a da s15 não muda): com a única luz do desvio sendo uma tocha, a pedra clara caía no dourado da paleta, que é a cor
+  da escrita ACESA. Agora ela lê como pedra clara e lisa entre a cantaria: da frente da balança, olhando para o fundo à direita, ela aparece pela boca
+  do desvio, pequena (`c2s17_arte_boca.png`). Um caminho gasto, fraco, vira para o desvio (pouca gente ia lá).
+- **A água tem causa:** um **dreno** na frente da galeria, à direita (a boca de pedra, o escorrido, a mancha de umidade, o chão encharcado e a gota,
+  `ambience.drips`): a água vem do corredor de cima. A gota do canto do fundo, sem causa, saiu; ficou um escorrido velho de uma junta do teto ali.
+- **Quem passou:** o **banco de pedra** do fundo, à esquerda (onde se esperava), com uma contagem riscada em cima; a vela embaixo da galeria (a de
+  antes). O caminho gasto vai do pé da escada à moldura, ao lugar de leitura, à frente dos pratos e à porta, com um ramo até a tábua do fundo.
+- **Desempenho.** As faixas de desgaste e as manchas de fuligem viram um desenho cada (eram 17); a corrente do lampião, o vão da grade e os
+  barrotes não fazem sombra (ou vão no lote). Medido na mesma passada, antes e depois (`verify_desempenho --salas 41-42 --query '&cap2=1'`, Pixel 7
+  emulado, CPU 4×, SwiftShader; a s16, que não mudou, é a régua): trabalho do quadro p50 40,6 → 38,0 ms (a s16: 49,7 → 56,8), p95 92,5 → 100,7 (a
+  s16: 119,7 → 153,7), pior 146 → 161 (a s16: 184 → 228); luzes 16, sombra 1, placa 106 + 7 → 104 + 7 MB. Os números de trabalho oscilam mais entre
+  as passadas do que entre as versões (a s16 subiu 14 % sem mudar). A coluna de chamadas do verificador (o máximo numa volta) foi de 304 para 490,
+  mas a mesma conta vista a vista mostra que não é isso: no celular, das mesmas seis posições, **+5 a +9 chamadas e +5 a +6 mil triângulos** (a
+  galeria 260 → 269; a balança 147 → 154; o desvio 58 → 67; a volta para a galeria 442 → 449), e na sala inteira 250 → 261 malhas, as que fazem sombra
+  125 → 125 (os triângulos que fazem sombra 30,6 → 31,4 mil). O máximo da volta depende de onde a câmera para quando a s16 se desenha pela porta.
+- **Testes (05/12):** `tsc`; `verify_c2_cestos` (sem mudança); `verify_i18n`; `npm run verificar -- --tudo` (com a colisão de todas as salas). No
+  navegador, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página, com ações de verdade: o erro (UM e QUATRO com o dado na PENA: a PENA
+  desce, o escuro, tudo volta), uma corda só (o soquete que falta pisca), a solução (QUATRO e o dado no CRIME: assenta, a porta abre, atravessá-la
+  fecha a demonstração) e a p27 inteira (o Fogo sem esfregar: frio; esfregada e acesa: a pedra corre; a folha). Fotos: `docs/videos/c2s17_arte_entrada.png`,
+  `_balanca.png` (de onde se põe o dado no CRIME), `_desvio.png`, `_boca.png` (a lisa vista da sala), `_fundo.png` (o lampião e a tábua), `_moldura.png`,
+  `_volta.png`, `_erro.png` (a balança mostra o lado) e três do celular (`_entrada_celular`, `_balanca_celular`, `_desvio_celular`); o vídeo da solução:
+  `docs/videos/c2s17.mp4`.
+- **Ressalvas:** no celular, da galeria, a lanterna do nicho é um ponto (a 13 m, a chama tem menos de um pixel): lê-se o claro das frases, não a
+  lanterna. A luz do lampião pode perder a vez no conjunto de luzes do motor quando se está longe (a 21 m, na galeria), como a luz sem causa de antes.
+- **Para os outros:** **[s18]** quando a s18 existir, tirar o pano `fundo` do vão da grade e conferir que o vão de 2,6 m acaba na boca da parede oeste
+  do salão. **[narrador]** se quiser, a contagem em cima do banco do fundo pode ser de alguém nomeado no diário (hoje é só a contagem de cinco, sem
+  nome).
