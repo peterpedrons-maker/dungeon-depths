@@ -423,7 +423,10 @@ export const HER_PAGES: HerPage[] = [
     where: 'O Ensaio (cap. 2, s17; ficha 3.5): no desvio do canto do fundo à direita, antes da grade do salão; a tábua lisa com o soquete frio, esfregada com o giz, mostra «ABRIR PEDRA CONFIRMADO»; acesa com o Fogo, a pedra do nicho ao lado corre; em cima do nicho, talhada, «CONDENADO CRIME ?»',
     // (força 0, E2: não fala do Escrivão. A medida da linha 2 sem dizê-la: se a pena é igual ao crime, quem não sabe o crime não sabe a pena. "A
     // pedra pergunta": a tábua «CONDENADO CRIME ?» talhada em cima do nicho, a mesma da Ala das Pedras do cap. 1 (nem a Casa sabe o crime, B11). "It"
-    // para a pedra. Texto do narrador, docs/cap2/textos.md §1, posto no jogo pelo enigmista (05/12) como está lá; o narrador confere. 7 / 8 / 7 linhas)
+    // para a pedra. Texto do narrador, docs/cap2/textos.md §1, posto no jogo pelo enigmista (05/12) como está lá. CONFERIDA no lugar (narrador,
+    // 05/12): fica como está. É o passo seguinte da p24 ("não sei o que põem no outro prato"): agora ela sabe que os pratos se igualam, e o que falta
+    // é o crime. "Quanto falta" serve também ao erro dela em PENA ("o que pesa?"). A pedra que pergunta está à vista, em cima do nicho; a lisa do
+    // lado diz PEDRA, mas "também pergunta" só cabe na tábua do «?». Rima com o «Que crime?» do altar da s18 sem adiantá-lo. 7 / 8 / 7 linhas)
     body: CAP2
       ? [
           T('Se eu soubesse o que fiz, saberia quanto falta.', "If I knew what I did, I'd know how much is left.", 'Si supiera lo que hice, sabría cuánto falta.'),

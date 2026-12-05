@@ -64,7 +64,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // "Thread" e "Hilo" como no Fio de Fogo, para o par ler no mapa do caderno. Os autos dizem ESCREVER e não batem: ela viu o fio com peso; os
   // autos, o que se faz nele. Narrador, 05/12)
   'O Fio Pesado': T('O Fio Pesado', 'The Heavy Thread', 'El Hilo Pesado'),
-  // (PLACEHOLDER: o nome da ficha, «o ensaio do fim», como a Memória da Casa foi o do Tribunal. O narrador confirma ou troca. Enigmista, 05/12)
+  // (o apelido dela, por comparação, como o Fio Pesado: do Mirante ela viu a Balança Grande, e daqui a vê de novo pela grade; a balança desta sala
+  // é a mesma máquina, antes da de verdade. Um palpite humano (a palavra é de teatro), como a p24. Em português e em espanhol "ensaio/ensayo" também
+  // é o texto escrito, na Casa que escreve; o inglês fica só com o ensaio. Os autos dizem ANTES e batem. Narrador, 05/12)
   'O Ensaio': T('O Ensaio', 'The Rehearsal', 'El Ensayo'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };

@@ -6460,3 +6460,22 @@ do caminho; `verify_c2_cestos` passa igual (o ângulo da tábua, a linha do olho
 - **Para os outros:** **[s18]** quando a s18 existir, tirar o pano `fundo` do vão da grade e conferir que o vão de 2,6 m acaba na boca da parede oeste
   do salão. **[narrador]** se quiser, a contagem em cima do banco do fundo pode ser de alguém nomeado no diário (hoje é só a contagem de cinco, sem
   nome).
+
+### 157.6 O Ensaio: os textos (narrador, 05/12)
+Só texto; nenhuma frase em glifo, peso, posição, arte ou som mudou. O detalhe e o porquê em `docs/cap2/textos.md` §3, «O Ensaio».
+- **O nome fica «O Ensaio»** / «The Rehearsal» / «El Ensayo» (`roomnames.ts`; a chave não muda). O apelido dela, por comparação, como no Fio Pesado:
+  viu a Balança Grande do Mirante e a vê de novo pela grade; esta é a mesma máquina, antes da de verdade. Casa com a antessala da arte (§157.5).
+- **A legenda: «Ar frio, lá do fundo.»** / «Cold air, from further in.» / «Aire frío, desde el fondo.» (era o placeholder «Quatro cestos fechados.»,
+  que descrevia a tela). O que se sente da galeria; a arte já dá a causa (a nave fria, o ar do salão pela grade, a teia que balança). Puxa o olho
+  para o fundo (a tábua da porta, o desvio) sem dizer nada da conta. Força 0.
+- **O título dos autos: ANTES** (`autos.ts`; bate; lê desde o cap. 1). DE NOVO ficou de fora: é palavra de final e foi a palavra dela na parede lisa
+  (`HISTORIA.md` B6), e o Escrivão escrevendo a palavra dela seria força 2, proibida nos caps. 1 a 3 (E2). Sem título também não: toda sala de puzzle
+  tem o seu. Não ajuda no puzzle (sem número; as duas cordas não têm ordem). Entra no friso da cena do giz sozinho (`friso.ts` lê `ROOM_AUTOS`), além
+  do Escrivão, no escuro. `docs/cap2/puzzles.md`, a tabela dos títulos, atualizada.
+- **O erro fica o de sempre** («A Casa não aceitou · A balança pendeu.»). **Sem pensamento e sem fala do dado**, como a s16.
+- **A p27 conferida no lugar: fica como está** (7 / 8 / 7 linhas). É o passo seguinte da p24 (agora ela sabe que os pratos se igualam; falta o
+  crime), e a pedra que pergunta é a tábua «CONDENADO CRIME ?» em cima do nicho, à vista. Força 0.
+- **A contagem do banco é dela** (sem texto que diga): a mania de contar, a giz que ela tem desde a p25; nove riscos, um grupo fechado e quatro,
+  parando antes do quinto, como as frases dela. **[cenógrafo]** fica velha, sem risco fresco (o fresco é o do Escrivão na Galeria, força 1). Registrado
+  em `HISTORIA.md` F2.
+- **Testes:** `tsc`; `verify_i18n`; `npm run verificar`.

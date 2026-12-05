@@ -4,7 +4,8 @@
 > código, sala por sala (s1 a s15, a cena do giz e a passagem 1→2); onde o jogo e este arquivo diferirem, vale o jogo e a seção da sala no
 > `DESIGN.md`. Os textos da s15 (a legenda «Iguais por fora.» e o inglês «The Scale that Speaks»), que esperavam a volta
 > das salas pausadas, entraram no jogo em 05/12. Os da s16 (a legenda «Fuligem até o teto.», o nome e o erro confirmados) e a folha p26, no
-> segredo da s16, também em 05/12. Texto original da proposta: o código vinha quando as salas existissem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
+> segredo da s16, também em 05/12. Os da s17 (o nome «O Ensaio» confirmado, a legenda «Ar frio, lá do fundo.», o título dos autos ANTES, a p27
+> conferida e a contagem do banco, dela) também em 05/12 (seção 3, «O Ensaio»). Texto original da proposta: o código vinha quando as salas existissem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
 > autos ficam para a 2ª rodada, com o `enigmista` (`docs/cap2/puzzles.md`). Onde um texto depende de puzzle, arte ou motor, está marcado
 > **[enigmista]**, **[cenógrafo]** ou **[motor]**. Decisões que são do Pedro: **[DECIDIR]**, juntas no fim (seção 7).
 >
@@ -36,7 +37,7 @@ gemas) é o `enigmista` **[enigmista]**.
 | p24 | s11, respiro 2, o mirante sobre o salão de pesos | **caminho** | 0 | 9 / 10 / 9 |
 | p25 | **s13**, A Lousa de Giz: um segredo de giz (decidido 30/11, abaixo) | segredo | 0 (desorienta) | 8 / 8 / 9 |
 | p26 | **s16**, O Fio Pesado: perto da entrada (no jogo, 05/12) | segredo | **1** | 7 / 7 / 7 |
-| p27 | **s17**, O Ensaio: no desvio antes da grade (no jogo, 05/12) | segredo | 0 | 7 / 8 / 7 |
+| p27 | **s17**, O Ensaio: no desvio antes da grade (no jogo, 05/12; conferida pelo narrador, fica) | segredo | 0 | 7 / 8 / 7 |
 
 ### No formato de `herpages.ts`
 
@@ -147,7 +148,7 @@ gemas) é o `enigmista` **[enigmista]**.
   },
   {
     id: 'p27',
-    where: 'cap. 2, s17: um segredo perto do caminho do altar', // (NO JOGO, 05/12, em herpages.ts: no desvio do canto do fundo da s17, antes da grade do salão; o segredo da ficha 3.5, texto como está aqui; DESIGN §157.3. O narrador confere)
+    where: 'cap. 2, s17: um segredo perto do caminho do altar', // (NO JOGO, 05/12, em herpages.ts: no desvio do canto do fundo da s17, antes da grade do salão; o segredo da ficha 3.5, texto como está aqui; DESIGN §157.3. CONFERIDA no lugar pelo narrador, 05/12: fica; seção 3, «O Ensaio»)
     // (a medida da linha 2, sem dizê-la: se a pena é igual ao crime, quem não sabe o crime não sabe a pena. "A pedra pergunta": a tábua
     // «CONDENADO CRIME ?» da Ala das Pedras, cap. 1 (nem a Casa sabe o crime, B11). "It" para a pedra)
     body: [
@@ -420,6 +421,46 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
   de toda folha achada basta).
 - **A p26 está aqui** (seção 1): o segredo da ficha 3.5, perto da entrada, no canto da vela dela e dos riscos na parede esquerda. Um nicho fechado à
   vista; uma laje que parece chão; no escuro de um erro, a cal a contorna; o dado de Peso nela abre o nicho. DESIGN §143.8.
+
+### O Ensaio (s17; no jogo, `rooms/c2ensaio.ts`, narrador 05/12)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | O Ensaio | The Rehearsal | El Ensayo |
+| legenda | Ar frio, lá do fundo. | Cold air, from further in. | Aire frío, desde el fondo. |
+| título dos autos | ANTES (`antes`; bate; lê desde o cap. 1) | | |
+| erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
+
+- **O nome fica** (era o placeholder da ficha, «o ensaio do fim»). Ela nomeia por comparação, como no Fio Pesado: viu a Balança Grande do Mirante
+  (p24) e a vê de novo pela grade do desvio; a balança desta sala é a mesma máquina, antes da de verdade. É um palpite humano (palavra de teatro),
+  como os dela, e casa com o que a arte fez (a antessala onde a Casa ensaiava a pesagem, §157.5). Em português e espanhol "ensaio/ensayo" também é
+  texto escrito, na Casa que escreve; o inglês fica só com o ensaio, e tudo bem. Ponderado e recusado: «A Sala de Espera» (o banco do fundo; mas o
+  nome puxaria o olho para um banco sem segredo, longe do puzzle, e encostaria no ESPERAR do Escrivão e do dado).
+- **A legenda** era «Quatro cestos fechados.» (placeholder): descrevia a tela, o mesmo defeito do placeholder da s15. A nova é o que se SENTE da
+  galeria: a nave é mais fria e mais molhada que a s15, e o ar do salão entra pela grade (a teia balança, a umidade sobe no desvio; a arte já dá a
+  causa). "Lá do fundo" é o fundo da sala e o fundo da Casa (o salão fica abaixo); "further in" e "el fondo" guardam o mesmo. Puxa o olho para o fundo,
+  onde estão a tábua da porta e o desvio, e não diz nada da conta nem dos boatos. A família de «Fuligem até o teto.»: coisa + lugar. Força 0.
+- **O título dos autos: ANTES.** Bate: ela nomeou o ensaio; os autos dizem o que ele é, a sala de antes da Balança Grande. Lê-se na hora (ANTES tem
+  figura nos Nichos e na Casa Escreve, e é puzzle no cap. 1). Não ajuda no puzzle: sem número, não diz corda nem prato, e queimar UM e QUATRO não pede
+  ordem (precedentes: MENOS e MAIS, palavras de puzzle que não ajudam). **DE NOVO, a sugestão da ficha, fica de fora** por dois motivos: é palavra de
+  final (repetir; nenhum texto empurra um final) e é a palavra que ela escreveu na parede lisa na 1ª passagem (`HISTORIA.md` B6): o Escrivão
+  escrevendo, a giz, a palavra dela seria um hábito dela repetido por ele, força 2, que os capítulos 1 a 3 não admitem (E2). Sem título também não:
+  toda sala de puzzle tem o seu, e uma sala sem título leria como respiro no mapa do caderno ou como a porta sem título do Mirante (que é da s16).
+  SABER (lê no cap. 3, rima com a p27) foi a alternativa; ANTES ganha por bater com o nome e por ler já. Relido no cap. 5, quando o jogador vê os autos
+  escritos antes do fogo, ANTES pesa outra coisa: sobre a sentença, não sobre quem a escreve. Força 0. Entra no friso da cena do giz como as outras
+  (`friso.ts` lê `ROOM_AUTOS`; fica além do Escrivão, no escuro).
+- **O erro fica o de sempre** («A balança pendeu.», o padrão de `pesoCestos.ts`): a balança mostra o lado, que é o que o erro tem de ensinar aqui.
+- **Sem pensamento e sem fala do dado**, como a s16. O raciocínio da sala (a lei decidindo entre boatos que dizem o mesmo) é do jogador; qualquer frase
+  seria dica ou eco da legenda. Nem na grade: hoje atrás dela há só o escuro, e quando a s18 existir a vista fala sozinha (se fizer falta, a s18 decide).
+- **A p27 fica como está** (seção 1; conferida no lugar). É o passo seguinte da p24: lá ela não sabia o que vai no outro prato; aqui já sabe que os
+  pratos se igualam, e o que falta é o crime ("Se eu soubesse o que fiz, saberia quanto falta"). "Quanto falta" serve também ao erro dela em PENA ("o
+  que pesa?"). A pedra que pergunta está à vista, a tábua «CONDENADO CRIME ?» em cima do nicho; a lisa ao lado diz PEDRA, mas "também pergunta" só cabe
+  na do «?». Rima com o «Que crime?» do altar da s18 sem adiantá-lo (a folha é segredo). Com a p26 (o nome) ao lado no caderno, as duas coisas que ela
+  não sabe de si: o nome e o crime. Medida: 7 / 8 / 7 linhas de 16 letras. Força 0.
+- **A contagem do banco do fundo é dela** (item do cenógrafo, §157.5). No diário não há ninguém além dela e do «de capuz» (o 5º Escrivão), e o de capuz
+  escreve, não espera; a mania de contar é dela («Conto tudo», p7, p18, p23), e a giz ela tem desde a p25. Nenhum texto diz, e não precisa: é o mesmo
+  rastro das salas por onde ela passou (a vela e os riscos da s16). São **nove riscos**, um grupo de cinco fechado e mais quatro: a contagem para antes
+  do quinto, como as frases dela param no meio. **[cenógrafo]** tem de continuar VELHA (nenhum risco fresco): o risco fresco é o do Escrivão na
+  Galeria, força 1 na tabela E3. Força 0.
 
 ---
 

@@ -71,4 +71,10 @@ export const ROOM_AUTOS: Record<string, string> = {
   // entrada é o que o jogador escreve dentro. Lê-se desde o cap. 1. Força 1, a prevista para a cena da s15 (E3); a sala não acrescenta nada a
   // ela. Enigmista, 30/11; o narrador confere)
   'O Fio Pesado': 'escrever',
+  // (bate: ela nomeou o ensaio; os autos, o que ele é, a sala de ANTES da Balança Grande. Lê-se desde o cap. 1 (figura nos Nichos e na Casa
+  // Escreve). Não ajuda no puzzle: sem número, não diz que corda nem que prato, e queimar UM e QUATRO não pede ordem. DE NOVO, a sugestão da ficha,
+  // fica de fora por dois motivos: é palavra de final (repetir) e foi a palavra que ela escreveu na parede lisa na 1ª passagem (HISTORIA.md B6); o
+  // Escrivão escrevendo a palavra dela seria uma pista de força 2, que os caps. 1 a 3 não admitem (E2). Relido no cap. 5, quando os autos já estão
+  // escritos antes do fogo, ANTES ganha outro peso, sobre a sentença e não sobre quem escreve. Narrador, 05/12. Força 0 na escada E2)
+  'O Ensaio': 'antes',
 };

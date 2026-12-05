@@ -631,6 +631,8 @@ export function buildC2Ensaio(ctx: Ctx): Room {
   seep(kit, -5.1, TETO - 0.3, Z0, 0, 1, 2.6, 0.5); // (uma junta do teto, no canto do fundo)
 
   // ── QUEM PASSOU: o banco do fundo (onde se esperava), a contagem de quem esperou, a vela embaixo da galeria ──
+  // (narrador, 05/12: a contagem é DELA, a mania de contar do relato, e a giz, que ela tem desde a p25; nenhum texto diz. São nove riscos, um grupo
+  // fechado e quatro: para antes do quinto, como as frases dela. Tem de continuar VELHA: o risco fresco é o do Escrivão na Galeria, força 1, E3)
   {
     const bx0 = X0 + 0.5;
     const bx1 = -3.1;
@@ -755,8 +757,10 @@ export function buildC2Ensaio(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'O Ensaio',
-    // (PLACEHOLDER do enigmista: o que se vê da galeria, sem conta nem pista. O narrador escreve o de verdade, docs/cap2/textos.md)
-    subtitle: T('Quatro cestos fechados.', 'Four closed baskets.', 'Cuatro cestos cerrados.'),
+    // (narrador, 05/12: o que se sente da galeria. A nave é mais fria que a s15, e o ar do salão entra pela grade do desvio: a teia balança, a linha da
+    // umidade sobe ali (a arte, §157.5). "Lá do fundo" é o fundo da sala e o fundo da Casa; "further in" e "el fondo" guardam o mesmo. Puxa o olho
+    // para o fundo (a tábua da porta, o desvio), não diz nada da conta. Força 0. docs/cap2/textos.md, «O Ensaio»)
+    subtitle: T('Ar frio, lá do fundo.', 'Cold air, from further in.', 'Aire frío, desde el fondo.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
