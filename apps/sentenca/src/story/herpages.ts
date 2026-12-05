@@ -402,6 +402,22 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p26',
+    where: 'O Fio Pesado (cap. 2, s16; ficha 3.5): perto da entrada, no canto da vela dela e dos riscos na parede esquerda; no escuro de um erro, a cal contorna uma laje que parece chão; o dado de Peso nela abre o nicho fechado da parede ao lado',
+    // (O FIO DO NOME, o 3º e o último do capítulo: p22 (a chave, o nome que pesa), p25 (o nome que some da parede), p26 (o nome que ela mesma
+    // perde). Força 1, E3 (aprovada, textos.md §7 item 12): sozinha, é só o VOCÊ sem nome, como o jogador (B6); relida depois da nota ("Perco uma
+    // letra por"), é o português indo embora. Para no meio da frase, como o relato e a p17. "Em voz alta": o jogador nunca fala (B8), ela ainda
+    // fala, sozinha. Ela dormiu ali: a vela e os riscos no canto são dela. Sem erro plantado (não é uma leitura de glifo). Texto do narrador,
+    // docs/cap2/textos.md §1. O inglês e o espanhol param no mesmo lugar ("with" / "con"), como "everything I" / "todo lo que yo" no relato.
+    // Medida: 7 / 7 / 7 linhas de 16 letras; no português o "com" fica sozinho na última linha)
+    body: CAP2
+      ? [
+          T('Digo o meu nome em voz alta quando acordo, para não perder.', "I say my name out loud when I wake, so I won't lose it.", 'Digo mi nombre en voz alta al despertar, para no perderlo.'),
+          T('Sei que começava com', 'I know it started with', 'Sé que empezaba con'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

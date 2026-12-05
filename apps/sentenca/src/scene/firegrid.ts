@@ -629,6 +629,7 @@ export interface Riser {
   update(dt: number, t: number): void;
   reset(): void;
   rect(): [number, number, number, number] | null;
+  cracks: THREE.Mesh; // as rachaduras frias no chão (a C8 as esconde enquanto a lona as cobre: o decalque vencia os 3 cm de pano)
 }
 export function makeRiser(kit: Kit, ctx: Ctx, x: number, z: number, scale = 1, baseY = 0): Riser {
   const RISE = 2.7;
@@ -677,6 +678,7 @@ export function makeRiser(kit: Kit, ctx: Ctx, x: number, z: number, scale = 1, b
       r.update(0, 0);
     },
     rect: () => (r.k >= 1 ? br.rect : null),
+    cracks: cm,
   };
   br.touched = () => r.k >= 1 && touched();
   r.update(0, 0);

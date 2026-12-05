@@ -44,8 +44,9 @@ const CAP2 = [
   // (VOCÊ ACENDER CASA CONFIRMADO · PENA IGUAL CRIME CONFIRMADO); a lisa que o giz lê («ACENDER BRASEIRO TRÊS CONFIRMADO»); os braseiros da s7 com o
   // número no corpo (rótulo); a Casa conta os boatos no meio (efeito de E e da lei); IGUAL na cartela, MAIS e MENOS nos aventais
   { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'mais', 'menos', 'e'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'pena', 'igual', 'crime', 'mentir', 'brasa', 'n1', 'n2', 'n3', 'n4', 'e', 'boato', 'verdade')], exige: ['acender', 'brasa', 'conf', 'boato', 'e', 'n1', 'n2', 'n3', 'n4', 'igual', 'verdade'] },
-  // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24
-  { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
+  // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24; a C8 (DESIGN.md §156): o CONTAR que o giz esfregado mostra na capa polida
+  // do parapeito é um desenho a copiar na lousa (como o JULGAR da s13): não se exige o sentido
+  { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena', 'contar'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
   // s12 (3ª rodada, no jogo: rooms/c2lacuna.ts, DESIGN.md §139): a demonstração do alto da escada, «PEGAR PEDRA [PEQUENO a giz] CONFIRMADO»: acesa,
   // a Casa ergue a pedra pequena (PEGAR e PEQUENO por demonstração); embaixo, a ordem com as duas casas: o gancho ergue a pedra que tem o nome
   // escrito (efeito); os números talhados nas pedras (rótulo); IGUAL na cartela. (A corda da pequena da direita não tem mais frase: «ACENDER UM»

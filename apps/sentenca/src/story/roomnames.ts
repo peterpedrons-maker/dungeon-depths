@@ -60,8 +60,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // batem. Em inglês, "The Talking Scale" lê a balança de banheiro que fala o peso; "The Scale that Speaks" segue a frase dela, como "What the
   // House Confirms". Narrador, 30/11)
   'A Balança que Fala': T('A Balança que Fala', 'The Scale that Speaks', 'La Balanza que Habla'),
-  // (placeholder do enigmista, o da ficha: o Fio de Fogo do cap. 1 com o peso das gangorras; "Thread" e "Hilo" como no Fio de Fogo. O narrador
-  // decide)
+  // (o apelido dela, o da ficha: o Fio de Fogo do cap. 1 com o peso das gangorras; ela nomeia pela novidade, como na Lousa de Pedra e na de Giz.
+  // "Thread" e "Hilo" como no Fio de Fogo, para o par ler no mapa do caderno. Os autos dizem ESCREVER e não batem: ela viu o fio com peso; os
+  // autos, o que se faz nele. Narrador, 05/12)
   'O Fio Pesado': T('O Fio Pesado', 'The Heavy Thread', 'El Hilo Pesado'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };

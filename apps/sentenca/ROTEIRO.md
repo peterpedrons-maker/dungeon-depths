@@ -33,10 +33,10 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s5–s9 | A Lousa de Pedra · As Gangorras · A Balança Acesa · As Pontes Levadiças · A Gaiola | prontas |
 | — | a cena do giz (2º andar da Biblioteca) | pronta |
 | s10 | O Arquivo Alto | pronta |
-| s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
+| s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta; **a C8 nova no jogo** (05/12, opção A do Pedro, DESIGN §156: a lona que o Fogo queima, a capa polida que só o giz esfregado mostra, as placas que travam; a gema `c8` continua aqui). **Falta:** a arte da lona e da lousa (cenógrafo) |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
 | s15 | A Balança que Fala (3ª gema, `esc`) | **pronta**: puzzle, textos e arte (05/12: a arte trazida de volta de `docs/pausado/`, DESIGN §142.6; a legenda «Iguais por fora.» e o inglês «The Scale that Speaks» já no jogo) |
-| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **puzzle e arte no jogo** (05/12: puzzle trazido do patch e conferido pelo enigmista, DESIGN §143.6; a arte, §143.7: as canaletas de parede num cordão de pedra com fuligem, o brilho da frente de fogo, as prateleiras do óleo, o contrapeso da porta que desce quando ela abre; resolvida no navegador com arremessos de verdade, PC e celular). **Falta:** os textos (narrador: nome, subtítulo e legenda são placeholders) e a folha p26 (o segredo perto da entrada; o chão de lá ficou livre) |
+| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **pronta**: puzzle, arte e textos (05/12: os textos do narrador, DESIGN §143.8: legenda «Fuligem até o teto.», o nome e o erro confirmados, sem pensamento nem fala; a folha **p26** no segredo da laje que a cal contorna no escuro, perto da entrada; antes: puzzle trazido do patch e conferido pelo enigmista, DESIGN §143.6; a arte, §143.7: as canaletas de parede num cordão de pedra com fuligem, o brilho da frente de fogo, as prateleiras do óleo, o contrapeso da porta que desce quando ela abre; resolvida no navegador com arremessos de verdade, PC e celular). **Falta:** os textos (narrador: nome, subtítulo e legenda são placeholders) e a folha p26 (o segredo perto da entrada; o chão de lá ficou livre) |
 | s17 | O Ensaio | por fazer |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
 | — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
@@ -51,8 +51,9 @@ s18).
    o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
    do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o
    trabalho de cada quadro no celular (picos ainda acima de 50 ms; medir com `tools/verify_desempenho.mjs`) e testar no Android do Pedro.
-   **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6), o puzzle da s16 (§143.6) e a arte dela (§143.7) já estão no jogo; só a C8 nova continua
-   no patch de `docs/pausado/` (`c8.ts`, `c2mirante.ts`, `verify_c2_constelacoes.mjs`), esperando a decisão do Pedro (abaixo).
+   **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6), o puzzle da s16 (§143.6), a arte dela (§143.7) e a C8 nova (§156) já estão
+   no jogo; o patch de `docs/pausado/` acabou (nada mais ficou lá).
+   **Próximo do cenógrafo:** a arte da lona e da lousa da C8 (s11; o que está lá é o funcional legível; o pedido em DESIGN §156, «Para os outros»).
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
@@ -69,10 +70,9 @@ jogando e os relatórios de erro do aparelho dele.
 ## Ideias e pendências guardadas (não esquecer, não agora)
 - **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria e **difícil de achar** (achar que existe já é
   parte do puzzle); nem toda constelação precisa dar gema. O capítulo 1 fica como está (C1, C2, C3, C6 e a C-Bib); o capítulo 2 tem duas (C7 e
-  a C8, que está sendo refeita: era a versão simples da grade da s13; no jogo ainda está a antiga, das pedras nas cordas); dos capítulos 3 em
-  diante, menos (uma por capítulo, no máximo duas). **A C8 nova espera o Pedro (05/12):** a do patch (a lona que queima e esconde a lousa, a capa
-  polida do parapeito que só o giz esfregado mostra, as placas que travam e fazem do dado a pena) ou outra ideia (o enigmista
-  levou duas opções ao Pedro em 05/12; nada da C8 nova entra antes da decisão).
+  a C8, refeita); dos capítulos 3 em diante, menos (uma por capítulo, no máximo duas). **A C8 nova está no jogo (05/12, opção A do Pedro,
+  DESIGN §156):** a lona que queima e esconde a lousa, a capa polida do parapeito que só o giz esfregado mostra, as placas que travam e fazem do
+  dado a pena; a antiga (as pedras nas cordas) saiu. Ela dá a mesma gema `c8` (o orçamento do capítulo é 3; quem já a tinha, continua com ela).
 - O giz no chão de longe vira pontinhos: garantir no mínimo 1 pixel de tela no traço (proposta do cenógrafo, `DESIGN.md` §141.1).
 - Build da armação do dado; ranking por número de arremessos; minimapa com anotações persistentes (`CLAUDE.md`, «ficam para depois»).
 - Os segredos opcionais estilo Metroidvania que precisam de faces futuras (a gema escondida da sala 4 do cap. 1 espera o Eco).

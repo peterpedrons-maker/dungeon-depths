@@ -1,77 +1,68 @@
-// A CONSTELAÇÃO C8 (capítulo 2, s11 O Mirante dos Pesos; a gema 2 do capítulo; docs/cap2/puzzles.md §3.2; `tools/verify_c2_constelacoes.mjs`).
-// SÓ A REGRA. A sala (o cenógrafo, `rooms/c2mirante.ts`) faz o desenho das pedras, das barras e das cordas, o chão da lousa e a pista, e entrega o
-// GANCHO `C8Hook` (abaixo). Este módulo decide: as nove PLACAS (as do motor, `makePlate`), quais cordas queimam, as pedras caindo, o que a Casa lê
-// (as placas afundadas e os riscos de giz no chão), a Casa repondo as pedras, o braseiro que sobe das rachaduras frias (`makeRiser`) e o nicho da
-// gema (`makeGemNiche`).
+// A CONSTELAÇÃO C8 (capítulo 2, s11 O Mirante dos Pesos; a gema 2 do capítulo; DESIGN.md §156; `tools/verify_c2_constelacoes.mjs`).
+// SÓ A REGRA. A sala (`rooms/c2mirante.ts`) faz o pátio, o chão da lousa, a pista (o parapeito polido, que a sala desenha e lê) e entrega o GANCHO
+// `C8Hook` (abaixo). Este módulo faz: a LONA velha que cobre a lousa e queima, as nove placas que TRAVAM, o que a Casa lê (as placas afundadas e os
+// riscos de giz no chão), o braseiro que sobe das rachaduras frias (`makeRiser`) e o nicho da gema (`makeGemNiche`).
 //
-// A REGRA (a das constelações, PUZZLES_PROPOSTAS.md §3, e a do capítulo 2, §3c; a da Lousa de Pedra, s5, e a da Lousa de Giz, s13):
-//   - uma lousa VELHA de placas 3×3 no chão; placa afundada = PONTO; afunda com pedra ou com o dado de Peso parados nela (gente não afunda placa);
-//   - em cima de CADA placa pende uma coisa só: uma pedra sozinha ou uma ponta de uma barra de ferro com duas pedras (uma corda, um olhal). O dado de
-//     Fogo queima a corda e o que ela segura cai e fica. Os grupos: as barras 0-1, 3-4 e 6-7 e as pedras sozinhas 2, 5 e 8 (`C8_GEO.grupos`);
-//   - o dado de Peso numa placa LIVRE é o último ponto (a regra da s5: para acender, o dado tem de estar na mão, então ele entra por último);
-//   - um RISCO DE GIZ no chão, de uma placa a outra, é a LINHA do glifo (a regra da s13): a Casa lê o chão entre as placas, vão por vão;
-//   - a Casa lê enquanto o dado de Peso descansa numa placa livre: exatamente os pontos e as linhas de CONTAR (pontos 0, 1, 5, 6, 7; linhas 0-6 e
-//     1-7, que passam por cima das placas 3 e 4, que ficam EM CIMA). Certo: o braseiro sobe ao lado da lousa; acendê-lo (Fogo) abre o nicho;
-//   - errado: nada acontece (área livre, sem escuro). Quando o dado de Peso sai de uma placa sem a Casa ter lido, ela puxa as pedras caídas de volta
-//     pelas cordas (~4 s): é o jeito de desfazer. O giz é do jogador: fica até ele apagar.
-// A PISTA (da sala): no parapeito, riscos de giz de quem contava: duas barras e um ponto, na disposição do glifo, de onde se vê a lousa inteira.
-// Solução: queimar a barra 0-1 e a barra 6-7; o dado de Peso na placa 5 (embaixo da pedra sozinha, que NÃO se queima); riscar com o giz, no chão,
-// de 0 a 6 e de 1 a 7 (por cima das placas 3 e 4). A ordem do giz é livre; o dado entra depois das pedras.
+// A REGRA (2ª versão, 30/11, pedido do Pedro: «as constelações são o segredo mais fundo do jogo»; a 1ª era a s13 sem a roda, com pedras em cordas):
+//   - ESCONDIDA. No pátio não há máquina à vista: uma LONA velha, de lona grossa e empoeirada, cobre um retângulo do chão. Por baixo estão a lousa de
+//     placas 3×3 e as rachaduras frias (o sinal das constelações). De cima, do mirante, a lona deixa ver nove quadrados em relevo (ela assenta nas
+//     molduras das placas): é o único aviso. O Fogo queima pano (cap. 1: O Pano, os estandartes): a lona pega fogo onde o dado de Fogo a toca e a
+//     queima corre em roda a partir dali. Coberta, nada responde: a lona segura o dado em cima das placas.
+//   - A LOUSA QUE GUARDA. Não há pedra nenhuma para cair (o hábito da s5 e da s13: procurar cordas; não há). As placas desta lousa velha têm uma
+//     LINGUETA: o dado de Peso pousado afunda a placa; recolhido o dado, ela FICA embaixo (a lingueta estala). Pousado de novo numa placa travada, a
+//     lingueta solta: recolhido, a placa sobe. Com UM dado só se escrevem todos os pontos, um de cada vez: o dado é a pena, não o último ponto.
+//   - O GIZ é a linha (a regra da s13): um risco de giz no chão, de uma placa à outra, vão por vão.
+//   - A Casa lê o tempo todo, com a lona queimada: exatamente os pontos e as linhas de CONTAR (pontos 0, 1, 5, 6, 7; linhas 0-6 e 1-7, por cima
+//     das placas 3 e 4, que ficam EM CIMA), como quem assistia via a lousa (a fileira 0-1-2 é a de lá, a coluna 0-3-6 a da esquerda de quem olha do
+//     parapeito). Certo: o braseiro sobe das rachaduras; acendê-lo (Fogo) abre o nicho. Errado: nada (área livre, sem escuro).
+// A PISTA (da sala): na capa do parapeito, onde quem assistia apoiava as mãos, a pedra está POLIDA (as mãos gastaram a capa). Polida porque alguém
+// riscou ali, com a unha, as contas dele: duas barras e um ponto, e as mãos apagaram. Esfregado o giz (a lição da tábua gasta da s10, o Arquivo
+// Alto), o risco talhado aparece ESCURO no meio do giz. Nenhum risco à vista na sala.
+// Solução: queimar a lona (o dado de Fogo nela, de cima ou do pátio); esfregar o giz na capa polida do parapeito (CONTAR, de quem olha a lousa);
+// com o dado de Peso, pousar e recolher nas placas 0, 1, 5, 6 e 7 (cada uma fica embaixo); riscar com o giz, no chão, de 0 a 6 e de 1 a 7 (por cima
+// das placas 3 e 4). O braseiro sobe; o Fogo nele abre o nicho. A ordem dos pontos e do giz é livre.
 import * as THREE from 'three';
 import type { Kit } from './kit';
 import type { Box, Ctx, Interactable, Rect } from './types';
 import type { Batch } from './peso';
 import { glyphPattern, makeGemNiche, makeRiser } from './firegrid';
 import { makePlate, type Plate } from './pesoFisica';
-import { shotGate } from './rooms/shell';
 import { T } from '../i18n';
 
 // ── A GEOMETRIA DA LOUSA (o verificador lê este bloco: NÃO mude um sem rodar `node tools/verify_c2_constelacoes.mjs`) ──
-// Alturas acima do chão da lousa (`C8Hook.floorY`); distâncias em metros.
 //   passo: de uma placa à outra · meia: a meia largura da placa (0,9 m de placa, 0,9 m de chão entre duas: o risco de giz se lê)
-//   pendura: o pé das pedras penduradas (o jogador passa por baixo; o olho a 1,6) · pedra: a pedra (lado e altura) · barra: a barra das duplas
-//   corda: onde as cordas se prendem em cima (a trave ou o teto) · hit: o dado de Fogo a menos disto da corda a queima (o da s5)
-//   queima: a corda queimando até soltar · grupos: as cordas (uma pedra sozinha ou uma barra com duas), na ordem de `setGroup`
 //   giz: lat = quanto o risco pode fugir da reta (m); orto/diag = onde a Casa olha em cada vão (0 = a borda de uma placa, 1 = a da outra; nas
 //   diagonais, o meio fica de fora: as duas diagonais de um canto se cruzam ali)
-//   repoe: espera = depois de o dado sair da placa, quanto a Casa espera; sobe = a velocidade das pedras subindo (m/s)
+//   lona: alto = a lona sobre as molduras (m acima do chão da lousa); baixo = a lona no chão, entre as placas; frente = a velocidade da queima
+//   (m/s, em roda a partir do toque); carvao = a faixa queimando atrás da frente (m); toque = o dado de Fogo a menos disto do chão, em cima da
+//   lona, a acende
 // prettier-ignore
-export const C8_GEO = {"passo":1.8,"meia":0.45,"pendura":2.3,"pedra":{"w":0.44,"h":0.3},"barra":0.08,"corda":4.2,"hit":0.24,"queima":0.8,"grupos":[[0,1],[3,4],[6,7],[2],[5],[8]],"giz":{"lat":0.28,"orto":[0.2,0.35,0.5,0.65,0.8],"diag":[0.15,0.3,0.7,0.85]},"repoe":{"espera":1.0,"sobe":0.9}}; // fim do C8_GEO
+export const C8_GEO = {"passo":1.8,"meia":0.45,"giz":{"lat":0.28,"orto":[0.2,0.35,0.5,0.65,0.8],"diag":[0.15,0.3,0.7,0.85]},"lona":{"alto":0.095,"baixo":0.03,"frente":0.85,"carvao":0.4,"toque":0.45}}; // fim do C8_GEO
 
-export type C8GroupState = 'hang' | 'burn' | 'fall' | 'down' | 'up';
 // O GANCHO que a sala entrega. Coordenadas LOCAIS da sala.
 export interface C8Hook {
   // (x, z) do meio da placa i. A fileira 0-1-2 é a de LÁ (a mais longe de quem olha do parapeito, onde está a pista); a coluna 0-3-6 é a da
   // esquerda de quem olha de lá. A grade é alinhada aos eixos da sala, com o passo de `C8_GEO.passo` (o módulo confere no modo de desenvolvimento)
   cell(i: number): [number, number];
   floorY: number; // o chão da lousa (o alto das placas fica 7 cm acima)
-  // onde as cordas se prendem em cima, acima de `floorY` (a trave ou o teto; padrão `C8_GEO.corda`, 4,2). Pode ser mais alto (o pátio da lousa tem
-  // 6,95 m): a corda queima em toda a altura que se vê. Mais baixo, não: o verificador prova o alcance com a corda até 4,2
-  ropeTop?: number;
-  // O DESENHO de cada grupo (na ordem de `C8_GEO.grupos`): a sala faz as pedras, a barra, o olhal e a corda, e o módulo diz a cada quadro:
-  //   state: 'hang' pendurado · 'burn' a corda pegando fogo (burn 0..1; a chama no olhal) · 'fall' caindo · 'down' no chão · 'up' a Casa puxando
-  //   de volta (a corda inteira de novo, encurtando); drop = quanto o grupo desceu desde pendurado (m; no chão, `pendura` - 7 cm + o que a placa
-  //   afundou); aimed = a mira de Fogo está nesta corda (clarear)
-  // A corda de uma pedra sozinha fica em cima do meio da placa; a de uma barra, no meio entre as duas placas, saindo do alto da barra.
-  setGroup(k: number, s: { state: C8GroupState; drop: number; burn: number; aimed: boolean }): void;
-  // o chão da lousa ENTRE as placas, onde o giz risca e a Casa lê (as malhas têm de estar em `Room.surfaces`; podem cobrir também o chão
-  // embaixo das placas: o módulo só olha os vãos)
+  // o chão da lousa ENTRE as placas, onde o giz risca e a Casa lê (as malhas têm de estar em `Room.surfaces`)
   chalkFloor: THREE.Object3D[];
-  riserAt: [number, number]; // (x, z) das rachaduras frias, FORA da grade (o 4 é casa da lousa), no chão da lousa
+  riserAt: [number, number]; // (x, z) das rachaduras frias, FORA da grade, no chão da lousa (embaixo da lona)
   nicheAt: [number, number, number, number, number]; // (x, y, z, nx, nz) do nicho da gema
+  // o retângulo da LONA [x0, z0, x1, z1]: cobre as nove placas e as rachaduras, longe das paredes e da escada
+  tarp: [number, number, number, number];
   batch?: Batch; // o lote da sala para a moldura e o fundo das placas (então o `makeC8` vem ANTES do `B.flush`)
 }
+export type C8Tarp = 'whole' | 'burning' | 'gone';
 export interface C8 {
   plates: Plate[]; // as nove placas (a sala não as desenha)
   readonly raised: boolean; // a Casa leu (o braseiro subiu)
+  readonly tarp: C8Tarp;
   bonus(): boolean; // a gema foi pega
-  holdsDie(): boolean; // o dado de Peso numa placa: fica (a sala usa ESTE no `holdsDie`)
-  // a mira de Fogo e a ajuda de mira das cordas: a sala chama estes no `Room.fireAim`/`Room.fireNear` (e junta com os dela, se tiver)
-  fireAim(o: THREE.Vector3, d: THREE.Vector3): THREE.Vector3 | null;
-  fireNear(p: THREE.Vector3, r: number): THREE.Vector3 | null;
-  probe(p: THREE.Vector3): void; // o dado em voo, a cada passo da física: a sala chama no `clampDie` (a poucos quadros por segundo ele pula a corda)
-  boxes: Box[]; // as pedras caídas, as placas e o braseiro que sobe (andam): entram em `Room.boxes`
-  rects(): Rect[]; // as pedras caídas e o braseiro em pé
+  holdsDie(): boolean; // o dado de Peso numa placa (com a lona queimada): fica (a sala usa ESTE no `holdsDie`)
+  probe(p: THREE.Vector3): void; // o dado em voo, a cada passo da física: a sala chama no `clampDie` (a lona pega fogo no toque)
+  boxes: Box[]; // as placas, a lona (enquanto inteira) e o braseiro que sobe: entram em `Room.boxes`
+  rects(): Rect[]; // o braseiro em pé
   interactables: Interactable[]; // o nicho
   update(dt: number, t: number): void;
   reset(): void;
@@ -104,11 +95,38 @@ export function unitGaps(a: number, b: number): string[] {
   return out;
 }
 
+// ── A LONA: pano grosso de lona, cor de poeira, com remendos e dobras; o relevo das nove molduras fica na malha (a luz rasante, de cima, o mostra) ──
+const TPX = 0.06; // (m por pixel da textura)
+function tarpImage(w: number, d: number, seed: number) {
+  const W = Math.max(8, Math.round(w / TPX));
+  const H = Math.max(8, Math.round(d / TPX));
+  const img = new ImageData(W, H);
+  let s = seed;
+  const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const patches: [number, number, number, number, number][] = [];
+  for (let k = 0; k < 5; k++) patches.push([rnd() * W, rnd() * H, 3 + rnd() * 6, 3 + rnd() * 5, rnd() < 0.5 ? -14 : 10]);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4;
+      // a trama (um pixel mais claro a cada três), a poeira em manchas grandes, as dobras na diagonal
+      let v = 118 + ((x + y * 2) % 3 === 0 ? 7 : 0) + ((x * 3 + y) % 7 === 0 ? -6 : 0);
+      v += 14 * Math.sin(x * 0.21 + y * 0.07 + seed) * Math.sin(y * 0.17 - x * 0.05);
+      v += (rnd() - 0.5) * 10;
+      for (const [px, py, pw, ph, dv] of patches) if (Math.abs(x - px) < pw && Math.abs(y - py) < ph) v += dv;
+      const edge = Math.min(x, y, W - 1 - x, H - 1 - y);
+      if (edge < 2) v -= 18; // (a bainha, mais escura)
+      img.data[o] = v * 1.0;
+      img.data[o + 1] = v * 0.93;
+      img.data[o + 2] = v * 0.8;
+      img.data[o + 3] = 255;
+    }
+  return img;
+}
+
 export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {}): C8 {
   const G = C8_GEO;
   const Y = hook.floorY;
   const P = G.passo;
-  // a grade: o meio (a placa 4) e as direções da coluna (para a direita) e da fileira (para quem olha do parapeito)
   const [mx, mz] = hook.cell(4);
   const ax = [(hook.cell(5)[0] - mx) / P, (hook.cell(5)[1] - mz) / P];
   const ay = [(hook.cell(7)[0] - mx) / P, (hook.cell(7)[1] - mz) / P];
@@ -123,51 +141,139 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
     if (bad || axis) console.warn('C8: a grade tem de ser 3×3, alinhada aos eixos da sala, com o passo de C8_GEO.passo'); // i18n-ok
   }
 
-  // ── as placas (as do motor) ──
-  const stoneOn = new Array(9).fill(false);
+  // ── a LONA ──
+  const [tx0, tz0, tx1, tz1] = hook.tarp;
+  const TW = tx1 - tx0;
+  const TD = tz1 - tz0;
+  const L = G.lona;
+  // a altura da lona em (x, z): em cima das molduras das placas (e das placas), caindo até o chão entre elas, com a bainha no chão
+  const tarpH = (x: number, z: number) => {
+    let h = L.baixo;
+    for (let i = 0; i < 9; i++) {
+      const [cx, cz] = hook.cell(i);
+      const dx = Math.max(0, Math.abs(x - cx) - (G.meia + 0.08));
+      const dz = Math.max(0, Math.abs(z - cz) - (G.meia + 0.08));
+      const dd = Math.hypot(dx, dz);
+      h = Math.max(h, L.alto - Math.min(1, dd / 0.3) * (L.alto - L.baixo));
+    }
+    const e = Math.min(x - tx0, tx1 - x, z - tz0, tz1 - z);
+    return e < 0.12 ? L.baixo * 0.4 + (h - L.baixo * 0.4) * Math.max(0, e / 0.12) : h;
+  };
+  const SEGX = Math.round(TW / 0.15);
+  const SEGZ = Math.round(TD / 0.15);
+  const tarpGeo = new THREE.PlaneGeometry(TW, TD, SEGX, SEGZ);
+  tarpGeo.rotateX(-Math.PI / 2);
+  {
+    const pos = tarpGeo.attributes.position as THREE.BufferAttribute;
+    for (let k = 0; k < pos.count; k++) {
+      const x = pos.getX(k) + (tx0 + tx1) / 2;
+      const z = pos.getZ(k) + (tz0 + tz1) / 2;
+      pos.setY(k, tarpH(x, z));
+    }
+    tarpGeo.computeVertexNormals();
+  }
+  const orig = tarpImage(TW, TD, 9173);
+  // a poeira assenta nos vales do pano, entre as molduras: do parapeito, os nove quadrados se leem pelo claro e escuro, não só pela luz rasante
+  // (a pista de que há uma lousa embaixo; a arte final é do cenógrafo)
+  for (let py = 0; py < orig.height; py++)
+    for (let px = 0; px < orig.width; px++) {
+      const k = (L.alto - tarpH(tx0 + (px + 0.5) * (TW / orig.width), tz0 + (py + 0.5) * (TD / orig.height))) / (L.alto - L.baixo);
+      const o = (py * orig.width + px) * 4;
+      const f = 1 - 0.22 * Math.max(0, Math.min(1, k));
+      orig.data[o] *= f;
+      orig.data[o + 1] *= f;
+      orig.data[o + 2] *= f;
+    }
+  const tcv = document.createElement('canvas');
+  tcv.width = orig.width;
+  tcv.height = orig.height;
+  const tg = tcv.getContext('2d')!;
+  const work = new ImageData(orig.width, orig.height);
+  const paint = () => {
+    work.data.set(orig.data);
+    tg.putImageData(work, 0, 0);
+  };
+  paint();
+  const tarpTex = new THREE.CanvasTexture(tcv);
+  tarpTex.magFilter = tarpTex.minFilter = THREE.NearestFilter;
+  tarpTex.generateMipmaps = false;
+  tarpTex.colorSpace = THREE.SRGBColorSpace;
+  const tarpMat = new THREE.MeshLambertMaterial({ map: tarpTex, alphaTest: 0.5, side: THREE.DoubleSide });
+  const tarpMesh = new THREE.Mesh(tarpGeo, tarpMat);
+  tarpMesh.position.set((tx0 + tx1) / 2, Y, (tz0 + tz1) / 2);
+  tarpMesh.receiveShadow = true;
+  tarpMesh.userData.noCollide = true; // (pano no chão: o jogador anda por cima; o dado, na caixa `tarpBox`, enquanto ela está inteira)
+  tarpMesh.userData.walkOver = true;
+  kit.group.add(tarpMesh);
+  // (inteira, a lona é superfície: a mira de posicionar e o giz batem nela, e não no chão escondido embaixo. Pegou fogo, ela some da mira e o giz
+  // que estava nela some com ela. Ela fica SEMPRE em `kit.surfaces` e é o `raycast` dela que se cala: o motor tira uma cópia das superfícies das
+  // salas ativas quando o jogador entra (`nearSurfaces`, engine/world.ts), e tirar a lona da lista no meio da sala não a tirava da mira)
+  kit.surfaces.push(tarpMesh);
+  const tarpBox: Box = { min: new THREE.Vector3(tx0, Y, tz0), max: new THREE.Vector3(tx1, Y + L.alto, tz1) };
+  let tarp: C8Tarp = 'whole';
+  tarpMesh.raycast = (r, out) => {
+    if (tarp === 'whole') THREE.Mesh.prototype.raycast.call(tarpMesh, r, out);
+  };
+  let ign: [number, number] = [0, 0];
+  let front = 0;
+  let paintT = 0;
+  const far = () => Math.max(...[[tx0, tz0], [tx1, tz0], [tx0, tz1], [tx1, tz1]].map(([x, z]) => Math.hypot(x - ign[0], z - ign[1])));
+  // a queima: dentro da frente, o pano some (menos uma franja queimada na bainha); na faixa de trás da frente, carvão e brasa
+  const burnPaint = () => {
+    const W = orig.width;
+    const H = orig.height;
+    const d = work.data;
+    for (let py = 0; py < H; py++)
+      for (let px = 0; px < W; px++) {
+        const x = tx0 + (px + 0.5) * TPX;
+        const z = tz0 + (py + 0.5) * TPX;
+        const dist = Math.hypot(x - ign[0], z - ign[1]);
+        const o2 = (py * W + px) * 4;
+        if (dist > front) continue;
+        const edge = Math.min(px, py, W - 1 - px, H - 1 - py);
+        const ash = (px * 7 + py * 13) % 11 === 0;
+        if (dist < front - L.carvao && (edge > 1 || ash)) {
+          d[o2 + 3] = edge > 1 && !((px * 5 + py * 3) % 23 === 0 && dist > front - L.carvao - 0.3) ? 0 : 255;
+          d[o2] = d[o2 + 1] = d[o2 + 2] = 26;
+          continue;
+        }
+        const ember = dist > front - 0.12 && (px + py * 3) % 4 !== 0;
+        d[o2] = ember ? 220 : 34;
+        d[o2 + 1] = ember ? 96 : 28;
+        d[o2 + 2] = ember ? 30 : 24;
+        d[o2 + 3] = 255;
+      }
+    tg.putImageData(work, 0, 0);
+    tarpTex.needsUpdate = true;
+  };
+  const flames = Array.from({ length: 10 }, () => {
+    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+    f.center.set(0.5, 0);
+    f.scale.set(0.36, 0.42, 1);
+    f.visible = false;
+    kit.group.add(f);
+    return f;
+  });
+  const glow = kit.light(tx0, Y + 0.6, tz0, 0xff7a2e, 0);
+  glow.range = 7;
+  const ignite = (x: number, z: number) => {
+    if (tarp !== 'whole') return;
+    tarp = 'burning';
+    ign = [Math.min(tx1, Math.max(tx0, x)), Math.min(tz1, Math.max(tz0, z))];
+    front = 0.05;
+    tarpBox.min.y = tarpBox.max.y = -50;
+    ctx.chalk.clear(tarpMesh);
+    ctx.sfx('ignite', 'c8-lona');
+  };
+
+  // ── as placas que TRAVAM (a lingueta) ──
+  const latched = new Array(9).fill(false);
+  const pressed = new Array(9).fill(false);
   const plates = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
     const [x, z] = hook.cell(i);
-    return makePlate(kit, ctx, { x, z, y: Y, half: G.meia, load: () => stoneOn[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: hook.batch });
+    return makePlate(kit, ctx, { x, z, y: Y, half: G.meia, load: () => latched[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: hook.batch });
   });
-
-  // ── os grupos pendurados ──
-  interface Gr {
-    k: number;
-    cells: number[];
-    rx: number;
-    rz: number;
-    yTop: number; // de onde a corda sai, pendurado
-    state: C8GroupState;
-    t: number;
-    drop: number;
-    vy: number;
-    boxes: { b: Box; y0: number; y1: number }[]; // (alturas acima do pé da pedra)
-    rects: Rect[];
-  }
-  const W2 = G.pedra.w / 2;
-  const grupos: Gr[] = G.grupos.map((cells, k) => {
-    const cs = cells.map((i) => hook.cell(i));
-    const rx = cs.reduce((s, c) => s + c[0], 0) / cs.length;
-    const rz = cs.reduce((s, c) => s + c[1], 0) / cs.length;
-    const bar = cells.length > 1;
-    const boxes: Gr['boxes'] = cs.map(([x, z]) => ({ b: { min: new THREE.Vector3(x - W2, -50, z - W2), max: new THREE.Vector3(x + W2, -50, z + W2) }, y0: 0, y1: G.pedra.h }));
-    const rects: Rect[] = cs.map(([x, z]) => [x - W2, z - W2, x + W2, z + W2]);
-    if (bar) {
-      const [x0, x1] = [Math.min(cs[0][0], cs[1][0]), Math.max(cs[0][0], cs[1][0])];
-      const [z0, z1] = [Math.min(cs[0][1], cs[1][1]), Math.max(cs[0][1], cs[1][1])];
-      boxes.push({ b: { min: new THREE.Vector3(x0 - 0.05, -50, z0 - 0.05), max: new THREE.Vector3(x1 + 0.05, -50, z1 + 0.05) }, y0: G.pedra.h, y1: G.pedra.h + G.barra });
-    }
-    return { k, cells, rx, rz, yTop: Y + G.pendura + G.pedra.h + (bar ? G.barra : 0), state: 'hang', t: 0, drop: 0, vy: 0, boxes, rects };
-  });
-  const FLOOR_DROP = (gr: Gr) => G.pendura - 0.07 + 0.07 * plates[gr.cells[0]].k; // (no chão: a pedra acompanha a placa que ela afundou)
-  const ropeTop = Y + Math.max(G.corda, hook.ropeTop ?? G.corda);
-  const ropeHit = (gr: Gr, p: THREE.Vector3) => gr.state === 'hang' && Math.hypot(p.x - gr.rx, p.z - gr.rz) < G.hit && p.y > gr.yTop - 0.3 && p.y < ropeTop;
-  const hang = (gr: Gr) => {
-    gr.state = 'hang';
-    gr.t = gr.drop = gr.vy = 0;
-    for (const i of gr.cells) stoneOn[i] = false;
-  };
-  grupos.forEach(hang);
+  const covered = () => tarp !== 'gone';
 
   // ── o giz: os vãos riscados (a Casa olha uns pontos em cada vão; um risco que passa a menos de `lat` de todos eles conta) ──
   const hu = G.meia / P;
@@ -190,186 +296,106 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
   const ALVO = glyphPattern('contar');
   const ALVO_GAPS = ALVO.l.flatMap((l) => unitGaps(...(l.split('-').map(Number) as [number, number]))).sort().join();
 
-  // ── o sinal: o braseiro que sobe e o nicho ──
+  // ── o sinal: o braseiro que sobe (das rachaduras embaixo da lona) e o nicho ──
   const riser = makeRiser(kit, ctx, hook.riserAt[0], hook.riserAt[1], 1, Y);
   let bonus = false;
   const niche = makeGemNiche(kit, ctx, ...hook.nicheAt, () => (bonus = true), o.gem ?? 'c8');
   let raised = false;
   let readT = 0;
 
-  // ── o dado ──
-  const gate = shotGate(ctx.die);
-  let clock = 0;
-  let prevState = ctx.die.state;
-  let aimIdx = -1;
-  let lastAim = -1;
-  let lastAimT = -1;
-  let lock = -1; // o arremesso mirou esta corda: só ela queima neste voo
-  let sank = false; // o dado de Peso estava parado numa placa
-  let resetT = -1;
   const dieCell = () => {
     const d = ctx.die;
-    if (d.face !== 2 || d.state !== 'rest') return -1;
-    return plates.findIndex((p, i) => !stoneOn[i] && p.holds() && p.down);
-  };
-  const burn = (gr: Gr) => {
-    gr.state = 'burn';
-    gr.t = 0;
-    ctx.sfx('ignite', `c8-${gr.k}`);
+    if (covered() || d.face !== 2 || d.state !== 'rest') return -1;
+    return plates.findIndex((p) => p.holds());
   };
   const probe = (p: THREE.Vector3) => {
     const d = ctx.die;
-    if (d.face !== 3 || (d.state !== 'flying' && d.state !== 'rest') || !gate.ready()) return;
-    for (const gr of grupos) {
-      if (!ropeHit(gr, p)) continue;
-      if (lock >= 0 && lock !== gr.k) continue;
-      if (!gate.take()) return;
-      burn(gr);
-      return;
-    }
+    if (tarp !== 'whole' || d.face !== 3 || (d.state !== 'flying' && d.state !== 'rest') || !ctx.here()) return;
+    if (p.x > tx0 && p.x < tx1 && p.z > tz0 && p.z < tz1 && p.y < Y + L.toque) ignite(p.x, p.z);
   };
 
   if (import.meta.env.DEV) {
     (globalThis as Record<string, unknown>).__c8 = () => ({
-      grupos: grupos.map((g) => `${g.cells.join('-')}:${g.state}`),
+      lona: tarp,
+      travadas: latched.map((v, i) => (v ? i : -1)).filter((i) => i >= 0),
       down: plates.map((p, i) => (p.down ? i : -1)).filter((i) => i >= 0),
-      stones: stoneOn.map((v, i) => (v ? i : -1)).filter((i) => i >= 0),
       die: dieCell(),
       giz: [...readChalk()].sort(),
       alvo: { p: ALVO.p, giz: ALVO_GAPS },
       raised,
       riser: +riser.k.toFixed(2),
       bonus,
-      lock,
     });
-    // (testes) onde ficam as coisas, para mirar de verdade; e queimar a corda k como se o dado de Fogo passasse nela
-    (globalThis as Record<string, unknown>).__c8at = { cell: (i: number) => hook.cell(i), rope: (k: number) => [grupos[k].rx, grupos[k].yTop + 0.3, grupos[k].rz], gap: (a: number, b: number) => samples.find((s) => s.key === gapKey(a, b))?.pts, floorY: Y, riser: hook.riserAt, niche: hook.nicheAt };
-    (globalThis as Record<string, unknown>).__c8burn = (k: number) => grupos[k]?.state === 'hang' && burn(grupos[k]);
+    // (testes) onde ficam as coisas, para mirar de verdade; e acender a lona em (x, z) como se o dado de Fogo tocasse ali
+    (globalThis as Record<string, unknown>).__c8at = { cell: (i: number) => hook.cell(i), gap: (a: number, b: number) => samples.find((s) => s.key === gapKey(a, b))?.pts, floorY: Y, riser: hook.riserAt, niche: hook.nicheAt, tarp: hook.tarp };
+    (globalThis as Record<string, unknown>).__c8burn = (x: number, z: number) => ignite(x, z);
   }
-
-  const setBoxes = (gr: Gr) => {
-    const on = gr.state === 'down' || (gr.state === 'fall' && gr.drop > G.pendura - 0.5);
-    const foot = Y + G.pendura - gr.drop;
-    for (const x of gr.boxes) {
-      x.b.min.y = on ? foot + x.y0 : -50;
-      x.b.max.y = on ? foot + x.y1 : -50;
-    }
-  };
 
   return {
     plates,
     get raised() {
       return raised;
     },
+    get tarp() {
+      return tarp;
+    },
     bonus: () => bonus,
-    holdsDie: () => ctx.die.face === 2 && plates.some((p) => p.holds()),
-    fireAim(o, d) {
-      let best: THREE.Vector3 | null = null;
-      let bt = Infinity;
-      let bi = -1;
-      const hh = d.x * d.x + d.z * d.z;
-      if (hh > 1e-6)
-        for (const gr of grupos) {
-          if (gr.state !== 'hang') continue;
-          const tt = ((gr.rx - o.x) * d.x + (gr.rz - o.z) * d.z) / hh;
-          if (!(tt > 0.3 && tt < 12)) continue;
-          const lat = Math.hypot(o.x + d.x * tt - gr.rx, o.z + d.z * tt - gr.rz);
-          const py = o.y + d.y * tt;
-          if (lat > 0.2 || py < gr.yTop - 0.25 || py > ropeTop) continue;
-          if (tt < bt) {
-            bt = tt;
-            bi = gr.k;
-            // (o alvo é o PÉ da corda, logo acima do olhal, onde quer que a mira esteja nela: o arco baixo do motor, `arcTo`, alcança um ponto
-            // mais baixo de mais longe; mirando no meio da corda a 3 m dela, o arco não chegava e o dado saía reto, por baixo da corda)
-            best = new THREE.Vector3(gr.rx, gr.yTop + 0.06, gr.rz);
-          }
-        }
-      aimIdx = bi;
-      lastAim = bi;
-      lastAimT = clock;
-      return best;
-    },
-    fireNear(p, r) {
-      if (!gate.ready()) return null;
-      let best: THREE.Vector3 | null = null;
-      let bd = r;
-      for (const gr of grupos) {
-        if (gr.state !== 'hang' || (lock >= 0 && lock !== gr.k)) continue;
-        const q = new THREE.Vector3(gr.rx, Math.max(gr.yTop + 0.06, Math.min(ropeTop - 0.1, p.y)), gr.rz);
-        const dd = q.distanceTo(p);
-        if (dd < bd) {
-          bd = dd;
-          best = q;
-        }
-      }
-      return best;
-    },
+    holdsDie: () => !covered() && ctx.die.face === 2 && plates.some((p) => p.holds()),
     probe,
-    boxes: [...grupos.flatMap((g) => g.boxes.map((x) => x.b)), ...plates.flatMap((p) => p.boxes), ...riser.boxes],
+    boxes: [tarpBox, ...plates.flatMap((p) => p.boxes), ...riser.boxes],
     rects: () => {
-      const out: Rect[] = [];
-      for (const gr of grupos) if (gr.state === 'down') for (const r of gr.rects) out.push([r[0], r[1], r[2], r[3], Y + G.pendura - gr.drop + G.pedra.h]);
       const r = riser.rect();
-      if (r) out.push(r);
-      return out;
+      return r ? [r] : [];
     },
     interactables: [niche.interactable],
     update(dt, t) {
-      clock += dt;
-      gate.tick();
       const d = ctx.die;
-      if (prevState === 'hand' && d.state === 'flying') lock = d.face === 3 && clock - lastAimT < 0.25 ? lastAim : -1;
-      if (d.state === 'hand') lock = -1;
-      prevState = d.state;
       probe(d.pos);
-      // as cordas queimando, as pedras caindo e a Casa puxando de volta
-      for (const gr of grupos) {
-        if (gr.state === 'burn') {
-          if (!ctx.paused()) gr.t += dt; // (a corda só solta depois da cena do dado queimando)
-          if (gr.t >= G.queima) {
-            gr.state = 'fall';
-            gr.vy = 0;
-          }
-        } else if (gr.state === 'fall') {
-          gr.vy += 14 * dt;
-          gr.drop += gr.vy * dt;
-          if (gr.drop >= FLOOR_DROP(gr)) {
-            gr.drop = FLOOR_DROP(gr);
-            gr.state = 'down';
-            for (const i of gr.cells) stoneOn[i] = true;
-            ctx.sfx('plate');
-          }
-        } else if (gr.state === 'down') gr.drop = FLOOR_DROP(gr);
-        else if (gr.state === 'up') {
-          gr.drop -= G.repoe.sobe * dt;
-          if (gr.drop <= 0) {
-            hang(gr);
-            ctx.sfx('liftStop');
-          }
+      // a lona queimando
+      if (tarp === 'burning') {
+        if (!ctx.paused()) front += L.frente * dt;
+        paintT -= dt;
+        if (paintT <= 0) {
+          paintT = 0.08;
+          burnPaint();
         }
-        setBoxes(gr);
-      }
-      for (const p of plates) p.update(dt);
-      // o dado de Peso saiu de uma placa sem a Casa ler: ela repõe as pedras caídas
-      const now = !raised && d.face === 2 && (d.state === 'rest' || d.state === 'placing') && plates.some((p) => p.holds());
-      if (sank && !now && !raised) resetT = G.repoe.espera;
-      sank = now;
-      if (resetT >= 0 && !ctx.paused()) {
-        resetT -= dt;
-        if (resetT < 0 && grupos.some((g) => g.state === 'down')) {
-          ctx.sfx('chainRun');
-          for (const gr of grupos)
-            if (gr.state === 'down') {
-              gr.state = 'up';
-              for (const i of gr.cells) stoneOn[i] = false;
-            }
+        const end = far() + L.carvao + 0.1;
+        const live = front < end;
+        flames.forEach((f, k) => {
+          const a = (k / flames.length) * Math.PI * 2 + front * 0.7;
+          const fx = ign[0] + Math.cos(a) * (front - 0.06);
+          const fz = ign[1] + Math.sin(a) * (front - 0.06);
+          f.visible = live && fx > tx0 + 0.05 && fx < tx1 - 0.05 && fz > tz0 + 0.05 && fz < tz1 - 0.05;
+          f.position.set(fx, Y + tarpH(fx, fz) - 0.02, fz);
+          f.material.map = kit.frame(t * 10 + k * 3);
+        });
+        glow.pos.set(ign[0], Y + 0.7, ign[1]);
+        glow.intensity = live ? 9 * Math.min(1, front / 0.6) * (0.9 + 0.1 * Math.sin(t * 13)) : 0;
+        if (!live) {
+          tarp = 'gone';
+          burnPaint();
+          flames.forEach((f) => (f.visible = false));
+          glow.intensity = 0;
         }
       }
-      // a leitura: o dado de Peso numa placa livre, nada caindo, os pontos e os riscos de CONTAR
+      // as placas: coberta, a lona segura o dado em cima delas (nada afunda); depois, a lingueta
+      if (!covered()) {
+        for (let i = 0; i < 9; i++) {
+          const now = d.face === 2 && d.state === 'rest' && plates[i].holds();
+          if (pressed[i] && !now) {
+            latched[i] = !latched[i];
+            // (a lingueta estala: a placa fica embaixo. O ferro que morde, não o 'piece': esse é o som de um passo CERTO do puzzle, e aqui toda
+            // placa trava, certa ou não; o som diz como a lousa funciona, não se está certo. Ao soltar, a placa sobe com o `plateUp` dela)
+            if (latched[i]) ctx.sfx('bridgeLock', `c8-trava-${i}`);
+          }
+          pressed[i] = now;
+          plates[i].update(dt);
+        }
+      }
+      // a leitura: com a lona queimada, os pontos e os riscos de CONTAR
       if (!raised) {
-        const settled = grupos.every((g) => g.state === 'hang' || g.state === 'down');
         const pts = plates.map((p, i) => (p.down ? i : -1)).filter((i) => i >= 0);
-        const ok = settled && dieCell() >= 0 && pts.join() === ALVO.p.join() && [...readChalk()].sort().join() === ALVO_GAPS;
+        const ok = !covered() && pts.join() === ALVO.p.join() && [...readChalk()].sort().join() === ALVO_GAPS;
         readT = ok && !ctx.paused() ? readT + dt : ok ? readT : 0;
         if (readT > 0.6) {
           raised = true;
@@ -378,29 +404,30 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
         }
       }
       riser.update(dt, t);
+      // (as rachaduras frias ficam embaixo da lona: o decalque delas, puxado para a frente, aparecia por cima do pano visto do parapeito. Elas
+      // aparecem quando a queima passa por cima delas)
+      riser.cracks.visible = tarp === 'gone' || (tarp === 'burning' && Math.hypot(hook.riserAt[0] - ign[0], hook.riserAt[1] - ign[1]) < front - L.carvao);
       if (riser.k >= 1 && !riser.brazier.lit && riser.brazier.touched()) {
         riser.brazier.light(true, true);
         ctx.sfx('ignite', 'c8-risen');
         niche.open();
       }
       niche.update(dt, t);
-      // o desenho
-      const aimed = aimIdx;
-      aimIdx = -1;
-      for (const gr of grupos) hook.setGroup(gr.k, { state: gr.state, drop: gr.drop, burn: gr.state === 'burn' ? Math.min(1, gr.t / G.queima) : gr.state === 'hang' || gr.state === 'up' ? 0 : 1, aimed: gr.state === 'hang' && aimed === gr.k });
     },
     reset() {
-      grupos.forEach((gr) => {
-        hang(gr);
-        setBoxes(gr);
-        hook.setGroup(gr.k, { state: 'hang', drop: 0, burn: 0, aimed: false });
-      });
+      tarp = 'whole';
+      front = 0;
+      paint();
+      tarpTex.needsUpdate = true;
+      tarpBox.min.y = Y;
+      tarpBox.max.y = Y + L.alto;
+      flames.forEach((f) => (f.visible = false));
+      glow.intensity = 0;
+      latched.fill(false);
+      pressed.fill(false);
       plates.forEach((p) => p.reset());
       raised = false;
       readT = 0;
-      resetT = -1;
-      sank = false;
-      lock = -1;
       riser.reset();
       niche.reset();
     },

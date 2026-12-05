@@ -3,7 +3,8 @@
 > Tudo o que o jogador lê no capítulo 2, nos três idiomas. **Atualização (02/12):** a proposta foi aprovada (§7) e quase tudo daqui já está no
 > código, sala por sala (s1 a s15, a cena do giz e a passagem 1→2); onde o jogo e este arquivo diferirem, vale o jogo e a seção da sala no
 > `DESIGN.md`. Os textos da s15 (a legenda «Iguais por fora.» e o inglês «The Scale that Speaks»), que esperavam a volta
-> das salas pausadas, entraram no jogo em 05/12. Texto original da proposta: o código vinha quando as salas existissem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
+> das salas pausadas, entraram no jogo em 05/12. Os da s16 (a legenda «Fuligem até o teto.», o nome e o erro confirmados) e a folha p26, no
+> segredo da s16, também em 05/12. Texto original da proposta: o código vinha quando as salas existissem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
 > autos ficam para a 2ª rodada, com o `enigmista` (`docs/cap2/puzzles.md`). Onde um texto depende de puzzle, arte ou motor, está marcado
 > **[enigmista]**, **[cenógrafo]** ou **[motor]**. Decisões que são do Pedro: **[DECIDIR]**, juntas no fim (seção 7).
 >
@@ -34,7 +35,7 @@ gemas) é o `enigmista` **[enigmista]**.
 | p23 | s10, o Arquivo alto: na vaga vazia de uma estante (no jogo) | segredo | 0 | 9 / 11 / 8 |
 | p24 | s11, respiro 2, o mirante sobre o salão de pesos | **caminho** | 0 | 9 / 10 / 9 |
 | p25 | **s13**, A Lousa de Giz: um segredo de giz (decidido 30/11, abaixo) | segredo | 0 (desorienta) | 8 / 8 / 9 |
-| p26 | s15 ou s16 | segredo | **1** | 7 / 7 / 7 |
+| p26 | **s16**, O Fio Pesado: perto da entrada (no jogo, 05/12) | segredo | **1** | 7 / 7 / 7 |
 | p27 | s17, perto do altar | segredo | 0 | 7 / 8 / 7 |
 
 ### No formato de `herpages.ts`
@@ -136,7 +137,7 @@ gemas) é o `enigmista` **[enigmista]**.
   // esfregado, um borrão sem glifo legível: nada a ler ali. Sem pensamento ao achar a folha além do de sempre)
   {
     id: 'p26',
-    where: 'cap. 2, s15 ou s16: um segredo',
+    where: 'cap. 2, s15 ou s16: um segredo', // (NO JOGO, 05/12, em herpages.ts: na s16, o segredo da ficha 3.5, texto como está aqui; DESIGN §143.8)
     // (força 1: sozinha, é só o VOCÊ sem nome, como o jogador. Relida depois da nota ("Perco uma letra por"), é o português indo embora. Para no
     // meio da frase, como o relato e a p17. Entra na tabela E3)
     body: [
@@ -398,6 +399,27 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
   quantidade na mesma frase, que é a lição da s15 cobrada; «UM E DOIS IGUAL UM CONFIRMADO» lê bem porque o UM do fim está sozinho (nome). Na s18,
   «QUATRO IGUAL QUATRO PEQUENO BOATO», o boato de que o nome é o peso, e as outras "X IGUAL Y BOATO" treinam, na mesma sala, a forma da linha 2:
   quando o altar disser «PENA IGUAL CRIME BOATO», ele já sabe que um boato pode ser verdade (B9) e não sabe qual.
+
+### O Fio Pesado (s16; no jogo, `rooms/c2fiopesado.ts`, narrador 05/12)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | O Fio Pesado | The Heavy Thread | El Hilo Pesado |
+| legenda | Fuligem até o teto. | Soot up to the ceiling. | Hollín hasta el techo. |
+| título dos autos | ESCREVER (`escrever`; não bate; o que o Escrivão escreve na s15) | | |
+| erro | A Casa não aceitou · O fogo e o giz escreveram outra coisa. | The House did not accept it · The fire and the chalk wrote something else. | La Casa no lo aceptó · El fuego y la tiza escribieron otra cosa. |
+
+- **O nome fica:** ela nomeia pela novidade (o Fio de Fogo com o peso das gangorras), como nas três lousas. "Thread" e "Hilo" como no Fio de Fogo, para
+  o par ler no mapa do caderno. ESCREVER não bate: ela viu o fio com peso; os autos registram o que se faz nele.
+- **A legenda** era «O fogo da parede não tem pressa.» (placeholder do enigmista, que ele mesmo apontou como dica forte): entregava o relógio, a
+  camada mais funda do puzzle. A nova constata o que se vê de quem entra, a fuligem preta em cima das canaletas de parede, das prateleiras e dos nove
+  (a arte, DESIGN §143.7): o fogo correu muito ali. As prateleiras de F e G estão à vista de qualquer jeito; ela não diz que o fogo desce, nem
+  devagar, nem que dá tempo. Força 0.
+- **O erro fica:** a família da s6 («O fogo escreveu outra coisa.») e da s13 («O peso e o giz escreveram outra coisa.»); diz só que o desenho não é o
+  do modelo, e a cópia que pisca mostra o quê.
+- **Sem pensamento e sem fala do dado.** O fogo que desce a parede se mostra sozinho; uma frase ali seria a dica. Nem ao achar a p26 (o pensamento
+  de toda folha achada basta).
+- **A p26 está aqui** (seção 1): o segredo da ficha 3.5, perto da entrada, no canto da vela dela e dos riscos na parede esquerda. Um nicho fechado à
+  vista; uma laje que parece chão; no escuro de um erro, a cal a contorna; o dado de Peso nela abre o nicho. DESIGN §143.8.
 
 ---
 

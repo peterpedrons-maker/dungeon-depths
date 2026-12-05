@@ -2,18 +2,17 @@
 // O LUGAR: a galeria de onde se ASSISTIA às pesagens. Uma loggia de verga (pilares quadrados, a viga reta da borda) na borda sul do SALÃO DE
 // PESOS, o poço largo que desce 23 m até a Balança Grande (o volume da s18; aqui, um cenário provisório: `HALL`, mais abaixo). Bancos de pedra
 // virados para o vão, como numa arquibancada, e uma VARANDA que avança 2,6 m sobre ele, com o portão trancado da escada de serviço, que desce
-// rente às paredes do salão até o fundo (o atalho que abre depois da s18). A oeste, rebaixado 2,25 m, o PÁTIO da lousa velha de placas (a
-// constelação C8, camada 2: volta-se depois da Lousa de Giz, s13), visto inteiro do parapeito da galeria, onde alguém que contava deixou os
-// riscos de giz (a pista). Uma passarela rente à parede sul leva ao TERRAÇO do oeste: o furo da face 4, o mural da Balança grande (o achado de
+// rente às paredes do salão até o fundo (o atalho que abre depois da s18). A oeste, rebaixado 2,25 m, o PÁTIO de içar pesos, com uma lona velha
+// no chão (embaixo dela, a lousa velha de placas da constelação C8, escondida: DESIGN.md §156), visto inteiro do parapeito da galeria, cuja capa
+// está polida onde as mãos de quem assistia apoiavam (a pista, que só o giz mostra). Uma passarela rente à parede sul leva ao TERRAÇO do oeste: o furo da face 4, o mural da Balança grande (o achado de
 // PENA), o nicho da folha p24 e a porta para a s12.
 // O CAMINHO DO OLHO: da entrada, por cima da galeria, o vazio do salão (as portas acesas em alturas diferentes, a corrente que pende do teto e,
 // lá no fundo, a balança); a varanda bem em frente. À esquerda, a passarela, e no fim dela o mural, com o facho frio do furo ao lado e a porta.
 // Os pés: a entrada, a varanda (opcional), a galeria para o oeste, a passarela (o pátio da lousa à direita, embaixo), o terraço, a porta.
-// O QUE NÃO É MEU (cenógrafo): a REGRA da C8 (as placas, quais cordas queimam, as pedras caindo, a leitura dos pontos e do giz, o braseiro que sobe
-// e o nicho) é do enigmista, `src/scene/c8.ts` (`makeC8`, `C8_GEO`); aqui só o desenho das pedras, das barras, das cordas e da trave, o chão da
-// lousa e a pista, entregues pelo gancho `C8Hook`.
+// O QUE NÃO É MEU (cenógrafo): a REGRA da C8 (a lona que queima, as placas que travam, a leitura dos pontos e do giz, o braseiro que sobe e o
+// nicho) é do enigmista, `src/scene/c8.ts` (`makeC8`, `C8_GEO`); aqui a trave vazia, o chão da lousa e a pista polida (`polishedClue`, que o
+// enigmista escreveu junto), entregues pelo gancho `C8Hook`.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert, lightEnv } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { stainTexture } from '../textures';
@@ -22,7 +21,7 @@ import { traces } from './dress';
 import { wedge } from './shell';
 import { Batch, catenary, chainGeometry, corbel, counterweight, narrowHole, perMeter, pesoMats, pier, ringBolt, shallowPool, stoneBeam, wetPatch } from '../peso';
 import { achadoRelief } from '../achados';
-import { C8_GEO, makeC8, type C8GroupState, type C8Hook } from '../c8';
+import { C8_GEO, makeC8, type C8Hook } from '../c8';
 import { chalkAlong, chalkDot, CHALK_RGB, type Plot } from '../chalkdraw';
 import { bat } from '../critters';
 import { mistBank } from '../fx';
@@ -68,13 +67,14 @@ const P24 = { x: -24.2, y: 0.95, w: 0.56, h: 0.46, d: 0.3 };
 
 // ── A CONSTELAÇÃO C8 (a REGRA é do enigmista: src/scene/c8.ts, `makeC8`, a geometria em `C8_GEO`) ──
 // A lousa no pátio, alinhada aos eixos: quem olha do parapeito da galeria (em GX) olha para o OESTE; a fileira 0-1-2 é a de lá (o oeste), a 6-7-8 a
-// de cá; a coluna 0-3-6 é a da esquerda de quem olha (o sul). As cordas se prendem na TRAVE (`C8_GEO.corda` acima do chão do pátio): três ferros
-// em z, um em cima de cada fileira, pendurados por tirantes nas vigas do teto.
+// de cá; a coluna 0-3-6 é a da esquerda de quem olha (o sul). Em cima, as três TRAVES de içar (vazias: só os tocos de corda queimada nos olhais),
+// penduradas por tirantes nas vigas do teto.
 const C8 = {
   CX: -16.2, // o meio da lousa (a placa 4)
   CZ: -3.9,
   RISER: [-19.7, -3.9] as [number, number], // as rachaduras frias: na cabeceira da lousa (do lado de lá), no eixo, fora da grade
   NICHE: [TX, LOW + 1.15, -6.3, 1, 0] as [number, number, number, number, number], // o nicho da gema: na face do arrimo do terraço
+  TARP: [TX + 0.15, -6.75, -13.3, -1.05] as [number, number, number, number], // a lona velha (x0, z0, x1, z1): a lousa e as rachaduras embaixo
 };
 const P8 = C8_GEO.passo;
 const cellXZ = (i: number): [number, number] => {
@@ -82,7 +82,7 @@ const cellXZ = (i: number): [number, number] => {
   const c = i % 3; // 0 = a coluna da esquerda de quem olha do parapeito (o sul)
   return [C8.CX + (r - 1) * P8, C8.CZ - (c - 1) * P8];
 };
-const ROPE_TOP = LOW + C8_GEO.corda; // (o fundo da trave)
+const ROPE_TOP = LOW + 4.2; // (o fundo da trave de içar)
 
 const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: V3(x0, y0, z0), max: V3(x1, y1, z1) });
@@ -183,31 +183,12 @@ export function buildC2Mirante(ctx: Ctx): Room {
   const PIERS_X = [GX + 0.55, -4.0]; // (os pilares da borda do salão: o do canto e o do meio)
   parapet(GX, -7.0 + 0.0, GX + 0.35, WZ);
   parapet(TX - 0.35, Z0, TX, WZ);
-  // A PISTA: na capa do parapeito da galeria, onde quem olha a lousa encosta as mãos (x GX..GX+0,35), duas barras e um ponto em giz: os riscos de
-  // contagem de alguém que esteve aqui, na disposição do glifo (as barras apontam para a lousa; o ponto à direita, no meio). Decalque, não escrita:
-  // não vai ao caderno
-  {
-    // (sem luz, como o pó de giz da s10: com o Fogo na mão, a luz da câmera deixava o ponto laranja aceso, e ele lia como brasa, §138; a cor
-    // acompanha a luz geral da Casa, para o giz não ficar aceso no escuro, que é o lugar da cal)
-    const S = 0.42;
-    const tallyM = new THREE.MeshBasicMaterial({ map: tallyClueTexture(), transparent: true, alphaTest: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(S, S), tallyM);
-    d.position.set(GX + 0.175, PAR_H + 0.002, C8.CZ);
-    d.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
-    d.renderOrder = 2;
-    kit.group.add(d);
-    upd.push(() => tallyM.color.setScalar(0.62 * lightEnv.scale));
-    // o toco de giz esquecido ao lado (gasto, quase acabado): quem contava tinha giz
-    // (o mesmo giz sem luz: com o Fogo na mão, iluminado, o toco claro virava um cubinho laranja, uma brasa)
-    const stubM = new THREE.MeshBasicMaterial({ color: 0xb9b6aa });
-    const stub = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.035, 0.035), stubM);
-    stub.position.set(GX + 0.2, PAR_H + 0.018, C8.CZ + 0.42);
-    stub.rotation.y = 0.5;
-    kit.group.add(stub);
-    upd.push(() => stubM.color.setRGB(0.5 * lightEnv.scale, 0.5 * lightEnv.scale, 0.48 * lightEnv.scale));
-    stub.userData.noCollide = true; // (um toco de giz em cima da capa: dentro da caixa do parapeito)
-    stub.userData.noShadow = true;
-  }
+  // A PISTA DA C8 (2ª versão, §156): na capa do parapeito, onde quem assistia encostava as mãos, a pedra está POLIDA, mais clara e lisa que o
+  // resto da capa. Quem contava riscou ali as contas com a unha (duas barras e um ponto, na disposição de CONTAR, de quem olha a lousa) e as mãos
+  // gastaram o risco até sumir. Esfregado o giz (a tábua gasta da s10), o sulco aparece ESCURO no meio do giz. Nada à vista; num canto, um nada de
+  // giz velho, de quem esfregou antes, mostra a ponta de uma barra
+  const clue = polishedClue(kit, ctx, GX + 0.175, PAR_H, C8.CZ);
+  upd.push(clue.update);
   // a GUARDA de ferro da passarela, sobre o pátio (vazada: andando, vê-se a lousa embaixo), no meio-fio de pedra
   const railSegs: [number, number, number, number][] = [];
   const ironRail = (ax: number, az: number, bx: number, bz: number, y: number, n: number, curb = 0.25, mid = true) => {
@@ -232,13 +213,11 @@ export function buildC2Mirante(ctx: Ctx): Room {
   };
   ironRail(TX, WZ + 0.15, SX0 - 0.25, WZ + 0.15, 0, 9);
 
-  // ══ A LOUSA VELHA (o desenho da C8): a TRAVE, as pedras, as barras e as cordas; o gancho do enigmista ══
-  const pale = paleStone();
-  const iron = barIron();
-  const ropeM0 = 0x8a7550;
-  // a trave: três ferros em I deitados em z, um em cima de cada fileira, com o fundo em ROPE_TOP, pendurados por dois tirantes nas vigas do teto
-  // (que correm em cima deles); nos olhais embaixo, as cordas. Velha: teias nos cantos, a fuligem das cordas queimadas antes no teto, em cima
-  const TRAVE_Z = [C8.CZ - P8 - 0.6, C8.CZ + P8 * 0.5 + 0.6];
+  // ══ A LOUSA VELHA (o desenho da C8): a TRAVE de içar, vazia; o gancho do enigmista ══
+  // (2ª versão, §156) Nada pende: em cima do pátio ficaram as três traves de ferro de içar pesos, com um olhal em cima de cada placa e um toco de
+  // corda queimada em cada olhal, e a fuligem velha no teto: alguém queimou tudo isso há muito tempo e levou as pedras. A lousa está embaixo da LONA
+  // velha (o módulo a faz e a queima: `C8Hook.tarp`)
+  const TRAVE_Z = [C8.CZ - P8 - 0.6, C8.CZ + P8 + 0.6];
   const rowX = [0, 1, 2].map((r) => C8.CX + (r - 1) * P8);
   for (const x of rowX) {
     const L = TRAVE_Z[1] - TRAVE_Z[0];
@@ -255,114 +234,33 @@ export function buildC2Mirante(ctx: Ctx): Room {
   }
   kit.web(rowX[0] - 0.05, ROPE_TOP + 0.3, TRAVE_Z[0] + 0.05, 0, 1, false, 0.6);
   kit.web(rowX[2] + 0.05, ROPE_TOP + 0.3, TRAVE_Z[1] - 0.05, 0, -1, true, 0.55);
-  // os grupos: a mesma família da Lousa de Pedra (s5): a pedra aferida (lisa e clara) com o estribo de ferro, a barra de ferro liso com a orelha
-  // e a argola no meio; uma corda, um olhal. Pendurados ficam fora da colisão (acima da cabeça, e o arremesso de Fogo até as cordas passa ali);
-  // caídos, as caixas são as do módulo
-  interface GDraw {
-    g: THREE.Group;
-    rope: THREE.Mesh;
-    ropeMat: THREE.MeshLambertMaterial;
-    stub: THREE.Mesh;
-    flame: THREE.Sprite;
-    rx: number;
-    rz: number;
-    yTop: number;
-    state: C8GroupState;
-  }
-  const ropeGeo = new THREE.BoxGeometry(0.05, 1, 0.05);
-  const W = C8_GEO.pedra.w;
-  const Hs = C8_GEO.pedra.h;
-  const yHang = LOW + C8_GEO.pendura;
-  const draws: GDraw[] = C8_GEO.grupos.map((cells) => {
-    const g = new THREE.Group();
-    kit.group.add(g);
-    const parts: THREE.Mesh[] = [];
-    const stone = (x: number, z: number, eye: boolean) => {
-      parts.push(placed(new THREE.BoxGeometry(W, Hs, W), pale, x, yHang + Hs / 2, z));
-      parts.push(placed(new THREE.BoxGeometry(0.07, 0.016, W + 0.03), M.ironDark, x, yHang + Hs + 0.008, z));
-      for (const s of [-1, 1]) parts.push(placed(new THREE.BoxGeometry(0.07, Hs * 0.72, 0.016), M.ironDark, x, yHang + Hs - (Hs * 0.72) / 2, z + s * (W / 2 + 0.008)));
-      if (eye) {
-        parts.push(placed(new THREE.BoxGeometry(0.035, 0.1, 0.16), iron, x, yHang + Hs + 0.05, z));
-        const t = placed(new THREE.TorusGeometry(0.06, 0.02, 5, 10), iron, x, yHang + Hs + 0.13, z);
-        t.rotation.y = Math.PI / 2;
-        parts.push(t);
-      }
-    };
-    const cs = cells.map(cellXZ);
-    for (const [x, z] of cs) stone(x, z, cells.length === 1);
-    let rx = cs[0][0];
-    let rz = cs[0][1];
-    let yTop = yHang + Hs;
-    if (cells.length === 2) {
-      // a barra corre em z (de uma coluna à outra, na mesma fileira), deitada nas duas pedras, com a orelha e a argola no meio
-      rx = (cs[0][0] + cs[1][0]) / 2;
-      rz = (cs[0][1] + cs[1][1]) / 2;
-      yTop = yHang + Hs + C8_GEO.barra;
-      const len = Math.abs(cs[1][1] - cs[0][1]) + W * 0.6;
-      const yb = yHang + Hs + C8_GEO.barra / 2;
-      parts.push(placed(new THREE.BoxGeometry(0.15, C8_GEO.barra, len), iron, rx, yb, rz));
-      for (const [x, z] of cs) parts.push(placed(new THREE.BoxGeometry(0.2, C8_GEO.barra + 0.03, 0.2), M.ironDark, x, yb + 0.005, z));
-      parts.push(placed(new THREE.BoxGeometry(0.24, 0.13, 0.045), iron, rx, yTop + 0.065, rz));
-      parts.push(placed(new THREE.BoxGeometry(0.3, 0.03, 0.22), M.ironDark, rx, yTop + 0.012, rz));
-      parts.push(placed(new THREE.TorusGeometry(0.085, 0.026, 5, 10), iron, rx, yTop + 0.13, rz));
+  {
+    const stubM = lambert(null, 0x2a2018);
+    for (let i = 0; i < 9; i++) {
+      const [rx, rz] = cellXZ(i);
+      B.add(placed(new THREE.TorusGeometry(0.05, 0.016, 4, 8).rotateX(Math.PI / 2), M.iron, rx, ROPE_TOP - 0.02, rz));
+      const len = 0.18 + ((i * 7) % 5) * 0.05;
+      const stub = placed(new THREE.BoxGeometry(0.05, len, 0.05), stubM, rx, ROPE_TOP - 0.04 - len / 2, rz);
+      stub.userData.noCollide = true; // (um toco de corda de 5 cm preso no olhal, a 3,9 m do chão do pátio)
+      stub.userData.noShadow = true;
+      kit.group.add(stub);
+      kit.decal(0.9, 0.9, 'p2sootc8', sootTexture, rx, CEIL - 0.005, rz, Math.PI / 2, 0, rx * 1.7);
     }
-    bakeParts(parts, g, kit.surfaces);
-    g.traverse((o) => (o.userData.noCollide = true)); // (pendurado: acima da cabeça, fora da colisão; caído, as caixas do módulo, `C8.boxes`)
-    const ropeMat = lambert(null, ropeM0);
-    const rope = new THREE.Mesh(ropeGeo, ropeMat);
-    rope.userData.noCollide = true; // (fina; o dado de Fogo a atravessa e a queima)
-    kit.group.add(rope);
-    // o toco que fica preso no olhal da trave depois de a corda queimar
-    const stub = new THREE.Mesh(ropeGeo, lambert(null, 0x2a2018));
-    stub.scale.y = 0.32;
-    stub.position.set(rx, ROPE_TOP - 0.16, rz);
-    stub.visible = false;
-    stub.userData.noCollide = true;
-    kit.group.add(stub);
-    // o olhal na trave
-    B.add(placed(new THREE.TorusGeometry(0.05, 0.016, 4, 8).rotateX(Math.PI / 2), M.iron, rx, ROPE_TOP - 0.02, rz));
-    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frame(0), fog: false, alphaTest: 0.5, depthWrite: false }));
-    flame.center.set(0.5, 0);
-    flame.scale.set(0.22, 0.34, 1);
-    flame.visible = false;
-    kit.group.add(flame);
-    // a fuligem velha no teto, em cima da corda (de quem queimou antes: a fumaça sobe e assenta)
-    kit.decal(0.9, 0.9, 'p2sootc8', sootTexture, rx, CEIL - 0.005, rz, Math.PI / 2, 0, rx * 1.7);
-    const d: GDraw = { g, rope, ropeMat, stub, flame, rx, rz, yTop, state: 'hang' };
-    return d;
-  });
-  const setRope = (d: GDraw, bottom: number) => {
-    const len = ROPE_TOP - bottom;
-    d.rope.visible = len > 0.02;
-    d.rope.scale.y = Math.max(0.01, len);
-    d.rope.position.set(d.rx, bottom + len / 2, d.rz);
-  };
-  draws.forEach((d) => setRope(d, d.yTop));
+  }
   // O GANCHO DA C8 (os nomes que o `makeC8` usa: src/scene/c8.ts, `C8Hook`)
   //   cell(i)      → [x, z] do meio da placa i (0-2 a fileira de lá, a oeste; 0, 3, 6 a coluna da esquerda de quem olha do parapeito, a sul)
   //   floorY       → o chão do pátio
-  //   setGroup     → o desenho de cada grupo pendurado (pedras, barra, corda, a chama no olhal, o toco)
   //   chalkFloor   → o chão do pátio (o giz risca nele)
-  //   riserAt      → as rachaduras frias, na cabeceira da lousa (do lado de lá), no eixo
+  //   riserAt      → as rachaduras frias, na cabeceira da lousa (do lado de lá), no eixo, embaixo da lona
   //   nicheAt      → o nicho da gema, na face do arrimo do terraço, perto do canto noroeste da lousa
+  //   tarp         → a lona: as nove placas e as rachaduras, a 0,2 m do arrimo do terraço, longe da escada e das tochas
   const hook: C8Hook = {
     cell: cellXZ,
     floorY: LOW,
-    setGroup(k, s) {
-      const d = draws[k];
-      d.state = s.state;
-      d.g.position.y = -s.drop;
-      const hanging = s.state === 'hang' || s.state === 'burn' || s.state === 'up';
-      if (hanging) setRope(d, d.yTop - s.drop);
-      else d.rope.visible = false;
-      d.stub.visible = !hanging;
-      d.flame.visible = s.state === 'burn';
-      if (s.state === 'burn') d.ropeMat.color.setHex(s.burn > 0.5 ? 0x2a2018 : 0x5a4630);
-      else d.ropeMat.color.setHex(s.aimed ? 0xe0b878 : ropeM0);
-    },
     chalkFloor: [courtFloor],
     riserAt: C8.RISER,
     nicheAt: C8.NICHE,
+    tarp: C8.TARP,
     batch: B,
   };
   const c8 = makeC8(kit, ctx, hook, { gem: 'c8' });
@@ -606,6 +504,7 @@ export function buildC2Mirante(ctx: Ctx): Room {
         galeria: [-1.5, -0.5, 1.2, -0.12],
         parapeito: [GX + 0.7, C8.CZ, 1.5708, -0.62],
         pista: [GX + 0.65, C8.CZ, 1.5708, -1.05],
+        lona: [-12.6, 1.0, 1.15, -0.55],
         passarela: [-12.5, 1.1, 1.5708, -0.1],
         mural: [-22.4, 0.9, 1.5708, 0.02],
         furo: [-18.5, 1.0, 1.0, 0.15],
@@ -648,8 +547,6 @@ export function buildC2Mirante(ctx: Ctx): Room {
       drips: [{ x: HOLE.x, y: 0, z: HOLE.z }],
     },
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true), ...c8.rects()],
-    fireAim: (o, d) => c8.fireAim(o, d),
-    fireNear: (p, r) => c8.fireNear(p, r),
     clampDie(p, vel, e, r) {
       c8.probe(p);
       if (p.y > CEIL - r) {
@@ -686,11 +583,6 @@ export function buildC2Mirante(ctx: Ctx): Room {
       kit.tick(dt, t);
       for (const f of upd) f(dt, t);
       c8.update(dt, t);
-      for (const [k, d] of draws.entries())
-        if (d.state === 'burn') {
-          d.flame.material.map = kit.frame(t * 9 + k * 2);
-          d.flame.position.set(d.rx, d.yTop + 0.02, d.rz + 0.03);
-        }
     },
     skip() {},
     isSolved: () => true,
@@ -951,30 +843,6 @@ const rotated = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: num
   return m;
 };
 
-// as malhas de uma peça que anda (um grupo pendurado), juntadas numa malha por material dentro do grupo dela (um desenho por material)
-function bakeParts(parts: THREE.Mesh[], parent: THREE.Object3D, surfaces: THREE.Object3D[]) {
-  const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
-  for (const m of parts) {
-    m.updateMatrix();
-    let g = m.geometry.clone().applyMatrix4(m.matrix);
-    if (g.index) g = g.toNonIndexed();
-    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
-    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-    const list = by.get(m.material as THREE.Material) ?? [];
-    list.push(g);
-    by.set(m.material as THREE.Material, list);
-    m.geometry.dispose();
-  }
-  by.forEach((geos, mat) => {
-    const m = new THREE.Mesh(mergeGeometries(geos)!, mat);
-    geos.forEach((g) => g.dispose());
-    m.castShadow = true;
-    m.receiveShadow = true;
-    parent.add(m);
-    surfaces.push(m);
-  });
-}
-
 // uma gota que cai do teto (o mesmo desenho do `drip` de arch.ts, aqui com o chão do terraço)
 function dripAt(parent: THREE.Object3D, x: number, yTop: number, z: number, period: number, floorY: number) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.06, 0.025), new THREE.MeshBasicMaterial({ color: 0x9fb4c4, fog: true }));
@@ -1010,27 +878,6 @@ const rngOf = (seed: number) => {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) / 2147483647);
 };
-// a PEDRA AFERIDA das pedras penduradas (a mesma família da Lousa de Pedra: lisa e clara, a borda mais escura)
-let paleM: THREE.MeshLambertMaterial | null = null;
-function paleStone() {
-  if (paleM) return paleM;
-  const r = rngOf(5311);
-  const N = 32;
-  const t = canvasTex(N, N, (g) => {
-    for (let y = 0; y < N; y++)
-      for (let x = 0; x < N; x++) {
-        const v = r();
-        const edge = x === 0 || y === 0 || x === N - 1 || y === N - 1;
-        g.fillStyle = edge ? (v < 0.5 ? '#8e9890' : '#96a098') : v < 0.02 ? '#8c968e' : v < 0.2 ? '#a0aaa2' : v < 0.86 ? '#aab4ac' : v < 0.985 ? '#b4beb6' : '#c2ccc4';
-        g.fillRect(x, y, 1, 1);
-      }
-  });
-  paleM = lambert(t);
-  paleM.color.setScalar(0.76);
-  return paleM;
-}
-let barM: THREE.MeshLambertMaterial | null = null;
-const barIron = () => (barM ??= lambert(null, 0x6e7b8e));
 // a fuligem velha no teto (macia, transparente, nunca preta: preta e recortada, lia como um buraco)
 let sootT: THREE.CanvasTexture | null = null;
 function sootTexture() {
@@ -1060,38 +907,116 @@ function sootTexture() {
   sootT.colorSpace = THREE.SRGBColorSpace;
   return sootT;
 }
-// A PISTA DA C8: os riscos de contagem de quem olhava a lousa, a giz, na capa do parapeito. Na disposição do glifo CONTAR, visto de quem olha a
-// lousa: duas barras de cima a baixo (as colunas da esquerda e do meio) e um ponto à direita, no meio. Giz frio, falhado, um pouco torto (mão de
-// gente, não de Casa). A textura fica de pé (y para baixo = para perto de quem olha); a sala a deita girada.
-let tallyT: THREE.CanvasTexture | null = null;
-function tallyClueTexture() {
-  if (tallyT) return tallyT;
-  const N = 40;
-  const data = new Uint8ClampedArray(N * N * 4);
-  const plot: Plot = (px, py, k) => {
-    if (px < 0 || py < 0 || px >= N || py >= N || k < 0) return;
-    const o = (py * N + px) * 4;
-    const c = CHALK_RGB[k];
-    // (frio: de perto, debaixo da luz que anda com a câmera e da tocha, o giz claro puxava para o laranja; o azul a mais o deixa cinza-giz)
-    data[o] = c[0] * 255 * 0.93;
-    data[o + 1] = c[1] * 255 * 0.97;
-    data[o + 2] = Math.min(255, c[2] * 255 * 1.06);
-    data[o + 3] = 255;
+// A PISTA DA C8 (2ª versão, DESIGN.md §156): a capa POLIDA do parapeito, onde quem assistia apoiava as mãos, e embaixo do polido o risco que
+// alguém fez com a unha e as mãos gastaram: as contas dele, duas barras e um ponto, na disposição de CONTAR de quem olha a lousa (as barras
+// apontam para ela; o ponto à direita, no meio). Nada se vê: o polido é mais claro e mais liso que a capa, e só. O giz esfregado em cima mostra o
+// sulco ESCURO no meio do giz (a frotagem da s10), casinha por casinha de 5 cm: onde há giz, o risco aparece. Num canto, o giz velho de alguém que
+// esfregou antes e desistiu mostra a ponta de uma barra (`OLD`). Desenho em 40 × 40 px, 1 cm cada; de pé, y para baixo = para perto de quem olha
+const CLUE = { S: 0.4, N: 40, CELL: 5 };
+const OLD: [number, number][] = [[1, 0], [1, 1], [2, 0]]; // (casinhas já esfregadas: a ponta de cima da barra da esquerda)
+function polishedClue(kit: Kit, ctx: Ctx, cx: number, y: number, cz: number) {
+  const { S, N, CELL } = CLUE;
+  // o sulco: as duas barras e o ponto (a mão de gente, um pouco torta)
+  const groove = new Uint8Array(N * N);
+  const plot: Plot = (px, py) => {
+    if (px >= 0 && py >= 0 && px < N && py < N) groove[py * N + px] = 1;
   };
   chalkAlong(plot, [[9, 5], [10, 20], [9.5, 35]], 0, 40, 2.4);
   chalkAlong(plot, [[20.5, 6], [20, 21], [21, 34]], 0, 40, 2.4);
   chalkDot(plot, 31, 20, 3);
-  const c = document.createElement('canvas');
-  c.width = c.height = N;
-  const g = c.getContext('2d')!;
-  const img = g.createImageData(N, N);
-  img.data.set(data);
-  g.putImageData(img, 0, 0);
-  tallyT = new THREE.CanvasTexture(c);
-  tallyT.magFilter = tallyT.minFilter = THREE.NearestFilter;
-  tallyT.generateMipmaps = false;
-  tallyT.colorSpace = THREE.SRGBColorSpace;
-  return tallyT;
+  // a pedra polida: uma laje fina por cima da capa (é superfície: o giz risca nela), mais clara, de grão fino, com o brilho gasto das mãos
+  const r = rngOf(4471);
+  const SN = 24;
+  const polT = canvasTex(SN, Math.round(SN * 1.7), (g) => {
+    for (let yy = 0; yy < Math.round(SN * 1.7); yy++)
+      for (let xx = 0; xx < SN; xx++) {
+        const v = r();
+        g.fillStyle = v < 0.04 ? '#a8aca2' : v < 0.7 ? '#bcc0b6' : v < 0.97 ? '#c4c8be' : '#d0d4ca';
+        g.fillRect(xx, yy, 1, 1);
+      }
+  });
+  // (um pouco abaixo do branco: com o Fogo na mão, a luz da câmera deixava o polido dourado de chapa, a cor da escrita acesa; §138. A arte final é
+  // do cenógrafo)
+  const polM = lambert(polT, 0xc4c6be);
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.006, 0.68), polM);
+  strip.position.set(cx, y + 0.003, cz);
+  strip.receiveShadow = true;
+  kit.add(strip); // (é superfície: o giz risca nela; dentro da caixa do parapeito, 6 mm acima da capa)
+  // o giz velho de quem esfregou antes (decalque frio, sem luz própria, como o pó de giz da s10)
+  const oldC = document.createElement('canvas');
+  oldC.width = oldC.height = N;
+  const og = oldC.getContext('2d')!;
+  for (const [ccx, ccy] of OLD)
+    for (let k = 0; k < 14; k++) {
+      const px = ccx * CELL + Math.floor(r() * CELL);
+      const py = ccy * CELL + Math.floor(r() * CELL);
+      const c = CHALK_RGB[Math.floor(r() * 3)];
+      og.fillStyle = `rgb(${c[0] * 240},${c[1] * 246},${Math.min(255, c[2] * 270)})`;
+      og.fillRect(px, py, 1 + Math.floor(r() * 2), 1);
+    }
+  const oldT = new THREE.CanvasTexture(oldC);
+  oldT.magFilter = oldT.minFilter = THREE.NearestFilter;
+  oldT.generateMipmaps = false;
+  oldT.colorSpace = THREE.SRGBColorSpace;
+  const oldM = new THREE.MeshBasicMaterial({ map: oldT, transparent: true, alphaTest: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  // o sulco revelado (escuro, por cima do giz do jogador)
+  const carvC = document.createElement('canvas');
+  carvC.width = carvC.height = N;
+  const cg = carvC.getContext('2d')!;
+  const carvT = new THREE.CanvasTexture(carvC);
+  carvT.magFilter = carvT.minFilter = THREE.NearestFilter;
+  carvT.generateMipmaps = false;
+  const carvM = new THREE.MeshBasicMaterial({ map: carvT, color: 0x2a2622, transparent: true, alphaTest: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
+  // (a mesma posição do decalque antigo: a textura de pé, o alto dela para o oeste, a lousa; a esquerda para o sul)
+  const flat = (m: THREE.Material, dy: number, ro: number) => {
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(S, S), m);
+    d.position.set(cx, y + 0.006 + dy, cz);
+    d.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+    d.renderOrder = ro;
+    d.userData.noCollide = true; // (decalque deitado na laje polida)
+    d.userData.noShadow = true;
+    kit.group.add(d);
+    return d;
+  };
+  flat(oldM, 0.0006, 4);
+  flat(carvM, 0.0012, 7);
+  const NC = N / CELL;
+  const shown = new Uint8Array(NC * NC);
+  for (const [a, b] of OLD) shown[b * NC + a] = 1;
+  const draw = () => {
+    const img = cg.createImageData(N, N);
+    for (let py = 0; py < N; py++)
+      for (let px = 0; px < N; px++) {
+        const o = (py * N + px) * 4;
+        img.data[o] = img.data[o + 1] = img.data[o + 2] = 255;
+        img.data[o + 3] = groove[py * N + px] && shown[Math.floor(py / CELL) * NC + Math.floor(px / CELL)] ? 255 : 0;
+      }
+    cg.putImageData(img, 0, 0);
+    carvT.needsUpdate = true;
+  };
+  draw();
+  let rev = -1;
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c8pista = () => ({ casinhas: [...shown].reduce((a, b) => a + b, 0), de: NC * NC, sulco: [...shown].filter((v, k) => v && groove.some((g, q) => g && Math.floor(Math.floor(q / N) / CELL) * NC + Math.floor((q % N) / CELL) === k)).length, at: [cx, y, cz, S] });
+  return {
+    update: () => {
+      oldM.color.setScalar(0.62 * lightEnv.scale);
+      if (ctx.chalk.revision === rev) return;
+      rev = ctx.chalk.revision;
+      let changed = false;
+      for (const d of ctx.chalk.dotsOn(strip)) {
+        // (de pé: o alto da textura é o oeste, -x; a esquerda é o sul, +z)
+        const px = Math.floor(((cz + S / 2 - d.z) / S) * N);
+        const py = Math.floor(((d.x - (cx - S / 2)) / S) * N);
+        if (px < 0 || py < 0 || px >= N || py >= N) continue;
+        const k = Math.floor(py / CELL) * NC + Math.floor(px / CELL);
+        if (!shown[k]) {
+          shown[k] = 1;
+          changed = true;
+        }
+      }
+      if (changed) draw();
+    },
+  };
 }
 // o TÍTULO A GIZ em cima de uma porta do salão, visto de 20 m: uma faixa de riscos curtos (ilegível daqui; cada sala põe o dela, de verdade)
 let titleT: THREE.CanvasTexture | null = null;

@@ -29,7 +29,7 @@
 | 8 | As Pontes Levadiças | Peso + Fogo | 6 | três pontes em contrapeso que sobem 6 m; uma corda certa (do lado da laje), as do contrapeso matam a sala; volta-se à entrada (no jogo, `?cap2=1`) | `verify_c2_levadicas` |
 | 9 | A Volta à Biblioteca | Peso + Fogo (+ giz no fim) | 6 | o elevador de contrapeso até o 2º andar (queimar o PEQUENO, não o GRANDE); a cena do giz; o Museu que pesa nomes | `verify_c2_elevador` |
 | 10 | **O Arquivo Alto** (refeito) | Peso + Fogo + giz | 6 | a torção da s7: tamanhos misturados, a porta não diz quantos, a confirmada é lisa (o giz lê) e o dado vai no outro prato | `verify_c2_arquivo` |
-| 11 | O Mirante dos Pesos | (as três no segredo) | respiro 2 | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema) | `verify_c2_constelacoes` (C8) |
+| 11 | O Mirante dos Pesos | (as três no segredo) | respiro 2 | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema; escondida embaixo de uma lona, refeita em 05/12) | `verify_c2_constelacoes` (C8) |
 | 12 | A Lacuna | Peso + Fogo + giz | 7 | o giz escreve o NOME em «PEGAR PEDRA ▢ E PEDRA ▢»; o fogo acende a ordem e queima a corda que falta; o nome não é o peso | `verify_c2_lacuna` |
 | 13 | A Lousa de Giz | Peso + Fogo + giz | 7 | o fogo derruba as pedras, o dado põe o último ponto, o giz risca as linhas: JULGAR (e a cruz MAIS é a armadilha) | `verify_c2_lousa_giz` |
 | 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
@@ -107,7 +107,7 @@ seguinte):
 | 8 | três pontes em contrapeso | Fogo + Peso | de que lado da conta se tira o peso; voltar |
 | 9 | elevador de contrapeso | Fogo + Peso (+ giz na cena) | tirar o peso certo para o dado vencer; subir de dentro |
 | 10 | a máquina da s7 | Fogo + Peso + giz | o giz LÊ; a porta não diz quantos; o dado no outro prato |
-| 11 | respiro; C8 | (as três, segredo) | a constelação com giz |
+| 11 | respiro; C8 | (as três, segredo) | a constelação escondida: a lona que queima, a pista que só a frotagem mostra, a placa que trava (o dado é a pena) |
 | 12 | balança e frase com casas | Fogo + Peso + giz | o giz ESCREVE um nome; a Casa faz o que a frase diz |
 | 13 | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto |
 | 14 | balança pendurada noutra e funil | Fogo + Peso + giz | o número antes da coisa é quantidade; uma viga sente tudo o que pende dela |
@@ -116,9 +116,9 @@ seguinte):
 | 17 | cestos fechados com boatos | Fogo + Peso + giz | supor e conferir; o vazio faz dois boatos dizerem o mesmo; o dado no CRIME |
 | 18 | cestos dos dois lados | Fogo + Peso + giz | o que cai no CRIME conta contra (uma diferença); o crime liso; o altar do Eco |
 
-**Os pares que se repetem sem subir:** (1) **a C8 depois da s13**: a C8 é a regra da s13 antiga e a camada 2 manda voltar depois da s13, sabendo
-mais do que ela pede; proposta (decisão do Pedro: muda um segredo pronto): a C8 ganha um ponto que a Casa já pôs e o glifo não tem (a ideia da s13 ao
-contrário), ou passa a valer na 1ª passagem; (2) **a gema `esc` e a s3**: a mesma lição de subir, sem nada novo; é camada 2 (notar), à vista; fica, e
+**Os pares que se repetem sem subir:** (1) ~~**a C8 depois da s13**: a C8 era a regra da s13 antiga~~ **resolvido (05/12, DESIGN.md §156):** a C8 nova não
+repete a grade da s13; ela pede o que nenhuma lousa pedia (achar a lousa embaixo da lona, a placa que trava e faz do dado a pena, a pista que só a
+frotagem mostra num lugar que não é tábua, e o lado de quem assistia); (2) **a gema `esc` e a s3**: a mesma lição de subir, sem nada novo; é camada 2 (notar), à vista; fica, e
 se o Pedro quiser mais, a laje começa IGUAL e pede uma corda queimada antes (a s9). (3) **s16** (feita, 30/11; DESIGN.md §143): não é «a s6 com mais
 calhas». Ela pede três coisas que a s6 não pedia (o tempo do fogo como janela para o dado pesar depois de acender; fechar as saídas em vez de
 guiar o fogo; a fonte fora da grade), e o `verify_c2_fio_pesado` prova que o jeito da s6 não resolve. Os outros pares sobem (a tabela).
@@ -135,7 +135,7 @@ ele pesa em algum lugar, o Fogo não existe (é preciso o dado na mão para acen
 ### 1.2 As quatro máquinas (cada uma tem uma regra só, e ela não muda no capítulo)
 | máquina | onde | regra | o que se vê |
 |---|---|---|---|
-| **placa** | s1, s3, s5, s8, s13, C8, p21, p26 | afunda com **pedra ou o dado de Peso** parados nela; sobe quando saem. **Gente não afunda placa.** | a laje desce 7 cm; a corrente da coisa ligada a ela corre (`plateDown`/`plateUp`) |
+| **placa** | s1, s3, s5, s8, s13, C8, p21, p26 | afunda com **pedra ou o dado de Peso** parados nela; sobe quando saem. **Gente não afunda placa.** A exceção é a lousa velha da **C8**: a placa TRAVA (recolhido o dado, fica embaixo; pousado de novo, solta; DESIGN.md §156) | a laje desce 7 cm; a corrente da coisa ligada a ela corre (`plateDown`/`plateUp`) |
 | **balança** (dois pratos num travessão com o eixo em cima) | s2, s7, s10, s12, s14, s15, s17, s18, o Museu | o lado mais pesado desce; **IGUAL assenta no meio** (é estável, volta ao meio); MAIS acende no prato que desce, MENOS no que sobe, IGUAL no fiel | o travessão balança e assenta (`scaleSettle`) |
 | **corrente na roda** (laje ou gaiola de um lado, cesto ou outra laje do outro) | s3 (a ponte B e o elevador na mesma roda), s8, s9, s15 (o mirante do Escrivão), C7 | o lado mais pesado desce; **IGUAL fica onde está** (a catraca da roda segura; a roda tem IGUAL talhado, que acende) | a corrente corre na roda, o peso bate no fundo (`weightDown`/`weightUp`, `chainRun`, `liftStart`/`liftStop`) |
 | **gangorra** (calha de pedra sobre um eixo) | s6, s16 | a ponta mais pesada desce e o óleo corre para ela; **vazia ou IGUAL, fica como está**; a que tem uma pedrinha presa numa ponta **pende** e volta quando o dado sai | a calha vira com um baque (`heavyDrag` curto) |
@@ -763,6 +763,9 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 >   ponta do 3 da 3-4. Uma resposta só em 632 610 casos (todos os pares, as duas ordens, a hora da 2ª ignição e todo estado das calhas, mesmo
 >   mudando qualquer calha depois de acender); o jeito da s6 não escreve; ao acaso ~3 h, quem entendeu F e o 2 ~4 min, quem lê 1;
 > - **a p26** (3.5) fica para depois: a folha ainda não está no caderno (`herpages.ts`), e o escuro da punição já existe aqui (o segredo cabe).
+>   **No jogo (narrador, 05/12; DESIGN.md §143.8):** a p26 entrou no caderno e o segredo de 3.5 foi feito como projetado, perto da entrada (o nicho
+>   fechado na parede esquerda, ao lado dos riscos dela; a laje que parece chão em (−4,3; −0,3); a cal no escuro do erro). Falta a conferência do
+>   enigmista. A legenda virou «Fuligem até o teto.» (a do relógio saiu).
 > A ficha de antes fica abaixo como registro.
 - **A ideia.** Sala de ESPAÇO (não de frases), a reprise do Fio de Fogo, das Gangorras e da Lousa de Giz juntos. Escrever **ESCREVER** (o verbo do
   giz, os pontos 2, 3 e 6 e uma linha só, 2-6, que passa por cima do braseiro do meio sem tocá-lo).
@@ -897,7 +900,7 @@ nenhum segredo trava nada; os dois no caminho (p20 na s4, p24 na s11) não são 
 | gema | onde | camada | como | ferramentas |
 |---|---|---|---|---|
 | **c7** | s4, A Casa das Máquinas | 1 (notar) | a constelação C7 (3.2) | Fogo + Peso |
-| **c8** | s11, O Mirante dos Pesos | 2 (voltar depois da s13) | a constelação C8 (3.2) | as três |
+| **c8** | s11, O Mirante dos Pesos | 2 (voltar depois da s13; escondida: a lona) | a constelação C8 (3.2; refeita em 05/12, DESIGN.md §156) | as três |
 | **esc** | s15, a borda alta de onde o Escrivão escreveu o título | 2 (a lição de subir da s3 e da s9) | uma laje em contrapeso sobe até a borda: laje GRANDE + PEQUENO contra cesto GRANDE (pende). O jogador PISA na laje, posiciona o dado no cesto, que fica ao lado, ao alcance (4 contra 3: ela sobe com ele). Lá em cima, a gema no nicho da parede, onde o giz dele ainda solta pó. Recolhido o dado, a laje desce; ou desce-se pulando (no jogo a borda ficou a 4,4 m, acima da galeria da entrada, a 3: o jogo não pune queda). **No jogo** (DESIGN.md §142.5; PUZZLES.md, Sala 40) | Peso |
 A gema na borda do Escrivão não junta nada dela com ele (a gema não é dela): força 0. A folha p26 fica longe dali de propósito (3.5).
 
@@ -927,11 +930,15 @@ Vestíbulo do cap. 1 mexeria na arte e na planta de uma sala pronta, e a máquin
     leitura, ~14 s com a mão firme e ~25 s devagar, antes de a 1ª chama encolher (34 s). **Custo:** com um dado só, 40 960 estados alcançáveis e
     uma leitura só; ao acaso, mais de 5000 ações; só nos postes e cestos, ~2500; quem pensa, 9. Camada 1 (notar), gema 1 do capítulo; nada da
     história nela (força 0).
-- **C8 · s11 · CONTAR** (camada 2). No salão de baixo, uma lousa de placas 3×3 velha, com pesos em cordas (a regra da s5) e o risco de giz como
-  linha (a regra da s13). A pista: no parapeito, riscos de giz de alguém que contava, duas barras e um ponto, na disposição do glifo (o PENA do mural
-  não serve: tem moldura, e placa não faz moldura). **Solução:** queimar a barra 0-1 e a barra 6-7, o dado na placa 5, riscar com o giz 0-6 e 1-7
-  (por cima das placas 3 e 4, que ficam em cima). **Prova:** um jeito só; o dado é o ponto sozinho; as pedras do 3, do 4 e a barra 3-4 são iscas;
-  com esses cinco pontos, uma palavra só.
+- **C8 · s11 · CONTAR** (camada 2). ~~A 1ª versão: uma lousa de placas à vista com pesos em cordas (a regra da s5) e o risco de giz como linha (a
+  s13); a pista, riscos de giz no parapeito.~~ **Refeita em 05/12 (opção A do Pedro; DESIGN.md §156; PUZZLES.md, Sala 36):** escondida. No pátio,
+  uma **lona velha** cobre a lousa 3×3 e as rachaduras frias; o **Fogo queima a lona**. As placas **travam** (o dado de Peso pousado afunda a placa;
+  recolhido, ela fica; de novo, ela solta): o dado é a pena e escreve todos os pontos. O **giz** no chão, de placa a placa, é a linha. **A pista:** a
+  capa do parapeito está **polida** onde as mãos apoiavam; o **giz esfregado** nela (a frotagem da s10) mostra o risco que as mãos gastaram, duas
+  barras e um ponto. **Solução:** esfregar o polido (CONTAR); queimar a lona; pousar e recolher nas placas 0, 1, 5 e 6; riscar 0-6 e 1-7 (por cima
+  da 3 e da 4); o dado na 7. **Prova:** a pista é a única fonte da palavra (as outras posições do desenho não são palavra); o hábito da s5 (o dado é o
+  último ponto) faz um ponto só; encher as barras, só pontos, só giz, tudo: nada; ao acaso ~1 h, sem a pista 8 a 22 min (e só para quem entendeu o
+  resto), quem leu 1 min. Gema `c8`, a mesma.
 - A C-Bib (PEGAR, cap. 1) continua na Biblioteca como está.
 
 ### 3.3 Os furos de luz da face 4 (4)

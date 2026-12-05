@@ -5,14 +5,12 @@
 //        canaleta por cima cruzam o salão sobre a fileira do fundo (0-2) e a da frente (6-8). Uma tocha só conta na ALTURA DAS VIGAS (é de lá que
 //        o fogo corre pela canaleta da viga). Dois postes, o 0 e o 8, estão AFUNDADOS, cada um numa corrente com contrapeso: o do 0 é IGUAL (o
 //        dado de Peso no cesto o sobe e ele fica), o do 8 PENDE (sobe só enquanto o dado está no cesto). Glifo: IGUAL, o da face do Peso.
-//   C8 · s11, O Mirante dos Pesos (respiro 2, camada 2: volta-se depois da Lousa de Giz, s13): embaixo do parapeito, uma lousa de PLACAS 3×3 velha
-//        com uma coisa pendurada por corda em cima de CADA placa (as barras 0-1, 3-4 e 6-7, as pedras sozinhas 2, 5 e 8; a regra da Lousa de
-//        Pedra, s5: a pedra que cai afunda a placa e fica; o dado de Peso numa placa livre é o último ponto; src/scene/c8.ts, `C8_GEO`) e o
-//        risco de giz no chão de placa a placa é a linha (a regra da s13). O glifo: CONTAR (duas colunas riscadas e um ponto: os riscos de
-//        contagem). A pista: no parapeito do mirante, de onde se vê a lousa de baixo, riscos de giz de alguém que contava: duas barras e um ponto,
-//        na mesma disposição (o PENA do mural não serve: tem moldura, e placa não faz moldura).
+//   C8 · s11, O Mirante dos Pesos (respiro 2, ESCONDIDA; 2ª versão, DESIGN.md §156): no pátio, uma LONA velha cobre a lousa de placas 3×3 e as
+//        rachaduras frias; o Fogo a queima. As placas TRAVAM (o dado de Peso pousado afunda a placa; recolhido, ela fica; de novo, ela solta): o
+//        dado é a pena, não o último ponto. O giz no chão, de placa a placa, é a linha (s13). O glifo: CONTAR. A pista: a capa POLIDA do
+//        parapeito; esfregado o giz (a s10), aparece o risco que as mãos gastaram, duas barras e um ponto. src/scene/c8.ts, `C8_GEO`.
 // O sinal é o de sempre: rachaduras FRIAS no chão (na C7 no centro; na C8, ao lado da lousa, porque o 4 é casa da grade); o braseiro que sobe fica
-// em pé até acender; acendê-lo abre o nicho.
+// em pé até acender; acendê-lo abre o nicho. (Na C8, as rachaduras ficam embaixo da lona.)
 import { readFileSync } from 'node:fs';
 const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
 const W = Object.fromEntries((Array.isArray(LEX) ? LEX : Object.values(LEX)).map((w) => [w.id, w]));
@@ -225,60 +223,130 @@ console.log('C7 · contra o motor (um dado só, as correntes, o alcance, o tempo
   }
 }
 
-// ── C8 ──
-// A regra é a de src/scene/c8.ts (`makeC8`), e a geometria da lousa é o bloco `C8_GEO` de lá (este verificador o LÊ): uma lousa velha de PLACAS 3×3;
-// em cima de cada placa pende UMA coisa (uma pedra sozinha ou a ponta de uma barra com duas); o dado de Fogo queima a corda e o que ela segura cai e
-// fica (a placa afunda); o dado de Peso numa placa LIVRE é o último ponto e é com ele lá que a Casa lê; o risco de giz no chão de placa a placa é a
-// LINHA. A Casa lê CONTAR (pontos 0, 1, 5, 6, 7; linhas 0-6 e 1-7, por cima das placas 3 e 4, que ficam em cima). Errado: nada (área livre); o dado
-// sai da placa sem leitura e a Casa puxa as pedras de volta.
-console.log('C8 · s11 O Mirante dos Pesos (Fogo + Peso + giz, camada 2; gema do capítulo 2, a 2ª)');
+// ── C8 (2ª versão, 30/11: DESIGN.md §156; a 1ª era a s13 sem a roda, e o Pedro pediu uma ideia própria e um segredo de verdade) ──
+// A regra é a de src/scene/c8.ts (`makeC8`), e a geometria é o bloco `C8_GEO` de lá (este verificador o LÊ); a pista é o desenho de
+// `polishedClue` em rooms/c2mirante.ts (este verificador lê os riscos dela). No pátio do Mirante não há máquina à vista: uma LONA velha cobre a
+// lousa de placas 3×3 e as rachaduras frias. O Fogo queima a lona. As placas desta lousa TRAVAM (uma lingueta): o dado de Peso pousado afunda a
+// placa; recolhido, ela fica; pousado de novo numa travada, ela solta e, recolhido, sobe. O giz no chão, de placa a placa, é a linha (s13). A Casa
+// lê CONTAR (pontos 0, 1, 5, 6, 7; linhas 0-6 e 1-7), como quem assistia via, com a lona queimada. A pista: a capa POLIDA do parapeito; esfregado
+// o giz, o risco que as mãos gastaram aparece (duas barras e um ponto). Errado: nada (área livre).
+console.log('C8 · s11 O Mirante dos Pesos (Fogo + Peso + giz, escondida; gema do capítulo 2, a 2ª)');
 {
   const SRC = readFileSync(new URL('../src/scene/c8.ts', import.meta.url), 'utf8');
   const GEO = JSON.parse(SRC.match(/export const C8_GEO = (\{.*\}); \/\/ fim do C8_GEO/)[1]);
-  const GR = GEO.grupos;
+  const ROOM = readFileSync(new URL('../src/scene/rooms/c2mirante.ts', import.meta.url), 'utf8');
   const ALVO = glifo(W.contar);
   const sortN = (a) => [...a].sort((x, y) => x - y);
-  check(ALVO.p === '0,1,5,6,7' && ALVO.l === '0-6,1-7', `CONTAR no léxico: pontos ${ALVO.p}, linhas ${ALVO.l} (as duas linhas passam por cima das placas 3 e 4, que ficam em cima)`);
-  check(!W.contar.g.F, 'CONTAR não tem moldura: placas e giz conseguem escrevê-lo');
-  const cobre = new Array(9).fill(0);
-  GR.flat().forEach((c) => cobre[c]++);
-  check(cobre.every((n) => n === 1), `em cima de cada placa pende uma coisa só (${GR.map((g) => g.join('-')).join(', ')}): nenhuma casa vazia, a falta de pedra não entrega o lugar do dado`);
-  // a leitura dos PONTOS: as cordas queimadas (máscara em GR) e a placa do dado (nunca uma com pedra caída: o dado fica em cima da pedra)
-  const pontos = (m, d) => {
-    const pedras = GR.filter((_, k) => (m >> k) & 1).flat();
-    if (d == null || pedras.includes(d)) return null; // sem o dado numa placa livre a Casa não lê
-    return sortN(new Set([...pedras, d])).join();
-  };
-  const certos = [];
-  let tot = 0;
-  for (let m = 0; m < 1 << GR.length; m++)
-    for (const d of [null, 0, 1, 2, 3, 4, 5, 6, 7, 8]) {
-      tot++;
-      if (pontos(m, d) === ALVO.p) certos.push({ q: GR.filter((_, k) => (m >> k) & 1).map((g) => g.join('-')), d });
+  check(ALVO.p === '0,1,5,6,7' && ALVO.l === '0-6,1-7' && !W.contar.g.F, `CONTAR no léxico: pontos ${ALVO.p}, linhas ${ALVO.l}, sem moldura (placas e giz conseguem escrevê-lo)`);
+
+  // ── A PISTA: o risco talhado embaixo do polido (lido de rooms/c2mirante.ts, `polishedClue`) ──
+  const fn = ROOM.slice(ROOM.indexOf('function polishedClue'));
+  const [, cS, cN, cCELL] = ROOM.match(/const CLUE = \{ S: ([\d.]+), N: (\d+), CELL: (\d+) \}/).map(Number);
+  const barras = [...fn.slice(0, 1600).matchAll(/chalkAlong\(plot, (\[\[.*?\]\]), 0/g)].map((m) => JSON.parse(m[1]));
+  const ponto = fn.slice(0, 1600).match(/chalkDot\(plot, ([\d.]+), ([\d.]+)/).slice(1, 3).map(Number);
+  const casaDe = (x, y) => Math.min(2, Math.floor((x / cN) * 3)) + 3 * Math.min(2, Math.floor((y / cN) * 3));
+  const lePista = () => {
+    const pts = new Set(), lin = [];
+    for (const b of barras) {
+      const a = casaDe(...b[0]), z = casaDe(...b[b.length - 1]);
+      pts.add(a); pts.add(z); lin.push(ln(a, z));
     }
-  check(certos.length === 1 && certos[0].d === 5 && certos[0].q.join() === '0-1,6-7', `um jeito só de afundar exatamente as placas de CONTAR, de ${tot} (cordas × o dado): ${certos.map((c) => `queimar [${c.q.join(' · ')}] e o dado no ${c.d}`).join(' | ')}`);
-  const m01 = 1 << GR.findIndex((g) => g.join() === '0,1');
-  const m67 = 1 << GR.findIndex((g) => g.join() === '6,7');
-  const m34 = 1 << GR.findIndex((g) => g.join() === '3,4');
-  const m5 = 1 << GR.findIndex((g) => g.join() === '5');
-  check(pontos(m01 | m34 | m67, 5) === '0,1,3,4,5,6,7', 'o hábito de encher a coluna (queimar também a barra 3-4): as placas 3 e 4 afundam embaixo das linhas, dois pontos a mais; a Casa não lê');
-  check([0, 1, 2, 3, 4, 5, 6, 7, 8].every((d) => pontos(m01 | m67 | m5, d) !== ALVO.p), 'queimar a pedra do 5 (o ponto sozinho feito de pedra): o dado não tem placa livre que seja de CONTAR (o dado é o último ponto, a regra da s5)');
-  check([0, 1, 2, 3, 4, 5, 6, 7, 8].every((d) => pontos((1 << GR.length) - 1, d) == null), 'queimar tudo: as nove placas com pedra, o dado não afunda nenhuma: nada');
-  // a pista aponta uma palavra, e a lousa confirma a orientação: das 8 posições do desenho (girado, espelhado), só a certa se constrói
-  const iguais = words.filter((w) => glifo(w).p === ALVO.p);
-  check(iguais.length === 1 && iguais[0].id === 'contar', `com esses cinco pontos, uma palavra só: ${iguais.map((w) => w.id).join(', ')}`);
-  const montavel = new Set();
-  for (let m = 0; m < 1 << GR.length; m++) for (let d = 0; d < 9; d++) if (pontos(m, d)) montavel.add(pontos(m, d));
+    pts.add(casaDe(...ponto));
+    return { p: sortN(pts).join(), l: lin.sort().join() };
+  };
+  const PISTA = lePista();
+  check(barras.length === 2 && PISTA.p === ALVO.p && PISTA.l === ALVO.l, `o risco embaixo do polido (lido do desenho: ${barras.length} barras e um ponto), de pé, o alto para a lousa: pontos ${PISTA.p}, linhas ${PISTA.l} = CONTAR`);
+  const mesmo = words.filter((w) => glifo(w).p === PISTA.p && glifo(w).l === PISTA.l);
+  const comMoldura = Object.values(W).filter((w) => w.g && w.g.F && glifo(w).p === PISTA.p && glifo(w).l === PISTA.l);
+  check(mesmo.length === 1 && mesmo[0].id === 'contar', `com esses pontos e essas linhas, uma palavra só: ${mesmo.map((w) => w.id).join(', ')}${comMoldura.length ? ` (com moldura, que placa não faz: ${comMoldura.map((w) => w.id).join(', ')})` : ''}`);
+  // o desenho girado ou espelhado: o que a lousa escreveria em cada posição (a Casa só lê a posição de quem assistia, a do parapeito)
   const SIM = [(c, r) => [c, r], (c, r) => [2 - c, r], (c, r) => [c, 2 - r], (c, r) => [2 - c, 2 - r], (c, r) => [r, c], (c, r) => [2 - r, c], (c, r) => [r, 2 - c], (c, r) => [2 - r, 2 - c]];
   const vira = (f, i) => { const [c, r] = f(i % 3, Math.floor(i / 3)); return c + 3 * r; };
-  const poses = SIM.map((f) => sortN(new Set(ALVO.p.split(',').map(Number).map((i) => vira(f, i)))).join());
-  const deu = [...new Set(poses)].filter((p) => montavel.has(p));
-  check(deu.length === 1 && deu[0] === ALVO.p, `o desenho da pista girado ou espelhado (${new Set(poses).size} posições diferentes; de cabeça para baixo é o mesmo) não se monta com essas cordas: só a certa (quem lê do lado errado não consegue nem afundar os pontos)`);
-  const escreve = words.filter((w) => montavel.has(glifo(w).p));
-  check(escreve.length > 5, `a lousa consegue afundar os pontos de ${escreve.length} palavras do léxico (o giz faz qualquer linha): sem a pista, não se sabe qual`);
-  // as LINHAS (a regra da s13): verbo = pontos E linhas
-  check(!casa(W.contar, '0,1,5,6,7', '') && !casa(W.contar, '5', '0-6,1-7') && !casa(W.contar, '0,1,3,5,6,7', '0-6,1-7'), 'só os pontos (sem o giz), só o giz (sem os pontos, o dado no 5) ou a placa 3 afundada embaixo da linha: nada; o verbo pede os pontos E as linhas');
-  // ── o GIZ: a Casa olha o chão entre as placas, vão por vão (o código de c8.ts, `samples` e `readChalk`) ──
+  const poses = [...new Map(SIM.map((f) => {
+    const p = sortN(ALVO.p.split(',').map((i) => vira(f, +i))).join();
+    const l = ALVO.l.split(',').map((x) => x.split('-').map((i) => vira(f, +i))).map(([a, b]) => ln(a, b)).sort().join();
+    return [`${p}|${l}`, { p, l }];
+  })).values()];
+  const outras = poses.filter((q) => q.p !== ALVO.p || q.l !== ALVO.l);
+  const viramPalavra = outras.filter((q) => words.some((w) => glifo(w).p === q.p && glifo(w).l === q.l));
+  check(poses.length === 4 && viramPalavra.length === 0, `o desenho lido de outro lado (${poses.length} posições diferentes: de ponta-cabeça na mesma direção é o mesmo): nenhuma das outras ${outras.length} é palavra, e a Casa não lê nenhuma (quem copia de pé no pátio, virado para a escada, escreve CONTAR deitado; o alto do risco aponta a lousa)`);
+
+  // ── A FROTAGEM: o giz esfregado no polido mostra o sulco casinha por casinha (o código de `polishedClue`) ──
+  const NC = cN / cCELL;
+  const sulco = new Set();
+  {
+    // (o pincel do jogo, `chalkDot` e `chalkAlong` de src/scene/chalkdraw.ts, copiado aqui à letra: o sulco é exatamente o que `polishedClue` desenha,
+    // com as falhas e o pó solto do giz, que também viram sulco)
+    const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+    const plot = (px, py) => { if (px >= 0 && py >= 0 && px < cN && py < cN) sulco.add(Math.floor(py / cCELL) * NC + Math.floor(px / cCELL)); };
+    const dot = (x, y, size) => {
+      const x0 = Math.round(x - size / 2), y0 = Math.round(y - size / 2);
+      for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) if (hash((x0 + dx) * 7 + 3, (y0 + dy) * 13 + 1) >= 0.14) plot(x0 + dx, y0 + dy);
+      const h2 = hash(x0 * 31, y0 * 17);
+      if (h2 < 0.05) plot(x0 + (h2 < 0.025 ? -2 : size + 1), y0 + (h2 < 0.012 ? size : -1));
+    };
+    const along = (pts, from, to, size) => {
+      let acc = 0;
+      for (let k = 1; k < pts.length; k++) {
+        const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], L = Math.hypot(x1 - x0, y1 - y0);
+        if (acc + L < from) { acc += L; continue; }
+        for (let d = Math.max(from, acc); d <= Math.min(to, acc + L); d += 0.5) { const u = (d - acc) / (L || 1); dot(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, size); }
+        acc += L;
+        if (acc >= to) break;
+      }
+    };
+    barras.forEach((b) => along(b, 0, 40, 2.4));
+    dot(ponto[0], ponto[1], +fn.slice(0, 1600).match(/chalkDot\(plot, [\d.]+, [\d.]+, ([\d.]+)\)/)[1]);
+  }
+  const OLD = JSON.parse(ROOM.match(/const OLD: \[number, number\]\[\] = (\[.*?\]);/)[1]);
+  const velho = OLD.map(([a, b]) => b * NC + a).filter((k) => sulco.has(k)).length;
+  // esfregar: passadas em zigue-zague por cima do polido (o giz do motor põe um pontinho a cada 2 a 4 cm), ~3 cm entre uma passada e outra
+  let sd = 3;
+  const rr = () => ((sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const esfrega = (passadas, larg) => {
+    const vis = new Set(OLD.map(([a, b]) => b * NC + a));
+    for (let k = 0; k < passadas; k++) {
+      const v = (k + 0.5) / passadas;
+      for (let u = 0; u <= 1; u += 0.03 / cS) {
+        const px = Math.floor((u * larg + (1 - larg) / 2 + (rr() - 0.5) * 0.02) * cN), py = Math.floor((v + (rr() - 0.5) * 0.03) * cN);
+        if (px >= 0 && py >= 0 && px < cN && py < cN) vis.add(Math.floor(py / cCELL) * NC + Math.floor(px / cCELL));
+      }
+    }
+    return [...sulco].filter((k) => vis.has(k)).length / sulco.size;
+  };
+  check(velho > 0 && velho / sulco.size < 0.2, `o giz velho de quem desistiu mostra ${velho} de ${sulco.size} casinhas do sulco (a ponta de uma barra): diz que há risco ali, não qual`);
+  const cheio = esfrega(14, 1), meio = esfrega(5, 1);
+  check(cheio === 1, `esfregando o polido em passadas (14, uma a cada ~3 cm), o sulco aparece inteiro (${(cheio * 100).toFixed(0)}%); com 5 passadas, ${(meio * 100).toFixed(0)}%: aparece onde há giz, e o resto pede mais giz`);
+
+  // ── A LOUSA QUE TRAVA: um dado só escreve qualquer conjunto de pontos ──
+  // estado: as placas travadas (máscara) e onde está o dado ('mao' ou a placa i em que descansa). A Casa vê afundada a travada e a que tem o dado.
+  const afund = (m, d) => (d === 'mao' ? m : m | (1 << d));
+  const alcan = new Map([['0|mao', 0]]);
+  const fila = [[0, 'mao']];
+  while (fila.length) {
+    const [m, d] = fila.shift();
+    const g = alcan.get(`${m}|${d}`);
+    const nx = d === 'mao' ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => [m, i]) : [[m ^ (1 << d), 'mao']]; // (recolher: a lingueta inverte)
+    for (const [m2, d2] of nx) if (!alcan.has(`${m2}|${d2}`)) { alcan.set(`${m2}|${d2}`, g + 1); fila.push([m2, d2]); }
+  }
+  const mascaras = new Set([...alcan.keys()].filter((k) => k.endsWith('|mao')).map((k) => +k.split('|')[0]));
+  const ALVOM = ALVO.p.split(',').reduce((a, c) => a | (1 << +c), 0);
+  const passos = Math.min(...[...alcan.entries()].filter(([k]) => afund(+k.split('|')[0], k.split('|')[1] === 'mao' ? 'mao' : +k.split('|')[1]) === ALVOM).map(([, v]) => v));
+  check(mascaras.size === 512, `com a lingueta, um dado só deixa a lousa em qualquer um dos ${mascaras.size} desenhos de pontos (pousar e recolher, placa por placa; pousar de novo numa travada a solta)`);
+  check(passos === 9, `do zero a CONTAR: ${passos} ações (cinco pousos e quatro recolhidas: o último ponto pode ser o dado parado)`);
+  check([0, 1, 2, 3, 4, 5, 6, 7, 8].every((i) => (1 << i) !== ALVOM), 'o hábito da s5 e da s13 (o dado é o último ponto; o resto vem de pedras que caem): aqui não há pedra nem corda, e um ponto só não é CONTAR');
+  // ── as armadilhas ──
+  const le = (pts, lin) => pts === ALVO.p && lin === ALVO.l;
+  check(!le('0,1,3,4,5,6,7', ALVO.l), 'encher as barras de pontos (as placas 3 e 4 afundadas embaixo dos riscos): dois pontos a mais; a Casa não lê');
+  check(!le(ALVO.p, '') && !words.some((w) => glifo(w).p === ALVO.p && !glifo(w).l), 'só os pontos (sem o giz): nada, e não é palavra nenhuma; o verbo pede os pontos E as linhas');
+  check(!le('', ALVO.l), 'só o giz, sem pontos: nada');
+  check(!le(glifo(W.n3).p, '') && !le(glifo(W.n2).p, ''), 'a conta lida como número (três riscos = TRÊS; duas barras = DOIS): nada');
+  check(!le('0,1,2,3,4,5,6,7,8', ALVO.l), '«acender tudo» daqui: as nove placas travadas: nada (a Casa lê o desenho exato, não o mais cheio; o giz em todos os vãos, abaixo)');
+  check(ALVO.p.split(',').length > 1, `sem a lingueta (a placa comum da s1, que sobe quando o dado sai), um dado só faz um ponto, e CONTAR tem ${ALVO.p.split(',').length}: a trava é necessária, e se descobre pousando e recolhendo (a placa fica embaixo, o ferro estala)`);
+  // ── a LONA: coberta, nada responde ──
+  check(GEO.lona.alto > 0.07 && GEO.lona.toque >= 0.4, `coberta, a lona fica ${(GEO.lona.alto * 100).toFixed(1)} cm acima do chão, em cima das molduras (o alto da placa fica a 7 cm): o dado pousado nela não chega à placa, e a mira de posicionar e o giz batem nela`);
+
+  // ── O GIZ que a Casa lê: o chão entre as placas, vão por vão (o código de c8.ts, `samples` e `readChalk`) ──
   const P = GEO.passo, hu = GEO.meia / P, LAT = GEO.giz.lat;
   const RC = (i) => [i % 3, Math.floor(i / 3)];
   const at = (c, r) => [(c - 1) * P, (r - 1) * P];
@@ -297,15 +365,8 @@ console.log('C8 · s11 O Mirante dos Pesos (Fogo + Peso + giz, camada 2; gema do
   };
   const ALVO_G = ALVO.l.split(',').flatMap((l) => unit(...l.split('-').map(Number))).sort().join();
   check(GAPS.length === 20 && ALVO_G === '0-3,1-4,3-6,4-7', `20 vãos (12 retos, 8 diagonais); CONTAR risca 4: ${ALVO_G}`);
-  const le = (dots) => GAPS.filter((g) => g.pts.every(([x, z]) => dots.some((d) => (d[0] - x) ** 2 + (d[1] - z) ** 2 < LAT * LAT))).map((g) => g.key).sort().join();
-  // a folga: para a Casa ler um vão a mais, o risco tem de passar a menos de `lat` de TODOS os pontos dele. Um risco reto perfeito de um meio de
-  // placa ao vizinho (os vãos retos, os de CONTAR) fica a quanto do ponto mais longe de outro vão?
-  const dSeg = ([x, z], [ax, az], [bx, bz]) => { const vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))); return Math.hypot(x - ax - vx * t, z - az - vz * t); };
-  const folgaDe = (gs) => Math.min(...gs.flatMap((g) => GAPS.filter((h) => h !== g).map((h) => Math.max(...h.pts.map((p) => dSeg(p, at(...RC(g.a)), at(...RC(g.b))))))));
-  const fReto = folgaDe(GAPS.filter((g) => !g.diag)), fDiag = folgaDe(GAPS.filter((g) => g.diag));
-  check(fReto - LAT >= 0.5, `um risco reto perfeito, de um meio de placa ao vizinho, fica a ${fReto.toFixed(2)} m de algum ponto de qualquer outro vão: com a tolerância de ${LAT} m, sobram ${(fReto - LAT).toFixed(2)} m de tremida antes de a Casa ler um vão a mais`);
-  console.log(`    (nas diagonais, as duas de um canto se cruzam: um risco diagonal perfeito fica a ${fDiag.toFixed(2)} m do ponto mais longe da outra, folga de ${(fDiag - LAT).toFixed(2)} m; CONTAR não tem diagonal, e quem risca uma já errou)`);
-  // a mão de verdade: riscos tremidos (desvio de até 10 cm, onda de até 6 cm, começo e fim até 10 cm fora do meio da placa), um pontinho a cada 2 cm
+  check(GAPS.map((g) => g.key).sort().join() !== ALVO_G, 'riscar todos os vãos («o giz em tudo»): a Casa lê 20 vãos, não os 4 de CONTAR; nada');
+  const leG = (dots) => GAPS.filter((g) => g.pts.every(([x, z]) => dots.some((d) => (d[0] - x) ** 2 + (d[1] - z) ** 2 < LAT * LAT))).map((g) => g.key).sort().join();
   let seed = 7;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const risco = (A, B, off, amp) => {
@@ -318,125 +379,80 @@ console.log('C8 · s11 O Mirante dos Pesos (Fogo + Peso + giz, camada 2; gema do
     const A = at(...RC(a)), B = at(...RC(b)), j = () => (rnd() - 0.5) * 0.2 * k;
     return risco([A[0] + j(), A[1] + j()], [B[0] + j(), B[1] + j()], (rnd() - 0.5) * 0.2 * k, rnd() * 0.06 * k);
   };
-  let okSol = 0, okIso = 0, nIso = 0, okDia = 0, nDia = 0, okLargo = 0;
+  let okSol = 0, okIso = 0, nIso = 0;
   const N = 1500;
-  for (let i = 0; i < N; i++) if (le([...mao(0, 6), ...mao(1, 7)]) === ALVO_G) okSol++;
-  for (let i = 0; i < N; i++) if (le([...mao(0, 6, 1.4), ...mao(1, 7, 1.4)]) === ALVO_G) okLargo++;
-  for (let i = 0; i < N; i++) for (const g of GAPS) {
-    if (g.diag) { nDia++; if (le(mao(g.a, g.b)) === g.key) okDia++; } else { nIso++; if (le(mao(g.a, g.b)) === g.key) okIso++; }
-  }
-  check(okSol === N, `a solução riscada à mão (dois riscos tremidos, de 0 a 6 e de 1 a 7, até ~26 cm fora da reta): a Casa lê os 4 vãos em ${okSol} de ${N} (com a mão 40% mais torta, ${okLargo})`);
-  check(okIso === nIso, `um risco reto tremido num vão qualquer acende só ele: ${okIso} de ${nIso} (nenhum vão vizinho, nenhuma diagonal por engano)`);
-  console.log(`    (um risco diagonal tremido acende só ele em ${okDia} de ${nDia}${okDia < nDia ? '; o resto acende também a diagonal que cruza: errado do mesmo jeito' : ''})`);
-  check(le(risco(at(0, 0), at(0, 2), LAT + 0.05, 0)) === '', `um risco ${((LAT + 0.05) * 100).toFixed(0)} cm fora da reta das placas não é linha (o risco vai de placa a placa)`);
-  check(le(risco(at(0, 0), at(0, 1), 0, 0.02)) === '0-3' && le(risco(at(0, 0.6), at(0, 1.4), 0, 0)) === '', 'o risco tem de ir de uma placa até a outra: um pedaço no meio do vão não conta');
-  // ── contra o motor: o alcance (PHYS de scene.ts: Fogo 8,5 m/s, +0,12, g 16; a mão 0,26 abaixo do olho; posicionar 3,2 m; giz 4,5 m) ──
-  const FOGO = { speed: 8.5, up: 0.12, g: 16, e: 0.5 }, R = 0.22, EYE = 1.6, PLACE = 3.2, GIZ = 4.5, TETO = 6.95; // (o pátio da lousa: 2,25 m abaixo da galeria, teto a 6,95; planta_cap2.py)
-  check(GEO.pendura - (EYE + 0.15) >= 0.4, `as pedras penduradas ficam ${(GEO.pendura - EYE - 0.15).toFixed(2)} m acima da cabeça: anda-se por baixo delas (e a mira de posicionar, que desce do olho, nunca bate nelas)`);
-  const cordas = GR.map((g) => { const cs = g.map((i) => at(...RC(i))); return { x: cs.reduce((s, c) => s + c[0], 0) / cs.length, z: cs.reduce((s, c) => s + c[1], 0) / cs.length, top: GEO.pendura + GEO.pedra.h + (g.length > 1 ? GEO.barra : 0), g }; });
-  const pico = EYE - 0.26 + (FOGO.speed * (1 + FOGO.up)) ** 2 / (2 * FOGO.g);
-  check(GEO.corda <= TETO - 0.3 && pico < GEO.corda + 0.3, `a corda queima até ${GEO.corda} m acima da lousa, pelo menos (a sala pode prendê-la mais alto, ropeTop; o pátio tem ${TETO} m); do chão da lousa, o dado de Fogo não sobe acima de ${pico.toFixed(2)}`);
-  const PLACAS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const [x, z] = at(...RC(i)); return { x0: x - GEO.meia, x1: x + GEO.meia, y0: 0, y1: 0.07, z0: z - GEO.meia, z1: z + GEO.meia }; });
-  const d2 = (b, x, y, z) => (x - Math.min(b.x1, Math.max(b.x0, x))) ** 2 + (y - Math.min(b.y1, Math.max(b.y0, y))) ** 2 + (z - Math.min(b.z1, Math.max(b.z0, z))) ** 2;
-  const toca = (c, x, y, z) => Math.hypot(x - c.x, z - c.z) < GEO.hit && y > c.top - 0.3 && y < GEO.corda;
-  // um arremesso de Fogo do olho (ex, ez) com a mira na corda k, na altura `ya` (c8.ts `fireAim`: com a mira em qualquer altura da corda, o alvo é
-  // o PÉ dela, logo acima do olhal, e o arremesso vai nele pelo arco baixo do motor, `arcTo`; longe demais para o arco, sai reto na direção do
-  // olhar, com o `up` de sempre; nos dois casos a trava `lock` só deixa a corda mirada queimar): a mão do motor, a ajuda de mira (fireNear: 0,5 m
-  // no PC, 0,75 no celular), passos de 1/120 s, o quique nas placas. Devolve 'arco' (acertou pelo arco: a altura da mira não importa), 'reto'
-  // (acertou no arremesso reto: depende de onde se mira) ou false
-  const voa = (ex, ez, k, ya, assist = 0.5) => {
-    const c = cordas[k], cy = c.top + 0.06;
-    ya = Math.max(c.top + 0.06, Math.min(GEO.corda - 0.1, ya));
-    const dx = c.x - ex, dy = ya - EYE, dz = c.z - ez, L = Math.hypot(dx, dy, dz);
-    const fx = dx / L, fy = dy / L, fz = dz / L, hl = Math.hypot(fx, fz) || 1, rx = -fz / hl, rz = fx / hl;
-    const hx = ex + 0.6 * fx + 0.3 * rx, hy = EYE - 0.26, hz = ez + 0.6 * fz + 0.3 * rz;
-    const X = Math.hypot(c.x - hx, c.z - hz);
-    const v2 = FOGO.speed ** 2, g = FOGO.g, disc = v2 * v2 - g * (g * X * X + 2 * (cy - hy) * v2);
-    let V, como = 'reto';
-    if (X >= 0.05 && disc >= 0) {
-      como = 'arco';
-      const th = Math.atan((v2 - Math.sqrt(disc)) / (g * X)), vh = FOGO.speed * Math.cos(th);
-      V = [((c.x - hx) / X) * vh, FOGO.speed * Math.sin(th), ((c.z - hz) / X) * vh];
-    } else V = [fx * FOGO.speed, fy * FOGO.speed + FOGO.up * FOGO.speed, fz * FOGO.speed];
-    const Pp = [hx, hy, hz];
-    const dt = 1 / 120;
-    for (let i = 0; i < 480; i++) {
-      if (i % 2 === 0) {
-        const q = Math.max(c.top + 0.06, Math.min(GEO.corda - 0.1, Pp[1])); // (fireNear: o ponto da corda na altura do dado)
-        const nx = c.x - Pp[0], ny = q - Pp[1], nz = c.z - Pp[2], nd = Math.hypot(nx, ny, nz);
-        if (nd < assist && nd > 0.02 && nx * V[0] + ny * V[1] + nz * V[2] > 0) {
-          const sp = Math.max(5, Math.hypot(V[0], V[1], V[2])) / nd, kk = 1 - Math.exp(-2 * dt * 14);
-          V[0] += (nx * sp - V[0]) * kk; V[1] += (ny * sp - V[1]) * kk; V[2] += (nz * sp - V[2]) * kk;
-        }
-      }
-      V[1] -= g * dt;
-      Pp[0] += V[0] * dt; Pp[1] += V[1] * dt; Pp[2] += V[2] * dt;
-      if (Pp[1] < R) { Pp[1] = R; if (V[1] < 0) V[1] = -V[1] * FOGO.e; }
-      if (Pp[1] > TETO - R) { Pp[1] = TETO - R; if (V[1] > 0) V[1] = -V[1] * FOGO.e; }
-      if (toca(c, ...Pp)) return como;
-      for (const b of PLACAS) if (d2(b, ...Pp) < R * R) { Pp[1] = Math.max(Pp[1], b.y1 + R); if (V[1] < 0) V[1] = -V[1] * FOGO.e; }
-      if (Pp[1] <= R + 0.01 && Math.hypot(...V) < 0.45) return false;
-    }
-    return false;
-  };
-  // a mira sobe e desce pela corda (do olhal até em cima): o jogador acha a altura que dá
-  const ALT = [];
-  for (let y = 2.7; y <= GEO.corda - 0.1 + 1e-6; y += 0.2) ALT.push(y);
-  const queima = (x, z, k, assist = 0.5) => ALT.some((y) => voa(x, z, k, y, assist));
-  const semPontaria = (x, z, k) => ALT.every((y) => voa(x, z, k, y) === 'arco');
-  // de onde se queima cada corda: uma grade de 25 cm na lousa e 2,5 m em volta (o jogador pode pisar nas placas: gente não afunda placa)
-  const LUG = [];
-  for (let x = -1.5 * P - 2.5; x <= 1.5 * P + 2.5 + 1e-6; x += 0.25) for (let z = -1.5 * P - 2.5; z <= 1.5 * P + 2.5 + 1e-6; z += 0.25) if (!cordas.some((c) => Math.hypot(x - c.x, z - c.z) < 0.3)) LUG.push([x, z]);
-  const t0 = Date.now();
-  const porK = cordas.map((c, k) => LUG.filter(([x, z]) => queima(x, z, k)));
-  const porKcel = cordas.map((c, k) => LUG.filter(([x, z]) => queima(x, z, k, 0.75)).length);
-  const raio = (c, l) => Math.max(...l.map(([x, z]) => Math.hypot(x - c.x, z - c.z)));
-  const perto = (c) => LUG.filter(([x, z]) => Math.hypot(x - c.x, z - c.z) <= 3.0);
-  porK.forEach((l, k) => {
-    const c = cordas[k], pp = perto(c), ok = pp.filter(([x, z]) => semPontaria(x, z, k)).length;
-    const arco = LUG.filter(([x, z]) => semPontaria(x, z, k));
-    check(ok === pp.length, `a corda ${c.g.join('-')}: de todo lugar a até 3 m dela queima pelo arco, com a mira em qualquer altura da corda (${ok} de ${pp.length}; pelo arco até ${raio(c, arco).toFixed(1)} m); mirando mais alto, de ${l.length} lugares (no celular ${porKcel[k]}), até ${raio(c, l).toFixed(1)} m`);
-  });
-  // do lugar natural: a frente da lousa (do lado de quem vem do parapeito), no meio, a 1,2 m da fileira de cá
-  const FR = [0, 1.5 * P + 1.2];
-  const daFrente = cordas.map((c, k) => queima(FR[0], FR[1], k));
-  console.log(`    da frente da lousa, no meio (a 1,2 m das placas de cá): ${cordas.map((c, k) => `${c.g.join('-')} ${daFrente[k] ? 'sim' : 'não'}`).join(', ')}; as de lá pedem uns passos para dentro da lousa (anda-se por baixo das pedras)`);
-  const MEIO = [0, 0.9];
-  const doMeio = cordas.map((c, k) => semPontaria(MEIO[0], MEIO[1], k));
-  check(doMeio.every(Boolean), `de pé no meio da lousa (entre a placa 4 e a 7), o Fogo queima as seis cordas sem dar um passo e sem acertar a altura: ${cordas.map((c, k) => `${c.g.join('-')} ${doMeio[k] ? 'sim' : 'não'}`).join(', ')}`);
-  console.log(`    (${LUG.length * cordas.length * ALT.length * 2} arremessos simulados em ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-  // posicionar o dado de Peso na placa 5 (o meio dela, o dado assentado em cima: 0,07 + R) e riscar as duas colunas
-  const p5 = at(2, 1);
-  const dP = (x, z) => Math.hypot(x - p5[0], z - p5[1], EYE - (0.07 + R));
-  const lugP = LUG.filter(([x, z]) => dP(x, z) <= PLACE);
-  check(dP(p5[0] + GEO.meia + 1.0, p5[1]) <= PLACE && dP(p5[0], p5[1] + P) <= PLACE, `posicionar na placa 5: do lado de fora, a 1 m da borda (${dP(p5[0] + GEO.meia + 1.0, p5[1]).toFixed(2)} m de mira), ou de pé na placa 8 (${dP(p5[0], p5[1] + P).toFixed(2)}); de ${lugP.length} lugares`);
+  for (let i = 0; i < N; i++) if (leG([...mao(0, 6), ...mao(1, 7)]) === ALVO_G) okSol++;
+  for (let i = 0; i < N; i++) for (const g of GAPS) if (!g.diag) { nIso++; if (leG(mao(g.a, g.b)) === g.key) okIso++; }
+  check(okSol === N, `as duas barras riscadas à mão (tremidas, até ~26 cm fora da reta): a Casa lê os 4 vãos em ${okSol} de ${N}`);
+  check(okIso === nIso, `um risco reto tremido num vão acende só ele: ${okIso} de ${nIso}`);
+  check(leG(risco(at(0, 0), at(0, 1), 0, 0.02)) === '0-3' && leG(risco(at(0, 0.6), at(0, 1.4), 0, 0)) === '', 'o risco tem de ir de uma placa até a outra: um pedaço no meio do vão não conta');
+
+  // ── o ALCANCE (PHYS de scene.ts: Fogo 8,5 m/s, +0,12, g 16; a mão 0,26 abaixo do olho; posicionar 3,2 m; giz 4,5 m) ──
+  const EYE = 1.6, PLACE = 3.2, GIZ = 4.5, R = 0.22, FOGO = { speed: 8.5, g: 16 };
+  const LOW = -2.25; // (o pátio: c2mirante.ts LOW)
+  const TARP = ROOM.match(/TARP: \[TX \+ ([\d.]+), ([-\d.]+), ([-\d.]+), ([-\d.]+)\]/).slice(1).map(Number);
+  const TX = -20.5, GX = -10, WZ = 0.2, CX = -16.2, CZ = -3.9;
+  const [tx0, tz0, tx1, tz1] = [TX + TARP[0], TARP[1], TARP[2], TARP[3]];
+  const cell = (i) => [CX + (Math.floor(i / 3) - 1) * P, CZ - ((i % 3) - 1) * P];
+  check([0, 1, 2, 3, 4, 5, 6, 7, 8].every((i) => { const [x, z] = cell(i); return x - GEO.meia > tx0 + 0.3 && x + GEO.meia < tx1 - 0.3 && z - GEO.meia > tz0 + 0.3 && z + GEO.meia < tz1 - 0.3; }) && -19.7 - 1.05 < tx0 + 1.2, `a lona (${(tx1 - tx0).toFixed(1)} × ${(tz1 - tz0).toFixed(1)} m) cobre as nove placas com folga e as rachaduras frias da cabeceira`);
+  // o dado de Fogo arremessado de cima (a passarela, a galeria, o terraço, a escada) cai na lona: o arco do motor (`arcTo`) chega lá?
+  const arco = (hx, hy, hz, x, y, z) => { const X = Math.hypot(x - hx, z - hz), v2 = FOGO.speed ** 2; return v2 * v2 - FOGO.g * (FOGO.g * X * X + 2 * (y - hy) * v2) >= 0; };
+  const deCima = [['a passarela', -15, 0.6], ['o parapeito da galeria', GX + 0.6, CZ], ['o terraço', TX - 0.6, CZ]].map(([n, x, z]) => [n, [[tx0 + 0.3, tz0 + 0.3], [tx1 - 0.3, tz1 - 0.3], [(tx0 + tx1) / 2, (tz0 + tz1) / 2]].some(([px, pz]) => arco(x, EYE - 0.26, z, px, LOW + GEO.lona.alto, pz))]);
+  check(deCima.every(([, ok]) => ok), `a lona se acende de cima, de ${deCima.map(([n]) => n).join(', ')} (e de qualquer lugar do pátio): basta o dado de Fogo cair nela`);
+  // posicionar o dado de Peso numa placa: do lado dela (1 m), de pé no chão do pátio
+  check(Math.hypot(GEO.meia + 1.0, EYE - (0.07 + R)) <= PLACE, 'posicionar numa placa de pé ao lado dela, a 1 m da borda: ao alcance');
   const colunas = GAPS.filter((g) => ALVO_G.split(',').includes(g.key)).flatMap((g) => g.pts);
-  const ENTRE = [-P / 2, 0], LADO = [-1.5 * P - 0.8, 0];
+  const ENTRE = [-P / 2, 0];
   const dG = (sp) => Math.max(...colunas.map(([x, z]) => Math.hypot(x - sp[0], z - sp[1], EYE)));
-  check(dG(ENTRE) <= GIZ - 1, `riscar as duas colunas de um lugar só, de pé entre elas no meio da lousa: o ponto mais longe a ${dG(ENTRE).toFixed(2)} m (o giz risca até ${GIZ}); de fora, à esquerda, a 0,8 m da coluna 0-3-6: ${dG(LADO).toFixed(2)} m`);
-  console.log('    não há relógio: as pedras caídas ficam até o dado de Peso sair de uma placa; o giz fica até o jogador apagar');
-  // ── testar sem pensar ──
+  check(dG(ENTRE) <= GIZ - 1, `riscar as duas linhas de um lugar só, de pé entre elas no meio da lousa: o ponto mais longe a ${dG(ENTRE).toFixed(2)} m (o giz risca até ${GIZ})`);
+  // a pista: de pé na galeria, encostado no parapeito, o polido fica a ~0,7 m do olho; dá para esfregar dali
+  check(Math.hypot(0.45, EYE - 0.92) < 1.0, 'o polido se esfrega de pé, encostado no parapeito (a ~0,8 m do olho)');
+
+  // ── o custo de não pensar ──
   {
-    const T = { queima: 3.0, poe: 2.5, recolhe: 0.6, repoe: GEO.repoe.espera + GEO.pendura / GEO.repoe.sobe };
-    let s2 = 21;
-    const r2 = () => ((s2 = (s2 * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-    let n = 0, t = 0;
-    const K = 4000;
+    const T = { pousa: 2.5, recolhe: 0.8, anda: 1.2, risco: 4.0 };
+    // (a) ao acaso, com o giz certo de graça e a lona já queimada: pousar e recolher em placas ao acaso até a Casa ler (um passeio no cubo de 9)
+    let s3 = 41;
+    const r3 = () => ((s3 = (s3 * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    let nA = 0;
+    const K = 3000;
     for (let i = 0; i < K; i++) {
-      // ao acaso, dando o giz de graça (o certo já riscado): cordas ao acaso e o dado numa placa ao acaso, até dar
-      for (let tent = 1; ; tent++) {
-        let m = 0;
-        for (let k = 0; k < GR.length; k++) if (r2() < 0.5) m |= 1 << k;
-        const d = Math.floor(r2() * 9);
-        const q = GR.filter((_, k) => (m >> k) & 1).length;
-        t += q * T.queima + T.poe;
-        if (pontos(m, d) === ALVO.p) { n += tent; break; }
-        t += T.recolhe + (q ? T.repoe : 0);
+      let m = 0, n = 0;
+      for (;;) {
+        const d = Math.floor(r3() * 9);
+        n++;
+        if (afund(m, d) === ALVOM) break;
+        m ^= 1 << d;
+        if (m === ALVOM) break;
       }
+      nA += n;
     }
-    console.log(`    ao acaso, mesmo com o giz certo de graça: ${(n / K).toFixed(0)} tentativas, ~${(t / K / 3600).toFixed(1)} h (o giz ao acaso: 2^20 desenhos no chão, nunca); quem leu a pista e erra um hábito (a coluna cheia, a pedra do 5): 2 a 3 tentativas; quem pensa: 1, ~1 min`);
-    check(n / K > 100, 'chutar custa muito mais que ler (sem punição: é área livre; só o tempo de queimar, pôr e esperar a Casa repor)');
+    nA /= K;
+    const tA = nA * (T.pousa + T.recolhe + T.anda);
+    // (b) sem a pista, sabendo tudo o mais: testar as palavras sem moldura do capítulo 1 e 2 (as que o jogador conhece), uma por uma
+    const conhecidas = words.filter((w) => (w.cap ?? 9) <= 2);
+    const custo = (w) => glifo(w).p.split(',').filter(Boolean).length * (T.pousa + T.recolhe + T.anda) * 2 + (glifo(w).l ? glifo(w).l.split(',').length : 0) * T.risco + 6;
+    const mediaB = conhecidas.reduce((a, w) => a + custo(w), 0) / conhecidas.length;
+    const tB = ((conhecidas.length + 1) / 2) * mediaB;
+    // (b2) e sem saber de que LADO a Casa lê (sem a pista, nada diz que é de quem olha do parapeito): cada palavra nas posições diferentes dela
+    // (girada e espelhada; as iguais contam uma vez)
+    const posesDe = (w) => new Set(SIM.map((f) => {
+      const g = glifo(w);
+      const p = sortN(g.p.split(',').filter(Boolean).map((i) => vira(f, +i))).join();
+      const l = g.l ? g.l.split(',').map((x) => x.split('-').map((i) => vira(f, +i))).map(([a, b]) => ln(a, b)).sort().join() : '';
+      return `${p}|${l}`;
+    })).size;
+    const tB2 = conhecidas.reduce((a, w) => a + posesDe(w) * custo(w), 0) / 2;
+    // (c) com a pista, sem saber de que lado ela se lê: as 4 posições
+    const tC = 2.5 * custo(W.contar);
+    console.log(`    ao acaso (a lona queimada, o giz certo de graça, pousando e recolhendo em placas ao acaso): ~${nA.toFixed(0)} pousos, ~${(tA / 60).toFixed(0)} min`);
+    console.log(`    sem a pista, testando as ${conhecidas.length} palavras sem moldura que o jogador já viu, uma por uma: ~${(tB / 60).toFixed(0)} min se adivinhar o lado (o do parapeito); sem saber o lado, ~${(tB2 / 60).toFixed(0)} min (e 2^20 desenhos de giz se ele nem souber que é palavra)`);
+    console.log(`    com a pista lida do lado errado, as 4 posições: ~${(tC / 60).toFixed(1)} min; quem leu: 1 tentativa, ~1 min`);
+    check(tA > 20 * 60 && tB > 5 * 60 && tB2 > 20 * 60 && tB > 5 * tC / 2.5, 'chutar custa muito mais que ler (sem punição: é área livre; só o tempo); testar palavra por palavra é trabalho de quem já entendeu tudo menos a pista (a lona, a trava, o giz como linha, que é uma palavra e de que lado); e sem queimar a lona nada responde, nunca');
   }
+  console.log('    o que se precisa NOTAR (nada é apresentado): a lona no chão de um pátio vazio, com nove quadrados em relevo vistos do mirante; os tocos de corda queimada');
+  console.log('    nos olhais da trave (alguém usou fogo aqui); debaixo dela, as rachaduras frias (o sinal das constelações); a placa que fica embaixo quando o dado sai');
+  console.log('    (a lingueta estala); e a capa do parapeito, mais clara e lisa onde as mãos apoiavam, com um nada de giz velho num canto');
 }
 console.log(fail ? '\nFALHOU' : '\nOK: as constelações do capítulo 2 têm um glifo só cada uma e pedem a ferramenta nova.');
 process.exit(fail ? 1 : 0);

@@ -14,7 +14,7 @@
 // PENDE, com a pedra no 4): o 3 acende e não vaza. A lição da s6 do avesso: lá não dava tempo de segurar a que pende depois de acender; aqui dá.
 // (A ARTE é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo, sobre o desenho da s6.)
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, Kit } from '../kit';
+import { buildDoor, buildEntrance, Kit, lambert } from '../kit';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { floorPlane, ST, stoneBox } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
@@ -27,8 +27,11 @@ import { C8_GAPS, unitGaps } from '../c8';
 import { shotGate, stairs, stairsX } from './shell';
 import { traces } from './dress';
 import { PLANTA_ON, planDoors } from '../plan';
-import type { Box, Ctx, Rect, Room } from '../types';
+import { CAL_COLOR } from '../cal';
+import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
+import { diary, diaryStore } from '../../story/diary';
+import { HER_PAGES } from '../../story/herpages';
 
 // ── A SALA (tools/verify_c2_fio_pesado.mjs LÊ este bloco: JSON puro entre `const SALA =` e `// fim da SALA`) ──
 // casas 0..8 linha a linha; a linha 0 é a do FUNDO (a da porta), a coluna 0 a da esquerda de quem olha para lá. `baixa` = a ponta que começa
@@ -45,6 +48,41 @@ const placedBox = (w: number, h: number, d: number, mat: THREE.Material, x: numb
   return m;
 };
 const GRIP = 1.2; // m/s: abaixo disto, o dado em cima de uma calha para (a pedra áspera; ver `clampDie`, a regra da s6)
+
+// ── O SEGREDO DA FOLHA p26 (docs/cap2/puzzles.md §3.5; narrador, 05/12) ─────────────────────────────────────────────────────────────────────
+// Perto da entrada, no canto da vela dela e dos riscos de contagem na parede esquerda (o `traces` de «quem passou»), onde o cenógrafo deixou o
+// chão livre (DESIGN.md §143.7). Uma LAJE QUE PARECE CHÃO (o mesmo desenho do piso, com uma junta fina) é uma placa; só no ESCURO de um erro
+// a CAL a contorna (a regra d'O Escuro e do MENOS do Fogo que Corre, cap. 1: errar de propósito é a ferramenta). O dado de Peso nela: ela afunda,
+// e o nicho FECHADO da parede ao lado (à vista o tempo todo, como o da p21) abre. Gente não afunda placa (puzzles.md 1.4). Fica fora do puzzle:
+// a 4 m da grade, sem frase, sem fogo; a Casa não a lê. Aberto, fica aberto; com a folha no caderno, começa aberto. Longe da borda do Escrivão
+// (que é da s15): a folha de força 1 não fica junto dele (puzzles.md 3.7; HISTORIA.md E3).
+// `x`, `z` = o meio da laje; `half` = meia largura; `junta` = a fresta em volta; `desce` = quanto afunda; o nicho na parede esquerda (x = -X), em
+// `nz`, com o peitoril a `ny`, a boca `nw` × `nh` e `nd` de fundo; `espera` = segundos afundada até o nicho abrir.
+const P26 = { x: -4.3, z: -0.3, half: 0.42, junta: 0.015, desce: 0.06, nz: -0.3, ny: 1.05, nw: 0.46, nh: 0.4, nd: 0.3, espera: 0.5 };
+// a cal do contorno: um traço de mão, falhado e torto, em volta da laje (a cor e o brilho vêm do material, CAL_COLOR, como a cal escrita)
+let calRingT: THREE.CanvasTexture | null = null;
+function calRingTexture() {
+  if (calRingT) return calRingT;
+  const c = document.createElement('canvas');
+  c.width = 48;
+  c.height = 48;
+  const g = c.getContext('2d')!;
+  let s = 2611;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = '#ffffff';
+  for (let side = 0; side < 4; side++)
+    for (let t = 3; t < 45; t++) {
+      if (r() < 0.07) continue; // (a cal falha)
+      const w = Math.round(Math.sin(t * 0.37 + side * 1.9) * 0.9 + (r() - 0.5) * 0.6);
+      const [x, y] = side === 0 ? [t, 4 + w] : side === 1 ? [43 + w, t] : side === 2 ? [t, 43 + w] : [4 + w, t];
+      g.fillRect(x, y, 2, 2);
+    }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  calRingT = t;
+  return t;
+}
 
 // ── A ARTE (cenógrafo, DESIGN.md §143.7): a casa do óleo ──────────────────────────────────────────────────────────────────────────────────
 // A sala onde a Casa escrevia com fogo no chão do Fio, e o óleo dos braseiros de parede descia por canaletas talhadas num cordão de pedra
@@ -277,7 +315,37 @@ export function buildC2FioPesado(ctx: Ctx): Room {
   const NF = SALA.parede[0].n;
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(-X, X, Z0, Z1, 0, M.floor, 2 * ST));
+  // (o chão tem o vão da laje da p26, perto da entrada: quatro pedaços numa malha só, com o UV do mundo, sem emenda; a laje fica no vão)
+  const S26 = P26;
+  const [hx0, hx1, hz0, hz1] = [S26.x - S26.half, S26.x + S26.half, S26.z - S26.half, S26.z + S26.half];
+  {
+    const parts = ([[-X, X, Z0, hz0], [-X, X, hz1, Z1], [-X, hx0, hz0, hz1], [hx1, X, hz0, hz1]] as const).map(([a, b, c, d]) => floorPlane(a, b, c, d, 0, M.floor, 2 * ST).geometry);
+    kit.add(new THREE.Mesh(mergeGeometries(parts)!, M.floor));
+    parts.forEach((g) => g.dispose());
+  }
+  // A LAJE QUE PARECE CHÃO: o mesmo piso (o UV do mundo continua o desenho), uma fresta fina em volta, a saia escura embaixo e a cova (uma caixa
+  // vista por dentro) onde ela afunda. É superfície: o fantasma do posicionar pousa nela como no chão
+  const slabTop = floorPlane(hx0 + S26.junta, hx1 - S26.junta, hz0 + S26.junta, hz1 - S26.junta, 0, M.floor, 2 * ST);
+  kit.add(slabTop);
+  {
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(2 * (S26.half - S26.junta), 0.08, 2 * (S26.half - S26.junta)), lambert(null, 0x2e3230));
+    skirt.position.set(S26.x, -0.041, S26.z);
+    skirt.userData.noCollide = true; // (embaixo do chão)
+    slabTop.add(skirt);
+    const pit = new THREE.Mesh(new THREE.BoxGeometry(2 * S26.half, 0.14, 2 * S26.half), new THREE.MeshBasicMaterial({ color: 0x070808, side: THREE.BackSide }));
+    pit.position.set(S26.x, -0.07, S26.z);
+    pit.userData.noCollide = true;
+    kit.group.add(pit);
+  }
+  // a CAL em volta (só no escuro)
+  const calM = new THREE.MeshBasicMaterial({ map: calRingTexture(), color: CAL_COLOR, transparent: true, opacity: 0, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  const calRing = new THREE.Mesh(new THREE.PlaneGeometry(2 * S26.half + 0.16, 2 * S26.half + 0.16), calM);
+  calRing.rotation.x = -Math.PI / 2;
+  calRing.position.set(S26.x, 0.005, S26.z);
+  calRing.visible = false;
+  calRing.userData.noCollide = true;
+  calRing.userData.noShadow = true;
+  kit.group.add(calRing);
   const ceilM = perMeter(M.ceil);
   ceilM.side = THREE.DoubleSide;
   kit.group.add(ceilingWithHoles(-X, X, Z0, Z1, RV, [], ceilM, 0.5));
@@ -609,6 +677,112 @@ export function buildC2FioPesado(ctx: Ctx): Room {
   seep(kit, X, RH - 0.05, -15.0, -1, 0, 2.0, 0.5);
   wetPatch(kit, 4.3, 0, -16.4, 0.8, 1.1, 21, 0.3);
 
+  // ══ O NICHO DA FOLHA p26 (na parede esquerda, ao lado da laje; o mesmo desenho do nicho da p21: pedra lavrada, a boca fechada por uma laje) ══
+  const interactables: Interactable[] = [];
+  const p26 = (() => {
+    const { nz: NZ, ny: y, nw: w, nh: h, nd: d } = S26;
+    const xi = -X + d; // (a boca do nicho)
+    B.stone(d, 0.14, w + 0.36, M.dressed, -X + d / 2, y - 0.07, NZ); // o peitoril
+    B.stone(d + 0.06, 0.06, w + 0.44, M.dressed, -X + (d + 0.06) / 2, y - 0.17, NZ); // (o dente embaixo)
+    B.stone(d + 0.04, 0.2, w + 0.36, M.dressed, -X + (d + 0.04) / 2, y + h + 0.1, NZ); // a verga
+    for (const s of [-1, 1]) B.stone(d, h, 0.18, M.dressed, -X + d / 2, y + h / 2, NZ + s * (w / 2 + 0.09));
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lambert(null, 0x1a1c1c));
+    back.position.set(-X + 0.01, y + h / 2, NZ);
+    back.rotation.y = Math.PI / 2;
+    kit.group.add(back);
+    boxes.push({ min: V(-X, y - 0.2, NZ - w / 2 - 0.22), max: V(xi + 0.06, y + h + 0.2, NZ + w / 2 + 0.22) });
+    rects.push([-X, NZ - w / 2 - 0.22, xi + 0.06, NZ + w / 2 + 0.22, y + h + 0.2]);
+    let taken = (diaryStore.get().pages ?? []).includes('p26');
+    // a laje que fecha a boca: ao abrir, entra no peitoril (encolhe de cima para baixo, sem passar por baixo dele)
+    const lidG = new THREE.BoxGeometry(0.06, h + 0.02, w + 0.02).translate(0, (h + 0.02) / 2, 0);
+    const lid = new THREE.Mesh(lidG, M.dressed);
+    lid.position.set(xi - 0.04, y - 0.01, NZ);
+    lid.userData.noCollide = true; // (dentro do vão do nicho, que tem a caixa inteira)
+    kit.group.add(lid);
+    const P26P = HER_PAGES.find((pg) => pg.id === 'p26');
+    let leaf: THREE.Mesh | null = null;
+    if (P26P && P26P.body.length > 0) {
+      // a folha encostada no fundo do vão (pálida, como a da p21: amarelada, na luz da tocha, virava um ponto laranja; §128.1)
+      leaf = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.26, 0.19), lambert(null, 0xc9c2ae));
+      leaf.position.set(-X + 0.07, y + 0.135, NZ - 0.04);
+      leaf.rotation.set(-0.04, -0.08, -0.28);
+      leaf.userData.noCollide = true;
+      kit.group.add(leaf);
+      leaf.visible = !taken;
+    }
+    let open = taken;
+    let down = false;
+    let k = 0;
+    let waitT = 0;
+    let lidK = open ? 1 : 0;
+    const setLid = () => {
+      lid.scale.y = Math.max(0.001, 1 - lidK);
+      lid.visible = lidK < 0.999;
+    };
+    setLid();
+    if (leaf)
+      interactables.push({
+        pos: leaf.position.clone(),
+        r: 1.6,
+        label: T('Pegar a folha', 'Take the page', 'Tomar la hoja'),
+        enabled: () => !taken && lidK > 0.9,
+        use: () => {
+          taken = true;
+          leaf!.visible = false;
+          diary.addPage('p26');
+          ctx.sfx('gem');
+        },
+      });
+    const inSlab = (x: number, z: number) => Math.abs(x - S26.x) < S26.half && Math.abs(z - S26.z) < S26.half;
+    const on = () => {
+      const p = ctx.die.pos;
+      return (ctx.die.state === 'rest' || ctx.die.state === 'placing') && Math.abs(p.x - S26.x) < S26.half + 0.05 && Math.abs(p.z - S26.z) < S26.half + 0.05 && p.y < 0.07 + ctx.die.R + 0.15;
+    };
+    return {
+      inSlab,
+      holds: () => on(),
+      floor: () => -S26.desce * k,
+      get open() {
+        return open;
+      },
+      dbg: () => ({ open, taken, down, k: +k.toFixed(2), lid: +lidK.toFixed(2), cal: +calM.opacity.toFixed(2), at: [S26.x, S26.z], leaf: leaf ? leaf.position.toArray() : null }),
+      update(dt: number) {
+        // a laje: só o dado de Peso parado nela a afunda (o de Fogo volta sozinho e não pesa); o dado desce junto
+        const here = on() && ctx.die.state === 'rest';
+        const heavy = here && ctx.die.face === 2;
+        if (heavy !== down) {
+          down = heavy;
+          ctx.sfx(down ? 'plateDown' : 'plateUp');
+        }
+        k += ((down ? 1 : 0) - k) * Math.min(1, dt * 9);
+        slabTop.position.y = -S26.desce * k;
+        if (here) ctx.die.pos.y = -S26.desce * k + ctx.die.R;
+        if (!open && down && k > 0.8) {
+          if (!ctx.paused()) waitT += dt;
+          if (waitT > S26.espera) {
+            open = true;
+            ctx.sfx('secret');
+          }
+        } else waitT = 0;
+        if (open && lidK < 1) {
+          lidK = Math.min(1, lidK + dt / 0.7);
+          setLid();
+        }
+        // a cal: a mesma conta da cal escrita (`cal.ts`): só abaixo de um quarto da luz
+        const light = 1 - 0.92 * ctx.dark();
+        const v = light < 0.25 ? Math.min(1, (0.25 - light) / 0.12) : 0;
+        calM.opacity = v;
+        calRing.visible = v > 0.01;
+      },
+      reset() {
+        down = false;
+        k = 0;
+        waitT = 0;
+        slabTop.position.y = 0;
+      },
+    };
+  })();
+
   B.flush(kit);
   kit.bake();
   kit.group.userData.ownShadows = false;
@@ -698,6 +872,7 @@ export function buildC2FioPesado(ctx: Ctx): Room {
       dieWas[k] = on;
     });
     syncEdges();
+    p26.update(dt);
     // o fogo (parado durante a cena do dado queimando: o relógio começa com o dado já na mão)
     if (holdFire && d.state === 'hand') {
       holdFire = false;
@@ -752,6 +927,8 @@ export function buildC2FioPesado(ctx: Ctx): Room {
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
           } else {
             ctx.sfx('error');
+            // (narrador, 05/12: fica. É a família da s6 «O fogo escreveu outra coisa.» e da s13 «O peso e o giz escreveram outra coisa.»: diz só
+            // que o desenho não é o do modelo; a cópia que pisca mostra o quê. Não diz o tempo, nem a calha, nem o giz que falta)
             ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), T('O fogo e o giz escreveram outra coisa.', 'The fire and the chalk wrote something else.', 'El fuego y la tiza escribieron otra cosa.'), '#cfc6e8');
             failT = SALA.tempo.erro;
           }
@@ -795,14 +972,17 @@ export function buildC2FioPesado(ctx: Ctx): Room {
       // (os testes riscam o giz do jeito do motor: os pontos do chão por onde a linha passa)
       chalkFloor,
       SALA,
+      p26: () => p26.dbg(),
       group: kit.group,
     };
 
   return {
     chapter: 2,
     name: 'O Fio Pesado',
-    // (placeholder do enigmista; o narrador decide: o fogo que desce a parede devagar, sem dizer o que fazer com o tempo)
-    subtitle: T('O fogo da parede não tem pressa.', 'The fire on the wall is in no hurry.', 'El fuego de la pared no tiene prisa.'),
+    // (narrador, 05/12: o que se vê de quem entra, a fuligem preta em cima das canaletas, das prateleiras e dos nove, e mais nada. O placeholder
+    // «O fogo da parede não tem pressa.» entregava o relógio, que é a camada mais funda do puzzle (o enigmista apontou). A fuligem só diz que o
+    // fogo já correu muito ali, e as prateleiras de F e G estão à vista de qualquer jeito. Força 0. docs/cap2/textos.md, «O Fio Pesado»)
+    subtitle: T('Fuligem até o teto.', 'Soot up to the ceiling.', 'Hollín hasta el techo.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -852,8 +1032,10 @@ export function buildC2FioPesado(ctx: Ctx): Room {
     },
     groundY: (x, z) => levelY(x, z),
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
+    interactables,
     dieFloor(x, z) {
       let y = levelY(x, z);
+      if (p26.inSlab(x, z)) y = Math.min(y, p26.floor()); // (a laje da p26 afundada)
       for (const gg of gangs) {
         const t = gg.top(x, z);
         if (t !== null && t > y) y = t;
@@ -897,7 +1079,9 @@ export function buildC2FioPesado(ctx: Ctx): Room {
       return null;
     },
     // o dado de Peso numa calha fica (é ele que a segura); o de Fogo volta sozinho; depois do erro, o de Peso também volta
-    holdsDie:() => !releaseDie && ctx.die.face === 2 && gangs.some((gg) => gg.dieOn()),
+    // (e o de Peso na laje do segredo da p26)
+    holdsDie: () => (!releaseDie && ctx.die.face === 2 && gangs.some((gg) => gg.dieOn())) || (ctx.die.face === 2 && p26.holds()),
+    bonus: () => p26.open,
     exitReached: () => solved && ctx.player.pos.z < Z0 - 1.2,
     update(dt, t) {
       kit.tick(dt, t);
@@ -905,6 +1089,7 @@ export function buildC2FioPesado(ctx: Ctx): Room {
     },
     reset() {
       resetAll();
+      p26.reset();
       solved = false;
       doorK = 0;
       door.setOpen(0);

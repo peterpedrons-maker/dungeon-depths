@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143 (uma por sala), §135 (a cena do giz) | |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143 (uma por sala), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -4873,6 +4873,7 @@ Pedro; a recomendação é só rótulos (`textos.md` §7). **[cenógrafo]** a Ba
 ## 138. A constelação C8 do Mirante dos Pesos, e as três notas do Arquivo Alto (`?cap2=1`; enigmista)
 
 > Escrita junto com a sala 11 do cenógrafo (§137, `rooms/c2mirante.ts`): a regra é daqui, o desenho é de lá, e os dois só se falam pelo gancho.
+> **A C8 desta seção (as pedras nas cordas) saiu do jogo em 05/12: a C8 de hoje é a do §156** (a lona, a capa polida, as placas que travam).
 
 **A C8** (`src/scene/c8.ts`, `makeC8`; a geometria no bloco `C8_GEO`, em JSON puro, que `tools/verify_c2_constelacoes.mjs` LÊ; a solução no
 `PUZZLES.md`, Sala 36). A ficha da s11 (`docs/cap2/puzzles.md` §3.2) com uma mudança: as cordas. A ficha pendurava uma pedra sozinha no 3 e no 4
@@ -5363,7 +5364,7 @@ uma trave sobre o prato do CRIME e cai nele); **[cenógrafo]** o cesto do CRIME 
 | 8 | As Pontes Levadiças | três pontes em contrapeso | Fogo + Peso | de que lado da conta se tira o peso; voltar |
 | 9 | A Gaiola | elevador de contrapeso | Fogo + Peso (+ giz na cena) | tirar o peso certo (o PEQUENO) para o dado vencer; subir de dentro |
 | 10 | O Arquivo Alto | a máquina da s7 | Fogo + Peso + giz | o giz LÊ; a porta não diz quantos; o dado no outro prato |
-| 11 | O Mirante dos Pesos | respiro; C8 | (as três, segredo) | a constelação com giz |
+| 11 | O Mirante dos Pesos | respiro; C8 | (as três, segredo) | a constelação escondida: a lona que queima, a pista que só a frotagem mostra, a placa que trava (§156) |
 | 12 | A Lacuna | balança e frase com casas | Fogo + Peso + giz | o giz ESCREVE um nome; a Casa faz o que a frase diz; o nome não é o peso |
 | 13 | A Lousa de Giz | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto (o centro começa afundado) |
 | 14 | O Móbile | balança pendurada noutra e funil | Fogo + Peso + giz | o número antes da coisa é quantidade; uma viga sente tudo o que pende dela |
@@ -5377,6 +5378,7 @@ uma trave sobre o prato do CRIME e cai nele); **[cenógrafo]** o cesto do CRIME 
   dela manda voltar **depois** da s13: o jogador chega lá sabendo mais do que ela pede. Como segredo (recompensa de notar, não de pensar) é
   aceitável, mas pela regra do Pedro é um passo para trás. **Proposta (para o Pedro decidir; muda um segredo pronto):** a C8 ganha a ideia da s13
   ao contrário (um ponto que a Casa já pôs e que o glifo da constelação não tem), ou passa a valer na 1ª passagem pelo Mirante (camada 1).
+  **Resolvido de outro jeito (05/12, §156):** o Pedro pediu uma C8 com ideia própria e escolheu a opção A; a C8 nova não repete a grade da s13.
 - **A gema `esc` (s15) e a s3.** O segredo é a lição da s3 (pisar na laje, o dado no cesto, subir) sem nada novo. É camada 2 de propósito (notar o
   cesto aberto e lembrar), e está à vista; fica como está. Se o Pedro quiser mais, a laje pode começar IGUAL (o cesto com um GRANDE e um PEQUENO) e
   pedir primeiro uma corda queimada, como a s9.
@@ -5541,7 +5543,7 @@ prova que «montar tudo antes e acender» não escreve ESCREVER com nenhum par d
   erros (chegar tarde, F e G, virar tudo). `tsc`, `npm run build`, todos os verificadores, `verify_i18n`, `verify_colisao` nesta sala e na s15.
 
 ### 143.5 Para os outros
-- **[narrador]** o nome («O Fio Pesado», placeholder: «The Heavy Thread», «El Hilo Pesado»), o subtítulo («O fogo da parede não tem pressa.»,
+- **[narrador]** (feito em 05/12, §143.8) o nome («O Fio Pesado», placeholder: «The Heavy Thread», «El Hilo Pesado»), o subtítulo («O fogo da parede não tem pressa.»,
   placeholder), a legenda do erro («A Casa não aceitou · O fogo e o giz escreveram outra coisa.»). O título dos autos é ESCREVER (o da cena da s15),
   não uma escolha livre. A pergunta q14 (ESPERAR) no corredor depois daqui fica com quem liga as perguntas (`textos.md` §6).
 - **[cenógrafo]** a arte inteira (hoje é o funcional legível sobre o desenho da s6). Em especial: as prateleiras de F e G como coisa da casa do óleo
@@ -5626,6 +5628,49 @@ mira de Fogo, as calhas (`pesoGangorra.ts`, que é da s6 também), a laje do giz
   `c2s16_fogo_na_parede.png`, `c2s16_calha.png`; o passeio (15 s: a entrada, F aceso, o fogo descendo a parede, o dado segurando a 3-4, o 3 acende, a
   porta abre e o contrapeso desce): `docs/videos/c2s16.mp4`.
 - Duas exportações sem mudança de comportamento: `ceilSoot` (a fuligem do teto da s6, `c2gangorras.ts`) e `crackTexture` (`peso.ts`).
+
+### 143.8 O Fio Pesado: os textos e a folha p26 (narrador, 05/12)
+**Os textos** (os placeholders do §143.5 decididos; `docs/cap2/textos.md`, «O Fio Pesado»):
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela; fica) | O Fio Pesado | The Heavy Thread | El Hilo Pesado |
+| legenda (nova) | Fuligem até o teto. | Soot up to the ceiling. | Hollín hasta el techo. |
+| erro (fica) | A Casa não aceitou · O fogo e o giz escreveram outra coisa. | The House did not accept it · The fire and the chalk wrote something else. | La Casa no lo aceptó · El fuego y la tiza escribieron otra cosa. |
+| título dos autos | ESCREVER (`escrever`; o da cena da s15, não muda) | | |
+- **A legenda.** «O fogo da parede não tem pressa.» entregava o relógio, a camada mais funda do puzzle (o enigmista apontou). A nova constata o que
+  se vê de quem entra, a fuligem da arte (§143.7) em cima das canaletas, das prateleiras e dos nove: o fogo já correu muito ali. As prateleiras de F
+  e G estão à vista de qualquer jeito; a legenda não diz que o fogo desce, nem devagar, nem que dá tempo. Força 0.
+- **O nome fica:** ela nomeia pela novidade (o Fio de Fogo com o peso das gangorras), como nas três lousas; "Thread" e "Hilo" como no Fio de Fogo,
+  para o par ler no mapa. ESCREVER não bate: ela viu o fio com peso; os autos, o que se faz nele.
+- **O erro fica:** a família da s6 e da s13; diz só que o desenho não é o do modelo (a cópia que pisca mostra o quê).
+- **Sem pensamento e sem fala do dado.** Nada aqui é momento crítico da história; o fogo que desce a parede é a coisa mais viva da sala e se mostra
+  sozinho. Nem ao achar a p26 (o pensamento de toda folha achada já basta).
+
+**A folha p26** (texto aprovado em 30/11, `textos.md` §1 e §7 item 12; força 1, agora na tabela E3 da `HISTORIA.md`), em `herpages.ts` depois da p25:
+«Digo o meu nome em voz alta quando acordo, para não perder. / Sei que começava com» · «I say my name out loud when I wake, so I won't lose it. /
+I know it started with» · «Digo mi nombre en voz alta al despertar, para no perderlo. / Sé que empezaba con». 7 / 7 / 7 linhas; para no meio,
+como o relato. É o 3º fio do nome do capítulo (p22, p25, p26). Sem erro plantado.
+
+**O segredo (o da ficha 3.5 do enigmista, como projetado; `c2fiopesado.ts`, bloco `P26`, fora do bloco `SALA`):** perto da entrada, no canto da
+vela dela e dos riscos de contagem na parede esquerda (o chão que o cenógrafo deixou livre, §143.7).
+- **À vista o tempo todo:** um nicho de pedra lavrada **fechado** na parede esquerda (z −0,3, peitoril a 1,05 m), ao lado dos riscos dela, o mesmo
+  desenho do nicho da p21.
+- **A laje que parece chão** (0,84 m, no meio em (−4,3; −0,3)): o mesmo piso, com o desenho do chão continuando (o chão ganhou um vão: quatro pedaços
+  numa malha só, UV do mundo, sem emenda), uma junta de 1,5 cm, a saia escura e a cova embaixo. É superfície: o fantasma do posicionar pousa nela.
+- **No escuro de um erro** (o da sala, 2,5 s), a **cal** contorna a laje: um traço de mão falhado e torto, a cor e a conta da cal escrita
+  (`cal.ts`: só abaixo de um quarto da luz). Lê-se do mirante e de perto da entrada; de dentro da grade fica às costas (camada 2: errar de
+  propósito e olhar em volta, a lição d'O Escuro e do MENOS do Fogo que Corre).
+- **O dado de Peso parado nela:** ela afunda 6 cm com o dado junto (`dieFloor` e a posição do dado em repouso, como as placas), e 0,5 s depois o
+  nicho abre (a laje da boca entra no peitoril); «Pegar a folha». Gente não afunda; o dado de Fogo não pesa (sem o aviso «Leve demais», que
+  denunciaria a placa escondida). Aberto, fica aberto (`bonus`); com a folha no caderno, começa aberto. O de Peso fica nela (`holdsDie`).
+- **Fora do puzzle:** a 4 m da grade, sem frase, sem fogo; a Casa não a lê; o bloco `SALA` não mudou e o `verify_c2_fio_pesado` passa igual.
+  Longe da borda do Escrivão (s15).
+- **[enigmista]** o segredo segue a ficha 3.5 dele, sem mudança de regra; falta só a conferência dele (CLAUDE.md: todo puzzle passa por ele).
+
+**Testes (05/12):** `tsc`, `verify_i18n`, `verify_c2_fio_pesado`, `verify_c2_vocabulario`, `npm run verificar -- --tudo`. No navegador (servidor de
+desenvolvimento, `?cap2=1`; PC 1280 × 720 em pt e es, celular deitado 844 × 390 em en), sem erro de página: a cal 0 com luz e 1 no escuro, 0 de novo
+quando a luz volta; o dado de Peso posto na laje pelo posicionar do motor (ela afunda, o dado desce para 0,16, o nicho abre); «Pegar a folha» /
+«Take the page» / «Tomar la hoja»; a p26 entra no caderno (página 30, a folha nova) e cabe nos três idiomas.
 
 ## 144. O congelamento da gema (bug do Pedro, 30/11)
 No celular (Android, o app instalado), ao pegar a 1ª gema, a da Cisterna, o jogo travou e foi preciso fechar e abrir de novo. Medido no navegador
@@ -6158,3 +6203,77 @@ inicial), os mesmos textos nos três idiomas e o mesmo efeito; por cima do cart�
 glifos dele. Setas e Esc navegam, e com os créditos abertos as teclas são deles. Capturas: `docs/videos/ui_antes_hudpausa_cel.png` e
 `ui_depois_hudpausa_cel.png`, `ui_antes_demoend_{pc,cel}.png` e `ui_depois_demoend_{pc,cel}.png`.
 
+
+## 156. A constelação C8 nova: a lona, a capa polida e as placas que travam (opção A do Pedro, 05/12; enigmista)
+O Pedro (30/11): «as constelações são o segredo mais fundo do jogo», cada uma com ideia própria e **difícil de achar** (achar que existe já é
+parte do puzzle). A C8 antiga (§138: pedras em cordas sobre a lousa à vista, a pista em giz no parapeito) era a s13 sem a roda (§142.3). O
+enigmista levou duas ideias em 05/12; o Pedro escolheu a **A**, a que estava pela metade no patch de `docs/pausado/`. Ela voltou portada à mão para
+o motor de hoje, e a antiga saiu do jogo.
+
+**A regra** (`src/scene/c8.ts`, `makeC8`; a geometria em `C8_GEO`; a pista em `polishedClue`, `rooms/c2mirante.ts`; a solução no `PUZZLES.md`,
+Sala 36):
+- **Escondida.** No pátio do Mirante não há máquina: uma **lona velha** (7,1 × 5,7 m) cobre a lousa de placas 3×3 e as rachaduras frias. Do
+  parapeito, nove quadrados se desenham no pano (ele assenta nas molduras; a poeira junta nos vales, para ler de cima e não só com luz rasante); as
+  traves de içar estão vazias, com tocos de corda queimada. **O Fogo queima a lona** (o pano do cap. 1): o dado de Fogo que cai nela a acende, e a
+  queima corre em roda a partir do toque (0,85 m/s, de 6 a 11 s; o relógio dela para nas cenas, `ctx.paused`). Coberta, nada responde (a lona fica
+  9,5 cm acima do chão, por cima do alto das placas). As rachaduras ficam escondidas até a queima passar por cima delas (`Riser.cracks`, novo: o
+  decalque, puxado para a frente, aparecia através do pano).
+- **As placas TRAVAM** (uma lingueta): o dado de Peso pousado afunda a placa; recolhido, ela fica embaixo (o ferro morde: o som `bridgeLock`).
+  Pousado de novo numa travada, ela solta e, recolhida, sobe. Não há pedra nem corda: o dado é a **pena**, escreve todos os pontos um de cada vez,
+  e o último pode ser o próprio dado parado.
+- **O giz** no chão, de placa a placa, é a linha (a regra da s13, o mesmo código: `C8_GAPS`, `unitGaps`).
+- **A pista:** na capa do parapeito, no eixo da lousa, onde quem assistia apoiava as mãos, a pedra está **polida**; o **giz esfregado** nela mostra,
+  escuro no meio do giz, o risco que alguém fez com a unha e as mãos gastaram: duas barras e um ponto (CONTAR), as barras apontando para a lousa.
+  Num canto, um nada de giz velho de quem esfregou antes mostra a ponta de uma barra (3 de 31 casinhas do sulco): diz que há risco, não qual.
+- A Casa lê o tempo todo, com a lona queimada, como quem assistia via (a fileira 0-1-2 é a de lá): certo, o braseiro sobe; aceso, abre o nicho com a
+  gema. Errado, nada (área livre, sem escuro).
+
+**A gema: a nova dá a `c8`, no lugar da antiga.** O capítulo 2 tem 3 gemas (`HISTORIA.md` F0/F2: `c7`, `c8`, `esc`), e nenhuma outra sala pronta
+pode recebê-la; a C8 nova é exatamente o segredo fundo que a regra do Pedro pede. O id, a sala e o nicho são os mesmos: **quem já pegou a gema da
+versão antiga continua com ela** (o caderno guarda pelo id; `makeGemNiche` abre vazio para quem já a tem). `story/gems.ts` só ganhou a descrição
+nova.
+
+**O que mudou do patch para o motor de hoje (§145 a §155):**
+- a lona sai da mira pelo `raycast` dela, não tirando-a de `kit.surfaces`: o motor guarda uma CÓPIA das superfícies das salas ativas
+  (`nearSurfaces`, `engine/world.ts`), e a lona queimada continuava pegando o giz e o fantasma do posicionar até o jogador sair da sala (o giz caía
+  no pano invisível, a 3 a 9 cm do chão, e a Casa não lia a linha);
+- o som da trava era `piece` («um passo certo do puzzle», com a nota de harpa): toda placa trava, certa ou não, e o som mentia; agora é o ferro;
+- as rachaduras escondidas embaixo da lona (acima) e a poeira nos vales do pano;
+- o polido um pouco abaixo do branco (com o Fogo na mão, a luz da câmera o deixava dourado de chapa, a cor da escrita acesa, §138);
+- a lona fica como pano no chão desenhado pelo módulo (malha que assenta nas molduras, a queima pintada na textura), **sem** o `HangCloth` do §151 nem
+  o `makeCloth`: os dois são panos pendurados numa vara; um pano pesado deitado no chão não balança. O HUD quieto (§152), a névoa, o caderno, o kit da
+  interface e os relatórios não pedem nada aqui (não há cena; o erro de qualquer `update` já vai para os relatórios).
+
+**A prova** (`tools/verify_c2_constelacoes.mjs`, parte C8, no `npm run verificar`): o risco embaixo do polido, lido do desenho da sala com o pincel
+do jogo copiado à letra (`chalkDot`/`chalkAlong`), é CONTAR, e com esses pontos e linhas só existe CONTAR; as outras 3 posições do desenho não são
+palavra; esfregando em passadas o sulco aparece inteiro (com 5 passadas, 68%); com a lingueta um dado só faz os 512 desenhos de pontos, e CONTAR
+custa 9 ações; o hábito da s5 e da s13 (o dado é o último ponto) faz um ponto só; encher as barras, só pontos, só giz, as nove placas, o giz em
+todos os vãos, a conta lida como número: nada; o giz tremido lê certo em 1500 de 1500 e nunca acende vão vizinho; o alcance (a lona se acende de
+cima, as placas se posicionam do lado, as linhas se riscam de um lugar).
+
+**O custo de não pensar:** pousando e recolhendo ao acaso, com a lona queimada e o giz certo de graça, ~800 pousos (~1 h); sem a pista, testando uma
+por uma as 21 palavras sem moldura já vistas, ~8 min adivinhando o lado do parapeito e ~22 min sem saber o lado (e só para quem já entendeu a lona, a
+trava, que é uma palavra e que o giz é a linha); com a pista lida do lado errado, ~2,5 min; quem leu, 1 tentativa (~1 min). **Ressalva honesta:**
+os 8 min de quem testa palavra por palavra são o atalho mais curto; não é sorte (pede todo o resto entendido), e a pista é o que dá a palavra.
+
+**A régua e a repetição:** respiro (segredo de camada 2: a frotagem é da s10, o giz como linha da s13), mais pesado que a C7. A grade 3×3 volta (s5,
+s13), mas pede o que nenhuma lousa pedia: **achar** a lousa (embaixo do pano), a placa que **trava** (o dado como pena, não como último ponto), a pista
+que só a **frotagem** mostra num lugar que não é tábua, e o **lado** de quem assistia (não há modelo na parede). Não mexe no respiro: nada trava,
+nada escurece, a lona fica a 1,7 m do pé da escada e longe do caminho (galeria, passarela, terraço).
+
+**Testes (05/12):** `tsc`, `verify_c2_constelacoes`, `verify_c2_vocabulario` (o CONTAR da pista como desenho a copiar na s11), `verify_i18n` e o
+`npm run verificar -- --tudo`. No navegador (servidor próprio, `?cap2=1`; PC 1280 × 720 e celular deitado 844 × 390 com toque), sem erro de página,
+com ações de verdade: o giz esfregado no polido com o pincel do motor (o risco aparece, 3 → 31 casinhas do sulco), a lona acesa com um arremesso de
+Fogo do parapeito e queimada até o fim, o dado de Peso posicionado e recolhido nas placas 0, 1, 5 e 6 (e a 3 travada por engano e solta de novo), as
+linhas 0-6 e 1-7 riscadas com o pincel, o dado parado na 7, a Casa lendo, o braseiro aceso com o dado de Fogo posicionado, o nicho, «Pegar a gema»,
+a gema `c8` no caderno.
+
+**Para os outros:**
+- **[cenógrafo]** a arte da lona (o funcional legível: pano cor de poeira com remendos, o relevo das molduras e a poeira nos vales; a queima pintada
+  com brasa e carvão, dez chamas na frente e uma luz), da capa polida (hoje uma laje fina mais clara; o giz velho num canto) e da lousa embaixo (as
+  placas são as do motor; a lingueta não se vê: um ferrolho ou uma ranhura na borda da placa ajudaria a ler a trava). Os nove tocos de corda são
+  malhas soltas (podem entrar no lote). Conferir de novo, com o Fogo na mão, que o polido não lê como escrita acesa.
+- **[sonoplasta]** a trava usa o `bridgeLock` (o ferro que morde); a queima da lona usa só o `ignite`. Um estalo de lingueta próprio e o crepitar
+  do pano queimando seriam bem-vindos.
+- **[narrador]** nenhum texto novo: a legenda da Casa ao ler («O chão se abriu» · «O peso e o giz escreveram alguma coisa.», §137) continua certa.
+  Nada da história (força 0).

@@ -930,37 +930,49 @@ balança da s7** (pratos por cima, travada pelo ferrolho), com bacias maiores.
   da esquerda (o fim da demonstração). `verify_colisao --sala 35` e `--sala 11` (a Biblioteca, com a porta alta) sem buracos, também resolvidas.
 
 ### Sala 36 (cap. 2, s11) — O Mirante dos Pesos — RESPIRO 2 (área livre, sem trava; o segredo C8, a gema 2 do capítulo)
-A sala é do cenógrafo (`rooms/c2mirante.ts`); a regra da constelação é do enigmista (`src/scene/c8.ts`, `makeC8`, a geometria em `C8_GEO`;
-`tools/verify_c2_constelacoes.mjs`, que lê o `C8_GEO`). Camada 2: a lousa está à vista desde a 1ª passagem, mas a regra do giz como linha vem da
-s13 (A Lousa de Giz); volta-se depois dela.
-- **Constelação C8 (gema `c8`):** no pátio, 2,25 m abaixo da galeria, uma **lousa velha de placas** 3×3 (placas de 0,9 m, passo de 1,8 m), vista
-  inteira por cima do parapeito. Em cima de **cada** placa pende uma coisa só, presa numa trave por corda: as **barras** de ferro 0-1, 3-4 e 6-7
-  (uma pedra em cada ponta) e as **pedras sozinhas** 2, 5 e 8. As regras são as que o capítulo já ensinou: o dado de Fogo queima a corda e o que ela
-  segura cai e afunda a placa (s5); o dado de Peso numa placa **livre** é o último ponto, e é com ele lá que a Casa lê (s5); um **risco de giz no
-  chão**, de uma placa a outra, é a **linha** do glifo (s13). **A pista:** na capa do parapeito, de onde se vê a lousa, os riscos de giz de quem
-  contava: **duas barras e um ponto**, na disposição do glifo (as barras apontam para a lousa; o ponto à direita, na altura do meio): **CONTAR**
-  (pontos 0, 1, 5, 6, 7; linhas 0-6 e 1-7). A fileira 0-1-2 é a de lá, a coluna 0-3-6 a da esquerda de quem olha do parapeito.
-- **Solução:** 1) Descer ao pátio. Com o Fogo, queimar a corda da **barra 0-1** e a da **barra 6-7** (de pé no meio da lousa, as seis cordas se
-  alcançam; anda-se por baixo das pedras). 2) Com o giz, riscar no chão de **0 a 6** e de **1 a 7**, passando por cima das placas 3 e 4 (de pé
-  entre as duas colunas, as duas se riscam sem andar). 3) O dado de Peso na **placa 5**, embaixo da pedra sozinha, que **não** se queima. O
-  braseiro sobe das rachaduras frias, na cabeceira da lousa; acendê-lo com o Fogo (posicionar o dado nele) abre o **nicho** na face do arrimo do
-  terraço, com a gema. A ordem do giz é livre; o dado entra depois das pedras (para queimar, ele tem de estar na mão).
-- **Por que é dedução:** um jeito só entre 640 (as cordas × a placa do dado). Os pontos 0, 1, 6 e 7 só vêm em barras; o 5 tem a pedra dele, mas o
-  dado tem de ser um ponto e o 5 é o único que sobra para ele. Os hábitos fecham: **encher a coluna** (queimar também a barra 3-4) afunda as placas
-  3 e 4 embaixo das linhas, dois pontos a mais; **o ponto feito de pedra** (queimar a pedra do 5) deixa o glifo inteiro no chão, mas o dado não tem
-  placa livre que seja de CONTAR, e nada acontece; **só os pontos** ou **só o giz**: nada (o verbo pede os dois). O desenho da pista lido girado ou
-  espelhado nem se monta com essas cordas (só a posição certa). Sem a pista, a lousa afunda os pontos de 13 palavras do léxico.
-- **O que o mundo responde:** errado, nada (área livre, sem escuro). Quando o dado de Peso sai de uma placa sem a Casa ter lido, ela **puxa as
-  pedras caídas de volta** pelas cordas (~4 s): é o jeito de desfazer. O giz fica até o jogador apagar.
+A sala é do cenógrafo (`rooms/c2mirante.ts`); a regra da constelação é do enigmista (`src/scene/c8.ts`, `makeC8`, a geometria em `C8_GEO`; a pista,
+`polishedClue` na sala; `tools/verify_c2_constelacoes.mjs`, que lê os dois). **A C8 foi refeita em 05/12** (DESIGN.md §156; a 1ª, das pedras nas
+cordas, era a s13 sem a roda): agora é escondida, e achá-la é parte do puzzle. Camada 2: o pátio está à vista desde a 1ª passagem, mas a frotagem
+vem da s10 e o giz como linha da s13; o jogo é de quem volta curioso.
+- **Constelação C8 (gema `c8`, a mesma de antes: quem já a pegou continua com ela).** No pátio, 2,25 m abaixo da galeria, **não há máquina à
+  vista**: uma **lona velha** cobre um retângulo do chão (7,1 × 5,7 m). Do parapeito, nove quadrados se desenham nela (o pano assenta nas molduras e a
+  poeira junta nos vales); em cima, as três traves de içar estão vazias, só com **tocos de corda queimada** nos olhais. Embaixo da lona estão uma
+  **lousa velha de placas** 3×3 (placas de 0,9 m, passo de 1,8 m) e as **rachaduras frias** (o sinal das constelações).
+  - **O Fogo queima a lona** (o pano do cap. 1): o dado de Fogo que cai nela, de cima ou do pátio, a acende, e a queima corre em roda (de 6 a 11 s, conforme onde pegou). Coberta,
+    nada responde: o dado de Peso pousado na lona não chega às placas.
+  - **As placas TRAVAM** (uma lingueta): o dado de Peso pousado afunda a placa; **recolhido, ela fica embaixo** (o ferro estala). Pousado de novo numa
+    placa travada, ela solta e, recolhido, sobe. Não há pedra nem corda: **o dado é a pena** e escreve todos os pontos, um de cada vez.
+  - **O giz no chão**, de uma placa a outra, é a **linha** (a regra da s13).
+  - **A pista:** na capa do parapeito da galeria, no eixo da lousa, onde quem assistia apoiava as mãos, a pedra está **polida** (mais clara e lisa;
+    num canto, um nada de giz velho de quem esfregou antes mostra a ponta de um risco). **Esfregar o giz** no polido (a lição da tábua lisa da s10)
+    mostra, **escuro no meio do giz**, o risco que alguém fez ali com a unha e as mãos gastaram: **duas barras e um ponto**, as barras apontando para
+    a lousa: **CONTAR** (pontos 0, 1, 5, 6, 7; linhas 0-6 e 1-7). A Casa lê como quem assistia: a fileira 0-1-2 é a de lá (oeste), a coluna 0-3-6 a
+    da esquerda de quem olha do parapeito.
+- **Solução:**
+  1. Na galeria, esfregar o giz na capa polida do parapeito, no eixo do pátio: aparece CONTAR (duas barras e um ponto).
+  2. Queimar a lona: o dado de Fogo arremessado nela (do parapeito serve). Esperar a queima acabar.
+  3. Descer ao pátio. Com o Peso, **pousar e recolher** o dado nas placas **0, 1, 5 e 6** (cada uma fica embaixo).
+  4. Com o giz, riscar no chão de **0 a 6** e de **1 a 7**, passando por cima das placas 3 e 4 (que ficam em cima).
+  5. Pousar o dado de Peso na placa **7** (pode ficar lá: o dado parado é o último ponto; ou pousar e recolher também). A Casa lê: o braseiro sobe das
+     rachaduras, na cabeceira da lousa. Acendê-lo com o Fogo (posicionar o dado nele) abre o **nicho** na face do arrimo do terraço: a gema.
+  A ordem dos pontos e do giz é livre. Errou uma placa? Pousar de novo nela e recolher: ela sobe.
+- **Por que é dedução:** a pista é a única fonte da palavra (o desenho, girado ou espelhado, não é palavra nenhuma nas outras 3 posições, e
+  com esses pontos e essas linhas só existe CONTAR). Os hábitos fecham: **o dado como último ponto** (a s5 e a s13) faz um ponto só; **encher as
+  barras de pontos** (afundar também a 3 e a 4) dá dois pontos a mais; **só os pontos** ou **só o giz**: nada; **tudo** (as nove placas, ou o giz em
+  todos os vãos): nada; **a conta lida como número** (TRÊS, DOIS): nada.
+- **O que o mundo responde:** errado, nada (área livre, sem escuro). As placas mostram o que está escrito (travada fica embaixo) e se desfazem
+  pousando de novo. O giz fica até o jogador apagar; o que estava riscado na lona some com ela.
 - **O giz que a Casa lê:** o chão entre duas placas vizinhas, vão por vão (12 retos e 8 diagonais); um risco que passa a menos de 28 cm de cinco
   pontos do vão conta. Riscos tremidos de verdade (até ~26 cm fora da reta) leem certo em 1500 de 1500; um risco num vão nunca acende o vizinho;
-  um risco solto no meio do vão, ou 33 cm fora da reta, não conta.
-- **Custo de chutar:** ao acaso, mesmo com o giz certo de graça, ~650 tentativas (~3 h); o giz ao acaso nunca (2^20 desenhos). Quem leu a pista e
-  cai num hábito: 2 a 3 tentativas. Quem pensa: 1, ~1 min. Sem relógio: as pedras caídas ficam até o dado sair da placa.
-- **Execução:** mirar uma corda em qualquer altura manda o dado de Fogo ao pé dela, logo acima do olhal, pelo arco baixo (de até ~3,2 m de
-  distância, sem precisar acertar a altura); mais longe, mirando mais alto. A trava do arremesso só deixa queimar a corda mirada. Conferida no
-  jogo (30/11) na sala do cenógrafo e numa sala de teste: a solução inteira com arremessos de verdade, o giz riscado com o pincel do motor, o dado
-  posicionado; os dois hábitos não leem e a Casa repõe as pedras ao recolher o dado; o braseiro aceso abre o nicho e a gema vem.
+  um pedaço solto no meio do vão não conta.
+- **Custo de chutar:** com a lona queimada e o giz certo de graça, pousando e recolhendo ao acaso: ~800 pousos (~1 h). Sem a pista, testando uma por
+  uma as 21 palavras sem moldura que o jogador já viu: ~8 min se adivinhar o lado (o do parapeito), ~22 min sem saber o lado (e é preciso ter
+  entendido tudo o mais: a lona, a trava, o giz como linha). Com a pista lida do lado errado: ~2,5 min (as outras posições nem são palavra). Quem
+  leu: 1 tentativa, ~1 min. Sem relógio.
+- **Execução:** a lona se acende de qualquer lugar de cima (passarela, parapeito, terraço) ou do pátio; as placas se posicionam de pé ao lado delas;
+  as duas linhas se riscam de pé no meio da lousa. **Conferida no jogo (05/12, PC 1280 × 720 e celular deitado 844 × 390, sem erro de página):**
+  o giz esfregado de verdade no polido (o risco aparece), a lona queimada com um arremesso de Fogo do parapeito, as placas pousadas e recolhidas (e
+  a 3 travada por engano e solta de novo), as linhas riscadas com o pincel do motor, o dado parado na 7, o braseiro aceso, a gema no caderno.
 
 ### Sala 37 (cap. 2, s12) — A Lacuna — NÍVEL 7 (Fogo + Peso + giz; `tools/verify_c2_lacuna.mjs`; `rooms/c2lacuna.ts`; DESIGN.md §139)
 **A 1ª ordem que o jogador completa: o giz escreve o NOME.** Entra-se no ALTO, numa galeria (+7,3, continuando o terraço do Mirante); do parapeito
@@ -1276,6 +1288,12 @@ Mais dois **braseiros de parede**, em prateleiras de pedra, fora da grade: **F**
   Escrivão escreveu na sala 40.
 - **Palavras:** ACENDER e DOIS (cap. 1); ESCREVER é o modelo a copiar (um desenho), e o título.
 
+- **Segredo: a folha p26** (ficha 3.5 do `docs/cap2/puzzles.md`; DESIGN.md §143.8). Perto da entrada, na parede esquerda, ao lado dos riscos de
+  contagem e da vela, um **nicho fechado**. No chão em frente, uma **laje que parece chão** (só uma junta fina). **Como achar:** errar a sala (de
+  propósito serve) e, no escuro que vem, olhar para a entrada: a **cal** contorna a laje no chão. Com a luz de volta, **pôr o dado de Peso na laje**
+  (posicionar): ela afunda e, meio segundo depois, o nicho abre. «Pegar a folha». Gente não afunda a laje; o dado de Fogo não pesa. Não mexe no
+  puzzle (a Casa não a lê). Aberto, fica aberto.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
@@ -1294,6 +1312,7 @@ Uma pergunta só acontece se o jogador **já viu** o glifo, tem o caderno, está
 
 ## RESERVA — salas fora do jogo por ora (voltam nos capítulos 2 e 3, usam Peso e/ou giz)
 > As soluções abaixo continuam valendo para o código guardado (`vestibulo.ts` v3 e v4, `FIRE_ORDEM`, `room1.ts`, `room2.ts`, `room3.ts`, `room4.ts`, `FIRE_SEGREDO`). Os números das seções são os antigos. Os Quatro e A Ordem saíram quando entraram A Lousa e A Casa Escreve (as ideias delas estão nas novas).
+
 
 ### Os Apelidos (antiga Sala 12) — `apelidos.ts` (ACENDER · GRANDE · ANTES · PEQUENO · CONFIRMADO), substituída por A Balança
 Sala **redonda** (~12 m). Cinco braseiros: o **GRANDE** no **centro**, **sem número** (o pedestal mostra o glifo GRANDE), e os outros quatro em volta, em cruz, de modo que não há começo óbvio de leitura. Vistos da entrada: **UM à esquerda, DOIS ao fundo** (perto da porta), **TRÊS à direita** e **QUATRO à frente, junto da entrada**; o **QUATRO é o menor** braseiro da sala (é o PEQUENO). As frases ficam em **três placas de pedra** na parede curva: à esquerda, do lado da porta, «UM DEPOIS DOIS»; à direita, do lado da porta, «PEQUENO ANTES DOIS»; à esquerda, do lado da entrada, «GRANDE DEPOIS TRÊS»; **sobre a porta**: «ACENDER GRANDE ANTES PEQUENO» (todas confirmadas).
