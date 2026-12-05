@@ -295,6 +295,14 @@
 .hudbtns .badge { position: absolute; right: -5px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; font-size: var(--fs);
   line-height: 15px; color: #1a0e08; background: var(--gold); }
 @media (max-height: 420px) { .hudbtns button { width: 36px; height: 36px; } }
+/* com o kit (DESIGN.md §155): a tecla de pedra pintada, quadrada, com o ícone; nunca menos de 44 px (o dedo), também no celular baixo */
+.hudbtns button.kit { width: max(44px, calc(var(--kp) * 23)); height: max(44px, calc(var(--kp) * 23)); border: 0; box-shadow: none; padding: 0 0 calc(var(--kp) * 3);
+  background-color: transparent; image-rendering: pixelated; }
+.hudbtns button.kit svg { filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.7)); }
+.hudbtns button.kit:active { transform: translateY(var(--kp)); }
+/* o fim da demonstração: a tábua do kit no meio (ou embaixo, por cima do cartão de capítulo) */
+.done .done-b .row-btns { margin-top: calc(var(--kp) * 4); }
+.done .done-b .board-sub { margin-bottom: 0; }
 
 /* acessibilidade: mira só quando há algo a fazer (se o jogador quiser) */
 :root[data-cross='0'] .crosshair:not(.on) { display: none; }
@@ -415,3 +423,7 @@
   .settings.kit > h2.kit-h { display: none; }
   .settings.kit > .tabs { padding-left: calc(var(--kp) * 50); }
 }
+/* por cima do cartão de capítulo: a tábua mais baixa, para não encostar nos glifos do cartão */
+.done.over-card { padding-bottom: 3vh; }
+.done.over-card .done-b { padding-top: calc(var(--kp) * 8); padding-bottom: calc(var(--kp) * 9); }
+.done.over-card .done-b h2.kit-h { font-size: var(--fm); margin-bottom: calc(var(--kp) * 3); }

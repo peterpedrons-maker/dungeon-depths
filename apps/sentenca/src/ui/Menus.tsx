@@ -1052,6 +1052,33 @@ export function LanguagePick({ onPick, snd }: { onPick: (l: Lang) => void; snd: 
   );
 }
 
+// ── O FIM DA DEMONSTRAÇÃO (DESIGN.md §155): a mesma tábua de pedra do kit, com o título, a frase das gemas e duas teclas. `active` = esta tela
+// é a de cima (com os créditos abertos por cima, as setas e o Esc são deles) ──
+export function DemoEnd({ title, text, credits, toTitle, onCredits, onTitle, active, snd }: { title: string; text: string; credits: string; toTitle: string; onCredits: () => void; onTitle: () => void; active: boolean; snd: UiSound }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const board = useBoard('board', 'fim-demo', ref);
+  useMenuKeys(active, ref, null, snd);
+  return (
+    <div ref={board} className="board board-s board-q-b done-b">
+      <Heading name="fim-demo">{title}</Heading>
+      <p className="board-sub">{text}</p>
+      <div className="row-btns">
+        <Plaque onClick={onCredits} snd={snd} k="fim-creditos">
+          {credits}
+        </Plaque>
+        <Plaque onClick={onTitle} snd={snd} k="fim-inicio">
+          {toTitle}
+        </Plaque>
+      </div>
+    </div>
+  );
+}
+
+// ── a tecla de pedra do HUD (o botão da pausa no celular e o do caderno): uma tecla do kit, quadrada, com o ícone ──
+export function useHudKey(name: string) {
+  return useSlab<HTMLButtonElement>('key', `hud-${name}`);
+}
+
 // ── PAUSA ──
 export function PauseMenu({ onResume, onDiary, onResetRoom, onTitle, hasBook, snd }: { onResume: () => void; onDiary: () => void; onResetRoom: () => void; onTitle: () => void; hasBook: boolean; snd: UiSound }) {
   useLang();

@@ -5934,4 +5934,11 @@ O teste de desempenho (`?bench=1`, `Bench.tsx`) usa as mesmas classes sem o kit 
 usei os pontos do dado nem a grade 3 × 3 nos cantos, como a ideia inicial sugeria; o enfeite dos cantos é o rabicho de pena do caderno.
 Capturas: `docs/videos/ui_depois_*.png` (uma para cada `ui_antes_*.png`); vídeo de 18 s (PC com teclado e mouse, celular com toque, a pausa
 dentro do jogo): `docs/videos/ui_kit.mp4`. Retrato no celular continua sendo o aviso de girar (o jogo é deitado).
+*As duas sobras (05/12, aprovado o kit):* **o botão da pausa do HUD no celular** (e o do caderno ao lado) viraram teclas de pedra do kit,
+quadradas, com o ícone (`useHudKey` em `Menus.tsx`); nunca menos de 44 px, também no celular baixo (antes caíam para 36 px); aparecem e somem
+exatamente como antes (as mesmas condições; o §152 não mudou) e ficam longe dos botões do dado, embaixo. **O fim da demonstração** saiu dos botões
+de borda azul e virou uma tábua do kit (`DemoEnd`): o título com o fio talhado, a frase das gemas e as duas teclas (Créditos, Voltar à tela
+inicial), os mesmos textos nos três idiomas e o mesmo efeito; por cima do cartão de capítulo, a tábua fica mais baixa para não encostar nos
+glifos dele. Setas e Esc navegam, e com os créditos abertos as teclas são deles. Capturas: `docs/videos/ui_antes_hudpausa_cel.png` e
+`ui_depois_hudpausa_cel.png`, `ui_antes_demoend_{pc,cel}.png` e `ui_depois_demoend_{pc,cel}.png`.
 
