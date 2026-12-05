@@ -240,7 +240,16 @@ put(R2(115, 'Balança que Fala', 'A Balança que Fala', None, None, None, -9.0, 
 S[116] = {'n': 'O Fio Pesado', 'x0': -5.5, 'x1': 5.5, 'z0': -18.0, 'z1': 2.0, 'door': -18.0, 'ent': 2, 'exit': [0, -18, 0, -1], 'entry': [0, 2, 0, -1], 'y': -8.0, 'h': 4.5}
 FIOPES = Room(116, 'W', 76.0, 8.0)
 put(R2(116, 'O Fio Pesado', 'O Fio Pesado', None, None, None, -8.0, -3.5, -8.0, -8.0, room=FIOPES))
-put(mk(117, 'O Ensaio', 'O Ensaio', (43.0, -21.0, 55.0, 1.0), 'S', 49.0, 'N', 'E', -12.0, 'E', -12.0, -7.5, -8.0, -16.0))
+# (a s17 já existe no jogo: rooms/c2ensaio.ts; DESIGN.md §157. A caixa é a da estimativa, 12 × 22 m (43–55 × -21–1), girada para o NORTE com a
+# origem em (49, -1): entra-se pela parede sul em x 49 (o corredor plano da porta da s16, a -8) e sai-se pela parede LESTE em z -12 (local -11), a
+# do salão de pesos. O chão fica a -12, como a planta; a ENTRADA a -8 (`level_out(116)`): uma galeria a -8 e a escada da parede da esquerda (a
+# oeste), como a s12 a s15. Por isso o teto subiu de -7,5 para -4,5 (nada em cima até a Lacuna, a +2; conferido no `--checar`). A PORTA fica no
+# chão, a -12 (a estimativa dizia -16, o fundo do salão): o corredor do motor é plano, e a s18 entra no salão a -12 e desce os 4 m dentro dele,
+# como as salas da espiral fazem desde a s12 (a aba do mapa não muda: -12 e -16 são do subsolo fundo). A GRADE para o salão fica no canto do fundo
+# à direita (local 6; -18,3: plano 55; -19,3), dentro de um desvio, com o segredo da p27. Sem furo)
+S[117] = {'n': 'O Ensaio', 'x0': -6.0, 'x1': 6.0, 'z0': -20.0, 'z1': 2.0, 'door': -20.0, 'ent': 2, 'exit': [6.0, -11.0, 1, 0], 'entry': [0, 2, 0, -1], 'y': -12.0, 'h': 7.5}
+ENSAIO = Room(117, 'N', 49.0, -1.0, 'R', -11.0, 'F', 0.0)
+put(R2(117, 'O Ensaio', 'O Ensaio', None, None, None, -12.0, -4.5, -8.0, -12.0, room=ENSAIO))
 SALAO = (58.0, -22.0, 78.0, -2.0)
 put(R2(118, 'Balança Grande', 'A Balança Grande (o fundo do salão de pesos)', SALAO, ((58.0, -12.0), (1, 0)), ((78.0, -12.0), (1, 0)), -16.0, 12.0, -16.0, -16.0, tabs=['2', 'T', 'S', 'F'], kind='salao'))
 
@@ -266,7 +275,7 @@ SPECIAL2 = [  # (nome, pontos, altura, meia largura, as salas das pontas)
     ('o patamar da s9 → a porta nova da Biblioteca (térreo; reservada)', [ELEVADOR.P(2.0, -10.5), DOOR_BIB], -1.5, 1.0, ('A Volta à Biblioteca', 'Biblioteca')),
     ('o alto da s9 → a porta alta: o 2º andar da Biblioteca (a passarela do Átrio)', [C2[109].door()[0], (56.0, C2[109].door()[0][1])], 7.3, 1.25, ('A Volta à Biblioteca', 'Biblioteca')),
     ('a Biblioteca, 2º andar → o Arquivo Alto', [DOOR_BIB2, C2[110].entrance()[0]], 7.3, 1.25, ('O Arquivo Alto', 'Biblioteca')),
-    ('o salão: o Ensaio → a Balança Grande (no fundo)', [C2[117].door()[0], (60.0, -12.0)], -16.0, 1.0, ('O Ensaio', 'A Balança Grande')),
+    ('o salão: o Ensaio → a Balança Grande (no fundo)', [C2[117].door()[0], (60.0, -12.0)], -12.0, 1.0, ('O Ensaio', 'A Balança Grande')),  # (a -12, a porta da s17: a s18 desce dentro do salão)
 ]
 ATALHOS2 = [
     ('o elevador da Biblioteca (s9), nos dois sentidos depois de usado', [LIFT, LIFT], 'elevador'),
@@ -277,7 +286,7 @@ VIEWS = [  # o que se vê de onde (as oportunidades de quem desenha as salas): d
     ((74.0, 0.0), (68.0, -14.0), 'Mirante: o salão inteiro, as portas de 12 a 16 e a Balança Grande lá no fundo'),
     ((74.0, -34.0), (70.0, -20.0), 'Lousa de Pedra (s5): por uma grade, o fundo do salão e a Balança Grande (o objetivo, 30 m antes)'),
     ((90.0, -8.0), (79.0, -10.0), 'Balança que Fala (s15): a borda alta do Escrivão, no salão'),
-    ((50.0, -10.0), (59.0, -12.0), 'Ensaio (s17): a grade para a Balança Grande lá embaixo'),
+    ((54.0, -19.3), (68.0, -12.0), 'Ensaio (s17): a grade do desvio (parede leste, a -11) para a Balança Grande lá embaixo'),
 ]
 
 
@@ -490,7 +499,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz'), (MOVEL, 'O Móbile'), (BALFALA, 'A Balança que Fala'), (FIOPES, 'O Fio Pesado')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz'), (MOVEL, 'O Móbile'), (BALFALA, 'A Balança que Fala'), (FIOPES, 'O Fio Pesado'), (ENSAIO, 'O Ensaio')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo

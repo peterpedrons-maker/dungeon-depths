@@ -159,6 +159,13 @@ trechos da parede leste.
   vindo de baixo.
 - **O Mirante** mostra o caminho todo de uma vez, vindo de cima.
 - **A grade da 17**, que as fichas já pedem.
+  **No jogo (05/12, DESIGN.md §157):** a s17 é a caixa da estimativa (12 × 22 m, girada para o norte, origem em (49, -1)); entra-se numa galeria a -8
+  (o corredor plano da porta da s16) e desce-se 4 m dentro dela até o chão (-12), como na espiral desde a s12; o teto subiu de -7,5 para -4,5. A
+  **porta**, na parede leste em z -12 do plano, ficou **no chão, a -12** (a estimativa dizia -16, o fundo do salão): o corredor do motor é plano, e a
+  s18 entra no salão a -12 e desce os 4 m dentro dele (a aba do mapa não muda: as duas alturas são do subsolo fundo; o caminho especial
+  «o Ensaio → a Balança Grande» passou para -12). A **grade** fica no canto do fundo à direita (plano 55; -19,3, a -11 no mundo), num desvio, de
+  frente para a parede oeste do salão, a 3 m dela; a Balança Grande (68, -12) fica a 29° da frente. **[s18]** a parede oeste do salão precisa de
+  um vão em frente à grade para a vista; a s17 já declara a vista ao motor (`views`).
 
 **Atalhos de volta (área livre)**
 - **o elevador da Biblioteca**, nos dois sentidos depois de usado;

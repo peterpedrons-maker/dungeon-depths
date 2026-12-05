@@ -418,6 +418,19 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p27',
+    where: 'O Ensaio (cap. 2, s17; ficha 3.5): no desvio do canto do fundo à direita, antes da grade do salão; a tábua lisa com o soquete frio, esfregada com o giz, mostra «ABRIR PEDRA CONFIRMADO»; acesa com o Fogo, a pedra do nicho ao lado corre; em cima do nicho, talhada, «CONDENADO CRIME ?»',
+    // (força 0, E2: não fala do Escrivão. A medida da linha 2 sem dizê-la: se a pena é igual ao crime, quem não sabe o crime não sabe a pena. "A
+    // pedra pergunta": a tábua «CONDENADO CRIME ?» talhada em cima do nicho, a mesma da Ala das Pedras do cap. 1 (nem a Casa sabe o crime, B11). "It"
+    // para a pedra. Texto do narrador, docs/cap2/textos.md §1, posto no jogo pelo enigmista (05/12) como está lá; o narrador confere. 7 / 8 / 7 linhas)
+    body: CAP2
+      ? [
+          T('Se eu soubesse o que fiz, saberia quanto falta.', "If I knew what I did, I'd know how much is left.", 'Si supiera lo que hice, sabría cuánto falta.'),
+          T('Nem a pedra sabe. Ela também pergunta.', 'Not even the stone knows. It asks too.', 'Ni la piedra lo sabe. También pregunta.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

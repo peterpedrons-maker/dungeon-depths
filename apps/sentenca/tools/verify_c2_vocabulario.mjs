@@ -66,7 +66,11 @@ const CAP2 = [
   // s13: não se exige o sentido), e o título a giz em cima da entrada, o que o Escrivão escreveu na s15 (frase); IGUAL nas bochechas das três
   // calhas IGUAL, que acende quando ela segura sozinha (rótulo e efeito); «ACENDER DOIS» na porta, um soquete aceso a cada ignição (efeito do DOIS)
   { sala: 's16 O Fio Pesado', mostra: [...m('figura', 'escrever'), ...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n2'), ...m('frase', 'acender', 'n2', 'escrever')], exige: ['acender', 'n2'] },
-  { sala: 's17 O Ensaio', mostra: [...m('pergunta', 'esperar'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('frase', 'n1', 'n5', 'boato', 'verdade', 'igual', 'e', 'pequeno', 'grande', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
+  // s17 (2ª rodada, no jogo: rooms/c2ensaio.ts, DESIGN.md §157): a máquina da s15 (os rótulos CRIME e PENA nas pedrinhas, o nome em cada plaqueta; IGUAL
+  // no fiel, MAIS e MENOS nos aventais quando a balança pende); a porta (ACENDER DOIS, os soquetes acendem a cada corda: efeito do DOIS); a moldura
+  // com a lei, as duas confirmadas e os três boatos. O segredo da p27 (opcional): «ABRIR PEDRA CONFIRMADO» na lisa e «CONDENADO CRIME ?» talhado
+  // (frase: não se exige). A pergunta q14 (ESPERAR, opcional) ainda não existe: saiu daqui
+  { sala: 's17 O Ensaio', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos', 'n2'), ...m('frase', 'acender', 'n2', 'pena', 'igual', 'crime', 'conf', 'n1', 'e', 'n3', 'n4', 'pequeno', 'grande', 'boato', 'verdade', 'abrir', 'pedra', 'condenado')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
   // s18: o altar do Eco (o ECO talhado no fundo do nicho acende com a face nova: efeito) e a linha 2 a giz
   { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'eco'), ...m('frase', 'pena', 'igual', 'crime', 'boato', 'n4', 'grande')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
 ];
@@ -91,7 +95,7 @@ passa(FIM_CAP1, false);
 console.log(`(o capítulo 1 lido de verify_vocabulario.mjs: ${CAP1.length} salas)`);
 CAP2.forEach((s) => passa(s, true));
 // as palavras da história do capítulo (HISTORIA.md K2: achado por canal forte antes de ser lida)
-const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 's17 (q14)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu']];
+const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 'a q14 (opcional, ainda não feita)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu']];
 for (const [w, onde, uso] of HIST) {
   const v = vistos.get(w) || [];
   const f = v.find((x) => FORTES.has(x.canal));

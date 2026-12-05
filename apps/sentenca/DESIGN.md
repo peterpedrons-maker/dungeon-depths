@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143 (uma por sala), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143 e §157 (uma por sala), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -6323,3 +6323,79 @@ esfregado, a lona queimando, a lousa com placas travadas, o braseiro subindo, ac
 
 **Para depois (proposta, não feita):** o pátio podia ganhar mais um entulho de pátio de içar (um contrapeso rachado encostado no arrimo, um
 rolo de corda podre) para a lona ser uma coisa entre outras; ficou de fora para não encher o respiro sem pedir.
+
+## 157. A sala 17 do capítulo 2: O Ensaio, supor e conferir (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2ensaio.ts`; a máquina é a da s15, `pesoCestos.ts`, sem nada novo no motor; a ficha s17 em `docs/cap2/puzzles.md`, com
+a nota «No jogo»; nível 9; `tools/verify_c2_cestos.mjs`; a solução no `PUZZLES.md`, Sala 42). Entra depois da s16 na lista do capítulo 2
+(`engine/constants.ts`, atrás de `?cap2=1`); o fim da demonstração passou para a porta desta sala.
+
+### 157.1 A ficha conferida de novo contra o jogo de hoje
+A ficha da 2ª rodada (§142.2) foi feita no mesmo dia da 3ª rodada da s15, e a s15 mudou depois só na arte, no texto e na legenda (§142.6). Conferida
+de novo, ela **fica como estava**: no CRIME «CRIME IGUAL DOIS GRANDE»; confirmadas «UM E DOIS IGUAL UM» e «TRÊS E QUATRO IGUAL UM»; boatos «UM E
+TRÊS IGUAL TRÊS PEQUENO», «TRÊS IGUAL PEQUENO», «DOIS E TRÊS IGUAL PEQUENO»; a lei «UM BOATO IGUAL VERDADE CONFIRMADO». Dentro: UM 3, DOIS vazio,
+TRÊS vazio, QUATRO 3; o CRIME 4. **Queimar UM e QUATRO e o dado no prato do CRIME: 6 = 4 + 2.**
+- **O que o jogador precisa entender de novo** (a escada dos cestos, §142.2): supor e conferir. As confirmadas sozinhas deixam várias contas; com o
+  DOIS vazio, dois boatos dizem a mesma coisa e a lei (um só) derruba os dois; o par certo pesa mais que o crime, e o dado vai no CRIME. O jeito da
+  s15 (o vazio como 2ª ignição, o dado na PENA) não nivela com nenhum dos dois vazios. Nada da s18 aqui (nenhum cesto do lado do CRIME, nenhuma lisa
+  no puzzle).
+- **O verificador agora lê a sala** (o bloco `SALA` de `c2ensaio.ts`, como já lia o da s15) e ganhou: os atalhos de quem lê pela metade (só as
+  confirmadas, ou tudo menos a lei, e pesa com o lado: ~3,1 julgamentos; os boatos e a lei fazem falta na prática); o que a sala talha (a lei com o
+  número antes de BOATO, as confirmadas numa coluna e os boatos na outra, os cestos fora da ordem e nenhum no lugar em que estava na s15); a
+  geometria das duas salas numa função só (o arremesso de Fogo de verdade nas quatro cordas, posicionar nos dois pratos, o que se lê de onde); a
+  grade e o lugar dela na planta; e o segredo da p27.
+- **O custo de não pensar:** ao acaso ~6,5 tentativas de ~21 s; pesando às cegas com o lado ~5,2 (a s15 dá 5,6, a s18 9,2). As 12 combinações são as
+  da s15: o degrau da s17 é o raciocínio, não o tamanho. Quem lê: 1.
+- **Uma armadilha que converte (aceita):** «TRÊS PEQUENO» lido como «o cesto TRÊS e mais um» (o hábito da s12), com a lei usada certo, leva a «UM e
+  QUATRO com o dado na PENA»: a PENA desce (8 contra 4) e o erro mostra que o par pesa mais do que se achava; o dado no CRIME, na 2ª tentativa,
+  resolve. A ideia da sala já foi feita certo; o erro ensinou o resto pelo lado.
+- **Régua:** 9, com a s16 e abaixo da s18 (10). Três camadas como a s15 (a substituição, o vazio, a porta que conta) trocadas por outras três (a lei
+  sobre boatos que dizem o mesmo, a exclusão do TRÊS pelo boato derrubado, o dado no outro prato).
+
+### 157.2 A sala no jogo
+- **A planta** (`planta_cap2.py`, `ENSAIO`): a caixa da estimativa, 12 × 22 m, girada para o norte com a origem em (49, -1). Entra-se numa galeria a
+  -8 (o corredor plano da porta da s16) e desce-se 4 m pela escada da parede da esquerda até o chão (-12); o teto subiu de -7,5 para -4,5 (nada em
+  cima até a Lacuna). A **porta** sai pela parede da direita (a leste, a do salão de pesos), no chão: **a -12, e não a -16** como a estimativa dizia;
+  a s18 entra no salão a -12 e desce os 4 m dentro dele, como as salas da espiral fazem desde a s12 (a aba do mapa não muda; o caminho especial do
+  salão passou para -12). `--checar`: nada se cruza; as imagens da planta foram refeitas.
+- **A balança** no meio (x 0,4; z -11), os rótulos CRIME e PENA, os quatro cestos (TRÊS, UM, QUATRO, DOIS). **A moldura** na parede da esquerda,
+  depois da escada: a lei em cima, as duas confirmadas na coluna da esquerda e os três boatos na da direita, com um filete entre as colunas.
+- **A tábua da porta** («PENA IGUAL CRIME CONFIRMADO», «ACENDER DOIS» e os dois soquetes) fica **no fundo, alta (3,2 e 3,85 m), por cima do eixo**.
+  Na parede da direita, ao lado da porta, ela ficava a 56° de quem põe o dado no prato do CRIME (que é a resposta), fora da tela do PC: o piscar
+  dos soquetes, que é a Casa dizendo «ACENDER DOIS» sem punir, sumia. No fundo, ela fica a 12° e 10° do olhar de quem põe o dado em cada prato, por
+  cima dos cestos e por baixo da trave, e nenhum pilar a tapa (o verificador mede os três). Lê-se de perto, como a da s15 (de 4 m); do lugar de
+  leitura, no PC. Os soquetes acesos ou piscando acendem a pedra em volta (de longe, o ponto vira brilho).
+- **O desvio e a grade:** no canto do fundo à direita, atrás de um muro de 3,6 m, um desvio com a **grade** em arco na parede da direita (de frente
+  para o salão de pesos, 3 m adiante). A sala declara a vista ao motor (`views: A Balança Grande`, §136.1): quando a s18 existir, ela se desenha pela
+  grade. Hoje, atrás das barras, o escuro.
+- **Colisão:** a parede da direita na altura da galeria (as paredes da porta só seguram o jogador até 3,5 m), o peitoril da grade e o suporte do
+  soquete da p27 ganharam obstáculo; `verify_colisao --sala 42` e `--resolvidas`: zero buracos (a s16 também).
+
+### 157.3 O segredo: a folha p27 (ficha 3.5)
+No desvio, antes da grade, na parede do fundo: uma **tábua lisa** (a pedra polida da s10 e da s15: o giz lê) com um **soquete frio** embaixo; ao
+lado, o nicho fechado (o desenho do da p21 e da p26), e em cima dele, talhada, a tábua «CONDENADO CRIME ?» da Ala das Pedras. Esfregada, a lisa
+mostra «ABRIR PEDRA CONFIRMADO»; **com a frase lida**, o Fogo no soquete (arremesso de perto, ou posicionado: ele é encaixe) acende a frase e a pedra
+do nicho corre (a lição da Antecâmara Fria: a moldura mostra a frase, a Casa obedece). **Sem esfregar, a pedra polida não pega** (o som do frio):
+o segredo é ler, não atirar fogo em todo soquete. Fica a 8,5 m da corda mais perto, atrás do muro; não trava nada, não segura o dado, sem furo.
+A folha: o texto do narrador (`textos.md` §1, força 0), posto em `herpages.ts` como está lá. A tocha do desvio é fraca de propósito: a lisa clara sob
+a chama forte puxava para o dourado, que no jogo quer dizer escrita acesa.
+
+### 157.4 Testes
+`tsc`; `verify_c2_cestos` (OK, as três salas e a escada); `verify_c2_vocabulario` (a s17 pedia CINCO, da ficha antiga, e não pedia QUATRO:
+corrigido; a pergunta q14 saiu da lista, porque não existe); `planta_cap2.py --checar`; `verify_colisao --sala 42` e `--resolvidas`;
+`npm run verificar -- --tudo`. No navegador (PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página), com ações de verdade (o Fogo
+arremessado com a mira nas cordas, o dado de Peso posicionado no prato, o giz pelo pincel do motor): o erro (UM e QUATRO com o dado na PENA: a PENA
+desce, MAIS no avental dela, a legenda, o escuro, tudo volta); uma corda só (o dado no prato não pesa, o soquete pisca); a solução (QUATRO e o dado
+no CRIME: o travessão assenta, a porta abre; atravessá-la fecha a demonstração); o segredo inteiro (o Fogo sem esfregar: frio; esfregada e acesa:
+a pedra corre; a folha). Capturas em `docs/videos/c2s17_*.png` (a galeria, a balança, o erro, o «pede», a moldura, a tábua da porta, o desvio, o
+nicho; e três do celular).
+
+**Para os outros:**
+- **[narrador]** o nome («O Ensaio»; en «The Rehearsal», es «El Ensayo»), o subtítulo («Quatro cestos fechados.», placeholder), o título dos autos
+  (a ficha sugeria DE NOVO, que é palavra de final: `HISTORIA.md`; fica sem até ele decidir); conferir a p27 no lugar dela. A legenda do erro é a
+  de sempre. Nenhuma frase nova em glifos: as da ficha e, no segredo, «ABRIR PEDRA CONFIRMADO» e «CONDENADO CRIME ?» (a da Ala das Pedras).
+- **[cenógrafo]** a arte (o que está aqui é o funcional legível, sobre o desenho da s15): uma causa para a luz da tábua do fundo (um lampião, como na
+  s15), a moldura de duas colunas, o desvio e a grade (o escuro atrás das barras, até a s18), a lisa no desvio.
+- **[s18]** a parede oeste do salão precisa de um vão em frente à grade (plano 55; -19,3, a -11) para a vista; a entrada da s18 fica a -12, na
+  parede oeste, em z -12 do plano (a porta da s17), e desce 4 m até o fundo.
+

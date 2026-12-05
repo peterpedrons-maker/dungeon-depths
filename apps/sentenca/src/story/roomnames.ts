@@ -64,6 +64,8 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // "Thread" e "Hilo" como no Fio de Fogo, para o par ler no mapa do caderno. Os autos dizem ESCREVER e não batem: ela viu o fio com peso; os
   // autos, o que se faz nele. Narrador, 05/12)
   'O Fio Pesado': T('O Fio Pesado', 'The Heavy Thread', 'El Hilo Pesado'),
+  // (PLACEHOLDER: o nome da ficha, «o ensaio do fim», como a Memória da Casa foi o do Tribunal. O narrador confirma ou troca. Enigmista, 05/12)
+  'O Ensaio': T('O Ensaio', 'The Rehearsal', 'El Ensayo'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');

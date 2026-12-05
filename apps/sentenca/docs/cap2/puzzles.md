@@ -35,7 +35,7 @@
 | 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
 | 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto VAZIO e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME» (no jogo, `?cap2=1`) | `verify_c2_cestos` |
 | 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede, o giz risca a linha (no jogo, `?cap2=1`) | `verify_c2_fio_pesado` |
-| 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; dois vazios fazem dois boatos dizerem o mesmo; o dado no CRIME | `verify_c2_cestos` |
+| 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; dois vazios fazem dois boatos dizerem o mesmo; o dado no CRIME (no jogo, `?cap2=1`) | `verify_c2_cestos` |
 | 18 | A Balança Grande | Peso + Fogo + giz | 10 | cinco cestos, um deles sobre o prato do CRIME (o que cai lá conta contra); o CRIME com a frase lisa, quatro boatos e a lei DOIS; o altar do Eco; a linha 2 | `verify_c2_cestos` |
 
 A régua, sala a sala: **2, 3, 4**, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10 (era 1, 2, 3, (R), 4, ...). A ordem dos tipos alterna espaço e lógica
@@ -794,6 +794,30 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a folha **p26** (3.5). Sem furo de luz (o segredo pede o escuro inteiro).
 
 ### s17 · O Ensaio · nível 9 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo)
+> **No jogo (enigmista, 05/12; `rooms/c2ensaio.ts`, a máquina `pesoCestos.ts` da s15; DESIGN.md §157; PUZZLES.md, Sala 42).** A ficha da 2ª rodada
+> (abaixo) foi conferida de novo contra a s15 como ela está hoje e **ficou como estava**: as frases, os pesos e a resposta são os mesmos. O que a
+> conferência acrescentou e o que a sala decidiu:
+> - **O verificador agora LÊ a sala** (o bloco `SALA` de `c2ensaio.ts`, como na s15): o que a sala talha é o que se prova. Uma resposta só entre 12
+>   (para todo peso de 0 a 9); toda frase e a lei necessárias para ter certeza; as armadilhas (o jeito da s15, «boato é mentira/verdade», o número
+>   como peso, «TRÊS PEQUENO» lido como nome, «todo cesto tem alguma coisa») não dão a resposta.
+> - **Medido de novo:** ao acaso ~6,5 tentativas (~2,3 min); pesando às cegas com o lado ~5,2; **novo:** quem lê só as confirmadas (o jeito da s15),
+>   ou tudo menos a lei, e pesa: ~3,1 (os boatos e a lei fazem falta na prática, não só na prova). A s17 tem as mesmas 12 combinações da s15: o
+>   degrau é o raciocínio (supor e conferir), não o tamanho; testar à força custa o mesmo que lá, perto de chutar.
+> - **Uma armadilha que converte (registro, aceita):** quem lê «UM E TRÊS IGUAL TRÊS PEQUENO» com o número como nome (o hábito da s12) e usa a lei
+>   certo chega a «UM e QUATRO com o dado na PENA»: a PENA desce (8 contra 4) e o erro mostra que o par pesa mais do que ele achava; o dado no
+>   CRIME, na 2ª tentativa, resolve. Fica: a ideia nova da sala (a lei decidindo entre boatos que dizem o mesmo) ele já fez certo, e o erro ensinou
+>   o resto pelo lado, sem sorte.
+> - **A lei talhada** é «UM BOATO IGUAL VERDADE **CONFIRMADO**» (a marca, como a lei da s7 e da s10).
+> - **A sala:** a caixa da planta (12 × 22 m, girada para o norte); a galeria a -8 e a escada da esquerda até o chão (-12); a balança no meio; a
+>   moldura na parede da esquerda com a lei em cima, **as confirmadas numa coluna e os boatos na outra** (o lugar e a marca dizem a mesma coisa); a
+>   porta na parede da direita, no chão (a planta dizia -16: a porta ficou a -12 e a s18 desce dentro do salão, como as salas da espiral; planta.md);
+>   a **tábua da porta no fundo, alta, por cima do eixo** (na parede da direita ela ficava a 56° de quem põe o dado no prato do CRIME, fora da tela do
+>   PC, e o piscar de «ACENDER DOIS» sumia; o verificador mede agora, dos dois pratos e do lugar de leitura, o ângulo, a linha por cima dos cestos e
+>   embaixo da trave, e os pilares da trave). No canto do fundo à direita, atrás de um muro, o **desvio** com a **grade** para o salão (a vista é
+>   declarada para o motor: quando a s18 existir, ela se desenha pela grade) e o segredo da **p27** (3.5).
+> - **O título dos autos** fica sem: a sugestão DE NOVO é uma das palavras de final (`HISTORIA.md`, nenhum puzzle nem frase empurra um final) e o
+>   narrador decide. O nome «O Ensaio», o subtítulo («Quatro cestos fechados.») e o inglês/espanhol são placeholders **[narrador]**.
+>
 > **2ª rodada (enigmista, 30/11; DESIGN.md §142.2).** A ficha de baixo quebrava com o cesto vazio (duas respostas) e quem lia só as confirmadas
 > acertava na 1ª: era a s15 com mais frases. **A ficha nova** (provada no `verify_c2_cestos`):
 > - **O que se lê.** Porta: «ACENDER DOIS» e «PENA IGUAL CRIME CONFIRMADO». No CRIME: «CRIME IGUAL DOIS GRANDE». Confirmadas: «UM E DOIS IGUAL UM»
@@ -886,7 +910,7 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 | 14 | ~~COLOCAR~~ **MAIS** (narrador, 30/11) | lê (desde a s2) | pôr pedras; COLOCAR repetiria a estela; par com o MENOS da s13 (`textos.md` §3) |
 | 15 | DIZER (narrador, 30/11: fica) | depois (cap. 3; figura nos Banhos Secos) | a balança que fala; bate (`textos.md` §3) |
 | 16 | ESCREVER | lê | é o que o Escrivão escreve, do alto, na s15 |
-| 17 | DE NOVO | depois (cap. 3) | o ensaio; e o Eco que chega na sala seguinte |
+| 17 | ~~DE NOVO~~ (sem título por ora: DE NOVO é palavra de final; o narrador decide, 05/12) | depois (cap. 3) | o ensaio; e o Eco que chega na sala seguinte |
 | 18 | SENTENÇA | lê (cap. 1) | |
 
 ---
@@ -968,7 +992,7 @@ longe da balança e dos braseiros; na s14, longe do móbile). Fora da conta: a s
 | **p23** | s10, a vaga vazia de uma estante | 1 | uma ala do Arquivo escura demais para ver, com um **soquete frio** na ponta da estante (a gramática do cap. 1: soquete frio = acendível, a Casa não anuncia). Aceso, a ala clareia e mostra a única vaga vazia entre as tábuas, com a folha nela. |
 | **p25** | **s13** (no jogo: a galeria da entrada, parede oeste, à esquerda do batente; decidido pelo narrador, `textos.md` §1; PUZZLES.md Sala 38; `verify_c2_lousa_giz.mjs`) | 1 | uma frase talhada pequena, «PEGAR PEDRA ▢ CONFIRMADO», com a casa lisa manchada de um giz velho apagado (o nome que sumiu). Num pedestal, uma pedra pequena sozinha, com UM talhado (nenhuma outra pedra da s13 tem nome), sobre uma plaquinha, e o nicho da folha ao lado. Escrever UM (ou PEQUENO: é a única da frase) e acender: a Casa ergue a pedra, a plaquinha sobe e o nicho abre. |
 | **p26** | s16, perto da entrada | 2 (errar de propósito, O Escuro do cap. 1) | no escuro de uma punição, a **cal** no chão contorna uma laje que parece chão: é uma placa. O dado de Peso nela: ela afunda e um nicho abre na parede ao lado. Longe da borda do Escrivão (3.1), para a folha de força 1 não ficar ao lado dele. |
-| **p27** | s17, num desvio antes da grade que dá para a s18 | 1 a 2 | uma tábua lisa com soquete frio; esfregada com o giz, mostra «ABRIR PEDRA CONFIRMADO» (a lição da Antecâmara Fria: a moldura mostra a frase, a Casa obedece); acesa com o Fogo, a pedra do nicho corre. Ao lado, talhada, a tábua «CONDENADO CRIME ?» (como a da Ala das Pedras): «Nem a pedra sabe. Ela também pergunta.» |
+| **p27** | s17, num desvio antes da grade que dá para a s18 (**no jogo**, 05/12: o desvio do canto do fundo à direita, atrás de um muro; a lisa e o soquete na parede do fundo, o nicho ao lado; `verify_c2_cestos.mjs`; PUZZLES.md Sala 42) | 1 a 2 | uma tábua lisa com soquete frio; esfregada com o giz, mostra «ABRIR PEDRA CONFIRMADO» (a lição da Antecâmara Fria: a moldura mostra a frase, a Casa obedece); acesa com o Fogo, a pedra do nicho corre (**sem esfregar, a pedra polida não pega**: o som do frio; o soquete é encaixe, posiciona-se o dado de Fogo nele). Ao lado, talhada em cima do nicho, a tábua «CONDENADO CRIME ?» (como a da Ala das Pedras): «Nem a pedra sabe. Ela também pergunta.» |
 
 ### 3.6 As respostas às pendências do narrador (`textos.md`)
 1. **O lugar dos segredos e das gemas:** 3.1 e 3.5. Mudanças nas sugestões dele: p19 na s3 (ele sugeriu s2 ou s3); p21 na s7 (ele sugeriu s5 a s8);

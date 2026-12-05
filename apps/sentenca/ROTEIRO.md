@@ -37,7 +37,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
 | s15 | A Balança que Fala (3ª gema, `esc`) | **pronta**: puzzle, textos e arte (05/12: a arte trazida de volta de `docs/pausado/`, DESIGN §142.6; a legenda «Iguais por fora.» e o inglês «The Scale that Speaks» já no jogo) |
 | s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **pronta**: puzzle, arte e textos (05/12: os textos do narrador, DESIGN §143.8: legenda «Fuligem até o teto.», o nome e o erro confirmados, sem pensamento nem fala; a folha **p26** no segredo da laje que a cal contorna no escuro, perto da entrada; antes: puzzle trazido do patch e conferido pelo enigmista, DESIGN §143.6; a arte, §143.7: as canaletas de parede num cordão de pedra com fuligem, o brilho da frente de fogo, as prateleiras do óleo, o contrapeso da porta que desce quando ela abre; resolvida no navegador com arremessos de verdade, PC e celular) |
-| s17 | O Ensaio | por fazer |
+| s17 | O Ensaio (supor e conferir: os cestos da s15 com boatos e a lei; o dado vai no CRIME) | **puzzle no jogo** (05/12, enigmista, DESIGN §157): a ficha conferida de novo e mantida; a sala na planta (porta a -12, a s18 desce dentro do salão); a tábua da porta no fundo, alta, à vista dos dois pratos; o desvio com a grade para o salão (a vista declarada para a s18) e a folha **p27** (a lisa e o soquete frio); resolvida no navegador com ações de verdade, PC e celular. **Falta:** a arte (cenógrafo) e os textos (narrador: nome, subtítulo, título dos autos; DE NOVO é palavra de final) |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
 | — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
 
@@ -54,7 +54,7 @@ s18).
    **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6), o puzzle da s16 (§143.6), a arte dela (§143.7) e a C8 nova (§156) já estão
    no jogo; o patch de `docs/pausado/` acabou (nada mais ficou lá).
    A arte da C8 (s11) está feita (DESIGN §156.1): a lona velha que não lê como peça, a lingueta que salta na placa travada, o polido como um trecho mais liso.
-1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
+1. Terminar o capítulo 2: a arte e os textos da s17, a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
 4. Arrumação do código: feita (§145–146): o `scene.ts` caiu de ~7 mil para ~1.510 linhas; os subsistemas estão em `src/scene/engine/`

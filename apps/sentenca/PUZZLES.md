@@ -1294,6 +1294,56 @@ Mais dois **braseiros de parede**, em prateleiras de pedra, fora da grade: **F**
   (posicionar): ela afunda e, meio segundo depois, o nicho abre. «Pegar a folha». Gente não afunda a laje; o dado de Fogo não pesa. Não mexe no
   puzzle (a Casa não a lê). Aberto, fica aberto.
 
+### Sala 42 (cap. 2, s17) — O Ensaio — NÍVEL 9 (Fogo + Peso + giz; `tools/verify_c2_cestos.mjs`; `rooms/c2ensaio.ts`, o motor `pesoCestos.ts` da sala 40; DESIGN.md §157)
+**A máquina da sala 40, agora com boatos e a lei.** A mesma balança grande, travada até o dado de Peso descansar num prato. No prato da esquerda
+(rótulo **CRIME**), o CRIME fechado, com «**CRIME IGUAL DOIS GRANDE CONFIRMADO**» talhado nele. Sobre o prato da direita (rótulo **PENA**), quatro
+cestos fechados, iguais por fora, com o nome talhado; da esquerda para a direita: TRÊS, UM, QUATRO, DOIS (nenhum no lugar em que estava na sala 40).
+Queimada a corda, o cesto cai dentro do prato da PENA. O ferro não pesa; um cesto pode estar vazio.
+- **Na moldura da parede da esquerda** (depois da escada): em cima, a lei «**UM BOATO IGUAL VERDADE CONFIRMADO**» (um boato só é verdade). Na
+  coluna da esquerda, as CONFIRMADAS: «**UM E DOIS IGUAL UM**» e «**TRÊS E QUATRO IGUAL UM**». Na da direita, os BOATOS: «**UM E TRÊS IGUAL TRÊS
+  PEQUENO**», «**TRÊS IGUAL PEQUENO**» e «**DOIS E TRÊS IGUAL PEQUENO**».
+- **A porta** fica na parede da direita (a do salão de pesos); a tábua dela fica no fundo, alta, por cima do eixo da balança: «**PENA IGUAL CRIME
+  CONFIRMADO**» e «**ACENDER DOIS**» com dois soquetes (duas cordas, e só; com uma, o dado no prato não pesa e o soquete que falta pisca).
+- Certo: o travessão assenta, o IGUAL acende, a frase da porta acende, a porta abre. Errado: o travessão **pende** (MAIS no prato que desce, MENOS
+  no que sobe), a legenda, e só então o escuro (2,5 s), que devolve os cestos às cordas e o dado à mão.
+
+**Solução:**
+1. Com o Fogo, queimar a corda do cesto **UM** e a do cesto **QUATRO** (caem no prato da PENA).
+2. Trocar para o Peso e pôr o dado no prato do **CRIME**: 3 + 3 = 4 + 2. O travessão assenta e a porta abre.
+
+- **A dedução (o verificador prova que é a única de 12, para qualquer peso de 0, vazio, a 9, e que cada frase e a lei são necessárias para ter certeza):**
+  - «UM E DOIS IGUAL UM»: o **DOIS está vazio** (a sala 40 ensinou que pode);
+  - com o DOIS vazio, «TRÊS IGUAL PEQUENO» e «DOIS E TRÊS IGUAL PEQUENO» **dizem a mesma coisa**: são os dois verdadeiros ou os dois falsos. A lei
+    (um boato só) derruba os dois: o TRÊS **não** pesa um pequeno, e o verdadeiro é «UM E TRÊS IGUAL TRÊS PEQUENO» (UM + TRÊS = 3);
+  - «TRÊS E QUATRO IGUAL UM»: o UM pesa pelo menos o TRÊS. Somando 3, o TRÊS é vazio ou um pequeno, e o pequeno a lei já derrubou: o **TRÊS está
+    vazio**, UM = 3 e QUATRO = 3. O CRIME pesa DOIS GRANDE = 4;
+  - duas cordas: nenhum par pesa 2 (o que fecharia com o dado na PENA); UM e QUATRO pesam 6, **mais que o crime**: o dado vai no outro prato.
+- **A ideia nova desta sala** (o que a sala 40 não pedia): **supor e conferir**. As confirmadas sozinhas deixam várias contas; cada boato é uma
+  hipótese e a lei decide; o vazio faz dois boatos dizerem o mesmo; e o par certo pesa mais que o crime (o dado vai no CRIME).
+- **As armadilhas fecham:**
+  - **o jeito da sala 40** (o cesto vazio como a 2ª ignição, o dado na PENA): não nivela com nenhum dos dois vazios;
+  - **«boato é mentira»**: nenhuma conta fecha; **«boato é verdade»**: dá «UM e DOIS» ou «TRÊS e QUATRO» com o dado na PENA, e a PENA desce;
+  - **o número como peso** (QUATRO pesaria 4): «DOIS e QUATRO» com o dado no CRIME, e a PENA sobe;
+  - **«TRÊS PEQUENO» lido como «o cesto TRÊS e mais um»**: dá «UM e QUATRO com o dado na PENA», e a PENA desce (8 contra 4): quem pensou a lei
+    certo e errou só o tamanho vê, no erro, que o par pesa mais do que achava e que o dado está do lado errado;
+  - **«todo cesto fechado tem alguma coisa»**: as frases não fecham.
+- **Custo de chutar:** 12 combinações, ~6,5 tentativas de ~21 s (~2,3 min, cada uma com o escuro). Quem não lê nada e usa o lado que a balança
+  pende: ~5,2 julgamentos (~1,8 min), perto de chutar. Quem lê só as confirmadas, ou tudo menos a lei, e pesa: ~3,1. Quem lê: 1.
+- **Alcance:** cada corda queima de 96% a 100% dos lugares na frente da balança, a até 3,5 m (1586 arremessos simulados); a mira de um cesto nunca
+  pega o vizinho; o dado se posiciona nos dois pratos de 1,6 m. Pondo o dado em qualquer prato, os soquetes da porta ficam a 12° e 10° do olhar
+  (o piscar se vê), por cima dos cestos e por baixo da trave; nenhum pilar da trave os tapa.
+- **A sala:** entra-se no alto (a galeria a -8 no mundo, o corredor plano da porta da sala 41) e desce-se 4 m pela escada da parede da esquerda; a
+  porta, na parede da direita, no chão. No canto do fundo à direita, atrás de um muro, um **desvio** com a **grade** de onde, quando a sala 43
+  existir, se verá a Balança Grande lá embaixo.
+- **Palavras:** CRIME (sala 35), PENA (sala 36), IGUAL, E, GRANDE, PEQUENO e os números, ACENDER, CONFIRMADO, BOATO e VERDADE (cap. 1, salas 32 e
+  35).
+
+- **Segredo: a folha p27** (ficha 3.5 do `docs/cap2/puzzles.md`; DESIGN.md §157). No desvio, antes da grade, na parede do fundo: uma **tábua lisa**
+  (a pedra polida das salas 35 e 40) com um **soquete frio** embaixo; ao lado, um nicho fechado, e em cima dele, talhada, a tábua «CONDENADO CRIME ?»
+  (a da Ala das Pedras). **Como achar:** esfregar o giz na lisa: aparece «**ABRIR PEDRA CONFIRMADO**». Com a frase lida, **acender o soquete com
+  o Fogo** (arremesso de perto ou posicionado: ele é encaixe): a frase acende e a pedra do nicho corre. «Pegar a folha». Sem esfregar, a pedra polida
+  não pega (o som do frio). Não mexe no puzzle; aberto, fica aberto.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

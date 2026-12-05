@@ -36,7 +36,7 @@ gemas) é o `enigmista` **[enigmista]**.
 | p24 | s11, respiro 2, o mirante sobre o salão de pesos | **caminho** | 0 | 9 / 10 / 9 |
 | p25 | **s13**, A Lousa de Giz: um segredo de giz (decidido 30/11, abaixo) | segredo | 0 (desorienta) | 8 / 8 / 9 |
 | p26 | **s16**, O Fio Pesado: perto da entrada (no jogo, 05/12) | segredo | **1** | 7 / 7 / 7 |
-| p27 | s17, perto do altar | segredo | 0 | 7 / 8 / 7 |
+| p27 | **s17**, O Ensaio: no desvio antes da grade (no jogo, 05/12) | segredo | 0 | 7 / 8 / 7 |
 
 ### No formato de `herpages.ts`
 
@@ -147,7 +147,7 @@ gemas) é o `enigmista` **[enigmista]**.
   },
   {
     id: 'p27',
-    where: 'cap. 2, s17: um segredo perto do caminho do altar',
+    where: 'cap. 2, s17: um segredo perto do caminho do altar', // (NO JOGO, 05/12, em herpages.ts: no desvio do canto do fundo da s17, antes da grade do salão; o segredo da ficha 3.5, texto como está aqui; DESIGN §157.3. O narrador confere)
     // (a medida da linha 2, sem dizê-la: se a pena é igual ao crime, quem não sabe o crime não sabe a pena. "A pedra pergunta": a tábua
     // «CONDENADO CRIME ?» da Ala das Pedras, cap. 1 (nem a Casa sabe o crime, B11). "It" para a pedra)
     body: [

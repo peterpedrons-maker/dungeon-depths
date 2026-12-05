@@ -55,9 +55,9 @@ const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: numb
   m.position.set(x, y, z);
   return m;
 };
-// a pedra POLIDA da tábua lisa: clara, grão fino, sem junta (a do Arquivo Alto, §136.1, em versão simples)
+// a pedra POLIDA da tábua lisa: clara, grão fino, sem junta (a do Arquivo Alto, §136.1, em versão simples; a s17 usa a mesma no segredo da p27)
 let lisaM: THREE.MeshLambertMaterial | null = null;
-function lisaMat() {
+export function lisaMat() {
   if (lisaM) return lisaM;
   const N = 32;
   const c = document.createElement('canvas');
