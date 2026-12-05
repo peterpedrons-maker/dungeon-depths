@@ -91,6 +91,12 @@ Sempre que criar ou alterar um puzzle: **explique ao usuário como resolvê-lo**
 registre a solução em `apps/sentenca/PUZZLES.md`. E passe o puzzle pelo subagente **`enigmista`** (projetar e conferir), com o
 verificador dele em `tools/verify_*.mjs`.
 
+**Dificuldade (pedido do Pedro, 05/12): os puzzles têm de ser DIFÍCEIS DE VERDADE e não óbvios.** Num jogo de puzzle a dificuldade é a maior
+parte: o jogador tem de parar e pensar O QUE tem de fazer com as mecânicas (como no The Witness), não só fazer a conta do que a parede diz. Cada
+sala precisa de uma ideia nova (uma suposição a largar, um uso novo de uma mecânica, mecânicas que mudam uma à outra), sem repetir o mesmo tipo
+de puzzle, com a informação nem sempre toda à vista na mesma parede e com testar à força caro. A régua: `apps/sentenca/docs/DIFICULDADE.md`
+(em escrita pelo `enigmista`).
+
 ## Convenção para textos (sentenca): TRÊS IDIOMAS
 
 Pedido do Pedro: **tudo que entra no jogo existe em português, inglês e espanhol** (`DESIGN.md` §98). Todo texto que o jogador lê
