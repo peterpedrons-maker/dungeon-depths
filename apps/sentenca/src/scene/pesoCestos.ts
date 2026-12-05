@@ -17,6 +17,7 @@
 // A sala põe as paredes, as frases, a porta e os soquetes; este módulo faz a balança, os cestos, as cordas, o Fogo e o julgamento.
 // (A ARTE fina é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo.)
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Kit } from './kit';
 import { type Batch, type PesoMats } from './peso';
 import { makeMovel, type Movel } from './pesoMovel';
@@ -98,6 +99,28 @@ const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: numb
   return m;
 };
 const insW = (ws: string[], size: number) => ws.length * 124 * (size / 96) + (ws.length - 1) * size * 0.55;
+// (a arte, DESIGN.md §142.6) A PEDRA DAS PLAQUETAS e da laje da frase do CRIME: lisa, de grão fino, SEM JUNTA (numa peça de 25 cm a junta da
+// cantaria cruzava a plaqueta e lia como um traço do glifo) e mais escura que a pedra lavrada, para a cal do nome saltar de longe
+let plaqueM: THREE.MeshLambertMaterial | null = null;
+function plaqueMat() {
+  if (plaqueM) return plaqueM;
+  const N = 16;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  let s = 7717;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const v = r();
+      g.fillStyle = v < 0.08 ? '#3c4440' : v < 0.75 ? '#4a534e' : v < 0.95 ? '#525b56' : '#5c6660';
+      g.fillRect(x, y, 1, 1);
+    }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return (plaqueM = new THREE.MeshLambertMaterial({ map: t }));
+}
 
 export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosOpts): Cestos {
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -152,9 +175,13 @@ export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosO
     const lw = Math.max(...CR.frase.map((l) => insW(l, CR.size))) + 0.16;
     const lh = CR.frase.length * CR.size * 1.55 + 0.08;
     const fz = CR.dz + CR.d / 2 + 0.012;
-    const slab = placed(new THREE.BoxGeometry(Math.min(lw, CR.w + 0.02), lh, 0.025), M.dressed, 0, CR.h * 0.52, fz);
+    const slab = placed(new THREE.BoxGeometry(Math.min(lw, CR.w + 0.02), lh, 0.025), plaqueMat(), 0, CR.h * 0.52, fz);
     slab.userData.noCollide = true; // (na frente do cesto, dentro da caixa dele)
     crimeP.g.add(slab);
+    // (a arte) a laje presa ao cesto por duas talas de ferro, em cima e embaixo: a frase é do cesto, não está encostada nele
+    const tala = new THREE.Mesh(mergeGeometries([-1, 1].map((sy) => new THREE.BoxGeometry(Math.min(lw, CR.w + 0.02) + 0.04, 0.03, 0.03).toNonIndexed().translate(0, CR.h * 0.52 + sy * (lh / 2 + 0.005), fz + 0.004)))!, M.iron);
+    tala.userData.noCollide = true;
+    crimeP.g.add(tala);
     crimeP.g.updateMatrixWorld(true);
     CR.frase.forEach((ws, i) => {
       const wy = o.panY + CR.h * 0.52 + lh / 2 - 0.04 - (i + 0.5) * CR.size * 1.55;
@@ -182,6 +209,7 @@ export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosO
     for (const x of [tx0, tx1]) {
       B.stone(0.34, TY, 0.34, M.dressed, x, TY / 2, tz);
       B.stone(0.46, 0.14, 0.46, M.dressed, x, 0.07, tz);
+      B.stone(0.44, 0.12, 0.44, M.dressed, x, TY - 0.06, tz); // (a arte) o cepo onde a viga de ferro assenta
       kit.solid(new THREE.Box3(V(x - 0.23, 0, tz - 0.23), V(x + 0.23, TY + 0.15, tz + 0.23)));
     }
     B.add(placed(new THREE.BoxGeometry(tx1 - tx0 + 0.3, 0.03, 0.16), M.iron, (tx0 + tx1) / 2, TY + 0.135, tz));
@@ -205,9 +233,24 @@ export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosO
     g.position.set(x, hangY, cz);
     kit.group.add(g);
     // a plaqueta de pedra na frente, com o NOME talhado (a moldura do rótulo: é nome de coisa, como nos pedestais)
-    const pl = placed(new THREE.BoxGeometry(CB.w * 0.72, CB.h * 0.72, 0.02), M.dressed, 0, CB.h * 0.48, CB.d / 2 + 0.01);
+    // (a arte, §142.6: a pedra escura e lisa das plaquetas, um pouco maior, num aro de ferro claro com um rebite em cada canto: de longe, a
+    // plaqueta é a coisa mais clara e mais desenhada do cesto, e a cal do nome salta do escuro)
+    const PW = CB.w * 0.8;
+    const PH = CB.h * 0.72; // (mais alta, o aro de cima entrava na tampa)
+    const pz = CB.d / 2 + 0.01;
+    const pl = placed(new THREE.BoxGeometry(PW, PH, 0.02), plaqueMat(), 0, CB.h * 0.48, pz);
     pl.userData.noCollide = true;
     g.add(pl);
+    {
+      // (o aro e os rebites numa malha só: um desenho por cesto)
+      const gs: THREE.BufferGeometry[] = [];
+      for (const [bw, bh, bx, by] of [[PW + 0.04, 0.02, 0, PH / 2 + 0.01], [PW + 0.04, 0.02, 0, -PH / 2 - 0.01], [0.02, PH, PW / 2 + 0.01, 0], [0.02, PH, -PW / 2 - 0.01, 0]] as const)
+        gs.push(new THREE.BoxGeometry(bw, bh, 0.026).toNonIndexed().translate(bx, CB.h * 0.48 + by, pz + 0.003));
+      for (const [rx, ry] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) gs.push(new THREE.BoxGeometry(0.026, 0.026, 0.012).toNonIndexed().translate(rx * (PW / 2 + 0.01), CB.h * 0.48 + ry * (PH / 2 + 0.01), pz + 0.02));
+      const aro = new THREE.Mesh(mergeGeometries(gs)!, M.iron);
+      aro.userData.noCollide = true;
+      g.add(aro);
+    }
     g.updateMatrixWorld(true);
     const name = kit.inscribe({ words: [cc.nome], x, y: hangY + CB.h * 0.48, z: cz + CB.d / 2 + 0.024, nx: 0, nz: 1, size: Math.min(0.2, CB.h * 0.6), age: 0.12, seed: seed + 40 + i * 5, frame: true });
     for (const p of name.panels) g.attach(p.mesh);

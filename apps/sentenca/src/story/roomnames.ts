@@ -56,8 +56,10 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // (o apelido dela: o brinquedo que pende sobre o berço, visto da galeria. Em espanhol, "El Móvil" lê telefone (o próprio jogo diz "Gira el
   // móvil" no aviso de girar a tela); "El Colgante" é a coisa que pende, curto como "El Hueco". Narrador, 30/11)
   'O Móbile': T('O Móbile', 'The Mobile', 'El Colgante'),
-  // (placeholder do enigmista, a ficha: a balança que fala, porque só as frases dizem os pesos; o narrador decide)
-  'A Balança que Fala': T('A Balança que Fala', 'The Speaking Scale', 'La Balanza que Habla'),
+  // (o apelido dela: os cestos não se abrem, e quem diz o peso é a balança, pelas frases. Ela atribuiu a fala à máquina; os autos dizem DIZER e
+  // batem. Em inglês, "The Talking Scale" lê a balança de banheiro que fala o peso; "The Scale that Speaks" segue a frase dela, como "What the
+  // House Confirms". Narrador, 30/11)
+  'A Balança que Fala': T('A Balança que Fala', 'The Scale that Speaks', 'La Balanza que Habla'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');

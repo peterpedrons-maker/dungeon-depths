@@ -2,8 +2,8 @@
 
 > Tudo o que o jogador lê no capítulo 2, nos três idiomas. **Atualização (02/12):** a proposta foi aprovada (§7) e quase tudo daqui já está no
 > código, sala por sala (s1 a s15, a cena do giz e a passagem 1→2); onde o jogo e este arquivo diferirem, vale o jogo e a seção da sala no
-> `DESIGN.md`. Exceção conhecida: os textos da s15 (a legenda «Iguais por fora.» e o inglês «The Scale that Speaks») esperam a volta das salas
-> pausadas (`docs/pausado/`, `ROTEIRO.md`). Texto original da proposta: o código vinha quando as salas existissem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
+> `DESIGN.md`. Os textos da s15 (a legenda «Iguais por fora.» e o inglês «The Scale that Speaks»), que esperavam a volta
+> das salas pausadas, entraram no jogo em 05/12. Texto original da proposta: o código vinha quando as salas existissem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
 > autos ficam para a 2ª rodada, com o `enigmista` (`docs/cap2/puzzles.md`). Onde um texto depende de puzzle, arte ou motor, está marcado
 > **[enigmista]**, **[cenógrafo]** ou **[motor]**. Decisões que são do Pedro: **[DECIDIR]**, juntas no fim (seção 7).
 >

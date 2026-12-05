@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 03/12.
+Última atualização: 05/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -35,8 +35,8 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s10 | O Arquivo Alto | pronta |
 | s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
-| s15 | A Balança que Fala (3ª gema, `esc`) | pronta; textos feitos; a arte pausada (`docs/pausado/`). **Ao despausar:** aplicar também a legenda «Iguais por fora.» / «Alike on the outside.» / «Iguales por fuera.» e o inglês do nome «The Scale that Speaks» (`docs/cap2/textos.md` §3; hoje o jogo ainda mostra os placeholders) |
-| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | feita e pausada antes do commit (`docs/pausado/`); arte, textos e a folha p26 a fazer |
+| s15 | A Balança que Fala (3ª gema, `esc`) | **pronta**: puzzle, textos e arte (05/12: a arte trazida de volta de `docs/pausado/`, DESIGN §142.6; a legenda «Iguais por fora.» e o inglês «The Scale that Speaks» já no jogo) |
+| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **a próxima**: feita e pausada antes do commit (`docs/pausado/`, ainda no patch); trazer de volta, conferir com o enigmista; arte, textos e a folha p26 a fazer |
 | s17 | O Ensaio | por fazer |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer |
 | — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
@@ -51,7 +51,8 @@ s18).
    o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
    do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o
    trabalho de cada quadro no celular (picos ainda acima de 50 ms; medir com `tools/verify_desempenho.mjs`) e testar no Android do Pedro.
-   **As salas estão PAUSADAS** até o Pedro voltar a pedir: a arte da s15, a s16 e a C8 nova estão guardadas em `docs/pausado/` (patch).
+   **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 já está no jogo (§142.6); a s16 e a C8 nova continuam no patch de
+   `docs/pausado/` (o patch ainda tem a parte da s15: ao trazer a s16, pular os trechos de `c2cestos.ts` e `pesoCestos.ts`).
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.

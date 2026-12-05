@@ -9,6 +9,9 @@ fora do jogo, para não se perder:
 - **a C8 nova** (enigmista; `c8.ts`, `c2mirante.ts`, `verify_c2_constelacoes.mjs`): refeita com ideia própria e secreta, a pedido do Pedro;
   estava pela metade (o verificador novo ainda sendo escrito).
 
+**05/12:** a arte da s15 voltou ao jogo (DESIGN.md §142.6), portada à mão sobre o código de hoje. O patch ainda a contém: ao trazer a s16 e
+a C8, pular os trechos de `c2cestos.ts`, `pesoCestos.ts` e a linha da s15 em `roomnames.ts` (já aplicados).
+
 ## Para retomar
 ```
 git apply apps/sentenca/docs/pausado/cap2-s15arte-s16-c8.patch

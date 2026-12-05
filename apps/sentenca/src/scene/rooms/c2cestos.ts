@@ -20,12 +20,14 @@
 // contrapeso (um GRANDE e um PEQUENO presos nela) contra um cesto aberto com um GRANDE, numa corrente pela roda lá em cima: pende (3 × 2), a
 // laje fica embaixo. Quem pisa na laje e põe o dado de Peso no cesto (4 × 3) sobe com ela até a borda; lá em cima, o nicho da gema abre, ao
 // lado do título que ainda solta pó. Recolhido o dado, a laje desce; da borda se desce pulando (não há queda que puna).
-// (A ARTE é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo.)
+// A ARTE (cenógrafo, DESIGN.md §142.6): uma sala de LER; um lampião em cima de cada coisa escrita, o cesto aberto de grade, as plaquetas.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, chainGeometry, corbel, pesoMats, perMeter, stoneBeam, weightShaft } from '../peso';
+import { Batch, chainGeometry, corbel, pesoMats, perMeter, seep, stoneBeam, tideLine, weightShaft, wetPatch } from '../peso';
+import { traces } from './dress';
 import { makeCestos, makeLisa } from '../pesoCestos';
 import { makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
 import { makeBurnLine } from '../burnline';
@@ -77,6 +79,32 @@ function lisaMat() {
   return (lisaM = lambert(t, 0xffffff));
 }
 
+// (a arte, §142.6) o PÓ DO GIZ que caiu do título no chão da borda: pontinhos frios, mais juntos no meio, sem forma de nada
+let gizPoTex: THREE.CanvasTexture | null = null;
+function gizPoTexture() {
+  if (gizPoTex) return gizPoTex;
+  const W = 36;
+  const H = 20;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d')!;
+  let s = 3301;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const d = Math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2));
+      if (r() < 0.55 * (1 - d) ** 1.4) {
+        g.fillStyle = r() < 0.7 ? '#c8d0d6' : '#e4ebf2';
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+  gizPoTex = new THREE.CanvasTexture(c);
+  gizPoTex.magFilter = gizPoTex.minFilter = THREE.NearestFilter;
+  gizPoTex.colorSpace = THREE.SRGBColorSpace;
+  return gizPoTex;
+}
+
 export function buildC2Cestos(ctx: Ctx): Room {
   const kit = new Kit('umida');
   kit.lively = true;
@@ -105,6 +133,64 @@ export function buildC2Cestos(ctx: Ctx): Room {
   const wallBox = (x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, mat: THREE.Material = M.wall) => {
     B.stone(x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
+  };
+  // (a arte, DESIGN.md §142.6) O LAMPIÃO da Lacuna e do Móbile: a corrente, a gaiola escura, o vidro quente e a chama; balança de leve. A luz é o
+  // quente PÁLIDO das salas de ler (o marfim das frases continua marfim). `hook` = de onde a corrente pende, `top` = o alto da gaiola
+  const lamps: { pivot: THREE.Group; flame: THREE.Sprite; ph: number }[] = [];
+  // (desempenho, §144: a gaiola e o vidro dos quatro lampiões dividem os mesmos dois materiais)
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0x16181c });
+  const glassMat = new THREE.MeshBasicMaterial({ color: 0xff9a40, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending });
+  const lampiao = (x: number, hook: number, z: number, top: number, intensity: number, range: number, shadow: boolean) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, hook, z);
+    const parts: THREE.BufferGeometry[] = [];
+    const put = (g: THREE.BufferGeometry, px: number, py: number, pz: number) => {
+      const gg = (g.index ? g.toNonIndexed() : g).translate(px, py, pz);
+      if (gg.attributes.uv) gg.deleteAttribute('uv');
+      parts.push(gg);
+    };
+    const drop = hook - top;
+    put(chainGeometry([V(0, 0, 0), V(0, -drop + 0.03, 0)], 0.08, 0.012), 0, 0, 0);
+    put(new THREE.TorusGeometry(0.035, 0.01, 4, 8), 0, -drop, 0);
+    put(new THREE.ConeGeometry(0.13, 0.08, 4).rotateY(Math.PI / 4), 0, -drop - 0.05, 0); // o chapéu
+    put(new THREE.BoxGeometry(0.2, 0.02, 0.2), 0, -drop - 0.09, 0);
+    for (const [cx, cz] of [[-0.09, -0.09], [0.09, -0.09], [-0.09, 0.09], [0.09, 0.09]]) put(new THREE.BoxGeometry(0.02, 0.2, 0.02), cx, -drop - 0.2, cz);
+    put(new THREE.BoxGeometry(0.2, 0.03, 0.2), 0, -drop - 0.31, 0); // a base
+    const cage = new THREE.Mesh(mergeGeometries(parts)!, lampMat);
+    cage.userData.noShadow = true; // (a luz está dentro dele)
+    cage.userData.noCollide = true; // (a gaiola tem a caixa dela, abaixo; a corrente, fina, o dado atravessa)
+    pivot.add(cage);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.18, 0.17), glassMat);
+    glass.position.y = -drop - 0.2;
+    glass.userData.noShadow = true;
+    glass.userData.noCollide = true; // (o vidro fosco está dentro da gaiola)
+    pivot.add(glass);
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+    flame.scale.set(0.12, 0.11, 1);
+    flame.position.set(0, -drop - 0.22, 0);
+    pivot.add(flame);
+    kit.group.add(pivot);
+    kit.flameGlow(x, top - 0.22, z, 0.42);
+    const le = kit.light(x, top - 0.25, z, 0xffd0a0, intensity);
+    le.range = range;
+    le.shadow = shadow;
+    boxes.push({ min: V(x - 0.12, top - 0.34, z - 0.12), max: V(x + 0.12, top, z + 0.12) });
+    lamps.push({ pivot, flame, ph: lamps.length * 1.7 });
+    return le;
+  };
+  // o lampião num BRAÇO DE FERRO chumbado na parede (a chapa, a barra e a mão-francesa): (wx, wz) na parede que olha para (nx, nz), a barra a `y`
+  const bracoLamp = (wx: number, wz: number, nx: number, nz: number, y: number, out: number, intensity: number, range: number) => {
+    const ex = wx + nx * out;
+    const ez = wz + nz * out;
+    B.add(placed(new THREE.BoxGeometry(nx ? out : 0.05, 0.05, nz ? out : 0.05), M.iron, (wx + ex) / 2, y, (wz + ez) / 2));
+    B.add(placed(new THREE.BoxGeometry(nx ? 0.03 : 0.16, 0.26, nz ? 0.03 : 0.16), M.iron, wx + nx * 0.015, y - 0.08, wz + nz * 0.015));
+    const a = Math.atan2(0.7 * out, 0.46);
+    const br = placed(new THREE.BoxGeometry(0.035, Math.hypot(0.7 * out, 0.46), 0.035), M.ironDark, wx + nx * 0.35 * out, y - 0.25, wz + nz * 0.35 * out);
+    if (nx) br.rotation.z = -nx * a;
+    else br.rotation.x = nz * a;
+    B.add(br);
+    boxes.push({ min: V(Math.min(wx, ex) - 0.04, y - 0.5, Math.min(wz, ez) - 0.04), max: V(Math.max(wx, ex) + 0.04, y + 0.03, Math.max(wz, ez) + 0.04) });
+    return lampiao(ex - nx * 0.06, y - 0.03, ez - nz * 0.06, y - 0.26, intensity, range, false);
   };
 
   // ══ O CHÃO (com a boca do poço do cesto do contrapeso, no vão da direita), O TETO, AS PAREDES ══
@@ -356,15 +442,36 @@ export function buildC2Cestos(ctx: Ctx): Room {
   const CM = CQ.meio;
   {
     const parts: THREE.Mesh[] = [placed(new THREE.BoxGeometry(2 * CM, 0.05, 2 * CM), M.ironDark, 0, -0.025, 0)];
-    for (const [w, d, x, z] of [[2 * CM, 0.04, 0, CM - 0.02], [2 * CM, 0.04, 0, -CM + 0.02], [0.04, 2 * CM, CM - 0.02, 0], [0.04, 2 * CM, -CM + 0.02, 0]] as const) parts.push(placed(new THREE.BoxGeometry(w, CQ.h, d), M.iron, x, CQ.h / 2, z));
+    // (a arte, §142.6) o cesto ABERTO é de GRADE: o aro de cima e o de baixo, os quatro cantos e as barras de cada lado, a 12 cm (o dado não
+    // passa). É o único cesto da sala que mostra o que tem dentro: da laje, do chão em frente e da galeria, o GRANDE se vê por entre as barras e
+    // por cima. As caixas do dado continuam as chapas de antes (cb 1 a 4)
+    for (const yy of [0.02, CQ.h - 0.02])
+      for (const [w, d, x, z] of [[2 * CM, 0.04, 0, CM - 0.02], [2 * CM, 0.04, 0, -CM + 0.02], [0.04, 2 * CM, CM - 0.02, 0], [0.04, 2 * CM, -CM + 0.02, 0]] as const) parts.push(placed(new THREE.BoxGeometry(w, 0.04, d), M.iron, x, yy, z));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(placed(new THREE.BoxGeometry(0.045, CQ.h, 0.045), M.iron, sx * (CM - 0.02), CQ.h / 2, sz * (CM - 0.02)));
+    for (let k = 1; k < 5; k++) {
+      const u = -CM + (2 * CM * k) / 5;
+      for (const s of [-1, 1]) {
+        parts.push(placed(new THREE.BoxGeometry(0.022, CQ.h - 0.06, 0.022), M.ironDark, u, CQ.h / 2, s * (CM - 0.02)));
+        parts.push(placed(new THREE.BoxGeometry(0.022, CQ.h - 0.06, 0.022), M.ironDark, s * (CM - 0.02), CQ.h / 2, u));
+      }
+    }
     parts.push(placed(new THREE.BoxGeometry(0.3, 0.3, 0.3), paleStone(), 0, 0.15, CM - 0.2));
+    parts.push(placed(new THREE.BoxGeometry(0.33, 0.035, 0.33), M.iron, 0, 0.0175, CM - 0.2)); // (a sapata: o GRANDE está preso no fundo, como os da laje)
     for (const s of [-1, 1]) parts.push(placed(new THREE.BoxGeometry(0.03, 0.9, 0.03), M.ironDark, s * (CM - 0.03), CQ.h + 0.3, 0)); // a alça
     parts.push(placed(new THREE.BoxGeometry(2 * CM, 0.04, 0.04), M.iron, 0, CQ.h + 0.75, 0));
+    // (a arte, §142.6) uma malha por material: a grade tem ~40 barras, e cada uma seria um desenho (e mais seis por luz com sombra)
+    const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
     for (const m of parts) {
+      m.updateMatrix();
+      const g0 = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
+      byMat.set(m.material as THREE.Material, [...(byMat.get(m.material as THREE.Material) ?? []), g0.applyMatrix4(m.matrix)]);
+    }
+    byMat.forEach((gs, mat) => {
+      const m = new THREE.Mesh(mergeGeometries(gs)!, mat);
       m.castShadow = true;
       m.userData.noCollide = true; // (as caixas andam com ele)
       cestoG.add(m);
-    }
+    });
   }
   const cestoBoxes: Box[] = [0, 1, 2, 3, 4, 5].map(() => ({ min: V(0, 0, 0), max: V(0, 0, 0) }));
   boxes.push(...cestoBoxes);
@@ -484,23 +591,80 @@ export function buildC2Cestos(ctx: Ctx): Room {
     dust.visible = true;
   };
 
+  // ══ A ARTE (cenógrafo, DESIGN.md §142.6): a sala onde a Casa pesava o que não se via ══
+  // Para que servia: aqui se pesavam cargas FECHADAS. Elas desciam da trave para o prato da PENA, o CRIME já estava no outro, e quem pesava não
+  // abria nada: lia as frases da parede e fazia a conta. Por isso a sala é de LER: um lampião em cima de cada coisa escrita (a moldura, a tábua
+  // da porta, e os dois pratos), e o resto, pedra no escuro. Da borda alta, quem escrevia os títulos passava para o salão de pesos.
+  {
+    // A VIGA DOS LAMPIÕES, 1,8 m na frente da balança (a mesma verga da viga da balança), e os dois lampiões dos pratos: cada um em cima do
+    // rótulo dele, por fora da balança (CRIME em x -2,8, PENA em x 4,0), a chama a 3,7 m. Acendem de frente as plaquetas, a frase do CRIME e os
+    // rótulos; ficam fora das linhas de quem olha da galeria e do chão, e fora dos arcos de arremesso até as cordas (o lampião da PENA fica à
+    // direita da trave, não na frente dos cestos: de nenhum lugar ele está entre a mão e uma corda)
+    const LZ = BA.z + 1.8;
+    const BY = TETO - 0.6;
+    boxes.push(stoneBeam(kit, B, M, [X0, LZ], [X1, LZ], BY, { h: 0.6, w: 0.5 }));
+    corbel(B, M, X0, BY, LZ, 1, 0, 0.62);
+    corbel(B, M, X1, BY, LZ, -1, 0, 0.62);
+    for (const z of [LZ, BA.z]) boxes.push({ min: V(X0, BY - 0.54, z - 0.31), max: V(X0 + 0.5, BY, z + 0.31) }, { min: V(X1 - 0.5, BY - 0.54, z - 0.31), max: V(X1, BY, z + 0.31) });
+    lampiao(BA.x - 3.4, BY - 0.03, LZ, 3.95, 22, 7.5, false);
+    lampiao(BA.x + 3.4, BY - 0.03, LZ, 3.95, 26, 7.5, false);
+    for (const x of [BA.x - 3.4, BA.x + 3.4]) B.add(placed(new THREE.BoxGeometry(0.12, 0.03, 0.12), M.iron, x, BY - 0.015, LZ)); // (a argola chumbada)
+
+    // O ARCO DA BORDA (por onde o Escrivão vai): dois batentes de pedra lavrada e a verga em cima (a que já estava), o vão escuro atrás
+    for (const s of [-1, 1]) {
+      const zc = AR.z + s * (AR.w / 2 + 0.1);
+      B.stone(0.12, AR.h, 0.2, M.dressed, X1 - 0.06, BO.y + AR.h / 2, zc);
+      boxes.push({ min: V(X1 - 0.12, BO.y, zc - 0.1), max: V(X1, BO.y + AR.h, zc + 0.1) });
+      rects.push([X1 - 0.14, zc - 0.12, X1, zc + 0.12, BO.y + AR.h]);
+    }
+    // o pó do giz no chão da borda, embaixo do título, e a pedra gasta por quem andava nela até o arco (só se vê de lá de cima, no segredo)
+    kit.decal(0.9, 0.5, 'gizpo', gizPoTexture, ESC.titulo[0], BO.y + 0.006, Z0 + 0.32, -Math.PI / 2, 0, 0);
+    kit.wear([[BO.xB + 0.6, Z0 + 0.6], [X1 - 0.4, Z0 + 0.6]], 0.6, BO.y);
+
+    // A TÁBUA DA PORTA: a capa por cima e o peitoril embaixo (a laje lavrada lê como tábua, não como um pedaço da parede)
+    const tx = PO.fx + 0.1;
+    const tTop = (PO.fy + PO.ay) / 2 + 0.575;
+    const tBot = (PO.fy + PO.ay) / 2 - 0.575;
+    B.stone(2.7, 0.08, 0.13, M.dressed, tx, tTop + 0.04, Z0 + 0.065);
+    B.stone(2.6, 0.06, 0.1, M.dressed, tx, tBot - 0.03, Z0 + 0.05);
+    boxes.push({ min: V(tx - 1.35, tTop, Z0), max: V(tx + 1.35, tTop + 0.08, Z0 + 0.13) }, { min: V(tx - 1.3, tBot - 0.06, Z0), max: V(tx + 1.3, tBot, Z0 + 0.1) });
+
+    // A ÁGUA (vem por baixo da borda, longe das frases e da balança): a linha da umidade no pé das paredes, um escorrido embaixo da borda do
+    // fundo, à direita da porta, com o chão encharcado e a gota
+    tideLine(kit, ES.x1 + 0.3, GZ, GX1, GZ, 0, 0, -1, 0.6);
+    tideLine(kit, PX + 0.3, Z0, 5.6, Z0, 0, 0, 1, 0.55);
+    seep(kit, 4.6, BO.y - BO.esp - 0.05, Z0, 0, 1, 2.6, 0.5);
+    wetPatch(kit, 4.6, 0, Z0 + 0.75, 0.9, 0.6, 41, 0);
+    // QUEM PASSOU: embaixo da galeria, à esquerda, longe do puzzle, a vela de alguém e a contagem dele
+    traces(kit, 1, -4.6, GZ - 0.45, { x: -4.4, z: GZ, nx: 0, nz: -1 }, 15);
+    // a fuligem velha em cima das tochas
+    kit.soot(X1, 2.9, -4.2, -1, 0, 0.6, 1.2);
+    kit.soot(6.6, 2.9, Z0, 0, 1, 0.6, 1.0);
+    kit.soot(-7.2, 2.9, Z0, 0, 1, 0.6, 1.0);
+    kit.soot(-4.0, GAL + 2.4, Z1, 0, -1, 0.55, 0.9);
+    kit.soot(2.4, GAL + 2.4, Z1, 0, -1, 0.55, 0.9);
+    kit.soot(X1, 2.9, -0.7, -1, 0, 0.55, 1.0);
+  }
+
   // ══ A LUZ ══
   kit.torch(X1 - 0.05, 2.4, -4.2, -1, 0, 1.4);
   kit.torch(6.6, 2.4, Z0 + 0.05, 0, 1, 2.1); // (longe dos cestos: atrás deles, a chama os punha em contraluz)
   kit.torch(-7.2, 2.4, Z0 + 0.05, 0, 1, 0.6);
   kit.torch(-4.0, GAL + 1.9, Z1 - 0.05, 0, -1, 1.1);
   kit.torch(2.4, GAL + 1.9, Z1 - 0.05, 0, -1, 2.0);
-  kit.torch(7.3, 2.4, Z1 - 0.05, 0, -1, 0.4);
+  kit.torch(X1 - 0.05, 2.4, -0.7, -1, 0, 0.4); // (a arte, §142.6: era na parede da frente, atrás do cesto aberto, que ficava em contraluz; daqui acende o GRANDE de lado)
   const fill: Emitter = kit.light(BA.x, 6.0, BA.z + 2.4, 0xcfd8e0, 6);
   fill.range = 10;
-  const molduraLamp: Emitter = kit.light(mx + 2.2, 3.2, MO.z, 0xffd0a0, 4);
-  molduraLamp.range = 6;
-  const portaLamp: Emitter = kit.light(PO.fx + 0.4, 3.4, Z0 + 2.2, 0xffd0a0, 4); // (a tábua da porta, de frente)
-  portaLamp.range = 6;
+  // (a arte, §142.6) a luz da moldura e a da tábua da porta eram pontos sem causa: agora são lampiões em braços de ferro, em cima de cada uma
+  // (a chama a 1,75 m ou mais da escrita, acima dela)
+  // (05/12) a luz das duas é um pouco mais pálida e a da moldura mais fraca: de perto, com 14 e o quente dos pratos, o marfim das confirmadas puxava
+  // para o dourado, que no jogo quer dizer escrita ACESA pela Casa (e a frase da porta é acendível: apagada, tem de ler marfim)
+  bracoLamp(X0, MO.z, 1, 0, 4.3, 1.0, 9, 5.5).color = 0xffe2c4;
+  bracoLamp(PO.fx + 0.1, Z0, 0, 1, 4.4, 0.9, 13, 5.5).color = 0xffe2c4;
   const bordaLight: Emitter = kit.light(1.4, 6.4, BO.zB + 0.4, 0xcfd8e0, 6); // (a luz fria da borda: o Escrivão e o título se veem da galeria)
   bordaLight.range = 8;
   kit.wear([[0, 1.2], [-4.0, 0.9], [-7.1, -0.6]], 1.1, GAL);
-  kit.wear([[-7.1, -5.6], [-4.0, -6.8], [0.6, -3.0]], 1.2);
+  kit.wear([[-7.1, -5.6], [-4.0, -6.8], [0.6, -3.0], [2.5, -3.1]], 1.2); // (a arte: gasta até a frente da PENA, onde se carregava o prato)
   kit.wear([[0.6, -3.0], [0, -7.2]], 1.0);
   kit.contact(BA.x, BA.z, 6.4, 1.8);
   kit.web(X0 + 0.05, TETO - 1.0, Z0 + 0.05, 1, 0, true, 0.9);
@@ -514,6 +678,12 @@ export function buildC2Cestos(ctx: Ctx): Room {
   let doorK = 0;
 
   const update = (dt: number, t: number) => {
+    // (a arte) os lampiões: um balanço de dois dedos, lento (os das correntes compridas, um pouco mais); a chama em quadros
+    for (const l of lamps) {
+      l.pivot.rotation.x = 0.008 * Math.sin(t * 0.6 + l.ph);
+      l.pivot.rotation.z = 0.006 * Math.sin(t * 0.47 + l.ph * 1.3);
+      l.flame.material.map = kit.frames[Math.floor(t * 8 + l.ph * 3) % kit.frames.length];
+    }
     lisa?.update();
     cestos.update(dt, t);
     // os soquetes da porta: acesos a cada ignição; os que faltam piscam quando o dado de Peso espera num prato (a Casa diz «ACENDER DOIS»)
@@ -599,8 +769,9 @@ export function buildC2Cestos(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'A Balança que Fala',
-    // (placeholder do enigmista para o narrador: o que se vê ao entrar, sem dizer a conta)
-    subtitle: T('Os cestos estão fechados.', 'The baskets are shut.', 'Los cestos están cerrados.'),
+    // (o que se vê da galeria: quatro cestos idênticos. Diz que o de dentro não se vê, sem dizer vazio nem a conta; o IGUAL do capítulo no
+    // ouvido. Relida depois da nota, ao lado do Escrivão na borda, ganha outro sentido: força 1, HISTORIA.md E3. Narrador, 30/11)
+    subtitle: T('Iguais por fora.', 'Alike on the outside.', 'Iguales por fuera.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -619,7 +790,7 @@ export function buildC2Cestos(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes, ...cestos.boxes],
     sockets: [...cestos.sockets],
     interactables: [niche.interactable],
-    ambience: { size: 0.9 },
+    ambience: { size: 0.9, drips: [{ x: 4.6, y: 0, z: Z0 + 0.7 }] }, // (a gota do escorrido embaixo da borda, §142.6)
     rects: (feetY: number) => {
       const out: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.9)];
       if (feetY > GAL - 1) out.push(...entrance.rects());

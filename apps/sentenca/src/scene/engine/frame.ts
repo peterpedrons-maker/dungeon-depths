@@ -967,7 +967,7 @@ export function createFrame(cx: FrameCtx) {
     // ── o diário: sobe da bolsa, abre a capa e vira as páginas ──
     {
       dieGroup.visible = ((cx.hasDie && cx.dieState === 'hand' && cx.mode === 'play') || (cx.mode === 'title' && !cx.titleGone && !cx.booting) || cx.titleTr?.k === 'new') && !cx.devNoHud; // (na tela de carregamento o dado é o 2D, pintado no fundo) // sem dado/giz nas mãos até achá-los; arremessado ou posicionado, o dado NÃO fica na mão
-      soapGroup.visible = cx.hasChalk && cx.mode === 'play';
+      soapGroup.visible = cx.hasChalk && cx.mode === 'play' && !cx.devNoHud; // (testes, capturas: `noHud` tira também o giz da mão)
       // (a cena da gema nunca pode prender o jogo: um erro nela a encerra com a gema guardada, e o caderno, se foi aberto por cima dela, fecha)
       try {
         if (gemFx.active() && ui.diaryOpen()) ui.setDiary(false);

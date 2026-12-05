@@ -5422,7 +5422,48 @@ traz a ponta direita para a frente e **alarga** o vão. Nada mudou no `SALA` da 
 - **[cenógrafo]** a arte da sala (o que está aqui é o funcional legível); em especial: os quatro cestos idênticos e o nome bem legível na plaqueta; o
   cesto aberto do segredo, que é o único que mostra o que tem dentro (ele ensina que o ferro não pesa: ler bem o GRANDE dentro dele, de onde se
   passa); a borda alta e o arco do Escrivão; no celular, o dado da mão tapa a parte de baixo dos cestos vistos do lugar de leitura (o jogador anda,
-  mas vale olhar).
+  mas vale olhar). **Feito: §142.6.**
+- **[narrador], feito (30/11, `docs/cap2/textos.md` §3; no jogo em 05/12):** o nome fica (en «The Scale that Speaks», `roomnames.ts`), a legenda é
+  «Iguais por fora.» / «Alike on the outside.» / «Iguales por fuera.» (força 1, tabela E3 da `HISTORIA.md`), o título dos autos fica DIZER.
+
+### 142.6 A Balança que Fala: a arte (cenógrafo; feita em 30/11, pausada no §144, trazida de volta em 05/12)
+**A intenção.** A sala onde a Casa pesava o que não se via: as cargas FECHADAS desciam da trave para o prato da PENA, o CRIME já estava no outro, e
+quem pesava não abria nada: lia as frases e fazia a conta. Por isso é uma sala de LER: um lampião em cima de cada coisa escrita (a moldura, a tábua da
+porta, os dois pratos) e o resto, pedra no escuro. Da borda alta, quem escrevia os títulos passava para o salão de pesos. **Nada do puzzle mudou:** o
+bloco `SALA` inteiro, os cestos (tamanho, lugar, as caixas), a trave e as cordas, a balança, a moldura e a lisa, a porta e os soquetes, a laje, o cesto
+aberto (as caixas do dado são as chapas de antes), o poço, a roda, a borda, o nicho e o Escrivão. O que entrou de novo tem caixa própria (§124).
+- **As plaquetas dos cestos** (`pesoCestos.ts`, vale para a s17 e a s18): pedra escura, lisa e **sem junta** (numa peça de 25 cm a junta da cantaria
+  cruzava a plaqueta e lia como um traço do glifo), um pouco mais larga, num **aro de ferro com um rebite em cada canto** (uma malha por cesto). O nome é
+  o mesmo glifo, no mesmo tamanho. A laje da frase do CRIME é da mesma pedra, presa ao cesto por duas talas de ferro; os pilares da trave ganharam o cepo.
+- **A luz dos pratos:** uma viga de pedra nova a 1,8 m na frente da balança (a verga da viga da balança, com mísulas) leva **dois lampiões** em
+  correntes compridas, um em cima de cada rótulo, **por fora da balança** (CRIME em x -2,8, PENA em x 4,0), a chama a 3,7 m. O da PENA fica à direita da
+  trave, não na frente dos cestos: de nenhum lugar ele está entre a mão e uma corda (e fica bem acima do arco do Fogo). Os lampiões balançam dois dedos.
+- **A luz das frases ganhou causa:** os dois pontos de luz sem fonte (a moldura e a tábua da porta) viraram **lampiões em braços de ferro** chumbados
+  na parede, em cima de cada uma (a chama a 1,75 m ou mais da escrita, acima dela). **Ajuste de 05/12:** a luz deles ficou mais pálida (0xffe2c4) e a
+  da moldura mais fraca (14 → 9): com a força de antes, de perto, o marfim das confirmadas puxava para o dourado, que no jogo é a escrita ACESA pela
+  Casa, e a frase da porta é acendível (apagada, tem de ler marfim). A tábua da porta ganhou **capa e peitoril** (antes lia como um pedaço da parede).
+- **O cesto aberto do segredo** é de **grade** (os aros, os cantos e quatro barras por lado, a 12 cm; uma malha por material): o GRANDE se vê por cima
+  e por entre as barras, com a sapata de ferro dos GRANDES da laje. A tocha do canto saiu da parede da frente (atrás do cesto, em contraluz) para a da
+  direita (x 8, z -0,7). **Ressalva:** no poço escuro, o GRANDE lê como um bloco claro dentro da grade, não como um cubo nítido.
+- **A borda e o arco:** batentes de pedra lavrada dos dois lados do vão; no chão da borda, embaixo do título, o **pó do giz** que caiu (força 0: é do
+  título, não do manto) e a pedra gasta do caminho até o arco (só se vê de cima, no segredo).
+- **Desgaste e quem passou:** a linha da umidade no pé da galeria e da parede do fundo, um escorrido embaixo da borda do fundo com o chão encharcado e
+  a gota (`ambience.drips`); a vela e a contagem de alguém embaixo da galeria, à esquerda, longe do puzzle; fuligem velha em cima das tochas; o caminho
+  gasto vai até a frente da PENA (onde se carregava o prato).
+- **O dado da mão no celular (o pedido do enigmista):** do lugar de leitura, as plaquetas ficam logo acima do dado da mão e se leem; o pé dos cestos e o
+  prato, não. Não pus marca no chão para um lugar de leitura melhor: no capítulo do Peso, uma laje diferente no chão lê como placa de pressão.
+  **Proposta (motor, não arte):** com o jogador parado e a mira num alvo, o dado da mão desce um pouco no celular.
+- **Trazida de volta (05/12):** do patch de `docs/pausado/` vieram só as partes da s15 (`c2cestos.ts`, `pesoCestos.ts`; aplicaram limpo, os dois
+  arquivos não tinham mudado desde a pausa); nada da s16 nem da C8. Refeito em cima do código de hoje: a gaiola e o vidro dos quatro lampiões dividem
+  dois materiais (antes, dois por lampião), a luz das frases (acima) e o `noHud` dos testes tira também o giz da mão (`frame.ts`, só para capturas).
+- **Desempenho** (`verify_desempenho --salas 39-40 --query '&cap2=1'`, Pixel 7 emulado, CPU 4×, SwiftShader; a s14 na mesma passada serve de régua,
+  porque o código dela não mudou): trabalho do quadro p50 46,3 → 51,6 ms, p95 76,6 → 81,2, pior 370 → 187; chamadas 334 → 336; triângulos 67 mil;
+  luzes 16, sombra 1; placa 48 + 7 MB, iguais. A s14 foi de 51,2 para 56,6 ms de p50 entre as duas passadas sem mudar nada: a diferença é ruído da
+  máquina (a razão s15/s14 ficou 0,90 → 0,91). Emissores: 12 (eram 10; o motor só empresta luz de verdade aos mais fortes perto).
+- **Testes (05/12):** `tsc`, `verify_c2_cestos` (sem mudança), `verify_colisao --sala 40 --resolvidas` (zero buracos), `npm run verificar -- --tudo`.
+  No navegador, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página: a solução com arremessos de Fogo de verdade (TRÊS e QUATRO, o dado de
+  Peso na PENA: `solved`, a porta abre) de dois lugares no PC e de um no celular. Capturas: `docs/videos/c2s15_entrada.png`, `c2s15_balanca.png`,
+  `c2s15_plaquetas.png`, `c2s15_cesto_aberto.png`; o passeio: `docs/videos/c2s15.mp4`.
 
 ## 144. O congelamento da gema (bug do Pedro, 30/11)
 No celular (Android, o app instalado), ao pegar a 1ª gema, a da Cisterna, o jogo travou e foi preciso fechar e abrir de novo. Medido no navegador
