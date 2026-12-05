@@ -589,5 +589,47 @@ console.log('── testar à força ──');
   check(umaPorVez, `virar uma calha por vez não escreve nada sozinho: só a montagem inteira com a ignição certa e o dado na ${GANG[PEND].e.join('-')}`);
 }
 
+// ── O SEGREDO DA FOLHA p26 (narrador, 05/12; a ficha 3.5 do enigmista; DESIGN.md §143.8): a laje que parece chão, que a cal contorna no escuro
+// de um erro; o dado de Peso nela abre o nicho. Aqui: fica fora do puzzle (longe, a Casa não a lê, o erro não a toca), a cal aparece no escuro
+// que a sala dá e dura o bastante para virar e olhar, e só o dado de Peso a afunda ──
+console.log('\n── o segredo da p26 (a laje sob a cal) ──');
+{
+  const P26 = JSON.parse(SRC.match(/const P26 = (\{[^}]*\});/)[1].replace(/(\w+):/g, '"$1":'));
+  const { X, Z1 } = SALA.sala;
+  const P = SALA.passo;
+  const cellXZ = (i) => [((i % 3) - 1) * P, SALA.zc + (Math.floor(i / 3) - 1) * P];
+  const dLaje = (x, z) => Math.hypot(Math.max(0, Math.abs(x - P26.x) - P26.half), Math.max(0, Math.abs(z - P26.z) - P26.half));
+  const pontosPuzzle = [
+    ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellXZ),
+    ...SALA.parede.flatMap((w) => w.canais.flatMap((c) => c.pts.map(([x, , z]) => [x, z]))),
+    ...SALA.parede.map((w) => [w.lado * X, w.z]),
+    [SALA.mirante.x, SALA.mirante.z0], [SALA.mirante.x, SALA.mirante.z1],
+  ];
+  const perto = Math.min(...pontosPuzzle.map(([x, z]) => dLaje(x, z)));
+  check(perto >= 3, `a laje (${(2 * P26.half).toFixed(2)} m, no meio em ${P26.x}; ${P26.z}) fica a ${perto.toFixed(1)} m de qualquer braseiro, canaleta, prateleira ou do mirante: não se pisa nem se mira nela resolvendo`);
+  check(Math.abs(P26.x) + P26.half < X && P26.z + P26.half < Z1 && P26.z - P26.half > SALA.sala.Z0, 'a laje fica dentro da sala, no chão, perto da entrada');
+  // a Casa não a lê: o que a sala lê (pontos, linhas, o giz, o erro, o escuro) não fala da p26; ela só aparece no update, no chão do dado, no
+  // holdsDie, no bonus e no reset da sala
+  const usos = [...SRC.matchAll(/\bp26\.(\w+)/g)].map((m) => m[1]);
+  check(usos.every((u) => ['update', 'dbg', 'inSlab', 'floor', 'holds', 'open', 'reset'].includes(u)), `a laje não entra na leitura da Casa nem no erro (usos: ${[...new Set(usos)].join(', ')})`);
+  const resetAll = SRC.match(/const resetAll = \(\) => \{([\s\S]*?)\n {2}\};/)[1];
+  check(!/p26/.test(resetAll), 'o escuro do erro repõe a grade e as calhas, não a laje nem o nicho: aberto, fica aberto; o dado que estava na laje continua lá (o erro não o devolve, e ele não ajuda nem atrapalha)');
+  check(/ctx\.die\.face === 2 && p26\.holds\(\)/.test(SRC) && /const heavy = here && ctx\.die\.face === 2/.test(SRC), 'só o dado de PESO a afunda e fica nela (o de Fogo não pesa e volta à mão; gente não afunda placa); sem aviso de «leve demais», que denunciaria a placa');
+  check(/holdsDie: \(\) => \(!releaseDie && ctx\.die\.face === 2 && gangs\.some/.test(SRC), 'o dado na laje não conta como dado numa calha (com um dado só, ele na laje é ele fora da 3-4: não ajuda o puzzle)');
+  // a cal: a conta da cal escrita (cal.ts) e o escuro que a sala dá
+  const CAL = readFileSync(new URL('../src/scene/cal.ts', import.meta.url), 'utf8');
+  const limiar = +CAL.match(/light < ([\d.]+) \?/)[1];
+  const nosso = +SRC.match(/const v = light < ([\d.]+) \?/)[1];
+  const escuroMax = 1 - 0.92 * 1;
+  // (frame.ts: o escuro cai em 0,15 s, fica `tempo.escuro`, volta em 0,6 s; a cal aparece com a luz abaixo do limiar)
+  const kLim = (1 - limiar) / 0.92;
+  const visivel = 0.15 * (1 - kLim) + SALA.tempo.escuro + 0.6 * (1 - kLim);
+  check(nosso === limiar && escuroMax < limiar, `a cal da laje usa a conta da cal escrita (luz abaixo de ${limiar}); no escuro do erro a luz cai a ${escuroMax.toFixed(2)}: ela aparece`);
+  check(visivel >= 2.5, `a cal fica à vista ~${visivel.toFixed(1)} s por erro (o jogador anda e olha no escuro: dá para virar para a entrada); cada erro dá outra vez`);
+  // achar sem pensar: pôr o dado em lugares ao acaso do chão (de 0,7 m em 0,7 m) até cair na laje
+  const area = 2 * X * (Z1 - SALA.sala.Z0);
+  note(`achar ao acaso, posicionando o dado de Peso pelo chão: ~${Math.round(area / (2 * P26.half) ** 2 / 2)} tentativas; mas o nicho fechado ao lado (a 0,9 m) e a vela dela já dizem «aqui», e o escuro mostra onde`);
+}
+
 console.log(fail ? '\nFALHOU' : '\nOK: O Fio Pesado escreve ESCREVER de um jeito só: o fogo põe os pontos, o peso fecha as saídas (e segura a que pende enquanto o fogo desce a parede), o giz risca a linha.');
 process.exit(fail ? 1 : 0);
