@@ -6277,3 +6277,49 @@ a gema `c8` no caderno.
   do pano queimando seriam bem-vindos.
 - **[narrador]** nenhum texto novo: a legenda da Casa ao ler («O chão se abriu» · «O peso e o giz escreveram alguma coisa.», §137) continua certa.
   Nada da história (força 0).
+
+### 156.1 A arte da C8 (cenógrafo, 05/12)
+**A intenção.** O pátio do Mirante é um respiro: a lona tem de ser **entulho**, um pano velho largado no chão de um pátio de içar, e não uma peça.
+Achar a lousa é parte do segredo. O polido do parapeito é um lugar mais liso, não um sinal. Nada do puzzle mudou (placas, áreas, lingueta, a laje
+polida que o giz lê, o desenho do sulco, o braseiro, a caixa da lona, o `C8_GEO`): só desenho.
+
+**A lona** (`c8.ts`, `tarpImage` e a malha):
+- o pano envelheceu: a umidade subiu pela bainha em línguas, duas manchas de goteira com o anel escuro, um remendo costurado, mofo em pintas na
+  borda; **rugas** baixas e tortas (até ~1,5 cm) e **um canto dobrado para trás** (o de cá, do lado da escada, com o avesso mais escuro);
+- os nove relevos das molduras ficam **para quem olha com atenção**, não um tabuleiro de longe: a poeira nos vales caiu de 22% para 8% e em manchas;
+  entre as placas o pano faz ponte (cede um terço do vão) e a luz desenha o relevo pela metade (as normais com metade da inclinação);
+- **o que desenhava o tabuleiro no celular e não era a lona:** as nove **sombras de contato** das placas (na malha de todas as sombras da sala, o
+  deslocamento de profundidade delas passava por cima do pano na imagem pequena) e o miolo das lajes furando o pano a 7 m. Agora as sombras de
+  contato das placas são uma malha à parte (`makePlate` ganhou `contact: false`; a C8 faz as dela e as mostra com a lona queimada) e as **lajes**
+  e as **linguetas** só aparecem quando a queima passa por elas (`Plate.slab`, novo no retorno do `makePlate`). O pano à vista fica 2,5 cm acima da
+  caixa do dado (a caixa não mudou);
+- dois **cacos de pedra lavrada** prendem os cantos do sul (quem largou o pano o prendeu): é o que diz "pano de cobrir entulho". Com colisão
+  (`boxes` e `rects` com o alto, §124), longe das placas e do pé da escada.
+
+**A lingueta à vista** (`c8.ts`, uma `InstancedMesh` de 36 peças, um desenho): em cada placa, nas bordas de lá e de cá da moldura, uma chapa de
+ferro escura embutida (o ferrolho, sempre à vista com a lona queimada) e, embaixo, a lingueta de ferro gasto e claro. Travada a placa, a lingueta
+salta 9 cm por cima da laje afundada, num estalo (junto com o `bridgeLock`); solta, recolhe. De perto, no pátio, lê-se "a placa ficou presa".
+
+**A capa polida** (`rooms/c2mirante.ts`, `polishedClue`, só a parte de baixo do desenho do sulco, que o verificador lê): a chapa clara virou um
+**véu meio transparente** de cor de pedra, sem grão, em duas palmas e o meio, com a borda desfeita, que só tira o grão e o escuro da capa onde as
+mãos gastaram. Ele não escreve a profundidade (o contorno do jogo não desenha a borda dele) e pega a luz da sala como a capa. **Com o Fogo na mão**
+(conferido de perto no PC e no celular): a capa e o polido pegam o mesmo laranja; nada lê dourado nem como escrita acesa. O giz velho do canto ficou
+igual (é a pista justa: há risco, não qual).
+
+**O lote:** os nove tocos de corda numa malha e os nove olhais em outra, sem sombra (de cima, cada olhal virava um losango escuro na lona, nove em
+grade, no celular).
+
+**Medido** (vistas fixas, `__mdd.perf()`, chamadas de desenho / triângulos, antes → depois): parapeito 343/46,2k → 318/46,2k; pátio 405/54,5k →
+380/54,5k; lousa de lá 189/36,2k → 164/36,2k; entrada 144 → 144; parapeito com a lona queimada 344 → 348 (as 36 linguetas e a malha das sombras). Sem
+luz nova, sem textura nova grande (a do polido é 24 × 45). `verify_desempenho` na s11 (Pixel 7 emulado, CPU 4x, `?cap2=1`): chamadas 527–634 →
+556–637, triângulos 166–174k → 163–174k, 16 luzes e 1 sombra iguais; o trabalho do quadro neste servidor oscila de 112 a 154 ms de p95 nas duas
+versões (já estourava o orçamento antes, por igual: é o SwiftShader nesta máquina, não a sala).
+
+**Testes:** `npm run verificar -- --tudo` (tudo certo, com `verify_c2_constelacoes`, `verify_colisao` e `verify_gema`); resolvida no navegador com
+ações de verdade, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página: o giz esfregado no polido (3 → 31 casinhas do sulco), a lona acesa
+com um arremesso de Fogo do parapeito, as placas 0, 1, 5 e 6 pousadas e recolhidas (e a 3 travada e solta), as linhas 0-6 e 1-7 riscadas, o dado na
+7, o braseiro subindo, aceso, o nicho e a gema. Fotos em `docs/videos/c2c8_*.png` (a lona do parapeito, o polido de perto com o Fogo na mão, o polido
+esfregado, a lona queimando, a lousa com placas travadas, o braseiro subindo, aceso) e o vídeo `docs/videos/c2c8.mp4` (14 s).
+
+**Para depois (proposta, não feita):** o pátio podia ganhar mais um entulho de pátio de içar (um contrapeso rachado encostado no arrimo, um
+rolo de corda podre) para a lona ser uma coisa entre outras; ficou de fora para não encher o respiro sem pedir.

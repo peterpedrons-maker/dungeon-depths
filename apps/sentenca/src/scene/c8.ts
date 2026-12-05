@@ -22,7 +22,8 @@
 // com o dado de Peso, pousar e recolher nas placas 0, 1, 5, 6 e 7 (cada uma fica embaixo); riscar com o giz, no chão, de 0 a 6 e de 1 a 7 (por cima
 // das placas 3 e 4). O braseiro sobe; o Fogo nele abre o nicho. A ordem dos pontos e do giz é livre.
 import * as THREE from 'three';
-import type { Kit } from './kit';
+import { lambert, type Kit } from './kit';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Box, Ctx, Interactable, Rect } from './types';
 import type { Batch } from './peso';
 import { glyphPattern, makeGemNiche, makeRiser } from './firegrid';
@@ -120,6 +121,52 @@ function tarpImage(w: number, d: number, seed: number) {
       img.data[o + 2] = v * 0.8;
       img.data[o + 3] = 255;
     }
+  // (cenógrafo, §156) o que o tempo fez no pano: a umidade que subiu do chão pela bainha (mais escura, em línguas), duas manchas de goteira
+  // com a borda mais escura (a água seca deixa o anel), um remendo costurado com o ponto visível e o mofo em pintas perto da borda. Nada
+  // regular: o pano é velho e foi largado, não é peça de nada
+  const shade = (x: number, y: number, f: number, warm = 1) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const o = (y * W + x) * 4;
+    img.data[o] = Math.min(255, img.data[o] * f);
+    img.data[o + 1] = Math.min(255, img.data[o + 1] * f);
+    img.data[o + 2] = Math.min(255, img.data[o + 2] * f * warm);
+  };
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const edge = Math.min(x, y, W - 1 - x, H - 1 - y);
+      const reach = 4 + 3 * Math.sin(x * 0.37 + y * 0.11 + seed) + 2 * Math.sin(y * 0.53 - x * 0.19);
+      if (edge < reach) shade(x, y, 0.8 + 0.2 * (edge / Math.max(1, reach)), 1.04);
+    }
+  for (let k = 0; k < 2; k++) {
+    const cx = W * (0.25 + 0.5 * rnd());
+    const cy = H * (0.2 + 0.6 * rnd());
+    const R = 4 + rnd() * 4;
+    for (let y = Math.floor(cy - R - 2); y <= cy + R + 2; y++)
+      for (let x = Math.floor(cx - R - 2); x <= cx + R + 2; x++) {
+        const a = Math.atan2(y - cy, x - cx);
+        const d = Math.hypot(x - cx, y - cy) / (R * (1 + 0.18 * Math.sin(a * 3 + k)));
+        if (d < 1) shade(x, y, d > 0.82 ? 0.78 : 0.93);
+      }
+  }
+  {
+    const px = Math.floor(W * 0.68);
+    const py = Math.floor(H * 0.3);
+    const pw = 6;
+    const ph = 5;
+    for (let y = py; y < py + ph; y++)
+      for (let x = px; x < px + pw; x++) {
+        const rim = x === px || y === py || x === px + pw - 1 || y === py + ph - 1;
+        shade(x, y, rim ? ((x + y) % 2 ? 0.62 : 1.0) : 1.1, rim ? 1 : 0.92);
+      }
+  }
+  for (let k = 0; k < 40; k++) {
+    const side = Math.floor(rnd() * 4);
+    const t = rnd();
+    const d = Math.floor(rnd() * rnd() * 7) + 1;
+    const x = side === 0 ? d : side === 1 ? W - 1 - d : Math.floor(t * W);
+    const y = side === 2 ? d : side === 3 ? H - 1 - d : Math.floor(t * H);
+    shade(x, y, 0.72, 1.06);
+  }
   return img;
 }
 
@@ -159,18 +206,65 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
     const e = Math.min(x - tx0, tx1 - x, z - tz0, tz1 - z);
     return e < 0.12 ? L.baixo * 0.4 + (h - L.baixo * 0.4) * Math.max(0, e / 0.12) : h;
   };
+  // (cenógrafo, §156) o pano não é uma chapa: as RUGAS de quem o jogou ali (ondas baixas e tortas, até ~1,5 cm, que quebram a régua dos nove
+  // relevos sem apagá-los) e um CANTO DOBRADO para trás (o de cá, do lado da escada: o vento ou um pé o virou), que mostra o chão embaixo. Só a
+  // malha: a caixa do dado, a queima (pintada na textura, pela posição do pano estendido) e o relevo das molduras (`tarpH`) são os mesmos
+  const wrinkle = (x: number, z: number) => {
+    const e = Math.min(x - tx0, tx1 - x, z - tz0, tz1 - z);
+    const w = 0.007 * Math.sin(x * 2.3 + z * 0.9) * Math.sin(z * 1.7 - x * 0.6 + 1.3) + 0.005 * Math.sin(x * 4.1 - z * 3.2) + 0.004 * Math.sin((x + z) * 5.3);
+    return w * Math.min(1, Math.max(0, e / 0.25));
+  };
+  // (entre as placas, o pano grosso faz PONTE de moldura a moldura e cede pouco, um terço do vão: caindo até o chão, cada cruzamento virava um
+  // poço, e a oclusão do jogo desenhava nove losangos escuros em grade, de longe, no celular: um tabuleiro. Fora da grade, ele cai até o chão)
+  const ext = P + G.meia + 0.08;
+  const tarpY = (x: number, z: number) => {
+    const h = tarpH(x, z);
+    const inGrid = Math.abs(x - mx) < ext && Math.abs(z - mz) < ext;
+    // (na grade, as rugas só sobem: descendo, a moldura de pedra e a chapa do ferrolho furavam o pano)
+    // (e o pano, à vista, fica 2,5 cm acima da caixa do dado: no celular a profundidade tem pouca precisão, e a 7 m o alto das placas, 2,5 cm
+    // embaixo, furava o pano: o miolo escuro das nove placas aparecia em grade. O dado pousado na lona afunda um nada no pano, como afundaria)
+    const e = Math.max(Math.abs(x - mx), Math.abs(z - mz));
+    const lift = 0.025 * Math.min(1, Math.max(0, (ext + 0.25 - e) / 0.25));
+    const w = wrinkle(x, z);
+    return Math.max(0.006, (inGrid ? L.alto - (L.alto - h) * 0.35 + Math.abs(w) : h + w) + lift);
+  };
+  const FOLD = 0.8; // (o canto dobrado: as pernas do triângulo, m)
   const SEGX = Math.round(TW / 0.15);
   const SEGZ = Math.round(TD / 0.15);
   const tarpGeo = new THREE.PlaneGeometry(TW, TD, SEGX, SEGZ);
   tarpGeo.rotateX(-Math.PI / 2);
   {
     const pos = tarpGeo.attributes.position as THREE.BufferAttribute;
+    // (a cor por vértice: o avesso da aba dobrada, mais escuro, e a dobra, um nada mais clara; o resto, 1)
+    const col = new Float32Array(pos.count * 3).fill(1);
+    tarpGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     for (let k = 0; k < pos.count; k++) {
       const x = pos.getX(k) + (tx0 + tx1) / 2;
       const z = pos.getZ(k) + (tz0 + tz1) / 2;
-      pos.setY(k, tarpH(x, z));
+      // o canto (tx1, tz0) dobrado sobre a reta de (tx1 - FOLD, tz0) a (tx1, tz0 + FOLD): o ponto vai para o espelho dele, por cima do pano
+      const d = FOLD - (tx1 - x + (z - tz0));
+      if (d > 0) {
+        const fx = x - d;
+        const fz = z + d;
+        pos.setX(k, fx - (tx0 + tx1) / 2);
+        pos.setZ(k, fz - (tz0 + tz1) / 2);
+        pos.setY(k, tarpY(fx, fz) + 0.014 + 0.03 * Math.min(1, d / 0.2) * (1 - d / (FOLD * 1.3)));
+        col.fill(d < 0.12 ? 0.8 : 0.6, k * 3, k * 3 + 3);
+      } else {
+        pos.setY(k, tarpY(x, z) + (d > -0.1 ? 0.012 * (1 + d / 0.1) : 0));
+        if (d > -0.16) col.fill(1.12, k * 3, k * 3 + 3);
+      }
     }
     tarpGeo.computeVertexNormals();
+    // (a luz desenha o relevo, mas pela metade: as normais do pano ficam com metade da inclinação. O relevo das molduras é para quem olha com
+    // atenção, de cima, na luz rasante, não um tabuleiro que se lê de longe)
+    const nrm = tarpGeo.attributes.normal as THREE.BufferAttribute;
+    for (let k = 0; k < nrm.count; k++) {
+      const nx = nrm.getX(k) * 0.5;
+      const nz = nrm.getZ(k) * 0.5;
+      const ny = Math.sign(nrm.getY(k) || 1) * Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
+      nrm.setXYZ(k, nx, ny, nz);
+    }
   }
   const orig = tarpImage(TW, TD, 9173);
   // a poeira assenta nos vales do pano, entre as molduras: do parapeito, os nove quadrados se leem pelo claro e escuro, não só pela luz rasante
@@ -179,7 +273,10 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
     for (let px = 0; px < orig.width; px++) {
       const k = (L.alto - tarpH(tx0 + (px + 0.5) * (TW / orig.width), tz0 + (py + 0.5) * (TD / orig.height))) / (L.alto - L.baixo);
       const o = (py * orig.width + px) * 4;
-      const f = 1 - 0.22 * Math.max(0, Math.min(1, k));
+      // (cenógrafo: 0,22 desenhava um tabuleiro de longe, a coisa mais regular do pátio; a poeira junta MENOS e não por igual, em manchas: os
+      // nove relevos ficam para quem olha com atenção, de cima, na luz rasante das tochas da parede norte)
+      const blot = 0.55 + 0.45 * Math.sin(px * 0.31 + py * 0.17) * Math.sin(py * 0.23 - px * 0.13 + 2.1);
+      const f = 1 - 0.08 * blot * Math.max(0, Math.min(1, k));
       orig.data[o] *= f;
       orig.data[o + 1] *= f;
       orig.data[o + 2] *= f;
@@ -198,7 +295,7 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
   tarpTex.magFilter = tarpTex.minFilter = THREE.NearestFilter;
   tarpTex.generateMipmaps = false;
   tarpTex.colorSpace = THREE.SRGBColorSpace;
-  const tarpMat = new THREE.MeshLambertMaterial({ map: tarpTex, alphaTest: 0.5, side: THREE.DoubleSide });
+  const tarpMat = new THREE.MeshLambertMaterial({ map: tarpTex, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true });
   const tarpMesh = new THREE.Mesh(tarpGeo, tarpMat);
   tarpMesh.position.set((tx0 + tx1) / 2, Y, (tz0 + tz1) / 2);
   tarpMesh.receiveShadow = true;
@@ -271,9 +368,70 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
   const pressed = new Array(9).fill(false);
   const plates = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
     const [x, z] = hook.cell(i);
-    return makePlate(kit, ctx, { x, z, y: Y, half: G.meia, load: () => latched[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: hook.batch });
+    return makePlate(kit, ctx, { x, z, y: Y, half: G.meia, load: () => latched[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: hook.batch, contact: false });
   });
+  // AS SOMBRAS DE CONTATO das placas numa malha à parte, que só aparece com a lona queimada (cenógrafo, §156): na malha de todas as sombras da
+  // sala, o deslocamento de profundidade delas, na imagem pequena do celular, passava por cima do pano, e as nove manchas escuras desenhavam a
+  // grade de longe. Uma malha, um desenho
+  const contactMesh = (() => {
+    const before = new Set(kit.group.children);
+    for (let i = 0; i < 9; i++) {
+      const [x, z] = hook.cell(i);
+      kit.contact(x, z, 2 * G.meia + 0.4, 2 * G.meia + 0.4, Y);
+    }
+    const made = kit.group.children.filter((c) => !before.has(c)) as THREE.Mesh[];
+    kit.group.remove(...made);
+    const geo = mergeGeometries(made.map((m) => (m.updateMatrix(), m.geometry.clone().applyMatrix4(m.matrix))));
+    const cm = new THREE.Mesh(geo ?? undefined, made[0].material);
+    cm.renderOrder = 3;
+    cm.visible = false;
+    cm.userData.noCollide = true; // (sombra pintada no chão)
+    cm.userData.noShadow = true;
+    made.forEach((m) => m.geometry.dispose());
+    kit.group.add(cm);
+    return cm;
+  })();
   const covered = () => tarp !== 'gone';
+  // A LINGUETA À VISTA (cenógrafo, §156; só desenho, a regra é a de cima): em cada placa, nas duas bordas da moldura no sentido das fileiras (a
+  // de lá e a de cá de quem olha do parapeito), uma chapa de ferro embutida no alto da moldura (sempre à vista: aqui há um ferrolho) e, embaixo
+  // dela, a lingueta, escondida dentro da moldura. Travada a placa, a lingueta salta 7 cm por cima da laje afundada e a segura; solta, volta para
+  // dentro. Quatro peças por placa, 36 numa malha só (um desenho)
+  const LAT = { out: 0.09, len: 0.24, deep: 0.07, h: 0.03 };
+  const latchMat = lambert(null, 0xa8b2be); // (o ferro gasto e claro de tanto morder: no fundo escuro da placa afundada, ele se lê)
+  const latchMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), latchMat, 36);
+  latchMesh.userData.noCollide = true; // (ferragem de 2 cm embutida na moldura e na borda da laje: dentro da caixa das placas)
+  latchMesh.userData.noShadow = true;
+  latchMesh.userData.noPlan = true;
+  latchMesh.frustumCulled = false;
+  kit.group.add(latchMesh);
+  const latchK = new Array(9).fill(0);
+  const lm = new THREE.Matrix4();
+  const lq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(ay[0], 0, ay[1]));
+  const lv = new THREE.Vector3();
+  const ls = new THREE.Vector3();
+  const setLatch = (i: number) => {
+    const [x, z] = hook.cell(i);
+    [-1, 1].forEach((s, j) => {
+      // (no espaço da placa: `a` ao longo das fileiras, para fora; a lingueta recolhida fica entre meia + 1 cm e meia + 8 cm, dentro da moldura)
+      const keepA = G.meia + 0.04;
+      lv.set(x + s * keepA * ay[0], Y + 0.081, z + s * keepA * ay[1]);
+      ls.set(0.08, 0.006, 0.3);
+      latchMesh.setMatrixAt(i * 4 + j * 2, lm.compose(lv, lq, ls));
+      const a = G.meia + 0.045 - latchK[i] * LAT.out;
+      lv.set(x + s * a * ay[0], Y + 0.003 + LAT.h / 2, z + s * a * ay[1]);
+      ls.set(LAT.deep, LAT.h, LAT.len);
+      latchMesh.setMatrixAt(i * 4 + j * 2 + 1, lm.compose(lv, lq, ls));
+    });
+    latchMesh.instanceMatrix.needsUpdate = true;
+  };
+  for (let i = 0; i < 9; i++) setLatch(i);
+  {
+    // (a chapa embutida, mais escura: só a lingueta, que morde, tem o ferro gasto e claro)
+    const dk = new THREE.Color(0.3, 0.31, 0.33);
+    const lt = new THREE.Color(1, 1, 1);
+    for (let k = 0; k < 36; k++) latchMesh.setColorAt(k, k % 2 ? lt : dk);
+    if (latchMesh.instanceColor) latchMesh.instanceColor.needsUpdate = true;
+  }
 
   // ── o giz: os vãos riscados (a Casa olha uns pontos em cada vão; um risco que passa a menos de `lat` de todos eles conta) ──
   const hu = G.meia / P;
@@ -366,7 +524,7 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
           const fx = ign[0] + Math.cos(a) * (front - 0.06);
           const fz = ign[1] + Math.sin(a) * (front - 0.06);
           f.visible = live && fx > tx0 + 0.05 && fx < tx1 - 0.05 && fz > tz0 + 0.05 && fz < tz1 - 0.05;
-          f.position.set(fx, Y + tarpH(fx, fz) - 0.02, fz);
+          f.position.set(fx, Y + tarpY(fx, fz) - 0.02, fz);
           f.material.map = kit.frame(t * 10 + k * 3);
         });
         glow.pos.set(ign[0], Y + 0.7, ign[1]);
@@ -390,6 +548,12 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
           }
           pressed[i] = now;
           plates[i].update(dt);
+          // (a lingueta: salta rápido, num estalo, quando trava; volta quando solta)
+          const kt = latched[i] ? 1 : 0;
+          if (latchK[i] !== kt) {
+            latchK[i] = Math.abs(kt - latchK[i]) < 0.02 ? kt : latchK[i] + (kt - latchK[i]) * Math.min(1, dt * 28);
+            setLatch(i);
+          }
         }
       }
       // a leitura: com a lona queimada, os pontos e os riscos de CONTAR
@@ -402,6 +566,14 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
           riser.raise();
           ctx.caption(T('O chão se abriu', 'The floor opened', 'El suelo se abrió'), T('O peso e o giz escreveram alguma coisa.', 'The weight and the chalk wrote something.', 'El peso y la tiza escribieron algo.'), '#7ad8ff');
         }
+      }
+      latchMesh.visible = tarp !== 'whole'; // (embaixo da lona inteira, o ferrolho não se vê)
+      contactMesh.visible = tarp === 'gone';
+      // (as lajes embaixo da lona só aparecem quando a queima passa por elas: no celular, a profundidade tem pouca precisão e, de longe, o miolo
+      // escuro de cada laje furava o pano, nove manchas em grade)
+      for (let i = 0; i < 9; i++) {
+        const [cx, cz] = hook.cell(i);
+        plates[i].slab.visible = tarp === 'gone' || (tarp === 'burning' && Math.hypot(cx - ign[0], cz - ign[1]) < front - L.carvao + G.meia);
       }
       riser.update(dt, t);
       // (as rachaduras frias ficam embaixo da lona: o decalque delas, puxado para a frente, aparecia por cima do pano visto do parapeito. Elas
@@ -425,6 +597,8 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
       glow.intensity = 0;
       latched.fill(false);
       pressed.fill(false);
+      latchK.fill(0);
+      for (let i = 0; i < 9; i++) setLatch(i);
       plates.forEach((p) => p.reset());
       raised = false;
       readT = 0;

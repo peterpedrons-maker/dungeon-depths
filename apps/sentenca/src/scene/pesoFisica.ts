@@ -31,7 +31,7 @@ export interface Plate {
 // (cenógrafo) Os materiais são os mesmos para todas as placas, e a laje tem três grupos em vez de seis (lados, topo, lados): a mesma imagem.
 let plateM: { side: THREE.MeshLambertMaterial; rim: THREE.MeshLambertMaterial; top: THREE.MeshLambertMaterial; pit: THREE.MeshBasicMaterial } | null = null;
 const plateMats = () => (plateM ??= { side: lambert(null, 0x2e3230), rim: lambert(null, 0x3c4442), top: lambert(plateTexture()), pit: new THREE.MeshBasicMaterial({ color: 0x050606 }) });
-export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: number; half?: number; onChange?: (down: boolean) => void; load?: () => boolean; quiet?: () => boolean; batch?: Batch }): Plate & { boxes: Box[] } {
+export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: number; half?: number; onChange?: (down: boolean) => void; load?: () => boolean; quiet?: () => boolean; batch?: Batch; contact?: boolean }): Plate & { boxes: Box[]; slab: THREE.Mesh } {
   const y = o.y ?? 0;
   const half = o.half ?? 0.7;
   const DROP = 0.07;
@@ -60,7 +60,7 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
   slab.position.set(o.x, y + 0.035, o.z);
   slab.receiveShadow = true;
   kit.group.add(slab);
-  kit.contact(o.x, o.z, 2 * half + 0.4, 2 * half + 0.4, y);
+  if (o.contact !== false) kit.contact(o.x, o.z, 2 * half + 0.4, 2 * half + 0.4, y); // (a C8 faz as dela: embaixo da lona, §156)
   const top = box(o.x - half, y, o.z - half, o.x + half, y + 0.07, o.z + half);
   let down = false;
   let k = 0;
@@ -73,6 +73,7 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
     x: o.x,
     z: o.z,
     boxes: [top],
+    slab, // (a laje que desce: a C8 a esconde embaixo da lona, §156)
     get down() {
       return down;
     },

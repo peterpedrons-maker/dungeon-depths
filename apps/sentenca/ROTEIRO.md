@@ -33,7 +33,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s5–s9 | A Lousa de Pedra · As Gangorras · A Balança Acesa · As Pontes Levadiças · A Gaiola | prontas |
 | — | a cena do giz (2º andar da Biblioteca) | pronta |
 | s10 | O Arquivo Alto | pronta |
-| s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta; **a C8 nova no jogo** (05/12, opção A do Pedro, DESIGN §156: a lona que o Fogo queima, a capa polida que só o giz esfregado mostra, as placas que travam; a gema `c8` continua aqui). **Falta:** a arte da lona e da lousa (cenógrafo) |
+| s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta; **a C8 nova no jogo** (05/12, opção A do Pedro, DESIGN §156: a lona que o Fogo queima, a capa polida que só o giz esfregado mostra, as placas que travam; a gema `c8` continua aqui); **arte feita** (05/12, cenógrafo, DESIGN §156.1: a lona como entulho, a lingueta à vista, o polido em véu) |
 | s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
 | s15 | A Balança que Fala (3ª gema, `esc`) | **pronta**: puzzle, textos e arte (05/12: a arte trazida de volta de `docs/pausado/`, DESIGN §142.6; a legenda «Iguais por fora.» e o inglês «The Scale that Speaks» já no jogo) |
 | s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **pronta**: puzzle, arte e textos (05/12: os textos do narrador, DESIGN §143.8: legenda «Fuligem até o teto.», o nome e o erro confirmados, sem pensamento nem fala; a folha **p26** no segredo da laje que a cal contorna no escuro, perto da entrada; antes: puzzle trazido do patch e conferido pelo enigmista, DESIGN §143.6; a arte, §143.7: as canaletas de parede num cordão de pedra com fuligem, o brilho da frente de fogo, as prateleiras do óleo, o contrapeso da porta que desce quando ela abre; resolvida no navegador com arremessos de verdade, PC e celular). **Falta:** os textos (narrador: nome, subtítulo e legenda são placeholders) e a folha p26 (o segredo perto da entrada; o chão de lá ficou livre) |
@@ -53,7 +53,7 @@ s18).
    trabalho de cada quadro no celular (picos ainda acima de 50 ms; medir com `tools/verify_desempenho.mjs`) e testar no Android do Pedro.
    **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6), o puzzle da s16 (§143.6), a arte dela (§143.7) e a C8 nova (§156) já estão
    no jogo; o patch de `docs/pausado/` acabou (nada mais ficou lá).
-   **Próximo do cenógrafo:** a arte da lona e da lousa da C8 (s11; o que está lá é o funcional legível; o pedido em DESIGN §156, «Para os outros»).
+   A arte da C8 (s11) está feita (DESIGN §156.1): a lona velha que não lê como peça, a lingueta que salta na placa travada, o polido como um trecho mais liso.
 1. Terminar o capítulo 2: s15 a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
 2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.

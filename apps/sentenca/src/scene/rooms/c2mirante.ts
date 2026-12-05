@@ -14,7 +14,7 @@
 // enigmista escreveu junto), entregues pelo gancho `C8Hook`.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert, lightEnv } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { floorPlane, ST, stoneBox } from '../arch';
 import { stainTexture } from '../textures';
 import { ceilingWithHoles } from '../skyhole';
 import { traces } from './dress';
@@ -235,16 +235,22 @@ export function buildC2Mirante(ctx: Ctx): Room {
   kit.web(rowX[0] - 0.05, ROPE_TOP + 0.3, TRAVE_Z[0] + 0.05, 0, 1, false, 0.6);
   kit.web(rowX[2] + 0.05, ROPE_TOP + 0.3, TRAVE_Z[1] - 0.05, 0, -1, true, 0.55);
   {
+    // (os nove olhais e os nove tocos de corda queimada fora do lote da sala e SEM sombra, §156: a tocha da passarela fica acima da trave e, no
+    // celular, com o mapa de sombra grosso, cada olhal virava um losango escuro na lona, nove em grade: o tabuleiro que a lona esconde. Os tocos
+    // numa malha só, os olhais em outra)
     const stubM = lambert(null, 0x2a2018);
+    const SB = new Batch();
     for (let i = 0; i < 9; i++) {
       const [rx, rz] = cellXZ(i);
-      B.add(placed(new THREE.TorusGeometry(0.05, 0.016, 4, 8).rotateX(Math.PI / 2), M.iron, rx, ROPE_TOP - 0.02, rz));
+      SB.add(placed(new THREE.TorusGeometry(0.05, 0.016, 4, 8).rotateX(Math.PI / 2), M.iron, rx, ROPE_TOP - 0.02, rz));
       const len = 0.18 + ((i * 7) % 5) * 0.05;
-      const stub = placed(new THREE.BoxGeometry(0.05, len, 0.05), stubM, rx, ROPE_TOP - 0.04 - len / 2, rz);
-      stub.userData.noCollide = true; // (um toco de corda de 5 cm preso no olhal, a 3,9 m do chão do pátio)
-      stub.userData.noShadow = true;
-      kit.group.add(stub);
+      SB.add(placed(new THREE.BoxGeometry(0.05, len, 0.05), stubM, rx, ROPE_TOP - 0.04 - len / 2, rz));
       kit.decal(0.9, 0.9, 'p2sootc8', sootTexture, rx, CEIL - 0.005, rz, Math.PI / 2, 0, rx * 1.7);
+    }
+    for (const m of SB.flush(kit, false)) {
+      m.userData.noCollide = true; // (tocos de corda de 5 cm presos nos olhais, a 3,9 m do chão do pátio)
+      m.userData.noShadow = true;
+      m.castShadow = false;
     }
   }
   // O GANCHO DA C8 (os nomes que o `makeC8` usa: src/scene/c8.ts, `C8Hook`)
@@ -264,6 +270,21 @@ export function buildC2Mirante(ctx: Ctx): Room {
     batch: B,
   };
   const c8 = makeC8(kit, ctx, hook, { gem: 'c8' });
+  // (cenógrafo, §156) quem largou a lona ali prendeu os cantos de lá e de cá do sul com dois cacos de pedra lavrada (os do norte, um ficou
+  // dobrado, o outro rente ao nicho): é o que faz dela um pano de cobrir entulho, não uma coisa. Os cacos ficam na bainha, longe das placas
+  // (a 0,5 m ou mais) e do pé da escada; queimada a lona, ficam no chão
+  for (const [x, z, w, h, d, ry] of [
+    [C8.TARP[0] + 0.24, C8.TARP[3] - 0.22, 0.36, 0.17, 0.26, 0.35],
+    [C8.TARP[2] - 0.26, C8.TARP[3] - 0.2, 0.27, 0.14, 0.22, -0.5],
+  ] as const) {
+    const s = stoneBox(w, h, d, M.dressed, x, LOW + 0.012 + h / 2, z);
+    s.rotation.y = ry;
+    B.add(s);
+    kit.contact(x, z, w + 0.35, d + 0.35, LOW);
+    const rr = Math.max(w, d) / 2 + 0.03;
+    boxes.push(box(x - rr, LOW, z - rr, x + rr, LOW + 0.012 + h, z + rr));
+    rects.push([x - rr, z - rr, x + rr, z + rr, LOW + 0.012 + h]);
+  }
 
   // ══ A GALERIA: a borda do salão (os pilares, a viga, a guarda de ferro), a VARANDA, o PATAMAR da escada de serviço, os bancos ══
   // A VIGA DA BORDA, de pedra lavrada, do pilar do canto até a parede leste, nos dois pilares (o do meio levou uma cinta: o vão do salão pesa)
@@ -924,23 +945,50 @@ function polishedClue(kit: Kit, ctx: Ctx, cx: number, y: number, cz: number) {
   chalkAlong(plot, [[9, 5], [10, 20], [9.5, 35]], 0, 40, 2.4);
   chalkAlong(plot, [[20.5, 6], [20, 21], [21, 34]], 0, 40, 2.4);
   chalkDot(plot, 31, 20, 3);
-  // a pedra polida: uma laje fina por cima da capa (é superfície: o giz risca nela), mais clara, de grão fino, com o brilho gasto das mãos
+  // a pedra polida: uma laje fina por cima da capa (é superfície: o giz risca nela). (cenógrafo, §156) NÃO é uma chapa mais clara: é um VÉU
+  // meio transparente, de cor de pedra um nada mais clara e sem grão, que só tira o grão e o escuro da capa onde as mãos gastaram, com a borda
+  // desfeita (duas palmas e o meio, mais gasto onde se apoiava mais). Não escreve a profundidade (o contorno do jogo não desenha a borda dela)
+  // e fica na luz da sala como a capa: de longe, a capa; de perto, curioso, um trecho mais liso. Com o Fogo na mão, a capa e o polido pegam o
+  // mesmo laranja (a chapa clara de antes ficava dourada, a cor da escrita acesa, §138)
   const r = rngOf(4471);
-  const SN = 24;
-  const polT = canvasTex(SN, Math.round(SN * 1.7), (g) => {
-    for (let yy = 0; yy < Math.round(SN * 1.7); yy++)
-      for (let xx = 0; xx < SN; xx++) {
-        const v = r();
-        g.fillStyle = v < 0.04 ? '#a8aca2' : v < 0.7 ? '#bcc0b6' : v < 0.97 ? '#c4c8be' : '#d0d4ca';
-        g.fillRect(xx, yy, 1, 1);
+  const SW = 24;
+  const SH = 45;
+  const polT = canvasTex(SW, SH, (g) => {
+    const img = g.createImageData(SW, SH);
+    // (as duas palmas: de pé no parapeito, olhando a lousa; a textura de pé no comprimento da capa, `v` ao longo de z)
+    const lobes: [number, number, number, number, number][] = [
+      [0.46, 0.27, 0.3, 0.2, 1.0],
+      [0.52, 0.73, 0.3, 0.21, 1.0],
+      [0.5, 0.5, 0.36, 0.42, 0.75],
+    ];
+    for (let yy = 0; yy < SH; yy++)
+      for (let xx = 0; xx < SW; xx++) {
+        const u = (xx + 0.5) / SW;
+        const v = (yy + 0.5) / SH;
+        let k = 0;
+        for (const [lu, lv, ru, rv, w] of lobes) {
+          const a = Math.atan2(v - lv, u - lu);
+          const edge = 1 + 0.16 * Math.sin(a * 3 + lu * 9) + 0.08 * Math.sin(a * 7 + lv * 5);
+          const d = Math.hypot((u - lu) / ru, (v - lv) / rv) / edge;
+          k = Math.max(k, w * Math.max(0, 1 - d));
+        }
+        const o = (yy * SW + xx) * 4;
+        const n = (r() - 0.5) * 6;
+        img.data[o] = 164 + n;
+        img.data[o + 1] = 159 + n;
+        img.data[o + 2] = 147 + n;
+        img.data[o + 3] = Math.round(255 * Math.min(0.42, Math.pow(k, 0.8) * 0.55));
       }
+    g.putImageData(img, 0, 0);
   });
-  // (um pouco abaixo do branco: com o Fogo na mão, a luz da câmera deixava o polido dourado de chapa, a cor da escrita acesa; §138. A arte final é
-  // do cenógrafo)
-  const polM = lambert(polT, 0xc4c6be);
+  const polM = lambert(polT, 0xffffff);
+  polM.transparent = true;
+  polM.depthWrite = false;
+  polM.alphaTest = 0.02;
   const strip = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.006, 0.68), polM);
   strip.position.set(cx, y + 0.003, cz);
   strip.receiveShadow = true;
+  strip.renderOrder = 3;
   kit.add(strip); // (é superfície: o giz risca nela; dentro da caixa do parapeito, 6 mm acima da capa)
   // o giz velho de quem esfregou antes (decalque frio, sem luz própria, como o pó de giz da s10)
   const oldC = document.createElement('canvas');
