@@ -428,8 +428,10 @@ export function buildRespiro4(ctx: Ctx): Room {
         p.y = H - R;
         if (vel.y > 0) vel.y = -vel.y * e;
       }
+      // (a parede da galeria só deixa passar pelo vão da P4 aberta; já dentro da câmara, quem segura o dado são as caixas dela)
       const inP4 = p4.isOpen() && p.z > P4Z - P4W / 2 + R && p.z < P4Z + P4W / 2 - R && p.y > L3 && p.y < L3 + P4H - R;
-      if (p.x < X0 + R && !inP4 && p.x > X0 - 0.5) {
+      const inChamber = p4.isOpen() && p.x < X0 && p.z > P4Z - 1.0 && p.z < P4Z + 1.0 && p.y > L3 - 0.1 && p.y < L3 + 2.6;
+      if (p.x < X0 + R && !inP4 && !inChamber) {
         p.x = X0 + R;
         if (vel.x < 0) vel.x = -vel.x * e;
       } else if (p.x > X1 - R) {

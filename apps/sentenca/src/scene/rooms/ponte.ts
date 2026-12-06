@@ -184,6 +184,18 @@ export function buildPonte(ctx: Ctx): Room {
     const cz1 = inner === 'z0' ? z0 + CURB : inner === 'z1' ? z1 + 0.04 : z1;
     const at = (x: number, z: number) => rampY(Math.min(x1 - 1e-3, Math.max(x0 + 1e-3, x)), Math.min(z1 - 1e-3, Math.max(z0 + 1e-3, z)));
     kit.add(wedge(cx0, cz0, cx1, cz1, (x, z) => at(x, z) + 0.12, kit.slab, kit.slab, (x, z) => at(x, z) - 0.62));
+    // (o meio-fio segura o dado, em pedaços que acompanham a escada, como o corrimão: DESIGN.md §124)
+    {
+      const cl = alongX ? cx1 - cx0 : cz1 - cz0;
+      const cn = Math.max(1, Math.round(cl / 0.6));
+      for (let k = 0; k < cn; k++) {
+        const [a, b] = [k / cn, (k + 1) / cn];
+        const [xa, xb] = alongX ? [cx0 + (cx1 - cx0) * a, cx0 + (cx1 - cx0) * b] : [cx0, cx1];
+        const [za, zb] = alongX ? [cz0, cz1] : [cz0 + (cz1 - cz0) * a, cz0 + (cz1 - cz0) * b];
+        const ys = [at(xa, za), at(xb, zb), at(xa, zb), at(xb, za)];
+        boxes.push(mkBox(xa, Math.min(...ys) - 0.62, za, xb, Math.max(...ys) + 0.12, zb));
+      }
+    }
     // os degraus, entre o meio-fio e a parede do fosso
     const tx0 = inner === 'x0' ? x0 + CURB : x0;
     const tx1 = inner === 'x1' ? x1 - CURB : x1;
@@ -212,6 +224,9 @@ export function buildPonte(ctx: Ctx): Room {
         kit.box(tx1 - tx0, top - TH - bottom, len, kit.stone, (tx0 + tx1) / 2, (top - TH + bottom) / 2, (sa + sb) / 2);
         kit.box(tx1 - tx0, TH, nb - na, kit.slab, (tx0 + tx1) / 2, top - TH / 2, (na + nb) / 2);
       }
+      // (o degrau segura o dado: a pedra e o focinho; DESIGN.md §124)
+      if (alongX) boxes.push(mkBox(Math.min(na, sa), bottom, tz0, Math.max(nb, sb), top, tz1));
+      else boxes.push(mkBox(tx0, bottom, Math.min(na, sa), tx1, top, Math.max(nb, sb)));
     }
   };
   // os PILARES dos cantos de dentro: sobem do chão do fundo e passam do corrimão (amarram a escada e dão o prumo do fosso visto de baixo)
@@ -225,8 +240,11 @@ export function buildPonte(ctx: Ctx): Room {
     kit.box(S2 + 0.12, 0.12, S2 + 0.12, kit.slab, x, hTop + 0.06, z); // o capitel
     kit.box(0.16, 0.18, 0.16, kit.slab, x, hTop + 0.21, z); // o remate
     newelRects.push([x - S2 / 2, z - S2 / 2, x + S2 / 2, z + S2 / 2]);
-    // (para o dado, só até a escada, como os corrimãos: o pilar não pode desviar um arremesso da galeria para os braseiros do fundo)
-    boxes.push(mkBox(x - S2 / 2, 0, z - S2 / 2, x + S2 / 2, y, z + S2 / 2));
+    // (o pilar inteiro segura o dado, da base ao remate: DESIGN.md §124. Ele fica no canto de dentro da escada, longe da linha da galeria aos
+    // braseiros do fundo, que passa pelo meio do fosso)
+    const B2 = (S2 + 0.12) / 2;
+    boxes.push(mkBox(x - B2, 0, z - B2, x + B2, 0.3, z + B2), mkBox(x - S2 / 2, 0, z - S2 / 2, x + S2 / 2, hTop + 0.3, z + S2 / 2));
+    boxes.push(mkBox(x - B2, y, z - B2, x + B2, y + 0.1, z + B2), mkBox(x - B2, hTop, z - B2, x + B2, hTop + 0.12, z + B2));
   };
   // lado norte, começo (logo depois do patamar) e o canto NE
   flight(LAND.x1, ZN, IN, PZ1, 'z0');

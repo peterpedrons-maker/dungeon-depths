@@ -389,6 +389,9 @@ export function makePassagem(kit: Kit, ctx: Ctx, o: PassagemOpts) {
   add(new THREE.BoxGeometry((LEN - W) / 2, CEIL, 0.06), brick, -(LEN + W) / 4, CEIL / 2, cz1 + 0.03);
   add(new THREE.BoxGeometry((LEN - W) / 2, CEIL, 0.06), brick, (LEN + W) / 4, CEIL / 2, cz1 + 0.03);
   if (CEIL > SH) add(new THREE.BoxGeometry(W, CEIL - SH, 0.06), brick, 0, (CEIL + SH) / 2, cz1 + 0.03);
+  // (seguram o dado, DESIGN.md §124: estes pedaços e, na frente deles, a parede da sala dos dois lados do vão, vista de dentro da câmara)
+  boxes.push(boxOf(-LEN / 2 - 0.3, 0, cz1, -W / 2, CEIL, 0.01), boxOf(W / 2, 0, cz1, LEN / 2 + 0.3, CEIL, 0.01));
+  if (CEIL > SH) boxes.push(boxOf(-W / 2, SH, cz1, W / 2, CEIL, cz1 + 0.06));
 
   // a laje lavrada do fundo com o GLIFO talhado em cima e, logo abaixo, o DESENHO (pedido do Pedro)
   const slabV = cz0 + 0.02;
@@ -441,6 +444,7 @@ export function makePassagem(kit: Kit, ctx: Ctx, o: PassagemOpts) {
       }
   }
   add(new THREE.BoxGeometry(W + 0.3, 0.16, 0.12), kit.slab, 0, SH + 0.08, 0.04); // a verga
+  boxes.push(boxOf(-(W + 0.3) / 2, SH, -0.02, (W + 0.3) / 2, SH + 0.16, 0.1)); // (a verga segura o dado)
   const leak = add(new THREE.PlaneGeometry(W, SH), new THREE.MeshBasicMaterial({ color: 0xd8dccc, fog: false }), 0, SH / 2, -TH - 0.04, 0, false);
   const seams = new THREE.Group();
   g.add(seams);
