@@ -17,7 +17,8 @@
 // vai (HISTORIA.md E3, força 1; sem fala). O SEGREDO: a laje em contrapeso, no canto da entrada (o dado de Peso no cesto aberto a ergue até a borda;
 // o nicho da gema, ao lado do título).
 // A ARTE (cenógrafo, DESIGN.md §142.6): uma sala de LER; um lampião em cima de cada coisa escrita, o cesto aberto de grade, as plaquetas. A máquina
-// nova (os arcos, as bocas, o estribo dos pratos) é a funcional legível: a arte fina fica para o cenógrafo.
+// nova (§166.1): a ferraria dos arcos, das roldanas, dos canos, das bocas e da régua, o estribo dos pratos, as pedras claras com a plaqueta, os
+// lampiões dos pratos por fora da máquina e a tábua da porta de uma linha; marcado «(a arte, §166.1)».
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
@@ -439,16 +440,23 @@ export function buildC2Cestos(ctx: Ctx): Room {
         const ins = kit.inscribe({ words: [nome], x, y: foot.y + dim.h * 0.48, z: LZ0 + dim.d / 2 + 0.024, nx: 0, nz: 1, size: Math.min(0.2, dim.h * 0.56), age: 0.12, seed: 1600 + k * 7 + (lado === 'P' ? 3 : 0), frame: true });
         for (const pp of ins.panels) g.attach(pp.mesh);
       } else {
-        // a PEDRA: o bloco de pedra lavrada com o rótulo talhado na frente (GRANDE ou PEQUENO) e a argola de ferro em cima
-        const st = placed(new THREE.BoxGeometry(dim.w, dim.h, dim.d), M.dressed, 0, dim.h / 2, 0);
+        // a PEDRA: o bloco com o rótulo na frente (GRANDE ou PEQUENO) e a argola de ferro em cima
+        // (a arte, §166.1) a pedra é a CLARA dos pesos do segredo (`paleStone`: a mesma do GRANDE e do PEQUENO presos na laje e do GRANDE do cesto
+        // aberto; o mesmo peso, a mesma pedra). Da galeria, contra a parede escura, a pedra clara salta e o cesto de ferro lê como cesto: a altura
+        // de cada coisa se lê de longe. O rótulo vai numa plaqueta da pedra escura dos cestos (a cal clara na pedra clara sumia de perto); o
+        // tamanho, o lugar e o glifo não mudaram
+        const st = placed(new THREE.BoxGeometry(dim.w, dim.h, dim.d), paleStone(), 0, dim.h / 2, 0);
         st.castShadow = true;
         st.userData.noCollide = true;
         g.add(st);
         const r = placed(new THREE.TorusGeometry(0.045, 0.014, 5, 10), M.iron, 0, dim.h + 0.05, 0);
         r.userData.noCollide = true;
         g.add(r);
+        const pl = placed(new THREE.BoxGeometry(dim.w * 0.82, dim.h * 0.7, 0.02), plaqueMat(), 0, dim.h * 0.5, dim.d / 2 + 0.01);
+        pl.userData.noCollide = true;
+        g.add(pl);
         g.updateMatrixWorld(true);
-        const ins = kit.inscribe({ words: [nome], x, y: foot.y + dim.h * 0.5, z: LZ0 + dim.d / 2 + 0.012, nx: 0, nz: 1, size: Math.min(0.2, dim.h * 0.62), age: 0.15, seed: 1640 + k * 7 + (lado === 'P' ? 3 : 0), frame: true });
+        const ins = kit.inscribe({ words: [nome], x, y: foot.y + dim.h * 0.5, z: LZ0 + dim.d / 2 + 0.024, nx: 0, nz: 1, size: Math.min(0.2, dim.h * 0.62), age: 0.15, seed: 1640 + k * 7 + (lado === 'P' ? 3 : 0), frame: true });
         for (const pp of ins.panels) g.attach(pp.mesh);
       }
       const ropeMat = ropeMat0().clone();
@@ -485,7 +493,7 @@ export function buildC2Cestos(ctx: Ctx): Room {
     setItem(it);
   };
   items.forEach(resetItem);
-  // AS BOCAS, OS TUBOS, AS ROLDANAS E OS ARCOS (ferro; o funcional legível, a arte fina é do cenógrafo): em cima de cada prato, uma régua de ferro
+  // AS BOCAS, OS TUBOS, AS ROLDANAS E OS ARCOS (ferro): em cima de cada prato, uma régua de ferro
   // com as seis bocas, presa no teto por tirantes atrás; de cada boca sobe um tubo até o arco da corda dela; nas quinas do arco, as roldanas
   {
     const iron: THREE.BufferGeometry[] = [];
@@ -496,16 +504,32 @@ export function buildC2Cestos(ctx: Ctx): Room {
       arr.push(gg);
     };
     const AR = LN.arco;
+    // (a arte, §166.1) a FERRARIA da máquina, sem mudar nenhuma medida que o puzzle usa (as bocas, a régua e as caixas delas, a fileira, as alturas
+    // dos arcos): a régua é uma barra forjada (o corpo escuro com a borda clara em cima, como as barras da s17, os cravos na frente, os cabeços nas
+    // pontas e as mãos que a prendem aos tirantes); cada boca é um FUNIL de ferro com a goela escura (de baixo se vê o furo por onde a corda some);
+    // o tubo tem anéis (lê como cano, não como vara); a roldana fica tangente ao tubo (a corda sobe pelo cano, dá a volta por cima da roda e corre
+    // pelo arco), com o cubo e o esquadro atrás; o arco é um perfil escuro com a borda clara em cima. Nada novo cruza um arco nem fica na frente
+    // de uma corda: de cada boca se segue a corda até o arco dela e até a outra boca
+    const RR = 0.11; // (o raio da roldana)
+    const goela: THREE.BufferGeometry[] = [];
     for (const lado of PIDS) {
       const px = P[lado].x();
       const xs = [0, 1, 2, 3, 4, 5].map((k) => px + spotDx(lado, k));
       const x0 = Math.min(...xs) - 0.3;
       const x1 = Math.max(...xs) + 0.3;
-      put(iron, new THREE.BoxGeometry(x1 - x0, 0.08, 0.26), (x0 + x1) / 2, BOCA + 0.16, LZ0); // a régua
+      put(ironD, new THREE.BoxGeometry(x1 - x0, 0.065, 0.26), (x0 + x1) / 2, BOCA + 0.1525, LZ0); // a régua (o corpo)
+      put(iron, new THREE.BoxGeometry(x1 - x0, 0.015, 0.26), (x0 + x1) / 2, BOCA + 0.1925, LZ0); // (a borda clara em cima)
+      for (const x of [x0 + 0.04, x1 - 0.04]) put(iron, new THREE.BoxGeometry(0.08, 0.08, 0.26), x, BOCA + 0.16, LZ0); // (os cabeços das pontas)
       boxes.push({ min: V(x0, BOCA + 0.12, LZ0 - 0.13), max: V(x1, BOCA + 0.2, LZ0 + 0.13) });
-      for (const x of [x0 + 0.08, x1 - 0.08]) put(ironD, new THREE.BoxGeometry(0.05, TETO - BOCA - 0.2, 0.05), x, (TETO + BOCA + 0.2) / 2, LZ0 - 0.24); // os tirantes
+      for (const x of [x0 + 0.08, x1 - 0.08]) {
+        put(ironD, new THREE.BoxGeometry(0.05, TETO - BOCA - 0.2, 0.05), x, (TETO + BOCA + 0.2) / 2, LZ0 - 0.24); // os tirantes
+        put(iron, new THREE.BoxGeometry(0.07, 0.05, 0.13), x, BOCA + 0.16, LZ0 - 0.19); // (a mão do tirante: da régua até ele)
+        put(iron, new THREE.BoxGeometry(0.16, 0.03, 0.16), x, TETO - 0.015, LZ0 - 0.24); // (a chapa no teto)
+      }
       for (const x of xs) {
-        put(iron, new THREE.BoxGeometry(0.15, 0.12, 0.15), x, BOCA + 0.06, LZ0); // a boca
+        put(iron, new THREE.CylinderGeometry(0.045, 0.08, 0.12, 8), x, BOCA + 0.06, LZ0); // a boca (o funil)
+        put(iron, new THREE.BoxGeometry(0.1, 0.02, 0.012), x, BOCA + 0.1525, LZ0 + 0.135); // (a chapa do cravo, na frente da régua)
+        goela.push(new THREE.CircleGeometry(0.05, 8).rotateX(Math.PI / 2).translate(x, BOCA - 0.002, LZ0));
         boxes.push({ min: V(x - 0.075, BOCA, LZ0 - 0.075), max: V(x + 0.075, BOCA + 0.12, LZ0 + 0.075) });
       }
     }
@@ -513,12 +537,27 @@ export function buildC2Cestos(ctx: Ctx): Room {
       const y = AR.y0 + k * AR.dy;
       const xc = P.C.x() + spotDx('C', k);
       const xp = P.P.x() + spotDx('P', k);
-      for (const x of [xc, xp]) {
-        put(ironD, new THREE.BoxGeometry(0.06, y - BOCA - 0.2, 0.06), x, (y + BOCA + 0.2) / 2, LZ0); // o tubo
-        put(iron, new THREE.CylinderGeometry(0.11, 0.11, 0.05, 10).rotateX(Math.PI / 2), x, y, LZ0); // a roldana
+      for (const [x, s] of [[xc, 1], [xp, -1]] as const) {
+        const y0 = BOCA + 0.2;
+        put(ironD, new THREE.BoxGeometry(0.07, y - y0, 0.07), x, (y + y0) / 2, LZ0); // o tubo
+        // (os anéis do cano: em cima da régua, embaixo da roldana e a cada ~0,7 m)
+        const n = Math.max(1, Math.round((y - y0) / 0.7));
+        for (let j = 0; j <= n; j++) put(iron, new THREE.BoxGeometry(0.1, 0.035, 0.1), x, y0 + 0.02 + ((y - y0 - 0.08) * j) / n, LZ0);
+        const wx = x + s * RR; // (a roda tangente ao cano, do lado de dentro)
+        put(iron, new THREE.CylinderGeometry(RR, RR, 0.045, 12).rotateX(Math.PI / 2), wx, y, LZ0); // a roldana
+        put(ironD, new THREE.CylinderGeometry(0.035, 0.035, 0.08, 6).rotateX(Math.PI / 2), wx, y, LZ0 + 0.01); // (o cubo)
+        put(ironD, new THREE.BoxGeometry(0.26, 0.26, 0.02), wx, y, LZ0 - 0.045); // (o esquadro atrás da roda, do cano até o arco)
       }
-      put(ironD, new THREE.BoxGeometry(xp - xc, 0.05, 0.05), (xc + xp) / 2, y + 0.09, LZ0); // o arco (a corda passa dentro dele)
+      // o arco (a corda passa dentro dele), de uma roda à outra, rente ao alto delas
+      put(ironD, new THREE.BoxGeometry(xp - xc - 2 * RR, 0.06, 0.06), (xc + xp) / 2, y + RR - 0.01, LZ0);
+      put(iron, new THREE.BoxGeometry(xp - xc - 2 * RR, 0.014, 0.064), (xc + xp) / 2, y + RR + 0.026, LZ0); // (a borda clara em cima)
     });
+    {
+      const m = new THREE.Mesh(mergeGeometries(goela)!, new THREE.MeshBasicMaterial({ color: 0x050505 }));
+      m.userData.noCollide = true; // (a goela das bocas: a caixa é a da boca)
+      m.userData.noShadow = true;
+      kit.group.add(m);
+    }
     for (const [arr, mat] of [[iron, M.iron], [ironD, M.ironDark]] as const) {
       const m = new THREE.Mesh(mergeGeometries(arr)!, mat);
       m.castShadow = true;
@@ -551,7 +590,10 @@ export function buildC2Cestos(ctx: Ctx): Room {
   SALA.frases.forEach((f, i) => kit.inscribe({ words: f.w, x: mx + 0.085, y: MO.ys[i], z: MO.z, nx: 1, nz: 0, size: MO.size, age: 0.12, seed: 1541 + i * 7 }));
 
   // ══ A PORTA: «PENA IGUAL CRIME CONFIRMADO» (acende quando a balança assenta no meio): só o estado final, nada de quantos nem de como ══
-  B.stone(2.5, 0.6, 0.04, M.dressed, PO.fx + 0.1, PO.fy, Z0 + 0.012);
+  // (a arte, §166.1) a tábua tem uma linha só: a laje encolheu para a linha (com um palmo de folga de cada lado) e ficou centrada nela (era 2,5 m,
+  // deslocada para a direita, onde ficavam os soquetes da versão antiga), e é uma laje inteira (`mono`: sem as juntas da cantaria atrás dos glifos)
+  const PTW = PO.frase.length * 124 * (0.26 / 96) + (PO.frase.length - 1) * 0.26 * 0.55 + 0.44;
+  B.stone(PTW, 0.52, 0.04, M.mono, PO.fx, PO.fy, Z0 + 0.012);
   const portaIns = kit.inscribe({ words: PO.frase, x: PO.fx, y: PO.fy, z: Z0 + 0.045, nx: 0, nz: 1, size: 0.26, age: 0.12, seed: 1551, frame: true });
   const portaLine = makeBurnLine(kit, portaIns, { size: 0.26, hold: () => ctx.dark() > 0.3, seed: 1553, onGlyph: (k, nn, at) => ctx.glyphLight?.(k, nn, at) });
 
@@ -773,18 +815,23 @@ export function buildC2Cestos(ctx: Ctx): Room {
   // da porta, e os dois pratos), e o resto, pedra no escuro. Da borda alta, quem escrevia os títulos passava para o salão de pesos.
   {
     // A VIGA DOS LAMPIÕES, 1,8 m na frente da balança (a mesma verga da viga da balança), e os dois lampiões dos pratos: cada um em cima do
-    // rótulo dele, por fora da balança (CRIME em x -2,8, PENA em x 4,0), a chama a 3,7 m. Acendem de frente as plaquetas, a frase do CRIME e os
-    // rótulos; ficam fora das linhas de quem olha da galeria e do chão, e fora dos arcos de arremesso até as cordas (o lampião da PENA fica à
-    // direita, não na frente das bocas: de nenhum lugar ele está entre a mão e uma corda; a máquina nova, §166, confere a mira)
+    // rótulo dele, por fora da balança, a chama a 3,7 m. Acendem de frente e de lado as coisas penduradas, a frase do CRIME e os rótulos.
+    // (a arte, §166.1) A máquina ficou mais larga (as fileiras vão de x -2,95 a 4,15) e os rótulos foram para fora dela (x -3,95 e 5,15): os
+    // lampiões foram junto, para em cima deles (eram x -2,8 e 4,0, por cima das fileiras novas). Por que por fora, e não em cima de cada fileira:
+    // de qualquer ponto da galeria, um lampião pendurado na frente da máquina cai em cima de uma coisa recolhida (abaixo da altura do olho) ou
+    // de um arco (acima), e a corrente dele seria mais um traço vertical entre os canos; por fora, ele só passa, visto da ponta esquerda da
+    // galeria, na frente da corda do TRÊS. E fica fora dos arcos de arremesso (atrás de quem arremessa rente ao prato; acima do arco de quem
+    // arremessa de longe nas de baixo)
     const LZ = BA.z + 1.8;
     const BY = TETO - 0.6;
     boxes.push(stoneBeam(kit, B, M, [X0, LZ], [X1, LZ], BY, { h: 0.6, w: 0.5 }));
     corbel(B, M, X0, BY, LZ, 1, 0, 0.62);
     corbel(B, M, X1, BY, LZ, -1, 0, 0.62);
     for (const z of [LZ, BA.z]) boxes.push({ min: V(X0, BY - 0.54, z - 0.31), max: V(X0 + 0.5, BY, z + 0.31) }, { min: V(X1 - 0.5, BY - 0.54, z - 0.31), max: V(X1, BY, z + 0.31) });
-    lampiao(BA.x - 3.4, BY - 0.03, LZ, 3.95, 22, 7.5, false);
-    lampiao(BA.x + 3.4, BY - 0.03, LZ, 3.95, 26, 7.5, false);
-    for (const x of [BA.x - 3.4, BA.x + 3.4]) B.add(placed(new THREE.BoxGeometry(0.12, 0.03, 0.12), M.iron, x, BY - 0.015, LZ)); // (a argola chumbada)
+    const LXS = [SALA.rotulos.crime[0], SALA.rotulos.pena[0]];
+    lampiao(LXS[0], BY - 0.03, LZ, 3.95, 40, 8.5, false);
+    lampiao(LXS[1], BY - 0.03, LZ, 3.95, 40, 8.5, false);
+    for (const x of LXS) B.add(placed(new THREE.BoxGeometry(0.12, 0.03, 0.12), M.iron, x, BY - 0.015, LZ)); // (a argola chumbada)
 
     // O ARCO DA BORDA (por onde o Escrivão vai): dois batentes de pedra lavrada e a verga em cima (a que já estava), o vão escuro atrás
     for (const s of [-1, 1]) {
@@ -797,13 +844,21 @@ export function buildC2Cestos(ctx: Ctx): Room {
     kit.decal(0.9, 0.5, 'gizpo', gizPoTexture, ESC.titulo[0], BO.y + 0.006, Z0 + 0.32, -Math.PI / 2, 0, 0);
     kit.wear([[BO.xB + 0.6, Z0 + 0.6], [X1 - 0.4, Z0 + 0.6]], 0.6, BO.y);
 
-    // A TÁBUA DA PORTA: a capa por cima e o peitoril embaixo (a laje lavrada lê como tábua, não como um pedaço da parede); uma linha só agora
-    const tx = PO.fx + 0.1;
-    const tTop = PO.fy + 0.3;
-    const tBot = PO.fy - 0.3;
-    B.stone(2.7, 0.08, 0.13, M.dressed, tx, tTop + 0.04, Z0 + 0.065);
-    B.stone(2.6, 0.06, 0.1, M.dressed, tx, tBot - 0.03, Z0 + 0.05);
-    boxes.push({ min: V(tx - 1.35, tTop, Z0), max: V(tx + 1.35, tTop + 0.08, Z0 + 0.13) }, { min: V(tx - 1.3, tBot - 0.06, Z0), max: V(tx + 1.3, tBot, Z0 + 0.1) });
+    // A TÁBUA DA PORTA: a capa por cima e o peitoril embaixo (a laje lê como tábua, não como um pedaço da parede); (a arte, §166.1) uma linha só:
+    // a capa e o peitoril acompanham a laje nova, e quatro GRAMPOS de ferro a prendem na parede (a sala é de ferraria; rentes, sem caixa própria)
+    const tx = PO.fx;
+    const tTop = PO.fy + 0.26;
+    const tBot = PO.fy - 0.26;
+    B.stone(PTW + 0.2, 0.08, 0.13, M.dressed, tx, tTop + 0.04, Z0 + 0.065);
+    B.stone(PTW + 0.1, 0.06, 0.1, M.dressed, tx, tBot - 0.03, Z0 + 0.05);
+    boxes.push({ min: V(tx - PTW / 2 - 0.1, tTop, Z0), max: V(tx + PTW / 2 + 0.1, tTop + 0.08, Z0 + 0.13) }, { min: V(tx - PTW / 2 - 0.05, tBot - 0.06, Z0), max: V(tx + PTW / 2 + 0.05, tBot, Z0 + 0.1) });
+    for (const sx of [-1, 1])
+      for (const sy of [-1, 1]) {
+        const gx = tx + sx * (PTW / 2 + 0.02);
+        const gy = PO.fy + sy * 0.15;
+        B.add(placed(new THREE.BoxGeometry(0.16, 0.035, 0.02), M.ironDark, gx, gy, Z0 + 0.04));
+        B.add(placed(new THREE.BoxGeometry(0.03, 0.03, 0.025), M.iron, gx + sx * 0.06, gy, Z0 + 0.045)); // (o cravo na parede)
+      }
 
     // A ÁGUA (vem por baixo da borda, longe das frases e da balança): a linha da umidade no pé das paredes, um escorrido embaixo da borda do
     // fundo, à direita da porta, com o chão encharcado e a gota
@@ -829,14 +884,14 @@ export function buildC2Cestos(ctx: Ctx): Room {
   kit.torch(-4.0, GAL + 1.9, Z1 - 0.05, 0, -1, 1.1);
   kit.torch(2.4, GAL + 1.9, Z1 - 0.05, 0, -1, 2.0);
   kit.torch(X1 - 0.05, 2.4, -0.7, -1, 0, 0.4); // (a arte, §142.6: era na parede da frente, atrás do cesto aberto, que ficava em contraluz; daqui acende o GRANDE de lado)
-  const fill: Emitter = kit.light(BA.x, 6.0, BA.z + 2.4, 0xcfd8e0, 6);
+  const fill: Emitter = kit.light(BA.x, 6.0, BA.z + 2.4, 0xcfd8e0, 9); // ((a arte, §166.1) 6 → 9: a luz fria de cima levanta os cestos de ferro, escuros contra a parede escura)
   fill.range = 10;
   // (a arte, §142.6) a luz da moldura e a da tábua da porta eram pontos sem causa: agora são lampiões em braços de ferro, em cima de cada uma
   // (a chama a 1,75 m ou mais da escrita, acima dela)
   // (05/12) a luz das duas é um pouco mais pálida e a da moldura mais fraca: de perto, com 14 e o quente dos pratos, o marfim das confirmadas puxava
   // para o dourado, que no jogo quer dizer escrita ACESA pela Casa (e a frase da porta é acendível: apagada, tem de ler marfim)
   bracoLamp(X0, MO.z, 1, 0, 4.3, 1.0, 9, 5.5).color = 0xffe2c4;
-  bracoLamp(PO.fx + 0.1, Z0, 0, 1, 4.4, 0.9, 13, 5.5).color = 0xffe2c4;
+  bracoLamp(PO.fx, Z0, 0, 1, 4.4, 0.9, 13, 5.5).color = 0xffe2c4; // ((a arte, §166.1) centrado na tábua de uma linha)
   const bordaLight: Emitter = kit.light(1.4, 6.4, BO.zB + 0.4, 0xcfd8e0, 6); // (a luz fria da borda: o Escrivão e o título se veem da galeria)
   bordaLight.range = 8;
   kit.wear([[0, 1.2], [-4.0, 0.9], [-7.1, -0.6]], 1.1, GAL);

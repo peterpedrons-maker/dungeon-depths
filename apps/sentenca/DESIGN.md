@@ -7393,6 +7393,47 @@ PEQUENO, e o dado na PENA: 13 contra 12) traz o escuro, «A Casa recusou · Tudo
   continua força 1, HISTORIA.md E3: a roda diz o de dentro de cestos, não aponta ninguém; nada dela junto do Escrivão além do que já havia) e o título dos
   autos (DIZER: a balança que fala agora fala pela roda; fica, a meu ver). Nenhum pensamento nem fala novos (uma frase sobre a roda seria a dica).
 
+### 166.1 As cordas cruzadas: a arte da máquina nova (cenógrafo, 06/12)
+
+**O pedido.** Vestir a máquina do §166 sem mudar o puzzle: os arcos, as roldanas, os canos e as bocas, a régua, o estribo; a luz nas coisas penduradas
+(da galeria as três alturas se liam, mas no escuro, no PC e no celular); os lampiões dos pratos (a máquina ficou mais larga); a tábua da porta de uma
+linha; a arte do §142.6 fica. **Nada do puzzle mudou:** o bloco `SALA` inteiro (alturas, pesos, frases, fileira, arcos, `expo`), o que queima, a mira,
+as caixas da régua e das bocas (as mesmas medidas), o tamanho e o lugar de cada coisa pendurada, o estribo (as barras, a haste e as correntes de antes).
+Tudo em `rooms/c2cestos.ts` (marcado «(a arte, §166.1)») e no ramo `estribo` de `pesoMovel.ts` (só a s15 o usa).
+
+- **As pedras são as CLARAS do segredo** (`paleStone`: a mesma do GRANDE e do PEQUENO presos na laje e do GRANDE do cesto aberto; o mesmo peso, a mesma
+  pedra). Era o que mais faltava da galeria: a pedra lavrada tinha o tom da parede de trás e o cesto de ferro, o da sombra; agora a pedra clara salta e o
+  cesto lê como cesto (escuro, com a tampa e as cintas claras), e a altura de cada coisa se lê contra a régua. O rótulo foi para uma **plaqueta da pedra
+  escura dos cestos** (a cal na pedra clara sumia de perto); glifo, tamanho e lugar iguais. Os cestos não mudaram (`pesoCestos.ts` é da s17 e da s18).
+- **Os lampiões dos pratos foram para cima dos rótulos** (x -3,95 e 5,15, na viga dos lampiões, a chama a 3,7 m; eram -2,8 e 4,0, agora por cima das
+  fileiras), 22/26 → 40, alcance 8,5; a luz fria de cima (`fill`) 6 → 9. **Por que por fora, e não um lampião em cima de cada fileira** (testado): da
+  galeria, todo lampião pendurado NA FRENTE da máquina cai em cima de uma coisa recolhida (abaixo da altura do olho, 4,6 m) ou dos arcos (acima dela), e
+  a corrente dele vira mais um traço vertical entre os canos (quem segue a corda de um arco se perde). Por fora, só a ponta esquerda da galeria o vê
+  passar na frente da corda do TRÊS. Os dois ficam fora de todo arco de arremesso (atrás de quem arremessa rente ao prato; acima do arco de quem
+  arremessa de longe nas de baixo). Ressalva honesta: a luz é mais forte nas pontas de fora das fileiras que nas do meio (cerca de 4 para 1); com a
+  pedra clara e a luz de cima, as do meio ainda se leem, mas uma luz por igual pediria um lampião na frente da máquina, que tapa (acima).
+- **A ferraria** (nenhuma medida do puzzle; a régua e as bocas com as caixas de antes): a **régua** é uma barra forjada (o corpo escuro, a borda clara em
+  cima, as chapas dos cravos na frente, os cabeços nas pontas, a mão que a prende a cada tirante e a chapa do tirante no teto); cada **boca** é um funil
+  de ferro com a **goela escura** embaixo (de baixo se vê o furo por onde a corda some, a regra do recolhido); o **cano** tem anéis (lê como cano, não
+  como vara); a **roldana** ficou tangente ao cano, do lado de dentro (a corda sobe pelo cano, dá a volta por cima da roda e corre pelo arco), com o
+  cubo e o esquadro atrás; o **arco** é um perfil escuro com a borda clara em cima, de uma roda à outra. Nada novo cruza um arco nem fica na frente de
+  uma corda (pendurais ligando os arcos, como na s17, ficaram de fora por isso: cruzariam os arcos e leriam como canos).
+- **O estribo** (`pesoMovel.ts`, só no ramo `estribo`): o olhal onde cada corrente prende na barra, a cantoneira onde ela prende na bandeja, as luvas
+  onde a barra do meio encontra as outras, a cruzeta e o anel da haste. Nada entra no meio do prato.
+- **A tábua da porta, de uma linha:** a laje encolheu para a linha (2,5 → 2,2 m) e ficou **centrada nela** (estava deslocada para a direita, onde ficavam
+  os soquetes antigos), virou laje inteira (`M.mono`, sem as juntas da cantaria atrás dos glifos, como a da s17) com capa e peitoril acompanhando e
+  quatro grampos de ferro; o lampião do braço foi para o meio dela (a chama a 2,3 m da frase, acima). Apagada, a frase continua marfim.
+- **Desempenho:** nenhuma luz nova (as mesmas, só mudaram de lugar e força); a ferraria entra nas duas malhas de ferro que já havia; +1 desenho (a goela)
+  e +7 (a plaqueta de cada pedra, que anda com ela). Não medi com `verify_desempenho`.
+- **Testes:** `tsc`, `npm run verificar` (tudo certo), `verify_c2_cestos` OK (e `verify_c2_ensaio`, `verify_c2_balanca_grande` e `verify_c2_movel`,
+  que usam `pesoMovel.ts`), `verify_colisao --sala 40 --resolvidas`. No navegador, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página:
+  **arremessos de Fogo de verdade nas nove cordas à vista** (as seis do meio de pé rente ao prato; o GRANDE da 5ª e o TRÊS do lado do CRIME, um passo
+  de lado, porque bem na frente deles o próprio CRIME fica no arco: já era assim), as três de baixo também de 2,6 m, e **a solução inteira** com
+  arremessos e o dado de Peso posto na PENA: aceita, a porta abre (nos dois). Capturas (só no scratchpad, não no repositório).
+- **Para os outros.** **[enigmista]** o TRÊS e o GRANDE da 5ª, do lado do CRIME, não se queimam de pé bem na frente deles (o cesto do CRIME fica no arco
+  do arremesso); um passo de lado, sim (conferido). Não é da arte e já era assim; se a régua de alcance pedir «de qualquer lugar rente ao prato», fica
+  com você.
+
 ### 166.2. A s15 nova, conferida pelo narrador (06/12)
 
 Sem mexer no puzzle nem pôr texto novo na sala (nenhum pensamento, nenhuma fala: qualquer frase sobre a roda seria a dica).

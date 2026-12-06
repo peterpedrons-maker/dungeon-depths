@@ -259,6 +259,16 @@ export function makeMovel(
       for (const s of [-1, 1]) C.put(new THREE.BoxGeometry(PW - 0.04, 0.05, 0.05), M.iron, 0, ES, s * cz);
       C.put(new THREE.BoxGeometry(0.05, 0.05, 2 * cz + 0.05), M.iron, 0, ES, 0);
       C.put(new THREE.BoxGeometry(0.045, drop - 0.1 - ES, 0.045), M.ironDark, 0, (ES + drop - 0.1) / 2, 0);
+      // (a arte, DESIGN.md §166.1) o acabamento de ferraria: o OLHAL onde cada corrente prende na barra e a cantoneira onde ela prende na bandeja;
+      // a CRUZETA (a chapa onde a haste e as três barras se encontram) e o anel da haste logo acima dela. Tudo dentro do desenho de antes: nada
+      // sai para dentro do prato (o meio fica livre para o que cai das bocas)
+      for (const [cx, z] of [[PW / 2 - 0.05, cz], [-PW / 2 + 0.05, cz], [PW / 2 - 0.05, -cz], [-PW / 2 + 0.05, -cz]]) {
+        C.put(new THREE.TorusGeometry(0.03, 0.01, 4, 8), M.iron, cx, ES - 0.045, z);
+        C.put(new THREE.BoxGeometry(0.07, 0.05, 0.07), M.iron, cx, 0.045, z);
+      }
+      for (const s of [-1, 1]) C.put(new THREE.BoxGeometry(0.1, 0.07, 0.06), M.ironDark, 0, ES, s * cz); // (as luvas onde a barra do meio encontra as outras)
+      C.put(new THREE.BoxGeometry(0.13, 0.025, 0.13), M.ironDark, 0, ES + 0.035, 0);
+      C.put(new THREE.BoxGeometry(0.075, 0.04, 0.075), M.iron, 0, ES + 0.09, 0);
     } else
       for (const [cx, cz] of [[PW / 2 - 0.05, PD / 2 - 0.05], [-PW / 2 + 0.05, PD / 2 - 0.05], [PW / 2 - 0.05, -PD / 2 + 0.05], [-PW / 2 + 0.05, -PD / 2 + 0.05]])
         C.put(chainGeometry([new THREE.Vector3(cx, 0.03, cz), apex], 0.085, 0.011), M.ironDark, 0, 0, 0);
