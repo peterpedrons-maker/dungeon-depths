@@ -7392,3 +7392,22 @@ PEQUENO, e o dado na PENA: 13 contra 12) traz o escuro, «A Casa recusou · Tudo
   todas CONFIRMADO): só palavras ensinadas, frases de peso, sem história; conferir a força da legenda «Iguais por fora.» com a máquina nova (a minha leitura:
   continua força 1, HISTORIA.md E3: a roda diz o de dentro de cestos, não aponta ninguém; nada dela junto do Escrivão além do que já havia) e o título dos
   autos (DIZER: a balança que fala agora fala pela roda; fica, a meu ver). Nenhum pensamento nem fala novos (uma frase sobre a roda seria a dica).
+
+### 166.2. A s15 nova, conferida pelo narrador (06/12)
+
+Sem mexer no puzzle nem pôr texto novo na sala (nenhum pensamento, nenhuma fala: qualquer frase sobre a roda seria a dica).
+- **As frases passam.** «CRIME IGUAL DOIS E DOIS CONFIRMADO» (no cesto do CRIME), «QUATRO IGUAL PEQUENO E UM CONFIRMADO», «DOIS E UM IGUAL QUATRO GRANDE
+  CONFIRMADO», «TRÊS E DOIS IGUAL QUATRO GRANDE CONFIRMADO» (na moldura) e «PENA IGUAL CRIME CONFIRMADO» (na porta): todas as palavras ensinadas antes
+  ou na sala (`verify_c2_vocabulario` e `verify_vocabulario` OK), nenhuma desconhecida, o CINCO só como nome de cesto. São pesos de cestos, sem
+  história escondida: nada contradiz `HISTORIA.md` nem o `LINGUA.md` (o número sozinho é nome, antes da coisa é quantidade; o mesmo QUATRO é nome numa
+  frase e quantidade nas outras duas, a lição da s14 cobrada). A porta continua a forma das sentenças antigas, que prepara a linha 2 da s18 sem dizê-la
+  inteira. **Só relato, sem mudança:** as duas frases de QUATRO GRANDE têm 7 símbolos (o teto é ~6; o mesmo excesso aceito na Lacuna e na s17), e a
+  6ª palavra é a que separa quantidade de nome, então não há o que cortar.
+- **A legenda «Iguais por fora.» continua força 1** (`HISTORIA.md` E3, linha da s15, anotada): fala dos cinco cestos, idênticos por fora; a roda diz o
+  de dentro de cestos e não aponta ninguém; com o Escrivão na borda, ao mesmo tempo, e relida depois da nota, do manto, como antes. Na mecânica ajuda
+  menos que na versão antiga (o "por fora" não aponta as cordas nem a altura; a leitura "pesam igual" as próprias alturas desmentem). Fica (Pedro, 06/12).
+- **O título dos autos fica DIZER** (força 0): os cestos não se abrem e o peso só se sabe dito, pelas frases e pela altura; lê-se no cap. 3, não diz
+  corda, prato nem que a altura fala. DENTRO, ACIMA e ABAIXO entregariam (e só se leem nos caps. 5 e 6).
+- **Atualizados para a máquina nova:** o comentário de `src/story/autos.ts` (s15) e a seção da s15 em `docs/cap2/textos.md` (o nome, a legenda, o
+  título, o «sem pensamento» agora diante da roda, as frases novas e o erro, que é a recusa L3 de `story/recusa.ts` nos três idiomas). Nenhum texto
+  do jogo mudou (a legenda, o nome na tela e a recusa já estavam nos três idiomas).

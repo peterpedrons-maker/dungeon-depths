@@ -63,9 +63,11 @@ export const ROOM_AUTOS: Record<string, string> = {
   // estela e a demonstração (o critério da Lacuna e da Lousa de Giz). Não ajuda no puzzle: não diz em que prato nem quanto. Narrador, 30/11.
   // Força 0 na escada E2: fala do que se faz na sala, não de quem escreve)
   'O Móbile': 'mais',
-  // (bate: ela ouviu a balança falar; os autos registram o que se diz, e aqui o peso só existe dito. Lê-se no cap. 3 (já tem figura na estela dos
-  // Banhos Secos, a que fala, «CONTÁVEIS DIZER CONFIRMADO»): avistado agora, relido depois. No mapa do caderno, ao lado do ESCREVER da s16, que o Escrivão escreve nesta
-  // sala: o dito e o escrito, a giz. VAZIO e DENTRO entregariam o puzzle; LER é a palavra da fala dele. Não ajuda no puzzle. Narrador, 30/11.
+  // (bate: ela ouviu a balança falar; os autos registram o que se diz. Os cestos não se abrem: o peso só se sabe dito, pelas frases e pela altura
+  // em que a roda deixa cada coisa (a s15 refeita, as cordas cruzadas, DESIGN.md §166). Lê-se no cap. 3 (já tem figura na estela dos Banhos Secos,
+  // a que fala, «CONTÁVEIS DIZER CONFIRMADO»): avistado agora, relido depois; não diz que a altura fala, nem corda, nem prato. No mapa do caderno,
+  // ao lado do ESCREVER da s16, que o Escrivão escreve nesta sala: o dito e o escrito, a giz. DENTRO, ACIMA e ABAIXO entregariam o puzzle (e só se
+  // leem nos caps. 5 e 6); LER é a palavra da fala dele. Não ajuda no puzzle. Narrador, 30/11; conferido com a máquina nova, 06/12 (§166.2).
   // Força 0 na escada E2: fala da sala, não de quem escreve)
   'A Balança que Fala': 'dizer',
   // (bate, e não é sugestão: é o título que o Escrivão escreve a giz, do alto da s15, em cima da porta desta sala, a mesma porta que se via SEM
