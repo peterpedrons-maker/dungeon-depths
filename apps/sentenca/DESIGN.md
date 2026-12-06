@@ -7537,3 +7537,7 @@ a recusa, e a sala volta inteira com a lisa lida; a solução é aceita e a port
 - **As estatísticas.** Dentro da moldura, quem trouxe o jogador é o referrer da página de cima (`stats.ts`), não o do iframe.
 - **Testado** (Chromium, 1280×720, sem a marca de teste automático): o 1º clique no jogo prende o mouse e entra em tela cheia; o Esc abre a pausa e a
   tela cheia fica; «Voltar à tela inicial» recarrega o jogo e a tela cheia fica; recarregar o iframe à mão, idem; nenhum erro de página.
+- **Duas correções depois (06/12).** (1) O jogo agora é importado depois que a página pode já ter disparado o `load`: o registro do service worker
+  (o jogo offline), que esperava o `load`, passa a rodar na hora quando ele já passou (`boot.tsx`; conferido no build: registrado e ativo dentro da
+  moldura). (2) Pela mesma razão, o modo 'play' chega antes do fim do carregamento: o `verify_relatorios` passa a esperar o jogo pronto
+  (`__mdd.boot().ready`) antes de medir os quadros (para o jogador nada muda).

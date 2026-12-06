@@ -21,7 +21,8 @@ if (!ADMIN) {
 // PWA: registra o service worker (só no build) e entrega a ele a lista do que já carregou,
 // pra o jogo abrir offline mesmo na primeira visita.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
+  // (§168: este arquivo é importado pela entrada depois que a página já pode ter terminado de carregar: o `load` pode já ter passado)
+  const registerSw = () => {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`)
       .then(() => navigator.serviceWorker.ready)
@@ -30,5 +31,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         reg.active?.postMessage({ type: 'cache', urls });
       })
       .catch(() => {});
-  });
+  };
+  if (document.readyState === 'complete') registerSw();
+  else window.addEventListener('load', registerSw);
 }

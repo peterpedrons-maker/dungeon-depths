@@ -90,7 +90,9 @@ async function open({ force = false, cfg = LOW, url = URL0, query = '?titulo=0&i
 }
 const rel = (sent) => sent.filter((s) => /\/rpc\/relatar/.test(s.path)).map((s) => s.body?.p);
 const toPlay = async (page) => {
-  await page.waitForFunction(() => window.__mdd?.boot?.().mode === 'play' && window.__mdd?.state?.(), null, { timeout: 240000 });
+  // (o jogo carregado de verdade: desde a moldura da tela cheia, DESIGN.md §168, o jogo é importado depois do `load` da página, e o modo 'play'
+  // chega antes do fim do carregamento)
+  await page.waitForFunction(() => window.__mdd?.boot?.().mode === 'play' && window.__mdd?.boot?.().ready && window.__mdd?.state?.(), null, { timeout: 240000 });
   await sleep(2500); // (os primeiros quadros de jogo não contam)
 };
 const throwLater = (page, msg) => page.evaluate((m) => setTimeout(() => { throw new Error(m); }), msg);
