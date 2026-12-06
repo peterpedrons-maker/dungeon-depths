@@ -1,4 +1,4 @@
-// AS TEXTURAS PROCEDURAIS (portadas do mockup isométrico, `tex.js`, que por sua vez veio de Sentença, src/scene/textures.ts): tijolo,
+// AS TEXTURAS PROCEDURAIS: tijolo,
 // piso, laje e madeira, desenhados pixel a pixel num canvas, sem arquivo de imagem. Duas cores de pedra: 'sol' (o arenito pálido das fachadas
 // ao sol, "lembra de longe o Egito antigo") e 'ocre' (a pedra mais quente das casas de trás e dos terraços).
 // Regra: 64 px por ladrilho e a textura sempre em METROS (a caixa do kit acerta o UV), nada esticado.

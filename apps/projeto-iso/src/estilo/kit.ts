@@ -8,7 +8,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { rng } from './util';
 import { texturaTijolo, texturaPiso, texturaLaje, texturaMadeira } from './texturas';
 import { Colisao, PAREDE } from './colisao';
-import { texturaFrase, materialFrase, PPM, EMISSIVO, type OpcoesFrase } from './frases';
 
 export const M_POR_LADRILHO = 1.2;
 export const lambert = (o: THREE.MeshLambertMaterialParameters) => new THREE.MeshLambertMaterial(o);
@@ -36,6 +35,7 @@ export function criarMateriais() {
     pisoGrande: lambert({ map: T.pisoGrande }),
     pisoBaixo: lambert({ map: T.pisoBaixo }),
     escuro: lambert({ color: '#2a1c1e' }), // o escuro de dentro (janelas, abertura do teto)
+    janela: lambert({ color: '#2a1c1e', emissive: '#ffb02e', emissiveIntensity: 0 }), // a janela que acende de noite (ver ciclo.brilho)
     porta: lambert({ color: '#3a2a28' }),
     corda: lambert({ color: '#8c6a40' }),
     pano: lambert({ color: '#c4a6a0', side: THREE.DoubleSide }),
@@ -133,7 +133,7 @@ export class Kit {
     this.baldes.clear();
   }
 
-  // UMA CASA DOS CONTÁVEIS: teto plano (a laje clara), platibanda baixa em volta, a abertura no teto para ver o céu (o escuro de dentro e o
+  // UMA CASA DE TETO PLANO: teto plano (a laje clara), platibanda baixa em volta, a abertura no teto para ver o céu (o escuro de dentro e o
   // aro de pedra), janelas pequenas e altas nas faces que se veem (sul e leste), a porta com soleira e verga de pedra, e às vezes uma escada
   // de fora até o teto (casas de teto plano se usam por cima)
   casa(x0: number, x1: number, z0: number, z1: number, h: number, op: OpCasa = {}) {
@@ -162,9 +162,11 @@ export class Kit {
     }
     if (janelas) {
       const nz = Math.max(1, Math.floor(w / 1.8));
-      for (let i = 0; i < nz; i++) if (r() < 0.7) this.sbox(0.42, 0.55, 0.06, M.escuro, x0 + (i + 0.5) * (w / nz), base + h * 0.68, z1 + 0.02, { cast: false });
+      // metade das janelas tem gente dentro: de noite acendem (o material `janela`)
+      const jan = () => (r() < 0.5 ? M.janela : M.escuro);
+      for (let i = 0; i < nz; i++) if (r() < 0.7) this.sbox(0.42, 0.55, 0.06, jan(), x0 + (i + 0.5) * (w / nz), base + h * 0.68, z1 + 0.02, { cast: false });
       const nx = Math.max(1, Math.floor(d / 1.8));
-      for (let i = 0; i < nx; i++) if (r() < 0.6) this.sbox(0.06, 0.55, 0.42, M.escuro, x1 + 0.02, base + h * 0.68, z0 + (i + 0.5) * (d / nx), { cast: false });
+      for (let i = 0; i < nx; i++) if (r() < 0.6) this.sbox(0.06, 0.55, 0.42, jan(), x1 + 0.02, base + h * 0.68, z0 + (i + 0.5) * (d / nx), { cast: false });
     }
     if (porta) {
       const { face, at, w: dw = 0.95 } = porta;
@@ -207,17 +209,5 @@ export class Kit {
       this.sbox(x1 - x0, h, prof, this.M.laje, (x0 + x1) / 2, fundo + h / 2, z);
       this.col.add(x0, x1, z - prof / 2, z + prof / 2, top);
     }
-  }
-
-  // UMA FRASE NUMA PAREDE (ver frases.ts): `rotY` 0 = parede virada para +z, π/2 = virada para +x. Devolve a malha (o material guarda o
-  // emissivo para a noite).
-  frase(lines: string[][], op: OpcoesFrase, pos: THREE.Vector3, rotY: number, emissivo = op.mode === 'giz' ? EMISSIVO.giz : EMISSIVO.talhado) {
-    const { tex, w, h } = texturaFrase(lines, op);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w / PPM, h / PPM), materialFrase(tex, emissivo));
-    m.position.copy(pos);
-    m.rotation.y = rotY;
-    m.receiveShadow = true;
-    this.cena.add(m);
-    return m;
   }
 }

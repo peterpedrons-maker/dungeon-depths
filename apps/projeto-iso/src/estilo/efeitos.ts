@@ -1,5 +1,5 @@
 // EFEITOS PEQUENOS DE SUPERFÍCIE: a sombra de contato no pé de quem anda (a sombra do sol é comprida; esta assenta o corpo no chão) e o
-// disco de brilho macio (a luz que uma verdade acesa joga na pedra em volta, somada, sem escrever profundidade).
+// disco de brilho macio (a poça de luz que o fogo ou uma coisa acesa joga no chão em volta, somada, sem escrever profundidade).
 import * as THREE from 'three';
 import { discTexture } from './util';
 

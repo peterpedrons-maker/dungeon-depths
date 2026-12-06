@@ -1,7 +1,7 @@
-// O PERSONAGEM PROVISÓRIO: o Escrivão andando pela praça (andar 1,75 m/s, correr 4,4), subindo degraus de até 42 cm, caindo de onde não
+// O PERSONAGEM PROVISÓRIO: o viajante andando pela praça (andar 1,75 m/s, correr 4,4), subindo degraus de até 42 cm, caindo de onde não
 // há chão, com a sombra de contato no pé e uma baforada de pó quando corre. A câmera segue de leve, um pouco à frente do passo; Z afasta.
 import * as THREE from 'three';
-import { FRENTE, DIREITA, SUBIDA, lerpAngle, sombraDeContato, type CameraIso, type Colisao, type Escrivao, type Particulas } from '../estilo';
+import { FRENTE, DIREITA, SUBIDA, lerpAngle, sombraDeContato, type CameraIso, type Colisao, type Viajante, type Particulas } from '../estilo';
 import { movimento } from './entrada';
 
 const ANDAR = 1.75;
@@ -18,7 +18,7 @@ export class Jogador {
   private poT = 0;
   longe = 0; // 0 = perto, 1 = afastado (Z)
   private longeK = 0;
-  constructor(cena: THREE.Scene, private heroi: Escrivao, private col: Colisao, private part: Particulas, inicio: { x: number; z: number; yaw: number }) {
+  constructor(cena: THREE.Scene, private heroi: Viajante, private col: Colisao, private part: Particulas, inicio: { x: number; z: number; yaw: number }) {
     cena.add(heroi.group);
     this.sombra = sombraDeContato(cena);
     this.pos.set(inicio.x, col.chao(inicio.x, inicio.z), inicio.z);

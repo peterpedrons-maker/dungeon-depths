@@ -1,7 +1,7 @@
 // O DIA E A NOITE: dois números que mandam em toda a luz.
-// - `dusk` (0..1): o quanto a tarde já caiu (0 = tarde clara, 1 = poente). O padrão é 0,35 (o fim de tarde do mockup); ?dusk= muda.
-// - `night` (0..1): a Noite das Constelações. Não vira de uma vez: anda devagar até o pedido (`quer`), uns 5 s.
-// Quem usa: a luz (sol, hemisfério, névoa), o céu (gradiente, estrelas), a água (o brilho some), o fogo (apaga), o emissivo das verdades.
+// - `dusk` (0..1): o quanto a tarde já caiu (0 = tarde clara, 1 = poente). O padrão é 0,35 (fim de tarde); ?dusk= muda.
+// - `night` (0..1): a noite. Não vira de uma vez: anda devagar até o pedido (`quer`), uns 5 s.
+// Quem usa: a luz (sol, hemisfério, névoa), o céu (gradiente, estrelas), a água (o brilho some), as janelas que acendem, o que mais for emissivo.
 // Cada material que deve brilhar mais de noite se registra em `brilhos` com o emissivo de dia e o de noite.
 import * as THREE from 'three';
 import { smooth } from './util';

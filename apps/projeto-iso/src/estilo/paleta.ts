@@ -1,8 +1,7 @@
-// A PALETA FIXA: toda cor da imagem final é uma destas (~80). É a do mockup isométrico, que partiu da do capítulo 1 de Sentença
-// (src/scene/engine/post.ts) e ganhou os tons da superfície ao sol: os arenitos (#d6bc9c…#fff4e0), os ocres de pedra (#a08668…#b09088),
-// os rosados do poente (#8c5a6a, #c48478, #e8a890), mais verdes de oliva e a pele (#4a3a44…#c4a6a0). Perdeu os neons de Sentença (#6ff0ff,
-// #ff4d6d, #7fffb0) que não cabem num mundo ao ar livre.
-// Para mexer: acrescente uma cor só se ela faltar de verdade (uma faixa lisa que vira degrau feio); cada cor nova muda a imagem inteira.
+// A PALETA FIXA: toda cor da imagem final é uma destas (~80): escuros e violetas frios, terras, os castanhos e ocres do sol, os arenitos
+// (#d6bc9c…#fff4e0), os ocres de pedra (#a08668…#b09088), o fogo, a água, os dourados, verdes de folha, os azuis da noite e os rosados do
+// poente (#8c5a6a, #c48478, #e8a890). Sem neons: é uma paleta de mundo ao ar livre, quente de dia e fria de noite.
+// Para mexer: acrescente uma cor só se ela faltar mesmo (uma faixa lisa que vira degrau feio); cada cor nova muda a imagem inteira.
 import * as THREE from 'three';
 
 export const PALETA = [
@@ -22,19 +21,19 @@ export const PALETA = [
   '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#fff3a8',
   // a água
   '#123a4a', '#1f7a90', '#2ab8d6', '#d8ffff',
-  // o ouro da verdade
+  // os dourados (metal, coisas acesas)
   '#6a4a1a', '#a87a28', '#d4ac4e', '#f0d880',
-  // o vermelho escuro (tecido, a estola do Escrivão)
+  // o vermelho escuro (tecido)
   '#4a1020', '#a02840',
   // as folhas
   '#2c3a24', '#4a5a30', '#6a7a40', '#8e9a58', '#a08a50',
-  // o roxo do Escrivão
+  // os roxos (tecido, coisas raras)
   '#4a3a7a', '#7a5ab0', '#b18cff',
   // a noite (azuis frios)
   '#1c2438', '#2c3a58', '#3e4e76', '#5a6e98', '#8098c0', '#aabcdc',
   // o poente
   '#8c5a6a', '#c48478', '#e8a890',
-  // a oliveira, o branco do giz
+  // a oliveira, os brancos
   '#5e7068', '#7f958c', '#e9f0e6', '#ffffff',
 ];
 

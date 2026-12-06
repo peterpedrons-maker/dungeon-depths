@@ -37,11 +37,10 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   - **antes de commitar:** `npm run verificar -- --tudo` (dentro de `apps/sentenca/`: o tsc, o build, todos os `tools/verify_*.mjs`, inclusive
     `verify_i18n`, a colisão de todas as salas e a cena da gema; sem `--tudo`, só o tsc e os verificadores sem servidor), e subir o cache do
     `public/sw.js` quando o jogo mudar.
-- `apps/contaveis/` — (nome provisório) a **base de estilo** de um próximo jogo no mesmo universo (a cidade dos Contáveis no auge, câmera
-  isométrica), tirada do mockup isométrico (`apps/sentenca/docs/mockups/isometrico/`): o motor do estilo em `src/estilo/` (imagem de 240 px,
-  paleta fixa por LUT, contorno, pontilhado, sol e Noite das Constelações, céu com A Casa, texturas, glifos em ouro e a giz, partículas) e uma
-  praça de demonstração em `src/cena/`, com o Escrivão como personagem provisório. Ainda sem regras de jogo: o jogo vai ser outro. O guia do
-  estilo: `apps/contaveis/ESTILO.md`.
+- `apps/projeto-iso/` — (nome provisório) a **base de estilo** de um próximo jogo, de outro tema (não é do universo de Sentença): o gráfico
+  do mockup isométrico (imagem de 240 px, paleta fixa por LUT, contorno, pontilhado, câmera isométrica, sol baixo e noite, céu com chapadas,
+  texturas, água, fogo, partículas, pássaros) em `src/estilo/` e uma praça de demonstração em `src/cena/` com um viajante provisório feito em
+  código. Ainda sem regras de jogo. O guia do estilo: `apps/projeto-iso/ESTILO.md`; `npm run build:pagina` gera um `dist/` com caminhos relativos.
 
 ## Onde estamos (sentenca)
 

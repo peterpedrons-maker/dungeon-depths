@@ -1,9 +1,9 @@
-// O LAÇO: monta a tela de baixa resolução, a câmera, a luz, o céu, a praça e o Escrivão; roda a simulação em passo fixo (1/60 s) e desenha.
+// O LAÇO: monta a tela de baixa resolução, a câmera, a luz, o céu, a praça e o viajante; roda a simulação em passo fixo (1/60 s) e desenha.
 // Parâmetros na URL (para depurar e fotografar): ?pix=240 (altura da imagem interna), ?view=12 (metros na altura da tela), ?night (começa de
-// noite), ?dusk=0.35 (o quanto a tarde caiu), ?nolut (sem a paleta), ?camat=x,z (câmera fixa num ponto), ?at=x,z (onde o Escrivão começa).
-// Para os testes: window.__contaveis (pronto, estado(), noite(), ir(x, z, yaw), avancar(seg)).
+// noite), ?dusk=0.35 (o quanto a tarde caiu), ?nolut (sem a paleta), ?camat=x,z (câmera fixa num ponto), ?at=x,z (onde o viajante começa).
+// Para os testes: window.__iso (pronto, estado(), noite(), ir(x, z, yaw), avancar(seg)).
 import * as THREE from 'three';
-import { Tela, CameraIso, criarLuz, criarCeu, cenaDeQuadro, Ciclo, carregarEscrivao } from '../estilo';
+import { Tela, CameraIso, criarLuz, criarCeu, cenaDeQuadro, Ciclo, criarViajante } from '../estilo';
 import { montarPraca } from './praca';
 import { Jogador } from './jogador';
 import { entrada, ligarTeclado } from './entrada';
@@ -31,12 +31,12 @@ export async function iniciarJogo(pai: HTMLElement): Promise<Jogo> {
   const camera = new CameraIso(VIEW_H);
   const ciclo = new Ciclo({ dusk: num('dusk', 0.35), noite: Q.has('night') });
   const luz = criarLuz(cena);
-  // o horizonte "fica" na linha v = 11 do mundo e A Casa em u = 14: vista inteira com a câmera afastada (Z) do canto nordeste da praça, e o
-  // alto dela aparece por cima dos tetos do norte na vista normal (no mockup: 14 e 21, para a tomada final do vídeo, em cima do telhado)
-  const ceu = criarCeu(luz.nevoa, { horizonteV: 11, casaU: 14 });
+  // o horizonte "fica" na linha v = 11 do mundo: com a câmera afastada (Z) no canto nordeste da praça, as chapadas e o céu aparecem por cima
+  // dos tetos do norte
+  const ceu = criarCeu(luz.nevoa, { horizonteV: 11 });
   const cenaCeu = cenaDeQuadro(ceu.mat);
   const praca = montarPraca(cena, ciclo);
-  const heroi = await carregarEscrivao(`${import.meta.env.BASE_URL}models/escrivao.glb`);
+  const heroi = criarViajante();
   const at = par('at');
   const jogador = new Jogador(cena, heroi, praca.col, praca.part, at ? { x: at[0], z: at[1], yaw: praca.inicio.yaw } : praca.inicio);
   const soltarTeclado = ligarTeclado();
@@ -59,7 +59,7 @@ export async function iniciarJogo(pai: HTMLElement): Promise<Jogo> {
     luz.atualizar(ciclo.duskEfetivo, ciclo.night);
     const v = jogador.atualizar(dt);
     jogador.seguirCamera(camera, dt, v, VIEW_H, CAM_FIXA);
-    praca.atualizar(dt, t, jogador.pos, camera.alvo);
+    praca.atualizar(dt, t, camera.alvo);
   }
   function desenhar() {
     camera.posicionar();
@@ -96,7 +96,7 @@ export async function iniciarJogo(pai: HTMLElement): Promise<Jogo> {
 
   // ganchos de teste
   const w = window as unknown as Record<string, unknown>;
-  w.__contaveis = {
+  w.__iso = {
     pronto: true,
     estado: () => ({ t, pos: jogador.pos.toArray().map((v) => +v.toFixed(2)), noite: +ciclo.night.toFixed(3), quadro: [tela.W, tela.H], chamadas: tela.renderer.info.render.calls, triangulos: tela.renderer.info.render.triangles }),
     noite: (v?: boolean) => {
@@ -130,7 +130,7 @@ export async function iniciarJogo(pai: HTMLElement): Promise<Jogo> {
       removeEventListener('resize', redimensionar);
       soltarTeclado();
       tela.descartar();
-      delete w.__contaveis;
+      delete w.__iso;
     },
   };
 }

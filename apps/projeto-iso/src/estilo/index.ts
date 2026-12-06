@@ -1,8 +1,6 @@
-// O MOTOR DO ESTILO (ver ESTILO.md): tudo o que faz a imagem parecer a do mockup isométrico, sem nenhuma regra de jogo.
+// O MOTOR DO ESTILO (ver ESTILO.md): tudo o que faz a imagem ter este estilo (pixel art baixa, isométrica, paleta fixa), sem tema e sem regra de jogo.
 export * from './util';
 export * from './texturas';
-export * from './glifos';
-export * from './frases';
 export * from './paleta';
 export * from './pos';
 export * from './camera';
@@ -18,4 +16,4 @@ export * from './braseiro';
 export * from './passaros';
 export * from './objetos';
 export * from './efeitos';
-export * from './escrivao';
+export * from './viajante';

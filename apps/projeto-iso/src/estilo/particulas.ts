@@ -1,8 +1,8 @@
 // O SISTEMA ÚNICO DE PARTÍCULAS: pontos de 1 a 3 px NA TELA (não em metros: o grão é um pixel da imagem interna, e por isso lê como pixel
-// art), num só `THREE.Points` com shader: uma chamada de desenho para tudo (pó de giz, lascas, faíscas de ouro, brasas, fumaça, folhas,
+// art), num só `THREE.Points` com shader: uma chamada de desenho para tudo (pó, lascas, faíscas, brasas, fumaça, folhas,
 // respingos, o pó dourado no sol baixo). 900 grãos num anel: o mais velho dá lugar ao novo.
 // Tamanhos: 1 px = pó, brasa, faísca, folha (o padrão); 2 px = baforada, fumaça perto; 3 px = fumaça longe. Nada maior que 3 px.
-// Regra de arte: partícula sempre com CAUSA (o fogo solta brasa, o giz solta pó, o sol baixo acende o pó no ar) e sempre pouca.
+// Regra de arte: partícula sempre com CAUSA (o fogo solta brasa, a pedra raspada solta pó, o sol baixo acende o pó no ar) e sempre pouca.
 import * as THREE from 'three';
 import { rng } from './util';
 
@@ -113,8 +113,8 @@ export class Particulas {
   }
 
   // ── os efeitos prontos ──
-  // pó de giz que cai da mão de quem escreve (branco, 1 px, cai devagar)
-  poDeGiz(v: THREE.Vector3, n = 1) {
+  // pó fino e claro que cai devagar (pedra raspada, farinha, cal; 1 px)
+  poFino(v: THREE.Vector3, n = 1) {
     const r = this.r;
     for (let i = 0; i < n; i++) this.emitir(v.x + r(0, 0.04), v.y + r(-0.02, 0.02), v.z + r(-0.03, 0.03), r(0.02, 0.15), r(-0.1, 0.05), r(-0.05, 0.05), '#fbf6ea', { life: r(0.6, 1.4), grav: 0.6, drag: 2, alpha: 0.85 });
   }
@@ -124,8 +124,8 @@ export class Particulas {
     for (let i = 0; i < n; i++) this.emitir(v.x, v.y, v.z + 0.03, r(-0.9, 0.9), r(0.3, 1.5), r(0.4, 1.4), this.chance() < 0.5 ? '#e4ceac' : '#bca282', { life: r(0.6, 1.1), grav: 9, drag: 0.4, flags: QUICA });
     this.emitir(v.x, v.y, v.z + 0.05, r(-0.2, 0.2), r(0.05, 0.2), r(0.1, 0.3), '#fae9cc', { life: 0.8, size: 2, drag: 2, alpha: 0.5, flags: CRESCE });
   }
-  // faíscas de ouro que sobem devagar (uma verdade que se confirma)
-  faiscasDeOuro(v: THREE.Vector3, n = 18) {
+  // faíscas douradas que sobem devagar (algo que acende, metal batido)
+  faiscas(v: THREE.Vector3, n = 18) {
     const r = this.r;
     for (let i = 0; i < n; i++) {
       const a = this.chance() * Math.PI * 2;

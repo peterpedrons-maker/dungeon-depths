@@ -1,5 +1,5 @@
-/* a fonte do diário de Sentença (CÓPIA em public/fonts/): toda a interface usa ela, sem suavizar */
-@font-face { font-family: 'MDD Pixel'; src: url('/fonts/mdd-pixel.otf') format('opentype'); font-display: block; }
+/* a fonte pixel (src/assets/fonts/, entra no build com caminho relativo): toda a interface usa ela, sem suavizar */
+@font-face { font-family: 'MDD Pixel'; src: url('./assets/fonts/mdd-pixel.otf') format('opentype'); font-display: block; }
 html, body, #root { margin: 0; height: 100%; background: #1c1b26; overflow: hidden; }
 body { font-family: 'MDD Pixel', monospace; color: #f0dcbc; -webkit-font-smoothing: none; font-synthesis: none; user-select: none; -webkit-user-select: none; touch-action: none; }
 canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }

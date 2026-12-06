@@ -1,5 +1,5 @@
 // O BRASEIRO: pedestal de pedra lavrada, a bacia, as brasas emissivas e a chama feita de cinco cubinhos (laranja, âmbar, creme) que dançam;
-// uma luz pontual quente e as brasas que sobem (partículas). Na Noite das Constelações a cidade apaga todo fogo: `apagar()` baixa a chama
+// uma luz pontual quente, as brasas que sobem (partículas) e, de noite, a poça de luz no chão. `apagar()` baixa a chama
 // depressa e solta a fumaça; `acender()` traz de volta devagar.
 // Luz real é cara: um braseiro = uma PointLight. Poucos na cena (dois na praça), sempre com motivo.
 import * as THREE from 'three';
@@ -7,6 +7,7 @@ import type { Kit } from './kit';
 import { lambert } from './kit';
 import { PAREDE } from './colisao';
 import type { Particulas } from './particulas';
+import { discoDeBrilho } from './efeitos';
 
 export class Braseiro {
   on = 1;
@@ -15,6 +16,7 @@ export class Braseiro {
   private brasas: THREE.Mesh;
   luz: THREE.PointLight;
   private tBrasa = 0;
+  private poca: THREE.Mesh;
   constructor(kit: Kit, public x: number, public z: number, private part: Particulas) {
     const M = kit.M;
     kit.sbox(0.5, 0.95, 0.5, M.laje, x, 0.475, z);
@@ -30,6 +32,8 @@ export class Braseiro {
     this.luz = new THREE.PointLight('#ff9a40', 2.2, 7, 1.3);
     this.luz.position.set(x, 1.7, z);
     kit.cena.add(this.luz);
+    this.poca = discoDeBrilho(kit.cena, 3.2, [255, 176, 96]);
+    this.poca.position.set(x, 0.015, z);
   }
   apagar() {
     if (this.apagado) return;
@@ -40,8 +44,8 @@ export class Braseiro {
   acender() {
     this.apagado = false;
   }
-  // `calor` = quanto a luz pesa (mais forte no poente, quando o sol já não ilumina tanto)
-  atualizar(dt: number, t: number, calor = 1) {
+  // `calor` = quanto a luz pesa (mais forte no poente, quando o sol já não ilumina tanto); `noite` acende a poça de luz no chão
+  atualizar(dt: number, t: number, calor = 1, noite = 0) {
     this.on += ((this.apagado ? 0 : 1) - this.on) * (1 - Math.exp(-dt * (this.apagado ? 5 : 2)));
     const { x, z, on } = this;
     this.chamas.forEach((m, i) => {
@@ -54,6 +58,7 @@ export class Braseiro {
     });
     this.luz.intensity = on * (2.0 + Math.sin(t * 13 + x) * 0.35) * calor;
     (this.brasas.material as THREE.MeshLambertMaterial).emissiveIntensity = 0.2 + 0.6 * on;
+    (this.poca.material as THREE.MeshBasicMaterial).opacity = on * (0.12 + 0.5 * noite) * (0.92 + Math.sin(t * 11 + x) * 0.08);
     if (on > 0.5 && (this.tBrasa -= dt) <= 0) {
       this.tBrasa = 0.12;
       this.part.brasa(x, 1.35, z);

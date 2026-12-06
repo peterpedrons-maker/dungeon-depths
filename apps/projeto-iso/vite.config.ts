@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Servido em https://<user>.github.io/dungeon-depths/contaveis/ no GitHub Pages (o deploy faz o build de toda pasta em apps/).
+// Servido em https://<user>.github.io/dungeon-depths/projeto-iso/ no GitHub Pages (o deploy faz o build de toda pasta em apps/).
+// Para uma página solta, que abre de qualquer pasta: `npm run build:pagina` (= `npm run build -- --base=./`).
 export default defineConfig(({ mode }) => ({
-  base: mode === 'production' ? '/dungeon-depths/contaveis/' : '/',
+  base: mode === 'production' ? '/dungeon-depths/projeto-iso/' : '/',
   server: { port: 5197 },
   plugins: [react()],
 }));

@@ -1,5 +1,4 @@
-// OS TRÊS IDIOMAS (a mesma regra de Sentença): todo texto que o jogador lê vem em português, inglês e espanhol. O idioma é o do navegador,
-// ou o de ?lang=pt|en|es. Os glifos dos Contáveis não mudam (são a língua do mundo).
+// OS TRÊS IDIOMAS: todo texto que o jogador lê vem em português, inglês e espanhol. O idioma é o do navegador, ou o de ?lang=pt|en|es.
 export type Lang = 'pt' | 'en' | 'es';
 export interface Tx {
   pt: string;

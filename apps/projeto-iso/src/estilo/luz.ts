@@ -3,8 +3,8 @@
 //   anda com a câmera, presa à grade de 1 m para a sombra não tremer);
 // - o HEMISFÉRIO: o céu rosado-lilás de cima e o chão quente que rebate de baixo (a sombra nunca é preta: é rosada, a cor do céu).
 // O DIA QUE ESQUENTA (`dusk` 0→1): o sol desce, alonga a sombra e passa de creme a laranja; a névoa esquenta.
-// A NOITE DAS CONSTELAÇÕES (`night` 0→1): o mesmo sol vira a luz fria das estrelas (azul, mais alta, fraca), o hemisfério cai para os azuis
-// da noite; quem brilha é o que é emissivo (o ouro das verdades, as estrelas, os pontos de luz).
+// A NOITE (`night` 0→1): o mesmo sol vira a luz fria das estrelas (azul, mais alta, fraca), o hemisfério cai para os azuis
+// da noite; quem brilha é o que é emissivo (as janelas acesas, o fogo, as estrelas).
 import * as THREE from 'three';
 import { smooth } from './util';
 

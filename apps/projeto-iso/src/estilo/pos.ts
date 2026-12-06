@@ -1,11 +1,11 @@
-// O PÓS-PROCESSO (portado do mockup isométrico, que o tirou de apps/sentenca/src/scene/engine/post.ts e o adaptou à câmera ortográfica):
+// O PÓS-PROCESSO (feito para a câmera ortográfica):
 // 1. brilho barato (o que passa de 0,8 vaza 2 px para os vizinhos);
 // 2. o ombro macio por canal (a luz forte não estoura em creme: o vermelho enche primeiro, depois o verde);
 // 3. o CONTORNO pela profundidade: só do lado de LÁ da borda (o pixel mais longe que os vizinhos), escurecendo a 45%;
 // 4. o PONTILHADO ordenado (Bayer 4×4), bem leve (±1,5%), para as faixas da paleta virarem trama em vez de degrau;
 // 5. a PALETA FIXA pela tabela 3D.
-// Diferenças para Sentença (de propósito): a profundidade da câmera ortográfica já é linear, então o contorno compara metros (limiar 0,35 m)
-// em vez do inverso da distância; sem oclusão de ambiente, névoa por sala, profundidade de campo nem ar quente (podem vir depois).
+// A profundidade da câmera ortográfica já é linear, então o contorno compara metros (limiar 0,35 m). Ficou de fora (de propósito, pode vir
+// depois): oclusão de ambiente, névoa por região, profundidade de campo, ar quente sobre o fogo.
 import * as THREE from 'three';
 import { montarLut } from './paleta';
 

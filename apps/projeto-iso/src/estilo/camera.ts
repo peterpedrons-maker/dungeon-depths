@@ -28,7 +28,7 @@ export class CameraIso {
   constructor(viewH = 12) {
     this.viewH = viewH;
   }
-  // o tamanho da imagem interna (em pixels de verdade)
+  // o tamanho da imagem interna (em pixels reais)
   tamanho(W: number, H: number) {
     this.W = W;
     this.H = H;
