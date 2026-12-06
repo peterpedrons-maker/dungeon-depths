@@ -7515,6 +7515,47 @@ a recusa, e a sala volta inteira com a lisa lida; a solução é aceita e a port
   só palavras ensinadas, frases de peso e de fogo; a minha leitura é força 0 para o Escrivão e nenhum final empurrado (o CRIME que pesa boatos queimados
   ecoa a linha 2 sem dizê-la). Conferir a legenda «Tábuas até o teto.» (continua abstrata) e o pensamento da estante (não mudou). Nenhum texto novo.
 
+### 167.1 A arte da s10 nova: a mesa de pesar do arquivista (cenógrafo, 06/12)
+
+**A intenção.** A balança do Arquivo é a mesa onde o arquivista pesava os boatos antes de guardá-los: cada bacia é uma ilha de luz quieta com as tábuas
+em fila, e o resto da sala (as estantes, a tábua mais velha) fica na penumbra das tochas. O foco são as frases das tábuas; a lei e a lisa acompanham.
+Só `rooms/c2arquivo.ts`; nada do bloco SALA mudou (tamanhos, pesos, frases, o que queima, a lisa, as alturas, o encaixe do dado).
+- **Os lampiões das bacias** (`hangLamp`, o mesmo lampião de óleo do canto de leitura, que virou função): um pendurado do teto sobre a borda da
+  frente de cada bacia (z 0,85 m à frente do meio dela), a chama a ~3 m: a mais de 1,6 m de qualquer frase e acima delas, fora das linhas de vista
+  da lei, da lisa e do rótulo do CRIME, e acima de qualquer arremesso (o mais alto passa a ~2,7 m; sem caixa, como o do canto de leitura). A luz é
+  pálida e quase neutra (0xeceeec, 7, alcance 4,2 m), de cima e da frente nas duas filas; o balanço é a metade do outro (luz que anda faz a frase
+  piscar). Duas chamas a mais no pool, que só ganham luz de verdade quando o jogador está diante da bacia.
+- **A madeira:** uma textura por tamanho, em metros (48 px/m: a GRANDE tem o dobro das linhas, nada esticado), cinza-pardo FRIO (`#45474a`): o
+  pardo quente de antes, sob as tochas e o lampião, ainda caía no vermelho de brasa da paleta (pontilhado vermelho nas tábuas da frente, também no
+  celular); agora fica cinza-pardo e a cal salta. A quina de cima clara e gasta, o pé um fio mais escuro, as pontas escuras, e o topo e os lados
+  serrados mais claros (as faces de lado da caixa pegam essa faixa, `woodGeo`); os veios deslocados por tábua. Sem moldura (é gramática de
+  confirmada) e sem nó nem furo de prego (ponto escuro numa tábua lê como número). O clarão da mira de Fogo puxa para o frio (`setRGB(1.22, 1.3,
+  1.42)`): a madeira clareada por igual também caía no vermelho.
+- **A areia destas bacias**, mais escura e cinza (0x5c5850, só nesta sala): debaixo do lampião, a areia clara da s7 virava a mancha mais clara do
+  quadro, laranja, e roubava o olho das frases.
+- **A estante baixa e o degrau:** a capa de pedra lavrada do degrau, um dedo mais larga na frente (a quina clara que separa as duas filas), e as
+  sombras de contato no pé das duas filas e do degrau (as tábuas pousam, não flutuam). Nada passa da altura de antes; a fila de trás continua se
+  lendo por cima da da frente (o verificador confere).
+- **A pedra do CRIME** virou um peso: a capa lavrada no alto (1,5 cm mais larga) e a argola de ferro de levantar no topo, de perfil para quem olha
+  da frente (de frente, um aro leria como sinal), com a caixa dela para o dado. O rótulo continua à vista por cima das tábuas de trás.
+- **A cinza:** um monte baixo de cinza cinza-clara, mais largo que a tábua, com o toco carbonizado do pé dela no meio, em três pedaços de topo
+  partido, e um borrão de fuligem no chão da bacia ou no degrau (`ashGeo`, uma geometria só, cor nos vértices). Nada laranja nem pulsando (brasa =
+  acendível); some com a tábua de pé de novo na recusa.
+- **A estela da lei:** sobrava pedra lisa embaixo da lei. Agora a estela tem a ordem de uma peça lavrada: o friso de duas molduras logo abaixo da
+  placa (1,84 a 1,98 m), as pilastras das quinas com capitel, o rodapé, numa pedra um pouco mais clara (a quina que pega a luz desenha a peça), e o
+  corpo entre as pilastras em três fiadas de silharia rústica com junta funda, só na horizontal. De propósito, nada de quadro, painel ou retângulo
+  liso no meio: imitaria a lisa (pedra lisa emoldurada, para o giz) e moldura em volta de frase é gramática de confirmada. Tudo a 13 cm da pedra
+  no máximo, atrás das bacias, onde o jogador não chega; com caixa para o dado.
+- **Intocado de propósito:** as tábuas (tamanho, lugar, frases), o degrau (altura e fundo), a pedra (caixa e rótulo), a lisa e a sua estela, a lei,
+  a cartela, as tochas, a ala da p23 e a tábua mais velha.
+- **Conferido:** `verify_c2_arquivo` OK com as mesmas contagens de arremesso de antes (e numa cópia com as caixas novas, a da argola e a da estela,
+  as contagens não mudam); `verify_colisao --sala 35` e `--resolvidas` sem buraco (o mesmo miúdo de antes); `npm run verificar` e o build OK; no
+  navegador (PC 1280 × 720 e celular 844 × 390), a solução com arremessos de Fogo reais (`act()` mirando cada tábua) e o dado posicionado na
+  direita: aceita, a porta abre, sem erro de página. Dois arremessos falharam num lugar e passaram do lado (a E3 no PC, a E5 no celular); repetidos
+  com o código de antes, falham do mesmo jeito e ao acaso (a física no Chromium sem GPU): não é da arte.
+- **Para depois:** um pontilhado vermelho fraco ainda aparece às vezes numa das tábuas da frente da bacia da direita, também sem os lampiões (já
+  estava antes); a suspeita é a luz da sala de baixo (a Balança do cap. 1, vista pela grade) chegando por baixo do chão. Não é desta camada.
+
 ### 167.2 A s10 nova, conferida pelo narrador (06/12)
 
 Sem mexer no puzzle nem pôr texto novo na sala (nenhum pensamento, nenhuma fala diante das bacias: qualquer frase ali seria a dica).
