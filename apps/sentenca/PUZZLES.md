@@ -975,59 +975,60 @@ do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Bibliot
 - **Ainda não está aqui** (DESIGN.md §134): a porta nova para o térreo da Biblioteca (o lugar dela, no patamar, fica livre), o caminho do alto
   até a passarela do Átrio, a cena do giz e o Museu que pesa nomes (o segredo p22; a regra está provada em `verify_c2_elevador.mjs`).
 
-### Sala 35 (cap. 2, s10) — O Arquivo Alto — NÍVEL 6 (Fogo + Peso + giz; `tools/verify_c2_arquivo.mjs`; `rooms/c2arquivo.ts`)
-> **L2/L3 (§159):** só sim ou não: errada, nada pende, a Casa não conta os boatos, a lei e a moldura da lisa não pulsam; a recusa repõe tudo (a lisa esfregada continua lida).
-**A torção da Balança Acesa, na 1ª sala com o giz.** Entra-se pela **porta alta da Biblioteca** (o fim da passarela de cima da direita, depois da
-cena do giz); sai-se pela parede da **esquerda**. Estantes de pedra até o teto, cheias de tábuas (à direita e no fundo); no meio, a **mesma
-balança da s7** (pratos por cima, travada pelo ferrolho), com bacias maiores.
-- **Os braseiros pendurados** (a regra da s7: aceso, a corda queima e ele **cai aceso** na bacia de baixo; o número no corpo é o **nome**, o
-  tamanho é o **peso**, PEQUENO 1 e GRANDE 2):
-  - sobre a bacia da **esquerda**: **UM (GRANDE)**, **DOIS (GRANDE)** e **TRÊS (PEQUENO)**;
-  - sobre a da **direita**: **QUATRO** e **CINCO**, os dois PEQUENOS.
-- **A porta não diz quantos:** só «**IGUAL CONFIRMADO**», na cartela da balança. Acende-se quantos se quiser.
-- **Na moldura atrás da balança:** a lei «**DOIS BOATO IGUAL VERDADE** CONFIRMADO» (a do Tribunal) e os boatos «**ACENDER BRASEIRO UM** BOATO» ·
-  «**UM E QUATRO** BOATO» · «**DOIS E TRÊS** BOATO» · «**TRÊS E QUATRO** BOATO».
-- **A tábua LISA**, à esquerda da moldura, no mesmo plano: pedra polida, a moldura de frase confirmada à vista e **nada dentro**. Esfregar o
-  **giz** em cima mostra, símbolo por símbolo, o que está talhado: «**ACENDER BRASEIRO TRÊS CONFIRMADO**» (o sulco fica escuro no meio do giz).
-- **O ensino do giz que lê** (sem punição): perto da entrada, na 1ª estante da direita, na altura dos olhos, uma das tábuas antigas está gasta,
-  lisa, e **alguém já esfregou giz na metade dela**: VOCÊ ACENDER aparece; o resto está liso. Esfregar o resto mostra a mesma frase das vizinhas
-  («VOCÊ ACENDER CASA CONFIRMADO»).
-- **O julgamento:** o **dado de Peso** (2) parado numa bacia, com tudo o que se acendeu já na areia, manda a Casa pesar.
-  - **Não ficou no meio:** MAIS e MENOS nos aventais, «A Casa não aceitou · A balança pendeu.» e o escuro.
-  - **Ficou no meio:** IGUAL acende e **a Casa conta** os boatos verdadeiros daquele conjunto, um por um. Se a conta não dá dois, **o DOIS da lei
-    pulsa** («A Casa contou outra coisa.»); se o TRÊS não caiu, **a moldura da lisa pulsa** («A Casa confirmou outra coisa.»); e o escuro.
-  - No escuro (2,5 s) a Casa repõe tudo; o dado de Peso volta à mão antes de qualquer julgamento novo.
+### Sala 35 (cap. 2, s10) — O Arquivo Alto — FAIXA 3 (Fogo + Peso + giz; `tools/verify_c2_arquivo.mjs`; `rooms/c2arquivo.ts`; DESIGN.md §167)
+> **4ª rodada (06/12, refeita pela régua: `docs/DIFICULDADE.md` §17): «as frases que pesam».** A versão de antes (os braseiros pendurados da s7,
+> 64 tentativas) saiu. A planta, as portas, as estantes, a lisa no mesmo lugar, o ensino do giz, a tábua mais velha e o segredo da p23 ficam.
+
+Entra-se pela **porta alta da Biblioteca**; sai-se pela parede da **esquerda**. No meio, a **balança da s7** (pratos por cima, travada), com
+bacias maiores e **nada pendurado**. Em cada bacia, uma estante baixa de pedra com **duas filas de tábuas de madeira** em pé (a de trás num degrau).
+- **As tábuas são os BOATOS.** Cada uma traz uma frase que termina em BOATO e **pesa pelo tamanho**: a PEQUENA pesa 1, a GRANDE (o dobro da altura)
+  pesa 2; o dado de Peso pesa 2. O **dado de Fogo queima a tábua em que encosta**: ela vira cinza, **sai do prato** (o peso some) e **sai da conta da
+  lei** (a frase não existe mais).
+  - **Bacia da esquerda** (seis pequenas), da esquerda para a direita. Na frente: «ACENDER DOIS GRANDE» · «CRIME IGUAL QUATRO GRANDE» · «ACENDER UM
+    PEQUENO». Atrás: «ACENDER TRÊS GRANDE» · «ACENDER DOIS GRANDE» · «CRIME IGUAL TRÊS PEQUENO». Atrás da estante, a pedra do **CRIME** (rótulo).
+  - **Bacia da direita.** Atrás: duas GRANDES, «CRIME IGUAL QUATRO PEQUENO» e «CRIME IGUAL DADO», e uma pequena, «ACENDER DOIS PEQUENO». Na frente
+    (pequenas): «ACENDER DOIS PEQUENO» · «ACENDER TRÊS PEQUENO» · «ACENDER DOIS PEQUENO».
+- **A tábua LISA**, à esquerda da moldura: esfregar o giz mostra «**CRIME IGUAL DOIS GRANDE CONFIRMADO**» (o CRIME pesa 4).
+- **Na moldura:** a lei «**DOIS BOATO IGUAL VERDADE** CONFIRMADO». **Na cartela:** «**IGUAL CONFIRMADO**». A porta não diz quantos nem quais.
+- **O ensino do giz que lê** (sem punição): perto da entrada, a tábua meio esfregada por alguém (VOCÊ ACENDER à mostra); o resto se esfrega.
+- **O julgamento:** o **dado de Peso** parado numa bacia (posicionado, ele assenta atrás da estante), com nenhuma tábua queimando. A Casa aceita só
+  se **a balança fica no meio** e **das tábuas DE PÉ exatamente duas dizem a verdade**. Errado: nada pende, nada acende, nada conta; o escuro, «A Casa
+  recusou · Tudo voltou ao lugar.», e as doze tábuas voltam inteiras (a lisa esfregada continua lida; o dado volta para a mão).
 
 **Solução, em passos:**
-1. Pegar o giz (Tab/Q, ou GIZ no celular) e **esfregar a tábua lisa**: «ACENDER BRASEIRO TRÊS CONFIRMADO».
-2. Face de Fogo. **Acender o DOIS** (o GRANDE do meio da esquerda), **o TRÊS** (o PEQUENO da esquerda) **e o QUATRO** (o PEQUENO da esquerda da
-   direita). Cada um cai aceso na bacia de baixo.
-3. Face de Peso. **Pôr o dado na bacia da DIREITA** (posicionar, de pé na frente dela).
-4. A balança fica no meio (DOIS + TRÊS = 2 + 1; QUATRO + dado = 1 + 2), a Casa acende «DOIS E TRÊS» e «TRÊS E QUATRO» (dois: a lei vale), a lisa
-   acende em ouro, CONFIRMADO acende e a porta da esquerda abre. Por ela, o fim da demonstração (por ora).
+1. **Esfregar o giz na lisa**: «CRIME IGUAL DOIS GRANDE CONFIRMADO». O CRIME pesa 4 (dois GRANDES).
+2. **Entender o que as tábuas são:** pesam (1 e 2), queimar tira do prato e da lei, e as frases «ACENDER n GRANDE/PEQUENO» falam do próprio fogo:
+   valem quando **exatamente** n tábuas daquele tamanho foram queimadas (o número exato, como na lei).
+3. **Deduzir:**
+   - Só há **duas GRANDES** (as duas de trás da direita): «ACENDER TRÊS GRANDE» nunca vale; «ACENDER DOIS GRANDE» vale só com **as duas queimadas**.
+   - A GRANDE «CRIME IGUAL QUATRO PEQUENO» é **verdade** (4 = 4). Se ela fica de pé, as «DOIS GRANDE» mentem, e a 2ª verdade teria de ser uma
+     «n PEQUENO» com exatamente n pequenas queimadas; a balança não fecha em nenhum caso (com o dado à direita, a diferença entre as pequenas
+     queimadas de cada lado tem de ser 0 ou 2: uma só queimada não dá; três dá soma ímpar; duas, todas na direita, deixam a esquerda com 10 contra
+     no máximo 8; com o dado à esquerda, a esquerda passa de 12). **Então ela queima** (o boato verdadeiro sai), e a outra GRANDE também (com só
+     uma queimada, as duas verdades teriam de ser duas «DOIS PEQUENO» e uma delas tem de queimar na direita, o que a balança não deixa).
+   - Com as duas GRANDES queimadas, as duas «**ACENDER DOIS GRANDE**» viram verdade: são as duas da lei, e tudo o mais de pé tem de mentir.
+   - **A balança:** a direita fica só com as quatro pequenas (+ o dado, se ele for lá); a esquerda, 4 (o CRIME) + as pequenas de pé (pelo menos as
+     duas «DOIS GRANDE»). O dado à esquerda não fecha. O dado à direita: 4 + x = y + 2, com x ≥ 2 e y ≤ 4: **x = 2, y = 4**.
+   - Então queimam as **outras quatro pequenas da esquerda** e nenhuma da direita; com quatro pequenas queimadas, nenhuma «ACENDER UM/DOIS/TRÊS
+     PEQUENO» vale: as verdades são só as duas «DOIS GRANDE».
+4. **Montar (face de Fogo):** queimar as duas GRANDES da direita («CRIME IGUAL QUATRO PEQUENO» e «CRIME IGUAL DADO») e, na esquerda, «CRIME IGUAL
+   QUATRO GRANDE», «ACENDER UM PEQUENO», «ACENDER TRÊS GRANDE» e «CRIME IGUAL TRÊS PEQUENO». Ficam de pé as duas «ACENDER DOIS GRANDE» e as quatro
+   pequenas da direita.
+5. **Face de Peso: o dado na bacia da DIREITA.** Esquerda 4 + 1 + 1 = 6; direita 1 + 1 + 1 + 1 + 2 = 6. A Casa aceita: a lei, IGUAL e as duas «ACENDER
+   DOIS GRANDE» acendem, a lisa acende em ouro e a porta da esquerda abre.
 
-- **Por que é dedução:**
-  - **A lisa** (o giz) dá um: o TRÊS cai.
-  - **A balança** (o Peso), com o TRÊS caído à esquerda: à direita só há PEQUENOS; o único jeito de ficar no meio é **um GRANDE da esquerda** (UM ou
-    DOIS), **um PEQUENO da direita** (QUATRO ou CINCO) e **o dado na DIREITA**. Três caem, embora a porta não diga quantos; e o hábito da s7 (o dado
-    na esquerda) não serve.
-  - **As frases** mudam de sentido com o TRÊS caído: «DOIS E TRÊS» passa a dizer «o DOIS caiu» e «TRÊS E QUATRO», «o QUATRO caiu». Com o UM,
-    «ACENDER BRASEIRO UM» vale sempre: com o QUATRO seriam três verdadeiras, com o CINCO uma. Só o **DOIS com o QUATRO** dá as duas da lei.
-- **As iscas fecham** (o verificador prova):
-  - sem esfregar a lisa: duas respostas (a certa e UM + DOIS + QUATRO + CINCO com o dado na direita); quem tenta a outra vê a lei valer e **só a
-    lisa pulsar**: o erro aponta a tábua que não foi lida, sem dizer o que ela diz;
-  - só as frases, sem a balança: 4 conjuntos (e o lado do dado); só a balança: 8 jeitos de ficar no meio;
-  - o número lido como peso (o TRÊS pesaria 3, a armadilha da Balança do cap. 1): contradição; tudo pesando 1, ou o dado pesando 1: uma resposta
-    errada, e a balança **pende** na cara de quem tentar (o erro é de peso);
-  - «boato é mentira» e «boato é verdade»: contradição;
-  - a lisa lida como quantidade («ACENDER TRÊS»: três acesos, o hábito do Fio e da s5): chega à mesma resposta (a balança obriga o TRÊS);
-  - E lido como «mesmo estado»: não decide; como OU ou «só um dos dois»: outra resposta, e a Casa conta com o E certo (a lei pulsa).
-- **Custo de chutar** (~17 s por tentativa, na média dos conjuntos):
-  - ao acaso: 64 combinações (qualquer conjunto × o lado do dado), ~32 tentativas, ~9 min;
-  - quem entende só a balança e testa os 8 que ficam no meio: 4,5 na média (~1 min); com a lisa lida, 4 (2,5 na média);
-  - quem lê tudo: 1.
-- **Palavras:** ACENDER, BRASEIRO, UM, DOIS, TRÊS, QUATRO, BOATO, VERDADE, CONFIRMADO (cap. 1); IGUAL e E (cap. 2, s2/s4/s7); o número de cada braseiro
-  (rótulo no corpo). **CRIME** é achado aqui (a tábua mais velha, abaixo), não exigido.
+- **O que cai (a ideia):** as frases são **objetos** (pesam e queimam); o fogo **tira** peso (na s7 ele punha); a lei conta **o que está de pé** no
+  julgamento; as frases ACENDER mudam com o fogo; e é preciso **queimar o boato verdadeiro** para que duas mentiras virem verdade.
+- **As iscas fecham** (o verificador prova): guardar o boato verdadeiro de pé: nenhuma resposta; «queimar só o que mente agora» (o hábito do cap. 1):
+  nenhuma; «a queimada continua contando»: nenhuma; «as ACENDER não mudam»: nenhuma (sempre mentira) ou 44 (sempre verdade, a leitura não decide);
+  «as tábuas não pesam»: nenhuma; «ACENDER DOIS GRANDE» como «pelo menos duas»: 135; como o peso queimado (4): 154; o número como peso (o CRIME pesaria
+  2): 43; sem a lisa: 223 respostas espalhadas por quatro pesos do CRIME; o dado na esquerda: nenhuma; os 16 chutes de padrão (cada grupo de tábuas
+  iguais em tamanho e prato, inteiro ou nada) não contêm a resposta.
+- **A sorte e o custo** (~29 s a montagem inteira): 8192 tentativas (4096 jeitos de queimar × 2 pratos), **1 em 8192**; ao acaso ~33 h; o testador
+  que não lê acha a certa por volta da 1374ª (~11 h); quem lê a lisa e ignora a lei, ~343 a ~380 (~2,6 h); **o elo mais fraco**: quem faz toda a
+  lógica e não esfrega a lisa, ~112 tentativas (~54 min); pensar, ~20 min.
+- **Palavras:** ACENDER, GRANDE, PEQUENO, UM a QUATRO, IGUAL, BOATO, VERDADE, CONFIRMADO, DADO (cap. 1 e s2/s7); **CRIME** é achado aqui (a tábua mais
+  velha, com o relevo) e rotulado na pedra. Nenhuma palavra nova.
 - **A história** (`docs/cap2/textos.md` §3), longe da balança: as tábuas legíveis da estante da direita, todas iguais, «VOCÊ ACENDER CASA
   CONFIRMADO» e «PENA IGUAL CRIME CONFIRMADO» (ao olhar a primeira, se ele viu a linha 1 no altar do Tribunal, o pensamento «A mesma frase. Aqui,
   outra marca.», uma vez, sem travar); e, no fundo, de frente para quem entra, **a tábua mais velha**, rachada, num pedestal baixo: o relevo de um
@@ -1036,11 +1037,10 @@ balança da s7** (pratos por cima, travada pelo ferrolho), com bacias maiores.
   fechada por uma estante; na ponta dela, de frente para a sala, um **soquete frio** (a gramática do cap. 1). **Pôr o dado de Fogo nele** (ou
   acertá-lo): a lamparina da ala acende e mostra a única **vaga vazia** entre as tábuas, com a folha p23 (em `herpages.ts` desde 30/11, só com
   `?cap2=1`); pegar a folha. Fica a mais de 3 m dos pratos e da lisa: não mexe no puzzle.
-- **Conferida no jogo** (enigmista, 30/11, `?cap2=1`, servidor próprio na 5327; PC 1280 × 720 e celular deitado 844 × 390): entrar andando da
-  passarela da Biblioteca pela porta alta; a solução inteira com arremessos de Fogo de verdade (a mira na cesta) e o dado posicionado na bacia,
-  nos dois; o erro sem a lisa (UM + DOIS + QUATRO + CINCO, o dado na direita: no meio, acendem os boatos do UM, a lisa pulsa); o hábito da s7
-  (DOIS + TRÊS + QUATRO, o dado na esquerda: pende); o giz de verdade esfregando a lisa e a tábua do ensino; o soquete da ala; a saída pela porta
-  da esquerda (o fim da demonstração). `verify_colisao --sala 35` e `--sala 11` (a Biblioteca, com a porta alta) sem buracos, também resolvidas.
+- **Conferida no jogo** (enigmista, 06/12, 4ª rodada, `?cap2=1`; PC 1280 × 720 e celular emulado 844 × 390, com os botões ARREMESSAR e
+  POSICIONAR): o giz de verdade esfregando a lisa (pela tela); o erro (queimar «CRIME IGUAL QUATRO GRANDE» e «ACENDER UM PEQUENO», o dado na
+  direita) traz o escuro e a recusa, e a sala volta inteira (as doze de pé, o dado na mão, a lisa lida); a solução com seis arremessos de Fogo de
+  verdade (a mira na tábua) e o dado posicionado na direita: aceita, a porta abre. Nenhum erro de página.
 
 ### Sala 36 (cap. 2, s11) — O Mirante dos Pesos — RESPIRO 2 (área livre, sem trava; o segredo C8, a gema 2 do capítulo)
 A sala é do cenógrafo (`rooms/c2mirante.ts`); a regra da constelação é do enigmista (`src/scene/c8.ts`, `makeC8`, a geometria em `C8_GEO`; a pista,

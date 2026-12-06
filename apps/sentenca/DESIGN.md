@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15)** | §138 (a C8 antiga) |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10)** | §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -4608,6 +4608,8 @@ puzzle: nada nela se acende nem se mexe). As cordas da s9 já queimam com o arre
 
 ## 136. A sala 10 do capítulo 2: O Arquivo Alto, a torção da Balança Acesa, e o giz que lê (`?cap2=1`; enigmista)
 
+> **O puzzle desta seção foi refeito em 06/12 (§167, «as frases que pesam»).** A sala, a arte (§136.1), a história e o segredo continuam.
+
 **A sala** (`src/scene/rooms/c2arquivo.ts`; ficha s10 em `docs/cap2/puzzles.md`, 3ª rodada; nível 6; `tools/verify_c2_arquivo.mjs`, reescrito: ele
 LÊ o bloco `SALA` da sala; a solução no `PUZZLES.md`, Sala 35). A mesma máquina da s7 (`pesoRoberval.ts`, os braseiros pendurados que caem acesos)
 com as quatro torções da ficha: os tamanhos misturados (UM e DOIS GRANDES e TRÊS PEQUENO à esquerda, QUATRO e CINCO PEQUENOS à direita), a porta
@@ -7452,6 +7454,66 @@ Sem mexer no puzzle nem pôr texto novo na sala (nenhum pensamento, nenhuma fala
 - **Atualizados para a máquina nova:** o comentário de `src/story/autos.ts` (s15) e a seção da s15 em `docs/cap2/textos.md` (o nome, a legenda, o
   título, o «sem pensamento» agora diante da roda, as frases novas e o erro, que é a recusa L3 de `story/recusa.ts` nos três idiomas). Nenhum texto
   do jogo mudou (a legenda, o nome na tela e a recusa já estavam nos três idiomas).
+
+## 167. A sala 10 do capítulo 2 refeita: as frases que pesam (`?cap2=1`; enigmista, 06/12)
+
+**O pedido.** Continuar a fila da régua (`docs/DIFICULDADE.md` §11.2, item 4): refazer a s10, «O Arquivo Alto», a 1ª sala com o giz, com uma ideia
+nova que não repita outra sala do capítulo (a roda da s15, as duas pesagens, o V, o braço e o fundo da s17, as duas vigas da s18). Justo e muito
+difícil (1 em 1000 no máximo, testar à força ≥ 5 vezes o pensar), nenhuma dica de mecânica, o erro reseta a sala (L3), só palavras ensinadas; a planta,
+as ligações, o nome, a legenda, o segredo da p23 e a história ficam. Sem vídeo: a solução vai por texto. A régua inteira: `DIFICULDADE.md` §17. A
+solução: `PUZZLES.md`, Sala 35.
+
+**A ideia: a frase é um objeto.** Os boatos não estão numa parede: são **tábuas de madeira em pé nas bacias** da balança (a da s7, sem nada
+pendurado), doze, em duas estantes baixas de duas filas. Cada tábua pesa pelo tamanho (PEQUENA 1, GRANDE 2, o dobro da altura) e traz uma frase com a
+marca BOATO. O Fogo **queima** a tábua em que encosta: ela sai do prato **e** sai da conta da lei. E as frases falam do próprio fogo: «ACENDER DOIS
+GRANDE BOATO» vale quando exatamente duas tábuas GRANDES foram queimadas; outras falam do peso do CRIME, uma pedra na bacia da esquerda cujo peso só a
+lisa diz (o giz LÊ: «CRIME IGUAL DOIS GRANDE CONFIRMADO»). A lei, na moldura: «DOIS BOATO IGUAL VERDADE CONFIRMADO», contada nas tábuas **de pé** no
+julgamento; a cartela: «IGUAL CONFIRMADO». O dado de Peso parado numa bacia pede o julgamento: sim ou não.
+**O que cai:** as frases são objetos que pesam e queimam (Baba Is You: a regra é uma coisa); o fogo tira peso (na s7 ele punha); a lei conta o estado
+final, não o começo; as frases ACENDER mudam com o próprio fogo (cada queima muda a verdade das que ficam); e o boato que concorda com a lisa, o
+único verdadeiro no começo, **tem de queimar**: é queimando a verdade que duas mentiras («ACENDER DOIS GRANDE») viram verdade.
+
+**Por que não repete.** Nada pende de corda, nada cai, nada se lê na altura nem no fundo de um cesto; não há segunda viga nem segunda pesagem; a
+informação escondida é a da 1ª sala do giz (a lisa), e o que a sala cobra de novo é a frase como coisa. A 2ª condição que dá resposta única num espaço
+grande (a lição de §12.6 da régua: com uma soma só, a resposta única cai no extremo) vem da própria lei: a contagem das tábuas de pé, que o fogo muda.
+
+**A régua (`tools/verify_c2_arquivo.mjs`, reescrito; LÊ o bloco SALA da sala e interpreta as palavras):** o CRIME pesa 4 (a lisa); uma resposta só
+entre 8192 tentativas (4096 jeitos de queimar × 2 pratos; 1 em 8192): queimar as duas GRANDES e as quatro pequenas da esquerda que não dizem «ACENDER
+DOIS GRANDE», o dado na direita (4 + 1 + 1 = 4 + 2). Guardar o boato verdadeiro de pé: nenhuma resposta (a paridade fecha todos os casos). As leituras
+erradas: a queimada continua contando, as ACENDER não mudam, as tábuas não pesam: nenhuma; «pelo menos duas» 135, o peso queimado 154, o número como
+peso 43, sem a lisa 223 (a leitura não decide); o hábito do cap. 1 («queimar o que mente agora»): nenhuma; os 16 chutes de padrão não contêm a resposta.
+O testador ideal que não lê acha a certa por volta da 1374ª (~11 h a ~29 s a montagem); ao acaso ~33 h; quem lê a lisa e ignora a lei, ~343 a ~380
+(~2,6 h); o elo mais fraco é quem faz toda a lógica e não esfrega a lisa, ~112 (~54 min); pensar ~20 min. I 3, O 2, M 2, Inf 2, F 3: nota 12, faixa 3.
+**Como se chegou aos números:** buscas (scripts do enigmista, fora do repositório) mostraram que, com dez tábuas, quem só faz assentar acha a resposta
+em ~30 a 65 tentativas; com doze e o lado do CRIME só de pequenas, as pesagens que assentam passam de 900, e um recozimento das frases (pesos fixos)
+pediu: resposta única, o boato verdadeiro queimado, as leituras erradas sem resposta ou sem decidir, e o pior meio-pensador o mais longe possível.
+Achado no caminho: numa resposta única, cada grupo de tábuas iguais (mesmo tamanho, mesmo prato) se divide exatamente pela verdade (trocar duas
+mentiras do mesmo grupo daria outra resposta); por isso a resposta queima «as mentiras da esquerda», mas só depois de saber quais mentem.
+
+**A sala no jogo** (`src/scene/rooms/c2arquivo.ts`; a planta, a caixa, as portas, a grade sobre a Balança do cap. 1, as estantes, o lampião, o ensino,
+a tábua mais velha, a ala da p23, as vergas e o corredor não mudaram):
+- **A balança** cresceu (braço 2,05 m, bacias de 1,4 m) para caber em cada bacia a estante baixa (a fila da frente na areia, a de trás num degrau de
+  28 cm) e, atrás dela, o lugar onde o dado posicionado assenta (`dado_z`); a pedra do CRIME fica atrás da estante, à direita da bacia da esquerda.
+- **As tábuas:** madeira cinza-parda (o marrom quente virava vermelho de brasa na paleta), as frases a 7 cm de símbolo numa linha só (o motor não
+  quebra linha, e cortar a frase mandaria pedaços ao caderno). Queimando (1,3 s), a chama sobe e baixa, a madeira escurece e afunda, as palavras somem;
+  sobra cinza. A frase queimada não se lê mais (`hidden`). A mira de Fogo clareia a tábua mirada e só ela queima (ajuda de execução, L2).
+- **Saiu:** os braseiros pendurados, as cordas e a régua delas, os boatos e o divisor da moldura (fica a lei), a contagem e o pulso do erro.
+- **O contrato do motor:** `recomecar()` (as doze de pé, a balança travada; a lisa lida fica), `estado()`, `ctx.recusa` no erro, o dado volta para a mão.
+- **Os verificadores:** `verify_c2_arquivo` reescrito (a lógica, as armadilhas, a sorte, a geometria com o arremesso do motor, a leitura, o giz, a
+  história e a p23); `verify_c2_vocabulario` com a s10 nova (exige GRANDE, PEQUENO, CRIME e DADO; MAIS e MENOS não acendem mais).
+
+**Testado no navegador, com ações do jogo** (o giz pela tela na lisa, o Fogo arremessado com a mira, o dado posicionado), no PC (1280 × 720) e no
+celular emulado (844 × 390, toque nos botões ARREMESSAR e POSICIONAR), sem erro de página: o erro (duas queimas e o dado na direita) traz o escuro e
+a recusa, e a sala volta inteira com a lisa lida; a solução é aceita e a porta abre. `npm run verificar -- --tudo`: tudo passa menos o
+`verify_relatorios` (a conferência dos quadros no relatório de erro, no capítulo 1, sem `?cap2=1`), que falha igual no código já commitado, sem esta sala.
+
+**Para os outros.**
+- **[cenógrafo]** a arte das tábuas (madeira seca e gasta, legível de pé na frente da bacia; no celular a frase está no limite de 8 px), das estantes
+  baixas e do degrau, da pedra do CRIME e da cinza; **a luz das bacias** (as tochas ficam longe: uma luz com causa em cima de cada bacia ajuda a
+  leitura); a moldura agora só com a lei (sobra pedra lisa embaixo dela); conferir que nada da arte tapa a fila de trás nem o rótulo do CRIME.
+- **[narrador]** as doze frases das tábuas e a lisa nova («CRIME IGUAL DOIS GRANDE CONFIRMADO», «CRIME IGUAL QUATRO PEQUENO», «CRIME IGUAL DADO»...):
+  só palavras ensinadas, frases de peso e de fogo; a minha leitura é força 0 para o Escrivão e nenhum final empurrado (o CRIME que pesa boatos queimados
+  ecoa a linha 2 sem dizê-la). Conferir a legenda «Tábuas até o teto.» (continua abstrata) e o pensamento da estante (não mudou). Nenhum texto novo.
 
 ## 168. A tela cheia que não cai e é forçada (pedido do Pedro, 06/12)
 

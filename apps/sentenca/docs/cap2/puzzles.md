@@ -28,7 +28,7 @@
 | 7 | **A Balança Acesa** (nova) | Peso + Fogo | 5 | braseiros pendurados sobre os pratos: aceso, cai; a balança diz o GRANDE e o lado do dado, as frases e a lei dizem os outros dois | `verify_c2_balanca_acesa` |
 | 8 | As Pontes Levadiças | Peso + Fogo | 6 | três pontes em contrapeso que sobem 6 m; uma corda certa (do lado da laje), as do contrapeso matam a sala; volta-se à entrada (no jogo, `?cap2=1`) | `verify_c2_levadicas` |
 | 9 | A Volta à Biblioteca | Peso + Fogo (+ giz no fim) | 6 | o elevador de contrapeso até o 2º andar (queimar o PEQUENO, não o GRANDE); a cena do giz; o Museu que pesa nomes | `verify_c2_elevador` |
-| 10 | **O Arquivo Alto** (refeito) | Peso + Fogo + giz | 6 | a torção da s7: tamanhos misturados, a porta não diz quantos, a confirmada é lisa (o giz lê) e o dado vai no outro prato | `verify_c2_arquivo` |
+| 10 | **O Arquivo Alto** | Peso + Fogo + giz | faixa 3 | **refeita (06/12, DESIGN §167):** as frases que pesam: os boatos são doze tábuas de madeira nas bacias (pesam pelo tamanho); o Fogo queima a tábua e a tira do prato e da conta da lei; as frases ACENDER falam do próprio fogo; a lisa do CRIME (o giz lê); o boato verdadeiro tem de queimar (no jogo, `?cap2=1`) | `verify_c2_arquivo` |
 | 11 | O Mirante dos Pesos | (as três no segredo) | respiro 2 | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema; escondida embaixo de uma lona, refeita em 05/12) | `verify_c2_constelacoes` (C8) |
 | 12 | A Lacuna | Peso + Fogo + giz | 7 | o giz escreve o NOME em «PEGAR PEDRA ▢ E PEDRA ▢»; o fogo acende a ordem e queima a corda que falta; o nome não é o peso | `verify_c2_lacuna` |
 | 13 | A Lousa de Giz | Peso + Fogo + giz | 7 | o fogo derruba as pedras, o dado põe o último ponto, o giz risca as linhas: JULGAR (e a cruz MAIS é a armadilha) | `verify_c2_lousa_giz` |
@@ -74,7 +74,7 @@ placa do julgamento não conta). Ficha por ficha:
 | 8 | qual corda queimar (ry, do lado da laje Y; rx e ry2, do contrapeso, matam a sala) | quais pontes segurar e em que ordem | o fogo muda o peso de uma ponte de vez | mistura |
 | 9 | queimar o PEQUENO e não o GRANDE | o dado de dentro da gaiola leva para cima | o fogo tira o peso certo para o dado vencer | mistura |
 | 10 (antes) | quais três braseiros | nada: a placa era o «enviar» | nenhuma | **refeita** (a torção da s7) |
-| 10 (agora) | quais braseiros caem (quantos, a balança diz) | o lado do dado; o peso de cada braseiro se lê nele | a lisa (giz) dá um, a balança dá a forma, as frases e a lei o par | mistura |
+| 10 (agora) | quais tábuas queimam (o fogo tira o peso e a frase da conta, e muda a verdade das ACENDER) | o lado do dado; o peso de cada tábua (o tamanho) e o do CRIME (a lisa) | a contagem da lei e a balança se amarram pelo mesmo fogo | mistura |
 | 12 | acender a ordem e queimar a corda do pequeno da direita (sem ela não dá) | o lado do dado | o fogo põe o peso que faltava | mistura |
 | 13 | quais barras queimam (quais pedras caem) | onde o dado é o ponto | (como a s5, com o giz por cima) | mistura |
 | 14 | quais cordas queimar (em cima soma, embaixo tira) e acender o COLOCAR | o prato do dado | o fogo põe e tira peso nas duas vigas | mistura |
@@ -106,7 +106,7 @@ ideia própria: a s15 lê a roda, §166; a s17 pesa duas vezes, §165; a s18 ass
 | 7 | balança com braseiros pendurados | Fogo + Peso | o que se acende cai e pesa; o peso faz duas frases dizerem o mesmo |
 | 8 | três pontes em contrapeso | Fogo + Peso | de que lado da conta se tira o peso; voltar |
 | 9 | elevador de contrapeso | Fogo + Peso (+ giz na cena) | tirar o peso certo para o dado vencer; subir de dentro |
-| 10 | a máquina da s7 | Fogo + Peso + giz | o giz LÊ; a porta não diz quantos; o dado no outro prato |
+| 10 | a balança da s7 com as tábuas de boato nas bacias | Fogo + Peso + giz | **(refeita, §167)** a frase é um objeto: pesa e queima; queimar tira do prato e da lei e muda a verdade das que falam do fogo; o giz LÊ o peso do CRIME; queimar o boato verdadeiro |
 | 11 | respiro; C8 | (as três, segredo) | a constelação escondida: a lona que queima, a pista que só a frotagem mostra, a placa que trava (o dado é a pena) |
 | 12 | balança e frase com casas | Fogo + Peso + giz | o giz ESCREVE um nome; a Casa faz o que a frase diz |
 | 13 | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto |
@@ -589,6 +589,17 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   2º andar acessível só pelo elevador (as escadas seguem desabadas, como no cap. 1); a mesa do escritório **sem o toco de giz** depois da cena.
 
 ### s10 · O Arquivo Alto · nível 6 · Peso + Fogo + giz · `verify_c2_arquivo.mjs` (2ª rodada: a torção da Balança Acesa)
+> **4ª rodada (enigmista, 06/12: refeita pela régua, `docs/DIFICULDADE.md` §17; DESIGN.md §167; PUZZLES.md, Sala 35; no jogo, `rooms/c2arquivo.ts`).**
+> O que vale agora é a 4ª rodada; o texto abaixo (2ª e 3ª) é a versão antiga, dos braseiros pendurados.
+> - **A ideia: as frases que pesam.** Os boatos são **doze tábuas de madeira** em pé nas bacias da balança da s7 (nada pendurado), em duas estantes baixas de
+>   duas filas; cada uma pesa pelo tamanho (PEQUENA 1, GRANDE 2). O Fogo **queima** a tábua: ela sai do prato e sai da conta da lei. As frases falam do
+>   próprio fogo («ACENDER DOIS GRANDE» = exatamente duas GRANDES queimadas) ou do peso do CRIME (a pedra na bacia da esquerda; o peso só na **lisa**, que o
+>   giz lê: «CRIME IGUAL DOIS GRANDE CONFIRMADO»). A lei «DOIS BOATO IGUAL VERDADE» conta as tábuas de pé; a cartela, «IGUAL CONFIRMADO».
+> - **Solução:** esfregar a lisa (o CRIME pesa 4); queimar as duas GRANDES (uma é «CRIME IGUAL QUATRO PEQUENO», o boato verdadeiro) e, na esquerda, «CRIME
+>   IGUAL QUATRO GRANDE», «ACENDER UM PEQUENO», «ACENDER TRÊS GRANDE» e «CRIME IGUAL TRÊS PEQUENO»; o dado de Peso na direita (4 + 1 + 1 = 4 + 2). As duas
+>   «ACENDER DOIS GRANDE» são as verdades de pé.
+> - **Pela régua:** 1 em 8192; o testador ideal ~11 h; pensar ~20 min; o elo mais fraco, quem não esfrega a lisa (~54 min); I 3, O 2, M 2, Inf 2, F 3:
+>   faixa 3. As armadilhas e a geometria: `DIFICULDADE.md` §17 e o verificador.
 > **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2arquivo.ts`; DESIGN.md §136; PUZZLES.md, Sala 35).** A lógica e a resposta são as mesmas; o que
 > mudou para caber no motor e se ler:
 > - **«ACENDER BRASEIRO TRÊS»** (a lisa) e **«ACENDER BRASEIRO UM»** (o boato): o número depois da coisa é nome (a nota do narrador, abaixo).

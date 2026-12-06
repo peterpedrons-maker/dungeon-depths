@@ -40,10 +40,11 @@ const CAP2 = [
   // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos
   // dois pratos de cada pedestal, e a frase do lintel «NOME IGUAL COISA CONFIRMADO» com os pedestais em equilíbrio embaixo (demonstração)
   { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },
-  // s10 (3ª rodada, no jogo: rooms/c2arquivo.ts): a tábua mais velha (o achado de CRIME, relevo + frase); as tábuas da estante com a linha 1 e a 2
-  // (VOCÊ ACENDER CASA CONFIRMADO · PENA IGUAL CRIME CONFIRMADO); a lisa que o giz lê («ACENDER BRASEIRO TRÊS CONFIRMADO»); os braseiros da s7 com o
-  // número no corpo (rótulo); a Casa conta os boatos no meio (efeito de E e da lei); IGUAL na cartela, MAIS e MENOS nos aventais
-  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'mais', 'menos', 'e'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'pena', 'igual', 'crime', 'mentir', 'brasa', 'n1', 'n2', 'n3', 'n4', 'e', 'boato', 'verdade')], exige: ['acender', 'brasa', 'conf', 'boato', 'e', 'n1', 'n2', 'n3', 'n4', 'igual', 'verdade'] },
+  // s10 (4ª rodada, 06/12, no jogo: rooms/c2arquivo.ts, DESIGN.md §167): a tábua mais velha (o achado de CRIME, relevo + frase); as tábuas da estante
+  // com a linha 1 e a 2 (VOCÊ ACENDER CASA CONFIRMADO · PENA IGUAL CRIME CONFIRMADO); o rótulo CRIME na pedra da bacia; a lisa que o giz lê («CRIME
+  // IGUAL DOIS GRANDE CONFIRMADO»); as doze tábuas de madeira (os boatos: «ACENDER n GRANDE/PEQUENO» e «CRIME IGUAL ...», com DADO numa delas); a lei;
+  // IGUAL na cartela (efeito, no certo). MAIS e MENOS não acendem mais (L2). PENA aqui é só frase da estante (o achado é na s11): não se exige
+  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', 'crime'), ...m('efeito', 'igual'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'pena', 'igual', 'crime', 'mentir', 'n1', 'n2', 'n3', 'n4', 'grande', 'pequeno', 'dado', 'boato', 'verdade')], exige: ['acender', 'grande', 'pequeno', 'crime', 'igual', 'dado', 'conf', 'boato', 'verdade', 'n1', 'n2', 'n3', 'n4'] },
   // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24; a C8 (DESIGN.md §156): o CONTAR que o giz esfregado mostra na capa polida
   // do parapeito é um desenho a copiar na lousa (como o JULGAR da s13): não se exige o sentido
   { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena', 'contar'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },

@@ -95,7 +95,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2BalancaAcesa] : []), // NÍVEL 5. A BALANÇA ACESA (Fogo + Peso): o que se acende cai no prato; a balança, os boatos e a lei (DESIGN.md §132)
     ...(CAP2 ? [buildC2Levadicas] : []), // NÍVEL 6. AS PONTES LEVADIÇAS (Fogo + Peso): três pontes em contrapeso que sobem 6 m; uma corda certa e a volta à entrada (DESIGN.md §133)
     ...(CAP2 ? [buildC2Elevador] : []), // NÍVEL 6. A VOLTA À BIBLIOTECA (Fogo + Peso): o poço do elevador ao lado da Biblioteca; queimar o PEQUENO e subir de dentro (DESIGN.md §134)
-    ...(CAP2 ? [buildC2Arquivo] : []), // NÍVEL 6. O ARQUIVO ALTO (Fogo + Peso + giz): a torção da Balança Acesa; entra-se pela porta alta da Biblioteca (DESIGN.md §136)
+    ...(CAP2 ? [buildC2Arquivo] : []), // FAIXA 3. O ARQUIVO ALTO (Fogo + Peso + giz): as frases que pesam (os boatos são tábuas de madeira nas bacias: o Fogo as tira do prato e da lei; a lisa do CRIME; DESIGN.md §167); entra-se pela porta alta da Biblioteca (§136)
     ...(CAP2 ? [buildC2Mirante] : []), // RESPIRO 2 do capítulo 2 (sem trava). O MIRANTE DOS PESOS: a galeria sobre o salão de pesos, o mural da PENA, a folha p24, a constelação C8 (DESIGN.md §137)
     ...(CAP2 ? [buildC2Lacuna] : []), // NÍVEL 7. A LACUNA (Fogo + Peso + giz): o giz escreve o NOME nas casas da ordem, o fogo a acende e queima a corda; o nome não é o peso (DESIGN.md §139)
     ...(CAP2 ? [buildC2LousaGiz] : []), // NÍVEL 7. A LOUSA DE GIZ (Fogo + Peso + giz): pedras, o dado e o giz escrevem JULGAR; o centro começa afundado e só sobe pelo IGUAL da roda (DESIGN.md §140)

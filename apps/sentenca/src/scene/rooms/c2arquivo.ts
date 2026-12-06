@@ -1,17 +1,16 @@
-// CAPÍTULO 2 · SALA 10 · O ARQUIVO ALTO (docs/cap2/puzzles.md, ficha s10, 3ª rodada; nível 6; `tools/verify_c2_arquivo.mjs`; DESIGN.md §136).
-// Fogo + Peso + giz. A TORÇÃO da Balança Acesa (s7), no 2º andar, por cima da Sala de Aula e da Balança do capítulo 1: entra-se pela porta alta
-// da Biblioteca (o fim da passarela de cima da direita, DOOR_BIB2 da planta) e sai-se pela parede da esquerda, para o norte (o Mirante, s11).
-// A mesma máquina da s7 (`pesoRoberval.ts`: os pratos por cima, travada pelo ferrolho; braseiros PENDURADOS por cordas que descem até a boca
-// deles: o dado de Fogo acende um, a corda queima e ele CAI na areia da bacia, ainda aceso). As quatro torções:
-//   1. os tamanhos se MISTURAM: à esquerda UM e DOIS são GRANDES e TRÊS é PEQUENO; à direita QUATRO e CINCO são PEQUENOS. O peso se lê no
-//      tamanho (PEQUENO 1, GRANDE 2); o número no corpo é o NOME;
-//   2. a porta NÃO diz quantos: só «IGUAL CONFIRMADO», na cartela da balança (quantos caem sai da conta);
-//   3. a confirmada está numa tábua LISA, ao lado da moldura: só aparece ESFREGANDO o giz em cima («ACENDER BRASEIRO TRÊS CONFIRMADO»);
-//   4. o dado de Peso vai no OUTRO prato (o hábito da s7, a esquerda, não fica no meio).
-// Na moldura: «DOIS BOATO IGUAL VERDADE CONFIRMADO» (a lei do Tribunal) e quatro boatos. O dado de Peso parado numa bacia manda a Casa pesar
-// (com tudo o que se acendeu já na areia). Pendeu: MAIS e MENOS, e o escuro. No meio: a Casa conta os boatos verdadeiros daquele conjunto, um por
-// um; se a lei não vale, o DOIS dela pulsa; se a lisa não vale, a moldura dela pulsa; e o escuro, que repõe tudo.
-// Solução (o verificador prova): esfregar o giz na lisa, acender DOIS, TRÊS e QUATRO e pôr o dado de Peso na bacia da DIREITA (2 + 1 = 1 + 2).
+// CAPÍTULO 2 · SALA 10 · O ARQUIVO ALTO (docs/cap2/puzzles.md, ficha s10, 4ª rodada; faixa 3; `tools/verify_c2_arquivo.mjs`; DESIGN.md §136, §167).
+// Fogo + Peso + giz, no 2º andar, por cima da Sala de Aula e da Balança do capítulo 1: entra-se pela porta alta da Biblioteca (o fim da passarela
+// de cima da direita, DOOR_BIB2 da planta) e sai-se pela parede da esquerda, para o norte (o Mirante, s11).
+// AS FRASES QUE PESAM (docs/DIFICULDADE.md §17): a balança da s7 (`pesoRoberval.ts`: os pratos por cima, travada pelo ferrolho), sem nada
+// pendurado. Os BOATOS são TÁBUAS DE MADEIRA em pé nas bacias (numa estante baixa de duas filas, a de trás num degrau): cada uma pesa pelo tamanho
+// (PEQUENO 1, GRANDE 2: a GRANDE tem o dobro da altura) e traz uma frase com a marca BOATO. O dado de Fogo QUEIMA a tábua em que encosta: ela sai do
+// prato (o peso dela some) e sai da conta da lei (a frase não existe mais). E as frases falam do próprio fogo: «ACENDER DOIS GRANDE BOATO» é verdade
+// quando exatamente duas tábuas GRANDES foram queimadas. Na bacia da esquerda, o CRIME (uma pedra com o rótulo); o peso dele está na tábua LISA, à
+// esquerda da moldura, que só o giz lê («CRIME IGUAL DOIS GRANDE CONFIRMADO»). Na moldura, a lei: «DOIS BOATO IGUAL VERDADE CONFIRMADO» (das tábuas
+// DE PÉ, duas dizem a verdade); na cartela, «IGUAL CONFIRMADO». O dado de Peso parado numa bacia, com nenhuma tábua queimando, manda a Casa pesar:
+// só sim ou não (L2, DESIGN.md §159); não, a recusa (L3): no escuro, as tábuas voltam inteiras e o dado volta para a mão (a lisa lida fica lida).
+// Solução (o verificador prova; PUZZLES.md, Sala 35): esfregar a lisa (o CRIME pesa 4); queimar as duas GRANDES (uma delas é o boato que concorda com
+// a lisa) e as quatro pequenas da esquerda que não dizem «ACENDER DOIS GRANDE»; o dado de Peso na bacia da DIREITA: 4 + 1 + 1 = 1 + 1 + 1 + 1 + 2.
 // A HISTÓRIA (docs/cap2/textos.md §3): as estantes com as tábuas antigas, todas com a mesma linha 1 «VOCÊ ACENDER CASA CONFIRMADO» (a dele, no
 // Tribunal, termina em BOATO); a tábua mais velha, no fundo, de frente para quem entra (o achado de CRIME); e, no canto do fundo à esquerda, a
 // ala escura com o soquete frio e a vaga vazia (o segredo da p23). O ENSINO DO GIZ QUE LÊ: perto da entrada, uma das tábuas está gasta, lisa, e
@@ -36,7 +35,6 @@ import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
 
-const ROPE = 0x9c937a; // (a corda de cânhamo, cinza-palha, a mesma da s7)
 // A GRADE NO CHÃO (a arte, DESIGN.md §136.1; a oportunidade da planta, docs/cap2/planta.md): o Arquivo fica em cima da Balança do capítulo 1, e a
 // balança nova bem em cima da velha (girada 90°). Por uma grade de ferro na frente do prato da direita se vê, 3,8 m abaixo do poço, o prato da
 // direita da velha e os pesos caídos nele (o teto dela tem o mesmo furo: `GRADE_ARQ` em balanca.ts). Pisa-se por cima; o dado para nela. Fora
@@ -44,35 +42,53 @@ const ROPE = 0x9c937a; // (a corda de cânhamo, cinza-palha, a mesma da s7)
 const GRADE = { x0: -0.05, x1: 1.15, z0: -6.9, z1: -5.7, fundo: 3.8 };
 
 // ── A SALA (tools/verify_c2_arquivo.mjs LÊ este bloco: JSON puro entre `const SALA =` e `// fim da SALA`) ──
-// Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z). `lado` -1 = a bacia da esquerda; `dx` = do centro da bacia;
-// `dz` = a linha dos braseiros, atrás do centro da bacia (a metade da frente fica para o dado, em `dado_z`); `pendura` = o pé dos pendurados.
-// `lisa` = a tábua lisa (à esquerda da moldura, no mesmo plano); `ensino` = a tábua meio esfregada da estante perto da entrada (`pre` palavras
-// já à mostra); `tabuas` = as tábuas legíveis da estante da direita; `crime` = a tábua mais velha; `p23` = o soquete frio da ala escura.
+// Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z). `lado` -1 = a bacia da esquerda. `frases` = as tábuas de
+// madeira (os boatos), cada uma na `fila` 0 (a da frente, na areia) ou 1 (a de trás, no degrau) e na coluna `col` de `filas.x` (do centro da
+// bacia); `tam` dá o peso e o tamanho (a GRANDE tem o dobro da altura da PEQUENA); `w` = as palavras. `pedra` = o CRIME, na bacia da esquerda,
+// atrás da estante; `dado_z` = onde o dado posicionado assenta (atrás da estante, no meio da bacia). `lisa` = a tábua lisa (à esquerda da
+// moldura, no mesmo plano), com o peso do CRIME; `solucao` = as tábuas que se queimam (índices de `frases`) e o prato do dado (o verificador prova
+// que é a única). `ensino` = a tábua meio esfregada da estante perto da entrada (`pre` palavras já à mostra); `tabuas` = as tábuas legíveis da
+// estante da direita (a história, não o puzzle); `crime` = a tábua mais velha (o achado de CRIME); `p23` = o soquete frio da ala escura.
 // prettier-ignore
-const SALA = {"sala":{"RX":7,"Z1":2,"Z0":-16,"TETO":4.5},"porta":{"lado":"L","z":-10},"balanca":{"x":-0.3,"z":-8.5,"arm":1.65,"panR":1.1,"panY":0.8,"thmax":0.11,"cartela":1.05},"braseiros":[{"nome":"n1","lado":-1,"tam":"G","dx":-0.62},{"nome":"n2","lado":-1,"tam":"G","dx":0},{"nome":"n3","lado":-1,"tam":"P","dx":0.52},{"nome":"n4","lado":1,"tam":"P","dx":-0.36},{"nome":"n5","lado":1,"tam":"P","dx":0.36}],"dz":-0.28,"dado_z":0.5,"pendura":2.25,"aro":0.16,"aroG":0.2,"tam":{"P":{"r":0.17,"h":0.24,"peso":1},"G":{"r":0.28,"h":0.4,"peso":2}},"dado":2,"fiel":["igual","conf"],"lisa":{"e":[2],"w":["acender","brasa","n3","conf"],"x":-3.3,"y":1.55,"size":0.2,"w_":1.75,"h_":0.6},"boatos":[{"e":[0],"w":["acender","brasa","n1","boato"]},{"e":[0,3],"w":["n1","e","n4","boato"]},{"e":[1,2],"w":["n2","e","n3","boato"]},{"e":[2,3],"w":["n3","e","n4","boato"]}],"lei":{"k":2,"w":["n2","boato","igual","verdade","conf"]},"moldura":{"x":-0.3,"z":-10.05,"lei":2.33,"leiSize":0.27,"linhas":[1.96,1.62],"col":0.95,"size":0.22,"w":3.9,"h":2.75,"d":0.25},"chamaCaida":{"P":0.2,"G":0.28},"leitura":[-0.3,-6.6],"frente":0.5,"solucao":{"set":["n2","n3","n4"],"lado":"dir"},"tempo":{"corda":0.8,"queda":0.45,"leitura":0.6,"pesa":1.4,"conta":0.75},"queima":{"folga":0.12,"corda":0.06},"estante":{"x":6.42,"d":0.55,"z0":-15.45,"z1":1.2,"tabua":1.4,"fundo":2.0},"tabuas":{"zs":[-2.3,-3.15,-4.0],"w":0.78,"h":0.5,"size":0.08},"ensino":{"z":-1.45,"pre":2},"crime":{"x":4.6,"z":-13.6,"ped":0.45,"w":1.25,"h":1.45,"size":0.13,"y":1.0},"p23":{"x":-4.28,"z":-13.05,"y":1.0,"r":0.35,"ala":[-7,-4,-16,-13.2]}}; // fim da SALA
+const SALA = {"sala":{"RX":7,"Z1":2,"Z0":-16,"TETO":4.5},"porta":{"lado":"L","z":-10},"balanca":{"x":-0.3,"z":-8.5,"arm":2.05,"panR":1.4,"panY":0.8,"thmax":0.11,"cartela":1.05},"fiel":["igual","conf"],"dado":2,"dado_z":-0.55,"tam":{"P":{"w":0.66,"h":0.2,"e":0.06,"peso":1},"G":{"w":0.66,"h":0.4,"e":0.08,"peso":2}},"filas":{"z":[0.8,0.38],"x":[-0.72,0,0.72],"degrau":{"h":0.28,"z0":0.2,"z1":0.56,"x":1.15},"size":0.07},"frases":[{"lado":-1,"tam":"P","fila":0,"col":0,"w":["acender","n2","grande","boato"]},{"lado":-1,"tam":"P","fila":0,"col":1,"w":["crime","igual","n4","grande","boato"]},{"lado":-1,"tam":"P","fila":0,"col":2,"w":["acender","n1","pequeno","boato"]},{"lado":-1,"tam":"P","fila":1,"col":0,"w":["acender","n3","grande","boato"]},{"lado":-1,"tam":"P","fila":1,"col":1,"w":["acender","n2","grande","boato"]},{"lado":-1,"tam":"P","fila":1,"col":2,"w":["crime","igual","n3","pequeno","boato"]},{"lado":1,"tam":"G","fila":1,"col":0,"w":["crime","igual","n4","pequeno","boato"]},{"lado":1,"tam":"G","fila":1,"col":1,"w":["crime","igual","dado","boato"]},{"lado":1,"tam":"P","fila":1,"col":2,"w":["acender","n2","pequeno","boato"]},{"lado":1,"tam":"P","fila":0,"col":0,"w":["acender","n2","pequeno","boato"]},{"lado":1,"tam":"P","fila":0,"col":1,"w":["acender","n3","pequeno","boato"]},{"lado":1,"tam":"P","fila":0,"col":2,"w":["acender","n2","pequeno","boato"]}],"pedra":{"lado":-1,"x":0.7,"z":-0.55,"w":0.56,"h":0.75,"d":0.42,"size":0.17},"lisa":{"w":["crime","igual","n2","grande","conf"],"x":-3.3,"y":1.55,"size":0.18,"w_":1.75,"h_":0.6},"lei":{"k":2,"w":["n2","boato","igual","verdade","conf"]},"moldura":{"x":-0.3,"z":-10.05,"lei":2.33,"leiSize":0.27,"w":3.9,"h":2.75,"d":0.25},"leitura":[-0.3,-6.6],"solucao":{"queimar":[1,2,3,5,6,7],"lado":"dir"},"tempo":{"queima":1.3,"leitura":0.6,"pesa":1.4},"queima":{"folga":0.1},"estante":{"x":6.42,"d":0.55,"z0":-15.45,"z1":1.2,"tabua":1.4,"fundo":2.0},"tabuas":{"zs":[-2.3,-3.15,-4.0],"w":0.78,"h":0.5,"size":0.08},"ensino":{"z":-1.45,"pre":2},"crime":{"x":4.6,"z":-13.6,"ped":0.45,"w":1.25,"h":1.45,"size":0.13,"y":1.0},"p23":{"x":-4.28,"z":-13.05,"y":1.0,"r":0.35,"ala":[-7,-4,-16,-13.2]}}; // fim da SALA
 
-type PState = 'hang' | 'lit' | 'fall' | 'down';
-interface Pend {
+type FState = 'pe' | 'fogo' | 'cinza';
+interface Frase {
   i: number;
+  lado: -1 | 1;
+  tam: 'P' | 'G';
   x: number;
+  y0: number; // o pé (na areia ou no degrau)
   z: number;
-  r: number;
+  w: number;
   h: number;
-  g: THREE.Group;
-  rope: THREE.Mesh;
-  ropeMat: THREE.MeshLambertMaterial;
+  e: number;
+  mesh: THREE.Mesh;
+  mat: THREE.MeshLambertMaterial;
+  ins: Inscription;
   flame: THREE.Sprite;
-  glow: THREE.Sprite;
   light: Emitter;
-  coal: THREE.MeshLambertMaterial;
-  label: Inscription;
-  state: PState;
-  waitHand: boolean; // (acabou de acender: a corda só começa a queimar com o dado de volta na mão, o fim da cena do dado queimando)
+  ash: THREE.Mesh;
+  state: FState;
   t: number;
-  y: number;
-  vy: number;
   box: Box;
 }
+// o PESO de uma conta («DOIS GRANDE», «DADO», «TRÊS PEQUENO E DADO»): o número ANTES da coisa é quantidade (LINGUA.md); GRANDE e o dado pesam 2
+const NUM: Record<string, number> = { n1: 1, n2: 2, n3: 3, n4: 4, n5: 5 };
+const UNID: Record<string, number> = { grande: 2, pequeno: 1, dado: 2 };
+const pesoDe = (ws: string[]) => {
+  let s = 0;
+  let q = 1;
+  for (const w of ws) {
+    if (w === 'e') q = 1;
+    else if (w in NUM) q = NUM[w];
+    else {
+      s += q * (UNID[w] ?? 0);
+      q = 1;
+    }
+  }
+  return s;
+};
 
 const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
   const m = new THREE.Mesh(g, mat);
@@ -279,6 +295,31 @@ function chalkDustTexture() {
   });
   return chalkDustT;
 }
+// a MADEIRA das tábuas dos boatos (o funcional: veios na horizontal, num cinza-pardo de madeira velha e seca; o marrom quente virava vermelho de
+// tijolo ou de brasa na paleta, que a direção de arte proíbe perto do fogo; a arte fina é do cenógrafo)
+let woodT: THREE.CanvasTexture | null = null;
+function woodTexture() {
+  if (woodT) return woodT;
+  woodT = canvasTex(32, 12, (g) => {
+    let s0 = 6421;
+    const rnd = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647);
+    g.fillStyle = '#4e4a43';
+    g.fillRect(0, 0, 32, 12);
+    // (veios ralos e de pouco contraste: a frase talhada, em cal, tem de saltar da madeira, também no celular)
+    for (let y = 1; y < 11; y += 2) {
+      g.fillStyle = rnd() < 0.5 ? 'rgba(20,18,14,0.12)' : 'rgba(140,132,116,0.07)';
+      g.fillRect(0, y, 32, 1);
+      if (rnd() < 0.6) {
+        g.fillStyle = 'rgba(18,16,12,0.16)';
+        g.fillRect(Math.floor(rnd() * 28), y, 3 + Math.floor(rnd() * 5), 1);
+      }
+    }
+    g.fillStyle = 'rgba(14,12,9,0.45)'; // (a borda, um fio escuro)
+    g.fillRect(0, 0, 32, 1);
+    g.fillRect(0, 11, 32, 1);
+  });
+  return woodT;
+}
 // a ESCURIDÃO da ala (um degradê preto, mais fechado no fundo): no chão, nas paredes e no teto da ala, e um véu na boca dela
 let shadeT: THREE.CanvasTexture | null = null;
 function shadeTexture() {
@@ -375,11 +416,11 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     kit.group.add(veil);
   }
 
-  // ══ A BALANÇA (a da s7, com bacias maiores: três braseiros, dois deles GRANDES, cabem atrás e o dado na frente) ══
+  // ══ A BALANÇA (a da s7, com bacias maiores: em cada uma, a estante baixa das seis tábuas na frente e, atrás, o lugar do dado) ══
   const bal = makeRoberval(kit, ctx, B, M, { x: BA.x, z: BA.z, arm: BA.arm, panR: BA.panR, panY: BA.panY, thmax: BA.thmax, cartela: BA.cartela, dadoZ: SALA.dado_z, words: SALA.fiel, seed: 881 });
   const conf = bal.words.cartela.panels[1];
 
-  // ══ A MOLDURA (atrás da balança): a lei em cima, os quatro boatos em duas colunas; à esquerda, no mesmo plano, a TÁBUA LISA ══
+  // ══ A MOLDURA (atrás da balança): a lei, em cima (os boatos agora estão nas tábuas, nas bacias); à esquerda, no mesmo plano, a TÁBUA LISA ══
   const mz = MO.z - MO.d / 2;
   B.stone(MO.w, MO.h, MO.d, M.dressed, MO.x, MO.h / 2, mz);
   B.stone(MO.w + 0.12, 0.08, MO.d + 0.1, M.dressed, MO.x, MO.h + 0.04, mz);
@@ -388,23 +429,10 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   rects.push([MO.x - MO.w / 2, MO.z - MO.d, MO.x + MO.w / 2, BA.z - BA.panR, MO.h + 0.1]);
   const WZ = MO.z + 0.012;
   const lei = kit.inscribe({ words: SALA.lei.w, x: MO.x, y: MO.lei, z: WZ, nx: 0, nz: 1, size: MO.leiSize, age: 0.12, seed: 891, plaque: true });
-  const boatos = SALA.boatos.map((b, k) =>
-    kit.inscribe({ words: b.w, x: MO.x + (k % 2 ? 1 : -1) * MO.col, y: MO.linhas[Math.floor(k / 2)], z: WZ, nx: 0, nz: 1, size: MO.size, age: 0.18, seed: 893 + k * 2, lead: true }),
-  );
   {
-    // o pé da estela e o divisor entre as colunas (o da s7)
+    // o pé da estela (o da s7)
     B.stone(MO.w + 0.24, 0.2, MO.d + 0.32, M.dressed, MO.x, 0.1, mz);
     boxes.push({ min: V(MO.x - MO.w / 2 - 0.12, 0, MO.z - MO.d - 0.16), max: V(MO.x + MO.w / 2 + 0.12, 0.2, MO.z + 0.16) });
-    const bb = (ins: Inscription) => {
-      const b = new THREE.Box3();
-      for (const p of ins.panels) b.expandByObject(p.mesh);
-      return b;
-    };
-    const divX = (bb(boatos[0]).max.x + bb(boatos[1]).min.x - MO.size * 1.4) / 2;
-    const top = bb(lei).min.y - 0.05;
-    const bot = bb(boatos[2]).min.y - 0.03;
-    B.add(placed(new THREE.BoxGeometry(0.05, top - bot, 0.07), lambert(null, 0x8e8c80), divX, (top + bot) / 2, MO.z + 0.035));
-    boxes.push({ min: V(divX - 0.025, bot, MO.z), max: V(divX + 0.025, top, MO.z + 0.07) });
   }
   // A TÁBUA LISA: a sua estela, à esquerda da moldura, no mesmo plano; a pedra polida e clara, com a moldura talhada de frase confirmada à vista
   // e nada dentro. O giz esfregado em cima mostra a frase, símbolo por símbolo (`rub`).
@@ -444,132 +472,104 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   frottage(lisa);
   lisa.hidden = true; // (lisa, olhar para ela não manda símbolos ao diário)
 
-  // ══ OS BRASEIROS PENDURADOS (os da s7: a bacia de ferro, as três tiras, as correntinhas, a argola; a corda desce até a travessa nas brasas) ══
-  const bowlGeo = new Map<string, { dark: THREE.BufferGeometry; frame: THREE.BufferGeometry; coal: THREE.BufferGeometry }>();
-  const bowlOf = (tam: 'P' | 'G') => {
-    const hit = bowlGeo.get(tam);
-    if (hit) return hit;
-    const { r, h } = SALA.tam[tam];
-    const prof = [[0.001, 0.1], [0.64, 0.1], [0.85, 0.19], [0.97, 0.32], [1, 0.42], [1, 0.86], [1.14, 1], [1.07, 1], [0.95, 0.9]].map(([u, v]) => new THREE.Vector2(u * r, v * h));
-    const dark = mergeGeometries([lean(new THREE.LatheGeometry(prof, 14))])!;
-    const fr: THREE.BufferGeometry[] = [];
-    const t = 0.02 + r * 0.05;
-    const ringY = h + (tam === 'G' ? 0.22 : 0.18);
-    fr.push(lean(new THREE.TorusGeometry(1.11 * r, t * 0.55, 4, 16).rotateX(Math.PI / 2).translate(0, h, 0)));
-    fr.push(lean(new THREE.BoxGeometry(2.0 * r, t * 0.8, t * 0.8).translate(0, h * 0.97, 0)));
-    fr.push(lean(new THREE.TorusGeometry(0.03 + t * 0.4, t * 0.45, 4, 8).translate(0, ringY + 0.02, 0)));
-    const up = new THREE.Vector3(0, 1, 0);
-    const strap = (a: THREE.Vector3, b: THREE.Vector3, w: number) => {
-      const d = b.clone().sub(a);
-      const q = new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize());
-      fr.push(lean(new THREE.BoxGeometry(w, d.length(), w * 0.75).applyQuaternion(q).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)));
-    };
-    for (const deg of [62, -62, 180]) {
-      const rad = (deg * Math.PI) / 180;
-      const [sx, sz] = [Math.sin(rad), Math.cos(rad)];
-      const R0 = r + t * 0.35;
-      const R1 = 1.12 * r;
-      const P = (rr: number, y: number) => new THREE.Vector3(sx * rr, y, sz * rr);
-      strap(P(R0 + t * 1.4, 0), P(R0, 0.34 * h), t * 1.25);
-      strap(P(R0, 0.34 * h), P(R0, 0.86 * h), t);
-      fr.push(lean(chainGeometry([P(R1, h + 0.01), new THREE.Vector3(sx * 0.03, ringY, sz * 0.03)], 0.05, 0.007 + r * 0.02)));
-      fr.push(lean(new THREE.BoxGeometry(t * 2.4, t * 0.6, t * 2.4).translate(sx * (R0 + t * 1.5), t * 0.3, sz * (R0 + t * 1.5))));
-    }
-    const co: THREE.BufferGeometry[] = [lean(new THREE.CircleGeometry(1.0 * r, 12).rotateX(-Math.PI / 2).translate(0, h * 0.93, 0))];
-    for (let k = 0; k < 5; k++) co.push(lean(new THREE.DodecahedronGeometry(r * (0.26 + 0.05 * (k % 2))).translate(Math.cos(k * 1.4) * r * 0.5, h - 0.015, Math.sin(k * 1.4) * r * 0.5)));
-    const out = { dark, frame: mergeGeometries(fr)!, coal: mergeGeometries(co)! };
-    bowlGeo.set(tam, out);
-    return out;
-  };
-  const ropeGeo = new THREE.BoxGeometry(0.035, 1, 0.035);
-  const BZ = BA.z + SALA.dz; // (a linha dos braseiros)
-  const pend: Pend[] = SALA.braseiros.map((b, i) => {
-    const S = SALA.tam[b.tam as 'P' | 'G'];
-    const x = BA.x + b.lado * BA.arm + b.dx;
-    const z = BZ;
-    const g = new THREE.Group();
-    g.position.set(x, SALA.pendura, z);
-    kit.group.add(g);
-    const add = (geo: THREE.BufferGeometry, mat: THREE.Material) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.castShadow = true;
-      m.userData.noCollide = true; // (pendurado acima da cabeça; caído, a caixa `box` responde por ele)
-      g.add(m);
-      return m;
-    };
-    const geo = bowlOf(b.tam as 'P' | 'G');
-    add(geo.dark, M.ironDark);
-    add(geo.frame, M.iron);
-    const coal = new THREE.MeshLambertMaterial({ color: 0x1c1516, emissive: 0x000000 });
-    add(geo.coal, coal);
-    // o NOME no corpo: os pontos do número talhados no ferro, com cal (no GRANDE, maiores: ele é o dobro)
-    const label = kit.inscribe({ words: [b.nome], x, y: SALA.pendura + S.h * 0.5, z: z + S.r + 0.012, nx: 0, nz: 1, size: b.tam === 'G' ? SALA.aroG : SALA.aro, age: 0.12, seed: 911 + i * 3 });
-    for (const p of label.panels) g.attach(p.mesh);
-    const ropeMat = new THREE.MeshLambertMaterial({ color: ROPE });
-    const rope = new THREE.Mesh(ropeGeo, ropeMat);
-    rope.userData.noCollide = true;
-    kit.group.add(rope);
-    B.add(placed(new THREE.BoxGeometry(0.1, 0.035, 0.12), M.ironDark, x, RH - 0.055, z));
-    const eye = placed(new THREE.TorusGeometry(0.035, 0.012, 4, 8), M.iron, x, RH - 0.1, z);
-    eye.rotation.y = Math.PI / 2;
-    B.add(eye);
-    const fw = S.r * 2.8;
+  // ══ AS TÁBUAS DE MADEIRA (os boatos) nas bacias: em cada bacia, uma estante baixa de pedra com duas filas, a da frente na areia e a de trás num
+  // degrau (de pé na frente da bacia, as duas se leem, a de trás por cima da da frente). A madeira é a do capítulo; o número de cada uma é o tamanho
+  // (a GRANDE tem o dobro da altura). O dado de Fogo que encosta numa tábua a queima: a chama sobe, a madeira escurece e baixa, e sobra cinza ══
+  const FI = SALA.filas;
+  const TM = SALA.tam as Record<'P' | 'G', { w: number; h: number; e: number; peso: number }>;
+  const panXOf = (lado: number) => BA.x + lado * BA.arm;
+  for (const sd of [-1, 1]) {
+    const DG = FI.degrau;
+    B.stone(2 * DG.x, DG.h, DG.z1 - DG.z0, M.dressed, panXOf(sd), BA.panY + DG.h / 2, BA.z + (DG.z0 + DG.z1) / 2);
+    boxes.push({ min: V(panXOf(sd) - DG.x, BA.panY - 0.02, BA.z + DG.z0), max: V(panXOf(sd) + DG.x, BA.panY + DG.h, BA.z + DG.z1) });
+  }
+  // O CRIME: uma pedra lavrada na bacia da esquerda, atrás da estante, com o rótulo no alto (o peso dele está na lisa)
+  const PDR = SALA.pedra;
+  {
+    const px = panXOf(PDR.lado) + PDR.x;
+    const pz = BA.z + PDR.z;
+    B.stone(PDR.w, PDR.h, PDR.d, M.dressed, px, BA.panY + PDR.h / 2, pz);
+    boxes.push({ min: V(px - PDR.w / 2, BA.panY - 0.02, pz - PDR.d / 2), max: V(px + PDR.w / 2, BA.panY + PDR.h, pz + PDR.d / 2) });
+    kit.inscribe({ words: ['crime'], x: px, y: BA.panY + PDR.h - 0.16, z: pz + PDR.d / 2 + 0.01, nx: 0, nz: 1, size: PDR.size, age: 0.2, seed: 957, frame: true });
+  }
+  const woodM = lambert(woodTexture(), 0xffffff);
+  const ashM = lambert(null, 0x1a1614);
+  const frases: Frase[] = SALA.frases.map((f, i) => {
+    const tam = f.tam as 'P' | 'G';
+    const S = TM[tam];
+    const lado = f.lado as -1 | 1;
+    const x = panXOf(lado) + FI.x[f.col];
+    const z = BA.z + FI.z[f.fila];
+    const y0 = BA.panY + (f.fila ? FI.degrau.h : 0);
+    const mat = woodM.clone();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(S.w, S.h, S.e), mat);
+    mesh.position.set(x, y0 + S.h / 2, z);
+    mesh.castShadow = true;
+    mesh.userData.noCollide = true; // (dentro da bacia: o jogador não chega; o dado bate na caixa `box`)
+    kit.group.add(mesh);
+    const ins = kit.inscribe({ words: f.w, x, y: y0 + S.h / 2, z: z + S.e / 2 + 0.006, nx: 0, nz: 1, size: FI.size, age: 0.2, seed: 961 + i * 3 });
     const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
     flame.center.set(0.5, 0);
-    flame.scale.set(fw, fw * (FLAME_H / FLAME_W), 1);
-    flame.position.set(0, S.h - 0.03, 0);
     flame.visible = false;
-    g.add(flame);
-    const glow = kit.flameGlow(0, S.h + 0.2, 0, S.r * 7);
-    g.add(glow);
-    glow.visible = false;
-    const light = kit.light(x, SALA.pendura + S.h + 0.3, z + 0.3, 0xff8a2a, 0);
-    light.range = 6;
-    const pb: Box = { min: V(x - S.r, -50, z - S.r), max: V(x + S.r, -50, z + S.r) };
-    return { i, x, z, r: S.r, h: S.h, g, rope, ropeMat, flame, glow, light, coal, label, state: 'hang' as PState, waitHand: false, t: 0, y: 0, vy: 0, box: pb };
+    kit.group.add(flame);
+    const light = kit.light(x, y0 + S.h + 0.3, z + 0.3, 0xff8a2a, 0);
+    light.range = 3.5;
+    const ash = new THREE.Mesh(new THREE.BoxGeometry(S.w * 0.9, 0.025, S.e + 0.08), ashM);
+    ash.position.set(x, y0 + 0.012, z);
+    ash.visible = false;
+    ash.userData.noCollide = true;
+    kit.group.add(ash);
+    const box: Box = { min: V(x - S.w / 2, y0, z - S.e / 2), max: V(x + S.w / 2, y0 + S.h, z + S.e / 2) };
+    return { i, lado, tam, x, y0, z, w: S.w, h: S.h, e: S.e, mesh, mat, ins, flame, light, ash, state: 'pe' as FState, t: 0, box };
   });
-  // a régua de ferro embaixo do teto, de onde pendem as cordas (uma de cada lado do poste)
-  for (const sd of [-1, 1]) {
-    const xs = pend.filter((p) => SALA.braseiros[p.i].lado === sd).map((p) => p.x);
-    const x0 = Math.min(...xs) - 0.45;
-    const x1 = Math.max(...xs) + 0.45;
-    B.add(placed(new THREE.BoxGeometry(x1 - x0, 0.04, 0.14), M.iron, (x0 + x1) / 2, RH - 0.02, BZ));
-    kit.solid(new THREE.Box3(V(x0, RH - 0.15, BZ - 0.07), V(x1, RH, BZ + 0.07)), { rect: false });
-  }
-  const isLit = (p: Pend) => p.state !== 'hang';
-  const setRope = (p: Pend, len: number) => {
-    p.rope.visible = len > 0.01;
-    p.rope.scale.y = Math.max(0.01, len);
-    p.rope.position.set(p.x, RH - len / 2, p.z);
+  const standUp = (f: Frase) => {
+    f.state = 'pe';
+    f.t = 0;
+    f.mesh.visible = true;
+    f.mesh.scale.y = 1;
+    f.mesh.position.y = f.y0 + f.h / 2;
+    f.mat.color.setHex(0xffffff);
+    f.ash.visible = false;
+    f.flame.visible = false;
+    f.light.intensity = 0;
+    for (const p of f.ins.panels) p.mesh.visible = true;
+    f.ins.hidden = false;
+    f.box.min.y = f.y0;
+    f.box.max.y = f.y0 + f.h;
   };
-  const ropeFull = (p: Pend) => RH - (SALA.pendura + p.h * 0.75);
-  const hang = (p: Pend) => {
-    p.state = 'hang';
-    p.waitHand = false;
-    p.t = 0;
-    p.y = 0;
-    p.vy = 0;
-    p.g.position.y = SALA.pendura;
-    p.ropeMat.color.setHex(ROPE);
-    setRope(p, ropeFull(p));
-    p.box.min.y = p.box.max.y = -50;
+  const turnToAsh = (f: Frase) => {
+    f.state = 'cinza';
+    f.mesh.visible = false;
+    f.flame.visible = false;
+    f.light.intensity = 0;
+    f.ash.visible = true;
+    for (const p of f.ins.panels) p.mesh.visible = false;
+    f.ins.hidden = true; // (a frase queimada não existe mais: não se lê)
+    f.box.min.y = f.box.max.y = -50;
   };
-  pend.forEach(hang);
-  const sandAt = (p: Pend) => bal.panY(SALA.braseiros[p.i].lado as -1 | 1);
+  // o que pesa em cada prato (o dado, a balança soma): o CRIME (o peso da lisa) e as tábuas de pé
+  const CRIME_P = pesoDe(SALA.lisa.w.slice(2, -1));
   const panLoad = (): [number, number] => {
-    const l: [number, number] = [0, 0];
-    for (const p of pend) if (p.state === 'down') l[SALA.braseiros[p.i].lado < 0 ? 0 : 1] += SALA.tam[SALA.braseiros[p.i].tam as 'P' | 'G'].peso;
+    const l: [number, number] = [PDR.lado < 0 ? CRIME_P : 0, PDR.lado > 0 ? CRIME_P : 0];
+    for (const f of frases) if (f.state === 'pe') l[f.lado < 0 ? 0 : 1] += TM[f.tam].peso;
     return l;
   };
-  // A ZONA DO FOGO (a lição da s8, DESIGN.md §133.2): o dado de Fogo acende o braseiro quando encosta nele OU na corda dele (o fogo desce pela
-  // corda até as brasas, onde ela está amarrada). Conferida a cada passo da física, em `clampDie`
-  const QZ = SALA.queima;
-  const inZone = (p: Pend, x: number, y: number, z: number, R: number) => {
-    const hd = Math.hypot(x - p.x, z - p.z);
-    const y0 = p.g.position.y;
-    if (y >= y0 - QZ.folga && y <= y0 + p.h + QZ.folga && hd < p.r + QZ.folga + R * 0.5) return true; // a cesta
-    return y > y0 + p.h && y < RH && hd < QZ.corda + R; // a corda
+  // o que cada frase diz, com as tábuas de agora: «ACENDER n GRANDE/PEQUENO» = exatamente n tábuas daquele tamanho queimadas; «CRIME IGUAL ...» =
+  // o peso do CRIME. A lei conta só as tábuas DE PÉ
+  const queimadas = (tam: 'P' | 'G') => frases.filter((f) => f.state !== 'pe' && f.tam === tam).length;
+  const diz = (f: Frase) => {
+    const w = SALA.frases[f.i].w;
+    if (w[0] === 'acender') return queimadas(w[2] === 'grande' ? 'G' : 'P') === NUM[w[1]];
+    return pesoDe(w.slice(2, -1)) === CRIME_P;
   };
+  const verdadeiras = () => frases.filter((f) => f.state === 'pe' && diz(f));
+  // A ZONA DO FOGO: o dado de Fogo queima a tábua em que encosta (a caixa dela, com folga), conferida a cada passo da física, em `clampDie`
+  const QZ = SALA.queima;
+  const inZone = (f: Frase, x: number, y: number, z: number, R: number) => {
+    const m = QZ.folga + R * 0.5;
+    return x > f.x - f.w / 2 - m && x < f.x + f.w / 2 + m && y > f.y0 - m && y < f.y0 + f.h + m && z > f.z - f.e / 2 - m && z < f.z + f.e / 2 + m;
+  };
+  const frasC = (f: Frase) => V(f.x, f.y0 + f.h / 2, f.z);
 
   // ══ AS ESTANTES (a história): a da direita, do canto da entrada ao fundo, e a do fundo, à direita da balança. As tábuas ficam em pé, de frente
   // para a sala, todas da mesma pedra; as de baixo de tudo e as de cima não se leem (gastas, longe). A ALA ESCURA, no canto do fundo à esquerda ══
@@ -919,7 +919,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
 
   // ══ A VERGA (a arte, §136.1): vigas de pedra lavrada de uma parede à outra, sobre mísulas na da esquerda e assentadas na cornija das estantes
   // na da direita; o fundo delas a 3,95 m, acima de tudo o que o dado alcança num arremesso (o mais alto passa a ~3 m: o verificador), e longe da
-  // régua dos braseiros (z -8,8). A do fundo assenta na estante da ala. Uma rachou, e levou o estribo ══
+  // balança (z -8,5). A do fundo assenta na estante da ala. Uma rachou, e levou o estribo ══
   const BEAM_Y = 3.95;
   const RIGHT_END = ES.x - 0.06; // (a frente da cornija da estante da direita)
   for (const [zb, xa] of [[0.3, -RX], [-4.4, -RX], [-12.0, -RX], [-14.6, ax1]] as const) {
@@ -973,15 +973,11 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   kit.group.userData.ownShadows = false;
 
   // ══ O ESTADO ══
-  type Fase = 'livre' | 'pesa' | 'conta' | 'certo' | 'erro';
+  type Fase = 'livre' | 'pesa' | 'certo' | 'erro';
   let fase: Fase = 'livre';
   let ft = 0;
   let readT = 0;
   let failT = -1;
-  let pulseLei = false; // o DOIS da lei pulsando (a Casa contou e a lei não valeu)
-  let pulseLisa = false; // a moldura da lisa pulsando (a confirmada não aconteceu)
-  let verdade: number[] = [];
-  let shown = 0;
   let solved = false;
   let doorK = 0;
   let releaseDie = false;
@@ -990,7 +986,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   let lastAim = -1;
   let lastAimT = -1;
   let lock = -1;
-  let touch = -1; // (o braseiro em que o dado de Fogo encostou, anotado num passo da física)
+  let touch = -1; // (a tábua em que o dado de Fogo encostou, anotada num passo da física)
   let prevState = ctx.die.state;
   let thought = false;
   let rubRev = -1;
@@ -998,30 +994,24 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   const ensinoV = ensino.panels.map((_, k) => (k < EN.pre ? 1 : 0));
   const gate = shotGate(ctx.die);
   const armed = () => !solved && fase === 'livre';
-  const bowlC = (p: Pend) => V(p.x, p.g.position.y + p.h / 2, p.z);
-  const holdsB = (k: number) => SALA.boatos[k].e.every((i) => isLit(pend[i]));
-  const lisaTrue = () => LI.e.every((i) => isLit(pend[i]));
-  const ignite = (p: Pend) => {
-    p.state = 'lit';
-    p.waitHand = true;
-    p.t = 0;
-    ctx.sfx('ignite', `arquivo${p.i}`);
+  const ignite = (f: Frase) => {
+    f.state = 'fogo';
+    f.t = 0;
+    for (const p of f.ins.panels) p.fire = 0;
+    ctx.sfx('ignite', `arquivo${f.i}`);
   };
   const resetAll = () => {
-    pend.forEach(hang);
+    frases.forEach(standUp);
     bal.reset();
     readT = 0;
     failT = -1;
-    pulseLei = pulseLisa = false;
-    verdade = [];
-    shown = 0;
     fase = 'livre';
     ft = 0;
   };
-  // (L3, DESIGN.md §159) a recusa: os braseiros pendurados de novo e apagados, a balança travada no meio (a lisa lida fica lida)
+  // (L3, DESIGN.md §159) a recusa: as tábuas inteiras e de pé de novo, a balança travada no meio (a lisa lida fica lida)
   const recomecar = () => {
     resetAll();
-    releaseDie = true; // (o dado que ficou na peça não pede outro julgamento: volta para a mão)
+    releaseDie = true; // (o dado que ficou na bacia não pede outro julgamento: volta para a mão)
   };
   // o giz esfregado numa tábua lisa mostra, símbolo por símbolo, o que está talhado embaixo (o `rub` de fire.ts, numa parede de frente para +z
   // ou para -x)
@@ -1056,7 +1046,6 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       lock = -1;
       touch = -1;
       releaseDie = false;
-      for (const p of pend) p.waitHand = false;
     }
     prevState = d.state;
     // ── o giz que lê: a lisa e a tábua do ensino (só quando o desenho muda) ──
@@ -1070,12 +1059,12 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       thought = true;
       ctx.say([{ who: 'thought', text: T('A mesma frase. Aqui, outra marca.', 'The same sentence. A different mark here.', 'La misma frase. Aquí, otra marca.') }], { block: false });
     }
-    // ── o dado de Fogo num braseiro pendurado (o toque anotado em `clampDie`, ou o dado parado encostado) ──
+    // ── o dado de Fogo numa tábua (o toque anotado em `clampDie`, ou o dado parado encostado) ──
     if (d.face === 3 && (d.state === 'flying' || d.state === 'rest') && gate.ready()) {
       let hit = touch;
-      if (hit < 0) for (const p of pend) if (p.state === 'hang' && (lock < 0 || lock === p.i) && inZone(p, d.pos.x, d.pos.y, d.pos.z, d.R)) hit = p.i;
+      if (hit < 0) for (const f of frases) if (f.state === 'pe' && (lock < 0 || lock === f.i) && inZone(f, d.pos.x, d.pos.y, d.pos.z, d.R)) hit = f.i;
       if (hit >= 0 && gate.take()) {
-        if (armed() && pend[hit].state === 'hang') ignite(pend[hit]);
+        if (armed() && frases[hit].state === 'pe') ignite(frases[hit]);
         else ctx.sfx('error'); // (frio: a Casa está pesando)
       }
       touch = -1;
@@ -1096,70 +1085,46 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       vagaMat.color.setScalar(ALA_DARK + (1 - ALA_DARK) * k); // (a marca clara da vaga só se vê com a lamparina: no escuro ela entregava o segredo)
     }
     if (leaf) leaf.visible = alaLit && !taken;
-    // ── a corda queimando, a queda, o pouso na areia ──
-    for (const p of pend) {
-      if (p.state === 'lit') {
-        if (!p.waitHand && !ctx.paused()) p.t += dt;
-        const k = Math.min(1, p.t / SALA.tempo.corda);
-        p.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : p.waitHand ? ROPE : 0x5a4630);
-        if (k >= 1) {
-          p.state = 'fall';
-          p.vy = 0;
-          setRope(p, ropeFull(p) * 0.45);
-        }
-      } else if (p.state === 'fall') {
-        p.vy -= 14 * dt;
-        p.y += p.vy * dt;
-        const floor = sandAt(p) - SALA.pendura;
-        if (p.y <= floor) {
-          p.y = floor;
-          p.state = 'down';
-          ctx.sfx('weightDown');
-        }
-      }
-      if (p.state === 'down') p.y = sandAt(p) - SALA.pendura;
-      p.g.position.y = SALA.pendura + p.y;
-      if (p.state === 'down') {
-        p.box.min.y = p.g.position.y;
-        p.box.max.y = p.g.position.y + p.h;
-      }
-      const on = isLit(p);
-      p.flame.visible = on;
-      p.glow.visible = on;
-      p.coal.emissive.setHex(on ? 0x6a1c08 : 0x000000);
-      if (on) {
-        const low = p.state === 'down';
-        const tam = SALA.braseiros[p.i].tam as 'P' | 'G';
-        const fw = p.r * (low ? 1.7 : 2.8);
-        p.flame.scale.set(fw, low ? SALA.chamaCaida[tam] : fw * (FLAME_H / FLAME_W), 1);
-        p.glow.scale.setScalar(p.r * (low ? 4 : 7));
-        p.flame.material.map = kit.frame(t * 9 + p.i * 2, true);
-        p.glow.material.opacity = 0.26 + 0.05 * Math.sin(t * 13 + p.i);
-      }
-      p.light.intensity = on ? (p.r > 0.2 ? 12 : 8) * (0.92 + 0.08 * Math.sin(t * 11 + p.i * 3)) : 0;
-      p.light.pos.set(p.x, p.g.position.y + p.h + 0.3, p.z + 0.3);
+    // ── a tábua queimando: a chama sobe e baixa, a madeira escurece e afunda, as palavras se apagam; no fim, a cinza ──
+    const TQ = SALA.tempo.queima;
+    for (const f of frases) {
+      if (f.state !== 'fogo') continue;
+      if (!ctx.paused()) f.t += dt;
+      const k = Math.min(1, f.t / TQ);
+      const left = 1 - 0.85 * k;
+      f.mesh.scale.y = left;
+      f.mesh.position.y = f.y0 + (f.h * left) / 2;
+      f.mat.color.setScalar(1 - 0.85 * Math.min(1, k * 1.6));
+      for (const p of f.ins.panels) p.mesh.visible = k < 0.45;
+      const fw = f.w * 0.75 * Math.sin(Math.PI * Math.min(1, k * 1.15 + 0.08));
+      f.flame.visible = fw > 0.02;
+      f.flame.scale.set(fw, fw * (FLAME_H / FLAME_W) * 0.7, 1);
+      f.flame.position.set(f.x, f.y0 + f.h * left - 0.02, f.z);
+      f.flame.material.map = kit.frame(t * 10 + f.i * 2, true);
+      f.light.intensity = 9 * Math.sin(Math.PI * k) * (0.9 + 0.1 * Math.sin(t * 13 + f.i));
+      if (k >= 1) turnToAsh(f);
     }
+    // (a mira de Fogo clareia a tábua que ela pegou: ajuda de EXECUÇÃO, L2, como a corda clara da s7)
     const aimed = aimIdx;
     aimIdx = -1;
-    for (const p of pend) if (p.state === 'hang') p.ropeMat.color.setHex(aimed === p.i ? 0xe0b878 : ROPE);
+    for (const f of frases) if (f.state === 'pe') f.mat.color.setScalar(aimed === f.i ? 1.35 : 1);
     // ── a balança e o julgamento ──
     bal.load = panLoad();
     bal.update(dt);
     if (fase === 'livre' && !solved) {
       const side = bal.dieSide();
       // (depois de um erro, o dado que ficou na bacia volta para a mão antes de qualquer julgamento novo: sem isso, o escuro repunha a sala e o
-      // dado, ainda ali, mandava a Casa pesar de novo, sozinho; a s7 não tinha isso porque pedia três ignições)
-      const ready = !releaseDie && pend.every((p) => p.state === 'hang' || p.state === 'down') && side !== 0 && d.state === 'rest' && d.face === 2;
+      // dado, ainda ali, mandava a Casa pesar de novo, sozinho)
+      const ready = !releaseDie && frases.every((f) => f.state !== 'fogo') && side !== 0 && d.state === 'rest' && d.face === 2;
       if (ready) {
         if (!ctx.paused()) readT += dt;
         if (readT > SALA.tempo.leitura) {
           readT = 0;
           ft = 0;
           bal.dieFrozen = side;
-          // (L2, DESIGN.md §159) só sim ou não: a balança só destrava quando a Casa aceita tudo (assentada, a lei e a confirmada da lisa); errada,
-          // nada pende, a Casa não conta os boatos, a lei e a lisa não pulsam: um instante parada, e a recusa
-          const v = SALA.boatos.map((_, k) => k).filter(holdsB);
-          if (bal.target() === 0 && v.length === SALA.lei.k && lisaTrue()) {
+          // (L2, DESIGN.md §159) só sim ou não: a balança só destrava quando a Casa aceita tudo (assentada e, das tábuas de pé, exatamente as da lei
+          // dizendo a verdade); errada, nada pende, nada conta, nada acende: um instante parada, e a recusa
+          if (bal.target() === 0 && verdadeiras().length === SALA.lei.k) {
             fase = 'pesa';
             bal.show = true;
             bal.unlock();
@@ -1172,37 +1137,15 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     } else if (fase === 'pesa') {
       ft += dt;
       if (ft > SALA.tempo.pesa && bal.settled) {
-        {
-          fase = 'conta';
-          ft = 0;
-          verdade = SALA.boatos.map((_, k) => k).filter(holdsB);
-          shown = 0;
-        }
-      }
-    } else if (fase === 'conta') {
-      ft += dt;
-      const C = SALA.tempo.conta;
-      while (shown < verdade.length && ft > C * (shown + 1)) {
-        shown++;
-        ctx.sfx('spread');
-      }
-      if (ft > C * (verdade.length + 1) + 0.3) {
-        const leiOk = verdade.length === SALA.lei.k;
-        const lisaOk = lisaTrue();
-        if (leiOk && lisaOk) {
-          fase = 'certo';
-          solved = true;
-          // (a confirmada acende também para quem não a esfregou: a Casa mostra o que ela garantia)
-          lisa.reveal();
-          lisaV.fill(1);
-          ctx.sfx('piece');
-          ctx.sfx('door');
-          door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
-        } else {
-          // (não acontece: só a tentativa aceita chega a contar; L2)
-          fase = 'erro';
-          failT = 0;
-        }
+        fase = 'certo';
+        solved = true;
+        ft = 0;
+        // (a lisa acende também para quem não a esfregou: a Casa mostra o que ela garantia)
+        lisa.reveal();
+        lisaV.fill(1);
+        ctx.sfx('piece');
+        ctx.sfx('door');
+        door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
       }
     } else if (fase === 'erro') {
       if (!ctx.paused() && failT < 90) failT -= dt;
@@ -1212,25 +1155,20 @@ export function buildC2Arquivo(ctx: Ctx): Room {
         ctx.recusa();
       }
     }
-    // ── as escritas ──
+    // ── as escritas: só depois do sim (a lei, as duas tábuas que dizem a verdade e IGUAL acendem); antes, nada acende ──
     const ease = (p: { fire?: number; mat: THREE.MeshLambertMaterial }, v: number, floor = 0.62) => {
       p.fire = (p.fire ?? 0) + (v - (p.fire ?? 0)) * Math.min(1, dt * 6);
       p.mat.color.setScalar(floor + (1 - floor) * Math.min(1, p.fire));
     };
-    boatos.forEach((ins, k) => {
-      const on = (fase === 'conta' || fase === 'erro' || fase === 'certo') && verdade.slice(0, shown).includes(k) ? 1 : 0;
-      for (const p of ins.panels) ease(p, on);
-    });
-    const pz = 0.5 + 0.5 * Math.sin(clock * 9);
-    lei.panels.forEach((p, j) => ease(p, solved ? 1 : pulseLei && j === 0 ? pz : 0));
-    // a lisa (frotagem): escura no giz; pulsa no erro; acesa em ouro quando a Casa aceita
+    lei.panels.forEach((p) => ease(p, solved ? 1 : 0));
+    if (solved) for (const f of verdadeiras()) f.ins.panels.forEach((p) => ease(p, 1));
+    // a lisa (frotagem): escura no giz; acesa em ouro quando a Casa aceita
     lisa.panels.forEach((p) => {
       p.fire = (p.fire ?? 0) + ((solved ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 6);
-      p.mat.color.setScalar(FROT + (pulseLisa ? 0.5 * pz : 0) + 0.5 * p.fire);
+      p.mat.color.setScalar(FROT + 0.5 * p.fire);
       p.mat.emissive.setHex(0xffb040);
       p.mat.emissiveIntensity = 0.55 * p.fire;
     });
-    for (const m of lisa.extras) m.color.setScalar(pulseLisa ? 0.6 + 0.4 * pz : 1);
     ease(conf, solved ? 1 : 0, 0.5);
     doorK += ((solved && ft > 0.8 ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
     if (solved) ft += dt;
@@ -1247,18 +1185,17 @@ export function buildC2Arquivo(ctx: Ctx): Room {
         locked: bal.locked,
         load: bal.load,
         dieSide: bal.dieSide(),
-        verdade,
-        shown,
+        verdade: verdadeiras().map((f) => f.i),
         lisa: lisaV.map((v) => +v.toFixed(2)),
         ensino: ensinoV.map((v) => +v.toFixed(2)),
         ala: alaLit,
-        pend: pend.map((p) => `${SALA.braseiros[p.i].nome}:${p.state}`),
+        frases: frases.map((f) => f.state),
       }),
-      bowl: (i: number) => bowlC(pend[i]).toArray(),
+      frase: (i: number) => frasC(frases[i]).toArray(),
       pan: (side: -1 | 1) => [bal.panX(side), bal.panY(side), BA.z + SALA.dado_z],
       lisa: () => [LI.x, LI.y, MO.z + 0.05],
       ensino: () => [enFace - 0.01, tabY, EN.z],
-      ignite: (i: number) => armed() && pend[i].state === 'hang' && ignite(pend[i]),
+      ignite: (i: number) => armed() && frases[i].state === 'pe' && ignite(frases[i]),
       SALA,
     };
 
@@ -1350,7 +1287,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#0b0a0a', near: 8, far: 30 },
     ambient: { color: 0x6c6a70, intensity: 1.0 },
-    boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...pend.map((p) => p.box)],
+    boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...frases.map((f) => f.box)],
     sockets: [...bal.sockets, { x: P23.x, y: sockY + 0.08, z: P23.z, r: 0.25 }],
     interactables,
     ambience: { size: 0.7 },
@@ -1360,16 +1297,16 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       let bt = Infinity;
       let bi = -1;
       if (armed())
-        for (const p of pend) {
-          if (p.state !== 'hang') continue;
-          const c = bowlC(p);
+        for (const f of frases) {
+          if (f.state !== 'pe') continue;
+          const c = frasC(f);
           const tt = (c.x - o.x) * dir.x + (c.y - o.y) * dir.y + (c.z - o.z) * dir.z;
           if (!(tt > 0.3 && tt < 12)) continue;
           const lat = Math.hypot(o.x + dir.x * tt - c.x, o.y + dir.y * tt - c.y, o.z + dir.z * tt - c.z);
-          if (lat > p.r + 0.12) continue;
+          if (lat > Math.max(f.w, f.h) / 2 + 0.05) continue;
           if (lat < bt) {
             bt = lat;
-            bi = p.i;
+            bi = f.i;
             best = c;
           }
         }
@@ -1382,9 +1319,9 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       if (!gate.ready() || !armed()) return null;
       let best: THREE.Vector3 | null = null;
       let bd = r;
-      for (const q of pend) {
-        if (q.state !== 'hang' || (lock >= 0 && lock !== q.i)) continue;
-        const c = bowlC(q);
+      for (const f of frases) {
+        if (f.state !== 'pe' || (lock >= 0 && lock !== f.i)) continue;
+        const c = frasC(f);
         const dd = c.distanceTo(p);
         if (dd < bd) {
           bd = dd;
@@ -1412,13 +1349,13 @@ export function buildC2Arquivo(ctx: Ctx): Room {
         p.z = Z1 - R;
         if (vel.z > 0) vel.z = -vel.z * e;
       }
-      // o toque do Fogo num braseiro pendurado ou na corda dele, a cada passo (DESIGN.md §133.2)
+      // o toque do Fogo numa tábua, a cada passo (a regra da s8, DESIGN.md §133.2)
       const d = ctx.die;
       if (touch < 0 && d.face === 3 && d.thrown && gate.ready())
-        for (const q of pend) {
-          if (q.state !== 'hang' || (lock >= 0 && lock !== q.i)) continue;
-          if (inZone(q, p.x, p.y, p.z, R)) {
-            touch = q.i;
+        for (const f of frases) {
+          if (f.state !== 'pe' || (lock >= 0 && lock !== f.i)) continue;
+          if (inZone(f, p.x, p.y, p.z, R)) {
+            touch = f.i;
             break;
           }
         }
@@ -1437,7 +1374,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       update(dt, t);
     },
     recomecar,
-    estado: () => ({ fase, pend: pend.map((q) => q.state), solved }),
+    estado: () => ({ fase, frases: frases.map((f) => f.state), solved }),
     reset() {
       resetAll();
       solved = false;
@@ -1447,21 +1384,16 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       releaseDie = false;
     },
     skip() {
-      // resolvida: DOIS, TRÊS e QUATRO acesos nas bacias, a balança no meio, a lisa lida, a lei e IGUAL CONFIRMADO acesos e a porta aberta
-      for (const p of pend) {
-        if (!SALA.solucao.set.includes(SALA.braseiros[p.i].nome)) continue;
-        p.state = 'down';
-        setRope(p, ropeFull(p) * 0.45);
-        p.ropeMat.color.setHex(0x2a2018);
-      }
+      // resolvida: as seis tábuas da solução queimadas (as duas GRANDES e quatro pequenas da esquerda), a balança no meio, a lisa lida, a lei e
+      // IGUAL CONFIRMADO acesos e a porta aberta
+      frases.forEach(standUp);
+      for (const i of SALA.solucao.queimar) turnToAsh(frases[i]);
       bal.load = panLoad();
-      bal.dieFrozen = 1; // (o dado pesou na direita)
+      bal.dieFrozen = SALA.solucao.lado === 'dir' ? 1 : -1; // (o dado pesou na direita)
       bal.force(0, false);
       bal.show = true;
       lisa.reveal();
       lisaV.fill(1);
-      verdade = SALA.boatos.map((_, k) => k).filter(holdsB);
-      shown = verdade.length;
       fase = 'certo';
       solved = true;
       ft = 99;

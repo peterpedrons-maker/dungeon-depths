@@ -250,7 +250,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | s7 A Balança Acesa | 40 · 1 em 40 | 7 min / 6 min | 1 0 1 0 0 | — | **refazer** |
 | s8 As Pontes Levadiças | 8 conjuntos de cordas · 1 em 8 | 6 min / 6 min | 2 1 2 2 0 | — | **refazer** |
 | s9 O elevador | 4 · 1 em 4 | 30 s / 1 min | 1 1 2 1 0 | — | **refazer** (passagem sem puzzle, ou puzzle pela lei) |
-| s10 O Arquivo Alto | 64 · 1 em 64 | 12 min / 6 min | 1 0 1 1 0 | — | **refazer** |
+| s10 O Arquivo Alto | 64 · 1 em 64 | 12 min / 6 min | 1 0 1 1 0 | — | **refazer** · **feito (06/12, §17): 8192 · 1 em 8192, 11 h / 20 min, 3 2 2 2 3, faixa 3** |
 | s11 · C8 | ~1 h ao acaso | 1 h / 15 min | 2 2 2 3 3 | 4 | **fica** |
 | s12 A Lacuna | 420 escritas · 1 em 420 | 1,5 h / 8 min | 2 1 2 0 2 | — | **sobe** |
 | s13 A Lousa de Giz | 150 · 1 em 150 | 40 min / 10 min | 2 2 2 1 2 | — | **sobe** |
@@ -276,7 +276,7 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
 3. **s15, refazer: a balança que fala, com a viga dupla.** **[Feito em 06/12, de outro jeito: seção 16. A «confirmada no fundo de um cesto» já era da s17; no lugar dela, a informação que falta está na ALTURA das coisas penduradas (a roda), e a 2ª condição virou a amarra da corda: o leve recolhido só cai depois do par, no outro prato.]** Fica a ideia (o cesto vazio, a ignição que não pesa); entra uma 2ª condição (a viga da PENA
    com dois pratos, ou dois CRIMES) para que a resposta única exista num espaço grande; uma confirmada no fundo de um cesto (só se lê depois que ele
    cai, e o reset o pendura de novo: ler custa uma tentativa). Alvo N ≥ 1000. 1,5 sessão; arte: 1.
-4. **s10, refazer: as frases que pesam.** As frases de boato são tábuas de madeira em pé nos pratos; queimar uma tira a frase da conta da lei E o
+4. **s10, refazer: as frases que pesam.** **[Feito em 06/12: seção 17. Ficou a ideia (as tábuas de boato nos pratos, a queima que tira o peso e a frase da conta, a lisa do CRIME); no lugar das duas vigas (a s18), a 2ª condição é a própria lei, contada nas tábuas de pé, e as frases falam do próprio fogo.]** As frases de boato são tábuas de madeira em pé nos pratos; queimar uma tira a frase da conta da lei E o
    peso dela do prato; a lisa do CRIME (o giz lê); duas vigas. N = subconjuntos de 6 a 8 tábuas × o prato do dado (~500 a 1500). **A provar.** 2 a 3
    sessões; arte: 1.
 5. **s7, refazer: a regra dos braseiros pendurados, sem contagem e com dois pratos por lado** (os braseiros caem em quatro pratos de duas vigas
@@ -571,3 +571,58 @@ e o que soma tudo; pela nota, a Memória e o Tribunal ficam na faixa 4.
   CRIME/PENA e o dado como o último peso.
 - **A próxima da lista (11.2):** a s10 (as frases que pesam: as tábuas de madeira que o Fogo queima). Cuidado para ela não usar a roda como leitura (é da
   s15 agora) nem o fundo de um cesto (é da s17).
+
+## 17. A s10 nova: as frases que pesam (faixa 3; 06/12; `DESIGN.md` §167; `node tools/verify_c2_arquivo.mjs`)
+
+> Pedido do Pedro (06/12, a lista aprovada da seção 11.2, item 4): refazer a s10, a 1ª sala com o giz, com uma ideia que não repita a s15 (a roda), a
+> s17 (as duas pesagens, o V, o braço, o fundo do cesto) nem a s18 (as duas vigas, a lisa que é o boato verdadeiro); a planta, as ligações, o nome, a
+> legenda «Tábuas até o teto.», a história e o segredo da p23 ficam.
+
+### 17.1 A ficha
+```
+- O Arquivo Alto (s10) · sala · node tools/verify_c2_arquivo.mjs
+- A ideia (I = 3): caem «a frase é texto na parede» (os boatos são tábuas de madeira nos pratos: pesam e queimam), «o fogo põe peso» (s7: aqui ele
+  tira), «a lei fala do começo» (ela conta as tábuas DE PÉ no julgamento), «as frases não mudam» (as ACENDER falam do próprio fogo: cada queima muda a
+  verdade das que ficam) e «o boato verdadeiro fica» (o único que concorda com a lisa tem de queimar: é queimando a verdade que duas mentiras viram
+  verdade). O uso novo: o Fogo edita o texto (Baba Is You), e a lisa do CRIME é o giz que LÊ, na 1ª sala do giz.
+- Obviedade (O = 2): (a) papel: não sem a lisa, e as regras (a tábua pesa, a queimada sai da conta, ACENDER conta as queimadas) não estão escritas; (b)
+  toda peça como parece: não (a tábua que parece leitura é peso e combustível; a verdadeira sai); (c) regra escrita: não (a porta diz só IGUAL, a lei só
+  o número); (d) «qual combinação?»: no fim, sim (quais queimar e o prato do dado), mas amarrada pela contagem que muda.
+- Interação (M = 2): o Fogo muda o Peso (tira) e muda a lei (tira a frase e muda a verdade das outras); o dado fecha a soma e escolhe o prato
+  · Informação (Inf = 2): o peso do CRIME só na lisa (atrás do giz); as frases espalhadas em doze tábuas, em duas bacias e duas filas.
+- A sorte (L1): N = 2^12 × 2 = 8192, p1 = 1 em 8192, c = ~29 s (até seis queimas e o dado; a lisa lida fica); T acaso ~33 h; T ideal ~11 h (o testador
+  que vê os tamanhos e não lê acha a certa por volta da 1374ª de 4598 candidatas); quem pensa pela metade: não esfrega a lisa, ~112 tentativas (~54
+  min, o elo mais fraco, e só depois de toda a dedução); lê a lisa e ignora a lei, ~343 a ~380 (~2,6 h); acha a lei e ignora a balança, ~444 (~3,6 h);
+  acha que a queimada conta, que ACENDER não muda ou que as tábuas não pesam: nenhuma resposta (preso até largar a ideia).
+- L2: só sim ou não (a balança só destrava quando aceita; nada pende, nada conta, nada acende antes). L3: o gesto é o dado de Peso parado numa bacia
+  com nenhuma tábua queimando; voltam as doze tábuas inteiras, a balança travada e o dado na mão; fica a lisa lida, a ala da p23 e a folha.
+- T pensar: 20 min · Nota 12 → faixa 3 (no alto, com a s15)
+```
+
+### 17.2 Os números (o verificador)
+- **A sala:** a bacia da esquerda com o CRIME (4) e seis pequenas; a da direita com duas GRANDES (atrás) e quatro pequenas. As frases (todas BOATO):
+  esquerda, na frente «ACENDER DOIS GRANDE» · «CRIME IGUAL QUATRO GRANDE» · «ACENDER UM PEQUENO», atrás «ACENDER TRÊS GRANDE» · «ACENDER DOIS GRANDE» ·
+  «CRIME IGUAL TRÊS PEQUENO»; direita, atrás «CRIME IGUAL QUATRO PEQUENO» (GRANDE) · «CRIME IGUAL DADO» (GRANDE) · «ACENDER DOIS PEQUENO», na frente
+  «ACENDER DOIS PEQUENO» · «ACENDER TRÊS PEQUENO» · «ACENDER DOIS PEQUENO». A lisa: «CRIME IGUAL DOIS GRANDE CONFIRMADO». A lei: «DOIS BOATO IGUAL VERDADE
+  CONFIRMADO».
+- **A resposta:** queimar as duas GRANDES e as quatro pequenas da esquerda que não dizem «ACENDER DOIS GRANDE»; o dado na direita: 4 + 1 + 1 = 1 + 1 + 1 +
+  1 + 2. As duas «ACENDER DOIS GRANDE» são as verdades de pé.
+- **Por que é difícil e justo:** guardar o boato verdadeiro de pé não tem resposta (a paridade da balança fecha cada caso, `PUZZLES.md`); «queimar o que
+  mente agora» (o hábito do cap. 1) não tem; «a queimada continua contando», «ACENDER sempre mentira» e «as tábuas não pesam» não têm; «pelo menos duas»
+  (135), «o peso queimado» (154), «o número como peso» (43) e «sem a lisa» (223) não decidem; «ACENDER TRÊS GRANDE» nunca vale (só há duas GRANDES); os
+  16 chutes de padrão não contêm a resposta. A resposta não está no extremo (a lição de §12.6): a 2ª condição é a contagem das de pé, que o fogo muda.
+- **Como se chegou:** com dez tábuas o meio-pensador que só faz assentar achava a resposta em 30 a 65 tentativas (o teto, medido); com doze e o lado do
+  CRIME só de pequenas, mais de 900 pesagens assentam; um recozimento das frases, com os pesos fixos, pediu a resposta única com o boato verdadeiro
+  queimado e as leituras erradas sem resposta ou sem decidir. O achado da busca: numa resposta única, cada grupo de tábuas iguais (tamanho e prato) se
+  divide exatamente pela verdade.
+- **A geometria (no verificador):** as tábuas, os degraus e o CRIME dentro das bacias, sem encostar; o dado posicionado assenta atrás da estante; as
+  frases (7 cm de símbolo) se leem de pé na frente da bacia (8,2 px no celular na pior, a de trás por cima da da frente), o rótulo CRIME por cima da
+  fila de trás; cada tábua queima de 424 a 611 de 1650 lugares, e de pé na frente da bacia dela (a trava da mira só queima a mirada); a lisa se esfrega
+  da frente da bacia da esquerda, por cima dela, sem nada na frente.
+
+### 17.3 O que isto muda na lista
+- **A família de balança do capítulo** fica com uma ideia por sala: a s10 queima as frases (o texto é a peça), a s15 lê a roda, a s17 pesa duas vezes,
+  a s18 assenta duas vigas e acha o boato verdadeiro que falta. A s10 ensina o que a s18 cobra no fim (a lisa do CRIME e a lei), sem a mesma ideia.
+- **A próxima da lista (11.2):** a s7 (os braseiros pendurados, sem contagem e com dois pratos por lado). Cuidado para ela não queimar frases (é da
+  s10 agora) nem usar a roda como leitura (s15).
+
