@@ -1,26 +1,23 @@
-// CAPÍTULO 2 · SALA 15 · A BALANÇA QUE FALA (docs/cap2/puzzles.md, ficha s15; nível 8; `tools/verify_c2_cestos.mjs`; DESIGN.md §142).
-// Fogo + Peso + giz. PESOS QUE NÃO SE VEEM: quatro cestos de ferro FECHADOS, iguais por fora, cada um com o número talhado (o NOME), pendurados em
-// cordas sobre o prato da PENA de uma balança grande; no prato do CRIME, um cesto grande fechado, o próprio crime, com a frase talhada nele.
-// Só as frases dizem quanto cada um pesa. A regra é a de `pesoCestos.ts` (a mesma da s17 e da s18): o Fogo queima a corda e o cesto cai no
-// prato da PENA; «ACENDER DOIS» (duas ignições, e só); o dado de Peso num prato manda a Casa pesar; certo, o IGUAL acende e a porta abre;
-// errado, a balança pende (MAIS e MENOS), e o escuro repõe tudo.
-// O que se lê: na porta, «ACENDER DOIS» (dois soquetes) e «PENA IGUAL CRIME CONFIRMADO»; no CRIME, «CRIME IGUAL TRÊS PEQUENO CONFIRMADO»; na
-// moldura da parede da esquerda, «UM IGUAL QUATRO E PEQUENO», «DOIS E TRÊS IGUAL GRANDE» e, numa tábua LISA (o giz lê), «UM E TRÊS IGUAL DOIS»,
-// as três CONFIRMADO. Os rótulos CRIME e PENA em pedrinhas ao lado dos pratos.
-// A IDEIA NOVA (DESIGN.md §142, «A escada dos cestos»): juntar duas frases para saber o que nenhuma diz sozinha, e o CESTO VAZIO (o ferro não pesa,
-// como no cesto aberto do segredo, ao lado): a 2ª ignição que a porta pede pode não pesar nada.
-// A dedução (o verificador prova que é a única, para todo peso de 0 a 9, e que toda frase é necessária para ter certeza): pela lisa, DOIS = UM +
-// TRÊS; então «DOIS E TRÊS IGUAL GRANDE» diz UM + dois TRÊS = 2. UM não está vazio (é o QUATRO e mais um pequeno): o TRÊS está VAZIO, UM = DOIS
-// = 2 e QUATRO = 1. O CRIME pesa 3 (três pequenos: o número ANTES da coisa é quantidade). O QUATRO e o dado já pesam 3, mas a porta pede duas
-// ignições: a outra é o TRÊS, que não pesa nada. Queimar TRÊS e QUATRO e o dado no prato da PENA: 0 + 1 + 2 = 3.
-// A SALA: entra-se no ALTO (a galeria, -6 no mundo: o corredor vem plano da porta da s14) e desce-se pela escada da parede da esquerda até o chão
-// (-9, a planta); a porta (-8) fica 1 m acima do chão, num patamar com degraus. Na parede do fundo e na da direita corre a BORDA ALTA (4,4 m),
-// que passa por cima da porta e dá, por um arco na parede da direita, para o salão de pesos: de lá o Escrivão escreve, a giz, o título em cima
-// da porta, e vai (HISTORIA.md E3, força 1; sem fala). O SEGREDO (a gema `esc`, ficha 3.1): no canto da direita, junto da entrada, uma LAJE em
-// contrapeso (um GRANDE e um PEQUENO presos nela) contra um cesto aberto com um GRANDE, numa corrente pela roda lá em cima: pende (3 × 2), a
-// laje fica embaixo. Quem pisa na laje e põe o dado de Peso no cesto (4 × 3) sobe com ela até a borda; lá em cima, o nicho da gema abre, ao
-// lado do título que ainda solta pó. Recolhido o dado, a laje desce; da borda se desce pulando (não há queda que puna).
-// A ARTE (cenógrafo, DESIGN.md §142.6): uma sala de LER; um lampião em cima de cada coisa escrita, o cesto aberto de grade, as plaquetas.
+// CAPÍTULO 2 · SALA 15 · A BALANÇA QUE FALA (na tela «A Balança dos Cestos»; refeita pela régua nova em 06/12: DESIGN.md §166, docs/DIFICULDADE.md
+// §16, PUZZLES.md Sala 40; `tools/verify_c2_cestos.mjs` LÊ o bloco SALA e prova tudo). Fogo + Peso.
+// AS CORDAS CRUZADAS. Uma balança grande, travada: no prato da esquerda (rótulo CRIME) o CRIME, um cesto fechado com a frase talhada; o da direita
+// (PENA) vazio. Por cima dela, seis ARCOS DE FERRO aninhados: cada um é o caminho de UMA corda, que passa por duas roldanas e desce por duas bocas de
+// ferro, uma em cima de cada prato. Em cada ponta pende uma coisa: um cesto fechado com o nome (UM a CINCO, iguais por fora) ou uma pedra (GRANDE,
+// PEQUENO). A regra é a da roda (s3, s8, o segredo daqui): o mais pesado desce até o nó, o mais leve sobe e fica RECOLHIDO na boca (sem corda à
+// vista); se pesam IGUAL, ficam onde foram deixados (no meio). Então A ALTURA É INFORMAÇÃO: nenhuma parede diz quanto pesa o CINCO, a roda diz.
+// O Fogo queima a corda À VISTA (entre a coisa e a boca): ela cai dentro do prato de baixo, e a outra ponta, sem contrapeso, desce até o nó e fica
+// pendurada, ao alcance. O que está recolhido não se queima: o leve só cai DEPOIS do par dele (e o par cai no OUTRO prato).
+// O julgamento: o dado de Peso parado num prato manda a Casa pesar. Só sim ou não (L2): certo, a balança destrava no meio, o IGUAL e a frase da
+// porta acendem, a porta abre; errado, nada pende, nada acende, um instante e a recusa da Casa (L3: no escuro tudo volta a pender como no começo).
+// O que se lê: no CRIME, a frase dele; na moldura da parede da esquerda, três confirmadas; na porta, «PENA IGUAL CRIME CONFIRMADO» (só o estado
+// final). A solução e a dedução: PUZZLES.md, Sala 40.
+// A SALA (a planta, a caixa, as portas, a galeria, a escada, a borda alta, o arco, o Escrivão e o título, o segredo da gema `esc`) é a de antes
+// (DESIGN.md §142): entra-se no ALTO (a galeria, -6 no mundo) e desce-se pela escada da parede da esquerda; a porta (-8) fica 1 m acima do chão,
+// num patamar com degraus; a borda alta (4,4 m) corre pelas paredes do fundo e da direita; de lá o Escrivão escreve o título em cima da porta e
+// vai (HISTORIA.md E3, força 1; sem fala). O SEGREDO: a laje em contrapeso, no canto da entrada (o dado de Peso no cesto aberto a ergue até a borda;
+// o nicho da gema, ao lado do título).
+// A ARTE (cenógrafo, DESIGN.md §142.6): uma sala de LER; um lampião em cima de cada coisa escrita, o cesto aberto de grade, as plaquetas. A máquina
+// nova (os arcos, as bocas, o estribo dos pratos) é a funcional legível: a arte fina fica para o cenógrafo.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
@@ -28,14 +25,15 @@ import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
 import { Batch, chainGeometry, corbel, pesoMats, perMeter, seep, stoneBeam, tideLine, weightShaft, wetPatch } from '../peso';
 import { traces } from './dress';
-import { makeCestos, makeLisa } from '../pesoCestos';
+import { cestoFechado, plaqueMat } from '../pesoCestos';
+import { makeMovel } from '../pesoMovel';
 import { makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
 import { makeBurnLine } from '../burnline';
 import { makeGemNiche } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
 import { adoptLayers } from '../models';
-import { slopedWall, stairs } from './shell';
-import { paleStone } from './c2lousapedra';
+import { shotGate, slopedWall, stairs } from './shell';
+import { paleStone, ropeMat0 } from './c2lousapedra';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -43,12 +41,15 @@ import { T } from '../../i18n';
 // ── A SALA (tools/verify_c2_cestos.mjs LÊ este bloco: JSON puro entre `const SALA =` e `// fim da SALA`) ──
 // Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z); y = 0 é o CHÃO; a galeria da entrada fica em `GAL` (de X0 a
 // `GX1`; à direita dela, o vão do canto da laje) e a porta em `DOOR_Y`. `balanca`: o eixo (x, z), o gancho, quanto desce até o eixo, o braço, o
-// alto dos pratos no meio, o tamanho das bandejas e onde o dado pousa. `crime`: a massa, o tamanho e a frase do cesto do CRIME (linhas).
-// `cestos`: o nome e onde pende, a partir do meio do prato da PENA; `pesos`: o que há dentro (só as frases dizem; 0 = vazio). `frases`: a moldura da
-// parede da esquerda (de cima para baixo; `lisa` = a tábua que só o giz lê). `gema`: a laje e o cesto do contrapeso, a roda, a borda alta, o
-// nicho e o arco. `escrivao`: onde ele escreve e o título.
+// alto dos pratos no meio, o tamanho das bandejas, onde o dado pousa e a altura do ESTRIBO de onde cada prato pende. `crime`: a massa, o tamanho,
+// o lugar no prato C e a frase do cesto do CRIME (linhas). `cordas`: as seis cordas, da de DENTRO (o arco mais baixo, as duas pontas mais perto do
+// meio) para a de fora; em cada uma, o que pende em cima do prato C e o que pende em cima do P (o nome de um cesto, ou `grande`/`pequeno`).
+// `pesos`: o que há dentro de cada cesto (só as frases e as rodas dizem). `linha`: a fileira das coisas penduradas (a profundidade no prato, o
+// passo entre elas), a boca de ferro, a altura do ANEL de cada coisa (recolhida, no meio, embaixo, no nó) e os arcos; `expo`: o mínimo de corda à
+// vista para o Fogo pegar. `frases`: a moldura da parede da esquerda. `solucao`: o que fica em cada prato, corda a corda, e o prato do dado.
+// `gema`: a laje e o cesto do contrapeso, a roda, a borda alta, o nicho e o arco. `escrivao`: onde ele escreve e o título.
 // prettier-ignore
-const SALA = {"sala":{"X0":-8,"X1":8,"Z1":2,"Z0":-10,"TETO":8,"GAL":3,"GZ":0.4,"GX1":4.6,"DOOR_Y":1},"escada":{"x0":-8,"x1":-6.3,"zTop":0.4,"zPe":-4.8,"n":17},"porta":{"x":0,"patamar":{"x":1.6,"z":-8.9},"degraus":{"zPe":-7.4,"n":6},"frase":["pena","igual","crime","conf"],"fx":-4.5,"fy":2.35,"acender":["acender","n2"],"ax":-4.85,"ay":1.7},"balanca":{"x":0.6,"z":-5,"hook":4.6,"desce":0.6,"braco":1.9,"thmax":0.1,"panY":0.95,"pan":{"w":2,"d":1.1},"dado_dz":0.27},"crime":{"peso":3,"w":0.95,"h":0.62,"d":0.46,"dz":-0.27,"frase":[["crime","igual"],["n3","pequeno","conf"]],"size":0.15},"cestos":[{"nome":"n2","dx":-0.69},{"nome":"n4","dx":-0.23},{"nome":"n1","dx":0.23},{"nome":"n3","dx":0.69}],"pesos":{"n1":2,"n2":2,"n3":0,"n4":1},"cesto":{"w":0.34,"h":0.3,"d":0.32,"dz":-0.25,"folga":0.5},"trave":{"y":3,"dz":-0.95},"dado":2,"acender":2,"frases":[{"w":["n1","igual","n4","e","pequeno","conf"]},{"w":["n2","e","n3","igual","grande","conf"]},{"w":["n1","e","n3","igual","n2","conf"],"lisa":true}],"moldura":{"x":-8,"z":-7.6,"ys":[2.25,1.77,1.25],"size":0.22,"w":4.3,"lisa":{"w":2.25,"h":0.42}},"rotulos":{"crime":[-2.95,-4.85],"pena":[4.15,-4.85],"y":0.72,"size":0.24},"solucao":{"queima":["n3","n4"],"lado":"pena"},"leitura":[0.6,-1.6],"gema":{"laje":{"x0":5.25,"x1":6.65,"z0":-1.5,"z1":-0.1,"baixo":0.15,"h":0.3,"massa":3},"cesto":{"x":5.95,"z":0.85,"half":0.42,"meio":0.31,"h":0.6,"fundo":0.45,"massa":2},"roda":{"y":7,"r":0.825},"borda":{"y":4.4,"esp":0.2,"x0":6.7,"zF":1.55,"zB":-8.7,"xB":-1.8},"nicho":[3.2,5.15,-10],"arco":{"z":-9.35,"w":1.0,"h":2.2}},"escrivao":{"x":0,"z":-9.45,"titulo":[0,5.8],"size":0.45,"sai":7.3},"tempo":{"corda":0.8,"leitura":0.6,"pesa":1.6,"erro":2.4,"escuro":2.5,"escreve":5,"anda":1.1},"queima":{"hit":0.2,"folga":0.1}}; // fim da SALA
+const SALA = {"sala":{"X0":-8,"X1":8,"Z1":2,"Z0":-10,"TETO":8,"GAL":3,"GZ":0.4,"GX1":4.6,"DOOR_Y":1},"escada":{"x0":-8,"x1":-6.3,"zTop":0.4,"zPe":-4.8,"n":17},"porta":{"x":0,"patamar":{"x":1.6,"z":-8.9},"degraus":{"zPe":-7.4,"n":6},"frase":["pena","igual","crime","conf"],"fx":-4.5,"fy":2.1},"balanca":{"x":0.6,"z":-5,"hook":4.6,"desce":0.6,"braco":2.3,"thmax":0.1,"panY":0.95,"pan":{"w":3.2,"d":1.4},"dado_dz":0.45,"estribo":1.6,"alto":0.45},"crime":{"peso":12,"w":0.95,"h":0.62,"d":0.46,"dx":-0.75,"dz":0.2,"frase":[["crime","igual"],["n2","e","n2","conf"]],"size":0.13},"cesto":{"w":0.34,"h":0.3,"d":0.32},"pedras":{"grande":{"peso":2,"w":0.3,"h":0.3,"d":0.3},"pequeno":{"peso":1,"w":0.22,"h":0.17,"d":0.22}},"linha":{"dz":-0.35,"passo":0.5,"boca":3.55,"anel":{"alto":3.5,"meio":2.7,"baixo":1.9},"arco":{"y0":4.6,"dy":0.36},"expo":0.3},"cordas":[{"C":"grande","P":"grande"},{"C":"n2","P":"grande"},{"C":"pequeno","P":"grande"},{"C":"n1","P":"n4"},{"C":"grande","P":"n5"},{"C":"n3","P":"grande"}],"pesos":{"n1":2,"n2":6,"n3":2,"n4":3,"n5":2},"dado":2,"frases":[{"w":["n4","igual","pequeno","e","n1","conf"]},{"w":["n2","e","n1","igual","n4","grande","conf"]},{"w":["n3","e","n2","igual","n4","grande","conf"]}],"moldura":{"x":-8,"z":-7.6,"ys":[2.25,1.77,1.29],"size":0.22,"w":4.3},"rotulos":{"crime":[-3.95,-4.2],"pena":[5.15,-4.2],"y":0.72,"size":0.24},"solucao":{"cordas":["P","-","CP","P","P","P"],"lado":"P"},"leitura":[0.6,-1.6],"gema":{"laje":{"x0":5.25,"x1":6.65,"z0":-1.5,"z1":-0.1,"baixo":0.15,"h":0.3,"massa":3},"cesto":{"x":5.95,"z":0.85,"half":0.42,"meio":0.31,"h":0.6,"fundo":0.45,"massa":2},"roda":{"y":7,"r":0.825},"borda":{"y":4.4,"esp":0.2,"x0":6.7,"zF":1.55,"zB":-8.7,"xB":-1.8},"nicho":[3.2,5.15,-10],"arco":{"z":-9.35,"w":1.0,"h":2.2}},"escrivao":{"x":0,"z":-9.45,"titulo":[0,5.8],"size":0.45,"sai":7.3},"tempo":{"corda":0.8,"desce":1.1,"leitura":0.6,"pesa":1.6,"escuro":2.5,"escreve":5,"anda":1.1},"queima":{"hit":0.2}}; // fim da SALA
 
 const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
   const m = new THREE.Mesh(g, mat);
@@ -305,33 +306,227 @@ export function buildC2Cestos(ctx: Ctx): Room {
     kit.group.add(ch);
   }
 
-  // ══ A BALANÇA QUE FALA (pesoCestos.ts) ══
+  // ══ A BALANÇA (pesoMovel.ts, uma viga só: o prato C, do CRIME, à esquerda; o P, da PENA, à direita). Os pratos pendem de um ESTRIBO (as correntes
+  // retas nos cantos): o meio de cada prato fica livre para o que cai das bocas ══
   let solvedAt = -1;
-  const cestos = makeCestos(kit, ctx, B, M, {
+  type PId = 'C' | 'P';
+  const movel = makeMovel(kit, ctx, M, {
     x: BA.x,
     z: BA.z,
     hook: BA.hook,
-    desce: BA.desce,
-    braco: BA.braco,
-    thmax: BA.thmax,
+    root: { braco: BA.braco, thmax: BA.thmax, desce: BA.desce, l: { prato: 'C' }, r: { prato: 'P' } },
     panY: BA.panY,
     pan: BA.pan,
     dadoDz: BA.dado_dz,
-    crime: { mass: SALA.crime.peso, w: SALA.crime.w, h: SALA.crime.h, d: SALA.crime.d, dz: SALA.crime.dz, frase: SALA.crime.frase, size: SALA.crime.size },
-    cestos: SALA.cestos.map((c) => ({ nome: c.nome, mass: (SALA.pesos as Record<string, number>)[c.nome], dx: c.dx })),
-    cesto: SALA.cesto,
-    trave: SALA.trave,
-    acender: SALA.acender,
-    tempo: TQ,
-    queima: SALA.queima,
     seed: 1520,
-    onSolved: () => {
-      solvedAt = 0;
-      ctx.sfx('door');
-      portaLine.set(true);
-      door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
-    },
+    alto: BA.alto,
+    estribo: BA.estribo,
   });
+  const P = movel.pratos as Record<PId, (typeof movel.pratos)[string]>;
+  const PIDS: PId[] = ['C', 'P'];
+
+  // ── o CRIME: preso no prato C (a sapata de ferro chumbada), na frente, à esquerda; a frase talhada numa laje na frente dele (anda com o prato) ──
+  const CR = SALA.crime;
+  {
+    const g = cestoFechado(M, CR.w, CR.h, CR.d, false);
+    g.add(placed(new THREE.BoxGeometry(CR.w + 0.05, 0.035, CR.d + 0.05), M.iron, 0, 0.0175, 0));
+    g.position.set(CR.dx, 0, CR.dz);
+    P.C.g.add(g);
+    const insW = (ws: string[], size: number) => ws.length * 124 * (size / 96) + (ws.length - 1) * size * 0.55;
+    const lw = Math.min(Math.max(...CR.frase.map((l) => insW(l, CR.size))) + 0.12, CR.w + 0.02);
+    const lh = CR.frase.length * CR.size * 1.55 + 0.08;
+    const fz = CR.dz + CR.d / 2 + 0.012;
+    const slab = placed(new THREE.BoxGeometry(lw, lh, 0.025), plaqueMat(), CR.dx, CR.h * 0.52, fz);
+    slab.userData.noCollide = true;
+    P.C.g.add(slab);
+    const tala = new THREE.Mesh(mergeGeometries([-1, 1].map((sy) => new THREE.BoxGeometry(lw + 0.04, 0.03, 0.03).toNonIndexed().translate(CR.dx, CR.h * 0.52 + sy * (lh / 2 + 0.005), fz + 0.004)))!, M.iron);
+    tala.userData.noCollide = true;
+    P.C.g.add(tala);
+    P.C.g.updateMatrixWorld(true);
+    CR.frase.forEach((ws, i) => {
+      const wy = BA.panY + CR.h * 0.52 + lh / 2 - 0.04 - (i + 0.5) * CR.size * 1.55;
+      const ins = kit.inscribe({ words: ws, x: P.C.x() + CR.dx, y: wy, z: BA.z + fz + 0.014, nx: 0, nz: 1, size: CR.size, age: 0.12, seed: 1531 + i * 3 });
+      for (const pp of ins.panels) P.C.g.attach(pp.mesh);
+    });
+  }
+  const crimeBox: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };
+  const placeCrime = () => {
+    const p = P.C;
+    crimeBox.min.set(p.x() + CR.dx - CR.w / 2, p.top(), p.z + CR.dz - CR.d / 2);
+    crimeBox.max.set(p.x() + CR.dx + CR.w / 2, p.top() + CR.h, p.z + CR.dz + CR.d / 2 + 0.05);
+  };
+  placeCrime();
+
+  // ── as cordas, as chamas, a plaqueta do nome (o desenho da s17 e da s18) ──
+  const ropeGeo = new THREE.BoxGeometry(0.035, 1, 0.035).translate(0, 0.5, 0);
+  const UP = V(0, 1, 0);
+  const setRope = (m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) => {
+    const d = b.clone().sub(a);
+    const len = d.length();
+    m.visible = len > 0.02;
+    if (!m.visible) return;
+    m.position.copy(a);
+    m.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / len));
+    m.scale.set(1, len, 1);
+  };
+  const flameSprite = () => {
+    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frame(0), fog: false, alphaTest: 0.5, depthWrite: false }));
+    f.center.set(0.5, 0);
+    f.scale.set(0.16, 0.24, 1);
+    f.visible = false;
+    kit.group.add(f);
+    return f;
+  };
+
+  // ══ AS CORDAS CRUZADAS: seis cordas, cada uma por duas roldanas, com uma coisa em cima de cada prato ══
+  // A fileira: as seis bocas de cada prato numa linha, na metade de trás dele (`linha.dz`), a `passo` uma da outra; a corda `k` (0 = a de dentro)
+  // desce pela boca `k` contada do meio para fora, nos dois pratos: os arcos ficam aninhados (o de dentro, mais baixo e mais curto)
+  const LN = SALA.linha;
+  const AN = LN.anel;
+  const LZ0 = BA.z + LN.dz;
+  const BOCA = LN.boca;
+  const pesoDe = (nome: string) => (nome in SALA.pedras ? (SALA.pedras as Record<string, { peso: number }>)[nome].peso : (SALA.pesos as Record<string, number>)[nome]);
+  const spotDx = (lado: PId, k: number) => (lado === 'C' ? 1 : -1) * (2.5 - k) * LN.passo;
+  type IState = 'hang' | 'burn' | 'desce' | 'fall' | 'down';
+  interface Item {
+    id: string; // `${k}C` ou `${k}P`
+    k: number;
+    lado: PId;
+    nome: string;
+    peso: number;
+    w: number;
+    h: number;
+    d: number;
+    x: number; // (em cima da boca; os pratos só se mexem quando a Casa aceita, e aí nada mais pende)
+    dx: number;
+    g: THREE.Group;
+    rope: THREE.Mesh;
+    ropeMat: THREE.MeshLambertMaterial;
+    flame: THREE.Sprite;
+    state: IState;
+    ring: number; // a altura do anel (o alto da coisa + 6 cm)
+    from: number;
+    t: number;
+    vy: number;
+    foot: THREE.Vector3;
+    box: Box;
+  }
+  // a posição de repouso de cada corda pela regra da roda: +1 o P desce, -1 o C desce, 0 IGUAL (ficam no meio, onde foram deixados)
+  const pos0 = SALA.cordas.map((c) => Math.sign(pesoDe(c.P) - pesoDe(c.C)));
+  const ring0 = (lado: PId, k: number) => (pos0[k] === 0 ? AN.meio : (lado === 'P') === pos0[k] > 0 ? AN.baixo : AN.alto);
+  const items: Item[] = [];
+  const pares: [Item, Item][] = [];
+  SALA.cordas.forEach((c, k) => {
+    const par = PIDS.map((lado) => {
+      const nome = (c as Record<string, string>)[lado];
+      const pedra = nome in SALA.pedras;
+      const dim = pedra ? (SALA.pedras as Record<string, { w: number; h: number; d: number }>)[nome] : SALA.cesto;
+      const dx = spotDx(lado, k);
+      const x = P[lado].x() + dx;
+      const g = new THREE.Group();
+      kit.group.add(g);
+      const foot = V(x, ring0(lado, k) - 0.06 - dim.h, LZ0);
+      g.position.copy(foot);
+      g.updateMatrixWorld(true);
+      if (!pedra) {
+        // o CESTO FECHADO, iguais por fora: o corpo, a tampa, as cintas, a argola; a plaqueta de pedra escura com o NOME talhado na frente
+        const cb = cestoFechado(M, dim.w, dim.h, dim.d, true);
+        g.add(cb);
+        const pl = placed(new THREE.BoxGeometry(dim.w * 0.78, dim.h * 0.66, 0.02), plaqueMat(), 0, dim.h * 0.48, dim.d / 2 + 0.01);
+        pl.userData.noCollide = true;
+        g.add(pl);
+        g.updateMatrixWorld(true);
+        const ins = kit.inscribe({ words: [nome], x, y: foot.y + dim.h * 0.48, z: LZ0 + dim.d / 2 + 0.024, nx: 0, nz: 1, size: Math.min(0.2, dim.h * 0.56), age: 0.12, seed: 1600 + k * 7 + (lado === 'P' ? 3 : 0), frame: true });
+        for (const pp of ins.panels) g.attach(pp.mesh);
+      } else {
+        // a PEDRA: o bloco de pedra lavrada com o rótulo talhado na frente (GRANDE ou PEQUENO) e a argola de ferro em cima
+        const st = placed(new THREE.BoxGeometry(dim.w, dim.h, dim.d), M.dressed, 0, dim.h / 2, 0);
+        st.castShadow = true;
+        st.userData.noCollide = true;
+        g.add(st);
+        const r = placed(new THREE.TorusGeometry(0.045, 0.014, 5, 10), M.iron, 0, dim.h + 0.05, 0);
+        r.userData.noCollide = true;
+        g.add(r);
+        g.updateMatrixWorld(true);
+        const ins = kit.inscribe({ words: [nome], x, y: foot.y + dim.h * 0.5, z: LZ0 + dim.d / 2 + 0.012, nx: 0, nz: 1, size: Math.min(0.2, dim.h * 0.62), age: 0.15, seed: 1640 + k * 7 + (lado === 'P' ? 3 : 0), frame: true });
+        for (const pp of ins.panels) g.attach(pp.mesh);
+      }
+      const ropeMat = ropeMat0().clone();
+      const rope = new THREE.Mesh(ropeGeo, ropeMat);
+      rope.userData.noCollide = true; // (fina)
+      kit.group.add(rope);
+      const it: Item = { id: `${k}${lado}`, k, lado, nome, peso: pesoDe(nome), w: dim.w, h: dim.h, d: dim.d, x, dx, g, rope, ropeMat, flame: flameSprite(), state: 'hang', ring: ring0(lado, k), from: 0, t: 0, vy: 0, foot, box: { min: V(0, 0, 0), max: V(0, 0, 0) } };
+      items.push(it);
+      return it;
+    }) as [Item, Item];
+    pares.push(par);
+  });
+  const parDe = (it: Item) => pares[it.k][it.lado === 'C' ? 1 : 0];
+  const setItem = (it: Item) => {
+    if (it.state === 'down') {
+      const p = P[it.lado];
+      it.foot.set(p.x() + it.dx, p.top(), p.z + LN.dz);
+    } else if (it.state !== 'fall') it.foot.set(it.x, it.ring - 0.06 - it.h, LZ0);
+    else it.ring = it.foot.y + it.h + 0.06;
+    it.g.position.copy(it.foot);
+    it.box.min.set(it.foot.x - it.w / 2, it.foot.y, it.foot.z - it.d / 2);
+    it.box.max.set(it.foot.x + it.w / 2, it.foot.y + it.h + 0.04, it.foot.z + it.d / 2 + 0.03);
+    // a corda: da argola até a boca, enquanto pende; queimada, sobra o nó de ferro rente à boca (a outra ponta a puxou para dentro)
+    if (it.state === 'hang' || it.state === 'burn' || it.state === 'desce') setRope(it.rope, V(it.x, it.ring + 0.03, LZ0), V(it.x, BOCA - 0.01, LZ0));
+    else setRope(it.rope, V(it.x, BOCA - 0.1, LZ0), V(it.x, BOCA - 0.01, LZ0));
+  };
+  const resetItem = (it: Item) => {
+    it.state = 'hang';
+    it.ring = ring0(it.lado, it.k);
+    it.t = 0;
+    it.vy = 0;
+    it.flame.visible = false;
+    it.ropeMat.color.setHex(0x8a7550);
+    setItem(it);
+  };
+  items.forEach(resetItem);
+  // AS BOCAS, OS TUBOS, AS ROLDANAS E OS ARCOS (ferro; o funcional legível, a arte fina é do cenógrafo): em cima de cada prato, uma régua de ferro
+  // com as seis bocas, presa no teto por tirantes atrás; de cada boca sobe um tubo até o arco da corda dela; nas quinas do arco, as roldanas
+  {
+    const iron: THREE.BufferGeometry[] = [];
+    const ironD: THREE.BufferGeometry[] = [];
+    const put = (arr: THREE.BufferGeometry[], g: THREE.BufferGeometry, x: number, y: number, z: number) => {
+      const gg = (g.index ? g.toNonIndexed() : g).translate(x, y, z);
+      if (gg.attributes.uv) gg.deleteAttribute('uv');
+      arr.push(gg);
+    };
+    const AR = LN.arco;
+    for (const lado of PIDS) {
+      const px = P[lado].x();
+      const xs = [0, 1, 2, 3, 4, 5].map((k) => px + spotDx(lado, k));
+      const x0 = Math.min(...xs) - 0.3;
+      const x1 = Math.max(...xs) + 0.3;
+      put(iron, new THREE.BoxGeometry(x1 - x0, 0.08, 0.26), (x0 + x1) / 2, BOCA + 0.16, LZ0); // a régua
+      boxes.push({ min: V(x0, BOCA + 0.12, LZ0 - 0.13), max: V(x1, BOCA + 0.2, LZ0 + 0.13) });
+      for (const x of [x0 + 0.08, x1 - 0.08]) put(ironD, new THREE.BoxGeometry(0.05, TETO - BOCA - 0.2, 0.05), x, (TETO + BOCA + 0.2) / 2, LZ0 - 0.24); // os tirantes
+      for (const x of xs) {
+        put(iron, new THREE.BoxGeometry(0.15, 0.12, 0.15), x, BOCA + 0.06, LZ0); // a boca
+        boxes.push({ min: V(x - 0.075, BOCA, LZ0 - 0.075), max: V(x + 0.075, BOCA + 0.12, LZ0 + 0.075) });
+      }
+    }
+    SALA.cordas.forEach((_, k) => {
+      const y = AR.y0 + k * AR.dy;
+      const xc = P.C.x() + spotDx('C', k);
+      const xp = P.P.x() + spotDx('P', k);
+      for (const x of [xc, xp]) {
+        put(ironD, new THREE.BoxGeometry(0.06, y - BOCA - 0.2, 0.06), x, (y + BOCA + 0.2) / 2, LZ0); // o tubo
+        put(iron, new THREE.CylinderGeometry(0.11, 0.11, 0.05, 10).rotateX(Math.PI / 2), x, y, LZ0); // a roldana
+      }
+      put(ironD, new THREE.BoxGeometry(xp - xc, 0.05, 0.05), (xc + xp) / 2, y + 0.09, LZ0); // o arco (a corda passa dentro dele)
+    });
+    for (const [arr, mat] of [[iron, M.iron], [ironD, M.ironDark]] as const) {
+      const m = new THREE.Mesh(mergeGeometries(arr)!, mat);
+      m.castShadow = true;
+      m.userData.noCollide = true; // (alto; as caixas da régua e das bocas seguram o dado)
+      kit.group.add(m);
+    }
+  }
+
   // os RÓTULOS: CRIME à esquerda do prato da esquerda, PENA à direita do da direita (pedrinhas lavradas, a palavra com a moldura do rótulo)
   const RO = SALA.rotulos;
   for (const [w, [x, z]] of [['crime', RO.crime], ['pena', RO.pena]] as const) {
@@ -341,7 +536,7 @@ export function buildC2Cestos(ctx: Ctx): Room {
     kit.inscribe({ words: [w], x, y: RO.y, z: z + 0.155, nx: 0, nz: 1, size: RO.size, age: 0.12, seed: 1531 + w.length, frame: true });
   }
 
-  // ══ A MOLDURA (parede da esquerda, depois da escada): duas confirmadas talhadas e a LISA embaixo ══
+  // ══ A MOLDURA (parede da esquerda, depois da escada): as três confirmadas talhadas ══
   const MO = SALA.moldura;
   const mx = MO.x;
   {
@@ -353,31 +548,12 @@ export function buildC2Cestos(ctx: Ctx): Room {
     boxes.push({ min: V(mx, bot - 0.1, MO.z - MO.w / 2 - 0.05), max: V(mx + 0.16, top + 0.1, MO.z + MO.w / 2 + 0.05) });
     rects.push([mx, MO.z - MO.w / 2 - 0.05, mx + 0.2, MO.z + MO.w / 2 + 0.05]);
   }
-  let lisa: ReturnType<typeof makeLisa> | null = null;
-  SALA.frases.forEach((f, i) => {
-    const y = MO.ys[i];
-    if ((f as { lisa?: boolean }).lisa) lisa = makeLisa(kit, ctx, { x: mx + 0.08, y, z: MO.z, nx: 1, nz: 0, w: MO.lisa.w, h: MO.lisa.h, words: f.w, size: MO.size, seed: 1541 + i, mat: lisaMat() });
-    else kit.inscribe({ words: f.w, x: mx + 0.085, y, z: MO.z, nx: 1, nz: 0, size: MO.size, age: 0.12, seed: 1541 + i * 7 });
-  });
+  SALA.frases.forEach((f, i) => kit.inscribe({ words: f.w, x: mx + 0.085, y: MO.ys[i], z: MO.z, nx: 1, nz: 0, size: MO.size, age: 0.12, seed: 1541 + i * 7 }));
 
-  // ══ A PORTA: «ACENDER DOIS» com os dois soquetes, e «PENA IGUAL CRIME CONFIRMADO» (acende quando a balança assenta no meio) ══
-  // (a laje lavrada atrás das duas linhas: a frase da porta e a ordem com os soquetes, uma tábua só, como a da s14)
-  B.stone(2.5, 1.15, 0.04, M.dressed, PO.fx + 0.1, (PO.fy + PO.ay) / 2, Z0 + 0.012);
+  // ══ A PORTA: «PENA IGUAL CRIME CONFIRMADO» (acende quando a balança assenta no meio): só o estado final, nada de quantos nem de como ══
+  B.stone(2.5, 0.6, 0.04, M.dressed, PO.fx + 0.1, PO.fy, Z0 + 0.012);
   const portaIns = kit.inscribe({ words: PO.frase, x: PO.fx, y: PO.fy, z: Z0 + 0.045, nx: 0, nz: 1, size: 0.26, age: 0.12, seed: 1551, frame: true });
   const portaLine = makeBurnLine(kit, portaIns, { size: 0.26, hold: () => ctx.dark() > 0.3, seed: 1553, onGlyph: (k, nn, at) => ctx.glyphLight?.(k, nn, at) });
-  kit.inscribe({ words: PO.acender, x: PO.ax, y: PO.ay, z: Z0 + 0.045, nx: 0, nz: 1, size: 0.26, age: 0.12, seed: 1557, frame: true });
-  const socks: THREE.MeshBasicMaterial[] = [];
-  for (let j = 0; j < SALA.acender; j++) {
-    const sx = PO.ax + 0.75 + j * 0.42;
-    kit.box(0.26, 0.26, 0.12, kit.stone, sx, PO.ay, Z0 + 0.06, false);
-    boxes.push({ min: V(sx - 0.13, PO.ay - 0.13, Z0), max: V(sx + 0.13, PO.ay + 0.13, Z0 + 0.12) });
-    const m = new THREE.MeshBasicMaterial({ color: 0x2a1a14, fog: false });
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.07, 6), m);
-    dot.position.set(sx, PO.ay, Z0 + 0.125);
-    dot.userData.noCollide = true;
-    kit.group.add(dot);
-    socks.push(m);
-  }
 
   // ══ O SEGREDO: a laje em contrapeso, o cesto aberto no poço, a roda lá em cima, o nicho da gema na borda ══
   const LJ = GE.laje;
@@ -592,14 +768,14 @@ export function buildC2Cestos(ctx: Ctx): Room {
   };
 
   // ══ A ARTE (cenógrafo, DESIGN.md §142.6): a sala onde a Casa pesava o que não se via ══
-  // Para que servia: aqui se pesavam cargas FECHADAS. Elas desciam da trave para o prato da PENA, o CRIME já estava no outro, e quem pesava não
+  // Para que servia: aqui se pesavam cargas FECHADAS. Elas desciam das bocas de ferro para os pratos, o CRIME já estava no seu, e quem pesava não
   // abria nada: lia as frases da parede e fazia a conta. Por isso a sala é de LER: um lampião em cima de cada coisa escrita (a moldura, a tábua
   // da porta, e os dois pratos), e o resto, pedra no escuro. Da borda alta, quem escrevia os títulos passava para o salão de pesos.
   {
     // A VIGA DOS LAMPIÕES, 1,8 m na frente da balança (a mesma verga da viga da balança), e os dois lampiões dos pratos: cada um em cima do
     // rótulo dele, por fora da balança (CRIME em x -2,8, PENA em x 4,0), a chama a 3,7 m. Acendem de frente as plaquetas, a frase do CRIME e os
     // rótulos; ficam fora das linhas de quem olha da galeria e do chão, e fora dos arcos de arremesso até as cordas (o lampião da PENA fica à
-    // direita da trave, não na frente dos cestos: de nenhum lugar ele está entre a mão e uma corda)
+    // direita, não na frente das bocas: de nenhum lugar ele está entre a mão e uma corda; a máquina nova, §166, confere a mira)
     const LZ = BA.z + 1.8;
     const BY = TETO - 0.6;
     boxes.push(stoneBeam(kit, B, M, [X0, LZ], [X1, LZ], BY, { h: 0.6, w: 0.5 }));
@@ -621,10 +797,10 @@ export function buildC2Cestos(ctx: Ctx): Room {
     kit.decal(0.9, 0.5, 'gizpo', gizPoTexture, ESC.titulo[0], BO.y + 0.006, Z0 + 0.32, -Math.PI / 2, 0, 0);
     kit.wear([[BO.xB + 0.6, Z0 + 0.6], [X1 - 0.4, Z0 + 0.6]], 0.6, BO.y);
 
-    // A TÁBUA DA PORTA: a capa por cima e o peitoril embaixo (a laje lavrada lê como tábua, não como um pedaço da parede)
+    // A TÁBUA DA PORTA: a capa por cima e o peitoril embaixo (a laje lavrada lê como tábua, não como um pedaço da parede); uma linha só agora
     const tx = PO.fx + 0.1;
-    const tTop = (PO.fy + PO.ay) / 2 + 0.575;
-    const tBot = (PO.fy + PO.ay) / 2 - 0.575;
+    const tTop = PO.fy + 0.3;
+    const tBot = PO.fy - 0.3;
     B.stone(2.7, 0.08, 0.13, M.dressed, tx, tTop + 0.04, Z0 + 0.065);
     B.stone(2.6, 0.06, 0.1, M.dressed, tx, tBot - 0.03, Z0 + 0.05);
     boxes.push({ min: V(tx - 1.35, tTop, Z0), max: V(tx + 1.35, tTop + 0.08, Z0 + 0.13) }, { min: V(tx - 1.3, tBot - 0.06, Z0), max: V(tx + 1.3, tBot, Z0 + 0.1) });
@@ -674,8 +850,89 @@ export function buildC2Cestos(ctx: Ctx): Room {
   kit.bake();
 
   // ══ O ESTADO ══
-  const solved = () => cestos.solved;
+  type Fase = 'livre' | 'pesa' | 'certo' | 'erro';
+  let fase: Fase = 'livre';
+  let solved = false;
+  let ft = 0;
+  let readT = 0;
+  let failT = -1;
+  let releaseDie = false;
+  let clock = 0;
+  let prevState = ctx.die.state;
+  let aimId = '';
+  let lastAim = '';
+  let lastAimT = -1;
+  let lastPt: number[] | null = null; // (testes) o ponto da mira
+  let lock = '';
+  let touchId = '';
   let doorK = 0;
+  const gate = shotGate(ctx.die);
+  const ALLB: Box[] = [...boxes, ...kit.boxes, ...movel.boxes, crimeBox, ...items.map((it) => it.box)];
+  const quieto = () => items.every((it) => it.state === 'hang' || it.state === 'down');
+  const loads = () => {
+    const L: Record<PId, number> = { C: CR.peso, P: 0 };
+    for (const it of items) if (it.state === 'down') L[it.lado] += it.peso;
+    for (const id of PIDS) P[id].load = L[id];
+  };
+  loads();
+  // AS CORDAS À VISTA: a de cada coisa pendurada, parada, com pelo menos `expo` de corda entre a argola e a boca (a recolhida não tem: rente à boca)
+  interface Corda {
+    id: string;
+    a: THREE.Vector3;
+    b: THREE.Vector3;
+    it: Item;
+  }
+  const cordas = (): Corda[] => {
+    const out: Corda[] = [];
+    for (const it of items) if (it.state === 'hang' && BOCA - 0.02 - (it.ring + 0.06) >= LN.expo) out.push({ id: it.id, a: V(it.x, it.ring + 0.06, LZ0), b: V(it.x, BOCA - 0.02, LZ0), it });
+    return out;
+  };
+  const segDist = (p: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3) => {
+    const ab = b.clone().sub(a);
+    const t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq()));
+    return { d: a.clone().addScaledVector(ab, t).distanceTo(p), t };
+  };
+  const HIT = SALA.queima.hit;
+  // o Fogo pega a corda à vista quando encosta nela (ou na coisa que ela segura: a chama sobe para a corda, como na s15 antiga e nos braços da s17)
+  const tocou = (p: THREE.Vector3, r: number, lk: string) => {
+    let best = '';
+    let bd = Infinity;
+    for (const c of cordas()) {
+      if (lk && lk !== c.id) continue;
+      const { d } = segDist(p, c.a, c.b);
+      let hit = d < HIT + r * 0.3;
+      if (!hit) {
+        // (a margem é o raio inteiro do dado e mais um dedo: o dado que bate na face da coisa tem o centro a um raio dela)
+        const bx = c.it.box;
+        const m = 0.06 + r;
+        hit = p.x > bx.min.x - m && p.x < bx.max.x + m && p.y > bx.min.y - m && p.y < bx.max.y + m && p.z > bx.min.z - m && p.z < bx.max.z + m;
+      }
+      if (hit && d < bd) {
+        bd = d;
+        best = c.id;
+      }
+    }
+    return best;
+  };
+  const burn = (id: string) => {
+    const it = items.find((q) => q.id === id);
+    if (!it || it.state !== 'hang' || !cordas().some((c) => c.id === id)) return false;
+    it.state = 'burn';
+    it.t = 0;
+    ctx.sfx('ignite', `cestos-${id}`);
+    return true;
+  };
+  const resetAll = () => {
+    items.forEach(resetItem);
+    movel.reset();
+    movel.dieFrozen = null;
+    loads();
+    placeCrime();
+    fase = 'livre';
+    ft = 0;
+    readT = 0;
+    failT = -1;
+  };
 
   const update = (dt: number, t: number) => {
     // (a arte) os lampiões: um balanço de dois dedos, lento (os das correntes compridas, um pouco mais); a chama em quadros
@@ -684,17 +941,117 @@ export function buildC2Cestos(ctx: Ctx): Room {
       l.pivot.rotation.z = 0.006 * Math.sin(t * 0.47 + l.ph * 1.3);
       l.flame.material.map = kit.frames[Math.floor(t * 8 + l.ph * 3) % kit.frames.length];
     }
-    lisa?.update();
-    cestos.update(dt, t);
-    // os soquetes da porta: acesos a cada ignição (L2, DESIGN.md §159: os que faltam não piscam mais quando o dado espera num prato)
-    socks.forEach((m, j) => {
-      if (solved()) m.color.setHex(0xffd36b);
-      else if (j < cestos.used) m.color.setHex(0xff7a2e);
-      else m.color.setHex(0x2a1a14);
-    });
+    clock += dt;
+    gate.tick();
+    const d = ctx.die;
+    if (prevState === 'hand' && d.state === 'flying') lock = d.face === 3 && clock - lastAimT < 0.25 ? lastAim : '';
+    if (d.state === 'hand') {
+      lock = '';
+      touchId = '';
+      releaseDie = false;
+    }
+    prevState = d.state;
+    // ── o dado de Fogo nas cordas (o toque anotado em `touchId`, ou o dado parado encostado) ──
+    if (d.face === 3 && (d.state === 'flying' || d.state === 'rest') && gate.ready()) {
+      const hit = touchId || tocou(d.pos, d.R, lock);
+      if (hit && gate.take()) {
+        if (solved || fase !== 'livre' || !burn(hit)) ctx.sfx('error');
+      }
+      touchId = '';
+    }
+    const run = ctx.paused() ? 0 : dt;
+    // ── as cordas queimando; o que cai, cai no prato de baixo; a outra ponta, sem contrapeso, desce até o nó (e fica pendurada, ao alcance) ──
+    for (const it of items) {
+      if (it.state === 'burn') {
+        it.t += run;
+        const kk = Math.min(1, it.t / TQ.corda);
+        it.flame.visible = true;
+        it.flame.material.map = kit.frame(t * 9 + it.k * 3 + (it.lado === 'P' ? 1 : 0));
+        it.flame.position.set(it.x, it.ring + 0.04 + (BOCA - it.ring - 0.1) * kk, LZ0 + 0.03);
+        it.ropeMat.color.setHex(kk > 0.5 ? 0x2a2018 : 0x5a4630);
+        if (kk >= 1) {
+          it.state = 'fall';
+          it.vy = 0;
+          it.flame.visible = false;
+          const o = parDe(it);
+          if (o.state === 'hang' && o.ring > AN.baixo + 0.01) {
+            o.state = 'desce';
+            o.from = o.ring;
+            o.t = 0;
+          }
+        }
+      } else if (it.state === 'desce') {
+        it.t += run;
+        const k = Math.min(1, it.t / TQ.desce);
+        const e = k * k * (3 - 2 * k);
+        it.ring = it.from + (AN.baixo - it.from) * e;
+        if (k >= 1) {
+          it.state = 'hang';
+          it.ring = AN.baixo;
+          ctx.sfx('weightDown');
+        }
+      } else if (it.state === 'fall') {
+        it.vy += 14 * run;
+        it.foot.y -= it.vy * run;
+        const top = P[it.lado].top();
+        if (it.foot.y <= top) {
+          it.foot.y = top;
+          it.state = 'down';
+          ctx.sfx('weightDown');
+        }
+      }
+      setItem(it);
+    }
+    // ── a corda sob a mira clareia (a ajuda de EXECUÇÃO: diz onde o arremesso vai, nada da solução) ──
+    for (const it of items) if (it.state === 'hang') it.ropeMat.color.setHex(aimId === it.id ? 0xe0b878 : 0x8a7550);
+    aimId = '';
+    // ── a balança e o julgamento (L2: só sim ou não) ──
+    loads();
+    movel.update(dt);
+    placeCrime();
+    // JULGAMENTO
+    if (fase === 'livre' && !solved) {
+      const on = movel.dieOn() as PId | null;
+      const parado = !releaseDie && on !== null && d.state === 'rest' && d.face === 2;
+      if (parado && quieto()) {
+        readT += run;
+        if (readT > TQ.leitura) {
+          readT = 0;
+          ft = 0;
+          movel.dieFrozen = on;
+          // (L2, DESIGN.md §159) a Casa julga SEM destravar: só destrava quando aceita; errado, nada pende, nada acende, nada se diz
+          if (movel.assenta()) {
+            fase = 'pesa';
+            movel.show = true;
+            movel.unlock();
+          } else {
+            fase = 'erro';
+            failT = TQ.pesa;
+          }
+        }
+      } else readT = 0;
+    } else if (fase === 'pesa') {
+      ft += dt;
+      if (ft > TQ.pesa && movel.settled) {
+        fase = 'certo';
+        solved = true;
+        solvedAt = 0;
+        ctx.sfx('piece');
+        ctx.sfx('door');
+        portaLine.set(true);
+        door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
+      }
+    } else if (fase === 'erro') {
+      if (!ctx.paused() && failT < 90) failT -= dt;
+      if (failT < 0) {
+        failT = 99;
+        ctx.recusa({ secs: TQ.escuro }); // (L3: no escuro o motor chama o `recomecar` da sala)
+      }
+    }
+    // FIM DO JULGAMENTO
     portaLine.update(ctx.paused() ? 0 : dt, t);
     if (solvedAt >= 0) solvedAt += dt;
-    doorK += ((solved() && solvedAt > 0.8 ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
+    doorK += ((solved && solvedAt > 0.8 ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
     door.setOpen(doorK);
     // ── o segredo: a roda, a laje, o cesto; o nicho abre com o jogador em cima da borda ──
     roda.update(dt);
@@ -753,12 +1110,175 @@ export function buildC2Cestos(ctx: Ctx): Room {
     }
   };
 
+  // a mira de Fogo (a da s17 e da s18): a corda à vista mais perto do raio (ajuda de EXECUÇÃO: só clareia a corda apontada e leva o arremesso até
+  // ela). O dado de Fogo sobe uns 2,3 m acima da mão (8,5 m/s, gravidade 16): o arremesso vai ao ponto ALCANÇÁVEL da corda (perto da argola).
+  // Uma corda sem ponto alcançável daqui não clareia (como «Longe demais»)
+  const FV2 = 8.5 * 8.5;
+  const FG = 16;
+  const alcanca = (o: THREE.Vector3, q: THREE.Vector3) => {
+    const X = Math.hypot(q.x - o.x, q.z - o.z);
+    return X > 0.4 && q.y - (o.y - 0.35) <= FV2 / (2 * FG) - (FG * X * X) / (2 * FV2) - 0.2;
+  };
+  // o arco do arremesso não bate em nada no caminho (o dado sai da MÃO: 0,6 m na direção do olhar, 0,3 m à direita, 0,26 m abaixo do olho)
+  const arcoLivre = (o: THREE.Vector3, u: THREE.Vector3, q: THREE.Vector3, alvo: Item) => {
+    const H = Math.hypot(q.x - o.x, q.z - o.z);
+    if (H < 0.6) return false;
+    const fh = Math.hypot(u.x, u.z) || 1;
+    const st = V(o.x + u.x * 0.6 + (-u.z / fh) * 0.3, o.y - 0.26, o.z + u.z * 0.6 + (u.x / fh) * 0.3);
+    const dx = q.x - st.x;
+    const dz = q.z - st.z;
+    const dy = q.y - st.y;
+    const X = Math.hypot(dx, dz);
+    const disc = FV2 * FV2 - FG * (FG * X * X + 2 * dy * FV2);
+    if (disc < 0) return false;
+    const th = Math.atan((FV2 - Math.sqrt(disc)) / (FG * X));
+    const vh = Math.sqrt(FV2) * Math.cos(th);
+    const vy = Math.sqrt(FV2) * Math.sin(th);
+    const Tt = X / vh;
+    const N = Math.max(6, Math.ceil(X / 0.15));
+    const R = 0.24;
+    const tApex = Math.max(0, Math.min(Tt, vy / FG));
+    const yTop = Math.max(st.y, q.y, st.y + vy * tApex - (FG * tApex * tApex) / 2);
+    const ax0 = Math.min(st.x, q.x) - R;
+    const ax1 = Math.max(st.x, q.x) + R;
+    const az0 = Math.min(st.z, q.z) - R;
+    const az1 = Math.max(st.z, q.z) + R;
+    const ay0 = Math.min(st.y, q.y) - R;
+    const near = ALLB.filter((b) => b !== alvo.box && b.max.x > ax0 && b.min.x < ax1 && b.max.z > az0 && b.min.z < az1 && b.max.y > ay0 && b.min.y < yTop + R);
+    for (let k = 0; k < N; k++) {
+      const tt = (k / N) * Tt;
+      const px = st.x + (dx / X) * vh * tt;
+      const py = st.y + vy * tt - (FG * tt * tt) / 2;
+      const pz = st.z + (dz / X) * vh * tt;
+      if (Math.hypot(px - q.x, py - q.y, pz - q.z) < 0.4) break;
+      for (const b of near) {
+        const cx = Math.max(b.min.x, Math.min(px, b.max.x));
+        const cy = Math.max(b.min.y, Math.min(py, b.max.y));
+        const cz = Math.max(b.min.z, Math.min(pz, b.max.z));
+        if ((px - cx) ** 2 + (py - cy) ** 2 + (pz - cz) ** 2 < R * R) return false;
+      }
+    }
+    return true;
+  };
+  const fireAim = (o: THREE.Vector3, dir: THREE.Vector3) => {
+    let best: THREE.Vector3 | null = null;
+    let bt = Infinity;
+    let bi = '';
+    if (!solved && fase === 'livre')
+      for (const c of cordas()) {
+        const u = dir.clone().normalize();
+        const w = c.b.clone().sub(c.a);
+        const w0 = o.clone().sub(c.a);
+        const Bq = u.dot(w);
+        const Cq = w.dot(w);
+        const Dq = u.dot(w0);
+        const Eq = w.dot(w0);
+        const den = Cq - Bq * Bq;
+        let s0: number;
+        if (den < 1e-8) s0 = 0;
+        else s0 = Math.max(0, Math.min(1, (Eq - Bq * Dq) / den));
+        const q0 = c.a.clone().addScaledVector(w, s0);
+        const t0 = q0.clone().sub(o).dot(u);
+        if (!(t0 > 0.3 && t0 < 14)) continue;
+        // a mira está na corda, ou na coisa que ela segura
+        const onRope = o.clone().addScaledVector(u, t0).distanceTo(q0) <= 0.22;
+        let onBody = false;
+        if (!onRope) {
+          const bx = c.it.box;
+          const tc = V((bx.min.x + bx.max.x) / 2, (bx.min.y + bx.max.y) / 2, (bx.min.z + bx.max.z) / 2).sub(o).dot(u);
+          const pp = o.clone().addScaledVector(u, tc);
+          onBody = tc > 0.3 && pp.x > bx.min.x - 0.06 && pp.x < bx.max.x + 0.06 && pp.y > bx.min.y - 0.06 && pp.y < bx.max.y + 0.06 && pp.z > bx.min.z - 0.1 && pp.z < bx.max.z + 0.1;
+        }
+        if (!onRope && !onBody) continue;
+        let q: THREE.Vector3 | null = null;
+        let tries = 0;
+        for (let s = onRope ? Math.min(0.9, s0) : 0.4; s >= 0.0 && tries < 8; s -= 0.03) {
+          const p = c.a.clone().addScaledVector(w, s);
+          if (!alcanca(o, p)) continue;
+          tries++;
+          if (arcoLivre(o, u, p, c.it)) {
+            q = p;
+            break;
+          }
+        }
+        if (!q) continue;
+        if (t0 < bt) {
+          bt = t0;
+          bi = c.id;
+          best = q;
+        }
+      }
+    aimId = bi;
+    lastAim = bi;
+    lastAimT = clock;
+    lastPt = best ? (best as THREE.Vector3).toArray().map((v) => +v.toFixed(2)) : null;
+    return best;
+  };
+  const fireNear = (p: THREE.Vector3, r: number) => {
+    if (!gate.ready() || solved || fase !== 'livre') return null;
+    let best: THREE.Vector3 | null = null;
+    let bd = r;
+    for (const c of cordas()) {
+      if (lock && lock !== c.id) continue;
+      const { d, t } = segDist(p, c.a, c.b);
+      if (d < bd) {
+        bd = d;
+        best = c.a.clone().lerp(c.b, Math.max(0.05, Math.min(0.9, t)));
+      }
+    }
+    return best;
+  };
+  // o estado da resposta (o salvo de sala resolvida): o que fica em cada prato e o dado no prato da solução
+  const solucao = () => {
+    SALA.solucao.cordas.forEach((s, k) => {
+      for (const it of pares[k]) {
+        if (s.includes(it.lado)) {
+          it.state = 'down';
+        } else {
+          it.state = 'hang';
+          it.ring = s === '-' ? ring0(it.lado, k) : AN.baixo;
+        }
+        setItem(it);
+      }
+    });
+    loads();
+    movel.dieFrozen = SALA.solucao.lado as PId;
+    movel.force([0], false);
+    movel.show = true;
+    placeCrime();
+  };
+
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__cestos = {
-      state: () => ({ ...cestos.state(), door: +doorK.toFixed(2), lisa: lisa?.done() ?? false, laje: +roda.ya.toFixed(2), cesto: +roda.yb.toFixed(2), inCesto: inCesto(), onLaje: onLaje(), nicho: niche.taken, bonus, escrivao: escFase, titulo: +escK.toFixed(2) }),
-      corda: (nome: string) => cestos.ropeAim(nome)?.toArray() ?? null,
-      pan: (lado: 'crime' | 'pena') => cestos.panAt(lado),
-      lisa: () => (lisa ? { c: (lisa as ReturnType<typeof makeLisa>).slab.position.toArray(), n: [1, 0, 0] } : null),
+      state: () => ({
+        fase,
+        solved,
+        releaseDie,
+        quieto: quieto(),
+        die: [ctx.die.state, ctx.die.face, ...ctx.die.pos.toArray().map((v) => +v.toFixed(2))],
+        dieOn: movel.dieOn(),
+        locked: movel.locked,
+        load: { C: P.C.load, P: P.P.load },
+        itens: items.map((it) => `${it.id}:${it.nome}:${it.state}:${it.ring.toFixed(2)}`),
+        door: +doorK.toFixed(2),
+        laje: +roda.ya.toFixed(2),
+        cesto: +roda.yb.toFixed(2),
+        inCesto: inCesto(),
+        onLaje: onLaje(),
+        nicho: niche.taken,
+        bonus,
+        escrivao: escFase,
+        titulo: +escK.toFixed(2),
+      }),
+      // (testes) o meio da corda à vista de uma coisa (`0C`, `3P`...), ou null se ela não tem corda à vista
+      corda: (id: string) => {
+        const c = cordas().find((q) => q.id === id);
+        return c ? c.a.clone().lerp(c.b, 0.25).toArray() : null;
+      },
+      ropes: () => cordas().map((c) => ({ id: c.id, nome: c.it.nome, a: c.a.toArray(), b: c.b.toArray() })),
+      pan: (id: PId) => [P[id].x(), P[id].top(), P[id].z + BA.dado_dz],
+      mira: () => ({ id: lastAim, pt: lastPt, t: +(clock - lastAimT).toFixed(2) }),
+      burn: (id: string) => burn(id), // (testes) queimar uma corda direto, sem o arremesso
       cesto: () => [CQ.x, roda.yb, CQ.z - 0.12],
       laje: () => [ljx, roda.ya, ljz],
       escrivao: (fim = true) => fim && scribeGone(),
@@ -768,8 +1288,9 @@ export function buildC2Cestos(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'A Balança que Fala',
-    // (o que se vê da galeria: quatro cestos idênticos. Diz que o de dentro não se vê, sem dizer vazio nem a conta; o IGUAL do capítulo no
-    // ouvido. Relida depois da nota, ao lado do Escrivão na borda, ganha outro sentido: força 1, HISTORIA.md E3. Narrador, 30/11)
+    // (o que se vê da galeria: os cestos fechados, idênticos. Diz que o de dentro não se vê, sem dizer a conta nem como se lê; o IGUAL do capítulo
+    // no ouvido. Relida depois da nota, ao lado do Escrivão na borda, ganha outro sentido: força 1, HISTORIA.md E3. Narrador, 30/11; fica: decisão do
+    // Pedro, DESIGN.md §164. Com a máquina nova, §166, ela também é verdade: por fora iguais; quem diz o de dentro é a roda)
     subtitle: T('Iguais por fora.', 'Alike on the outside.', 'Iguales por fuera.'),
     theme: 'umida',
     group: kit.group,
@@ -786,20 +1307,20 @@ export function buildC2Cestos(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#0b0a0a', near: 12, far: 40 },
     ambient: { color: 0x6c6a70, intensity: 1.0 },
-    boxes: [...boxes, ...kit.boxes, ...cestos.boxes],
-    sockets: [...cestos.sockets],
+    boxes: ALLB,
+    sockets: [...movel.sockets],
     interactables: [niche.interactable],
     ambience: { size: 0.9, drips: [{ x: 4.6, y: 0, z: Z0 + 0.7 }] }, // (a gota do escorrido embaixo da borda, §142.6)
     rects: (feetY: number) => {
       const out: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.9)];
       if (feetY > GAL - 1) out.push(...entrance.rects());
-      out.push(...cestos.rects());
+      out.push(...movel.rects);
       // a laje no alto: de baixo não se entra embaixo dela (a corrente e a pedra); quem está nela vai junto
       out.push([LJ.x0 - 0.02, LJ.z0 - 0.02, LJ.x1 + 0.02, LJ.z1 + 0.02, roda.ya]);
       return out;
     },
-    fireAim: (o, dir) => cestos.fireAim(o, dir),
-    fireNear: (p, r) => cestos.fireNear(p, r),
+    fireAim,
+    fireNear,
     clampDie(p, vel, e, r) {
       if (p.y > TETO - r) {
         p.y = TETO - r;
@@ -819,8 +1340,9 @@ export function buildC2Cestos(ctx: Ctx): Room {
         p.z = Z1 - r;
         if (vel.z > 0) vel.z = -vel.z * e;
       }
-      // o toque do Fogo nas cordas (ou no olhal e no cesto delas), a cada passo da física (DESIGN.md §133.2)
-      cestos.touch(p, r);
+      // o toque do Fogo nas cordas à vista (ou na coisa delas), a cada passo da física (DESIGN.md §133.2)
+      const dd = ctx.die;
+      if (!touchId && dd.face === 3 && dd.thrown && gate.ready()) touchId = tocou(p, r, lock);
     },
     groundY: (x, z, feetY) => {
       const f = feetY ?? 0;
@@ -845,17 +1367,23 @@ export function buildC2Cestos(ctx: Ctx): Room {
     },
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
     // o dado de Peso num prato (o julgamento) ou no cesto do contrapeso (a laje com quem está nela) fica até ser recolhido
-    holdsDie: () => cestos.holdsDie() || (ctx.die.face === 2 && inCesto()),
-    exitReached: () => solved() && ctx.player.pos.z < Z0 - 1.2 && Math.abs(ctx.player.pos.x - PO.x) < 1.2,
+    holdsDie: () => (!releaseDie && ctx.die.face === 2 && movel.dieOn() !== null) || (ctx.die.face === 2 && inCesto()),
+    exitReached: () => solved && ctx.player.pos.z < Z0 - 1.2 && Math.abs(ctx.player.pos.x - PO.x) < 1.2,
     update(dt, t) {
       kit.tick(dt, t);
       update(dt, t);
     },
-    // (L3, DESIGN.md §159) a recusa: a balança e os cestos voltam ao começo; o segredo da borda (a roda, a laje, o nicho, a gema) fica
-    recomecar: () => cestos.recomecar(),
-    estado: () => ({ cestos: cestos.state().cestos, used: cestos.used, fase: cestos.fase, solved: solved() }),
+    // (L3, DESIGN.md §159) a recusa: as cordas refeitas, tudo pendurado de novo onde a roda o deixa, a balança travada no meio; o segredo da borda
+    // (a roda, a laje, o nicho, a gema) fica
+    recomecar: () => {
+      resetAll();
+      releaseDie = true; // (o dado que ficou no prato não pede outro julgamento: volta para a mão)
+    },
+    estado: () => ({ itens: items.map((it) => `${it.id}:${it.state}:${it.ring.toFixed(2)}`), fase, solved, locked: movel.locked }),
     reset() {
-      cestos.reset();
+      resetAll();
+      solved = false;
+      releaseDie = false;
       doorK = 0;
       solvedAt = -1;
       door.setOpen(0);
@@ -866,9 +1394,11 @@ export function buildC2Cestos(ctx: Ctx): Room {
       niche.reset();
     },
     skip() {
-      // resolvida: as cordas do TRÊS e do QUATRO queimadas (os cestos no prato da PENA), o dado pesou na PENA, o travessão no meio, o IGUAL e a
-      // frase da porta acesos, a porta aberta; o Escrivão já foi e o título está escrito
-      cestos.skip(SALA.solucao.queima, SALA.solucao.lado as 'pena');
+      // resolvida: o que a solução põe em cada prato, o dado pesou na PENA, a balança no meio, o IGUAL e a frase da porta acesos, a porta aberta; o
+      // Escrivão já foi e o título está escrito
+      solucao();
+      fase = 'certo';
+      solved = true;
       portaLine.set(true, true);
       solvedAt = 99;
       doorK = 1;
@@ -876,7 +1406,7 @@ export function buildC2Cestos(ctx: Ctx): Room {
       door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
       scribeGone();
     },
-    isSolved: () => solved(),
+    isSolved: () => solved,
     bonus: () => bonus,
     dispose() {},
   };

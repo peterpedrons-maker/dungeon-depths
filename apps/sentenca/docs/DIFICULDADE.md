@@ -255,7 +255,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | s12 A Lacuna | 420 escritas · 1 em 420 | 1,5 h / 8 min | 2 1 2 0 2 | — | **sobe** |
 | s13 A Lousa de Giz | 150 · 1 em 150 | 40 min / 10 min | 2 2 2 1 2 | — | **sobe** |
 | s14 O Móbile | 192 · 1 em 192 | 35 min / 8 min | 2 1 2 0 2 | — | **sobe** |
-| s15 A Balança que Fala | 12 · 1 em 12 | 3 min / 8 min | 2 0 1 1 0 | — | **refazer** |
+| s15 A Balança que Fala | 12 · 1 em 12 | 3 min / 8 min | 2 0 1 1 0 | — | **refazer** · **feito (06/12, §16): 3456 · 1 em 3456, 31 h / 20 min, 3 2 2 2 3, faixa 3** |
 | s16 O Fio Pesado | 1760 · 1 em 1760 | 3 h / 15 min | 3 2 3 1 3 | 4 | **fica** |
 | s17 O Ensaio | 12 · 1 em 12 | 3 min / 10 min | 1 0 1 0 0 | — | **refazer** · **feito (06/12, §15): 6750 · 1 em 6750, 58 h / 35 min, 3 3 2 2 3, faixa 4** |
 | s18 (antiga) | 20 · 1 em 20 | 4 min / 10 min | 1 0 1 1 0 | — | **refazer** (a nova: seção 12, faixa 4) |
@@ -273,7 +273,7 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
    da PENA com dois pratos, só confirmadas, o CRIME à vista; a porta só com o estado final. Ideia (I = 2): queimar o cesto do braço TIRA; o V cai do
    outro lado; as duas vigas assentam juntas. N = 9 × 4 × 3 = 108 já não basta: entram as duas pedras à vista nos braços da viga (N = 432) e o
    julgamento duplo (o CRIME e uma segunda viga): **a provar, alvo N ≥ 1000**. 2 sessões; arte: 1.
-3. **s15, refazer: a balança que fala, com a viga dupla.** Fica a ideia (o cesto vazio, a ignição que não pesa); entra uma 2ª condição (a viga da PENA
+3. **s15, refazer: a balança que fala, com a viga dupla.** **[Feito em 06/12, de outro jeito: seção 16. A «confirmada no fundo de um cesto» já era da s17; no lugar dela, a informação que falta está na ALTURA das coisas penduradas (a roda), e a 2ª condição virou a amarra da corda: o leve recolhido só cai depois do par, no outro prato.]** Fica a ideia (o cesto vazio, a ignição que não pesa); entra uma 2ª condição (a viga da PENA
    com dois pratos, ou dois CRIMES) para que a resposta única exista num espaço grande; uma confirmada no fundo de um cesto (só se lê depois que ele
    cai, e o reset o pendura de novo: ler custa uma tentativa). Alvo N ≥ 1000. 1,5 sessão; arte: 1.
 4. **s10, refazer: as frases que pesam.** As frases de boato são tábuas de madeira em pé nos pratos; queimar uma tira a frase da conta da lei E o
@@ -523,5 +523,51 @@ e o que soma tudo; pela nota, a Memória e o Tribunal ficam na faixa 4.
   que falta (o triângulo) e as duas condições ao mesmo tempo (a viga da PENA); as duas ainda são suposições que caem (I ≥ 2). É o ensaio
   Memória→Tribunal que o Pedro aprovou (§91), no capítulo 2.
 - **A s15** (a próxima da lista): «a confirmada no fundo de um cesto» já é da s17; a refação dela precisa de outra 2ª condição e de outra informação
-  escondida.
+  escondida. **Feita (06/12): seção 16.**
 
+## 16. A s15 nova: as cordas cruzadas (faixa 3; 06/12; `DESIGN.md` §166; `node tools/verify_c2_cestos.mjs`)
+
+> Pedido do Pedro (06/12, a lista aprovada da seção 11.2, item 3): refazer a s15 pela régua, com outra informação escondida (a do fundo do cesto foi para a
+> s17) e uma ideia que não repita a s17, a s18 nem outra sala do capítulo; a gema, o segredo, o Escrivão, a planta e a legenda «Iguais por fora.» ficam.
+
+### 16.1 A ficha
+```
+- A Balança que Fala (s15, na tela «A Balança dos Cestos») · sala · node tools/verify_c2_cestos.mjs
+- A ideia (I = 3): caem «só as frases dizem o peso» (a ALTURA de cada coisa pela regra da roda: o pesado embaixo, o leve recolhido na boca, IGUAL no
+  meio; o CINCO não está em frase nenhuma, o TRÊS só a roda diz, e é ele que fecha a conta das frases), «queimar a corda põe aquele cesto no prato» (o
+  recolhido não tem corda à vista; só cai depois do par, e o par cai no OUTRO prato) e «as pedras são só contrapeso» (pesam e caem como qualquer coisa).
+  O uso novo: a regra da roda (s3, s8, s9, o segredo daqui) como LEITURA, e não como elevador.
+- Obviedade (O = 2): (a) papel: não (dois pesos não estão escritos em lugar nenhum); (b) toda peça como parece: não (a pedra é contrapeso e peso; a roda
+  é a frase que falta; a corda que não se queima); (c) regra escrita: não (a porta diz só o estado final); (d) «qual combinação?»: no fim, sim, mas
+  amarrada pelas cordas.
+- Interação (M = 2): a roda (Peso) decide o que o Fogo pode queimar; a queima muda a roda (a outra ponta desce e fica à vista); o dado pesa e escolhe o
+  prato · Informação (Inf = 2): na ALTURA das coisas (o estado da máquina, à vista e não escrito), na laje do CRIME e na moldura.
+- A sorte (L1): N = 4 × 3 × 3 × 3 × 4 × 4 × 2 = 3456, p1 = 1 em 3456, c = 50 s (até sete cordas e o dado); T acaso ~24 h; T ideal ~31 h (o testador que vê
+  as alturas e não lê acha a certa por volta da 2211ª de 2891 possíveis); quem pensa pela metade: não leu «TRÊS E DOIS IGUAL QUATRO GRANDE», ~138
+  tentativas (~1 h 55 min, o elo mais fraco); não usa as alturas, ~1863; usa a ordem e não o nível, ~857.
+- L2: só sim ou não (a balança só destrava quando aceita). L3: o gesto é o dado de Peso parado num prato; voltam as cordas, cada coisa no lugar que a roda
+  dá, a balança travada, o dado na mão; o segredo e o Escrivão ficam.
+- T pensar: 20 min · Nota 12 → faixa 3 (no alto: a s16 e as duas do fim vêm acima)
+```
+
+### 16.2 Os números (o verificador)
+- **A máquina:** seis cordas, da de dentro para a de fora (em cima do CRIME | em cima da PENA): GRANDE | GRANDE (no meio) · DOIS | GRANDE (o DOIS embaixo) ·
+  PEQUENO | GRANDE (a GRANDE embaixo) · UM | QUATRO (o QUATRO embaixo) · GRANDE | CINCO (no meio) · TRÊS | GRANDE (no meio). Pesos: UM 2, DOIS 6, TRÊS 2,
+  QUATRO 3, CINCO 2, CRIME 12 (GRANDE 2, PEQUENO 1, o dado 2).
+- **As frases:** «CRIME IGUAL DOIS E DOIS» (a laje do CRIME); «QUATRO IGUAL PEQUENO E UM», «DOIS E UM IGUAL QUATRO GRANDE», «TRÊS E DOIS IGUAL QUATRO GRANDE»
+  (a moldura; todas CONFIRMADO). QUATRO é nome numa frase e quantidade nas outras duas: a lição da s14, cobrada na mesma parede.
+- **A resposta:** a GRANDE da 1ª, a da 3ª e a da 6ª, o QUATRO e o CINCO na PENA; o PEQUENO da 3ª (só depois da GRANDE dele) no CRIME; o dado na PENA: 13 a 13.
+- **Por que é difícil e justo:** sem as alturas, o UM e o CINCO ficam livres e nada é garantido; sem qualquer frase, também não; com tudo, uma montagem só
+  assenta (as cordas iguais pedem uma ponta só; o leve não cai sozinho). O testador, mesmo vendo as alturas, não tem as magnitudes: a certa fica entre as
+  últimas. A regra que se lê está no canto da entrada (a laje do segredo embaixo do cesto) e na própria máquina (a corda das duas GRANDE no meio, a da
+  GRANDE embaixo do PEQUENO).
+- **A geometria (no verificador):** as coisas dentro dos pratos, longe do estribo, do CRIME e do lugar do dado; os arcos aninhados (nenhum tubo cruza um
+  arco); as alturas (o pé de quem está embaixo acima do prato que sobe; o recolhido rente à boca, sem corda à vista); o Fogo alcança a corda de baixo de
+  até ~2,7 m e a do meio de pé rente ao prato; os nomes, de 1,2 m na frente do prato, com 31 px no PC e 16 no celular.
+
+### 16.3 O que isto muda na lista
+- **A escada dos cestos** (s15, s17, s18; `docs/cap2/puzzles.md` §0.3) virou três ideias diferentes na mesma família de balança: a s15 lê a roda e amarra
+  as duas pontas da corda; a s17 pesa duas vezes; a s18 assenta duas vigas e acha o boato verdadeiro que falta. O que as três têm em comum é só a balança
+  CRIME/PENA e o dado como o último peso.
+- **A próxima da lista (11.2):** a s10 (as frases que pesam: as tábuas de madeira que o Fogo queima). Cuidado para ela não usar a roda como leitura (é da
+  s15 agora) nem o fundo de um cesto (é da s17).

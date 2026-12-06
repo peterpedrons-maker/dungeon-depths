@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15)** | §138 (a C8 antiga) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -5295,6 +5295,10 @@ frente do móbile, por trás da estela e pela galeria.
 
 ## 142. A sala 15 do capítulo 2: A Balança que Fala, o cesto vazio, e a escada dos cestos (`?cap2=1`; enigmista)
 
+> **06/12: o puzzle desta seção saiu do jogo.** A s15 foi refeita pela régua nova (as cordas cruzadas: §166). A sala, a planta, a borda, o Escrivão, o
+> segredo da gema (§142.5) e a arte (§142.6) continuam; o puzzle (os quatro cestos, «ACENDER DOIS», a lisa, o cesto vazio) e a escada dos cestos ficam
+> aqui como registro.
+
 **O pedido do Pedro (30/11): o jogo não pode ficar repetitivo.** Um tipo de puzzle pode voltar, mas cada vez um pouco mais complexo; senão o jogador
 aprende uma vez e faz todos. O capítulo 2 se apoia muito em balanças (s2, s7, s10, s12, s14), em cestos fechados (s15, s17, s18) e na grade 3×3 (s5,
 C8, s13). Esta seção põe a s15 no jogo como um degrau de verdade acima da s14 e da s10, refaz a s17 e a s18 (de projeto) para que nenhuma se resolva
@@ -7318,3 +7322,73 @@ sobre boatos e lei ali são da versão antiga. Nenhum texto de tela falava da s1
 
 **Para os outros.** **[enigmista]** o comentário da s17 em `src/scene/engine/constants.ts` (a linha do `buildC2Ensaio`) ainda descreve a máquina
 antiga (boatos, a lei, «o dado vai no CRIME»); é comentário de código, fica com você.
+
+## 166. A sala 15 do capítulo 2 refeita: as cordas cruzadas (`?cap2=1`; enigmista, 06/12)
+
+**O pedido.** Continuar a fila de refazer as salas do capítulo 2 pela régua (`docs/DIFICULDADE.md` §11.2): depois da s17 (§165), a s15 («A Balança dos
+Cestos» na tela; a chave `A Balança que Fala`). A ideia que a régua reservava para ela («uma confirmada no fundo de um cesto») foi para a s17 (§15.3):
+a s15 precisava de OUTRA informação escondida e de uma ideia que não repetisse a s17 (as duas pesagens, o V, o braço, o fundo) nem a s18 (a viga dupla,
+a lisa que é o boato verdadeiro) nem outra sala do capítulo. Manter a planta, a caixa, as portas, a borda alta, o Escrivão e o título, o segredo da gema
+`esc` e a legenda «Iguais por fora.» (§164). Justo e muito difícil; sorte ≤ 1/1000 e o testador ≥ 5 vezes o pensar; nenhuma dica de mecânica; o erro
+reseta a sala (L3); só palavras ensinadas; Fogo e Peso juntos. Sem vídeo: a solução vai por texto. A régua inteira: `DIFICULDADE.md` §16. A solução:
+`PUZZLES.md`, Sala 40.
+
+**A ideia: a altura é a frase que falta.** Por cima da balança, seis arcos de ferro aninhados; cada um é o caminho de uma corda que passa por duas roldanas
+e desce por duas bocas, uma em cima de cada prato, com uma coisa em cada ponta (um cesto fechado, UM a CINCO, ou uma pedra, GRANDE ou PEQUENO). A regra é
+a da roda (s3, s8, s9 e o segredo daqui, à vista no canto da entrada): o mais pesado desce até o nó, o mais leve sobe e fica RECOLHIDO na boca, IGUAL fica
+no meio. Então as alturas dizem o que as paredes não dizem: o CINCO não aparece em frase nenhuma (a corda dele com uma GRANDE está nivelada: pesa 2), e
+o TRÊS só se lê na roda; é ele que destrava a conta das frases. E a roda muda o que o Fogo faz: o recolhido não tem corda à vista e não se queima (nem de
+cima da borda: acima das bocas a corda corre dentro do ferro); ele só desce depois que o par dele cai, e o par cai no OUTRO prato. A legenda continua
+verdade, agora com a máquina: por fora, iguais; quem diz o de dentro é a roda.
+
+**Por que não repete.** A s17 esconde a informação atrás de uma tentativa (o fundo do QUATRO só se lê caído: ler custa uma recusa); aqui nada custa ler: a
+informação está à vista desde a entrada, mas não está ESCRITA (é preciso entender a roda para ver que ela está lá; a forma que o jogo já ensinou: §L0). A
+s17 e a s18 decidem para que prato vai cada cesto pela perna do V; aqui cada coisa tem um prato só, e o que se decide é o que cai e o que fica, com a
+amarra da corda (pôr o leve num prato custa o par no outro). Não há segunda viga, nem duas pesagens, nem boato, nem lei, nem giz.
+
+**A régua (`tools/verify_c2_cestos.mjs`, reescrito; LÊ o bloco SALA da sala):** os pesos saem das quatro frases e das três cordas niveladas (seis
+igualdades independentes: a unicidade não depende de teto de peso): UM 2, DOIS 6, TRÊS 2, QUATRO 3, CINCO 2, CRIME 12. Uma resposta só entre 3456 tentativas
+(1 em 3456): a GRANDE da 1ª, a da 3ª e a da 6ª, o QUATRO e o CINCO na PENA, o PEQUENO da 3ª no CRIME, o dado na PENA (13 a 13). Toda frase é necessária, e
+as alturas (a ordem e o nível) também. O testador ideal (vê as alturas e as pedras, não lê) acha a certa por volta da 2211ª (~31 h a ~50 s a montagem);
+ao acaso ~24 h; pensar ~20 min (92 vezes). Quem pensa pela metade: o elo mais fraco é não ler «TRÊS E DOIS IGUAL QUATRO GRANDE» (~138 tentativas, ~1 h 55
+min); ignorar as alturas deixa ~1863. As armadilhas fecham (a roda ao contrário, o número como peso, o número antes da coisa como nome, o nome como
+número, o dado que não pesaria, o leve que cairia sozinho, as pedras só como contrapeso). I 3, O 2, M 2, Inf 2, F 3: nota 12, faixa 3 (no alto).
+**Como se chegou aos números:** uma busca (script do enigmista, fora do repositório) pelo molde «duas cordas só de pedras, que ensinam a roda dentro da sala
+(GRANDE com GRANDE no meio; GRANDE embaixo do PEQUENO), e quatro cordas com os cinco cestos», pedindo resposta única com pesos únicos, um «os dois» e um «só o
+de baixo» na resposta, toda pista necessária, as armadilhas fechadas e o testador longe; e depois, com a máquina fixa, uma segunda busca só das frases,
+pelo pior caso de quem pensa pela metade (o 1º conjunto deixava quem ignora as alturas em ~29 tentativas; o escolhido, ~1863).
+
+**A sala no jogo** (`src/scene/rooms/c2cestos.ts`; a planta, a caixa, as portas, a galeria, a escada, a borda alta, o arco, o Escrivão, o título, o pó de
+giz, o segredo, as tochas, os lampiões e a arte do §142.6 não mudaram):
+- **A máquina** é da sala (saiu o `makeCestos`): `makeMovel` com uma viga só (braço 2,3 m, pratos de 3,2 × 1,4 m) e a opção nova **`estribo`** em
+  `pesoMovel.ts` (só esta sala a usa; sem ela, as outras não mudam): o prato pende de duas barras e uma haste, com as quatro correntes retas nos cantos,
+  e o meio do prato fica livre para o que cai das bocas. O CRIME na frente do prato C, à esquerda; o lugar do dado na frente, no meio; a fileira das seis
+  coisas em cada prato, atrás (35 cm atrás do plano da viga: as bocas e os arcos não encostam no eixo, na corrente do teto nem na cartela do IGUAL).
+- **As cordas:** cada coisa pende de uma corda até a boca (a régua de ferro com as seis bocas, presa no teto por tirantes atrás); de cada boca sobe um tubo
+  até o arco dela, com as roldanas nas quinas. As alturas do anel: embaixo 1,90 m, no meio 2,70, recolhida 3,50 (a boca a 3,55). Cortada uma ponta, a outra
+  desce até o nó (1,1 s) e fica à vista. A mira de Fogo e o arco livre são os da s17 e da s18 (ajuda de execução); o toque no corpo da coisa também pega
+  a corda (com a margem do raio inteiro do dado: sem isso, o dado que batia na face da coisa do meio voltava sem queimar).
+- **O que saiu:** «ACENDER DOIS» e os soquetes, a lisa da moldura (a sala não usa giz), a trave atrás da balança, o cesto vazio. **Mudou de lugar:** os
+  rótulos CRIME e PENA (para fora dos pratos maiores); a tábua da porta tem uma linha só.
+- **O contrato do motor:** `recomecar()` (as cordas, cada coisa no lugar que a roda dá, a balança travada; o segredo e o Escrivão ficam), `estado()`,
+  `ctx.recusa` no erro, o dado volta para a mão. O dado de Peso só fica num prato (ou no cesto aberto do segredo): em cima de uma coisa pendurada ele
+  volta para a mão, e a roda nunca sente o dado (sem isso, uma corda IGUAL com o dado em cima desceria e ficaria, uma regra a mais sem uso).
+- **Os verificadores:** `verify_c2_cestos` reescrito para a s15 nova (saíram o rascunho velho da s18 e a escada antiga dos cestos, que já tinham
+  verificador próprio ou não existem mais); `verify_c2_vocabulario` com a s15 nova (sem ACENDER; o CINCO só como rótulo).
+
+**Testado no navegador, com ações do jogo** (o Fogo arremessado nas cordas com a mira, o dado de Peso posicionado no prato), no PC (1280 × 720) e no
+celular emulado (844 × 390, toque nos botões ARREMESSAR e POSICIONAR), sem erro de página: o erro (as cinco que vão para a PENA sem pagar nada, sem o
+PEQUENO, e o dado na PENA: 13 contra 12) traz o escuro, «A Casa recusou · Tudo voltou ao lugar.», a sala no estado do começo e o dado na mão; a solução
+(a GRANDE da 1ª, a da 3ª, depois o PEQUENO que desceu, o QUATRO, o CINCO, a GRANDE da 6ª; o dado na PENA) é aceita e a porta abre. `verify_colisao --sala
+40` (e `--resolvidas`): zero buracos.
+
+**Para os outros.**
+- **[cenógrafo]** a arte da máquina nova (o funcional legível está aqui): os seis arcos, as roldanas, os tubos e a régua das bocas (de ferraria, como as
+  barras da s17), o estribo dos pratos; **a luz das coisas penduradas** (da galeria se leem as três alturas, mas no escuro: as plaquetas dos nomes e os
+  rótulos das pedras precisam de luz com causa, sem luz em cima de uma só); o lugar dos lampiões dos pratos (a máquina ficou mais larga); a tábua da porta
+  com uma linha; conferir que nada da arte tapa a vista das alturas de quem chega pela galeria nem o arco do arremesso até as cordas do meio (que só se
+  queimam de pé rente ao prato).
+- **[narrador]** as quatro frases («CRIME IGUAL DOIS E DOIS», «QUATRO IGUAL PEQUENO E UM», «DOIS E UM IGUAL QUATRO GRANDE», «TRÊS E DOIS IGUAL QUATRO GRANDE»,
+  todas CONFIRMADO): só palavras ensinadas, frases de peso, sem história; conferir a força da legenda «Iguais por fora.» com a máquina nova (a minha leitura:
+  continua força 1, HISTORIA.md E3: a roda diz o de dentro de cestos, não aponta ninguém; nada dela junto do Escrivão além do que já havia) e o título dos
+  autos (DIZER: a balança que fala agora fala pela roda; fica, a meu ver). Nenhum pensamento nem fala novos (uma frase sobre a roda seria a dica).

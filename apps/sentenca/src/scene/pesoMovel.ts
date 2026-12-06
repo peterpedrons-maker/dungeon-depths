@@ -128,7 +128,10 @@ export function makeMovel(
   M: PesoMats,
   // `alto` (opcional, padrão 0,32): até quanto acima da bandeja o dado parado ainda está «no prato» (a s15: em cima de um cesto caído no prato,
   // ele pesa ali; DESIGN.md §142)
-  o: { x: number; z: number; hook: number; root: MovelNo; panY: number; pan: { w: number; d: number }; dadoDz: number; cartela?: number; seed?: number; words?: string[]; alto?: number },
+  // `estribo` (opcional; só a s15, DESIGN.md §166): o prato pende de um ESTRIBO, a esta altura acima da bandeja (duas barras de ferro, na frente e
+  // atrás, e uma no meio, presas no gancho da ponta por uma haste), com as quatro correntes VERTICAIS nos cantos: o meio do prato fica livre para
+  // o que pende de cima e cai dentro dele. Sem `estribo`, as correntes vão dos cantos ao gancho, como sempre
+  o: { x: number; z: number; hook: number; root: MovelNo; panY: number; pan: { w: number; d: number }; dadoDz: number; cartela?: number; seed?: number; words?: string[]; alto?: number; estribo?: number },
 ): Movel {
   if ('prato' in o.root) throw new Error('makeMovel: a raiz é uma viga');
   const R = ctx.die.R;
@@ -247,8 +250,18 @@ export function makeMovel(
     // as quatro correntes, dos cantos ao gancho da ponta (uma malha só; finas, o dado passa por elas)
     const C = new Bake();
     const apex = new THREE.Vector3(0, drop - 0.1, 0);
-    for (const [cx, cz] of [[PW / 2 - 0.05, PD / 2 - 0.05], [-PW / 2 + 0.05, PD / 2 - 0.05], [PW / 2 - 0.05, -PD / 2 + 0.05], [-PW / 2 + 0.05, -PD / 2 + 0.05]])
-      C.put(chainGeometry([new THREE.Vector3(cx, 0.03, cz), apex], 0.085, 0.011), M.ironDark, 0, 0, 0);
+    const ES = o.estribo;
+    if (ES) {
+      // (o estribo: as correntes sobem retas dos cantos até as barras da frente e de trás; a barra do meio as junta; a haste vai ao gancho)
+      const cz = PD / 2 - 0.05;
+      for (const [cx, z] of [[PW / 2 - 0.05, cz], [-PW / 2 + 0.05, cz], [PW / 2 - 0.05, -cz], [-PW / 2 + 0.05, -cz]])
+        C.put(chainGeometry([new THREE.Vector3(cx, 0.03, z), new THREE.Vector3(cx, ES - 0.03, z)], 0.085, 0.011), M.ironDark, 0, 0, 0);
+      for (const s of [-1, 1]) C.put(new THREE.BoxGeometry(PW - 0.04, 0.05, 0.05), M.iron, 0, ES, s * cz);
+      C.put(new THREE.BoxGeometry(0.05, 0.05, 2 * cz + 0.05), M.iron, 0, ES, 0);
+      C.put(new THREE.BoxGeometry(0.045, drop - 0.1 - ES, 0.045), M.ironDark, 0, (ES + drop - 0.1) / 2, 0);
+    } else
+      for (const [cx, cz] of [[PW / 2 - 0.05, PD / 2 - 0.05], [-PW / 2 + 0.05, PD / 2 - 0.05], [PW / 2 - 0.05, -PD / 2 + 0.05], [-PW / 2 + 0.05, -PD / 2 + 0.05]])
+        C.put(chainGeometry([new THREE.Vector3(cx, 0.03, cz), apex], 0.085, 0.011), M.ironDark, 0, 0, 0);
     C.put(new THREE.TorusGeometry(0.05, 0.016, 4, 8), M.iron, 0, drop - 0.06, 0);
     C.into(g, { noCollide: true });
     const apron = kit.inscribe({ words: ['mais', 'menos'], x: hx, y: o.panY - 0.06 - AP_H / 2, z: hz + PD / 2 + 0.037, nx: 0, nz: 1, size: 0.15, age: 0.15, seed: seed + 20 + k, frame: true });

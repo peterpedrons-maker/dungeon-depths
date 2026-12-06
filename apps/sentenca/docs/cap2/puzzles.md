@@ -33,7 +33,7 @@
 | 12 | A Lacuna | Peso + Fogo + giz | 7 | o giz escreve o NOME em «PEGAR PEDRA ▢ E PEDRA ▢»; o fogo acende a ordem e queima a corda que falta; o nome não é o peso | `verify_c2_lacuna` |
 | 13 | A Lousa de Giz | Peso + Fogo + giz | 7 | o fogo derruba as pedras, o dado põe o último ponto, o giz risca as linhas: JULGAR (e a cruz MAIS é a armadilha) | `verify_c2_lousa_giz` |
 | 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
-| 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto VAZIO e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME» (no jogo, `?cap2=1`) | `verify_c2_cestos` |
+| 15 | A Balança que Fala | Peso + Fogo | faixa 3 | **refeita (06/12, DESIGN §166):** as cordas cruzadas: seis arcos com duas roldanas, uma coisa em cima de cada prato; a ALTURA pela regra da roda é a informação que falta (o CINCO não está em frase nenhuma); o leve recolhido só cai depois do par, no outro prato (no jogo, `?cap2=1`) | `verify_c2_cestos` |
 | 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede, o giz risca a linha (no jogo, `?cap2=1`) | `verify_c2_fio_pesado` |
 | 17 | O Ensaio | Peso + Fogo | faixa 4 | **refeita (06/12, DESIGN §165):** a Casa pesa duas vezes (as duas linhas da porta), a 1ª pesagem escolhida pela 2ª; três V, três coisas nos braços, o peso do QUATRO no fundo dele (no jogo, `?cap2=1`) | `verify_c2_ensaio` |
 | 18 | A Balança Grande | Peso + Fogo + giz | faixa 4 | **no jogo (§160, §161):** a viga da PENA com dois pratos sobre a balança grande (tudo assenta); quatro cestos em V, o CINCO no braço do CRIME, duas pedras nos braços; a lisa do CRIME é o boato verdadeiro que falta (a lei DOIS); o altar do Eco (a linha 2, a face 1), a placa da porta e o fecho «DOIS · A Medida» | `verify_c2_balanca_grande` |
@@ -85,8 +85,8 @@ Os respiros, a Biblioteca e as áreas livres ficam como estão; os segredos que 
 
 ### 0.3 Nada se repete sem subir (pedido do Pedro, 30/11; enigmista; DESIGN.md §142)
 Um tipo de puzzle pode voltar, mas cada vez um pouco mais complexo. O capítulo se apoia em balanças (s2, s7, s10, s12, s14, s15), em cestos fechados
-(s15, s17, s18) e na grade 3×3 (s5, C8, s13). **A escada dos cestos** (o `verify_c2_cestos` confere que o jeito da sala anterior não resolve a
-seguinte):
+(s15, s17, s18) e na grade 3×3 (s5, C8, s13). **A escada dos cestos** (registro de 30/11; em 06/12 as três foram refeitas pela régua, cada uma com uma
+ideia própria: a s15 lê a roda, §166; a s17 pesa duas vezes, §165; a s18 assenta duas vigas, §160; a tabela abaixo é a antiga):
 
 | sala | a ideia nova | o que acrescenta à anterior | por que repetir a anterior não dá |
 |---|---|---|---|
@@ -111,7 +111,7 @@ seguinte):
 | 12 | balança e frase com casas | Fogo + Peso + giz | o giz ESCREVE um nome; a Casa faz o que a frase diz |
 | 13 | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto |
 | 14 | balança pendurada noutra e funil | Fogo + Peso + giz | o número antes da coisa é quantidade; uma viga sente tudo o que pende dela |
-| 15 | cestos fechados | Fogo + Peso + giz | o peso só se lê, juntando frases; o cesto vazio; a ignição que não pesa |
+| 15 | cestos e pedras em cordas cruzadas por roldanas, sobre a balança | Fogo + Peso | **(refeita, §166)** a altura é a frase que falta (a regra da roda como leitura); o recolhido não se queima: pôr o leve num prato põe o par no outro |
 | 16 | Fio de Fogo, gangorras, braseiros de parede com canaletas longas | Fogo + Peso + giz | **o tempo do fogo é ferramenta**: o mesmo dado acende e, enquanto o fogo desce a parede (6,5 s, à vista), pesa na que pende (na s6 não dava tempo; no Fogo que Corre o tempo era contra); **o peso fecha, não guia** (nenhuma canaleta da grade pode queimar: a linha é do giz, por cima do apagado); uma fonte fora da grade acende dois pontos. O jeito da s6 (montar antes e acender) não escreve com nenhum par, nenhuma montagem, nenhuma hora |
 | 17 | cestos fechados com boatos | Fogo + Peso + giz | supor e conferir; o vazio faz dois boatos dizerem o mesmo; o dado no CRIME |
 | 18 | cestos dos dois lados | Fogo + Peso + giz | o que cai no CRIME conta contra (uma diferença); o crime liso; o altar do Eco |
@@ -718,6 +718,8 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   diferentes; o funil com as três pedras à vista; a demonstração perto da entrada e longe do móbile.
 
 ### s15 · A Balança que Fala · nível 8 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo)
+> **06/12: refeita pela régua nova (as cordas cruzadas: DESIGN.md §166; DIFICULDADE.md §16; PUZZLES.md, Sala 40).** O que segue é o registro das rodadas
+> antigas (os quatro cestos em cima da PENA, «ACENDER DOIS», a lisa, o cesto vazio), que saíram do jogo.
 > **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2cestos.ts` e o motor `pesoCestos.ts`; DESIGN.md §142; PUZZLES.md, Sala 40).** A máquina, os
 > cestos e a resposta (TRÊS e QUATRO, o dado na PENA) são os de baixo; mudaram as frases e os pesos, porque a ficha estava no nível da s14 ou abaixo:
 > - **o cesto vazio:** o ferro não pesa no capítulo (s3, s9, o cesto aberto do segredo daqui); com o 0 na conta, a ficha deixava de ter uma resposta

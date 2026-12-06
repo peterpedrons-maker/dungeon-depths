@@ -61,7 +61,11 @@ const CAP2 = [
   // soquete, sobre um prato vazio (acesa, cai UM: COLOCAR e a quantidade; escrever outro número e acender mostra outra quantidade, de graça); o
   // IGUAL nas cartelas das duas vigas, MAIS e MENOS nos aventais (efeito); a porta «IGUAL TODOS CONFIRMADO» acende sozinha (frase: não se exige)
   { sala: 's14 O Móbile', mostra: [...m('demo', 'colocar', 'n1', 'pequeno'), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'todos', 'conf')], exige: ['colocar', 'pequeno', 'n1', 'n2', 'n3', 'igual', 'conf'] },
-  { sala: 's15 A Balança que Fala', mostra: [...m('pergunta', 'pena'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'acender', 'n2', 'grande', 'pequeno', 'e', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n2', 'n3', 'grande', 'pequeno', 'e', 'conf', ...NUM(1, 4)] },
+  // s15 (refeita em 06/12, no jogo: rooms/c2cestos.ts, DESIGN.md §166): os rótulos CRIME e PENA nas pedrinhas, o nome em cada cesto (UM a CINCO) e
+  // nas pedras (GRANDE, PEQUENO); IGUAL na cartela (efeito, no certo); a frase do CRIME e as três da moldura (QUATRO como nome e QUATRO GRANDE como
+  // quantidade, a lição da s14); a porta só com o estado final. Não há «ACENDER n». O CINCO não está em frase nenhuma (o peso dele vem da roda):
+  // o nome é rótulo, não se exige
+  { sala: 's15 A Balança que Fala', mostra: [...m('pergunta', 'pena'), ...m('rotulo', 'crime', 'pena', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual'), ...m('frase', 'crime', 'igual', 'n2', 'e', 'n4', 'pequeno', 'n1', 'grande', 'n3', 'pena', 'conf')], exige: ['crime', 'pena', 'igual', 'e', 'grande', 'pequeno', 'conf', ...NUM(1, 2, 3, 4)] },
   // s16 (no jogo: rooms/c2fiopesado.ts, DESIGN.md §143): ESCREVER é o modelo a copiar sobre o arco (um desenho, como o FAZER da s6 e o JULGAR da
   // s13: não se exige o sentido), e o título a giz em cima da entrada, o que o Escrivão escreveu na s15 (frase); IGUAL nas bochechas das três
   // calhas IGUAL, que acende quando ela segura sozinha (rótulo e efeito); «ACENDER DOIS» na porta, um soquete aceso a cada ignição (efeito do DOIS)

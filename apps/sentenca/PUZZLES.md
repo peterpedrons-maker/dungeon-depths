@@ -1273,63 +1273,71 @@ meio), e uma viga sente numa ponta **tudo o que pende dela**: a de cima compara 
   (as duas pendem); QUATRO na casa (os pequenos estremecem, o giz sai). `verify_colisao --sala 39` e `--sala 38`, também com `--resolvidas`: zero
   buracos.
 
-### Sala 40 (cap. 2, s15) — A Balança que Fala — NÍVEL 8 (Fogo + Peso + giz; `tools/verify_c2_cestos.mjs`; `rooms/c2cestos.ts` e o motor `pesoCestos.ts`; DESIGN.md §142)
-> **L2/L3 (§159):** os soquetes que faltam não piscam com o dado no prato; errado, o travessão não pende e MAIS/MENOS não acendem; a recusa pendura os cestos de novo e refaz as cordas.
-**Pesos que não se veem: só as frases dizem quanto cada cesto pesa.** Uma balança grande, travada por um ferrolho. No prato da esquerda (rótulo
-**CRIME**), um cesto grande fechado, o próprio CRIME, com a frase talhada nele «**CRIME IGUAL TRÊS PEQUENO CONFIRMADO**». Sobre o prato da direita
-(rótulo **PENA**), quatro cestos de ferro **fechados**, iguais por fora, cada um com o número talhado (o NOME, não o peso), pendurados em cordas
-numa trave de ferro; da esquerda para a direita: DOIS, QUATRO, UM, TRÊS. Queimada a corda, o cesto cai **dentro** do prato da PENA. **O ferro do
-cesto não pesa** (como no cesto aberto do canto da sala, no do Contrapeso e no da Gaiola): o que pesa é o que está dentro, e um cesto pode estar
-**vazio**.
-- **Na moldura da parede da esquerda** (depois da escada), três frases CONFIRMADAS: «**UM IGUAL QUATRO E PEQUENO**», «**DOIS E TRÊS IGUAL
-  GRANDE**» e, numa tábua **lisa** (o giz esfregado mostra a frase), «**UM E TRÊS IGUAL DOIS**».
-- **Na porta:** «**ACENDER DOIS**» com dois soquetes (duas cordas, e só: a 3ª não pega) e «**PENA IGUAL CRIME CONFIRMADO**».
-- O travessão fica **travado** até o dado de Peso descansar num dos pratos, com as duas cordas queimadas e os cestos caídos: é ele que manda pesar,
-  e o peso dele (2) e o prato onde ele está entram na conta. Com uma corda só, nada pesa: o soquete que falta pisca (a Casa pede a 2ª ignição, sem
-  punir). Certo: o travessão assenta no meio, o IGUAL acende, a frase da porta acende e a porta abre. Errado: o travessão **pende** (MAIS no prato
-  que desce, MENOS no que sobe), a legenda, e só então o escuro (2,5 s), que devolve os cestos às cordas; o dado volta para a mão antes de
-  qualquer julgamento novo.
+### Sala 40 (cap. 2, s15) — A Balança que Fala (na tela «A Balança dos Cestos») — faixa 3 (Fogo + Peso; `tools/verify_c2_cestos.mjs`; `rooms/c2cestos.ts` e `pesoMovel.ts` (o estribo); DESIGN.md §166; refeita em 06/12)
+> **L2/L3 (§159):** só sim ou não. Errado: nada pende, nada acende, nenhuma legenda; um instante parado e a recusa da Casa (o escuro; a sala inteira volta:
+> as cordas refeitas, tudo pendurado de novo onde a roda deixa, a balança travada, o dado na mão). O segredo da borda (a laje, o nicho, a gema) não volta.
+
+**As cordas cruzadas.** Uma balança grande, travada: no prato da esquerda (rótulo **CRIME**) o CRIME, um cesto fechado com a frase talhada na frente; o
+da direita (**PENA**) vazio. Por cima dela, **seis arcos de ferro aninhados**: cada arco é o caminho de UMA corda, que passa por duas roldanas e desce por
+duas **bocas** de ferro, uma em cima de cada prato (a corda de dentro desce pelas bocas do meio; a de fora, pelas das pontas). Em cada ponta pende uma
+coisa: um **cesto fechado** com o nome (UM a CINCO, iguais por fora) ou uma **pedra** com o rótulo (GRANDE pesa 2, PEQUENO 1).
+- **A regra da roda** (a da s3, da s8 e do segredo desta sala): o mais pesado desce até o nó; o mais leve sobe e fica **recolhido** dentro da boca (sem
+  corda à vista); se pesam **IGUAL**, ficam onde foram deixados, os dois **no meio**. A altura de cada coisa é informação.
+- **O Fogo** queima a corda **à vista** (entre a coisa e a boca; encostar na coisa também pega): ela cai dentro do prato de baixo. A outra ponta da corda,
+  sem contrapeso, desce até o nó e fica pendurada, agora à vista. **O que está recolhido não se queima** (nem de cima da borda: acima das bocas a corda
+  corre dentro do ferro): o leve só cai depois do par dele, e o par cai no **outro** prato.
+- **O julgamento:** o dado de Peso parado num prato (com tudo parado) manda a Casa pesar; o dado pesa 2. Certo: a balança destrava e fica no meio, o
+  IGUAL acende, a frase da porta acende, a porta abre.
+- **As cordas** (da de dentro para a de fora; o que pende em cima do CRIME | em cima da PENA; a altura):
+  1ª GRANDE | GRANDE (os dois no meio) · 2ª **DOIS** embaixo | GRANDE recolhida · 3ª PEQUENO recolhido | GRANDE embaixo · 4ª **UM** recolhido | **QUATRO**
+  embaixo · 5ª GRANDE | **CINCO** (os dois no meio) · 6ª **TRÊS** | GRANDE (os dois no meio).
+  Vistas de frente: em cima do CRIME, da esquerda para a direita, TRÊS (meio), GRANDE (meio), UM (recolhido), PEQUENO (recolhido), DOIS (embaixo),
+  GRANDE (meio); em cima da PENA, GRANDE (meio), GRANDE (recolhida), GRANDE (embaixo), QUATRO (embaixo), CINCO (meio), GRANDE (meio).
+- **O que se lê:** na laje do CRIME, «**CRIME IGUAL DOIS E DOIS CONFIRMADO**»; na moldura da parede da esquerda, «**QUATRO IGUAL PEQUENO E UM
+  CONFIRMADO**», «**DOIS E UM IGUAL QUATRO GRANDE CONFIRMADO**» e «**TRÊS E DOIS IGUAL QUATRO GRANDE CONFIRMADO**»; na porta, «**PENA IGUAL CRIME
+  CONFIRMADO**» (só o estado final: nada de quantos nem de como).
 
 **Solução:**
-1. Com o giz, esfregar a tábua lisa da moldura: «UM E TRÊS IGUAL DOIS».
-2. Com o Fogo, queimar a corda do cesto **TRÊS** e a do cesto **QUATRO** (caem no prato da PENA).
-3. Trocar para o Peso e pôr o dado no prato da **PENA**: 0 + 1 + 2 = 3 = o CRIME. O travessão assenta, a porta abre.
-- A ordem dos passos 1 e 2 é livre; o dado é o último (ele manda pesar).
+1. **Ler as rodas:** a 6ª corda (TRÊS | GRANDE) está nivelada: **TRÊS = 2**; a 5ª (GRANDE | CINCO) também: **CINCO = 2** (o CINCO não está em frase
+   nenhuma: só a roda diz). A 1ª (GRANDE | GRANDE) é o exemplo do IGUAL no meio.
+2. **Deduzir:** «TRÊS E DOIS» e «DOIS E UM» pesam os dois QUATRO GRANDE (8; o número antes da coisa é quantidade, a lição da s14): **UM = TRÊS = 2**;
+   então **QUATRO = 3** (um PEQUENO e o UM), **DOIS = 6** e o **CRIME = 12**. As outras rodas conferem: o DOIS (6) embaixo da sua GRANDE, o QUATRO (3)
+   embaixo do UM (2), a GRANDE embaixo do PEQUENO.
+3. **Pensar a montagem:** o CRIME já pesa 12. Tudo o que vai para a PENA sem pagar nada no CRIME: a GRANDE da 1ª (cortando só a ponta da PENA), a
+   GRANDE da 3ª (embaixo), o QUATRO (4ª), o CINCO (5ª, só a ponta da PENA) e a GRANDE da 6ª (só a ponta da PENA): 2 + 2 + 3 + 2 + 2 = 11, e o dado na PENA,
+   13: um a mais. O único 1 da sala é o **PEQUENO da 3ª**, recolhido em cima do CRIME: ele só desce depois que a GRANDE da 3ª cai na PENA (que já se
+   queria). A GRANDE da 2ª, recolhida em cima da PENA, custaria o DOIS (6) no CRIME: a 2ª corda fica como está; o UM fica pendurado.
+4. **Com o Fogo:** queimar a corda da GRANDE da 1ª do lado da **PENA**; a da **GRANDE da 3ª** (cai na PENA; o PEQUENO desce até o nó) e depois a do
+   **PEQUENO** (cai no CRIME); a do **QUATRO** (cai na PENA; o UM desce e fica); a do **CINCO** (cai na PENA; a GRANDE dele desce e fica); a da **GRANDE da
+   6ª** do lado da PENA (o TRÊS desce e fica). A ordem é livre, menos o PEQUENO, que só se alcança depois da GRANDE dele.
+5. **O dado de Peso no prato da PENA:** CRIME 12 + 1 = 13; PENA 2 + 2 + 3 + 2 + 2 + 2 (o dado) = 13. A balança assenta, a porta abre.
 
-- **A dedução (o verificador prova que é a única de 12, para qualquer peso de 0, vazio, a 9, e que cada frase é necessária para ter certeza):**
-  - pela lisa, **DOIS = UM + TRÊS**; então «DOIS E TRÊS IGUAL GRANDE» diz **UM + dois TRÊS = GRANDE** (2);
-  - o UM não está vazio («UM IGUAL QUATRO E PEQUENO»: ele tem pelo menos um pequeno); se o TRÊS tivesse qualquer coisa, o UM ficaria sem nada.
-    Então **o TRÊS está vazio**, UM = 2, DOIS = 2 e QUATRO = 1;
-  - o CRIME pesa **TRÊS PEQUENO** = 3 (o número ANTES da coisa é quantidade, a lição da sala 39). O QUATRO e o dado já pesam 3, **mas a porta
-    pede duas ignições**: a 2ª tem de ser um cesto que não pesa nada, o TRÊS. (Quem para no QUATRO e põe o dado vê a Casa pedir a 2ª corda.)
-- **A ideia nova desta sala** (o que a sala 37, a 38 e a 39 não pediam): juntar duas frases para saber o que nenhuma diz sozinha (pôr uma dentro da
-  outra), e o **cesto vazio**, a ignição que a porta conta mas que não pesa.
-- **As armadilhas fecham:**
-  - **o número como peso** (o cesto TRÊS pesaria 3): dá «DOIS e TRÊS» ou «UM e QUATRO», com o dado no CRIME; com os pesos de verdade a PENA sobe,
-    à vista;
-  - **«todo cesto fechado tem alguma coisa dentro»**: as frases não fecham (contradição), o que manda olhar de novo;
-  - **o número antes da coisa lido como nome** («CRIME IGUAL TRÊS PEQUENO» = o cesto TRÊS e mais um): outras respostas, que a balança desmente;
-  - **sem esfregar a lisa**: nenhuma resposta certa; quem pesa no chute com as outras três precisa de ~3,6 julgamentos;
-  - **a 2ª ignição em qualquer um** (QUATRO e UM): 1 + 2 + 2 = 5 contra 3, a PENA desce.
-- **Custo de chutar:** ao acaso, 12 combinações, ~6,5 tentativas de ~21 s (~2,3 min, cada uma com o escuro). Quem não lê nada e usa o lado que a
-  balança pende para ir pesando (supondo cestos de 0 a 3): ~5,6 julgamentos (~2 min), quase o mesmo que chutar: o erro não vira oráculo.
-  Quem lê: 1.
-- **Alcance (o motor de verdade, a trava da mira):** cada corda queima de 96% a 100% dos lugares na frente da balança, a até 3,5 m (1608
-  arremessos simulados); a mira de um cesto nunca pega o vizinho. O dado: a mira em qualquer lugar da bandeja o leva ao lugar dele, na frente.
-- **A sala:** entra-se no alto (a galeria a -6 no mundo, o corredor plano da porta da sala 39) e desce-se 3 m pela escada da parede da esquerda;
-  a porta fica num patamar 1 m acima do chão, no fundo. Do lugar de leitura (no meio, a 3,4 m da balança) se veem a balança, os cestos, os rótulos e
-  a porta; a moldura fica à esquerda, de perto. Na **borda alta** (4,4 m), que corre pelas paredes do fundo e da direita, o **Escrivão** escreve a
-  giz o título que fica em cima da porta e vai embora pelo arco da direita, sem falar.
-- **O segredo (a gema `esc`):** no canto da direita, junto da entrada, uma **laje** com um GRANDE e um PEQUENO presos (3), numa corrente que passa
-  por uma roda lá no alto e desce até um **cesto aberto** num poço, com um GRANDE dentro (2): pende, a laje fica embaixo (a regra da corrente na
-  roda, sala 28: o mais pesado desce; a Casa não pesa gente). **Pisar na laje e, de cima dela, pôr o dado de Peso no cesto** (4 contra 3): a laje
-  sobe 4,25 m com o jogador até a borda alta. Um passo para a direita e se está na borda; andar até o fundo: o **nicho** da gema, ao lado de onde o
-  Escrivão escreveu (o giz ainda solta pó), abre. Para descer: recolher o dado (a laje desce) ou pular da borda (o jogo não pune queda).
-- **Palavras:** CRIME (sala 35), PENA (sala 36), IGUAL, E (salas 29 e 32), GRANDE, PEQUENO e os números, ACENDER, CONFIRMADO.
-- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): a entrada (o Escrivão escrevendo e indo), a moldura e a
-  lisa esfregada pelo pincel do motor; a solução com arremessos de Fogo de verdade e o dado posicionado na PENA; a porta e a saída (o fim da
-  demonstração). Os erros: DOIS e TRÊS com o dado no CRIME (a PENA sobe), QUATRO e UM com o dado na PENA (desce); uma corda só (o soquete
-  pisca); a 3ª corda não pega. O segredo: a laje sobe, a borda, o nicho, a gema. `verify_colisao --sala 40` (também `--resolvidas`): zero buracos.
+- **Por que é a única (o verificador prova entre 3456 tentativas, para todo peso inteiro ≥ 0, sem teto):** as quatro frases e as três cordas niveladas dão
+  as seis igualdades que fixam os pesos; sem as alturas não há resposta garantida (o UM e o CINCO ficam livres); sem qualquer frase, também não. Com os
+  pesos, só uma montagem assenta: as cordas iguais pedem uma ponta só (nada e as duas pesariam o mesmo), e o leve recolhido não cai sozinho.
+- **As ideias que caem:** «só as frases dizem o peso» (a roda diz: o CINCO e o TRÊS não se leem em parede nenhuma); «queimar a corda põe aquele cesto no
+  prato» (o recolhido não se queima, e pôr o leve num prato põe o par no outro); «as pedras são só contrapeso» (pesam e caem como qualquer coisa).
+- **As armadilhas fecham:** a roda ao contrário (o de cima seria o pesado): contradição; o número como peso (UM pesa 1...): as próprias alturas o
+  desmentem; «QUATRO GRANDE» lido como «o QUATRO e uma GRANDE»: contradição; «DOIS E DOIS» lido como 4: a conta dá outras montagens, nenhuma é a
+  resposta; o dado que não pesaria: nada assenta; quem acha que o leve cai sozinho: 10 montagens, 9 pedem cortar uma corda recolhida; só os cestos (sem
+  as pedras): nada assenta.
+- **Custo de não pensar:** 3456 tentativas (1 em 3456); ao acaso ~24 h (~50 s cada: a montagem inteira refeita a cada recusa); o melhor testador
+  possível (vê as alturas e as pedras, não lê) acha a certa por volta da 2211ª (~31 h), contra ~20 min de pensar. Quem pensa pela metade: não leu «TRÊS E
+  DOIS IGUAL QUATRO GRANDE», ~138 tentativas (~1 h 55 min, o elo mais fraco); ignora as alturas, ~1863; usa a ordem mas não o nível (IGUAL), ~857.
+- **Alcance:** a corda de quem está embaixo se queima de até ~2,7 m da fileira; a de quem está no meio, de pé rente ao prato; a mira de Fogo clareia só a
+  corda à vista apontada e leva o arremesso até ela (a ajuda de execução). O dado de Peso se posiciona nos dois pratos (o lugar dele é na frente, no
+  meio). Testado com arremessos de verdade no PC (1280 × 720) e no celular emulado (844 × 390, os botões ARREMESSAR e POSICIONAR com toque).
+- **A sala** (a planta, a caixa, a galeria, a escada, a borda alta, o arco, o Escrivão e o título, o segredo não mudaram): entra-se no alto (a galeria a
+  -6 no mundo) e desce-se 3 m pela escada da parede da esquerda; a porta fica num patamar 1 m acima do chão, no fundo. Da galeria se veem os seis arcos e
+  as três alturas; a moldura fica à esquerda, de perto. Na borda alta, o Escrivão escreve o título em cima da porta e vai embora pelo arco da direita.
+  Os pratos agora pendem de um **estribo** (as correntes retas nos cantos; `pesoMovel.ts`, opção só desta sala): o meio do prato fica livre para o que cai.
+- **O segredo (a gema `esc`), como era:** no canto da direita, junto da entrada, uma **laje** com um GRANDE e um PEQUENO presos (3), numa corrente que passa
+  por uma roda lá no alto e desce até um **cesto aberto** num poço, com um GRANDE dentro (2): pende, a laje fica embaixo (é a mesma regra da roda da
+  máquina, à vista na entrada). **Pisar na laje e, de cima dela, pôr o dado de Peso no cesto** (4 contra 3): a laje sobe 4,25 m com o jogador até a borda
+  alta. Andar até o fundo: o **nicho** da gema, ao lado de onde o Escrivão escreveu, abre. Para descer: recolher o dado (a laje desce) ou pular da borda.
+- **Palavras:** CRIME, PENA, IGUAL, E, UM a QUATRO, GRANDE, PEQUENO, CONFIRMADO (todas já ensinadas; o CINCO é rótulo, não se exige).
+- **A versão antiga** (30/11: quatro cestos em cima da PENA, «ACENDER DOIS», uma lisa, o cesto vazio; TRÊS e QUATRO com o dado na PENA) saiu: eram 12
+  tentativas (1 em 12; DIFICULDADE.md §11).
 
 ### Sala 41 (cap. 2, s16) — O Fio Pesado — NÍVEL 9 (Fogo + Peso + giz; `tools/verify_c2_fio_pesado.mjs`; `rooms/c2fiopesado.ts`, `pesoGangorra.ts`; DESIGN.md §143)
 > **L2/L3 (§159):** a cópia fica vazia até a Casa aceitar (não mostra nem pisca), o soquete que falta não pisca pedindo a 2ª ignição; errou, a recusa repõe braseiros e calhas e apaga o giz riscado no chão (o passo 1 se refaz).
