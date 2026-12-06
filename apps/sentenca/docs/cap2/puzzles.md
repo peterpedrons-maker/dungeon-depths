@@ -853,6 +853,13 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a folha **p27** (3.5).
 
 ### s18 · A Balança Grande · nível 10 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo) · o altar do Eco
+> **3ª rodada (PROPOSTA do enigmista, 06/12, pela régua nova; aguarda o Pedro): `docs/DIFICULDADE.md` §10**, prova lógica em
+> `tools/verify_c2_balanca_grande.mjs` (rascunho, OK). A régua nova (`DESIGN.md` §158) dá às duas fichas abaixo a faixa P (a parede é o enunciado,
+> 20 combinações, ~3 min pesando às cegas). A nova: o CRIME liso diz, esfregado, «CRIME IGUAL TRÊS GRANDE **BOATO**» (entra na lei); cinco cestos
+> com três amarrações (no braço do prato da PENA, no braço do prato do CRIME, em V: a perna queimada decide o prato); a porta sem «quantos»; o
+> julgamento no escuro **[DECIDIR]**. Solução: esfregar a lisa; queimar o CINCO (sai do CRIME), as pernas que mandam DOIS e TRÊS para a PENA e
+> QUATRO para o CRIME, sem tocar no UM; o dado no CRIME (15 = 15). Na auditoria (§9 de lá), a s17 é refeita como o ensaio das amarrações.
+>
 > **2ª rodada (enigmista, 30/11; DESIGN.md §142.2).** A ficha de baixo era a s17 maior (o mesmo raciocínio com mais frases) e quebrava com o cesto
 > vazio. **A ideia nova: um cesto pende sobre o prato do CRIME**; o que cai lá conta contra, e a resposta é uma diferença (um cesto em cada prato),
 > não uma soma. **A ficha nova** (provada no `verify_c2_cestos`):

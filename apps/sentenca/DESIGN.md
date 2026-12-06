@@ -19,7 +19,7 @@ substituir uma antiga.
 | o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101, §150 (o acabamento) | §5 (o plano inicial) |
 | a língua e o ensino das palavras | `LINGUA.md`; §24, §84 | |
 | as frases acendíveis | §53 a §59 | |
-| puzzles: régua, dedução, o enigmista | §17, §18, §94 | |
+| puzzles: régua, dedução, o enigmista | **a régua nova: §158 e `docs/DIFICULDADE.md`** (a ideia, a obviedade, a interação, a informação, a força bruta medida, o tempo de pensar; a auditoria do cap. 2); §18, §94 | a régua do §17 como medida (os números 1 a 10 ficam como apelido) |
 | o escuro da Casa e a cal | §49 | |
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73 | |
@@ -322,6 +322,10 @@ Uma sala de braseiros é uma **descrição** (`FireSpec`): tamanho, tema, brasei
   (Substituído pelo §84: o Peso chega no fim do capítulo 1 e o giz, com o Escrivão de perto, no MEIO do capítulo 2.)
 
 ## 17. Régua de dificuldade (corrigida) e curva do capítulo 1
+> **Substituída como medida pela régua nova (§158, `docs/DIFICULDADE.md`, 06/12):** esta tabela media passos de dedução e camadas, mas não a
+> obviedade nem a ideia que o jogador precisa ter. Os números de 1 a 10 continuam como apelido (a tradução para as faixas está no
+> `docs/DIFICULDADE.md` §3).
+
 Aprendido com o feedback: o que eu chamava de "4 de 10" era **nível 1 ou 2**. Em um jogo de puzzle, qualquer pessoa resolve um nível 1.
 Se for fácil demais por muito tempo o jogador perde a vontade; se for difícil cedo ele não entende o jogo. A régua:
 | Nível | O que é |
@@ -6479,3 +6483,40 @@ Só texto; nenhuma frase em glifo, peso, posição, arte ou som mudou. O detalhe
   parando antes do quinto, como as frases dela. **[cenógrafo]** fica velha, sem risco fresco (o fresco é o do Escrivão na Galeria, força 1). Registrado
   em `HISTORIA.md` F2.
 - **Testes:** `tsc`; `verify_i18n`; `npm run verificar`.
+
+## 158. A régua nova de dificuldade e a auditoria do capítulo 2 (pedido do Pedro, 06/12; enigmista)
+
+**O pedido.** O Pedro, jogando o capítulo 2: os puzzles estão fáceis e óbvios, sempre o mesmo tipo de coisa; «mesmo eu vendo a solução, me parece
+fácil porque é muito óbvio»; «o jogador tem que chegar a pensar o que ele tem que fazer, e ter dificuldade mesmo, real» (o modelo: The Witness).
+O diagnóstico aprovado: a parede diz o que fazer (lida a parede, sobra uma conta); tudo na sala é parte da resposta; as mecânicas se somam mas não
+se misturam; a sala ajuda demais (o lado da balança, o soquete que pisca) e o espaço é pequeno; e a régua do §17 não media nada disso.
+
+**O documento: `docs/DIFICULDADE.md`.** Só documento e análise: **nenhuma sala, verificador do jogo ou código mudou**; o Pedro aprova a lista antes.
+- **A régua (seções 2 e 3).** Cinco notas de 0 a 3 e um tempo: **I, a ideia** (que hipótese das salas anteriores cai; sem ideia nova é sala de
+  prática, e prática só no começo do capítulo); **O, a obviedade** (o teste do papel, toda peça usada como parece pedir, a regra escrita, «qual
+  combinação?»); **M, a interação** (uma mecânica muda o efeito da outra; o dado em dois lugares; o estado de uma sala lido de outra); **Inf, a
+  informação** (uma parede, a sala, atrás de um estado ou de um ponto de vista, entre salas); **F, a força bruta medida** (N, o custo de cada
+  tentativa, o testador esperto que usa toda ajuda da sala, contra o tempo de pensar); **T, o tempo de pensar** de um jogador bom que não conhece a
+  solução. A soma dá a faixa (P, 1, 2, 3, 4), com mínimos (faixa 3 pede I ≥ 2 e O ≥ 2; faixa 4 pede também F = 3: o testador ideal não ganha de quem pensa e
+  o acaso custa o dobro); T alto com nota baixa é sala **trabalhosa, não difícil** (o «óbvio» do Pedro: a conta é longa, mas não há o que entender). O que já era lei continua (solução
+  única provada, dedução e não sorte, justo, a língua ensinada, o escuro, o tempo com âncora). «O erro mostra o porquê» continua, mas o porquê é
+  da ideia, não uma medida.
+- **A curva (seção 4).** O cap. 1 ensina e fica; no cap. 2, s1 a s3 podem ser prática, do meio em diante (s10) toda sala com ideia nova, s16 e s17
+  na faixa 3, a s18 na faixa 4; dos caps. 3 a 6, nada de prática depois da 3ª sala.
+- **Como a ideia nasce sem texto (seção 6):** The Witness, Baba Is You, Talos, Outer Wilds e Toki Tori 2 traduzidos para a língua: a frase que só
+  faz sentido depois de um estado, a frase que contradiz o que se vê, a regra que se aprende pela recusa, a frase como objeto, a frase que é boato
+  do próprio mundo, a porta que diz o estado final e não a receita. E o banco de ideias com Fogo, Peso e giz e o que o Eco multiplica (seção 7).
+- **A auditoria (seção 9).** Ficam: s1, s2 (prática), s3, s6, s8, s9 (passagem), s13, s16, C7 e C8. **Refazer, por prioridade: a s18** (a ficha
+  nova, abaixo), **a s17** (como o ensaio das amarrações da s18: o cesto no braço do prato já pesa e queimá-lo tira; o cesto em V cai do outro
+  lado) e **a s10** (as frases que pesam: tábuas de boato num prato; queimar uma tira a frase da lei e o peso do prato na mesma ação). **Subir: a
+  s15** (cinco cestos, uma confirmada no fundo de um cesto, o soquete sem piscar); **subir um pouco: s7, s14, s5 e (opcional) s12**. No fim do cap. 1,
+  só a Memória da Casa fica abaixo da curva nova (prioridade baixa).
+- **A s18 nova (seção 10), faixa 4.** O CRIME liso diz, esfregado, «CRIME IGUAL TRÊS GRANDE **BOATO**» (o peso do crime é um boato e entra na lei);
+  cinco cestos fechados com três amarrações (no braço do prato da PENA, no braço do prato do CRIME, em V); a porta sem «quantos»; os boatos nos
+  próprios cestos, as confirmadas nas quatro colunas, a lei em cima do altar. **Solução:** esfregar a lisa; deduzir UM 5, DOIS 5, TRÊS 5, QUATRO 4,
+  CINCO 1, o CRIME 9; queimar o CINCO (sai do CRIME), as pernas que mandam DOIS e TRÊS para a PENA e QUATRO para o CRIME, sem tocar no UM; o dado no
+  prato do CRIME (15 = 15). Uma resposta só entre 216; toda frase necessária; as armadilhas fecham (`node tools/verify_c2_balanca_grande.mjs`, o
+  rascunho, OK). **[DECIDIR]** o julgamento no escuro (o lado não aparece; no escuro, a cal marca os braços): com o lado à vista, quem não lê sai em
+  ~14 julgamentos (~7 min); no escuro, ~29 min mesmo para o testador ideal e ~56 ao acaso. Muda a decisão 3 de 29/11 só na s18 (ou da s15 em diante).
+- **Para depois da aprovação:** cada sala refeita passa pela ficha de régua (seção 8) e pelo verificador com as medidas da seção 5; a s18 entra no
+  `PUZZLES.md` quando existir (a solução está pronta no `docs/DIFICULDADE.md` §10.3).
