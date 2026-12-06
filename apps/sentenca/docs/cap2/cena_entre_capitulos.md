@@ -299,6 +299,10 @@ O que é preciso construir:
 | **5→6** | as poças-espelho inclinam: o reflexo dele escorrega e volta | | uma fenda | CINCO · A Ordem + linha 5 / UM ZERO · O Silêncio. **Variação possível:** depois do "Já está escrito" (cap. 5, s4), o cartão de abertura já mostra a linha 6 escrita, ainda sem ler **[DECIDIR 10]** | **aparece** (depois da nota): espera no alto da descida e deixa ele chegar perto; o dado a olha fixo e fica quieto (E4) | | |
 | **6→7** | nada pende: só o som | | não há escada: é a queda, até chegar "por cima, sob a luz" (F7) | UM ZERO · O Silêncio + linha 6 / UM UM · O Veredito | não aparece: ela está na mureta na s1 do cap. 7, e a passagem não rouba o espelho | o dado volta igual do último altar: nenhuma face nova | |
 
+**A 2→3 no jogo, por enquanto (06/12, `DESIGN.md` §161):** só a metade de fecho, na porta da Balança Grande: o olhar volta para a balança, a Casa
+pende e os pratos oscilam e voltam ao IGUAL, o dado vira para a face do Eco, o cartão «DOIS · A Medida» com a linha 2 e, por cima dele, a tela de fim
+(como a 1→2 fazia sem o capítulo 2: item 9 do §8). A descida, o som do 1º eco e o cartão «TRÊS · As Testemunhas» esperam a planta do capítulo 3.
+
 O que vale para todas: o cartão de abertura nunca mostra a linha do capítulo novo (a não ser a variação do 5→6, que é justamente o "Já está
 escrito"); o Escrivão só entra onde a E3 deixa; a inclinação nunca passa de alguns graus nem vira uma volta inteira; nunca aparece o mapa.
 

@@ -10,7 +10,10 @@
 //       de 3 h; e o que sobra para quem pensa pela metade;
 //   (5) o que cada erro ensina (L2) e o que volta (L3), conferido no código da sala: só a recusa, nada de lado da balança;
 //   (6) a geometria: os V caem no prato certo, nada pende em cima de prato, a coisa do braço cai fora, as cordas não cruzam as vigas, o vão da
-//       grade da s17 acaba no vão do salão, e a sala está na planta.
+//       grade da s17 acaba no vão do salão, a BOCA de arte (cenógrafo) contém o vão e não abre sobre o patamar, e a sala está na planta;
+//   (7) o fim do capítulo (DESIGN.md §161): o altar do Eco só racha depois que a Casa aceita, a porta só abre pela placa depois do Eco, a linha 2 é
+//       a do cartão do capítulo 2 e fica escondida até a pedra abrir, a face 1 é o DE NOVO (ensinado no próprio altar), o altar não dá dica, o salvo
+//       guarda o meio (a pedra rachada à espera, ou o Eco ganho), e a passagem de fecho «DOIS · A Medida» sai da porta; a geometria do altar e da placa.
 // Uso: node tools/verify_c2_balanca_grande.mjs (termina com OK ou FALHOU)
 import { readFileSync } from 'node:fs';
 
@@ -512,6 +515,81 @@ console.log('  (6) a geometria:');
     check(Math.abs(ent18 - door17 - 3.2) < 0.01, `a porta da s17 (x ${door17} do plano) e a entrada do salão (x ${ent18.toFixed(1)}): o corredor da porta (3,2 m) chega reto nela, a -12`);
   }
   check(!/fundo = new THREE\.Mesh/.test(s17), 'o pano `fundo` atrás da grade da s17 saiu');
+  // a BOCA do vão do lado de cá (constante de arte do cenógrafo, maior que SALA.vao): contém o vão da grade, fica acima do patamar (a parede de
+  // baixo dele continua cheia) e abre sobre o vazio, longe da guarda do patamar (ninguém chega nela; o dado não passa de Z1, `clampDie`)
+  const bm = src.match(/const BOCA = \{ x0: VA\.x - VA\.w \/ 2, x1: (-?[\d.]+), y0: PAT \+ ([\d.]+), y1: VA\.y \+ VA\.h \};/);
+  const VA = SALA.vao;
+  const S = SALA.sala;
+  if (!bm) check(false, 'a BOCA do vão (c2balancagrande.ts) no formato conhecido');
+  else {
+    const BO = { x0: VA.x - VA.w / 2, x1: +bm[1], y0: S.PAT + +bm[2], y1: VA.y + VA.h };
+    check(BO.x0 <= VA.x - VA.w / 2 + 1e-9 && BO.x1 >= VA.x + VA.w / 2 && BO.y0 <= VA.y && BO.y1 >= VA.y + VA.h - 1e-9, `a BOCA (x ${BO.x0.toFixed(2)} a ${BO.x1}, y ${BO.y0.toFixed(2)} a ${BO.y1.toFixed(2)}) contém o vão da grade (x ${(VA.x - VA.w / 2).toFixed(2)} a ${(VA.x + VA.w / 2).toFixed(2)}, y ${VA.y} a ${(VA.y + VA.h).toFixed(2)})`);
+    check(BO.y0 >= S.PAT && BO.x1 < S.PX0 - 0.5 && /views: \[\{ room: 'O Ensaio', box: \[BOCA\.x0, BOCA\.y0/.test(src), `a BOCA fica acima do patamar (${BO.y0.toFixed(2)} ≥ ${S.PAT}) e a ${(S.PX0 - BO.x1).toFixed(1)} m da guarda dele, sobre o vazio (o jogador não chega; a vista da s17 usa a caixa da BOCA)`);
+  }
+}
+
+// (7) o fim do capítulo: o altar do Eco, a linha 2, a placa e a passagem 2→3 (DESIGN.md §161)
+console.log('  (7) o fim do capítulo (o altar do Eco, a linha 2, a placa, a passagem):');
+{
+  const rd = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const alt = rd('../src/scene/rooms/c2altareco.ts');
+  const code = (t) => t.replace(/\/\/.*$/gm, '');
+  const ac = code(alt);
+  const sc = code(src);
+  // o altar
+  check(/ctx\.altar\(\{[\s\S]*?flag: 'eco',[\s\S]*?face: 1,/.test(ac) && /p === 'glow'[\s\S]*?ctx\.seen\('denovo'\)/.test(ac), 'o altar dá a face 1 (o marco `eco`, a cena do motor `ctx.altar`) e, no brilho, o DE NOVO entra no diário (o glifo da face)');
+  const fg = rd('../src/story/faceglyph.ts');
+  const lex = JSON.parse(rd('../src/story/lexicon.json'));
+  const LX = Array.isArray(lex) ? lex : Object.values(lex);
+  check(/1: 'denovo'/.test(fg) && LX.find((w) => w.id === 'denovo')?.cap === 2, 'a face 1 mostra o DE NOVO (faceglyph.ts) e o léxico o põe no capítulo 2 (o achado é o altar: o glifo do nicho acende junto com a face nova)');
+  const ch = rd('../src/story/chapters.ts');
+  const l2 = ch.match(/\{ n: 2,[^}]*line: \[([^\]]*)\]/)?.[1].replace(/['\s]/g, '').split(',');
+  const la = alt.match(/export const LINHA2 = \[([^\]]*)\]/)?.[1].replace(/['\s]/g, '').split(',');
+  check(!!l2 && !!la && l2.join(' ') === la.join(' ') && la.join(' ') === 'pena igual crime boato', `a linha 2 do altar é a do cartão do capítulo 2 («${(la ?? []).join(' ').toUpperCase()}»)`);
+  check(/words: LINHA2,[^)]*hidden: true[^)]*chalk: true/.test(ac) && (ac.match(/showLine\(true\)/g) ?? []).length === 2 && /const toDone = \(\) => \{[\s\S]*?showLine\(true\)/.test(ac), 'a linha 2 é a giz e fica escondida até a pedra descer (ou o Eco já ganho): nunca se mistura com as frases do puzzle');
+  check(/makeInscription\(dnG, \{ words: \['denovo'\][^)]*hidden: true/.test(ac), 'o DE NOVO do nicho fica escondido atrás da pedra (a leitura não o pega através dela)');
+  // o DE NOVO se vê DE PÉ: deitado no chão do nicho, entre a frente e o ponto em que o raio do olho (1,6 m), passando rente à borda de cima da boca,
+  // bate no chão; quem está a 0,6 e a 1,3 m da frente (onde se age) vê o glifo inteiro
+  {
+    const num = (re) => +(alt.match(re)?.[1] ?? NaN);
+    const OW = num(/const OW = ([\d.]+);/);
+    const OY0 = num(/const OY0 = ([\d.]+);/);
+    const dn = num(/const DNX = X0 \+ ([\d.]+);/);
+    const sz = num(/words: \['denovo'\][^}]*size: ([\d.]+)/);
+    const D = SALA.altar.d;
+    const OY1 = OY0 + OW;
+    const half = (sz * (96 + 2 * 14)) / 96 / 2; // (o painel do glifo: a célula de 96 px e a margem de 14, glyphcell.ts)
+    const vis = (L) => D - (L * (OY1 - OY0)) / (1.6 - OY1); // (o ponto mais fundo do chão que se vê, da parede; L = do olho à frente)
+    const ok = [0.6, 1.3].every((L) => dn - half >= vis(L) - 1e-9) && dn + half <= D - 0.02;
+    check(ok, `o DE NOVO no chão do nicho se vê de pé (de 0,6 m da frente, o chão aparece a partir de ${vis(0.6).toFixed(2)} m da parede; de 1,3 m, de ${vis(1.3).toFixed(2)}; o glifo vai de ${(dn - half).toFixed(2)} a ${(dn + half).toFixed(2)})`);
+  }
+  check(/if \(st === 'sealed' && solved\)/.test(ac) && /altar\.update\(dt, solved\)/.test(sc), 'a pedra só racha depois que a Casa aceitou a balança (nada no altar fala da balança antes)');
+  check(!/caption\(/.test(ac) && !/pede|pisca/.test(ac), 'o altar não tem legenda nem pisca o que falta (com o dado fora da mão, E/AGIR o recolhe, como em todo lugar)');
+  // a porta e a placa
+  const certo = sc.slice(sc.indexOf("} else if (fase === 'pesa') {"), sc.indexOf("} else if (fase === 'erro') {"));
+  check(!/door|sfx\('door'\)|doorK|plateOpen/.test(certo) && /doorK \+= \(\(plateOpen \? 1 : 0\) - doorK\)/.test(sc), 'a Casa aceitar a balança NÃO abre a porta (a frase dela acende, só): a porta segue `plateOpen`');
+  check(/if \(!plateOpen && solved && altar\.done\(\)\) \{\s*plateOpen = true;/.test(sc) && /d\.face === 2 && onPlate\(\)/.test(sc) && /solved && altar\.done\(\) && altar\.placa\(\)/.test(sc), 'a porta abre com o dado de Peso parado na placa, e só com o Eco já ganho; a placa sobe do chão quando o dado diz «PLACA» (antes, escondida: não é peça do puzzle)');
+  check(/exitReached: \(\) => solved && plateOpen && entrou/.test(sc) && /fecho: \{/.test(sc), 'a saída do capítulo pede a balança aceita e a porta aberta pela placa; a sala declara o `fecho` (o olhar e a balança que pende)');
+  check(/altar\.begin\(true\)/.test(sc.slice(sc.indexOf('skip() {'))) && /if \(ctx\.flag\('eco'\)\) \{\s*toDone\(\);/.test(ac) && /else if \(solved\) toCracked\(\)/.test(ac), 'o salvo guarda o meio: balança aceita sem o Eco = a pedra rachada à espera; com o Eco = o nicho aberto, a placa em cima, a porta aberta');
+  // a passagem
+  const fr = code(rd('../src/scene/engine/frame.ts'));
+  const ps = code(rd('../src/scene/engine/passage.ts'));
+  check(/if \(fim2\) startPassage\('fim', 2\)/.test(fr) && /onChapterCard\?\.\(\{ n, kind: 'close' \}\)/.test(ps) && /fecho\?\.pende\?\.\(\)/.test(ps), 'pela porta, a passagem de fecho: a Casa pende, a balança oscila e volta ao IGUAL, o cartão «DOIS · A Medida» com a linha 2, e a tela de fim (nenhuma sala do capítulo 3)');
+  // a geometria do altar e da placa
+  const AL = SALA.altar;
+  const S = SALA.sala;
+  const PL = SALA.pilar;
+  const XF = S.X0 + AL.d + 0.12; // (a capa)
+  const pads = SALA.pilares.map(([x, z]) => [x - PL.w / 2 - 0.2, z - PL.w / 2 - 0.2, x + PL.w / 2 + 0.2, z + PL.w / 2 + 0.2]);
+  const rot = Object.values(SALA.rotulos).filter(Array.isArray).map(([x, z]) => [x - 0.29, z - 0.19, x + 0.29, z + 0.19]);
+  const livre = (x, z, r) => ![...pads, ...rot].some(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r);
+  const IX = S.X0 + AL.d + 0.3;
+  check(livre(IX + 0.5, AL.z, 0.35) && Math.min(...pads.map(([a]) => a)) - XF > 2, `diante da pedra há onde ficar (o ponto de agir a ${(IX - S.X0).toFixed(2)} m da parede; o pilar mais perto a ${(Math.min(...pads.map(([a]) => a)) - XF).toFixed(1)} m da capa)`);
+  const PZ = S.Z0 + 1.9;
+  const plate = [-0.7, PZ - 0.7, 0.7, PZ + 0.7];
+  const BA = SALA.balanca;
+  const pans = [[BA.x - BA.braco, BA.z], [BA.x + BA.braco, BA.z + BA.pena.braco], [BA.x + BA.braco, BA.z - BA.pena.braco]];
+  check(livre(0, PZ, 0.9) && plate[1] > S.Z0 + 0.5 && pans.every(([x, z]) => Math.abs(z - PZ) > BA.pan.d / 2 + 1.5), `a placa (1,4 m, a ${(PZ - S.Z0).toFixed(1)} m da porta, no meio) não encosta em pilar, rótulo nem prato`);
 }
 
 console.log(fail ? '\nFALHOU' : '\nOK');

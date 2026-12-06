@@ -549,6 +549,14 @@ s10 `figura: crime` + `frase: voce, acender, casa, conf`; s11 `figura: pena` + `
 
 ## 5. A linha 2 no altar do Eco (s18)
 
+> **No jogo (06/12, enigmista; `DESIGN.md` §161; `rooms/c2altareco.ts`).** Ficou como está aqui, com o §149 (o caderno) por cima: a linha 2 a giz
+> no tampo quando a pedra desce; «EU DENTRO» · «VOCÊ ESPERAR» na pedra aberta; «Que crime?» / «What crime?» / «¿Qué crimen?» ao ler a linha, uma
+> vez, sem travar (se o jogador puser o dado antes, não vem); na volta, «DE NOVO» (alegre) · «DE NOVO» · **«VOCÊ ABRIR LIVRO»** (o §149: o caderno
+> abre nas faces) e, ao guardar, **«PLACA»** (o 3º balão do enigmista, §3.6 item 4: a placa da porta sobe do chão). O 2º «DE NOVO» ainda sai igual
+> ao 1º (o balão menor pede motor). O DE NOVO talhado ficou no **chão** do nicho, na metade da frente (na parede de trás, a borda de cima da boca o
+> tapava para quem está de pé). **Provisório, para o narrador:** o pensamento do caderno na face nova, «Agora são três.» / «Now there are three.» /
+> «Ahora son tres.» (`book3d.ts`, `FACE_THOUGHT[1]`; o §149 já o previa), e se há uma 2ª linha, como a do Peso («O símbolo que acendeu na parede.»).
+
 **Igual ao altar do Tribunal** (`tribunal.ts`, `DESIGN.md` §77, §111), de propósito: o jogador reconhece o ritual. A ordem certa racha a
 pedra; ele empurra; a pedra desce; por dentro, a giz, no tampo do altar:
 

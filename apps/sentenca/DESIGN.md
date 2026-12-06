@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -6754,3 +6754,97 @@ comparação): s18 335 chamadas e 68 mil triângulos contra 295 e 55 mil antes, 
 - Da varanda do Mirante a máquina se lê pelas chamas mais do que pela forma (o motor dá as luzes de verdade às chamas de perto): se o Pedro quiser
   mais, uma prioridade de luz para a sala vista (motor), não mais luz na sala.
 - O altar do Eco (etapa seguinte): o lugar está livre embaixo da lei e da escada de serviço, já com luz.
+
+## 161. O altar do Eco, a linha 2 e o fecho do capítulo 2 (`?cap2=1`; enigmista, 06/12)
+
+**O pedido.** A etapa seguinte da s18 (§160): o altar do Eco (a pedra que racha, o nicho, a cena), a linha 2 «PENA IGUAL CRIME BOATO» a giz, a face
+nova do dado (o ECO, face 1, glifo DE NOVO) recebida como o Peso foi no Tribunal, e a passagem 2→3 até o cartão «DOIS · A Medida» e um fim de
+demonstração claro. Nenhuma sala do capítulo 3 (a planta vem antes). O Eco não funciona como mecânica ainda: é recebido, aparece no dado e no
+caderno e fica salvo. Nada disto é puzzle novo.
+
+**O que o jogador vê, do julgamento ao cartão.**
+1. O dado de Peso no prato do CRIME com a montagem certa: os ferrolhos correm, as vigas ficam no meio, os IGUAL acendem, a frase da porta acende. **A
+   porta não abre.** 2 s depois, a pedra do altar (parede da esquerda, embaixo da lei) **racha**: pó, um fio de luz nas frestas, a câmera vira para ela.
+2. «Empurrar a pedra»: ela recua e desce para dentro do bloco. No tampo, a giz, a **linha 2**; no chão do nicho, talhado e ainda apagado, o **DE
+   NOVO**. O dado olha para dentro: «EU DENTRO» · «VOCÊ ESPERAR» (as mesmas palavras do Tribunal: o ritual se repete). Lida a linha 2, uma vez, sem
+   travar: «**Que crime?**».
+3. O dado ficou no prato do CRIME: E/AGIR o recolhe, como em todo lugar (o rótulo «Pôr o dado» só aparece com ele na mão; nenhuma legenda). «Pôr o
+   dado»: a cena do motor (`ctx.altar`, a mesma do Peso, 11 s, sem pular): o dado entra devagar, a pedra fecha, a luz acende lá dentro (o marco
+   `eco`; o DE NOVO vai para o diário), a pedra abre com o DE NOVO do fundo aceso e o dado sai com a face nova virada para o jogador e volta à mão
+   na face 1 (o glifo DE NOVO acende nela, §147).
+4. O dado comemora: «DE NOVO» (alegre) · «DE NOVO» (a face nova demonstrada na própria fala) · «VOCÊ ABRIR LIVRO». O caderno pulsa; aberto, cai na
+   página das faces, o DE NOVO entra a tinta no 3º cartão e o pensamento «Agora são três.» (§149).
+5. Ao guardar o caderno (ou ~10 s sem abrir), «**PLACA**»: a placa de pressão da porta **sobe do chão** e a câmera vira para ela (o dado olha de
+   novo a cada 25 s). O dado de Peso parado nela abre a porta (os lampiões acendem).
+6. Pela porta: a **passagem de fecho**. O olhar volta para a balança (pelo arco, ela inteira), a Casa pende e os pratos oscilam e voltam ao IGUAL (o
+   molde 2→3 de `docs/cap2/cena_entre_capitulos.md` §9), o dado na mão vira para a face do Eco, o cartão **«DOIS · A Medida»** com a linha 2 a giz e,
+   por cima dele, **«Fim da demonstração»** (como o capítulo 1 fazia sem o capítulo 2). Pode-se pular segurando, como a 1→2.
+
+**As decisões (e o porquê).**
+- **A aceitação não abre a porta; a saída é a placa.** É a ficha aprovada (`docs/cap2/puzzles.md`, a 2ª rodada da s18: «em vez de abrir a porta, a
+  pedra do altar racha»; §3.6 item 4 e a decisão 8: «a placa de sempre, «PLACA»», aprovado) e o que o Tribunal faz. Se a porta abrisse no julgamento,
+  o Eco seria opcional e o capítulo poderia acabar sem ele. Fica uma rima: o fim do capítulo 2 repete o fim do 1 (DE NOVO), e a placa pede a face
+  de antes, o Peso, que o capítulo inteiro ensinou.
+- **A placa fica embaixo do chão até o «PLACA».** No salão do puzzle, com o Peso na mão, uma placa à vista seria uma peça a mais para testar (e o
+  dado nela não faria nada): um engano no meio da sala mais difícil do capítulo. Ela só aparece depois do altar, quando já não há puzzle.
+- **O DE NOVO no chão do nicho, não na parede de trás.** Na parede de trás ele não se via de pé: a borda de cima da boca (a 0,78 m) tapa o fundo
+  (a 0,85 m de profundidade) para quem tem o olho a 1,6 m e está a menos de ~3,6 m (1,07 × 0,85 / 0,25). No chão, na metade da frente, ele se vê
+  de pé; «o fundo do nicho» do `textos.md` vale nos dois sentidos. Escondido até a pedra abrir (atrás dela, a leitura o pegaria pela pedra).
+- **O «Que crime?» não espera a cena:** se o jogador puser o dado antes de o pensamento sair, ele não vem depois (cairia em cima do «DE NOVO»).
+- **DE NOVO passa ao capítulo 2 no léxico** (`tools/lexicon.mjs`; era 3): o item 16 de `textos.md` §7, aprovado pelo recomendado, «se acender no
+  altar do fim do cap. 2». O achado é o efeito: o glifo do nicho acende junto com a face nova, que mostra o mesmo glifo.
+- **O dado na face do Eco no fecho:** a 1→2 põe na mão a face do capítulo que vem (o Peso); a 2→3 põe o Eco. O Eco não faz nada ainda: arremessado,
+  é um dado leve que quica (a física da face 1 já existia), e nenhuma sala reage a ele.
+- **A força de pista sobre o Escrivão: zero** (nada dele nem dela no altar; nada entra na tabela E3). **Nenhum final empurrado:** o «DE NOVO» do dado
+  é o nome da face nova (o item 17 de `textos.md`, aprovado), dito como o «IGUAL» do Peso, sem frase nem marca.
+
+**O código.**
+- `rooms/c2altareco.ts` (novo): `makeAltarEco`, o altar no volume do bloco de antes (`SALA.altar`, 1,8 × 0,95 × 0,95 m, a capa a 1,05): a boca de 0,5 m,
+  a pedra (a mesma rachadura do Tribunal), as frestas, a luz de dentro, o pó, a linha 2 deitada no tampo (`LINHA2`, a do `chapters.ts`), o DE NOVO
+  no chão do nicho, os estados do Tribunal (sealed, cracked, pushing, open, ritual, done), as falas, o caderno (`setNewFace(1)`) e o «PLACA».
+  `begin(solved)`: com o marco `eco`, o nicho aberto e vazio, a linha e o DE NOVO aceso; sem ele e com a balança aceita, a pedra rachada à espera.
+- `rooms/c2balancagrande.ts`: o bloco do altar virou o `makeAltarEco`; a placa (a de `pressurePlate`, a mesma cara) escondida 9 cm abaixo do chão,
+  sobe em 1,2 s quando o altar disse «PLACA»; a porta segue `plateOpen` (o dado de Peso parado na placa, com o Eco ganho); `holdsDie` segura o dado
+  na placa; `exitReached` pede a placa e `entrou` (um jogo carregado no vão da porta, depois do cartão, não recomeça o fim antes de um passo para
+  dentro); `fecho` (o olhar e `pende`, que solta as vigas 2° e deixa a mola trazê-las de volta ao IGUAL); `skip()` lê o marco `eco`.
+- O motor: `Room.fecho` (`types.ts`); `startPassage('fim', n)` (`engine/passage.ts`: o olhar, o `pende`, o cartão do capítulo `n`, a face da mão);
+  `frame.ts`: a última sala com `fecho` no capítulo 2 chama `startPassage('fim', 2)`, marca `cap2` (`progress.ts`, marco novo) e conta as gemas do
+  capítulo 2 para a tela de fim. O cartão de fecho do capítulo 2 já existia (`chapters.ts`, `ChapterCard`).
+- `book/book3d.ts`: `FACE_THOUGHT[1]` = «Agora são três.» (**provisório**: o narrador revisa e decide se há uma 2ª linha).
+
+**Salvar e carregar** (o salvo guarda a sala e `solvedHere`; o resto vem dos marcos): **antes do altar** (balança aceita, sem o Eco): carrega com a
+pedra rachada, a porta fechada, a placa embaixo; **depois do altar** (com o Eco): o nicho aberto e aceso, a placa em cima e a porta aberta (o «PLACA»
+não se repete), a face 1 liberada; **depois do cartão**: o jogador no vão da porta, sem passagem nem tela de fim; um passo para dentro e sair de
+novo toca o fecho outra vez. Conferido no navegador recarregando a página nos três pontos.
+
+**A boca do vão da s17 (aviso do cenógrafo).** `BOCA` (constante de arte, 3,8 × 3,1 m) é maior que `SALA.vao` (2,2 × 2,4 m, o que o verificador
+confere). O verificador agora confere a BOCA também: contém o vão; fica acima do patamar (a parede embaixo dele continua cheia); abre sobre o vazio,
+1,6 m à esquerda da guarda do patamar (ninguém chega nela; o dado não passa de Z1, `clampDie`); a vista da s17 usa a caixa da BOCA. A colisão da s18
+(`verify_colisao`, no `--tudo`) continua sem buracos.
+
+**O verificador** (`tools/verify_c2_balanca_grande.mjs`, OK; a parte nova é a (7), e a BOCA na (6)): a face 1 pelo marco `eco` na cena do motor, o
+DE NOVO no diário no brilho, a face 1 com o glifo DE NOVO e o léxico no capítulo 2; a linha 2 do altar igual à do cartão; a linha a giz escondida
+até a pedra descer; o DE NOVO escondido atrás da pedra; a pedra só racha com a balança aceita; nenhuma legenda nem pisca no altar; a aceitação não
+abre a porta; a porta só com o dado de Peso na placa e o Eco ganho; a placa só sobe depois do «PLACA»; a saída pede a placa; o salvo do meio; a
+passagem de fecho; e a geometria (onde ficar na frente da pedra, a 2,4 m do pilar mais perto; a placa longe de pilar, rótulo e prato).
+`verify_c2_vocabulario`: o altar mostra o DE NOVO por efeito (era «eco», mas o glifo da face 1 é o DE NOVO), a linha 2 por frase e as falas.
+
+**Testes.** `tsc`; `verify_c2_balanca_grande`, `verify_c2_vocabulario`, `verify_i18n`; `npm run verificar -- --tudo`. **No navegador, com ações do
+jogo** (as seis cordas pela mira e o arremesso de Fogo, o dado de Peso posicionado no prato do CRIME, E/AGIR na pedra e no nicho, o caderno pela
+tecla J, o dado de Peso posicionado na placa, andar pela porta), no PC (1280 × 720) e no celular emulado (844 × 390, os botões AGIR e POSICIONAR e o
+botão do caderno por toque): do julgamento ao cartão e à tela de fim, sem erro no console; e as três recargas. Vídeo: `docs/videos/fim_cap2.mp4`
+(a montagem acelerada 3×, depois tudo em tempo real); fotos `docs/videos/c2s18_fim_*.png` (PC e `_celular`).
+
+**Para depois.**
+- **[narrador]** o «Agora são três.» do caderno (provisório) e se há uma 2ª linha; conferir o «Que crime?» no momento (lido no tampo, antes de pôr
+  o dado); a tela de fim diz «Ainda havia gemas escondidas pelo caminho.» (agora conta as do capítulo 2): se o fim do capítulo 2 pede outro texto.
+- **[cenógrafo]** o relevo de JULGAR acima do altar (`textos.md` §4, «como reforço»; o achado é a s13); a placa vista do altar (a 11 m, na luz das
+  tochas da porta: lê-se pequena; a câmera vira para ela); o nicho e a pedra (o bloco ainda é o do enigmista, em pedra lavrada); o brilho do DE NOVO
+  no nicho.
+- **[sonoplasta]** o 2→3 do molde: «a face nova mostrada no som: os passos voltam atrasados, o 1º eco»; o som da placa subindo (hoje `plateUp`); o
+  tremor do fecho usa o mesmo do 1→2.
+- **[motor]** o 2º «DE NOVO» do dado menor e mais claro, como um eco (`textos.md` §5; hoje dois balões iguais); `stats.event` ainda conta o fim do
+  capítulo 2 como `fim-capitulo-1` (o tipo `StatEvent` não tem o 2).
+- **[Pedro]** o fecho para na tela de fim enquanto o capítulo 3 não tem planta; quando tiver, a descida (escada escavada, da cantaria à rocha) e o
+  cartão «TRÊS · As Testemunhas» entram no lugar da tela.
+

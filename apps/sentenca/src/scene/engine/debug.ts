@@ -160,7 +160,7 @@ export interface installDebugHooksCtx {
   readonly solvedRang: Set<number>;
   readonly spawnIn: (i: number) => void;
   readonly sslots: (Slot & { fresh: boolean; lastBody: THREE.Vector3; lastDie: THREE.Vector3 })[];
-  readonly startPassage: (mode?: "fim" | "desce") => void;
+  readonly startPassage: (mode?: "fim" | "desce", n?: number) => void;
   readonly stillT: number;
   readonly swapTool: () => void;
   tAct: TitleAct | null;

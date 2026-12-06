@@ -61,14 +61,21 @@ export function createPassage(cx: PassageCtx) {
   //    pende (as correntes deitam juntas e voltam, o pó cai); o cartão de fecho «UM · O Ato» com a linha 1 a giz; ele desce sozinho (no 1º
   //    degrau o dado afunda na mão); no meio da escada para e olha para cima, para o fogo das salas que acendeu: «Acendi tudo o que encontrei.»;
   //    ao virar para baixo, a paleta passa para a do capítulo 2; no pé da escada, o cartão de abertura «DOIS · A Medida»; o controle volta.
-  // Uma vez só (o marco `passagem1`); o dado volta para a mão já na face do Peso; o dado não fala, só reage com o corpo. ──
+  // Uma vez só (o marco `passagem1`); o dado volta para a mão já na face do Peso; o dado não fala, só reage com o corpo.
+  // O FECHO DO CAPÍTULO 2 (DESIGN.md §161; o molde de cena_entre_capitulos.md §9, 2→3): enquanto o capítulo 3 não existe, a forma 'fim' com `n = 2`,
+  // na porta da Balança Grande: o olhar volta para a balança (`Room.fecho`), a Casa pende e os pratos oscilam e voltam ao IGUAL, o cartão de fecho
+  // «DOIS · A Medida» com a linha 2 a giz e, por cima dele, a tela de fim da demonstração; o dado volta para a mão na face nova (o Eco). ──
   const PS = { quake: 1.5, tilt: 2.3, back: 3.4, still: 7, card: 9 };
-  const startPassage = (mode: 'fim' | 'desce' = 'fim') => {
+  let fimN = 1; // (a forma 'fim') o capítulo que fecha
+  const startPassage = (mode: 'fim' | 'desce' = 'fim', n = 1) => {
+    fimN = n;
     cx.passage = { t: 0, fired: new Set(), end: 0, mode, ph: mode === 'desce' ? 'chega' : 'pende', t0: 0, room: cx.curRoom, i: 0, iMeio: 0 };
     cx.holds++;
     ui.setBars(true);
     cx.autoWalk = null;
     if (cx.hasDie && cx.dieState !== 'hand') cx.recall(); // (deixou o dado na placa da porta: ele volta para a mão)
+    const fecho = mode === 'fim' ? cx.rooms[cx.curRoom]?.fecho : undefined;
+    if (fecho) cx.lookAtWorld(cx.places[cx.curRoom].toWorld(fecho.olhar.clone()), 1.2);
     if (mode === 'desce') {
       const rig = cx.rooms[cx.curRoom].passage!;
       // o meio da escada: o ponto do caminho mais perto dele
@@ -99,6 +106,8 @@ export function createPassage(cx: PassageCtx) {
       cx.life.react('flinch'); // o dado recua, fecha os olhos e treme
       cx.life.react('shake');
       const rig = p.mode === 'desce' ? cx.rooms[p.room].passage : undefined;
+      const fecho = p.mode === 'fim' ? cx.rooms[p.room].fecho : undefined;
+      fecho?.pende?.();
       if (rig) {
         // as correntes deitam juntas para o mesmo lado e voltam devagar, como pêndulos. Agora com corpo (DESIGN.md §124, chains.ts): batem na pedra e
         // umas nas outras; o tranco é menor que antes (1,4 e 0,5 rad/s as jogava a 1,3 rad, por cima das galerias e para dentro das paredes)
@@ -122,10 +131,11 @@ export function createPassage(cx: PassageCtx) {
     else cx.passRoll = 0;
     // quando passa, o dado abre os olhos e olha para o jogador
     once('still', t0 + (PS.still - PS.quake), () => cx.life.react('perk'));
-    // o cartão de fecho: UM · O Ato e a linha 1 a giz
+    // o cartão de fecho: UM · O Ato e a linha 1 a giz (no fim do capítulo 2: DOIS · A Medida e a linha 2)
+    const n = p.mode === 'fim' ? fimN : 1;
     once('card', t0 + (PS.card - PS.quake), () => {
-      cx.opts.onChapterCard?.({ n: 1, kind: 'close' });
-      p.end = t0 + (PS.card - PS.quake) + cardMs(1, 'close') / 1000;
+      cx.opts.onChapterCard?.({ n, kind: 'close' });
+      p.end = t0 + (PS.card - PS.quake) + cardMs(n, 'close') / 1000;
     });
   };
   const releasePassage = () => {
@@ -158,9 +168,10 @@ export function createPassage(cx: PassageCtx) {
         f();
       }
     };
-    // a face do Peso na mão (sem legenda: a cena é muda)
+    // a face do Peso na mão (sem legenda: a cena é muda); no fecho do capítulo 2, a do Eco (a face do capítulo que vem)
     once('face', 0.6, () => {
-      if (cx.hasDie && FACES[1]?.unlocked && cx.face !== 2) cx.applyFace(2);
+      const f = p.mode === 'fim' && fimN === 2 ? 1 : 2;
+      if (cx.hasDie && FACES[f - 1]?.unlocked && cx.face !== f) cx.applyFace(f);
     });
     if (p.mode === 'fim') {
       quakeTick(p, t, PS.quake);
@@ -264,7 +275,7 @@ export function createPassage(cx: PassageCtx) {
       p.fired.add('still');
       if (!p.fired.has('card')) {
         p.fired.add('card');
-        cx.opts.onChapterCard?.({ n: 1, kind: 'close' });
+        cx.opts.onChapterCard?.({ n: fimN, kind: 'close' });
       }
       p.end = p.t; // a tela de fim no próximo quadro, por cima do cartão
       return;

@@ -16,8 +16,11 @@
 //  · nenhuma dica de mecânica: nada pisca, nada pende para mostrar o lado, nenhuma legenda; «ACENDER n» não existe aqui (a porta diz só o estado
 //    final: «PENA IGUAL CRIME CONFIRMADO» e «IGUAL TODOS CONFIRMADO»). Fica a ajuda de EXECUÇÃO: a corda sob a mira clareia e o arremesso vai até ela.
 // O QUE SE LÊ (espalhado): as quatro confirmadas nas tábuas dos pilares; os três boatos, gastos, nas tábuas da parede da direita; a lei «DOIS BOATO
-// IGUAL VERDADE CONFIRMADO» na parede da esquerda, em cima do LUGAR DO ALTAR (o altar do Eco, a linha 2 «PENA IGUAL CRIME BOATO» e a passagem 2→3
-// ficam para a etapa seguinte: aqui só o bloco do altar e a lei); a lisa no CRIME; a porta no fundo.
+// IGUAL VERDADE CONFIRMADO» na parede da esquerda, em cima do ALTAR DO ECO; a lisa no CRIME; a porta no fundo.
+// O FIM DO CAPÍTULO (DESIGN.md §161): a Casa aceita a balança e a porta NÃO abre (a frase dela acende, só); a pedra do altar racha (`c2altareco.ts`:
+// a linha 2 «PENA IGUAL CRIME BOATO» a giz, o dado volta com a face do ECO, o glifo DE NOVO); o dado diz «PLACA» e a PLACA da porta sobe do chão;
+// o dado de Peso nela abre a porta (a saída é «a placa de sempre», docs/cap2/puzzles.md §3.6 item 4). Pela porta, a passagem 2→3 (o motor,
+// engine/passage.ts: a balança oscila e volta ao IGUAL, o cartão «DOIS · A Medida» com a linha 2) e o fim da demonstração.
 // A SALA (a planta, `planta_cap2.py`: o salão de pesos, 20 × 20 m, girado para o LESTE com a origem em (60,2, -12); o chão a -16, o teto a +12):
 // entra-se pela parede oeste num PATAMAR 4 m acima do chão (a -12, a porta da s17) e desce-se pela escada da parede da direita; a porta sai pela
 // parede do fundo (a leste), no chão. Na parede da entrada, à esquerda, o VÃO que vem da grade da s17 (o desvio dela: de lá se vê a balança).
@@ -37,6 +40,8 @@ import { ropeMat0 } from './c2lousapedra';
 import { shotGate, slopedWall, stairs } from './shell';
 import { bronzeMats, buildSalao, dressArmacao, dressBeam, GALERIA, mergeFlatSince, tabuaMat } from './c2salao';
 import { PLANTA_ON, planDoors } from '../plan';
+import { makeAltarEco } from './c2altareco';
+import { plateTexture } from '../textures';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -148,7 +153,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   // só se via a parede da esquerda; aberta assim, a balança fica no quadro de quem olha pela grade (o objetivo visto antes)
   const BOCA = { x0: VA.x - VA.w / 2, x1: -4.6, y0: PAT + 0.02, y1: VA.y + VA.h };
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT, h: TETO - PAT, wallMat: M.wall, uvScale: ST, thick: TW, holes: [{ x: (BOCA.x0 + BOCA.x1) / 2, y: BOCA.y0 - PAT, w: BOCA.x1 - BOCA.x0, h: BOCA.y1 - BOCA.y0 }] });
-  // a PORTA no fundo (a leste), no chão: a saída do capítulo (a passagem 2→3 e o altar do Eco ficam para a etapa seguinte)
+  // a PORTA no fundo (a leste), no chão: a saída do capítulo (abre com o dado de Peso na PLACA, depois do altar do Eco)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, y0: 0, h: TETO, lamps: 1, connected: false, wallMat: M.wall, uvScale: ST, thick: TW, frame: doorFrame('B', 0, X0, X1, Z0, Z1) });
 
   // ══ O PATAMAR (o bloco embaixo, a guarda) E A ESCADA (rente à parede da direita, desce 4 m) ══
@@ -460,11 +465,28 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     B.stone(0.06, BO.size * 2.6, w, boatoM, X1 - 0.03, BO.y, b.z); // (a pedra escura: a cal gasta lê nela; cenógrafo)
     kit.inscribe({ words: b.w, x: X1 - 0.065, y: BO.y, z: b.z, nx: -1, nz: 0, size: BO.size, age: BO.age, seed: 1930 + i * 7 });
   });
-  // O LUGAR DO ALTAR (a etapa seguinte: a pedra que racha, o nicho do Eco, a linha 2 a giz) e a LEI em cima dele, na parede da esquerda
+  // O ALTAR DO ECO (c2altareco.ts: o bloco com o nicho, a pedra que racha, a linha 2 a giz no tampo, o DE NOVO no fundo) e a LEI em cima dele, na
+  // parede da esquerda. O volume é o mesmo do bloco de antes (SALA.altar)
   const AL = SALA.altar;
-  B.stone(AL.d, AL.h, AL.w, M.dressed, X0 + AL.d / 2, AL.h / 2, AL.z);
-  B.stone(AL.d + 0.12, 0.1, AL.w + 0.12, M.dressed, X0 + (AL.d + 0.12) / 2, AL.h + 0.05, AL.z);
-  kit.solid(new THREE.Box3(V(X0, 0, AL.z - AL.w / 2 - 0.06), V(X0 + AL.d + 0.12, AL.h + 0.1, AL.z + AL.w / 2 + 0.06)));
+  // a PLACA da porta (a de sempre, peso.ts `pressurePlate`, com a mesma cara): escondida embaixo do chão até o dado dizer «PLACA» (no salão do
+  // puzzle uma placa à vista seria uma peça a mais para testar; ela não é do puzzle)
+  const PLC = { x: 0, z: Z0 + 1.9, half: 0.7, top: 0.07 };
+  const altar = makeAltarEco(kit, ctx, { x0: X0, z: AL.z, w: AL.w, d: AL.d, h: AL.h, mat: M.dressed, plate: V(PLC.x, 0.1, PLC.z) });
+  altar.begin(false);
+  boxes.push(...altar.boxes);
+  rects.push(...altar.rects);
+  const plateG = new THREE.Group();
+  {
+    const side = lambert(null, 0x3a3638);
+    const pm = new THREE.Mesh(new THREE.BoxGeometry(PLC.half * 2, PLC.top, PLC.half * 2), [side, side, lambert(plateTexture()), side, side, side]);
+    pm.position.y = PLC.top / 2;
+    pm.receiveShadow = true;
+    plateG.add(pm);
+    plateG.position.set(PLC.x, -PLC.top - 0.02, PLC.z);
+    kit.group.add(plateG);
+    kit.zone('plate', (x, z) => plateG.position.y > -0.01 && Math.abs(x - PLC.x) < PLC.half && Math.abs(z - PLC.z) < PLC.half);
+  }
+  const plateBox: Box = { min: V(PLC.x - PLC.half, -1, PLC.z - PLC.half), max: V(PLC.x + PLC.half, -0.9, PLC.z + PLC.half) };
   {
     const L = SALA.lei;
     const w = L.w.length * 124 * (L.size / 96) + (L.w.length - 1) * L.size * 0.55 + 0.4;
@@ -527,7 +549,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   kit.bake();
 
   // as caixas do dado (o motor e a mira de Fogo usam as mesmas; as dos pratos, dos cestos e das pedras andam com eles)
-  const ALLB: Box[] = [...boxes, ...kit.boxes, ...movel.boxes, crimeBox, ...vcs.map((c) => c.box), ...bis.map((b) => b.box)];
+  const ALLB: Box[] = [...boxes, ...kit.boxes, ...movel.boxes, crimeBox, ...vcs.map((c) => c.box), ...bis.map((b) => b.box), plateBox];
 
   // ══ O ESTADO ══
   type Fase = 'livre' | 'pesa' | 'certo' | 'erro';
@@ -547,6 +569,18 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   let lock = '';
   let touchId = '';
   let doorK = 0;
+  // A PLACA DA PORTA (depois do altar): sobe quando o dado diz «PLACA»; o dado de Peso parado nela, com o Eco já ganho, abre a porta (e ela fica
+  // aberta). `entrou`: o jogador esteve dentro do salão desde que a sala montou (um jogo carregado no vão da porta, depois do cartão, não recomeça
+  // o fim antes de ele dar um passo para dentro)
+  let plateK = 0;
+  let plateDown = false;
+  let plateOpen = false;
+  let entrou = false;
+  const onPlate = () => {
+    const p = ctx.die.pos;
+    return plateK > 0.95 && Math.abs(p.x - PLC.x) < PLC.half + 0.05 && Math.abs(p.z - PLC.z) < PLC.half + 0.05 && p.y < PLC.top + ctx.die.R + 0.1;
+  };
+  altar.onPlateDone(() => plateOpen);
   const gate = shotGate(ctx.die);
   const quieto = () => vcs.every((c) => (c.state === 'hang' || c.state === 'down' || c.state === 'chao') && !c.leg.includes('burn')) && bis.every((b) => b.state === 'hang' || b.state === 'chao');
   const loads = () => {
@@ -789,9 +823,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
         solved = true;
         solvedAt = 0;
         ctx.sfx('piece');
-        ctx.sfx('door');
-        portaLine.set(true);
-        door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
+        portaLine.set(true); // (a Casa aceitou: a frase da porta acende; a porta espera o altar do Eco e a placa)
       }
     } else if (fase === 'erro') {
       if (!ctx.paused() && failT < 90) failT -= dt;
@@ -803,7 +835,28 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     lisa.update();
     portaLine.update(ctx.paused() ? 0 : dt, t);
     if (solvedAt >= 0) solvedAt += dt;
-    doorK += ((solved && solvedAt > 0.8 ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
+    // ── o altar do Eco (racha depois que a Casa aceitou) e a placa da porta ──
+    altar.update(dt, solved);
+    const pz = ctx.player.pos.z;
+    if (pz > Z0 + 1) entrou = true;
+    const up = solved && altar.done() && altar.placa() ? 1 : 0;
+    if (up && plateK === 0) ctx.sfx('plateUp');
+    plateK = Math.min(1, Math.max(0, plateK + (up ? dt / 1.2 : -dt)));
+    const e = plateK * plateK * (3 - 2 * plateK);
+    plateG.position.y = (-PLC.top - 0.02) * (1 - e);
+    plateBox.min.y = plateK > 0.95 ? 0 : -1;
+    plateBox.max.y = plateK > 0.95 ? PLC.top : -0.9;
+    const pressed = d.state === 'rest' && d.face === 2 && onPlate();
+    if (pressed && !plateDown) {
+      ctx.sfx('plate');
+      if (!plateOpen && solved && altar.done()) {
+        plateOpen = true;
+        ctx.sfx('door');
+        door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
+      }
+    }
+    plateDown = pressed;
+    doorK += ((plateOpen ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
     door.setOpen(doorK);
   };
 
@@ -976,6 +1029,9 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
       die: () => [...ctx.die.pos.toArray().map((v) => +v.toFixed(3)), ctx.die.state, lock, touchId], // (testes) o dado, local da sala
       ropes: () => cordas().map((c) => ({ id: c.id, a: c.a.toArray(), b: c.b.toArray() })),
       lisa: () => [P.C.x() + CR.dx, BA.panY + CR.h * 0.5, P.C.z + CR.dz + CR.d / 2 + 0.06],
+      altar: () => altar.debug(),
+      crackAltar: () => altar.crack(),
+      plate: () => ({ k: +plateK.toFixed(2), down: plateDown, open: plateOpen, at: [PLC.x, PLC.top, PLC.z], entrou }),
       SALA,
     };
 
@@ -1002,7 +1058,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     ambient: { color: 0x6c6a70, intensity: 1.0 },
     boxes: ALLB,
     sockets: movel.sockets,
-    interactables: [],
+    interactables: altar.interactables,
     // o VÃO da grade da s17 (na parede da entrada, à esquerda, 4,7 m acima do chão): por ele se vê o desvio do Ensaio
     // (a galeria do Mirante lá em cima NÃO é desenhada daqui, por desempenho: c2salao.ts põe a boca dela no escuro; do Mirante, sim, a s18 se vê)
     views: [{ room: 'O Ensaio', box: [BOCA.x0, BOCA.y0, Z1 - 0.1, BOCA.x1, BOCA.y1, Z1 + TW + 0.1] }],
@@ -1053,8 +1109,16 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     },
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
     // o dado de Peso num prato (o pedido de julgamento) fica até ser recolhido; depois da recusa, volta
-    holdsDie: () => !releaseDie && ctx.die.face === 2 && movel.dieOn() !== null,
-    exitReached: () => solved && ctx.player.pos.z < Z0 - 1.2 && Math.abs(ctx.player.pos.x) < 1.2,
+    holdsDie: () => (!releaseDie && ctx.die.face === 2 && movel.dieOn() !== null) || plateDown,
+    // o fim do capítulo 2 (com a passagem 2→3 do motor): a porta aberta pela placa e o jogador dentro do vão dela
+    exitReached: () => solved && plateOpen && entrou && ctx.player.pos.z < Z0 - 1.2 && Math.abs(ctx.player.pos.x) < 1.2,
+    // (a passagem 2→3, engine/passage.ts) no tremor da Casa, o olhar volta para a balança: os pratos oscilam e voltam ao IGUAL
+    fecho: {
+      olhar: V(BA.x, BA.panY + 1.4, BA.z),
+      pende: () => {
+        if (solved) movel.force([0.035, -0.035], false);
+      },
+    },
     update(dt, t) {
       kit.tick(dt, t);
       for (const f of salaoUpd) f(dt, t);
@@ -1075,16 +1139,25 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
       door.setOpen(0);
       portaLine.set(false, true);
       door.lampMats.forEach((m) => m.color.setHex(0x120f18));
+      altar.begin(false);
+      plateK = 0;
+      plateDown = plateOpen = false;
     },
+    // (o salvo: a balança resolvida. O altar vem do marco `eco`: sem ele, a pedra rachada à espera; com ele, o nicho aberto, a placa em cima e a
+    // porta aberta)
     skip() {
       solucao();
       fase = 'certo';
       solved = true;
       portaLine.set(true, true);
       solvedAt = 99;
-      doorK = 1;
-      door.setOpen(1);
-      door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
+      altar.begin(true);
+      const eco = altar.done();
+      plateK = eco ? 1 : 0;
+      plateOpen = eco;
+      doorK = eco ? 1 : 0;
+      door.setOpen(doorK);
+      door.lampMats.forEach((m) => m.color.setHex(eco ? 0xff7a2e : 0x120f18));
     },
     isSolved: () => solved,
     dispose() {},

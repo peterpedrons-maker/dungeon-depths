@@ -36,7 +36,7 @@
 | 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto VAZIO e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME» (no jogo, `?cap2=1`) | `verify_c2_cestos` |
 | 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede, o giz risca a linha (no jogo, `?cap2=1`) | `verify_c2_fio_pesado` |
 | 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; dois vazios fazem dois boatos dizerem o mesmo; o dado no CRIME (no jogo, `?cap2=1`) | `verify_c2_cestos` |
-| 18 | A Balança Grande | Peso + Fogo + giz | faixa 4 | **no jogo (§160):** a viga da PENA com dois pratos sobre a balança grande (tudo assenta); quatro cestos em V, o CINCO no braço do CRIME, duas pedras nos braços; a lisa do CRIME é o boato verdadeiro que falta (a lei DOIS); o altar do Eco e a linha 2 (etapa seguinte) | `verify_c2_balanca_grande` |
+| 18 | A Balança Grande | Peso + Fogo + giz | faixa 4 | **no jogo (§160, §161):** a viga da PENA com dois pratos sobre a balança grande (tudo assenta); quatro cestos em V, o CINCO no braço do CRIME, duas pedras nos braços; a lisa do CRIME é o boato verdadeiro que falta (a lei DOIS); o altar do Eco (a linha 2, a face 1), a placa da porta e o fecho «DOIS · A Medida» | `verify_c2_balanca_grande` |
 
 A régua, sala a sala: **2, 3, 4**, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10 (era 1, 2, 3, (R), 4, ...). A ordem dos tipos alterna espaço e lógica
 (§91, item 1, ainda em aberto): espaço (1, 3, 8, 9, 16), escrever na grade (5, 6, 13), contas de peso (2, 12, 14), frases e balança (7, 10, 15,
@@ -864,8 +864,14 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 > UM 6, DOIS 1, TRÊS 5, QUATRO 1, CINCO 3, CRIME 8. **Solução:** esfregar a lisa; UM para A (a perna de B), DOIS para o CRIME (a de A), TRÊS para B
 > (a do CRIME), QUATRO para o CRIME (a de B), queimar o CINCO e o GRANDE (o PEQUENO fica); o dado de Peso no prato do CRIME: 6 = 6, 12 = 12. Régua:
 > 1 em 1944; o testador ideal ~11,8 h (846 tentativas de ~50 s) contra ~35 min de pensar (20 vezes); quem esquece a viga, 107 (~45 min); os 42
-> chutes de padrão, nenhum. A unicidade vale sem teto de peso (resolvedor exato). A viga da PENA corre em z (`pesoMovel.ts`, `eixo: 'z'`, novo). O
-> altar do Eco, a linha 2 e a passagem 2→3 ficam para a etapa seguinte (o lugar do altar: a parede da esquerda, embaixo da lei).
+> chutes de padrão, nenhum. A unicidade vale sem teto de peso (resolvedor exato). A viga da PENA corre em z (`pesoMovel.ts`, `eixo: 'z'`, novo).
+>
+> **O altar do Eco e o fecho, no jogo (06/12, enigmista; DESIGN.md §161; `rooms/c2altareco.ts`):** como esta ficha (2ª rodada) e o §3.6 item 4
+> pediam: a Casa aceita e a porta **não** abre; a pedra do altar racha; empurrada, a linha 2 a giz no tampo e o DE NOVO talhado no chão do nicho;
+> «EU DENTRO» · «VOCÊ ESPERAR»; «Que crime?» ao ler a linha; o dado no nicho, a cena do motor (`ctx.altar`, marco `eco`, face 1); «DE NOVO» · «DE
+> NOVO» · «VOCÊ ABRIR LIVRO», o caderno nas faces; «PLACA», e a placa **sobe do chão** (escondida durante o puzzle: com o Peso na mão, uma placa à
+> vista seria uma peça a mais para testar); o Peso nela abre a porta; pela porta, o fecho (a balança oscila e volta ao IGUAL, o cartão «DOIS · A
+> Medida» com a linha 2, o fim da demonstração). O verificador confere tudo isso no código (a parte 7). Nenhuma sala do capítulo 3.
 >
 > **3ª rodada (PROPOSTA do enigmista, 06/12, pela régua nova; aguarda o Pedro): `docs/DIFICULDADE.md` §12**, prova em
 > `tools/verify_c2_balanca_grande.mjs` (rascunho, OK). Pela régua nova (`DESIGN.md` §158: a sorte ínfima é lei, nenhuma dica de mecânica, o erro
@@ -1021,7 +1027,8 @@ longe da balança e dos braseiros; na s14, longe do móbile). Fora da conta: a s
 2. **O jogador em cima de uma placa não a afunda:** confirmado e virou regra do capítulo (1.4, item 1). Hoje já é assim no código (`onPlate` em
    `fire.ts` só olha o dado); `verify_c2_placa.mjs` prova a regra. A p19 vale.
 3. **A frase do Museu:** «NOME IGUAL COISA CONFIRMADO», no lintel; NOME e COISA rotulados nos dois pratos de cada pedestal (3.4).
-4. **A saída da s18 (o 3º balão do dado):** proponho **«PLACA»**, como no Tribunal: depois do altar, a porta da s18 é a placa de sempre e o dado
+4. **A saída da s18 (o 3º balão do dado):** (**no jogo, 06/12, §161**: a placa sobe do chão quando o dado diz «PLACA», depois do caderno, como o
+   §149 fez no Tribunal) proponho **«PLACA»**, como no Tribunal: depois do altar, a porta da s18 é a placa de sempre e o dado
    olha para ela. Motivo: o Eco é «repetir a última ação» (`HISTORIA.md` F3) e a regra dele ainda não está projetada; uma demonstração inventada agora
    amarraria o capítulo 3. Quando a gramática do Eco existir, a saída pode virar a demonstração de um passo dele (por exemplo, duas placas juntas, a
    p21 já planta a ideia) **[DECIDIR 8]**.

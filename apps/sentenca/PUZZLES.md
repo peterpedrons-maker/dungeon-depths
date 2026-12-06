@@ -1378,9 +1378,10 @@ Queimada a corda, o cesto cai dentro do prato da PENA. O ferro não pesa; um ces
   não pega (o som do frio). Não mexe no puzzle; aberto, fica aberto.
 - **06/12 (§160):** o pano preto atrás da grade saiu: pelo vão se vê o salão de pesos e a Balança Grande (sala 43).
 
-### Sala 43 (cap. 2, s18) — A Balança Grande — FIM DO CAPÍTULO 2, faixa 4 (Fogo + Peso + giz; `tools/verify_c2_balanca_grande.mjs`; `rooms/c2balancagrande.ts`; DESIGN.md §160)
+### Sala 43 (cap. 2, s18) — A Balança Grande — FIM DO CAPÍTULO 2, faixa 4 (Fogo + Peso + giz; `tools/verify_c2_balanca_grande.mjs`; `rooms/c2balancagrande.ts` e `rooms/c2altareco.ts`; DESIGN.md §160 e §161)
 > **L2/L3 (§159):** só sim ou não. Errado: nada pende, nada acende, nenhuma legenda; um instante parado e a recusa da Casa (o escuro; a sala inteira
-> volta: as cordas, os cestos, as pedras e o dado). A lisa esfregada continua lida. O altar do Eco, a linha 2 e a passagem 2→3 vêm na etapa seguinte.
+> volta: as cordas, os cestos, as pedras e o dado). A lisa esfregada continua lida. Certo: a porta **não** abre; racha a pedra do altar do Eco (o
+> ritual do Tribunal: a linha 2, a face nova) e a saída é a placa da porta (§161).
 
 **O salão de pesos.** Entra-se num patamar 4 m acima do chão (a porta da sala 42) e desce-se pela escada da parede da direita. No meio, a **Balança
 Grande** pende de uma armação de pedra (quatro pilares, dois lintéis): na ponta da esquerda da viga de cima, o prato do **CRIME**; na da direita
@@ -1407,7 +1408,18 @@ num dos três pratos.
    (vai para B); a perna de B do **QUATRO** (vai para o CRIME); a corda do **CINCO** (cai do braço do CRIME); a corda do **GRANDE** (cai do braço de
    A). O **PEQUENO** fica.
 4. **O dado de Peso no prato do CRIME:** A = UM 6; B = TRÊS 5 + PEQUENO 1 = 6; CRIME = 8 + DOIS 1 + QUATRO 1 + o dado 2 = 12 = 6 + 6. Os ferrolhos
-   correm, as vigas ficam no meio, os IGUAL acendem, a frase da porta acende e a porta abre (hoje, o fim da demonstração).
+   correm, as vigas ficam no meio, os IGUAL acendem e a frase da porta acende. A porta continua fechada: 2 s depois, a **pedra do altar racha** (na
+   parede da esquerda, embaixo da lei; a câmera vira para ela).
+
+**O altar do Eco e a saída (não é puzzle: o ritual do Tribunal, de propósito; §161):**
+5. **Empurrar a pedra** (E/AGIR): ela desce para dentro do bloco. No tampo, a giz, a **linha 2: «PENA IGUAL CRIME BOATO»**; no chão do nicho, o DE
+   NOVO talhado. O dado: «EU DENTRO» · «VOCÊ ESPERAR». Lida a linha: «Que crime?».
+6. **Recolher o dado** (ele ficou no prato do CRIME: E/AGIR o traz) e **pôr o dado no nicho** (E/AGIR, «Pôr o dado»): a cena; a pedra fecha, a luz
+   acende lá dentro, abre com o DE NOVO aceso e o dado volta com a **face do Eco** (face 1, o glifo DE NOVO). «DE NOVO» · «DE NOVO» · «VOCÊ ABRIR
+   LIVRO»: o caderno abre na página das faces.
+7. Guardado o caderno (ou ~10 s), o dado diz **«PLACA»** e a placa da porta **sobe do chão**. **Virar para a face do Peso e posicionar o dado na
+   placa:** a porta abre. (O Eco na placa não faz nada: só o Peso afunda placa, como no capítulo inteiro.)
+8. **Sair pela porta:** a passagem de fecho (a balança oscila e volta ao IGUAL), o cartão «DOIS · A Medida» com a linha 2 e o fim da demonstração.
 
 - **A dedução, por extenso (o verificador prova a unicidade para todo peso inteiro ≥ 0, sem teto):** das confirmadas, UM = CRIME − 2, QUATRO =
   DOIS, TRÊS = UM − DOIS, CINCO = 2 + DOIS: sobram o CRIME e o DOIS. Os boatos da parede dizem «CRIME = 5», «DOIS = 1» e «CRIME = 6 − DOIS»:

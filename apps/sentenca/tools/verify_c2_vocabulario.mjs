@@ -73,9 +73,11 @@ const CAP2 = [
   { sala: 's17 O Ensaio', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos', 'n2'), ...m('frase', 'acender', 'n2', 'pena', 'igual', 'crime', 'conf', 'n1', 'e', 'n3', 'n4', 'pequeno', 'grande', 'boato', 'verdade', 'abrir', 'pedra', 'condenado')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
   // s18 (4ª rodada, no jogo: rooms/c2balancagrande.ts, DESIGN.md §160): os rótulos CRIME e PENA, o nome em cada cesto (UM a CINCO) e nas duas pedras
   // (GRANDE, PEQUENO); IGUAL na cartela das duas vigas (efeito, no certo); as confirmadas nos pilares, os boatos na parede, a lei, a lisa e a porta
-  // («PENA IGUAL CRIME CONFIRMADO» e «IGUAL TODOS CONFIRMADO»). Não há «ACENDER n». O altar do Eco (o ECO no nicho, efeito) e a linha 2 a giz ficam
-  // para a etapa seguinte: o ECO continua na lista do que a sala mostra, porque é dela
-  { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'eco'), ...m('frase', 'pena', 'igual', 'crime', 'conf', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'e', 'grande', 'pequeno', 'boato', 'verdade')], exige: ['crime', 'pena', 'igual', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
+  // («PENA IGUAL CRIME CONFIRMADO» e «IGUAL TODOS CONFIRMADO»). Não há «ACENDER n». O ALTAR DO ECO (DESIGN.md §161, rooms/c2altareco.ts): o DE NOVO
+  // talhado no fundo do nicho acende quando o dado volta com a face nova, que mostra o mesmo glifo (efeito; era «eco» aqui, mas o glifo da face 1 é
+  // DE NOVO, Pedro 02/12, story/faceglyph.ts); a linha 2 a giz no tampo («PENA IGUAL CRIME BOATO», frase); o dado: «EU DENTRO» · «VOCÊ ESPERAR»,
+  // «DE NOVO» · «DE NOVO» · «VOCÊ ABRIR LIVRO» e «PLACA» (falas). O altar não exige palavra: é o ritual do Tribunal, depois do puzzle
+  { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'denovo'), ...m('frase', 'pena', 'igual', 'crime', 'conf', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'e', 'grande', 'pequeno', 'boato', 'verdade'), ...m('fala', 'eu', 'dentro', 'voce', 'esperar', 'denovo', 'abrir', 'livro', 'placa')], exige: ['crime', 'pena', 'igual', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
 ];
 let ok = true;
 const vistos = new Map();

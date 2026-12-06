@@ -223,6 +223,9 @@ export interface Room {
   // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
   linkedEntry?: boolean;
   passage?: PassageRig; // (a sala de passagem entre capítulos: o Poço de Carga)
+  // (DESIGN.md §161) A SALA DO FIM DE UM CAPÍTULO SEM A SALA SEGUINTE (a Balança Grande, o fim do capítulo 2): na passagem de fecho (`'fim'`), o
+  // olhar volta para `olhar` (local) e, no tremor da Casa, `pende()` (as balanças oscilam e voltam ao IGUAL)
+  fecho?: { olhar: THREE.Vector3; pende?(): void };
   // O CORREDOR VESTIDO (DESIGN.md §126.1): a sala veste o corredor de ligação que sai da porta dela (`pts` e `y` do MUNDO; `toRoom` leva um
   // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.
   dressCorridor?(pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3): CorridorDress | undefined;

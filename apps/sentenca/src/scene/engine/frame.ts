@@ -261,7 +261,7 @@ export interface FrameCtx {
   spinHold: number;
   readonly spinSnap: (x: number) => number;
   spinTo: number | null;
-  readonly startPassage: (mode?: "fim" | "desce") => void;
+  readonly startPassage: (mode?: "fim" | "desce", n?: number) => void;
   readonly stepDie: (dt: number) => void;
   stillT: number;
   readonly STRIDE: number;
@@ -799,11 +799,15 @@ export function createFrame(cx: FrameCtx) {
     const lastRoom = rooms[rooms.length - 1];
     if (!cx.complete && ((cx.curRoom === rooms.length - 1 && lastRoom.exitReached?.()) || rooms[cx.curRoom]?.demoEnd?.())) {
       cx.complete = true;
-      cx.gems = (diaryStore.get().gems ?? []).filter((g) => GEMS.some((x) => x.id === g && x.chapter === 1)).length;
+      // (com o capítulo 2 no jogo, a última sala é a Balança Grande: o fecho do capítulo 2, DESIGN.md §161; a Biblioteca, `demoEnd`, é só o fim)
+      const fim2 = CAP2 && !!rooms[cx.curRoom]?.fecho;
+      cx.gems = (diaryStore.get().gems ?? []).filter((g) => GEMS.some((x) => x.id === g && x.chapter === (fim2 ? 2 : 1))).length;
       progress.set('cap1'); // fim do capítulo 1: a tela inicial passa a mostrar o último lugar salvo
+      if (fim2) progress.set('cap2');
       cx.saveIn = 0.5;
-      // (com o capítulo 2 no jogo, a passagem já foi dada na entrada dele: aqui é só o fim da demonstração)
-      if (CAP2) opts.onComplete?.({ gem: cx.gems > 0 });
+      // (com o capítulo 2 no jogo, a passagem 1→2 já foi dada na entrada dele; no fim dele, a passagem de fecho 2→3, até o cartão e a tela de fim)
+      if (fim2) startPassage('fim', 2);
+      else if (CAP2) opts.onComplete?.({ gem: cx.gems > 0 });
       else startPassage();
     }
     // COM O CAPÍTULO 2 NO JOGO (?cap2=1): a passagem começa quando o jogador entra no Poço de Carga (a sala com `passage`; uma vez só: o marco
