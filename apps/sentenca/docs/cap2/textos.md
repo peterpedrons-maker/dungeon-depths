@@ -295,8 +295,8 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 ### A Lacuna (s12; no jogo, `rooms/c2lacuna.ts`, narrador 30/11)
 | o quê | pt | en | es |
 |---|---|---|---|
-| nome (o apelido dela) | A Lacuna | The Gap | El Hueco |
-| legenda | Os ganchos esperam. | The hooks are waiting. | Los ganchos esperan. |
+| nome na tela (§164; a chave continua «A Lacuna») | A Torre | The Tower | La Torre |
+| legenda (§164; era «Os ganchos esperam.») | O chão, lá embaixo. | The floor, far below. | El suelo, allá abajo. |
 | título dos autos | NOME (`nome`; bate) | | |
 | erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
 
@@ -314,7 +314,7 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 | o quê | pt | en | es |
 |---|---|---|---|
 | nome (o apelido dela) | A Lousa de Giz | The Chalk Slate | La Pizarra de Tiza |
-| legenda | Uma pedra já desceu. | One stone is already down. | Una piedra ya bajó. |
+| legenda (§164; era «Uma pedra já desceu.», que apontava o centro afundado) | Pó branco em tudo. | White dust on everything. | Polvo blanco en todo. |
 | título dos autos | MENOS (`menos`; não bate) | | |
 | erro | A Casa não aceitou · O peso e o giz escreveram outra coisa. | The House did not accept it · The weight and the chalk wrote something else. | La Casa no lo aceptó · El peso y la tiza escribieron otra cosa. |
 
@@ -365,7 +365,7 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 ### A Balança que Fala (s15; no jogo, `rooms/c2cestos.ts`, narrador 30/11)
 | o quê | pt | en | es |
 |---|---|---|---|
-| nome (o apelido dela) | A Balança que Fala | The Scale that Speaks | La Balanza que Habla |
+| nome na tela (§164; a chave continua «A Balança que Fala») | A Balança dos Cestos | The Basket Scale | La Balanza de los Cestos |
 | legenda | Iguais por fora. | Alike on the outside. | Iguales por fuera. |
 | título dos autos | DIZER (`dizer`; bate; lê no cap. 3) | | |
 | erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
@@ -404,7 +404,7 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 ### O Fio Pesado (s16; no jogo, `rooms/c2fiopesado.ts`, narrador 05/12)
 | o quê | pt | en | es |
 |---|---|---|---|
-| nome (o apelido dela) | O Fio Pesado | The Heavy Thread | El Hilo Pesado |
+| nome na tela (§164; a chave continua «O Fio Pesado») | O Forno | The Furnace | El Horno |
 | legenda | Fuligem até o teto. | Soot up to the ceiling. | Hollín hasta el techo. |
 | título dos autos | ESCREVER (`escrever`; não bate; o que o Escrivão escreve na s15) | | |
 | erro | A Casa não aceitou · O fogo e o giz escreveram outra coisa. | The House did not accept it · The fire and the chalk wrote something else. | La Casa no lo aceptó · El fuego y la tiza escribieron otra cosa. |

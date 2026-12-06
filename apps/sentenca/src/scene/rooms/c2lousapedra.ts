@@ -710,7 +710,7 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     name: 'A Lousa de Pedra',
     recomecar,
     estado: () => ({ lousas: st.map((q) => [q.used, q.solved, q.failT >= 0]), grupos: grupos.map((g) => g.state) }),
-    subtitle: T('Pedras por um fio.', 'Stones hanging by a thread.', 'Piedras pendiendo de un hilo.'),
+    subtitle: T('Cheira a ferrugem.', 'It smells of rust.', 'Huele a óxido.'), // (§164: «por um fio» dizia que as pedras vão cair)
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

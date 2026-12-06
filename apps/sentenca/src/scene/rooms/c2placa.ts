@@ -290,7 +290,7 @@ export function buildC2Placa(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'A Placa',
-    subtitle: T('O peso segura.', 'Weight holds.', 'El peso sostiene.'),
+    subtitle: T('A água pinga aqui.', 'Water drips here.', 'Aquí gotea el agua.'), // (§164: a antiga dizia o que o Peso faz)
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

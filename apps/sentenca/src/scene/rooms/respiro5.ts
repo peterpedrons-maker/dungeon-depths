@@ -116,7 +116,7 @@ export function buildRespiro5(ctx: Ctx): Room {
 
   return {
     name: 'A Antecâmara Fria',
-    subtitle: T('Uma moldura vazia.', 'An empty frame.', 'Un marco vacío.'),
+    subtitle: T('O ar não se mexe.', "The air doesn't move.", 'El aire no se mueve.'), // (§164: a antiga apontava o quadro do escuro)
     group: kit.group,
     surfaces: kit.surfaces,
     emitters: kit.emitters,

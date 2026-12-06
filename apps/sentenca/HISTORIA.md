@@ -302,27 +302,32 @@ Biblioteca, `DESIGN.md` §113.)
 | 1 | O Poço | manter | VOCÊ | `voce` | | o réu; no aro do furo do teto | lê (fala) |
 | 2 | O Vestíbulo | manter | LIVRO | `livro` | não | os autos começam aqui, onde está o caderno; o dado desenha LIVRO nesta sala | lê |
 | 3 | A Lousa | manter | CONTAR | `contar` | quase | a contagem, a mania dela | depois (2) |
-| 4 | O Fio de Fogo | manter | FOGO | `fogo` | sim | o corpo do delito (FAZER entregaria o segredo) | depois (ainda sem achado no cap. 1) |
+| 4 | O Fio de Fogo | **na tela: «O Balcão»** (§164) | FOGO | `fogo` | não | ela nomeou de onde olhava; os autos, o corpo do delito (FAZER entregaria o segredo) | depois (ainda sem achado no cap. 1) |
 | 5 | Os Nichos e a Cisterna | manter | (pausa) | | | respiro | |
-| 6 | A Casa Escreve | manter | ORDEM | `ordem` | não | ela viu quem escreve; os autos, o que se escreve | lê |
-| 7 | A Chama Curta | manter | TEMPO | `tempo` | sim | a sala ensina TEMPO | lê |
-| 8 | O Que a Casa Confirma | manter | BOATO | `boato` | **não** | ela viu o que se confirma; os autos registram o boato | lê |
+| 6 | A Casa Escreve | **na tela: «O Relógio»** (§164) | ORDEM | `ordem` | quase | ela viu a lousa andar sozinha, em laço; os autos, a ordem | lê |
+| 7 | A Chama Curta | **na tela: «O Portão»** (§164) | TEMPO | `tempo` | não | ela nomeou a grade da entrada; os autos, o que a abre | lê |
+| 8 | O Que a Casa Confirma | **na tela: «A Câmara Dupla»** (§164) | BOATO | `boato` | não | ela nomeou a sala em duas; os autos registram o boato | lê |
 | 9 | Os Banhos Secos | manter | (pausa) | | | respiro | |
 | 10 | O Pano | manter | PEDRA | `pedra` | não | ela nomeou o que está por cima; os autos, o que está por baixo | depois (2) |
 | 11 | A Biblioteca | manter | SENTENÇA | `sentenca` | sim | o arquivo das sentenças | lê |
 | 12 | A Balança | manter | PENA | `pena` | não | o instrumento × o que se pesa; ecoa a p1 | depois (2) |
-| 13 | A Ponte de Madeira | manter | CAIR | `cair` | não | a ponte cai; o condenado caiu | depois (só em fala; sem achado no cap. 1) |
-| 14 | A Ponte de Frases | manter | VERDADE | `verdade` | sim | "o que é verdade aguenta" | lê |
+| 13 | A Ponte de Madeira | **na tela: «O Fosso»** (§164) | CAIR | `cair` | não | a ponte cai; o condenado caiu | depois (só em fala; sem achado no cap. 1) |
+| 14 | A Ponte de Frases | **na tela: «A Ponte»** (§164) | VERDADE | `verdade` | não | ela nomeou a ponte; os autos, o que a sustenta | lê |
 | 15 | A Galeria dos Condenados | manter | (pausa) | | | respiro | |
 | 16 | A Sombra | manter | LUZ | `luz` | não | a sombra × o que a faz | depois (ainda sem achado no cap. 1) |
-| 17 | O Escuro | manter | VER | `ver` | **não** | no escuro é que se vê a cal | lê (fala) |
+| 17 | O Escuro | **na tela: «A Alcova»** (§164) | VER | `ver` | **não** | no escuro é que se vê a cal | lê (fala) |
 | 18 | A Lei Pequena | **manter (é o erro dela)** | UM | `n1` | **não** | ela leu "pequena"; os autos dizem UM. Paga a p6 e a p17 | lê |
 | 19 | A Escadaria | manter | (pausa) | | | respiro | |
-| 20 | O Fogo que Corre | manter | SEGUIR | `seguir` | quase | sequência: a palavra do Deslizar, plantada | depois (5) |
-| 21 | O Claustro do Vento | manter | ECO | `eco` | não | o vento leva o fogo como o boato leva a palavra | depois (3) |
+| 20 | O Fogo que Corre | **na tela: «Os Terraços»** (§164) | SEGUIR | `seguir` | não | sequência: a palavra do Deslizar, plantada | depois (5) |
+| 21 | O Claustro do Vento | **na tela: «O Claustro»** (§164) | ECO | `eco` | não | o vento leva o fogo como o boato leva a palavra | depois (3) |
 | 22 | A Antecâmara Fria | manter | (pausa) | | | respiro | |
-| 23 | A Memória da Casa | manter | MEMÓRIA | `memoria` | **sim** | ela acertou; dá confiança antes do Tribunal | depois (3) |
+| 23 | A Memória da Casa | **na tela: «A Encruzilhada»** (§164) | MEMÓRIA | `memoria` | não | ela nomeou os caminhos; os autos, o que a Casa guarda (antes «sim»: o nome ensinava a sala dura) | depois (3) |
 | 24 | O Tribunal dos Rumores | **na tela em pt: "O Tribunal dos Boatos"** (decidido; a chave e o en/es ficam) | JULGAR | `julgar` | não | "boato" é a palavra dela em todas as folhas | lê (frase) |
+
+**Os nomes na tela (06/12, pedido do Pedro; `DESIGN.md` §164):** os apelidos que ensinavam a mecânica ou a solução ficaram mais abstratos na tela
+(o lugar, o que se vê de entrada); a coluna «apelido dela» continua sendo a CHAVE da sala no código. Com isso quase nenhum nome do capítulo 1 bate
+com o título: de todo, só A Biblioteca (SENTENÇA); quase, A Lousa (CONTAR) e O Relógio (ORDEM). No capítulo 2 mudaram O Contrapeso («As Rodas»), A Balança Acesa («A Balança de Areia»), A Lacuna («A Torre»),
+A Balança que Fala («A Balança dos Cestos») e O Fio Pesado («O Forno»).
 
 Índice do capítulo 1: VOCÊ · LIVRO · CONTAR · FOGO · ORDEM · TEMPO · BOATO · PEDRA · SENTENÇA · PENA · CAIR · VERDADE · LUZ · VER · UM · SEGUIR · ECO ·
 MEMÓRIA · JULGAR. Os capítulos 2 a 6 seguem a mesma regra (uma palavra por sala de puzzle, os respiros sem título); as listas se fazem quando as salas

@@ -1146,7 +1146,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     name: 'A Lousa de Giz',
     // (o que se vê da galeria: das pedras que pendem, uma já desceu. Constata a anomalia sem dizer se ela é ponto ou estorvo (serve à isca da cruz
     // MAIS e à saída); "desceu", e não "caiu": ela está na corrente. Sem "chão", que já é da s6. Narrador, 30/11)
-    subtitle: T('Uma pedra já desceu.', 'One stone is already down.', 'Una piedra ya bajó.'),
+    subtitle: T('Pó branco em tudo.', 'White dust on everything.', 'Polvo blanco en todo.'), // (§164: a antiga apontava o centro afundado, a virada)
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

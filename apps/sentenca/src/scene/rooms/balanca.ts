@@ -490,7 +490,7 @@ export function buildBalanca(ctx: Ctx): Room {
   const PR = 0.75;
   return {
     name: 'A Balança',
-    subtitle: Tr('O que pesa igual.', 'What weighs the same.', 'Lo que pesa igual.'),
+    subtitle: Tr('Uma sala redonda.', 'A round room.', 'Una sala redonda.'), // (§164: a antiga traduzia o IGUAL da porta)
     group: kit.group,
     surfaces: kit.surfaces,
     emitters: kit.emitters,

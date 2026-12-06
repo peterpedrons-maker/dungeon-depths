@@ -4,6 +4,8 @@
 // Nada no jogo explica isto: os títulos são avistados (vão para o caderno), quase nenhum se lê no capítulo 1, e no mapa do caderno o título já
 // visto aparece em sépia no meio da sala. Às vezes os dois não batem (A Lei Pequena: os autos dizem só UM; é o erro dela).
 // A chave é o nome da sala em português (o mesmo de roomnames.ts); o valor, o id da palavra no léxico.
+// (DESIGN.md §164, 06/12: vários apelidos mudaram NA TELA, para não ensinar a mecânica. O «bate / não bate» das notas abaixo foi escrito com o
+// nome antigo; com o da tela, A Lacuna, A Balança Acesa e A Balança que Fala deixam de bater. A tabela em dia: HISTORIA.md D3 e DESIGN.md §164)
 export const ROOM_AUTOS: Record<string, string> = {
   'O Poço': 'voce', // (no aro do furo do teto, não em cima de porta: o Poço não tem entrada)
   'O Vestíbulo': 'livro',

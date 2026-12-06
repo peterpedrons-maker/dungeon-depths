@@ -230,7 +230,7 @@ export function buildFio(ctx: Ctx): Room {
   return {
     skyHoles: SKY,
     name: 'O Fio de Fogo',
-    subtitle: T('O fogo não fica onde eu o ponho.', "The fire doesn't stay where I put it.", 'El fuego no se queda donde lo pongo.'),
+    subtitle: T('Escuro aqui embaixo.', 'Dark down here.', 'Oscuro aquí abajo.'), // (§164: a antiga ensinava que o fogo corre)
     group: kit.group,
     surfaces: kit.surfaces,
     emitters: kit.emitters,

@@ -818,7 +818,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'O Contrapeso',
-    subtitle: T('O peso espera.', 'Weight waits.', 'El peso espera.'),
+    subtitle: T('Poços abertos no chão.', 'Open shafts in the floor.', 'Pozos abiertos en el suelo.'), // (§164)
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

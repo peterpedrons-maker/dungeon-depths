@@ -1140,7 +1140,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     chapter: 2,
     name: 'A Lacuna',
     // (o que se vê de cima ao entrar: o pórtico, os ganchos parados sobre as pedras. "Falta o nome." entregava a virada do puzzle. Narrador, 30/11)
-    subtitle: T('Os ganchos esperam.', 'The hooks are waiting.', 'Los ganchos esperan.'),
+    subtitle: T('O chão, lá embaixo.', 'The floor, far below.', 'El suelo, allá abajo.'), // (§164: os ganchos «à espera» apontavam o mecanismo)
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

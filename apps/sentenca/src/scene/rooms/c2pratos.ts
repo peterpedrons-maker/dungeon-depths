@@ -320,7 +320,7 @@ export function buildC2Pratos(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'Os Quatro Pratos',
-    subtitle: T('O peso decide.', 'Weight decides.', 'El peso decide.'),
+    subtitle: T('A sala desce no meio.', 'The room drops in the middle.', 'La sala baja por el medio.'), // (§164)
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

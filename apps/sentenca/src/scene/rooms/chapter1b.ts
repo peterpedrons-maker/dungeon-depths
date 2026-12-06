@@ -228,7 +228,7 @@ function sombraExtra(api: FireExtraApi): FireExtra {
 }
 export const FIRE_SOMBRA: FireSpec = {
   name: 'A Sombra',
-  subtitle: T('Uma tela de pedra.', 'A stone screen.', 'Una pantalla de piedra.'),
+  subtitle: T('Uma pedra de pé.', 'A standing stone.', 'Una piedra en pie.'), // (§164: «tela» dizia projeção)
   hx: 7,
   z0: -14,
   h: 6,
@@ -354,7 +354,7 @@ function escuroExtra(api: FireExtraApi): FireExtra {
 }
 export const FIRE_ESCURO: FireSpec = {
   name: 'O Escuro',
-  subtitle: T('Nada para ler.', 'Nothing to read.', 'Nada que leer.'),
+  subtitle: T('Quente e pequena.', 'Hot and small.', 'Caliente y pequeña.'), // (§164: a antiga mandava procurar a pista em outro lugar)
   hx: 3.4,
   z0: -9,
   h: 3.0,
@@ -1378,7 +1378,7 @@ export const FIRE_DIZEM: FireSpec = {
 export const FIRE_VENTO: FireSpec = {
   ...FIRE_DIZEM,
   name: 'O Claustro do Vento',
-  subtitle: T('O vento leva o fogo.', 'The wind carries the fire.', 'El viento lleva el fuego.'),
+  subtitle: T('O céu, longe demais.', 'The sky, too far away.', 'El cielo, demasiado lejos.'), // (§164: a mesma da sala dura; a antiga ensinava o vento)
   // (UM e DOIS mais para o fundo: os fogaréus ficam a quase 2 m deles, e o dado que vai num cesto não acende um braseiro sem querer)
   braziers: FIRE_DIZEM.braziers.map((b, i) => (i === 0 ? { ...b, x: -2.6, dz: 5.7 } : i === 1 ? { ...b, x: 2.6, dz: 5.7 } : b)),
   extra: ventoExtra,
@@ -1417,7 +1417,7 @@ const DURO_SCALE: Record<string, number> = { medio: 1, grande: 1.5, pequeno: 0.6
 export const FIRE_VENTO_DURO: FireSpec = {
   ...FIRE_VENTO,
   // (narrador, §163.2) a legenda própria da sala dura: «O vento leva o fogo.» ensina, antes de ele ver, como os estandartes queimam (uma dica de
-  // mecânica, L2); aqui só o que se sente ao sair no pátio, a única sala sem teto
+  // mecânica, L2); aqui só o que se sente ao sair no pátio, a única sala sem teto. (§164: a publicada passou a ser a mesma)
   subtitle: T('O céu, longe demais.', 'The sky, too far away.', 'El cielo, demasiado lejos.'),
   braziers: DC.braseiros.map((b) => ({ x: b.x, dz: b.dz, mark: (b as { mark?: string }).mark, scale: DURO_SCALE[b.tamanho] })),
   rule: { kind: 'order', seq: DC.solucao.map(claustroIdx), hints: false },

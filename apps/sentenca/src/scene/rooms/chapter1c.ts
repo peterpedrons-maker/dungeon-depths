@@ -1001,7 +1001,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
 
 export const FIRE_PONTE_FRASES: FireSpec = {
   name: 'A Ponte de Frases',
-  subtitle: T('O que é verdade aguenta.', 'What is true holds.', 'Lo que es verdad aguanta.'),
+  subtitle: T('Embaixo, nada.', 'Below, nothing.', 'Abajo, nada.'), // (§164: a antiga era a regra da sala)
   hx: PF.hx,
   z0: PF.z0,
   h: PF.h,

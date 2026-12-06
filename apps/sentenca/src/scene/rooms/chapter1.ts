@@ -277,7 +277,7 @@ function panoExtra(api: FireExtraApi): FireExtra {
 
 export const FIRE_PANO: FireSpec = {
   name: 'O Pano',
-  subtitle: T('Panos sobre a pedra.', 'Cloths over the stone.', 'Paños sobre la piedra.'),
+  subtitle: T('Alta e estreita.', 'Tall and narrow.', 'Alta y estrecha.'), // (§164: a antiga dizia que embaixo do pano há pedra, a virada)
   hx: 4,
   z0: -12,
   h: 7,

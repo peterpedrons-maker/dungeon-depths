@@ -131,7 +131,7 @@ export function buildChamaCurta(ctx: Ctx): Room {
 
   return {
     name: 'A Chama Curta',
-    subtitle: T('As chamas não duram.', "The flames don't last.", 'Las llamas no duran.'),
+    subtitle: T('O fundo, quase no escuro.', 'The far end, almost in the dark.', 'El fondo, casi a oscuras.'), // (§164: a antiga dizia a mecânica)
     group: kit.group,
     surfaces: kit.surfaces,
     emitters: kit.emitters,

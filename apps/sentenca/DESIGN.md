@@ -7107,3 +7107,77 @@ posições e a arte não mudaram.
 **Conferido:** nenhuma das três aponta o quadro, a memória, o eco ou o veredito; nenhuma fala dela nem do Escrivão (força 0 na escada `HISTORIA.md`
 E2) e nenhuma empurra um final. As mensagens da recusa e da aceitação são as do motor (as mesmas de todas as salas com L3). Se `DURO` virar o padrão,
 as legendas novas substituem as antigas (e a nota de B11 sobre a legenda do Tribunal passa a valer para a nova).
+
+## 164. Os nomes e as legendas que ensinavam: mais abstratos na tela (pedido do Pedro, 06/12; narrador)
+
+**O pedido (Pedro):** «Eu acho que você pode deixar mais abstrato o nome das telas que você achar que vai ensinar.» A régua dele (`docs/DIFICULDADE.md`,
+L2): nenhuma dica de mecânica; a única ajuda é o ensino dos glifos. O cartão de entrada de cada sala (nome e legenda) é a 1ª coisa que o jogador lê ali,
+e vários diziam a mecânica ou a virada antes de ele ver («O Fogo que Corre», «O vento leva o fogo.», «O que é verdade aguenta.», «O peso segura.»).
+
+**Como:** as CHAVES não mudaram (o nome em português à esquerda de `src/story/roomnames.ts` continua sendo o identificador: planta, salvamentos, gemas,
+perguntas, autos, mapa); muda só o `Tx` mostrado, como já era com «O Tribunal dos Boatos» e «A Gaiola». As legendas são o `subtitle` de cada sala
+(publicado, `?duro=1` e `?cap2=1`). Nenhum nome de sala está escrito à mão em outro texto de tela (o caderno, o mapa e os salvamentos usam `roomTitle`;
+os `where` das folhas dela são notas de autor). Glifos, puzzles, posições e arte não mudaram.
+
+**O critério:** o nome novo é o LUGAR, o que se vê ao entrar (a arquitetura ou um objeto que não é a peça da virada), no tom dos apelidos dela, curto e
+lembrável no mapa, sem palavra que antecipe a história. A legenda nova é uma sensação ou um detalhe físico, nunca o que fazer nem como a sala funciona.
+Ficam os nomes que só nomeiam o lugar ou o objeto à vista sem dizer o que ele faz (O Poço, A Lousa, O Pano, A Balança, A Sombra, As Gangorras, O Móbile,
+A Balança Grande...) e os que a história pede.
+
+### 164.1 Os nomes (antes → depois)
+| sala | chave (fica) | na tela: pt · en · es | por quê |
+|---|---|---|---|
+| 4 | O Fio de Fogo | **O Balcão** · The Balcony · El Balcón | o «fio de fogo» é a mecânica (o fogo corre pelas canaletas); o balcão é o lugar de onde ela olhava o chão (e o segredo já diz «sob o balcão») |
+| 6 | A Casa Escreve | **O Relógio** · The Clock · El Reloj | dizia que a lousa que se acende sozinha é a mensagem a seguir; o relógio é o que ela via (uma luz por vez, em laço) e não diz que a lousa é um mapa |
+| 7 | A Chama Curta | **O Portão** · The Gate · El Portón | dizia que as chamas acabam; o portão de grade da antecâmara é a 1ª coisa da sala |
+| 8 | O Que a Casa Confirma | **A Câmara Dupla** · The Double Chamber · La Cámara Doble | traduzia em português a marca CONFIRMADO, que a sala ensina; o lugar é a sala em duas, separadas pela grade |
+| 13 | A Ponte de Madeira | **O Fosso** · The Pit · El Foso | a «ponte de madeira» é exatamente a calha que queima, a virada da sala; entra-se pela boca do fosso |
+| 14 | A Ponte de Frases | **A Ponte** · The Bridge · El Puente | dizia que as frases fazem a ponte; com a de Madeira virando O Fosso, «A Ponte» é única no capítulo |
+| 17 | O Escuro | **A Alcova** · The Alcove · La Alcoba | o nome mandava esperar o escuro, a virada («errar de propósito»); a sala é pequena e baixa («A Cela» ficou de fora: acordar numa cela foi descartado na abertura, `HISTORIA.md` A6) |
+| 20 | O Fogo que Corre | **Os Terraços** · The Terraces · Las Terrazas | dizia a mecânica; as nove plataformas em alturas diferentes |
+| 21 | O Claustro do Vento | **O Claustro** · The Cloister · El Claustro | o vento é a mecânica (leva as fagulhas aos estandartes); o claustro é o lugar |
+| 23 | A Memória da Casa | **A Encruzilhada** · The Crossroads · La Encrucijada | na sala dura, «a ideia nasce do nome» (§163): o quadro lembra o último fogo; o salão com os três anexos é um cruzamento |
+| 28 (c2 s3) | O Contrapeso | **As Rodas** · The Wheels · Las Ruedas | o contrapeso é a virada (o elevador sobe com quem recolhe de dentro); as rodas com catraca são o que se vê |
+| 32 (c2 s7) | A Balança Acesa | **A Balança de Areia** · The Sand Scale · La Balanza de Arena | «acesa» dizia que o que se acende cai e pesa; as bacias com areia; a família das balanças dela continua |
+| 37 (c2 s12) | A Lacuna | **A Torre** · The Tower · La Torre | apontava a casa lisa que o giz preenche, a virada da 1ª ordem com giz; entra-se no alto e a espiral desce por dentro |
+| 40 (c2 s15) | A Balança que Fala | **A Balança dos Cestos** · The Basket Scale · La Balanza de los Cestos | dizia que as frases são a balança dizendo o peso; os cestos fechados são o que se vê |
+| 41 (c2 s16) | O Fio Pesado | **O Forno** · The Furnace · El Horno | somava o fogo que corre e o peso, a mecânica; a fuligem até o teto (a legenda fica) |
+
+**Ficaram, de propósito:** **A Lei Pequena** (o erro dela, `HISTORIA.md` D3: os autos dizem UM e ela leu «pequena»; pago pela p6 e pela p17; o nome não
+ensina, engana de propósito), **O Tribunal dos Boatos** (decidido), **A Antecâmara Fria** (decidido; «fria» é o lugar), **A Sombra** (a sala pede ler
+manchas de LUZ; a sombra é a impressão dela da sala escura e não diz como funciona), **O Pano**, **A Balança**, **A Placa**, **Os Quatro Pratos**,
+**A Lousa de Pedra**, **A Lousa de Giz**, **As Gangorras**, **As Pontes Levadiças**, **O Móbile** (o objeto à vista, sem dizer o que ele faz),
+**O Ensaio** (comparação dela com a Balança Grande; não diz o método) e os respiros e lugares.
+
+### 164.2 As legendas (antes → depois)
+| sala | antes | depois: pt · en · es | por quê |
+|---|---|---|---|
+| O Balcão (4) | O fogo não fica onde eu o ponho. | **Escuro aqui embaixo.** · Dark down here. · Oscuro aquí abajo. | a antiga explicava a mecânica; entra-se embaixo, com os braseiros frios |
+| O Portão (7) | As chamas não duram. | **O fundo, quase no escuro.** · The far end, almost in the dark. · El fondo, casi a oscuras. | a antiga dizia a mecânica; a galeria de 27 m |
+| O Pano (10) | Panos sobre a pedra. | **Alta e estreita.** · Tall and narrow. · Alta y estrecha. | a antiga dizia que debaixo do pano há pedra, a virada; a capela de 7 m |
+| A Balança (12) | O que pesa igual. | **Uma sala redonda.** · A round room. · Una sala redonda. | a antiga traduzia o IGUAL da porta; a rotunda |
+| O Fosso (13) | Madeira sobre o fosso. | **Uma volta inteira até o fundo.** · One full turn down to the bottom. · Una vuelta entera hasta el fondo. | a antiga apontava a madeira; a rampa em espiral |
+| A Ponte (14) | O que é verdade aguenta. | **Embaixo, nada.** · Below, nothing. · Abajo, nada. | a antiga era a regra da sala |
+| A Sombra (16) | Uma tela de pedra. | **Uma pedra de pé.** · A standing stone. · Una piedra en pie. | «tela» dizia projeção |
+| A Alcova (17) | Nada para ler. | **Quente e pequena.** · Hot and small. · Caliente y pequeña. | a antiga mandava procurar a pista em outro lugar; quatro fogos numa sala baixa |
+| O Claustro (21) | O vento leva o fogo. | **O céu, longe demais.** · The sky, too far away. · El cielo, demasiado lejos. | a mesma da sala dura (§163.2): a antiga ensinava o vento |
+| A Antecâmara Fria (22) | Uma moldura vazia. | **O ar não se mexe.** · The air doesn't move. · El aire no se mueve. | a antiga apontava o quadro onde o escuro escreve; depois do vento do Claustro, o ar parado |
+| A Placa (c2 s1) | O peso segura. | **A água pinga aqui.** · Water drips here. · Aquí gotea el agua. | «o peso...» nas três primeiras salas do capítulo era uma aula em série; a viga rachada pinga |
+| Os Quatro Pratos (c2 s2) | O peso decide. | **A sala desce no meio.** · The room drops in the middle. · La sala baja por el medio. | idem; as duas metades, a de baixo 2,5 m abaixo |
+| As Rodas (c2 s3) | O peso espera. | **Poços abertos no chão.** · Open shafts in the floor. · Pozos abiertos en el suelo. | idem; os poços do píer, da laje e do elevador |
+| A Lousa de Pedra (c2 s5) | Pedras por um fio. | **Cheira a ferrugem.** · It smells of rust. · Huele a óxido. | «por um fio» dizia que as pedras vão cair |
+| A Torre (c2 s12) | Os ganchos esperam. | **O chão, lá embaixo.** · The floor, far below. · El suelo, allá abajo. | os ganchos «à espera» apontavam o mecanismo; entra-se pela galeria alta (faz par com «A porta, lá no alto.» das Levadiças) |
+| A Lousa de Giz (c2 s13) | Uma pedra já desceu. | **Pó branco em tudo.** · White dust on everything. · Polvo blanco en todo. | a antiga apontava o centro afundado, a virada da sala |
+
+**Ficaram:** as que só dão o lugar ou a sensação («Uma porta. Um braseiro frio.», «Nove lampiões.», «Uma luz de cada vez.», «Uma lousa. Uma grade.»,
+«A sala sobe.», «Nove plataformas.», «Três câmaras em volta.», «Tudo aqui pende.», «Fuligem até o teto.», as três duras do §163.2...) e **«Iguais por
+fora.»** (A Balança dos Cestos): é a releitura plantada do manto do Escrivão (`HISTORIA.md` E3, força 1); os cestos iguais por fora estão à vista, e as
+frases é que dizem o peso; a legenda não diz qual nem quanto. Mudá-la é decisão de história.
+
+**A história:** com os nomes novos, quase nenhum apelido do capítulo 1 bate com o título dos autos (de todo, só A Biblioteca; quase, A Lousa e O
+Relógio); a tabela `HISTORIA.md` D3 foi posta em dia (a coluna «apelido» continua sendo a chave). Perde-se o «ela acertou» da Memória (MEMÓRIA só se lia
+no cap. 3); fica o «não bate» como regra: ela nomeia o lugar, os autos dizem o que a sala é. No cap. 2, A Lacuna, A Balança Acesa e A Balança que Fala
+deixam de bater (nota em `src/story/autos.ts`). Nenhum nome ou legenda nova fala dela ou do Escrivão (força 0, `HISTORIA.md` E2) nem empurra um final.
+`docs/cap2/textos.md` foi acertado nas salas que tinham tabela.
+
+**Para o Pedro (só se quiser reabrir):** «Iguais por fora.» (acima); e «A Lei Pequena», que é o erro plantado dela e não ensina nada.

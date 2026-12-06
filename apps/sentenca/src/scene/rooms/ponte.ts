@@ -524,7 +524,7 @@ export function buildPonte(ctx: Ctx): Room {
 
   return {
     name: 'A Ponte de Madeira',
-    subtitle: Tr('Madeira sobre o fosso.', 'Wood over the pit.', 'Madera sobre el foso.'),
+    subtitle: Tr('Uma volta inteira até o fundo.', 'One full turn down to the bottom.', 'Una vuelta entera hasta el fondo.'), // (§164: a antiga apontava a madeira, a virada)
     group: kit.group,
     surfaces: kit.surfaces,
     emitters: kit.emitters,
