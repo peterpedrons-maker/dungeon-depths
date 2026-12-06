@@ -7242,3 +7242,79 @@ CRIME e a GRANDE; o dado na PENA) é aceita e a porta abre. A leitura do fundo, 
   («QUATRO IGUAL DOIS E TRÊS CONFIRMADO»): só palavras ensinadas; conferir a leitura da história (o DADO, que é o Boato, B7, pesando num prato e no
   outro: a minha leitura é força 0 para o Escrivão e nenhum final empurrado). As frases da moldura e do CRIME são de peso (sem história). Nenhum
   pensamento nem fala novos; o título dos autos (ANTES) e a legenda ficam, e agora batem com a ideia (a 1ª pesagem é o «antes»).
+
+### 165.1 O Ensaio refeito: a arte da máquina nova (cenógrafo, 06/12)
+
+**O pedido.** Vestir a máquina do §165 sem mudar o puzzle: as barras dos ganchos, as mãos de ferro, os pratos maiores, a tábua larga com os dois
+soquetes, a moldura de uma coluna, o lugar novo dos rótulos e, antes de tudo, **o fundo do QUATRO**, que de 1 m no celular dava ~12 px e não se lia.
+Sem luz sem causa e sem mudar o tamanho do cesto (um cesto maior diria que pesa mais); a arte do §157.5 e a vista da s18 pela grade ficam.
+**Nada do puzzle mudou:** pesos, frases, cestos (tamanho, ganchos, pernas, lugares nos pratos), o ponto das cordas (`braceTop`), as caixas dos pratos,
+a mira, os tempos, a p27, o desvio, a grade. Tudo em `rooms/c2ensaio.ts`, marcado «(a arte, §165.1)».
+
+- **O fundo do QUATRO (o que mais pesava).** O que se via de 1 m era um borrão: a laje era a pedra escura de grão miúdo e claro (`plaqueMat`, 16 px
+  com pixel duro: cada grão do tamanho do fio de cal do glifo), e a luz do dado na mão (a PointLight do dado, a ~1,4 m) a deixava meio clara. No pixel,
+  o que se lê de um glifo talhado é o fio de cal (o sulco escuro em volta tem meio pixel e some); testei a laje clara (o sulco escuro ficaria como
+  traço) e não: o sulco some do mesmo jeito e a laje clara estoura com a luz do dado. O que resolve: **ardósia escura e lisa** (`fundoMat`, um
+  manchado largo e macio, sem grão), **rente ao fundo e do tamanho dele inteiro** (antes ficava 2 cm fora do fundo e ocupava 90 %), com um **friso de
+  ferro** em volta, a cal **menos lascada** (`age` 0,12 → 0,08) e o **glifo 25 % maior no mesmo fundo**: `SALA.fundo.size` 0,08 → 0,10 com as três
+  linhas mais juntas (`SALA.fundo.passo`, 1,22 do glifo; era 1,55 fixo; o centro de leitura de cada linha acompanha). `verify_c2_ensaio`: de 1 m,
+  **29 px no PC e 15 no celular** (eram 23 e 12); na tela, as seis palavras se leem a 1 m no celular (antes nenhuma). A linha de perto (TRÊS e
+  CONFIRMADO) pega mais da luz do dado e brilha mais que as outras: é a luz da mão, igual em toda escrita de perto.
+- **As barras dos ganchos** (12 m de ferro não se seguram só nas pontas): a borda clara em cima (a da viga da balança: de baixo, lê como ferro e não
+  como um risco no teto); nas paredes, a chapa chumbada com dois cravos e um **coxim** de pedra embaixo das três (com caixa); e quatro **pendurais**
+  (x -4, -0,85, 1,65 e 4,5): duas chapas descem pelas faces da viga de pedra, aparafusadas nela, até uma travessa deitada sobre as três barras. Os dois
+  do meio caem bem em cima dos ganchos do UM e do TRÊS (o gancho pende de onde a viga segura). Tudo acima de 5 m, longe dos arremessos e da linha do
+  olho até a tábua.
+- **As mãos de ferro:** retas e na altura da viga, liam como a viga mais comprida. Agora são **forjadas**: o braço afina do pé para a ponta, sai de uma
+  braçadeira no nó das correntes, e embaixo tem uma **mão-francesa curva** (um quarto de arco, de uma haste que desce 0,55 m do nó até 60 % do braço),
+  com uma voluta em cada ponta; na ponta, o gancho de cada coisa (olhal e curva aberta), e no da PENA a travessa em T com as pontas grossas.
+- **Os pratos maiores:** uma saia de ferro por baixo da borda (espessura de bandeja forjada, não de folha) e, nos quatro cantos, uma cantoneira com a
+  argola onde a corrente prende. Nada em cima do lugar dos cestos, do CRIME e do dado; visual só (a caixa é a do motor).
+- **A tábua larga:** uma **laje inteira** (`M.mono`, sem as juntas da cantaria atrás dos glifos) com um **filete** talhado entre as duas linhas (cada
+  linha e o soquete dela num registro só) e um **aro de ferro** em cada soquete (apagado, lê como soquete e não como um quadrado escuro). Efeito de
+  longe: de onde se pesa (1,6 m na frente de cada prato, a 12 m) a tábua agora aparece no quadro, atrás das correntes; antes sumia na parede.
+  Conferido que nada da arte do §157.5 tapa a vista dela de cada prato (o lampião fica acima, as barras e os pendurais acima de 5 m).
+- **A moldura de uma coluna:** encolheu de 5,9 para 3,3 m (`SALA.moldura.z0/z1` -9,15 / -12,45, o centro e as linhas no mesmo lugar), ganhou as
+  **ombreiras** dos lados e o fundo virou laje inteira (`M.mono`). A lanterna do nicho continua no meio dela.
+- **Os rótulos CRIME e PENA** (no lugar novo, que é do enigmista): a sombra de contato e o pé úmido (a sala é molhada). Sem plinto (seria um degrau
+  de 5 cm sem caixa).
+- **Desempenho** (celular emulado, `renderer.info`, as mesmas quatro vistas, antes → depois): entrada 455 → 465 chamadas (93 → 95 mil triângulos),
+  balança 309 → 319, alto 248 → 255, volta 600 → 608; sombra e luzes as mesmas (nenhuma luz nova).
+- **Testes:** `tsc`, `npm run build`, `npm run verificar` (tudo certo), `verify_c2_ensaio` (OK), `verify_c2_cestos` e `verify_c2_balanca_grande` (OK),
+  `verify_colisao` (todas as salas; o Ensaio sem buraco). No navegador, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página, com ações de
+  jogo (o teste do enigmista: o Fogo arremessado nas cordas, o Peso posicionado, o recolher): o QUATRO cai e capota e as quatro linhas do fundo vão
+  para o caderno; a 1ª pesagem só anota, a 2ª errada traz a recusa e a sala volta inteira; a solução é aceita e a porta abre. Capturas:
+  `docs/videos/c2s17_maq_fundo_celular.png` (o fundo a 1 m no celular, antes e depois, ampliado) e `c2s17_maq_balanca.png` (a máquina de frente, PC).
+- **Para os outros.** **[motor]** com o dado na mão, olhando o fundo de mais de 1,1 m, o **fantasma do dado** (a marca de onde ele pousaria) cai em
+  cima da laje e tapa a frase (de 1 m ou menos ele não aparece). Não é da sala: vale para toda escrita deitada ao alcance do arremesso; uma saída
+  seria o fantasma não aparecer sobre uma inscrição que se está lendo. Não mexi. **[enigmista]** `SALA.fundo.size` e o `passo` são de leitura (o
+  verificador já mede: 15 px no celular); se preferir outro passo, a laje tem folga até ~0,105.
+
+
+**O que se conferiu** (só história e língua; nenhum glifo, puzzle ou tempo mudou):
+- **As duas linhas da porta**, «PENA E DADO IGUAL CRIME CONFIRMADO» e «PENA IGUAL CRIME E DADO CONFIRMADO»: 6 símbolos, nenhuma palavra nova
+  (`verify_vocabulario` e `verify_c2_vocabulario` OK), na forma das equações do capítulo 2 e na marca de toda porta depois da sala 8. **Escrivão,
+  força 0:** nada nelas é dela nem do Escrivão; que o dado era dela (B7) é invisível até a nota, e uma frase de peso com DADO não o mostra. **Nenhum
+  final empurrado:** as duas linhas são simétricas (o dado num prato, depois no outro), então nenhuma diz onde o boato «pousa»; o CONFIRMADO é o
+  de toda porta (o mesmo da s15 e da s18), não uma escolha. **Um ganho:** no altar da s18 o jogador lê «PENA IGUAL CRIME BOATO» logo depois de
+  ter cumprido «PENA IGUAL CRIME E DADO»; o DADO no lugar onde a linha 2 tem BOATO rima com o que ele já sabe (a parte A: o dado é o Boato, a 1ª
+  fala). É parte A, não segredo: não entra na tabela E3.
+- **O fundo do QUATRO**, «QUATRO IGUAL DOIS E TRÊS CONFIRMADO»: frase de peso, sem história. DOIS e TRÊS sozinhos são nomes (a lição da s15:
+  o número antes da coisa é quantidade; sozinho, nome); o «2 + 3» é a armadilha que o enigmista já mede. Força 0.
+- **A moldura e o CRIME**: de peso, sem história. «UM E TRÊS IGUAL TRÊS PEQUENO CONFIRMADO» tem 7 símbolos (o excesso já aceito na Lacuna e na
+  s17 antiga) e põe o TRÊS nome e o TRÊS quantidade na mesma frase: é a lição cobrada, fica. O CRIME pesa outra coisa aqui e na s18: a mesma
+  dúvida da p27 («Se eu soubesse o que fiz, saberia quanto falta.»), sem texto.
+- **O título dos autos, ANTES:** fica. Agora a ordem importa (a 1ª pesagem é a de baixo), e por isso se conferiu de novo: ANTES não diz qual
+  linha vem antes, nem corda, nem prato; que há duas pesagens a tábua já mostra; quem lê ANTES como «a de cima primeiro» cai na armadilha de
+  quem não leu. Não é dica de mecânica (CLAUDE.md). Bate com o nome (a 1ª pesagem é o ensaio, e conta). Força 0 na E2, como no §157.
+- **A legenda**, «Ar frio, lá do fundo.»: fica. Não fala da máquina (nem da velha nem da nova): o clima e o fundo. Abstrata, força 0.
+- **A p27** («Se eu soubesse o que fiz, saberia quanto falta. / Nem a pedra sabe. Ela também pergunta.»): o desvio, a lisa e o nicho não
+  mudaram; nada nela falava da máquina antiga. Fica. 7 / 8 / 7 linhas.
+- **Sem pensamento e sem fala do dado**, como antes, e com mais razão: uma frase sobre as duas pesagens seria a dica da ordem.
+
+**O que estava falso e se corrigiu:** o comentário do ANTES em `src/story/autos.ts` («queimar UM e QUATRO não pede ordem», da s17 antiga) e, em
+`docs/cap2/textos.md` («O Ensaio»), o erro «A balança pendeu.» (hoje é a recusa comum, `src/story/recusa.ts`), com uma nota de que as linhas
+sobre boatos e lei ali são da versão antiga. Nenhum texto de tela falava da s17 antiga (makeCestos, «ACENDER DOIS», boatos, lei, trave).
+
+**Para os outros.** **[enigmista]** o comentário da s17 em `src/scene/engine/constants.ts` (a linha do `buildC2Ensaio`) ainda descreve a máquina
+antiga (boatos, a lei, «o dado vai no CRIME»); é comentário de código, fica com você.

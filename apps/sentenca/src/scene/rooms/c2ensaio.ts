@@ -47,7 +47,7 @@ import { HER_PAGES } from '../../story/herpages';
 // pesada primeiro (o índice em `porta.linhas`) e o estado de cada pesagem (`v`: o prato de cada V que caiu; `cai`: o que caiu dos braços).
 // `desvio`, `grade`, `p27`: como eram (§157).
 // prettier-ignore
-const SALA = {"sala":{"X0":-6,"X1":6,"Z1":2,"Z0":-20,"TETO":7.5,"GAL":4,"GZ":0.4},"escada":{"x0":-6,"x1":-4.3,"zTop":0.4,"zPe":-6.6,"n":23},"porta":{"lado":"R","z":-11,"linhas":[["pena","e","dado","igual","crime","conf"],["pena","igual","crime","e","dado","conf"]],"tx":-0.2,"ys":[3.9,3.25],"size":0.26},"balanca":{"x":0.4,"z":-11,"hook":4.6,"desce":0.6,"braco":1.9,"thmax":0.1,"panY":0.95,"pan":{"w":2.2,"d":2.1},"dado_dz":0.7,"alto":0.45},"crime":{"peso":4,"w":0.95,"h":0.62,"d":0.46,"dx":-0.4,"dz":-0.15,"frase":[["crime","igual"],["n2","grande","conf"]],"size":0.15},"cesto":{"w":0.4,"h":0.36,"d":0.38},"ganchoY":5.0,"barraY":5.12,"cestos":[{"nome":"n1","peso":2,"v":["C","P"],"spots":{"C":[0.65,-0.3],"P":[-0.65,-0.3]}},{"nome":"n2","peso":8,"v":["C","P"],"spots":{"C":[-0.55,-0.82],"P":[0.55,-0.82]}},{"nome":"n3","peso":1,"v":["C","P"],"spots":{"C":[0.65,0.3],"P":[-0.65,0.3]}},{"nome":"n4","peso":9,"braco":"P","dz":0.4,"fundo":["n4","igual","n2","e","n3","conf"]}],"fundo":{"size":0.08},"pedras":[{"nome":"grande","peso":2,"braco":"C","dz":0,"w":0.46,"h":0.34,"d":0.34},{"nome":"pequeno","peso":1,"braco":"P","dz":-0.4,"w":0.3,"h":0.22,"d":0.24}],"braco":{"arm":1.55,"y":-0.3},"dado":2,"conf":[{"w":["n1","igual","n3","e","pequeno","conf"]},{"w":["n1","e","n3","igual","n3","pequeno","conf"]},{"w":["n2","igual","crime","e","crime","conf"]}],"moldura":{"x":-6,"zc":-10.8,"ys":[2.25,1.75,1.25],"size":0.21,"z0":-7.9,"z1":-13.75,"y0":0.78,"y1":2.78},"rotulos":{"crime":[-4.4,-9.6],"pena":[5.0,-9.6],"y":0.72,"size":0.24},"solucao":{"primeira":1,"S":{"v":{"n3":"C"},"cai":["pequeno"]},"T":{"v":{"n3":"C","n1":"P","n2":"C"},"cai":["pequeno","grande"]}},"desvio":{"x0":2.8,"z":-16.6,"esp":0.3,"h":3.6},"grade":{"z":-18.3,"w":2.0,"y":0.8,"h":2.0},"p27":{"lisa":{"x":3.85,"y":1.55,"w":1.3,"h":0.42,"size":0.2,"w_":["abrir","pedra","conf"]},"soquete":{"x":3.85,"y":0.98,"r":0.45},"nicho":{"x":5.15,"y":1.0,"w":0.46,"h":0.4,"d":0.3},"tabua":{"x":5.15,"y":2.05,"size":0.17,"w_":["condenado","crime","perg"]},"espera":0.9},"tempo":{"corda":0.8,"balanco":0.9,"leitura":0.6,"pesa":1.6,"escuro":2.5,"tomba":0.4},"queima":{"hit":0.2}}; // fim da SALA
+const SALA = {"sala":{"X0":-6,"X1":6,"Z1":2,"Z0":-20,"TETO":7.5,"GAL":4,"GZ":0.4},"escada":{"x0":-6,"x1":-4.3,"zTop":0.4,"zPe":-6.6,"n":23},"porta":{"lado":"R","z":-11,"linhas":[["pena","e","dado","igual","crime","conf"],["pena","igual","crime","e","dado","conf"]],"tx":-0.2,"ys":[3.9,3.25],"size":0.26},"balanca":{"x":0.4,"z":-11,"hook":4.6,"desce":0.6,"braco":1.9,"thmax":0.1,"panY":0.95,"pan":{"w":2.2,"d":2.1},"dado_dz":0.7,"alto":0.45},"crime":{"peso":4,"w":0.95,"h":0.62,"d":0.46,"dx":-0.4,"dz":-0.15,"frase":[["crime","igual"],["n2","grande","conf"]],"size":0.15},"cesto":{"w":0.4,"h":0.36,"d":0.38},"ganchoY":5.0,"barraY":5.12,"cestos":[{"nome":"n1","peso":2,"v":["C","P"],"spots":{"C":[0.65,-0.3],"P":[-0.65,-0.3]}},{"nome":"n2","peso":8,"v":["C","P"],"spots":{"C":[-0.55,-0.82],"P":[0.55,-0.82]}},{"nome":"n3","peso":1,"v":["C","P"],"spots":{"C":[0.65,0.3],"P":[-0.65,0.3]}},{"nome":"n4","peso":9,"braco":"P","dz":0.4,"fundo":["n4","igual","n2","e","n3","conf"]}],"fundo":{"size":0.1,"passo":1.22},"pedras":[{"nome":"grande","peso":2,"braco":"C","dz":0,"w":0.46,"h":0.34,"d":0.34},{"nome":"pequeno","peso":1,"braco":"P","dz":-0.4,"w":0.3,"h":0.22,"d":0.24}],"braco":{"arm":1.55,"y":-0.3},"dado":2,"conf":[{"w":["n1","igual","n3","e","pequeno","conf"]},{"w":["n1","e","n3","igual","n3","pequeno","conf"]},{"w":["n2","igual","crime","e","crime","conf"]}],"moldura":{"x":-6,"zc":-10.8,"ys":[2.25,1.75,1.25],"size":0.21,"z0":-9.15,"z1":-12.45,"y0":0.78,"y1":2.78},"rotulos":{"crime":[-4.4,-9.6],"pena":[5.0,-9.6],"y":0.72,"size":0.24},"solucao":{"primeira":1,"S":{"v":{"n3":"C"},"cai":["pequeno"]},"T":{"v":{"n3":"C","n1":"P","n2":"C"},"cai":["pequeno","grande"]}},"desvio":{"x0":2.8,"z":-16.6,"esp":0.3,"h":3.6},"grade":{"z":-18.3,"w":2.0,"y":0.8,"h":2.0},"p27":{"lisa":{"x":3.85,"y":1.55,"w":1.3,"h":0.42,"size":0.2,"w_":["abrir","pedra","conf"]},"soquete":{"x":3.85,"y":0.98,"r":0.45},"nicho":{"x":5.15,"y":1.0,"w":0.46,"h":0.4,"d":0.3},"tabua":{"x":5.15,"y":2.05,"size":0.17,"w_":["condenado","crime","perg"]},"espera":0.9},"tempo":{"corda":0.8,"balanco":0.9,"leitura":0.6,"pesa":1.6,"escuro":2.5,"tomba":0.4},"queima":{"hit":0.2}}; // fim da SALA
 type PId = 'C' | 'P';
 
 // (a arte, §157.5) a pedra polida da p27: a MESMA da s15 (o giz lê; o jogador já a conhece), um tom mais fria: no desvio a única luz é a tocha, e o
@@ -85,6 +85,37 @@ function lightChain(pts: THREE.Vector3[], link: number, thick: number) {
   base.dispose();
   return g;
 }
+
+// (a arte, §165.1) a geometria sem índice e sem uv, para juntar peças de ferro numa malha só
+const keep0 = (g: THREE.BufferGeometry) => {
+  const gg = g.index ? g.toNonIndexed() : g;
+  if (gg.attributes.uv) gg.deleteAttribute('uv');
+  return gg;
+};
+// (a arte, §165.1) a laje do fundo do QUATRO: ARDÓSIA, escura, fosca e sem grão (só um manchado largo e macio). No pixel, o que se lê do glifo é
+// o fio de cal (o sulco escuro em volta tem meio pixel e some): na pedra de antes, o grão miúdo e claro (2 cm, o tamanho do fio) brigava com ele, e
+// a luz do dado na mão deixava a laje meio clara. Escura e lisa, só a cal fica clara ali. (Não é a pedra polida da lisa: aquela é clara e fria)
+let fundoM: THREE.MeshLambertMaterial | null = null;
+const fundoMat = () => {
+  if (fundoM) return fundoM;
+  const N = 8;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  let s = 4421;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const v = r();
+      g.fillStyle = v < 0.18 ? '#26241f' : v < 0.85 ? '#2b2924' : '#312e28';
+      g.fillRect(x, y, 1, 1);
+    }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.LinearFilter; // (o manchado largo e macio: em pixel duro, o grão ficaria do tamanho do traço do glifo)
+  t.minFilter = THREE.LinearFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return (fundoM = new THREE.MeshLambertMaterial({ map: t }));
+};
 
 const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
   const m = new THREE.Mesh(g, mat);
@@ -389,12 +420,44 @@ export function buildC2Ensaio(ctx: Ctx): Room {
     const its = items.filter((it) => it.pan === id);
     if (!its.length) continue;
     const side = id === 'C' ? -1 : 1;
+    // (a arte, §165.1) a MÃO DE FERRO forjada: o braço sai de uma braçadeira no nó das correntes e tem embaixo uma MÃO-FRANCESA curva (um quarto
+    // de arco, de uma haste que desce do nó até perto da ponta), com uma voluta em cada ponta. Reta e na altura da viga, ela lia como a viga mais
+    // comprida; com o arco embaixo, lê como um braço preso ao prato. Na ponta, o gancho de cada coisa (no da PENA, a travessa em T). O ponto da
+    // corda (`braceTop`) não mudou
     const yb = P[id].drop - 0.14;
-    const parts: THREE.BufferGeometry[] = [new THREE.BoxGeometry(BR.arm, 0.06, 0.06).toNonIndexed().translate((side * BR.arm) / 2, yb, 0)];
+    const A = BR.arm;
+    const parts: THREE.BufferGeometry[] = [];
+    const put = (g: THREE.BufferGeometry, x: number, y: number, z: number) => parts.push(keep0(g).translate(x, y, z));
+    // o braço: mais grosso no pé, afinando para a ponta (dois lances), e a braçadeira no nó
+    put(new THREE.BoxGeometry(A * 0.55, 0.075, 0.065), (side * A * 0.55) / 2, yb, 0);
+    put(new THREE.BoxGeometry(A * 0.47, 0.055, 0.05), side * (A * 0.55 + (A * 0.47) / 2), yb, 0);
+    put(new THREE.BoxGeometry(0.16, 0.13, 0.15), 0, yb, 0);
+    // a haste que desce do nó e a mão-francesa curva (do pé da haste até 60 % do braço)
+    const HB = 0.55;
+    const AB = A * 0.6;
+    put(new THREE.BoxGeometry(0.05, HB, 0.05), 0, yb - HB / 2, 0);
+    const NS = 8;
+    for (let k = 0; k < NS; k++) {
+      const t0 = (k / NS) * (Math.PI / 2);
+      const t1 = ((k + 1) / NS) * (Math.PI / 2);
+      const p0 = [side * AB * Math.sin(t0), yb - HB * Math.cos(t0)];
+      const p1 = [side * AB * Math.sin(t1), yb - HB * Math.cos(t1)];
+      const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      parts.push(keep0(new THREE.BoxGeometry(L + 0.012, 0.042, 0.04)).rotateZ(Math.atan2(p1[1] - p0[1], p1[0] - p0[0])).translate((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 0));
+    }
+    // as volutas: no pé da haste (enrolada para dentro) e na ponta do braço (enrolada para cima, depois do gancho)
+    parts.push(keep0(new THREE.TorusGeometry(0.06, 0.016, 4, 10, Math.PI * 1.4)).rotateZ(side < 0 ? 0 : Math.PI).translate(-side * 0.06, yb - HB, 0));
+    parts.push(keep0(new THREE.TorusGeometry(0.05, 0.014, 4, 10, Math.PI * 1.4)).rotateZ(side < 0 ? Math.PI * 0.6 : -Math.PI * 1.0).translate(side * (A + 0.07), yb + 0.05, 0));
+    // os ganchos (a travessa em T quando são dois): o olhal e a curva aberta para fora
     const dzs = its.map((it) => it.dz);
-    if (Math.max(...dzs) - Math.min(...dzs) > 0.01) parts.push(new THREE.BoxGeometry(0.06, 0.06, Math.max(...dzs) - Math.min(...dzs) + 0.08).toNonIndexed().translate(side * BR.arm, yb, (Math.max(...dzs) + Math.min(...dzs)) / 2));
-    for (const dz of dzs) parts.push(new THREE.BoxGeometry(0.08, 0.16, 0.08).toNonIndexed().translate(side * BR.arm, yb - 0.06, dz));
-    for (const g of parts) if (g.attributes.uv) g.deleteAttribute('uv');
+    if (Math.max(...dzs) - Math.min(...dzs) > 0.01) {
+      put(new THREE.BoxGeometry(0.055, 0.055, Math.max(...dzs) - Math.min(...dzs) + 0.1), side * A, yb, (Math.max(...dzs) + Math.min(...dzs)) / 2);
+      for (const s of [-1, 1]) put(new THREE.BoxGeometry(0.07, 0.07, 0.03), side * A, yb, (s > 0 ? Math.max(...dzs) : Math.min(...dzs)) + s * 0.065);
+    }
+    for (const dz of dzs) {
+      put(new THREE.BoxGeometry(0.03, 0.07, 0.03), side * A, yb - 0.055, dz);
+      parts.push(keep0(new THREE.TorusGeometry(0.035, 0.012, 4, 8, Math.PI * 1.5)).rotateY(Math.PI / 2).rotateX(Math.PI * 0.25).translate(side * A, yb - 0.115, dz));
+    }
     const m = new THREE.Mesh(mergeGeometries(parts)!, M.iron);
     m.userData.noCollide = true; // (alto, perto do gancho da ponta)
     m.castShadow = true;
@@ -434,20 +497,38 @@ export function buildC2Ensaio(ctx: Ctx): Room {
       for (const pp of ins.panels) body.attach(pp.mesh);
     }
     if (it.fundo) {
-      // O FUNDO: uma laje de pedra escura com a frase em linhas de dois, feita como se fosse a frente e girada um quarto de volta para baixo
+      // O FUNDO: a laje com a frase em linhas de dois, feita como se fosse a frente e girada um quarto de volta para baixo.
+      // (a arte, §165.1) a laje é de ARDÓSIA escura e lisa (`fundoMat`), rente ao fundo (antes ficava 2 cm fora dele) e do tamanho do fundo inteiro,
+      // com um friso de ferro em volta; as linhas mais juntas (`passo`) deixam o glifo 25 % maior no MESMO fundo (o cesto não cresce: um cesto maior
+      // diria que pesa mais), e a cal menos lascada (`age`)
       const FS = SALA.fundo.size;
+      const FP = SALA.fundo.passo * FS;
       const fg = new THREE.Group();
       fg.position.y = it.h / 2;
       body.add(fg);
       fg.updateMatrixWorld(true);
-      const pl = placed(new THREE.BoxGeometry(it.w * 0.9, it.d * 0.92, 0.02), plaqueMat(), 0, 0, it.d / 2 + 0.012);
+      const zb = it.h / 2; // (do meio do cesto até o fundo: a frente local de `fg` vira o fundo)
+      const pl = placed(new THREE.BoxGeometry(it.w - 0.01, it.d - 0.01, 0.008), fundoMat(), 0, 0, zb + 0.004);
       pl.userData.noCollide = true;
       fg.add(pl);
+      const lip = new THREE.Mesh(
+        mergeGeometries(
+          [
+            [it.w + 0.012, 0.022, 0, (it.d + 0.001) / 2],
+            [it.w + 0.012, 0.022, 0, -(it.d + 0.001) / 2],
+            [0.022, it.d, (it.w + 0.001) / 2, 0],
+            [0.022, it.d, -(it.w + 0.001) / 2, 0],
+          ].map(([w, d, x, y]) => keep0(new THREE.BoxGeometry(w, d, 0.014)).translate(x, y, zb + 0.007)),
+        )!,
+        M.ironDark,
+      );
+      lip.userData.noCollide = true;
+      fg.add(lip);
       fg.updateMatrixWorld(true);
       const rows: string[][] = [];
       for (let k = 0; k < it.fundo.length; k += 2) rows.push(it.fundo.slice(k, k + 2));
       fundo = rows.map((ws, k) => {
-        const ins = kit.inscribe({ words: ws, x: foot.x, y: foot.y + it.h / 2 + ((rows.length - 1) / 2 - k) * FS * 1.55, z: foot.z + it.d / 2 + 0.026, nx: 0, nz: 1, size: FS, age: 0.12, seed: 1891 + k * 3 });
+        const ins = kit.inscribe({ words: ws, x: foot.x, y: foot.y + it.h / 2 + ((rows.length - 1) / 2 - k) * FP, z: foot.z + zb + 0.016, nx: 0, nz: 1, size: FS, age: 0.08, seed: 1891 + k * 3 });
         for (const pp of ins.panels) fg.attach(pp.mesh);
         return ins;
       });
@@ -513,6 +594,68 @@ export function buildC2Ensaio(ctx: Ctx): Room {
     kit.group.add(m);
     for (const z of barZs) boxes.push({ min: V(X0, SALA.barraY - 0.05, z - 0.05), max: V(X1, SALA.barraY + 0.05, z + 0.05) });
   }
+  {
+    // (a arte, §165.1) AS BARRAS DOS GANCHOS como peça de ferraria: 12 m de ferro não se seguram só nas pontas. A borda clara em cima (a da viga da
+    // balança: de baixo, a barra lê como ferro e não como um risco escuro no teto); nas paredes, a chapa chumbada com dois cravos e um coxim de
+    // pedra embaixo das três; e quatro PENDURAIS: duas chapas descem pelas faces da viga de pedra, aparafusadas nela, até uma travessa deitada por
+    // cima das três barras. Dois deles caem bem em cima dos ganchos do UM e do TRÊS (o gancho pende de onde a viga segura). Tudo acima de 5 m: longe
+    // dos arremessos (o Fogo chega a ~3,6 m) e da linha do olho até a tábua da porta (passa a ~4,7 m ali, vindo da galeria)
+    const BY = SALA.barraY;
+    const zs = [...barZs].sort((a, b) => a - b);
+    const zA = zs[0] - 0.05;
+    const zB = zs[zs.length - 1] + 0.05;
+    const iron: THREE.BufferGeometry[] = [];
+    const ironD: THREE.BufferGeometry[] = [];
+    const put = (arr: THREE.BufferGeometry[], g: THREE.BufferGeometry, x: number, y: number, z: number) => arr.push(keep0(g).translate(x, y, z));
+    for (const z of zs) put(iron, new THREE.BoxGeometry(X1 - X0, 0.022, 0.1), (X0 + X1) / 2, BY + 0.06, z);
+    // nas paredes: as chapas, os cravos e o coxim de pedra
+    for (const [xw, s] of [[X0, 1], [X1, -1]] as const) {
+      for (const z of zs) {
+        put(iron, new THREE.BoxGeometry(0.03, 0.26, 0.2), xw + s * 0.015, BY, z);
+        for (const dy of [-0.08, 0.08]) put(ironD, new THREE.BoxGeometry(0.04, 0.045, 0.045), xw + s * 0.04, BY + dy, z);
+      }
+      B.stone(0.26, 0.16, zB - zA + 0.3, M.dressed, xw + s * 0.13, BY - 0.13, (zA + zB) / 2);
+      boxes.push({ min: V(Math.min(xw, xw + s * 0.26), BY - 0.21, zA - 0.15), max: V(Math.max(xw, xw + s * 0.26), BY - 0.05, zB + 0.15) });
+    }
+    // os pendurais (na viga da balança, z de BA.z - 0.25 a BA.z + 0.25; o fundo dela a TETO - 0,6)
+    const vb = TETO - 0.6;
+    for (const x of [-4.0, BA.x - BA.braco + 0.65, BA.x + BA.braco - 0.65, 4.5]) {
+      put(ironD, new THREE.BoxGeometry(0.06, 0.035, zB - zA + 0.08), x, BY + 0.088, (zA + zB) / 2); // a travessa, deitada nas barras
+      for (const fz of [BA.z - 0.262, BA.z + 0.262]) {
+        put(ironD, new THREE.BoxGeometry(0.06, vb + 0.24 - (BY + 0.1), 0.022), x, (vb + 0.24 + BY + 0.1) / 2, fz);
+        put(iron, new THREE.BoxGeometry(0.06, 0.06, 0.03), x, vb + 0.14, fz + Math.sign(fz - BA.z) * 0.012); // a cabeça do parafuso na viga
+      }
+    }
+    for (const [arr, mat] of [[iron, M.iron], [ironD, M.ironDark]] as const) {
+      const m = new THREE.Mesh(mergeGeometries(arr)!, mat);
+      m.userData.noCollide = true; // (alto: acima de onde o dado chega; o coxim tem caixa)
+      m.castShadow = true;
+      kit.group.add(m);
+    }
+  }
+  {
+    // (a arte, §165.1) OS PRATOS MAIORES: 2,2 × 2,1 m de chapa pedem a ferragem de uma peça grande. Por baixo da borda, uma saia de ferro (o prato
+    // fica com espessura de bandeja forjada e não de folha); nos quatro cantos, uma cantoneira com a argola onde a corrente prende. Nada em cima do
+    // lugar dos cestos, do CRIME e do dado (as cantoneiras ficam a mais de 0,85 m do meio, fora deles); visual só (a caixa é a do prato)
+    const PW = BA.pan.w;
+    const PD = BA.pan.d;
+    for (const id of PIDS) {
+      const parts: THREE.BufferGeometry[] = [];
+      const put = (g: THREE.BufferGeometry, x: number, y: number, z: number) => parts.push(keep0(g).translate(x, y, z));
+      for (const s of [-1, 1]) {
+        put(new THREE.BoxGeometry(PW, 0.07, 0.025), 0, -0.095, s * (PD / 2 - 0.013));
+        put(new THREE.BoxGeometry(0.025, 0.07, PD), s * (PW / 2 - 0.013), -0.095, 0);
+      }
+      for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        parts.push(keep0(new THREE.BoxGeometry(0.2, 0.014, 0.2)).rotateY(Math.PI / 4).translate(sx * (PW / 2 - 0.07), 0.057, sz * (PD / 2 - 0.07)));
+        parts.push(keep0(new THREE.TorusGeometry(0.035, 0.011, 4, 8)).rotateY(Math.atan2(sx, sz) + Math.PI / 2).translate(sx * (PW / 2 - 0.05), 0.095, sz * (PD / 2 - 0.05)));
+      }
+      const m = new THREE.Mesh(mergeGeometries(parts)!, M.iron);
+      m.userData.noCollide = true; // (a caixa do prato é a do motor)
+      m.castShadow = true;
+      P[id].g.add(m);
+    }
+  }
 
   // os RÓTULOS: CRIME à esquerda, PENA à direita, por fora do que pende dos braços (as pedrinhas da s15)
   const RO = SALA.rotulos;
@@ -521,6 +664,9 @@ export function buildC2Ensaio(ctx: Ctx): Room {
     B.stone(0.58, 0.08, 0.38, M.dressed, x, 0.99, z);
     kit.solid(new THREE.Box3(V(x - 0.29, 0, z - 0.19), V(x + 0.29, 1.03, z + 0.19)));
     kit.inscribe({ words: [w], x, y: RO.y, z: z + 0.155, nx: 0, nz: 1, size: RO.size, age: 0.12, seed: 1731 + w.length, frame: true });
+    // (a arte, §165.1) o marco assentado no chão: a sombra de contato e o pé úmido (a sala é molhada; a pedra bebe a água do chão)
+    kit.contact(x, z, 0.85, 0.6);
+    kit.damp(x, 0.32, z + 0.152, 0, 1, 0.5);
   }
 
   // ══ A MOLDURA (parede da esquerda, depois da escada): as três confirmadas, uma embaixo da outra ══
@@ -528,9 +674,12 @@ export function buildC2Ensaio(ctx: Ctx): Room {
   {
     const zc = (MO.z0 + MO.z1) / 2;
     const w = MO.z0 - MO.z1;
-    B.stone(0.08, MO.y1 - MO.y0, w, M.dressed, X0 + 0.04, (MO.y0 + MO.y1) / 2, zc);
+    // (a arte, §165.1) uma coluna só: a moldura encolheu para caber nas três linhas (era a de duas colunas, de 5,9 m) e ganhou as ombreiras dos
+    // lados; o fundo dela é uma laje inteira (`mono`, sem as juntas da cantaria passando por trás dos glifos)
+    B.stone(0.08, MO.y1 - MO.y0, w, M.mono, X0 + 0.04, (MO.y0 + MO.y1) / 2, zc);
     B.stone(0.16, 0.1, w + 0.1, M.dressed, X0 + 0.08, MO.y1 + 0.05, zc);
     B.stone(0.16, 0.1, w + 0.1, M.dressed, X0 + 0.08, MO.y0 - 0.05, zc);
+    for (const s of [-1, 1]) B.stone(0.14, MO.y1 - MO.y0, 0.12, M.dressed, X0 + 0.07, (MO.y0 + MO.y1) / 2, zc + s * (w / 2 - 0.06));
     boxes.push({ min: V(X0, MO.y0 - 0.1, MO.z1 - 0.05), max: V(X0 + 0.16, MO.y1 + 0.1, MO.z0 + 0.05) });
     rects.push([X0, MO.z1 - 0.05, X0 + 0.2, MO.z0 + 0.05]);
   }
@@ -545,7 +694,10 @@ export function buildC2Ensaio(ctx: Ctx): Room {
   const tabX1 = PO.tx + LW / 2 + 0.75;
   const tabC = (tabX0 + tabX1) / 2;
   const tyc = (PO.ys[0] + PO.ys[1]) / 2;
-  B.stone(tabX1 - tabX0, 1.15, 0.04, M.dressed, tabC, tyc, Z0 + 0.012);
+  // (a arte, §165.1) a tábua larga é uma laje inteira (`mono`: sem as juntas da cantaria atrás dos glifos), com um filete talhado entre as duas
+  // linhas: cada linha e o soquete dela ficam num registro só
+  B.stone(tabX1 - tabX0, 1.15, 0.04, M.mono, tabC, tyc, Z0 + 0.012);
+  B.stone(tabX1 - tabX0 - 0.2, 0.035, 0.03, M.dressed, tabC, tyc, Z0 + 0.047);
   B.stone(tabX1 - tabX0 + 0.2, 0.08, 0.13, M.dressed, tabC, tyc + 0.615, Z0 + 0.065);
   B.stone(tabX1 - tabX0 + 0.1, 0.06, 0.1, M.dressed, tabC, tyc - 0.605, Z0 + 0.05);
   boxes.push({ min: V(tabX0 - 0.1, tyc + 0.575, Z0), max: V(tabX1 + 0.1, tyc + 0.655, Z0 + 0.13) }, { min: V(tabX0 - 0.05, tyc - 0.635, Z0), max: V(tabX1 + 0.05, tyc - 0.575, Z0 + 0.1) });
@@ -574,6 +726,11 @@ export function buildC2Ensaio(ctx: Ctx): Room {
     dot.position.set(sx, sy, Z0 + 0.125);
     dot.userData.noCollide = true;
     kit.group.add(dot);
+    // (a arte, §165.1) o aro de ferro do soquete: de longe, o soquete apagado lê como soquete (um furo com aro) e não como um quadrado escuro
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.022, 4, 12), M.iron);
+    aro.position.set(sx, sy, Z0 + 0.124);
+    aro.userData.noCollide = true;
+    kit.add(aro, false);
     socks.push(m);
     sockGlow.push(kit.light(sx, sy, Z0 + 0.35, 0xff7a2e, 0)); // (o soquete aceso acende a pedra em volta: de longe, o ponto vira brilho)
   });
@@ -1299,7 +1456,7 @@ export function buildC2Ensaio(ctx: Ctx): Room {
           // (onde a frase está agora, para a leitura: em cima, virada para o alto; o alto do texto para o fundo da sala)
           fundoAt = V(b.foot.x, b.h + 0.03, b.foot.z - b.d);
           fundo.forEach((fi, k) => {
-            fi.center.set(b.foot.x, b.h + 0.03, fundoAt!.z - ((fundo.length - 1) / 2 - k) * SALA.fundo.size * 1.55);
+            fi.center.set(b.foot.x, b.h + 0.03, fundoAt!.z - ((fundo.length - 1) / 2 - k) * SALA.fundo.size * SALA.fundo.passo);
             fi.normal.set(0, 1, 0);
           });
           ctx.sfx('weightDown');
