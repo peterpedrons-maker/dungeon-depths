@@ -466,7 +466,9 @@ folhas muda.
 - **s9, a volta à Biblioteca** (o centro do mundo; elevador de contrapeso ao 2º andar): o Escrivão **de perto**, `eu escrever sentenca`, `voce ler
   sentenca perg`; as portas já vistas acendem; dá o giz; `eu esperar voce`. É a premissa (A7). No térreo, opcional, o **Museu que pesa nomes**
   (B10), com a folha da chave de recompensa.
-- **s10, o Arquivo alto** (2º andar): tábuas de pedra com a linha 1 terminando em **CONFIRMADO**. Pensamento (só se ele viu a linha 1 no Tribunal):
+- **s10, o Arquivo alto** (2º andar): tábuas de pedra com a linha 1 terminando em **CONFIRMADO**. (O puzzle, refeito em 06/12: doze tábuas de
+  madeira com frases em BOATO nas bacias da balança, de peso e de fogo, e a lisa «CRIME IGUAL DOIS GRANDE CONFIRMADO»; força 0, fora da tabela E3:
+  não falam de quem escreve; `DESIGN.md` §167.2.) Pensamento (só se ele viu a linha 1 no Tribunal):
 
   | pt | en | es |
   |---|---|---|

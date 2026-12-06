@@ -7515,6 +7515,26 @@ a recusa, e a sala volta inteira com a lisa lida; a solução é aceita e a port
   só palavras ensinadas, frases de peso e de fogo; a minha leitura é força 0 para o Escrivão e nenhum final empurrado (o CRIME que pesa boatos queimados
   ecoa a linha 2 sem dizê-la). Conferir a legenda «Tábuas até o teto.» (continua abstrata) e o pensamento da estante (não mudou). Nenhum texto novo.
 
+### 167.2 A s10 nova, conferida pelo narrador (06/12)
+
+Sem mexer no puzzle nem pôr texto novo na sala (nenhum pensamento, nenhuma fala diante das bacias: qualquer frase ali seria a dica).
+- **As frases passam.** As doze tábuas («ACENDER n GRANDE/PEQUENO BOATO» e «CRIME IGUAL QUATRO GRANDE / TRÊS PEQUENO / QUATRO PEQUENO / DADO BOATO»),
+  a lisa «CRIME IGUAL DOIS GRANDE CONFIRMADO», a lei «DOIS BOATO IGUAL VERDADE CONFIRMADO» e a cartela «IGUAL CONFIRMADO»: só palavras do cap. 1 e
+  CRIME, que é rótulo na própria pedra e achado na tábua mais velha (`verify_vocabulario`, `verify_c2_vocabulario` e `verify_c2_arquivo` OK); no
+  máximo 5 símbolos; o número antes da coisa é quantidade (`LINGUA.md`); ACENDER como estado («n tábuas queimadas») é a gramática das portas do cap. 1.
+- **Sem história escondida que contradiga.** O CRIME com peso é a medida do capítulo (a linha 2, `pena igual crime boato`) sem dizê-la. A matéria
+  ajuda o erro plantado em vez de desmenti-lo: o boato é madeira e queima, o CONFIRMADO é pedra (a lisa, as estantes), que é o que «o que está
+  talhado não mente» faz crer até o cap. 4. E a lição da sala, queimar a verdade para que duas mentiras fiquem verdade, rima com as sentenças
+  antigas falsificadas em CONFIRMADO (Parte C) sem apontar quem falsificou.
+- **Força 0 para o Escrivão** (como o enigmista leu): pesos e fogo de tábuas, nada dela, nada de quem escreve; por isso fica fora da tabela E3 (só
+  uma nota na linha da s10 de `HISTORIA.md`). **Nenhum final empurrado**: nenhuma frase traz NÃO, DE NOVO, LANÇAR nem ordem sobre a sentença dele.
+  **Só relato:** «CRIME IGUAL DADO BOATO» é a única com eco possível (o dado é a marca que falta na linha 7; a folha dela da s4 diz que o dado «pesa mais quando eu durmo»); é
+  falsa no puzzle, termina em BOATO e não liga o dado a ninguém: fica.
+- **A legenda «Tábuas até o teto.» continua abstrata**: diz o lugar (as estantes), não que as tábuas pesam, queimam ou mentem. Fica.
+- **Atualizados para a sala nova:** a seção 3 de `docs/cap2/textos.md` (saíram a lisa e o boato dos braseiros e as legendas próprias do erro; o erro
+  é a recusa de `story/recusa.ts`, já nos três idiomas), o comentário do título CRIME em `src/story/autos.ts` (continua força 0; não ajuda no puzzle)
+  e a nota na linha da s10 de `HISTORIA.md`. Nenhum texto do jogo mudou.
+
 ## 168. A tela cheia que não cai e é forçada (pedido do Pedro, 06/12)
 
 > «Quando o jogo está em tela cheia, assim que começa um loading, sai da tela cheia» (no navegador, sem instalar; mais no PC). E: «no PC já deveria

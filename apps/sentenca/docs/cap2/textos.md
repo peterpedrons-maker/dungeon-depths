@@ -283,11 +283,21 @@ Nada mais. Nenhum segundo pensamento ao olhar outras tábuas (todas iguais já d
 | Tábuas até o teto. | Tablets to the ceiling. | Tablas hasta el techo. |
 
 **No jogo (30/11, `rooms/c2arquivo.ts`):** o nome «O Arquivo Alto» / «The High Archive» / «El Archivo Alto»; o título dos autos **CRIME** (não bate:
-ela nomeou o lugar, os autos o que ele guarda; a sala fica em cima da Balança do cap. 1, cujo título é PENA); as legendas do erro «A balança pendeu.»,
-«A Casa contou outra coisa.» e, a nova, «A Casa confirmou outra coisa.» / «The House confirmed something else.» / «La Casa confirmó otra cosa.»;
-a lisa «ACENDER BRASEIRO TRÊS CONFIRMADO» e o boato «ACENDER BRASEIRO UM BOATO» (o número depois da coisa é nome, como na s7); as tábuas com
+ela nomeou o lugar, os autos o que ele guarda; a sala fica em cima da Balança do cap. 1, cujo título é PENA); as tábuas com
 «PENA IGUAL CRIME CONFIRMADO» embaixo, menor (avistada); a tábua mais velha com «CRIME IGUAL MENTIR CONFIRMADO» (item 7). Sem pensamento no ensino do
 giz, na tábua mais velha nem na ala escura.
+
+**O puzzle refeito (06/12, «as frases que pesam»; `DESIGN.md` §167 e §167.2, `PUZZLES.md` Sala 35).** Saíram os braseiros pendurados, a lisa
+«ACENDER BRASEIRO TRÊS CONFIRMADO», o boato «ACENDER BRASEIRO UM BOATO» e as legendas próprias do erro («A balança pendeu.», «A Casa contou outra
+coisa.», «A Casa confirmou outra coisa.»). Agora:
+- **a lisa:** `crime igual n2 grande conf` (o peso do CRIME, só o giz lê);
+- **as doze tábuas de madeira nas bacias**, todas em BOATO, de dois tipos: as de fogo, `acender n grande|pequeno boato` (valem quando exatamente n
+  tábuas daquele tamanho queimaram), e as de peso, `crime igual ... boato` (`n4 grande`, `n3 pequeno`, `n4 pequeno`, `dado`); a lista inteira e a
+  posição de cada uma estão no `PUZZLES.md`;
+- **a pedra do CRIME** com o rótulo `crime`; **a lei** na moldura, `n2 boato igual verdade conf`; **a cartela**, `igual conf`;
+- **o erro** é a recusa de sempre (`story/recusa.ts`, L3, nos três idiomas): «A Casa recusou · Tudo voltou ao lugar.».
+Nenhum pensamento novo, nenhuma fala: qualquer frase diante das bacias seria a dica. A legenda «Tábuas até o teto.» fica (só o lugar; não diz que
+as tábuas pesam nem que queimam). **Força: 0** (são pesos e fogo de tábuas; nada aponta quem escreve; nenhum final empurrado).
 
 **Força:** 0. As tábuas com CONFIRMADO são da Casa e dos condenados antigos; não falam do Escrivão. (As que terminam em pergunta, força 3,
 ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)

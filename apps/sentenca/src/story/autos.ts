@@ -44,7 +44,8 @@ export const ROOM_AUTOS: Record<string, string> = {
   // (não bate, e lê: ela nomeou o lugar; os autos, o que ele guarda, como no Pano. CRIME se aprende na própria sala, na tábua mais velha, e o
   // título fica no alto da entrada, por dentro: lê-se ao voltar dela. A sala fica em cima da Balança do cap. 1, cujo título é PENA: a linha 2,
   // «PENA IGUAL CRIME», empilhada na planta, sem ninguém dizer. Narrador, 30/11. Força 0 na escada E2: fala dos que vieram antes, não de quem
-  // escreve)
+  // escreve. Conferido com o puzzle novo, as frases que pesam (06/12, DESIGN.md §167.2): a pedra do CRIME na bacia já tem o rótulo, e o peso
+  // dela só a lisa diz; o título não ajuda nem atrapalha)
   'O Arquivo Alto': 'crime',
   // (O Mirante dos Pesos, s11, é respiro: sem título, como A Casa das Máquinas. O que se escreve a giz ali são os títulos das portas do salão,
   // vistos de cima, e a da s16 ainda sem nenhum, HISTORIA.md F2)
