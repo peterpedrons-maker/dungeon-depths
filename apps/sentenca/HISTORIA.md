@@ -228,7 +228,8 @@ O sexto é o número que a língua não escreve num glifo só (p15: "acho que aq
 - Os dados de pedra (o da Lousa, o do Museu): dados que pousaram, de condenados que cumpriram.
 - A Galeria (camas, mesas, "marcas de giz, centenas"): onde viveram os que cumpriram. As tábuas de pedra do Arquivo são as sentenças deles.
 - «CONDENADO CRIME ?» na Ala das Pedras: nem a Casa sabe o crime.
-- A legenda do Tribunal, "Todas as frases falam de alguém.": ALGUÉM é a palavra do boato original.
+- A legenda do Tribunal, "Todas as frases falam de alguém.": ALGUÉM é a palavra do boato original. (No Tribunal duro, `?duro=1`, a legenda é
+  "Alguém foi julgado aqui.": o mesmo ALGUÉM, que nunca foi julgado, foi trocado por VOCÊ; `DESIGN.md` §163.2.)
 - "Leram algo comprido para mim" e a voz que o jogador lembra: o Escrivão da vez lendo a sentença enquanto a escreve.
 - A porta do Poço, "Trancada.": a primeira porta. Nenhuma porta da Casa abre com chave; todas abrem com frases.
 

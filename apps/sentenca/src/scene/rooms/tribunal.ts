@@ -544,7 +544,10 @@ function tribunalDuroSpec(spec: FireSpec): FireSpec {
     { words: ['acender', 'verdade', 'conf'], wall: TD.instrucao.onde as 'left' | 'right', dz: TD.instrucao.dz, seal: true, size: 0.4 },
   ];
   // (as frases acendem e apagam à vontade e a SALA julga, como na Ponte de Frases: `judge: 'room'`; a Casa nunca diz «aceitou esta»)
-  return { ...spec, tablets, rule: { kind: 'order', seq: TD.solucao.map((l) => l - 1), hints: false }, lock: { judge: 'room' }, torches: 'few', extra: tribunalDuro };
+  // (narrador, §163.2) a legenda própria da sala dura: «Todas as frases falam de alguém.» deixa de ser verdade (duas falam da conta dos boatos), e
+  // o «todas» errado apontaria a exceção, o eco (L2). Fica o ALGUÉM (a palavra do boato de origem, HISTORIA.md B11), sem dizer o que fazer
+  const subtitle = Tr('Alguém foi julgado aqui.', 'Someone was judged here.', 'Aquí juzgaron a alguien.');
+  return { ...spec, subtitle, tablets, rule: { kind: 'order', seq: TD.solucao.map((l) => l - 1), hints: false }, lock: { judge: 'room' }, torches: 'few', extra: tribunalDuro };
 }
 
 export function buildTribunal(ctx: Ctx): Room {

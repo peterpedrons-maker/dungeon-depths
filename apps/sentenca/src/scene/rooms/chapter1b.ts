@@ -1416,6 +1416,9 @@ const claustroIdx = (e: string) => DC.braseiros.findIndex((b) => b.id === e || b
 const DURO_SCALE: Record<string, number> = { medio: 1, grande: 1.5, pequeno: 0.6 };
 export const FIRE_VENTO_DURO: FireSpec = {
   ...FIRE_VENTO,
+  // (narrador, §163.2) a legenda própria da sala dura: «O vento leva o fogo.» ensina, antes de ele ver, como os estandartes queimam (uma dica de
+  // mecânica, L2); aqui só o que se sente ao sair no pátio, a única sala sem teto
+  subtitle: T('O céu, longe demais.', 'The sky, too far away.', 'El cielo, demasiado lejos.'),
   braziers: DC.braseiros.map((b) => ({ x: b.x, dz: b.dz, mark: (b as { mark?: string }).mark, scale: DURO_SCALE[b.tamanho] })),
   rule: { kind: 'order', seq: DC.solucao.map(claustroIdx), hints: false },
   tablets: [FIRE_DIZEM.tablets![0], ...DC.confirmadas.map((c) => ({ words: [...claustroWords(c), 'conf'], wall: c.onde as 'left' | 'right', dz: c.dz, seal: true, y: 2.0, size: 0.34 }))],
@@ -1737,6 +1740,9 @@ function memoriaDuroExtra(api: FireExtraApi): FireExtra {
 const memAng = (k: number) => (k * 2 * Math.PI) / MD.braseiros.length;
 export const FIRE_MEMORIA_DURO: FireSpec = {
   ...FIRE_MEMORIA,
+  // (narrador, §163.2) a legenda própria da sala dura: o meio do salão agora é a roda dos sete, e a frase devolve a 1ª legenda do jogo («Uma
+  // porta. Um braseiro frio.»); nada do quadro, do soquete nem da memória (L2)
+  subtitle: T('Sete braseiros frios.', 'Seven cold braziers.', 'Siete braseros fríos.'),
   braziers: MD.braseiros.map((b) => ({ x: +(MEM_RING.r * Math.sin(memAng(b.ang))).toFixed(2), dz: +(MEM_RING.dz - MEM_RING.r * Math.cos(memAng(b.ang))).toFixed(2), mark: (b as { mark?: string }).mark, scale: DURO_SCALE[b.tamanho] })),
   rule: { kind: 'order', seq: MD.solucao.map((e) => MD.braseiros.findIndex((b) => b.id === e)), hints: false },
   extra: memoriaDuroExtra,

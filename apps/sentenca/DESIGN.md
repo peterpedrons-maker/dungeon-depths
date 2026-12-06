@@ -7091,3 +7091,19 @@ antes, conferido). As soluções, as frases, os braseiros (lugar, tamanho, núme
   publicadas (O Escuro, a Antecâmara, a Memória). (2) **As brasas das tochas tiradas** (`kit.ts`, `tick`): quando o `clearTorches` tira uma tocha de
   enfeite, as cinco brasas dela continuam subindo no lugar, no ar, sem chama (no escuro da Casa elas brilham). Acontece nas salas publicadas também (o
   Tribunal de sempre tem uma); a correção é de uma linha (pular as tochas sem `sprite.parent`), mas muda o que se vê no jogo publicado.
+
+### 163.2 Os textos das três salas duras (narrador, 06/12; só com `?duro=1`)
+
+Sem a chave, nada muda: as três salas publicadas guardam as legendas delas. Com a chave, cada sala dura ganha **uma legenda própria** (o `subtitle` do
+spec duro: `FIRE_VENTO_DURO` e `FIRE_MEMORIA_DURO` em `chapter1b.ts`, `tribunalDuroSpec` em `tribunal.ts`). **Nenhum pensamento novo**: um pensamento
+ao ver o quadro, a memória ou o escuro da recusa apontaria justamente o que a sala esconde (L2); o silêncio fica. Os glifos, as frases, os puzzles, as
+posições e a arte não mudaram.
+| sala | publicada (fica) | dura (nova) | por quê |
+|---|---|---|---|
+| 21 O Claustro do Vento | «O vento leva o fogo.» | «O céu, longe demais.» · «The sky, too far away.» · «El cielo, demasiado lejos.» | a antiga ensina, antes de ele ver, como os estandartes queimam (dica de mecânica); a nova é só o que se sente na única sala sem teto, a Casa que ainda o fecha |
+| 23 A Memória da Casa | «Três câmaras em volta.» | «Sete braseiros frios.» · «Seven cold braziers.» · «Siete braseros fríos.» | o meio do salão agora é a roda dos sete; a frase devolve a 1ª legenda do jogo («Uma porta. Um braseiro frio.»): de um para sete. Não fala do quadro, do soquete nem de lembrar (a palavra MEMÓRIA já está no nome) e não diz «roda» (não sugere a ordem da roda) |
+| 24 O Tribunal | «Todas as frases falam de alguém.» | «Alguém foi julgado aqui.» · «Someone was judged here.» · «Aquí juzgaron a alguien.» | na sala dura duas frases falam da conta dos boatos, não de alguém: a antiga ficaria falsa, e o «todas» errado apontaria a exceção, o eco. A nova guarda o ALGUÉM (a palavra do boato de origem, `HISTORIA.md` B11; relida depois do cap. 4, ALGUÉM nunca foi julgado: foi trocado por VOCÊ) e não diz o que fazer nem explica o veredito |
+
+**Conferido:** nenhuma das três aponta o quadro, a memória, o eco ou o veredito; nenhuma fala dela nem do Escrivão (força 0 na escada `HISTORIA.md`
+E2) e nenhuma empurra um final. As mensagens da recusa e da aceitação são as do motor (as mesmas de todas as salas com L3). Se `DURO` virar o padrão,
+as legendas novas substituem as antigas (e a nota de B11 sobre a legenda do Tribunal passa a valer para a nova).
