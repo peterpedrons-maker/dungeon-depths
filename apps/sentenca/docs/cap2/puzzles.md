@@ -853,12 +853,12 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a folha **p27** (3.5).
 
 ### s18 · A Balança Grande · nível 10 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo) · o altar do Eco
-> **3ª rodada (PROPOSTA do enigmista, 06/12, pela régua nova; aguarda o Pedro): `docs/DIFICULDADE.md` §10**, prova lógica em
-> `tools/verify_c2_balanca_grande.mjs` (rascunho, OK). A régua nova (`DESIGN.md` §158) dá às duas fichas abaixo a faixa P (a parede é o enunciado,
-> 20 combinações, ~3 min pesando às cegas). A nova: o CRIME liso diz, esfregado, «CRIME IGUAL TRÊS GRANDE **BOATO**» (entra na lei); cinco cestos
-> com três amarrações (no braço do prato da PENA, no braço do prato do CRIME, em V: a perna queimada decide o prato); a porta sem «quantos»; o
-> julgamento no escuro **[DECIDIR]**. Solução: esfregar a lisa; queimar o CINCO (sai do CRIME), as pernas que mandam DOIS e TRÊS para a PENA e
-> QUATRO para o CRIME, sem tocar no UM; o dado no CRIME (15 = 15). Na auditoria (§9 de lá), a s17 é refeita como o ensaio das amarrações.
+> **3ª rodada (PROPOSTA do enigmista, 06/12, pela régua nova; aguarda o Pedro): `docs/DIFICULDADE.md` §12**, prova em
+> `tools/verify_c2_balanca_grande.mjs` (rascunho, OK). Pela régua nova (`DESIGN.md` §158: a sorte ínfima é lei, nenhuma dica de mecânica, o erro
+> reseta a sala), as duas fichas abaixo não entram (20 tentativas, a balança mostrando o lado). A nova: a Balança Grande com o prato do CRIME de um
+> lado e a viga da PENA com dois pratos do outro (tudo assenta: A = B e A + B = CRIME); a lisa diz «CRIME IGUAL QUATRO GRANDE **BOATO**»; quatro
+> cestos em V, um no braço do CRIME, duas pedras nos braços da viga; a porta só com o estado final; julgamento no escuro. Solução: esfregar a lisa;
+> UM para A, DOIS para C, TRÊS e QUATRO para B, queimar o CINCO; o dado em A. 1944 tentativas (1 em 1944), ~4,8 h para o testador ideal.
 >
 > **2ª rodada (enigmista, 30/11; DESIGN.md §142.2).** A ficha de baixo era a s17 maior (o mesmo raciocínio com mais frases) e quebrava com o cesto
 > vazio. **A ideia nova: um cesto pende sobre o prato do CRIME**; o que cai lá conta contra, e a resposta é uma diferença (um cesto em cada prato),

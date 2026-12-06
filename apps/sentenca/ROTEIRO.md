@@ -38,7 +38,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s15 | A Balança que Fala (3ª gema, `esc`) | **pronta**: puzzle, textos e arte (05/12: a arte trazida de volta de `docs/pausado/`, DESIGN §142.6; a legenda «Iguais por fora.» e o inglês «The Scale that Speaks» já no jogo) |
 | s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **pronta**: puzzle, arte e textos (05/12: os textos do narrador, DESIGN §143.8: legenda «Fuligem até o teto.», o nome e o erro confirmados, sem pensamento nem fala; a folha **p26** no segredo da laje que a cal contorna no escuro, perto da entrada; antes: puzzle trazido do patch e conferido pelo enigmista, DESIGN §143.6; a arte, §143.7: as canaletas de parede num cordão de pedra com fuligem, o brilho da frente de fogo, as prateleiras do óleo, o contrapeso da porta que desce quando ela abre; resolvida no navegador com arremessos de verdade, PC e celular) |
 | s17 | O Ensaio (supor e conferir: os cestos da s15 com boatos e a lei; o dado vai no CRIME) | **puzzle no jogo** (05/12, enigmista, DESIGN §157): a ficha conferida de novo e mantida; a sala na planta (porta a -12, a s18 desce dentro do salão); a tábua da porta no fundo, alta, à vista dos dois pratos; o desvio com a grade para o salão (a vista declarada para a s18) e a folha **p27** (a lisa e o soquete frio); resolvida no navegador com ações de verdade, PC e celular; **arte feita** (05/12, cenógrafo, DESIGN §157.5: a antessala do salão, uma nave fria; o lampião da roldana em cima da tábua da porta e a lanterna no nicho da lei; as vigas, o banco do fundo, o dreno da galeria; o vão escuro atrás da grade e a lisa num tom frio); **textos feitos** (05/12, narrador, DESIGN §157.6: o nome «O Ensaio» confirmado, a legenda «Ar frio, lá do fundo.», o título dos autos ANTES (DE NOVO não: palavra de final e a palavra dela), o erro de sempre, sem pensamento nem fala; a p27 conferida e mantida; a contagem do banco é dela). **Pronta** |
-| s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer: **ficha nova pela régua nova** (06/12, enigmista; `docs/DIFICULDADE.md` §10, prova em `tools/verify_c2_balanca_grande.mjs`), aguarda o Pedro |
+| s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer: **ficha nova pela régua nova** (06/12, enigmista; `docs/DIFICULDADE.md` §12: a viga da PENA com dois pratos, 1944 tentativas, julgamento no escuro; prova em `tools/verify_c2_balanca_grande.mjs`), aguarda o Pedro |
 | — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
 
 Cada sala: enigmista (puzzle + verificador) → cenógrafo (arte) → narrador (textos), um commit por etapa. Fichas: `docs/cap2/puzzles.md`.
@@ -47,8 +47,10 @@ muito neste capítulo; o enigmista mantém a tabela «o que cada sala traz de no
 s18).
 
 ## Próximos passos (em ordem)
-**A dificuldade (Pedro, 06/12: «tá muito óbvio»):** a régua nova e a auditoria do capítulo 2 estão em `docs/DIFICULDADE.md` (`DESIGN.md` §158).
-O Pedro aprova a lista antes de qualquer sala pronta mudar: refazer s18, s17 e s10; subir s15; subir um pouco s7, s14, s5 (e s12, opcional).
+**A dificuldade (Pedro, 05 e 06/12: «justo e muito difícil»):** a régua nova está em `docs/DIFICULDADE.md` (`DESIGN.md` §158): a sorte ínfima é lei
+(no máximo 1 em 1000 por tentativa; testar à força 5 vezes o pensar, 8 no fim), nenhuma dica de mecânica, o erro reseta a sala. O Pedro aprova a
+lista antes de qualquer sala mudar: o motor comum das leis primeiro (as ajudas saem, o reset entra, nos dois capítulos); no cap. 2 ficam só a C7, a
+C8 e a s16, o resto sobe ou é refeito (s18 primeiro); no cap. 1, o Tribunal e a Memória primeiro.
 0. **Desempenho (prioridade do Pedro, 30/11).** Feito (§144): a gema da Cisterna não congela mais (a cena anda pelo relógio, com guarda);
    o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
    do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o

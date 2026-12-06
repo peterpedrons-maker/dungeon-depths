@@ -19,7 +19,7 @@ substituir uma antiga.
 | o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101, §150 (o acabamento) | §5 (o plano inicial) |
 | a língua e o ensino das palavras | `LINGUA.md`; §24, §84 | |
 | as frases acendíveis | §53 a §59 | |
-| puzzles: régua, dedução, o enigmista | **a régua nova: §158 e `docs/DIFICULDADE.md`** (a ideia, a obviedade, a interação, a informação, a força bruta medida, o tempo de pensar; a auditoria do cap. 2); §18, §94 | a régua do §17 como medida (os números 1 a 10 ficam como apelido) |
+| puzzles: régua, dedução, o enigmista | **a régua nova: §158 e `docs/DIFICULDADE.md`** (as leis: a sorte ínfima com números, nenhuma dica de mecânica, o erro reseta a sala; as medidas e as faixas; o inventário das ajudas; a auditoria dos caps. 1 e 2); §18, §94 | a régua do §17 (e os números 1 a 10) |
 | o escuro da Casa e a cal | §49 | |
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73 | |
@@ -322,9 +322,9 @@ Uma sala de braseiros é uma **descrição** (`FireSpec`): tamanho, tema, brasei
   (Substituído pelo §84: o Peso chega no fim do capítulo 1 e o giz, com o Escrivão de perto, no MEIO do capítulo 2.)
 
 ## 17. Régua de dificuldade (corrigida) e curva do capítulo 1
-> **Substituída como medida pela régua nova (§158, `docs/DIFICULDADE.md`, 06/12):** esta tabela media passos de dedução e camadas, mas não a
-> obviedade nem a ideia que o jogador precisa ter. Os números de 1 a 10 continuam como apelido (a tradução para as faixas está no
-> `docs/DIFICULDADE.md` §3).
+> **Substituída pela régua nova (§158, `docs/DIFICULDADE.md`, 06/12):** esta tabela media passos de dedução e camadas, mas não a obviedade, a
+> ideia, a sorte nem as ajudas; e a curva dela recomeçava a cada capítulo. Valem agora as leis da sorte ínfima (com números), nenhuma dica de
+> mecânica e o erro que reseta a sala, e as faixas 2 a 4. Os números de 1 a 10 deixam de ser usados.
 
 Aprendido com o feedback: o que eu chamava de "4 de 10" era **nível 1 ou 2**. Em um jogo de puzzle, qualquer pessoa resolve um nível 1.
 Se for fácil demais por muito tempo o jogador perde a vontade; se for difícil cedo ele não entende o jogo. A régua:
@@ -6484,39 +6484,42 @@ Só texto; nenhuma frase em glifo, peso, posição, arte ou som mudou. O detalhe
   em `HISTORIA.md` F2.
 - **Testes:** `tsc`; `verify_i18n`; `npm run verificar`.
 
-## 158. A régua nova de dificuldade e a auditoria do capítulo 2 (pedido do Pedro, 06/12; enigmista)
+## 158. A régua nova de dificuldade: justo e muito difícil (pedidos do Pedro, 05/12 e 06/12; enigmista)
 
-**O pedido.** O Pedro, jogando o capítulo 2: os puzzles estão fáceis e óbvios, sempre o mesmo tipo de coisa; «mesmo eu vendo a solução, me parece
-fácil porque é muito óbvio»; «o jogador tem que chegar a pensar o que ele tem que fazer, e ter dificuldade mesmo, real» (o modelo: The Witness).
-O diagnóstico aprovado: a parede diz o que fazer (lida a parede, sobra uma conta); tudo na sala é parte da resposta; as mecânicas se somam mas não
-se misturam; a sala ajuda demais (o lado da balança, o soquete que pisca) e o espaço é pequeno; e a régua do §17 não media nada disso.
+**O pedido.** 1ª conversa: os puzzles estão fáceis e óbvios, sempre o mesmo tipo; o jogador tem de pensar O QUE fazer com as mecânicas (The
+Witness). 2ª conversa: «a chance de resolver por sorte é ínfima»; a curva não pode recomeçar fácil a cada capítulo; «tem de ser muito difícil, justo
+e difícil»; **nenhuma dica de mecânica** («esse negócio de ficar piscando é a pior parte»; a única ajuda é sobre os glifos); e **o erro reseta a
+sala** («as coisas voltam pro lugar, o fogo volta, tudo apaga»).
 
-**O documento: `docs/DIFICULDADE.md`.** Só documento e análise: **nenhuma sala, verificador do jogo ou código mudou**; o Pedro aprova a lista antes.
-- **A régua (seções 2 e 3).** Cinco notas de 0 a 3 e um tempo: **I, a ideia** (que hipótese das salas anteriores cai; sem ideia nova é sala de
-  prática, e prática só no começo do capítulo); **O, a obviedade** (o teste do papel, toda peça usada como parece pedir, a regra escrita, «qual
-  combinação?»); **M, a interação** (uma mecânica muda o efeito da outra; o dado em dois lugares; o estado de uma sala lido de outra); **Inf, a
-  informação** (uma parede, a sala, atrás de um estado ou de um ponto de vista, entre salas); **F, a força bruta medida** (N, o custo de cada
-  tentativa, o testador esperto que usa toda ajuda da sala, contra o tempo de pensar); **T, o tempo de pensar** de um jogador bom que não conhece a
-  solução. A soma dá a faixa (P, 1, 2, 3, 4), com mínimos (faixa 3 pede I ≥ 2 e O ≥ 2; faixa 4 pede também F = 3: o testador ideal não ganha de quem pensa e
-  o acaso custa o dobro); T alto com nota baixa é sala **trabalhosa, não difícil** (o «óbvio» do Pedro: a conta é longa, mas não há o que entender). O que já era lei continua (solução
-  única provada, dedução e não sorte, justo, a língua ensinada, o escuro, o tempo com âncora). «O erro mostra o porquê» continua, mas o porquê é
-  da ideia, não uma medida.
-- **A curva (seção 4).** O cap. 1 ensina e fica; no cap. 2, s1 a s3 podem ser prática, do meio em diante (s10) toda sala com ideia nova, s16 e s17
-  na faixa 3, a s18 na faixa 4; dos caps. 3 a 6, nada de prática depois da 3ª sala.
-- **Como a ideia nasce sem texto (seção 6):** The Witness, Baba Is You, Talos, Outer Wilds e Toki Tori 2 traduzidos para a língua: a frase que só
-  faz sentido depois de um estado, a frase que contradiz o que se vê, a regra que se aprende pela recusa, a frase como objeto, a frase que é boato
-  do próprio mundo, a porta que diz o estado final e não a receita. E o banco de ideias com Fogo, Peso e giz e o que o Eco multiplica (seção 7).
-- **A auditoria (seção 9).** Ficam: s1, s2 (prática), s3, s6, s8, s9 (passagem), s13, s16, C7 e C8. **Refazer, por prioridade: a s18** (a ficha
-  nova, abaixo), **a s17** (como o ensaio das amarrações da s18: o cesto no braço do prato já pesa e queimá-lo tira; o cesto em V cai do outro
-  lado) e **a s10** (as frases que pesam: tábuas de boato num prato; queimar uma tira a frase da lei e o peso do prato na mesma ação). **Subir: a
-  s15** (cinco cestos, uma confirmada no fundo de um cesto, o soquete sem piscar); **subir um pouco: s7, s14, s5 e (opcional) s12**. No fim do cap. 1,
-  só a Memória da Casa fica abaixo da curva nova (prioridade baixa).
-- **A s18 nova (seção 10), faixa 4.** O CRIME liso diz, esfregado, «CRIME IGUAL TRÊS GRANDE **BOATO**» (o peso do crime é um boato e entra na lei);
-  cinco cestos fechados com três amarrações (no braço do prato da PENA, no braço do prato do CRIME, em V); a porta sem «quantos»; os boatos nos
-  próprios cestos, as confirmadas nas quatro colunas, a lei em cima do altar. **Solução:** esfregar a lisa; deduzir UM 5, DOIS 5, TRÊS 5, QUATRO 4,
-  CINCO 1, o CRIME 9; queimar o CINCO (sai do CRIME), as pernas que mandam DOIS e TRÊS para a PENA e QUATRO para o CRIME, sem tocar no UM; o dado no
-  prato do CRIME (15 = 15). Uma resposta só entre 216; toda frase necessária; as armadilhas fecham (`node tools/verify_c2_balanca_grande.mjs`, o
-  rascunho, OK). **[DECIDIR]** o julgamento no escuro (o lado não aparece; no escuro, a cal marca os braços): com o lado à vista, quem não lê sai em
-  ~14 julgamentos (~7 min); no escuro, ~29 min mesmo para o testador ideal e ~56 ao acaso. Muda a decisão 3 de 29/11 só na s18 (ou da s15 em diante).
-- **Para depois da aprovação:** cada sala refeita passa pela ficha de régua (seção 8) e pelo verificador com as medidas da seção 5; a s18 entra no
-  `PUZZLES.md` quando existir (a solução está pronta no `docs/DIFICULDADE.md` §10.3).
+**O documento: `docs/DIFICULDADE.md`** (3ª versão). Só documento e análise: **nenhuma sala nem código do jogo mudou**; o Pedro aprova a lista antes.
+- **As leis (seção 1):** L0 justo (a informação ao alcance de quem procura, solução única provada, dedução, a língua ensinada). **L1 a sorte é
+  ínfima, com números:** a chance de acertar ao acaso numa tentativa (p1) no máximo 1 em 1000 em toda sala de puzzle e segredo (1 em 100 nas no
+  máximo duas introduções de uma face nova); o melhor testador possível que não lê (sem retorno além de «não», cada tentativa custando a montagem
+  inteira) gasta pelo menos 5 vezes o tempo de pensar (3 nas introduções; 8 e mais de 3 h no fim de capítulo). **L2 nenhuma dica de mecânica:** o
+  julgamento diz só sim ou não (sai o lado da balança, MAIS/MENOS no erro, a contagem dos boatos, o soquete que pisca, a cópia, a citação, «A
+  balança pendeu.», «Leve demais»); fica o ensino dos glifos, a resposta física do mundo a uma ação, o estado da máquina à vista, as âncoras de tempo
+  e as ajudas de execução (a mira, o fantasma, «Longe demais»; **[DECIDIR]**). **L3 o erro reseta a sala:** o jogador pede o julgamento num gesto
+  claro (o dado no prato julgado; a última ignição que a porta conta; acender a frase escrita); montar não é tentar e cair num poço não reseta; se a
+  Casa recusa, no escuro (§49) voltam cordas, cestos, pedras, braseiros e óleo, placas, gangorras, frases, o giz ESCRITO e o dado; não voltam o
+  caderno, as anotações, o que se achou, as salas resolvidas e **o que o giz LEU** (a lisa esfregada: o reset tira o progresso, não o
+  conhecimento); uma mensagem diz que a Casa recusou e a sala voltou, nunca por quê (o texto é do narrador); sai o frio dos braseiros; no motor, um
+  contrato só (`estadoInicial()`, `reset()`, `ctx.recusa()`), por sala e não por puzzle.
+- **As medidas e as faixas (seções 2 e 3):** I (a ideia), O (a obviedade), M (a interação), Inf (a informação), F (a força bruta pela L1), e T (o
+  tempo de pensar, fora da nota: T alto com nota baixa é «trabalhosa, não difícil»). Faixa 2 só para as introduções; **faixa 3 para toda sala de
+  puzzle**; faixa 4 no fim do capítulo; abaixo disso a sala não entra.
+- **A curva (seção 4):** não recomeça a cada capítulo; uma ou duas introduções por face, nem essas triviais (ensinar pela descoberta e cobrar logo);
+  depois, tudo no alto. O capítulo 1 entra na mesma régua.
+- **O inventário das ajudas (seção 7):** sala por sala e arquivo por arquivo, nos dois capítulos, tudo o que sai.
+- **A auditoria (seção 11):** no capítulo 2 **ficam só a C7, a C8 e a s16** (tiradas as ajudas); **refazer:** s18, s17, s15, s10, s7, s8, s5, s1, s2
+  e s9 (que vira passagem); **subir o espaço:** s6, s13, s14, s12 e s3. No capítulo 1 (publicado), por prioridade: as leis L2 e L3 em todas; o
+  Tribunal e a Memória; a Lei Pequena, a Sombra, o Fogo que Corre e o Escuro; o Claustro; depois as do começo; a Ponte de Frases fica (1 em 1296),
+  sem a citação.
+- **A s18 nova (seção 12), faixa 4:** a Balança Grande tem, de um lado, o prato do CRIME e, do outro, a viga da PENA com dois pratos (o Móbile em
+  grande): tudo tem de assentar (A = B e A + B = CRIME). A lisa do CRIME diz, esfregada, «CRIME IGUAL QUATRO GRANDE **BOATO**»; quatro cestos em V
+  (a perna queimada manda o cesto para o outro prato), um no braço do CRIME (queimado, sai), duas pedras à vista nos braços da viga; a porta diz só o
+  estado final; o julgamento no escuro. **Solução:** esfregar a lisa; deduzir UM 3, DOIS 5, TRÊS 2, QUATRO 4, CINCO 2, CRIME 9 (o triângulo de
+  boatos e duas paridades); UM para A, DOIS para C, TRÊS e QUATRO para B, queimar o CINCO; o dado em A (7 = 7, 14 = 14). Uma resposta só entre
+  **1944**; **p1 = 1 em 1944**; ao acaso ~13,5 h, o testador ideal ~4,8 h, contra ~35 min de pensar (`node tools/verify_c2_balanca_grande.mjs`,
+  rascunho, OK). A viga dupla foi a medida que decidiu: com uma soma só, um espaço grande só tem resposta única no extremo, que se chuta.
+- **O trabalho (seção 11.2):** o motor comum das leis L2 e L3 primeiro (2 sessões); a s18 (3 + arte 2); depois as refeitas e as que sobem, de meia
+  a 3 sessões cada.
