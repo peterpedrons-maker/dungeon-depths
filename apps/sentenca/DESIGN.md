@@ -7180,4 +7180,4 @@ no cap. 3); fica o «não bate» como regra: ela nomeia o lugar, os autos dizem 
 deixam de bater (nota em `src/story/autos.ts`). Nenhum nome ou legenda nova fala dela ou do Escrivão (força 0, `HISTORIA.md` E2) nem empurra um final.
 `docs/cap2/textos.md` foi acertado nas salas que tinham tabela.
 
-**Para o Pedro (só se quiser reabrir):** «Iguais por fora.» (acima); e «A Lei Pequena», que é o erro plantado dela e não ensina nada.
+**Decidido (Pedro, 06/12):** «Iguais por fora.» fica como está («Pode deixar como está, não troca»). «A Lei Pequena» também fica (é o erro plantado dela e não ensina nada).
