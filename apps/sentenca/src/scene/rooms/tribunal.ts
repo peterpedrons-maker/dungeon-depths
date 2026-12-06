@@ -13,7 +13,7 @@
 // porta abre (uma demonstração de um passo, não um puzzle novo).
 import * as THREE from 'three';
 import { makeInscription } from '../inscription';
-import { makeCal } from '../cal';
+import { calFrame, makeCal } from '../cal';
 import data from './tribunal.json';
 import DURO_CAP1 from './duro_cap1.json';
 import { CAP2, DURO } from '../plan';
@@ -480,27 +480,6 @@ function altarExtra(api: FireExtraApi): FireExtra {
 // Veredito: «DOIS BOATO IGUAL VERDADE» e «PEQUENO ANTES QUATRO». Ordem: DOIS, UM, TRÊS, CINCO, QUATRO.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 const TD = DURO_CAP1.tribunal;
-// a moldura de frase vazia (o sulco e o lugar da marca: a da Antecâmara Fria e da Memória)
-function frameTexture() {
-  const c = document.createElement('canvas');
-  c.width = 220;
-  c.height = 62;
-  const g = c.getContext('2d')!;
-  const groove = (x: number, y: number, w: number, h: number, t: number, col: string) => {
-    g.fillStyle = col;
-    g.fillRect(x, y, w, t);
-    g.fillRect(x, y + h - t, w, t);
-    g.fillRect(x, y, t, h);
-    g.fillRect(x + w - t, y, t, h);
-  };
-  groove(3, 3, 214, 56, 4, '#2a2430');
-  groove(5, 5, 210, 52, 1, '#8a8478');
-  groove(184, 18, 22, 26, 3, '#2a2430');
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 type Boato = { a?: string; rel?: string; b?: string; conta?: number };
 const NUMS = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5'];
 const boatoWords = (s: Boato) => (s.conta != null ? [NUMS[s.conta], 'boato', 'igual', 'verdade', 'boato'] : [s.a!, s.rel!, s.b!, 'boato']);
@@ -520,13 +499,30 @@ function tribunalDuro(api: FireExtraApi): FireExtra {
     const x = left ? X0 : X1;
     const nx = left ? 1 : -1;
     const z = Z0 + o.dz;
-    kit.box(0.05, 0.7, 2.3, kit.slab, x + nx * 0.025, 1.85, z, false);
-    const fr = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.62), new THREE.MeshLambertMaterial({ map: frameTexture(), transparent: true, alphaTest: 0.05, depthWrite: false }));
-    fr.position.set(x + nx * 0.055, 1.85, z);
-    fr.rotation.y = left ? Math.PI / 2 : -Math.PI / 2;
-    kit.group.add(fr);
-    return [makeCal(kit, ctx, { words: [c.a, c.rel, c.b, 'conf'], x: x + nx * 0.06, y: 1.85, z, nx, nz: 0, size: 0.34, seed: 731 + k })];
+    // (cenógrafo, §163.1) o quadro sob medida para a frase (a moldura fixa de 2,2 m deixava a cal de 2,3 m passar das bordas e a marca fora do
+    // sulco dela) e 30 cm mais alto (2,15 m): no celular o dado da mão ocupa o canto de baixo à direita a partir do meio da tela, e no escuro
+    // da recusa o jogador costuma estar olhando o braseiro que acabou de acender, para baixo; o quadro acima do olhar fica fora do dado. A
+    // frase, o tamanho e a parede são os mesmos.
+    const QY = 2.15;
+    const cal = makeCal(kit, ctx, { words: [c.a, c.rel, c.b, 'conf'], x: x + nx * 0.06, y: QY, z, nx, nz: 0, size: 0.34, seed: 731 + k });
+    calFrame(kit, cal, { x, y: QY, z, nx, nz: 0 });
+    // (a cal não conta como escrita para o `clearTorches`: o lugar dela, de ponta a ponta, fica livre de chama de enfeite)
+    for (const d of [-1.1, 0, 1.1]) kit.keepClear.push([new THREE.Vector3(x + nx * 0.3, QY, z + d), 1.6]);
+    return [cal];
   });
+  // (cenógrafo, §163.1) AS TOCHAS, à mão (a sala dura pede `torches: 'few'`). As automáticas do construtor caíam em cima das frases (com sete
+  // boatos, duas confirmadas, o quadro e a ordem, as paredes não têm vão de 3,2 m: a tocha «entre frases soltas» ficava sobre o parágrafo da
+  // direita, e a «entre parágrafos» da esquerda, sobre o quadro), e as que o `clearTorches` tirava deixavam as brasas delas boiando no ar. Aqui,
+  // cada uma num vão entre duas peças, alta (o suporte a 3 m, a chama a 3,6 m), a 1,6 m ou mais de todo símbolo, da cal e das brasas dos
+  // soquetes; a da ponta da porta fica na altura de sempre. As posições seguem o `paragrafos`/`confirmadasOnde` do duro_cap1.json (§163.1).
+  const WT: [number, number, number][] = [
+    [-1, 2.6, 2.4], // esquerda, entre o canto da porta e «UM ANTES PEQUENO» / «UM BOATO IGUAL VERDADE»
+    [-1, 12.5, 3.05], // esquerda, entre o quadro do escuro e o parágrafo do eco
+    [1, 4.2, 3.0], // direita, entre «ACENDER VERDADE» e «QUATRO ANTES CINCO»
+    [1, 8.7, 3.0], // direita, entre «QUATRO ANTES CINCO» e «PEQUENO ANTES GRANDE»
+    [1, 12.45, 3.0], // direita, entre «PEQUENO ANTES GRANDE» e o parágrafo de «CINCO ANTES GRANDE»
+  ];
+  WT.forEach(([side, dz, y], k) => kit.torch(side < 0 ? X0 + 0.1 : X1 - 0.1, y, Z0 + dz, side < 0 ? 1 : -1, 0, 0.9 + k * 1.7));
   return {
     ...base,
     update(dt, t) {
@@ -548,7 +544,7 @@ function tribunalDuroSpec(spec: FireSpec): FireSpec {
     { words: ['acender', 'verdade', 'conf'], wall: TD.instrucao.onde as 'left' | 'right', dz: TD.instrucao.dz, seal: true, size: 0.4 },
   ];
   // (as frases acendem e apagam à vontade e a SALA julga, como na Ponte de Frases: `judge: 'room'`; a Casa nunca diz «aceitou esta»)
-  return { ...spec, tablets, rule: { kind: 'order', seq: TD.solucao.map((l) => l - 1), hints: false }, lock: { judge: 'room' }, extra: tribunalDuro };
+  return { ...spec, tablets, rule: { kind: 'order', seq: TD.solucao.map((l) => l - 1), hints: false }, lock: { judge: 'room' }, torches: 'few', extra: tribunalDuro };
 }
 
 export function buildTribunal(ctx: Ctx): Room {

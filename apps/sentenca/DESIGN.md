@@ -31,7 +31,7 @@ substituir uma antiga.
 | desempenho | §102, §104, §106 | |
 | publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148 | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
-| o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163** | §21, §38 |
+| o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
@@ -7051,3 +7051,43 @@ continua) e uma legenda própria do Tribunal duro; nada de pensamento no puzzle.
 
 **Para decidir (o Pedro):** ver o vídeo e jogar com `?duro=1`; se aprovar, `DURO` vira o padrão no capítulo 1 junto com as leis L2 e L3 (§159), e as
 salas antigas (`FIRE_VENTO`, `FIRE_MEMORIA` e o Tribunal de sempre) saem do caminho.
+
+### 163.1 A arte das três salas duras (cenógrafo, 06/12; só com `?duro=1`)
+
+Sem a chave, nada muda (as três salas publicadas usam outro caminho de código; as tochas movidas e tiradas pelo `clearTorches` nelas são as mesmas de
+antes, conferido). As soluções, as frases, os braseiros (lugar, tamanho, número), os soquetes, as gaiolas, os fogaréus e o vento ficaram como estavam.
+- **«Sem número» se lê de propósito (Claustro e Memória):** o braseiro sem número fica sobre uma **base redonda** de pedra lavrada, em dois degraus
+  baixos (`baseSemNome`, `chapter1b.ts`; ~1 m de largura no PEQUENO, 11 cm de altura). Os numerados levam o rótulo talhado na frente do pé; o redondo não
+  tem frente, e frente é onde se escreve o nome: lê-se como outra peça, acabada e cuidada, e não como um pedestal que perdeu a placa. A base não sobe o
+  braseiro (a cesta continua na altura de sempre), segura o dado (caixas baixas) e não segura o jogador. Nada de moldura vazia, sulco ou marca nela: o
+  quadro vazio é a linguagem do escuro (a cal) nestas mesmas salas. A mesma base no GRANDE e no PEQUENO da Memória: a regra se lê igual nas duas salas.
+- **A roda dos sete (Memória):** uma luz fria de cima sobre a roda (`kit.light`, sem fonte à vista e sem poça no chão: não é fogo e não promete nada).
+  Antes o salão tinha só o ambiente e as tochas quentes dos anexos, e os sete eram vultos escuros; agora o tamanho e os números dos pés se leem da
+  entrada, e o círculo talhado aparece. Quando os braseiros acendem, o quente deles manda. A circulação já cabia (1,4 m ou mais entre os braseiros,
+  1,9 m entre o GRANDE e a coluna) e não mudou.
+- **O quadro do escuro (Memória e Tribunal):** sob medida para a cal (`calFrame`, `cal.ts`, medido nos painéis da própria cal): a moldura antiga tinha
+  largura fixa e a frase passava das bordas (1,5 m numa moldura de 1,36 m na Memória; 2,3 m numa de 2,2 m no Tribunal), com a marca fora do sulco
+  dela. Agora a frase cabe e a **marca cai no sulco**. E os quadros subiram: a Memória de 2,0 para 2,2 m (o soquete, alvo do Fogo, ficou onde estava), o
+  Tribunal de 1,85 para 2,15 m. Na Memória, a tocha do anexo C não fica mais na parede do quadro: o `clearTorches` a empurrava para cima dele (a cal não
+  conta como escrita para ele) e a chama ficava a meio metro da memória no escuro; ela foi para a parede do fundo do anexo, ilumina a lei e fica fora da
+  vista de quem lê o quadro. Os dois quadros deixam o lugar da cal livre de chama de enfeite (`keepClear`).
+  **O dado da mão no celular:** ele ocupa o canto de baixo à direita da tela a partir do meio. Com o quadro mais alto, quem olha reto (ou chega do
+  braseiro ou do soquete, olhando para baixo) vê a frase inteira acima do dado. Com a mira centrada na frase: na Memória (a 1,8 m, perto do soquete) a
+  marca aparece inteira, colada no canto do dado; no Tribunal, a menos de ~3 m, metade dela ainda fica atrás do dado (antes, ela sumia inteira). Resolver
+  de vez é do motor (abaixo).
+- **Os tabletes do Tribunal:** com sete boatos, duas confirmadas, o quadro e a ordem, as paredes ficavam coladas (a ordem «ACENDER VERDADE» a 7 cm do
+  parágrafo da direita), e as tochas automáticas caíam em cima das frases (a «entre frases soltas» sobre «QUATRO ANTES CINCO»; a «entre parágrafos» da
+  esquerda, sobre o quadro) ou eram tiradas e deixavam as brasas delas boiando no ar. Agora as peças se espalham pela parede inteira (18 m), na mesma
+  parede, na mesma ordem e com os mesmos vizinhos (`duro_cap1.json`: os parágrafos da esquerda em 14,6 e 6,2, os da direita em 14,9 e 6,6, a confirmada
+  em 10,6, o quadro em 10,6; a ordem continua em 2,8, junto do altar), com 0,6 a 1 m entre elas, e o Tribunal duro tem `torches: 'few'` com **cinco
+  tochas à mão** (`tribunal.ts`), cada uma num vão entre duas peças, alta (o suporte a 3 m), a 1,6 m ou mais de todo símbolo, da cal e das brasas dos
+  soquetes: o ritmo das paredes é frase, tocha, frase. Nenhuma tocha é tirada na sala dura (antes, duas). O parágrafo do eco (5 símbolos, 3,5 m) cabe
+  com 1 m até o canto da entrada, e a tocha da entrada desliza para o canto como antes. O tamanho das letras (0,4) e as alturas (1,3 a 2,0 m) não mudaram.
+- **Testado no navegador** (PC 1280×720 e celular 844×390 com toque; `?duro=1` e sem chave): o Tribunal resolvido (as duas frases pela prateleira, os cinco
+  braseiros na ordem, a pedra do altar racha), a Memória resolvida (os sete na ordem), o PEQUENO do Claustro aceso por cima da base (posicionando e
+  arremessando de 3 m), as memórias e a frase do escuro lidas no escuro de verdade. Capturas antes/depois em `docs/videos/duro_arte/`.
+- **Para decidir (o Pedro), fora da arte:** (1) **o dado da mão no escuro da Casa:** como no §139.1 (olhando para baixo ele baixa), ele poderia baixar
+  um terço enquanto a Casa está no escuro; resolve o quadro centrado no celular nas duas salas duras, mas mexe no motor e vale também para as salas
+  publicadas (O Escuro, a Antecâmara, a Memória). (2) **As brasas das tochas tiradas** (`kit.ts`, `tick`): quando o `clearTorches` tira uma tocha de
+  enfeite, as cinco brasas dela continuam subindo no lugar, no ar, sem chama (no escuro da Casa elas brilham). Acontece nas salas publicadas também (o
+  Tribunal de sempre tem uma); a correção é de uma linha (pular as tochas sem `sprite.parent`), mas muda o que se vê no jogo publicado.

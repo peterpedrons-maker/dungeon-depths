@@ -72,13 +72,13 @@
       { "a": "pequeno", "rel": "antes", "b": "n4" }
     ],
     "paragrafos": [
-      { "onde": "left", "dz": 14.2, "boatos": [0, 2] },
-      { "onde": "left", "dz": 6.8, "boatos": [3, 5] },
-      { "onde": "right", "dz": 13.4, "boatos": [1, 6] },
-      { "onde": "right", "dz": 6.0, "boatos": [4] }
+      { "onde": "left", "dz": 14.6, "boatos": [0, 2] },
+      { "onde": "left", "dz": 6.2, "boatos": [3, 5] },
+      { "onde": "right", "dz": 14.9, "boatos": [1, 6] },
+      { "onde": "right", "dz": 6.6, "boatos": [4] }
     ],
     "confirmadasOnde": [
-      { "onde": "right", "dz": 9.6 },
+      { "onde": "right", "dz": 10.6 },
       { "onde": "left", "dz": 10.6, "escuro": true }
     ],
     "instrucao": { "onde": "right", "dz": 2.8 },

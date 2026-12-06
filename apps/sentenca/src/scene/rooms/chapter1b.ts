@@ -7,7 +7,7 @@ import { emberTexture } from './fire';
 import { glyphPattern, makeCloth, makeTorch, makeWallBoard, type Torch, type WallBoard } from '../firegrid';
 import { constellation } from './chapter1';
 import { lambert } from '../kit';
-import { makeCal, type CalText } from '../cal';
+import { calFrame, makeCal, type CalText } from '../cal';
 import { shotGate, slopedWall, wedge } from './shell';
 import type { Box, Rect } from '../types';
 import { windNear } from '../ambience';
@@ -931,6 +931,8 @@ function claustroExtra(api: FireExtraApi, vento: boolean, duro = false): FireExt
     return makeCloth(kit, ctx, { x: x + b.n[0] * 0.08, y: rodTop - 0.55, z: Z0 + dz + b.n[1] * 0.08, nx: b.n[0], nz: b.n[1], words: b.words, size: 0.34, color: ['#8a3040', '#5a4280', '#8a5a2a', '#3a6a4a', '#7a3a6a'][k], tall: 0.25, key: `dm${k}`, secs: 2.2, thick: vento ? 3 : undefined, free: vento ? 0.15 : 0.6, wind: 0.45 });
   });
   const wind = vento ? buildWind(api, BN, banners, fx, fz) : null;
+  // (§163.1) com ?duro=1, o PEQUENO sem número fica sobre a base redonda (baseSemNome)
+  const semNome: Rect[] = duro ? DC.braseiros.filter((b) => !(b as { mark?: string }).mark).map((b) => baseSemNome(api, b.x, Z0 + b.dz, DURO_SCALE[b.tamanho])) : [];
   let restoreT = -1;
   // ── C6: tochas nas 8 colunas e na fonte (grade 3×3) + 3 iscas ──
   const torches: Torch[] = [];
@@ -997,7 +999,7 @@ function claustroExtra(api: FireExtraApi, vento: boolean, duro = false): FireExt
     },
     estado: () => ({ estandartes: banners.map((b) => b.k > 0 || b.burning) }),
     bonus: C.bonus,
-    rects: () => [...C.rect(), ...basinRects, [fx - 1.0, fz - 0.3, fx + 1.0, fz + 0.5] as Rect, ...(wind?.rects ?? [])],
+    rects: () => [...C.rect(), ...basinRects, [fx - 1.0, fz - 0.3, fx + 1.0, fz + 0.5] as Rect, ...(wind?.rects ?? []), ...semNome],
     // (cenógrafo, §154) a NÉVOA DO AR do Claustro: a neblina que entra pela abertura se espalha pela sala. Densa no alto e perto da abertura,
     // um véu fino na altura do olho e uma camada rente ao chão; engrossa um pouco quando a onda chega. O que brilha atravessa (post.ts)
     haze: vento && !NEBLINA_OFF
@@ -1386,6 +1388,29 @@ export const FIRE_VENTO: FireSpec = {
 // são provados pelas confirmadas e dois se negam (um só deles é verdade), e isso já são três verdades. Queima-se uma VERDADE, a do par que deixa
 // uma ordem só: «QUATRO ANTES PEQUENO» (a gaiola do fundo à esquerda, a mesma do vento de sempre). Ordem: UM, DOIS, QUATRO, PEQUENO, CINCO, TRÊS ──
 const DC = DURO_CAP1.claustro;
+// (cenógrafo, §163.1) O BRASEIRO SEM NÚMERO: os que têm número levam o rótulo talhado na frente do pé; o que não tem fica sobre uma BASE REDONDA de
+// pedra lavrada, em dois degraus baixos. Redonda não tem frente, e frente é onde se escreve o nome: é outro tipo de peça, acabada e cuidada, e não
+// um pedestal que perdeu a placa. A base não sobe o braseiro (a cesta continua na altura de sempre; o pé do modelo afunda nela) e é baixa demais
+// para segurar o jogador (11 cm); segura o dado. Nada de moldura vazia, sulco ou marca: o quadro vazio é linguagem do escuro (a cal) nestas salas.
+function baseSemNome(api: FireExtraApi, x: number, z: number, s: number): Rect {
+  const { kit, boxes } = api;
+  const r1 = 0.3 * s + 0.32; // o degrau de baixo (o pé do modelo tem uns 0,3 m de raio por escala): ~1 m de largura no PEQUENO, lê-se a 5 m
+  const r2 = 0.3 * s + 0.15;
+  const lo = new THREE.Mesh(new THREE.CylinderGeometry(r1, r1 + 0.02, 0.06, 12), kit.slab);
+  lo.position.set(x, 0.03, z);
+  lo.rotation.y = Math.PI / 12;
+  kit.add(lo);
+  const hi = new THREE.Mesh(new THREE.CylinderGeometry(r2, r2 + 0.015, 0.05, 12), kit.slab);
+  hi.position.set(x, 0.085, z);
+  hi.rotation.y = Math.PI / 12;
+  kit.add(hi);
+  kit.contact(x, z, 2 * r1 + 0.5, 2 * r1 + 0.5);
+  // (o dado: duas caixas cruzadas no degrau de baixo e uma no de cima; a borda redonda fica a poucos cm delas: §124)
+  const q = r1 * 0.92;
+  boxes.push(mkBox(x - q, 0, z - r1 * 0.38, x + q, 0.06, z + r1 * 0.38), mkBox(x - r1 * 0.38, 0, z - q, x + r1 * 0.38, 0.06, z + q));
+  boxes.push(mkBox(x - r2 * 0.7, 0.06, z - r2 * 0.7, x + r2 * 0.7, 0.11, z + r2 * 0.7));
+  return [x - r1, z - r1, x + r1, z + r1, 0.11];
+}
 const claustroWords = (s: { a: string; rel: string; b: string }) => [s.a, s.rel, s.b];
 const claustroIdx = (e: string) => DC.braseiros.findIndex((b) => b.id === e || b.tamanho === e);
 const DURO_SCALE: Record<string, number> = { medio: 1, grande: 1.5, pequeno: 0.6 };
@@ -1565,7 +1590,7 @@ function memoriaDuroExtra(api: FireExtraApi): FireExtra {
   const rects: Rect[] = [];
   // ── os anexos (os mesmos da Memória de sempre) ──
   const AX = 5.2;
-  const annex = (side: number, z0: number, z1: number, torchZ: number) => {
+  const annex = (side: number, z0: number, z1: number, torchZ: number | null) => {
     const x = side * AX;
     const zm = (z0 + z1) / 2;
     for (const [za, zb] of [[z0, zm - 0.9], [zm + 0.9, z1]] as [number, number][]) {
@@ -1581,40 +1606,33 @@ function memoriaDuroExtra(api: FireExtraApi): FireExtra {
       boxes.push(mkBox(Math.min(x, side * Math.abs(X1)), 0, z - 0.2, Math.max(x, side * Math.abs(X1)), H, z + 0.2));
       rects.push([Math.min(x, side * Math.abs(X1)), z - 0.2, Math.max(x, side * Math.abs(X1)), z + 0.2]);
     }
-    kit.torch(side * (Math.abs(X1) - 0.1), 2.4, torchZ, -side, 0, z0 + side, 0xffa860, 26);
+    if (torchZ !== null) kit.torch(side * (Math.abs(X1) - 0.1), 2.4, torchZ, -side, 0, z0 + side, 0xffa860, 26);
   };
   annex(-1, Z0 + 10.5, Z0 + 16.5, Z0 + 11.4); // A
   annex(1, Z0 + 4, Z0 + 14, Z0 + 9); // B
-  annex(-1, Z0 + 1.2, Z0 + 9, Z0 + 5.0); // C
+  // (cenógrafo, §163.1) a tocha do anexo C não fica na parede do quadro: o `clearTorches` a empurrava para cima dele (a cal não conta como
+  // escrita para ele), e a chama ficava acesa a meio metro da memória no escuro. Ela vai para a parede do fundo do anexo, de frente para a
+  // entrada dele: ilumina a lei (a 2,5 m) e o quadro de lado, e fica fora da vista de quem lê o quadro.
+  annex(-1, Z0 + 1.2, Z0 + 9, null); // C
+  kit.torch(X0 + 2.1, 2.4, Z0 + 1.2 + 0.3, 0, 1, 7, 0xffa860, 26);
   const w = (s: Frase, mark: string) => [s.a, s.rel, s.b, mark];
   // A: a confirmada · B: os dois boatos, gastos · C: a lei
   MD.confirmadas.forEach((c, k) => kit.inscribe({ words: w(c, 'conf'), x: X0 + 0.025, y: 2.0, z: Z0 + 13.5 + k * 1.2, nx: 1, nz: 0, size: 0.34, age: 0.12, seed: 591 + k, plaque: true }));
   MD.boatos.forEach((b, k) => kit.inscribe({ words: w(b, 'boato'), x: X1 - 0.025, y: 2.3 - k * 0.9, z: Z0 + (k ? 11.4 : 6.6), nx: -1, nz: 0, size: 0.3, age: 0.6, seed: 593 + k * 2 }));
   kit.inscribe({ words: ['n2', 'boato', 'igual', 'verdade', 'conf'], x: X0 + 0.025, y: 2.7, z: Z0 + 3.4, nx: 1, nz: 0, size: 0.28, age: 0.12, seed: 201, plaque: true });
-  // C: o quadro vazio e o soquete frio (os mesmos da Antecâmara)
+  // C: o quadro vazio e o soquete frio (os da Antecâmara)
+  // (cenógrafo, §163.1) o quadro sob medida para as memórias (as sete têm quatro palavras de um símbolo: a mesma largura, 1,5 m) com o sulco da
+  // marca embaixo da última palavra (o antigo, de 1,36 m, deixava a frase passar das bordas e a marca cair fora do sulco), e 20 cm mais alto: no
+  // celular o dado da mão ocupa o canto de baixo à direita da tela, a partir do meio, e o quadro em cima do olhar fica fora dele. O soquete fica
+  // onde estava (é o alvo do Fogo); a frase, o tamanho e o que se lê não mudam.
   const QZ = Z0 + 6.6;
-  const QY = 2.0;
-  kit.box(0.05, 0.62, 1.4, kit.slab, X0 + 0.025, QY, QZ, false);
-  const frameTex = canvasTex(140, 62, (g) => {
-    g.clearRect(0, 0, 140, 62);
-    const groove = (x: number, y: number, ww: number, h: number, t: number, col: string) => {
-      g.fillStyle = col;
-      g.fillRect(x, y, ww, t);
-      g.fillRect(x, y + h - t, ww, t);
-      g.fillRect(x, y, t, h);
-      g.fillRect(x + ww - t, y, t, h);
-    };
-    groove(3, 3, 134, 56, 4, '#2a2430');
-    groove(5, 5, 130, 52, 1, '#8a8478');
-    groove(108, 18, 22, 26, 3, '#2a2430');
-  });
-  const fm = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.6), new THREE.MeshLambertMaterial({ map: frameTex, transparent: true, alphaTest: 0.05, depthWrite: false }));
-  fm.position.set(X0 + 0.055, QY, QZ);
-  fm.rotation.y = Math.PI / 2;
-  kit.group.add(fm);
+  const QY = 2.2;
   // as SETE memórias, uma por braseiro, no mesmo quadro: só a do último fogo aparece no escuro
   const MEMS = MD.braseiros.map((b) => (MD.memorias as Record<string, Frase>)[b.id]);
   const cals = MEMS.map((m, k) => makeCal(kit, ctx, { words: w(m, m.marca ?? 'conf'), x: X0 + 0.06, y: QY, z: QZ, nx: 1, nz: 0, size: 0.22, seed: 611 + k * 3 }));
+  calFrame(kit, cals.reduce((a, c) => (c.ins.panels.length > a.ins.panels.length ? c : a)), { x: X0, y: QY, z: QZ, nx: 1, nz: 0 });
+  // (a cal não é escrita para o `clearTorches`: o lugar dela fica livre de chama de enfeite)
+  kit.keepClear.push([new THREE.Vector3(X0 + 0.3, QY, QZ), 2.4]);
   const SY = 1.0;
   const sock = new THREE.Vector3(X0 + 0.32, SY + 0.12, QZ);
   kit.box(0.34, 0.12, 0.34, kit.stone, X0 + 0.2, SY - 0.06, QZ, false);
@@ -1639,6 +1657,16 @@ function memoriaDuroExtra(api: FireExtraApi): FireExtra {
   ring.rotation.x = -Math.PI / 2;
   ring.position.set(0, 0.01, Z0 + MEM_RING.dz);
   kit.group.add(ring);
+  // (cenógrafo, §163.1) A RODA DOS SETE. O GRANDE e o PEQUENO sem número sobre a base redonda (a mesma do Claustro: «sem número» se lê igual nas
+  // duas salas). E a luz de cima: um véu frio e baixo sobre a roda (a terceira camada; até aqui o salão só tinha o ambiente e as tochas quentes
+  // dos anexos, e os sete eram vultos escuros no escuro). Ela dá forma ao tamanho (o puzzle pede distinguir o GRANDE e o PEQUENO de longe) e
+  // aos números nos pés; quando os braseiros acendem, o quente deles manda. Sem fonte à vista e sem poça no chão: não é fogo, não promete nada.
+  MD.braseiros.forEach((b) => {
+    if ((b as { mark?: string }).mark) return;
+    const a = memAng(b.ang);
+    rects.push(baseSemNome(api, +(MEM_RING.r * Math.sin(a)).toFixed(2), Z0 + +(MEM_RING.dz - MEM_RING.r * Math.cos(a)).toFixed(2), DURO_SCALE[b.tamanho]));
+  });
+  kit.light(0, H - 1.5, Z0 + MEM_RING.dz + 0.4, 0xa8b0d8, 34);
   const todos = sign.panels.filter((p) => p.id === 'todos');
   // a memória: o último braseiro que pegou fogo (−1: nenhum) e a que o quadro mostra neste escuro (guardada quando o soquete pega)
   let ultimo = -1;
