@@ -96,7 +96,10 @@ parte: o jogador tem de parar e pensar O QUE tem de fazer com as mecânicas (com
 sala precisa de uma ideia nova (uma suposição a largar, um uso novo de uma mecânica, mecânicas que mudam uma à outra), sem repetir o mesmo tipo
 de puzzle, com a informação nem sempre toda à vista na mesma parede. **Justo e muito difícil:** como no The Witness, quem não entende fica
 preso; a chance de resolver por sorte tem de ser ínfima, e testar à força custa muito mais que pensar. A curva não recomeça a cada capítulo:
-quando uma face nova chega, no máximo uma ou duas salas de descoberta, e logo a dificuldade volta lá para cima (peso com giz, peso com eco...). A régua: `apps/sentenca/docs/DIFICULDADE.md`
+quando uma face nova chega, no máximo uma ou duas salas de descoberta, e logo a dificuldade volta lá para cima (peso com giz, peso com eco...).
+**Nenhuma dica de mecânica** (nada pisca o que falta, a balança não mostra o lado, o erro não diz por quê): a única ajuda é o ensino dos
+glifos; palavra ensinada, nada de pegar leve depois. **O erro reseta a sala** (como no The Witness): num momento claro de julgamento, se errou,
+tudo volta ao lugar, o fogo volta, tudo apaga, com uma mensagem clara na tela de que a Casa recusou (sem dizer por quê). A régua: `apps/sentenca/docs/DIFICULDADE.md`
 (em escrita pelo `enigmista`).
 
 ## Convenção para textos (sentenca): TRÊS IDIOMAS
