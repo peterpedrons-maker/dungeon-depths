@@ -31,7 +31,7 @@ substituir uma antiga.
 | desempenho | §102, §104, §106 | |
 | publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148 | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
-| o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
+| o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
@@ -6972,3 +6972,82 @@ dado no prato do CRIME à porta aberta).
 - Para a placa se ler maior a 11 m: subir mais (mexe na placa e no `onPlate`) ou subir mais perto do altar (mexe na sala). Decisão do enigmista;
   pela régua da arte, o pó e a câmera bastam.
 
+
+## 163. O fim do capítulo 1 duro: o Claustro, a Memória e o Tribunal (`?duro=1`; enigmista, 06/12)
+
+**O pedido (Pedro):** «no capítulo 1, deveríamos deixar bem difícil mesmo as duas ou três últimas salas». As três últimas: O Claustro do Vento (21), A
+Memória da Casa (23; a Antecâmara, 22, ensina a mecânica dela) e o Tribunal (24, antes do altar). Pela régua (`docs/DIFICULDADE.md`): os limiares do fim
+de capítulo (sorte ≤ 1 em 1000 por tentativa; o testador ideal ≥ 8 vezes o pensar e mais de 3 h), nenhuma dica de mecânica (L2), a recusa (L3); cada
+sala com uma ideia nova, a informação espalhada, a última a mais difícil. **Tudo atrás da chave `DURO`** (`?duro=1`, ou `?cap2=1`): sem ela, as três
+salas são as publicadas (`tools/verify_recusa.mjs` confere). A planta, as caixas das salas, as portas, os furos, a C6 e a gema, as folhas, os títulos dos
+autos, o altar e a linha 1 não mudaram. **Dados:** `src/scene/rooms/duro_cap1.json` (a mesma fonte das salas e dos três verificadores novos).
+
+**A curva das três, cada uma com a sua ideia (todas pedem a ordem dos braseiros, e cada uma derruba uma hipótese da anterior):**
+| sala | a ideia (a hipótese que cai) | N · p1 | testador ideal / pensar | I O M Inf F | faixa |
+|---|---|---|---|---|---|
+| 21 O Claustro do Vento | **queima-se uma verdade**: dois boatos são provados pelas confirmadas e dois se negam, então já há três verdades; a lei (dois) pede tirar UMA, e a do par certo (o hábito «queimo a mentira» não acha nada) | 720 × 32 = 23 040 · 1 em 23 040 | ~27 h (lendo a porta) / 25 min | 2 2 2 1 3 | 3 (10) |
+| 23 A Memória da Casa | **o quadro lembra o último fogo**: a Antecâmara ensinou que o quadro vazio mostra UMA frase no escuro; aqui ele mostra a memória do último braseiro aceso (uma por braseiro, com a marca dela); ler as sete custa uma recusa; as do escuro entram na lei | 5040 · 1 em 5040 | ~31 h / 30 min | 3 3 2 3 3 | 4 (14) |
+| 24 O Tribunal | **o eco conta e a Casa pede o veredito**: o boato que repete a lei é verdade e é um dos dois (só um boato de braseiro é verdadeiro); a Casa só aceita a ordem com as verdades acesas, e só elas («ACENDER VERDADE»); e uma confirmada só no escuro da recusa, num quadro vazio (O Escuro + a Antecâmara: a soma do capítulo) | 120 × 128 = 15 360 · 1 em 15 360 | ~19 h (lendo a porta e a lei) / 45 min | 3 3 2 2 3 | 4 (13) |
+
+**21 · O Claustro do Vento duro** (`FIRE_VENTO_DURO`, `chapter1b.ts`; `node tools/verify_duro_claustro.mjs`). Seis braseiros: UM a CINCO (o TRÊS é o
+GRANDE) e um **PEQUENO sem número** no pátio, à direita da fonte. Confirmadas: «CINCO ANTES GRANDE», «PEQUENO ANTES CINCO» (esquerda), «DOIS ANTES
+QUATRO», «QUATRO ANTES TRÊS» (direita). Estandartes (as mesmas gaiolas): «QUATRO ANTES PEQUENO» (fundo à esquerda), «DOIS ANTES UM», «PEQUENO ANTES
+QUATRO», «GRANDE DEPOIS DOIS», «PEQUENO ANTES TRÊS». A lei e a porta de sempre. Com a chave, **queimar dois não faz a Casa pendurar tudo de volta**
+(era uma resposta, «queimou demais»): queimar é montar, a 6ª ignição é o julgamento e a Casa só aceita a ordem com o único estandarte certo queimado.
+Solução: queimar «QUATRO ANTES PEQUENO» pelo vento de sempre (o fogaréu da esquerda da fonte, fagulhas no vento para o fundo); UM, DOIS, QUATRO, PEQUENO,
+CINCO, TRÊS. Provado: queimando cada um, 1, 0, 9, 10 e 10 ordens; o certo é VERDADE; nenhum par «diz o mesmo» (o truque da Lei Pequena e do claustro
+antigo); todo estandarte se queima sozinho numa janela (o vento não denuncia o certo); os 32 conjuntos de queimados são alcançáveis. **Quem pensa pela
+metade:** quem achou o par e os provados e não testou os dois lados do par tem 10 tentativas (1 + 9), ~6 na média: o elo mais fraco, e só para quem fez
+quase toda a conta (§91: chutar uma dedução não é só sorte).
+
+**23 · A Memória da Casa dura** (`FIRE_MEMORIA_DURO`, `memoriaDuroExtra`; `node tools/verify_duro_memoria.mjs`). Sete braseiros em roda: UM a CINCO com
+número, um GRANDE e um PEQUENO sem número. Anexo A «TRÊS ANTES DOIS» CONFIRMADO; B «DOIS ANTES GRANDE» e «GRANDE ANTES UM» (boatos); C a lei e o quadro.
+As memórias (o quadro, no escuro do soquete, com o último braseiro aceso): UM «UM DEPOIS CINCO» C · DOIS «DOIS DEPOIS UM» B · TRÊS «TRÊS DEPOIS CINCO» B ·
+QUATRO «QUATRO ANTES PEQUENO» C · CINCO «CINCO ANTES DOIS» B · GRANDE «GRANDE ANTES TRÊS» C · PEQUENO «PEQUENO ANTES GRANDE» C; sem braseiro aceso, o quadro
+fica vazio. A memória é a do instante em que o soquete pega; a recusa a apaga com os braseiros. Solução: QUATRO, PEQUENO, GRANDE, TRÊS, CINCO, DOIS, UM.
+Provado: as sete memórias necessárias; sem elas, 2520 ordens; a lei só nos boatos à vista (esquecer os do escuro) dá contradição; o quadro como frase fixa
+não decide; ler GRANDE como o TRÊS não decide; as memórias todas como verdade, 14. **O custo de ler:** seis memórias numa tentativa, a sétima noutra (uma
+recusa: «errar de propósito», como no Escuro, mas para LER o mundo, não o teto). **Quem pensa pela metade:** quem pula a 7ª memória para não gastar a
+recusa fica com 9 a 70 ordens (sai mais caro que a recusa que a lê). Pela história: o título dos autos desta sala é MEMÓRIA (`HISTORIA.md` D3, «bate»):
+a Casa lembra, e a ideia nasce do nome.
+
+**24 · O Tribunal duro** (`tribunalDuro`, `tribunal.ts`; `node tools/verify_duro_tribunal.mjs`). Os cinco braseiros, o altar, a placa. A lei em cima do
+altar ganha a marca («DOIS BOATO IGUAL VERDADE CONFIRMADO»: é preciso para o eco se distinguir dela); o altar acha a lei pela marca (a que não termina em
+BOATO). Duas confirmadas: «PEQUENO ANTES GRANDE», talhada, e «UM ANTES GRANDE» **só no escuro**, em cal, num quadro vazio da parede esquerda (aqui o único
+escuro é o da recusa: errar de propósito olhando o quadro, a lição de O Escuro com o quadro da Antecâmara); sete boatos que se acendem, em quatro tabletes
+(o soquete de O Que a Casa Confirma):
+«QUATRO ANTES UM», «CINCO ANTES GRANDE», «UM ANTES PEQUENO», «QUATRO ANTES CINCO», «PEQUENO ANTES QUATRO», **«DOIS BOATO IGUAL VERDADE»** (o eco) e «UM BOATO
+IGUAL VERDADE»; junto do altar, «ACENDER VERDADE CONFIRMADO». As frases acendem e apagam à vontade (`lock.judge: 'room'`, como na Ponte de Frases); a 5ª
+ignição julga a ordem E o veredito. Solução: acender o eco e «PEQUENO ANTES QUATRO»; DOIS, UM, TRÊS, CINCO, QUATRO; o altar racha e o ritual segue igual.
+Provado: toda hipótese errada (qual boato de braseiro é o verdadeiro) fecha num ciclo; quem não conta o eco procura dois boatos de braseiro (14 ordens) e
+nunca acende o eco: a Casa recusa sempre, até ele rever a ideia; todo boato falso é necessário. **Quem pensa pela metade:** quem acha a ordem e não
+entende «ACENDER VERDADE» tem 21 vereditos para chutar (lendo a lei), cada um com a sala inteira; quem nunca olha o quadro no escuro fica com 3 ordens
+(mas a 1ª recusa já é o escuro dele: o quadro é informação atrás de um estado, não um muro).
+**Por que a curva fecha no Tribunal:** pela nota, a Memória (14) e o Tribunal (13) ficam na faixa 4 e o Claustro (10) na 3; o Tribunal é o mais longo de
+pensar (~45 min: a frase do escuro, o eco, o veredito, os cinco casos que fecham em ciclo) e é a soma: a recusa que LÊ (da Memória), o quadro no escuro (da
+Antecâmara e de O Escuro), a lei que conta todo boato (a Memória contou os do escuro; o Tribunal conta o boato sobre a própria lei).
+
+**L2 e L3 nas três:** só sim ou não; nada pisca, nada conta, nenhuma legenda; a recusa leva a sala ao começo (braseiros, estandartes e fogaréus, a memória
+do quadro, as frases acesas). O que fica: o ensino dos glifos (o TODOS que enche, BRASEIRO ao acender), a resposta física (o fogo do fogaréu, as fagulhas),
+o estado da máquina (o cata-vento), as ajudas de execução.
+
+**A história:** nada mudou do que as salas carregam. O Tribunal continua a lei em cima do altar (com a marca nova), o IGUAL que acende na cena, a linha 1 no
+tampo, o Peso e a placa. Nenhuma frase nova fala dela nem do Escrivão; nenhuma empurra um final. As palavras são todas do capítulo 1 (`verify_vocabulario`,
+agora também com a lista das três salas duras).
+
+**Testado no navegador, com ações do jogo** (andar com W, mirar, posicionar com G, arremessar pela ação do jogo; no celular emulado, pelos botões POSICIONAR
+e ARREMESSAR): em cada sala, o erro (o Claustro na ordem dos números sem queimar; a Memória com os sete na ordem da roda; o Tribunal com a ordem certa e sem
+o veredito: os três recusados, com o escuro, a mensagem e a sala no começo) e a solução. Vídeo: `docs/videos/cap1_fim_duro.mp4`.
+
+**Os verificadores:** `tools/verify_duro_claustro.mjs`, `verify_duro_memoria.mjs`, `verify_duro_tribunal.mjs` (Node puro; leem o JSON e conferem o código
+da sala); `verify_recusa.mjs` confere também que, sem a chave, as três salas são as publicadas; `verify_vocabulario.mjs` confere as três duras.
+
+**Para o cenógrafo (a arte é mínima):** o PEQUENO sem número do Claustro (hoje um braseiro pequeno no pátio, à direita da fonte; um pedestal sem número que
+se leia «sem nome» de propósito); a roda dos sete da Memória (o GRANDE e o PEQUENO sem número; o círculo talhado já existe); no escuro do quadro da
+Memória, o dado da mão cobre o lado direito da frase (a marca) quando se olha o quadro de frente: talvez subir o quadro uns centímetros; os quatro tabletes
+acendíveis do Tribunal (as tochas automáticas entre eles; a frase do eco, com cinco símbolos, é a mais comprida).
+**Para o narrador:** nenhum texto novo em português; as frases são glifos do léxico. Se quiser, a legenda da Memória dura («Três câmaras em volta.»
+continua) e uma legenda própria do Tribunal duro; nada de pensamento no puzzle.
+
+**Para decidir (o Pedro):** ver o vídeo e jogar com `?duro=1`; se aprovar, `DURO` vira o padrão no capítulo 1 junto com as leis L2 e L3 (§159), e as
+salas antigas (`FIRE_VENTO`, `FIRE_MEMORIA` e o Tribunal de sempre) saem do caminho.

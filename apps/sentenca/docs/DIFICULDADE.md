@@ -303,13 +303,13 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
 | prioridade | sala | hoje | o que subir |
 |---|---|---|---|
 | 1 | **todas** | o frio depois do erro; a citação da Ponte de Frases; «Leve demais» | as leis L2 e L3 (o motor comum): sai o frio e a citação, entra o reset com a mensagem |
-| 2 | O Tribunal (24) | 120 ordens (1 em 120); trabalhoso, não difícil | seis braseiros (720 ordens) e um apelido que só se resolve noutro lugar (a vista do altar, ou a Memória): alvo 1 em 1000 e uma ideia |
-| 2 | A Memória da Casa (23) | 24 ordens | cinco braseiros (120) e a confirmada escondida numa sala anterior (a Antecâmara mostra outra coisa no escuro): alvo 1 em 1000 com a escolha do que acender |
+| 2 | O Tribunal (24) | 120 ordens (1 em 120); trabalhoso, não difícil | seis braseiros (720 ordens) e um apelido que só se resolve noutro lugar (a vista do altar, ou a Memória): alvo 1 em 1000 e uma ideia. **Feito com `?duro=1`, de outro jeito** (seção 14: o veredito e o eco da lei, 1 em 15 360) |
+| 2 | A Memória da Casa (23) | 24 ordens | cinco braseiros (120) e a confirmada escondida numa sala anterior (a Antecâmara mostra outra coisa no escuro): alvo 1 em 1000 com a escolha do que acender. **Feito com `?duro=1`, de outro jeito** (seção 14: a memória do último fogo, 1 em 5040) |
 | 3 | A Lei Pequena (18) | 24 ordens | cinco braseiros e a lei sobre quatro boatos |
 | 3 | A Sombra (16) | 31 conjuntos, testáveis de graça | o desenho de um não-número também julga (reset), e dois furos móveis na tela (a posição): alvo 1 em 1000 |
 | 3 | O Fogo que Corre (20) | ~72 (par × hora) | três ignições e uma canaleta escolhida pelo jogador |
 | 3 | O Escuro (17) | ~340 números | quatro lousas (~2400) |
-| 4 | O Claustro do Vento (21) | ordem 120 × o estandarte × o vento (~1 em 600) | perto; um sexto braseiro passa |
+| 4 | O Claustro do Vento (21) | ordem 120 × o estandarte × o vento (~1 em 600) | perto; um sexto braseiro passa. **Feito com `?duro=1`** (seção 14) |
 | 4 | A Lousa, o Fio, a Casa Escreve, a Chama Curta, a Confirma, o Pano, a Balança, a Ponte de Madeira | de 24 a 126 | um a um, quando o Pedro quiser: cada uma pede espaço maior (uma lousa maior, mais braseiros, ordem em vez de conjunto) |
 | fica | A Ponte de Frases (14) | 1296 (1 em 1296) | fica, sem a citação (vira faixa 3) |
 | fica | O Poço e o Vestíbulo | introdução do Fogo e da leitura | ficam (são as duas introduções) |
@@ -421,3 +421,55 @@ coisa; ignorar a viga: 83 sem como escolher; as duas cordas das s15 e s17: nenhu
 3. A lista do capítulo 2 (11.2) e a do capítulo 1 (11.3).
 4. A s18 nova (seção 12).
 5. Se as ajudas de execução (a mira, o fantasma, «Longe demais») ficam (o enigmista recomenda que fiquem).
+
+## 14. O fim do capítulo 1 duro (06/12, com `?duro=1`; `DESIGN.md` §163)
+
+> Pedido do Pedro: «deixar bem difícil mesmo as duas ou três últimas salas» do capítulo 1. As três ficam atrás da chave `DURO`; sem ela, o capítulo 1
+> publicado não muda. Dados: `src/scene/rooms/duro_cap1.json`. As soluções: `PUZZLES.md`, salas 21, 23 e 24, «com ?duro=1».
+> As propostas da seção 11.3 para a Memória e o Tribunal (cinco e seis braseiros, a confirmada numa sala anterior, o apelido resolvido noutro lugar)
+> deram lugar a ideias mais fortes, uma por sala, que crescem uma da outra; a do Claustro é a da tabela (um braseiro a mais), com uma ideia nova.
+
+### 14.1 As fichas
+```
+- O Claustro do Vento (21) · sala (a 1ª das três) · node tools/verify_duro_claustro.mjs
+- A ideia (I = 2): a hipótese que cai: «queimo o boato mentiroso». Dois boatos são provados pelas confirmadas e dois se negam: já são três verdades; a lei
+  (dois) pede tirar UMA verdade, a do par que deixa uma ordem só. O PEQUENO é um braseiro sem número (não o apelido do CINCO).
+- Obviedade (O = 2): (a) papel: não (é preciso testar cada queima); (b) toda peça como parece: não (o PEQUENO); (c) regra escrita: em parte («UM BOATO»);
+  (d) «qual combinação?»: em parte.
+- Interação (M = 2): o vento decide o que queima, a queima muda o que a lei conta · Informação (Inf = 1): galerias, gaiolas, fonte, porta.
+- A sorte (L1): N = 720 × 32 = 23 040, p1 = 1 em 23 040, c = 55 s; T acaso ~176 h; T ideal (lendo a porta: um estandarte sozinho) ~27 h;
+  quem pensa pela metade: achou o par e os provados e não testou os dois lados do par: 10 tentativas (~6 na média), o elo mais fraco.
+- L2: só sim/não (sem «a Casa pendurou tudo de novo»); L3: a 6ª ignição; voltam os estandartes, os fogaréus e os braseiros.
+- T pensar: 25 min · Nota 10 → faixa 3
+```
+```
+- A Memória da Casa (23) · fim de capítulo · node tools/verify_duro_memoria.mjs
+- A ideia (I = 3): a hipótese que cai: «o quadro vazio mostra UMA frase» (a Antecâmara ensinou). Aqui ele mostra, no escuro, a memória do ÚLTIMO
+  braseiro aceso (uma por braseiro, com a marca dela); vazio se nada está aceso. As memórias com BOATO contam na lei. GRANDE e PEQUENO sem número.
+- Obviedade (O = 3): é preciso descobrir o que o quadro É; nem o papel (as memórias não estão à vista) nem a soma bastam.
+- Interação (M = 2): a ordem em que se acende muda o que o quadro diz · Informação (Inf = 3): muda com o estado; ler as sete custa uma recusa.
+- A sorte (L1): N = 5040, p1 = 1 em 5040, c = 45 s; T acaso = T ideal (nada ordena as ordens sem ler) ~31 h;
+  quem pensa pela metade: pulou a 7ª memória: 9 a 70 ordens (mais caro que a recusa que a lê); só o que está à vista: 2520; a lei só nos boatos à vista:
+  contradição; o quadro como frase fixa: não decide.
+- L2: só sim/não; L3: a 7ª ignição; voltam os braseiros e a memória do quadro.
+- T pensar: 30 min · Nota 14 → faixa 4
+```
+```
+- O Tribunal (24) · fim de capítulo (o último) · node tools/verify_duro_tribunal.mjs
+- A ideia (I = 3): duas hipóteses caem: «a lei conta só os boatos dos braseiros» (o eco da lei é um boato verdadeiro e é um dos dois) e «a Casa só quer
+  a ordem» (ela quer o veredito: as verdades acesas, «ACENDER VERDADE»). E uma confirmada só no escuro da recusa, num quadro vazio.
+- Obviedade (O = 3): (a) não; (b) não (o eco parece repetir a lei e não contar); (c) não (a lei não diz que se conta); (d) não.
+- Interação (M = 2): o veredito e a ordem julgados juntos; a recusa que lê o quadro · Informação (Inf = 2): o quadro só no escuro.
+- A sorte (L1): N = 120 × 128 = 15 360, p1 = 1 em 15 360, c = 55 s; T acaso ~117 h; T ideal (lendo a porta e a lei: duas frases acesas) ~19 h;
+  quem pensa pela metade: não conta o eco: nunca é aceito (preso até rever a ideia); acha a ordem e não entende o veredito: 21 vereditos (~10 min);
+  nunca olha o quadro: 3 ordens (mas a 1ª recusa é o escuro dele).
+- L2: só sim/não; L3: a 5ª ignição; voltam as frases acesas e os braseiros (o altar só racha no certo).
+- T pensar: 45 min · Nota 13 → faixa 4
+```
+
+### 14.2 A curva das três
+Cada uma derruba uma hipótese que a anterior deixou: o Claustro ensina que a lei se conserta tirando uma verdade (e que uma qualidade pode ser o nome de
+um braseiro sem número); a Memória, que o quadro do escuro muda com o que se fez e que a lei conta também o que só o escuro mostra; o Tribunal, que a lei
+conta até o boato sobre ela mesma, que a Casa quer o veredito e não só a ordem, e junta o quadro e o escuro da recusa. O Tribunal é o mais longo de pensar
+e o que soma tudo; pela nota, a Memória e o Tribunal ficam na faixa 4.
+

@@ -13,8 +13,10 @@
 // porta abre (uma demonstração de um passo, não um puzzle novo).
 import * as THREE from 'three';
 import { makeInscription } from '../inscription';
+import { makeCal } from '../cal';
 import data from './tribunal.json';
-import { CAP2 } from '../plan';
+import DURO_CAP1 from './duro_cap1.json';
+import { CAP2, DURO } from '../plan';
 import { buildFireRoom, type FireExtra, type FireExtraApi, type FireLine, type FireSpec, type FireTablet } from './fire';
 import { LINGER_MS } from '../../story/writing';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
@@ -193,7 +195,8 @@ function altarExtra(api: FireExtraApi): FireExtra {
   const glowLight = kit.light(AX, OY0 + 0.14, Z0 + 0.2, 0xffc070, 0);
 
   // a lei em cima do altar: o IGUAL dela acende na cena (a mesma luz de toda palavra talhada que acende)
-  const law = kit.inscriptions.find((i) => i.words.includes('igual') && i.words.includes('boato'));
+  // (com ?duro=1 há também o ECO da lei, «DOIS BOATO IGUAL VERDADE BOATO», com IGUAL e BOATO: a lei é a que não termina em BOATO)
+  const law = kit.inscriptions.find((i) => i.words.includes('igual') && i.words.includes('boato') && i.words.at(-1) !== 'boato');
   const lawIgual = law?.panels.find((p) => p.id === 'igual');
   // de perto a cal da lei já brilha (branca): em volta do IGUAL, um halo de ouro na pedra que pulsa na cena e fica aceso depois, para ele se
   // destacar das outras palavras
@@ -468,6 +471,86 @@ function altarExtra(api: FireExtraApi): FireExtra {
   };
 }
 
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// (DESIGN.md §163) O TRIBUNAL com ?duro=1 (duro_cap1.json; tools/verify_duro_tribunal.mjs). Os mesmos cinco braseiros, o mesmo altar e a mesma lei
+// em cima dele (agora com a marca: «DOIS BOATO IGUAL VERDADE CONFIRMADO»). Duas confirmadas com moldura; SETE boatos que se acendem (o soquete no
+// começo de cada frase, como em O Que a Casa Confirma), em quatro tabletes: cinco de ordem e dois sobre a conta, «DOIS BOATO IGUAL VERDADE BOATO» (o
+// eco da lei) e «UM BOATO IGUAL VERDADE BOATO». Ao lado da porta, «ACENDER VERDADE CONFIRMADO». A Casa julga na 5ª ignição: a ordem certa E o
+// veredito (as frases verdadeiras acesas, e só elas). O eco é verdade e é um dos dois: só um boato de ordem é verdadeiro.
+// Veredito: «DOIS BOATO IGUAL VERDADE» e «PEQUENO ANTES QUATRO». Ordem: DOIS, UM, TRÊS, CINCO, QUATRO.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+const TD = DURO_CAP1.tribunal;
+// a moldura de frase vazia (o sulco e o lugar da marca: a da Antecâmara Fria e da Memória)
+function frameTexture() {
+  const c = document.createElement('canvas');
+  c.width = 220;
+  c.height = 62;
+  const g = c.getContext('2d')!;
+  const groove = (x: number, y: number, w: number, h: number, t: number, col: string) => {
+    g.fillStyle = col;
+    g.fillRect(x, y, w, t);
+    g.fillRect(x, y + h - t, w, t);
+    g.fillRect(x, y, t, h);
+    g.fillRect(x + w - t, y, t, h);
+  };
+  groove(3, 3, 214, 56, 4, '#2a2430');
+  groove(5, 5, 210, 52, 1, '#8a8478');
+  groove(184, 18, 22, 26, 3, '#2a2430');
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+type Boato = { a?: string; rel?: string; b?: string; conta?: number };
+const NUMS = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5'];
+const boatoWords = (s: Boato) => (s.conta != null ? [NUMS[s.conta], 'boato', 'igual', 'verdade', 'boato'] : [s.a!, s.rel!, s.b!, 'boato']);
+// a verdade de cada boato na resposta (a mesma conta do verificador): o de conta é verdade se diz o número da lei; o de ordem, pela ordem
+const TD_VERDADE = new Set<number>(TD.acesos);
+// a ordem das frases acendíveis no construtor: os tabletes acendíveis na ordem em que entram, as linhas de cima para baixo (a da porta por último)
+const TD_LINHAS = TD.paragrafos.flatMap((p) => p.boatos);
+function tribunalDuro(api: FireExtraApi): FireExtra {
+  const base = altarExtra(api);
+  // a confirmada do ESCURO: um quadro vazio na parede (o da Antecâmara e da Memória) que só mostra a frase, em cal, no escuro da Casa; aqui o
+  // único escuro é o da recusa (como em O Escuro: errar de propósito, olhando o quadro)
+  const { kit, ctx, X0, X1, Z0 } = api;
+  const cals = TD.confirmadas.flatMap((c, k) => {
+    const o = TD.confirmadasOnde[k] as { onde: string; dz: number; escuro?: boolean };
+    if (!o.escuro) return [];
+    const left = o.onde === 'left';
+    const x = left ? X0 : X1;
+    const nx = left ? 1 : -1;
+    const z = Z0 + o.dz;
+    kit.box(0.05, 0.7, 2.3, kit.slab, x + nx * 0.025, 1.85, z, false);
+    const fr = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.62), new THREE.MeshLambertMaterial({ map: frameTexture(), transparent: true, alphaTest: 0.05, depthWrite: false }));
+    fr.position.set(x + nx * 0.055, 1.85, z);
+    fr.rotation.y = left ? Math.PI / 2 : -Math.PI / 2;
+    kit.group.add(fr);
+    return [makeCal(kit, ctx, { words: [c.a, c.rel, c.b, 'conf'], x: x + nx * 0.06, y: 1.85, z, nx, nz: 0, size: 0.34, seed: 731 + k })];
+  });
+  return {
+    ...base,
+    update(dt, t) {
+      base.update?.(dt, t);
+      for (const c of cals) c.update();
+    },
+    // o veredito: as frases acesas são exatamente as verdadeiras (a Casa não diz quais faltam nem quais sobram: só aceita ou recusa)
+    accept: () => api.lines().filter((l) => !l.door).every((l, k) => l.lit === TD_VERDADE.has(TD_LINHAS[k])),
+    estado: () => ({ frases: api.lines().map((l) => l.lit) }),
+  };
+}
+function tribunalDuroSpec(spec: FireSpec): FireSpec {
+  const boatos = TD.boatos as Boato[];
+  const tablets: FireTablet[] = [
+    // a lei, em cima do altar (a primeira inscrição com IGUAL e BOATO que não termina em BOATO: é ela que acende na cena do altar)
+    { words: ['n2', 'boato', 'igual', 'verdade', 'conf'], wall: 'backR', seal: true, size: 0.36 },
+    ...TD.paragrafos.map((p) => ({ lit: true, lines: p.boatos.map((i) => ({ words: boatoWords(boatos[i]), worn: true, good: TD_VERDADE.has(i) })), wall: p.onde as 'left' | 'right', dz: p.dz, size: 0.4 })),
+    ...TD.confirmadas.flatMap((c, k) => ((TD.confirmadasOnde[k] as { escuro?: boolean }).escuro ? [] : [{ words: [c.a, c.rel, c.b, 'conf'], wall: TD.confirmadasOnde[k].onde as 'left' | 'right', dz: TD.confirmadasOnde[k].dz, seal: true, size: 0.4 }])),
+    { words: ['acender', 'verdade', 'conf'], wall: TD.instrucao.onde as 'left' | 'right', dz: TD.instrucao.dz, seal: true, size: 0.4 },
+  ];
+  // (as frases acendem e apagam à vontade e a SALA julga, como na Ponte de Frases: `judge: 'room'`; a Casa nunca diz «aceitou esta»)
+  return { ...spec, tablets, rule: { kind: 'order', seq: TD.solucao.map((l) => l - 1), hints: false }, lock: { judge: 'room' }, extra: tribunalDuro };
+}
+
 export function buildTribunal(ctx: Ctx): Room {
   const C = data.confirmadas as Stmt[];
   const B = data.boatos as Stmt[];
@@ -501,5 +584,5 @@ export function buildTribunal(ctx: Ctx): Room {
     fog: { color: '#0a0a11', near: 5, far: 30 },
     ambient: { color: 0x7a78b8, intensity: 1.9 },
   };
-  return buildFireRoom(ctx, spec);
+  return buildFireRoom(ctx, DURO ? tribunalDuroSpec(spec) : spec);
 }

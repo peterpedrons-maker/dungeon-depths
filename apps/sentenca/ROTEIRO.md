@@ -56,6 +56,13 @@ sala inteira volta ao começo, o dado volta à mão, a mensagem «A Casa recusou
 `src/story/recusa.ts`); sem frio. As ajudas de mecânica saíram nas 27 salas de puzzle (as de ordem do Fogo julgam a ordem inteira; as balanças
 erradas não pendem; nada pisca, nada conta, nenhuma cópia ao vivo); ficam as de execução. No cap. 2 sempre; **no cap. 1 só com `?duro=1`** (o
 publicado não mudou) até o Pedro ver `docs/videos/reset_cap1.mp4` e `reset_cap2.mp4`. Novo `tools/verify_recusa.mjs` (com servidor, no `--tudo`).
+**Feito (06/12, DESIGN §163): o fim do capítulo 1 duro, só com `?duro=1`** (pedido do Pedro: «deixar bem difícil mesmo as duas ou três últimas
+salas»): **o Claustro** (seis braseiros, um PEQUENO sem número; dois boatos provados e um par que se nega: queima-se uma VERDADE; 1 em 23 040), **a
+Memória** (sete braseiros; o quadro mostra no escuro a memória do ÚLTIMO braseiro aceso; ler as sete custa uma recusa; 1 em 5040) e **o Tribunal** (o eco
+da lei conta como verdade; a Casa pede o veredito: as frases verdadeiras acesas; uma confirmada só no escuro da recusa; 1 em 15 360). Dados em
+`rooms/duro_cap1.json`; verificadores `verify_duro_claustro`, `verify_duro_memoria`, `verify_duro_tribunal`; soluções em `PUZZLES.md` (salas 21, 23 e 24,
+«com ?duro=1»); sem a chave, as três são as publicadas (`verify_recusa`). Vídeo: `docs/videos/cap1_fim_duro.mp4`. **Falta:** o Pedro ver e jogar; a
+arte (cenógrafo) e as legendas (narrador), se ele aprovar.
 **O Pedro decide** (§159, fim): a ordem inteira no cap. 1; a sala inteira (as grades descem) ou só o puzzle; o jogador fica onde está ou volta à
 entrada. **Feito (06/12, DESIGN §160): a s18 nova no jogo.** **Feito (06/12, DESIGN §161): o altar do Eco, a linha 2 e o fecho 2→3** (o capítulo 2 tem começo,
 meio e fim atrás do `?cap2=1`). **Próximo:** as salas uma por uma (§11.2 da régua); jogar o capítulo 2 de ponta a ponta.

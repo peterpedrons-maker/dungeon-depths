@@ -47,9 +47,21 @@ const CAP1 = [
   { sala: '18 O Tribunal', mostra: [...m('pergunta', 'todos'), ...m('frase', 'acender', 'todos', 'brasa', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'voce', 'casa')], exige: ['todos', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'n1', 'n2', 'n3', 'n4', 'n5'] },
 ];
 
+// (DESIGN.md §163) o fim do capítulo 1 com ?duro=1: as três salas pedem as mesmas palavras, mais os números de todos os braseiros e, no Tribunal,
+// «ACENDER VERDADE» (a Ponte de Frases a ensinou) e os boatos sobre a conta («UM/DOIS BOATO IGUAL VERDADE»: as palavras da lei). Nada novo.
+const DURO = {
+  '16 O Claustro do Vento': { mostra: [...m('frase', 'grande', 'pequeno', 'igual', 'verdade', 'boato', 'conf', 'antes', 'depois', 'todos', 'ordem', 'acender', 'n1', 'n2', 'n3', 'n4', 'n5')], exige: ['grande', 'pequeno', 'igual', 'verdade', 'boato', 'conf', 'antes', 'depois', 'todos', 'ordem', 'n1', 'n2', 'n3', 'n4', 'n5'] },
+  '17 A Memória da Casa': { mostra: [...m('efeito', 'todos', 'ordem'), ...m('frase', 'grande', 'pequeno', 'igual', 'verdade', 'antes', 'depois', 'conf', 'boato', 'n1', 'n2', 'n3', 'n4', 'n5')], exige: ['todos', 'ordem', 'grande', 'pequeno', 'igual', 'verdade', 'antes', 'depois', 'conf', 'boato', 'n1', 'n2', 'n3', 'n4', 'n5'] },
+  '18 O Tribunal': { mostra: [...m('pergunta', 'todos'), ...m('frase', 'acender', 'todos', 'brasa', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'voce', 'casa')], exige: ['acender', 'todos', 'ordem', 'conf', 'boato', 'igual', 'verdade', 'antes', 'depois', 'grande', 'pequeno', 'n1', 'n2', 'n3', 'n4', 'n5'] },
+};
+const CAP1_DURO = CAP1.map((s) => (DURO[s.sala] ? { sala: `${s.sala} (?duro=1)`, ...DURO[s.sala] } : s));
+if (Object.keys(DURO).some((k) => !CAP1.some((s) => s.sala === k))) throw new Error('verify_vocabulario: sala dura sem par na lista');
+
 let ok = true;
+for (const [rot, lista] of [['', CAP1], [' (com ?duro=1)', CAP1_DURO]]) {
+if (rot) console.log(`\nO capítulo 1${rot}:`);
 const vistos = new Map(); // palavra -> [{sala, canal}]
-for (const s of CAP1) {
+for (const s of lista) {
   for (const { w } of s.mostra) if (!IDS.has(w)) throw new Error(`palavra fora do léxico: ${w} (${s.sala})`);
   const faltas = [];
   for (const w of s.exige) {
@@ -62,7 +74,8 @@ for (const s of CAP1) {
   if (faltas.length) ok = false;
   for (const x of s.mostra) vistos.set(x.w, [...(vistos.get(x.w) || []), { sala: s.sala, canal: x.canal }]);
 }
-const exigidas = new Set(CAP1.flatMap((s) => s.exige));
-console.log(`\nPalavras exigidas no capítulo 1: ${exigidas.size}. Palavras mostradas: ${vistos.size}.`);
+const exigidas = new Set(lista.flatMap((s) => s.exige));
+console.log(`\nPalavras exigidas no capítulo 1${rot}: ${exigidas.size}. Palavras mostradas: ${vistos.size}.`);
+}
 console.log(ok ? 'OK: nenhuma palavra é exigida antes de o jogo dar um jeito de entendê-la.' : 'FALHOU: há palavras exigidas sem ensino.');
 process.exit(ok ? 0 : 1);

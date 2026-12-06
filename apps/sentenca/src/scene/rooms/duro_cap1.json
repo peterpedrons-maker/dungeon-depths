@@ -1,0 +1,88 @@
+{
+  "_": "O FIM DO CAPÍTULO 1 COM ?duro=1 (DESIGN.md §163; PUZZLES.md salas 21, 23 e 24, «com ?duro=1»). A mesma fonte das salas (chapter1b.ts, tribunal.ts) e dos verificadores (tools/verify_duro_claustro.mjs, verify_duro_memoria.mjs, verify_duro_tribunal.mjs). Nomes: 'n1'..'n5' = o braseiro com esse número no pedestal; 'grande' e 'pequeno' = o único braseiro desse tamanho (com ou sem número). Frases: {a, rel, b} = «A ANTES/DEPOIS B»; {conta: k} = «k BOATO IGUAL VERDADE».",
+  "claustro": {
+    "nome": "O Claustro do Vento",
+    "braseiros": [
+      { "id": "n1", "mark": "n1", "tamanho": "medio", "x": -2.6, "dz": 5.7 },
+      { "id": "n2", "mark": "n2", "tamanho": "medio", "x": 2.6, "dz": 5.7 },
+      { "id": "n3", "mark": "n3", "tamanho": "grande", "x": -2.6, "dz": 11.6 },
+      { "id": "n4", "mark": "n4", "tamanho": "medio", "x": 2.6, "dz": 11.7 },
+      { "id": "n5", "mark": "n5", "tamanho": "medio", "x": 0, "dz": 12.4 },
+      { "id": "pequeno", "tamanho": "pequeno", "x": 3.1, "dz": 9.4 }
+    ],
+    "lei": 2,
+    "confirmadas": [
+      { "a": "n5", "rel": "antes", "b": "grande", "onde": "left", "dz": 6.5 },
+      { "a": "pequeno", "rel": "antes", "b": "n5", "onde": "left", "dz": 12.5 },
+      { "a": "n2", "rel": "antes", "b": "n4", "onde": "right", "dz": 6.5 },
+      { "a": "n4", "rel": "antes", "b": "n3", "onde": "right", "dz": 12.5 }
+    ],
+    "estandartes": [
+      { "a": "n4", "rel": "antes", "b": "pequeno" },
+      { "a": "n2", "rel": "antes", "b": "n1" },
+      { "a": "pequeno", "rel": "antes", "b": "n4" },
+      { "a": "grande", "rel": "depois", "b": "n2" },
+      { "a": "pequeno", "rel": "antes", "b": "n3" }
+    ],
+    "queimar": 0,
+    "solucao": ["n1", "n2", "n4", "pequeno", "n5", "n3"]
+  },
+  "memoria": {
+    "nome": "A Memória da Casa",
+    "braseiros": [
+      { "id": "n1", "mark": "n1", "tamanho": "medio", "ang": 0 },
+      { "id": "grande", "tamanho": "grande", "ang": 1 },
+      { "id": "n3", "mark": "n3", "tamanho": "medio", "ang": 2 },
+      { "id": "n5", "mark": "n5", "tamanho": "medio", "ang": 3 },
+      { "id": "pequeno", "tamanho": "pequeno", "ang": 4 },
+      { "id": "n2", "mark": "n2", "tamanho": "medio", "ang": 5 },
+      { "id": "n4", "mark": "n4", "tamanho": "medio", "ang": 6 }
+    ],
+    "lei": 2,
+    "memorias": {
+      "n1": { "a": "n1", "rel": "depois", "b": "n5", "marca": "conf" },
+      "n2": { "a": "n2", "rel": "depois", "b": "n1", "marca": "boato" },
+      "n3": { "a": "n3", "rel": "depois", "b": "n5", "marca": "boato" },
+      "n4": { "a": "n4", "rel": "antes", "b": "pequeno", "marca": "conf" },
+      "n5": { "a": "n5", "rel": "antes", "b": "n2", "marca": "boato" },
+      "grande": { "a": "grande", "rel": "antes", "b": "n3", "marca": "conf" },
+      "pequeno": { "a": "pequeno", "rel": "antes", "b": "grande", "marca": "conf" }
+    },
+    "confirmadas": [{ "a": "n3", "rel": "antes", "b": "n2" }],
+    "boatos": [
+      { "a": "n2", "rel": "antes", "b": "grande" },
+      { "a": "grande", "rel": "antes", "b": "n1" }
+    ],
+    "solucao": ["n4", "pequeno", "grande", "n3", "n5", "n2", "n1"]
+  },
+  "tribunal": {
+    "nome": "O Tribunal dos Rumores",
+    "lei": 2,
+    "confirmadas": [
+      { "a": "pequeno", "rel": "antes", "b": "grande" },
+      { "a": "n1", "rel": "antes", "b": "grande" }
+    ],
+    "boatos": [
+      { "a": "n4", "rel": "antes", "b": "n1" },
+      { "a": "n5", "rel": "antes", "b": "grande" },
+      { "conta": 2 },
+      { "a": "n1", "rel": "antes", "b": "pequeno" },
+      { "a": "n4", "rel": "antes", "b": "n5" },
+      { "conta": 1 },
+      { "a": "pequeno", "rel": "antes", "b": "n4" }
+    ],
+    "paragrafos": [
+      { "onde": "left", "dz": 14.2, "boatos": [0, 2] },
+      { "onde": "left", "dz": 6.8, "boatos": [3, 5] },
+      { "onde": "right", "dz": 13.4, "boatos": [1, 6] },
+      { "onde": "right", "dz": 6.0, "boatos": [4] }
+    ],
+    "confirmadasOnde": [
+      { "onde": "right", "dz": 9.6 },
+      { "onde": "left", "dz": 10.6, "escuro": true }
+    ],
+    "instrucao": { "onde": "right", "dz": 2.8 },
+    "solucao": [2, 1, 3, 5, 4],
+    "acesos": [2, 6]
+  }
+}

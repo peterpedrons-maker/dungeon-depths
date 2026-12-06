@@ -390,6 +390,33 @@ conta; queimar um **2º**: a Casa abafa os fogaréus e pendura todos de volta. A
   ordem. O vento (`node tools/verify_vento.mjs`): só um fogaréu queima «DOIS ANTES QUATRO» sozinho, e só numa janela de ~6 s por volta.
   **Dificuldade: 9 de 10.**
 
+
+### Sala 21 com ?duro=1 — O Claustro do Vento duro  (`tools/verify_duro_claustro.mjs`; `FIRE_VENTO_DURO` em `chapter1b.ts`; dados em `rooms/duro_cap1.json`; DESIGN.md §163)
+**Só com a chave `?duro=1`** (ou `?cap2=1`). Sem ela, a sala é a de cima. O claustro, o vento, os fogaréus, as gaiolas, a fonte, a porta e a C6 são os
+mesmos; mudam os braseiros, as frases e o que a Casa responde.
+- **Seis braseiros:** UM a CINCO com o número no pedestal (o TRÊS é o **GRANDE**) e um **PEQUENO sem número**, no pátio, à direita da fonte (o tamanho
+  é o nome: «PEQUENO» é ele, não o CINCO como no claustro de cima).
+- **Confirmadas, nas galerias:** «CINCO ANTES GRANDE» e «PEQUENO ANTES CINCO» (esquerda), «DOIS ANTES QUATRO» e «QUATRO ANTES TRÊS» (direita).
+- **Boatos, nos estandartes das gaiolas:** fundo à esquerda «QUATRO ANTES PEQUENO»; fundo à direita «DOIS ANTES UM»; galeria da esquerda «PEQUENO ANTES
+  QUATRO»; galeria da direita «GRANDE DEPOIS DOIS»; frente «PEQUENO ANTES TRÊS». Na fonte, a lei «DOIS BOATO IGUAL VERDADE»; na porta, «ACENDER TODOS
+  BRASEIRO ORDEM» e «ACENDER UM BOATO».
+- **A Casa só responde no julgamento** (a 6ª ignição): queimar dois estandartes não faz nada (a Casa não pendura tudo de volta: queimar é montar); a
+  ordem certa só é aceita com **o único** estandarte certo queimado; errado, a recusa (o escuro, os estandartes pendurados de novo, os braseiros apagados).
+**Como se resolve:**
+1. As confirmadas dão duas cadeias: PEQUENO → CINCO → TRÊS e DOIS → QUATRO → TRÊS. Com elas, **dois boatos são sempre verdade**: «GRANDE DEPOIS DOIS»
+   (o DOIS vem antes do QUATRO, que vem antes do TRÊS) e «PEQUENO ANTES TRÊS».
+2. «QUATRO ANTES PEQUENO» e «PEQUENO ANTES QUATRO» **se negam**: um deles é verdade, sempre. Com os dois provados, são **três verdades** pelo menos: a lei
+   (dois) não fecha com os cinco estandartes. É preciso queimar um (a porta pede UM), e **uma verdade** (queimar uma mentira deixa as três).
+3. Queimar um dos provados: sobram o outro e o par (duas verdades), então «DOIS ANTES UM» é mentira; mas o par não decide nada: **10 ordens**. Queimar
+   «PEQUENO ANTES QUATRO»: o outro do par tem de mentir (o PEQUENO antes do QUATRO), **9 ordens**. Queimar **«QUATRO ANTES PEQUENO»**: o outro do par mente
+   (o QUATRO antes do PEQUENO) e «DOIS ANTES UM» mente (o UM antes do DOIS): UM → DOIS → QUATRO → PEQUENO → CINCO → TRÊS, **uma ordem só**.
+4. **Queimar «QUATRO ANTES PEQUENO»** (a gaiola do fundo à esquerda): o fogaréu da **esquerda da fonte**, com as fagulhas no vento **para o fundo**
+   (aceso no fim do vento para a direita ou no começo do vento para o fundo: a janela de ~6 s de sempre). Sozinho.
+5. **Acender UM, DOIS, QUATRO, PEQUENO, CINCO, TRÊS.** A porta abre.
+- **Por que é única** (`node tools/verify_duro_claustro.mjs`): com os cinco, nenhuma ordem; queimando cada um, 1, 0, 9, 10 e 10 ordens; toda confirmada
+  é necessária; nenhum par «diz o mesmo» (o truque da Lei Pequena); ler PEQUENO como o CINCO não deixa uma ordem só; todo estandarte se queima sozinho numa
+  janela (o vento não denuncia o certo). **1 em 23 040** por tentativa (720 ordens × 32 conjuntos queimados); quem lê a porta e testa: ~27 h.
+
 ## Sala 22 — A Antecâmara Fria  — RESPIRO R5 (sem puzzle; ensina A Memória da Casa; PUZZLES_PROPOSTAS.md §2b "R5" e Ficha 9b)
 Câmara pequena, porta fechada sem frase. Na parede do fundo, à direita da porta, uma moldura de frase vazia e, embaixo, um soquete frio (tigela
 de bronze rachada): a única coisa acendível. (Com a planta nova, a porta fica na parede direita, perto da frente; a moldura, no canto do fundo ao lado
@@ -410,6 +437,40 @@ O glifo TODOS da porta se acende conforme os braseiros acendem. Errar: escuro e 
    são mentira: 4 antes de 3. Os verdadeiros são «UM ANTES GRANDE» (1 antes de 3) e «TRÊS ANTES DOIS» (3 antes de 2).
 4. **Ordem: QUATRO, UM, TRÊS, DOIS.**
 - **Por que é única:** cada pista é necessária, inclusive a do escuro. **Palavra nova:** TODOS (o glifo se enche). **Dificuldade: 9 de 10.**
+
+
+### Sala 23 com ?duro=1 — A Memória da Casa dura: a memória do último fogo  (`tools/verify_duro_memoria.mjs`; `FIRE_MEMORIA_DURO` em `chapter1b.ts`; `rooms/duro_cap1.json`; DESIGN.md §163)
+**Só com a chave `?duro=1`** (ou `?cap2=1`). O salão, os três anexos, o quadro vazio e o soquete frio são os mesmos; no salão, **sete braseiros em roda**:
+UM a CINCO com o número no pedestal, um **GRANDE** e um **PEQUENO** **sem número** (o tamanho é o nome).
+- **Anexo A:** «TRÊS ANTES DOIS» CONFIRMADO. **Anexo B:** «DOIS ANTES GRANDE» e «GRANDE ANTES UM», boatos. **Anexo C:** a lei «DOIS BOATO IGUAL VERDADE»
+  CONFIRMADO, o quadro vazio e o soquete frio.
+- **O que muda:** acender o soquete traz o escuro (2,5 s) e no escuro o quadro mostra, em cal, **a memória do último braseiro aceso**: uma frase em que
+  ele é o sujeito, com a marca dela. **Sem braseiro aceso, o quadro fica vazio.** As sete memórias:
+  | último aceso | o quadro mostra |
+  |---|---|
+  | UM | «UM DEPOIS CINCO» CONFIRMADO |
+  | DOIS | «DOIS DEPOIS UM» BOATO |
+  | TRÊS | «TRÊS DEPOIS CINCO» BOATO |
+  | QUATRO | «QUATRO ANTES PEQUENO» CONFIRMADO |
+  | CINCO | «CINCO ANTES DOIS» BOATO |
+  | GRANDE | «GRANDE ANTES TRÊS» CONFIRMADO |
+  | PEQUENO | «PEQUENO ANTES GRANDE» CONFIRMADO |
+- A 7ª ignição pede o julgamento (a ordem inteira); errado, a recusa (os braseiros apagam e a memória vai junto). Nada pisca, nada explica.
+**Como se resolve:**
+1. Acender o soquete como na Antecâmara: o quadro fica **vazio**. Acender um braseiro e o soquete de novo: aparece uma frase **sobre aquele braseiro**.
+   O quadro lembra o **último fogo**.
+2. **Ler as sete memórias:** numa tentativa, acender um braseiro, o soquete, ler; o próximo, o soquete, ler... (seis leituras); a 7ª ignição é o
+   julgamento (a recusa). Na tentativa seguinte, acender **primeiro** o que faltou e ler a memória dele. (Ler custa uma recusa.)
+3. As confirmadas (cinco memórias e a do anexo A): QUATRO → PEQUENO → GRANDE → TRÊS → DOIS, e o CINCO antes do UM.
+4. **A lei conta todos os boatos, os do escuro também:** cinco ao todo (três memórias e os dois do anexo B), dois verdadeiros. «DOIS ANTES GRANDE» é
+   sempre mentira (o GRANDE vem antes do TRÊS, que vem antes do DOIS).
+5. Se «DOIS DEPOIS UM» fosse verdade: CINCO → UM → DOIS, então «CINCO ANTES DOIS» também (já são duas), e os outros mentem: o TRÊS antes do CINCO e o
+   UM antes do GRANDE; mas o GRANDE vem antes do TRÊS, e o CINCO antes do UM: **contradição**. Então o **DOIS vem antes do UM**; aí «GRANDE ANTES UM» é
+   verdade (o GRANDE vem antes do TRÊS, que vem antes do DOIS), e só cabe mais uma: «TRÊS DEPOIS CINCO» puxaria «CINCO ANTES DOIS» junto (três verdades);
+   então é **«CINCO ANTES DOIS»**, e o TRÊS vem antes do CINCO: TRÊS → CINCO → DOIS → UM.
+6. **Acender QUATRO, PEQUENO, GRANDE, TRÊS, CINCO, DOIS, UM.** A porta abre.
+- **Por que é única** (`node tools/verify_duro_memoria.mjs`): uma ordem entre **5040** (1 em 5040); as sete memórias são necessárias; sem elas, 2520
+  ordens; a lei só nos boatos à vista dá contradição; o quadro como frase fixa (uma lida e pronto) não decide; ler GRANDE como o TRÊS não decide.
 
 ## Sala 24 — O Tribunal dos Rumores  — NÍVEL 10 (o fim do capítulo 1, depois de A Memória da Casa)
 Puzzle de **leitura e lógica**, só com o dado de Fogo. **Cinco braseiros** com um **número no pedestal** (um a cinco) e **tamanhos diferentes** (o 3 é GRANDE, o 2 é PEQUENO, os outros são médios). Nas paredes há **sete frases** da forma «X ANTES Y» ou «X DEPOIS Y» (X e Y são números **ou** os apelidos GRANDE e PEQUENO, que só se resolvem **olhando os braseiros**). Cada frase termina com uma marca: **CONFIRMADO** (verdade; a frase tem moldura talhada) ou **BOATO** (talvez falso; a frase é gasta, sem moldura). Na porta estão a ordem do que fazer («ACENDER TODOS BRASEIRO ORDEM») e **a lei da casa**: «DOIS BOATO = VERDADE», isto é, **exatamente dois dos boatos são verdadeiros**.
@@ -457,6 +518,31 @@ vira para ela. O altar é o bloco de pedra encostado no fundo, à direita da por
 - O Peso fica **selado** até aqui: o capítulo 1 inteiro é só o Fogo (`progress.ts`, marco `peso`).
 - Voltar à sala (ou reiniciá-la) com o Peso já ganho: o nicho fica aberto e vazio e só falta a ordem e a placa.
 
+
+### Sala 24 com ?duro=1 — O Tribunal duro: o veredito e o eco da lei  (`tools/verify_duro_tribunal.mjs`; `tribunalDuro` em `tribunal.ts`; `rooms/duro_cap1.json`; DESIGN.md §163)
+**Só com a chave `?duro=1`** (ou `?cap2=1`). Os cinco braseiros, o altar, a placa e a lei em cima do altar ficam (a lei agora com a marca: «DOIS BOATO
+IGUAL VERDADE CONFIRMADO»). As frases mudam:
+- **Confirmadas:** «PEQUENO ANTES GRANDE», talhada com moldura (parede direita, no meio); e **«UM ANTES GRANDE» só no escuro**: na parede esquerda, no
+  meio, um **quadro de frase vazio** (o da Antecâmara e da Memória) que mostra a frase em cal quando a Casa apaga a luz. Aqui não há soquete: o único
+  escuro é o da recusa (como em O Escuro).
+- **Sete boatos que se acendem** (um soquete no começo de cada frase, como em O Que a Casa Confirma), em quatro tabletes:
+  esquerda, perto da entrada: «QUATRO ANTES UM» e «DOIS BOATO IGUAL VERDADE»; esquerda, perto da porta: «UM ANTES PEQUENO» e «UM BOATO IGUAL VERDADE»;
+  direita, perto da entrada: «CINCO ANTES GRANDE» e «PEQUENO ANTES QUATRO»; direita, perto da porta: «QUATRO ANTES CINCO». (Todos com a marca BOATO.)
+- Na parede direita, junto do altar: «ACENDER VERDADE CONFIRMADO».
+- **O julgamento** é a 5ª ignição: a Casa só aceita a ordem certa **com o veredito**: as frases verdadeiras acesas, e só elas. As frases acendem e apagam
+  à vontade (tocar de novo apaga). Errado, a recusa (frases e braseiros apagados).
+**Como se resolve:**
+0. **Errar de propósito olhando o quadro vazio** (qualquer ordem dos cinco): no escuro da recusa, o quadro mostra «UM ANTES GRANDE» CONFIRMADO.
+1. «ACENDER VERDADE»: a Casa quer as verdades acesas (a Ponte de Frases ensinou: acender uma frase é dizer que ela é verdade).
+2. **O eco conta.** A lei diz que exatamente dois boatos são verdade. «DOIS BOATO IGUAL VERDADE», gasto, é um boato, e diz o que a lei diz: é **verdade**,
+   e é **um dos dois**. «UM BOATO IGUAL VERDADE» é mentira. Então **só um** boato de braseiro é verdadeiro.
+3. Com GRANDE = TRÊS e PEQUENO = DOIS, supor cada um verdadeiro (e os outros quatro mentindo): «QUATRO ANTES UM», «CINCO ANTES GRANDE», «UM ANTES PEQUENO»
+   e «QUATRO ANTES CINCO» fecham num **ciclo** (X antes de Y antes de X); só **«PEQUENO ANTES QUATRO»** dá uma ordem: DOIS → UM → TRÊS → CINCO → QUATRO.
+4. **Acender as frases «DOIS BOATO IGUAL VERDADE» e «PEQUENO ANTES QUATRO»** (arremessando nelas ou com o dado no soquete), e só elas.
+5. **Acender DOIS, UM, TRÊS, CINCO, QUATRO.** A pedra do altar racha; o resto é o ritual de sempre (empurrar, o dado no nicho, o Peso, a placa).
+- **Por que é única** (`node tools/verify_duro_tribunal.mjs`): uma resposta entre **15 360** (120 ordens × 128 vereditos); quem não conta o eco procura
+  dois boatos de braseiro verdadeiros (14 ordens) e nunca acende o eco, então a Casa recusa sempre; todo boato falso é necessário; sem a frase do quadro,
+  3 ordens (mas a 1ª recusa já é o escuro dele); quem lê a porta e a lei e testa sem pensar: ~19 h.
 
 ## CAPÍTULO 2 · PESO (em construção; só com `?cap2=1`; projeto em `docs/cap2/puzzles.md`, DESIGN.md §123)
 

@@ -4,7 +4,8 @@
 //  · no escuro a sala inteira volta ao estado do começo (`estado()` igual ao gravado logo depois de montá-la: o `recomecar` não esquece nada);
 //  · o dado volta para a mão.
 // E, com o capítulo 1 SEM a chave (sem ?cap2=1 e sem ?duro=1): a Lei Pequena erra como sempre errou (a ordem errada apaga no 2º braseiro e os
-// braseiros ficam frios; nenhuma recusa), com ações de verdade (andar, mirar, posicionar o dado de Fogo no braseiro).
+// braseiros ficam frios; nenhuma recusa), com ações de verdade (andar, mirar, posicionar o dado de Fogo no braseiro); e o fim do capítulo 1 duro
+// (DESIGN.md §163: o Claustro, a Memória e o Tribunal) não existe sem a chave.
 // Precisa do servidor de desenvolvimento no ar. Uso: node tools/verify_recusa.mjs [--url http://127.0.0.1:5199/]
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -118,6 +119,16 @@ async function open(q) {
   }
   const r = await ev(() => window.__mdd.recusas());
   check(lit[0].lit[0] && !lit[1].lit.some(Boolean) && lit[1].cold > 0 && r.n === 0, `sem a chave, a Lei Pequena erra como antes: UM acende; DOIS (fora da ordem) apaga tudo e os braseiros ficam frios (${lit[1].cold} s); nenhuma recusa`);
+  // (DESIGN.md §163) o fim do capítulo 1 duro só existe com a chave: sem ela, o Claustro, a Memória e o Tribunal são os publicados
+  const rooms = (await ev(() => window.__mdd.rooms())).map((r) => r.n);
+  const pub = {};
+  for (const [n, k] of [['O Claustro do Vento', 'claustro'], ['A Memória da Casa', 'memoria'], ['O Tribunal dos Rumores', 'tribunal']]) {
+    const j = rooms.findIndex((r) => r.includes(n));
+    await ev((j) => window.__mdd.goto(j), j);
+    await page.waitForTimeout(900);
+    pub[k] = await ev((n) => window.__fires[n](), n);
+  }
+  check(pub.claustro.lit.length === 5 && pub.memoria.lit.length === 4 && pub.tribunal.lit.length === 5 && pub.tribunal.lines.length === 0, `sem a chave, o fim do capítulo 1 é o publicado: o Claustro com ${pub.claustro.lit.length} braseiros, a Memória com ${pub.memoria.lit.length}, o Tribunal com ${pub.tribunal.lit.length} e ${pub.tribunal.lines.length} frases acendíveis (com ?duro=1: 6, 7, e 7 boatos que se acendem)`);
   check(erros.length === 0, `nenhum erro na página${erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''}`);
   await page.context().close();
 }

@@ -14,6 +14,7 @@ import { windNear } from '../ambience';
 import { descendingFog, NEBLINA_OFF } from '../neblina';
 import { T } from '../../i18n';
 import { DURO } from '../plan';
+import DURO_CAP1 from './duro_cap1.json';
 
 const mkBox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({
   min: new THREE.Vector3(x0, y0, z0),
@@ -853,7 +854,9 @@ const VT_DIRS: [number, number][] = [
 ]; // para onde o vento sopra: o fundo, a esquerda, a frente, a direita
 const dizemExtra = (api: FireExtraApi) => claustroExtra(api, false);
 const ventoExtra = (api: FireExtraApi) => claustroExtra(api, true);
-function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
+// (DESIGN.md §163, ?duro=1) o Claustro duro: os mesmos estandartes nas mesmas gaiolas, com as frases de duro_cap1.json; queimar é montar
+const ventoDuroExtra = (api: FireExtraApi) => claustroExtra(api, true, true);
+function claustroExtra(api: FireExtraApi, vento: boolean, duro = false): FireExtra {
   const { kit, ctx, X0, X1, Z0, H, boxes } = api;
   // ── as galerias: telhado de pedra entre as paredes e a linha das colunas ──
   const R = DM.roof;
@@ -917,7 +920,8 @@ function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
   boxes.push(mkBox(fx - 0.95, 0, fz - 0.25, fx + 0.95, 2.45, fz + 0.47));
   kit.contact(fx, fz, 3.4);
   // ── os estandartes (boatos de pano) ──
-  const BN = vento ? VT_BANNERS : DM_BANNERS;
+  const BN = duro ? VT_BANNERS.map((b, k) => ({ ...b, words: claustroWords(DC.estandartes[k]) })) : vento ? VT_BANNERS : DM_BANNERS;
+  const queimar = duro ? DC.queimar : 0; // o estandarte que a lei pede queimado (o único)
   const banners = BN.map((b, k) => {
     const [x, dz] = b.at;
     const rodTop = R - 0.45;
@@ -958,7 +962,8 @@ function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
       const solved = api.solved();
       banners.forEach((b) => b.update(dt, t, !vento && !solved && restoreT < 0)); // (no Claustro do Vento o dado não chega neles: só as fagulhas)
       const gone = banners.filter((b) => b.k > 0 || b.burning).length;
-      if (gone >= 2 && restoreT < 0 && banners.every((b) => !b.burning)) {
+      // (com ?duro=1 não: «a Casa pendurou tudo de novo» respondia «você queimou demais», uma dica da L2; queimar é montar, a Casa só julga a ordem)
+      if (!duro && gone >= 2 && restoreT < 0 && banners.every((b) => !b.burning)) {
         restoreT = 1.2;
         ctx.sfx('error');
         ctx.caption(T('A Casa pendurou tudo de novo', 'The House hung everything back up', 'La Casa volvió a colgarlo todo'), '', '#cfc6e8');
@@ -975,8 +980,8 @@ function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
       const lp = ctx.player.pos;
       if (!solved && banners.some((b) => b.k > 0) && (lp.z > 2.6 || lp.z < Z0 - 1.2)) banners.forEach((b) => b.restore());
     },
-    // a ordem certa só vale se o ÚNICO estandarte queimado for «DOIS ANTES QUATRO»
-    accept: () => banners[0].k >= 1 && banners.slice(1).every((b) => b.k === 0 && !b.burning),
+    // a ordem certa só vale se o ÚNICO estandarte queimado for «DOIS ANTES QUATRO» (com ?duro=1, o do JSON: «QUATRO ANTES PEQUENO»)
+    accept: () => banners.every((b, k) => (k === queimar ? b.k >= 1 : b.k === 0 && !b.burning)),
     reset() {
       banners.forEach((b) => b.restore());
       restoreT = -1;
@@ -1376,6 +1381,21 @@ export const FIRE_VENTO: FireSpec = {
   braziers: FIRE_DIZEM.braziers.map((b, i) => (i === 0 ? { ...b, x: -2.6, dz: 5.7 } : i === 1 ? { ...b, x: 2.6, dz: 5.7 } : b)),
   extra: ventoExtra,
 };
+// ── (DESIGN.md §163) O CLAUSTRO DO VENTO com ?duro=1: seis braseiros (UM a CINCO, o TRÊS é o GRANDE, e um PEQUENO SEM NÚMERO), quatro confirmadas
+// nas galerias, as frases novas nos estandartes (duro_cap1.json; tools/verify_duro_claustro.mjs). A lei não tem resposta com os cinco: dois boatos
+// são provados pelas confirmadas e dois se negam (um só deles é verdade), e isso já são três verdades. Queima-se uma VERDADE, a do par que deixa
+// uma ordem só: «QUATRO ANTES PEQUENO» (a gaiola do fundo à esquerda, a mesma do vento de sempre). Ordem: UM, DOIS, QUATRO, PEQUENO, CINCO, TRÊS ──
+const DC = DURO_CAP1.claustro;
+const claustroWords = (s: { a: string; rel: string; b: string }) => [s.a, s.rel, s.b];
+const claustroIdx = (e: string) => DC.braseiros.findIndex((b) => b.id === e || b.tamanho === e);
+const DURO_SCALE: Record<string, number> = { medio: 1, grande: 1.5, pequeno: 0.6 };
+export const FIRE_VENTO_DURO: FireSpec = {
+  ...FIRE_VENTO,
+  braziers: DC.braseiros.map((b) => ({ x: b.x, dz: b.dz, mark: (b as { mark?: string }).mark, scale: DURO_SCALE[b.tamanho] })),
+  rule: { kind: 'order', seq: DC.solucao.map(claustroIdx), hints: false },
+  tablets: [FIRE_DIZEM.tablets![0], ...DC.confirmadas.map((c) => ({ words: [...claustroWords(c), 'conf'], wall: c.onde as 'left' | 'right', dz: c.dz, seal: true, y: 2.0, size: 0.34 }))],
+  extra: ventoDuroExtra,
+};
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // SALA 17 · A MEMÓRIA DA CASA (nível 9; tools/verify_lei.mjs; Ficha 10). Ensaio do Tribunal.
@@ -1526,4 +1546,170 @@ export const FIRE_MEMORIA: FireSpec = {
   fog: { color: '#0a0a11', near: 6, far: 26 },
   ambient: { color: 0x7a78b8, intensity: 1.9 },
   extra: memoriaExtra,
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// (DESIGN.md §163) A MEMÓRIA DA CASA com ?duro=1 (duro_cap1.json; tools/verify_duro_memoria.mjs). A mesma sala (o salão, os três anexos, o quadro
+// vazio e o soquete frio da Antecâmara), com SETE braseiros em roda: UM a CINCO com o número no pedestal, um GRANDE e um PEQUENO sem número (o
+// tamanho é o nome). A IDEIA: o soquete traz o escuro, e no escuro o quadro mostra, em cal, A MEMÓRIA DO ÚLTIMO FOGO: a frase do último braseiro
+// aceso (ele é o sujeito; a marca é a dela, CONFIRMADO ou BOATO). Sem braseiro aceso, o quadro fica vazio. As memórias com BOATO entram na conta da
+// lei. A 7ª ignição pede o julgamento: a memória do último só se lê numa tentativa em que ele é aceso antes. Nada pisca, nada explica (L2).
+// A: «TRÊS ANTES DOIS» CONFIRMADO · B: «DOIS ANTES GRANDE» e «GRANDE ANTES UM» (boatos) · C: a lei «DOIS BOATO IGUAL VERDADE» e o quadro.
+// Ordem: QUATRO, PEQUENO, GRANDE, TRÊS, CINCO, DOIS, UM.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+const MD = DURO_CAP1.memoria;
+type Frase = { a: string; rel: string; b: string; marca?: string };
+const MEM_RING = { r: 2.5, dz: 9 }; // a roda dos sete, no meio do salão (dentro do círculo talhado)
+function memoriaDuroExtra(api: FireExtraApi): FireExtra {
+  const { kit, ctx, X0, X1, Z0, H, boxes, braziers, sign } = api;
+  const rects: Rect[] = [];
+  // ── os anexos (os mesmos da Memória de sempre) ──
+  const AX = 5.2;
+  const annex = (side: number, z0: number, z1: number, torchZ: number) => {
+    const x = side * AX;
+    const zm = (z0 + z1) / 2;
+    for (const [za, zb] of [[z0, zm - 0.9], [zm + 0.9, z1]] as [number, number][]) {
+      kit.box(0.4, H, zb - za, kit.brick([1, 1], 0.95, 61 + Math.round(za)), x, H / 2, (za + zb) / 2);
+      boxes.push(mkBox(x - 0.2, 0, za, x + 0.2, H, zb));
+      rects.push([x - 0.2, za, x + 0.2, zb]);
+    }
+    kit.box(0.5, 0.5, 1.8, kit.slab, x, 2.75, zm, false);
+    kit.box(0.4, H - 3.0, 1.8, kit.stone, x, (H + 3.0) / 2, zm, false);
+    boxes.push(mkBox(x - 0.25, 2.5, zm - 0.9, x + 0.25, H, zm + 0.9));
+    for (const z of [z0, z1]) {
+      kit.box(Math.abs(X1) - AX, H, 0.4, kit.brick([1, 1], 0.95, 71 + Math.round(z)), side * (AX + (Math.abs(X1) - AX) / 2), H / 2, z);
+      boxes.push(mkBox(Math.min(x, side * Math.abs(X1)), 0, z - 0.2, Math.max(x, side * Math.abs(X1)), H, z + 0.2));
+      rects.push([Math.min(x, side * Math.abs(X1)), z - 0.2, Math.max(x, side * Math.abs(X1)), z + 0.2]);
+    }
+    kit.torch(side * (Math.abs(X1) - 0.1), 2.4, torchZ, -side, 0, z0 + side, 0xffa860, 26);
+  };
+  annex(-1, Z0 + 10.5, Z0 + 16.5, Z0 + 11.4); // A
+  annex(1, Z0 + 4, Z0 + 14, Z0 + 9); // B
+  annex(-1, Z0 + 1.2, Z0 + 9, Z0 + 5.0); // C
+  const w = (s: Frase, mark: string) => [s.a, s.rel, s.b, mark];
+  // A: a confirmada · B: os dois boatos, gastos · C: a lei
+  MD.confirmadas.forEach((c, k) => kit.inscribe({ words: w(c, 'conf'), x: X0 + 0.025, y: 2.0, z: Z0 + 13.5 + k * 1.2, nx: 1, nz: 0, size: 0.34, age: 0.12, seed: 591 + k, plaque: true }));
+  MD.boatos.forEach((b, k) => kit.inscribe({ words: w(b, 'boato'), x: X1 - 0.025, y: 2.3 - k * 0.9, z: Z0 + (k ? 11.4 : 6.6), nx: -1, nz: 0, size: 0.3, age: 0.6, seed: 593 + k * 2 }));
+  kit.inscribe({ words: ['n2', 'boato', 'igual', 'verdade', 'conf'], x: X0 + 0.025, y: 2.7, z: Z0 + 3.4, nx: 1, nz: 0, size: 0.28, age: 0.12, seed: 201, plaque: true });
+  // C: o quadro vazio e o soquete frio (os mesmos da Antecâmara)
+  const QZ = Z0 + 6.6;
+  const QY = 2.0;
+  kit.box(0.05, 0.62, 1.4, kit.slab, X0 + 0.025, QY, QZ, false);
+  const frameTex = canvasTex(140, 62, (g) => {
+    g.clearRect(0, 0, 140, 62);
+    const groove = (x: number, y: number, ww: number, h: number, t: number, col: string) => {
+      g.fillStyle = col;
+      g.fillRect(x, y, ww, t);
+      g.fillRect(x, y + h - t, ww, t);
+      g.fillRect(x, y, t, h);
+      g.fillRect(x + ww - t, y, t, h);
+    };
+    groove(3, 3, 134, 56, 4, '#2a2430');
+    groove(5, 5, 130, 52, 1, '#8a8478');
+    groove(108, 18, 22, 26, 3, '#2a2430');
+  });
+  const fm = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.6), new THREE.MeshLambertMaterial({ map: frameTex, transparent: true, alphaTest: 0.05, depthWrite: false }));
+  fm.position.set(X0 + 0.055, QY, QZ);
+  fm.rotation.y = Math.PI / 2;
+  kit.group.add(fm);
+  // as SETE memórias, uma por braseiro, no mesmo quadro: só a do último fogo aparece no escuro
+  const MEMS = MD.braseiros.map((b) => (MD.memorias as Record<string, Frase>)[b.id]);
+  const cals = MEMS.map((m, k) => makeCal(kit, ctx, { words: w(m, m.marca ?? 'conf'), x: X0 + 0.06, y: QY, z: QZ, nx: 1, nz: 0, size: 0.22, seed: 611 + k * 3 }));
+  const SY = 1.0;
+  const sock = new THREE.Vector3(X0 + 0.32, SY + 0.12, QZ);
+  kit.box(0.34, 0.12, 0.34, kit.stone, X0 + 0.2, SY - 0.06, QZ, false);
+  boxes.push(mkBox(X0, SY - 0.12, QZ - 0.17, X0 + 0.37, SY, QZ + 0.17));
+  rects.push([X0, QZ - 0.2, X0 + 0.52, QZ + 0.2, SY + 0.13]);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.12, 0.13, 10, 1, true), lambert(null, 0x6a5234));
+  bowl.position.set(X0 + 0.32, SY + 0.065, QZ);
+  bowl.userData.noCollide = true;
+  kit.add(bowl, false);
+  const bowlIn = new THREE.Mesh(new THREE.CircleGeometry(0.17, 10), new THREE.MeshBasicMaterial({ color: 0x1a1412 }));
+  bowlIn.rotation.x = -Math.PI / 2;
+  bowlIn.position.set(X0 + 0.32, SY + 0.11, QZ);
+  bowlIn.userData.noCollide = true;
+  kit.add(bowlIn, false);
+  const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+  flame.scale.set(0.3, 0.26, 1);
+  flame.position.set(X0 + 0.32, SY + 0.3, QZ);
+  flame.visible = false;
+  kit.group.add(flame);
+  // o círculo talhado no chão do salão (a roda dos sete fica dentro dele)
+  const ring = new THREE.Mesh(new THREE.RingGeometry(3.6, 3.8, 32), new THREE.MeshLambertMaterial({ color: 0x4a4250, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0, 0.01, Z0 + MEM_RING.dz);
+  kit.group.add(ring);
+  const todos = sign.panels.filter((p) => p.id === 'todos');
+  // a memória: o último braseiro que pegou fogo (−1: nenhum) e a que o quadro mostra neste escuro (guardada quando o soquete pega)
+  let ultimo = -1;
+  let mostra = -1;
+  let antes = braziers.map((b) => b.lit);
+  let lit = 0;
+  let busy = false;
+  const gate = shotGate(ctx.die);
+  const apaga = () => cals.forEach((c) => c.ins.panels.forEach((_, i) => c.ins.setReveal(i, 0)));
+  apaga();
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__memoria = { state: () => ({ ultimo, mostra, busy }), sock: () => sock.toArray() };
+  return {
+    update(dt, t) {
+      gate.tick();
+      braziers.forEach((b, i) => {
+        if (b.lit && !antes[i]) ultimo = i;
+      });
+      antes = braziers.map((b) => b.lit);
+      if (!busy && ctx.die.face === 3 && (ctx.die.state === 'flying' || ctx.die.state === 'rest') && ctx.die.pos.distanceTo(sock) < 0.45 && gate.take()) {
+        busy = true;
+        lit = 0.001;
+        mostra = ultimo;
+        flame.visible = true;
+        ctx.sfx('ignite', 'memoria');
+        ctx.blackout(2.5);
+      }
+      // só a memória guardada aparece (a cal dela segue o escuro); as outras ficam lisas
+      cals.forEach((c, k) => {
+        if (k === mostra && busy) c.update();
+        else c.ins.panels.forEach((_, i) => c.ins.setReveal(i, 0));
+      });
+      if (lit > 0) {
+        lit += dt;
+        flame.material.map = kit.frame(t * 8);
+        if (lit > 1.5 && ctx.dark() < 0.02) {
+          lit = 0;
+          flame.visible = false;
+          busy = false;
+          mostra = -1;
+        }
+      }
+      const n = braziers.filter((b) => b.lit).length;
+      for (const p of todos) p.fire = (p.fire ?? 0) + ((api.solved() ? 1 : n / braziers.length) - (p.fire ?? 0)) * Math.min(1, dt * 5);
+    },
+    reset() {
+      lit = 0;
+      flame.visible = false;
+      busy = false;
+      ultimo = -1;
+      mostra = -1;
+      antes = braziers.map(() => false);
+      apaga();
+    },
+    // (L3) a recusa: os braseiros apagam (o construtor) e a memória vai junto
+    recomecar() {
+      lit = 0;
+      flame.visible = false;
+      busy = false;
+      ultimo = -1;
+      mostra = -1;
+      antes = braziers.map(() => false);
+      apaga();
+    },
+    estado: () => ({ ultimo }),
+    rects: () => rects,
+  };
+}
+const memAng = (k: number) => (k * 2 * Math.PI) / MD.braseiros.length;
+export const FIRE_MEMORIA_DURO: FireSpec = {
+  ...FIRE_MEMORIA,
+  braziers: MD.braseiros.map((b) => ({ x: +(MEM_RING.r * Math.sin(memAng(b.ang))).toFixed(2), dz: +(MEM_RING.dz - MEM_RING.r * Math.cos(memAng(b.ang))).toFixed(2), mark: (b as { mark?: string }).mark, scale: DURO_SCALE[b.tamanho] })),
+  rule: { kind: 'order', seq: MD.solucao.map((e) => MD.braseiros.findIndex((b) => b.id === e)), hints: false },
+  extra: memoriaDuroExtra,
 };

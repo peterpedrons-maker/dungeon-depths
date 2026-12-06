@@ -1,6 +1,6 @@
 // Constantes do motor (fora do createScene): as chaves da URL, a lista das salas (a ordem do jogo) e as faces do dado.
 // (Saiu do scene.ts: DESIGN.md §145.)
-import { CAP2 } from '../plan';
+import { CAP2, DURO } from '../plan';
 import type { RoomBuilder } from '../types';
 import { buildVestibulo } from '../rooms/vestibulo';
 import { buildFireRoom } from '../rooms/fire';
@@ -33,7 +33,7 @@ import { buildVitrine } from '../rooms/vitrine';
 import { buildCap2Estilo } from '../rooms/cap2estilo';
 import { FIRE_CASA_ESCREVE, FIRE_CONFIRMA, FIRE_PANO } from '../rooms/chapter1';
 import { FIRE_PONTE_FRASES } from '../rooms/chapter1c';
-import { FIRE_ESCURO, FIRE_FOGO_CORRE, FIRE_LEI, FIRE_MEMORIA, FIRE_SOMBRA, FIRE_VENTO } from '../rooms/chapter1b';
+import { FIRE_ESCURO, FIRE_FOGO_CORRE, FIRE_LEI, FIRE_MEMORIA, FIRE_MEMORIA_DURO, FIRE_SOMBRA, FIRE_VENTO, FIRE_VENTO_DURO } from '../rooms/chapter1b';
 import { buildLousa } from '../rooms/lousa';
 import { buildFio } from '../rooms/fio';
 import { buildChamaCurta } from '../rooms/chamaCurta';
@@ -80,9 +80,9 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     (c) => buildFireRoom(c, FIRE_LEI), // NÍVEL 8. A LEI PEQUENA: a sala sobe; «UM BOATO IGUAL VERDADE», dois boatos que dizem o mesmo
     buildRespiro4, // RESPIRO R4 A ESCADARIA: o poço com três lances; janelas para salas já feitas; a porta dos seis pontos (fechada)
     (c) => buildFireRoom(c, FIRE_FOGO_CORRE), // NÍVEL 8. O FOGO QUE CORRE: 5,5 s de chama, uma vez; canaletas com tempo; os quatro cantos num instante (+ C5)
-    (c) => buildFireRoom(c, FIRE_VENTO), // NÍVEL 9. O CLAUSTRO DO VENTO: o vento leva as fagulhas de um fogaréu; queimar UM estandarte (o boato sai da conta) e acender na ordem (+ C6)
+    (c) => buildFireRoom(c, DURO ? FIRE_VENTO_DURO : FIRE_VENTO), // (com ?duro=1, o Claustro duro: DESIGN.md §163) NÍVEL 9. O CLAUSTRO DO VENTO: o vento leva as fagulhas de um fogaréu; queimar UM estandarte (o boato sai da conta) e acender na ordem (+ C6)
     buildRespiro5, // RESPIRO R5 A ANTECÂMARA FRIA (sem puzzle): o soquete frio traz o escuro e a cal na moldura; a porta abre (ensina a sala seguinte)
-    (c) => buildFireRoom(c, FIRE_MEMORIA), // NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
+    (c) => buildFireRoom(c, DURO ? FIRE_MEMORIA_DURO : FIRE_MEMORIA), // (com ?duro=1, a Memória dura: a memória do último fogo, DESIGN.md §163) NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
     buildTribunal, // NÍVEL 10. O TRIBUNAL DOS RUMORES: o fim do capítulo 1
     // ── CAPÍTULO 2 · PESO (em construção, só com ?cap2=1: DESIGN.md §123) ──
     ...(CAP2 ? [buildC2Descida] : []), // O POÇO DE CARGA (sem puzzle): a descida do capítulo 1 para o 2, o cenário da passagem (DESIGN.md §123.1)
