@@ -39,6 +39,7 @@ export interface DiaryState {
   gems: string[]; // as gemas, na ordem em que foram achadas (cada uma num furo do dado do fundo do caderno; story/gems.ts)
   herKnown?: boolean; // já leu o relato e sabe que o caderno era DELA, outra condenada (antes disso o índice não diz "Dela")
   newPage?: string | null; // a folha dela que acabou de ser achada e ainda não foi lida: o botão do caderno pulsa e ele abre nela (DESIGN.md §78)
+  newFace?: number | null; // a face que o dado acabou de ganhar num altar (2 = o Peso): o botão do caderno pulsa e ele abre na página das faces (§149)
   rooms: string[]; // salas visitadas (para o mapa)
   autos?: string[]; // salas cujo TÍTULO DOS AUTOS (story/autos.ts) o jogador já leu: o mapa mostra o glifo pequeno dentro da sala
   strokes: Stroke[]; // o que o jogador escreveu à mão no mapa
@@ -107,6 +108,14 @@ export const diary = {
   // o caderno abriu na folha nova: ela foi lida
   readPage() {
     if (diaryStore.get().newPage) diaryStore.set((s) => ({ ...s, newPage: null }));
+  },
+  // o dado ganhou a face n num altar: o caderno pulsa até ser aberto na página das faces (DESIGN.md §149)
+  setNewFace(n: number) {
+    diaryStore.set((s) => ({ ...s, newFace: n }));
+  },
+  // o caderno abriu na página das faces: a face nova foi vista
+  readFace() {
+    if (diaryStore.get().newFace) diaryStore.set((s) => ({ ...s, newFace: null }));
   },
   // true se a gema é nova (vai para o próximo furo do fundo do caderno)
   addGem(id: string): boolean {

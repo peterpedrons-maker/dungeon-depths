@@ -18,7 +18,7 @@ import { floorTexture, plateTexture } from '../textures';
 import { HER_PAGES } from '../../story/herpages';
 import { carveGlyph } from '../achados';
 import { drawingTexture, gapDots, gapsSig, makePassagem, onChalkPause, readGlyph, readSign } from '../passagem';
-import { buildDoor, buildEntrance, Kit, lambert, T } from '../kit';
+import { ARCH_TOP, buildDoor, buildEntrance, CORRIDOR, DH, DW, Kit, LAMP_OFF, lambert, T } from '../kit';
 import { makeCloth, makeGemNiche, makeTorch, makeWallBoard, type Torch } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
 import { adoptLayers } from '../models';
@@ -33,7 +33,8 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { windNear } from '../ambience';
 import { bakeProps, loadPack, placeProp } from '../props';
 import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
-import { PLANTA_ON, ponteThrough } from '../plan';
+import { CAP2, PLANTA_ON, ponteThrough } from '../plan';
+import { cenaDoGiz } from './bibGiz';
 import { T as Tr } from '../../i18n';
 import { bat } from '../critters';
 import { makeInscription } from '../inscription';
@@ -57,6 +58,17 @@ const P1PLATE = { x: -3.25, z: 1.0, half: 0.5 };
 const P2X = -9.95; // o meio da porta da P2 (na parede z = -3 da ala)
 const P2M = -11.0; // o 5º mural
 const P2SIZE = 0.34; // o tamanho da lacuna (m por símbolo)
+// O CAPÍTULO 2 NA BIBLIOTECA (só com `CAP2`; DESIGN.md §134.1): a sala 9 (A Volta à Biblioteca, o poço do elevador) fica colada na parede leste,
+// além do canto vazio entre a Ala do Museu e a parede da frente. Dois vãos nessa parede: a PORTA NOVA no térreo (do patamar da s9; DOOR_BIB da
+// planta, z local -0,05), que no capítulo 1 está fechada, e o VÃO ALTO na passarela de cima da direita (do alto da s9; z local -1,95), que passa
+// a ser de andar: o chão dela fica rente ao alto da s9 (8,8 m acima do térreo) e ela vai até o fundo, por cima do escritório do Escrivão, onde
+// ficam a cena do giz e a porta alta do Arquivo (s10). Os corredores entre a s9 e os dois vãos são do motor (`SPECIAL2` na planta).
+const NOVA_Z = -0.05; // a porta nova, no térreo
+const VAO_Z = -1.95; // o vão alto
+const PASS_Y = 8.8; // o chão da passarela de cima (o alto da s9: +7,3 no mundo)
+const PASS_X0 = AX - 1.4; // a passarela da direita: de x 4,6 até a parede
+const RAIL_X = AX - 1.35; // o guarda-corpo dela
+const ARQ_Z = -23.05; // a porta alta do Arquivo (s10), na parede leste, no fim da passarela da direita (DOOR_BIB2 da planta): o lugar fica livre
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas');
@@ -147,29 +159,167 @@ export function buildBiblioteca(ctx: Ctx): Room {
     const gaps = side < 0 ? [WINGS.pedras, WINGS.papel] : [WINGS.museu, WINGS.aula];
     const mids = gaps.map(([a, b]) => (a + b) / 2);
     const cuts = [Z0, ...mids.flatMap((m) => [m - 1, m + 1]).sort((a, b) => a - b), Z1];
+    // (com o capítulo 2, o último trecho da parede leste, entre a Ala do Museu e a frente, é a parede da porta nova e do vão alto: mais abaixo;
+    // e o primeiro, do fundo até a passagem da Sala de Aula, é a parede da porta alta do Arquivo, DESIGN.md §136: também mais abaixo)
+    const novaSeg = (k: number) => CAP2 && side > 0 && k === cuts.length - 2;
+    const arqSeg = (k: number) => CAP2 && side > 0 && k === 0;
     for (let k = 0; k < cuts.length - 1; k++) {
+      if (novaSeg(k) || arqSeg(k)) continue;
       if (k % 2 === 0) wall(side, cuts[k], cuts[k + 1]);
       else wall(side, cuts[k], cuts[k + 1], 2.8, H - 2.8);
     }
+    // (o dado bate nas paredes do Átrio, nas ombreiras e nas vergas das passagens, e o jogador nas ombreiras: DESIGN.md §124)
+    const wx0 = side < 0 ? -AX - WT : AX;
+    for (let k = 0; k < cuts.length - 1; k++) if (!arqSeg(k)) boxes.push(mkBox(wx0, k % 2 === 0 ? 0 : 2.8, cuts[k], wx0 + WT, H, cuts[k + 1]));
     for (const m of mids) {
-      for (const z of [m - 1.1, m + 1.1]) kit.box(0.4, 2.9, 0.3, kit.slab, side * (AX - 0.15), 1.45, z, false);
+      for (const z of [m - 1.1, m + 1.1]) {
+        kit.box(0.4, 2.9, 0.3, kit.slab, side * (AX - 0.15), 1.45, z, false);
+        kit.solid(new THREE.Box3(new THREE.Vector3(side < 0 ? -AX - 0.05 : AX - 0.35, 0, z - 0.15), new THREE.Vector3(side < 0 ? -AX + 0.35 : AX + 0.05, 2.9, z + 0.15)));
+      }
       kit.box(0.4, 0.3, 2.5, kit.slab, side * (AX - 0.15), 2.95, m, false);
+      boxes.push(mkBox(side < 0 ? -AX - 0.05 : AX - 0.35, 2.8, m - 1.25, side < 0 ? -AX + 0.35 : AX + 0.05, 3.1, m + 1.25));
     }
     // o Átrio (para o jogador): as paredes, menos as passagens
-    for (let k = 0; k < cuts.length - 1; k += 2) rects.push(side < 0 ? [-AX - 0.4, cuts[k], -AX, cuts[k + 1]] : [AX, cuts[k], AX + 0.4, cuts[k + 1]]);
-    // as passarelas dos andares de cima (vazias, sem acesso: as escadas desabaram)
-    for (const y of [WALK_Y, 8.8]) {
+    for (let k = 0; k < cuts.length - 1; k += 2) if (!novaSeg(k) && !arqSeg(k)) rects.push(side < 0 ? [-AX - 0.4, cuts[k], -AX, cuts[k + 1]] : [AX, cuts[k], AX + 0.4, cuts[k + 1]]);
+    // as passarelas dos andares de cima (vazias, sem acesso: as escadas desabaram). Com o capítulo 2, a de cima da direita é de andar (chega-se
+    // nela pelo vão alto, do alto da s9): desce 12,5 cm, para o chão ficar rente ao alto da s9
+    for (const y0 of [WALK_Y, 8.8]) {
+      const y = CAP2 && side > 0 && y0 === 8.8 ? PASS_Y - 0.125 : y0;
       kit.box(1.4, 0.25, L, kit.slab, side * (AX - 0.7), y, zm, false);
       for (let z = Z0 + 1; z < Z1; z += 1.2) kit.box(0.06, 0.8, 0.06, lambert(null, 0x3a3430), side * (AX - 1.35), y + 0.5, z, false);
       kit.box(0.08, 0.06, L, lambert(null, 0x3a3430), side * (AX - 1.35), y + 0.9, zm, false);
     }
   }
+  // ══ (capítulo 2) A PORTA NOVA E O VÃO ALTO, na parede leste (DESIGN.md §134.1) ══
+  // A parede do último trecho (do fim da passagem do Museu à frente) é a de uma porta de sala: o mesmo tijolo do Átrio, com 30 cm; a porta é a de
+  // sempre (o aro, a pedra-chave, a gema apagada e a laje com o glifo da porta), FECHADA no capítulo 1: é a promessa que o jogador vê ao passar e
+  // a porta por onde ele volta do patamar da s9 (quem a abre é o motor, com o corredor de ligação; `__bibNova` só a abre no teste). O vão alto é
+  // um furo em arco na mesma parede, com o chão rente à passarela, um aro de pedra lavrada do lado da passarela e a soleira.
+  let nova: ReturnType<typeof buildDoor> | null = null;
+  let novaOpen = 0;
+  const NOVA_Z0 = (WINGS.museu[0] + WINGS.museu[1]) / 2 + 1; // (-6: o fim da passagem da Ala do Museu)
+  if (CAP2) {
+    nova = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: true, wallMat: atrioWallM, uvScale: T, thick: WT, frame: { q: 3, x: AX, z: NOVA_Z, a: NOVA_Z0 - NOVA_Z, b: Z1 - NOVA_Z }, holes: [{ x: VAO_Z - NOVA_Z, y: PASS_Y, w: 2 * DW, h: ARCH_TOP }] });
+    // o aro de um vão alto (a mesma forma do aro das portas: as ombreiras e o arco, 30 cm para dentro, sobre a passarela), a pedra-chave e a
+    // soleira: o do vão para a s9 e o da porta alta do Arquivo (§136)
+    const R2 = DW + 0.3;
+    const aro = (zc: number) => {
+      const g = new THREE.Group();
+      g.position.set(AX, PASS_Y, zc);
+      g.rotation.y = (3 * Math.PI) / 2;
+      kit.group.add(g);
+      const ring = new THREE.Shape();
+      ring.moveTo(-R2, 0);
+      ring.lineTo(-R2, DH);
+      ring.absarc(0, DH, R2, Math.PI, 0, true);
+      ring.lineTo(R2, 0);
+      ring.lineTo(DW, 0);
+      ring.lineTo(DW, DH);
+      ring.absarc(0, DH, DW, 0, Math.PI, false);
+      ring.lineTo(-DW, 0);
+      ring.closePath();
+      const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: 0.3, bevelEnabled: false, curveSegments: 12 }), kit.slab);
+      g.add(rm);
+      kit.surfaces.push(rm);
+      const key = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.38, 0.34), kit.stone);
+      key.position.set(0, ARCH_TOP + 0.15, 0.19);
+      g.add(key);
+      kit.surfaces.push(key);
+      // a soleira (pedra lavrada, no chão do vão, na espessura da parede)
+      kit.box(WT + 0.02, 0.04, 2 * DW, kit.slab, AX + WT / 2, PASS_Y + 0.02, zc, false);
+      // (o dado bate no aro do vão: as ombreiras e o arco em três caixas)
+      for (const s of [-1, 1]) boxes.push(mkBox(AX - 0.3, PASS_Y, zc + (s < 0 ? -R2 : DW), AX, PASS_Y + DH, zc + (s < 0 ? -DW : R2)));
+      boxes.push(mkBox(AX - 0.3, PASS_Y + DH, zc - R2, AX, PASS_Y + ARCH_TOP + 0.34, zc + R2));
+    };
+    aro(VAO_Z);
+    // A PORTA ALTA DO ARQUIVO (s10, §136): o trecho do fundo da parede leste (z -26 a -18) com um vão em arco na altura da passarela, o mesmo do
+    // vão alto. A parede é uma peça só, com a espessura dela, e o vão furado (a forma deitada na parede: o x dela é -z, e a espessura vai para
+    // fora, em +x)
+    {
+      const [za, zb] = [Z0, (WINGS.aula[0] + WINGS.aula[1]) / 2 - 1];
+      const sh = new THREE.Shape();
+      sh.moveTo(-zb, 0);
+      sh.lineTo(-za, 0);
+      sh.lineTo(-za, H);
+      sh.lineTo(-zb, H);
+      sh.closePath();
+      const hole = new THREE.Path();
+      const u = -ARQ_Z;
+      hole.moveTo(u - DW, PASS_Y);
+      hole.lineTo(u + DW, PASS_Y);
+      hole.lineTo(u + DW, PASS_Y + DH);
+      hole.absarc(u, PASS_Y + DH, DW, 0, Math.PI, false);
+      hole.lineTo(u - DW, PASS_Y);
+      sh.holes.push(hole);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: WT, bevelEnabled: false, curveSegments: 12 });
+      const uv = geo.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / T, uv.getY(i) / T);
+      const wm = new THREE.Mesh(geo, atrioWallM);
+      wm.rotation.y = Math.PI / 2;
+      wm.position.set(AX, 0, 0);
+      kit.add(wm);
+      // (o dado: a parede dos dois lados do vão, embaixo dele e em cima do arco)
+      boxes.push(mkBox(AX, 0, za, AX + WT, H, ARQ_Z - DW), mkBox(AX, 0, ARQ_Z + DW, AX + WT, H, zb));
+      boxes.push(mkBox(AX, 0, ARQ_Z - DW, AX + WT, PASS_Y, ARQ_Z + DW), mkBox(AX, PASS_Y + ARCH_TOP, ARQ_Z - DW, AX + WT, H, ARQ_Z + DW));
+      // (o jogador: no térreo, a parede inteira; lá em cima, a parede menos o vão)
+      rects.push([AX, za, AX + 0.4, zb, 3.5], [AX, za, AX + 0.4, ARQ_Z - DW, undefined, 3.5], [AX, ARQ_Z + DW, AX + 0.4, zb, undefined, 3.5]);
+      rects.push([AX - 0.3, ARQ_Z - R2, AX, ARQ_Z - DW, PASS_Y + 3.5, PASS_Y], [AX - 0.3, ARQ_Z + DW, AX, ARQ_Z + R2, PASS_Y + 3.5, PASS_Y]);
+    }
+    aro(ARQ_Z);
+    // (a arte, DESIGN.md §136.1) A PLACA DO ARQUIVO sem palavra: em cima do arco, uma prateleirinha de pedra lavrada com três tábuas em pé (as
+    // tábuas que enchem o Arquivo lá dentro). É o que diferencia esta porta do vão alto da s9, igual a ela, a 21 m dali na mesma passarela
+    {
+      const sy = PASS_Y + ARCH_TOP + 0.62;
+      kit.box(0.16, 0.08, 1.5, kit.slab, AX - 0.08, sy - 0.04, ARQ_Z, false);
+      boxes.push(mkBox(AX - 0.16, sy - 0.08, ARQ_Z - 0.75, AX, sy, ARQ_Z + 0.75));
+      for (const [dz, h, tilt] of [[-0.42, 0.44, 0], [0.02, 0.5, 0], [0.43, 0.4, 0.12]] as const) {
+        const t = kit.box(0.06, h, 0.32, kit.slab, AX - 0.07, sy + h / 2, ARQ_Z + dz, false);
+        t.rotation.x = tilt;
+        boxes.push(mkBox(AX - 0.1, sy, ARQ_Z + dz - 0.18, AX - 0.04, sy + h, ARQ_Z + dz + 0.18));
+      }
+    }
+    // a passarela de cima da direita é de andar: o dado pousa nela e bate no guarda-corpo
+    boxes.push(mkBox(PASS_X0, PASS_Y - 0.25, Z0, AX, PASS_Y, Z1), mkBox(RAIL_X - 0.05, PASS_Y, Z0, RAIL_X + 0.05, PASS_Y + 0.95, Z1));
+    // (para o jogador lá em cima: o guarda-corpo, a parede do fundo, as paredes de cima das passagens das alas da direita; quem está no térreo
+    // passa embaixo de tudo isso)
+    rects.push([RAIL_X - 0.08, Z0, RAIL_X + 0.08, Z1, PASS_Y + 1.1, PASS_Y], [PASS_X0 - 0.2, Z0 - 0.4, AX + 0.4, Z0, undefined, 3.5]);
+    for (const [a, b] of [WINGS.museu, WINGS.aula]) rects.push([AX, (a + b) / 2 - 1, AX + 0.4, (a + b) / 2 + 1, undefined, 3.5]);
+  }
+  // o vão da parede leste nos retângulos (com a porta nova fechada ou aberta)
+  const novaRects = (): Rect[] => {
+    if (!CAP2) return [];
+    const R2 = DW + 0.3;
+    const r: Rect[] = [
+      // no térreo: a parede dos dois lados da porta e as ombreiras do aro (que saem 30 cm), até 3,5 m
+      [AX, NOVA_Z0, AX + 0.4, NOVA_Z - DW, 3.5],
+      [AX, NOVA_Z + DW, AX + 0.4, Z1, 3.5],
+      [AX - 0.3, NOVA_Z - R2, AX, NOVA_Z - DW, 3.5],
+      [AX - 0.3, NOVA_Z + DW, AX, NOVA_Z + R2, 3.5],
+      // lá em cima: a parede, menos o vão alto, e as ombreiras do aro dele, na passarela
+      [AX, NOVA_Z0, AX + 0.4, VAO_Z - DW, undefined, 3.5],
+      [AX, VAO_Z + DW, AX + 0.4, Z1, undefined, 3.5],
+      [AX - 0.3, VAO_Z - R2, AX, VAO_Z - DW, PASS_Y + 3.5, PASS_Y],
+      [AX - 0.3, VAO_Z + DW, AX, VAO_Z + R2, PASS_Y + 3.5, PASS_Y],
+    ];
+    if (novaOpen < 0.98) r.push([AX, NOVA_Z - DW, AX + 0.4, NOVA_Z + DW, 3.5]); // a laje fechada
+    else r.push([AX, NOVA_Z - DW - 0.15, AX + CORRIDOR, NOVA_Z - DW, 3.5], [AX, NOVA_Z + DW, AX + CORRIDOR, NOVA_Z + DW + 0.15, 3.5]); // (o corredor de ligação continua até a s9, §135)
+    return r;
+  };
+  // a porta nova abre quando o jogador vem do patamar da s9 (do lado de lá: no corredor dela), e fica aberta (§135); `__bibNova` abre no teste
+  let novaWant = 0;
+  const setNova = (v: number) => {
+    novaOpen = v;
+    nova?.setOpen(v);
+    nova?.lampMats[0].color.setHex(v > 0.5 ? 0xff7a2e : LAMP_OFF);
+  };
+  if (import.meta.env.DEV && CAP2) (globalThis as Record<string, unknown>).__bibNova = (v: number) => ((novaWant = v), setNova(v));
   // a escada desabada (entulho num canto do fundo)
   for (const [x, z, s] of [[-4.8, -24.5, 0.5], [-4.2, -23.8, 0.35], [-5.2, -23.5, 0.3], [-3.8, -24.8, 0.25]] as [number, number, number][]) {
     const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), kit.stone);
     m.position.set(x, s * 0.7, z);
     m.rotation.set(x, z, s * 4);
     kit.group.add(m);
+    kit.solid(m, { pad: -0.04 }); // (o entulho é sólido: §124)
   }
   // um lance quebrado pendurado (com a passarela em uso, ele fica pendurado embaixo dela)
   if (PONTE) {
@@ -302,14 +452,16 @@ export function buildBiblioteca(ctx: Ctx): Room {
       const z = -19.2 + k * 0.85;
       if (kind === 'pedra') {
         kit.box(0.2, 0.9, 0.55, kit.slab, -WX + 0.12, 1.5, z);
+        boxes.push(mkBox(-WX, 1.05, z - 0.275, -WX + 0.22, 1.95, z + 0.275)); // (o livro de pedra: o dado de Fogo bate nele, §124)
         kit.inscribe({ words: ['conf'], x: -WX + 0.225, y: 1.5, z, nx: 1, nz: 0, size: 0.22, age: 0.12, seed: 321 });
         books.push({ kind, z });
         return;
       }
-      const cloth = makeCloth(kit, ctx, { x: -WX + 0.06, y: 1.5, z, nx: 1, nz: 0, words: kind === 'boato' ? ['livro'] : [], size: 0.22, color: kind === 'boato' ? '#6a2a2a' : '#c8b890', mark: kind === 'boato', key: `livro${k}`, secs: 1.6 });
+      const cloth = makeCloth(kit, ctx, { x: -WX + 0.06, y: 1.5, z, nx: 1, nz: 0, words: kind === 'boato' ? ['livro'] : [], size: 0.22, color: kind === 'boato' ? '#6a2a2a' : '#c8b890', mark: kind === 'boato', key: `livro${k}`, secs: 1.6, wind: 0.15 }); // (§151: a ala é fechada: um ar bem fraco)
       books.push({ kind, cloth, z });
     });
     kit.box(0.3, 0.06, 5.4, kit.slab, -WX + 0.15, 0.98, -17, false); // a prateleira
+    kit.solid(new THREE.Box3(new THREE.Vector3(-WX, 0.95, -19.7), new THREE.Vector3(-WX + 0.3, 1.01, -14.3))); // (§124: o dado e o jogador batem na prateleira)
   }
   let lostPage = false;
 
@@ -335,7 +487,12 @@ export function buildBiblioteca(ctx: Ctx): Room {
       kit.box(0.6, 0.9, 0.6, kit.slab, x, 0.45, z);
       boxes.push(mkBox(x - 0.3, 0, z - 0.3, x + 0.3, 0.9, z + 0.3));
       rects.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3]);
+      const n0 = kit.group.children.length;
       place(x, 0.9, z);
+      // (a peça exposta segura o dado: a caixa dela, em cima do pedestal; §124)
+      const pb = new THREE.Box3();
+      for (const c of kit.group.children.slice(n0)) pb.union(new THREE.Box3().setFromObject(c));
+      if (!pb.isEmpty()) kit.solid(pb, { rect: false });
       const label = name || 'sino';
       if (name) kit.inscribe({ words: [label], x, y: 0.5, z: z + (row === 0 ? 0.305 : -0.305), nx: 0, nz: row === 0 ? 1 : -1, size: 0.26, age: 0.12, seed: 331 + k, frame: true });
       else kit.inscribe({ words: ['chave'], x, y: 0.5, z: z - 0.305, nx: 0, nz: -1, size: 0.26, age: 0.5, seed: 339, frame: true }); // só o nome, sem o objeto
@@ -454,6 +611,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const blockIns: ReturnType<typeof kit.inscribe>[] = [];
   const blockMeshes: THREE.Mesh[] = [];
   const BZ = WINGS.aula[1] - 0.02;
+  kit.solid(new THREE.Box3(new THREE.Vector3(6.9, 1.45, BZ - 0.3), new THREE.Vector3(10.95, 1.85, BZ + 0.02))); // (os blocos trocáveis, puxados ou não: §124)
   {
     const sk: Record<string, 'porta' | 'livro' | 'escrever' | 'abrir'> = { porta: 'porta', livro: 'livro', chave: 'abrir', sino: 'escrever' };
     SLOT_WORDS.forEach((w, k) => {
@@ -583,7 +741,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     for (let x = OX0 + 0.25; x < OX1; x += 0.22) kit.box(0.04, 2.6, 0.04, iron, x, 1.3, OZ1, false);
     kit.box(OX1 - OX0, 0.06, 0.06, iron, (OX0 + OX1) / 2, 1.4, OZ1, false);
     boxes.push(mkBox(OX0 - 0.15, 0, OZ0, OX0 + 0.15, 3.6, OZ1), mkBox(OX0, 0, OZ1 - 0.15, OX1, 3.6, OZ1 + 0.15));
-    rects.push([OX0 - 0.15, OZ0, OX0 + 0.15, OZ1], [OX0, OZ1 - 0.15, OX1, OZ1 + 0.15]);
+    rects.push([OX0 - 0.15, OZ0, OX0 + 0.15, OZ1], CAP2 ? [OX0, OZ1 - 0.15, OX1, OZ1 + 0.15, 3.6] : [OX0, OZ1 - 0.15, OX1, OZ1 + 0.15]); // (a parede da grade passa embaixo da passarela de cima)
   }
   // a mesa, virada para a cadeira do outro lado (o jogador vê a página de cabeça para baixo)
   const DX = 4.1;
@@ -592,6 +750,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
   for (const [dx, dz] of [[-0.62, -0.32], [0.62, -0.32], [-0.62, 0.32], [0.62, 0.32]]) kit.box(0.07, 0.78, 0.07, lambert(null, 0x3a2418), DX + dx, 0.39, DZ + dz, false);
   kit.box(0.5, 0.06, 0.5, lambert(null, 0x3a2418), DX, 0.5, DZ - 0.75, false); // a cadeira (do outro lado)
   kit.box(0.5, 0.7, 0.06, lambert(null, 0x3a2418), DX, 0.88, DZ - 1.0, false);
+  // (atrás da grade, mas sólidos mesmo assim: a mesa, a cadeira, a estante dele e o candelabro; §124)
+  kit.solid(new THREE.Box3(new THREE.Vector3(DX - 0.7, 0, DZ - 1.05), new THREE.Vector3(DX + 0.7, 1.25, DZ + 0.4)));
+  kit.solid(new THREE.Box3(new THREE.Vector3(DX + 0.15, 0, Z0), new THREE.Vector3(DX + 1.05, 1.45, Z0 + 0.5)));
+  kit.solid(new THREE.Box3(new THREE.Vector3(2.4, 0, -25.8), new THREE.Vector3(3.2, 1.75, -25.2)));
   // a página: escrita do lado dele (PEGAR em cima; BRASEIRO DOIS embaixo) e girada 180° para o jogador
   const pageTex = canvasTex(96, 72, (g) => {
     g.fillStyle = '#e0d4b4';
@@ -607,7 +769,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
   page.rotation.x = -Math.PI / 2;
   page.position.set(DX, 0.845, DZ + 0.05);
   kit.group.add(page);
-  kit.box(0.08, 0.025, 0.025, lambert(null, 0xe8e4d8), DX + 0.4, 0.85, DZ + 0.1, false); // o toco de giz
+  const deskChalk = kit.box(0.08, 0.025, 0.025, lambert(null, 0xe8e4d8), DX + 0.4, 0.85, DZ + 0.1, false); // o toco de giz
+  if (CAP2) deskChalk.userData.merge = false; // (com o capítulo 2 ele some da mesa depois da cena do giz: fica fora do lote)
   const lampLight = kit.light(DX - 0.5, 1.4, DZ, 0xffb060, 14);
   const lampFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
   lampFlame.scale.set(0.16, 0.16, 1);
@@ -623,6 +786,21 @@ export function buildBiblioteca(ctx: Ctx): Room {
   scribe.group.scale.setScalar(0.92);
   kit.group.add(scribe.group);
   let scribeGone = false;
+  // ══ (capítulo 2) A CENA DO GIZ, no 2º andar (DESIGN.md §135, `bibGiz.ts`) ══
+  const giz = CAP2
+    ? cenaDoGiz(kit, ctx, {
+        AX, Z0, Z1, PASS_Y, PASS_X0, VAO_Z, ARQ_Z, boxes, rects,
+        onShow: () => {
+          // (o Escrivão do escritório, o do capítulo 1, não pode estar em dois lugares)
+          scribeGone = true;
+          scribe.group.visible = false;
+          lampFlame.visible = false;
+          lampLight.intensity = 0;
+        },
+      })
+    : null;
+  if (giz) interactables.push(giz.interactable);
+  if (import.meta.env.DEV && giz) (globalThis as Record<string, unknown>).__giz = giz.state;
 
   // ══ OS MÓVEIS (DESIGN.md §71): estantes com livros, atris, livros nas mesas; velas e candelabro só no escritório, atrás da grade e APAGADOS ══
   // Nada disso é de puzzle, e nada imita o que é: nenhuma chama nova no Átrio, na Aula ou na Ala do Papel (lá, acender é o puzzle: as lamparinas
@@ -645,7 +823,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       const hw = 0.95;
       const [x0, x1, z0, z1] = nz !== 0 ? [x - hw, x + hw, Math.min(z, z + nz * SD), Math.max(z, z + nz * SD)] : [Math.min(x, x + nx * SD), Math.max(x, x + nx * SD), z - hw, z + hw];
       boxes.push(mkBox(x0, 0, z0, x1, SH, z1));
-      rects.push([x0, z0, x1, z1]);
+      rects.push(CAP2 ? [x0, z0, x1, z1, SH] : [x0, z0, x1, z1]); // (com a passarela de cima andável, a estante tem altura: não barra quem anda lá em cima)
       kit.contact((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) * 1.2, (z1 - z0) * 1.6);
     };
     // a Ala do Papel: duas estantes em cada parede dos lados (a do fundo é a dos seis livros e do nicho)
@@ -658,13 +836,14 @@ export function buildBiblioteca(ctx: Ctx): Room {
       for (const z of [-13.3, -9.7]) shelf(side * AX, z, -side, 0);
       put('BookStand', side * (AX - 0.75), 0, -11.5, Math.atan2(-side, 0));
       boxes.push(mkBox(side * (AX - 0.75) - 0.26, 0, -11.76, side * (AX - 0.75) + 0.26, 1.3, -11.24));
-      rects.push([side * (AX - 0.75) - 0.26, -11.76, side * (AX - 0.75) + 0.26, -11.24]);
+      rects.push(CAP2 ? [side * (AX - 0.75) - 0.26, -11.76, side * (AX - 0.75) + 0.26, -11.24, 1.3] : [side * (AX - 0.75) - 0.26, -11.76, side * (AX - 0.75) + 0.26, -11.24]);
     }
     // as mesas de leitura: um objeto em cada uma, na ponta longe da lamparina (nenhuma se destaca)
     const onTable = ['Book_Stack_1', 'Scroll_2', 'Book_7'];
     for (let i = 0; i < 9; i++) {
       const [x, z] = tableAt(i);
       put(onTable[(i * 2 + Math.floor(i / 3)) % 3], x - 0.66, 0.82, z - 0.26, ((i * 37) % 11) * 0.25 - 1.2);
+      boxes.push(mkBox(x - 0.84, 0.82, z - 0.44, x - 0.48, 1.04, z - 0.08)); // (o livro ou o rolo na mesa: o dado bate nele, §124)
     }
     // o escritório do Escrivão (atrás da grade): uma estante na parede da direita, o candelabro num canto, livros e velas APAGADAS
     shelf(AX, -24.6, -1, 0);
@@ -691,8 +870,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
   }
   // luz geral do Átrio (velas nas mesas não acendem sozinhas)
   for (const [x, z] of [[-AX + 0.1, -11], [AX - 0.1, -6.5], [-AX + 0.1, -18.6], [AX - 0.1, -22]] as [number, number][]) kit.torch(x, 3.2, z, x < 0 ? 1 : -1, 0, x + z, 0xb8c4f0, 20);
-  kit.skirting(-AX, AX, Z0, Z1, 1.3);
-  kit.aoSides(-AX, AX, Z0, Z1, H);
+  // (o rodapé para nas passagens das alas: antes ele atravessava o chão delas, uma soleira de 20 cm que ninguém via; §124)
+  kit.skirting(-AX, AX, Z0, Z1, 1.3, { L: [WINGS.pedras, WINGS.papel].map(([a, b]) => (a + b) / 2), R: [...[WINGS.museu, WINGS.aula].map(([a, b]) => (a + b) / 2), ...(CAP2 ? [NOVA_Z] : [])], B: [0], F: [0] });
+  if (CAP2) kit.aoSides(-AX, AX, Z0, Z1, H, 0, { R: [NOVA_Z] }); // (a faixa de sombra do pé da parede leste para na porta nova)
+  else kit.aoSides(-AX, AX, Z0, Z1, H);
   kit.wear([[0, 1.5], [0.4, -10], [0, -24]], 1.4);
   // (cenógrafo) um morcego cruza o alto do Átrio, acima das passarelas (DESIGN.md §100)
   kit.fxUpd.push(bat(kit, new THREE.Vector3(-AX + 1, H - 1.3, Z0 + 2), new THREE.Vector3(AX - 1, H - 1.8, -2), 85));
@@ -824,7 +1005,9 @@ export function buildBiblioteca(ctx: Ctx): Room {
     wallCuts.push({ x: P3X, z: P3Z, w: 1.2, h: 2.2, clear: 2.4, solid: [[P3X, BZ - 0.68, P3X + 0.52, BZ + 0.68]] });
   }
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__passagens = { p1: () => p1.isOpen(), p2: () => p2.isOpen(), open: (k: 1 | 2) => (k === 1 ? p1 : p2).open(), read: () => p2Read, dbg: () => ({ st: ctx.die.state, f: ctx.die.face, p: [ctx.die.pos.x, ctx.die.pos.y, ctx.die.pos.z], on: onP1Plate(), op: p1.opening() }), gap: () => [p2Gap.position.x, p2Gap.position.y, p2Gap.position.z] };
-  const floorOf = () => 0;
+  // o chão: o térreo, e (com o capítulo 2) a passarela de cima da direita e o chão do vão alto, para quem está lá em cima
+  const onPass = (x: number, z: number, feet: number) => CAP2 && feet > PASS_Y - 0.6 && z >= Z0 && z <= Z1 && ((x >= PASS_X0 - 0.05 && x <= AX) || (x > AX && x <= AX + WT + 0.05 && (Math.abs(z - VAO_Z) <= DW || Math.abs(z - ARQ_Z) <= DW)));
+  const floorOf = (x = 0, z = 0, feet = 0) => (onPass(x, z, feet) ? PASS_Y : 0);
   return {
     skyHoles: SKY,
     wallCuts,
@@ -846,7 +1029,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes],
     bonus: () => C.bonus() || paperGem || aulaGem,
     rects() {
-      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...p1.rects(), ...p2.rects()];
+      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...p1.rects(), ...p2.rects(), ...novaRects()];
     },
     clampDie(p, vel, e, R) {
       if (inP2(p.x, p.z)) return; // (dentro da câmara da P2: as paredes dela seguram o dado)
@@ -890,10 +1073,32 @@ export function buildBiblioteca(ctx: Ctx): Room {
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
     // o som do lugar (§60): um ar leve desce pelo furo do Átrio (§73, passo 4: era um por furo, nos dois de antes)
     ambience: { wind: windNear(SKY.map(([x, z]) => ({ x, z, r: 4.5, k: 0.18 }))), quiet: true }, // (área livre: menos música, §79)
-    dieFloor: floorOf,
+    dieFloor: (x, z) => floorOf(x, z, ctx.die.state === 'hand' ? ctx.feetY() : ctx.die.pos.y - ctx.die.R + 0.1),
     holdsDie: () => false,
+    ...(CAP2
+      ? {
+          // (DESIGN.md §135) as passagens para a s9: o corredor da porta nova (térreo) e o vão alto (passarela de cima); (§136) e a porta alta do
+          // Arquivo, no fim da passarela (o corredor é do Arquivo). O fim da demonstração passou para a porta do Arquivo Alto
+          links: [
+            { id: 'bib-terreo', at: { x: AX + CORRIDOR, z: NOVA_Z, dx: 1, dz: 0 }, y: 0 },
+            { id: 'bib-alto', at: { x: AX + WT, z: VAO_Z, dx: 1, dz: 0 }, y: PASS_Y },
+            { id: 'bib-arquivo', at: { x: AX + WT, z: ARQ_Z, dx: 1, dz: 0 }, y: PASS_Y },
+          ],
+        }
+      : {}),
     update(dt, t) {
       kit.tick(dt, t);
+      if (giz) {
+        giz.update(dt, t);
+        deskChalk.visible = !ctx.flag('escrivao');
+        // a porta nova: o jogador vem do patamar da s9, pelo corredor (do lado de lá da porta)
+        const q = ctx.player.pos;
+        if (novaWant < 1 && q.x > AX + 0.6 && Math.abs(q.z - NOVA_Z) < 1.3 && ctx.feetY() < 2) {
+          novaWant = 1;
+          ctx.sfx('door');
+        }
+        if (novaOpen < novaWant) setNova(Math.min(novaWant, novaOpen + dt / 1.6));
+      }
       gate.tick();
       C.update(dt, t);
       // as passagens: a placa da P1 (só o Peso parado nela) e a lacuna da P2 (lida quando o jogador para de riscar)
@@ -913,7 +1118,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       const caderno = books.find((b) => b.kind === 'caderno' && b.cloth && b.cloth.k > 0.5);
       if (caderno && !lostPage) {
         lostPage = true;
-        ctx.caption(Tr('Um caderno de alguém', "Someone's notebook", 'El cuaderno de alguien'), Tr('Uma página se perdeu.', 'A page was lost.', 'Se perdió una página.'), '#d8b880');
+        ctx.caption(Tr('Um caderno de alguém', "Someone's notebook", 'El cuaderno de alguien'), Tr('Uma folha se perdeu.', 'A page was lost.', 'Se perdió una hoja.'), '#d8b880');
       }
       if (!paperGem && books.filter((b) => b.kind === 'boato').every((b) => b.cloth && b.cloth.k >= 1)) paperNiche.open();
       const lp = ctx.player.pos;

@@ -5,9 +5,9 @@
 // outra vez até a porta — com o dado preso na placa lá embaixo.
 
 import * as THREE from 'three';
-import { floorTexture, plateTexture } from '../textures';
-import { buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../kit';
-import type { Box, Ctx, Room } from '../types';
+import { floorTexture, plateTexture } from '../../textures';
+import { buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../../kit';
+import type { Box, Ctx, Room } from '../../types';
 
 const X0 = -5;
 const X1 = 5;

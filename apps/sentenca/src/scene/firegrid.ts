@@ -14,6 +14,7 @@ import { wallTorch } from './models';
 import { FLAME_H, FLAME_W } from './textures';
 import { lambert, lightEnv, TORCH_LIGHT_OUT, type Kit } from './kit';
 import { makeBrazier, type Brazier } from './brazier';
+import { HangCloth, PANO_FISICA } from './hangcloth';
 import { drawGlyph, drawGlyphPart } from '../book/font';
 import { glyphsOf, LEX, type GlyphDef } from '../story/lexicon';
 import type { Box, Ctx, Interactable } from './types';
@@ -66,6 +67,7 @@ export interface GridEdge {
   a: number;
   b: number;
   vis?: GridEdgeVis;
+  time?: number; // (s) quanto o fogo leva para correr esta canaleta; sem isto, o `runTime` da grade (as canaletas longas de parede da s16)
 }
 export class FireGrid {
   lit: boolean[] = Array(9).fill(false);
@@ -90,7 +92,7 @@ export class FireGrid {
   }
   tick(dt: number) {
     for (const r of [...this.runs]) {
-      r.u += dt / this.runTime;
+      r.u += dt / (r.e.time ?? this.runTime);
       r.e.vis?.set(Math.min(1, r.u), false);
       if (r.u >= 1) {
         this.runs.splice(this.runs.indexOf(r), 1);
@@ -352,6 +354,14 @@ export function makeWallBoard(kit: Kit, ctx: Ctx, o: WallBoardOpts): WallBoard {
       },
     };
   });
+  // SÓLIDA (DESIGN.md §124): da parede até a boca dos lampiões (15 cm), o jogador e o dado batem nela. (O dado de Fogo que bate para a 37 cm da
+  // parede, dentro do alcance de `hit`, 45 cm.) A porta-lousa (de bronze), que sobe com a laje, fica de fora: a caixa não sobe junto
+  if (!o.parent && !o.bronze) {
+    const half = size / 2;
+    const a = new THREE.Vector3(o.x, o.y - half, o.z).addScaledVector(right, -half);
+    const b = new THREE.Vector3(o.x, o.y + half, o.z).addScaledVector(right, half).addScaledVector(n, 0.15);
+    kit.solid(new THREE.Box3(a.clone().min(b), a.max(b)));
+  }
   const light = kit.light(o.x + n.x * 1.1, o.y, o.z + n.z * 1.1, 0xff8a2a, 0);
   const grid = new FireGrid(nodes, edges, 0.6, () => ctx.sfx('spread'));
   const center = new THREE.Vector3(o.x, o.y, o.z);
@@ -519,7 +529,13 @@ export function makeTorch(kit: Kit, ctx: Ctx, x: number, y: number, z: number, n
         holder.add(b);
       }),
     );
-  else oldTorch((w, h, d, m, px, py, pz) => kit.box(w, h, d, m, px, py, pz, false));
+  // (a tocha de pé é alvo do Fogo: o dado tem de chegar a 55 cm da chama, e numa constelação ele pode passar por perto de outra; uma caixa mudaria
+  // o quique. Ela fica de fora da colisão, como as tochas de parede; quem a segura é a mesa, o corrimão ou o pedestal: DESIGN.md §124)
+  else
+    oldTorch((w, h, d, m, px, py, pz) => {
+      const b = kit.box(w, h, d, m, px, py, pz, false);
+      b.userData.noCollide = true;
+    });
   // a chama alta, igual à das tochas de enfeite (DESIGN.md §99): o pé fica no alto do cabo, 15 cm abaixo do ponto que o dado acende
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
   const FH = (0.27 * FLAME_H) / FLAME_W;
@@ -613,6 +629,7 @@ export interface Riser {
   update(dt: number, t: number): void;
   reset(): void;
   rect(): [number, number, number, number] | null;
+  cracks: THREE.Mesh; // as rachaduras frias no chão (a C8 as esconde enquanto a lona as cobre: o decalque vencia os 3 cm de pano)
 }
 export function makeRiser(kit: Kit, ctx: Ctx, x: number, z: number, scale = 1, baseY = 0): Riser {
   const RISE = 2.7;
@@ -661,6 +678,7 @@ export function makeRiser(kit: Kit, ctx: Ctx, x: number, z: number, scale = 1, b
       r.update(0, 0);
     },
     rect: () => (r.k >= 1 ? br.rect : null),
+    cracks: cm,
   };
   br.touched = () => r.k >= 1 && touched();
   r.update(0, 0);
@@ -712,6 +730,8 @@ export function makeGemNiche(kit: Kit, ctx: Ctx, x: number, y: number, z: number
     const hx = Math.abs(nx) * 0.225 + Math.abs(nz) * 0.5;
     const hz = Math.abs(nz) * 0.225 + Math.abs(nx) * 0.5;
     kit.rects.push([cx - hx, cz - hz, cx + hx, cz + hz, y + 0.56, y - 1.3]);
+    // (e o dado bate na frente dele, aberto ou fechado: DESIGN.md §124)
+    kit.boxes.push({ min: new THREE.Vector3(cx - hx, y - 0.56, cz - hz), max: new THREE.Vector3(cx + hx, y + 0.56, cz + hz) });
   }
   const light = kit.light(x + nx * 0.5, y, z + nz * 0.5, page ? 0xffd8a0 : 0x7ad8ff, 0);
   let open = 0;
@@ -849,12 +869,15 @@ export interface Cloth {
   k: number; // 0 = inteiro, 1 = queimado
   burning: boolean;
   center: THREE.Vector3;
+  sim: HangCloth; // o pano com peso (DESIGN.md §151)
   ignite(quiet?: boolean): void; // pega fogo (sozinho ou pelo dado)
   restore(): void;
   update(dt: number, t: number, byDie?: boolean): void; // `byDie` = o dado de Fogo pode queimá-lo (padrão: sim)
 }
 // `thick`: bordado mais grosso (px a mais no traço), para panos lidos de longe e atrás de barras (o Claustro do Vento); sem ele, o desenho de sempre
-export function makeCloth(kit: Kit, ctx: Ctx, o: { x: number; y: number; z: number; nx: number; nz: number; words: string[]; size?: number; color?: string; mark?: boolean; tall?: number; key?: string; secs?: number; thick?: number }): Cloth {
+// (§151) `free`: o pano não tem parede atrás (viga, gaiola, entre colunas) e balança para os dois lados até `free` m do prumo; `wind`: o ar parado
+// da sala (0,1 dentro de casa; a sala com vento próprio manda o dela com `sim.setWind`)
+export function makeCloth(kit: Kit, ctx: Ctx, o: { x: number; y: number; z: number; nx: number; nz: number; words: string[]; size?: number; color?: string; mark?: boolean; tall?: number; key?: string; secs?: number; thick?: number; free?: number; wind?: number }): Cloth {
   const sz = o.size ?? 0.4;
   const n = new THREE.Vector3(o.nx, 0, o.nz);
   const right = new THREE.Vector3(n.z, 0, -n.x);
@@ -906,14 +929,15 @@ export function makeCloth(kit: Kit, ctx: Ctx, o: { x: number; y: number; z: numb
     }
   }
   const tx = tex(cv);
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tx, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
-  mesh.rotation.y = Math.atan2(n.x, n.z);
   const cc = new THREE.Vector3(o.x, o.y, o.z).addScaledVector(n, 0.06);
-  mesh.position.copy(cc);
+  // (§151) a grade com peso no lugar da placa rígida: pende da vara, o ar a mexe, a parede atrás a segura (ou, solta, balança)
+  const sim = new HangCloth({ w, h, top: new THREE.Vector3(cc.x, top, cc.z), n, map: tx, wall: 0.06, free: o.free, wind: o.wind ?? 0.2 });
+  const mesh = sim.mesh; // (noCollide: o pano é fino e pende rente à pedra ou dentro de uma gaiola, que tem caixa; o dado de Fogo que chega nele o queima: §124)
   kit.group.add(mesh);
   const rod = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, w + 0.2), lambert(null, 0x4a3020));
   rod.rotation.y = Math.atan2(n.x, n.z) + Math.PI / 2;
   rod.position.set(cc.x + n.x * 0.02, top + 0.02, cc.z + n.z * 0.02);
+  rod.userData.noCollide = true; // (a vara do pano: 6 cm, colada na parede; o dado que vem queimar o pano tem de chegar nele, DESIGN.md §124)
   kit.group.add(rod);
   // o jogador "lê" o pano como uma inscrição (as palavras bordadas vão para o diário)
   const fake: Inscription = { words: [...o.words, ...(o.mark === false ? [] : ['boato'])], center: cc.clone(), normal: n.clone(), panels: [], read: false, seeT: 0, hidden: false, setReveal() {}, extras: [], setGlow() {}, reveal() {} };
@@ -932,6 +956,7 @@ export function makeCloth(kit: Kit, ctx: Ctx, o: { x: number; y: number; z: numb
     k: 0,
     burning: false,
     center: cc,
+    sim,
     ignite(quiet = false) {
       if (c.burning || c.k > 0) return;
       c.burning = true;
@@ -941,32 +966,31 @@ export function makeCloth(kit: Kit, ctx: Ctx, o: { x: number; y: number; z: numb
       c.k = 0;
       c.burning = false;
       mesh.visible = true;
-      mesh.scale.y = 1;
-      mesh.position.y = o.y;
-      tx.repeat.y = 1;
-      tx.offset.y = 0;
+      sim.burn.value = 0;
+      sim.reset();
       fake.hidden = false;
       flames.forEach((f) => (f.visible = false));
       lamp.intensity = 0;
     },
     update(dt, t, byDie = true) {
       const d = ctx.die;
+      // (o teste do dado continua no plano de repouso: o pano balança poucos centímetros, e a folga de 0,5 m para a frente e para trás cobre)
       if (byDie && !c.burning && c.k === 0 && d.face === 3 && (d.state === 'flying' || d.state === 'rest')) {
         tmp.copy(d.pos).sub(cc);
         if (Math.abs(tmp.dot(n)) < 0.5 && Math.abs(tmp.dot(right)) < w / 2 + 0.15 && Math.abs(tmp.y) < h / 2 + 0.2) c.ignite();
       }
+      if (c.burning) {
+        c.k = Math.min(1, c.k + dt / secs);
+        sim.burn.value = c.k;
+      }
+      if (PANO_FISICA) sim.step(dt, t, ctx);
       if (!c.burning) return;
-      c.k = Math.min(1, c.k + dt / secs);
       const rest = 1 - c.k;
-      mesh.scale.y = Math.max(0.001, rest);
-      mesh.position.y = top - (h * rest) / 2;
-      tx.repeat.y = Math.max(0.001, rest);
-      tx.offset.y = c.k;
-      const by = top - h * rest;
+      // as chamas andam na borda que queima, no pano de verdade (deformado), um pouco à frente dele
       flames.forEach((f, k) => {
         f.visible = rest > 0.02;
-        f.position.copy(cc).addScaledVector(right, (k - 1) * w * 0.33).addScaledVector(n, 0.08);
-        f.position.y = by + 0.12;
+        sim.at(0.5 + (k - 1) * 0.33, Math.min(1, c.k + 0.02), f.position).addScaledVector(n, 0.08);
+        f.position.y += 0.12;
         f.material.map = kit.frame(t * 10 + k * 2);
       });
       lamp.intensity = rest > 0.02 ? 30 : 0;

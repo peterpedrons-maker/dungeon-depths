@@ -36,6 +36,8 @@ interface Dim {
 
 // tamanhos bem diferentes: pequena e abafada, um salão comprido, média, baixa e apertada
 const DIMS: Record<VestVariant, Dim> = {
+  // (o "Sala N · " destes nomes não vale: world.ts numera toda sala pela ordem do jogo e a tela mostra esse número. As variantes 3 e 4 estão
+  // fora do jogo (reserva); se a 4 voltar, o nome «A Lacuna» bate com a chave da s12 do cap. 2 (roomnames.ts) e precisa de outro. Narrador, 02/12)
   1: { hx: 3.4, z0: -9, h: 3.2, theme: 'ruin', name: 'Sala 1 · O Poço', subtitle: Tr('Uma porta. Um braseiro frio.', 'A door. A cold brazier.', 'Una puerta. Un brasero frío.'), fog: { color: '#090a11', near: 3, far: 15 }, ambient: { color: 0x6a72a4, intensity: 1.45 } },
   2: { hx: 4.7, z0: -15, h: 3.9, theme: 'ruin', name: 'Sala 2 · O Vestíbulo', subtitle: Tr('A escrita mudou.', 'The writing changed.', 'La escritura cambió.'), fog: { color: '#07070c', near: 4, far: 22 }, ambient: { color: 0x524e78, intensity: 0.5 } },
   3: { hx: 3.7, z0: -11.5, h: 3.4, theme: 'ruin', name: 'Sala 3 · Os Quatro', subtitle: Tr('Quatro braseiros. Outro número.', 'Four braziers. Another number.', 'Cuatro braseros. Otro número.'), fog: { color: '#0a0a11', near: 3.5, far: 17 }, ambient: { color: 0x706ea8, intensity: 1.6 } },
@@ -357,6 +359,7 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
       m.position.set(SHAFT.x + dx, sz * 0.7, SHAFT.z + dz);
       m.rotation.set(rot, rot * 1.7, 0);
       kit.group.add(m);
+      kit.solid(m, { pad: -0.04 }); // (o entulho segura o jogador e o dado, DESIGN.md §124)
     }
     kit.zone('rubble', (x, z) => (x - SHAFT.x) ** 2 + (z - SHAFT.z) ** 2 < 1.8 ** 2); // os passos no entulho (som, §60)
     dieLie = new THREE.Vector3(SHAFT.x - 0.15, 0.0, SHAFT.z + 1.05); // no chão, à beira da mancha de luz

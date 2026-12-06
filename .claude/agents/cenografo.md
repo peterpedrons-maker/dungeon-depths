@@ -126,3 +126,8 @@ depois da nota, e o dado só reage a ela com curiosidade até lá. O visual de c
 - **Testes**: o que rodou (tsc, build, verificadores, Playwright PC e celular, puzzle resolvido) e o resultado; caminhos das capturas.
 - **Riscos e propostas**: o que você não fez porque mexeria no puzzle, o que precisa de decisão do Pedro, e ideias para depois.
 - Seja honesto: o que não foi testado, diga que não foi.
+
+## Regra acima das outras: o MAPA vem antes de qualquer sala
+Em todo capítulo novo, antes de projetar ou gerar qualquer sala, vem a PLANTA do capítulo (`tools/planta/`), encaixada nas anteriores, com os
+furos redondos de luz desenhando a face do capítulo no mapa do caderno (prova numérica; `DESIGN.md` §73 e §125) e aprovada pelo Pedro. O mapa faz
+parte da lore: se uma sala não cabe na planta, a sala muda, não o mapa. (`CLAUDE.md`, «REGRA ACIMA DAS OUTRAS».)

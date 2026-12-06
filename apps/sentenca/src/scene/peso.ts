@@ -123,15 +123,23 @@ export function perMeter<M extends THREE.MeshLambertMaterial | THREE.MeshPhongMa
 
 // ── O LOTE: as peças paradas juntam-se numa malha por material (menos desenhos por quadro; o celular agradece) ──────────────────────────
 // `add` aceita malhas já no lugar (stoneBox, kit.box...); `flush` assa tudo, põe na sala e marca como superfície (o giz risca nelas).
+// a geometria no formato do lote: sem índice e só com posição, normal e uv (as que não têm uv ou normal ganham uma; sem isso o
+// mergeGeometries recusa o material inteiro e as peças dele somem)
+function lean(g: THREE.BufferGeometry) {
+  if (g.index) g = g.toNonIndexed();
+  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+  return g;
+}
+
 export class Batch {
   private byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
   add(m: THREE.Mesh) {
     m.updateMatrix();
-    let g = m.geometry.clone().applyMatrix4(m.matrix);
-    if (g.index) g = g.toNonIndexed();
-    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+    const g = m.geometry.clone().applyMatrix4(m.matrix);
     const list = this.byMat.get(m.material as THREE.Material) ?? [];
-    list.push(g);
+    list.push(lean(g));
     this.byMat.set(m.material as THREE.Material, list);
     m.geometry.dispose();
     return m;
@@ -142,11 +150,9 @@ export class Batch {
     g.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      let geo = m.geometry.clone().applyMatrix4(m.matrixWorld);
-      if (geo.index) geo = geo.toNonIndexed();
-      for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
+      const geo = m.geometry.clone().applyMatrix4(m.matrixWorld);
       const list = this.byMat.get(m.material as THREE.Material) ?? [];
-      list.push(geo);
+      list.push(lean(geo));
       this.byMat.set(m.material as THREE.Material, list);
     });
   }
@@ -206,7 +212,7 @@ const placed = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: numb
 
 // a rachadura (decalque): uma linha torta que desce, com galhos curtos; funda (quase preta) com a borda de baixo clara
 let crackT: THREE.CanvasTexture | null = null;
-function crackTexture() {
+export function crackTexture() {
   if (crackT) return crackT;
   const r = rng(733);
   crackT = canvasTex(16, 48, (g) => {

@@ -5,7 +5,7 @@
 import { sketchCanvas, type SketchKind } from './sketch';
 import * as THREE from 'three';
 import { chalkTexture } from './chalkdraw';
-import { drawGlyph } from '../book/font';
+import { drawGlyph, drawGlyphPart, glyphSamples } from '../book/font';
 import type { GlyphDef } from '../story/lexicon';
 
 function rng(seed: number) {
@@ -625,6 +625,45 @@ export function dieGlowCanvas(n: number, accent: string, locked = false, gems = 
   ctx.fillRect(0, 0, 64, 64);
   if (gems) drawFaceMark(ctx, n, accent, locked, true);
   return c;
+}
+
+// ── a TROCA DE FACE (DESIGN.md §147): variantes do brilho (emissiveMap) da face escolhida, feitas uma vez por glifo e trocadas durante o
+// efeito (nada de redesenhar textura no quadro). 'fire' k/(n-1): o FOGO corre pelo sulco do glifo na ordem da escrita (as cores da luz dos
+// glifos da parede), com a parte ainda apagada em brasa escura e duas ou três fagulhas na frente do fogo; 'dull': o glifo em ouro pesado e
+// fosco (o Peso). Os pontinhos do número continuam como no brilho normal (drawFaceMark).
+export function dieFlashTextures(n: number, accent: string, g: GlyphDef, mode: 'fire' | 'dull', frames = 1): THREE.CanvasTexture[] {
+  const out: THREE.CanvasTexture[] = [];
+  const pts = mode === 'fire' ? glyphSamples(g, 32, 32, 44, 4) : [];
+  const col = hex(accent);
+  for (let k = 0; k < frames; k++) {
+    const { c, ctx } = canvas(64);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 64, 64);
+    if (mode === 'dull') {
+      drawGlyphPart(ctx, g, 32, 32, 44, '#5a3e14', 1, 1);
+      drawGlyph(ctx, g, 32, 32, 44, '#d8a850');
+    } else {
+      const f = frames > 1 ? k / (frames - 1) : 1;
+      drawGlyph(ctx, g, 32, 32, 44, '#3a160a'); // a brasa: o sulco ainda apagado
+      drawGlyphPart(ctx, g, 32, 32, 44, '#a83c12', f, 2);
+      drawGlyphPart(ctx, g, 32, 32, 44, '#ff9a3d', f, 1);
+      drawGlyphPart(ctx, g, 32, 32, 44, '#fff2c8', f, 0);
+      // a frente do fogo (o ponto mais claro) e as fagulhas logo atrás dela, subindo um pouco
+      if (f > 0 && f < 1 && pts.length) {
+        let head = pts[0];
+        for (const p of pts) if (p.u <= f) head = p;
+        px(ctx, Math.round(head.x) - 1, Math.round(head.y) - 1, '#ffffff', 3, 3);
+        for (let j = 0; j < 3; j++) {
+          const q = pts[Math.max(0, pts.indexOf(head) - 1 - j * 2)];
+          px(ctx, Math.round(q.x + ((j * 5 + k * 3) % 5) - 2), Math.round(q.y - 3 - ((k + j * 2) % 4)), j === 0 ? '#ffd36b' : '#ff8a3d');
+        }
+      }
+    }
+    const x0 = 32 - ((n - 1) * 4) / 2;
+    for (let i = 0; i < n; i++) px(ctx, Math.round(x0 + i * 4), 52, shade(col, 1.3), 2, 2);
+    out.push(toTexture(c, undefined, false));
+  }
+  return out;
 }
 
 // ── mistura pontilhada (padrão de Bayer, no clima do dithering do jogo) entre duas versões de uma face do dado ──

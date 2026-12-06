@@ -3,9 +3,9 @@
 // com o Fogo e só então pesar a placa com o Peso — antes que a primeira morra.
 
 import * as THREE from 'three';
-import { floorTexture, mosaicTexture, plateTexture } from '../textures';
-import { buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../kit';
-import type { Box, Ctx, Room } from '../types';
+import { floorTexture, mosaicTexture, plateTexture } from '../../textures';
+import { buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../../kit';
+import type { Box, Ctx, Room } from '../../types';
 
 const R = 6.5; // raio do salão
 const H = 4.2;

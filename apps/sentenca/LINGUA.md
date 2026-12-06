@@ -7,10 +7,19 @@ Fonte única: **`tools/lexicon.mjs`** (vocabulário + desenho de cada símbolo).
 ## Decisão: escrita por palavra, não por letras
 - Cada símbolo é **uma palavra** (logográfico), com composição: palavras novas nascem de combinar outras.
 - A língua é **independente de idioma**: não é uma cifra de português nem de inglês. O jogo todo (cenário, NPCs,
-  entalhes) é igual em qualquer idioma; só o diário, os pensamentos do jogador e a interface são traduzidos
-  (PT e EN; as chaves `pt`/`en` já estão no vocabulário).
+  entalhes) é igual em qualquer idioma; só o caderno, os pensamentos do jogador e a interface são traduzidos, em
+  **português, inglês e espanhol** (`DESIGN.md` §98; o vocabulário guarda `pt` e `en` de cada palavra, só para os autores).
 - Por que não letras: viraria decifrar um código (e o jogador já saberia as palavras), amarraria o jogo a um idioma,
   e escrever "acender" letra por letra no giz, principalmente no celular, seria cansativo.
+
+## O som da língua (decidido pelo Pedro, 02/12)
+- Os Contáveis **falavam com pontos**: o sentido está no ponto escrito, talhado, aceso ou mostrado pelo dado, nunca no som. Não há palavras
+  faladas, nem pronúncia, nem fala com palavras em nenhuma cena.
+- Escrever faz barulho, e **esse barulho é a "voz" deles**: o raspar do giz na parede, a pedra sendo talhada, o estalo da marca que acende.
+  Quando alguém "fala" na língua, o que se ouve é o som da escrita. Quem lê em voz alta só murmura junto do traço, um som sem palavras.
+- Por isso: a "voz comprida" que o jogador lembra é o Escrivão escrevendo e lendo a sentença (o raspar e o murmúrio); a voz do Juiz é a marca que
+  acende; os ecos mudos só repetem o gesto; e o poço de eco do cap. 3 devolve o som da escrita, não uma palavra. **Para o `sonoplasta`:** a fala
+  do Escrivão e dos Contáveis soa como giz e pedra, nunca como voz cantada ou palavras.
 
 ## O alfabeto
 - Todo símbolo cabe numa grade **3×3** (no máximo 9 pontos), assimétrico, com um lado "de baixo" claro.
@@ -46,6 +55,14 @@ Fonte única: **`tools/lexicon.mjs`** (vocabulário + desenho de cada símbolo).
 Ordem: **verbo, número, coisa, marca.** SE (frase) ENTÃO (frase). IGUAL liga uma coisa a um número ou a outra coisa.
 EM VEZ DE + duas coisas. Marca MEMÓRIA para o passado, PERGUNTA para perguntas, BOATO para o que foi dito
 e não lançado.
+**O número antes da coisa é quantidade** (ACENDER TRÊS BRASEIRO, UM BOATO); **sozinho ou depois da coisa, é nome** (BRASEIRO UM; UM E
+GRANDE; UM DEPOIS QUATRO). Apresentado na Balança Acesa (cap. 2, s7), num par mínimo com a frase da porta; a s12 o firma (narrador, 30/11).
+O Móbile (s14) paga o lado da **quantidade**: na casa de «COLOCAR ▢ PEQUENO CONFIRMADO» o número vem antes da coisa, os pequenos do funil são
+lisos (nenhum tem nome) e a Casa põe tantos quantos o número diz; a demonstração ao pé da escada mostra UM e qualquer outro de graça. Sem
+pensamento nem legenda sobre isso: a pilha que cai é a explicação. A s15 junta os dois lados numa frase («DOIS IGUAL TRÊS PEQUENO»).
+**Uma qualidade no lugar do nome também nomeia** («PEGAR PEDRA PEQUENO»: a pequena; como GRANDE sozinho no cap. 1, «GRANDE DEPOIS TRÊS»), mas só
+quando há uma só: com duas, a Casa não sabe qual. Descrevendo, a qualidade vem antes da coisa («ACENDER DOIS PEQUENO BRASEIRO»). É a lição da
+Lacuna (cap. 2, s12; narrador, 30/11).
 
 ## Frases e pontuação (proposta; **[DECIDIR]**)
 - **Mesma ordem para todo tipo de frase.** O que muda o "tom" é a **marca final**, não a ordem das palavras. Assim o jogador
@@ -81,7 +98,13 @@ O vocabulário completo, com português, inglês e capítulo, está em `docs/lin
 - O jogador **não precisa aprender as 174**. Está marcado em cada palavra (`uso` no vocabulário).
 
 ## Como as pessoas falam (regras de fala; servem de dica)
-- **Inscrições e ordens do mundo:** o verbo vem primeiro ("ACENDER QUATRO BRASEIRO").
+- **Ordens** (o que manda fazer: portas, frases acendíveis, pedidos do dado): o **verbo vem primeiro** ("ACENDER QUATRO BRASEIRO",
+  «PEGAR PEDRA PEQUENO»).
+- **Afirmações** (o que diz que algo é ou foi: murais, tábuas, leis, as linhas da acusação): o **sujeito vem primeiro**, depois o verbo
+  («VOCÊ ACENDER CASA BOATO», «O ESCRIVÃO ESCREVER SENTENÇA CONFIRMADO», «CRIME IGUAL MENTIR CONFIRMADO», «PLACA ABRIR PORTA
+  CONFIRMADO»: a placa abre a porta). Uma frase do mundo que começa por um verbo é sempre uma ordem; por isso «LANÇAR CASA», no fim, é uma
+  ordem à Casa (`HISTORIA.md` G4).
+  (Narrador, 02/12: é o que o jogo já fazia; nenhuma frase mudou.)
 - **Fala de gente (NPCs):** o sujeito vem primeiro. Quem fala de si **sempre começa com EU**; falando com o jogador,
   começa com VOCÊ; pergunta termina com a marca PERGUNTA.
 - Cada NPC tem uma **abertura fixa** (um "tique"), que o jogador aprende a reconhecer.
@@ -94,13 +117,16 @@ Elas vão para o caderno como "avistadas" e só se leem bem mais tarde: «VOCÊ 
 VIDA); a abertura inteira, relida no fim (no final "Repetir", ela se lê na tela). As regras de "uma palavra desconhecida por frase" valem para as
 frases que o jogo **espera** que o jogador leia (puzzles, portas, pistas), não para essas.
 
-## Palavras que a história adianta (decidido em 29/11; pendência no léxico)
-- **PENA** se ensina no **capítulo 2** (mural com a Balança grande; linha 2 da acusação, «PENA IGUAL CRIME BOATO»; é o título a giz da Balança no
-  cap. 1, avistado). No `tools/lexicon.mjs` ela ainda está no capítulo 7: mudar para 2.
-- **VIDA** se ensina no **caminho principal do capítulo 6** (no léxico já está no 6); com ela, «VOCÊ VIVER ?» do poço se lê.
-- A conferir com `tools/verify_vocabulario.mjs` quando as salas existirem: CRIME (7 no léxico, mas lido no cap. 1 e na linha 2), JULGAR (7; título
-  do Tribunal), CASA e SALA (5; CASA está no caminho do cap. 1) e LANÇAR (2; aprendido nos segredos dos caps. 3 e 4). Nenhuma palavra nova é
-  necessária para a história (`HISTORIA.md`, "Para quando formos ao código").
+## Palavras que a história adianta (decidido em 29/11; **feito** no léxico)
+O capítulo de cada palavra no `tools/lexicon.mjs` é o do **achado** que a ensina (`HISTORIA.md` K2). Feito:
+- **PENA** e **CRIME** no capítulo 2 (o mural da PENA no Mirante, s11; a tábua mais velha do Arquivo Alto, s10); **JULGAR** no 2 (o relevo da Lousa
+  de Giz, s13). Conferidos por `tools/verify_c2_vocabulario.mjs`.
+- **CASA** e **SALA** no capítulo 1 (os relevos da Escadaria, antes da linha 1 no Tribunal).
+- **LANÇAR** no capítulo 3 (a primeira das três demonstrações nos segredos, `HISTORIA.md` G4).
+- **VIDA** fica no 6 (o achado do caminho principal do cap. 6); com ela, «VOCÊ VIVER ?» do poço se lê.
+- (02/12) As palavras que o capítulo 1 já ensina por canal forte passaram para o 1: QUATRO, CINCO, TODOS, MAIS, MENOS, IGUAL, DIZER, ESCREVER,
+  DADO, GIZ, MESA, CHAVE, SINO, OS CONTÁVEIS, VERDADE, ORDEM, TEMPO, ANTES e DEPOIS (VER fica no 3: no cap. 1 só aparece em fala).
+Nenhuma palavra nova foi necessária para a história. Do capítulo 3 em diante, os capítulos do léxico são provisórios.
 
 ## Próximos passos da língua
 1. Revisar os símbolos (alguns são parecidos entre si e precisam ser testados com jogadores).

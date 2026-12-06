@@ -217,6 +217,7 @@ function panoExtra(api: FireExtraApi): FireExtra {
   api.boxes.push(...demoB.boxes);
   const carved = kit.inscribe({ words: ['brasa'], x: X0 + 0.025, y: 2.05, z: DZ, nx: 1, nz: 0, size: 0.46, age: 0.2, seed: 141, hidden: true });
   const rag = makeCloth(kit, ctx, { x: X0 + 0.03, y: 2.05, z: DZ, nx: 1, nz: 0, words: ['fogo'], size: 0.46, color: '#8a5a2a', key: 'trapo', secs: 2.4 });
+  rag.sim.heat = 1; // (§151) o braseiro aceso embaixo: o ar quente sobe e o trapo tremula mais que os outros panos
   const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false, color: 0xffd080 }));
   spark.scale.set(0.16, 0.16, 1);
   spark.visible = false;

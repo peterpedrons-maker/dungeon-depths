@@ -77,6 +77,7 @@ export type SfxName =
   | 'liftStop'
   | 'scaleSettle'
   | 'heavyDrag'
+  | 'houseSettle'
   // AS PASSAGENS QUE ESPERAM (DESIGN.md §161): o sinal de "LI", a Casa leu o glifo a giz na lacuna e ele não abre. Um dente de pedra dentro da
   // parede que sobe e cai sem engatar ("tc-toc", ~0,3 s): neutro, nem o erro, nem a lingueta do passo certo, nem a placa, nem o segredo
   | 'read';
@@ -107,7 +108,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 12;
+const AUDIO_VERSION = 13;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -120,6 +121,8 @@ const SFX_FILES = [
   // o capítulo 2 (docs/cap2/som.md): o quarto úmido, o passo em pedra molhada e os efeitos do Peso
   'c2_air', 'c2_trickle', 'drip2', 'c2_chain_far', 'c2_iron', 'step_wet_l', 'step_wet_r',
   'plate_down', 'plate_up', 'weight_down', 'weight_up', 'chain_run', 'lift_run', 'lift_start', 'lift_stop', 'scale_settle', 'heavy_drag',
+  // a assinatura de cada face na troca (DESIGN.md §147)
+  'face_fire', 'face_weight', 'face_echo',
   // as passagens que esperam: o sinal de "li"
   'read',
 ];
@@ -348,6 +351,7 @@ export class Sfx {
   private lastBounce = 0;
   // o resolvido e a porta (o violoncelo da porta dá lugar ao do resolvido)
   private flipN = 0; // (a próxima tomada da virada de página)
+  private faceV: { s: AudioBufferSourceNode; g: GainNode }[] = []; // o que a última troca de face ainda está tocando (uma troca nova corta)
   // a Ponte de Frases: várias lajes de uma vez não viram um estrondo (um arrasto só; as travas em cascata curta)
   private bridgeRiseAt = -9;
   private readAt = -9; // (o último sinal de "li" das passagens)
@@ -755,10 +759,10 @@ export class Sfx {
   // ── tocar gravações ─────────────────────────────────────────────────────
   // `verb` vai para a reverberação do MUNDO (curta ou longa conforme a sala; `far` = sempre a longa, para o que soa lá longe, como o poço
   // da abertura); `lp` = abafar (Hz); `off`/`dur` = tocar só um trecho
-  private sample(name: string, vol = 1, rate = 1, delay = 0, verb = 0, pan = 0, lp = 0, off = 0, dur = 0, far = false) {
+  private sample(name: string, vol = 1, rate = 1, delay = 0, verb = 0, pan = 0, lp = 0, off = 0, dur = 0, far = false): { s: AudioBufferSourceNode; g: GainNode } | null {
     const ac = this.ac;
     const b = this.buf.get(name);
-    if (!ac || !b) return;
+    if (!ac || !b) return null;
     this.dbg(name);
     const s = ac.createBufferSource();
     s.buffer = b;
@@ -796,6 +800,7 @@ export class Sfx {
     }
     if (dur > 0) s.start(t, off, dur * rate + 0.02);
     else s.start(t);
+    return { s, g };
   }
 
   // uma nota de instrumento real: usa a gravação mais próxima e ajusta a altura (rate). `lane` = a faixa da música (jogo ou tela inicial);
@@ -860,6 +865,45 @@ export class Sfx {
   private fxNote(inst: string, midi: number, vol: number, delay = 0, verb = 0.5, echo = 0) {
     if (!this.ac) return null;
     return this.note(inst, midi, this.ac.currentTime + delay, vol, { fadeIn: 0.005, fadeOut: 0.5, verb, echo, toMusic: false });
+  }
+
+  // ── a TROCA DE FACE (DESIGN.md §147): a assinatura da face, junto com o glifo que acende no dado da mão (faceflash.ts). Curta (< 0,8 s),
+  // baixa e com um pouco de variação de altura e força a cada vez (ouvida muitas vezes num puzzle, não pode cansar nem soar mecânica):
+  //  · Fogo: o sopro da chama pegando e três estalos enquanto o fogo corre pelo sulco do glifo (já no arquivo, nos tempos do efeito);
+  //  · Peso: o baque surdo do peso assentando, no instante do baque do brilho (0,12 s) e do dado afundando na mão;
+  //  · Eco: um toque seco e macio, e o mesmo toque 0,40 s depois, mais fraco, abafado e com mais sala (o segundo brilho do glifo);
+  //  · 'base' (as outras faces e a palavra ainda não vista): nada além do dado girando na mão.
+  // Chamado pelo dado (diehud.ts, flashFace) só quando o efeito acende de fato (o dado na mão, no jogo); a selada fica com o som dela.
+  faceMark(kind: 'fire' | 'weight' | 'echo' | 'base') {
+    if (!this.ac || this.mode === 2) return;
+    const f = rand(0.85, 1);
+    if (kind === 'fire') this.faceKeep(this.sample('face_fire', 0.36 * f, rand(0.95, 1.05), 0, 0.2));
+    else if (kind === 'weight') this.faceKeep(this.sample('face_weight', 0.42 * f, rand(0.94, 1.03), 0.1, 0.25));
+    else if (kind === 'echo') {
+      const r = rand(0.96, 1.04);
+      this.faceKeep(this.sample('face_echo', 0.3 * f, r, 0, 0.3));
+      this.faceKeep(this.sample('face_echo', 0.12 * f, r * 0.98, 0.4, 0.9, 0, 1500));
+    }
+  }
+  private faceKeep(v: { s: AudioBufferSourceNode; g: GainNode } | null) {
+    if (v) this.faceV.push(v);
+  }
+  // corta (em 40 ms, sem estalo) o que a troca anterior ainda toca, inclusive o eco que ainda não começou
+  private faceCut() {
+    const ac = this.ac;
+    if (!ac || this.faceV.length === 0) return;
+    const now = ac.currentTime;
+    for (const { s, g } of this.faceV) {
+      try {
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(g.gain.value, now);
+        g.gain.linearRampToValueAtTime(0, now + 0.04);
+        s.stop(now + 0.05);
+      } catch {
+        /* (já tinha acabado) */
+      }
+    }
+    this.faceV.length = 0;
   }
 
   // a música abre espaço: cai até `depth` (0..1) depressa, fica `hold` s e volta em ~`release` s
@@ -957,7 +1001,7 @@ export class Sfx {
     if (!this.ac || this.mode === 2) return;
     this.played++;
     const now = this.ac.currentTime;
-    if (name === 'door' || name === 'doorClose' || name === 'rise' || name === 'error' || name === 'dark' || name === 'gem' || name === 'gemBreak' || name === 'piece' || name === 'bridgeHold' || name === 'bridgeBreak' || name === 'weightDown' || name === 'weightUp' || name === 'liftStart' || name === 'liftStop' || name === 'heavyDrag') this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+    if (name === 'door' || name === 'doorClose' || name === 'rise' || name === 'error' || name === 'dark' || name === 'gem' || name === 'gemBreak' || name === 'piece' || name === 'bridgeHold' || name === 'bridgeBreak' || name === 'weightDown' || name === 'weightUp' || name === 'liftStart' || name === 'liftStop' || name === 'heavyDrag' || name === 'houseSettle') this.duckUntil = Math.max(this.duckUntil, now + 1.6);
     switch (name) {
       case 'throw':
         this.sample(pick(['throw1', 'throw2']), 0.9 * Math.min(1, 0.4 + v), rand(0.93, 1.07));
@@ -977,14 +1021,18 @@ export class Sfx {
         break;
       // trocar a face: o próprio dado girando na mão e assentando (um toque um pouco mais agudo a cada face). Era o glockenspiel: o Pedro não
       // quer som "mágico" no que é de clicar (DESIGN.md §86)
+      // (a assinatura da face, fogo, peso ou eco, vem logo depois, de faceMark(), no mesmo instante do brilho do glifo; uma troca nova corta
+      // o que a anterior ainda tocava, para trocas rápidas não empilharem)
       case 'face':
         {
+          this.faceCut();
           const k = Math.max(0, Math.min(5, Math.round(v) - 1));
-          this.sample('put2', 0.34, 0.9 + k * 0.05, 0, 0.12, 0, 3800);
-          this.sample('bounce1', 0.07, 1.3, 0.03, 0.1, 0, 3000);
+          this.faceKeep(this.sample('put2', 0.3, (0.9 + k * 0.05) * rand(0.98, 1.02), 0, 0.12, 0, 3800));
+          this.faceKeep(this.sample('bounce1', 0.06, rand(1.25, 1.35), 0.03, 0.1, 0, 3000));
         }
         break;
       case 'locked':
+        this.faceCut();
         this.sample('locked', 0.7, rand(0.75, 0.85));
         break;
       // INTERFACE (DESIGN.md §86, pedido do Pedro): som de COISA, não de "mágica". Era uma nota de celesta em todo clique. Os menus são de pedra
@@ -1184,6 +1232,15 @@ export class Sfx {
       // a pedra pesada arrastando, inteira (2,6 s); um trecho mais curto: `drag(s)`
       case 'heavyDrag':
         this.sample('heavy_drag', 0.95 * v, 1, 0, 0.4);
+        break;
+      // A CASA SE ACOMODA, lá em cima (o corredor de carga, DESIGN.md §126.1): ninguém arrasta nada; é a pedra da Casa assentando, como no fim
+      // do capítulo, só que menor e abafada pelo chão do Vestíbulo. Um estrondo grave e surdo, a pedra rangendo devagar, o pedrisco caindo
+      case 'houseSettle':
+        this.duckMusic(0.55, 2.4, 1.8);
+        this.sample('boom', 0.7 * v, 0.62, 0, 0.75, 0, 220, 0, 0, true);
+        this.sample('settle', 0.5 * v, 0.6, 0.25, 0.7, 0, 1400);
+        this.sample('step_rubble_l', 0.2 * v, 1.15, 1.0, 0.5, -0.3, 3000);
+        this.sample('step_rubble_r', 0.16 * v, 1.35, 1.25, 0.5, 0.3, 3000);
         break;
       // porta de pedra: a laje sobe arrastando e trava lá em cima (com pó caindo); a Casa aceita (violoncelo grave). Logo depois do
       // "resolvido", quem fala pela Casa é ele: a porta fica só com a pedra

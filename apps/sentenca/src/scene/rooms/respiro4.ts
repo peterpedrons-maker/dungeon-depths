@@ -195,6 +195,9 @@ function windowAt(kit: Kit, view: string, x: number, y: number, z: number, nx: n
   }
   const bar = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.04, 0.04), iron);
   g.add(bar);
+  // (o batente sai 12 cm da parede: segura o jogador e o dado; a vista pintada fica atrás da grade, DESIGN.md §124)
+  g.updateMatrix();
+  kit.solid(new THREE.Box3().setFromPoints([new THREE.Vector3(-0.7, -0.61, -0.02), new THREE.Vector3(0.7, 0.6, 0.12)].map((p) => p.applyMatrix4(g.matrix))), { floor: y - 1.75 });
 }
 
 export function buildRespiro4(ctx: Ctx): Room {
@@ -233,6 +236,12 @@ export function buildRespiro4(ctx: Ctx): Room {
   boxes.push(...stairs(kit, { x0: X0, x1: -SX, zLow: ZB, zHigh: ZF, yLow: L1, yHigh: L2, n: 12 }));
   boxes.push(...stairs(kit, { x0: SX, x1: X1, zLow: ZF, zHigh: ZB, yLow: L2, yHigh: L3, n: 12 }));
   kit.add(wedge(SX, ZB, X1, ZF, (_x, z) => hC(z) - 0.32, kit.stone, kit.stone, (_x, z) => hC(z) - 0.62)); // a laje inclinada sob o lance C
+  for (let k = 0; k < 6; k++) {
+    // (a laje segura o dado também, em pedaços que acompanham a inclinação: §124)
+    const za = ZB + ((ZF - ZB) * k) / 6;
+    const zb = ZB + ((ZF - ZB) * (k + 1)) / 6;
+    boxes.push(mkBox(SX, Math.min(hC(za), hC(zb)) - 0.62, za, X1, Math.max(hC(za), hC(zb)) - 0.32, zb));
+  }
   // os patamares (lajes de pedra apoiadas em mísulas)
   for (const [y, z0, z1] of [
     [L1, Z0, ZB],
@@ -241,7 +250,11 @@ export function buildRespiro4(ctx: Ctx): Room {
   ] as [number, number, number][]) {
     kit.box(W, 0.3, z1 - z0, kit.slab, 0, y - 0.15, (z0 + z1) / 2);
     boxes.push(mkBox(X0, y - 0.3, z0, X1, y, z1));
-    for (const x of [-2.6, 0, 2.6]) kit.box(0.4, 0.4, 0.3, kit.stone, x, y - 0.5, z0 < Z0 + 0.1 ? Z0 + 0.15 : z1 - 0.15, false);
+    for (const x of [-2.6, 0, 2.6]) {
+      const mz = z0 < Z0 + 0.1 ? Z0 + 0.15 : z1 - 0.15;
+      kit.box(0.4, 0.4, 0.3, kit.stone, x, y - 0.5, mz, false);
+      boxes.push(mkBox(x - 0.2, y - 0.7, mz - 0.15, x + 0.2, y - 0.3, mz + 0.15)); // (a mísula, §124)
+    }
   }
   // MURETAS na borda de dentro dos lances e dos patamares do fundo (sem elas, um passo em falso e o jogador cai no fundo do poço)
   boxes.push(...slopedWall(kit, { x0: SX - 0.16, z0: ZB, x1: SX, z1: 0, top: (_x, z) => hA(z) + 0.9, segs: 6 }));
@@ -253,7 +266,10 @@ export function buildRespiro4(ctx: Ctx): Room {
     const gx = (X0 - SX) / 2;
     kit.box(-SX - X0, 0.3, gl, kit.slab, gx, L3 - 0.15, (ZB + GZ1) / 2);
     boxes.push(mkBox(X0, L3 - 0.3, ZB, -SX, L3, GZ1));
-    for (let z = ZB + 1.2; z < GZ1 - 0.4; z += 2.1) kit.box(0.5, 0.45, 0.3, kit.stone, X0 + 0.25, L3 - 0.52, z, false);
+    for (let z = ZB + 1.2; z < GZ1 - 0.4; z += 2.1) {
+      kit.box(0.5, 0.45, 0.3, kit.stone, X0 + 0.25, L3 - 0.52, z, false);
+      boxes.push(mkBox(X0, L3 - 0.75, z - 0.15, X0 + 0.5, L3 - 0.3, z + 0.15));
+    }
     kit.box(0.16, 0.9, gl, kit.stone, -SX - 0.08, L3 + 0.45, (ZB + GZ1) / 2);
     kit.box(0.22, 0.08, gl + 0.06, kit.slab, -SX - 0.08, L3 + 0.94, (ZB + GZ1) / 2, false);
     boxes.push(mkBox(-SX - 0.16, L3, ZB, -SX, L3 + 0.95, GZ1));
@@ -400,7 +416,12 @@ export function buildRespiro4(ctx: Ctx): Room {
       const left: Rect[] = GAL
         ? [[X0 - 2, Z0, X0, pa], [X0 - 2, pb, X0, DZ - DSPAN], [X0 - 2, pa, X0, pb, L3 - 0.3], [X0 - 2, DZ + DSPAN, X0, Z1 + 0.5], [X0 - 2, DZ - DSPAN, X0, DZ + DSPAN, L3 - 0.3]]
         : [[X0 - 2, Z0, X0, Z1 + 0.5]];
-      return [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true), ...left, ...p4.rects(), [X1, Z0, X1 + 2, Z1 + 0.5]];
+      // (a parede do fundo: não tinha nada, e do patamar do meio o jogador saía da sala por ela; com a porta no fundo, só abaixo do patamar alto,
+      // que a porta cuida do resto. DESIGN.md §124)
+      const back: Rect = GAL ? [X0 - 1, Z0 - 2, X1 + 1, Z0] : [X0 - 1, Z0 - 2, X1 + 1, Z0, L3 - 0.3];
+      // (e a parede da frente em cima da entrada: do patamar da frente, a 6 m, o jogador atravessava ela pelo vão do arco lá embaixo)
+      const front: Rect = [-1.3, Z1, 1.3, Z1 + 0.5, undefined, 2.5];
+      return [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true), ...left, ...p4.rects(), [X1, Z0, X1 + 2, Z1 + 0.5], back, front];
     },
     clampDie(p, vel, e, R) {
       if (p.y > H - R) {

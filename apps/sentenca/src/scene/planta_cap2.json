@@ -1,0 +1,275 @@
+{
+ "_": "gerado por tools/planta/planta_cap2.py (não edite à mão)",
+ "salas": [
+  {
+   "n": "O Poço de Carga",
+   "d": "W",
+   "x": 27.4,
+   "z": 99.7,
+   "andar": "T",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Placa",
+   "d": "N",
+   "x": 12.0,
+   "z": 72.0,
+   "andar": "S",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "Os Quatro Pratos",
+   "d": "N",
+   "x": 12.0,
+   "z": 33.5,
+   "andar": "S",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "O Contrapeso",
+   "d": "N",
+   "x": 14.0,
+   "z": -1.0,
+   "andar": "S",
+   "saida": [
+    "R",
+    -3.5
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Casa das Máquinas",
+   "d": "N",
+   "x": 40.5,
+   "z": -26.0,
+   "andar": "S",
+   "saida": [
+    "R",
+    -12.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Lousa de Pedra",
+   "d": "E",
+   "x": 64.0,
+   "z": -38.0,
+   "andar": "F",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "As Gangorras",
+   "d": "S",
+   "x": 94.0,
+   "z": -31.0,
+   "andar": "F",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Balança Acesa",
+   "d": "S",
+   "x": 88.0,
+   "z": -3.0,
+   "andar": "F",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "As Pontes Levadiças",
+   "d": "S",
+   "x": 88.0,
+   "z": 17.0,
+   "andar": "F",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Volta à Biblioteca",
+   "d": "S",
+   "x": 64.5,
+   "z": 49.5,
+   "andar": "S",
+   "saida": [
+    "R",
+    -8.6
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "O Arquivo Alto",
+   "d": "E",
+   "x": 64.0,
+   "z": 37.0,
+   "andar": "2",
+   "saida": [
+    "L",
+    -10.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "O Mirante dos Pesos",
+   "d": "N",
+   "x": 74.0,
+   "z": 6.0,
+   "andar": "2",
+   "saida": [
+    "L",
+    -3.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Lacuna",
+   "d": "N",
+   "x": 43.5,
+   "z": -6.0,
+   "andar": "2",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Lousa de Giz",
+   "d": "E",
+   "x": 58.0,
+   "z": -36.0,
+   "andar": "T",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "O Móbile",
+   "d": "S",
+   "x": 90.0,
+   "z": -31.0,
+   "andar": "T",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "A Balança que Fala",
+   "d": "S",
+   "x": 90.0,
+   "z": -8.0,
+   "andar": "S",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "O Fio Pesado",
+   "d": "W",
+   "x": 76.0,
+   "z": 8.0,
+   "andar": "S",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  },
+  {
+   "n": "O Ensaio",
+   "d": "N",
+   "x": 49.0,
+   "z": -1.0,
+   "andar": "S",
+   "saida": [
+    "R",
+    -11.0
+   ],
+   "entrada": [
+    "F",
+    0.0
+   ]
+  }
+ ]
+}

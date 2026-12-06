@@ -588,7 +588,25 @@ if want('heavy_drag'):
     wr(fade(cut(mix((nrm(g1), 0, 0), (nrm(g2), 1.1, -3), (nrm(mv), 0.3, -7), (nrm(scr), 0.2, -11), (nrm(peb), 1.3, -20)), 2.6, 0.5), 0.08, 0),
        'heavy_drag', peak=-3)
 
-# ══ 6ª leva: AS PASSAGENS QUE ESPERAM (DESIGN.md §161) ════════════════════════════════════════════════════════════════════
+# ── a TROCA DE FACE do dado (DESIGN.md §147): a assinatura de cada face, curta e baixa (o motor toca por cima do "dado girando na mão") ──
+# Fogo: o sopro curto da chama pegando (um bastão de fogo, LEGIT Audio) com três estalos de lareira (fire-1.wav) nos instantes em que o fogo
+# corre pelo sulco do glifo (~0,10, 0,22 e 0,34 s; faceflash.ts, fireFrame); ~0,65 s
+if want('face_fire'):
+    puff = fade(trim(rd(fst(7), 0, 0.7, 'highpass=f=160,lowpass=f=6000')), 0.015, 0.3)
+    snap = lambda t0: fade(rd(p('fire-1.wav'), t0 - 0.006, 0.07, 'highpass=f=1400,lowpass=f=9000'), 0.002, 0.04)
+    wr(fade(mix((nrm(puff), 0, 0), (nrm(snap(0.509)), 0.10, -9), (nrm(snap(1.122)), 0.22, -12), (nrm(snap(0.798)), 0.34, -14)), 0, 0.12),
+       'face_fire', peak=-3)
+# Peso: o baque surdo de um peso assentando (o pedregulho caindo, só o grave) com o corpo fosco de um metal grave batido (o "ouro fosco"),
+# começando no ataque: o motor o toca no instante do baque visual (0,12 s); ~0,5 s
+if want('face_weight'):
+    thud = fade(trim(rd(p('boulder_drop.ogg'), af='lowpass=f=520,highpass=f=35')), 0, 0.2)[:int(0.42 * SR)]
+    body = fade(trim(rd(f'{C1}/metal_10.ogg', af=rate(0.72, 'lowpass=f=1500,highpass=f=90'))), 0, 0.25)[:int(0.5 * SR)]
+    wr(fade(mix((nrm(thud), 0, 0), (nrm(body), 0.004, -11)), 0.002, 0.2), 'face_weight', peak=-3)
+# Eco: um toque seco e macio de madeira dura (o motor o repete 0,40 s depois, mais fraco, abafado e com mais sala: o eco); ~0,3 s
+if want('face_echo'):
+    wr(fade(trim(rd(f'{C1}/hit_04.ogg', af='lowpass=f=3200,highpass=f=120')), 0.002, 0.15)[:int(0.3 * SR)], 'face_echo', peak=-3)
+
+# ══ 7ª leva: AS PASSAGENS QUE ESPERAM (DESIGN.md §161) ════════════════════════════════════════════════════════════════════
 # O sinal de "LI" (`readSign` em passagem.ts): a Casa leu o glifo a giz na lacuna e ele não abre. Nem o erro (que castiga), nem a lingueta do
 # passo certo, nem a placa, nem a laje do segredo: um dente de pedra DENTRO da parede que sobe ao tocar o que foi escrito e cai de volta sem
 # engatar ("tc-toc", ~0,3 s). Neutro, baixo, seco e sem altura definida, para tocar várias vezes seguidas sem cansar. Só dos pacotes que o

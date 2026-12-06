@@ -15,10 +15,11 @@ export const fxDim = { value: 1 };
 export const fxEye = new THREE.Vector3();
 
 // a névoa da sala apaga os efeitos de longe (são somados: sem isto um feixe a 30 m brilharia através da névoa)
-const FOG_PARS = 'uniform float fogNear; uniform float fogFar;';
-const fogFade = (depth: string) => `(1.0 - smoothstep(fogNear, fogFar, ${depth}))`;
-const withFog = (u: Record<string, THREE.IUniform>) => THREE.UniformsUtils.merge([THREE.UniformsLib.fog, u]);
-const share = (m: THREE.ShaderMaterial) => {
+// (exportados para a neblina que desce do Claustro, neblina.ts: o mesmo relógio, a mesma névoa e o mesmo pontilhado)
+export const FOG_PARS = 'uniform float fogNear; uniform float fogFar;';
+export const fogFade = (depth: string) => `(1.0 - smoothstep(fogNear, fogFar, ${depth}))`;
+export const withFog = (u: Record<string, THREE.IUniform>) => THREE.UniformsUtils.merge([THREE.UniformsLib.fog, u]);
+export const share = (m: THREE.ShaderMaterial) => {
   m.uniforms.uT = fxClock; // (o `merge` copia os valores: o relógio tem de ser o MESMO objeto em todos)
   if (m.uniforms.uH) m.uniforms.uH = fxView;
   if (m.uniforms.uDim) m.uniforms.uDim = fxDim;
@@ -175,7 +176,7 @@ export function sunBeam(
 // Tufos escuros pontilhados que nascem na chama, sobem afastando-se um pouco da parede, alargam e somem (a fuligem da parede vem daí). Antes
 // só duas tochas do Vestíbulo e as da Galeria tinham, com cinco desenhos por tocha; aqui TODAS as tochas de uma sala saem num desenho só.
 // `at` = a chama; (nx, nz) = para onde a parede olha.
-const BAYER4 = 'float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); } float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }';
+export const BAYER4 = 'float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); } float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }';
 export function smokePoints(parent: THREE.Object3D, torches: { x: number; y: number; z: number; nx: number; nz: number }[], per = 5) {
   const n = torches.length * per;
   const base = new Float32Array(n * 3);

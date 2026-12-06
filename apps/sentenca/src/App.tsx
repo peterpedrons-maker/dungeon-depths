@@ -16,7 +16,7 @@ import { QuizPanel } from './ui/QuizPanel';
 import { quiz } from './story/quiz';
 import { WordGlyph } from './ui/Glyph';
 import { useUiScale } from './ui/scale';
-import { Credits, LanguagePick, PauseMenu, SaveIndicator, TitleScreen, type TitleApi } from './ui/Menus';
+import { Credits, DemoEnd, LanguagePick, PauseMenu, SaveIndicator, TitleScreen, useHudKey, type TitleApi } from './ui/Menus';
 import { Splash } from './ui/Splash';
 import { AutosaveNotice } from './ui/AutosaveNotice';
 import { LoadingScreen } from './ui/LoadingScreen';
@@ -160,7 +160,10 @@ export default function App() {
   const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
   const captionTimer = useRef(0);
   const completeRef = useRef(false);
-  const [cine, setCine] = useState(true); // cena em curso (a mira some). Começa escondida: a cena avisa no 1º quadro se o jogo já começou
+  // o HUD QUIETO (DESIGN.md §152): momento de roteiro (cena, conversa que segura, pergunta do dado, caderno na mão, a fala do Peso...). A mira, a
+  // anotação, a tira de leitura e os botões do dado somem; o motor some com o fantasma e o aviso de ação (`hudQuiet` em scene.ts, a condição
+  // única). Começa escondida: a cena avisa no 1º quadro se o jogo já começou
+  const [cine, setCine] = useState(true);
   const [introSkip, setIntroSkip] = useState(false); // a abertura está em curso e dá para pular (DESIGN.md §92)
   const [skipKind, setSkipKind] = useState<'intro' | 'passage'>('intro');
   const [chCard, setChCard] = useState<{ n: number; kind: 'close' | 'open' } | null>(null); // o cartão de capítulo (DESIGN.md §122)
@@ -189,7 +192,10 @@ export default function App() {
   const [toastQ, setToastQ] = useState<{ id: string; n: number }[]>([]); // avisos de "avistado" esperando o fim da conversa
   const toastTimer = useRef(0);
 
-  const sound = useCallback((name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write', v?: number) => sceneRef.current?.playUi(name, v), []);
+  // as teclas de pedra do HUD (o kit da interface, DESIGN.md §155): pintadas uma vez, no tamanho delas
+  const pauseKey = useHudKey('pausa');
+  const diaryKey = useHudKey('diario');
+  const sound = useCallback((name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write' | 'uiflip', v?: number) => sceneRef.current?.playUi(name, v), []);
   const hasBookRef = useRef(hasBook);
   hasBookRef.current = hasBook;
   const toggleDiary = useCallback(() => {
@@ -298,8 +304,13 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, []);
 
+  // (DESIGN.md §144) a placa de vídeo do aparelho não deixou criar o desenho (no celular, depois de ela cair, o navegador às vezes bloqueia o
+  // 3D da página até ser fechado): antes, a tela ficava parada sem explicação; agora diz o que fazer
+  const [gfxFail, setGfxFail] = useState(false);
   useEffect(() => {
-    const scene = createScene(canvasRef.current!, {
+    let made: ReturnType<typeof createScene>;
+    try {
+    made = createScene(canvasRef.current!, {
       // o analógico mexe direto no DOM (sem re-renderizar o React a cada toque)
       onStick: (st: StickState) => {
         setStickOn((on) => (on === st.active ? on : st.active));
@@ -347,6 +358,12 @@ export default function App() {
         }
       },
     });
+    } catch (e) {
+      console.error('[sentença] sem desenho 3D:', e);
+      setGfxFail(true);
+      return;
+    }
+    const scene = made;
     sceneRef.current = scene;
     return () => {
       scene.dispose();
@@ -405,12 +422,18 @@ export default function App() {
   return (
     <div className={`stage${uis.bookOut ? ' book-out' : ''}`}>
       <canvas ref={canvasRef} />
+      {gfxFail && (
+        <div className="gfx-fail" style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8vh 10vw', background: '#0b0912', color: '#d8c8a8', textAlign: 'center', fontSize: 'calc(16px * var(--ui, 1))', lineHeight: 1.5 }}>
+          {tx(T('A placa de vídeo do aparelho parou. Feche o jogo por completo e abra de novo; ele continua do último salvamento.', "The device's graphics stopped. Close the game completely and open it again; it picks up from the last save.", 'La gráfica del dispositivo se detuvo. Cierra el juego por completo y ábrelo de nuevo; sigue desde el último guardado.'))}
+        </div>
+      )}
       <div className="vignette" />
       <div className={`bars${uis.bars ? ' on' : ''}`} aria-hidden="true">
         <i />
         <i />
       </div>
-      {!inMenu && !cine && !uis.bars && !uis.bookCall &&
+      {/* (a mira some com o caderno na mão: ela ficava no meio do livro aberto, na dobra; DESIGN.md §150; e em todo momento de roteiro, `cine`, §152) */}
+      {!inMenu && !cine && !uis.bars && !uis.bookCall && !uis.bookOut &&
         (fireAim && !speaking ? (
           <div className="crosshair fire on" aria-hidden="true">
             <PixelIcon name="fogo" size={32} />
@@ -429,16 +452,16 @@ export default function App() {
           no momento em que o caderno é achado (a tela escurece e ele pulsa) */}
       {!inMenu && !complete && (
         <div className="hudbtns">
-          {hasBook && (coarse || uis.bookCall || !!dry.newPage) && !uis.bookOut && (
-            <button className={`diary-btn${uis.bookCall || (uis.guided && uis.guidedNote) || dry.newPage ? ' call' : ''}`} onClick={toggleDiary} aria-label={tx(A.notebook)} title={`${tx(A.notebook)} (J)`}>
+          {hasBook && (coarse || uis.bookCall || !!dry.newPage || !!dry.newFace) && !uis.bookOut && (
+            <button ref={diaryKey} className={`diary-btn${uis.bookCall || (uis.guided && uis.guidedNote) || dry.newPage || dry.newFace ? ' call' : ''}`} onClick={toggleDiary} aria-label={tx(A.notebook)} title={`${tx(A.notebook)} (J)`}>
               <PixelIcon name="diario" size={32} />
               {dry.unread > 0 && !uis.bookCall && <span className="badge">{dry.unread > 9 ? '9+' : dry.unread}</span>}
-              {/* (no PC, que não tem botão fixo: a folha nova faz o botão aparecer pulsando, com a tecla do caderno embaixo) */}
-              {dry.newPage && !uis.bookCall && <span className="keycap-hud hint-pc book-key">{keyName(cfg.keys.diario)}</span>}
+              {/* (no PC, que não tem botão fixo: a folha nova ou a face nova (§149) faz o botão aparecer pulsando, com a tecla do caderno embaixo) */}
+              {(dry.newPage || dry.newFace) && !uis.bookCall && <span className="keycap-hud hint-pc book-key">{keyName(cfg.keys.diario)}</span>}
             </button>
           )}
           {coarse && !uis.bookOut && (
-            <button onClick={openPause} aria-label={tx(A.pause)}>
+            <button ref={pauseKey} className="pause-btn" onClick={openPause} aria-label={tx(A.pause)}>
               <PixelIcon name="pausa" size={32} />
             </button>
           )}
@@ -639,12 +662,17 @@ export default function App() {
       {chCard && <ChapterCard n={chCard.n} kind={chCard.kind} onSound={sound} />}
       {complete && (
         <div className={chCard ? 'done over-card' : 'done'}>
-          <h1>{tx(A.demoEnd)}</h1>
-          <p>{complete.gem ? tx(A.gemFound) : tx(A.gemsLeft)}</p>
-          <div className="row-btns">
-            <button onClick={() => setCredits(true)}>{tx(A.credits)}</button>
-            <button onClick={() => sceneRef.current?.toTitle()}>{tx(A.toTitle)}</button>
-          </div>
+          {/* a tábua de pedra do kit (DESIGN.md §155) */}
+          <DemoEnd
+            title={tx(A.demoEnd)}
+            text={complete.gem ? tx(A.gemFound) : tx(A.gemsLeft)}
+            credits={tx(A.credits)}
+            toTitle={tx(A.toTitle)}
+            onCredits={() => setCredits(true)}
+            onTitle={() => sceneRef.current?.toTitle()}
+            active={!credits}
+            snd={sound}
+          />
         </div>
       )}
       {credits && <Credits onBack={() => setCredits(false)} snd={sound} />}

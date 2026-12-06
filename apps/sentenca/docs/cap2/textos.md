@@ -1,7 +1,11 @@
 # Capítulo 2 · Peso · «PENA IGUAL CRIME BOATO» · os textos (FASE 1, proposta do `narrador` para o Pedro aprovar)
 
-> Tudo o que o jogador lê no capítulo 2, nos três idiomas. **Nada daqui está no código** e nada mudou em `HISTORIA.md`, `DESIGN.md` ou nos
-> arquivos do jogo: o código vem quando as salas existirem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
+> Tudo o que o jogador lê no capítulo 2, nos três idiomas. **Atualização (02/12):** a proposta foi aprovada (§7) e quase tudo daqui já está no
+> código, sala por sala (s1 a s15, a cena do giz e a passagem 1→2); onde o jogo e este arquivo diferirem, vale o jogo e a seção da sala no
+> `DESIGN.md`. Os textos da s15 (a legenda «Iguais por fora.» e o inglês «The Scale that Speaks»), que esperavam a volta
+> das salas pausadas, entraram no jogo em 05/12. Os da s16 (a legenda «Fuligem até o teto.», o nome e o erro confirmados) e a folha p26, no
+> segredo da s16, também em 05/12. Os da s17 (o nome «O Ensaio» confirmado, a legenda «Ar frio, lá do fundo.», o título dos autos ANTES, a p27
+> conferida e a contagem do banco, dela) também em 05/12 (seção 3, «O Ensaio»). Texto original da proposta: o código vinha quando as salas existissem. As salas são as da ficha `HISTORIA.md` F2 (s1 a s18); os nomes e os títulos dos
 > autos ficam para a 2ª rodada, com o `enigmista` (`docs/cap2/puzzles.md`). Onde um texto depende de puzzle, arte ou motor, está marcado
 > **[enigmista]**, **[cenógrafo]** ou **[motor]**. Decisões que são do Pedro: **[DECIDIR]**, juntas no fim (seção 7).
 >
@@ -29,11 +33,11 @@ gemas) é o `enigmista` **[enigmista]**.
 | p20 | s4, respiro 1 | **caminho** | 0 | 8 / 9 / 8 |
 | p21 | s5 a s8 (Fogo + Peso), ao lado de um dado de pedra | segredo | 0 | 8 / 8 / 8 |
 | p22 | s9, térreo: a recompensa do Museu que pesa nomes | segredo | **1** | 10 / 11 / 9 |
-| p23 | s10, o Arquivo alto: na vaga vazia de uma estante | segredo | 0 | 8 / 11 / 9 |
+| p23 | s10, o Arquivo alto: na vaga vazia de uma estante (no jogo) | segredo | 0 | 9 / 11 / 8 |
 | p24 | s11, respiro 2, o mirante sobre o salão de pesos | **caminho** | 0 | 9 / 10 / 9 |
-| p25 | s12 a s14 (já com giz), um segredo de giz | segredo | 0 (desorienta) | 8 / 8 / 10 |
-| p26 | s15 ou s16 | segredo | **1** | 7 / 7 / 7 |
-| p27 | s17, perto do altar | segredo | 0 | 7 / 8 / 7 |
+| p25 | **s13**, A Lousa de Giz: um segredo de giz (decidido 30/11, abaixo) | segredo | 0 (desorienta) | 8 / 8 / 9 |
+| p26 | **s16**, O Fio Pesado: perto da entrada (no jogo, 05/12) | segredo | **1** | 7 / 7 / 7 |
+| p27 | **s17**, O Ensaio: no desvio antes da grade (no jogo, 05/12; conferida pelo narrador, fica) | segredo | 0 | 7 / 8 / 7 |
 
 ### No formato de `herpages.ts`
 
@@ -43,7 +47,7 @@ gemas) é o `enigmista` **[enigmista]**.
     where: 'cap. 2, s2 ou s3 (só Peso): um nicho (segredo a definir pelo enigmista)',
     // (vale só se, no cap. 2, o jogador em cima de uma placa não a afunda, como hoje no Tribunal: só o dado com o Peso. [enigmista])
     body: [
-      T('Pisei numa placa e nada. Pus o dado e ela desceu.', 'I stepped on a plate and nothing. I put the die on it and it sank.', 'Pisé una placa y nada. Puse el dado y bajó.'),
+      T('Pisei na pedra e nada. Pus o dado e ela desceu comigo.', 'I stepped on the stone and nothing. I put the die down and it sank with me.', 'Pisé la piedra y nada. Puse el dado y bajó conmigo.'), // (2ª rodada: no píer da s3, não numa placa; está em herpages.ts)
       T('Ele pesa mais do que eu. E sou eu que carrego.', "It weighs more than me. And I'm the one who carries it.", 'Pesa más que yo. Y soy yo la que lo carga.'),
     ],
   },
@@ -85,14 +89,12 @@ gemas) é o `enigmista` **[enigmista]**.
     id: 'p23',
     where: 'cap. 2, s10 (o Arquivo alto): na única vaga vazia de uma estante de tábuas [cenógrafo]',
     // (ela tinha parado de contar na p18; volta a contar, e sabe. "Duzentas e poucas": o Contador chega a 216 no cap. 3, e ninguém diz o que é.
-    // "Lugar vazio para mais uma": a próxima sentença, a dela ou a dele. Força 0: não aponta para ninguém)
+    // "Cabe mais uma": a próxima sentença, a dela ou a dele. Força 0: não aponta para ninguém)
+    // (NO JOGO, 30/11, em herpages.ts: "lá de cima" saiu, porque a folha está no próprio Arquivo; "Tem lugar vazio para mais uma" virou duas
+    // constatações, a 2ª mais fria; "Room for one more" no inglês. 9 / 11 / 8 linhas)
     body: [
-      T(
-        'Prometi parar de contar. Contei as tábuas lá de cima: duzentas e poucas.',
-        'I promised to stop counting. I counted the tablets up there: two hundred and some.',
-        'Prometí dejar de contar. Conté las tablas de arriba: doscientas y pico.',
-      ),
-      T('Tem lugar vazio para mais uma.', "There's an empty space for one more.", 'Hay un hueco para una más.'),
+      T('Prometi parar de contar. Contei as tábuas: duzentas e poucas.', 'I promised to stop counting. I counted the tablets: two hundred and something.', 'Prometí dejar de contar. Conté las tablas: doscientas y pico.'),
+      T('Tem um lugar vazio. Cabe mais uma.', 'There is one empty space. Room for one more.', 'Hay un hueco. Cabe una más.'),
     ],
   },
   {
@@ -107,20 +109,36 @@ gemas) é o `enigmista` **[enigmista]**.
         'Creo que aquí se pesa lo que uno hizo. No sé qué ponen en el otro platillo.',
       ),
     ],
+    // (NO JOGO, 30/11, em herpages.ts: a 1ª linha mudou para o que a sala tem. Não há "pesos do tamanho de gente" lá embaixo; há a Balança
+    // Grande, com pratos onde cabe uma pessoa: "Lá embaixo, uma balança. Num prato cabe uma pessoa." / "Down there, a scale. A person fits on a
+    // pan." / "Allá abajo, una balanza. En un platillo cabe una persona." A 2ª linha fica. O erro dela fica mais nítido e o mural, a um passo,
+    // responde: no prato do vulto curvado, PENA; no outro, CRIME. 10 / 10 / 10 linhas)
   },
   {
     id: 'p25',
-    where: 'cap. 2, s12 a s14 (depois de o jogador ganhar o giz): um segredo de giz [enigmista]',
+    where: 'A Lousa de Giz (cap. 2, s13; ficha 3.5): na parede da entrada, por dentro, ao lado do batente, a frase pequena «PEGAR PEDRA ▢ CONFIRMADO» com a casa manchada de giz velho apagado e, ao lado, o nicho com grade, a pedra sozinha com nome e a folha',
     // (A FOLHA DO GIZ, de F2. Desorienta (força 0): "o de capuz" é o 5º Escrivão, que deu o giz a ela; o jogador acabou de ganhar o dele das
-    // mãos de outro, e lê um Escrivão só, antigo. O nome que some: o VOCÊ não leva nomes, B6. Tem de vir DEPOIS da cena do giz)
-    body: [
-      T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me a chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
-      T('No outro dia, só o nome tinha sumido.', 'The next day, only the name was gone.', 'Al otro día, solo el nombre había desaparecido.'),
-    ],
+    // mãos de outro, e lê um Escrivão só, antigo. O nome que some: o VOCÊ não leva nomes, B6. Tem de vir DEPOIS da cena do giz.
+    // NA s13, NÃO NA s12 (narrador, 30/11): a Lacuna é onde a Casa apaga o giz que não nomeia uma coisa só; a folha vem na sala seguinte, com o
+    // pó ainda fresco, e a casa manchada do segredo é o nome dela, que a Casa não achou em pedra nenhuma. Na s14 não: o Móbile ensina o número
+    // ANTES da coisa (quantidade), e uma pedra com nome na mesma sala turvaria a armadilha dele. O fio do nome fica espaçado: p22 (s9), p25 (s13),
+    // p26 (s16). "ya no estaba" no espanhol: mais falado que "había desaparecido", e cabe em 9 linhas. Medida: 8 / 8 / 9 linhas)
+    body: CAP2
+      ? [
+          T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
+          T('No outro dia, só o nome tinha sumido.', 'The next day, only the name was gone.', 'Al otro día, solo el nombre ya no estaba.'),
+        ]
+      : [],
   },
+  // (LIGADA, 30/11: está em herpages.ts depois da p24, e o segredo da s13 dá a folha (PUZZLES.md, Sala 38). No inglês, "gave me chalk" (era
+  // "a chalk", que não soa natural). O que segue é a nota de antes de ligar, que valeu. [enigmista] o segredo de 3.5 vai para a
+  // s13 como está, com um nome que nenhuma outra pedra da s13 tenha talhado (se a s13 não tiver pedras com nome, UM, o da ficha). [cenógrafo] o
+  // lugar: a parede oeste (a da entrada), por dentro, de um lado do batente, na altura dos olhos, a mais de 3 m da grade de placas e do outro lado
+  // da sala do mural de JULGAR (ao lado da porta leste); vê-se ao se virar para voltar, como os títulos dos autos. A mancha da casa é giz velho
+  // esfregado, um borrão sem glifo legível: nada a ler ali. Sem pensamento ao achar a folha além do de sempre)
   {
     id: 'p26',
-    where: 'cap. 2, s15 ou s16: um segredo',
+    where: 'cap. 2, s15 ou s16: um segredo', // (NO JOGO, 05/12, em herpages.ts: na s16, o segredo da ficha 3.5, texto como está aqui; DESIGN §143.8)
     // (força 1: sozinha, é só o VOCÊ sem nome, como o jogador. Relida depois da nota ("Perco uma letra por"), é o português indo embora. Para no
     // meio da frase, como o relato e a p17. Entra na tabela E3)
     body: [
@@ -130,7 +148,7 @@ gemas) é o `enigmista` **[enigmista]**.
   },
   {
     id: 'p27',
-    where: 'cap. 2, s17: um segredo perto do caminho do altar',
+    where: 'cap. 2, s17: um segredo perto do caminho do altar', // (NO JOGO, 05/12, em herpages.ts: no desvio do canto do fundo da s17, antes da grade do salão; o segredo da ficha 3.5, texto como está aqui; DESIGN §157.3. CONFERIDA no lugar pelo narrador, 05/12: fica; seção 3, «O Ensaio»)
     // (a medida da linha 2, sem dizê-la: se a pena é igual ao crime, quem não sabe o crime não sabe a pena. "A pedra pergunta": a tábua
     // «CONDENADO CRIME ?» da Ala das Pedras, cap. 1 (nem a Casa sabe o crime, B11). "It" para a pedra)
     body: [
@@ -143,7 +161,7 @@ gemas) é o `enigmista` **[enigmista]**.
 **[TRAD]**
 - p20: em espanhol, "su marca" é a do dado (o sujeito da frase anterior); não há ambiguidade com ela.
 - p22: "Esa la tengo yo" e "That one's with me" seguram o mesmo peso seco do "Essa está comigo".
-- p25: "tiza" é feminino (a pickup da cena do giz diz "Me la dejó", seção 2).
+- p25: "gave me chalk", sem artigo: "a chalk" é calque de "um giz". "tiza" é feminino (a pickup da cena do giz diz "Me la dejó", seção 2).
 - p26: o inglês e o espanhol param no mesmo lugar que o português ("with" / "con"), como "o que eu" / "everything I" no relato.
 
 ### Uma anotação dela no dicionário (opcional, `HER_NOTES`)
@@ -262,10 +280,187 @@ Nada mais. Nenhum segundo pensamento ao olhar outras tábuas (todas iguais já d
 **Legenda da sala** (se o Arquivo alto for sala própria; se for parte da Biblioteca, não há legenda nova):
 | pt | en | es |
 |---|---|---|
-| Tábuas até o teto. | Tablets up to the ceiling. | Tablas hasta el techo. |
+| Tábuas até o teto. | Tablets to the ceiling. | Tablas hasta el techo. |
+
+**No jogo (30/11, `rooms/c2arquivo.ts`):** o nome «O Arquivo Alto» / «The High Archive» / «El Archivo Alto»; o título dos autos **CRIME** (não bate:
+ela nomeou o lugar, os autos o que ele guarda; a sala fica em cima da Balança do cap. 1, cujo título é PENA); as legendas do erro «A balança pendeu.»,
+«A Casa contou outra coisa.» e, a nova, «A Casa confirmou outra coisa.» / «The House confirmed something else.» / «La Casa confirmó otra cosa.»;
+a lisa «ACENDER BRASEIRO TRÊS CONFIRMADO» e o boato «ACENDER BRASEIRO UM BOATO» (o número depois da coisa é nome, como na s7); as tábuas com
+«PENA IGUAL CRIME CONFIRMADO» embaixo, menor (avistada); a tábua mais velha com «CRIME IGUAL MENTIR CONFIRMADO» (item 7). Sem pensamento no ensino do
+giz, na tábua mais velha nem na ala escura.
 
 **Força:** 0. As tábuas com CONFIRMADO são da Casa e dos condenados antigos; não falam do Escrivão. (As que terminam em pergunta, força 3,
 ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
+
+### A Lacuna (s12; no jogo, `rooms/c2lacuna.ts`, narrador 30/11)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | A Lacuna | The Gap | El Hueco |
+| legenda | Os ganchos esperam. | The hooks are waiting. | Los ganchos esperan. |
+| título dos autos | NOME (`nome`; bate) | | |
+| erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
+
+- A legenda era «Falta o nome.», que entregava a virada (GRANDE não serve, é preciso o nome). Agora diz o que se vê de cima: o pórtico e os ganchos
+  parados sobre as pedras, à espera de uma ordem. "La Laguna" lia lagoa numa sala úmida.
+- **Sem pensamento.** O giz que some num pó e os ganchos que estremecem mostram o boato; uma frase ali descreveria a tela. Sem legenda nova no boato
+  (não é erro: não há escuro).
+- **As frases ficam** (os glifos são do enigmista): «PEGAR PEDRA [PEQUENO] CONFIRMADO» (4 símbolos; PEGAR é a desconhecida, ensinada pela própria
+  demonstração) e «PEGAR PEDRA ▢ E PEDRA ▢ CONFIRMADO» (7, um acima do ~6, todas já lidas). O PEDRA repetido fica: cada casa é a sua pedra, a de
+  baixo é a demonstração mais «E PEDRA ▢», e sem ele «PEDRA TRÊS E CINCO» admitiria uma pedra só chamada TRÊS-E-CINCO. O número depois de PEDRA é
+  nome (LINGUA.md); a qualidade no lugar do nome nomeia quando há uma só (a regra nova anotada no LINGUA.md).
+- **A p25 vai para a s13** (A Lousa de Giz), na seção 1.
+
+### A Lousa de Giz (s13; no jogo, `rooms/c2lousagiz.ts`, narrador 30/11)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | A Lousa de Giz | The Chalk Slate | La Pizarra de Tiza |
+| legenda | Uma pedra já desceu. | One stone is already down. | Una piedra ya bajó. |
+| título dos autos | MENOS (`menos`; não bate) | | |
+| erro | A Casa não aceitou · O peso e o giz escreveram outra coisa. | The House did not accept it · The weight and the chalk wrote something else. | La Casa no lo aceptó · El peso y la tiza escribieron otra cosa. |
+
+- **O nome fica:** é a 3ª lousa dela (A Lousa, a de Pedra, a de Giz), e ela nomeia pela novidade, como na s5.
+- **A legenda** era «Uma pedra já está no chão.» (placeholder). Ficou mais curta e sem "chão" (já é da s6); "desceu" e não "caiu", porque ela está
+  na corrente. Constata a anomalia que se vê da galeria sem dizer se aquela pedra é um ponto dado ou um estorvo: serve tanto à isca (a cruz MAIS)
+  quanto à saída.
+- **O título dos autos: MENOS, não JULGAR.** JULGAR já é o título do Tribunal, e na s13 seria o terceiro JULGAR da sala (o modelo, o relevo, o
+  título); pelo mesmo critério da Balança Acesa (CONTAR já era da Lousa) e da Lacuna (PEGAR e PEDRA repetiriam a estela), sai. GIZ só repetiria o
+  apelido. MENOS não bate: ela nomeou o instrumento; os autos, o que a sala pede, que é tirar um ponto do glifo (a 1ª vez no jogo). E fica em cima
+  da casa com o nome dela esfregado e da p25 ("só o nome tinha sumido"). Lê-se desde a s2 (MENOS acende no prato que sobe). Não ajuda no puzzle: o
+  modelo já mostra o centro vazio, e MENOS não diz qual ponto nem como (o IGUAL). Força 0 na escada E2.
+- **O erro fica** («O peso e o giz escreveram outra coisa.»): é a família da s5 («O peso escreveu outra coisa.») e da C8 («O peso e o giz
+  escreveram alguma coisa.»), e diz só que o desenho não é o do modelo.
+- **O relevo de JULGAR** (o achado, à esquerda da porta): o rótulo `julgar` embaixo, uma palavra só, sem marca (é rótulo, não frase de porta),
+  como os rótulos do mural de PENA. Confere com a seção 4. O da s18 fica como reforço.
+- **Sem pensamento.** A cópia que pisca a cruz com o ponto do meio, ao lado do modelo sem ele, já diz o porquê do erro.
+- **As frases ficam** (os glifos são do enigmista): «ACENDER DOIS» no quadro (como o «ACENDER UM/DOIS» das lousas da s5, que também não termina
+  em marca: é o orçamento do quadro, não frase de porta) e «PEGAR PEDRA ▢ CONFIRMADO» no segredo da p25.
+
+### O Móbile (s14; no jogo, `rooms/c2movel.ts`, narrador 30/11)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | O Móbile | The Mobile | El Colgante |
+| legenda | Daqui de cima, parece brinquedo. | From up here, it looks like a toy. | Desde aquí arriba, parece un juguete. |
+| título dos autos | MAIS (`mais`; não bate) | | |
+| erro | A Casa não aceitou · O móbile pendeu. | The House did not accept it · The mobile tipped. | La Casa no lo aceptó · El colgante se inclinó. |
+| anotação dela em PENA (`HER_NOTES`, item 14) | o que pesa? | what weighs? | ¿lo que pesa? |
+
+- **O nome fica** em português e inglês: ela vê o brinquedo de berço (é dela, humana, no meio das pedras). **Em espanhol, «El Colgante»**: "El Móvil"
+  lê telefone (o próprio jogo diz "Gira el móvil" no aviso de girar a tela), e "El Móvil colgante" continua com o telefone dentro. "Colgante" é a
+  coisa que pende, curto como "El Hueco".
+- **A legenda** era «Tudo pende de um gancho só.» (placeholder): repetia o «pende» da s7 e os ganchos da s12, e "um gancho só" apontava para a soma
+  (a viga de cima carrega tudo). Agora é o que se vê da galeria, onde a sala começa: de 4 m acima, parece brinquedo; lá embaixo são pedras de 2.
+  Conversa com o apelido sem explicá-lo e não diz nada da conta.
+- **O título dos autos: MAIS, não COLOCAR.** COLOCAR repetiria a estela e a demonstração (o critério da Lacuna e da Lousa de Giz). MAIS não bate:
+  ela viu um brinquedo; os autos, o que se pôs nos pratos. Faz par com o MENOS da s13 (tirar um ponto, pôr uma pedra): no mapa do caderno, lado a
+  lado, os autos do capítulo da Medida leem como uma conta. Lê-se desde a s2. Não ajuda no puzzle (não diz em que prato nem quanto). Força 0 na
+  escada E2. (Na tabela de `puzzles.md`, a linha 14 foi atualizada.)
+- **O erro fica** («O móbile pendeu.»): a família de «A balança pendeu.»; vale para qualquer erro (uma viga ou as duas).
+- **A frase da porta fica** «IGUAL TODOS CONFIRMADO» (proposta; os glifos são do enigmista): três símbolos, o verbo primeiro (IGUAL = pesar), a
+  marca no fim, todas lidas antes. É honesta: TODOS são as duas vigas, e a leitura "todos os pratos iguais" falha à vista (a viga de cima pende),
+  o que ensina a soma em vez de enganar. Acende sozinha; não é exigida.
+- **Sem pensamento**, também sobre o número antes da coisa: a demonstração e a pilha que cai já explicam (LINGUA.md, a regra anotada).
+- **A pergunta q13 (PENA)** no corredor depois da s14: as opções «pena · peso · crime · pedra» ficam (en penalty · weight · crime · stone; es pena ·
+  peso · crimen · piedra). "Peso" é o erro dela, e agora a anotação dela em PENA está no caderno (`HER_NOTES`), como o item 14 decidiu.
+
+### A Balança que Fala (s15; no jogo, `rooms/c2cestos.ts`, narrador 30/11)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | A Balança que Fala | The Scale that Speaks | La Balanza que Habla |
+| legenda | Iguais por fora. | Alike on the outside. | Iguales por fuera. |
+| título dos autos | DIZER (`dizer`; bate; lê no cap. 3) | | |
+| erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
+
+- **O nome fica.** Os cestos não se abrem; quem diz o peso é a balança, pelas frases. Ela pôs a fala na máquina, como pôs a escrita na Casa (A Casa
+  Escreve). Faz par com «A Balança Acesa». **Em inglês, «The Scale that Speaks»** (era «The Speaking Scale», placeholder): "The Talking Scale" lê a
+  balança de banheiro que fala o peso; a frase relativa segue a dela, como "What the House Confirms".
+- **A legenda** era «Os cestos estão fechados.» (placeholder): descrevia a tela e esbarrava no cesto aberto do segredo, no canto. Agora constata o que
+  a galeria mostra (quatro cestos idênticos) e deixa a dúvida no "por fora", sem dizer vazio nem a conta; o IGUAL do capítulo no ouvido, e a leitura
+  "pesam igual" a balança desmente no 1º erro. **Força 1** (registrada em `HISTORIA.md` E3): aparece com o Escrivão na borda, e relida depois da nota
+  ("o mesmo manto com outra pessoa dentro", E1) ganha outro sentido; antes dela, fala de cestos.
+- **O título dos autos fica DIZER.** Bate: ela ouviu a balança falar; os autos registram o que se diz, e aqui o peso só existe dito. Avistado agora,
+  lê-se no cap. 3 (a figura já está na estela dos Banhos Secos, «CONTÁVEIS DIZER CONFIRMADO»). No mapa do caderno, ao lado do ESCREVER da s16 (que o
+  Escrivão escreve nesta sala): o dito e o escrito. VAZIO e DENTRO entregariam o puzzle; LER é o tique do Escrivão («VOCÊ LER ?») e puxaria o olho
+  para ele. Não ajuda no puzzle. Força 0.
+- **Sem pensamento**, também na contradição do cesto vazio. Uma frase ali ("E se não tiver nada dentro?") seria a resposta; uma mais vaga só repetiria
+  a legenda. A contradição (as frases não fecham) e o soquete que pisca já falam. Se os testes mostrarem gente presa no vazio, a ajuda é de cena, não
+  de texto: um cesto aberto e vazio largado no chão, perto da moldura **[cenógrafo + enigmista]**.
+- **Sem pensamento no Escrivão** (E3, sem fala; o "O giz ainda solta pó." do §6 fica de fora: o pó se vê).
+- **As frases ficam** (os glifos e a prova são do enigmista; conferidas contra o LINGUA.md): «CRIME IGUAL TRÊS PEQUENO CONFIRMADO» (5), «UM IGUAL QUATRO E
+  PEQUENO CONFIRMADO» (6), «DOIS E TRÊS IGUAL GRANDE CONFIRMADO» (6), «UM E TRÊS IGUAL DOIS CONFIRMADO» (6, na lisa); todas as palavras lidas antes,
+  nenhuma desconhecida. O número antes da coisa é quantidade (TRÊS PEQUENO), sozinho é nome (IGUAL DOIS): a s15 é onde os dois lados se encontram,
+  como o LINGUA.md prevê. PEQUENO e GRANDE sozinhos depois de E ou IGUAL são "um pequeno", "um grande"; a laje do segredo tem o único PEQUENO à vista,
+  e a leitura "a pequena da laje" (a qualidade que nomeia) dá a mesma conta. «ACENDER DOIS» sem marca na tábua da porta é o orçamento com os
+  soquetes, como «ACENDER TRÊS BRASA» na porta da s7; a frase da porta é a de baixo, e termina em CONFIRMADO.
+- **«PENA IGUAL CRIME CONFIRMADO» na porta não estraga a s18; prepara.** É a forma das sentenças antigas (C: "as mesmas linhas terminam em
+  CONFIRMADO"), já avistada nas tábuas da s10, e aqui o jogador a cumpre com as mãos: põe a pena igual ao crime e a Casa confirma. A s17 e a s18
+  repetem a porta; no altar da s18, a mesma frase com BOATO, a dele. A virada continua sendo uma comparação que o jogador faz (C), e fica mais nítida
+  com três portas iguais antes. Nenhuma das frases dos cestos diz a linha 2 inteira.
+- **As frases da s17 e da s18** (a ficha nova, §142.2) também passam: todas as palavras lidas antes, uma desconhecida no máximo (nenhuma). Duas
+  observações, sem mudança: «UM E TRÊS IGUAL TRÊS PEQUENO BOATO» tem 7 símbolos (o mesmo excesso aceito na Lacuna) e põe o TRÊS nome e o TRÊS
+  quantidade na mesma frase, que é a lição da s15 cobrada; «UM E DOIS IGUAL UM CONFIRMADO» lê bem porque o UM do fim está sozinho (nome). Na s18,
+  «QUATRO IGUAL QUATRO PEQUENO BOATO», o boato de que o nome é o peso, e as outras "X IGUAL Y BOATO" treinam, na mesma sala, a forma da linha 2:
+  quando o altar disser «PENA IGUAL CRIME BOATO», ele já sabe que um boato pode ser verdade (B9) e não sabe qual.
+
+### O Fio Pesado (s16; no jogo, `rooms/c2fiopesado.ts`, narrador 05/12)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | O Fio Pesado | The Heavy Thread | El Hilo Pesado |
+| legenda | Fuligem até o teto. | Soot up to the ceiling. | Hollín hasta el techo. |
+| título dos autos | ESCREVER (`escrever`; não bate; o que o Escrivão escreve na s15) | | |
+| erro | A Casa não aceitou · O fogo e o giz escreveram outra coisa. | The House did not accept it · The fire and the chalk wrote something else. | La Casa no lo aceptó · El fuego y la tiza escribieron otra cosa. |
+
+- **O nome fica:** ela nomeia pela novidade (o Fio de Fogo com o peso das gangorras), como nas três lousas. "Thread" e "Hilo" como no Fio de Fogo, para
+  o par ler no mapa do caderno. ESCREVER não bate: ela viu o fio com peso; os autos registram o que se faz nele.
+- **A legenda** era «O fogo da parede não tem pressa.» (placeholder do enigmista, que ele mesmo apontou como dica forte): entregava o relógio, a
+  camada mais funda do puzzle. A nova constata o que se vê de quem entra, a fuligem preta em cima das canaletas de parede, das prateleiras e dos nove
+  (a arte, DESIGN §143.7): o fogo correu muito ali. As prateleiras de F e G estão à vista de qualquer jeito; ela não diz que o fogo desce, nem
+  devagar, nem que dá tempo. Força 0.
+- **O erro fica:** a família da s6 («O fogo escreveu outra coisa.») e da s13 («O peso e o giz escreveram outra coisa.»); diz só que o desenho não é o
+  do modelo, e a cópia que pisca mostra o quê.
+- **Sem pensamento e sem fala do dado.** O fogo que desce a parede se mostra sozinho; uma frase ali seria a dica. Nem ao achar a p26 (o pensamento
+  de toda folha achada basta).
+- **A p26 está aqui** (seção 1): o segredo da ficha 3.5, perto da entrada, no canto da vela dela e dos riscos na parede esquerda. Um nicho fechado à
+  vista; uma laje que parece chão; no escuro de um erro, a cal a contorna; o dado de Peso nela abre o nicho. DESIGN §143.8.
+
+### O Ensaio (s17; no jogo, `rooms/c2ensaio.ts`, narrador 05/12)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | O Ensaio | The Rehearsal | El Ensayo |
+| legenda | Ar frio, lá do fundo. | Cold air, from further in. | Aire frío, desde el fondo. |
+| título dos autos | ANTES (`antes`; bate; lê desde o cap. 1) | | |
+| erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
+
+- **O nome fica** (era o placeholder da ficha, «o ensaio do fim»). Ela nomeia por comparação, como no Fio Pesado: viu a Balança Grande do Mirante
+  (p24) e a vê de novo pela grade do desvio; a balança desta sala é a mesma máquina, antes da de verdade. É um palpite humano (palavra de teatro),
+  como os dela, e casa com o que a arte fez (a antessala onde a Casa ensaiava a pesagem, §157.5). Em português e espanhol "ensaio/ensayo" também é
+  texto escrito, na Casa que escreve; o inglês fica só com o ensaio, e tudo bem. Ponderado e recusado: «A Sala de Espera» (o banco do fundo; mas o
+  nome puxaria o olho para um banco sem segredo, longe do puzzle, e encostaria no ESPERAR do Escrivão e do dado).
+- **A legenda** era «Quatro cestos fechados.» (placeholder): descrevia a tela, o mesmo defeito do placeholder da s15. A nova é o que se SENTE da
+  galeria: a nave é mais fria e mais molhada que a s15, e o ar do salão entra pela grade (a teia balança, a umidade sobe no desvio; a arte já dá a
+  causa). "Lá do fundo" é o fundo da sala e o fundo da Casa (o salão fica abaixo); "further in" e "el fondo" guardam o mesmo. Puxa o olho para o fundo,
+  onde estão a tábua da porta e o desvio, e não diz nada da conta nem dos boatos. A família de «Fuligem até o teto.»: coisa + lugar. Força 0.
+- **O título dos autos: ANTES.** Bate: ela nomeou o ensaio; os autos dizem o que ele é, a sala de antes da Balança Grande. Lê-se na hora (ANTES tem
+  figura nos Nichos e na Casa Escreve, e é puzzle no cap. 1). Não ajuda no puzzle: sem número, não diz corda nem prato, e queimar UM e QUATRO não pede
+  ordem (precedentes: MENOS e MAIS, palavras de puzzle que não ajudam). **DE NOVO, a sugestão da ficha, fica de fora** por dois motivos: é palavra de
+  final (repetir; nenhum texto empurra um final) e é a palavra que ela escreveu na parede lisa na 1ª passagem (`HISTORIA.md` B6): o Escrivão
+  escrevendo, a giz, a palavra dela seria um hábito dela repetido por ele, força 2, que os capítulos 1 a 3 não admitem (E2). Sem título também não:
+  toda sala de puzzle tem o seu, e uma sala sem título leria como respiro no mapa do caderno ou como a porta sem título do Mirante (que é da s16).
+  SABER (lê no cap. 3, rima com a p27) foi a alternativa; ANTES ganha por bater com o nome e por ler já. Relido no cap. 5, quando o jogador vê os autos
+  escritos antes do fogo, ANTES pesa outra coisa: sobre a sentença, não sobre quem a escreve. Força 0. Entra no friso da cena do giz como as outras
+  (`friso.ts` lê `ROOM_AUTOS`; fica além do Escrivão, no escuro).
+- **O erro fica o de sempre** («A balança pendeu.», o padrão de `pesoCestos.ts`): a balança mostra o lado, que é o que o erro tem de ensinar aqui.
+- **Sem pensamento e sem fala do dado**, como a s16. O raciocínio da sala (a lei decidindo entre boatos que dizem o mesmo) é do jogador; qualquer frase
+  seria dica ou eco da legenda. Nem na grade: hoje atrás dela há só o escuro, e quando a s18 existir a vista fala sozinha (se fizer falta, a s18 decide).
+- **A p27 fica como está** (seção 1; conferida no lugar). É o passo seguinte da p24: lá ela não sabia o que vai no outro prato; aqui já sabe que os
+  pratos se igualam, e o que falta é o crime ("Se eu soubesse o que fiz, saberia quanto falta"). "Quanto falta" serve também ao erro dela em PENA ("o
+  que pesa?"). A pedra que pergunta está à vista, a tábua «CONDENADO CRIME ?» em cima do nicho; a lisa ao lado diz PEDRA, mas "também pergunta" só cabe
+  na do «?». Rima com o «Que crime?» do altar da s18 sem adiantá-lo (a folha é segredo). Com a p26 (o nome) ao lado no caderno, as duas coisas que ela
+  não sabe de si: o nome e o crime. Medida: 7 / 8 / 7 linhas de 16 letras. Força 0.
+- **A contagem do banco do fundo é dela** (item do cenógrafo, §157.5). No diário não há ninguém além dela e do «de capuz» (o 5º Escrivão), e o de capuz
+  escreve, não espera; a mania de contar é dela («Conto tudo», p7, p18, p23), e a giz ela tem desde a p25. Nenhum texto diz, e não precisa: é o mesmo
+  rastro das salas por onde ela passou (a vela e os riscos da s16). São **nove riscos**, um grupo de cinco fechado e mais quatro: a contagem para antes
+  do quinto, como as frases dela param no meio. **[cenógrafo]** tem de continuar VELHA (nenhum risco fresco): o risco fresco é o do Escrivão na
+  Galeria, força 1 na tabela E3. Força 0.
 
 ---
 
@@ -286,8 +481,8 @@ cometem o crime da própria lei, um pavio para o cap. 4). **[DECIDIR]** item 8 (
 `pena igual crime conf`). **[DECIDIR]** item 9 (JULGAR no cap. 2 ou no 3; um dado na mão do Contável do relevo, sem lançar, como semente da
 lei perdida). Os três ficam longe de braseiros e placas e não são parte de puzzle nenhum **[enigmista]** confere.
 
-**O Eco no altar (s18):** como o IGUAL da lei acendeu no altar do Tribunal, um **ECO talhado no fundo do nicho** do altar acende quando o dado
-volta com a face nova (canal `efeito`): é o que faz a face mostrar o glifo ECO depois (`CLAUDE.md`, faces com o glifo do efeito) **[cenógrafo]**.
+**O Eco no altar (s18):** como o IGUAL da lei acendeu no altar do Tribunal, um **DE NOVO talhado no fundo do nicho** do altar acende quando o dado
+volta com a face nova (canal `efeito`): é o que faz a face mostrar o glifo DE NOVO depois (Pedro, 02/12: a face do Eco mostra DE NOVO, não ECO) (`CLAUDE.md`, faces com o glifo do efeito) **[cenógrafo]**.
 
 ### O léxico (`tools/lexicon.mjs`): lista mínima
 Nenhuma palavra nova é necessária. Mudanças de capítulo (a do achado), para o `verify_vocabulario` do cap. 2 bater:
@@ -299,7 +494,7 @@ Nenhuma palavra nova é necessária. Mudanças de capítulo (a do achado), para 
 | `ler` | 3 | **1** | já tem mural com figura no cap. 1 |
 | `escrivao` | 2 | **1** | já tem mural com figura no cap. 1 (a conferir; não muda nada no jogo) |
 | `mentir` | 7 | **1** | já tem figura nos Banhos Secos (cap. 1); a tábua do CRIME depende dela |
-| `eco` | 3 | **2** | se o ECO acender no altar do fim do cap. 2 (acima) |
+| `denovo` | 3 | **2** | se o DE NOVO acender no altar do fim do cap. 2 (acima) |
 | `crime`, `pena`, `julgar` | 2 | 2 (fica) | os achados acima |
 | `nome` | 2 | 2 (fica) | o Museu que pesa nomes; se o `enigmista` puser uma frase na entrada do Museu (sugestão: `nome igual coisa conf`, ensinada pela demonstração dos pedestais), NOME e COISA precisam de ensino antes ou ali **[enigmista]** |
 | `pedra` | 2 | 2 (fica) | só se a fala `eu pedra` do dado entrar (seção 6); PEDRA é o título do Pano, "depois (2)": precisa de um rótulo no cap. 2 **[enigmista]** |
@@ -319,8 +514,9 @@ pedra; ele empurra; a pedra desce; por dentro, a giz, no tampo do altar:
 |---|---|---|
 | 2 · a medida | `pena igual crime boato` | quando a pedra desce, como a linha 1 (`showAccusation`) |
 
-Todas as palavras já se leem aqui (PENA s11, IGUAL cap. 1, CRIME s10, BOATO cap. 1). O jogador viu a mesma frase com CONFIRMADO duas vezes
-(as tábuas da s10 e, se for o caso, o mural da s11).
+Todas as palavras já se leem aqui (PENA s11, IGUAL cap. 1, CRIME s10, BOATO cap. 1). O jogador viu a mesma frase com CONFIRMADO antes
+(as tábuas da s10, avistada; o mural da s11 só com os rótulos) e a leu inteira nas portas da s15, da s17 e da própria s18, onde ele mesmo a cumpre
+na balança (narrador, 30/11: isso prepara a virada em vez de estragá-la; ver «A Balança que Fala», §3).
 
 **O dado, na pedra aberta:** repete **as mesmas palavras** do Tribunal (o Eco é repetir; o jogador ouve o ritual se repetindo):
 ```ts
@@ -333,12 +529,12 @@ cena do altar **[DECIDIR]** item 13:
 |---|---|---|
 | Que crime? | What crime? | ¿Qué crimen? |
 
-**O dado volta com a 3ª face** (a cena `ctx.altar`, igual à do Peso: o dado entra, a pedra fecha, o ouro nas frestas e no ECO do fundo do
+**O dado volta com a 3ª face** (a cena `ctx.altar`, igual à do Peso: o dado entra, a pedra fecha, o ouro nas frestas e no DE NOVO do fundo do
 nicho, ele volta). Em vez de «IGUAL» · «PLACA»:
 ```ts
-ctx.dieTalk([{ glyphs: ['eco'], joy: true }, { glyphs: ['eco'] }, { glyphs: [/* a coisa da saída, quando o enigmista disser qual */] }], { delay: 0.4 })
+ctx.dieTalk([{ glyphs: ['denovo'], joy: true }, { glyphs: ['denovo'] }, { glyphs: [/* a coisa da saída, quando o enigmista disser qual */] }], { delay: 0.4 })
 ```
-O segundo «ECO» é o balão repetindo o primeiro: a face nova demonstrada na própria fala. Se der, o segundo balão sai **menor e mais claro**,
+O segundo «DE NOVO» é o balão repetindo o primeiro: a face nova demonstrada na própria fala. Se der, o segundo balão sai **menor e mais claro**,
 como um eco **[motor]**; se não, dois balões iguais já servem. O terceiro aponta a saída, como o «PLACA» do Tribunal (`ctx.dieLook` no
 mecanismo) **[enigmista]**. Nenhum pensamento sobre a face nova.
 
@@ -347,6 +543,11 @@ mecanismo) **[enigmista]**. Nenhum pensamento sobre a face nova.
 ## 6. O dado, as perguntas e a entrada no capítulo
 
 ### Ao entrar no capítulo 2 (a 1ª sala depois do Tribunal)
+> **Atualização (02/12): o que vale é outro.** Ficou a opção B da passagem (`docs/cap2/cena_entre_capitulos.md` §5; `DESIGN.md` §123.1):
+> «Acendi tudo o que encontrei.» saiu da s1 e veio para a passagem 1→2, **sem condição**, no meio da escada, olhando o fogo lá em cima
+> (`engine/passage.ts`); a s1 fica em silêncio, e «O dado pesa diferente.» saiu (a mão que afunda no 1º degrau já mostra o Peso). A tabela abaixo
+> é a proposta original, guardada como histórico.
+
 Ao entrar na s1, com a legenda da sala já fora da tela (não travar):
 | condição | pt | en | es |
 |---|---|---|---|
@@ -405,6 +606,17 @@ cenas dele (só olha, E4); nenhuma frase com **LEMBRAR** (fica guardada para «E
 
 ## 7. Decisões para o Pedro
 
+**Decidido pelo Pedro (30/11):** o item 1 vira o friso com **os títulos dos autos** (não as frases das portas); 2, 3, 4 e 5 como propostos (a
+cena do giz feita assim, DESIGN §135); **6 e 7 aprovados** (só as linhas 1 e 2 legíveis nas tábuas; CRIME ensinado por `crime igual mentir
+conf`); **MENTIR passa ao capítulo 1** no léxico (parte do item 16); e a **vaga da p23 fica com a marca clara** no fundo: as duas leituras
+convivem ("já houve uma tábua ali" e "cabe mais uma") e nunca se diz quem tirou a tábua.
+
+**E depois (Pedro, 30/11): "todas essas decisões você pode ir pelo recomendado".** Valem as recomendações dos agentes em tudo o que estava
+aberto: o item 8 fica **só com os rótulos** (como está no Mirante); os demais itens desta lista seguem a recomendação escrita em cada um (9:
+JULGAR no cap. 2, sem o dado no relevo; 10: a folha da chave ajustada; 12: p22 e p26 com força 1; 13: "Que crime?" ao ler a linha 2; 14: a
+anotação dela em PENA, "o que pesa?"; 15: "Acendi tudo o que encontrei."; 16: o léxico como proposto; 17 e 18 como propostos); e os nomes,
+subtítulos e títulos dos autos provisórios das salas s3 a s11 ficam como estão no jogo.
+
 1. **"As portas já vistas acendem" (A7):** (A, recomendado) um **friso talhado** na galeria do 2º andar com as frases das portas em ordem, que
    acende até onde o Escrivão está e fica escuro além dele; ou (B) uma montagem de cortes para as portas de verdade, sala por sala (mais
    cara: as salas longe não estão desenhadas, §106).
@@ -418,6 +630,10 @@ cenas dele (só olha, E4); nenhuma frase com **LEMBRAR** (fica guardada para «E
    com o relevo, sem frase.
 8. **O mural de PENA só com rótulos** (PENA · IGUAL · CRIME) ou com a frase inteira `pena igual crime conf` (a linha 2 com CONFIRMADO, como as
    tábuas).
+   **Recomendação do narrador (30/11, com a sala pronta): só rótulos, como está.** (a) Figura + rótulo embaixo de cada parte é o canal mais forte
+   (K2), sem gramática para decifrar. (b) Lidos da esquerda para a direita, os rótulos já dizem PENA IGUAL CRIME, **sem marca**: nas tábuas da s10
+   a mesma frase tem CONFIRMADO, no altar da s18 tem BOATO, e quem compara é o jogador. Com a frase inteira, seria a 3ª vez com CONFIRMADO e o
+   mural viraria lei, adiantando a virada do altar. (c) Nenhum glifo muda.
 9. **JULGAR no cap. 2** (relevo acima do altar do Eco, s18) ou no cap. 3; e, no relevo, um dado na mão do Contável (sem lançar), semente da lei
    perdida do cap. 4. Recomendo cap. 2 sem o dado.
 10. **A folha da chave ajustada aos dois pedestais:** "Deu igual em todas, menos numa das chaves. / Essa está comigo. Não abre nada." (era
@@ -427,6 +643,6 @@ cenas dele (só olha, E4); nenhuma frase com **LEMBRAR** (fica guardada para «E
 13. **"Que crime?"** ao ler a linha 2 (a única pergunta do capítulo nos pensamentos), ou silêncio como na linha 1.
 14. **A anotação dela em PENA:** "o que pesa?" (erro pela metade; a pergunta q13 tem "peso" entre as erradas).
 15. **Ao entrar no cap. 2:** "Acendi tudo o que encontrei." (liga a linha 1 ao que ele fez, sem dizer se é culpa).
-16. **O léxico:** EU e ESPERAR para o cap. 2; SENTENÇA, LER, MENTIR (e ESCRIVÃO) para o 1, onde já têm figura; ECO para o 2 se acender no altar.
-17. **O dado no altar do Eco** repete «EU DENTRO» · «VOCÊ ESPERAR» do Tribunal e, com a face nova, «ECO» seguido de um «ECO» menor (pede motor).
+16. **O léxico:** EU e ESPERAR para o cap. 2; SENTENÇA, LER, MENTIR (e ESCRIVÃO) para o 1, onde já têm figura; DE NOVO para o 2 se acender no altar.
+17. **O dado no altar do Eco** repete «EU DENTRO» · «VOCÊ ESPERAR» do Tribunal e, com a face nova, «DE NOVO» seguido de um «DE NOVO» menor (pede motor).
 18. **A fala `eu pedra`** do dado (pede PEDRA rotulada no cap. 2) e o dado que **não diz LEMBRAR nem ELE** antes da nota (regra para os caps. 2 a 4).

@@ -12,11 +12,11 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | n1 | um | one | 1 | puzzle | símbolo próprio |
 | n2 | dois | two | 1 | puzzle | símbolo próprio |
 | n3 | três | three | 1 | puzzle | símbolo próprio |
-| n4 | quatro | four | 2 | puzzle | símbolo próprio |
-| n5 | cinco | five | 2 | puzzle | símbolo próprio |
-| todos | todos | all | 2 | puzzle | símbolo próprio |
-| mais | mais | more | 2 | puzzle | símbolo próprio |
-| menos | menos | less | 2 | puzzle | símbolo próprio |
+| n4 | quatro | four | 1 | puzzle | símbolo próprio |
+| n5 | cinco | five | 1 | puzzle | símbolo próprio |
+| todos | todos | all | 1 | puzzle | símbolo próprio |
+| mais | mais | more | 1 | puzzle | símbolo próprio |
+| menos | menos | less | 1 | puzzle | símbolo próprio |
 
 ## Marcas do dado
 
@@ -42,14 +42,14 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | id | Português | English | Cap. | Uso | Escrita |
 |---|---|---|---|---|---|
 | acender | acender | ignite | 1 | puzzle | símbolo próprio |
-| igual | igual / pesar | equal / weigh | 2 | puzzle | símbolo próprio |
+| igual | igual / pesar | equal / weigh | 1 | puzzle | símbolo próprio |
 | denovo | de novo | again | 3 | puzzle | símbolo próprio |
 | trocar | em vez de | instead of | 4 | puzzle | símbolo próprio |
 | seguir | então / seguir | then / follow | 5 | puzzle | símbolo próprio |
 | atravessar | atravessar / não | cross / not | 6 | puzzle | símbolo próprio |
 | ver | ver | see | 3 | puzzle | símbolo próprio |
-| dizer | dizer | say | 3 | puzzle | símbolo próprio |
-| escrever | escrever | write | 2 | puzzle | símbolo próprio |
+| dizer | dizer | say | 1 | puzzle | símbolo próprio |
+| escrever | escrever | write | 1 | puzzle | símbolo próprio |
 | ir | ir | go | 5 | puzzle | símbolo próprio |
 | vir | vir | come | 5 | puzzle | símbolo próprio |
 | pegar | pegar | take | 1 | puzzle | símbolo próprio |
@@ -62,11 +62,11 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | contar | contar | count | 2 | puzzle | símbolo próprio |
 | julgar | julgar | judge | 2 | história | símbolo próprio |
 | querer | querer | want | 7 | história | símbolo próprio |
-| ler | ler | read | 3 | puzzle | escrever + oposto |
+| ler | ler | read | 1 | puzzle | escrever + oposto |
 | saber | saber | know | 3 | história | ver + conf |
 | lembrar | lembrar | remember | 3 | história | ver + mem |
 | esquecer | esquecer | forget | 3 | história | lembrar + oposto |
-| mentir | mentir | lie | 7 | história | dizer + boato |
+| mentir | mentir | lie | 1 | história | dizer + boato |
 | escolher | escolher | choose | 4 | puzzle | pegar + trocar |
 | libertar | libertar | free | 7 | história | prender + oposto |
 | absolver | absolver | absolve | 7 | história | julgar + oposto |
@@ -79,7 +79,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | ficar | ficar | stay | 3 | puzzle | símbolo próprio |
 | dever | dever | must | 7 | história | seguir + lei |
 | ajudar | ajudar | help | 4 | história | dar + com |
-| esperar | esperar | wait | 3 | história | ficar + depois |
+| esperar | esperar | wait | 2 | história | ficar + depois |
 | viver | viver | live | 6 | história | igual + vida |
 | morrer | morrer | die | 6 | história | igual + morte |
 | pensar | pensar | think | 3 | história | dizer + dentro |
@@ -98,16 +98,16 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | porta | porta | door | 1 | puzzle | símbolo próprio |
 | chao | chão | floor | 1 | puzzle | símbolo próprio |
 | placa | placa | plate | 2 | puzzle | símbolo próprio |
-| dado | dado | die | 2 | puzzle | símbolo próprio |
-| giz | giz | chalk | 2 | puzzle | símbolo próprio |
+| dado | dado | die | 1 | puzzle | símbolo próprio |
+| giz | giz | chalk | 1 | puzzle | símbolo próprio |
 | parede | parede | wall | 2 | puzzle | símbolo próprio |
 | pedra | pedra | stone | 2 | puzzle | símbolo próprio |
 | fogo | fogo | fire | 1 | puzzle | símbolo próprio |
 | luz | luz | light | 1 | puzzle | símbolo próprio |
 | livro | livro | book | 1 | puzzle | símbolo próprio |
-| mesa | mesa | table | 4 | puzzle | símbolo próprio |
+| mesa | mesa | table | 1 | puzzle | símbolo próprio |
 | espelho | espelho | mirror | 4 | puzzle | símbolo próprio |
-| chave | chave | key | 4 | puzzle | símbolo próprio |
+| chave | chave | key | 1 | puzzle | símbolo próprio |
 | altar | altar | altar | 4 | puzzle | símbolo próprio |
 | agua | água | water | 6 | puzzle | símbolo próprio |
 | poco | poço | well | 6 | puzzle | símbolo próprio |
@@ -115,7 +115,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | trilho | trilho | rail | 5 | puzzle | símbolo próprio |
 | ponte | ponte | bridge | 5 | puzzle | símbolo próprio |
 | sala | sala | room | 1 | puzzle | símbolo próprio |
-| sino | sino | bell | 3 | puzzle | símbolo próprio |
+| sino | sino | bell | 1 | puzzle | símbolo próprio |
 | coisa | coisa | thing | 2 | puzzle | símbolo próprio |
 | mundo | mundo | world | 5 | história | todos + coisa |
 | casa | casa | house | 1 | história | sala + muitos |
@@ -128,14 +128,14 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 |---|---|---|---|---|---|
 | voce | você | you | 1 | puzzle | símbolo próprio |
 | alguem | alguém | someone | 3 | história | símbolo próprio |
-| contaveis | os Contáveis | the Countables | 2 | história | símbolo próprio |
+| contaveis | os Contáveis | the Countables | 1 | história | símbolo próprio |
 | eco | eco | echo | 3 | história | símbolo próprio |
-| escrivao | o Escrivão | the Scribe | 2 | história | escrever + agente |
+| escrivao | o Escrivão | the Scribe | 1 | história | escrever + agente |
 | juiz | juiz | judge | 7 | história | julgar + agente |
 | condenado | condenado | condemned | 7 | história | condenar + resultado |
 | boatodado | o Boato (o dado) | the Rumor (the die) | 1 | puzzle | dado + boato |
 | ninguem | ninguém | no one | 3 | história | alguem + n0 |
-| eu | eu | I | 3 | história | símbolo próprio |
+| eu | eu | I | 2 | história | símbolo próprio |
 | ele | ele / ela | he / she | 3 | história | símbolo próprio |
 | nos | nós | we | 3 | história | símbolo próprio |
 | amigo | amigo | friend | 4 | história | símbolo próprio |
@@ -148,17 +148,17 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 
 | id | Português | English | Cap. | Uso | Escrita |
 |---|---|---|---|---|---|
-| verdade | verdade | truth | 3 | história | símbolo próprio |
+| verdade | verdade | truth | 1 | história | símbolo próprio |
 | mentira | mentira | falsehood | 3 | história | símbolo próprio |
 | duvida | dúvida | doubt | 3 | história | símbolo próprio |
 | memoria | memória | memory | 3 | história | símbolo próprio |
 | acaso | acaso | chance | 3 | história | símbolo próprio |
-| ordem | ordem | order | 5 | puzzle | símbolo próprio |
+| ordem | ordem | order | 1 | puzzle | símbolo próprio |
 | escolha | escolha | choice | 4 | puzzle | símbolo próprio |
-| tempo | tempo | time | 3 | puzzle | símbolo próprio |
+| tempo | tempo | time | 1 | puzzle | símbolo próprio |
 | nome | nome | name | 2 | história | símbolo próprio |
 | crime | crime | crime | 2 | história | símbolo próprio |
-| sentenca | sentença | sentence | 7 | história | símbolo próprio |
+| sentenca | sentença | sentence | 1 | história | símbolo próprio |
 | pena | pena | penalty | 2 | história | símbolo próprio |
 | medo | medo | fear | 4 | história | símbolo próprio |
 | liberdade | liberdade | freedom | 7 | história | símbolo próprio |
@@ -183,8 +183,8 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 |---|---|---|---|---|---|
 | primeiro | primeiro | first | 2 | puzzle | símbolo próprio |
 | ultimo | último | last | 7 | puzzle | símbolo próprio |
-| grande | grande | big | 4 | puzzle | símbolo próprio |
-| pequeno | pequeno | small | 4 | puzzle | símbolo próprio |
+| grande | grande | big | 1 | puzzle | símbolo próprio |
+| pequeno | pequeno | small | 1 | puzzle | símbolo próprio |
 | novo | novo | new | 3 | história | símbolo próprio |
 | velho | velho | old | 3 | história | símbolo próprio |
 | bom | bom | good | 4 | história | símbolo próprio |
@@ -215,8 +215,8 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | id | Português | English | Cap. | Uso | Escrita |
 |---|---|---|---|---|---|
 | agora | agora | now | 1 | puzzle | símbolo próprio |
-| antes | antes | before | 3 | puzzle | símbolo próprio |
-| depois | depois | after | 3 | puzzle | símbolo próprio |
+| antes | antes | before | 1 | puzzle | símbolo próprio |
+| depois | depois | after | 1 | puzzle | símbolo próprio |
 | sempre | sempre | always | 3 | puzzle | símbolo próprio |
 | acima | acima | above | 5 | puzzle | símbolo próprio |
 | abaixo | abaixo | below | 5 | puzzle | símbolo próprio |

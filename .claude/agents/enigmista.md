@@ -30,7 +30,7 @@ certo. Responda sempre em **português do Brasil**.
 4. **Tempo e execução justos.** Se há janela de tempo, ela precisa de uma âncora que se vê (uma chama que encolhe, um óleo que acaba, um
    evento do próprio mecanismo); um erro de execução não pode parecer erro de ideia.
 5. **Leitura**: tudo o que o jogador precisa ver, distinguir e alcançar está visível de onde ele está (teste no PC e no celular).
-6. **Régua**: o nível da sala cabe na curva (§17) e respeita o que o capítulo já ensinou; as ferramentas do capítulo 1 são só o Fogo.
+6. **Régua**: a régua nova é `docs/DIFICULDADE.md` (pedido do Pedro, 05/12: difícil de verdade e não óbvio; a ideia, a obviedade, a interação, a informação, a força bruta e o tempo de pensar); o nível da sala cabe na curva de lá e respeita o que o capítulo já ensinou; as ferramentas do capítulo 1 são só o Fogo.
 7. **Coerência**: a Casa pune com o escuro (§49); nada "mágico" sem regra; a língua dos Contáveis é a única escrita do mundo.
 
 ## A história e os puzzles (`HISTORIA.md`)
@@ -78,3 +78,8 @@ em cada arquivo, e o que ficou para o cenógrafo (leitura e arte) ou para o narr
 **Palavras da história (decisão do Pedro, 29/11):** toda palavra que a história usa numa linha da acusação, num título ou numa cena tem de ter um
 **achado** que a ensine por um canal forte (papel dela com desenho, mural com figura, objeto rotulado, demonstração) ANTES de ser lida, sem mudar
 nenhum puzzle; o capítulo da palavra no léxico é o do achado. A lista e os lugares sugeridos estão em `apps/sentenca/HISTORIA.md` K2.
+
+## Regra acima das outras: o MAPA vem antes de qualquer sala
+Em todo capítulo novo, antes de projetar ou gerar qualquer sala, vem a PLANTA do capítulo (`tools/planta/`), encaixada nas anteriores, com os
+furos redondos de luz desenhando a face do capítulo no mapa do caderno (prova numérica; `DESIGN.md` §73 e §125) e aprovada pelo Pedro. O mapa faz
+parte da lore: se uma sala não cabe na planta, a sala muda, não o mapa. (`CLAUDE.md`, «REGRA ACIMA DAS OUTRAS».)

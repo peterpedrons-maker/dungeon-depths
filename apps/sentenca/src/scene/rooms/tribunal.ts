@@ -19,6 +19,8 @@ import { buildFireRoom, type FireExtra, type FireExtraApi, type FireLine, type F
 import { LINGER_MS } from '../../story/writing';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
+import { diary, diaryStore } from '../../story/diary';
+import { ui } from '../../story/ui';
 
 const SCALE: Record<string, number> = { pequeno: 0.7, medio: 1, grande: 1.35 };
 interface Stmt {
@@ -103,6 +105,7 @@ function altarExtra(api: FireExtraApi): FireExtra {
   }
   // a capa de pedra lavrada em cima e um degrau de base (o altar não é uma caixa)
   kit.box(W + 0.12, 0.07, D + 0.08, stone, AX, TOP + 0.035, Z0 + (D + 0.08) / 2);
+  boxes.push({ min: new THREE.Vector3(AX - W / 2 - 0.06, TOP, Z0), max: new THREE.Vector3(AX + W / 2 + 0.06, TOP + 0.07, Z0 + D + 0.08) }); // (a capa: §124)
   kit.box(W + 0.16, 0.06, D + 0.1, stone, AX, 0.03, Z0 + (D + 0.1) / 2);
   kit.contact(AX, Z0 + D / 2 + 0.05, W + 0.4, D + 0.4);
   // o fundo do nicho, escuro (sem luz: a boca se lê sempre como um buraco; o dado lá dentro tem brilho próprio)
@@ -159,7 +162,15 @@ function altarExtra(api: FireExtraApi): FireExtra {
   const SLAB_Z = ZF - 0.04; // rente à frente do bloco
   const SLAB_IN = ZF - 0.1; // empurrada (e fechada de novo, um pouco funda: sobra a fresta por onde a luz vaza)
   const SLAB_DOWN = OY0 - OW / 2 - 0.02; // escondida dentro do bloco
-  const setSlab = (z: number, y: number) => slab.position.set(AX, y, z);
+  // (a pedra segura o dado e anda com ele: fechada, tampa a boca; empurrada, desce para dentro do bloco junto com a caixa dela. §124)
+  const slabBox: Box = { min: new THREE.Vector3(), max: new THREE.Vector3() };
+  boxes.push(slabBox);
+  const setSlab = (z: number, y: number) => {
+    slab.position.set(AX, y, z);
+    slabBox.min.set(AX - OW / 2 + 0.01, y - OW / 2 + 0.01, z - 0.04);
+    slabBox.max.set(AX + OW / 2 - 0.01, y + OW / 2 - 0.01, z + 0.04);
+  };
+  setSlab(SLAB_Z, (OY0 + OY1) / 2); // (já no lugar: antes do 1º quadro da sala ela ficava no meio do chão, e de longe, com a sala parada, aparecia lá; §124)
 
   // as FRESTAS de luz em volta da pedra (só brilham na cena) e a luz que vaza do nicho
   const seamMat = new THREE.MeshBasicMaterial({ color: 0xffc860, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
@@ -234,6 +245,16 @@ function altarExtra(api: FireExtraApi): FireExtra {
   let glow = 0;
   let glowTo = 0;
   let nudge = -1; // o dado olha para a placa de novo, se o jogador demorar
+  // a face nova e o caderno (DESIGN.md §149): talk = o dado falando · wait = o caderno pulsando (a face nova marcada) · open = abriu na página
+  // das faces (ao guardar, a PLACA) · idle = nada (a PLACA já foi dita, ou o jogo carregou com o Peso)
+  let call: 'idle' | 'talk' | 'wait' | 'open' = 'idle';
+  let callT = 0;
+  const sayPlate = (delay: number) => {
+    call = 'idle';
+    ctx.dieTalk([{ glyphs: ['placa'] }], { delay });
+    ctx.dieLook(PLATE_AT, 4);
+    nudge = 22;
+  };
   let talked = false;
   let glowed = false; // na cena, a luz lá dentro já acendeu (o IGUAL da lei acende junto)
   let readyAt = 0; // o nicho abriu e o dado está falando: só quando ele termina de escrever (relógio de verdade, como o balão) dá para pô-lo lá
@@ -323,10 +344,17 @@ function altarExtra(api: FireExtraApi): FireExtra {
             ctx.lookAt(STONE_AT, 0.8); // e desce de volta para a pedra que abre
           } else if (p === 'done') {
             toDone();
-            // o dado comemora a face nova e mostra a placa da porta
-            ctx.dieTalk([{ glyphs: ['igual'], joy: true }, { glyphs: ['placa'] }], { delay: 0.4 });
-            ctx.dieLook(PLATE_AT, 4);
-            nudge = 22;
+            // o dado comemora a face nova e pede o caderno, como no Vestíbulo (DESIGN.md §149); quando o balão termina, o botão do caderno pulsa
+            // (a face nova no diário, como a folha nova do §78) e ele abre na página das faces. A PLACA vem depois do caderno.
+            call = 'talk';
+            // (§152) fala de roteiro sem trava: o HUD fica quieto (sem mira, fantasma nem aviso) até ela acabar, emendado na cena do altar
+            const ms = ctx.dieTalk([{ glyphs: ['igual'], joy: true }, { glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }], { delay: 0.4, quiet: true });
+            window.setTimeout(() => {
+              if (call !== 'talk') return;
+              diary.setNewFace(2);
+              call = 'wait';
+              callT = 0;
+            }, ms + 400);
           }
         },
       });
@@ -417,6 +445,12 @@ function altarExtra(api: FireExtraApi): FireExtra {
         dustGeo.attributes.position.needsUpdate = true;
         dustMat.opacity = Math.min(0.8, dustT);
       } else dustMat.opacity = 0;
+      // o caderno (§149): abriu na face nova → ao guardar, a PLACA; não abriu em ~10 s → a PLACA assim mesmo, uma vez só (a porta nunca depende
+      // do caderno; ele continua pulsando, sem o dado repetir)
+      if (call === 'wait') {
+        if (!diaryStore.get().newFace) call = 'open';
+        else if (!ui.diaryOpen() && !ctx.paused() && (callT += dt) > 10) sayPlate(0);
+      } else if (call === 'open' && !ui.diaryOpen() && !ctx.paused()) sayPlate(0.4);
       // o jogador demorou para usar a placa: o dado olha para ela de novo
       if (st === 'done' && nudge > 0 && !ctx.paused()) {
         nudge -= dt;

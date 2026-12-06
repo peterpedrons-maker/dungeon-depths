@@ -4,11 +4,11 @@
 // que só o ricochete alcança.
 
 import * as THREE from 'three';
-import { crackTexture, floorTexture, gemTexture, plateTexture, sparkTexture } from '../textures';
-import { makeScribeRig } from '../scribeRig';
-import { adoptLayers } from '../models';
-import { ARCH_TOP, buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../kit';
-import type { Box, Ctx, Room } from '../types';
+import { crackTexture, floorTexture, gemTexture, plateTexture, sparkTexture } from '../../textures';
+import { makeScribeRig } from '../../scribeRig';
+import { adoptLayers } from '../../models';
+import { ARCH_TOP, buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../../kit';
+import type { Box, Ctx, Room } from '../../types';
 
 const X0 = -4;
 const X1 = 4;

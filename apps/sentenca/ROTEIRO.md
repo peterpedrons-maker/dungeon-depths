@@ -1,0 +1,118 @@
+# ROTEIRO de «Sentença»: onde estamos e o que vem
+
+Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
+(mapa abaixo); aqui fica só o estado e o próximo passo.
+
+Última atualização: 05/12.
+
+## O jogo em três linhas
+Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
+aprende a lê-la; o dado na mão é o companheiro (o Boato) e cada face é uma mecânica. Sem combate; mundo ligado, estilo Metroidvania.
+Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termina num altar com uma linha da acusação.
+
+## Os capítulos
+| cap. | face | o que o dado faz | salas | estado |
+|---|---|---|---|---|
+| 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado** |
+| 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **em construção**, só com `?cap2=1` (abaixo) |
+| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11) | 17 | por fazer: **a planta primeiro** |
+| 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | por fazer |
+| 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
+| 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
+| 7 | o veredito | a descida, o Juiz, a parede lisa; três finais e o secreto «LANÇAR CASA» | 3 | por fazer |
+
+Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): `HISTORIA.md` parte F0. A acusação: `HISTORIA.md` parte C.
+
+## Capítulo 2 agora (Peso · «PENA IGUAL CRIME BOATO»)
+16 salas de puzzle + 2 respiros. Ferramentas: só Peso nas 3 primeiras (ensinar), Peso + Fogo nas 5 seguintes, Peso + Fogo + giz da s10 em diante.
+
+| sala | nome | estado |
+|---|---|---|
+| s1–s3 | A Placa · Os Quatro Pratos · O Contrapeso | prontas |
+| s4 | A Casa das Máquinas (respiro 1, C7, folha p20) | pronta |
+| s5–s9 | A Lousa de Pedra · As Gangorras · A Balança Acesa · As Pontes Levadiças · A Gaiola | prontas |
+| — | a cena do giz (2º andar da Biblioteca) | pronta |
+| s10 | O Arquivo Alto | pronta |
+| s11 | O Mirante dos Pesos (respiro 2, C8, folha p24) | pronta; **a C8 nova no jogo** (05/12, opção A do Pedro, DESIGN §156: a lona que o Fogo queima, a capa polida que só o giz esfregado mostra, as placas que travam; a gema `c8` continua aqui); **arte feita** (05/12, cenógrafo, DESIGN §156.1: a lona como entulho, a lingueta à vista, o polido em véu) |
+| s12–s14 | A Lacuna · A Lousa de Giz · O Móbile (o 4º furo da face 4) | prontas |
+| s15 | A Balança que Fala (3ª gema, `esc`) | **pronta**: puzzle, textos e arte (05/12: a arte trazida de volta de `docs/pausado/`, DESIGN §142.6; a legenda «Iguais por fora.» e o inglês «The Scale that Speaks» já no jogo) |
+| s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **pronta**: puzzle, arte e textos (05/12: os textos do narrador, DESIGN §143.8: legenda «Fuligem até o teto.», o nome e o erro confirmados, sem pensamento nem fala; a folha **p26** no segredo da laje que a cal contorna no escuro, perto da entrada; antes: puzzle trazido do patch e conferido pelo enigmista, DESIGN §143.6; a arte, §143.7: as canaletas de parede num cordão de pedra com fuligem, o brilho da frente de fogo, as prateleiras do óleo, o contrapeso da porta que desce quando ela abre; resolvida no navegador com arremessos de verdade, PC e celular) |
+| s17 | O Ensaio (supor e conferir: os cestos da s15 com boatos e a lei; o dado vai no CRIME) | **puzzle no jogo** (05/12, enigmista, DESIGN §157): a ficha conferida de novo e mantida; a sala na planta (porta a -12, a s18 desce dentro do salão); a tábua da porta no fundo, alta, à vista dos dois pratos; o desvio com a grade para o salão (a vista declarada para a s18) e a folha **p27** (a lisa e o soquete frio); resolvida no navegador com ações de verdade, PC e celular; **arte feita** (05/12, cenógrafo, DESIGN §157.5: a antessala do salão, uma nave fria; o lampião da roldana em cima da tábua da porta e a lanterna no nicho da lei; as vigas, o banco do fundo, o dreno da galeria; o vão escuro atrás da grade e a lisa num tom frio); **textos feitos** (05/12, narrador, DESIGN §157.6: o nome «O Ensaio» confirmado, a legenda «Ar frio, lá do fundo.», o título dos autos ANTES (DE NOVO não: palavra de final e a palavra dela), o erro de sempre, sem pensamento nem fala; a p27 conferida e mantida; a contagem do banco é dela). **Pronta** |
+| s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | por fazer: **ficha nova pela régua nova** (06/12, enigmista; `docs/DIFICULDADE.md` §12: a viga da PENA com dois pratos, 1944 tentativas, julgamento no escuro; prova em `tools/verify_c2_balanca_grande.mjs`), aguarda o Pedro |
+| — | a passagem 2→3 (cartão «DOIS · A Medida», como a 1→2) | por fazer |
+
+Cada sala: enigmista (puzzle + verificador) → cenógrafo (arte) → narrador (textos), um commit por etapa. Fichas: `docs/cap2/puzzles.md`.
+**Cuidado com a repetição (pedido do Pedro, 30/11):** um tipo de puzzle pode voltar, mas sempre mais complexo. As balanças e os cestos voltam
+muito neste capítulo; o enigmista mantém a tabela «o que cada sala traz de novo» em `docs/cap2/puzzles.md` e a escada dos cestos (s15, s17,
+s18).
+
+## Próximos passos (em ordem)
+**A dificuldade (Pedro, 05 e 06/12: «justo e muito difícil»):** a régua nova está em `docs/DIFICULDADE.md` (`DESIGN.md` §158): a sorte ínfima é lei
+(no máximo 1 em 1000 por tentativa; testar à força 5 vezes o pensar, 8 no fim), nenhuma dica de mecânica, o erro reseta a sala. O Pedro aprova a
+lista antes de qualquer sala mudar: o motor comum das leis primeiro (as ajudas saem, o reset entra, nos dois capítulos); no cap. 2 ficam só a C7, a
+C8 e a s16, o resto sobe ou é refeito (s18 primeiro); no cap. 1, o Tribunal e a Memória primeiro.
+0. **Desempenho (prioridade do Pedro, 30/11).** Feito (§144): a gema da Cisterna não congela mais (a cena anda pelo relógio, com guarda);
+   o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
+   do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o
+   trabalho de cada quadro no celular (picos ainda acima de 50 ms; medir com `tools/verify_desempenho.mjs`) e testar no Android do Pedro.
+   **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6), o puzzle da s16 (§143.6), a arte dela (§143.7) e a C8 nova (§156) já estão
+   no jogo; o patch de `docs/pausado/` acabou (nada mais ficou lá).
+   A arte da C8 (s11) está feita (DESIGN §156.1): a lona velha que não lê como peça, a lingueta que salta na placa travada, o polido como um trecho mais liso.
+1. Terminar o capítulo 2: os textos da s17, a s18 e a passagem 2→3; perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
+2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
+3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
+4. Arrumação do código: feita (§145–146): o `scene.ts` caiu de ~7 mil para ~1.510 linhas; os subsistemas estão em `src/scene/engine/`
+   (fábricas com o contexto `cx`), inclusive o laço (`frame.ts`), o dado (`diehud.ts`, `die.ts`), o salvamento e a qualidade. Se um dia
+   precisar, ainda dá para tirar no mesmo molde o giz, o caderno, o altar, a queima e a cena de acordar.
+   Documentação revista (01/12): o `README.md` da raiz, as faces em `PUZZLES.md` e `docs/VISAO_GERAL.md` (no dado: 3 Fogo, 2 Peso, 1 Eco,
+   4 Troca, 5 Deslizar, 6 Atravessar; o Ricochete virou Eco) e **um comando só para conferir tudo: `npm run verificar`** (com `-- --tudo`,
+   também o build, a colisão e a gema). O `DESIGN.md` fica como diário, sem reorganizar.
+
+**Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
+jogando e os relatórios de erro do aparelho dele.
+
+## Ideias e pendências guardadas (não esquecer, não agora)
+- **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria e **difícil de achar** (achar que existe já é
+  parte do puzzle); nem toda constelação precisa dar gema. O capítulo 1 fica como está (C1, C2, C3, C6 e a C-Bib); o capítulo 2 tem duas (C7 e
+  a C8, refeita); dos capítulos 3 em diante, menos (uma por capítulo, no máximo duas). **A C8 nova está no jogo (05/12, opção A do Pedro,
+  DESIGN §156):** a lona que queima e esconde a lousa, a capa polida do parapeito que só o giz esfregado mostra, as placas que travam e fazem do
+  dado a pena; a antiga (as pedras nas cordas) saiu. Ela dá a mesma gema `c8` (o orçamento do capítulo é 3; quem já a tinha, continua com ela).
+- O giz no chão de longe vira pontinhos: garantir no mínimo 1 pixel de tela no traço (proposta do cenógrafo, `DESIGN.md` §141.1).
+- Build da armação do dado; ranking por número de arremessos; minimapa com anotações persistentes (`CLAUDE.md`, «ficam para depois»).
+- Os segredos opcionais estilo Metroidvania que precisam de faces futuras (a gema escondida da sala 4 do cap. 1 espera o Eco).
+- Apagar as linhas «TESTE» no Supabase do Pedro (quando ele quiser).
+- **Relatórios de erro automáticos (02/12, `DESIGN.md` §148):** feitos (erro, congelou, lento, placa caiu → Supabase; `?admin=1` aba Relatórios,
+  «Copiar para o Claude»). **Falta o Pedro rodar uma vez `tools/supabase/relatorios.sql`** no SQL Editor (com o e-mail dele no lugar do marcador).
+- **Feito (03/12), falta o Pedro ver o vídeo (`docs/videos/tribunal_peso_caderno.mp4`).** Quando o jogador ganha o Peso (Tribunal), o dado diz «IGUAL» · «VOCÊ ABRIR LIVRO»
+  (a frase do Vestíbulo), o caderno pulsa como na folha nova e abre na página das faces, onde a interrogação virou o IGUAL; pensamento «Agora
+  são duas.» · «O símbolo que acendeu na parede.» (3 idiomas); ao fechar, «PLACA». Os passos e o caso de quem não abre: `DESIGN.md` §149
+  (a página das faces: §147).
+
+- **Um projeto no mesmo universo, depois do jogo (ideia do Pedro, 02/12):** uma história de antes do jogo sobre os Contáveis (um joguinho, um
+  livro ou um diário). Só depois de «Sentença» terminado, para não entregar os segredos (a Casa ser um dado, a pergunta do Juiz).
+  Ideia de formato (Pedro, 03/12): um jogo de puzzle e aventura em **terceira pessoa, câmera isométrica**, personagem 3D e o mesmo pixel art;
+  um Contável como protagonista, **no auge da civilização**; os mesmos glifos e dados; puzzle e aventura sem combate (Pedro, 03/12): andar, pular, correr,
+  mecanismos que levantam o chão para alcançar lugares, e a língua no centro (ideia: escrever a giz dá um efeito que passa, porque é boato;
+  lançar o dado sobre a frase o deixa para sempre, porque vira pedra). **Mockup aprovado pelo Pedro (03/12):**
+  `docs/mockups/isometrico/` (a cena, o código e as imagens). Só depois de «Sentença» terminado.
+
+- **O mundo dos Contáveis** (02/12): conversado com o Pedro em `docs/mundo/MUNDO.md` (a base do universo antes da bíblia e dos livros). Daí
+  saem, depois: os livros da Biblioteca (estilo Skyrim) e os murais do céu noturno na Biblioteca.
+
+- **Botão de inspecionar e livros pela Casa: não por enquanto** (Pedro, 03/12). Talvez, perto do fim, uma sala com o resto do conhecimento dos
+  Contáveis (`docs/mundo/MUNDO.md`).
+
+## Onde está cada coisa
+| assunto | documento |
+|---|---|
+| o estado e o próximo passo | **este arquivo** |
+| a história inteira (a bíblia, aprovada) | `HISTORIA.md` |
+| a língua e a gramática | `LINGUA.md`; as 174 palavras em `tools/lexicon.mjs` → `docs/lingua/LEXICON.md` |
+| a direção de arte | `DIRECAO_DE_ARTE.md` |
+| a solução de cada puzzle | `PUZZLES.md` (provada em `tools/verify_*.mjs`) |
+| o projeto do capítulo 2 | `docs/cap2/` (planta, puzzles, textos, arte, som, a passagem) |
+| as decisões e o porquê (o diário do projeto) | `DESIGN.md`; o índice «como é hoje» fica no começo dele |
+| as regras de trabalho (planta antes, 3 idiomas, enigmista, decisões de detalhe) | `CLAUDE.md` da raiz |
+| o catálogo completo do que existe no jogo | `docs/VISAO_GERAL.md` |
+| a interface de lançamento | `INTERFACE.md` |
+| as propostas antigas da sessão de puzzles (histórico) | `PUZZLES_PROPOSTAS.md` |

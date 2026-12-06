@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SUPA_KEY, SUPA_URL } from '../story/players';
 import { ROOM_NAMES } from '../story/roomnames';
+import { Relatorios } from './AdminRelatorios';
 import './admin.css';
 
 // A TELA DE ADMINISTRADOR (pedido do Pedro, DESIGN.md §108): `?admin=1` no endereço do jogo. Só o Pedro entra (o login é o usuário dele
@@ -99,6 +100,8 @@ export function Admin() {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [at, setAt] = useState<Date | null>(null);
+  // as abas: quem jogou (§108) e os relatórios de erro automáticos (§148); `?admin=1&aba=relatorios` abre direto na segunda
+  const [tab, setTab] = useState<'jogadores' | 'relatorios'>(() => (new URLSearchParams(location.search).get('aba') === 'relatorios' ? 'relatorios' : 'jogadores'));
 
   useEffect(() => {
     document.title = 'Sentença · administrador';
@@ -216,22 +219,33 @@ export function Admin() {
   return (
     <div className="adm">
       <header className="adm-head">
-        <h1>Sentença · quem jogou</h1>
+        <h1>Sentença · {tab === 'jogadores' ? 'quem jogou' : 'relatórios'}</h1>
         <div className="adm-actions">
-          <button onClick={() => void load()} disabled={busy}>
-            {busy ? 'Lendo…' : 'Atualizar'}
-          </button>
+          {tab === 'jogadores' && (
+            <button onClick={() => void load()} disabled={busy}>
+              {busy ? 'Lendo…' : 'Atualizar'}
+            </button>
+          )}
           <button onClick={logout}>Sair</button>
         </div>
       </header>
-      {at && (
+      <nav className="adm-tabs" role="tablist" aria-label="Abas">
+        <button role="tab" aria-selected={tab === 'jogadores'} className={tab === 'jogadores' ? 'on' : ''} onClick={() => setTab('jogadores')}>
+          Jogadores
+        </button>
+        <button role="tab" aria-selected={tab === 'relatorios'} className={tab === 'relatorios' ? 'on' : ''} onClick={() => setTab('relatorios')}>
+          Relatórios
+        </button>
+      </nav>
+      {tab === 'relatorios' && <Relatorios session={valid} onLost={logout} />}
+      {tab === 'jogadores' && at && (
         <p className="adm-dim">
           Lido às {String(at.getHours()).padStart(2, '0')}:{String(at.getMinutes()).padStart(2, '0')}. Cada linha é um aparelho (sem nome: reconheça pelo
           aparelho e pelo horário).{tests > 0 && ` ${tests} linha${tests > 1 ? 's' : ''} de teste escondida${tests > 1 ? 's' : ''}.`}
         </p>
       )}
-      {err && <p className="adm-err">{err}</p>}
-      {rows && (
+      {tab === 'jogadores' && err && <p className="adm-err">{err}</p>}
+      {tab === 'jogadores' && rows && (
         <>
           <section className="adm-tiles" aria-label="Resumo">
             <Tile n={sum.devices} label="aparelhos abriram o jogo" />

@@ -151,6 +151,7 @@ export function onTorchModel(cb: (m: THREE.Group | null) => void) {
 // frente; o topo da gaiola fica 0,47 m acima (a chama do jogo, de 0,42 a 0,72, sai de dentro dela). `fallback` monta a tocha antiga.
 export function wallTorch(parent: THREE.Object3D, x: number, y: number, z: number, nx: number, nz: number, fallback: (holder: THREE.Group) => void) {
   const holder = new THREE.Group();
+  holder.userData.noCollide = true; // (tocha de parede: fica acima da cabeça e encostada na pedra; não segura o dado nem o jogador, DESIGN.md §124)
   holder.position.set(x - nx * 0.1, y + 0.47, z - nz * 0.1);
   holder.rotation.y = Math.atan2(-nz, nx);
   parent.add(holder);

@@ -1,0 +1,535 @@
+// O CARREGAMENTO (DESIGN.md §80, §105, §144): begin, as telas de carregamento (abertura e Novo jogo), o aquecimento da placa de vídeo
+// (materiais e texturas pagos antes de o jogo começar) e as texturas das salas longe saindo da placa (VRAM, celular).
+// Saiu do scene.ts (DESIGN.md §145); o estado compartilhado chega pelo contexto (cx).
+import * as THREE from 'three';
+import type { Text } from '../../i18n';
+import { roomTitle } from '../../story/roomnames';
+import { Sfx } from '../audio';
+import { Place } from '../place';
+import { createDiaryBook } from '../../book/book3d';
+import { diary } from '../../story/diary';
+import { ui } from '../../story/ui';
+import { progress } from '../../story/progress';
+import { saves } from '../../story/save';
+import { DieLife, type LifeTarget } from '../dielife';
+import { configStore } from '../../story/config';
+import type { Room } from '../types';
+import { makeGemScene } from '../gemscene';
+import { loading } from '../../story/loading';
+import { makeLoadArt } from '../../ui/loadart';
+import { stats } from '../../story/stats';
+import { players } from '../../story/players';
+import type { SceneOptions } from './api';
+
+// o que o trecho usa do createScene (getters e setters lá no scene.ts)
+export interface BootCtx {
+  readonly announced: Set<number>;
+  readonly blendAtmosphere: (dt: number, snap?: boolean) => void;
+  readonly book: ReturnType<typeof createDiaryBook>;
+  readonly bookRenderer: THREE.WebGLRenderer;
+  readonly bookScene: THREE.Scene<THREE.Object3DEventMap>;
+  booting: boolean;
+  readonly camera: THREE.PerspectiveCamera;
+  readonly caption: (title: Text, sub: Text, color: string, kind?: "room") => void | undefined;
+  readonly CHALK_OK: boolean;
+  readonly COARSE: boolean;
+  readonly curRoom: number;
+  readonly dieCam: THREE.PerspectiveCamera;
+  dieCine: number;
+  dieCineTarget: number;
+  readonly dieScene: THREE.Scene<THREE.Object3DEventMap>;
+  drawn: number;
+  readonly EYE: number;
+  eyesShut: boolean;
+  readonly fadeMat: THREE.MeshBasicMaterial;
+  feetY: number;
+  readonly gemFx: ReturnType<typeof makeGemScene>;
+  goT: number;
+  hasChalk: boolean;
+  hasDie: boolean;
+  readonly life: DieLife;
+  loadT: number;
+  mode: 'title' | 'play' | 'load';
+  readonly opts: SceneOptions;
+  readonly places: Place[];
+  readonly pos: THREE.Vector3;
+  readonly postMat: THREE.ShaderMaterial;
+  readySent: boolean;
+  readonly renderer: THREE.WebGLRenderer;
+  readonly requestLock: () => void;
+  readonly rooms: Room[];
+  readonly rt: THREE.WebGLRenderTarget<THREE.Texture<unknown, THREE.TextureEventMap>>;
+  readonly rtHud: THREE.WebGLRenderTarget<THREE.Texture<unknown, THREE.TextureEventMap>>;
+  readonly scene: THREE.Scene<THREE.Object3DEventMap>;
+  readonly sfx: Sfx;
+  shadowsDirty: boolean;
+  readonly spawnIn: (i: number) => void;
+  readonly startIntro: () => void;
+  readonly titleDieHome: () => void;
+  readonly titleRim: THREE.DirectionalLight;
+  readonly titleShadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial, THREE.Object3DEventMap>;
+  readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
+  veil: number;
+  veilGo: boolean;
+  veilQuad: boolean;
+  vramRoom: number;
+  warmState: 'no' | 'going' | 'done';
+  warmT0: number;
+  yaw: number;
+}
+
+export function createBoot(cx: BootCtx) {
+  // sai da tela inicial: continua de onde o espaço ativo parou (ou acorda, num jogo novo).
+  // `load`: passa antes pela TELA DE CARREGAMENTO (DESIGN.md §80): o lugar é preparado por baixo do véu preto, o mundo fica parado e o jogo
+  // só começa com loadGo() (o clique ou toque do fim do carregamento, que também libera o som e prende o mouse)
+  let begun = false;
+  let goPending: { cap: (() => void) | null; intro: boolean } | null = null;
+  const begin = (load = false) => {
+    if (begun) return;
+    begun = true;
+    // a música do jogo começa em silêncio e entra devagar: vindo da tela inicial, logo depois que a do menu some; num jogo novo, só depois
+    // de o jogador acordar (o poço, o vento e as gotas primeiro). (Com o som ainda preso, ela espera o 1º gesto: o clique do fim do carregamento)
+    cx.sfx.scene('game', { wait: !progress.has('intro') ? 22 : cx.mode === 'title' ? 2.5 : 5 });
+    cx.mode = load ? 'load' : 'play';
+    ui.setMenu(load ? 'loading' : null);
+    cx.dieCineTarget = 0;
+    cx.dieCine = 0;
+    cx.titleShadow.visible = false;
+    cx.titleDieHome();
+    cx.titleRim.intensity = 0;
+    cx.postMat.uniforms.uBlur.value = 0;
+    cx.postMat.uniforms.uBright.value = 1 + configStore.get().brightness * 0.07;
+    cx.fadeMat.color.setHex(0x000000);
+    cx.eyesShut = false;
+    cx.hasDie = progress.has('dado');
+    cx.hasChalk = cx.CHALK_OK && progress.has('giz');
+    const m = saves.meta();
+    if (m) {
+      // a lista de salas pode ter mudado (uma sala nova no meio): procura a sala salva pelo NOME
+      const bare = (n: string) => n.replace(/^Sala \d+ · /, '');
+      if (cx.rooms[m.room] && bare(cx.rooms[m.room].name) !== bare(m.roomName)) {
+        const k = cx.rooms.findIndex((r) => bare(r.name) === bare(m.roomName));
+        if (k >= 0) m.room = k;
+      }
+    }
+    if (m && progress.has('intro') && m.room >= 0 && m.room < cx.rooms.length && saves.saving()) {
+      for (let i = 0; i < m.room; i++) cx.rooms[i].skip?.();
+      if (m.solvedHere) cx.rooms[m.room].skip?.();
+      cx.spawnIn(m.room);
+      const r = cx.rooms[m.room];
+      const gy = r.groundY(m.x, m.z, m.feet);
+      // a posição salva só vale se ainda há chão ali (senão, o começo da sala)
+      if (Number.isFinite(gy) && Math.abs(gy - m.feet) < 1.2) {
+        cx.toW(m.room, cx.pos.set(m.x, gy, m.z));
+        cx.feetY = cx.pos.y;
+        cx.pos.y = cx.feetY + cx.EYE;
+        cx.yaw = m.yaw + cx.places[m.room].yaw;
+      }
+      for (let i = 0; i <= m.room; i++) cx.announced.add(i);
+      diary.visitRoom(r.name);
+      goPending = { cap: () => cx.caption(roomTitle(r.name), r.subtitle, '#ffd36b', 'room'), intro: false };
+    } else {
+      cx.spawnIn(0);
+      cx.announced.add(0);
+      diary.visitRoom(cx.rooms[0].name);
+      goPending = { cap: null, intro: !progress.has('intro') };
+    }
+    cx.blendAtmosphere(0, true);
+    cx.opts.onInventory?.({ die: cx.hasDie, chalk: cx.hasChalk });
+    if (load) {
+      // o véu preto cobre o mundo; o dado fica no canto, de rosto para o jogador (loadPose)
+      cx.veil = 1;
+      cx.veilGo = false;
+      cx.veilQuad = true;
+      cx.loadT = 0;
+      cx.drawn = 0;
+      barShown = 0;
+      loadArt.reset();
+      loading.set(0, false, cx.sfx.unlocked); // (o "pronto" da tela da abertura não vale para esta)
+      cx.dieCineTarget = 1;
+      cx.dieCine = 1;
+      cx.life.settle();
+    } else loadGo();
+  };
+  // a abertura: a tela de carregamento por cima da tela inicial (que segue no preto, se preparando); no fim o dado sai pulando como no Novo jogo
+  const bootTick = (rdt: number) => {
+    bootT += rdt;
+    if (cx.goT >= 0) {
+      cx.goT += rdt;
+      if (cx.goT >= 0.5) {
+        cx.goT = -1;
+        cx.booting = false;
+        cx.postMat.uniforms.uBack.value = 0; // (a tela inicial está no preto: o véu dela só se abre depois da editora)
+        cx.opts.onBooted?.();
+        return;
+      }
+    }
+    cx.postMat.uniforms.uBright.value = 1 + configStore.get().brightness * 0.07; // (a tela inicial apaga o brilho enquanto está no preto)
+    loadBackTick(rdt);
+  };
+  const bootGo = () => {
+    if (!cx.booting || cx.goT >= 0) return;
+    cx.goT = 0;
+    cx.life.hop(3.6);
+  };
+  // o clique de começar: o dado sai pulando para a direita e a parede escurece (0,5 s); depois, o jogo (finishGo)
+  const loadGo = () => {
+    if (!goPending) return;
+    if (cx.mode === 'load') {
+      if (cx.goT >= 0) return;
+      cx.goT = 0;
+      cx.requestLock(); // (ainda dentro do clique: sem gesto o navegador recusa prender o mouse)
+      cx.life.hop(3.6);
+      return;
+    }
+    finishGo(true);
+  };
+  const finishGo = (lock: boolean) => {
+    const g = goPending;
+    if (!g) return;
+    goPending = null;
+    cx.postMat.uniforms.uBack.value = 0;
+    cx.titleRim.intensity = 0;
+    cx.titleRim.color.setHex(0xc8d6ff);
+    cx.titleRim.position.set(-0.4, 1.2, -1.6);
+    cx.titleRim.target.position.set(0, 0, 0);
+    cx.titleRim.target.updateMatrixWorld();
+    if (cx.mode === 'load') {
+      cx.mode = 'play';
+      ui.setMenu(null);
+      cx.dieCineTarget = 0;
+      cx.dieCine = 0;
+      cx.titleDieHome();
+    }
+    stats.event(g.intro ? 'novo-jogo' : 'continuou'); // (as estatísticas do Pedro, DESIGN.md §107)
+    if (g.intro) players.newGame(); // (os jogadores no Supabase, §108)
+    if (g.intro) {
+      cx.veil = 0;
+      cx.veilGo = false;
+      cx.veilQuad = false;
+      cx.startIntro(); // a cena de acordar começa no preto e abre sozinha (toma o plano preto para si)
+    } else if (cx.veil > 0) {
+      cx.veilGo = true;
+      window.setTimeout(() => g.cap?.(), 700);
+    } else g.cap?.();
+    if (lock) cx.requestLock();
+  };
+  // pronto? (a tela inicial espera o cenário; a de carregamento espera também o som). O tempo máximo evita esperar para sempre por um
+  // arquivo que não vem
+  let readyT = 0;
+  // A TELA DE CARREGAMENTO DA ABERTURA (pedido do Pedro, DESIGN.md §105): ao abrir o jogo, antes do idioma, da editora e da tela inicial, a
+  // MESMA tela do Novo jogo (a parede, a frase que a luz enche, o dado 2D) espera tudo chegar: modelos, fonte, sons e a placa de vídeo com os
+  // materiais de todas as salas. Por baixo, a tela inicial já se prepara no preto. Antes, a escolha do idioma subia vazia (a fonte ainda vindo)
+  let bootT = 0;
+  let barShown = 0; // a barra como o jogador a vê (anda macio até o valor de verdade)
+  // PREPARAR A PLACA DE VÍDEO (DESIGN.md §104): na primeira vez que uma sala aparecia, a placa de vídeo montava os materiais dela (os
+  // "shaders") e recebia as texturas, e o quadro engasgava (a Biblioteca, quase 1 s num aparelho lento). Agora, assim que os modelos chegam:
+  //  · os MATERIAIS de todas as salas são montados de uma vez (em paralelo quando o navegador deixa: compileAsync), montados para a imagem do
+  //    pós-processo, onde a sala é desenhada; a tela de carregamento espera isso terminar;
+  //  · as TEXTURAS (~100 MB no capítulo 1) sobem aos poucos, das salas mais perto do jogador para as mais longe: ~10 ms por quadro nas
+  //    telas de carregamento e inicial (nada a jogar ali), ~2 ms durante o jogo. Uma sala que aparece antes de a fila chegar nela sobe as
+  //    dela na hora, como antes.
+  const texQueue: THREE.Texture[] = [];
+  const texOf = (o: THREE.Object3D, out: Set<THREE.Texture>) => {
+    const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+    if (!m) return;
+    for (const mt of Array.isArray(m) ? m : [m]) {
+      for (const v of Object.values(mt as unknown as Record<string, unknown>)) if ((v as THREE.Texture)?.isTexture) out.add(v as THREE.Texture);
+      const u = (mt as THREE.ShaderMaterial).uniforms;
+      if (u) for (const k in u) if ((u[k]?.value as THREE.Texture)?.isTexture) out.add(u[k].value as THREE.Texture);
+    }
+  };
+  // A MEMÓRIA DA PLACA NO CELULAR (DESIGN.md §144). A fila acima punha na placa as texturas de TODAS as salas: ~1700 texturas, ~140 MB no
+  // capítulo 1 e ~225 MB com o capítulo 2, para sempre, mais o contexto do caderno. No celular, é essa conta que derruba a placa de vídeo
+  // quando um segundo contexto entra (a gema, o caderno). Agora, no celular (toque), só sobem as texturas das salas PERTO do jogador (a
+  // caixa da sala a menos de 15 m da caixa da sala atual, ou a anterior e a seguinte na lista), e as das salas LONGE (mais de 35 m e fora
+  // da vizinhança da lista) saem da placa quando ele muda de sala. Uma textura usada por qualquer sala perto, ou por nada de sala (o HUD, o
+  // corredor), fica. Se uma sala longe aparecer, o motor sobe as dela na hora, como antes do §104. `?vram=tudo` volta ao de antes.
+  const VRAM = cx.COARSE && new URLSearchParams(location.search).get('vram') !== 'tudo' ? { keep: 15, drop: 35 } : null;
+  const roomBoxes: THREE.Box3[] = [];
+  const texOwners = new Map<THREE.Texture, number[]>();
+  const vramStats = { dropped: 0, kept: 0, queued: 0 };
+  const boxGap = (a: THREE.Box3, b: THREE.Box3) => {
+    if (a.isEmpty() || b.isEmpty()) return Infinity;
+    const dx = Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x);
+    const dy = Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y);
+    const dz = Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z);
+    return Math.hypot(dx, dy, dz);
+  };
+  const vramIndex = () => {
+    if (roomBoxes.length) return;
+    cx.rooms.forEach((r, i) => {
+      roomBoxes[i] = new THREE.Box3().setFromObject(r.group);
+      const set = new Set<THREE.Texture>();
+      r.group.traverse((o) => texOf(o, set));
+      set.forEach((tx) => {
+        const own = texOwners.get(tx);
+        if (own) own.push(i);
+        else texOwners.set(tx, [i]);
+      });
+    });
+    // o que não é de sala nenhuma (corredores, HUD, efeitos soltos na cena) conta como sempre perto (-1)
+    const roomGroups = new Set<THREE.Object3D>(cx.rooms.map((r) => r.group));
+    const loose = new Set<THREE.Texture>();
+    cx.scene.children.forEach((c) => !roomGroups.has(c) && c.traverse((o) => texOf(o, loose)));
+    loose.forEach((tx) => {
+      const own = texOwners.get(tx);
+      if (own) own.push(-1);
+    });
+  };
+  // perto (`r` = keep) ou não-longe (`r` = drop) da sala atual
+  const vramNear = (cur: number, r: number) => {
+    const n = cx.rooms.map((_, i) => Math.abs(i - cur) <= 1 || boxGap(roomBoxes[i], roomBoxes[cur]) < r);
+    return Object.assign(n, { [-1]: true }) as boolean[];
+  };
+  const onCard = (tx: THREE.Texture) => (cx.renderer.properties.get(tx) as { __webglInit?: boolean }).__webglInit === true;
+  const vramMove = () => {
+    cx.vramRoom = cx.curRoom;
+    vramIndex();
+    const near = vramNear(cx.curRoom, VRAM!.keep);
+    const notFar = vramNear(cx.curRoom, VRAM!.drop);
+    const want: THREE.Texture[] = [];
+    texOwners.forEach((own, tx) => {
+      if (own.some((i) => near[i])) {
+        if (!onCard(tx)) want.push(tx);
+      } else if (!own.some((i) => notFar[i]) && onCard(tx)) {
+        tx.dispose(); // (sai da placa; a imagem fica na memória e sobe de novo se a sala voltar a ficar perto)
+        vramStats.dropped++;
+      }
+    });
+    // a fila passa a ser só a das salas perto, as da sala atual por último (pop tira do fim)
+    want.sort((a, b) => Math.min(...texOwners.get(b)!.map((i) => Math.abs(i - cx.curRoom))) - Math.min(...texOwners.get(a)!.map((i) => Math.abs(i - cx.curRoom))));
+    texQueue.length = 0;
+    texQueue.push(...want);
+    vramStats.queued += want.length;
+  };
+  // deixa visível, só durante `fn`, tudo o que está escondido embaixo de `root`. As LUZES ficam como estavam (uma luz a mais muda a conta dos
+  // materiais, e o material montado com ela não serviria): a luz de uma sala escondida que ficaria acesa com a sala é apagada nesse meio-tempo
+  const showAll = <R,>(root: THREE.Object3D, fn: () => R): R => {
+    const lit = new Set<THREE.Object3D>();
+    root.traverseVisible((o) => (o as THREE.Light).isLight && lit.add(o));
+    const hidden: THREE.Object3D[] = [];
+    const dark: THREE.Object3D[] = [];
+    root.traverse((o) => {
+      if ((o as THREE.Light).isLight) {
+        if (o.visible && !lit.has(o)) {
+          dark.push(o);
+          o.visible = false;
+        }
+      } else if (!o.visible) {
+        hidden.push(o);
+        o.visible = true;
+      }
+    });
+    try {
+      return fn();
+    } finally {
+      for (const o of hidden) o.visible = false;
+      for (const o of dark) o.visible = true;
+    }
+  };
+  // UM QUADRO DE TUDO, na tela de carregamento (DESIGN.md §144, pedido do Pedro: pagar ali toda "primeira vez"). Montar os materiais não basta:
+  // a primeira vez que algo é DESENHADO ainda sobe as malhas para a placa, e as sombras montam os materiais delas (a sombra de cada chama).
+  // Então o mundo inteiro (todas as salas, o escondido também, sem cortar o que está fora da câmera) é desenhado uma vez na imagem do
+  // pós-processo, com as sombras, e o dado e o giz do HUD também. O quadro seguinte desenha por cima; o jogador nunca vê este
+  const fullWarm = () => {
+    const t0 = performance.now();
+    const culled: THREE.Object3D[] = [];
+    const prevRt = cx.renderer.getRenderTarget();
+    try {
+      showAll(cx.scene, () => {
+        cx.scene.traverse((o) => {
+          if (o.frustumCulled) {
+            culled.push(o);
+            o.frustumCulled = false;
+          }
+        });
+        cx.renderer.shadowMap.needsUpdate = true;
+        // (e todas as luzes com sombra refazem o mapa: as chamas do pool e a luz principal de cada sala montam os materiais da sombra)
+        cx.scene.traverse((o) => {
+          const l = o as THREE.PointLight;
+          if (l.isLight && l.castShadow && l.shadow) l.shadow.needsUpdate = true;
+        });
+        cx.renderer.setRenderTarget(cx.rt);
+        // (as salas longe e as vizinhas cortadas ficam nas camadas 1 e 2, que a câmera não vê: neste quadro ela vê)
+        const mask = cx.camera.layers.mask;
+        cx.camera.layers.enable(1);
+        cx.camera.layers.enable(2);
+        try {
+          cx.renderer.render(cx.scene, cx.camera);
+        } finally {
+          cx.camera.layers.mask = mask;
+        }
+      });
+      showAll(cx.dieScene, () => {
+        cx.renderer.setRenderTarget(cx.rtHud);
+        cx.renderer.render(cx.dieScene, cx.dieCam);
+      });
+    } catch (e) {
+      if (import.meta.env.DEV) console.warn('[placa de vídeo] o quadro de tudo falhou (cada coisa se prepara na primeira vez):', e);
+    } finally {
+      for (const o of culled) o.frustumCulled = true;
+      cx.renderer.setRenderTarget(prevRt);
+      cx.shadowsDirty = true;
+    }
+    if (import.meta.env.DEV) console.info(`[placa de vídeo] um quadro de tudo em ${Math.round(performance.now() - t0)} ms (${cx.renderer.info.memory.geometries} malhas na placa)`);
+  };
+  const warmUp = () => {
+    cx.warmState = 'going';
+    cx.warmT0 = performance.now();
+    try {
+      cx.scene.updateMatrixWorld(true);
+      // a fila das texturas: a sala do jogador e as vizinhas primeiro
+      const seen = new Set<THREE.Texture>();
+      const order = cx.rooms.map((_, i) => i).sort((a, b) => Math.abs(a - cx.curRoom) - Math.abs(b - cx.curRoom));
+      const queue: THREE.Texture[] = [];
+      const take = (g: THREE.Object3D) => {
+        const set = new Set<THREE.Texture>();
+        g.traverse((o) => texOf(o, set));
+        set.forEach((tx) => {
+          if (seen.has(tx) || (tx as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture || (tx as THREE.DepthTexture).isDepthTexture) return;
+          seen.add(tx);
+          queue.push(tx);
+        });
+      };
+      order.forEach((i) => take(cx.rooms[i].group));
+      take(cx.scene);
+      let warmList = queue;
+      if (VRAM) {
+        // (celular, §144: só as texturas das salas perto, e as que não são de sala nenhuma)
+        vramIndex();
+        cx.vramRoom = cx.curRoom;
+        const near = vramNear(cx.curRoom, VRAM.keep);
+        warmList = queue.filter((tx) => {
+          const own = texOwners.get(tx);
+          return !own || own.some((i) => near[i]);
+        });
+        vramStats.kept = warmList.length;
+      }
+      texQueue.push(...warmList.reverse()); // (pop tira do fim: o fim é o mais perto)
+      // os materiais: montados para a imagem do pós-processo (a sala é desenhada nela, não direto na tela; senão a placa de vídeo monta
+      // tudo de novo na primeira vez de cada sala)
+      const prevRt = cx.renderer.getRenderTarget();
+      cx.renderer.setRenderTarget(cx.rt);
+      // (DESIGN.md §144) com TUDO visível durante a chamada: o three só monta o que está visível, e o que nasce escondido (a gema no nicho, o
+      // pilar que sobe, a cal, a chama do dado queimando, os efeitos) montava o material na primeira vez que aparecia, no meio do jogo
+      let job: Promise<unknown>;
+      try {
+        job = showAll(cx.scene, () => cx.renderer.compileAsync(cx.scene, cx.camera));
+      } finally {
+        cx.renderer.setRenderTarget(prevRt);
+      }
+      // O CADERNO TAMBÉM (DESIGN.md §144): o contexto gráfico do caderno só montava os materiais e recebia as texturas na primeira vez que
+      // aparecia, e numa partida continuada essa primeira vez era a cena da gema (9 materiais e 8 texturas no meio dela). Agora tudo dele (o
+      // livro, as folhas que viram, a placa do fundo, a gema, o halo e o pó) é montado aqui, com tudo visível só durante a chamada
+      const bookJob = (() => {
+        try {
+          const j = showAll(cx.bookScene, () => cx.bookRenderer.compileAsync(cx.bookScene, cx.dieCam));
+          const bt = new Set<THREE.Texture>();
+          cx.bookScene.traverse((o) => texOf(o, bt));
+          bt.forEach((tx) => cx.bookRenderer.initTexture(tx));
+          // e desenha o caderno uma vez, escondido (o canvas dele está fora da tela), para subir as malhas: a primeira vez que ele aparece
+          // (a tecla J, a gema) já não monta nada
+          return j
+            .catch(() => undefined)
+            .then(() => {
+              showAll(cx.bookScene, () => cx.bookRenderer.render(cx.bookScene, cx.dieCam));
+              cx.bookRenderer.clear();
+            })
+            .catch(() => undefined);
+        } catch {
+          return Promise.resolve(); // (se falhar, o caderno se prepara na primeira vez, como antes)
+        }
+      })();
+      Promise.all([job.catch(() => undefined), bookJob])
+        .catch(() => undefined)
+        .finally(() => {
+          fullWarm();
+          // (no celular, o quadro de tudo subiu as texturas de todas as salas: as das salas longe saem da placa no 1º quadro de jogo)
+          if (VRAM) cx.vramRoom = -1;
+          cx.warmState = 'done';
+          if (import.meta.env.DEV) console.info(`[placa de vídeo] materiais de todas as salas prontos em ${Math.round(performance.now() - cx.warmT0)} ms; ${texQueue.length} texturas na fila`);
+        });
+    } catch {
+      cx.warmState = 'done'; // (se falhar, o jogo segue como antes: cada sala se prepara na primeira vez)
+    }
+  };
+  const warmTex = () => {
+    if (VRAM && cx.warmState === 'done' && cx.vramRoom !== cx.curRoom && cx.mode === 'play') vramMove();
+    if (!texQueue.length) return;
+    // (§144: nada sobe para a placa no meio da cena da gema nem com o caderno na mão)
+    if (cx.gemFx.active() || cx.book.isOut()) return;
+    const budget = cx.mode === 'load' ? 12 : cx.mode === 'title' ? 6 : 2; // (na tela inicial o dado ainda se mexe: menos de uma vez)
+    const t0 = performance.now();
+    do {
+      const tx = texQueue.pop()!;
+      try {
+        cx.renderer.initTexture(tx);
+      } catch {
+        /* uma textura que não sobe agora sobe quando aparecer */
+      }
+    } while (texQueue.length && performance.now() - t0 < budget);
+    if (import.meta.env.DEV && !texQueue.length) console.info(`[placa de vídeo] texturas de todas as salas na placa em ${Math.round(performance.now() - cx.warmT0)} ms`);
+  };
+  const readyTick = (dt: number) => {
+    readyT += dt;
+    const models = loading.models();
+    const fonts = loading.fonts();
+    if (cx.warmState === 'no' && models >= 1 && cx.drawn >= 2) warmUp();
+    else if (cx.warmState !== 'no') warmTex();
+    if (!cx.readySent && ((cx.drawn >= 4 && models >= 1 && fonts) || readyT > 10)) {
+      cx.readySent = true;
+      cx.opts.onReady?.();
+    }
+    if (cx.mode === 'load' || cx.booting) {
+      const a = cx.sfx.progress;
+      const p = 0.2 * Math.min(1, cx.drawn / 6) + 0.3 * models + 0.5 * a;
+      barShown = Math.min(p, barShown + dt / 1.4); // (no mínimo ~1,4 s de barra: dá tempo de ver o fogo correr)
+      const ready = (barShown >= 0.999 && cx.drawn >= 6 && fonts && loadArt.allDone() && cx.warmState === 'done') || (cx.booting ? bootT : cx.loadT) > 15; // (pronto: a frase inteira acesa e a placa de vídeo preparada)
+      loading.set(ready ? 1 : barShown, ready, cx.sfx.unlocked);
+    }
+  };
+  // o fundo da tela de carregamento (ui/loadart.ts): a parede, os desenhos a giz, a frase talhada que a luz enche (a barra)
+  const loadArt = makeLoadArt();
+  const backTex = new THREE.CanvasTexture(loadArt.canvas);
+  backTex.magFilter = THREE.NearestFilter;
+  backTex.minFilter = THREE.NearestFilter;
+  backTex.generateMipmaps = false;
+  backTex.colorSpace = THREE.NoColorSpace;
+  cx.postMat.uniforms.tBack.value = backTex;
+  const loadBackTick = (dt: number) => {
+    loadArt.resize(cx.rt.width, cx.rt.height);
+    const goK = cx.goT >= 0 ? Math.min(1, cx.goT / 0.45) : 0;
+    const ev = loadArt.paint(dt, barShown, goK, cx.life.out);
+    backTex.needsUpdate = true;
+    cx.postMat.uniforms.uBack.value = 1;
+    // a cada símbolo em que a luz chega, a nota dele (celesta e harpa, a mesma das frases do jogo) e o dado espia o desenho que apareceu; com a
+    // frase inteira acesa, ele se anima
+    if (ev.glyph >= 0) {
+      if (cx.sfx.unlocked) cx.sfx.glyph(ev.glyph, ev.n, -0.3 + (0.6 * ev.glyph) / Math.max(1, ev.n - 1));
+      loadAtBar = true;
+      loadLookT = 1.1;
+    }
+    if (ev.done) cx.life.react('perk');
+  };
+  // para onde o dado do canto olha: quase sempre para o jogador; de vez em quando, para a ponta da luz que corre na frase (a barra)
+  let loadLookT = 1.5;
+  let loadAtBar = false;
+  const loadTarget = (): LifeTarget | null => {
+    loadLookT -= 1 / 60;
+    const ready = loadStoreReady();
+    if (loadLookT <= 0) {
+      // carregando: quase sempre de olho na luz, de vez em quando no jogador; pronto: no jogador, espiando a frase às vezes
+      loadAtBar = ready ? !loadAtBar && Math.random() < 0.3 : !loadAtBar || Math.random() < 0.5;
+      loadLookT = loadAtBar ? (ready ? 0.8 : 1.6 + Math.random() * 1.6) : 1.2 + Math.random() * 1.8;
+    }
+    if (!loadAtBar) return { dx: 0, dy: 0, player: true };
+    const dd = loadArt.dieAt();
+    // logo depois de a luz chegar num símbolo, o desenho que ele iluminou; senão, a ponta da luz (ou, tudo aceso, um desenho qualquer)
+    const tg = (loadLookT > 0.4 || barShown >= 0.999 ? loadArt.focusAt() : null) ?? loadArt.headAt();
+    return { dx: (tg.x - dd.x) * 2, dy: -(tg.y - dd.y) * 2 };
+  };
+  const loadStoreReady = () => barShown >= 0.999;
+  return { begin, bootTick, bootGo, loadGo, finishGo, texQueue, VRAM, vramStats, readyTick, loadBackTick, loadTarget };
+
+}

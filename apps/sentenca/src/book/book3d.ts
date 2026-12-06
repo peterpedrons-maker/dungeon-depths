@@ -6,8 +6,10 @@ import { HER_PAGES, HER_RELATO } from '../story/herpages';
 import { dialogue, dialogueStore } from '../story/dialogue';
 import { BOARD_H, BOARD_W, diaryCoverArt, diaryEdgeArt, diaryLeatherArt, diarySpineArt, drawGemBoard, gemSocketPx } from './bookart';
 import { readingStore, TALK_COPY_MS } from '../story/reading';
-import { blankPaper, copyCells, currentFloor, ERASER_PEN, FREE_MAX, layout, MAP_AREA, NOTE_MAX, PH, PW, renderPage, stampBox, stampChoice, STAMP_PEN, symbolSpread, TRAY_N, trayStart, type Region, type View } from './pages';
+import { blankPaper, copyCells, currentFloor, drawInkCard, drawQCard, ERASER_PEN, FACE_CARD, faceCardRect, FREE_MAX, INK_DUR, layout, MAP_AREA, NOTE_MAX, PH, PW, renderPage, stampBox, stampChoice, STAMP_PEN, symbolSpread, TRAY_N, trayStart, warmPaper, type Region, type View } from './pages';
 import { T as Tr, tx, type Text } from '../i18n';
+import { wordStrokes, type InkPlan } from './font';
+import { faceWord } from '../story/faceglyph';
 
 // O diário: um livro de verdade, no HUD. Duas metades presas ao lombo, folhas que viram, e as páginas
 // (desenhadas em pixels no próprio papel) que se escolhem pelo índice da contracapa.
@@ -92,6 +94,20 @@ export function createDiaryBook(env: BookEnv) {
       bp.setZ(i, bp.getZ(i) > 0 ? curve(u) - 0.0012 : -0.04);
     }
     bg.computeVertexNormals();
+    // as beiradas do lado (a do corte das folhas e a do lombo) giram o UV: as linhas das folhas correm ao longo da altura, como nas de cima e
+    // de baixo (a textura varia em Y = a espessura do miolo)
+    {
+      const uv = bg.attributes.uv;
+      const idx = bg.index!;
+      const done = new Set<number>();
+      for (const gr of bg.groups.slice(0, 2))
+        for (let i = gr.start; i < gr.start + gr.count; i++) {
+          const v = idx.getX(i);
+          if (done.has(v)) continue;
+          done.add(v);
+          uv.setXY(v, uv.getY(v), uv.getX(v));
+        }
+    }
     const block = new THREE.Mesh(bg, edge);
     const cover = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, 0.03), [leather, leather, leather, leather, leather, left ? front : leather]);
     cover.position.set((s * BW) / 2, 0, -0.055);
@@ -272,14 +288,15 @@ export function createDiaryBook(env: BookEnv) {
     spineGeo.computeVertexNormals();
   };
   setSpine(0);
-  // cabeceado: o cordão listrado no alto e embaixo do miolo, junto do lombo
+  // cabeceado: um cordão de linha torcida, do vinho escuro do couro, no alto e embaixo do miolo, afundado na dobra (antes, uma faixa listrada
+  // vermelho-ouro que destoava; DESIGN.md §150). A torção mal aparece: dois tons de linha quase iguais
   const hbTex = (() => {
     const c = document.createElement('canvas');
     c.width = 8;
     c.height = 2;
     const g = c.getContext('2d')!;
     for (let i = 0; i < 8; i++) {
-      g.fillStyle = i % 2 ? '#c89a48' : '#8a2418';
+      g.fillStyle = i % 2 ? '#5e2c1c' : '#47200f';
       g.fillRect(i, 0, 1, 2);
     }
     const t = new THREE.CanvasTexture(c);
@@ -287,34 +304,62 @@ export function createDiaryBook(env: BookEnv) {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   })();
+  const hbMat = new THREE.MeshLambertMaterial({ map: hbTex, emissive: 0x1a0804 });
+  const hbGeo = new THREE.CylinderGeometry(0.0042, 0.0042, 0.036, 6);
   for (const sy of [1, -1]) {
-    const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), new THREE.MeshLambertMaterial({ map: hbTex, emissive: 0x401008 }));
+    const hb = new THREE.Mesh(hbGeo, hbMat);
     hb.rotation.z = Math.PI / 2;
-    hb.position.set(0, sy * (PHD / 2 + 0.002), -0.012);
+    hb.position.set(0, sy * (PHD / 2 + 0.0035), -0.034);
     inner.add(hb);
   }
-  // duas fitas marcadoras que pendem do lombo (vermelha e verde-escura), com a ponta em V
-  const ribbonGeo = (() => {
-    const sh = new THREE.Shape();
-    const w = 0.009;
-    sh.moveTo(-w, 0);
-    sh.lineTo(w, 0);
-    sh.lineTo(w, -0.18);
-    sh.lineTo(0, -0.165);
-    sh.lineTo(-w, -0.18);
-    sh.closePath();
-    return new THREE.ShapeGeometry(sh);
+  // A DOBRA: no meio do livro aberto, o papel das duas páginas desce para dentro da dobra e escurece (uma calha de papel em V, na sombra),
+  // em vez da fresta de couro vermelho que aparecia entre elas. Só cobre a folga entre os papéis (as páginas e os toques não mudam); cor
+  // por vértice, sem textura. Aparece com o livro aberto (fechando, a metade da esquerda gira e a calha some)
+  // (as cores por vértice são lineares: o tom pensado em sRGB, o da textura do papel, é convertido)
+  const lin = (c: number[]): [number, number, number] => {
+    const k = new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
+    return [k.r, k.g, k.b];
+  };
+  const gutter = (() => {
+    const xs = [-1, -0.5, 0, 0.5, 1];
+    const pos: number[] = [];
+    const col: number[] = [];
+    const edgeC = [0.56, 0.46, 0.33]; // o papel na beirada da sombra do lombo (o mesmo tom das páginas ali)
+    const midC = [0.2, 0.15, 0.1];
+    for (const y of [PHD / 2, -PHD / 2])
+      for (const k of xs) {
+        const t = 1 - Math.abs(k); // 0 na beirada, 1 no fundo da dobra
+        pos.push(k * GAP, y, curve(0) - 0.008 * Math.sin((t * Math.PI) / 2));
+        const e = t * t;
+        col.push(...lin(edgeC.map((c, i) => c + (midC[i] - c) * e)));
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const idx: number[] = [];
+    for (let i = 0; i < xs.length - 1; i++) idx.push(i, i + xs.length, i + 1, i + 1, i + xs.length, i + 1 + xs.length);
+    g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }));
+    m.visible = false;
+    inner.add(m);
+    return m;
   })();
-  const ribbon = new THREE.Group();
-  const rib1 = new THREE.Mesh(ribbonGeo, new THREE.MeshLambertMaterial({ color: 0xa8321a, emissive: 0x5a1a10, side: THREE.DoubleSide }));
-  rib1.position.set(0.05, -BH / 2 + 0.03, 0.004);
-  rib1.rotation.z = 0.12;
-  const rib2 = new THREE.Mesh(ribbonGeo, new THREE.MeshLambertMaterial({ color: 0x2a5a3a, emissive: 0x0e2a18, side: THREE.DoubleSide }));
-  rib2.position.set(0.085, -BH / 2 + 0.03, 0.003);
-  rib2.rotation.z = 0.32;
-  rib2.scale.y = 0.8;
-  ribbon.add(rib1, rib2);
-  inner.add(ribbon);
+  let gutterEnd: boolean | null = null;
+  const setGutterLeft = (endpaper: boolean) => {
+    if (endpaper === gutterEnd) return;
+    gutterEnd = endpaper;
+    const p = gutter.geometry.attributes.position;
+    const c = gutter.geometry.attributes.color;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      if (x > 1e-6) continue;
+      const e = (1 - Math.abs(x) / GAP) ** 2;
+      const edge = endpaper ? [0.2, 0.08, 0.07] : [0.56, 0.46, 0.33];
+      const mid = endpaper ? [0.14, 0.07, 0.06] : [0.2, 0.15, 0.1];
+      c.setXYZ(i, ...lin(edge.map((v, k) => v + (mid[k] - v) * e)));
+    }
+    c.needsUpdate = true;
+  };
   // A PRESILHA: uma tira de couro presa na capa de trás que dá a volta na borda do livro (o lado das folhas) e, por cima da capa da frente,
   // prende a fivela de latão num pino. Abrir o diário: a fivela solta do pino e a aba se afasta (um clique); só então a capa abre.
   // Fechar: a capa fecha primeiro e a aba volta e prende de novo.
@@ -408,7 +453,9 @@ export function createDiaryBook(env: BookEnv) {
         done: [Tr('Anotado. Se eu entender melhor, mudo depois.', "Noted. If I understand it better, I'll change it later.", 'Anotado. Si lo entiendo mejor, lo cambio después.')],
       },
     ],
-    faces: [{ at: (l) => l.facesAt, say: [Tr('As faces do dado. Só uma tem nome, por enquanto.', "The die's faces. Only one has a name, for now.", 'Las caras del dado. Solo una tiene nombre, por ahora.')] }],
+    // (DESIGN.md §147: a página não tem nomes; as faces que ainda não chegaram são uma interrogação, e a que chegou mostra o glifo com a
+    // anotação do jogador ao lado. Narrador, 02/12)
+    faces: [{ at: (l) => l.facesAt, say: [Tr('As faces do dado. Só uma tem símbolo, por enquanto. Ao lado, o que eu acho que é.', "The die's faces. Only one has a symbol, for now. Beside it, what I think it is.", 'Las caras del dado. Solo una tiene símbolo, por ahora. Al lado, lo que creo que es.')] }],
     textos: [{ at: (l) => l.textsAt, say: [Tr('Aqui ficam as frases inteiras, quando eu achar alguma.', 'Whole sentences go here, when I find any.', 'Aquí van las frases enteras, cuando encuentre alguna.')] }],
     mapa: [
       {
@@ -422,6 +469,12 @@ export function createDiaryBook(env: BookEnv) {
     gemas: [{ at: (l) => l.gemsAt, say: [Tr('No fundo, uma cruz cheia de furos. Vazios.', 'At the back, a cross full of holes. Empty.', 'Al fondo, una cruz llena de agujeros. Vacíos.')] }],
   };
   const END = [Tr('Vou anotar tudo, como ela.', "I'll write everything down, like she did.", 'Voy a anotarlo todo, como ella.')];
+  // A FACE NOVA (DESIGN.md §149): o dado ganhou uma face num altar e pediu o caderno; ele abre na página das faces e, com a página assentada,
+  // o personagem pensa (por face; as dos outros altares ficam com o narrador)
+  const FACE_THOUGHT: Record<number, Text[]> = {
+    2: [Tr('Agora são duas.', 'Now there are two.', 'Ahora son dos.'), Tr('O símbolo que acendeu na parede.', 'The symbol that lit up on the wall.', 'El símbolo que se encendió en la pared.')],
+  };
+  let faceThink: { n: number; wait: number } | null = null; // abriu na face nova: o pensamento sai ~0,6 s depois de a página assentar
   // fase: idle (sem tutorial) · intro · pick (no índice, esperando o toque na parte) · go (indo até a folha) · say (pensando) · task · back (voltando
   // ao índice) · end (terminou: "Guardar" pisca, e o caderno já pode ser folheado e guardado)
   const tut = { phase: 'idle' as 'idle' | 'intro' | 'pick' | 'go' | 'say' | 'task' | 'back' | 'end', i: 0, stop: 0, strokes0: 0, wait: 0 };
@@ -470,6 +523,29 @@ export function createDiaryBook(env: BookEnv) {
     pg.t.needsUpdate = true;
     return regs;
   };
+  // A FACE NOVA ENTRA A TINTA (DESIGN.md §149): na 1ª abertura pela face nova, o cartão dela troca a interrogação pelo glifo escrito traço por
+  // traço (pages.ts, drawInkCard). Por quadro, só o cartão (29 x 29 px) é refeito: o papel embaixo dele é guardado uma vez (`inkBg`, a cada
+  // redesenho da página, que sai sem o cartão) e reposto antes de cada quadro; nada alocado por quadro. Virar a folha ou guardar o caderno no
+  // meio: completa calado (o cartão fica pronto, e a face não se escreve de novo: o `newFace` já foi lido ao abrir).
+  const inkBg = document.createElement('canvas');
+  inkBg.width = inkBg.height = FACE_CARD + 1;
+  const inkBgCtx = inkBg.getContext('2d')!;
+  const inkQ = document.createElement('canvas'); // o cartão da interrogação, que some no começo
+  inkQ.width = inkQ.height = FACE_CARD;
+  drawQCard(inkQ.getContext('2d')!);
+  let ink: { t: number; spread: number; x: number; y: number; pg: ReturnType<typeof mkPage>; plan: InkPlan } | null = null;
+  const inkFrame = () => {
+    if (!ink) return;
+    const c = ink.pg.ctx;
+    c.clearRect(ink.x, ink.y, FACE_CARD + 1, FACE_CARD + 1);
+    c.drawImage(inkBg, ink.x, ink.y);
+    drawInkCard(c, ink.x, ink.y, ink.plan, Math.max(0, ink.t), inkQ);
+    ink.pg.t.needsUpdate = true;
+  };
+  const dropInk = () => {
+    ink = null;
+    view.inkCard = null;
+  };
   const refresh = () => {
     if (flip) return;
     const d = dState();
@@ -480,6 +556,12 @@ export function createDiaryBook(env: BookEnv) {
     regR = renderPage(pgR.ctx, 'R', vv, d, lay);
     pgL.t.needsUpdate = true;
     pgR.t.needsUpdate = true;
+    if (ink && view.spread === ink.spread) {
+      // a página saiu sem o cartão: guarda o papel embaixo dele e põe o cartão no ponto em que está
+      inkBgCtx.clearRect(0, 0, FACE_CARD + 1, FACE_CARD + 1);
+      inkBgCtx.drawImage(ink.pg.c, ink.x, ink.y, FACE_CARD + 1, FACE_CARD + 1, 0, 0, FACE_CARD + 1, FACE_CARD + 1);
+      inkFrame();
+    }
   };
   const unsub = diaryStore.subscribe(() => {
     if (T > 0.01) refresh();
@@ -493,6 +575,14 @@ export function createDiaryBook(env: BookEnv) {
     refresh();
   });
   refresh();
+  // os papéis das outras folhas e a guarda, um por vez, quando o navegador está à toa (DESIGN.md §144: nada de primeira vez no meio da virada)
+  {
+    const idle = (f: () => void) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(f, { timeout: 4000 }) : window.setTimeout(f, 300));
+    const warm = () => {
+      if (warmPaper()) idle(warm);
+    };
+    idle(warm);
+  }
 
   // ── edição de texto (teclado do aparelho) ──
   const ta = document.createElement('textarea');
@@ -546,6 +636,7 @@ export function createDiaryBook(env: BookEnv) {
 
   // ── virar páginas ──
   const startFlip = (lo: number, hi: number, dir: 1 | -1) => {
+    dropInk(); // (virou a folha no meio da tinta: a página das faces sai pronta)
     // embaixo, à esquerda a página de `lo` e à direita a de `hi`; a folha (ou o maço) leva a direita de `lo` e traz a esquerda de `hi`
     draw(pgL, 'L', lo);
     draw(pgR, 'R', hi);
@@ -609,7 +700,12 @@ export function createDiaryBook(env: BookEnv) {
     else if (id === 'next') goTo(view.spread + 1);
     else if (id === 'close') close();
     else if (id.startsWith('goto:')) goTo(Number(id.slice(5)));
-    else if (id.startsWith('sel:')) {
+    else if (id.startsWith('word:')) {
+      // (a página das faces, DESIGN.md §147) tocar numa face com glifo abre a palavra dela no dicionário, no lugar de anotar
+      stopEdit();
+      view.sel = id.slice(5);
+      goTo(symbolSpread(view.sel, d));
+    } else if (id.startsWith('sel:')) {
       stopEdit();
       view.sel = id.slice(4);
       refresh();
@@ -832,6 +928,7 @@ export function createDiaryBook(env: BookEnv) {
     },
     click: (id: string) => act(id), // (também usado nos testes)
     // (testes) em que ponto está o tutorial e qual linha do índice ele espera
+    ink: () => (ink ? Math.round(ink.t * 1000) / 1000 : null), // (testes) a face nova entrando a tinta: o instante (s), ou null
     tut: () => ({ phase: tut.phase, part: TOUR[tut.i] ?? null, stop: tut.stop, want: tut.phase === 'pick' ? `goto:${ROW[TOUR[tut.i]](layout(dState()))}` : null, spread: view.spread, guide: view.guide ?? null, editing: view.editing }),
     update(dt: number, t: number) {
       const want = ui.diaryOpen() || presenting ? 1 : 0;
@@ -851,11 +948,38 @@ export function createDiaryBook(env: BookEnv) {
           }
           diary.readPage();
         }
+        // a face nova (DESIGN.md §149): abre direto na página das faces. ANTES da cópia (o caderno aberto logo depois da fala do dado abriria na
+        // cópia da fala); a folha dela vence, e a face nova continua pulsando para a próxima vez
+        const nf = dState().newFace;
+        const faceOpen = !!(want && nf && !np && !ui.guided() && !presenting);
+        if (faceOpen) {
+          stopEdit();
+          flip = null;
+          leaves.forEach((lf) => (lf.group.visible = false));
+          view.spread = target = layout(dState()).facesAt;
+          // na 1ª vez, o cartão da face entra a tinta (espera o caderno assentar e mais um respiro; o pensamento vem depois)
+          const fw = faceWord(nf!, dState());
+          if (fw) {
+            const r = faceCardRect(nf!);
+            view.inkCard = nf!;
+            ink = { t: -0.35, spread: view.spread, x: r.x, y: r.y, pg: r.side === 'L' ? pgL : pgR, plan: wordStrokes(fw, r.x + 2, r.y + 2, FACE_CARD - 4, FACE_CARD - 4) };
+          }
+          refresh();
+          diary.readFace();
+          faceThink = { n: nf!, wait: 0.6 };
+        }
+        if (!want) {
+          faceThink = null;
+          if (ink) {
+            dropInk(); // guardou no meio da tinta: o cartão fica pronto
+            refresh();
+          }
+        }
         // A CÓPIA (DESIGN.md §101): abriu o caderno LENDO (olhando uma escrita da parede, ou logo depois de uma conversa): ele abre na página
         // com a frase copiada e as anotações embaixo de cada símbolo
         const rd = readingStore.get();
         const age = rd ? performance.now() - rd.t : Infinity;
-        if (want && rd && !np && !ui.guided() && !presenting && (rd.from === 'parede' ? age < 800 : age < TALK_COPY_MS)) {
+        if (want && rd && !np && !faceOpen && !ui.guided() && !presenting && (rd.from === 'parede' ? age < 800 : age < TALK_COPY_MS)) {
           diary.setCopy({ lines: rd.lines.map((l) => [...l]), from: rd.from, room: rd.room, chalk: rd.chalk });
           if (rd.from === 'conversa') readingStore.set(null); // (a conversa vira cópia uma vez só)
           stopEdit();
@@ -949,6 +1073,22 @@ export function createDiaryBook(env: BookEnv) {
           refresh();
         }
       }
+      if (ink && T >= 0.99) {
+        if (flip || view.spread !== ink.spread) dropInk();
+        else if ((ink.t += dt) >= INK_DUR) {
+          dropInk();
+          refresh(); // (o cartão pronto, desenhado como sempre)
+          if (faceThink) faceThink.wait = 0.35; // o pensamento vem logo depois da tinta
+        } else if (ink.t > 0) inkFrame();
+      }
+      if (faceThink && !ink && T >= 0.99 && !flip && view.spread === target) {
+        if (view.spread !== layout(dState()).facesAt) faceThink = null; // (já folheou para outra página)
+        else if ((faceThink.wait -= dt) <= 0) {
+          const lines = FACE_THOUGHT[faceThink.n];
+          faceThink = null;
+          if (lines) thinkInBook(lines);
+        }
+      }
       // o "aqui" do mapa pisca devagar (aceso 1,2 s, apagado 0,5 s), só com o caderno aberto no mapa
       if (T >= 0.99 && !flip && view.spread === layout(dState()).mapAt) {
         const off = t % 1.7 > 1.2;
@@ -996,7 +1136,7 @@ export function createDiaryBook(env: BookEnv) {
       root.position.set(f('x'), f('y') + sway, -1);
       root.rotation.set(f('rx') + sway, f('ry'), f('rz'));
       root.scale.setScalar(mx(mx(POSE.start.s, POSE.mid.s, rise), endS, frame));
-      ribbon.visible = open > 0.8;
+      gutter.visible = open > 0.985;
       // a presilha solta ANTES de a capa abrir e prende DEPOIS de ela fechar (T entre 0,42 e 0,58: o livro já está diante dos olhos, fechado)
       claspK = ease(clamp01((T - 0.42) / 0.16));
       flap.rotation.y = CLASP_OPEN * claspK;
@@ -1012,6 +1152,9 @@ export function createDiaryBook(env: BookEnv) {
         board.visible = showBoard;
         meshR.visible = !showBoard;
         rightBlock.visible = !showBoard;
+        if (showBoard) gutter.visible = false; // (no fim do caderno a dobra mostra o couro da capa: é a parte dura, sem folha)
+        // a calha da dobra continua a página da esquerda: na contracapa (a guarda vinho, na folha 0) ela é vinho escuro, nas outras, papel
+        else if (gutter.visible) setGutterLeft((flip ? flip.lo : view.spread) === 0);
         if (showBoard) {
           const o = boardOverride;
           drawBoard(o ? o.n : (dState().gems ?? []).length, o ? o.flash : -1, o ? o.fk : 1);

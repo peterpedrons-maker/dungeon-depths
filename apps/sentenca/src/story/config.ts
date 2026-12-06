@@ -63,15 +63,22 @@ export interface Config {
   // idioma (src/i18n.ts): português, inglês ou espanhol; `langChosen` = o jogador já escolheu (senão, a 1ª tela pergunta)
   lang: Lang;
   langChosen: boolean;
+  // (DESIGN.md §148) mandar os relatórios de erro automáticos ao Pedro (erros, congelamentos, lentidão), sem nada pessoal; ligado por padrão
+  errReports: boolean;
+  // (DESIGN.md §144) o perfil do celular já foi aplicado neste aparelho (1): depois disso, o que o jogador escolher em Imagem fica
+  imageAuto?: number;
 }
+
+const COARSE_DEV = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
 export const DEFAULT_CONFIG: Config = {
   volMaster: 8,
   volMusic: 6,
   volSfx: 8,
-  quality: 'alta',
-  // no celular (toque) as sombras começam em "médias": metade das luzes com sombra e mapas menores
-  shadows: typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 'medias' : 'altas',
+  // O PERFIL DO CELULAR (DESIGN.md §144): no celular (toque) a qualidade começa em "média" (menos luzes de verdade, sem oclusão de ambiente) e as
+  // sombras em "baixas" (uma chama com sombra, sem a sombra da luz principal da sala); no PC, tudo alto como sempre
+  quality: COARSE_DEV ? 'media' : 'alta',
+  shadows: COARSE_DEV ? 'baixas' : 'altas',
   pixel: 'medio',
   brightness: 0,
   fov: 95,
@@ -90,6 +97,8 @@ export const DEFAULT_CONFIG: Config = {
   glyphNotes: false,
   lang: guessLang(),
   langChosen: false,
+  errReports: true,
+  imageAuto: 1,
 };
 
 function load(): Config {
@@ -100,6 +109,20 @@ function load(): Config {
       // antes, a Qualidade decidia também as sombras (média: 2 chamas; baixa: nenhuma): quem já tinha escolhido continua com o mesmo
       if (!j.shadows && j.quality === 'baixa') j.shadows = 'desligadas';
       if (!j.shadows && j.quality === 'media') j.shadows = 'medias';
+      // (§144) o perfil do celular, uma vez por aparelho: quem estava com o que o jogo escolhia antes (qualidade alta, sombras médias) passa para o
+      // perfil do celular; quem tinha mudado alguma das duas fica com a sua escolha
+      if (COARSE_DEV && j.imageAuto !== 1) {
+        if ((j.quality ?? 'alta') === 'alta' && (j.shadows ?? 'medias') === 'medias') {
+          j.quality = 'media';
+          j.shadows = 'baixas';
+        }
+        j.imageAuto = 1;
+        try {
+          localStorage.setItem(KEY, JSON.stringify({ ...j }));
+        } catch {
+          /* ok */
+        }
+      }
       return { ...DEFAULT_CONFIG, ...j, keys: { ...DEFAULT_KEYS, ...(j.keys ?? {}) } };
     }
     // o botão de som antigo (♫/♪/∅) vira os volumes

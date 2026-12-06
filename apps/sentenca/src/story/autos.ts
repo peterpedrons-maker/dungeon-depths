@@ -24,4 +24,57 @@ export const ROOM_AUTOS: Record<string, string> = {
   'O Claustro do Vento': 'eco',
   'A Memória da Casa': 'memoria',
   'O Tribunal dos Rumores': 'julgar',
+  // capítulo 2 (HISTORIA.md D3, F2; a sugestão do enigmista em docs/cap2/puzzles.md, «Os títulos dos autos»). A Placa, Os Quatro Pratos e O
+  // Contrapeso esperam (PLACA, IGUAL, PENA); A Casa das Máquinas é respiro.
+  'A Lousa de Pedra': 'pedra', // (bate: ela entendeu; e é aqui que o PEDRA do Pano, no cap. 1, passa a se ler, pelo rótulo do pedestal)
+  'As Gangorras': 'fazer', // (não bate: ela nomeou a máquina, os autos o que o fogo faz; o mesmo glifo da porta e do segredo do Fio)
+  // (bate: o que se acende é o que se pesa. É o verbo da linha 1, «VOCÊ ACENDER CASA», em cima de uma balança: o ato posto no prato, a medida da
+  // linha 2 sem dizê-la. Lê desde o cap. 1. CONTAR, a sugestão da ficha, já é o título da Lousa e não tem achado no cap. 2)
+  'A Balança Acesa': 'acender',
+  // (não bate: ela nomeou as pontes; os autos, o que a sala obriga a fazer. O título fica no alto da entrada, por dentro: quem se vira para
+  // procurar aonde vai a corrente da ponte Z o vê. Só se lê no cap. 5, quando já não ajuda: de volta, é uma piscadela, não uma dica. PONTE, a
+  // sugestão da ficha, só repetiria o apelido. Força 0 na escada E2: diz o caminho da sala, não aponta para ninguém)
+  'As Pontes Levadiças': 'voltar',
+  // (não bate: ela nomeou a gaiola, que é o que se vê; os autos, o poço que a leva, como no Pano a pedra embaixo do pano. Ele subiu de um poço
+  // no começo de tudo e sobe de outro até o Escrivão, que espera lá em cima. Só se lê no cap. 6, quando POÇO chega; força 0 na escada E2:
+  // fala do lugar, não de quem escreve. ACIMA, a alternativa, só se lê no cap. 5 e repetiria a direção do VOLTAR da sala anterior)
+  'A Volta à Biblioteca': 'poco',
+  // (não bate, e lê: ela nomeou o lugar; os autos, o que ele guarda, como no Pano. CRIME se aprende na própria sala, na tábua mais velha, e o
+  // título fica no alto da entrada, por dentro: lê-se ao voltar dela. A sala fica em cima da Balança do cap. 1, cujo título é PENA: a linha 2,
+  // «PENA IGUAL CRIME», empilhada na planta, sem ninguém dizer. Narrador, 30/11. Força 0 na escada E2: fala dos que vieram antes, não de quem
+  // escreve)
+  'O Arquivo Alto': 'crime',
+  // (O Mirante dos Pesos, s11, é respiro: sem título, como A Casa das Máquinas. O que se escreve a giz ali são os títulos das portas do salão,
+  // vistos de cima, e a da s16 ainda sem nenhum, HISTORIA.md F2)
+  // (bate: ela nomeou a casa que falta; os autos, o que vai nela. O que a sala obriga a escrever, e lê-se desde o rótulo do Museu, s9. É o fio
+  // do nome do capítulo (o Museu, a p25 da s13, a p26). PEGAR e PEDRA, as alternativas, só repetiriam a frase da estela. Narrador, 30/11.
+  // Força 0 na escada E2: fala do que se escreve, não de quem escreve)
+  'A Lacuna': 'nome',
+  // (não bate: ela nomeou o instrumento; os autos, o que a sala pede, que é tirar: a 1ª sala em que um ponto tem de SAIR do glifo. Embaixo do
+  // título, à esquerda do batente, a casa com o nome dela esfregado e a p25 ("só o nome tinha sumido"): a medida do capítulo como subtração, sem
+  // ninguém dizer. Lê-se desde a s2 (MENOS no prato que sobe). JULGAR, a sugestão da ficha, já é o título do Tribunal e repetiria o modelo e o
+  // relevo da própria sala; GIZ só repetiria o apelido. Não ajuda no puzzle: o modelo já mostra o centro vazio, e MENOS não diz qual ponto nem
+  // como (o IGUAL). Narrador, 30/11. Força 0 na escada E2: fala da sala e do nome que se perde, não de quem escreve)
+  'A Lousa de Giz': 'menos',
+  // (não bate: ela viu um brinquedo; os autos, o que se pôs nos pratos. Faz par com o MENOS da sala anterior: tirar um ponto, pôr uma pedra, a
+  // medida do capítulo como conta, sem ninguém dizer. Lê-se desde a s2 (MAIS no prato que desce). COLOCAR, a sugestão da ficha, só repetiria a
+  // estela e a demonstração (o critério da Lacuna e da Lousa de Giz). Não ajuda no puzzle: não diz em que prato nem quanto. Narrador, 30/11.
+  // Força 0 na escada E2: fala do que se faz na sala, não de quem escreve)
+  'O Móbile': 'mais',
+  // (bate: ela ouviu a balança falar; os autos registram o que se diz, e aqui o peso só existe dito. Lê-se no cap. 3 (já tem figura na estela dos
+  // Banhos Secos, a que fala, «CONTÁVEIS DIZER CONFIRMADO»): avistado agora, relido depois. No mapa do caderno, ao lado do ESCREVER da s16, que o Escrivão escreve nesta
+  // sala: o dito e o escrito, a giz. VAZIO e DENTRO entregariam o puzzle; LER é a palavra da fala dele. Não ajuda no puzzle. Narrador, 30/11.
+  // Força 0 na escada E2: fala da sala, não de quem escreve)
+  'A Balança que Fala': 'dizer',
+  // (bate, e não é sugestão: é o título que o Escrivão escreve a giz, do alto da s15, em cima da porta desta sala, a mesma porta que se via SEM
+  // título do Mirante, HISTORIA.md F2. É também o glifo que a sala pede no chão (o modelo sobre o arco da porta do fundo): o que ele escreveu na
+  // entrada é o que o jogador escreve dentro. Lê-se desde o cap. 1. Força 1, a prevista para a cena da s15 (E3); a sala não acrescenta nada a
+  // ela. Enigmista, 30/11; o narrador confere)
+  'O Fio Pesado': 'escrever',
+  // (bate: ela nomeou o ensaio; os autos, o que ele é, a sala de ANTES da Balança Grande. Lê-se desde o cap. 1 (figura nos Nichos e na Casa
+  // Escreve). Não ajuda no puzzle: sem número, não diz que corda nem que prato, e queimar UM e QUATRO não pede ordem. DE NOVO, a sugestão da ficha,
+  // fica de fora por dois motivos: é palavra de final (repetir) e foi a palavra que ela escreveu na parede lisa na 1ª passagem (HISTORIA.md B6); o
+  // Escrivão escrevendo a palavra dela seria uma pista de força 2, que os caps. 1 a 3 não admitem (E2). Relido no cap. 5, quando os autos já estão
+  // escritos antes do fogo, ANTES ganha outro peso, sobre a sentença e não sobre quem escreve. Narrador, 05/12. Força 0 na escada E2)
+  'O Ensaio': 'antes',
 };

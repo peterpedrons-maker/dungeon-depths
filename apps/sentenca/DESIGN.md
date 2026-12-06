@@ -4,6 +4,39 @@
 > Itens marcados **[DECIDIR]** ainda esperam escolha. O vocabulário e a gramática ficam em `LINGUA.md`.
 > Imagens de referência de estilo em `docs/lingua/`.
 
+## Índice: como é hoje (leia isto primeiro)
+
+Este arquivo é o **diário do projeto**: as seções estão em ordem de data e as mais novas valem sobre as antigas. Para saber **como uma coisa é
+hoje**, vá pela tabela abaixo (a seção que vale). **Onde estamos e o que vem**: `ROTEIRO.md`. Atualizar esta tabela quando uma seção nova
+substituir uma antiga.
+
+| assunto | vale hoje | substituído (só histórico) |
+|---|---|---|
+| as faces do dado | §7c (tabela; Eco = o dado deixa um eco, Pedro 30/11); o dado se **arremessa e se posiciona** | o "sem arremesso" do §7c; Ricochete como quique |
+| a abertura (o poço, o Escrivão, pular) | §29, §32, §33, §37, §92, §99 | §9, §15 |
+| o Escrivão (aparência, animação, pano) | §37, §70, §81, §114 | §14, §22, §36 |
+| o dado vivo e o rosto | §23, §27, §39, §51 | |
+| o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101, §150 (o acabamento) | §5 (o plano inicial) |
+| a língua e o ensino das palavras | `LINGUA.md`; §24, §84 | |
+| as frases acendíveis | §53 a §59 | |
+| puzzles: régua, dedução, o enigmista | **a régua nova: §158 e `docs/DIFICULDADE.md`** (as leis: a sorte ínfima com números, nenhuma dica de mecânica, o erro reseta a sala; as medidas e as faixas; o inventário das ajudas; a auditoria dos caps. 1 e 2); §18, §94 | a régua do §17 (e os números 1 a 10) |
+| o escuro da Casa e a cal | §49 | |
+| a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
+| os furos de luz e as gemas | §69, §72, §73 | |
+| arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; a escada da Ponte de Madeira §159; os corredores com tochas e seteiras §160 | |
+| as passagens que esperam (paredes que só abrem voltando: P1 Peso, P2 GIZ, P3 COLOCAR DOIS, P4 UM ZERO) | §161, `docs/passagens/` | |
+| som e música | §60, §79, §86, §116 | |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
+| os três idiomas | §98 | |
+| desempenho | §102, §104, §106 | |
+| publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148 | |
+| a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
+| o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
+| o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143 e §157 (uma por sala), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
+| próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
+
 ## 1. Pitch
 
 Um puzzle de exploração em primeira pessoa, sem combate. O jogador está **condenado**: a masmorra é a sua
@@ -111,7 +144,8 @@ símbolos desenhados com a anotação que a pessoa fez ("acho que é acender"), 
 
 ## 7c. O dado e o giz: progressão e funções (rascunho cerebral)
 
-- O jogador **não começa com tudo**. **Decidido:** começa com o **giz** e o **dado só com Fogo**; o Peso vem no primeiro altar.
+- O jogador **não começa com tudo**. **Decidido:** começa com o **dado só com Fogo**; o Peso vem no primeiro altar (o do Tribunal, fim do cap. 1).
+  (Atualização: o giz não vem no começo; chega no meio do capítulo 2, deixado pelo Escrivão na mureta do 2º andar da Biblioteca, §84 e §135.)
 - As outras faces são destravadas em **altares** (cada altar é um puzzle e ensina a palavra da face).
 - Princípio: o dado é **um verbo que se coloca numa coisa**. Menos arremesso e mais posicionar, espelhando a
   gramática da língua (verbo + coisa): colocar o dado de Fogo num braseiro é "ACENDER BRASEIRO".
@@ -121,7 +155,7 @@ símbolos desenhados com a anotação que a pessoa fez ("acho que é acender"), 
 |---|---|---|
 | Fogo | ACENDER | acende e **revela** (escrita invisível só aparece à luz) |
 | Peso | IGUAL | o dado vale o **número da face** em balanças e placas (somas, base 6) |
-| Ricochete | DE NOVO | deixa de ser arremesso: vira **Eco**, o dado repete a última ação feita ali (re-aciona um mecanismo, repete uma sequência, espelha um traço de giz) |
+| Eco (antes, Ricochete) | DE NOVO (também é o glifo pintado na face; decidido pelo Pedro em 02/12, no lugar de ECO) | **Eco: o dado deixa um eco** (decidido pelo Pedro em 30/11, no lugar de "repetir a última ação" e do ricochete físico): o dado posto num lugar e recolhido deixa ali uma cópia fantasma que continua fazendo o que ele fazia (segura o peso na placa, mantém o braseiro aceso), enquanto o dado de verdade vai para outro lugar, até com outra face. Um eco por vez (fazer outro apaga o anterior); o puzzle é escolher o que deixar ecoando e quando. O eco é a testemunha falsa do cap. 3 (linha 3, «VOCÊ ACENDER DE NOVO BOATO»): diz o mesmo que o dado disse. Regras finas (duração, o que o eco não faz, como se lê) ficam para a fase 1 do cap. 3, com o enigmista |
 | Troca | EM VEZ DE | troca de lugar o estado de duas coisas, ou duas palavras numa frase talhada (mudando o que ela manda) |
 | Deslizar | ENTÃO | define a **ordem** (A dispara B): puzzles de sequência |
 | Atravessar | NÃO | nega: apaga o efeito de outra face ou torna algo intangível ("não acender" = apagar) |
@@ -289,6 +323,10 @@ Uma sala de braseiros é uma **descrição** (`FireSpec`): tamanho, tema, brasei
   (Substituído pelo §84: o Peso chega no fim do capítulo 1 e o giz, com o Escrivão de perto, no MEIO do capítulo 2.)
 
 ## 17. Régua de dificuldade (corrigida) e curva do capítulo 1
+> **Substituída pela régua nova (§158, `docs/DIFICULDADE.md`, 06/12):** esta tabela media passos de dedução e camadas, mas não a obviedade, a
+> ideia, a sorte nem as ajudas; e a curva dela recomeçava a cada capítulo. Valem agora as leis da sorte ínfima (com números), nenhuma dica de
+> mecânica e o erro que reseta a sala, e as faixas 2 a 4. Os números de 1 a 10 deixam de ser usados.
+
 Aprendido com o feedback: o que eu chamava de "4 de 10" era **nível 1 ou 2**. Em um jogo de puzzle, qualquer pessoa resolve um nível 1.
 Se for fácil demais por muito tempo o jogador perde a vontade; se for difícil cedo ele não entende o jogo. A régua:
 | Nível | O que é |
@@ -407,10 +445,11 @@ O dado da mão **olha, reage, pisca e cochila** (tudo sutil: inclinação, pulin
 - Pendentes: o "livro de pedra" (ordem de leitura fixa no Tribunal), o Escrivão aparecendo de longe, o salão com várias portas e as salas de ensino.
 
 ## 27. O glifo do efeito nas faces do dado e a conversa do começo (implementado)
-- **Marca da face = glifo do efeito** (decisão do jogador; `drawFaceMark` / `faceMarks` em `textures.ts`, `marksSig` em `scene.ts`): no lugar das gemas, cada face mostra o **glifo da palavra do seu efeito**, entalhado em ouro com sulco escuro: **3 Fogo = ACENDER**, **2 Peso = IGUAL/PESAR**, **1 Ricochete = ECO**. As faces 4 (Troca), 5 (Deslizar) e 6 (Atravessar) ainda **não têm palavra definida**: ficam com uma **marca apagada** (losango de contorno). O glifo **só aparece quando a face está liberada E o jogador já viu a palavra** (diário); antes, a marca apagada. As texturas se refazem quando o diário muda. O **número** continua como `n` pontinhos na borda de baixo da face; o **rosto** (que usa as gemas como olhos) não muda.
+- **Marca da face = glifo do efeito** (decisão do jogador; `drawFaceMark` / `faceMarks` em `textures.ts`, `marksSig` em `scene.ts`): no lugar das gemas, cada face mostra o **glifo da palavra do seu efeito**, entalhado em ouro com sulco escuro: **3 Fogo = ACENDER**, **2 Peso = IGUAL/PESAR**, **1 Eco = DE NOVO** (era ECO; Pedro, 02/12, §147). As faces 4 (Troca), 5 (Deslizar) e 6 (Atravessar) ainda **não têm palavra definida**: ficam com uma **marca apagada** (losango de contorno). O glifo **só aparece quando a face está liberada E o jogador já viu a palavra** (diário); antes, a marca apagada. As texturas se refazem quando o diário muda. O **número** continua como `n` pontinhos na borda de baixo da face; o **rosto** (que usa as gemas como olhos) não muda.
 - **O dado conversa ao ser pego (sala 1)**: depois da fala do jogador ("…E aquele braseiro, apagado…"), o dado diz em glifos, com o desenho do braseiro, **ACENDER BRASEIRO** (`ctx.dieSay`). Se o jogador demorar 50 s sem acender, ele repete.
 - **Comemoração (1ª vez que o jogador acende)**: sem o medo de antes (a 1ª queimadura de todas não dispara a fala de medo); ~1,9 s depois (fim da cena do fogo) o dado pula e diz **VOCÊ ACENDER CONFIRMADO**, e uns 4 s depois **EU SENTIR ALEGRIA** (tudo em glifos; vai ao diário como avistado). Vale só na 1ª vez (estado `nudge` da sala 1).
 - Pendente: palavras para Troca/Deslizar/Atravessar no léxico (hoje a língua as lista como capítulos, não como palavras de efeito); o glifo da face selecionada pode piscar quando o efeito é usado.
+- **Atualização (§147, Pedro 01/12):** o mapa face → palavra mora em `story/faceglyph.ts` (1 hoje é o **Eco**, não mais Ricochete); a troca de face não mostra mais número nem nome: o glifo pintado na face acende com o efeito dela, e a página das faces do caderno vai de **?** para o glifo com a anotação do jogador.
 
 ## 28. Recomeçar o jogo do zero (substituído pelos espaços de jogo, §45)
 *(Histórico: saiu com a interface de lançamento; hoje um jogo novo se começa em Novo jogo, num dos três espaços, e apagar um jogo é na tela de espaços.)* Botão **ⓘ** (canto) > **Recomeçar o jogo do zero** > confirmação ("Sim, apagar tudo e recomeçar"). Apaga **todas** as chaves `mdd-*` do aparelho (progresso, diário com símbolos, notas, mapa e carimbos, ajudas do dado já vistas), **menos a preferência de som** (`mdd-audio`), e recarrega a página sem parâmetros: o jogo recomeça com a **cena de acordar**, sem dado nem giz. Antes de apagar, desliga a gravação (`progress.noSave`, `diary.noSave`) para nada ser regravado. O botão "Jogar de novo" do fim da demonstração continua só reiniciando a sala 1.
@@ -2916,7 +2955,7 @@ só 6 rotas.
 - **As frases das fileiras são BOATOS.** O jogador as completa para ficarem verdadeiras: boato também pode ser verdade.
 - **Um julgamento só, como na 1ª rodada.** A Casa pesa na última fileira com a ponte inteira. Com todas as frases verdadeiras, ela acende a porta;
   com qualquer uma mentindo, a ponte cede.
-- **O erro ensina a regra, não a resposta.** Toda queda é igual: a legenda «A ponte cedeu · Havia mentira na ponte.» (nova, nos três idiomas; o
+- **O erro ensina a regra, não a resposta.** Toda queda é igual: a legenda «Alguma frase mentia.» (revisão do narrador, nos três idiomas; antes «A ponte cedeu · Havia mentira na ponte.»; o
   narrador revisa), a luz correndo de novo pelas confirmadas e o dado olhando para elas. Ela não diz qual frase, nem quantas.
   - A tabela `FPF_CITA` e as confirmadas que ficavam de pé saíram.
 - **A abertura** continua: a ponte de quem veio antes, completa e acesa, não aceita o fogo e cai na última fileira.
@@ -3025,7 +3064,7 @@ conteúdo que se OLHA na sala. Escolheu o conceito I da 4ª rodada (os números 
 - **Continua da 1ª e da 2ª rodada:**
   - um julgamento só, na última fileira com a ponte inteira;
   - a frase da porta acesa pela Casa;
-  - a queda sempre igual («A ponte cedeu · Havia mentira na ponte.»).
+  - a queda sempre igual («Alguma frase mentia.»).
 
   O que mudou: depois da queda, a Casa aponta os **braseiros dela** (o aceso cresce e os frios soltam cinza), e o dado da mão olha para o mais perto.
   Os braseiros dos pares se apagam em cascata com as lajes.
@@ -3067,82 +3106,6 @@ Quem conta só os braseiros da Casa não acha resposta nenhuma (0 soluções). A
 **Os textos:** nenhum novo. A legenda da queda é a mesma da 2ª rodada. As frases em glifo são novas (a lista está no `PUZZLES.md`), e o narrador
 confere a ordem «ACENDER DOIS GRANDE BRASEIRO» (número, tamanho, coisa).
 
-## 159. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
-- **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
-  a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,
-  pulando o puzzle (em um ponto, subia para a galeria do outro lado da parede). A laje e o aro da porta só barram até 3,5 m de altura
-  (`buildDoor`), e em cima da ponte o pé está a 4 m. Agora, entre 2,5 e 7 m, a parede em cima da porta barra (`rects` em `ponte.ts`).
-  Conferido no navegador: o jogador para na parede em todos os pontos da ponte, e empurrar contra as paredes e o corrimão por toda a escada
-  (quatro direções, a cada 80 cm) não leva para fora do fosso.
-- **A escada ficou escada:** os trechos inclinados eram uma laje lisa com o ladrilho do chão esticado em cima. Agora são **degraus de pedra
-  lavrada** (piso claro com focinho, espelho de alvenaria, ~18 cm), um **meio-fio** de pedra na borda de dentro que sobe com a escada e sai
-  4 cm sobre o vazio (a linha que se lê lá de baixo, onde antes era só tijolo) e **quatro pilares** nos cantos de dentro, do chão do fundo até
-  passar do corrimão, com base, faixa, capitel e remate (amarram a espiral e dão o prumo do fosso). Só a imagem: o chão continua sendo a
-  rampa (`groundY`), e os pilares só barram o dado até a altura da escada (como os corrimãos), para não desviar arremessos da galeria para os
-  braseiros do fundo. Nenhuma tocha, braseiro, frase ou soquete mudou de lugar; `verify_ponte` passa.
-
-## 160. Os corredores com luz: tochas e janelas (pedido do Pedro; cenógrafo)
-O Pedro jogou o capítulo 1 e achou os corredores de ligação "sem vida": todos com a mesma luz chapada, a mesma parede e nada para o olho
-pegar. Antes deles só havia pedra e marca (arcos, umidade, musgo, entulho, giz); a regra era "sem luz nova". Agora (`connector.ts`, `lightUp`,
-um sorteio fixo por corredor, que não mexe no resto do enfeite):
-- **Tochas acesas** no meio dos vãos entre os arcos, a cada dois vãos, trocando de lado (nunca uma de frente para a outra) e do outro lado do
-  desenho a giz, com fuligem em cima. Sempre acesas e de enfeite: o fogo do dado não faz nada nelas, e nenhuma fica apagada (uma tocha apagada
-  no caminho pareceria um segredo). Um em cada quatro corredores fica sem tocha nenhuma, para o escuro também contar.
-- **Uma janela alta e estreita** (uma seteira de 34 × 78 cm, com ombreiras, peitoril e verga de pedra lavrada e duas barras de ferro) em uns
-  sete de cada dez corredores do térreo para cima (no subsolo não há "fora"), num vão sem tocha nem desenho. A luz de fora entra num facho com
-  poeira fina e cai no chão do outro lado, com uma luz pálida e neutra. O azul-claro do primeiro teste caía no lilás dela, na paleta do
-  capítulo 1, e foi trocado. Ela é retangular e fica na parede: os 21 furos REDONDOS do teto continuam sendo outra coisa, a que conta no mapa.
-- **No motor:** as luzes do corredor entram no rodízio de luzes da sala dona dele (`adoptLights`, nas coordenadas dela) e o corredor perto tem
-  relógio próprio (`Connector.tick`: a chama anima e a luz oscila). O escuro de castigo apaga essas luzes junto com as da sala (é a mesma escala).
-  As tochas do corredor oscilam só na força, sem o tremor da posição: com ele, a sombra delas seria refeita a cada quadro.
-- Nada disso tem colisão nem fica no caminho; nenhuma sala, puzzle, frase ou tocha de sala mudou.
-- Ficou para depois (pergunta ao Pedro): **símbolos nas paredes**. Glifos de verdade são língua (vão para o caderno, ensinam palavras): o texto
-  seria do narrador e o peso no ensino, do enigmista. Sem língua, dá para pôr relevos de figura, nichos com velas e mais desenhos a giz.
-
-## 161. As passagens que esperam, no jogo (pedido do Pedro; cenógrafo, com o enigmista e o narrador)
-O Pedro aprovou as passagens (`docs/passagens/`) e pediu: "Pode colocar elas no jogo", e que o que fica atrás das portas "tenha um sentido".
-São quatro paredes de **pedra lavrada sem argamassa** (outra mão, outra época), com um **fio de luz fria nas juntas** e **poeira saindo
-delas**, que só abrem voltando com uma ferramenta ou uma palavra que ainda não se tinha. Atrás de cada uma, uma **câmara de significado**: uma
-laje com o glifo talhado em cima e, logo abaixo, o desenho no estilo dos achados do capítulo 2, mais uma **folha dela** num nicho na parede do
-lado. As quatro palavras são as de quem conta o que viu: **EU, VER, CONTAR, ALGUÉM** (o sentido é só dos autores, `textos.md` §6.1).
-- **A peça comum** (`src/scene/passagem.ts`, `makePassagem`): o selo 3 × 5 com a verga, as juntas acesas, o sopro, a câmara com a fresta de luz e
-  o nicho da folha, a parede que **afunda** ou **corre de lado** (2,2 s, o chão tremendo, o som do segredo). Aberta, fica aberta: é salva como
-  marco (`progress`: `p1` a `p4`). Toda peça sólida entra nas superfícies da sala (sem isso, o dado posicionado atravessava o selo). A câmara pode
-  ficar no alto (`y`: a P4 está a 9 m). A luz da folha é mais fraca que a dos nichos de segredo (`makeGemNiche(..., glow)`): numa câmara de 1,8 m,
-  a luz cheia estourava o desenho.
-- **A chave a giz** (`readGlyph`, conferido pelo enigmista com giz escrito do jeito de gente: um quadradinho de 4,2 cm a cada 2 cm de arrasto,
-  um clique é um quadradinho): a Casa lê a lacuna 0,8 s depois do último traço, e só se o giz NAS LACUNAS mudou. Lê a partir de um pontinho
-  (um clique já é o UM); reconhece o **ZERO** antes de tudo pelo que se vê (um anel centrado, com buraco maior que meio quadradinho e a volta
-  inteira); encaixa o desenho na caixa de cada glifo (quem escreve um pouco maior, menor ou fora do meio ainda é lido) e compara com **todos**
-  os glifos de um símbolo (sem isso, SALA, CASA, LIVRO e CHAVE passavam por PORTA). No erro o giz fica (o jogador apaga), e um **sinal de "li"**
-  (a lacuna dá um brilho curto e um estalo de pedra) separa "a Casa leu e não é" de "a Casa não leu".
-- **O som do "li"** (sonoplasta, pedido do Pedro): era o `'plate'` da placa de pressão, que confundia (o jogador procurava uma placa). Agora é
-  um som próprio, `'read'` (`public/audio/sfx/read.mp3`, ~0,3 s): um dente de pedra DENTRO da parede que sobe ao tocar o que foi escrito e cai
-  de volta sem engatar, «tc-toc», baixo, seco e sem altura definida; neutro (nem o `'error'`, que castiga, nem o `'piece'`, a lingueta do passo
-  certo, nem o `'secret'`, a laje que corre quando a parede abre). Só pedra, de duas tomadas do rubberduck (CC0) que nenhum outro som usava
-  (o golpe de pedra em pedra `bfh1_rock_hit_01`, duas vezes, um pouco mais grave, com o corpo surdo do `sfx100v2_hit_02`; quase nada abaixo
-  de 180 Hz, para não lembrar o baque da placa). Sempre igual (é um sinal que se aprende), não abaixa a música, e tentativas seguidas não se
-  empilham (um a cada 0,25 s). Sem a reação do dado à placa (`life.react('thump')` e a fala da placa só valem para a placa). Demonstração
-  para comparar com placa, lingueta e erro: `docs/passagens/som_li.mp3`.
-- **P1 · A Laje Pesada** (Biblioteca, Átrio, parede esquerda, num caixote de alvenaria embaixo da passarela): o **dado de Peso parado na placa**
-  da frente; o Fogo não afunda. Câmara de **EU** (dois vultos; o da esquerda fala com a mão no peito). Como o Peso chega no altar do Tribunal e a
-  volta fica livre, **a P1 já abre no fim do capítulo 1**: por isso a **p28** entrou no caderno (`HER_PAGES`, depois da p18), e ali fica mesmo quando as folhas do capítulo 2 entrarem (decisão
-  do Pedro, pela recomendação do narrador: quem a achou no capítulo 1 não a vê mudar de lugar; `tools/verify_passagens.mjs` confere).
-- **P2 · O Mural sem Nome** (Ala das Pedras): o 5º mural, um toco de giz desenhado, e a lacuna embaixo na parede fixa; escrever **GIZ** a giz
-  abre a porta ao lado, que corre. Câmara de **VER** (o olhar vai a um braseiro, não ao outro).
-- **P3 · O Funil Parado** (o corredor de **entrada** da Biblioteca, vindo do Pano, parede oeste; não o corredor da Balança, porque uma balancinha
-  com pedras numeradas logo antes daquele puzzle confundiria): a frase «▢ ▢ PEQUENO CONFIRMADO» com o soquete embaixo e uma balancinha
-  travada por pinos (três pedras com nomes presas por grampos à esquerda, o prato da direita vazio sob um funil com quatro pedras). **Só a
-  promessa**: a regra (COLOCAR, o funil, o julgamento com o Peso) é do capítulo 2; no capítulo 1 nada reage. Câmara de **CONTAR** (quatro mãos
-  com um a quatro dedos e as pedras embaixo). No motor: `Room.wallCuts` abre o vão na parede do corredor (`connector.ts`; a colisão fica) e o
-  corredor não põe arco, tocha, mancha nem desenho em volta; a sala põe uma tocha na parede da frente.
-- **P4 · A Porta dos Seis** (Escadaria): a portinha dos seis pontos de bronze foi do canto do patamar alto para a **galeria** do patamar alto, na
-  mesma parede, porque ali cabe a câmara e as duas lacunas ficam na parede fixa. A Casa lê as duas casas como um número de dois algarismos de
-  seis em seis e **acende um ponto a cada 0,4 s**: seis abre; mais de seis, os seis piscam; menos, apagam. **UM ZERO** abre (só o Contador do
-  capítulo 3 ensina o ZERO). Câmara de **ALGUÉM** (uma multidão só no sulco e um só vulto em cal).
-- **As folhas** p29, p30 e p31 só aparecem na câmara quando o capítulo delas as puser no caderno (o índice contaria uma folha que não existe).
-- **O que abre hoje:** só a P1 (o giz e o ZERO ainda não chegam). Para testar: `?giz=1` (só em desenvolvimento) liga o giz; `__passagens` e
-  `__p4` no console abrem e leem.
 ## 122. A passagem entre capítulos (pedido do Pedro; opção B do narrador, aprovada)
 
 O Pedro pediu uma cena entre os capítulos. O narrador propôs duas opções (`docs/cap2/cena_entre_capitulos.md`) e o Pedro escolheu a **B,
@@ -3336,3 +3299,3305 @@ o fim, as correntes, o pó e a paleta). O gatilho é a entrada na sala (uma vez 
 **Pular** (segurando) leva direto ao pé da escada, na face do Peso, já no capítulo 2. Sem o capítulo 2 no jogo, continua a forma do §122 (o
 cartão de fecho e a tela de fim no fim do corredor do Tribunal). O pensamento de entrada da s1 sai (decisão 15 do narrador e item 5 da passagem):
 ele agora é o da escada. Testado no navegador, as seis fases do começo ao fim (~57 s de jogo).
+
+## 124. Tudo o que se vê é sólido: as correntes com corpo e a conferência de colisão (cenógrafo, pedido do Pedro)
+
+O Pedro viu o vídeo da passagem (§122, §123.1) e pediu: «as correntes precisam ter física e colisão própria, pois elas passaram por dentro das
+paredes! Não apenas isso, todos objetos 3D do jogo precisam de física e colisão.»
+
+### 124.1 · As correntes do Poço de Carga (`src/scene/chains.ts`, `rooms/c2descida.ts`)
+- **Antes:** quatro pêndulos rígidos (um grupo girando no pivô). O tranco do tremor (1,4 e 0,5 rad/s) as deitava a ~1,3 rad: passavam por
+  dentro das galerias, das muretas, da escada e da parede.
+- **Agora, corrente de verdade:** cada uma é uma fileira de nós a cada ~25 cm, com distância fixa entre eles (Verlet, como o pano do Escrivão,
+  mas sem esticar), presa no alto. Pesa, balança junto, volta ao prumo; o ar amortece um pouco, a água da cisterna muito.
+- **Colisão:** os nós e três pontos de cada elo contra as caixas da sala (toda pedra posta com `st` agora também vira caixa, mais as do dado),
+  contra as paredes, o teto, a roda (um disco de ferro) e o arco (o intradorso). Uma corrente não atravessa a outra (elo com elo, pelo ponto mais
+  perto entre os dois segmentos). Ao bater, ela quica pouco e perde metade do raspão. Também não entra no jogador (um cilindro de 30 cm).
+- **O passo encolhe** quando ela anda depressa (nenhum nó anda mais que meio raio por passo): não pula uma mureta fina.
+- **Desenho:** os elos são instâncias de um elo só, postos ao longo dos nós, um deitado e o outro em pé (o mesmo elo de antes).
+- **O dado bate nelas:** caixas que andam com a corrente, uma a cada meio metro.
+- **O tranco ficou menor** (`scene.ts`, `quakeTick`: 0,6 e 0,22 rad/s). Com corpo, o de antes as jogava contra a mureta da galeria, na cara de
+  quem está na beira. Agora elas deitam juntas para o lado da galeria, encostam nela e voltam. É uma linha só, se o Pedro quiser mais forte.
+- **A roda** gira com a diferença entre as duas correntes dela, como antes.
+- **Custo:** ~0,4 a 1,2 ms por quadro enquanto balançam (no navegador sem placa de vídeo dos testes); paradas por 1,5 s, elas dormem e não
+  custam nada até o próximo tranco.
+- **Conferência:** `__c2descida().conferir(r)` mede quanto um ponto da corrente (a cada 5 cm) entra em qualquer caixa, parede, na roda ou no
+  arco, e a menor distância entre duas correntes. Na cena de verdade (o jogador anda até a beira, a Casa pende), quadro a quadro: **0 cm de
+  entrada** em todos os quadros e as correntes nunca a menos de 20 cm uma da outra (o diâmetro). Testado também com o tranco antigo e com o dobro
+  dele: 0 cm.
+
+### 124.2 · A conferência de colisão de todas as salas (`src/scene/colcheck.ts`, `tools/verify_colisao.mjs`)
+Uma coisa que se repete, e não olho: `node tools/verify_colisao.mjs [--detalhe] [--sala N] [--resolvidas] [--grao G]` abre o jogo (`?cap2=1`) e,
+em cada sala, pergunta ao gancho `__mdd.colisao(i)`:
+1. **Onde o jogador chega:** anda numa grade de 10 cm com as regras do motor (o círculo de 0,3 m contra os `rects` na altura dos pés,
+   `clampPlayer`, o chão de `groundY` escolhido pelos pés, as paredes dos corredores de ligação; as passagens para as salas vizinhas ficam tampadas).
+2. **O que se vê:** cada malha visível e sólida, amostrada na superfície a cada 8 cm.
+3. **Buraco do jogador:** um ponto da superfície a menos de 20 cm de onde o centro do jogador consegue ficar, na altura do corpo (de 30 cm acima
+   do chão daquele ponto, o degrau que o motor sobe sozinho, ou 45 cm numa escada, até 1,85 m).
+4. **Buraco do dado:** um ponto até 2,5 m acima de um chão que o jogador pisa (a 1 m dele), acima do chão do dado, fora de toda caixa (folga de
+   5 cm) e dentro dos limites de `clampDie`.
+5. Os pontos viram **montinhos** (um objeto) e o relatório dá o lugar, o tamanho, de onde o jogador encosta e a malha.
+
+**O que não precisa de colisão** (o critério): o que não é malha (chamas, brilhos, partículas, linhas); o invisível; o transparente que é luz;
+os decalques e escritas (`polygonOffset`: fuligem, musgo, riscos, sombras de contato, tapetes); a parede de fora leva junto o que sai menos de
+12 cm dela (relevo, argola, pano rente); os **miúdos** (menos de 20 cm acima do que está embaixo: lascas, uma vela num nicho, um livro na mesa);
+os personagens (cada sala põe a caixa do Escrivão onde ele está); e o que a sala marca com `userData.noCollide` (sempre com o motivo no código).
+`userData.walkOver` = o dado bate, o jogador passa por cima. `kit.bake` agora junta as peças respeitando essas marcas.
+
+**Ganchos de teste** (só em desenvolvimento): `__mdd.colisao(i, { G, trace: [x, z] })` (o relatório de uma sala; `trace` devolve o caminho
+do jogador até um ponto, para achar por onde ele vaza), `__mdd.boxesNear(i, x, y, z, r)` (as caixas do dado perto de um ponto), `__mdd.pick()`
+agora devolve também o triângulo acertado; `__c2descida().conferir(r)` e `.custo(n)` (as correntes).
+
+**Ferramentas novas:** `kit.solid(objeto ou caixa, { pad, rect, box, floor })` (a caixa vira `rect` do jogador, com a altura, e `box` do dado);
+as caixas do dado nos aros de porta e entrada (`ringBoxes`, o arco em gomos de 10°), no nicho, no batente, na pilastra, na lousa de parede (até a
+boca dos lampiões, 15 cm), no nicho da gema, na mísula das prateleiras (com `rect`), no focinho dos degraus de `stairs`.
+
+**Antes e depois** (montinhos = objetos; as salas como o jogador as encontra; o "antes" é o código de antes medido com a mesma régua):
+**284 antes (61 do jogador, 223 do dado) → 0 depois, nas 26 salas**, e 0 também com cada sala resolvida (`--resolvidas`: o jogador vai até
+ela, portas abertas, grades em cima, pilares de pé). Os que mais tinham: a Biblioteca (11 / 30), a Escadaria (3 / 18), o Fio de Fogo (6 / 15), o
+Fogo que Corre (7 / 15), a Ponte de Frases (5 / 13), os Nichos (9 / 12), os Banhos (0 / 12). O chão que o jogador alcança encolheu só onde
+entrou um objeto sólido (as quatro alas da Biblioteca, as galerias dos Nichos, o balcão do Fio e o fundo do fosso continuam alcançados) e onde
+antes se saía da sala pela parede (os Nichos e a Escadaria).
+
+**Buracos de verdade que a conferência achou** (além dos objetos sem caixa):
+- **Os Nichos:** com a entrada do lado, a parede da frente da 1ª célula não tinha nada atrás; o jogador saía da sala por ela (`walk` de teste:
+  de z 1,3 a 9,5). E o dado caía pelo chão da câmara alta (agora sólido).
+- **A Escadaria:** do patamar do meio, o jogador atravessava a parede do fundo (caía lá fora); do patamar da frente, a parede acima da entrada.
+- **A Ponte de Madeira:** o canto da última peça da rampa vinha um fio abaixo de `ZN` e caía na conta do lado oeste: um bloco torto de 0,9 m no pé
+  da rampa, que o jogador atravessava (folga de 1 mm em `rampY`).
+- **O Tribunal:** a pedra do altar ficava no meio do chão até o 1º quadro da sala (de longe, com a sala parada, aparecia lá).
+- **A Biblioteca:** o rodapé atravessava o chão das quatro passagens das alas.
+
+**O que se mexe e agora não atravessa nada:** as correntes; a balança (o travessão em oito pedaços, os pratos, a agulha do fiel e os pesos que
+caem no prato); a calha da Ponte de Madeira (seis caixas que a seguem quando cai e quando a Casa repõe outra); o contrapeso das grades do Peso;
+a pedra do altar; o Escrivão debruçado na Galeria (a caixa some com ele); a grade da Lousa (já tinha).
+
+**Deixados de fora de propósito** (com o motivo no código):
+- tochas de parede e tochas de pé (alvos do Fogo; quem segura o dado é a mesa, o poste, o gradil);
+- a boca dos alvos do Fogo: as brasas do braseiro, o cesto dos fogaréus, a tigela do soquete frio e do braseirinho da balança (o dado tem de
+  chegar a 36–55 cm do meio; uma caixa na boca o seguraria fora, vindo de lado). O suporte embaixo de cada um é sólido;
+- os panos e a vara deles (finos, rentes à parede ou dentro de gaiola com caixa; o Fogo os queima pela distância);
+- **a decidir (enigmista):** os pesos pendurados da Balança (a corda CURTA tem 30 cm entre dois pesos, menos que o dado); as canaletas no ar
+  do Fogo que Corre (barrar o jogador fecharia a circulação; no dado, mudariam o arremesso de um puzzle com tempo); a corrente que corre em A
+  Placa (passa por cima do muro de G1); a calha da Ponte de Madeira só para o jogador (34 cm; barrar fecharia a passagem entre as casas 1 e 3).
+
+**Decisão do Pedro (§124):** as duas exceções de circulação ficam como estão. O jogador passa pelas canaletas no ar do Fogo que Corre, e na Ponte de
+Madeira passa por cima da calha, que só barra o dado.
+
+## 125. Regra acima das outras: o mapa antes das salas (pedido do Pedro)
+
+Em todo capítulo novo, a primeira coisa a fazer, antes de gerar qualquer sala, é a planta (o mapa). Ele faz parte da lore: os furos redondos de
+luz desenham as faces do dado no mapa do caderno (§73), e as salas têm de caber nele. Por isso, nesta ordem:
+1. a planta do capítulo inteiro, encaixada nas anteriores;
+2. os furos com a prova numérica da face e a conta dos 21 conferida;
+3. a aprovação do Pedro, com a imagem;
+4. só então as salas.
+
+Está no topo das regras do `CLAUDE.md` e nos quatro agentes. O capítulo 2 começou com duas salas antes da planta (O Poço de Carga e A Placa, atrás
+de `?cap2=1`); a planta dele foi aprovada e as duas já estão no lugar dela (§126).
+
+## 126. A planta do capítulo 2, aprovada, no jogo
+
+O Pedro aprovou a planta do cenógrafo inteira (`docs/cap2/planta.md`, `docs/cap2/planta_cap2_faces.png`): a espiral em volta do salão de pesos ao
+norte do capítulo 1, a face 4 num quadrado exato de 32 m nos cantos do salão (s4, s14, s7, s11), as quatro abas do mapa, o Poço de Carga girado
+para o oeste e A Placa no bolsão do oeste (com o corredor de 34 m por baixo do Vestíbulo), e a porta nova, a porta alta e o elevador da
+Biblioteca. Sobre o corredor longo, o Pedro pediu: «colocar algumas coisas no meio... na primeira vez que o jogador passar, acontecer algum tipo de
+tremor, poeira, algum tipo de mini evento... bem iluminado... coisas nas paredes para o jogador ficar sempre incentivado e curioso a continuar»
+(§126.1).
+
+**O que já entrou** (tudo só com `?cap2=1`):
+- `tools/planta/planta_cap2.py` grava `src/scene/planta_cap2.json` com as salas do capítulo 2 que **já existem no jogo** (hoje o Poço de Carga e
+  A Placa); as outras entram nele quando forem feitas, cada uma com a caixa de verdade (`__mdd.footprints()`), e o quadrado é conferido de novo com
+  `__mdd.skyHoles()`. `plan.ts` junta o arquivo ao do capítulo 1. A planta do capítulo 1 (`planta.json`, `planta_cap1.py`) não muda.
+- As duas salas no lugar novo; o motor faz os corredores sozinho (Tribunal → Poço de Carga: sai para o norte e vira para o oeste; Poço de Carga →
+  A Placa: 7 m para o oeste e 23 m para o norte, a -3,9 m, por baixo do Vestíbulo). Colisão conferida: zero buracos.
+- **O mapa do caderno em quatro andares** (`realWorld` no `scene.ts`, `src/book/pages.ts`): 2º andar (de +5 m para cima), térreo (de -3,5 a +5;
+  o corte era -4 e desceu meio metro, só para A Placa sair do térreo), subsolo (de -11 a -3,5) e subsolo fundo. Só aparecem as abas que têm sala,
+  na ordem do prédio (2, T, S, S2; em inglês 2, G, B, B2). Os **índices** dos andares não mudaram (térreo 0, subsolo 1, os novos depois: fundo 2,
+  2º andar 3), porque os riscos do jogador no mapa guardam o índice; a ordem de mostrar fica em `World.tabs`. Nenhuma sala do capítulo 1 mudou
+  de aba com o corte novo (conferido nas duas abas).
+- **O poço de cada furo nas abas de cima** (`World.shafts`, `drawShaft`): o mesmo aro do furo, sem o céu dentro, em toda aba que tem sala e fica
+  acima da sala do furo; só depois de visitada a sala do furo. Assim, quando houver 2º andar, as faces 1 a 4 aparecem juntas nele.
+
+**O que fica para quando as salas existirem:** o salão de pesos vira uma sala do motor (o volume da s18, com a Balança Grande no fundo e a escada
+de serviço: a escolha mais simples para o motor, porque as portas de 12 a 16 dão nele); a porta nova, a porta alta e o elevador da Biblioteca
+entram com a s8 e a s10 (conferindo as lamparinas e o escritório do Escrivão no 3D); a conferência da C7 com o patamar mais alto da s4.
+
+### 126.1 O corredor de carga (cenógrafo, pedido do Pedro)
+
+O corredor de ligação do Poço de Carga até A Placa tem ~30 m em L (7 m para o oeste, 23,4 m para o norte, a -3,9 m) e passa por baixo do
+Vestíbulo. Pedido do Pedro: no corredor comprido, coisas no meio, bem iluminado, coisas nas paredes que deixem o jogador curioso para seguir, e na
+1ª passagem um mini evento (tremor, poeira).
+
+- **O gancho no motor** (o mínimo): uma sala pode vestir o corredor que sai da porta dela, `Room.dressCorridor(pts, y, toRoom)` (`types.ts`),
+  que devolve um `CorridorDress` (`connector.ts`): `holes` (furos no teto, o corredor parte a laje em volta), `plain` (sem a vida genérica de
+  `decorate`) e `build` (monta no kit do corredor, no mundo, antes do `bake`; o que vai para `kit.solid` vira `rects` do corredor). O `scene.ts` só
+  passa o vestido para o `buildConnector` no laço dos corredores. As luzes e as caixas do dado do corredor ficam com a sala dona (o dado e o rodízio
+  de luzes são dela), convertidas por `toRoom`. Hoje só o Poço de Carga usa (`c2descida.ts` → `src/scene/corredorCarga.ts`).
+- **O lugar** (capítulo 2: verga, ferro, água): trilhos de ferro sobre dormentes no chão, com a curva na esquina e um **carrinho tombado** no
+  canto de fora (descarrilou ali; a carga de pedras espalhada); **vigas de ferro** em I sobre pilastras de pedra lavrada a cada 3 m (o ritmo);
+  **lampiões** pendurados nas vigas (a gaiola é uma silhueta escura em volta da chama; o próximo sempre à vista) e um num braço de ferro na
+  esquina, em cima do carrinho (do começo do corredor, é ele que chama até a curva); dois **ganchos de carga** pendurados (a ponta a 1,95 m: passa-se
+  embaixo); nas paredes, um a cada vão e alternando os lados: a argola com a corrente frouxa logo na saída, os riscos da carga na altura do fardo,
+  a contagem de alguém, um **contrapeso velho** encostado (sem número nem marca, com o toco de corrente na orelha), a régua de ganchos com um rolo
+  de corda, a figura a giz de quem passou, a corrente entre duas argolas, o desenho a giz da luz do poço logo ao lado da grade, um contrapeso
+  partido com as lascas e o pedaço de trilho arrancado, e o desenho da porta perto da saída.
+- **Debaixo do Vestíbulo**: o teto foi **escorado** (dois quadros de madeira, com mãos-francesas), rachado e pingando (uma goteira com a poça);
+  a linha da umidade sobe nas paredes. Depois, a **grade no teto**: um respiro quadrado de 0,9 m que sobe 1,05 m e acaba no **fundo das lajes do
+  chão do Vestíbulo**; a luz fria do poço do Vestíbulo entra pelas **juntas** entre as lajes (não há buraco no chão do Vestíbulo: o respiro para
+  a 15 cm do chão dele, e o corredor nem é desenhado quando o jogador está lá em cima). Embaixo, o facho fraco e um pouco inclinado (a luz vem de
+  lado, do poço), a poeira fina dentro dele, a poça de luz com a sombra das barras, musgo e chão molhado onde a luz cai, e uma luz fria fraca
+  (um emissor do pool). Não é redonda e não entra em `skyHoles`: não conta entre os 21 furos.
+- **O mini evento** (uma vez só, marco `corredor1` em `progress.ts`, salvo): 3 m antes da 2ª escora (dali a grade fica 6 m à frente, o gancho
+  logo adiante e o lampião de trás). **A Casa se acomoda lá em cima** (`houseSettle`: um estrondo surdo, abafado pelo chão do Vestíbulo, a pedra
+  rangendo devagar e o pedrisco caindo; os mesmos sons do fim do capítulo, menores). Ninguém arrasta nada: a 1ª versão tinha um arrasto com a
+  sombra de alguma coisa passando pela grade, e o Pedro perguntou «o que alguém estaria arrastando?»; sem resposta na história, saiu, e o evento
+  ficou sem texto. O pó que se solta entre as lajes faz o facho da grade tremer; o chão **treme** de leve por 1,15 s (`ctx.shake`,
+  o passo a ~55%: ninguém para); o dado da mão estremece; o **pó cai** das juntas do teto à frente, do chapéu da escora e pela grade (um desenho
+  só, só durante o evento; o da grade pega a luz fria); os lampiões **balançam** (a luz anda com a chama: a sombra mexe na parede) e os ganchos
+  também, e tudo assenta em ~8 s. Sem texto. Fora do evento, os lampiões oscilam a chama e quase não balançam.
+- **Colisão**: tudo o que se vê no corredor é sólido (`kit.solid`); conferido com a mesma conta da `colcheck.ts` numa "sala" feita do corredor:
+  zero buracos. **Desempenho**: tudo parado num lote por material; 6 emissores (5 lampiões e a luz fria da grade) emprestados ao pool; nenhuma
+  sombra nova além das que o motor já dá às chamas.
+
+
+## 127. A sala 2 do capítulo 2: Os Quatro Pratos e a balança do Peso (`?cap2=1`)
+
+A 1ª sala feita **a partir da planta aprovada** (§126): `src/scene/rooms/c2pratos.ts`, por baixo da ponta oeste da Cisterna (origem no plano
+12 · 33,5, anda para o norte), 12 × 23 m, o teto a +3,3 (em cima fica o chão da Cisterna) e a **2ª metade 2,5 m abaixo** da 1ª, por uma escada
+entre dois maciços de pedra depois da grade do meio. Ficha s2 de `docs/cap2/puzzles.md`; solução no `PUZZLES.md` («Sala 27 · Os Quatro Pratos»);
+`tools/verify_c2_pratos.mjs`. A ferramenta `planta_cap2.py` ganhou a caixa de verdade dela (`S[102]`) e a grava em `planta_cap2.json`; o quadrado
+da face 4 e as conferências continuam passando.
+
+**A balança** (`makeScale`, no fim de `src/scene/pesoFisica.ts`; a máquina das salas 2, 7, 10, 12, 14, 15, 17 e 18): poste com o eixo, travessão de
+ferro, dois pratos (bandejas rasas penduradas por quatro varas), o fiel contra um mostrador e, embaixo de cada prato, o **batente** (o prato encosta
+nele no fim do curso) com MAIS e MENOS talhados; IGUAL no poste. O mais pesado desce, IGUAL volta ao meio (uma mola amortecida: passa um pouco e
+assenta). PEQUENO = 1, GRANDE = 2, o dado de Peso = 2 parado no prato (com outra face, «Leve demais»); o dado parado anda com o prato. As pedras
+presas ficam na metade de trás do prato, com uma cinta de ferro; o dado pousa na da frente (o encaixe, `sockets`). **Travada** (`locked`): os pinos
+de ferro seguram o travessão no meio até `unlock()`; `lock()` a traz de volta ao meio e os pinos entram. A sala diz quando as palavras falam (`show`).
+
+**O julgamento** (2ª metade): o dado de Peso parado num prato de uma balança travada. Os pinos saem, ela vai para o lado e assenta; na porta
+«IGUAL TRÊS PEQUENO CONFIRMADO», cada palavra por si (IGUAL = no meio; TRÊS PEQUENO = o outro prato tem exatamente três pequenos). Certo: CONFIRMADO
+e a porta abre. Errado: 2,2 s com as palavras à vista, o escuro (2,5 s), e no escuro os pinos voltam. **O veredito é o que a Casa pesou no POUSO**
+(conferência do enigmista): recolher o dado durante o julgamento não muda nada (antes, quem recolhia cedo da X, a certa, levava o escuro: um erro
+de execução com cara de erro de ideia); e não cancela, para não virar uma espiada grátis. A grade do meio sobe quando «IGUAL DOIS PEQUENO» fica
+verdadeira por 0,8 s e **fica aberta** (a volta é livre).
+
+**Para o cenógrafo** (leitura, apontada pelo enigmista): os pinos de frente são só duas argolinhas (pedem presença: um ferrolho atravessado em x,
+à frente do eixo, em ferro claro); MAIS e MENOS a 0,31 m do chão caem no rodapé da tela a 4 m, e aceso é pouco mais claro que apagado; PEQUENO e
+GRANDE quase iguais no celular a 3 m; o dado (0,44 m) esconde a pedra presa do prato do encaixe.
+
+### 127.1 Os Quatro Pratos: a arte e a leitura (cenógrafo)
+
+Só aparência, leitura, colisão e vida: massas, quem julga, quando a grade e a porta abrem, o veredito no pouso, as posições das balanças, dos
+encaixes e das frases não mudaram (`verify_c2_pratos` e a solução inteira no navegador conferidos depois).
+
+**A balança** (`makeScale`, vale para as salas 7, 10, 12, 14, 15, 17 e 18):
+- **O ferrolho** no lugar dos pinos: uma barra de ferro liso, claro e azulado (sem a textura do ferro velho, que a apagava contra o travessão; branca,
+  ela pegava o laranja da tocha e brilhava como escrita acesa), deitada em x logo abaixo do travessão e à frente do eixo, passando por um passador
+  no garfo e por uma **alça pendurada no travessão**. Travada, atravessa a alça; destravada, **corre 26 cm para a esquerda**. Só as balanças que
+  nascem travadas têm ferrolho (`bolt`, padrão `locked`): a diferença entre as soltas da 1ª metade e as travadas da 2ª se vê de longe.
+- **MAIS e MENOS no avental do prato**: uma plaqueta de pedra pendurada na frente de cada bandeja, a ~0,6 m do chão (antes, no batente, a 0,31 m),
+  com os glifos maiores (0,17 m); os painéis entram no grupo do prato e **andam com ele** (a palavra está no prato de que fala; a luz dourada nasce
+  no mesmo grupo). O batente ficou liso.
+- **IGUAL numa cartela** de pedra com capa, presa na frente do poste, a 1,13 m, com o glifo de 0,24 m (no poste de 24 cm ele era um risco).
+- **Aceso × apagado**: a palavra apagada da balança reflete só metade da luz (`color` 0,5 → 1 com o `fire`); a cal continua à vista no escuro (o
+  brilho dela é o da Casa). Perto de uma tocha, a cal apagada pegava o laranja e lia como acesa.
+- **PEQUENO × GRANDE**: a pedra aferida dos pesos é lisa e clara (`lambert` sem textura: uma junta de cantaria no GRANDE fazia dele dois); o
+  pequeno 15 × 13 × 15 cm, o grande 24 × 27 × 24 cm (o dobro na altura). Sem cinta no meio e sem tira na frente (desenhavam uma cruz: o grande lia
+  como quatro pedrinhas): uma **sapata** de ferro no pé, chumbada na bandeja, com as orelhas dos lados. A bandeja virou **ferro escuro** com a
+  borda clara: as pedras saltam dela. As caixas das pedras subiram para 0,27 m: o dado pousado em cima delas continua contando como no prato.
+- **Desempenho**: o travessão e cada prato viram uma malha por material (`bakeParts`); com oito balanças, peça por peça passava de 300 desenhos.
+
+**A sala** (`rooms/c2pratos.ts`):
+- **O balcão**: os dois maciços ao lado da escada pararam na altura do chão de cima. Passada a grade, o jogador anda pelos dois lados do balcão e
+  vê de cima a sala do julgamento inteira (as quatro balanças travadas e a porta) antes de descer. Para a sala de baixo, um **guarda-corpo de
+  ferro** sobre um meio-fio (uma mureta cheia de 95 cm tapava as balanças, que ficam a 48° abaixo do olho); ao longo da escada, mureta de pedra a
+  partir do 4º degrau (entre ela e o muro da grade, a passagem de 1,35 m da escada ao balcão). `groundY`/`dieFloor` sabem do balcão; retângulos com altura.
+- **Verga**: três vigas retas de pedra lavrada sobre mísulas (z = −2,4 e −7,7 em cima; −18,2, mais alta e grossa, no salão de baixo, rachada no
+  vão comprido com o estribo de ferro), todas com o fundo bem acima de onde o dado chega e nenhuma por cima de prato.
+- **Luz** (oito tochas, todas em parede, com fuligem acima): duas perto da entrada (a 3,6 m da fila; mais perto, a cal apagada lia como acesa),
+  duas no muro da grade emoldurando a grade e a frase (a 2 m dela), duas no salão de baixo junto do balcão e duas na parede da porta, acima da frase
+  e a 2 m dela. Sem furo de luz (os da face 4 são das salas 4, 7, 11 e 14).
+- **Água com causa**: a junta do teto escorrendo junto da mísula (em cima, com o chão encharcado); uma **boca de ferro** na face do balcão (o lado
+  da Cisterna) pingando numa poça no salão de baixo, longe das balanças; a linha da umidade no pé das paredes de baixo, menos perto das tochas;
+  as duas gotas no som ambiente. Na parede da direita de baixo, duas argolas com uma corrente frouxa.
+- **Colisão**: `verify_colisao --sala 27` sem buracos, também com a sala resolvida (`--resolvidas`): mísulas e argolas sólidas.
+
+**O que não deu**: o dado pousado (0,44 m) ainda esconde, **de frente**, a pedra presa do prato do encaixe: para ela aparecer por cima dele seria
+preciso pedra mais alta que ~0,4 m, e o dado pousado em cima dela deixaria de contar como no prato (a regra do `onPan`). Ela aparece de lado,
+do balcão e da escada. O dado da mão no PC cobre o prato da direita só enquanto a mira está no poste; mirando o prato (o encaixe), ele fica no
+meio da tela, livre: nada a fazer na sala.
+
+## 128. A sala 3 do capítulo 2: O Contrapeso e a corrente na roda (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2contrapeso.ts`, ficha s3 da 3ª rodada em `docs/cap2/puzzles.md`, nível 4, `tools/verify_c2_contrapeso.mjs`; a
+solução no `PUZZLES.md`, Sala 28): a geometria é a do verificador (o objeto `G`, copiado no topo da sala: mude os dois juntos), na caixa da planta
+aprovada (`planta_cap2.py`, S[103], a porta na parede leste em z -3,5, por `doorFrame('R', ...)`). Da entrada (E, a 0) vê-se o poço A com o
+**píer** no fundo e o **cesto** pendurado rente à borda (a roda A, com IGUAL talhado), o **elevador** rente ao patamar da porta na mesma roda da
+**laje B**, e embaixo, a -2,4, a ilha, a laje B e o pé. O dado no cesto ergue o píer; recolhido, o píer fica (IGUAL); da ponta do píer, por cima da
+mureta, o dado no elevador o faz descer e ergue a laje B; quem entra no elevador e recolhe o dado de dentro sobe com ele até a placa.
+- **As peças são colunas**, como no verificador: o píer vai do fundo até o alto dele (5,6 m), o elevador tem 2,4 m, a laje B 0,75 m; o dado e o
+  jogador batem na face delas e ninguém passa por baixo. O chão (`groundY`) é o `cellOf` do verificador com as alturas de agora; o jogador escolhe
+  o piso pelos pés só no túnel da p19 e no cesto, e o dado (`dieFloor`) pela altura dele (dentro do cesto ou por baixo dele). Duas frestas de 2 a 5
+  cm que o verificador não vê (a ilha e o píer; a laje B e as paredes do poço B) foram fechadas.
+- **Os retângulos com altura** andam com as peças (o píer, a grade alta, o cesto, o elevador, a laje B); os parados são os da ficha (as beiradas só
+  de descer saem sozinhas: cada região barra quem está mais de 0,3 m abaixo dela). Nos degraus, **nenhum retângulo por degrau**: com o raio de 0,3
+  m do jogador, o degrau 0,4 m acima, a 25 cm, barrava quem sobe (a escadinha fica entre o muro de E e a parede; o rebaixo tem um retângulo só, na
+  altura do degrau de baixo, que barra quem está no poço B).
+- **Cair no poço** (abaixo de -3,3, a não ser em cima do píer ou no túnel; cair de mais de 0,3 m dentro do poço A, mesmo no píer embaixo; ou o
+  cesto): `ctx.blackout(2,5)` e `ctx.toEntrance()`; o dado volta à mão e as correntes respondem. Descer junto com o píer não é cair (a p19); descer
+  junto com a laje B é (ela vai a -4,8).
+- **A p19**: o túnel de serviço sobe da boca, ao pé da parede de E (o píer embaixo), 25 degraus até uma **grade no chão** da entrada, que abre
+  quando o jogador vem subindo por baixo e de cima é chão (só sobe); o teto do túnel acompanha os degraus 2,3 m acima. O nicho está lá, vazio: a
+  folha p19 ainda não existe em `herpages.ts` (o texto está em `docs/cap2/textos.md` §1).
+- **Conferida no jogo** (enigmista, 30/11): a solução inteira andando, e os erros (recolher do chão do pé, recolher na laje B, o dado aos pés no
+  píer e o túnel, o elevador fora de alcance da entrada e do meio do píer, cair da entrada); `verify_colisao --sala 28` sem buracos, também
+  resolvida. A arte é mínima (blocos, ferro, varas no lugar das correntes, nove tochas): a de verdade é do cenógrafo.
+
+**A corrente na roda** (`src/scene/pesoRoda.ts`, `makeRoda`; serve às salas 3, 8, 9, 15 e à C7): duas peças na mesma corrente, `a` e `b`, cada uma
+com a massa dela (PEQUENO 1, GRANDE 2), a altura em cima e `on()` (o dado parado nela). O lado mais pesado desce e o outro sobe o mesmo tanto
+(`k`, de 0 a 1, e `ya`/`yb`); **IGUAL, fica onde está**, no fim do curso ou no meio (a catraca freia seco); `held` diz que a catraca segura (iguais,
+parada, depois de ter andado: é quando o IGUAL da roda acende). A Casa não pesa gente: conta só o dado de Peso em repouso (2); com outra face,
+«Leve demais». O dado parado numa peça anda com ela; o jogador, pela sala (`groundY`; o `vertical` do motor cola quem está na peça que sobe ou que
+desce a ~1 m/s). Arranca a 3 m/s² até ~1 m/s; os sons: `chainRun` e `liftStart` ao arrancar, `liftStop` ao parar e `weightDown` no batente.
+`turn` (os metros que a corrente correu) gira as rodas. O `pesoFisica.ts` não mudou.
+
+### 128.1 O Contrapeso: a arte e a leitura (cenógrafo)
+
+Só desenho, luz, colisão e a folha p19: o `G`, as caixas e os retângulos que contam, o `groundY`, as massas, as rodas (`makeRoda`) e os tempos não
+mudaram (`verify_c2_contrapeso` e os roteiros do enigmista conferidos depois). O que o jogador precisa ver, de onde:
+
+- **A linguagem do peso**: o que PESA é **pedra aferida**, lisa e clara, a dos pesos da balança (§127.1): o **píer** e a **laje B** (os GRANDES:
+  uma laje clara de 0,9 e 0,75 m, sem junta nenhuma, com cantoneiras e duas cintas de ferro, num fuste escuro), as **duas pedras do cesto** (cada
+  uma na sapata de ferro) e o **PEQUENO** preso no elevador (o desenho do PEQUENO da balança, 30 × 26 × 30 cm, na sapata com as orelhas). O resto é
+  estrutura: pedra escura, ferro. Lá embaixo, no começo, o píer claro e aceso no fundo do poço é a primeira coisa que o olho acha da borda.
+- **As correntes correm** (`pesoRoda.ts`: `rodaWheel`, `rodaChain`, `arcOver`, para as salas 8, 9, 15 e C7): os elos ficam presos à orelha de uma
+  peça e andam por cima da roda até a outra (uma malha por corrente, um elo instanciado); a roda gira o mesmo tanto (`turn / r`, o sentido tirado do
+  lado da peça `a`); a **catraca** é a roda dentada no mesmo eixo com a lingueta que bate de dente em dente enquanto a corrente corre. A corrente
+  e a roda ficam fora da colisão automática; a sala põe as caixas e os retângulos onde elas passam ao alcance (os trechos que descem até as peças
+  andam com elas: o retângulo só barra quem está na altura da peça ou acima).
+- **A roda A** é grande (2,5 m), pendurada no garfo da viga de x 8,2, **de frente para quem entra**, com o cesto vazado de um lado e a corrente
+  do píer do outro: da entrada, píer e cesto se leem como uma corrente só. O **IGUAL** está numa cartela de pedra presa no garfo, na frente do
+  cubo (parada; a roda gira atrás dela), a 2,1 m, na altura de quem olha da borda; acende como antes (`held`). A roda e o garfo têm três caixas
+  que seguem o aro e um retângulo que só alcança a borda norte do píer em cima.
+- **A roda B** fica na viga de x 12,15, por cima da quina da mureta: a laje B pendurada de um lado (x 11,7), o elevador do outro (pela orelha no
+  canto sudoeste, x 12,6), na mesma roda. Do elevador sai a corrente para cima; da entrada se vê a corrente descendo ao poço B.
+- **Verga, não arco**: quatro vigas retas de pedra lavrada de parede a parede, em mísulas (as duas das pontas rachadas, com estribo), tudo acima de
+  3,45 m (o pico do dado é 2,41). Trilhos de ferro onde as peças correm (na parede do patamar, dentro do poço do elevador; nas duas paredes do poço
+  B). O elevador: chapa de ferro lisa (a ferrugem da textura, debaixo do lampião, virava pontos vermelhos, que liam como brasa) com caixilho, e a
+  armação escura com as diagonais, que é o que se vê do pé quando ele está em cima.
+- **A luz**: um **lampião** pendurado do teto sobre o elevador (da ponta do píer, a metade de lá da plataforma, onde a mira cai, fica no claro; da
+  entrada, é o ponto de luz que chama o olho para o elevador); uma **tocha no fundo do poço A**, junto da boca do túnel, que acende o píer lá
+  embaixo e se reflete na poça ao pé da parede (a água escorre da parede da entrada); tochas na parede sul (a ilha e o poço B, o pé, e uma alta, de
+  frente para a roda B); na parede norte, uma no canto da entrada que dá de lado na cartela do IGUAL e no cesto. Todas a 1,6 m ou mais das
+  escritas. **A parede sul faltava** acima do chão da entrada de x 4 em diante (a `buildEntrance` gira a forma meia volta: numa sala que não é
+  simétrica em x, ela cobre -x1..-x0); o resto dela entrou só como desenho (os retângulos da entrada continuam os mesmos). Era o breu do lado
+  direito de quem olha da entrada.
+- **Por aqui não / por aqui se desce**: a grade alta do píer virou um gradil de lanças juntas, com três travessas e os mourões das pontas mais
+  grossos (uma malha por material; a mira continua batendo no plano invisível dela); a borda sul sem grade tem a pedra polida de quem pula, e
+  embaixo, na ilha, o chão batido onde se cai. A escadinha e o rebaixo têm **degraus gastos** (o meio de cada piso polido, um desenho só com os do
+  túnel) e **corrimão de ferro** na parede sul (sólido, rente à parede: tira 6 cm do degrau).
+- **O túnel da p19**: o teto em degraus de pedra lavrada, os degraus gastos, a **grade no chão** de barras num caixilho (vê-se o escuro e os degraus
+  por baixo; a mira e o giz pousam num plano invisível no lugar dela) e, no pé da parede da entrada, ao sul da boca do túnel, **o nicho**: um vão
+  de verdade de 0,45 × 0,45 m e 0,25 de fundo, na altura do peito de quem está no píer embaixo, junto da ponta oeste (é o lugar da ficha, `nicho.xMax`
+  7,6); com o píer em qualquer outra altura, a coluna dele o tampa. A **folha p19** fica encostada no fundo do vão, inclinada (deitada no peitoril
+  ela sumia), em papel pálido (o amarelado, na luz quente, virava um ponto laranja, que lia como brasa); «Pegar a folha» só lá embaixo (no túnel
+  ou no píer parado no fundo, junto da boca), e ela vai ao caderno (`diary.addPage('p19')`). No túnel, a boca e o nicho pegam o claro da tocha
+  do poço (uma luz fraca, que com o píer em cima fica dentro dele).
+- **A água com causa**: o escorrido da parede da entrada para a poça no fundo do poço A; a junta do teto no canto nordeste do poço A; no pé, a
+  junta que pinga numa poça com o chão encharcado em volta, longe da tocha; a linha da umidade no pé das paredes do pé e do fundo do poço A. As
+  gotas do som foram para onde as juntas estão.
+- **A entrada**: um contrapeso de reserva no canto noroeste (o monólito escuro, sem marca, preso à parede por uma corrente: não é peso de puzzle).
+- **Sem furo de luz** (os da face 4 são das salas 4, 7, 11 e 14).
+- **Desempenho**: as partes paradas num lote por material; cada peça que anda é um grupo com uma malha por material; cada corrente é um desenho
+  só; 11 tochas e o lampião, emprestados ao pool de luzes reais.
+
+**O que não deu**: o PEQUENO no chão do elevador **não se vê da entrada** (a mureta de 0,7 esconde todo o piso do elevador de quem está a 0 em E;
+da entrada só passaria uma coisa com mais de ~0,5 m de altura). Vê-se da ponta e da metade de lá do píer, do pé e do patamar. Da entrada, o que
+diz que o elevador pende é a corrente que sobe dele até a roda B e o lampião em cima dele.
+
+## 129. A sala 4 do capítulo 2: A Casa das Máquinas, a grande descida (`?cap2=1`)
+
+O respiro 1 do capítulo (área livre, sem trava; ficha s4 de `docs/cap2/puzzles.md`), feito a partir da planta aprovada: `src/scene/rooms/c2maquinas.ts`,
+no canto noroeste do salão de pesos. `planta_cap2.py` ganhou a caixa de verdade (`S[104]`, a mesma da estimativa: 23 × 22 m, origem no plano 40,5 · -26,
+anda para o norte), grava a sala em `planta_cap2.json`; `--checar` sem problemas e o quadrado da face 4 continua exato (32 m de lado, 90°). Entra-se
+pelo sul (o corredor de 24,5 m que vem da porta leste do Contrapeso), a -6,4; sai-se pela parede leste em z -38 do plano, no chão do salão, a -14
+(`exitDy` -7,6). O teto fica a -2,9 (em cima vêm a Lacuna e a Lousa de Giz).
+
+**O lugar** (a sala-quadro `cap2estilo.ts` em grande): a casa das máquinas do peso, de verga. O **patamar** da entrada, com guarda-corpo de ferro
+vazado sobre o meio-fio (dali se vê o salão inteiro, 7,6 m abaixo; um parapeito cheio esconderia a grade); a **rampa de carga** desce rente às
+paredes, 1:4 como a da sala-quadro, com frisos atravessados e guarda-corpo de ferro: a rampa 1 para o norte, ao longo da parede oeste, até o
+**descanso** no canto noroeste (a meio caminho, a -3,6), e a rampa 2 para o leste, ao longo da parede norte, até o pé, a 4,4 m da parede da porta.
+Sempre com o salão à direita. As tochas da parede norte descem em degraus junto com a rampa (de longe, desenham o caminho). Dois **pilares grossos**
+no salão seguram três vigas de ferro em I no teto (de parede a parede, nas mísulas) e as duas vigas de pedra da C7; barrotes de pedra entre as
+vigas de ferro. No canto sudeste, o **furo** estreito (um dos quatro da face 4, `skyHoles`, no plano em 52 · -28, conferido com `__mdd.skyHoles()`):
+o facho frio cai 11 m até a poça e o limo; ao lado, a **roda grande** presa no teto, com a corrente que sai de uma boca de ferro na parede leste e o
+**contrapeso** escuro pendurado no ar, por cima do poço dele (respira dois dedos num ciclo de 13 s: a máquina do outro lado). Na parede leste, as
+argolas com a corrente frouxa e a porta com as duas luzes.
+
+**O relevo do E** (o achado de E, puzzles.md §s4): na parede oeste do patamar, bem na cabeça da rampa (quem vai descer anda de frente para ele). Uma
+tábua da série de relevos (`achados.ts`, tipo novo `'e'`): em cima, dois braseiros acesos (três línguas talhadas) com o glifo E entre eles,
+talhado de verdade (`kit.inscribe`, vai ao caderno); embaixo, depois de um friso, um aceso e um apagado (só os carvões, sem fumaça) e o meio liso. O
+traço é cal fosca: `achadoRelief` ganhou `tone` (aqui 0,55), porque a cal inteira, na luz da sala, pegava o laranja e o brilho do pós-processo e lia
+como escrita acesa. [narrador] confere a figura.
+
+**A folha p20**: no descanso, num nicho de pedra lavrada na parede norte, de frente para quem chega pela rampa 1, com o toco de vela no peitoril; ao
+lado, encostada na parede oeste, a coberta enrolada sobre um pano (ela dormiu no meio da descida: «Pesa mais quando eu durmo»). A folha e o «Pegar
+a folha» (`diary.addPage('p20')`) só aparecem quando a página existir em `HER_PAGES` (o texto está pronto em `docs/cap2/textos.md` §1); até lá, o
+nicho fica vazio.
+
+**A constelação C7** (a regra é do enigmista: `src/scene/c7.ts`, `makeC7`; a sala entrega o gancho `C7Hook`): nove postes de tocha em grade 3×3 de
+passo 3 m (o poste na altura a 1,8 m, a chama a 2,55; os números que o enigmista conferiu contra o alcance do dado), as duas vigas de pedra logo
+atrás da fileira do fundo e da da frente, com a canaleta de ferro na face sul, bem em cima das chamas (com o óleo escuro, os bicos sobre as pontas
+e a faixa de fogo escondida), do contraforte no arrimo da rampa 1 à mísula do pilar. Os postes 0 e 8 afundados 1,3 m num poço justo, cada um com
+um GRANDE de pedra aferida preso na cinta, a corrente que corre de verdade por uma roda pendurada no garfo debaixo da viga (com a catraca e a
+cartela do IGUAL, que acende quando a catraca segura) até um cesto de ferro vazado na altura da cintura, para fora da grade (com a pedra dele na
+faixa de trás: o do 0 um GRANDE, o do 8 um PEQUENO, pelo `C7_MASS` do módulo). Três iscas apagadas nas paredes do salão, fora das linhas da grade;
+as rachaduras frias na frente da grade, no eixo dela; o nicho da gema na face do arrimo da rampa 1. **Resolvida no navegador, na sala de
+verdade**: o dado no cesto do 0 e recolher (o poste fica: IGUAL); as tochas 0, 2 e 6; a do 8 lá embaixo; o dado no cesto do 8 (o poste sobe, as
+duas vigas correm, o braseiro sobe); recolher (o 8 desce, o braseiro fica) e acendê-lo: o nicho abre com a gema `c7`.
+
+**A luz**: tochas a 42 nas paredes, nenhuma nos postes; duas na face do arrimo, embaixo do patamar (de cima não se veem: a luz cai no chão do salão e
+os postes fazem sombra comprida para o norte); névoa de 13 a 44 m e o ambiente a 1,2 (o salão é alto e as paredes ficam longe das chamas: com a
+névoa das salas 2 e 3, o salão visto do patamar sumia). **Colisão**: `verify_colisao --sala 29` sem buracos; os blocos das rampas em pedaços que
+descem (a altura da ponta baixa + 10 cm), o guarda-corpo em retângulos por trecho. **Desempenho**: o parado num lote por material, cada peça que
+anda (os postes, os cestos) uma malha por material; 165 a 182 desenhos por quadro no salão.
+
+**O que ficou de fora / a conferir**: o escuro sem fim no salão (o Contrapeso, sala vizinha ativa, conta como «caiu no poço» quem está mais de 3,3 m
+abaixo do chão dele, mesmo fora dele: a regra precisa ignorar `floorAt(...).k === 'fora'`; o arquivo é do enigmista); a folha p20 em `HER_PAGES`
+[narrador]; o nome em inglês e espanhol e o subtítulo provisório «O peso desce.» [narrador].
+
+## 130. A sala 5 do capítulo 2: A Lousa de Pedra, escrever com peso (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2lousapedra.ts`; ficha s5 da 3ª rodada em `docs/cap2/puzzles.md`; nível 4; `tools/verify_c2_lousa_pedra.mjs`; a
+solução no `PUZZLES.md`, Sala 30). É a 1ª sala do capítulo que mistura o Fogo e o Peso: a camada nova é a mistura, e a lógica fica no nível da
+s3 (puzzles.md §0.1).
+- **Onde fica:** na planta aprovada, S[105] em `planta_cap2.py`, girada para o leste (`Room(105, 'E', 64, -38)`), a -14. Entra-se pela parede
+  oeste, 4 m depois da porta da s4, no chão do salão de baixo dela (`exitDy` -7,6). Sai-se pela parede leste, as duas portas no meio.
+- **A caixa:** 10 × 24 m e 4,4 m de altura. A estimativa tinha 13 m de largura; as três grades e os corredores em volta pedem 10. `--checar` não
+  acusa nada, e o quadrado da face 4 não muda (a s5 não tem furo).
+- **As três seções:** cada lousa tem uma grade 3×3 de placas (`makePlate`, passo 1,8 m) e, no fundo, uma parede com arco: G1 e G2 (`makeGate`,
+  sem postigo) e, na porta, a parede do fundo da sala.
+- **A geometria** é a do verificador (`LOUSAS` e `GEO`, copiados no topo da sala: mude os dois juntos).
+
+**A mecânica:**
+- **As pedras:** cada grupo pendurado é uma pedra sozinha ou uma barra de ferro por cima de duas pedras, com o olhal no meio. Uma corda vai do
+  alto da pedra (ou do olhal) a um argolão no teto. As pedras ficam a 2,1 m, acima da cabeça, e fora da colisão, como os pesos da Balança.
+- **A queima:** o dado de Fogo que passa a 24 cm da corda a queima. A cena do dado queimando o para ali, e ele volta à mão. A corda solta 0,8 s
+  depois da cena; o grupo cai, pousa na placa e a afunda (`makePlate` ganhou `load`, «outra coisa pesa aqui»). Caído, ele é sólido: as pedras e
+  a barra (a diagonal em pedaços).
+- **A mira:** a mira de Fogo realça a corda (`fireAim`). O arremesso que mirou uma corda só queima aquela; a ajuda de mira (`fireNear`) também
+  só vai a ela.
+- **As cordas e a leitura:**
+  - só se queima na lousa da seção em que o jogador está;
+  - a N-ésima corda esfria as outras, e a corda fria responde com o som de erro;
+  - quando as N caíram e o dado de Peso descansa 0,6 s numa placa livre, a Casa lê.
+- **O dado na placa:** o de Peso fica (`holdsDie`). O de Fogo volta sozinho e não ouve «Leve demais», porque arremessado ele cai nas placas o
+  tempo todo (`makePlate` ganhou `quiet`).
+- **O certo:** a cópia fica de ouro, o modelo e «ACENDER N» acendem e a grade sobe (na porta, a porta abre).
+- **O errado:** a cópia pisca o desenho errado por 1,4 s e vem o escuro (2,5 s). No escuro, as pedras daquela lousa sobem e o dado volta à
+  mão. As outras lousas não mudam.
+
+**A leitura** (conferida no PC e no celular):
+- **O modelo e a cópia ficam lado a lado, à esquerda do arco,** a 1,35 m, com «ACENDER N» e os soquetes em cima, a 1,85 m. À direita, o dado
+  da mão os cobria. A linha do olho até eles passa por baixo das pedras penduradas, de qualquer ponto da grade (o verificador mede: 23 cm no
+  pior lugar).
+- **As pedras são lisas e mais largas que altas.** Com o PEDRA talhado nas faces (três pontos num quadro), uma pedra cúbica lia como um dado
+  mostrando três, numa sala em que os pontos são números. O nome fica no pedestal da pedra de amostra, logo depois da entrada (o achado de
+  PEDRA, como um rótulo do Museu).
+
+**O que mais está na sala:**
+- **A grade para o fundo do salão** (o atalho da planta, que só abre depois da s18), na parede sul, na lousa 2 (`GRADE_Z`; plano x 74). A
+  planta ganhou o ponto novo; a vista preparada atrás dela está no §130.1.
+- **Colisão:** `verify_colisao --sala 30` sem buracos, também resolvida (os soquetes têm retângulo; o dado não entra no vão da grade do salão).
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira; a barra tem de ler «uma corda, duas pedras» de baixo e de longe (hoje é um ferro fino);
+  - a cópia vazia é escura demais no celular;
+  - a vista do salão pela grade, quando a s18 existir.
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'A Lousa de Pedra': T('A Lousa de Pedra', 'The Stone Slate', 'La Pizarra de Piedra')` em
+    `roomnames.ts`);
+  - o subtítulo provisório «A pedra escreve.»;
+  - o título dos autos (sugestão da ficha: PEDRA);
+  - a legenda do erro, que hoje é a da Lousa («A Casa não aceitou / Não era isso.»).
+
+### 130.1 A Lousa de Pedra: a arte e a leitura (cenógrafo)
+
+Só a aparência, a leitura, a colisão e o desenho por quadro. As soluções, as placas, os alcances, as pedras a 2,1 m, o `groundY`, a geometria de
+`LOUSAS` e `GEO`, o modelo e a cópia à esquerda do arco, as frases, a mira das cordas e os tempos não mudaram. Depois da mudança, `verify_c2_lousa_pedra`
+passou, as três lousas foram resolvidas no navegador no PC e no celular (com um erro na lousa 2: as pedras voltaram para cima no escuro) e
+`verify_colisao --sala 30` deu zero buracos, também com `--resolvidas`.
+
+**O lugar.** É a sala de ditado da Casa: três quadros em fila, e no teto a mesma grade do chão.
+- **O teto em grade:** em cima de cada lousa, nervuras de pedra lavrada desenham as nove casas do chão, de cabeça para baixo, 7 cm abaixo da laje.
+  De baixo se vê em que casa cada pedra pende.
+- **Os furos das cordas:** cada corda sobe por um furo de ferro no teto (chapa, bucha e o escuro do furo), por onde a Casa a puxa de volta no
+  escuro. Em volta de cada furo há uma mancha de fuligem velha, macia e transparente, de quem queimou cordas antes. Preta e recortada, ela lia como
+  um buraco no teto.
+- **A verga do capítulo:** em cada parede de fundo, uma viga de pedra lavrada atravessa a sala sobre duas mísulas (`stoneBeam`, `corbel`), rente à
+  parede e acima de 4 m. A do meio rachou e levou o estribo.
+
+**O que pesa é claro, o resto é escuro** (o vocabulário das salas 2 a 4):
+- **As pedras** usam a pedra aferida dos pesos da balança (§127.1): lisas e claras, sem junta e sem marca, só com o grão e a quina um tom abaixo.
+  O nome continua só no pedestal da amostra. A cor ficou em 0,76 porque, logo acima da cabeça, a luz que anda com a câmera estourava a pedra em
+  laranja.
+- **O ferro de cada pedra:** um estribo de ferro escuro passa por cima e desce pelas faces de leste e oeste, sem cortar a face da frente. A pedra
+  sozinha tem a chapa com o olhal dela em cima.
+- **A barra («uma corda, duas pedras»).** Antes era um ferro fino com a textura do ferro velho, que de longe lia como viga de pedra. Agora:
+  - um ferro grosso (15 × 8 cm), liso e azulado, o mesmo do ferrolho da balança, deitado nas duas pedras numa sela escura aparafusada no estribo;
+  - no meio, em pé, a orelha com a chapa rebitada e a argola grande, onde a corda amarra.
+
+  De baixo e de longe se lê uma corda, um olhal, um ferro e duas pedras. A corda ficou mais grossa (5,5 cm).
+- **A amostra do pedestal** é a mesma pedra com o mesmo ferro, deitada um pouco torta e com um toco de corda queimada no olhal. O rótulo PEDRA
+  continua no pedestal.
+
+**O quadro de ardósia** (o que o jogador precisa ler):
+- Modelo, «ACENDER N», cópia e soquetes ficam num quadro de ardósia escura, verde-azulada, em lâminas, com cantoneiras de ferro e 14 cm de margem.
+  Ele é calculado a partir das escritas: as posições e as alturas delas não mudaram, as escritas só saíram até 3,5 cm da parede, junto com o quadro.
+- A cal do modelo salta do escuro, e o modelo e a cópia se leem como um par.
+- **A cópia vazia:** com o brilho próprio em 0,3, a casa lisa sumia na parede no celular. Agora o brilho é 0,55 (`COPY_GLOW`) sobre a ardósia
+  escura, e ela se lê como um quadrado claro à espera. A cor é a mesma de antes: só o ouro diz «certo».
+- **Apagado × aceso:** apagadas, as escritas do quadro refletem 62% da luz, como as da balança. A 2 m da tocha, a cal pegava o laranja e lia como
+  acesa. Acesas, voltam à cor cheia com a luz dourada por cima.
+
+**O nicho do contrapeso** das grades G1 e G2 lia como uma 2ª porta: um rasgo preto de 1,1 × 4,4 m ao lado do arco. Agora tem:
+- o fundo de pedra, na frente do fundo preto do `makeGate`;
+- a verga de pedra lavrada a 3,55 m, com a parede cheia em cima;
+- a corrente que desce da verga até a orelha do contrapeso e encurta quando a grade sobe.
+
+**A grade da parede sul** (para o fundo do salão, o atalho que abre depois da s18):
+- atrás dela começa o corredor da planta: 6 m de pedra com vigotas a cada 1,5 m (o ritmo diz «isto vai longe») e uma boca de pedra lavrada;
+- no fim, um pano de névoa fria, clara no meio e no chão, e a única luz fria da sala, fraca, lavando o chão molhado até a grade;
+- ela ficou sem tocha do lado: emoldurada pelo fogo, lia como a saída;
+- tudo o que fica atrás da parede é `noPlan` e não entra na caixa da sala nem no mapa do caderno.
+
+  **A vista é provisória.** Quando a s18 existir, o corredor segue até ela e o pano sai, para se ver o salão e a Balança Grande por ali.
+
+**O desgaste, com causa:**
+- a linha da umidade no pé das paredes;
+- dois escorridos do teto só onde não há tocha perto, com o chão encharcado embaixo (as gotas do som foram para lá);
+- o chão gasto embaixo dos arcos, na entrada e na frente de cada quadro, onde se para para ler;
+- no canto da entrada, longe das lousas, a vela e a contagem riscada de quem passou (`traces`).
+
+**O desenho por quadro:**
+- Cada grupo pendurado virou uma malha por material, que anda inteira.
+- As molduras e os fundos das 27 placas entram no lote da sala. Para isso, `makePlate` ganhou o `batch` opcional e materiais
+  compartilhados, e a laje ficou com três grupos e dois materiais em vez de seis, com a mesma imagem. A Placa e O Contrapeso não passam `batch` e não mudaram de
+  cara.
+- Os objetos de desenho da sala caíram de 619 para 324.
+- Nos quadros inteiros, no PC: na entrada, de 625 para 601 desenhos; olhando de volta do fundo, de 793 para 518; na porta, 234 → 238; na lousa
+  2, 426 → 474. As duas últimas sobem porque agora a sala 6 existe e aparece pela porta.
+
+## 131. A sala 6 do capítulo 2: As Gangorras, o peso decide para onde o fogo corre (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2gangorras.ts`; a calha em `src/scene/pesoGangorra.ts`, que também servirá à s16; ficha s6 da 3ª rodada em
+`docs/cap2/puzzles.md`; nível 5; `tools/verify_c2_gangorras.mjs`; a solução no `PUZZLES.md`, Sala 31). O chão do Fio de Fogo (cap. 1) de novo,
+com cinco trechos que viram: a 1ª sala em que o Peso muda o caminho do Fogo, e não só o fim dele.
+- **Onde fica:** na planta aprovada, S[106] em `planta_cap2.py`, girada para o sul (`Room(106, 'S', 94, -31)`), a -14. Entra-se pela parede
+  norte, em x 94, vindo da porta da s5 por um corredor em L de 13 m; sai-se pela parede sul, em x 94, para a s7. A caixa é a da estimativa
+  (12 × 22 m, teto a 4,4 m); `--checar` não acusa nada e o quadrado da face 4 não muda (a s6 não tem furo).
+- **A geometria e a rede** ficam num bloco `const REDE = {...}; // fim da REDE` no topo da sala, em JSON puro, que o verificador LÊ do arquivo:
+  os dois não se separam.
+
+**A gangorra** (`makeGangorra`):
+- uma calha de pedra num eixo de ferro entre duas bochechas, com batentes embaixo das pontas: vazia, ela descansa num batente e FICA (é a
+  diferença para a balança, que tem o eixo em cima e volta ao meio);
+- o dado de Peso (2) parado numa ponta, fora de uma zona morta de 25 cm em volta do eixo, a vira em 0,5 s (`heavyDrag` no batente); com outra
+  face, «Leve demais» (calado para o dado de Fogo arremessado, que cai nas calhas o tempo todo);
+- a que PENDE tem uma pedra PEQUENA cintada de ferro numa ponta (1 contra 2): recolhido o dado, volta;
+- o IGUAL nas duas bochechas acende enquanto uma IGUAL virada segura sozinha (a lição do Contrapeso);
+- o óleo é uma poça escura na ponta baixa, que escorre em 0,9 s quando a calha vira; só então ela está **assentada** e leva fogo;
+- a calha entra na `FireGrid` como uma aresta cujas pontas a sala acerta a cada quadro pelo sentido assentado; a queima corre da ponta alta para a
+  baixa, com a frente de fogo e a luz andando;
+- **a poça que queima:** quando um braseiro pega, as calhas encostadas nele que não levam o fogo dali (descem PARA ele, ou não estão
+  assentadas) se gastam: a poça da ponta queima ali num clarão curto e a calha não leva mais fogo (o fogo não sobe).
+
+**A sala:**
+- nove braseiros em grade (passo 2,8 m; a linha do fundo em z -15,4), as canaletas fixas no chão (`makeFloorChannel`) e as cinco calhas
+  (0–4, 2–4 e 4–8 nas diagonais, 1–2 e 5–8 de lado); nada se cruza (o verificador mede);
+- **o mirante** na frente da grade: um patamar de 1,2 m com parapeito, a sacada do Fio em pequeno; sobe-se pela escada da frente e desce-se
+  pelas dos lados; de lá a calha mais longe é vista 15° para baixo (do chão, uns 9°);
+- **a parede da porta:** FAZER grande sobre o arco; a cópia à esquerda, na mesma altura; «ACENDER UM» e o soquete embaixo da cópia; tochas só
+  nas paredes dos lados;
+- **o fogo e o dado:** a sala segura o fogo parado durante a cena do dado queimando (o relógio começa com o dado já na mão); o dado de Peso numa
+  calha fica (`holdsDie`); depois do erro, volta;
+- **a pedra áspera:** o dado de Peso numa calha curta (8,8°) escorregaria até o eixo (no motor, ele chega a g·senθ/atrito = 0,65 m/s, acima dos
+  0,45 m/s em que é dado por parado). O `clampDie` da sala para o dado devagar (abaixo de 1,2 m/s) em cima de uma calha. Achado na prova do
+  navegador; o verificador agora confere;
+- **a leitura:** 2 s depois de o fogo parar. Certo: a cópia de ouro, FAZER acende, a porta abre. Errado: a cópia pisca o que o fogo escreveu
+  (2,6 s), o escuro (2,5 s), e no escuro tudo volta (`resetAll`); a 2ª ignição responde só com o som de erro.
+
+**A prova** (`verify_c2_gangorras.mjs`, OK): uma resposta entre 144 combinações; o centro, «virar tudo», «só as do desenho» e o glifo espelhado ou
+de ponta-cabeça não fecham; a pedra presa e «ACENDER UM» são necessárias; o verificador roda o motor quadro a quadro (a `FireGrid` com as poças
+que queimam: a conta sem ordem erra em 666 de 1440 casos); alcance de cada ponta a ~1,2 m do chão livre (o posicionar vai a 3,2 m); segurar a
+que pende depois de acender perde por 0,9 s; os custos de chutar (ao acaso ~25 min, só os pontos do glifo ~16 min, quem entendeu a que pende
+~3 min, quem lê tudo 1 tentativa).
+
+**Conferida no jogo** (enigmista, 30/11, PC e celular): a solução mirando de verdade; o hábito do Fio (fogo no centro); «só as do desenho»; a que
+pende voltando; o escuro repondo as calhas. `verify_colisao --sala 31` sem buracos, também resolvida (a capa do parapeito do mirante ganhou caixa
+própria: sobrava 4 a 5 cm).
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira (hoje é o funcional legível, tema `umida` com o desgaste da água do capítulo);
+  - a gangorra legível de longe: a calha inclinada, a ponta baixa escura de óleo, os chevrons; a pedrinha presa da que pende bem visível (hoje é
+    um cubo cinza com duas cintas);
+  - do mirante, no celular, as calhas escuras se perdem no chão escuro, e o dado da mão cobre o canto da frente à direita (o 8, onde vai o
+    fogo);
+  - o clarão da poça que queima na ponta baixa tem de ler «o fogo parou aqui» (é o que ensina a regra);
+  - a vista de cima do mirante, se a sala ganhar luz de cima (sem furo: a face 4 não passa aqui).
+- **[narrador]**
+  - o nome nos três idiomas (proposta, já em `roomnames.ts`: `T('As Gangorras', 'The Seesaws', 'Los Balancines')`);
+  - o subtítulo provisório «O peso decide para onde o fogo corre.» (nos três idiomas);
+  - o título dos autos;
+  - a legenda do erro, que hoje é a da Lousa («A Casa não aceitou / Não era isso.»), e a de «Leve demais / Só o dado pesado vira a calha.».
+
+### 131.1 As Gangorras: a arte e a leitura (cenógrafo)
+
+Só a aparência, a leitura e o desenho por quadro. Não mudaram: a REDE (posições, passo, calhas, inclinação, `folga`, `largura`, `eixo`, `ponta`,
+`morto`), o mirante, a parede da porta, as escritas, os tempos, o `top`, os `rects`, o `aimPoint`, a pedra áspera (`clampDie`, `GRIP`) nem as
+regras de `pesoGangorra.ts`. Depois da mudança, `verify_c2_gangorras` e os outros verificadores passaram; a sala foi resolvida no navegador no PC
+e no celular deitado, e os erros «fogo no centro» e «só as do desenho» também foram conferidos, com o escuro repondo as calhas. `verify_colisao
+--sala 31` deu zero buracos, também com `--resolvidas`.
+
+**O lugar.** É a casa do óleo, onde a Casa reparte o óleo dos fogos pelo peso.
+- **A laje seca:** o chão do Fio de Fogo virou uma laje de pedra seca e mais clara (o mesmo lajeado, fosco e 1,6 vez mais claro), com uma guia
+  de pedra lavrada em volta, no meio do chão molhado. Perto do fogo a pedra é seca (`peso.ts`). É ela que faz a rede ler: as canaletas e as calhas
+  escuras se perdiam no chão molhado, sobretudo no celular.
+- **A verga do capítulo:** sete vigas retas de pedra lavrada em mísulas, uma a cada 2,8 m (o passo da grade), e a última rente à parede da porta,
+  por cima do FAZER. A viga do meio da grade rachou e levou o estribo. Entre as vigas, em cima da grade, as nervuras desenham as nove casas, como na
+  Lousa de Pedra. Em cima de cada braseiro, no teto, há a fuligem velha de quem acendeu antes.
+- **O teto que se vê subiu para 5 m** (`RV`): as vigas ficam entre 4,45 e 5 m. O dado continua batendo no teto de sempre (4,4 m), como nas
+  abóbadas do capítulo 1, então nenhum arremesso muda. As mísulas descem até 3,9 m e têm caixa.
+- **Quem passou:** dois barris de óleo no canto da entrada, à direita (é daí que a Casa enche as calhas). À esquerda, a vela e a contagem
+  riscada de alguém (`traces`). Os dois cantos ficam longe da grade.
+
+**A calha** (`pesoGangorra.ts`, vale também para a s16), no vocabulário das bandejas da balança (§127.1): o que se move é escuro com a borda
+clara, e o que pesa é a pedra aferida.
+- **O corpo** é de pedra escura. **As duas bordas** são de pedra aferida: de longe, duas linhas claras que mostram a inclinação.
+- **O sulco** é de pedra limpa, num cinza médio (o óleo escorreu dali), com chevrons talhados escuros e grossos, de borda a borda, a cada 40 cm,
+  apontando para a ponta baixa. É o contrário da canaleta fixa, que é escura e está sempre com óleo.
+- O cinza é médio de propósito: claro, ele ficava laranja ao lado de um braseiro aceso, e a calha que não queimou parecia queimada.
+- **O óleo** enche a ponta baixa até a borda e passa por cima das bordas claras. É preto, liso e brilha com a luz, com um reflexo frio (um fio
+  laranja no óleo lia como brasa, a marca de «acendível»).
+- **De longe, a calha é uma barra clara com uma ponta preta.** Quando ela vira, a mancha preta escorre para a outra ponta em 0,9 s.
+- **A queima** corre na altura das bordas, por cima do óleo: do chão, um sulco no fundo da calha não se via.
+- **A estrutura parada:** o pé de pedra lavrada, as bochechas com capa, o eixo com as porcas e os batentes com a chapa de ferro batida. Tudo
+  escuro e no lote da sala (`GangorraOpts.statics`), marcado fora da colisão como antes: está dentro dos `rects` da calha e embaixo do `top` dela.
+  A face de fora das bochechas fica livre para o IGUAL.
+- **Embaixo de cada calha,** a mancha do óleo que pingou das duas pontas (a calha virou muitas vezes). As cinco manchas são um desenho só.
+- **A pedra da que pende** é um PEQUENO de pedra aferida, lisa e clara, de 30 × 26 × 30 cm. Fica numa sapata de ferro chumbada no fundo da calha,
+  com as orelhas sobre as bordas e sem cinta na face (a cinta de antes fazia duas pedrinhas). É a peça mais clara da grade: do mirante, ela se vê
+  junto do braseiro do meio.
+
+**A poça que queima («o fogo parou aqui»):**
+- o clarão é baixo e largo (um fogo de poça, que não se confunde com a chama alta do braseiro ao lado), com a luz da calha piscando na ponta;
+- a poça vira carvão (preto com cinza clara);
+- na borda de cima da poça, a do eixo, fica uma linha de brasa por 6 s, apagando devagar e tremendo, com a fumaça subindo dali;
+- o resto da calha fica limpo, porque o fogo não subiu. Escurecer o sulco inteiro dizia o contrário: foi testado e saiu.
+- No erro «fogo no centro», a que pende mostra, ao lado das duas calhas queimadas em laranja, uma barra limpa com a ponta do 4 em carvão, junto
+  da pedra.
+
+**O desenho por quadro:**
+- Os 48 degraus das três escadas do mirante foram para o lote da sala. Continuam superfície: a mira e o giz pousam neles.
+- A estrutura parada das cinco calhas também foi para o lote. Cada calha anda com quatro desenhos (corpo, bordas, sulco, óleo); a que pende,
+  com mais dois (a pedra e o ferro).
+- Os objetos de desenho da sala caíram de 264 para 203, mesmo com as vigas, a laje, as manchas e os barris.
+- O número por quadro varia muito com a sala vizinha à vista pela porta (a s7 entrou agora), por isso a comparação é a dos objetos da sala.
+
+**O que não deu, e fica para decidir:**
+- **No celular, do meio do mirante, o dado da mão ainda cobre o canto do 8** e a ponta baixa da que pende. A sala não resolve isso:
+  - olhando para o 8, ele fica no meio da tela, livre;
+  - de 1,6 m à direita do meio do mirante, olhando quase reto, o 8 ainda fica embaixo do dado;
+  - as saídas são do motor (o dado da mão baixar quando o olhar desce mais de uns 20°) ou da planta do mirante (passar o mirante 1,4 m para a
+    direita). O mirante está na REDE e o verificador mede a vista dele: não foi mexido.
+
+## 132. A sala 7 do capítulo 2: A Balança Acesa, o que se acende pesa (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2balancaacesa.ts`; a balança em `src/scene/pesoRoberval.ts`; ficha s7 da 3ª rodada em `docs/cap2/puzzles.md`;
+nível 5; `tools/verify_c2_balanca_acesa.mjs`; a solução no `PUZZLES.md`, Sala 32). A 1ª sala em que o Fogo escolhe os pesos e o Peso fecha a
+conta: o que se acende cai no prato, e a balança, as frases e a lei se resolvem juntas.
+- **Onde fica:** na planta aprovada, S[107] em `planta_cap2.py`, girada para o sul (`Room(107, 'S', 88, -3)`), a -14, o canto sudeste do salão de
+  pesos. Entra-se pela parede norte, em x 88, vindo da porta da s6 por um corredor em Z de 12 m; sai-se pela parede sul, em x 88, para a s8. A
+  caixa é a da estimativa (16 × 16 m, teto a 4,4 m). **O furo da face 4** fica em (84, 4) no plano, o local (4, -7): à direita de quem entra, no
+  meio da sala, com a poça e o chão molhado embaixo (`narrowHole`, `Room.skyHoles`). No mundo, `__mdd.skyHoles()` dá (74,55; -105,95), que é
+  (84, 4) no plano; `--checar` não acusa nada e o quadrado continua exato (lados 32,000 m, ângulos 90,000°).
+- **A geometria, os braseiros e as frases** ficam num bloco `const SALA = {...}; // fim da SALA` no topo da sala, em JSON puro, que o
+  verificador LÊ do arquivo.
+
+**A 3ª rodada da ficha (o que não cabia no motor):**
+- **A balança do capítulo (`makeScale`) não recebe o que cai de cima.** Os pratos dela pendem de quatro varas que se juntam 72 cm acima, sob a
+  ponta do travessão: um braseiro que caísse ali passaria pelo cabide. E as massas dela são as pedras presas no prato, fixas desde a montagem. A
+  regra é a mesma (o mais pesado desce, IGUAL volta ao meio, ferrolho, MAIS e MENOS no avental, IGUAL na cartela), mas a sala pede a **balança de
+  pratos por cima** (Roberval): os travessões embaixo, as bacias sempre na horizontal e nada por cima delas. Fica num módulo meu
+  (`pesoRoberval.ts`, `makeRoberval`), sem tocar em `makeScale`; a sala diz o que está em cada prato (`load`) e o dado de Peso pesa 2 sozinho.
+- **«ACENDER UM» era ambíguo.** Na s5 e na s6 (e no Fio, no cap. 1) «ACENDER N» é a quantidade. Lido assim («um braseiro aceso»), o boato é
+  sempre falso e a sala aceitava três conjuntos. O boato virou «**ACENDER BRASEIRO UM**»: o número depois da coisa é nome, e a porta, na mesma
+  sala, diz «ACENDER TRÊS BRASEIRO», com o número antes, a quantidade (um par mínimo). **[narrador]** confere a forma.
+- **A conta da porta tem dente.** «ACENDER TRÊS BRASEIRO» ganhou três soquetes, como a Lousa de Pedra: a 3ª ignição esfria os outros. Sem a conta,
+  a balança e a lei deixariam quatro conjuntos.
+- **O que se lê de onde.** O número numa plaqueta quadrada lia como a face de um dado (a lição da pedra da s5); o número agora são os pontos
+  talhados no corpo da cesta, com cal. As cestas cresceram (pequena 34 cm, a GRANDE 56 cm) e as bacias também (raio 84 cm).
+- **A chama na areia abaixa.** Acesa e pendurada, a chama é a de um braseiro; caída, ela abaixa (a areia abafa a cesta): alta, a do GRANDE tapava
+  justo «TRÊS E GRANDE» na moldura durante a conta.
+- **A mira de Fogo escolhe o braseiro mais perto da mira**, não o mais perto do olho: com a folga do raio, a mira no CINCO pegava o GRANDE.
+
+**A balança** (`makeRoberval`): plinto e poste de pedra; a cartela com «IGUAL CONFIRMADO» no alto do poste (é o fiel: IGUAL acende com as bacias
+paradas no meio, CONFIRMADO só quando a Casa aceita); dois travessões (um par de barras de ferro na frente e atrás do poste) e as colunas que sobem
+até o pé de cada bacia; as bacias de ferro com areia (a mira do posicionar pousa nela; o dado encaixa na metade da frente, `sockets`); o avental
+com MAIS e MENOS anda com a bacia; batentes de pedra embaixo das colunas (curso de 15 cm); o ferrolho corre para a esquerda no julgamento. Durante
+o julgamento o dado fica congelado na conta (`dieFrozen`): o veredito é o que a Casa pesou no pouso.
+
+**Os braseiros pendurados:** cestas de ferro com brasas, a travessa e a corda que desce do teto até a boca; o nome (os pontos, ou o glifo GRANDE)
+talhado no corpo, de frente para a moldura; a luz de cada um anda com ele. O dado de Fogo a menos de r + 15 cm da cesta a acende (só a mirada,
+quando a mira estava nela); a corda escurece e solta 0,8 s depois de o dado voltar à mão; a queda com g 14; na areia, `weightDown`, e ela
+acompanha a bacia.
+
+**O julgamento** (fases `livre`, `pesa`, `conta`, `certo`, `erro`): três caídos e o dado de Peso parado numa bacia por 0,6 s → o ferrolho corre
+(`pesa`, ~1,4 s até assentar) → pendeu: MAIS e MENOS, «A Casa não aceitou», 2,4 s, o escuro → no meio: IGUAL acende, os boatos verdadeiros acendem
+um a cada 0,75 s (`conta`) → um só: CONFIRMADO, a lei, a frase da porta e as lâmpadas da porta; senão o UM da lei pulsa, o erro, o escuro. No
+escuro a Casa repõe tudo (`resetAll`) e o dado volta à mão.
+
+**O lugar de leitura** (2 m na frente da balança): de lá se leem os seis nomes (8,6 px no celular no mais longe), a moldura inteira (9,9 px), o
+Fogo alcança os seis braseiros (2,9 m na horizontal; o limite é 3,4) e o posicionar alcança as duas bacias (1,8 m). A linha do olho até a moldura
+passa por cima da cartela e das chamas baixas na areia (6 cm de folga) e por baixo dos braseiros pendurados (8 cm). Quem não passa entre a
+balança e a moldura: um bloco só.
+
+**A prova** (`verify_c2_balanca_acesa.mjs`, OK): uma resposta entre 40; só a balança deixa seis (todos com o GRANDE e o dado na esquerda); sem a
+balança, nove; cada boato, a lei e a conta da porta são necessários; «boato é mentira» deixa dois, «boato é verdade» contradiz; o dado pesando 1
+ou 3, o GRANDE contando 1 e o número do aro como peso falham; **o E**: o relevo velho deixava duas leituras (os dois acesos; o mesmo estado), o
+refeito deixa uma; «mesmo estado» deixa dois (o certo e DOIS + CINCO + GRANDE), OU contradiz, «só um dos dois» erra à vista; o UM como quantidade
+deixa três (por isso «ACENDER BRASEIRO UM»); a geometria (as cestas cabem nas bacias com o dado na frente, alcance, leitura, o furo a 2,9 m ou
+mais de tudo o que é puzzle); o custo (ao acaso ~6 min; quem entende só a balança, 3,5 tentativas na média e a resposta é a última na ordem de
+quem testa sem ler; quem lê tudo, 1).
+
+**Conferida no jogo** (enigmista, 30/11, PC e celular): a solução mirando de verdade; TRÊS + CINCO + GRANDE com o dado na direita (pende: MAIS e
+MENOS); DOIS + CINCO + GRANDE (no meio, nenhum boato, o UM da lei pulsa); UM + QUATRO + GRANDE (no meio, acendem os dois boatos do UM); o escuro
+repondo os braseiros e o dado voltando à mão. `verify_colisao --sala 32` sem buracos, também resolvida (o passador do ferrolho ganhou caixa).
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira (hoje é o funcional legível, tema `umida`);
+  - a balança de pratos por cima: legível como balança de longe (hoje os travessões ficam baixos e escuros, e o curso de 15 cm se nota mais pelos
+    aventais); um fiel de verdade, se couber, sem tapar a cartela;
+  - as cestas: ler «braseiro» e não «panela»; a corda entrando na boca (é o que diz «aceso, cai»); o GRANDE visivelmente o dobro;
+  - a moldura: um divisor talhado entre as duas colunas de boatos (de longe, os dois boatos de uma linha quase se emendam);
+  - o furo e a poça à direita, longe da balança; a porta com a frase à direita do arco;
+  - a folha **p21** (segredo da ficha), num canto longe da balança, quando a página existir.
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'A Balança Acesa': T('A Balança Acesa', 'The Lit Scale', 'La Balanza Encendida')` em `roomnames.ts`);
+  - o subtítulo provisório «O que se acende, pesa.» (nos três idiomas);
+  - a forma dos boatos, em especial «ACENDER BRASEIRO UM» (o porquê acima) e se «a E b», sem verbo, lê como «os dois acesos»;
+  - o título dos autos;
+  - a legenda do erro (hoje a da Lousa) e a de «Leve demais / Só o dado pesado pesa no prato.».
+
+### 132.1 A Balança Acesa: a arte e a leitura (cenógrafo)
+
+Só aparência, leitura, colisão e o desenho por quadro. Não mudaram: o bloco `SALA` (posições, massas, alturas, tamanhos, a moldura, o lugar de
+leitura, os tempos), a mira de Fogo, a queda, a chama baixa na areia, o julgamento, o `holdsDie` nem as regras de `pesoRoberval.ts`. Depois da
+mudança, `verify_c2_balanca_acesa` e os outros verificadores passaram; a sala foi resolvida no navegador mirando de verdade (TRÊS, CINCO e GRANDE,
+o dado na esquerda) e o erro conferido no PC e no celular deitado (o dado na direita: pende, «A balança pendeu.», o escuro repõe tudo e o dado
+volta à mão). `verify_colisao --sala 32` deu zero buracos, também com `--resolvidas`.
+
+**O lugar.** É a casa da pesagem: onde a Casa pesava o fogo.
+- **A verga:** cinco vigas retas de pedra lavrada de parede a parede, sobre mísulas (a da parede da porta sem mísula). A mais larga, a **viga da
+  balança**, passa em cima da linha dos braseiros e segura a **régua de ferro** aparafusada embaixo dela; cada corda desce de uma bucha com argola.
+  Nas duas faces da viga, em cima de cada braseiro, a fuligem de quem acendeu antes. A viga perto do furo rachou (a água que entra por ele) e levou o
+  estribo.
+- **O teto que se vê subiu para 5 m** (`RV`, como nas Gangorras): as vigas ficam entre 4,4 e 5 m. O dado continua batendo no teto de sempre
+  (4,4 m); o furo desce do teto novo (o facho e a luz dele subiram 60 cm; o lugar no plano é o mesmo). As mísulas descem até 3,9 m e têm caixa.
+- **A laje da pesagem:** a balança e a estela assentam numa laje de pedra lavrada, seca e mais clara (o fogo cai ali), com a guia em volta. A frente
+  dela é o pé de quem lê: o lugar de leitura fica na borda, e o caminho gasto da entrada leva até lá. Na laje, a areia que pulou das bacias (os
+  braseiros caíram ali muitas vezes).
+- **A estela:** a moldura ganhou um pé de pedra lavrada e dois contrafortes nas costas.
+- **O furo e a água:** o limo nasce só na luz dele, em volta da poça; a água corre para um ralo de ferro no chão (pisa-se por cima). A luz fria
+  continua à direita e chega à moldura e à frase da porta só de raspão, como antes.
+- **Quem passou:** no canto da entrada à esquerda, a vela e a contagem riscada de alguém (`traces`) e, num gancho, o rolo de corda de reserva da
+  Casa (é com ela que a Casa refaz as cordas no escuro).
+
+**A balança** (`pesoRoberval.ts`, vale também para a s10):
+- **O fiel:** uma agulha de ferro (uma lâmina chata, 7 cm no pé e 1,5 na ponta) sobe do eixo do travessão de cima, atrás do poste, e gira com ele;
+  passa dentro de um **garfo** fixo (duas hastes e um arco por cima, com o risco do meio). No meio, a agulha fica no risco; pendendo, encosta numa
+  haste. Tudo atrás da cartela, que fica livre. O alto do garfo (1,43 m) passa 10 cm abaixo da linha do olho até a moldura e cai no meio dela, na
+  altura do divisor, onde não há escrita. Com uma travessa reta, o garfo lia como um banquinho: o arco resolveu.
+- **Os travessões** viraram ferro escuro com a **borda clara** por cima (o vocabulário do capítulo, §127.1): de longe, as duas linhas claras mostram
+  o paralelogramo pendendo.
+- Um degrau largo embaixo do plinto (a balança assenta numa laje própria) e a sombra de contato.
+
+**Os braseiros pendurados:**
+- **O braseiro, não a panela:** uma bacia de ferro escuro com o lábio aberto, três tiras de ferro claro que são as pernas (com o pé dobrado para fora)
+  e sobem pelo corpo, e, acima da boca, **três correntinhas** que se juntam numa argola. A corda passa pela argola e desce pela boca até a travessa
+  nas brasas (é o que diz «aceso, cai»). Uma panela pende de uma alça só; o braseiro, de três. Com hastes lisas no lugar das correntinhas, as três
+  acesas desenhavam um triângulo, o glifo ACENDER: saíram.
+- **O nome** continua onde estava, legível (nenhuma tira passa na frente dele: ficam a ±62° e atrás). Nada desce abaixo do pé (a linha do olho até a
+  lei passa 8 cm embaixo dele) e, caído na bacia, o GRANDE fica com a argola a 1,45 m, abaixo da chama baixa e da linha até a moldura.
+- **A corda** é de cânhamo cinza-palha: a de antes caía no vermelho da paleta e lia como sangue. O clarão da mira e a corda queimando são os mesmos.
+
+**A moldura:** uma **nervura vertical** de pedra clara (5 cm, saindo 7 cm da face) no meio do vão entre as duas colunas de boatos, das linhas até
+logo abaixo da lei. O lugar sai das próprias escritas (o losango de abertura da coluna da direita conta). Só na vertical e sem tocar a borda nem a
+lei: uma linha que fechasse uma caixa em volta de uma coluna leria como moldura talhada, a marca de CONFIRMADO. Rasa e da mesma pedra, ela sumia no
+pixel; com pontas largas, lia como um «I».
+
+**A folha p21:** um nicho de pedra lavrada na parede leste, no canto da entrada à direita (o mais longe da balança), a 1,1 m; a folha aparece só se a
+página tiver corpo (`HER_PAGES`) e vai para o caderno com `diary.addPage('p21')`, como a p20 da s4. O chão na frente do nicho ficou livre para as
+duas placas da ficha.
+
+**O desenho por quadro:** cada braseiro anda com três desenhos (a bacia, o ferro e as brasas) além do nome, da chama e da corda; cada travessão,
+com dois. Tudo o que é parado vai para o lote da sala. Os objetos de desenho da sala foram de 184 para 180 (215 para 211 com a sala resolvida),
+mesmo com a verga, a laje, o fiel, o nicho e o canto.
+
+**O que fica para decidir:**
+- **O segredo da p21 ainda não tem o mecanismo da ficha** (§3.5 de `docs/cap2/puzzles.md`: o nicho fechado, as duas placas, o dado de pedra numa
+  delas, o dado de Peso na outra abre o nicho). Hoje o nicho fica aberto com a folha à vista, e o texto dela («Pus o meu do lado») conta um gesto
+  que o jogador não fez. O mecanismo é regra de segredo: fica para o **[enigmista]**; o lugar está pronto.
+- Apagados e vistos de baixo, os braseiros ainda são massas escuras: a forma de braseiro aparece de lado e, sem dúvida, aceso e caído.
+
+## 133. A sala 8 do capítulo 2: As Pontes Levadiças, de que lado se tira o peso (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2levadicas.ts`; ficha s8 da 3ª rodada em `docs/cap2/puzzles.md`; nível 6; `tools/verify_c2_levadicas.mjs`; a solução no
+`PUZZLES.md`, Sala 33). Três pontes levadiças na corrente da roda (`makeRoda`, a regra do Contrapeso, §128), cada uma um lance mais alta: o Fogo tira
+peso de um lado de uma ponte, o Peso segura a que não fica sozinha, e um dado só obriga a voltar à entrada.
+- **Onde fica:** na planta aprovada, S[108] em `planta_cap2.py`, girada para o sul (`Room(108, 'S', 88, 17)`), a caixa da estimativa (14 × 26 m),
+  por baixo da Chama Curta. Entra-se pela parede norte em x 88, vindo da porta da s7 por um corredor reto de 4 m (-14); sai-se pela parede sul em
+  x 88, a -8 (`exitDy` 6), para o 8b, que ainda não existe. Os poços descem a -18,5; o teto fica a -4,5. Sem furo. `--checar` não acusa nada e o
+  quadrado da face 4 continua exato.
+- **A geometria, as massas e as cordas** ficam num bloco `const SALA = {...}; // fim da SALA` no topo da sala, em JSON puro, que o verificador LÊ.
+
+**A 3ª rodada da ficha (o que não cabia):**
+- **A subida.** A planta pede 6 m de subida em 26 m; «dois níveis» não cabia. Três lances: a entrada a 0, a ilha 1 de 0 a 2, a ilha 2 de 2 a 4, o
+  patamar de 4 a 6, cada ilha com uma escada de degraus de 0,2 × 0,25 m de parede a parede. Cada ponte, em cima, fica rente aos dois lados do poço
+  dela (X a 0, Y a 2, Z a 4): nenhum poço se atravessa caindo ou correndo.
+- **A pedra que se queima pende de um braço de ferro, para fora da peça**, e cai no fundo do poço (que não é peça de corrente): dentro do cesto,
+  ela cairia no cesto e continuaria pesando; embaixo do meio do cesto, o próprio cesto escondia a corda do arco do Fogo.
+- **A corda ry** sai da face esquerda da laje Y (vista do alto da ilha 1, ao lado da ponte); por baixo da laje no fundo do poço, ela não se via.
+- **O cesto Y virou o do X** (um PEQUENO preso e um pendurado, ry2): a pergunta da ilha 1 é «de que lado se tira o peso»; ry2 (o contrapeso)
+  deixa 3 × 1, e com o dado 3 × 3: a ponte nem sobe. rx e ry2 são a mesma isca.
+- **O cesto Z fica num nicho no canto da entrada**, à direita (atrás de quem entra), e a corrente dele corre pelo teto desde a laje Z (três polias):
+  é ela que, da ilha 2, manda voltar.
+- **A caixa de mira de cada cesto** (invisível, com soquete, anda com ele; a mesma da C7): a borda vazada barrava a mira do posicionar e o dado
+  parava em cima dela. O que descansa no cesto (no fundo, no PEQUENO preso ou na borda) pesa nele.
+
+**As peças:** a laje (pedra aferida de 0,6 m, as cintas e a orelha da corrente na face direita), o cesto (ferro vazado com o PEQUENO preso na
+metade de dentro e as correntinhas até o olhal) e as pedras penduradas (o PEQUENO com a cinta e o olhal, numa corda que o Fogo queima) são grupos
+que andam com a roda; as caixas do dado e os retângulos andam junto. As rodas X e Y ficam por cima de cada poço, entre a laje e o cesto, com a
+cartela do IGUAL na frente do cubo, de frente para quem chega; acende quando a roda segura (`held`). A Z tem três polias (em cima da laje, no canto
+do teto da entrada, em cima do nicho).
+
+**O Fogo nas cordas** (como na Lousa de Pedra): a mira de Fogo realça a corda sob a mira (o raio passa a menos de 20 cm dela, na altura dela) e o
+arremesso vai até ela; o dado de Fogo que encosta na corda **ou na ponta do ferro de onde ela pende** a acende (a zona e o porquê no §133.2); ela
+solta 0,8 s depois da cena do dado queimando; a pedra cai com g 14 e bate no fundo (`weightDown`). Deste quadro em diante ela não pesa na
+corrente: a ponte responde na hora.
+
+**Cair num poço** (o pé 0,6 m abaixo do nível da ponte dele, no fundo, num cesto, ou indo junto com uma laje que desce), só com o jogador nesta
+sala (`ctx.here()`, §133.2): `ctx.blackout(2,5)`, a Casa repõe tudo (as pedras nas cordas, as três pontes no fundo) e `ctx.toEntrance()`. É também
+a saída de uma sala morta (rx ou ry2 queimada).
+
+**A prova** (`verify_c2_levadicas.mjs`, OK, ~1,5 min): o alcance real (posicionar a 3,2 m; o arremesso de Peso simulado; o Fogo pelo mesmo
+arremesso do motor, §133.2), a grade de 10 cm do jogador com as quedas com embalo, e os 156 estados. Uma saída só (8 ações com o
+dado); toda saída queima exatamente ry; rx e ry2 matam a sala; dos 8 conjuntos de cordas só {ry} sai; sem voltar à entrada, sem saída; as pistas
+são necessárias (a pedra da laje Y, a do cesto X, o nicho, a Z que pende); o custo (um por um, ~3000 ações; quem só chuta as cordas, 4,5
+tentativas; quem lê, 1).
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira (hoje é o funcional legível, tema `umida`, onze tochas);
+  - a subida: os três lances como uma escadaria de pontes, cada uma mais alta (o patamar e a porta lá em cima, à vista da entrada);
+  - o braço da ry e a pedra pendurada do lado da laje Y, legíveis do alto da ilha 1 («esta pedra é da ponte»), e os braços do contrapeso do outro
+    lado («esta é do cesto»);
+  - a corrente da Z correndo pelo teto até o nicho (é a pista da volta: hoje é a corrente de elos, fina, a 8,7 m);
+  - o nicho no canto da entrada: um lugar, não um buraco no chão;
+  - a luz no fundo dos poços (as pedras caídas lá embaixo, à vista).
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'As Pontes Levadiças': T('As Pontes Levadiças', 'The Drawbridges', 'Los Puentes Levadizos')` em
+    `roomnames.ts`);
+  - o subtítulo provisório «Cada ponte tem o seu peso.» (nos três idiomas);
+  - o título dos autos.
+
+### 133.1 As Pontes Levadiças: a arte e a leitura (cenógrafo)
+
+Só aparência, leitura, colisão e o desenho por quadro. Não mudaram: o bloco `SALA` (alturas, lances de 2 m, degraus de 0,2 m, pontes, massas,
+cordas, cestos, polias, nicho, placa), as caixas de mira dos cestos, `floorAt`, o `groundY`, a queda no poço, a mira de Fogo nas cordas, os tempos
+nem a regra da roda. Depois da mudança, `verify_c2_levadicas` e os outros verificadores passaram; `verify_colisao --sala 33` deu zero buracos,
+também com `--resolvidas`; a sala foi resolvida no navegador (os nove passos, a porta abre) e o erro conferido (rx queimada: a X cai quando o dado
+sai; depois, cair no poço X: o escuro, a volta à entrada, a rx de volta na corda).
+
+**O lugar.** É a casa das pontes: a Casa ergue e baixa as travessias de um andar a outro pela corrente, e cada poço tem a sua máquina em cima.
+- **A verga:** uma viga de pedra lavrada atravessa a sala em cima de cada poço, a 8,9 m, sobre mísulas (as rodas X e Y e a polia da Z pendem
+  dela), e uma no canto da entrada, onde ficam as polias do nicho. A do poço Y rachou e levou o estribo. Os garfos das rodas ficaram chapas
+  largas com travessas. Tudo acima da corrente da Z (8,7 m) e de onde o Fogo chega de uma ilha (~8,4 m); as mísulas têm caixa.
+- **As beiras:** nos dois lados de cada poço, uma faixa de pedra lavrada mais clara no chão (35 cm) e o lábio que sai 6 cm na parede do poço (só
+  fora do caminho da laje, |x| > 1,45). De longe, cada fosso é uma faixa escura entre duas linhas claras.
+- **O fundo:** embaixo de cada uma das três pedras penduradas, a laje do fundo rachada em estrela e lascada (as três iguais: nada diz qual corda);
+  a água do capítulo (chão encharcado, duas poças embaixo das gotas do som, a linha da umidade no pé das paredes, três escorridos do teto).
+- **Quem passou:** a vela e a contagem riscada no canto da entrada à esquerda (`traces`); o chão gasto da entrada à ponte X, em cada ilha do pé
+  da ponte ao pé da escada e do alto dela à ponte seguinte, e no patamar até a placa.
+- **A corda** passou a ser o cânhamo cinza-palha da Balança Acesa (a de antes caía no vermelho da paleta).
+
+**A luz** (onze tochas viraram seis tochas e seis lampiões, cada um com motivo):
+- **Um lampião em cima de cada poço**, na parede da esquerda, 1,3 m acima da beira: da entrada, três pontos de luz que sobem em fila, um por
+  travessia. As tochas das ilhas ficaram na parede da direita, entre as rodas; nenhuma tocha sobre um poço.
+- **A porta, lá no alto:** as duas tochas do patamar saíram das paredes dos lados e ficaram na parede da porta, uma de cada lado do arco (a 2 m
+  da frase). Da entrada, a porta é o arco escuro entre as duas chamas, no fim da escadaria.
+- **O fundo do poço Y:** dois lampiões embaixo da beira da ilha 1, um de cada lado, virados para o fundo. Do alto da ilha 1 eles não se veem,
+  mas acendem a face das pedras penduradas virada para quem olha de cima. Na parede de lá, a luz batia nas costas da ry e ela continuava escura.
+  A ry e a ry2 recebem a mesma luz: nenhuma das duas é «a certa» pela luz.
+- **A pedra aferida tem um fundo de luz própria, fraco** (`PALE.emissive`): vistas de cima, na sombra do braço, as pedras sumiam no preto. Vale
+  para todas as peças claras, para nenhuma pedra ler mais que a outra.
+
+**De quem é cada braço:**
+- **O da ry é da ponte:** uma cinta de ferro claro abraça a laje no meio (a face da orelha, o fundo e a face do braço) e continua para fora como o
+  braço, com a mão-francesa por baixo (até o meio do braço) e o olhal na ponta. É o ferro das cintas da laje, em cima da pedra clara.
+- **Os da rx e da ry2 são do cesto:** o ferro escuro das varas do cesto, com a vara do aro mais grossa ali e o esquadro que desce do aro até a
+  ponta do braço: cesto e braço são uma peça só.
+
+**A corrente da Z, a pista da volta:**
+- os elos são maiores (21 cm) e o ferro um pouco mais claro;
+- ela corre embaixo da **viga-guia**, uma viga longa no teto, em z, de cima do poço Z até a viga da entrada (uma linha no teto que leva de volta);
+- passa por cima de cinco **roletes** pendurados na viga-guia, que giram com ela;
+- o caminho e o comprimento são os mesmos.
+
+**O nicho do cesto Z (um lugar, não um buraco):**
+- as duas paredes do poço do contrapeso, forradas de pedra lavrada até 3,2 m, com uma cornija de duas fiadas em cima;
+- os trilhos de ferro do cesto, chumbados na parede leste;
+- a cantoneira de ferro na beira da mureta;
+- na frente, uma laje lavrada mais clara e gasta, onde se para para pôr o dado;
+- em cima, o lampião, no fim da corrente: quem se vira na entrada, ou olha para trás de uma ilha, vê a corrente descer até uma luz.
+
+  Nada fica entre a entrada e o cesto.
+
+**O subtítulo:** «A porta, lá no alto.» (a alternativa do narrador). Da entrada, a 1ª travessia lê como fosso, e as rodas X e Y e os três
+lampiões em fila sugerem as outras duas. Mas os poços Y e Z ficam escondidos atrás do alto de cada ilha, e a polia da Z fica de lado para quem
+entra. Por isso «Três fossos até a porta.» não se lê ali.
+
+**O desenho por quadro:** tudo o que é parado vai para o lote da sala (`Batch`) e para o `kit.bake` (que a sala não chamava: agora as tochas têm
+fumaça e as sombras de contato se juntam). Os lampiões são três desenhos cada (a gaiola, o vidro, a chama), e os roletes um cada. Nos quadros
+inteiros, no PC: na entrada, de 240 para 276 desenhos; no alto da ilha 1, de 220 para 241; no patamar olhando de volta, de 337 para 383. Os
+triângulos caíram (de 81,9 mil para 73,7 mil na entrada).
+
+**O que fica para decidir:**
+- **[enigmista] O Fogo na ry, arremessado, quase não pega no navegador.** O braço fica em cima da corda: de cima, o dado bate no braço (ou na beira
+  da laje) antes de entrar na janela da queima (`ropeHit`: a menos de 24 cm da corda e abaixo de `top + 0,1`). Com o arquivo de antes da arte,
+  27 arremessos de nove lugares da ilha 1 e da ilha 2, mirando três alturas da corda, não queimaram nenhuma vez; com a arte final, também
+  nenhuma (numa versão intermediária, com a mão-francesa até a ponta do braço, duas).
+
+  A prova no navegador usou o gancho `__levadicas.burn('ry')` nesse passo. O verificador modela o arco com as peças como caixas e acha
+  caminho; o jogo, não.
+
+  Ideias (regra, não arte):
+  - o dado que toca o braço queimar a corda;
+  - a janela de altura chegar até o braço;
+  - o braço ficar fora da colisão do dado.
+- **[enigmista] A s9 (`c2elevador.ts`) confere a queda mesmo com o jogador na s8** (salas vizinhas também rodam `update`). Com os pés da s8
+  abaixo do `standY` dela, ela chama `ctx.blackout` e a s8 fica no escuro o tempo todo (`__mdd.darkLevel()` = 1). As capturas da arte foram
+  feitas desligando a queda da s9 só no navegador do teste. A s8 só confere a queda dentro da caixa dela (`floorAt` devolve «fora»).
+- Do alto da ilha 1, a ry é uma pedra de 30 cm a 6 m, ao lado da laje clara: ficou legível, mas pequena.
+
+### 133.2 O Fogo na corda, as quedas nas salas vizinhas e o pensamento da sala sem saída (enigmista)
+
+Resposta aos dois pontos «[enigmista]» do §133.1.
+
+**Por que a ry não queimava.** O dado tem 22 cm de raio; a zona antiga era o eixo da corda a menos de 24 cm, do alto da corda + 10 cm até a pedra.
+O braço de ferro (a caixa dele, 12 cm de largura) fica bem em cima da corda. O dado que vem de uma ilha desce num arco íngreme e encosta no braço
+quando ainda está a ~28 cm do eixo: o braço o empurra de volta antes de ele entrar na zona. Dois agravantes:
+- a conta era feita uma vez por QUADRO, no `update`. Com a conta emulada a 60 quadros no navegador, a ry queimava de 4 em 8 lugares da beira, e
+  só mirando a parte de baixo da corda (a 70% do comprimento; a 10, 30 e 50%, nunca), onde o dado passa por baixo do braço. A 4 quadros por
+  segundo (o navegador dos testes), nunca;
+- o verificador voava o dado só entre as caixas da laje e do cesto (sem o braço, a pedra, as beiras e o raio do dado nas paredes da ilha), sem a
+  mão do motor, sem a ajuda de mira e sem quique. Por isso ele achava caminho e o jogo não.
+
+**A regra agora** (`c2levadicas.ts`, `ropeHit`, `ironTop`; o bloco `SALA` ganhou `"queima": { "folga": 0.1, "braco": 0.3 }`):
+- **o dado de Fogo queima a corda quando encosta nela ou no ferro de onde ela pende.** A zona é um cilindro em volta do eixo da corda, de raio
+  R + folga (32 cm). Vai do pé da pedra − 0,3 até o alto do ferro + R + 3 cm. O ferro é a ponta do braço, no lado da laje; no cesto, é o esquadro
+  em cima da ponta;
+- **a conta é feita a cada passo da física** (120 por segundo), em `clampDie`, que o motor chama em todo passo antes de a caixa empurrar o dado;
+  o `update` do quadro usa o toque anotado. Não depende mais dos quadros por segundo (o celular a 30 quadros queima igual);
+- ficam como estavam: a mira de Fogo (`fireAim`), a ajuda de mira (`fireNear`), a trava «só a corda mirada queima» (`lock`) e um toque por
+  arremesso (`shotGate`);
+- **o que não muda na leitura:** o dado dentro de um cesto fica a mais de 32 cm da corda do braço (não queima nada); o dado parado em cima de uma
+  laje fica acima da zona.
+
+Escolhi esta das quatro ideias do cenógrafo porque é a mais física: encostar o fogo no nó, onde a corda está amarrada, queima a corda. Ela não
+muda a arte nem a colisão, e não esconde a corda (tirar o braço da colisão deixaria o dado atravessar o ferro, à vista). Não muda nenhuma dedução:
+a corda certa continua sendo uma só, e a zona maior só tira o erro de execução que parecia erro de ideia.
+
+**O verificador agora faz o arremesso do motor** (`voaFogo`):
+- a mão: 0,6 m à frente do olho, na direção da mira, 0,3 m à direita e 0,26 m abaixo do olho; se ela cai dentro de uma caixa, o dado sai do último
+  ponto livre entre o olho e ela;
+- o arco baixo da mira de Fogo até um ponto da corda, em cinco alturas;
+- o voo em passos de 1/120 s, com a ajuda de mira (0,5 m, a do PC);
+- as caixas paradas: as ilhas, os degraus, as beiras, as rodas e as cartelas, os lampiões. As que andam com o mecanismo: a laje, o cesto e o
+  PEQUENO preso, os braços, o esquadro, a mão-francesa, as pedras penduradas, as correntes. O quique é o de `collideBox`, com e = 0,5;
+- a mesma zona de queima, a cada passo.
+
+Ele conta de quantas células de 10 cm o Fogo queima cada corda (no começo, as três lajes no fundo): rx, 714 da entrada e 1200 da ilha 1; ry, 588
+da ilha 1 e 584 da ilha 2, nenhuma da entrada; ry2, 1374 e 1200. Com a zona velha, no melhor caso (a 60 quadros), a ry saía de 392 células. Esse
+número é aproximado: no jogo, a ajuda de mira é aplicada uma vez por quadro, e a 4 quadros ela dá um tranco de 0,25 s. A solução, a unicidade e as
+iscas não mudaram (8 ações, 156 estados, só {ry} sai). O verificador leva ~1,5 min.
+
+**Conferido no navegador com arremessos de verdade** (`act()` com a mira de Fogo, sem o gancho `__levadicas.burn`), numa cópia do jogo com um
+servidor próprio (a s9 em obras quebrava o servidor comum):
+- ry, regra nova: queimou de 8 em 8 lugares da beira da ilha 1 e do pé da ilha 2;
+- o cruzamento com a previsão do verificador, na beira da ilha 1 e no pé da ilha 2: dos 6 lugares que ele diz que queimam, 5 queimaram. O que
+  destoa (x 2,45, na beira da ilha 1) fica na borda da região prevista. Dos 5 que ele diz que não, nenhum queimou;
+- rx e ry2: 6 em 6 iguais à previsão. A ry2 queima da beira da ilha 1 em frente a ela (x 4,8), não de x 2,5 nem do pé da ilha 2; a rx queima da
+  entrada em frente a ela (x 4,8), não de x 3,5 nem de 1,5. As duas pendem por fora do cesto, e o cesto tapa o arco de quem está ao lado.
+
+**A mesma regra na s9** (`c2elevador.ts`, por cima da arte do cenógrafo; o bloco `SALA` ganhou `"queima":{"folga":0.1}`):
+- **o defeito era o mesmo:** com a arte, o braço do cesto fica bem em cima das cordas k1 e k2. O cenógrafo não queimou nenhuma (0 em 14
+  arremessos de 7 lugares da borda do poço; 0 em 6 posicionando);
+- **a regra:** a zona vai até o alto do braço + R (a caixa do braço, `cestoY − 0,02`), com raio R + folga, e o toque é anotado em `clampDie`, como
+  na s8;
+- **posicionar não alcança as cordas:** da beira, a ponta do braço fica a ~3,35 m do olho, e o posicionar vai até 3,2. As cordas se queimam
+  arremessando, como sempre foi na ficha;
+- **o verificador** (`verify_c2_elevador.mjs`, `voaFogo9`) faz o arremesso do motor da beira do poço. Conta as caixas do chão e da borda, da
+  escada e do parapeito, dos lampiões do poço, do cesto, dos braços e das pedras. Resultado: k1 de 33 em 40 lugares (rente à beira e a 30 cm), k2
+  de 24 em 40 e de todos os 20 rente à beira; com a zona velha, 0 e 5. Mais para trás, a borda tapa o arco (a corda fica só 70 cm além dela,
+  1,7 m abaixo): olhar para dentro do poço é chegar à beira;
+- **no navegador, com arremessos de verdade:** k1 e k2 queimaram de 3 em 3 lugares rente à beira (x −1,6, −0,6 e 0,3). Do lugar a 1 m da beira,
+  nada, como o verificador prevê;
+- **a caixa da manivela** (as duas, a do patamar e a do alto) cobre agora o disco, o braço e o punho girando: x ± 0,38, y de +0,76 a +1,54 e,
+  para a frente, até a ponta do punho (`MAN_Z + 0,37`). A de antes deixava ~8 cm do punho de fora;
+- a queda da s9 pergunta também `ctx.here()`, além do teste `inside`.
+
+**As quedas nas salas vizinhas** (as vizinhas também rodam o `update`, com o jogador nas coordenadas delas):
+- **`ctx.here()`** (novo em `Ctx`): o jogador está nesta sala (no chão dela ou no corredor da porta dela, o `curRoom` do motor);
+- **toda queda pergunta isso antes:** a s8 (`c2levadicas`), o Contrapeso (`c2contrapeso`: quem descia a rampa da Casa das Máquinas caía no escuro
+  dele) e a Ponte de Frases (`chapter1c`: `feet < -1` em qualquer lugar, sem teste de caixa). A Gaiola (`c2elevador`) tinha o teste `inside` e
+  ganhou também `ctx.here()`;
+- as outras salas que chamam o escuro o chamam por um julgamento do dado dentro delas (a Balança, os Pratos, a Lousa de Pedra, as Gangorras, a
+  Balança Acesa, as salas de fogo, a Antecâmara), não por onde o jogador está;
+- **a proteção geral no motor** é só um aviso: em desenvolvimento, `ctx.blackout` pedido por uma sala que não é a atual escreve
+  `[escuro] <sala> pediu o escuro com o jogador em <sala>` no console. Ignorar o escuro de outra sala seria perigoso: o `onDark` de muitas salas
+  repõe o puzzle e solta o `falling`; sem ele, a sala ficaria presa (o jogador cairia no poço e ficaria lá, sem escuro). Chamar o `onDark` sem
+  escuro também: a sala vizinha se reporia sozinha a cada quadro, com o jogador longe. A auditoria abaixo usa esse aviso;
+- **auditoria no navegador:** o jogador posto numa grade de pontos (de 1,5 a 2 m) em cada sala vizinha de uma sala com queda: a Balança Acesa,
+  a s9, a s8, os Quatro Pratos, a Casa das Máquinas, o Contrapeso, a Ponte de Madeira, a Galeria e a Ponte de Frases. Nenhum aviso `[escuro]`.
+  Os dois controles, tirando a guarda nova do Contrapeso e da Ponte de Frases, também não acusaram nada nessa grade. O teste `'fora'` que o
+  Contrapeso já tinha cobre a Casa das Máquinas; a Ponte de Madeira e a Galeria não descem a mais de 1 m abaixo do chão da Ponte de Frases. A
+  guarda é preventiva, e o aviso do motor fica para pegar o próximo caso.
+
+**O pensamento da sala sem saída** (texto do narrador): «A pedra ficou lá embaixo. Não volta sozinha.» (`pensarSemSaida`, `semSaida`). O gatilho:
+- **o estado:** a pedra de rx ou de ry2 já está no fundo;
+- **(a)** a ponte daquela corda (rx → X, ry2 → Y) chega ao fundo depois de ter subido: 1 s depois de parar lá;
+- **(b)** com ry2 no fundo, o dado de Peso fica 2 s parado no cesto Y e a Y não sai do lugar desde o pouso (3 × 3);
+- **nunca na hora da queima:** uma ponte já parada no fundo quando a corda queima não dispara nada. Se a ponte estava em cima e a queima a derruba,
+  o pensamento vem 1 s depois de ela parar, quando a queda já se viu;
+- **limites:** uma vez só por sessão; não vem se o jogador já caiu num poço nesta sala, na queda, com outra fala na tela (espera até 5 s; depois
+  desiste e espera a próxima vez) nem com a sala resolvida;
+- conferido no navegador, com arremessos e posicionamentos de verdade:
+  - (a) rx queimada da entrada, sem pensamento na queima; o dado no cesto X, a X sobe; recolhido, a X volta ao fundo, e o pensamento vem 1 s
+    (do relógio do jogo) depois de ela parar;
+  - (b) ry2 queimada da ilha 1, sem pensamento na queima; o dado no cesto Y, a Y não sai do lugar, e o pensamento vem depois de 2 s;
+  - depois de uma queda no poço X, o mesmo caminho de (a) não traz o pensamento.
+
+**«Leve demais» na roda** (`pesoRoda.ts`): o de Fogo ARREMESSADO fica calado, como nas Gangorras, na Lousa de Pedra e na Balança Acesa. Um Fogo
+que erra a rx ou a ry2 cai no cesto, e o aviso vinha no meio da queima. Vale para as quatro salas da roda (o Contrapeso, a s8, a Gaiola e a C7).
+Nenhuma perde um aviso necessário: o de Fogo POSTO numa peça continua avisando, e a lição «só o dado pesado» já veio na placa da s1, que não
+ficou calada.
+
+## 134. A sala 9 do capítulo 2: A Volta à Biblioteca, o elevador; e o segredo da p21 na Balança Acesa (`?cap2=1`)
+
+**A sala** (`src/scene/rooms/c2elevador.ts`; ficha s9 da 3ª rodada em `docs/cap2/puzzles.md`; nível 6; `tools/verify_c2_elevador.mjs`; a solução no
+`PUZZLES.md`, Sala 34). O poço do elevador, colado na Biblioteca: a corrente na roda (`makeRoda`, a regra do Contrapeso, §128) leva a gaiola do
+térreo ao 2º andar dela; o Fogo tira o peso certo do contrapeso, e o Peso, posto de dentro, leva o jogador junto.
+- **Onde fica:** S[109] em `planta_cap2.py`, no lugar do «8b» (o poço que subia da s8), girada para o sul (`Room(109, 'S', 64.5, 49.5, 'R', -8.6)`),
+  4 × 15,9 m, a leste das alas do Museu e da Aula (x 62,5 a 66,5; z 47,5 a 63,4). Entra-se embaixo, pela parede norte em x 64,5, a -8, vindo da
+  porta da s8 por um corredor em Z de 30 m (por baixo da Balança do capítulo 1 e do Arquivo); sai-se no alto, pela parede oeste em z 58,1, a +7,3
+  (`exitDy` 15,3), de frente para a passarela do Átrio. O poço do contrapeso desce a -10,9 (a aba do subsolo); a roda fica a +11,8; o teto a +13,5.
+  Sem furo. `--checar` não acusa nada; o quadrado da face 4 continua exato (32,000 m, 90,000°). As imagens da planta foram refeitas.
+- **O que mudou na planta:** sai o 8b (119) e a ligação «o poço que sobe → a porta nova»; entra a s9 com o corredor 8→9 e duas ligações
+  reservadas (`SPECIAL2`): a do patamar (-1,5) até a porta nova da Biblioteca (`DOOR_BIB`, o mesmo lugar) e a do alto (+7,3) até a passarela do
+  Átrio. O `LIFT` (o elevador no canto do fundo do Átrio, «a conferir com o escritório») caía em cima do escritório do Escrivão: o elevador agora é
+  a gaiola desta sala. A Biblioteca (`biblioteca.ts`) não mudou.
+- **A geometria e as massas** ficam num bloco `const SALA = {...}; // fim da SALA` no topo da sala, em JSON puro, que o verificador LÊ.
+
+**A 3ª rodada da ficha (o que não cabia):**
+- **O cesto não fica em cima da gaiola.** A corrente é uma só: o cesto anda o mesmo que a gaiola (8,8 m) e, em cima dela, as duas se cruzariam.
+  Ele fica ao lado, na frente da gaiola: 0,7 m acima do piso do patamar com a gaiola ali (de dentro, por cima da grade baixa da frente, o dado se
+  põe nele: 1,95 m, o olho 0,4 m acima da borda), e no fundo do poço do contrapeso com a gaiola no alto (é dali, da borda aberta do poço, que se
+  queimam as cordas, com a mira de Fogo). Daí as alturas: o patamar a 6,5 do chão de baixo e o alto a 15,3 saem da conta do cesto, e caem no térreo
+  e no 2º andar da Biblioteca.
+- **A manivela repõe a Casa inteira** (no patamar e no alto, na parede do fundo; E/AGIR, de fora da gaiola, com o dado fora das peças): as pedras
+  caídas sobem pelas cordas novas e a gaiola volta lá para cima (1,2 m/s). Só re-pendurar as pedras abria o atalho «queimar qualquer corda,
+  manivela, o dado no cesto».
+- **A cartela do IGUAL** vai na viga da frente da gaiola, por dentro (a catraca dela), e na roda, de frente para a galeria de cima: acendem com a
+  corrente segurando sozinha (`equal` e parada). O erro (queimar o GRANDE) acontece dentro da gaiola, de frente para ela.
+- **A porta da gaiola** (o lado da direita) só abre com ela parada no patamar ou no alto: uma grade de duas barras que desce enquanto ela anda, e os
+  vãos do patamar e do alto ficam fechados sem ela (retângulos). Quem está dentro vai junto (o `groundY` lê a gaiola; a regra do §128).
+- **Cair** no poço do contrapeso (a borda é aberta, como nos poços das Pontes Levadiças) ou de mais de 1,2 m: o escuro e a volta à entrada; nada se
+  repõe (área livre).
+- **A porta da sala fica aberta:** chegar ao alto é a sala (resolvida quando o jogador pisa a galeria de cima ou chega nela na gaiola).
+
+**A prova** (`verify_c2_elevador.mjs`, OK): todos os estados alcançáveis (o jogador embaixo, no patamar, na gaiola, no alto; a gaiola; as cordas; o
+dado): o caminho mais curto é a solução da ficha, e em toda 1ª chegada ao alto a corda queimada desde a última manivela é k2, e só ela; k1, as duas
+ou nenhuma não sobem; o dado no cesto de fora manda a gaiola vazia (a lição); a manivela antiga abria atalho e esta não; os dois sentidos depois. A
+geometria: o posicionar de dentro da gaiola, por cima das grades; o Fogo nas duas cordas da borda do poço (o arco de `arcTo`); a leitura (as pedras
+do cesto da borda; os pesos da gaiola do patamar e, com ela embaixo, da borda; as cartelas); o lugar livre da porta nova; o Museu que pesa nomes (a
+regra, um lugar só). O custo: ~33 s por tentativa, sem escuro; chutar uma corda, 1,5 tentativa; o hábito «tirar o grande» erra a 1ª.
+**A régua:** a lógica é curta e o erro, barato e claro; o 6 vem do espaço (dois andares, o cesto embaixo e depois ao lado, entrar antes de pôr o
+peso) e da 1ª vez que o Fogo tira peso para o Peso usar. É o 6 mais leve do capítulo; fica como a ficha pediu (se o Pedro preferir, é um 5 de hub
+entre dois 6: a decisão é dele).
+
+**O segredo da p21 na Balança Acesa** (`rooms/c2balancaacesa.ts`; `verify_c2_balanca_acesa.mjs`, «o segredo da p21»; PUZZLES.md, Sala 32). O nicho
+que o cenógrafo pôs no canto da entrada, à direita, agora está **fechado** por uma laje, e na frente dele ficam **duas placas lado a lado** (`makePlate`,
+a de sempre), as únicas da sala; na da direita de quem olha o nicho, um **dado de pedra** (o tamanho do dado do jogador, pedra fria, os pontos
+talhados, o 2 em cima, sem rosto) que a afunda. O dado de Peso na placa vazia: as duas afundadas e quietas 1 s, a laje desce para dentro do
+peitoril (`secret`) e a folha se pega. Aberto, fica aberto; com a folha no caderno, começa aberto. As placas ficam a mais de 4 m dos pratos e do
+lugar de leitura, não são prato (o dado nelas não manda a Casa pesar) e o escuro do erro da balança não as toca; `holdsDie` segura o dado de Peso
+nelas; `bonus` diz se o nicho abriu. Camada 1 (notar): da entrada, o canto fica a ~70° à direita.
+
+**A s10, para quando chegarmos lá:** «ACENDER TRÊS» e «ACENDER UM» (a lisa e um boato) viram «ACENDER BRASEIRO TRÊS» e «ACENDER BRASEIRO UM» (o
+número depois da coisa é nome, `LINGUA.md`), como na s7; anotado na ficha.
+
+**Testado no navegador** (servidor próprio na 5316, sem recarga, desligado no fim; PC 960 × 540 e celular 740 × 360): as cordas queimadas pela mira
+de Fogo de verdade; o erro k1 (IGUAL, a gaiola fica); a manivela; a solução (a gaiola leva o jogador de 6,5 a 15,3); a queda no poço; o segredo da
+p21 (o dado posicionado na placa vazia abre o nicho). `verify_colisao --sala 34` e `--sala 32` sem buracos, também resolvidas.
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira da s9 (hoje é o funcional legível, tema `umida`, oito tochas): o poço alto, a escada, o patamar, a gaiola, o cesto, a roda;
+  - a borda aberta do poço do contrapeso legível no escuro (a pedra da borda, a luz no fundo: as cordas e as pedras penduradas à vista);
+  - os pesos embaixo da gaiola legíveis de baixo (o PEQUENO fica a ~7 px no celular do patamar, no começo);
+  - a Biblioteca (`biblioteca.ts`, com `CAP2`): abrir a porta nova na parede leste do Átrio (z local -0,05, a -1,5, para o patamar da s9), o vão no
+    alto da passarela da direita (para a porta do alto da s9, em z local -1,95) e a passarela de cima com acesso, onde ficam a cena do giz e a porta
+    alta do Arquivo; a mesa do escritório sem o giz depois da cena; o Museu que pesa nomes (as balancinhas, o dado de pedra caído, NOME e COISA);
+  - na s7: o canto do nicho com um pouco de luz e de vida (o dado de pedra é a anomalia que se nota), a laje que fecha o nicho e o caminho dela ao
+    abrir (hoje ela desce para dentro do peitoril e some).
+- **[narrador]**
+  - o nome nos três idiomas (proposta: `'A Volta à Biblioteca': T('A Volta à Biblioteca', 'Back to the Library', 'De vuelta a la Biblioteca')` em
+    `roomnames.ts`);
+  - o subtítulo provisório «O peso leva quem fica.» (nos três idiomas: «Weight carries whoever stays.» / «El peso lleva a quien se queda.»);
+  - o rótulo da manivela («Girar a manivela» / «Turn the crank» / «Girar la manivela»);
+  - o título dos autos;
+  - a s10: «ACENDER BRASEIRO TRÊS» e «ACENDER BRASEIRO UM».
+- **[motor]** a cena do giz (`textos.md` §2: o friso, a caixa escrevendo com a mão, o pular) e o caminho do alto da s9 até a passarela do Átrio e
+  dela até o Arquivo (uma ponte como a da Escadaria, `pontes` na planta).
+
+### 134.1 A Gaiola: a arte e a leitura; as passagens da Biblioteca (cenógrafo)
+
+**O que não mudou** (o puzzle): o bloco `SALA` que o verificador lê, as massas, as alturas, os alcances, a manivela, `floorAt`, o `groundY`, a regra
+da roda, o Fogo nas cordas e a queda (com o teste `inside`). `verify_c2_elevador` passou depois da arte; `verify_colisao --sala 34` deu zero buracos,
+também com `--resolvidas`.
+
+**A sala resolvida no navegador** (PC 1280 × 720 e celular 844 × 390, com toque; servidor próprio na 5318, sem recarga):
+- a queima da k2 foi pelo gancho `__elevador.burn` (ver «O que fica para decidir»);
+- a gaiola desceu ao patamar;
+- a escada subida a pé (W), sem tranco;
+- a entrada na gaiola pela porta da direita, a pé;
+- o dado de Peso posto no cesto, de dentro, por cima da grade baixa;
+- a subida com o jogador até 15,3 e a sala resolvida;
+- no alto, a pé até a porta: a chegada (com a s9 como última sala, é o fim da demonstração).
+
+**O lugar.** É o poço de carga do Arquivo: a gaiola subia tábuas e livros do fundo até o 2º andar da Biblioteca. Visto do fundo, um poço de 21 m que
+sobe para o escuro, «de novo no fundo».
+
+**O que se lê de baixo:**
+- **As cintas dos andares.** Uma fiada de pedra lavrada clara (a pedra do kit, lisa, sem as juntas da cantaria):
+  - fica na altura do patamar e na do alto, nas paredes da esquerda, da frente e da direita;
+  - a coroa fica embaixo do teto, nas quatro paredes;
+  - sai 10 cm (o contorno do pós-processo a desenha; menos de 12, a parede que o dado já respeita);
+  - olhando para cima da entrada, são linhas claras que sobem em perspectiva e contam os andares.
+- **Os trilhos-guia da gaiola.** Dois perfis em T de ferro na parede do fundo, presos por mãos-francesas a cada 1,6 m.
+  - Vão de cima da caixa da máquina do patamar até acima da gaiola lá no alto.
+  - As sapatas da gaiola, embaixo e em cima, os abraçam.
+  - Do fundo, são duas linhas de ferro que levam o olho até ela.
+- **O lampião da gaiola** (anda com ela; a luz vai junto, no `place`).
+  - Pende de uma haste de 70 cm embaixo do piso, na beira da frente, no meio.
+  - Lá no alto, é a única luz quente do poço: o objetivo.
+  - Acende de baixo e de frente os dois pesos, a 1 m deles (mais perto, eles estouravam em laranja e liam como brasa).
+  - Fica a 3,2 m da cartela do IGUAL e não faz sombra.
+- **Os pesos da gaiola.** As cintas de ferro desceram pelos lados, em ferro escuro, e só dobram um dedo por baixo.
+  - A cara de baixo de cada pedra ficou inteira e clara.
+  - A pedra aferida ganhou o fundo de luz própria das Pontes Levadiças (`PALE.emissive`, vale também para as pedras do cesto).
+  - Do patamar, no começo, na captura do celular: o GRANDE tem ~22 px de largura e o PEQUENO ~14 px (o tamanho não mudou). Antes, cinza
+    quase da cor do piso; agora, as duas manchas mais claras do quadro.
+
+**A borda do poço do contrapeso:**
+- a capa de pedra lavrada clara, de 35 cm, rente ao vão, com um fundo de luz própria;
+- a cantoneira de ferro na quina, por cima do chão (3 cm, sem caixa);
+- nada sai da quina para dentro do poço: é por cima dela que o Fogo desce até as cordas. Um lábio de pedra que saía 6 cm foi tirado;
+- **dois lampiões baixos**, um em cada canto da frente do poço, 1,55 m abaixo do chão, fora do caminho do cesto, dos braços e das pedras:
+  - acendem por igual a cara das duas pedras que se vê da borda (nenhuma é «a certa» pela luz);
+  - da beira, o GRANDE e o PEQUENO se leem como pedra clara;
+  - saiu a tocha do fundo do poço: atrás do cesto, ela acendia as costas das pedras.
+
+**O resto da luz** (sete tochas, dois lampiões no poço e o da gaiola; eram oito tochas):
+- no fundo: a da entrada, a do meio da escada (na parede de frente) e a do fim do corredor;
+- no patamar: a do fundo e a de cima do vão do cesto;
+- no alto: as duas da porta.
+
+**A escada.** Uma capa de pedra clara no alto do parapeito, degrau a degrau: da entrada, uma linha clara que sobe até o patamar.
+
+**Em cima:**
+- os mancais da roda: bloco de pedra lavrada com tampa de ferro, sobre uma mísula, em cada parede;
+- os barrotes do teto a cada 1,8 m.
+
+**A água** (o tema úmido do capítulo):
+- os escorridos descem das juntas do teto pela esquerda, pela direita e pelo fundo;
+- a linha da umidade fica no pé das paredes do corredor e do poço;
+- a 2ª gota do som mudou para (-1,45; -7,5): o motor a desenha caindo 15 m, da laje do alto, no chão molhado perto da borda (antes ela ficava
+  num ponto sem teto a menos de 16 m e não se desenhava).
+
+**Quem passou:**
+- a vela e a contagem riscada de quem esperou no fundo, no canto da entrada à esquerda;
+- o chão gasto: da entrada à borda e ao pé da escada; no patamar, até a porta da gaiola; no alto, da gaiola à porta.
+
+**Movimento:** um morcego cruza o alto do poço, embaixo da coroa, de vez em quando. A sala passou a chamar o `kit.bake`: a fumaça das tochas e as
+sombras de contato, cada uma num desenho só.
+
+**A Biblioteca com `CAP2`** (`biblioteca.ts`; sem `?cap2=1`, nada muda).
+- **Conferido que o capítulo 1 ficou igual:** a impressão da sala sem `?cap2=1`, antes e depois, deu o mesmo:
+  - a conferência de colisão: 426 malhas, 1.229.933 pontos, 35.861 casas;
+  - os retângulos em toda a sala, pelo `rectsNear`.
+  As capturas também são iguais.
+- **A parede leste, do fim da passagem do Museu à frente (z -6 a 2),** é a parede de uma porta de sala (`buildDoor` num quadro): o mesmo tijolo
+  do Átrio, com 30 cm.
+  - **A porta nova,** em z -0,05, no térreo: o aro, a pedra-chave, a gema apagada e a laje com o glifo da porta.
+  - **Fechada:** no capítulo 1 é a promessa que se vê ao passar. Quem a abre é o motor, quando o jogador vem do patamar da s9 (`setOpen(1)` e
+    a gema em laranja, como a porta da Biblioteca). O gancho de teste `__bibNova(1)` abre e põe os retângulos do corredor dela.
+  - **O corredor de 3,2 m** atrás dela é o de toda porta. O resto, até a parede da s9 (3,3 m), é do corredor de ligação.
+- **O vão alto,** em z -1,95: um furo em arco na mesma parede, com o chão rente à passarela, o aro de pedra lavrada do lado dela, a pedra-chave e a
+  soleira.
+  - Do Átrio, é uma porta escura lá em cima.
+  - Até o corredor do alto da s9 existir, um retângulo barra o fundo dele (na espessura da parede).
+- **A passarela de cima da direita é de andar:**
+  - desce 12,5 cm (o chão fica a 8,8 m, rente ao alto da s9: +7,3 no mundo);
+  - o `groundY` e o `dieFloor` a leem para quem está a mais de 8,2 m (o vão alto incluído);
+  - o dado pousa nela e bate no guarda-corpo (caixas);
+  - o jogador bate no guarda-corpo, na parede do fundo e nas paredes de cima das passagens das alas da direita;
+  - estantes, atril e a parede da grade do escritório ganharam altura nos retângulos (sem ela, barravam quem anda lá em cima);
+  - percorrida a pé, do vão alto até o fundo (z -25,7), sem tranco.
+- **A porta nova fechada barra no térreo** (o jogador para a 30 cm dela). O rodapé e a faixa de sombra do pé da parede param nela.
+- **Onde ficam a cena do giz e a porta do Arquivo** (o espaço ficou livre):
+  - **a porta alta do Arquivo** (s10) na parede leste, em z -23,05, chão a 8,8 (DOOR_BIB2 da planta). É o fim da passarela da direita, em
+    cima do escritório do Escrivão. Esse trecho de parede é inteiro (z -26 a -18) e não tem nada;
+  - **o peitoril do giz** no guarda-corpo da passarela, de frente para o vão do Átrio, entre z -19,5 e -21 (x 4,65, o alto a 9,7). Fica a 2 m da
+    porta do Arquivo e longe das passagens das alas. Quem está ali vê, do outro lado do vão, a passarela da esquerda e o vão da Escadaria: é por
+    onde o friso daria a volta.
+
+**O que fica para decidir:**
+- **[enigmista] O Fogo nas cordas da s9 não queima no arremesso.** Testei 14 arremessos de verdade (`act()` com a mira de Fogo), de sete
+  lugares da borda, nas duas cordas: nenhuma queimou, com o arquivo de antes da arte e com o de agora. Com o dado posicionado (seis vezes, só com
+    o arquivo de agora), também não.
+  - O dado desce em arco íngreme e bate no braço do cesto, que fica em cima da corda. Isso acontece antes de entrar na janela da queima (até o
+    alto da corda + 10 cm). É o caso da ry do §133.2.
+  - A regra nova de lá (a zona que inclui o ferro de onde a corda pende, conferida a cada passo da física em `clampDie`) resolveria aqui também.
+  - Nos testes, a queima foi pelo gancho.
+- **[enigmista] A caixa do dado da manivela não cobre a ponta da manivela.** O cabo sai 8 cm além dela (1,2; 16,8; -13,5, a do alto).
+  - `verify_colisao` só o acha começando do alto: do começo da sala ele não chega lá.
+  - Não mexi: é da manivela.
+- **[enigmista] A queda** continua com `inside`, como pedido. O `ctx.here()` do §133.2 pode somar-se a ele quando entrar no jogo.
+- **[motor]**
+  - os dois corredores de ligação (`SPECIAL2`): do patamar à porta nova e do alto ao vão alto;
+  - desenhar a Biblioteca da s9 e a s9 da Biblioteca pelos vãos (`see`);
+  - abrir a porta nova quando o jogador chega pelo patamar;
+  - tirar o retângulo do fundo do vão alto.
+- **[narrador]** A nota do friso ilegível de perto fica só como nota: a cena do giz não foi feita.
+- **[Pedro]** A porta nova fechada mostra, no capítulo 1, a gema apagada e o glifo da porta, como toda porta que a Casa ainda não abriu. É a
+  promessa do Metroidvania, mas pode parecer um puzzle no Átrio. A alternativa é uma laje lisa, sem o glifo, até abrir.
+
+## 135. A cena do giz, no 2º andar da Biblioteca, e as passagens entre a s9 e a Biblioteca (`?cap2=1`; cenógrafo)
+
+**Aprovada pelo Pedro.** O roteiro é o do narrador (`docs/cap2/textos.md` §2). A cena está em `src/scene/rooms/bibGiz.ts`, montada pela
+Biblioteca só com `CAP2`. Sem `?cap2=1`, a Biblioteca e o capítulo 1 ficam idênticos (conferido como no §134.1: 426 malhas, 1.229.933 pontos,
+35.861 casas, o mesmo hash dos retângulos e as mesmas capturas).
+
+**O lugar** (coordenadas locais da Biblioteca):
+- **o Escrivão** fica na passarela de cima da direita, em x 5,58 e z ≈ -20,1 a -20,8 (ele anda junto da escrita);
+- **a mureta** fica atrás dele, entre ele e quem chega (x 5,42 a 6,0; z -19,75 a -19,45; 1,25 m, com capa):
+  - ele fica de três quartos de costas, de frente para a parede;
+  - a uns 5 m, a mureta esconde da cintura para baixo (o cinto não entra no quadro);
+  - a passagem do lado do guarda-corpo fica com 0,66 m entre os dois;
+- **o trecho liso do friso** (z -21,7 a -19,8, uma laje mais clara) é onde ele escreve as três frases a giz:
+  - EU ESCREVER SENTENÇA e VOCÊ LER SENTENÇA ? têm 20 cm;
+  - EU ESPERAR VOCÊ fica embaixo, menor (15 cm);
+  - o giz é frio: `chalk` em `makeInscription`;
+- **o giz** fica na capa da mureta (x 5,72; z -19,55), não no guarda-corpo (x 4,65), como a nota do §134.1 propunha: assim ele o deixa
+  entre os dois. O aviso é «Pegar o giz»;
+- **a lamparina dele** (a do escritório) fica no chão atrás dele, encostada na parede:
+  - a luz cai no trecho liso e ele fica de contraluz;
+  - ao ir embora, ele a leva na mão, e o fundo da passarela fica no escuro;
+- **a porta do Arquivo** (s10) fica livre, em z -23,05 (o friso pula esse trecho).
+
+**O friso** (`src/story/friso.ts`, `FRISO`). É uma faixa de pedra lavrada em volta da galeria, na altura dos olhos de quem anda na passarela
+(10,3 m). O caminho segue a ordem da leitura:
+- parede oeste, do fundo para a frente; parede da frente; parede leste, da frente para o fundo, ao longo da passarela; parede do fundo;
+- tem uma palavra talhada por sala do caminho, na ordem das salas (os respiros são as pausas);
+- a última palavra fica logo antes do trecho liso; as outras vão para trás, a 1,25 m uma da outra;
+- o friso não tem palavra no vão alto, no trecho liso, na porta do Arquivo, nem em cima das lamparinas da C-Bib (a luz quente delas fazia a
+  palavra parecer acesa);
+- **as palavras ficam escondidas até o jogador chegar lá em cima:** lidas do térreo, no capítulo 1, entregariam o que ele ainda não viu;
+- **o trecho escuro** vai do trecho liso pelo fundo até a primeira palavra (o que vem depois). É gasto, com sulcos tortos e lascas que não se
+  leem nem de perto. Não é escrita: o caderno não o lê e o Fogo não o acende.
+
+**Hoje cada sala dá o título dos autos dela** (`ROOM_AUTOS`): uma palavra do léxico, já escrita no jogo, e a fileira delas é a frase que ele
+atravessou. **[narrador]** Se tiver de ser a frase da porta de cada sala, troca-se `words` em `friso.ts` e a cena reparte o friso sozinha.
+
+**O roteiro** (as fases de `bibGiz.ts`):
+1. **O gatilho:** o jogador sobe pela gaiola, sai pela porta do alto da s9, atravessa o corredor e o vão alto. O Escrivão aparece com ele lá em
+   cima, escrevendo (o do escritório, o do capítulo 1, some). A uns 5 m: `freeze`, o olhar nele e «Desta vez, perto.».
+2. **As duas frases:** o giz escreve EU ESCREVER SENTENÇA símbolo a símbolo, e a caixa de conversa escreve junto com a mão; depois VOCÊ LER
+   SENTENÇA ?. No PERGUNTA, só o capuz se vira para o jogador.
+3. **A espera:** dois segundos de nada.
+4. **A Casa responde:** acendem as palavras das salas visitadas (o caderno sabe quais), com a luz das frases acendíveis.
+   - A primeira fica no começo do friso, do outro lado do vão. Depois vem a seguinte, cada vez mais depressa (0,85 s × 0,86ⁿ, no mínimo 0,13 s).
+   - Cada uma toca a nota da escrita que acende (`glyphLight`).
+   - A câmera acompanha em etapas e para na última acesa, ao lado do giz.
+   - O dado empina e olha o friso.
+5. **De volta a ele:** «A Casa inteira é uma frase. E eu estou dentro dela.».
+6. **O giz:** ele tira o toco da manga e o deixa na mureta, de três quartos. Depois escreve EU ESPERAR VOCÊ.
+7. **Ele vai embora:** pega a lamparina e anda pela passarela até o escuro, rumo à porta do Arquivo, e some na distância. O jogador é solto e
+   vem o marco `escrivao`.
+8. **O giz é do jogador:** «Pegar o giz», «Deixou para mim.» e o dado: `voce escrever`, com o desenho da pena. Depois da cena, a mesa do
+   escritório fica sem o toco de giz.
+
+**Pular:** como a abertura, pela plaquinha «Segure para pular» (`ctx.cutscene`, novo; ver o motor, abaixo). Deixa o estado final: as três frases,
+o friso aceso, o giz na mureta, o Escrivão longe e o marco. O «Pegar o giz» continua do jogador. **Voltar ao jogo salvo** depois da cena também
+encontra o estado final.
+
+**O fim da demonstração** passou da s9 para a Biblioteca (`Room.demoEnd`, novo): com o giz na mão, quem segue o Escrivão no escuro e passa de
+z -22,15 na passarela. A porta do alto da s9 não encerra mais nada (`exitReached` saiu de lá).
+
+**O motor** (edições pontuais; `scene.ts`, `types.ts`):
+- **`Room.links`, as ligações fora da fila:** a s9 e a Biblioteca não são vizinhas na lista. Cada uma declara onde a geometria dela acaba, e o
+  motor faz um corredor de ligação reto entre as duas pontas (até 10 cm de desvio de lado, que a planta arredonda). A ponta `own` é a dona do
+  corredor (a s9, nos dois). São dois:
+  - **o térreo:** do vão no patamar da s9 (novo, na parede da direita, em z -10,5, com verga e soleira) até a ponta do corredor da porta nova da
+    Biblioteca (2,9 m, a -1,5 no mundo);
+  - **o alto:** da ponta do corredor da porta do alto da s9 até o vão alto da passarela (3 m, a +7,3). O retângulo provisório do fundo do vão
+    alto saiu.
+- **As duas salas se desenham uma da outra:** cada ligação vira uma passagem (`portals`), e a sala do outro lado entra nas ativas (é desenhada
+  quando a passagem está à vista, como as vizinhas). O corredor de ligação conta na colisão das duas salas. O mapa do caderno ganha os dois
+  caminhos (não conferido na imagem do mapa).
+- **A porta nova abre quando o jogador vem do patamar** (no corredor dela, do lado de lá) e fica aberta: a laje sobe e a gema acende em laranja.
+  Do Átrio, no capítulo 1, ela segue fechada.
+- **Na s9:** as paredes do corredor da porta do alto só barram lá em cima (barravam o vão do patamar), e o `floorAt` conhece o chão do vão do
+  patamar.
+- **`ctx.cutscene(skip)`** é a cena de uma sala que se pula como a abertura: a plaquinha aparece enquanto ela está registrada, e segurar
+  chama `skip` e limpa a conversa.
+- **`Room.demoEnd`** é o fim da demonstração numa sala que não é a última.
+- **A planta não mudou:** as pontas ficam onde `SPECIAL2` diz (DOOR_BIB e a porta do alto da s9). `planta_cap2.py` não foi regenerado.
+
+**Testado** (servidor próprio na 5318, sem recarga; PC 1280 × 720 e celular deitado, 844 × 390, com toque):
+- a sequência inteira, nos dois:
+  - a k2 queimada pelo gancho (o arremesso não queima, §134.1);
+  - a gaiola subindo com o jogador;
+  - a pé, para fora da gaiola, pelo corredor do alto e pelo vão até a passarela (no PC, o roteiro do teste travou no alto entre a gaiola e a
+    porta e o jogador foi posto na porta; no celular, tudo a pé);
+  - a cena inteira (as fases 1 a 10);
+  - «Pegar o giz», o pensamento e o dado;
+- pular, nos dois;
+- voltar ao jogo salvo depois da cena, nos dois. Pela tela de espaços, `mdd-play`: o jogo volta à passarela com o friso aceso, o giz na mureta
+  e o Escrivão longe. Pegar o giz e seguir pela passarela no escuro encerra a demonstração;
+- do patamar da s9, a pé, pela porta nova até o Átrio.
+
+**Para os outros:**
+- **[narrador]**
+  - o conteúdo do friso (os títulos dos autos ou as frases das portas, `friso.ts`);
+  - a nota do trecho escuro ilegível ficou feita (sulcos que não são escrita);
+  - nenhuma fala nova: as três dos pensamentos são as da tabela, nos três idiomas.
+- **[enigmista]**
+  - o Fogo nas cordas da s9 (§134.1) continua: na prova da cena, a corda foi queimada pelo gancho;
+  - o `exitReached` da s9 saiu (o fim da demonstração é o `demoEnd` da Biblioteca); o verificador da s9 não o lia.
+
+**Decidido pelo Pedro (30/11):** o friso fica com **os títulos dos autos** (uma palavra por sala já passada; as frases das portas dariam ~130
+símbolos numa faixa só) e a **porta nova do Átrio** fica como está no capítulo 1, fechada, com a gema apagada e o glifo (uma promessa, não um
+puzzle: nada nela se acende nem se mexe). As cordas da s9 já queimam com o arremesso de verdade (§133.2).
+
+## 136. A sala 10 do capítulo 2: O Arquivo Alto, a torção da Balança Acesa, e o giz que lê (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2arquivo.ts`; ficha s10 em `docs/cap2/puzzles.md`, 3ª rodada; nível 6; `tools/verify_c2_arquivo.mjs`, reescrito: ele
+LÊ o bloco `SALA` da sala; a solução no `PUZZLES.md`, Sala 35). A mesma máquina da s7 (`pesoRoberval.ts`, os braseiros pendurados que caem acesos)
+com as quatro torções da ficha: os tamanhos misturados (UM e DOIS GRANDES e TRÊS PEQUENO à esquerda, QUATRO e CINCO PEQUENOS à direita), a porta
+sem conta (só «IGUAL CONFIRMADO» na cartela), a confirmada numa **tábua lisa** que o giz lê e o dado no outro prato.
+- **Onde fica:** S[110] em `planta_cap2.py`, agora uma `Room` de verdade (`Room(110, 'E', 64, 37, 'L', -10, 'F', 0)`): o retângulo da planta
+  aprovada, sem mudar nada (62–80 × 30–44, 18 × 14 m, o chão a +7,3, o teto a +11,8), girado para o leste. Entra-se pela parede oeste, em z 37,
+  vindo da **porta alta da Biblioteca** (DOOR_BIB2); sai-se pela parede da esquerda (a norte), em x 74, para o Mirante (o corredor 10→11, 22 m,
+  continua o da planta). Sem furo. `--checar` não acusa nada; o quadrado da face 4 continua exato. As duas imagens da planta foram refeitas.
+- **A geometria, as massas e as frases** ficam no bloco `const SALA = {...}; // fim da SALA`, em JSON puro, que o verificador lê.
+
+**A 3ª rodada da ficha (o que não cabia no motor):**
+- **«ACENDER TRÊS» e «ACENDER UM» viraram «ACENDER BRASEIRO TRÊS» (a lisa) e «ACENDER BRASEIRO UM» (o boato)**, como na s7: o número depois da coisa
+  é nome (`LINGUA.md`). Lida como quantidade («acender três»), a lisa chega à mesma resposta (o verificador mostra): não abre outra.
+- **As bacias cresceram** (raio 1,1 m, braço 1,65): dois GRANDES e um PEQUENO cabem atrás, com 6 cm entre eles, e o dado (44 cm) na frente.
+- **A lisa fica à esquerda da moldura, no mesmo plano** (a estela dela), atrás da bacia da esquerda, perto dos braseiros dela; a moldura talhada de
+  frase confirmada (a `plaque`) aparece, a frase não. Esfrega-se de pé na frente da bacia da esquerda (3,45 m; o giz risca até 4,5).
+- **A frotagem:** com a cal de sempre, a palavra revelada era branco sobre o giz branco e não se lia. Nas tábuas que se esfregam, as palavras
+  ficam por cima do giz e ESCURAS (o sulco no meio do giz); a sala cuida da cor delas (`burnable`). Aceita, a lisa acende em ouro, e se mostra
+  também para quem acertou sem esfregá-la.
+- **O ensino do giz que lê** (orgânico, sem aviso e sem punição): a 1ª tábua da estante da direita, perto da entrada, na altura dos olhos, está
+  gasta e lisa, e alguém já esfregou giz na metade dela: VOCÊ ACENDER aparece (o giz de outra pessoa, um decalque, e o toco gasto no chão
+  embaixo); esfregar o resto mostra a mesma frase das vizinhas. É a demonstração antes da lisa do puzzle.
+- **O erro mostra o porquê, com três sinais:** pende (MAIS e MENOS); no meio, a Casa conta os boatos verdadeiros um por um e, se a conta não dá
+  dois, o DOIS da lei pulsa; se o TRÊS não caiu, a moldura da lisa pulsa (a legenda nova «A Casa confirmou outra coisa.», **[narrador]**). Quem
+  ignora a lisa e tenta a outra resposta que as frases deixam vê só a lisa pulsar.
+- **Um julgamento por erro:** na s7, depois do escuro, o dado de Peso que ficava na bacia não julgava de novo porque a porta pedia três ignições.
+  Aqui a porta não conta: o escuro repunha a sala e o dado, ainda na bacia, mandava pesar de novo (um 2º escuro). O julgamento agora espera o dado
+  voltar à mão depois de um erro.
+- **O Fogo nos braseiros, a regra da s8** (§133.2): o dado de Fogo acende o braseiro quando encosta na cesta ou na corda dele (o fogo desce pela
+  corda até as brasas), conferido a cada passo da física em `clampDie` (`queima` no bloco `SALA`), com a mira (`fireAim`), a ajuda de mira
+  (`fireNear`), a trava «só o mirado» (`lock`) e um toque por arremesso (`shotGate`). Os pendurados não têm caixa: o dado passa pelos vizinhos.
+- **O escuro pergunta `ctx.here()`:** quem sai da sala no meio do erro encontra tudo reposto, sem escuro.
+
+**A prova** (`verify_c2_arquivo.mjs`, OK): uma resposta entre 64 (qualquer conjunto × o lado do dado); só a balança deixa 8; sem a balança, 4
+conjuntos; sem a lisa, 2 (o giz é necessário); com o TRÊS caído, a balança obriga um GRANDE da esquerda, um PEQUENO da direita e o dado na
+direita (4); cada boato e a lei são necessários; os hábitos, o número como peso, o hábito da s7, as leituras erradas do E e as do número fecham;
+todo erro no meio mostra o que falhou. **A geometria com o arremesso do motor** (a mão, o ponto livre, o arco de `arcTo`, a ajuda de mira, passos
+de 1/120 s, o quique nas caixas da balança, da moldura, da lisa e das réguas): numa grade de 25 cm na frente da balança, cada braseiro acende de
+167 a 184 lugares (PC e celular iguais); do lugar de leitura, os cinco. O posicionar alcança as duas bacias; os nomes (9 px no celular) e a
+moldura (10 px) se leem do lugar de leitura; a linha do olho até a moldura passa por cima das chamas baixas e por baixo dos pendurados; a lisa
+se esfrega e se lê; a tábua mais velha se vê inteira da entrada; o ensino e as tábuas da história ficam longe da balança; o soquete da p23 fica a
+3,2 m dos pratos e da lisa. **O custo:** ao acaso ~32 tentativas de ~17 s (~9 min); quem entende só a balança, 4,5 na média; com a lisa, 2,5; quem
+lê tudo, 1. **A régua:** 6, o mesmo da ficha; mais pesado que a s9 (três ferramentas, três camadas e a torção da s7).
+
+**A história** (`docs/cap2/textos.md` §3): as estantes até o teto (a da direita, com um pilar e a tocha no meio, e a do fundo), as tábuas legíveis
+na altura dos olhos perto da entrada («VOCÊ ACENDER CASA CONFIRMADO» e «PENA IGUAL CRIME CONFIRMADO»; ao olhar a primeira, se o marco `peso` existe,
+o pensamento «A mesma frase. Aqui, outra marca.», uma vez, sem travar); a **tábua mais velha** no fundo, de frente para quem entra (o relevo do vulto
+que fala com a marca BOATO e os que apontam; «CRIME IGUAL MENTIR CONFIRMADO»; o achado de CRIME); a **ala escura** no canto do fundo à esquerda,
+com o **soquete frio** na ponta da estante (o segredo da p23: o dado de Fogo nele acende a lamparina da ala e mostra a vaga vazia; a folha aparece
+quando a p23 existir em `herpages.ts`). Força 0 na escada E2.
+
+**O motor** (edições pontuais):
+- **`Room.linkedEntry`** (`types.ts`, `scene.ts`): a entrada desta sala não vem da porta da anterior na lista (a s9, que leva ao vão alto), e sim de
+  uma ligação (`links`, §135). O motor não faz o corredor da fila, nem a passagem, nem o caminho do mapa entre as duas. A ligação `bib-arquivo` vai
+  da face de dentro da entrada do Arquivo (a dona do corredor, como os corredores da fila, que cobrem a espessura da parede) até a porta alta da
+  Biblioteca: 5,3 m retos, a +7,3.
+- **A Biblioteca** (`biblioteca.ts`, só com `CAP2`): o trecho do fundo da parede leste (z -26 a -18) virou uma peça com o vão em arco na altura da
+  passarela, em z -23,05 (ARQ_Z), com o mesmo aro, pedra-chave e soleira do vão alto (o código do aro virou uma função, `aro(z)`, para os dois); as
+  caixas do dado e os retângulos do jogador (no térreo a parede inteira; em cima, menos o vão); o chão do vão no `onPass`; a ligação nos `links`.
+  Sem `?cap2=1`, nada muda.
+- **O fim da demonstração passou para a porta do Arquivo Alto** (a última sala: `exitReached`, pela porta da esquerda, depois de a Casa aceitar). O
+  `demoEnd` da Biblioteca (seguir o Escrivão no escuro) saiu, de `biblioteca.ts` e de `bibGiz.ts`. O Escrivão continua indo embora rumo à porta do
+  Arquivo e sumindo na distância.
+- **O giz depois de recarregar:** `CHALK_OK` era só a sala de teste; com `?cap2=1` o giz da cena da s9 sumia ao voltar ao jogo salvo (o marco `giz`
+  ficava, a mão não). Agora vale também com `CAP2`.
+
+**Conferida no jogo** (servidor próprio na 5327, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390, com toque): entrar andando da
+passarela da Biblioteca pela porta alta; a solução inteira, nos dois, com arremessos de Fogo de verdade e o dado posicionado; o erro sem a lisa
+(UM + DOIS + QUATRO + CINCO, o dado na direita: no meio, acendem os dois boatos do UM e a lisa pulsa); o hábito da s7 (DOIS + TRÊS + QUATRO com o
+dado na esquerda: pende); um escuro por erro e o dado de volta à mão; o giz de verdade (o pincel do motor) na lisa e na tábua do ensino; o
+pensamento; o soquete da ala; a saída pela porta da esquerda (o fim da demonstração). `verify_colisao --sala 35` e `--sala 11` sem buracos,
+também com `--resolvidas`.
+
+**Para os outros:**
+- **[cenógrafo]**
+  - a arte inteira (hoje é o funcional legível, tema `umida`): o arquivo como lugar (as estantes, as tábuas, a luz; a tocha na lisa da estante do
+    ensino deixa a pedra laranja demais), a balança da s7 com as bacias maiores;
+  - a lisa reconhecível como lisa e polida (hoje um retângulo claro com a moldura); a tábua do ensino fica a 68° do olhar de quem entra: um
+    pouco mais de vida em volta dela (o toco de giz, o pó) ajuda a ser achada;
+  - a ala escura escura de verdade (a luz ambiente da sala a deixa visível) e a vaga vazia;
+  - a tábua mais velha (o relevo é um desenho provisório no traço dos Banhos Secos) e a grade no chão para a Balança do cap. 1 lá embaixo (a
+    oportunidade da planta, §7);
+  - a porta alta na Biblioteca (o vão e o aro são os do vão alto; a parede nova é uma peça só com o vão) e o corredor de ligação.
+- **[narrador]** (feito, 30/11; `textos.md` §3, «No jogo»)
+  - o nome fica «O Arquivo Alto» / «The High Archive» / «El Archivo Alto» (o térreo já é um arquivo de sentenças; prepara o Arquivo na rocha do
+    cap. 4); o subtítulo «Tábuas até o teto.» / «Tablets to the ceiling.» / «Tablas hasta el techo.»;
+  - o título dos autos fica CRIME (não bate: ela nomeou o lugar, os autos o que ele guarda; e a sala fica em cima da Balança do cap. 1, título
+    PENA: «PENA IGUAL CRIME» empilhada na planta);
+  - as três legendas do erro ficam («A Casa confirmou outra coisa.» é da família de «A Casa contou outra coisa.» e «O fogo escreveu outra coisa.»);
+  - as formas «ACENDER BRASEIRO TRÊS CONFIRMADO» e «ACENDER BRASEIRO UM BOATO» ficam (nome depois da coisa, como na s7);
+  - a 2ª linha das tábuas e a frase da tábua mais velha ficam como estão (a 2ª linha é avistada, para a s18);
+  - a **p23** entrou em `herpages.ts` (com `CAP2`): «Prometi parar de contar. Contei as tábuas: duzentas e poucas.» / «Tem um lugar vazio. Cabe
+    mais uma.»; com ela, a folha aparece na vaga quando a ala acende.
+- **[Pedro]** O fim da demonstração com `?cap2=1` agora é a porta do Arquivo Alto (não mais seguir o Escrivão no escuro da passarela).
+
+### 136.1 O Arquivo Alto: a arte (`?cap2=1`; cenógrafo)
+
+**A intenção.** O cartório da Casa: as sentenças dos condenados antigos guardadas uma a uma, até o teto. É o alto da Casa, **seco**: pó, não
+água. O foco é a balança com a moldura e a lisa, enquadradas pelas estantes. Depois vem a tábua mais velha, no fim da perspectiva da estante da
+direita, e o canto de leitura do ensino, perto da entrada. **Nada do puzzle mudou:**
+- o bloco `SALA` está igual, e também as posições e alturas da balança, dos braseiros, das bacias, da lisa, da moldura e da porta;
+- `verify_c2_arquivo.mjs` passa;
+- o arremesso mais alto do verificador passa a ~3 m (medido); as vigas novas começam em 3,95 m.
+
+**O que mudou** (`src/scene/rooms/c2arquivo.ts`, fora do bloco `SALA`):
+- **As tábuas.** As caixas lisas de antes viravam degradês laranja e vermelhos na paleta, perto da chama, e liam como armazém. Agora são quatro
+  texturas em metros: tábuas em pé de lado, deitadas em pilha, de frente gastas (riscos rasos e escuros, nunca cal) e lisas. A pedra é a
+  verde-cinza do capítulo.
+- **As estantes viraram escaninhos**, com divisórias a cada ~55 cm. A grade de nichos separa um arquivo de uma biblioteca: as tábuas em fila
+  liam como livros. Em cada nicho fica uma coisa só: a pilha deitada, o maço em pé (às vezes com uma tombada na folga), uma de frente encostada
+  no fundo, ou nada. Por cima, uma cornija; nada passa de 3,92 m.
+- **A verga do capítulo.** São quatro vigas de pedra lavrada (z 0,3, -4,4, -12 e -14,6) sobre mísulas na parede da esquerda; na direita, elas
+  assentam na cornija das estantes. A do fundo assenta na estante da ala. A de -12 rachou e levou estribo. Todas têm caixa e ficam longe da
+  régua dos braseiros (z -8,8).
+- **A escada de mão.** É de madeira velha, encostada na estante da direita (z -5,65), com caixa. É cenário.
+- **A luz:**
+  - saiu a tocha da parede da entrada, à direita: a 3 m do ensino, ela o deixava laranja e chapado;
+  - no lugar dela entrou o **lampião do canto de leitura**:
+    - fica pendurado do teto por corrente, 1,9 m acima e ao lado da tábua (acima da escrita, a mais de 1,6 m);
+    - a luz é pálida e de óleo, mais fraca que as tochas, e balança um nada;
+    - faz uma ilha quieta em volta do **banquinho** de quem leu;
+  - a tocha do fundo foi 0,8 m para a direita, mais longe da ala.
+- **O ensino** (a pedido do enigmista):
+  - a tábua está puxada 3,5 cm para fora das vizinhas, a silhueta que quebra a fileira;
+  - é de pedra lisa, mais clara e limpa (as outras têm pó);
+  - embaixo dela, o banquinho, o toco de giz e um caco, e o pó de giz no chão. O pó é **cinza frio**: branco, sob a chama, virava pontos laranja
+    no chão, e isso é a gramática das brasas.
+- **A lisa.** Pedra polida do tamanho da tábua (53 px por metro): grão fino, um veio e o polido pintado em duas faixas diagonais bem leves. Um
+  reflexo de verdade viraria borrão no pixel.
+- **A tábua mais velha:**
+  - o relevo agora é o desenho da série dos achados, `achadoTexture('crime')`, com a cal mais baixa (ela pegava o laranja da tocha e lia
+    dourada);
+  - a tábua é uma peça só, mais grossa, com a **quina de cima à direita partida** fora do desenho e o caco no pedestal;
+  - a rachadura do desenho continua na pedra.
+- **A ala escura** (escura de verdade):
+  - as peças dela têm materiais só dela, a 22% da cor;
+  - um preto em degradê cobre o chão, a parede e o teto da ala, e um véu na boca dela;
+  - a marca clara da vaga fica escura também (no escuro, entregava o segredo);
+  - acesa a lamparina, tudo clareia em ~1 s;
+  - o soquete fica fora, à luz da sala.
+- **O chão é seco** (as lajes sem o brilho molhado), sem linha de umidade, com pó: a sombra de contato no pé das estantes e teias nos cantos
+  altos.
+- **A grade no chão** (a oportunidade da planta): o Arquivo fica em cima da Balança do capítulo 1, e a balança nova bem em cima da velha.
+  - Onde: x -0,05 a 1,15, z -6,9 a -5,7 (`GRADE`), na frente do prato da direita; o lugar de leitura fica 25 cm à esquerda.
+  - Como é: ferro em xadrez rente ao chão e o poço de cantaria de 3,8 m até o teto da Balança.
+  - Sem soleira: qualquer moldura em volta fazia da grade uma laje emoldurada, a cara da placa de pressão.
+  - O caminho gasto do chão passa ao lado dela (por cima, tampava a grade).
+  - No meio do poço há um **véu frio e escuro**: a luz das tochas daqui atravessa o chão e deixava a sala de baixo quente, e os pontos de luz
+    embaixo de uma grade liam como brasa.
+  - O que se vê: o prato da direita da velha e os pesos caídos nele, lá longe, no escuro. Pisa-se por cima, e o dado para nela.
+- **O corredor da porta alta é a antessala do Arquivo.**
+  - De um lado, um parapeito baixo de pedra com pilhas de tábuas em cima; do outro, tábuas encostadas na parede.
+  - Ficam longe do arco do meio, com 1,5 m livres.
+- **A placa da porta alta** (`biblioteca.ts`, só com `CAP2`): em cima do arco, uma prateleirinha de pedra com três tábuas, sem palavra. Ela
+  diferencia esta porta do vão alto da s9, que é igual. No nível dos olhos corre o friso, com o trecho liso das frases a giz logo ao norte, por
+  isso ela fica no alto. Ressalva: lê-se pouco (pequena e escura de longe; da passarela, rente à parede, quase não se vê).
+
+**O motor** (edições pontuais):
+- **`Room.links[].dress`**: a ponta dona veste o corredor de ligação, como `dressCorridor` (com `toRoom`).
+- **`Room.views`**: uma sala vista de outra por uma abertura que não é passagem. O motor faz só a passagem do desenho (a outra sala entra nas
+  ativas e só se desenha com a caixa da abertura à vista), sem corredor e sem caminho no mapa. Hoje só a grade do Arquivo usa.
+- **A Balança** (`balanca.ts`, só com `CAP2`): a boca do poço no teto (o furo com o aro de ferro, atrás do suporte do prato da direita) **só
+  aparece depois de a sala resolvida**. Enquanto o puzzle está de pé, o teto é o de sempre: um alçapão logo atrás das cordas leria como parte
+  delas. `GRADE_ARQ` tem de casar com `GRADE`.
+
+**Conferido** (servidor próprio na 5341, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390, com toque):
+- a sala inteira resolvida com arremessos de verdade, nos dois:
+  - entrar andando pela porta alta;
+  - no PC, o erro do hábito da s7 (pende, escuro, tudo reposto);
+  - o giz de verdade na lisa;
+  - DOIS, TRÊS e QUATRO acesos e o dado de Peso na direita;
+  - a Casa aceita, e a saída pela porta da esquerda até o fim da demonstração;
+- a ala acesa pelo dado de Fogo no soquete;
+- a Balança sem resolver (teto inteiro) e resolvida (a boca);
+- `verify_colisao --sala 35`, `--sala 11` e `--sala 12`, também com `--resolvidas`: zero buracos;
+- todos os `tools/verify_*.mjs`, `tsc` e o build passam;
+- **sem `?cap2=1`**, as 24 salas ficam idênticas: as mesmas malhas, pontos e casas de `__mdd.colisao(i)`, sala por sala, comparadas com o
+  HEAD numa cópia à parte.
+
+**Para os outros:**
+- **[enigmista]**
+  - nada do puzzle mudou (ver acima);
+  - a grade fica no chão, na frente do prato da direita: ninguém põe o dado de Peso nela por engano? Ela não tem moldura e não é placa;
+  - o laranja que ainda aparece no ensino **de perto** é da `accentLight`, a luz presa à câmera na cor da face (o Fogo é laranja). É do motor
+    e vale para toda pedra clara perto da câmera. Proposta: baixá-la com o giz na mão;
+  - a s9 é vizinha do Arquivo na lista e não tem passagem até ele (`linkedEntry`). Por isso ela fica ativa e é desenhada o tempo todo enquanto
+    se está no Arquivo (`cullNeighbors` desenha quem não tem passagem). Custo, não erro; vale conferir.
+- **[narrador]** Nenhuma palavra nova. A placa da porta alta é sem texto; se um dia ela tiver uma palavra, o lugar é a tábua do meio.
+
+## 137. A sala 11 do capítulo 2: O Mirante dos Pesos, o respiro 2 (`?cap2=1`; cenógrafo)
+
+> `src/scene/rooms/c2mirante.ts`; na lista logo depois do Arquivo Alto (`MAIN_BUILDERS`, com `CAP2`); `roomnames.ts` («O Mirante dos Pesos» / «The
+> Weights Lookout» / «El Mirador de los Pesos», placeholder para o narrador); `autos.ts` sem título (respiro, como a Casa das Máquinas). Área livre:
+> sem trava, `isSolved` sempre verdadeiro; a porta já aberta. A C8 é do enigmista (§138); aqui, o desenho e o gancho.
+
+**O lugar.** A galeria de onde se **assistia** às pesagens: uma loggia de verga (dois pilares, um com cinta, e a viga reta da borda) na borda sul do
+salão de pesos, com **bancos de pedra** virados para o vão, como numa arquibancada. Quem assiste fica na meia-luz; a luz é do salão. No eixo da
+entrada, a **varanda** avança 2,6 m sobre o vão (laje em três mísulas grandes; guarda de ferro sem meio-fio nem travessa do meio, para o olho descer
+a ~70° até o fundo), e ao lado dela o **portão trancado** (corrente e cadeado) do patamar da **escada de serviço**, que desce rente às paredes leste e
+norte do salão até o fundo: o atalho que abre depois da s18 (`planta.md` §7). A oeste, rebaixado 2,25 m, o **pátio da lousa velha** (a C8), com a
+escada de 13 degraus rente ao arrimo da galeria; uma **passarela** rente à parede sul passa por cima dele e chega ao **terraço** do oeste: o furo da
+face 4, o mural da Balança grande e a porta para a s12.
+
+**A planta.** A caixa é a da estimativa (`planta_cap2.py`, S[111]: 32 × 10 m, origem 74 · 6, girada para o norte; a entrada na parede sul em x 74, a
+porta na parede oeste em z 3, as duas a +7,3). O pátio fica a **+5,05**: ainda o 2º andar no mapa (a aba sai da altura do chão, da entrada e da porta;
+a +5,0 ou menos ele viraria térreo e encostaria na Casa Escreve no mapa). O furo cai em (52, 4) no plano, local (-22, -2), **no terraço**: um andar
+acima da lousa e a 3 m dela, com a parede de arrimo no meio. `--checar` limpo; no jogo, `__mdd.skyHoles()` dá a s4, a s7 e a s11 em três cantos de
+um quadrado de 32,000 m (a s14 fecha o quarto). A varanda avança sobre o volume do salão (a s18): no mapa a sala encosta nele de propósito (`planta.md`
+§9). `doorZ` fica na ponta da varanda: o motor acha a sala do jogador entre a frente e o `doorZ`, e na varanda ele caía no Arquivo.
+
+**O salão de pesos, visto daqui (cenário provisório da s18; `buildHall`, tudo `noPlan`).** Um poço de cantaria de 28 m do fundo ao teto, com uma
+cornija a cada andar da espiral (lê-se a fundura contando as faixas), três vigas de ferro no teto e duas **correntes de carga** com gancho e um
+**lampião** cada (uma alta, na linha do olho de quem entra; a outra funda, vista da varanda): a luz flutuando no vazio é o que mostra que ele é fundo.
+Nas paredes, as **portas da espiral** na altura do chão de cada sala (s12 a oeste a +2, s13 ao norte a -2, s14 e s15 a leste a -6 e -8, a **s16 ao
+sul, embaixo do Mirante, sem título**: o Escrivão o escreve na s15, `HISTORIA.md` F2), cada uma com um balcãozinho de parapeito cheio, uma tocha e
+o título a giz em cima, ilegível daqui (traços tortos que não formam glifo); as **grades** da s17 e da s5 rente ao fundo; e lá embaixo a **Balança
+Grande** (pedra e bronze, a do mural) entre duas tochas, num **chão aceso pintado em pontilhado** (não somado: a poça de luz somada, vista de 25 m,
+caía nos vermelhos da paleta e lia como brasa ou sangue; e a luz de verdade lá embaixo perde a disputa com as chamas de perto, `updateLights`). Um
+morcego cruza o alto de vez em quando; névoa rala no fundo. **Quando a s18 existir:** este bloco sai e a sala ganha `views: [{ room: 'A Balança
+Grande', box }]` (a boca da borda), como a grade do Arquivo Alto; as portas e os balcões ficam como referência para quem fizer as salas 12 a 17.
+
+**A lousa velha (o desenho da C8).** As três **traves** de ferro em I, uma em cima de cada fileira, com o fundo em `C8_GEO.corda` acima do pátio,
+penduradas por tirantes nas vigas do teto (o teto do pátio fica a 6,95 m; a trave é o teto das cordas). Em cada olhal, uma corda até o grupo dela: a
+pedra aferida com o estribo (a família da s5) ou a barra de ferro liso com a orelha e a argola no meio. `setGroup` anda com o grupo, encurta a corda
+quando a Casa puxa de volta, escurece a corda que queima (com a chama no olhal), clareia a corda sob a mira e deixa o toco queimado preso na trave
+depois da queda; no teto, em cima de cada corda, a fuligem velha de quem queimou antes. Pendurados, os grupos ficam fora da colisão (acima da
+cabeça; caídos, as caixas são as do módulo). O gancho: `cell(i)` com a fileira 0 a oeste (a de lá, para quem olha do parapeito) e a coluna 0 ao sul
+(a esquerda dele); `chalkFloor` = o chão do pátio; as rachaduras frias na cabeceira da lousa, no eixo, fora da grade; o nicho da gema na face do
+arrimo do terraço, perto do canto noroeste da lousa.
+
+**A pista.** Na capa do **parapeito de pedra** da galeria (0,92 m: por cima dele a lousa inteira se vê, de 23° a 40° abaixo do olho), no eixo da
+lousa, onde quem olha encosta as mãos: duas barras e um ponto em giz, na disposição de CONTAR, as barras apontando para a lousa, e um toco de giz
+gasto ao lado. Giz **sem luz** (como o pó de giz da s10), acompanhando a luz geral da Casa: iluminado, com o Fogo na mão, o ponto virava um
+quadradinho laranja (brasa, §138); sem luz própria, ele não aparece aceso no escuro, que é o lugar da cal. Nenhum outro risco de contagem na sala (os
+rastros da entrada são duas velas, não riscos na parede).
+
+**O mural e a p24.** O achado de PENA (`achadoRelief('pena')`) na parede oeste do terraço, no fim da passarela: quem anda pela passarela tem o mural
+de frente, o facho frio do furo à direita e a porta logo depois. Os rótulos talhados embaixo de cada parte (a ficha de `textos.md` §4): **PENA**
+embaixo do prato da esquerda, **IGUAL** embaixo do fiel, **CRIME** embaixo do da direita, sem marca (o item 8 do narrador, rótulos ou a frase
+inteira, segue aberto). O mural fica na **luz fria do furo**, sem tocha perto: na luz da tocha a cal da tábua pegava o laranja e lia quase dourada (a
+cor da escrita acesa); `tone` 0,42. O **nicho da p24** na parede sul, perto do mural (vazio até a folha existir em `herpages.ts`, com a vela gasta;
+pegar a folha só com os pés no terraço).
+
+**Os pés.** A entrada, a varanda (opcional), a galeria para o oeste ao longo dos bancos, a passarela (o pátio embaixo, à direita, pela guarda de
+ferro), o terraço, a porta. O pátio é desvio (a C8, camada 2). O pé da escada fica a 4,3 m da parede norte, virado para ela, com a lousa à esquerda.
+Desgaste no caminho de quem passou e no parapeito onde se olhava; o alto da Casa é **seco** (o chão do Arquivo); a única água é a chuva do furo (poça,
+encharcado, limo, uma gota).
+
+**Testes.** tsc, build, todos os `tools/verify_*.mjs` e o `verify_i18n`; `planta_cap2.py --checar` limpo; `verify_colisao --sala 36` e
+`--resolvidas`: zero buracos (e a s10, com a porta agora ligada ao corredor, também). Andando com W: a varanda para na guarda e no portão, os
+parapeitos seguram, a escada desce e sobe, a lousa e o arrimo do terraço seguram, e a porta do terraço fecha a demonstração. A C8 testada com as
+cordas 0-1 e 6-7 queimadas (as pedras caem e ficam; `__c8()`); a solução inteira, o enigmista (§138). Capturas PC 1280 × 720 e celular 844 × 390.
+
+**Para depois.** (1) A `accentLight` (a luz da câmera, na cor da face) ainda esquenta a pedra clara de perto em todas as salas (a borda da capa do
+parapeito fica laranja com o Fogo na mão): a proposta do §138 (a luz mais perto do olho, ou mais fraca de perto) é do motor e mexe em todas. (2) O
+risco de giz some em cima das placas (§138): só os vãos guardam o traço. (3) A s12 começa a +7,3; o pátio já desce 2,25 m, e a espiral pode
+continuar descendo dentro da s12.
+
+**[narrador] Os textos (30/11).** A legenda «Bancos virados para o vazio.» / «Benches facing the void.» / «Bancos de cara al vacío.» (no lugar de
+«Lá embaixo, o salão inteiro.», que dizia o que a tela já mostra). O nome em inglês «The Lookout over the Weights» (era «The Weights Lookout»); o
+espanhol fica. A **p24** entrou em `herpages.ts` (só com `CAP2`; o nicho já a mostra): «Lá embaixo, uma balança. Num prato cabe uma pessoa.» /
+«Acho que aqui se pesa o que a gente fez. Não sei o que põem no outro prato.», força 0, com um erro leve que o mural ao lado responde
+(`textos.md` §1). A legenda da C8 («O peso e o giz escreveram alguma coisa.») fica: é a família da C1 e da C7 («As tochas escreveram alguma
+coisa.»), e "o peso" é o mesmo sujeito do erro da s5. Sem pensamento ao entrar (respiro). O item 8 (rótulos ou frase no mural) segue com o
+Pedro; a recomendação é só rótulos (`textos.md` §7). **[cenógrafo]** a Balança Grande da s18 tem de manter pratos onde caiba uma pessoa (a p24 diz).
+
+## 138. A constelação C8 do Mirante dos Pesos, e as três notas do Arquivo Alto (`?cap2=1`; enigmista)
+
+> Escrita junto com a sala 11 do cenógrafo (§137, `rooms/c2mirante.ts`): a regra é daqui, o desenho é de lá, e os dois só se falam pelo gancho.
+> **A C8 desta seção (as pedras nas cordas) saiu do jogo em 05/12: a C8 de hoje é a do §156** (a lona, a capa polida, as placas que travam).
+
+**A C8** (`src/scene/c8.ts`, `makeC8`; a geometria no bloco `C8_GEO`, em JSON puro, que `tools/verify_c2_constelacoes.mjs` LÊ; a solução no
+`PUZZLES.md`, Sala 36). A ficha da s11 (`docs/cap2/puzzles.md` §3.2) com uma mudança: as cordas. A ficha pendurava uma pedra sozinha no 3 e no 4
+e, ao mesmo tempo, a barra 3-4 (duas coisas em cima da mesma placa) e deixava o 5 sem nada, e a casa vazia entregava o lugar do dado. Agora
+pende **uma coisa só em cima de cada placa**: as barras 0-1, 3-4 e 6-7 e as pedras sozinhas 2, 5 e 8. O 5 tem pedra, e o dado vai embaixo dela
+(a torção da s5: o dado é o último ponto, embaixo da pedra que não é dele). Continua um jeito só (640 combinações de cordas e placa do dado), e
+cada isca é um hábito: a barra 3-4 (encher a coluna), a pedra do 5 (fazer o ponto sozinho de pedra), a 2 e a 8.
+- **O módulo faz** as nove placas (as do motor, `makePlate`), as cordas (o Fogo queima a corda que toca, com a mira `fireAim`, a ajuda
+  `fireNear`, a trava «só a mirada» e um toque por arremesso, conferido também a cada passo da física pelo `probe` no `clampDie` da sala), as
+  pedras caindo e as caixas delas, a leitura (as placas afundadas e o giz do chão), a Casa repondo as pedras quando o dado de Peso sai de uma placa
+  sem leitura (~4 s), o braseiro que sobe e o nicho (gema `c8`, em `story/gems.ts`). **A sala faz** o desenho das pedras, das barras, das cordas e
+  da trave (`setGroup`, com o estado, a queda, a queima e a mira), o chão da lousa (`chalkFloor`), a pista e o lugar do braseiro e do nicho.
+- **O giz que a Casa lê** (novo no motor; a s13 vai usar o mesmo): em cada vão entre duas placas vizinhas (12 retos, 8 diagonais) a Casa olha
+  cinco pontos (quatro nas diagonais, fora do cruzamento); o vão conta se o giz passa a menos de 28 cm de todos. A linha do glifo (0-6) é a soma
+  dos vãos (0-3 e 3-6), com a placa do meio EM CIMA. O verificador risca à mão (riscos tremidos de até ~26 cm fora da reta, 1500 vezes): lê certo
+  sempre; um risco num vão nunca acende outro; um pedaço solto no meio do vão não conta.
+- **O alcance, com o arremesso do motor:** o arco baixo do motor (`arcTo`) não chega a um ponto alto da corda a 3 m (a 3,2 m de altura, só até
+  ~2 m); o dado saía reto e passava por baixo dela (visto no jogo). Por isso a mira de uma corda, em qualquer altura dela, manda o dado ao **pé** da
+  corda, logo acima do olhal: pelo arco, de todo lugar a até 3 m (até ~3,2 m), sem acertar a altura; de pé no meio da lousa, as seis. Posicionar na
+  placa 5 de fora (1,95 m de mira) ou da placa 8; as duas colunas se riscam de um lugar só (2,2 m).
+- **Conferida no jogo** (servidor próprio na 5351; PC 1280 × 720): na sala do cenógrafo, a solução inteira (arremessos de Fogo de verdade, o giz
+  pelo pincel do motor, o dado posicionado, o braseiro, o nicho, a gema); numa sala de teste à parte (apagada depois), os dois hábitos (nada; ao
+  recolher o dado, a Casa repõe as pedras e o giz fica). `verify_colisao --sala 36`, também resolvida: sem buracos. A régua: respiro (segredo de
+  camada 2), mais pesado que a C7 (três ferramentas).
+- **[cenógrafo]** (1) o risco de giz some em cima das placas (elas não são superfície de giz; o chão embaixo delas é, e fica escondido pela laje):
+  a coluna riscada aparece em pedaços, só nos vãos. Não muda a leitura (a Casa só olha os vãos); se quiser a linha inteira, a laje das placas 3 e 4
+  teria de aceitar giz. (2) Com o Fogo na mão, de pé no parapeito, o PONTO da pista vira um quadradinho laranja aceso (a `accentLight`, abaixo): lê
+  como brasa. Do celular, também. Vale o tratamento do pó de giz da s10 (cinza frio, que não pega o laranja).
+
+**As três notas do §136.1:**
+1. **A grade no chão do Arquivo** (na frente do prato da direita): **não muda.** Conferida no jogo (PC e celular), do lugar de leitura e de longe:
+   é ferro escuro em xadrez, rente ao chão, sem moldura e sem a textura da placa; o alvo forte é a bacia da direita, clara, 50 cm atrás dela. O
+   dado de Peso posicionado nela fica parado em cima, não pesa nada (a balança não muda) e volta para a mão: não há estado errado nem punição, e a
+   resposta é imediata. Também não atravessa: ninguém perde o dado lá embaixo.
+2. **A `accentLight`** (a luz presa à câmera, na cor da face): ela fica 60 cm à frente do olho, junto do dado da mão, com queda pelo quadrado da
+   distância; a menos de ~1 m de uma parede ela vence as tochas (na tábua do ensino da s10, a 0,9 m, a pedra clara fica laranja de chapa e o VOCÊ
+   ACENDER esfregado some no laranja; sem ela, a tábua é cinza e o giz se lê). **Feito** (`scene.ts`, `accentK`): com o giz na mão ela baixa a um
+   quarto, em ~0,2 s (o dado foi para a outra mão; a cor da face não é a ferramenta). **Fica para o cenógrafo** (mexe na arte de todas as salas): com
+   o Fogo na mão, de perto, a pedra clara e o giz pegam o laranja (o ponto da pista da C8 vira brasa; uma frase apagada de perto puxa para o
+   dourado). Proposta: a luz mais perto do olho (no lugar de 60 cm à frente) ou mais fraca de perto.
+3. **A s9 enquanto se está no Arquivo:** **era real, e foi corrigido** (`scene.ts`, `applyActive`). A vizinha da lista sem passagem não conta mais
+   como ativa: entre uma sala de entrada ligada (`linkedEntry`) e a anterior, nem a anterior entra da sala ligada, nem o contrário. Medido no jogo,
+   do Arquivo: a s9 era desenhada sempre (142 malhas, ~14 mil triângulos e 3 a 7 desenhos a mais) e, pior, as lamparinas dela tomavam **2 a 4 das 12
+   luzes reais** e iluminavam o Arquivo através da parede. Depois: a s9 sai das ativas e as luzes ficam com o Arquivo, a Biblioteca e a Balança. A
+   s9 volta a ser ativa pela Biblioteca (a passagem), e da s9 o Arquivo não se vê (a porta alta fica a 21 m do vão alto, na mesma parede).
+   (Custo do `update` da s9: desprezível, ~0,02 ms.)
+
+## 139. A sala 12 do capítulo 2: A Lacuna, o giz escreve o nome (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2lacuna.ts`; ficha s12 em `docs/cap2/puzzles.md`, 3ª rodada; nível 7; `tools/verify_c2_lacuna.mjs`, reescrito: ele
+LÊ o bloco `SALA` da sala e USA o mesmo leitor de giz do jogo; a solução no `PUZZLES.md`, Sala 37). A 1ª ordem que o jogador completa:
+«PEGAR PEDRA ▢ E PEDRA ▢ CONFIRMADO». O giz escreve nas casas; o Fogo acende a frase; acesa, a Casa faz o que ela diz: em cada casa, se o glifo
+nomeia **exatamente uma** pedra da balança, o gancho em cima dela a ergue (ela deixa de pesar). A balança é a da s7 (`pesoRoberval.ts`, travada).
+Solução: escrever TRÊS e CINCO (os dois GRANDES, pelo nome), acender, queimar a corda da pequena da direita, o dado de Peso na direita.
+
+- **Onde fica:** S[112] em `planta_cap2.py`, agora uma `Room` de verdade (`Room(112, 'N', 43.5, -6)`): o retângulo da planta aprovada, sem mudar
+  nada (37–50 × -24–-4, 13 × 20 m), girada para o norte. A entrada na parede sul, no ALTO (+7,3: o corredor do terraço do Mirante, §137, chega
+  em L); a porta no fundo (norte), no chão (+2), para a s13. A espiral desce dentro da sala, como o cenógrafo previu: a **galeria** da entrada
+  (3,6 m de fundo, com parapeito) e a **escada** da parede leste (30 degraus de 18 cm, 30°). No jogo, y = 0 é o chão do puzzle e a entrada fica em
+  `entranceY` 5,3. O teto a +11,5. Sem furo. `--checar` limpo; o quadrado da face 4 segue exato; as duas imagens da planta foram refeitas.
+- **A 3ª rodada da ficha (o que mudou para caber no motor e se ler):**
+  - **Os nomes das GRANDES passaram a TRÊS e CINCO** (a ficha tinha UM e QUATRO). GRANDE é o glifo QUATRO com as duas laterais, e PEQUENO é o UM com
+    elas: com as GRANDES chamadas UM e QUATRO, quem escrevesse GRANDE ou PEQUENO e esquecesse as laterais ergueria uma GRANDE por acaso. Agora quem
+    esquece a moldura ergue uma PEQUENA com aquele nome talhado: vê o que escreveu, e ninguém acerta sem ler.
+  - **A corda da direita não tem mais frase** («ACENDER UM» saiu): com a regra do número depois da coisa, ela leria «acender o UM», e há uma
+    pedra chamada UM. A pequena da corda não tem nome (não é das pedras da ordem).
+  - **A Casa ergue por GANCHOS** (o pórtico de ferro em cima da balança; um gancho parado 30 cm acima de cada olhal, com o prato no alto do curso
+    ainda sobram 10 cm): nada flutua (§1.4, item 6) e a pedra no prato pesa à vista (o gancho não a toca).
+  - **O erro de GRANDE mostra o porquê sem pesar:** os ganchos das pedras que respondem à palavra estremecem (dois para GRANDE, três para PEQUENO) e
+    o giz daquela casa some num pó. Um nome que ninguém tem, ou um glifo com linhas, só some.
+  - **A demonstração** (nova, no alto da escada): «PEGAR PEDRA [PEQUENO] CONFIRMADO», o PEQUENO a giz velho de alguém, e uma pedra pequena sem nome
+    sozinha num pedestal. Acesa, a Casa a ergue: ensina o «escrever e acender» e a palavra que vale quando há uma só; embaixo, com duas GRANDES e
+    três PEQUENAS, o mesmo PEQUENO é recusado (a torção). Ela não ensina o nome: isso é o puzzle.
+  - **Mudar o giz de uma casa com a frase acesa apaga a frase** e devolve as pedras ao prato: a ordem é o que está escrito. Acender de novo relê
+    tudo. Resolvida, a ordem de baixo fica.
+  - **A frase inteira é o alvo do Fogo** (a gramática do capítulo 1, `fire.ts`): encostar em qualquer parte dela, ou pousar o dado na cuba do
+    soquete, a acende; a luz corre parte por parte (as palavras talhadas são frases acendíveis, `burnline.ts`) e lê cada casa quando chega nela. A
+    escrita espera a cena do dado queimando terminar.
+  - **As casas são ardósias** (pedra polida escura, 56 cm: 1,7 vezes uma palavra talhada): o giz branco se lê nelas de longe; aceita, a casa doura
+    por baixo do giz, que continua legível.
+- **A Casa lê o giz** (`src/scene/gizLer.js`, JavaScript puro, com os tipos em `gizLer.d.ts`: o jogo e o verificador usam o mesmo arquivo): os
+  pontinhos de giz da casa, na ordem em que o motor os pôs, viram peças (seguidos no mesmo risco, a menos de 4,5 cm, ou encostados, a menos de
+  3 cm); cada peça é um ponto, uma lateral de pé (com os pontos que encostaram nela separados) ou um risco; com qualquer risco não é nome; os
+  pontos vão para a grade 3×3 pelo desenho deles mesmos (do tamanho que a mão escreveu) e, se não der palavra, pela casa inteira; com as duas
+  laterais, pela grade delas, e os pontos têm de ficar por dentro, com folga (os pontos do verbo ABRIR ficam NAS linhas dele). O conjunto é
+  procurado no léxico (os glifos só de pontos, com ou sem as laterais). DOIS e TRÊS na outra diagonal valem o mesmo.
+- **O motor** (edições pontuais): `ctx.chalk.clear(superfície)` (`types.ts`, `scene.ts`, `Chalk.clearOn` em `chalk.ts`): a Casa apaga o giz de uma
+  superfície só (o boato da casa; o escuro do erro).
+- **O fim da demonstração** passou para a porta da Lacuna (a última sala da lista: `exitReached`, pela porta do fundo, depois de a Casa aceitar).
+
+**A prova** (`verify_c2_lacuna.mjs`, OK): uma resposta entre 420 (14 escritas possíveis em cada casa, a corda, o lado do dado; 64 estados
+diferentes na balança); sem a corda, sem o dado ou com o dado na esquerda, nenhuma; sem a regra do «uma só», 16; os hábitos fecham (o número como
+peso: contradição; DOIS e DOIS: sobe uma PEQUENA; GRANDE/PEQUENO: os ganchos estremecem; sem as laterais: sobe uma PEQUENA com o nome); todo erro
+pende (63 de 63 para a esquerda). **A leitura do giz** com a mão simulada como o motor risca (de 2 a 4 cm entre pontinhos, conforme a pressa; um
+toque, um rabisco ou uma bolinha por ponto; tremida, pequena, num canto; metade espelhada), 1500 vezes cada: TRÊS e CINCO certos em 99,4% a 100%,
+UM, DOIS e QUATRO em 100%, nenhum lido como o nome de outra pedra; 12 glifos com linhas ou moldura de coisa, 400 vezes cada: nenhum vira palavra.
+**A geometria** (o arremesso do motor, a ajuda de mira, passos de 1/120 s, o quique nas caixas): a corda queima de 168 lugares na frente da
+balança e do lugar de leitura; a frase acende de toda a faixa atrás da balança (de onde se escreve; da frente, a 5 m, o arco baixo bate na
+cartela e nas pedras: acende-se de perto); os nomes (8 px no celular) e a frase (8,7 px) se leem do lugar de leitura, e a linha do olho até a
+frase passa por cima das pedras paradas e por baixo das erguidas; do parapeito da galeria se vê o puzzle inteiro de cima. **O custo:** ao acaso
+~32 tentativas de ~27 s (~15 min, cada uma com o escuro e o giz apagado); usando o lado do erro como medidor, ~17 (~8 min); testar nomes é de
+graça e só mostra o que está talhado; quem lê, 1. **A régua:** 7 (a ficha): a 1ª vez que o giz escreve para a Casa ler, a gramática do nome
+(a s7 a apresentou, a s12 a firma, a s14 traz a quantidade), três camadas (o nome, a conta, a corda) e a primeira impressão engana (GRANDE, o
+número como peso); mais pesada que a s10.
+
+**Conferida no jogo** (servidor próprio na 5367, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390, com toque): do corredor do Mirante
+à galeria a pé; a escada até o chão; a demonstração acesa por arremesso; a solução inteira com o giz pelo pincel do motor (`__mdd.stroke`), a frase
+e a corda por arremessos de Fogo de verdade, o dado de Peso posicionado na direita; o soquete por posicionar; o erro GRANDE + DOIS (os ganchos das
+GRANDES estremecem, o giz some, sobe a PEQUENA «DOIS», pende para a esquerda, o escuro repõe e apaga o giz); a porta e o fim da demonstração.
+`verify_colisao --sala 37` e `--sala 36`, também com `--resolvidas`: zero buracos.
+
+**Para os outros:**
+- **[cenógrafo]** a arte inteira (hoje é o funcional legível, tema `umida`): a sala alta como o corte da espiral (a galeria, a escada, o vão de
+  9,5 m); o pórtico, os ganchos e as correntes (a corrente esticada estica os elos); as pedras aferidas com os nomes (eles pegam o laranja das
+  tochas); a estela, as ardósias e a cuba do soquete; a demonstração e o giz velho dela; a luz (a cartela da balança tapa o meio da estela de quem
+  lê da frente; as tochas da estela). Da entrada, o parapeito de pedra tapa o chão: o puzzle se vê de cima só encostado nele (uma guarda de ferro,
+  como a da varanda do Mirante, mostraria de mais longe).
+- **[narrador] feito (30/11, `docs/cap2/textos.md` §3, «A Lacuna»):** o nome «A Lacuna» / «The Gap» / «El Hueco» ("La Laguna" lia lagoa); a
+  legenda «Os ganchos esperam.» / «The hooks are waiting.» / «Los ganchos esperan.» («Falta o nome.» entregava a virada); o título dos autos NOME
+  (bate); as duas frases ficam como estão (a qualidade no lugar do nome, anotada no `LINGUA.md`); a legenda do erro é a de sempre; sem pensamento.
+- **[enigmista]** a folha **p25** (o segredo de giz da ficha) não foi feita: a ficha a punha aqui com uma pedra chamada UM sozinha num nicho, e
+  hoje UM é o nome de uma pedra da balança (a regra do «uma só» ficaria ambígua para quem lê com cuidado) e a pedra sozinha sem nome virou a
+  demonstração. Proposta: a p25 vai para a s13 ou a s14 (onde o `textos.md` também a admite), com a mesma gramática e um nome que não se repete.
+  **Decidido (narrador, 30/11): a s13**, na parede da entrada, por dentro (`textos.md` §1, a folha pronta para ligar).
+- **[Pedro]** O fim da demonstração com `?cap2=1` agora é a porta da Lacuna. A pergunta q12 (CRIME) fica no corredor depois dela, como pedido.
+
+### 139.1. A arte da Lacuna, e duas mudanças do motor: a luz da face e o dado da mão olhando para baixo (cenógrafo)
+
+**A intenção.** A Lacuna era a **sala de içar**: quem ditava escrevia a ordem na estela, a Casa içava as pedras nomeadas pelo pórtico, e quem
+conferia assistia da galeria. Verga, não arco (o capítulo 2). O foco é a frase e os nomes; o resto é pedra no escuro. Nada do puzzle mudou: o bloco
+`SALA`, as pedras, os ganchos, a balança, as casas, a estela (o corpo, a frase e o soquete), a corda, a demonstração e a porta ficaram onde estavam,
+com as mesmas caixas.
+- **A galeria:** o parapeito de pedra de 1 m virou a **guarda de ferro** da varanda do Mirante (meio-fio baixo de pedra, montantes, balaústres a cada
+  32 cm, corrimão, sem a travessa do meio). Da entrada, entre os balaústres, já se veem a estela, o pórtico e as pedras penduradas; debruçado, o olho
+  passa por cima do corrimão. O dado (44 cm) não passa entre os balaústres: a caixa de antes continua valendo. Um **banco** de pedra de quem assistia,
+  a oeste da entrada.
+- **O pórtico é de ferro:** colunas de miolo escuro com cantoneiras claras, em sapatas de pedra com chapa e parafusos; a viga em I (abas claras, alma
+  escura com rebites); duas mãos-francesas por dentro dos cantos (a da UM fica a 15 cm da corrente dela). As caixas do pórtico são as de antes (mais
+  as das mãos-francesas).
+- **As correntes dos ganchos têm elos de tamanho fixo** (pedido do enigmista): cada gancho leva uma corrente de 2,6 m e mostra só os elos que cabem
+  até a viga (`setDrawRange`); o de cima entra na alma da viga, como se a Casa recolhesse a corrente. Na demonstração, a corrente entra numa caixa de
+  roldana na ponta do braço. (Antes a corrente era esticada pela escala, e os elos esticavam junto.)
+- **A arquitetura:** três **vigas de pedra** atravessam o alto em mísulas (a do meio rachou e levou um estribo); embaixo da galeria, três
+  **lesenas** e cinco mísulas seguram a cornija da borda (a parede de 5 m que se vê ao voltar da estela deixa de ser lisa). A **estela** virou
+  monumento: um pilarete de pedra lavrada em cada ponta e a cimalha em dois degraus, com as duas argolas por onde foi içada. Nada na frente da faixa
+  da frase; teias no alto dos cantos.
+- **A luz:** um **lampião** pende da viga do meio, em cima da faixa de escrever (x da frase, z -9,95, a chama a ~3,55 m: 1,9 m da frase e acima
+  dela). Ele ilumina a estela de frente, atrás do pórtico e da cartela, que ficam na frente dele (as sombras deles caem para o outro lado). A luz é
+  um quente **pálido** (`0xffd0a0`), não o laranja das tochas: de perto, o marfim da frase apagada continua marfim e não puxa para o dourado da
+  acesa (testado com o laranja: as casas e os glifos ficavam cor de âmbar). A tocha da parede oeste atrás da estela saiu (o lampião faz o papel
+  dela; a porta tem as duas dela). A luz fria de cima da balança ficou.
+- **Tirado depois de testar:** a poça de luz do lampião no chão (o laranja somado na pedra escura virava manchas vermelhas perto da balança, que leem
+  como brasa) e o pó de giz embaixo das casas e no pé da estela (com a luz quente, os pontinhos cinza viravam pontinhos âmbar: brasa de novo).
+- **A cartela «tapa o meio da estela» (nota do §139):** medido e conferido em captura, do lugar de leitura (-1, -6,4) e de toda a frente da balança:
+  o alto do garfo do fiel (1,43 m) fica 8,6 cm abaixo da linha do olho até a borda de baixo das casas, e os glifos (1,57 a 1,83 m) ficam 15 cm ou
+  mais acima dela. A cartela e o garfo cobrem a pedra embaixo da frase, não a frase. O quadrado laranja no meio da estela na captura `04_leitura`
+  do enigmista é o **fantasma do posicionar** (com o Fogo na mão, mirando além de 3,2 m), não a cartela. Mexer na cartela pede mudar o bloco
+  `SALA` (a altura dela) e o `pesoRoberval.ts` (o garfo, das s7 e s10), e mover o lugar de leitura também é do `SALA`: nada disso foi feito. Um
+  degrau de leitura (o olho 15 cm mais alto) foi considerado e **descartado**: uma laje baixa e quadrada no chão, na frente da balança, num capítulo
+  de placas de pressão, leria como placa. O que mudou foi a luz: a estela, antes acesa por trás (as tochas do fundo) e de lado, agora é acesa de frente.
+- **Da galeria**, a viga do pórtico (3,0 a 3,3 m) cruza a metade de cima da frase para quem olha do corrimão (a linha do olho até o alto das casas
+  passa a 3,1 m na viga). Não é preciso ler a frase de lá (o verificador só pede que ela se veja); fica anotado.
+
+**O motor (as duas mudanças valem para todas as salas):**
+1. **A luz da face** (`accentLight`, `scene.ts`; a proposta do §138): a luz saiu de 60 cm à frente do olho para junto dele (15 cm à direita, 12 abaixo,
+   12 à frente), um pouco mais forte (6, era 5) para o tingido a 3 m quase não mudar, e **mais fraca de perto** (`accentNear`): pela distância do que
+   está na mira (a mesma conta do fantasma do posicionar), ela cai com o quadrado da distância abaixo de 1,3 m, até 35%. Com o giz na mão continua a
+   um quarto (§138). Comparado em captura no capítulo 1, antes e depois, com o Fogo na mão: a 1 m da lousa de lampiões do Confirma, a pedra deixou de
+   ficar laranja de chapa e os quadrados da lousa voltaram ao creme; a 3 m da frase do Confirma e a 2 m do braseiro da Lousa, igual; a parede
+   iluminada por tocha, igual. A cal só aparece no escuro, em que a luz da face já caía a 8% (`lightScale`): não muda.
+2. **O dado da mão olhando para baixo** (a saída do §131 para o canto do 8 da s6 no celular): de 20° para baixo ele começa a baixar, até **um terço
+   da altura dele** a 45° ou mais (suave, `dieLow`). Só no jogo: nas cenas, no título e no carregamento, não. No celular, do corrimão da Lacuna olhando
+   o prato da direita, o prato e o lugar do dado ficam livres.
+
+**Testes:** `tsc`, `npm run build`, todos os `tools/verify_*.mjs` (OK, inclusive `verify_c2_lacuna`), `verify_colisao --sala 37` e `--resolvidas`
+(zero buracos; o chão alcançado caiu de 19019 para 18788 casas de 10 cm: as lesenas, os pilaretes e o banco) e `--sala 36`. No navegador (servidor
+próprio, PC 1280 × 720 e celular deitado 844 × 390): a solução inteira com o giz do motor e arremessos de Fogo de verdade (a demonstração, a frase,
+a corda; o dado de Peso posicionado na direita; a porta), e um passeio com W da entrada ao alto da escada, a escada, a faixa da estela, a volta
+pela esquerda da balança até o lugar de leitura e a porta.
+
+## 140. A sala 13 do capítulo 2: A Lousa de Giz, o centro que começa afundado (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2lousagiz.ts`; ficha s13 em `docs/cap2/puzzles.md`, 2ª rodada; nível 7; `tools/verify_c2_lousa_giz.mjs`, que LÊ o bloco
+`SALA` da sala; a solução no `PUZZLES.md`, Sala 38). Escrever o verbo JULGAR no chão: a grade de placas da s5 (placa afundada = ponto; o Fogo
+queima a corda e a pedra cai) e o giz que a Casa lê no chão entre as placas (a regra da C8, o mesmo código: `C8_GAPS`, `unitGaps` e os pontos de
+leitura de cada vão). «ACENDER DOIS» no quadro, os dois soquetes, a cópia ao vivo (agora com os riscos), o modelo JULGAR.
+- **Por que mudou (o pedido: mais difícil que a C8 e não repetida).** A ficha da s13 virou a regra da C8, que entrou antes no jogo (queimar duas
+  barras, o dado embaixo da pedra que não é dele, o giz por cima das placas que ficam em cima). A s13 ganhou o que nenhuma das duas tem: **tirar um
+  ponto**. O centro começa afundado por um GRANDE preso à corrente de uma roda (a da s3, `makeRoda`: o mais pesado desce; IGUAL, fica onde está),
+  que desce até um cesto em cima da placa 3, com um PEQUENO dentro; em cima do cesto, uma PEQUENA numa corda. Para o centro ficar vazio, o cesto tem
+  de ficar embaixo **sem o dado**: queimar a pequena (2 = 2, IGUAL, nada mexe), o dado no cesto (desce), recolher (IGUAL, fica). O cesto embaixo é o
+  ponto 3; sobram uma corda (a barra 5-7) e o dado (a placa 1). A cruz MAIS da ficha deixa de ser uma isca entre outras e vira o estado em que a sala
+  começa: o hábito da s5 e da C8 (completar os braços, o dado no 3 embaixo do cesto) escreve a cruz com o ponto do meio, e a cópia a mostra ao lado
+  do modelo, que não tem. Três ferramentas, quatro camadas (o centro vazio, o IGUAL que segura, a conta de três braços com uma corda e o dado, a cruz a
+  giz), e a primeira impressão engana: 7, mais pesada que a s12.
+- **Decisões de detalhe (pela recomendação, regra do Pedro):** (1) a Casa só lê com o dado de Peso numa **placa livre** (a regra da s5): no cesto ou
+  em cima do centro, não. Sem isso haveria duas respostas (o dado no cesto como ponto 3). (2) **O giz fica** depois do erro (é dele, como na C8): o
+  escuro repõe as pedras, a roda e as cordas, e o giz certo não precisa ser refeito a cada tentativa (punir com tempo não ensina). (3) **O IGUAL da
+  roda acende** quando os dois lados pesam o mesmo e ela está parada (a pequena no cesto: acende e nada mexe; é o que ensina). (4) Recolher o dado
+  com o cesto ainda descendo o deixa no meio (IGUAL fica onde está, a s3): o cesto fica no ar, a cópia não mostra o 3, e põe-se o dado de novo.
+  (5) O quadro fica **à direita da porta** e o relevo à esquerda: no celular, a corrente do centro tapava a cópia de quem olha da grade.
+- **Onde fica:** S[113] em `planta_cap2.py`, agora uma `Room` de verdade (`Room(113, 'E', 58, -36)`): o retângulo da planta aprovada, sem mudar
+  (56–80 × -44–-30, 24 × 14 m), girada para o leste; entrada no oeste e porta no leste, as duas em z -36. **O chão da grade fica a -2, como a planta;
+  a entrada, não:** o corredor 12→13 do motor é plano e chega na altura da porta da Lacuna (+2), então a sala entra numa galeria a +2 e desce 4 m
+  por dentro, pela escada da parede sul (22 degraus; a espiral, como na s12). O teto da planta subiu de +2,5 para +5,5 (7,5 m acima da grade; nada em
+  cima). `--checar` limpo, o quadrado da face 4 segue exato, as duas imagens da planta refeitas. No jogo, y = 0 é o chão da grade e a entrada fica em
+  `entranceY` 4. Sem furo.
+- **O motor:** nada novo. `makeRoda`, `rodaWheel`, `rodaChain` (s3), `makePlate` (s5), `makeLivePanel` com linhas, `achadoRelief('julgar')`, `lerGlifo`
+  (s12, para a p25), `makeGemNiche` (a folha). De `c2lousapedra.ts` passaram a ser exportados `Parts`, `paleStone`, `barIron`, `ropeMat0`, `slateMat`,
+  `sootMat` e `holeMat` (as pedras e o quadro são os da s5). O Fogo queima a corda quando encosta nela **ou no ferro e na pedra** que ela segura, a
+  cada passo da física (`clampDie`, a regra da s8); a mira de uma corda manda o dado ao pé dela (a da C8); o escuro só com o jogador na sala
+  (`ctx.here()`); depois do erro, o dado volta para a mão antes de qualquer leitura nova.
+- **A folha p25** (o segredo da ficha 3.5, que o narrador passou para a s13; o texto já estava pronto em `textos.md` §1 e entrou em `herpages.ts`
+  depois da p24): na galeria, na parede da entrada, à esquerda do batente, «PEGAR PEDRA ▢ CONFIRMADO» com a casa manchada de giz velho, a pedra
+  PEQUENA «UM» numa plaquinha num pedestal, com o gancho num braço de ferro, e o nicho da folha. UM (ou PEQUENO) e acender: o gancho ergue a pedra, a
+  plaquinha sobe e o nicho abre. A 15,7 m da grade e na parede oposta à do relevo de JULGAR.
+
+**A prova** (`verify_c2_lousa_giz.mjs`, OK): uma resposta entre 167 finais diferentes (2016 sequências de queimar, pôr o dado no cesto e tirar, e
+onde ele fica); cada peça é necessária (o IGUAL que fica, a regra da placa livre, as duas cordas, o PEQUENO que já está no cesto, a pequena de cima,
+o giz: os pontos 1, 3, 5, 7 são cinco palavras); as armadilhas fecham (a cruz MAIS, o hábito da s5, o dado no cesto como contrapeso, o fogo sozinho);
+a cruz riscada à mão lê certo 1500 de 1500; o alcance com o arremesso do motor e a roda como obstáculo de verdade; a p25 opcional e sem interferir
+(UM lido 100%, nenhuma leitura que abra outra coisa). **O custo:** ao acaso ~84 tentativas de ~16 s (~23 min, cada uma com o escuro); sem o cesto,
+nunca; quem lê, 1.
+
+**Conferida no jogo** (servidor próprio na 5377, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390): da porta da Lacuna pelo corredor
+até a galeria e a escada abaixo, a pé (W); a solução inteira com arremessos de Fogo de verdade, o dado de Peso posicionado no cesto e recolhido, o
+giz pelo pincel do motor e o dado na placa 1; a porta abre (o fim da demonstração com `?cap2=1` passa para a porta da s13). O erro da cruz MAIS:
+a cópia pisca a cruz com o ponto do meio, o escuro repõe, o giz fica. A p25. `verify_colisao --sala 38` e `--sala 37`, também com `--resolvidas`:
+zero buracos.
+
+**Para os outros:**
+- **[cenógrafo]** a arte inteira (hoje é o funcional legível, tema `umida`): a galeria (o parapeito de pedra tapa a grade de quem entra; a guarda de
+  ferro da s12 mostraria de longe), a trave de ferro das cordas, a roda com o IGUAL no eixo, as correntes, o cesto e a alça, o GRANDE do centro (de
+  pé na placa, ele tem de ler como "a pedra que já está no chão", e lá em cima, a 1 m, como "o centro vazio"), o quadro, o relevo de JULGAR, o giz no
+  chão escuro (o risco quase não aparece nas capturas), o segredo da p25 (a casa manchada, o pedestal, o gancho; a ficha falava em grade no nicho:
+  hoje é o nicho de laje de `makeGemNiche`).
+- **[narrador]** o nome («A Lousa de Giz» / «The Chalk Slate» / «La Pizarra de Tiza», placeholder) e o subtítulo («Uma pedra já está no chão.» /
+  «One stone is already down.» / «Una piedra ya está en el suelo.», placeholder); o título dos autos (JULGAR, a sugestão da ficha, em `autos.ts`;
+  o mesmo do Tribunal); a legenda do erro é «A Casa não aceitou · O peso e o giz escreveram outra coisa.» (a da s5 dizia «O peso escreveu outra
+  coisa.»); o relevo de JULGAR com o rótulo embaixo (`textos.md` §4 o punha na s18, que fica como reforço); a nota «PRONTA PARA LIGAR» da p25 no
+  `textos.md` §1 pode virar «ligada».
+- **[narrador] feito (30/11, `docs/cap2/textos.md` §3, «A Lousa de Giz»):** o nome fica («A Lousa de Giz» / «The Chalk Slate» / «La Pizarra de
+  Tiza»); a legenda «Uma pedra já desceu.» / «One stone is already down.» / «Una piedra ya bajó.»; o título dos autos **MENOS** (não bate: a sala
+  pede tirar um ponto; JULGAR já é do Tribunal e seria o terceiro JULGAR da sala); a legenda do erro e o rótulo do relevo ficam; a p25 confere
+  (só o inglês: "gave me chalk") e está marcada como ligada; sem pensamento.
+
+### 140.1 A Lousa de Giz: a arte (cenógrafo)
+
+**A intenção.** A sala do **ditado a giz**: aqui se ditava um verbo à Casa. Quem ditava riscava as linhas numa lousa no chão, as pedras desciam nos
+pontos, a Casa lia o desenho inteiro, e quem conferia olhava da galeria. O que pesa é claro (as pedras, as placas), o giz é o mais claro de todos, a
+ardósia é escura e lisa, o resto é pedra no escuro. **Nada do puzzle mudou:** o bloco `SALA`, as nove placas, as cordas, as pedras, a roda, a
+corrente, o cesto, o GRANDE, o quadro, o relevo, a leitura do giz (`gridFloor`, o retângulo de `readChalk`), a p25 e a porta ficaram onde estavam,
+com as mesmas caixas; o que entrou de novo tem caixa própria.
+- **A lousa do chão** (o pedido do giz): um plano de ardósia 4 mm acima do chão da grade, exatamente no retângulo em que a Casa lê o giz, vazado nas
+  nove placas (a placa afundada fica rente ao chão e tem de se ver). Lajes de ardósia verde-azulada em fiadas de 60 cm e comprimentos soltos (nunca do
+  tamanho de uma placa nem alinhadas com a grade), as lâminas ao comprido, a junta escura com um fio claro. **Não é superfície do giz:** o risco
+  atravessa e cai no `gridFloor` de sempre (a leitura não mudou; `verify_c2_lousa_giz` e a solução no navegador conferem). Em volta, um **meio-fio**
+  largo e baixo de pedra lavrada, por fora do retângulo: diz «aqui se escreve» e marca até onde a Casa lê; sem a borda escura e a laje clara das
+  placas, não lê como placa. Com a ardósia, o risco de 4 cm, que no chão de pedra sumia entre as juntas e os grãos claros, salta do escuro de perto e
+  a meia distância (PC e celular); a placa e a pedra claras também saltam dela, e de longe a grade se lê como um quadro escuro com nove casas. Depois
+  de um primeiro tom (quase preto), a ardósia subiu um pouco: da galeria a grade era um buraco.
+- **A galeria:** o parapeito de pedra virou a **guarda de ferro** da Lacuna (meio-fio baixo, montantes, balaústres a cada 32 cm, corrimão); a caixa do
+  dado e o retângulo do jogador são os de antes. Da entrada, entre os balaústres, já se veem a lousa, as pedras penduradas, a roda e o cesto. Um
+  **banco** de pedra de quem conferia, à direita da entrada (o segredo da p25 fica do outro lado). Embaixo da borda, quatro mísulas e duas **lesenas**.
+- **O ferro:** cada trave das cordas virou uma **viga em I** (abas claras, alma escura) na mesma caixa, assentada em **mísulas** de pedra nas duas
+  paredes; as duas vigas juntas da linha do cesto viraram uma **viga dupla** amarrada por chapas (é a que leva a roda). A roda desce da viga dupla
+  por duas **chapas** de ferro com a sapata rebitada e o mancal no eixo (eram dois ferros finos sem caixa; as chapas têm caixa do dado, de 3,15 a
+  4,2 m, em z ±0,26 do eixo). Conferido no navegador: os arremessos à pequena do cesto acertam e erram nos mesmos lugares com e sem a caixa das chapas
+  (os de lado, na fileira do meio, já erravam: a roda e o centro estão no caminho, como o verificador diz).
+- **O GRANDE do centro:** pousado, é a mesma pedra clara com o estribo das pedras caídas, dentro da placa afundada: lê como «a pedra que já está no
+  chão». No ar, ele **balança** em volta do olhal (até ~2° enquanto a roda anda, e vai se acalmando até um resto quase parado; pousado, para): lê como
+  pendurado, e embaixo dele a placa do centro aparece em cima, clara e vazia, igual às outras vazias. O balanço é de 1 cm, dentro da caixa dele.
+- **A verga do capítulo:** quatro vigas de pedra lavrada atravessam o alto em mísulas, a 6,5 m (bem acima da trave das cordas, a 4,2, e da roda); a
+  1ª corre na borda da galeria e a 2ª rachou e levou o estribo.
+- **A luz:** uma tocha a mais, **embaixo da galeria** (entre as mísulas, longe da ardósia e de toda escrita): quem volta da lousa vê o caminho de volta,
+  a vela de quem esperou e a água no pé da parede (era um muro preto). A luz fria de cima da lousa ficou um pouco mais forte (5 → 7; a ardósia
+  devolve pouco). Fuligem velha em cima de todas as tochas.
+- **O desgaste, com causa:** a água fica longe da lousa (a ardósia é mantida seca): a linha da umidade no pé das paredes, dois escorridos onde não há
+  tocha perto, com o chão encharcado embaixo; no canto embaixo da galeria, o mais longe da lousa, a vela e a contagem de quem passou (`traces`);
+  teias no alto dos cantos. A mancha de sombra grande que cobria a grade inteira saiu (a ardósia faz esse papel).
+- **Decisão de detalhe (pela recomendação, regra do Pedro): o nicho da p25 fica o de laje** (`makeGemNiche`), não uma grade como dizia a ficha. A
+  laje que desce é a cara do segredo em doze salas: uma grade nova ensinaria uma coisa nova sem motivo, e no capítulo do Peso uma grade lê como as
+  grades G1 e G2 da s5, que são caminho e não segredo.
+
+**Para os outros:**
+- **[motor, proposta]** de longe (da galeria, a 15 m; do pé da escada, a 8 m) o risco de giz no chão ainda some em pontos soltos: 4,2 cm visto de
+  raspão fica abaixo de um pixel do jogo, e os pontos que sobram caem num creme-amarelado na paleta. Não confunde (não é laranja nem pulsa como as
+  brasas), mas um traço de chão um pouco mais largo (`Chalk`, `HALF` de 2,1 para ~3 cm só quando a normal é de chão) daria a linha inteira de mais
+  longe, em todas as salas com giz no chão (a C8 também). Não mexi (é do motor e vale para o jogo todo).
+- **[enigmista]** nada mudou na regra. O que pode interessar: o meio-fio da lousa marca na sala o retângulo exato de `readChalk`.
+
+**Testes:** `tsc` (limpo no que é meu; ver o relatório), todos os `tools/verify_*.mjs` (OK, inclusive `verify_c2_lousa_giz` e `verify_i18n`),
+`verify_colisao --sala 38` e `--resolvidas`. No navegador (servidor próprio, PC 1280 × 720 e celular deitado 844 × 390): a solução inteira com
+arremessos de Fogo de verdade, o dado de Peso no cesto e recolhido, o giz pelo pincel do motor e o dado na placa 1 (a porta abre); o erro da cruz
+MAIS; os arremessos à pequena do cesto de sete lugares, com e sem a caixa das chapas; e a pé (W) da entrada pela galeria, a escada, a frente da
+lousa até a porta e o canto embaixo da galeria.
+
+## 141. A sala 14 do capítulo 2: O Móbile, uma balança pendurada noutra, e COLOCAR (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2movel.ts`; o motor novo `src/scene/pesoMovel.ts`; ficha s14 em `docs/cap2/puzzles.md`, 2ª rodada; nível 8;
+`tools/verify_c2_movel.mjs`, reescrito: ele LÊ o bloco `SALA` da sala e usa o mesmo leitor de giz do jogo; a solução no `PUZZLES.md`, Sala 39).
+A viga de cima pende do teto; na ponta da esquerda pende a viga de baixo (pratos P e Q), na da direita o prato R. Nivelado quando P = Q e
+P + Q = R. As cordas de CIMA pendem de uma trave fixa (queimadas, a pedra cai dentro do prato); a de BAIXO do R pende do próprio prato (já pesa
+nele; queimada, a pedra cai no chão); o funil com três pequenos lisos e a estela «COLOCAR ▢ PEQUENO CONFIRMADO» (o giz escreve o número, o Fogo
+acende, caem N pequenos no R). Solução: queimar a de cima do Q e a de cima do R, DOIS, o dado no R (4 = 4; 2 + 2 + 2 + 2 = 8).
+
+- **O motor `makeMovel`** (reutilizável): uma árvore de vigas e pratos (`{ prato }` ou `{ braco, thmax, desce, l, r }`), a regra das balanças do
+  capítulo viga por viga (o mais pesado desce, IGUAL assenta no meio, travada pelos ferrolhos até o julgamento, MAIS e MENOS nos aventais, IGUAL na
+  cartela de cada eixo); o que uma viga sente numa ponta é a soma de tudo o que pende dela. Os pratos pendem por quatro correntes; cada coisa pende
+  da ponta da de cima (as posições se calculam da raiz para baixo). O dado de Peso pesa 2 parado num prato e anda com ele; `dieFrozen` no
+  julgamento; a mira em qualquer lugar da bandeja leva o dado ao lugar dele, na frente (o soquete do prato, r 0,75). Serve à s15 a s18 se elas
+  quiserem pendurar balanças.
+- **A ficha corrigida (decisão de detalhe, pela recomendação):** a ficha tinha, no R, um GRANDE preso **e** um GRANDE pendurado embaixo, e a conta
+  dela tratava o R como 2. Pendurado do prato, o de baixo pesa nele: com os dois, o R começa com 4 e a sala teria **4 respostas** (o verificador
+  mostra). O R começa **vazio por dentro**: o que pesa nele é só a pedra de baixo (2). A solução, as iscas e os números do erro ficam os da ficha
+  (192 tentativas, 47 erros acertam só a viga de baixo e 4 só a de cima). Ganhou-se uma armadilha nova e boa: quem esquece que a pedra de baixo
+  pesa (ela não está DENTRO do prato) não acha resposta nenhuma (precisaria de COLOCAR 4) e volta a olhar.
+- **Outras decisões de detalhe (pela recomendação, regra do Pedro):** (1) **cada vez que a frase acende, a Casa faz** (cumulativo: UM e depois UM
+  dão dois); a frase acesa não reacende (é preciso mudar o giz, que a apaga); o que caiu fica até o escuro. (2) Um número que o funil não tem
+  (QUATRO, CINCO): os pequenos estremecem e o giz sai; o que não é quantidade: o giz sai; TODOS vale o que resta (cheio, é TRÊS). (3) **O giz fica**
+  depois do erro (é dele, como na s13); o escuro repõe as pedras, as cordas, o funil e a demonstração. (4) A pedra de baixo pende de um braço de
+  ferro na **frente** do avental (embaixo do prato, o avental a escondia e o arremesso batia na bandeja: de 165 lugares na frente, 0 queimavam;
+  agora 93%). (5) **A demonstração é acesa pelo jogador** (brasa no soquete, o convite ao Fogo), ao pé da escada, de frente para quem desce; ela é
+  de graça: escrever outro número por cima do UM velho mostra outra quantidade. (6) A porta «IGUAL TODOS CONFIRMADO» acende sozinha quando as duas
+  vigas assentam (não é exigida: o verificador mostra que «todos os pratos iguais» é uma leitura que falha, à vista).
+- **Onde fica:** S[114] em `planta_cap2.py`, agora uma `Room` de verdade (`Room(114, 'S', 90, -31)`): o retângulo da planta aprovada, sem mudar
+  (82–98 × -33–-15, 16 × 18 m), girada para o sul; entrada no norte e porta no sul, as duas em x 90. **O chão fica a -6, como a planta; a entrada,
+  não:** o corredor 13→14 é plano e chega na altura da porta da s13 (-2), então a sala entra numa galeria a -2 e desce 4 m pela escada da parede
+  da esquerda (22 degraus), como a s12 e a s13. O teto da planta subiu de -1 para +1,5. **O furo da face 4 em (84, -28)**, exato: no local da sala,
+  (6, -3), à direita, logo depois da borda da galeria, a 6,9 m do puzzle mais perto (`narrowHole`). `--checar` limpo; o quadrado da face 4 conferido
+  no jogo com `__mdd.skyHoles()`: (42,55; -137,95), (74,55; -137,95), (74,55; -105,95), (42,55; -105,95), lados de 32,000 m. As duas imagens da
+  planta foram refeitas.
+- **O motor:** nada mais. O Fogo queima a corda quando encosta nela ou na pedra e no ferro dela, a cada passo da física (`clampDie`); a mira trava
+  na corda mirada; o escuro só com o jogador na sala (`ctx.here()`); depois do erro, o dado volta para a mão antes de pesar de novo.
+
+**A prova** (`verify_c2_movel.mjs`, OK): uma resposta entre 192; cada ferramenta necessária; as iscas fecham (a corda do P, a de baixo do R, queimar
+tudo, o dado no Q, TRÊS, esquecer a pedra de baixo, «todos os pratos iguais», o número como nome); todo erro faz pender uma viga, à vista. O giz:
+DOIS, UM e TRÊS à mão em 99,6% a 100%, nunca como outra quantidade; dez palavras que não são quantidade, nunca. A geometria com o arremesso do
+motor (a trava da mira, a ajuda de 0,5 e 0,75 m): as cordas queimam de 87% a 97% dos lugares na frente a até 3 m; a leitura do lugar de leitura
+(do P à ponta da frase, 87°; no celular, um PEQUENO no prato mais longe tem 4 px e um GRANDE 8). **O custo:** ao acaso ~97 tentativas de ~26 s
+(~42 min); quem usa o móbile como medidor sem contar, ~12 (~5 min); quem lê, 1. **A régua:** 8 (a ficha): a 1ª balança dentro de outra (somar o
+que pende), o número antes da coisa, a pedra que pesa sem estar no prato, e a 1ª impressão (o dado no mais leve) erra; mais pesada que a s13.
+
+**Conferida no jogo** (servidor próprio na 5391, desligado no fim; PC 1280 × 720 e celular deitado 844 × 390): da porta da s13 pelo corredor até a
+galeria, a pé; a escada até o chão; a demonstração (o UM velho; depois DOIS por cima: caem dois); a solução inteira com arremessos de Fogo de
+verdade, o giz pelo pincel do motor (`__mdd.stroke`) e o dado de Peso posicionado no R (a porta abre; o fim da demonstração com `?cap2=1` passa
+para a porta da s14); os erros (o dado no Q; tudo queimado e TRÊS; QUATRO recusado). `verify_colisao --sala 39` e `--sala 38`, também com
+`--resolvidas`: zero buracos.
+
+**Para os outros:**
+- **[cenógrafo]** a arte inteira (hoje é o funcional legível, tema `umida`): o móbile (as vigas, os estribos com as cartelas do IGUAL, os
+  ferrolhos, as correntes dos pratos), a trave e os braços das cordas de cima (têm de ler como presos à trave, não ao móbile: é o que diz que a pedra
+  ainda não pesa), o braço da pedra de baixo (tem de ler como preso ao prato: é o que diz que ela já pesa), o funil e a calha, a estela, a
+  demonstração; a luz (o móbile e a pilha de pequenos no R ficam escuros; o lampião da estela é um ponto de luz provisório); da galeria, a guarda
+  de ferro; o furo. A leitura de um ponto só (o lugar de leitura, 1,5; -5) mostra as três cargas, o funil e a frase em 87°: no celular é largo.
+- **[narrador]** o nome («O Móbile» / «The Mobile» / «El Móvil», placeholder), o subtítulo («Tudo pende de um gancho só.», placeholder), o título dos
+  autos (COLOCAR, a sugestão da ficha, em `autos.ts`), a frase da porta «IGUAL TODOS CONFIRMADO» (a proposta da ficha), a legenda do erro
+  («A Casa não aceitou · O móbile pendeu.»). Sem pensamento. A pergunta q13 (PENA) vai no corredor depois da s14 (o coordenador liga).
+  **Feito (narrador, 30/11; decisões de detalhe pela recomendação, em `docs/cap2/textos.md` §3):** o nome fica «O Móbile» / «The Mobile», e em
+  espanhol «El Colgante» ("El Móvil" lê telefone); a legenda «Daqui de cima, parece brinquedo.»; o título dos autos **MAIS** (COLOCAR repetiria a
+  estela; par com o MENOS da s13); o erro e a frase da porta ficam; a anotação dela em PENA («o que pesa?», item 14) entrou no caderno.
+
+### 141.1 O Móbile: a arte, e o giz mais largo no chão (cenógrafo)
+
+**A intenção.** A sala de **pesar o que pende**. O que ia ser pesado esperava atado na **trave** (do prédio, de pé no chão) e caía no prato quando a
+corda era cortada; o funil dava os pequenos que a ordem da estela pedia; quem conferia olhava da galeria. Verga, não arco. O que pesa é claro, o
+ferro é escuro, o resto é pedra no escuro. **Nada do puzzle mudou:** o bloco `SALA` (que o verificador lê), as vigas, os pratos, as pedras, as cordas
+e as zonas de queima, a pedra de baixo, o funil (a caixa, os pequenos, a calha), a frase, a casa, o soquete, a demonstração, a porta e o furo da face
+4 em (84, -28) ficaram onde estavam, com as mesmas caixas; o que entrou de novo tem caixa própria. Arremessos de Fogo de verdade nas quatro cordas
+(12 lugares por corda, a até 3 m) dão **o mesmo resultado** antes e depois (comparado com o código de antes num servidor à parte): P 11/12, Q 12/12,
+R de cima 9/12 (as três falhas atrás do funil, como no verificador), R de baixo 10/12 (as duas falhas a 3 m).
+- **A trave é do prédio, não do móbile** (o pedido do enigmista): pilares de pedra lavrada que ficam no chão (plinto, fuste, cepo com a sapata de
+  ferro), a viga em I das outras salas (abas claras, alma escura, rebites) e, em cada braço, uma **mísula de ferro** rebitada na alma, com a
+  mão-francesa embaixo (atrás das correntes de trás do prato) e o olhal na ponta. A **corda de cima** sobe da pedra, dá um nó na ponta do braço,
+  **corre por cima do braço até a viga**, dá voltas na aba de cima e o rabo pende na frente: está atada na trave. A corda inteira é do material da
+  corda, então a mira clareia o caminho todo até o nó na viga, e o fogo a escurece inteira. De frente, o topo de cada corda cai na linha da viga em I
+  que atravessa atrás dos três pratos; de lado e da galeria, o nó e as voltas na viga se veem.
+- **O braço da pedra de baixo é peça do prato:** a braçadeira do mesmo ferro claro da borda abraça a borda da frente (por cima e na frente, com dois
+  rebites), o braço tem a borda clara por cima como as vigas do móbile, uma alma embaixo o firma, e o olhal na ponta. Fica no vão entre MAIS e MENOS,
+  acima das palavras do avental.
+- **O funil:** uma **mesa** de pedra lavrada em cima do pedestal (o funil é mais largo que ele), com a mísula e o colar no pé; cantoneiras nas quinas e
+  rebites na barra da frente; e, no lado da boca, a **comporta**: uma chapa pendurada numa dobradiça que **abre para cada pequeno que sai** e bate
+  quando a Casa não tem tantos (o tremor de sempre). A mesma peça no funil da demonstração.
+- **A estela vira monumento** (a da Lacuna): um pilarete em cada ponta, a cimalha em dois degraus e as duas argolas por onde foi içada; e o
+  **lampião dela** num braço de ferro chumbado na capa, em cima da frase (a 1,75 m da frase, acima dela). Era um ponto de luz provisório; agora a luz
+  tem causa. **A demonstração** é da mesma família: o 2º degrau da cimalha, o pé lavrado e o lampião no braço (1,6 m da frase): quem desce a escada
+  vê, antes de tudo, uma ordem com a luz dela, e a reconhece depois na estela.
+- **A luz do móbile e da pilha do R** (o pedido): uma viga de pedra nova a 2 m na frente do móbile (z -7,6) leva **dois lampiões**, um de cada lado
+  (x -3,5 e 3,1), a chama a 4,2 m. As pedras, os pratos e a pilha do R ficam acesos de frente e as sombras caem para trás. **Decisão de detalhe (pela
+  recomendação):** a chama fica acima da cartela de baixo (3,11 m) e **abaixo da de cima** (4,66 m), mas a 3,4 m dela e de lado; a 4,75 m, acima das
+  duas, a luz chegava fraca demais aos pratos (testado). Os lampiões ficam fora das linhas de quem olha as cartelas da galeria e do lugar de leitura,
+  e fora do alcance dos arremessos. A luz deles é o quente **pálido** da Lacuna, não o laranja das tochas (o marfim das frases continua marfim).
+- **A tocha do fundo** saiu de x -3,6 para x -6,0: estava bem atrás do P, e de frente o clarão dela ficava atrás das cordas (o lugar mais claro do
+  quadro era o fundo, não as pedras).
+- **A arquitetura e o desgaste:** a verga (a viga dos lampiões e uma atrás, rachada, com o estribo); embaixo da galeria, quatro mísulas e duas
+  lesenas; um banco de pedra na galeria, à direita da entrada; a linha da umidade no pé das paredes, um escorrido no canto de trás à direita com o
+  chão encharcado; a vela e a contagem de quem passou na parede de trás, atrás da trave; fuligem velha em cima das tochas; os lampiões balançam dois
+  dedos.
+- **A leitura de um ponto só (87°):** a arte não resolve sem mexer no bloco `SALA`. No celular (844 × 390) os 87° cabem, mas a ponta direita da frase
+  fica embaixo dos botões GIRAR e POSICIONAR. **Proposta ao enigmista:** aproximar a estela do móbile (x 5,4 → ~4,6) ou virá-la ~15° para o lugar de
+  leitura; os dois são números do `SALA` que o verificador lê, então não mexi.
+
+**O giz no chão (o motor, `chalk.ts`, a nota do §140.1):** o pontinho de giz no **chão** (normal para cima) tem meio lado de **3 cm** (era 2,1, e
+continua 2,1 nas paredes e no teto). Só o desenho: a Casa lê o centro dos pontinhos, que não mudou. Conferido: todos os verificadores (inclusive
+`verify_c2_lacuna`, `verify_c2_lousa_giz`, `verify_c2_constelacoes`, `verify_c2_movel` e `verify_lab`); no navegador, a mesma leitura antes e depois
+(com o código de antes num servidor à parte) na s13 (o roteiro inteiro do enigmista: `1-4, 3-4, 4-5, 4-7`), na C8 (o mesmo risco, a mesma leitura) e
+na s12 (giz na casa, que é parede: o código das paredes não mudou). De perto, o risco fica um pouco mais cheio; a 8 m, os pontos soltos viram
+tracinhos mais ligados, mas **de raspão ainda se partem** (a 8 m, com o olho a 1,6 m, 6 cm de largura no chão viram ~1 cm na tela, abaixo de um
+pixel). Para a linha inteira de longe, a saída seria no desenho e não no tamanho: um mínimo de 1 pixel de tela no vértice (proposta, não feita).
+
+**Testes:** `tsc`, `npm run build`, todos os `tools/verify_*.mjs` (OK), `verify_colisao --sala 39` e `--resolvidas` (zero buracos; o olhal novo da
+mísula ganhou caixa). No navegador (servidor próprio, PC 1280 × 720 e celular deitado 844 × 390): a solução inteira com arremessos de Fogo de
+verdade, o giz pelo pincel do motor e o dado de Peso posicionado no R (a porta abre); a demonstração acesa; um passeio com W pela escada, pela
+frente do móbile, por trás da estela e pela galeria.
+
+## 142. A sala 15 do capítulo 2: A Balança que Fala, o cesto vazio, e a escada dos cestos (`?cap2=1`; enigmista)
+
+**O pedido do Pedro (30/11): o jogo não pode ficar repetitivo.** Um tipo de puzzle pode voltar, mas cada vez um pouco mais complexo; senão o jogador
+aprende uma vez e faz todos. O capítulo 2 se apoia muito em balanças (s2, s7, s10, s12, s14), em cestos fechados (s15, s17, s18) e na grade 3×3 (s5,
+C8, s13). Esta seção põe a s15 no jogo como um degrau de verdade acima da s14 e da s10, refaz a s17 e a s18 (de projeto) para que nenhuma se resolva
+com o jeito da anterior, e confere as 18 salas. Solução da s15 no `PUZZLES.md`, Sala 40; a prova em `tools/verify_c2_cestos.mjs` (as três salas).
+
+### 142.1 A s15: o que a ficha tinha, e por que mudou
+A ficha (DOIS = 3; UM + TRÊS = DOIS; UM = QUATRO + 1; o CRIME 4) estava no nível da s14 ou abaixo: cada frase dava um peso quase direto, e o
+verificador mostrou três furos. (1) **O cesto vazio não estava na conta.** O ferro do cesto não pesa no capítulo (o cesto da s3, o da s9, o aberto
+do segredo desta sala); um cesto fechado pode estar vazio. Com o 0 na conta, a resposta deixava de ser a única possível (num dos pesos que
+as frases aceitavam, UM e DOIS com o dado no CRIME também nivelavam). (2) **Pesar às cegas saía barato:** 3
+julgamentos usando o lado que a balança pende. (3) **A lisa não fazia falta na prática:** quem lia só as outras e supunha cestos pequenos acertava na
+1ª tentativa.
+
+**A s15 agora** (os mesmos cestos, a mesma balança, a mesma resposta TRÊS e QUATRO com o dado na PENA; mudaram as frases e os pesos):
+- no CRIME: «CRIME IGUAL TRÊS PEQUENO» (3); na moldura: «UM IGUAL QUATRO E PEQUENO», «DOIS E TRÊS IGUAL GRANDE» e, na lisa, «UM E TRÊS IGUAL DOIS»;
+- dentro: UM 2, DOIS 2, **TRÊS vazio**, QUATRO 1.
+
+**O que o jogador precisa entender de novo aqui** (nenhuma sala anterior pedia):
+1. **Juntar duas frases para saber o que nenhuma diz sozinha.** Pela lisa, DOIS = UM + TRÊS; posta dentro de «DOIS E TRÊS IGUAL GRANDE», vira UM +
+   dois TRÊS = GRANDE. Na s7 e na s10 as frases diziam o que estava aceso (uma de cada vez, contra a escolha); na s14 os pesos estavam à vista. Aqui o
+   peso só existe na frase, e uma frase fala do peso de outra.
+2. **Um cesto fechado pode estar vazio.** O UM tem pelo menos um pequeno (é o QUATRO e mais um); se o TRÊS tivesse qualquer coisa, o UM ficaria sem
+   nada: o TRÊS está vazio. Quem acha que todo cesto tem alguma coisa dentro não acha peso nenhum que feche (contradição): é o sinal de que leu certo e
+   pensou errado.
+3. **A ignição que não pesa.** O QUATRO e o dado já pesam o CRIME (1 + 2 = 3). Mas a porta diz «ACENDER DOIS»: com uma corda só, a Casa não pesa e
+   o soquete que falta pisca (sem punir). A 2ª corda tem de ser a de um cesto que não muda a conta: o vazio. É a mesma regra da porta da s7 (a porta
+   conta), usada ao contrário.
+
+**A prova** (`verify_c2_cestos`): uma resposta só entre 12, para todo peso de 0 a 9 compatível com as frases; os pesos ficam determinados; **cada
+frase é necessária para ter certeza** (sem qualquer uma, nenhuma combinação nivela em todos os pesos que sobram: um critério mais forte que o da
+ficha); as armadilhas (o número como peso, o número antes da coisa lido como nome, «todo cesto tem alguma coisa», a 2ª ignição em qualquer um) dão
+outra coisa ou nada, e o erro mostra o lado. **O custo de não pensar:** ao acaso, ~6,5 tentativas de ~21 s; pesando às cegas com o MAIS/MENOS de cada
+erro (o jogador que escolhe sempre a combinação mais provável, supondo cestos de 0 a 3, média de 200 jogos), ~5,6: o lado que a balança pende não
+vira oráculo. Sem a lisa, quem pesa com as outras três precisa de ~3,6. Quem lê: 1. **Régua:** 8 (três camadas: a substituição, o vazio, a porta
+que conta), no mesmo número da s14 e acima dela no que pede; a s14 era uma conta de pesos à vista.
+
+### 142.2 A escada dos cestos (s15, s17, s18): uma ideia nova em cada, e o jeito da anterior não serve
+A mesma máquina nas três (`pesoCestos.ts`, a regra no alto do `verify_c2_cestos`); o verificador confere, além de cada sala, **a escada**: o jeito
+de resolver a sala anterior não resolve a seguinte.
+
+| sala | a ideia nova | o que acrescenta à anterior | por que repetir a anterior não dá |
+|---|---|---|---|
+| **s15** A Balança que Fala (8) | o peso só se lê e se calcula juntando frases; o cesto vazio; a 2ª ignição que não pesa | (sobre a s14 e a s10) os pesos saem de igualdades entre cestos, não da vista nem de aceso/apagado | o jeito da s14 (contar o que se vê) não tem o que contar; o da s10 (testar cada frase contra a escolha) não acha pesos |
+| **s17** O Ensaio (9) | **supor e conferir**: as frases de peso podem ser boatos, e a lei «UM BOATO IGUAL VERDADE» decide; **dois cestos vazios fazem dois boatos dizerem o mesmo** (como no Tribunal); o dado vai no **CRIME** | a s15 resolvia juntando frases até fechar; aqui as confirmadas sozinhas deixam várias contas, e cada boato é uma hipótese | só com as confirmadas (o jeito da s15): nenhuma resposta garantida. O hábito «um vazio e um que feche, o dado na PENA» não nivela com nenhum dos dois vazios: o par certo pesa MAIS que o crime |
+| **s18** A Balança Grande (10) | **um cesto pende sobre o prato do CRIME**: o que cai lá conta contra; a resposta é uma **diferença** (um cesto em cada prato), não uma soma; o CRIME é liso | tudo da s17 (boatos, a lei, agora DOIS) com cinco cestos, mais o lado de cada um | contando tudo na PENA (o hábito da s17), nenhuma resposta garantida, e com os pesos certos a resposta não nivelaria; sem esfregar o CRIME, nenhuma |
+
+**A s17 refeita** (projeto; a ficha nova em `docs/cap2/puzzles.md`): CRIME «DOIS GRANDE» (4); confirmadas «UM E DOIS IGUAL UM» (o DOIS está vazio,
+dito com todas as letras: a s15 ensinou que pode) e «TRÊS E QUATRO IGUAL UM»; boatos «UM E TRÊS IGUAL TRÊS PEQUENO», «TRÊS IGUAL PEQUENO», «DOIS E
+TRÊS IGUAL PEQUENO»; lei «UM BOATO IGUAL VERDADE». Com o DOIS vazio, os dois últimos boatos dizem o mesmo (o TRÊS pesa um pequeno): a lei derruba os
+dois, o 1º é o verdadeiro (UM + TRÊS = 3), e só fecha com o TRÊS também vazio: UM 3, QUATRO 3. **Queimar UM e QUATRO e o dado no CRIME**: 6 = 4 +
+2. A ficha antiga quebrava com o vazio (duas respostas) e quem lia só as confirmadas acertava na 1ª.
+
+**A s18 refeita** (projeto): cinco cestos, **o CINCO pende sobre o CRIME**; CRIME liso «DOIS GRANDE» (4); confirmadas «DOIS IGUAL PEQUENO», «DOIS E
+CINCO IGUAL TRÊS», «UM E CINCO IGUAL QUATRO»; boatos «DOIS IGUAL CINCO», «QUATRO IGUAL DOIS E GRANDE», «QUATRO IGUAL QUATRO PEQUENO» (o boato de que
+o nome é o peso), «UM IGUAL TRÊS E PEQUENO»; lei «DOIS BOATO IGUAL VERDADE». Pesos UM 2, DOIS 1, TRÊS 2, QUATRO 3, CINCO 1. **Queimar QUATRO (cai na
+PENA) e CINCO (cai no CRIME) e o dado na PENA**: 3 + 2 = 4 + 1. Pesando às cegas, ~9,2 julgamentos de 10,5 ao acaso. A ficha antiga era a s17 maior
+(o mesmo raciocínio com mais frases). **[motor, para quando a s18 for feita]** `makeCestos` ganha o lado de cada cesto (`lado: 'crime'`: pende de
+uma trave sobre o prato do CRIME e cai nele); **[cenógrafo]** o cesto do CRIME pendurado tem de se ler como «do lado do crime» de onde se lê. A linha
+2 («PENA IGUAL CRIME BOATO») continua só no altar da s18; nenhuma das frases acima a antecipa.
+
+### 142.3 As 18 salas do capítulo 2: o mecanismo, as ferramentas e a ideia nova de cada uma
+| s | sala | o mecanismo | ferramentas | a ideia nova |
+|---|---|---|---|---|
+| 1 | A Placa | placa e grade com postigo; correntes cruzadas | Peso | o dado pesa; a placa certa é a do outro lado (a corrente cruza) |
+| 2 | Os Quatro Pratos | balança travada | Peso | o dado pesa como um GRANDE; IGUAL volta ao meio; o dado soma com o que está no prato |
+| 3 | O Contrapeso | corrente na roda | Peso | IGUAL fica onde está; a Casa não pesa gente e leva quem está em cima |
+| 4 | A Casa das Máquinas | respiro; C7 | (Peso + Fogo, segredo) | a constelação cujo poste sobe pelo peso |
+| 5 | A Lousa de Pedra | grade 3×3 de placas, cordas | Fogo + Peso | escrever com peso: o fogo põe pedras, o dado é o último ponto |
+| 6 | As Gangorras | Fio de Fogo com calhas que viram | Fogo + Peso | o peso decide para onde o fogo corre |
+| 7 | A Balança Acesa | balança com braseiros pendurados | Fogo + Peso | o que se acende cai e pesa; o peso faz duas frases dizerem o mesmo |
+| 8 | As Pontes Levadiças | três pontes em contrapeso | Fogo + Peso | de que lado da conta se tira o peso; voltar |
+| 9 | A Gaiola | elevador de contrapeso | Fogo + Peso (+ giz na cena) | tirar o peso certo (o PEQUENO) para o dado vencer; subir de dentro |
+| 10 | O Arquivo Alto | a máquina da s7 | Fogo + Peso + giz | o giz LÊ; a porta não diz quantos; o dado no outro prato |
+| 11 | O Mirante dos Pesos | respiro; C8 | (as três, segredo) | a constelação escondida: a lona que queima, a pista que só a frotagem mostra, a placa que trava (§156) |
+| 12 | A Lacuna | balança e frase com casas | Fogo + Peso + giz | o giz ESCREVE um nome; a Casa faz o que a frase diz; o nome não é o peso |
+| 13 | A Lousa de Giz | grade de placas e roda | Fogo + Peso + giz | o giz risca as linhas; TIRAR um ponto (o centro começa afundado) |
+| 14 | O Móbile | balança pendurada noutra e funil | Fogo + Peso + giz | o número antes da coisa é quantidade; uma viga sente tudo o que pende dela |
+| 15 | A Balança que Fala | cestos fechados | Fogo + Peso + giz | o peso só se lê e se calcula juntando frases; o cesto vazio; a ignição que não pesa |
+| 16 | O Fio Pesado | Fio de Fogo, gangorras, braseiros de parede com canaletas longas | Fogo + Peso + giz | o tempo do fogo é ferramenta: o dado acende e, enquanto o fogo desce a parede, pesa na que pende; o peso fecha as saídas em vez de guiar o fogo (a linha é do giz, por cima do apagado); uma fonte fora da grade acende dois pontos (§143) |
+| 17 | O Ensaio | cestos fechados com boatos | Fogo + Peso + giz | supor e conferir (a lei); o vazio faz dois boatos dizerem o mesmo; o dado no CRIME |
+| 18 | A Balança Grande | cestos dos dois lados | Fogo + Peso + giz | o peso que cai no CRIME conta contra (uma diferença); o crime liso; o altar do Eco |
+
+**Os pares que se repetem sem subir** (a conferência pedida):
+- **s13 e a C8 (s11).** A C8 é a regra da s13 antiga (queimar duas barras, o dado embaixo da pedra que não é dele, o giz nas linhas), e a camada 2
+  dela manda voltar **depois** da s13: o jogador chega lá sabendo mais do que ela pede. Como segredo (recompensa de notar, não de pensar) é
+  aceitável, mas pela regra do Pedro é um passo para trás. **Proposta (para o Pedro decidir; muda um segredo pronto):** a C8 ganha a ideia da s13
+  ao contrário (um ponto que a Casa já pôs e que o glifo da constelação não tem), ou passa a valer na 1ª passagem pelo Mirante (camada 1).
+  **Resolvido de outro jeito (05/12, §156):** o Pedro pediu uma C8 com ideia própria e escolheu a opção A; a C8 nova não repete a grade da s13.
+- **A gema `esc` (s15) e a s3.** O segredo é a lição da s3 (pisar na laje, o dado no cesto, subir) sem nada novo. É camada 2 de propósito (notar o
+  cesto aberto e lembrar), e está à vista; fica como está. Se o Pedro quiser mais, a laje pode começar IGUAL (o cesto com um GRANDE e um PEQUENO) e
+  pedir primeiro uma corda queimada, como a s9.
+- **s7 e s10**, **s6 e s16**, **s5 e s13**: sobem (a torção da s10, o tempo da s16, as linhas e o ponto tirado da s13). **s2, s7, s10, s12, s14,
+  s15**: cada balança pede uma coisa que a anterior não pedia (a tabela).
+- **s16** (feita, §143): não virou «a s6 com mais calhas». Pede três coisas que a s6 não pedia, e o verificador prova que o jeito da s6 (montar
+  antes e acender) não a resolve.
+
+### 142.4 A s14: a estela fica onde está
+O cenógrafo (§141.1) viu que, do lugar de leitura, a frase da estela cai embaixo dos botões no celular. A conta, agora no `verify_c2_movel`: no
+celular deitado (844 × 390), olhando o meio do vão, o P começa a 137 px e a ponta da frase acaba a 707 px; os botões começam a 742. **O que tapa a
+frase de perto é o dado da mão, não os botões.** E o que tem de ser visto junto é a conta (as três cargas e o funil, 61°), com folga; a frase se lê e
+se escreve na própria estela, porque o giz pede 1,4 m. As duas mudanças propostas pioravam outra coisa: aproximar a estela (x 5,4 → 4,6) esbarra no
+funil (as caixas se cruzam) e, recuada para não esbarrar, o soquete fica atrás do funil visto do lugar de leitura; girá-la 15° para o lugar de leitura
+traz a ponta direita para a frente e **alarga** o vão. Nada mudou no `SALA` da s14.
+
+### 142.5 A sala no jogo
+- **A sala** (`rooms/c2cestos.ts`, a planta `planta_cap2.py`, a caixa de 16 × 12 m girada para o sul com a origem em (90, -8)): entra-se na galeria a
+  -6 no mundo (o corredor plano da porta da s14) e desce-se 3 m pela escada da parede da esquerda; a porta, a -8, fica num patamar 1 m acima do chão,
+  com degraus. A moldura na parede da esquerda, depois da escada; os rótulos CRIME e PENA em pedrinhas ao lado dos pratos; a tábua da porta com os
+  dois soquetes. O fim da demonstração com `?cap2=1` passou para a porta desta sala.
+- **O Escrivão** (`HISTORIA.md` E3, cap. 2, s15: «um salão de pesos, do alto; escreve um título a giz em cima de uma porta à frente e vai»; força 1,
+  a prevista): na borda alta (4,4 m, nas paredes do fundo e da direita), de costas, escrevendo ESCREVER a giz em cima da porta (o título da s16)
+  enquanto o jogador está na sala; depois vira e sai pelo arco da direita, que dá para o salão de pesos. Sem fala. O pó do giz continua caindo.
+- **O segredo** (a gema `esc`, a 6ª do jogo, `gems.ts`): a laje em contrapeso no canto da direita (pesoRoda.ts, a regra da s3) sobe 4,25 m com quem
+  está nela quando o dado vai no cesto aberto do poço; da borda, o nicho ao lado do título. A mira do cesto vai até a alça (de cima da laje, por cima
+  do meio-fio do poço, o que se vê do cesto é a borda e a alça). Nada dela junto do Escrivão: força 0 (a gema não é dela).
+- **O motor:** `pesoCestos.ts` (`makeCestos`: a balança do móbile com uma viga só, os cestos nas cordas, o Fogo pelo toque a cada passo da física,
+  «ACENDER n» com os soquetes que piscam, o julgamento pelo dado, o erro que pende e então o escuro com `ctx.here()`, o dado de volta à mão antes de
+  julgar de novo; `makeLisa`, a tábua lisa); `pesoMovel.ts` ganhou `alto` (o dado em cima de um cesto caído ainda pesa no prato).
+- **Colisão:** a capa do meio-fio do poço, os trilhos e as braçadeiras acima dele, a capa da galeria e o lado dos degraus baixos ganharam caixa;
+  `verify_colisao --sala 40` e `--resolvidas`: zero buracos (a s14 também).
+- **Testes:** `tsc`, `npm run build`, todos os `tools/verify_*.mjs`, `verify_i18n`. No navegador (servidor próprio, PC 1280 × 720 e celular deitado
+  844 × 390): a solução com arremessos de Fogo de verdade, o giz pelo pincel do motor na lisa e o dado posicionado na PENA (a porta abre, a saída
+  fecha a demonstração); os erros (DOIS e TRÊS com o dado no CRIME: a PENA sobe; QUATRO e UM com o dado na PENA: desce; uma corda só: o soquete
+  pisca; a 3ª corda não pega); o segredo inteiro (a laje sobe, a borda, o nicho, a gema).
+
+**Para os outros:**
+- **[narrador]** o nome («A Balança que Fala», placeholder), o subtítulo («Os cestos estão fechados.», placeholder), o título dos autos (DIZER, a
+  sugestão da ficha, em `autos.ts`); a legenda do erro é a de sempre («A Casa não aceitou · A balança pendeu.»). As frases novas da s15 estão acima;
+  as da s17 e da s18, na ficha. Uma frase de pensamento para quem fica preso na contradição do vazio seria bem-vinda, mas não é necessária (o soquete
+  que pisca já pede a 2ª ignição).
+- **[cenógrafo]** a arte da sala (o que está aqui é o funcional legível); em especial: os quatro cestos idênticos e o nome bem legível na plaqueta; o
+  cesto aberto do segredo, que é o único que mostra o que tem dentro (ele ensina que o ferro não pesa: ler bem o GRANDE dentro dele, de onde se
+  passa); a borda alta e o arco do Escrivão; no celular, o dado da mão tapa a parte de baixo dos cestos vistos do lugar de leitura (o jogador anda,
+  mas vale olhar). **Feito: §142.6.**
+- **[narrador], feito (30/11, `docs/cap2/textos.md` §3; no jogo em 05/12):** o nome fica (en «The Scale that Speaks», `roomnames.ts`), a legenda é
+  «Iguais por fora.» / «Alike on the outside.» / «Iguales por fuera.» (força 1, tabela E3 da `HISTORIA.md`), o título dos autos fica DIZER.
+
+### 142.6 A Balança que Fala: a arte (cenógrafo; feita em 30/11, pausada no §144, trazida de volta em 05/12)
+**A intenção.** A sala onde a Casa pesava o que não se via: as cargas FECHADAS desciam da trave para o prato da PENA, o CRIME já estava no outro, e
+quem pesava não abria nada: lia as frases e fazia a conta. Por isso é uma sala de LER: um lampião em cima de cada coisa escrita (a moldura, a tábua da
+porta, os dois pratos) e o resto, pedra no escuro. Da borda alta, quem escrevia os títulos passava para o salão de pesos. **Nada do puzzle mudou:** o
+bloco `SALA` inteiro, os cestos (tamanho, lugar, as caixas), a trave e as cordas, a balança, a moldura e a lisa, a porta e os soquetes, a laje, o cesto
+aberto (as caixas do dado são as chapas de antes), o poço, a roda, a borda, o nicho e o Escrivão. O que entrou de novo tem caixa própria (§124).
+- **As plaquetas dos cestos** (`pesoCestos.ts`, vale para a s17 e a s18): pedra escura, lisa e **sem junta** (numa peça de 25 cm a junta da cantaria
+  cruzava a plaqueta e lia como um traço do glifo), um pouco mais larga, num **aro de ferro com um rebite em cada canto** (uma malha por cesto). O nome é
+  o mesmo glifo, no mesmo tamanho. A laje da frase do CRIME é da mesma pedra, presa ao cesto por duas talas de ferro; os pilares da trave ganharam o cepo.
+- **A luz dos pratos:** uma viga de pedra nova a 1,8 m na frente da balança (a verga da viga da balança, com mísulas) leva **dois lampiões** em
+  correntes compridas, um em cima de cada rótulo, **por fora da balança** (CRIME em x -2,8, PENA em x 4,0), a chama a 3,7 m. O da PENA fica à direita da
+  trave, não na frente dos cestos: de nenhum lugar ele está entre a mão e uma corda (e fica bem acima do arco do Fogo). Os lampiões balançam dois dedos.
+- **A luz das frases ganhou causa:** os dois pontos de luz sem fonte (a moldura e a tábua da porta) viraram **lampiões em braços de ferro** chumbados
+  na parede, em cima de cada uma (a chama a 1,75 m ou mais da escrita, acima dela). **Ajuste de 05/12:** a luz deles ficou mais pálida (0xffe2c4) e a
+  da moldura mais fraca (14 → 9): com a força de antes, de perto, o marfim das confirmadas puxava para o dourado, que no jogo é a escrita ACESA pela
+  Casa, e a frase da porta é acendível (apagada, tem de ler marfim). A tábua da porta ganhou **capa e peitoril** (antes lia como um pedaço da parede).
+- **O cesto aberto do segredo** é de **grade** (os aros, os cantos e quatro barras por lado, a 12 cm; uma malha por material): o GRANDE se vê por cima
+  e por entre as barras, com a sapata de ferro dos GRANDES da laje. A tocha do canto saiu da parede da frente (atrás do cesto, em contraluz) para a da
+  direita (x 8, z -0,7). **Ressalva:** no poço escuro, o GRANDE lê como um bloco claro dentro da grade, não como um cubo nítido.
+- **A borda e o arco:** batentes de pedra lavrada dos dois lados do vão; no chão da borda, embaixo do título, o **pó do giz** que caiu (força 0: é do
+  título, não do manto) e a pedra gasta do caminho até o arco (só se vê de cima, no segredo).
+- **Desgaste e quem passou:** a linha da umidade no pé da galeria e da parede do fundo, um escorrido embaixo da borda do fundo com o chão encharcado e
+  a gota (`ambience.drips`); a vela e a contagem de alguém embaixo da galeria, à esquerda, longe do puzzle; fuligem velha em cima das tochas; o caminho
+  gasto vai até a frente da PENA (onde se carregava o prato).
+- **O dado da mão no celular (o pedido do enigmista):** do lugar de leitura, as plaquetas ficam logo acima do dado da mão e se leem; o pé dos cestos e o
+  prato, não. Não pus marca no chão para um lugar de leitura melhor: no capítulo do Peso, uma laje diferente no chão lê como placa de pressão.
+  **Proposta (motor, não arte):** com o jogador parado e a mira num alvo, o dado da mão desce um pouco no celular.
+- **Trazida de volta (05/12):** do patch de `docs/pausado/` vieram só as partes da s15 (`c2cestos.ts`, `pesoCestos.ts`; aplicaram limpo, os dois
+  arquivos não tinham mudado desde a pausa); nada da s16 nem da C8. Refeito em cima do código de hoje: a gaiola e o vidro dos quatro lampiões dividem
+  dois materiais (antes, dois por lampião), a luz das frases (acima) e o `noHud` dos testes tira também o giz da mão (`frame.ts`, só para capturas).
+- **Desempenho** (`verify_desempenho --salas 39-40 --query '&cap2=1'`, Pixel 7 emulado, CPU 4×, SwiftShader; a s14 na mesma passada serve de régua,
+  porque o código dela não mudou): trabalho do quadro p50 46,3 → 51,6 ms, p95 76,6 → 81,2, pior 370 → 187; chamadas 334 → 336; triângulos 67 mil;
+  luzes 16, sombra 1; placa 48 + 7 MB, iguais. A s14 foi de 51,2 para 56,6 ms de p50 entre as duas passadas sem mudar nada: a diferença é ruído da
+  máquina (a razão s15/s14 ficou 0,90 → 0,91). Emissores: 12 (eram 10; o motor só empresta luz de verdade aos mais fortes perto).
+- **Testes (05/12):** `tsc`, `verify_c2_cestos` (sem mudança), `verify_colisao --sala 40 --resolvidas` (zero buracos), `npm run verificar -- --tudo`.
+  No navegador, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página: a solução com arremessos de Fogo de verdade (TRÊS e QUATRO, o dado de
+  Peso na PENA: `solved`, a porta abre) de dois lugares no PC e de um no celular. Capturas: `docs/videos/c2s15_entrada.png`, `c2s15_balanca.png`,
+  `c2s15_plaquetas.png`, `c2s15_cesto_aberto.png`; o passeio: `docs/videos/c2s15.mp4`.
+
+## 143. A sala 16 do capítulo 2: O Fio Pesado, o tempo do fogo como ferramenta (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2fiopesado.ts`; as calhas são as da s6, `pesoGangorra.ts`; a ficha s16, 2ª rodada, em `docs/cap2/puzzles.md`; nível 9;
+`tools/verify_c2_fio_pesado.mjs`; a solução no `PUZZLES.md`, Sala 41). Escrever **ESCREVER** (os pontos 2, 3 e 6 e uma linha só, 2-6, por cima do
+braseiro do meio, que fica apagado) no chão do Fio de Fogo, com as gangorras da s6 e dois **braseiros de parede** fora da grade. A rede e a
+geometria ficam no bloco `const SALA = {...}; // fim da SALA`, que o verificador lê do arquivo.
+
+### 143.1 O que o jogador precisa entender de novo (o pedido do Pedro: nada se repete sem subir)
+A s16 volta ao chão de três salas (o Fio de Fogo e O Fogo que Corre, do cap. 1; As Gangorras, s6). O que ela pede que nenhuma delas pedia:
+1. **O tempo do fogo é uma ferramenta.** O fogo de um braseiro de parede leva 6,5 s descendo a parede em zigue-zague, aceso o tempo todo, e o
+   relógio só anda com o dado de volta à mão. Nesse tempo, **o mesmo dado que acendeu faz um segundo trabalho**: pesa na ponta de uma calha que
+   pende, antes de o fogo chegar. Na s6, segurar a que pende depois de acender perdia por 0,9 s (o verificador de lá prova), e a resposta usava
+   o sentido dela; no Fogo que Corre o tempo era contra o jogador (a chama morria). Aqui é a janela, e o relógio é o próprio fogo.
+2. **O peso fecha, não guia.** Na s6 as calhas levavam o fogo para riscar as linhas de FAZER. Aqui a única linha passa por cima de um braseiro que
+   não é ponto: fogo nenhum a risca (o fogo que corre acende a ponta), ela é do giz (a regra da s13). Então **nenhuma** canaleta da grade pode
+   queimar, e cada calha encostada num ponto tem de descer PARA ele. A que já está certa (a 2-5) é a isca do «virar tudo».
+3. **Uma fonte fora da grade, que a Casa não lê**, acende dois pontos sem linha entre eles: três pontos com duas ignições. F dá o 3 e o 6; G, o 2 e
+   o 5 (o 5 sobra: «os dois braseiros de parede», a simetria, é a isca).
+
+**Por que o jeito da s6 falha:** a s6 se resolvia montando as calhas antes e dando uma ignição na ponta da que pende, para que ela levasse o fogo no
+sentido dela. Aqui o 3 tem de acender e o 4 não, e a 3-4 pende para o 4: no sentido dela o 3 vaza, e nenhuma ignição a usa a favor. O verificador
+prova que «montar tudo antes e acender» não escreve ESCREVER com nenhum par de ignições, nenhuma montagem e nenhuma hora da 2ª ignição.
+
+### 143.2 O que mudou da ficha (2ª rodada)
+- **A bica do F saiu.** A ficha mandava o óleo de F para o 0 ou para o 6 por uma bica IGUAL; era mais uma calha de guiar o fogo (a ideia da s6), sem
+  nada novo. F tem agora duas canaletas fixas, ao 3 e ao 6.
+- **A que pende passou da 6-7 para a 3-4 (a pedra no 4).** O relógio tem de estar na tela de quem segura: mirando a ponta da calha, o fogo
+  descendo a parede precisa aparecer. Com a 6-7, a canaleta de F corria às costas de quem mirava (até 105° do meio da mira). Com a 3-4, quem segura
+  de dentro da grade (entre o 3, o 4, o 6 e o 7) vê a canaleta F→3 inteira enquanto mira; de lá F está a ~4,6 m, ao alcance do arremesso.
+- **G dá o 2 e o 5** (a ficha: o 5 e o 8). O 2 é um ponto do glifo: a isca da simetria fica forte (quem pensa «um braseiro de parede de cada lado»
+  acende 2, 3, 5 e 6).
+- **A canaleta fixa 4→6 saiu**: estava no vão 4-6, que é o chão do giz (o risco não se lê em cima de um sulco). O verificador confere que os vãos
+  2-4 e 4-6 ficam livres, com os pontos de leitura do giz a 0,28 m ou mais de qualquer canaleta, calha ou braseiro.
+
+### 143.3 A prova (`verify_c2_fio_pesado.mjs`, OK)
+- **Uma resposta só** entre 632 610 casos: os 55 pares de braseiros (os nove, F e G), as duas ordens, 71 horas da 2ª ignição (de logo depois a
+  14 s) e os 81 estados das quatro calhas na hora em que o fogo chega a elas (baixa de um lado, do outro, ou virando). A prova é FOLGADA: deixa o
+  jogador mudar qualquer calha depois de acender, todas ao mesmo tempo, se o fogo chega a ela 0,3 s depois da 1ª ignição. Mesmo assim: o 2 e F, e
+  as quatro calhas fechando.
+- O motor do verificador é a `FireGrid` com o `onLit` das gangorras, por eventos e com o tempo de cada canaleta.
+- **As armadilhas:** o jeito da s6; «virar tudo»; F e G; fogo no centro; dois dos três pontos direto; não segurar (ou chegar tarde): o fogo
+  escorre do 3 para o 4, à vista.
+- **Cada pista necessária:** sem a pedra, a 3-4 se viraria antes; com as canaletas de parede curtas (0,8 s), ninguém chega (a janela contada da
+  última ignição, a mão a ~2,3 s); sem o giz, os pontos 2, 3 e 6 não são palavra.
+- **O tempo:** 6,5 s até o 3, com o dado na mão; quem está no lugar leva ~2,3 s, o lento ~3,6 s: 2,9 s de folga. A chama da parede anda 1,4 m/s
+  (as da grade, 3,5 m/s): lê-se como o relógio. Do melhor lugar de segurar, 100% da canaleta F→3 na tela mirando a ponta do 3.
+- **O espaço:** nada se cruza no chão; as canaletas de parede saem da prateleira, só descem, não se cruzam; as pontas de toda calha se posicionam do
+  chão livre; o Fogo alcança F (525 lugares de 20 cm de onde também se segura a 3-4), G e o 2, com o arremesso do motor (a mão 0,6 m à frente do
+  olho, 0,3 à direita, 0,26 abaixo).
+- **O custo de não pensar:** ao acaso, 880 combinações, ~441 tentativas de ~24 s (~3 h); quem entendeu F e o 2 e testa as calhas, ~8,5 (~4 min);
+  quem traz o jeito da s6, nenhuma serve. Quem lê: 1.
+- **Régua:** 9, acima da s15 (8): quatro camadas (a linha do giz por cima do apagado, a fonte de fora, fechar em vez de guiar, e o tempo), e a do
+  tempo pede planejar a ordem e o lugar antes de agir.
+
+### 143.4 A sala no jogo
+- **A planta** (`planta_cap2.py`): a caixa da estimativa, 20 × 11 m (58–78 × 2,5–13,5 no plano), girada para o OESTE com a origem em (76, 8); entra-se
+  pela parede leste (o corredor plano da porta da s15, a -8), sai-se pela oeste para a s17; chão a -8, teto a -3,5. Sem furo (a face 4 não passa
+  aqui). `--checar` sem problemas.
+- **A porta que o Mirante vê sem título** (o salão de pesos, `c2mirante.ts`, plano (66, -2) a -8): é a da s16 do lado do salão. A parede direita
+  da sala é a do norte, a 4,5 m do salão, e o ponto da porta do salão cai no prolongamento dela, no meio da grade (local z -10). A sala não tem
+  abertura para o salão (como a s12 a s14; a s15 tem o arco escuro da borda). O título é o que o Escrivão escreve na s15: **ESCREVER**, que vira o
+  título dos autos desta sala (`autos.ts`), a giz em cima da entrada, por dentro. É também o glifo que a sala pede: o que ele escreveu na entrada é o
+  que o jogador escreve dentro. Força 1, a prevista para a cena da s15; a sala não acrescenta nada a ela.
+- **O fim da demonstração** com `?cap2=1` passou para a porta desta sala (é a última da lista; `exitReached` com a porta aberta).
+- **A sala:** o mirante da s6 na frente da grade; nove braseiros em grade (passo 2,8 m); as canaletas fixas; quatro calhas; as prateleiras de F e G
+  (1 m de altura) nas paredes dos lados, com as canaletas de parede (o sulco com chevrons na parede e no chão, a queima correndo com a frente de
+  fogo e a luz); na parede da porta, ESCREVER sobre o arco, a cópia ao vivo (pontos acesos da grade, linhas de fogo e de giz) e «ACENDER DOIS» com
+  dois soquetes.
+- **O motor:** `GridEdge.time` em `firegrid.ts` (cada canaleta pode ter o seu tempo; sem ele, o `runTime` da grade, como antes). O fogo da sala
+  para durante a cena do dado queimando e em qualquer cena ou conversa (`ctx.paused()`: a janela é justa), e só anda com o dado de volta à mão.
+  Os erros escurecem só com o jogador na sala (`ctx.here()`).
+- **Testes:** no navegador (servidor próprio, PC 1280 × 720 e celular deitado 844 × 390): a solução com o giz pelo pincel do motor, as viradas
+  posicionando o dado, as ignições com arremesso de verdade (o 2 e F, de dentro da grade) e o dado posto na ponta do 3 enquanto o fogo desce; os
+  erros (chegar tarde, F e G, virar tudo). `tsc`, `npm run build`, todos os verificadores, `verify_i18n`, `verify_colisao` nesta sala e na s15.
+
+### 143.5 Para os outros
+- **[narrador]** (feito em 05/12, §143.8) o nome («O Fio Pesado», placeholder: «The Heavy Thread», «El Hilo Pesado»), o subtítulo («O fogo da parede não tem pressa.»,
+  placeholder), a legenda do erro («A Casa não aceitou · O fogo e o giz escreveram outra coisa.»). O título dos autos é ESCREVER (o da cena da s15),
+  não uma escolha livre. A pergunta q14 (ESPERAR) no corredor depois daqui fica com quem liga as perguntas (`textos.md` §6).
+- **[cenógrafo]** a arte inteira (hoje é o funcional legível sobre o desenho da s6). Em especial: as prateleiras de F e G como coisa da casa do óleo
+  (o braseiro de parede é diferente dos nove do chão); as canaletas de parede com relevo de verdade (hoje são sulcos chapados na pedra) e a chama
+  que desce legível de dentro da grade e do mirante (é o relógio); a pedra da 3-4 bem clara, junto do braseiro do meio; no celular, conferir que
+  de dentro da grade a canaleta F→3 e a ponta do 3 ficam fora do dado da mão. A porta do salão no Mirante: hoje sem título sempre; depois da s15,
+  ela poderia mostrar o ESCREVER (pede um marco da cena da s15; não mexi). Se um dia ela virar abertura de verdade, cai na parede de G e das
+  canaletas dele.
+
+### 143.6 A volta ao jogo (05/12; enigmista): o que mudou ao trazer a sala do patch
+Feita em 30/11 e guardada em `docs/pausado/` antes do commit (§144); trazida à mão sobre o motor dividido (§145–146): o construtor entrou em
+`engine/constants.ts` (o último da lista com `?cap2=1`, então o fim da demonstração é a porta desta sala), o nome em `roomnames.ts`, os autos
+(ESCREVER) em `autos.ts`, a planta (`planta_cap2.py` e o `planta_cap2.json` gerado, idêntico ao do patch; `--checar` sem problema), o tempo por
+canaleta (`GridEdge.time`) em `firegrid.ts`. O puzzle é o mesmo da 2ª rodada (a solução, a rede e os tempos não mudaram). Três coisas novas:
+- **O verificador lê o motor de hoje.** `verify_c2_fio_pesado.mjs` procurava as constantes do dado (o posicionar, o repouso, o alcance, o olho, o
+  Fogo) no `scene.ts`; elas moram agora em `engine/` (`die.ts`, `frame.ts`). Ele passou a ler `scene.ts` e `engine/*.ts`, como o da s6. Sem isso
+  a prova de unicidade não rodava (nenhuma das constantes era achada).
+- **A mira de Fogo nas cestas de parede (achado no navegador).** As cestas de F e G ficam a 2,15 m, acima do olho. Mirado nelas, o arremesso reto
+  batia no ferro da cesta ou na prateleira e voltava: no navegador, de 4,6 m, só entrava lançado a ~30° para cima, e um quique na prateleira de F
+  chegou a cair no braseiro 6, gastando uma ignição (o erro de mão parecia de ideia: §4 da régua do enigmista). Agora a sala tem `fireAim` e
+  `fireNear` só para F e G (a regra das cordas da s14 e do elevador): com a mira sobre a cesta, a mira vira o ícone de acender e o motor calcula o
+  arco até ela. Ela só liga **quando o arco do motor alcança** (o `arcTo` não usa o impulso para cima do arremesso; a velocidade e a gravidade do
+  Fogo estão no bloco SALA, `arco`, e o verificador confere que são as do motor): de longe, nada acende na mira, e quem quer chega perto ou lança
+  alto, como no capítulo 1. O verificador conta: 219 lugares de onde a mira alcança F e o posicionar alcança a ponta do 3 sem andar; em 17 deles,
+  mirando a ponta, o relógio fica na tela (dentro da grade, x -1,6 a -1,2); dos outros, um passo para a direita (com 2,9 s de folga). Os nove
+  braseiros do chão ficam sem ajuda (estão na altura de sempre).
+- **Nada mais mudou na lógica.** Os textos continuam os placeholders marcados (o nome, o subtítulo, a legenda do erro; §143.5).
+
+**Testes (05/12):** `tsc`, `verify_c2_fio_pesado` (OK), `verify_c2_vocabulario`, `verify_vocabulario`, `verify_i18n`, `npm run verificar -- --tudo`
+(com a colisão desta sala). No navegador (o servidor de desenvolvimento, PC 1280 × 720 e celular deitado 844 × 390 com toque), sem erro de página:
+a solução com o giz pelo pincel do motor (os vãos 2-4 e 4-6 lidos), as viradas posicionando o dado de Peso (2-1 e 6-7, recolhendo), os arremessos de
+Fogo de verdade (o 2, e F de (-2,6; -8,6) com a mira nova), o dado posto na ponta do 3 enquanto o fogo desce (no relógio do jogo, 1,3 s depois de o
+dado voltar à mão; o fogo chega ao 3 6,5 s depois), a porta abre, anda-se com W pela porta e vem o fim da demonstração. No celular, a troca de face
+pelo botão GIRAR, o arremesso pelo botão e o posicionar pelo botão POSICIONAR. Os erros no PC: não segurar a 3-4 (o fogo escorre do 3 para o 4, o 7 e
+o 8; a cópia pisca; o escuro repõe as calhas e apaga tudo; o giz fica) e F com G (acende a grade quase inteira).
+
+### 143.7 O Fio Pesado: a arte (cenógrafo, 05/12)
+**A intenção.** A casa do óleo: a sala onde a Casa escrevia com fogo no chão do Fio, e o óleo dos dois braseiros de parede descia por canaletas
+talhadas na parede. O fogo correu ali muitas vezes: em cima das canaletas e das cestas a pedra está preta de fuligem e SECA (a água do capítulo
+some onde o fogo passa). O ponto focal continua o da s6 (a grade e o ESCREVER sobre o arco); o que a arte acrescenta é que **o relógio se lê**: o
+fogo que desce a parede é a coisa mais viva da sala. **Nada do puzzle mudou:** o bloco `SALA` inteiro (a grade, as calhas, os caminhos e os tempos
+das canaletas de parede, as prateleiras e a altura delas, o mirante, a parede da porta, o giz, o arco), os nove braseiros e as cestas de F e G, a
+mira de Fogo, as calhas (`pesoGangorra.ts`, que é da s6 também), a laje do giz e os tempos. `verify_c2_fio_pesado` passa igual.
+- **As canaletas de parede com relevo:** antes o sulco boiava 8 cm na frente da parede; agora corre num **cordão de pedra lavrada** que sai da
+  parede, com uma capa em cima do primeiro trecho e um peitoril embaixo do último (só nesses dois lados: no «<» os dois trechos de cada canaleta
+  correm juntos por ~1,5 m, e uma borda no meio taparia o fogo do outro trecho). No pé da parede, a bica de pedra onde o sulco desce ao chão (5 cm,
+  fora da colisão). Em cima de cada trecho, a **fuligem em faixa** (textura própria que repete a cada 1,6 m: nada esticado). Os chevrons são os de
+  sempre (o mesmo desenho, a cada 32 cm, no sentido do óleo); os doze sulcos viraram **uma malha** (eram doze materiais).
+- **O relógio:** a frente de fogo da parede ganhou um **brilho no ar** (o `flameGlow` das tochas, somado, sem gravar profundidade), que anda com
+  ela; de dentro da grade, a 5 m, a chama pequena do sulco era um ponto. A luz que anda com a frente é a de antes.
+- **As prateleiras de F e G (a casa do óleo, o braseiro de parede não é um dos nove):** plinto de pedra lavrada, uma **cinta de ferro** com rebites
+  onde a pedra rachou com o calor (a rachadura desce dela), o **óleo que transbordou** da cesta e escorreu pela frente (preto-castanho, brilho frio,
+  nada de laranja), **dois sulcos curtos na capa** com chevrons, da cesta aos dois cantos de trás, onde as canaletas começam (o óleo de F e de G se
+  divide ali, à vista: é a verdade da rede, não uma pista nova), e a **fuligem grossa** que sobe da cesta até o teto, com a mancha no teto. Tudo
+  dentro da caixa e do retângulo de sempre (§124).
+- **O contrapeso da porta (a máquina do Peso à vista):** à direita do arco, a 2,6 m do ESCREVER (longe da cópia, da frase e dos soquetes, que ficam
+  à esquerda), um contrapeso de pedra entre dois trilhos de ferro, preso a uma corrente que entra na viga por um aro de ferro. Quando a porta sobe,
+  ele **desce** até o batente de pedra no chão: o «certo» da sala com um corpo. Grande, sem número nem marca (não é peso de puzzle). A corrente acima
+  da viga não se desenha (`setDrawRange`, sem atravessar o teto da planta); a caixa do dado acompanha o bloco e a corrente; o retângulo cobre
+  batente, trilhos e vão (ninguém passa por baixo). O monólito leva um tom mais claro que o do kit (contra a parede escura, o escuro lia como buraco).
+  Ressalva: numa foto parada, de longe, ele ainda é discreto; ele lê pelo movimento, quando a porta abre.
+- **Desgaste com causa:** a fuligem velha no teto em cima dos nove (a da s6); a linha da umidade cortada onde o fogo passa (as paredes das canaletas
+  e das prateleiras ficam secas), em quatro trechos com um material só; o caminho gasto da entrada à escada do mirante e da borda da grade à porta
+  (a laje do giz fica limpa). Perto da entrada não pus nada no chão: é lá que fica o segredo da p26 (a placa que a cal contorna no escuro).
+- **As calhas** ficaram como estão: o desenho delas (pedra escura de borda clara, chevrons, óleo na ponta baixa, a pedra clara da que pende) é o da
+  s6, onde o jogador aprendeu a lê-las, e o arquivo é o mesmo nas duas salas; trocar por ferro ou bronze mudaria a cara de uma peça de puzzle já
+  ensinada. Nas capturas, os chevrons e a pedra da 3-4 leem de dentro da grade.
+- **Colisão (§124):** os cordões ganharam retângulo (o jogador fica a 0,3 m) e caixa do dado ao longo dos trechos de parede (o dado nem chega: a
+  parede o segura a 22 cm); o contrapeso como acima. `verify_colisao --sala 41 --resolvidas`: zero buracos (um miúdo, à parte).
+- **Desempenho** (`verify_desempenho --salas 40-41 --query '&cap2=1'`, Pixel 7 emulado, CPU 4×; a máquina oscila muito entre passadas, a s15 serve
+  de régua): antes (com as mudanças guardadas, na mesma sessão) p50 49,8 ms, p95 158,7, chamadas 429, triângulos 142 mil; depois, três passadas:
+  p50 55,0 / 54,3 / 57,2, p95 137,9 / 116,4 / 149,5, chamadas 502 / 490 / 444, triângulos 164 / 156 / 154 mil. Luzes 16, sombra 1, placa 72 → 73 MB,
+  nenhum material montado jogando (uma passada acusou 2; repetida com o registro dos programas, nenhum novo). Como o número de chamadas da varredura
+  oscila, contei em seis lugares fixos da sala, antes e depois: **as mesmas chamadas** (215 × 222 na entrada, 480 × 485 de frente para a porta;
+  ±8) e 0,7 a 1,6 mil triângulos a mais (a corrente e os cordões). O que entrou foi pago juntando: os doze sulcos numa malha, as fuligens de todas as
+  chamas numa, os quatro trechos da umidade num material, o desgaste, as rachaduras, o óleo e as bicas no `kit.bake`. Nenhuma luz nova (o brilho da
+  frente é um sprite, só aceso com o fogo correndo).
+- **Testes (05/12):** `tsc`, `verify_c2_fio_pesado` (igual), `verify_colisao` nesta sala, `npm run verificar -- --tudo`. No navegador, PC 1280 × 720 e
+  celular 844 × 390 com toque, sem erro de página: a solução inteira com arremessos de Fogo de verdade (o 2 e F com a mira nova; o dado de Peso na
+  ponta do 3 enquanto o fogo desce; no celular pelos botões GIRAR, ARREMESSAR e POSICIONAR), a porta abre e anda-se por ela até o fim da
+  demonstração; e de novo na gravação do vídeo, no relógio virtual. Capturas: `docs/videos/c2s16_entrada.png`, `c2s16_mirante.png`,
+  `c2s16_fogo_na_parede.png`, `c2s16_calha.png`; o passeio (15 s: a entrada, F aceso, o fogo descendo a parede, o dado segurando a 3-4, o 3 acende, a
+  porta abre e o contrapeso desce): `docs/videos/c2s16.mp4`.
+- Duas exportações sem mudança de comportamento: `ceilSoot` (a fuligem do teto da s6, `c2gangorras.ts`) e `crackTexture` (`peso.ts`).
+
+### 143.8 O Fio Pesado: os textos e a folha p26 (narrador, 05/12)
+**Os textos** (os placeholders do §143.5 decididos; `docs/cap2/textos.md`, «O Fio Pesado»):
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela; fica) | O Fio Pesado | The Heavy Thread | El Hilo Pesado |
+| legenda (nova) | Fuligem até o teto. | Soot up to the ceiling. | Hollín hasta el techo. |
+| erro (fica) | A Casa não aceitou · O fogo e o giz escreveram outra coisa. | The House did not accept it · The fire and the chalk wrote something else. | La Casa no lo aceptó · El fuego y la tiza escribieron otra cosa. |
+| título dos autos | ESCREVER (`escrever`; o da cena da s15, não muda) | | |
+- **A legenda.** «O fogo da parede não tem pressa.» entregava o relógio, a camada mais funda do puzzle (o enigmista apontou). A nova constata o que
+  se vê de quem entra, a fuligem da arte (§143.7) em cima das canaletas, das prateleiras e dos nove: o fogo já correu muito ali. As prateleiras de F
+  e G estão à vista de qualquer jeito; a legenda não diz que o fogo desce, nem devagar, nem que dá tempo. Força 0.
+- **O nome fica:** ela nomeia pela novidade (o Fio de Fogo com o peso das gangorras), como nas três lousas; "Thread" e "Hilo" como no Fio de Fogo,
+  para o par ler no mapa. ESCREVER não bate: ela viu o fio com peso; os autos, o que se faz nele.
+- **O erro fica:** a família da s6 e da s13; diz só que o desenho não é o do modelo (a cópia que pisca mostra o quê).
+- **Sem pensamento e sem fala do dado.** Nada aqui é momento crítico da história; o fogo que desce a parede é a coisa mais viva da sala e se mostra
+  sozinho. Nem ao achar a p26 (o pensamento de toda folha achada já basta).
+
+**A folha p26** (texto aprovado em 30/11, `textos.md` §1 e §7 item 12; força 1, agora na tabela E3 da `HISTORIA.md`), em `herpages.ts` depois da p25:
+«Digo o meu nome em voz alta quando acordo, para não perder. / Sei que começava com» · «I say my name out loud when I wake, so I won't lose it. /
+I know it started with» · «Digo mi nombre en voz alta al despertar, para no perderlo. / Sé que empezaba con». 7 / 7 / 7 linhas; para no meio,
+como o relato. É o 3º fio do nome do capítulo (p22, p25, p26). Sem erro plantado.
+
+**O segredo (o da ficha 3.5 do enigmista, como projetado; `c2fiopesado.ts`, bloco `P26`, fora do bloco `SALA`):** perto da entrada, no canto da
+vela dela e dos riscos de contagem na parede esquerda (o chão que o cenógrafo deixou livre, §143.7).
+- **À vista o tempo todo:** um nicho de pedra lavrada **fechado** na parede esquerda (z −0,3, peitoril a 1,05 m), ao lado dos riscos dela, o mesmo
+  desenho do nicho da p21.
+- **A laje que parece chão** (0,84 m, no meio em (−4,3; −0,3)): o mesmo piso, com o desenho do chão continuando (o chão ganhou um vão: quatro pedaços
+  numa malha só, UV do mundo, sem emenda), uma junta de 1,5 cm, a saia escura e a cova embaixo. É superfície: o fantasma do posicionar pousa nela.
+- **No escuro de um erro** (o da sala, 2,5 s), a **cal** contorna a laje: um traço de mão falhado e torto, a cor e a conta da cal escrita
+  (`cal.ts`: só abaixo de um quarto da luz). Lê-se do mirante e de perto da entrada; de dentro da grade fica às costas (camada 2: errar de
+  propósito e olhar em volta, a lição d'O Escuro e do MENOS do Fogo que Corre).
+- **O dado de Peso parado nela:** ela afunda 6 cm com o dado junto (`dieFloor` e a posição do dado em repouso, como as placas), e 0,5 s depois o
+  nicho abre (a laje da boca entra no peitoril); «Pegar a folha». Gente não afunda; o dado de Fogo não pesa (sem o aviso «Leve demais», que
+  denunciaria a placa escondida). Aberto, fica aberto (`bonus`); com a folha no caderno, começa aberto. O de Peso fica nela (`holdsDie`).
+- **Fora do puzzle:** a 4 m da grade, sem frase, sem fogo; a Casa não a lê; o bloco `SALA` não mudou e o `verify_c2_fio_pesado` passa igual.
+  Longe da borda do Escrivão (s15).
+- **[enigmista]** o segredo segue a ficha 3.5 dele, sem mudança de regra; falta só a conferência dele (CLAUDE.md: todo puzzle passa por ele).
+
+**Testes (05/12):** `tsc`, `verify_i18n`, `verify_c2_fio_pesado`, `verify_c2_vocabulario`, `npm run verificar -- --tudo`. No navegador (servidor de
+desenvolvimento, `?cap2=1`; PC 1280 × 720 em pt e es, celular deitado 844 × 390 em en), sem erro de página: a cal 0 com luz e 1 no escuro, 0 de novo
+quando a luz volta; o dado de Peso posto na laje pelo posicionar do motor (ela afunda, o dado desce para 0,16, o nicho abre); «Pegar a folha» /
+«Take the page» / «Tomar la hoja»; a p26 entra no caderno (página 30, a folha nova) e cabe nos três idiomas.
+
+## 144. O congelamento da gema (bug do Pedro, 30/11)
+No celular (Android, o app instalado), ao pegar a 1ª gema, a da Cisterna, o jogo travou e foi preciso fechar e abrir de novo. Medido no navegador
+com um Pixel 7 emulado (deitado, com toque) e a CPU 4 vezes mais lenta (`tools/verify_gema.mjs`; o Chromium daqui desenha na CPU, então os
+milissegundos são piores que num celular, mas as contagens e os tempos de relógio valem):
+- **A cena andava no tempo do QUADRO, cortado em 50 ms.** A 2 ou 3 quadros por segundo, a cena da gema (~6 s) passava de 30 s com o jogador
+  travado (busy, mira escondida), e a rede de segurança (20 s de CENA) só soltava depois de ~3 min: para quem joga, o jogo congelou. Agora a
+  cena da gema e o caderno andam no RELÓGIO (até 1/4 s por quadro), e há um limite de relógio: 14 s na 1ª gema, 9 s nas outras. Antes: não
+  terminou em 32,5 s. Depois: 5,7 s, e o jogador volta a mexer.
+- **O GUARDA das cenas** (`guardScenes` no laço, fora do quadro: vale mesmo se o quadro quebrar antes de chegar na cena): a gema, o dado
+  queimando (8 s) e o giro de câmera (8 s) têm tempo máximo de relógio; passou, a cena acaba e o jogador volta. Em desenvolvimento, um quadro
+  de mais de 200 ms (ou 250 ms entre quadros) numa cena avisa no console; `__mdd.cineStats()` guarda o pior quadro e o pior intervalo.
+- **Os dois contextos gráficos a toda velocidade.** A cena da gema era a única exceção do §117: o mundo e o caderno desenhavam juntos em todo
+  quadro. Agora o caderno aberto vale também para ela (o mundo a cada 4 quadros) e, enquanto a gema voa, no celular o mundo é redesenhado em
+  quadros alternados (na 1ª gema: o mundo 20 vezes, o caderno 53).
+- **O caderno montava tudo na primeira vez que aparecia**, e numa partida continuada essa primeira vez era a gema: 9 materiais e 8 texturas no
+  meio da cena. Agora o contexto do caderno (o livro, as folhas que viram, a placa do fundo, a gema, o halo e o pó) é montado no carregamento,
+  junto do jogo. Antes: 9 montagens na gema. Depois: 0, na gema, ao abrir o caderno e na folha nova.
+- **A memória da placa no celular.** A fila do §104 punha na placa as texturas de TODAS as salas (~1700 texturas, ~140 MB no capítulo 1, ~225 MB
+  com o capítulo 2), para sempre, e o caderno entra por cima. No celular (toque), só sobem as das salas PERTO (a caixa da sala a menos de 15 m
+  da atual, ou a anterior e a seguinte na lista) e as das salas LONGE (mais de 35 m, fora da vizinhança) saem da placa quando o jogador muda de
+  sala; uma textura de corredor, do HUD ou de qualquer sala perto fica. Na Cisterna: 677 texturas na placa em vez de 1700. Nada sobe para a
+  placa no meio da gema ou com o caderno na mão. `?vram=tudo` volta ao de antes.
+- **O caderno no celular** desenha com no máximo 1,5 pixel por pixel e, agora, no máximo ~0,9 milhão de pixels (um tablet deitado passava de 2).
+- A foto da miniatura não é tirada no meio da gema nem com o caderno na mão; o salvamento já esperava o fim da cena.
+- **Se a placa cair mesmo assim:** o jogo grava em `mdd-erro` o que estava acontecendo (qual contexto, a gema em cena ou não, o caderno, a sala)
+  antes de recarregar; e se, ao abrir, o navegador não deixar criar o desenho 3D (no celular, depois de uma queda, ele às vezes bloqueia o 3D
+  da página até ser fechado), a tela diz para fechar o jogo e abrir de novo, em vez de ficar parada.
+Testado: `tsc`, `npm run build`, todos os `tools/verify_*.mjs` (colisão sem buraco), `verify_i18n`, e `tools/verify_gema.mjs` (Pixel 7, CPU 4x):
+1ª gema em 5,7 s, 2ª em 3,0 s, caderno abre em 1,2 s e guarda em 1,1 s, a folha nova em 1,3 s, nenhum material montado no caderno, e, com o
+tempo do jogo parado à força, a cena encerrada pelo relógio em 9,4 s com a gema guardada e o jogador solto.
+
+### 144.1 A tela de carregamento paga as "primeiras vezes", o caderno com o mundo parado e o perfil do celular (pedido do Pedro)
+- **Os materiais que se montavam no meio do jogo.** O three só monta o que está VISÍVEL, e o corte das salas vizinhas (§106) escondia a sala
+  inteira (`visible = false`) e, com ela, as luzes de verdade dela (a lua do Vestíbulo, a chama do nicho da Lousa, a lua da Galeria): o número de
+  luzes mudava e o three remontava TODOS os materiais na hora. Agora a sala cortada só manda as malhas para uma camada que a câmera não vê (2);
+  as luzes ficam, e a conta das luzes não muda mais. E, no carregamento, o mundo inteiro é montado com tudo visível (o que nasce escondido
+  também) e desenhado UMA vez (todas as salas, sem cortar o que está fora da câmera, com os mapas de sombra de todas as luzes, mais o dado e o
+  giz do HUD), o que sobe as malhas e monta os materiais das sombras. Medido nas salas 1, 2, 3, 4, 5, 7, 11, 14, 21 e 24 (Pixel 7, uma volta
+  olhando em volta): **antes, 38 materiais montados no meio do jogo; depois, 2.**
+- **O caderno** (o contexto, as folhas, a placa do fundo, a gema, o pó) é montado e desenhado uma vez, escondido, no carregamento.
+- **Com o caderno aberto, o mundo NÃO é desenhado** (antes, a cada 4 quadros): o canvas do jogo fica com o último quadro, escurecido e um pouco
+  borrado (um filtro da página, de graça), e volta ao normal quando o caderno fecha. No celular: com o caderno aberto, 0 desenhos do mundo em 2 s.
+- **O perfil do celular** (`config.ts`): no celular (toque), qualidade "média" (10 luzes de verdade em vez de 12), sombras "baixas" (uma chama com
+  sombra, sem a sombra da luz principal) e sem oclusão de ambiente (no celular ela só fica na qualidade alta). Aplicado uma vez por aparelho
+  (`imageAuto`): quem estava com o que o jogo escolhia antes passa para o perfil; quem tinha mudado fica com a sua escolha. O PC continua alto.
+- **A resolução dinâmica** (só no celular): abaixo de ~25 quadros por segundo por 3 s, o pixel do jogo fica um ponto de tela maior (no Pixel 7
+  deitado, de 206 para 137 linhas: o mesmo pixel art, mais graúdo); acima de ~48 por um tempo, volta; se pesar de novo logo, espera o dobro.
+- **A memória da placa no celular:** o quadro de tudo sobe as texturas de todas as salas no carregamento; no 1º quadro de jogo as das salas longe
+  saem (na Cisterna, ~35 MB de texturas na placa em vez de ~140).
+- Ficou para depois: o lixo de memória por quadro vem quase todo das chamadas de desenho do próprio navegador (as nossas funções somam menos de
+  10%); o trabalho por quadro no celular ainda passa de 25 ms em p95 nas salas grandes (`tools/verify_desempenho.mjs` mede sala por sala e serve
+  de guarda daqui em diante).
+
+## 145. A divisão do scene.ts (arrumação do código, sem mudar nada no jogo)
+O `src/scene/scene.ts` tinha ~7 mil linhas, quase tudo dentro de um `createScene` só. Os subsistemas grandes saíram para `src/scene/engine/`,
+sem mudar comportamento, visual nem ajuste nenhum (mesma ordem de montagem, mesmos números). O `createScene` continua dono do estado e do laço:
+cada módulo é uma **fábrica** (`createX(cx)`) que recebe `cx`, um objeto único montado no começo do `createScene` com getters (e setters, para
+o que o módulo muda) das variáveis dele; o valor é lido na hora do uso, então a ordem de montagem é a mesma de antes. O que a fábrica devolve
+volta a ser constante do `createScene` no mesmo lugar onde o trecho estava. A API pública (`createScene`, `SceneApi`, `SceneOptions`, `Tool`,
+`ChalkMode`, `StickState`) é reexportada pelo `scene.ts`; as salas não mudaram.
+
+O que mora onde (`src/scene/engine/`):
+- `api.ts`: os tipos públicos (opções do React e o que o `createScene` devolve). `constants.ts`: as chaves da URL (`?lab`, `?vitrine`, `?bench`,
+  `?quarto`), a lista das salas em ordem (`BUILDERS`) e as faces do dado. `kinds.ts`: tipos internos compartilhados (luz, caixa, fases).
+- `post.ts`: o pós-processo (paleta por capítulo em tabela 3D, contorno, pontilhado, o shader que junta sala, HUD e transições).
+- `opening.ts`: a abertura (o dado caído que acorda, a queda do Escrivão pelo poço, as câmeras de cena).
+- `roomctx.ts`: o `Ctx` que cada sala recebe (`makeCtx`) e o RESOLVIDO (§79).
+- `world.ts`: montar o mundo pela planta (salas, corredores, as gotas que se veem), o mapa do caderno (`realWorld`), `roomAt` e as salas ativas,
+  desenhadas ou escondidas (`applyActive`, `setCulled`).
+- `lights.ts`: o motor de luz (§64), as sombras e o som do fogo. `reading.ts`: olhar inscrições e as anotações junto dos símbolos (§101).
+- `passage.ts`: a passagem entre capítulos (§122). `quiz.ts`: as perguntas do dado (§42).
+- `input.ts`: teclado, toque, mouse e a captura do mouse. `movement.ts`: a colisão e o andar do jogador (rampas, degraus, gravidade).
+- `title.ts`: a tela inicial (§3.1 da INTERFACE). `boot.ts`: `begin`, as telas de carregamento, o aquecimento da placa e a VRAM do celular.
+- `debug.ts`: o `window.__mdd` dos verificadores (só em desenvolvimento; o `scene.ts` só o chama com `import.meta.env.DEV`, fora do build).
+
+Ficou no `scene.ts` (~3.270 linhas): o renderizador e as cenas, o dado (HUD, rosto, física, arremesso), o giz, o caderno, o altar, a queima, a
+cena de acordar, tamanho e qualidade (resolução dinâmica), o salvamento, a interação, a fala do dado, o som do lugar, o laço (`frame`) e a API.
+Para tirar mais um trecho: o mesmo molde (fábrica + `cx`); o `tsc` acusa o que faltar no contexto.
+
+## 146. A divisão do scene.ts, segunda parte (arrumação do código, sem mudar nada no jogo)
+Continuação do §145, no mesmo molde (fábrica `createX(cx)`, chamada no ponto do `createScene` onde o trecho estava; o estado que mais de um
+módulo lê ou muda continua sendo variável do `createScene` e chega pelo `cx`, com getter e setter). O `scene.ts` caiu de ~3.270 para ~1.510
+linhas. O que saiu (`src/scene/engine/`):
+- `frame.ts`: o laço inteiro: o quadro (`frame`), o `loop` que o chama, o guarda das cenas (§144), o erro guardado (`mdd-erro`) e a sala vizinha
+  só quando se vê (§106). Ficam no `createScene` o `raf`, o relógio (`last`, `t`), o balanço dos passos e o que a API mexe (`benchCam`, `cullOn`).
+- `ambience.ts`: o que o quadro chama do lugar: o som do lugar (§60), a cor do capítulo (LUT e grau), os pontos quentes, o pó do teto e o sino
+  do resolvido.
+- `diehud.ts`: o dado como malha e HUD: o dado da mão e o do mundo, a sombra, o corpo invisível do jogador, o fantasma do posicionar, o giro,
+  o dado vivo (olhar, falas, desenho do glifo), as faces e o rosto de cada número. A face, o giro e as falas (`face`, `spin`, `talkUntil`...)
+  continuam no `createScene`.
+- `die.ts`: duas fábricas: `createDie` (a física do dado arremessado, a mão no mundo, o recolher, o olhar dirigido) e `createDieThrow`
+  (arremessar, a mira e o posicionar, a ação, escolher a face), cada uma no lugar dela na montagem.
+- `quality.ts`: o tamanho da imagem (`resize`), as configurações (`applyConfig`) e a resolução dinâmica do celular (`dynTick`, §144).
+- `save.ts`: o resumo do salvo, quando salvar e a foto da miniatura no momento parado (§104).
+
+Ficou no `scene.ts`: o contexto `cx`, o renderizador e as cenas, a luz da sala e o escuro, o estado do dado e do jogador, o giz e a
+pedra-sabão, o caderno, o altar, a queima, a cena de acordar e o pular, a interação e a mira de Fogo, a fala do dado e a API.
+
+Riscos e cuidados (conferidos): (1) as variáveis `let` que o resto do motor também usa ficaram no `createScene`, declaradas logo antes da
+chamada da fábrica (antes ficavam no meio do trecho; os valores iniciais são constantes, então a ordem não muda nada); (2) nenhuma função era
+`function` içada: todas eram `const`, e nada as chama antes da fábrica rodar (o `tsc` acusaria); (3) caminho quente: cada fábrica nova lê UMA vez, ao ser montada, as
+constantes do `createScene` declaradas antes dela (`const { camera, rooms, pos, ... } = cx`: objetos e funções que nunca trocam de valor);
+pelo getter do `cx` só passa o estado que muda (`let`: `t`, `mode`, `dieState`...). Sem objeto nem função nova por quadro. Medido contra o
+commit anterior (trabalho do quadro sem o desenho e o teste de desempenho), a diferença ficou dentro do ruído da medição. Os verificadores que leem o texto do motor (`verify_c2_gangorras`, `verify_c2_placa`) leem
+`scene.ts` e `engine/` e tiram o `cx.` antes de procurar.
+
+## 147. A troca de face sem número nem nome: o glifo do próprio dado acende (pedido do Pedro, 01/12)
+**Decisão (Pedro, 01/12):** as faces do dado **não mostram mais número nem nome na tela**. Trocar de face não abre mais a legenda
+`3 · Fogo / Queima.` (nem `n · ? / Selada.`): no lugar dela, um efeito curto que sai do próprio dado, na língua do jogo. Os números continuam
+só por dentro (código, teclas 1 a 6) e nos **pontinhos pintados no dado 3D** (os puzzles e os furos de luz do mapa dependem deles).
+- **O glifo que já está pintado no dado acende** (Pedro, 01/12, depois de ver o 1º vídeo: nada de glifo solto subindo por cima do dado). O
+  glifo de cada face (`story/faceglyph.ts`; 3 = ACENDER, 2 = IGUAL, 1 = DE NOVO (decidido pelo Pedro em 02/12; antes era ECO); 4 a 6 ainda sem palavra) mora na face de CIMA do dado da mão,
+  a escolhida. Na troca o dado já tomba para trazer a face nova para cima; junto, **o giro vai para o quarto de volta em que a face de cima
+  fica de pé para quem olha** (giro 0, o mesmo do desenho do dado, §26) e fica ali um tempo, e durante o efeito o dado **se inclina um pouco
+  para a frente** (até 0,5 rad, e volta), para essa face ficar de frente. Os pontinhos, o rosto e os puzzles não mudam.
+- **A base (toda face):** o dado brilha rápido na cor da face, só com as luzes que o dado da mão já tem (a de baixo puxa para a cor dela e a
+  de trás, a da tela inicial, apagada no jogo, acende um contorno; tudo volta ao normal no fim), e o glifo da face de cima brilha mais forte.
+- **Fogo:** o fogo **corre pelo sulco do glifo, traço por traço, na ordem da escrita** (as cores da luz dos glifos da parede, §56), com a parte
+  ainda apagada em brasa escura, a frente do fogo mais clara e duas ou três fagulhas atrás dela.
+- **Peso:** o glifo pisca em **ouro pesado e fosco com um baque** (a intensidade sobe devagar e estoura no baque, ~0,12 s), e o **dado afunda um
+  pouco na mão** logo depois e volta devagar.
+- **Eco** (face 1, selada por enquanto, mas pronta): o glifo **brilha duas vezes, a segunda mais fraca**, como um eco.
+- **As outras / palavra ainda não vista:** só um brilho curto da marca apagada (o losango), seguindo a regra do §27. **Face selada:** nada acende,
+  só o som de selada. **Dado fora da mão:** só o som.
+- **Regras:** 0,9 s; não segura a entrada (uma troca nova recomeça do zero, devolvendo antes o brilho da face anterior); "Reduzir o movimento"
+  tira o afundar e diminui a inclinação; "Reduzir tremores e clarões" deixa os brilhos mais fracos. Desempenho: nenhuma luz nova e nenhum
+  desenho no quadro. As variantes do brilho da face (os 12 quadros do fogo correndo e o ouro fosco do Peso, 64 × 64) são feitas uma vez por
+  glifo (`textures.ts`, `dieFlashTextures`) e só se troca o `emissiveMap` da face (o mesmo programa de desenho); o resto é a
+  `emissiveIntensity`. Código: `src/scene/engine/faceflash.ts` (o relógio e as curvas), `diehud.ts` (`flashFace`, a troca do brilho no fim
+  do `updateRostos`, as luzes), `die.ts` (`selectFace`), `frame.ts` (o afundar e a inclinação). `__mdd.faceFx(t)` congela o efeito no instante
+  t (`null` solta), para testes e gravações.
+- *(Histórico: a 1ª versão, mostrada ao Pedro no mesmo dia, punha um glifo 2D por cima do dado, nascendo do topo com raios de pixel e subindo;
+  ele preferiu que acendesse o glifo do próprio dado.)*
+- **O caderno, página das faces** (`book/pages.ts`): as seis faces começam numa **interrogação** (sem pontinhos nem nome). Quando a face ganha
+  glifo (a mesma regra), a interrogação vira o **glifo a tinta**, num cartãozinho colado como os do dicionário, e ao lado vai **o que o jogador
+  anotou para essa palavra no dicionário** (a última linha da anotação: as respostas às perguntas do dado entram embaixo; até duas linhas); sem
+  anotação, uma linha pontilhada a lápis esperando. Tocar numa face com glifo abre a palavra no dicionário, no lugar de anotar.
+- **O pensamento do passeio do caderno na página das faces** (narrador, 02/12; `book/book3d.ts`): era «As faces do dado. Só uma tem nome, por
+  enquanto.», do tempo em que a página mostrava nomes. Agora: «As faces do dado. Só uma tem símbolo, por enquanto. Ao lado, o que eu acho que é.» /
+  «The die's faces. Only one has a symbol, for now. Beside it, what I think it is.» / «Las caras del dado. Solo una tiene símbolo, por ahora. Al
+  lado, lo que creo que es.» Constata o que a página mostra (uma face com glifo, as outras na interrogação) e diz, na voz dele, o que vai ao lado
+  (a anotação dele, a mesma pergunta «o que eu acho» do dicionário), sem nomear face nem efeito. Na mesma passada, o nome e a descrição guardados
+  da face 1 em `src/faces.ts` (escondidos na tela desde este §) deixaram de ser «Ricochete / Quica nas paredes...» e passaram a «Eco · Repete.» /
+  «Echo · Repeats.» / «Eco · Repite.», no estilo de «Queima.» e «Pesa.».
+- Quando o jogador ganha o Peso (Tribunal), o dado conversa e pede para abrir o caderno na página das faces, onde a interrogação vira o IGUAL:
+  **§149** (textos do narrador, feito em 03/12).
+- **Som (sonoplasta, 01/12):** cada face ganhou a sua assinatura curta, por cima do toque de sempre do dado girando na mão (§86, `put2` e
+  `bounce1`, que continuam), toda de gravação real e sincronizada com o brilho: **Fogo** (`face_fire.mp3`, 0,73 s) é o sopro da chama pegando
+  (bastão de fogo, LEGIT Audio) com três estalos de lareira (AntumDeluge) em 0,10, 0,22 e 0,34 s, os instantes do fogo correndo pelo sulco;
+  **Peso** (`face_weight.mp3`, 0,55 s) é o baque surdo do pedregulho caindo (só o grave) com o corpo fosco de um metal grave batido
+  (rubberduck), tocado 0,10 s depois da troca para cair no baque do brilho (0,12 s) e no afundar do dado; **Eco** (`face_echo.mp3`, 0,34 s) é um
+  toque seco e macio (rubberduck) que se repete 0,40 s depois, a 40% da força, abafado (1,5 kHz) e com mais sala, junto do 2º brilho. As outras
+  faces e a palavra ainda não vista: só o dado girando; a selada continua com o som de selada. Volumes baixos (0,36 / 0,42 / 0,30 e 0,12, no
+  canal dos efeitos), com ±5% de altura e até −15% de força sorteados a cada troca para não soar mecânico; **uma troca nova corta em 40 ms o que
+  a anterior ainda tocava** (inclusive o eco que ainda não começou), para trocas rápidas não empilharem. Código: `audio.ts` (`faceMark`,
+  `faceCut`), chamado por `diehud.ts` (`flashFace`) só quando o efeito acende de fato; arquivos feitos por `tools/build_audio.py` (16 KB
+  os três). Demonstração: `docs/videos/troca_de_face_som.mp3` e `.mp4`.
+
+## 148. Os relatórios de erro automáticos (pedido do Pedro, 02/12)
+**Decisão (Pedro):** quando o jogo publicado dá problema na mão de alguém, um relatório pequeno chega sozinho ao Supabase dele, para ele ver
+na tela de administrador e colar na conversa com o Claude. Segue o molde dos jogadores (§108): a chave pública só deixa chamar uma função; ler
+e apagar, só o login do Pedro.
+- **O que é detectado** (`src/story/relatorios.ts`):
+  - **erro:** `window` `error` e `unhandledrejection`, e os erros que o próprio jogo já pegava: o erro do laço (`loopError` em `engine/frame.ts`,
+    o mesmo que grava `mdd-erro`, §144);
+  - **congelou:** um quadro (o intervalo entre dois `requestAnimationFrame`) de mais de 1 s com a página à vista; e a cena presa que o guarda
+    das cenas encerrou (gema, dado queimando, giro de câmera; §144). Não conta: a aba escondida, a página congelada pelo navegador, a janela
+    sem foco, o aparelho que dormiu (mais de 1 min), a tela inicial e o carregamento; depois de voltar (`visibilitychange`, `pageshow`,
+    `resume`, `focus`) os 5 primeiros quadros, e depois de começar a jogar os 60 primeiros, ficam de fora;
+  - **lento:** a mediana dos quadros de 10 s acima de 50 ms (no mínimo 20 quadros), uma vez por sala por abertura do jogo;
+  - **contexto:** a placa de vídeo derrubou o contexto do jogo ou do caderno (o `onContextLost` do `scene.ts`, que também grava `mdd-erro`);
+    o relatório sai antes de o jogo recarregar.
+  A conta por quadro (`reports.frameTick`, chamada no `loop` do `frame.ts`) só guarda o intervalo num anel (`Float32Array` de 2048) e faz
+  comparações: nada alocado por quadro (os dois tempos em ms ficam num `Float64Array`, porque um número quebrado numa variável do módulo vira um
+  objeto novo a cada escrita); ~20 ns por quadro; a mediana sai a cada 10 s (ordenar a janela, ~3 KB).
+- **O que vai** (um JSON de ~1 KB, nunca mais que ~3 KB): `tipo` (erro, congelou, lento, contexto), `mensagem` (até 300) e `pilha` (até 1,5 mil
+  caracteres, sem o endereço do site), `versao` (o nome do cache do `public/sw.js`, posto no build pelo `vite.config.ts` como `__VERSAO__`;
+  em desenvolvimento, `dev`), `sala` (o nome-chave) e `capitulo`, `estado` (tela inicial, carregando ou jogo, e pausa, caderno, gema, passagem,
+  pergunta do dado, altar, dado queimando, giro de câmera, sem o dado; o `scene.ts` registra com `reports.attach` e só é lido na hora do
+  relatório), `quadros` (mediana, p95 e o maior dos últimos 10 s, quantos; no congelou, `parado` = o quadro longo), `perfil` (qualidade/sombras/
+  pixel, a resolução dinâmica e o limite de quadros, celular ou PC, o tamanho da janela, o `devicePixelRatio`, o idioma), `navegador` (só a
+  família e a versão: «Android 14 · Chrome 131»), `aparelho` (o número aleatório de `players.ts`), `quando` e um `rid` (o número do relatório).
+- **O que NÃO vai:** nome, e-mail, endereço IP guardado (a tabela não tem), o user-agent inteiro, o save, e nada do que o jogador escreveu (as
+  anotações do caderno e do dicionário).
+- **Só no jogo publicado:** o mesmo guarda das estatísticas (`statsOn`: github.io, fora de desenvolvimento e de teste automático; `?stats=0`
+  desliga junto), e nunca em `?lab`, `?bench`, `?admin` ou `?vitrine`. **A opção** Configurações → Idioma → «Enviar relatórios de erro» /
+  «Send error reports» / «Enviar informes de error» (`errReports`, ligada por padrão, guardada com as outras configurações), com uma nota
+  curta nos três idiomas dizendo o que vai.
+- **Os freios:** no aparelho, o mesmo tipo + mensagem só uma vez por abertura (congelou e lento: por sala), no máximo 5 por dia
+  (`mdd-relatorios-dia`); cada relatório entra numa fila (`mdd-relatorios-fila`, até 8) e só sai dela quando o servidor responde: sem rede, ou
+  se a página sumir no meio (a placa caiu e o jogo recarregou), vai na próxima abertura (4 s depois) ou quando a rede volta; o servidor ignora o
+  repetido pelo `rid`. O pedido é `fetch` com `keepalive`, sem esperar resposta, e todo erro é engolido. No servidor: 20 por aparelho por dia e
+  3000 por dia no total.
+- **O Supabase:** `tools/supabase/relatorios.sql`, para o Pedro colar UMA vez no SQL Editor (as instruções estão no começo do arquivo; ele troca
+  `SEU_EMAIL_AQUI` pelo e-mail do login dele só lá, nunca no repositório). A tabela `relatorios` com RLS, sem acesso direto para a chave pública;
+  a função `relatar(p jsonb)` (security definer, a única que o jogo chama) confere tipos e tamanhos, segura o excesso e grava; ler, só o e-mail
+  do administrador (a mesma regra do `jogadores.sql`); `limpar_relatorios(dias)` apaga os mais velhos (0 = todos), só para ele. Pode rodar de
+  novo sem estragar nada (`if not exists`, `create or replace`).
+- **A tela de administrador** (`?admin=1`, aba **Relatórios**; `?admin=1&aba=relatorios` abre direto; `src/ui/AdminRelatorios.tsx`): a lista
+  do mais novo para o mais antigo (quando, tipo, mensagem, quantas vezes ela se repete, sala, o que acontecia, o aparelho abreviado, o
+  navegador, a versão), os filtros por tipo, os testes escondidos (com «mostrar testes»), o detalhe ao tocar numa linha (perfil, quadros,
+  pilha), **«Copiar para o Claude»** (um resumo em texto por grupo de tipo + mensagem, com o caso mais novo em detalhe e a pilha; dos marcados,
+  ou de todos os da lista; sem o número do aparelho) e «Apagar os de mais de 30 dias» / «Apagar todos».
+- **Testes:** `tools/verify_relatorios.mjs` (pede servidor; entra no `npm run verificar -- --tudo`), com todo pedido ao Supabase e ao
+  GoatCounter interceptado: o caminho publicado forçado com `mdd-stats-force` (como os testes de players/stats; os relatórios forçados vão com
+  `teste: true`), os campos, o repetido, a promessa, o limite de 5, a fila sem rede e na abertura seguinte, o congelou (e nada com a aba
+  escondida e de volta ou a página congelada e retomada), o lento, a opção desligada, o desenvolvimento sem forçar, e a aba Relatórios com dados
+  de mentira (filtro, repetidos, o texto copiado, apagar). Como o Chromium daqui desenha na CPU (quadros de 100 ms e picos de segundos de verdade),
+  o teste troca os desenhos WebGL por nada: mede o detector, não o desenho. Desempenho: `verify_desempenho` nas salas 1 a 4 igual ao de antes
+  (dentro do ruído).
+
+## 149. O Peso chega e o dado pede o caderno: a página das faces (pedido do Pedro, 03/12; textos do narrador; feito em 03/12)
+**Decisão (Pedro):** no fim do capítulo 1, logo depois de o dado voltar do altar do Tribunal com o Peso (§77), ele conversa um pouco e, **como no
+começo do jogo** (o Vestíbulo, `vestibulo.ts`: «VOCÊ ABRIR LIVRO» e o caderno pulsando), pede para abrir o caderno, que abre **na página das
+faces**, onde a interrogação da face 2 virou o IGUAL (§147). Só texto e ordem das falas; nenhum puzzle muda.
+- **O IGUAL já foi visto, sempre.** A face só mostra o glifo com a face liberada E a palavra vista (`story/faceglyph.ts`). As duas coisas
+  acontecem no mesmo instante, no brilho da cena (`scene.ts`, `once('glow')`: `progress.set('peso')`; `tribunal.ts`, fase `glow`:
+  `ctx.seen('igual')`), 5 s antes de o dado voltar à mão. Além disso, o IGUAL é ensinado e exigido desde a sala 9 (A Balança; `verify_vocabulario`
+  o põe em «exige» da Balança, da Lei Pequena, do Claustro, da Memória e do Tribunal) e está na lei da porta do Tribunal. O losango apagado
+  não aparece nesta cena (só num jogo de teste que pule o altar sem passar pelo `seen`).
+- **As falas do dado (glifos; todas do capítulo 1 e já vistas):**
+  1. «IGUAL» (`igual`, alegre): a que já existe.
+  2. «VOCÊ ABRIR LIVRO» (`voce abrir livro`, com o desenho `abrir`): **a mesma frase, com o mesmo desenho, do Vestíbulo**. O jogador a reconhece
+     pela forma; é o eco do começo. Nada de palavra nova.
+  3. «PLACA» (`placa`), olhando para a placa: a que já existe, **mudada de lugar**: vem depois do caderno (abaixo).
+  Força de pista sobre o Escrivão: zero (nada entra na tabela de `HISTORIA.md` E2).
+- **O pensamento, com o caderno aberto na página das faces** (não segura o jogo; o canal dos pensamentos do passeio, `thinkInBook`):
+  «Agora são duas.» · «O símbolo que acendeu na parede.» / «Now there are two.» · «The symbol that lit up on the wall.» / «Ahora son dos.» · «El
+  símbolo que se encendió en la pared.» A 1ª responde ao passeio do caderno («Só uma tem símbolo, por enquanto.», §147); a 2ª liga o glifo ao
+  IGUAL da lei que ele viu acender. Não diz o que a face faz nem nomeia o Peso.
+- **Os passos, para quem implementar:**
+  1. Fase `done` do altar (`tribunal.ts`): o dado volta na face 2 (o brilho do §147) e diz «IGUAL» (alegre) · «VOCÊ ABRIR LIVRO» (`pic:
+     'abrir'`) num só `dieTalk`, com o mesmo `delay: 0.4`. Sem `freeze` e sem `pin`: a cena do altar acabou de soltar o jogador.
+  2. Quando o balão termina, **o aviso da folha nova (§78), não o `ui.setBookCall`**: o `bookCall` é o da 1ª abertura (abre o passeio guiado,
+     escurece a tela e trava o olhar). O jeito: um campo novo no diário (por exemplo `newFace: 2`, guardado no save como o `newPage`) que faz o
+     botão do caderno pulsar em dourado (no PC, com a tecla J embaixo), igual ao da folha nova.
+  3. Ao abrir o caderno com o `newFace` marcado, ele abre **direto em `layout().facesAt`** (como o ramo do `newPage` em `book3d.ts`), apaga o
+     campo e, ~0,6 s depois de a página assentar, mostra o pensamento. **Esse ramo vem antes do da CÓPIA** (§101): o caderno aberto logo depois
+     de uma fala do dado abriria na cópia da fala. Se houver `newPage` e `newFace` juntos, a folha dela vence e o `newFace` continua pulsando.
+     (Opcional, do cenógrafo: na 1ª vez, o cartãozinho do IGUAL entra a tinta, por cima da interrogação.)
+  4. Ao fechar o caderno: «PLACA» e `dieLook(PLATE_AT, 4)`, e o `nudge` de antes (olha de novo a cada 25 s).
+  5. **Se o jogador não abrir:** o botão continua pulsando até ele abrir (passa de sala, de capítulo e de save), **sem repetir a fala** (no
+     Vestíbulo o dado repete a cada 8 s porque ali o passeio é obrigatório; aqui não). Para a porta nunca depender do caderno, se ele não abrir
+     em ~10 s o dado diz «PLACA» mesmo assim (uma vez só); se ele abrir o caderno depois, fechar não diz «PLACA» de novo.
+  6. Jogo carregado com o Peso já ganho (`skip()`, `toDone()`): nada disso (sem `newFace`).
+- **Para depois:** o mesmo campo (`newFace: n`) serve aos altares dos outros capítulos (o Eco no fim do capítulo 2); os pensamentos de cada um
+  ficam com o narrador na hora (o 1º seria «Agora são três.»).
+- **Como ficou (03/12):** `story/diary.ts` (`newFace`, `setNewFace(n)`, `readFace()`; vai no save com o resto do diário); `App.tsx` (o botão do
+  caderno aparece e pulsa com `newFace` como com `newPage`, com a tecla embaixo no PC); `book/book3d.ts` (o ramo da face nova, depois do da folha
+  dela e antes do da cópia; os pensamentos por face em `FACE_THOUGHT`, só o 2 por enquanto: o Eco ganha a linha dele lá); `rooms/tribunal.ts`
+  (fase `done`: «IGUAL» · «VOCÊ ABRIR LIVRO»; quando o balão some, `setNewFace(2)`; o estado `call` (talk, wait, open, idle) diz a PLACA ao guardar
+  o caderno ou depois de 10 s sem abrir, uma vez só); `__mdd.newFace()` para os testes. Conferido no navegador (Playwright): as falas, o pulso
+  sem o escurecer do `bookCall`, a abertura nas faces com o IGUAL e o pensamento, a PLACA e o olhar ao guardar, o caminho sem abrir (PLACA aos
+  ~10 s, nada repetido, o pulso depois de recarregar e em outra sala), o Peso já ganho (`skip`) sem nada, e a folha dela vencendo a face nova.
+  Vídeo: `docs/videos/tribunal_peso_caderno.mp4` (a cena do altar acelerada); a página: `docs/videos/tribunal_peso_caderno_faces.png`.
+- **A face entra a tinta (o opcional do passo 3, aprovado pelo Pedro; feito pelo `cenografo` em 05/12):** na abertura pela face nova, o cartão
+  dela começa como a interrogação de antes e, com o caderno assentado e um respiro (0,35 s), entra a tinta em 1,2 s: a interrogação e a borda
+  tracejada somem enquanto o cartão colado assenta (0,35 s), e o glifo se escreve **traço por traço, na ordem da escrita** (a mesma do fogo que
+  corre na frase acesa, §56), com o trecho recém-escrito **preto-azulado** (a tinta ferrogálica sai assim da pena e seca parda) e uma gota de 2 × 2
+  na ponta; nos últimos 0,1 s o molhado seca no tom da tinta de sempre. O pensamento («Agora são duas.») vem 0,35 s depois. Só uma vez por face:
+  o `newFace` já é lido ao abrir, então a próxima abertura mostra o cartão pronto; **virar a folha ou guardar o caderno no meio completa calado**
+  (o cartão sai pronto). Genérico: qualquer face com glifo (o Eco do cap. 2 usa o mesmo, palavra composta inclusive).
+  Desempenho: por quadro, só o cartão (29 × 29 px) é refeito no canvas da página, sem alocar nada: o papel embaixo dele é guardado uma vez
+  (a página sai sem o cartão, `view.inkCard`) e reposto antes de cada quadro, a interrogação é um canvas feito uma vez, e o glifo é um plano de
+  traços medido uma vez (`font.ts`: `glyphStrokes`/`wordStrokes` + `drawStrokes`, que desenha um trecho [f0, f1]; o `drawGlyphPart` do fogo
+  passou a usar os mesmos, e o trecho parcial cai agora exatamente nos pixels do traço inteiro). Código: `pages.ts` (`faceCardRect`,
+  `drawInkCard`, `drawQCard`), `book3d.ts` (o `ink`, o `inkFrame`, o `dropInk` no `startFlip` e ao guardar). Testes: `__mdd.setNewFace(n)` e
+  `__mdd.bookInk()`. Vídeo: `docs/videos/igual_tinta.mp4`; o quadro do meio: `docs/videos/igual_tinta_meio.png`.
+
+
+## 150. O caderno mais velho e mais objeto: acabamento sem mudar a estrutura (pedido do Pedro, 03/12; feito pelo `cenografo`)
+O mesmo caderno (as mesmas partes, folhas, tamanhos, toques, abertura e virada); só o acabamento, para ele parecer o caderno DELA, achado
+no Vestíbulo e usado muito (§34), e ler como um objeto de couro e papel:
+- **A capa** (`bookart.ts`): couro vinho mais escuro e mais pardo onde envelheceu (pátina), grão com relevo (o pixel em cima de cada poro pega
+  luz), beiradas e quinas ESFOLADAS (o couro fica pardo e fosco onde as mãos pegam), uns vincos tortos, a luz assada de cima à esquerda e a
+  quina do papelão com luz em cima e sombra embaixo. O OURO GASTO À MÃO: a folha de ouro varia de tom e saiu nas beiradas e em manchas (onde
+  saiu, fica só o sulco da gravação); o título (LEMBRAR) e o emblema, no meio, quase inteiros. Um pedaço da beirada de baixo CHAMUSCADO (o
+  caderno ficou perto demais de um braseiro: a Casa é do Fogo). As cantoneiras de latão oxidadas, com uma batida e um fio de azinhavre.
+  A lombada: as nervuras esfoladas e o ouro junto delas quase sumido; o pé e a cabeça puxados até o pardo. O emblema e o fundo do caderno
+  (o dado aberto com os 21 furos, §69) não mudaram de desenho; o ouro da face completa no fundo continua inteiro (é sinal, não enfeite).
+- **O miolo visto de lado**: as folhas uma sobre a outra (umas saem um tico, umas frestas), amareladas e mais sujas perto das capas. Antes a
+  textura corria de lado nas beiradas do corte e do lombo; agora o UV delas gira e as linhas valem nas quatro beiradas (vê-se ao abrir e ao fechar).
+- **O papel** (`pages.ts`): as fibras viraram fios curtos e tortos (antes, uma grade diagonal: cara de gerado); as manchas grandes mais
+  calmas; a beirada oxida AMARELANDO (não só escurecendo); a mancha de água no canto de baixo de fora, com a marca da maré (a mesma mancha
+  atravessa as folhas, como num caderno que molhou); o mofo em manchinhas redondas e moles (nunca ponto quadrado: não pode parecer glifo).
+- **As pautas**: as folhas onde se escreve corrido (o relato e as folhas dela, os textos, as anotações) ganham a mesma pauta azul-acinzentada
+  desbotada, fraca (o texto continua a coisa mais escura da folha); o índice, os símbolos e as faces ficam lisos.
+- **Os títulos**: o fio embaixo de cada título termina num rabicho de pena em onda (aberto: argola ou ponto na ponta seria coisa de glifo); o
+  índice ganhou o mesmo fio e um losango no fio de baixo.
+- **A guarda** (o avesso da capa): o mesmo padrão de losangos, agora IMPRESSO e apagado (a tinta pegou desigual e gastou em manchas), com a
+  beirada do papel escurecida pela cola. (Um papel marmorizado foi tentado e saiu: os veios liam como curvas de nível, e o caderno tem mapa.)
+- **Desempenho** (§144): nenhuma textura cresceu, nenhuma luz, nenhum desenho por quadro, nenhum material
+  novo para montar no jogo (o livro é montado no carregamento). Medido com CPU 4x mais lenta (mediana de 7, só a arte): a capa custa 49 ms em
+  vez de 26 (uma vez, no carregamento), o papel novo 58 ms em vez de 49 (uma vez por folha); mas o que se repete ficou mais barato: redesenhar
+  a folha do índice 3 ms em vez de 13 (a guarda era refeita pixel a pixel a cada redesenho; agora é desenhada uma vez), o fim do caderno 1 ms em
+  vez de 19, e a placa das gemas, na cena da gema, 6 ms em vez de 15 por quadro (o couro dela também é feito uma vez). E os papéis de todas as
+  folhas são feitos de antemão, um por vez, quando o navegador está à toa (`warmPaper`), para a 1ª virada até uma folha não pagar o papel
+  dela no meio da animação (na virada de 4 folhas, celular emulado, CPU 4x: pior quadro 89 ms em vez de 189).
+- **Os três acertos do Pedro (03/12, depois de ver):** (1) a MIRA some enquanto o caderno está fora (`App.tsx`, com `bookOut`) e volta quando
+  ele é guardado, no PC e no celular: ela ficava no meio do livro aberto, na dobra. (2) As FITAS marcadoras saíram de vez (malha, material e
+  textura): eram enfeite sem uso. (3) A DOBRA: entre as duas páginas aparecia uma fresta de couro vermelho, com uma faixa listrada
+  vermelho-ouro em cima e embaixo. Agora uma calha de papel em V cobre só a folga entre os papéis (as páginas e os toques não mudam) e afunda
+  na dobra escurecendo, uma sombra suave por cor de vértice, sem textura; na contracapa ela continua a guarda vinho, e no fim do caderno (a
+  parte dura com as gemas) não aparece. O cabeceado virou um cordão fino de linha torcida no vinho escuro do couro, afundado na dobra.
+
+## 151. Os panos com peso: balançam, não atravessam a parede e queimam no pano deformado (pedido do Pedro, 03/12; feito pelo `cenografo`)
+Pedido: «os panos precisam de alguma física; não precisa ser perfeito como o manto do Escrivão, mas têm de se mexer, não parecer colados na
+parede, e funcionar pendurados numa viga, sem parede, balançando soltos». Antes, cada pano (os de BOATO que o Fogo queima, os estandartes, os
+livros cobertos da Biblioteca, o trapo da entrada do Pano) era uma placa rígida colada a 6 cm da pedra.
+- **O pano** (`src/scene/hangcloth.ts`, `HangCloth`): uma grade de 6×8 pontos (Verlet), a fileira de cima presa na vara. Gravidade; vizinhos
+  de lado, diagonais e de dois em dois seguram a forma (quase não dobra), as colunas não esticam mais de 3%, e uma mola fraca o puxa para a
+  forma de repouso: os símbolos tecidos são pista de puzzle e continuam legíveis (o balanço é de 3 a 10 cm na barra dos panos de parede).
+  A luz das dobras é metade da normal de repouso: com a paleta fixa, cada quadradinho da grade virava uma faixa diagonal por cima do bordado.
+- **O ar de cada sala:** dentro de casa, uma corrente fraca que sai da parede e anda um pouco de lado, em rajadas, com momentos de calma em que o
+  pano assenta (`wind`: 0,2 por padrão; 0,15 na ala do papel da Biblioteca; 0,3 nos Banhos, que têm furos no teto; 0,45 num pátio aberto). O
+  trapo da entrada do Pano tremula mais (o braseiro aceso embaixo, `heat`); o que está queimando também. No **Claustro do Vento** os
+  estandartes recebem o MESMO vento das folhas secas (`sim.setWind`), e viram com ele: o pano só repete o que o cata-vento e as folhas já dizem.
+- **Quem passa empurra o ar:** o jogador que anda perto (a velocidade dele, caindo com a distância) e o corpo dele (um cilindro de 34 cm) mexem o
+  pano; o dado que voa perto o empurra (uma esfera do tamanho dele).
+- **Parede atrás** (padrão): um plano o segura a 2,5 cm da pedra (não atravessa, não fica colado). **Solto** (`free`): sem parede, balança para
+  os dois lados até `free` metros do prumo: os estandartes dos Que Dizem o Mesmo (entre colunas, 0,6 m) e os do Claustro (dentro da gaiola, 15 cm,
+  longe das barras). Uma viga de teste com um pano solto só na sala de teste (`?lab=1`, `rooms/lab.ts`); nenhuma sala do jogo ganhou pano novo.
+- **A queima** segue o pano deformado: o material (o mesmo programa para todos os panos, `pano-queima`: nada se monta no meio do jogo) apaga o
+  que está abaixo da linha do fogo, com a borda irregular, um fio em brasa e a faixa chamuscada acima; as três chamas andam na borda do pano de
+  verdade (`at`). O resto não mudou: a palavra talhada embaixo só aparece com o pano meio queimado (continua escondida por visibilidade, o
+  balanço não a mostra), o teste do dado de Fogo continua no plano de repouso (folga de 0,5 m para a frente e para trás, maior que o balanço),
+  o pano volta inteiro e no prumo quando o jogador sai da sala ou a Casa pendura de novo, e pano e vara continuam `noCollide` (§124).
+- **O custo (§144):** 48 pontos, duas voltas de restrições por passo de 1/60 s (no máximo dois passos por quadro), tudo no lugar, nada alocado
+  por quadro, nenhuma luz nova, a esfera de recorte fixa. O pano só anda se foi DESENHADO no quadro anterior (fora da tela, numa sala escondida
+  ou atrás da névoa, congela), congela a mais de 18 m, e sem vento e parado por ~1 s dorme. Medido no celular emulado (Pixel 7, CPU 4x),
+  olhando para os panos: a simulação custa 0,15 ms por quadro nos Banhos (1 pano), 0,15 no Pano, ~0,4 na Biblioteca (4 a 5 livros à vista)
+  e ~0,4 no Claustro (3 a 4 estandartes), contra um quadro de ~25 ms; `?panofisica=0` (só em desenvolvimento) desliga a simulação para
+  comparar, e `__panos()` mostra cada pano e o custo. No `verify_desempenho` (antes → depois, mediana do trabalho do quadro, nesta máquina
+  carregada: ruído de ±5 ms): Banhos 33,9 → 32,6; Pano 40 → 34,8; Biblioteca 41,6 → 40; Claustro 29,1 → 32,6; nenhum material montado
+  jogando (o Pano tinha 1 antes).
+- Vídeo: `docs/videos/panos_fisica.mp4` (15 s, quadro a quadro: o estandarte dos Banhos, o vento do Claustro virando, o Fogo queimando o pano
+  da porta do Pano, o pano solto na viga da sala de teste); quadros: `docs/videos/panos_fisica_queima.png`, `docs/videos/panos_fisica_viga.png`.
+
+## 152. O HUD quieto nos momentos de roteiro: sem mira, sem fantasma do dado, sem aviso (pedido do Pedro, 03/12)
+**Pedido (Pedro):** nos momentos de ROTEIRO, em que o jogador fica segurado ou o dado fala por roteiro (pegar o dado e o caderno no começo, a
+conversa do dado depois do Peso no altar do Tribunal, §149, a cena da gema, a passagem, as cenas), a tela fica LIMPA: a mira e o FANTASMA do dado
+(a prévia de onde ele seria posicionado, que continuava "rodando ao fundo") somem enquanto o momento dura e voltam depois. É a regra das cenas
+do §47 («travar o olhar e esconder a mira») levada a tudo o que é roteiro, e a mesma do caderno na mão (§150).
+- **Uma condição só: `hudQuiet()`** (`scene.ts`, junto de `lookLocked` e `busy`). Vale quando: não se está jogando (tela inicial,
+  carregamento) ou o jogo acabou; as cenas que travam o olhar (`lookLocked`: a abertura, a cena travada do dado caído, `freeze`/`pin` das salas,
+  o dado no centro da tela, o caderno achado, a gema, o altar, o giro de câmera, a passagem); a conversa que segura o jogador (`block: true`);
+  o caderno fora da bolsa e o passeio guiado; a pergunta do dado, já desde o tremor na mão; as faixas de cinema; a cena de sala que se pula
+  (`ctx.cutscene`); e a FALA DE ROTEIRO SEM TRAVA: `ctx.dieTalk(..., { quiet: true })` deixa o HUD quieto até a fala acabar, sem segurar o
+  jogador. Hoje só a do Peso no Tribunal a usa («IGUAL» · «VOCÊ ABRIR LIVRO»): o §149 decidiu que ali o jogador já está solto (sem `freeze` nem
+  `pin`), então o HUD fica quieto sem mudar o controle, emendado na cena do altar, e volta quando o caderno começa a pulsar.
+- **O que ela esconde:** a mira (`onCine` → `cine` no `App.tsx`), a anotação da palavra sob a mira e a tira de leitura, os botões do dado no
+  celular, o fantasma do dado (`frame.ts`: some no mesmo quadro, sem esperar o cache da mira, que antes só respeitava `busy` e por isso
+  aparecia no dado no centro, na passagem e na fala do Peso), o realce da mira de Fogo e o aviso de ação (o texto «E · ...» e o botão AGIR).
+- **O que ela NÃO esconde:** os balões comuns do dado (murmúrios, os desenhos das palavras, os comentários, a alegria depois do caderno), em que
+  o jogador segue no controle; o dado queimando (a resposta de 0,3 a 1,5 s ao arremesso do próprio jogador: a mira piscaria a cada braseiro); e,
+  na cena travada que ESPERA uma ação (`pin`), o aviso dela («Pegar o dado», «Pegar o caderno»), porque é a ação que a cena pede (a mira some ali
+  desde o §47).
+- **Nada mudou de tempo nem de controle:** só o que se vê. O que a tecla E faz em cada momento é o mesmo de antes (o aviso some, a ação não).
+  A condição é só leitura de estado (sem alocar nada por quadro; o relógio só é lido enquanto há uma fala de roteiro marcada).
+- **Para depois:** a fala do altar dos próximos capítulos (o Eco no fim do capítulo 2) usa o mesmo `quiet: true`.
+- **Conferido no navegador (Playwright, PC 1280×720 e celular deitado com toque):** a mira (o elemento `.crosshair`), o fantasma
+  (`__mdd.hud()`, novo) e o aviso de ação amostrados a cada ~0,13 s durante e depois de cada momento: a abertura inteira até pegar o dado
+  («Trancada.», a cena do poço, o dado caído, a conversa no centro e «Pesa como se me conhecesse.»), pegar o caderno até o passeio guiado, a
+  cena do altar e a fala do Peso, a 1ª gema e a pergunta do dado. Depois: nenhuma amostra com mira, fantasma ou aviso durante (fora a folga de
+  um quadro no começo de cada trecho, o tempo de o React redesenhar), e os dois de volta depois, nos dois aparelhos, sem erro de página. Antes
+  da mudança (o mesmo teste no código anterior): a mira aparecia em «Trancada.» e nas conversas que seguram, mira e fantasma na fala do Peso
+  inteira e no tremor da pergunta. Fotos (fora do git): `docs/videos/hud_tribunal_fala_do_peso_{antes,depois}.png`,
+  `hud_porta_trancada_{antes,depois}.png`, `hud_pergunta_tremor_{antes,depois}.png`.
+
+## 153. O céu do Claustro no infinito: a cúpula que anda com a câmera e a névoa acima das paredes (bug do Pedro, 03/12; feito pelo `cenografo`)
+**Bug (Pedro):** «o céu que existe na sala que tem o teto aberto tá bem abaixo do restante». A única sala sem teto do jogo é O Claustro do Vento
+(`FireSpec.sky`; Os Que Dizem o Mesmo, na reserva, é o mesmo claustro). Os furos redondos, os óculos e as janelas têm teto e o disco de céu no
+fim do tubo: conferidos (Cisterna, Lousa, Banhos), estão certos e não mudaram.
+- **Por que acontecia (duas causas).** (1) A NÉVOA: os véus do `mistBank` (a mesma cor do céu) boiavam com o centro entre 4,9 e 8,3 m e até 7 m
+  de altura, ou seja, desciam até ~1,5 m, para dentro das galerias e NA FRENTE das paredes. Da entrada, olhando o pátio, o que se lia como
+  "céu" era essa névoa, abaixo do topo da parede do fundo (o céu de verdade, ali, nem aparecia). (2) O CÉU: era uma placa plana de nuvens 10 m
+  acima das paredes, de 54 × 60 m. De baixo, as listras entravam em perspectiva como um forro; e, perto das paredes, a placa passava do
+  alcance da câmera (40 m) e era cortada, então o céu virava uma tampa baixa colada no topo delas, com uma fresta escura em cima do muro.
+- **O que mudou.** O céu virou uma CÚPULA (`src/scene/sky.ts`, `openSky`): meia esfera com degradê por cor de vértice (a névoa clara do §99:
+  `#9896aa` no horizonte, a cor da placa antiga logo acima, quase branco no zênite), sem textura, que anda com a câmera (vai para o olho na
+  hora de desenhar: sem paralaxe, lê-se infinitamente longe) e é desenhada na profundidade máxima, depois das malhas opacas: só pinta onde
+  nada foi desenhado. Por isso nunca corta parede, aro ou telhado e não depende do tamanho da sala. O pós-processo a trata como fundo (sem
+  oclusão de ambiente nem contorno no meio do céu). Não é alvo de mira nem de raio (gotas, poeira do teto, oclusão de leitura), não entra
+  na planta e apaga no escuro da Casa como as janelas (`lightEnv`). A névoa subiu: centro entre H + 3,5 e H + 5,5, véus de 3,5 a 6 m; a borda
+  de baixo, com o balanço, fica ≥ 20 cm acima do topo das paredes. Ela continua passando pela abertura (contra o céu), nunca na frente das
+  paredes nem embaixo dos telhados das galerias.
+- **A regra (para toda sala com céu à vista, de qualquer capítulo):** o céu fica no infinito (`openSky`, nunca uma placa a uma altura); o que
+  boia "no céu" fica inteiro acima do topo das paredes; aberturas fechadas (furos, óculos, janelas) seguem com o disco/placa de céu no fim do
+  tubo, que já é plano e sem textura.
+- **Intocado:** os braseiros, os estandartes nas gaiolas, os fogaréus, as tochas da C6 e os frisos, as frases, o vento e as fagulhas, a luz do
+  pátio (`kit.light` em H + 2) e todos os tempos. Nenhuma luz nova; uma textura a menos (a de nuvens, 64 × 64); o mesmo número de desenhos (a
+  cúpula no lugar da placa).
+- **Conferido:** vazamento (a cúpula pintada de vermelho, vista das salas vizinhas pela porta e de dentro do Claustro: só aparece na abertura
+  do pátio); Playwright PC 1280×720 e celular 844×390 com toque, sem erro de página. Fotos (DSF 2):
+  `docs/videos/ceu_{antes,depois}_claustro_{entrada,zenite,fundo,diagonal,galeria,volta}_pc.png` e `..._{entrada,fundo,diagonal}_cel.png`.
+
+## 154. A neblina que desce no Claustro do Vento: ondas de névoa pela abertura, com o vento da sala (pedido do Pedro, 04/12; feito pelo `cenografo`)
+**Pedido (Pedro):** na única sala sem teto, uma névoa que DESCE do céu para dentro da construção pela abertura, visível e mexendo como fumaça;
+lida claramente como névoa e nunca como céu (o bug do §153 era uma névoa cor de céu na frente das paredes, lida como um céu baixo).
+- **Como é:** fiapos de névoa rolam por cima da borda das paredes do lado de onde o vento vem (a parte de baixo do tufo fica escondida atrás do
+  topo da parede e vai aparecendo à medida que ele entra: escorre pela borda), descem devagar, deitam em cima dos telhados das galerias (a
+  metade de baixo some no telhado), escorrem para o pátio (o lugar mais baixo), afinam ao descer no poço e se desfazem antes da altura do olho.
+  Metade da onda cai direto do céu, em cima do pátio. Densa no alto e na abertura; rala abaixo de ~4,5 m; some de vez por volta de 3,5 m.
+- **Em ONDAS:** uma onda (de 60 a 90% dos fiapos) chega em ~4 a 6 s, desce e se desfaz em ~15 a 20 s; quando o último fiapo dela some, o ar
+  fica limpo de 4 a 10 s; vem a próxima (tamanho, força e pausa sorteados).
+- **Com o vento da sala:** cada fiapo segue o MESMO vento das folhas, do cata-vento e dos estandartes (`lvx`, `lvz` de `buildWind`), com um
+  pouco mais de inércia (~1 a 2 s), um redemoinho lento e rajadas: quando o vento vira, a névoa faz a curva. Só lê o vento; não muda nada nele.
+- **Para ler como névoa e não como céu:** cada fiapo é um tufo com ruído que se retorce por dentro (a textura de ruído anda devagar), a barriga
+  fria (`#7c789c`) e a crista clara na luz de cima (`#f2eefc`), e no fundo do poço o topo perde a luz e o tufo fica todo na cor da barriga. A
+  transparência é em PONTILHADO, como a fumaça das tochas: a densidade decide quantos pixels da tela o tufo cobre (o padrão 4 × 4) e cada
+  pixel coberto mistura 72% de névoa. Uma transparência lisa não funcionava: contra o céu claro, na paleta fixa, a mistura só mudava de cor
+  onde passava do meio entre duas cores (manchas de borda dura) e, no meio do caminho, caía no verde-acinzentado da tabela. As duas cores foram
+  escolhidas contra a paleta: misturadas com o céu e com a pedra caem nos cinza-lilases. Sem lado quente: no capítulo 1 o quente é o fogo e a
+  escrita (DIRECAO_DE_ARTE.md §4.1) e lá fora não há sol (§100); uma névoa alaranjada se leria como brasa.
+- **O céu, de passagem (§153):** o degradê da cúpula ficou um pouco mais lilás perto do horizonte (`#a8a4c0` → `#c4c1cf`): os tons entre
+  `#8e8ca8` e `#b8b4cc` caíam no verde-acinzentado e o céu tinha um anel esverdeado atrás da neblina. A regra do §153 continua: o céu no
+  infinito, nenhum véu chapado na frente das paredes.
+- **O puzzle (nada muda):** a neblina não esconde o que se lê ou se acerta. Nunca entra embaixo dos telhados das galerias (onde estão as frases,
+  a porta, o nicho da gema C6 e as tochas de parede); abaixo de ~4 m é quase nada e não passa de ~3,5 m (os braseiros, os fogaréus, a estela a
+  1,95 m e o cata-vento até 3,35 m ficam abaixo dela); some perto do cata-vento e das cinco gaiolas dos estandartes, afina para 35% na faixa dos
+  frisos da C6 (a 3,9 m) e some perto da câmera (de ~1 a ~3 m). Apaga no escuro da Casa. Não é alvo de mira nem de raio (leitura, gotas). O
+  vento, os tempos, as fagulhas e as faixas não mudaram (`verify_vento`, `verify_dizem_mesmo` iguais).
+- **O custo (§144):** um desenho (as instâncias de um quadrado virado para a câmera), um material (montado no carregamento, com o resto), uma
+  textura de ruído de 64 × 64 feita uma vez, nenhuma luz, nada alocado por quadro. 26 fiapos no PC (22 na qualidade média), 14 no celular e na
+  qualidade baixa (18 no celular na alta). Entre as ondas a malha nem é desenhada; só anda com a sala ativa e só manda dados para a placa se
+  foi desenhada no quadro anterior. No celular emulado (Pixel 7 deitado, CPU 4x, máquina carregada; ruído de vários ms), sem → com neblina:
+  `verify_desempenho` da sala 21 (mediana / p95 do trabalho do quadro, duas rodadas cada) 32,1 / 69,9 e 34,8 / 73,2 → 36,5 / 71,0, 36,1 / 65,2
+  e 35,7 / 65,8; chamadas 580 → 581; nenhum material montado jogando. No pior caso (uma onda cheia, olhando para a abertura e em volta):
+  25,1 a 28,3 / 40,9 a 45,9 → 22,5 a 30,4 / 36,9 a 48,9; a lógica das salas 0,9 → 0,9 a 1,25 ms (mediana). Os picos isolados (nas duas versões)
+  são do SwiftShader desenhando na CPU: nenhum programa nem textura novos neles. (O Claustro já passava do orçamento de p95 nesta máquina antes
+  da neblina: 75,4 na medição de antes.) `?neblina=0` (só em desenvolvimento) desliga para comparar; `__neblina` (estado, `wave()`, `clear()`).
+- **Arquivos:** `src/scene/neblina.ts` (`descendingFog`), ligado em `buildWind` (`rooms/chapter1b.ts`); `fx.ts` exporta o relógio, a névoa
+  e o pontilhado comuns; o degradê do céu em `sky.ts`.
+- **Conferido:** Playwright PC 1280×720 e celular 844×390 com toque, sem erro de página; `npm run verificar -- --tudo` («tudo certo»).
+  Vídeo: `docs/videos/neblina_claustro.mp4` (22 s, quadro a quadro a 30 fps: a onda rola pela borda do fundo, desce pela abertura, o vento vira
+  quatro vezes e o cata-vento junto, e a onda se desfaz com o olhar no pátio). Quadros (DSF 2): `docs/videos/neblina_claustro_borda.png`,
+  `neblina_claustro_cima.png`, `neblina_claustro_olho.png` (na altura do olho: a lei da estela, os braseiros, os estandartes e o cata-vento
+  limpos, a névoa em cima) e `neblina_claustro_olho_cel.png`.
+- **Segunda passada (pedido do Pedro, 04/12, com uma imagem de referência: um salão tomado por névoa azulada, as colunas sumindo ao longe, uma
+  camada fina no chão e as chamas brilhando através dela): «a névoa tem de descer mais, entrar de verdade na sala e se espalhar».**
+  - **A névoa do ar da sala** (`Room.haze`, calculada no pós-processo, `post.ts`): para cada pixel, quanto do raio do olho até ele passa DENTRO
+    da caixa do Claustro (x de −9 a 9, z de −18 a 2, de 0 a H + 1) e quanta névoa há nesse trecho, sem amostrar: uma camada fina constante
+    (0,006/m), a que engrossa para o alto até o topo das paredes (0,075/m em y = H, escala de 1,5 m: na altura do olho ~0,003/m) e uma camada
+    rente ao chão (0,07/m no chão, escala de 0,25 m). As três têm integral exata ao longo do raio. A cor vai de `#4a4862` embaixo a `#827e9e`
+    perto da abertura (mais escura que o céu: o alto das paredes some num cinza-lilás, nunca na cor do céu: a regra do §153). Em degraus de
+    pontilhado; o contorno some junto com a névoa. O CÉU não recebe névoa (misturado a ela, caía no verde-acinzentado da paleta): contra o
+    céu, a névoa são os fiapos.
+  - **O que brilha atravessa:** a névoa de um pixel cai até 85% conforme o brilho dele (o canal mais forte acima de 0,5): os braseiros, as
+    chamas e as tochas, o fogo dos frisos, a escrita acesa e a brasa dos soquetes aparecem quase inteiros dentro da névoa, como a chama azul da
+    referência; a pedra some com a distância.
+  - **Só no Claustro:** a caixa corta o raio. De uma sala vizinha, só o trecho visto dentro do Claustro fica enevoado; fora das salas em que o
+    Claustro está ativo, o pós-processo nem entra na conta (`uHazeOn = 0`). A névoa comum da sala (a que escurece o longe) não mudou.
+  - **As ondas:** quando uma onda entra, a névoa do ar engrossa até 45% (sobe em ~4 s) e clareia devagar (~8 s) depois que ela se desfaz
+    (`fog.level()` em `neblina.ts`).
+  - **Os fiapos descem mais:** o centro de um fiapo vai até 2,5 m no pátio (era 3,2); eles afinam menos ao descer; ralos perto do olho no meio
+    aberto do pátio, mas somem antes da altura do olho perto da estela e do cata-vento (raio de 1,5 m, abaixo de 3,6 m), das gaiolas, dos cinco
+    braseiros (0,9 m, abaixo de 2,9 m) e dos três fogaréus (0,7 m, abaixo de 2,9 m), e perto da câmera.
+  - **O que se lê (a conta, na altura do olho):** a 4 m (a lei da estela), a névoa tira ~3% do contraste; a 13 m (as frases das paredes vistas do
+    outro lado do pátio), ~10%, 15% no pico da onda; a 19 m (a frase da porta vista da entrada), ~16%, 22% no pico; os frisos da C6 vistos do
+    pátio, ~8% a 11% (e acesos atravessam quase inteiros). Conferido nos quadros do celular: a lei, as placas das paredes, os braseiros, os
+    estandartes e o cata-vento se leem.
+  - **O custo:** é conta por pixel no passe que já existe (uma leitura de profundidade, a caixa e três exponenciais), sem desenho a mais. No
+    `verify_desempenho` (celular emulado, CPU 4x; mediana / p95 do trabalho do quadro, sem → com névoa e fiapos, `?neblina=0` desliga os dois):
+    Claustro 32,6 / 63,4 e 31,1 / 62,1 → 33,6 / 66,0 e 34,7 / 61,3; as vizinhas (O Fogo que Corre 24,6 / 78,5 e 21,7 / 76,2 → 27,1 / 79,5 e
+    26,0 / 74,1; a Antecâmara Fria 26,7 / 46,5 e 28,3 / 45,5 → 28,0 / 45,0 e 26,1 / 44,7): dentro do ruído desta máquina. Nenhum material
+    montado jogando; chamadas 580 → 581 (uma rodada mediu 680 no Claustro, um pico que não se repetiu e não é da névoa, que é um desenho só).
+  - Vídeo: `docs/videos/neblina_claustro2.mp4` (20 s, quadro a quadro, 30 fps). Quadros (DSF 2): `neblina_claustro2_cima.png`,
+    `neblina_claustro2_olho.png`, `neblina_claustro2_patio.png` (do meio do pátio para as frases da parede da esquerda); celular:
+    `neblina_claustro2_olho_cel.png`, `neblina_claustro2_patio_cel.png`.
+- **Terceira passada (Pedro, 04/12: «a névoa do ar está leve demais; pode engrossar, não se preocupe com o puzzle»).** A névoa do ar ficou bem
+  mais grossa: constante 0,022/m (era 0,006), a do alto 0,14/m no topo das paredes (era 0,075) com escala de 1,8 m (era 1,5: desce mais), a
+  do chão 0,12/m com escala de 0,3 m; a onda engrossa até 70% (era 45%). As paredes e colunas do fundo afundam na névoa como na referência; o
+  que brilha continua atravessando (a mesma regra dos 85%), o céu continua sem névoa e o alto das paredes continua num cinza-lilás mais
+  escuro que o céu (§153). Custo: o mesmo (só números). **Contraste perdido na altura do olho (normal → pico da onda), para o registro do
+  `enigmista`:** a 4 m (a lei da estela) ~12% → 19%; a 13 m (as frases das paredes do outro lado do pátio) ~34% → 50%; a 19 m (a frase da
+  porta vista da entrada) ~45% → 64%; os frisos da C6 vistos do pátio ~28% → 43% apagados, ~5% a 8% acesos. É acima do limite de leitura que
+  eu tinha posto na segunda passada, por decisão do Pedro: de longe, a pedra e as placas apagadas viram silhueta; de perto (a menos de ~6 m)
+  tudo se lê. Quadros (DSF 2): `docs/videos/neblina_claustro3_patio.png`, `docs/videos/neblina_claustro3_cima.png`.
+
+## 155. O kit da interface: pedra pintada, a estela, as folhas do caderno e a palavra que acende (pedido do Pedro, 04/12; feito pelo `cenografo`)
+O Pedro achou a tela inicial e a pausa (com as Configurações, os espaços etc.) **genéricas**, sobretudo as caixas. A auditoria (capturas
+`docs/videos/ui_antes_*.png`, PC 1280 × 720 e celular 844 × 390, DSF 2) achou: todas as caixas eram o MESMO retângulo cinza com chanfro uniforme
+e fundo de pontinhos; os botões, retângulos de borda CSS iguais; o escolhido, uma borda dourada com dois quadradinhos (cara de foco de
+navegador); o ajuste, uma barra de progresso segmentada; na pausa do celular, "Reiniciar a sala" e "Voltar à tela inicial" quebravam em duas
+linhas; os botões dos espaços tinham 27 px de altura no celular; e **um defeito de toque**: na confirmação "Apagar este jogo?", tocar em
+"Apagar" não fazia nada (a plaquinha crescia ao ganhar foco, com os pontinhos `::before/::after` entrando no fluxo, e o toque caía no vão).
+A fonte não mudou (é a do jogo); os textos, as opções, as funções e os três idiomas também não.
+
+**O kit** (`src/ui/uikit.ts`): as peças são **pintadas pixel a pixel uma vez**, no tamanho exato de cada uma, e entram como fundo estático
+(PNG em memória; um único `ResizeObserver` repinta só quando o tamanho em pixels de arte muda, e o mesmo tamanho sai do cache). Nada se redesenha
+por quadro; com o menu fechado não sobra nada. O pixel do kit é o **pixel da letra dos menus** (`--kp` = `--fm` / 10, `kitPx()` em `scale.ts`):
+no celular deitado dá ~200 linhas, como o jogo. Cada peça tem uma semente (o nome dela): a pausa é sempre a mesma pedra, com as mesmas lascas.
+- **Pedra** (o mundo, a Casa): ardósia com veios deitados, a quina de cima clara e a de baixo escura com o chanfro talhado à mão (a largura
+  varia), cantos **lascados** cada um de um jeito (a pedra recém-quebrada mais clara), mossas na beirada, uma ou duas trincas tortas que nascem
+  da borda, umidade embaixo, o sulco talhado por dentro (gasto em trechos) com o rabicho de pena nos cantos, e a sombra dura projetada.
+- **A estela** (tela inicial): a mesma pedra com forma de estela (capitel em dois degraus em cima, pé mais largo), mais clara em cima e à
+  direita (a luz que desce do poço) e com **musgo** onde essa luz bate. As opções saíram das plaquinhas e são **palavras talhadas** nela.
+- **A palavra talhada que acende** (estela, pausa, idioma): marfim (o marfim das frases acendíveis apagadas, §57) com um sulco fraco embaixo;
+  a escolhida **acende como as frases do jogo**: o fogo corre pelo sulco em degraus, da brasa para o ouro, com a ponta branco-dourada tremulando,
+  e a palavra fica dourada. Uma **brasa** pula de opção em opção para o começo do sulco (`moveEmber` em `Menus.tsx`). É a gramática do mundo
+  usada na interface: o menu é escrita que a Casa acende.
+- **Teclas de pedra** (botões): pedra pequena levantada, o lado de baixo mais grosso, o meio polido de tanto apertar; a escolhida acende o sulco;
+  a que apaga acende em brasa vermelha; a lisa ("Apagar") não tem sulco. Apertar afunda 1 pixel. **Nada muda de tamanho ao ganhar foco** (o
+  defeito do toque acabou). No toque, todo alvo tem pelo menos 44 px.
+- **O título** de cada tábua: o nome em ouro velho e embaixo o **fio do caderno talhado na pedra** (o rabicho de pena nas pontas) com uma
+  brasa numa tigelinha no meio (o losango do caderno não: na pedra ele seria a palavra VER).
+- **Os espaços de jogo são folhas do caderno** (papel é o jogador): o papel do §150 (fibras, mofo, beirada amarelada e desfiada, às vezes a
+  orelha dobrada), a miniatura **colada com dois pedaços de fita**, o nome do espaço à tinta (o último usado em **vermelho**, a rubrica), o
+  espaço vazio com o lugar da miniatura riscado a lápis; as teclas ficam embaixo da folha, na pedra. As folhas entram uma depois da outra, com o
+  som de página (`uiflip`, a gravação do caderno; nenhum som novo).
+- **Configurações**: as abas são teclas com o ícone (a escolhida acesa e afundada); as opções numa **laje cavada** (rebaixo pintado); a escolha
+  marcada é a tecla que sobe no sulco, com o sulco aceso; a linha em que se está ganha a brasa antes do nome. O **ajuste** é um sulco com o fogo
+  correndo até um **peso de pedra** (o dos pratos do capítulo 2), que agora também se **arrasta** com o dedo ou o mouse (antes só as setas).
+- **No celular deitado** a tábua grande dá a altura toda para a lista: o Voltar sobe para o canto de cima à esquerda, o título das
+  Configurações sai (as abas fazem o papel dele) e as abas de fora mostram só o ícone (o nome fica na escolhida; o nome continua no
+  `aria-label`). Antes cabiam 2 linhas das opções; agora 4. As três folhas dos espaços cabem inteiras.
+- **Movimento**: as tábuas **assentam** em degraus (descem 6 pixels, passam 1 e voltam), as folhas sobem uma após a outra, a brasa pisca em
+  dois quadros; tudo CSS, só enquanto o menu está aberto.
+O teste de desempenho (`?bench=1`, `Bench.tsx`) usa as mesmas classes sem o kit e continua com a moldura de 9 pedaços de antes.
+*Regra que vale para o kit (INTERFACE.md §6):* nada de pontos em grade nem retas ligando pontos (seriam glifos/números): por isso **não**
+usei os pontos do dado nem a grade 3 × 3 nos cantos, como a ideia inicial sugeria; o enfeite dos cantos é o rabicho de pena do caderno.
+Capturas: `docs/videos/ui_depois_*.png` (uma para cada `ui_antes_*.png`); vídeo de 18 s (PC com teclado e mouse, celular com toque, a pausa
+dentro do jogo): `docs/videos/ui_kit.mp4`. Retrato no celular continua sendo o aviso de girar (o jogo é deitado).
+*As duas sobras (05/12, aprovado o kit):* **o botão da pausa do HUD no celular** (e o do caderno ao lado) viraram teclas de pedra do kit,
+quadradas, com o ícone (`useHudKey` em `Menus.tsx`); nunca menos de 44 px, também no celular baixo (antes caíam para 36 px); aparecem e somem
+exatamente como antes (as mesmas condições; o §152 não mudou) e ficam longe dos botões do dado, embaixo. **O fim da demonstração** saiu dos botões
+de borda azul e virou uma tábua do kit (`DemoEnd`): o título com o fio talhado, a frase das gemas e as duas teclas (Créditos, Voltar à tela
+inicial), os mesmos textos nos três idiomas e o mesmo efeito; por cima do cartão de capítulo, a tábua fica mais baixa para não encostar nos
+glifos dele. Setas e Esc navegam, e com os créditos abertos as teclas são deles. Capturas: `docs/videos/ui_antes_hudpausa_cel.png` e
+`ui_depois_hudpausa_cel.png`, `ui_antes_demoend_{pc,cel}.png` e `ui_depois_demoend_{pc,cel}.png`.
+
+
+## 156. A constelação C8 nova: a lona, a capa polida e as placas que travam (opção A do Pedro, 05/12; enigmista)
+O Pedro (30/11): «as constelações são o segredo mais fundo do jogo», cada uma com ideia própria e **difícil de achar** (achar que existe já é
+parte do puzzle). A C8 antiga (§138: pedras em cordas sobre a lousa à vista, a pista em giz no parapeito) era a s13 sem a roda (§142.3). O
+enigmista levou duas ideias em 05/12; o Pedro escolheu a **A**, a que estava pela metade no patch de `docs/pausado/`. Ela voltou portada à mão para
+o motor de hoje, e a antiga saiu do jogo.
+
+**A regra** (`src/scene/c8.ts`, `makeC8`; a geometria em `C8_GEO`; a pista em `polishedClue`, `rooms/c2mirante.ts`; a solução no `PUZZLES.md`,
+Sala 36):
+- **Escondida.** No pátio do Mirante não há máquina: uma **lona velha** (7,1 × 5,7 m) cobre a lousa de placas 3×3 e as rachaduras frias. Do
+  parapeito, nove quadrados se desenham no pano (ele assenta nas molduras; a poeira junta nos vales, para ler de cima e não só com luz rasante); as
+  traves de içar estão vazias, com tocos de corda queimada. **O Fogo queima a lona** (o pano do cap. 1): o dado de Fogo que cai nela a acende, e a
+  queima corre em roda a partir do toque (0,85 m/s, de 6 a 11 s; o relógio dela para nas cenas, `ctx.paused`). Coberta, nada responde (a lona fica
+  9,5 cm acima do chão, por cima do alto das placas). As rachaduras ficam escondidas até a queima passar por cima delas (`Riser.cracks`, novo: o
+  decalque, puxado para a frente, aparecia através do pano).
+- **As placas TRAVAM** (uma lingueta): o dado de Peso pousado afunda a placa; recolhido, ela fica embaixo (o ferro morde: o som `bridgeLock`).
+  Pousado de novo numa travada, ela solta e, recolhida, sobe. Não há pedra nem corda: o dado é a **pena**, escreve todos os pontos um de cada vez,
+  e o último pode ser o próprio dado parado.
+- **O giz** no chão, de placa a placa, é a linha (a regra da s13, o mesmo código: `C8_GAPS`, `unitGaps`).
+- **A pista:** na capa do parapeito, no eixo da lousa, onde quem assistia apoiava as mãos, a pedra está **polida**; o **giz esfregado** nela mostra,
+  escuro no meio do giz, o risco que alguém fez com a unha e as mãos gastaram: duas barras e um ponto (CONTAR), as barras apontando para a lousa.
+  Num canto, um nada de giz velho de quem esfregou antes mostra a ponta de uma barra (3 de 31 casinhas do sulco): diz que há risco, não qual.
+- A Casa lê o tempo todo, com a lona queimada, como quem assistia via (a fileira 0-1-2 é a de lá): certo, o braseiro sobe; aceso, abre o nicho com a
+  gema. Errado, nada (área livre, sem escuro).
+
+**A gema: a nova dá a `c8`, no lugar da antiga.** O capítulo 2 tem 3 gemas (`HISTORIA.md` F0/F2: `c7`, `c8`, `esc`), e nenhuma outra sala pronta
+pode recebê-la; a C8 nova é exatamente o segredo fundo que a regra do Pedro pede. O id, a sala e o nicho são os mesmos: **quem já pegou a gema da
+versão antiga continua com ela** (o caderno guarda pelo id; `makeGemNiche` abre vazio para quem já a tem). `story/gems.ts` só ganhou a descrição
+nova.
+
+**O que mudou do patch para o motor de hoje (§145 a §155):**
+- a lona sai da mira pelo `raycast` dela, não tirando-a de `kit.surfaces`: o motor guarda uma CÓPIA das superfícies das salas ativas
+  (`nearSurfaces`, `engine/world.ts`), e a lona queimada continuava pegando o giz e o fantasma do posicionar até o jogador sair da sala (o giz caía
+  no pano invisível, a 3 a 9 cm do chão, e a Casa não lia a linha);
+- o som da trava era `piece` («um passo certo do puzzle», com a nota de harpa): toda placa trava, certa ou não, e o som mentia; agora é o ferro;
+- as rachaduras escondidas embaixo da lona (acima) e a poeira nos vales do pano;
+- o polido um pouco abaixo do branco (com o Fogo na mão, a luz da câmera o deixava dourado de chapa, a cor da escrita acesa, §138);
+- a lona fica como pano no chão desenhado pelo módulo (malha que assenta nas molduras, a queima pintada na textura), **sem** o `HangCloth` do §151 nem
+  o `makeCloth`: os dois são panos pendurados numa vara; um pano pesado deitado no chão não balança. O HUD quieto (§152), a névoa, o caderno, o kit da
+  interface e os relatórios não pedem nada aqui (não há cena; o erro de qualquer `update` já vai para os relatórios).
+
+**A prova** (`tools/verify_c2_constelacoes.mjs`, parte C8, no `npm run verificar`): o risco embaixo do polido, lido do desenho da sala com o pincel
+do jogo copiado à letra (`chalkDot`/`chalkAlong`), é CONTAR, e com esses pontos e linhas só existe CONTAR; as outras 3 posições do desenho não são
+palavra; esfregando em passadas o sulco aparece inteiro (com 5 passadas, 68%); com a lingueta um dado só faz os 512 desenhos de pontos, e CONTAR
+custa 9 ações; o hábito da s5 e da s13 (o dado é o último ponto) faz um ponto só; encher as barras, só pontos, só giz, as nove placas, o giz em
+todos os vãos, a conta lida como número: nada; o giz tremido lê certo em 1500 de 1500 e nunca acende vão vizinho; o alcance (a lona se acende de
+cima, as placas se posicionam do lado, as linhas se riscam de um lugar).
+
+**O custo de não pensar:** pousando e recolhendo ao acaso, com a lona queimada e o giz certo de graça, ~800 pousos (~1 h); sem a pista, testando uma
+por uma as 21 palavras sem moldura já vistas, ~8 min adivinhando o lado do parapeito e ~22 min sem saber o lado (e só para quem já entendeu a lona, a
+trava, que é uma palavra e que o giz é a linha); com a pista lida do lado errado, ~2,5 min; quem leu, 1 tentativa (~1 min). **Ressalva honesta:**
+os 8 min de quem testa palavra por palavra são o atalho mais curto; não é sorte (pede todo o resto entendido), e a pista é o que dá a palavra.
+
+**A régua e a repetição:** respiro (segredo de camada 2: a frotagem é da s10, o giz como linha da s13), mais pesado que a C7. A grade 3×3 volta (s5,
+s13), mas pede o que nenhuma lousa pedia: **achar** a lousa (embaixo do pano), a placa que **trava** (o dado como pena, não como último ponto), a pista
+que só a **frotagem** mostra num lugar que não é tábua, e o **lado** de quem assistia (não há modelo na parede). Não mexe no respiro: nada trava,
+nada escurece, a lona fica a 1,7 m do pé da escada e longe do caminho (galeria, passarela, terraço).
+
+**Testes (05/12):** `tsc`, `verify_c2_constelacoes`, `verify_c2_vocabulario` (o CONTAR da pista como desenho a copiar na s11), `verify_i18n` e o
+`npm run verificar -- --tudo`. No navegador (servidor próprio, `?cap2=1`; PC 1280 × 720 e celular deitado 844 × 390 com toque), sem erro de página,
+com ações de verdade: o giz esfregado no polido com o pincel do motor (o risco aparece, 3 → 31 casinhas do sulco), a lona acesa com um arremesso de
+Fogo do parapeito e queimada até o fim, o dado de Peso posicionado e recolhido nas placas 0, 1, 5 e 6 (e a 3 travada por engano e solta de novo), as
+linhas 0-6 e 1-7 riscadas com o pincel, o dado parado na 7, a Casa lendo, o braseiro aceso com o dado de Fogo posicionado, o nicho, «Pegar a gema»,
+a gema `c8` no caderno.
+
+**Para os outros:**
+- **[cenógrafo]** a arte da lona (o funcional legível: pano cor de poeira com remendos, o relevo das molduras e a poeira nos vales; a queima pintada
+  com brasa e carvão, dez chamas na frente e uma luz), da capa polida (hoje uma laje fina mais clara; o giz velho num canto) e da lousa embaixo (as
+  placas são as do motor; a lingueta não se vê: um ferrolho ou uma ranhura na borda da placa ajudaria a ler a trava). Os nove tocos de corda são
+  malhas soltas (podem entrar no lote). Conferir de novo, com o Fogo na mão, que o polido não lê como escrita acesa.
+- **[sonoplasta]** a trava usa o `bridgeLock` (o ferro que morde); a queima da lona usa só o `ignite`. Um estalo de lingueta próprio e o crepitar
+  do pano queimando seriam bem-vindos.
+- **[narrador]** nenhum texto novo: a legenda da Casa ao ler («O chão se abriu» · «O peso e o giz escreveram alguma coisa.», §137) continua certa.
+  Nada da história (força 0).
+
+### 156.1 A arte da C8 (cenógrafo, 05/12)
+**A intenção.** O pátio do Mirante é um respiro: a lona tem de ser **entulho**, um pano velho largado no chão de um pátio de içar, e não uma peça.
+Achar a lousa é parte do segredo. O polido do parapeito é um lugar mais liso, não um sinal. Nada do puzzle mudou (placas, áreas, lingueta, a laje
+polida que o giz lê, o desenho do sulco, o braseiro, a caixa da lona, o `C8_GEO`): só desenho.
+
+**A lona** (`c8.ts`, `tarpImage` e a malha):
+- o pano envelheceu: a umidade subiu pela bainha em línguas, duas manchas de goteira com o anel escuro, um remendo costurado, mofo em pintas na
+  borda; **rugas** baixas e tortas (até ~1,5 cm) e **um canto dobrado para trás** (o de cá, do lado da escada, com o avesso mais escuro);
+- os nove relevos das molduras ficam **para quem olha com atenção**, não um tabuleiro de longe: a poeira nos vales caiu de 22% para 8% e em manchas;
+  entre as placas o pano faz ponte (cede um terço do vão) e a luz desenha o relevo pela metade (as normais com metade da inclinação);
+- **o que desenhava o tabuleiro no celular e não era a lona:** as nove **sombras de contato** das placas (na malha de todas as sombras da sala, o
+  deslocamento de profundidade delas passava por cima do pano na imagem pequena) e o miolo das lajes furando o pano a 7 m. Agora as sombras de
+  contato das placas são uma malha à parte (`makePlate` ganhou `contact: false`; a C8 faz as dela e as mostra com a lona queimada) e as **lajes**
+  e as **linguetas** só aparecem quando a queima passa por elas (`Plate.slab`, novo no retorno do `makePlate`). O pano à vista fica 2,5 cm acima da
+  caixa do dado (a caixa não mudou);
+- dois **cacos de pedra lavrada** prendem os cantos do sul (quem largou o pano o prendeu): é o que diz "pano de cobrir entulho". Com colisão
+  (`boxes` e `rects` com o alto, §124), longe das placas e do pé da escada.
+
+**A lingueta à vista** (`c8.ts`, uma `InstancedMesh` de 36 peças, um desenho): em cada placa, nas bordas de lá e de cá da moldura, uma chapa de
+ferro escura embutida (o ferrolho, sempre à vista com a lona queimada) e, embaixo, a lingueta de ferro gasto e claro. Travada a placa, a lingueta
+salta 9 cm por cima da laje afundada, num estalo (junto com o `bridgeLock`); solta, recolhe. De perto, no pátio, lê-se "a placa ficou presa".
+
+**A capa polida** (`rooms/c2mirante.ts`, `polishedClue`, só a parte de baixo do desenho do sulco, que o verificador lê): a chapa clara virou um
+**véu meio transparente** de cor de pedra, sem grão, em duas palmas e o meio, com a borda desfeita, que só tira o grão e o escuro da capa onde as
+mãos gastaram. Ele não escreve a profundidade (o contorno do jogo não desenha a borda dele) e pega a luz da sala como a capa. **Com o Fogo na mão**
+(conferido de perto no PC e no celular): a capa e o polido pegam o mesmo laranja; nada lê dourado nem como escrita acesa. O giz velho do canto ficou
+igual (é a pista justa: há risco, não qual).
+
+**O lote:** os nove tocos de corda numa malha e os nove olhais em outra, sem sombra (de cima, cada olhal virava um losango escuro na lona, nove em
+grade, no celular).
+
+**Medido** (vistas fixas, `__mdd.perf()`, chamadas de desenho / triângulos, antes → depois): parapeito 343/46,2k → 318/46,2k; pátio 405/54,5k →
+380/54,5k; lousa de lá 189/36,2k → 164/36,2k; entrada 144 → 144; parapeito com a lona queimada 344 → 348 (as 36 linguetas e a malha das sombras). Sem
+luz nova, sem textura nova grande (a do polido é 24 × 45). `verify_desempenho` na s11 (Pixel 7 emulado, CPU 4x, `?cap2=1`): chamadas 527–634 →
+556–637, triângulos 166–174k → 163–174k, 16 luzes e 1 sombra iguais; o trabalho do quadro neste servidor oscila de 112 a 154 ms de p95 nas duas
+versões (já estourava o orçamento antes, por igual: é o SwiftShader nesta máquina, não a sala).
+
+**Testes:** `npm run verificar -- --tudo` (tudo certo, com `verify_c2_constelacoes`, `verify_colisao` e `verify_gema`); resolvida no navegador com
+ações de verdade, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página: o giz esfregado no polido (3 → 31 casinhas do sulco), a lona acesa
+com um arremesso de Fogo do parapeito, as placas 0, 1, 5 e 6 pousadas e recolhidas (e a 3 travada e solta), as linhas 0-6 e 1-7 riscadas, o dado na
+7, o braseiro subindo, aceso, o nicho e a gema. Fotos em `docs/videos/c2c8_*.png` (a lona do parapeito, o polido de perto com o Fogo na mão, o polido
+esfregado, a lona queimando, a lousa com placas travadas, o braseiro subindo, aceso) e o vídeo `docs/videos/c2c8.mp4` (14 s).
+
+**Para depois (proposta, não feita):** o pátio podia ganhar mais um entulho de pátio de içar (um contrapeso rachado encostado no arrimo, um
+rolo de corda podre) para a lona ser uma coisa entre outras; ficou de fora para não encher o respiro sem pedir.
+
+## 157. A sala 17 do capítulo 2: O Ensaio, supor e conferir (`?cap2=1`; enigmista)
+
+**A sala** (`src/scene/rooms/c2ensaio.ts`; a máquina é a da s15, `pesoCestos.ts`, sem nada novo no motor; a ficha s17 em `docs/cap2/puzzles.md`, com
+a nota «No jogo»; nível 9; `tools/verify_c2_cestos.mjs`; a solução no `PUZZLES.md`, Sala 42). Entra depois da s16 na lista do capítulo 2
+(`engine/constants.ts`, atrás de `?cap2=1`); o fim da demonstração passou para a porta desta sala.
+
+### 157.1 A ficha conferida de novo contra o jogo de hoje
+A ficha da 2ª rodada (§142.2) foi feita no mesmo dia da 3ª rodada da s15, e a s15 mudou depois só na arte, no texto e na legenda (§142.6). Conferida
+de novo, ela **fica como estava**: no CRIME «CRIME IGUAL DOIS GRANDE»; confirmadas «UM E DOIS IGUAL UM» e «TRÊS E QUATRO IGUAL UM»; boatos «UM E
+TRÊS IGUAL TRÊS PEQUENO», «TRÊS IGUAL PEQUENO», «DOIS E TRÊS IGUAL PEQUENO»; a lei «UM BOATO IGUAL VERDADE CONFIRMADO». Dentro: UM 3, DOIS vazio,
+TRÊS vazio, QUATRO 3; o CRIME 4. **Queimar UM e QUATRO e o dado no prato do CRIME: 6 = 4 + 2.**
+- **O que o jogador precisa entender de novo** (a escada dos cestos, §142.2): supor e conferir. As confirmadas sozinhas deixam várias contas; com o
+  DOIS vazio, dois boatos dizem a mesma coisa e a lei (um só) derruba os dois; o par certo pesa mais que o crime, e o dado vai no CRIME. O jeito da
+  s15 (o vazio como 2ª ignição, o dado na PENA) não nivela com nenhum dos dois vazios. Nada da s18 aqui (nenhum cesto do lado do CRIME, nenhuma lisa
+  no puzzle).
+- **O verificador agora lê a sala** (o bloco `SALA` de `c2ensaio.ts`, como já lia o da s15) e ganhou: os atalhos de quem lê pela metade (só as
+  confirmadas, ou tudo menos a lei, e pesa com o lado: ~3,1 julgamentos; os boatos e a lei fazem falta na prática); o que a sala talha (a lei com o
+  número antes de BOATO, as confirmadas numa coluna e os boatos na outra, os cestos fora da ordem e nenhum no lugar em que estava na s15); a
+  geometria das duas salas numa função só (o arremesso de Fogo de verdade nas quatro cordas, posicionar nos dois pratos, o que se lê de onde); a
+  grade e o lugar dela na planta; e o segredo da p27.
+- **O custo de não pensar:** ao acaso ~6,5 tentativas de ~21 s; pesando às cegas com o lado ~5,2 (a s15 dá 5,6, a s18 9,2). As 12 combinações são as
+  da s15: o degrau da s17 é o raciocínio, não o tamanho. Quem lê: 1.
+- **Uma armadilha que converte (aceita):** «TRÊS PEQUENO» lido como «o cesto TRÊS e mais um» (o hábito da s12), com a lei usada certo, leva a «UM e
+  QUATRO com o dado na PENA»: a PENA desce (8 contra 4) e o erro mostra que o par pesa mais do que se achava; o dado no CRIME, na 2ª tentativa,
+  resolve. A ideia da sala já foi feita certo; o erro ensinou o resto pelo lado.
+- **Régua:** 9, com a s16 e abaixo da s18 (10). Três camadas como a s15 (a substituição, o vazio, a porta que conta) trocadas por outras três (a lei
+  sobre boatos que dizem o mesmo, a exclusão do TRÊS pelo boato derrubado, o dado no outro prato).
+
+### 157.2 A sala no jogo
+- **A planta** (`planta_cap2.py`, `ENSAIO`): a caixa da estimativa, 12 × 22 m, girada para o norte com a origem em (49, -1). Entra-se numa galeria a
+  -8 (o corredor plano da porta da s16) e desce-se 4 m pela escada da parede da esquerda até o chão (-12); o teto subiu de -7,5 para -4,5 (nada em
+  cima até a Lacuna). A **porta** sai pela parede da direita (a leste, a do salão de pesos), no chão: **a -12, e não a -16** como a estimativa dizia;
+  a s18 entra no salão a -12 e desce os 4 m dentro dele, como as salas da espiral fazem desde a s12 (a aba do mapa não muda; o caminho especial do
+  salão passou para -12). `--checar`: nada se cruza; as imagens da planta foram refeitas.
+- **A balança** no meio (x 0,4; z -11), os rótulos CRIME e PENA, os quatro cestos (TRÊS, UM, QUATRO, DOIS). **A moldura** na parede da esquerda,
+  depois da escada: a lei em cima, as duas confirmadas na coluna da esquerda e os três boatos na da direita, com um filete entre as colunas.
+- **A tábua da porta** («PENA IGUAL CRIME CONFIRMADO», «ACENDER DOIS» e os dois soquetes) fica **no fundo, alta (3,2 e 3,85 m), por cima do eixo**.
+  Na parede da direita, ao lado da porta, ela ficava a 56° de quem põe o dado no prato do CRIME (que é a resposta), fora da tela do PC: o piscar
+  dos soquetes, que é a Casa dizendo «ACENDER DOIS» sem punir, sumia. No fundo, ela fica a 12° e 10° do olhar de quem põe o dado em cada prato, por
+  cima dos cestos e por baixo da trave, e nenhum pilar a tapa (o verificador mede os três). Lê-se de perto, como a da s15 (de 4 m); do lugar de
+  leitura, no PC. Os soquetes acesos ou piscando acendem a pedra em volta (de longe, o ponto vira brilho).
+- **O desvio e a grade:** no canto do fundo à direita, atrás de um muro de 3,6 m, um desvio com a **grade** em arco na parede da direita (de frente
+  para o salão de pesos, 3 m adiante). A sala declara a vista ao motor (`views: A Balança Grande`, §136.1): quando a s18 existir, ela se desenha pela
+  grade. Hoje, atrás das barras, o escuro.
+- **Colisão:** a parede da direita na altura da galeria (as paredes da porta só seguram o jogador até 3,5 m), o peitoril da grade e o suporte do
+  soquete da p27 ganharam obstáculo; `verify_colisao --sala 42` e `--resolvidas`: zero buracos (a s16 também).
+
+### 157.3 O segredo: a folha p27 (ficha 3.5)
+No desvio, antes da grade, na parede do fundo: uma **tábua lisa** (a pedra polida da s10 e da s15: o giz lê) com um **soquete frio** embaixo; ao
+lado, o nicho fechado (o desenho do da p21 e da p26), e em cima dele, talhada, a tábua «CONDENADO CRIME ?» da Ala das Pedras. Esfregada, a lisa
+mostra «ABRIR PEDRA CONFIRMADO»; **com a frase lida**, o Fogo no soquete (arremesso de perto, ou posicionado: ele é encaixe) acende a frase e a pedra
+do nicho corre (a lição da Antecâmara Fria: a moldura mostra a frase, a Casa obedece). **Sem esfregar, a pedra polida não pega** (o som do frio):
+o segredo é ler, não atirar fogo em todo soquete. Fica a 8,5 m da corda mais perto, atrás do muro; não trava nada, não segura o dado, sem furo.
+A folha: o texto do narrador (`textos.md` §1, força 0), posto em `herpages.ts` como está lá. A tocha do desvio é fraca de propósito: a lisa clara sob
+a chama forte puxava para o dourado, que no jogo quer dizer escrita acesa.
+
+### 157.4 Testes
+`tsc`; `verify_c2_cestos` (OK, as três salas e a escada); `verify_c2_vocabulario` (a s17 pedia CINCO, da ficha antiga, e não pedia QUATRO:
+corrigido; a pergunta q14 saiu da lista, porque não existe); `planta_cap2.py --checar`; `verify_colisao --sala 42` e `--resolvidas`;
+`npm run verificar -- --tudo`. No navegador (PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página), com ações de verdade (o Fogo
+arremessado com a mira nas cordas, o dado de Peso posicionado no prato, o giz pelo pincel do motor): o erro (UM e QUATRO com o dado na PENA: a PENA
+desce, MAIS no avental dela, a legenda, o escuro, tudo volta); uma corda só (o dado no prato não pesa, o soquete pisca); a solução (QUATRO e o dado
+no CRIME: o travessão assenta, a porta abre; atravessá-la fecha a demonstração); o segredo inteiro (o Fogo sem esfregar: frio; esfregada e acesa:
+a pedra corre; a folha). Capturas em `docs/videos/c2s17_*.png` (a galeria, a balança, o erro, o «pede», a moldura, a tábua da porta, o desvio, o
+nicho; e três do celular).
+
+**Para os outros:**
+- **[narrador]** o nome («O Ensaio»; en «The Rehearsal», es «El Ensayo»), o subtítulo («Quatro cestos fechados.», placeholder), o título dos autos
+  (a ficha sugeria DE NOVO, que é palavra de final: `HISTORIA.md`; fica sem até ele decidir); conferir a p27 no lugar dela. A legenda do erro é a
+  de sempre. Nenhuma frase nova em glifos: as da ficha e, no segredo, «ABRIR PEDRA CONFIRMADO» e «CONDENADO CRIME ?» (a da Ala das Pedras).
+- **[cenógrafo]** a arte (o que está aqui é o funcional legível, sobre o desenho da s15): uma causa para a luz da tábua do fundo (um lampião, como na
+  s15), a moldura de duas colunas, o desvio e a grade (o escuro atrás das barras, até a s18), a lisa no desvio.
+- **[s18]** a parede oeste do salão precisa de um vão em frente à grade (plano 55; -19,3, a -11) para a vista; a entrada da s18 fica a -12, na
+  parede oeste, em z -12 do plano (a porta da s17), e desce 4 m até o fundo.
+
+
+### 157.5 O Ensaio: a arte (cenógrafo, 05/12)
+(O pedido chamou esta seção de §157.1, mas o número já era do enigmista; ela fica no fim do §157, como a arte da s15 ficou no §142.6.)
+
+**A intenção.** A s17 é a ANTESSALA do salão de pesos: aqui a Casa ensaiava a pesagem numa balança menor antes de descer à Balança Grande. Quem
+vinha a julgamento descia a escada, lia a parede, pesava e esperava no banco do fundo; num desvio atrás de um muro, os pesadores olhavam o salão
+pela grade. Para não ser a s15 repetida (a sala de ler, quente, com quatro lampiões e a borda do Escrivão), a s17 é uma NAVE: comprida, alta (entra-se
+4 m acima do chão), mais fria e mais molhada, com a luz só no que se lê e o resto, pedra no escuro. O marco é o **lampião da roldana** em cima da
+tábua da porta, no fundo. **Nada do puzzle mudou:** o bloco `SALA` inteiro, as frases, os pesos, a balança, os cestos, a trave, a moldura, a tábua da
+porta e os soquetes (lugar, altura, tamanho), as áreas de acerto, o desvio, a grade, a lisa, o soquete e o nicho da p27 (lugar e regra) e a colisão
+do caminho; `verify_c2_cestos` passa igual (o ângulo da tábua, a linha do olho por cima dos cestos e por baixo da trave, os pilares).
+
+- **A causa da luz da tábua da porta: o lampião da roldana.** Um lampião 1,4 vez o da s15 pende de uma roldana no teto, 1,15 m à frente da parede
+  do fundo, com a chama a 5,6 m (2 m acima da frase, acima dela). A corrente sobe, passa pela roldana, corre rente ao teto até a parede da esquerda,
+  desce por outra roldana e se amarra num **cunho** de ferro a 1,35 m; a sobra pende em barriga e se enrola no chão (quem acendia, baixava-o: o peso
+  à vista, o capítulo do Peso). Fica acima de toda linha do olho até a tábua (da galeria, a linha passa a 3,9 m ali; o lampião começa a 5,4) e longe
+  dos arremessos (as cordas ficam a 7,6 m). O ponto de luz sai por baixo do chapéu (4,3 m, 1,8 m à frente da parede): a mancha clara cai na tábua,
+  não no teto. Balança dois dedos. A corrente é uma versão leve da `chainGeometry` (`lightChain`: elos de 36 triângulos em vez de 64; a 6 m de
+  altura o elo é um tracejado de dois pixels) e não faz sombra.
+- **A causa da luz da lei: uma lanterna num nicho** de pedra lavrada na parede da esquerda, em cima da moldura (a chama a 1,9 m da lei, acima dela;
+  luz pálida 0xffe2c4, a mesma da s15: o marfim das confirmadas continua marfim). Da galeria e do fundo, o nicho aceso é a primeira coisa que se vê
+  daquele lado. O nicho é feito no lote da sala (o `kit.niche` faz seis malhas soltas). A moldura de duas colunas, a lei e as frases não mudaram.
+- **A tocha que estava no fundo saiu** (x -2,6): ficava ABAIXO da tábua da porta e a 2,3 m dela, e a chama laranja ao lado dos soquetes que piscam
+  laranja competia com o «ACENDER DOIS». A luz do fundo é a do lampião; o canto do fundo à esquerda fica com a tocha da parede da esquerda.
+- **Arquitetura (verga):** duas vigas de pedra a mais, como a da balança (a -4,6 e a -17,4, esta com a rachadura e o estribo), em mísulas; barrotes
+  de uma viga à outra (correm em z, a cada 1,55 m) dão o ritmo do teto; nada pende em cima do puzzle. A tábua da porta assenta em **duas mísulas**
+  (lê como uma placa alta presa na parede, não como uma porta falsa: a porta é na parede da direita).
+- **O desvio e a grade:** um **cunhal** de pedra lavrada na ponta do muro (lê como passagem construída). Atrás das barras, um **vão de pedra** de
+  2,6 m na parede grossa (as paredes, o teto, o chão), que vai para o escuro: um pano preto no fim (`fundo`), em vez do chapado de antes. **Quando a
+  s18 existir, o pano sai** e o vão acaba na boca do salão (a vista declarada em `views`); o vão e o pano são `noPlan` (não entram na caixa da sala nem
+  no mapa). Uma **teia** pequena no canto de cima da grade balança no ar frio do salão (a única coisa que se mexe ali: «tem um lugar grande lá»). A
+  **tocha do desvio** foi da face de dentro do muro (de frente para a lisa) para a parede da DIREITA, junto do muro: acende a grade de lado e chega
+  rasante na lisa; por cima do muro, o brilho dela no teto chama o curioso. A linha da umidade é mais alta no desvio (o ar do salão entra pela grade).
+- **A anomalia à vista, sem gritar:** a lisa é a MESMA pedra polida da s15 (o giz lê; o jogador já a conhece), num tom mais frio (`lisaFria`, um clone
+  de `lisaMat` com a cor 0xb8bfb4; a da s15 não muda): com a única luz do desvio sendo uma tocha, a pedra clara caía no dourado da paleta, que é a cor
+  da escrita ACESA. Agora ela lê como pedra clara e lisa entre a cantaria: da frente da balança, olhando para o fundo à direita, ela aparece pela boca
+  do desvio, pequena (`c2s17_arte_boca.png`). Um caminho gasto, fraco, vira para o desvio (pouca gente ia lá).
+- **A água tem causa:** um **dreno** na frente da galeria, à direita (a boca de pedra, o escorrido, a mancha de umidade, o chão encharcado e a gota,
+  `ambience.drips`): a água vem do corredor de cima. A gota do canto do fundo, sem causa, saiu; ficou um escorrido velho de uma junta do teto ali.
+- **Quem passou:** o **banco de pedra** do fundo, à esquerda (onde se esperava), com uma contagem riscada em cima; a vela embaixo da galeria (a de
+  antes). O caminho gasto vai do pé da escada à moldura, ao lugar de leitura, à frente dos pratos e à porta, com um ramo até a tábua do fundo.
+- **Desempenho.** As faixas de desgaste e as manchas de fuligem viram um desenho cada (eram 17); a corrente do lampião, o vão da grade e os
+  barrotes não fazem sombra (ou vão no lote). Medido na mesma passada, antes e depois (`verify_desempenho --salas 41-42 --query '&cap2=1'`, Pixel 7
+  emulado, CPU 4×, SwiftShader; a s16, que não mudou, é a régua): trabalho do quadro p50 40,6 → 38,0 ms (a s16: 49,7 → 56,8), p95 92,5 → 100,7 (a
+  s16: 119,7 → 153,7), pior 146 → 161 (a s16: 184 → 228); luzes 16, sombra 1, placa 106 + 7 → 104 + 7 MB. Os números de trabalho oscilam mais entre
+  as passadas do que entre as versões (a s16 subiu 14 % sem mudar). A coluna de chamadas do verificador (o máximo numa volta) foi de 304 para 490,
+  mas a mesma conta vista a vista mostra que não é isso: no celular, das mesmas seis posições, **+5 a +9 chamadas e +5 a +6 mil triângulos** (a
+  galeria 260 → 269; a balança 147 → 154; o desvio 58 → 67; a volta para a galeria 442 → 449), e na sala inteira 250 → 261 malhas, as que fazem sombra
+  125 → 125 (os triângulos que fazem sombra 30,6 → 31,4 mil). O máximo da volta depende de onde a câmera para quando a s16 se desenha pela porta.
+- **Testes (05/12):** `tsc`; `verify_c2_cestos` (sem mudança); `verify_i18n`; `npm run verificar -- --tudo` (com a colisão de todas as salas). No
+  navegador, PC 1280 × 720 e celular 844 × 390 com toque, sem erro de página, com ações de verdade: o erro (UM e QUATRO com o dado na PENA: a PENA
+  desce, o escuro, tudo volta), uma corda só (o soquete que falta pisca), a solução (QUATRO e o dado no CRIME: assenta, a porta abre, atravessá-la
+  fecha a demonstração) e a p27 inteira (o Fogo sem esfregar: frio; esfregada e acesa: a pedra corre; a folha). Fotos: `docs/videos/c2s17_arte_entrada.png`,
+  `_balanca.png` (de onde se põe o dado no CRIME), `_desvio.png`, `_boca.png` (a lisa vista da sala), `_fundo.png` (o lampião e a tábua), `_moldura.png`,
+  `_volta.png`, `_erro.png` (a balança mostra o lado) e três do celular (`_entrada_celular`, `_balanca_celular`, `_desvio_celular`); o vídeo da solução:
+  `docs/videos/c2s17.mp4`.
+- **Ressalvas:** no celular, da galeria, a lanterna do nicho é um ponto (a 13 m, a chama tem menos de um pixel): lê-se o claro das frases, não a
+  lanterna. A luz do lampião pode perder a vez no conjunto de luzes do motor quando se está longe (a 21 m, na galeria), como a luz sem causa de antes.
+- **Para os outros:** **[s18]** quando a s18 existir, tirar o pano `fundo` do vão da grade e conferir que o vão de 2,6 m acaba na boca da parede oeste
+  do salão. **[narrador]** se quiser, a contagem em cima do banco do fundo pode ser de alguém nomeado no diário (hoje é só a contagem de cinco, sem
+  nome).
+
+### 157.6 O Ensaio: os textos (narrador, 05/12)
+Só texto; nenhuma frase em glifo, peso, posição, arte ou som mudou. O detalhe e o porquê em `docs/cap2/textos.md` §3, «O Ensaio».
+- **O nome fica «O Ensaio»** / «The Rehearsal» / «El Ensayo» (`roomnames.ts`; a chave não muda). O apelido dela, por comparação, como no Fio Pesado:
+  viu a Balança Grande do Mirante e a vê de novo pela grade; esta é a mesma máquina, antes da de verdade. Casa com a antessala da arte (§157.5).
+- **A legenda: «Ar frio, lá do fundo.»** / «Cold air, from further in.» / «Aire frío, desde el fondo.» (era o placeholder «Quatro cestos fechados.»,
+  que descrevia a tela). O que se sente da galeria; a arte já dá a causa (a nave fria, o ar do salão pela grade, a teia que balança). Puxa o olho
+  para o fundo (a tábua da porta, o desvio) sem dizer nada da conta. Força 0.
+- **O título dos autos: ANTES** (`autos.ts`; bate; lê desde o cap. 1). DE NOVO ficou de fora: é palavra de final e foi a palavra dela na parede lisa
+  (`HISTORIA.md` B6), e o Escrivão escrevendo a palavra dela seria força 2, proibida nos caps. 1 a 3 (E2). Sem título também não: toda sala de puzzle
+  tem o seu. Não ajuda no puzzle (sem número; as duas cordas não têm ordem). Entra no friso da cena do giz sozinho (`friso.ts` lê `ROOM_AUTOS`), além
+  do Escrivão, no escuro. `docs/cap2/puzzles.md`, a tabela dos títulos, atualizada.
+- **O erro fica o de sempre** («A Casa não aceitou · A balança pendeu.»). **Sem pensamento e sem fala do dado**, como a s16.
+- **A p27 conferida no lugar: fica como está** (7 / 8 / 7 linhas). É o passo seguinte da p24 (agora ela sabe que os pratos se igualam; falta o
+  crime), e a pedra que pergunta é a tábua «CONDENADO CRIME ?» em cima do nicho, à vista. Força 0.
+- **A contagem do banco é dela** (sem texto que diga): a mania de contar, a giz que ela tem desde a p25; nove riscos, um grupo fechado e quatro,
+  parando antes do quinto, como as frases dela. **[cenógrafo]** fica velha, sem risco fresco (o fresco é o do Escrivão na Galeria, força 1). Registrado
+  em `HISTORIA.md` F2.
+- **Testes:** `tsc`; `verify_i18n`; `npm run verificar`.
+
+## 158. A régua nova de dificuldade: justo e muito difícil (pedidos do Pedro, 05/12 e 06/12; enigmista)
+
+**O pedido.** 1ª conversa: os puzzles estão fáceis e óbvios, sempre o mesmo tipo; o jogador tem de pensar O QUE fazer com as mecânicas (The
+Witness). 2ª conversa: «a chance de resolver por sorte é ínfima»; a curva não pode recomeçar fácil a cada capítulo; «tem de ser muito difícil, justo
+e difícil»; **nenhuma dica de mecânica** («esse negócio de ficar piscando é a pior parte»; a única ajuda é sobre os glifos); e **o erro reseta a
+sala** («as coisas voltam pro lugar, o fogo volta, tudo apaga»).
+
+**O documento: `docs/DIFICULDADE.md`** (3ª versão). Só documento e análise: **nenhuma sala nem código do jogo mudou**; o Pedro aprova a lista antes.
+- **As leis (seção 1):** L0 justo (a informação ao alcance de quem procura, solução única provada, dedução, a língua ensinada). **L1 a sorte é
+  ínfima, com números:** a chance de acertar ao acaso numa tentativa (p1) no máximo 1 em 1000 em toda sala de puzzle e segredo (1 em 100 nas no
+  máximo duas introduções de uma face nova); o melhor testador possível que não lê (sem retorno além de «não», cada tentativa custando a montagem
+  inteira) gasta pelo menos 5 vezes o tempo de pensar (3 nas introduções; 8 e mais de 3 h no fim de capítulo). **L2 nenhuma dica de mecânica:** o
+  julgamento diz só sim ou não (sai o lado da balança, MAIS/MENOS no erro, a contagem dos boatos, o soquete que pisca, a cópia, a citação, «A
+  balança pendeu.», «Leve demais»); fica o ensino dos glifos, a resposta física do mundo a uma ação, o estado da máquina à vista, as âncoras de tempo
+  e as ajudas de execução (a mira, o fantasma, «Longe demais»; **[DECIDIR]**). **L3 o erro reseta a sala:** o jogador pede o julgamento num gesto
+  claro (o dado no prato julgado; a última ignição que a porta conta; acender a frase escrita); montar não é tentar e cair num poço não reseta; se a
+  Casa recusa, no escuro (§49) voltam cordas, cestos, pedras, braseiros e óleo, placas, gangorras, frases, o giz ESCRITO e o dado; não voltam o
+  caderno, as anotações, o que se achou, as salas resolvidas e **o que o giz LEU** (a lisa esfregada: o reset tira o progresso, não o
+  conhecimento); uma mensagem diz que a Casa recusou e a sala voltou, nunca por quê (o texto é do narrador); sai o frio dos braseiros; no motor, um
+  contrato só (`estadoInicial()`, `reset()`, `ctx.recusa()`), por sala e não por puzzle.
+- **As medidas e as faixas (seções 2 e 3):** I (a ideia), O (a obviedade), M (a interação), Inf (a informação), F (a força bruta pela L1), e T (o
+  tempo de pensar, fora da nota: T alto com nota baixa é «trabalhosa, não difícil»). Faixa 2 só para as introduções; **faixa 3 para toda sala de
+  puzzle**; faixa 4 no fim do capítulo; abaixo disso a sala não entra.
+- **A curva (seção 4):** não recomeça a cada capítulo; uma ou duas introduções por face, nem essas triviais (ensinar pela descoberta e cobrar logo);
+  depois, tudo no alto. O capítulo 1 entra na mesma régua.
+- **O inventário das ajudas (seção 7):** sala por sala e arquivo por arquivo, nos dois capítulos, tudo o que sai.
+- **A auditoria (seção 11):** no capítulo 2 **ficam só a C7, a C8 e a s16** (tiradas as ajudas); **refazer:** s18, s17, s15, s10, s7, s8, s5, s1, s2
+  e s9 (que vira passagem); **subir o espaço:** s6, s13, s14, s12 e s3. No capítulo 1 (publicado), por prioridade: as leis L2 e L3 em todas; o
+  Tribunal e a Memória; a Lei Pequena, a Sombra, o Fogo que Corre e o Escuro; o Claustro; depois as do começo; a Ponte de Frases fica (1 em 1296),
+  sem a citação.
+- **A s18 nova (seção 12), faixa 4:** a Balança Grande tem, de um lado, o prato do CRIME e, do outro, a viga da PENA com dois pratos (o Móbile em
+  grande): tudo tem de assentar (A = B e A + B = CRIME). A lisa do CRIME diz, esfregada, «CRIME IGUAL QUATRO GRANDE **BOATO**»; quatro cestos em V
+  (a perna queimada manda o cesto para o outro prato), um no braço do CRIME (queimado, sai), duas pedras à vista nos braços da viga; a porta diz só o
+  estado final; o julgamento no escuro. **Solução:** esfregar a lisa; deduzir UM 3, DOIS 5, TRÊS 2, QUATRO 4, CINCO 2, CRIME 9 (o triângulo de
+  boatos e duas paridades); UM para A, DOIS para C, TRÊS e QUATRO para B, queimar o CINCO; o dado em A (7 = 7, 14 = 14). Uma resposta só entre
+  **1944**; **p1 = 1 em 1944**; ao acaso ~13,5 h, o testador ideal ~4,8 h, contra ~35 min de pensar (`node tools/verify_c2_balanca_grande.mjs`,
+  rascunho, OK). A viga dupla foi a medida que decidiu: com uma soma só, um espaço grande só tem resposta única no extremo, que se chuta.
+- **O trabalho (seção 11.2):** o motor comum das leis L2 e L3 primeiro (2 sessões); a s18 (3 + arte 2); depois as refeitas e as que sobem, de meia
+  a 3 sessões cada.
+
+## 159. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
+- **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
+  a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,
+  pulando o puzzle (em um ponto, subia para a galeria do outro lado da parede). A laje e o aro da porta só barram até 3,5 m de altura
+  (`buildDoor`), e em cima da ponte o pé está a 4 m. Agora, entre 2,5 e 7 m, a parede em cima da porta barra (`rects` em `ponte.ts`).
+  Conferido no navegador: o jogador para na parede em todos os pontos da ponte, e empurrar contra as paredes e o corrimão por toda a escada
+  (quatro direções, a cada 80 cm) não leva para fora do fosso.
+- **A escada ficou escada:** os trechos inclinados eram uma laje lisa com o ladrilho do chão esticado em cima. Agora são **degraus de pedra
+  lavrada** (piso claro com focinho, espelho de alvenaria, ~18 cm), um **meio-fio** de pedra na borda de dentro que sobe com a escada e sai
+  4 cm sobre o vazio (a linha que se lê lá de baixo, onde antes era só tijolo) e **quatro pilares** nos cantos de dentro, do chão do fundo até
+  passar do corrimão, com base, faixa, capitel e remate (amarram a espiral e dão o prumo do fosso). Só a imagem: o chão continua sendo a
+  rampa (`groundY`), e os pilares só barram o dado até a altura da escada (como os corrimãos), para não desviar arremessos da galeria para os
+  braseiros do fundo. Nenhuma tocha, braseiro, frase ou soquete mudou de lugar; `verify_ponte` passa.
+
+## 160. Os corredores com luz: tochas e janelas (pedido do Pedro; cenógrafo)
+O Pedro jogou o capítulo 1 e achou os corredores de ligação "sem vida": todos com a mesma luz chapada, a mesma parede e nada para o olho
+pegar. Antes deles só havia pedra e marca (arcos, umidade, musgo, entulho, giz); a regra era "sem luz nova". Agora (`connector.ts`, `lightUp`,
+um sorteio fixo por corredor, que não mexe no resto do enfeite):
+- **Tochas acesas** no meio dos vãos entre os arcos, a cada dois vãos, trocando de lado (nunca uma de frente para a outra) e do outro lado do
+  desenho a giz, com fuligem em cima. Sempre acesas e de enfeite: o fogo do dado não faz nada nelas, e nenhuma fica apagada (uma tocha apagada
+  no caminho pareceria um segredo). Um em cada quatro corredores fica sem tocha nenhuma, para o escuro também contar.
+- **Uma janela alta e estreita** (uma seteira de 34 × 78 cm, com ombreiras, peitoril e verga de pedra lavrada e duas barras de ferro) em uns
+  sete de cada dez corredores do térreo para cima (no subsolo não há "fora"), num vão sem tocha nem desenho. A luz de fora entra num facho com
+  poeira fina e cai no chão do outro lado, com uma luz pálida e neutra. O azul-claro do primeiro teste caía no lilás dela, na paleta do
+  capítulo 1, e foi trocado. Ela é retangular e fica na parede: os 21 furos REDONDOS do teto continuam sendo outra coisa, a que conta no mapa.
+- **No motor:** as luzes do corredor entram no rodízio de luzes da sala dona dele (`adoptLights`, nas coordenadas dela) e o corredor perto tem
+  relógio próprio (`Connector.tick`: a chama anima e a luz oscila). O escuro de castigo apaga essas luzes junto com as da sala (é a mesma escala).
+  As tochas do corredor oscilam só na força, sem o tremor da posição: com ele, a sombra delas seria refeita a cada quadro.
+- Nada disso tem colisão nem fica no caminho; nenhuma sala, puzzle, frase ou tocha de sala mudou.
+- Ficou para depois (pergunta ao Pedro): **símbolos nas paredes**. Glifos de verdade são língua (vão para o caderno, ensinam palavras): o texto
+  seria do narrador e o peso no ensino, do enigmista. Sem língua, dá para pôr relevos de figura, nichos com velas e mais desenhos a giz.
+
+## 161. As passagens que esperam, no jogo (pedido do Pedro; cenógrafo, com o enigmista e o narrador)
+O Pedro aprovou as passagens (`docs/passagens/`) e pediu: "Pode colocar elas no jogo", e que o que fica atrás das portas "tenha um sentido".
+São quatro paredes de **pedra lavrada sem argamassa** (outra mão, outra época), com um **fio de luz fria nas juntas** e **poeira saindo
+delas**, que só abrem voltando com uma ferramenta ou uma palavra que ainda não se tinha. Atrás de cada uma, uma **câmara de significado**: uma
+laje com o glifo talhado em cima e, logo abaixo, o desenho no estilo dos achados do capítulo 2, mais uma **folha dela** num nicho na parede do
+lado. As quatro palavras são as de quem conta o que viu: **EU, VER, CONTAR, ALGUÉM** (o sentido é só dos autores, `textos.md` §6.1).
+- **A peça comum** (`src/scene/passagem.ts`, `makePassagem`): o selo 3 × 5 com a verga, as juntas acesas, o sopro, a câmara com a fresta de luz e
+  o nicho da folha, a parede que **afunda** ou **corre de lado** (2,2 s, o chão tremendo, o som do segredo). Aberta, fica aberta: é salva como
+  marco (`progress`: `p1` a `p4`). Toda peça sólida entra nas superfícies da sala (sem isso, o dado posicionado atravessava o selo). A câmara pode
+  ficar no alto (`y`: a P4 está a 9 m). A luz da folha é mais fraca que a dos nichos de segredo (`makeGemNiche(..., glow)`): numa câmara de 1,8 m,
+  a luz cheia estourava o desenho.
+- **A chave a giz** (`readGlyph`, conferido pelo enigmista com giz escrito do jeito de gente: um quadradinho de 4,2 cm a cada 2 cm de arrasto,
+  um clique é um quadradinho): a Casa lê a lacuna 0,8 s depois do último traço, e só se o giz NAS LACUNAS mudou. Lê a partir de um pontinho
+  (um clique já é o UM); reconhece o **ZERO** antes de tudo pelo que se vê (um anel centrado, com buraco maior que meio quadradinho e a volta
+  inteira); encaixa o desenho na caixa de cada glifo (quem escreve um pouco maior, menor ou fora do meio ainda é lido) e compara com **todos**
+  os glifos de um símbolo (sem isso, SALA, CASA, LIVRO e CHAVE passavam por PORTA). No erro o giz fica (o jogador apaga), e um **sinal de "li"**
+  (a lacuna dá um brilho curto e um estalo de pedra) separa "a Casa leu e não é" de "a Casa não leu".
+- **O som do "li"** (sonoplasta, pedido do Pedro): era o `'plate'` da placa de pressão, que confundia (o jogador procurava uma placa). Agora é
+  um som próprio, `'read'` (`public/audio/sfx/read.mp3`, ~0,3 s): um dente de pedra DENTRO da parede que sobe ao tocar o que foi escrito e cai
+  de volta sem engatar, «tc-toc», baixo, seco e sem altura definida; neutro (nem o `'error'`, que castiga, nem o `'piece'`, a lingueta do passo
+  certo, nem o `'secret'`, a laje que corre quando a parede abre). Só pedra, de duas tomadas do rubberduck (CC0) que nenhum outro som usava
+  (o golpe de pedra em pedra `bfh1_rock_hit_01`, duas vezes, um pouco mais grave, com o corpo surdo do `sfx100v2_hit_02`; quase nada abaixo
+  de 180 Hz, para não lembrar o baque da placa). Sempre igual (é um sinal que se aprende), não abaixa a música, e tentativas seguidas não se
+  empilham (um a cada 0,25 s). Sem a reação do dado à placa (`life.react('thump')` e a fala da placa só valem para a placa). Demonstração
+  para comparar com placa, lingueta e erro: `docs/passagens/som_li.mp3`.
+- **P1 · A Laje Pesada** (Biblioteca, Átrio, parede esquerda, num caixote de alvenaria embaixo da passarela): o **dado de Peso parado na placa**
+  da frente; o Fogo não afunda. Câmara de **EU** (dois vultos; o da esquerda fala com a mão no peito). Como o Peso chega no altar do Tribunal e a
+  volta fica livre, **a P1 já abre no fim do capítulo 1**: por isso a **p28** entrou no caderno (`HER_PAGES`, depois da p18), e ali fica mesmo quando as folhas do capítulo 2 entrarem (decisão
+  do Pedro, pela recomendação do narrador: quem a achou no capítulo 1 não a vê mudar de lugar; `tools/verify_passagens.mjs` confere).
+- **P2 · O Mural sem Nome** (Ala das Pedras): o 5º mural, um toco de giz desenhado, e a lacuna embaixo na parede fixa; escrever **GIZ** a giz
+  abre a porta ao lado, que corre. Câmara de **VER** (o olhar vai a um braseiro, não ao outro).
+- **P3 · O Funil Parado** (o corredor de **entrada** da Biblioteca, vindo do Pano, parede oeste; não o corredor da Balança, porque uma balancinha
+  com pedras numeradas logo antes daquele puzzle confundiria): a frase «▢ ▢ PEQUENO CONFIRMADO» com o soquete embaixo e uma balancinha
+  travada por pinos (três pedras com nomes presas por grampos à esquerda, o prato da direita vazio sob um funil com quatro pedras). **Só a
+  promessa**: a regra (COLOCAR, o funil, o julgamento com o Peso) é do capítulo 2; no capítulo 1 nada reage. Câmara de **CONTAR** (quatro mãos
+  com um a quatro dedos e as pedras embaixo). No motor: `Room.wallCuts` abre o vão na parede do corredor (`connector.ts`; a colisão fica) e o
+  corredor não põe arco, tocha, mancha nem desenho em volta; a sala põe uma tocha na parede da frente.
+- **P4 · A Porta dos Seis** (Escadaria): a portinha dos seis pontos de bronze foi do canto do patamar alto para a **galeria** do patamar alto, na
+  mesma parede, porque ali cabe a câmara e as duas lacunas ficam na parede fixa. A Casa lê as duas casas como um número de dois algarismos de
+  seis em seis e **acende um ponto a cada 0,4 s**: seis abre; mais de seis, os seis piscam; menos, apagam. **UM ZERO** abre (só o Contador do
+  capítulo 3 ensina o ZERO). Câmara de **ALGUÉM** (uma multidão só no sulco e um só vulto em cal).
+- **As folhas** p29, p30 e p31 só aparecem na câmara quando o capítulo delas as puser no caderno (o índice contaria uma folha que não existe).
+- **O que abre hoje:** só a P1 (o giz e o ZERO ainda não chegam). Para testar: `?giz=1` (só em desenvolvimento) liga o giz; `__passagens` e
+  `__p4` no console abrem e leem.

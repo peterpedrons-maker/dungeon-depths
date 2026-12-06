@@ -35,6 +35,12 @@ export interface World {
   // O MUNDO DE VERDADE (DESIGN.md §73): o mapa sai do 3D, em PIXELS do livro (x, y, w, h das salas e os caminhos dos corredores), com o
   // tamanho total `pw` × `ph`; sem isto, o mapa é em células (a fila antiga e o mundo de teste)
   px?: { pw: number; ph: number };
+  // (mapa em pixels) a ORDEM das abas na página, de cima para baixo no prédio (os índices de `floors`); sem isto, a ordem de `floors`. Os
+  // índices não mudam quando entra um andar novo (os riscos do jogador guardam o índice do andar: DESIGN.md §125)
+  tabs?: number[];
+  // (mapa em pixels) O POÇO DE CADA FURO nos andares de cima (DESIGN.md §125): o furo passa por eles até o céu, e o mapa marca ali um anel, sem
+  // céu dentro. Aparece com a sala do furo visitada.
+  shafts?: { key: string; x: number; y: number; floors: number[] }[];
 }
 
 // a sala no andar `f` (salas que atravessam andares aparecem em todos os delas)

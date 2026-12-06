@@ -1,15 +1,16 @@
 import { FACES } from '../faces';
 import type { DiaryState, Stroke } from '../story/diary';
 import { TEXTS } from '../story/texts';
-import { ADV, drawCentered, drawGlyph, drawText, drawWord, LINE, plot, textWidth, wrap } from './font';
+import { ADV, drawCentered, drawGlyph, drawStrokes, drawText, drawWord, INK_TIP, LINE, plot, textWidth, wrap, type InkPlan } from './font';
 import { CELL_H, CELL_W, getWorld, onFloor, shortRoom, type MapRoom } from '../story/worldmap';
 import { T, tx } from '../i18n';
 import { roomTitle } from '../story/roomnames';
+import { faceWord } from '../story/faceglyph';
 
 // o que o caderno escreve por conta própria (títulos, índice) e a letra DELA nas páginas vazias, nos três idiomas (src/i18n.ts). As páginas são
 // estreitas (16 letras por linha): as traduções foram medidas para caber
 // os andares do mapa: térreo (T) e subsolo (S); em inglês G(round) e B(asement), em espanhol B(aja) e S(ótano)
-const FLOORS: Record<string, ReturnType<typeof T>> = { T: T('T', 'G', 'B'), S: T('S', 'B', 'S') };
+const FLOORS: Record<string, ReturnType<typeof T>> = { T: T('T', 'G', 'B'), S: T('S', 'B', 'S'), F: T('S2', 'B2', 'S2'), '2': T('2', '2', '2') };
 const floorLabel = (k: string) => (FLOORS[k] ? tx(FLOORS[k]) : k);
 
 const P = {
@@ -120,6 +121,7 @@ export interface View {
   blink?: boolean;
   hereOff?: boolean; // o "aqui" do mapa pisca devagar: na fase apagada ele não é pintado
   copySel?: number | null; // na CÓPIA: o símbolo tocado (índice na frase copiada); a página da direita vira o lugar de anotar ele
+  inkCard?: number | null; // a face nova que está entrando a tinta (DESIGN.md §149): a página sai SEM o cartão dela (quem o desenha é o book3d)
 }
 // a moldura dourada que pisca em volta de onde o tutorial pede para tocar
 function guideFrame(ctx: CanvasRenderingContext2D, regs: Region[], view: View) {
@@ -187,6 +189,7 @@ function rngf(seed: number) {
   };
 }
 const papers: Record<string, HTMLCanvasElement> = {};
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 // ruído suave (manchas largas do papel)
 function smooth(seed: number, cell: number) {
   const r = rngf(seed);
@@ -223,42 +226,84 @@ function paper(side: 'L' | 'R', v = 0): HTMLCanvasElement {
   const r = rngf(side === 'L' ? 41 : 42);
   const big = smooth(side === 'L' ? 7 : 8, 22);
   const mid = smooth(side === 'L' ? 9 : 10, 7);
+  const stain = smooth(side === 'L' ? 13 : 14, 40);
+  // as fibras do papel: fios curtos e tortos, uns mais claros e outros mais escuros (antes era uma grade diagonal: cara de gerado)
+  const fib = new Float32Array(PW * PH);
+  for (let i = 0; i < 190; i++) {
+    let x = r() * PW;
+    let y = r() * PH;
+    let a = (r() - 0.5) * 1.2 + (r() < 0.3 ? Math.PI / 2 : 0);
+    const len = 2 + r() * 6;
+    const sg = (r() < 0.55 ? -1 : 1) * (0.022 + r() * 0.026);
+    for (let k = 0; k < len; k++) {
+      const xi = Math.floor(x);
+      const yi = Math.floor(y);
+      if (xi >= 0 && yi >= 0 && xi < PW && yi < PH) fib[yi * PW + xi] += sg;
+      a += (r() - 0.5) * 0.6;
+      x += Math.cos(a);
+      y += Math.sin(a);
+    }
+  }
+  // pintas de mofo (foxing): manchinhas redondas e moles, castanho-ferrugem, com um miolo mais escuro (nunca um ponto quadrado: não pode
+  // parecer pedaço de glifo). Guardadas num mapa e misturadas no laço dos pixels
+  const fox = new Float32Array(PW * PH);
+  for (let i = 0; i < 6; i++) {
+    const cx = r() * PW;
+    const cy = r() * PH;
+    const R = 0.8 + r() * 2.2;
+    for (let dy = -5; dy <= 5; dy++)
+      for (let dx = -5; dx <= 5; dx++) {
+        const d = Math.hypot(dx, dy) + (r() - 0.5) * 0.8;
+        const X = Math.round(cx + dx);
+        const Y = Math.round(cy + dy);
+        if (d > R + 2.4 || X < 0 || Y < 0 || X >= PW || Y >= PH) continue;
+        const a = d < R * 0.5 ? 0.26 : d < R ? 0.16 : 0.07 * (R + 2.4 - d);
+        fox[Y * PW + X] = 1 - (1 - fox[Y * PW + X]) * (1 - a);
+      }
+  }
   const img = ctx.createImageData(PW, PH);
   for (let y = 0; y < PH; y++) {
     for (let x = 0; x < PW; x++) {
       const dSpine = side === 'L' ? PW - 1 - x : x;
       const dEdge = side === 'L' ? x : PW - 1 - x;
-      let k = 0.9 + 0.1 * big(x, y) + 0.05 * mid(x, y) + (r() - 0.5) * 0.06;
-      if ((x * 7 + y * 3) % 23 === 0 && r() < 0.5) k *= 0.96; // fibras
+      let k = 0.925 + 0.065 * big(x, y) + 0.04 * mid(x, y) + (r() - 0.5) * 0.045 + fib[y * PW + x];
       // sombra do lombo, suave (o papel afunda para dentro)
       if (dSpine < 22) k *= 0.6 + 0.4 * Math.pow(dSpine / 22, 0.7);
       else if (dSpine < 30) k *= 1.02; // a curva do papel pega um pouco de luz
-      // beirada gasta e escurecida (irregular)
-      const wob = 2.5 + 2 * mid(y * 0.7, x * 0.3);
+      // beirada gasta: mais escura e mais AMARELA (o papel oxida de fora para dentro), irregular
       const de = Math.min(dEdge, y, PH - 1 - y);
-      if (de < wob + 4) k *= 0.8 + 0.2 * Math.min(1, de / (wob + 4));
-      // manchas de umidade
-      k *= 1 - 0.09 * Math.max(0, big(y * 0.8 + 30, x * 0.9) - 0.55) * 3;
+      let yel = 0;
+      if (de < 11) {
+        const wob = 2.5 + 2 * mid(y * 0.7, x * 0.3);
+        if (de < wob + 6) {
+          const t = 1 - Math.min(1, de / (wob + 6));
+          k *= 1 - 0.17 * t;
+          yel = t;
+        }
+      }
+      // a MANCHA DE ÁGUA: o caderno molhou pelo canto de baixo, do lado de fora (a mesma mancha atravessa todas as folhas), com a MARCA DA
+      // MARÉ (a borda mais escura de quando a água secou)
+      const s0 = 0.45 * (y / PH) ** 2 + (dEdge < 60 ? ((60 - dEdge) / 60) * 0.3 : 0);
+      const sv = s0 > 0.22 ? stain(x, y) * 0.6 + s0 : 0; // (longe do canto molhado a mancha nunca chega: nem se calcula)
+      if (sv > 0.82) {
+        k *= 0.965;
+        yel = Math.max(yel, 0.25);
+        if (sv < 0.84) {
+          k *= 0.93;
+          yel = Math.max(yel, 0.6);
+        }
+      }
       const o = (y * PW + x) * 4;
-      img.data[o] = Math.min(255, 238 * k);
-      img.data[o + 1] = Math.min(255, 196 * k);
-      img.data[o + 2] = Math.min(255, 138 * k);
+      const f = fox[y * PW + x];
+      img.data[o] = Math.min(255, 238 * k) * (1 - f) + 150 * f;
+      img.data[o + 1] = Math.min(255, 196 * k * (1 - 0.04 * yel)) * (1 - f) + 84 * f;
+      img.data[o + 2] = Math.min(255, 138 * k * (1 - 0.14 * yel)) * (1 - f) + 42 * f;
       img.data[o + 3] = 255;
     }
   }
   ctx.putImageData(img, 0, 0);
-  // pintas de mofo (foxing): grupinhos castanhos
-  for (let i = 0; i < 7; i++) {
-    const cx = r() * PW;
-    const cy = r() * PH;
-    const n = 2 + Math.floor(r() * 5);
-    for (let k = 0; k < n; k++) {
-      ctx.fillStyle = `rgba(140,82,40,${0.18 + r() * 0.22})`;
-      ctx.fillRect(Math.round(cx + (r() - 0.5) * 6), Math.round(cy + (r() - 0.5) * 6), 1 + Math.floor(r() * 2), 1);
-    }
-  }
-  for (let i = 0; i < 60; i++) {
-    ctx.fillStyle = r() < 0.5 ? 'rgba(122,80,48,0.28)' : 'rgba(255,236,190,0.3)';
+  for (let i = 0; i < 50; i++) {
+    ctx.fillStyle = r() < 0.5 ? 'rgba(122,80,48,0.2)' : 'rgba(255,236,190,0.28)';
     ctx.fillRect(Math.floor(r() * PW), Math.floor(r() * PH), 1, 1);
   }
   // marcas de uso, cada uma num canto que o texto não usa
@@ -382,13 +427,15 @@ function heading(ctx: CanvasRenderingContext2D, text: string, side: 'L' | 'R', y
   drawCentered(ctx, text, cx, y, INK);
   rule(ctx, Math.round(cx), y + 13, CW / 2 - 8);
 }
-// fio com as pontas afinando (pontilhado) e um losango no meio
+// fio com um losango no meio e, nas pontas, um rabicho de pena em onda (aberto: nada de argola nem de ponto na ponta, que é coisa de glifo)
 function rule(ctx: CanvasRenderingContext2D, cx: number, y: number, half: number) {
   ctx.fillStyle = INK2;
-  ctx.fillRect(cx - half + 6, y, 2 * half - 12, 1);
-  for (let k = 0; k < 3; k++) {
-    ctx.fillRect(cx - half + k * 2, y, 1, 1);
-    ctx.fillRect(cx + half - 1 - k * 2, y, 1, 1);
+  ctx.fillRect(cx - half + 5, y, 2 * half - 10, 1);
+  // os caracóis: saem do fio, sobem e voltam por baixo (o da direita é o espelho)
+  const curl: [number, number][] = [[0, 0], [-1, -1], [-2, -1], [-3, 0], [-4, 1], [-5, 1], [-6, 0]];
+  for (const [dx, dy] of curl) {
+    ctx.fillRect(cx - half + 5 + dx, y + dy, 1, 1);
+    ctx.fillRect(cx + half - 6 - dx, y + dy, 1, 1);
   }
   ctx.fillStyle = PAPER_BG;
   ctx.fillRect(cx - 4, y, 9, 1);
@@ -396,6 +443,13 @@ function rule(ctx: CanvasRenderingContext2D, cx: number, y: number, half: number
   ctx.fillStyle = INK2;
   ctx.fillRect(cx - 6, y, 1, 1);
   ctx.fillRect(cx + 6, y, 1, 1);
+}
+// as pautas do caderno (as folhas onde se escreve corrido: o relato dela, os textos, as notas): um fio azul-acinzentado desbotado embaixo de
+// cada linha, fraco, para o texto continuar sendo a coisa mais escura da folha
+const RULING = 'rgba(96,108,128,0.2)';
+function ruled(ctx: CanvasRenderingContext2D, x0: number, y0: number, n: number) {
+  ctx.fillStyle = RULING;
+  for (let i = 0; i < n; i++) ctx.fillRect(x0 - 2, y0 + i * LINE + 9, CW + 2, 1);
 }
 
 function chrome(ctx: CanvasRenderingContext2D, side: 'L' | 'R', spread: number, lay: Layout, out: Region[], torn = false) {
@@ -548,38 +602,78 @@ function wear(ctx: CanvasRenderingContext2D, side: 'L' | 'R', spread: number) {
   }
 }
 
-// um dadinho desenhado (cantos arredondados, os pontos da face); selada = tracejado e um "?" no meio
-const PIPS: Record<number, [number, number][]> = {
-  1: [[1, 1]],
-  2: [[0, 0], [2, 2]],
-  3: [[0, 0], [1, 1], [2, 2]],
-  4: [[0, 0], [2, 0], [0, 2], [2, 2]],
-  5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
-  6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]],
-};
-function dieFace(ctx: CanvasRenderingContext2D, x: number, y: number, n: number, open: boolean) {
-  const S = 16;
-  if (open) {
-    ctx.fillStyle = 'rgba(90,50,20,0.25)';
-    ctx.fillRect(x + 1, y + S, S - 1, 1);
-    ctx.fillRect(x + S, y + 1, 1, S - 1);
-    ctx.fillStyle = HILITE;
-    ctx.fillRect(x + 1, y + 1, S - 2, S - 2);
-  }
-  ctx.fillStyle = open ? INK : INK2;
-  for (let i = 1; i < S - 1; i++) {
-    if (open || i % 3 !== 0) {
+// a face no caderno (DESIGN.md §147): um cartãozinho colado no papel; uma interrogação até a face ter glifo (liberada e com a palavra já
+// vista), depois o glifo dela a tinta
+const PENCIL_LINE = 'rgba(122,80,48,0.55)';
+export const FACE_CARD = 28; // o lado do cartãozinho de uma face (px da página)
+// onde fica o cartão da face n (as faces 1 a 3 na página da esquerda, 4 a 6 na da direita)
+export function faceCardRect(n: number): { side: 'L' | 'R'; x: number; y: number } {
+  const k = FACES.findIndex((f) => f.n === n);
+  const side = k < 3 ? 'L' : 'R';
+  return { side, x: X0(side), y: (side === 'L' ? 34 : 22) + (k % 3) * 40 };
+}
+// o fundo do cartão: a sombrinha (está colado no papel), o papel dele e a borda (cheia quando tem glifo; tracejada na interrogação)
+function cardBase(ctx: CanvasRenderingContext2D, x: number, y: number, solid: boolean) {
+  const S = FACE_CARD;
+  ctx.fillStyle = solid ? HILITE : 'rgba(250,226,180,0.45)';
+  ctx.fillRect(x, y, S, S);
+  ctx.fillStyle = solid ? INK : INK2;
+  for (let i = 0; i < S; i++) {
+    if (solid || i % 3 !== 1) {
       ctx.fillRect(x + i, y, 1, 1);
       ctx.fillRect(x + i, y + S - 1, 1, 1);
       ctx.fillRect(x, y + i, 1, 1);
       ctx.fillRect(x + S - 1, y + i, 1, 1);
     }
   }
-  if (!open) {
-    drawCentered(ctx, '?', x + S / 2, y + 3, INK2);
-    return;
+}
+function cardShadow(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.fillStyle = 'rgba(90,50,20,0.22)';
+  ctx.fillRect(x + 1, y + FACE_CARD, FACE_CARD, 1);
+  ctx.fillRect(x + FACE_CARD, y + 1, 1, FACE_CARD);
+}
+function faceCard(ctx: CanvasRenderingContext2D, x: number, y: number, word: string | null) {
+  const S = FACE_CARD;
+  cardShadow(ctx, x, y);
+  cardBase(ctx, x, y, !!word);
+  if (word) drawWord(ctx, word, x + 2, y + 2, S - 4, S - 4, INK);
+  else drawCentered(ctx, '?', x + S / 2, y + 7, SEPIA, 2);
+}
+// A FACE NOVA ENTRA A TINTA (DESIGN.md §149): um quadro do cartão no instante t (s, 0..INK_DUR). A interrogação some enquanto o cartão
+// assenta (0 a 0,35 s) e o glifo se escreve traço por traço, na ordem da escrita (0,25 a 1,1 s), com o trecho recém-escrito preto-azulado (tinta
+// molhada) e uma gota na ponta da pena; no fim, seca no tom da tinta de sempre. Desenha só o cartão (quem chama repõe o papel embaixo antes),
+// sem alocar nada: o `plan` é feito uma vez (`wordStrokes`), no mesmo lugar em que `drawWord` desenharia a palavra.
+export const INK_DUR = 1.2;
+const WET = '#1f1d33'; // a tinta ferrogálica sai preto-azulada da pena e seca parda (a INK)
+// o cartão da interrogação, sem sombra, num canvas próprio (FACE_CARD x FACE_CARD, fundo transparente): feito uma vez, para a tinta
+export function drawQCard(ctx: CanvasRenderingContext2D) {
+  cardBase(ctx, 0, 0, false);
+  drawCentered(ctx, '?', FACE_CARD / 2, 7, SEPIA, 2);
+}
+export function drawInkCard(ctx: CanvasRenderingContext2D, x: number, y: number, plan: InkPlan, t: number, q: CanvasImageSource) {
+  const a = Math.min(1, Math.max(0, t / 0.35));
+  cardShadow(ctx, x, y);
+  ctx.globalAlpha = a;
+  cardBase(ctx, x, y, true);
+  if (a < 1) {
+    ctx.globalAlpha = 1 - a;
+    ctx.drawImage(q, x, y);
   }
-  for (const [a, b] of PIPS[n] ?? []) ctx.fillRect(x + 3 + a * 4, y + 3 + b * 4, 2, 2);
+  ctx.globalAlpha = 1;
+  const f = Math.min(1, Math.max(0, (t - 0.25) / 0.85));
+  if (f <= 0) return;
+  drawStrokes(ctx, plan, 0, f, INK);
+  const wet = t < 1.1 ? 1 : Math.max(0, 1 - (t - 1.1) / 0.1); // (seca nos últimos 0,1 s)
+  if (wet > 0) {
+    ctx.globalAlpha = wet;
+    drawStrokes(ctx, plan, Math.max(0, f - 0.2), f, WET);
+    ctx.globalAlpha = 1;
+    if (f < 1) {
+      // a gota na ponta da pena (2 x 2: o traço tem 1 px)
+      ctx.fillStyle = WET;
+      ctx.fillRect(Math.round(INK_TIP.x) - 1, Math.round(INK_TIP.y) - 1, 2, 2);
+    }
+  }
 }
 // os ícones do índice (8x8, a pena de quem escreve à mão)
 function indexIcon(ctx: CanvasRenderingContext2D, i: number, x: number, y: number) {
@@ -617,37 +711,56 @@ function indexIcon(ctx: CanvasRenderingContext2D, i: number, x: number, y: numbe
     P([[5, 1], [6, 2], [4, 2], [6, 3], [3, 3], [5, 4], [2, 4], [4, 5]]);
   }
 }
-// guarda (o avesso da capa): papel vinho escuro, liso, com um padrão miúdo e apagado de losangos e pontinhos dourados,
-// e a etiqueta do dono colada: DIÁRIO, o dado e as duas linhas
-function endpaper(ctx: CanvasRenderingContext2D, label = true) {
-  const img = ctx.createImageData(PW, PH);
+// guarda (o avesso da capa): papel vinho escuro com um padrão miúdo de losangos e pontinhos dourados, IMPRESSO e já apagado (a tinta pegou
+// desigual e gastou: some em manchas), e a etiqueta do dono colada: DIÁRIO, o dado e as duas linhas. A dobra do couro cobre as beiradas.
+// O fundo é desenhado uma vez só (antes era refeito pixel a pixel a cada redesenho da folha do índice)
+let endBase: HTMLCanvasElement | null = null;
+function endpaperBase(): HTMLCanvasElement {
+  if (endBase) return endBase;
+  const c = document.createElement('canvas');
+  c.width = PW;
+  c.height = PH;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(PW, PH);
   const n = smooth(77, 18);
+  const fade = smooth(78, 13);
   const rr = rngf(79);
   for (let y = 0; y < PH; y++)
     for (let x = 0; x < PW; x++) {
       const dSpine = PW - 1 - x;
-      let k = (0.88 + 0.12 * n(x, y) + (rr() - 0.5) * 0.05) * (dSpine < 18 ? 0.6 + (0.4 * dSpine) / 18 : 1);
-      // o padrão: a cada 12 px um losango vazado, e um ponto no meio de cada vão
+      const k = (0.88 + 0.12 * n(x, y) + (rr() - 0.5) * 0.05) * (dSpine < 18 ? 0.6 + (0.4 * dSpine) / 18 : 1);
+      // o padrão: a cada 12 px um losango vazado, e um ponto no meio de cada vão; a impressão falha em manchas e pixel a pixel
       const gx = ((x % 12) + 12) % 12;
       const gy = ((y % 12) + 12) % 12;
       const dd = Math.abs(gx - 6) + Math.abs(gy - 6);
-      const gold = dd === 3 || (gx === 0 && gy === 0);
+      const ink = clamp01(fade(x, y) * 1.5 - 0.1) * (rr() < 0.12 ? 0.4 : 1);
+      const p = dd === 3 || (gx === 0 && gy === 0) ? ink : 0;
       const o = (y * PW + x) * 4;
-      if (gold) k *= 1;
-      img.data[o] = (gold ? 150 : 88) * k;
-      img.data[o + 1] = (gold ? 108 : 34) * k;
-      img.data[o + 2] = (gold ? 62 : 28) * k;
+      img.data[o] = (88 + (150 - 88) * p) * k;
+      img.data[o + 1] = (34 + (108 - 34) * p) * k;
+      img.data[o + 2] = (28 + (62 - 28) * p) * k;
       img.data[o + 3] = 255;
     }
-  ctx.putImageData(img, 0, 0);
-  // a dobra do couro por cima das beiradas da guarda
-  ctx.fillStyle = '#5a2216';
-  ctx.fillRect(0, 0, PW, 4);
-  ctx.fillRect(0, PH - 4, PW, 4);
-  ctx.fillRect(0, 0, 4, PH);
-  ctx.fillStyle = 'rgba(255,190,150,0.25)';
-  ctx.fillRect(4, 4, PW - 4, 1);
-  ctx.fillRect(4, 4, 1, PH - 8);
+  g.putImageData(img, 0, 0);
+  // a dobra do couro por cima das beiradas da guarda (com o couro esfolado na quina e a cola que escureceu a beirada do papel)
+  g.fillStyle = 'rgba(16,4,2,0.35)';
+  g.fillRect(4, 5, PW - 4, 2);
+  g.fillRect(4, PH - 6, PW - 4, 1);
+  g.fillRect(5, 4, 2, PH - 8);
+  g.fillStyle = '#5a2216';
+  g.fillRect(0, 0, PW, 4);
+  g.fillRect(0, PH - 4, PW, 4);
+  g.fillRect(0, 0, 4, PH);
+  g.fillStyle = 'rgba(142,90,58,0.45)';
+  for (const [x, y, w, h] of [[0, 0, 3, 2], [0, 0, 2, 3], [0, PH - 2, 3, 2], [0, PH - 3, 2, 3]]) g.fillRect(x, y, w, h);
+  g.fillStyle = 'rgba(255,190,150,0.25)';
+  g.fillRect(4, 4, PW - 4, 1);
+  g.fillRect(4, 4, 1, PH - 8);
+  endBase = c;
+  return c;
+}
+function endpaper(ctx: CanvasRenderingContext2D, label = true) {
+  ctx.drawImage(endpaperBase(), 0, 0);
   if (!label) return;
   // a etiqueta colada (papel claro, moldura dupla, levemente torta não: reta e limpa, para ler)
   // (CUADERNO e NOTEBOOK têm 8 letras: a etiqueta alarga 6 pixels e o passo das letras aperta 1)
@@ -680,6 +793,21 @@ function endpaper(ctx: CanvasRenderingContext2D, label = true) {
 
 // o papel de uma folha sem nada escrito (as folhas do meio de um maço virando de uma vez, book3d.ts)
 export const blankPaper = (side: 'L' | 'R') => paper(side, 0);
+// gera de antemão, UM pedaço por chamada, os papéis (cada folha com a sua marca de uso) e a guarda; o livro chama quando o navegador está à
+// toa, para a 1ª virada até cada folha não pagar o papel dela no meio da animação. Devolve se ainda falta algum
+export function warmPaper(): boolean {
+  for (const side of ['L', 'R'] as const)
+    for (let v = 0; v < 4; v++)
+      if (!papers[side + v]) {
+        paper(side, v);
+        return true;
+      }
+  if (!endBase) {
+    endpaperBase();
+    return true;
+  }
+  return false;
+}
 
 // a linha das folhas dela no índice, ANTES de o personagem ler o relato (ele ainda não sabe de quem é o caderno); depois, "Dela"
 export const HER_ROW_BEFORE = P.leaves;
@@ -837,8 +965,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
   if (s === 0) {
     {
       drawCentered(ctx, tx(P.index), PW / 2 + 4, 18, INK, 2);
-      ctx.fillStyle = INK2;
-      ctx.fillRect(x0 + 8, 40, CW - 16, 1);
+      rule(ctx, Math.round(x0 + CW / 2), 40, CW / 2 - 6);
       // [rótulo, contagem, folha, ícone]
       const rows: [string, string, number, number][] = [
         // (a NOTA, a 1ª folha depois do relato, só cai no cap. 5: até ser achada, não entra na contagem; o buraco dela fica à vista)
@@ -866,6 +993,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
       });
       ctx.fillStyle = INK2;
       ctx.fillRect(x0 + 8, 137, CW - 16, 1);
+      diamond(ctx, Math.round(x0 + CW / 2), 137, INK2);
       drawCentered(ctx, tx(P.putAway), x0 + CW / 2, 141, INK2);
       regions.push({ x: x0, y: 139, w: CW, h: 13, id: 'close' });
     }
@@ -908,22 +1036,40 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
   } else if (s === lay.copyAt && d.copy) {
     renderCopy(ctx, side, x0, d, view, regions);
   } else if (s === lay.facesAt) {
-    // as faces, sem explicação: o nome das que o dado já tem; nas outras, só o "?" dela
+    // as faces (DESIGN.md §147), sem número nem nome: todas começam numa interrogação; a face que o dado ganhou (e cuja palavra ele já viu)
+    // vira o GLIFO dela, a tinta, e ao lado vai o que ELE anotou para essa palavra no dicionário (a última linha: as respostas às perguntas
+    // do dado entram embaixo); nada anotado = a linha a lápis esperando. Tocar numa face com glifo abre a palavra no dicionário.
     if (side === 'L') heading(ctx, tx(P.FACES), side);
     const list = side === 'L' ? FACES.slice(0, 3) : FACES.slice(3, 6);
     list.forEach((f, i) => {
-      const y = 32 + i * 40;
-      dieFace(ctx, x0, y, f.n, f.unlocked);
-      drawText(ctx, f.unlocked ? tx(f.name) : '?', x0 + 22, y + 1, f.unlocked ? INK : SEPIA);
+      const y = (side === 'L' ? 34 : 22) + i * 40;
+      const w = faceWord(f.n, d);
+      if (!(w && view.inkCard === f.n)) faceCard(ctx, x0, y, w); // (a que entra a tinta é desenhada à parte, por cima do papel)
+      if (!w) return;
+      const tx0 = x0 + 36;
+      const note = (d.notes[w] ?? '').split('\n').map((l) => l.trim()).filter(Boolean).pop() ?? '';
+      const per = Math.floor((x0 + CW - tx0) / ADV);
+      if (note) {
+        const ls = wrap(note, per);
+        const two = ls.slice(0, 2);
+        if (ls.length > 2) two[1] = `${two[1].slice(0, per - 1).trimEnd()}…`;
+        two.forEach((l, k) => drawText(ctx, l, tx0, y + (two.length === 1 ? 9 : 4) + k * LINE, INK));
+      } else {
+        ctx.fillStyle = PENCIL_LINE;
+        for (let px = tx0; px < x0 + CW - 2; px += 2) ctx.fillRect(px, y + 19, 1, 1);
+      }
+      regions.push({ x: x0 - 2, y: y - 2, w: CW + 4, h: 32, id: `word:${w}` });
     });
   } else if (s >= lay.herAt && s < lay.dictAt) {
     // as páginas DELA: o relato (as duas primeiras, para no meio da frase) e, depois, as folhas arrancadas (buracos até serem achadas)
     const k = (s - lay.herAt) * 2 + (side === 'L' ? 0 : 1);
     if (k < HER_RELATO.length) {
+      ruled(ctx, x0, 18, 13);
       lines(ctx, HER_RELATO[k].flatMap((p) => ['', ...wrap(tx(p), CH)]).slice(1), x0, 18, SEPIA, 13);
     } else if (k - HER_RELATO.length < HER_PAGES.length) {
       const pg = HER_PAGES[k - HER_RELATO.length];
       if ((d.pages ?? []).includes(pg.id)) {
+        ruled(ctx, x0, 18, 13);
         tape(ctx, side);
         lines(ctx, pg.body.flatMap((p) => ['', ...wrap(tx(p), CH)]).slice(1), x0, 18, SEPIA, 13);
       } else tornPage(ctx, side, k);
@@ -940,6 +1086,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
       const wrapped = all.flatMap((l, i) => (i < 2 ? wrap(l, CH) : [l]));
       const cap = Math.floor((PH - 46) / LINE);
       const part = wrapped.slice(side === 'L' ? 0 : cap, side === 'L' ? cap : cap * 2);
+      ruled(ctx, x0, 16, cap);
       part.forEach((l, i) => drawText(ctx, l, x0, 16 + i * LINE, side === 'L' && i === 0 ? INK : side === 'L' && i === 1 ? INK2 : INK));
     }
   } else {
@@ -949,17 +1096,11 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
     if (side === 'L') {
       heading(ctx, tx(P.NOTES), side);
       lines(ctx, all.length || editing ? all : wrap('...', CH), x0, 34, all.length || editing ? INK : INK2, 12);
-      for (let i = 0; i < 12; i++) {
-        ctx.fillStyle = 'rgba(122,80,48,0.28)';
-        ctx.fillRect(x0, 34 + i * LINE + 9, CW, 1);
-      }
+      ruled(ctx, x0, 34, 12);
       regions.push({ x: x0 - 2, y: 30, w: CW + 4, h: 124, id: 'edit:free' });
     } else {
       lines(ctx, all.slice(12), x0, 16, INK, 13);
-      for (let i = 0; i < 13; i++) {
-        ctx.fillStyle = 'rgba(122,80,48,0.28)';
-        ctx.fillRect(x0, 16 + i * LINE + 9, CW, 1);
-      }
+      ruled(ctx, x0, 16, 13);
       regions.push({ x: x0 - 2, y: 12, w: CW + 4, h: 140, id: 'edit:free' });
     }
   }
@@ -1074,6 +1215,18 @@ function drawHoles(ctx: CanvasRenderingContext2D, r: MapRoom, ox: number, oy: nu
     ctx.fillStyle = SKY;
     ctx.fillRect(x - 1, y - 1, 3, 3);
   }
+}
+
+// O POÇO DE UM FURO num andar de cima (DESIGN.md §125): o mesmo aro do furo, sem o céu dentro (o furo é de uma sala mais embaixo; por ali só
+// passa o poço dele, até o céu). É o que deixa as faces inteiras na aba de cima: no 2º andar, as quatro juntas.
+function drawShaft(ctx: CanvasRenderingContext2D, fx: number, fy: number) {
+  const x = Math.round(fx);
+  const y = Math.round(fy);
+  ctx.fillStyle = INK;
+  ctx.fillRect(x - 1, y - 2, 3, 1);
+  ctx.fillRect(x - 1, y + 2, 3, 1);
+  ctx.fillRect(x - 2, y - 1, 1, 3);
+  ctx.fillRect(x + 2, y - 1, 1, 3);
 }
 
 // "AQUI" (pedido do Pedro): escrito em vermelho FORA da sala, num pedaço vazio do papel, com uma seta CURVA até ela (a seta reta é palavra
@@ -1226,10 +1379,12 @@ function buildMap(view: View, d: DiaryState, lay: Layout): { cvs: HTMLCanvasElem
   const { ox, oy } = mapOrigin();
   regs.push({ x: MAP_AREA.x, y: MAP_AREA.y, w: MAP_AREA.w, h: MAP_AREA.h, id: 'map' });
 
-  // abas dos andares (a chave é 'T'/'S', térreo e subsolo; só o rótulo muda com o idioma)
-  w.floors.forEach((key, i) => {
+  // abas dos andares (a chave é 'T'/'S'/'F'/'2': térreo, subsolo, subsolo fundo, 2º andar; só o rótulo muda com o idioma), na ordem do prédio
+  // (`tabs`: de cima para baixo), cada uma com o índice dela de sempre
+  (w.tabs ?? w.floors.map((_, i) => i)).forEach((i, slot) => {
+    const key = w.floors[i];
     const label = floorLabel(key);
-    const bx = 14 + i * 22;
+    const bx = 14 + slot * 22;
     const on = i === fl;
     if (on) {
       cx.fillStyle = HILITE;
@@ -1290,6 +1445,7 @@ function buildMap(view: View, d: DiaryState, lay: Layout): { cvs: HTMLCanvasElem
     }
   }
   for (const r of roomsHere) if (visited(r.key)) drawRoom(cx, r, ox, oy, !!d.here && named(r.key, [d.here]), !!w.px);
+  for (const sh of w.shafts ?? []) if (sh.floors.includes(fl) && visited(sh.key)) drawShaft(cx, ox + sh.x, oy + sh.y);
   // OS TÍTULOS DOS AUTOS já lidos (HISTORIA.md, parte D): o glifo pequeno no meio da sala, em sépia, sem legenda nenhuma
   for (const r of roomsHere) {
     if (!visited(r.key) || !named(r.key, d.autos ?? [])) continue;

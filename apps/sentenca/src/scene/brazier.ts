@@ -68,6 +68,7 @@ export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit =
   for (let i = 0; i < 5; i++) {
     const coal = new THREE.Mesh(new THREE.DodecahedronGeometry((useModel ? 0.06 : 0.11) * s), coalMat);
     coal.userData.noShadow = true;
+    coal.userData.noCollide = true; // (as brasas na cesta: a caixa da cesta segura o dado em cima delas, DESIGN.md §124)
     coal.position.set(x + Math.cos(i * 1.3) * coalR, y0 + ((useModel ? 1.06 : 1.12) + (i % 2) * 0.04) * s, z + Math.sin(i * 1.3) * coalR);
     kit.group.add(coal);
   }

@@ -7,6 +7,7 @@
 // Canais fortes: 'efeito' (o glifo brilha quando o significado acontece), 'demo' (demonstração), 'rotulo' (o nome talhado no próprio objeto),
 // 'figura' (mural com desenho + frase), 'dado' (o dado mostra o rabisco), 'deducao' (a sala guia a dedução). Fracos: 'frase', 'diario', 'fala'.
 // Uso: node tools/verify_vocabulario.mjs
+// (a numeração das salas aqui é a do plano de puzzles, 1 a 18 + R1 a R5; a da bíblia e da tela é 1 a 24, na mesma ordem: HISTORIA.md D3)
 import { readFileSync } from 'node:fs';
 const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
 const IDS = new Set((Array.isArray(LEX) ? LEX : Object.values(LEX)).map((w) => w.id));

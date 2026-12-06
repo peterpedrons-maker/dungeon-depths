@@ -19,6 +19,7 @@ import { emberTexture } from './fire';
 import { drawGlyphPart } from '../../book/font';
 import { glyphsOf } from '../../story/lexicon';
 import { mkBox, shotGate } from './shell';
+import { CAP2 } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
 
@@ -106,6 +107,38 @@ export function buildBalanca(ctx: Ctx): Room {
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = H;
   kit.add(ceil);
+  // (capítulo 2, só com ?cap2=1; DESIGN.md §136.1) O ARQUIVO ALTO fica em cima desta sala, e a grade no chão dele dá para cá: o poço desce 3,8 m e
+  // sai no teto, atrás do suporte do prato da direita. A boca só existe DEPOIS de a sala resolvida (a Casa a abre): enquanto o puzzle está de pé, o
+  // teto é o de sempre (um alçapão logo atrás das cordas leria como parte delas). Daqui é uma boca escura com o aro de ferro, alto demais para o
+  // dado (`clampDie` segura em H); o poço e a grade são do Arquivo
+  const GRADE_ARQ = [1.1, 2.3, -1.75, -0.55]; // (x0, x1, z0, z1, local; o Arquivo diz onde, `GRADE` em c2arquivo.ts)
+  let hatch: THREE.Group | null = null;
+  if (CAP2) {
+    const sh = new THREE.Shape().absarc(0, 0, R, 0, Math.PI * 2, false);
+    const [gx0, gx1, gz0, gz1] = GRADE_ARQ;
+    // (o círculo deitado com +90° em x leva o y da forma para +z: o furo vai em (x, z))
+    sh.holes.push(new THREE.Path().moveTo(gx0, gz0).lineTo(gx0, gz1).lineTo(gx1, gz1).lineTo(gx1, gz0).lineTo(gx0, gz0));
+    const hg = new THREE.ShapeGeometry(sh, 56);
+    // (a mesma UV do círculo: de 0 a 1 no diâmetro, o tijolo no mesmo lugar)
+    const p = hg.attributes.position as THREE.BufferAttribute;
+    const uv = hg.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + R) / (2 * R), (p.getY(i) + R) / (2 * R));
+    hatch = new THREE.Group();
+    const holed = new THREE.Mesh(hg, ceil.material);
+    holed.rotation.x = Math.PI / 2;
+    holed.position.y = H;
+    hatch.add(holed);
+    // a boca: o aro de ferro em volta do furo, rente ao teto
+    const iron = lambert(null, 0x2a2e34);
+    const fw = 0.08;
+    for (const [w, d, x, z] of [[gx1 - gx0 + 2 * fw, fw, (gx0 + gx1) / 2, gz0 - fw / 2], [gx1 - gx0 + 2 * fw, fw, (gx0 + gx1) / 2, gz1 + fw / 2], [fw, gz1 - gz0, gx0 - fw / 2, (gz0 + gz1) / 2], [fw, gz1 - gz0, gx1 + fw / 2, (gz0 + gz1) / 2]] as const) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), iron);
+      b.position.set(x, H - 0.03, z);
+      hatch.add(b);
+    }
+    hatch.visible = false;
+    kit.group.add(hatch);
+  }
   const door = buildDoor(kit, { x0: -HALF, x1: HALF, z0: -ZH, h: H, lamps: 5, connected: true });
   const entrance = buildEntrance(kit, { x0: -HALF, x1: HALF, z: ZH, h: H });
   // um anel de pedra clara no chão em volta da balança
@@ -185,6 +218,7 @@ export function buildBalanca(ctx: Ctx): Room {
       const bz = Math.sin(a) * (PAN_R - 0.06);
       const len = Math.hypot(bx, CHAIN, bz);
       const ch = new THREE.Mesh(new THREE.BoxGeometry(0.022, len, 0.022), iron);
+      ch.userData.noCollide = true; // (a corrente do prato: 2 cm; o prato e o travessão é que seguram o dado, §124)
       ch.position.set(bx / 2, CHAIN / 2, bz / 2);
       ch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-bx, CHAIN, -bz).normalize());
       g.add(ch);
@@ -193,6 +227,15 @@ export function buildBalanca(ctx: Ctx): Room {
   });
   let theta = 0;
   let omega = 0;
+  // A BALANÇA É SÓLIDA E SE MEXE (DESIGN.md §124): o travessão em oito pedaços e os pratos ganham caixas que andam com eles (o dado não passa mais
+  // por dentro do bronze); as correntes finas dos pratos (2 cm) ficam de fora. As caixas são as mesmas a cada quadro, só mudam de lugar
+  const BAR_N = 8;
+  const barBoxes: Box[] = Array.from({ length: BAR_N }, () => mkBox(0, 0, 0, 0, 0, 0));
+  const panBoxes: Box[] = pans.map(() => mkBox(0, 0, 0, 0, 0, 0));
+  const needleBox = mkBox(0, 0, 0, 0, 0, 0);
+  boxes.push(...barBoxes, ...panBoxes, needleBox);
+  // (parados: a capa do poste, a haste e o mostrador do fiel)
+  boxes.push(mkBox(-0.23, PIV - 0.28, -0.21, 0.23, PIV - 0.12, 0.21), mkBox(-0.04, PIV + 0.08, -0.03, 0.04, PIV + 0.6, 0.03), mkBox(-0.25, PIV + 0.6, -0.04, 0.25, PIV + 0.9, 0.04));
   const placeBalance = () => {
     beam.rotation.z = theta;
     for (const p of pans) {
@@ -200,6 +243,26 @@ export function buildBalanca(ctx: Ctx): Room {
       p.y = PIV + p.side * ARM * Math.sin(theta) - CHAIN;
       p.g.position.set(p.x, p.y, 0);
     }
+    const c = Math.cos(theta);
+    const sn = Math.sin(theta);
+    const half = ARM + 0.1;
+    barBoxes.forEach((b, k) => {
+      const u0 = -half + (2 * half * k) / BAR_N;
+      const u1 = -half + (2 * half * (k + 1)) / BAR_N;
+      const y0 = PIV + u0 * sn;
+      const y1 = PIV + u1 * sn;
+      b.min.set(Math.min(u0, u1) * c, Math.min(y0, y1) - 0.08, -0.1);
+      b.max.set(Math.max(u0, u1) * c, Math.max(y0, y1) + 0.08, 0.1);
+    });
+    pans.forEach((p, k) => {
+      panBoxes[k].min.set(p.x - PAN_R, p.y - 0.05, -PAN_R);
+      panBoxes[k].max.set(p.x + PAN_R, p.y + 0.08, PAN_R);
+    });
+    // a agulha do fiel (gira com o travessão): de 6 cm acima do eixo até a ponta, a 80 cm
+    const ax = -sn * 0.06;
+    const bx = -sn * 0.8;
+    needleBox.min.set(Math.min(ax, bx) - 0.04, PIV + c * 0.06, -0.08);
+    needleBox.max.set(Math.max(ax, bx) + 0.04, PIV + c * 0.8, 0.08);
   };
   placeBalance();
 
@@ -226,6 +289,9 @@ export function buildBalanca(ctx: Ctx): Room {
     // embaixo, a pedra lisa (de baixo, o número de ponta-cabeça confundiria)
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(e, e, e), [face, face, plain, plain, face, face]);
     kit.group.add(mesh);
+    // (o peso pendurado fica de fora da colisão, acima de 3 m: a corda CURTA tem 30 cm entre dois pesos, menos que o dado (44 cm); com caixas, o
+    // dado que vai queimá-la bateria num peso antes. Caído no prato, ele ganha caixa: `wBox`. DESIGN.md §124, a decidir com o enigmista)
+    mesh.userData.noCollide = true;
     const hx = side * ARM + ox;
     const hz = oz;
     const ropeLen = top - (hy + e / 2);
@@ -276,6 +342,8 @@ export function buildBalanca(ctx: Ctx): Room {
     }
   };
   hangAll();
+  const wBox: Box[] = weights.map(() => mkBox(0, -50, 0, 0, -50, 0));
+  boxes.push(...wBox);
   const inPan = (side: number) => weights.filter((w) => w.state === 'in' && w.side === side);
   const panMass = (side: number) => inPan(side).reduce((s, w) => s + MASS[w.size], 0);
 
@@ -311,6 +379,9 @@ export function buildBalanca(ctx: Ctx): Room {
   bowlIn.rotation.x = -Math.PI / 2;
   bowlIn.position.set(BOWL.x, BOWL.y + 0.01, BOWL.z);
   kit.add(bowlIn, false);
+  // (a tigela é o alvo do julgamento: o dado tem de chegar a 36 cm do meio dela, e uma caixa o seguraria a 41 cm quando ele vem de lado; quem
+  // segura o dado embaixo dela é o pedestal: DESIGN.md §124)
+  for (const m of [bowl, lip, bowlIn]) m.userData.noCollide = true;
   // a brasa fraca que PULSA (a mesma dos soquetes das frases: "isto pode ser aceso"; antes era um pontinho parado de 6 cm)
   const ember = new THREE.Sprite(new THREE.SpriteMaterial({ map: emberTexture(), fog: false, transparent: true, depthWrite: false }));
   ember.scale.set(0.15, 0.15, 1);
@@ -430,7 +501,7 @@ export function buildBalanca(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#0b0a10', near: 5, far: 26 },
     ambient: { color: 0x8a78a8, intensity: 1.95 },
-    boxes: [...boxes, mkBox(-1.25, 0, -ZH, -0.95, 2.65, -ZH + 0.3), mkBox(0.95, 0, -ZH, 1.25, 2.65, -ZH + 0.3)],
+    boxes: [...boxes, ...kit.boxes, mkBox(-1.25, 0, -ZH, -0.95, 2.65, -ZH + 0.3), mkBox(0.95, 0, -ZH, 1.25, 2.65, -ZH + 0.3)],
     sockets: [{ x: BOWL.x, y: BOWL.y, z: BOWL.z, r: 0.35 }],
     // a mira de Fogo: sobre uma corda (ainda presa) ou sobre o braseirinho
     fireAim(o, d) {
@@ -480,7 +551,7 @@ export function buildBalanca(ctx: Ctx): Room {
     },
     rects() {
       // a balança inteira (o poste, o travessão, os pratos e o braseirinho na frente)
-      const r: Rect[] = [...entrance.rects(), ...door.rects(doorOpen > 0.85), [-ARM - PAN_R, -PAN_R, ARM + PAN_R, PAN_R + 0.1]];
+      const r: Rect[] = [...entrance.rects(), ...door.rects(doorOpen > 0.85), ...kit.rects, [-ARM - PAN_R, -PAN_R, ARM + PAN_R, PAN_R + 0.1]];
       return r;
     },
     clampPlayer(pos) {
@@ -583,6 +654,15 @@ export function buildBalanca(ctx: Ctx): Room {
           const p = pans.find((q) => q.side === w.side)!;
           w.mesh.position.set(p.x + w.sx, p.y + 0.05 + w.e / 2, w.sz);
         }
+        // o peso no prato é sólido (a caixa anda com o prato); pendurado ou caindo, a caixa fica longe
+        const b = wBox[w.i];
+        if (w.state === 'in') {
+          b.min.set(w.mesh.position.x - w.e / 2, w.mesh.position.y - w.e / 2, w.mesh.position.z - w.e / 2);
+          b.max.set(w.mesh.position.x + w.e / 2, w.mesh.position.y + w.e / 2, w.mesh.position.z + w.e / 2);
+        } else {
+          b.min.set(0, -50, 0);
+          b.max.set(0, -50, 0);
+        }
       }
       // a corda sob a mira clareia (como as frases sob a mira)
       const aimed = aimIdx;
@@ -639,6 +719,11 @@ export function buildBalanca(ctx: Ctx): Room {
       prevWant = want;
       doorOpen += (want - doorOpen) * Math.min(1, dt * 2.4);
       door.setOpen(doorOpen);
+      if (hatch) {
+        // (§136.1) a boca do poço do Arquivo Alto só depois de resolvida
+        hatch.visible = solved;
+        ceil.visible = !solved;
+      }
     },
     // salvamento: a sala já resolvida (os três pesos certos nos pratos, a porta aberta, sem som)
     skip() {

@@ -11,9 +11,9 @@ import {
   SEAL_PIECES,
   sealPoints,
   slateTexture,
-} from '../textures';
-import { ARCH_TOP, buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../kit';
-import type { Box, Ctx, Room } from '../types';
+} from '../../textures';
+import { ARCH_TOP, buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../../kit';
+import type { Box, Ctx, Room } from '../../types';
 
 const X0 = -5;
 const X1 = 5;

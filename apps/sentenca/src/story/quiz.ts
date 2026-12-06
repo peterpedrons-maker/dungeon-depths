@@ -24,7 +24,7 @@ export const QUIZ: QuizDef[] = [
   { id: 'q2', word: 'n4', right: 'quatro', wrong: ['três', 'cinco', 'seis'], when: { room: 'Os Nichos e a Cisterna', at: 'arrive' } },
   { id: 'q3', word: 'antes', right: 'antes', wrong: ['depois', 'agora', 'ordem'], when: { room: 'A Casa Escreve', at: 'after' } },
   { id: 'q4', word: 'conf', right: 'confirmado', wrong: ['boato', 'pergunta', 'fim'], when: { room: 'Os Banhos Secos', at: 'arrive' } },
-  // a 5ª é na chegada à Biblioteca, que ainda não existe: por enquanto, no corredor depois do Pano
+  // a 5ª, no corredor depois do Pano (o plano antigo era a chegada à Biblioteca; ficou aqui)
   { id: 'q5', word: 'boato', right: 'boato', wrong: ['mentira', 'confirmado', 'pano'], when: { room: 'O Pano', at: 'after' } },
   { id: 'q6', word: 'depois', right: 'depois', wrong: ['antes', 'longe', 'agora'], when: { room: 'A Balança', at: 'after' } },
   { id: 'q7', word: 'pequeno', right: 'pequeno', wrong: ['um', 'grande', 'meio'], when: { room: 'A Ponte de Madeira', at: 'after' } },
@@ -35,6 +35,13 @@ export const QUIZ: QuizDef[] = [
   // antes do Tribunal (pedido do Pedro: as duas estavam prontas e nenhuma sala as chamava)
   { id: 'q9', word: 'igual', right: 'igual', wrong: ['dois', 'lei', 'mais'], when: { room: 'A Escadaria', at: 'arrive' } },
   { id: 'q10', word: 'todos', right: 'todos', wrong: ['nove', 'muitos', 'nenhum'], when: { room: 'A Memória da Casa', at: 'after' } },
+  // CAPÍTULO 2 (docs/cap2/textos.md §6; só com ?cap2=1, porque a sala só existe lá): a 11ª firma o EU da cena do giz, no corredor depois do
+  // Arquivo Alto (as outras, CRIME, PENA e ESPERAR, entram quando as salas delas existirem)
+  { id: 'q11', word: 'eu', right: 'eu', wrong: ['você', 'nós', 'alguém'], when: { room: 'O Arquivo Alto', at: 'after' } },
+  // a 12ª, CRIME, no corredor depois da Lacuna: «mentira» é a armadilha justa (a tábua mais velha do Arquivo diz CRIME IGUAL MENTIR)
+  { id: 'q12', word: 'crime', right: 'crime', wrong: ['mentira', 'pena', 'nome'], when: { room: 'A Lacuna', at: 'after' } },
+  // a 13ª, PENA, no corredor depois do Móbile: «peso» é o erro dela (a anotação «o que pesa?»)
+  { id: 'q13', word: 'pena', right: 'pena', wrong: ['peso', 'crime', 'pedra'], when: { room: 'O Móbile', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -73,6 +80,15 @@ const MEAN: Record<string, Tx> = {
   todos: T('todos', 'all', 'todos'),
   muitos: T('muitos', 'many', 'muchos'),
   nenhum: T('nenhum', 'none', 'ninguno'),
+  eu: T('eu', 'I', 'yo'),
+  'você': T('você', 'you', 'tú'),
+  'nós': T('nós', 'we', 'nosotros'),
+  'alguém': T('alguém', 'someone', 'alguien'),
+  crime: T('crime', 'crime', 'crimen'),
+  pena: T('pena', 'penalty', 'pena'),
+  nome: T('nome', 'name', 'nombre'),
+  peso: T('peso', 'weight', 'peso'),
+  pedra: T('pedra', 'stone', 'piedra'),
 };
 export const optLabel = (k: string) => tx(MEAN[k] ?? k);
 const MAX_TRIES = 3; // depois disso o dado desiste da pergunta
@@ -133,7 +149,9 @@ export const quiz = {
   // `passed(sala)`: o jogador já passou daquela sala? (bug do Pedro, DESIGN.md §118) cada pergunta tem o SEU lugar, mas só sai num momento calmo;
   // quem passava pelo corredor com o dado ainda falando, ou com o dado jogado longe, perdia a pergunta para sempre. Agora a perdida vem no
   // próximo lugar calmo de pergunta (um corredor de saída ou a chegada a uma área livre).
-  due(room: string, at: 'after' | 'arrive', passed?: (room: string) => boolean): QuizDef | null {
+  // `at` = 'free' (Pedro, 30/11: toda pergunta tem de chegar, e logo): fora dos lugares marcados, numa sala já resolvida com o jogador calmo; só
+  // as perguntas devidas (de salas já passadas, inclusive a resolvida em que ele está) e as que voltam
+  due(room: string, at: 'after' | 'arrive' | 'free', passed?: (room: string) => boolean): QuizDef | null {
     const seen = diaryStore.get().seen;
     for (const q of QUIZ) {
       if (!q.when || q.when.room !== room || q.when.at !== at) continue;
@@ -142,7 +160,7 @@ export const quiz = {
     }
     if (passed)
       for (const q of QUIZ) {
-        if (!q.when || q.when.room === room) continue;
+        if (!q.when || (q.when.room === room && at !== 'free')) continue;
         if (rec(q.id).tries === 0 && seen[q.word] && passed(q.when.room)) return q;
       }
     // (a que volta: o jogador errou ou disse "não sei" e depois releu a palavra; nunca no mesmo lugar onde acabou de ser perguntada, senão

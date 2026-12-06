@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sentença · mockup isométrico v2</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1c1b26; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  #hint { display: none; position: fixed; left: 12px; bottom: 10px; color: #f0dcbc; font: 12px monospace; text-shadow: 1px 1px 0 #2a180e; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../../../node_modules/three/build/three.module.js", "three/addons/": "../../../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="hint">WASD/setas andar · Shift correr · Espaço pular · E alavanca (em cima da plataforma) · N noite · Z afastar · clique: som</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

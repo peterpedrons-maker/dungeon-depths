@@ -5,8 +5,8 @@
 
 Controles rápidos: **arremessar** (clique esq. / botão ARREMESSAR) · **posicionar** (botão direito, `G`,
 botão POSICIONAR) · **trocar a face** (`1`–`6`, roda do mouse, botão GIRAR) · **dado ↔ giz** (`Tab`/`Q`,
-botão GIZ/DADO). Faces: **1 Ricochete**, **2 Peso**, **3 Fogo**. O jogador **começa sem nada nas mãos**: o **dado** é achado na Sala 1 e o **giz** ainda não está no jogo principal (só na sala de teste); o **diário** é o caderno achado na Sala 2. Interagir com o que está à frente (porta, giz no chão): **E** (PC) ou o botão **AGIR** (celular). No capítulo 1 o dado tem **só o Fogo (3)**:
-o **Peso (2)** fica selado até o fim do capítulo (o altar do Tribunal, Sala 24) e o **Ricochete (1)** só chega bem mais tarde.
+botão GIZ/DADO). Faces (o número é o da face no dado): **3 Fogo** (cap. 1), **2 Peso** (cap. 2), **1 Eco** (cap. 3; antes se chamava Ricochete), **4 Troca**, **5 Deslizar**, **6 Atravessar**. O jogador **começa sem nada nas mãos**: o **dado** é achado na Sala 1 e o **giz** ainda não está no jogo principal (só na sala de teste); o **diário** é o caderno achado na Sala 2. Interagir com o que está à frente (porta, giz no chão): **E** (PC) ou o botão **AGIR** (celular). No capítulo 1 o dado tem **só o Fogo (3)**:
+o **Peso (2)** fica selado até o fim do capítulo (o altar do Tribunal, Sala 24) e o **Eco (1)** só chega no capítulo 3.
 Ao acender um braseiro o dado queima: 1,5 s na 1ª vez de cada braseiro, ~0,3 s nas seguintes.
 Olhar uns segundos para uma inscrição na parede manda os símbolos dela ao diário (como "avistado").
 
@@ -218,7 +218,7 @@ emoldurada). As fileiras alternam as paredes: a 0 fica na direita.
   - Se as cinco frases estão verdadeiras, a Casa acende sozinha «ACENDER VERDADE CONFIRMADO» e a porta abre.
   - Se qualquer uma mente, a ponte cede: os glifos se apagam, os braseiros dos pares se apagam em cascata com as lajes, você cai, fica escuro e
     volta à entrada.
-  - Quando a luz volta, a legenda diz «**A ponte cedeu** · Havia mentira na ponte.», e a Casa aponta os braseiros dela: o aceso cresce e os frios
+  - Quando a luz volta, a legenda diz «**Alguma frase mentia.**», e a Casa aponta os braseiros dela: o aceso cresce e os frios
     soltam cinza. Ela não diz qual frase mentia.
 - **A abertura:** a sala começa com a ponte de quem veio antes, completa, e com os braseiros que as frases dela acenderam. Ela não aceita o seu fogo:
   atravesse. A ponte cai na última fileira e os braseiros dela se apagam com ela.
@@ -496,6 +496,889 @@ guardas do motor (a mira só no postigo, o arremesso que não atravessa) estão 
 4. De dentro, **pelo postigo de G1**, posicionar o dado em **pE** (a placa de fora): G2 sobe.
 5. Sair por G2 sem recolher (o dado volta para a mão depois). Resolvida, a Casa deixa G2 e a grade do corredor abertas.
 
+### Sala 27 (cap. 2, s2) — Os Quatro Pratos — NÍVEL 3 (só o Peso; `tools/verify_c2_pratos.mjs`; `rooms/c2pratos.ts`, a balança em `makeScale`, `pesoFisica.ts`)
+Quanto o dado pesa e, na porta, que ele pesa **junto com o que já está no prato**. A balança: o lado mais pesado desce; IGUAL assenta no meio.
+O tamanho é o peso: PEQUENO = 1, GRANDE = 2, o dado de Peso = 2 (com outra face, «Leve demais»). Nos batentes embaixo dos pratos, MAIS (acende
+no prato que desce) e MENOS (no que sobe); IGUAL no poste (acende com a balança parada no meio). A sala tem duas metades: a de baixo fica 2,5 m
+abaixo, depois da grade do meio e de uma escada.
+- **A 1ª metade (a regra; as balanças SOLTAS, sem punição):** quatro balancinhas em fila, A B C D da esquerda para a direita, com pedras presas no
+  prato da esquerda (A um pequeno, B dois pequenos, C um grande, D um grande e um pequeno) e o prato da direita vazio, com o encaixe do dado.
+  Sobre a grade do meio, «IGUAL DOIS PEQUENO CONFIRMADO»: IGUAL acende com o dado deixando uma balança no meio; DOIS PEQUENO, quando o outro prato
+  tem exatamente dois pequenos; as três verdadeiras: CONFIRMADO e a grade sobe e fica aberta. A armadilha: na C (um grande) o dado também fica
+  no meio, mas DOIS PEQUENO não acende.
+- **A 2ª metade (a torção; as balanças TRAVADAS por pinos de ferro):** W X Y Z, e agora o prato do encaixe também pode ter pedra presa:
+  W três pequenos | vazio; X três pequenos | um pequeno; Y um grande e um pequeno | um pequeno; Z três pequenos | um grande. Travadas, ficam no
+  meio mesmo desequilibradas (é o que diz «esta balança espera»). O dado de Peso **parado num prato** (qualquer um dos oito, posicionado ou
+  arremessado) é o julgamento, e o veredito é o que a Casa pesou **no pouso**: os pinos saem, a balança vai para o lado do peso e, na porta,
+  «IGUAL TRÊS PEQUENO CONFIRMADO», IGUAL acende se ficou no meio e TRÊS PEQUENO se o outro prato tem exatamente três pequenos, cada um por si.
+  Errado: 2,2 s com as palavras à vista, depois o escuro de 2,5 s e os pinos voltam (o dado fica onde está; julga de novo quando sair e pousar).
+
+**Solução:**
+1. Trocar para o Peso (face 2). Posicionar o dado no prato vazio da balança **B** (dois pequenos do outro lado): ela assenta no meio, a frase da
+   grade acende inteira e a grade sobe (e fica).
+2. Recolher o dado, passar a grade e descer a escada.
+3. Posicionar o dado no prato da direita da balança **X**, onde já há **um pequeno preso**: o dado (2) e o pequeno (1) pesam como os três
+   pequenos do outro lado. Os pinos saem, ela fica no meio, IGUAL e TRÊS PEQUENO acendem, CONFIRMADO, e a porta abre.
+- **Os erros e o que mostram:** W (o óbvio, «onde estão os três pequenos»): o prato do dado SOBE (2 contra 3), TRÊS PEQUENO acende e IGUAL não.
+  Y: fica no meio (3 contra 3), IGUAL acende e TRÊS PEQUENO não (um grande e um pequeno não são três pequenos). Z: o prato do dado DESCE (4 contra
+  3). Qualquer prato da esquerda: pende para a esquerda. Quem não conta a pedra presa junto com o dado não acha lugar nenhum.
+- **Custo de chutar:** 8 pratos, ~4,5 tentativas de ~10 s, cada erro com o escuro; recolher o dado no meio do julgamento não cancela nem espia
+  (o pouso já foi o julgamento). Conferida pelo `enigmista` (30/11).
+- **Palavras:** IGUAL, DOIS, TRÊS, PEQUENO, CONFIRMADO (todas do capítulo 1); MAIS e MENOS pelo efeito, nos batentes.
+
+### Sala 28 (cap. 2, s3) — O Contrapeso — NÍVEL 4 (só o Peso; `tools/verify_c2_contrapeso.mjs`; `rooms/c2contrapeso.ts`, a corrente na roda em `pesoRoda.ts`)
+A corrente na roda: duas peças penduradas na mesma corrente, uma de cada lado de uma roda com catraca. O lado mais pesado **desce**; **IGUAL, a
+peça fica onde está** (a catraca segura; a balança, ao contrário, volta ao meio). A Casa não pesa gente: quem está em cima de uma peça que se mexe
+**vai junto**. O dado de Peso (face 2) parado numa peça pesa 2 e anda com ela (com outra face, «Leve demais»).
+- **O que se vê da entrada (E, a 0):** o poço A, com o **píer** (a laje A, um GRANDE) lá no fundo e o **cesto** aberto (dois PEQUENOS) pendurado
+  rente à borda de E, na mesma roda (a roda A, com IGUAL talhado numa tábua entre as rodinhas). Depois do poço, o **elevador** (um PEQUENO preso no
+  piso), rente ao **patamar** da porta, na mesma roda da **laje B** (um GRANDE), que está no fundo do poço B. Embaixo, a -2,4: a **ilha**, a laje B
+  e o **pé** do poço do elevador. A escadinha de serviço desce de E à ilha (e sobe); o rebaixo de serviço leva do pé à ilha (só nesse sentido).
+- **A porta** na parede leste, com «PLACA ABRIR PORTA CONFIRMADO» (a frase da sala 1); a placa fica no patamar.
+- **De onde se alcança:** o cesto, de E (posicionando da borda). O elevador lá em cima, **só da ponta do píer em cima**, por cima da mureta (o último
+  ~1 m do píer); de E ele está a 5,5 m, e de baixo fica 2,4 m acima dos pés. A placa, só do patamar. O patamar, só subindo no elevador.
+
+**Solução:**
+1. Trocar para o Peso (face 2). Da borda da entrada, posicionar o dado no **cesto**: 2 + 2 contra 2, o cesto desce e o **píer sobe** do fundo
+   até a altura de E.
+2. **Recolher** o dado: o píer **fica** em cima (os dois lados iguais; o IGUAL da roda acende).
+3. Andar até a **ponta do píer** e, por cima da mureta, posicionar o dado no **elevador**: 1 + 2 contra 2, ele desce até o pé e a **laje B sobe**.
+4. Descer à **ilha** (pulando da borda sul do píer, onde não há grade, ou pela escadinha de E).
+5. Atravessar a **laje B** até o pé e **entrar no elevador**, onde está o dado.
+6. **Recolher o dado de dentro do elevador**: ele sobe COM o jogador até o patamar (a laje B cai atrás).
+7. Posicionar o dado na **placa**: a porta abre (e fica aberta).
+- **Os erros e o que mostram:** *recolher do chão do pé* (para levar o dado à placa): o elevador sobe VAZIO e a laje B cai; o rebaixo e a escadinha
+  levam de volta a E, e o píer ainda está em cima. *Recolher em cima da laje B:* ela cai com ele no poço B: o escuro (2,5 s) e a volta à entrada.
+  *O dado aos pés, no píer em cima:* o píer desce com ele até o fundo (sem escuro: vai junto); recolhido, fica lá (IGUAL). *Cair de E, do píer ou da
+  ilha num poço* (ou no cesto): o escuro e a volta à entrada, com o dado na mão. *Pisar no píer, no elevador, na laje B:* nada.
+  *Mirar o elevador de longe* (do meio do píer, x 9,35 a 10,95, onde a face da mureta está a menos de 3,2 m e o elevador não): o fantasma do dado
+  aparece colado na mureta e o dado vai para o **alto da mureta**, que não é peça de corrente nenhuma; ali não pesa nada e volta à mão em 1,8 s.
+  Nada muda: «chegou até a mureta, não passou; chegue mais perto». (Antes, o dado nascia do lado do píer, caía nele e o píer descia 5 m com o
+  jogador: um erro de pontaria que parecia erro de ideia. O peitoril, `lip` na sala, só existe com o píer em cima; o arremesso que bate na mureta
+  e cai no píer continua valendo: arremessar é físico.)
+- **Custo de chutar:** 31 estados, 5 ações para quem pensa; ao acaso ~550 ações, testando uma por uma ~475 (cada uma de 5 a 15 s). Não há chute:
+  é um caminho que só se abre entendendo cada corrente. Ninguém fica preso.
+- **Segredo (a folha p19, a fazer):** do píer embaixo, um túnel de serviço sobe pela parede de E (25 degraus) até uma grade no chão da entrada, que
+  só abre por dentro; o nicho da folha fica junto da boca dele. O caminho está no jogo; a folha ainda não (falta a p19 em `herpages.ts`).
+- **Palavras:** nenhuma nova (IGUAL na roda, pelo efeito; PLACA, ABRIR, PORTA, CONFIRMADO, da sala 1). Conferida pelo `enigmista` (30/11), no jogo.
+
+### Sala 29 (cap. 2, s4) — A Casa das Máquinas — RESPIRO 1 (área livre, sem trava; só o segredo C7, a gema 1 do capítulo)
+A sala é do cenógrafo (`rooms/c2maquinas.ts`); a regra da constelação é do enigmista (`src/scene/c7.ts`, `makeC7`; `tools/verify_c2_constelacoes.mjs`).
+- **Constelação C7 (gema `c7`):** no salão de baixo, nove postes de tocha em grade 3×3 (passo de 3 m), vistos de cima do patamar, 7,6 m acima,
+  pelo guarda-corpo vazado; duas **vigas** de pedra com canaleta de ferro correm logo atrás da fileira do fundo (0-1-2) e da da frente (6-7-8): de
+  cima, são as duas barras do **IGUAL**, o glifo da face do Peso. Uma tocha só conta **na altura das vigas** (a chama lambe a canaleta). Os postes **0**
+  (fundo, oeste) e **8** (frente, leste) estão **afundados** 1,3 m, cada um numa corrente com roda e **cesto** ao lado: o do 0 tem um GRANDE contra o
+  GRANDE do poste (**IGUAL**: o dado de Peso no cesto o sobe e, recolhido, ele **fica**; a cartela IGUAL da roda acende); o do 8 tem um PEQUENO
+  (**pende**: sobe com o dado no cesto e desce quando ele sai). A regra das correntes é a da sala 28.
+- **Solução:** 1) o dado de Peso no **cesto do 0**; recolher (o poste 0 fica em cima). 2) Trocar para o Fogo e acender as tochas **0, 2 e 6** (de pé, ao
+  lado do poste do meio, alcançam-se as quatro dos cantos). 3) Acender a tocha do **8 lá embaixo**, afundada. 4) Trocar para o
+  Peso e pôr o dado no **cesto do 8**: o poste sobe com a chama, as duas vigas pegam fogo de ponta a ponta e o **braseiro sobe** das rachaduras
+  frias, na frente da grade. 5) Recolher (o 8 desce; o braseiro fica) e acender o braseiro com o Fogo: o **nicho** na face do arrimo da rampa abre
+  com a gema.
+- **Por que é dedução:** um dado só. Com ele no cesto do 8 não há Fogo, então a tocha do 8 tem de ser acesa embaixo, antes de subir; o 0, que
+  fica (IGUAL), é o que se sobe primeiro. O hábito do capítulo 1 (os quatro cantos, o QUATRO) não serve: com os postes afundados, só 2 e 6
+  contam e as vigas ficam apagadas, e o que falta se vê (as duas chamas baixas, longe da canaleta). Acender tudo põe pontos a mais (e as três
+  iscas de parede); uma tocha afundada acesa não conta nem atrapalha. Em 40 960 estados alcançáveis com um dado só, a Casa lê num só.
+- **Tempo:** as tochas duram 40 s (a chama encolhe nos últimos 6). Da 1ª chama à leitura: ~14 s com a mão firme, ~25 s devagar.
+- **Custo de chutar:** ao acaso, mais de 5000 ações (~3 h); só nos postes e nos cestos, ~2500 (~1 h 45); quem pensa, 9 ações, ~1 min. Sem punição:
+  é área livre (só o tempo e as tochas que se apagam).
+- **Execução:** mirar o cesto põe o dado no fundo dele (uma caixa de mira invisível com soquete, como o cilindro do braseiro: a borda vazada do
+  cesto, a 1,4 m, fica 20 cm abaixo do olho e barrava a mira; falta a sala passar `basket` no gancho). Se o dado for recolhido antes de o poste 0
+  chegar em cima, ele para onde está (IGUAL), e a tocha dele conta enquanto a chama ainda lamber a canaleta (até 0,3 m abaixo da altura).
+  Conferida no jogo (30/11) na sala do cenógrafo e com um gancho de teste: o hábito não lê; o 0 fica; o 8 pende; a leitura sobe o braseiro; o
+  braseiro aceso abre o nicho e a gema vem.
+
+### Sala 30 (cap. 2, s5) — A Lousa de Pedra — NÍVEL 4 (Fogo + Peso, a 1ª sala que mistura os dois; `tools/verify_c2_lousa_pedra.mjs`; `rooms/c2lousapedra.ts`)
+**Escrever com peso.** Três lousas em fila. Cada uma é uma grade 3×3 de **placas** no chão: placa afundada = **ponto**. A linha do fundo da grade é
+a de cima do glifo, a da frente é a de baixo, como o mapa do salão na Casa Escreve. Em cima de cada lousa pendem **pedras** do teto, cada uma
+numa corda: ou uma **pedra sozinha**, ou uma **barra de ferro** com uma pedra em cada ponta (uma corda só para as duas casas).
+- **O Fogo** queima uma corda (o arremesso de Fogo para na corda, como nas cordas da Balança). O que ela segura cai e **fica**, e a placa afunda.
+- **O dado de Peso** afunda **uma** placa livre. Só ele faz a Casa ler, e por isso é sempre o **último ponto**: para acender, o dado tem de estar
+  na mão.
+- Na parede do fundo, à esquerda do arco, estão lado a lado:
+  - o **modelo** (o glifo a copiar), com «**ACENDER N**» em cima: quantas cordas se pode queimar;
+  - a **cópia** (uma casa lisa que mostra, ao vivo, o que está escrito no chão), com os **N soquetes** em cima: cada corda gasta acende um, e a
+    última esfria as outras.
+- **Quando a Casa lê:** depois que as N cordas caíram e o dado de Peso descansa numa placa livre.
+  - **Certo:** a cópia fica de ouro e a grade sobe (na porta, a porta abre).
+  - **Errado:** a cópia pisca o desenho que ele fez, e vem o escuro (2,5 s). No escuro as pedras voltam para cima e o dado volta para a mão.
+- **O achado de PEDRA:** logo depois da entrada, à esquerda, uma pedra igual às penduradas num pedestal com **PEDRA** talhado (o objeto e o nome
+  juntos). As pedras penduradas são lisas: com o glifo nas faces (três pontos num quadro), uma pedra lia como um dado mostrando três.
+
+**As lousas (casas 0 a 8, linha a linha; a casa 0 é o canto do fundo à esquerda, a 8 o canto da frente à direita):**
+| lousa | modelo | frase | o que pende | a resposta |
+|---|---|---|---|---|
+| 1 (a regra) | DOIS (0, 8) | ACENDER UM | pedra no 0, pedra no 4 (o centro), barra 6-7 | queimar a pedra do **0**; o dado no **8** |
+| 2 (a torção) | TRÊS (0, 4, 8) | ACENDER UM | barra 4-8, pedra no 0, pedra no 2 | queimar a **barra 4-8**; o dado no **0**, embaixo da pedra sozinha |
+| porta | CINCO (0, 2, 4, 6, 8) | ACENDER DOIS | barra longa 0-2 (passa por cima do 1), barra 4-6, pedra no 8, barra 5-7, pedra no 3 | queimar a **barra 0-2** e a **barra 4-6**; o dado no **8**, embaixo da pedra sozinha |
+
+**Solução, em passos:**
+1. **Lousa 1:** com o Fogo, queimar a corda da pedra do canto do fundo à esquerda. Trocar para o Peso e pôr o dado na placa do canto da frente à
+   direita (não tem nada pendurado em cima). A cópia mostra DOIS e a grade G1 sobe.
+2. **Lousa 2:** com o Fogo, queimar a corda da barra que liga o centro ao canto da frente à direita (caem duas pedras). Pôr o dado na placa do
+   canto do fundo à esquerda, **embaixo** da pedra sozinha que continua pendurada lá. A grade G2 sobe.
+3. **Porta:** com o Fogo, queimar a barra longa do fundo (os dois cantos de trás) e a barra que liga o centro ao canto da frente à esquerda. Pôr o
+   dado na placa do canto da frente à direita, embaixo da pedra sozinha. A porta abre.
+
+- **Por que é dedução (uma conta, não um olhar):**
+  - O dado é sempre um ponto, e o último: «ACENDER N» + o dado = os pontos do modelo.
+  - Na lousa 2, um ponto a mais que cordas: a corda tem de ser uma barra.
+  - Na porta, cinco pontos e duas cordas: as duas têm de ser barras inteiras em cima do glifo (2 + 2 + o dado).
+  - Nas duas, a pedra sozinha em cima do glifo é o lugar do DADO, não uma corda. Ela parece «a mais fácil de queimar», e é o hábito da lousa 1.
+  - Na porta, três grupos estão inteiros em cima do CINCO (a barra 0-2, a barra 4-6 e a pedra 8). Só olhar não decide; a conta decide.
+- **As iscas fecham** (o verificador prova):
+  - a pedra do centro na lousa 1 (quem lê «UM» pelo desenho, o ponto do meio);
+  - o hábito da lousa 1 nas outras duas (queimar a pedra sozinha do glifo: sobram pontos demais para um dado só);
+  - o modelo lido de ponta-cabeça na lousa 1 e na 2 (sem resposta);
+  - «DOIS» lido pelo desenho na porta (queimar o que está em cima dos cantos 0 e 8);
+  - «o dado no centro» na porta (o centro é a ponta da barra 4-6);
+  - com menos cordas, a cópia nunca fica igual ao modelo antes da hora.
+  - **«ACENDER N» é necessária:** com uma corda a mais, as pedras escreveriam o modelo sozinhas (a pedra embaixo da qual o dado vai também
+    cairia).
+- **Custo de chutar** (cada tentativa ~13,5 s com uma corda, ~18,5 s com duas: as queimas, o dado, a leitura, o escuro, as pedras subindo):
+  - Ao acaso: lousa 1 e lousa 2, 23 combinações cada (12 tentativas na média, ~2,7 min); porta, 54 (27,5 na média, ~8,5 min).
+  - Queimando ao acaso e pondo o dado onde a cópia mais parece o modelo: 2, 2 e 5,5 tentativas (~1,7 min na porta).
+  - Queimando só o que está inteiro em cima do glifo, sem contar: 1, 1,5 e 2 tentativas.
+  - Quem conta: 1. Chutar a porta não é só sorte: até o chute pede pôr o modelo no chão e ver as barras.
+- **Física (o porquê da 3ª rodada da ficha):**
+  - Cada casa tem **um** lugar em cima. A barra ocupa as duas pontas e o caminho entre elas; duas coisas não se cruzam.
+  - A barra longa caída deita por cima da casa do meio, na altura da pedra: o dado não cabe embaixo, e o verificador conta isso.
+  - As pedras penduradas ficam a 2,1 m, acima da cabeça (o jogador anda em cima das placas: gente não afunda placa) e fora da colisão; caídas,
+    são sólidas.
+  - Uma corda que se mira é a única que queima naquele arremesso. Uma corda fria (as N já gastas) responde com o som de erro.
+- **Palavras:** ACENDER, UM, DOIS (cap. 1); os modelos DOIS, TRÊS, CINCO são figuras a copiar; PEDRA, pelo rótulo no pedestal.
+- **Conferida no jogo** (enigmista, 30/11, PC e celular): as três lousas resolvidas mirando de verdade; o erro da lousa 2 (o hábito: queimar a
+  pedra sozinha do canto) com a cópia piscando, o escuro, as pedras de volta e o dado na mão; a terceira corda da porta, fria.
+  `verify_colisao --sala 30` sem buracos, também resolvida.
+
+### Sala 31 (cap. 2, s6) — As Gangorras — NÍVEL 5 (Fogo + Peso; `tools/verify_c2_gangorras.mjs`; `rooms/c2gangorras.ts`, `pesoGangorra.ts`)
+**O Fio de Fogo com calhas que viram.** O chão do Fio de Fogo de novo: nove braseiros em grade (passo 2,8 m) ligados por canaletas de óleo que
+descem num sentido só (os chevrons mostram). Cinco trechos são **gangorras**: uma calha de pedra num eixo, entre dois braseiros, com óleo dentro.
+- **O óleo corre para a ponta mais baixa, e o fogo desce com ele.** A ponta baixa se vê: a calha inclinada, a poça escura de óleo, os chevrons.
+- **O dado de Peso numa ponta faz essa ponta descer** (perto do eixo não vira nada; outra face: «Leve demais»).
+- **A gangorra IGUAL** (IGUAL talhado nas bochechas do eixo) fica como está quando o dado sai, e o IGUAL acende enquanto ela segura sozinha.
+- **A gangorra que PENDE** (uma pedra pequena cintada de ferro numa ponta) volta para o lado da pedra quando o dado sai.
+- **O fogo precisa do dado na mão:** enquanto o dado pesa numa calha, não há Fogo.
+- **Cada calha tem uma carga de óleo.** Quando um braseiro pega, o fogo desce pelas calhas que descem DELE; a poça das que descem PARA ele queima
+  ali mesmo (o fogo não sobe) e a calha fica gasta. Uma calha que acabou de virar só leva fogo depois de bater no batente e o óleo escorrer
+  (~1,4 s).
+- **A porta:** o glifo FAZER grande sobre o arco, a cópia (casa lisa) à esquerda dele e «ACENDER UM» embaixo da cópia (uma ignição só; o
+  soquete ao lado acende quando ela é gasta). Quando o fogo para, a Casa espera 2 s e lê os pontos (braseiros acesos) e as linhas (canaletas e
+  calhas queimadas).
+  - **Certo:** a cópia fica de ouro, FAZER acende e a porta abre.
+  - **Errado:** «A Casa não aceitou»; a cópia pisca o que o fogo escreveu; vem o escuro (2,5 s), e no escuro a Casa repõe tudo (braseiros
+    apagados, calhas no começo com óleo novo, o dado na mão).
+- **O mirante:** um patamar de 1,2 m na frente da grade (sobe-se de frente, desce-se pelos lados), de onde a rede inteira se vê de cima.
+
+**A rede (casas 0 a 8, linha a linha; a 0 é o canto do fundo à esquerda, junto da porta; a 8, o canto da frente à direita, junto da entrada):**
+- canaletas fixas: 3→0, 6→3, 6→7, 7→4, 1→0;
+- gangorras, como a sala começa: **0–4** IGUAL (desce para o 4), **2–4** IGUAL (para o 4), **4–8** que PENDE (a pedra na ponta do 4: leva do 8
+  ao 4), **1–2** IGUAL (do 1 para o 2), **5–8** IGUAL (do 8 para o 5);
+- FAZER = os pontos 0, 2, 4, 8 e as linhas 0–4, 2–4, 4–8 (um V com o rabo para o canto da frente à direita).
+
+**Solução, em passos:**
+1. Face de Peso. **Pôr o dado na ponta do 0 da calha 0–4** (a diagonal do canto do fundo à esquerda ao centro): ela vira para o 0. Recolher o
+   dado: ela fica (IGUAL).
+2. **Pôr o dado na ponta do 2 da calha 2–4** (a diagonal do canto do fundo à direita ao centro) e recolher.
+3. **Pôr o dado na ponta do 8 da calha 5–8** (a curta, na direita, entre o meio e o canto da frente) e recolher: agora ela desce para o 8.
+4. Não mexer na 1–2 nem na que pende (ela já leva do 8 ao centro).
+5. Face de Fogo. **Acender o braseiro do canto da frente à direita (8).** O fogo desce pela que pende até o centro, e o centro o manda ao 0 e ao
+   2. A poça da 5–8 queima no 8 e a da 1–2 queima no 2: nada vaza. A cópia mostra FAZER e a porta abre.
+
+- **Por que é dedução:**
+  - O fogo é UM e só desce: de uma ignição ele tem de alcançar os quatro pontos do FAZER. O rabo (4–8) é a calha que PENDE, e ela só leva do 8
+    para o centro (não fica virada sem o dado). Então a ignição é o 8, e do centro o fogo tem de descer para o 0 e para o 2.
+  - O hábito do Fio («fogo no centro») só escreveria FAZER com a que pende virada para o 8, e para isso o dado teria de estar nela e na mão ao
+    mesmo tempo. A pedra presa é a pista que tira o fogo do centro.
+  - As calhas do desenho descem a partir da ignição (0–4 e 2–4 viram para fora do centro). As que encostam no desenho por fora têm de descer
+    PARA ele (a 5–8 vira para entrar no 8; a 1–2 já entra no 2 e fica).
+- **As iscas fecham** (o verificador prova):
+  - «fogo no centro», em qualquer montagem possível (o centro não alcança o 8);
+  - «virar todas as gangorras» (o 2 vaza pela 1–2 para o 1);
+  - «virar só as do desenho» (o 8 vaza pela 5–8 para o 5: o erro mais provável, que acende o 5 e queima a 5–8 a mais, à vista no chão e na cópia);
+  - FAZER lido espelhado ou de ponta-cabeça (a sala não tem as calhas dele);
+  - segurar a que pende DEPOIS de acender (o truque da s16): o centro pega 0,9 s antes de a calha assentar;
+  - **as pistas são necessárias:** sem a pedra presa (a que pende como IGUAL) haveria 4 respostas; com duas ignições, mais 2.
+- **Custo de chutar** (cada tentativa ~21 s em média: virar as calhas, acender, o fogo correr, a leitura, o erro e o escuro):
+  - ao acaso, 144 combinações (16 montagens × 9 ignições): 72,5 tentativas na média, ~25 min;
+  - testando só os pontos do glifo (centro primeiro), montagem por montagem: 52 tentativas, ~16 min;
+  - quem entendeu a que pende (o fogo no 8) e testa as montagens: 8,5 na média, ~3 min;
+  - quem virou as duas do desenho e acende no 8, sem olhar as de fora: 2,5 na média, e o erro mostra o vazamento correndo para o 5;
+  - quem lê tudo: 1 (três viradas e um fogo, ~30 s).
+- **Palavras:** ACENDER, UM (cap. 1); IGUAL (rótulo e efeito no eixo); FAZER é um desenho a copiar (o segredo do Fio, cap. 1).
+- **Conferida no jogo** (enigmista, 30/11, PC e celular): a solução mirando de verdade (o posicionar a 1,5 m de cada ponta), o hábito do Fio
+  (fogo no centro com as três viradas: acende 0, 2, 4, falta o rabo, a cópia pisca, o escuro repõe as calhas e o dado volta à mão), «só as do
+  desenho» (acende o 5), a que pende voltando quando o dado sai. `verify_colisao --sala 31` sem buracos, também resolvida.
+
+### Sala 32 (cap. 2, s7) — A Balança Acesa — NÍVEL 5 (Peso + Fogo; `tools/verify_c2_balanca_acesa.mjs`; `rooms/c2balancaacesa.ts`, `pesoRoberval.ts`)
+**O que se acende, pesa.** O canto sudeste do salão de pesos, no subsolo fundo (o furo da face 4 fica no meio da sala, à direita, longe da
+balança). No meio, à esquerda, uma **balança de pratos por cima**: dois travessões de ferro embaixo e, nas pontas, duas **bacias de ferro com
+areia** que sobem e descem sem inclinar; por cima delas não há nada. Ela está **travada** pelo ferrolho (a barra clara na frente do eixo).
+- **Os braseiros pendurados.** Sobre a bacia da **esquerda**, três braseirinhos de ferro: **UM, DOIS e TRÊS**. Sobre a da **direita**, **QUATRO**, o
+  **GRANDE** (o dobro dos outros, sem número: o glifo GRANDE no corpo) e **CINCO**. O número no corpo é o **nome**; o tamanho é o peso (PEQUENO 1,
+  GRANDE 2). Cada um pende de uma corda que desce do teto até a boca dele.
+- **Aceso, cai.** O dado de Fogo acende um braseiro; quando a cena do dado queimando termina e o dado volta à mão, o fogo come a corda e o
+  braseiro **cai na areia da bacia de baixo, ainda aceso** (a chama abaixa na areia).
+- **A porta (à direita do arco): «ACENDER TRÊS BRASEIRO»**, com três soquetes que acendem a cada ignição; a 3ª **esfria** os outros braseiros.
+  **Na cartela da balança: «IGUAL CONFIRMADO».**
+- **Na moldura atrás da balança:** a lei «**UM BOATO IGUAL VERDADE** CONFIRMADO» e quatro boatos: «**ACENDER BRASEIRO UM** BOATO» · «**UM E GRANDE**
+  BOATO» · «**TRÊS E QUATRO** BOATO» · «**TRÊS E GRANDE** BOATO». («a E b» = os dois acesos, o relevo da Casa das Máquinas.)
+- **O julgamento:** com os três caídos, o **dado de Peso** (2) parado numa bacia manda a Casa pesar: o ferrolho corre e a balança vai para o lado
+  mais pesado (o dado conta onde pousou).
+  - **Não ficou no meio:** MAIS acende no avental da bacia que desceu, MENOS na que subiu; «A Casa não aceitou» e o escuro.
+  - **Ficou no meio:** IGUAL acende e **a Casa conta**: os boatos verdadeiros para os três que caíram acendem um por um. Um só: CONFIRMADO acende,
+    a lei acende e a porta abre. Nenhum ou dois: o **UM da lei pulsa**, «A Casa não aceitou» e o escuro.
+  - No escuro (2,5 s) a Casa repõe: os braseiros voltam ao alto, apagados, nas cordas refeitas; a balança trava no meio; o dado volta à mão.
+
+**Solução, em passos:**
+1. Face de Fogo. **Acender o TRÊS** (o da direita na bacia da esquerda), **o CINCO** (o da direita na bacia da direita) **e o GRANDE**. Cada um
+   cai aceso na bacia de baixo.
+2. Face de Peso. **Pôr o dado na bacia da ESQUERDA** (posicionar, de pé na frente dela).
+3. A balança fica no meio (TRÊS + dado = 1 + 2; GRANDE + CINCO = 2 + 1), a Casa acende só «TRÊS E GRANDE», CONFIRMADO acende e a porta abre.
+
+- **Por que é dedução:**
+  - **A balança** (o Peso): três caem e o dado entra (2). O único jeito de ficar no meio é o GRANDE cair, mais um pequeno de cada lado, com o
+    dado na esquerda. Sobram seis.
+  - **O par** (como os dois boatos do Tribunal): com o GRANDE caído, «ACENDER BRASEIRO UM» e «UM E GRANDE» dizem a mesma coisa, e a lei (um só)
+    derruba as duas: o UM fica apagado.
+  - **«TRÊS E GRANDE»** passa a dizer só «o TRÊS caiu»: sem o TRÊS (o DOIS na esquerda) nenhum boato seria verdade; com o TRÊS ele é o verdadeiro,
+    e «TRÊS E QUATRO» tem de mentir: o CINCO. **É o peso que faz duas frases dizerem o mesmo.**
+- **As iscas fecham** (o verificador prova):
+  - só as frases, sem a balança: 9 conjuntos (e o lado do dado);
+  - «boato é mentira»: 2 (não decide); «boato é verdade»: contradição; sem «ACENDER TRÊS BRASEIRO»: 4;
+  - o dado pesando 1 ou 3, o GRANDE contando 1, o número do aro lido como peso: outras respostas ou nenhuma;
+  - **E lido como «mesmo estado»** (os dois acesos ou os dois apagados): passam o certo e DOIS + CINCO + GRANDE (não decide). O relevo da Casa das
+    Máquinas refeito (o par apagado/apagado sem E) já derruba essa leitura, e quem tentar DOIS + CINCO + GRANDE vê a Casa contar: nenhum boato
+    acende («TRÊS E QUATRO», com os dois apagados, não é verdade) e o UM da lei pulsa;
+  - E lido como OU: contradição; como «só um dos dois»: TRÊS + QUATRO + GRANDE, e o erro acende «TRÊS E QUATRO» e «TRÊS E GRANDE» (os dois
+    acesos);
+  - **o UM lido como quantidade** («um braseiro aceso», o hábito de «ACENDER UM» na Lousa de Pedra e nas Gangorras): por isso o boato diz
+    «ACENDER BRASEIRO UM» (o número depois da coisa é nome), ao lado de «ACENDER TRÊS BRASEIRO» na porta (o número antes é quantidade).
+- **Custo de chutar** (~18 s por tentativa: três ignições, o dado, a Casa pesando e contando, o escuro):
+  - ao acaso: 40 combinações (três de seis × o lado do dado), ~20 tentativas, ~6 min;
+  - quem entende só a balança e testa os seis que ficam no meio: 3,5 na média, 6 no pior caso (~2 min); na ordem de quem testa sem ler (UM, DOIS,
+    TRÊS, cada um com o QUATRO e depois com o CINCO), a resposta é a última;
+  - quem lê tudo: 1.
+- **Palavras:** ACENDER, TRÊS, BRASEIRO, UM, QUATRO, BOATO, VERDADE, CONFIRMADO (cap. 1); IGUAL, GRANDE (capítulos 1 e 2); E (o relevo da s4 e
+  o efeito aqui); MAIS e MENOS (efeito nos aventais).
+- **Conferida no jogo** (enigmista, 30/11, PC e celular, `?cap2=1`): a solução mirando de verdade (do lugar de leitura, a 2 m da balança, o Fogo
+  alcança os seis e o posicionar alcança as duas bacias), a balança pendendo (TRÊS + CINCO + GRANDE com o dado na direita), DOIS + CINCO + GRANDE
+  (o UM da lei pulsa) e UM + QUATRO + GRANDE (acendem os dois boatos do UM). `verify_colisao --sala 32` sem buracos, também resolvida.
+- **Segredo: a folha p21** (camada 1, notar; `verify_c2_balanca_acesa.mjs`, «o segredo da p21»; DESIGN.md §134). No canto da entrada, à
+  direita (a parede leste, o mais longe da balança), um **nicho fechado** por uma laje. No chão, na frente dele, **duas placas lado a lado** (as
+  únicas da sala); na da direita de quem olha o nicho, um **dado de pedra**, frio, sem rosto (só os pontos talhados; o 2 em cima), que a afunda. A
+  outra está vazia.
+  1. Face de Peso. **Pôr o dado na placa vazia**, do lado do dado de pedra.
+  2. As duas ficam afundadas; depois de um segundo quieto, a laje desce e o nicho abre. **Pegar a folha** («Achei outro dado de pedra. Frio, sem
+     rosto. / Pus o meu do lado. Ficou quieto muito tempo.»).
+  - Só o dado de Peso afunda a placa (com o de Fogo, «Leve demais»; a Casa não pesa gente). As placas não são prato: o dado nelas não manda a Casa
+    pesar e não mexe na solução da balança (ficam a mais de 4 m dos pratos e do lugar de leitura). Aberto, fica aberto; com a folha no caderno, o
+    nicho já começa aberto. Ensina de graça que duas placas juntas pedem dois pesos (semente do Eco).
+  - Conferido no jogo (30/11, `?cap2=1`): o dado posicionado na placa vazia abre o nicho; `verify_colisao --sala 32` sem buracos, também resolvida.
+
+### Sala 33 (cap. 2, s8) — As Pontes Levadiças — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_levadicas.mjs`; `rooms/c2levadicas.ts`)
+**Três pontes levadiças que sobem 6 m.** A sala sobe em três lances, cada um do outro lado de um poço de parede a parede: a **entrada** (0), a
+**ilha 1** (de 0 a 2, com uma escada), a **ilha 2** (de 2 a 4) e o **patamar** (de 4 a 6, com a placa e a porta). Sobre cada poço, uma **ponte**: a
+**laje** (um GRANDE, a pedra clara) numa corrente que passa por uma roda até o **cesto**, do outro lado. A regra é a do Contrapeso (sala 28): o lado
+mais pesado desce; **IGUAL, fica onde está** (o IGUAL da cartela da roda acende); a Casa não pesa gente; o dado de Peso parado num cesto pesa 2.
+- **Ponte X** (a 0): laje um GRANDE · cesto um PEQUENO preso e um PEQUENO pendurado num braço de ferro embaixo dele (corda **rx**) → **IGUAL** (2 × 2).
+- **Ponte Y** (a 2): laje um GRANDE e um PEQUENO pendurado num braço na face esquerda dela (corda **ry**) · cesto como o da X (corda **ry2**) → **pende**
+  (3 × 2).
+- **Ponte Z** (a 4): laje um GRANDE · cesto um PEQUENO, **num nicho no canto da entrada, à direita** (atrás de quem entra): a corrente da Z sobe até o
+  teto e corre por ele até o nicho → **pende** (2 × 1).
+- **O Fogo queima uma corda**: a pedra cai no fundo do poço, que não é peça de corrente nenhuma, e aquele lado fica mais leve. **Cair num poço** (ou ir
+  junto com uma laje que desce para dentro dele): o escuro, a volta à entrada, e a Casa repõe tudo (as pedras nas cordas, as pontes no fundo).
+- **A porta:** «PLACA ABRIR PORTA CONFIRMADO» (a frase da sala 1); a placa fica no alto do patamar.
+
+**Solução, em passos:**
+1. Face de Peso. Da entrada, **pôr o dado no cesto X** (à direita, rente à borda): 1 + 1 + 2 contra 2, o cesto desce e a ponte X sobe.
+2. **Recolher**: a X fica (2 × 2, IGUAL; a cartela acende).
+3. Atravessar a X e subir a escada da ilha 1.
+4. Face de Fogo. **Queimar a corda ry** (a pedra pendurada do lado ESQUERDO da laje Y, lá embaixo): a Y fica 2 × 2. Da beira do alto da ilha 1
+   (ou do pé da ilha 2), mirar a corda: a mira de Fogo a realça e o arremesso vai até ela. O dado que encosta na corda **ou na ponta do braço de
+   ferro de onde ela pende** (o olhal) a queima: vindo de cima, ele bate no braço, e isso basta.
+5. Face de Peso. **Pôr o dado no cesto Y** (do alto da ilha 1): a Y sobe. **Recolher**: ela fica.
+6. **Voltar à entrada** (pela Y não precisa; pela X) e **pôr o dado no cesto Z**, no nicho do canto: 1 + 2 contra 2, a Z sobe lá no fundo.
+7. Atravessar a X, a Y e a Z, e subir ao alto do patamar.
+8. **Recolher** (a Z cai atrás) e **pôr o dado na placa**: a porta abre.
+
+- **Por que é dedução:**
+  - **Um dado só.** A Z pende e o cesto dela só se alcança da entrada: o dado tem de estar no cesto Z enquanto se atravessa tudo. Então a X e a Y
+    têm de ficar em cima sozinhas: IGUAL. A X já é; a Y pende por um PEQUENO.
+  - **De que lado se tira o peso.** A Y tem duas pedras penduradas: uma do lado da laje (ry), uma do contrapeso (ry2). Tirar da laje deixa 2 × 2
+    (IGUAL); tirar do contrapeso deixa 3 × 1, e com o dado 3 × 3: a ponte nem sobe.
+  - **A primeira impressão engana**: o caminho «um de cada vez, para a frente» (o hábito do Contrapeso) chega à ilha 2 sem cesto para a Z; a
+    corrente dela, correndo pelo teto até a entrada, é o que manda voltar.
+- **As iscas fecham** (o verificador prova):
+  - **queimar rx** (a primeira corda que se vê, da entrada: o hábito «queimar tudo»): a X deixa de ser IGUAL e cai quando o dado sai;
+  - **queimar ry2**: a Y fica 3 × 1 e o dado não a ergue (3 × 3);
+  - **queimar tudo**, **não queimar nada**: sem saída; dos 8 conjuntos de cordas, só {ry} sai;
+  - **para a frente, sem voltar à entrada**: sem saída;
+  - **as pistas são necessárias**: sem a pedra da laje Y, a sala sairia sem Fogo; sem a do cesto X, não haveria saída; se o cesto Z se alcançasse
+    da ilha 2, sairia sem Fogo e sem voltar; com o cesto Z IGUAL, o Fogo sobraria.
+- **O erro mostra o porquê:** a ponte que pende **cai** na frente do jogador quando o dado sai do cesto (a X, depois de rx); a Y **não sobe** com o
+  dado depois de ry2; a pedra que cai bate no fundo do poço, à vista. Uma sala morta (rx ou ry2 queimada) volta com o escuro: cair num poço repõe
+  tudo (ou Reiniciar a sala, na pausa).
+- **O pensamento da sala sem saída** (narrador): «A pedra ficou lá embaixo. Não volta sozinha.» Vem quando a pedra de rx ou de ry2 já está no
+  fundo e o jogador vê o que isso fez: a ponte daquela corda (a X, ou a Y) volta ao fundo depois de ter subido (1 s depois de parar), ou o dado de
+  Peso fica 2 s parado no cesto Y e a Y não sai do lugar (3 × 3). Uma vez só; nunca na hora da queima (diria qual corda era a certa); não vem se
+  ele já caiu num poço nesta sala, na queda, com outra fala na tela, nem com a sala resolvida.
+- **Custo de chutar** (cada ação ~6 a 15 s: andar entre os lances, as escadas, a corrente a ~1 m/s):
+  - ao acaso, a mediana passa de 4000 ações; testando um por um, ~3000 (horas);
+  - quem entendeu as pontes e só chuta as cordas: 1 conjunto em 8, 4,5 tentativas na média (~6 min);
+  - quem tem o hábito (queima a corda que vê primeiro): 1,5 escuro na média, e cada um mostra o porquê;
+  - quem lê os pesos: 1 (8 ações com o dado, ~2 min).
+- **Palavras:** nenhuma nova (IGUAL, pelo efeito na cartela das rodas X e Y; PLACA, ABRIR, PORTA, CONFIRMADO, da sala 1).
+- **Conferida no jogo** (enigmista, 30/11, `?cap2=1`): a solução mirando de verdade (o dado posicionado em cada cesto pela caixa de mira com
+  soquete; o Fogo na corda ry pela mira de Fogo, do alto da ilha 1); os erros rx (a X cai quando o dado sai), ry2 (a Y não sobe), «sem voltar» (a Y
+  cai atrás de quem recolhe da ilha 2) e a queda no poço com rx queimada (o escuro, a volta à entrada, a corda de volta). A leitura conferida no PC e
+  no celular (a pedra da ry, no fundo escuro do poço, ainda é pequena: pedido ao cenógrafo). `verify_colisao --sala 33` sem buracos, também
+  resolvida.
+- **O Fogo na ry, corrigido** (enigmista, 30/11, `DESIGN.md` §133.2): o cenógrafo achou que, no jogo, nenhum arremesso queimava a ry (o braço de
+  ferro fica bem em cima da corda, e o dado, vindo de cima, batia nele e voltava). A queima agora vale para a corda e para a ponta do ferro de onde
+  ela pende, conferida a cada passo da física (não mais uma vez por quadro). O verificador simula o arremesso do motor (a mão, o arco da mira de
+  Fogo, a ajuda de mira, as caixas e o quique) e o navegador confere, com arremessos de verdade (`act()`, sem o gancho `burn`).
+
+### Sala 34 (cap. 2, s9) — A Volta à Biblioteca: o elevador — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_elevador.mjs`; `rooms/c2elevador.ts`)
+**O poço do elevador, colado na Biblioteca.** Entra-se **embaixo** (a saída das Pontes Levadiças). À direita, uma **escada** sobe 6,5 m pela parede
+até o **patamar** (a altura do térreo da Biblioteca). À esquerda, embaixo do patamar, o **poço do contrapeso**, de borda aberta. Lá no alto, no fim
+do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Biblioteca), ao lado de onde a gaiola chega.
+- **A corrente na roda** (a regra do Contrapeso, sala 28): o lado mais pesado desce; **IGUAL, fica onde está**; a Casa não pesa gente; o dado de
+  Peso parado numa peça pesa 2 (com outra face, «Leve demais»).
+  - **A gaiola:** um GRANDE e um PEQUENO aparafusados **embaixo do piso** dela (3; vê-se de baixo: do patamar, olhando para cima, no começo).
+  - **O cesto:** vazio, com um **GRANDE pendurado num braço** (corda k1, à esquerda) e um **PEQUENO noutro** (corda k2, à direita): 3.
+  - **IGUAL:** a gaiola está lá no alto e não se mexe. O cesto está no fundo do poço do contrapeso, ao pé da entrada, com as duas pedras penduradas
+    embaixo dele, à vista da borda.
+  - Com a gaiola no patamar, o cesto fica ao lado dela, um pouco acima do piso, do outro lado de uma mureta baixa: de dentro da gaiola, por cima da
+    grade da frente (baixa), o dado se põe nele.
+- **A cartela do IGUAL** fica na viga da frente da gaiola, por dentro (a catraca dela), e outra na roda, de frente para a galeria de cima: acendem
+  enquanto a corrente segura sozinha.
+- **A manivela** (no patamar e no alto, na parede do fundo, ao lado da gaiola; área livre, sem escuro): **a Casa repõe** — as pedras caídas sobem de
+  volta para as cordas e a gaiola volta lá para cima.
+- **Cair** no poço do contrapeso (ou no vão da gaiola, sem ela): o escuro e a volta à entrada.
+
+**Solução, em passos:**
+1. Face de Fogo. Da borda do poço, embaixo, **queimar a corda do PEQUENO** (k2, a da direita): o cesto fica com 2 e a gaiola (3) **desce** até o
+   patamar. Rente à beira, mirar a corda: o dado que encosta nela **ou no braço de ferro de onde ela pende** a queima (a regra das Pontes
+   Levadiças, `DESIGN.md` §133.2). Mais para trás, a borda tapa o arco: a corda fica só 70 cm além dela, 1,7 m abaixo.
+2. **Subir a escada** e **entrar na gaiola** (pelo lado da direita, que só abre com ela parada ali).
+3. Face de Peso. De dentro, **pôr o dado no cesto** (à frente, por cima da grade baixa): 2 + 2 = 4 contra 3, a gaiola **sobe com o jogador** até o
+   alto.
+4. Sair para a galeria de cima: a porta está aberta.
+- (**Voltar** depois: dentro da gaiola, recolher o dado a traz de volta ao patamar, a lição do Contrapeso; ou, lá do alto, a manivela e o dado no
+  piso dela.)
+
+- **Por que é dedução:** quem chega vê a gaiola longe, lá em cima, e o cesto ao alcance, com 3 contra 3. Para a gaiola descer, o cesto tem de
+  perder peso; mas depois o dado, de dentro dela, vai ter de levantá-la: cesto + 2 > 3, então o cesto tem de ficar com 2. Sai o PEQUENO.
+- **A armadilha** (o verificador prova, com todos os estados alcançáveis):
+  - **queimar o GRANDE** («tirar o peso grande»): a gaiola também desce, mas o dado no cesto dá 1 + 2 = 3 contra 3: **IGUAL**, ela não sai do
+    lugar, e a cartela acende dentro da gaiola, na cara do jogador. O erro mostra a conta;
+  - **queimar as duas**: desce, e o dado sozinho (2) não a levanta;
+  - **não queimar nada** e pôr o dado no cesto: 5 contra 3, ela já está em cima;
+  - **pôr o dado no cesto de fora da gaiola** (do patamar): ela sobe **vazia**; recolher a traz de volta. Mostra que é preciso estar dentro;
+  - em toda 1ª chegada ao alto, a corda queimada desde a última manivela é k2, e só ela.
+- **Por que a manivela repõe a gaiola também:** se ela só re-pendurasse as pedras (a 2ª rodada da ficha), a gaiola ficaria embaixo, segura pelo
+  IGUAL, e o dado no cesto (3 + 2) a levantaria sem pensar: queimar qualquer corda, girar a manivela, subir. Provado no verificador.
+- **Custo de chutar** (~33 s por tentativa: queimar, a gaiola descer, subir a escada, o dado; um erro e a manivela, mais ~33 s; sem escuro):
+  - chutar uma das duas cordas: 1,5 tentativa na média (~50 s); o hábito «tirar o grande» erra a 1ª sempre (~66 s); entre as três queimas, 2;
+  - quem lê: 1. **Nota para a régua:** a lógica é curta (dois passos) e o erro é barato e ensina na hora; o 6 da ficha vem do espaço (dois
+    andares, o cesto embaixo e depois ao lado, entrar antes de pôr o peso) e da primeira vez que o Fogo tira peso para o Peso usar. É o 6 mais
+    leve do capítulo (DESIGN.md §134).
+- **Palavras:** nenhuma exigida (IGUAL, pelo efeito nas cartelas; GRANDE e PEQUENO pelo tamanho das pedras).
+- **Conferida no jogo** (enigmista, 30/11, `?cap2=1`, servidor próprio): k1 e k2 queimadas pela mira de Fogo de verdade, da borda do poço; o erro
+  (k1: IGUAL acende, a gaiola fica); a manivela (a gaiola volta lá para cima, as pedras sobem); a solução (k2, entrar, o dado no cesto pelo
+  soquete: a gaiola leva o jogador ao alto); a queda no poço (o escuro, a volta à entrada). A leitura no PC e no celular (as pedras do cesto da
+  borda; os pesos da gaiola do patamar e, com ela no patamar, da borda do poço; a cartela da roda da galeria). `verify_colisao --sala 34` sem
+  buracos, também resolvida.
+- **O Fogo nas cordas, corrigido** (enigmista, 30/11, `DESIGN.md` §133.2): com a arte, os braços do cesto ficaram bem em cima das cordas, e o
+  cenógrafo não queimou nenhuma (0 em 14 arremessos de 7 lugares da borda, 0 em 6 posicionando). Agora vale a regra da s8: encostar na corda ou
+  no braço dela, conferido a cada passo da física. O verificador simula o arremesso do motor (k1 de 33 em 40 lugares da beira, k2 de 24 em 40 e
+  de todos os 20 rente à beira; com a zona velha, 0 e 5). No navegador, com arremessos de verdade: k1 e k2
+  queimaram de 3 em 3 lugares rente à beira; a 1 m dela, nada, como o verificador prevê.
+- **Ainda não está aqui** (DESIGN.md §134): a porta nova para o térreo da Biblioteca (o lugar dela, no patamar, fica livre), o caminho do alto
+  até a passarela do Átrio, a cena do giz e o Museu que pesa nomes (o segredo p22; a regra está provada em `verify_c2_elevador.mjs`).
+
+### Sala 35 (cap. 2, s10) — O Arquivo Alto — NÍVEL 6 (Fogo + Peso + giz; `tools/verify_c2_arquivo.mjs`; `rooms/c2arquivo.ts`)
+**A torção da Balança Acesa, na 1ª sala com o giz.** Entra-se pela **porta alta da Biblioteca** (o fim da passarela de cima da direita, depois da
+cena do giz); sai-se pela parede da **esquerda**. Estantes de pedra até o teto, cheias de tábuas (à direita e no fundo); no meio, a **mesma
+balança da s7** (pratos por cima, travada pelo ferrolho), com bacias maiores.
+- **Os braseiros pendurados** (a regra da s7: aceso, a corda queima e ele **cai aceso** na bacia de baixo; o número no corpo é o **nome**, o
+  tamanho é o **peso**, PEQUENO 1 e GRANDE 2):
+  - sobre a bacia da **esquerda**: **UM (GRANDE)**, **DOIS (GRANDE)** e **TRÊS (PEQUENO)**;
+  - sobre a da **direita**: **QUATRO** e **CINCO**, os dois PEQUENOS.
+- **A porta não diz quantos:** só «**IGUAL CONFIRMADO**», na cartela da balança. Acende-se quantos se quiser.
+- **Na moldura atrás da balança:** a lei «**DOIS BOATO IGUAL VERDADE** CONFIRMADO» (a do Tribunal) e os boatos «**ACENDER BRASEIRO UM** BOATO» ·
+  «**UM E QUATRO** BOATO» · «**DOIS E TRÊS** BOATO» · «**TRÊS E QUATRO** BOATO».
+- **A tábua LISA**, à esquerda da moldura, no mesmo plano: pedra polida, a moldura de frase confirmada à vista e **nada dentro**. Esfregar o
+  **giz** em cima mostra, símbolo por símbolo, o que está talhado: «**ACENDER BRASEIRO TRÊS CONFIRMADO**» (o sulco fica escuro no meio do giz).
+- **O ensino do giz que lê** (sem punição): perto da entrada, na 1ª estante da direita, na altura dos olhos, uma das tábuas antigas está gasta,
+  lisa, e **alguém já esfregou giz na metade dela**: VOCÊ ACENDER aparece; o resto está liso. Esfregar o resto mostra a mesma frase das vizinhas
+  («VOCÊ ACENDER CASA CONFIRMADO»).
+- **O julgamento:** o **dado de Peso** (2) parado numa bacia, com tudo o que se acendeu já na areia, manda a Casa pesar.
+  - **Não ficou no meio:** MAIS e MENOS nos aventais, «A Casa não aceitou · A balança pendeu.» e o escuro.
+  - **Ficou no meio:** IGUAL acende e **a Casa conta** os boatos verdadeiros daquele conjunto, um por um. Se a conta não dá dois, **o DOIS da lei
+    pulsa** («A Casa contou outra coisa.»); se o TRÊS não caiu, **a moldura da lisa pulsa** («A Casa confirmou outra coisa.»); e o escuro.
+  - No escuro (2,5 s) a Casa repõe tudo; o dado de Peso volta à mão antes de qualquer julgamento novo.
+
+**Solução, em passos:**
+1. Pegar o giz (Tab/Q, ou GIZ no celular) e **esfregar a tábua lisa**: «ACENDER BRASEIRO TRÊS CONFIRMADO».
+2. Face de Fogo. **Acender o DOIS** (o GRANDE do meio da esquerda), **o TRÊS** (o PEQUENO da esquerda) **e o QUATRO** (o PEQUENO da esquerda da
+   direita). Cada um cai aceso na bacia de baixo.
+3. Face de Peso. **Pôr o dado na bacia da DIREITA** (posicionar, de pé na frente dela).
+4. A balança fica no meio (DOIS + TRÊS = 2 + 1; QUATRO + dado = 1 + 2), a Casa acende «DOIS E TRÊS» e «TRÊS E QUATRO» (dois: a lei vale), a lisa
+   acende em ouro, CONFIRMADO acende e a porta da esquerda abre. Por ela, o fim da demonstração (por ora).
+
+- **Por que é dedução:**
+  - **A lisa** (o giz) dá um: o TRÊS cai.
+  - **A balança** (o Peso), com o TRÊS caído à esquerda: à direita só há PEQUENOS; o único jeito de ficar no meio é **um GRANDE da esquerda** (UM ou
+    DOIS), **um PEQUENO da direita** (QUATRO ou CINCO) e **o dado na DIREITA**. Três caem, embora a porta não diga quantos; e o hábito da s7 (o dado
+    na esquerda) não serve.
+  - **As frases** mudam de sentido com o TRÊS caído: «DOIS E TRÊS» passa a dizer «o DOIS caiu» e «TRÊS E QUATRO», «o QUATRO caiu». Com o UM,
+    «ACENDER BRASEIRO UM» vale sempre: com o QUATRO seriam três verdadeiras, com o CINCO uma. Só o **DOIS com o QUATRO** dá as duas da lei.
+- **As iscas fecham** (o verificador prova):
+  - sem esfregar a lisa: duas respostas (a certa e UM + DOIS + QUATRO + CINCO com o dado na direita); quem tenta a outra vê a lei valer e **só a
+    lisa pulsar**: o erro aponta a tábua que não foi lida, sem dizer o que ela diz;
+  - só as frases, sem a balança: 4 conjuntos (e o lado do dado); só a balança: 8 jeitos de ficar no meio;
+  - o número lido como peso (o TRÊS pesaria 3, a armadilha da Balança do cap. 1): contradição; tudo pesando 1, ou o dado pesando 1: uma resposta
+    errada, e a balança **pende** na cara de quem tentar (o erro é de peso);
+  - «boato é mentira» e «boato é verdade»: contradição;
+  - a lisa lida como quantidade («ACENDER TRÊS»: três acesos, o hábito do Fio e da s5): chega à mesma resposta (a balança obriga o TRÊS);
+  - E lido como «mesmo estado»: não decide; como OU ou «só um dos dois»: outra resposta, e a Casa conta com o E certo (a lei pulsa).
+- **Custo de chutar** (~17 s por tentativa, na média dos conjuntos):
+  - ao acaso: 64 combinações (qualquer conjunto × o lado do dado), ~32 tentativas, ~9 min;
+  - quem entende só a balança e testa os 8 que ficam no meio: 4,5 na média (~1 min); com a lisa lida, 4 (2,5 na média);
+  - quem lê tudo: 1.
+- **Palavras:** ACENDER, BRASEIRO, UM, DOIS, TRÊS, QUATRO, BOATO, VERDADE, CONFIRMADO (cap. 1); IGUAL e E (cap. 2, s2/s4/s7); o número de cada braseiro
+  (rótulo no corpo). **CRIME** é achado aqui (a tábua mais velha, abaixo), não exigido.
+- **A história** (`docs/cap2/textos.md` §3), longe da balança: as tábuas legíveis da estante da direita, todas iguais, «VOCÊ ACENDER CASA
+  CONFIRMADO» e «PENA IGUAL CRIME CONFIRMADO» (ao olhar a primeira, se ele viu a linha 1 no altar do Tribunal, o pensamento «A mesma frase. Aqui,
+  outra marca.», uma vez, sem travar); e, no fundo, de frente para quem entra, **a tábua mais velha**, rachada, num pedestal baixo: o relevo de um
+  vulto falando com a marca BOATO sobre a fala e os outros apontando para ele, e «**CRIME IGUAL MENTIR CONFIRMADO**» (o achado de CRIME).
+- **Segredo: a ala escura e a folha p23** (camada 1, notar; `verify_c2_arquivo.mjs`, «o segredo da p23»). No canto do fundo à esquerda, uma ala
+  fechada por uma estante; na ponta dela, de frente para a sala, um **soquete frio** (a gramática do cap. 1). **Pôr o dado de Fogo nele** (ou
+  acertá-lo): a lamparina da ala acende e mostra a única **vaga vazia** entre as tábuas, com a folha p23 (em `herpages.ts` desde 30/11, só com
+  `?cap2=1`); pegar a folha. Fica a mais de 3 m dos pratos e da lisa: não mexe no puzzle.
+- **Conferida no jogo** (enigmista, 30/11, `?cap2=1`, servidor próprio na 5327; PC 1280 × 720 e celular deitado 844 × 390): entrar andando da
+  passarela da Biblioteca pela porta alta; a solução inteira com arremessos de Fogo de verdade (a mira na cesta) e o dado posicionado na bacia,
+  nos dois; o erro sem a lisa (UM + DOIS + QUATRO + CINCO, o dado na direita: no meio, acendem os boatos do UM, a lisa pulsa); o hábito da s7
+  (DOIS + TRÊS + QUATRO, o dado na esquerda: pende); o giz de verdade esfregando a lisa e a tábua do ensino; o soquete da ala; a saída pela porta
+  da esquerda (o fim da demonstração). `verify_colisao --sala 35` e `--sala 11` (a Biblioteca, com a porta alta) sem buracos, também resolvidas.
+
+### Sala 36 (cap. 2, s11) — O Mirante dos Pesos — RESPIRO 2 (área livre, sem trava; o segredo C8, a gema 2 do capítulo)
+A sala é do cenógrafo (`rooms/c2mirante.ts`); a regra da constelação é do enigmista (`src/scene/c8.ts`, `makeC8`, a geometria em `C8_GEO`; a pista,
+`polishedClue` na sala; `tools/verify_c2_constelacoes.mjs`, que lê os dois). **A C8 foi refeita em 05/12** (DESIGN.md §156; a 1ª, das pedras nas
+cordas, era a s13 sem a roda): agora é escondida, e achá-la é parte do puzzle. Camada 2: o pátio está à vista desde a 1ª passagem, mas a frotagem
+vem da s10 e o giz como linha da s13; o jogo é de quem volta curioso.
+- **Constelação C8 (gema `c8`, a mesma de antes: quem já a pegou continua com ela).** No pátio, 2,25 m abaixo da galeria, **não há máquina à
+  vista**: uma **lona velha** cobre um retângulo do chão (7,1 × 5,7 m). Do parapeito, nove quadrados se desenham nela (o pano assenta nas molduras e a
+  poeira junta nos vales); em cima, as três traves de içar estão vazias, só com **tocos de corda queimada** nos olhais. Embaixo da lona estão uma
+  **lousa velha de placas** 3×3 (placas de 0,9 m, passo de 1,8 m) e as **rachaduras frias** (o sinal das constelações).
+  - **O Fogo queima a lona** (o pano do cap. 1): o dado de Fogo que cai nela, de cima ou do pátio, a acende, e a queima corre em roda (de 6 a 11 s, conforme onde pegou). Coberta,
+    nada responde: o dado de Peso pousado na lona não chega às placas.
+  - **As placas TRAVAM** (uma lingueta): o dado de Peso pousado afunda a placa; **recolhido, ela fica embaixo** (o ferro estala). Pousado de novo numa
+    placa travada, ela solta e, recolhido, sobe. Não há pedra nem corda: **o dado é a pena** e escreve todos os pontos, um de cada vez.
+  - **O giz no chão**, de uma placa a outra, é a **linha** (a regra da s13).
+  - **A pista:** na capa do parapeito da galeria, no eixo da lousa, onde quem assistia apoiava as mãos, a pedra está **polida** (mais clara e lisa;
+    num canto, um nada de giz velho de quem esfregou antes mostra a ponta de um risco). **Esfregar o giz** no polido (a lição da tábua lisa da s10)
+    mostra, **escuro no meio do giz**, o risco que alguém fez ali com a unha e as mãos gastaram: **duas barras e um ponto**, as barras apontando para
+    a lousa: **CONTAR** (pontos 0, 1, 5, 6, 7; linhas 0-6 e 1-7). A Casa lê como quem assistia: a fileira 0-1-2 é a de lá (oeste), a coluna 0-3-6 a
+    da esquerda de quem olha do parapeito.
+- **Solução:**
+  1. Na galeria, esfregar o giz na capa polida do parapeito, no eixo do pátio: aparece CONTAR (duas barras e um ponto).
+  2. Queimar a lona: o dado de Fogo arremessado nela (do parapeito serve). Esperar a queima acabar.
+  3. Descer ao pátio. Com o Peso, **pousar e recolher** o dado nas placas **0, 1, 5 e 6** (cada uma fica embaixo).
+  4. Com o giz, riscar no chão de **0 a 6** e de **1 a 7**, passando por cima das placas 3 e 4 (que ficam em cima).
+  5. Pousar o dado de Peso na placa **7** (pode ficar lá: o dado parado é o último ponto; ou pousar e recolher também). A Casa lê: o braseiro sobe das
+     rachaduras, na cabeceira da lousa. Acendê-lo com o Fogo (posicionar o dado nele) abre o **nicho** na face do arrimo do terraço: a gema.
+  A ordem dos pontos e do giz é livre. Errou uma placa? Pousar de novo nela e recolher: ela sobe.
+- **Por que é dedução:** a pista é a única fonte da palavra (o desenho, girado ou espelhado, não é palavra nenhuma nas outras 3 posições, e
+  com esses pontos e essas linhas só existe CONTAR). Os hábitos fecham: **o dado como último ponto** (a s5 e a s13) faz um ponto só; **encher as
+  barras de pontos** (afundar também a 3 e a 4) dá dois pontos a mais; **só os pontos** ou **só o giz**: nada; **tudo** (as nove placas, ou o giz em
+  todos os vãos): nada; **a conta lida como número** (TRÊS, DOIS): nada.
+- **O que o mundo responde:** errado, nada (área livre, sem escuro). As placas mostram o que está escrito (travada fica embaixo) e se desfazem
+  pousando de novo. O giz fica até o jogador apagar; o que estava riscado na lona some com ela.
+- **O giz que a Casa lê:** o chão entre duas placas vizinhas, vão por vão (12 retos e 8 diagonais); um risco que passa a menos de 28 cm de cinco
+  pontos do vão conta. Riscos tremidos de verdade (até ~26 cm fora da reta) leem certo em 1500 de 1500; um risco num vão nunca acende o vizinho;
+  um pedaço solto no meio do vão não conta.
+- **Custo de chutar:** com a lona queimada e o giz certo de graça, pousando e recolhendo ao acaso: ~800 pousos (~1 h). Sem a pista, testando uma por
+  uma as 21 palavras sem moldura que o jogador já viu: ~8 min se adivinhar o lado (o do parapeito), ~22 min sem saber o lado (e é preciso ter
+  entendido tudo o mais: a lona, a trava, o giz como linha). Com a pista lida do lado errado: ~2,5 min (as outras posições nem são palavra). Quem
+  leu: 1 tentativa, ~1 min. Sem relógio.
+- **Execução:** a lona se acende de qualquer lugar de cima (passarela, parapeito, terraço) ou do pátio; as placas se posicionam de pé ao lado delas;
+  as duas linhas se riscam de pé no meio da lousa. **Conferida no jogo (05/12, PC 1280 × 720 e celular deitado 844 × 390, sem erro de página):**
+  o giz esfregado de verdade no polido (o risco aparece), a lona queimada com um arremesso de Fogo do parapeito, as placas pousadas e recolhidas (e
+  a 3 travada por engano e solta de novo), as linhas riscadas com o pincel do motor, o dado parado na 7, o braseiro aceso, a gema no caderno.
+
+### Sala 37 (cap. 2, s12) — A Lacuna — NÍVEL 7 (Fogo + Peso + giz; `tools/verify_c2_lacuna.mjs`; `rooms/c2lacuna.ts`; DESIGN.md §139)
+**A 1ª ordem que o jogador completa: o giz escreve o NOME.** Entra-se no ALTO, numa galeria (+7,3, continuando o terraço do Mirante); do parapeito
+se vê o puzzle inteiro lá embaixo. A escada da parede leste desce 5,3 m até o chão (+2).
+- **A demonstração** (no alto da escada, na parede leste da galeria, sem punição): «**PEGAR PEDRA [PEQUENO] CONFIRMADO**», com o PEQUENO já escrito a
+  giz por alguém numa casa lisa (uma ardósia), e ao lado, num pedestal, **uma pedra pequena sem nome**, com um gancho de ferro em cima. O Fogo na
+  frase (mirando nela, ou o dado posicionado na cuba do soquete, à esquerda): a luz corre, chega à casa, e **o gancho desce e ergue a pedra**.
+- **Embaixo, a balança** (a da s7, travada pelo ferrolho) debaixo de um **pórtico** de ferro:
+  - no prato da **esquerda**, cinco pedras em fila, cada uma com o **número talhado na frente** (o NOME) e um gancho parado em cima dela:
+    PEQUENO «**UM**», GRANDE «**CINCO**», PEQUENO «**DOIS**», GRANDE «**TRÊS**», PEQUENO «**QUATRO**» (o tamanho é o peso: 1, 2, 1, 2, 1 = 7);
+  - no da **direita**, o lugar do dado na frente e, pendurada numa **corda** acima dele, uma **PEQUENA sem nome**;
+  - na cartela do poste, «**IGUAL CONFIRMADO**».
+- **Atrás da balança, a ordem**, numa estela: «**PEGAR PEDRA ▢ E PEDRA ▢ CONFIRMADO**», as duas casas lisas maiores que as palavras (é onde a mão
+  escreve), e a cuba do soquete à esquerda. Entre a balança e a estela, uma faixa por onde se anda: é de lá que se escreve e se acende.
+- **A Casa lê:** acesa a frase, a luz corre e, em cada casa, a Casa lê o glifo a giz:
+  - se ele nomeia **exatamente uma** pedra da balança (o número dela, ou GRANDE/PEQUENO se só houvesse uma), o gancho dela desce e **a ergue**: ela
+    fica lá em cima e **não pesa mais**; a casa doura por baixo do giz;
+  - se nomeia **mais de uma** (GRANDE: duas; PEQUENO: três), **os ganchos de todas elas estremecem** (a Casa não sabe qual) e **o giz daquela casa
+    some** num pó (é boato);
+  - se não nomeia nenhuma (um número que nenhuma pedra tem, um glifo com linhas, um rabisco), o giz some, sem ganchos;
+  - mudar o giz de uma casa com a frase acesa apaga a frase e devolve as pedras ao prato (escreve-se e acende-se de novo).
+- **O julgamento:** o dado de **Peso** (2) parado num prato manda a Casa pesar. Pendeu: MAIS e MENOS, «A Casa não aceitou · A balança pendeu.» e o
+  **escuro** (2,5 s), que repõe tudo (as pedras no prato, a corda nova, a frase apagada) e **apaga o giz das casas**; o dado volta à mão. No meio:
+  IGUAL CONFIRMADO acende e a porta do fundo abre.
+
+**Solução, em passos:**
+1. (Opcional, a demonstração.) Na galeria, acender a frase da parede leste: a pedra pequena sobe.
+2. Descer a escada. Ler as pedras: os dois GRANDES se chamam **TRÊS** e **CINCO**.
+3. Na faixa atrás da balança, com o **giz** (Tab/Q, ou GIZ no celular): escrever **TRÊS** numa casa e **CINCO** na outra (três pontos na diagonal;
+   os quatro cantos e o meio, como nas pedras).
+4. Face de **Fogo**, a frase (mirando nela, ou o dado na cuba do soquete): os ganchos erguem as duas GRANDES. A esquerda fica com os três PEQUENOS.
+5. Face de Fogo, **a corda** da pequena da direita: ela queima e a pedra cai no prato da direita.
+6. Face de **Peso**, o dado no prato da **DIREITA** (posicionar, de pé na frente dele): 1 + 1 + 1 = 1 + 2. A balança fica no meio, IGUAL CONFIRMADO
+   acende e a porta abre (por ela, o fim da demonstração, por ora).
+
+- **Por que é dedução:** a esquerda pesa 7, e a direita, no máximo, 1 da corda + 2 do dado = 3. Duas casas erguem no máximo duas pedras: para a
+  esquerda chegar a 3, as duas têm de ser as GRANDES (7 − 4). **GRANDE não serve** (há duas: a Casa não sabe qual, e a demonstração ensinou que a
+  palavra vale só quando é uma): é preciso o **NOME** de cada uma, o número talhado. E sem a corda não dá (o dado sozinho pesa 2); o dado na
+  esquerda nunca fica no meio. O Fogo entra duas vezes (a ordem e a corda), o Peso fecha a conta.
+- **As iscas fecham** (o verificador prova):
+  - **«o número é o peso»** (o hábito da Balança do cap. 1: UM 1, ..., CINCO 5, 15 à esquerda): nenhuma resposta; e as pedras mostram o contrário
+    (a GRANDE se chama TRÊS, a PEQUENA QUATRO);
+  - **«tirar as de peso dois»** escrevendo DOIS e DOIS: sobe UMA pedra, PEQUENA (a que se chama DOIS), à vista, antes de pesar;
+  - **«PEGAR PEDRA DOIS» = «pegar duas pedras»**: o número depois da coisa é nome (LINGUA.md);
+  - **GRANDE e PEQUENO**: os ganchos de duas e de três pedras estremecem e o giz some (o erro mostra o porquê, sem pesar);
+  - **a leitura pelo desenho do glifo**: GRANDE escrito sem as laterais é QUATRO, PEQUENO sem elas é UM; o que sobe é uma pedra PEQUENA com esse
+    nome talhado (quem esqueceu a moldura vê o que escreveu; e ninguém acerta por acaso: os GRANDES se chamam TRÊS e CINCO);
+  - sem a regra do «uma só» (se a Casa erguesse tudo o que responde) haveria 16 respostas: é ela que obriga o nome.
+- **Testar à força:** 64 estados diferentes na balança (o que sobe, a corda, o lado do dado); ao acaso, ~32 tentativas de ~27 s (cada uma com o
+  escuro e o giz apagado: reescrever, acender, queimar, pesar), ~15 min; quem usa o lado do erro como medidor, sem fazer a conta, ~17 (~8 min).
+  Testar nomes (acender a ordem e ver qual pedra sobe) é de graça, sem escuro, mas só mostra o que já está talhado; a conta continua do jogador.
+- **A leitura do giz** (`src/scene/gizLer.js`, o mesmo arquivo no jogo e no verificador): glifos de pontos e as duas laterais (as qualidades); a
+  casa é uma ardósia de 56 cm (o giz do motor risca quadrados de 4,2 cm). TRÊS e CINCO escritos à mão (1500 vezes, tremidos, pequenos, num canto,
+  pela metade espelhados na outra diagonal) leem certo em 99,4% a 100% e nunca como o nome de outra pedra; um verbo (com linhas) nunca vira palavra.
+  DOIS e TRÊS na outra diagonal (como num dado de verdade) valem o mesmo.
+- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): do corredor do Mirante à galeria a pé, a escada abaixo, a
+  demonstração acesa, a solução inteira com o giz pelo pincel do motor, arremessos de Fogo de verdade (a frase e a corda), o soquete por
+  posicionar, o dado de Peso posicionado no prato, a porta e o fim da demonstração; o erro GRANDE + DOIS (os ganchos das GRANDES estremecem, o giz
+  some, sobe a PEQUENA «DOIS», pende para a esquerda, o escuro repõe tudo e apaga o giz).
+
+### Sala 38 (cap. 2, s13) — A Lousa de Giz — NÍVEL 7 (Fogo + Peso + giz; `tools/verify_c2_lousa_giz.mjs`; `rooms/c2lousagiz.ts`; DESIGN.md §140)
+**Escrever um verbo no chão.** A grade de placas da Lousa de Pedra (sala 30): placa afundada = **ponto**; o Fogo queima a corda e a pedra cai e
+fica. E o giz que a Casa lê no chão (a regra da C8): um risco de giz **de uma placa a outra** = **linha**. A fileira de lá da grade é a de cima do
+glifo (a do quadro), a coluna da esquerda é a de quem olha o quadro.
+- **No quadro** (parede do fundo, à direita da porta): o modelo **JULGAR** (os pontos 1, 3, 5, 7; as linhas 1-7 e 3-5, que se cruzam por cima do
+  centro **vazio**), «**ACENDER DOIS**» (duas cordas), a **cópia** (o chão, ao vivo: pontos e riscos) e os dois soquetes, que acendem a cada corda
+  gasta (a terceira fica fria). À esquerda da porta, o **relevo de JULGAR**: uma balança cujo poste e travessão são o glifo (o achado da palavra).
+- **O que é novo:** o **centro já começa afundado**. Um **GRANDE** está na placa 4, preso a uma corrente que sobe numa **roda** e desce até um
+  **cesto** pendurado em cima da placa 3, com um **PEQUENO** dentro. A roda é a da sala 28: o lado mais pesado **desce**; **IGUAL, fica onde está**
+  (o IGUAL talhado no eixo da roda acende). Em cima do cesto pende uma **PEQUENA** numa corda (queimada, cai dentro do cesto).
+- **Quando a Casa lê:** depois das duas cordas, com o dado de Peso parado numa **placa livre** da grade (a regra da sala 30: ele é o último ponto;
+  no cesto ou em cima de uma pedra, ela não lê). Certo: a cópia fica de ouro e a porta abre. Errado: a cópia pisca o que ele escreveu, e vem o
+  escuro (2,5 s): as pedras sobem, a roda volta, as cordas esfriam. O giz é dele: fica.
+
+**Solução:**
+1. Com o Fogo, queimar a **PEQUENA de cima do cesto**: ela cai dentro dele. 1 + 1 = 2, igual ao GRANDE: a roda não mexe, e o **IGUAL** da roda acende.
+2. Trocar para o Peso e pôr o dado **no cesto**: 2 + 2 = 4 contra 2, o cesto desce até a **placa 3** e o **centro sobe** (a placa 4 volta para cima).
+3. **Recolher** o dado: 2 contra 2, IGUAL: o cesto **fica embaixo** e o centro **fica em cima**.
+4. Com o Fogo, queimar a **barra 5-7** (a diagonal, as duas pedras caem no 5 e no 7).
+5. Com o giz, riscar no chão a **cruz**: de 1 a 7 e de 3 a 5, por cima do centro vazio (a qualquer hora; o giz fica).
+6. O dado de Peso na **placa 1** (o meio da fileira de lá), **embaixo da pedra que não é dele**. A Casa lê JULGAR e a porta abre.
+- A ordem das duas cordas é livre; o dado entra no cesto **depois** que a pequena caiu nele (antes, o cesto desce e volta: 1 + 2 = 3 contra 2, e
+  tirado, 1 contra 2). Recolher o dado com o cesto ainda descendo o deixa parado no meio (IGUAL fica onde está): põe-se o dado de novo.
+
+- **Por que é dedução (o verificador prova que é a única de 167 finais diferentes):**
+  - JULGAR tem o centro **vazio** (as linhas passam por cima dele); o centro começa afundado e só sobe pela roda.
+  - O fogo sozinho não sobe o centro: a pequena no cesto **empata** (2 = 2) e a roda não mexe. O dado sozinho sobe, mas tirado o cesto volta.
+    Os dois juntos, nessa ordem, deixam o cesto embaixo **sem o dado** (o IGUAL da sala 28): o cesto vira o ponto 3 e o dado fica livre.
+  - Sobra uma corda para os pontos 1, 5 e 7, com o dado: a barra 5-7 e o dado no 1.
+- **Cada peça é necessária:** se o IGUAL voltasse ao meio (a balança), nenhuma resposta; se a Casa lesse o dado no cesto, duas; com uma corda ou
+  três, nenhuma; sem o PEQUENO que já está no cesto, nenhuma; sem a pequena de cima, nenhuma; sem o giz, os pontos 1, 3, 5, 7 são cinco palavras
+  (SEGUIR, IR, VIR, JULGAR, VOLTAR): só a cruz é JULGAR.
+- **As armadilhas fecham:**
+  - **a cruz MAIS** (a da ficha): o centro já é um ponto, e quem lê o glifo pelo desenho completa os quatro braços (a pedra do 1, a barra 5-7, o
+    dado no 3 embaixo do cesto). A cópia pisca a cruz **com o ponto do meio**, ao lado do modelo, que não tem: é o porquê;
+  - **o hábito da sala 30 e da C8** (queimar o que pende em cima do glifo, o dado numa placa livre do glifo): 6 tentativas, nenhuma é JULGAR;
+  - **o dado no cesto como contrapeso** (a sala 28): o desenho do chão fica certo, mas o dado não está numa placa e a Casa não lê; tirado, o cesto
+    volta e o centro desce. É o que leva ao IGUAL;
+  - **o fogo para subir o centro:** a pequena no cesto empata; a roda não mexe e o IGUAL acende.
+- **Custo de chutar:** 167 finais (as duas cordas, o cesto ou não, o dado numa placa livre); ao acaso ~84 tentativas de ~16 s (~23 min, cada uma com
+  o escuro). Sem pôr o dado no cesto, nenhum dos 126 finais serve: testar pares de cordas não acaba nunca. Quem achou o IGUAL e chuta o resto: 41
+  (15 pondo o dado só no glifo). Quem lê: 1, ~1,5 min.
+- **O giz no chão:** a cruz riscada à mão, tremida, lê certo 1500 de 1500 vezes (em quatro riscos curtos até o centro, também). Um risco fora da reta
+  das placas não conta. Riscar a cruz inteira de um lugar só: de ~100 lugares com o centro embaixo, ~330 com ele em cima.
+- **Alcance (o motor de verdade):** as seis cordas da grade queimam de ≥ 95% dos lugares a até 3 m, sem acertar a altura (a mira vai ao pé da
+  corda, como na C8); a pequena do cesto, de todo lugar do lado da galeria a mais de 1 m (de trás, a roda está na frente e o dado bate nela, à
+  vista). Pôr o dado no cesto (o fundo a 1,05 m, a borda abaixo do olho): de 320 lugares. A placa 1: do lado do quadro, 1,95 m de mira.
+- **A sala:** entra-se no alto (a galeria a +2 no mundo; o corredor plano vem da porta da Lacuna) e desce-se 4 m pela escada da parede sul até o
+  chão da grade (-2, a planta).
+- **Palavras:** ACENDER e DOIS (cap. 1); JULGAR é o modelo a copiar (um desenho, como o FAZER da sala 31), e o relevo da parede ensina o sentido
+  (o achado de JULGAR); IGUAL acende na roda (efeito).
+- **Segredo (opcional): a folha p25** (ficha 3.5; texto do narrador). Na galeria, na parede da entrada, à esquerda do batente: a frase pequena
+  «PEGAR PEDRA ▢ CONFIRMADO», com a casa de ardósia manchada de giz velho esfregado; ao lado, num pedestal, uma pedra PEQUENA com **UM** talhado
+  sobre uma plaquinha, com um gancho em cima, e o nicho da folha fechado. **Escrever UM na casa** (ou PEQUENO: é a única pedra da frase) e
+  **acender a frase** (no soquete, ou mirando nela): o gancho ergue a pedra, a plaquinha sobe e o nicho abre. Qualquer outra palavra: o giz some.
+  É a regra da demonstração da sala 37 (a Casa ergue se a casa nomeia UMA pedra). Não mexe na sala: a frase não é corda (não gasta o «ACENDER
+  DOIS»), a plaquinha fica 4 m acima e não é uma das nove, e o escuro do erro não a toca.
+- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): da porta da Lacuna pelo corredor até a galeria, a pé; a
+  escada até o chão; a solução inteira com arremessos de Fogo de verdade (a pequena do cesto e a barra), o dado posicionado no cesto e recolhido, o
+  giz pelo pincel do motor e o dado na placa 1; a porta. O erro da cruz MAIS (a cópia pisca a cruz com o ponto do meio, o escuro repõe e o giz
+  fica). A p25 com UM escrito e o soquete aceso. `verify_colisao --sala 38`, também com `--resolvidas`: zero buracos.
+
+### Sala 39 (cap. 2, s14) — O Móbile — NÍVEL 8 (Fogo + Peso + giz; `tools/verify_c2_movel.mjs`; `rooms/c2movel.ts` e o motor `pesoMovel.ts`; DESIGN.md §141)
+**Uma balança pendurada noutra, e a palavra nova COLOCAR.** A viga de cima pende do teto por uma corrente; na ponta da esquerda pende a viga de
+baixo, com os pratos **P** e **Q**; na da direita, o prato **R**. Cada viga é uma balança do capítulo (o lado mais pesado desce, IGUAL assenta no
+meio), e uma viga sente numa ponta **tudo o que pende dela**: a de cima compara o R com **P + Q**. Pedras: GRANDE 2, PEQUENO 1; o dado de Peso 2.
+- **P:** dois GRANDES presos (4); em cima, um GRANDE numa corda, presa na trave de ferro atrás do móbile (queimada, a pedra cai **dentro** do prato).
+- **Q:** um GRANDE preso (2); em cima, um GRANDE numa corda.
+- **R:** a bandeja **vazia**; em cima, um GRANDE numa corda; na **frente** do prato, pendurado num braço de ferro da borda, um GRANDE numa corda (ele
+  pende do prato: **já pesa nele**, 2; queimada, a pedra cai no **chão**); ao lado, o **funil** com três PEQUENOS lisos à vista e a estela
+  «**COLOCAR ▢ PEQUENO CONFIRMADO**»: o giz escreve o número na casa, o Fogo acende a frase (mirando nela ou no soquete) e a Casa faz: **N
+  pequenos** descem pela calha para dentro do R. Cada vez que a frase acende, ela faz de novo (o que cai fica até o escuro). Um número que o
+  funil não tem (QUATRO, CINCO): os pequenos estremecem e o giz sai. O que não é quantidade (PEQUENO, GRANDE, um verbo): o giz sai.
+- As vigas ficam **travadas** pelos ferrolhos até o dado de Peso descansar num prato: é ele que manda pesar. Certo: os ferrolhos correm, as vigas
+  assentam no meio, o **IGUAL** das duas cartelas acende, a frase da porta «**IGUAL TODOS CONFIRMADO**» acende e a porta abre. Errado: as vigas
+  **pendem** (MAIS no prato que desce, MENOS no que sobe, em cada viga) e só então o escuro (2,5 s), que repõe as pedras, as cordas e o funil (e o
+  da demonstração). O giz é dele: fica.
+- **A demonstração**, ao pé da escada, na parede da esquerda: «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a giz velho, brasa no soquete e um funil
+  pequeno sobre um prato vazio. Acesa, cai **um** pequeno. Escrever outro número por cima e acender de novo mostra outra quantidade, de graça.
+
+**Solução:**
+1. Com o Fogo, queimar a corda de **CIMA do Q**: o GRANDE cai no Q. P = 4, Q = 4 (a viga de baixo fica certa).
+2. Queimar a corda de **CIMA do R**: o GRANDE cai no R (R = 2 de baixo + 2 = 4).
+3. Com o giz, escrever **DOIS** na casa da estela (dois pontos em diagonal) e acender a frase: caem **dois pequenos** no R (R = 6).
+4. Trocar para o Peso e pôr o dado no prato **R**: R = 8 = P + Q = 4 + 4. As duas vigas assentam no meio, os dois IGUAL acendem, a porta abre.
+- A ordem dos passos 1 a 3 é livre; o dado é o último (ele manda pesar).
+
+- **Por que é dedução (o verificador prova que é a única de 192: 16 jeitos de queimar as quatro cordas × 4 quantidades × 3 pratos):**
+  - O P (4) não precisa de nada (a corda dele o deixaria com 6, e o Q chega no máximo a 6 com a corda e o dado: o R precisaria de 12).
+  - O Q precisa de +2: a corda de cima dele ou o dado.
+  - O R precisa de P + Q = 8. Com o dado no Q, ele teria de chegar a 8 sozinho, e chega no máximo a 2 + 2 + 3 = 7. Então a corda do Q, e o
+    dado vai no R: 2 + 2 (de cima) + 2 (o dado) + **DOIS**. A pedra de baixo fica (queimá-la tira 2 de quem precisa de mais).
+- **Cada ferramenta é necessária:** sem o giz (COLOCAR nada), nenhuma resposta; sem queimar corda, nenhuma; o número não é «tudo o que o funil
+  tem» (TRÊS) nem UM.
+- **As armadilhas fecham:**
+  - **a corda de cima do P** (o único prato que já está certo) e **a de baixo do R** («queimar tudo», «tirar o que pende»): não estão na resposta;
+  - **o dado no Q** (o mais leve da viga de baixo, a 1ª impressão): com ele lá, o R não chega a 8;
+  - **TRÊS** («tudo o que o funil tem»);
+  - **esquecer que a pedra de baixo pesa no R** (ela não está DENTRO do prato): na conta de quem esquece, o R começa vazio e precisaria de
+    COLOCAR 4: não há resposta, e a contradição manda olhar de novo;
+  - **«IGUAL TODOS» como «todos os pratos iguais»** (P = Q = R): 7 jeitos de fazer isso, e em todos a viga de cima pende para a esquerda (o R
+    sobe: MENOS nele). TODOS são as duas vigas;
+  - **o número como nome** (a gramática da sala 37, «o pequeno chamado DOIS»): os pequenos do funil são lisos; a frase só tem a leitura da
+    quantidade (o número ANTES da coisa).
+- **O erro ensina:** de 191 erros, 47 acertam a viga de baixo (o IGUAL dela acende) e 4 a de cima; os outros pendem nas duas. Quem errou vê qual
+  viga e para que lado antes do escuro.
+- **Custo de chutar:** ao acaso, ~97 tentativas de ~26 s (~42 min, cada uma com o escuro). Quem usa o móbile como medidor, sem contar (só o
+  sentido de cada coisa e o lado que pendeu): ~12 tentativas (~5 min; no pior caso 26). Quem lê: 1, ~1,5 min.
+- **O giz:** DOIS, UM e TRÊS escritos à mão (tremida, pequena, num canto, metade espelhada) leem certo em 99,6% a 100%, nunca como outra quantidade;
+  dez palavras que não são quantidade, nunca. TODOS vale o que o funil tem (cheio, é TRÊS: não abre resposta nova).
+- **Alcance (o motor de verdade, a trava da mira):** as cordas de cima queimam de ≥ 87% dos lugares na frente a até 3 m (as que faltam ficam atrás
+  do funil); a de baixo, de 93% (a mira vai à frente da pedra). O arremesso mirado numa corda só queima ela. O dado: a mira em qualquer lugar da
+  bandeja o leva ao lugar dele, na frente do prato.
+- **A sala:** entra-se no alto (a galeria a -2 no mundo; o corredor plano vem da porta da sala 38) e desce-se 4 m pela escada da parede da
+  esquerda até o chão (-6, a planta). Da galeria se vê o móbile inteiro de cima. O furo da face 4 fica à direita, logo depois da borda da galeria,
+  a 6,9 m do puzzle.
+- **Palavras:** COLOCAR (a demonstração, aqui), PEQUENO e os números (cap. 1), IGUAL (as cartelas), MAIS e MENOS (os aventais), CONFIRMADO;
+  TODOS (cap. 1) só na frase da porta, que acende sozinha.
+- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): da porta da sala 38 pelo corredor até a galeria, a pé; a
+  escada até o chão; a demonstração (o UM velho e, por cima, DOIS); a solução inteira com arremessos de Fogo de verdade, o giz pelo pincel do motor
+  e o dado posicionado no R; a porta. Os erros: o dado no Q (a viga de cima pende para a esquerda, a de baixo fica IGUAL); tudo queimado + TRÊS
+  (as duas pendem); QUATRO na casa (os pequenos estremecem, o giz sai). `verify_colisao --sala 39` e `--sala 38`, também com `--resolvidas`: zero
+  buracos.
+
+### Sala 40 (cap. 2, s15) — A Balança que Fala — NÍVEL 8 (Fogo + Peso + giz; `tools/verify_c2_cestos.mjs`; `rooms/c2cestos.ts` e o motor `pesoCestos.ts`; DESIGN.md §142)
+**Pesos que não se veem: só as frases dizem quanto cada cesto pesa.** Uma balança grande, travada por um ferrolho. No prato da esquerda (rótulo
+**CRIME**), um cesto grande fechado, o próprio CRIME, com a frase talhada nele «**CRIME IGUAL TRÊS PEQUENO CONFIRMADO**». Sobre o prato da direita
+(rótulo **PENA**), quatro cestos de ferro **fechados**, iguais por fora, cada um com o número talhado (o NOME, não o peso), pendurados em cordas
+numa trave de ferro; da esquerda para a direita: DOIS, QUATRO, UM, TRÊS. Queimada a corda, o cesto cai **dentro** do prato da PENA. **O ferro do
+cesto não pesa** (como no cesto aberto do canto da sala, no do Contrapeso e no da Gaiola): o que pesa é o que está dentro, e um cesto pode estar
+**vazio**.
+- **Na moldura da parede da esquerda** (depois da escada), três frases CONFIRMADAS: «**UM IGUAL QUATRO E PEQUENO**», «**DOIS E TRÊS IGUAL
+  GRANDE**» e, numa tábua **lisa** (o giz esfregado mostra a frase), «**UM E TRÊS IGUAL DOIS**».
+- **Na porta:** «**ACENDER DOIS**» com dois soquetes (duas cordas, e só: a 3ª não pega) e «**PENA IGUAL CRIME CONFIRMADO**».
+- O travessão fica **travado** até o dado de Peso descansar num dos pratos, com as duas cordas queimadas e os cestos caídos: é ele que manda pesar,
+  e o peso dele (2) e o prato onde ele está entram na conta. Com uma corda só, nada pesa: o soquete que falta pisca (a Casa pede a 2ª ignição, sem
+  punir). Certo: o travessão assenta no meio, o IGUAL acende, a frase da porta acende e a porta abre. Errado: o travessão **pende** (MAIS no prato
+  que desce, MENOS no que sobe), a legenda, e só então o escuro (2,5 s), que devolve os cestos às cordas; o dado volta para a mão antes de
+  qualquer julgamento novo.
+
+**Solução:**
+1. Com o giz, esfregar a tábua lisa da moldura: «UM E TRÊS IGUAL DOIS».
+2. Com o Fogo, queimar a corda do cesto **TRÊS** e a do cesto **QUATRO** (caem no prato da PENA).
+3. Trocar para o Peso e pôr o dado no prato da **PENA**: 0 + 1 + 2 = 3 = o CRIME. O travessão assenta, a porta abre.
+- A ordem dos passos 1 e 2 é livre; o dado é o último (ele manda pesar).
+
+- **A dedução (o verificador prova que é a única de 12, para qualquer peso de 0, vazio, a 9, e que cada frase é necessária para ter certeza):**
+  - pela lisa, **DOIS = UM + TRÊS**; então «DOIS E TRÊS IGUAL GRANDE» diz **UM + dois TRÊS = GRANDE** (2);
+  - o UM não está vazio («UM IGUAL QUATRO E PEQUENO»: ele tem pelo menos um pequeno); se o TRÊS tivesse qualquer coisa, o UM ficaria sem nada.
+    Então **o TRÊS está vazio**, UM = 2, DOIS = 2 e QUATRO = 1;
+  - o CRIME pesa **TRÊS PEQUENO** = 3 (o número ANTES da coisa é quantidade, a lição da sala 39). O QUATRO e o dado já pesam 3, **mas a porta
+    pede duas ignições**: a 2ª tem de ser um cesto que não pesa nada, o TRÊS. (Quem para no QUATRO e põe o dado vê a Casa pedir a 2ª corda.)
+- **A ideia nova desta sala** (o que a sala 37, a 38 e a 39 não pediam): juntar duas frases para saber o que nenhuma diz sozinha (pôr uma dentro da
+  outra), e o **cesto vazio**, a ignição que a porta conta mas que não pesa.
+- **As armadilhas fecham:**
+  - **o número como peso** (o cesto TRÊS pesaria 3): dá «DOIS e TRÊS» ou «UM e QUATRO», com o dado no CRIME; com os pesos de verdade a PENA sobe,
+    à vista;
+  - **«todo cesto fechado tem alguma coisa dentro»**: as frases não fecham (contradição), o que manda olhar de novo;
+  - **o número antes da coisa lido como nome** («CRIME IGUAL TRÊS PEQUENO» = o cesto TRÊS e mais um): outras respostas, que a balança desmente;
+  - **sem esfregar a lisa**: nenhuma resposta certa; quem pesa no chute com as outras três precisa de ~3,6 julgamentos;
+  - **a 2ª ignição em qualquer um** (QUATRO e UM): 1 + 2 + 2 = 5 contra 3, a PENA desce.
+- **Custo de chutar:** ao acaso, 12 combinações, ~6,5 tentativas de ~21 s (~2,3 min, cada uma com o escuro). Quem não lê nada e usa o lado que a
+  balança pende para ir pesando (supondo cestos de 0 a 3): ~5,6 julgamentos (~2 min), quase o mesmo que chutar: o erro não vira oráculo.
+  Quem lê: 1.
+- **Alcance (o motor de verdade, a trava da mira):** cada corda queima de 96% a 100% dos lugares na frente da balança, a até 3,5 m (1608
+  arremessos simulados); a mira de um cesto nunca pega o vizinho. O dado: a mira em qualquer lugar da bandeja o leva ao lugar dele, na frente.
+- **A sala:** entra-se no alto (a galeria a -6 no mundo, o corredor plano da porta da sala 39) e desce-se 3 m pela escada da parede da esquerda;
+  a porta fica num patamar 1 m acima do chão, no fundo. Do lugar de leitura (no meio, a 3,4 m da balança) se veem a balança, os cestos, os rótulos e
+  a porta; a moldura fica à esquerda, de perto. Na **borda alta** (4,4 m), que corre pelas paredes do fundo e da direita, o **Escrivão** escreve a
+  giz o título que fica em cima da porta e vai embora pelo arco da direita, sem falar.
+- **O segredo (a gema `esc`):** no canto da direita, junto da entrada, uma **laje** com um GRANDE e um PEQUENO presos (3), numa corrente que passa
+  por uma roda lá no alto e desce até um **cesto aberto** num poço, com um GRANDE dentro (2): pende, a laje fica embaixo (a regra da corrente na
+  roda, sala 28: o mais pesado desce; a Casa não pesa gente). **Pisar na laje e, de cima dela, pôr o dado de Peso no cesto** (4 contra 3): a laje
+  sobe 4,25 m com o jogador até a borda alta. Um passo para a direita e se está na borda; andar até o fundo: o **nicho** da gema, ao lado de onde o
+  Escrivão escreveu (o giz ainda solta pó), abre. Para descer: recolher o dado (a laje desce) ou pular da borda (o jogo não pune queda).
+- **Palavras:** CRIME (sala 35), PENA (sala 36), IGUAL, E (salas 29 e 32), GRANDE, PEQUENO e os números, ACENDER, CONFIRMADO.
+- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): a entrada (o Escrivão escrevendo e indo), a moldura e a
+  lisa esfregada pelo pincel do motor; a solução com arremessos de Fogo de verdade e o dado posicionado na PENA; a porta e a saída (o fim da
+  demonstração). Os erros: DOIS e TRÊS com o dado no CRIME (a PENA sobe), QUATRO e UM com o dado na PENA (desce); uma corda só (o soquete
+  pisca); a 3ª corda não pega. O segredo: a laje sobe, a borda, o nicho, a gema. `verify_colisao --sala 40` (também `--resolvidas`): zero buracos.
+
+### Sala 41 (cap. 2, s16) — O Fio Pesado — NÍVEL 9 (Fogo + Peso + giz; `tools/verify_c2_fio_pesado.mjs`; `rooms/c2fiopesado.ts`, `pesoGangorra.ts`; DESIGN.md §143)
+**Escrever ESCREVER no chão do Fio de Fogo: o fogo põe os pontos, o peso fecha as saídas, o giz risca a linha.** O chão das Gangorras (sala 31) de
+novo: nove braseiros em grade (casas 0 a 8, linha a linha; a linha 0 é a do fundo, a da porta; a coluna 0, a da esquerda), canaletas de óleo que
+descem num sentido só (os chevrons mostram) e quatro **gangorras**: a **2-1**, a **2-5** e a **6-7** são IGUAL (ficam como o dado as deixa; o IGUAL
+das bochechas acende), a **3-4 PENDE** (uma pedra presa na ponta do 4: recolhido o dado, ela volta). Fixas: 1→0, 1→4, 0→3, 4→7, 4→8, 7→8, 5→8.
+Mais dois **braseiros de parede**, em prateleiras de pedra, fora da grade: **F** à esquerda (entre a 2ª e a 3ª fileira) e **G** à direita (entre a
+1ª e a 2ª). Cada um tem duas canaletas **longas** que descem a parede em zigue-zague e atravessam o chão até uma casa: **F → 3** e **F → 6**;
+**G → 2** e **G → 5**. O fogo desce a parede **devagar** (6,5 s até o 3; 4 s até o 6), aceso o tempo todo; nas da grade, 0,8 s.
+- **Na porta:** «**ACENDER DOIS**» (duas ignições; um soquete acende a cada uma, a 3ª não pega; com uma só e o fogo parado, o soquete que falta
+  pisca) e o glifo **ESCREVER** grande sobre o arco (os pontos 2, 3 e 6 e uma linha só, de 2 a 6, que passa por cima do braseiro do meio), com a
+  **cópia** ao lado, que mostra ao vivo o que está escrito no chão.
+- **O que a Casa lê**, 2 s depois de o fogo parar, com as duas ignições feitas: os **pontos** = braseiros acesos **da grade**; as **linhas** =
+  canaletas e calhas **da grade** por onde o fogo correu + **riscos de giz no chão** de um braseiro a outro (a regra da Lousa de Giz, sala 38). F,
+  G e as canaletas de parede não são lidos. Certo: a cópia fica de ouro, ESCREVER e «ACENDER DOIS» acendem, a porta abre. Errado: a cópia pisca o
+  que foi escrito, a legenda e o escuro (2,5 s), que repõe tudo (braseiros apagados, calhas no começo, óleo novo; o dado volta à mão). O giz fica.
+
+**Solução:**
+1. Com o giz, riscar no chão a linha **2-6** (do canto do fundo à direita ao canto da frente à esquerda), por cima do braseiro do meio, que fica
+   apagado. (A cópia a mostra; o giz tem de estar lá antes de o fogo parar.)
+2. Com o Peso, virar a **2-1** (o dado na ponta do 2) e a **6-7** (na ponta do 6), recolhendo o dado cada vez. A **2-5 fica** como está.
+3. Com o Fogo, acender o **2**.
+4. Acender o braseiro de parede **F** (mais fácil de perto, entre o 3 e o 6, com a mira sobre a cesta; de dentro da grade, a ~4,6 m, lançando
+   alto). O fogo começa a descer a parede da esquerda.
+5. **Enquanto ele desce** (6,5 s com o dado já de volta à mão), trocar para o Peso e pôr o dado na **ponta do 3 da 3-4** (a que pende): ela vira
+   para o 3. O fogo chega ao 3, a poça da calha queima ali, e o 4 fica apagado. O 6 acende pelo outro braço de F e não vaza (a 6-7 desce para ele).
+6. A Casa lê: 2, 3 e 6 acesos, nenhuma linha de fogo na grade, a linha de giz 2-6: ESCREVER. A porta abre.
+- A ordem do 2 e de F pode ser trocada (F primeiro, segurar a 3-4 enquanto o fogo desce, recolher, acender o 2): o que importa é o dado estar na
+  ponta do 3 quando o fogo de F chegar lá.
+
+- **A dedução (o verificador prova que é a única: 632 610 casos, todos os pares de ignições, as duas ordens, a hora da 2ª e todo estado das calhas,
+  inclusive mudar QUALQUER calha depois de acender):**
+  - a linha de ESCREVER passa pelo 4, que não é ponto: fogo nenhum a risca (o fogo que corre acende a ponta). É do giz, e **o fogo não pode correr em
+    canaleta nenhuma da grade**;
+  - três pontos, duas ignições e nenhuma linha entre eles: **um braseiro de parede acende dois de uma vez, por fora**. F dá o 3 e o 6; G daria o 2 e
+    o **5**, que sobra. Então **F e o 2**;
+  - toda saída de óleo dos três pontos tem de descer **para** eles: a 2-1 (sai do 2) e a 6-7 (sai do 6) viram; a 2-5 já desce para o 2;
+  - a **3-4 pende** para o 4: no sentido dela o 3 vaza, e virada ela não fica. O dado é preciso na mão para acender... mas o fogo de F leva 6,5 s
+    descendo a parede, à vista: **dá tempo de o mesmo dado pesar depois de acender**.
+- **A ideia nova desta sala** (o que a sala 31, As Gangorras, e o Fio de Fogo e O Fogo que Corre, do cap. 1, não pediam):
+  - **o tempo do fogo vira ferramenta**: depois de acender, enquanto o fogo desce, o mesmo dado faz um segundo trabalho (pesar). Nas Gangorras,
+    segurar a que pende depois de acender perdia por 0,9 s, e a resposta usava o sentido dela; no Fogo que Corre o tempo era contra (a chama
+    morria). Aqui o tempo é a janela, e o relógio é o próprio fogo descendo a parede;
+  - **o peso fecha, não guia**: nas Gangorras as calhas levavam o fogo para riscar as linhas de FAZER; aqui nenhuma pode levar (a linha é do giz), e
+    cada calha encostada num ponto tem de descer para ele;
+  - **uma fonte fora da grade** que a Casa não lê acende dois pontos sem linha entre eles.
+- **O jeito das Gangorras não serve:** montar tudo antes e acender (com a que pende no sentido dela) não escreve ESCREVER com nenhum par, nenhuma
+  montagem, nenhuma hora; o verificador prova.
+- **As armadilhas fecham:**
+  - **«virar tudo»** (a 2-5 também): o 2 vaza para o 5;
+  - **«os dois braseiros de parede»** (F e G, a simetria): o G acende também o 5;
+  - **«fogo no centro»** (a lição do Fio): o 4 aceso é um ponto a mais; e **acender a linha** (fogo descendo de 2 a 6) não existe: não há canaleta nos
+    vãos 2-4 e 4-6 (ali é o chão do giz);
+  - **dois dos três pontos direto**: o terceiro fica apagado (e o 3 aceso direto vaza na hora pela 3-4);
+  - **não segurar a 3-4, ou chegar tarde**: o fogo de F chega ao 3 e escorre pela calha para o 4 e adiante, à vista no chão e na cópia (o erro de
+    mão se vê como de mão).
+- **Cada pista é necessária:** sem a pedra presa (a 3-4 como IGUAL), viraria-se antes, sem tempo; com as canaletas de parede curtas (0,8 s), não
+  daria tempo (a mão leva ~2,3 s); sem o giz, os pontos 2, 3 e 6 não são palavra.
+- **O tempo (a janela tem relógio):** o relógio do fogo para durante a cena do dado queimando e só anda com o dado de volta à mão; daí, 6,5 s até o
+  3. Quem já está no lugar leva ~2,3 s (reagir, trocar de face, mirar, posicionar, o dado assentar); o lento, ~3,6 s: sobram ~2,9 s. Do lugar de
+  segurar (dentro da grade, entre o 3, o 4, o 6 e o 7), mirando a ponta do 3, o fogo descendo a parede da esquerda fica na tela inteiro.
+- **Custo de chutar:** ao acaso, 880 combinações (8 montagens das IGUAL × 55 pares de ignição × segurar ou não), ~441 tentativas de ~24 s
+  (~3 h). Quem entendeu F e o 2 e testa as calhas: ~8,5 tentativas (~4 min). Quem traz o jeito das Gangorras: nenhuma das 440 montagens serve.
+  Quem lê: 1 (~25 s). Virar uma calha por vez não escreve nada sozinho.
+- **Alcance:** as duas pontas de toda calha se posicionam do chão livre (a 1,15 m); o Fogo alcança F (de 525 lugares de 20 cm de onde também se
+  põe o dado na ponta do 3), G e o 2 por arremesso de verdade (a conta do motor: a mão 0,6 m à frente do olho, 0,3 à direita, 0,26 abaixo).
+- **A mira nas cestas de parede (05/12):** F e G ficam a 2,15 m, acima do olho; com a face de Fogo, a mira sobre a cesta vira o ícone de acender e
+  o dado vai em arco até ela, quando o arco alcança (de perto: 219 lugares de onde também se põe o dado na ponta do 3 sem andar). De longe a mira
+  não acende, e lança-se alto, como no capítulo 1. Sem isso, o arremesso reto batia no ferro e um quique podia cair no braseiro 6 e gastar uma
+  ignição (DESIGN.md §143.6).
+- **A sala:** entra-se pela parede leste (a porta da sala 40, no mesmo nível); o mirante da sala 31 na frente da grade (de lá, a calha mais longe a
+  16° para baixo, F e G a 56° e 35° do meio); a porta no fundo. Em cima da entrada, por dentro, o título dos autos a giz: **ESCREVER**, o que o
+  Escrivão escreveu na sala 40.
+- **Palavras:** ACENDER e DOIS (cap. 1); ESCREVER é o modelo a copiar (um desenho), e o título.
+
+- **Segredo: a folha p26** (ficha 3.5 do `docs/cap2/puzzles.md`; DESIGN.md §143.8). Perto da entrada, na parede esquerda, ao lado dos riscos de
+  contagem e da vela, um **nicho fechado**. No chão em frente, uma **laje que parece chão** (só uma junta fina). **Como achar:** errar a sala (de
+  propósito serve) e, no escuro que vem, olhar para a entrada: a **cal** contorna a laje no chão. Com a luz de volta, **pôr o dado de Peso na laje**
+  (posicionar): ela afunda e, meio segundo depois, o nicho abre. «Pegar a folha». Gente não afunda a laje; o dado de Fogo não pesa. Não mexe no
+  puzzle (a Casa não a lê). Aberto, fica aberto.
+
+### Sala 42 (cap. 2, s17) — O Ensaio — NÍVEL 9 (Fogo + Peso + giz; `tools/verify_c2_cestos.mjs`; `rooms/c2ensaio.ts`, o motor `pesoCestos.ts` da sala 40; DESIGN.md §157)
+**A máquina da sala 40, agora com boatos e a lei.** A mesma balança grande, travada até o dado de Peso descansar num prato. No prato da esquerda
+(rótulo **CRIME**), o CRIME fechado, com «**CRIME IGUAL DOIS GRANDE CONFIRMADO**» talhado nele. Sobre o prato da direita (rótulo **PENA**), quatro
+cestos fechados, iguais por fora, com o nome talhado; da esquerda para a direita: TRÊS, UM, QUATRO, DOIS (nenhum no lugar em que estava na sala 40).
+Queimada a corda, o cesto cai dentro do prato da PENA. O ferro não pesa; um cesto pode estar vazio.
+- **Na moldura da parede da esquerda** (depois da escada): em cima, a lei «**UM BOATO IGUAL VERDADE CONFIRMADO**» (um boato só é verdade). Na
+  coluna da esquerda, as CONFIRMADAS: «**UM E DOIS IGUAL UM**» e «**TRÊS E QUATRO IGUAL UM**». Na da direita, os BOATOS: «**UM E TRÊS IGUAL TRÊS
+  PEQUENO**», «**TRÊS IGUAL PEQUENO**» e «**DOIS E TRÊS IGUAL PEQUENO**».
+- **A porta** fica na parede da direita (a do salão de pesos); a tábua dela fica no fundo, alta, por cima do eixo da balança: «**PENA IGUAL CRIME
+  CONFIRMADO**» e «**ACENDER DOIS**» com dois soquetes (duas cordas, e só; com uma, o dado no prato não pesa e o soquete que falta pisca).
+- Certo: o travessão assenta, o IGUAL acende, a frase da porta acende, a porta abre. Errado: o travessão **pende** (MAIS no prato que desce, MENOS
+  no que sobe), a legenda, e só então o escuro (2,5 s), que devolve os cestos às cordas e o dado à mão.
+
+**Solução:**
+1. Com o Fogo, queimar a corda do cesto **UM** e a do cesto **QUATRO** (caem no prato da PENA).
+2. Trocar para o Peso e pôr o dado no prato do **CRIME**: 3 + 3 = 4 + 2. O travessão assenta e a porta abre.
+
+- **A dedução (o verificador prova que é a única de 12, para qualquer peso de 0, vazio, a 9, e que cada frase e a lei são necessárias para ter certeza):**
+  - «UM E DOIS IGUAL UM»: o **DOIS está vazio** (a sala 40 ensinou que pode);
+  - com o DOIS vazio, «TRÊS IGUAL PEQUENO» e «DOIS E TRÊS IGUAL PEQUENO» **dizem a mesma coisa**: são os dois verdadeiros ou os dois falsos. A lei
+    (um boato só) derruba os dois: o TRÊS **não** pesa um pequeno, e o verdadeiro é «UM E TRÊS IGUAL TRÊS PEQUENO» (UM + TRÊS = 3);
+  - «TRÊS E QUATRO IGUAL UM»: o UM pesa pelo menos o TRÊS. Somando 3, o TRÊS é vazio ou um pequeno, e o pequeno a lei já derrubou: o **TRÊS está
+    vazio**, UM = 3 e QUATRO = 3. O CRIME pesa DOIS GRANDE = 4;
+  - duas cordas: nenhum par pesa 2 (o que fecharia com o dado na PENA); UM e QUATRO pesam 6, **mais que o crime**: o dado vai no outro prato.
+- **A ideia nova desta sala** (o que a sala 40 não pedia): **supor e conferir**. As confirmadas sozinhas deixam várias contas; cada boato é uma
+  hipótese e a lei decide; o vazio faz dois boatos dizerem o mesmo; e o par certo pesa mais que o crime (o dado vai no CRIME).
+- **As armadilhas fecham:**
+  - **o jeito da sala 40** (o cesto vazio como a 2ª ignição, o dado na PENA): não nivela com nenhum dos dois vazios;
+  - **«boato é mentira»**: nenhuma conta fecha; **«boato é verdade»**: dá «UM e DOIS» ou «TRÊS e QUATRO» com o dado na PENA, e a PENA desce;
+  - **o número como peso** (QUATRO pesaria 4): «DOIS e QUATRO» com o dado no CRIME, e a PENA sobe;
+  - **«TRÊS PEQUENO» lido como «o cesto TRÊS e mais um»**: dá «UM e QUATRO com o dado na PENA», e a PENA desce (8 contra 4): quem pensou a lei
+    certo e errou só o tamanho vê, no erro, que o par pesa mais do que achava e que o dado está do lado errado;
+  - **«todo cesto fechado tem alguma coisa»**: as frases não fecham.
+- **Custo de chutar:** 12 combinações, ~6,5 tentativas de ~21 s (~2,3 min, cada uma com o escuro). Quem não lê nada e usa o lado que a balança
+  pende: ~5,2 julgamentos (~1,8 min), perto de chutar. Quem lê só as confirmadas, ou tudo menos a lei, e pesa: ~3,1. Quem lê: 1.
+- **Alcance:** cada corda queima de 96% a 100% dos lugares na frente da balança, a até 3,5 m (1586 arremessos simulados); a mira de um cesto nunca
+  pega o vizinho; o dado se posiciona nos dois pratos de 1,6 m. Pondo o dado em qualquer prato, os soquetes da porta ficam a 12° e 10° do olhar
+  (o piscar se vê), por cima dos cestos e por baixo da trave; nenhum pilar da trave os tapa.
+- **A sala:** entra-se no alto (a galeria a -8 no mundo, o corredor plano da porta da sala 41) e desce-se 4 m pela escada da parede da esquerda; a
+  porta, na parede da direita, no chão. No canto do fundo à direita, atrás de um muro, um **desvio** com a **grade** de onde, quando a sala 43
+  existir, se verá a Balança Grande lá embaixo.
+- **Palavras:** CRIME (sala 35), PENA (sala 36), IGUAL, E, GRANDE, PEQUENO e os números, ACENDER, CONFIRMADO, BOATO e VERDADE (cap. 1, salas 32 e
+  35).
+
+- **Segredo: a folha p27** (ficha 3.5 do `docs/cap2/puzzles.md`; DESIGN.md §157). No desvio, antes da grade, na parede do fundo: uma **tábua lisa**
+  (a pedra polida das salas 35 e 40) com um **soquete frio** embaixo; ao lado, um nicho fechado, e em cima dele, talhada, a tábua «CONDENADO CRIME ?»
+  (a da Ala das Pedras). **Como achar:** esfregar o giz na lisa: aparece «**ABRIR PEDRA CONFIRMADO**». Com a frase lida, **acender o soquete com
+  o Fogo** (arremesso de perto ou posicionado: ele é encaixe): a frase acende e a pedra do nicho corre. «Pegar a folha». Sem esfregar, a pedra polida
+  não pega (o som do frio). Não mexe no puzzle; aberto, fica aberto.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
@@ -514,6 +1397,7 @@ Uma pergunta só acontece se o jogador **já viu** o glifo, tem o caderno, está
 
 ## RESERVA — salas fora do jogo por ora (voltam nos capítulos 2 e 3, usam Peso e/ou giz)
 > As soluções abaixo continuam valendo para o código guardado (`vestibulo.ts` v3 e v4, `FIRE_ORDEM`, `room1.ts`, `room2.ts`, `room3.ts`, `room4.ts`, `FIRE_SEGREDO`). Os números das seções são os antigos. Os Quatro e A Ordem saíram quando entraram A Lousa e A Casa Escreve (as ideias delas estão nas novas).
+
 
 ### Os Apelidos (antiga Sala 12) — `apelidos.ts` (ACENDER · GRANDE · ANTES · PEQUENO · CONFIRMADO), substituída por A Balança
 Sala **redonda** (~12 m). Cinco braseiros: o **GRANDE** no **centro**, **sem número** (o pedestal mostra o glifo GRANDE), e os outros quatro em volta, em cruz, de modo que não há começo óbvio de leitura. Vistos da entrada: **UM à esquerda, DOIS ao fundo** (perto da porta), **TRÊS à direita** e **QUATRO à frente, junto da entrada**; o **QUATRO é o menor** braseiro da sala (é o PEQUENO). As frases ficam em **três placas de pedra** na parede curva: à esquerda, do lado da porta, «UM DEPOIS DOIS»; à direita, do lado da porta, «PEQUENO ANTES DOIS»; à esquerda, do lado da entrada, «GRANDE DEPOIS TRÊS»; **sobre a porta**: «ACENDER GRANDE ANTES PEQUENO» (todas confirmadas).
@@ -589,7 +1473,7 @@ A porta tem duas gemas: placa (esquerda) e fogo (direita). As duas precisam esta
 3. **Não recolha o dado** — ele segura a placa. A porta abre; atravesse o corredor.
    (Ao entrar na sala seguinte o dado volta pra mão e a porta fecha atrás de você.)
 - **Gema escondida (opcional):** no nicho alto da parede direita. Só **arremessando** com
-  **Ricochete (1)** — o dado *posicionado* não conta. (O Ricochete está selado no começo: dá para voltar aqui mais tarde.)
+  a face **1** (escrito quando ela era o Ricochete; hoje é o **Eco**, do cap. 3, e este segredo será refeito para a mecânica do Eco). O dado *posicionado* não conta; dá para voltar aqui mais tarde.
 
 ### A Lacuna (antiga Sala 8) — A Lacuna  (ACENDER · ▢ · BRASEIRO)  — o 1º puzzle com o giz
 A sala é baixa e apertada. Os três braseiros já estão acesos. Na parede esquerda, a frase tem uma **placa lisa** no lugar da palavra do meio.

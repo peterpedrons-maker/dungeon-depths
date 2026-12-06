@@ -170,8 +170,9 @@ export function buildLousa(ctx: Ctx): Room {
       kit.add(m, false);
       kit.contact(cx, cz, sz * 3.4);
     }
-    S.boxes.push(mkBox(DX - 0.55, 0, DZ - 0.55, DX + 0.55, 0.9, DZ + 0.55));
-    kit.rects.push([DX - 0.55, DZ - 0.55, DX + 0.55, DZ + 0.55]);
+    // (o cubo está girado: a caixa vai até as quinas dele, §124)
+    S.boxes.push(mkBox(DX - 0.64, 0, DZ - 0.64, DX + 0.64, 1.0, DZ + 0.64));
+    kit.rects.push([DX - 0.62, DZ - 0.62, DX + 0.62, DZ + 0.62]);
   }
 
   // ── a grade de ferro (sobe quando a lousa 1 é escrita) ──
@@ -259,6 +260,7 @@ export function buildLousa(ctx: Ctx): Room {
   boards.push(SB);
   kit.inscribe({ words: ['n5'], x: X0 + 0.025, y: 2.35, z: SZ, nx: 1, nz: 0, size: 0.34, age: 0.4, frame: true, seed: 71 });
   kit.box(0.14, 0.26, 0.22, kit.stone, X0 + 0.07, 1.35, SZ + 1.0, false); // o soquete frio: pedra sem brasa
+  S.boxes.push(mkBox(X0, 1.22, SZ + 0.89, X0 + 0.14, 1.48, SZ + 1.11)); // (só desenho, não é alvo: sólido como a parede, §124)
   let bonus = false;
   const niche = makeGemNiche(kit, ctx, X0 + 0.02, 1.25, SZ - 1.35, 1, 0, () => (bonus = true), 'p8'); // (era uma gema; agora uma folha dela: DESIGN.md §69)
   const secret = { b: SB, target: 'n5', key: 'lousaS', solved: false, idle: 0 };

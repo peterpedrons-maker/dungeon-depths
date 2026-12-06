@@ -7,11 +7,11 @@
 // Solução: TRÊS, GRANDE, QUATRO, DOIS, UM (errar: tudo se apaga e os braseiros ficam frios por 10 s).
 
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../kit';
-import { floorTexture } from '../textures';
-import { makeBrazier } from '../brazier';
-import { mkBox } from './shell';
-import type { Box, Ctx, Rect, Room } from '../types';
+import { buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../../kit';
+import { floorTexture } from '../../textures';
+import { makeBrazier } from '../../brazier';
+import { mkBox } from '../shell';
+import type { Box, Ctx, Rect, Room } from '../../types';
 
 const R = 6.2;
 const HALF = 1.75; // meia-largura das paredes retas (entrada e porta)

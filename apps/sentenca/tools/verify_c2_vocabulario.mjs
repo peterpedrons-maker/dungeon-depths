@@ -27,28 +27,50 @@ const CAP2 = [
   { sala: 's4 A Casa das Máquinas (respiro 1)', mostra: [...m('figura', 'e', 'brasa'), ...m('diario', 'dado')], exige: [] },
   // s5: as pedras penduradas têm PEDRA talhado (o achado de PEDRA, pedido pelo narrador para a s12); copiar DOIS, TRÊS e CINCO
   { sala: 's5 A Lousa de Pedra', mostra: [...m('rotulo', 'pedra'), ...m('figura', ...NUM(2, 3, 5)), ...m('frase', 'acender', 'n1', 'n2')], exige: ['acender', 'n1', 'n2'] },
-  { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
-  // s7 (2ª rodada, A Balança Acesa): o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois caíram acesos): efeito de E
-  // e da lei; o GRANDE tem o glifo no aro (rótulo); IGUAL no fiel, MAIS e MENOS nos pratos quando a balança pende
+  // s6 (3ª rodada, no jogo: rooms/c2gangorras.ts): IGUAL nas bochechas do eixo, que acende enquanto a calha segura sozinha (rótulo e efeito); FAZER
+  // é o modelo a copiar (um desenho, como no Fio: não se exige o sentido); «ACENDER UM» na porta, UM acende com a ignição
+  { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n1'), ...m('figura', 'fazer'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
+  // s7 (3ª rodada, no jogo: rooms/c2balancaacesa.ts): o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois caíram
+  // acesos): efeito de E e da lei; o nome no corpo de cada braseiro (rótulo; o GRANDE com o glifo); IGUAL na cartela, MAIS e MENOS nos aventais
+  // quando a balança pende; «ACENDER BRASEIRO UM» (o nome depois da coisa) ao lado de «ACENDER TRÊS BRASEIRO» (a quantidade antes)
   { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual', 'mais', 'menos'), ...m('rotulo', 'grande', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'brasa', 'conf', 'boato', 'n1', 'igual', 'verdade')], exige: ['acender', 'n3', 'brasa', 'conf', 'boato', 'grande', 'e', 'n1', 'n4', 'igual', 'verdade'] },
-  { sala: 's8 As Pontes Levadiças', mostra: [...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
+  // s8 (3ª rodada, no jogo: rooms/c2levadicas.ts): o IGUAL talhado na cartela das rodas X e Y acende quando a ponte fica onde o dado a deixou (o
+  // mesmo efeito da s3); a porta repete a frase da s1 (PLACA ABRIR PORTA CONFIRMADO, que acende palavra por palavra). Nenhuma palavra exigida.
+  { sala: 's8 As Pontes Levadiças', mostra: [...m('efeito', 'igual', 'placa', 'abrir', 'porta'), ...m('frase', 'conf')], exige: [] },
   // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos
   // dois pratos de cada pedestal, e a frase do lintel «NOME IGUAL COISA CONFIRMADO» com os pedestais em equilíbrio embaixo (demonstração)
   { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },
-  // s10 (2ª rodada): a tábua mais velha (o achado de CRIME); as tábuas com a linha 1 + CONFIRMADO; a tábua lisa que o giz lê («ACENDER TRÊS»);
-  // os braseiros pendurados da s7, com o número no aro (rótulo); a porta é só «IGUAL CONFIRMADO» no fiel
-  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'mais', 'menos', 'e'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'mentir', 'n1', 'n2', 'n3', 'n4', 'e', 'boato', 'igual', 'verdade')], exige: ['acender', 'conf', 'boato', 'e', 'n1', 'n2', 'n3', 'n4', 'igual', 'verdade'] },
-  // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24
-  { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
-  // s12: PEGAR acende e a Casa ergue as pedras com esses nomes (efeito); os números talhados nas pedras (rótulo)
-  { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'e', 'conf', 'acender', 'n1')], exige: ['pegar', 'pedra', 'e', 'conf', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'igual'] },
-  // s13: o mural da balança com o dado no prato e o glifo JULGAR (o poste e o travessão): o achado de JULGAR (textos.md §4 o punha na s18)
-  { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('frase', 'acender', 'n2')], exige: ['acender', 'n2'] },
-  // s14: a demonstração «COLOCAR UM PEQUENO CONFIRMADO» com brasa no soquete, sobre um prato vazio (cai um pequeno: COLOCAR e a quantidade)
-  { sala: 's14 O Móbile', mostra: [...m('demo', 'colocar', 'n1', 'pequeno'), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'todos', 'conf')], exige: ['colocar', 'pequeno', 'n1', 'n2', 'n3', 'igual', 'todos', 'conf'] },
+  // s10 (3ª rodada, no jogo: rooms/c2arquivo.ts): a tábua mais velha (o achado de CRIME, relevo + frase); as tábuas da estante com a linha 1 e a 2
+  // (VOCÊ ACENDER CASA CONFIRMADO · PENA IGUAL CRIME CONFIRMADO); a lisa que o giz lê («ACENDER BRASEIRO TRÊS CONFIRMADO»); os braseiros da s7 com o
+  // número no corpo (rótulo); a Casa conta os boatos no meio (efeito de E e da lei); IGUAL na cartela, MAIS e MENOS nos aventais
+  { sala: 's10 O Arquivo Alto', mostra: [...m('pergunta', 'eu'), ...m('figura', 'crime'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'mais', 'menos', 'e'), ...m('frase', 'voce', 'acender', 'casa', 'conf', 'pena', 'igual', 'crime', 'mentir', 'brasa', 'n1', 'n2', 'n3', 'n4', 'e', 'boato', 'verdade')], exige: ['acender', 'brasa', 'conf', 'boato', 'e', 'n1', 'n2', 'n3', 'n4', 'igual', 'verdade'] },
+  // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24; a C8 (DESIGN.md §156): o CONTAR que o giz esfregado mostra na capa polida
+  // do parapeito é um desenho a copiar na lousa (como o JULGAR da s13): não se exige o sentido
+  { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena', 'contar'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
+  // s12 (3ª rodada, no jogo: rooms/c2lacuna.ts, DESIGN.md §139): a demonstração do alto da escada, «PEGAR PEDRA [PEQUENO a giz] CONFIRMADO»: acesa,
+  // a Casa ergue a pedra pequena (PEGAR e PEQUENO por demonstração); embaixo, a ordem com as duas casas: o gancho ergue a pedra que tem o nome
+  // escrito (efeito); os números talhados nas pedras (rótulo); IGUAL na cartela. (A corda da pequena da direita não tem mais frase: «ACENDER UM»
+  // saiu, ela leria «acender o UM» e há uma pedra chamada UM)
+  { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('demo', 'pegar', 'pequeno'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'e', 'conf')], exige: ['pegar', 'pedra', 'e', 'conf', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'igual'] },
+  // s13 (no jogo: rooms/c2lousagiz.ts, DESIGN.md §140): o relevo de JULGAR na parede do fundo (a balança cujo poste e travessão são o glifo; o
+  // achado da palavra; textos.md §4 o punha na s18, que fica como reforço); o modelo JULGAR no quadro é COPIADO (um desenho, como o FAZER da s6:
+  // não se exige o sentido); «ACENDER DOIS» no quadro, os soquetes acendem a cada corda; o IGUAL da roda acende quando ela segura (efeito). A p25
+  // (opcional): «PEGAR PEDRA ▢ CONFIRMADO» e a pedra com UM talhado (rótulo)
+  { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('efeito', 'igual'), ...m('rotulo', 'n1'), ...m('frase', 'acender', 'n2', 'pegar', 'pedra', 'conf')], exige: ['acender', 'n2'] },
+  // s14 (2ª rodada, no jogo: rooms/c2movel.ts): a demonstração ao pé da escada, «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a giz velho e brasa no
+  // soquete, sobre um prato vazio (acesa, cai UM: COLOCAR e a quantidade; escrever outro número e acender mostra outra quantidade, de graça); o
+  // IGUAL nas cartelas das duas vigas, MAIS e MENOS nos aventais (efeito); a porta «IGUAL TODOS CONFIRMADO» acende sozinha (frase: não se exige)
+  { sala: 's14 O Móbile', mostra: [...m('demo', 'colocar', 'n1', 'pequeno'), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'todos', 'conf')], exige: ['colocar', 'pequeno', 'n1', 'n2', 'n3', 'igual', 'conf'] },
   { sala: 's15 A Balança que Fala', mostra: [...m('pergunta', 'pena'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'acender', 'n2', 'grande', 'pequeno', 'e', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n2', 'n3', 'grande', 'pequeno', 'e', 'conf', ...NUM(1, 4)] },
-  { sala: 's16 O Fio Pesado', mostra: [...m('figura', 'escrever'), ...m('frase', 'acender', 'n2')], exige: ['acender', 'n2'] },
-  { sala: 's17 O Ensaio', mostra: [...m('pergunta', 'esperar'), ...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('frase', 'n1', 'n5', 'boato', 'verdade', 'igual', 'e', 'pequeno', 'grande', 'conf')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
+  // s16 (no jogo: rooms/c2fiopesado.ts, DESIGN.md §143): ESCREVER é o modelo a copiar sobre o arco (um desenho, como o FAZER da s6 e o JULGAR da
+  // s13: não se exige o sentido), e o título a giz em cima da entrada, o que o Escrivão escreveu na s15 (frase); IGUAL nas bochechas das três
+  // calhas IGUAL, que acende quando ela segura sozinha (rótulo e efeito); «ACENDER DOIS» na porta, um soquete aceso a cada ignição (efeito do DOIS)
+  { sala: 's16 O Fio Pesado', mostra: [...m('figura', 'escrever'), ...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n2'), ...m('frase', 'acender', 'n2', 'escrever')], exige: ['acender', 'n2'] },
+  // s17 (2ª rodada, no jogo: rooms/c2ensaio.ts, DESIGN.md §157): a máquina da s15 (os rótulos CRIME e PENA nas pedrinhas, o nome em cada plaqueta; IGUAL
+  // no fiel, MAIS e MENOS nos aventais quando a balança pende); a porta (ACENDER DOIS, os soquetes acendem a cada corda: efeito do DOIS); a moldura
+  // com a lei, as duas confirmadas e os três boatos. O segredo da p27 (opcional): «ABRIR PEDRA CONFIRMADO» na lisa e «CONDENADO CRIME ?» talhado
+  // (frase: não se exige). A pergunta q14 (ESPERAR, opcional) ainda não existe: saiu daqui
+  { sala: 's17 O Ensaio', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos', 'n2'), ...m('frase', 'acender', 'n2', 'pena', 'igual', 'crime', 'conf', 'n1', 'e', 'n3', 'n4', 'pequeno', 'grande', 'boato', 'verdade', 'abrir', 'pedra', 'condenado')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
   // s18: o altar do Eco (o ECO talhado no fundo do nicho acende com a face nova: efeito) e a linha 2 a giz
   { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'eco'), ...m('frase', 'pena', 'igual', 'crime', 'boato', 'n4', 'grande')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
 ];
@@ -73,7 +95,7 @@ passa(FIM_CAP1, false);
 console.log(`(o capítulo 1 lido de verify_vocabulario.mjs: ${CAP1.length} salas)`);
 CAP2.forEach((s) => passa(s, true));
 // as palavras da história do capítulo (HISTORIA.md K2: achado por canal forte antes de ser lida)
-const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 's17 (q14)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu']];
+const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 'a q14 (opcional, ainda não feita)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu']];
 for (const [w, onde, uso] of HIST) {
   const v = vistos.get(w) || [];
   const f = v.find((x) => FORTES.has(x.canal));

@@ -29,9 +29,9 @@ não lê. Para sair, é preciso aprender a ler essa frase até o fim e **escreve
 ### A3. Quem é você
 - **Sem nome.** Lembra de duas coisas: de ter sido **lançado** (de cair, não de ter sido carregado) e de uma voz lendo algo comprido, numa língua
   que não entendeu. **Não lembra do crime.** Nunca fala em voz alta.
-- Ganha um **dado** logo no começo (o Escrivão o solta pelo poço). O **giz** (todo condenado recebe um) só chega **no meio do capítulo 2**, das
-  mãos do Escrivão, de perto pela primeira vez, no 2º andar da Biblioteca (decidido pelo Pedro: duas ferramentas novas não chegam juntas;
-  `DESIGN.md` §84).
+- Ganha um **dado** logo no começo (o Escrivão o solta pelo poço). O **giz** (todo condenado recebe um) só chega **no meio do capítulo 2**, no
+  2º andar da Biblioteca: o Escrivão, de perto pela primeira vez, o **deixa na mureta** e vai; ele não o põe na mão do jogador (o único toque
+  dela fica para a pergunta proibida, G4). Decidido pelo Pedro: duas ferramentas novas não chegam juntas (`DESIGN.md` §84, §135).
 
 ### A4. O dado: o Boato
 - É **o boato sobre você**: a acusação que ninguém confirmou. Por isso te segue para todo lado: ele é *sobre* você.
@@ -66,11 +66,12 @@ trás trancada; acordar numa cela.)
 O jogador não precisa de tudo, só de poucas palavras logo de início. Elas viram **puzzle do começo** (não opcionais): **VOCÊ, EU, ESCREVER, LER,
 SENTENÇA**.
 1. Os primeiros puzzles ensinam números e ACENDER.
-2. No meio do capítulo 2 (o primeiro encontro de perto, no 2º andar da Biblioteca, `DESIGN.md` §84), **o Escrivão aparece** escrevendo na parede:
-   `EU · ESCREVER · SENTENÇA`. Cada símbolo brilha conforme ele escreve.
-3. Em seguida escreve `VOCÊ · LER · SENTENÇA` com a marca de pergunta, e **espera**.
-4. As frases das portas já vistas acendem uma depois da outra: a Casa inteira é uma frase. O jogador pensa: *"(Esta casa inteira é uma frase. E eu
-   estou dentro dela.)"*
+2. No meio do capítulo 2 (o primeiro encontro de perto, no 2º andar da Biblioteca, `DESIGN.md` §84 e §135), **o Escrivão aparece** escrevendo a
+   giz no trecho liso do friso: `EU · ESCREVER · SENTENÇA`. O giz não brilha (giz é boato): a frase dele fica fria.
+3. Em seguida escreve `VOCÊ · LER · SENTENÇA` com a marca de pergunta e, embaixo, menor, `EU · ESPERAR · VOCÊ`. Deixa o giz na mureta e vai.
+4. Quem brilha é a Casa: o friso talhado em volta da galeria, com **os títulos dos autos** das salas já passadas, acende em ordem até onde o
+   Escrivão está e fica escuro além dele (`docs/cap2/textos.md` §7, item 1). O jogador pensa: *"(A Casa inteira é uma frase. E eu estou dentro
+   dela.)"*
 - Pronto: ele sabe que está preso a uma sentença, que ler é o caminho, e que o Escrivão é um aliado estranho. **Sem explicação, só demonstração.**
 
 ### A8. Começo, meio e fim
@@ -365,7 +366,8 @@ folha da chave do Museu (cap. 2); a chave no cinto fica.
 | 1 (11) | escritório da Biblioteca (existe) | escreve de costas, como a p14; a lamparina apaga | | 0 (desorienta) |
 | 1 (15) | Galeria (existe) | sentado, escreve; some; deixa uma marca de giz fresca: o 5º risco de um grupo de cinco | | 1 |
 | 2 (9) | 2º andar da Biblioteca | **de perto**; escreve a premissa e dá o giz | `eu escrever sentenca` · `voce ler sentenca perg` · `eu esperar voce` | 0 (promessa de reencontro) |
-| 2 (15) | um salão de pesos, do alto | escreve um título a giz em cima de uma porta à frente e vai | | 1 |
+| 2 (15) | um salão de pesos, do alto (A Balança que Fala, na borda alta) | escreve um título a giz (ESCREVER) em cima de uma porta à frente e vai; a legenda da sala, ao mesmo tempo, é «Iguais por fora.» (dos cestos; relida depois da nota, do manto) | | 1 |
+| 2 (16) | O Fio Pesado, segredo perto da entrada (longe da borda do Escrivão, que é da s15) | a folha p26, «Digo o meu nome em voz alta quando acordo, para não perder. / Sei que começava com»: sozinha, o VOCÊ sem nome, como o jogador; relida depois da nota («Perco uma letra por»), o português indo embora. Nada dela junto do Escrivão (no jogo, 05/12) | | 1 |
 | 2 (9, opcional) | a câmara da P2 (`docs/passagens/`) | a folha p29: "Queria que a minha fosse assim." (relida depois da nota, a sentença dele é que ficou com a palavra faltando) | | 1 |
 | 1 (24, opcional, depois do altar) | a câmara da P1 e a folha p28 | o glifo EU e o desenho; ela passando onze vezes; "o que eu tinha de diferente" é o dado, que agora pesa | | 0 |
 | 2 e 3 (opcional) | as outras três câmaras das passagens, a folha p30 e o texto da p31 | um glifo e um desenho; ela relendo, juntando palavras | | 0 |
@@ -468,21 +470,25 @@ folhas muda.
   |---|---|---|
   | A mesma frase. Aqui, outra marca. | The same sentence. A different mark here. | La misma frase. Aquí, otra marca. |
 - **s11, respiro 2:** de cima, o salão de pesos das próximas salas; uma das portas lá embaixo ainda não tem título (é a que ele verá ser escrita em
-  s15).
-- **s12 a s17:** Fogo, Peso e giz. Em s15, o Escrivão escreve, do alto, o título de uma porta à frente.
+  s15). A folha do caminho (p24, força 0) erra de leve: ela acha que no prato da balança vai "o que a gente fez" e não sabe o que vai no outro;
+  o mural de PENA, ao lado, mostra o vulto com a pedra (PENA) num prato e o CRIME no outro. O caderno não corrige; a parede, sim.
+- **s12 a s17:** Fogo, Peso e giz. Em s15, o Escrivão escreve, do alto, o título de uma porta à frente. Na s17 (O Ensaio, a antessala do salão), a
+  contagem a giz no banco do fundo é **dela**, da 1ª passagem: esperou ali contando, e a contagem para antes do quinto risco. Nada diz; força 0
+  (velha, sem risco fresco; o fresco é o do Escrivão na Galeria). O título dos autos é ANTES, não DE NOVO (a palavra dela na parede lisa, B6).
 - **s18, o altar do Eco:** a linha 2, a giz. PENA se ensina neste capítulo (mural com a Balança grande).
 - **Folhas (9):** 2 no caminho; 7 em segredos. Entre elas:
 
   | | pt | en | es |
   |---|---|---|---|
-  | o giz (desorienta) | O de capuz me deu um giz. Escrevi o meu nome na parede. / No outro dia, só o nome tinha sumido. | The hooded one gave me a chalk. I wrote my name on the wall. / The next day, only the name was gone. | El de capucha me dio una tiza. Escribí mi nombre en la pared. / Al otro día, solo el nombre había desaparecido. |
+  | o giz (desorienta; p25, s13, A Lousa de Giz) | O de capuz me deu um giz. Escrevi o meu nome na parede. / No outro dia, só o nome tinha sumido. | The hooded one gave me a chalk. I wrote my name on the wall. / The next day, only the name was gone. | El de capucha me dio una tiza. Escribí mi nombre en la pared. / Al otro día, solo el nombre ya no estaba. |
   | a chave (recompensa do Museu) | O museu pesa as coisas com o nome delas. Deu igual em todas. / Menos na chave. A chave está comigo. | The museum weighs things with their names. All came out equal. / Except the key. The key is with me. | El museo pesa las cosas con su nombre. Dio igual en todas. / Menos la llave. La llave la tengo yo. |
 - **Gemas 3, furos 4** (a face 4).
 
 ### F3. Capítulo 3 · Eco · «VOCÊ ACENDER DE NOVO BOATO» (as testemunhas) · 17 salas
 - **Tema:** o boato é eco. Quem "viu" só repete.
-- **s1 a s4:** o Eco (repetir a última ação). Os primeiros ecos: os **ecos mudos** (os Escrivães 2 a 4), vultos de pontos de luz que repetem um
-  gesto antigo.
+- **s1 a s4:** o Eco: o dado posto num lugar e recolhido deixa ali um eco que continua fazendo o que ele fazia (segura o peso, mantém o fogo),
+  enquanto o dado vai para outro lugar; um eco por vez (decidido pelo Pedro, 30/11; `DESIGN.md` §7c). Os primeiros ecos:
+  os **ecos mudos** (os Escrivães 2 a 4), vultos de pontos de luz que repetem um gesto antigo.
 - **s5, respiro 1, a galeria longa de eco:** o Escrivão do outro lado, escrevendo; o Eco faz a parede repetir o último traço dele: riscos de cinco.
 - **s6 a s9:** puzzles. Folha no caminho (2ª passagem dela):
 

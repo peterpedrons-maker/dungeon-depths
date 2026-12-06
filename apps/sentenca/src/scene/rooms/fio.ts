@@ -61,13 +61,15 @@ export function buildFio(ctx: Ctx): Room {
     const xa = z === BZ0 ? UP.x1 : X0; // (do lado da entrada, a escada encosta no balcão: cornija e rodapé só depois dela)
     kit.box(X1 - xa, 0.16, 0.12, kit.slab, (xa + X1) / 2, BAL - 0.24, z + s * 0.06, false);
     kit.box(X1 - xa, 0.22, 0.1, kit.slab, (xa + X1) / 2, 0.11, z + s * 0.05, false);
+    kit.solid(new THREE.Box3(new THREE.Vector3(xa, BAL - 0.32, Math.min(z, z + s * 0.12)), new THREE.Vector3(X1, BAL - 0.16, Math.max(z, z + s * 0.12))), { rect: false }); // (a cornija e o rodapé: o dado bate neles, DESIGN.md §124)
+    kit.solid(new THREE.Box3(new THREE.Vector3(xa, 0, Math.min(z, z + s * 0.1)), new THREE.Vector3(X1, 0.22, Math.max(z, z + s * 0.1))), { rect: false });
   }
   S.boxes.push(mkBox(X0, 0, BZ1, X1, BAL, BZ0));
   // parapeitos do balcão: alvenaria com capa de pedra lavrada
   const par = (x0: number, x1: number, z: number) => {
     kit.box(x1 - x0, 0.92, 0.22, kit.stone, (x0 + x1) / 2, BAL + 0.46, z);
     kit.box(x1 - x0 + 0.08, 0.1, 0.32, kit.slab, (x0 + x1) / 2, BAL + 0.97, z, false);
-    S.boxes.push(mkBox(x0, BAL, z - 0.11, x1, BAL + 1.05, z + 0.11));
+    S.boxes.push(mkBox(x0, BAL, z - 0.11, x1, BAL + 1.05, z + 0.11), mkBox(x0 - 0.04, BAL + 0.92, z - 0.16, x1 + 0.04, BAL + 1.02, z + 0.16)); // (e a capa, mais larga)
   };
   par(UP.x0, X1, BZ0 - 0.11);
   par(X0, DN.x0, BZ1 + 0.11);
@@ -79,6 +81,7 @@ export function buildFio(ctx: Ctx): Room {
   S.boxes.push(mkBox(LX0, 0, UP.z0, UP.x0, BAL, UP.z1));
   kit.box(UP.x0 - LX0, BAL + 0.92, 0.2, kit.stone, (LX0 + UP.x0) / 2, (BAL + 0.92) / 2, UP.z1 + 0.1);
   kit.box(UP.x0 - LX0 + 0.08, 0.1, 0.3, kit.slab, (LX0 + UP.x0) / 2, BAL + 0.97, UP.z1 + 0.1, false);
+  S.boxes.push(mkBox(LX0 - 0.04, BAL + 0.92, UP.z1 - 0.05, UP.x0 + 0.04, BAL + 1.02, UP.z1 + 0.25));
   S.boxes.push(mkBox(LX0, 0, UP.z1, UP.x0, BAL + 1.05, UP.z1 + 0.2));
   // a mureta do lado de fora de cada escada: acompanha a subida (um corrimão de pedra a ~0,95 m dos degraus)
   S.boxes.push(...slopedWall(kit, { x0: UP.x0, z0: UP.z1, x1: UP.x1, z1: UP.z1 + 0.18, top: (x) => upY(x) + 0.95, segs: 6 }));
@@ -115,6 +118,7 @@ export function buildFio(ctx: Ctx): Room {
   const sockMats: THREE.MeshBasicMaterial[] = [];
   for (const sx of [2.0, 2.6]) {
     kit.box(0.34, 0.34, 0.16, kit.stone, sx, 1.7, Z0 + 0.08, false);
+    kit.solid(new THREE.Box3(new THREE.Vector3(sx - 0.17, 1.53, Z0), new THREE.Vector3(sx + 0.17, 1.87, Z0 + 0.17)));
     const m = new THREE.MeshBasicMaterial({ color: 0x2a1a14, fog: false });
     sockMats.push(m);
     const dot = new THREE.Mesh(new THREE.CircleGeometry(0.09, 6), m);
@@ -140,11 +144,14 @@ export function buildFio(ctx: Ctx): Room {
   const PX = -5.0;
   const PZ = BZ1 + 0.36;
   kit.box(1.5, 0.95, 0.12, kit.stone, PX, BAL + 1.6, BZ1 + 0.28, false);
+  kit.solid(new THREE.Box3(new THREE.Vector3(PX - 0.78, BAL + 1.02, BZ1 + 0.2), new THREE.Vector3(PX + 0.78, BAL + 2.08, BZ1 + 0.4)), { floor: BAL }); // (a plaquinha e o pé dela: sólidos, DESIGN.md §124; o soquete ao lado fica livre)
   kit.inscribe({ words: ['dizer', 'igual', null], x: PX, y: BAL + 1.82, z: BZ1 + 0.345, nx: 0, nz: 1, size: 0.26, age: 0.35, seed: 41 });
   kit.inscribe({ words: ['acender', 'n1'], x: PX, y: BAL + 1.38, z: BZ1 + 0.345, nx: 0, nz: 1, size: 0.22, age: 0.35, seed: 43 });
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.12, 6), lambert(null, 0x3a3a46));
   cup.position.set(PX + 1.0, BAL + 1.14, PZ - 0.2);
   kit.add(cup);
+  // (o soquete segura o dado em cima dele: o dado parado na boca fica a 17 cm de `sockPos`, dentro do meio metro que o acende; §124)
+  kit.solid(new THREE.Box3(new THREE.Vector3(PX + 0.84, BAL + 1.02, PZ - 0.36), new THREE.Vector3(PX + 1.16, BAL + 1.2, PZ - 0.04)), { floor: BAL });
   // a plaquinha e o soquete ficavam soltos no ar, 10 cm e 6 cm acima da capa do parapeito: ganham um pé de pedra (eles não mudam de lugar; §67)
   kit.box(1.56, 0.11, 0.2, kit.slab, PX, BAL + 1.07, BZ1 + 0.3, false);
   kit.box(0.18, 0.07, 0.18, kit.slab, PX + 1.0, BAL + 1.055, PZ - 0.2, false);

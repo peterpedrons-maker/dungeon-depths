@@ -110,7 +110,26 @@ function crimeScene(g: CanvasRenderingContext2D, x0: number, y0: number, x1: num
   carve(g, vulto(x0 + W * 0.86, foot, s, { arm: [[-14, 1]] }), w);
 }
 
-export type AchadoKind = 'crime' | 'pena' | 'julgar';
+// um BRASEIRO talhado (o do relevo do E, s4): o pé, a haste, a bacia e a borda; aceso, três línguas de fogo saem da borda (o traço é cal fosca,
+// como todo o relevo: nada de dourado, que é a gramática da escrita acesa); apagado, só os carvões na bacia, sem fumaça (fumaça leria como aceso)
+function brazierCarving(g: CanvasRenderingContext2D, cx: number, base: number, lit: boolean, s = 1) {
+  const k = (v: number) => v * s;
+  carve(g, [
+    [[cx - k(8), base], [cx + k(8), base]],
+    [[cx, base], [cx, base - k(7)]],
+    [[cx - k(12), base - k(15)], [cx - k(7), base - k(7)], [cx + k(7), base - k(7)], [cx + k(12), base - k(15)]],
+    [[cx - k(13), base - k(15)], [cx + k(13), base - k(15)]],
+  ]);
+  if (lit) {
+    carve(g, [
+      [[cx - k(7), base - k(16)], [cx - k(9), base - k(21)], [cx - k(5), base - k(26)]],
+      [[cx, base - k(16)], [cx - k(2), base - k(23)], [cx + k(1), base - k(31)]],
+      [[cx + k(7), base - k(16)], [cx + k(9), base - k(21)], [cx + k(5), base - k(25)]],
+    ]);
+  } else dots(g, [[cx - k(6), base - k(17)], [cx - k(1), base - k(18)], [cx + k(4), base - k(17)], [cx + k(8), base - k(17)]], 2);
+}
+
+export type AchadoKind = 'crime' | 'pena' | 'julgar' | 'e';
 const AW = 160;
 const AH = 100;
 const cache = new Map<string, THREE.CanvasTexture>();
@@ -147,6 +166,23 @@ export function achadoTexture(kind: AchadoKind) {
       // a tábua do crime, de pé no prato
       carve(g, [[[115, 15], [145, 15], [145, 52], [115, 52], [115, 15]]], 2);
       crimeScene(g, 117, 20, 143, 50, 1);
+    } else if (kind === 'e') {
+      // O E (s4, a Casa das Máquinas; puzzles.md §s4): em cima, DOIS braseiros acesos, e entre eles o lugar do glifo E (a sala o talha por
+      // cima, com `kit.inscribe`, para ele ir ao caderno quando o jogador olha); embaixo, separados por um friso, DOIS PARES menores, cada um
+      // com o meio liso, sem o E: à esquerda um aceso e um apagado, à direita dois apagados. Lido de cima para baixo: os dois acesos = E; um só,
+      // não; e dois IGUAIS também não (o par apagado mata a leitura «E = mesmo estado», que abria uma 2ª resposta na s7). Os dois braseiros de
+      // cada par têm o mesmo tamanho de propósito: tamanho diferente puxaria GRANDE/PEQUENO, e a fileira de cima (iguais) passaria a ler como
+      // «E = mesmo tamanho».
+      carve(g, [[[10, 51], [150, 51]]], 1);
+      brazierCarving(g, 30, 45, true);
+      brazierCarving(g, 130, 45, true);
+      // (0,78: o maior que cabe; de longe, da entrada do patamar, o que separa aceso de apagado são as línguas de fogo, e elas somem antes do resto)
+      const S = 0.78;
+      const PAR = 15; // (cada braseiro a 15 px do meio do par: ~10 px de pedra lisa entre os dois e ~34 px entre os pares; os pares em x 38 e 122)
+      for (const [mx, a, b] of [[38, true, false], [122, false, false]] as [number, boolean, boolean][]) {
+        brazierCarving(g, mx - PAR, 92, a, S);
+        brazierCarving(g, mx + PAR, 92, b, S);
+      }
     } else {
       // JULGAR (s18): a balança cujo poste e travessão SÃO o glifo (a cruz com um ponto em cada ponta). Num prato, um vulto de pé; no outro,
       // uma tábua de sentença (riscos de escrita). Atrás, um Contável feito de pontos, com a mão no poste
@@ -178,7 +214,7 @@ export function achadoRelief(
   b: Batch,
   m: PesoMats,
   kind: AchadoKind,
-  o: { x: number; y: number; z: number; nx: number; nz: number; w?: number; words?: string[]; wordSize?: number; age?: number; seed?: number },
+  o: { x: number; y: number; z: number; nx: number; nz: number; w?: number; words?: string[]; wordSize?: number; age?: number; seed?: number; tone?: number },
 ) {
   const w = o.w ?? 1.7;
   const h = (w * AH) / AW;
@@ -197,7 +233,9 @@ export function achadoRelief(
   b.stone(cw, 0.12, cd, m.dressed, o.x + (o.nx * (D + 0.12)) / 2, y1 + 0.06, o.z + (o.nz * (D + 0.12)) / 2);
   const face = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
-    new THREE.MeshLambertMaterial({ map: achadoTexture(kind), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    // (`tone`: quanto da luz a cal reflete; numa sala clara ou perto de uma chama, a cal inteira pegava o laranja e o brilho do pós-processo e lia
+    // como escrita acesa: a sala baixa o tom, como a palavra apagada da balança, §127.1)
+    new THREE.MeshLambertMaterial({ map: achadoTexture(kind), color: new THREE.Color(o.tone ?? 1, o.tone ?? 1, o.tone ?? 1), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
   );
   face.position.set(o.x + o.nx * (D + 0.004), o.y, o.z + o.nz * (D + 0.004));
   face.rotation.y = ry;

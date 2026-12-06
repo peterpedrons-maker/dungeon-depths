@@ -129,6 +129,9 @@ export function buildRespiro1(ctx: Ctx): Room {
       if (ix === 1 && iz === 6 && dz === 1) continue; // a saída para o pátio
       if (ix === -3 && iz === 4 && dx === -1) continue; // a janela de grade (feita à parte)
       wallAt(wx, wz, -dx, dz, 2, CH, 0, 30 + ix * 3 + iz);
+      // (atrás de cada parede, uma faixa sólida: na 1ª célula, com a entrada do lado, a parede da frente não tinha nada atrás e o jogador
+      // saía da sala por ela; DESIGN.md §124)
+      rects.push(dx !== 0 ? [Math.min(wx, wx + dx * 0.4), wz - 1, Math.max(wx, wx + dx * 0.4), wz + 1] : [wx - 1, Math.min(wz, wz - dz * 0.4), wx + 1, Math.max(wz, wz - dz * 0.4)]);
     }
   }
   // células que não são corredor: sólidas para o jogador e para o dado
@@ -161,6 +164,12 @@ export function buildRespiro1(ctx: Ctx): Room {
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.22), kit.stone);
     shelf.position.set(0, -0.33, 0.11);
     g.add(shelf);
+    // (a moldura sai 18 cm da parede: segura o jogador e o dado, DESIGN.md §124)
+    {
+      const a = new THREE.Vector3(x - nz * 0.42, 1.15 - 0.49, z + nx * 0.42);
+      const b = new THREE.Vector3(x + nz * 0.42 + nx * 0.18, 1.15 + 0.49, z - nx * 0.42 + nz * 0.18);
+      kit.solid(new THREE.Box3(a.clone().min(b), a.max(b)));
+    }
     if (obj === 'tigela') {
       const b = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.07, 0.09, 8), lambert(null, 0x6a5a48));
       b.position.set(-0.05, -0.26, 0.1);
@@ -283,6 +292,7 @@ export function buildRespiro1(ctx: Ctx): Room {
     for (const k of [-0.6, -0.2, 0.2, 0.6]) kit.box(0.025, WY1 - WY0, 0.025, iron, -7, (WY0 + WY1) / 2, wz + k, false);
     kit.box(0.03, 0.03, 1.6, iron, -7, WY1 - 0.12, wz, false);
     kit.box(0.24, 0.06, 1.7, kit.slab, -6.95, WY0 - 0.03, wz, false); // o peitoril de pedra lavrada
+    kit.solid(new THREE.Box3(new THREE.Vector3(-7.07, 0, wz - 0.85), new THREE.Vector3(-6.83, WY0, wz + 0.85))); // (o peitoril sai 17 cm: o jogador encosta nele; §124)
     // a luz quente da galeria entra pela janela e cai no chão do corredor: chama o olhar para ela
     kit.lightPool(-6.35, wz, 1.7, 0, 0xffb060).opacity = 0.22;
     boxes.push(mkBox(-7.1, 0, wz - 1, -6.95, CH, wz + 1));
@@ -339,15 +349,19 @@ export function buildRespiro1(ctx: Ctx): Room {
     const gl = -12 - GZ;
     kit.box(2, GAL, gl, [galSide, galSide, lambert(floorTexture([1, 1], 'ruin')), galSide, galSide, galSide], gx, GAL / 2, (GZ - 12) / 2);
     kit.box(0.12, 0.14, gl, kit.slab, gx - s * 1.03, GAL - 0.2, (GZ - 12) / 2, false); // a quina da galeria, em pedra lavrada
+    boxes.push(mkBox(gx - s * 1.03 - 0.06, GAL - 0.27, GZ, gx - s * 1.03 + 0.06, GAL - 0.13, -12));
     boxes.push(mkBox(gx - 1, 0, GZ, gx + 1, GAL, -12));
     // a rampa (degraus), do chão (perto da porta) até a galeria
-    stairs(kit, { x0: gx - 1, x1: gx + 1, zLow: SZ, zHigh: GZ, yHigh: GAL, n: 10 });
+    stairs(kit, { x0: gx - 1, x1: gx + 1, zLow: SZ, zHigh: GZ, yHigh: GAL, n: 10 }); // (o dado rola pela rampa de dieFloor)
+    boxes.push(mkBox(gx - 1, 0, SZ - 0.05, gx + 1, GAL / 10, SZ)); // (só o focinho do 1º degrau, que sai da rampa para a frente)
     // parapeito da galeria (com um vão na ponta da rampa) e mureta da rampa, que acompanha a subida
     const px = gx - s * 1;
     kit.box(0.14, 0.92, gl, kit.stone, px, GAL + 0.46, (GZ - 12) / 2, false);
     kit.box(0.24, 0.09, gl + 0.04, kit.slab, px, GAL + 0.965, (GZ - 12) / 2, false);
-    slopedWall(kit, { x0: px - 0.07, z0: SZ, x1: px + 0.07, z1: GZ, top: (_x, z) => stairY(z) + 0.95 });
-    rects.push(s < 0 ? [-5.15, SZ + 0.7, -4.85, -12, GAL + 1.2] : [4.85, SZ + 0.7, 5.15, -12, GAL + 1.2]);
+    // (a mureta e o parapeito seguram o dado também, e a mureta barra o jogador desde o pé da escada: DESIGN.md §124)
+    boxes.push(...slopedWall(kit, { x0: px - 0.07, z0: SZ, x1: px + 0.07, z1: GZ, top: (_x, z) => stairY(z) + 0.95 }));
+    boxes.push(mkBox(px - 0.12, GAL, GZ, px + 0.12, GAL + 1.01, -12));
+    rects.push(s < 0 ? [-5.15, SZ, -4.85, -12, GAL + 1.2] : [4.85, SZ, 5.15, -12, GAL + 1.2]);
   }
   // a câmara lateral (no alto, a leste): a folha arrancada nº 2
   {
@@ -358,6 +372,8 @@ export function buildRespiro1(ctx: Ctx): Room {
     wallAt((x0 + x1) / 2, z1, 0, -1, x1 - x0, 5.6 - GAL, GAL, 63);
     wallAt((x0 + x1) / 2, z0, 0, 1, x1 - x0, 5.6 - GAL, GAL, 64);
     rects.push([x1, z0 - 1, x1 + 1, z1 + 1], [x0, z1, x1 + 1, z1 + 0.5], [x0, z0 - 0.5, x1 + 1, z0]);
+    // (o chão da câmara e as paredes dos lados seguram o dado: antes ele caía pelo chão dela, DESIGN.md §124)
+    boxes.push(mkBox(x0, 0, z0, x1, GAL, z1), mkBox(x0, GAL, z1, x1, 5.6, z1 + 0.3), mkBox(x0, GAL, z0 - 0.3, x1, 5.6, z0), mkBox(x0, 5.6, z0, x1, 5.9, z1));
     kit.torch(x1 - 0.1, GAL + 1.5, (z0 + z1) / 2, -1, 0, 3.3);
   }
   let p2Taken = (diaryStore.get().pages ?? []).includes('p2');

@@ -12,7 +12,7 @@
 //   - o custo de quem não pensa (tentar placa por placa, ao acaso).
 // Solução: corredor: o dado na placa, atravessar, recolher. Sala: pelo postigo de G1, o dado em pM (G1 sobe); entrar; recolher (G1 desce atrás);
 // pelo postigo de G1, de dentro, o dado em pE (G2 sobe); sair (sem recolher, ou recolhendo depois de passar: resolvida, a Casa deixa G2 aberta).
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 let fail = false;
 const check = (c, m) => {
@@ -23,7 +23,9 @@ const note = (m) => console.log(`  ${m}`);
 const src = (p) => readFileSync(new URL(`../src/scene/${p}`, import.meta.url), 'utf8');
 const ROOM = src('rooms/c2placa.ts');
 const PESO = src('pesoFisica.ts');
-const SCENE = src('scene.ts');
+// o motor: scene.ts e os módulos dele em engine/ (DESIGN.md §145; o PR, raio do jogador, mora em engine/movement.ts). Nos módulos, o estado do
+// createScene chega pelo contexto (`cx.dieP`...): tira-se o `cx.` para ler o texto como era no scene.ts (§146)
+const SCENE = [src('scene.ts'), ...readdirSync(new URL('../src/scene/engine/', import.meta.url)).filter((f) => f.endsWith('.ts')).sort().map((f) => src(`engine/${f}`))].join('\n').replace(/\bcx\./g, '');
 const num = (s, name) => {
   const m = s.match(new RegExp(`const ${name} = (-?[\\d.]+);`));
   if (!m) throw new Error(`não achei ${name}`);

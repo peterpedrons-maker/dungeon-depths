@@ -2,6 +2,7 @@
 // Algumas folhas foram ARRANCADAS e estão espalhadas pela Casa; achadas, voltam para o lugar. Na voz dela (às vezes certa, às vezes não), nos três
 // idiomas (src/i18n.ts): o inglês e o espanhol são a voz dela em cada língua, não tradução palavra por palavra.
 import { T, type Tx } from '../i18n';
+import { CAP2 } from '../scene/plan';
 
 // (cada folha: no máximo 13 linhas de 16 letras na página, NOS TRÊS IDIOMAS; o que passa disso é cortado. Se não couber, enxugar a tradução, nunca o português)
 export interface HerPage {
@@ -37,7 +38,7 @@ export const HER_RELATO: Tx[][] = [
 
 // as folhas arrancadas, na ordem do caderno (os buracos ficam no lugar delas até serem achadas). A ordem é a do caminho da Casa (sala 3 → sala 20):
 // ela escrevia por onde passava. No capítulo 1 são 18: as 7 primeiras e as 11 (p8 a p18) dos segredos que não guardam gema (story/gems.ts).
-// Fios que atravessam as folhas, sempre de leve e sem resolver (HISTORIA.md, "O epílogo" e "As folhas dela"). Ninguém manda contar nada: ela fica embaixo da
+// Fios que atravessam as folhas, sempre de leve e sem resolver (HISTORIA.md H3, "As folhas dela no capítulo 1"). Ninguém manda contar nada: ela fica embaixo da
 // LUZ do teto sem saber por quê (p8), conta tudo, por mania, até as luzes (p7), e um dia para de contar (p18); acha PEDRAS que brilham e não sabe onde pôr
 // (p10); sonha dentro de uma mão fechada (p13); lembra de cair de muito alto, com a luz redonda lá em cima (p16). (Pedido do Pedro: a p8 antiga, "vou anotar
 // os furos, só os redondos", entregava o fim; tudo aqui tem de ser ambíguo e discreto.) Os fios valem nos três idiomas: a mão é "closed hand"/"mano cerrada"
@@ -328,6 +329,130 @@ export const HER_PAGES: HerPage[] = [
       ),
     ],
   },
+  // ── CAPÍTULO 2 (docs/cap2/textos.md §1): as folhas p19 a p27, na ordem do caminho. Só existem com ?cap2=1 (`CAP2`): sem corpo, o caderno não
+  // mostra o buraco nem conta a folha (pages.ts), e o capítulo 1 publicado continua com as 18 dele.
+  {
+    id: 'p19',
+    where: 'O Contrapeso (cap. 2, s3; ficha 3.5): o vão no pé da parede da entrada, junto da ponta oeste do píer lá embaixo, descendo junto com o píer e o dado aos pés',
+    // (força 0. A Casa não pesa gente, puzzles.md 1.4: ela pisa e nada, o dado pesa e a pedra desce, e ela vai junto, como o jogador acabou de ir.
+    // "a pedra", não "a placa" do rascunho: aqui é o píer, e ela não sabe o nome; "comigo" é a carona. "Sou eu que carrego": o Peso visto por quem
+    // o leva, a semente da p20, "pesa mais quando eu durmo")
+    body: CAP2
+      ? [
+          T('Pisei na pedra e nada. Pus o dado e ela desceu comigo.', 'I stepped on the stone and nothing. I put the die down and it sank with me.', 'Pisé la piedra y nada. Puse el dado y bajó conmigo.'),
+          T('Ele pesa mais do que eu. E sou eu que carrego.', "It weighs more than me. And I'm the one who carries it.", 'Pesa más que yo. Y soy yo la que lo carga.'),
+        ]
+      : [],
+  },
+  {
+    id: 'p20',
+    where: 'A Casa das Máquinas (cap. 2, s4, respiro 1; NO CAMINHO): o nicho de pedra lavrada na parede norte do descanso, no meio da descida, com o toco de vela no peitoril e a coberta enrolada ao lado, encostada na parede oeste',
+    // (força 0, E3. Ela dormiu no meio da descida: a coberta ao lado é a prova, e a folha não precisa dizer onde. "Pesa mais quando eu durmo": o Peso
+    // visto por quem dorme com ele, o fio da p19 ("sou eu que carrego"). "A marca dele": os pontos na pele, e a palavra que o jogo usa para
+    // CONFIRMADO/BOATO, de propósito. "its" no inglês: o dado é "it", como na p12; "su marca" no espanhol é a do dado, sujeito da frase anterior.
+    // CUIDADO para quem mexer na abertura: o Escrivão tira o dado DAS COSTAS, de dentro do manto (scene.ts). Se um dia ele o tirar do peito, esta
+    // folha passa a rimar com ele e sobe para força 1: entra na tabela E3 antes)
+    body: CAP2
+      ? [
+          T('Carrego o dado no bolso do peito. Pesa mais quando eu durmo.', 'I carry the die in my breast pocket. It weighs more when I sleep.', 'Llevo el dado en el bolsillo del pecho. Pesa más cuando duermo.'),
+          T('Acordo com a marca dele na pele.', 'I wake up with its mark on my skin.', 'Despierto con su marca en la piel.'),
+        ]
+      : [],
+  },
+  {
+    id: 'p21',
+    where: 'A Balança Acesa (cap. 2, s7; ficha 3.5): o nicho fechado num canto longe da balança, em cima das duas placas juntas; numa, o dado de pedra, frio e sem rosto; o dado de Peso na placa vazia, do lado dele, abre o nicho',
+    // (força 0, E2: não fala do Escrivão. "Outro": ela já tinha visto o da Lousa e o do Museu (os dados que pousaram, HISTORIA.md B11). O dado que
+    // fica quieto perto do que pousou é o dado querendo pousar (B7); e dá outra explicação ao olhar longo e quieto do cap. 4 (força 3), o que ajuda a
+    // segurar o palpite. Achada DEPOIS do gesto ("pus o meu do lado"): não entrega o segredo, conta o que o jogador acabou de fazer.
+    // "quieto" é parado e calado; o espanhol fica com "callado" (o dado que não fala), o inglês com "quiet", que guarda os dois)
+    body: CAP2
+      ? [
+          T('Achei outro dado de pedra. Frio, sem rosto.', 'I found another stone die. Cold, no face.', 'Encontré otro dado de piedra. Frío, sin cara.'),
+          T('Pus o meu do lado. Ficou quieto muito tempo.', 'I set mine beside it. It was quiet for a long time.', 'Puse el mío al lado. Se quedó callado mucho rato.'),
+        ]
+      : [],
+  },
+  // (a p22, a da chave, entra AQUI quando o Museu do cap. 2 existir: o caderno segue a ordem do caminho)
+  {
+    id: 'p23',
+    where: 'O Arquivo Alto (cap. 2, s10): a ala escura no canto do fundo à esquerda; o dado de Fogo no soquete frio da ponta da estante acende a lamparina e mostra a única vaga vazia entre as tábuas, com a folha nela',
+    // (força 0, E2: não fala do Escrivão. Ela tinha parado de contar na p18 e volta, contra a promessa: a mania que o relato confirma ("Conto
+    // tudo"). "Duzentas e poucas": o Contador chega a 216 no cap. 3, e ninguém liga uma coisa à outra; "e poucas" porque as de cima não se alcançam.
+    // "Cabe mais uma": a próxima sentença, a dela ou a de quem achar a folha; ela não diz de quem. A folha está na própria vaga: ela a deixou onde
+    // caberia a tábua. "Room for one more" guarda o sentido de sala ("room") no inglês; "hueco" é a vaga, sem o "vacío" redundante.
+    // Medida: 9 / 11 / 8 linhas de 16 letras)
+    body: CAP2
+      ? [
+          T('Prometi parar de contar. Contei as tábuas: duzentas e poucas.', 'I promised to stop counting. I counted the tablets: two hundred and something.', 'Prometí dejar de contar. Conté las tablas: doscientas y pico.'),
+          T('Tem um lugar vazio. Cabe mais uma.', 'There is one empty space. Room for one more.', 'Hay un hueco. Cabe una más.'),
+        ]
+      : [],
+  },
+  {
+    id: 'p24',
+    where: 'O Mirante dos Pesos (cap. 2, s11, respiro 2; NO CAMINHO): o nicho da parede sul do terraço, perto do mural da Balança grande, com a vela gasta',
+    // (força 0, E2: não fala do Escrivão. O que ela viu lá embaixo é o que o jogador vê: a Balança Grande, com pratos onde cabe gente (o rascunho
+    // dizia "pesos do tamanho de gente", que a sala não tem). ERRO PLANTADO, de leve: ela acha que no prato vai "o que a gente fez", e não sabe o
+    // outro. O mural a um passo responde e a corrige sem dizer: no prato do vulto curvado está PENA, no outro, CRIME. O caderno não corrige; a
+    // parede, sim. [cenógrafo] a balança da s18 tem de manter pratos onde caiba uma pessoa. "pan" é o prato, "plate" é a PLACA; "platillo", como nos
+    // Quatro Pratos. "what you did" é o "a gente" genérico que acerta o jogador; "lo que uno hizo" no espanhol. Medida: 10 / 10 / 10 linhas)
+    body: CAP2
+      ? [
+          T('Lá embaixo, uma balança. Num prato cabe uma pessoa.', 'Down there, a scale. A person fits on a pan.', 'Allá abajo, una balanza. En un platillo cabe una persona.'),
+          T(
+            'Acho que aqui se pesa o que a gente fez. Não sei o que põem no outro prato.',
+            "I think this is where they weigh what you did. I don't know what goes on the other pan.",
+            'Creo que aquí se pesa lo que uno hizo. No sé qué ponen en el otro platillo.',
+          ),
+        ]
+      : [],
+  },
+  {
+    id: 'p25',
+    where: 'A Lousa de Giz (cap. 2, s13; ficha 3.5): na galeria da entrada, na parede oeste, à esquerda do batente, a frase pequena «PEGAR PEDRA ▢ CONFIRMADO» com a casa manchada de giz velho e, ao lado, a pedra pequena UM no pedestal e o nicho da folha',
+    // (A FOLHA DO GIZ, de F2. Desorienta (força 0): "o de capuz" é o 5º Escrivão, que deu o giz a ela. O nome que some: o VOCÊ não leva nomes,
+    // B6. Vem DEPOIS da cena do giz, na sala seguinte à Lacuna, com o pó ainda fresco. Texto do narrador, docs/cap2/textos.md §1. O segredo:
+    // escrever UM (ou PEQUENO: é a única pedra da frase) na casa e acender; a Casa ergue a pedra, a placa sobe e o nicho abre. 8 / 8 / 9 linhas)
+    body: CAP2
+      ? [
+          T('O de capuz me deu um giz. Escrevi o meu nome na parede.', 'The hooded one gave me chalk. I wrote my name on the wall.', 'El de capucha me dio una tiza. Escribí mi nombre en la pared.'),
+          T('No outro dia, só o nome tinha sumido.', 'The next day, only the name was gone.', 'Al otro día, solo el nombre ya no estaba.'),
+        ]
+      : [],
+  },
+  {
+    id: 'p26',
+    where: 'O Fio Pesado (cap. 2, s16; ficha 3.5): perto da entrada, no canto da vela dela e dos riscos na parede esquerda; no escuro de um erro, a cal contorna uma laje que parece chão; o dado de Peso nela abre o nicho fechado da parede ao lado',
+    // (O FIO DO NOME, o 3º e o último do capítulo: p22 (a chave, o nome que pesa), p25 (o nome que some da parede), p26 (o nome que ela mesma
+    // perde). Força 1, E3 (aprovada, textos.md §7 item 12): sozinha, é só o VOCÊ sem nome, como o jogador (B6); relida depois da nota ("Perco uma
+    // letra por"), é o português indo embora. Para no meio da frase, como o relato e a p17. "Em voz alta": o jogador nunca fala (B8), ela ainda
+    // fala, sozinha. Ela dormiu ali: a vela e os riscos no canto são dela. Sem erro plantado (não é uma leitura de glifo). Texto do narrador,
+    // docs/cap2/textos.md §1. O inglês e o espanhol param no mesmo lugar ("with" / "con"), como "everything I" / "todo lo que yo" no relato.
+    // Medida: 7 / 7 / 7 linhas de 16 letras; no português o "com" fica sozinho na última linha)
+    body: CAP2
+      ? [
+          T('Digo o meu nome em voz alta quando acordo, para não perder.', "I say my name out loud when I wake, so I won't lose it.", 'Digo mi nombre en voz alta al despertar, para no perderlo.'),
+          T('Sei que começava com', 'I know it started with', 'Sé que empezaba con'),
+        ]
+      : [],
+  },
+  {
+    id: 'p27',
+    where: 'O Ensaio (cap. 2, s17; ficha 3.5): no desvio do canto do fundo à direita, antes da grade do salão; a tábua lisa com o soquete frio, esfregada com o giz, mostra «ABRIR PEDRA CONFIRMADO»; acesa com o Fogo, a pedra do nicho ao lado corre; em cima do nicho, talhada, «CONDENADO CRIME ?»',
+    // (força 0, E2: não fala do Escrivão. A medida da linha 2 sem dizê-la: se a pena é igual ao crime, quem não sabe o crime não sabe a pena. "A
+    // pedra pergunta": a tábua «CONDENADO CRIME ?» talhada em cima do nicho, a mesma da Ala das Pedras do cap. 1 (nem a Casa sabe o crime, B11). "It"
+    // para a pedra. Texto do narrador, docs/cap2/textos.md §1, posto no jogo pelo enigmista (05/12) como está lá. CONFERIDA no lugar (narrador,
+    // 05/12): fica como está. É o passo seguinte da p24 ("não sei o que põem no outro prato"): agora ela sabe que os pratos se igualam, e o que falta
+    // é o crime. "Quanto falta" serve também ao erro dela em PENA ("o que pesa?"). A pedra que pergunta está à vista, em cima do nicho; a lisa do
+    // lado diz PEDRA, mas "também pergunta" só cabe na tábua do «?». Rima com o «Que crime?» do altar da s18 sem adiantá-lo. 7 / 8 / 7 linhas)
+    body: CAP2
+      ? [
+          T('Se eu soubesse o que fiz, saberia quanto falta.', "If I knew what I did, I'd know how much is left.", 'Si supiera lo que hice, sabría cuánto falta.'),
+          T('Nem a pedra sabe. Ela também pergunta.', 'Not even the stone knows. It asks too.', 'Ni la piedra lo sabe. También pregunta.'),
+        ]
+      : [],
+  },
 ];
 
 // AS FOLHAS DAS PASSAGENS QUE ESPERAM (docs/passagens/, aprovadas pelo Pedro em 29/11; "Decidido para o jogo" em docs/passagens/textos.md).
@@ -393,4 +518,7 @@ export const HER_PASSAGENS: HerPage[] = [
 export const HER_NOTES: Record<string, { text: Tx; doodle?: 'brasa' }> = {
   acender: { text: T('acho que é acender', 'ignite, I think', 'encender, creo') },
   brasa: { text: T('?', '?', '?'), doodle: 'brasa' },
+  // (docs/cap2/textos.md §1, item 14 aprovado: ela lê PENA como peso, erro pela metade. O caderno nunca corrige; a pergunta q13, sim, com
+  // "peso" entre as erradas)
+  pena: { text: T('o que pesa?', 'what weighs?', '¿lo que pesa?') },
 };

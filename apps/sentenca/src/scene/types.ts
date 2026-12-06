@@ -4,6 +4,7 @@ import type { Text } from '../i18n';
 import type { Emitter, Opening } from './kit';
 import type { Inscription } from './inscription';
 import type { Flag } from '../story/progress';
+import type { CorridorDress, XZ } from './connector';
 
 // tipo de piso sob os pés (muda o som dos passos). Degrau não é piso: o motor percebe sozinho quando o passo subiu ou desceu.
 export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet'; // ('wet' = a pedra úmida SÓ ao lado da água, capítulo 2: passo surdo, sem som de água; dentro da poça/córrego é 'water')
@@ -62,7 +63,7 @@ export interface Ctx {
   // 'rise' = pilar subindo do chão (2,2 s)
   // 'altarCrack' / 'altarPush' = a pedra do altar do Tribunal racha / é empurrada (DESIGN.md §77)
   // 'read' = o sinal de "li" das passagens que esperam: a Casa leu o glifo a giz e não é esse (DESIGN.md §161)
-  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'read', key?: string): void;
+  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'read', key?: string): void;
   // a luz que escreve uma frase acesa passou pelo símbolo i de n (`at` = onde ele está, local da sala): a nota que acompanha a onda (§60)
   glyphLight?(i: number, n: number, at: THREE.Vector3): void;
   // pegou a gema `id` (story/gems.ts) que estava em `at` (local da sala): toca a cena da gema e ela vai para o fundo do caderno; `cap` = a
@@ -92,13 +93,22 @@ export interface Ctx {
   dieReact(kind: 'joy' | 'shake' | 'sad' | 'perk'): void; // o corpo do dado reage (sem som)
   aim(): { o: THREE.Vector3; d: THREE.Vector3 }; // o raio da mira (origem e direção, locais da sala): para o jogador APONTAR uma coisa
   // uma conversa do dado em várias frases, uma depois da outra (cada uma só começa quando a anterior terminou de ser ESCRITA e foi lida); devolve a duração total (ms)
-  dieTalk(lines: { glyphs: string[]; pic?: string; joy?: boolean }[], o?: { delay?: number; gap?: number }): number;
+  // `quiet`: é uma fala de ROTEIRO sem trava (o jogador segue no controle): o HUD fica quieto até ela acabar (sem mira, fantasma nem aviso;
+  // DESIGN.md §152). Com `freeze`/`pin` não precisa (a trava já limpa a tela); nos balões comuns, nunca
+  dieTalk(lines: { glyphs: string[]; pic?: string; joy?: boolean }[], o?: { delay?: number; gap?: number; quiet?: boolean }): number;
   paused(): boolean; // cena, conversa ou diário em andamento: cronômetros de puzzle devem esperar
   // a cena fica TRAVADA esperando o jogador agir: ele não anda nem olha em volta, mas pode interagir (E/AGIR) com o que está na frente
   pin(on: boolean): void;
   introGen(): number;
+  // o jogador está NESTA sala agora (no chão dela ou no corredor da porta dela). As salas vizinhas também rodam o `update`, com o jogador nas
+  // coordenadas delas: toda queda (o escuro e a volta à entrada) pergunta isto antes (DESIGN.md §133.2; o Contrapeso e a Gaiola já apagaram a
+  // luz com o jogador na sala do lado)
+  here(): boolean;
   toEntrance(): void; // o jogador volta ao começo desta sala (a sala não recomeça; o dado volta para a mão) // muda quando o jogador pula a abertura: o que a sala agendou antes (falas, cenas) não deve mais acontecer
   freeze(on: boolean): void; // segura o jogador parado durante uma cena (chame com false pra soltar)
+  // (DESIGN.md §135) uma CENA DA SALA que se pode pular como a abertura (a plaquinha «Segure para pular»): `skip` deixa o estado final da cena;
+  // null = a cena acabou (a plaquinha some). Pular também limpa a conversa em curso
+  cutscene?(skip: (() => void) | null): void;
   // O ESCURO (PUZZLES_PROPOSTAS §4, Ficha 1): a Casa apaga tudo por `secs` segundos (ambiente e luzes a ~8%; cai em 0,15 s, volta em 0,6 s).
   // Se há uma conversa ou o balão do dado na tela, ele espera. `onDark` é chamado quando já está escuro (a porta da R5 abre nele).
   blackout(secs: number, onDark?: () => void): void;
@@ -117,6 +127,7 @@ export interface Ctx {
   };
   chalk: {
     dotsOn(surface: THREE.Object3D): ChalkDot[];
+    clear(surface: THREE.Object3D): number; // (DESIGN.md §139) a Casa apaga o giz desta superfície (devolve quantos pontinhos saíram)
     readonly revision: number; // muda sempre que o desenho muda
   };
 }
@@ -173,6 +184,10 @@ export interface Room {
   start: THREE.Vector3; // pés do jogador (ponto de reinício da sala)
   startYaw: number;
   fog: { color: string; near: number; far: number };
+  // (DESIGN.md §154) a NÉVOA DO AR desta sala, no pós-processo, só dentro da caixa dela (o Claustro do Vento): `box` = x0, y0, z0, x1, y1, z1
+  // (coordenadas da sala); `dens` = por metro: constante, a do alto (no topo das paredes, y = H), escala da altura (m), a rente ao chão, escala
+  // dela (m); `lo`/`hi` = a cor embaixo e perto da abertura (já em linear); `k()` = a força agora (as ondas engrossam a névoa)
+  haze?: { box: [number, number, number, number, number, number]; dens: [number, number, number, number, number]; H: number; lo: THREE.Color; hi: THREE.Color; k(): number };
   ambient: { color: number; intensity: number };
   boxes: Box[]; // sólidos para o dado
   sockets?: Socket[]; // pontos de encaixe ao posicionar o dado
@@ -192,7 +207,24 @@ export interface Room {
   holdsDie(): boolean; // true = não recolhe o dado sozinho (ex.: placa apertada)
   onDieRest?(): void;
   exitReached?(): boolean; // só a última sala: fim da demonstração
+  // (DESIGN.md §135) o fim da demonstração numa sala que não é a última (a Biblioteca: depois da cena do giz, quem segue o Escrivão no escuro)
+  demoEnd?(): boolean;
+  // LIGAÇÕES FORA DA FILA (DESIGN.md §135): uma passagem desta sala para uma sala que não é a vizinha na lista (a s9 e a Biblioteca, nos dois
+  // andares). `id` junta as duas pontas; `at` = onde a geometria da sala acaba (local; dx, dz = para fora dela); `y` = o chão ali (local); a
+  // ponta com `own` é a dona do corredor de ligação. O motor faz o corredor, a passagem para desenhar uma sala da outra e o caminho no mapa
+  // (§136.1) `dress`: a ponta dona veste o corredor de ligação, como `dressCorridor` (o Arquivo Alto: o corredor da porta alta)
+  links?: { id: string; at: Opening; y: number; own?: boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
+  // (DESIGN.md §136.1) UMA SALA VISTA DE OUTRA por uma abertura que não é passagem (a grade no chão do Arquivo Alto, por onde se vê a Balança do
+  // capítulo 1 lá embaixo): `room` = o nome da outra (sem «Sala N ·»), `box` = a caixa da abertura (local: x0, y0, z0, x1, y1, z1). O motor
+  // desenha a outra sala só quando essa caixa está à vista, como as vizinhas
+  views?: { room: string; box: [number, number, number, number, number, number] }[];
+  // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
+  // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
+  linkedEntry?: boolean;
   passage?: PassageRig; // (a sala de passagem entre capítulos: o Poço de Carga)
+  // O CORREDOR VESTIDO (DESIGN.md §126.1): a sala veste o corredor de ligação que sai da porta dela (`pts` e `y` do MUNDO; `toRoom` leva um
+  // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.
+  dressCorridor?(pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3): CorridorDress | undefined;
   reset(): void;
   // salvamento: deixar a sala como resolvida (ao carregar um jogo salvo, as salas de trás voltam abertas) e saber se ela está resolvida
   skip?(): void;

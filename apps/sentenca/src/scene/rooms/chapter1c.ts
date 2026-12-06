@@ -786,7 +786,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
         }
       }
       // caiu no fosso (a ponte cedeu, ou ele andou para fora de uma laje): o escuro, e ele volta à entrada
-      if (!falling && feet < -1) {
+      if (!falling && feet < -1 && ctx.here()) { // (só com o jogador nesta sala: as vizinhas também rodam o `update`)
         falling = true;
         ctx.blackout(2.5, () => {
           collapsing = false;
@@ -799,7 +799,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
       else if (citeBack === 2 && ctx.dark() < 0.6) {
         citeBack = 0;
         pointHouse(CITE_S);
-        ctx.caption(T('A ponte cedeu', 'The bridge gave way', 'El puente cedió'), T('Havia mentira na ponte.', 'There was a lie in the bridge.', 'Había una mentira en el puente.'), '#cfc6e8');
+        ctx.caption(T('Alguma frase mentia.', 'One of the lines lied.', 'Alguna frase mentía.'), '', '#cfc6e8'); // (sem linha de baixo, de propósito: o App esconde a vazia)
         // (cenógrafo) e o dado da mão MOSTRA o braseiro da Casa mais perto
         const near = house.slice().sort((a, b) => a.at.distanceToSquared(p) - b.at.distanceToSquared(p))[0];
         if (near) ctx.dieLook(near.b.bowl, CITE_S - 1);

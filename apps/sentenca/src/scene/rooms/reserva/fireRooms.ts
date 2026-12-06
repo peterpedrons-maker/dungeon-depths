@@ -1,5 +1,5 @@
 // As salas de fogo guiadas por dados (ver fire.ts). Cada uma ensina UMA ideia nova; a ordem aqui é a ordem no jogo.
-import type { FireLine, FireSpec } from './fire';
+import type { FireLine, FireSpec } from '../fire';
 
 // ── ORDEM ──────────────────────────────────────────────────────────────────────────
 // Ensina que uma sequência de números na frase é a ORDEM de acender, e que os símbolos nos pedestais dizem qual braseiro é qual.

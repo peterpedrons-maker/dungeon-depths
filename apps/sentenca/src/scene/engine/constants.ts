@@ -1,0 +1,124 @@
+// Constantes do motor (fora do createScene): as chaves da URL, a lista das salas (a ordem do jogo) e as faces do dado.
+// (Saiu do scene.ts: DESIGN.md §145.)
+import { CAP2 } from '../plan';
+import type { RoomBuilder } from '../types';
+import { buildVestibulo } from '../rooms/vestibulo';
+import { buildFireRoom } from '../rooms/fire';
+import { buildRespiro5 } from '../rooms/respiro5';
+import { buildRespiro4 } from '../rooms/respiro4';
+import { buildRespiro3 } from '../rooms/respiro3';
+import { buildBiblioteca } from '../rooms/biblioteca';
+import { buildTribunal } from '../rooms/tribunal';
+import { buildC2Placa } from '../rooms/c2placa';
+import { buildC2Pratos } from '../rooms/c2pratos';
+import { buildC2Contrapeso } from '../rooms/c2contrapeso';
+import { buildC2Maquinas } from '../rooms/c2maquinas';
+import { buildC2LousaPedra } from '../rooms/c2lousapedra';
+import { buildC2Gangorras } from '../rooms/c2gangorras';
+import { buildC2BalancaAcesa } from '../rooms/c2balancaacesa';
+import { buildC2Levadicas } from '../rooms/c2levadicas';
+import { buildC2Elevador } from '../rooms/c2elevador';
+import { buildC2Arquivo } from '../rooms/c2arquivo';
+import { buildC2Mirante } from '../rooms/c2mirante';
+import { buildC2Lacuna } from '../rooms/c2lacuna';
+import { buildC2LousaGiz } from '../rooms/c2lousagiz';
+import { buildC2Movel } from '../rooms/c2movel';
+import { buildC2Cestos } from '../rooms/c2cestos';
+import { buildC2FioPesado } from '../rooms/c2fiopesado';
+import { buildC2Ensaio } from '../rooms/c2ensaio';
+import { buildC2Descida } from '../rooms/c2descida';
+import { buildLab } from '../rooms/lab';
+import { buildVitrine } from '../rooms/vitrine';
+import { buildCap2Estilo } from '../rooms/cap2estilo';
+import { buildPassagemEstilo } from '../rooms/passagemEstilo';
+import { FIRE_CASA_ESCREVE, FIRE_CONFIRMA, FIRE_PANO } from '../rooms/chapter1';
+import { FIRE_PONTE_FRASES } from '../rooms/chapter1c';
+import { FIRE_ESCURO, FIRE_FOGO_CORRE, FIRE_LEI, FIRE_MEMORIA, FIRE_SOMBRA, FIRE_VENTO } from '../rooms/chapter1b';
+import { buildLousa } from '../rooms/lousa';
+import { buildFio } from '../rooms/fio';
+import { buildChamaCurta } from '../rooms/chamaCurta';
+import { buildRespiro1 } from '../rooms/respiro1';
+import { buildPonte } from '../rooms/ponte';
+import { buildRespiro2 } from '../rooms/respiro2';
+import { buildBalanca } from '../rooms/balanca';
+
+export const FOG = '#0b0912';
+// O Vestíbulo (3 salas) abre o jogo; depois vêm a Entrada, a Lacuna e as salas antigas.
+// ?lab=1: sala de teste isolada (só a sala nova, com todas as ferramentas e nada salvo no aparelho)
+export const LAB = new URLSearchParams(location.search).has('lab');
+// ?vitrine=1: a vitrine dos objetos em modelo 3D (rooms/vitrine.ts), também isolada e sem salvar
+export const VITRINE = new URLSearchParams(location.search).has('vitrine');
+// O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102): a câmera passeia sozinha por salas pesadas; nada é gravado no aparelho
+export const BENCH = new URLSearchParams(location.search).has('bench');
+// (som) `?quarto=N`: o ambiente do capítulo N em qualquer sala, para ouvir antes de as salas existirem (docs/cap2/som.md)
+export const QUARTO = Number(new URLSearchParams(location.search).get('quarto')) || 0;
+// (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
+// (?vitrine=passagem: a SALA DE EXEMPLO das passagens que esperam, rooms/passagemEstilo.ts; docs/passagens/arte.md)
+export const VIT = new URLSearchParams(location.search).get('vitrine');
+export const BUILDERS: RoomBuilder[] = VITRINE ? [VIT === 'cap2' ? buildCap2Estilo : VIT === 'passagem' ? buildPassagemEstilo : buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
+// o mundo montado pela PLANTA NOVA do capítulo 1 (DESIGN.md §73; plan.ts), o padrão: cada sala no seu lugar e com o seu giro, ligadas por
+// corredores com curvas. ?planta=0: a fila antiga (para comparar).
+function MAIN_BUILDERS(): RoomBuilder[] {
+  // Capítulo 1 (só Fogo), curva da sessão de projeto de puzzles (PUZZLES_PROPOSTAS.md §2): da sala 3 em diante só sobe. Níveis: 1, 1, 2, 3, 3, 4, 5, 5, 6, 6 ... 10.
+  // Faltam (propostas ainda sem detalhe): A Sombra, O Escuro, A Lei Pequena, O Fogo que Corre, Os Que Dizem o Mesmo, A Memória da Casa.
+  return [
+    (c) => buildVestibulo(c, 1), // O Poço
+    (c) => buildVestibulo(c, 2), // O Vestíbulo: o número é exato
+    buildLousa, // NÍVEL 2. A LOUSA: acender em grade é escrever; os números são as faces do dado (porta = QUATRO)
+    buildFio, // NÍVEL 3. O FIO DE FOGO: o fogo corre por canaletas; «ACENDER DOIS» = duas ignições
+    buildRespiro1, // RESPIRO R1 (sem trava): o Corredor dos Nichos e o Pátio da Cisterna; segredos opcionais (folhas dela, o reflexo)
+    (c) => buildFireRoom(c, FIRE_CASA_ESCREVE), // NÍVEL 3. A CASA ESCREVE: a lousa da Casa é o mapa do salão (+ constelação C1)
+    buildChamaCurta, // NÍVEL 4. TEMPO + PAVIO: as chamas se apagam; um labirinto no chão é um pavio que acende o mínimo do fundo sozinho
+    (c) => buildFireRoom(c, FIRE_CONFIRMA), // NÍVEL 5. Duas partes: as marcas numa lousa (QUATRO CONFIRMADO × TRÊS BOATO); depois 3 frases confirmadas -> pilares -> 2, 4, 1, 3
+    buildRespiro2, // RESPIRO R2 (sem trava): Os Banhos Secos; piscinas vazias, a fonte seca, o estandarte; puzzle opcional (exatamente DOIS)
+    (c) => buildFireRoom(c, FIRE_PANO), // NÍVEL 5. O PANO: o fogo queima o boato tecido e mostra a pedra (+ constelação C2)
+    buildBiblioteca, // A BIBLIOTECA (térreo, área livre): o Átrio de 9 mesas (C-Bib), as alas, o Museu dos Nomes, a Sala de Aula, o escritório do Escrivão
+    buildBalanca, // NÍVEL 6. A BALANÇA (rotunda): o dado queima cordas e os pesos caem nos pratos; GRANDE, PEQUENO e IGUAL pelo peso
+    buildPonte, // NÍVEL 6. A PONTE DE MADEIRA: o fosso com rampa em espiral; o fogo queima a ponte e corta o próprio caminho (+ constelação C3)
+    (c) => buildFireRoom(c, FIRE_PONTE_FRASES), // NÍVEL 6. A PONTE DE FRASES: o fosso; cada frase acesa ergue uma laje; as falsas cedem; ACENDER VERDADE
+    buildRespiro3, // RESPIRO R3 A GALERIA DOS CONDENADOS: marcas de giz, o Escrivão sentado, duas folhas dela; puzzle opcional da lei (2, 3, 1)
+    (c) => buildFireRoom(c, FIRE_SOMBRA), // NÍVEL 7. A SOMBRA: a luz escreve na moldura da frase; a frase tem de ser verdade (o número de acesos)
+    (c) => buildFireRoom(c, FIRE_ESCURO), // NÍVEL 7. O ESCURO: errar de propósito; no escuro de 4 s, a cal no teto dá a ordem
+    (c) => buildFireRoom(c, FIRE_LEI), // NÍVEL 8. A LEI PEQUENA: a sala sobe; «UM BOATO IGUAL VERDADE», dois boatos que dizem o mesmo
+    buildRespiro4, // RESPIRO R4 A ESCADARIA: o poço com três lances; janelas para salas já feitas; a porta dos seis pontos (fechada)
+    (c) => buildFireRoom(c, FIRE_FOGO_CORRE), // NÍVEL 8. O FOGO QUE CORRE: 5,5 s de chama, uma vez; canaletas com tempo; os quatro cantos num instante (+ C5)
+    (c) => buildFireRoom(c, FIRE_VENTO), // NÍVEL 9. O CLAUSTRO DO VENTO: o vento leva as fagulhas de um fogaréu; queimar UM estandarte (o boato sai da conta) e acender na ordem (+ C6)
+    buildRespiro5, // RESPIRO R5 A ANTECÂMARA FRIA (sem puzzle): o soquete frio traz o escuro e a cal na moldura; a porta abre (ensina a sala seguinte)
+    (c) => buildFireRoom(c, FIRE_MEMORIA), // NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
+    buildTribunal, // NÍVEL 10. O TRIBUNAL DOS RUMORES: o fim do capítulo 1
+    // ── CAPÍTULO 2 · PESO (em construção, só com ?cap2=1: DESIGN.md §123) ──
+    ...(CAP2 ? [buildC2Descida] : []), // O POÇO DE CARGA (sem puzzle): a descida do capítulo 1 para o 2, o cenário da passagem (DESIGN.md §123.1)
+    ...(CAP2 ? [buildC2Placa] : []), // NÍVEL 2. A PLACA: o Peso segura; as correntes cruzam (só o Peso)
+    ...(CAP2 ? [buildC2Pratos] : []), // NÍVEL 3. OS QUATRO PRATOS: a balança; o dado pesa junto com o que está no prato (só o Peso)
+    ...(CAP2 ? [buildC2Contrapeso] : []), // NÍVEL 4. O CONTRAPESO: a corrente na roda; o IGUAL segura o píer e o elevador leva quem recolhe de dentro (só o Peso)
+    ...(CAP2 ? [buildC2Maquinas] : []), // RESPIRO 1 do capítulo 2 (sem trava). A CASA DAS MÁQUINAS: a grande descida (7,6 m), o relevo do E, a folha p20, a constelação C7 (DESIGN.md §129)
+    ...(CAP2 ? [buildC2LousaPedra] : []), // NÍVEL 4. A LOUSA DE PEDRA (Fogo + Peso): o fogo derruba as pedras nas placas, o dado de Peso é o último ponto (DESIGN.md §130)
+    ...(CAP2 ? [buildC2Gangorras] : []), // NÍVEL 5. AS GANGORRAS (Fogo + Peso): o chão do Fio com calhas que viram; o peso decide para onde o fogo corre (DESIGN.md §131)
+    ...(CAP2 ? [buildC2BalancaAcesa] : []), // NÍVEL 5. A BALANÇA ACESA (Fogo + Peso): o que se acende cai no prato; a balança, os boatos e a lei (DESIGN.md §132)
+    ...(CAP2 ? [buildC2Levadicas] : []), // NÍVEL 6. AS PONTES LEVADIÇAS (Fogo + Peso): três pontes em contrapeso que sobem 6 m; uma corda certa e a volta à entrada (DESIGN.md §133)
+    ...(CAP2 ? [buildC2Elevador] : []), // NÍVEL 6. A VOLTA À BIBLIOTECA (Fogo + Peso): o poço do elevador ao lado da Biblioteca; queimar o PEQUENO e subir de dentro (DESIGN.md §134)
+    ...(CAP2 ? [buildC2Arquivo] : []), // NÍVEL 6. O ARQUIVO ALTO (Fogo + Peso + giz): a torção da Balança Acesa; entra-se pela porta alta da Biblioteca (DESIGN.md §136)
+    ...(CAP2 ? [buildC2Mirante] : []), // RESPIRO 2 do capítulo 2 (sem trava). O MIRANTE DOS PESOS: a galeria sobre o salão de pesos, o mural da PENA, a folha p24, a constelação C8 (DESIGN.md §137)
+    ...(CAP2 ? [buildC2Lacuna] : []), // NÍVEL 7. A LACUNA (Fogo + Peso + giz): o giz escreve o NOME nas casas da ordem, o fogo a acende e queima a corda; o nome não é o peso (DESIGN.md §139)
+    ...(CAP2 ? [buildC2LousaGiz] : []), // NÍVEL 7. A LOUSA DE GIZ (Fogo + Peso + giz): pedras, o dado e o giz escrevem JULGAR; o centro começa afundado e só sobe pelo IGUAL da roda (DESIGN.md §140)
+    ...(CAP2 ? [buildC2Movel] : []), // NÍVEL 8. O MÓBILE (Fogo + Peso + giz): uma balança pendurada noutra (P = Q, P + Q = R); o fogo põe e tira peso, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade (DESIGN.md §141)
+    ...(CAP2 ? [buildC2Cestos] : []), // NÍVEL 8. A BALANÇA QUE FALA (Fogo + Peso + giz): cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto vazio e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME»; o Escrivão escreve do alto; a gema da borda (DESIGN.md §142)
+    ...(CAP2 ? [buildC2FioPesado] : []), // NÍVEL 9. O FIO PESADO (Fogo + Peso + giz): escrever ESCREVER no chão do Fio; o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede (o tempo), o giz risca a linha por cima do apagado (DESIGN.md §143)
+    ...(CAP2 ? [buildC2Ensaio] : []), // NÍVEL 9. O ENSAIO (Fogo + Peso + giz): a máquina dos cestos da s15 com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; o vazio faz dois boatos dizerem o mesmo; o par pesa mais que o crime e o dado vai no CRIME; a grade do salão e a folha p27 (DESIGN.md §157)
+    // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
+    // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
+    // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).
+  ];
+}
+
+// Ordem dos materiais do BoxGeometry: +x, -x, +y, -y, +z, -z (opostas somam 7).
+export const DIE_FACES = [3, 4, 1, 6, 2, 5];
+// Rotação que leva a normal de cada face para +z (de frente pra câmera).
+export const FACE_EULER: Record<number, [number, number, number]> = {
+  1: [Math.PI / 2, 0, 0],
+  2: [0, 0, 0],
+  3: [0, -Math.PI / 2, 0],
+  4: [0, Math.PI / 2, 0],
+  5: [0, Math.PI, 0],
+  6: [-Math.PI / 2, 0, 0],
+};

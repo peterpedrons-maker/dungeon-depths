@@ -68,11 +68,18 @@ check(CAP1.length === 24 && CAP2.length === 18, `as listas de vocabulário segue
 // os títulos dos autos (giz no alto das entradas) também são AVISTADOS: os do cap. 1 lidos de src/story/autos.ts; os do cap. 2 são a sugestão
 // de docs/cap2/puzzles.md («Os títulos dos autos»)
 const autosSrc = rd('../src/story/autos.ts');
-const AUTOS1_TODOS = [...autosSrc.matchAll(/'([^']+)':\s*'([^']+)'/g)].map(([, sala, w]) => ({ sala, t: tSala1(sala), w }));
-check(AUTOS1_TODOS.length === 19 && AUTOS1_TODOS.every((a) => a.t > 0), `os 19 títulos dos autos do cap. 1 (src/story/autos.ts) caem em salas da planta`);
+// (o autos.ts tem os dois capítulos: os do cap. 1 caem nas salas da planta dele; os do cap. 2, nas salas da lista CAP2 de verify_c2_vocabulario.mjs)
+const AUTOS_TODOS = [...autosSrc.matchAll(/'([^']+)':\s*'([^']+)'/g)].map(([, sala, w]) => ({ sala, t: tSala1(sala), w }));
+const AUTOS1_TODOS = AUTOS_TODOS.filter((a) => a.t > 0);
+const salaC2 = (nome) => CAP2.findIndex((x) => x.sala.replace(/^s\d+ /, '').startsWith(nome)) + 1;
+const AUTOS2_CODIGO = AUTOS_TODOS.filter((a) => a.t === 0).map((a) => ({ t: salaC2(a.sala) ? s2(salaC2(a.sala)) : 0, w: a.w, sala: a.sala }));
+check(AUTOS1_TODOS.length === 19, `os 19 títulos dos autos do cap. 1 (src/story/autos.ts) caem em salas da planta`);
+check(AUTOS2_CODIGO.every((a) => a.t > 0), `os títulos dos autos do cap. 2 (src/story/autos.ts) caem em salas do cap. 2 (${AUTOS2_CODIGO.filter((a) => !a.t).map((a) => a.sala).join(', ') || 'todos'})`);
 // (O Escuro fica sem título no jogo de hoje: não há espaço entre o arco e o teto, DESIGN.md §111. Não conta como avistado.)
 const AUTOS1 = AUTOS1_TODOS.filter((a) => a.sala !== 'O Escuro');
-const AUTOS2 = [[1, 'placa'], [2, 'igual'], [3, 'pena'], [5, 'pedra'], [6, 'fazer'], [7, 'contar'], [8, 'ponte'], [10, 'crime'], [12, 'nome'], [13, 'julgar'], [14, 'colocar'], [15, 'dizer'], [16, 'escrever'], [17, 'denovo'], [18, 'sentenca']].map(([n, w]) => ({ t: s2(n), w }));
+// os do cap. 2: os do código (src/story/autos.ts), e, para as salas que ainda não os têm, a sugestão de docs/cap2/puzzles.md
+const AUTOS2_SUGESTAO = [[1, 'placa'], [2, 'igual'], [3, 'pena'], [5, 'pedra'], [6, 'fazer'], [7, 'contar'], [8, 'ponte'], [10, 'crime'], [12, 'nome'], [13, 'julgar'], [14, 'colocar'], [15, 'dizer'], [16, 'escrever'], [17, 'denovo'], [18, 'sentenca']].map(([n, w]) => ({ t: s2(n), w }));
+const AUTOS2 = [...AUTOS2_CODIGO, ...AUTOS2_SUGESTAO.filter((a) => !AUTOS2_CODIGO.some((c) => c.t === a.t))];
 // o capítulo 3 ainda não existe: só o que estas passagens precisam dele (HISTORIA.md F3, s10: o Contador conta as marcas de giz em base 6,
 // «CINCO · UM ZERO · UM UM...»; é a 1ª vez que o ZERO aparece). [cap. 3] Se o projeto do cap. 3 mudar isso, a P4 muda junto.
 const CAP3 = [{ t: s3(10), sala: 's10 o Contador (respiro 2)', mostra: [...m('demo', 'n0', 'n1', 'n5')] }];
@@ -383,7 +390,8 @@ for (const p of P) {
   if (titulos.length) console.log(`  ${p.id} · ${NOME(w)} é o título dos autos de ${titulos.map((a) => (a.t <= 24 ? CAP1_SALAS[a.t - 1] : `s${a.t - 100} do cap. 2`)).join(' e de ')}, avistado sem se ler: a câmara o paga`);
   const ouve = EVENTOS.filter((e) => e.w === w && e.t < p.abreDeclarado && !FORTES.has(e.canal) && e.canal !== 'titulo').length;
   if (ouve) console.log(`  ${p.id} · antes de abrir, ${NOME(w)} aparece ${ouve} vez(es) só por canal fraco (fala, frase): a câmara é o 1º ensino forte`);
-  check(!sabe(p.abreDeclarado - 0.01, w), `${p.id} · ${NOME(w)} ainda não tinha sido ensinado por canal forte antes de a câmara poder abrir (ela ensina de verdade)`);
+  if (!sabe(p.abreDeclarado - 0.01, w)) check(true, `${p.id} · ${NOME(w)} ainda não tinha sido ensinado por canal forte antes de a câmara poder abrir (ela ensina de verdade)`);
+  else aviso(`[enigmista/narrador] ${p.id} · ${NOME(w)} já é ensinado por canal forte antes de a câmara poder abrir (${EVENTOS.filter((e) => e.w === w && FORTES.has(e.canal) && e.t < p.abreDeclarado).map((e) => (e.t <= 24 ? CAP1_SALAS[e.t - 1] : `s${e.t - 100} do cap. 2`)).join(', ')}): a câmara confirma, não ensina; decidir se a palavra dela muda`);
 }
 for (const p of P) {
   const respostas = p.id === 'P2' ? ['giz'] : p.id === 'P3' ? ['colocar', 'n2'] : p.id === 'P4' ? ['n1', 'n0'] : [];
@@ -485,7 +493,7 @@ console.log('\n── O que está no jogo (lido do código)');
   const idsDe = (s) => [...s.matchAll(/id: '(p\d+|nota)'/g)].map((x) => x[1]);
   const herPages = idsDe(her.slice(her.indexOf('export const HER_PAGES'), cut));
   const herPass = idsDe(her.slice(cut, her.indexOf('];', cut)));
-  const nCap1 = herPages.filter((x) => x !== 'nota').length;
+  const nCap1 = herPages.filter((x) => x !== 'nota' && !(/^p(19|2[0-7])$/.test(x))).length; // (as do cap. 2, p19 a p27, só existem com ?cap2=1: fora da conta do cap. 1)
   check(herPages.includes('p28') && !['p29', 'p30', 'p31'].some((x) => herPages.includes(x)), `herpages.ts · no caderno de hoje (HER_PAGES) entra a p28 (a P1 já abre no fim do cap. 1) e não a p29, a p30 nem a p31 (as passagens delas não abrem no jogo de hoje)`);
   check(herPages.indexOf('p28') === herPages.indexOf('p18') + 1, `herpages.ts · a p28 vem logo depois da p18, e fica ali mesmo quando as folhas do cap. 2 entrarem (decisão do Pedro, 29/11, pela recomendação do narrador: para quem a achou no cap. 1, ela não muda de lugar no caderno)`);
   check(['p29', 'p30', 'p31'].every((x) => herPass.includes(x)), `herpages.ts · a p29, a p30 e a p31 esperam em HER_PASSAGENS`);

@@ -83,7 +83,7 @@
   "pt": "quatro",
   "en": "four",
   "fam": "numero",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -105,7 +105,7 @@
   "pt": "cinco",
   "en": "five",
   "fam": "numero",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -128,7 +128,7 @@
   "pt": "todos",
   "en": "all",
   "fam": "numero",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -155,7 +155,7 @@
   "pt": "mais",
   "en": "more",
   "fam": "numero",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -178,7 +178,7 @@
   "pt": "menos",
   "en": "less",
   "fam": "numero",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -466,7 +466,7 @@
   "pt": "igual / pesar",
   "en": "equal / weigh",
   "fam": "verbo",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -669,7 +669,7 @@
   "pt": "dizer",
   "en": "say",
   "fam": "verbo",
-  "cap": 3,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -704,7 +704,7 @@
   "pt": "escrever",
   "en": "write",
   "fam": "verbo",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "",
@@ -1111,7 +1111,7 @@
   "pt": "ler",
   "en": "read",
   "fam": "verbo",
-  "cap": 3,
+  "cap": 1,
   "lote": 1,
   "c": [
    "escrever",
@@ -1163,7 +1163,7 @@
   "pt": "mentir",
   "en": "lie",
   "fam": "verbo",
-  "cap": 7,
+  "cap": 1,
   "lote": 1,
   "c": [
    "dizer",
@@ -1349,7 +1349,7 @@
   "pt": "dado",
   "en": "die",
   "fam": "coisa",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "full",
@@ -1372,7 +1372,7 @@
   "pt": "giz",
   "en": "chalk",
   "fam": "coisa",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "full",
@@ -1538,7 +1538,7 @@
   "pt": "mesa",
   "en": "table",
   "fam": "coisa",
-  "cap": 4,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "full",
@@ -1599,7 +1599,7 @@
   "pt": "chave",
   "en": "key",
   "fam": "coisa",
-  "cap": 4,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "full",
@@ -1871,7 +1871,7 @@
   "pt": "sino",
   "en": "bell",
   "fam": "coisa",
-  "cap": 3,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "full",
@@ -1948,7 +1948,7 @@
   "pt": "os Contáveis",
   "en": "the Countables",
   "fam": "ser",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "U",
@@ -1988,7 +1988,7 @@
   "pt": "o Escrivão",
   "en": "the Scribe",
   "fam": "ser",
-  "cap": 2,
+  "cap": 1,
   "lote": 1,
   "c": [
    "escrever",
@@ -2053,7 +2053,7 @@
   "pt": "verdade",
   "en": "truth",
   "fam": "conceito",
-  "cap": 3,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "N",
@@ -2188,7 +2188,7 @@
   "pt": "ordem",
   "en": "order",
   "fam": "conceito",
-  "cap": 5,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "N",
@@ -2244,7 +2244,7 @@
   "pt": "tempo",
   "en": "time",
   "fam": "conceito",
-  "cap": 3,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "N",
@@ -2335,7 +2335,7 @@
   "pt": "sentença",
   "en": "sentence",
   "fam": "conceito",
-  "cap": 7,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "N",
@@ -2761,7 +2761,7 @@
   "pt": "antes",
   "en": "before",
   "fam": "posicao",
-  "cap": 3,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "L",
@@ -2780,7 +2780,7 @@
   "pt": "depois",
   "en": "after",
   "fam": "posicao",
-  "cap": 3,
+  "cap": 1,
   "lote": 1,
   "g": {
    "F": "L",
@@ -2952,7 +2952,7 @@
   "pt": "eu",
   "en": "I",
   "fam": "ser",
-  "cap": 3,
+  "cap": 2,
   "lote": 2,
   "g": {
    "F": "U",
@@ -3201,7 +3201,7 @@
   "pt": "grande",
   "en": "big",
   "fam": "qualidade",
-  "cap": 4,
+  "cap": 1,
   "lote": 2,
   "g": {
    "F": "V",
@@ -3223,7 +3223,7 @@
   "pt": "pequeno",
   "en": "small",
   "fam": "qualidade",
-  "cap": 4,
+  "cap": 1,
   "lote": 2,
   "g": {
    "F": "V",
@@ -3596,7 +3596,7 @@
   "pt": "esperar",
   "en": "wait",
   "fam": "verbo",
-  "cap": 3,
+  "cap": 2,
   "lote": 2,
   "c": [
    "ficar",

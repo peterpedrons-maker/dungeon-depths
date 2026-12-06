@@ -1,0 +1,400 @@
+# A régua de dificuldade de «Sentença» (3ª versão: justo e muito difícil)
+
+> **Do `enigmista`, 06/12, a pedido do Pedro (2ª rodada do mesmo dia).** Substitui a régua do `DESIGN.md` §17 e a 1ª versão deste arquivo. O
+> resumo fica no `DESIGN.md` §158. **Nenhuma sala do jogo mudou**: a auditoria (seção 11) e a s18 nova (seção 12) esperam o Pedro aprovar a lista.
+> A prova da s18 nova: `node tools/verify_c2_balanca_grande.mjs` (rascunho, sem sala; OK).
+
+## 0. O que o Pedro pediu
+
+- **1ª conversa (05/12):** os puzzles estão fáceis e óbvios, sempre o mesmo tipo; «mesmo eu vendo a solução, me parece fácil»; o jogador tem de
+  pensar O QUE fazer com as mecânicas, como no The Witness.
+- **2ª conversa (06/12):** «No The Witness, se o jogador chega num puzzle e não sabe resolver, ele fica preso nele. Ele não consegue resolver por
+  sorte; a chance de resolver por sorte é ínfima.» «Não adianta ficar sempre começando muito fácil e dificultando: a cada capítulo o jogo fica mais
+  complexo e não dá tempo de aprofundar.» «Tem de ser muito difícil. Eu não quero um jogo fácil. Tem de ser justo e difícil.»
+- **Sobre as dicas:** «esse negócio de ficar piscando, mostrando quando o jogador faz um erro, é a pior parte. O único tipo de dica que o jogo tem
+  que dar é sobre os glifos. Se o jogo já ensinou (ou pelo menos tentou ensinar) uma palavra, um glifo, não tem que pegar leve depois.»
+- **Sobre o erro:** «se o jogador tenta fazer um puzzle e não consegue, reseta todo o progresso da sala: as coisas voltam pro lugar, o fogo volta,
+  tudo apaga. Pode até aparecer algum tipo de mensagem na tela.»
+
+## 1. As leis (sem elas a sala não vai para o jogo; não entram na nota)
+
+### L0 · Justo
+A informação existe e está ao alcance de quem procura; solução única provada num verificador; toda pista necessária; dedução, não sorte; nada que
+só se descubra por acaso (o escondido segue uma forma que o jogo já ensinou a ler: o escuro, o giz, a vista de cima); a língua ensinada antes;
+três idiomas; tempo com âncora que se vê; o que se precisa ver e alcançar se vê de onde se está (PC e celular).
+
+### L1 · A sorte é ínfima (números)
+Toda sala de puzzle declara e o verificador mede:
+- **p1**, a chance de acertar ao acaso numa tentativa (1 / o número de tentativas diferentes que a sala aceita julgar);
+- **T acaso**, o tempo médio chutando, com cada tentativa custando **a montagem inteira** (a L3 reseta a sala a cada erro);
+- **T ideal**, o tempo do **melhor testador possível que não lê**: ordena as tentativas pelas hipóteses que cada uma aceita e usa toda resposta
+  que a sala dá (com a L2, a única resposta é «não»);
+- **T pensar**, o tempo de um jogador bom, que fez tudo antes e não conhece a solução.
+
+| tipo de sala | p1 no máximo | T ideal no mínimo | T pensar |
+|---|---|---|---|
+| **introdução de uma face nova** (no máximo 2 por face) | 1 em 100 | 3 × T pensar | 5 a 10 min |
+| **toda outra sala de puzzle** (e todo segredo) | 1 em 1000 | 5 × T pensar | 10 a 25 min |
+| **fim de capítulo** | 1 em 1000 | 8 × T pensar, e mais de 3 h | 25 a 45 min |
+
+Com p1 ≤ 1/1000, a chance de acertar em até dez chutes fica abaixo de 1 %.
+**Salas de espaço** (um caminho de ações, como O Contrapeso): p1 é a chance de um plano ao acaso chegar à saída, e T acaso é o andarilho cego do
+verificador (`verify_c2_contrapeso`: ~550 ações). Elas cumprem a lei quando o andarilho custa 5 vezes o pensar.
+**Ferramentas para chegar aí** (o Pedro): espaços grandes (escolhas encadeadas, ordem, posição, várias etapas julgadas só no fim); várias condições
+ao mesmo tempo (duas vigas que têm de assentar juntas: com UMA soma só, o espaço grande não tem resposta única, a não ser no extremo «tudo para um
+lado», que se chuta; medido: seção 12.6); erro caro (a L3); julgamento sem retorno parcial (a L2); estados que não se desfazem dentro da tentativa.
+
+### L2 · Nenhuma dica de mecânica
+**A única ajuda que o jogo dá é sobre os glifos** (o caderno, o dicionário, o rabisco do dado, a palavra que acende quando o significado acontece,
+as perguntas do dado). Sobre as mecânicas, depois de ensinadas (ou de o jogo ter tentado ensinar), nada:
+- **o julgamento diz só «sim» ou «não»**: a balança não pende para mostrar o lado, MAIS e MENOS não acendem no erro, a Casa não conta os boatos, a
+  lei e a lisa não pulsam, a cópia não pisca o que se escreveu, nenhuma frase é citada, nenhuma legenda diz o porquê («A balança pendeu.» sai);
+- **nada pede o que falta**: o soquete não pisca, a lâmpada não acende por passo certo, os ganchos não estremecem para mostrar quais pedras
+  respondem, a cópia não acompanha ao vivo;
+- **nenhuma legenda explica a mecânica** («Leve demais · Só o dado pesado afunda a placa» sai).
+**O que fica** (não é dica de solução): a resposta física do mundo a uma ação que o jogador fez (o cesto cai onde cai, o fogo corre por onde corre,
+a placa afunda, a corrente corre), o estado da máquina sempre à vista (a catraca segurando, a lingueta da placa travada), as âncoras de tempo (a
+chama que encolhe; é lei) e as ajudas de EXECUÇÃO, que não dizem nada da solução (a mira que clareia a corda, o fantasma de onde o dado vai pousar,
+«Longe demais»). **[DECIDIR]** se o Pedro quiser, as ajudas de execução também saem; o enigmista recomenda que fiquem (sem elas, erro de mão vira
+erro de ideia, o que a L0 proíbe).
+O inventário de tudo o que sai, sala por sala: seção 7.
+
+### L3 · O erro reseta a sala (como no The Witness)
+O desenho inteiro: seção 6. Em uma linha: **o jogador pede o julgamento num gesto claro; se a Casa recusa, apaga a luz, e no escuro TUDO o que ele
+montou volta ao começo; uma mensagem diz que a Casa recusou e a sala voltou, nunca por quê.**
+
+## 2. As medidas
+
+Cinco notas de 0 a 3 (a soma é a nota) e o tempo T.
+- **I · A ideia.** Que hipótese das salas anteriores cai; que uso novo de uma mecânica é preciso enxergar. Teste: a 1ª hipótese de um jogador bom
+  resolve? Então I = 0. (0 nenhuma · 1 um detalhe que se vê na hora · 2 uma suposição que cai, ou um uso novo · 3 duas ideias, ou uma que muda o
+  que a mecânica é.)
+- **O · A não-obviedade.** Quatro testes; cada «sim» puxa para baixo: (a) copiadas as paredes num papel, sai a resposta? (b) toda peça é usada do
+  jeito que parece pedir? (c) a regra está escrita (quantos, o que vale, o que fazer)? (d) a pergunta é só «qual combinação?» (0 os quatro «sim» · 1
+  um «não» · 2 o objetivo se lê, o como não · 3 é preciso descobrir o que a sala É).
+- **M · A interação.** (0 uma mecânica, ou duas em fila · 1 um recurso para dois usos, a ordem resolve · 2 uma muda o efeito da outra · 3 um laço,
+  ou o estado de uma sala lido noutra.)
+- **Inf · A informação.** (0 uma parede · 1 espalhada na sala · 2 atrás de um estado ou de um ponto de vista: o escuro, o giz, de cima, depois de
+  uma peça cair · 3 entre salas, ou mudando com o estado.)
+- **F · A força bruta**, pela L1: 0 T ideal < T pensar · 1 T ideal ≥ T pensar · 2 T ideal ≥ 3 × T pensar · 3 T ideal ≥ 5 × T pensar e p1 ≤ 1/1000.
+- **T · O tempo de pensar.** Fora da nota. **T alto com nota baixa = «trabalhosa, não difícil»** (a conta é longa e não há nada para entender: o
+  «óbvio» do Pedro).
+
+## 3. As faixas
+
+| faixa | nota | mínimos | para quê |
+|---|---|---|---|
+| 2 | 7 a 9 | I ≥ 2, O ≥ 2, F ≥ 2 | as introduções de uma face (no máximo duas) |
+| 3 | 10 a 12 | I ≥ 2, O ≥ 2, M ≥ 2 ou Inf ≥ 2, F = 3 | **toda sala de puzzle** depois das introduções |
+| 4 | 13 a 15 | I ≥ 2, O ≥ 2, M + Inf ≥ 4, F = 3 | o fim do capítulo e os segredos de gema mais fundos |
+
+Abaixo da faixa 2 (nota 6 ou menos, ou sem os mínimos) a sala **não entra no jogo**. A faixa é a mais alta cuja nota e cujos mínimos a sala cumpre.
+Os números de 1 a 10 do §17 deixam de ser usados.
+
+## 4. A curva: não recomeça a cada capítulo
+
+- **Quando uma face chega:** uma ou duas salas de introdução, e nem essas triviais. Ensinar pela própria descoberta, como o The Witness ensina um
+  símbolo num painel curto e cobra no seguinte: a sala mostra a mecânica funcionando de um jeito, e a saída pede outro uso dela (faixa 2, p1 ≤
+  1/100).
+- **Depois, todas no alto** (faixa 3), e o fim do capítulo na faixa 4. A dificuldade não desce quando a ferramenta muda: o capítulo 3 já começa
+  cobrando Peso com giz e Peso com Eco.
+- **O capítulo 1 entra na mesma régua.** Ele está publicado; a seção 11.3 diz o que subir, por prioridade, e o Pedro decide. As introduções do Fogo
+  são o Poço e o Vestíbulo (também ensinam a ler); da Lousa em diante, faixa 3.
+- **Os respiros e os hubs** não têm puzzle obrigatório; o que houver neles (segredos, o elevador) segue as leis.
+- **Repetir um tipo** pode, mas a 2ª vez derruba a hipótese que a 1ª deixou.
+
+## 5. O que todo verificador mede (além do que já media)
+
+1. Solução única e pistas necessárias.
+2. **A ideia:** o hábito das salas anteriores, rodado como estratégia, não chega à resposta (contradição, nenhuma resposta, ou várias igualmente
+   garantidas: «a leitura não decide»).
+3. **A L1:** N, p1, c (o custo da montagem inteira), T acaso, T ideal, e **quem pensou pela metade** (o que sobra para chutar se ele esquece uma
+   ideia).
+4. **A L2:** nenhuma resposta da sala além de «sim/não» entra no T ideal (se uma sala precisar de outra resposta física, o verificador a conta).
+5. **A L3:** o que volta no reset (o verificador confere que a sala tem um estado inicial único e que o reset leva a ele).
+
+## 6. A lei do reset, desenhada para o jogo inteiro
+
+### 6.1 O que é «tentar»
+Um **gesto de julgamento** que o jogador conhece e faz de propósito, sempre o mesmo dentro de um capítulo:
+- **Peso:** o dado de Peso descansando no prato (ou na placa) de uma máquina travada (já é o «enviar» do capítulo, aprendido na s2);
+- **Fogo:** a última ignição que a porta conta (o último braseiro da ordem, a N-ésima corda), a moldura que fecha um número, pisar na última fileira
+  da Ponte de Frases;
+- **giz:** acender a frase com a casa escrita (a Lacuna).
+**Montar não é tentar.** Queimar cordas, virar gangorras, escrever, pôr e tirar o dado fora do prato julgado: nada disso reseta. Cair num poço
+também não é tentar: o jogador volta à entrada e a sala fica como estava (é um erro de pé, não de ideia), a não ser nas salas em que a queda é o
+próprio julgamento (a Ponte de Frases).
+
+### 6.2 O que volta e o que não volta
+| volta ao começo | não volta |
+|---|---|
+| cordas refeitas, cestos e pedras pendurados de novo, braseiros apagados e o óleo cheio, placas em cima, gangorras como começaram, pontes e lajes no lugar, frases apagadas, **o giz que o jogador ESCREVEU** (casas, linhas no chão), o dado na mão (com a face que tinha) | o caderno e as anotações dele, os glifos aprendidos, as folhas e gemas achadas, as salas já resolvidas, os segredos abertos, **o que o giz LEU** (a lisa esfregada continua legível) |
+**Por que a lisa lida fica:** o reset tira o progresso, não o conhecimento. Esfregar é ler, como olhar uma parede; no The Witness o ambiente não se
+apaga quando o painel falha. Obrigar a esfregar de novo seria só tarefa, não dificuldade. O que o giz escreveu é tentativa e volta.
+
+### 6.3 A mensagem
+Uma legenda curta, igual em todo o jogo, que diz só que a Casa recusou e a sala voltou ao começo, **nunca o porquê**. O texto é do `narrador`, nos
+três idiomas (sugestão de sentido: «A Casa recusou.» · «Tudo voltou ao lugar.»). Sai a legenda de hoje que explica («A balança pendeu.» etc.).
+
+### 6.4 Como encaixa no escuro (§49) e no motor
+- **O reset acontece no escuro.** O escuro da Casa já é a punição do jogo inteiro: a luz apaga (~2,5 s), e é no escuro que tudo volta. Nada se vê
+  voltando (a sala acende já no começo). O frio dos braseiros depois do erro (`lock.penalty`, 4 a 12 s) **sai**: era castigo de tempo, e o reset já
+  é o custo.
+- **Onde mora o estado hoje:** cada sala tem a sua reposição (`fail()` e a reposição no escuro de `pesoCestos.ts`, `pesoMovel.ts`,
+  `pesoRoberval.ts`, as das salas `c2*.ts`; `failLines` e o frio em `rooms/fire.ts`; a `FireGrid`). **A proposta [motor]:** um contrato só. Toda
+  sala entrega ao motor `estadoInicial()` e `reset()`; o julgamento chama `ctx.recusa()`, e o motor faz o escuro, chama o `reset()` da sala inteira
+  (não o de um puzzle), mostra a mensagem e devolve o dado. O `skip()` das salas resolvidas continua igual.
+- Os segredos dentro de uma sala têm estado próprio: o reset da sala não fecha um nicho já aberto nem desfaz uma constelação resolvida.
+
+### 6.5 Na conta da força bruta
+Cada tentativa errada custa **refazer a montagem inteira**: o c de cada sala é o tempo da montagem completa da resposta (andar, todas as cordas, o
+giz, o dado) mais o escuro. É esse c que entra em T acaso e T ideal.
+
+## 7. O inventário das ajudas de mecânica (para tirar)
+
+### 7.1 No motor (valem para várias salas)
+| arquivo | a ajuda | sai? |
+|---|---|---|
+| `rooms/fire.ts` | `lock.penalty`: os braseiros FRIOS de 4 a 12 s depois do erro | sai (vira o reset) |
+| `rooms/fire.ts` | `cite()` e `judgeFail`: a Casa cita as confirmadas que a escolha nega (a Ponte de Frases, §94) | sai |
+| `rooms/fire.ts` | `rule.hints`: a lâmpada da porta a cada passo certo (todas as salas já usam `hints: false`) | sai a opção |
+| `rooms/fire.ts`, `pesoFisica.ts`, `pesoRoda.ts`, `pesoGangorra.ts`, `pesoMovel.ts`, `pesoRoberval.ts`, `c7.ts`, `rooms/c2placa.ts` | a legenda «Leve demais · Só o dado pesado afunda a placa» | sai |
+| `pesoCestos.ts` | `pede`: os soquetes da porta que faltam piscam com o dado no prato; o travessão PENDE e MAIS/MENOS acendem antes do escuro; a legenda «A balança pendeu.» | sai tudo |
+| `firegrid.ts` | a cópia ao vivo (opção) | sai |
+| `rooms/fire.ts` (os glifos que reagem: BRASEIRO ao acender, CONFIRMADO ao abrir) | ensino de glifo | **fica** |
+| `rooms/fire.ts` (TEMPO pulsa com a chama morrendo) | âncora de tempo (L0) | **fica** |
+
+### 7.2 Capítulo 1, sala por sala
+| sala | arquivo | a ajuda de hoje | o que fazer |
+|---|---|---|---|
+| A Lousa (3) | `rooms/chapter1.ts` | o glifo BOATO pisca quando se escreve TRÊS | fica como a mensagem do reset (é o glifo dizendo «recusado», ensino da marca) |
+| A Ponte de Frases (14) | `rooms/chapter1c.ts`, `fire.ts` | a abertura e o erro citam as confirmadas que a mentira nega, por 6 s | sai a citação no erro (a abertura, que ensina a ponte, pode ficar sem citar) |
+| A Sombra (16) | `rooms/chapter1b.ts` | um desenho que não é número não é julgado: dá para testar braseiro por braseiro, olhando a moldura | é a mecânica (a luz projeta), mas abre o teste de graça: a sala sobe (11.3) |
+| salas de ordem (Casa Escreve, Lei Pequena, Claustro, Memória, Tribunal, Confirma) | `chapter1.ts`, `chapter1b.ts`, `tribunal.ts` | o frio de 6 a 12 s | vira o reset |
+| A Placa do altar (24) | `fire.ts` | «Leve demais» | sai |
+
+### 7.3 Capítulo 2, sala por sala
+| sala | arquivo | a ajuda de hoje | o que fazer |
+|---|---|---|---|
+| s1 A Placa | `rooms/c2placa.ts` | «Leve demais» | sai (a frase que acende palavra por palavra é ensino de glifo: fica) |
+| s2 Os Quatro Pratos | `rooms/c2pratos.ts` | a balança julgada pende e mostra o lado; só o IGUAL acende quando ficou no meio sem o resto | sai o lado e a leitura parcial (a 1ª metade, solta, é a própria mecânica sendo ensinada: fica) |
+| s5 A Lousa de Pedra | `rooms/c2lousapedra.ts` | a cópia ao vivo do chão; a cópia pisca o desenho no erro | saem as duas |
+| s6 As Gangorras | `rooms/c2gangorras.ts` | a cópia pisca o que o fogo escreveu | sai |
+| s7 A Balança Acesa | `rooms/c2balancaacesa.ts`, `pesoRoberval.ts` | pende com MAIS/MENOS; «A balança pendeu.»; a Casa conta os boatos verdadeiros e o UM da lei pulsa | sai tudo |
+| s9 O elevador | `rooms/c2elevador.ts` | no erro, a cartela IGUAL acende (diz que empatou) | sai do erro (o IGUAL foi ensinado na s3) |
+| s10 O Arquivo Alto | `rooms/c2arquivo.ts` | pende; conta os boatos; o DOIS da lei pulsa; a moldura da lisa pulsa | sai tudo |
+| s12 A Lacuna | `rooms/c2lacuna.ts` | pende; «A balança pendeu.»; os ganchos de todas as pedras que respondem ao nome estremecem | sai tudo (fica: a Casa não ergue nada e o giz desbota, que é a regra do boato) |
+| s13 A Lousa de Giz | `rooms/c2lousagiz.ts` | a cópia pisca no erro | sai |
+| s14 O Móbile | `rooms/c2movel.ts`, `pesoMovel.ts` | as vigas pendem mostrando qual e para que lado; «O móbile pendeu.»; os pequenos estremecem quando o funil não tem tantos | sai tudo |
+| s15 A Balança que Fala | `rooms/c2cestos.ts`, `pesoCestos.ts` | os soquetes piscam; pende; «A balança pendeu.» | sai tudo |
+| s16 O Fio Pesado | `rooms/c2fiopesado.ts` | a cópia pisca no erro | sai (o fogo que escorre é a física: fica) |
+| s17 O Ensaio | `rooms/c2ensaio.ts`, `pesoCestos.ts` | os soquetes piscam; pende; legenda | sai tudo |
+| ficam (execução, não solução) | `pesoCestos.ts` e salas (`fireNear`), `rooms/c2contrapeso.ts` («Longe demais»), o fantasma do posicionar | a mira, o alcance | ficam (L2, «o que fica»; **[DECIDIR]**) |
+
+## 8. Como nasce a ideia sem texto (o que os cinco jogos fazem, na nossa língua)
+
+- **The Witness:** a fileira ensina pelo que aceita e recusa; a torção mostra que a regra deduzida era mais estreita; a resposta está no ambiente;
+  duas regras juntas têm uma consequência que nenhuma tinha. E **a sorte é ínfima** porque o espaço de caminhos é enorme e o painel só diz sim ou não.
+- **Baba Is You:** as regras são objetos; o fixo se mexe; a saída é mudar o que a regra diz.
+- **The Talos Principle:** poucas ferramentas, cada sala pede um uso que a ferramenta não anunciava.
+- **Outer Wilds:** só o saber faz progredir; o sistema visto num lugar resolve outro.
+- **Toki Tori 2:** sem texto, poucos verbos com vários efeitos; voltar sabendo mais.
+
+**Seis jeitos de usar frase sem que ela vire a resposta:** (1) a frase que só faz sentido depois de um estado (embaixo do prato, no fundo do
+cesto); (2) a frase que contradiz o que se vê; (3) a regra aprendida pela recusa (só «não», a L2); (4) a frase como objeto (a frase de madeira
+queima e sai da conta da lei e do prato); (5) a frase que é boato do próprio mundo (a lisa do CRIME); (6) a porta diz o estado final, nunca a receita.
+
+**Os vícios do capítulo 2:** a porta que diz quantos; as colunas que separam confirmadas de boatos; a cópia ao vivo; o soquete que pisca; a
+balança que mede; a Casa que conta; toda peça usada como parece pedir; espaços de 12 a 192 tentativas; uma soma só por julgamento.
+
+## 9. O banco de ideias (Fogo, Peso e giz) e o Eco
+
+- **o que pende do prato já pesa** (s14): queimar o cesto do braço TIRA; o do teto, PÕE;
+- **o cesto em V**: a perna queimada decide o prato (balança para o outro lado);
+- **duas vigas que assentam juntas** (o Móbile): duas condições ao mesmo tempo, o que dá resposta única num espaço grande;
+- **o IGUAL que segura** (s3, s13): o dado põe um estado e sai, e fica livre;
+- **o fogo como relógio** (s16); **o peso que muda o alcance do fogo** (C7);
+- **o giz que lê o que o peso apagou** (o polido da C8); **a frase de madeira** (queimá-la tira a frase da lei e o peso do prato);
+- **a vista de cima** (o patamar, o Mirante, a grade da s17, a grade do Arquivo sobre a Balança do cap. 1).
+**O Eco** tira a restrição de um dado só (o eco continua fazendo o que o dado fazia): o espaço de cada sala cresce por um fator grande (qual ação
+vira eco × onde × quando), o que ajuda a L1, e pede restrições novas que se veem (o eco desbota, repete só a última ação, fica onde nasceu). Regra
+para o capítulo 3: o eco da ação óbvia não resolve; o da ação que ninguém pensaria em repetir, sim.
+
+## 10. A ficha de régua (toda ficha nova preenche)
+
+```
+- Tipo: introdução da face / sala / fim de capítulo / segredo
+- A ideia (I = _): a hipótese que cai: ...; o uso novo: ...
+- Obviedade (O = _): (a) papel: _; (b) toda peça como parece: _; (c) regra escrita: _; (d) «qual combinação?»: _
+- Interação (M = _) · Informação (Inf = _): onde está cada pista e de onde se vê
+- A sorte (L1): N = _, p1 = 1 em _, c = _ s (a montagem inteira); T acaso _; T ideal _; quem pensa pela metade: _
+- L2: as respostas que a sala dá (só sim/não); L3: o gesto de julgamento e o que volta
+- T pensar: _ min · Nota _ → faixa _
+```
+
+## 11. A auditoria (pela régua nova)
+
+### 11.1 Capítulo 2
+N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Todas as ajudas da seção 7 já contadas como tiradas.
+
+| sala | N · p1 | T acaso / T pensar | I O M Inf F | faixa | veredito |
+|---|---|---|---|---|---|
+| s1 A Placa | ~11 estados; 1 em 4 | 1 min / 2 min | 1 1 0 1 0 | — | **refazer** (introdução 1) |
+| s2 Os Quatro Pratos | 8 · 1 em 8 | 1 min / 2 min | 1 0 0 0 0 | — | **refazer** (introdução 2) |
+| s3 O Contrapeso | espaço: ~550 ações · plano ao acaso < 1 em 100 | 1,5 h / 8 min | 3 2 1 1 3 | 2 | **sobe** |
+| s4 · C7 | 40 960 estados | horas / 15 min | 2 2 2 2 3 | 3 | **fica** |
+| s5 A Lousa de Pedra | 54 · 1 em 54 | 9 min / 3 min | 1 1 1 0 1 | — | **refazer** |
+| s6 As Gangorras | 144 · 1 em 144 | 25 min / 8 min | 2 1 2 0 1 | — | **sobe** |
+| s7 A Balança Acesa | 40 · 1 em 40 | 7 min / 6 min | 1 0 1 0 0 | — | **refazer** |
+| s8 As Pontes Levadiças | 8 conjuntos de cordas · 1 em 8 | 6 min / 6 min | 2 1 2 2 0 | — | **refazer** |
+| s9 O elevador | 4 · 1 em 4 | 30 s / 1 min | 1 1 2 1 0 | — | **refazer** (passagem sem puzzle, ou puzzle pela lei) |
+| s10 O Arquivo Alto | 64 · 1 em 64 | 12 min / 6 min | 1 0 1 1 0 | — | **refazer** |
+| s11 · C8 | ~1 h ao acaso | 1 h / 15 min | 2 2 2 3 3 | 4 | **fica** |
+| s12 A Lacuna | 420 escritas · 1 em 420 | 1,5 h / 8 min | 2 1 2 0 2 | — | **sobe** |
+| s13 A Lousa de Giz | 150 · 1 em 150 | 40 min / 10 min | 2 2 2 1 2 | — | **sobe** |
+| s14 O Móbile | 192 · 1 em 192 | 35 min / 8 min | 2 1 2 0 2 | — | **sobe** |
+| s15 A Balança que Fala | 12 · 1 em 12 | 3 min / 8 min | 2 0 1 1 0 | — | **refazer** |
+| s16 O Fio Pesado | 1760 · 1 em 1760 | 3 h / 15 min | 3 2 3 1 3 | 4 | **fica** |
+| s17 O Ensaio | 12 · 1 em 12 | 3 min / 10 min | 1 0 1 0 0 | — | **refazer** |
+| s18 (antiga) | 20 · 1 em 20 | 4 min / 10 min | 1 0 1 1 0 | — | **refazer** (a nova: seção 12, faixa 4) |
+
+**Ficam:** C7, C8 e a s16 (só tirando as ajudas da seção 7). **Todo o resto sobe ou é refeito**: 15 das 18 salas não cumprem a L1 (o espaço é
+pequeno) e as de balança dependiam do lado que pende.
+
+### 11.2 As propostas, por prioridade (com o trabalho)
+O trabalho em sessões de agente (enigmista + motor; arte; texto). **O motor comum primeiro: as leis L2 e L3** (o contrato `reset()`, `ctx.recusa()`,
+a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capítulos.
+
+1. **s18, refazer** (seção 12). Motor (a viga da PENA com dois pratos sobre a balança grande, o cesto em V, o braço, o julgamento no escuro): 3
+   sessões; arte do salão: 2; texto: meia.
+2. **s17, refazer: o ensaio das amarrações.** A sala ensina o que a s18 cobra, sem ser fácil: quatro cestos (dois em V, um em cada braço) e a viga
+   da PENA com dois pratos, só confirmadas, o CRIME à vista; a porta só com o estado final. Ideia (I = 2): queimar o cesto do braço TIRA; o V cai do
+   outro lado; as duas vigas assentam juntas. N = 9 × 4 × 3 = 108 já não basta: entram as duas pedras à vista nos braços da viga (N = 432) e o
+   julgamento duplo (o CRIME e uma segunda viga): **a provar, alvo N ≥ 1000**. 2 sessões; arte: 1.
+3. **s15, refazer: a balança que fala, com a viga dupla.** Fica a ideia (o cesto vazio, a ignição que não pesa); entra uma 2ª condição (a viga da PENA
+   com dois pratos, ou dois CRIMES) para que a resposta única exista num espaço grande; uma confirmada no fundo de um cesto (só se lê depois que ele
+   cai, e o reset o pendura de novo: ler custa uma tentativa). Alvo N ≥ 1000. 1,5 sessão; arte: 1.
+4. **s10, refazer: as frases que pesam.** As frases de boato são tábuas de madeira em pé nos pratos; queimar uma tira a frase da conta da lei E o
+   peso dela do prato; a lisa do CRIME (o giz lê); duas vigas. N = subconjuntos de 6 a 8 tábuas × o prato do dado (~500 a 1500). **A provar.** 2 a 3
+   sessões; arte: 1.
+5. **s7, refazer: a regra dos braseiros pendurados, sem contagem e com dois pratos por lado** (os braseiros caem em quatro pratos de duas vigas
+   que assentam juntas; a porta não diz quantos). Alvo N ≥ 1000. 1,5 sessão.
+6. **s8, refazer: as pontes com as cordas encadeadas.** Hoje 8 conjuntos de cordas; com pedras que pendem de pedras (queimar a de cima derruba as
+   duas, a de baixo só a de baixo: a lição da Balança do cap. 1) e cinco cordas por ponte, os conjuntos passam de 1000, e a volta à entrada continua.
+   2 sessões; arte: 1.
+7. **s1 e s2, refazer como as duas introduções do Peso** (alvo p1 ≤ 1/100, a provar). s1: o corredor mostra a placa; a sala tem três grades e quatro
+   placas, as correntes cruzadas e os postigos, e a última grade só se abre de um lugar que só se alcança pelo caminho certo (plano ao acaso abaixo
+   de 1 em 100). s2: a 1ª metade, solta, ensina a balança (é a própria mecânica, sem julgar); com um dado só, uma colocação nunca chega a 1 em 100 (são
+   no máximo doze pratos), então a 2ª metade vira **uma sala de espaço com balanças**: os pratos grandes são o chão de passagem (a balança no meio é
+   a ponte nivelada), o dado nivela uma, o jogador passa, e é preciso escolher a ordem de pôr e recolher para chegar à porta (plano ao acaso abaixo
+   de 1 em 100, como se mede na s3). 1 sessão cada.
+8. **s5, refazer**: três lousas viram uma, maior (4 × 4), sem «ACENDER N», sem cópia; as barras encadeadas. 1 sessão.
+9. **s6, s13 e s14, subir o espaço** (cada uma 1 sessão): s6 com duas gangorras a mais e duas ignições sem número na porta (de 144 para ~2300); s13
+   sem «ACENDER DOIS» e com uma 2ª roda (de 150 para ~1200); s14 com o número do funil livre (0 a 5) e um 2º funil no Q (de 192 para ~2300).
+10. **s12, subir**: dois nomes repetidos (só se ergue depois de mudar o mundo para o nome ter um sentido só) e uma 2ª casa no PEGAR (de 420 para
+    ~3000 escritas). 1 sessão.
+11. **s3, subir**: a placa da porta do lado de baixo, alcançável só de dentro do elevador DESCENDO (o dado tem de ir junto e voltar a pesar): o
+    andarilho passa de 5 × o pensar. 1 sessão.
+12. **s9**: a gaiola sobe pela manivela (passagem sem puzzle obrigatório); o puzzle da gaiola vira segredo, pela lei. Meia sessão.
+
+### 11.3 Capítulo 1 (publicado): o que subir, por prioridade
+| prioridade | sala | hoje | o que subir |
+|---|---|---|---|
+| 1 | **todas** | o frio depois do erro; a citação da Ponte de Frases; «Leve demais» | as leis L2 e L3 (o motor comum): sai o frio e a citação, entra o reset com a mensagem |
+| 2 | O Tribunal (24) | 120 ordens (1 em 120); trabalhoso, não difícil | seis braseiros (720 ordens) e um apelido que só se resolve noutro lugar (a vista do altar, ou a Memória): alvo 1 em 1000 e uma ideia |
+| 2 | A Memória da Casa (23) | 24 ordens | cinco braseiros (120) e a confirmada escondida numa sala anterior (a Antecâmara mostra outra coisa no escuro): alvo 1 em 1000 com a escolha do que acender |
+| 3 | A Lei Pequena (18) | 24 ordens | cinco braseiros e a lei sobre quatro boatos |
+| 3 | A Sombra (16) | 31 conjuntos, testáveis de graça | o desenho de um não-número também julga (reset), e dois furos móveis na tela (a posição): alvo 1 em 1000 |
+| 3 | O Fogo que Corre (20) | ~72 (par × hora) | três ignições e uma canaleta escolhida pelo jogador |
+| 3 | O Escuro (17) | ~340 números | quatro lousas (~2400) |
+| 4 | O Claustro do Vento (21) | ordem 120 × o estandarte × o vento (~1 em 600) | perto; um sexto braseiro passa |
+| 4 | A Lousa, o Fio, a Casa Escreve, a Chama Curta, a Confirma, o Pano, a Balança, a Ponte de Madeira | de 24 a 126 | um a um, quando o Pedro quiser: cada uma pede espaço maior (uma lousa maior, mais braseiros, ordem em vez de conjunto) |
+| fica | A Ponte de Frases (14) | 1296 (1 em 1296) | fica, sem a citação (vira faixa 3) |
+| fica | O Poço e o Vestíbulo | introdução do Fogo e da leitura | ficam (são as duas introduções) |
+
+## 12. A s18 nova: A Balança Grande (faixa 4)
+
+> **PROPOSTA, aguarda o Pedro.** `node tools/verify_c2_balanca_grande.mjs`: OK. Mantém o altar do Eco depois, a linha 2 «PENA IGUAL CRIME BOATO» no
+> altar, a frase lisa que só o giz lê (no cesto do CRIME), a vista pela grade da s17 e do Mirante, e a planta (o salão, a entrada a -12 na parede
+> oeste, a descida de 4 m, a escada de serviço).
+
+### 12.1 A sala
+Entra-se num patamar 4 m acima do chão e desce-se. **A Balança Grande**: num braço, o prato do **CRIME** (C); no outro, pendurada, a **viga da
+PENA** com dois pratos, **A** e **B** (o Móbile da s14, em grande). A Casa só aceita quando **tudo assenta**: A igual a B, e A com B igual ao CRIME.
+O dado de Peso descansando num dos três pratos é o pedido de julgamento.
+- **O CRIME:** um cesto grande, fechado, no prato C, com a **lisa**.
+- **Cinco cestos fechados** com o nome talhado, presos de dois jeitos, à vista (de baixo com atenção, claros do patamar e da grade da s17):
+  - **em V** (duas cordas, cada uma para um gancho em cima de um prato; queimada uma perna, o cesto balança e assenta no prato da outra; as duas,
+    cai no chão): **UM** entre A e B, **DOIS** entre A e C, **TRÊS** e **QUATRO** entre B e C;
+  - **CINCO no braço do prato C** (já pesa no CRIME; queimado, cai fora).
+- **Duas pedras à vista** nos braços da viga da PENA: um GRANDE no braço de A, um PEQUENO no de B (já pesam; queimadas, caem fora).
+- **A porta:** «PENA IGUAL CRIME CONFIRMADO» e «IGUAL TODOS CONFIRMADO» (a do Móbile): o estado final, nada de quantos.
+
+### 12.2 O que se lê (espalhado)
+- **A lisa**, esfregada: «CRIME IGUAL QUATRO GRANDE **BOATO**».
+- **Os boatos, gastos, nos próprios cestos:** no DOIS, um embaixo do outro, «DOIS IGUAL CINCO PEQUENO BOATO» e «DOIS IGUAL QUATRO E PEQUENO BOATO»;
+  no QUATRO, «QUATRO IGUAL TRÊS PEQUENO BOATO».
+- **As confirmadas, com moldura, uma em cada coluna da armação:** «DOIS E QUATRO IGUAL CRIME» · «UM E CINCO IGUAL DOIS» · «TRÊS E CINCO IGUAL
+  QUATRO» · «UM IGUAL CINCO E PEQUENO» (todas CONFIRMADO).
+- **A lei, em cima do altar** (a do Tribunal, no mesmo lugar: o ritual de novo): «DOIS BOATO IGUAL VERDADE CONFIRMADO».
+- Palavras já lidas: CRIME, PENA, IGUAL, E, UM a CINCO, GRANDE, PEQUENO, BOATO, CONFIRMADO, VERDADE, TODOS.
+
+### 12.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. **Esfregar o giz na lisa do CRIME:** «CRIME IGUAL QUATRO GRANDE BOATO» (o peso do crime é um boato; a lei conta quatro boatos).
+2. **Deduzir os pesos:** UM 3, DOIS 5, TRÊS 2, QUATRO 4, CINCO 2, o CRIME 9 (a lisa mentia).
+3. **Montar:** queimar a perna de B do **UM** (vai para A); a perna de A do **DOIS** (vai para C); a perna de C do **TRÊS** e a do **QUATRO** (vão
+   para B); a corda do **CINCO** (sai do CRIME). As duas pedras ficam.
+4. **O dado de Peso no prato A:** A = 2 + 3 + 2 (o dado, o UM, o GRANDE do braço) = 7; B = 2 + 4 + 1 (TRÊS, QUATRO, o PEQUENO) = 7; C = 9 + 5 = 14.
+   Tudo assenta e a pedra do altar racha (o ritual do Tribunal: empurrar, o dado no nicho, a cena do Eco, a linha 2 a giz).
+
+### 12.4 Como se deduz
+1. **A lisa é boato**, e entra na lei com os outros três.
+2. **O triângulo:** com «DOIS E QUATRO IGUAL CRIME», a lisa (8), «DOIS IGUAL CINCO PEQUENO» (5) e «QUATRO IGUAL TRÊS PEQUENO» (3) se amarram (5 + 3
+   = 8): quaisquer dois tornam o terceiro verdadeiro. Como são exatamente dois verdadeiros, o par não cabe no triângulo: **«DOIS IGUAL QUATRO E
+   PEQUENO» é verdade**, e um só do triângulo.
+3. **A 1ª paridade:** se fosse a lisa, DOIS + QUATRO = 8 com DOIS = QUATRO + 1: 2 × QUATRO + 1 = 8, impossível.
+4. **A 2ª paridade:** se fosse «QUATRO IGUAL TRÊS PEQUENO», DOIS = 4; «UM E CINCO IGUAL DOIS» e «UM IGUAL CINCO E PEQUENO» dão 2 × CINCO + 1 = 4,
+   impossível.
+5. **Então DOIS = 5**: QUATRO 4, CRIME 9, CINCO 2, UM 3, TRÊS 2 («TRÊS E CINCO IGUAL QUATRO»).
+6. **A montagem:** antes do fogo, C pesa 11 (o 9 e o CINCO), A 2 e B 1 (as pedras). Precisa-se A = B e A + B = C, com o dado (2) num dos três. Das
+   1944 tentativas, uma só assenta.
+
+### 12.5 Pela régua
+- **Tipo:** fim de capítulo. **I = 3:** a frase do CRIME é boato; queimar não é pôr no prato de baixo (o braço tira, o V vai para o outro lado);
+  duas condições ao mesmo tempo (a viga da PENA); a porta não diz quantos. **O = 3:** nem o papel nem a soma bastam; as peças não se usam como
+  parecem (o DOIS, sobre o CRIME, vai PARA o crime; o CINCO, no crime, sai). **M = 2**, **Inf = 2.** **F = 3.** **Nota 13 → faixa 4.**
+- **L1 (medida):** N = 1944, **p1 = 1 em 1944** (dez chutes: 0,5 %). c ≈ 50 s (a montagem inteira, refeita a cada reset). **T acaso ~13,5 h; T
+  ideal ~4,8 h** (o testador sobre-humano, que ordena as 1944 pelas hipóteses de peso, precisa de ~349 tentativas); **T pensar ~35 min**: o ideal
+  custa 8 vezes o pensar, o acaso 23.
+- **Quem pensa pela metade:** quem esquece a viga da PENA (só fecha A + B = CRIME) tem 83 tentativas para chutar (~35 min); quem não esfrega a lisa
+  e faz todo o resto, 12 (~6 min): **o elo mais fraco** (registrado; é um chute de quem já fez quase toda a dedução, o que o §91 aceita).
+- **L2:** o julgamento é **no escuro**: a luz apaga quando o dado descansa; certo, ela volta com tudo assentado e o altar racha; errado, ela volta
+  com a sala no começo e a mensagem do reset. Nada pende, nada acende, nada conta.
+- **L3:** o gesto é o dado no prato (A, B ou C); voltam as cordas, os cestos, as pedras e o dado; a lisa esfregada continua lida.
+
+### 12.6 Por que a viga dupla (a medida que decidiu)
+Com UMA soma só (só PENA contra CRIME), um espaço grande quase nunca tem resposta única, e quando tem é no extremo («tudo para o lado da PENA»), que
+qualquer um chuta primeiro (medido: cinco cestos em V com duas pedras, 1944 tentativas: só 0,03 % a 1,4 % dos pesos dão resposta única, todas no
+extremo). Com duas condições (A = B e A + B = C), 8 % a 10 % dos pesos dão resposta única, e as respostas ficam espalhadas pelo meio do espaço. É a
+lição do Móbile (s14) cobrada no fim, junto com a dos cestos (s15, s17) e a do giz que lê (s10).
+
+### 12.7 As armadilhas (todas no verificador)
+A lisa como confirmada: 11 tentativas igualmente garantidas (a leitura não decide); sem esfregar: nenhuma garantida; «boato é mentira/verdade»:
+nenhuma; o número como peso: 9 assentariam, nenhuma é a resposta; o número como nome: nenhuma garantida; ignorar os braços: a conta manda outra
+coisa; ignorar a viga: 83 sem como escolher; as duas cordas das s15 e s17: nenhuma com duas assenta (a resposta pede cinco); o V ao contrário: a
+1ª queima mostra para onde ele balança (antes de qualquer julgamento: é a física, não dica).
+
+### 12.8 Para os outros
+- **[motor]** a viga da PENA pendurada no braço da balança grande (a de `pesoMovel.ts`, grande); o cesto em V; o braço que solta; o julgamento no
+  escuro e o reset (seção 6); os pesos dos cestos de 2 a 5 (dentro, pedras).
+- **[cenógrafo]** a amarração legível de cima e, com atenção, de baixo; as forcas dos braços do mesmo ferro dos pratos; os ganchos dos V à vista; os
+  boatos gastos nos cestos (o DOIS com dois); as quatro colunas; a lei em cima do altar; tirar o pano da grade da s17 (§157.5).
+- **[narrador]** as frases (a forma final, o «CRIME ... BOATO» da lisa: minha leitura é que prepara o altar sem adiantá-lo); a mensagem do reset
+  (seção 6.3), nos três idiomas; nada de pensamento no puzzle.
+
+## 13. O que o Pedro decide
+1. As três leis (L1 com os números, L2, L3) e a curva.
+2. O motor comum (L2 e L3) primeiro, nos dois capítulos.
+3. A lista do capítulo 2 (11.2) e a do capítulo 1 (11.3).
+4. A s18 nova (seção 12).
+5. Se as ajudas de execução (a mira, o fantasma, «Longe demais») ficam (o enigmista recomenda que fiquem).

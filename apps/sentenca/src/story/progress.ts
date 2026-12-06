@@ -8,7 +8,7 @@ const KEY = slotKey('progress'); // (no espaço de jogo ativo: story/save.ts)
 
 // Em ordem: cada marco alcançado sobe um "estágio" da Casa.
 export const STAGE_FLAGS = ['fogo', 'dois', 'tres', 'escrivao', 'selo', 'brasas'] as const;
-export type Flag = (typeof STAGE_FLAGS)[number] | 'intro' | 'eco' | 'dado' | 'giz' | 'caiu' | 'caderno' | 'cap1' | 'gema' | 'peso' | 'passagem1' | 'p1' | 'p2' | 'p3' | 'p4'; // gema: já viu a cena inteira da gema (as outras são curtas) // cap1: terminou o capítulo 1 (a tela inicial passa a mostrar o último lugar salvo) // peso: o dado voltou do altar do Tribunal com a face do Peso (DESIGN.md §77) // passagem1: já viu a passagem do capítulo 1 para o 2 (DESIGN.md §122) // p1..p4: as passagens que esperam, abertas (DESIGN.md §161, scene/passagem.ts)
+export type Flag = (typeof STAGE_FLAGS)[number] | 'intro' | 'eco' | 'dado' | 'giz' | 'caiu' | 'caderno' | 'cap1' | 'gema' | 'peso' | 'passagem1' | 'corredor1' | 'p1' | 'p2' | 'p3' | 'p4'; // corredor1: já passou pelo corredor de carga e sentiu a Casa se mexer em cima (DESIGN.md §126.1) // passagem1: já viu a passagem do capítulo 1 para o 2 (DESIGN.md §122) // gema: já viu a cena inteira da gema (as outras são curtas) // cap1: terminou o capítulo 1 (a tela inicial passa a mostrar o último lugar salvo) // peso: o dado voltou do altar do Tribunal com a face do Peso (DESIGN.md §77) // p1..p4: as passagens que esperam, abertas (DESIGN.md §161, scene/passagem.ts)
 export const MAX_STAGE = STAGE_FLAGS.length;
 
 interface State {
