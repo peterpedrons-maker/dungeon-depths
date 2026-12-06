@@ -3,6 +3,8 @@
 > **Do `enigmista`, 06/12, a pedido do Pedro (2ª rodada do mesmo dia).** Substitui a régua do `DESIGN.md` §17 e a 1ª versão deste arquivo. O
 > resumo fica no `DESIGN.md` §158. **Nenhuma sala do jogo mudou**: a auditoria (seção 11) e a s18 nova (seção 12) esperam o Pedro aprovar a lista.
 > A prova da s18 nova: `node tools/verify_c2_balanca_grande.mjs` (rascunho, sem sala; OK).
+> **06/12: o Pedro aprovou tudo como recomendado** (as leis, os números, a s18 nova, as listas, e as ajudas de execução FICAM). **O motor das leis L2 e
+> L3 está feito** (`DESIGN.md` §159): a recusa da Casa e o inventário da seção 7 tirado, no cap. 2 sempre e no cap. 1 com `?duro=1`.
 
 ## 0. O que o Pedro pediu
 

@@ -15,7 +15,7 @@ import { makeBrazier } from '../brazier';
 import { skyHole } from '../skyhole';
 import { makeGemNiche, makeLivePanel, makeWallBoard, type WallBoard } from '../firegrid';
 import { mkBox, roomShell, shotGate } from './shell';
-import { planDoors } from '../plan';
+import { DURO, planDoors } from '../plan';
 import type { Ctx, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -330,6 +330,22 @@ export function buildLousa(ctx: Ctx): Room {
     live.draw([]);
   };
 
+  // (L3) a recusa: as lousas 1 e 2 e a porta-lousa apagam, a grade desce, a porta adormece; o segredo (a lousa do CINCO e o nicho) fica
+  const recomecar = () => {
+    for (const b of [L1.b, L2.b, DB]) b.grid.clear();
+    L1.solved = L2.solved = false;
+    L1.idle = L2.idle = 0;
+    DB.setDim(0);
+    grateUp = false;
+    grateK = 0;
+    grate.position.y = 0;
+    grateBox.min.y = 0;
+    doorIdle = 0;
+    rejectT = 0;
+    for (const p of [...sign.panels, ...L1.ins.panels, ...L2.ins.panels]) p.fire = 0;
+    live.draw([]);
+  };
+
   S.decorate();
   if (import.meta.env.DEV) {
     ((globalThis as Record<string, unknown>).__lousa = () => ({ l1: L1.solved, l2: L2.solved, s1: secret.solved, door: DB.grid.points(), solved, grate: +grateK.toFixed(2), cells: (k: number) => [L1.b, L2.b, DB, SB][k] && [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => [L1.b, L2.b, DB, SB][k].cellPos(i).toArray().map((v) => +v.toFixed(2))) }));
@@ -435,7 +451,11 @@ export function buildLousa(ctx: Ctx): Room {
           S.door.lampMats[0].color.setHex(0xff7a2e);
         } else if (pts.length) {
           doorIdle += ctx.paused() ? 0 : dt;
-          if (doorIdle > 6) {
+          if (doorIdle > 6 && DURO) {
+            // (L2/L3, DESIGN.md §159) a Casa lê e recusa: o escuro, e nele a sala inteira volta ao começo (a grade desce: ele volta à entrada)
+            doorIdle = -1e9;
+            ctx.recusa({ entrada: true });
+          } else if (doorIdle > 6) {
             // a Casa lê e não aceita: a frase é falsa
             DB.grid.clear();
             ctx.sfx('error');
@@ -472,6 +492,8 @@ export function buildLousa(ctx: Ctx): Room {
     },
     isSolved: () => solved,
     reset,
+    recomecar,
+    estado: () => ({ l1: L1.solved, l2: L2.solved, grade: grateUp, porta: DB.grid.points().length, solved }),
     bonus: () => bonus,
     dispose() {},
   };

@@ -14,8 +14,8 @@
 //   «ACENDER BRASEIRO UM BOATO» · «UM E GRANDE BOATO» · «TRÊS E QUATRO BOATO» · «TRÊS E GRANDE BOATO»
 // («a E b» = os dois acesos, o relevo da s4; «ACENDER BRASEIRO UM» = o braseiro UM aceso: o número DEPOIS da coisa é nome, e a porta, na mesma
 // sala, diz «ACENDER TRÊS BRASEIRO» com o número ANTES, a quantidade: um par mínimo.)
-// O erro mostra o porquê: se a balança não fica no meio, o ferrolho corre e ela PENDE (MAIS e MENOS nos pratos); se fica no meio mas a lei não
-// vale, os boatos que eram verdade para aquele conjunto acendem um por um e o UM da lei pulsa. Depois o escuro (§49); no escuro a Casa repõe.
+// O erro (a lei L2/L3, DESIGN.md §159): só «não». O ferrolho não corre, nada pende, a Casa não conta os boatos e a lei não pulsa; ela recusa e,
+// no escuro, a sala inteira volta ao começo. (O que vinha antes, o lado e a conta, está aqui embaixo só como registro do que saiu.)
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../src/scene/rooms/c2balancaacesa.ts', import.meta.url), 'utf8');
@@ -299,7 +299,7 @@ console.log('\nO custo (o caminho de quem não pensa)');
 const segIgn = 1.2 + 0.3 + SALA.tempo.corda + SALA.tempo.queda; // mirar e arremessar, a cena do dado (0,3 s depois da 1ª), a corda, a queda
 const seg = 3 * segIgn + 1.5 + SALA.tempo.leitura + SALA.tempo.pesa + 2 * SALA.tempo.conta + 2.4 + 2.5; // + o dado, a leitura, o ferrolho e a balança, a conta, o erro, o escuro (a 1ª vez de cada braseiro, a cena do dado dura 1,5 s)
 const mostra = (t) => (pesa(t.m, t.lado) !== 'no meio' ? `pende: ${pesa(t.m, t.lado)}` : `no meio; acendem ${BOATOS.filter((c) => holds(c, t.m)).map(txt).join(', ') || 'nenhum boato'}`);
-console.log('  o erro, para os seis que ficam no meio:');
+console.log('  (antes da L2) o erro mostrava, para os seis que ficam no meio:');
 soBal.filter((t) => !ehSol(t)).forEach((t) => console.log(`    ${show(t)} → ${mostra(t)}`));
 // a ordem de quem testa sem ler: UM, DOIS, TRÊS à esquerda, cada um com o QUATRO e depois com o CINCO
 const ordem = [...soBal].sort((a, b) => {
@@ -309,7 +309,7 @@ const ordem = [...soBal].sort((a, b) => {
 const pos1 = ordem.findIndex(ehSol) + 1;
 console.log(`  chutar ao acaso: ${TENT.length} combinações, ~${((TENT.length + 1) / 2).toFixed(1)} tentativas de ~${Math.round(seg)} s (~${Math.round((((TENT.length + 1) / 2) * seg) / 60)} min)`);
 console.log(`  quem entende a balança e testa os seis que ficam no meio: ${((soBal.length + 1) / 2).toFixed(1)} na média, ${soBal.length} no pior caso (~${Math.round((soBal.length * seg) / 60)} min); na ordem de quem testa sem ler (UM, DOIS, TRÊS com o QUATRO, depois com o CINCO), a resposta é a ${pos1}ª`);
-console.log(`  quem lê as frases e ignora a balança: ${semBal.length} conjuntos, e ainda o lado do dado; cada erro mostra o lado que pende`);
+console.log(`  quem lê as frases e ignora a balança: ${semBal.length} conjuntos × o lado do dado (${semBal.length * 2} tentativas); com a L2 o erro não mostra o lado: chutar entre eles`);
 console.log('  quem lê tudo: 1 (a balança dá o GRANDE e a esquerda; o par do UM cai pela lei; o TRÊS e o CINCO fecham)');
 console.log(fail ? '\nFALHOU' : '\nOK: A Balança Acesa tem uma resposta só; o Fogo escolhe o que cai, o Peso fecha a conta, nenhuma frase sobra, o E e o UM não deixam brecha e tudo cabe na sala.');
 process.exit(fail ? 1 : 0);

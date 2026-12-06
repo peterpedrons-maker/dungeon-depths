@@ -16,13 +16,23 @@ import { configStore } from '../../story/config';
 import type { Ctx, DieState, Room } from '../types';
 import { makeGemScene } from '../gemscene';
 import type { SceneOptions } from './api';
+import { RECUSA_COR, RECUSA_SUB, RECUSA_TITULO } from '../../story/recusa';
+
+// (L3, DESIGN.md §159) o ESTADO DO COMEÇO de cada sala que declara `estado()` (gravado por world.ts logo depois de montá-la) e a conta das
+// recusas (testes: `__mdd.recusas()`); `difere` = a última recusa NÃO levou a sala ao estado do começo (o recomeçar esqueceu alguma coisa)
+export const ESTADO0: (string | undefined)[] = [];
+export const RECUSAS = { n: 0, sala: -1, difere: false, antes: '', depois: '' };
+const estadoDe = (r: Room) => (r.estado ? JSON.stringify(r.estado()) : undefined);
+export const marcaEstado0 = (i: number, r: Room) => {
+  ESTADO0[i] = estadoDe(r);
+};
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface RoomCtxCtx {
   readonly busy: () => boolean;
   readonly camera: THREE.PerspectiveCamera;
   camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
-  readonly caption: (title: Text, sub: Text, color: string, kind?: "room") => void | undefined;
+  readonly caption: (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => void | undefined;
   readonly chalk: Chalk;
   readonly chatFn: (key: string) => void;
   readonly clamp: (v: number, a: number, b: number) => number;
@@ -59,6 +69,7 @@ export interface RoomCtxCtx {
   readonly puffs: ReturnType<typeof makePuffs>;
   readonly R: number;
   readonly recall: () => void;
+  readonly resetDie: () => void;
   readonly rooms: Room[];
   roomSkip: { room: number; f: () => void } | null;
   saveIn: number;
@@ -87,6 +98,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
   const solvedWas: (boolean | undefined)[] = [];
   const solvedRang = new Set<number>();
   const solveWatch: number[] = []; // até quando (ms) a sala está sendo vigiada
+  const recusando = new Set<number>(); // (L3) as salas com uma recusa esperando o escuro
 
   const makeCtx = (idx: number): Ctx => {
     const pl = cx.places[idx]; // (criado antes de a sala ser montada; buildWorld o põe no lugar depois)
@@ -95,7 +107,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
     const gn = new THREE.Vector3();
     const aimO = new THREE.Vector3();
     const aimD = new THREE.Vector3();
-    return {
+    const ctx: Ctx = {
       caption: (a, b, c) => cx.caption(a, b, c),
       sfx: (n, key) => {
         if (n === 'spread') {
@@ -243,6 +255,44 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         if (import.meta.env.DEV && cx.curRoom !== idx) console.warn(`[escuro] ${cx.rooms[idx]?.name} pediu o escuro com o jogador em ${cx.rooms[cx.curRoom]?.name}`); // i18n-ok
         cx.darkQ = { secs, onDark };
       },
+      // (L3, DESIGN.md §159) A CASA RECUSOU: o escuro, e no escuro a sala inteira volta ao começo, o dado volta para a mão e a mensagem aparece
+      recusa: (o = {}) => {
+        if (recusando.has(idx)) return;
+        const r = cx.rooms[idx];
+        const volta = () => {
+          recusando.delete(idx);
+          o.onDark?.();
+          const antes = import.meta.env.DEV ? ESTADO0[idx] : undefined;
+          if (r.recomecar) r.recomecar();
+          else r.reset();
+          RECUSAS.n++;
+          RECUSAS.sala = idx;
+          if (antes !== undefined) {
+            const depois = estadoDe(r) ?? '';
+            RECUSAS.difere = depois !== antes;
+            RECUSAS.antes = antes;
+            RECUSAS.depois = depois;
+            if (RECUSAS.difere) console.warn(`[recusa] ${r.name}: o recomeçar não voltou ao estado do começo`, { antes, depois }); // i18n-ok
+          }
+          if (cx.curRoom !== idx) return;
+          if (o.entrada) cx.spawnIn(idx); // (o começo da sala; o spawnIn já devolve o dado para a mão)
+          else if (cx.dieRoom === idx && cx.dieState !== 'hand') cx.resetDie();
+        };
+        // fora da sala (o jogador saiu no meio do erro): ela recomeça sem escuro
+        if (cx.curRoom !== idx) {
+          volta();
+          return;
+        }
+        recusando.add(idx);
+        ctx.sfx('error');
+        cx.darkQ = {
+          secs: o.secs ?? 2.5,
+          onDark: () => {
+            volta();
+            cx.caption(RECUSA_TITULO, RECUSA_SUB, RECUSA_COR, 'recusa'); // (nenhum aviso a esconde: App.tsx)
+          },
+        };
+      },
       dark: () => cx.darkK,
       shake: (k, secs = 0.3, hold = 0) => {
         cx.shakeK = k;
@@ -292,6 +342,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         },
       },
     };
+    return ctx;
   };
   return { solvedWas, solvedRang, solveWatch, makeCtx };
 

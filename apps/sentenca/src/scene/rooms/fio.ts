@@ -15,6 +15,7 @@ import { floorTexture } from '../textures';
 import { makeBrazier, type Brazier } from '../brazier';
 import { skyHole } from '../skyhole';
 import { FireGrid, makeFloorChannel, makeGemNiche, makeWallBoard, type GridEdge, type WallBoard } from '../firegrid';
+import { DURO } from '../plan';
 import { mkBox, roomShell, shotGate, slopedWall, stairs, stairsX } from './shell';
 import type { Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -211,6 +212,16 @@ export function buildFio(ctx: Ctx): Room {
     for (const p of [...sign.panels, ...five.panels]) p.fire = 0;
   };
 
+  // (L3) a recusa: o chão apaga, as ignições voltam, o soquete do segredo esfria; as lousas do balcão (o ensino) ficam como estão
+  const recomecar = () => {
+    floor.clear();
+    used = 0;
+    stopT = 0;
+    failT = -1;
+    coldT = 0;
+    secretOn = false;
+    sockFlame.visible = false;
+  };
   if (import.meta.env.DEV) {
     ((globalThis as Record<string, unknown>).__fio = () => ({ lit: floor.points(), burnt: [...floor.burnt], used, solved, cold: +coldT.toFixed(1), secret: secretOn, boards: boards.map((b) => [b.b.grid.points(), [...b.b.grid.burnt], b.done]), bowls: braz.map((b) => b.bowl.toArray()), cells: (k: number) => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => boards[k].b.cellPos(i).toArray().map((v) => +v.toFixed(2))), sock: sockPos.toArray() }));
   }
@@ -296,7 +307,14 @@ export function buildFio(ctx: Ctx): Room {
 
       // ── o chão ──
       floor.update(dt, t);
-      if (failT >= 0) {
+      if (failT >= 0 && DURO) {
+        // (L3, DESIGN.md §159) o fogo fica à vista um instante; depois a Casa recusa e, no escuro, a sala volta ao começo (sem frio)
+        failT -= dt;
+        if (failT < 0) {
+          failT = 1e9;
+          ctx.recusa();
+        }
+      } else if (failT >= 0) {
         failT -= dt;
         if (failT < 0) {
           floor.clear(false);
@@ -341,7 +359,7 @@ export function buildFio(ctx: Ctx): Room {
             }
           } else if (stopT > 2 && used >= allowed()) {
             // não escreveu o glifo: em 3 s a Casa apaga tudo, e os braseiros ficam frios
-            failT = 3;
+            failT = DURO ? 1.3 : 3;
             stopT = 0;
             ctx.sfx('error');
           }
@@ -372,6 +390,8 @@ export function buildFio(ctx: Ctx): Room {
     },
     isSolved: () => solved,
     reset,
+    recomecar,
+    estado: () => ({ chao: floor.points().length, used, solved, segredo: secretOn, falha: failT >= 0 }),
     bonus: () => bonus,
     dispose() {},
   };

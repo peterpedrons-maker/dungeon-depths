@@ -6,8 +6,8 @@
 // Casa lê os pontos (braseiros acesos) e as linhas (canaletas e calhas por onde o fogo correu).
 // Cada calha tem uma carga de óleo: quando um braseiro pega, o fogo desce pelas calhas assentadas que descem DELE; a poça das que descem PARA
 // ele queima ali (o fogo não sobe) e a calha fica gasta. Uma calha que acabou de virar só carrega fogo depois que o óleo escorre (`vira` + `oleo`).
-// Certo: a cópia fica de ouro, FAZER e «ACENDER UM» acendem e a porta abre. Errado: a cópia pisca o que o fogo escreveu e vem o escuro; no
-// escuro a Casa repõe tudo (os braseiros apagam, as calhas voltam ao começo com óleo novo, o dado volta à mão).
+// Certo: a cópia fica de ouro, FAZER e «ACENDER UM» acendem e a porta abre. Errado: a Casa recusa (L2/L3, DESIGN.md §159: a cópia fica vazia até
+// ela aceitar, não acompanha nem pisca), e no escuro tudo volta (os braseiros apagam, as calhas voltam ao começo com óleo novo, o dado à mão).
 // Solução (o verificador prova): virar a 0–4 (o dado na ponta do 0), a 2–4 (na ponta do 2) e a 5–8 (na ponta do 8), recolhendo cada vez; a
 // 1–2 fica; acender o 8: o fogo desce pela que pende até o centro e o centro o manda ao 0 e ao 2.
 // A ARTE (cenógrafo, DESIGN.md §131.1). O LUGAR: a casa do óleo, onde a Casa reparte o óleo dos seus fogos pelo peso. O chão do Fio de Fogo
@@ -305,16 +305,12 @@ export function buildC2Gangorras(ctx: Ctx): Room {
     if (solved) {
       readT += dt;
     } else if (failT >= 0) {
+      // (L2/L3, DESIGN.md §159) a cópia não pisca o que o fogo escreveu: o fogo fica à vista um instante, a Casa recusa e, no escuro, tudo volta
       if (!ctx.paused() && failT < 90) failT -= dt; // (99: esperando o escuro terminar)
-      const blink = Math.floor(failT * 6) % 2 === 0;
-      live.draw(blink ? grid.points() : [], blink ? drawingLines() : [], '#ff8a5a', 0.6);
+      live.draw([], [], '#ffb048', 0.3);
       if (failT < 0) {
         failT = 99; // (o escuro: espera a Casa repor)
-        ctx.blackout(2.5, () => {
-          resetAll();
-          releaseDie = true;
-          ctx.sfx('rise');
-        });
+        ctx.recusa();
       }
     } else {
       // acender: uma ignição só; a segunda responde com o erro
@@ -329,7 +325,7 @@ export function buildC2Gangorras(ctx: Ctx): Room {
         grid.ignite(i);
         ctx.sfx('ignite', `gang${i}`);
       });
-      live.draw(grid.points(), drawingLines(), '#ffb048', 0.3);
+      live.draw([], [], '#ffb048', 0.3); // (L2: a cópia não acompanha ao vivo; fica vazia até a Casa aceitar)
       // a leitura: 2 s depois de o fogo parar
       if (used > 0 && !grid.running()) {
         if (!ctx.paused()) stopT += dt;
@@ -341,10 +337,7 @@ export function buildC2Gangorras(ctx: Ctx): Room {
             ctx.sfx('door');
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
           } else {
-            ctx.sfx('error');
-            // (a cópia está piscando o que o fogo escreveu; par com a Lousa de Pedra, onde quem escreve é o peso)
-            ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), T('O fogo escreveu outra coisa.', 'The fire wrote something else.', 'El fuego escribió otra cosa.'), '#cfc6e8');
-            failT = 2.6; // (a cópia pisca o que o fogo escreveu; depois o escuro, e no escuro a Casa repõe)
+            failT = 1.2; // (o fogo à vista um instante; depois a recusa)
           }
         }
       } else stopT = 0;
@@ -360,6 +353,11 @@ export function buildC2Gangorras(ctx: Ctx): Room {
     door.setOpen(doorK);
   };
 
+  // (L3) a recusa: os braseiros apagam, as calhas voltam ao começo com óleo novo, a ignição volta
+  const recomecar = () => {
+    resetAll();
+    releaseDie = true; // (o dado que ficou na peça não pede outro julgamento: volta para a mão)
+  };
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__gangorras = {
       state: () => ({
@@ -450,6 +448,8 @@ export function buildC2Gangorras(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
+    recomecar,
+    estado: () => ({ used, acesos: grid.points().length, gangs: gangs.map((gg) => gg.low()), falha: failT >= 0 }),
     reset() {
       resetAll();
       solved = false;

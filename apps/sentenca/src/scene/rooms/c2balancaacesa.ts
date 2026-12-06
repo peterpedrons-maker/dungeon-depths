@@ -28,7 +28,7 @@ import { traces } from './dress';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Inscription } from '../inscription';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
-import { T, type Tx } from '../../i18n';
+import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
 
@@ -606,12 +606,6 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     fase = 'livre';
     ft = 0;
   };
-  const fail = (t: number, why: Tx) => {
-    fase = 'erro';
-    failT = t;
-    ctx.sfx('error');
-    ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), why, '#cfc6e8');
-  };
 
   const update = (dt: number, t: number) => {
     clock += dt;
@@ -697,18 +691,25 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
         if (readT > SALA.tempo.leitura) {
           // a Casa pesa: o veredito é o que ela pesou no pouso (recolher o dado agora não muda nada)
           readT = 0;
-          fase = 'pesa';
           ft = 0;
           bal.dieFrozen = side;
-          bal.show = true;
-          bal.unlock();
+          // (L2, DESIGN.md §159) o julgamento diz só sim ou não: a balança só destrava quando a Casa aceita (assentada e a lei cumprida); errada,
+          // ela não pende para mostrar o lado, a Casa não conta os boatos e a lei não pulsa: um instante parada, e a recusa
+          const v = SALA.boatos.map((_, k) => k).filter(holdsB);
+          if (bal.target() === 0 && v.length === SALA.lei.k) {
+            fase = 'pesa';
+            bal.show = true;
+            bal.unlock();
+          } else {
+            fase = 'erro';
+            failT = SALA.tempo.pesa;
+          }
         }
       } else readT = 0;
     } else if (fase === 'pesa') {
       ft += dt;
       if (ft > SALA.tempo.pesa && bal.settled) {
-        if (bal.target() !== 0) fail(2.4, T('A balança pendeu.', 'The scale tipped.', 'La balanza se inclinó.')); // (pende: MAIS e MENOS dizem o lado; o erro é de peso)
-        else {
+        {
           fase = 'conta';
           ft = 0;
           verdade = SALA.boatos.map((_, k) => k).filter(holdsB);
@@ -730,19 +731,16 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
           ctx.sfx('door');
           door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
         } else {
-          pulse = true;
-          fail(2.6, T('A Casa contou outra coisa.', 'The House counted something else.', 'La Casa contó otra cosa.'));
+          // (não acontece: só a tentativa aceita chega a contar; L2)
+          fase = 'erro';
+          failT = 0;
         }
       }
     } else if (fase === 'erro') {
       if (!ctx.paused() && failT < 90) failT -= dt;
       if (failT < 0) {
         failT = 99; // (o escuro: espera a Casa repor)
-        ctx.blackout(2.5, () => {
-          resetAll();
-          releaseDie = true;
-          ctx.sfx('rise');
-        });
+        ctx.recusa(); // (L3: no escuro, a sala inteira volta ao começo)
       }
     }
     // ── as escritas ──
@@ -769,6 +767,11 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     door.setOpen(doorK);
   };
 
+  // (L3) a recusa: os braseiros pendurados de novo e apagados, a balança travada no meio, as ignições zeradas; o segredo da p21 fica
+  const recomecar = () => {
+    resetAll();
+    releaseDie = true; // (o dado que ficou na peça não pede outro julgamento: volta para a mão)
+  };
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__balancaAcesa = {
       state: () => ({
@@ -887,6 +890,8 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
+    recomecar,
+    estado: () => ({ fase, used, pend: pend.map((q) => q.state), solved }),
     reset() {
       resetAll();
       p21.reset();

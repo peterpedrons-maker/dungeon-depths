@@ -7,8 +7,8 @@
 // talhado nela (o número sozinho, ou depois da coisa, é nome: LINGUA.md); o PESO é o tamanho (PEQUENO 1, GRANDE 2).
 // A balança (a de pratos por cima, `pesoRoberval.ts`, travada pelo ferrolho): no prato da ESQUERDA, cinco pedras em fila, PEQUENO «UM», GRANDE
 // «CINCO», PEQUENO «DOIS», GRANDE «TRÊS», PEQUENO «QUATRO» (7); no da DIREITA, o lugar do dado na frente e, pendurada numa corda acima dele, uma
-// PEQUENA sem nome. O dado de Peso parado num prato manda a Casa pesar: pendeu, MAIS e MENOS e o escuro (§49), que repõe tudo e apaga o giz das
-// casas; no meio, IGUAL CONFIRMADO e a porta.
+// PEQUENA sem nome. O dado de Peso parado num prato manda a Casa pesar: errada, ela recusa (L2/L3, DESIGN.md §159: nada pende, nada acende) e no
+// escuro tudo volta, com o giz das casas apagado; no meio, IGUAL CONFIRMADO e a porta.
 // Solução (o verificador prova que é a única): escrever TRÊS e CINCO nas casas (os dois GRANDES, pelo nome), acender a frase, queimar a corda
 // da pequena da direita e pôr o dado de Peso no prato da DIREITA: 1 + 1 + 1 = 1 + 2.
 // A SALA: entra-se no ALTO (+7,3, a galeria que continua o terraço do Mirante, s11) e a espiral desce DENTRO dela, pela escada da parede leste,
@@ -30,7 +30,7 @@ import type { Inscription } from '../inscription';
 import { shotGate, slopedWall, stairs } from './shell';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
-import { T, type Tx } from '../../i18n';
+import { T } from '../../i18n';
 
 const ROPE = 0x9c937a; // (a corda de cânhamo, a da s7 e da s10)
 // (a arte, DESIGN.md §139.1) a corrente dos ganchos tem ELOS DE TAMANHO FIXO: cada gancho leva uma corrente comprida (CH_MAX) e mostra só os elos
@@ -851,9 +851,8 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       pega(quem[0]);
       return;
     }
-    // não nomeia UMA pedra: os ganchos de todas as que respondem estremecem (a Casa não sabe qual), e o giz do jogador sai (é boato)
-    for (const p of quem) if (p.state === 'prato') p.tw = SALA.tempo.tremor;
-    if (quem.length > 1) ctx.sfx('chainRun');
+    // não nomeia UMA pedra: a Casa não ergue nada e o giz do jogador sai (é boato). (L2, DESIGN.md §159: os ganchos das que respondem não
+    // estremecem mais; mostravam quais pedras o nome chama)
     if (temGiz(c)) {
       ctx.chalk.clear(c.mesh);
       c.puff.burst();
@@ -893,11 +892,10 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     fase = 'livre';
     ft = 0;
   };
-  const fail = (t: number, why: Tx) => {
-    fase = 'erro';
-    failT = t;
-    ctx.sfx('error');
-    ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), why, '#cfc6e8');
+  // (L3, DESIGN.md §159) a recusa: as pedras de volta ao prato, a corda refeita, a frase apagada, o giz das casas apagado (o que ele escreveu)
+  const recomecar = () => {
+    resetAll();
+    releaseDie = true; // (o dado que ficou no prato não pede outro julgamento: volta para a mão)
   };
   const panLoad = (): [number, number] => {
     let l = 0;
@@ -1066,18 +1064,23 @@ export function buildC2Lacuna(ctx: Ctx): Room {
         if (!ctx.paused()) readT += dt;
         if (readT > SALA.tempo.leitura) {
           readT = 0;
-          fase = 'pesa';
           ft = 0;
           bal.dieFrozen = side;
-          bal.show = true;
-          bal.unlock();
+          // (L2, DESIGN.md §159) só sim ou não: a balança só destrava quando assenta; errada, não pende para mostrar o lado (um instante, e a recusa)
+          if (bal.target() === 0) {
+            fase = 'pesa';
+            bal.show = true;
+            bal.unlock();
+          } else {
+            fase = 'erro';
+            failT = SALA.tempo.pesa;
+          }
         }
       } else readT = 0;
     } else if (fase === 'pesa') {
       ft += dt;
       if (ft > SALA.tempo.pesa && bal.settled) {
-        if (bal.target() !== 0) fail(SALA.tempo.erro, T('A balança pendeu.', 'The scale tipped.', 'La balanza se inclinó.'));
-        else {
+        {
           fase = 'certo';
           solved = true;
           ft = 0;
@@ -1090,17 +1093,8 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       if (!ctx.paused() && failT < 90) failT -= dt;
       if (failT < 0) {
         failT = 99;
-        // (o escuro só com o jogador aqui, DESIGN.md §133.2; quem saiu da sala no meio do erro encontra tudo reposto)
-        if (ctx.here())
-          ctx.blackout(2.5, () => {
-            resetAll();
-            releaseDie = true;
-            ctx.sfx('rise');
-          });
-        else {
-          resetAll();
-          releaseDie = true;
-        }
+        // (L3: a recusa; no escuro a sala volta ao começo e a Casa apaga o giz que ele escreveu nas casas)
+        ctx.recusa();
       }
     }
     if (conf) {
@@ -1276,6 +1270,8 @@ export function buildC2Lacuna(ctx: Ctx): Room {
         lamp.flame.material.map = kit.frame(t * 9 + 3, false);
       }
     },
+    recomecar,
+    estado: () => ({ fase, pedras: pedras.map((q) => q.state), corda: rope.state, ordem: ordem.fase, giz: ordem.casas.map((c) => temGiz(c)), solved }),
     reset() {
       resetAll();
       solved = false;

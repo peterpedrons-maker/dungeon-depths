@@ -10,6 +10,7 @@ import { plateTexture } from './textures';
 import type { Box, Ctx, Rect } from './types';
 import { Batch, counterweight, type PesoMats } from './peso';
 import { T } from '../i18n';
+import { DURO } from './plan'; // (L2, DESIGN.md §159: com as leis novas, sem «Leve demais»)
 
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: new THREE.Vector3(x0, y0, z0), max: new THREE.Vector3(x1, y1, z1) });
 
@@ -86,7 +87,7 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
       const heavy = (here && ctx.die.face === 2) || !!o.load?.();
       if (here && ctx.die.face !== 2 && !lightTold && !o.quiet?.()) {
         lightTold = true;
-        ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado afunda a placa.', 'Only the heavy die sinks the plate.', 'Solo el dado pesado hunde la placa.'), '#d9a066');
+        if (!DURO) ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado afunda a placa.', 'Only the heavy die sinks the plate.', 'Solo el dado pesado hunde la placa.'), '#d9a066');
       }
       if (!here) lightTold = false;
       if (heavy !== down) {
@@ -587,7 +588,7 @@ export function makeScale(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x: num
       const ds = dieSide();
       if (ds && ctx.die.state === 'rest' && ctx.die.face !== 2 && !lightTold) {
         lightTold = true;
-        ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado pesa no prato.', 'Only the heavy die weighs on the pan.', 'Solo el dado pesado pesa en el platillo.'), '#d9a066');
+        if (!DURO) ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado pesa no prato.', 'Only the heavy die weighs on the pan.', 'Solo el dado pesado pesa en el platillo.'), '#d9a066');
       }
       if (!ds) lightTold = false;
       const prevDy = A * Math.sin(theta);

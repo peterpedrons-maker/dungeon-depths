@@ -275,21 +275,24 @@ for (const S of [s15, s17, s18]) {
     for (let c = 1; c <= 10; c++) prior.push([...v, c]);
   }
   const lePrior = (ci, bi, lei) => prior.filter((v) => ci.every((j) => holdsV(C[j], v)) && (lei == null || bi.reduce((a, j) => a + (holdsV(Bt[j], v) ? 1 : 0), 0) === lei));
-  const cego = atalho(prior, true);
+  // (a lei L2, DESIGN.md §159: o travessão errado NÃO pende mais; a Casa diz só «não». O atalho de pesar com os erros corta só o que tentou)
+  const L2 = false; // (mostraLado)
+  const cegoAntes = atalho(prior, true);
+  const cego = atalho(prior, L2);
   const acaso = (tentativas.length + 1) / 2;
   console.log(`    chutar ao acaso: ${tentativas.length} combinações (a 3ª corda não pega: «ACENDER DOIS»), ~${acaso.toFixed(1)} tentativas de ~${seg} s (~${((acaso * seg) / 60).toFixed(1)} min), cada erro com o escuro`);
-  console.log(`    pesar com os erros, sem ler nada (cestos de 0 a 3, o crime de 1 a 10): ${cego.aqui.toFixed(1)} julgamentos nesta sala (~${((cego.aqui * seg) / 60).toFixed(1)} min)`);
-  check(cego.aqui >= acaso * 0.75, `o lado que a balança pende não vira oráculo: pesar às cegas custa ${cego.aqui.toFixed(1)} julgamentos, perto de chutar (${acaso.toFixed(1)})`);
+  console.log(`    pesar com os erros, sem ler nada (cestos de 0 a 3, o crime de 1 a 10): ${cego.aqui.toFixed(1)} julgamentos nesta sala (~${((cego.aqui * seg) / 60).toFixed(1)} min); antes da L2, com o lado que pendia: ${cegoAntes.aqui.toFixed(1)}`);
+  check(cego.aqui >= acaso * 0.75, `L2: a balança só diz «não»: pesar às cegas custa ${cego.aqui.toFixed(1)} julgamentos, perto de chutar (${acaso.toFixed(1)})`);
   // quem lê todas menos a lisa (ou menos os boatos) e pesa com os erros
   const semLisa = S.conf.findIndex((x) => x.lisa);
   if (semLisa >= 0) {
-    const a = atalho(lePrior(todosC.filter((j) => j !== semLisa), todosB, S.lei), true);
+    const a = atalho(lePrior(todosC.filter((j) => j !== semLisa), todosB, S.lei), L2);
     check(a.aqui >= 2, `quem lê tudo menos a lisa e pesa com os erros: ${a.aqui.toFixed(1)} julgamentos (a lisa faz falta de verdade, não só na prova)`);
   }
   // (s17) quem lê pela metade e pesa com os erros: só as confirmadas (o jeito da s15), ou tudo menos a lei
   if (S.lei != null) {
-    const soC = atalho(lePrior(todosC, [], null), true);
-    const semLei = atalho(lePrior(todosC, todosB, null), true);
+    const soC = atalho(lePrior(todosC, [], null), L2);
+    const semLei = atalho(lePrior(todosC, todosB, null), L2);
     console.log(`    quem lê só as confirmadas (o jeito da s15) e pesa com os erros: ${soC.aqui.toFixed(1)} julgamentos; quem lê tudo menos a lei: ${semLei.aqui.toFixed(1)}`);
     check(soC.aqui >= 2 && semLei.aqui >= 2, `ler pela metade não basta: só as confirmadas ${soC.aqui.toFixed(1)}, sem a lei ${semLei.aqui.toFixed(1)} julgamentos (os boatos e a lei fazem falta de verdade, não só na prova)`);
   }
@@ -321,15 +324,15 @@ console.log('\nA escada dos cestos: o que a sala anterior ensinou não resolve a
   check(!gz.includes(Z.alvo) && !rz.includes(Z.alvo), `s18: contando tudo na PENA (o hábito da s17): ${Z.fmtG(gz)}; nem com os pesos certos a resposta nivelaria assim: o peso que cai no prato do CRIME conta contra`);
   check(s18.resposta.cestos.some((n) => Z.ladoDe(n) === 'crime') && s18.resposta.cestos.some((n) => Z.ladoDe(n) === 'pena'), 's18: a resposta põe um cesto em cada prato (uma DIFERENÇA, não uma soma)');
   // o custo de não pensar, sala a sala (a régua sobe no raciocínio; testar à força fica perto de chutar em todas, e cresce com os cestos da s18)
-  console.log(`    pesar às cegas com o lado de cada erro: s15 ${s15.cego.toFixed(1)}, s17 ${s17.cego.toFixed(1)}, s18 ${s18.cego.toFixed(1)} julgamentos (chutar: 6,5 · 6,5 · 10,5); a s17 tem as mesmas 12 combinações da s15: o degrau dela é o raciocínio (supor e conferir), não o tamanho`);
+  console.log(`    pesar às cegas só com o «não» de cada erro (L2): s15 ${s15.cego.toFixed(1)}, s17 ${s17.cego.toFixed(1)}, s18 ${s18.cego.toFixed(1)} julgamentos (chutar: 6,5 · 6,5 · 10,5); a s17 tem as mesmas 12 combinações da s15: o degrau dela é o raciocínio (supor e conferir), não o tamanho`);
 }
 
 // ══ A s15 NO JOGO: o que o motor faz (pesoCestos.ts) e o que a sala mostra ══
 console.log('\ns15 no jogo: a regra do motor (src/scene/pesoCestos.ts) e o que a sala talha');
 {
   check(/const armed = \(\) => !solved && fase === 'livre' && used < o\.acender/.test(engine) && /used === o\.acender/.test(engine), `«ACENDER DOIS»: a ${SALA.acender + 1}ª corda não pega (armed), e a Casa só pesa com as ${SALA.acender} queimadas e caídas`);
-  check(/pede = parado && quieto\(\) && used < o\.acender/.test(engine), 'o dado de Peso num prato com as cordas incompletas: nada pesa, e os soquetes que faltam piscam (a Casa diz «ACENDER DOIS» sem punir)');
-  check(/if \(!movel\.level\(\)\)/.test(engine) && /ctx\.blackout\(TQ\.escuro/.test(engine) && /if \(ctx\.here\(\)\)/.test(engine), 'o erro: o travessão pende (MAIS e MENOS), a legenda, e só então o escuro (com o jogador na sala: ctx.here()); o escuro repõe tudo');
+  check(/pede = false/.test(engine) && !/cestos\.pede\)/.test(src) && !/cestos\.pede\)/.test(src17), 'L2: o dado de Peso num prato com as cordas incompletas: nada pesa, e nada pisca (os soquetes que faltam não pedem nada)');
+  check(/if \(movel\.assenta\(\)\)/.test(engine) && /ctx\.recusa\(\{ secs: TQ\.escuro \}\)/.test(engine) && !/A balança pendeu/.test(engine), 'L2/L3: o erro não destrava o travessão (nada pende, MAIS e MENOS não acendem, sem legenda); a Casa recusa e, no escuro, a sala inteira volta ao começo (ctx.recusa)');
   check(/releaseDie = true/.test(engine) && /holdsDie: \(\) => !releaseDie/.test(engine), 'depois do erro, o dado volta para a mão antes de qualquer julgamento novo');
   check(/touch\(p, r\)/.test(engine) && /cestos\.touch\(p, r\)/.test(src), 'o Fogo queima a corda quando encosta nela, no olhal ou no cesto, a cada passo da física (clampDie → touch)');
   const rot = SALA.rotulos;

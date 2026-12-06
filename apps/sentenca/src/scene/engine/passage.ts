@@ -20,7 +20,7 @@ export interface PassageCtx {
   readonly applyFace: (n: number) => void;
   autoWalk: null | { x: number; z: number; speed: number };
   camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
-  readonly caption: (title: Text, sub: Text, color: string, kind?: "room") => void | undefined;
+  readonly caption: (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => void | undefined;
   complete: boolean;
   curRoom: number;
   readonly dieState: DieState;

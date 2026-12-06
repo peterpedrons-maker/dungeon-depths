@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, T } from '../kit';
-import { planDoors } from '../plan';
+import { planDoors, DURO } from '../plan';
 import { floorTexture } from '../textures';
 import { makeBrazier, type Brazier } from '../brazier';
 import { makeCloth, makeGemNiche } from '../firegrid';
@@ -523,7 +523,7 @@ export function buildRespiro2(ctx: Ctx): Room {
             braz.forEach((b) => b.light(false, true));
             ctx.sfx('error');
             over = 0;
-            cold = 4;
+            cold = DURO ? 0 : 4; // (L3, DESIGN.md §159: com as leis novas, sem frio)
           }
         } else over = 0;
       }

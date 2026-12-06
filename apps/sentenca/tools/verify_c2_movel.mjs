@@ -166,7 +166,28 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     tot += n;
     pior = Math.max(pior, n);
   }
-  check(tot / RUNS > 6, `quem usa o móbile como medidor (sem contar: só o sentido de cada coisa e o lado que pendeu): ~${(tot / RUNS).toFixed(1)} tentativas (~${Math.round(((tot / RUNS) * media) / 60)} min; no pior caso ${pior}), cada uma com o escuro`);
+  console.log(`  (antes da lei L2) quem usava o móbile como medidor (sem contar: só o sentido de cada coisa e o lado que pendeu): ~${(tot / RUNS).toFixed(1)} tentativas (~${Math.round(((tot / RUNS) * media) / 60)} min; no pior caso ${pior})`);
+  {
+    // (a lei L2, DESIGN.md §159) o móbile errado NÃO pende mais (nem qual viga, nem o lado): a Casa diz só «não», e o medidor só pode descartar
+    // o que já tentou. (Um sorteio à parte, para não mexer no da leitura do giz, abaixo)
+    let s2 = 9191;
+    const r2 = () => ((s2 = (s2 * 16807) % 2147483647) / 2147483647);
+    let t2 = 0;
+    let p2 = 0;
+    for (let r = 0; r < RUNS; r++) {
+      let cand = TODAS.slice();
+      let n = 0;
+      for (;;) {
+        n++;
+        const t = cand[Math.floor(r2() * cand.length)];
+        if (t.ok) break;
+        cand = cand.filter((c) => c !== t);
+      }
+      t2 += n;
+      p2 = Math.max(p2, n);
+    }
+    check(t2 / RUNS > 6 && t2 / RUNS > tot / RUNS, `L2: sem o lado, o medidor descarta só o que tentou: ~${(t2 / RUNS).toFixed(1)} tentativas (~${Math.round(((t2 / RUNS) * media) / 60)} min; no pior caso ${p2}), cada uma com o escuro e a sala inteira de novo`);
+  }
   console.log('  testar a frase antes de pesar (acender COLOCAR com um número e ver quantos caem): a demonstração já faz isso de graça; no R, o que cai fica até o escuro');
   console.log('  quem lê (o P já está certo; o Q precisa de +2; o R precisa de P + Q = 8 e só chega lá com o dado nele e DOIS): 1, ~1,5 min');
 }
@@ -496,5 +517,5 @@ for (let x = S.X0; x <= S.X1; x += 0.25) for (let z = S.Z0; z <= S.GZ; z += 0.25
   const dEsc = Math.hypot(DM.prato.x - (SALA.escada.x0 + SALA.escada.x1) / 2, DM.prato.z - SALA.escada.zPe);
   check(dz > 4 && dEsc < 6, `ela fica ao pé da escada (${dEsc.toFixed(1)} m), na parede da esquerda, de frente para quem desce; a ${dz.toFixed(1)} m do móbile`);
 }
-console.log(fail ? '\nFALHOU' : '\nOK: O Móbile tem uma resposta só; o fogo, o giz e o peso são todos necessários; as iscas fecham; o erro mostra qual viga; tudo se alcança e se lê.');
+console.log(fail ? '\nFALHOU' : '\nOK: O Móbile tem uma resposta só; o fogo, o giz e o peso são todos necessários; as iscas fecham; o erro não mostra nada (L2); tudo se alcança e se lê.');
 process.exit(fail ? 1 : 0);

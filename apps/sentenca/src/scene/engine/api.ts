@@ -14,7 +14,7 @@ export type ChalkMode = 'draw' | 'erase';
 
 export interface SceneOptions {
   onStick?: (s: StickState) => void;
-  onCaption?: (title: string, sub: string, color: string, kind?: 'room') => void; // ('room': o nome da sala, na letra dela)
+  onCaption?: (title: string, sub: string, color: string, kind?: 'room' | 'recusa') => void; // ('room': o nome da sala, na letra dela)
   onComplete?: (info: { gem: boolean }) => void;
   onChapterCard?: (c: { n: number; kind: 'close' | 'open' } | null) => void; // o cartão de capítulo da passagem (DESIGN.md §122)
   onDie?: (state: 'hand' | 'flying' | 'rest') => void;

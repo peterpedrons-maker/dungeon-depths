@@ -16,6 +16,26 @@ Papel** (sala 11, os três livros de boato) e **a constelação C6** (sala 21). 
 dela**: S1 da Lousa (p8), FAZER do Fio (p9), C1 (p10), a piscina funda (p11) e o estandarte (p12) dos Banhos Secos, C2 (p13), C-Bib (p14), a Sala de
 Aula (p15), C3 da Ponte (p16), a lei da Galeria (p17) e C5 (p18). As soluções não mudaram.
 
+**As leis L2 e L3 (régua nova, `docs/DIFICULDADE.md`; `DESIGN.md` §159).** No **capítulo 2** sempre; no **capítulo 1** só com a chave
+`?duro=1` (ou junto com `?cap2=1`), até o Pedro ver o vídeo; sem a chave, o capítulo 1 é exatamente o descrito abaixo. As SOLUÇÕES não mudaram;
+mudou o que a sala responde quando se erra:
+- **L3, o erro reseta a sala:** o julgamento que falha traz o escuro da Casa (§49), e no escuro **a sala inteira volta ao começo** (cordas
+  refeitas, cestos e pedras pendurados, braseiros apagados e o óleo cheio, placas em cima, calhas como começaram, lajes no fundo, frases apagadas,
+  **o giz que se escreveu** apagado), o dado volta para a mão e aparece a mensagem «A Casa recusou · Tudo voltou ao lugar.» (texto provisório, do
+  narrador). Não volta: segredos abertos, constelações, gemas e folhas, o pano queimado e **a lisa esfregada** (o que se leu). **Sem frio**: os
+  braseiros não ficam frios depois do erro. Onde recomeçar fecha uma grade atrás do jogador (a Lousa, O Que a Casa Confirma, Os Quatro Pratos, A
+  Lousa de Pedra) ou ele caiu (a Ponte de Frases), ele volta à entrada.
+- **L2, nenhuma dica de mecânica:** o julgamento diz só sim ou não. Nas salas de ORDEM do Fogo (Casa Escreve, Pano, Lei Pequena, Claustro,
+  Memória, Tribunal, a câmara da Galeria) **a Casa só julga a ordem inteira**: os braseiros acendem sem dizer nada e a última ignição que a porta
+  conta é o pedido de julgamento (antes, o 1º braseiro fora de ordem já apagava tudo); em O Que a Casa Confirma, as frases acendem sem «A Casa
+  aceitou esta» e a Casa julga quando estão acesas três. Saíram: «Leve demais» (todas as placas e pratos), a citação e o apontar dos braseiros da
+  Casa depois da queda (Ponte de Frases), «A frase mentia» (Sombra), «Não era isso» e a cópia piscando (Lousa), «Os pesos subiram de volta»
+  (Balança); no capítulo 2, a balança que pende para mostrar o lado e MAIS/MENOS no erro, a Casa contando os boatos, a lei e a lisa pulsando, a
+  cópia ao vivo e a cópia piscando, os soquetes que piscam pedindo a ignição que falta, os ganchos e os pequenos que estremecem, a cartela IGUAL no
+  erro da gaiola, e as legendas que explicavam («A balança pendeu.», «O peso escreveu outra coisa.» etc.). Ficam o ensino dos glifos (a palavra que
+  acende quando o significado acontece; o BOATO que pisca na lousa de O Que a Casa Confirma, antes da recusa), a resposta física do mundo, o estado
+  da máquina à vista, as âncoras de tempo e as ajudas de execução (a mira, o fantasma do dado, «Longe demais»).
+
 ## Sala 1 — O Poço  (só ACENDER)
 Você acorda no chão, **sem nada nas mãos**, olha o poço de luz no teto e a cena termina. A sala é pequena.
 1. Vá até a **porta** (fundo da sala): aparece "E · Tentar abrir a porta" (no celular, o botão AGIR). **Não abre** («Trancada.»). Logo em seguida você ouve **um barulho lá em cima**, desconfia e **anda sozinho** até embaixo do poço e olha para cima. **Corte para fora:** o **Escrivão** chega andando à boca do poço, se debruça e fala em glifos (`VOCÊ VIVER ?` · `EU DAR DADO` · `VOCÊ LER`), tira o dado de dentro do manto e o solta. A câmera desce por baixo do dado, ele bate no chão junto do entulho e, olhando de novo para cima, o Escrivão sumiu. O dado caído acorda e fala (`EU CAIR`, `VOCÊ AJUDAR EU ?`); a cena fica **travada** até você pegá-lo.
@@ -441,6 +461,7 @@ vira para ela. O altar é o bloco de pedra encostado no fundo, à direita da por
 ## CAPÍTULO 2 · PESO (em construção; só com `?cap2=1`; projeto em `docs/cap2/puzzles.md`, DESIGN.md §123)
 
 ### Sala 26 (cap. 2, s1) — A Placa (a sala 25 é O Poço de Carga, a descida, sem puzzle)  — NÍVEL 2 (só o Peso; `tools/verify_c2_placa.mjs`; `rooms/c2placa.ts`)
+> **L2 (§159):** o dado de Fogo na placa não diz mais «Leve demais».
 A primeira coisa que o Peso faz: **segurar**. A placa afunda só com o dado de Peso (face 2) parado nela; gente não afunda placa; o dado de Fogo nela
 é «Leve demais». Cada grade tem um **postigo** no peito (uma janelinha sem barras): é por ele que se **posiciona** o dado do outro lado. (A ficha
 pedia um vão em cima da grade para arremessar por cima; o dado de Peso não voa alto: o centro dele não passa de 2,19 m, e a trave pede 2,42 m.
@@ -462,6 +483,7 @@ guardas do motor (a mira só no postigo, o arremesso que não atravessa) estão 
 5. Sair por G2 sem recolher (o dado volta para a mão depois). Resolvida, a Casa deixa G2 e a grade do corredor abertas.
 
 ### Sala 27 (cap. 2, s2) — Os Quatro Pratos — NÍVEL 3 (só o Peso; `tools/verify_c2_pratos.mjs`; `rooms/c2pratos.ts`, a balança em `makeScale`, `pesoFisica.ts`)
+> **L2/L3 (§159):** na 2ª metade, a balança errada não destrava (nada pende, MAIS/MENOS e as palavras da porta não acendem); a Casa recusa e a sala inteira volta ao começo, inclusive a grade do meio (o jogador volta à entrada e refaz a balança B). A 1ª metade (as balanças soltas) continua igual.
 Quanto o dado pesa e, na porta, que ele pesa **junto com o que já está no prato**. A balança: o lado mais pesado desce; IGUAL assenta no meio.
 O tamanho é o peso: PEQUENO = 1, GRANDE = 2, o dado de Peso = 2 (com outra face, «Leve demais»). Nos batentes embaixo dos pratos, MAIS (acende
 no prato que desce) e MENOS (no que sobe); IGUAL no poste (acende com a balança parada no meio). A sala tem duas metades: a de baixo fica 2,5 m
@@ -554,6 +576,7 @@ A sala é do cenógrafo (`rooms/c2maquinas.ts`); a regra da constelação é do 
   braseiro aceso abre o nicho e a gema vem.
 
 ### Sala 30 (cap. 2, s5) — A Lousa de Pedra — NÍVEL 4 (Fogo + Peso, a 1ª sala que mistura os dois; `tools/verify_c2_lousa_pedra.mjs`; `rooms/c2lousapedra.ts`)
+> **L2/L3 (§159):** a cópia fica vazia até a Casa aceitar (sem a cópia ao vivo do chão e sem piscar no erro); errou, as três lousas e as grades voltam ao começo e o jogador volta à entrada.
 **Escrever com peso.** Três lousas em fila. Cada uma é uma grade 3×3 de **placas** no chão: placa afundada = **ponto**. A linha do fundo da grade é
 a de cima do glifo, a da frente é a de baixo, como o mapa do salão na Casa Escreve. Em cima de cada lousa pendem **pedras** do teto, cada uma
 numa corda: ou uma **pedra sozinha**, ou uma **barra de ferro** com uma pedra em cada ponta (uma corda só para as duas casas).
@@ -617,6 +640,7 @@ numa corda: ou uma **pedra sozinha**, ou uma **barra de ferro** com uma pedra em
   `verify_colisao --sala 30` sem buracos, também resolvida.
 
 ### Sala 31 (cap. 2, s6) — As Gangorras — NÍVEL 5 (Fogo + Peso; `tools/verify_c2_gangorras.mjs`; `rooms/c2gangorras.ts`, `pesoGangorra.ts`)
+> **L2/L3 (§159):** a cópia fica vazia até a Casa aceitar (não acompanha nem pisca); errou, a recusa repõe braseiros, calhas e a ignição.
 **O Fio de Fogo com calhas que viram.** O chão do Fio de Fogo de novo: nove braseiros em grade (passo 2,8 m) ligados por canaletas de óleo que
 descem num sentido só (os chevrons mostram). Cinco trechos são **gangorras**: uma calha de pedra num eixo, entre dois braseiros, com óleo dentro.
 - **O óleo corre para a ponta mais baixa, e o fogo desce com ele.** A ponta baixa se vê: a calha inclinada, a poça escura de óleo, os chevrons.
@@ -676,6 +700,7 @@ descem num sentido só (os chevrons mostram). Cinco trechos são **gangorras**: 
   desenho» (acende o 5), a que pende voltando quando o dado sai. `verify_colisao --sala 31` sem buracos, também resolvida.
 
 ### Sala 32 (cap. 2, s7) — A Balança Acesa — NÍVEL 5 (Peso + Fogo; `tools/verify_c2_balanca_acesa.mjs`; `rooms/c2balancaacesa.ts`, `pesoRoberval.ts`)
+> **L2/L3 (§159):** só sim ou não: errada, a balança não destrava (não pende), a Casa não conta os boatos e o UM da lei não pulsa; a recusa repõe tudo.
 **O que se acende, pesa.** O canto sudeste do salão de pesos, no subsolo fundo (o furo da face 4 fica no meio da sala, à direita, longe da
 balança). No meio, à esquerda, uma **balança de pratos por cima**: dois travessões de ferro embaixo e, nas pontas, duas **bacias de ferro com
 areia** que sobem e descem sem inclinar; por cima delas não há nada. Ela está **travada** pelo ferrolho (a barra clara na frente do eixo).
@@ -805,6 +830,7 @@ mais pesado desce; **IGUAL, fica onde está** (o IGUAL da cartela da roda acende
   Fogo, a ajuda de mira, as caixas e o quique) e o navegador confere, com arremessos de verdade (`act()`, sem o gancho `burn`).
 
 ### Sala 34 (cap. 2, s9) — A Volta à Biblioteca: o elevador — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_elevador.mjs`; `rooms/c2elevador.ts`)
+> **L2 (§159):** com o dado de Peso parado no cesto, a cartela do IGUAL não acende (não diz mais que empatou); a gaiola parada é a resposta.
 **O poço do elevador, colado na Biblioteca.** Entra-se **embaixo** (a saída das Pontes Levadiças). À direita, uma **escada** sobe 6,5 m pela parede
 até o **patamar** (a altura do térreo da Biblioteca). À esquerda, embaixo do patamar, o **poço do contrapeso**, de borda aberta. Lá no alto, no fim
 do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Biblioteca), ao lado de onde a gaiola chega.
@@ -864,6 +890,7 @@ do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Bibliot
   até a passarela do Átrio, a cena do giz e o Museu que pesa nomes (o segredo p22; a regra está provada em `verify_c2_elevador.mjs`).
 
 ### Sala 35 (cap. 2, s10) — O Arquivo Alto — NÍVEL 6 (Fogo + Peso + giz; `tools/verify_c2_arquivo.mjs`; `rooms/c2arquivo.ts`)
+> **L2/L3 (§159):** só sim ou não: errada, nada pende, a Casa não conta os boatos, a lei e a moldura da lisa não pulsam; a recusa repõe tudo (a lisa esfregada continua lida).
 **A torção da Balança Acesa, na 1ª sala com o giz.** Entra-se pela **porta alta da Biblioteca** (o fim da passarela de cima da direita, depois da
 cena do giz); sai-se pela parede da **esquerda**. Estantes de pedra até o teto, cheias de tábuas (à direita e no fundo); no meio, a **mesma
 balança da s7** (pratos por cima, travada pelo ferrolho), com bacias maiores.
@@ -975,6 +1002,7 @@ vem da s10 e o giz como linha da s13; o jogo é de quem volta curioso.
   a 3 travada por engano e solta de novo), as linhas riscadas com o pincel do motor, o dado parado na 7, o braseiro aceso, a gema no caderno.
 
 ### Sala 37 (cap. 2, s12) — A Lacuna — NÍVEL 7 (Fogo + Peso + giz; `tools/verify_c2_lacuna.mjs`; `rooms/c2lacuna.ts`; DESIGN.md §139)
+> **L2/L3 (§159):** os ganchos das pedras que respondem ao nome não estremecem mais (a Casa não ergue nada e o giz sai); errada, a balança não pende; a recusa repõe tudo e apaga o giz das casas.
 **A 1ª ordem que o jogador completa: o giz escreve o NOME.** Entra-se no ALTO, numa galeria (+7,3, continuando o terraço do Mirante); do parapeito
 se vê o puzzle inteiro lá embaixo. A escada da parede leste desce 5,3 m até o chão (+2).
 - **A demonstração** (no alto da escada, na parede leste da galeria, sem punição): «**PEGAR PEDRA [PEQUENO] CONFIRMADO**», com o PEQUENO já escrito a
@@ -1034,6 +1062,7 @@ se vê o puzzle inteiro lá embaixo. A escada da parede leste desce 5,3 m até o
   some, sobe a PEQUENA «DOIS», pende para a esquerda, o escuro repõe tudo e apaga o giz).
 
 ### Sala 38 (cap. 2, s13) — A Lousa de Giz — NÍVEL 7 (Fogo + Peso + giz; `tools/verify_c2_lousa_giz.mjs`; `rooms/c2lousagiz.ts`; DESIGN.md §140)
+> **L2/L3 (§159):** a cópia fica vazia até a Casa aceitar; errou, a recusa repõe a grade e apaga o giz riscado no chão da lousa.
 **Escrever um verbo no chão.** A grade de placas da Lousa de Pedra (sala 30): placa afundada = **ponto**; o Fogo queima a corda e a pedra cai e
 fica. E o giz que a Casa lê no chão (a regra da C8): um risco de giz **de uma placa a outra** = **linha**. A fileira de lá da grade é a de cima do
 glifo (a do quadro), a coluna da esquerda é a de quem olha o quadro.
@@ -1096,6 +1125,7 @@ glifo (a do quadro), a coluna da esquerda é a de quem olha o quadro.
   fica). A p25 com UM escrito e o soquete aceso. `verify_colisao --sala 38`, também com `--resolvidas`: zero buracos.
 
 ### Sala 39 (cap. 2, s14) — O Móbile — NÍVEL 8 (Fogo + Peso + giz; `tools/verify_c2_movel.mjs`; `rooms/c2movel.ts` e o motor `pesoMovel.ts`; DESIGN.md §141)
+> **L2/L3 (§159):** errado, nenhuma viga pende (nem qual, nem o lado) e os pequenos do funil não estremecem quando ele não tem tantos; a recusa repõe tudo e apaga o giz da casa da ordem.
 **Uma balança pendurada noutra, e a palavra nova COLOCAR.** A viga de cima pende do teto por uma corrente; na ponta da esquerda pende a viga de
 baixo, com os pratos **P** e **Q**; na da direita, o prato **R**. Cada viga é uma balança do capítulo (o lado mais pesado desce, IGUAL assenta no
 meio), e uma viga sente numa ponta **tudo o que pende dela**: a de cima compara o R com **P + Q**. Pedras: GRANDE 2, PEQUENO 1; o dado de Peso 2.
@@ -1158,6 +1188,7 @@ meio), e uma viga sente numa ponta **tudo o que pende dela**: a de cima compara 
   buracos.
 
 ### Sala 40 (cap. 2, s15) — A Balança que Fala — NÍVEL 8 (Fogo + Peso + giz; `tools/verify_c2_cestos.mjs`; `rooms/c2cestos.ts` e o motor `pesoCestos.ts`; DESIGN.md §142)
+> **L2/L3 (§159):** os soquetes que faltam não piscam com o dado no prato; errado, o travessão não pende e MAIS/MENOS não acendem; a recusa pendura os cestos de novo e refaz as cordas.
 **Pesos que não se veem: só as frases dizem quanto cada cesto pesa.** Uma balança grande, travada por um ferrolho. No prato da esquerda (rótulo
 **CRIME**), um cesto grande fechado, o próprio CRIME, com a frase talhada nele «**CRIME IGUAL TRÊS PEQUENO CONFIRMADO**». Sobre o prato da direita
 (rótulo **PENA**), quatro cestos de ferro **fechados**, iguais por fora, cada um com o número talhado (o NOME, não o peso), pendurados em cordas
@@ -1215,6 +1246,7 @@ cesto não pesa** (como no cesto aberto do canto da sala, no do Contrapeso e no 
   pisca); a 3ª corda não pega. O segredo: a laje sobe, a borda, o nicho, a gema. `verify_colisao --sala 40` (também `--resolvidas`): zero buracos.
 
 ### Sala 41 (cap. 2, s16) — O Fio Pesado — NÍVEL 9 (Fogo + Peso + giz; `tools/verify_c2_fio_pesado.mjs`; `rooms/c2fiopesado.ts`, `pesoGangorra.ts`; DESIGN.md §143)
+> **L2/L3 (§159):** a cópia fica vazia até a Casa aceitar (não mostra nem pisca), o soquete que falta não pisca pedindo a 2ª ignição; errou, a recusa repõe braseiros e calhas e apaga o giz riscado no chão (o passo 1 se refaz).
 **Escrever ESCREVER no chão do Fio de Fogo: o fogo põe os pontos, o peso fecha as saídas, o giz risca a linha.** O chão das Gangorras (sala 31) de
 novo: nove braseiros em grade (casas 0 a 8, linha a linha; a linha 0 é a do fundo, a da porta; a coluna 0, a da esquerda), canaletas de óleo que
 descem num sentido só (os chevrons mostram) e quatro **gangorras**: a **2-1**, a **2-5** e a **6-7** são IGUAL (ficam como o dado as deixa; o IGUAL
@@ -1295,6 +1327,7 @@ Mais dois **braseiros de parede**, em prateleiras de pedra, fora da grade: **F**
   puzzle (a Casa não a lê). Aberto, fica aberto.
 
 ### Sala 42 (cap. 2, s17) — O Ensaio — NÍVEL 9 (Fogo + Peso + giz; `tools/verify_c2_cestos.mjs`; `rooms/c2ensaio.ts`, o motor `pesoCestos.ts` da sala 40; DESIGN.md §157)
+> **L2/L3 (§159):** como a sala 40: nada pisca, nada pende; a recusa repõe os cestos.
 **A máquina da sala 40, agora com boatos e a lei.** A mesma balança grande, travada até o dado de Peso descansar num prato. No prato da esquerda
 (rótulo **CRIME**), o CRIME fechado, com «**CRIME IGUAL DOIS GRANDE CONFIRMADO**» talhado nele. Sobre o prato da direita (rótulo **PENA**), quatro
 cestos fechados, iguais por fora, com o nome talhado; da esquerda para a direita: TRÊS, UM, QUATRO, DOIS (nenhum no lugar em que estava na sala 40).

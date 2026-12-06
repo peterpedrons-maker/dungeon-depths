@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 05/12.
+Última atualização: 06/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -51,6 +51,13 @@ s18).
 (no máximo 1 em 1000 por tentativa; testar à força 5 vezes o pensar, 8 no fim), nenhuma dica de mecânica, o erro reseta a sala. O Pedro aprova a
 lista antes de qualquer sala mudar: o motor comum das leis primeiro (as ajudas saem, o reset entra, nos dois capítulos); no cap. 2 ficam só a C7, a
 C8 e a s16, o resto sobe ou é refeito (s18 primeiro); no cap. 1, o Tribunal e a Memória primeiro.
+**Feito (06/12, 1ª etapa, DESIGN §159): o motor das leis L2 e L3.** A recusa da Casa (`ctx.recusa`, `Room.recomecar`, `Room.estado`): no escuro a
+sala inteira volta ao começo, o dado volta à mão, a mensagem «A Casa recusou · Tudo voltou ao lugar.» (**texto provisório: falta o narrador**,
+`src/story/recusa.ts`); sem frio. As ajudas de mecânica saíram nas 27 salas de puzzle (as de ordem do Fogo julgam a ordem inteira; as balanças
+erradas não pendem; nada pisca, nada conta, nenhuma cópia ao vivo); ficam as de execução. No cap. 2 sempre; **no cap. 1 só com `?duro=1`** (o
+publicado não mudou) até o Pedro ver `docs/videos/reset_cap1.mp4` e `reset_cap2.mp4`. Novo `tools/verify_recusa.mjs` (com servidor, no `--tudo`).
+**O Pedro decide** (§159, fim): a ordem inteira no cap. 1; a sala inteira (as grades descem) ou só o puzzle; o jogador fica onde está ou volta à
+entrada. **Próximo:** a s18 nova, depois as salas uma por uma (§11.2 da régua).
 0. **Desempenho (prioridade do Pedro, 30/11).** Feito (§144): a gema da Cisterna não congela mais (a cena anda pelo relógio, com guarda);
    o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
    do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o

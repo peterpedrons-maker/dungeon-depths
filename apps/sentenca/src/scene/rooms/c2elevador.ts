@@ -817,7 +817,9 @@ export function buildC2Elevador(ctx: Ctx): Room {
     } else roda.update(dt);
     place();
     // a cartela do IGUAL (na gaiola e na roda): acende enquanto a corrente segura sozinha (os dois lados iguais e parada)
-    const igual = roda.equal && !roda.moving && !cranking;
+    // (L2, DESIGN.md §159) não com o dado de Peso parado no cesto: era aí que ela dizia «empatou» (o porquê de a gaiola não subir); o IGUAL foi
+    // ensinado na s3, e a gaiola parada já é a resposta do mundo
+    const igual = roda.equal && !roda.moving && !cranking && !(ctx.die.state === 'rest' && ctx.die.face === 2 && onCesto());
     lit(igualG.panels[0], igual, dt);
     lit(igualR.panels[0], igual, dt);
     // a grade da porta da gaiola: fecha enquanto ela anda

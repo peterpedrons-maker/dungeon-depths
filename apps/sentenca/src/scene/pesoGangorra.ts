@@ -19,6 +19,7 @@ import type { Batch, PesoMats } from './peso';
 import type { Ctx, Rect } from './types';
 import type { Inscription } from './inscription';
 import { T } from '../i18n';
+import { DURO } from './plan'; // (L2, DESIGN.md §159: com as leis novas, sem «Leve demais»)
 
 export interface GangorraOpts {
   a: [number, number]; // o centro do braseiro da ponta a (x, z)
@@ -463,7 +464,7 @@ export function makeGangorra(kit: Kit, ctx: Ctx, M: PesoMats, o: GangorraOpts): 
       }
       if (here && ctx.die.face !== 2 && !told && !quiet) {
         told = true;
-        ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado vira a calha.', 'Only the heavy die tips the trough.', 'Solo el dado pesado inclina la canaleta.'), '#d9a066');
+        if (!DURO) ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado vira a calha.', 'Only the heavy die tips the trough.', 'Solo el dado pesado inclina la canaleta.'), '#d9a066');
       }
       if (!here) told = false;
       // para onde ela vai: o mais pesado desce; IGUAL, fica (no meio do caminho, cai para o lado em que já está inclinada)

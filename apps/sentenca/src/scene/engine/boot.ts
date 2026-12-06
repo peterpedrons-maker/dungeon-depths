@@ -30,7 +30,7 @@ export interface BootCtx {
   readonly bookScene: THREE.Scene<THREE.Object3DEventMap>;
   booting: boolean;
   readonly camera: THREE.PerspectiveCamera;
-  readonly caption: (title: Text, sub: Text, color: string, kind?: "room") => void | undefined;
+  readonly caption: (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => void | undefined;
   readonly CHALK_OK: boolean;
   readonly COARSE: boolean;
   readonly curRoom: number;

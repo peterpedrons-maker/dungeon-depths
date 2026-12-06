@@ -571,7 +571,25 @@ console.log('\nO custo (o caminho de quem não pensa)');
     }
     tot += n;
   }
-  console.log(`  quem usa a balança como medidor (descarta o que pende para o mesmo lado do erro): ~${(tot / RUNS).toFixed(1)} tentativas (~${Math.round(((tot / RUNS) * media) / 60)} min)`);
+  console.log(`  (antes da lei L2) quem usava a balança como medidor (descarta o que pende para o mesmo lado do erro): ~${(tot / RUNS).toFixed(1)} tentativas (~${Math.round(((tot / RUNS) * media) / 60)} min)`);
+  {
+    // (a lei L2, DESIGN.md §159) a balança errada NÃO pende mais: a Casa diz só «não»; o medidor só descarta o que já tentou (sorteio à parte)
+    let s2 = 7373;
+    const r2 = () => ((s2 = (s2 * 16807) % 2147483647) / 2147483647);
+    let t2 = 0;
+    for (let r = 0; r < RUNS; r++) {
+      let cand = ESTADOS.slice();
+      let n = 0;
+      for (;;) {
+        n++;
+        const t = cand[Math.floor(r2() * cand.length)];
+        if (pesa(ergue(...t.w), t.corda, t.lado) === 0) break;
+        cand = cand.filter((c) => c !== t);
+      }
+      t2 += n;
+    }
+    check(t2 / RUNS > tot / RUNS, `L2: sem o lado, o medidor descarta só o que tentou: ~${(t2 / RUNS).toFixed(1)} tentativas (~${Math.round(((t2 / RUNS) * media) / 60)} min), cada uma com o escuro, o giz apagado e a sala inteira de novo`);
+  }
   console.log('  quem testa nomes antes de pesar (acender a ordem com um nome e ver qual pedra sobe): de graça, sem escuro, mas só ensina o que já está talhado (o nome de cada pedra); a conta continua dele');
   console.log('  quem lê (o nome, o tamanho, a corda, o lado): 1');
 }

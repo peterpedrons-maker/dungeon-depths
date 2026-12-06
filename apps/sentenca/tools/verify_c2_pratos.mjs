@@ -8,8 +8,8 @@
 //   TORÇÃO (a porta, a balança TRAVADA): outras quatro balanças, agora com pinos de ferro; o dado de Peso descansando num prato manda a Casa pesar
 //     (a regra do julgamento de todo o capítulo, 1.4 item 3, aprendida aqui sem frase nenhuma). A porta: «IGUAL TRÊS PEQUENO CONFIRMADO».
 //     O que muda: há pedra presa TAMBÉM no prato do encaixe. O dado pesa junto com o que já está no prato dele.
-//     Certo: os pinos saem, a balança assenta no meio, a porta abre. Errado: os pinos saem e a balança PENDE (MAIS e MENOS acendem), ou fica no
-//     meio sem TRÊS PEQUENO do outro lado (só IGUAL acende); e então o escuro de 2,5 s (§49) e os pinos voltam.
+//     Certo: os pinos saem, a balança assenta no meio, a porta abre. Errado (a lei L2/L3, DESIGN.md §159): os pinos NÃO saem, nada pende e nada
+//     acende; a Casa recusa e, no escuro, a sala inteira volta ao começo (a grade do meio desce, o jogador volta à entrada). Só «sim» ou «não».
 const PESO = { P: 1, G: 2 };
 const DADO = 2;
 const soma = (a) => a.reduce((s, x) => s + PESO[x], 0);

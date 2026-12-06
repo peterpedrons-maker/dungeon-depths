@@ -20,6 +20,7 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { bakeProps, placeProp, T_HEIGHT } from '../props';
 import { beamMotes, flagstones, floorPlane, groinVault, masonry, reliefMat, reliefPlaneMat, ST, stoneBox, transverseArch } from '../arch';
 import { T } from '../../i18n';
+import { DURO } from '../plan';
 
 const X0 = -3.5;
 const X1 = 3.5;
@@ -253,6 +254,7 @@ export function buildRespiro3(ctx: Ctx): Room {
   let prog = 0;
   let failT = -1;
   let solved = false;
+  let tries: number[] = []; // (L2) os braseiros na ordem em que foram acesos nesta tentativa
 
   // luz: tochas baixas ao longo da galeria (cada uma com a sua luz e a sua sombra; DESIGN.md §64)
   kit.lively = true;
@@ -520,7 +522,20 @@ export function buildRespiro3(ctx: Ctx): Room {
       }
       // o puzzle da câmara: DOIS, TRÊS, UM (errar: a Casa apaga, sem punição)
       braz.forEach((b) => b.update(t));
-      if (!solved && failT < 0) {
+      if (DURO && !solved && failT < 0) {
+        // (L2/L3, DESIGN.md §159) a ordem inteira e só então o julgamento: errada, a chama queima um instante e a Casa recusa (no escuro, apaga)
+        braz.forEach((b, i) => {
+          if (!b.touched() || b.lit || failT >= 0) return;
+          b.light(true);
+          tries.push(i);
+          if (tries.length < SEQ.length) return;
+          if (tries.every((bi, k) => bi === SEQ[k])) {
+            solved = true;
+            ctx.sfx('piece');
+            niche.open();
+          } else failT = 1.3;
+        });
+      } else if (!solved && failT < 0) {
         braz.forEach((b, i) => {
           if (!b.touched()) return;
           b.light(true);
@@ -534,7 +549,13 @@ export function buildRespiro3(ctx: Ctx): Room {
           } else failT = 1.3;
         });
       }
-      if (failT >= 0) {
+      if (failT >= 0 && DURO) {
+        failT -= dt;
+        if (failT < 0) {
+          failT = 1e9;
+          ctx.recusa();
+        }
+      } else if (failT >= 0) {
         failT -= dt;
         if (failT < 0) {
           braz.forEach((b) => b.light(false));
@@ -550,7 +571,17 @@ export function buildRespiro3(ctx: Ctx): Room {
       braz.forEach((b) => b.light(false, true));
       prog = 0;
       failT = -1;
+      tries = [];
     },
+    // (L3) a recusa: os três braseiros da câmara apagam (o Escrivão, a marca de giz e as folhas ficam)
+    recomecar() {
+      if (solved) return;
+      braz.forEach((b) => b.light(false, true));
+      prog = 0;
+      failT = -1;
+      tries = [];
+    },
+    estado: () => ({ acesos: braz.map((b) => b.lit), tries: tries.length, falha: failT >= 0 }),
     dispose() {},
   };
 }

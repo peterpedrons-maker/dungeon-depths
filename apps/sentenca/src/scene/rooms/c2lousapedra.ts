@@ -6,8 +6,8 @@
 // cai e fica (a placa afunda). O dado de Peso afunda UMA placa e é só ele que faz a Casa ler: ele é o último ponto, e entra por último (para acender,
 // o dado tem de estar na mão). Na parede do fundo de cada lousa: à esquerda o MODELO (o glifo a copiar) e «ACENDER N» (N cordas); à direita a
 // CÓPIA (a casa lisa, que mostra ao vivo o que está escrito no chão) e os N soquetes, que acendem a cada corda gasta (a última esfria as outras).
-// Certo: a cópia fica de ouro e a grade sobe (na porta, a porta abre). Errado: a cópia pisca o que ele escreveu, e o escuro; no escuro as pedras
-// voltam para cima.
+// Certo: a cópia fica de ouro e a grade sobe (na porta, a porta abre). Errado: a Casa recusa (L2/L3, DESIGN.md §159: a cópia não mostra nem pisca
+// o que se escreveu; ela fica vazia até a Casa aceitar), e no escuro a sala inteira volta ao começo (as três lousas, as grades; ele, à entrada).
 // Solução (o verificador prova): lousa 1 (DOIS, «ACENDER UM»): queimar a pedra sozinha do canto do fundo à esquerda; o dado no canto da frente à
 // direita. Lousa 2 (TRÊS, «ACENDER UM»): queimar a barra do centro com o canto da frente à direita; o dado no canto do fundo à esquerda, EMBAIXO da
 // pedra sozinha. Porta (CINCO, «ACENDER DOIS»): queimar a barra longa do fundo (os dois cantos) e a barra do centro com o canto da frente à
@@ -616,19 +616,15 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
       if (s.solved) {
         w.live.draw(target(li), [], '#ffd36b', 1.2);
       } else if (s.failT >= 0) {
-        if (!ctx.paused()) s.failT -= dt;
-        const blink = Math.floor(s.failT * 6) % 2 === 0;
-        w.live.draw(blink ? drawing(li) : [], [], '#ff8a5a', 0.6);
-        if (s.failT < 0) {
+        // (L2/L3, DESIGN.md §159) a cópia não pisca o que ele escreveu: a Casa recusa e, no escuro, a sala inteira volta ao começo
+        w.live.draw([], [], '#ffb048', COPY_GLOW);
+        if (s.failT < 90) {
           s.failT = 99; // (o escuro: espera a Casa repor)
-          ctx.blackout(2.5, () => {
-            resetLousa(li);
-            releaseDie = true;
-            ctx.sfx('rise');
-          });
+          ctx.recusa({ entrada: true });
         }
       } else {
-        w.live.draw(drawing(li), [], '#ffb048', COPY_GLOW); // (cenógrafo: com 0,3, a casa lisa vazia sumia na parede no celular)
+        // (L2) a casa lisa da cópia fica VAZIA até a Casa aceitar (sem a cópia ao vivo do chão: o que está escrito se lê nas placas)
+        w.live.draw([], [], '#ffb048', COPY_GLOW); // (cenógrafo: com 0,3, a casa lisa vazia sumia na parede no celular)
         // a leitura: as N cordas caíram e o dado de Peso descansa numa placa livre
         if (s.used === L.n && settled(li) && dieOnFree(li)) {
           if (!ctx.paused()) s.readT += dt;
@@ -640,9 +636,7 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
               ctx.sfx('piece');
               if (li < 2) ctx.sfx('door');
             } else {
-              ctx.sfx('error');
-              ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), T('O peso escreveu outra coisa.', 'The weight wrote something else.', 'El peso escribió otra cosa.'), '#cfc6e8');
-              s.failT = 1.4; // (a cópia pisca o que ele escreveu; depois o escuro, e no escuro as pedras voltam para cima)
+              s.failT = 1; // (L3: a recusa, no próximo quadro)
             }
           }
         } else s.readT = 0;
@@ -697,9 +691,25 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
       LOUSAS,
     };
 
+  // (L3, DESIGN.md §159) a recusa: as três lousas voltam ao começo (as pedras penduradas, as placas em cima, as cordas frias), as grades descem
+  // (por isso o jogador volta à entrada)
+  const recomecar = () => {
+    LOUSAS.forEach((_, li) => {
+      resetLousa(li);
+      st[li].solved = false;
+    });
+    for (const g of gates) {
+      g.open = 0;
+      g.set(0);
+    }
+    releaseDie = true; // (o dado que ficou na peça não pede outro julgamento: volta para a mão)
+  };
+
   return {
     chapter: 2,
     name: 'A Lousa de Pedra',
+    recomecar,
+    estado: () => ({ lousas: st.map((q) => [q.used, q.solved, q.failT >= 0]), grupos: grupos.map((g) => g.state) }),
     subtitle: T('Pedras por um fio.', 'Stones hanging by a thread.', 'Piedras pendiendo de un hilo.'),
     theme: 'umida',
     group: kit.group,

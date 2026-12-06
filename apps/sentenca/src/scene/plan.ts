@@ -9,6 +9,10 @@ const Q = new URLSearchParams(location.search);
 // o mundo pela planta nova (o padrão desde o passo 3 do §73); ?planta=0 volta à fila antiga (para comparar)
 // O CAPÍTULO 2 em construção (DESIGN.md §123): ?cap2=1 põe as salas dele depois do Tribunal. Sem isso o jogo publicado termina no capítulo 1.
 export const CAP2 = Q.has('cap2');
+// (DESIGN.md §159) AS LEIS L2 E L3 da régua nova (docs/DIFICULDADE.md): nenhuma dica de mecânica, e o erro reseta a sala (`ctx.recusa`). No
+// capítulo 2 sempre (ele só existe com ?cap2=1); no capítulo 1, que está publicado, só com ?duro=1 (ou junto com ?cap2=1), até o Pedro ver o
+// vídeo e isto virar o padrão. Sem a chave, o capítulo 1 fica exatamente como era.
+export const DURO = CAP2 || Q.has('duro');
 export const PLANTA_ON = !Q.has('lab') && !Q.has('vitrine') && Q.get('planta') !== '0';
 
 interface Entry {

@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Kit } from './kit';
 import type { PesoMats } from './peso';
+import { DURO } from './plan'; // (L2, DESIGN.md §159: com as leis novas, sem «Leve demais»)
 
 export interface RodaLado {
   mass: number; // o que este lado pesa sozinho (as pedras presas; o dado não entra aqui)
@@ -81,7 +82,7 @@ export function makeRoda(ctx: Ctx, o: { a: RodaLado; b: RodaLado; travel: number
         const here = l.on() && ctx.die.state === 'rest';
         if (here && ctx.die.face !== 2 && !quiet && !told[s]) {
           told[s] = true;
-          ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado move a corrente.', 'Only the heavy die moves the chain.', 'Solo el dado pesado mueve la cadena.'), '#d9a066');
+          if (!DURO) ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado move a corrente.', 'Only the heavy die moves the chain.', 'Solo el dado pesado mueve la cadena.'), '#d9a066');
         }
         if (!here) told[s] = false;
       }

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { floorTexture, plateTexture } from '../textures';
 import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, Kit, lambert, LAMP_OFF, T } from '../kit';
-import { planDoors } from '../plan';
+import { DURO, planDoors } from '../plan';
 import { makeBrazier, type Brazier } from '../brazier';
 import { glyphsOf } from '../../story/lexicon';
 import { drawGlyph } from '../../book/font';
@@ -132,6 +132,10 @@ export interface FireExtra {
   clampDie?(p: THREE.Vector3, vel: THREE.Vector3, e: number, R: number): void;
   judgeFail?(lit: boolean[]): void; // (trava julgada na porta) a Casa recusou o conjunto; `lit` = as frases acesas ANTES de ela apagar tudo
   skip?(): void; // salvamento: a sala volta resolvida (grades em cima etc.)
+  // (L3, DESIGN.md §159) a Casa recusou: o que é do PUZZLE nas peças da sala volta ao começo (o `reset` delas também desfaz os segredos, como
+  // as constelações: esses NÃO voltam numa recusa). Sem isto, as peças não têm nada a recomeçar
+  recomecar?(): void;
+  estado?(): unknown; // (L3, testes) o estado do puzzle das peças (entra no `estado()` da sala)
   haze?: Room['haze']; // (§154) a névoa do ar da sala, no pós-processo
 }
 
@@ -139,6 +143,8 @@ export interface FireSpec {
   name: string; // sem o "Sala N ·": a numeração é automática
   last?: boolean; // a ÚLTIMA sala do capítulo: o corredor da porta termina na luz de saída e chegar nele encerra o capítulo
   blackout?: number; // segundos do ESCURO da punição (PUZZLES_PROPOSTAS Ficha 1: 2,5 s; a sala 13 "O Escuro" usará 4 s)
+  // (L3, DESIGN.md §159) na recusa, o jogador volta ao começo da sala (quando recomeçar fecha uma grade atrás dele, ou afunda o chão dele)
+  recusaEntrada?: boolean;
   subtitle: Text;
   hx: number; // meia-largura
   z0: number; // parede do fundo (a da frente é sempre z = 2)
@@ -941,6 +947,9 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
   let lastRubRev = -1;
   let lockProg = 0; // (trava ordenada) quantas frases já foram acesas na ordem certa
   let lockCold = 0; // a Casa recusa o fogo nas frases depois de um erro
+  let lockSeq: LitLine[] = []; // (L2, trava sem julgamento na porta) as frases acesas, na ordem: a Casa só julga quando são tantas quanto pede
+  // (L3, DESIGN.md §159) a Casa recusa o julgamento: o escuro, e nele a sala inteira volta ao começo (`recomecar`, abaixo)
+  const recusa = () => ctx.recusa({ secs: spec.blackout ?? 2.5, entrada: spec.recusaEntrada });
   let lockBeep = 0;
   let risen = !spec.lock; // pilares já subiram?
   const judgeDoor = !!spec.lock?.judge; // ('door' ou 'room': acender e apagar à vontade, o julgamento é um momento só)
@@ -979,6 +988,12 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
           ctx.sfx('piece');
         },
         punish(cold = 6) {
+          if (DURO) {
+            // (L3) a Casa recusa: o escuro e a sala inteira volta ao começo (sem frio; até o escuro, o fogo não pega)
+            coldT = 99;
+            recusa();
+            return;
+          }
           braziers.forEach((b) => b.light(false, true));
           coldT = cold;
           ctx.sfx('error');
@@ -993,9 +1008,10 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
         failLines(cold = 4) {
           litLines.forEach((l) => (l.lit = l.preLit));
           lockProg = 0;
-          lockCold = cold;
+          lockCold = DURO ? 0 : cold; // (L3: sem frio)
         },
         cite(idx, secs) {
+          if (DURO) return; // (L2, DESIGN.md §159: a Casa não aponta frase nenhuma)
           for (const k of idx) {
             const l = litLines[k];
             if (!l) continue;
@@ -1030,7 +1046,9 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
       })
     : {};
 
-  const reset = () => {
+  // `full` = recomeçar do zero (o novo jogo, a tecla R: os panos voltam, os segredos das peças também); sem ele, a RECUSA da Casa (L3,
+  // DESIGN.md §159): tudo o que é do puzzle volta, mas o pano queimado (o que se leu) e os segredos das peças ficam
+  const reset = (full = true) => {
     plateDown = false;
     plateOpen = false;
     litLines.forEach((l) => {
@@ -1041,11 +1059,13 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
       l.flame.visible = l.preLit;
       l.burn.set(l.preLit, true);
     });
-    restoreCloths();
+    if (full) restoreCloths();
     linesHeld = false;
-    extra.reset?.();
+    if (full) extra.reset?.();
+    else extra.recomecar?.();
     lockProg = 0;
     lockCold = 0;
+    lockSeq = [];
     risen = !spec.lock;
     riseK = spec.lock ? 0 : 1;
     applyRise();
@@ -1237,7 +1257,7 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
     dieFloor: (x, z) => extra.dieFloor?.(x, z) ?? 0,
     holdsDie: () => plateDown,
     onDieRest() {
-      if (PL && onPlate() && ctx.die.face !== 2) ctx.caption(Tr('Leve demais', 'Too light', 'Demasiado ligero'), Tr('Só o dado pesado afunda a placa.', 'Only the heavy die sinks the plate.', 'Solo el dado pesado hunde la placa.'), '#d9a066');
+      if (!DURO && PL && onPlate() && ctx.die.face !== 2) ctx.caption(Tr('Leve demais', 'Too light', 'Demasiado ligero'), Tr('Só o dado pesado afunda a placa.', 'Only the heavy die sinks the plate.', 'Solo el dado pesado hunde la placa.'), '#d9a066');
     },
     update(dt, t) {
       kit.tick(dt, t);
@@ -1291,6 +1311,10 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
                   ctx.sfx('ignite', best.key);
                   ctx.sfx('rise');
                   ctx.caption(...(lk.judged ?? [Tr('A Casa leu', 'The House read it', 'La Casa lo leyó'), Tr('Os pilares de fogo subiram.', 'The pillars of fire rose.', 'Los pilares de fuego subieron.')]), '#ffd36b');
+                } else if (DURO) {
+                  // (L2/L3) só «não»: sem legenda, sem citar; a Casa recusa e a sala volta ao começo no escuro
+                  lockCold = 99;
+                  recusa();
                 } else {
                   extra.judgeFail?.(litLines.map((l) => l.lit));
                   litLines.forEach((l) => (l.lit = l.preLit));
@@ -1305,6 +1329,25 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
               } else {
                 best.lit = true;
                 ctx.sfx('ignite', best.key);
+              }
+              best = null;
+            }
+            if (best && DURO) {
+              // (L2, DESIGN.md §159) cada frase acende sem dizer se a Casa a aceitou; quando estão acesas tantas quanto a trava pede, a Casa julga
+              // o conjunto (e a ordem, se a trava é ordenada): tudo certo, os pilares sobem; senão, ela recusa e a sala volta ao começo
+              best.lit = true;
+              lockSeq.push(best);
+              ctx.sfx('ignite', best.key);
+              if (lockSeq.length >= needed) {
+                const ok = lk.ordered ? lockSeq.every((l, k) => l.ord === k) : lockSeq.every((l) => l.good);
+                if (ok) {
+                  risen = true;
+                  ctx.sfx('rise');
+                  ctx.caption(Tr('Algo se move sob o chão', 'Something moves under the floor', 'Algo se mueve bajo el suelo'), Tr('Pilares.', 'Pillars.', 'Pilares.'), '#ffd36b');
+                } else {
+                  lockCold = 99;
+                  recusa();
+                }
               }
               best = null;
             }
@@ -1432,6 +1475,30 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
             overlit = 0;
           }
         } else overlit = 0;
+      } else if (rule.kind === 'order' && DURO) {
+        // (L2/L3, DESIGN.md §159) a Casa só julga a ORDEM INTEIRA: cada braseiro acende sem dizer nada, e a última ignição que a porta conta (a
+        // N-ésima) é o pedido de julgamento. Certa (e a sala aceita: `accept`), a porta abre; errada, a chama queima um instante, a Casa recusa e
+        // a sala inteira volta ao começo no escuro (sem frio: o custo é refazer tudo)
+        if (failT >= 0) {
+          failT -= dt;
+          if (failT < 0) {
+            failT = 1e9; // (até o escuro, nada mais acende: o recomeçar zera)
+            recusa();
+          }
+        } else if (!solved) {
+          braziers.forEach((b, i) => {
+            if (!b.touched() || b.lit || failT >= 0 || solved) return;
+            b.light(true);
+            tries.push(i);
+            if (tries.length < rule.seq.length) return;
+            if (tries.every((bi, k) => bi === rule.seq[k]) && (!extra.accept || extra.accept())) {
+              solved = true;
+              door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
+              ctx.sfx('piece');
+            } else failT = 1.3;
+          });
+        }
+        want = solved ? 1 : 0;
       } else if (rule.kind === 'order') {
         if (failT >= 0) {
           // um braseiro fora de ordem: ele queima um instante e a Casa apaga todos
@@ -1504,6 +1571,9 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
             ctx.sfx('piece');
             ctx.caption(Tr('A placa aceitou', 'The plate accepted it', 'La placa lo aceptó'), Tr('As chamas respondem.', 'The flames answer.', 'Las llamas responden.'), '#ffd36b');
+          } else if (DURO) {
+            coldT = 99; // (até o escuro, o fogo não pega)
+            recusa();
           } else {
             braziers.forEach((b) => b.light(false, true));
             coldT = rule.penalty ?? 6;
@@ -1636,7 +1706,21 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
       extra.skip?.();
     },
     isSolved: () => solved,
-    reset,
+    reset: () => reset(true),
+    recomecar: () => reset(false),
+    estado: () => ({
+      solved,
+      risen,
+      lines: litLines.map((l) => l.lit && !linesHeld), // (as frases que a Casa segura não são do jogador: a ponte de quem veio antes)
+      braz: braziers.map((b) => b.lit),
+      progress,
+      tries: [...tries],
+      lockSeq: lockSeq.length,
+      frio: coldT > 0 || lockCold > 0,
+      falha: failT >= 0,
+      plate: plateOpen,
+      x: extra.estado?.() ?? null,
+    }),
     dispose() {},
   };
 }

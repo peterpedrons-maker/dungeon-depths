@@ -30,6 +30,7 @@ import { makeGemScene } from '../gemscene';
 import { loading } from '../../story/loading';
 import type { PassPhase, Slot, TitleAct } from './kinds';
 import type { SceneOptions, Tool } from './api';
+import { ESTADO0, RECUSAS } from './roomctx';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface installDebugHooksCtx {
@@ -410,6 +411,12 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       act: () => cx.action(),
       put: () => cx.place(),
       reset: () => cx.reset(),
+      // (L3, DESIGN.md §159) a recusa da Casa: pedir uma na sala i (como se o julgamento tivesse falhado), o estado do puzzle agora e o do
+      // começo, e a conta das recusas (com `difere` = a última não voltou ao começo)
+      recusa: (i: number, o?: { entrada?: boolean }) => cx.rooms[i] && cx.makeCtx(i).recusa(o),
+      estado: (i: number) => cx.rooms[i]?.estado?.() ?? null,
+      estado0: (i: number) => (ESTADO0[i] ? JSON.parse(ESTADO0[i]!) : null),
+      recusas: () => ({ ...RECUSAS }),
       goto: (i: number) => cx.spawnIn(i),
       // (testes) põe o jogador num ponto LOCAL da sala i (x, z da sala; o ângulo também é o da sala)
       // (testes, gravações) vira o olhar sem mexer o corpo (ângulos da sala), e a posição do jogador na sala

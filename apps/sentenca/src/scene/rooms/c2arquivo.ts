@@ -32,7 +32,7 @@ import { traces } from './dress';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import type { CorridorDress } from '../connector';
-import { T, type Tx } from '../../i18n';
+import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
 
@@ -1018,11 +1018,10 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     fase = 'livre';
     ft = 0;
   };
-  const fail = (t: number, why: Tx) => {
-    fase = 'erro';
-    failT = t;
-    ctx.sfx('error');
-    ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), why, '#cfc6e8');
+  // (L3, DESIGN.md §159) a recusa: os braseiros pendurados de novo e apagados, a balança travada no meio (a lisa lida fica lida)
+  const recomecar = () => {
+    resetAll();
+    releaseDie = true; // (o dado que ficou na peça não pede outro julgamento: volta para a mão)
   };
   // o giz esfregado numa tábua lisa mostra, símbolo por símbolo, o que está talhado embaixo (o `rub` de fire.ts, numa parede de frente para +z
   // ou para -x)
@@ -1155,18 +1154,25 @@ export function buildC2Arquivo(ctx: Ctx): Room {
         if (!ctx.paused()) readT += dt;
         if (readT > SALA.tempo.leitura) {
           readT = 0;
-          fase = 'pesa';
           ft = 0;
           bal.dieFrozen = side;
-          bal.show = true;
-          bal.unlock();
+          // (L2, DESIGN.md §159) só sim ou não: a balança só destrava quando a Casa aceita tudo (assentada, a lei e a confirmada da lisa); errada,
+          // nada pende, a Casa não conta os boatos, a lei e a lisa não pulsam: um instante parada, e a recusa
+          const v = SALA.boatos.map((_, k) => k).filter(holdsB);
+          if (bal.target() === 0 && v.length === SALA.lei.k && lisaTrue()) {
+            fase = 'pesa';
+            bal.show = true;
+            bal.unlock();
+          } else {
+            fase = 'erro';
+            failT = SALA.tempo.pesa;
+          }
         }
       } else readT = 0;
     } else if (fase === 'pesa') {
       ft += dt;
       if (ft > SALA.tempo.pesa && bal.settled) {
-        if (bal.target() !== 0) fail(2.4, T('A balança pendeu.', 'The scale tipped.', 'La balanza se inclinó.'));
-        else {
+        {
           fase = 'conta';
           ft = 0;
           verdade = SALA.boatos.map((_, k) => k).filter(holdsB);
@@ -1193,28 +1199,17 @@ export function buildC2Arquivo(ctx: Ctx): Room {
           ctx.sfx('door');
           door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
         } else {
-          pulseLei = !leiOk;
-          pulseLisa = !lisaOk;
-          // (a confirmada que não aconteceu vem antes: CONFIRMADO é o que a Casa garante. As legendas são da família de «O fogo escreveu
-          // outra coisa.» (s6) e «A Casa contou outra coisa.» (s7): dizem qual conta falhou, não o que a tábua diz; narrador, 30/11)
-          fail(2.6, lisaOk ? T('A Casa contou outra coisa.', 'The House counted something else.', 'La Casa contó otra cosa.') : T('A Casa confirmou outra coisa.', 'The House confirmed something else.', 'La Casa confirmó otra cosa.'));
+          // (não acontece: só a tentativa aceita chega a contar; L2)
+          fase = 'erro';
+          failT = 0;
         }
       }
     } else if (fase === 'erro') {
       if (!ctx.paused() && failT < 90) failT -= dt;
       if (failT < 0) {
         failT = 99;
-        // (o escuro só com o jogador aqui, DESIGN.md §133.2; quem saiu da sala no meio do erro encontra tudo reposto)
-        if (ctx.here())
-          ctx.blackout(2.5, () => {
-            resetAll();
-            releaseDie = true;
-            ctx.sfx('rise');
-          });
-        else {
-          resetAll();
-          releaseDie = true;
-        }
+        // (L3: a recusa; fora da sala, o motor repõe sem escuro. A lisa esfregada continua lida: o reset tira o progresso, não o conhecimento)
+        ctx.recusa();
       }
     }
     // ── as escritas ──
@@ -1441,6 +1436,8 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
+    recomecar,
+    estado: () => ({ fase, pend: pend.map((q) => q.state), solved }),
     reset() {
       resetAll();
       solved = false;

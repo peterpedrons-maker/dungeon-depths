@@ -15,6 +15,7 @@ import type { Box, Ctx, Rect } from './types';
 import { chainGeometry, type PesoMats } from './peso';
 import type { Inscription } from './inscription';
 import { T } from '../i18n';
+import { DURO } from './plan'; // (L2, DESIGN.md §159: com as leis novas, sem «Leve demais»)
 
 export type MovelNo = { prato: string } | { braco: number; thmax: number; desce: number; l: MovelNo; r: MovelNo };
 
@@ -46,6 +47,9 @@ export interface Movel {
   dieOn(): string | null; // em que prato o dado está parado (qualquer face)
   mass(id: string): number;
   level(): boolean; // todas as vigas paradas no meio
+  // (L2, DESIGN.md §159) todas as vigas assentariam no meio com o que está nos pratos agora (e o dado congelado), SEM destravar: a sala julga
+  // por aqui e só destrava quando a Casa aceita (a viga errada não pende para mostrar qual nem para que lado)
+  assenta(): boolean;
   unlock(): void;
   lock(): void;
   update(dt: number): void;
@@ -343,6 +347,7 @@ export function makeMovel(
     dieOn,
     mass: panMass,
     level: () => settled && vigas.every((v) => Math.abs(v.th) < 0.02),
+    assenta: () => vigas.every((v) => v.target() === 0),
     unlock() {
       if (!locked) return;
       locked = false;
@@ -362,7 +367,7 @@ export function makeMovel(
         const here = on === p.id;
         if (here && ctx.die.state === 'rest' && ctx.die.face !== 2 && !ctx.die.thrown && !p.lightTold) {
           p.lightTold = true;
-          ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado pesa no prato.', 'Only the heavy die weighs on the pan.', 'Solo el dado pesado pesa en el platillo.'), '#d9a066');
+          if (!DURO) ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado pesa no prato.', 'Only the heavy die weighs on the pan.', 'Solo el dado pesado pesa en el platillo.'), '#d9a066');
         }
         if (!here) p.lightTold = false;
       }

@@ -20,6 +20,7 @@ import { windNear } from '../ambience';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
 import { bat } from '../critters';
+import { DURO } from '../plan';
 
 const TOP = 8; // a galeria (boca do fosso), acima do fundo
 const CEIL = 12.4;
@@ -505,6 +506,15 @@ export function buildPonte(ctx: Ctx): Room {
     for (const p of [...sign.panels, ...cross.panels]) p.fire = 0;
   };
 
+  // (L3) a recusa: o chão apaga, a ponte de madeira volta inteira, as ignições voltam; a constelação C3 (tochas, o braseiro que sobe, o nicho) fica
+  const recomecar = () => {
+    floor.clear();
+    plank.restore(true);
+    used = 0;
+    stopT = 0;
+    failT = -1;
+    coldT = 0;
+  };
   if (import.meta.env.DEV) {
     ((globalThis as Record<string, unknown>).__ponte = () => ({ lit: floor.points(), burnt: [...floor.burnt], cut: [...floor.cut], used, solved, cold: +coldT.toFixed(1), plank: plank.state, bowls: braz.map((b) => b.bowl.toArray()), torches: torches.map((tc) => tc.pos.toArray().map((v) => +v.toFixed(2))), torchLit: torches.map((tc) => tc.lit), riser: +riser.k.toFixed(2), riserBowl: riser.brazier.bowl.toArray(), bonus, H }));
   }
@@ -596,7 +606,14 @@ export function buildPonte(ctx: Ctx): Room {
         plank.burnDown();
         if (floor.progress(OVER[0], OVER[1]) === 0) floor.cut.add(edgeKey(OVER[0], OVER[1]));
       }
-      if (failT >= 0) {
+      if (failT >= 0 && DURO) {
+        // (L3, DESIGN.md §159) o fogo fica à vista um instante; depois a recusa: no escuro, a ponte volta e o chão apaga (sem frio)
+        failT -= dt;
+        if (failT < 0) {
+          failT = 1e9;
+          ctx.recusa();
+        }
+      } else if (failT >= 0) {
         failT -= dt;
         if (failT < 0) {
           floor.clear(false);
@@ -626,7 +643,7 @@ export function buildPonte(ctx: Ctx): Room {
             ctx.sfx('piece');
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
           } else if (stopT > 2 && (used >= 2 || pts.some((c) => !CROSS.includes(c)))) {
-            failT = 3; // não escreveu a cruz (ou já acendeu um canto, que não tem volta): em 3 s a Casa apaga tudo
+            failT = DURO ? 1.3 : 3; // não escreveu a cruz (ou já acendeu um canto, que não tem volta): em 3 s a Casa apaga tudo
             stopT = 0;
             ctx.sfx('error');
           }
@@ -680,6 +697,8 @@ export function buildPonte(ctx: Ctx): Room {
     },
     isSolved: () => solved,
     reset,
+    recomecar,
+    estado: () => ({ chao: floor.points().length, used, ponte: plank.state, solved, falha: failT >= 0 }),
     bonus: () => bonus,
     dispose() {},
   };

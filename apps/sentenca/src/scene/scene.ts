@@ -541,7 +541,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const rightV = new THREE.Vector3();
   const gN = new THREE.Vector3();
 
-  const caption = (title: Text, sub: Text, color: string, kind?: 'room') => opts.onCaption?.(tx(title), tx(sub), color, kind); // (os três idiomas: src/i18n.ts)
+  const caption = (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => opts.onCaption?.(tx(title), tx(sub), color, kind); // (os três idiomas: src/i18n.ts)
 
   // ── jogador ─────────────────────────────────────────────────────────────
   const EYE = 1.6;

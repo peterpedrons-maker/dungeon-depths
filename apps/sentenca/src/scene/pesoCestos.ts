@@ -25,7 +25,7 @@ import { shotGate } from './rooms/shell';
 import { ropeMat0 } from './rooms/c2lousapedra';
 import type { Box, Ctx, Rect } from './types';
 import type { Inscription } from './inscription';
-import { T, type Tx } from '../i18n';
+import type { Tx } from '../i18n';
 
 export interface CestosOpts {
   x: number; // o eixo do travessão (x, z) e o gancho dele (`hook`); `desce` = do gancho ao eixo
@@ -47,7 +47,7 @@ export interface CestosOpts {
   tempo: { corda: number; leitura: number; pesa: number; erro: number; escuro: number };
   queima: { hit: number; folga: number };
   seed?: number;
-  erro?: Tx; // a legenda do erro (embaixo de «A Casa não aceitou»)
+  erro?: Tx; // (sem uso desde a L2, DESIGN.md §159: o erro não tem legenda própria, só a mensagem da recusa)
   onSolved?: () => void; // o travessão assentou no meio: a sala abre (ou racha o altar)
 }
 
@@ -86,6 +86,7 @@ export interface Cestos {
   touch(p: THREE.Vector3, r: number): void; // (do `clampDie` da sala: o toque do Fogo a cada passo da física)
   holdsDie(): boolean;
   reset(): void;
+  recomecar(): void; // (L3, DESIGN.md §159)
   skip(queima: string[], lado: 'crime' | 'pena'): void;
   state(): Record<string, unknown>;
   ropeAim(nome: string): THREE.Vector3 | null; // (testes) o alvo da mira de uma corda
@@ -426,27 +427,29 @@ export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosO
       if (fase === 'livre' && !solved) {
         const on = movel.dieOn();
         const parado = !releaseDie && on !== null && d.state === 'rest' && d.face === 2;
-        pede = parado && quieto() && used < o.acender;
+        pede = false; // (L2, DESIGN.md §159: os soquetes que faltam não piscam mais; o dado parado com as ignições incompletas simplesmente não pesa)
         if (parado && quieto() && used === o.acender) {
           if (!ctx.paused()) readT += dt;
           if (readT > TQ.leitura) {
             readT = 0;
-            fase = 'pesa';
             ft = 0;
             movel.dieFrozen = on;
-            movel.show = true;
-            movel.unlock();
+            // (L2, DESIGN.md §159) só sim ou não: o travessão só destrava quando assenta; errado, ele não pende, MAIS e MENOS não acendem, nada
+            // se diz: um instante parado, e a recusa (o escuro, e nele a sala inteira volta ao começo)
+            if (movel.assenta()) {
+              fase = 'pesa';
+              movel.show = true;
+              movel.unlock();
+            } else {
+              fase = 'erro';
+              failT = TQ.pesa;
+            }
           }
         } else readT = 0;
       } else if (fase === 'pesa') {
         ft += dt;
         if (ft > TQ.pesa && movel.settled) {
-          if (!movel.level()) {
-            fase = 'erro';
-            failT = TQ.erro;
-            ctx.sfx('error');
-            ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), o.erro ?? T('A balança pendeu.', 'The scale tipped.', 'La balanza se inclinó.'), '#cfc6e8');
-          } else {
+          {
             fase = 'certo';
             solved = true;
             ft = 0;
@@ -458,17 +461,8 @@ export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosO
         if (!ctx.paused() && failT < 90) failT -= dt;
         if (failT < 0) {
           failT = 99;
-          // (o escuro só com o jogador aqui, DESIGN.md §133.2; quem saiu da sala no meio do erro encontra tudo reposto)
-          if (ctx.here())
-            ctx.blackout(TQ.escuro, () => {
-              resetAll();
-              releaseDie = true;
-              ctx.sfx('rise');
-            });
-          else {
-            resetAll();
-            releaseDie = true;
-          }
+          // (L3: a recusa da Casa; o motor chama o `recomecar` da sala, que chama o daqui. Fora da sala, sem escuro)
+          ctx.recusa({ secs: TQ.escuro });
         }
       }
     },
@@ -521,6 +515,11 @@ export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosO
       resetAll();
       solved = false;
       releaseDie = false;
+    },
+    // (L3) a recusa: os cestos de volta às cordas, as cordas frias, as ignições zeradas, o travessão travado no meio
+    recomecar() {
+      resetAll();
+      releaseDie = true; // (o dado que ficou no prato não pede outro julgamento: volta para a mão)
     },
     skip(queima, lado) {
       for (const c of cestos) {

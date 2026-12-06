@@ -14,6 +14,7 @@ import type { Box, Ctx, Rect } from './types';
 import { Batch, type PesoMats } from './peso';
 import type { Inscription } from './inscription';
 import { T } from '../i18n';
+import { DURO } from './plan'; // (L2, DESIGN.md §159: com as leis novas, sem «Leve demais»)
 
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: new THREE.Vector3(x0, y0, z0), max: new THREE.Vector3(x1, y1, z1) });
 // (a geometria no formato que o mergeGeometries aceita: sem índice, só posição, normal e uv)
@@ -260,7 +261,7 @@ export function makeRoberval(
       const ds = dieSide();
       if (ds && ctx.die.state === 'rest' && ctx.die.face !== 2 && !ctx.die.thrown && !lightTold) {
         lightTold = true;
-        ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado pesa no prato.', 'Only the heavy die weighs on the pan.', 'Solo el dado pesado pesa en el platillo.'), '#d9a066');
+        if (!DURO) ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado pesa no prato.', 'Only the heavy die weighs on the pan.', 'Solo el dado pesado pesa en el platillo.'), '#d9a066');
       }
       if (!ds) lightTold = false;
       const prevDy = dy();

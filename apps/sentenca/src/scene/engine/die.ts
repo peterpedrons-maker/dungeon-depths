@@ -202,7 +202,7 @@ export interface DieThrowCtx {
   readonly arcTo: (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number) => THREE.Vector3 | null;
   readonly busy: () => boolean;
   readonly camera: THREE.PerspectiveCamera;
-  readonly caption: (title: Text, sub: Text, color: string, kind?: 'room') => void | undefined;
+  readonly caption: (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => void | undefined;
   readonly clamp: (v: number, a: number, b: number) => number;
   readonly connectorAt: (p: THREE.Vector3, y?: number) => Connector | null;
   readonly curRoom: number;

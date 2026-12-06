@@ -111,6 +111,12 @@ export interface Ctx {
   // O ESCURO (PUZZLES_PROPOSTAS §4, Ficha 1): a Casa apaga tudo por `secs` segundos (ambiente e luzes a ~8%; cai em 0,15 s, volta em 0,6 s).
   // Se há uma conversa ou o balão do dado na tela, ele espera. `onDark` é chamado quando já está escuro (a porta da R5 abre nele).
   blackout(secs: number, onDark?: () => void): void;
+  // A CASA RECUSOU (a lei L3, DESIGN.md §159; docs/DIFICULDADE.md §6): o jogador pediu o julgamento num gesto claro e errou. O motor faz o som
+  // do erro e o ESCURO (`secs`, padrão 2,5 s); no escuro chama `onDark` (se houver), depois o `recomecar()` da SALA INTEIRA (sem ele, o
+  // `reset()`), devolve o dado para a mão, leva o jogador ao começo da sala se `entrada` (salas em que voltar fecharia uma passagem atrás dele
+  // ou tiraria o chão de baixo dele) e mostra a mensagem do reset (story/recusa.ts), que nunca diz por quê. Uma recusa de cada vez: pedir de
+  // novo antes do escuro não faz nada. Só com o jogador na sala (`here`); fora dela, a sala recomeça sem escuro.
+  recusa(o?: { secs?: number; entrada?: boolean; onDark?: () => void }): void;
   dark(): number; // 0 = luz normal, 1 = escuro total (para a CAL: só aparece no escuro)
   lookAt(p: THREE.Vector3, dur?: number): void; // vira a câmera suavemente para um ponto (local da sala)
   // o chão TREME sob o jogador (a câmera sacode de leve; nada com "reduzir movimento"): `k` = força (1 = um tremor de pedra), por `secs`
@@ -221,6 +227,14 @@ export interface Room {
   // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.
   dressCorridor?(pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3): CorridorDress | undefined;
   reset(): void;
+  // (L3, DESIGN.md §159) A SALA VOLTA AO COMEÇO depois de uma recusa (`ctx.recusa`): tudo o que o jogador montou (cordas refeitas, cestos e
+  // pedras pendurados, braseiros apagados e o óleo cheio, placas em cima, gangorras, pontes e lajes, frases apagadas, o giz que ele ESCREVEU).
+  // NÃO volta: segredos abertos, constelações, gemas e folhas, o que o giz LEU (a lisa esfregada) e o que só se lê (o pano queimado). Diferente
+  // de `reset()`, que é recomeçar do zero (o novo jogo, a tecla R), segredos inclusive. Sem isto, o motor chama `reset()`.
+  recomecar?(): void;
+  // (L3, testes) o ESTADO DO PUZZLE da sala, um objeto simples (números, textos, listas): o motor guarda o do começo, logo depois de montar a
+  // sala (`estadoInicial`), e no desenvolvimento confere que o `recomecar()` leva de volta a ele (avisa no console se não; `__mdd.estado`)
+  estado?(): unknown;
   // salvamento: deixar a sala como resolvida (ao carregar um jogo salvo, as salas de trás voltam abertas) e saber se ela está resolvida
   skip?(): void;
   isSolved?(): boolean;

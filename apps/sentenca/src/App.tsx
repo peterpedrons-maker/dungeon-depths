@@ -133,7 +133,7 @@ interface Caption {
   title: string;
   sub: string;
   color: string;
-  kind?: 'room'; // o nome da sala: na letra DELA (HISTORIA.md, parte D)
+  kind?: 'room' | 'recusa'; // 'room': o nome da sala, na letra DELA (HISTORIA.md, parte D); 'recusa': a mensagem do reset (L3, DESIGN.md §159), que nenhum aviso esconde
 }
 
 export default function App() {
@@ -323,7 +323,7 @@ export default function App() {
       onCaption: (title, sub, color, kind) => {
         setCaption({ id: performance.now(), title, sub, color, kind });
         window.clearTimeout(captionTimer.current);
-        captionTimer.current = window.setTimeout(() => setCaption(null), 3800);
+        captionTimer.current = window.setTimeout(() => setCaption(null), kind === 'recusa' ? 4600 : 3800); // (a recusa: o escuro inteiro e um instante de luz)
       },
       onComplete: (c) => {
         if (!completeRef.current) {
@@ -472,7 +472,7 @@ export default function App() {
         <div ref={thumbRef} className="thumb" />
       </div>
 
-      {caption && !speaking && !toast && !uis.bookOut && !inMenu && (
+      {caption && ((!speaking && !toast) || caption.kind === 'recusa') && !uis.bookOut && !inMenu && (
         <div key={caption.id} className={`caption${caption.kind === 'room' ? ' hers' : ''}`} style={{ '--accent': caption.color } as CSSProperties}>
           <b>{caption.title}</b>
           {caption.sub && <span>{caption.sub}</span>}

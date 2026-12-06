@@ -77,7 +77,7 @@ export interface FrameCtx {
   readonly camera: THREE.PerspectiveCamera;
   camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
   readonly canvas: HTMLCanvasElement;
-  readonly caption: (title: Text, sub: Text, color: string, kind?: "room") => void | undefined;
+  readonly caption: (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => void | undefined;
   readonly captureThumb: () => void;
   readonly chalk: Chalk;
   readonly chalkDust: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;

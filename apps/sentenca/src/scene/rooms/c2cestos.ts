@@ -686,11 +686,10 @@ export function buildC2Cestos(ctx: Ctx): Room {
     }
     lisa?.update();
     cestos.update(dt, t);
-    // os soquetes da porta: acesos a cada ignição; os que faltam piscam quando o dado de Peso espera num prato (a Casa diz «ACENDER DOIS»)
+    // os soquetes da porta: acesos a cada ignição (L2, DESIGN.md §159: os que faltam não piscam mais quando o dado espera num prato)
     socks.forEach((m, j) => {
       if (solved()) m.color.setHex(0xffd36b);
       else if (j < cestos.used) m.color.setHex(0xff7a2e);
-      else if (cestos.pede) m.color.setHex(Math.sin(t * 9) > 0 ? 0x8a3a18 : 0x2a1a14);
       else m.color.setHex(0x2a1a14);
     });
     portaLine.update(ctx.paused() ? 0 : dt, t);
@@ -852,6 +851,9 @@ export function buildC2Cestos(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
+    // (L3, DESIGN.md §159) a recusa: a balança e os cestos voltam ao começo; o segredo da borda (a roda, a laje, o nicho, a gema) fica
+    recomecar: () => cestos.recomecar(),
+    estado: () => ({ cestos: cestos.state().cestos, used: cestos.used, fase: cestos.fase, solved: solved() }),
     reset() {
       cestos.reset();
       doorK = 0;

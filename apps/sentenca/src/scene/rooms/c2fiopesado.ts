@@ -848,6 +848,13 @@ export function buildC2FioPesado(ctx: Ctx): Room {
     readT = 0;
     holdFire = false;
   };
+  // (L3, DESIGN.md §159) a recusa: os braseiros apagam, as calhas voltam com óleo novo, as ignições voltam e o giz que ele riscou no chão da
+  // grade sai (a laje do segredo da p26 fica)
+  const recomecar = () => {
+    resetAll();
+    ctx.chalk.clear(chalkFloor);
+    releaseDie = true; // (o dado que ficou numa calha não pede outro julgamento: volta para a mão)
+  };
   const syncEdges = () => {
     for (const gg of gangs) {
       const key = edgeKey(gg.o.ia, gg.o.ib);
@@ -882,22 +889,12 @@ export function buildC2FioPesado(ctx: Ctx): Room {
     if (solved) {
       readT += dt;
     } else if (failT >= 0) {
+      // (L2/L3, DESIGN.md §159) a cópia não pisca o que se escreveu: o fogo fica à vista um instante, a Casa recusa e, no escuro, a sala volta
       if (!ctx.paused() && failT < 90) failT -= dt;
-      const blink = Math.floor(failT * 6) % 2 === 0;
-      live.draw(blink ? pontos() : [], blink ? allLines() : [], '#ff8a5a', 0.6);
+      live.draw([], [], '#ffb048', 0.3);
       if (failT < 0) {
         failT = 99; // (o escuro: espera a Casa repor)
-        // (o escuro só com o jogador aqui, DESIGN.md §133.2; quem saiu no meio do erro encontra tudo reposto)
-        if (ctx.here())
-          ctx.blackout(SALA.tempo.escuro, () => {
-            resetAll();
-            releaseDie = true;
-            ctx.sfx('rise');
-          });
-        else {
-          resetAll();
-          releaseDie = true;
-        }
+        ctx.recusa({ secs: SALA.tempo.escuro });
       }
     } else {
       // acender: duas ignições; a terceira responde com o erro
@@ -913,7 +910,7 @@ export function buildC2FioPesado(ctx: Ctx): Room {
         note(`acendeu ${i}`);
         ctx.sfx('ignite', `fiop${i}`);
       });
-      live.draw(pontos(), allLines(), '#ffb048', 0.3);
+      live.draw([], [], '#ffb048', 0.3); // (L2: a cópia não acompanha ao vivo; fica vazia até a Casa aceitar)
       // a leitura: com as duas ignições feitas, 2 s depois de o fogo parar
       if (used >= SALA.n && !grid.running() && !holdFire) {
         if (!ctx.paused()) stopT += dt;
@@ -926,19 +923,14 @@ export function buildC2FioPesado(ctx: Ctx): Room {
             ctx.sfx('door');
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
           } else {
-            ctx.sfx('error');
-            // (narrador, 05/12: fica. É a família da s6 «O fogo escreveu outra coisa.» e da s13 «O peso e o giz escreveram outra coisa.»: diz só
-            // que o desenho não é o do modelo; a cópia que pisca mostra o quê. Não diz o tempo, nem a calha, nem o giz que falta)
-            ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), T('O fogo e o giz escreveram outra coisa.', 'The fire and the chalk wrote something else.', 'El fuego y la tiza escribieron otra cosa.'), '#cfc6e8');
-            failT = SALA.tempo.erro;
+            failT = 1.2; // (L2/L3: o fogo à vista um instante; depois a recusa, sem legenda que explique)
           }
         }
       } else stopT = 0;
     }
     if (solved) live.draw(ALVO.p, [[2, 4], [4, 6]], '#ffd36b', 1.2);
-    // os soquetes: um aceso a cada ignição; com uma só e o fogo parado, o que falta pisca (a Casa espera a segunda)
-    const espera = !solved && failT < 0 && used === 1 && !grid.running() && !holdFire;
-    socks.forEach((m, j) => m.color.setHex(solved ? 0xffd36b : j < used ? 0xff7a2e : espera && j === used ? (Math.sin(t * 9) > 0 ? 0x8a3a18 : 0x2a1a14) : 0x2a1a14));
+    // os soquetes: um aceso a cada ignição (L2, DESIGN.md §159: o que falta não pisca mais pedindo a segunda)
+    socks.forEach((m, j) => m.color.setHex(solved ? 0xffd36b : j < used ? 0xff7a2e : 0x2a1a14));
     frase.panels.forEach((p) => {
       const on = solved ? 1 : p.id === 'acender' ? (pontos().length ? 0.7 : 0) : p.id === 'n2' ? used / 2 : 0;
       p.fire = (p.fire ?? 0) + (on - (p.fire ?? 0)) * Math.min(1, dt * 6);
@@ -1087,6 +1079,8 @@ export function buildC2FioPesado(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
+    recomecar,
+    estado: () => ({ used, acesos: grid.points().length, gangs: gangs.map((gg) => gg.low()), giz: ctx.chalk.dotsOn(chalkFloor).length > 0, falha: failT >= 0, solved }),
     reset() {
       resetAll();
       p26.reset();

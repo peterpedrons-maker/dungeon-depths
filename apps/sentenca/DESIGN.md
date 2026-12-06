@@ -19,7 +19,7 @@ substituir uma antiga.
 | o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101, §150 (o acabamento) | §5 (o plano inicial) |
 | a língua e o ensino das palavras | `LINGUA.md`; §24, §84 | |
 | as frases acendíveis | §53 a §59 | |
-| puzzles: régua, dedução, o enigmista | **a régua nova: §158 e `docs/DIFICULDADE.md`** (as leis: a sorte ínfima com números, nenhuma dica de mecânica, o erro reseta a sala; as medidas e as faixas; o inventário das ajudas; a auditoria dos caps. 1 e 2); §18, §94 | a régua do §17 (e os números 1 a 10) |
+| puzzles: régua, dedução, o enigmista | **a régua nova: §158 e `docs/DIFICULDADE.md`; o motor das leis L2 e L3 (a recusa da Casa, `?duro=1` no cap. 1): §159** (as leis: a sorte ínfima com números, nenhuma dica de mecânica, o erro reseta a sala; as medidas e as faixas; o inventário das ajudas; a auditoria dos caps. 1 e 2); §18, §94 | a régua do §17 (e os números 1 a 10) |
 | o escuro da Casa e a cal | §49 | |
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73 | |
@@ -6523,3 +6523,94 @@ sala** («as coisas voltam pro lugar, o fogo volta, tudo apaga»).
   rascunho, OK). A viga dupla foi a medida que decidiu: com uma soma só, um espaço grande só tem resposta única no extremo, que se chuta.
 - **O trabalho (seção 11.2):** o motor comum das leis L2 e L3 primeiro (2 sessões); a s18 (3 + arte 2); depois as refeitas e as que sobem, de meia
   a 3 sessões cada.
+
+## 159. O motor das leis L2 e L3: nenhuma dica de mecânica e a recusa da Casa (pedido do Pedro, 06/12; enigmista)
+
+**O pedido.** O Pedro aprovou a régua nova (§158) como recomendada, e a 1ª etapa: o motor comum das leis L2 e L3, nos dois capítulos; manter as
+ajudas de execução (a mira, o fantasma de onde o dado pousa, «Longe demais»). Nenhuma sala foi refeita e nenhuma solução mudou: só saiu a ajuda e
+entrou o reset.
+
+**A chave.** `DURO` em `src/scene/plan.ts`: ligada com `?cap2=1` (o capítulo 2 inteiro) ou `?duro=1` (o capítulo 1 sozinho). **Sem a chave, o
+capítulo 1 publicado fica exatamente como era** (`tools/verify_recusa.mjs` confere a Lei Pequena errando à moda antiga: apaga no 2º braseiro,
+frio, nenhuma recusa). Quando o Pedro aprovar o vídeo, `DURO` vira `true` e os ramos antigos saem.
+
+**O contrato (o motor).**
+- `ctx.recusa({ secs?, entrada?, onDark? })` (`types.ts`, `engine/roomctx.ts`): o julgamento falhou. O motor toca o erro e faz o escuro de §49
+  (2,5 s, ou o da sala: O Escuro 4 s); no escuro chama `onDark`, depois o **`recomecar()` da sala inteira** (sem ele, o `reset()`), devolve o dado
+  para a mão (`resetDie`), leva o jogador ao começo da sala se `entrada` e mostra a mensagem. Uma recusa de cada vez; fora da sala (o jogador saiu
+  no meio do erro) a sala recomeça sem escuro.
+- `Room.recomecar()`: volta ao começo tudo o que é da tentativa (cordas, cestos, pedras, braseiros e óleo, placas, calhas, lajes, frases, **o giz
+  escrito**: as casas da Lacuna e do Móbile, o chão da Lousa de Giz e do Fio Pesado). Não volta: segredos e constelações (o `reset` das peças os
+  desfazia: por isso o `recomecar` é separado), gemas e folhas, o pano queimado (é ler) e a lisa esfregada (o reset tira o progresso, não o
+  conhecimento). O `reset()` continua sendo o recomeçar do zero (o novo jogo, a tecla R).
+- `Room.estado()`: o estado do puzzle num objeto simples. O motor grava o do começo logo depois de montar a sala (`world.ts`, `ESTADO0`) e, no
+  desenvolvimento, avisa no console se um recomeçar não voltou a ele (`__mdd.recusa(i)`, `__mdd.estado(i)`, `__mdd.estado0(i)`, `__mdd.recusas()`).
+  27 salas o declaram (todas as de puzzle dos dois capítulos e a câmara da Galeria).
+- No construtor das salas de Fogo (`rooms/fire.ts`): `recomecar` = `reset(false)` (sem os panos e com `extra.recomecar` no lugar de `extra.reset`);
+  `spec.recusaEntrada` para as salas em que recomeçar fecha uma grade atrás do jogador. `punish`, a trava julgada na porta, a placa (`commit`) e as
+  salas de ordem chamam a recusa; `cite()` não faz nada; `failLines` sem frio.
+- **A mensagem** (`src/story/recusa.ts`, legenda do tipo `'recusa'`, que nenhum aviso esconde, 4,6 s): «A Casa recusou» · «Tudo voltou ao lugar.»,
+  nos três idiomas (texto final do narrador, 06/12: ver a última linha desta seção).
+- **O frio dos braseiros saiu** (era castigo de tempo; o custo agora é refazer a sala).
+
+**O gesto de julgamento, sala por sala** (montar não é tentar):
+- **salas de ordem do Fogo** (Casa Escreve, Pano, Lei Pequena, Claustro, Memória, Tribunal; a câmara da Galeria): a última ignição que a porta conta.
+  **A Casa só julga a ordem inteira** (antes, o 1º braseiro fora de ordem apagava tudo: um «não» parcial a cada passo, que a L2 tira; o verificador de
+  cada sala já contava as N! ordens inteiras); errada, a chama queima 1,3 s e vem a recusa;
+- **a trava de frases sem julgamento na porta** (O Que a Casa Confirma): as frases acendem sem «A Casa aceitou esta»; a Casa julga quando estão acesas
+  tantas quanto a trava pede (três);
+- a lousa da porta (A Lousa: 6 s parada), a placa (`commit`), a moldura que mostra um número (A Sombra), as três lousas (O Escuro: a recusa usa o
+  mesmo escuro de 4 s e a cal continua aparecendo nele), tudo apagado sem acertar (O Fogo que Corre), o fogo parado sem a cruz (Ponte de Madeira) ou
+  sem o CINCO (o Fio), o braseirinho do julgamento (A Balança), **a queda depois de a ponte ceder** (Ponte de Frases: a queda é o julgamento; cair
+  de uma laje sem a Casa pesar continua sendo só a volta à entrada; a ponte de quem veio antes, na abertura, já cai com a mensagem: ensina a recusa);
+- capítulo 2: o dado de Peso parado no prato julgado (s2, s7, s10, s12, s14, s15, s17), o dado na placa livre (s5, s13), o fogo parado (s6, s16).
+  Cair num poço (s3, s8, s9) continua sem recusa (erro de pé).
+
+**L2: o que saiu, sala por sala.**
+- *Motor:* «Leve demais» (`fire.ts`, `pesoFisica.ts`, `pesoRoda.ts`, `pesoGangorra.ts`, `pesoRoberval.ts`, `pesoMovel.ts`); `cite()`; o frio; a
+  opção `hints` não vale com a chave; `pesoMovel.assenta()` novo: a sala julga SEM destravar, e só destrava quando a Casa aceita (a viga errada não
+  pende); `pesoCestos`: `pede` sempre falso (os soquetes não piscam), o travessão errado não destrava, sem legenda.
+- *Capítulo 1 (com a chave):* a Lousa («Não era isso» e a casa lisa piscando); O Que a Casa Confirma (a legenda por frase certa; o BOATO que pisca na
+  lousa FICA, é o ensino da marca, e depois dele vem a recusa); A Balança («Os pesos subiram de volta»); a Ponte de Frases (o apontar dos braseiros
+  da Casa, «Alguma frase mentia.» e o dado olhando para eles); A Sombra («A frase mentia»); a Galeria (a ordem inteira); os Banhos Secos (o frio da
+  piscina funda: com três acesos a Casa só apaga, como no Vestíbulo); O Poço e O Vestíbulo ficam (introduções).
+- *Capítulo 2:* s1 «Leve demais»; s2 a balança que destrava e pende no erro, MAIS/MENOS e as palavras da porta lidas uma a uma; s5 a cópia ao vivo e a
+  cópia piscando, «O peso escreveu outra coisa.»; s6 a cópia ao vivo e piscando, «O fogo escreveu outra coisa.»; s7 o lado, «A balança pendeu.», a
+  Casa contando os boatos, o UM da lei pulsando; s9 a cartela IGUAL acesa com o dado no cesto; s10 o lado, a conta, o DOIS e a lisa pulsando, as
+  legendas; s12 o lado, «A balança pendeu.», os ganchos que estremecem; s13 a cópia ao vivo e piscando, a legenda; s14 as vigas que pendem, «O móbile
+  pendeu.», os pequenos que estremecem; s15 e s17 os soquetes piscando, o travessão pendendo, a legenda; s16 a cópia ao vivo e piscando, o soquete
+  que pisca pedindo a 2ª ignição, a legenda. A C7, a C8 e a s3 não tinham ajuda (só «Leve demais», que saiu).
+- **Ficam:** o ensino dos glifos (a palavra que acende quando o significado acontece: BRASEIRO, IGUAL, PEQUENO, GRANDE...; o TODOS que enche na
+  Memória; o TEMPO que pulsa), a resposta física (o cesto cai, o fogo corre, a placa afunda), o estado da máquina (os soquetes das ignições gastas, a
+  catraca, a roda IGUAL da s13), as âncoras de tempo, e as ajudas de execução (a mira que clareia a corda, o fantasma, «Longe demais»). A casa lisa
+  da Lousa (cap. 1) continua copiando a porta-lousa: é a frase «ACENDER ▢ BRASEIRO» com o número escrito, não uma vista de outra parte da sala.
+
+**Os verificadores.** Os que mediam um «medidor» com o lado que a balança pendia agora medem a L2 (só «não»): `verify_c2_lacuna` (de ~17 para ~32
+tentativas), `verify_c2_movel` (de ~12 para ~96), `verify_c2_cestos` (o atalho às cegas só com o «não»; e o motor conferido: `assenta`, `recusa`,
+nada pisca); os textos de `verify_c2_pratos`, `verify_c2_balanca_acesa` e `verify_c2_arquivo` dizem o erro da L2. **Novo:
+`tools/verify_recusa.mjs`** (pede servidor; entra no `npm run verificar -- --tudo`): a recusa em cada uma das 27 salas (o escuro, a mensagem
+visível, o estado do começo, o dado na mão) e o capítulo 1 sem a chave como era.
+
+**Testado no navegador, com ações de verdade** (andar, mirar, posicionar e arremessar o dado, riscar o giz pelo pincel; no celular emulado, pelos
+botões POSICIONAR e ARREMESSAR com toque): **A Lei Pequena** com `?duro=1` (UM, DOIS, TRÊS, QUATRO: os quatro acendem calados, o escuro, tudo
+apagado, o dado na mão, a mensagem; depois UM, QUATRO, DOIS, TRÊS abre; sem a chave, apaga no DOIS com frio, como antes); **A Balança que Fala**
+(UM e DOIS queimados, o dado na PENA: o travessão não se mexe, o escuro, os quatro cestos pendurados de novo e as cordas refeitas; depois TRÊS e
+QUATRO resolve); **O Fio Pesado** (o giz 2-6 e o fogo no 2 e no 6: a recusa apaga os braseiros, as calhas voltam e o giz riscado some; depois a
+solução inteira, com F e o dado segurando a 3-4 enquanto o fogo desce, abre). Vídeos: `docs/videos/reset_cap1.mp4` e `docs/videos/reset_cap2.mp4`;
+foto da mensagem: `docs/videos/reset_mensagem.png`.
+
+**Para decidir (o Pedro).**
+1. **A ordem inteira nas salas de ordem do capítulo 1** (com a chave): é a leitura do enigmista da L2 (o «não» no 1º braseiro errado era um oráculo
+   passo a passo). Muda o ritmo dessas salas mais do que o resto; o vídeo mostra.
+2. **A sala inteira, não o puzzle:** O Que a Casa Confirma, a Lousa, a Lousa de Pedra e Os Quatro Pratos têm etapas que abrem grade; com a recusa a
+   grade desce e o jogador volta à entrada para refazer tudo (a régua: «o reset da sala inteira»). Alternativa: o que abriu caminho fica aberto,
+   como um painel resolvido no The Witness.
+3. **O jogador fica onde está** na recusa (como no The Witness), a não ser nessas salas de grade e na Ponte de Frases. Alternativa: sempre à entrada.
+4. **O pensamento «A pedra ficou lá embaixo. Não volta sozinha.»** da s8 (a sala sem saída): explica a mecânica e não foi tocado (a s8 vai ser
+   refeita); o enigmista recomenda tirar na refação.
+
+**Para o narrador:** o texto da mensagem da recusa (`src/story/recusa.ts`, pt/en/es). **Para o cenógrafo:** nada obrigatório; se quiser, um
+detalhe que se veja voltando no escuro (as cordas novas pendem ainda balançando quando a luz volta).
+
+**O texto da mensagem (narrador, 06/12; decidido por recomendação, `CLAUDE.md` «Decisões de detalhe»):** «A Casa recusou» · «Tudo voltou ao lugar.» / «The House refused» · «Everything is back in place.» / «La Casa lo rechazó» · «Todo volvió a su lugar.». Seco porque é lido dezenas de vezes; a mesma família do aceite («A Casa leu»: a Casa sujeito, um verbo); diz o que aconteceu e nunca o porquê. Descartada: «A Casa não aceitou» · «Tudo como antes.» (o «não aceitou» é mais longo e soa como um quase; «como antes» não diz o que voltou).
+

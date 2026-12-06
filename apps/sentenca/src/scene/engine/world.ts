@@ -14,6 +14,7 @@ import { shortRoom, type MapLink, type MapRoom, type World } from '../../story/w
 import { MAP_AREA } from '../../book/pages';
 import type { Ctx, Room } from '../types';
 import { BUILDERS } from './constants';
+import { marcaEstado0 } from './roomctx';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface WorldCtx {
@@ -123,6 +124,7 @@ export function createWorld(cx: WorldCtx) {
       if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
       cx.scene.add(room.group);
       cx.rooms.push(room);
+      marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa
       cx.lutFor(room.chapter ?? 1); // (a paleta do capítulo já fica pronta no carregamento: nada de engasgo ao cruzar de um capítulo para o outro)
     });
     // OS TÍTULOS DOS AUTOS (HISTORIA.md, parte D; story/autos.ts): uma palavra a giz no alto da entrada de cada sala de puzzle, pelo lado de

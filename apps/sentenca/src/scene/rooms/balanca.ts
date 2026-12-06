@@ -19,7 +19,7 @@ import { emberTexture } from './fire';
 import { drawGlyphPart } from '../../book/font';
 import { glyphsOf } from '../../story/lexicon';
 import { mkBox, shotGate } from './shell';
-import { CAP2 } from '../plan';
+import { CAP2, DURO } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
 
@@ -687,6 +687,10 @@ export function buildBalanca(ctx: Ctx): Room {
             solved = true;
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
             ctx.sfx('piece');
+          } else if (DURO) {
+            // (L2/L3, DESIGN.md §159) a recusa: no escuro, os pesos voltam às cordas e o braseirinho apaga (sem frio, sem legenda que explique)
+            coldT = 99;
+            ctx.recusa();
           } else {
             ctx.sfx('error');
             ctx.caption(Tr('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), Tr('Os pesos subiram de volta.', 'The weights went back up.', 'Los pesos volvieron a subir.'), '#cfc6e8');
@@ -741,6 +745,17 @@ export function buildBalanca(ctx: Ctx): Room {
     },
     isSolved: () => solved,
     reset,
+    // (L3) a recusa: as cordas refeitas, os pesos pendurados, o travessão no meio, o braseirinho apagado
+    recomecar() {
+      hangAll();
+      theta = 0;
+      omega = 0;
+      placeBalance();
+      coldT = 0;
+      judgeT = -1;
+      judgeFlame.visible = false;
+    },
+    estado: () => ({ pesos: weights.map((w) => w.state), julga: judgeT >= 0, solved, frio: coldT > 0 }),
     dispose() {},
   };
 }

@@ -11,8 +11,8 @@
 //   4. o dado vai no OUTRO prato (o hábito da s7, «o dado na esquerda», não fica no meio).
 // Na moldura: «DOIS BOATO IGUAL VERDADE CONFIRMADO» (a lei do Tribunal) e os boatos «ACENDER BRASEIRO UM» · «UM E QUATRO» · «DOIS E TRÊS» ·
 // «TRÊS E QUATRO». O número DEPOIS da coisa é nome («ACENDER BRASEIRO TRÊS»: o braseiro TRÊS aceso), o de ANTES é quantidade (LINGUA.md).
-// O erro mostra o porquê: pende (MAIS e MENOS); ou fica no meio e a Casa conta os boatos verdadeiros daquele conjunto (o DOIS da lei pulsa se a
-// conta não dá dois; a moldura da lisa pulsa se o TRÊS não caiu); depois o escuro (§49), que repõe tudo.
+// O erro (a lei L2/L3, DESIGN.md §159): só «não». Nada pende, a Casa não conta os boatos, a lei e a lisa não pulsam; ela recusa e, no escuro, a
+// sala inteira volta ao começo (a lisa esfregada continua lida: o reset tira o progresso, não o conhecimento).
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../src/scene/rooms/c2arquivo.ts', import.meta.url), 'utf8');
@@ -430,9 +430,9 @@ const segIgn = 1.2 + 0.3 + SALA.tempo.corda + SALA.tempo.queda; // mirar e arrem
 const segJ = (k) => k * segIgn + 1.5 + SALA.tempo.leitura + SALA.tempo.pesa + 2 * SALA.tempo.conta + 2.6 + 2.5; // + o dado, a leitura, o ferrolho, a conta, o erro, o escuro
 const media = (ts) => ts.reduce((s, t) => s + segJ(popcount(t.m)), 0) / ts.length;
 console.log(`  chutar ao acaso: ${TENT.length} combinações; ~${((TENT.length + 1) / 2).toFixed(1)} tentativas de ~${Math.round(media(TENT))} s (~${Math.round((((TENT.length + 1) / 2) * media(TENT)) / 60)} min)`);
-console.log(`  quem entende a balança e testa o que fica no meio: ${soBal.length} (${((soBal.length + 1) / 2).toFixed(1)} na média, ~${Math.round((((soBal.length + 1) / 2) * media(soBal)) / 60)} min); cada erro no meio mostra o que falhou`);
+console.log(`  quem entende a balança e testa o que fica no meio: ${soBal.length} (${((soBal.length + 1) / 2).toFixed(1)} na média, ~${Math.round((((soBal.length + 1) / 2) * media(soBal)) / 60)} min); com a L2 o erro não mostra o que falhou`);
 console.log(`  com a lisa lida, a balança deixa ${comTres.length} (${((comTres.length + 1) / 2).toFixed(1)} na média); quem lê tudo: 1`);
-console.log(`  quem lê as frases e ignora a lisa: ${semLisa.length} respostas, metade de sorte; o erro (a lisa pulsa, a lei não) manda esfregá-la`);
+console.log(`  quem lê as frases e ignora a lisa: ${semLisa.length} respostas, metade de sorte (com a L2 a lisa não pulsa no erro: nada manda esfregá-la, só o ensino da s10)`);
 console.log(`  quem lê as frases e ignora a balança: ${semBal.length} conjuntos, e ainda o lado do dado (${semBal.length * 2} tentativas)`);
-console.log(fail ? '\nFALHOU' : '\nOK: O Arquivo Alto tem uma resposta só; a balança, a tábua lisa (o giz) e todas as frases são necessárias, o erro mostra o porquê e tudo se alcança e se lê.');
+console.log(fail ? '\nFALHOU' : '\nOK: O Arquivo Alto tem uma resposta só; a balança, a tábua lisa (o giz) e todas as frases são necessárias, o erro diz só «não» (L2) e tudo se alcança e se lê.');
 process.exit(fail ? 1 : 0);

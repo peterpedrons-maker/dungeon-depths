@@ -258,7 +258,8 @@ export function buildC2Pratos(ctx: Ctx): Room {
       if (s) {
         judge = { s, t: 0, ok: null, dark: false, lv0: s.target() === 0, th0: only(other(s), 3) };
         judged = s;
-        s.unlock();
+        // (L2, DESIGN.md §159) o julgamento diz só sim ou não: os pinos só saem quando a Casa aceita (a balança errada não pende para mostrar o lado)
+        if (judge.lv0 && judge.th0) s.unlock();
       }
     }
     let dLevel = false;
@@ -266,8 +267,8 @@ export function buildC2Pratos(ctx: Ctx): Room {
     if (judge) {
       const j = judge;
       j.t += dt;
-      j.s.show = true;
-      if (j.ok === null && j.t > 1.1 && j.s.settled) {
+      j.s.show = j.lv0 && j.th0; // (L2: MAIS, MENOS e IGUAL só na que a Casa aceitou)
+      if (j.ok === null && j.t > 1.1 && (j.s.settled || !(j.lv0 && j.th0))) {
         j.ok = j.lv0 && j.th0;
         j.t = 0;
         if (j.ok) {
@@ -275,19 +276,11 @@ export function buildC2Pratos(ctx: Ctx): Room {
           ctx.sfx('door');
         }
       }
-      if (j.ok !== null) {
-        // (as palavras da porta dizem o que a Casa pesou no pouso, cada uma por si)
-        dLevel = j.lv0;
-        dThree = j.th0;
-      }
-      // o erro: as palavras ficam à vista um pouco; depois o escuro, e no escuro os pinos voltam
-      if (j.ok === false && j.t > 2.2 && !j.dark) {
+      // (L2) as palavras da porta não leem o que a Casa pesou, palavra por palavra: só acendem todas, quando ela aceita
+      // o erro (L3): a Casa recusa; no escuro a sala inteira volta ao começo (a grade desce: ele volta à entrada)
+      if (j.ok === false && j.t > 0.6 && !j.dark) {
         j.dark = true;
-        ctx.blackout(2.5, () => {
-          j.s.lock();
-          j.s.show = false;
-          judge = null;
-        });
+        ctx.recusa({ entrada: true });
       }
       if (j.ok) {
         dLevel = true;
@@ -386,6 +379,18 @@ export function buildC2Pratos(ctx: Ctx): Room {
       for (const s of scales) s.reset();
       for (const p of [...phG.panels, ...phD.panels]) p.fire = 0;
     },
+    // (L3) a recusa: a grade do meio desce, os pinos voltam, o julgamento esquece
+    recomecar() {
+      gateOpen = false;
+      gateT = 0;
+      judge = null;
+      judged = null;
+      gate.open = 0;
+      gate.set(0);
+      for (const sc of scales) sc.reset();
+      for (const p of [...phG.panels, ...phD.panels]) p.fire = 0;
+    },
+    estado: () => ({ grade: gateOpen, solved, julga: !!judge, travadas: low.map((sc) => sc.locked) }),
     skip() {
       solved = true;
       gateOpen = true;

@@ -726,16 +726,12 @@ export function buildC2Ensaio(ctx: Ctx): Room {
       gradeWeb.scale.y = 1 + 0.04 * k;
     }
     cestos.update(dt, t);
-    // os soquetes da porta: acesos a cada ignição; os que faltam piscam quando o dado de Peso espera num prato (a Casa diz «ACENDER DOIS»)
+    // os soquetes da porta: acesos a cada ignição (L2, DESIGN.md §159: os que faltam não piscam mais quando o dado espera num prato)
     socks.forEach((m, j) => {
       let k = 0;
       if (solved()) (m.color.setHex(0xffd36b), (k = 3));
       else if (j < cestos.used) (m.color.setHex(0xff7a2e), (k = 3));
-      else if (cestos.pede) {
-        const on = Math.sin(t * 9) > 0;
-        m.color.setHex(on ? 0x8a3a18 : 0x2a1a14);
-        k = on ? 2.5 : 0;
-      } else m.color.setHex(0x2a1a14);
+      else m.color.setHex(0x2a1a14);
       sockGlow[j].intensity = k;
     });
     portaLine.update(ctx.paused() ? 0 : dt, t);
@@ -833,6 +829,9 @@ export function buildC2Ensaio(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
+    // (L3, DESIGN.md §159) a recusa: a balança e os cestos voltam ao começo; a folha p27 e o desvio da grade ficam
+    recomecar: () => cestos.recomecar(),
+    estado: () => ({ cestos: cestos.state().cestos, used: cestos.used, fase: cestos.fase, solved: solved() }),
     reset() {
       cestos.reset();
       doorK = 0;

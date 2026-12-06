@@ -24,6 +24,7 @@ import { makeBrazier, type Brazier } from '../brazier';
 import type { Box, Rect } from '../types';
 import { T } from '../../i18n';
 import { glyphsOf } from '../../story/lexicon';
+import { DURO } from '../plan';
 
 const mkBox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({
   min: new THREE.Vector3(x0, y0, z0),
@@ -769,7 +770,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
           });
           hold(false); // (a ponte de quem veio antes caiu: daqui em diante o fogo é do jogador)
           brCold = 1.2;
-          citeBack = 1;
+          citeBack = DURO ? 0 : 1; // (L2, DESIGN.md §159: com as leis novas a Casa não aponta os braseiros dela depois da queda)
           collapsing = true;
           ctx.shake(1.6, 0.3, 0.8); // (o tranco: ela cedeu)
           ctx.sfx('bridgeBreak'); // (as travas estalam e soltam, as lajes raspam e batem no fundo do fosso, o entulho e as travas assentam)
@@ -788,11 +789,15 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
       // caiu no fosso (a ponte cedeu, ou ele andou para fora de uma laje): o escuro, e ele volta à entrada
       if (!falling && feet < -1 && ctx.here()) { // (só com o jogador nesta sala: as vizinhas também rodam o `update`)
         falling = true;
-        ctx.blackout(2.5, () => {
-          collapsing = false;
-          ctx.toEntrance();
-          falling = false;
-        });
+        if (DURO && collapsing)
+          // (L3, DESIGN.md §159) a ponte cedeu: a queda É o julgamento. A recusa: o escuro, a sala volta ao começo, ele volta à entrada, a mensagem
+          ctx.recusa({ entrada: true });
+        else
+          ctx.blackout(2.5, () => {
+            collapsing = false;
+            ctx.toEntrance();
+            falling = false;
+          });
       }
       // a luz voltou depois de a ponte ceder: a Casa aponta os braseiros dela, à vista ("conte isto"), e diz o que houve, sem dizer onde
       if (citeBack === 1 && ctx.dark() >= 1) citeBack = 2;
@@ -954,6 +959,25 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
       for (let q = 0; q < DN; q++) dp[q * 3 + 1] = -50;
       opening(); // (recomeçar a sala: de novo a ponte de quem veio antes)
     },
+    // (L3) a recusa: as lacunas vazias, os pares apagados, as lajes no fundo; a ponte de quem veio antes NÃO volta (ela é a abertura)
+    recomecar() {
+      falling = false;
+      weigh = -1;
+      weighLie = false;
+      collapsing = false;
+      citeBack = 0;
+      pointT = 0;
+      brCold = 0;
+      FPF_ROWS.forEach((_, r) => {
+        if (hasNum(r)) showNum(r, -1);
+        if (hasSize(r)) setSize(r, null, true);
+        sentences[r].off = 0;
+      });
+      hold(false);
+      prevLit = api.lines().map((l) => l.lit);
+    },
+    // (as lacunas do JOGADOR: enquanto a ponte de quem veio antes está em pé, nenhuma)
+    estado: () => ({ num: sentences.map((S) => (held ? -1 : S.num)), tam: sentences.map((S) => (held ? null : S.size)) }),
     // salvamento: a sala volta resolvida (o construtor reacende os glifos certos e a frase da porta; os pares certos acendem, as lacunas se
     // escrevem e as lajes ficam em cima)
     skip() {

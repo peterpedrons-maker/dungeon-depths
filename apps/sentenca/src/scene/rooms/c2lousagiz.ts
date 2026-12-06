@@ -916,6 +916,14 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     fase = 'livre';
   };
 
+  // (L3, DESIGN.md §159) a recusa: as pedras penduradas, a roda e o centro afundado como no começo, as cordas frias, e o giz que ele escreveu na
+  // lousa do chão apagado (o segredo da p25 fica)
+  const recomecar = () => {
+    resetGrade();
+    ctx.chalk.clear(gridFloor);
+    releaseDie = true; // (o dado que ficou na placa não pede outro julgamento: volta para a mão)
+  };
+
   const update = (dt: number, t: number) => {
     clock += dt;
     gate.tick();
@@ -1001,25 +1009,15 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     for (let j = 0; j < socks.length; j++) socks[j].color.setHex(solved ? 0xffd36b : j < used ? 0xff7a2e : 0x2a1a14);
     if (solved) live.draw(ALVO.p, lines(), '#ffd36b', 1.2);
     else if (fase === 'erro') {
+      // (L2/L3, DESIGN.md §159) a cópia não pisca o que ele escreveu: a Casa recusa e, no escuro, a sala volta ao começo (o giz da lousa apagado)
       if (!ctx.paused() && failT < 90) failT -= dt;
-      const blink = Math.floor(failT * 6) % 2 === 0;
-      live.draw(blink ? drawing() : [], blink ? lines() : [], '#ff8a5a', 0.6);
+      live.draw([], [], '#ffb048', COPY_GLOW);
       if (failT < 0) {
         failT = 99; // (o escuro: espera a Casa repor)
-        // (o escuro só com o jogador aqui, DESIGN.md §133.2; quem saiu da sala no meio do erro encontra tudo reposto)
-        if (ctx.here())
-          ctx.blackout(SALA.tempo.escuro, () => {
-            resetGrade();
-            releaseDie = true;
-            ctx.sfx('rise');
-          });
-        else {
-          resetGrade();
-          releaseDie = true;
-        }
+        ctx.recusa({ secs: SALA.tempo.escuro });
       }
     } else {
-      live.draw(drawing(), lines(), '#ffb048', COPY_GLOW);
+      live.draw([], [], '#ffb048', COPY_GLOW); // (L2: a cópia não acompanha ao vivo; fica vazia até a Casa aceitar)
       // a leitura: as duas cordas caíram, nada se mexe, e o dado de Peso descansa numa placa livre (depois de um erro, ele volta antes)
       if (used === SALA.n && settled() && !releaseDie && dieCell() >= 0) {
         if (!ctx.paused()) readT += dt;
@@ -1034,9 +1032,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
           } else {
             fase = 'erro';
-            failT = SALA.tempo.erro; // (a cópia pisca o que ele escreveu; depois o escuro, e no escuro a Casa repõe)
-            ctx.sfx('error');
-            ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), T('O peso e o giz escreveram outra coisa.', 'The weight and the chalk wrote something else.', 'El peso y la tiza escribieron otra cosa.'), '#cfc6e8');
+            failT = 0.4; // (L3: a recusa logo em seguida)
           }
         }
       } else readT = 0;
@@ -1290,6 +1286,8 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
+    recomecar,
+    estado: () => ({ fase, used, grupos: grupos.map((g) => g.state), giz: ctx.chalk.dotsOn(gridFloor).length > 0, solved }),
     reset() {
       resetGrade();
       solved = false;

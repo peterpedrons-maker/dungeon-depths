@@ -36,7 +36,7 @@ import { shotGate, slopedWall, stairs } from './shell';
 import { paleStone, ropeMat0 } from './c2lousapedra';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
-import { T, type Tx } from '../../i18n';
+import { T } from '../../i18n';
 
 // ── A SALA (tools/verify_c2_movel.mjs LÊ este bloco: JSON puro entre `const SALA =` e `// fim da SALA`) ──
 // Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z); y = 0 é o CHÃO e a galeria fica em `GAL` (`entranceY`).
@@ -992,10 +992,7 @@ export function buildC2Movel(ctx: Ctx): Room {
       o.funil.wait = 0.25;
       return;
     }
-    if (n !== null && n > resta) {
-      o.funil.tw = 0.6;
-      ctx.sfx('chainRun');
-    }
+    // (L2, DESIGN.md §159: os pequenos não estremecem mais quando o funil não tem tantos; o giz sai, como com qualquer boato)
     if (temGiz(c)) {
       ctx.chalk.clear(c.mesh);
       c.puff.burst();
@@ -1055,11 +1052,11 @@ export function buildC2Movel(ctx: Ctx): Room {
     fase = 'livre';
     ft = 0;
   };
-  const fail = (t: number, why: Tx) => {
-    fase = 'erro';
-    failT = t;
-    ctx.sfx('error');
-    ctx.caption(T('A Casa não aceitou', 'The House did not accept it', 'La Casa no lo aceptó'), why, '#cfc6e8');
+  // (L3, DESIGN.md §159) a recusa: as cordas refeitas, os funis cheios, a frase apagada, o giz da casa da ordem apagado (a demonstração fica)
+  const recomecar = () => {
+    resetAll();
+    if (temGiz(ordem.casa)) ctx.chalk.clear(ordem.casa.mesh);
+    releaseDie = true; // (o dado que ficou no prato não pede outro julgamento: volta para a mão)
   };
   const burn = (c: Corda) => {
     c.state = 'burn';
@@ -1285,18 +1282,23 @@ export function buildC2Movel(ctx: Ctx): Room {
         if (!ctx.paused()) readT += dt;
         if (readT > TQ.leitura) {
           readT = 0;
-          fase = 'pesa';
           ft = 0;
           movel.dieFrozen = on;
-          movel.show = true;
-          movel.unlock();
+          // (L2, DESIGN.md §159) só sim ou não: o móbile só destrava quando tudo assenta; errado, nenhuma viga pende (nem qual, nem o lado)
+          if (movel.assenta()) {
+            fase = 'pesa';
+            movel.show = true;
+            movel.unlock();
+          } else {
+            fase = 'erro';
+            failT = TQ.pesa;
+          }
         }
       } else readT = 0;
     } else if (fase === 'pesa') {
       ft += dt;
       if (ft > TQ.pesa && movel.settled) {
-        if (!movel.level()) fail(TQ.erro, T('O móbile pendeu.', 'The mobile tipped.', 'El colgante se inclinó.'));
-        else {
+        {
           fase = 'certo';
           solved = true;
           ft = 0;
@@ -1310,17 +1312,8 @@ export function buildC2Movel(ctx: Ctx): Room {
       if (!ctx.paused() && failT < 90) failT -= dt;
       if (failT < 0) {
         failT = 99;
-        // (o escuro só com o jogador aqui, DESIGN.md §133.2; quem saiu da sala no meio do erro encontra tudo reposto)
-        if (ctx.here())
-          ctx.blackout(TQ.escuro, () => {
-            resetAll();
-            releaseDie = true;
-            ctx.sfx('rise');
-          });
-        else {
-          resetAll();
-          releaseDie = true;
-        }
+        // (L3: a recusa; no escuro a sala volta ao começo e a Casa apaga o giz que ele escreveu na casa da ordem)
+        ctx.recusa({ secs: TQ.escuro });
       }
     }
     portaLine.update(ctx.paused() ? 0 : dt, t);
@@ -1501,6 +1494,8 @@ export function buildC2Movel(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
+    recomecar,
+    estado: () => ({ fase, cordas: cordas.map((c) => c.state), ordem: ordem.fase, giz: temGiz(ordem.casa), solved }),
     reset() {
       resetAll();
       if (temGiz(ordem.casa)) ctx.chalk.clear(ordem.casa.mesh);

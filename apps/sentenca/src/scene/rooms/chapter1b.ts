@@ -13,6 +13,7 @@ import type { Box, Rect } from '../types';
 import { windNear } from '../ambience';
 import { descendingFog, NEBLINA_OFF } from '../neblina';
 import { T } from '../../i18n';
+import { DURO } from '../plan';
 
 const mkBox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({
   min: new THREE.Vector3(x0, y0, z0),
@@ -201,8 +202,8 @@ function sombraExtra(api: FireExtraApi): FireExtra {
           mismatch += ctx.paused() ? 0 : dt;
           if (mismatch > 3) {
             mismatch = 0;
-            api.punish(6);
-            ctx.caption(T('A frase mentia', 'The sentence lied', 'La frase mentía'), '', '#cfc6e8');
+            api.punish(6); // (com as leis novas: a recusa, DESIGN.md §159)
+            if (!DURO) ctx.caption(T('A frase mentia', 'The sentence lied', 'La frase mentía'), '', '#cfc6e8');
           }
         } else mismatch = 0;
       }
@@ -217,6 +218,9 @@ function sombraExtra(api: FireExtraApi): FireExtra {
         s.k = 0;
         s.m.material.opacity = 0;
       });
+    },
+    recomecar() {
+      mismatch = 0;
     },
     rects: () => rects,
   };
@@ -315,6 +319,10 @@ function escuroExtra(api: FireExtraApi): FireExtra {
         if (nums.every((n, k) => n === WANT[k])) {
           api.markSolved();
           ctx.sfx('door');
+        } else if (DURO) {
+          // (L3, DESIGN.md §159) a recusa: o mesmo escuro de 4 s (a cal aparece nele), e no escuro a sala volta ao começo
+          settle = -1e9; // (até o escuro, não julga de novo)
+          ctx.recusa({ secs: 4 });
         } else {
           boards.forEach((b) => b.grid.clear());
           ctx.sfx('error');
@@ -332,6 +340,15 @@ function escuroExtra(api: FireExtraApi): FireExtra {
       dark = 0;
       lastSig = '';
     },
+    recomecar() {
+      boards.forEach((b) => b.grid.clear());
+      settle = 0;
+      lastSig = '';
+      idle.fill(0);
+      dark = ctx.dark() > 0.5 ? 4.6 : 0; // (no escuro da recusa as lousas não aceitam fogo, como antes)
+      darkWas = false; // (o recomeçar reacende os braseiros dos cantos: no próximo quadro eles se apagam de novo, até a luz voltar)
+    },
+    estado: () => ({ lousas: boards.map((b) => b.grid.points().length) }),
   };
 }
 export const FIRE_ESCURO: FireSpec = {
@@ -740,9 +757,15 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
       }
       // tudo apagado sem acertar: escuro, e a Casa reabastece
       if (!api.solved() && refill < 0 && used.some(Boolean) && litNow.length === 0 && !chans.some((c) => c.t >= 0)) {
-        refill = 1.2;
-        ctx.sfx('error');
-        ctx.blackout(2.5);
+        if (DURO) {
+          // (L3, DESIGN.md §159) a recusa: no escuro, a Casa reabastece tudo (o recomeçar)
+          refill = 1e9;
+          ctx.recusa();
+        } else {
+          refill = 1.2;
+          ctx.sfx('error');
+          ctx.blackout(2.5);
+        }
       }
       if (refill >= 0) {
         refill -= step;
@@ -756,6 +779,11 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
       refill = -1;
       C.reset();
     },
+    recomecar() {
+      refillAll();
+      refill = -1;
+    },
+    estado: () => ({ usados: used.filter(Boolean).length, correndo: chans.filter((c) => c.t !== -1).length }),
     bonus: C.bonus,
     rects: () => [...rects, ...C.rect()],
     interactables: [C.niche.interactable],
@@ -956,6 +984,13 @@ function claustroExtra(api: FireExtraApi, vento: boolean): FireExtra {
       C.reset();
       for (const f of frieze) f.k = 0;
     },
+    // (L3) a recusa: os estandartes voltam (queimar um é parte da tentativa) e os fogaréus se apagam
+    recomecar() {
+      banners.forEach((b) => b.restore());
+      restoreT = -1;
+      wind?.reset();
+    },
+    estado: () => ({ estandartes: banners.map((b) => b.k > 0 || b.burning) }),
     bonus: C.bonus,
     rects: () => [...C.rect(), ...basinRects, [fx - 1.0, fz - 0.3, fx + 1.0, fz + 0.5] as Rect, ...(wind?.rects ?? [])],
     // (cenógrafo, §154) a NÉVOA DO AR do Claustro: a neblina que entra pela abertura se espalha pela sala. Densa no alto e perto da abertura,

@@ -10,6 +10,7 @@ import type { Rect } from '../types';
 import { shotGate } from './shell';
 import { diary, diaryStore } from '../../story/diary';
 import { T } from '../../i18n';
+import { DURO } from '../plan';
 
 // ── constelação: tochas que escrevem (§3) ─────────────────────────────────
 // `cells[i]` = casa da grade da tocha i (null = isca, fora da grade). Acender EXATAMENTE as tochas do alvo, nenhuma outra, faz o braseiro
@@ -417,13 +418,15 @@ function confirmaExtra(api: FireExtraApi): FireExtra {
   let gateK = 0;
   let idle = 0;
   let boatoT = 0; // o glifo BOATO pisca
+  let boatoWas = false;
   let rejectT = -1;
+  let recusar = false; // (L3, DESIGN.md §159) o BOATO terminou de piscar: a Casa recusa (o escuro, e a sala inteira volta ao começo)
   const gate = shotGate(ctx.die);
   return {
     update(dt, t) {
       gate.tick();
       board.update(dt, t);
-      if (!solved && rejectT < 0) {
+      if (!solved && rejectT < 0 && (!DURO || (boatoT <= 0 && !recusar))) {
         const i = board.hit();
         if (i >= 0 && gate.take() && !board.grid.lit[i]) {
           board.grid.ignite(i);
@@ -455,6 +458,12 @@ function confirmaExtra(api: FireExtraApi): FireExtra {
         }
       }
       boatoT = Math.max(0, boatoT - dt);
+      // (com a chave das leis novas) o glifo BOATO pisca, que é o ensino da marca; depois a recusa
+      if (DURO && boatoT <= 0 && rejectT < 0 && !recusar && board.grid.points().length === 0 && boatoWas) {
+        recusar = true;
+        ctx.recusa({ entrada: true });
+      }
+      boatoWas = boatoT > 0;
       for (const p of boato.panels) if (p.id === 'boato') p.fire = boatoT > 0 ? (Math.floor(boatoT * 6) % 2 ? 1 : 0.1) : 0;
       for (const p of conf.panels) p.fire = (p.fire ?? 0) + ((solved ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 4);
       gateK += ((solved ? 1 : 0) - gateK) * Math.min(1, dt * 1.5);
@@ -469,6 +478,20 @@ function confirmaExtra(api: FireExtraApi): FireExtra {
       rejectT = -1;
       board.grid.clear();
     },
+    // (L3) a recusa: a lousa apaga e a grade desce (o jogador volta ao começo da sala: `recusaEntrada`)
+    recomecar() {
+      solved = false;
+      gateK = 0;
+      grate.position.y = 0;
+      gBox.min.y = 0;
+      idle = 0;
+      boatoT = 0;
+      boatoWas = false;
+      rejectT = -1;
+      recusar = false;
+      board.grid.clear();
+    },
+    estado: () => ({ lousa: solved, pontos: board.grid.points().length }),
     rects: () => (gateK < 0.75 ? [[X0 - 1, GZ - 0.12, X1 + 1, GZ + 0.12]] : []),
     skip() {
       solved = true;
@@ -500,6 +523,7 @@ export const FIRE_CONFIRMA: FireSpec = {
   ],
   rule: { kind: 'order', seq: [1, 3, 0, 2], hints: false, penalty: 8 }, // DOIS, QUATRO, UM, TRÊS
   lock: { penalty: 4 },
+  recusaEntrada: true, // (L3: recomeçar fecha a grade entre as duas câmaras; quem estava do lado dos braseiros volta à entrada)
   words: ['acender', 'conf'],
   tablets: [
     { lines: [fc('n1', 'antes', 'n3', 'conf', true), fc('n3', 'antes', 'n2', 'boato')], wall: 'left', dz: 9, size: 0.45, lit: true },
