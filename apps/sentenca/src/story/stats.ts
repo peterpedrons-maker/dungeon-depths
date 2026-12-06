@@ -37,7 +37,16 @@ const send = (path: string, title: string, event: boolean) => {
       rnd: Math.random().toString(36).slice(2),
     });
     if (event) q.set('e', 'true');
-    else if (document.referrer) q.set('r', document.referrer);
+    else {
+      // (DESIGN.md §168) dentro da moldura da tela cheia, quem trouxe o jogador é o referrer da página de cima, não o do iframe
+      let ref = document.referrer;
+      try {
+        if (window.top !== window.self) ref = window.top!.document.referrer;
+      } catch {
+        /* ok */
+      }
+      if (ref) q.set('r', ref);
+    }
     const img = new Image();
     img.src = `${ENDPOINT}?${q.toString()}`;
   } catch {

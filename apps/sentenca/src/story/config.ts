@@ -46,6 +46,7 @@ export interface Config {
   brightness: number; // -5 a 5
   fov: number; // campo de visão horizontal, em graus
   fpsCap: 0 | 30 | 60; // 0 = sem limite
+  fullscreen: boolean; // (DESIGN.md §168) o jogador quer tela cheia: o jogo a pede de novo a cada gesto se ela cair (padrão no PC)
   // controles
   mouseSens: number; // 1 a 10
   touchSens: number;
@@ -83,6 +84,7 @@ export const DEFAULT_CONFIG: Config = {
   brightness: 0,
   fov: 95,
   fpsCap: 0,
+  fullscreen: !COARSE_DEV,
   mouseSens: 5,
   touchSens: 5,
   invertY: false,

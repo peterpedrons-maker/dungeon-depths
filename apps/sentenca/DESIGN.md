@@ -7452,3 +7452,26 @@ Sem mexer no puzzle nem pôr texto novo na sala (nenhum pensamento, nenhuma fala
 - **Atualizados para a máquina nova:** o comentário de `src/story/autos.ts` (s15) e a seção da s15 em `docs/cap2/textos.md` (o nome, a legenda, o
   título, o «sem pensamento» agora diante da roda, as frases novas e o erro, que é a recusa L3 de `story/recusa.ts` nos três idiomas). Nenhum texto
   do jogo mudou (a legenda, o nome na tela e a recusa já estavam nos três idiomas).
+
+## 168. A tela cheia que não cai e é forçada (pedido do Pedro, 06/12)
+
+> «Quando o jogo está em tela cheia, assim que começa um loading, sai da tela cheia» (no navegador, sem instalar; mais no PC). E: «no PC já deveria
+> forçar ele começar em tela cheia, não ter apenas a opção».
+
+- **Por que caía.** O jogo recarrega a página para começar, continuar, apagar o espaço ativo e voltar à tela inicial (`save.ts` `play`, `scene.ts`
+  `toTitle`), e todo navegador sai da tela cheia quando a página recarrega. Não há como manter a tela cheia de uma página através do recarregar.
+- **A moldura.** No navegador, a página de cima virou uma moldura: um iframe do próprio jogo (mesmo endereço) ocupando a tela toda (`src/main.tsx`;
+  o jogo de antes está em `src/boot.tsx`, carregado só dentro do iframe). A tela cheia é pedida na página de cima, e o jogo recarrega dentro do
+  iframe sem que ela caia. Sem moldura: no app instalado (já é tela cheia), no `?admin=1`, no `?bench=1`, nos testes automáticos
+  (`navigator.webdriver`: os verificadores continuam vendo a página como antes), onde não há tela cheia (iPhone) e com `?semmoldura`.
+- **Forçada.** Configurações → Imagem → Modo de tela agora é uma escolha **gravada** (`config.fullscreen`): no PC começa em **Tela cheia**, no celular
+  em Janela. Com Tela cheia, se ela cair (o Esc segurado, trocar de janela), o próximo clique, toque ou tecla a pede de novo (`src/fullscreen.ts`;
+  o navegador só deixa pedir dentro de um gesto do jogador, então o 1º clique na tela de carregamento ou no idioma já entra). Com Janela, sai e
+  não volta.
+- **O mouse preso e a tela cheia no mesmo clique.** Pedir a tela cheia gasta o gesto, e o navegador recusava prender o mouse no mesmo clique
+  (medido: `NotAllowedError`). A tela cheia é pedida um tique depois do soltar, quando o jogo já prendeu o mouse no apertar; assim os dois dão certo.
+- **O Esc.** No Chrome e no Edge, com a tela cheia o jogo trava o Esc (`navigator.keyboard.lock`): o Esc abre a pausa sem sair da tela cheia, e
+  sair dela é segurar o Esc (o navegador avisa). No celular, ao entrar, a tela deita (como antes).
+- **As estatísticas.** Dentro da moldura, quem trouxe o jogador é o referrer da página de cima (`stats.ts`), não o do iframe.
+- **Testado** (Chromium, 1280×720, sem a marca de teste automático): o 1º clique no jogo prende o mouse e entra em tela cheia; o Esc abre a pausa e a
+  tela cheia fica; «Voltar à tela inicial» recarrega o jogo e a tela cheia fica; recarregar o iframe à mão, idem; nenhum erro de página.

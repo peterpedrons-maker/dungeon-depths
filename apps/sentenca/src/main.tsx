@@ -1,32 +1,35 @@
-import { createRoot } from 'react-dom/client';
-import App from './App';
-import { stats } from './story/stats';
-import { players } from './story/players';
-import { reports } from './story/relatorios';
-import { Admin } from './ui/Admin';
-import './index.css';
-import './ui/frames.css';
+// A ENTRADA (DESIGN.md §168). No navegador (não no app instalado), a página de cima é só uma MOLDURA com o jogo num iframe que ocupa tudo:
+// o jogo recarrega a página para começar e continuar (save.ts `play`), e recarregar a página de cima tiraria a tela cheia; recarregando só o
+// iframe, ela fica (src/fullscreen.ts). Sem moldura: dentro do iframe, no app instalado, no ?admin=1, no ?bench=1, nos testes automáticos e
+// onde não há tela cheia (iPhone).
+const q = new URLSearchParams(location.search);
+const d = document as Document & { webkitFullscreenEnabled?: boolean };
+const shell =
+  window.top === window.self &&
+  !q.has('admin') &&
+  !q.has('bench') &&
+  !q.has('semmoldura') &&
+  !navigator.webdriver &&
+  !!(d.fullscreenEnabled || d.webkitFullscreenEnabled) &&
+  !matchMedia('(display-mode: standalone)').matches &&
+  !matchMedia('(display-mode: fullscreen)').matches;
 
-// ?admin=1: a TELA DE ADMINISTRADOR do Pedro (ui/Admin.tsx, DESIGN.md §108) no lugar do jogo; nada de motor, nada contado
-const ADMIN = new URLSearchParams(location.search).has('admin');
-createRoot(document.getElementById('root')!).render(ADMIN ? <Admin /> : <App />);
-if (!ADMIN) {
-  stats.view(); // abriu o jogo (as estatísticas do Pedro, DESIGN.md §107: só no jogo publicado)
-  players.session(); // (e a linha deste aparelho no Supabase, §108)
-  reports.start(); // (e os relatórios de erro automáticos, §148: só no jogo publicado)
-}
-
-// PWA: registra o service worker (só no build) e entrega a ele a lista do que já carregou,
-// pra o jogo abrir offline mesmo na primeira visita.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register(`${import.meta.env.BASE_URL}sw.js`)
-      .then(() => navigator.serviceWorker.ready)
-      .then((reg) => {
-        const urls = [location.href, ...performance.getEntriesByType('resource').map((e) => e.name)];
-        reg.active?.postMessage({ type: 'cache', urls });
-      })
-      .catch(() => {});
-  });
+if (shell) {
+  const f = document.createElement('iframe');
+  f.src = location.href;
+  f.title = document.title;
+  f.allow = 'fullscreen; autoplay; screen-wake-lock';
+  f.setAttribute('allowfullscreen', '');
+  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#000';
+  document.documentElement.style.cssText = 'background:#000;overflow:hidden';
+  document.body.style.cssText = 'margin:0;background:#000;overflow:hidden';
+  document.getElementById('root')?.remove();
+  document.body.appendChild(f);
+  // o teclado vai para o jogo (sem precisar clicar antes)
+  const focus = () => f.contentWindow?.focus();
+  f.addEventListener('load', focus);
+  window.addEventListener('focus', focus);
+  // (o service worker continua registrado pelo jogo dentro do iframe: mesma página, mesmo endereço)
+} else {
+  void import('./boot');
 }

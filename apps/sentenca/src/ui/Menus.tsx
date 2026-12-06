@@ -1,3 +1,4 @@
+import { fsEnabled, setWantFull, standalone } from '../fullscreen';
 import { SaveBadge } from './SaveDie';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SLOTS, occupied, readMeta, saveStore, saves, type SlotMeta } from '../story/save';
@@ -649,15 +650,9 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
   const c = useStore(configStore);
   const [tab, setTab] = useState<Tab>('audio');
   const [wait, setWait] = useState<Action | null>(null); // remapeando: esperando a tecla
-  const [full, setFull] = useState(!!document.fullscreenElement);
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   useMenuKeys(!wait, ref, onBack, snd);
   useScrollCue(ref);
-  useEffect(() => {
-    const f = () => setFull(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', f);
-    return () => document.removeEventListener('fullscreenchange', f);
-  }, []);
   // remapear: a próxima tecla apertada vira a da ação (Esc cancela)
   useEffect(() => {
     if (!wait) return;
@@ -675,14 +670,9 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
     return () => window.removeEventListener('keydown', kd, true);
   }, [wait, snd]);
   const set = <K extends keyof Config>(k: K) => (v: Config[K]) => config.set(k, v);
+  // (DESIGN.md §168) a escolha fica gravada: «Tela cheia» é forçada (volta no próximo gesto se cair); «Janela» sai e não volta
   const screenMode = (fullOn: boolean) => {
-    if (fullOn && !document.fullscreenElement) {
-      const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-      document.documentElement
-        .requestFullscreen?.()
-        .then(() => orientation.lock?.('landscape'))
-        .catch(() => {});
-    } else if (!fullOn && document.fullscreenElement) void document.exitFullscreen();
+    setWantFull(fullOn);
   };
   return (
     <div className="mnu-veil">
@@ -715,10 +705,10 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
             )}
             {tab === 'imagem' && (
               <>
-                {document.fullscreenEnabled && (
+                {fsEnabled() && !standalone() && (
                   <Choice
                     label={tx(M.screenMode)}
-                    value={full}
+                    value={c.fullscreen}
                     options={[
                       { v: false, label: tx(M.window) },
                       { v: true, label: tx(M.full) },
