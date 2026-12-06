@@ -128,8 +128,8 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     buildRespiro5, // RESPIRO R5 A ANTECÂMARA FRIA (sem puzzle): o soquete frio traz o escuro e a cal na moldura; a porta abre (ensina a sala seguinte)
     (c) => buildFireRoom(c, FIRE_MEMORIA), // NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
     buildTribunal, // NÍVEL 10. O TRIBUNAL DOS RUMORES: o fim do capítulo 1
-    // ── CAPÍTULO 2 · PESO (em construção, só com ?cap2=1: DESIGN.md §126) ──
-    ...(CAP2 ? [buildC2Descida] : []), // O POÇO DE CARGA (sem puzzle): a descida do capítulo 1 para o 2, o cenário da passagem (DESIGN.md §126.1)
+    // ── CAPÍTULO 2 · PESO (em construção, só com ?cap2=1: DESIGN.md §123) ──
+    ...(CAP2 ? [buildC2Descida] : []), // O POÇO DE CARGA (sem puzzle): a descida do capítulo 1 para o 2, o cenário da passagem (DESIGN.md §123.1)
     ...(CAP2 ? [buildC2Placa] : []), // NÍVEL 2. A PLACA: o Peso segura; as correntes cruzam (só o Peso)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
@@ -164,7 +164,7 @@ export interface SceneOptions {
   onStick?: (s: StickState) => void;
   onCaption?: (title: string, sub: string, color: string, kind?: 'room') => void; // ('room': o nome da sala, na letra dela)
   onComplete?: (info: { gem: boolean }) => void;
-  onChapterCard?: (c: { n: number; kind: 'close' | 'open' } | null) => void; // o cartão de capítulo da passagem (DESIGN.md §125)
+  onChapterCard?: (c: { n: number; kind: 'close' | 'open' } | null) => void; // o cartão de capítulo da passagem (DESIGN.md §122)
   onDie?: (state: 'hand' | 'flying' | 'rest') => void;
   onTool?: (tool: Tool) => void;
   onLook?: (s: 'locked' | 'free' | 'denied') => void; // mouse capturado, solto ou negado (PC)
@@ -178,7 +178,7 @@ export interface SceneOptions {
   onBooted?: () => void; // a tela de carregamento da abertura terminou (o dado saiu pulando): vêm o idioma, a editora e a tela inicial
   onPause?: () => void;
   onCine?: (on: boolean) => void; // cena em curso: a interface esconde a mira // o mouse foi solto no meio do jogo (Esc no PC): abrir a pausa
-  onIntroSkip?: (on: boolean, kind?: 'intro' | 'passage') => void; // a abertura (ou a passagem entre capítulos) está em curso e pode ser pulada (DESIGN.md §92, §125)
+  onIntroSkip?: (on: boolean, kind?: 'intro' | 'passage') => void; // a abertura (ou a passagem entre capítulos) está em curso e pode ser pulada (DESIGN.md §92, §122)
 }
 
 export interface SceneApi {
@@ -1890,7 +1890,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     return out;
   };
   const connectors: Connector[] = [];
-  // as chamas e as janelas do corredor (DESIGN.md §123) entram no rodízio de luzes da sala dona dele (nas coordenadas dela)
+  // as chamas e as janelas do corredor (DESIGN.md §160) entram no rodízio de luzes da sala dona dele (nas coordenadas dela)
   const adoptLights = (c: Connector) => {
     for (const e of c.emitters) {
       toL(c.from, e.pos);
@@ -1941,7 +1941,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       const e = planPlace(bare(room.name));
       if (e && p0) pl.set(QUARTER[e.d] ?? 0, e.x - p0.x, pl.pos.y, e.z - p0.z); // (o Poço fica na origem: a abertura e a tela inicial contam com isso)
       else if (p0 && i > 0) {
-        // FORA DA PLANTA (as salas do capítulo 2, até a planta dele existir: DESIGN.md §126): a sala segue reta a porta da anterior, com o mesmo
+        // FORA DA PLANTA (as salas do capítulo 2, até a planta dele existir: DESIGN.md §123): a sala segue reta a porta da anterior, com o mesmo
         // giro, a um corredor de distância (a porta da anterior, a direção dela, e a entrada desta no meio da parede da frente)
         const pv = places[i - 1];
         const ex = exitOf(rooms[i - 1]);
@@ -2180,7 +2180,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // DESIGN.md §73). Duas salas no mesmo ponto: fica a do jogador. Fora de todas: a mais perto.
   const rA = new THREE.Vector3();
   // (duas salas no mesmo ponto: fica a do jogador e, depois dela, uma VIZINHA dela, que é para onde ele pode ter andado. As salas do capítulo 2,
-  // fora da planta, passam por baixo de salas do capítulo 1 que não são vizinhas: a Galeria, a Sombra; DESIGN.md §126.1)
+  // fora da planta, passam por baixo de salas do capítulo 1 que não são vizinhas: a Galeria, a Sombra; DESIGN.md §123.1)
   const near = (i: number) => (i === curRoom ? 2 : Math.abs(i - curRoom) === 1 ? 1 : 0);
   const roomAt = (p: THREE.Vector3, feet = p.y) => {
     const cn = connectorAt(p, feet + 0.1);
@@ -3012,7 +3012,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
   };
 
-  // ── A PASSAGEM ENTRE CAPÍTULOS (DESIGN.md §125; docs/cap2/cena_entre_capitulos.md, opção B, aprovada pelo Pedro). Duas formas:
+  // ── A PASSAGEM ENTRE CAPÍTULOS (DESIGN.md §122; docs/cap2/cena_entre_capitulos.md, opção B, aprovada pelo Pedro). Duas formas:
   //  - 'fim' (sem o capítulo 2 no jogo): o gatilho no fim do corredor do Tribunal, a Casa pende e o cartão de fecho; a tela «Fim da
   //    demonstração» aparece por cima do cartão;
   //  - 'desce' (com o capítulo 2, ?cap2=1): no Poço de Carga (`Room.passage`). O jogador anda até a beira do patamar e olha para baixo; a Casa
@@ -3433,7 +3433,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     handWorld(dieP);
     toL(dieRoom, dieP); // a posição (e a velocidade) do dado são locais à sala dele
     {
-      // (enigmista, DESIGN.md §126) a mão fica 0,6 m à frente do olho: colado numa grade ou num muro, o dado nascia DO OUTRO LADO deles.
+      // (enigmista, DESIGN.md §123) a mão fica 0,6 m à frente do olho: colado numa grade ou num muro, o dado nascia DO OUTRO LADO deles.
       // Agora ele sai do último ponto livre entre o olho e a mão (no espaço aberto, nada muda)
       const eyeL = toL(dieRoom, new THREE.Vector3().copy(camera.position));
       const q = new THREE.Vector3();

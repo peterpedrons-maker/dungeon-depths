@@ -252,7 +252,7 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
   };
 }
 
-// A VIDA DO CORREDOR (pedido do Pedro: os corredores de ligação compridos ficavam escuros, lisos e iguais). Pedra e marca (e, desde o §123, as
+// A VIDA DO CORREDOR (pedido do Pedro: os corredores de ligação compridos ficavam escuros, lisos e iguais). Pedra e marca (e, desde o §160, as
 // tochas e a janela de `lightUp`, no fim) e nada no caminho: arcos de reforço a cada 3 m (o ritmo, como na Lousa), o chão
 // gasto no meio, manchas de umidade nas paredes e musgo no pé delas (mais no subsolo), entulho e teia no canto de fora das curvas, pedras soltas
 // junto da parede e, em alguns, os riscos de giz de alguém contando os dias. Tudo sai de um sorteio fixo por corredor (igual toda vez).
@@ -413,7 +413,7 @@ function decorate(
   lightUp(kit, bays, y, w, seed);
 }
 
-// A LUZ DO CORREDOR (pedido do Pedro, DESIGN.md §123: os corredores pareciam "sem vida"). Um sorteio próprio (não mexe no resto do enfeite):
+// A LUZ DO CORREDOR (pedido do Pedro, DESIGN.md §160: os corredores pareciam "sem vida"). Um sorteio próprio (não mexe no resto do enfeite):
 //  · TOCHAS sempre acesas, de enfeite (o fogo do dado não faz nada nelas, e nenhuma fica apagada: tocha apagada no caminho parece segredo), a
 //    cada dois vãos, trocando de lado (nunca uma de frente para a outra), longe do desenho a giz; um em cada quatro corredores fica sem tocha
 //    nenhuma (o escuro também conta, e a janela, quando há, fica sozinha).

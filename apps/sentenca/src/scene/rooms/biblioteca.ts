@@ -49,7 +49,7 @@ const SKY: [number, number][] = [[3.4, -1.8]]; // o furo de luz (DESIGN.md §73,
 const TABLES_X = [-3.2, 0, 3.2];
 const TABLES_Z = [-19, -13.5, -8]; // linha 0 = a do fundo (perto da porta e do escritório)
 const tableAt = (i: number): [number, number] => [TABLES_X[i % 3], TABLES_Z[Math.floor(i / 3)]];
-// AS PASSAGENS QUE ESPERAM (DESIGN.md §124, scene/passagem.ts): a P1 num cômodo de pedra no canto da entrada do Átrio (embaixo da passarela; a
+// AS PASSAGENS QUE ESPERAM (DESIGN.md §161, scene/passagem.ts): a P1 num cômodo de pedra no canto da entrada do Átrio (embaixo da passarela; a
 // porta olha para o Átrio, a placa na frente dela); a P2 na parede do fundo da Ala das Pedras, ao lado do 5º mural (o espaço atrás, até a
 // entrada, está livre na planta)
 const P1 = { x: -4.2, z: 1.0, w: 1.2, h: 2.2, len: 1.8, depth: 1.2, ceil: 2.7 }; // a face do cômodo, o meio da porta
@@ -201,7 +201,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   // ══ as ALAS (câmaras baixas ao lado do Átrio) ══
   // `torch`: onde fica a tocha da ala [x, z, nx] (sem: no meio da parede de fora). As alas do Papel e da Aula têm a tocha na parede do lado do
   // Átrio, longe dos livros e das lousas (antes ela ficava colada nas escritas; DESIGN.md §67)
-  // `z1Door`: um vão na parede do fundo da ala (a de z1), [x0, x1, altura]: a porta de uma passagem que espera (DESIGN.md §124)
+  // `z1Door`: um vão na parede do fundo da ala (a de z1), [x0, x1, altura]: a porta de uma passagem que espera (DESIGN.md §161)
   const wing = (side: number, z0: number, z1: number, seed: number, torch?: [number, number, number], z1Door?: [number, number, number]) => {
     const x0 = side < 0 ? -WX : AX;
     const x1 = side < 0 ? -AX : WX;
@@ -243,7 +243,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     kit.inscribe({ words: ['condenado', 'ler', 'sentenca', 'conf'], x: W.cx, y: 2.3, z: W.z0 + 0.025, nx: 0, nz: 1, size: 0.3, age: 0.12, seed: 301, plaque: true });
     kit.inscribe({ words: ['escrivao', 'escrever', 'sentenca', 'conf'], x: W.cx, y: 1.5, z: W.z0 + 0.025, nx: 0, nz: 1, size: 0.3, age: 0.12, seed: 303, plaque: true });
     // a tábua do índice: «CONDENADO CRIME ?» (nem a Casa sabe qual foi o crime)
-    // (mais perto da passagem do Átrio: o canto da parede ficou com o 5º mural e a porta da P2, DESIGN.md §124)
+    // (mais perto da passagem do Átrio: o canto da parede ficou com o 5º mural e a porta da P2, DESIGN.md §161)
     kit.inscribe({ words: ['condenado', 'crime', 'perg'], x: -7.6, y: 2.0, z: W.z1 - 0.025, nx: 0, nz: -1, size: 0.34, age: 0.15, seed: 305, plaque: true });
     // murais com figura: ESCREVER, LER, ESCRIVÃO, SENTENÇA (a figura em cima, a palavra embaixo)
     const murals: [string, () => THREE.Texture, number][] = [
@@ -702,7 +702,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const tmp = new THREE.Vector3();
   void tmp;
 
-  // ══ AS PASSAGENS QUE ESPERAM (DESIGN.md §124) ══
+  // ══ AS PASSAGENS QUE ESPERAM (DESIGN.md §161) ══
   // P1 · A LAJE PESADA: o cômodo de pedra no canto da entrada (a frente dele é a parede da promessa); na frente, a placa. Só o dado de Peso
   // (que o altar do Tribunal dá) afunda a placa; aí a laje desce, e fica aberta. No capítulo 1, nada a afunda (sem legenda: a "Leve demais"
   // anunciaria o Peso antes do altar). Guarda a câmara de EU.

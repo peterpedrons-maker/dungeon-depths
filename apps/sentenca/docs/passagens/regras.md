@@ -271,7 +271,7 @@ PEQUENAS, o leitor do giz corrigido, o sinal de "li" e a leitura só quando o gi
    reposição (cap. 2, com a s14).
 2. Opcional: o glifo errado acende de leve onde ele "mora" (P2); o balão do dado com a palavra na 1ª vez (o gancho do VOCÊ das pegadas).
 3. A legenda «Leve demais» na placa da P1 só depois do marco `peso`, se o Pedro quiser (hoje não há legenda nenhuma, e está bom).
-4. **[sonoplasta] FEITO:** o sinal de "li" tem som próprio, `'read'` (um dente de pedra que sobe e cai sem engatar, ~0,3 s; DESIGN.md §124);
+4. **[sonoplasta] FEITO:** o sinal de "li" tem som próprio, `'read'` (um dente de pedra que sobe e cai sem engatar, ~0,3 s; DESIGN.md §161);
    não usa mais o `'plate'` da placa de pressão. Demonstração: `docs/passagens/som_li.mp3`.
 5. **O leitor do giz (`passagem.ts`, `readGlyph(dots, size)`): FEITO.** Conferido com giz escrito do jeito de gente (um quadradinho de 4,2 cm a
    cada 2 cm de arrasto; um clique é UM quadradinho), com ±20% de tamanho e até 2,8 cm fora do meio, na cópia do verificador (com alarme se o

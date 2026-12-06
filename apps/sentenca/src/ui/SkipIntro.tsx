@@ -3,7 +3,7 @@ import { T, tx, type Tx } from '../i18n';
 import { keyName } from '../story/config';
 
 const SKIP = T('Segure para pular a introdução', 'Hold to skip the intro', 'Mantén pulsado para saltar la introducción');
-// a mesma plaquinha nas passagens entre capítulos (DESIGN.md §125)
+// a mesma plaquinha nas passagens entre capítulos (DESIGN.md §122)
 export const SKIP_PASSAGE = T('Segure para pular', 'Hold to skip', 'Mantén pulsado para saltar');
 
 // PULAR A INTRODUÇÃO (DESIGN.md §92, pedido do Pedro): uma plaquinha de pedra no alto, à direita, enquanto a abertura dura (do acordar até o dado

@@ -752,7 +752,7 @@ passado do Escrivão. Quem só passa correndo acha um final. Quem lê tudo acha 
 A história nunca trava um puzzle.
 
 ### I1. As passagens que esperam (aprovadas pelo Pedro, 29/11; `docs/passagens/`, a decisão em `textos.md` §6)
-- Quatro paredes de pedra lavrada do cap. 1 que só abrem depois (no jogo: `DESIGN.md` §124): P1 (Átrio da Biblioteca, Peso: **já no fim do
+- Quatro paredes de pedra lavrada do cap. 1 que só abrem depois (no jogo: `DESIGN.md` §161): P1 (Átrio da Biblioteca, Peso: **já no fim do
   cap. 1**, depois do altar do Tribunal; pela volta natural, cap. 2 s9), P2 (Ala das Pedras, GIZ, cap. 2), P3 (o corredor de entrada da
   Biblioteca, vindo do Pano; COLOCAR DOIS, cap. 2), P4 (a portinha dos seis, na galeria do patamar alto da Escadaria; UM ZERO, cap. 3). Atrás de
   cada uma, uma câmara com **uma palavra e um desenho** e uma **folha dela**: EU + p28, VER + p29, CONTAR + p30, ALGUÉM + p31. A p28 já está no
@@ -852,7 +852,7 @@ A história nunca trava um puzzle.
 ---
 
 ## Para quando formos ao código
-Passagem entre capítulos (29/11, `DESIGN.md` §125, aprovada pelo Pedro, opção B): os capítulos se chamam pelas partes da acusação (`src/story/chapters.ts`); a Casa pende no fim de cada capítulo (o tremor e o prumo: uma pista fraca do eixo do final secreto, ao lado da p13, em G3); o marco `passagem1` vem com a etapa 2.
+Passagem entre capítulos (29/11, `DESIGN.md` §122, aprovada pelo Pedro, opção B): os capítulos se chamam pelas partes da acusação (`src/story/chapters.ts`); a Casa pende no fim de cada capítulo (o tremor e o prumo: uma pista fraca do eixo do final secreto, ao lado da p13, em G3); o marco `passagem1` vem com a etapa 2.
 Feitos (29/11, a passada do capítulo 1, `DESIGN.md` §111): 1, 2, 4, 5 (CASA e SALA no cap. 1, com o achado da Escadaria; PENA, CRIME, JULGAR e
 LANÇAR já com o capítulo novo no léxico, os achados deles vêm com os capítulos 2 e 3), 6, 7, 8, 15 e 15b (a chave do modelo do Escrivão é parte
 da malha e não dá para esconder, mas nas cenas do cap. 1 ela fica pequena e escura demais para ler). O resto continua em aberto. Em ordem de

@@ -174,7 +174,7 @@
 .stage.book-out .dlg-body { min-height: 0; }
 .stage.book-out .dlg.thought p { font-size: var(--fm); line-height: 1.35; }
 
-/* O CARTÃO DE CAPÍTULO (DESIGN.md §125): o escuro devagar, o número em glifo e o nome; no fecho, a linha a giz com as anotações a lápis embaixo */
+/* O CARTÃO DE CAPÍTULO (DESIGN.md §122): o escuro devagar, o número em glifo e o nome; no fecho, a linha a giz com as anotações a lápis embaixo */
 .chcard { position: absolute; inset: 0; z-index: 26; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: calc(26px * var(--ui, 1)); pointer-events: none; background: radial-gradient(ellipse at 50% 45%, #14121b 0%, #07060b 70%);
   animation: chcard-in 1.2s ease-in both; }

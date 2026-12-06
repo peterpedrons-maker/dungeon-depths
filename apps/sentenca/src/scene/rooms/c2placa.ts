@@ -1,4 +1,4 @@
-// CAPÍTULO 2 · SALA 1 · A PLACA (docs/cap2/puzzles.md, ficha s1; nível 2; `tools/verify_c2_placa.mjs`; DESIGN.md §126). Só o Peso.
+// CAPÍTULO 2 · SALA 1 · A PLACA (docs/cap2/puzzles.md, ficha s1; nível 2; `tools/verify_c2_placa.mjs`; DESIGN.md §123). Só o Peso.
 // A primeira coisa que o Peso faz no capítulo: SEGURAR. Em duas partes, uma regra e uma torção:
 //  - O CORREDOR (a regra, e o postigo): uma grade de ferro e, DEPOIS dela, uma placa. Do lado de cá não há placa: só se vence posicionando o
 //    dado de Peso pelo postigo da grade, na placa do outro lado. A grade sobe; atravessa-se; recolhe-se o dado; a grade desce atrás (o Peso
@@ -10,7 +10,7 @@
 //    de grade nenhuma: o centro dele sobe no máximo a 2,19 m e passar a trave pediria 2,42 m (pelo chão ele vai longe: toca a uns 2,5 m e rola).
 // Solução: corredor: pelo postigo de GC, o dado na placa (GC sobe), atravessar, recolher. Sala: pelo postigo de G1, o dado em pM (G1 sobe);
 // entrar; recolher (G1 desce atrás); pelo postigo de G1, de dentro, o dado em pE (G2 sobe); sair sem recolher.
-// A ARTE (cenógrafo, DESIGN.md §126.2): a sala do capítulo 2 pela sala de estilo (docs/cap2/arte.md): verga e não arco, pedra molhada, ferro.
+// A ARTE (cenógrafo, DESIGN.md §123.2): a sala do capítulo 2 pela sala de estilo (docs/cap2/arte.md): verga e não arco, pedra molhada, ferro.
 //  - as CORRENTES são o que se lê: cada uma sai de uma orelha na borda da placa, corre pelo chão até uma roda, sobe, passa por rodas no teto e
 //    desce ao contrapeso da grade dela. As duas da sala SOBEM PELA DIREITA (pE na parede, na frente de G1; pM na face do muro de G2, à vista
 //    pelo arco de G1), CRUZAM EM X bem em cima do muro de G1 (a de pM passa por cima da de pE) e DESCEM PELA ESQUERDA, nos dois contrapesos (o de

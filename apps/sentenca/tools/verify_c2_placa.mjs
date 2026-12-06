@@ -1,4 +1,4 @@
-// Verifica «A Placa» (capítulo 2, sala 1, nível 2; docs/cap2/puzzles.md, ficha s1; rooms/c2placa.ts; DESIGN.md §126). Uso: node tools/verify_c2_placa.mjs
+// Verifica «A Placa» (capítulo 2, sala 1, nível 2; docs/cap2/puzzles.md, ficha s1; rooms/c2placa.ts; DESIGN.md §123). Uso: node tools/verify_c2_placa.mjs
 // Só o Peso. Duas partes, regra e torção, como uma fileira de The Witness dentro da mesma sala:
 //   REGRA (o corredor): uma placa e uma grade, «PLACA ABRIR PORTA CONFIRMADO» sobre o arco. Só o dado de Peso parado afunda a placa (o jogador não;
 //     o dado de Fogo é «Leve demais»); a placa só fica embaixo ENQUANTO o dado está nela (recolhido, a grade desce).

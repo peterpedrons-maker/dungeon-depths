@@ -588,7 +588,7 @@ if want('heavy_drag'):
     wr(fade(cut(mix((nrm(g1), 0, 0), (nrm(g2), 1.1, -3), (nrm(mv), 0.3, -7), (nrm(scr), 0.2, -11), (nrm(peb), 1.3, -20)), 2.6, 0.5), 0.08, 0),
        'heavy_drag', peak=-3)
 
-# ══ 6ª leva: AS PASSAGENS QUE ESPERAM (DESIGN.md §124) ════════════════════════════════════════════════════════════════════
+# ══ 6ª leva: AS PASSAGENS QUE ESPERAM (DESIGN.md §161) ════════════════════════════════════════════════════════════════════
 # O sinal de "LI" (`readSign` em passagem.ts): a Casa leu o glifo a giz na lacuna e ele não abre. Nem o erro (que castiga), nem a lingueta do
 # passo certo, nem a placa, nem a laje do segredo: um dente de pedra DENTRO da parede que sobe ao tocar o que foi escrito e cai de volta sem
 # engatar ("tc-toc", ~0,3 s). Neutro, baixo, seco e sem altura definida, para tocar várias vezes seguidas sem cansar. Só dos pacotes que o

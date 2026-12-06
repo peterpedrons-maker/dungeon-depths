@@ -1,4 +1,4 @@
-// AS MÁQUINAS DO PESO (docs/cap2/puzzles.md §1.2 e §1.5; DESIGN.md §126): as peças que as salas do capítulo 2 usam. O `fire.ts` continua com o
+// AS MÁQUINAS DO PESO (docs/cap2/puzzles.md §1.2 e §1.5; DESIGN.md §123): as peças que as salas do capítulo 2 usam. O `fire.ts` continua com o
 // que é fogo e frase; aqui fica o que PESA. Cada máquina tem uma regra só, e ela não muda no capítulo.
 //  - a PLACA afunda com o dado de Peso (ou uma pedra) parado nela e sobe quando ele sai; GENTE NÃO AFUNDA PLACA (a Casa não pesa gente);
 //  - a GRADE sobe pela corrente da placa ligada a ela e desce quando a placa sobe; tem um POSTIGO no peito, por onde se põe o dado do outro lado.

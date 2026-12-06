@@ -3067,7 +3067,7 @@ Quem conta só os braseiros da Casa não acha resposta nenhuma (0 soluções). A
 **Os textos:** nenhum novo. A legenda da queda é a mesma da 2ª rodada. As frases em glifo são novas (a lista está no `PUZZLES.md`), e o narrador
 confere a ordem «ACENDER DOIS GRANDE BRASEIRO» (número, tamanho, coisa).
 
-## 122. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
+## 159. A escada da Ponte de Madeira: o furo na parede e os degraus (bug do Pedro; cenógrafo)
 - **O bug:** descendo a escada em espiral da sala 13 (A Ponte de Madeira), quem andava da **ponte de pedra** (o trecho plano sobre a porta,
   a 4 m do fundo) em direção à parede do fundo atravessava a parede e caía no corredor do outro lado da **porta fechada**, já na sala 14,
   pulando o puzzle (em um ponto, subia para a galeria do outro lado da parede). A laje e o aro da porta só barram até 3,5 m de altura
@@ -3081,7 +3081,7 @@ confere a ordem «ACENDER DOIS GRANDE BRASEIRO» (número, tamanho, coisa).
   rampa (`groundY`), e os pilares só barram o dado até a altura da escada (como os corrimãos), para não desviar arremessos da galeria para os
   braseiros do fundo. Nenhuma tocha, braseiro, frase ou soquete mudou de lugar; `verify_ponte` passa.
 
-## 123. Os corredores com luz: tochas e janelas (pedido do Pedro; cenógrafo)
+## 160. Os corredores com luz: tochas e janelas (pedido do Pedro; cenógrafo)
 O Pedro jogou o capítulo 1 e achou os corredores de ligação "sem vida": todos com a mesma luz chapada, a mesma parede e nada para o olho
 pegar. Antes deles só havia pedra e marca (arcos, umidade, musgo, entulho, giz); a regra era "sem luz nova". Agora (`connector.ts`, `lightUp`,
 um sorteio fixo por corredor, que não mexe no resto do enfeite):
@@ -3099,7 +3099,7 @@ um sorteio fixo por corredor, que não mexe no resto do enfeite):
 - Ficou para depois (pergunta ao Pedro): **símbolos nas paredes**. Glifos de verdade são língua (vão para o caderno, ensinam palavras): o texto
   seria do narrador e o peso no ensino, do enigmista. Sem língua, dá para pôr relevos de figura, nichos com velas e mais desenhos a giz.
 
-## 124. As passagens que esperam, no jogo (pedido do Pedro; cenógrafo, com o enigmista e o narrador)
+## 161. As passagens que esperam, no jogo (pedido do Pedro; cenógrafo, com o enigmista e o narrador)
 O Pedro aprovou as passagens (`docs/passagens/`) e pediu: "Pode colocar elas no jogo", e que o que fica atrás das portas "tenha um sentido".
 São quatro paredes de **pedra lavrada sem argamassa** (outra mão, outra época), com um **fio de luz fria nas juntas** e **poeira saindo
 delas**, que só abrem voltando com uma ferramenta ou uma palavra que ainda não se tinha. Atrás de cada uma, uma **câmara de significado**: uma
@@ -3143,7 +3143,7 @@ lado. As quatro palavras são as de quem conta o que viu: **EU, VER, CONTAR, ALG
 - **As folhas** p29, p30 e p31 só aparecem na câmara quando o capítulo delas as puser no caderno (o índice contaria uma folha que não existe).
 - **O que abre hoje:** só a P1 (o giz e o ZERO ainda não chegam). Para testar: `?giz=1` (só em desenvolvimento) liga o giz; `__passagens` e
   `__p4` no console abrem e leem.
-## 125. A passagem entre capítulos (pedido do Pedro; opção B do narrador, aprovada)
+## 122. A passagem entre capítulos (pedido do Pedro; opção B do narrador, aprovada)
 
 O Pedro pediu uma cena entre os capítulos. O narrador propôs duas opções (`docs/cap2/cena_entre_capitulos.md`) e o Pedro escolheu a **B,
 «O que ficou aceso»**, sem o plano de fora (B.2). Todas as outras decisões da proposta (seção 10) ficam como o narrador recomendou:
@@ -3208,10 +3208,10 @@ O cenógrafo faz o poço de carga e o fundo das aberturas acesas, e o sonoplasta
   - a s10 é a torção dela, com a confirmada lisa que só o giz lê.
 - **Verificadores:** saiu o `verify_c2_placa_julga.mjs` e entrou o `verify_c2_balanca_acesa.mjs`.
 
-## 126. O capítulo 2 começa a entrar no jogo: o motor do Peso e A Placa (`?cap2=1`)
+## 123. O capítulo 2 começa a entrar no jogo: o motor do Peso e A Placa (`?cap2=1`)
 
 O Pedro aprovou o projeto (§120.1) e pediu para seguir com as salas. Enquanto o capítulo não tem salas bastantes, ele só entra com **`?cap2=1`**
-(`CAP2` em `plan.ts`); sem isso, o jogo publicado continua terminando no capítulo 1 (com a passagem do §125).
+(`CAP2` em `plan.ts`); sem isso, o jogo publicado continua terminando no capítulo 1 (com a passagem do §122).
 
 - **O motor do Peso** (`src/scene/pesoFisica.ts`), as peças da gramática do capítulo (`docs/cap2/puzzles.md` §1.2):
   - **a placa** (`makePlate`): a laje desce 7 cm só com o dado de Peso parado nela; gente não afunda placa; o dado de outra face é «Leve demais».
@@ -3233,7 +3233,7 @@ O Pedro aprovou o projeto (§120.1) e pediu para seguir com as salas. Enquanto o
   - **O lugar:** enquanto a planta do capítulo 2 não existe, uma sala fora da planta segue reta a porta da anterior, com o mesmo giro e a um
     corredor de distância (`buildWorld`).
   - **O Tribunal:** com `?cap2=1`, ele deixa de ser a última sala; a porta dele dá no corredor e não mais na luz.
-  - **A passagem do §125:** começa na entrada da 1ª sala do capítulo 2 (o marco `passagem1`). O cartão de fecho sai e o controle volta, sem a tela
+  - **A passagem do §122:** começa na entrada da 1ª sala do capítulo 2 (o marco `passagem1`). O cartão de fecho sai e o controle volta, sem a tela
     de fim, que agora fica no fim da última sala.
 - **Ganchos de teste:** `__c2placa()` (placas, grades, resolvida); `__mdd.lookIn(i, yaw, pitch)` e `__mdd.where(i)` (gravações); o servidor sem
   recarga automática `vite.nohmr.config.ts` (porta 5312; fora do repositório), para as gravações não recarregarem no meio.
@@ -3247,9 +3247,9 @@ O Pedro aprovou o projeto (§120.1) e pediu para seguir com as salas. Enquanto o
   - **A placa do corredor passa para depois da grade dele** (recomendação do enigmista, aplicada pelo cenógrafo): o corredor ensina o postigo, e a
     sala fica só com o cruzamento.
 
-### 126.1 · O Poço de Carga: a descida do capítulo 1 para o 2 (cenógrafo)
+### 123.1 · O Poço de Carga: a descida do capítulo 1 para o 2 (cenógrafo)
 
-Sala nova sem puzzle, `rooms/c2descida.ts`, entre o Tribunal e A Placa, só com `?cap2=1`. É o cenário da passagem do §125 (opção B,
+Sala nova sem puzzle, `rooms/c2descida.ts`, entre o Tribunal e A Placa, só com `?cap2=1`. É o cenário da passagem do §122 (opção B,
 `docs/cap2/cena_entre_capitulos.md` §3, §4 e §8).
 - **O lugar:** o poço por onde a Casa descia a carga. Quadrado, 7,2 m por dentro; o patamar fica 6,4 m acima do fundo e o poço sobe mais 7 m.
   - Entra-se por cima, num **patamar** na beira. Dali uma **galeria** corre pela parede da direita e pela do fundo até a cabeça da escada.
@@ -3279,7 +3279,7 @@ Sala nova sem puzzle, `rooms/c2descida.ts`, entre o Tribunal e A Placa, só com 
   - `boxes`, `clampDie` e `dieFloor` para o dado (ele pode cair na cisterna e volta à mão como sempre);
   - um roteiro desceu a escada inteira com a tecla W, voltou ao patamar do meio, empurrou o guarda-corpo da beira sem cair e passou pela porta
     até A Placa.
-- **No mundo:** fora da planta, a sala segue reta a porta do Tribunal, como A Placa (§126), e A Placa fica 6,4 m mais baixa. As duas passam por
+- **No mundo:** fora da planta, a sala segue reta a porta do Tribunal, como A Placa (§123), e A Placa fica 6,4 m mais baixa. As duas passam por
   baixo de salas do capítulo 1 que não são vizinhas (a Galeria e a Sombra).
   - O `roomAt` agora prefere a sala atual e, depois dela, uma vizinha. Antes, a primeira sala da lista ganhava, e entrar no corredor da porta
     jogaria o jogador "dentro" da Galeria.
@@ -3293,7 +3293,7 @@ Sala nova sem puzzle, `rooms/c2descida.ts`, entre o Tribunal e A Placa, só com 
   - `roda`, `tocha` (a luz e a chama), `po` e `poMundo()` (para `puffs.fall`);
   - `aberturas` (a força do fogo lá em cima) e `capitulo(n)` (forçar a paleta).
 
-### 126.2 · A arte de A Placa (cenógrafo, com a conferência do enigmista)
+### 123.2 · A arte de A Placa (cenógrafo, com a conferência do enigmista)
 
 - **As correntes são o que se lê.** Cada uma sai de uma orelha na borda da placa, corre pelo chão até uma roda, sobe, passa pelas rodas do teto e
   desce ao contrapeso.
@@ -3317,7 +3317,7 @@ Sala nova sem puzzle, `rooms/c2descida.ts`, entre o Tribunal e A Placa, só com 
 - **Intocado:** as posições das placas e das grades (com a pC nova do enigmista), as alturas, o postigo, o alcance, a frase sobre os arcos, a
   lógica (`LINK`, `apply`) e o vão acima da trave de G1, por onde se vê a frase de G2 acender. O `verify_c2_placa.mjs` dá OK.
 
-### 126.3 A passagem do capítulo 1 para o 2, inteira (§125, etapa 2)
+### 123.3 A passagem do capítulo 1 para o 2, inteira (§122, etapa 2)
 Com `?cap2=1`, a passagem acontece no **Poço de Carga** (a sala com `Room.passage`, um `PassageRig`: o patamar, o caminho da descida, o meio,
 o fim, as correntes, o pó e a paleta). O gatilho é a entrada na sala (uma vez só: o marco `passagem1`). As fases (`passageTick` em `scene.ts`):
 1. **chega:** ele anda sozinho até a beira do patamar (`autoWalk`) e olha para baixo, para a cisterna com as correntes.
@@ -3333,6 +3333,6 @@ o fim, as correntes, o pó e a paleta). O gatilho é a entrada na sala (uma vez 
 6. **abre:** o cartão de abertura «DOIS · A Medida» (só o número e o nome, nunca a linha do capítulo novo). O controle volta; a paleta volta a
    seguir a altura; «O Contrapeso» vem depois de um silêncio.
 
-**Pular** (segurando) leva direto ao pé da escada, na face do Peso, já no capítulo 2. Sem o capítulo 2 no jogo, continua a forma do §125 (o
+**Pular** (segurando) leva direto ao pé da escada, na face do Peso, já no capítulo 2. Sem o capítulo 2 no jogo, continua a forma do §122 (o
 cartão de fecho e a tela de fim no fim do corredor do Tribunal). O pensamento de entrada da s1 sai (decisão 15 do narrador e item 5 da passagem):
 ele agora é o da escada. Testado no navegador, as seis fases do começo ao fim (~57 s de jogo).

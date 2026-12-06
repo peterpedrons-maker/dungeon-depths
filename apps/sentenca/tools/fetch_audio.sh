@@ -12,7 +12,7 @@
 # 5ª leva (o capítulo 2, docs/cap2/som.md): oito downloads novos, mais abaixo. Para refazer só os sons do capítulo 2:
 #   python3 -I tools/build_audio.py <pasta> public/audio c2_air c2_trickle drip2 c2_chain_far c2_iron step_wet_l step_wet_r plate_down \
 #     plate_up weight_down weight_up chain_run lift_run lift_start lift_stop scale_settle heavy_drag
-# 6ª leva (as passagens que esperam, DESIGN.md §124): nada novo. O sinal de "li" (read) sai de duas tomadas do rubberduck que nenhum outro som
+# 6ª leva (as passagens que esperam, DESIGN.md §161): nada novo. O sinal de "li" (read) sai de duas tomadas do rubberduck que nenhum outro som
 # usava (bfh1_rock_hit_01 do 75 breaking/falling/hit e sfx100v2_hit_02 do 100 CC0 SFX #2):
 #   python3 -I tools/build_audio.py <pasta> public/audio read
 set -e

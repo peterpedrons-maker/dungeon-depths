@@ -61,7 +61,7 @@ export interface Ctx {
   // 'spread' = o fogo que CORRE (canaleta, friso) acende algo sozinho: só o som, sem a cena do dado queimando
   // 'rise' = pilar subindo do chão (2,2 s)
   // 'altarCrack' / 'altarPush' = a pedra do altar do Tribunal racha / é empurrada (DESIGN.md §77)
-  // 'read' = o sinal de "li" das passagens que esperam: a Casa leu o glifo a giz e não é esse (DESIGN.md §124)
+  // 'read' = o sinal de "li" das passagens que esperam: a Casa leu o glifo a giz e não é esse (DESIGN.md §161)
   sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'read', key?: string): void;
   // a luz que escreve uma frase acesa passou pelo símbolo i de n (`at` = onde ele está, local da sala): a nota que acompanha a onda (§60)
   glyphLight?(i: number, n: number, at: THREE.Vector3): void;
@@ -201,7 +201,7 @@ export interface Room {
   dispose(): void;
 }
 
-// A PASSAGEM ENTRE CAPÍTULOS (DESIGN.md §125): o que uma sala de passagem (o Poço de Carga) dá à cena. Pontos LOCAIS da sala (pés em `feet`).
+// A PASSAGEM ENTRE CAPÍTULOS (DESIGN.md §122): o que uma sala de passagem (o Poço de Carga) dá à cena. Pontos LOCAIS da sala (pés em `feet`).
 export interface PassagePoint {
   x: number;
   z: number;

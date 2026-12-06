@@ -163,7 +163,7 @@ export default function App() {
   const [cine, setCine] = useState(true); // cena em curso (a mira some). Começa escondida: a cena avisa no 1º quadro se o jogo já começou
   const [introSkip, setIntroSkip] = useState(false); // a abertura está em curso e dá para pular (DESIGN.md §92)
   const [skipKind, setSkipKind] = useState<'intro' | 'passage'>('intro');
-  const [chCard, setChCard] = useState<{ n: number; kind: 'close' | 'open' } | null>(null); // o cartão de capítulo (DESIGN.md §125)
+  const [chCard, setChCard] = useState<{ n: number; kind: 'close' | 'open' } | null>(null); // o cartão de capítulo (DESIGN.md §122)
   const [sceneReady, setSceneReady] = useState(false); // a cena já desenhou e os modelos chegaram (a tela inicial pode aparecer)
   const [splashOn, setSplashOn] = useState(SPLASH);
   // o aviso de salvamento automático: junto com a abertura da editora (uma vez por sessão), logo depois dela; ?aviso=0 pula, ?aviso=1 força

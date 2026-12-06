@@ -332,7 +332,7 @@ export const HER_PAGES: HerPage[] = [
 
 // AS FOLHAS DAS PASSAGENS QUE ESPERAM (docs/passagens/, aprovadas pelo Pedro em 29/11; "Decidido para o jogo" em docs/passagens/textos.md).
 // As quatro paredes de pedra lavrada do capítulo 1 que só abrem depois (P1 com o Peso, P2 com o giz, P3 com COLOCAR, P4 com o ZERO; os lugares
-// em DESIGN.md §124: a P3 no corredor de entrada da Biblioteca, vindo do Pano, e a P4 na galeria do patamar alto da Escadaria). Atrás de
+// em DESIGN.md §161: a P3 no corredor de entrada da Biblioteca, vindo do Pano, e a P4 na galeria do patamar alto da Escadaria). Atrás de
 // cada uma, uma câmara com uma palavra e um desenho e, num banco de pedra, uma folha dela: ela passou por todas e escrevia por onde passava.
 // As quatro palavras (EU, VER, CONTAR, ALGUÉM) são as de quem conta o que viu; ninguém diz isso. As folhas fazem um arco curto: ela passa
 // onze vezes sem saber por que a parede não deixa (p28), escreve a palavra que faltava (p29), entende tarde uma frase (p30) e junta as palavras

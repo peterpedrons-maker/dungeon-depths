@@ -6,7 +6,7 @@ import { glyphsOf } from '../story/lexicon';
 import { PART_MS, scribbleFor, wordMs } from '../story/writing';
 import { Glyph, WordGlyph } from './Glyph';
 
-// O CARTÃO DE CAPÍTULO (DESIGN.md §125; docs/cap2/cena_entre_capitulos.md §5): a imagem escurece devagar (um fade, não o escuro da Casa) e aparece
+// O CARTÃO DE CAPÍTULO (DESIGN.md §122; docs/cap2/cena_entre_capitulos.md §5): a imagem escurece devagar (um fade, não o escuro da Casa) e aparece
 // o número do capítulo em glifo e o nome dele na fonte do jogo. No cartão de FECHO, embaixo, a linha da acusação a GIZ DE VERDADE (o traço frio,
 // tremido e falhado, sem brilho: o giz é boato, §111), escrita traço a traço, sem mão nenhuma à vista, e, embaixo de cada símbolo, a anotação
 // dele a lápis, se houver (como a Cópia do caderno, §101: o capítulo lido do jeito que ele lê; o caderno nunca corrige, o cartão também não).

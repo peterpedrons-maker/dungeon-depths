@@ -1,4 +1,4 @@
-// O POÇO DE CARGA (a passagem entre o Tribunal e A Placa; DESIGN.md §125 e §126.1; docs/cap2/cena_entre_capitulos.md, opção B, §3, §4 e §8
+// O POÇO DE CARGA (a passagem entre o Tribunal e A Placa; DESIGN.md §122 e §123.1; docs/cap2/cena_entre_capitulos.md, opção B, §3, §4 e §8
 // «Ao cenógrafo»). Sala sem puzzle, só com `?cap2=1`. É o cenário da cena entre os capítulos; fora dela, é só descer (e subir de volta).
 // O LUGAR: o poço por onde a Casa descia a carga do capítulo 1 para o 2. Quadrado (7,2 m por dentro), 6,4 m do patamar ao fundo e mais 7 m de
 // poço por cima dele. Entra-se por cima, num PATAMAR na beira; dali uma galeria corre pela parede da direita e pela do fundo até a cabeça da
@@ -617,7 +617,7 @@ export function buildC2Descida(ctx: Ctx): Room {
     return chap;
   };
 
-  // ══ OS PONTOS DA CENA (DESIGN.md §126.1) ══ (locais da sala: x, z, a altura dos pés e o olhar; yaw 0 olha para -z, positivo vira à esquerda)
+  // ══ OS PONTOS DA CENA (DESIGN.md §123.1) ══ (locais da sala: x, z, a altura dos pés e o olhar; yaw 0 olha para -z, positivo vira à esquerda)
   const yawTo = (x: number, z: number, tx: number, tz: number) => Math.atan2(-(tx - x), -(tz - z));
   const pitchTo = (x: number, y: number, z: number, t: THREE.Vector3) => Math.atan2(t.y - y, Math.hypot(t.x - x, t.z - z));
   // (a beira: o meio da galeria da direita, de frente para o poço, com a tocha atrás e à direita: a sombra dele cai lá dentro)
@@ -677,7 +677,7 @@ export function buildC2Descida(ctx: Ctx): Room {
       };
     };
 
-  // o que a CENA da passagem usa (DESIGN.md §125): os pontos, as correntes, o pó e a paleta
+  // o que a CENA da passagem usa (DESIGN.md §122): os pontos, as correntes, o pó e a paleta
   const rig: PassageRig = {
     patamar: { ...PAT, olhar: PAT_LOOK.clone() },
     caminho: path.map((p) => ({ ...p })),

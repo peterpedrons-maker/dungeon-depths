@@ -473,7 +473,7 @@ a P4 pedem o giz e capítulos que **ainda não existem** (2 e 3).
   ZERO, o menor número de dois algarismos é UM UM = 7, e os seis sempre piscam. Guarda a câmara de **ALGUÉM** e a folha **p31**.
 
 
-## CAPÍTULO 2 · PESO (em construção; só com `?cap2=1`; projeto em `docs/cap2/puzzles.md`, DESIGN.md §126)
+## CAPÍTULO 2 · PESO (em construção; só com `?cap2=1`; projeto em `docs/cap2/puzzles.md`, DESIGN.md §123)
 
 ### Sala 26 (cap. 2, s1) — A Placa (a sala 25 é O Poço de Carga, a descida, sem puzzle)  — NÍVEL 2 (só o Peso; `tools/verify_c2_placa.mjs`; `rooms/c2placa.ts`)
 A primeira coisa que o Peso faz: **segurar**. A placa afunda só com o dado de Peso (face 2) parado nela; gente não afunda placa; o dado de Fogo nela

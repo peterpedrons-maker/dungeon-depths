@@ -77,7 +77,7 @@ export type SfxName =
   | 'liftStop'
   | 'scaleSettle'
   | 'heavyDrag'
-  // AS PASSAGENS QUE ESPERAM (DESIGN.md §124): o sinal de "LI", a Casa leu o glifo a giz na lacuna e ele não abre. Um dente de pedra dentro da
+  // AS PASSAGENS QUE ESPERAM (DESIGN.md §161): o sinal de "LI", a Casa leu o glifo a giz na lacuna e ele não abre. Um dente de pedra dentro da
   // parede que sobe e cai sem engatar ("tc-toc", ~0,3 s): neutro, nem o erro, nem a lingueta do passo certo, nem a placa, nem o segredo
   | 'read';
 
@@ -1234,7 +1234,7 @@ export class Sfx {
         this.note('orchestral_harp', 69, now + 0.5, 0.036, { fadeIn: 0.004, fadeOut: 1.0, verb: 0.6, echo: 0.15, toMusic: false });
         break;
       // a Casa recusa: o "toc" seco de madeira e, por baixo, um baque de pedra abafado (curto: repete-se quando o braseiro está frio)
-      // a Casa LEU o que foi escrito na lacuna e não é isso (as passagens, §124): o dente de pedra sobe e cai de volta sem engatar, baixo e
+      // a Casa LEU o que foi escrito na lacuna e não é isso (as passagens, §161): o dente de pedra sobe e cai de volta sem engatar, baixo e
       // seco, quase sem sala (está dentro da parede). Sempre igual (é um sinal: o jogador aprende a reconhecê-lo) e sem abaixar a música; as
       // tentativas seguidas não se empilham (uma a cada 0,25 s)
       case 'read':

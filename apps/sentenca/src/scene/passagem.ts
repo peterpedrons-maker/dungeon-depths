@@ -1,4 +1,4 @@
-// AS PASSAGENS QUE ESPERAM (docs/passagens/, DESIGN.md §124): a peça comum. Uma PROMESSA (o trecho de parede que "tem alguma coisa": pedra
+// AS PASSAGENS QUE ESPERAM (docs/passagens/, DESIGN.md §161): a peça comum. Uma PROMESSA (o trecho de parede que "tem alguma coisa": pedra
 // lavrada em blocos sem argamassa, fio de luz nas juntas, sopro de poeira; sempre a mesma cara) que só se abre voltando com a ferramenta ou a
 // palavra que ainda não se tinha, e a CÂMARA que ela guarda (o glifo talhado em cima e, logo abaixo, o desenho que o ensina; às vezes uma folha
 // dela). A sala põe a passagem numa parede, abre o vão NA PAREDE DELA e decide a CHAVE (a placa do Peso, a lacuna a giz); esta peça faz o resto:

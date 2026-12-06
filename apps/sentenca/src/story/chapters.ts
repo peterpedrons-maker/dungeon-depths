@@ -1,7 +1,7 @@
 import { T, type Tx } from '../i18n';
 import { wordMs } from './writing';
 
-// OS CAPÍTULOS (DESIGN.md §125; docs/cap2/cena_entre_capitulos.md §5.1, aprovado pelo Pedro): cada capítulo leva o nome da PARTE DA ACUSAÇÃO que
+// OS CAPÍTULOS (DESIGN.md §122; docs/cap2/cena_entre_capitulos.md §5.1, aprovado pelo Pedro): cada capítulo leva o nome da PARTE DA ACUSAÇÃO que
 // ele conta e o número em glifo (UM, DOIS… e, na base 6, UM ZERO no 6 e UM UM no 7). A linha é a da acusação, a giz, no cartão de FECHO; o cartão
 // de ABERTURA nunca mostra a linha do capítulo novo (só o número e o nome). O capítulo 1 não ganha cartão no começo do jogo: só no fim.
 export interface ChapterDef {
