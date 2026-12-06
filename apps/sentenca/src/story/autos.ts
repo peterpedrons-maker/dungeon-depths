@@ -77,4 +77,7 @@ export const ROOM_AUTOS: Record<string, string> = {
   // Escrivão escrevendo a palavra dela seria uma pista de força 2, que os caps. 1 a 3 não admitem (E2). Relido no cap. 5, quando os autos já estão
   // escritos antes do fogo, ANTES ganha outro peso, sobre a sentença e não sobre quem escreve. Narrador, 05/12. Força 0 na escada E2)
   'O Ensaio': 'antes',
+  // (PROVISÓRIO, a sugestão da tabela de títulos da ficha, docs/cap2/puzzles.md: SENTENÇA, que se lê desde o cap. 1. O fim do capítulo do Peso
+  // pesa a sentença. Não ajuda no puzzle: sem número, não diz que corda nem que prato. O narrador confere, e a força na escada E2: 0, fala da sala)
+  'A Balança Grande': 'sentenca',
 };

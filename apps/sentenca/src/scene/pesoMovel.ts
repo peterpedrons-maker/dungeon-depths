@@ -17,7 +17,9 @@ import type { Inscription } from './inscription';
 import { T } from '../i18n';
 import { DURO } from './plan'; // (L2, DESIGN.md §159: com as leis novas, sem «Leve demais»)
 
-export type MovelNo = { prato: string } | { braco: number; thmax: number; desce: number; l: MovelNo; r: MovelNo };
+// (`eixo: 'z'`, DESIGN.md §160: a viga corre de frente para trás, a ponta `l` na frente (+z) e a `r` atrás (-z); a Balança Grande, s18, tem a viga
+// da PENA atravessada na ponta da viga de cima, em T. Sem `eixo`, a viga corre em x, como sempre)
+export type MovelNo = { prato: string } | { braco: number; thmax: number; desce: number; l: MovelNo; r: MovelNo; eixo?: 'z' };
 
 export interface MovelPrato {
   readonly id: string;
@@ -91,7 +93,7 @@ class Bake {
 }
 
 interface VigaI extends MovelViga {
-  node: { braco: number; thmax: number; desce: number };
+  node: { braco: number; thmax: number; desce: number; eixo?: 'z' };
   l: MovelNo;
   r: MovelNo;
   th: number;
@@ -103,6 +105,7 @@ interface VigaI extends MovelViga {
   boltK: number;
   px: number;
   py: number;
+  pz: number;
   barBox: Box;
   plaqueBox: Box;
 }
@@ -111,6 +114,7 @@ interface PratoI extends MovelPrato {
   parent: VigaI;
   px: number;
   py: number;
+  pz: number;
   boxes: { b: Box; x0: number; x1: number; z0: number; z1: number; y0: number; y1: number }[];
   lightTold: boolean;
 }
@@ -140,26 +144,34 @@ export function makeMovel(
     p.mat.color.setScalar(0.5 + 0.5 * p.fire);
   };
   // ── as posições com tudo nivelado (para saber de onde cada prato pende) ──
-  const level0: { v: Map<object, [number, number]>; p: Map<object, [number, number]> } = { v: new Map(), p: new Map() };
-  const walk0 = (n: MovelNo, hx: number, hy: number) => {
+  const level0: { v: Map<object, [number, number, number]>; p: Map<object, [number, number, number]> } = { v: new Map(), p: new Map() };
+  const walk0 = (n: MovelNo, hx: number, hy: number, hz: number) => {
     if ('prato' in n) {
-      level0.p.set(n, [hx, hy]);
+      level0.p.set(n, [hx, hy, hz]);
       return;
     }
     const py = hy - n.desce;
-    level0.v.set(n, [hx, py]);
-    walk0(n.l, hx - n.braco, py);
-    walk0(n.r, hx + n.braco, py);
+    level0.v.set(n, [hx, py, hz]);
+    if (n.eixo === 'z') {
+      walk0(n.l, hx, py, hz + n.braco);
+      walk0(n.r, hx, py, hz - n.braco);
+    } else {
+      walk0(n.l, hx - n.braco, py, hz);
+      walk0(n.r, hx + n.braco, py, hz);
+    }
   };
-  walk0(o.root, o.x, o.hook);
+  walk0(o.root, o.x, o.hook, o.z);
   kit.group.updateMatrixWorld(true);
   // ── as vigas ──
-  const mkViga = (n: { braco: number; thmax: number; desce: number; l: MovelNo; r: MovelNo }, k: number): VigaI => {
-    const [px, py] = level0.v.get(n)!;
+  const mkViga = (n: { braco: number; thmax: number; desce: number; l: MovelNo; r: MovelNo; eixo?: 'z' }, k: number): VigaI => {
+    const [px, py, pz] = level0.v.get(n)!;
     const A = n.braco;
+    const ZX = n.eixo === 'z'; // (a viga em z: o garfo gira um quarto de volta; o x dele vira o -z do mundo, a frente dele vira o +x)
     const fork = new THREE.Group();
-    fork.position.set(px, py, o.z);
+    fork.position.set(px, py, pz);
+    if (ZX) fork.rotation.y = Math.PI / 2;
     kit.group.add(fork);
+    fork.updateMatrixWorld(true);
     const beam = new THREE.Group();
     fork.add(beam);
     // o ESTRIBO: duas chapas de ferro do gancho de cima até o eixo, uma na frente e outra atrás da viga (a viga passa entre elas)
@@ -173,7 +185,9 @@ export function makeMovel(
     F.put(new THREE.BoxGeometry(0.5, 0.045, 0.08), M.dressed, 0, CART + 0.19, 0.115);
     F.put(new THREE.BoxGeometry(0.05, 0.12, 0.02), M.ironDark, 0, -0.1, 0.1); // (o passador do ferrolho, embaixo do eixo)
     F.into(fork, { noCollide: true }); // (alto, acima da cabeça; o dado bate nas caixas `barBox` e `plaqueBox`)
-    const cartela = kit.inscribe({ words: o.words ?? ['igual'], x: px, y: py + CART, z: o.z + 0.142, nx: 0, nz: 1, size: 0.22, age: 0.15, seed: seed + k * 3, frame: true });
+    const cartela = ZX
+      ? kit.inscribe({ words: o.words ?? ['igual'], x: px + 0.142, y: py + CART, z: pz, nx: 1, nz: 0, size: 0.22, age: 0.15, seed: seed + k * 3, frame: true })
+      : kit.inscribe({ words: o.words ?? ['igual'], x: px, y: py + CART, z: pz + 0.142, nx: 0, nz: 1, size: 0.22, age: 0.15, seed: seed + k * 3, frame: true });
     for (const p of cartela.panels) fork.attach(p.mesh);
     // a VIGA: ferro escuro com a borda clara por cima (o que se mexe: §127.1), as pontas com o gancho
     const Bm = new Bake();
@@ -202,23 +216,24 @@ export function makeMovel(
       boltK: 0,
       px,
       py,
+      pz,
       cartela,
       barBox: box(0, 0, 0, 0, 0, 0),
       plaqueBox: box(0, 0, 0, 0, 0, 0),
       get theta() {
         return v.th;
       },
-      pivot: () => new THREE.Vector3(v.px, v.py, o.z),
+      pivot: () => new THREE.Vector3(v.px, v.py, v.pz),
       target: () => Math.sign(massOf(n.r) - massOf(n.l)) as -1 | 0 | 1,
     };
     return v;
   };
   // ── os pratos ──
   const mkPrato = (n: { prato: string }, parent: VigaI, side: -1 | 1, k: number): PratoI => {
-    const [hx, hy] = level0.p.get(n)!;
+    const [hx, hy, hz] = level0.p.get(n)!;
     const drop = hy - o.panY;
     const g = new THREE.Group();
-    g.position.set(hx, o.panY, o.z);
+    g.position.set(hx, o.panY, hz);
     kit.group.add(g);
     g.updateMatrixWorld(true);
     const S = new Bake();
@@ -235,7 +250,7 @@ export function makeMovel(
       C.put(chainGeometry([new THREE.Vector3(cx, 0.03, cz), apex], 0.085, 0.011), M.ironDark, 0, 0, 0);
     C.put(new THREE.TorusGeometry(0.05, 0.016, 4, 8), M.iron, 0, drop - 0.06, 0);
     C.into(g, { noCollide: true });
-    const apron = kit.inscribe({ words: ['mais', 'menos'], x: hx, y: o.panY - 0.06 - AP_H / 2, z: o.z + PD / 2 + 0.037, nx: 0, nz: 1, size: 0.15, age: 0.15, seed: seed + 20 + k, frame: true });
+    const apron = kit.inscribe({ words: ['mais', 'menos'], x: hx, y: o.panY - 0.06 - AP_H / 2, z: hz + PD / 2 + 0.037, nx: 0, nz: 1, size: 0.15, age: 0.15, seed: seed + 20 + k, frame: true });
     for (const p of apron.panels) g.attach(p.mesh);
     const bx = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number) => ({ b: box(0, 0, 0, 0, 0, 0), x0, x1, z0, z1, y0, y1 });
     const p: PratoI = {
@@ -243,12 +258,13 @@ export function makeMovel(
       g,
       w: PW,
       d: PD,
-      z: o.z,
+      z: hz,
       drop,
       side,
       parent,
       px: hx,
       py: o.panY,
+      pz: hz,
       load: 0,
       apron,
       lightTold: false,
@@ -286,7 +302,7 @@ export function makeMovel(
     const s = ctx.die.state;
     if (s !== 'rest' && s !== 'placing') return false;
     const d = ctx.die.pos;
-    return Math.abs(d.x - p.px) < PW / 2 + 0.1 && Math.abs(d.z - o.z) < PD / 2 + 0.1 && d.y < p.py + R + (o.alto ?? 0.32) && d.y > p.py - 0.12;
+    return Math.abs(d.x - p.px) < PW / 2 + 0.1 && Math.abs(d.z - p.pz) < PD / 2 + 0.1 && d.y < p.py + R + (o.alto ?? 0.32) && d.y > p.py - 0.12;
   };
   const dieOn = () => pratoList.find(onPan)?.id ?? null;
   const panMass = (id: string) => {
@@ -295,44 +311,56 @@ export function makeMovel(
     return p.load + live;
   };
   const massOf = (n: MovelNo): number => ('prato' in n ? panMass(n.prato) : massOf(n.l) + massOf(n.r));
-  const sockets = pratoList.map((p) => ({ x: p.px, y: p.py, z: o.z + o.dadoDz, r: 0.75 })); // (a mira em qualquer lugar da bandeja leva o dado ao lugar dele, na frente: atrás estão as pedras)
+  const sockets = pratoList.map((p) => ({ x: p.px, y: p.py, z: p.pz + o.dadoDz, r: 0.75 })); // (a mira em qualquer lugar da bandeja leva o dado ao lugar dele, na frente: atrás estão as pedras)
   // as posições: da raiz para baixo, cada coisa pende da ponta da de cima
   const place = () => {
-    const walk = (n: MovelNo, hx: number, hy: number) => {
+    const walk = (n: MovelNo, hx: number, hy: number, hz: number) => {
       if ('prato' in n) {
         const p = pratos[n.prato];
         p.px = hx;
         p.py = hy - p.drop;
-        p.g.position.set(hx, p.py, o.z);
+        p.pz = hz;
+        p.g.position.set(hx, p.py, hz);
         for (const b of p.boxes) {
-          b.b.min.set(hx + b.x0, p.py + b.y0, o.z + b.z0);
-          b.b.max.set(hx + b.x1, p.py + b.y1, o.z + b.z1);
+          b.b.min.set(hx + b.x0, p.py + b.y0, hz + b.z0);
+          b.b.max.set(hx + b.x1, p.py + b.y1, hz + b.z1);
         }
         return;
       }
       const v = vigaOf.get(n)!;
       v.px = hx;
       v.py = hy - n.desce;
-      v.fork.position.set(v.px, v.py, o.z);
+      v.pz = hz;
+      v.fork.position.set(v.px, v.py, v.pz);
       v.beam.rotation.z = -v.th;
       v.bolt.position.set(0.04 - 0.26 * v.boltK, -0.1, 0.13);
       const c = Math.cos(v.th) * n.braco;
       const s = Math.sin(v.th) * n.braco;
-      v.barBox.min.set(v.px - c - 0.08, v.py - Math.abs(s) - 0.08, o.z - 0.06);
-      v.barBox.max.set(v.px + c + 0.08, v.py + Math.abs(s) + 0.08, o.z + 0.06);
-      v.plaqueBox.min.set(v.px - 0.25, v.py + CART - 0.17, o.z + 0.08);
-      v.plaqueBox.max.set(v.px + 0.25, v.py + CART + 0.21, o.z + 0.16);
-      walk(n.l, v.px - c, v.py + s);
-      walk(n.r, v.px + c, v.py - s);
+      if (n.eixo === 'z') {
+        // (a viga em z: a ponta `r`, atrás, desce com theta > 0; a cartela olha para +x)
+        v.barBox.min.set(v.px - 0.06, v.py - Math.abs(s) - 0.08, v.pz - c - 0.08);
+        v.barBox.max.set(v.px + 0.06, v.py + Math.abs(s) + 0.08, v.pz + c + 0.08);
+        v.plaqueBox.min.set(v.px + 0.08, v.py + CART - 0.17, v.pz - 0.25);
+        v.plaqueBox.max.set(v.px + 0.16, v.py + CART + 0.21, v.pz + 0.25);
+        walk(n.l, v.px, v.py + s, v.pz + c);
+        walk(n.r, v.px, v.py - s, v.pz - c);
+        return;
+      }
+      v.barBox.min.set(v.px - c - 0.08, v.py - Math.abs(s) - 0.08, v.pz - 0.06);
+      v.barBox.max.set(v.px + c + 0.08, v.py + Math.abs(s) + 0.08, v.pz + 0.06);
+      v.plaqueBox.min.set(v.px - 0.25, v.py + CART - 0.17, v.pz + 0.08);
+      v.plaqueBox.max.set(v.px + 0.25, v.py + CART + 0.21, v.pz + 0.16);
+      walk(n.l, v.px - c, v.py + s, v.pz);
+      walk(n.r, v.px + c, v.py - s, v.pz);
     };
-    walk(o.root, o.x, o.hook);
+    walk(o.root, o.x, o.hook, o.z);
     pratoList.forEach((p, i) => {
       sockets[i].x = p.px;
       sockets[i].y = p.py;
     });
   };
   place();
-  const rects: Rect[] = pratoList.map((p) => [p.px - PW / 2 - 0.05, o.z - PD / 2 - 0.05, p.px + PW / 2 + 0.05, o.z + PD / 2 + 0.08, o.panY + 0.1]);
+  const rects: Rect[] = pratoList.map((p) => [p.px - PW / 2 - 0.05, p.pz - PD / 2 - 0.05, p.px + PW / 2 + 0.05, p.pz + PD / 2 + 0.08, o.panY + 0.1]);
   const self: Movel = {
     pratos,
     vigas,

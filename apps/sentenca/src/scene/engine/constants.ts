@@ -26,6 +26,7 @@ import { buildC2Movel } from '../rooms/c2movel';
 import { buildC2Cestos } from '../rooms/c2cestos';
 import { buildC2FioPesado } from '../rooms/c2fiopesado';
 import { buildC2Ensaio } from '../rooms/c2ensaio';
+import { buildC2BalancaGrande } from '../rooms/c2balancagrande';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
@@ -102,6 +103,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2Cestos] : []), // NÍVEL 8. A BALANÇA QUE FALA (Fogo + Peso + giz): cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto vazio e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME»; o Escrivão escreve do alto; a gema da borda (DESIGN.md §142)
     ...(CAP2 ? [buildC2FioPesado] : []), // NÍVEL 9. O FIO PESADO (Fogo + Peso + giz): escrever ESCREVER no chão do Fio; o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede (o tempo), o giz risca a linha por cima do apagado (DESIGN.md §143)
     ...(CAP2 ? [buildC2Ensaio] : []), // NÍVEL 9. O ENSAIO (Fogo + Peso + giz): a máquina dos cestos da s15 com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; o vazio faz dois boatos dizerem o mesmo; o par pesa mais que o crime e o dado vai no CRIME; a grade do salão e a folha p27 (DESIGN.md §157)
+    ...(CAP2 ? [buildC2BalancaGrande] : []), // FIM DO CAPÍTULO 2 (faixa 4). A BALANÇA GRANDE (Fogo + Peso + giz): o salão de pesos; o prato do CRIME e a viga da PENA com dois pratos (tudo assenta: A = B e A + B = CRIME); quatro cestos em V (a perna queimada manda o cesto para o prato da outra), o CINCO no braço do CRIME, duas pedras nos braços; a lisa do CRIME é boato (e a lei só fecha se ela for verdade); o julgamento só diz sim ou não (DESIGN.md §160)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).

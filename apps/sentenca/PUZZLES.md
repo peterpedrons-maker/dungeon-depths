@@ -1376,6 +1376,60 @@ Queimada a corda, o cesto cai dentro do prato da PENA. O ferro não pesa; um ces
   (a da Ala das Pedras). **Como achar:** esfregar o giz na lisa: aparece «**ABRIR PEDRA CONFIRMADO**». Com a frase lida, **acender o soquete com
   o Fogo** (arremesso de perto ou posicionado: ele é encaixe): a frase acende e a pedra do nicho corre. «Pegar a folha». Sem esfregar, a pedra polida
   não pega (o som do frio). Não mexe no puzzle; aberto, fica aberto.
+- **06/12 (§160):** o pano preto atrás da grade saiu: pelo vão se vê o salão de pesos e a Balança Grande (sala 43).
+
+### Sala 43 (cap. 2, s18) — A Balança Grande — FIM DO CAPÍTULO 2, faixa 4 (Fogo + Peso + giz; `tools/verify_c2_balanca_grande.mjs`; `rooms/c2balancagrande.ts`; DESIGN.md §160)
+> **L2/L3 (§159):** só sim ou não. Errado: nada pende, nada acende, nenhuma legenda; um instante parado e a recusa da Casa (o escuro; a sala inteira
+> volta: as cordas, os cestos, as pedras e o dado). A lisa esfregada continua lida. O altar do Eco, a linha 2 e a passagem 2→3 vêm na etapa seguinte.
+
+**O salão de pesos.** Entra-se num patamar 4 m acima do chão (a porta da sala 42) e desce-se pela escada da parede da direita. No meio, a **Balança
+Grande** pende de uma armação de pedra (quatro pilares, dois lintéis): na ponta da esquerda da viga de cima, o prato do **CRIME**; na da direita
+pende a **viga da PENA**, atravessada (de frente para trás), com o prato **A** na frente e o **B** atrás. Tudo travado até o dado de Peso descansar
+num dos três pratos.
+- **O CRIME:** um cesto de ferro grande, fechado, preso no prato, com uma **lisa** (pedra polida) na frente.
+- **Quatro cestos em V**, cada um com duas cordas em ganchos fixos da armação, um em cima de cada prato: **UM** entre A e B, **DOIS** entre A e o
+  CRIME, **TRÊS** e **QUATRO** entre B e o CRIME. Queimada uma perna, o cesto balança para o gancho da outra e assenta no prato dela; as duas, cai no
+  chão.
+- **O CINCO** pende do **braço** do prato do CRIME (uma mão de ferro para fora do prato): já pesa no CRIME; queimado, cai no chão.
+- **Duas pedras à vista** nos braços dos pratos da PENA: um **GRANDE** no de A, um **PEQUENO** no de B (já pesam; queimadas, caem).
+- **O que se lê:** nas tábuas dos quatro pilares, as confirmadas «**CRIME IGUAL UM E GRANDE**», «**DOIS IGUAL QUATRO**», «**UM IGUAL DOIS E TRÊS**»
+  e «**TRÊS E CINCO IGUAL CRIME**»; nas tábuas gastas da parede da direita, os boatos «**UM IGUAL TRÊS PEQUENO BOATO**», «**DOIS IGUAL PEQUENO
+  BOATO**» e «**CINCO E CRIME IGUAL QUATRO GRANDE BOATO**»; na parede da esquerda, em cima do lugar do altar, a lei «**DOIS BOATO IGUAL VERDADE
+  CONFIRMADO**»; em cima da porta do fundo, «**PENA IGUAL CRIME CONFIRMADO**» e «**IGUAL TODOS CONFIRMADO**» (o estado final, sem dizer quantas
+  cordas).
+
+**Solução:**
+1. **Esfregar o giz na lisa do CRIME:** «**CRIME IGUAL QUATRO GRANDE BOATO**». É o 4º boato da sala.
+2. **Deduzir:** os três boatos da parede formam um triângulo (dois verdadeiros arrastam o terceiro), então «dois verdadeiros» não cabe neles: a
+   **lisa é verdade** (o CRIME pesa 8) e só um da parede. Com o CRIME 8, «UM IGUAL TRÊS PEQUENO» e «CINCO E CRIME IGUAL QUATRO GRANDE» dariam peso
+   negativo: o verdadeiro é «**DOIS IGUAL PEQUENO**». Pesos: **UM 6, DOIS 1, TRÊS 5, QUATRO 1, CINCO 3, CRIME 8**.
+3. **Montar, com o Fogo:** queimar a perna de B do **UM** (vai para A); a perna de A do **DOIS** (vai para o CRIME); a perna do CRIME do **TRÊS**
+   (vai para B); a perna de B do **QUATRO** (vai para o CRIME); a corda do **CINCO** (cai do braço do CRIME); a corda do **GRANDE** (cai do braço de
+   A). O **PEQUENO** fica.
+4. **O dado de Peso no prato do CRIME:** A = UM 6; B = TRÊS 5 + PEQUENO 1 = 6; CRIME = 8 + DOIS 1 + QUATRO 1 + o dado 2 = 12 = 6 + 6. Os ferrolhos
+   correm, as vigas ficam no meio, os IGUAL acendem, a frase da porta acende e a porta abre (hoje, o fim da demonstração).
+
+- **A dedução, por extenso (o verificador prova a unicidade para todo peso inteiro ≥ 0, sem teto):** das confirmadas, UM = CRIME − 2, QUATRO =
+  DOIS, TRÊS = UM − DOIS, CINCO = 2 + DOIS: sobram o CRIME e o DOIS. Os boatos da parede dizem «CRIME = 5», «DOIS = 1» e «CRIME = 6 − DOIS»:
+  quaisquer dois fazem o terceiro verdadeiro (CRIME 5 e DOIS 1). A lei pede **dois** boatos verdadeiros: não podem ser dois da parede (seriam três);
+  logo a lisa (CRIME 8) e um só da parede. «CRIME = 5» contradiz a lisa; «CRIME = 6 − DOIS» daria DOIS = −2. Fica «DOIS = 1».
+- **A montagem, por extenso:** precisa-se A = B e A + B = CRIME, ou seja, o CRIME pesa o dobro de cada prato da PENA e tudo o que fica nos pratos
+  soma quatro vezes A. Das 1944 tentativas (cada V fica, vai para um prato ou para o outro; o CINCO e as pedras ficam ou caem; o dado num dos três
+  pratos), uma só assenta.
+- **As armadilhas fecham:** **sem esfregar a lisa**, a lei sobre os três boatos da parede dá **contradição** (a conta diz que falta uma frase); **a
+  lisa lida como confirmada**, idem; «boato é mentira» e «boato é verdade»: nada garantido; o número como peso (UM 1...): nove tentativas, nenhuma é
+  a resposta; o número como nome em cada frase: nunca a resposta; **o hábito das salas 40 e 42** (o queimado cai no prato de baixo; «ACENDER DOIS»):
+  nada assenta com duas cordas, e ignorar os braços dá outra resposta; **o V ao contrário**: outra resposta (e a primeira queima mostra para onde o V
+  balança); **os 42 chutes de padrão** (todo V pela mesma regra, braço e pedras iguais): nenhum.
+- **Custo de chutar (L1, fim de capítulo):** 1 em 1944 por tentativa; ao acaso ~13,5 h; o melhor testador possível (só «não», a sala volta a cada
+  erro, ~50 s por montagem) ~11,8 h, contra ~35 min de pensar (20 vezes). Quem pensa pela metade: sem a lisa, nada para chutar; quem esquece a viga da
+  PENA (deduz os pesos e só fecha A + B = CRIME), 107 tentativas (~45 min), o elo mais fraco.
+- **Alcance:** a mira de Fogo clareia uma corda só onde o arremesso chega (o arco baixo do Fogo alcança a parte de baixo das pernas, perto do cesto)
+  e o caminho está livre; com a mira, a perna que clareou é a que queima. O dado de Peso se posiciona em qualquer prato (de 1,6 a 2,4 m, na frente
+  dele). Testado no PC e no celular (botões POSICIONAR e ARREMESSAR).
+- **A sala:** o salão inteiro da planta (20 × 20 m, de -16 a +12 no mundo; a arte é provisória). Na parede da entrada, à esquerda, a 4,7 m do chão, o
+  vão que vem da grade da sala 42. O altar fica na parede da esquerda, embaixo da lei (o bloco de pedra, por ora).
+- **Palavras:** CRIME, PENA, IGUAL, E, GRANDE, PEQUENO, UM a CINCO, CONFIRMADO, BOATO, VERDADE e TODOS (todas já ensinadas).
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

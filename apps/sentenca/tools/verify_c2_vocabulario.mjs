@@ -71,8 +71,11 @@ const CAP2 = [
   // com a lei, as duas confirmadas e os três boatos. O segredo da p27 (opcional): «ABRIR PEDRA CONFIRMADO» na lisa e «CONDENADO CRIME ?» talhado
   // (frase: não se exige). A pergunta q14 (ESPERAR, opcional) ainda não existe: saiu daqui
   { sala: 's17 O Ensaio', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos', 'n2'), ...m('frase', 'acender', 'n2', 'pena', 'igual', 'crime', 'conf', 'n1', 'e', 'n3', 'n4', 'pequeno', 'grande', 'boato', 'verdade', 'abrir', 'pedra', 'condenado')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
-  // s18: o altar do Eco (o ECO talhado no fundo do nicho acende com a face nova: efeito) e a linha 2 a giz
-  { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'eco'), ...m('frase', 'pena', 'igual', 'crime', 'boato', 'n4', 'grande')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
+  // s18 (4ª rodada, no jogo: rooms/c2balancagrande.ts, DESIGN.md §160): os rótulos CRIME e PENA, o nome em cada cesto (UM a CINCO) e nas duas pedras
+  // (GRANDE, PEQUENO); IGUAL na cartela das duas vigas (efeito, no certo); as confirmadas nos pilares, os boatos na parede, a lei, a lisa e a porta
+  // («PENA IGUAL CRIME CONFIRMADO» e «IGUAL TODOS CONFIRMADO»). Não há «ACENDER n». O altar do Eco (o ECO no nicho, efeito) e a linha 2 a giz ficam
+  // para a etapa seguinte: o ECO continua na lista do que a sala mostra, porque é dela
+  { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'eco'), ...m('frase', 'pena', 'igual', 'crime', 'conf', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'e', 'grande', 'pequeno', 'boato', 'verdade')], exige: ['crime', 'pena', 'igual', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
 ];
 let ok = true;
 const vistos = new Map();

@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121 | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143 e §157 (uma por sala), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §135 (a cena do giz), §156 (a C8 nova) | §138 (a C8 antiga) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -6614,3 +6614,77 @@ detalhe que se veja voltando no escuro (as cordas novas pendem ainda balançando
 
 **O texto da mensagem (narrador, 06/12; decidido por recomendação, `CLAUDE.md` «Decisões de detalhe»):** «A Casa recusou» · «Tudo voltou ao lugar.» / «The House refused» · «Everything is back in place.» / «La Casa lo rechazó» · «Todo volvió a su lugar.». Seco porque é lido dezenas de vezes; a mesma família do aceite («A Casa leu»: a Casa sujeito, um verbo); diz o que aconteceu e nunca o porquê. Descartada: «A Casa não aceitou» · «Tudo como antes.» (o «não aceitou» é mais longo e soa como um quase; «como antes» não diz o que voltou).
 
+## 160. A sala 18 do capítulo 2: A Balança Grande, o fim do capítulo (`?cap2=1`; enigmista, 06/12)
+
+**O pedido.** Construir a s18 (a sala de fim do capítulo 2) atrás de `?cap2=1`, a partir do projeto aprovado (`docs/DIFICULDADE.md` §12: a viga dupla,
+1 em 1944), com o contrato novo da recusa (§159); antes, fechar o elo fraco que o próprio enigmista tinha apontado (pular a lisa deixava 12
+tentativas, ~6 min); ligar a s17 à s18 (tirar o pano `fundo` da grade); deixar o altar do Eco, a linha 2 e a passagem 2→3 para a etapa seguinte.
+
+**O que ficou da ideia aprovada (nada da ideia mudou).** A balança grande com o prato do CRIME de um lado e a **viga da PENA** com dois pratos do
+outro (tudo assenta: A = B e A + B = CRIME); quatro cestos **em V** (a perna queimada manda o cesto para o prato da outra), o **CINCO no braço** do
+CRIME, um **GRANDE** e um **PEQUENO** nos braços de A e B; a **lisa** do CRIME é BOATO e só o giz a lê, com as mesmas palavras («CRIME IGUAL QUATRO
+GRANDE BOATO»); a lei DOIS; a porta só com o estado final («PENA IGUAL CRIME CONFIRMADO» e «IGUAL TODOS CONFIRMADO»); o julgamento só sim ou não; a
+mesma amarração; o mesmo N (1944).
+
+**O elo fraco, fechado: a lisa agora é o boato VERDADEIRO que falta.** Com a lisa mentindo (a 3ª rodada), a lei sobre os três boatos à vista deixava
+passar a verdade: quem não esfregava tinha 12 tentativas. Isso não tem conserto com a lisa falsa (se ela é falsa, os boatos da parede têm os mesmos
+dois verdadeiros que os quatro). Com a lisa verdadeira, os três da parede têm um verdadeiro só; e foram escolhidos de modo que **quaisquer dois
+arrastam o terceiro** (um triângulo, a lição «dizem o mesmo» do Tribunal e da s17, agora com três): a lei sobre eles dá **contradição**. Quem não
+esfregou não tem o que chutar: a conta diz que falta uma frase. A lisa lida como confirmada (ignorando o BOATO) também dá contradição. A busca das
+frases (um script do enigmista, fora do repositório) pediu ainda: pesos variados, a resposta fora de todo «chute de padrão», a unicidade sem teto de
+peso (o jogador não sabe que um cesto pesa no máximo 9), e o maior número de tentativas para quem esquece a viga.
+- **As frases:** confirmadas «CRIME IGUAL UM E GRANDE», «DOIS IGUAL QUATRO», «UM IGUAL DOIS E TRÊS», «TRÊS E CINCO IGUAL CRIME»; boatos «UM IGUAL
+  TRÊS PEQUENO», «DOIS IGUAL PEQUENO», «CINCO E CRIME IGUAL QUATRO GRANDE»; a lisa; a lei. **Pesos:** UM 6, DOIS 1, TRÊS 5, QUATRO 1, CINCO 3, CRIME 8.
+- **A solução:** esfregar a lisa; UM para A (queimar a perna de B), DOIS para o CRIME (a de A), TRÊS para B (a do CRIME), QUATRO para o CRIME (a de
+  B), queimar o CINCO e o GRANDE; o PEQUENO fica; o dado de Peso no prato do CRIME. A 6, B 6, CRIME 8 + 1 + 1 + 2 = 12.
+- **A régua (`tools/verify_c2_balanca_grande.mjs`, OK):** p1 = 1 em 1944; o testador ideal ~846 tentativas, ~11,8 h (a ~50 s a montagem); ao acaso
+  ~13,5 h; T pensar ~35 min: 20 vezes, mais de 3 h. Quem pensa pela metade: sem a lisa, contradição; quem deduz que falta um boato verdadeiro e não
+  acha a lisa, ~1,2 h; quem esquece a viga, 107 tentativas (~45 min), o elo mais fraco agora (e só depois de toda a dedução dos pesos); quem ignora a
+  lei, ~2,6 h. Os 42 chutes «de padrão» não contêm a resposta. Faixa 4 (I 3, O 3, M 2, Inf 2, F 3).
+- **O verificador agora LÊ a sala** (o bloco `SALA` de `c2balancagrande.ts`, como o da s17) e prova também: o triângulo e a contradição, com teto e
+  sem teto (um resolvedor exato de inteiros ≥ 0); o que cada erro ensina, no código (`assenta()` sem destravar, `ctx.recusa`, `show` só no certo,
+  nenhuma legenda, nada pisca; a recusa repõe tudo menos a lisa lida); a geometria (cada V assenta dentro do prato do gancho que segura, pendurado
+  não fica em cima de prato, as cordas não cruzam as vigas, o que pende do braço cai fora do prato, os lugares de cada prato não se sobrepõem); o vão
+  da grade da s17 acaba no vão do salão; a sala está na planta; o pano saiu.
+
+**A sala no jogo** (`src/scene/rooms/c2balancagrande.ts`; BUILDERS depois da s17; o nome em `roomnames.ts`, «A Balança Grande» / «The Great Scale» /
+«La Gran Balanza», provisório; o título dos autos SENTENÇA, a sugestão da tabela da ficha, provisório):
+- **A planta:** o salão aprovado, sem mudar nada (`planta_cap2.py`: a caixa estimada virou uma `Room` com o mesmo retângulo, 58–78 × -22–-2, girada
+  para o leste com a origem em (60,2, -12); o `assert` confere o retângulo). A face de dentro da parede da entrada fica em x 58,2 do plano: o corredor
+  da porta da s17 (3,2 m) chega reto nela. `--checar`: nada se cruza, a face 4 intacta. A sala entra no `planta_cap2.json`.
+- **O espaço:** entra-se num patamar a -12 (4 m acima do chão) e desce-se pela escada da parede da direita; a balança no meio, numa armação de quatro
+  pilares e dois lintéis; as barras de ferro embaixo dos lintéis seguram os ganchos fixos dos V (a 7 m) e o da balança; a porta no fundo, no chão;
+  o lugar do altar na parede da esquerda (um bloco de pedra, por ora), com a lei em cima; os boatos na parede da direita; as confirmadas nos pilares
+  (na face de fora, para o caminho em volta); os rótulos CRIME e PENA. Na parede da entrada, à esquerda, o **vão** que vem da grade da s17 (4,8 m
+  acima do chão de cá): a sala declara a s17 em `views`, e a s17 já declarava a s18.
+- **O motor:** `makeMovel` (`pesoMovel.ts`) ganhou `eixo: 'z'` numa viga (a viga da PENA atravessada, em T; sem `eixo`, tudo como antes: as s14,
+  s15 e s17 não mudam); o julgamento usa `assenta()` sem destravar (§159). `pesoCestos.ts` exporta `cestoFechado` e `plaqueMat` (a s18 usa o mesmo
+  cesto); `makeLisa` é a de sempre. O V, o braço e as cordas em segmento são da sala. O contrato: `recomecar()` (as cordas, os cestos, as pedras e a
+  balança; a lisa lida fica), `estado()`, `ctx.recusa` no erro, o dado volta para a mão.
+- **A mira de Fogo (ajuda de EXECUÇÃO, que fica pela régua):** o dado de Fogo sobe ~2,3 m acima da mão, e as pernas dos V sobem até 7 m. A mira leva
+  o arremesso ao ponto **alcançável** da corda mais perto do que se aponta (perto do cesto), confere o arco a partir da mão de verdade contra as caixas
+  da sala (um cesto pendurado ou o CRIME no caminho apagam a mira) e, com a mira, a perna que clareou é a que queima. Sem ponto alcançável e livre, a
+  corda não clareia (como «Longe demais»). A geometria foi ajustada por isso (a viga de cima com 2,4 m de braço e os ganchos a 7 m: o fundo dos V
+  fica a 1,7–2,1 m). Medido no navegador: de lugares onde se pode estar, cada corda acende e queima de primeira.
+
+**Testes:** `tsc`; `verify_c2_balanca_grande` (OK); `verify_c2_vocabulario` (a s18 exige TODOS e não ACENDER); `verify_c2_cestos` e
+`verify_c2_movel` sem mudança; `planta_cap2.py --checar`; `verify_colisao --sala 43` e `--resolvidas` e `--sala 42`: zero buracos; `verify_i18n`;
+`npm run verificar -- --tudo` (com a recusa nas salas que declaram estado, a s18 entre elas). **No navegador, com ações do jogo** (a mira e o
+arremesso de Fogo, o posicionar do dado de Peso, o pincel do giz), no PC (1280 × 720) e no celular emulado (844 × 390, os botões POSICIONAR e
+ARREMESSAR com toque): o erro (QUATRO para o CRIME e o dado em A: o escuro, «A Casa recusou · Tudo voltou ao lugar.», o estado de volta ao do começo,
+o dado na mão), a lisa (lida, e lida depois da recusa), a solução (assenta, os IGUAL, a porta abre) e a porta (o fim da demonstração). Vídeo:
+`docs/videos/s18.mp4`; fotos `docs/videos/c2s18_*.png` (o patamar, a máquina, uma confirmada, os boatos, a lei e o altar, o CRIME e a lisa, a recusa,
+a resolvida; três do celular) e `c2s17_grade_salao.png` (a grade da s17, agora com o salão atrás).
+
+**O que fica para depois.**
+- **[etapa seguinte, enigmista]** o altar do Eco (a pedra que racha, o nicho, a cena), a linha 2 «PENA IGUAL CRIME BOATO» a giz e a passagem 2→3: o
+  lugar é o bloco na parede da esquerda, embaixo da lei; hoje a solução abre a porta do fundo, que fecha a demonstração.
+- **[cenógrafo]** a arte inteira (o funcional legível está aqui): o salão de 28 m (as portas da espiral nas paredes, a borda do Mirante e da s15 lá
+  em cima, a escada de serviço do atalho, que a planta põe nas paredes do fundo e da esquerda: o espaço está livre); a armação «em pedra e bronze»;
+  a luz das leituras (os boatos gastos e a lei ficam escuros; a tábua da porta é pequena); a amarração legível de cima e de baixo; o vão da grade (a
+  balança mal se vê da s17). **No Mirante**, o salão provisório (`buildHall` em `c2mirante.ts`) continua: quando o cenógrafo levar o salão para a
+  s18, o bloco sai e o Mirante ganha `views` da s18 (o comentário dele já diz isso); a grade da s5 também espera a s18 (o pano `vista`).
+- **[narrador]** o nome da sala (provisório, nos três idiomas), o subtítulo (provisório: «Tudo aqui pende de alguma coisa.» / «Everything here hangs
+  from something.» / «Aquí todo cuelga de algo.»), o título dos autos (SENTENÇA, provisório) e as frases em glifo da sala (as do enigmista, só com
+  palavras ensinadas). A lisa dizer a verdade muda a leitura de «CRIME ... BOATO» na história (o boato do crime era verdade): conferir com a linha 2
+  do altar, que vem depois.

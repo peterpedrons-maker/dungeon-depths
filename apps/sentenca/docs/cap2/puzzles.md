@@ -36,7 +36,7 @@
 | 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto VAZIO e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME» (no jogo, `?cap2=1`) | `verify_c2_cestos` |
 | 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede, o giz risca a linha (no jogo, `?cap2=1`) | `verify_c2_fio_pesado` |
 | 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; dois vazios fazem dois boatos dizerem o mesmo; o dado no CRIME (no jogo, `?cap2=1`) | `verify_c2_cestos` |
-| 18 | A Balança Grande | Peso + Fogo + giz | 10 | cinco cestos, um deles sobre o prato do CRIME (o que cai lá conta contra); o CRIME com a frase lisa, quatro boatos e a lei DOIS; o altar do Eco; a linha 2 | `verify_c2_cestos` |
+| 18 | A Balança Grande | Peso + Fogo + giz | faixa 4 | **no jogo (§160):** a viga da PENA com dois pratos sobre a balança grande (tudo assenta); quatro cestos em V, o CINCO no braço do CRIME, duas pedras nos braços; a lisa do CRIME é o boato verdadeiro que falta (a lei DOIS); o altar do Eco e a linha 2 (etapa seguinte) | `verify_c2_balanca_grande` |
 
 A régua, sala a sala: **2, 3, 4**, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10 (era 1, 2, 3, (R), 4, ...). A ordem dos tipos alterna espaço e lógica
 (§91, item 1, ainda em aberto): espaço (1, 3, 8, 9, 16), escrever na grade (5, 6, 13), contas de peso (2, 12, 14), frases e balança (7, 10, 15,
@@ -853,6 +853,20 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a folha **p27** (3.5).
 
 ### s18 · A Balança Grande · nível 10 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo) · o altar do Eco
+> **No jogo (06/12, 4ª rodada; enigmista; DESIGN.md §160; PUZZLES.md, Sala 43):** `rooms/c2balancagrande.ts`, atrás de `?cap2=1`, depois da s17;
+> `tools/verify_c2_balanca_grande.mjs` LÊ o bloco `SALA` dela (OK). A ideia aprovada fica (a viga dupla em T, os quatro V, o CINCO no braço do
+> CRIME, as duas pedras nos braços, a lisa que é BOATO, a porta só com o estado final, o julgamento só sim ou não). **Mudou, para fechar o elo
+> fraco** (pular a lisa deixava 12 tentativas, ~6 min): **a lisa agora diz a VERDADE** (as mesmas palavras, «CRIME IGUAL QUATRO GRANDE BOATO»; o
+> CRIME pesa 8) e os três boatos da parede formam um triângulo (dois verdadeiros arrastam o terceiro): sem esfregar, a lei sobre os três dá
+> **contradição** (não sobra nada para chutar; a conta pede a frase que falta), e a lisa lida como confirmada também. Frases novas: confirmadas
+> «CRIME IGUAL UM E GRANDE» · «DOIS IGUAL QUATRO» · «UM IGUAL DOIS E TRÊS» · «TRÊS E CINCO IGUAL CRIME» (nas tábuas dos pilares); boatos «UM IGUAL
+> TRÊS PEQUENO» · «DOIS IGUAL PEQUENO» · «CINCO E CRIME IGUAL QUATRO GRANDE» (nas tábuas gastas da parede da direita: nos cestos não se liam). Pesos
+> UM 6, DOIS 1, TRÊS 5, QUATRO 1, CINCO 3, CRIME 8. **Solução:** esfregar a lisa; UM para A (a perna de B), DOIS para o CRIME (a de A), TRÊS para B
+> (a do CRIME), QUATRO para o CRIME (a de B), queimar o CINCO e o GRANDE (o PEQUENO fica); o dado de Peso no prato do CRIME: 6 = 6, 12 = 12. Régua:
+> 1 em 1944; o testador ideal ~11,8 h (846 tentativas de ~50 s) contra ~35 min de pensar (20 vezes); quem esquece a viga, 107 (~45 min); os 42
+> chutes de padrão, nenhum. A unicidade vale sem teto de peso (resolvedor exato). A viga da PENA corre em z (`pesoMovel.ts`, `eixo: 'z'`, novo). O
+> altar do Eco, a linha 2 e a passagem 2→3 ficam para a etapa seguinte (o lugar do altar: a parede da esquerda, embaixo da lei).
+>
 > **3ª rodada (PROPOSTA do enigmista, 06/12, pela régua nova; aguarda o Pedro): `docs/DIFICULDADE.md` §12**, prova em
 > `tools/verify_c2_balanca_grande.mjs` (rascunho, OK). Pela régua nova (`DESIGN.md` §158: a sorte ínfima é lei, nenhuma dica de mecânica, o erro
 > reseta a sala), as duas fichas abaixo não entram (20 tentativas, a balança mostrando o lado). A nova: a Balança Grande com o prato do CRIME de um

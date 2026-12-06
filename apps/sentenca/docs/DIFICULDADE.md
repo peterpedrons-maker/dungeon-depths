@@ -316,6 +316,11 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
 
 ## 12. A s18 nova: A Balança Grande (faixa 4)
 
+> **NO JOGO (06/12, 4ª rodada; `DESIGN.md` §160; `rooms/c2balancagrande.ts`).** O texto abaixo é a 3ª rodada (a proposta aprovada). Na sala, a ideia
+> é a mesma; mudaram as frases e os pesos para fechar o elo fraco de §12.5 (pular a lisa deixava 12 tentativas): **a lisa diz a verdade** (as
+> mesmas palavras; o CRIME pesa 8) e os três boatos da parede formam um triângulo, então sem esfregar a lei dá **contradição**. A seção 12.9 tem a
+> versão do jogo; o verificador (`tools/verify_c2_balanca_grande.mjs`) agora lê a sala.
+
 > **PROPOSTA, aguarda o Pedro.** `node tools/verify_c2_balanca_grande.mjs`: OK. Mantém o altar do Eco depois, a linha 2 «PENA IGUAL CRIME BOATO» no
 > altar, a frase lisa que só o giz lê (no cesto do CRIME), a vista pela grade da s17 e do Mirante, e a planta (o salão, a entrada a -12 na parede
 > oeste, a descida de 4 m, a escada de serviço).
@@ -393,6 +398,22 @@ coisa; ignorar a viga: 83 sem como escolher; as duas cordas das s15 e s17: nenhu
   boatos gastos nos cestos (o DOIS com dois); as quatro colunas; a lei em cima do altar; tirar o pano da grade da s17 (§157.5).
 - **[narrador]** as frases (a forma final, o «CRIME ... BOATO» da lisa: minha leitura é que prepara o altar sem adiantá-lo); a mensagem do reset
   (seção 6.3), nos três idiomas; nada de pensamento no puzzle.
+
+### 12.9 A 4ª rodada, no jogo (06/12)
+- **Frases:** confirmadas «CRIME IGUAL UM E GRANDE», «DOIS IGUAL QUATRO», «UM IGUAL DOIS E TRÊS», «TRÊS E CINCO IGUAL CRIME» (nas tábuas dos quatro
+  pilares); boatos «UM IGUAL TRÊS PEQUENO», «DOIS IGUAL PEQUENO», «CINCO E CRIME IGUAL QUATRO GRANDE» (gastos, na parede da direita); a lisa «CRIME
+  IGUAL QUATRO GRANDE BOATO»; a lei «DOIS BOATO IGUAL VERDADE CONFIRMADO». Pesos: UM 6, DOIS 1, TRÊS 5, QUATRO 1, CINCO 3, CRIME 8.
+- **A dedução:** das confirmadas sobram o CRIME e o DOIS; os boatos da parede dizem «CRIME 5», «DOIS 1» e «CRIME = 6 − DOIS»: quaisquer dois
+  arrastam o terceiro. A lei (dois) não cabe neles: a lisa é verdade (CRIME 8) e só um da parede; «CRIME 5» contradiz a lisa, «CRIME = 6 − DOIS» dá
+  DOIS negativo; fica «DOIS 1». A unicidade vale para pesos inteiros ≥ 0 de qualquer tamanho (o verificador resolve sem teto).
+- **A solução:** esfregar a lisa; UM para A, DOIS para o CRIME, TRÊS para B, QUATRO para o CRIME, queimar o CINCO e o GRANDE (o PEQUENO fica); o
+  dado no prato do CRIME: A 6, B 6, CRIME 12.
+- **L1:** N = 1944, p1 = 1 em 1944; o testador ideal ~846 tentativas (~11,8 h a ~50 s), ao acaso ~13,5 h, contra ~35 min de pensar (20 vezes, mais
+  de 3 h). **Quem pensa pela metade:** sem esfregar a lisa, contradição (nada para chutar); quem deduz que falta um boato verdadeiro e não acha a
+  lisa, 149 tentativas, a certa por volta da 87ª (~1,2 h); quem esquece a viga da PENA, 107 (~45 min): o elo mais fraco agora, e só para quem fez
+  toda a dedução dos pesos; quem ignora a lei, ~2,6 h. Os 42 chutes «de padrão» (todo V pela mesma regra) não contêm a resposta.
+- **I = 3** (a frase do CRIME é o boato que falta, e verdadeiro; queimar não é pôr no prato de baixo; duas condições ao mesmo tempo; a porta não diz
+  quantos), **O = 3**, **M = 2**, **Inf = 2** (a lisa atrás do giz; as frases em três lugares), **F = 3**: nota 13, faixa 4.
 
 ## 13. O que o Pedro decide
 1. As três leis (L1 com os números, L2, L3) e a curva.

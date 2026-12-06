@@ -103,7 +103,7 @@ const insW = (ws: string[], size: number) => ws.length * 124 * (size / 96) + (ws
 // (a arte, DESIGN.md §142.6) A PEDRA DAS PLAQUETAS e da laje da frase do CRIME: lisa, de grão fino, SEM JUNTA (numa peça de 25 cm a junta da
 // cantaria cruzava a plaqueta e lia como um traço do glifo) e mais escura que a pedra lavrada, para a cal do nome saltar de longe
 let plaqueM: THREE.MeshLambertMaterial | null = null;
-function plaqueMat() {
+export function plaqueMat() {
   if (plaqueM) return plaqueM;
   const N = 16;
   const c = document.createElement('canvas');
@@ -121,6 +121,26 @@ function plaqueMat() {
   t.magFilter = t.minFilter = THREE.NearestFilter;
   t.colorSpace = THREE.SRGBColorSpace;
   return (plaqueM = new THREE.MeshLambertMaterial({ map: t }));
+}
+
+// O CESTO DE FERRO FECHADO: o corpo escuro, a tampa clara rebitada, duas cintas e (com `ring`) a argola em cima; o pé em y = 0 do grupo. A
+// plaqueta do nome é da sala (ou de `makeCestos`). Também o da Balança Grande (s18, rooms/c2balancagrande.ts)
+export function cestoFechado(M: PesoMats, w: number, h: number, d: number, ring: boolean) {
+  const g = new THREE.Group();
+  const parts: THREE.Mesh[] = [
+    placed(new THREE.BoxGeometry(w, h - 0.05, d), M.ironDark, 0, (h - 0.05) / 2, 0),
+    placed(new THREE.BoxGeometry(w + 0.03, 0.05, d + 0.03), M.iron, 0, h - 0.025, 0), // a tampa
+    placed(new THREE.BoxGeometry(w + 0.02, 0.035, d + 0.02), M.iron, 0, 0.0175, 0), // o aro do pé
+  ];
+  for (const s of [-1, 1]) parts.push(placed(new THREE.BoxGeometry(0.035, h - 0.04, d + 0.012), M.iron, s * w * 0.32, h / 2, 0)); // as cintas
+  if (ring) parts.push(placed(new THREE.TorusGeometry(0.045, 0.014, 5, 10), M.iron, 0, h + 0.055, 0));
+  for (const m of parts) {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.userData.noCollide = true; // (a caixa de cada cesto anda com ele)
+    g.add(m);
+  }
+  return g;
 }
 
 export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosOpts): Cestos {
@@ -144,24 +164,8 @@ export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosO
   const penaP = movel.pratos.PENA;
   const x0Pena = penaP.x();
 
-  // ── o CESTO DE FERRO FECHADO: o corpo escuro, a tampa clara rebitada, duas cintas, a argola em cima e a plaqueta de pedra na frente ──
-  const cestoMesh = (w: number, h: number, d: number, ring: boolean) => {
-    const g = new THREE.Group();
-    const parts: THREE.Mesh[] = [
-      placed(new THREE.BoxGeometry(w, h - 0.05, d), M.ironDark, 0, (h - 0.05) / 2, 0),
-      placed(new THREE.BoxGeometry(w + 0.03, 0.05, d + 0.03), M.iron, 0, h - 0.025, 0), // a tampa
-      placed(new THREE.BoxGeometry(w + 0.02, 0.035, d + 0.02), M.iron, 0, 0.0175, 0), // o aro do pé
-    ];
-    for (const s of [-1, 1]) parts.push(placed(new THREE.BoxGeometry(0.035, h - 0.04, d + 0.012), M.iron, s * w * 0.32, h / 2, 0)); // as cintas
-    if (ring) parts.push(placed(new THREE.TorusGeometry(0.045, 0.014, 5, 10), M.iron, 0, h + 0.055, 0));
-    for (const m of parts) {
-      m.castShadow = true;
-      m.receiveShadow = true;
-      m.userData.noCollide = true; // (a caixa de cada cesto anda com ele)
-      g.add(m);
-    }
-    return g;
-  };
+  // ── o CESTO DE FERRO FECHADO (`cestoFechado`, abaixo: a s18 usa o mesmo) ──
+  const cestoMesh = (w: number, h: number, d: number, ring: boolean) => cestoFechado(M, w, h, d, ring);
 
   // ── O CRIME: preso no prato da esquerda (a sapata de ferro chumbada), a frase talhada numa laje de pedra na frente dele ──
   const CR = o.crime;

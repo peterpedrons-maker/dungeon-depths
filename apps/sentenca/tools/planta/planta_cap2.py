@@ -251,7 +251,15 @@ S[117] = {'n': 'O Ensaio', 'x0': -6.0, 'x1': 6.0, 'z0': -20.0, 'z1': 2.0, 'door'
 ENSAIO = Room(117, 'N', 49.0, -1.0, 'R', -11.0, 'F', 0.0)
 put(R2(117, 'O Ensaio', 'O Ensaio', None, None, None, -12.0, -4.5, -8.0, -12.0, room=ENSAIO))
 SALAO = (58.0, -22.0, 78.0, -2.0)
-put(R2(118, 'Balança Grande', 'A Balança Grande (o fundo do salão de pesos)', SALAO, ((58.0, -12.0), (1, 0)), ((78.0, -12.0), (1, 0)), -16.0, 12.0, -16.0, -16.0, tabs=['2', 'T', 'S', 'F'], kind='salao'))
+# (a s18 já existe no jogo: rooms/c2balancagrande.ts; DESIGN.md §160. A caixa é o SALÃO aprovado, sem mudar nada: 20 × 20 m (58–78 × -22–-2), do
+# subsolo fundo ao 2º andar (-16 a +12), girada para o LESTE com a origem em (60,2, -12). Entra-se pela parede oeste em z -12 do plano, num patamar
+# a -12 (a porta da s17, `level_out(117)`), e desce-se 4 m dentro do salão; a porta sai pela parede leste em z -12, no chão (-16), como a
+# estimativa. A face de DENTRO da parede da entrada fica em x 58,2: a parede (40 cm) ocupa 57,8–58,2, e o corredor da porta da s17 (3,2 m, de 55 a
+# 58,2) chega reto nela; o retângulo da planta continua o do salão (58–78), com os 20 cm da parede dentro dele. Sem furo, como a planta)
+S[118] = {'n': 'A Balança Grande', 'x0': -10.0, 'x1': 10.0, 'z0': -17.8, 'z1': 2.2, 'door': -17.8, 'ent': 2.0, 'exit': [0, -17.8, 0, -1], 'entry': [0, 2.0, 0, -1], 'y': -16.0, 'h': 28.0}
+BALGRANDE = Room(118, 'E', 60.2, -12.0)
+assert BALGRANDE.rect() == SALAO, BALGRANDE.rect()
+put(R2(118, 'Balança Grande', 'A Balança Grande (o fundo do salão de pesos)', None, None, None, -16.0, 12.0, -12.0, -16.0, tabs=['2', 'T', 'S', 'F'], kind='salao', room=BALGRANDE))
 
 LINKS2 = [(24, 100), (100, 101), (101, 102), (102, 103), (103, 104), (104, 105), (105, 106), (106, 107), (107, 108), (108, 109),
           (110, 111), (111, 112), (112, 113), (113, 114), (114, 115), (115, 116), (116, 117)]
@@ -499,7 +507,7 @@ print('── corredores do capítulo 2 ──')
 for nm, L in COR_LEN:
     print('  %-28s %5.1f m  (%.1f s andando)' % (nm, L, L / 4.2))
 print('── as duas salas que já existem (o que muda) ──')
-for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz'), (MOVEL, 'O Móbile'), (BALFALA, 'A Balança que Fala'), (FIOPES, 'O Fio Pesado'), (ENSAIO, 'O Ensaio')):
+for rr, nm in ((POCO, 'O Poço de Carga'), (PLACA, 'A Placa'), (PRATOS, 'Os Quatro Pratos'), (CONTRAPESO, 'O Contrapeso'), (MAQUINAS, 'A Casa das Máquinas'), (LOUSAP, 'A Lousa de Pedra'), (GANGORRAS, 'As Gangorras'), (BALACESA, 'A Balança Acesa'), (LEVADICAS, 'As Pontes Levadiças'), (ELEVADOR, 'A Volta à Biblioteca'), (ARQUIVO, 'O Arquivo Alto'), (MIRANTE, 'O Mirante dos Pesos'), (LACUNA, 'A Lacuna'), (LOUSAG, 'A Lousa de Giz'), (MOVEL, 'O Móbile'), (BALFALA, 'A Balança que Fala'), (FIOPES, 'O Fio Pesado'), (ENSAIO, 'O Ensaio'), (BALGRANDE, 'A Balança Grande')):
     print('  %s: giro %s, origem (%.2f, %.2f) no plano; porta %s; caixa %s' % (nm, rr.d, rr.ox, rr.oy, 'no fundo' if rr.exit_side == 'B' else 'na parede %s, em %.1f' % ({'L': 'esquerda', 'R': 'direita'}[rr.exit_side], rr.exit_off), tuple(round(v, 1) for v in rr.rect())))
 
 # ── a planta do capítulo 2 para o jogo (src/scene/planta_cap2.json, aprovada pelo Pedro; DESIGN.md §125): só as salas que JÁ existem no jogo

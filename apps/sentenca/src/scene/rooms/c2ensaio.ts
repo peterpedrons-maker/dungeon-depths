@@ -652,8 +652,8 @@ export function buildC2Ensaio(ctx: Ctx): Room {
   rects.push([DV.x0 - 0.06, DV.z - 0.09, DV.x0 + 0.4, DV.z + DV.esp + 0.09]);
   let gradeWeb: THREE.Mesh | null = null;
   {
-    // atrás das barras: o vão na parede grossa (3 m até o salão), de pedra, que vai para o escuro. QUANDO A s18 EXISTIR, o pano preto do fim
-    // (`fundo`) sai e o vão acaba na boca do salão (a vista declarada em `views`)
+    // atrás das barras: o vão na parede grossa (3 m até o salão), de pedra. O pano preto do fim (`fundo`) saiu com a s18 (DESIGN.md §160): o vão
+    // acaba na boca do salão, no vão em arco da parede oeste dele (a 4,8 m do chão de lá), e por ele se vê a Balança Grande (`views`)
     const BC = new Batch();
     const D = 2.6;
     const xa = X1 + TW;
@@ -663,12 +663,6 @@ export function buildC2Ensaio(ctx: Ctx): Room {
     BC.stone(D, 0.3, 2 * hw + 0.6, M.ceil, xa + D / 2, top + 0.15, GR.z);
     BC.stone(D, 0.2, 2 * hw + 0.6, M.dressed, xa + D / 2, GR.y - 0.1, GR.z);
     for (const m of BC.flush(kit, false)) (m.userData.noPlan = true), (m.userData.noCollide = true), (m.userData.noShadow = true), (m.castShadow = false);
-    const fundo = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw, top - GR.y + 0.1), new THREE.MeshBasicMaterial({ color: 0x030405 }));
-    fundo.position.set(xa + D - 0.05, (GR.y + top) / 2, GR.z);
-    fundo.rotation.y = -Math.PI / 2;
-    fundo.userData.noPlan = true;
-    fundo.userData.noCollide = true;
-    kit.group.add(fundo);
     // a teia no canto de cima da grade, do lado de dentro: o ar frio do salão a balança (a única coisa que se mexe ali; diz «tem um lugar grande lá»)
     gradeWeb = kit.web(X1 - 0.03, GR.y + GR.h - 0.5, GR.z - GR.w / 2 + 0.2, -1, 0, false, 0.42);
     gradeWeb.userData.noCollide = true;
