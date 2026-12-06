@@ -6688,3 +6688,69 @@ a resolvida; três do celular) e `c2s17_grade_salao.png` (a grade da s17, agora 
   from something.» / «Aquí todo cuelga de algo.»), o título dos autos (SENTENÇA, provisório) e as frases em glifo da sala (as do enigmista, só com
   palavras ensinadas). A lisa dizer a verdade muda a leitura de «CRIME ... BOATO» na história (o boato do crime era verdade): conferir com a linha 2
   do altar, que vem depois.
+  **Feito (narrador, 06/12; `docs/cap2/textos.md`, «A Balança Grande»):** o nome fica («The Great Scale»; o espanhol vira «La Balanza Grande»); a
+  legenda «Lá de cima, parecia menor.» / «From up there, it looked smaller.» / «Desde arriba parecía más pequeña.»; os autos AGORA (par com o ANTES
+  da s17; SENTENÇA já é da Biblioteca); sem pensamento nem fala do dado; as frases ficam; a lisa verdadeira não contradiz a linha 2, reforça
+  (o crime fechado, conhecido só por um boato que se cumpre, B9; o «Que crime?» do altar fica), e os dois boatos falsos da parede seguram o
+  equilíbrio dos finais (registrado em `HISTORIA.md` F2).
+  **Feito (cenógrafo, 06/12): a arte do salão** (ver «A arte», logo abaixo). Fica para depois só a grade da s5 (o porquê está lá).
+
+### 160.1 A arte da Balança Grande (cenógrafo, 06/12)
+
+**A intenção.** O fundo do poço de 28 m onde a Casa pesava os condenados: quem esperava descia a espiral (as portas de 12 a 16 abrem para o vão, cada
+uma na altura dela), quem assistia ficava na galeria do Mirante, os carregadores desciam pela escada de serviço. Clima: peso e altura, pedra molhada
+e escura, bronze gasto. Ponto focal: a máquina, acesa por dentro e de cima; os cantos no escuro. O olho, do patamar: a armação com as quatro chamas,
+os pratos, e para cima a corrente do lampião que some no escuro; os pés: a escada da direita, a volta em torno da armação lendo os pilares, os
+boatos, a lei, a porta.
+
+**O que mudou** (o puzzle não: o bloco `SALA`, as cordas, os ganchos a 7 m, os V a 1,7–2,1 m, as pernas, os pratos, a lisa, os textos e onde eles
+estão ficaram como estavam; `verify_c2_balanca_grande` passa sem mudança).
+- **`rooms/c2salao.ts` (novo): o salão.** Rodapé de pedra lavrada; uma cornija em cada andar da espiral (6, 10, 14 e 18 m: contando as faixas se lê a
+  fundura), cortada nos vãos; as cinco **portas da espiral** que o Mirante desenhava (cegas, com o balcãozinho; a da s16 sem título, HISTORIA F2;
+  uma só com tocha, a da s13, a «outra margem» vista do Mirante); a **boca do atalho da s5** na parede da esquerda (escura, a 2 m do chão, com o
+  escorrido do ar frio); três vigas de ferro no teto; a **corrente de carga com o lampião** na frente da armação, a 9,4 m (acima do mais alto que um
+  arremesso chega; acende de frente as plaquetas, as bandejas e a lisa, que olham para +z, e não fica entre o Mirante e a balança); a **escada de
+  serviço** do atalho (`planta_cap2.py`, ATALHOS2), no perfil do Mirante: do patamar da varanda desce rente ao fundo e à esquerda, degraus em balanço
+  com mísulas e parapeito, trancada embaixo por um portão (o jogador não entra embaixo onde ela é baixa; o dado bate nos degraus); o **lajeado** da
+  armação (lajes maiores e mais claras, com moldura); o gasto do chão na volta da armação, na frente dos pratos e até a porta; a água que pinga da
+  varanda no canto do fundo; uma vela e riscos de contagem embaixo do patamar. A **borda da galeria** na parede da direita: a parede da s18 acaba
+  embaixo do Mirante (23 m no fundo, 21 m no pátio) e uma cornija em mísulas faz a borda em que o chão dele pousa.
+- **A armação em pedra e bronze** (`dressArmacao`): sapata e duas cintas de bronze em cada pilar (acima da tábua e da tocha), a chapa embaixo do
+  capitel, as braçadeiras que abraçam os lintéis, as pontas encapadas e o olhal grande do gancho da balança. **A balança é de bronze**: o motor
+  (`makeMovel`) recebe o bronze no lugar do ferro (viga, estribo, bandejas, correntes), e cada viga ganha uma capa fundida (`dressBeam`, que gira com
+  ela; `pesoMovel.ts` só passou a expor `beam` em `MovelViga`, nada mais muda nas outras salas). O bronze é oliva e pouco saturado de propósito: quente,
+  sob as tochas, as bandejas (onde o dado pousa) liam laranja-vermelho, como brasa.
+- **A luz** (em `c2balancagrande.ts`): quatro tochas nas faces de DENTRO dos pilares, a 4,4 m (rentes ao pilar, dentro da folga da caixa dele; acima
+  dos arremessos), acendem a máquina dos quatro cantos por igual; o lampião, de cima e da frente; a luz fria do vão em cima do meio da máquina. As
+  **leituras**: os boatos em pedra ESCURA (a cal gasta lê nela) com uma tocha em cima da tábua do meio, a 1,8 m; a lei com uma tocha em cima, embaixo
+  da escada (a fumaça bate nela); **a tábua da porta maior** (glifos de 0,33 m em vez de 0,26, numa pedra escura de 3,6 × 1,6 m; o texto e a ordem
+  são os da SALA, o tamanho é constante da arte, `PA`) com as duas tochas ao lado, a 1,8 m. As duas portas do fundo ficaram sem tocha (as chamas
+  delas caíam atrás da balança, do patamar).
+- **A vista da s17** (`c2ensaio.ts`): pelo vão reto da grade só se via a parede da esquerda do salão (a balança fica ~30° à direita). O vão agora abre
+  em **derrame**: a parede da direita do túnel corre em diagonal e o chão desce 0,8 m até a boca do salão, que se abre do vão de 2,2 m (o que o
+  verificador confere, `SALA.vao`, intocado) até 3,8 m e até o nível do patamar (`BOCA`). Do meio da grade, a balança entra no quadro, acesa.
+- **O Mirante** (`c2mirante.ts`): o salão provisório (`buildHall`, a névoa do fundo e os ajudantes dele) saiu; o Mirante declara `views` da s18 (a
+  caixa é só a boca, na altura da galeria: a passagem vale dos dois lados, e a caixa do poço inteiro punha o Mirante no desenho da s18 o tempo todo)
+  e ganhou as caixas do dado das massas de lá (pilares, lintéis, patamar). Da varanda se vê a balança de verdade lá embaixo, marcada pelas quatro
+  chamas da armação e pelo lampião. A s18 NÃO desenha o Mirante (custava ~190 desenhos a cada olhada para cima): no alto da parede da direita fica um
+  pano escuro de um lado só (do Mirante ele não existe) e, embaixo, a laje e as mísulas da varanda, por dentro das do Mirante.
+- **Desempenho**: os decalques (fuligem, gasto, umidade, títulos, fundos escuros) viram um desenho por material (`mergeFlatSince`); a capa das vigas e o
+  lampião, um por material; o lote do salão e o bronze não projetam sombra (uma caixa do tamanho do salão era redesenhada seis vezes por luz com
+  sombra); o teste do arco da mira de Fogo (`arcoLivre`) só olha as caixas que encostam no volume do arco (o mesmo teste, mais barato).
+
+**Testes.** `tsc`; `verify_c2_balanca_grande`, `verify_c2_vocabulario`, `verify_c2_constelacoes`, `verify_i18n`; `verify_colisao` da s18 (e
+resolvida), da s17 e do Mirante: zero buracos; **resolvida no navegador com ações do jogo** (as seis cordas da solução acesas pela mira e queimadas
+pelo arremesso de Fogo, de lugares onde se pode estar; o dado de Peso posicionado no prato do CRIME: «certo», a porta abre). Fotos `docs/videos/
+c2s18_arte_*.png` (PC e `_celular`, 844 × 390 com toque); vídeo `docs/videos/s18_arte.mp4` (o passeio, a solução, a grade da s17 e a varanda do
+Mirante). **Quadros no celular emulado** (`verify_desempenho`, Pixel 7, CPU 4×; neste ambiente nem a versão de antes cabe no orçamento, então vale a
+comparação): s18 335 chamadas e 68 mil triângulos contra 295 e 55 mil antes, trabalho p95 ~65–75 ms contra ~57–66; s17 724–852 chamadas contra
+763–826 (a medida oscila muito aqui; repetir num aparelho de verdade).
+
+**Para depois.**
+- **A grade da s5** não abriu: o corredor do atalho é reto (11 m, 2 m de largura), e por ele se vê uma fatia de ~10° da parede da direita do salão,
+  onde estão as tábuas dos BOATOS, não a balança (que fica ~31° fora do eixo). Abrir o pano mostraria os boatos de longe, e não o objetivo. A boca
+  já está na s18; para a vista «o objetivo, 30 m antes» da planta, o corredor precisa virar ou abrir em derrame no fim (mexe na planta: decisão do
+  Pedro). O pano `vista` fica.
+- Da varanda do Mirante a máquina se lê pelas chamas mais do que pela forma (o motor dá as luzes de verdade às chamas de perto): se o Pedro quiser
+  mais, uma prioridade de luz para a sala vista (motor), não mais luz na sala.
+- O altar do Eco (etapa seguinte): o lugar está livre embaixo da lei e da escada de serviço, já com luz.

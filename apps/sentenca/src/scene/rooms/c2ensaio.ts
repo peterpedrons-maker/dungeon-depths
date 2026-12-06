@@ -654,14 +654,43 @@ export function buildC2Ensaio(ctx: Ctx): Room {
   {
     // atrás das barras: o vão na parede grossa (3 m até o salão), de pedra. O pano preto do fim (`fundo`) saiu com a s18 (DESIGN.md §160): o vão
     // acaba na boca do salão, no vão em arco da parede oeste dele (a 4,8 m do chão de lá), e por ele se vê a Balança Grande (`views`)
+    // (cenógrafo, §160 «A arte») o vão abre em DERRAME para o lado da balança: a parede da direita (+z, o sul) corre em diagonal até a boca do salão,
+    // 1,6 m mais para a direita, e o chão desce 0,8 m até o nível do patamar de lá. Reto, o vão de 2,6 m só mostrava a parede da esquerda do
+    // salão (a balança fica a ~30° para a direita de quem olha pela grade); aberto assim, ela entra no quadro, inteira, do meio da grade
     const BC = new Batch();
     const D = 2.6;
     const xa = X1 + TW;
     const hw = GR.w / 2 + 0.1;
     const top = GR.y + GR.h;
-    for (const s of [-1, 1]) BC.stone(D, top - GR.y + 0.3, 0.3, M.wall, xa + D / 2, (GR.y + top) / 2, GR.z + s * (hw + 0.15));
-    BC.stone(D, 0.3, 2 * hw + 0.6, M.ceil, xa + D / 2, top + 0.15, GR.z);
-    BC.stone(D, 0.2, 2 * hw + 0.6, M.dressed, xa + D / 2, GR.y - 0.1, GR.z);
+    const xb = xa + D - 0.2; // (a face de fora da parede do salão: dali em diante, o vão é a boca dele)
+    const zR0 = GR.z + hw;
+    const zR1 = zR0 + 1.6;
+    const yEnd = GR.y - 0.78; // (a soleira da boca do salão, 2 cm acima do patamar de lá)
+    const zL = GR.z - hw;
+    BC.stone(D, top - yEnd + 0.6, 0.3, M.wall, xa + D / 2, (yEnd - 0.3 + top + 0.3) / 2, zL - 0.15); // a parede da esquerda (reta)
+    {
+      const L = Math.hypot(xb - xa, zR1 - zR0);
+      const th = Math.atan2(zR1 - zR0, xb - xa);
+      const w = placedBox(L, top - yEnd + 0.9, 0.3, M.wall, (xa + xb) / 2 - Math.sin(th) * 0.15, (yEnd - 0.3 + top + 0.6) / 2, (zR0 + zR1) / 2 + Math.cos(th) * 0.15);
+      w.rotation.y = -th;
+      BC.add(w);
+      BC.stone(0.42, top - yEnd + 0.9, 0.3, M.wall, xb + 0.2, (yEnd - 0.3 + top + 0.6) / 2, zR1 + 0.15); // (o trecho reto, dentro da parede do salão)
+    }
+    // o chão (desce até a boca) e o teto (sobe até o arco dela), na planta em trapézio; dos dois lados (de lá se vê o avesso)
+    const quad = (pts: [number, number, number][], mat: THREE.MeshLambertMaterial) => {
+      const g = new THREE.BufferGeometry();
+      const [a, b, c, d] = pts;
+      const pos = [...a, ...b, ...c, ...a, ...c, ...d];
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(pos.flatMap((_, i) => (i % 3 === 1 ? [] : [pos[i] / 1.2])), 2));
+      g.computeVertexNormals();
+      const m2 = mat.clone();
+      m2.side = THREE.DoubleSide;
+      return new THREE.Mesh(g, m2);
+    };
+    BC.add(quad([[xa, GR.y, zL], [xa, GR.y, zR0], [xb, yEnd, zR1], [xb, yEnd, zL]], M.dressed));
+    BC.add(quad([[xb, yEnd, zL], [xb, yEnd, zR1], [xb + 0.42, yEnd, zR1], [xb + 0.42, yEnd, zL]], M.dressed));
+    BC.add(quad([[xa, top, zL], [xb + 0.42, top + 0.3, zL], [xb + 0.42, top + 0.3, zR1], [xa, top, zR0]], M.ceil));
     for (const m of BC.flush(kit, false)) (m.userData.noPlan = true), (m.userData.noCollide = true), (m.userData.noShadow = true), (m.castShadow = false);
     // a teia no canto de cima da grade, do lado de dentro: o ar frio do salão a balança (a única coisa que se mexe ali; diz «tem um lugar grande lá»)
     gradeWeb = kit.web(X1 - 0.03, GR.y + GR.h - 0.5, GR.z - GR.w / 2 + 0.2, -1, 0, false, 0.42);
@@ -847,4 +876,10 @@ export function buildC2Ensaio(ctx: Ctx): Room {
     isSolved: () => solved(),
     dispose() {},
   };
+}
+// (o vão do desvio) uma caixa de pedra posta, que a sala gira antes de pôr no lote
+function placedBox(w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  return m;
 }

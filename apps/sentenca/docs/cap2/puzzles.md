@@ -932,7 +932,7 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 | 15 | DIZER (narrador, 30/11: fica) | depois (cap. 3; figura nos Banhos Secos) | a balança que fala; bate (`textos.md` §3) |
 | 16 | ESCREVER | lê | é o que o Escrivão escreve, do alto, na s15 |
 | 17 | ~~DE NOVO~~ **ANTES** (narrador, 05/12) | lê (cap. 1) | a sala de antes da Balança Grande; bate com «O Ensaio». DE NOVO é palavra de final e a palavra dela na parede lisa (`textos.md` §3) |
-| 18 | SENTENÇA | lê (cap. 1) | |
+| 18 | ~~SENTENÇA~~ **AGORA** (narrador, 06/12) | lê (cap. 1) | par com o ANTES da s17 (o mesmo mural dos Nichos); SENTENÇA já é da Biblioteca (`textos.md` §3) |
 
 ---
 

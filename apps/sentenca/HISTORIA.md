@@ -472,6 +472,10 @@ folhas muda.
   contagem a giz no banco do fundo é **dela**, da 1ª passagem: esperou ali contando, e a contagem para antes do quinto risco. Nada diz; força 0
   (velha, sem risco fresco; o fresco é o do Escrivão na Galeria). O título dos autos é ANTES, não DE NOVO (a palavra dela na parede lisa, B6).
 - **s18, o altar do Eco:** a linha 2, a giz. PENA se ensina neste capítulo (mural com a Balança grande).
+  Na balança da sala (A Balança Grande; autos AGORA, par com o ANTES da s17), o CRIME é um cesto fechado cujo peso só se sabe por um boato que só o giz
+  lê, «CRIME IGUAL QUATRO GRANDE BOATO», e o boato é **verdade**: o B9 em miniatura (o crime existe porque foi dito). Ele iguala a pena ao crime
+  com as mãos (a porta: CONFIRMADO) e logo lê a mesma frase com BOATO no altar; o «Que crime?» vem daí: sabe quanto pesa, não o que é. Os boatos da
+  parede, dois falsos, seguram o equilíbrio (nenhum final empurrado). Narrador, 06/12 (`docs/cap2/textos.md`, s18).
 - **Folhas (9):** 2 no caminho; 7 em segredos. Entre elas:
 
   | | pt | en | es |

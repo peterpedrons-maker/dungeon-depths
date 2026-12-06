@@ -21,7 +21,8 @@
 // A SALA (a planta, `planta_cap2.py`: o salão de pesos, 20 × 20 m, girado para o LESTE com a origem em (60,2, -12); o chão a -16, o teto a +12):
 // entra-se pela parede oeste num PATAMAR 4 m acima do chão (a -12, a porta da s17) e desce-se pela escada da parede da direita; a porta sai pela
 // parede do fundo (a leste), no chão. Na parede da entrada, à esquerda, o VÃO que vem da grade da s17 (o desvio dela: de lá se vê a balança).
-// A arte é a mínima legível (o cenógrafo faz a dele depois); os textos de tela são provisórios (o narrador revisa).
+// A ARTE do salão (as paredes, a escada de serviço, as portas da espiral, o lampião, o chão, o bronze da armação e das vigas) está em `c2salao.ts`
+// (cenógrafo, DESIGN.md §160 «A arte»); aqui ficam a luz das leituras e o que é do puzzle.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert } from '../kit';
@@ -34,6 +35,7 @@ import { makeBurnLine } from '../burnline';
 import { lisaMat } from './c2cestos';
 import { ropeMat0 } from './c2lousapedra';
 import { shotGate, slopedWall, stairs } from './shell';
+import { bronzeMats, buildSalao, dressArmacao, dressBeam, GALERIA, mergeFlatSince, tabuaMat } from './c2salao';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -128,16 +130,24 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   kit.add(floorPlane(PX0, X1, PZ, Z1, PAT, floorM, 2 * ST)); // o patamar
   const ceilM = perMeter(M.ceil);
   ceilM.side = THREE.DoubleSide;
-  kit.group.add(ceilingWithHoles(X0, X1, Z0, Z1, TETO, [], ceilM, 0.5));
+  // (o teto vai até a face das paredes do Mirante, 0,4 m antes da nossa: dali para lá é o teto dele, no mesmo +12)
+  kit.group.add(ceilingWithHoles(X0, GALERIA.face, Z0, Z1, TETO, [], ceilM, 0.5));
   wallBox(X0 - TW, Z0, X0, Z1 + TW, 0, TETO);
   rects.push([X0 - TW - 1, Z0 - 1, X0, Z1 + 1]);
-  wallBox(X1, Z0, X1 + TW, Z1 + TW, 0, TETO);
+  // a parede da DIREITA acaba embaixo do Mirante (cenógrafo): da borda da galeria ao fundo, no chão dela (23,3, com a laje); da borda à entrada, no
+  // pátio da lousa (21,05). Em cima, a galeria e o pátio são do Mirante, vistos daqui (`views`); a cornija em mísulas de `buildSalao` faz a borda
+  wallBox(X1, Z0, X1 + TW, GALERIA.z, 0, GALERIA.y - 0.3);
+  wallBox(X1, GALERIA.z, X1 + TW, Z1 + TW, 0, GALERIA.patio);
   rects.push([X1, Z0 - 1, X1 + TW + 1, Z1 + 1]);
   // a parede da entrada: embaixo do patamar, pedra cheia; do patamar para cima, a da entrada (com o VÃO da grade da s17, à esquerda)
   wallBox(X0, Z1, X1, Z1 + TW, 0, PAT);
   rects.push([X0, Z1, X1, Z1 + TW + 1, PAT]); // (do chão, embaixo do patamar, a parede segura; de cima, a entrada)
   const VA = SALA.vao;
-  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT, h: TETO - PAT, wallMat: M.wall, uvScale: ST, thick: TW, holes: [{ x: VA.x, y: VA.y - PAT, w: VA.w, h: VA.h }] });
+  // (cenógrafo) a BOCA do vão do Ensaio, do lado de cá: o vão da grade da s17 (`VA`, 2,2 m, o que o verificador confere) chega nela pela esquerda, e
+  // ela se abre para a direita e para baixo, até o nível do patamar, em derrame (o túnel da s17 abre junto: c2ensaio.ts). Pelo vão reto, da grade
+  // só se via a parede da esquerda; aberta assim, a balança fica no quadro de quem olha pela grade (o objetivo visto antes)
+  const BOCA = { x0: VA.x - VA.w / 2, x1: -4.6, y0: PAT + 0.02, y1: VA.y + VA.h };
+  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT, h: TETO - PAT, wallMat: M.wall, uvScale: ST, thick: TW, holes: [{ x: (BOCA.x0 + BOCA.x1) / 2, y: BOCA.y0 - PAT, w: BOCA.x1 - BOCA.x0, h: BOCA.y1 - BOCA.y0 }] });
   // a PORTA no fundo (a leste), no chão: a saída do capítulo (a passagem 2→3 e o altar do Eco ficam para a etapa seguinte)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, y0: 0, h: TETO, lamps: 1, connected: false, wallMat: M.wall, uvScale: ST, thick: TW, frame: doorFrame('B', 0, X0, X1, Z0, Z1) });
 
@@ -184,11 +194,20 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   const XL = SALA.pilares[0][0];
   const XR = SALA.pilares[1][0];
   for (const z of [ZF, ZB]) boxes.push(stoneBeam(kit, B, M, [XL - 0.5, z], [XR + 0.5, z], LY, { h: 0.6, w: 0.7 }));
+  // (cenógrafo) o BRONZE da armação: as sapatas e as cintas dos pilares, as braçadeiras dos lintéis, a peça do gancho (c2salao.ts). Rente às pedras,
+  // dentro das caixas delas (3 a 4 cm), longe das tábuas das confirmadas e das tochas
+  const BZ = bronzeMats();
+  dressArmacao(B, BZ, { pilares: SALA.pilares, w: PL.w, h: PL.h, ly: LY, lh: 0.6, lw: 0.7, zf: ZF, zb: ZB, xl: XL, xr: XR, hookX: SALA.balanca.x, hookZ: SALA.balanca.z });
 
   // ══ A BALANÇA (pesoMovel.ts: a viga de cima em x; a da PENA em z, pendurada na ponta da direita) ══
   const PN = BA.pena;
   const root: MovelNo = { braco: BA.braco, thmax: BA.thmax, desce: BA.desce, l: { prato: 'C' }, r: { braco: PN.braco, thmax: PN.thmax, desce: PN.desce, eixo: 'z', l: { prato: 'A' }, r: { prato: 'B' } } };
-  const movel = makeMovel(kit, ctx, M, { x: BA.x, z: BA.z, hook: BA.hook, root, panY: BA.panY, pan: BA.pan, dadoDz: BA.dado_dz, seed: 1820, alto: BA.alto });
+  // (cenógrafo) a balança é de BRONZE: o motor monta a viga, o estribo, as bandejas e as correntes com o `iron`/`ironDark` que recebe; aqui eles são o
+  // bronze gasto (claro nas bordas) e o corpo; e cada viga ganha a capa fundida (`dressBeam`), que gira com ela. Nada muda na regra nem nas caixas
+  const MB = { ...M, iron: BZ.worn, ironDark: BZ.body };
+  const movel = makeMovel(kit, ctx, MB, { x: BA.x, z: BA.z, hook: BA.hook, root, panY: BA.panY, pan: BA.pan, dadoDz: BA.dado_dz, seed: 1820, alto: BA.alto });
+  dressBeam(movel.vigas[0].beam, BA.braco, BZ);
+  dressBeam(movel.vigas[1].beam, BA.pena.braco, BZ);
   const P = movel.pratos as Record<PId, (typeof movel.pratos)[string]>;
   const PIDS: PId[] = ['A', 'B', 'C'];
   // as barras de ferro (em z, de lintel a lintel, embaixo deles) e os ganchos: os dos V, em `ganchoY`, e o da balança
@@ -435,9 +454,10 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   });
   // os BOATOS: tábuas gastas na parede da direita (depois da escada)
   const BO = SALA.boato;
+  const boatoM = tabuaMat(1933);
   SALA.boatos.forEach((b, i) => {
     const w = b.w.length * 124 * (BO.size / 96) + (b.w.length - 1) * BO.size * 0.55 + 0.3;
-    B.stone(0.06, BO.size * 2.6, w, M.dressed, X1 - 0.03, BO.y, b.z);
+    B.stone(0.06, BO.size * 2.6, w, boatoM, X1 - 0.03, BO.y, b.z); // (a pedra escura: a cal gasta lê nela; cenógrafo)
     kit.inscribe({ words: b.w, x: X1 - 0.065, y: BO.y, z: b.z, nx: -1, nz: 0, size: BO.size, age: BO.age, seed: 1930 + i * 7 });
   });
   // O LUGAR DO ALTAR (a etapa seguinte: a pedra que racha, o nicho do Eco, a linha 2 a giz) e a LEI em cima dele, na parede da esquerda
@@ -461,23 +481,49 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   }
   // A PORTA: «PENA IGUAL CRIME CONFIRMADO» (acende quando tudo assenta) e «IGUAL TODOS CONFIRMADO», numa tábua em cima dela
   const PO = SALA.porta;
-  B.stone(3.6, 1.35, 0.05, M.dressed, 0, (PO.y1 + PO.y2) / 2, Z0 + 0.025);
-  const portaIns = kit.inscribe({ words: PO.frase, x: 0, y: PO.y1, z: Z0 + 0.06, nx: 0, nz: 1, size: PO.size, age: 0.12, seed: 1981, frame: true });
-  const portaLine = makeBurnLine(kit, portaIns, { size: PO.size, hold: () => ctx.dark() > 0.3, seed: 1983, onGlyph: (k, nn, at) => ctx.glyphLight?.(k, nn, at) });
-  kit.inscribe({ words: PO.todos, x: 0, y: PO.y2, z: Z0 + 0.06, nx: 0, nz: 1, size: PO.size, age: 0.12, seed: 1987, frame: true });
+  // (cenógrafo) a tábua da porta, maior: lida do chão, de 6 a 10 m (de perto da armação), as duas linhas com 0,33 m de glifo, numa pedra escura
+  // de 3,6 × 1,6 m em cima do arco (o texto e a ordem das linhas são os da SALA)
+  const PA = { size: 0.33, y1: PO.y1 + 0.25, y2: PO.y2 + 0.2 };
+  B.stone(3.6, 1.6, 0.06, tabuaMat(1985), 0, (PA.y1 + PA.y2) / 2, Z0 + 0.03);
+  B.stone(3.76, 0.1, 0.14, M.dressed, 0, (PA.y1 + PA.y2) / 2 - 0.85, Z0 + 0.07); // (o peitoril embaixo dela)
+  const portaIns = kit.inscribe({ words: PO.frase, x: 0, y: PA.y1, z: Z0 + 0.07, nx: 0, nz: 1, size: PA.size, age: 0.12, seed: 1981, frame: true });
+  const portaLine = makeBurnLine(kit, portaIns, { size: PA.size, hold: () => ctx.dark() > 0.3, seed: 1983, onGlyph: (k, nn, at) => ctx.glyphLight?.(k, nn, at) });
+  kit.inscribe({ words: PO.todos, x: 0, y: PA.y2, z: Z0 + 0.07, nx: 0, nz: 1, size: PA.size, age: 0.12, seed: 1987, frame: true });
 
-  // ══ A LUZ (mínima: o cenógrafo faz a dele) ══
-  for (const [x, z] of SALA.pilares) kit.torch(x + (x < 0 ? -1 : 1) * (PL.w / 2 + 0.02), 2.9, z + (z > -7.8 ? 0.3 : -0.3), x < 0 ? -1 : 1, 0, x * 0.3 + z);
-  kit.torch(X0 + 0.05, 2.6, -13.5, 1, 0, 1.1);
-  kit.torch(X1 - 0.05, 2.6, -4.5, -1, 0, 2.3);
-  kit.torch(-1.6, 3.4, Z0 + 0.05, 0, 1, 0.7);
-  kit.torch(1.6, 3.4, Z0 + 0.05, 0, 1, 1.9);
-  kit.torch(2.5, PAT + 1.9, Z1 - 0.05, 0, -1, 2.7);
-  const fill = kit.light(0, 9, -6.5, 0xc4d0dc, 16);
-  fill.range = 16;
+  // ══ A LUZ (cenógrafo, DESIGN.md §160 «A arte»). Três camadas: a MÁQUINA (as quatro tochas de dentro da armação e o LAMPIÃO DE CARGA na frente
+  // dela, c2salao.ts: quente, de cima e dos cantos, a máquina inteira por igual; o ponto focal), a luz fria e fraca do vão (o poço de 28 m, de cima)
+  // e as tochas DAS LEITURAS, cada uma acima do que se lê e a 1,6 m
+  // ou mais dele: a das confirmadas nos pilares, uma em cima da tábua do meio dos boatos, uma em cima da lei (embaixo da escada de serviço, que leva a
+  // fuligem), duas ao lado da tábua da porta. Os cantos ficam no escuro ══
+  const flatBefore = new Set(kit.group.children); // (os decalques daqui em diante viram um desenho por material: `mergeFlatSince`)
+  const torch = (x: number, y: number, z: number, nx: number, nz: number, ph: number, sw = 0.6, sh = 1.1) => {
+    kit.torch(x, y, z, nx, nz, ph);
+    kit.soot(x, y + 0.35, z, nx, nz, sw, sh);
+  };
+  for (const [x, z] of SALA.pilares) torch(x + (x < 0 ? -1 : 1) * (PL.w / 2 + 0.02), 2.9, z + (z > -7.8 ? 0.3 : -0.3), x < 0 ? -1 : 1, 0, x * 0.3 + z, 0.5, 0.8);
+  // A ARMAÇÃO ACESA POR DENTRO: uma tocha na face de dentro de cada pilar, entre as duas cintas de bronze (a 4,4 m: acima de onde um arremesso
+  // passa; e rente ao pilar, dentro da folga da caixa dele). As quatro acendem a máquina dos quatro cantos, por igual, e de cima (do Mirante) marcam
+  // os cantos da armação com quatro chamas. Longe de toda escrita (a cartela mais perto fica a ~6 m)
+  for (const [x, z] of SALA.pilares) torch(x - Math.sign(x) * (PL.w / 2 + 0.02), 4.4, z, -Math.sign(x), 0, x * 0.7 - z, 0.5, 1.0);
+  torch(X1 - 0.05, 2.6, -4.5, -1, 0, 2.3);
+  torch(X1 - 0.05, 3.5, SALA.boatos[1].z, -1, 0, 1.4, 0.7, 1.2); // os boatos: uma tocha em cima da tábua do meio, a 1,8 m dela, que alcança as três
+  torch(X0 + 0.05, 3.9, SALA.altar.z, 1, 0, 1.1, 0.7, 1.4); // a lei (a escada passa a 5,4 m: a fumaça bate nela)
+  torch(-2.75, 4.7, Z0 + 0.05, 0, 1, 0.7); // a porta
+  torch(2.75, 4.7, Z0 + 0.05, 0, 1, 1.9);
+  torch(2.5, PAT + 1.9, Z1 - 0.05, 0, -1, 2.7);
+  // (o frio do vão, de cima, em cima do meio da máquina: sem ele o alto do salão vira um preto chapado; e é ele que acende os tampos das vigas e
+  // das bandejas para quem olha lá de cima, da varanda do Mirante: «lá de cima, parecia menor», mas se vê)
+  const fill = kit.light(0, 16, -7.8, 0x9eb0c4, 16);
+  fill.range = 22;
   kit.contact(BA.x, BA.z, 9, 5);
+  for (const [x, z] of SALA.pilares) kit.contact(x, z, 2.4, 2.4);
+  const salaoUpd: ((dt: number, t: number) => void)[] = [];
+  buildSalao(kit, M, { boxes, rects, upd: salaoUpd, pat: PAT, pz: PZ, px0: PX0, stairX0: ES.x0 });
+  mergeFlatSince(kit, flatBefore);
 
-  B.flush(kit);
+  // (o bronze da armação, peças pequenas espalhadas nos quatro pilares, não projeta sombra: no lote, a caixa dele cobre a armação inteira e cada luz
+  // com sombra o redesenhava seis vezes; cenógrafo, desempenho)
+  for (const m of B.flush(kit)) if (m.material === BZ.body || m.material === BZ.worn || m.material === BZ.dark) m.castShadow = false;
   kit.bake();
 
   // as caixas do dado (o motor e a mira de Fogo usam as mesmas; as dos pratos, dos cestos e das pedras andam com eles)
@@ -797,13 +843,22 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     const T = X / vh;
     const N = Math.max(6, Math.ceil(X / 0.15));
     const R = 0.24;
+    // (desempenho, o mesmo teste: só as caixas que encostam no volume do arco, com a folga do raio; a escada de serviço e as paredes ficam fora)
+    const tApex = Math.max(0, Math.min(T, vy / FG));
+    const yTop = Math.max(st.y, q.y, st.y + vy * tApex - (FG * tApex * tApex) / 2);
+    const ax0 = Math.min(st.x, q.x) - R;
+    const ax1 = Math.max(st.x, q.x) + R;
+    const az0 = Math.min(st.z, q.z) - R;
+    const az1 = Math.max(st.z, q.z) + R;
+    const ay0 = Math.min(st.y, q.y) - R;
+    const near = ALLB.filter((b) => b.max.x > ax0 && b.min.x < ax1 && b.max.z > az0 && b.min.z < az1 && b.max.y > ay0 && b.min.y < yTop + R);
     for (let k = 0; k < N; k++) {
       const tt = (k / N) * T;
       const px = st.x + (dx / X) * vh * tt;
       const py = st.y + vy * tt - (FG * tt * tt) / 2;
       const pz = st.z + (dz / X) * vh * tt;
       if (Math.hypot(px - q.x, py - q.y, pz - q.z) < 0.4) break;
-      for (const b of ALLB) {
+      for (const b of near) {
         const cx = Math.max(b.min.x, Math.min(px, b.max.x));
         const cy = Math.max(b.min.y, Math.min(py, b.max.y));
         const cz = Math.max(b.min.z, Math.min(pz, b.max.z));
@@ -927,8 +982,9 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   return {
     chapter: 2,
     name: 'A Balança Grande',
-    // (PROVISÓRIO, para o narrador revisar: o que se vê do patamar, sem dizer nada da conta. Força 0)
-    subtitle: T('Tudo aqui pende de alguma coisa.', 'Everything here hangs from something.', 'Aquí todo cuelga de algo.'),
+    // (narrador, 06/12: ele já viu esta balança de cima, do Mirante e da grade do Ensaio; de perto, ela é maior. Compara com a memória, não descreve
+    // a tela, e não diz nada das cordas nem da conta (o «pende» do provisório apontava para o que se queima). Força 0; docs/cap2/textos.md, s18)
+    subtitle: T('Lá de cima, parecia menor.', 'From up there, it looked smaller.', 'Desde arriba parecía más pequeña.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -948,7 +1004,8 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     sockets: movel.sockets,
     interactables: [],
     // o VÃO da grade da s17 (na parede da entrada, à esquerda, 4,7 m acima do chão): por ele se vê o desvio do Ensaio
-    views: [{ room: 'O Ensaio', box: [VA.x - VA.w / 2, VA.y, Z1 - 0.1, VA.x + VA.w / 2, VA.y + VA.h, Z1 + TW + 0.1] }],
+    // (a galeria do Mirante lá em cima NÃO é desenhada daqui, por desempenho: c2salao.ts põe a boca dela no escuro; do Mirante, sim, a s18 se vê)
+    views: [{ room: 'O Ensaio', box: [BOCA.x0, BOCA.y0, Z1 - 0.1, BOCA.x1, BOCA.y1, Z1 + TW + 0.1] }],
     ambience: { size: 1.4 },
     rects: (feetY: number) => {
       const out: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.9), ...movel.rects];
@@ -1000,6 +1057,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     exitReached: () => solved && ctx.player.pos.z < Z0 - 1.2 && Math.abs(ctx.player.pos.x) < 1.2,
     update(dt, t) {
       kit.tick(dt, t);
+      for (const f of salaoUpd) f(dt, t);
       update(dt, t);
     },
     // (L3, DESIGN.md §159) a recusa: as cordas refeitas, os cestos e as pedras de volta, a balança travada no meio; a lisa lida continua lida

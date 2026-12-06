@@ -1,6 +1,6 @@
 // CAPÍTULO 2 · SALA 11 · O MIRANTE DOS PESOS (respiro 2: área livre, sem trava; docs/cap2/puzzles.md §s11 e §3.2; DESIGN.md §137).
 // O LUGAR: a galeria de onde se ASSISTIA às pesagens. Uma loggia de verga (pilares quadrados, a viga reta da borda) na borda sul do SALÃO DE
-// PESOS, o poço largo que desce 23 m até a Balança Grande (o volume da s18; aqui, um cenário provisório: `HALL`, mais abaixo). Bancos de pedra
+// PESOS, o poço largo que desce 23 m até a Balança Grande (é a s18, desenhada daqui pela borda: `views`; c2salao.ts). Bancos de pedra
 // virados para o vão, como numa arquibancada, e uma VARANDA que avança 2,6 m sobre ele, com o portão trancado da escada de serviço, que desce
 // rente às paredes do salão até o fundo (o atalho que abre depois da s18). A oeste, rebaixado 2,25 m, o PÁTIO de içar pesos, com uma lona velha
 // no chão (embaixo dela, a lousa velha de placas da constelação C8, escondida: DESIGN.md §156), visto inteiro do parapeito da galeria, cuja capa
@@ -19,12 +19,12 @@ import { stainTexture } from '../textures';
 import { ceilingWithHoles } from '../skyhole';
 import { traces } from './dress';
 import { wedge } from './shell';
+import { salaoBoxesMirante } from './c2salao';
 import { Batch, catenary, chainGeometry, corbel, counterweight, narrowHole, perMeter, pesoMats, pier, ringBolt, shallowPool, stoneBeam, wetPatch } from '../peso';
 import { achadoRelief } from '../achados';
 import { C8_GEO, makeC8, type C8Hook } from '../c8';
 import { chalkAlong, chalkDot, CHALK_RGB, type Plot } from '../chalkdraw';
 import { bat } from '../critters';
-import { mistBank } from '../fx';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -464,10 +464,11 @@ export function buildC2Mirante(ctx: Ctx): Room {
     }
   }
 
-  // ══ O SALÃO DE PESOS (o cenário provisório da s18, visto daqui; `noPlan`). Quando a s18 existir, ela é a dona deste volume: este bloco sai e a
-  // sala ganha `views: [{ room: 'A Balança Grande', box: … }]` (a boca da borda), como a grade do Arquivo Alto ══
-  const hallUpd = buildHall(kit, BH, M, boxes);
-  upd.push(hallUpd);
+  // ══ O SALÃO DE PESOS é a s18 (A Balança Grande, rooms/c2balancagrande.ts e c2salao.ts): o motor a desenha daqui pela borda da galeria (`views`),
+  // com a balança de verdade lá embaixo, as portas da espiral, a corrente do lampião e a escada de serviço que desce do portão da varanda. O cenário
+  // provisório que ficava aqui (`buildHall`) saiu (cenógrafo, DESIGN.md §160). Para o DADO jogado da galeria ficam as caixas das massas de lá (os
+  // pilares, os lintéis, o patamar) e o fundo em `dieFloor`; as paredes do salão, o `clampDie` ══
+  boxes.push(...salaoBoxesMirante());
 
   // ══ A LUZ ══
   // Tochas nas paredes, a 1,6 m ou mais das escritas (o mural, a pista) e acima delas; nenhuma na lousa (ela é lida, não acesa): na galeria, três na
@@ -489,9 +490,9 @@ export function buildC2Mirante(ctx: Ctx): Room {
     kit.soot(x, y + 0.35, z, nx, nz, 0.7, 1.0);
   }
 
-  // ══ O MOVIMENTO: um morcego que cruza o alto do salão, de vez em quando; a névoa fria no fundo ══
+  // ══ O MOVIMENTO: um morcego que cruza o alto do salão, de vez em quando. (A névoa fria que ficava no fundo do salão saiu com o cenário provisório:
+  // o fundo agora é a s18, uma sala de leitura, e a névoa ficava em cima das tábuas dela) ══
   kit.fxUpd.push(bat(kit, V3(HX0 + 1.5, 2.6, HZ0 + 2), V3(HX1 - 1.5, 1.2, -11.5), 70));
-  kit.fxUpd.push(mistBank(kit.group, { x0: HX0 + 1, x1: HX1 - 1, z0: HZ0 + 1, z1: HZ1 - 1, y0: HY + 0.4, y1: HY + 3.0, n: 6, size: [4, 7], opacity: 0.3 }));
 
   B.flush(kit);
   for (const m of BH.flush(kit, false)) m.userData.noPlan = true;
@@ -562,6 +563,9 @@ export function buildC2Mirante(ctx: Ctx): Room {
     fog: { color: '#0a0c0c', near: 16, far: 60 },
     ambient: { color: 0x5c7c76, intensity: 1.15 },
     boxes: [...boxes, ...kit.boxes, ...c8.boxes],
+    // o salão de pesos (a s18) pela borda da galeria e pela varanda, que avança sobre ele. A caixa é só a da boca, na altura da galeria (não o poço
+    // inteiro): a passagem vale dos dois lados, e uma caixa da altura do salão punha o Mirante no desenho da s18 o tempo todo
+    views: [{ room: 'A Balança Grande', box: [GX, -0.6, SAC.z0 - 0.3, HX1, CEIL, Z0] }],
     ambience: {
       quiet: true, // (respiro: menos música, §79)
       size: (_x, z) => (z < Z0 + 1.5 ? 1.0 : 0.8),
@@ -613,256 +617,6 @@ export function buildC2Mirante(ctx: Ctx): Room {
     dispose() {},
   };
 }
-
-// ══ O SALÃO DE PESOS, visto do Mirante (o cenário provisório da s18) ══
-// Um poço largo de cantaria, 28 m do fundo ao teto, com as cornijas de cada andar (lê-se a fundura contando as faixas), as vigas de ferro no teto
-// e duas correntes de carga penduradas, que balançam devagar. Nas paredes, as PORTAS das salas da espiral (s12 a s16), cada uma na altura dela, com
-// um balcãozinho e uma tocha; em cima de cada uma, o título a giz, ilegível daqui, menos na da s16 (sem título: o Escrivão o escreve na s15,
-// HISTORIA.md F2); as GRADES da s17 e da s5 rente ao fundo; a ESCADA DE SERVIÇO que desce do patamar da varanda rente à parede leste e à norte; e
-// lá no fundo, entre duas tochas, a BALANÇA GRANDE (pedra e bronze) num pouco de luz. Tudo com as caixas do dado (o dado jogado da galeria cai
-// até o fundo e volta para a mão); ninguém chega lá.
-function buildHall(kit: Kit, BH: Batch, M: ReturnType<typeof pesoMats>, boxes: Box[]) {
-  const H = CEIL - HY;
-  // as paredes (a do sul até a borda da galeria; de HX0 a GX ela é a parede norte do pátio, já posta)
-  BH.stone(0.5, H, HZ1 - HZ0 + 0.5, M.wall, HX0 - 0.25, (HY + CEIL) / 2, (HZ0 + HZ1) / 2 - 0.25);
-  BH.stone(0.5, H, HZ1 - HZ0 + 0.5, M.wall, HX1 + 0.25, (HY + CEIL) / 2, (HZ0 + HZ1) / 2 - 0.25);
-  BH.stone(HX1 - HX0 + 1, H, 0.5, M.wall, (HX0 + HX1) / 2, (HY + CEIL) / 2, HZ0 - 0.25);
-  // (a parede sul: embaixo da galeria, do fundo até a borda; de HX0 a GX, do fundo até o pátio, onde começa a parede norte dele)
-  BH.stone(HX1 - GX, -HY, 0.4, M.wall, (GX + HX1) / 2, HY / 2, HZ1 + 0.2);
-  BH.stone(GX - HX0, LOW - HY, 0.4, M.wall, (HX0 + GX) / 2, (HY + LOW) / 2, HZ1 + 0.2);
-  // o fundo e o teto
-  const floor = floorPlane(HX0, HX1, HZ0, HZ1, HY, M.floor, 2 * ST);
-  BH.add(floor);
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HX1 - HX0, HZ1 - HZ0), M.ceil);
-  {
-    const uv = ceil.geometry.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * (HX1 - HX0)) / ST, (uv.getY(i) * (HZ1 - HZ0)) / ST);
-  }
-  ceil.rotation.x = Math.PI / 2;
-  ceil.position.set((HX0 + HX1) / 2, CEIL, (HZ0 + HZ1) / 2);
-  BH.add(ceil);
-  // AS CORNIJAS (uma faixa de pedra lavrada a cada andar da espiral): +2, -2, -6, -10 no mundo (aqui, -5,3, -9,3, -13,3, -17,3)
-  for (const y of [-5.3, -9.3, -13.3, -17.3]) {
-    BH.stone(HX1 - HX0, 0.22, 0.2, M.dressed, (HX0 + HX1) / 2, y, HZ0 + 0.1);
-    BH.stone(0.2, 0.22, HZ1 - HZ0, M.dressed, HX0 + 0.1, y, (HZ0 + HZ1) / 2);
-    BH.stone(0.2, 0.22, HZ1 - HZ0, M.dressed, HX1 - 0.1, y, (HZ0 + HZ1) / 2);
-    BH.stone(HX1 - HX0, 0.22, 0.2, M.dressed, (HX0 + HX1) / 2, y, HZ1 - 0.1);
-  }
-  // AS VIGAS DE FERRO do teto (em x, de parede a parede) e as duas CORRENTES DE CARGA, com o gancho
-  for (const z of [-13.5, -18.5, -23.5]) {
-    BH.add(placed(new THREE.BoxGeometry(HX1 - HX0, 0.06, 0.4), M.ironDark, (HX0 + HX1) / 2, CEIL - 0.62, z));
-    BH.add(placed(new THREE.BoxGeometry(HX1 - HX0, 0.56, 0.08), M.ironDark, (HX0 + HX1) / 2, CEIL - 0.31, z));
-    corbel(BH, M, HX0, CEIL - 0.62, z, 1, 0, 0.6);
-    corbel(BH, M, HX1, CEIL - 0.62, z, -1, 0, 0.6);
-  }
-  const hooks: THREE.Group[] = [];
-  const lanterns: { g: THREE.Group; at: THREE.Vector3; flame: THREE.Sprite; light: ReturnType<Kit['light']>; ph: number }[] = [];
-  for (const [x, z, L] of [[-11.5, -18.5, 12.5], [-2.5, -23.5, 2.7]] as const) {
-    const g = new THREE.Group();
-    g.position.set(x, CEIL - 0.64, z);
-    const ch = new THREE.Mesh(chainGeometry([V3(0, 0, 0), V3(0, -L, 0)], 0.2, 0.035), M.iron);
-    g.add(ch);
-    const hk = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 5, 10, Math.PI * 1.3), M.iron);
-    hk.position.set(0.1, -L - 0.2, 0);
-    hk.rotation.z = Math.PI * 0.85;
-    g.add(hk);
-    // O LAMPIÃO DE CARGA no gancho (a gaiola de ferro com a chama): uma luz que flutua no vazio. É ela que mostra, de cima, que o salão é fundo:
-    // as paredes acendem em volta dela, longe de tudo
-    const ly = -L - 0.55;
-    for (const [dx, dz] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) g.add(placed(new THREE.BoxGeometry(0.035, 0.5, 0.035), M.ironDark, dx, ly, dz));
-    g.add(placed(new THREE.BoxGeometry(0.42, 0.05, 0.42), M.ironDark, 0, ly + 0.27, 0));
-    g.add(placed(new THREE.BoxGeometry(0.38, 0.05, 0.38), M.ironDark, 0, ly - 0.27, 0));
-    g.add(placed(new THREE.BoxGeometry(0.05, 0.25, 0.05), M.iron, 0, ly + 0.42, 0));
-    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frame(0, true), fog: false, alphaTest: 0.5, depthWrite: false }));
-    flame.center.set(0.5, 0);
-    flame.scale.set(0.2, 0.36, 1);
-    flame.position.set(0, ly - 0.22, 0);
-    g.add(flame);
-    const glow = kit.flameGlow(0, 0, 0, 1.6);
-    kit.group.remove(glow);
-    glow.position.set(0, ly - 0.05, 0);
-    g.add(glow);
-    const light = kit.light(x, CEIL - 0.64 + ly, z, 0xffa850, 34);
-    light.range = 13;
-    lanterns.push({ g, at: V3(0, ly, 0), flame, light, ph: x });
-    g.traverse((o) => {
-      o.userData.noCollide = true; // (no ar, no meio do salão, longe de qualquer chão que se pisa: o dado que cai pode passar por ela)
-      o.userData.noPlan = true;
-    });
-    kit.group.add(g);
-    hooks.push(g);
-  }
-  // as tochas do alto do salão, na parede norte, na altura da galeria: de quem entra, são a outra margem (o vazio tem 20 m)
-  for (const x of [-12.0, -1.0]) kit.torch(x, 1.2, HZ0 + 0.06, 0, 1, x * 1.3);
-  // AS PORTAS DA ESPIRAL (cenário: cada sala a desenha de verdade quando existir; a posição é a da planta, a altura é a do chão dela)
-  const arch = (w: number, h: number) => {
-    const s = new THREE.Shape();
-    const r = w / 2;
-    s.moveTo(-r, 0);
-    s.lineTo(r, 0);
-    s.lineTo(r, h - r);
-    s.absarc(0, h - r, r, 0, Math.PI, false);
-    s.lineTo(-r, 0);
-    return new THREE.ShapeGeometry(s, 8);
-  };
-  const dark = new THREE.MeshBasicMaterial({ color: 0x050606 });
-  const titleTex = chalkTitleTexture();
-  const door = (x: number, y: number, z: number, nx: number, nz: number, o: { title: boolean; balcony: boolean; grate?: boolean }) => {
-    const ry = Math.atan2(nx, nz);
-    const at = (a: number, d: number, yy: number) => V3(x + nx * d + Math.cos(ry) * a, yy, z + nz * d - Math.sin(ry) * a);
-    const w = o.grate ? 1.4 : 1.9;
-    const h = o.grate ? 1.3 : 2.65;
-    const hole = new THREE.Mesh(arch(w, h), dark);
-    const p = at(0, 0.012, y + (o.grate ? 0.5 : 0));
-    hole.position.copy(p);
-    hole.rotation.y = ry;
-    hole.userData.noPlan = true;
-    kit.group.add(hole);
-    // o aro de pedra lavrada (as ombreiras e a verga) e a soleira
-    for (const s of [-1, 1]) {
-      const q = at(s * (w / 2 + 0.15), 0.12, y + (o.grate ? 0.5 : 0) + h / 2);
-      BH.add(rotated(new THREE.BoxGeometry(0.3, h + 0.2, 0.24), M.dressed, q.x, q.y, q.z, ry));
-    }
-    {
-      const q = at(0, 0.12, y + (o.grate ? 0.5 : 0) + h + 0.14);
-      BH.add(rotated(new THREE.BoxGeometry(w + 0.6, 0.28, 0.24), M.dressed, q.x, q.y, q.z, ry));
-    }
-    if (o.grate) {
-      for (let k = -3; k <= 3; k++) {
-        const q = at((k * w) / 7.5, 0.05, y + 0.5 + h / 2);
-        BH.add(rotated(new THREE.BoxGeometry(0.05, h, 0.05), M.iron, q.x, q.y, q.z, ry));
-      }
-      const q = at(0, 0.05, y + 0.5 + h * 0.55);
-      BH.add(rotated(new THREE.BoxGeometry(w, 0.05, 0.05), M.ironDark, q.x, q.y, q.z, ry));
-    }
-    if (o.balcony) {
-      // o balcãozinho: a laje em duas mísulas e o parapeito cheio (de longe, um parapeito de pedra lê melhor que uma grade fina)
-      const q = at(0, 0.6, y - 0.12);
-      BH.add(rotated(new THREE.BoxGeometry(w + 0.8, 0.24, 1.2), M.dressed, q.x, q.y, q.z, ry));
-      for (const s of [-1, 1]) {
-        const c = at(s * (w / 2 + 0.1), 0.45, y - 0.5);
-        BH.add(rotated(new THREE.BoxGeometry(0.3, 0.5, 0.9), M.dressed, c.x, c.y, c.z, ry));
-      }
-      const f = at(0, 1.12, y + 0.45);
-      BH.add(rotated(new THREE.BoxGeometry(w + 0.8, 0.9, 0.16), M.dressed, f.x, f.y, f.z, ry));
-      for (const s of [-1, 1]) {
-        const sd = at(s * (w / 2 + 0.32), 0.66, y + 0.45);
-        BH.add(rotated(new THREE.BoxGeometry(0.16, 0.9, 1.0), M.dressed, sd.x, sd.y, sd.z, ry));
-      }
-    }
-    if (!o.grate) {
-      // a tocha ao lado (a 1,6 m do título), e o título a giz em cima (ilegível daqui; a s16, sem)
-      const tp = at(-(w / 2 + 1.0), 0.06, y + 1.9);
-      kit.torch(tp.x, tp.y, tp.z, nx, nz, x + z);
-      if (o.title) {
-        const tt = at(0, 0.25, y + h + 0.5);
-        const dcl = kit.decal(1.1, 0.34, 'c2hallTitle', () => titleTex, tt.x, tt.y, tt.z, 0, ry);
-        dcl.userData.noPlan = true;
-      }
-    }
-  };
-  door(HX0, -5.3, -14.0, 1, 0, { title: true, balcony: true }); // s12, a oeste, a +2
-  door(-8.0, -9.3, HZ0, 0, 1, { title: true, balcony: true }); // s13, ao norte, a -2
-  door(HX1, -13.3, -20.0, -1, 0, { title: true, balcony: true }); // s14, a nordeste, a -6
-  door(HX1, -15.3, -12.5, -1, 0, { title: true, balcony: true }); // s15, a leste, a -8
-  door(-8.0, -15.3, HZ1, 0, -1, { title: false, balcony: true }); // s16, ao sul (embaixo do Mirante), a -8, SEM TÍTULO
-  door(HX0, -19.3 - 0.5, -21.0, 1, 0, { title: false, balcony: false, grate: true }); // s17, a grade rente ao fundo
-  door(0.0, -21.3 - 0.5, HZ0, 0, 1, { title: false, balcony: false, grate: true }); // s5, a grade da Lousa de Pedra
-  // A ESCADA DE SERVIÇO: do patamar da varanda, desce rente à parede leste (para o norte), vira no canto e desce rente à norte (para o oeste)
-  // até o fundo. Degraus de pedra lavrada num banzo cheio, em mísulas, e o parapeito do lado do vão
-  {
-    const s = SVC.slope;
-    const zTurn = HZ0 + 1.6;
-    const yTurn = -s * (SAC.z0 - zTurn);
-    const sideM = perMeter(M.dressed, 2);
-    const yEast = (_x: number, z: number) => -s * (SAC.z0 - Math.max(zTurn, Math.min(SAC.z0, z)));
-    const xEnd = HX0 + 2.0;
-    const s2 = (yTurn - HY) / (SVC.x0 - xEnd);
-    const yNorth = (x: number) => yTurn - s2 * (SVC.x0 - Math.max(xEnd, Math.min(SVC.x0, x)));
-    const legE = wedge(SVC.x0, zTurn, SVC.x1, SAC.z0, yEast, sideM, sideM, (x, z) => yEast(x, z) - 0.55);
-    const legN = wedge(xEnd, HZ0, SVC.x0, zTurn, (x) => yNorth(x), sideM, sideM, (x) => yNorth(x) - 0.55);
-    const land = wedge(SVC.x0, HZ0, SVC.x1, zTurn, () => yTurn, sideM, sideM, yTurn - 0.55);
-    for (const m of [legE, legN, land]) BH.add(m);
-    // os degraus (a cada 0,3 m)
-    for (let z = SAC.z0 - 0.3; z > zTurn; z -= 0.3) BH.stone(SVC.x1 - SVC.x0, 0.05, 0.08, M.dressed, (SVC.x0 + SVC.x1) / 2, yEast(0, z) + 0.01, z);
-    for (let x = SVC.x0 - 0.3; x > xEnd; x -= 0.3) BH.stone(0.08, 0.05, zTurn - HZ0, M.dressed, x, yNorth(x) + 0.01, (HZ0 + zTurn) / 2);
-    // o parapeito do lado do vão
-    kit.add(wedge(SVC.x0 - 0.16, zTurn, SVC.x0, SAC.z0, (x, z) => yEast(x, z) + 0.9, sideM, sideM, (x, z) => yEast(x, z) - 0.55), false);
-    kit.add(wedge(xEnd, zTurn, SVC.x0, zTurn + 0.16, (x) => yNorth(x) + 0.9, sideM, sideM, (x) => yNorth(x) - 0.55), false);
-    // as mísulas embaixo, a cada 3 m
-    for (let z = SAC.z0 - 1.5; z > zTurn; z -= 3) corbel(BH, M, HX1, yEast(0, z) - 0.55, z, -1, 0, 0.6);
-    for (let x = SVC.x0 - 1.5; x > xEnd; x -= 3) corbel(BH, M, x, yNorth(x) - 0.55, HZ0, 0, 1, 0.6);
-    // as caixas do dado (em pedaços que acompanham a descida)
-    for (let z = SAC.z0; z > zTurn; z -= 1) boxes.push(box(SVC.x0 - 0.16, yEast(0, z) - 0.55, Math.max(zTurn, z - 1), SVC.x1, yEast(0, Math.max(zTurn, z - 1)) + 0.9, z));
-    boxes.push(box(SVC.x0, yTurn - 0.55, HZ0, SVC.x1, yTurn, zTurn));
-    for (let x = SVC.x0; x > xEnd; x -= 1) boxes.push(box(Math.max(xEnd, x - 1), yNorth(Math.max(xEnd, x - 1)) - 0.55, HZ0, x, yNorth(x) + 0.9, zTurn + 0.16));
-  }
-  // A BALANÇA GRANDE lá no fundo (cenário: a s18 faz a de verdade, «em pedra e bronze», a do mural): o plinto, o poste, o travessão de bronze, os
-  // dois pratos nas correntes e o fiel; duas tochas na parede norte, atrás, e a poça de luz no chão
-  {
-    const bx = -6;
-    const bz = -18.6;
-    const bronze = lambert(null, 0x8a6e42);
-    const bronzeDk = lambert(null, 0x5a4830);
-    BH.stone(2.6, 0.6, 2.6, M.dressed, bx, HY + 0.3, bz);
-    BH.stone(1.9, 0.3, 1.9, M.dressed, bx, HY + 0.75, bz);
-    BH.stone(0.62, 5.0, 0.62, M.drum, bx, HY + 0.9 + 2.5, bz);
-    BH.stone(0.9, 0.3, 0.9, M.dressed, bx, HY + 6.05, bz);
-    BH.add(placed(new THREE.BoxGeometry(7.4, 0.3, 0.34), bronze, bx, HY + 6.4, bz));
-    BH.add(placed(new THREE.BoxGeometry(0.16, 1.3, 0.12), bronze, bx, HY + 7.1, bz)); // o fiel
-    for (const s of [-1, 1]) {
-      const px = bx + s * 3.4;
-      const py = HY + 2.3;
-      BH.add(placed(new THREE.CylinderGeometry(1.1, 0.9, 0.22, 14), bronzeDk, px, py, bz));
-      for (let k = 0; k < 3; k++) {
-        const a = (k / 3) * Math.PI * 2 + 0.3;
-        const ax = px + Math.cos(a) * 1.0;
-        const az = bz + Math.sin(a) * 1.0;
-        const top = V3(px, HY + 6.25, bz);
-        const L = Math.hypot(ax - px, py + 0.1 - top.y, az - bz);
-        const m = placed(new THREE.BoxGeometry(0.06, L, 0.06), M.ironDark, (ax + px) / 2, (py + 0.1 + top.y) / 2, (az + bz) / 2);
-        m.lookAt(top);
-        m.rotateX(Math.PI / 2);
-        BH.add(m);
-      }
-    }
-    boxes.push(box(bx - 1.3, HY, bz - 1.3, bx + 1.3, HY + 0.9, bz + 1.3), box(bx - 0.31, HY, bz - 0.31, bx + 0.31, HY + 6.2, bz + 0.31), box(bx - 3.7, HY + 6.25, bz - 0.17, bx + 3.7, HY + 6.55, bz + 0.17));
-    for (const s of [-1, 1]) boxes.push(box(bx + s * 3.4 - 1.1, HY + 2.19, bz - 1.1, bx + s * 3.4 + 1.1, HY + 2.41, bz + 1.1));
-    for (const x of [bx - 3.2, bx + 3.2]) kit.torch(x, HY + 2.6, HZ0 + 0.06, 0, 1, x);
-    // O CHÃO ACESO em volta dela: a luz pintada no pontilhado (não somada: a poça de luz somada, vista de 25 m, caía nos vermelhos da paleta e
-    // lia como brasa ou sangue). Sempre à vista, com ou sem luz de verdade lá embaixo (de longe, o motor dá as luzes às chamas de perto)
-    const lit = new THREE.Mesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8a7656, alphaMap: litFloorTexture(), alphaTest: 0.5, fog: true }));
-    lit.position.set(bx, HY + 0.02, bz + 0.6);
-    lit.userData.noPlan = true;
-    lit.userData.noShadow = true;
-    kit.group.add(lit);
-    const glow = kit.light(bx, HY + 2.8, bz + 2.0, 0xffa050, 30); // (o calor lá embaixo: de cima, o fundo é o lugar mais quente do salão)
-    glow.range = 9;
-  }
-  // as caixas das paredes do salão (o dado que cai lá embaixo bate nelas; `clampDie` segura o resto)
-  boxes.push(box(HX0 - 0.5, HY, HZ0 - 0.5, HX1 + 0.5, HY, HZ0)); // (o fundo é o `dieFloor`)
-  // o balanço das correntes de carga (o ar do salão mexe nelas, devagar)
-  const tmp = new THREE.Vector3();
-  return (_dt: number, t: number) => {
-    for (const ln of lanterns) {
-      ln.g.updateMatrix();
-      tmp.copy(ln.at).applyMatrix4(ln.g.matrix);
-      ln.light.pos.copy(tmp);
-      ln.flame.material.map = kit.frame(t * 8 + ln.ph, true);
-      ln.light.intensity = 34 * (0.92 + 0.08 * Math.sin(t * 7.3 + ln.ph));
-    }
-    hooks[0].rotation.z = 0.012 * Math.sin(t * 0.37);
-    hooks[0].rotation.x = 0.008 * Math.sin(t * 0.29 + 1);
-    hooks[1].rotation.z = 0.015 * Math.sin(t * 0.43 + 2);
-    hooks[1].rotation.x = 0.01 * Math.sin(t * 0.31);
-  };
-}
-
-const rotated = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, ry: number) => {
-  const m = placed(g, mat, x, y, z);
-  m.rotation.y = ry;
-  return m;
-};
 
 // uma gota que cai do teto (o mesmo desenho do `drip` de arch.ts, aqui com o chão do terraço)
 function dripAt(parent: THREE.Object3D, x: number, yTop: number, z: number, period: number, floorY: number) {
@@ -1065,53 +819,4 @@ function polishedClue(kit: Kit, ctx: Ctx, cx: number, y: number, cz: number) {
       if (changed) draw();
     },
   };
-}
-// o TÍTULO A GIZ em cima de uma porta do salão, visto de 20 m: uma faixa de riscos curtos (ilegível daqui; cada sala põe o dela, de verdade)
-let titleT: THREE.CanvasTexture | null = null;
-function chalkTitleTexture() {
-  if (titleT) return titleT;
-  const Wd = 44;
-  const Hd = 14;
-  const data = new Uint8ClampedArray(Wd * Hd * 4);
-  const plot: Plot = (px, py, k) => {
-    if (px < 0 || py < 0 || px >= Wd || py >= Hd || k < 0) return;
-    const o = (py * Wd + px) * 4;
-    const c = CHALK_RGB[k];
-    data[o] = c[0] * 200;
-    data[o + 1] = c[1] * 200;
-    data[o + 2] = c[2] * 196;
-    data[o + 3] = 255;
-  };
-  // (só traços curtos e tortos, em duas linhas, como escrita vista de longe: nada que forme um glifo)
-  for (const [x0, y0, x1, y1] of [[4, 5, 11, 4], [14, 5, 19, 6], [22, 4, 30, 5], [33, 5, 39, 4], [7, 9, 15, 10], [18, 9, 27, 9], [30, 10, 36, 9]] as const) chalkAlong(plot, [[x0, y0], [x1, y1]], 0, 20, 1.6);
-  const c = document.createElement('canvas');
-  c.width = Wd;
-  c.height = Hd;
-  const g = c.getContext('2d')!;
-  const img = g.createImageData(Wd, Hd);
-  img.data.set(data);
-  g.putImageData(img, 0, 0);
-  titleT = new THREE.CanvasTexture(c);
-  titleT.magFilter = titleT.minFilter = THREE.NearestFilter;
-  titleT.generateMipmaps = false;
-  titleT.colorSpace = THREE.SRGBColorSpace;
-  return titleT;
-}
-// o CHÃO ACESO lá no fundo (a máscara): um disco em pontilhado ordenado, cheio no meio e ralo na borda (o pixel do jogo faz o degradê)
-let litT: THREE.CanvasTexture | null = null;
-function litFloorTexture() {
-  if (litT) return litT;
-  const N = 48;
-  const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  litT = canvasTex(N, N, (g) => {
-    for (let y = 0; y < N; y++)
-      for (let x = 0; x < N; x++) {
-        const d = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2);
-        const k = Math.max(0, 1 - d) ** 0.8 * 0.85;
-        g.fillStyle = k > B4[(y & 3) * 4 + (x & 3)] / 16 ? '#ffffff' : '#000000';
-        g.fillRect(x, y, 1, 1);
-      }
-  });
-  litT.colorSpace = THREE.NoColorSpace;
-  return litT;
 }

@@ -36,6 +36,7 @@ export interface MovelPrato {
 export interface MovelViga {
   readonly theta: number; // + = a ponta da direita desceu
   readonly cartela: Inscription; // IGUAL
+  readonly beam: THREE.Group; // (a arte da sala pode vestir a viga: o que entra aqui gira com ela; a s18 a encapa de bronze)
   pivot(): THREE.Vector3;
   target(): -1 | 0 | 1;
 }

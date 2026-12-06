@@ -462,6 +462,48 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
   do quinto, como as frases dela param no meio. **[cenógrafo]** tem de continuar VELHA (nenhum risco fresco): o risco fresco é o do Escrivão na
   Galeria, força 1 na tabela E3. Força 0.
 
+### A Balança Grande (s18, o fim do capítulo; no jogo, `rooms/c2balancagrande.ts`, narrador 06/12)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela) | A Balança Grande | The Great Scale | La Balanza Grande |
+| legenda | Lá de cima, parecia menor. | From up there, it looked smaller. | Desde arriba parecía más pequeña. |
+| título dos autos | AGORA (`agora`; não bate; lê desde o cap. 1) | | |
+| erro | (o da recusa, do motor: «A Casa recusou · Tudo voltou ao lugar.»; nada da sala) | | |
+
+- **O nome fica**, e o espanhol muda. Ela nomeia pelo tamanho, como «A Lei Pequena», e fecha a família das balanças dela (A Balança, A Balança Acesa,
+  A Balança que Fala). É o nome que a p24 ("Num prato cabe uma pessoa") e o mural do Mirante já preparam. **«La Balanza Grande»** (era «La Gran
+  Balanza»): com o adjetivo antes, o espanhol fica solene, e ela não é; depois, como «La Ley Pequeña», é o tamanho. **«The Great Scale»** fica:
+  "great" de tamanho, como em "great hall"; "The Big Scale" soaria infantil.
+- **A legenda** era «Tudo aqui pende de alguma coisa.» (provisório): descrevia a tela e apontava para as cordas (o que pende é o que se queima),
+  além de repetir o «pende» da s7. A nova compara com a memória: ele viu esta balança de cima, do Mirante (23 m acima) e pela grade do Ensaio, e de
+  perto ela é maior. Constata, sem pergunta; conversa com o nome sem explicá-lo; não diz nada dos pratos, da viga, das cordas nem da conta. Faz
+  rima com a do Móbile («Daqui de cima, parece brinquedo.»), agora vista de baixo. Força 0.
+- **O título dos autos: AGORA, não SENTENÇA.** SENTENÇA já é o título da Biblioteca (o critério da Lousa de Giz, que deixou JULGAR para o Tribunal);
+  IGUAL e PENA esperam a Placa, Os Quatro Pratos e O Contrapeso; GRANDE só repetiria o apelido (o critério das Pontes Levadiças); TODOS repetiria
+  a porta («IGUAL TODOS CONFIRMADO»; o critério da Lacuna e do Móbile). AGORA faz par com o ANTES do Ensaio: as duas vêm do mesmo mural dos Nichos
+  (cap. 1, ANTES · AGORA · DEPOIS, e o AGORA é a mão acendendo o braseiro), e no mapa do caderno a antessala e a balança leem ANTES · AGORA, o
+  ensaio e a vez. Relido no cap. 5 («Já está escrito»), um AGORA escrito antes de ele chegar pesa outra coisa, sobre a sentença e não sobre quem a
+  escreve. Não ajuda no puzzle (sem número nem coisa). Força 0. Entra no friso da cena do giz como os outros (`friso.ts` lê `ROOM_AUTOS`; além do
+  Escrivão, no escuro).
+- **Sem pensamento e sem fala do dado** em toda a sala, também na lisa, no erro e na porta que abre. O momento de história do fim do capítulo é o
+  altar do Eco (a etapa seguinte), com o «Que crime?» da seção 5; um pensamento antes dele gastaria a cena. Uma frase na lisa ou na recusa seria
+  dica (a régua: nenhuma ajuda além do ensino dos glifos).
+- **As frases ficam** (os glifos e a prova são do enigmista; conferidas contra o LINGUA.md): as quatro confirmadas, os três boatos, a lisa «CRIME
+  IGUAL QUATRO GRANDE BOATO», a lei «DOIS BOATO IGUAL VERDADE CONFIRMADO» e a porta. Todas as palavras lidas antes, nenhuma desconhecida. Duas com 7
+  símbolos («CINCO E CRIME IGUAL QUATRO GRANDE BOATO», como o excesso aceito na Lacuna e na s17). QUATRO GRANDE é quantidade (o número antes da
+  coisa); o QUATRO sozinho é o cesto.
+- **A lisa verdadeira na história (a conferência pedida, 06/12): não contradiz nada; reforça.** (1) O CRIME é um cesto **fechado**: ninguém vê o
+  que tem dentro; o peso dele só se sabe por um **boato**, numa pedra que só o **giz** lê (giz é boato, `HISTORIA.md` C), e o boato é verdade.
+  É o B9 em miniatura: o crime existe porque foi dito, e o que se disse se cumpre. (2) O jogador põe a pena igual ao crime com as próprias mãos e
+  a porta diz «PENA IGUAL CRIME CONFIRMADO»; logo depois, no altar, a linha dele diz a mesma frase com **BOATO**. A comparação da virada (C) fica
+  intacta, e mais aguda: ele acabou de pesar um crime que nunca viu, só conhecido de ouvir dizer. Por isso o **«Que crime?»** do altar continua
+  certo: ele sabe quanto o crime pesa, não o que é. (3) **Não empurra final:** na mesma sala, dois dos três boatos da parede mentem e só a lei decide;
+  a lição continua «um boato pode ser verdade, e não se sabe qual» (seção 3, «A Balança que Fala»), que é o que a linha 2 pede. O boato que acerta é o
+  escondido, o do crime, e isso inclina de leve para «o que dizem do crime é verdade» (Cumprir); fica aceitável porque nenhum texto diz o que fazer
+  e Absolver e Repetir também são verdade (B9). (4) **Cutuca um erro plantado dela** (a p4, «O que está talhado não mente.
+  O que alguém só disse, às vezes mente.»): aqui o talhado que diz BOATO acerta e o talhado que diz BOATO erra, na mesma parede; o que decide é a
+  marca e a lei, não a pedra. Sem ninguém dizer. Nenhuma frase muda.
+
 ---
 
 ## 4. Os achados das palavras novas (e o léxico)

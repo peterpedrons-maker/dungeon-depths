@@ -68,9 +68,11 @@ export const ROOM_NAMES: Record<string, Tx> = {
   // é a mesma máquina, antes da de verdade. Um palpite humano (a palavra é de teatro), como a p24. Em português e em espanhol "ensaio/ensayo" também
   // é o texto escrito, na Casa que escreve; o inglês fica só com o ensaio. Os autos dizem ANTES e batem. Narrador, 05/12)
   'O Ensaio': T('O Ensaio', 'The Rehearsal', 'El Ensayo'),
-  // (PROVISÓRIO, o nome da ficha: a balança do mural do Mirante, a que o Ensaio ensaiava. O narrador confere. "The Great Scale" / "La Gran Balanza":
-  // grande de tamanho e de importância, como no português)
-  'A Balança Grande': T('A Balança Grande', 'The Great Scale', 'La Gran Balanza'),
+  // (o apelido dela, pelo tamanho, como A Lei Pequena: a balança que ela viu do Mirante (p24, "Num prato cabe uma pessoa") e que o Ensaio ensaiava.
+  // Fecha a família das balanças dela (A Balança, A Balança Acesa, A Balança que Fala). "The Great Scale": "great" de tamanho, como em "great hall"
+  // ("The Big Scale" soaria infantil). "La Balanza Grande", com o adjetivo depois, como "La Ley Pequeña": "La Gran Balanza" é solene, e ela não é.
+  // Os autos dizem AGORA e não batem. Narrador, 06/12)
+  'A Balança Grande': T('A Balança Grande', 'The Great Scale', 'La Balanza Grande'),
   'As Gangorras': T('As Gangorras', 'The Seesaws', 'Los Balancines'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');
