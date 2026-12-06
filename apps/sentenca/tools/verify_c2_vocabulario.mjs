@@ -66,11 +66,11 @@ const CAP2 = [
   // s13: não se exige o sentido), e o título a giz em cima da entrada, o que o Escrivão escreveu na s15 (frase); IGUAL nas bochechas das três
   // calhas IGUAL, que acende quando ela segura sozinha (rótulo e efeito); «ACENDER DOIS» na porta, um soquete aceso a cada ignição (efeito do DOIS)
   { sala: 's16 O Fio Pesado', mostra: [...m('figura', 'escrever'), ...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n2'), ...m('frase', 'acender', 'n2', 'escrever')], exige: ['acender', 'n2'] },
-  // s17 (2ª rodada, no jogo: rooms/c2ensaio.ts, DESIGN.md §157): a máquina da s15 (os rótulos CRIME e PENA nas pedrinhas, o nome em cada plaqueta; IGUAL
-  // no fiel, MAIS e MENOS nos aventais quando a balança pende); a porta (ACENDER DOIS, os soquetes acendem a cada corda: efeito do DOIS); a moldura
-  // com a lei, as duas confirmadas e os três boatos. O segredo da p27 (opcional): «ABRIR PEDRA CONFIRMADO» na lisa e «CONDENADO CRIME ?» talhado
-  // (frase: não se exige). A pergunta q14 (ESPERAR, opcional) ainda não existe: saiu daqui
-  { sala: 's17 O Ensaio', mostra: [...m('rotulo', 'crime', 'pena', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual', 'mais', 'menos', 'n2'), ...m('frase', 'acender', 'n2', 'pena', 'igual', 'crime', 'conf', 'n1', 'e', 'n3', 'n4', 'pequeno', 'grande', 'boato', 'verdade', 'abrir', 'pedra', 'condenado')], exige: ['crime', 'pena', 'igual', 'acender', 'n1', 'n2', 'n3', 'n4', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
+  // s17 (3ª rodada, 06/12, no jogo: rooms/c2ensaio.ts, DESIGN.md §165): os rótulos CRIME e PENA nas pedrinhas, o nome em cada cesto (UM a QUATRO) e
+  // nas duas pedras dos braços (GRANDE, PEQUENO); IGUAL na cartela (efeito, no certo); a porta com as duas linhas «PENA E DADO IGUAL CRIME
+  // CONFIRMADO» e «PENA IGUAL CRIME E DADO CONFIRMADO» (DADO: rótulo nos Banhos Secos, fala no Poço, a folha da s4); as confirmadas no CRIME, na
+  // moldura e no FUNDO do QUATRO. O segredo da p27 (opcional): «ABRIR PEDRA CONFIRMADO» na lisa e «CONDENADO CRIME ?» talhado (frase: não se exige)
+  { sala: 's17 O Ensaio', mostra: [...m('rotulo', 'crime', 'pena', 'grande', 'pequeno', ...NUM(1, 2, 3, 4)), ...m('efeito', 'igual'), ...m('frase', 'pena', 'e', 'dado', 'igual', 'crime', 'conf', 'n1', 'n2', 'n3', 'n4', 'pequeno', 'grande', 'abrir', 'pedra', 'condenado')], exige: ['crime', 'pena', 'igual', 'e', 'dado', 'conf', 'n1', 'n2', 'n3', 'n4', 'grande', 'pequeno'] },
   // s18 (4ª rodada, no jogo: rooms/c2balancagrande.ts, DESIGN.md §160): os rótulos CRIME e PENA, o nome em cada cesto (UM a CINCO) e nas duas pedras
   // (GRANDE, PEQUENO); IGUAL na cartela das duas vigas (efeito, no certo); as confirmadas nos pilares, os boatos na parede, a lei, a lisa e a porta
   // («PENA IGUAL CRIME CONFIRMADO» e «IGUAL TODOS CONFIRMADO»). Não há «ACENDER n». O ALTAR DO ECO (DESIGN.md §161, rooms/c2altareco.ts): o DE NOVO

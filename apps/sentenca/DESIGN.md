@@ -7181,3 +7181,64 @@ deixam de bater (nota em `src/story/autos.ts`). Nenhum nome ou legenda nova fala
 `docs/cap2/textos.md` foi acertado nas salas que tinham tabela.
 
 **Decidido (Pedro, 06/12):** «Iguais por fora.» fica como está («Pode deixar como está, não troca»). «A Lei Pequena» também fica (é o erro plantado dela e não ensina nada).
+
+## 165. A sala 17 do capítulo 2 refeita: O Ensaio, a Casa pesa duas vezes (`?cap2=1`; enigmista, 06/12)
+
+**O pedido.** O Pedro aprovou refazer as salas do capítulo 2 pela régua nova (`docs/DIFICULDADE.md`, a lista da seção 11.2), começando pela s17:
+justo e muito difícil, uma ideia nova (sem repetir o tipo de outra sala), a informação nem toda à vista, a sorte ínfima e testar à força muito mais
+caro que pensar (os limiares de fim de capítulo: 1 em 1000, 8 vezes o pensar e mais de 3 h), nenhuma dica de mecânica, o erro resetando a sala
+pela L3; manter a planta, a grade (a vista da s18), o segredo da p27 e o que a s18 espera dela. Sem vídeo (pedido do Pedro): a solução vai por
+texto. A régua inteira da sala: `DIFICULDADE.md` §15. A solução: `PUZZLES.md`, Sala 42.
+
+**A ideia: a Casa pesa duas vezes.** Na tábua da porta, duas linhas: «PENA E DADO IGUAL CRIME CONFIRMADO» e «PENA IGUAL CRIME E DADO CONFIRMADO».
+Cada pouso do dado de Peso num prato é uma pesagem: a Casa anota a linha daquele lado (o soquete dela acende: é o estado da máquina, não diz se
+assentou; pesar de novo a mesma linha troca a anotação). Com as duas anotadas, ela julga as duas juntas: sim ou não. Entre as pesagens o dado muda de
+prato, e as queimas não se desfazem: a 2ª carrega tudo o que se queimou para a 1ª. Por isso a 1ª pesagem tem de ser escolhida pela 2ª (cada linha
+sozinha assenta de 9 jeitos; só um par encaixa), e a ordem é a de BAIXO para cima (de cima para baixo não há resposta). A máquina é a do ensaio da
+s18: três cestos em V entre os dois pratos (a perna queimada manda o cesto para o OUTRO prato) e três coisas nos braços (já pesam; queimadas, saem).
+O peso do QUATRO só se lê no FUNDO dele: pendurado, olha para o chão; queimado, cai e capota, e o fundo fica para cima; na resposta ele fica pendurado
+nas duas pesagens, então ler custa uma tentativa (a recusa o pendura de novo; o que se leu fica). O nome da sala casa com a ideia: a 1ª pesagem é o
+ensaio, e o ensaio conta.
+
+**Por que não a proposta da seção 11.2** (quatro cestos e a viga da PENA com dois pratos): a s17 seria a s18 menor, com a mesma ideia (duas condições
+ao mesmo tempo em duas vigas). Aqui a 2ª condição vem do tempo, na mesma balança. A s18 fica com nota 13 (a lisa verdadeira e a viga dupla seguem
+novas lá; o V e o braço passam a ser ensaiados na s17: o par Memória→Tribunal do §91, no capítulo 2). A ideia da seção 11.2 para a s15 («uma
+confirmada no fundo de um cesto») veio para a s17; a s15 precisa de outra quando for refeita.
+
+**A régua (`tools/verify_c2_ensaio.mjs`, OK; lê o bloco SALA da sala):** os pesos saem das frases (UM 2, DOIS 8, TRÊS 1, QUATRO 9, CRIME 4), toda frase
+é necessária (a do fundo também); uma resposta só entre 6750 tentativas (2 ordens × 5 por V × 3 por coisa de braço; 1 em 6750); ao acaso ~61 h; o
+melhor testador que não lê ~58 h (a certa por volta da 3225ª de 3537 possíveis); pensar ~35 min. Armadilhas: de cima para baixo, nenhuma resposta;
+«o ensaio não conta», 246 tentativas (a Casa recusa todas menos uma); o braço não pesaria, nenhuma assenta; o número como peso, 40 assentam, nenhuma é
+a resposta; o número antes da coisa lido como nome, contradição ou nada garantido. O elo mais fraco: fazer tudo e não ler o fundo, ~37 tentativas
+(~40 min). I 3, O 3, M 2, Inf 2, F 3: nota 13, faixa 4.
+
+**A sala no jogo** (`src/scene/rooms/c2ensaio.ts`; a planta, a caixa, as portas, a galeria, a escada, a grade e o vão em derrame, a p27, o desvio, o
+nicho e a arte do §157.5 não mudaram):
+- **A máquina** é da sala: `makeMovel` com uma viga (os pratos C e P, 2,2 × 2,1 m); o CRIME preso no C com a laje da frase; os três V com o código do
+  V da s18 (os ganchos a 5 m, em barras de ferro de parede a parede, a 5,12 m; cada V num plano só dele, z -11,3, -11,82 e -10,7, longe do plano da
+  viga); os braços com a mão de ferro (no da PENA, em T, com dois ganchos); o QUATRO com o pivô no meio, o fundo numa laje que gira com ele e as
+  inscrições do fundo fora da leitura enquanto ele pende (`hidden`). A mira de Fogo e o arco livre são os da s18 (ajuda de execução).
+- **O que saiu:** a máquina da s15 (`makeCestos`), «ACENDER DOIS», os boatos e a lei, a trave atrás da balança. **Mudou de lugar:** os rótulos CRIME e
+  PENA (para fora do que cai dos braços); a moldura ficou com uma coluna (três confirmadas); a tábua da porta ficou mais larga (as duas linhas e os
+  dois soquetes), e o lampião da roldana e as mísulas acompanham o meio dela.
+- **O contrato do motor:** `recomecar()` (as pernas, as cordas, os cestos, o QUATRO de pé, as anotações, a balança travada; a p27 fica), `estado()`,
+  `ctx.recusa` no erro, o dado volta para a mão.
+- **Os verificadores:** `verify_c2_ensaio` (novo; leva as provas da grade, da planta e da p27 que estavam no `verify_c2_cestos`); `verify_c2_cestos`
+  sem a s17 (a s15 e o rascunho da s18 como estavam); `verify_c2_vocabulario` com a s17 nova (exige DADO: rótulo dos Banhos Secos, fala do Poço);
+  `verify_c2_balanca_grande` lê da s17 só a caixa e a grade (não mudaram).
+
+**Testado no navegador, com ações do jogo** (a mira e o arremesso de Fogo nas pernas e cordas, o posicionar do dado de Peso, o recolher pela tecla E e
+pelo botão RECOLHER), no PC (1280 × 720) e no celular emulado (844 × 390, toque, ARREMESSAR/POSICIONAR/RECOLHER), sem erro de página: o QUATRO cai,
+capota e o fundo é lido (vai para o caderno); a 1ª pesagem só acende o soquete; a 2ª errada traz o escuro e «A Casa recusou · Tudo voltou ao
+lugar.», com a sala inteira no estado do começo e o dado na mão; a solução (TRÊS para o CRIME e o PEQUENO; o dado no CRIME; UM para a PENA, DOIS para o
+CRIME e a GRANDE; o dado na PENA) é aceita e a porta abre. A leitura do fundo, do QUATRO capotado a 1 m: 23 px no PC, 12 no celular (de 0,6 m, ~16).
+
+**Para os outros.**
+- **[cenógrafo]** a arte da máquina nova (o funcional legível está aqui): as barras de ferro dos ganchos de parede a parede e os ganchos; as mãos de
+  ferro dos braços; os pratos maiores; o **contraste do fundo do QUATRO** (a laje do fundo e a cal: de 1 m no celular ainda é pequeno), sem luz sem
+  causa; a moldura de uma coluna (saiu o filete entre a lei e as frases e o que separava as colunas); a tábua mais larga com os dois soquetes; o
+  lugar novo dos rótulos; conferir que nada da arte do §157.5 tapa a vista da tábua de quem pesa (a 12° do olhar, de cada prato).
+- **[narrador]** as duas linhas da porta («PENA E DADO IGUAL CRIME CONFIRMADO» / «PENA IGUAL CRIME E DADO CONFIRMADO») e a frase do fundo do QUATRO
+  («QUATRO IGUAL DOIS E TRÊS CONFIRMADO»): só palavras ensinadas; conferir a leitura da história (o DADO, que é o Boato, B7, pesando num prato e no
+  outro: a minha leitura é força 0 para o Escrivão e nenhum final empurrado). As frases da moldura e do CRIME são de peso (sem história). Nenhum
+  pensamento nem fala novos; o título dos autos (ANTES) e a legenda ficam, e agora batem com a ideia (a 1ª pesagem é o «antes»).

@@ -257,7 +257,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | s14 O Móbile | 192 · 1 em 192 | 35 min / 8 min | 2 1 2 0 2 | — | **sobe** |
 | s15 A Balança que Fala | 12 · 1 em 12 | 3 min / 8 min | 2 0 1 1 0 | — | **refazer** |
 | s16 O Fio Pesado | 1760 · 1 em 1760 | 3 h / 15 min | 3 2 3 1 3 | 4 | **fica** |
-| s17 O Ensaio | 12 · 1 em 12 | 3 min / 10 min | 1 0 1 0 0 | — | **refazer** |
+| s17 O Ensaio | 12 · 1 em 12 | 3 min / 10 min | 1 0 1 0 0 | — | **refazer** · **feito (06/12, §15): 6750 · 1 em 6750, 58 h / 35 min, 3 3 2 2 3, faixa 4** |
 | s18 (antiga) | 20 · 1 em 20 | 4 min / 10 min | 1 0 1 1 0 | — | **refazer** (a nova: seção 12, faixa 4) |
 
 **Ficam:** C7, C8 e a s16 (só tirando as ajudas da seção 7). **Todo o resto sobe ou é refeito**: 15 das 18 salas não cumprem a L1 (o espaço é
@@ -269,7 +269,7 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
 
 1. **s18, refazer** (seção 12). Motor (a viga da PENA com dois pratos sobre a balança grande, o cesto em V, o braço, o julgamento no escuro): 3
    sessões; arte do salão: 2; texto: meia.
-2. **s17, refazer: o ensaio das amarrações.** A sala ensina o que a s18 cobra, sem ser fácil: quatro cestos (dois em V, um em cada braço) e a viga
+2. **s17, refazer: o ensaio das amarrações.** **[Feito em 06/12, de outro jeito: seção 15. Ficou o V e o braço (o ensaio do que a s18 cobra); no lugar da viga dupla, que faria a s17 ser a s18 menor, a Casa pesa DUAS VEZES na mesma balança.]** A sala ensina o que a s18 cobra, sem ser fácil: quatro cestos (dois em V, um em cada braço) e a viga
    da PENA com dois pratos, só confirmadas, o CRIME à vista; a porta só com o estado final. Ideia (I = 2): queimar o cesto do braço TIRA; o V cai do
    outro lado; as duas vigas assentam juntas. N = 9 × 4 × 3 = 108 já não basta: entram as duas pedras à vista nos braços da viga (N = 432) e o
    julgamento duplo (o CRIME e uma segunda viga): **a provar, alvo N ≥ 1000**. 2 sessões; arte: 1.
@@ -472,4 +472,56 @@ Cada uma derruba uma hipótese que a anterior deixou: o Claustro ensina que a le
 um braseiro sem número); a Memória, que o quadro do escuro muda com o que se fez e que a lei conta também o que só o escuro mostra; o Tribunal, que a lei
 conta até o boato sobre ela mesma, que a Casa quer o veredito e não só a ordem, e junta o quadro e o escuro da recusa. O Tribunal é o mais longo de pensar
 e o que soma tudo; pela nota, a Memória e o Tribunal ficam na faixa 4.
+
+## 15. A s17 nova: O Ensaio (faixa 4; 06/12; `DESIGN.md` §165; `node tools/verify_c2_ensaio.mjs`)
+
+> Pedido do Pedro (06/12, a lista aprovada da seção 11.2, item 2): refazer a s17 pela régua, como penúltima do capítulo (os limiares de fim de
+> capítulo: 1 em 1000, 8 vezes o pensar e mais de 3 h), com uma ideia nova e sem repetir o tipo de outra sala. A proposta da seção 11.2 (quatro
+> cestos e a viga da PENA com dois pratos) fazia a s17 ser a s18 menor, com a mesma ideia (duas condições ao mesmo tempo, em duas vigas). Ficou o
+> que a s18 precisa que se ensaie (o cesto em V e o braço); a 2ª condição veio do TEMPO, não de uma 2ª viga: a Casa pesa duas vezes, na mesma
+> balança, e as queimas não se desfazem entre as pesagens. A ideia da seção 11.2 para a s15 («uma confirmada no fundo de um cesto: ler custa uma
+> tentativa») veio para cá; a s15, quando for refeita, precisa de outra.
+
+### 15.1 A ficha
+```
+- O Ensaio (s17) · fim de capítulo (a penúltima) · node tools/verify_c2_ensaio.mjs
+- A ideia (I = 3): caem «o ensaio não conta» (a Casa pesa duas vezes, as duas valem), «pesa-se na ordem da porta» (a resposta pesa primeiro a linha
+  de baixo: de cima para baixo não há resposta), «queimar põe no prato de baixo» (o V vai para o OUTRO prato; o que pende do braço já pesa e, queimado,
+  sai) e «tudo está nas paredes» (o peso do QUATRO só no fundo dele, quando cai e capota: ler custa uma tentativa). O uso novo: a 1ª pesagem
+  escolhida pela 2ª (as queimas não se desfazem).
+- Obviedade (O = 3): (a) papel: não (o fundo não está à vista, e a conta pede entender a máquina); (b) toda peça como parece: não (o V, o braço, o
+  QUATRO é informação); (c) regra escrita: não (a porta diz dois estados, não a ordem nem o como); (d) «qual combinação?»: não (uma sequência de
+  dois estados encaixados).
+- Interação (M = 2): as queimas da 1ª pesagem decidem o que a 2ª pode ser; o Fogo põe peso de um lado (o V) ou tira (o braço); o dado muda de prato
+  · Informação (Inf = 2): no CRIME, na moldura, na porta e no FUNDO do QUATRO (atrás de um estado: ele caído e capotado).
+- A sorte (L1): N = 2 ordens × 5 por V × 3 por coisa de braço = 6750, p1 = 1 em 6750, c = 65 s (as duas pesagens); T acaso ~61 h; T ideal ~58 h
+  (o testador que conhece a máquina e não lê acha a certa por volta da 3225ª de 3537 possíveis: as hipóteses de peso a põem entre as últimas);
+  quem pensa pela metade: não lê o fundo do QUATRO, ~37 tentativas (~40 min, o elo mais fraco, e só depois de toda a dedução; ler custa uma);
+  acha que o ensaio não conta, 246 tentativas (~2,2 h); pesa de cima para baixo, nenhuma resposta (preso até largar a ordem); não sabe que o braço
+  pesa, nenhuma tentativa assenta.
+- L2: a 1ª pesagem só acende o soquete da linha (o estado da máquina: anotou; não diz se assentou); com as duas, só sim ou não. L3: o gesto é o dado
+  de Peso parado num prato (cada pouso é uma pesagem; a Casa julga quando as duas linhas estão anotadas); voltam as pernas, as cordas, os cestos, o
+  QUATRO de pé, as anotações e o dado; fica o que se leu.
+- T pensar: 35 min · Nota 13 → faixa 4
+```
+
+### 15.2 Os números (o verificador)
+- **Pesos:** UM 2, DOIS 8, TRÊS 1, QUATRO 9, CRIME 4 (GRANDE 2, PEQUENO 1, o dado 2). Frases: no CRIME «CRIME IGUAL DOIS GRANDE»; na moldura «UM
+  IGUAL TRÊS E PEQUENO», «UM E TRÊS IGUAL TRÊS PEQUENO», «DOIS IGUAL CRIME E CRIME»; no fundo do QUATRO «QUATRO IGUAL DOIS E TRÊS» (todas
+  CONFIRMADO). Cada uma é necessária (sem qualquer uma, nenhuma tentativa garantida).
+- **A resposta:** 1ª pesagem (a linha de baixo, o dado no CRIME): o TRÊS no CRIME e o PEQUENO caído (9 = 9); 2ª (a de cima, o dado na PENA): mais o UM
+  na PENA, o DOIS no CRIME e a GRANDE caída (13 = 13). O QUATRO fica pendurado nas duas.
+- **Por que é difícil e justo:** cada linha sozinha assenta em 9 estados; só um par encaixa (o 2º carrega as queimas do 1º), e só na ordem de baixo
+  para cima. A busca das estruturas (um script do enigmista, fora do repositório) pediu: resposta única, o QUATRO pendurado nas duas pesagens (ler
+  custa uma tentativa), muitas pesagens soltas que assentam, pesos distintos, nada «derruba tudo», e o testador ideal o mais longe possível.
+- **A geometria (no verificador):** cada V num plano só dele, longe do plano da viga (as pernas não cruzam a viga nem as de outro V, nem encostam
+  nas correntes dos pratos); os lugares de cada prato não se sobrepõem; o que pende dos braços cai fora do prato; o QUATRO capotado não encosta em
+  nada; o fundo se lê de pé a 1 m (23 px no PC, 12 no celular); toda corda tem um trecho ao alcance do Fogo.
+
+### 15.3 O que isto muda na s18 e na lista
+- **A s18** continua com nota 13: o V e o braço deixam de ser novidade lá (a s17 os ensaia), e ficam como ideias dela a lisa que é o boato verdadeiro
+  que falta (o triângulo) e as duas condições ao mesmo tempo (a viga da PENA); as duas ainda são suposições que caem (I ≥ 2). É o ensaio
+  Memória→Tribunal que o Pedro aprovou (§91), no capítulo 2.
+- **A s15** (a próxima da lista): «a confirmada no fundo de um cesto» já é da s17; a refação dela precisa de outra 2ª condição e de outra informação
+  escondida.
 

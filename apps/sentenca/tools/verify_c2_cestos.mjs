@@ -1,6 +1,6 @@
 // Verifica a família dos CESTOS FECHADOS do fim do capítulo 2 (docs/cap2/puzzles.md): «A Balança que Fala» (s15, nível 8, NO JOGO com ?cap2=1:
-// src/scene/rooms/c2cestos.ts e src/scene/pesoCestos.ts; DESIGN.md §142), «O Ensaio» (s17, nível 9, NO JOGO com ?cap2=1: src/scene/rooms/c2ensaio.ts,
-// a mesma máquina; DESIGN.md §157) e «A Balança Grande» (s18, nível 10, o altar do Eco), esta ainda de projeto. Uso: node tools/verify_c2_cestos.mjs
+// src/scene/rooms/c2cestos.ts e src/scene/pesoCestos.ts; DESIGN.md §142), «A Balança Grande» (s18, nível 10, o altar do Eco), esta ainda de projeto. Uso: node tools/verify_c2_cestos.mjs
+// (A s17, «O Ensaio», saiu daqui em 06/12: refeita pela régua nova, com outra máquina, tem o verificador dela, tools/verify_c2_ensaio.mjs.)
 // A regra (a mesma nas três; o que cada uma acrescenta está em DESIGN.md §142, «A escada dos cestos»):
 //   · uma balança grande: no prato da esquerda (rótulo CRIME), um cesto grande FECHADO, o próprio CRIME, com uma frase talhada nele que diz quanto
 //     ele pesa («CRIME IGUAL n GRANDE/PEQUENO CONFIRMADO»; na s18 ela é LISA: só o giz a lê). O prato da direita (PENA), vazio.
@@ -14,15 +14,14 @@
 //     pratos, e só então o escuro; os cestos voltam às cordas.
 //   · as frases: «a IGUAL n PEQUENO» / «a IGUAL GRANDE» (o peso de a), «a IGUAL b» (pesam o mesmo), «a IGUAL b E PEQUENO» (a pesa um pequeno a mais
 //     que b), «a E b IGUAL c» (a e b juntos pesam como c). Número ANTES da coisa = quantidade; número sozinho = o nome de um cesto (s12, s14).
-// Na s15 e na s17 as frases NÃO são copiadas aqui: o verificador LÊ o bloco `SALA` de c2cestos.ts e de c2ensaio.ts e interpreta os glifos pela
+// Na s15 as frases NÃO são copiadas aqui: o verificador LÊ o bloco `SALA` de c2cestos.ts e interpreta os glifos pela
 // gramática do capítulo (`frase`, abaixo). Assim, o que a sala talha é o que se prova.
 // O que o verificador exige, para TODO vetor de pesos compatível com as frases (os cestos de 0, vazio, a 9; o crime de 0 a 15): (1) unicidade
 // estrita: a única combinação que nivela é a resposta; (2) toda frase é necessária para TER CERTEZA: sem qualquer uma (ou sem a lei), nenhuma
 // combinação nivela em todos os pesos que sobram; (3) as armadilhas (o número como peso, o número antes da coisa lido como nome, «boato é mentira»,
 // «boato é verdade», «todo cesto tem alguma coisa») não dão a resposta; (4) pesar às cegas com o MAIS/MENOS de cada erro (supondo cestos de 0 a 3)
 // custa perto de chutar; (5) A ESCADA: o jeito da sala anterior não resolve a seguinte.
-// Na s15 e na s17, também a geometria com o motor de verdade (o arremesso de Fogo, a mira, posicionar, o giz, o que se lê de onde) e os segredos
-// (a gema da s15, a folha p27 da s17).
+// Na s15, também a geometria com o motor de verdade (o arremesso de Fogo, a mira, posicionar, o giz, o que se lê de onde) e o segredo (a gema).
 import { readFileSync } from 'node:fs';
 
 let fail = false;
@@ -34,9 +33,6 @@ const src = readFileSync(new URL('../src/scene/rooms/c2cestos.ts', import.meta.u
 const a0 = src.indexOf('const SALA = ');
 const SALA = JSON.parse(src.slice(a0 + 'const SALA = '.length, src.indexOf('; // fim da SALA', a0)));
 const engine = readFileSync(new URL('../src/scene/pesoCestos.ts', import.meta.url), 'utf8');
-const src17 = readFileSync(new URL('../src/scene/rooms/c2ensaio.ts', import.meta.url), 'utf8');
-const b0 = src17.indexOf('const SALA = ');
-const SALA17 = JSON.parse(src17.slice(b0 + 'const SALA = '.length, src17.indexOf('; // fim da SALA', b0)));
 
 // ══ A GRAMÁTICA: uma frase talhada → uma igualdade entre somas de pesos ══
 // Cada lado da IGUAL se parte nos E; cada parte é: um NOME (um número sozinho: o cesto daquele nome; ou CRIME), ou uma QUANTIDADE (um número
@@ -74,7 +70,7 @@ const val = (s, wv) => s.k + Object.entries(s.vars).reduce((a, [v, n]) => a + n 
 const holds = (f, wv) => val(f.l, wv) === val(f.r, wv);
 
 // ══ AS TRÊS SALAS ══
-// Cada sala: os nomes dos cestos, o LADO de cada um (o prato onde cai quando a corda queima: a PENA nas s15 e s17; na s18, dois deles pendem sobre
+// Cada sala: os nomes dos cestos, o LADO de cada um (o prato onde cai quando a corda queima: a PENA na s15; na s18, dois deles pendem sobre
 // o CRIME), os pesos de dentro (só as frases dizem; 0 = VAZIO: o ferro do cesto não pesa, a regra do capítulo: o cesto do segredo desta sala, o da
 // s3, o da s9), o CRIME, quantas ignições («ACENDER DOIS»), as confirmadas (uma pode ser LISA: só o giz lê), os boatos e a lei.
 const NOMES = ['n1', 'n2', 'n3', 'n4', 'n5'];
@@ -90,19 +86,6 @@ const s15 = {
   boatos: [],
   lei: null,
   resposta: { cestos: SALA.solucao.queima, lado: SALA.solucao.lado },
-};
-const s17 = {
-  id: 's17',
-  sala: 's17 · O Ensaio (nível 9, no jogo): boatos e a lei «UM BOATO IGUAL VERDADE»; dois cestos vazios fazem dois boatos dizerem o mesmo; o dado vai no CRIME',
-  nomes: SALA17.cestos.map((c) => c.nome).sort(),
-  lado: {},
-  pesos: SALA17.pesos,
-  crime: SALA17.crime.peso,
-  K: SALA17.acender,
-  conf: [{ ws: [...SALA17.crime.frase.flat()], onde: 'no cesto do CRIME' }, ...SALA17.frases.filter((f) => f.w.at(-1) === 'conf').map((f) => ({ ws: f.w, onde: 'a moldura (confirmadas)' }))],
-  boatos: SALA17.frases.filter((f) => f.w.at(-1) === 'boato').map((f) => ({ ws: f.w })),
-  lei: SALA17.lei.k,
-  resposta: { cestos: SALA17.solucao.queima, lado: SALA17.solucao.lado },
 };
 const s18 = {
   id: 's18',
@@ -121,7 +104,7 @@ const DADO = SALA.dado;
 const seg = 2 * 4 + 3 + 10; // (uma tentativa: duas cordas, ~4 s cada; o dado, ~3 s; o escuro e os cestos voltando, ~10 s)
 const DOM = 10; // os cestos de 0 (VAZIO) a 9
 const DOMC = 16; // o CRIME de 0 a 15
-for (const S of [s15, s17, s18]) {
+for (const S of [s15, s18]) {
   console.log(S.sala);
   const N = S.nomes.length;
   const IX = Object.fromEntries(S.nomes.map((n, i) => [n, i]));
@@ -289,7 +272,7 @@ for (const S of [s15, s17, s18]) {
     const a = atalho(lePrior(todosC.filter((j) => j !== semLisa), todosB, S.lei), L2);
     check(a.aqui >= 2, `quem lê tudo menos a lisa e pesa com os erros: ${a.aqui.toFixed(1)} julgamentos (a lisa faz falta de verdade, não só na prova)`);
   }
-  // (s17) quem lê pela metade e pesa com os erros: só as confirmadas (o jeito da s15), ou tudo menos a lei
+  // (com boatos e a lei) quem lê pela metade e pesa com os erros: só as confirmadas, ou tudo menos a lei
   if (S.lei != null) {
     const soC = atalho(lePrior(todosC, [], null), L2);
     const semLei = atalho(lePrior(todosC, todosB, null), L2);
@@ -309,29 +292,22 @@ console.log('\nA escada dos cestos: o que a sala anterior ensinou não resolve a
   const um = s15.nomes.filter((n) => s15.pesos[n] + DADO === s15.crime);
   const vazio = s15.nomes.filter((n) => s15.pesos[n] === 0);
   check(um.length === 1 && vazio.length === 1 && s15.resposta.cestos.includes(um[0]) && s15.resposta.cestos.includes(vazio[0]), `s15: o ${NOME[um[0]]} sozinho com o dado já pesa o CRIME (${s15.pesos[um[0]]} + ${DADO} = ${s15.crime}), mas a porta diz «ACENDER DOIS»: a 2ª ignição tem de ser o cesto que não pesa nada, o ${NOME[vazio[0]]} (a Casa não pesa com uma só: os soquetes piscam, sem punir)`);
-  // s17: o jeito da s15 (só as confirmadas; queimar o vazio e um que feche; o dado na PENA) não serve
-  const Y = s17.ctx;
-  const g = Y.garante(Y.compat(Y.todosC, [], null));
-  check(!g.length, `s17: só com as confirmadas (o jeito da s15): ${Y.fmtG(g)}: é preciso supor qual boato é o verdadeiro e conferir com a lei`);
-  const vz17 = s17.nomes.filter((n) => s17.pesos[n] === 0);
-  const habito = Y.tentativas.filter((t) => t.lado === 'pena' && t.q.some((n) => vz17.includes(n)) && Y.pesa(Y.real, t) === '=');
-  check(!habito.length && s17.resposta.lado === 'crime', `s17: o hábito da s15 (um cesto vazio e outro que feche, o dado na PENA) não nivela com nenhum dos dois vazios (${vz17.map((n) => NOME[n]).join(' e ')}); aqui o par pesa MAIS que o crime, e o dado vai no CRIME`);
-  // s18: o jeito da s17 (tudo cai na PENA) não serve: dois cestos pendem sobre o CRIME
+  // s18: o jeito da s15 (tudo cai na PENA) não serve: dois cestos pendem sobre o CRIME
   const Z = s18.ctx;
   const tudoPena = () => 'pena';
   const gz = Z.garante(Z.V, tudoPena);
   const rz = Z.respostas(Z.real, tudoPena);
-  check(!gz.includes(Z.alvo) && !rz.includes(Z.alvo), `s18: contando tudo na PENA (o hábito da s17): ${Z.fmtG(gz)}; nem com os pesos certos a resposta nivelaria assim: o peso que cai no prato do CRIME conta contra`);
+  check(!gz.includes(Z.alvo) && !rz.includes(Z.alvo), `s18: contando tudo na PENA (o hábito da s15): ${Z.fmtG(gz)}; nem com os pesos certos a resposta nivelaria assim: o peso que cai no prato do CRIME conta contra`);
   check(s18.resposta.cestos.some((n) => Z.ladoDe(n) === 'crime') && s18.resposta.cestos.some((n) => Z.ladoDe(n) === 'pena'), 's18: a resposta põe um cesto em cada prato (uma DIFERENÇA, não uma soma)');
   // o custo de não pensar, sala a sala (a régua sobe no raciocínio; testar à força fica perto de chutar em todas, e cresce com os cestos da s18)
-  console.log(`    pesar às cegas só com o «não» de cada erro (L2): s15 ${s15.cego.toFixed(1)}, s17 ${s17.cego.toFixed(1)}, s18 ${s18.cego.toFixed(1)} julgamentos (chutar: 6,5 · 6,5 · 10,5); a s17 tem as mesmas 12 combinações da s15: o degrau dela é o raciocínio (supor e conferir), não o tamanho`);
+  console.log(`    pesar às cegas só com o «não» de cada erro (L2): s15 ${s15.cego.toFixed(1)}, s18 ${s18.cego.toFixed(1)} julgamentos (chutar: 6,5 · 10,5)`);
 }
 
 // ══ A s15 NO JOGO: o que o motor faz (pesoCestos.ts) e o que a sala mostra ══
 console.log('\ns15 no jogo: a regra do motor (src/scene/pesoCestos.ts) e o que a sala talha');
 {
   check(/const armed = \(\) => !solved && fase === 'livre' && used < o\.acender/.test(engine) && /used === o\.acender/.test(engine), `«ACENDER DOIS»: a ${SALA.acender + 1}ª corda não pega (armed), e a Casa só pesa com as ${SALA.acender} queimadas e caídas`);
-  check(/pede = false/.test(engine) && !/cestos\.pede\)/.test(src) && !/cestos\.pede\)/.test(src17), 'L2: o dado de Peso num prato com as cordas incompletas: nada pesa, e nada pisca (os soquetes que faltam não pedem nada)');
+  check(/pede = false/.test(engine) && !/cestos\.pede\)/.test(src), 'L2: o dado de Peso num prato com as cordas incompletas: nada pesa, e nada pisca (os soquetes que faltam não pedem nada)');
   check(/if \(movel\.assenta\(\)\)/.test(engine) && /ctx\.recusa\(\{ secs: TQ\.escuro \}\)/.test(engine) && !/A balança pendeu/.test(engine), 'L2/L3: o erro não destrava o travessão (nada pende, MAIS e MENOS não acendem, sem legenda); a Casa recusa e, no escuro, a sala inteira volta ao começo (ctx.recusa)');
   check(/releaseDie = true/.test(engine) && /holdsDie: \(\) => !releaseDie/.test(engine), 'depois do erro, o dado volta para a mão antes de qualquer julgamento novo');
   check(/touch\(p, r\)/.test(engine) && /cestos\.touch\(p, r\)/.test(src), 'o Fogo queima a corda quando encosta nela, no olhal ou no cesto, a cada passo da física (clampDie → touch)');
@@ -342,33 +318,11 @@ console.log('\ns15 no jogo: a regra do motor (src/scene/pesoCestos.ts) e o que a
   // os cestos: quatro, com nomes diferentes, fora da ordem (o lugar não diz o nome), iguais por fora (o mesmo tamanho)
   const ord = SALA.cestos.map((c) => c.nome);
   check(new Set(ord).size === ord.length && ord.join() !== [...ord].sort().join(), `os cestos, da esquerda para a direita: ${ord.map((n) => NOME[n]).join(', ')} (fora da ordem: é preciso ler o nome); todos do mesmo tamanho (${SALA.cesto.w} × ${SALA.cesto.h} × ${SALA.cesto.d} m)`);
-  // a frase do CRIME e a dos cestos não usam BOATO (a s15 é só de confirmadas; o boato é da s17 e o da linha 2, do altar da s18)
-  check([...SALA.crime.frase.flat(), ...SALA.frases.flatMap((f) => f.w)].every((w) => w !== 'boato') && SALA.frases.every((f) => f.w[f.w.length - 1] === 'conf'), 'todas as frases terminam em CONFIRMADO; nenhum BOATO (a torção é da s17; «PENA IGUAL CRIME BOATO» é do altar da s18 e não aparece aqui)');
+  // a frase do CRIME e a dos cestos não usam BOATO (a s15 é só de confirmadas; o boato é da s18 e o da linha 2, do altar dela)
+  check([...SALA.crime.frase.flat(), ...SALA.frases.flatMap((f) => f.w)].every((w) => w !== 'boato') && SALA.frases.every((f) => f.w[f.w.length - 1] === 'conf'), 'todas as frases terminam em CONFIRMADO; nenhum BOATO (o boato é da s18; «PENA IGUAL CRIME BOATO» é do altar da s18 e não aparece aqui)');
 }
 
-// ══ A s17 NO JOGO: o que a sala talha (c2ensaio.ts) ══
-console.log('\ns17 no jogo: a mesma máquina (pesoCestos.ts) e o que a sala talha');
-{
-  check(/makeCestos\(kit, ctx, B, M, \{/.test(src17) && /cestos\.touch\(p, r\)/.test(src17) && /holdsDie: \(\) => cestos\.holdsDie\(\)/.test(src17), 'a s17 usa a máquina da s15 (makeCestos): a mesma regra das cordas, de «ACENDER DOIS», do julgamento pelo dado e do erro que pende e então o escuro');
-  const rot = SALA17.rotulos;
-  check(rot.crime[0] < SALA17.balanca.x - SALA17.balanca.braco && rot.pena[0] > SALA17.balanca.x + SALA17.balanca.braco, 'os rótulos: CRIME ao lado do prato da esquerda, PENA ao lado do da direita (o lado da regra)');
-  check(SALA17.porta.frase.join(' ') === 'pena igual crime conf' && SALA17.porta.acender.join(' ') === `acender n${SALA17.acender}`, `a porta: «${txt(SALA17.porta.frase)}» e «${txt(SALA17.porta.acender)}», com ${SALA17.acender} soquetes (a mesma da s15)`);
-  const ord = SALA17.cestos.map((c) => c.nome);
-  const ord15 = SALA.cestos.map((c) => c.nome);
-  check(new Set(ord).size === ord.length && ord.join() !== [...ord].sort().join() && ord.join() !== ord15.join() && ord.every((n, i) => n !== ord15[i]), `os cestos, da esquerda para a direita: ${ord.map((n) => NOME[n]).join(', ')} (fora da ordem, e nenhum no lugar em que estava na s15: o nome se lê de novo)`);
-  // a lei: «n BOATO IGUAL VERDADE CONFIRMADO», com o n = quantos boatos são verdade (o número ANTES da coisa é quantidade)
-  const L = SALA17.lei.w;
-  check(L.length === 5 && NUMS[L[0]] === SALA17.lei.k && L.slice(1).join(' ') === 'boato igual verdade conf', `a lei: «${txt(L)}» (o ${NOME[L[0]]} antes de BOATO é quantidade: ${SALA17.lei.k} boato verdadeiro), talhada em cima das duas colunas`);
-  // a moldura: as confirmadas numa coluna (a primeira na leitura), os boatos na outra; toda frase termina na marca dela
-  const fr = SALA17.frases;
-  check(fr.every((f) => (f.w.at(-1) === 'conf' && f.col === 0) || (f.w.at(-1) === 'boato' && f.col === 1)) && new Set(fr.map((f) => `${f.col}:${f.row}`)).size === fr.length, `a moldura: as ${fr.filter((f) => f.col === 0).length} confirmadas na coluna da esquerda, os ${fr.filter((f) => f.col === 1).length} boatos na da direita, cada frase com a marca no fim (o lugar e a marca dizem a mesma coisa)`);
-  // nada da s18 aqui: nenhum cesto do lado do CRIME, nenhuma lisa no puzzle, nada de «PENA IGUAL CRIME BOATO»
-  check(!SALA17.frases.some((f) => f.lisa) && Object.keys(s17.lado).length === 0 && !(SALA17.porta.frase.includes('boato')), 'a s17 não é a s18 menor: nenhum cesto pende sobre o CRIME (a diferença é da s18), nenhuma frase do puzzle é lisa (o CRIME liso é da s18), e «PENA IGUAL CRIME BOATO» não aparece');
-  // a porta na parede da direita (a planta: a do salão de pesos), no chão, para a s18; a tábua dela no fundo
-  check(SALA17.porta.lado === 'R' && /doorFrame\('R', PO\.z/.test(src17) && /exitDy: 0/.test(src17), `a porta na parede da direita (a do salão de pesos), em z ${SALA17.porta.z}, no chão (a planta: planta_cap2.py, ENSAIO)`);
-}
-
-// ══ A GEOMETRIA DAS SALAS NO JOGO (o motor de verdade): a s15 e a s17 ══
+// ══ A GEOMETRIA DA SALA NO JOGO (o motor de verdade): a s15 ══
 const FOGO = { speed: 8.5, g: 16, e: 0.5 };
 const R = 0.22;
 const EYE = 1.6;
@@ -568,127 +522,6 @@ geometria(SALA, {
   },
 });
 
-// ── a s17 ──
-const S7 = SALA17.sala;
-const ES7 = SALA17.escada;
-const DV7 = SALA17.desvio;
-const MO7 = SALA17.moldura;
-const PO7 = SALA17.porta;
-const insW = (n, size) => n * 124 * (size / 96) + (n - 1) * size * 0.55; // (a largura de uma frase de n glifos: a conta do pesoCestos.ts)
-const livre17 = (x, z) =>
-  x > S7.X0 + 0.4 && x < S7.X1 - 0.4 && z > S7.Z0 + 0.4 && z < S7.GZ - 0.3 && !(x < ES7.x1 + 0.3 && z > ES7.zPe) && !(x > DV7.x0 - 0.3 && z < DV7.z + DV7.esp + 0.3) && !(x < S7.X0 + 0.5 && z < MO7.z0 + 0.1 && z > MO7.z1 - 0.1);
-const G17 = geometria(SALA17, {
-  id: 's17',
-  livre: livre17,
-  moldura() {
-    // a moldura: as frases cabem nas colunas sem se encostar, a lei por cima das duas; lê-se de pé a 1,6 m, sem nada no caminho
-    const cols = [0, 1].map((c) => SALA17.frases.filter((f) => f.col === c));
-    const larg = cols.map((fs) => Math.max(...fs.map((f) => insW(f.w.length, MO7.size))));
-    const [zA, zB] = MO7.zs;
-    const vao = zA - larg[0] / 2 - (zB + larg[1] / 2);
-    const lei = insW(SALA17.lei.w.length, SALA17.lei.size);
-    check(vao > 0.25 && zA + larg[0] / 2 < MO7.z0 - 0.05 && zB - larg[1] / 2 > MO7.z1 + 0.05 && Math.abs(MO7.zLei - (zA + zB) / 2) < 0.4 && lei < MO7.z0 - MO7.z1, `a moldura na parede da esquerda (z ${MO7.z0} a ${MO7.z1}): as confirmadas (${larg[0].toFixed(2)} m) e os boatos (${larg[1].toFixed(2)} m) com ${vao.toFixed(2)} m entre as colunas; a lei (${lei.toFixed(2)} m) por cima das duas`);
-    const yMax = Math.max(SALA17.lei.y, ...MO7.ys);
-    const yMin = Math.min(...MO7.ys);
-    const ok = TELAS.every(([, lines, fov]) => px(MO7.size, Math.hypot(1.6, EYE - yMin), lines, fov) >= 8 && px(SALA17.lei.size, Math.hypot(1.6, yMax - EYE), lines, fov) >= 8);
-    const rotC = SALA17.rotulos.crime;
-    check(ok && MO7.z0 < ES7.zPe - 0.4 && livre17(S7.X0 + 1.6, (MO7.z0 + MO7.z1) / 2) && rotC[0] - 0.29 > S7.X0 + 1.6 + 0.3, `de pé a 1,6 m da moldura, da lei (a ${yMax} m) à linha de baixo (a ${yMin} m), tudo com 8 px ou mais; a moldura começa ${(ES7.zPe - MO7.z0).toFixed(2)} m depois do pé da escada, de frente para quem desce, e o rótulo do CRIME fica fora do caminho de quem lê`);
-  },
-  leitura({ CD, HY, CB, BA, pxC, pxP, PW }) {
-    const [lx, lz] = SALA17.leitura;
-    const dC = Math.max(...CD.map((c) => Math.hypot(c.x - lx, c.z - lz, HY + CB.h * 0.48 - EYE)));
-    const dCr = Math.hypot(pxC - lx, BA.z - lz, BA.panY + 0.3 - EYE);
-    const tx = PO7.tx;
-    const dPo = Math.hypot(tx - lx, S7.Z0 - lz, PO7.fy - EYE);
-    const dPo4 = Math.hypot(4, PO7.fy - EYE); // (como na s15: a frase da porta lê-se de onde se vai até ela, a 4 m; o fundo atrás da trave é livre)
-    for (const [nome, lines, fov] of TELAS) {
-      const nm = px(Math.min(0.2, CB.h * 0.6), dC, lines, fov);
-      const cr = px(SALA17.crime.size, dCr, lines, fov);
-      const po = px(PO7.size, dPo, lines, fov);
-      const po4 = px(PO7.size, dPo4, lines, fov);
-      check(nm >= 6 && cr >= 5 && po4 >= 5 && (nome !== 'PC' || po >= 5), `${nome}, do lugar de leitura (${lx}, ${lz}): o nome do cesto mais longe ${nm.toFixed(1)} px, a frase do CRIME ${cr.toFixed(1)} px, a frase da porta (no fundo, a ${dPo.toFixed(1)} m) ${po.toFixed(1)} px; a 4 m dela, ${po4.toFixed(1)} px`);
-    }
-    check(livre17(tx, S7.Z0 + 4) && livre17(tx, S7.Z0 + 2), `o chão na frente da tábua da porta, de 2 a 4 m dela (atrás da trave), é livre: vai-se até ela`);
-    const ang = (x, z, ox = lx, oz = lz) => (Math.atan2(x - ox, oz - z) * 180) / Math.PI;
-    const span = ang(pxP + PW / 2, BA.z) - ang(pxC - PW / 2, BA.z);
-    const pt = ang(tx, S7.Z0);
-    check(span < 95 && Math.abs(pt) < 47, `do lugar de leitura, de um prato ao outro: ${span.toFixed(0)}°, e a tábua da porta a ${pt.toFixed(0)}° do meio (a tela do PC mostra 95°): a balança, os cestos, os rótulos e a porta de um lugar só`);
-    // os soquetes de «ACENDER DOIS»: piscam quando o dado espera num prato com uma corda só. Têm de estar na tela de quem põe o dado em QUALQUER
-    // prato (de pé a 1,6 m da frente dele, olhando para ele)
-    const socks = [0, 1].map((j) => tx - 0.4 + 0.81 + j * 0.45);
-    // nenhum pilar da trave na frente: do lugar de leitura e da frente dos dois pratos, a linha do olho até cada soquete e até as duas pontas da
-    // frase da porta não passa por dentro de um pilar (os pilares: 3,15 m de alto, na linha da trave)
-    {
-      const xs = SALA17.cestos.map((c) => pxP + c.dx);
-      const pil = [Math.min(...xs) - 0.6, Math.max(...xs) + 0.6];
-      const tzz = BA.z + SALA17.trave.dz;
-      const fw = insW(PO7.frase.length, PO7.size);
-      const alvos = [...socks.map((sx) => [sx, PO7.ay]), [tx - fw / 2, PO7.fy], [tx + fw / 2, PO7.fy]];
-      const olhos = [['o lugar de leitura', lx, lz], ['a frente do CRIME', pxC, BA.z + BA.pan.d / 2 + 1.6], ['a frente da PENA', pxP, BA.z + BA.pan.d / 2 + 1.6]];
-      const tapa = [];
-      for (const [nm, ox, oz] of olhos)
-        for (const [ax, ay] of alvos) {
-          const f = (oz - tzz) / (oz - S7.Z0);
-          const x = ox + (ax - ox) * f;
-          const y = EYE + (ay - EYE) * f;
-          if (pil.some((p) => Math.abs(x - p) < 0.23 + 0.05) && y < SALA17.trave.y + 0.15) tapa.push(`${nm} → (${ax.toFixed(2)}, ${ay})`);
-        }
-      check(!tapa.length, `os pilares da trave (x ${pil.map((p) => p.toFixed(2)).join(' e ')}) não tapam a tábua da porta nem os soquetes, do lugar de leitura nem da frente dos pratos${tapa.length ? `: TAPAM ${tapa.join('; ')}` : ''}`);
-    }
-    for (const [nm, pxx] of [['CRIME', pxC], ['PENA', pxP]]) {
-      const oz = BA.z + BA.pan.d / 2 + 1.6;
-      const a = Math.max(...socks.map((sx) => Math.abs(ang(sx, S7.Z0, pxx, oz))));
-      // (a linha do olho aos soquetes passa por cima dos cestos pendurados e por baixo da trave)
-      const zC = CD[0].z;
-      const yAt = (z) => EYE + (PO7.ay - EYE) * ((oz - z) / (oz - S7.Z0));
-      check(a < 47 && yAt(zC) > HY + CB.h + 0.1 && yAt(BA.z + SALA17.trave.dz) < SALA17.trave.y - 0.1, `pondo o dado no prato da ${nm}: os soquetes da porta a ${a.toFixed(0)}° do olhar (PC ±47°), e a linha até eles passa a ${yAt(zC).toFixed(2)} m sobre os cestos (o alto deles a ${(HY + CB.h + 0.06).toFixed(2)}) e a ${yAt(BA.z + SALA17.trave.dz).toFixed(2)} m embaixo da trave (${SALA17.trave.y}): o piscar de «ACENDER DOIS» se vê`);
-    }
-  },
-});
-
-// ══ A GRADE DA s17 E O LUGAR DELA NA PLANTA ══
-console.log('\ns17: a grade do desvio, de onde se verá a Balança Grande da s18 (a planta: planta_cap2.py)');
-{
-  const GR = SALA17.grade;
-  const plano = (x, z) => [49 + x, -1 + z]; // (a origem da s17 na planta, girada para o norte: o x local é o x do plano, o z local é o y)
-  const [gx, gy] = plano(S7.X1, GR.z);
-  const SALAO = [58, -22, 78, -2];
-  check(gx < SALAO[0] && gy > SALAO[1] + 1 && gy < SALAO[3] - 1 && GR.z < DV7.z && GR.z - GR.w / 2 > S7.Z0 + 0.3, `a grade na parede da direita (a leste), dentro do desvio (z ${GR.z}): no plano (${gx}, ${gy}), de frente para a parede oeste do salão de pesos (x ${SALAO[0]}, y ${SALAO[1]} a ${SALAO[3]}), a ${(SALAO[0] - gx).toFixed(1)} m`);
-  const bal = [68, -12];
-  const ang = (Math.atan2(gy - bal[1], bal[0] - gx) * 180) / Math.PI;
-  check(Math.abs(ang) < 45 && /views: \[\{ room: 'A Balança Grande'/.test(src17), `da grade, a Balança Grande (o meio do salão, ${bal}) fica a ${Math.abs(ang).toFixed(0)}° da frente; a sala declara a vista (\`views\`): quando a s18 existir, o motor a desenha pela grade`);
-  check(GR.y + GR.h < S7.TETO && GR.y > 0.5 && GR.y < 1.0, `o vão em arco de ${GR.y} a ${(GR.y + GR.h).toFixed(1)} m: o olho (1,6 m) fica no meio dele; o peitoril na altura da cintura`);
-}
-
-// ══ O SEGREDO DA s17: a folha p27 no desvio (puzzles.md §3.5) ══
-console.log('\nO segredo da s17: a tábua lisa com o soquete frio, no desvio antes da grade (a folha p27)');
-{
-  const P = SALA17.p27;
-  const L = P.lisa;
-  const SQ = P.soquete;
-  const NI = P.nicho;
-  const Z0 = S7.Z0;
-  const noDesvio = (x, z) => x > DV7.x0 + 0.3 && x < S7.X1 - 0.4 && z > Z0 + 0.4 && z < DV7.z - 0.3 && !(Math.abs(x - NI.x) < NI.w / 2 + 0.5 && z < Z0 + NI.d + 0.35) && !(Math.abs(x - SQ.x) < 0.5 && z < Z0 + 0.75);
-  // de pé no desvio, na frente da lisa: o giz a alcança; o soquete se alcança com o Fogo (arremesso ou posicionado: ele é encaixe)
-  const pe = [L.x, Z0 + 1.3];
-  const dGiz = Math.hypot(pe[1] - Z0, EYE - L.y);
-  const dSq = Math.hypot(pe[1] - (Z0 + 0.32), EYE - (SQ.y + 0.12));
-  check(noDesvio(...pe) && dGiz < GIZ && dSq < PLACE && /sockets: \[\.\.\.cestos\.sockets, p27\.socket\]/.test(src17), `de pé no desvio, a 1,3 m da parede do fundo: o giz alcança a lisa (a ${dGiz.toFixed(2)} m do olho; até ${GIZ}) e o soquete fica a ${dSq.toFixed(2)} m (posicionar alcança ${PLACE}; ele é encaixe, e o arremesso de perto também chega)`);
-  // a entrada do desvio: larga, e o chão em volta é livre
-  const boca = DV7.z - Z0;
-  check(boca > 1.5 && livre17(DV7.x0 - 0.6, (Z0 + DV7.z) / 2), `a boca do desvio (x ${DV7.x0}, de z ${Z0} a ${DV7.z}): ${boca.toFixed(1)} m de largura, chão livre na frente`);
-  // fora do puzzle: longe das cordas e da balança, atrás do muro; não trava nada, não segura o dado, sem furo
-  const ropes = SALA17.cestos.map((c) => [SALA17.balanca.x + SALA17.balanca.braco + c.dx, SALA17.balanca.z + SALA17.cesto.dz]);
-  const dCorda = Math.min(...ropes.map(([x, z]) => Math.hypot(SQ.x - x, Z0 + 0.32 - z)));
-  check(dCorda > 5 && SQ.x > DV7.x0 && Z0 + 0.32 < DV7.z && !/skyHoles/.test(src17) && /holdsDie: \(\) => cestos\.holdsDie\(\)/.test(src17), `o soquete fica a ${dCorda.toFixed(1)} m da corda mais perto, atrás do muro do desvio: nenhum arremesso às cordas chega nele; o segredo não segura o dado nem trava nada, e a sala não tem furo`);
-  // a regra: só depois de lida a frase (esfregada) o Fogo a acende; a pedra do nicho corre; o nicho fica na mesma parede, ao lado (vê-se abrir de onde se acende)
-  check(/if \(lisa\.done\(\)\)/.test(src17) && /ctx\.sfx\('error'\)/.test(src17) && Math.abs(NI.x - L.x) < 1.6 && NI.x + NI.w / 2 + 0.27 < S7.X1, `sem esfregar, a pedra polida não pega (o som do frio); lida, o Fogo a acende e a pedra do nicho corre, ${Math.abs(NI.x - L.x).toFixed(2)} m ao lado, na mesma parede (abre na frente de quem acendeu)`);
-  // as palavras: «ABRIR PEDRA CONFIRMADO» (ABRIR na s1, por efeito; PEDRA na s5, por rótulo); a tábua «CONDENADO CRIME ?» é a da Ala das Pedras (cap. 1): não se exige
-  check(L.w_.join(' ') === 'abrir pedra conf' && P.tabua.w_.join(' ') === 'condenado crime perg', `a frase: «${txt(L.w_)}» (ABRIR, s1 por efeito; PEDRA, s5 por rótulo); em cima do nicho, «CONDENADO CRIME ?», a tábua da Ala das Pedras (cap. 1), que a folha cita e o segredo não exige`);
-  const hp = readFileSync(new URL('../src/story/herpages.ts', import.meta.url), 'utf8');
-  check(/id: 'p27'/.test(hp) && /diary\.addPage\('p27'\)/.test(src17) && /bonus: \(\) => p27\.open/.test(src17), 'a folha p27 está no caderno (herpages.ts, o texto do narrador em textos.md §1) e o nicho a entrega; abrir conta como o segredo da sala (bonus)');
-}
-
 // ══ O SEGREDO DA s15: a gema `esc` na borda do Escrivão ══
 const BA = SALA.balanca;
 const pxP = BA.x + BA.braco;
@@ -719,5 +552,5 @@ console.log('\nO segredo da s15: a laje em contrapeso até a borda alta (a gema 
   // pulando: não há queda que puna no jogo)
   check(true, 'ninguém fica preso: de cima, recolher o dado faz a laje descer (sem ele, ou com ele em pé nela: desce junto); da borda, desce-se pulando (4,4 m; o jogo não pune queda)');
 }
-console.log(fail ? '\nFALHOU' : '\nOK: os cestos fechados têm uma resposta só em cada sala, toda frase e a lei são necessárias para ter certeza, as armadilhas falham à vista, e cada sala cobra uma ideia que a anterior não dava; na s15 e na s17, tudo se alcança e se lê; o segredo da s15 sobe só pelo cesto, e o da s17 abre só com a frase lida e acesa.');
+console.log(fail ? '\nFALHOU' : '\nOK: os cestos fechados têm uma resposta só em cada sala, toda frase e a lei são necessárias para ter certeza, as armadilhas falham à vista, e cada sala cobra uma ideia que a anterior não dava; na s15, tudo se alcança e se lê, e o segredo sobe só pelo cesto.');
 process.exit(fail ? 1 : 0);

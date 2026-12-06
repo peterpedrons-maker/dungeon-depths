@@ -35,7 +35,7 @@
 | 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
 | 15 | A Balança que Fala | Peso + Fogo + giz | 8 | cestos fechados; só as frases dizem quanto pesam, juntando uma na outra; um cesto VAZIO e a 2ª ignição que não pesa; o dado fecha «PENA IGUAL CRIME» (no jogo, `?cap2=1`) | `verify_c2_cestos` |
 | 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede, o giz risca a linha (no jogo, `?cap2=1`) | `verify_c2_fio_pesado` |
-| 17 | O Ensaio | Peso + Fogo + giz | 9 | os cestos fechados com boatos e a lei «UM BOATO IGUAL VERDADE»: supor e conferir; dois vazios fazem dois boatos dizerem o mesmo; o dado no CRIME (no jogo, `?cap2=1`) | `verify_c2_cestos` |
+| 17 | O Ensaio | Peso + Fogo | faixa 4 | **refeita (06/12, DESIGN §165):** a Casa pesa duas vezes (as duas linhas da porta), a 1ª pesagem escolhida pela 2ª; três V, três coisas nos braços, o peso do QUATRO no fundo dele (no jogo, `?cap2=1`) | `verify_c2_ensaio` |
 | 18 | A Balança Grande | Peso + Fogo + giz | faixa 4 | **no jogo (§160, §161):** a viga da PENA com dois pratos sobre a balança grande (tudo assenta); quatro cestos em V, o CINCO no braço do CRIME, duas pedras nos braços; a lisa do CRIME é o boato verdadeiro que falta (a lei DOIS); o altar do Eco (a linha 2, a face 1), a placa da porta e o fecho «DOIS · A Medida» | `verify_c2_balanca_grande` |
 
 A régua, sala a sala: **2, 3, 4**, (R), 4, 5, 5, 6, 6, 6, (R), 7, 7, 8, 8, 9, 9, 10 (era 1, 2, 3, (R), 4, ...). A ordem dos tipos alterna espaço e lógica
@@ -794,6 +794,9 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** a folha **p26** (3.5). Sem furo de luz (o segredo pede o escuro inteiro).
 
 ### s17 · O Ensaio · nível 9 · Fogo + Peso + giz · `verify_c2_cestos.mjs` (novo)
+> **3ª rodada (06/12, enigmista; DESIGN.md §165; docs/DIFICULDADE.md §15; PUZZLES.md Sala 42; `tools/verify_c2_ensaio.mjs`): a ficha abaixo saiu
+> do jogo.** A sala foi refeita pela régua nova: a Casa pesa DUAS vezes na mesma balança («PENA E DADO IGUAL CRIME» e «PENA IGUAL CRIME E DADO»),
+> as queimas não se desfazem entre as pesagens, três cestos em V e três coisas nos braços, e o peso do QUATRO só no fundo dele. 1 em 6750, faixa 4.
 > **No jogo (enigmista, 05/12; `rooms/c2ensaio.ts`, a máquina `pesoCestos.ts` da s15; DESIGN.md §157; PUZZLES.md, Sala 42).** A ficha da 2ª rodada
 > (abaixo) foi conferida de novo contra a s15 como ela está hoje e **ficou como estava**: as frases, os pesos e a resposta são os mesmos. O que a
 > conferência acrescentou e o que a sala decidiu:
