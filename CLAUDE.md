@@ -65,6 +65,10 @@ Pedido do Pedro (30/11): nas decisões de detalhe que os agentes levantam (nomes
 luz), **siga a recomendação do agente** e registre a decisão no documento dela; só pergunte ao Pedro o que muda a história, um puzzle já
 aprovado, a planta ou o rumo do jogo.
 
+Pedido do Pedro (06/12): **não gravar vídeos de solução de puzzle** (os longos ficam ruins de entender e custam muito tempo). A solução vai por
+TEXTO, passo a passo, na resposta e no `PUZZLES.md`. Nos testes, no máximo uma ou duas capturas quando ajudam a mostrar uma mudança visual.
+E os **nomes de sala e as legendas que entregam a mecânica ficam abstratos** (só o lugar e o clima, nunca o que fazer).
+
 ## Subagentes do projeto
 
 - **`narrador`** (`.claude/agents/narrador.md`): roteirista/narrador de «Sentença». Use para escrever e revisar pensamentos do jogador,
