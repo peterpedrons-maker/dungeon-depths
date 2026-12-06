@@ -68,6 +68,11 @@ entrada. **Feito (06/12, DESIGN §160): a s18 nova no jogo.** **Feito (06/12, DE
 meio e fim atrás do `?cap2=1`). **Feito (06/12, DESIGN §165): a s17 refeita pela régua** (a Casa pesa duas vezes; faixa 4). **Próximo:** as salas
 uma por uma (§11.2 da régua: s15, s10, s7, s8, s1/s2, s5; subir s3, s6, s12–s14; s9 vira passagem); a s15 precisa de outra informação escondida
 («o fundo do cesto» foi para a s17, DIFICULDADE §15.3); jogar o capítulo 2 de ponta a ponta.
+**Depois das salas do cap. 2 (aprovado pelo Pedro, 06/12; ideia de um amigo dele):** **auto-mira** (de perto, a mira gruda no alvo à vista:
+braseiro, soquete, frase, botão; nunca em segredo, gema ou o que ainda não se descobriu; o arremesso de longe fica como está onde a distância é
+puzzle) e **as lousas como os painéis do The Witness** (tocar a lousa: a câmera desliza para a frente dela, o jogador toca a casa, uma animação
+curta do dado acende; Esc sai; o relógio não para nas salas com tempo; o mundo em volta continua à vista: espelho, canaletas, sombra). Motor comum,
+as duas faces; o enigmista confere sala por sala antes; no cap. 1 só vira padrão depois que o Pedro vir (capturas e texto, sem vídeo).
 0. **Desempenho (prioridade do Pedro, 30/11).** Feito (§144): a gema da Cisterna não congela mais (a cena anda pelo relógio, com guarda);
    o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
    do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o
