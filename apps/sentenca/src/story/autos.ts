@@ -74,7 +74,9 @@ export const ROOM_AUTOS: Record<string, string> = {
   // ela. Enigmista, 30/11; o narrador confere)
   'O Fio Pesado': 'escrever',
   // (bate: ela nomeou o ensaio; os autos, o que ele é, a sala de ANTES da Balança Grande. Lê-se desde o cap. 1 (figura nos Nichos e na Casa
-  // Escreve). Não ajuda no puzzle: sem número, não diz que corda nem que prato, e queimar UM e QUATRO não pede ordem. DE NOVO, a sugestão da ficha,
+  // Escreve). Não ajuda no puzzle (a s17 refeita, §165; conferido pelo narrador, §165.2): a sala tem duas pesagens e a ordem importa, mas ANTES não
+  // diz qual linha da porta vem antes, nem que corda nem que prato; que há um antes e um depois a tábua de duas linhas já mostra, e quem lê ANTES
+  // como "a de cima primeiro" cai na mesma armadilha de quem não leu nada. DE NOVO, a sugestão da ficha,
   // fica de fora por dois motivos: é palavra de final (repetir) e foi a palavra que ela escreveu na parede lisa na 1ª passagem (HISTORIA.md B6); o
   // Escrivão escrevendo a palavra dela seria uma pista de força 2, que os caps. 1 a 3 não admitem (E2). Relido no cap. 5, quando os autos já estão
   // escritos antes do fogo, ANTES ganha outro peso, sobre a sentença e não sobre quem escreve. Narrador, 05/12. Força 0 na escada E2)

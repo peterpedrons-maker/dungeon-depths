@@ -428,7 +428,14 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 | nome (o apelido dela) | O Ensaio | The Rehearsal | El Ensayo |
 | legenda | Ar frio, lá do fundo. | Cold air, from further in. | Aire frío, desde el fondo. |
 | título dos autos | ANTES (`antes`; bate; lê desde o cap. 1) | | |
-| erro (o de sempre) | A Casa não aceitou · A balança pendeu. | The House did not accept it · The scale tipped. | La Casa no lo aceptó · La balanza se inclinó. |
+| erro (a recusa da L3, §159; desde a s17 refeita, §165) | a recusa comum (`src/story/recusa.ts`): «Tudo voltou ao lugar.» | «Everything is back in place.» | «Todo volvió a su lugar.» |
+
+> **06/12, a s17 refeita (DESIGN §165; conferido pelo narrador, §165.2).** A máquina dos boatos e da lei saiu; a Casa pesa duas vezes. O que mudou
+> aqui: o erro é a recusa comum (nada pende, nada diz por quê); o ANTES continua e continua sem ajudar (não diz qual linha vem antes); o
+> «sem pensamento» vale ainda mais (uma frase sobre a ordem seria a dica). As frases novas (as duas da porta, as três da moldura, a do CRIME e a do
+> fundo do QUATRO) passam no LINGUA.md e na escada E2: DADO pesando num prato e no outro é força 0 para o Escrivão e não empurra final (as duas
+> linhas são simétricas: o dado vai de um lado e do outro, e as duas terminam na marca de toda porta). Nome, legenda e p27 ficam. As notas abaixo
+> sobre boatos, lei, «queimar UM e QUATRO» e «a balança pendeu» são da versão antiga.
 
 - **O nome fica** (era o placeholder da ficha, «o ensaio do fim»). Ela nomeia por comparação, como no Fio Pesado: viu a Balança Grande do Mirante
   (p24) e a vê de novo pela grade do desvio; a balança desta sala é a mesma máquina, antes da de verdade. É um palpite humano (palavra de teatro),
