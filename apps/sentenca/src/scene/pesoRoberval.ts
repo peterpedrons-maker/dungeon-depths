@@ -55,7 +55,7 @@ export function makeRoberval(
   ctx: Ctx,
   B: Batch,
   M: PesoMats,
-  o: { x: number; z: number; arm: number; panR: number; panY: number; thmax: number; cartela: number; dadoZ: number; words: string[]; seed?: number },
+  o: { x: number; z: number; arm: number; panR: number; panY: number; thmax: number; cartela: number; dadoZ: number; words: string[]; seed?: number; forja?: boolean },
 ): Roberval {
   const { x: X, z: Z, arm: A, panR: PR, panY: PY, thmax: THMAX } = o;
   const R = ctx.die.R;
@@ -177,7 +177,29 @@ export function makeRoberval(
     // a bacia de ferro: a parede (um anel aberto), o fundo, a borda clara e a AREIA (é nela que a mira pousa o dado)
     mk(new THREE.CylinderGeometry(PR, PR * 0.9, 0.16, 24, 1, true), M.iron, pg, 0, -0.06, 0);
     mk(new THREE.CylinderGeometry(PR * 0.9, PR * 0.9, 0.02, 24), M.ironDark, pg, 0, -0.13, 0);
-    mk(new THREE.TorusGeometry(PR, 0.022, 4, 24).rotateX(Math.PI / 2), M.iron, pg, 0, 0.02, 0);
+    mk(new THREE.TorusGeometry(PR, o.forja ? 0.032 : 0.022, 4, 24).rotateX(Math.PI / 2), M.iron, pg, 0, 0.02, 0);
+    if (o.forja) {
+      // (a arte, a bacia GRANDE da s7, DESIGN.md §169.1) uma bacia de 2,2 m numa coluna de 7 cm lia como uma bandeja num palito. Agora ela é
+      // FORJADA: a cinta escura no meio da parede, oito tiras de ferro do lábio ao fundo e, embaixo, duas escoras que saem da coluna (entre os dois
+      // travessões, no meio do par de barras: não cruzam nenhuma) e abrem até a cruz do pé. Tudo abaixo da borda e dentro do raio (não muda o que
+      // se vê por cima da bacia nem a caixa dela); um desenho só por bacia
+      const fg: THREE.BufferGeometry[] = [];
+      const wallR = (y: number) => PR - 0.1 * PR * ((0.02 - y) / 0.16); // (a parede afina de PR, em +0,02, a 0,9 PR, em -0,14)
+      fg.push(lean(new THREE.CylinderGeometry(wallR(-0.05) + 0.014, wallR(-0.1) + 0.014, 0.05, 24, 1, true).translate(0, -0.075, 0)));
+      const up = new THREE.Vector3(0, 1, 0);
+      const bar = (a: THREE.Vector3, b: THREE.Vector3, w: number, d: number) => {
+        const v = b.clone().sub(a);
+        const q = new THREE.Quaternion().setFromUnitVectors(up, v.clone().normalize());
+        fg.push(lean(new THREE.BoxGeometry(w, v.length(), d).applyQuaternion(q).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)));
+      };
+      for (let k = 0; k < 8; k++) {
+        const an = ((k + 0.5) / 8) * Math.PI * 2;
+        const [cx, cz] = [Math.sin(an), Math.cos(an)];
+        bar(new THREE.Vector3(cx * (wallR(0.0) + 0.01), 0.0, cz * (wallR(0.0) + 0.01)), new THREE.Vector3(cx * (wallR(-0.14) + 0.01), -0.14, cz * (wallR(-0.14) + 0.01)), 0.045, 0.02);
+      }
+      for (const s of [-1, 1]) bar(new THREE.Vector3(0, -0.42, 0), new THREE.Vector3(s * PR * 0.62, -0.17, 0), 0.05, 0.04); // (a escora: da coluna, a 0,38 m do chão, até a cruz)
+      mk(mergeGeometries(fg)!, M.ironDark, pg, 0, 0, 0);
+    }
     const s = mk(new THREE.CircleGeometry(PR - 0.02, 24).rotateX(-Math.PI / 2), sand, pg, 0, -0.005, 0);
     s.userData.noCollide = false;
     surfaces.push(s);

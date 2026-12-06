@@ -12,8 +12,9 @@
 // meio e os boatos verdadeiros acendem; recusado: ctx.recusa, e no escuro a sala volta ao começo (L3).
 // Solução (o verificador prova): acender nas brasas o DOIS, o CINCO, o TRÊS e o QUATRO; arrebentar a corda do pequeno sem nome da direita (cai
 // apagado); o UM e o pequeno sem nome da esquerda ficam; o dado de Peso na bacia da ESQUERDA (2 + 1 + 2 = 2 + 1 + 2).
-// A ARTE (cenógrafo, DESIGN.md §132.1): a CASA DA PESAGEM. Uma sala de verga, como as outras do capítulo: as vigas de pedra correm de parede a
-// parede e a mais grossa, a VIGA DA BALANÇA, segura a régua de ferro de onde pendem os seis braseiros. A balança assenta numa laje de pedra
+// A ARTE (cenógrafo, DESIGN.md §132.1 e §169.1): a CASA DA PESAGEM. Uma sala de verga, como as outras do capítulo: as vigas de pedra correm de
+// parede a parede e a mais grossa, a VIGA DA BALANÇA, segura a régua de ferro de onde pendem os sete braseiros (§169.1: a bacia grande forjada,
+// a corda torcida, a chaminha e a ponta solta, a parede da porta com as pilastras e o banco de espera, sem escrita). A balança assenta numa laje de pedra
 // lavrada e seca (o fogo cai ali); atrás dela, a moldura é uma estela com pé e contrafortes. O furo fica à direita, com a chuva e o limo; no
 // canto da entrada à direita, o nicho FECHADO da folha p21, com as duas placas e o dado de pedra (o segredo: o dado de Peso na placa vazia, do
 // lado do de pedra, abre o nicho); no da esquerda, quem passou (a vela, a contagem) e o rolo de corda de reserva da Casa.
@@ -65,8 +66,18 @@ interface Pend {
   light: Emitter;
   coal: THREE.MeshLambertMaterial;
   label: Inscription | null;
+  ropeTex: THREE.Texture; // (a torção: a repetição segue o comprimento)
   cutFlame: THREE.Sprite; // a chaminha na corda, onde o Fogo a pegou
-  stub: THREE.Mesh; // a ponta de corda que cai com ele (caído pela corda)
+  cutGlow: THREE.Sprite; // (o brilho em volta dela)
+  sleeve: THREE.Mesh; // (a corda torrando no ponto do toque)
+  tip: THREE.Group; // a ponta queimada da corda que ficou na régua, com a brasa
+  emberM: THREE.MeshBasicMaterial; // (as duas brasas da corda: a de cima e a da ponta solta; esfriam juntas)
+  stubs: THREE.Mesh[]; // a ponta solta que cai com ele (caído pela corda): o lance até o lábio e o que pende por fora
+  stubEmber: THREE.Mesh;
+  side: number; // (para que lado a ponta solta tomba)
+  stubL: number; // (o comprimento dela: da argola ao ponto do toque)
+  flopT: number; // (o tempo desde que ela tombou; -1 = ainda não)
+  emberT: number; // (o tempo desde que a corda arrebentou: a brasa esfria)
   state: PState;
   burning: boolean; // arde (aceso nas brasas, ou aceso depois, já na areia)
   waitHand: boolean; // (acabou de pegar fogo: a corda só começa a queimar com o dado de volta na mão, o fim da cena do dado queimando)
@@ -102,6 +113,29 @@ function sandTexture() {
   sandT.magFilter = sandT.minFilter = THREE.NearestFilter;
   sandT.colorSpace = THREE.SRGBColorSpace;
   return sandT;
+}
+
+// (§169.1) a TORÇÃO da corda: listras em diagonal, claras e escuras, que se repetem a cada 6 cm. De perto ela é corda torcida (não um cabo
+// liso, nem uma vara); de longe, a mesma palha de antes. Em tons de cinza: a cor (a palha, o clarão da mira, a queimada) vem do material
+let twistT: THREE.CanvasTexture | null = null;
+const TWIST = 0.06; // (m por volta)
+function twistTexture() {
+  if (twistT) return twistT;
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 4;
+  const g = c.getContext('2d')!;
+  for (let y = 0; y < 4; y++)
+    for (let x = 0; x < 4; x++) {
+      const k = (x + y) % 4;
+      g.fillStyle = k === 0 ? '#ffffff' : k === 1 ? '#e6e6e6' : k === 2 ? '#b4b4b4' : '#c8c8c8';
+      g.fillRect(x, y, 1, 1);
+    }
+  twistT = new THREE.CanvasTexture(c);
+  twistT.magFilter = twistT.minFilter = THREE.NearestFilter;
+  twistT.wrapS = twistT.wrapT = THREE.RepeatWrapping;
+  twistT.colorSpace = THREE.SRGBColorSpace;
+  return twistT;
 }
 
 export function buildC2BalancaAcesa(ctx: Ctx): Room {
@@ -142,7 +176,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   wetPatch(kit, HX, 0, HZ, 1.9, 1.5, 12, 0.2);
 
   // ══ A BALANÇA ══
-  const bal = makeRoberval(kit, ctx, B, M, { x: BA.x, z: BA.z, arm: BA.arm, panR: BA.panR, panY: BA.panY, thmax: BA.thmax, cartela: BA.cartela, dadoZ: SALA.dado_z, words: SALA.fiel, seed: 771 });
+  const bal = makeRoberval(kit, ctx, B, M, { x: BA.x, z: BA.z, arm: BA.arm, panR: BA.panR, panY: BA.panY, thmax: BA.thmax, cartela: BA.cartela, dadoZ: SALA.dado_z, words: SALA.fiel, seed: 771, forja: true });
   const conf = bal.words.cartela.panels[1];
 
   // ══ A MOLDURA (atrás da balança): a lei em cima, os quatro boatos em duas colunas ══
@@ -194,6 +228,34 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   }
 
   // (a frase da porta e os três soquetes de «ACENDER TRÊS BRASEIRO» saíram na refação de 06/12: a porta não diz quantos, §169)
+  // ══ A PAREDE DA PORTA (a arte, §169.1): sem escrita nenhuma ══
+  // Onde ficava a frase, só pedra e uso: duas PILASTRAS de pedra lavrada emolduram o arco (com base e capitel, subindo até a viga da parede, que
+  // assenta nelas) e, no vão da direita, o BANCO DE ESPERA, onde quem ia ser pesado sentava (a pedra do assento gasta no meio, o chão gasto na
+  // frente). Nada de placa lisa, nicho ou arco cego: uma placa vazia leria como a frase apagada, e um arco, como outra porta
+  {
+    const PW = 0.42;
+    const PD = 0.14;
+    const PH = RH + 0.05; // (até o fundo da viga da parede da porta)
+    for (const s of [-1, 1]) {
+      const px = s * 1.66;
+      B.stone(PW, PH, PD, M.dressed, px, PH / 2, Z0 + PD / 2);
+      B.stone(PW + 0.12, 0.26, PD + 0.08, M.dressed, px, 0.13, Z0 + (PD + 0.08) / 2); // a base
+      B.stone(PW + 0.1, 0.14, PD + 0.07, M.dressed, px, PH - 0.07, Z0 + (PD + 0.07) / 2); // o capitel
+      kit.solid(new THREE.Box3(V(px - (PW + 0.12) / 2, 0, Z0), V(px + (PW + 0.12) / 2, 0.26, Z0 + PD + 0.08)));
+      kit.solid(new THREE.Box3(V(px - PW / 2 - 0.05, 0.26, Z0), V(px + PW / 2 + 0.05, PH, Z0 + PD + 0.07)), { rect: false });
+    }
+    // o banco: o assento de pedra lavrada em dois pés, encostado na parede, no vão da direita (longe da balança, do furo e da porta)
+    const [b0, b1, bd, bh] = [2.5, 5.3, 0.44, 0.46];
+    const bc = (b0 + b1) / 2;
+    B.stone(b1 - b0, 0.09, bd, M.dressed, bc, bh - 0.045, Z0 + bd / 2);
+    for (const fx of [b0 + 0.3, b1 - 0.3]) B.stone(0.3, bh - 0.09, bd - 0.08, M.dressed, fx, (bh - 0.09) / 2, Z0 + (bd - 0.08) / 2);
+    kit.solid(new THREE.Box3(V(b0, 0, Z0), V(b1, bh, Z0 + bd)));
+    // (o assento gasto: a pedra mais clara no meio, onde se sentou; e o chão gasto na frente, onde os pés ficaram)
+    kit.wear([[bc - 1.0, Z0 + bd / 2], [bc + 0.9, Z0 + bd / 2]], bd - 0.12, bh);
+    kit.wear([[b0 + 0.5, Z0 + 0.85], [b1 - 0.5, Z0 + 0.85]], 0.8);
+    kit.contact(bc, Z0 + bd / 2, b1 - b0 + 0.3, bd + 0.3);
+    tideLine(kit, RX, Z0 + 0.012, 1.9, Z0 + 0.012, 0, 0, 1, 0.45);
+  }
 
 
   // ══ OS BRASEIROS PENDURADOS ══
@@ -215,7 +277,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
       return n;
     };
     const prof = [[0.001, 0.1], [0.64, 0.1], [0.85, 0.19], [0.97, 0.32], [1, 0.42], [1, 0.86], [1.14, 1], [1.07, 1], [0.95, 0.9]].map(([u, v]) => new THREE.Vector2(u * r, v * h));
-    const dark = mergeGeometries([lean(new THREE.LatheGeometry(prof, 14))])!;
+    const dk: THREE.BufferGeometry[] = [lean(new THREE.LatheGeometry(prof, 14))];
     const fr: THREE.BufferGeometry[] = [];
     const t = 0.02 + r * 0.05; // (a espessura do ferro)
     const ringY = h + (tam === 'G' ? 0.22 : 0.18); // a argola, acima da boca (caído, o GRANDE fica com ela a 1,45 m: abaixo da linha até a moldura)
@@ -236,11 +298,13 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
       const P = (rr: number, y: number) => new THREE.Vector3(sx * rr, y, sz * rr);
       strap(P(R0 + t * 1.4, 0), P(R0, 0.34 * h), t * 1.25); // a perna, com o pé abrindo
       strap(P(R0, 0.34 * h), P(R0, 0.86 * h), t); // pelo corpo
-      // a CORRENTINHA, do lábio até a argola (de longe um tracejado; com hastes lisas, as três acesas desenhavam um triângulo, o glifo ACENDER)
-      fr.push(lean(chainGeometry([P(R1, h + 0.01), new THREE.Vector3(sx * 0.03, ringY, sz * 0.03)], 0.05, 0.007 + r * 0.02)));
+      // a CORRENTINHA, do lábio até a argola (de longe um tracejado; com hastes lisas, as três acesas desenhavam um triângulo, o glifo ACENDER).
+      // (§169.1) no ferro ESCURO: no claro, caído e aceso, a chama de baixo ainda pintava as três de laranja e o triângulo voltava
+      dk.push(lean(chainGeometry([P(R1, h + 0.01), new THREE.Vector3(sx * 0.03, ringY, sz * 0.03)], 0.05, 0.007 + r * 0.02)));
       fr.push(lean(new THREE.BoxGeometry(t * 2.4, t * 0.6, t * 2.4).translate(sx * (R0 + t * 1.5), t * 0.3, sz * (R0 + t * 1.5)))); // o pé
     }
     const frame = mergeGeometries(fr)!;
+    const dark = mergeGeometries(dk)!;
     // as brasas: o leito escuro na boca e cinco pedaços por cima (acesas, elas brilham)
     const co: THREE.BufferGeometry[] = [lean(new THREE.CircleGeometry(1.0 * r, 12).rotateX(-Math.PI / 2).translate(0, h * 0.93, 0))];
     for (let k = 0; k < 5; k++) co.push(lean(new THREE.DodecahedronGeometry(r * (0.26 + 0.05 * (k % 2))).translate(Math.cos(k * 1.4) * r * 0.5, h - 0.015, Math.sin(k * 1.4) * r * 0.5)));
@@ -248,7 +312,18 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     bowlGeo.set(tam, out);
     return out;
   };
-  const ropeGeo = new THREE.BoxGeometry(0.035, 1, 0.035);
+  // (§169.1) a corda engrossou de 3,5 para 4,5 cm (no celular, de pé rente à bacia, ~3 px em vez de ~2) e ganhou a torção: é ela o alvo acima
+  // da argola, e tem de ler como CORDA, não como vara nem como coisa que brilha
+  const RW = 0.045;
+  const ropeGeo = new THREE.BoxGeometry(RW, 1, RW);
+  const stubGeo = new THREE.BoxGeometry(RW, 1, RW).translate(0, 0.5, 0); // (a ponta solta: o pé dela é o pivô)
+  const charGeo = new THREE.BoxGeometry(RW + 0.008, 0.05, RW + 0.008);
+  const emberGeo = new THREE.BoxGeometry(RW - 0.01, 0.018, RW - 0.01);
+  const charM = lambert(null, 0x1e1712);
+  const stubTex = twistTexture().clone();
+  stubTex.repeat.set(1, 0.3 / TWIST);
+  stubTex.needsUpdate = true;
+  const stubM = new THREE.MeshLambertMaterial({ color: 0x8a816a, map: stubTex }); // (a ponta que caiu: a mesma palha, um pouco fumada)
   const pend: Pend[] = SALA.braseiros.map((b, i) => {
     const S = SALA.tam[b.tam as 'P' | 'G'];
     const x = BA.x + b.lado * BA.arm + b.dx;
@@ -276,8 +351,10 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     const lab = b.tam === 'G' ? SALA.aroG : SALA.aro;
     const label = b.nome ? kit.inscribe({ words: [b.nome], x, y: SALA.pendura + S.h * 0.5, z: z + S.r + 0.012, nx: 0, nz: 1, size: lab, age: 0.12, seed: 801 + i * 3 }) : null;
     if (label) for (const p of label.panels) g.attach(p.mesh);
-    // a corda: da argola da régua, embaixo da viga da balança, até a boca
-    const ropeMat = new THREE.MeshLambertMaterial({ color: ROPE });
+    // a corda: da argola da régua, embaixo da viga da balança, até a boca (a torção acompanha o comprimento: `setRope` acerta a repetição)
+    const ropeTex = twistTexture().clone();
+    ropeTex.needsUpdate = true;
+    const ropeMat = new THREE.MeshLambertMaterial({ color: ROPE, map: ropeTex });
     const rope = new THREE.Mesh(ropeGeo, ropeMat);
     rope.userData.noCollide = true;
     kit.group.add(rope);
@@ -298,23 +375,55 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     glow.visible = false;
     const light = kit.light(x, SALA.pendura + S.h + 0.3, z + 0.3, 0xff8a2a, 0);
     light.range = 6;
-    // a chaminha na corda, onde o Fogo a pegou (pela corda), e a ponta de corda que desce com ele, presa na argola
+    // A CHAMINHA NA CORDA (§169.1): a língua pequena no ponto do toque, um brilho em volta dela e a corda que torra ali (uma luva escura que
+    // cresce); arrebentada, a ponta de cima fica com a brasa, que esfria em uns três segundos (não pulsa: brasa pulsando é coisa de acender)
     const cutFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
     cutFlame.center.set(0.5, 0.2);
-    cutFlame.scale.set(0.13, 0.2, 1);
+    cutFlame.scale.set(0.14, 0.22, 1);
     cutFlame.visible = false;
     kit.group.add(cutFlame);
+    const cutGlow = kit.flameGlow(x, 0, z, 0.55);
+    cutGlow.visible = false;
+    const sleeve = new THREE.Mesh(charGeo, charM);
+    sleeve.visible = false;
+    sleeve.userData.noCollide = true;
+    kit.group.add(sleeve);
+    const emberM = new THREE.MeshBasicMaterial({ color: 0xff7a2e, fog: false });
+    const tip = new THREE.Group(); // (a ponta queimada da corda que ficou na régua: o carvão e a brasa embaixo)
+    const tc = new THREE.Mesh(charGeo, charM);
+    const te = new THREE.Mesh(emberGeo, emberM);
+    te.position.y = -0.03;
+    for (const m of [tc, te]) {
+      m.userData.noCollide = true;
+      tip.add(m);
+    }
+    tip.visible = false;
+    kit.group.add(tip);
+    // A PONTA SOLTA (caído pela corda): o pedaço entre a argola e o ponto do toque desce com ele, em pé no ar enquanto cai; na areia ele tomba
+    // por cima do lábio (o 1º lance, da argola à borda) e o resto pende por fora da bacia (o 2º). Tombada, fica abaixo da linha até a moldura
     const ring = S.h + (b.tam === 'G' ? 0.22 : 0.18);
-    const stub = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.22, 0.035), new THREE.MeshLambertMaterial({ color: 0x5a4630 }));
-    stub.position.set(0.03, ring + 0.1, 0);
-    stub.rotation.z = 0.35;
-    stub.userData.noCollide = true;
-    stub.visible = false;
-    g.add(stub);
+    const stubs = [0, 1].map(() => {
+      const m = new THREE.Mesh(stubGeo, stubM);
+      m.userData.noCollide = true;
+      m.visible = false;
+      g.add(m);
+      return m;
+    });
+    stubs[0].position.set(0, ring + 0.06, 0);
+    const stubEmber = new THREE.Mesh(emberGeo, emberM);
+    stubEmber.userData.noCollide = true;
+    stubEmber.visible = false;
+    g.add(stubEmber);
     const pb: Box = { min: V(x - S.r, -50, z - S.r), max: V(x + S.r, -50, z + S.r) };
-    return { i, id: b.id, x, z, r: S.r, h: S.h, ring, g, rope, ropeMat, flame, glow, light, coal, label, cutFlame, stub, state: 'hang' as PState, burning: false, waitHand: false, t: 0, cutY: 0, y: 0, vy: 0, box: pb };
+    return {
+      i, id: b.id, x, z, r: S.r, h: S.h, ring, g, rope, ropeMat, ropeTex, flame, glow, light, coal, label, cutFlame, cutGlow, sleeve, tip, emberM, stubs, stubEmber,
+      side: i % 2 ? 1 : -1, stubL: 0, flopT: -1, emberT: 99,
+      state: 'hang' as PState, burning: false, waitHand: false, t: 0, cutY: 0, y: 0, vy: 0, box: pb,
+    };
   });
   const BRI = (p: Pend) => SALA.braseiros[p.i];
+  const EMBER_HOT = new THREE.Color(0xff7a2e);
+  const EMBER_COLD = new THREE.Color(0x2a1a14);
   const pesoDe = (p: Pend) => SALA.tam[BRI(p).tam as 'P' | 'G'].peso;
   // a corda À VISTA de um pendurado: da argola (mais um dedo) até a régua; é ali que o Fogo a arrebenta sem acender o braseiro
   const ropeA = (p: Pend) => V(p.x, SALA.pendura + p.ring + SALA.corda.acima, p.z);
@@ -323,6 +432,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     p.rope.visible = len > 0.01;
     p.rope.scale.y = Math.max(0.01, len);
     p.rope.position.set(p.x, RH - len / 2, p.z);
+    p.ropeTex.repeat.y = Math.max(0.01, len) / TWIST;
   };
   const ropeFull = (p: Pend) => RH - (SALA.pendura + p.h * 0.75);
   const setRopeTop = (p: Pend, bottom: number) => {
@@ -331,13 +441,20 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     p.rope.visible = len > 0.01;
     p.rope.scale.y = Math.max(0.01, len);
     p.rope.position.set(p.x, RH - len / 2, p.z);
+    p.ropeTex.repeat.y = Math.max(0.01, len) / TWIST;
   };
   const hang = (p: Pend) => {
     p.state = 'hang';
     p.burning = false;
     p.waitHand = false;
     p.cutFlame.visible = false;
-    p.stub.visible = false;
+    p.cutGlow.visible = false;
+    p.sleeve.visible = false;
+    p.tip.visible = false;
+    for (const m of p.stubs) m.visible = false;
+    p.stubEmber.visible = false;
+    p.flopT = -1;
+    p.emberT = 99;
     p.t = 0;
     p.y = 0;
     p.vy = 0;
@@ -647,6 +764,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     p.waitHand = true;
     p.t = 0;
     p.cutY = Math.max(ropeA(p).y, Math.min(ropeB(p).y, y));
+    p.stubL = Math.max(0.05, p.cutY - (SALA.pendura + p.ring + 0.06)); // (a ponta solta: da argola até o toque)
     ctx.sfx('ignite', `bacesa-corda${p.i}`);
   };
   const resetAll = () => {
@@ -712,19 +830,33 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
       if (p.state === 'lit' || p.state === 'cut') {
         if (!p.waitHand) p.t += run;
         const k = Math.min(1, p.t / SALA.tempo.corda);
-        p.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : p.waitHand ? ROPE : 0x5a4630);
         if (p.state === 'cut') {
+          // (pela corda) ela torra só no ponto do toque: a chaminha, o brilho e a luva escura que cresce; o resto continua palha
+          p.ropeMat.color.setHex(ROPE);
           p.cutFlame.visible = true;
           p.cutFlame.position.set(p.x, p.cutY, p.z + 0.02);
           p.cutFlame.material.map = kit.frame(t * 10 + p.i * 2);
-        }
+          p.cutGlow.visible = true;
+          p.cutGlow.position.set(p.x, p.cutY + 0.06, p.z + 0.03);
+          p.cutGlow.material.opacity = (p.waitHand ? 0.16 : 0.28) + 0.05 * Math.sin(t * 17 + p.i);
+          p.sleeve.visible = true;
+          p.sleeve.position.set(p.x, p.cutY, p.z);
+          p.sleeve.scale.set(1, 0.4 + 1.6 * k, 1);
+        } else p.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : p.waitHand ? ROPE : 0x5a4630); // (nas brasas: o fogo sobe pela corda)
         if (k >= 1) {
           if (p.state === 'cut') {
             p.cutFlame.visible = false;
-            p.stub.visible = true;
-            setRopeTop(p, p.cutY + 0.02); // (o pedaço de cima fica na bucha; o de baixo desce com ele)
-            p.ropeMat.color.setHex(0x2a2018);
-          } else setRope(p, ropeFull(p) * 0.45); // (o pedaço de cima fica na bucha, queimado)
+            p.cutGlow.visible = false;
+            p.sleeve.visible = false;
+            setRopeTop(p, p.cutY + 0.02); // (o pedaço de cima fica na bucha; o de baixo, a ponta solta, desce com ele)
+            p.tip.position.set(p.x, p.cutY + 0.045, p.z);
+            p.stubs[0].visible = true;
+          } else {
+            setRope(p, ropeFull(p) * 0.45); // (o pedaço de cima fica na bucha, queimado)
+            p.tip.position.set(p.x, RH - ropeFull(p) * 0.45 + 0.02, p.z);
+          }
+          p.tip.visible = true;
+          p.emberT = 0;
           p.state = 'fall';
           p.vy = 0;
         }
@@ -735,9 +867,50 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
         if (p.y <= floor) {
           p.y = floor;
           p.state = 'down';
+          if (p.stubs[0].visible) p.flopT = 0; // (a ponta solta tomba por cima do lábio)
           ctx.sfx('weightDown');
         }
       }
+      // a ponta solta: em pé no ar enquanto cai; na areia, tomba até o lábio e o resto pende por fora (o 2º lance)
+      if (p.stubs[0].visible) {
+        const s0 = p.stubs[0];
+        const by = s0.position.y;
+        const lx = p.side * p.r * 1.12;
+        const ly = p.h + 0.01;
+        const d1 = Math.hypot(lx, ly - by);
+        const up = -p.side * 0.12;
+        let th = up;
+        let L1 = p.stubL;
+        let L2 = 0;
+        if (p.flopT >= 0) {
+          p.flopT += run;
+          const e = Math.min(1, p.flopT / 0.3);
+          th = up + (Math.atan2(-lx, ly - by) - up) * e * e;
+          if (e >= 1) {
+            L1 = Math.min(p.stubL, d1);
+            L2 = Math.min(Math.max(0, p.stubL - d1), p.h * 0.8);
+          }
+        }
+        s0.rotation.z = th;
+        s0.scale.y = Math.max(0.01, L1);
+        const ex = -Math.sin(th) * L1;
+        const ey = by + Math.cos(th) * L1;
+        const s1 = p.stubs[1];
+        s1.visible = L2 > 0.01;
+        if (s1.visible) {
+          s1.position.set(ex, ey, 0);
+          s1.rotation.z = Math.PI;
+          s1.scale.y = L2;
+        }
+        p.stubEmber.position.set(ex, ey - L2, 0);
+      }
+      // as brasas da corda (a ponta de cima, na régua, e a da ponta solta) esfriam juntas, sem pulsar
+      if (p.emberT < 3) {
+        p.emberT += run;
+        p.emberM.color.copy(EMBER_HOT).lerp(EMBER_COLD, Math.min(1, p.emberT / 3));
+      }
+      p.tip.children[1].visible = p.emberT < 3;
+      p.stubEmber.visible = p.emberT < 3 && p.stubs[0].visible;
       if (p.state === 'down') p.y = sandAt(p) - SALA.pendura; // (anda com a bacia)
       p.g.position.y = SALA.pendura + p.y;
       if (p.state === 'down') {
@@ -1030,12 +1203,19 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
         if (e === '-') continue;
         p.state = 'down';
         p.burning = e === 'aceso';
-        if (e === 'aceso') setRope(p, ropeFull(p) * 0.45);
-        else {
-          p.stub.visible = true;
+        if (e === 'aceso') {
+          setRope(p, ropeFull(p) * 0.45);
+          p.ropeMat.color.setHex(0x2a2018);
+          p.tip.position.set(p.x, RH - ropeFull(p) * 0.45 + 0.02, p.z);
+        } else {
+          p.stubL = 0.12;
+          p.stubs[0].visible = true;
+          p.flopT = 1; // (já tombada)
           setRopeTop(p, ropeA(p).y + 0.12);
+          p.ropeMat.color.setHex(ROPE);
+          p.tip.position.set(p.x, ropeA(p).y + 0.145, p.z);
         }
-        p.ropeMat.color.setHex(0x2a2018);
+        p.tip.visible = true; // (as brasas da corda já frias: `emberT` fica em 99)
       }
       bal.load = panLoad();
       bal.dieFrozen = SALA.solucao.lado === 'esq' ? -1 : 1; // (o dado pesou na bacia da solução)
