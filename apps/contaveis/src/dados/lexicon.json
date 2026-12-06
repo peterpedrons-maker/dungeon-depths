@@ -1,0 +1,4015 @@
+[
+ {
+  "id": "n0",
+  "pt": "zero",
+  "en": "zero",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [],
+   "ring": [
+    4
+   ],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "n1",
+  "pt": "um",
+  "en": "one",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    4
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "n2",
+  "pt": "dois",
+  "en": "two",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "n3",
+  "pt": "três",
+  "en": "three",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    4,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "n4",
+  "pt": "quatro",
+  "en": "four",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "n5",
+  "pt": "cinco",
+  "en": "five",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    4,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "todos",
+  "pt": "todos",
+  "en": "all",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "mais",
+  "pt": "mais",
+  "en": "more",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    4,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "menos",
+  "pt": "menos",
+  "en": "less",
+  "fam": "numero",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "conf",
+  "pt": "confirmado",
+  "en": "confirmed",
+  "fam": "marca",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5
+   ],
+   "ring": [],
+   "big": [
+    4
+   ],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "boato",
+  "pt": "boato",
+  "en": "rumor",
+  "fam": "marca",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [
+    1
+   ],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "mem",
+  "pt": "memória (marca)",
+  "en": "was true, no longer",
+  "fam": "marca",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [
+    7
+   ],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "perg",
+  "pt": "pergunta",
+  "en": "question",
+  "fam": "marca",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [
+    0,
+    2
+   ],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "agente",
+  "pt": "-dor (quem faz)",
+  "en": "doer",
+  "fam": "mod",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 1,
+   "p": [
+    1
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "resultado",
+  "pt": "-do (o que foi feito)",
+  "en": "done to",
+  "fam": "mod",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 1,
+   "p": [
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "oposto",
+  "pt": "o contrário",
+  "en": "opposite",
+  "fam": "mod",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 1,
+   "p": [
+    0,
+    3
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     3
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "muitos",
+  "pt": "muitos",
+  "en": "many",
+  "fam": "mod",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 1,
+   "p": [
+    2,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "lugar",
+  "pt": "lugar de",
+  "en": "place of",
+  "fam": "mod",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 1,
+   "p": [
+    5,
+    7,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "acender",
+  "pt": "acender",
+  "en": "ignite",
+  "fam": "verbo",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "igual",
+  "pt": "igual / pesar",
+  "en": "equal / weigh",
+  "fam": "verbo",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     2
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "denovo",
+  "pt": "de novo",
+  "en": "again",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     2
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "trocar",
+  "pt": "em vez de",
+  "en": "instead of",
+  "fam": "verbo",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     8
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "seguir",
+  "pt": "então / seguir",
+  "en": "then / follow",
+  "fam": "verbo",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "atravessar",
+  "pt": "atravessar / não",
+  "en": "cross / not",
+  "fam": "verbo",
+  "cap": 6,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    2,
+    6,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "ver",
+  "pt": "ver",
+  "en": "see",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    4,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     5,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "dizer",
+  "pt": "dizer",
+  "en": "say",
+  "fam": "verbo",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    2,
+    4,
+    5,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "escrever",
+  "pt": "escrever",
+  "en": "write",
+  "fam": "verbo",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    2,
+    3,
+    6
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "ir",
+  "pt": "ir",
+  "en": "go",
+  "fam": "verbo",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "vir",
+  "pt": "vir",
+  "en": "come",
+  "fam": "verbo",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     5,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "pegar",
+  "pt": "pegar",
+  "en": "take",
+  "fam": "verbo",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     7
+    ],
+    [
+     2,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "colocar",
+  "pt": "colocar",
+  "en": "place",
+  "fam": "verbo",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "abrir",
+  "pt": "abrir",
+  "en": "open",
+  "fam": "verbo",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     6
+    ],
+    [
+     2,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "fechar",
+  "pt": "fechar",
+  "en": "close",
+  "fam": "verbo",
+  "cap": 6,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    2,
+    7,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "quebrar",
+  "pt": "quebrar",
+  "en": "break",
+  "fam": "verbo",
+  "cap": 6,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    4,
+    5,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "prender",
+  "pt": "prender",
+  "en": "bind",
+  "fam": "verbo",
+  "cap": 7,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    6,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ],
+    [
+     6,
+     7
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "dar",
+  "pt": "dar",
+  "en": "give",
+  "fam": "verbo",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    3,
+    5,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "contar",
+  "pt": "contar",
+  "en": "count",
+  "fam": "verbo",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    1,
+    5,
+    6,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "julgar",
+  "pt": "julgar",
+  "en": "judge",
+  "fam": "verbo",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ],
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "querer",
+  "pt": "querer",
+  "en": "want",
+  "fam": "verbo",
+  "cap": 7,
+  "lote": 1,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    4,
+    5,
+    6
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     6
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "ler",
+  "pt": "ler",
+  "en": "read",
+  "fam": "verbo",
+  "cap": 1,
+  "lote": 1,
+  "c": [
+   "escrever",
+   "oposto"
+  ],
+  "uso": "puzzle"
+ },
+ {
+  "id": "saber",
+  "pt": "saber",
+  "en": "know",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 1,
+  "c": [
+   "ver",
+   "conf"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "lembrar",
+  "pt": "lembrar",
+  "en": "remember",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 1,
+  "c": [
+   "ver",
+   "mem"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "esquecer",
+  "pt": "esquecer",
+  "en": "forget",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 1,
+  "c": [
+   "lembrar",
+   "oposto"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "mentir",
+  "pt": "mentir",
+  "en": "lie",
+  "fam": "verbo",
+  "cap": 1,
+  "lote": 1,
+  "c": [
+   "dizer",
+   "boato"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "escolher",
+  "pt": "escolher",
+  "en": "choose",
+  "fam": "verbo",
+  "cap": 4,
+  "lote": 1,
+  "c": [
+   "pegar",
+   "trocar"
+  ],
+  "uso": "puzzle"
+ },
+ {
+  "id": "libertar",
+  "pt": "libertar",
+  "en": "free",
+  "fam": "verbo",
+  "cap": 7,
+  "lote": 1,
+  "c": [
+   "prender",
+   "oposto"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "absolver",
+  "pt": "absolver",
+  "en": "absolve",
+  "fam": "verbo",
+  "cap": 7,
+  "lote": 1,
+  "c": [
+   "julgar",
+   "oposto"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "condenar",
+  "pt": "condenar",
+  "en": "condemn",
+  "fam": "verbo",
+  "cap": 7,
+  "lote": 1,
+  "c": [
+   "julgar",
+   "prender"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "brasa",
+  "pt": "braseiro",
+  "en": "brazier",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     7
+    ],
+    [
+     5,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "porta",
+  "pt": "porta",
+  "en": "door",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "chao",
+  "pt": "chão",
+  "en": "floor",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "placa",
+  "pt": "placa",
+  "en": "plate",
+  "fam": "coisa",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    4,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "dado",
+  "pt": "dado",
+  "en": "die",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    4,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "giz",
+  "pt": "giz",
+  "en": "chalk",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    2,
+    6
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "parede",
+  "pt": "parede",
+  "en": "wall",
+  "fam": "coisa",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    1,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "pedra",
+  "pt": "pedra",
+  "en": "stone",
+  "fam": "coisa",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "fogo",
+  "pt": "fogo",
+  "en": "fire",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    1,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "luz",
+  "pt": "luz",
+  "en": "light",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [
+    4
+   ],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "livro",
+  "pt": "livro",
+  "en": "book",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "mesa",
+  "pt": "mesa",
+  "en": "table",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     2,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "espelho",
+  "pt": "espelho",
+  "en": "mirror",
+  "fam": "coisa",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    1,
+    2,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "chave",
+  "pt": "chave",
+  "en": "key",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    4,
+    7,
+    8
+   ],
+   "ring": [
+    1
+   ],
+   "big": [],
+   "l": [
+    [
+     1,
+     4
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     7,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "altar",
+  "pt": "altar",
+  "en": "altar",
+  "fam": "coisa",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "agua",
+  "pt": "água",
+  "en": "water",
+  "fam": "coisa",
+  "cap": 6,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    3,
+    4,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "poco",
+  "pt": "poço",
+  "en": "well",
+  "fam": "coisa",
+  "cap": 6,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [
+    4
+   ],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "caminho",
+  "pt": "caminho",
+  "en": "path",
+  "fam": "coisa",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    1,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "trilho",
+  "pt": "trilho",
+  "en": "rail",
+  "fam": "coisa",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     6
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "ponte",
+  "pt": "ponte",
+  "en": "bridge",
+  "fam": "coisa",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    3,
+    5,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "sala",
+  "pt": "sala",
+  "en": "room",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "sino",
+  "pt": "sino",
+  "en": "bell",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    1,
+    4,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "voce",
+  "pt": "você",
+  "en": "you",
+  "fam": "ser",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "U",
+   "s": 0,
+   "p": [
+    4
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "alguem",
+  "pt": "alguém",
+  "en": "someone",
+  "fam": "ser",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "U",
+   "s": 0,
+   "p": [
+    1
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "contaveis",
+  "pt": "os Contáveis",
+  "en": "the Countables",
+  "fam": "ser",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "U",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "eco",
+  "pt": "eco",
+  "en": "echo",
+  "fam": "ser",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "U",
+   "s": 0,
+   "p": [],
+   "ring": [
+    4
+   ],
+   "big": [],
+   "l": []
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "escrivao",
+  "pt": "o Escrivão",
+  "en": "the Scribe",
+  "fam": "ser",
+  "cap": 1,
+  "lote": 1,
+  "c": [
+   "escrever",
+   "agente"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "juiz",
+  "pt": "juiz",
+  "en": "judge",
+  "fam": "ser",
+  "cap": 7,
+  "lote": 1,
+  "c": [
+   "julgar",
+   "agente"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "condenado",
+  "pt": "condenado",
+  "en": "condemned",
+  "fam": "ser",
+  "cap": 7,
+  "lote": 1,
+  "c": [
+   "condenar",
+   "resultado"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "boatodado",
+  "pt": "o Boato (o dado)",
+  "en": "the Rumor (the die)",
+  "fam": "ser",
+  "cap": 1,
+  "lote": 1,
+  "c": [
+   "dado",
+   "boato"
+  ],
+  "uso": "puzzle"
+ },
+ {
+  "id": "ninguem",
+  "pt": "ninguém",
+  "en": "no one",
+  "fam": "ser",
+  "cap": 3,
+  "lote": 1,
+  "c": [
+   "alguem",
+   "n0"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "verdade",
+  "pt": "verdade",
+  "en": "truth",
+  "fam": "conceito",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5
+   ],
+   "ring": [],
+   "big": [
+    4
+   ],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "mentira",
+  "pt": "mentira",
+  "en": "falsehood",
+  "fam": "conceito",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [
+    1
+   ],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "duvida",
+  "pt": "dúvida",
+  "en": "doubt",
+  "fam": "conceito",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [
+    0,
+    2
+   ],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "memoria",
+  "pt": "memória",
+  "en": "memory",
+  "fam": "conceito",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [
+    7
+   ],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "acaso",
+  "pt": "acaso",
+  "en": "chance",
+  "fam": "conceito",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "ordem",
+  "pt": "ordem",
+  "en": "order",
+  "fam": "conceito",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    1,
+    2
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     2
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "escolha",
+  "pt": "escolha",
+  "en": "choice",
+  "fam": "conceito",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     7
+    ],
+    [
+     2,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "tempo",
+  "pt": "tempo",
+  "en": "time",
+  "fam": "conceito",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "nome",
+  "pt": "nome",
+  "en": "name",
+  "fam": "conceito",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "crime",
+  "pt": "crime",
+  "en": "crime",
+  "fam": "conceito",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    4,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     4
+    ],
+    [
+     4,
+     8
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "sentenca",
+  "pt": "sentença",
+  "en": "sentence",
+  "fam": "conceito",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     2
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "pena",
+  "pt": "pena",
+  "en": "penalty",
+  "fam": "conceito",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "medo",
+  "pt": "medo",
+  "en": "fear",
+  "fam": "conceito",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "liberdade",
+  "pt": "liberdade",
+  "en": "freedom",
+  "fam": "conceito",
+  "cap": 7,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    1,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     8
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "vida",
+  "pt": "vida",
+  "en": "life",
+  "fam": "conceito",
+  "cap": 6,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     7
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "morte",
+  "pt": "morte",
+  "en": "death",
+  "fam": "conceito",
+  "cap": 6,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ],
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "lei",
+  "pt": "lei",
+  "en": "law",
+  "fam": "conceito",
+  "cap": 7,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     6
+    ],
+    [
+     2,
+     8
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "culpa",
+  "pt": "culpa",
+  "en": "guilt",
+  "fam": "conceito",
+  "cap": 7,
+  "lote": 1,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    4,
+    6,
+    7,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     4,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "se",
+  "pt": "se",
+  "en": "if",
+  "fam": "ligacao",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "R",
+   "s": 0,
+   "p": [
+    4
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "e",
+  "pt": "e",
+  "en": "and",
+  "fam": "ligacao",
+  "cap": 2,
+  "lote": 1,
+  "g": {
+   "F": "R",
+   "s": 0,
+   "p": [
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "com",
+  "pt": "com",
+  "en": "with",
+  "fam": "ligacao",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "R",
+   "s": 0,
+   "p": [
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "ou",
+  "pt": "ou",
+  "en": "or",
+  "fam": "ligacao",
+  "cap": 4,
+  "lote": 1,
+  "g": {
+   "F": "R",
+   "s": 0,
+   "p": [
+    1,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "porque",
+  "pt": "porque",
+  "en": "because",
+  "fam": "ligacao",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "R",
+   "s": 0,
+   "p": [
+    3,
+    4,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "para",
+  "pt": "para",
+  "en": "toward",
+  "fam": "ligacao",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "R",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "sem",
+  "pt": "sem",
+  "en": "without",
+  "fam": "ligacao",
+  "cap": 6,
+  "lote": 1,
+  "c": [
+   "atravessar",
+   "com"
+  ],
+  "uso": "puzzle"
+ },
+ {
+  "id": "agora",
+  "pt": "agora",
+  "en": "now",
+  "fam": "posicao",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [
+    4
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "antes",
+  "pt": "antes",
+  "en": "before",
+  "fam": "posicao",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [
+    3
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "depois",
+  "pt": "depois",
+  "en": "after",
+  "fam": "posicao",
+  "cap": 1,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "sempre",
+  "pt": "sempre",
+  "en": "always",
+  "fam": "posicao",
+  "cap": 3,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "acima",
+  "pt": "acima",
+  "en": "above",
+  "fam": "posicao",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [
+    1
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "abaixo",
+  "pt": "abaixo",
+  "en": "below",
+  "fam": "posicao",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "dentro",
+  "pt": "dentro",
+  "en": "inside",
+  "fam": "posicao",
+  "cap": 6,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [],
+   "ring": [
+    4
+   ],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "perto",
+  "pt": "perto",
+  "en": "near",
+  "fam": "posicao",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [
+    3,
+    4
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "longe",
+  "pt": "longe",
+  "en": "far",
+  "fam": "posicao",
+  "cap": 5,
+  "lote": 1,
+  "g": {
+   "F": "L",
+   "s": 0,
+   "p": [
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "nunca",
+  "pt": "nunca",
+  "en": "never",
+  "fam": "posicao",
+  "cap": 3,
+  "lote": 1,
+  "c": [
+   "atravessar",
+   "sempre"
+  ],
+  "uso": "puzzle"
+ },
+ {
+  "id": "fora",
+  "pt": "fora",
+  "en": "outside",
+  "fam": "posicao",
+  "cap": 6,
+  "lote": 1,
+  "c": [
+   "atravessar",
+   "dentro"
+  ],
+  "uso": "puzzle"
+ },
+ {
+  "id": "eu",
+  "pt": "eu",
+  "en": "I",
+  "fam": "ser",
+  "cap": 2,
+  "lote": 2,
+  "g": {
+   "F": "U",
+   "s": 0,
+   "p": [
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "ele",
+  "pt": "ele / ela",
+  "en": "he / she",
+  "fam": "ser",
+  "cap": 3,
+  "lote": 2,
+  "g": {
+   "F": "U",
+   "s": 0,
+   "p": [
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "nos",
+  "pt": "nós",
+  "en": "we",
+  "fam": "ser",
+  "cap": 3,
+  "lote": 2,
+  "g": {
+   "F": "U",
+   "s": 0,
+   "p": [
+    4,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     4,
+     7
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "amigo",
+  "pt": "amigo",
+  "en": "friend",
+  "fam": "ser",
+  "cap": 4,
+  "lote": 2,
+  "g": {
+   "F": "U",
+   "s": 0,
+   "p": [
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "coisa",
+  "pt": "coisa",
+  "en": "thing",
+  "fam": "coisa",
+  "cap": 2,
+  "lote": 2,
+  "g": {
+   "F": "full",
+   "s": 0,
+   "p": [
+    4
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "mundo",
+  "pt": "mundo",
+  "en": "world",
+  "fam": "coisa",
+  "cap": 5,
+  "lote": 2,
+  "c": [
+   "todos",
+   "coisa"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "casa",
+  "pt": "casa",
+  "en": "house",
+  "fam": "coisa",
+  "cap": 1,
+  "lote": 2,
+  "c": [
+   "sala",
+   "muitos"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "palavra",
+  "pt": "palavra",
+  "en": "word",
+  "fam": "coisa",
+  "cap": 3,
+  "lote": 2,
+  "c": [
+   "dizer",
+   "resultado"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "quem",
+  "pt": "quem",
+  "en": "who",
+  "fam": "ser",
+  "cap": 3,
+  "lote": 2,
+  "c": [
+   "alguem",
+   "perg"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "oque",
+  "pt": "o quê",
+  "en": "what",
+  "fam": "coisa",
+  "cap": 3,
+  "lote": 2,
+  "c": [
+   "coisa",
+   "perg"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "onde",
+  "pt": "onde",
+  "en": "where",
+  "fam": "posicao",
+  "cap": 3,
+  "lote": 2,
+  "c": [
+   "lugar",
+   "perg"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "porquep",
+  "pt": "por quê",
+  "en": "why",
+  "fam": "ligacao",
+  "cap": 3,
+  "lote": 2,
+  "c": [
+   "porque",
+   "perg"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "quando",
+  "pt": "quando",
+  "en": "when",
+  "fam": "posicao",
+  "cap": 3,
+  "lote": 2,
+  "c": [
+   "tempo",
+   "perg"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "primeiro",
+  "pt": "primeiro",
+  "en": "first",
+  "fam": "qualidade",
+  "cap": 2,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    1
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "ultimo",
+  "pt": "último",
+  "en": "last",
+  "fam": "qualidade",
+  "cap": 7,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "grande",
+  "pt": "grande",
+  "en": "big",
+  "fam": "qualidade",
+  "cap": 1,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "pequeno",
+  "pt": "pequeno",
+  "en": "small",
+  "fam": "qualidade",
+  "cap": 1,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    4
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "novo",
+  "pt": "novo",
+  "en": "new",
+  "fam": "qualidade",
+  "cap": 3,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    1,
+    4
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     4
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "velho",
+  "pt": "velho",
+  "en": "old",
+  "fam": "qualidade",
+  "cap": 3,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    4,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     4,
+     7
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "bom",
+  "pt": "bom",
+  "en": "good",
+  "fam": "qualidade",
+  "cap": 4,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    2,
+    3,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     2,
+     7
+    ],
+    [
+     3,
+     7
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "mau",
+  "pt": "mau",
+  "en": "bad",
+  "fam": "qualidade",
+  "cap": 4,
+  "lote": 2,
+  "c": [
+   "bom",
+   "oposto"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "outro",
+  "pt": "outro",
+  "en": "other",
+  "fam": "qualidade",
+  "cap": 4,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    3,
+    5
+   ],
+   "ring": [],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "vazio",
+  "pt": "vazio",
+  "en": "empty",
+  "fam": "qualidade",
+  "cap": 2,
+  "lote": 2,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [],
+   "ring": [
+    4
+   ],
+   "big": [],
+   "l": []
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "fazer",
+  "pt": "fazer",
+  "en": "do / make",
+  "fam": "verbo",
+  "cap": 2,
+  "lote": 2,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    2,
+    4,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "ter",
+  "pt": "ter",
+  "en": "have",
+  "fam": "verbo",
+  "cap": 4,
+  "lote": 2,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    0,
+    4,
+    6
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     0,
+     4
+    ],
+    [
+     4,
+     6
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "poder",
+  "pt": "poder",
+  "en": "can",
+  "fam": "verbo",
+  "cap": 4,
+  "lote": 2,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    2,
+    4,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     8
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "cair",
+  "pt": "cair",
+  "en": "fall",
+  "fam": "verbo",
+  "cap": 5,
+  "lote": 2,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    2,
+    5,
+    7,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     2,
+     5
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     7,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "voltar",
+  "pt": "voltar",
+  "en": "return",
+  "fam": "verbo",
+  "cap": 5,
+  "lote": 2,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     3
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     3,
+     7
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "ficar",
+  "pt": "ficar",
+  "en": "stay",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 2,
+  "g": {
+   "F": "",
+   "s": 0,
+   "p": [
+    3,
+    5
+   ],
+   "ring": [
+    4
+   ],
+   "big": [],
+   "l": [
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "dever",
+  "pt": "dever",
+  "en": "must",
+  "fam": "verbo",
+  "cap": 7,
+  "lote": 2,
+  "c": [
+   "seguir",
+   "lei"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "ajudar",
+  "pt": "ajudar",
+  "en": "help",
+  "fam": "verbo",
+  "cap": 4,
+  "lote": 2,
+  "c": [
+   "dar",
+   "com"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "esperar",
+  "pt": "esperar",
+  "en": "wait",
+  "fam": "verbo",
+  "cap": 2,
+  "lote": 2,
+  "c": [
+   "ficar",
+   "depois"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "viver",
+  "pt": "viver",
+  "en": "live",
+  "fam": "verbo",
+  "cap": 6,
+  "lote": 2,
+  "c": [
+   "igual",
+   "vida"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "morrer",
+  "pt": "morrer",
+  "en": "die",
+  "fam": "verbo",
+  "cap": 6,
+  "lote": 2,
+  "c": [
+   "igual",
+   "morte"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "pensar",
+  "pt": "pensar",
+  "en": "think",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 2,
+  "c": [
+   "dizer",
+   "dentro"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "sentir",
+  "pt": "sentir",
+  "en": "feel",
+  "fam": "verbo",
+  "cap": 4,
+  "lote": 2,
+  "c": [
+   "pegar",
+   "dentro"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "lancar",
+  "pt": "lançar",
+  "en": "throw / cast",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 2,
+  "c": [
+   "ir",
+   "dado"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "pousar",
+  "pt": "pousar",
+  "en": "land",
+  "fam": "verbo",
+  "cap": 2,
+  "lote": 2,
+  "c": [
+   "vir",
+   "chao"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "esperanca",
+  "pt": "esperança",
+  "en": "hope",
+  "fam": "conceito",
+  "cap": 6,
+  "lote": 2,
+  "c": [
+   "querer",
+   "depois"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "tristeza",
+  "pt": "tristeza",
+  "en": "sadness",
+  "fam": "conceito",
+  "cap": 6,
+  "lote": 2,
+  "c": [
+   "vida",
+   "menos"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "alegria",
+  "pt": "alegria",
+  "en": "joy",
+  "fam": "conceito",
+  "cap": 6,
+  "lote": 2,
+  "c": [
+   "vida",
+   "mais"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "saudade",
+  "pt": "saudade",
+  "en": "longing",
+  "fam": "conceito",
+  "cap": 6,
+  "lote": 2,
+  "c": [
+   "memoria",
+   "querer"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "raiva",
+  "pt": "raiva",
+  "en": "anger",
+  "fam": "conceito",
+  "cap": 6,
+  "lote": 2,
+  "c": [
+   "fogo",
+   "medo"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "quente",
+  "pt": "quente",
+  "en": "hot",
+  "fam": "qualidade",
+  "cap": 2,
+  "lote": 3,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    1,
+    6,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "frio",
+  "pt": "frio",
+  "en": "cold",
+  "fam": "qualidade",
+  "cap": 2,
+  "lote": 3,
+  "c": [
+   "quente",
+   "oposto"
+  ],
+  "uso": "puzzle"
+ },
+ {
+  "id": "forte",
+  "pt": "forte",
+  "en": "strong",
+  "fam": "qualidade",
+  "cap": 4,
+  "lote": 3,
+  "g": {
+   "F": "V",
+   "s": 0,
+   "p": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     1,
+     7
+    ],
+    [
+     3,
+     5
+    ]
+   ]
+  },
+  "uso": "historia"
+ },
+ {
+  "id": "fraco",
+  "pt": "fraco",
+  "en": "weak",
+  "fam": "qualidade",
+  "cap": 4,
+  "lote": 3,
+  "c": [
+   "forte",
+   "oposto"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "escuro",
+  "pt": "escuro",
+  "en": "dark",
+  "fam": "qualidade",
+  "cap": 1,
+  "lote": 3,
+  "c": [
+   "luz",
+   "oposto"
+  ],
+  "uso": "puzzle"
+ },
+ {
+  "id": "som",
+  "pt": "som",
+  "en": "sound",
+  "fam": "conceito",
+  "cap": 3,
+  "lote": 3,
+  "g": {
+   "F": "N",
+   "s": 0,
+   "p": [
+    2,
+    4,
+    5,
+    8
+   ],
+   "ring": [],
+   "big": [],
+   "l": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     4,
+     8
+    ]
+   ]
+  },
+  "uso": "puzzle"
+ },
+ {
+  "id": "silencio",
+  "pt": "silêncio",
+  "en": "silence",
+  "fam": "conceito",
+  "cap": 3,
+  "lote": 3,
+  "c": [
+   "som",
+   "oposto"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "dia",
+  "pt": "dia",
+  "en": "day",
+  "fam": "conceito",
+  "cap": 3,
+  "lote": 3,
+  "c": [
+   "luz",
+   "tempo"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "noite",
+  "pt": "noite",
+  "en": "night",
+  "fam": "conceito",
+  "cap": 3,
+  "lote": 3,
+  "c": [
+   "escuro",
+   "tempo"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "segredo",
+  "pt": "segredo",
+  "en": "secret",
+  "fam": "conceito",
+  "cap": 4,
+  "lote": 3,
+  "c": [
+   "palavra",
+   "dentro"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "mestre",
+  "pt": "mestre",
+  "en": "master",
+  "fam": "ser",
+  "cap": 4,
+  "lote": 3,
+  "c": [
+   "saber",
+   "agente"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "pai",
+  "pt": "pai",
+  "en": "father",
+  "fam": "ser",
+  "cap": 4,
+  "lote": 3,
+  "c": [
+   "alguem",
+   "velho"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "filho",
+  "pt": "filho",
+  "en": "child",
+  "fam": "ser",
+  "cap": 4,
+  "lote": 3,
+  "c": [
+   "alguem",
+   "novo"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "achar",
+  "pt": "achar",
+  "en": "find",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 3,
+  "c": [
+   "ver",
+   "pegar"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "perder",
+  "pt": "perder",
+  "en": "lose",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 3,
+  "c": [
+   "achar",
+   "oposto"
+  ],
+  "uso": "historia"
+ },
+ {
+  "id": "ouvir",
+  "pt": "ouvir",
+  "en": "hear",
+  "fam": "verbo",
+  "cap": 3,
+  "lote": 3,
+  "c": [
+   "pegar",
+   "som"
+  ],
+  "uso": "historia"
+ }
+]
