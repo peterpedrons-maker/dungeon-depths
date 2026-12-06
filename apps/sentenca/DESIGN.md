@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10)** | §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo) |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7)** | §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -7602,3 +7602,80 @@ Sem mexer no puzzle nem pôr texto novo na sala (nenhum pensamento, nenhuma fala
   (o jogo offline), que esperava o `load`, passa a rodar na hora quando ele já passou (`boot.tsx`; conferido no build: registrado e ativo dentro da
   moldura). (2) Pela mesma razão, o modo 'play' chega antes do fim do carregamento: o `verify_relatorios` passa a esperar o jogo pronto
   (`__mdd.boot().ready`) antes de medir os quadros (para o jogador nada muda).
+
+## 169. A sala 7 do capítulo 2 refeita: a queda acesa e a queda apagada (`?cap2=1`; enigmista, 06/12)
+
+**O pedido.** Continuar a fila da régua (`docs/DIFICULDADE.md` §11.2, item 5): refazer a s7, «A Balança Acesa» (na tela, a mesma), a 1ª sala de Fogo +
+Peso depois das de ensino do Peso, ainda antes do giz. Ponto de partida: «a regra dos braseiros pendurados, sem contagem e com dois pratos por lado»,
+mas sem a 2ª viga que assenta junto (é a ideia central da s18, §160), sem repetir a s10 (§167: as tábuas de boato que pesam e queimam), a s15 (§166: a
+altura pela roda) nem a s17 (§165: duas pesagens, o V, o braço, o fundo do cesto). Justo e muito difícil (1 em 1000 no máximo, testar à força ≥ 5 vezes
+o pensar), nenhuma dica de mecânica, o erro reseta a sala (L3), só palavras ensinadas; a planta, as ligações, o furo, a p21, o nome e a legenda ficam.
+Sem vídeo: a solução vai por texto. A régua inteira: `DIFICULDADE.md` §18. A solução: `PUZZLES.md`, Sala 32.
+
+**A ideia: o Fogo derruba de dois jeitos, e as duas condições olham conjuntos diferentes.** Sete braseirinhos pendurados sobre as bacias (quatro na
+esquerda, três na direita; PEQUENO 1, GRANDE 2; o número no corpo é o nome; dois não têm nome). O Fogo **nas brasas** acende o braseiro: a corda
+queima na boca e ele cai **aceso**. O Fogo **na corda à vista**, acima da argola (o gesto das pedras da Lousa de Pedra, s5), arrebenta a corda ali e ele
+cai **apagado**. A balança pesa **o que caiu**; a lei («TRÊS BOATO IGUAL VERDADE CONFIRMADO») conta boatos sobre **o que arde**: três «a E CINCO» e
+duas frases de quantidade, «ACENDER CINCO BRASEIRO» e «ACENDER TRÊS PEQUENO BRASEIRO» (o número antes da coisa é quantidade; sozinho, é nome; o
+par mínimo que o `LINGUA.md` põe na s7 continua aqui, agora na mesma parede). A porta não diz quantos (saíram «ACENDER TRÊS BRASEIRO» e os três
+soquetes); na cartela, «IGUAL CONFIRMADO». **O que cai:** «o fogo só acende» (pode só derrubar), «o que cai, arde» (a resposta precisa de um peso que
+não arda), «ACENDER n conta as ignições» (aqui é quantos ardem no julgamento) e «a porta diz quantos».
+
+**A 2ª condição (o que substitui a viga dupla da proposta).** Na s18 são duas igualdades de PESO ao mesmo tempo; na s10, a lei conta as tábuas de pé,
+o mesmo conjunto que a balança pesa. Aqui a lei e a balança olham **dois conjuntos que só o jeito de derrubar separa** (o que arde e o que caiu): com
+uma soma só, o espaço grande não tem resposta única (§12.6 da régua); com a lei sobre o fogo e a balança sobre o peso, tem, no meio do espaço. Os
+«dois pratos por lado» da proposta serviam à viga dupla e saíram.
+
+**A régua (`tools/verify_c2_balanca_acesa.mjs`, reescrito; LÊ o bloco SALA da sala):** uma resposta só entre **4374** tentativas (3 jeitos por braseiro
+× o lado do dado; **1 em 4374**): acender nas brasas o DOIS, o CINCO, o TRÊS e o QUATRO; arrebentar a corda do pequeno sem nome da direita; o UM e o
+pequeno sem nome da esquerda ficam; o dado na esquerda (2 + 1 + 2 = 2 + 1 + 2). **As ideias travam sem elas:** quem só derruba acendendo, ou só
+arrebenta cordas (o hábito da s5), cai em contradição (nada a chutar). As leituras erradas: «arde» como «caiu», nenhuma; o número antes da coisa como
+nome, 42; «boato é mentira», 391; o E como OU, «só um» ou «mesmo estado», 147, 86 e 114; o número como peso e o GRANDE contando um dão uma resposta
+única, e errada (recusada). O testador ideal (sabe a física, não lê) testa as 546 que assentam: ~1,8 h a ~24 s a montagem; ao acaso ~14,5 h; pensar
+~15 min (7 vezes). **O elo mais fraco:** quem pula uma das duas frases de quantidade e faz todo o resto fica com 10 ou 11 tentativas (~2 min); o
+§91 aceita (é chute de quem já fez quase toda a dedução), e fica registrado. I 3, O 2, M 2, Inf 1, F 3: nota 11, faixa 3.
+**Como se chegou aos números:** buscas (scripts do enigmista, fora do repositório). A água nas bacias (o aceso que cai na água apaga) e os braseiros
+em gaiola que só o prato subindo acende foram medidos e largados: a água deixava a balança pinar o resto quase nunca; a gaiola (que repetia o poste
+que sobe da C7) dava espaços de 9 estados. Com a corda, seis braseiros davam resposta única mas só ~180 tentativas que assentam (o testador ficava a 4
+vezes o pensar); com sete, a busca exaustiva das frases (4 e 5 de um catálogo de 27, a lei de 1 a 3) achou uma família só que passa em tudo (toda frase
+necessária, as duas ideias travando, a quantidade lida como nome sem decidir): a estrela «a E CINCO» com as duas de quantidade e a lei TRÊS.
+
+**A sala no jogo** (`src/scene/rooms/c2balancaacesa.ts`; a planta, as portas, o furo, a verga, a estela, as tochas, o nicho e o segredo da p21, o
+desgaste e a arte do §132.1 não mudaram):
+- **A balança** cresceu (braço 1,6 m, bacias de 1,1 m de raio) para caber quatro braseiros numa bacia; a laje e a régua acompanham. Os braseiros
+  pendem a 2,4 m (eram 2,25): a lei, no alto da estela, passa por baixo deles; a linha mais baixa dos boatos, por cima das chamas na areia.
+- **A corda à vista é alvo.** A mira de Fogo escolhe o que está mais perto da linha do olhar: as brasas (elas avermelham de leve) ou a corda acima
+  da argola (ela clareia), e o arremesso vai até o ponto mirado; com a mira, só o mirado conta (ajuda de execução, L2). Pela corda, uma chaminha
+  queima no ponto do toque (o tempo da corda, 0,8 s, depois da cena do dado), a corda arrebenta ali, o pedaço de cima fica na régua e ele cai
+  apagado com a ponta solta. Caído apagado, o Fogo o acende na areia (não abre estado novo: é o mesmo que cair aceso).
+- **A moldura** tem três linhas (os cinco boatos em duas colunas) e a lei acima; os nomes no corpo, 16 cm (8,2 px no celular no mais longe). Os dois
+  sem nome têm o ferro liso.
+- **O julgamento:** o dado de Peso parado numa bacia, com nada caindo; aceito, o ferrolho corre, a balança assenta e os boatos verdadeiros acendem;
+  recusado, nada pende, nada acende, nada conta: `ctx.recusa`.
+- **O contrato do motor:** `recomecar()` (os sete pendurados de novo, apagados, nas cordas refeitas; a balança travada; o dado volta; o segredo
+  fica), `estado()`, `ctx.recusa`. **Saiu:** a frase da porta, os soquetes, a contagem das ignições e o frio.
+- **Os verificadores:** `verify_c2_balanca_acesa` reescrito (a lógica, o caminho da dedução passo a passo, a sorte, a geometria com o alcance do
+  Fogo nas brasas e na corda de pé rente a cada bacia, a leitura da moldura com os sete caídos, o furo, a p21); `verify_c2_vocabulario` com a s7 nova
+  (exige PEQUENO, DOIS a CINCO, E; GRANDE, MAIS e MENOS não mais).
+
+**A s10 nova não reaproveitou o puzzle da s7** (conferido): dela ficou a balança de pratos por cima (`makeRoberval`, maior); a s10 tira peso
+queimando frases de madeira, a s7 põe peso derrubando braseiros e separa o que arde do que pesa. As duas têm a lei sobre o fogo e a cartela IGUAL
+(ferramentas do capítulo), não a mesma ideia; a s10 continua a torção natural (a frase vira a coisa que queima).
+
+**Testado no navegador, com ações do jogo** (o Fogo arremessado com a mira, nas brasas e na corda; o dado de Peso posicionado), no PC (1280 × 720) e
+no celular emulado (844 × 390, toque nos botões ARREMESSAR e POSICIONAR), sem erro de página: o erro (os quatro e o pequeno sem nome da direita
+acesos nas brasas, o dado na esquerda: assenta, mas ardem cinco e «ACENDER CINCO BRASEIRO» vira verdade) traz o escuro e a recusa, e a sala volta
+inteira (o `__mdd.recusas()` confere o estado de antes e o de depois iguais); a solução (quatro nas brasas, a corda do pequeno da direita, o dado na
+esquerda) é aceita e a porta abre. `npm run verificar -- --tudo`: tudo certo (inclusive a colisão de todas as salas, a recusa e os relatórios).
+
+**Para os outros.**
+- **[cenógrafo]** a arte da balança maior (as bacias de 1,1 m, a laje, a régua de sete); a corda acima da argola legível como alvo (de pé rente à
+  bacia sobram de 16 a 39 cm dela ao alcance: o verificador lista); os dois sem nome lidos como «sem nome», não como gastos; a moldura com três
+  linhas (a de baixo passa 3 cm acima das chamas na areia; conferir de olho com os sete caídos); a parede da porta sem a frase e os soquetes (fica
+  pedra, ou um acabamento sem escrita); a ponta de corda que cai com o braseiro e a chaminha na corda (hoje funcionais).
+- **[narrador]** as frases novas («DOIS E CINCO», «TRÊS E CINCO», «QUATRO E CINCO», «ACENDER CINCO BRASEIRO», «ACENDER TRÊS PEQUENO BRASEIRO», todas
+  BOATO; a lei «TRÊS BOATO IGUAL VERDADE CONFIRMADO»): só palavras ensinadas, sem história (a minha leitura: força 0, nada do Escrivão nem dela); a
+  legenda «Tudo aqui pende.» continua abstrata (não diz corda, fogo nem queda); o título dos autos ACENDER (`story/autos.ts`) continua cabendo, a meu
+  ver. **O E:** o único achado forte antes da s7 é o relevo da s4 (o `verify_c2_vocabulario` passa porque conta o acender dos «a E b» verdadeiros no
+  julgamento aceito); um 2º achado antes da s7 (um relevo pequeno, como o da s4) deixaria o ensino mais firme. Nenhum texto novo.
+- **[sonoplasta]** a corda que arrebenta usa o som de acender; um estalo de corda seria mais claro.

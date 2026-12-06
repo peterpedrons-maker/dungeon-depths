@@ -785,61 +785,61 @@ descem num sentido só (os chevrons mostram). Cinco trechos são **gangorras**: 
   (fogo no centro com as três viradas: acende 0, 2, 4, falta o rabo, a cópia pisca, o escuro repõe as calhas e o dado volta à mão), «só as do
   desenho» (acende o 5), a que pende voltando quando o dado sai. `verify_colisao --sala 31` sem buracos, também resolvida.
 
-### Sala 32 (cap. 2, s7) — A Balança Acesa — NÍVEL 5 (Peso + Fogo; `tools/verify_c2_balanca_acesa.mjs`; `rooms/c2balancaacesa.ts`, `pesoRoberval.ts`)
-> **L2/L3 (§159):** só sim ou não: errada, a balança não destrava (não pende), a Casa não conta os boatos e o UM da lei não pulsa; a recusa repõe tudo.
-**O que se acende, pesa.** O canto sudeste do salão de pesos, no subsolo fundo (o furo da face 4 fica no meio da sala, à direita, longe da
-balança). No meio, à esquerda, uma **balança de pratos por cima**: dois travessões de ferro embaixo e, nas pontas, duas **bacias de ferro com
-areia** que sobem e descem sem inclinar; por cima delas não há nada. Ela está **travada** pelo ferrolho (a barra clara na frente do eixo).
-- **Os braseiros pendurados.** Sobre a bacia da **esquerda**, três braseirinhos de ferro: **UM, DOIS e TRÊS**. Sobre a da **direita**, **QUATRO**, o
-  **GRANDE** (o dobro dos outros, sem número: o glifo GRANDE no corpo) e **CINCO**. O número no corpo é o **nome**; o tamanho é o peso (PEQUENO 1,
-  GRANDE 2). Cada um pende de uma corda que desce do teto até a boca dele.
-- **Aceso, cai.** O dado de Fogo acende um braseiro; quando a cena do dado queimando termina e o dado volta à mão, o fogo come a corda e o
-  braseiro **cai na areia da bacia de baixo, ainda aceso** (a chama abaixa na areia).
-- **A porta (à direita do arco): «ACENDER TRÊS BRASEIRO»**, com três soquetes que acendem a cada ignição; a 3ª **esfria** os outros braseiros.
-  **Na cartela da balança: «IGUAL CONFIRMADO».**
-- **Na moldura atrás da balança:** a lei «**UM BOATO IGUAL VERDADE** CONFIRMADO» e quatro boatos: «**ACENDER BRASEIRO UM** BOATO» · «**UM E GRANDE**
-  BOATO» · «**TRÊS E QUATRO** BOATO» · «**TRÊS E GRANDE** BOATO». («a E b» = os dois acesos, o relevo da Casa das Máquinas.)
-- **O julgamento:** com os três caídos, o **dado de Peso** (2) parado numa bacia manda a Casa pesar: o ferrolho corre e a balança vai para o lado
-  mais pesado (o dado conta onde pousou).
-  - **Não ficou no meio:** MAIS acende no avental da bacia que desceu, MENOS na que subiu; «A Casa não aceitou» e o escuro.
-  - **Ficou no meio:** IGUAL acende e **a Casa conta**: os boatos verdadeiros para os três que caíram acendem um por um. Um só: CONFIRMADO acende,
-    a lei acende e a porta abre. Nenhum ou dois: o **UM da lei pulsa**, «A Casa não aceitou» e o escuro.
-  - No escuro (2,5 s) a Casa repõe: os braseiros voltam ao alto, apagados, nas cordas refeitas; a balança trava no meio; o dado volta à mão.
+### Sala 32 (cap. 2, s7) — A Balança Acesa — FAIXA 3 (Fogo + Peso; `tools/verify_c2_balanca_acesa.mjs`; `rooms/c2balancaacesa.ts`, `pesoRoberval.ts`; DESIGN.md §169)
+> **Refeita pela régua (06/12, `docs/DIFICULDADE.md` §18): «a queda acesa e a queda apagada».** A versão de antes (seis braseiros, «ACENDER TRÊS
+> BRASEIRO» na porta, 40 tentativas) saiu. A planta, as portas, o furo, a estela, a legenda e o segredo da p21 ficam.
+
+O canto sudeste do salão de pesos, no subsolo fundo. No meio, à esquerda, a **balança de pratos por cima** (duas bacias de ferro com areia que sobem
+e descem sem inclinar), **travada** pelo ferrolho. Atrás dela, a estela (a moldura).
+- **Sete braseirinhos pendurados.** Sobre a bacia da **esquerda**, da esquerda para a direita: **UM** (pequeno), **DOIS** (grande), **CINCO**
+  (pequeno) e um **pequeno sem nome**. Sobre a da **direita**: **QUATRO** (grande), um **pequeno sem nome** e **TRÊS** (grande). O número no corpo
+  é o **nome**; o tamanho é o peso (PEQUENO 1, GRANDE 2; o dado de Peso 2). Cada um pende de uma corda que desce da régua, passa pela argola e entra
+  pela boca.
+- **O Fogo derruba de dois jeitos.** **Nas brasas:** o braseiro acende, a corda queima na boca (quando a cena do dado termina) e ele cai **aceso**
+  na areia. **Na corda à vista, acima da argola** (como as pedras da Lousa de Pedra): ela arrebenta ali e ele cai **apagado**. A mira de Fogo mostra
+  o que vai pegar (as brasas avermelham, a corda clareia). Caído apagado, o Fogo ainda o acende na areia.
+- **Na cartela da balança: «IGUAL CONFIRMADO».** A porta não diz quantos.
+- **Na moldura:** a lei «**TRÊS BOATO IGUAL VERDADE** CONFIRMADO» e cinco boatos: «**DOIS E CINCO**» · «**ACENDER CINCO BRASEIRO**» · «**TRÊS E
+  CINCO**» · «**ACENDER TRÊS PEQUENO BRASEIRO**» · «**QUATRO E CINCO**» (todos BOATO). «a E b» = os dois **ardem**; «ACENDER CINCO BRASEIRO» = **cinco**
+  braseiros ardem (o número antes da coisa é quantidade; depois dela, ou sozinho, é nome).
+- **O julgamento:** o **dado de Peso** parado numa bacia, com nada caindo. A Casa aceita só se **a balança fica no meio** (o que caiu, aceso ou
+  apagado, e o dado) e **exatamente três boatos são verdade sobre o que arde**. Errado: nada pende, nada acende, nada conta; o escuro, «A Casa recusou ·
+  Tudo voltou ao lugar.», e os sete voltam ao alto, apagados, nas cordas refeitas; o dado volta para a mão.
 
 **Solução, em passos:**
-1. Face de Fogo. **Acender o TRÊS** (o da direita na bacia da esquerda), **o CINCO** (o da direita na bacia da direita) **e o GRANDE**. Cada um
-   cai aceso na bacia de baixo.
-2. Face de Peso. **Pôr o dado na bacia da ESQUERDA** (posicionar, de pé na frente dela).
-3. A balança fica no meio (TRÊS + dado = 1 + 2; GRANDE + CINCO = 2 + 1), a Casa acende só «TRÊS E GRANDE», CONFIRMADO acende e a porta abre.
+1. **A estrela.** Os três «… E CINCO» dependem do CINCO: se ele não arde, os três mentem, e as duas frases de quantidade não dão três verdades. **O
+   CINCO arde.**
+2. **As de quantidade nunca ajudam.** Com o CINCO aceso, as verdades da estrela são quantos de DOIS, TRÊS e QUATRO ardem. Duas da estrela e uma de
+   quantidade não fecham (se ardem cinco, os outros dois acesos são pequenos e «TRÊS PEQUENO» vira verdade também; se ardem três pequenos, ardem
+   cinco); uma da estrela e as duas de quantidade também não (quatro ardem, não cinco). Então **os três «E» são verdade e as duas de quantidade
+   mentem**: ardem o CINCO, o DOIS, o TRÊS e o QUATRO, e o número dos que ardem não é cinco nem deixa três pequenos: ou ardem só esses quatro, ou
+   todos os sete.
+3. **A balança fecha.** Os sete acesos não assentam (esquerda 5, direita 5, e o dado desequilibra). Então ardem os quatro: esquerda DOIS + CINCO = 3,
+   direita TRÊS + QUATRO = 4. O UM e o pequeno sem nome da esquerda (1 cada) e o pequeno sem nome da direita (1) só podem cair **apagados** (acesos,
+   mudariam a conta das frases). Com o dado (2) na esquerda: 3 + 2 + (o que cair apagado na esquerda) = 4 + (o da direita); só fecha com nada a mais
+   na esquerda e **o pequeno sem nome da direita caído pela corda** (5 = 5). Com o dado na direita, ela fica com 6 ou mais e a esquerda chega no
+   máximo a 5.
+4. **Montar.** Face de Fogo: acertar **as brasas** do DOIS, do CINCO, do TRÊS e do QUATRO (caem acesos); acertar **a corda à vista do pequeno sem nome
+   da direita**, logo acima da argola (cai apagado). O UM e o pequeno sem nome da esquerda ficam pendurados.
+5. **Face de Peso: o dado na bacia da ESQUERDA** (posicionar, de pé na frente dela). Esquerda 2 + 1 + 2 = 5; direita 2 + 1 + 2 = 5. A Casa aceita: o
+   ferrolho corre, IGUAL acende, os três «E» acendem um por um, a lei acende e a porta abre.
 
-- **Por que é dedução:**
-  - **A balança** (o Peso): três caem e o dado entra (2). O único jeito de ficar no meio é o GRANDE cair, mais um pequeno de cada lado, com o
-    dado na esquerda. Sobram seis.
-  - **O par** (como os dois boatos do Tribunal): com o GRANDE caído, «ACENDER BRASEIRO UM» e «UM E GRANDE» dizem a mesma coisa, e a lei (um só)
-    derruba as duas: o UM fica apagado.
-  - **«TRÊS E GRANDE»** passa a dizer só «o TRÊS caiu»: sem o TRÊS (o DOIS na esquerda) nenhum boato seria verdade; com o TRÊS ele é o verdadeiro,
-    e «TRÊS E QUATRO» tem de mentir: o CINCO. **É o peso que faz duas frases dizerem o mesmo.**
-- **As iscas fecham** (o verificador prova):
-  - só as frases, sem a balança: 9 conjuntos (e o lado do dado);
-  - «boato é mentira»: 2 (não decide); «boato é verdade»: contradição; sem «ACENDER TRÊS BRASEIRO»: 4;
-  - o dado pesando 1 ou 3, o GRANDE contando 1, o número do aro lido como peso: outras respostas ou nenhuma;
-  - **E lido como «mesmo estado»** (os dois acesos ou os dois apagados): passam o certo e DOIS + CINCO + GRANDE (não decide). O relevo da Casa das
-    Máquinas refeito (o par apagado/apagado sem E) já derruba essa leitura, e quem tentar DOIS + CINCO + GRANDE vê a Casa contar: nenhum boato
-    acende («TRÊS E QUATRO», com os dois apagados, não é verdade) e o UM da lei pulsa;
-  - E lido como OU: contradição; como «só um dos dois»: TRÊS + QUATRO + GRANDE, e o erro acende «TRÊS E QUATRO» e «TRÊS E GRANDE» (os dois
-    acesos);
-  - **o UM lido como quantidade** («um braseiro aceso», o hábito de «ACENDER UM» na Lousa de Pedra e nas Gangorras): por isso o boato diz
-    «ACENDER BRASEIRO UM» (o número depois da coisa é nome), ao lado de «ACENDER TRÊS BRASEIRO» na porta (o número antes é quantidade).
-- **Custo de chutar** (~18 s por tentativa: três ignições, o dado, a Casa pesando e contando, o escuro):
-  - ao acaso: 40 combinações (três de seis × o lado do dado), ~20 tentativas, ~6 min;
-  - quem entende só a balança e testa os seis que ficam no meio: 3,5 na média, 6 no pior caso (~2 min); na ordem de quem testa sem ler (UM, DOIS,
-    TRÊS, cada um com o QUATRO e depois com o CINCO), a resposta é a última;
-  - quem lê tudo: 1.
-- **Palavras:** ACENDER, TRÊS, BRASEIRO, UM, QUATRO, BOATO, VERDADE, CONFIRMADO (cap. 1); IGUAL, GRANDE (capítulos 1 e 2); E (o relevo da s4 e
-  o efeito aqui); MAIS e MENOS (efeito nos aventais).
-- **Conferida no jogo** (enigmista, 30/11, PC e celular, `?cap2=1`): a solução mirando de verdade (do lugar de leitura, a 2 m da balança, o Fogo
-  alcança os seis e o posicionar alcança as duas bacias), a balança pendendo (TRÊS + CINCO + GRANDE com o dado na direita), DOIS + CINCO + GRANDE
-  (o UM da lei pulsa) e UM + QUATRO + GRANDE (acendem os dois boatos do UM). `verify_colisao --sala 32` sem buracos, também resolvida.
+- **O que cai (a ideia):** «o fogo só acende» (ele também derruba sem acender: a corda, como na s5); «o que cai, arde» (a resposta pede um peso que
+  não arda); «ACENDER n conta as ignições» (conta os que ardem no julgamento); «a porta diz quantos». A balança pesa o que caiu; a lei conta o que
+  arde: duas condições sobre dois conjuntos que só o jeito de derrubar separa.
+- **As iscas fecham** (o verificador prova): só derrubar acendendo, ou só arrebentar cordas: **contradição** (preso até achar o outro jeito); «as frases
+  contam o que caiu»: nenhuma resposta; o número antes da coisa lido como nome («o CINCO arde»): 42 respostas; «boato é mentira»: 391; «boato é
+  verdade»: nenhuma; o E como OU, «só um» ou «mesmo estado»: 147, 86 e 114; o número do corpo como peso, ou o GRANDE contando um: uma resposta, errada
+  (a Casa recusa); o dado pesando 1 ou 3: outras ou nenhuma.
+- **A sorte e o custo** (~24 s a montagem): 4374 tentativas (3 jeitos por braseiro × o lado do dado), **1 em 4374**; ao acaso ~14,5 h; o testador que
+  sabe a física e não lê testa as 546 que assentam (~1,8 h); pensar, ~15 min. **O elo mais fraco:** quem pula uma das frases de quantidade e faz todo o
+  resto fica com 10 ou 11 tentativas (~2 min).
+- **Palavras:** ACENDER, BRASEIRO, PEQUENO, DOIS a CINCO, BOATO, VERDADE, CONFIRMADO (cap. 1); IGUAL (cap. 1 e s2); E (o relevo da s4; aqui, no
+  julgamento aceito, os «a E b» verdadeiros acendem).
+- **Conferida no jogo** (enigmista, 06/12, `?cap2=1`; PC 1280 × 720 e celular emulado 844 × 390, com os botões ARREMESSAR e POSICIONAR): o erro (os
+  quatro e o pequeno sem nome da direita acesos nas brasas, o dado na esquerda: assenta, mas ardem cinco) traz o escuro e a recusa, e a sala volta
+  inteira; a solução com cinco arremessos de verdade (quatro nas brasas, um na corda) e o dado posicionado na esquerda: aceita, a porta abre. Nenhum
+  erro de página; `npm run verificar -- --tudo` (com a colisão de todas as salas) tudo certo.
 - **Segredo: a folha p21** (camada 1, notar; `verify_c2_balanca_acesa.mjs`, «o segredo da p21»; DESIGN.md §134). No canto da entrada, à
   direita (a parede leste, o mais longe da balança), um **nicho fechado** por uma laje. No chão, na frente dele, **duas placas lado a lado** (as
   únicas da sala); na da direita de quem olha o nicho, um **dado de pedra**, frio, sem rosto (só os pontos talhados; o 2 em cima), que a afunda. A

@@ -92,7 +92,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2Maquinas] : []), // RESPIRO 1 do capítulo 2 (sem trava). A CASA DAS MÁQUINAS: a grande descida (7,6 m), o relevo do E, a folha p20, a constelação C7 (DESIGN.md §129)
     ...(CAP2 ? [buildC2LousaPedra] : []), // NÍVEL 4. A LOUSA DE PEDRA (Fogo + Peso): o fogo derruba as pedras nas placas, o dado de Peso é o último ponto (DESIGN.md §130)
     ...(CAP2 ? [buildC2Gangorras] : []), // NÍVEL 5. AS GANGORRAS (Fogo + Peso): o chão do Fio com calhas que viram; o peso decide para onde o fogo corre (DESIGN.md §131)
-    ...(CAP2 ? [buildC2BalancaAcesa] : []), // NÍVEL 5. A BALANÇA ACESA (Fogo + Peso): o que se acende cai no prato; a balança, os boatos e a lei (DESIGN.md §132)
+    ...(CAP2 ? [buildC2BalancaAcesa] : []), // FAIXA 3. A BALANÇA ACESA (Fogo + Peso): sete braseiros pendurados; o Fogo derruba aceso (nas brasas) ou apagado (na corda); a balança pesa o que caiu, a lei conta o que arde (DESIGN.md §169; a 1ª versão, §132)
     ...(CAP2 ? [buildC2Levadicas] : []), // NÍVEL 6. AS PONTES LEVADIÇAS (Fogo + Peso): três pontes em contrapeso que sobem 6 m; uma corda certa e a volta à entrada (DESIGN.md §133)
     ...(CAP2 ? [buildC2Elevador] : []), // NÍVEL 6. A VOLTA À BIBLIOTECA (Fogo + Peso): o poço do elevador ao lado da Biblioteca; queimar o PEQUENO e subir de dentro (DESIGN.md §134)
     ...(CAP2 ? [buildC2Arquivo] : []), // FAIXA 3. O ARQUIVO ALTO (Fogo + Peso + giz): as frases que pesam (os boatos são tábuas de madeira nas bacias: o Fogo as tira do prato e da lei; a lisa do CRIME; DESIGN.md §167); entra-se pela porta alta da Biblioteca (§136)

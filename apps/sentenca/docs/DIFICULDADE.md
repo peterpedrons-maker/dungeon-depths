@@ -247,7 +247,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | s4 · C7 | 40 960 estados | horas / 15 min | 2 2 2 2 3 | 3 | **fica** |
 | s5 A Lousa de Pedra | 54 · 1 em 54 | 9 min / 3 min | 1 1 1 0 1 | — | **refazer** |
 | s6 As Gangorras | 144 · 1 em 144 | 25 min / 8 min | 2 1 2 0 1 | — | **sobe** |
-| s7 A Balança Acesa | 40 · 1 em 40 | 7 min / 6 min | 1 0 1 0 0 | — | **refazer** |
+| s7 A Balança Acesa | 40 · 1 em 40 | 7 min / 6 min | 1 0 1 0 0 | — | **refazer** · **feito (06/12, §18): 4374 · 1 em 4374, 14,5 h / 15 min, 3 2 2 1 3, faixa 3** |
 | s8 As Pontes Levadiças | 8 conjuntos de cordas · 1 em 8 | 6 min / 6 min | 2 1 2 2 0 | — | **refazer** |
 | s9 O elevador | 4 · 1 em 4 | 30 s / 1 min | 1 1 2 1 0 | — | **refazer** (passagem sem puzzle, ou puzzle pela lei) |
 | s10 O Arquivo Alto | 64 · 1 em 64 | 12 min / 6 min | 1 0 1 1 0 | — | **refazer** · **feito (06/12, §17): 8192 · 1 em 8192, 11 h / 20 min, 3 2 2 2 3, faixa 3** |
@@ -280,7 +280,9 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
    peso dela do prato; a lisa do CRIME (o giz lê); duas vigas. N = subconjuntos de 6 a 8 tábuas × o prato do dado (~500 a 1500). **A provar.** 2 a 3
    sessões; arte: 1.
 5. **s7, refazer: a regra dos braseiros pendurados, sem contagem e com dois pratos por lado** (os braseiros caem em quatro pratos de duas vigas
-   que assentam juntas; a porta não diz quantos). Alvo N ≥ 1000. 1,5 sessão.
+   que assentam juntas; a porta não diz quantos). Alvo N ≥ 1000. 1,5 sessão. **[Feito em 06/12, de outro jeito: seção 18. Ficaram os braseiros
+   pendurados, a lei e a porta sem contagem; no lugar das duas vigas (a s18), o Fogo derruba de dois jeitos (aceso nas brasas, apagado pela corda) e a
+   lei conta o que ARDE enquanto a balança pesa o que CAIU: dois conjuntos. Os dois pratos por lado serviam às vigas e saíram.]**
 6. **s8, refazer: as pontes com as cordas encadeadas.** Hoje 8 conjuntos de cordas; com pedras que pendem de pedras (queimar a de cima derruba as
    duas, a de baixo só a de baixo: a lição da Balança do cap. 1) e cinco cordas por ponte, os conjuntos passam de 1000, e a volta à entrada continua.
    2 sessões; arte: 1.
@@ -624,5 +626,53 @@ e o que soma tudo; pela nota, a Memória e o Tribunal ficam na faixa 4.
 - **A família de balança do capítulo** fica com uma ideia por sala: a s10 queima as frases (o texto é a peça), a s15 lê a roda, a s17 pesa duas vezes,
   a s18 assenta duas vigas e acha o boato verdadeiro que falta. A s10 ensina o que a s18 cobra no fim (a lisa do CRIME e a lei), sem a mesma ideia.
 - **A próxima da lista (11.2):** a s7 (os braseiros pendurados, sem contagem e com dois pratos por lado). Cuidado para ela não queimar frases (é da
-  s10 agora) nem usar a roda como leitura (s15).
+  s10 agora) nem usar a roda como leitura (s15). **Feita (06/12): seção 18.**
 
+
+## 18. A s7 nova: a queda acesa e a queda apagada (faixa 3; 06/12; `DESIGN.md` §169; `node tools/verify_c2_balanca_acesa.mjs`)
+
+> Pedido do Pedro (06/12, a lista aprovada da seção 11.2, item 5): refazer a s7 pela régua; a proposta («sem contagem e com dois pratos por lado»,
+> duas vigas) era ponto de partida, mas a viga dupla é a ideia da s18; a 2ª condição tinha de ser outra, sem repetir a s10 (as frases que pesam e
+> queimam), a s15 (a altura pela roda) nem a s17 (duas pesagens, o V, o braço, o fundo). A s7 vem antes do giz: Peso e Fogo só.
+
+### 18.1 A ficha
+```
+- A Balança Acesa (s7) · sala · node tools/verify_c2_balanca_acesa.mjs
+- A ideia (I = 3): caem «o fogo só acende» (na corda à vista, como as pedras da s5, ele derruba sem acender: o braseiro cai APAGADO), «o que cai,
+  arde» (a resposta precisa de um peso que não arda), «ACENDER n conta as ignições» (aqui é quantos ardem no julgamento; o CINCO da estrela não é
+  o «ACENDER CINCO») e «a porta diz quantos». O uso novo: o jeito de derrubar escolhe o que entra em cada condição.
+- Obviedade (O = 2): (a) papel: não (a regra da corda não está escrita; só quem sabe que pela corda ele cai apagado acha conta que feche); (b) toda
+  peça como parece: não (o pequeno sem nome da direita, que nenhuma frase cita, é a peça que cai sem arder; o CINCO, um pequeno no meio da esquerda, é o centro de tudo);
+  (c) regra escrita: em parte (a lei sim; o que ela conta e o que a balança pesa, não); (d) «qual combinação?»: no fim, sim, amarrada pela estrela.
+- Interação (M = 2): o Fogo decide o peso e a verdade, de dois jeitos diferentes; o dado fecha a soma e escolhe a bacia · Informação (Inf = 1): a
+  moldura, os nomes nos corpos e os tamanhos, à vista do lugar de leitura.
+- A sorte (L1): N = 3^7 × 2 = 4374, p1 = 1 em 4374, c = ~24 s (até seis quedas e o dado); T acaso ~14,5 h; T ideal ~1,8 h (o testador que sabe a
+  física e não lê testa as 546 que assentam, sem nada que as ordene); quem pensa pela metade: só derruba acendendo, ou só arrebenta cordas:
+  contradição (preso até achar); lê a quantidade como nome: 42 (~9 min); ignora a lei: 546; pula uma frase de quantidade: 10 ou 11 (~2 min, o elo
+  mais fraco, e só depois de toda a outra dedução).
+- L2: só sim ou não (a balança só destrava quando aceita; nada pende, nada conta, nada acende antes). L3: o gesto é o dado de Peso parado numa bacia,
+  nada caindo; voltam os sete pendurados e apagados nas cordas refeitas, a balança travada e o dado na mão; fica o segredo da p21.
+- T pensar: 15 min · Nota 11 → faixa 3
+```
+
+### 18.2 Os números (o verificador)
+- **A sala:** esquerda UM (P), DOIS (G), CINCO (P), um pequeno sem nome; direita QUATRO (G), um pequeno sem nome, TRÊS (G). Boatos: «DOIS E CINCO»,
+  «TRÊS E CINCO», «QUATRO E CINCO», «ACENDER CINCO BRASEIRO», «ACENDER TRÊS PEQUENO BRASEIRO»; a lei «TRÊS BOATO IGUAL VERDADE CONFIRMADO»; a cartela
+  «IGUAL CONFIRMADO».
+- **A resposta:** nas brasas o DOIS, o CINCO, o TRÊS e o QUATRO; pela corda o pequeno sem nome da direita; o dado na esquerda: 2 + 1 + 2 = 2 + 1 + 2.
+- **Por que é difícil e justo:** a estrela pede o CINCO aceso; as duas de quantidade nunca ajudam (cada combinação delas com a estrela arrasta a outra);
+  ardem os quatro ou os sete, e os sete não assentam; a balança pede então um peso que não arda. As duas ideias travam a dedução sem elas
+  (contradição, nada a chutar), e a leitura da quantidade como nome não decide (42).
+- **Como se chegou:** buscas (scripts do enigmista, fora do repositório). Largadas pelo caminho: a água nas bacias (o aceso que cai na água apaga: a
+  balança quase nunca pinava o resto), os braseiros em gaiola acesos pelo prato que sobe (repetia a C7 e dava 9 estados), seis braseiros (a resposta
+  única existia, mas o testador ficava a ~4 vezes o pensar). Com sete, a busca exaustiva (frases de 4 e 5 num catálogo de 27, a lei de 1 a 3) achou
+  uma família só que passa em tudo: a estrela com as duas de quantidade e a lei TRÊS.
+- **A geometria (no verificador):** os sete nas bacias (raio 1,1 m), atrás, longe do poste, a frente livre para o dado; de pé rente a cada bacia, o
+  Fogo alcança as brasas dos sete e de 16 a 39 cm da corda acima da argola; a corda começa acima do toque das brasas (com a mira, só o mirado
+  conta); a moldura (três linhas) se lê do lugar de leitura com os sete caídos e acesos, por baixo dos pendurados (a 2,4 m); os nomes com 8,2 px no
+  celular no mais longe; o furo, a p21 e o posicionar como antes.
+
+### 18.3 O que isto muda na lista
+- **A família de balança do capítulo** fica com uma ideia por sala: a s7 separa o que arde do que pesa (o jeito de derrubar), a s10 queima as frases (o
+  texto é a peça e o fogo tira), a s15 lê a roda, a s17 pesa duas vezes, a s18 assenta duas vigas e acha o boato verdadeiro que falta.
+- **A próxima da lista (11.2):** a s8 (as pontes com as cordas encadeadas). Cuidado para ela não derrubar «aceso ou apagado» (é da s7 agora).

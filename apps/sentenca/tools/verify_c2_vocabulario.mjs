@@ -30,10 +30,11 @@ const CAP2 = [
   // s6 (3ª rodada, no jogo: rooms/c2gangorras.ts): IGUAL nas bochechas do eixo, que acende enquanto a calha segura sozinha (rótulo e efeito); FAZER
   // é o modelo a copiar (um desenho, como no Fio: não se exige o sentido); «ACENDER UM» na porta, UM acende com a ignição
   { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n1'), ...m('figura', 'fazer'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
-  // s7 (3ª rodada, no jogo: rooms/c2balancaacesa.ts): o erro conta os boatos verdadeiros daquele conjunto («a E b» acende quando os dois caíram
-  // acesos): efeito de E e da lei; o nome no corpo de cada braseiro (rótulo; o GRANDE com o glifo); IGUAL na cartela, MAIS e MENOS nos aventais
-  // quando a balança pende; «ACENDER BRASEIRO UM» (o nome depois da coisa) ao lado de «ACENDER TRÊS BRASEIRO» (a quantidade antes)
-  { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual', 'mais', 'menos'), ...m('rotulo', 'grande', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'brasa', 'conf', 'boato', 'n1', 'igual', 'verdade')], exige: ['acender', 'n3', 'brasa', 'conf', 'boato', 'grande', 'e', 'n1', 'n4', 'igual', 'verdade'] },
+  // s7 (refeita em 06/12, no jogo: rooms/c2balancaacesa.ts, DESIGN.md §169): o nome no corpo de cinco braseiros (rótulo: UM a CINCO; dois sem nome);
+  // IGUAL na cartela (efeito, no certo); a lei «TRÊS BOATO IGUAL VERDADE CONFIRMADO» e cinco boatos: três «a E CINCO» (o número sozinho é NOME) e
+  // «ACENDER CINCO BRASEIRO», «ACENDER TRÊS PEQUENO BRASEIRO» (o número antes da coisa é QUANTIDADE), na mesma parede. O E: o achado é o relevo da
+  // s4; aqui, no julgamento aceito, os «a E b» verdadeiros acendem (efeito, depois de resolver). Não há «ACENDER n» na porta; MAIS e MENOS não acendem
+  { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'n5', 'brasa', 'pequeno', 'conf', 'boato', 'e', 'igual', 'verdade')], exige: ['acender', 'brasa', 'pequeno', 'conf', 'boato', 'e', 'igual', 'verdade', ...NUM(2, 3, 4, 5)] },
   // s8 (3ª rodada, no jogo: rooms/c2levadicas.ts): o IGUAL talhado na cartela das rodas X e Y acende quando a ponte fica onde o dado a deixou (o
   // mesmo efeito da s3); a porta repete a frase da s1 (PLACA ABRIR PORTA CONFIRMADO, que acende palavra por palavra). Nenhuma palavra exigida.
   { sala: 's8 As Pontes Levadiças', mostra: [...m('efeito', 'igual', 'placa', 'abrir', 'porta'), ...m('frase', 'conf')], exige: [] },
