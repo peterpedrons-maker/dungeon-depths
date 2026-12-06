@@ -7679,3 +7679,77 @@ esquerda) é aceita e a porta abre. `npm run verificar -- --tudo`: tudo certo (i
   ver. **O E:** o único achado forte antes da s7 é o relevo da s4 (o `verify_c2_vocabulario` passa porque conta o acender dos «a E b» verdadeiros no
   julgamento aceito); um 2º achado antes da s7 (um relevo pequeno, como o da s4) deixaria o ensino mais firme. Nenhum texto novo.
 - **[sonoplasta]** a corda que arrebenta usa o som de acender; um estalo de corda seria mais claro.
+
+### 169.1. A s7 nova: a arte e a leitura (cenógrafo, 06/12)
+
+Só aparência e acabamento. **Não mudaram:** o bloco `SALA` (pesos, posições, alturas, o alcance da corda e das brasas, a moldura, as linhas, as
+chamas na areia), a mira, o toque, o que queima, os tempos, o julgamento, as frases. `verify_c2_balanca_acesa` igual (a corda à vista, de pé rente à
+bacia: 34, 19, 38, 34, 16, 39 e 16 cm).
+- **A bacia grande** (`makeRoberval`, opção nova `forja`, só a s7 liga): a bacia de 2,2 m numa coluna de 7 cm lia como bandeja num palito. Ganhou o
+  lábio mais grosso (3,2 cm), a cinta escura no meio da parede, oito tiras de ferro do lábio ao fundo e, embaixo, duas escoras da coluna até a cruz
+  (no meio do par de barras do travessão: não cruzam nenhuma). Tudo abaixo da borda e dentro do raio: o que se vê por cima e a caixa não mudam; um
+  desenho a mais por bacia. A s10 e a s9 não ligam a opção (não testei lá; ficam como estavam).
+- **As correntinhas** dos braseiros passaram ao ferro escuro: no claro, caídos e acesos, a chama de baixo ainda pintava as três de laranja e o
+  triângulo (o glifo ACENDER) voltava. Ficou mais fraco, não sumiu de todo (é a forma de três correntes numa argola).
+- **A corda à vista** lê como corda, sem sinal: 4,5 cm em vez de 3,5 (rente à bacia, ~3 px no celular em vez de ~2) e a **torção** (listras em
+  diagonal, uma volta a cada 6 cm, em cinza; a cor continua no material, e o clarão da mira é o mesmo). Pensei num nó acima da argola e larguei: a
+  corda passa pela argola e desce até a travessa (é o que diz «aceso, cai»); um nó ali diria que ela está amarrada na argola, e queimar na boca não
+  derrubaria nada.
+- **A chaminha na corda:** a língua um pouco maior, um brilho em volta dela e uma luva escura que cresce no ponto do toque; o resto da corda fica
+  palha (antes ela escurecia inteira, como na queima pela boca). Arrebentada, a ponta de cima fica com carvão e uma brasa que **esfria em ~3 s, sem
+  pulsar** (brasa pulsando é a marca do que se acende). Pela boca (aceso), a corda escurece como antes e a ponta que sobra também ganha carvão e brasa.
+- **A ponta solta:** o pedaço entre a argola e o ponto do toque (do tamanho certo, 5 a 39 cm) desce em pé com ele; na areia, **tomba por cima do
+  lábio** em 0,3 s e o que sobra pende por fora da bacia, com a brasa na ponta. Tombada, fica abaixo da argola (a linha até a moldura passa livre).
+- **Os sem nome:** conferidos de perto, de lado e do lugar de leitura, leem como **ferro liso e inteiro**, iguais aos outros em tudo menos o nome
+  (mesmas tiras, lábio, correntes, brasas; nada riscado, enferrujado ou torto). Não pus nada neles de propósito: qualquer marca (faixa vazia, risco,
+  plaquinha) leria como «nome apagado» ou como a face de um dado.
+- **A moldura com os sete caídos e acesos:** conferida de olho do lugar de leitura (PC e celular). Os 3 cm do verificador são o pior caso, sem
+  contar o lado: em perspectiva, os caídos ficam nas pontas da moldura ou fora dela, e as chamas baixas ficam ~20 a 40 px (PC) abaixo da linha de
+  baixo. Não mexi na moldura.
+- **A parede da porta**, sem escrita: duas **pilastras** de pedra lavrada emolduram o arco (base, capitel, sobem até a viga da parede, que assenta
+  nelas) e, no vão da direita, o **banco de espera** (onde quem ia ser pesado sentava: o assento gasto no meio, o chão gasto na frente, a linha da
+  água no pé da parede). Larguei a placa lisa (leria como a frase apagada), o nicho e o arco cego (leria como outra porta). Tudo com colisão.
+
+**Testado:** `npx tsc`, `npm run verificar` (tudo certo), `verify_c2_balanca_acesa`, `verify_colisao --sala 32` (zero buracos, também com
+`--resolvidas`). No navegador (`?cap2=1`), PC 1280 × 720 e celular 844 × 390 com os botões: o erro (cinco acesos nas brasas, o dado na esquerda) é
+recusado e a sala volta inteira; a solução com arremessos reais (quatro nas brasas, a corda do pequeno sem nome da direita) e o dado posicionado na
+esquerda: aceita, a porta abre. Nenhum erro de página.
+
+**Para depois:** a `forja` na s10 e na s9, que têm bacias ainda maiores (1,4 e 1,3 m), depois de olhar lá; o banco quase não aparece de longe (a
+parede da porta é a mais escura da sala, e assim deve ficar: o foco é a moldura e a porta).
+
+### 169.2. A s7 nova conferida pelo narrador, e o 2º achado do E (narrador, 06/12)
+
+**As frases da moldura** (a lei «TRÊS BOATO IGUAL VERDADE CONFIRMADO»; «DOIS E CINCO», «TRÊS E CINCO», «QUATRO E CINCO», «ACENDER CINCO BRASEIRO»,
+«ACENDER TRÊS PEQUENO BRASEIRO», todas BOATO; na cartela, «IGUAL CONFIRMADO»): **ficam como estão.** Só palavras do cap. 1 mais o E (cap. 2, s4);
+de 4 a 5 símbolos; nenhuma desconhecida; a ordem é a do `LINGUA.md` (verbo primeiro nas de quantidade; a qualidade antes da coisa em «TRÊS PEQUENO
+BRASEIRO»; o número sozinho é nome). «ACENDER ... BOATO» (o verbo com a marca BOATO) já tem precedente na s10 (§167.2). O TRÊS em três papéis (o
+nome de um GRANDE, a quantidade da lei e a de «TRÊS PEQUENO») é o par mínimo de propósito. **Força para o Escrivão: 0** (concordo com o enigmista:
+nada dela nem dele; pesos, fogo e boatos da Casa); nenhum final empurrado. Uma nota, sem pedido de mudança: os «a E b» não têm verbo; que falam do
+que ARDE vem do relevo do E (os dois acesos) e das duas frases com ACENDER na mesma parede. É o ponto mais fino da leitura, e o verificador mede a
+leitura errada («caiu» no lugar de «arde»: nenhuma resposta, o jogador fica preso, não acerta por engano).
+
+**A legenda** «Tudo aqui pende.» / «Everything here hangs.» / «Aquí todo pende.» **fica**: diz o lugar (o que se vê pendurado ao entrar), não
+corda, fogo nem queda. **Sem pensamento nem fala nova na sala.**
+
+**Correções nos documentos:**
+- `LINGUA.md` (Gramática): o par nome/quantidade agora fica **na moldura** («DOIS E CINCO» ao lado de «ACENDER CINCO BRASEIRO»), não «com a frase da
+  porta» (a porta não diz mais quantos).
+- `story/autos.ts`: o comentário do título ACENDER dizia «o que se acende é o que se pesa», o contrário da sala nova (a lei conta o que arde, a
+  balança o que caiu). O título fica (é o verbo das frases da moldura, força 0) e não ajuda: lido como «o que cai, arde», reforça a suposição que a
+  sala derruba.
+- `docs/cap2/textos.md`: a entrada da s7 (nome, legenda, título, as frases, o E). `HISTORIA.md`: nada descrevia a s7 antiga (só o nome na tela, que
+  continua certo); o 2º relevo do E não entra na tabela de pistas (E2): é ensino da língua, força 0.
+- **Para o enigmista** (não mexi): o §169 diz «A Balança Acesa (na tela, a mesma)», mas na tela ela é «A Balança de Areia» (§164,
+  `roomnames.ts`). No cabeçalho de `c2balancaacesa.ts`, «pendem os seis braseiros» (são sete) e, no bloco da moldura, «os quatro boatos» (são
+  cinco): comentários velhos, deixados para não cruzar com a passada do cenógrafo no arquivo (§169.1). O `docs/cap2/puzzles.md` (s4/s5) pode ganhar
+  uma linha sobre o 2º relevo.
+
+**O 2º achado do E (pedido do enigmista).** Na **s5, A Lousa de Pedra**, a mesma tábua do relevo da s4 (`achadoRelief(..., 'e')`), menor (1,1 m de
+desenho; a da s4 tem 1,6), com o glifo E talhado entre os dois braseiros acesos de cima, como lá (vai ao caderno quando se olha), sem frase embaixo.
+A Casa repete o sinal, como o JULGAR da s13 volta na s18. **Onde:** na parede da esquerda da lousa 1 (x = −5, z = −2,35, o meio do desenho a 1,6 m),
+entre as duas tochas da esquerda (1,75 m de cada uma), virada para a sala; não tapa nada de puzzle (a ardósia, as placas e as cordas ficam a mais de
+2,8 m), e a tábua sai 24 cm da parede, com caixa e retângulo (`verify_colisao --sala 30`: nenhum buraco). **Por que na s5 e não na s6:** a s6 é a
+sala dos braseiros que se acendem um pelo outro; dois acesos talhados ali leriam como dica dela («acender dois»). Na s5 o Fogo só queima cordas:
+os braseiros do relevo não apontam para nada da sala. Nenhuma palavra nova; força 0. Conferido numa captura no navegador (1280 × 720): o par aceso
+e o E se leem da grade da lousa 1. `verify_c2_vocabulario`: a s5 mostra agora `figura: e, brasa`, e o E chega à s7 com dois achados fortes.

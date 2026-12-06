@@ -302,6 +302,20 @@ as tábuas pesam nem que queimam). **Força: 0** (são pesos e fogo de tábuas; 
 **Força:** 0. As tábuas com CONFIRMADO são da Casa e dos condenados antigos; não falam do Escrivão. (As que terminam em pergunta, força 3,
 ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 
+### A Balança Acesa (s7; no jogo, `rooms/c2balancaacesa.ts`; conferida com o puzzle refeito em 06/12: DESIGN.md §169 e §169.2)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome na tela (§164; a chave continua «A Balança Acesa») | A Balança de Areia | The Sand Scale | La Balanza de Arena |
+| legenda | Tudo aqui pende. | Everything here hangs. | Aquí todo pende. |
+| título dos autos | ACENDER (`acender`) | | |
+
+- **Saiu a frase da porta** («ACENDER TRÊS BRASEIRO») e com ela o par mínimo porta/moldura. O par nome/quantidade agora mora **na moldura**:
+  «DOIS E CINCO», «TRÊS E CINCO», «QUATRO E CINCO» (o número sozinho é nome) ao lado de «ACENDER CINCO BRASEIRO» e «ACENDER TRÊS PEQUENO BRASEIRO»
+  (o número antes da coisa é quantidade), todas BOATO; a lei «TRÊS BOATO IGUAL VERDADE CONFIRMADO». Só palavras do cap. 1 mais o E; até 5 símbolos.
+- **Sem pensamento nem fala.** A legenda fica: diz o lugar (as coisas penduradas), não corda, fogo nem queda.
+- **O E com dois achados antes da s7:** o relevo da s4 e, desde 06/12, a mesma tábua menor na parede da esquerda da lousa 1 da s5 (A Lousa de
+  Pedra), sem frase embaixo. **Força: 0** (nada do Escrivão nem dela; nenhum final empurrado).
+
 ### A Lacuna (s12; no jogo, `rooms/c2lacuna.ts`, narrador 30/11)
 | o quê | pt | en | es |
 |---|---|---|---|

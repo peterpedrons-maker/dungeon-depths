@@ -30,8 +30,10 @@ export const ROOM_AUTOS: Record<string, string> = {
   // Contrapeso esperam (PLACA, IGUAL, PENA); A Casa das Máquinas é respiro.
   'A Lousa de Pedra': 'pedra', // (bate: ela entendeu; e é aqui que o PEDRA do Pano, no cap. 1, passa a se ler, pelo rótulo do pedestal)
   'As Gangorras': 'fazer', // (não bate: ela nomeou a máquina, os autos o que o fogo faz; o mesmo glifo da porta e do segredo do Fio)
-  // (bate: o que se acende é o que se pesa. É o verbo da linha 1, «VOCÊ ACENDER CASA», em cima de uma balança: o ato posto no prato, a medida da
-  // linha 2 sem dizê-la. Lê desde o cap. 1. CONTAR, a sugestão da ficha, já é o título da Lousa e não tem achado no cap. 2)
+  // (o verbo da linha 1, «VOCÊ ACENDER CASA», em cima de uma balança: o ato posto no prato, a medida da linha 2 sem dizê-la. Na sala refeita
+  // (06/12, DESIGN.md §169 e §169.2) o que se acende e o que se pesa se separam: a lei conta o que arde, a balança o que caiu. O título continua
+  // cabendo (é o verbo das frases da moldura) e não ajuda: lido como «o que cai, arde», reforça a suposição que a sala derruba. Lê desde o cap. 1.
+  // CONTAR, a sugestão da ficha, já é o título da Lousa e não tem achado no cap. 2)
   'A Balança Acesa': 'acender',
   // (não bate: ela nomeou as pontes; os autos, o que a sala obriga a fazer. O título fica no alto da entrada, por dentro: quem se vira para
   // procurar aonde vai a corrente da ponte Z o vê. Só se lê no cap. 5, quando já não ajuda: de volta, é uma piscadela, não uma dica. PONTE, a

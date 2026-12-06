@@ -56,7 +56,8 @@ Ordem: **verbo, número, coisa, marca.** SE (frase) ENTÃO (frase). IGUAL liga u
 EM VEZ DE + duas coisas. Marca MEMÓRIA para o passado, PERGUNTA para perguntas, BOATO para o que foi dito
 e não lançado.
 **O número antes da coisa é quantidade** (ACENDER TRÊS BRASEIRO, UM BOATO); **sozinho ou depois da coisa, é nome** (BRASEIRO UM; UM E
-GRANDE; UM DEPOIS QUATRO). Apresentado na Balança Acesa (cap. 2, s7), num par mínimo com a frase da porta; a s12 o firma (narrador, 30/11).
+GRANDE; UM DEPOIS QUATRO). Apresentado na Balança Acesa (cap. 2, s7), num par mínimo na própria moldura («DOIS E CINCO», o nome, ao lado de
+«ACENDER CINCO BRASEIRO», a quantidade; a porta não diz mais quantos, DESIGN.md §169); a s12 o firma (narrador, 30/11; 06/12).
 O Móbile (s14) paga o lado da **quantidade**: na casa de «COLOCAR ▢ PEQUENO CONFIRMADO» o número vem antes da coisa, os pequenos do funil são
 lisos (nenhum tem nome) e a Casa põe tantos quantos o número diz; a demonstração ao pé da escada mostra UM e qualquer outro de graça. Sem
 pensamento nem legenda sobre isso: a pilha que cai é a explicação. A s15 junta os dois lados numa frase («DOIS IGUAL TRÊS PEQUENO»).

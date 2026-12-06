@@ -30,6 +30,7 @@ import { makeGate, makePlate, type Gate, type Plate } from '../pesoFisica';
 import { makeLivePanel } from '../firegrid';
 import { shotGate } from './shell';
 import { traces } from './dress';
+import { achadoRelief } from '../achados';
 import { PLANTA_ON, planDoors } from '../plan';
 import { glyphsOf } from '../../story/lexicon';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -272,6 +273,19 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     kit.contact(PEDRA_X, PEDRA_Z, 1.0, 1.0, 0);
     kit.solid(new THREE.Box3(V(PEDRA_X - 0.33, 0, PEDRA_Z - 0.33), V(PEDRA_X + 0.33, PH + 0.06 + G.pedra.h + EYE_H, PEDRA_Z + 0.33)));
     kit.inscribe({ words: ['pedra'], x: PEDRA_X, y: 0.55, z: PEDRA_Z + 0.285, nx: 0, nz: 1, size: 0.26, age: 0.2, seed: 501, frame: true });
+  }
+
+  // ══ O 2º RELEVO DO E (narrador, DESIGN.md §169.2): a mesma tábua da s4, menor, na parede da esquerda da lousa 1 ══
+  // (o E é exigido na s7 e o único achado forte dele era o relevo da s4: a Casa repete o sinal, como o JULGAR da s13 volta na s18. Fica entre as
+  // duas tochas da esquerda (1,75 m de cada uma), longe da ardósia, das placas e das cordas: não é parte de puzzle nenhum. Sem frase embaixo: o
+  // E vai entre os dois braseiros acesos de cima, como na s4, e vai ao caderno quando o jogador olha)
+  {
+    const RE = { z: -2.35, y: 1.6, w: 1.1 };
+    const r = achadoRelief(kit, B, M, 'e', { x: -RX, y: RE.y, z: RE.z, nx: 1, nz: 0, w: RE.w, tone: 0.55 });
+    boxes.push(r.box);
+    rects.push(r.rect);
+    const h = (RE.w * 100) / 160;
+    kit.inscribe({ words: ['e'], x: -RX + 0.125, y: RE.y + h / 2 - (26 / 100) * h, z: RE.z, nx: 1, nz: 0, size: 0.19, age: 0.3, seed: 503 });
   }
 
   // ══ AS TRÊS LOUSAS ══

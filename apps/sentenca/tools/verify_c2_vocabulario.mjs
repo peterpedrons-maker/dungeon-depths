@@ -25,15 +25,16 @@ const CAP2 = [
   { sala: 's3 O Contrapeso', mostra: [...m('efeito', 'igual'), ...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
   // s4 (respiro 1): o achado de E (relevo: dois braseiros acesos com E entre eles; embaixo, um aceso e um apagado, sem E) e a folha p20
   { sala: 's4 A Casa das Máquinas (respiro 1)', mostra: [...m('figura', 'e', 'brasa'), ...m('diario', 'dado')], exige: [] },
-  // s5: as pedras penduradas têm PEDRA talhado (o achado de PEDRA, pedido pelo narrador para a s12); copiar DOIS, TRÊS e CINCO
-  { sala: 's5 A Lousa de Pedra', mostra: [...m('rotulo', 'pedra'), ...m('figura', ...NUM(2, 3, 5)), ...m('frase', 'acender', 'n1', 'n2')], exige: ['acender', 'n1', 'n2'] },
+  // s5: as pedras penduradas têm PEDRA talhado (o achado de PEDRA, pedido pelo narrador para a s12); copiar DOIS, TRÊS e CINCO. O 2º relevo do E
+  // (a tábua da s4, menor, na parede da esquerda da lousa 1; narrador, DESIGN.md §169.2): o E da s7 com dois achados fortes antes dela
+  { sala: 's5 A Lousa de Pedra', mostra: [...m('rotulo', 'pedra'), ...m('figura', ...NUM(2, 3, 5), 'e', 'brasa'), ...m('frase', 'acender', 'n1', 'n2')], exige: ['acender', 'n1', 'n2'] },
   // s6 (3ª rodada, no jogo: rooms/c2gangorras.ts): IGUAL nas bochechas do eixo, que acende enquanto a calha segura sozinha (rótulo e efeito); FAZER
   // é o modelo a copiar (um desenho, como no Fio: não se exige o sentido); «ACENDER UM» na porta, UM acende com a ignição
   { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n1'), ...m('figura', 'fazer'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
   // s7 (refeita em 06/12, no jogo: rooms/c2balancaacesa.ts, DESIGN.md §169): o nome no corpo de cinco braseiros (rótulo: UM a CINCO; dois sem nome);
   // IGUAL na cartela (efeito, no certo); a lei «TRÊS BOATO IGUAL VERDADE CONFIRMADO» e cinco boatos: três «a E CINCO» (o número sozinho é NOME) e
-  // «ACENDER CINCO BRASEIRO», «ACENDER TRÊS PEQUENO BRASEIRO» (o número antes da coisa é QUANTIDADE), na mesma parede. O E: o achado é o relevo da
-  // s4; aqui, no julgamento aceito, os «a E b» verdadeiros acendem (efeito, depois de resolver). Não há «ACENDER n» na porta; MAIS e MENOS não acendem
+  // «ACENDER CINCO BRASEIRO», «ACENDER TRÊS PEQUENO BRASEIRO» (o número antes da coisa é QUANTIDADE), na mesma parede. O E: os achados são os relevos
+  // da s4 e da s5; aqui, no julgamento aceito, os «a E b» verdadeiros acendem (efeito, depois de resolver). Não há «ACENDER n» na porta; MAIS e MENOS não acendem
   { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'n5', 'brasa', 'pequeno', 'conf', 'boato', 'e', 'igual', 'verdade')], exige: ['acender', 'brasa', 'pequeno', 'conf', 'boato', 'e', 'igual', 'verdade', ...NUM(2, 3, 4, 5)] },
   // s8 (3ª rodada, no jogo: rooms/c2levadicas.ts): o IGUAL talhado na cartela das rodas X e Y acende quando a ponte fica onde o dado a deixou (o
   // mesmo efeito da s3); a porta repete a frase da s1 (PLACA ABRIR PORTA CONFIRMADO, que acende palavra por palavra). Nenhuma palavra exigida.
