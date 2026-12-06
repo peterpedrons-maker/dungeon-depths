@@ -20,6 +20,9 @@ export type RenderOp =
   | [number, 'drag', number, number?]
   | [number, 'iron']
   | [number, 'old', 'piece' | 'door' | 'error']
+  // (o fim do capítulo 2, DESIGN.md §162) o 1º eco dos passos; a assinatura de uma face na troca
+  | [number, 'echo', Parameters<Sfx['echoSteps']>[0]?]
+  | [number, 'faceMark', 'fire' | 'weight' | 'echo' | 'base']
   // (o TRAILER, tools/trailer/) uma nota de um instrumento gravado, com envelope; um efeito gravado qualquer, pelo nome do arquivo
   // [t, 'sample', nome, volume, rate, reverberação, pan]
   | [number, 'note', string, number, number, { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number; echo?: number; pan?: number }?]
@@ -86,6 +89,12 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'drag':
           s.drag(o[2], o[3] ?? 1);
+          break;
+        case 'echo':
+          s.echoSteps(o[2] ?? {});
+          break;
+        case 'faceMark':
+          s.faceMark(o[2]);
           break;
         case 'iron':
           p.nextIron = p.ac.currentTime;

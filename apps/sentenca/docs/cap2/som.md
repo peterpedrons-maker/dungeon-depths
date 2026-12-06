@@ -134,3 +134,29 @@ step_wet_l step_wet_r plate_down plate_up weight_down weight_up chain_run lift_r
 - Não deu para ouvir: tudo foi escolhido e calibrado por medida (nível, espectro, envelope) e pela comparação com os sons aprovados. A
   **convivência com a música do capítulo 2** (fagote, trompa e pizzicato graves, na mesma região do ar) não foi testada: a música ainda não
   está ligada.
+
+## 7. O fim do capítulo 2: a Balança Grande (s18) e o fecho (06/12; `DESIGN.md` §162)
+
+- **O 1º eco** (`sfx.echoSteps()`, chamado pela passagem de fecho 6,2 s depois do começo do tremor): os três últimos passos que o jogador deu até a
+  porta voltam do salão, as mesmas gravações, no mesmo pé e no mesmo ritmo (10% mais espaçado), cada um mais longe; o último se repete 0,40 s depois (a
+  assinatura do Eco na troca de face). Nunca um passo que ele não deu (força 0 sobre o Escrivão).
+- **A placa subindo do chão** (`'plateRise'`, `plate_rise.mp3`, 1,65 s): o mecanismo solta embaixo, a laje sobe raspando pelo trilho de ferro e
+  assenta aos 1,2 s com a lingueta. Pico do volume momentâneo −17,7 LUFS (entre a placa voltando, −20,6, e a porta, −13,4).
+- **A pedra do altar:** a mesma do Tribunal, de propósito (o ritual se repete: DE NOVO).
+- **O quarto do salão de 28 m** (`rooms/c2salaoSom.ts`; o campo novo `Ambience.quarto` muda o quarto do capítulo só nesta sala): a cauda longa
+  inteira e menos reflexão de perto; o **eco do poço** (`shaft`: chão-teto-chão, 0,165 s, e parede-parede, 0,118 s, abafados e repetindo baixo); o
+  ar lá em cima (um fio de vento grave, o ar da borda da galeria do Mirante; o ar frio da boca do atalho da s5, de perto); a gota da varanda na poça
+  do canto do fundo; gotas mais longe e maiores; o ferro da Casa um pouco mais vezes (de 22 a 55 s).
+
+**A faixa de demonstração:** `docs/cap2/som_fim_cap2_demo.mp3` (75 s, estéreo, −25 LUFS: o nível do jogo), gravada pelo próprio motor de som do jogo (`audioRender.ts`), sem
+a música do jogo (só o «O Poço» do cartão, que entra no fecho como no jogo):
+
+| tempo | o que se ouve |
+|---|---|
+| 0 a 10 s | **o salão como era** (o quarto do capítulo 2, «teto baixo»): seis passos de pedra |
+| 10 a 26 s | **o salão agora**: seis passos (a cauda longa e o eco do poço); andando para o canto do fundo, a gota da varanda chega pela direita (16 a 22 s), três passos na poça (19,3 s); perto da boca do atalho da s5, o ar frio (22,5 a 25,5 s) |
+| 27 s | a placa **antes** (`plateUp`) |
+| 29,5 s | a placa **agora**, subindo do chão (`plateRise`) |
+| 33,5 / 36,5 s | a pedra do altar racha / é empurrada e desce (sem mudança: a rima com o Tribunal) |
+| 41 a 49 s | **o 1º eco sozinho**: quatro passos; 4,5 s depois, os três últimos voltam, cada um mais longe, e o último de novo |
+| 50 a 75 s | **o fecho inteiro**, nos tempos do jogo: quatro passos até a porta (o primeiro na placa); a face do Eco na mão (52,2 s); a Casa pende (53,1 s); os passos voltam (59,3 s); o «O Poço» entra; o giz da linha 2 no cartão (63,8 s) |

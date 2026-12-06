@@ -17,6 +17,7 @@ import { floorPlane, masonry, reliefMat } from '../arch';
 import { Batch, catenary, chainGeometry, corbel, perMeter, seep, type PesoMats } from '../peso';
 import { chalkAlong, CHALK_RGB, type Plot } from '../chalkdraw';
 import { traces } from './dress';
+import { achadoRelief } from '../achados';
 import type { Box, Rect } from '../types';
 
 // ── A CAIXA (a mesma do bloco SALA) e o que vem de fora ──
@@ -439,6 +440,19 @@ export function buildSalao(kit: Kit, M: PesoMats, o: { boxes: Box[]; rects: Rect
   // quem esperou embaixo do patamar: uma vela gasta e os riscos de quem contava os dias (na face do bloco do patamar, de frente para a armação)
   traces(kit, 1, -1.4, o.pz - 0.35, { x: -1.6, z: o.pz, nx: 0, nz: -1 }, 31);
 
+  // ── O RELEVO DE JULGAR acima do altar do Eco (docs/cap2/textos.md §4, «como reforço»; o achado é a s13, A Lousa de Giz): a mesma tábua da série
+  // dos achados (a balança cuja haste e travessão desenham o glifo, o vulto num prato, a tábua de sentença no outro), com o rótulo `julgar`
+  // embaixo. Fica entre o tampo do altar e a lei, como um retábulo: o altar embaixo, quem julga no meio, a lei em cima. A tábua nasce atrás do
+  // tampo (a 0,93 m, escondida nele) e a capa dela para 11 cm embaixo da lei. O rótulo fica a 1,28 m (acima do tampo, onde está a linha 2 a giz,
+  // deitada: um não se confunde com o outro) e a ~2,6 m da tocha da lei. Tom baixo (0,62; a s13, mais clara, usa 0,5): a cal não pode ler como
+  // escrita acesa, e longe da tocha o relevo precisa de um pouco mais para os vultos aparecerem
+  // (o altar está em SALA.altar: x da parede -10, z -7,8; a lei em SALA.lei, y 2,75, 0,48 de altura)
+  {
+    const r = achadoRelief(kit, H, M, 'julgar', { x: X0, y: 1.816, z: -7.8, nx: 1, nz: 0, w: 1.1, words: ['julgar'], wordSize: 0.18, tone: 0.62, age: 0.3, seed: 1851 });
+    boxes.push(r.box);
+    rects.push(r.rect);
+  }
+
   // ── O MOVIMENTO: os lampiões balançam devagar na corrente (o ar do poço) ──
   const tmp = new THREE.Vector3();
   o.upd.push((_dt, t) => {
@@ -591,6 +605,121 @@ function chalkTitleTexture() {
   titleT.colorSpace = THREE.SRGBColorSpace;
   return titleT;
 }
+// ══ A PLACA DA PORTA SUBINDO DO CHÃO (cenógrafo, DESIGN.md §161 «A arte»). Do altar, a 11 m e com o olho a 1,6 m, uma placa de 7 cm de altura
+// é um risco: o que a recorta do lajeado é a JUNTA ESCURA em volta (o vão no chão de onde ela saiu, 5 cm de cada lado, que só existe com ela em
+// cima) e o PÓ que ela levanta ao subir (do vão para fora e para cima, 1,6 s, junto com o olhar da câmera). Nenhuma luz nela, nada que pulse: a
+// placa é a de sempre (a mesma cara, `pressurePlate`); e embaixo do chão, antes do «PLACA», nada disto existe. Devolve o `update(k, dt)` (k = o
+// quanto ela subiu, 0 a 1) ══
+export function plateReveal(kit: Kit, x: number, z: number, half: number) {
+  const G = 0.05;
+  const o = half + G;
+  const seam: THREE.BufferGeometry[] = [];
+  for (const [cx, cz, w, d] of [[0, -half - G / 2, 2 * o, G], [0, half + G / 2, 2 * o, G], [-half - G / 2, 0, G, 2 * half], [half + G / 2, 0, G, 2 * half]]) {
+    seam.push(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x + cx, 0.004, z + cz));
+  }
+  const ring = new THREE.Mesh(mergeGeometries(seam)!, new THREE.MeshBasicMaterial({ color: 0x050404, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  seam.forEach((g) => g.dispose());
+  ring.visible = false;
+  ring.userData.noCollide = true; // (rente ao chão: é a junta)
+  ring.userData.noShadow = true;
+  kit.group.add(ring);
+  // o PÓ ASSENTADO em volta: o que a placa empurrou para fora do vão ao subir fica no lajeado, uma mancha clara e fosca (com luz de verdade, Lambert:
+  // é pó, não brilho) que dobra o tamanho do que se vê de longe. Fica depois que o pó do ar baixa
+  const patchM = new THREE.MeshLambertMaterial({ map: settledDustTexture(), transparent: true, opacity: 0, alphaTest: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const patch = new THREE.Mesh(new THREE.PlaneGeometry(2 * half + 1.3, 2 * half + 1.3).rotateX(-Math.PI / 2), patchM);
+  patch.position.set(x, 0.003, z);
+  patch.renderOrder = 1;
+  patch.visible = false;
+  patch.userData.noCollide = true;
+  patch.userData.noShadow = true;
+  kit.group.add(patch);
+  const N = 56;
+  const pos = new Float32Array(N * 3);
+  const vel = new Float32Array(N * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xb8ab98, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false });
+  const dust = new THREE.Points(geo, mat);
+  dust.frustumCulled = false;
+  dust.visible = false;
+  dust.userData.noCollide = true;
+  kit.group.add(dust);
+  let life = 0;
+  let prev = 0;
+  return (k: number, dt: number) => {
+    ring.visible = k > 0.01;
+    patch.visible = k > 0.01;
+    patchM.opacity = Math.min(1, k * 1.2);
+    if (k > 0.01 && prev <= 0.01 && k - prev < 0.3) {
+      // (só quando ela SOBE: num jogo carregado com o Eco, ela já aparece em cima, sem pó)
+      // o pó sai do vão, nos quatro lados, para fora e para cima
+      for (let i = 0; i < N; i++) {
+        const side = i % 4;
+        const t = Math.random() * 2 - 1;
+        const nx = side === 0 ? -1 : side === 1 ? 1 : 0;
+        const nz = side === 2 ? -1 : side === 3 ? 1 : 0;
+        pos[i * 3] = x + (nx ? nx * (half + G / 2) : t * half);
+        pos[i * 3 + 1] = 0.03;
+        pos[i * 3 + 2] = z + (nz ? nz * (half + G / 2) : t * half);
+        vel[i * 3] = nx * (0.25 + Math.random() * 0.5) + (Math.random() - 0.5) * 0.15;
+        vel[i * 3 + 1] = 0.35 + Math.random() * 0.55;
+        vel[i * 3 + 2] = nz * (0.25 + Math.random() * 0.5) + (Math.random() - 0.5) * 0.15;
+      }
+      life = 1.6;
+    }
+    prev = k;
+    dust.visible = life > 0;
+    if (life <= 0) return;
+    life -= dt;
+    for (let i = 0; i < N; i++) {
+      vel[i * 3 + 1] -= 0.7 * dt;
+      vel[i * 3] *= 1 - 1.2 * dt;
+      vel[i * 3 + 2] *= 1 - 1.2 * dt;
+      pos[i * 3] += vel[i * 3] * dt;
+      pos[i * 3 + 1] = Math.max(0.02, pos[i * 3 + 1] + vel[i * 3 + 1] * dt);
+      pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+    }
+    geo.attributes.position.needsUpdate = true;
+    mat.opacity = Math.min(0.85, life * 0.9);
+  };
+}
+
+// o pó assentado em volta da placa (o quadrado do meio, onde ela está, vazio; a mancha mais densa rente à junta e esgarçada para fora, pontilhada)
+let settledT: THREE.CanvasTexture | null = null;
+function settledDustTexture() {
+  if (settledT) return settledT;
+  const N = 48;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(N, N);
+  let s = 6151;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  // (a placa ocupa 1,4 de 2,7 m: o meio, de 12,4 a 35,6 px, fica vazio)
+  const IN = (1.4 / 2.7) * N * 0.5;
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const dx = Math.abs(x + 0.5 - N / 2);
+      const dy = Math.abs(y + 0.5 - N / 2);
+      const d = Math.max(dx, dy) - IN; // (a distância à borda da placa, em px: o pó segue o quadrado dela)
+      const ang = Math.atan2(dy, dx);
+      const reach = N / 2 - IN - 1.5 - 2.5 * (0.5 + 0.5 * Math.sin(ang * 7 + x * 0.3));
+      const k = d < 0 ? 0 : Math.max(0, 1 - d / reach);
+      const o = (y * N + x) * 4;
+      const v = 126 + Math.round(r() * 26); // (o cinza da pedra moída: sob as tochas, um cinza quente já vira laranja)
+      img.data[o] = v;
+      img.data[o + 1] = v - 2;
+      img.data[o + 2] = v - 6;
+      img.data[o + 3] = r() < k * k * 1.15 ? Math.round(150 + 80 * k) : 0;
+    }
+  g.putImageData(img, 0, 0);
+  settledT = new THREE.CanvasTexture(c);
+  settledT.magFilter = settledT.minFilter = THREE.NearestFilter;
+  settledT.generateMipmaps = false;
+  settledT.colorSpace = THREE.SRGBColorSpace;
+  return settledT;
+}
+
 // JUNTA OS DECALQUES (desempenho, como na s17): o que a sala pôs no grupo desde `before` e é chapado na superfície (fuligem, gasto, umidade, teias,
 // a poça, o escorrido, os títulos a giz, os fundos escuros das portas) vira um desenho por material, com a mesma ordem de desenho. Os brilhos das
 // tochas (um material cada, que a chama mexe) e o que tem uma peça só ficam como estão

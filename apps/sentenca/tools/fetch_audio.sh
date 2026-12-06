@@ -14,6 +14,9 @@
 #     plate_up weight_down weight_up chain_run lift_run lift_start lift_stop scale_settle heavy_drag
 # 6ª leva (a troca de face do dado, DESIGN.md §147): nada novo. face_fire, face_weight e face_echo saem da 1ª e da 2ª leva
 # (LEGIT Audio, AntumDeluge, themightyglider, rubberduck):  python3 -I tools/build_audio.py <pasta> public/audio face_fire face_weight face_echo
+# 7ª leva (o fim do capítulo 2, DESIGN.md §162): a placa da porta da Balança Grande subindo do chão (plate_rise). Dois downloads novos da mesma
+# página das travas da 5ª leva (Mechanical Sounds, bmaczero, CC0): mechanical1.wav e lightclunk1.wav; o resto vem da 1ª, 2ª e 5ª levas (bonebrah,
+# AntumDeluge, bart, rubberduck, themightyglider):  python3 -I tools/build_audio.py <pasta> public/audio plate_rise
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
@@ -41,7 +44,7 @@ get workshop.7z workshop.7z
 get 100-CC0-wood-metal-SFX.zip 100-CC0-wood-metal-SFX.zip
 get qubodup-DoorSet.7z qubodup-DoorSet.7z
 get iron_door_0.ogg iron_door_0.ogg
-for f in clank1.wav squeakyclick1.wav; do get "$f" "$f"; done
+for f in clank1.wav squeakyclick1.wav mechanical1.wav lightclunk1.wav; do get "$f" "$f"; done  # (os dois últimos: a 7ª leva)
 get VistulaShort_0.mp3 VistulaShort_0.mp3
 get "water%20drops.mp3" "water drops.mp3"
 mkdir -p x; cd x

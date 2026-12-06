@@ -76,8 +76,9 @@ const CAP2 = [
   // («PENA IGUAL CRIME CONFIRMADO» e «IGUAL TODOS CONFIRMADO»). Não há «ACENDER n». O ALTAR DO ECO (DESIGN.md §161, rooms/c2altareco.ts): o DE NOVO
   // talhado no fundo do nicho acende quando o dado volta com a face nova, que mostra o mesmo glifo (efeito; era «eco» aqui, mas o glifo da face 1 é
   // DE NOVO, Pedro 02/12, story/faceglyph.ts); a linha 2 a giz no tampo («PENA IGUAL CRIME BOATO», frase); o dado: «EU DENTRO» · «VOCÊ ESPERAR»,
-  // «DE NOVO» · «DE NOVO» · «VOCÊ ABRIR LIVRO» e «PLACA» (falas). O altar não exige palavra: é o ritual do Tribunal, depois do puzzle
-  { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual', 'denovo'), ...m('frase', 'pena', 'igual', 'crime', 'conf', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'e', 'grande', 'pequeno', 'boato', 'verdade'), ...m('fala', 'eu', 'dentro', 'voce', 'esperar', 'denovo', 'abrir', 'livro', 'placa')], exige: ['crime', 'pena', 'igual', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
+  // «DE NOVO» · «DE NOVO» · «VOCÊ ABRIR LIVRO» e «PLACA» (falas). O altar não exige palavra: é o ritual do Tribunal, depois do puzzle. O RELEVO DE
+  // JULGAR acima do altar (cenógrafo, rooms/c2salao.ts; textos.md §4, o reforço do achado da s13): figura + rótulo, como na s13
+  { sala: 's18 A Balança Grande e o altar do Eco', mostra: [...m('rotulo', 'crime', 'pena', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5)), ...m('figura', 'julgar'), ...m('efeito', 'igual', 'denovo'), ...m('frase', 'pena', 'igual', 'crime', 'conf', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'e', 'grande', 'pequeno', 'boato', 'verdade'), ...m('fala', 'eu', 'dentro', 'voce', 'esperar', 'denovo', 'abrir', 'livro', 'placa')], exige: ['crime', 'pena', 'igual', 'todos', 'n1', 'n2', 'n3', 'n4', 'n5', 'grande', 'pequeno', 'e', 'conf', 'boato', 'verdade'] },
 ];
 let ok = true;
 const vistos = new Map();

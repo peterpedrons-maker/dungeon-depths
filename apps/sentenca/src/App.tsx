@@ -68,7 +68,7 @@ const A = {
   clickPlay: T('Clique para jogar', 'Click to play', 'Haz clic para jugar'),
   clickHelp: T('WASD anda · Shift corre · mouse olha · Esc solta o mouse', 'WASD moves · Shift runs · mouse looks · Esc frees the mouse', 'WASD mueve · Shift corre · ratón mira · Esc suelta el ratón'),
   demoEnd: T('Fim da demonstração', 'End of the demo', 'Fin de la demostración'),
-  gemFound: T('Você achou uma gema escondida.', 'You found a hidden gem.', 'Encontraste una gema escondida.'),
+  gemFound: T('Você achou todas as gemas escondidas.', 'You found every hidden gem.', 'Encontraste todas las gemas escondidas.'), // (só quando achou todas as do capítulo; narrador, DESIGN.md §161)
   gemsLeft: T('Ainda havia gemas escondidas pelo caminho.', 'There were still gems hidden along the way.', 'Aún quedaban gemas escondidas por el camino.'),
   credits: T('Créditos', 'Credits', 'Créditos'),
   toTitle: T('Voltar à tela inicial', 'Back to the title screen', 'Volver a la pantalla de inicio'),
@@ -327,7 +327,7 @@ export default function App() {
       },
       onComplete: (c) => {
         if (!completeRef.current) {
-          stats.event('fim-capitulo-1');
+          stats.event(c.cap === 2 ? 'fim-capitulo-2' : 'fim-capitulo-1');
           players.done();
         }
         completeRef.current = true;

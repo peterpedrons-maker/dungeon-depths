@@ -65,13 +65,20 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
   - Door Open, Door Close Set — qubodup: dobradiças pesadas, duas oitavas abaixo:
     o ferro rangendo longe.
   - Iron Door — themightyglider: o freio de ferro do elevador soltando.
-  - Mechanical Sounds — bmaczero: as travas da placa de pressão.
+  - Mechanical Sounds — bmaczero: as travas da placa de pressão; e, no fim do
+    capítulo 2, o mecanismo que solta embaixo do chão e a lingueta que cai
+    quando a placa da porta da Balança Grande sobe (mechanical1, lightclunk1).
   - Sea and river wave sounds — randommind (o rio Vístula): o ar da catacumba
     funda, um rio ouvido através da pedra (só o grave, bem mais lento).
   - Water drops — ceoxblackj: as gotas grandes, em água funda.
   - E dos pacotes que já estavam: os laços de água corrente do 100 CC0 SFX #2
     (rubberduck) viram a água escorrendo pela pedra, e o passo molhado dele dá
     a película de água do passo em pedra molhada.
+  - A placa da porta da Balança Grande subindo do chão (plate_rise.mp3) junta a
+    porta de pedra de bonebrah (a laje subindo, mais lenta), o raspar de pedra de
+    AntumDeluge, a raspagem de metal da garagem de bart (o trilho de ferro), o
+    baque da porta de pedra travando (rubberduck), o pedregulho de
+    themightyglider e o mecanismo de bmaczero.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

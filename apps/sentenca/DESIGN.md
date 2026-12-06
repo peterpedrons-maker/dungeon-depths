@@ -24,7 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151 | |
-| som e música | §60, §79, §86, §116 | |
+| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
@@ -6810,7 +6810,8 @@ caderno e fica salvo. Nada disto é puzzle novo.
 - O motor: `Room.fecho` (`types.ts`); `startPassage('fim', n)` (`engine/passage.ts`: o olhar, o `pende`, o cartão do capítulo `n`, a face da mão);
   `frame.ts`: a última sala com `fecho` no capítulo 2 chama `startPassage('fim', 2)`, marca `cap2` (`progress.ts`, marco novo) e conta as gemas do
   capítulo 2 para a tela de fim. O cartão de fecho do capítulo 2 já existia (`chapters.ts`, `ChapterCard`).
-- `book/book3d.ts`: `FACE_THOUGHT[1]` = «Agora são três.» (**provisório**: o narrador revisa e decide se há uma 2ª linha).
+- `book/book3d.ts`: `FACE_THOUGHT[1]` = «Agora são três.» · «O símbolo que acendeu atrás da pedra.» (narrador, 06/12: a 2ª linha ecoa a forma da do
+  Peso e amarra o DE NOVO ao chão do nicho; `docs/cap2/textos.md` §5, «O fecho, revisto»).
 
 **Salvar e carregar** (o salvo guarda a sala e `solvedHere`; o resto vem dos marcos): **antes do altar** (balança aceita, sem o Eco): carrega com a
 pedra rachada, a porta fechada, a placa embaixo; **depois do altar** (com o Eco): o nicho aberto e aceso, a placa em cima e a porta aberta (o «PLACA»
@@ -6836,15 +6837,138 @@ botão do caderno por toque): do julgamento ao cartão e à tela de fim, sem err
 (a montagem acelerada 3×, depois tudo em tempo real); fotos `docs/videos/c2s18_fim_*.png` (PC e `_celular`).
 
 **Para depois.**
-- **[narrador]** o «Agora são três.» do caderno (provisório) e se há uma 2ª linha; conferir o «Que crime?» no momento (lido no tampo, antes de pôr
-  o dado); a tela de fim diz «Ainda havia gemas escondidas pelo caminho.» (agora conta as do capítulo 2): se o fim do capítulo 2 pede outro texto.
-- **[cenógrafo]** o relevo de JULGAR acima do altar (`textos.md` §4, «como reforço»; o achado é a s13); a placa vista do altar (a 11 m, na luz das
-  tochas da porta: lê-se pequena; a câmera vira para ela); o nicho e a pedra (o bloco ainda é o do enigmista, em pedra lavrada); o brilho do DE NOVO
-  no nicho.
+- ~~**[narrador]**~~ **Feito (narrador, 06/12; `docs/cap2/textos.md` §5, «O fecho, revisto»):** o caderno ganha a 2ª linha «O símbolo que acendeu
+  atrás da pedra.» / «The symbol that lit up behind the stone.» / «El símbolo que se encendió detrás de la piedra.»; o «Que crime?» fica onde está
+  (lido no tampo, depois do balão, antes de pôr o dado; não volta depois do «PLACA»); a tela de fim fica com o título e sem frase nova, e as gemas
+  passam a duas frases por outra regra: «Ainda havia gemas escondidas pelo caminho.» se faltou alguma do capítulo, «Você achou todas as gemas
+  escondidas.» / «You found every hidden gem.» / «Encontraste todas las gemas escondidas.» se achou as três. **[motor]** o `gem` do `onComplete`
+  vira «todas do capítulo» (`frame.ts` e `passage.ts`, hoje `cx.gems > 0`) e o `gemFound` do `App.tsx` vira a frase nova (hoje «Você achou uma gema
+  escondida.» mente para quem achou duas ou três, no capítulo 1 também).
+- ~~**[cenógrafo]**~~ **Feito (cenógrafo, 06/12; §161.1):** o relevo de JULGAR acima do altar; a placa vista do altar; o nicho e a pedra; o brilho
+  do DE NOVO no nicho.
 - **[sonoplasta]** o 2→3 do molde: «a face nova mostrada no som: os passos voltam atrasados, o 1º eco»; o som da placa subindo (hoje `plateUp`); o
   tremor do fecho usa o mesmo do 1→2.
 - **[motor]** o 2º «DE NOVO» do dado menor e mais claro, como um eco (`textos.md` §5; hoje dois balões iguais); `stats.event` ainda conta o fim do
   capítulo 2 como `fim-capitulo-1` (o tipo `StatEvent` não tem o 2).
 - **[Pedro]** o fecho para na tela de fim enquanto o capítulo 3 não tem planta; quando tiver, a descida (escada escavada, da cantaria à rocha) e o
   cartão «TRÊS · As Testemunhas» entram no lugar da tela.
+
+## 162. O som do fim do capítulo 2: o 1º eco, a placa subindo e o salão de 28 m (`?cap2=1`; sonoplasta, 06/12)
+
+**O pedido** (a etapa do sonoplasta do §161): o 1º eco do molde 2→3 («a face nova mostrada no som: os passos voltam atrasados»,
+`docs/cap2/cena_entre_capitulos.md` §9); um som próprio para a placa que sobe do chão (usava o `plateUp`, a placa que volta depois do peso); a pedra
+do altar se faltasse; e o «quarto» do salão de 28 m. Gravações reais, sem mexer na música, nos textos nem no puzzle; nas salas, só as linhas de som.
+
+**O que havia.** O fecho tocava a `fanfare` (a Casa inteira se mexendo) e o «O Poço» do cartão, e nada do Eco além da assinatura da face na troca
+(`faceMark`, o toque e o toque de novo 0,40 s depois). A placa da porta subia com o `plateUp` (0,75 s, leve: uma placa voltando) numa subida de 1,2 s.
+A pedra do altar rachava e descia com os sons do Tribunal (`altarCrack`, `altarPush`). O salão era `ambience: { size: 1.4 }` (o motor corta em 1):
+a mesma sala grande de qualquer sala do capítulo 2, com a reverberação «de teto baixo» do capítulo (cauda 0,82, reflexão de perto 1,3), sem a gota
+da varanda (que se vê) e sem nada lá em cima.
+
+**O que mudou.**
+- **O 1º ECO (`Sfx.echoSteps`, chamado pela passagem de fecho, `engine/passage.ts`, 6,2 s depois do começo do tremor).** O motor lembra os últimos
+  passos do jogador (quando, qual gravação, como tocou); na quietude depois do tremor (depois do último baque da `fanfare`, antes de o cartão
+  escurecer, com o dado abrindo os olhos), **os últimos passos que ele deu até a porta (três) voltam do salão**: as mesmas gravações (a placa, se ele
+  pisou nela, e a pedra), no mesmo pé e no mesmo ritmo (10% mais espaçado), cada um mais longe que o anterior (mais baixo, mais abafado, mais cauda), como se voltassem andando para dentro do salão; e
+  o último ainda se repete 0,40 s depois, a mesma assinatura do Eco na troca de face. Não é a reverberação da sala: é a sequência dele, devolvida
+  inteira e tarde, de frente (ele está olhando para a balança, por onde veio). Sem caminhada lembrada (um jogo carregado no vão da porta), quatro
+  passos de pedra no ritmo de quem anda. **A força de pista sobre o Escrivão é zero** (HISTORIA.md E2): nunca um passo que ele não deu, nenhum
+  passo de outra pessoa, nada vindo de trás; são os dele, os mesmos, e mais longe.
+- **A placa subindo do chão (`'plateRise'`, `plate_rise.mp3`, 1,65 s).** O mecanismo solta embaixo do chão (um tranco de mecanismo de verdade, mais
+  grave, e o peso do pedregulho); a laje sobe raspando, com o raspar de pedra e o ferro da guia (o trilho) acompanhando a velocidade da subida da
+  sala (devagar, depressa, devagar); aos 1,2 s, quando ela chega, assenta rente ao chão com o baque da pedra e a lingueta cai. Um terço da energia
+  da subida fica entre 500 Hz e 4 kHz (o alto-falante do celular a deixa passar; só o grave sumiria nele). Mais pesada que a placa voltando e
+  abaixo da porta: pico do volume momentâneo −17,7 LUFS (o `plateUp` −20,6; a porta −13,4). `c2balancagrande.ts`: a linha do `ctx.sfx` passou de
+  `'plateUp'` para `'plateRise'`.
+- **A pedra do altar: sem mudança, de propósito.** O altar do Eco repete o do Tribunal (as mesmas palavras do dado, «o ritual se repete», §161): a
+  mesma rachadura e o mesmo arrasto são a rima do DE NOVO. No salão, a cauda maior e o eco do poço já os deixam maiores sem trocar nada.
+- **O quarto do salão (`rooms/c2salaoSom.ts`, `salaoAmbience()`; a sala declara numa linha).** Um campo novo e opcional, `Ambience.quarto`: o que
+  uma sala muda no quarto do capítulo (`ChapterRoom`, só os campos que quiser; o motor monta a mistura só quando a sala muda). O salão é o fundo
+  de um poço de 28 m, 20 × 20 m, nada de teto baixo:
+  - a cauda longa inteira (`sizeK` 1), menos reflexão de perto (`nearK` 0,7: as paredes longe), o eco um pouco menos abafado (`verbLP` 3,8 kHz);
+  - o **eco do poço** (`shaft`, novo no motor): o chão devolve ao teto e o teto ao chão (28 m, ida e volta 0,165 s) e uma parede à outra (0,118 s),
+    abafados e repetindo baixo, a partir dos mesmos sons que já iam para a reverberação (os passos, o dado, as portas). Só processamento, um
+    atraso com realimentação; nenhuma outra sala o usa (nasce em zero);
+  - **o ar lá em cima:** um fio de vento grave e constante (o ar que corre pela borda aberta da galeria do Mirante, a 23 m), um pouco mais perto
+    dela no patamar, e o ar frio que escorre da boca do atalho da s5, só de perto (com uma rajada rara ali);
+  - **a gota da varanda:** o ponto de gota na poça do canto do fundo, onde a gota que se vê cai (`c2salao.ts`); as gotas «de fundo» do capítulo
+    caem mais vezes lá longe e mais vezes grandes (de 20 m, numa poça);
+  - o ferro e as correntes da Casa um pouco mais frequentes (de 22 a 55 s em vez de 28 a 70): o poço os traz de cima.
+  Nada disso cobre o que se precisa ouvir: o ar é grave e baixo, as gotas e o ferro esperam os momentos calmos.
+- **Testes de som** (`audioRender.ts`): as operações `echo` e `faceMark`, para as faixas de demonstração.
+
+**Fontes novas:** `mechanical1.wav` e `lightclunk1.wav` do **Mechanical Sounds** de bmaczero (CC0, https://opengameart.org/content/mechanical-sounds,
+a mesma página das travas da placa de pressão, licença conferida); o resto da placa vem de pacotes que o jogo já tinha (bonebrah, AntumDeluge, bart,
+rubberduck, themightyglider). `tools/fetch_audio.sh` (7ª leva), `tools/build_audio.py` (7ª leva: `python3 -I tools/build_audio.py <pasta> public/audio
+plate_rise`), `public/audio/CREDITS.txt`. Um arquivo novo, 14 KB; o áudio foi de 3,95 para 3,96 MB (em bytes; o `du -sh` diz 4,5 MB, pelos blocos do disco). `AUDIO_VERSION` 12 (o cache do `sw.js` fica
+para quem commitar).
+
+**A faixa de demonstração:** `docs/cap2/som_fim_cap2_demo.mp3` (a ordem em `docs/cap2/som.md` §7).
+
+**Para depois.**
+- **[Pedro]** ouvir o 1º eco no jogo: o «O Poço» do cartão começa a entrar junto com o primeiro passo devolvido (7,5 a 7,8 s, bem baixo no
+  começo). Medido na faixa, os dois primeiros passos ficam ~10 dB acima do fundo no agudo e o terceiro já divide espaço com o coro; se o eco
+  passar despercebido, o próximo passo é atrasar a entrada da música ~2 s só no fecho do capítulo 2 (`passage.ts`, o `wait` do `scene('title')`:
+  é a música, decisão do Pedro).
+- **[capítulo 3]** a descida e o cartão «TRÊS · As Testemunhas» (quando houver a planta): os passos na escada escavada podem já voltar com eco, o
+  Eco como a face que chega.
+
+### 161.1 A arte do altar do Eco (cenógrafo, 06/12)
+
+**A intenção.** O lugar onde a Casa recebe o dado, parente do altar do Peso no Tribunal (o bloco, a capa, o degrau, a boca no meio, a mesma pedra
+que racha), mas falando a língua do salão de pesos: maciço, em pedra escura, embaixo da lei. Durante o puzzle ele fica QUIETO (na sombra da escada,
+sem nada que chame o olho); depois do julgamento ele vira o foco: a rachadura, o fio de luz, a boca que se lê de longe como uma porta. O que o
+jogador PRECISA ver: a pedra rachada, a boca aberta, a linha 2 no tampo, o DE NOVO no chão do nicho, a placa quando sobe. O que ele PODE notar: o
+relevo de JULGAR (quem pesa um no outro) entre o altar e a lei, como um retábulo.
+
+**O que mudou.**
+- **`rooms/c2altareco.ts`.** O CORPO em pedra escura de um bloco só (`tabuaMat`, a pedra das tábuas da Casa): na mesma cantaria da parede ele sumia
+  nela (as fotos de antes). O tampo, a BASE (o degrau do Tribunal, 9 cm) e uma MOLDURA embaixo do tampo (4 cm para fora) em pedra lavrada clara; a
+  boca com OMBREIRAS, VERGA e SOLEIRA claras (rentes à face: 6 mm; a soleira sai 5 cm, o lábio por onde o dado entra). A PEDRA é da mesma pedra
+  escura do corpo, com a textura em metros. A RACHADURA passa da pedra para a face do bloco quando racha (um decalque com luz: o sulco escuro e a
+  LASCA clara, que é o que desenha a fenda na pedra escura; as brasas perto da boca num mapa de emissão, acesas só enquanto a pedra está rachada);
+  depois de aberta ela fica, fria (o altar fica partido). As frestas de luz passaram para a frente da moldura. O INTERIOR do nicho (o fundo e o
+  forro) esquenta com a luz de dentro na cena e fica com uma brasa depois; o DE NOVO aceso ganha um HALO no chão do nicho (o ouro da escrita da
+  Casa, como o halo do IGUAL no Tribunal); uma POÇA de luz vaza para o chão na frente da boca enquanto há luz lá dentro e a boca está aberta.
+- **`rooms/c2salao.ts`.** O **RELEVO DE JULGAR** (`achadoRelief`, a série dos achados de `textos.md` §4: a balança cuja haste desenha o glifo, o
+  vulto num prato, a tábua no outro; o rótulo `julgar` embaixo) entre o tampo e a lei: a tábua nasce atrás do tampo e a capa dela para 11 cm embaixo
+  da lei; rótulo de 0,18 m a 1,28 m (acima do tampo, longe da linha 2, que fica deitada nele); tom 0,62 (a s13 usa 0,5: aqui fica longe da tocha).
+  E **`plateReveal`**, a placa da porta subindo: a JUNTA escura de 5 cm em volta (o vão de onde ela saiu), o PÓ ASSENTADO em volta (uma mancha fosca,
+  com luz de verdade, que dobra o que se vê dela de longe) e o PÓ no ar ao subir (1,6 s, junto com o olhar da câmera). Nada disto existe antes do
+  «PLACA»; num jogo carregado com o Eco, ela aparece em cima, sem pó no ar.
+- **`rooms/c2balancagrande.ts`.** Só três linhas: o `import`, o `plateReveal` criado junto da placa e chamado no `update` dela.
+- **`tools/verify_c2_vocabulario.mjs`.** A s18 mostra também `figura: julgar` (o relevo).
+
+**O que ficou intocado, de propósito.** O puzzle e a sequência inteira (a pedra só racha com a balança aceita, a placa embaixo do chão até o «PLACA»,
+a porta só pela placa, os tempos, as falas, os textos, o `T(...)` de tudo); o VOLUME do altar (as caixas do dado e o retângulo do jogador são os de
+antes; a base e a soleira ficam dentro do retângulo); o tampo (o mesmo volume e a mesma pedra clara: a linha 2 a giz continua lendo); o DE NOVO
+(`DNX`, `OY0`, `OW`, o tamanho). **A linha de visão do DE NOVO** (o verificador, parte 7): nada sai acima da boca a ponto de entrar no raio. A
+verga sai 6 mm (com ela, quem está a 0,6 m da frente vê o chão do nicho a partir de 0,588 m da parede; o glifo começa em 0,598); a moldura do tampo
+sai 4 cm e fica 12 cm acima da boca (o raio passa por baixo dela). A placa é a de sempre (a mesma cara, o mesmo lugar, a mesma altura). Nenhuma luz
+nova (a poça, o halo e o pó são decalques; a luz do nicho é a do enigmista), nada pisca, nada imita peça de puzzle.
+
+**A placa vista do altar.** A 11 m, com o olho a 1,6 m, uma placa de 7 cm de altura fica com 4 a 5 pixels de altura: a geometria manda. Sem pôr luz
+nela, o que a recorta do lajeado agora são a junta escura e a mancha do pó assentado (a placa ocupa o dobro na tela), e o momento em que ela sobe
+é marcado pelo pó no ar, junto com o olhar da câmera e o «PLACA». De perto (5 m) ela se lê inteira.
+
+**Desempenho** (`verify_desempenho`, Pixel 7 emulado, CPU 4×, a sala como o jogador a encontra): 348 → 351 chamadas de desenho (o material
+escuro do corpo, o relevo e o rótulo), 69 mil triângulos (igual), 16 luzes e 1 sombra (igual); o trabalho do quadro p95 deu 117,9 ms antes e 71,9
+depois: a medida oscila muito neste ambiente (o SwiftShader e as outras sessões), vale como «não piorou». Depois do julgamento entram até seis
+desenhos (a rachadura, o halo, a poça, a junta, o pó assentado, o pó no ar), cada um só enquanto aparece.
+
+**Testes.** `tsc`; `npm run build`; `verify_c2_balanca_grande` (OK, a parte 7 inteira); `verify_c2_vocabulario`; `verify_i18n`; `verify_colisao
+--sala 43` e `--resolvidas`: zero buracos; `npm run verificar -- --tudo`. No navegador, PC (1280 × 720) e celular emulado (844 × 390, com toque):
+o altar selado, rachado, aberto, a cena e o estado final, de perto, a 3 m, a 4 m e do outro lado da armação; a placa do altar e de perto; e a sala
+**resolvida com ações do jogo** (as seis cordas pela mira e o arremesso de Fogo, o dado de Peso no prato do CRIME, E/AGIR na pedra e no nicho, o
+caderno, o dado de Peso na placa, a porta aberta). Fotos `docs/videos/c2s18_altar_*.png` (e `_celular`); vídeo `docs/videos/altar_eco.mp4` (do
+dado no prato do CRIME à porta aberta).
+
+**Para depois.**
+- **[motor/enigmista]** O DE NOVO antes da cena (o nicho aberto, ainda apagado) já sai claro, com a moldura (`frame`) avermelhada: é o brilho da cal
+  que cresce com o estágio. O aceso se distingue (o ouro, o halo, o nicho morno), mas a gramática pede um apagado mais fosco (marfim, sem brilho).
+  Mexe no sistema de inscrição ou na moldura que o enigmista pôs; não mexi.
+- O rótulo JULGAR é uma cruz e, de perto, brilha como toda cal no estágio alto: pode lembrar a mira. Se incomodar, o rótulo sai e fica só a figura
+  (o achado é a s13; aqui é reforço).
+- Para a placa se ler maior a 11 m: subir mais (mexe na placa e no `onPlate`) ou subir mais perto do altar (mexe na sala). Decisão do enigmista;
+  pela régua da arte, o pó e a câmera bastam.
 

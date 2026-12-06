@@ -46,7 +46,7 @@ Texto que antes ficava no `CLAUDE.md` da raiz (movido em 30/11 para o `CLAUDE.md
   desce), pé esquerdo e direito alternando sempre na mesma ordem, sem variação aleatória. **Ambiente** (`Room.ambience`, `src/scene/ambience.ts`,
   `DESIGN.md` §60): vento perto das aberturas (Poço, pátio da Cisterna, boca do fosso, Escadaria, claustro) com rajadas, gotas, o "ar" e a
   reverberação conforme o tamanho da sala, o fogo crepitando do lado em que está e, raro, a Casa respirando; a frase que acende soa símbolo a
-  símbolo (celesta e harpa). Volumes
+  símbolo (celesta e harpa). Uma sala pode mudar o quarto do capítulo dela (`Ambience.quarto`: o salão de 28 m da Balança Grande, com a cauda longa, o eco do poço, o ar lá em cima e a gota da varanda, `rooms/c2salaoSom.ts`); no fecho do capítulo 2, os passos do jogador voltam do salão, o 1º eco (`Sfx.echoSteps`, `DESIGN.md` §162). Volumes
   (geral, música, efeitos) na aba Áudio das Configurações; o áudio só liga após o 1º toque/tecla.
   **Abertura e progressão** (`DESIGN.md` §12): o jogo começa com uma cena de acordar (deitado, poço de luz no teto; só na 1ª vez,
   `?intro=0` pula; a abertura inteira, até o fim da explicação do dado, pode ser pulada segurando Espaço ou o dedo na plaquinha «Segure para pular a introdução», `src/ui/SkipIntro.tsx`, `DESIGN.md` §92); **inscrições** talhadas nas paredes (`src/scene/inscription.ts`, `kit.inscribe`) mandam os símbolos ao diário quando o

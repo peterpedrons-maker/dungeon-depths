@@ -81,7 +81,7 @@ export function createAmbience(cx: AmbienceCtx) {
     }
     const calm = cx.mode === 'play' && !paused && !busy() && !cx.cineCam && cx.darkK === 0 && !dialogueStore.get() && !chatterStore.get();
     // (o QUARTO vem do capítulo da sala, `Room.chapter`; `?quarto=2` põe o do capítulo 2 em qualquer sala, para ouvir; docs/cap2/som.md)
-    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1 });
+    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto });
   };
   // (o resolvido: ver solvedWas lá em cima) uma sala que acabou de ficar resolvida, perto de um som dela, toca a recompensa; as outras
   // mudanças (carregar um jogo salvo, `skip`) não fazem som nenhum

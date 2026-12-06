@@ -554,8 +554,50 @@ s10 `figura: crime` + `frase: voce, acender, casa, conf`; s11 `figura: pena` + `
 > vez, sem travar (se o jogador puser o dado antes, não vem); na volta, «DE NOVO» (alegre) · «DE NOVO» · **«VOCÊ ABRIR LIVRO»** (o §149: o caderno
 > abre nas faces) e, ao guardar, **«PLACA»** (o 3º balão do enigmista, §3.6 item 4: a placa da porta sobe do chão). O 2º «DE NOVO» ainda sai igual
 > ao 1º (o balão menor pede motor). O DE NOVO talhado ficou no **chão** do nicho, na metade da frente (na parede de trás, a borda de cima da boca o
-> tapava para quem está de pé). **Provisório, para o narrador:** o pensamento do caderno na face nova, «Agora são três.» / «Now there are three.» /
-> «Ahora son tres.» (`book3d.ts`, `FACE_THOUGHT[1]`; o §149 já o previa), e se há uma 2ª linha, como a do Peso («O símbolo que acendeu na parede.»).
+> tapava para quem está de pé). O pensamento do caderno na face nova ficou decidido pelo narrador (06/12), abaixo, em «O fecho, revisto».
+
+### O fecho, revisto (narrador, 06/12; `DESIGN.md` §161)
+
+**1. O caderno na face nova** (`book3d.ts`, `FACE_THOUGHT[1]`; era só a 1ª linha, provisória). **Há 2ª linha:**
+| pt | en | es |
+|---|---|---|
+| Agora são três. | Now there are three. | Ahora son tres. |
+| O símbolo que acendeu atrás da pedra. | The symbol that lit up behind the stone. | El símbolo que se encendió detrás de la piedra. |
+
+- A 1ª fica: conta, como ela conta («Conto tudo»), e responde ao «Agora são duas.» do Peso.
+- A 2ª **repete a forma** da do Peso («O símbolo que acendeu na parede.»): no capítulo do Eco, a própria frase volta, com outro lugar. Quem lembra
+  ouve o eco; quem não lembra lê uma constatação. E tem trabalho: o DE NOVO só foi visto uma vez, no chão do nicho que a pedra escondia, e a
+  linha amarra o cartão ao achado (o canal `efeito`), como a do Peso amarrava o IGUAL à lei.
+- **Recusadas:** «Ele disse duas vezes.» (descreve o balão e aponta o que a face faz: dica de mecânica); qualquer linha com «de novo»,
+  «outra vez», «repetir» (seria a tradução do glifo ao lado do cartão); o «altar» (o jogo não usa a palavra; a pedra é «a pedra», como no
+  rótulo «Empurrar a pedra»). Sem a 2ª linha também funcionaria, mas o glifo ficaria solto do único lugar onde apareceu.
+- 2 linhas, ~37 caracteres no máximo: cabe no ritmo de tela (§30). Força 0.
+
+**2. O «Que crime?» está no lugar certo; fica.** Ao ler a linha 2 no tampo, depois do «EU DENTRO» · «VOCÊ ESPERAR» (o balão do dado termina e
+o pensamento vem 0,4 s depois; nada se sobrepõe) e antes de pôr o dado. É o único momento em que a pergunta é nascida da linha: ele acabou de
+pesar o crime com as mãos (a porta, CONFIRMADO) e lê a mesma frase com BOATO; sabe quanto pesa, não o que é. Depois da cena seria tarde (o
+«DE NOVO» é alegria e o caderno pede a página), e na passagem de fecho a linha está a giz no cartão, fora do mundo (o molde 2→3: nenhum
+pensamento, porque o do altar já foi). Quem põe o dado antes de o pensamento sair, ou não pára a mira na linha, fica sem ele, como a linha 1
+no Tribunal ficou sem pensamento para todos: o silêncio também narra. **Não** fazer a pergunta voltar depois do «PLACA» (cairia no meio da
+saída e estragaria a única pergunta do capítulo).
+
+**3. A tela de fim (o fim da demonstração com o capítulo 2).** O título «Fim da demonstração» fica; nenhuma frase nova de despedida (o cartão
+«DOIS · A Medida» por trás já fecha, e «o capítulo 3 ainda não foi escrito» encostaria no «Já está escrito» do cap. 5). Conta as gemas do capítulo
+que fechou, como já faz. **O que muda é a regra das duas frases** (hoje: «Você achou uma gema escondida.» com uma gema ou mais, o que mente com
+duas ou três, no capítulo 1 também; e «Ainda havia gemas escondidas pelo caminho.» com nenhuma):
+| quando | pt | en | es |
+|---|---|---|---|
+| faltou alguma gema do capítulo (0, 1 ou 2 das 3) | Ainda havia gemas escondidas pelo caminho. | There were still gems hidden along the way. | Aún quedaban gemas escondidas por el camino. |
+| achou todas as do capítulo | Você achou todas as gemas escondidas. | You found every hidden gem. | Encontraste todas las gemas escondidas. |
+
+Sem número nas frases (a placa das gemas do caderno já conta); a 1ª é verdade para quem achou duas e ainda empurra a procurar. **[motor]** pede
+duas linhas de código, fora do texto: o `gem` do `onComplete` passa a ser «achou todas as gemas do capítulo» (`frame.ts`, `gem: cx.gems > 0`, e
+`passage.ts`, o mesmo; o total vem de `GEMS` pelo capítulo), e o `gemFound` do `App.tsx` passa a ser a frase nova. Até lá as frases de hoje
+ficam (trocar só o texto deixaria a frase nova mentindo para quem achou uma).
+
+**4. Os outros textos da sala e do fecho: nada provisório sobrando.** Os rótulos «Empurrar a pedra» e «Pôr o dado» são os do Tribunal (o ritual se
+repete, de propósito); a legenda da s18 já é a decidida; a passagem de fecho é muda (só o cartão com a linha 2 a giz e o título «A Medida» / «The
+Measure» / «La Medida»); a plaquinha de pular é a da 1→2.
 
 **Igual ao altar do Tribunal** (`tribunal.ts`, `DESIGN.md` §77, §111), de propósito: o jogador reconhece o ritual. A ordem certa racha a
 pedra; ele empurra; a pedra desce; por dentro, a giz, no tampo do altar:

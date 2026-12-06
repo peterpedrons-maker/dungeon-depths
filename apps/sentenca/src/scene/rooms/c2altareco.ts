@@ -12,13 +12,14 @@
 //    câmera vira para ela (a saída da s18 é «a placa de sempre», docs/cap2/puzzles.md §3.6 item 4, aprovado). A placa é da SALA.
 // Nenhuma dica de puzzle: o altar só racha depois que a Casa aceitou; nada aqui fala da balança. Nenhuma legenda (a sala não tem `caption`).
 import * as THREE from 'three';
-import { Kit } from '../kit';
+import { Kit, worldBoxUV } from '../kit';
 import { makeInscription } from '../inscription';
 import { LINGER_MS } from '../../story/writing';
 import type { Box, Ctx, Interactable, Rect } from '../types';
 import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { ui } from '../../story/ui';
+import { tabuaMat } from './c2salao';
 
 // rachaduras na pedra (canvas pequeno, pixel): as mesmas do altar do Tribunal (o jogador reconhece a pedra)
 function crackTexture() {
@@ -50,6 +51,93 @@ function crackTexture() {
   return t;
 }
 
+// (cenógrafo) a RACHADURA QUE PASSA DA PEDRA PARA O BLOCO: o mesmo traço da pedra (o jogador reconhece), saindo das quinas e das bordas da boca
+// para a face do altar (1,5 × 0,84 m, 64 px por metro; o meio, onde fica a boca, transparente). Na pedra escura o sulco sozinho some: o que desenha
+// a fenda é a LASCA clara dos dois lados (pedra escura partida mostra o miolo claro), com luz de verdade (o decalque é Lambert). `ember`: as brasas
+// perto da boca, num mapa de emissão à parte: acesas enquanto a pedra está rachada (a luz de dentro vazando, como na pedra), apagadas depois (o
+// sulco e a lasca ficam para sempre: o altar fica partido)
+function crackFrontTextures() {
+  const Wd = 96;
+  const Hd = 54;
+  const mk = () => {
+    const c = document.createElement('canvas');
+    c.width = Wd;
+    c.height = Hd;
+    return c;
+  };
+  const cm = mk();
+  const ce = mk();
+  const g = cm.getContext('2d')!;
+  const ge = ce.getContext('2d')!;
+  ge.fillStyle = '#000';
+  ge.fillRect(0, 0, Wd, Hd);
+  let s = 3301;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  // a boca (0,5 m = 32 px) fica de fora: o sulco nasce na borda dela e corre para fora
+  const inMouth = (x: number, y: number) => x >= 32 && x < 64 && y >= 11 && y < 43;
+  const walk = (x: number, y: number, dx: number, dy: number, n: number, w: number, depth = 0) => {
+    for (let i = 0; i < n; i++) {
+      const px = Math.round(x);
+      const py = Math.round(y);
+      if (px < 0 || py < 0 || px >= Wd || py >= Hd) return;
+      if (!inMouth(px, py)) {
+        // a lasca (antes do sulco: o sulco pinta por cima): embaixo sempre, em cima de vez em quando
+        g.fillStyle = '#b8ae9c';
+        g.fillRect(px, py + w, w, 1);
+        if (i % 3 === 1) g.fillRect(px, py - 1, 1, 1);
+        g.fillStyle = i % 3 === 0 ? '#0b0807' : '#18120e';
+        g.fillRect(px, py, w, w);
+        if (w > 1 && i < 5) {
+          ge.fillStyle = i < 2 ? '#ffd27a' : '#c88a38';
+          ge.fillRect(px, py, 1, 1);
+          ge.fillRect(px + 1, py, 1, 1);
+        }
+      }
+      x += dx + (rnd() - 0.5) * 1.2;
+      y += dy + (rnd() - 0.5) * 1.2;
+      if (depth < 1 && i === Math.floor(n * 0.55)) walk(x, y, dx * 0.6 + dy * 0.5, dy * 0.6 - dx * 0.5, Math.floor(n * 0.45), 1, depth + 1);
+    }
+  };
+  // das quinas da boca, em diagonal; das bordas, mais curtas (um lado tem mais: a pedra não parte por igual)
+  walk(31, 10, -1.0, -0.55, 22, 2);
+  walk(64, 10, 0.95, -0.7, 12, 2);
+  walk(31, 43, -1.0, 0.45, 15, 2);
+  walk(64, 43, 1.0, 0.5, 26, 2);
+  walk(48, 10, 0.25, -1, 8, 1);
+  walk(64, 26, 1, 0.1, 14, 1);
+  walk(31, 30, -1, 0.2, 9, 1);
+  const tex = (c: HTMLCanvasElement) => {
+    const t = new THREE.CanvasTexture(c);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: tex(cm), ember: tex(ce) };
+}
+// o halo da escrita acesa no chão do nicho (o mesmo do IGUAL da lei no Tribunal), pontilhado: o alphaTest recorta a borda em pixel
+function haloTexture() {
+  const N = 32;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(N, N);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const r = Math.hypot((x + 0.5) / N - 0.5, (y + 0.5) / N - 0.5) * 2;
+      const k = Math.max(0, 1 - r);
+      const o = (y * N + x) * 4;
+      img.data[o] = img.data[o + 1] = img.data[o + 2] = 255;
+      img.data[o + 3] = Math.round(255 * k * k * (((x * 5 + y * 3) % 4) / 4 < k * 1.6 ? 1 : 0.35));
+    }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  return t;
+}
+
 export interface AltarEcoOpts {
   x0: number; // a face de dentro da parede da esquerda (o altar sai dela para +x)
   z: number; // o meio do altar
@@ -74,8 +162,12 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   const MY = (OY0 + OY1) / 2;
   const TOP = H + 0.1; // o tampo (a capa de pedra lavrada)
   const boxes: Box[] = [];
-  const B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
-    kit.box(x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, false);
+  // (cenógrafo, DESIGN.md §161 «A arte») O CORPO do altar em pedra ESCURA de um bloco só, a pedra das tábuas da Casa (`tabuaMat`): na mesma
+  // cantaria da parede ele sumia nela. O tampo, a base e a moldura da boca em pedra lavrada clara (`mat`): o altar do Tribunal (bloco, capa,
+  // degrau, a boca no meio, a mesma pedra que racha) com a fala do salão de pesos (o bloco maciço, a pedra escura que a Casa reserva ao que é dela)
+  const body = tabuaMat(2791);
+  const B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: THREE.Material = body) => {
+    kit.box(x1 - x0, y1 - y0, z1 - z0, m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, false);
     boxes.push({ min: new THREE.Vector3(x0, y0, z0), max: new THREE.Vector3(x1, y1, z1) });
   };
   // o bloco (o mesmo volume de antes: d × h × w) com a boca do nicho no meio da frente, e a capa
@@ -83,13 +175,35 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   B(X0, OY1, ZA, XF, H, ZB); // em cima
   B(X0, OY0, ZA, XF, OY1, AZ - OW / 2); // dos lados
   B(X0, OY0, AZ + OW / 2, XF, OY1, ZB);
-  B(X0, H, ZA - 0.06, XF + 0.12, TOP, ZB + 0.06); // a capa
-  // o fundo do nicho, escuro (sem luz: a boca se lê sempre como um buraco; o dado lá dentro tem brilho próprio), e o forro de dentro
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(OW, OW), new THREE.MeshBasicMaterial({ color: 0x07060a }));
+  B(X0, H, ZA - 0.06, XF + 0.12, TOP, ZB + 0.06, mat); // a capa
+  // a BASE (o degrau do altar do Tribunal) e a MOLDURA embaixo da capa (o perfil: capa, moldura, corpo). A moldura sai só 4 cm e fica 12 cm acima
+  // da boca: o raio do olho que passa rente à borda de cima da boca (e vê o DE NOVO no chão do nicho) passa por baixo dela
+  B(X0, 0, ZA - 0.07, XF + 0.08, 0.09, ZB + 0.07, mat);
+  B(X0, H - 0.05, ZA - 0.03, XF + 0.04, H, ZB + 0.03, mat);
+  // a MOLDURA DA BOCA, em pedra clara rente à face (6 mm para fora: o verificador mede a borda de cima da boca; a 6 mm, o DE NOVO continua inteiro
+  // de pé): as ombreiras, a verga e a SOLEIRA, que sai 5 cm (o lábio por onde o dado entra). Na pedra escura, a boca se lê de longe como uma porta
+  {
+    const FW = 0.06;
+    const FX0 = XF - 0.006;
+    const FX1 = XF + 0.006;
+    B(FX0, OY0 - FW, AZ - OW / 2 - FW, FX1, OY1 + FW, AZ - OW / 2, mat);
+    B(FX0, OY0 - FW, AZ + OW / 2, FX1, OY1 + FW, AZ + OW / 2 + FW, mat);
+    B(FX0, OY1, AZ - OW / 2, FX1, OY1 + FW, AZ + OW / 2, mat);
+    B(FX0, OY0 - 0.05, AZ - OW / 2 - FW - 0.02, XF + 0.05, OY0, AZ + OW / 2 + FW + 0.02, mat);
+  }
+  kit.contact(X0 + (D + 0.08) / 2, AZ, D + 0.7, W + 0.7);
+  // o fundo do nicho, escuro (sem luz: a boca se lê sempre como um buraco; o dado lá dentro tem brilho próprio), e o forro de dentro. (cenógrafo)
+  // Os dois esquentam com a luz de dentro (`glow`): na cena, o nicho inteiro acende, não só a escrita; depois fica uma brasa
+  const backM = new THREE.MeshBasicMaterial({ color: 0x07060a });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(OW, OW), backM);
   back.position.set(X0 + 0.1, MY, AZ);
   back.rotation.y = Math.PI / 2;
   kit.group.add(back);
   const inner = new THREE.MeshBasicMaterial({ color: 0x0f0d13 });
+  const IN_C0 = new THREE.Color(0x0f0d13);
+  const IN_C1 = new THREE.Color(0x5a3414);
+  const BACK_C0 = new THREE.Color(0x07060a);
+  const BACK_C1 = new THREE.Color(0x3a210c);
   const IN = D - 0.1;
   for (const [y, z, ry, rx, w, h] of [
     [MY, AZ - OW / 2 + 0.002, 0, 0, IN, OW], // (os lados: planos em x-y, virados para dentro)
@@ -131,6 +245,14 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   denovo.center.set(DNX, OY0 + 0.01, AZ);
   denovo.normal.set(0, 1, 0);
   kit.inscriptions.push(denovo);
+  // (cenógrafo) o HALO do DE NOVO aceso, no chão do nicho, embaixo do glifo (aditivo, o ouro da escrita da Casa): acende com ele, na cena, e fica
+  const haloM = new THREE.MeshBasicMaterial({ map: haloTexture(), color: 0xffa838, transparent: true, opacity: 0, alphaTest: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), haloM);
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.set(DNX, OY0 + 0.003, AZ);
+  halo.visible = false;
+  halo.userData.noCollide = true;
+  kit.group.add(halo);
   const showDenovo = (on: boolean, fire: number) => {
     if (on) denovo.reveal();
     else {
@@ -143,7 +265,10 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   // A PEDRA que tampa a boca (o grupo gira: a espessura fica em x)
   const slab = new THREE.Group();
   slab.rotation.y = Math.PI / 2;
-  slab.add(new THREE.Mesh(new THREE.BoxGeometry(OW - 0.02, OW - 0.02, 0.08), mat));
+  // (a pedra é um pedaço do corpo: a mesma pedra escura, com a textura em metros, como a dele)
+  const slabGeo = new THREE.BoxGeometry(OW - 0.02, OW - 0.02, 0.08);
+  worldBoxUV(slabGeo, 0, MY, AZ);
+  slab.add(new THREE.Mesh(slabGeo, body));
   const crack = new THREE.Mesh(new THREE.PlaneGeometry(OW - 0.04, OW - 0.04), new THREE.MeshBasicMaterial({ map: crackTexture(), transparent: true, alphaTest: 0.4, depthWrite: false }));
   crack.position.z = 0.041;
   crack.visible = false;
@@ -175,11 +300,26 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
     m.position.set(x, y, 0);
     seams.add(m);
   }
-  seams.position.set(XF + 0.003, MY, AZ);
+  seams.position.set(XF + 0.009, MY, AZ); // (na frente da moldura da boca, que fica 6 mm para fora)
   seams.rotation.y = Math.PI / 2;
   seams.renderOrder = 4;
   kit.group.add(seams);
   const glowLight = kit.light(X0 + 0.2, OY0 + 0.14, AZ, 0xffc070, 0);
+  // (cenógrafo) a rachadura que passa da pedra para a face do bloco (quente com a pedra rachada, fria depois: o altar fica partido) e a luz de dentro
+  // que vaza para o chão na frente da boca (uma poça aditiva; só existe enquanto há luz lá dentro)
+  const CF = crackFrontTextures();
+  const crackFrontM = new THREE.MeshLambertMaterial({ map: CF.map, emissiveMap: CF.ember, emissive: 0x000000, transparent: true, alphaTest: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const crackFront = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.84), crackFrontM);
+  crackFront.position.set(XF + 0.008, MY, AZ);
+  crackFront.rotation.y = Math.PI / 2;
+  crackFront.renderOrder = 3;
+  crackFront.visible = false;
+  crackFront.userData.noCollide = true;
+  kit.group.add(crackFront);
+  const poolM = kit.lightPool(XF + 0.68, AZ, 0.6, 0, 0xffb060);
+  const pool = kit.group.children[kit.group.children.length - 1];
+  pool.visible = false;
+  pool.userData.noCollide = true;
 
   // pó que cai da pedra (quando racha, quando é empurrada, quando fecha)
   const N = 40;
@@ -384,6 +524,19 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
     seamMat.opacity = (st === 'cracked' ? 0.8 : closed ? 1 : 0.25) * glow * (0.85 + 0.15 * Math.sin(performance.now() / 90));
     glowLight.intensity = glow * 9;
     if (st === 'ritual' && glowTo === 1) denovo.panels.forEach((p) => p.id && (p.fire = Math.max(p.fire ?? 0, Math.min(1, glow * 1.3))));
+    // (cenógrafo) o nicho esquenta com a luz de dentro; o halo segue o fogo do DE NOVO; a poça no chão só com a boca aberta e luz lá dentro; a
+    // rachadura da face aparece com a da pedra, quente enquanto ela está rachada e fria depois
+    const gk = Math.min(1, glow);
+    inner.color.copy(IN_C0).lerp(IN_C1, gk);
+    backM.color.copy(BACK_C0).lerp(BACK_C1, gk);
+    const dnFire = denovo.hidden ? 0 : (denovo.panels.find((p) => p.id)?.fire ?? 0);
+    haloM.opacity = 0.55 * dnFire * (0.75 + 0.25 * gk);
+    halo.visible = haloM.opacity > 0.01;
+    const mouthOpen = st === 'open' || st === 'done' || (st === 'ritual' && slabK < 0.6);
+    poolM.opacity = 0.16 * gk; // (um vazamento: forte, o pontilhado da poça virava um xadrez vermelho na frente da base)
+    pool.visible = mouthOpen && poolM.opacity > 0.01;
+    crackFront.visible = st !== 'sealed';
+    crackFrontM.emissive.setScalar(st === 'cracked' || st === 'pushing' ? 1 : 0);
     // o pó
     if (dustT > 0) {
       dustT -= dt;

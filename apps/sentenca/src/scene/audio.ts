@@ -3,7 +3,7 @@
 // do soundfont FluidR3_GM. A música é composta em tempo real, tocando essas notas gravadas: uma para a tela inicial ("O Poço")
 // e uma para o jogo, que toca em FRASES com silêncios entre elas (DESIGN.md §79). Créditos em public/audio/CREDITS.txt.
 // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
-import { chapterRoom } from './ambience';
+import { chapterRoom, type ChapterRoom } from './ambience';
 import { phrase2, type Note2 } from './music2';
 
 export type SfxName =
@@ -77,7 +77,10 @@ export type SfxName =
   | 'liftStop'
   | 'scaleSettle'
   | 'heavyDrag'
-  | 'houseSettle';
+  | 'houseSettle'
+  // a placa de pressão SUBINDO DO CHÃO (a da porta da Balança Grande, que estava escondida: ~1,2 s): a trava de baixo solta, a laje pesada sobe
+  // raspando no trilho de ferro e assenta rente ao chão (não é a placa que volta depois do peso: essa é o `plateUp`)
+  | 'plateRise';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -99,13 +102,14 @@ export interface AmbientState {
   dark?: number; // 0..1 o escuro da Casa: a música também recua
   quiet?: boolean; // área livre / respiro: menos música (frases curtas, silêncios longos; §79)
   chapter?: number; // o capítulo da sala (padrão 1): escolhe o QUARTO, a camada de ambiente (ambience.ts, CHAPTER_ROOM)
+  quarto?: Partial<ChapterRoom>; // o que ESTA sala muda no quarto do capítulo (Room.ambience.quarto; o salão de 28 m da Balança Grande)
 }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 11;
+const AUDIO_VERSION = 12;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -120,6 +124,8 @@ const SFX_FILES = [
   'plate_down', 'plate_up', 'weight_down', 'weight_up', 'chain_run', 'lift_run', 'lift_start', 'lift_stop', 'scale_settle', 'heavy_drag',
   // a assinatura de cada face na troca (DESIGN.md §147)
   'face_fire', 'face_weight', 'face_echo',
+  // o fim do capítulo 2 (DESIGN.md §162): a placa da porta subindo do chão
+  'plate_rise',
 ];
 // as gotas grandes do drip2.mp3 (início em s; ~0,66 s cada) e os dois rangidos de ferro do c2_iron.mp3 (início, duração)
 const DRIPS2 = [0, 0.7, 1.4, 2.1];
@@ -337,6 +343,15 @@ export class Sfx {
   private qTone = 1;
   private chainN = 0; // (o próximo trecho do puxão de corrente: em rodízio, sem sorteio)
   private paramAt = 0;
+  // o ECO DO POÇO (salas muito altas: o salão de 28 m da Balança Grande): a reflexão do chão no teto e de volta, e a de parede a parede, que se
+  // repetem um pouco. Só processamento dos sons do mundo (os mesmos que vão para a reverberação); fica em zero onde o quarto não pede
+  private shaftIn: GainNode | null = null;
+  private shaftD: DelayNode | null = null;
+  private quartoKey: Partial<ChapterRoom> | undefined = undefined; // (o quarto da sala, montado só quando a sala muda: nada é criado a cada quadro)
+  private quartoCh = 1;
+  private quartoQ: ChapterRoom = chapterRoom(1);
+  // os últimos passos do jogador (quando, qual gravação, como tocou): o 1º ECO os devolve (`echoSteps`, o fecho do capítulo 2)
+  private stepHist: { t: number; b: AudioBuffer; rate: number; cut: number; vol: number; side: 'l' | 'r' }[] = [];
   private foot = 0; // pé esquerdo / direito (alternam sempre na mesma ordem)
   private duckUntil = 0; // até quando o ambiente fica mais baixo (uma porta, um erro)
   private lastStep = 0;
@@ -392,7 +407,7 @@ export class Sfx {
   }
   // (testes) o ambiente como o motor de som o vê agora
   debug() {
-    return { chapter: this.amb.chapter ?? 1, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null };
+    return { chapter: this.amb.chapter ?? 1, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null };
   }
   // (testes) o estado da música: qual toca, em que fase, quanto falta
   music() {
@@ -607,6 +622,30 @@ export class Sfx {
     this.space.connect(this.spaceLP);
     this.spaceLP.connect(convS).connect(this.shortRet).connect(this.master);
     this.spaceLP.connect(this.longSend).connect(this.verbSend);
+    // o eco do poço: duas reflexões (chão-teto-chão e parede-parede), a primeira se repetindo baixo, abafadas (pedra molhada não devolve o
+    // agudo), e a cauda longa por cima delas. Nasce em zero (nenhuma sala do capítulo 1 a usa)
+    this.shaftIn = ac.createGain();
+    this.shaftIn.gain.value = 0;
+    this.shaftD = ac.createDelay(0.5);
+    this.shaftD.delayTime.value = 0.165;
+    const sd2 = ac.createDelay(0.5);
+    sd2.delayTime.value = 0.118;
+    const sLP = ac.createBiquadFilter();
+    sLP.type = 'lowpass';
+    sLP.frequency.value = 1500;
+    sLP.Q.value = 0.4;
+    const sFb = ac.createGain();
+    sFb.gain.value = 0.3;
+    const s2g = ac.createGain();
+    s2g.gain.value = 0.6;
+    const sOut = ac.createGain();
+    sOut.gain.value = 0.55;
+    this.spaceLP.connect(this.shaftIn);
+    this.shaftIn.connect(this.shaftD).connect(sLP);
+    this.shaftIn.connect(sd2).connect(s2g).connect(sLP);
+    sLP.connect(sFb).connect(this.shaftD);
+    sLP.connect(sOut).connect(this.master);
+    sOut.connect(this.longSend);
     this.loadP = this.loadAll();
     if (!real) this.start();
     return this.loadP;
@@ -1193,6 +1232,13 @@ export class Sfx {
       case 'plateUp':
         this.sample('plate_up', 0.55 * v, 1, 0, 0.3); // (voltar é mais leve que afundar)
         break;
+      // a placa que estava escondida SOBE DO CHÃO (1,2 s, o tempo da laje na sala): o mecanismo solta embaixo, a pedra sobe raspando no trilho
+      // e assenta rente ao chão aos 1,2 s, com a lingueta. É a saída do capítulo: a música abre um pouco de espaço, o ambiente baixa
+      case 'plateRise':
+        this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+        this.duckMusic(0.7, 1.3, 1.2);
+        this.sample('plate_rise', 0.72 * v, 1, 0, 0.4);
+        break;
       // o contrapeso desce (a corrente acelera e o peso bate no fundo aos 2,2 s, com o grave do poço) e sobe (a catraca, a trava lá em cima)
       case 'weightDown':
         this.duckMusic(0.6, 2.6, 1.6);
@@ -1386,6 +1432,8 @@ export class Sfx {
     const rate = { stone: 0.94, stair: 0.9, rubble: 0.95, rug: 0.86, plate: 0.84, water: 0.9, wet: 0.93 }[surface];
     const cut = { stone: 2600, stair: 2300, rubble: 3600, rug: 700, plate: 950, water: 2400, wet: 4200 }[surface];
     const verb = { stone: 0.16, stair: 0.18, rubble: 0.14, rug: 0.03, plate: 0.14, water: 0.12, wet: 0.18 }[surface];
+    this.stepHist.push({ t: now, b, rate, cut, vol, side });
+    if (this.stepHist.length > 8) this.stepHist.shift();
     const s = ac.createBufferSource();
     s.buffer = b;
     s.playbackRate.value = rate;
@@ -1410,6 +1458,71 @@ export class Sfx {
     v.gain.value = verb * (0.6 + 0.8 * this.sizeLevel) * (1 + (this.ambBoost - 1) * 0.8);
     out.connect(v).connect(this.space);
     s.start(now);
+  }
+
+  // O 1º ECO (o fecho do capítulo 2, DESIGN.md §162; o molde 2→3 de docs/cap2/cena_entre_capitulos.md §9: «os passos voltam atrasados»). Muito
+  // depois de o jogador parar, os ÚLTIMOS PASSOS DELE voltam do salão: as mesmas gravações, no mesmo pé e no mesmo ritmo (um pouco mais
+  // espaçado), cada um mais longe que o anterior (mais baixo, mais abafado, mais sala), como se voltassem andando para dentro do salão; e o
+  // último ainda se repete 0,40 s depois, como a assinatura do Eco na troca de face (`faceMark`). Não é a reverberação da sala: é a sequência
+  // dele, devolvida inteira e tarde. Nunca um passo que ele não deu (nada de «outra pessoa» andando: HISTORIA.md E2, força 0).
+  // `delay` = daqui a quanto (s); `n` = quantos passos (até 6); `pan` = de que lado vem o salão; `vol` = o volume (1 = o de sempre)
+  echoSteps(o: { delay?: number; n?: number; pan?: number; vol?: number } = {}) {
+    const ac = this.ac;
+    if (!ac || this.mode === 2) return;
+    const now = ac.currentTime;
+    const n = Math.max(2, Math.min(6, o.n ?? 3)); // (três: o tempo de voltarem antes de a música do cartão crescer)
+    // a última caminhada (sem parada de mais de 1,2 s entre um passo e outro), dos últimos 30 s
+    const all = this.stepHist.filter((s) => now - s.t < 30);
+    let k = all.length - 1;
+    while (k > 0 && all[k].t - all[k - 1].t < 1.2 && all.length - k < n) k--;
+    let h = all.slice(Math.max(0, k));
+    if (h.length < 2) {
+      // (sem caminhada lembrada: um jogo carregado no vão da porta) os passos de pedra, no ritmo de quem anda
+      const L = this.buf.get('step_stone_l');
+      const R = this.buf.get('step_stone_r');
+      if (!L || !R) return;
+      h = [0, 1, 2, 3, 4, 5].slice(0, n).map((i) => ({ t: i * 0.52, b: i % 2 ? R : L, rate: 0.94, cut: 2600, vol: 0.36, side: i % 2 ? ('r' as const) : ('l' as const) }));
+    }
+    this.dbg('echoSteps');
+    const t0 = now + (o.delay ?? 0);
+    const V = 0.55 * (o.vol ?? 1);
+    const pan = Math.max(-1, Math.min(1, o.pan ?? 0));
+    const m = h.length;
+    const one = (s: (typeof h)[number], at: number, gain: number, lp: number, far: number) => {
+      const src = ac.createBufferSource();
+      src.buffer = s.b;
+      src.playbackRate.value = s.rate * 0.98;
+      const f = ac.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = Math.min(s.cut, lp);
+      f.Q.value = 0.5;
+      const g = ac.createGain();
+      g.gain.value = gain;
+      src.connect(f).connect(g);
+      let out: AudioNode = g;
+      if (ac.createStereoPanner) {
+        const p = ac.createStereoPanner();
+        p.pan.value = Math.max(-1, Math.min(1, pan + (s.side === 'l' ? -0.06 : 0.06)));
+        g.connect(p);
+        out = p;
+      }
+      out.connect(this.bus);
+      const v = ac.createGain();
+      v.gain.value = far;
+      out.connect(v).connect(this.verbSend); // (a cauda longa, sempre: vem lá do fundo do salão)
+      const w = ac.createGain();
+      w.gain.value = 0.25;
+      out.connect(w).connect(this.space); // (e a sala onde está: no salão alto, o eco do poço)
+      src.start(at);
+    };
+    let last = t0;
+    h.forEach((s, i) => {
+      const d = m > 1 ? i / (m - 1) : 0; // 0 = o primeiro, mais perto .. 1 = o último, lá no fundo
+      last = t0 + (s.t - h[0].t) * 1.1;
+      one(s, last, s.vol * V * (1 - 0.35 * d), 1500 - 550 * d, 0.18 + 0.27 * d);
+    });
+    const z = h[m - 1];
+    one(z, last + 0.4, z.vol * V * 0.4, 760, 0.55);
   }
 
   // um "risquinho": pedaço curto de uma gravação de giz (início e fim suaves), em ponto aleatório
@@ -1556,7 +1669,13 @@ export class Sfx {
     this.windMod += (this.windModTo - this.windMod) * Math.min(1, dt * 0.45);
     this.darkLevel += ((a.dark ?? 0) - this.darkLevel) * Math.min(1, dt * 6);
     // o QUARTO do capítulo (ambience.ts): de uma sala a outra de outro capítulo, a reverberação e o "ar" mudam devagar (~1,5 s)
-    const Q = chapterRoom(a.chapter);
+    // (e o que a sala muda nele, `quarto`: o salão de 28 m tem a cauda longa, o eco do poço e as gotas lá do alto)
+    if (a.quarto !== this.quartoKey || (a.chapter ?? 1) !== this.quartoCh) {
+      this.quartoKey = a.quarto;
+      this.quartoCh = a.chapter ?? 1;
+      this.quartoQ = a.quarto ? { ...chapterRoom(a.chapter), ...a.quarto } : chapterRoom(a.chapter);
+    }
+    const Q = this.quartoQ;
     const qk = Math.min(1, dt * 0.7);
     this.qSize += (Q.sizeK - this.qSize) * qk;
     this.qNear += (Q.nearK - this.qNear) * qk;
@@ -1575,6 +1694,8 @@ export class Sfx {
       // espaço": são o chão do som, graves ou baixos, e não cobrem porta, erro nem dado
       const amb = (1 + (boost - 1) * 0.7) * (a.paused ? 0.45 : 1);
       this.spaceLP?.frequency.setTargetAtTime(Q.verbLP, now, 0.8);
+      this.shaftIn?.gain.setTargetAtTime(on ? (Q.shaft ?? 0) : 0, now, 0.8);
+      if (Q.shaft && this.shaftD) this.shaftD.delayTime.setTargetAtTime(Q.shaftT ?? 0.165, now, 0.5);
       this.qAir?.set(on ? Q.air * (0.75 + 0.45 * this.sizeLevel) * amb * (now < this.duckUntil ? 0.8 : 1) : 0, now, 1.2);
       const near = Q.trickleNear * a.drip;
       this.qTrickle?.set(on ? (Q.trickle + near) * amb * (now < this.duckUntil ? 0.6 : 1) : 0, now, 0.8);

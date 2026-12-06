@@ -49,7 +49,10 @@ export interface ChapterRoom {
   verbLP: number; // o brilho da reverberação (Hz): pedra molhada e teto baixo abafam o agudo do eco
   sizeK: number; // a cauda longa da reverberação (o tamanho da sala multiplicado): teto baixo = menos cauda
   nearK: number; // as reflexões de perto (a sala curta): teto baixo e pilares grossos = mais
+  shaft?: number; // o ECO DO POÇO (salas muito altas): quanto dos sons do mundo volta do teto, abafado e repetido baixo; 0/ausente = nada
+  shaftT?: number; // e em quanto tempo (s): ida e volta até o teto (28 m ≈ 0,165 s)
 }
+// (uma sala muda o quarto do capítulo dela com `Room.ambience.quarto`, só nos campos que quiser; o motor monta a mistura quando a sala muda)
 
 export const CHAPTER_ROOM: Record<number, ChapterRoom> = {
   // 1 · Fogo: a borda, catacumba seca, com luz de fora; é o som de sempre (DESIGN.md §60)

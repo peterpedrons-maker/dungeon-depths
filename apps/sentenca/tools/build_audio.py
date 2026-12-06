@@ -602,6 +602,36 @@ if want('face_weight'):
 if want('face_echo'):
     wr(fade(trim(rd(f'{C1}/hit_04.ogg', af='lowpass=f=3200,highpass=f=120')), 0.002, 0.15)[:int(0.3 * SR)], 'face_echo', peak=-3)
 
+# ══ 7ª leva: O FIM DO CAPÍTULO 2 (DESIGN.md §162) ═════════════════════════════════════════════════════════════════════════
+# A placa da porta da Balança Grande SOBE DO CHÃO (~1,45 s; a laje leva 1,2 s na sala, com a curva suave de lá: devagar, depressa, devagar).
+# Não é a placa que volta depois do peso (plate_up): é uma laje de 1,4 m que estava escondida e sobe por um trilho de ferro. Embaixo do chão o
+# mecanismo solta (o tranco de um mecanismo de verdade, bmaczero, mais grave, e o peso do pedregulho); a pedra sobe raspando (a porta de pedra de
+# bonebrah, mais lenta e grave) com o ferro da guia raspando junto (a raspagem de metal da garagem de bart, uma oitava abaixo e abafada), os dois
+# acompanhando a velocidade da laje; aos 1,2 s ela assenta rente ao chão (o baque da porta de pedra travando, rubberduck) e a lingueta cai
+# (bmaczero), com um grão de pedrisco. Downloads novos: mechanical1.wav e lightclunk1.wav (Mechanical Sounds, bmaczero, CC0, a mesma página das
+# travas da placa de pressão da 5ª leva).
+if want('plate_rise'):
+    T, U = 0.1, 1.2  # (a laje começa a subir aos 0,1 s, quando a trava solta, e chega aos 1,2 s)
+    rel = fade(trim(rd(p('mechanical1.wav'), af=rate(0.62, 'lowpass=f=2400,highpass=f=60'))), 0, 0.2)[:int(0.55 * SR)]
+    jolt = fade(trim(rd(p('boulder_drop.ogg'), af='lowpass=f=450'))[:int(0.22 * SR)], 0, 0.12)
+    n = int((U - T + 0.05) * SR)
+    u = np.linspace(0, 1, n)
+    speed = (6 * u * (1 - u)) ** 0.8  # (a velocidade da curva suave da sala, que nasce e morre em zero)
+    speed = np.maximum(speed, 0.12) * np.interp(u, [0, 0.06, 1], [0, 1, 1])
+    grind = rd(p('stone_door.ogg'), 0.25, None, rate(0.7, 'lowpass=f=1500,highpass=f=70'))
+    grind = np.resize(grind, n) * speed
+    # (o raspar da pedra na pedra, no meio do espectro: é o que o alto-falante do celular deixa passar)
+    scr = rd(p('scrape-5.ogg'), 0.1, None, rate(0.8, 'highpass=f=250,lowpass=f=3000'))
+    scr = np.resize(rmsn(scr), n) * speed
+    rail = rd(f'{WS}/workshop - scrape3.wav', 0.05, None, rate(0.5, 'highpass=f=200,lowpass=f=2600'))
+    rail = np.resize(rmsn(rail), n) * speed ** 1.3
+    seat = fade(trim(rd(C1 + '/slam_02.ogg', af=rate(0.72, 'lowpass=f=1400,highpass=f=40'))), 0, 0.2)
+    mass = fade(trim(rd(p('boulder_drop.ogg'), af='lowpass=f=600'))[:int(0.18 * SR)], 0, 0.1)
+    pawl = fade(trim(rd(p('lightclunk1.wav'), af=rate(0.7, 'lowpass=f=3500,highpass=f=150'))), 0, 0.12)
+    grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_06.ogg', af='highpass=f=500,lowpass=f=6000')), 0, 0.12)
+    wr(cut(mix((nrm(rel), 0, -6), (nrm(jolt), 0.02, -12), (nrm(grind), T, -4), (nrm(scr), T, -3), (nrm(rail), T, -8), (nrm(seat), U, 0), (nrm(mass), U, -9),
+               (nrm(pawl), U + 0.09, -12), (nrm(grit), U + 0.04, -24)), U + 0.45, 0.25), 'plate_rise', peak=-3)
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto
 NOTE = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
 def name(m):

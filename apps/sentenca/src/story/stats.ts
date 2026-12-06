@@ -50,6 +50,7 @@ const EVENTS = {
   'novo-jogo': 'Começou um jogo novo',
   continuou: 'Continuou um jogo salvo',
   'fim-capitulo-1': 'Terminou o capítulo 1',
+  'fim-capitulo-2': 'Terminou o capítulo 2',
   'idioma-pt': 'Escolheu português',
   'idioma-en': 'Escolheu inglês',
   'idioma-es': 'Escolheu espanhol',

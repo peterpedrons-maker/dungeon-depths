@@ -1,5 +1,6 @@
 // A PASSAGEM ENTRE CAPÍTULOS (DESIGN.md §122): a Casa pende, os cartões de capítulo, a descida do Poço de Carga.
 // Saiu do scene.ts (DESIGN.md §145); o estado compartilhado chega pelo contexto (cx).
+import { GEMS } from '../../story/gems';
 import * as THREE from 'three';
 import { T, type Text } from '../../i18n';
 import { roomTitle } from '../../story/roomnames';
@@ -175,11 +176,13 @@ export function createPassage(cx: PassageCtx) {
     });
     if (p.mode === 'fim') {
       quakeTick(p, t, PS.quake);
+      // (o fecho do capítulo 2) o 1º ECO: passado o tremor, na quietude antes do cartão, os últimos passos dele voltam do salão (DESIGN.md §162)
+      if (fimN === 2) once('eco', PS.quake + 6.2, () => cx.sfx.echoSteps()); // (6,2 s: depois do último baque do tremor, a laje longe)
       // sem capítulo 2 no jogo, a passagem para no cartão de fecho e a tela de fim aparece por cima dele
       if (p.end && t >= p.end) {
         cx.passage = null;
         cx.passRoll = 0;
-        cx.opts.onComplete?.({ gem: cx.gems > 0 });
+        cx.opts.onComplete?.({ gem: cx.gems >= GEMS.filter((x) => x.chapter === fimN).length, cap: fimN }); // (gem: todas as do capítulo; DESIGN.md §161)
       }
       return;
     }

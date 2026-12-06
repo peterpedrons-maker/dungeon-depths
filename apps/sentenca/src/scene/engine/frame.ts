@@ -807,7 +807,7 @@ export function createFrame(cx: FrameCtx) {
       cx.saveIn = 0.5;
       // (com o capítulo 2 no jogo, a passagem 1→2 já foi dada na entrada dele; no fim dele, a passagem de fecho 2→3, até o cartão e a tela de fim)
       if (fim2) startPassage('fim', 2);
-      else if (CAP2) opts.onComplete?.({ gem: cx.gems > 0 });
+      else if (CAP2) opts.onComplete?.({ gem: cx.gems >= GEMS.filter((x) => x.chapter === 1).length, cap: 1 });
       else startPassage();
     }
     // COM O CAPÍTULO 2 NO JOGO (?cap2=1): a passagem começa quando o jogador entra no Poço de Carga (a sala com `passage`; uma vez só: o marco

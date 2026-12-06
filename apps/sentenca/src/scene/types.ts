@@ -17,6 +17,9 @@ export interface Ambience {
   // quanto venta neste ponto (0..1): cresce perto das aberturas (céu, boca de poço, janelas). Use `windNear` (ambience.ts) para montar.
   wind?(x: number, z: number, feetY: number): number;
   drips?: { x: number; y: number; z: number }[]; // onde pinga (umidade); ouvem-se até ~9 m
+  // o que ESTA sala muda no quarto do capítulo (ambience.ts, ChapterRoom: a cauda da reverberação, o eco do poço, as gotas...), só os campos
+  // que quiser; o salão de 28 m da Balança Grande (rooms/c2salaoSom.ts)
+  quarto?: Partial<import('./ambience').ChapterRoom>;
   // área livre / respiro: menos música (frases de uma volta só e silêncios mais longos), para o lugar falar sozinho (DESIGN.md §79)
   quiet?: boolean;
 }
@@ -62,7 +65,7 @@ export interface Ctx {
   // 'spread' = o fogo que CORRE (canaleta, friso) acende algo sozinho: só o som, sem a cena do dado queimando
   // 'rise' = pilar subindo do chão (2,2 s)
   // 'altarCrack' / 'altarPush' = a pedra do altar do Tribunal racha / é empurrada (DESIGN.md §77)
-  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle', key?: string): void;
+  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise', key?: string): void;
   // a luz que escreve uma frase acesa passou pelo símbolo i de n (`at` = onde ele está, local da sala): a nota que acompanha a onda (§60)
   glyphLight?(i: number, n: number, at: THREE.Vector3): void;
   // pegou a gema `id` (story/gems.ts) que estava em `at` (local da sala): toca a cena da gema e ela vai para o fundo do caderno; `cap` = a

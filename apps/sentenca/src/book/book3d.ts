@@ -473,8 +473,9 @@ export function createDiaryBook(env: BookEnv) {
   // o personagem pensa (por face; as dos outros altares ficam com o narrador)
   const FACE_THOUGHT: Record<number, Text[]> = {
     2: [Tr('Agora são duas.', 'Now there are two.', 'Ahora son dos.'), Tr('O símbolo que acendeu na parede.', 'The symbol that lit up on the wall.', 'El símbolo que se encendió en la pared.')],
-    // (o Eco, no altar da Balança Grande, DESIGN.md §161; PROVISÓRIO, a linha que o §149 já previa: o narrador revisa e decide se há uma 2ª)
-    1: [Tr('Agora são três.', 'Now there are three.', 'Ahora son tres.')],
+    // (o Eco, no altar da Balança Grande, DESIGN.md §161; narrador, 06/12: a 2ª linha repete a forma da do Peso, um eco da frase, e liga o glifo
+    // novo ao único lugar onde o jogador o viu, o chão do nicho que a pedra escondia; docs/cap2/textos.md §5)
+    1: [Tr('Agora são três.', 'Now there are three.', 'Ahora son tres.'), Tr('O símbolo que acendeu atrás da pedra.', 'The symbol that lit up behind the stone.', 'El símbolo que se encendió detrás de la piedra.')],
   };
   let faceThink: { n: number; wait: number } | null = null; // abriu na face nova: o pensamento sai ~0,6 s depois de a página assentar
   // fase: idle (sem tutorial) · intro · pick (no índice, esperando o toque na parte) · go (indo até a folha) · say (pensando) · task · back (voltando

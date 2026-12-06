@@ -38,9 +38,10 @@ import { makeBurnLine } from '../burnline';
 import { lisaMat } from './c2cestos';
 import { ropeMat0 } from './c2lousapedra';
 import { shotGate, slopedWall, stairs } from './shell';
-import { bronzeMats, buildSalao, dressArmacao, dressBeam, GALERIA, mergeFlatSince, tabuaMat } from './c2salao';
+import { bronzeMats, buildSalao, dressArmacao, dressBeam, GALERIA, mergeFlatSince, plateReveal, tabuaMat } from './c2salao';
 import { PLANTA_ON, planDoors } from '../plan';
 import { makeAltarEco } from './c2altareco';
+import { salaoAmbience } from './c2salaoSom';
 import { plateTexture } from '../textures';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -487,6 +488,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     kit.zone('plate', (x, z) => plateG.position.y > -0.01 && Math.abs(x - PLC.x) < PLC.half && Math.abs(z - PLC.z) < PLC.half);
   }
   const plateBox: Box = { min: V(PLC.x - PLC.half, -1, PLC.z - PLC.half), max: V(PLC.x + PLC.half, -0.9, PLC.z + PLC.half) };
+  const plateFx = plateReveal(kit, PLC.x, PLC.z, PLC.half); // (cenógrafo) a junta escura em volta e o pó quando ela sobe: lê-se do altar, a 11 m
   {
     const L = SALA.lei;
     const w = L.w.length * 124 * (L.size / 96) + (L.w.length - 1) * L.size * 0.55 + 0.4;
@@ -840,10 +842,11 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     const pz = ctx.player.pos.z;
     if (pz > Z0 + 1) entrou = true;
     const up = solved && altar.done() && altar.placa() ? 1 : 0;
-    if (up && plateK === 0) ctx.sfx('plateUp');
+    if (up && plateK === 0) ctx.sfx('plateRise');
     plateK = Math.min(1, Math.max(0, plateK + (up ? dt / 1.2 : -dt)));
     const e = plateK * plateK * (3 - 2 * plateK);
     plateG.position.y = (-PLC.top - 0.02) * (1 - e);
+    plateFx(plateK, dt);
     plateBox.min.y = plateK > 0.95 ? 0 : -1;
     plateBox.max.y = plateK > 0.95 ? PLC.top : -0.9;
     const pressed = d.state === 'rest' && d.face === 2 && onPlate();
@@ -1062,7 +1065,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
     // o VÃO da grade da s17 (na parede da entrada, à esquerda, 4,7 m acima do chão): por ele se vê o desvio do Ensaio
     // (a galeria do Mirante lá em cima NÃO é desenhada daqui, por desempenho: c2salao.ts põe a boca dela no escuro; do Mirante, sim, a s18 se vê)
     views: [{ room: 'O Ensaio', box: [BOCA.x0, BOCA.y0, Z1 - 0.1, BOCA.x1, BOCA.y1, Z1 + TW + 0.1] }],
-    ambience: { size: 1.4 },
+    ambience: salaoAmbience(), // (o som do salão de 28 m: c2salaoSom.ts)
     rects: (feetY: number) => {
       const out: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.9), ...movel.rects];
       if (feetY > PAT - 1) out.push(...entrance.rects());
