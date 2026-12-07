@@ -15,7 +15,7 @@
 // 5-10; o dado na 14.
 // (As pedras e as barras penduradas ficam fora da colisão: estão acima da cabeça, e o arremesso de Fogo até as cordas passa por ali, como os
 // pesos da Balança do capítulo 1. Caídas, são sólidas.)
-// A ARTE (cenógrafo, DESIGN.md §130.1; a lousa única é de 07/12 e a arte dela fica para o cenógrafo): a sala de ditado da Casa. No teto, a mesma
+// A ARTE (cenógrafo, DESIGN.md §130.1 e §173.1, a da lousa única): a sala de ditado da Casa. No teto, a mesma
 // grade do chão em nervuras de pedra: a Casa pendura as pedras ali e, no escuro, puxa as cordas de volta pelos furos de ferro (em volta de cada
 // furo, a fuligem velha de quem queimou cordas antes). O que PESA é pedra aferida, lisa e clara; o resto é estrutura escura. Os quadros são de
 // ardósia, com cantoneiras de ferro. À direita da lousa, pela grade da parede sul, o corredor frio que vai ao fundo do salão.
@@ -323,6 +323,14 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
   // o pai de cada peça de baixo (a de cima que a segura pelo elo)
   const paiDe = LOUSA.itens.map((_, i) => LOUSA.itens.findIndex((o) => o.elo === i));
   const ropeGeo = new THREE.BoxGeometry(0.055, 1, 0.055);
+  // (cenógrafo, §173.1) a corda de cada peça (um material por corda: a mira clareia só ela, o fogo escurece só ela). Os NÓS também são dela:
+  // o nó em cima do olhal anda com a pedra (caída, ela leva o nó queimado); o nó de cima do ELO fica no olhal de baixo da barra de cima. Mirar o
+  // elo clareia os dois nós dele, de barra a barra; mirar a corda de cima, a corda até o teto. As duas são da mesma corda, na mesma cor.
+  const ropeMats = LOUSA.itens.map(() => ropeMat0().clone());
+  const knot = (P: Parts, mat: THREE.Material, x: number, y: number, z: number) => {
+    P.box(0.1, 0.07, 0.1, mat, x, y, z);
+    P.box(0.035, 0.1, 0.035, mat, x + 0.05, y - 0.07, z + 0.02); // (a ponta que sobra do nó)
+  };
   const pecas: Peca[] = LOUSA.itens.map((it, i) => {
     const alto = it.elo != null;
     const y0 = alto ? G.alto : G.baixo;
@@ -351,17 +359,41 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
       yTop = y0 + G.pedra.h + lift + G.barra;
       const yb = y0 + G.pedra.h + lift + G.barra / 2;
       P.add(turned(new THREE.BoxGeometry(0.15, G.barra, len), barIron(), rx, yb, rz, yaw));
+      const base = y0 + G.pedra.h; // (o alto do estribo da pedra)
       for (const c of [a, b]) {
-        const sh = G.barra + 0.03 + lift;
-        P.add(turned(new THREE.BoxGeometry(0.2, sh, 0.2), M.ironDark, c.x, y0 + G.pedra.h + sh / 2 - 0.0125, c.z, yaw)); // a sela (o poste, na de cima)
+        if (lift > 0) {
+          // (cenógrafo, §173.1) A SELA ALTA da barra de cima é um CAVALETE: a chapa no estribo, duas pernas em A e o berço de duas bochechas em
+          // que a barra deita. Entre a pedra e a barra fica AR (de baixo e de lado se vê o vão): pendurada, ela lê «mais alta que a outra»; caída,
+          // a barra passa por cima da de baixo nas pernas dela. (O poste cheio de antes lia como uma pedra mais alta.)
+          P.add(turned(new THREE.BoxGeometry(0.4, 0.025, 0.12), M.ironDark, c.x, base + 0.0125, c.z, yaw));
+          const legA = Math.atan2(0.13, lift);
+          const legL = Math.hypot(0.13, lift);
+          for (const s of [-1, 1]) {
+            P.add(turned(new THREE.BoxGeometry(0.045, legL, 0.07).rotateZ(s * legA).translate(s * 0.105, lift / 2, 0), M.ironDark, c.x, base, c.z, yaw));
+            P.add(turned(new THREE.BoxGeometry(0.03, 0.12, 0.15).translate(s * 0.09, lift + G.barra / 2, 0), M.ironDark, c.x, base, c.z, yaw)); // a bochecha
+          }
+          P.add(turned(new THREE.BoxGeometry(0.21, 0.02, 0.15).translate(0, lift - 0.01, 0), M.ironDark, c.x, base, c.z, yaw)); // o berço
+        } else {
+          const sh = G.barra + 0.03;
+          P.add(turned(new THREE.BoxGeometry(0.2, sh, 0.2), M.ironDark, c.x, base + sh / 2 - 0.0125, c.z, yaw)); // a sela baixa
+        }
         P.add(turned(new THREE.BoxGeometry(0.06, 0.03, 0.06), barIron(), c.x, yTop + 0.03, c.z, yaw)); // a cabeça do parafuso
       }
       P.add(turned(new THREE.BoxGeometry(0.045, 0.13, 0.24), barIron(), rx, yTop + 0.065, rz, yaw)); // a orelha
       P.add(turned(new THREE.BoxGeometry(0.22, 0.03, 0.3), M.ironDark, rx, yTop + 0.012, rz, yaw)); // (a chapa da orelha, rebitada na barra)
       P.add(turned(new THREE.TorusGeometry(0.085, 0.026, 5, 10), barIron(), rx, yTop + 0.13, rz, yaw + Math.PI / 2)); // a argola
-    }
+      knot(P, ropeMats[i], rx, yTop + 0.27, rz);
+      if (it.elo != null) {
+        // (cenógrafo, §173.1) o OLHAL DE BAIXO da barra de cima, no cruzamento: o elo amarra AQUI (não atravessa a barra). A chapa por baixo da
+        // barra, a argola pendurada e o nó do elo, da corda do elo
+        const y1 = base + lift;
+        P.add(turned(new THREE.BoxGeometry(0.2, 0.025, 0.2), M.ironDark, rx, y1 - 0.0125, rz, yaw));
+        P.add(turned(new THREE.TorusGeometry(0.06, 0.022, 5, 10), barIron(), rx, y1 - 0.085, rz, yaw + Math.PI / 2));
+        knot(P, ropeMats[it.elo], rx, y1 - 0.19, rz);
+      }
+    } else knot(P, ropeMats[i], rx, yTop + 0.24, rz); // (o nó em cima do olhal da pedra sozinha)
     P.bake(g, null, true);
-    const ropeMat = ropeMat0().clone();
+    const ropeMat = ropeMats[i];
     const rope = new THREE.Mesh(ropeGeo, ropeMat);
     rope.userData.noCollide = true; // (fina, acima da cabeça)
     kit.group.add(rope);
@@ -438,8 +470,19 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     const slate = new THREE.Mesh(new THREE.BoxGeometry(nx ? SLATE : wU, hY, nx ? wU : SLATE), slateMat());
     slate.position.copy(sl);
     B.add(slate);
-    const s0 = at(-wU / 2, yc - hY / 2, -0.01);
-    const s1 = at(wU / 2, yc + hY / 2, SLATE);
+    // (cenógrafo, §173.1) A MOLDURA DE PEDRA LAVRADA em volta da ardósia: o quadro é parte da parede (como uma estela), não uma tábua pendurada.
+    // Saliente 6 cm (2 cm à frente da escrita: não tapa nada de lado); a verga de cima um pouco mais larga e funda. Sem peitoril (nada de prateleira).
+    const FW = 0.1;
+    const FD = 0.06;
+    const stoneAt = (lu: number, ly: number, ln: number, u: number, y: number, d: number) => {
+      const p = at(u, y, d);
+      B.stone(nx ? ln : lu, ly, nx ? lu : ln, M.dressed, p.x, p.y, p.z);
+    };
+    stoneAt(wU + 2 * FW + 0.1, FW + 0.02, FD + 0.025, 0, yc + hY / 2 + (FW + 0.02) / 2, (FD + 0.025) / 2);
+    stoneAt(wU + 2 * FW, FW, FD, 0, yc - hY / 2 - FW / 2, FD / 2);
+    for (const su of [-1, 1]) stoneAt(FW, hY, FD, su * (wU / 2 + FW / 2), yc, FD / 2);
+    const s0 = at(-wU / 2 - FW - 0.05, yc - hY / 2 - FW, -0.01);
+    const s1 = at(wU / 2 + FW + 0.05, yc + hY / 2 + FW + 0.02, FD + 0.025);
     boxes.push({ min: V(Math.min(s0.x, s1.x), s0.y, Math.min(s0.z, s1.z)), max: V(Math.max(s0.x, s1.x), s1.y, Math.max(s0.z, s1.z)) });
     // as quatro cantoneiras (ferro escuro, dobradas na quina) e os chumbadores
     for (const su of [-1, 1])
@@ -477,14 +520,22 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     return out;
   });
 
-  // ══ A LUZ (tochas nas paredes dos lados, longe das escritas e dos quadros) ══
+  // ══ A LUZ (cenógrafo, §173.1: tochas nas paredes dos lados, longe das escritas e dos quadros; oito, onde havia onze por igual) ══
+  // - a antessala: as duas da esquerda emolduram o relevo do E (1,75 m de cada uma); na direita, UMA, em cima do banco de quem espera;
+  // - o salão: um PAR em volta de cada quadro dos lados (±2,2 m do meio dele: a escrita fica a 1,75 m da chama, e a chama acima dela); as da
+  //   esquerda são as que pegam no X (a 3,2 m dele), e a da frente da direita fica a 1,8 m da grade sul, de um lado só (a grade não ganha moldura
+  //   de fogo: emoldurada, lia como a saída);
+  // - o fundo: uma na esquerda, a do quadro CINCO; o canto da direita fica com as lâmpadas da porta e com a água;
+  // - entre a G1 e a lousa, nenhuma: o umbral fica na penumbra, e de lá a lousa acesa puxa o olho.
   const TL = 30;
-  for (const sx of [-1, 1]) {
-    for (const z of [-0.6, -4.1, -8.2, -11.4, -16.6, -20.1]) {
-      if (sx > 0 && Math.abs(z - GRADE_Z) < 1.6) continue; // (a grade sul fica sem tocha do lado: emoldurada pelo fogo, ela lia como a saída)
-      kit.torch(sx * (RX - 0.05), 2.0, z, -sx, 0, z * 1.3, 0xff9a3c, TL);
-      kit.soot(sx * RX, 2.5, z, -sx, 0, 0.6, Math.min(0.9, RH - 2.55));
-    }
+  const TOCHAS: [number, number][] = [
+    [-1, -0.6], [-1, -4.1], [1, -2.35],
+    [-1, -11.8], [-1, -16.2], [1, -11.8], [1, -16.2],
+    [-1, -20.1],
+  ];
+  for (const [sx, z] of TOCHAS) {
+    kit.torch(sx * (RX - 0.05), 2.0, z, -sx, 0, z * 1.3, 0xff9a3c, TL);
+    kit.soot(sx * RX, 2.5, z, -sx, 0, 0.6, Math.min(0.9, RH - 2.55));
   }
   // ══ AS VERGAS E O TETO ══
   // A VIGA de pedra lavrada que atravessa a sala nas duas mísulas, rente ao muro da G1 (do lado da antessala) e à parede do fundo (o teto pesa:
@@ -499,17 +550,58 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
   for (const dz of RIBS) B.stone(4 * G.passo - 0.12, RIB_H, 0.12, M.dressed, 0, RH - RIB_H / 2, G.ZC + dz);
 
   // ══ O DESGASTE ══
-  // A ÁGUA: a linha da umidade no pé das paredes; a junta do teto que escorre só onde não há tocha perto, com o chão encharcado no pé
-  tideLine(kit, -RX, Z1, -RX, Z0, 0, 1, 0, 0.6);
-  tideLine(kit, RX, Z1, RX, GR1, 0, -1, 0, 0.5);
-  tideLine(kit, RX, GR0, RX, Z0, 0, -1, 0, 0.45);
-  seep(kit, -RX, RH - 0.05, -18.6, 1, 0, 2.6, 0.5);
+  // A ÁGUA (cenógrafo, §173.1): o lado da DIREITA é o frio (o ar do salão vem pela grade sul e a água condensa nele): a linha da umidade mais alta
+  // ali; as juntas do teto escorrem só nos trechos sem tocha da direita (entre a G1 e a grade, e no canto do fundo, ao lado da porta), com o chão
+  // encharcado no pé. A esquerda, a das tochas, fica seca.
+  tideLine(kit, -RX, Z1, -RX, Z0, 0, 1, 0, 0.45);
+  tideLine(kit, RX, Z1, RX, GR1, 0, -1, 0, 0.6);
+  tideLine(kit, RX, GR0, RX, Z0, 0, -1, 0, 0.7);
   seep(kit, RX, RH - 0.05, -7.4, -1, 0, 2.4, 0.5);
-  wetPatch(kit, -4.55, 0, -18.6, 0.7, 1.0, 5, 0);
+  seep(kit, RX, RH - 0.05, -19.4, -1, 0, 2.7, 0.55);
   wetPatch(kit, 4.55, 0, -7.4, 0.7, 1.1, 8, 0);
-  // O PASSO: o chão polido embaixo do arco (todo mundo passa ali) e na entrada
-  kit.wear([[0, G.G1 + 0.9], [0, G.G1 - 0.9]], 1.2);
-  kit.wear([[0, Z1 - 0.1], [0, Z1 - 1.1]], 1.3);
+  wetPatch(kit, 4.5, 0, -19.4, 0.75, 1.2, 5, 0);
+  kit.damp(RX, 0.7, -19.6, -1, 0, 1.5);
+  // O PASSO: o caminho polido da entrada até o arco (todo mundo passa ali), e do arco até a frente da lousa
+  kit.wear([[0, Z1 - 0.1], [0, G.G1 + 0.4]], 1.2);
+  kit.wear([[0, G.G1 + 0.4], [0, G.G1 - 3.6]], 1.1);
+  // A G1 ERGUIDA PARA SEMPRE: as teias nos cantos de cima do arco, da ombreira até o pé das barras (ninguém desce essa grade há muito tempo)
+  kit.web(-HW, 2.35, G.G1, 1, 0, false, 0.62);
+  kit.web(HW, 2.45, G.G1 - 0.05, -1, 0, true, 0.48);
+
+  // ══ A ANTESSALA (cenógrafo, §173.1): a espera antes do ditado ══
+  // Do lado direito, o BANCO de pedra de quem espera ser chamado, embaixo da tocha; no muro da G1, à esquerda do arco, o CABIDE das cordas
+  // novas (a Casa refaz as que se queimam e puxa de volta pelo teto): três rolos em pinos de madeira. Longe do arco (1,3 m) e do relevo do E.
+  {
+    const bz0 = -1.25;
+    const bz1 = -3.45;
+    const bx0 = RX - 0.46;
+    const SEAT = 0.46;
+    for (const z of [bz0 - 0.3, bz1 + 0.3]) B.stone(0.36, SEAT - 0.08, 0.22, M.dressed, RX - 0.22, (SEAT - 0.08) / 2, z); // os dois pés
+    B.stone(0.46, 0.08, bz0 - bz1, M.dressed, RX - 0.23, SEAT - 0.04, (bz0 + bz1) / 2);
+    kit.contact(RX - 0.25, (bz0 + bz1) / 2, 0.7, bz0 - bz1 + 0.3, 0);
+    kit.wear([[bx0 - 0.35, bz0 - 0.3], [bx0 - 0.35, bz1 + 0.3]], 0.6); // (o chão gasto onde os pés ficam)
+    kit.solid(new THREE.Box3(V(bx0, 0, bz1), V(RX, SEAT, bz0)));
+  }
+  {
+    const wz = G.G1 + 0.2; // a face do muro da G1, do lado da antessala
+    const cx = -3.2;
+    const wood = woodMat();
+    B.add(placed(new THREE.BoxGeometry(1.5, 0.14, 0.05), wood, cx, 1.78, wz + 0.025)); // a tábua chumbada
+    for (const s of [-1, 1]) B.add(placed(new THREE.BoxGeometry(0.05, 0.05, 0.03), M.ironDark, cx + s * 0.66, 1.78, wz + 0.06)); // os chumbadores
+    // (cada rolo: três voltas de raios um pouco diferentes, compridas para baixo, como corda enrolada pendurada; uma volta só lia como argola)
+    const ROLOS: [number, number][] = [[-0.5, 0.2], [0.02, 0.24], [0.52, 0.18]];
+    ROLOS.forEach(([du, r], k) => {
+      B.add(placed(new THREE.BoxGeometry(0.05, 0.05, 0.26), wood, cx + du, 1.8, wz + 0.17)); // o pino
+      for (let v = 0; v < 3; v++) {
+        const rr = r + (v - 1) * 0.028;
+        const ring = placed(new THREE.TorusGeometry(rr, 0.034, 5, 12), ropeMat0(), cx + du + (v - 1) * 0.012, 1.82 - rr * 1.45, wz + 0.1 + v * 0.045);
+        ring.scale.set(1, 1.45, 1);
+        ring.rotation.z = ((k + v) % 3 - 1) * 0.05;
+        B.add(ring);
+      }
+    });
+    kit.solid(new THREE.Box3(V(cx - 0.8, 0.95, wz), V(cx + 0.8, 1.86, wz + 0.3)));
+  }
   // QUEM PASSOU: no canto da entrada à direita, a vela de alguém e a contagem dele riscada na parede (longe da lousa e das escritas)
   traces(kit, 1, 4.4, 1.35, { x: RX, z: 0.95, nx: -1, nz: 0 }, 5);
 
@@ -802,7 +894,7 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     fog: { color: '#080b0b', near: 7, far: 28 },
     ambient: { color: 0x5c7c76, intensity: 0.95 },
     boxes: [...boxes, ...kit.boxes, ...gates.flatMap((g) => g.boxes), ...pecas.flatMap((p) => p.boxes)],
-    ambience: { size: 0.75, drips: [{ x: -4.55, y: 0, z: -18.6 }, { x: 4.55, y: 0, z: -7.4 }] }, // (as gotas onde a água escorre: §130.1)
+    ambience: { size: 0.75, drips: [{ x: 4.5, y: 0, z: -19.4 }, { x: 4.55, y: 0, z: -7.4 }] }, // (as gotas onde a água escorre: §130.1, §173.1)
     // a mira de Fogo: sobre uma corda (ou um elo) ainda presa, se a lousa ainda não foi lida inteira
     fireAim(o, d) {
       let best: THREE.Vector3 | null = null;
@@ -1009,6 +1101,9 @@ export const ropeMat0 = (() => {
   let m: THREE.MeshLambertMaterial | null = null;
   return () => (m ??= lambert(null, 0x8a7550));
 })();
+// (cenógrafo, §173.1) a madeira do cabide das cordas: a mesma cor do cabo das tochas, lisa (as peças são pequenas demais para o veio)
+let woodM: THREE.MeshLambertMaterial | null = null;
+const woodMat = () => (woodM ??= lambert(null, 0x5a3a24));
 let holeM: THREE.MeshBasicMaterial | null = null;
 export const holeMat = () => (holeM ??= new THREE.MeshBasicMaterial({ color: 0x030303 }));
 // A ARDÓSIA do quadro: escura, verde-azulada, em lâminas (as linhas finas na horizontal, falhadas) e o grão; sem risco nenhum (risco é giz, e o

@@ -8043,3 +8043,23 @@ vazia (era a lousa 1); os quadros das paredes do lado; o X (a sela alta da barra
 que tem de se distinguir da corda de cima, separados pela barra); a grade G1 erguida para sempre (o contrapeso e a corrente continuam). Nada do que
 pende pode mudar de casa nem de altura (o verificador mede o alcance do Fogo: o elo de 29,5 m² do salão, a corda de cima do X de 8 m²). **[narrador]**
 nenhum texto novo (a legenda «Cheira a ferrugem.» fica). **[sonoplasta]** opcional: o X caindo inteiro (duas barras, um baque duplo).
+
+### 173.1 · A arte do ditado (cenógrafo, 07/12)
+Tudo em `rooms/c2lousapedra.ts`, só arte e colisão: `LOUSA`, `G`, as casas, as alturas, as zonas das cordas, a mira, os tempos e os materiais exportados ficam como estavam.
+- **Luz:** passou de 11 tochas iguais para 8 com função. Na antessala, duas em volta do relevo do E (que fica onde estava) e uma sobre o banco. No salão, um par
+  a ±2,2 m de cada quadro dos lados, com a escrita a 1,75 m da chama; as da esquerda pegam no X. No fundo, uma para o CINCO. Entre a G1 e a lousa não
+  há tocha: o umbral fica na penumbra e a lousa acesa puxa o olho. A grade sul ganha tocha de um lado só (a 1,8 m), para não ler como saída.
+- **Água com causa:** o lado direito é o frio (o ar entra pela grade sul). Ali ficam a linha da umidade mais alta e os dois escorridos, um entre a G1 e a grade e
+  outro no canto do fundo, junto da porta (as gotas do som foram junto). A esquerda, onde estão as tochas, fica seca.
+- **Os quadros:** uma moldura de pedra lavrada em volta da ardósia, como numa estela, saliente 6 cm (2 cm à frente da escrita). A verga é mais funda e não há peitoril (para não virar prateleira).
+  O tamanho, a altura e a escrita não mudaram.
+- **O X:** a sela alta virou um **cavalete** (chapa, duas pernas em A, berço de bochechas). Entre a pedra e a barra de cima fica ar: pendurada, a barra lê
+  «mais alta»; caída, passa nas pernas por cima da outra. O **elo** amarra num olhal por baixo da barra de cima, em vez de atravessá-la. Toda corda ganhou um nó
+  sobre o olhal, da cor dela: mirar o elo clareia os dois nós dele, de barra a barra, e mirar a corda de cima clareia até o teto. As duas têm a mesma cor e
+  a mesma grossura, então nada diz qual queimar.
+- **A antessala:** do lado direito, o banco de pedra de quem espera ser chamado, com o chão gasto na frente. No muro da G1, à esquerda do arco, o cabide com três rolos
+  de corda nova (a Casa refaz as que se queimam). Um caminho polido vai da entrada ao arco e até a lousa. A **G1 erguida para sempre** tem teias nos
+  cantos de cima do arco.
+- **Testes:** `verify_c2_lousa_pedra` OK; `npm run verificar` OK; `verify_colisao --sala 30` (e `--resolvidas`) sem buraco (o cabide ganhou caixa). Resolvida
+  no navegador no PC e no celular com as ações do jogo. **Para o enigmista:** a corda de cima do X só pega de ~0,9 m, mirando alto (~3,7 m). Mirando no pé dela
+  (o ponto do `rope(1)`) de 1,3 a 2,6 m, o arco do dado passa por baixo (pico a ~3,14 m). O `PUZZLES.md` diz «a ~1,5 m».
