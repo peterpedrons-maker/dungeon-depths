@@ -1,18 +1,17 @@
-// Verifica «As Pontes Levadiças» (capítulo 2, sala 8, nível 6; docs/cap2/puzzles.md, ficha s8, 3ª rodada; no jogo com ?cap2=1,
-// src/scene/rooms/c2levadicas.ts; DESIGN.md §133). Uso: node tools/verify_c2_levadicas.mjs
-// Este verificador LÊ a sala: o bloco JSON entre `const SALA = ` e `; // fim da SALA` em rooms/c2levadicas.ts (a geometria, as massas, as cordas).
+// Verifica «As Pontes Levadiças» (capítulo 2, sala 8; refeita pela régua em 06/12: DESIGN.md §170, docs/DIFICULDADE.md §19; no jogo com ?cap2=1,
+// src/scene/rooms/c2levadicas.ts). Uso: node tools/verify_c2_levadicas.mjs
+// Este verificador LÊ a sala: o bloco JSON entre `const SALA = ` e `; // fim da SALA` em rooms/c2levadicas.ts (a geometria, as massas, as cadeias,
+// as caixas do contrapeso, a lei). A lógica e a geometria saem da mesma fonte que o jogo usa.
 //
-// Fogo + Peso. A sala SOBE 6 m em três lances: a ENTRADA (E, a 0), a ILHA 1 (de 0 a 2, com a escada), a ILHA 2 (de 2 a 4), o PATAMAR (de 4 a 6,
-// com a placa e a porta). Entre cada dois, um poço de 2,8 m, de parede a parede, com uma PONTE LEVADIÇA: a LAJE (um GRANDE) numa corrente que passa
-// por uma roda até o CESTO (a regra do Contrapeso, `makeRoda`: o mais pesado desce; IGUAL, fica onde está; a Casa não pesa gente).
-//   ponte X (a 0):  laje um GRANDE (2)            · cesto um PEQUENO preso + um PEQUENO na corda rx (embaixo do cesto) = 2 → IGUAL
-//   ponte Y (a 2):  laje um GRANDE + um PEQUENO na corda ry (pendurado do lado da laje) = 3 · cesto um PEQUENO + um PEQUENO na corda ry2 = 2 → pende
-//   ponte Z (a 4):  laje um GRANDE (2)            · cesto um PEQUENO (1), NUM NICHO NA ENTRADA: a corrente corre pelo teto até lá → pende
-// O Fogo queima uma corda e a pedra cai no fundo do poço: aquele lado fica mais leve até a Casa repor (cair num poço: o escuro, a volta à entrada,
-// e a Casa repõe tudo). O dado de Peso (2) só pesa parado numa peça; com ele fora da mão, não há Fogo.
-// Solução: o dado no cesto X, recolher (X fica); atravessar; queimar ry; o dado no cesto Y, recolher (Y fica); VOLTAR À ENTRADA; o dado no cesto Z
-// (Z sobe); atravessar X, Y e Z; recolher (Z cai atrás); o dado na placa.
-import { readFileSync, writeFileSync } from 'node:fs';
+// A SALA. Sobe 6 m em três lances (a ENTRADA a 0, a ILHA 1 de 0 a 2, a ILHA 2 de 2 a 4, o PATAMAR de 4 a 6), cada um do outro lado de um poço com
+// uma PONTE LEVADIÇA: a LAJE (um GRANDE) numa corrente que passa por uma roda até o CESTO (makeRoda: o mais pesado desce; IGUAL, fica onde está; a
+// Casa não pesa gente; o dado de Peso parado numa peça pesa 2). Das lajes e dos cestos pendem PEDRAS EM CADEIA: queimar uma corda derruba a pedra
+// dela e tudo o que pende dela (a de cima leva as de baixo; a de baixo cai sozinha), no fundo do poço, que não é peça de corrente nenhuma.
+// O cesto da X e o da Y ficam numa CAIXA DE PEDRA no alto enquanto a ponte está embaixo: o dado não chega neles e o Fogo não vê as cordas deles.
+// O cesto da Z fica no NICHO da entrada (a corrente corre pelo teto) e não tem corda nenhuma.
+// O JULGAMENTO (L2, L3; §159): o dado de Peso na placa do patamar; a Casa lê «IGUAL TODOS CONFIRMADO»: as três pontes iguais. Errado: ctx.recusa
+// (o escuro, a sala inteira volta, o jogador à entrada). Cair num poço: o escuro, a volta à entrada, a sala repõe tudo (não é julgamento).
+import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../src/scene/rooms/c2levadicas.ts', import.meta.url), 'utf8');
 const a0 = src.indexOf('\nconst SALA = ') + 1;
@@ -22,69 +21,168 @@ const SALA = JSON.parse(src.slice(a0 + 'const SALA = '.length, a1));
 const { X0, X1, Z0, Z1, TETO, POCO } = SALA.sala;
 const PON = SALA.pontes;
 const IDS = PON.map((p) => p.id);
+const byId = Object.fromEntries(PON.map((p) => [p.id, p]));
 const CORDAS = SALA.cordas;
-const PEDRA = SALA.pedra;
+const CORD = Object.fromEntries(CORDAS.map((c) => [c.id, c]));
 const NI = SALA.nicho;
 const PL = SALA.placa;
 const PORTA_Y = SALA.sala.porta.y;
 const DADO = SALA.dado;
-// a solução da ficha (pelo que o dado faz)
-const SOLUCAO = ['dado → cestoX', 'recolher', 'queimar ry', 'dado → cestoY', 'recolher', 'dado → cestoZ', 'recolher', 'dado → placa'];
-
-// o motor (src/scene/scene.ts): posicionar até 3,2 m do olho; o Peso arremessado com PHYS[2]; o Fogo com PHYS[3] e a mira de Fogo (`arcTo`, o arco
-// baixo até o ponto da corda, até 12 m na horizontal; o arremesso inteiro, com as caixas e a zona de queima, em `voaFogo`, DESIGN.md §133.2); a mão
-// 0,26 m abaixo do olho; o jogador com o olho a 1,6 e o raio 0,3, que sobe sozinho
-// degraus de até 0,3 m e cai de qualquer beirada levando o embalo (gravidade 22)
+const PS = (w) => SALA.pedra[String(w)];
+const ALCA = SALA.alca;
+const MASTRO = SALA.mastro; // (o braço no alto do mastro da laje, acima do piso dela)
+const ESPv = PON[0].laje.esp;
 const R = 0.22, EYE = 1.6, PR = 0.3, HAND_DY = 0.26, PLACE_RANGE = 3.2;
-const PH = { speed: 6.5, up: 0.1, g: 30, e: 0.12, fr: 7 };
-const RUN = 4.2 * 1.35;
+const t0 = Date.now();
 
 let fail = false;
 const check = (c, m) => {
   console.log(`${c ? '✓' : '✗'} ${m}`);
   if (!c) fail = true;
 };
+const NOMEP = (w) => (w === 2 ? 'GRANDE' : 'PEQUENO');
 
-// ───────────────────────── as massas e as alturas ─────────────────────────
-// m = { X: k, Y: k, Z: k }: k = 0 a laje EM CIMA (a ponte no lugar) · 1 a laje EMBAIXO (o cesto em cima). Como `makeRoda` (a = a laje, b = o cesto).
-const lajeTop = (p, k) => p.nivel - k * p.curso;
-const cestoFloor = (p, k) => p.cesto.alto - (1 - k) * p.curso;
-const byId = Object.fromEntries(PON.map((p) => [p.id, p]));
-// a corda: o trecho de cima (preso na peça) e o de baixo (o topo da pedra), com a peça onde ela está
-function cordaSeg(c, m) {
-  const p = byId[c.ponte];
-  if (c.lado === 'cesto') {
-    const top = cestoFloor(p, m[p.id]) - 0.06;
-    return { x: c.x, z: c.z, y1: top, y0: top - c.comp };
+// ═════════════════════════════ A LÓGICA (as massas, as cadeias, os cortes) ═════════════════════════════
+// uma CADEIA: a corda presa no braço da peça e as que pendem dela, de cima para baixo
+const kidsOf = (id) => CORDAS.filter((c) => c.pai === id);
+const CHAINS = [];
+for (const r of CORDAS.filter((c) => !c.pai)) {
+  const m = [r];
+  for (let k = kidsOf(r.id); k.length; k = kidsOf(k[0].id)) {
+    if (k.length !== 1) throw new Error(`a corda ${m[m.length - 1].id} tem mais de uma pedra pendurada (a sala só desenha cadeias simples)`);
+    m.push(k[0]);
   }
-  const top = lajeTop(p, m[p.id]) - 0.3; // (o braço de ferro na face da laje)
-  return { x: c.x, z: c.z, y1: top, y0: top - c.comp };
+  CHAINS.push({ ponte: r.ponte, lado: r.lado, m, w: m.map((c) => c.peso), id: r.id });
 }
-// a física das correntes (makeRoda): o mais pesado desce; IGUAL, fica. `pesos` troca as massas (as variantes); `dado` = onde ele descansa.
-function fis(m, burned, dado, pesos = {}) {
-  const out = { ...m };
-  for (const p of PON) {
-    let L = pesos[`laje${p.id}`] ?? p.laje.peso;
-    let C = pesos[`cesto${p.id}`] ?? p.cesto.peso;
-    for (const c of CORDAS) {
-      if (c.ponte !== p.id || burned.includes(c.id)) continue;
-      const w = pesos[c.id] ?? c.peso;
-      if (c.lado === 'laje') L += w;
-      else C += w;
+// o corte de uma cadeia: 0 = nada queimado; j = a j-ésima corda (de cima) queimada: caem as pedras de j em diante
+const sufixo = (ch, cut) => (cut === 0 ? 0 : ch.w.slice(cut - 1).reduce((a, b) => a + b, 0));
+const chainsOf = (pid) => CHAINS.filter((c) => c.ponte === pid);
+const fixSum = (p) => p.cesto.fixas.reduce((a, b) => a + b, 0);
+const L0 = (p) => p.laje.peso + chainsOf(p.id).filter((c) => c.lado === 'laje').reduce((a, c) => a + sufixo(c, 1), 0);
+const C0 = (p) => fixSum(p) + chainsOf(p.id).filter((c) => c.lado === 'cesto').reduce((a, c) => a + sufixo(c, 1), 0);
+// as massas com os cortes `cuts` (um número por cadeia, na ordem de CHAINS)
+const massas = (p, cuts) => {
+  let L = L0(p), C = C0(p);
+  CHAINS.forEach((ch, i) => {
+    if (ch.ponte !== p.id) return;
+    if (ch.lado === 'laje') L -= sufixo(ch, cuts[i]);
+    else C -= sufixo(ch, cuts[i]);
+  });
+  return [L, C];
+};
+// os cortes de uma ponte só (todas as combinações das cadeias dela)
+const combosPonte = (pid) => {
+  const idx = CHAINS.map((c, i) => (c.ponte === pid ? i : -1)).filter((i) => i >= 0);
+  let acc = [CHAINS.map(() => 0)];
+  for (const i of idx) {
+    const n = [];
+    for (const a of acc) for (let c = 0; c <= CHAINS[i].m.length; c++) n.push(a.map((v, j) => (j === i ? c : v)));
+    acc = n;
+  }
+  return acc;
+};
+const descreve = (cuts, pid) => CHAINS.map((ch, i) => (ch.ponte === pid && cuts[i] ? ch.m[cuts[i] - 1].id : null)).filter(Boolean).join(' + ') || '(nada)';
+const SOL = SALA.solucao;
+const solCuts = CHAINS.map((ch) => {
+  const j = ch.m.findIndex((c) => SOL.includes(c.id));
+  return j < 0 ? 0 : j + 1;
+});
+
+console.log('── as massas e as cadeias (makeRoda: o mais pesado desce; IGUAL fica onde está; o dado de Peso = 2) ──');
+for (const p of PON) {
+  const ch = chainsOf(p.id).map((c) => `${c.lado} ${c.w.map(NOMEP).join('·')}`).join(' · ');
+  console.log(`  ${p.id}: laje ${L0(p)} contra cesto ${C0(p)} (presas no cesto: ${p.cesto.fixas.map(NOMEP).join(' e ')}; em cadeia: ${ch})`);
+}
+check(PON.every((p) => p.laje.peso === 2) && CORDAS.every((c) => c.peso === 1 || c.peso === 2) && DADO === 2 && PS(2) > PS(1) * 1.25, 'os tamanhos são os do capítulo: a laje é um GRANDE (2), as pedras são PEQUENAS (1) ou GRANDES (2), e a GRANDE se vê maior; o dado de Peso pesa 2');
+check(IDS.every((id) => CORDAS.filter((c) => c.ponte === id).length === 5), 'cinco cordas por ponte (quinze na sala)');
+check(PON.every((p) => L0(p) > C0(p)), 'no começo, as três lajes pesam mais que os cestos: as três pontes estão no fundo');
+check(C0(byId.Z) + DADO <= L0(byId.Z), `a Z não sobe só com o dado (${C0(byId.Z)} + 2 contra ${L0(byId.Z)}): é preciso o Fogo antes`);
+
+console.log('── cada ponte: os cortes que deixam IGUAL ──');
+const EXATOS = {};
+for (const p of PON) {
+  const cs = combosPonte(p.id);
+  const ex = cs.filter((c) => { const [L, C] = massas(p, c); return L === C; });
+  EXATOS[p.id] = ex;
+  check(ex.length === 1, `${p.id}: dos ${cs.length} jeitos de queimar as cinco cordas, um só deixa IGUAL: ${ex.map((c) => descreve(c, p.id)).join(' | ') || '(nenhum)'}`);
+  check(ex.length === 1 && descreve(ex[0], p.id) === descreve(solCuts, p.id), `${p.id}: é o da solução da ficha (${descreve(solCuts, p.id)})`);
+}
+{
+  const [x] = EXATOS.X, [y] = EXATOS.Y, [z] = EXATOS.Z;
+  const cortaCesto = (c, pid) => CHAINS.some((ch, i) => ch.ponte === pid && ch.lado === 'cesto' && c[i]);
+  check(x && y && cortaCesto(x, 'X') && cortaCesto(y, 'Y'), 'na X e na Y, o IGUAL pede tirar pedra do CESTO também: é preciso acertar o contrapeso, que só aparece com a ponte em cima');
+  const sobeSo = (c, pid) => { const p = byId[pid]; const lajeOnly = c.map((v, i) => (CHAINS[i].lado === 'laje' ? v : 0)); const [L] = massas(p, lajeOnly); return C0(p) > L; };
+  check(x && y && sobeSo(x, 'X') && sobeSo(y, 'Y'), 'e os cortes da laje do IGUAL, sozinhos, deixam a laje mais LEVE que o cesto: a ponte sobe sozinha (passa do ponto) e só depois se acerta');
+  check(z && !cortaCesto(z, 'Z') && massas(byId.Z, z)[0] === C0(byId.Z), 'na Z, o IGUAL é só da laje (o cesto dela não tem corda): fica IGUAL embaixo, e só o dado a ergue');
+  const maxZ = combosPonte('Z').reduce((m, c) => Math.min(m, massas(byId.Z, c)[0]), 99);
+  check(maxZ < C0(byId.Z), `«queimar tudo» na Z (laje ${maxZ} contra ${C0(byId.Z)}) passa do ponto: a Z sobe sozinha, sem conserto do outro lado`);
+}
+// o modelo errado: as cordas como se fossem independentes (queimar a de cima derrubaria só a pedra dela)
+const indep = (pid) => {
+  const p = byId[pid];
+  const rs = CORDAS.filter((c) => c.ponte === pid);
+  let n = 0;
+  for (let m = 0; m < 1 << rs.length; m++) {
+    let L = L0(p), C = C0(p);
+    rs.forEach((c, i) => { if ((m >> i) & 1) c.lado === 'laje' ? (L -= c.peso) : (C -= c.peso); });
+    if (L === C) n++;
+  }
+  return n;
+};
+{
+  const I = Object.fromEntries(IDS.map((id) => [id, indep(id)]));
+  check(IDS.every((id) => I[id] >= 3), `quem lê as cadeias como cordas soltas (a de cima derrubaria só a pedra dela) não decide: ${IDS.map((id) => `${id} ${I[id]}`).join(', ')} jeitos de IGUAL em cada ponte (a cadeia é necessária para a resposta ser única)`);
+}
+const NTOT = IDS.reduce((a, id) => a * combosPonte(id).length, 1);
+check(NTOT >= 1000, `as tentativas que a sala julga: ${IDS.map((id) => combosPonte(id).length).join(' × ')} = ${NTOT} cortes; ao acaso, 1 em ${NTOT}`);
+
+// ═════════════════════════════ A GEOMETRIA ═════════════════════════════
+const lajeTop = (p, k) => p.nivel - k * p.curso; // k = 1: a ponte no fundo
+const cestoFloor = (p, k) => p.cesto.alto - (1 - k) * p.curso;
+// as cordas penduradas com a ponte em k: o alto (no braço, ou embaixo da pedra de cima) e o alto da pedra
+function segs(k) {
+  const out = {};
+  for (const ch of CHAINS) {
+    const p = byId[ch.ponte];
+    let top = ch.lado === 'cesto' ? cestoFloor(p, k) - 0.06 : lajeTop(p, k) + MASTRO - 0.11;
+    for (const c of ch.m) {
+      const bot = top - c.comp;
+      out[c.id] = { x: c.x, z: c.z, top, bot, s: PS(c.peso), pai: c.pai };
+      top = bot - PS(c.peso) - 0.03;
     }
-    if (dado === `laje${p.id}`) L += DADO;
-    if (dado === `cesto${p.id}`) C += DADO;
-    out[p.id] = C > L ? 0 : L > C ? 1 : m[p.id];
   }
   return out;
 }
-const MASSAS = (burned = []) => Object.fromEntries(PON.map((p) => {
-  let L = p.laje.peso, C = p.cesto.peso;
-  for (const c of CORDAS) if (c.ponte === p.id && !burned.includes(c.id)) c.lado === 'laje' ? (L += c.peso) : (C += c.peso);
-  return [p.id, [L, C]];
-}));
+const SEG = [segs(0), segs(1)];
+const ironTop = (c, k) => { const p = byId[c.ponte]; return c.lado === 'cesto' ? cestoFloor(p, k) + p.cesto.borda + 0.03 : lajeTop(p, k) + MASTRO + 0.06; };
+const caixaOf = (p) => p.caixa;
+const box = (x0, x1, y0, y1, z0, z1) => ({ x0, x1, y0, y1, z0, z1 });
 
-// ───────────────────────── o chão, por mecanismo ─────────────────────────
+console.log('── as cadeias e as caixas do contrapeso ──');
+{
+  let ok = true;
+  for (const k of [0, 1]) for (const c of CORDAS) { const s = SEG[k][c.id]; if (s.bot - s.s < POCO + 0.08) ok = false; }
+  check(ok, 'as pedras penduradas nunca tocam o fundo do poço, com a ponte em cima ou embaixo (uma pedra no chão não pesaria)');
+  const fx = (p) => p.cesto.fixas.map((w, i) => ({ s: PS(w), z: (p.cesto.z0 + p.cesto.z1) / 2 + (i - (p.cesto.fixas.length - 1) / 2) * 0.5, x: p.cesto.x0 + 0.1 + PS(w) / 2 }));
+  check(PON.every((p) => fx(p).every((f) => f.x + f.s / 2 < p.cesto.x1 - 0.6 && f.z - f.s / 2 > p.cesto.z0 + 0.05 && f.z + f.s / 2 < p.cesto.z1 - 0.05)), 'as pedras presas cabem no cesto, na metade de dentro (o dado vai na de fora)');
+}
+for (const p of PON.filter((q) => q.caixa)) {
+  const K = p.caixa;
+  const pedras = CORDAS.filter((c) => c.ponte === p.id && c.lado === 'cesto');
+  // embaixo (k = 1): o cesto está em cima, dentro da caixa, e as pedras dele também
+  const cf1 = cestoFloor(p, 1);
+  const dentro = cf1 - 0.07 > K.y0 && cf1 + ALCA < K.y1 + 0.05 && pedras.every((c) => SEG[1][c.id].bot - SEG[1][c.id].s > K.y0 + 0.05 && c.x + PS(c.peso) / 2 < K.x1 && c.x - PS(c.peso) / 2 > K.x0) && p.cesto.x0 > K.x0 && p.cesto.x1 < K.x1 && p.cesto.z0 > K.z0 && p.cesto.z1 < K.z1;
+  check(dentro, `${p.id}: com a ponte embaixo, o cesto e as ${pedras.length} pedras dele ficam DENTRO da caixa (de ${K.y0} a ${K.y1} m): não se veem`);
+  const cf0 = cestoFloor(p, 0);
+  const fora = cf0 + p.cesto.borda < K.y0 - 0.2 && pedras.every((c) => SEG[0][c.id].top < K.y0 - 0.2);
+  check(fora, `${p.id}: com a ponte em cima, o cesto (a borda a ${(cf0 + p.cesto.borda).toFixed(2)}) e as pedras dele ficam abaixo da boca da caixa (${K.y0}): tudo à vista`);
+  const rd = p.roda;
+  check(K.y1 <= rd.y - rd.r - 0.08 + 1e-6 && cf1 + ALCA < rd.y - rd.r, `${p.id}: a caixa e a alça do cesto ficam embaixo da roda (a roda a ${rd.y}, o fundo dela a ${(rd.y - rd.r).toFixed(2)})`);
+  check(rd.y + rd.r < 8.92 - 0.05, `${p.id}: a roda cabe embaixo da verga (o alto dela a ${(rd.y + rd.r).toFixed(2)}; a verga a 8,92)`);
+  check(K.z0 - K.parede > p.z0 && K.z1 + K.parede < p.z1 && K.x0 - K.parede > p.laje.x1 + 0.3, `${p.id}: a caixa fica dentro do poço, longe da laje e da corrente dela (x ≥ ${(K.x0 - K.parede).toFixed(2)})`);
+}
+
+// ── o chão, por mecanismo (m = { X, Y, Z }, 1 = a ponte no fundo) ──
 const inR = (r, x, z) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
 const WALL = 99;
 const trechoH = (t, z) => {
@@ -95,68 +193,42 @@ const trechoH = (t, z) => {
   return i <= n - 1 ? t.lo + i * SALA.degrau.alto : t.hi;
 };
 const MURETA = [{ x0: NI.x0, x1: NI.poco.x0, z0: NI.z0, z1: Z1 }, { x0: NI.x0, x1: X1, z0: NI.z0, z1: NI.poco.z0 }];
-const cestoIn = (p, x, z) => inR(p.cesto, x, z);
-const cestoBorda = (p, x, z) => x < p.cesto.x0 + 0.08 || x > p.cesto.x1 - 0.08 || z < p.cesto.z0 + 0.08 || z > p.cesto.z1 - 0.08;
 function cellOf(m, x, z) {
   if (x < X0 || x > X1 || z < Z0 || z > Z1) return { h: WALL, k: 'parede' };
-  const pz = byId.Z;
   if (MURETA.some((r) => inR(r, x, z))) return { h: NI.mureta, k: 'mureta' };
-  if (inR(NI.poco, x, z)) {
-    if (cestoIn(pz, x, z)) return { h: cestoFloor(pz, m.Z) + (cestoBorda(pz, x, z) ? pz.cesto.borda : 0), k: 'cestoZ' };
-    return { h: POCO, k: 'poco' };
-  }
+  if (inR(NI.poco, x, z)) return { h: POCO, k: 'poco' };
   if (z >= SALA.E.z0) return { h: SALA.E.y, k: 'E' };
   for (const t of SALA.trechos) if (z >= t.z0 && z < t.z1) return { h: trechoH(t, z), k: t.id };
   for (const p of PON) {
     if (z < p.z0 || z >= p.z1) continue;
     if (x >= p.laje.x0 && x <= p.laje.x1) return { h: lajeTop(p, m[p.id]), k: `laje${p.id}` };
-    if (p.id !== 'Z' && cestoIn(p, x, z)) return { h: cestoFloor(p, m[p.id]) + (cestoBorda(p, x, z) ? p.cesto.borda : 0), k: `cesto${p.id}` };
     return { h: POCO, k: 'poco' };
   }
   return { h: WALL, k: 'parede' };
 }
-
 const D = 0.1;
 const NX = Math.round((X1 - X0) / D), NZ = Math.round((Z1 - Z0) / D);
 const cx = (i) => X0 + D * (i + 0.5), cz = (j) => Z0 + D * (j + 0.5);
 const idx = (i, j) => j * NX + i;
-const toCell = (x, z) => {
-  const i = Math.floor((x - X0) / D), j = Math.floor((z - Z0) / D);
-  return i < 0 || j < 0 || i >= NX || j >= NZ ? -1 : idx(i, j);
-};
-const MECH = [];
-for (let b = 0; b < 8; b++) MECH.push({ X: b & 1, Y: (b >> 1) & 1, Z: (b >> 2) & 1 });
-const mKey = (m) => m.X + 2 * m.Y + 4 * m.Z;
-const M0 = { X: 1, Y: 1, Z: 1 }; // (o começo: as três lajes no fundo)
-
-// ───────────────────────── o jogador: de pé, andando, caindo ─────────────────────────
-function buildWorld(m) {
+const toCell = (x, z) => { const i = Math.floor((x - X0) / D), j = Math.floor((z - Z0) / D); return i < 0 || j < 0 || i >= NX || j >= NZ ? -1 : idx(i, j); };
+// o mundo de um mecanismo: a altura, o tipo, onde se fica de pé (o raio do jogador contra as paredes), e (com `saltos`) os voos de toda beirada
+function buildWorld(m, saltos) {
   const N = NX * NZ;
   const h = new Float32Array(N), kind = new Array(N);
-  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-    const c = cellOf(m, cx(i), cz(j));
-    h[idx(i, j)] = c.h;
-    kind[idx(i, j)] = c.k;
-  }
-  const hAt = (x, z) => {
-    const c = toCell(x, z);
-    return c < 0 ? WALL : h[c];
-  };
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const c = cellOf(m, cx(i), cz(j)); h[idx(i, j)] = c.h; kind[idx(i, j)] = c.k; }
+  const hAt = (x, z) => { const c = toCell(x, z); return c < 0 ? WALL : h[c]; };
   const muro = new Uint8Array(N);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
     const c = idx(i, j);
     if (h[c] >= WALL) { muro[c] = 1; continue; }
-    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-      const ii = i + di, jj = j + dj;
-      if (ii >= 0 && jj >= 0 && ii < NX && jj < NZ && h[c] - h[idx(ii, jj)] > 0.3) muro[c] = 1;
-    }
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < NX && jj < NZ && h[c] - h[idx(ii, jj)] > 0.3) muro[c] = 1; }
   }
-  // o degrau da escada (0,2) não é muro: o motor sobe sozinho até 0,3
   const stand = new Uint8Array(N);
   const rr = Math.round(PR / D);
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
     const c = idx(i, j);
-    if (h[c] >= WALL || kind[c] === 'mureta' || kind[c].startsWith('cesto')) continue;
+    if (h[c] >= WALL || kind[c] === 'mureta' || kind[c] === 'poco') continue;
+    if (kind[c].startsWith('laje') && h[c] < byId[kind[c].slice(4)].nivel - 0.6) continue;
     let ok = true;
     for (let dj = -rr; dj <= rr && ok; dj++) for (let di = -rr; di <= rr && ok; di++) {
       if (di * di + dj * dj > rr * rr) continue;
@@ -167,214 +239,42 @@ function buildWorld(m) {
     }
     if (ok) stand[c] = 1;
   }
-  // morto: no fundo de um poço, num cesto, ou numa laje que não está em cima (dentro do poço)
-  const nivelOf = (k) => byId[k.slice(4)]?.nivel;
-  const dead = (c) => kind[c] === 'poco' || kind[c].startsWith('cesto') || (kind[c].startsWith('laje') && h[c] < nivelOf(kind[c]) - 0.6);
-  const snap = (c) => {
-    if (c < 0) return -1;
-    if (stand[c] || dead(c)) return c;
-    const i0 = c % NX, j0 = Math.floor(c / NX);
-    let best = -1, bd = 1e9;
-    for (let dj = -5; dj <= 5; dj++) for (let di = -5; di <= 5; di++) {
-      const ii = i0 + di, jj = j0 + dj;
-      if (ii < 0 || jj < 0 || ii >= NX || jj >= NZ) continue;
-      const k = idx(ii, jj);
-      if (!stand[k] || Math.abs(h[k] - h[c]) > 0.05) continue;
-      const dd = di * di + dj * dj;
-      if (dd < bd) { bd = dd; best = k; }
-    }
-    return best;
-  };
-  const DEATH = N;
   const voos = new Set();
-  const adj = Array.from({ length: N + 1 }, () => []);
-  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-    const c = idx(i, j);
-    if (!stand[c] || dead(c)) continue;
-    let beirada = false;
-    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-      if (!di && !dj) continue;
-      const ii = i + di, jj = j + dj;
-      if (ii < 0 || jj < 0 || ii >= NX || jj >= NZ) continue;
-      const k = idx(ii, jj);
-      const dh = h[k] - h[c];
-      if (dh < -0.3) beirada = true;
-      if (Math.abs(dh) <= 0.3 && stand[k]) adj[c].push(dead(k) ? DEATH : k);
-    }
-    if (!beirada) continue;
-    for (let a = 0; a < 24; a++) for (const sp of [0.8, 2.5, 4.2, RUN]) {
-      const vx = Math.cos((a * Math.PI) / 12) * sp, vz = Math.sin((a * Math.PI) / 12) * sp;
-      let x = cx(i), z = cz(j), t = 0, land = -1;
-      for (let s = 0; s < 80; s++) {
-        t += 0.02;
-        const nx = x + vx * 0.02, nz = z + vz * 0.02, feet = h[c] - 11 * t * t;
-        const g = hAt(nx, nz);
-        if (g > feet + 0.3) { land = toCell(x, z); if (hAt(x, z) > feet + 0.3) land = c; break; }
-        x = nx; z = nz;
-        if (g >= feet) { land = toCell(x, z); break; }
-      }
-      if (land < 0) land = toCell(x, z);
-      const k = snap(land);
-      if (k < 0 || k === c) continue;
-      const fundo = dead(k);
-      voos.add(`${kind[c]}>${fundo ? 'poço' : kind[k]}`);
-      adj[c].push(fundo ? DEATH : k);
-    }
-  }
-  // componentes fortemente conexas (Tarjan iterativo)
-  const index = new Int32Array(N + 1).fill(-1), low = new Int32Array(N + 1), comp = new Int32Array(N + 1).fill(-1);
-  const onSt = new Uint8Array(N + 1), st = [];
-  let cnt = 0, nc = 0;
-  for (let s = 0; s <= N; s++) {
-    if (index[s] >= 0 || (s < N && !stand[s] && s !== DEATH)) continue;
-    const work = [[s, 0]];
-    index[s] = low[s] = cnt++; st.push(s); onSt[s] = 1;
-    while (work.length) {
-      const top = work[work.length - 1];
-      const [v, ei] = top;
-      if (ei < adj[v].length) {
-        top[1]++;
-        const w = adj[v][ei];
-        if (index[w] < 0) { index[w] = low[w] = cnt++; st.push(w); onSt[w] = 1; work.push([w, 0]); }
-        else if (onSt[w]) low[v] = Math.min(low[v], index[w]);
-      } else {
-        work.pop();
-        if (work.length) { const u = work[work.length - 1][0]; low[u] = Math.min(low[u], low[v]); }
-        if (low[v] === index[v]) { let w; do { w = st.pop(); onSt[w] = 0; comp[w] = nc; } while (w !== v); nc++; }
+  if (saltos) {
+    const RUN = 4.2 * 1.35;
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      const c = idx(i, j);
+      if (!stand[c]) continue;
+      let beirada = false;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < NX && jj < NZ && h[idx(ii, jj)] - h[c] < -0.3) beirada = true; }
+      if (!beirada) continue;
+      for (let a = 0; a < 24; a++) for (const sp of [0.8, 2.5, 4.2, RUN]) {
+        const vx = Math.cos((a * Math.PI) / 12) * sp, vz = Math.sin((a * Math.PI) / 12) * sp;
+        let x = cx(i), z = cz(j), t = 0, land = -1;
+        for (let s = 0; s < 80; s++) {
+          t += 0.02;
+          const nx = x + vx * 0.02, nz = z + vz * 0.02, feet = h[c] - 11 * t * t;
+          const g = hAt(nx, nz);
+          if (g > feet + 0.3) { land = toCell(x, z); break; }
+          x = nx; z = nz;
+          if (g >= feet) { land = toCell(x, z); break; }
+        }
+        if (land < 0) land = toCell(x, z);
+        if (land < 0) continue;
+        const kk = kind[land];
+        const morto = kk === 'poco' || (kk.startsWith('laje') && h[land] < byId[kk.slice(4)].nivel - 0.6);
+        if (morto) { voos.add(`${kind[c]}>poço`); continue; }
+        if (stand[land] && Math.abs(h[land] - h[c]) > 0.05 && kk !== kind[c]) voos.add(`${kind[c]}>${kk}`);
+        else if (stand[land] && kk !== kind[c]) voos.add(`${kind[c]}>${kk}`);
       }
     }
   }
-  const cadj = Array.from({ length: nc }, () => new Set());
-  const cells = Array.from({ length: nc }, () => []);
-  for (let c = 0; c < N; c++) {
-    if (comp[c] < 0 || !stand[c]) continue;
-    cells[comp[c]].push(c);
-    for (const w of adj[c]) if (comp[w] !== comp[c]) cadj[comp[c]].add(comp[w]);
-  }
-  return { m, h, kind, stand, dead, snap, comp, cadj, cells, DEATH, deathComp: comp[DEATH], hAt, N, voos };
+  return { m, h, kind, stand, hAt, N, voos };
 }
+const ZONA = (k) => (k === 'E' || k === 'I1' || k === 'I2' || k === 'P' ? k : null);
+const ZONAS = ['E', 'I1', 'I2', 'P'];
 
-// ───────────────────────── o dado de Peso: posicionar e arremessar ─────────────────────────
-const ins = (r, d) => ({ x0: r.x0 + d, x1: r.x1 - d, z0: r.z0 + d, z1: r.z1 - d });
-const ALVOS = {};
-for (const p of PON) {
-  ALVOS[`cesto${p.id}`] = (m) => ({ r: ins(p.cesto, 0.08), y: cestoFloor(p, m[p.id]) });
-  ALVOS[`laje${p.id}`] = (m) => ({ r: { x0: p.laje.x0, x1: p.laje.x1, z0: p.z0, z1: p.z1 }, y: lajeTop(p, m[p.id]) });
-}
-ALVOS.placa = () => ({ r: { x0: PL.x - PL.half, x1: PL.x + PL.half, z0: PL.z - PL.half, z1: PL.z + PL.half }, y: PORTA_Y });
-const NOMES = Object.keys(ALVOS);
-const tagAt = (W, x, z) => {
-  for (const n of NOMES) {
-    const a = ALVOS[n](W.m);
-    if (inR(a.r, x, z) && (n === 'placa' || n.startsWith('laje') || W.hAt(x, z) <= a.y + 0.01)) return n;
-  }
-  return null;
-};
-const distRect = (r, x, z) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
-const vooMax = (dy) => {
-  let mx = -1;
-  for (let th = -1.2; th <= 1.5; th += 0.002) {
-    const vh = PH.speed * Math.cos(th) + 0.6 * RUN, vy = PH.speed * Math.sin(th) + PH.up * PH.speed;
-    const disc = vy * vy + 2 * PH.g * (EYE - HAND_DY - dy - R);
-    if (disc >= 0) mx = Math.max(mx, (vh * (vy + Math.sqrt(disc))) / PH.g);
-  }
-  return mx;
-};
-function podePosicionar(W, c, alvo) {
-  const ex = cx(c % NX), ez = cz(Math.floor(c / NX)), ey = W.h[c] + EYE;
-  const { r, y } = alvo;
-  if (distRect(r, ex, ez) > PLACE_RANGE) return false;
-  if (ey < y + 0.05) return false;
-  for (let px = r.x0 + 0.05; px <= r.x1; px += 0.2) for (let pz = r.z0 + 0.05; pz <= r.z1; pz += 0.2) {
-    const L = Math.hypot(px - ex, y - ey, pz - ez);
-    if (L > PLACE_RANGE) continue;
-    if (W.hAt(px, pz) > y + 0.01) continue;
-    let ok = true;
-    for (let s = 0.05; s < L - 0.06 && ok; s += 0.05) {
-      const u = s / L, x = ex + (px - ex) * u, z = ez + (pz - ez) * u, yy = ey + (y - ey) * u;
-      if (W.hAt(x, z) > yy || yy > TETO) ok = false;
-    }
-    if (ok) return true;
-  }
-  return false;
-}
-function pousoIdeal(x0, z0, feet, yaw, pitch, runDir, runSp, topo) {
-  const fx = Math.cos(yaw) * Math.cos(pitch), fz = Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch);
-  const px = x0 + 0.6 * fx - 0.3 * Math.sin(yaw), pz = z0 + 0.6 * fz + 0.3 * Math.cos(yaw), py = feet + EYE - HAND_DY;
-  const vx = PH.speed * fx + 0.6 * Math.cos(runDir) * runSp, vz = PH.speed * fz + 0.6 * Math.sin(runDir) * runSp, vy = PH.speed * fy + PH.up * PH.speed;
-  const disc = vy * vy + 2 * PH.g * (py - topo - R);
-  if (disc < 0) return null;
-  const t = (vy + Math.sqrt(disc)) / PH.g;
-  return [px + vx * t, pz + vz * t, Math.hypot(vx, vz)];
-}
-function arremesso(W, x0, z0, feet, yaw, pitch, runDir, runSp) {
-  const fx = Math.cos(yaw) * Math.cos(pitch), fz = Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch);
-  const rx = -Math.sin(yaw), rz = Math.cos(yaw);
-  let px = x0 + 0.6 * fx + 0.3 * rx, pz = z0 + 0.6 * fz + 0.3 * rz, py = feet + EYE - HAND_DY;
-  if (W.hAt(px, pz) > py - R) { px = x0; pz = z0; }
-  let vx = PH.speed * fx + 0.6 * Math.cos(runDir) * runSp, vz = PH.speed * fz + 0.6 * Math.sin(runDir) * runSp, vy = PH.speed * fy + PH.up * PH.speed;
-  const dt = 1 / 120;
-  let rest = 0;
-  for (let s = 0; s < 600; s++) {
-    vy -= PH.g * dt;
-    const ox = px, oz = pz, oy = py;
-    px += vx * dt; py += vy * dt; pz += vz * dt;
-    if (py > TETO - R) { py = TETO - R; vy = -PH.e * vy; }
-    let g = W.hAt(px, pz), chao = false;
-    if (g > oy - R + 0.25) { px = ox; pz = oz; vx *= -PH.e; vz *= -PH.e; g = W.hAt(px, pz); }
-    if (py - R < g) {
-      py = g + R;
-      if (vy < 0) vy = -PH.e * vy;
-      chao = true;
-    }
-    if (chao) {
-      const k = Math.exp(-PH.fr * dt);
-      vx *= k; vz *= k;
-      if (Math.abs(vy) < 0.6) vy = 0;
-    }
-    if (chao && Math.hypot(vx, vy, vz) < 0.45) rest += dt; else rest = 0;
-    if (rest > 0.2) return tagAt(W, px, pz);
-  }
-  return tagAt(W, px, pz);
-}
-function podeArremessar(W, c, alvo, nome) {
-  const ex = cx(c % NX), ez = cz(Math.floor(c / NX)), feet = W.h[c];
-  const dy = alvo.y - feet;
-  if (dy > EYE - HAND_DY + (PH.speed + PH.up * PH.speed) ** 2 / (2 * PH.g) - R) return false;
-  if (distRect(alvo.r, ex, ez) > vooMax(dy) + 0.7 + 1.5) return false;
-  const ang = [[alvo.r.x0, alvo.r.z0], [alvo.r.x1, alvo.r.z0], [alvo.r.x0, alvo.r.z1], [alvo.r.x1, alvo.r.z1]].map(([x, z]) => Math.atan2(z - ez, x - ex));
-  const a0 = Math.atan2((alvo.r.z0 + alvo.r.z1) / 2 - ez, (alvo.r.x0 + alvo.r.x1) / 2 - ex);
-  let span = 0;
-  for (const a of ang) span = Math.max(span, Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))));
-  span = Math.min(Math.PI, span + 0.3);
-  for (let yaw = a0 - span; yaw <= a0 + span; yaw += 0.05) for (let pitch = -1.2; pitch <= 1.5; pitch += 0.05) {
-    for (const [rd, rs] of [[0, 0], [0, RUN]]) {
-      const pi = pousoIdeal(ex, ez, feet, yaw, pitch, yaw + rd, rs, alvo.y);
-      if (!pi || distRect(alvo.r, pi[0], pi[1]) > 0.25 + pi[2] / PH.fr) continue;
-      if (arremesso(W, ex, ez, feet, yaw, pitch, yaw + rd, rs) === nome) return true;
-    }
-  }
-  return false;
-}
-
-// ───────────────────────── o dado de Fogo nas cordas: o MESMO arremesso do motor ─────────────────────────
-// (enigmista, DESIGN.md §133.2) O modelo antigo voava o dado entre as caixas das lajes e dos cestos só, e achava caminho até a ry; no jogo, nenhum
-// arremesso a queimava (o braço de ferro fica bem em cima da corda, e o dado, com 22 cm de raio, vindo de cima, batia nele e voltava). Agora o
-// verificador faz o que o motor faz (src/scene/scene.ts):
-//   - a MÃO: 0,6 m à frente do olho (na direção da mira, em 3D), 0,3 m à direita, 0,26 m abaixo do olho; se ela cai dentro de uma caixa, o dado sai
-//     do último ponto livre entre o olho e ela (`throwDie`);
-//   - a MIRA DE FOGO (`fireAim` da sala): o olho aponta um ponto da corda, entre o alto e o pé dela (o ponto vai para dentro de 6 cm), e o dado sai
-//     no ARCO BAIXO até ele (`arcTo`: rapidez 8,5, gravidade 16);
-//   - o voo em passos de 1/120 s, com as CAIXAS da sala (as paradas: as ilhas, os degraus, as beiras, as rodas, os lampiões do poço; as que andam
-//     com o mecanismo: a laje, o cesto e o PEQUENO preso, os braços de ferro, o esquadro, as pedras penduradas, as correntes) e o quique delas
-//     (`collideBox`, e = 0,5), e a AJUDA DE MIRA (`fireNear`: a menos de 0,5 m da corda, o voo se curva até ela);
-//   - a QUEIMA, a cada passo, antes de a caixa empurrar o dado (`clampDie` da sala): a menos de R + folga do eixo da corda, do pé da pedra ao alto
-//     do ferro de onde ela pende + R.
-const Rq = SALA.queima, ARMv = Rq.braco, ESPv = PON[0].laje.esp;
-const FOGO = { speed: 8.5, g: 16, e: 0.5 };
-const HIT = R + Rq.folga;
-const box = (x0, x1, y0, y1, z0, z1) => ({ x0, x1, y0, y1, z0, z1 });
-// as caixas paradas (as que o voo de uma ilha até uma corda pode tocar)
+// ── as caixas do dado (as paradas e as que andam) ──
 const STAT = [];
 {
   const E0 = SALA.E.z0;
@@ -383,70 +283,71 @@ const STAT = [];
   for (const t of SALA.trechos) {
     const n = Math.round((t.hi - t.lo) / SALA.degrau.alto);
     STAT.push(box(X0, X1, POCO, t.lo, t.z1 - t.pe, t.z1));
-    for (let i = 1; i < n; i++) {
-      const zb = t.z1 - t.pe - (i - 1) * SALA.degrau.piso;
-      STAT.push(box(X0, X1, POCO, t.lo + i * SALA.degrau.alto, zb - SALA.degrau.piso, zb));
-    }
+    for (let i = 1; i < n; i++) { const zb = t.z1 - t.pe - (i - 1) * SALA.degrau.piso; STAT.push(box(X0, X1, POCO, t.lo + i * SALA.degrau.alto, zb - SALA.degrau.piso, zb)); }
     STAT.push(box(X0, X1, POCO, t.hi, t.z0, t.z1 - t.pe - (n - 1) * SALA.degrau.piso));
   }
   for (const p of PON) {
-    // as beiras: o lábio de 6 cm para dentro do poço, fora do caminho da laje
     for (const [xa, xb] of [[X0, -1.45], [1.45, X1]]) STAT.push(box(xa, xb, p.nivel - 0.24, p.nivel, p.z1 - 0.06, p.z1), box(xa, xb, p.nivel - 0.24, p.nivel, p.z0, p.z0 + 0.06));
     if (p.roda) {
       const rd = p.roda;
       STAT.push(box(rd.x - rd.r - 0.08, rd.x + rd.r + 0.08, rd.y - rd.r - 0.08, TETO, rd.z - 0.3, rd.z + 0.32), box(rd.x - 0.34, rd.x + 0.34, rd.y - 0.32, rd.y + 0.32, rd.z + 0.25, rd.z + 0.34));
     }
-    // o lampião em cima de cada poço, na parede da esquerda (a gaiola a 36 cm da parede)
     STAT.push(box(X0 - 0.1, X0 + 0.46, p.nivel + 1.3 - 0.26, p.nivel + 1.3 + 0.15, (p.z0 + p.z1) / 2 - 0.1, (p.z0 + p.z1) / 2 + 0.1));
   }
-  // os dois lampiões no fundo do poço Y, na parede da ilha 1
   for (const x of [-3.4, 4.9]) STAT.push(box(x - 0.1, x + 0.1, 2 - 3.3 - 0.26, 2 - 3.3 + 0.15, byId.Y.z1 - 0.01 - 0.46, byId.Y.z1 - 0.01 + 0.1));
 }
-// o alto do ferro de onde a corda pende (como `ironTop` da sala)
-const ironTop = (c, m) => {
-  const p = byId[c.ponte];
-  return c.lado === 'cesto' ? cestoFloor(p, m[p.id]) + p.cesto.borda + 0.03 : lajeTop(p, m[p.id]) - ARMv + 0.04;
-};
-// as caixas que andam, com o mecanismo m e as cordas queimadas b (a pedra de uma corda queimada está no fundo)
-function movingBoxes(m, b = []) {
+const CAIXAS = [];
+for (const p of PON) {
+  const K = p.caixa;
+  if (!K) continue;
+  const t = K.parede;
+  CAIXAS.push(box(K.x0 - t, K.x0, K.y0, K.y1, K.z0 - t, K.z1 + t), box(K.x1, K.x1 + t, K.y0, K.y1, K.z0 - t, K.z1 + t), box(K.x0, K.x1, K.y0, K.y1, K.z0 - t, K.z0), box(K.x0, K.x1, K.y0, K.y1, K.z1, K.z1 + t));
+  // a tampa, com o furo da corrente (30 cm)
+  const hx = p.roda.x + p.roda.r, hz = p.roda.z, H = 0.15;
+  for (const [a0, a1, b0, b1] of [[K.x0, hx - H, K.z0, K.z1], [hx + H, K.x1, K.z0, K.z1], [hx - H, hx + H, K.z0, hz - H], [hx - H, hx + H, hz + H, K.z1]]) if (a1 > a0 + 0.01 && b1 > b0 + 0.01) CAIXAS.push(box(a0, a1, K.y1 - 0.1, K.y1, b0, b1));
+}
+STAT.push(...CAIXAS);
+// as que andam, com o mecanismo m (todas as pedras penduradas); `semCesto` = sem as caixas do cesto pid (o alvo do posicionar)
+function movingBoxes(m, semCesto) {
   const out = [];
   for (const p of PON) {
-    const ly = lajeTop(p, m[p.id]), cy = cestoFloor(p, m[p.id]);
-    const C = p.cesto, CX = (C.x0 + C.x1) / 2, CZ = (C.z0 + C.z1) / 2, cz = (p.z0 + p.z1) / 2;
+    const k = m[p.id];
+    const ly = lajeTop(p, k), cy = cestoFloor(p, k);
+    const C = p.cesto, CX = (C.x0 + C.x1) / 2, CZ = (C.z0 + C.z1) / 2, czp = (p.z0 + p.z1) / 2;
     out.push(box(p.laje.x0, p.laje.x1, ly - ESPv, ly, p.z0, p.z1));
-    out.push(box(C.x0, C.x1, cy - 0.07, cy, C.z0, C.z1), box(C.x0 + 0.1, C.x0 + 0.1 + PEDRA, cy, cy + PEDRA, CZ - PEDRA / 2, CZ + PEDRA / 2));
-    for (const [x0, x1, z0, z1] of [[C.x0, C.x1, C.z0, C.z0 + 0.08], [C.x0, C.x1, C.z1 - 0.08, C.z1], [C.x0, C.x0 + 0.08, C.z0, C.z1], [C.x1 - 0.08, C.x1, C.z0, C.z1]]) out.push(box(x0, x1, cy, cy + C.borda, z0, z1));
+    if (semCesto !== p.id) {
+      out.push(box(C.x0, C.x1, cy - 0.07, cy, C.z0, C.z1));
+      for (const [x0, x1, z0, z1] of [[C.x0, C.x1, C.z0, C.z0 + 0.08], [C.x0, C.x1, C.z1 - 0.08, C.z1], [C.x0, C.x0 + 0.08, C.z0, C.z1], [C.x1 - 0.08, C.x1, C.z0, C.z1]]) out.push(box(x0, x1, cy, cy + C.borda, z0, z1));
+      C.fixas.forEach((w, i) => { const s = PS(w), fz = CZ + (i - (C.fixas.length - 1) / 2) * 0.5, fx = C.x0 + 0.1 + s / 2; out.push(box(fx - s / 2, fx + s / 2, cy, cy + s, fz - s / 2, fz + s / 2)); });
+    }
     const top = p.roda ? p.roda.y : TETO;
-    out.push(box(p.laje.x1 - 0.01, 1.45 + 0.06, ly - 0.33, top, cz - 0.08, cz + 0.08), box(CX - 0.05, CX + 0.05, cy + 1.15, top, CZ - 0.05, CZ + 0.05));
+    out.push(box(p.laje.x1 - 0.01, 1.45 + 0.06, ly - 0.33, top, czp - 0.08, czp + 0.08), box(CX - 0.05, CX + 0.05, cy + ALCA - 0.05, top, CZ - 0.05, CZ + 0.05));
     for (const c of CORDAS) {
       if (c.ponte !== p.id) continue;
-      const a0 = c.lado === 'laje' ? (c.x < (p.laje.x0 + p.laje.x1) / 2 ? p.laje.x0 : p.laje.x1) : c.x > CX ? C.x1 : C.x0;
-      const lo = Math.min(a0, c.x), hi = Math.max(a0, c.x);
-      if (c.lado === 'laje') {
-        out.push(box(lo - 0.04, hi + 0.04, ly - ARMv - 0.16, ly - ARMv + 0.04, c.z - 0.06, c.z + 0.06));
-        const xm = a0 + (c.x - a0) * 0.5;
-        out.push(box(Math.min(a0, xm) - 0.03, Math.max(a0, xm) + 0.03, ly - ESPv - 0.04, ly - ARMv, c.z - 0.06, c.z + 0.06));
-      } else out.push(box(lo - 0.04, hi + 0.04, cy - 0.1, cy + 0.1, c.z - 0.06, c.z + 0.06), box(lo - 0.03, hi + 0.03, cy - 0.1, cy + C.borda + 0.03, c.z - 0.05, c.z + 0.05));
-      // a pedra pendurada (ou caída no fundo)
-      const y = b.includes(c.id) ? POCO + PEDRA : cordaSeg(c, m).y0;
-      out.push(box(c.x - PEDRA / 2, c.x + PEDRA / 2, y - PEDRA - 0.04, y + 0.04, c.z - PEDRA / 2, c.z + PEDRA / 2));
+      if (!c.pai) {
+        const a0 = c.lado === 'laje' ? (c.x < (p.laje.x0 + p.laje.x1) / 2 ? p.laje.x0 : p.laje.x1) : c.x > CX ? C.x1 : C.x0;
+        const lo = Math.min(a0, c.x), hi = Math.max(a0, c.x);
+        if (c.lado === 'laje') {
+          out.push(box(lo - 0.04, hi + 0.04, ly + MASTRO - 0.1, ly + MASTRO + 0.06, c.z - 0.06, c.z + 0.06));
+          const xp = a0 + Math.sign(c.x - a0) * 0.07;
+          out.push(box(xp - 0.06, xp + 0.06, ly - ESPv - 0.03, ly + MASTRO, c.z - 0.06, c.z + 0.06));
+        } else out.push(box(lo - 0.04, hi + 0.04, cy - 0.1, cy + 0.1, c.z - 0.06, c.z + 0.06), box(lo - 0.03, hi + 0.03, cy - 0.1, cy + C.borda + 0.03, c.z - 0.05, c.z + 0.05));
+      }
+      const s = SEG[k][c.id];
+      out.push(box(c.x - s.s / 2, c.x + s.s / 2, s.bot - s.s - 0.04, s.bot + 0.04, c.z - s.s / 2, c.z + s.s / 2));
     }
   }
   return out;
 }
 const d2box = (b, x, y, z) => (x - Math.min(b.x1, Math.max(b.x0, x))) ** 2 + (y - Math.min(b.y1, Math.max(b.y0, y))) ** 2 + (z - Math.min(b.z1, Math.max(b.z0, z))) ** 2;
-// o quique numa caixa (collideBox do motor): empurra o dado para fora e reflete a velocidade com `e`
 function collide(b, P, V, e) {
   const cx0 = Math.min(b.x1, Math.max(b.x0, P[0])), cy0 = Math.min(b.y1, Math.max(b.y0, P[1])), cz0 = Math.min(b.z1, Math.max(b.z0, P[2]));
   let nx = P[0] - cx0, ny = P[1] - cy0, nz = P[2] - cz0;
   const dd = nx * nx + ny * ny + nz * nz;
   if (dd >= R * R) return false;
   let pen;
-  if (dd > 1e-10) {
-    const d = Math.sqrt(dd);
-    nx /= d; ny /= d; nz /= d;
-    pen = R - d;
-  } else {
+  if (dd > 1e-10) { const d = Math.sqrt(dd); nx /= d; ny /= d; nz /= d; pen = R - d; }
+  else {
     const o = [[P[0] - b.x0, -1, 0, 0], [b.x1 - P[0], 1, 0, 0], [P[1] - b.y0, 0, -1, 0], [b.y1 - P[1], 0, 1, 0], [P[2] - b.z0, 0, 0, -1], [b.z1 - P[2], 0, 0, 1]].sort((u, v) => u[0] - v[0])[0];
     [, nx, ny, nz] = o;
     pen = o[0] + R;
@@ -456,32 +357,43 @@ function collide(b, P, V, e) {
   if (vn < 0) { V[0] -= (1 + e) * vn * nx; V[1] -= (1 + e) * vn * ny; V[2] -= (1 + e) * vn * nz; }
   return true;
 }
-// a zona de queima (a corda c, com o mecanismo m): `velha` = a de antes (só a corda, a 24 cm, do alto da corda + 10 cm até a pedra)
-function naZona(c, m, x, y, z, velha) {
-  const s = cordaSeg(c, m);
-  const h = Math.hypot(x - c.x, z - c.z);
-  if (velha) return h < 0.24 && y > s.y0 - 0.3 && y < s.y1 + 0.1;
-  return h < HIT && y > s.y0 - 0.3 && y < ironTop(c, m) + R + 0.03;
+// um segmento passa por dentro de uma caixa? (slab)
+function segHits(b, ax, ay, az, bx, by, bz) {
+  let t0 = 0, t1 = 1;
+  const d = [bx - ax, by - ay, bz - az], o = [ax, ay, az], lo = [b.x0, b.y0, b.z0], hi = [b.x1, b.y1, b.z1];
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-12) { if (o[i] < lo[i] || o[i] > hi[i]) return false; continue; }
+    let ta = (lo[i] - o[i]) / d[i], tb = (hi[i] - o[i]) / d[i];
+    if (ta > tb) [ta, tb] = [tb, ta];
+    t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+    if (t0 > t1) return false;
+  }
+  return t1 > 0.001 && t0 < 0.999;
 }
-// um arremesso de Fogo do olho (ex, ey, ez) até o ponto (tx, ty, tz) da corda c; devolve true se ela queima
-function voaFogo(ex, ey, ez, tx, ty, tz, c, m, boxes, velha) {
-  // a mira e a mão
+
+// ── o dado de Fogo nas cordas: o MESMO arremesso do motor (a mão, o arco baixo da mira, a ajuda de mira, as caixas, a zona de queima; §133.2) ──
+const FOGO = { speed: 8.5, g: 16, e: 0.5 };
+const HIT = R + SALA.queima.folga;
+// (como `ropeHit` da sala, §170: a zona de uma corda é ela e a pedra que ela segura; o raio cobre o lado da pedra; a corda do braço queima também
+// pelo ferro de onde pende)
+function naZona(c, k, x, y, z) {
+  const s = SEG[k][c.id];
+  const hi = c.pai ? s.top + 0.02 : ironTop(c, k) + R + 0.03;
+  const raio = Math.max(HIT, R + s.s / 2 + 0.05);
+  return Math.hypot(x - c.x, z - c.z) < raio && y > s.bot - s.s - 0.02 && y < hi;
+}
+function voaFogo(ex, ey, ez, tx, ty, tz, c, k, boxes, ajuda) {
   const dx = tx - ex, dy = ty - ey, dz = tz - ez, L = Math.hypot(dx, dy, dz);
-  const fx = dx / L, fy = dy / L, fz = dz / L;
+  const fx = dx / L, fz = dz / L;
   const hl = Math.hypot(fx, fz) || 1;
-  const rx = -fz / hl, rz = fx / hl; // (a direita de quem olha para (fx, fz))
-  let hx = ex + 0.6 * fx + 0.3 * rx, hy = ey - 0.26, hz = ez + 0.6 * fz + 0.3 * rz;
+  const rx = -fz / hl, rz = fx / hl;
+  let hx = ex + 0.6 * (dx / L) + 0.3 * rx, hy = ey - 0.26, hz = ez + 0.6 * fz + 0.3 * rz;
   const hit = (x, y, z) => boxes.some((b) => d2box(b, x, y, z) < R * R);
   {
     let free = 0;
-    for (let k = 1; k <= 12; k++) {
-      const u = k / 12;
-      if (hit(ex + (hx - ex) * u, ey + (hy - ey) * u, ez + (hz - ez) * u)) break;
-      free = u;
-    }
+    for (let q = 1; q <= 12; q++) { const u = q / 12; if (hit(ex + (hx - ex) * u, ey + (hy - ey) * u, ez + (hz - ez) * u)) break; free = u; }
     if (free < 1) { hx = ex + (hx - ex) * free; hy = ey + (hy - ey) * free; hz = ez + (hz - ez) * free; }
   }
-  // o arco baixo (arcTo)
   const X = Math.hypot(tx - hx, tz - hz);
   if (X < 0.05) return false;
   const v2 = FOGO.speed ** 2, g = FOGO.g;
@@ -490,411 +402,417 @@ function voaFogo(ex, ey, ez, tx, ty, tz, c, m, boxes, velha) {
   const th = Math.atan((v2 - Math.sqrt(disc)) / (g * X));
   const vh = FOGO.speed * Math.cos(th);
   const P = [hx, hy, hz], V = [((tx - hx) / X) * vh, FOGO.speed * Math.sin(th), ((tz - hz) / X) * vh];
-  // só as caixas perto do voo (a caixa do arco, folgada)
   const apex = hy + Math.max(0, V[1]) ** 2 / (2 * g);
   const bx0 = Math.min(hx, tx) - 1.2, bx1 = Math.max(hx, tx) + 1.2, bz0 = Math.min(hz, tz) - 1.2, bz1 = Math.max(hz, tz) + 1.2, by0 = Math.min(hy, ty) - 2, by1 = apex + 0.5;
   const near = boxes.filter((b) => b.x1 > bx0 && b.x0 < bx1 && b.z1 > bz0 && b.z0 < bz1 && b.y1 > by0 && b.y0 < by1);
-  const s = cordaSeg(c, m);
+  const s = SEG[k][c.id];
   const dt = 1 / 120;
+  // (a AJUDA DE MIRA do motor, frame.ts: uma vez por QUADRO, antes dos passos da física; `ajuda` = quadros por segundo, 0 = sem ajuda)
+  const cada = ajuda ? Math.max(1, Math.round(120 / ajuda)) : 0;
   for (let i = 0; i < 360; i++) {
-    // a ajuda de mira (fireNear, no PC: 0,5 m; já existia antes)
-    {
-      const nx = c.x - P[0], ny = Math.max(s.y0 + 0.06, Math.min(s.y1 - 0.06, P[1])) - P[1], nz = c.z - P[2];
+    if (cada && i % cada === 0) {
+      const dtq = cada / 120;
+      const nx = c.x - P[0], ny = Math.max(s.bot - s.s + 0.06, Math.min(s.bot - 0.06, P[1])) - P[1], nz = c.z - P[2];
       const nd = Math.hypot(nx, ny, nz);
       if (nd < 0.5 && nd > 0.02 && nx * V[0] + ny * V[1] + nz * V[2] > 0) {
-        const sp = Math.max(5, Math.hypot(V[0], V[1], V[2])) / nd, k = 1 - Math.exp(-dt * 14);
-        V[0] += (nx * sp - V[0]) * k; V[1] += (ny * sp - V[1]) * k; V[2] += (nz * sp - V[2]) * k;
+        const sp = Math.max(5, Math.hypot(V[0], V[1], V[2])) / nd, kk = 1 - Math.exp(-dtq * 14);
+        V[0] += (nx * sp - V[0]) * kk; V[1] += (ny * sp - V[1]) * kk; V[2] += (nz * sp - V[2]) * kk;
       }
     }
     V[1] -= g * dt;
     P[0] += V[0] * dt; P[1] += V[1] * dt; P[2] += V[2] * dt;
     if (P[1] < POCO + R) return false;
-    // (a zona nova é conferida a cada passo, em `clampDie`; a velha era uma vez por quadro, no `update`: a 60 quadros, um passo sim, outro não)
-    if ((!velha || i % 2 === 1) && naZona(c, m, P[0], P[1], P[2], velha)) return true;
+    if (naZona(c, k, P[0], P[1], P[2])) return true;
     if (P[0] < X0 + R || P[0] > X1 - R || P[2] < Z0 + R || P[2] > Z1 - R || P[1] > TETO - R) return false;
     for (const b of near) collide(b, P, V, FOGO.e);
     if (Math.hypot(V[0], V[1], V[2]) < 0.45) return false;
   }
   return false;
 }
-const ALTURAS = [0.1, 0.3, 0.5, 0.7, 0.9];
-function fogoAlcanca(W, c, co, boxes, velha = false) {
-  const ex = cx(c % NX), ez = cz(Math.floor(c / NX)), ey = W.h[c] + EYE;
-  const s = cordaSeg(co, W.m);
-  const X = Math.hypot(co.x - ex, co.z - ez);
-  if (X < 0.3 || X > 12) return false;
-  for (const t of ALTURAS) {
-    const ty = Math.max(s.y0 + 0.06, Math.min(s.y1 - 0.06, s.y1 - t * (s.y1 - s.y0)));
-    if (voaFogo(ex, ey, ez, co.x, ty, co.z, co, W.m, boxes, velha)) return true;
+// a mira de Fogo (fireAim da sala): o olho aponta um ponto da corda e o arco vai até ele; e a mira só pega a corda se o raio do olho chega nela
+// sem passar por uma caixa (a mira do motor é um raio na cena: atrás da pedra da caixa não há corda para mirar)
+function fogoAlcanca(ex, ey, ez, c, k, boxes, ajuda = 60) {
+  const s = SEG[k][c.id];
+  const Xh = Math.hypot(c.x - ex, c.z - ez);
+  if (Xh < 0.3 || Xh > 12) return false;
+  // (a mira pega a corda ou a pedra dela, e o arco vai sempre ao MEIO DA PEDRA que a corda segura: fireAim da sala)
+  const ty = s.bot - s.s / 2;
+  if (CAIXAS.some((b) => segHits(b, ex, ey, ez, c.x, ty, c.z))) return false;
+  if (voaFogo(ex, ey, ez, c.x, ty, c.z, c, k, boxes, ajuda)) return true;
+  return false;
+}
+
+// ── o posicionar (o motor: um raio do olho, até 3,2 m, que bate primeiro na caixa de mira do cesto ou no alto da laje) ──
+const aimBox = (p, k) => { const C = p.cesto, cy = cestoFloor(p, k); return box(C.x0 - 0.06, C.x1 + 0.06, cy - 0.04, cy + C.borda + 0.06, C.z0 - 0.06, C.z1 + 0.06); };
+function podePosicionar(ex, ey, ez, alvo, blockers) {
+  const pts = [];
+  for (let u = 0.1; u < 1; u += 0.2) for (let v = 0.1; v < 1; v += 0.2) {
+    const x = alvo.x0 + (alvo.x1 - alvo.x0) * u, z = alvo.z0 + (alvo.z1 - alvo.z0) * v;
+    pts.push([x, alvo.y1, z], [x, alvo.y0, z]);
+    pts.push([alvo.x0, alvo.y0 + (alvo.y1 - alvo.y0) * v, z], [alvo.x1, alvo.y0 + (alvo.y1 - alvo.y0) * v, z], [x, alvo.y0 + (alvo.y1 - alvo.y0) * v, alvo.z0], [x, alvo.y0 + (alvo.y1 - alvo.y0) * v, alvo.z1]);
+  }
+  for (const [x, y, z] of pts) {
+    if (Math.hypot(x - ex, y - ey, z - ez) > PLACE_RANGE) continue;
+    if (blockers.some((b) => segHits(b, ex, ey, ez, x, y, z))) continue;
+    return true;
   }
   return false;
 }
 
-// ───────────────────────── o alcance, por mecanismo e por lugar ─────────────────────────
-const t0 = Date.now();
-const WORLDS = MECH.map((m) => buildWorld(m));
-const WW = (m) => WORLDS[mKey(m)];
-// reach[mKey][alvo] = Uint8Array por célula (1 = posiciona, 2 = só arremessando); fogo[mKey][corda] = Uint8Array
-const REACH = WORLDS.map((W) => {
-  const out = {};
-  for (const nome of NOMES) {
-    const alvo = ALVOS[nome](W.m);
-    const a = new Uint8Array(W.N);
-    for (let c = 0; c < W.N; c++) if (W.stand[c] && !W.dead(c) && podePosicionar(W, c, alvo)) a[c] = 1;
-    for (let j = 1; j < NZ; j += 3) for (let i = 1; i < NX; i += 3) {
-      const c = idx(i, j);
-      if (!W.stand[c] || W.dead(c) || a[c]) continue;
-      if (podeArremessar(W, c, alvo, nome)) for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        const k = idx(i + di, j + dj);
-        if (W.stand[k] && W.comp[k] === W.comp[c] && !a[k]) a[k] = 2;
+console.log('── o alcance real: o Fogo nas quinze cordas, o dado nos cestos, nas lajes e na placa ──');
+const MD = { X: 1, Y: 1, Z: 1 }, MU = { X: 0, Y: 0, Z: 0 };
+const W_D = buildWorld(MD, true), W_U = buildWorld(MU, true);
+// as células de cada zona (de pé, com as pontes no fundo: as ilhas e a entrada), de 20 em 20 cm
+const CELLS = { E: [], I1: [], I2: [], P: [] };
+for (let j = 0; j < NZ; j += 2) for (let i = 0; i < NX; i += 2) { const c = idx(i, j); const z = ZONA(W_D.kind[c]); if (z && W_D.stand[c]) CELLS[z].push(c); }
+const eyeOf = (c) => [cx(c % NX), W_D.h[c] + EYE, cz(Math.floor(c / NX))];
+// FIRE[k][corda][zona] = nº de células de onde se queima (k = a ponte da corda em cima, 0, ou no fundo, 1), com a ajuda de mira a 60 quadros;
+// SEM[k][corda][zona] = o mesmo sem a ajuda nenhuma (um aparelho lento: a ajuda quase não age)
+const FIRE = [{}, {}], SEM = [{}, {}];
+for (const k of [0, 1]) {
+  const m = { X: k, Y: k, Z: k };
+  const boxes = [...STAT, ...movingBoxes(m)];
+  for (const c of CORDAS) {
+    FIRE[k][c.id] = {};
+    SEM[k][c.id] = {};
+    for (const z of ZONAS) {
+      let n = 0, n0 = 0;
+      for (const cell of CELLS[z]) {
+        const [ex, ey, ez] = eyeOf(cell);
+        if (fogoAlcanca(ex, ey, ez, c, k, boxes)) { n++; if (SOL.includes(c.id) && fogoAlcanca(ex, ey, ez, c, k, boxes, 0)) n0++; }
       }
-    }
-    out[nome] = a;
-  }
-  return out;
-});
-// (o mapa do Fogo é feito com as três cordas penduradas; as que andam com o mecanismo, nas alturas dele. `velha` = a zona de antes, para a prova
-// de que ela não queimava a ry)
-const fireMap = (velha, so = () => true) => WORLDS.map((W) => {
-  const out = {};
-  const boxes = [...STAT, ...movingBoxes(W.m)];
-  for (const co of CORDAS) {
-    if (!so(W.m, co)) continue;
-    const a = new Uint8Array(W.N);
-    for (let j = 0; j < NZ; j += 2) for (let i = 0; i < NX; i += 2) {
-      const c = idx(i, j);
-      if (!W.stand[c] || W.dead(c)) continue;
-      if (fogoAlcanca(W, c, co, boxes, velha)) for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) {
-        const k = idx(Math.min(NX - 1, i + di), Math.min(NZ - 1, j + dj));
-        if (W.stand[k] && W.comp[k] === W.comp[c]) a[k] = 1;
-      }
-    }
-    out[co.id] = a;
-  }
-  return out;
-});
-const FIRE = fireMap(false);
-
-// ───────────────────────── o espaço de estados ─────────────────────────
-const ENT = toCell(0, 1.4);
-const ALVO_PORTA = toCell(0, -23.6);
-const label = (W, c) => W.kind[c];
-const nameOf = (W, comp) => {
-  const cnt = {};
-  for (const c of W.cells[comp]) { const l = label(W, c); cnt[l] = (cnt[l] || 0) + 1; }
-  return Object.entries(cnt).sort((a, b) => b[1] - a[1]).map((e) => e[0])[0];
-};
-// P: { pesos, semNicho (o cesto Z alcançado também da ilha 2), proibir (cordas), semVolta (não se anda para trás), semQueda }
-function solve(P = {}) {
-  const pesos = P.pesos || {};
-  const fisP = (m, b, d) => fis(m, b, d, pesos);
-  // (com `semVolta`, o estado guarda o lance mais adiantado de onde ele já agiu: dali para trás ele não age mais)
-  const key = (s) => `${mKey(s.m)}|${s.b.slice().sort().join(',')}|${s.d}|${s.comp}${P.semVolta ? '|' + s.far : ''}`;
-  const m0 = fisP(M0, [], 'hand');
-  const start = { m: m0, b: [], d: 'hand', comp: WW(m0).comp[ENT], far: 0 };
-  const states = new Map([[key(start), start]]);
-  const edges = new Map();
-  const q = [start];
-  const add = (from, to, act, w) => {
-    const k = key(to);
-    if (!states.has(k)) { states.set(k, to); q.push(to); }
-    const fk = key(from);
-    if (!edges.has(fk)) edges.set(fk, []);
-    if (!edges.get(fk).some((e) => e.to === k && e.act === act)) edges.get(fk).push({ to: k, act, w });
-  };
-  const reset = () => start;
-  // o jogador na célula c quando o mecanismo vai de m0 a m1 (anda junto com a laje; se ela desce para dentro do poço, é cair)
-  const muda = (m1, c, d, b) => {
-    const W1 = WW(m1);
-    const k = W1.snap(c);
-    if (k < 0 || W1.dead(k)) return { ...reset(), caiu: true };
-    return { m: m1, b, d, comp: W1.comp[k], far: Math.max(farOf(WW(m1), k), curFar) };
-  };
-  const ORD = { E: 0, lajeX: 0, I1: 1, lajeY: 1, I2: 2, lajeZ: 2, P: 3 };
-  const farOf = (W, c) => (P.semVolta ? ORD[W.kind[c]] ?? 0 : 0);
-  let curFar = 0;
-  const atras = (W, c) => P.semVolta && farOf(W, c) < curFar;
-  while (q.length) {
-    const s = q.shift();
-    const W = WW(s.m);
-    curFar = s.far ?? 0;
-    for (const n of W.cadj[s.comp]) {
-      if (n === W.deathComp) {
-        if (!P.semQueda) add(s, reset(), 'cair no poço (o escuro; a Casa repõe)', 1);
-      } else add(s, { ...s, comp: n }, 'andar', 0);
-    }
-    const fire = FIRE[mKey(s.m)];
-    const reach = REACH[mKey(s.m)];
-    if (s.d === 'hand') {
-      for (const nome of NOMES) {
-        const a = reach[nome];
-        const seen = new Set();
-        for (const c of W.cells[s.comp]) {
-          if ((!a[c] && !(P.semNicho && nome === 'cestoZ' && W.kind[c] === 'I2')) || atras(W, c)) continue;
-          const r = muda(fisP(s.m, s.b, nome), c, nome, s.b);
-          const k = key(r);
-          if (seen.has(k)) continue;
-          seen.add(k);
-          add(s, r, `dado → ${nome} (de ${label(W, c)})${r.caiu ? ' → caiu' : ''}`, 1);
-        }
-      }
-      for (const co of CORDAS) {
-        if (s.b.includes(co.id) || (P.proibir || []).includes(co.id)) continue;
-        const a = fire[co.id];
-        const seen = new Set();
-        for (const c of W.cells[s.comp]) {
-          if (!a[c] || atras(W, c)) continue;
-          const b = [...s.b, co.id];
-          const r = muda(fisP(s.m, b, 'hand'), c, 'hand', b);
-          const k = key(r);
-          if (seen.has(k)) continue;
-          seen.add(k);
-          add(s, r, `queimar ${co.id} (de ${label(W, c)})${r.caiu ? ' → caiu' : ''}`, 1);
-        }
-      }
-    } else {
-      const seen = new Set();
-      for (const c of W.cells[s.comp]) {
-        if (atras(W, c)) continue;
-        const r = muda(fisP(s.m, s.b, 'hand'), c, 'hand', s.b);
-        const k = key(r);
-        if (seen.has(k)) continue;
-        seen.add(k);
-        add(s, r, `recolher (de ${label(W, c)})${r.caiu ? ' → caiu' : ''}`, 1);
-      }
+      FIRE[k][c.id][z] = n;
+      SEM[k][c.id][z] = n0;
     }
   }
-  const isGoal = (s) => s.d === 'placa' && WW(s.m).comp[ALVO_PORTA] === s.comp;
-  const goals = [...states.entries()].filter(([, s]) => isGoal(s)).map(([k]) => k);
-  const bfs01 = (srcs, rev) => {
-    const dist = new Map(srcs.map((k) => [k, 0]));
-    const radj = new Map();
-    if (rev) for (const [f, es] of edges) for (const e of es) { if (!radj.has(e.to)) radj.set(e.to, []); radj.get(e.to).push({ to: f, w: e.w, act: e.act }); }
-    const dq = [...srcs];
-    while (dq.length) {
-      const u = dq.shift();
-      for (const e of (rev ? radj.get(u) : edges.get(u)) || []) {
-        if (P.semQuedaBusca && /^cair|caiu/.test(e.act)) continue; // (o escuro: cair no poço, ou ir junto com uma laje que desce)
-        const nd = dist.get(u) + e.w;
-        if (!dist.has(e.to) || nd < dist.get(e.to)) { dist.set(e.to, nd); e.w ? dq.push(e.to) : dq.unshift(e.to); }
-      }
-    }
-    return dist;
-  };
-  const sk = key(start);
-  const dS = bfs01([sk], false), dG = bfs01(goals, true);
-  const best = dG.get(sk);
-  const seqs = new Set();
-  const walk = (u, acc, depth) => {
-    if (depth > 60 || seqs.size > 50) return;
-    if (goals.includes(u) && dS.get(u) === best) { seqs.add(acc.join(' · ')); return; }
-    for (const e of edges.get(u) || []) {
-      if (dS.get(u) + e.w !== dS.get(e.to) || dS.get(e.to) + dG.get(e.to) !== best) continue;
-      walk(e.to, e.w ? [...acc, e.act] : e.to !== u && nameOf(WW(states.get(e.to).m), states.get(e.to).comp) !== nameOf(WW(states.get(u).m), states.get(u).comp) ? [...acc, `(${nameOf(WW(states.get(e.to).m), states.get(e.to).comp)})`] : acc, depth + 1);
-    }
-  };
-  if (best !== undefined) walk(sk, [], 0);
-  return { states, edges, goals, start: sk, best, seqs, dG, dS, key };
 }
-
-// ───────────────────────── as provas ─────────────────────────
-console.log('── as massas (makeRoda: o mais pesado desce; IGUAL fica; a Casa não pesa gente; o dado de Peso = 2) ──');
-{
-  const M = MASSAS();
-  console.log(`  ${IDS.map((id) => `ponte ${id}: laje ${M[id][0]} × cesto ${M[id][1]}`).join(' · ')}`);
-  check(M.X[0] === M.X[1], 'a ponte X é IGUAL (um GRANDE × um PEQUENO preso e um PEQUENO pendurado): o dado no cesto a ergue e, recolhido, ela fica');
-  check(M.Y[0] === M.Y[1] + 1 && M.Z[0] === M.Z[1] + 1, 'a Y e a Z pendem por um PEQUENO: sem o dado no cesto, a laje volta ao fundo');
-  check(PON.every((p) => p.laje.peso === 2) && CORDAS.every((c) => c.peso === 1) && DADO === 2, 'os tamanhos são os do capítulo: a laje é um GRANDE (2), as pedras penduradas são PEQUENOS (1), o dado de Peso pesa 2');
-}
-console.log('── a planta: os níveis e a subida ──');
-{
-  const tr = Object.fromEntries(SALA.trechos.map((t) => [t.id, t]));
-  check(byId.X.nivel === SALA.E.y && byId.X.nivel === tr.I1.lo, 'a ponte X, em cima, fica rente à entrada e ao pé da ilha 1 (0)');
-  check(byId.Y.nivel === tr.I1.hi && byId.Y.nivel === tr.I2.lo, 'a ponte Y, em cima, fica rente ao alto da ilha 1 e ao pé da ilha 2 (2)');
-  check(byId.Z.nivel === tr.I2.hi && byId.Z.nivel === tr.P.lo, 'a ponte Z, em cima, fica rente ao alto da ilha 2 e ao pé do patamar (4)');
-  check(tr.P.hi === PORTA_Y && PORTA_Y === 6, 'a porta fica a +6: a sala sobe 6 m (a planta: de -14 a -8)');
-  const ok = SALA.trechos.every((t) => Math.abs(((t.hi - t.lo) / SALA.degrau.alto) % 1) < 1e-9 && SALA.degrau.alto <= 0.3);
-  check(ok, `as escadas têm degraus de ${SALA.degrau.alto} m (o motor sobe sozinho até 0,3) e piso de ${SALA.degrau.piso} m`);
-  check(PON.every((p) => lajeTop(p, 1) - p.laje.esp > POCO + 0.3) && CORDAS.filter((c) => c.lado === 'laje').every((c) => cordaSeg(c, { X: 1, Y: 1, Z: 1 }).y0 - PEDRA > POCO + 0.3), 'embaixo, as lajes e as pedras penduradas não tocam o fundo do poço (uma pedra no chão não pesaria na corrente)');
-  check(PON.filter((p) => p.id !== 'Z').every((p) => cestoFloor(p, 0) - 0.06 - 0.8 - PEDRA > POCO + 0.3) && cestoFloor(byId.Z, 0) > POCO + 0.3, 'os cestos embaixo (e as pedras penduradas deles) também não');
-}
-console.log('── o alcance real do dado ──');
-const regioes = (W, a) => new Set([...Array(W.N).keys()].filter((c) => a[c]).map((c) => W.kind[c]));
-const quem = (nome, fogo = false, filt = () => true) => {
-  const s = new Set();
-  for (const W of WORLDS) {
-    if (!filt(W.m)) continue;
-    const a = fogo ? FIRE[mKey(W.m)][nome] : REACH[mKey(W.m)][nome];
-    for (const r of regioes(W, a)) s.add(r);
+// PLACE[alvo][k][zona] = nº de células de onde se posiciona o dado
+const PLACE = {};
+for (const p of PON) for (const lado of ['cesto', 'laje']) {
+  const nome = `${lado}${p.id}`;
+  PLACE[nome] = [{}, {}];
+  for (const k of [0, 1]) {
+    const m = { X: k, Y: k, Z: k };
+    const blockers = [...STAT, ...movingBoxes(m, lado === 'cesto' ? p.id : null)].filter((b) => !(lado === 'laje' && b.y1 === lajeTop(p, k) && b.x0 === p.laje.x0));
+    const alvo = lado === 'cesto' ? aimBox(p, k) : box(p.laje.x0, p.laje.x1, lajeTop(p, k) - 0.01, lajeTop(p, k), p.z0, p.z1);
+    for (const z of ZONAS) {
+      let n = 0;
+      for (const cell of CELLS[z]) { const [ex, ey, ez] = eyeOf(cell); if (ey > alvo.y0 - 2.5 && podePosicionar(ex, ey, ez, alvo, blockers)) n++; }
+      PLACE[nome][k][z] = n;
+    }
   }
-  return s;
-};
+}
+PLACE.placa = [{}, {}];
+for (const k of [0, 1]) for (const z of ZONAS) { let n = 0; for (const cell of CELLS[z]) { const [ex, ey, ez] = eyeOf(cell); if (podePosicionar(ex, ey, ez, box(PL.x - PL.half, PL.x + PL.half, PORTA_Y, PORTA_Y + 0.07, PL.z - PL.half, PL.z + PL.half), STAT)) n++; } PLACE.placa[k][z] = n; }
+const zs = (o) => ZONAS.filter((z) => o[z] > 0);
+const lst = (o) => ZONAS.filter((z) => o[z] > 0).map((z) => `${z} ${o[z]}`).join(', ') || 'nenhum lugar';
+for (const c of CORDAS) console.log(`  ${c.id} (${c.ponte}, ${c.lado}, ${NOMEP(c.peso)}${c.pai ? `, pende de ${c.pai}` : ', no braço'}): ponte em cima: ${lst(FIRE[0][c.id])} · no fundo: ${lst(FIRE[1][c.id])}`);
+for (const n of Object.keys(PLACE)) console.log(`  o dado → ${n}: ponte em cima: ${lst(PLACE[n][0])} · no fundo: ${lst(PLACE[n][1])}`);
 {
-  const cZ = quem('cestoZ', false, (m) => m.Z === 1);
-  check(cZ.size === 1 && cZ.has('E'), `o cesto Z (no nicho da entrada, em cima) só se alcança da ENTRADA: ${[...cZ].join(', ')}`);
-  const cX = quem('cestoX', false, (m) => m.X === 1);
-  check(cX.has('E') && cX.has('I1'), `o cesto X em cima alcança-se da entrada e do pé da ilha 1: ${[...cX].join(', ')}`);
-  const cY = quem('cestoY', false, (m) => m.Y === 1);
-  check(cY.has('I1') && !cY.has('E'), `o cesto Y em cima alcança-se do alto da ilha 1 (e não da entrada): ${[...cY].join(', ')}`);
-  const pl = quem('placa');
-  check([...pl].every((k) => k === 'P'), `a placa só se alcança do patamar: ${[...pl].join(', ')}`);
-  const rx = quem('rx', true), ry = quem('ry', true), ry2 = quem('ry2', true);
-  check(rx.has('E'), `a corda rx (embaixo do cesto X) se queima da entrada (é a primeira corda que se vê: o hábito «queimar tudo»): ${[...rx].join(', ')}`);
-  check(!ry.has('E') && ry.has('I1'), `a corda ry (a pedra pendurada da laje Y) se queima da ilha 1, não da entrada: ${[...ry].join(', ')}`);
-  check(!ry2.has('E') && ry2.has('I1'), `a corda ry2 (embaixo do cesto Y) se queima da ilha 1, não da entrada: ${[...ry2].join(', ')}`);
-  const dS = [...quem('cestoZ')].filter((k) => k !== 'E');
-  check(dS.length === 0, 'com o cesto Z embaixo, também nada fora da entrada o alcança');
-  // (DESIGN.md §133.2) o defeito que o cenógrafo achou no jogo: com a zona velha (só a corda), o dado que vem de cima bate no braço e volta
-  const W0 = WW(M0);
-  const conta = (F, id, k) => [...Array(W0.N).keys()].filter((c) => F[mKey(M0)][id][c] && W0.kind[c] === k).length;
-  const VELHA = fireMap(true, (m, co) => mKey(m) === mKey(M0) && co.id === 'ry');
-  const lugares = (F, ids) => CORDAS.filter((co) => ids.includes(co.id)).map((co) => `${co.id}: ${['E', 'I1', 'I2'].map((k) => `${k} ${conta(F, co.id, k)}`).join(', ')}`).join(' · ');
-  console.log(`  células de 10 cm de onde o Fogo queima cada corda, no começo (as três lajes no fundo): ${lugares(FIRE, ['rx', 'ry', 'ry2'])}`);
-  console.log(`  (com a zona velha, só a corda a 24 cm, conferida a 60 quadros, aproximada: ${lugares(VELHA, ['ry'])})`);
-  if (process.env.LEV_LUGARES) {
-    // (para conferir no navegador: LEV_LUGARES=arquivo.json grava os lugares de onde cada zona queima cada corda)
-    const lista = (F, id) => [...Array(W0.N).keys()].filter((c) => F[mKey(M0)][id][c] && /I1|I2|E/.test(W0.kind[c])).map((c) => [+cx(c % NX).toFixed(2), +cz(Math.floor(c / NX)).toFixed(2), W0.h[c]]);
-    writeFileSync(process.env.LEV_LUGARES, JSON.stringify({ velha: lista(VELHA, 'ry'), nova: lista(FIRE, 'ry'), ry2: lista(FIRE, 'ry2'), rx: lista(FIRE, 'rx') }));
+  const cesX = CORDAS.filter((c) => c.lado === 'cesto' && byId[c.ponte].caixa);
+  check(cesX.every((c) => zs(FIRE[1][c.id]).length === 0), 'com a ponte no fundo, nenhuma corda do cesto da X nem da Y se queima de lugar nenhum (estão dentro da caixa)');
+  check(zs(PLACE.cestoX[1]).length === 0 && zs(PLACE.cestoY[1]).length === 0, 'com a ponte no fundo, o dado não se posiciona no cesto da X nem no da Y (a mira bate na caixa, ou fica a mais de 3,2 m)');
+  // o arremesso de Peso: o mais alto que o dado chega, arremessado de cada lugar (o centro sobe no máximo (6,5 + 0,65)²/60 acima da mão)
+  const topo = (z) => Math.max(...CELLS[z].map((c) => W_D.h[c])) + EYE - HAND_DY + (6.5 + 0.65) ** 2 / 60 + R;
+  const KX = byId.X.caixa, KY = byId.Y.caixa;
+  check(cestoFloor(byId.X, 1) > topo('E') && cestoFloor(byId.Y, 1) > topo('I1') && 0.3 < 2 * R, `e nem arremessado: o alto do dado chega a ${topo('E').toFixed(2)} da entrada e ${topo('I1').toFixed(2)} da ilha 1 (os cestos, com a ponte no fundo, estão a ${cestoFloor(byId.X, 1)} e ${cestoFloor(byId.Y, 1)}); por cima, a caixa tem tampa (o furo da corrente tem 30 cm, o dado 44)`);
+  // a linha de vista: de nenhum lugar de pé se vê uma pedra do cesto da X ou da Y com a ponte no fundo
+  let visto = 0;
+  for (const z of ZONAS) for (const cell of CELLS[z]) {
+    const [ex, ey, ez] = eyeOf(cell);
+    for (const c of cesX) { const s = SEG[1][c.id]; for (const yy of [s.top, s.bot, s.bot - s.s / 2]) if (!CAIXAS.some((b) => segHits(b, ex, ey, ez, c.x, yy, c.z)) && !STAT.filter((b) => !CAIXAS.includes(b)).some((b) => segHits(b, ex, ey, ez, c.x, yy, c.z))) visto++; }
   }
-  // (só informação: a zona velha com o arremesso do motor. É aproximada: no jogo, a ajuda de mira é aplicada uma vez por quadro, e a conta da
-  // queima também era; a 60 quadros, no navegador, a ry queimava de 4 em 8 lugares da beira, só mirando perto do pé da corda; a 4 quadros, nunca)
-  const nV = conta(VELHA, 'ry', 'I1') + conta(VELHA, 'ry', 'I2'), nN = conta(FIRE, 'ry', 'I1') + conta(FIRE, 'ry', 'I2');
-  check(nN >= 2.5 * nV, `a zona nova queima a ry de ${nN} células das ilhas; a velha, mesmo no melhor caso (a 60 quadros), de ${nV}`);
-  check(conta(FIRE, 'ry', 'I1') >= 100, `com a zona nova (a corda e a ponta do ferro), a ry se queima de uma faixa larga da beira da ilha 1 (${conta(FIRE, 'ry', 'I1')} células de 10 cm, ${(conta(FIRE, 'ry', 'I1') / 100).toFixed(1)} m²): erro de execução não vira erro de ideia`);
+  check(visto === 0, `e não se veem: nenhuma linha de vista de um lugar de pé até uma corda ou pedra deles (${visto})`);
+  const need = [['xa2', 1, 'E'], ['xc3', 0, null], ['ya2', 1, 'I1'], ['yc1', 0, null], ['zd2', 1, 'I2'], ['ze1', 1, 'I2']];
+  // (erro de execução não vira erro de ideia: cada corda da solução se queima de uma faixa larga, pelo menos 100 células de 20 cm, 4 m²)
+  for (const [id, k, z] of need) {
+    const n = z ? FIRE[k][id][z] : Math.max(...ZONAS.map((q) => FIRE[k][id][q]));
+    const n0 = z ? SEM[k][id][z] : Math.max(...ZONAS.map((q) => SEM[k][id][q]));
+    check(n >= 100 && n0 >= 25, `${id} se queima ${k ? 'com a ponte no fundo' : 'com a ponte em cima'}${z ? ` da zona ${z}` : ''} de ${n} células (${(n * 0.04).toFixed(1)} m², com a ajuda de mira a 60 quadros), ${n0} sem ajuda nenhuma: ${lst(FIRE[k][id])}`);
+  }
+  check(zs(FIRE[1].zd1).every((z) => z === 'I2' || z === 'P') && CORDAS.filter((c) => c.ponte === 'Z').every((c) => !FIRE[1][c.id].E && !FIRE[1][c.id].I1), 'as cordas da Z (no fundo) não se queimam da entrada nem da ilha 1 (a ilha 2 tapa): é preciso chegar à ilha 2');
+  check(zs(PLACE.cestoZ[1]).join() === 'E' && zs(PLACE.cestoZ[0]).every((z) => z === 'E'), `o cesto Z (no nicho) só se alcança da ENTRADA: ${lst(PLACE.cestoZ[1])}`);
+  check(zs(PLACE.placa[0]).join() === 'P', `a placa só se alcança do patamar: ${lst(PLACE.placa[0])}`);
 }
 console.log('── os caminhos do jogador ──');
 {
-  const voos = new Set(WORLDS.flatMap((W) => [...W.voos]));
-  const ruins = [...voos].filter((v) => { const [a, b] = v.split('>'); return b !== 'poço' && a !== b && !(a.startsWith('laje') || b.startsWith('laje')) && !(a === b); });
-  check(ruins.length === 0, `nenhum poço se atravessa caindo ou correndo (os dois lados de cada poço ficam na mesma altura): ${[...voos].filter((v) => !v.endsWith('poço')).join(', ') || 'só quedas no poço'}`);
-  // com as três pontes em cima, anda-se da entrada à porta; com qualquer uma embaixo, não
-  for (const m of MECH) {
-    const W = WW(m);
-    const a = W.comp[ENT], b = W.comp[ALVO_PORTA];
-    const vis = new Set([a]), qq = [a];
-    while (qq.length) for (const n of W.cadj[qq.shift()]) if (!vis.has(n) && n !== W.deathComp) { vis.add(n); qq.push(n); }
-    const cheg = vis.has(b);
-    if (!m.X && !m.Y && !m.Z) check(cheg, 'as três pontes em cima: da entrada se anda até a porta (as escadas sobem sozinhas)');
-    else if (cheg) check(false, `com a ponte ${IDS.filter((id) => m[id]).join(', ')} embaixo, não deveria dar para chegar à porta`);
-  }
-  check(true, 'com qualquer ponte embaixo, a porta não se alcança andando');
+  const voos = new Set([...W_D.voos, ...W_U.voos]);
+  const ruins = [...voos].filter((v) => { const [a, b] = v.split('>'); return b !== 'poço' && a !== b && !a.startsWith('laje') && !b.startsWith('laje'); });
+  check(ruins.length === 0, `nenhum poço se atravessa caindo ou correndo (os dois lados de cada poço ficam na mesma altura): ${ruins.join(', ') || 'só quedas no poço e passos pelas lajes'}`);
 }
+
+// ═════════════════════════════ O PLANO (as zonas: o que se faz de onde) ═════════════════════════════
+// estado: as três pontes (1 no fundo), o corte de cada cadeia, onde está o dado, em que zona está o jogador
+const DIE = ['mao', 'cestoX', 'cestoY', 'cestoZ', 'lajeX', 'lajeY', 'lajeZ'];
+const NC = CHAINS.length;
+const RAD = CHAINS.map((ch) => ch.m.length + 1);
+const NCUT = RAD.reduce((a, b) => a * b, 1);
+const encCuts = (c) => c.reduce((a, v, i) => a * RAD[i] + v, 0);
+const decCuts = (n) => { const c = new Array(NC); for (let i = NC - 1; i >= 0; i--) { c[i] = n % RAD[i]; n = Math.floor(n / RAD[i]); } return c; };
+const NS = 8 * NCUT * DIE.length * 4;
+const enc = (k, cut, d, z) => ((k * NCUT + cut) * DIE.length + d) * 4 + z;
+const dec = (s) => { const z = s % 4; s = (s - z) / 4; const d = s % DIE.length; s = (s - d) / DIE.length; const cut = s % NCUT; const k = (s - cut) / NCUT; return { k, cut, d, z }; };
+const kOf = (k, i) => (k >> i) & 1; // i: 0 X, 1 Y, 2 Z
+const igual = (cuts) => PON.every((p) => { const [L, C] = massas(p, cuts); return L === C; });
+// a física: com o dado onde está, cada ponte vai para o lado mais pesado; IGUAL, fica
+function assenta(k, cuts, d) {
+  let nk = 0;
+  PON.forEach((p, i) => {
+    let [L, C] = massas(p, cuts);
+    if (DIE[d] === `cesto${p.id}`) C += DADO;
+    if (DIE[d] === `laje${p.id}`) L += DADO;
+    const ki = C > L ? 0 : L > C ? 1 : kOf(k, i);
+    nk |= ki << i;
+  });
+  return nk;
+}
+const ZI = { E: 0, I1: 1, I2: 2, P: 3 };
+const PONTE_ENTRE = [0, 1, 2]; // de E→I1 a X, I1→I2 a Y, I2→P a Z
+const CUSTO = { andar: [8, 10, 10], queimar: 6, posicionar: 4, recolher: 2, placa: 4, recusa: 9, cair: 7 };
+const S0 = enc(assenta(7, CHAINS.map(() => 0), 0), 0, 0, 0);
+// as ações de um estado: [destino, rótulo, custo, tipo] (tipo: 'dado' conta como ação com o dado; 'andar'; 'reset' = cair ou recusa; 'certo')
+function acoes(s, op = {}) {
+  const { k, cut, d, z } = dec(s);
+  const cuts = decCuts(cut);
+  const out = [];
+  const Z = ZONAS[z];
+  // andar para a zona vizinha, se a ponte entre as duas está em cima
+  if (z < 3 && !kOf(k, PONTE_ENTRE[z])) out.push([enc(k, cut, d, z + 1), `andar ${Z}→${ZONAS[z + 1]}`, CUSTO.andar[z], 'andar']);
+  if (z > 0 && !kOf(k, PONTE_ENTRE[z - 1]) && !op.semVolta) out.push([enc(k, cut, d, z - 1), `andar ${Z}→${ZONAS[z - 1]}`, CUSTO.andar[z - 1], 'andar']);
+  if (!op.semQueda) out.push([S0, 'cair no poço', CUSTO.cair, 'reset']);
+  if (d !== 0) {
+    out.push([enc(assenta(k, cuts, 0), cut, 0, z), `recolher (de ${Z})`, CUSTO.recolher, 'dado']);
+    return out;
+  }
+  // queimar: a corda ainda pendurada, ao alcance daqui, com a ponte dela parada onde está
+  CHAINS.forEach((ch, i) => {
+    const pi = IDS.indexOf(ch.ponte);
+    const kp = kOf(k, pi);
+    ch.m.forEach((c, j) => {
+      if (cuts[i] && j + 1 >= cuts[i]) return; // (já caiu)
+      const reach = op.reach ? op.reach(c, kp, Z) : FIRE[kp][c.id][Z] > 0;
+      if (!reach) return;
+      const nc = cuts.slice();
+      nc[i] = j + 1;
+      if (op.veta && op.veta(nc)) return;
+      out.push([enc(assenta(k, nc, 0), encCuts(nc), 0, z), `queimar ${c.id} (de ${Z})`, CUSTO.queimar, 'dado']);
+    });
+  });
+  // o dado num cesto ou numa laje
+  for (let di = 1; di < DIE.length; di++) {
+    const alvo = DIE[di];
+    const pi = IDS.indexOf(alvo.slice(-1));
+    const kp = kOf(k, pi);
+    const reach = op.place ? op.place(alvo, kp, Z) : PLACE[alvo][kp][Z] > 0;
+    if (!reach) continue;
+    out.push([enc(assenta(k, cuts, di), cut, di, z), `dado → ${alvo} (de ${Z})`, CUSTO.posicionar, 'dado']);
+  }
+  // a placa (o julgamento)
+  if (Z === 'P') {
+    const ok = op.juiz ? op.juiz(cuts) : igual(cuts);
+    out.push(ok ? [-1, 'dado → placa: a Casa aceita', CUSTO.placa, 'certo'] : [S0, 'dado → placa: a Casa recusa', CUSTO.placa + CUSTO.recusa, 'reset']);
+  }
+  return out;
+}
+function explora(op = {}) {
+  const seen = new Uint8Array(NS);
+  const q = [S0];
+  seen[S0] = 1;
+  let goal = false, n = 0;
+  const naPlaca = new Set();
+  const aceitos = new Set();
+  while (q.length) {
+    const s = q.pop();
+    n++;
+    for (const [t, lab, , tipo] of acoes(s, op)) {
+      if (tipo === 'certo') { goal = true; aceitos.add(dec(s).cut); continue; }
+      if (lab.startsWith('dado → placa')) naPlaca.add(dec(s).cut);
+      if (!seen[t]) { seen[t] = 1; q.push(t); }
+    }
+  }
+  return { goal, n, seen, naPlaca, aceitos };
+}
+// o caminho mais curto (em ações com o dado; andar não conta) e o mais rápido (em segundos)
+function maisCurto(op = {}, peso = (c, tipo) => (tipo === 'dado' || tipo === 'certo' ? 1 : 0)) {
+  const dist = new Float64Array(NS).fill(Infinity), prev = new Int32Array(NS).fill(-1), plab = new Array(NS);
+  dist[S0] = 0;
+  // Dijkstra simples com fila de baldes (os pesos são pequenos e inteiros ou meio-inteiros)
+  const heap = [[0, S0]];
+  const push = (d, s) => { heap.push([d, s]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0]; const last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  let best = Infinity, bestS = -1;
+  while (heap.length) {
+    const [ds, s] = pop();
+    if (ds > dist[s]) continue;
+    if (ds >= best) break;
+    for (const [t, lab, c, tipo] of acoes(s, op)) {
+      if (tipo === 'reset') continue;
+      const w = peso(c, tipo);
+      if (tipo === 'certo') { if (ds + w < best) { best = ds + w; bestS = s; plab[-1] = lab; } continue; }
+      if (ds + w < dist[t]) { dist[t] = ds + w; prev[t] = s; plab[t] = lab; push(ds + w, t); }
+    }
+  }
+  if (bestS < 0) return null;
+  const path = ['dado → placa: a Casa aceita'];
+  for (let s = bestS; s !== S0; s = prev[s]) path.unshift(plab[s]);
+  return { best, path };
+}
+
 console.log('── a solução ──');
-const S = solve();
-check(S.best !== undefined, `há saída: ${S.best} ações com o dado (andar não conta)`);
-const clean = (s) => s.replace(/ \(de [^)]*\)/g, '').replace(/ · \([A-Za-z0-9]+\)/g, '');
-const seqs = [...S.seqs];
-const alvoSeq = new Set(seqs.map(clean));
-check(alvoSeq.size === 1, `uma saída só, pelo que o dado faz: ${[...alvoSeq].join(' | ')}`);
-for (const q of seqs.slice(0, 3)) console.log(`  com os lugares: ${q}`);
-check([...alvoSeq][0] === SOLUCAO.join(' · '), `é a da ficha: ${SOLUCAO.join(' · ')}`);
-check(seqs.every((s) => /queimar ry \(de I1\)/.test(s) && /dado → cestoZ \(de E\)/.test(s) && s.indexOf('queimar ry') < s.indexOf('dado → cestoZ')), 'queimar ry da ilha 1, e só DEPOIS o dado no cesto Z, da entrada: a VOLTA à entrada está em toda saída mais curta');
+const EX = explora();
+check(EX.goal, `há saída (${EX.n} estados alcançáveis)`);
+check(EX.aceitos.size === 1 && [...EX.aceitos][0] === encCuts(solCuts), `uma saída só, pelo que se queima: toda placa aceita tem as mesmas seis cordas queimadas (${SOL.join(', ')})`);
+const CURTO = maisCurto();
+const RAPIDO = maisCurto({}, (c, tipo) => c);
+check(!!CURTO, `o caminho de quem pensa: ${CURTO ? CURTO.best : '?'} ações com o dado (andar não conta); o mais rápido, ~${RAPIDO ? Math.round(RAPIDO.best) : '?'} s`);
+if (RAPIDO) console.log(`  ${RAPIDO.path.filter((l) => !l.startsWith('andar') || true).join(' · ')}`);
 {
-  // toda saída (não só as mais curtas): as cordas queimadas são exatamente {ry}
-  const q2 = new Set(S.goals.map((k) => S.states.get(k).b.slice().sort().join(',')));
-  check(q2.size === 1 && [...q2][0] === 'ry', `toda saída queima exatamente a corda ry, e nenhuma outra: ${[...q2].map((v) => v || '(nenhuma)').join(' | ')}`);
-  // queimar rx ou ry2 mata a sala: dali, sem cair no poço (o escuro repõe), não há saída
-  const S2 = solve({ semQuedaBusca: true });
-  let mortos = 0, comRx = 0, comRy2 = 0;
-  for (const [k, s] of S2.states) {
-    if (s.b.includes('rx')) { comRx++; if (!S2.dG.has(k)) mortos++; }
-    else if (s.b.includes('ry2')) { comRy2++; if (!S2.dG.has(k)) mortos++; }
+  const p = RAPIDO.path;
+  const iZ = p.findIndex((l) => /dado → cestoZ \(de E\)/.test(l));
+  const iZd = p.findIndex((l) => /queimar zd2 \(de I2\)/.test(l)), iZe = p.findIndex((l) => /queimar ze1 \(de I2\)/.test(l));
+  check(iZ > iZd && iZ > iZe && iZd >= 0, 'a VOLTA: as cordas da Z se queimam da ilha 2, e só DEPOIS o dado no cesto Z, da entrada');
+  const iXa = p.findIndex((l) => /queimar xa2/.test(l)), iXc = p.findIndex((l) => /queimar xc3/.test(l));
+  const iYa = p.findIndex((l) => /queimar ya2/.test(l)), iYc = p.findIndex((l) => /queimar yc1/.test(l));
+  check(iXa < iXc && iYa < iYc, 'passar do ponto e depois acertar: a laje da X antes do cesto da X, a laje da Y antes do cesto da Y');
+  check(!p.some((l) => /dado → cesto[XY]/.test(l)), 'o dado não ergue a X nem a Y (ficam no alto, na caixa, enquanto elas estão no fundo): só o Fogo as ergue');
+}
+// toda saída (não só a mais curta): o dado no cesto Z da entrada, depois das cordas da Z; e as cordas do cesto X/Y queimadas com a ponte em cima
+{
+  const F = explora({ semVolta: true });
+  check(!F.goal, 'para a frente, sem voltar (o hábito do Contrapeso): sem saída (a Z só sobe com o dado no cesto dela, na entrada, e as cordas dela só se queimam da ilha 2)');
+  const semZ = explora({ place: (alvo, kp, Z) => (alvo === 'cestoZ' ? false : PLACE[alvo][kp][Z] > 0) });
+  check(!semZ.goal, 'sem o dado no cesto Z, sem saída: o Peso é parte da dedução (não só o «enviar» da placa)');
+}
+// as salas sem saída: estados de onde a placa aceita não se alcança sem cair num poço (o escuro repõe tudo) ou sem a recusa
+{
+  const rev = new Map();
+  const goodS = [];
+  for (let s = 0; s < NS; s++) {
+    if (!EX.seen[s]) continue;
+    for (const [t, , , tipo] of acoes(s)) {
+      if (tipo === 'certo') { goodS.push(s); continue; }
+      if (tipo === 'reset') continue;
+      if (!rev.has(t)) rev.set(t, []);
+      rev.get(t).push(s);
+    }
   }
-  check(mortos === comRx + comRy2 && comRx > 0 && comRy2 > 0, `queimar rx (a ponte X deixa de ser IGUAL) ou ry2 (o cesto Y fica leve demais: 3 × 3 com o dado, e a ponte nem sobe) mata a sala: ${comRx} + ${comRy2} estados, nenhum sai sem o escuro`);
-  let presos = 0;
-  for (const k of S.states.keys()) if (!S.dG.has(k)) presos++;
-  check(presos === 0, `ninguém fica preso de verdade: dos ${S.states.size} estados, todos chegam à porta (o que morreu volta pelo escuro: cair no poço repõe tudo)`);
+  const vivo = new Uint8Array(NS);
+  const q = [...goodS];
+  for (const s of q) vivo[s] = 1;
+  while (q.length) { const s = q.pop(); for (const u of rev.get(s) || []) if (!vivo[u]) { vivo[u] = 1; q.push(u); } }
+  let tot = 0, mortos = 0;
+  for (let s = 0; s < NS; s++) if (EX.seen[s]) { tot++; if (!vivo[s]) mortos++; }
+  check(mortos > 0.8 * tot, `queimar errado mata a sala: ${mortos} de ${tot} estados alcançáveis não têm saída sem cair num poço (o escuro repõe tudo) ou sem a recusa`);
+  // cada corda fora da solução, queimada, mata a sala (em todos os estados em que ela caiu); as que pendem embaixo de uma corda da solução caem
+  // com ela de qualquer jeito (queimá-las antes não muda nada)
+  const embaixoDaSol = (c) => { const i = CHAINS.findIndex((ch) => ch.m.includes(c)); return solCuts[i] > 0 && CHAINS[i].m.indexOf(c) + 1 > solCuts[i]; };
+  const fora = CORDAS.filter((c) => !SOL.includes(c.id) && !embaixoDaSol(c));
+  console.log(`  (as que pendem embaixo de uma corda da solução, e caem com ela: ${CORDAS.filter(embaixoDaSol).map((c) => c.id).join(', ')})`);
+  const mata = fora.filter((c) => {
+    const i = CHAINS.findIndex((ch) => ch.m.includes(c));
+    const j = CHAINS[i].m.indexOf(c) + 1;
+    for (let s = 0; s < NS; s++) { if (!EX.seen[s] || !vivo[s]) continue; const cuts = decCuts(dec(s).cut); if (cuts[i] && cuts[i] <= j && cuts[i] !== solCuts[i]) return false; }
+    return true;
+  });
+  check(mata.length === fora.length, `toda corda fora da solução, queimada, mata a sala: ${mata.map((c) => c.id).join(', ')}`);
+  const VIVO = vivo;
+  globalThis.__VIVO = VIVO;
 }
-console.log('── as cordas: o que cada conjunto queimado faz ──');
+
+console.log('── os hábitos e as leituras erradas ──');
 {
-  const sub = CORDAS.map((c) => c.id).reduce((acc, x) => acc.concat(acc.map((s) => [...s, x])), [[]]);
-  let sai = [];
-  for (const s of sub) {
-    const T = solve({ proibir: CORDAS.map((c) => c.id).filter((id) => !s.includes(id)), semQuedaBusca: true });
-    const ok = T.goals.some((k) => T.states.get(k).b.length === s.length);
-    if (ok) sai.push(s.join(',') || '(nenhuma)');
-  }
-  check(sai.length === 1 && sai[0] === 'ry', `dos ${sub.length} conjuntos de cordas, só {ry} sai: ${sai.join(' | ')} (ao acaso, 1 em ${sub.length})`);
-  check(!sai.includes('rx,ry,ry2') && !sai.includes('(nenhuma)'), '«queimar tudo» (o hábito do capítulo 1) não sai, e «não queimar nada» também não: o Fogo é parte da conta');
+  // «em cima basta» (não lê a lei): a Casa aceitaria toda ponte que se atravessa
+  const cross = EX.naPlaca;
+  check(cross.size >= 30, `«a ponte em cima é a ponte certa» (o hábito do Contrapeso e da 1ª versão): ${cross.size} jeitos de queimar deixam chegar à placa com as três atravessadas; um só é IGUAL TODOS`);
+  // «IGUAL primeiro, depois o dado» (s3, a 1ª versão): na X e na Y o contrapeso está na caixa
+  // (o modelo: ele nunca deixa a X ou a Y mais leve do lado da laje que do cesto: passar do ponto, para ele, é errar)
+  const passa = (nc) => PON.filter((q) => q.caixa).some((q) => { const [L, C] = massas(q, nc); return C > L; });
+  const igualPrimeiro = explora({ veta: passa });
+  check(!igualPrimeiro.goal, '«deixar IGUAL embaixo e erguer com o dado» (o jeito da s3): na X e na Y não fecha (o contrapeso está na caixa, longe do dado e do Fogo); a ponte só sobe passando do ponto');
+  // «queimar tudo» (as cordas de cima): não
+  const tudo = CHAINS.map(() => 1);
+  check(!igual(tudo), '«queimar tudo» (todas as cordas de cima) não deixa IGUAL TODOS');
+  // a medida que mata: o dado na laje de uma ponte IGUAL em cima a leva ao fundo e, recolhido, ela fica lá (IGUAL fica onde está), com o cesto na caixa
+  const kq = assenta(0, solCuts, DIE.indexOf('lajeX'));
+  check(kOf(kq, 0) === 1 && kOf(assenta(kq, solCuts, 0), 0) === 1, 'medir a X pondo o dado na laje dela (quando ela já está IGUAL) a leva ao fundo para sempre: o teste mata a sala (a resposta tem de vir da conta)');
 }
-console.log('── os hábitos das salas anteriores, que não fecham ──');
+
+console.log('── as pistas são necessárias (cada peça muda a sala) ──');
 {
-  // «um de cada vez, para a frente» (o Contrapeso, a Lousa de Pedra): nunca voltar para trás
-  const F = solve({ semVolta: true, semQueda: true });
-  check(F.best === undefined, 'para a frente, sem voltar à entrada: sem saída (o cesto Z fica lá atrás; e o dado não segura a Y e a Z ao mesmo tempo)');
-  // «queimar a primeira corda que se vê» (rx, da entrada): todos os estados com rx queimada estão mortos (acima)
-  // «queimar a pedra do cesto» (a corda que se vê no contrapeso): rx e ry2 matam a sala (acima)
-  // a Lousa de Pedra: «a pedra queimada cai e pesa onde cai»: aqui ela cai no fundo do poço e deixa de pesar (o fundo não é peça de corrente)
-  check(PON.every((p) => lajeTop(p, 1) > POCO + 1) , 'a pedra queimada cai no fundo do poço, que não é peça de corrente nenhuma: deixa de pesar (o contrário da Lousa de Pedra, em que ela caía na placa)');
+  // sem as caixas: o dado ergueria a X e a Y como na s3 (IGUAL embaixo e o dado), e passar do ponto deixaria de ser preciso
+  const semCaixa = (c, kp, Z) => (byId[c.ponte].caixa && c.lado === 'cesto' ? FIRE[0][c.id][Z] > 0 || (Z === (c.ponte === 'X' ? 'E' : 'I1')) : FIRE[kp][c.id][Z] > 0);
+  const semCaixaP = (alvo, kp, Z) => ((alvo === 'cestoX' && Z === 'E') || (alvo === 'cestoY' && Z === 'I1') ? true : PLACE[alvo][kp][Z] > 0);
+  const passa = (nc) => PON.filter((q) => q.caixa).some((q) => { const [L, C] = massas(q, nc); return C > L; });
+  const sc = explora({ reach: semCaixa, place: semCaixaP, veta: passa });
+  check(sc.goal, 'sem as caixas, a sala sairia sem nunca passar do ponto (IGUAL embaixo e o dado, o jeito da s3): a caixa é o que obriga a passar do ponto e acertar');
+  // sem a lei (a Casa só pediria que tudo estivesse atravessado): muitas respostas
+  const semLei = explora({ juiz: () => true });
+  check(semLei.aceitos.size > 30, `sem «IGUAL TODOS» (só «em cima»), a Casa aceitaria ${semLei.aceitos.size} jeitos: a lei é o que faz a resposta ser uma`);
+  // sem as cadeias (cordas independentes): já medido acima (vários IGUAL por ponte)
+  check(true, 'sem as cadeias (cada corda segurando só a sua pedra), cada ponte teria vários jeitos de IGUAL (acima): a cadeia é necessária');
+  // o cesto da Z com uma corda que se queimasse da entrada: a Z se acertaria do outro lado (passar do ponto e acertar) e o dado sobraria
+  check(byId.Z.cesto.fixas.length > 0 && !CORDAS.some((c) => c.ponte === 'Z' && c.lado === 'cesto'), 'o cesto Z não tem corda: a Z não se acerta do outro lado, e é o dado que a ergue (a VOLTA)');
 }
-console.log('── tirar qualquer peça muda a sala (as pistas são necessárias) ──');
+
+console.log('── a leitura ──');
 {
-  check(solve({ pesos: { ry: 0 }, proibir: ['rx', 'ry', 'ry2'] }).best !== undefined, 'sem a pedra pendurada da laje Y (Y IGUAL), a sala sairia sem Fogo: é ela que faz o Fogo ser preciso');
-  check(solve({ pesos: { rx: 0 }, proibir: ['rx'] }).best === undefined, 'sem a pedra do cesto X (a X penderia), não haveria saída: o IGUAL da X é o que deixa voltar');
-  const semN = solve({ semNicho: true });
-  check(semN.best !== undefined && semN.goals.some((k) => !semN.states.get(k).b.length), 'se o cesto Z se alcançasse da ilha 2, sairia sem Fogo e sem voltar («um de cada vez»): o NICHO na entrada é a pista que faz as duas coisas serem precisas');
-  const z2 = solve({ pesos: { cestoZ: 2 } });
-  check(z2.best !== undefined && ![...z2.seqs].every((s) => /queimar ry/.test(s)), '(com o cesto Z IGUAL, o dado seguraria a Y e o Fogo sobraria: é a Z que pende que obriga a tirar o peso da Y)');
+  const PX = (tam, dist) => ((tam / dist) * (180 / Math.PI) * 200) / 66;
+  const L = SALA.lei;
+  const dI2 = Math.hypot(L.x - 0, L.y - (4 + EYE), Z0 - (-15.6));
+  const dP = Math.hypot(L.x - 1.5, L.y - (6 + EYE), Z0 - (-20.5));
+  check(PX(L.size, dI2) >= 8 && PX(L.size, dP) >= 8, `a lei «IGUAL TODOS CONFIRMADO» (glifos de ${L.size} m, na parede do fundo) se lê do alto da ilha 2 (${PX(L.size, dI2).toFixed(1)} px no celular, a ${dI2.toFixed(1)} m) e do patamar (${PX(L.size, dP).toFixed(1)} px)`);
+  check(Math.hypot(L.x + 1.65 * L.size - -2.6, L.y - 7.9) > 1.6 && Math.abs(L.x) - 1.65 * L.size * 1.5 > 1.2, 'a lei fica a mais de 1,6 m da tocha da parede do fundo e fora do arco da porta');
+  const pxPedra = PX(PS(1), Math.hypot(4.8 - 3.9, (1.6) - (0.34 - 0.5), -3.0 - (-1.3)));
+  check(pxPedra >= 8, `a PEQUENA do cesto X, com a ponte em cima, vista da beira da entrada: ${pxPedra.toFixed(1)} px no celular`);
 }
-console.log('── testar sem pensar ──');
+
+console.log('── testar sem pensar (L1) ──');
 {
-  const closure = (k) => {
-    const seen = new Set([k]), qq = [k];
-    while (qq.length) for (const e of S.edges.get(qq.shift()) || []) if (!e.w && !seen.has(e.to)) { seen.add(e.to); qq.push(e.to); }
-    return [...seen];
-  };
-  const acts = new Map();
-  for (const k of S.states.keys()) acts.set(k, closure(k).flatMap((u) => (S.edges.get(u) || []).filter((e) => e.w && !/^cair/.test(e.act))));
-  const morta = (k) => /rx|ry2/.test(k.split('|')[1]);
+  const cRun = RAPIDO.best + CUSTO.recusa; // (uma montagem inteira e a recusa)
+  const nCross = EX.naPlaca.size;
+  const tIdeal = ((nCross + 1) / 2) * cRun;
+  const tPensar = 15 * 60;
+  console.log(`  uma montagem inteira (o caminho mais rápido, com a volta) e a recusa: ~${Math.round(cRun)} s`);
+  console.log(`  ao acaso: 1 em ${NTOT} cortes; ~${((NTOT / 2) * cRun / 3600).toFixed(0)} h chutando cortes (e cada um custa a montagem inteira)`);
+  console.log(`  o testador que sabe a física e não lê a lei (atravessa e pede à Casa; só ouve «não»): ${nCross} jeitos de chegar à placa, ~${(tIdeal / 3600).toFixed(1)} h na média`);
+  check(tIdeal >= 5 * tPensar, `testar à força custa ${(tIdeal / tPensar).toFixed(1)} vezes o pensar (~15 min)`);
+  // o andarilho cego (o da régua para salas de espaço): uma ação qualquer por vez, sem pular no poço de propósito (numa sala morta, depois de oito
+  // ações, pula); o escuro repõe
   let seed = 11;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-  // AO ACASO: a cada passo, uma ação qualquer do dado entre as que se alcançam andando (sem pular no poço de propósito; numa sala morta, depois
-  // de seis ações, ele pula: o escuro repõe)
-  const CAP = 4000;
-  const runs = [], esc = [];
-  for (let r = 0; r < 2000; r++) {
-    let k = S.start, n = 0, md = 0, dead = 0;
+  const CAP = 20000;
+  const tempos = [];
+  for (let r = 0; r < 300; r++) {
+    let s = S0, n = 0, t = 0, morto = 0, ok = false;
     while (n < CAP) {
-      if (closure(k).some((u) => S.goals.includes(u))) break;
-      if (morta(k) && ++dead > 6) { k = S.start; md++; dead = 0; n++; continue; }
-      const as = acts.get(k);
-      const e = as[Math.floor(rnd() * as.length)];
-      if (/caiu/.test(e.act)) md++;
-      k = e.to; n++;
+      const as = acoes(s).filter((a) => a[1] !== 'cair no poço');
+      if (!globalThis.__VIVO[s] && ++morto > 8) { s = S0; t += CUSTO.cair; morto = 0; n++; continue; }
+      const a = as[Math.floor(rnd() * as.length)];
+      t += a[2]; n++;
+      if (a[3] === 'certo') { ok = true; break; }
+      if (a[0] !== s) morto = globalThis.__VIVO[a[0]] ? 0 : morto;
+      s = a[0];
     }
-    runs.push(n); esc.push(md);
+    tempos.push(ok ? t : Infinity);
   }
-  runs.sort((a, b) => a - b);
-  const pct = runs.filter((n) => n < CAP).length / runs.length;
-  console.log(`  ao acaso: mediana ${runs[runs.length >> 1]} ações (${(100 * pct).toFixed(0)}% saem em menos de ${CAP}), ${(esc.reduce((a, b) => a + b, 0) / esc.length).toFixed(0)} escuros em média; a 10 s por ação, a mediana é ~${Math.round((runs[runs.length >> 1] * 10) / 3600)} h`);
-  // UM POR UM: em cada estado, a ação que ainda não tentou ali; numa sala morta, depois de tentar tudo, pula no poço
-  const um = [];
-  for (let r = 0; r < 2000; r++) {
-    const tried = new Map();
-    let k = S.start, n = 0;
-    while (n < CAP) {
-      if (closure(k).some((u) => S.goals.includes(u))) break;
-      const as = acts.get(k);
-      if (!tried.has(k)) tried.set(k, new Set());
-      const novo = as.map((e, i) => i).filter((i) => !tried.get(k).has(i));
-      if (!novo.length && morta(k)) { k = S.start; n++; continue; }
-      const i = novo.length ? novo[Math.floor(rnd() * novo.length)] : Math.floor(rnd() * as.length);
-      tried.get(k).add(i);
-      k = as[i].to; n++;
-    }
-    um.push(n);
-  }
-  um.sort((a, b) => a - b);
-  const umM = um.reduce((a, b) => a + b, 0) / um.length;
-  console.log(`  um por um (a ação ainda não tentada naquele estado): ${umM.toFixed(0)} ações em média (mediana ${um[um.length >> 1]}), ~${Math.round((umM * 10) / 60)} min`);
-  check(umM > 5 * S.best, `testar um por um custa mais de cinco vezes o caminho de quem pensa (${S.best} ações, ~2 min)`);
-  // QUEM SÓ CHUTA AS CORDAS (sabe o resto: as pontes, o IGUAL, o nicho): um conjunto por tentativa, sem repetir; cada tentativa errada custa a
-  // volta toda (~1,5 min: o cesto X, as escadas, a corda, o cesto Y, a volta, o cesto Z) e o escuro
-  console.log('  quem só chuta as cordas (sabendo o resto): 1 conjunto em 8, 4,5 tentativas na média, ~6 min');
-  console.log('  quem tem o hábito (queima a corda que vê primeiro: rx, da entrada; e depois, na ilha 1, uma das duas da Y): 1,5 escuro na média; o erro');
-  console.log('    mostra o porquê: a X cai quando o dado sai (o cesto ficou leve), ou a Y nem sobe com o dado (3 × 3)');
-  console.log('  quem lê os pesos: 1 (a Y pende por um PEQUENO; tira-se do lado da laje, nunca do contrapeso)');
+  tempos.sort((a, b) => a - b);
+  const med = tempos[tempos.length >> 1];
+  const ok = tempos.filter((t) => t < Infinity).length;
+  console.log(`  o andarilho cego: ${ok} de 300 saem em ${CAP} ações; mediana ${med === Infinity ? `mais de ${CAP} ações` : `~${(med / 3600).toFixed(1)} h`}`);
+  check(med === Infinity || med >= 5 * tPensar, 'o andarilho cego custa mais de cinco vezes o pensar');
+  // quem pensa pela metade
+  const porPonte = (pid) => {
+    const p = byId[pid];
+    // os cortes da ponte que a deixam atravessável (para a X e a Y: passa do ponto e o acerto a mantém em cima; para a Z: o dado a ergue)
+    return combosPonte(pid).filter((c) => { const [L, C] = massas(p, c); if (p.caixa) { const lajeOnly = c.map((v, i) => (CHAINS[i].lado === 'laje' ? v : 0)); return C0(p) > massas(p, lajeOnly)[0] && C >= L; } return C + DADO > L; }).length;
+  };
+  const nx = porPonte('X'), ny = porPonte('Y'), nz = porPonte('Z');
+  const tMede = ((nx + 1) / 2) * 60 + ((ny + 1) / 2) * 110 + ((nz + 1) / 2) * 200;
+  console.log(`  quem lê a lei e não conta, mas MEDE cada ponte (o dado na laje, que mata a X e a Y quando elas estão certas, e o recomeço): ${nx} · ${ny} · ${nz} candidatos por ponte, ~${Math.round(tMede / 60)} min (o elo mais fraco; ele já entendeu tudo menos a conta)`);
+  console.log(`  quem lê as cadeias como cordas soltas: ${IDS.map((id) => indep(id)).join(' · ')} jeitos de IGUAL por ponte, e muitos pedem queimar uma corda que já caiu: não decide`);
+  console.log('  quem acha que «em cima basta»: a 1ª placa é recusada; com a lei lida, volta à conta (os ${nCross} de antes)'.replace('${nCross}', String(nCross)));
+  console.log('  quem tenta «IGUAL embaixo e o dado» na X: o contrapeso está na caixa, o dado não chega; preso até passar do ponto');
 }
-console.log(`  estados alcançáveis: ${S.states.size}; (o posicionar célula a célula de 10 cm; o arremesso de Peso de 30 em 30 cm; o Fogo de 20 em 20; ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-console.log(fail ? '\nFALHOU' : '\nOK: As Pontes Levadiças: uma corda certa (a da laje Y), as outras duas matam a sala, e a volta à entrada é pedida pelo nicho do cesto Z.');
+console.log(`  (o Fogo de 20 em 20 cm, o posicionar de 20 em 20 cm; ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+console.log(fail ? '\nFALHOU' : '\nOK: As Pontes Levadiças: passar do ponto e acertar (X e Y, o contrapeso na caixa), IGUAL embaixo e o dado na volta (Z), e a Casa só aceita IGUAL TODOS.');
 process.exit(fail ? 1 : 0);

@@ -7753,3 +7753,76 @@ entre as duas tochas da esquerda (1,75 m de cada uma), virada para a sala; não 
 sala dos braseiros que se acendem um pelo outro; dois acesos talhados ali leriam como dica dela («acender dois»). Na s5 o Fogo só queima cordas:
 os braseiros do relevo não apontam para nada da sala. Nenhuma palavra nova; força 0. Conferido numa captura no navegador (1280 × 720): o par aceso
 e o E se leem da grade da lousa 1. `verify_c2_vocabulario`: a s5 mostra agora `figura: e, brasa`, e o E chega à s7 com dois achados fortes.
+
+## 170. A sala 8 do capítulo 2 refeita: passar do ponto e acertar (`?cap2=1`; enigmista, 06/12)
+
+**O pedido.** Continuar a fila da régua (`docs/DIFICULDADE.md` §11.2, item 6): refazer a s8, «As Pontes Levadiças» (na tela, a mesma), ainda antes do
+giz. Ponto de partida: «as pontes com as cordas encadeadas» (pedras que pendem de pedras: a de cima derruba as duas, a de baixo só a de baixo, a lição
+da Balança do cap. 1; cinco cordas por ponte; mais de 1000 conjuntos; a volta à entrada continua), sem repetir a s7 (§169: o Fogo na corda ou nas
+brasas), a s15 (§166: as cordas cruzadas, a altura pela roda), a s10 (§167: tábuas que pesam e queimam), a s17 (§165: duas pesagens) nem a s18 (§160:
+duas vigas). Justo e muito difícil (1 em 1000 no máximo, testar à força ≥ 5 vezes o pensar), nenhuma dica de mecânica, o erro reseta a sala (L3), só
+palavras ensinadas; a planta, as ligações, o nome e a legenda ficam (a sala não tem gema, folha, segredo nem furo). Sem vídeo. A régua inteira:
+`DIFICULDADE.md` §19. A solução: `PUZZLES.md`, Sala 33.
+
+**Por que só as cadeias não bastavam.** Com as pedras à vista, cada ponte vira uma conta («qual corte deixa IGUAL?»), e a própria ponte responde (o dado
+a ergue; recolhido, ela fica ou cai): um oráculo por ponte, e a soma das três buscas ficava perto do pensar. A ideia veio de duas peças novas:
+
+**A caixa do contrapeso (X e Y).** O cesto da X e o da Y ficam numa caixa de pedra pendurada no alto enquanto a ponte está no fundo: o dado não chega
+neles e o Fogo não vê as cordas deles. A ponte só sobe pelo Fogo, **passando do ponto** (queimar pedras da laje até ela ficar mais leve que o cesto);
+ao subir, o cesto desce abaixo da boca da caixa e as pedras dele aparecem; acerta-se queimando pedras do cesto até IGUAL, e IGUAL fica onde está: em
+cima. O hábito da s3 e da 1ª versão («deixar IGUAL e erguer com o dado») não fecha aqui. **A Z** é o avesso: o cesto dela (no nicho da entrada) não tem
+corda, então passada do ponto não tem conserto; ela tem de ficar IGUAL **embaixo** (queimando da ilha 2) e é o dado no cesto, da entrada, que a ergue
+(a volta).
+
+**O julgamento: a placa lê «IGUAL TODOS CONFIRMADO».** A lei, nova, na parede do fundo (glifos de 48 cm, lidos do alto da ilha 2); a porta continua
+com a frase da sala 1. O dado de Peso parado na placa, com tudo quieto: a Casa aceita só se **as três pontes estão iguais**, não só em cima (178 jeitos
+de queimar deixam chegar à placa; um é aceito). A cartela IGUAL das rodas não acende antes do aceite (L2): em cima, a ponte que passou do ponto e a
+igual parecem a mesma. Errado: `ctx.recusa({ entrada: true })`.
+
+**A régua (`tools/verify_c2_levadicas.mjs`, reescrito; LÊ o bloco SALA da sala):** 12 × 12 × 12 = **1728** cortes, **1 em 1728**: X, a corda de baixo
+da laje e a de baixo do cesto (4 = 4); Y, a do meio da laje e a de cima do cesto (3 = 3); Z, a do meio da cadeia da esquerda e a de cima da da direita
+(3 = 3, embaixo); o dado no cesto Z da entrada, recolher, o dado na placa (9 ações com o dado, ~110 s). Em cada ponte um corte só deixa IGUAL; lidas
+como cordas soltas, 6, 6 e 3 (não decide). Toda corda fora da solução mata a sala (12 961 de 14 508 estados sem saída sem o escuro); «só para a frente»
+não sai; sem o dado no cesto Z não sai (o Peso está na dedução); «IGUAL primeiro» na X e na Y não sai. As pistas são necessárias: sem as caixas, a
+sala sairia sem passar do ponto; sem a lei, a Casa aceitaria 179 jeitos; sem as cadeias, vários IGUAIS por ponte. **O custo:** ~119 s a montagem e a
+recusa; ao acaso ~29 h; o testador que sabe a física e não lê a lei ~3 h (11,8 vezes o pensar, ~15 min); o andarilho cego não sai em 20 000 ações.
+**O elo mais fraco:** quem lê a lei e entende tudo, menos a conta, e mede ponte por ponte com o dado na laje (a medida certa leva a ponte ao fundo para
+sempre: custa um recomeço) gasta ~17 min; o §91 aceita (é quem já fez a dedução toda, menos somar uns e dois), e fica registrado. I 3, O 2, M 2, Inf
+2, F 3: nota 12, faixa 3.
+
+**A sala no jogo** (`src/scene/rooms/c2levadicas.ts`; a planta, os lances, os poços, a verga, a viga-guia da Z, as beiras, os lampiões, o nicho, o
+desgaste e a arte do §133.1 não mudaram):
+- **As cadeias.** Cada corda tem `pai` (a corda da pedra de onde ela pende); queimada, ela e tudo o que pende dela caem juntas e ficam empilhadas no
+  fundo. PEQUENO 0,28 m, GRANDE 0,38 m. Os cestos ganharam pedras presas (`fixas`).
+- **O mastro.** As cadeias da laje pendem de um mastro de ferro na face dela, com o braço a 3,6 m acima do piso (era um braço 30 cm abaixo): com a ponte
+  no fundo, as pedras ficam quase na altura da mão de quem está do lado de cá, e o Fogo chega nelas de lado (de cima, a pedra de cima tapava a corda
+  de baixo; medido no navegador e no verificador).
+- **A zona de queima** é a corda e a pedra que ela segura (o Fogo que encosta numa pedra queima a corda que a segura; a regra do §133.2 já contava o alto
+  da pedra), com o raio que cobre o lado da pedra; a mira de Fogo leva o arco ao meio da pedra, mire-se a corda ou a pedra; nada queima com a ponte
+  andando (nenhuma ponte para no meio por uma queima). A mira e a ajuda de mira não acham corda dentro da caixa (o ícone do Fogo não diz que há algo
+  lá).
+- **As caixas** (X: de 1,5 a 4,64 m; Y: de 3,4 a 6,21 m; com tampa e o furo da corrente de 30 cm, menor que o dado), a boca abaixo do olho de quem
+  está do lado de cá. As rodas da X e da Y subiram (5,95 e 7,525 m) para caber o curso do cesto alto.
+- **O contrato do motor:** `recomecar()` (as quinze pedras de novo, as pontes no fundo, a placa, a porta fechada, nada aceso), `estado()`, a recusa na
+  placa. Cair num poço continua sendo o escuro e a sala reposta (não é julgamento; é também o jeito de recomeçar uma sala sem saída); com a sala
+  resolvida, a queda só leva à entrada e as pontes ficam como a Casa aceitou. **Saiu:** o pensamento «A pedra ficou lá embaixo. Não volta sozinha.»
+  (explicava a mecânica; §159, item 4).
+- **Os verificadores:** `verify_c2_levadicas` reescrito (as cadeias e os cortes, a geometria das caixas e do mastro, o Fogo nas quinze cordas com o
+  arremesso do motor, a ajuda de mira a 60 quadros e sem ajuda, o posicionar pelo raio do motor, o plano por zonas com 14 508 estados, os hábitos, as
+  pistas necessárias, os testadores; ~40 s); `verify_c2_vocabulario` com a s8 nova (exige IGUAL, TODOS, CONFIRMADO).
+
+**Testado no navegador, com ações do jogo** (doze arremessos de Fogo com a mira, o dado posicionado no cesto Z e na placa, o recolher), no PC (1280 ×
+720) e no celular emulado (844 × 390, toque em ARREMESSAR, POSICIONAR e RECOLHER), sem erro de página: o erro (a X e a Y passadas do ponto sem
+acertar, a Z certa, o dado na placa) traz o escuro e a recusa, e a sala volta inteira (`__mdd.recusas()`: o estado de depois igual ao do começo), o
+jogador na entrada; a solução é aceita e a porta abre. `npm run verificar -- --tudo`: tudo certo (inclusive a colisão de todas as salas e a recusa,
+que agora cobre a s8).
+
+**Para os outros.**
+- **[cenógrafo]** as duas caixas do contrapeso estão em pedra lavrada simples, com uma cinta de ferro na boca e a tampa (ler como «a caixa do
+  contrapeso», pendurada da verga, não como coluna); o mastro da laje (ferro claro, como a cinta) e o braço no alto, com a mão-francesa; as pedras em
+  cadeia (PEQUENO e GRANDE, o olhal de baixo da pedra que segura outra); as pedras caídas empilhadas no fundo. A legibilidade das pedras do cesto da X
+  vista da entrada (18,6 px no celular) e a da lei (8,5 px do alto da ilha 2) passam; as rodas da X e da Y subiram (o garfo até a verga encurtou).
+- **[narrador]** a lei nova em glifos, «IGUAL TODOS CONFIRMADO» (só palavras ensinadas; força 0, nada do Escrivão nem dela); a legenda «A porta, lá no
+  alto.» continua abstrata; o título dos autos `voltar` continua cabendo (a volta à entrada é pedida pela Z). Nenhum texto novo nos três idiomas.
+- **[sonoplasta]** a cadeia que cai inteira toca um `weightDown` só (um som de pedras caindo juntas seria mais claro).
+

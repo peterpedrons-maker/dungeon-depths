@@ -36,9 +36,10 @@ const CAP2 = [
   // «ACENDER CINCO BRASEIRO», «ACENDER TRÊS PEQUENO BRASEIRO» (o número antes da coisa é QUANTIDADE), na mesma parede. O E: os achados são os relevos
   // da s4 e da s5; aqui, no julgamento aceito, os «a E b» verdadeiros acendem (efeito, depois de resolver). Não há «ACENDER n» na porta; MAIS e MENOS não acendem
   { sala: 's7 A Balança Acesa', mostra: [...m('efeito', 'e', 'igual'), ...m('rotulo', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'acender', 'n3', 'n5', 'brasa', 'pequeno', 'conf', 'boato', 'e', 'igual', 'verdade')], exige: ['acender', 'brasa', 'pequeno', 'conf', 'boato', 'e', 'igual', 'verdade', ...NUM(2, 3, 4, 5)] },
-  // s8 (3ª rodada, no jogo: rooms/c2levadicas.ts): o IGUAL talhado na cartela das rodas X e Y acende quando a ponte fica onde o dado a deixou (o
-  // mesmo efeito da s3); a porta repete a frase da s1 (PLACA ABRIR PORTA CONFIRMADO, que acende palavra por palavra). Nenhuma palavra exigida.
-  { sala: 's8 As Pontes Levadiças', mostra: [...m('efeito', 'igual', 'placa', 'abrir', 'porta'), ...m('frase', 'conf')], exige: [] },
+  // s8 (refeita em 06/12, no jogo: rooms/c2levadicas.ts, DESIGN.md §170): a lei «IGUAL TODOS CONFIRMADO» na parede do fundo (é ela que a Casa
+  // confere quando o dado pousa na placa: as três pontes iguais); o IGUAL das cartelas das rodas acende no aceite (efeito); a porta repete a frase da
+  // s1 (PLACA ABRIR PORTA CONFIRMADO, que acende palavra por palavra). TODOS é do cap. 1 (a Memória, o Claustro, o Tribunal)
+  { sala: 's8 As Pontes Levadiças', mostra: [...m('efeito', 'igual', 'placa', 'abrir', 'porta'), ...m('frase', 'igual', 'todos', 'conf')], exige: ['igual', 'todos', 'conf'] },
   // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos
   // dois pratos de cada pedestal, e a frase do lintel «NOME IGUAL COISA CONFIRMADO» com os pedestais em equilíbrio embaixo (demonstração)
   { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },

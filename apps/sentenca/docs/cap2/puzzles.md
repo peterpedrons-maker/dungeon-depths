@@ -26,7 +26,7 @@
 | 5 | A Lousa de Pedra | Peso + Fogo | 4 | escrever com peso: o fogo queima as cordas e as pedras caem nas placas; o dado é o último ponto, embaixo da pedra que não é dele (no jogo, `?cap2=1`) | `verify_c2_lousa_pedra` |
 | 6 | As Gangorras | Peso + Fogo | 5 | o Fio de Fogo com calhas que viram: o peso decide para onde o fogo corre, e a que pende precisa do dado na mão para acender | `verify_c2_gangorras` |
 | 7 | **A Balança Acesa** | Peso + Fogo | faixa 3 | **refeita (06/12, DESIGN §169):** sete braseiros pendurados; o Fogo derruba de dois jeitos (nas brasas cai ACESO, na corda à vista cai APAGADO); a balança pesa o que caiu, a lei conta o que arde; a porta não diz quantos (no jogo, `?cap2=1`) | `verify_c2_balanca_acesa` |
-| 8 | As Pontes Levadiças | Peso + Fogo | 6 | três pontes em contrapeso que sobem 6 m; uma corda certa (do lado da laje), as do contrapeso matam a sala; volta-se à entrada (no jogo, `?cap2=1`) | `verify_c2_levadicas` |
+| 8 | **As Pontes Levadiças** | Peso + Fogo | faixa 3 | **refeita (06/12, DESIGN §170):** três pontes em contrapeso, cinco cordas em cadeia cada (a de cima leva as de baixo); o contrapeso da X e da Y fica numa caixa no alto com a ponte no fundo: ela só sobe passando do ponto, e se acerta pelo contrapeso que aparece; a Z fica IGUAL embaixo e sobe com o dado na volta; a placa julga «IGUAL TODOS» (no jogo, `?cap2=1`) | `verify_c2_levadicas` |
 | 9 | A Volta à Biblioteca | Peso + Fogo (+ giz no fim) | 6 | o elevador de contrapeso até o 2º andar (queimar o PEQUENO, não o GRANDE); a cena do giz; o Museu que pesa nomes | `verify_c2_elevador` |
 | 10 | **O Arquivo Alto** | Peso + Fogo + giz | faixa 3 | **refeita (06/12, DESIGN §167):** as frases que pesam: os boatos são doze tábuas de madeira nas bacias (pesam pelo tamanho); o Fogo queima a tábua e a tira do prato e da conta da lei; as frases ACENDER falam do próprio fogo; a lisa do CRIME (o giz lê); o boato verdadeiro tem de queimar (no jogo, `?cap2=1`) | `verify_c2_arquivo` |
 | 11 | O Mirante dos Pesos | (as três no segredo) | respiro 2 | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema; escondida embaixo de uma lona, refeita em 05/12) | `verify_c2_constelacoes` (C8) |
@@ -71,7 +71,8 @@ placa do julgamento não conta). Ficha por ficha:
 | 6 | onde está a única ignição | quais gangorras virar e qual não virar | o peso decide para onde o fogo corre; a que pende obriga a ordem | mistura |
 | 7 (antes) | quais três braseiros | nada: o dado na placa era o «enviar» | nenhuma | **trocada** (A Balança Acesa) |
 | 7 (agora) | o que cai e COMO cai (aceso nas brasas, apagado pela corda): o peso e a verdade, por caminhos diferentes | o lado do dado e o peso dele (2) | a lei conta o que arde, a balança pesa o que caiu: o jeito de derrubar separa os dois conjuntos | mistura |
-| 8 | qual corda queimar (ry, do lado da laje Y; rx e ry2, do contrapeso, matam a sala) | quais pontes segurar e em que ordem | o fogo muda o peso de uma ponte de vez | mistura |
+| 8 (antes) | qual corda queimar (ry, do lado da laje Y; rx e ry2, do contrapeso, matam a sala) | quais pontes segurar e em que ordem | o fogo muda o peso de uma ponte de vez | **refeita** |
+| 8 (agora) | o corte de cada cadeia, e em que ordem (a laje antes do cesto: passar do ponto e acertar); o fogo ergue a X e a Y | o dado ergue a Z da entrada (a volta) e põe o julgamento na placa | o fogo muda o lugar da ponte, e o lugar decide o que o fogo e o dado alcançam (o contrapeso na caixa ou à vista) | mistura |
 | 9 | queimar o PEQUENO e não o GRANDE | o dado de dentro da gaiola leva para cima | o fogo tira o peso certo para o dado vencer | mistura |
 | 10 (antes) | quais três braseiros | nada: a placa era o «enviar» | nenhuma | **refeita** (a torção da s7) |
 | 10 (agora) | quais tábuas queimam (o fogo tira o peso e a frase da conta, e muda a verdade das ACENDER) | o lado do dado; o peso de cada tábua (o tamanho) e o do CRIME (a lisa) | a contagem da lei e a balança se amarram pelo mesmo fogo | mistura |
@@ -104,7 +105,7 @@ ideia própria: a s15 lê a roda, §166; a s17 pesa duas vezes, §165; a s18 ass
 | 5 | grade de placas, cordas | Fogo + Peso | escrever com peso; o dado é o último ponto |
 | 6 | Fio de Fogo com calhas que viram | Fogo + Peso | o peso decide para onde o fogo corre |
 | 7 | balança com sete braseiros pendurados | Fogo + Peso | **(refeita, §169)** o Fogo derruba de dois jeitos: aceso (nas brasas) ou apagado (na corda, como as pedras da s5); a balança pesa o que caiu e a lei conta o que arde; a resposta pede um peso que não arda; o número antes da coisa é quantidade, na mesma parede que o nome |
-| 8 | três pontes em contrapeso | Fogo + Peso | de que lado da conta se tira o peso; voltar |
+| 8 | três pontes em contrapeso, cadeias de pedras, caixas do contrapeso | Fogo + Peso | **(refeita, §170)** passar do ponto de propósito e acertar com a ponte em cima (IGUAL fica onde está); a ponte em cima não é a ponte certa (a placa julga IGUAL TODOS); a Z não se acerta do outro lado (IGUAL embaixo e o dado na volta); a corda de cima leva as de baixo |
 | 9 | elevador de contrapeso | Fogo + Peso (+ giz na cena) | tirar o peso certo para o dado vencer; subir de dentro |
 | 10 | a balança da s7 com as tábuas de boato nas bacias | Fogo + Peso + giz | **(refeita, §167)** a frase é um objeto: pesa e queima; queimar tira do prato e da lei e muda a verdade das que falam do fogo; o giz LÊ o peso do CRIME; queimar o boato verdadeiro |
 | 11 | respiro; C8 | (as três, segredo) | a constelação escondida: a lona que queima, a pista que só a frotagem mostra, a placa que trava (o dado é a pena) |
@@ -519,7 +520,19 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   aceso; a balança travada até o dado; a contagem dos boatos no erro; a reposição no escuro.
 - **Segredo:** a folha **p21** (3.5), num canto longe da balança.
 
-### s8 · As Pontes Levadiças · nível 6 · Fogo + Peso · `verify_c2_levadicas.mjs`
+### s8 · As Pontes Levadiças · faixa 3 · Fogo + Peso · `verify_c2_levadicas.mjs`
+> **4ª rodada (enigmista, 06/12: refeita pela régua, `docs/DIFICULDADE.md` §19; DESIGN.md §170; PUZZLES.md, Sala 33). As fichas abaixo (a 2ª e a
+> 3ª rodada) ficam como registro.** A régua pedia 1 em 1000 e a sala tinha 8 conjuntos. Ficaram a planta, os três lances, a volta e o nicho do cesto Z.
+> - **Cinco cordas em cadeia por ponte** (a de cima leva as de baixo): X laje 2 + GRANDE·GRANDE, cesto PEQUENO preso + GRANDE·PEQUENO·PEQUENO; Y laje
+>   2 + PEQUENO·GRANDE·GRANDE, cesto GRANDE e PEQUENO presos + PEQUENO·GRANDE; Z laje 2 + PEQUENO·GRANDE·PEQUENO e GRANDE·PEQUENO, cesto GRANDE e
+>   PEQUENO presos, sem corda, no nicho. As da laje pendem de um mastro; as do cesto, de um braço embaixo dele.
+> - **A caixa do contrapeso** (X e Y): com a ponte no fundo, o cesto fica numa caixa no alto (o dado não chega, o Fogo não vê). A ponte só sobe pelo
+>   Fogo, passando do ponto; o cesto desce e aparece; acerta-se até IGUAL, com ela em cima.
+> - **O julgamento:** o dado na placa; a lei «IGUAL TODOS CONFIRMADO» (as três iguais, não só em cima). Errado: a recusa.
+> - **Solução:** X a corda de baixo da laje e a de baixo do cesto; Y a do meio da laje e a de cima do cesto; Z (da ilha 2) a do meio da cadeia da
+>   esquerda e a de cima da da direita; voltar, o dado no cesto Z e recolher; o dado na placa.
+> - **A régua:** 1 em 1728; ao acaso ~29 h; o testador que não lê a lei ~3 h (178 jeitos de chegar à placa); pensar ~15 min; o elo mais fraco, quem
+>   entende tudo menos a conta e mede ponte por ponte (~17 min). I 3, O 2, M 2, Inf 2, F 3: faixa 3.
 > **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2levadicas.ts`; DESIGN.md §133; PUZZLES.md, Sala 33).** O que a ficha da 2ª rodada não aguentava
 > no motor e na planta, e o que mudou (a ideia, a ordem e a corda certa são as mesmas):
 > - **«Dois níveis» não cabia na planta.** A sala sobe 6 m (de -14 a -8) em 26 m. Ficou em três lances: a entrada a 0, a ilha 1 de 0 a 2, a ilha 2

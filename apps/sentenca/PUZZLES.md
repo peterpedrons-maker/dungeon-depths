@@ -852,68 +852,67 @@ e descem sem inclinar), **travada** pelo ferrolho. Atrás dela, a estela (a mold
     nicho já começa aberto. Ensina de graça que duas placas juntas pedem dois pesos (semente do Eco).
   - Conferido no jogo (30/11, `?cap2=1`): o dado posicionado na placa vazia abre o nicho; `verify_colisao --sala 32` sem buracos, também resolvida.
 
-### Sala 33 (cap. 2, s8) — As Pontes Levadiças — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_levadicas.mjs`; `rooms/c2levadicas.ts`)
-**Três pontes levadiças que sobem 6 m.** A sala sobe em três lances, cada um do outro lado de um poço de parede a parede: a **entrada** (0), a
-**ilha 1** (de 0 a 2, com uma escada), a **ilha 2** (de 2 a 4) e o **patamar** (de 4 a 6, com a placa e a porta). Sobre cada poço, uma **ponte**: a
-**laje** (um GRANDE, a pedra clara) numa corrente que passa por uma roda até o **cesto**, do outro lado. A regra é a do Contrapeso (sala 28): o lado
-mais pesado desce; **IGUAL, fica onde está** (o IGUAL da cartela da roda acende); a Casa não pesa gente; o dado de Peso parado num cesto pesa 2.
-- **Ponte X** (a 0): laje um GRANDE · cesto um PEQUENO preso e um PEQUENO pendurado num braço de ferro embaixo dele (corda **rx**) → **IGUAL** (2 × 2).
-- **Ponte Y** (a 2): laje um GRANDE e um PEQUENO pendurado num braço na face esquerda dela (corda **ry**) · cesto como o da X (corda **ry2**) → **pende**
-  (3 × 2).
-- **Ponte Z** (a 4): laje um GRANDE · cesto um PEQUENO, **num nicho no canto da entrada, à direita** (atrás de quem entra): a corrente da Z sobe até o
-  teto e corre por ele até o nicho → **pende** (2 × 1).
-- **O Fogo queima uma corda**: a pedra cai no fundo do poço, que não é peça de corrente nenhuma, e aquele lado fica mais leve. **Cair num poço** (ou ir
-  junto com uma laje que desce para dentro dele): o escuro, a volta à entrada, e a Casa repõe tudo (as pedras nas cordas, as pontes no fundo).
-- **A porta:** «PLACA ABRIR PORTA CONFIRMADO» (a frase da sala 1); a placa fica no alto do patamar.
+### Sala 33 (cap. 2, s8) — As Pontes Levadiças — FAIXA 3 (Fogo + Peso; `tools/verify_c2_levadicas.mjs`; `rooms/c2levadicas.ts`; DESIGN.md §170)
+> **Refeita pela régua (06/12, `docs/DIFICULDADE.md` §19): «passar do ponto e acertar».** A versão de antes (três cordas, uma certa, 8 conjuntos;
+> DESIGN.md §133) saiu. A planta, as ligações, a volta à entrada, o nicho do cesto Z, o nome e a legenda («A porta, lá no alto.») ficam.
+
+**Três pontes levadiças que sobem 6 m.** A sala sobe em três lances, cada um do outro lado de um poço: a **entrada** (0), a **ilha 1** (de 0 a 2), a
+**ilha 2** (de 2 a 4) e o **patamar** (de 4 a 6, a placa e a porta). Sobre cada poço, uma **ponte**: a **laje** (um GRANDE) numa corrente que passa
+por uma roda até o **cesto**. A regra é a do Contrapeso (sala 28): o lado mais pesado desce; **IGUAL, fica onde está**; a Casa não pesa gente; o dado
+de Peso parado num cesto ou numa laje pesa 2. PEQUENO 1, GRANDE 2 (o tamanho é o peso).
+- **As pedras em cadeia.** Das lajes pendem pedras de um **mastro** de ferro na lateral; dos cestos, de um braço embaixo. Uma pedra pode pender de
+  outra (a lição da Balança do cap. 1): **queimar a corda de cima derruba ela e tudo o que pende dela; a de baixo, só a de baixo.** O que cai vai ao
+  fundo do poço e deixa de pesar. O Fogo que encosta numa pedra queima a corda que a segura (a mira de Fogo leva o arremesso ao meio da pedra).
+  Cinco cordas por ponte:
+  - **X** (a 0): laje 2 + uma cadeia GRANDE·GRANDE (= 6) · cesto: um PEQUENO preso + uma cadeia GRANDE·PEQUENO·PEQUENO (= 5).
+  - **Y** (a 2): laje 2 + uma cadeia PEQUENO·GRANDE·GRANDE (= 7) · cesto: um GRANDE e um PEQUENO presos + uma cadeia PEQUENO·GRANDE (= 6).
+  - **Z** (a 4): laje 2 + duas cadeias, PEQUENO·GRANDE·PEQUENO e GRANDE·PEQUENO (= 9) · cesto: um GRANDE e um PEQUENO presos (= 3), **no nicho
+    do canto da entrada** (a corrente corre pelo teto até lá), sem corda nenhuma.
+  As três começam no fundo.
+- **As caixas do contrapeso.** O cesto da X e o da Y ficam numa **caixa de pedra** pendurada no alto enquanto a ponte está no fundo: o dado não chega
+  neles e o Fogo não vê as cordas deles. Quando a ponte sobe, o cesto desce abaixo da boca da caixa e as pedras dele aparecem.
+- **A lei, na parede do fundo:** «**IGUAL TODOS CONFIRMADO**». A porta: «PLACA ABRIR PORTA CONFIRMADO».
+- **O julgamento:** o **dado de Peso na placa** do patamar, com tudo parado. A Casa aceita só se **as três pontes estão IGUAIS** (não basta estarem em
+  cima). Errado: nada aponta nada; o escuro, «A Casa recusou · Tudo voltou ao lugar.», as quinze pedras penduradas de novo, as três pontes no fundo, o
+  jogador na entrada e o dado na mão. **Cair num poço** (não é julgamento): o escuro, a volta à entrada, e a Casa repõe tudo (é também o jeito de
+  recomeçar uma sala sem saída).
 
 **Solução, em passos:**
-1. Face de Peso. Da entrada, **pôr o dado no cesto X** (à direita, rente à borda): 1 + 1 + 2 contra 2, o cesto desce e a ponte X sobe.
-2. **Recolher**: a X fica (2 × 2, IGUAL; a cartela acende).
-3. Atravessar a X e subir a escada da ilha 1.
-4. Face de Fogo. **Queimar a corda ry** (a pedra pendurada do lado ESQUERDO da laje Y, lá embaixo): a Y fica 2 × 2. Da beira do alto da ilha 1
-   (ou do pé da ilha 2), mirar a corda: a mira de Fogo a realça e o arremesso vai até ela. O dado que encosta na corda **ou na ponta do braço de
-   ferro de onde ela pende** (o olhal) a queima: vindo de cima, ele bate no braço, e isso basta.
-5. Face de Peso. **Pôr o dado no cesto Y** (do alto da ilha 1): a Y sobe. **Recolher**: ela fica.
-6. **Voltar à entrada** (pela Y não precisa; pela X) e **pôr o dado no cesto Z**, no nicho do canto: 1 + 2 contra 2, a Z sobe lá no fundo.
-7. Atravessar a X, a Y e a Z, e subir ao alto do patamar.
-8. **Recolher** (a Z cai atrás) e **pôr o dado na placa**: a porta abre.
+1. **A X.** O dado não chega no cesto dela (está na caixa): ela só sobe pelo Fogo. Da entrada, face de Fogo: queimar a corda **de baixo** da cadeia
+   da laje X (entre os dois GRANDES: cai um GRANDE). Laje 4 contra cesto 5: a X sobe sozinha, e o cesto sai da caixa: GRANDE·PEQUENO·PEQUENO.
+2. Queimar a corda **de baixo** do cesto X (entre os dois PEQUENOS: cai um PEQUENO). 4 = 4: IGUAL, e a X fica em cima. (Da entrada, de um lugar com
+   o cesto bem à vista, um pouco afastado da beira; ou da ilha 1.)
+3. **A Y.** Atravessar e subir ao alto da ilha 1. Queimar a corda **do meio** da cadeia da laje Y (entre o PEQUENO e o 1º GRANDE: caem os dois
+   GRANDES). Laje 3 contra cesto 6: a Y sobe sozinha e o cesto dela sai da caixa: PEQUENO·GRANDE.
+4. Queimar a corda **de cima** do cesto Y (caem os dois). 3 = 3: IGUAL, em cima.
+5. **A Z.** Atravessar e subir ao alto da ilha 2. Na laje Z, queimar a corda **do meio** da cadeia da esquerda (caem o GRANDE e o PEQUENO de baixo) e
+   a corda **de cima** da cadeia da direita (caem as duas): 9 − 3 − 3 = 3 = o cesto. IGUAL, **no fundo**.
+6. **A volta.** Voltar pela Y e pela X à entrada. Face de Peso: o **dado no cesto Z**, no nicho do canto. 5 contra 3: a Z sobe lá no fundo.
+   **Recolher**: ela fica (IGUAL).
+7. Atravessar a X, a Y e a Z até o alto do patamar, e pôr o **dado na placa**. A Casa lê IGUAL TODOS: as cartelas IGUAL das rodas e a lei acendem, e
+   a porta abre.
+(A ordem entre a X, a Y e a Z da ilha 2 pode variar; o que não varia: em cada ponte, a laje antes do cesto, e a Z antes do dado.)
 
 - **Por que é dedução:**
-  - **Um dado só.** A Z pende e o cesto dela só se alcança da entrada: o dado tem de estar no cesto Z enquanto se atravessa tudo. Então a X e a Y
-    têm de ficar em cima sozinhas: IGUAL. A X já é; a Y pende por um PEQUENO.
-  - **De que lado se tira o peso.** A Y tem duas pedras penduradas: uma do lado da laje (ry), uma do contrapeso (ry2). Tirar da laje deixa 2 × 2
-    (IGUAL); tirar do contrapeso deixa 3 × 1, e com o dado 3 × 3: a ponte nem sobe.
-  - **A primeira impressão engana**: o caminho «um de cada vez, para a frente» (o hábito do Contrapeso) chega à ilha 2 sem cesto para a Z; a
-    corrente dela, correndo pelo teto até a entrada, é o que manda voltar.
-- **As iscas fecham** (o verificador prova):
-  - **queimar rx** (a primeira corda que se vê, da entrada: o hábito «queimar tudo»): a X deixa de ser IGUAL e cai quando o dado sai;
-  - **queimar ry2**: a Y fica 3 × 1 e o dado não a ergue (3 × 3);
-  - **queimar tudo**, **não queimar nada**: sem saída; dos 8 conjuntos de cordas, só {ry} sai;
-  - **para a frente, sem voltar à entrada**: sem saída;
-  - **as pistas são necessárias**: sem a pedra da laje Y, a sala sairia sem Fogo; sem a do cesto X, não haveria saída; se o cesto Z se alcançasse
-    da ilha 2, sairia sem Fogo e sem voltar; com o cesto Z IGUAL, o Fogo sobraria.
-- **O erro mostra o porquê:** a ponte que pende **cai** na frente do jogador quando o dado sai do cesto (a X, depois de rx); a Y **não sobe** com o
-  dado depois de ry2; a pedra que cai bate no fundo do poço, à vista. Uma sala morta (rx ou ry2 queimada) volta com o escuro: cair num poço repõe
-  tudo (ou Reiniciar a sala, na pausa).
-- **O pensamento da sala sem saída** (narrador): «A pedra ficou lá embaixo. Não volta sozinha.» Vem quando a pedra de rx ou de ry2 já está no
-  fundo e o jogador vê o que isso fez: a ponte daquela corda (a X, ou a Y) volta ao fundo depois de ter subido (1 s depois de parar), ou o dado de
-  Peso fica 2 s parado no cesto Y e a Y não sai do lugar (3 × 3). Uma vez só; nunca na hora da queima (diria qual corda era a certa); não vem se
-  ele já caiu num poço nesta sala, na queda, com outra fala na tela, nem com a sala resolvida.
-- **Custo de chutar** (cada ação ~6 a 15 s: andar entre os lances, as escadas, a corrente a ~1 m/s):
-  - ao acaso, a mediana passa de 4000 ações; testando um por um, ~3000 (horas);
-  - quem entendeu as pontes e só chuta as cordas: 1 conjunto em 8, 4,5 tentativas na média (~6 min);
-  - quem tem o hábito (queima a corda que vê primeiro): 1,5 escuro na média, e cada um mostra o porquê;
-  - quem lê os pesos: 1 (8 ações com o dado, ~2 min).
-- **Palavras:** nenhuma nova (IGUAL, pelo efeito na cartela das rodas X e Y; PLACA, ABRIR, PORTA, CONFIRMADO, da sala 1).
-- **Conferida no jogo** (enigmista, 30/11, `?cap2=1`): a solução mirando de verdade (o dado posicionado em cada cesto pela caixa de mira com
-  soquete; o Fogo na corda ry pela mira de Fogo, do alto da ilha 1); os erros rx (a X cai quando o dado sai), ry2 (a Y não sobe), «sem voltar» (a Y
-  cai atrás de quem recolhe da ilha 2) e a queda no poço com rx queimada (o escuro, a volta à entrada, a corda de volta). A leitura conferida no PC e
-  no celular (a pedra da ry, no fundo escuro do poço, ainda é pequena: pedido ao cenógrafo). `verify_colisao --sala 33` sem buracos, também
-  resolvida.
-- **O Fogo na ry, corrigido** (enigmista, 30/11, `DESIGN.md` §133.2): o cenógrafo achou que, no jogo, nenhum arremesso queimava a ry (o braço de
-  ferro fica bem em cima da corda, e o dado, vindo de cima, batia nele e voltava). A queima agora vale para a corda e para a ponta do ferro de onde
-  ela pende, conferida a cada passo da física (não mais uma vez por quadro). O verificador simula o arremesso do motor (a mão, o arco da mira de
-  Fogo, a ajuda de mira, as caixas e o quique) e o navegador confere, com arremessos de verdade (`act()`, sem o gancho `burn`).
+  - **«A ponte em cima é a ponte certa» cai.** A Casa julga IGUAL TODOS: a X e a Y que passaram do ponto sobem e se atravessam, mas não estão iguais.
+    178 jeitos de queimar deixam chegar à placa; um só é aceito. Em cima, sem o IGUAL aceso, a ponte que passou do ponto e a igual parecem a mesma.
+  - **«IGUAL primeiro, depois o dado» (a s3) cai na X e na Y.** O contrapeso está na caixa: o dado não chega, o Fogo não vê. A única saída é deixar a
+    laje leve demais de propósito, ver o contrapeso descer, e acertá-lo; e IGUAL fica onde está (em cima). Na ordem inversa não há como.
+  - **«Passar do ponto e acertar» cai na Z.** O cesto dela não tem corda: passada do ponto, não há conserto. Ela tem de ficar IGUAL **embaixo**, e é o
+    dado (no cesto da entrada) que a ergue: a volta.
+  - **As cadeias:** em cada ponte um só corte deixa IGUAL; lidas como cordas soltas, há 6, 6 e 3 (e a conta não decide).
+- **As iscas fecham** (o verificador prova): queimar tudo; a corda de cima da laje X (cai os dois: 2 contra o cesto, e nenhum acerto chega a 2);
+  qualquer corda fora da solução (xa1, xc1, xc2, ya1, zd1) mata a sala; «só para a frente» não sai (a Z pede o dado da entrada); **medir** uma ponte
+  certa pondo o dado na laje dela a leva ao fundo para sempre (o contrapeso volta à caixa).
+- **Custo de chutar:** 12 × 12 × 12 = 1728 cortes, **1 em 1728**; ~119 s a montagem inteira (com a volta) e a recusa; ao acaso ~29 h; quem sabe a física
+  e não lê a lei, ~3 h (178 jeitos de chegar à placa); pensar ~15 min. O elo mais fraco: quem lê a lei e entende tudo, menos a conta, e mede ponte por
+  ponte com recomeços: ~17 min.
+- **Palavras:** IGUAL e TODOS na lei (TODOS do cap. 1, IGUAL das s2 e s3), CONFIRMADO; a frase da porta (sala 1); IGUAL das cartelas acende no aceite.
+- **Conferida no jogo** (enigmista, 06/12, `?cap2=1`; PC 1280 × 720 e celular emulado 844 × 390 com os botões ARREMESSAR, POSICIONAR e RECOLHER): o
+  erro (a X e a Y passadas do ponto sem acertar, a Z certa, o dado na placa) traz o escuro e a recusa, e a sala volta inteira (o estado de depois
+  igual ao do começo, o jogador na entrada, o dado na mão); a solução, com doze arremessos de verdade e o dado posicionado no cesto Z e na placa,
+  é aceita e a porta abre. Nenhum erro de página; `npm run verificar -- --tudo` tudo certo.
+- **A 1ª versão** (30/11, DESIGN.md §133): três cordas (rx, ry, ry2), uma certa (ry, do lado da laje Y); 8 conjuntos, testada à força em ~6 min.
 
 ### Sala 34 (cap. 2, s9) — A Volta à Biblioteca: o elevador — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_elevador.mjs`; `rooms/c2elevador.ts`)
 > **L2 (§159):** com o dado de Peso parado no cesto, a cartela do IGUAL não acende (não diz mais que empatou); a gaiola parada é a resposta.

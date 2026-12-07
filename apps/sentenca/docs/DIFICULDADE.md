@@ -248,7 +248,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | s5 A Lousa de Pedra | 54 · 1 em 54 | 9 min / 3 min | 1 1 1 0 1 | — | **refazer** |
 | s6 As Gangorras | 144 · 1 em 144 | 25 min / 8 min | 2 1 2 0 1 | — | **sobe** |
 | s7 A Balança Acesa | 40 · 1 em 40 | 7 min / 6 min | 1 0 1 0 0 | — | **refazer** · **feito (06/12, §18): 4374 · 1 em 4374, 14,5 h / 15 min, 3 2 2 1 3, faixa 3** |
-| s8 As Pontes Levadiças | 8 conjuntos de cordas · 1 em 8 | 6 min / 6 min | 2 1 2 2 0 | — | **refazer** |
+| s8 As Pontes Levadiças | 8 conjuntos de cordas · 1 em 8 | 6 min / 6 min | 2 1 2 2 0 | — | **refazer** · **feito (06/12, §19): 1728 · 1 em 1728, 3 h / 15 min, 3 2 2 2 3, faixa 3** |
 | s9 O elevador | 4 · 1 em 4 | 30 s / 1 min | 1 1 2 1 0 | — | **refazer** (passagem sem puzzle, ou puzzle pela lei) |
 | s10 O Arquivo Alto | 64 · 1 em 64 | 12 min / 6 min | 1 0 1 1 0 | — | **refazer** · **feito (06/12, §17): 8192 · 1 em 8192, 11 h / 20 min, 3 2 2 2 3, faixa 3** |
 | s11 · C8 | ~1 h ao acaso | 1 h / 15 min | 2 2 2 3 3 | 4 | **fica** |
@@ -285,7 +285,9 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
    lei conta o que ARDE enquanto a balança pesa o que CAIU: dois conjuntos. Os dois pratos por lado serviam às vigas e saíram.]**
 6. **s8, refazer: as pontes com as cordas encadeadas.** Hoje 8 conjuntos de cordas; com pedras que pendem de pedras (queimar a de cima derruba as
    duas, a de baixo só a de baixo: a lição da Balança do cap. 1) e cinco cordas por ponte, os conjuntos passam de 1000, e a volta à entrada continua.
-   2 sessões; arte: 1.
+   2 sessões; arte: 1. **[Feito em 06/12: seção 19. Ficaram as cadeias, as cinco cordas por ponte e a volta; só as cadeias davam uma conta por ponte
+   («qual corte deixa IGUAL?»), à vista e óbvia. A ideia veio do contrapeso guardado numa caixa no alto (a ponte só sobe passando do ponto, e se
+   acerta pelo contrapeso que aparece) e do julgamento na placa: «IGUAL TODOS», não «em cima».]**
 7. **s1 e s2, refazer como as duas introduções do Peso** (alvo p1 ≤ 1/100, a provar). s1: o corredor mostra a placa; a sala tem três grades e quatro
    placas, as correntes cruzadas e os postigos, e a última grade só se abre de um lugar que só se alcança pelo caminho certo (plano ao acaso abaixo
    de 1 em 100). s2: a 1ª metade, solta, ensina a balança (é a própria mecânica, sem julgar); com um dado só, uma colocação nunca chega a 1 em 100 (são
@@ -676,3 +678,64 @@ e o que soma tudo; pela nota, a Memória e o Tribunal ficam na faixa 4.
 - **A família de balança do capítulo** fica com uma ideia por sala: a s7 separa o que arde do que pesa (o jeito de derrubar), a s10 queima as frases (o
   texto é a peça e o fogo tira), a s15 lê a roda, a s17 pesa duas vezes, a s18 assenta duas vigas e acha o boato verdadeiro que falta.
 - **A próxima da lista (11.2):** a s8 (as pontes com as cordas encadeadas). Cuidado para ela não derrubar «aceso ou apagado» (é da s7 agora).
+  **Feita (06/12): seção 19.**
+
+## 19. A s8 nova: passar do ponto e acertar (faixa 3; 06/12; `DESIGN.md` §170; `node tools/verify_c2_levadicas.mjs`)
+
+> Pedido do Pedro (06/12, a lista aprovada da seção 11.2, item 6): refazer a s8 pela régua; a proposta (pedras que pendem de pedras, cinco cordas por
+> ponte, conjuntos > 1000, a volta) era ponto de partida, sem repetir a s7 (o Fogo na corda ou nas brasas), a s15 (cordas cruzadas, a altura pela roda),
+> a s10 (tábuas que pesam e queimam), a s17 (duas pesagens) nem a s18 (duas vigas). A s8 vem antes do giz: Peso e Fogo só. A planta, a volta, o nicho
+> do cesto Z, o nome e a legenda ficam.
+
+### 19.1 A ficha
+```
+- As Pontes Levadiças (s8) · sala (de espaço e de conta) · node tools/verify_c2_levadicas.mjs
+- A ideia (I = 3): caem «a ponte em cima é a ponte certa» (a Casa julga IGUAL TODOS na placa: a ponte que passou do ponto sobe e se atravessa, e
+  não está igual; sem o IGUAL aceso, as duas parecem a mesma), «IGUAL primeiro, depois o dado» (a s3, a 1ª versão: na X e na Y o contrapeso está
+  numa caixa no alto, longe do dado e do Fogo; a ponte só sobe deixando a laje leve DEMAIS, e IGUAL fica onde está: acerta-se com ela em cima, pelo
+  contrapeso que desce e aparece) e «toda ponte se acerta assim» (a Z não tem corda no cesto: passada do ponto, não tem conserto; fica IGUAL
+  embaixo e o dado a ergue, da entrada). O uso novo: errar o peso de propósito para mudar o lugar da ponte, e só então acertar. As cadeias (a corda
+  de cima leva as de baixo) são a lição do cap. 1, cobrada na conta.
+- Obviedade (O = 2): (a) papel: não (o peso dos contrapesos da X e da Y só se vê depois que a ponte sobe, e a ordem não está no papel); (b) toda peça
+  como parece: não (a corda de cima leva as de baixo; a caixa não é enfeite; a Z não se acerta como as outras); (c) regra escrita: em parte (IGUAL
+  TODOS diz o estado final, não o como); (d) «qual combinação?»: no fim, sim, amarrada pela ordem e pelo lugar de cada queima.
+- Interação (M = 2): o Fogo muda o peso e, com ele, o lugar da ponte; o lugar decide o que o Fogo e o dado alcançam (o contrapeso na caixa ou à
+  vista); o dado ergue a Z e põe o julgamento · Informação (Inf = 2): o contrapeso da X e da Y atrás de um estado (só com a ponte em cima); a Z
+  espalhada (a laje da ilha 2, o cesto na entrada); a lei no fundo, longe.
+- A sorte (L1): N = 12 × 12 × 12 = 1728 cortes, p1 = 1 em 1728, c = ~119 s (a montagem inteira com a volta, e a recusa); T acaso ~29 h; T ideal ~3 h (o
+  testador que sabe a física e não lê a lei atravessa e pede à Casa: 178 jeitos de chegar à placa); o andarilho cego não sai em 20 000 ações; quem
+  pensa pela metade: lê a lei e entende tudo menos a conta, e MEDE ponte por ponte (o dado na laje leva a ponte certa ao fundo para sempre, então
+  cada medida certa custa um recomeço): ~17 min (o elo mais fraco); lê as cadeias como cordas soltas: 6 · 6 · 3 jeitos de IGUAL, não decide; «IGUAL
+  primeiro» na X: preso até passar do ponto; «em cima basta»: recusado na 1ª placa.
+- L2: só sim ou não (a cartela IGUAL das rodas não acende antes do aceite; nada aponta qual ponte). L3: o gesto é o dado de Peso parado na placa, com
+  tudo quieto; voltam as quinze pedras nas cordas refeitas, as três pontes no fundo, a placa, a porta, o dado na mão e o jogador à entrada.
+- T pensar: 15 min · Nota 12 → faixa 3
+```
+
+### 19.2 Os números (o verificador)
+- **A sala:** X laje 2 + GRANDE·GRANDE, cesto PEQUENO preso + GRANDE·PEQUENO·PEQUENO (6 contra 5); Y laje 2 + PEQUENO·GRANDE·GRANDE, cesto GRANDE e
+  PEQUENO presos + PEQUENO·GRANDE (7 contra 6); Z laje 2 + PEQUENO·GRANDE·PEQUENO e GRANDE·PEQUENO, cesto GRANDE e PEQUENO presos, sem corda (9 contra
+  3). As cadeias da laje pendem de um mastro de 3,6 m; as do cesto, de um braço embaixo dele. Os cestos da X e da Y ficam numa caixa de pedra com a
+  ponte no fundo (de 1,5 a 4,64 m e de 3,4 a 6,21 m, com tampa e o furo da corrente).
+- **A resposta:** X: a corda de baixo da laje e a de baixo do cesto (4 = 4); Y: a do meio da laje e a de cima do cesto (3 = 3); Z: a do meio da cadeia da
+  esquerda e a de cima da da direita (3 = 3, embaixo); o dado no cesto Z, da entrada, e recolher; o dado na placa. 9 ações com o dado, ~110 s.
+- **Por que é difícil e justo:** em cada ponte um só corte deixa IGUAL (e na X e na Y ele pede tirar do cesto, que só aparece com a ponte em cima, e os
+  cortes da laje sozinhos fazem a ponte passar do ponto: é o único caminho); toda corda fora da solução, queimada, mata a sala (12 961 de 14 508
+  estados sem saída sem o escuro); a Z só sobe com o dado na entrada depois das cordas da ilha 2 (a volta). As pistas são necessárias: sem as caixas,
+  a sala sairia sem passar do ponto; sem a lei, a Casa aceitaria 179 jeitos; sem as cadeias, cada ponte teria vários IGUAIS.
+- **Como se chegou:** a busca das cadeias (scripts do enigmista, fora do repositório) pedia, por ponte, um corte só que deixa IGUAL, com o cesto no
+  corte (X e Y) ou sem corda no cesto e «queimar tudo» passando do ponto (Z), e as cordas soltas sem decidir. A 1ª tentativa (só as cadeias) dava uma
+  conta por ponte, toda à vista, e a própria ponte dizia se estava igual (o dado a erguia e, recolhido, ela ficava ou caía): o testador ficava perto do pensar. O julgamento exato na placa (e a cartela que não acende
+  antes) e a caixa do contrapeso tiraram a medida de graça.
+- **A geometria (no verificador):** o Fogo nas quinze cordas com o arremesso do motor (a mão, o arco ao meio da pedra, a ajuda de mira a 60 quadros e
+  sem ajuda, as caixas, as pedras); cada corda da solução se queima de 10,8 a 31 m² da zona dela (e de 158 a 667 células sem ajuda nenhuma); com a
+  ponte no fundo, nenhuma corda dos cestos da X e da Y se queima nem se vê, e o dado não chega neles (nem arremessado); as cordas da Z só da ilha 2
+  (e do patamar); o cesto Z só da entrada; a placa só do patamar; a lei com 8,5 px no celular do alto da ilha 2.
+
+### 19.3 O que isto muda na lista
+- **As salas de espaço do capítulo** ficam com uma ideia cada: a s3 (IGUAL fica, o elevador leva), a s8 (passar do ponto e acertar; a caixa do
+  contrapeso; a placa que julga IGUAL TODOS), a s9 (tirar o peso certo; subir de dentro). A s8 continua sem frase de peso: tudo à vista ou atrás de um
+  estado, e a única escrita da conta é a lei.
+- **«IGUAL TODOS CONFIRMADO»** aparece primeiro aqui (era a porta da s14): na s14 ele volta, com o mesmo sentido (as máquinas todas iguais).
+- **A próxima da lista (11.2):** s1 e s2 (as duas introduções do Peso). A s5 depois.
+
