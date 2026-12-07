@@ -1,25 +1,33 @@
-// CAPÍTULO 2 · SALA 14 · O MÓBILE (docs/cap2/puzzles.md, ficha s14, 2ª rodada; nível 8; `tools/verify_c2_movel.mjs`; DESIGN.md §141).
-// Fogo + Peso + giz. UMA BALANÇA PENDURADA NOUTRA, e a palavra nova COLOCAR. A viga de cima pende do teto; na ponta da esquerda pende a viga de
-// baixo, com os pratos P e Q; na da direita, o prato R. Uma viga sente numa ponta TUDO o que pende dela: fica tudo nivelado quando P = Q (a viga de
-// baixo) e P + Q = R (a de cima). O motor é `pesoMovel.ts` (a regra das balanças do capítulo, viga por viga).
+// CAPÍTULO 2 · SALA 14 · O MÓBILE (docs/cap2/puzzles.md, ficha s14; subida pela régua em 07/12: DESIGN.md §176; a 1ª versão: §141;
+// `tools/verify_c2_movel.mjs`). Fogo + Peso + giz. UMA BALANÇA PENDURADA NOUTRA, e a palavra nova COLOCAR. A viga de cima pende do teto; na ponta
+// da esquerda pende a viga de baixo, com os pratos P e Q; na da direita, o prato R. Uma viga sente numa ponta TUDO o que pende dela: fica tudo
+// nivelado quando P = Q (a viga de baixo) e P + Q = R (a de cima). O motor é `pesoMovel.ts` (a regra das balanças do capítulo, viga por viga).
 // O que há em cada prato (pedras: GRANDE 2, PEQUENO 1; o dado de Peso 2):
-//   P: dois GRANDES presos (4) · em cima, um GRANDE numa corda (o Fogo a queima: ele cai no prato, +2)
-//   Q: um GRANDE preso (2) · em cima, um GRANDE numa corda (+2)
-//   R: a bandeja VAZIA; em cima, um GRANDE numa corda (+2); EMBAIXO, um GRANDE pendurado do fundo do prato numa corda (ele já pesa no R: 2;
-//      queimar = ele cai no chão, -2); e, ao lado, o FUNIL com três PEQUENOS à vista e a frase «COLOCAR ▢ PEQUENO CONFIRMADO» numa estela: o giz
-//      escreve o número na casa, o Fogo acende a frase e a Casa faz: N pequenos descem pela calha para dentro do R (cada vez que ela acende).
-// As vigas ficam travadas pelos ferrolhos até o dado de Peso descansar num prato: é ele que manda a Casa pesar. Certo: os ferrolhos correm, as
-// vigas assentam no meio, os dois IGUAL acendem e a frase da porta «IGUAL TODOS CONFIRMADO» acende. Errado: as vigas PENDEM (MAIS e MENOS nos
-// aventais: o prato que desce e o que sobe, em cada viga), e só então o escuro (§49), que repõe as pedras, as cordas e o funil. O giz é dele: fica.
-// Solução (o verificador prova que é a única entre 192): queimar a corda de CIMA do Q (4 = 4) e a de CIMA do R; escrever DOIS na casa e acender
-// a frase (caem dois pequenos no R); o dado de Peso no prato R: R = 2 (embaixo) + 2 (de cima) + 2 (pequenos) + 2 (dado) = 8 = 4 + 4.
-// A gramática que a sala paga: o número ANTES da coisa é QUANTIDADE («COLOCAR DOIS PEQUENO» = dois pequenos); depois, é NOME (s12). Os pequenos do
-// funil são lisos: a frase só tem uma leitura.
+//   P: um PEQUENO preso (1) · em cima, um GRANDE numa corda presa na TRAVE (o Fogo a queima: ele cai no prato, +2)
+//   Q: dois GRANDES presos (4) · em cima, um GRANDE numa corda (+2) · EMBAIXO, um GRANDE pendurado do braço da borda do prato (já pesa: 2; queimar
+//      = ele cai no chão, -2) · e o FUNIL PENDURADO: um poste de ferro preso na borda da direita do Q segura um funil com CINCO pequenos, cuja calha
+//      desce para dentro do R. O que pende do prato já pesa: os cinco estão no Q desde o começo, e COLOCAR deste funil os TIRA do Q e os PÕE no R
+//   R: a bandeja VAZIA; em cima, um GRANDE numa corda (+2); EMBAIXO, um GRANDE do braço da borda (2; queimar, -2); e, ao lado, o FUNIL DO PEDESTAL
+//      (de pedra, no chão: fora da conta) com três pequenos, que caem no R
+// Cada funil tem a sua ordem «COLOCAR ▢ PEQUENO CONFIRMADO»: a do pedestal na ESTELA (com o soquete), a do pendurado na LAJE presa na frente da
+// trave, logo atrás e acima dele. O giz escreve o número na casa, o Fogo acende a frase e a Casa faz: N pequenos descem pela calha (cada vez que
+// ela acende). As vigas ficam travadas pelos ferrolhos até o dado de Peso descansar num prato: é o julgamento. Certo: os ferrolhos correm, as vigas
+// assentam no meio, os dois IGUAL acendem e a frase da porta «IGUAL TODOS CONFIRMADO» acende (sozinha: não se exige). Errado (L2/L3, §159): nada
+// pende nem acende; a recusa da Casa e o escuro, que repõe as pedras, as cordas, os dois funis e apaga o giz das duas casas.
+// Solução (o verificador prova que é a única entre 2304): queimar a corda de CIMA do P (P 3), a de BAIXO do Q e a de CIMA do R; escrever QUATRO na
+// laje e acender (o Q fica com 4 + 1 = 5; o R recebe 4); escrever DOIS na estela e acender (+2 no R); o dado de Peso no P: P = 1 + 2 + 2 = 5,
+// Q = 5, R = 2 (o de baixo) + 2 (o de cima) + 4 + 2 = 10.
+// A dedução: o P chega no máximo a 5 e o Q desce no mínimo a 4: P = Q só com P = 5 (a corda do P e o DADO NO P, o prato mais leve), o Q sem a
+// pedra de baixo e com QUATRO dos cinco vertidos no R; então o R tem 2 + 4 e precisa de 10: a corda de cima e DOIS. Quem conta o funil pendurado
+// como o do pedestal (fora do Q) não acha resposta: na conta dele o P é sempre ímpar e o Q sempre par.
+// A gramática que a sala paga: o número ANTES da coisa é QUANTIDADE («COLOCAR DOIS PEQUENO» = dois pequenos); depois, é NOME (s12). Os pequenos são
+// lisos: a frase só tem uma leitura.
 // A SALA: entra-se no ALTO (a galeria, -2 no mundo: o corredor vem plano da porta da s13) e desce-se pela escada da parede da esquerda até o chão
 // (-6: a planta). Da galeria se vê o móbile inteiro de cima. Ao pé da escada, na parede da esquerda, a DEMONSTRAÇÃO: «COLOCAR [UM] PEQUENO
 // CONFIRMADO» com o UM a giz velho, brasa no soquete, um funil pequeno sobre um prato vazio. O furo da face 4 fica à direita, logo depois da
 // borda da galeria, a 6 m do móbile.
-// (A ARTE é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo.)
+// (A ARTE é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo. O mecanismo nunca se mexe à vista com a L2: o certo assenta no
+// meio e o errado não pende; por isso o funil pendurado e a laje estão no lote estático.)
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
@@ -45,9 +53,13 @@ import { T } from '../../i18n';
 // partir do meio da bandeja (as pedras atrás; o dado pousa na frente, em `dado_dz`); `cima` = a pedra da corda de cima (cai ali), `baixo` = a do
 // fundo do prato ([tamanho, corda]), `funil` = [quantos, dx, dz] da pilha dos pequenos no R. `cima.folga` = do prato ao pé da pedra de cima;
 // `cima.trave` = a altura da trave de ferro de onde as cordas de cima pendem (atrás do móbile, `trave_dz`). `funil`: o lugar dele a partir do R
-// nivelado e a ponta da calha. `frase` = a estela da ordem; `demo` = a demonstração (parede da esquerda, virada para +x; `prato` = o prato fixo).
+// nivelado e a ponta da calha. `pratos.Q.pende` = [quantos, dx, dz, dy] do funil pendurado a partir do Q nivelado (dy acima da bandeja);
+// `funilQ`: para onde ele verte, o meio da pilha no R, os lugares de cada pequeno na pilha ([dz, dy], duas camadas), a ponta da calha (acima da
+// bandeja do R) e o poste (dx, dz a partir do Q). `frase` = a estela da ordem do pedestal; `fraseQ` = a ordem do pendurado, na LAJE presa na frente
+// da trave (`laje` = [largura, altura, a face a partir do eixo da trave]; o alto rente ao alto da trave); `demo` = a demonstração (parede da
+// esquerda, virada para +x; `prato` = o prato fixo).
 // prettier-ignore
-const SALA = {"sala":{"X0":-8,"X1":8,"Z1":2,"Z0":-16,"TETO":7.5,"GAL":4,"GZ":-1.6},"escada":{"x0":-8,"x1":-6.2,"zTop":-1.6,"zPe":-8.6,"n":22},"porta":{"x":0,"frase":["igual","todos","conf"],"fx":2.9,"fy":2.0},"furo":[6,-3],"movel":{"x":0.3,"z":-9.6,"teto":6.95,"hook":4.95,"panY":0.95,"pan":{"w":1.2,"d":1.0},"dado_dz":0.24,"raiz":{"braco":1.5,"thmax":0.1,"desce":0.65,"l":{"braco":0.8,"thmax":0.12,"desce":1.55,"l":{"prato":"P"},"r":{"prato":"Q"}},"r":{"prato":"R"}}},"pratos":{"P":{"fixas":[["G",-0.4,-0.2],["G",0.4,-0.2]],"cima":["G",0,-0.15]},"Q":{"fixas":[["G",-0.4,-0.2]],"cima":["G",0,-0.15]},"R":{"fixas":[],"cima":["G",-0.2,-0.15],"baixo":["G",0.25,0.72],"funil":[3,0.35,-0.2]}},"tam":{"P":{"w":0.2,"h":0.15,"d":0.2,"peso":1},"G":{"w":0.3,"h":0.3,"d":0.28,"peso":2}},"dado":2,"cima":{"folga":0.42,"trave":2.35,"trave_dz":-0.9},"funil":{"dx":1.05,"dz":-0.2,"y":1.95,"bico":[0.38,1.72]},"frase":{"x":5.4,"z":-9.9,"y":1.7,"size":0.26,"casa":0.56,"vao":0.2,"partes":[["colocar"],["pequeno","conf"]]},"soquete":{"dx":-0.45,"y":1.15},"demo":{"x":-8,"z":-11.8,"y":1.7,"size":0.2,"casa":0.44,"vao":0.15,"partes":[["colocar"],["pequeno","conf"]],"velho":"n1","n":3,"prato":{"x":-7.2,"z":-13.7,"h":0.85}},"leitura":[1.5,-5.0],"solucao":{"queima":["Q:cima","R:cima"],"n":2,"dado":"R"},"tempo":{"corda":0.8,"leitura":0.6,"pesa":1.6,"erro":2.4,"casa":0.55,"pedra":0.45,"escuro":2.5},"queima":{"hit":0.2,"folga":0.1}}; // fim da SALA
+const SALA = {"sala":{"X0":-8,"X1":8,"Z1":2,"Z0":-16,"TETO":7.5,"GAL":4,"GZ":-1.6},"escada":{"x0":-8,"x1":-6.2,"zTop":-1.6,"zPe":-8.6,"n":22},"porta":{"x":0,"frase":["igual","todos","conf"],"fx":2.9,"fy":2.0},"furo":[6,-3],"movel":{"x":0.3,"z":-9.6,"teto":6.95,"hook":4.95,"panY":0.95,"pan":{"w":1.2,"d":1.0},"dado_dz":0.24,"raiz":{"braco":1.5,"thmax":0.1,"desce":0.65,"l":{"braco":0.8,"thmax":0.12,"desce":1.55,"l":{"prato":"P"},"r":{"prato":"Q"}},"r":{"prato":"R"}}},"pratos":{"P":{"fixas":[["P",0.35,-0.25]],"cima":["G",0,-0.15]},"Q":{"fixas":[["G",-0.4,-0.2],["G",0.4,-0.2]],"cima":["G",0,-0.15],"baixo":["G",0.12,0.72],"pende":[5,0.95,-0.4,0.45]},"R":{"fixas":[],"cima":["G",-0.2,-0.15],"baixo":["G",0.25,0.72],"funil":[3,0.35,-0.2]}},"tam":{"P":{"w":0.2,"h":0.15,"d":0.2,"peso":1},"G":{"w":0.3,"h":0.3,"d":0.28,"peso":2}},"dado":2,"cima":{"folga":0.42,"trave":2.35,"trave_dz":-0.9},"funil":{"dx":1.05,"dz":-0.2,"y":1.95,"bico":[0.38,1.72]},"funilQ":{"para":"R","pilha":[-0.46,-0.02],"slots":[[0,0],[-0.22,0],[0.22,0],[-0.11,0.15],[0.11,0.15]],"bico":0.4,"poste":[0.66,-0.4]},"frase":{"x":5.4,"z":-9.9,"y":1.7,"size":0.26,"casa":0.56,"vao":0.2,"partes":[["colocar"],["pequeno","conf"]]},"soquete":{"dx":-0.45,"y":1.15},"fraseQ":{"x":0.64,"y":2.15,"size":0.19,"casa":0.52,"vao":0.08,"partes":[["colocar"],["pequeno","conf"]],"laje":[1.6,0.7,0.2]},"demo":{"x":-8,"z":-11.8,"y":1.7,"size":0.2,"casa":0.44,"vao":0.15,"partes":[["colocar"],["pequeno","conf"]],"velho":"n1","n":3,"prato":{"x":-7.2,"z":-13.7,"h":0.85}},"leitura":[1.5,-5.0],"solucao":{"queima":["P:cima","Q:baixo","R:cima"],"n":2,"nQ":4,"dado":"P"},"tempo":{"corda":0.8,"leitura":0.6,"pesa":1.6,"erro":2.4,"casa":0.55,"pedra":0.45,"escuro":2.5},"queima":{"hit":0.2,"folga":0.1}}; // fim da SALA
 
 type Tam = 'P' | 'G';
 type RState = 'hang' | 'burn' | 'fall' | 'down';
@@ -98,7 +110,7 @@ interface Ordem {
   zona: Zona;
   partes: BurnLine[];
   casa: Casa;
-  socket: THREE.Vector3;
+  socket: THREE.Vector3 | null; // (a cuba do soquete; a laje da trave não tem)
   fase: 'apagada' | 'espera' | 'corre' | 'acesa';
   step: number;
   wait: number;
@@ -113,7 +125,7 @@ interface Funil {
   wait: number;
   caidos: number; // quantos estão na pilha
   tw: number; // o tremor (a Casa não tem tantos)
-  base: () => THREE.Vector3; // o pé da pilha (anda com o prato)
+  slot: (k: number) => THREE.Vector3; // onde o k-ésimo pequeno assenta (anda com o prato)
   bico: THREE.Vector3; // a ponta da calha
   boca: THREE.Vector3; // por onde eles saem do funil
   gate: THREE.Group; // (a arte, §141.1) a comporta da boca: abre para cada pequeno que sai
@@ -341,7 +353,7 @@ export function buildC2Movel(ctx: Ctx): Room {
   const pan = (id: string): MovelPrato => movel.pratos[id];
   const PIDS = ['P', 'Q', 'R'] as const;
   type PID = (typeof PIDS)[number];
-  const PR = SALA.pratos as unknown as Record<PID, { fixas: [string, number, number][]; cima?: [string, number, number]; baixo?: [string, number, number]; funil?: [number, number, number] }>;
+  const PR = SALA.pratos as unknown as Record<PID, { fixas: [string, number, number][]; cima?: [string, number, number]; baixo?: [string, number, number]; funil?: [number, number, number]; pende?: [number, number, number, number] }>;
   const level0X: Record<string, number> = Object.fromEntries(PIDS.map((p) => [p, pan(p).x()]));
   const PALE = paleStone();
   // uma pedra aferida com o estribo e o olhal (a da s5 e da s13), o pé em y = 0
@@ -570,13 +582,14 @@ export function buildC2Movel(ctx: Ctx): Room {
   // ══ O FUNIL do R (num pedestal à direita do prato; a calha desce para dentro dele, entre as correntes da direita) e o da demonstração ══
   const FU = SALA.funil;
   const TP = TAM.P;
-  const mkFunil = (o: { cx: number; cz: number; y: number; n: number; boca: THREE.Vector3; bico: THREE.Vector3; base: () => THREE.Vector3; facing: 'z' | 'x' }): Funil => {
+  // `facing`: 'z' = a grade de frente para +z, a boca à esquerda (-x); 'zr' = de frente para +z, a boca à DIREITA; 'x' = de frente para +x
+  const mkFunil = (o: { cx: number; cz: number; y: number; n: number; boca: THREE.Vector3; bico: THREE.Vector3; slot: (k: number) => THREE.Vector3; facing: 'z' | 'zr' | 'x' }): Funil => {
     // a caixa de ferro aberta na frente (os pequenos à vista), três lado a lado
     const W = o.n * (TP.w + 0.03) + 0.08;
     const D = TP.d + 0.12;
     const H = TP.h + 0.12;
-    const along = o.facing === 'z' ? V(1, 0, 0) : V(0, 0, 1); // (o 1º pequeno é o de perto da boca)
-    const out = o.facing === 'z' ? V(0, 0, 1) : V(1, 0, 0);
+    const along = o.facing === 'z' ? V(1, 0, 0) : o.facing === 'zr' ? V(-1, 0, 0) : V(0, 0, 1); // (o 1º pequeno é o de perto da boca)
+    const out = o.facing === 'x' ? V(1, 0, 0) : V(0, 0, 1);
     const at = (u: number, y: number, v: number) => V(o.cx + along.x * u + out.x * v, y, o.cz + along.z * u + out.z * v);
     const bx = (u: number, y: number, v: number, wu: number, h: number, wv: number, mat: THREE.Material) => {
       const c = at(u, y, v);
@@ -648,7 +661,7 @@ export function buildC2Movel(ctx: Ctx): Room {
       g.position.copy(slot);
       pedras.push({ g, slot, state: 'funil', t: 0, vy: 0, k: -1, box: { min: V(0, -50, 0), max: V(0, -50, 0) } });
     }
-    return { pedras, fila: 0, wait: 0, caidos: 0, tw: 0, base: o.base, bico: o.bico, boca: o.boca, gate, gateAxis: out.clone(), gateSign, gk: 0 };
+    return { pedras, fila: 0, wait: 0, caidos: 0, tw: 0, slot: o.slot, bico: o.bico, boca: o.boca, gate, gateAxis: out.clone(), gateSign, gk: 0 };
   };
   const RF = PR.R.funil!;
   const fR = (() => {
@@ -666,7 +679,48 @@ export function buildC2Movel(ctx: Ctx): Room {
     B.stone(0.56, 0.08, 0.56, M.dressed, cx, 0.16, cz);
     boxes.push({ min: V(cx - W / 2 - 0.05, FU.y - 0.2, cz - 0.28), max: V(cx + W / 2 + 0.05, FU.y - 0.04, cz + 0.28) });
     kit.contact(cx, cz, 0.9, 0.9);
-    return mkFunil({ cx, cz, y: FU.y, n: RF[0], facing: 'z', boca: V(cx - W / 2 - 0.06, FU.y + TP.h / 2, cz + RF[2] - FU.dz), bico: V(rx + FU.bico[0], FU.bico[1], MV.z + RF[2]), base: () => V(pan('R').x() + RF[1], pan('R').top(), MV.z + RF[2]) });
+    return mkFunil({ cx, cz, y: FU.y, n: RF[0], facing: 'z', boca: V(cx - W / 2 - 0.06, FU.y + TP.h / 2, cz + RF[2] - FU.dz), bico: V(rx + FU.bico[0], FU.bico[1], MV.z + RF[2]), slot: (k) => V(pan('R').x() + RF[1], pan('R').top() + k * TP.h, MV.z + RF[2]) });
+  })();
+  // O FUNIL PENDURADO NO Q: um poste de ferro rente à borda da direita do Q (preso nela por um braço, como o da pedra de baixo do R: peça do
+  // prato) segura o funil no vão entre o Q e o R, logo na frente da laje da trave; a calha verte no R, numa pilha de duas camadas na borda da
+  // esquerda dele. Os cinco pequenos pesam no Q enquanto estão no funil (panLoad)
+  const PQ = PR.Q.pende!;
+  const FQ = SALA.funilQ;
+  const fQ = (() => {
+    const qx = level0X.Q;
+    const W = PQ[0] * (TP.w + 0.03) + 0.08;
+    const cx = qx + PQ[1];
+    const cz = MV.z + PQ[2];
+    const y = MV.panY + PQ[3];
+    // o poste, o braço até a borda do prato e a mão-francesa embaixo do funil (o funcional; a arte é do cenógrafo)
+    const px = qx + FQ.poste[0];
+    const pz = MV.z + FQ.poste[1];
+    const PW2 = MV.pan.w / 2;
+    B.add(placed(new THREE.BoxGeometry(0.06, y - 0.04 - MV.panY + 0.03, 0.06), M.ironDark, px, (MV.panY - 0.03 + y - 0.04) / 2, pz));
+    B.add(placed(new THREE.BoxGeometry(px - (qx + PW2) + 0.08, 0.05, 0.08), M.iron, (px + qx + PW2) / 2, MV.panY + 0.01, pz)); // (o braço na borda)
+    B.add(placed(new THREE.BoxGeometry(W + 0.04, 0.04, 0.12), M.ironDark, cx, y - 0.06, cz)); // (a mesa de ferro do funil)
+    {
+      const br = seg(V(px, MV.panY + 0.2, pz), V(cx + W * 0.3, y - 0.07, cz), 0.04, 0.04);
+      br.material = M.ironDark;
+      B.add(br);
+    }
+    boxes.push({ min: V(px - 0.04, MV.panY - 0.03, pz - 0.04), max: V(px + 0.04, y - 0.04, pz + 0.04) });
+    boxes.push({ min: V(px - 0.04, MV.panY + 0.15, cz - 0.08), max: V(cx + W / 2, y - 0.04, cz + 0.08) }); // (a mão-francesa e a mesa embaixo do funil)
+    // (o jogador não passa por baixo do funil nem do poste: eles ficam a 1,4 m do chão)
+    rects.push([Math.min(px, cx - W / 2) - 0.06, cz - (TP.d + 0.12) / 2 - 0.05, cx + W / 2 + 0.12, cz + (TP.d + 0.12) / 2 + 0.05]);
+    return mkFunil({
+      cx,
+      cz,
+      y,
+      n: PQ[0],
+      facing: 'zr',
+      boca: V(cx + W / 2 + 0.06, y + TP.h / 2, cz),
+      bico: V(level0X.R + FQ.pilha[0], MV.panY + FQ.bico, MV.z + FQ.pilha[1]),
+      slot: (k) => {
+        const [dz, dy] = FQ.slots[Math.min(k, FQ.slots.length - 1)];
+        return V(pan('R').x() + FQ.pilha[0], pan('R').top() + dy, MV.z + FQ.pilha[1] + dz);
+      },
+    });
   })();
 
   // ══ AS ORDENS: a estela do móbile e a demonstração. «COLOCAR ▢ PEQUENO CONFIRMADO» ══
@@ -675,7 +729,7 @@ export function buildC2Movel(ctx: Ctx): Room {
     const pxm = size / 96;
     return ws.length * 124 * pxm + (ws.length - 1) * size * 0.55;
   };
-  const makeOrdem = (o: { at: (s: number, y: number) => THREE.Vector3; nx: number; nz: number; y: number; size: number; casa: number; vao: number; partes: string[][]; soq: { dx: number; y: number }; funil: Funil; key: string; seed: number; velho?: string }): Ordem => {
+  const makeOrdem = (o: { at: (s: number, y: number) => THREE.Vector3; nx: number; nz: number; y: number; size: number; casa: number; vao: number; partes: string[][]; soq: { dx: number; y: number } | null; funil: Funil; key: string; seed: number; velho?: string }): Ordem => {
     const ws = o.partes.map((p) => insW(p, o.size));
     const total = ws.reduce((a, b) => a + b, 0) + (o.partes.length - 1) * (o.casa + 2 * o.vao);
     let s = -total / 2;
@@ -702,9 +756,9 @@ export function buildC2Movel(ctx: Ctx): Room {
       }
     });
     const partes = ins.map((p, i) => makeBurnLine(kit, p, { size: o.size, hold: () => ctx.dark() > 0.3, seed: o.seed + 31 + i, onGlyph: (k, nn, at) => ctx.glyphLight?.(k, nn, at) }));
-    const socket = o.at(-total / 2 + o.soq.dx, o.soq.y).addScaledVector(n, 0.2);
+    const socket = o.soq ? o.at(-total / 2 + o.soq.dx, o.soq.y).addScaledVector(n, 0.2) : null;
     const c0 = o.at(0, o.y);
-    const zona: Zona = { c0, right: V(o.nz, 0, -o.nx), n, u0: -total / 2 + o.soq.dx - 0.3, u1: total / 2 + 0.1, y0: Math.min(o.soq.y - 0.2, o.y - o.casa / 2 - 0.1), y1: o.y + o.casa / 2 + 0.1 };
+    const zona: Zona = { c0, right: V(o.nz, 0, -o.nx), n, u0: o.soq ? -total / 2 + o.soq.dx - 0.3 : -total / 2 - 0.1, u1: total / 2 + 0.1, y0: o.soq ? Math.min(o.soq.y - 0.2, o.y - o.casa / 2 - 0.1) : o.y - o.casa / 2 - 0.1, y1: o.y + o.casa / 2 + 0.1 };
     return { zona, partes, casa: casa!, socket, fase: 'apagada', step: 0, wait: 0, aceita: false, funil: o.funil, key: o.key };
   };
   // a cuba do soquete numa prateleira, à esquerda do começo da frase (a brasa: um carvão que respira, o convite ao Fogo)
@@ -833,14 +887,29 @@ export function buildC2Movel(ctx: Ctx): Room {
     // o braço de ferro que segura o funil na parede
     B.add(placed(new THREE.BoxGeometry(0.22, 0.05, 0.05), M.ironDark, xf + 0.11, fy - 0.08, PE.z));
     const W = DM.n * (TP.w + 0.03) + 0.08;
-    const f = mkFunil({ cx: fx, cz: PE.z + W / 2 + 0.25, y: fy, n: DM.n, facing: 'x', boca: V(fx, fy + TP.h / 2, PE.z + 0.28), bico: V(PE.x, fy - 0.22, PE.z + 0.02), base: () => V(PE.x, PE.h + 0.05, PE.z) });
+    const f = mkFunil({ cx: fx, cz: PE.z + W / 2 + 0.25, y: fy, n: DM.n, facing: 'x', boca: V(fx, fy + TP.h / 2, PE.z + 0.28), bico: V(PE.x, fy - 0.22, PE.z + 0.02), slot: (k) => V(PE.x, PE.h + 0.05 + k * TP.h, PE.z) });
     const o = makeOrdem({ at, nx: 1, nz: 0, y: DM.y, size: DM.size, casa: DM.casa, vao: DM.vao, partes: DM.partes, soq: { dx: -0.35, y: 1.15 }, funil: f, key: 'movel-demo', seed: 1481, velho: DM.velho });
     // o UM que alguém já escreveu na casa (giz velho, mais frio e falhado que o do jogador; ele pode escrever por cima)
     const c = o.casa;
     kit.inscribe({ words: [DM.velho], x: c.c.x + 0.004, y: c.c.y, z: c.c.z, nx: 1, nz: 0, size: DM.casa * 0.62, age: 0.3, seed: 1497, chalk: true });
     return o;
   })();
-  const ordens = [ordem, demo];
+  // A LAJE DA TRAVE: a ordem do funil pendurado, numa laje de pedra presa na frente da trave (do prédio: não pesa), entre os braços das cordas de
+  // cima do Q e do R, logo atrás e acima do funil. Sem soquete: acende-se mirando nela (a regra do capítulo 1)
+  const FQF = SALA.fraseQ;
+  const ordemQ = (() => {
+    const [LW, LH, LZ] = FQF.laje;
+    const top = CI.trave + 0.15;
+    const zf = TZ + LZ;
+    B.stone(LW, LH, LZ - 0.08, M.dressed, FQF.x, top - LH / 2, TZ + 0.08 + (LZ - 0.08) / 2);
+    for (const s of [-1, 1]) B.add(placed(new THREE.BoxGeometry(0.05, LH + 0.08, 0.03), M.ironDark, FQF.x + s * (LW / 2 - 0.12), top - LH / 2 + 0.02, zf + 0.012)); // (as duas cintas de ferro)
+    boxes.push({ min: V(FQF.x - LW / 2, top - LH, TZ + 0.08), max: V(FQF.x + LW / 2, top, zf + 0.05) }); // (até a frente da casa de ardósia)
+    rects.push([FQF.x - LW / 2 - 0.02, TZ - 0.08, FQF.x + LW / 2 + 0.02, zf + 0.03]); // (a laje desce a 1,8 m: embaixo dela não se passa)
+    return makeOrdem({ at: (s, y) => V(FQF.x + s, y, zf + 0.03), nx: 0, nz: 1, y: FQF.y, size: FQF.size, casa: FQF.casa, vao: FQF.vao, partes: FQF.partes, soq: null, funil: fQ, key: 'movel-ordemQ', seed: 1461 });
+  })();
+  // (a ordem dos soquetes: `embers[i]` é o de `ordens[i]`; a laje não tem, fica por último)
+  const ordens = [ordem, demo, ordemQ];
+  const ehMovel = (o: Ordem) => o !== demo; // (as ordens que mexem no móbile: travadas depois de resolvido, julgadas e repostas no escuro)
 
   // ══ A PORTA: «IGUAL TODOS CONFIRMADO» talhado à direita do vão (acende quando as duas vigas assentam no meio) ══
   const portaIns = kit.inscribe({ words: SALA.porta.frase, x: SALA.porta.fx, y: SALA.porta.fy, z: Z0 + 0.045, nx: 0, nz: 1, size: 0.24, age: 0.12, seed: 1499, frame: true });
@@ -968,7 +1037,7 @@ export function buildC2Movel(ctx: Ctx): Room {
     o.fase = 'apagada';
     o.step = 0;
   };
-  const podeAcender = (o: Ordem) => o.fase === 'apagada' && !(o === ordem && !armed());
+  const podeAcender = (o: Ordem) => o.fase === 'apagada' && !(ehMovel(o) && !armed());
   const acende = (o: Ordem) => {
     o.casa.glow = 0;
     o.fase = 'espera';
@@ -1033,11 +1102,12 @@ export function buildC2Movel(ctx: Ctx): Room {
       if (c.kind === 'cima' && c.state === 'down') l += TAM[c.tam].peso;
       if (c.kind === 'baixo' && c.state !== 'fall' && c.state !== 'down') l += TAM[c.tam].peso; // (pendurada do prato, pesa nele)
     }
-    if (p === 'R') l += fR.caidos * TP.peso;
+    if (p === 'R') l += (fR.caidos + fQ.caidos) * TP.peso;
+    if (p === 'Q') l += restam(fQ) * TP.peso; // (o funil pendurado: os pequenos que ainda estão nele pesam no Q)
     return l;
   };
   const quieto = () =>
-    cordas.every((c) => c.state === 'hang' || c.state === 'down') && ordens.every((o) => o.funil.fila === 0 && o.funil.pedras.every((p) => p.state === 'funil' || p.state === 'pilha')) && ordem.fase !== 'corre' && ordem.fase !== 'espera';
+    cordas.every((c) => c.state === 'hang' || c.state === 'down') && ordens.every((o) => o.funil.fila === 0 && o.funil.pedras.every((p) => p.state === 'funil' || p.state === 'pilha')) && ordens.every((o) => !ehMovel(o) || (o.fase !== 'corre' && o.fase !== 'espera'));
   const resetAll = () => {
     cordas.forEach(resetCorda);
     for (const o of ordens) {
@@ -1052,10 +1122,11 @@ export function buildC2Movel(ctx: Ctx): Room {
     fase = 'livre';
     ft = 0;
   };
-  // (L3, DESIGN.md §159) a recusa: as cordas refeitas, os funis cheios, a frase apagada, o giz da casa da ordem apagado (a demonstração fica)
+  // (L3, DESIGN.md §159) a recusa: as cordas refeitas, os funis cheios, as frases apagadas, o giz das duas casas do móbile apagado (a
+  // demonstração fica)
   const recomecar = () => {
     resetAll();
-    if (temGiz(ordem.casa)) ctx.chalk.clear(ordem.casa.mesh);
+    for (const o of ordens) if (ehMovel(o) && temGiz(o.casa)) ctx.chalk.clear(o.casa.mesh);
     releaseDie = true; // (o dado que ficou no prato não pede outro julgamento: volta para a mão)
   };
   const burn = (c: Corda) => {
@@ -1101,20 +1172,19 @@ export function buildC2Movel(ctx: Ctx): Room {
           p.k = f.pedras.filter((q) => q.state === 'pilha' || q.state === 'cai').length - 1;
         }
       } else if (p.state === 'cai') {
+        // (cai da ponta da calha até o lugar dele na pilha: desce e, no caminho, escorrega para o lado)
         p.vy += 14 * dt;
-        const b = f.base();
-        const floor = b.y + p.k * TP.h;
+        const b = f.slot(p.k);
+        const floor = b.y;
         const y = p.g.position.y - p.vy * dt;
-        p.g.position.set(b.x, Math.max(floor, y), b.z);
+        const k = Math.max(0, Math.min(1, (f.bico.y - TP.h / 2 - y) / Math.max(0.05, f.bico.y - TP.h / 2 - floor)));
+        p.g.position.set(f.bico.x + (b.x - f.bico.x) * k, Math.max(floor, y), f.bico.z + (b.z - f.bico.z) * k);
         if (y <= floor) {
           p.state = 'pilha';
           f.caidos++;
           ctx.sfx('weightDown');
         }
-      } else if (p.state === 'pilha') {
-        const b = f.base();
-        p.g.position.set(b.x, b.y + p.k * TP.h, b.z);
-      }
+      } else if (p.state === 'pilha') p.g.position.copy(f.slot(p.k));
       if (p.state === 'pilha' || p.state === 'cai') {
         const q = p.g.position;
         p.box.min.set(q.x - TP.w / 2, q.y, q.z - TP.d / 2);
@@ -1154,6 +1224,7 @@ export function buildC2Movel(ctx: Ctx): Room {
   const tocou = (x: number, y: number, z: number, r: number, lk: string) => {
     for (const c of cordas) if ((!lk || lk === c.id) && ropeHit(c, x, y, z, r)) return c.id;
     if ((!lk || lk === 'ordem') && naFrase(ordem, x, y, z, r)) return 'ordem';
+    if ((!lk || lk === 'ordemQ') && naFrase(ordemQ, x, y, z, r)) return 'ordemQ';
     if ((!lk || lk === 'demo') && naFrase(demo, x, y, z, r)) return 'demo';
     return '';
   };
@@ -1184,7 +1255,7 @@ export function buildC2Movel(ctx: Ctx): Room {
           if (armed() && c.state === 'hang') burn(c);
           else ctx.sfx('error');
         } else {
-          const o = hit === 'ordem' ? ordem : demo;
+          const o = hit === 'ordem' ? ordem : hit === 'ordemQ' ? ordemQ : demo;
           if (!podeAcender(o)) ctx.sfx('error');
           else acende(o);
         }
@@ -1222,7 +1293,7 @@ export function buildC2Movel(ctx: Ctx): Room {
     // ── o giz mudou numa casa de uma ordem acesa: o que está escrito não é mais o que a Casa fez; a frase se apaga (as pedras ficam onde caíram) ──
     if (ctx.chalk.revision !== chalkRev) {
       chalkRev = ctx.chalk.revision;
-      for (const o of ordens) if (o.fase === 'acesa' && !(o === ordem && solved) && leCasa(o.casa) !== o.casa.esperado) apaga(o);
+      for (const o of ordens) if (o.fase === 'acesa' && !(ehMovel(o) && solved) && leCasa(o.casa) !== o.casa.esperado) apaga(o);
     }
     // ── as casas: o liso aceso por baixo do giz (aceita), a fuligem (recusada), o pó ──
     for (const o of ordens) {
@@ -1269,6 +1340,7 @@ export function buildC2Movel(ctx: Ctx): Room {
     for (const c of cordas) if (c.state === 'hang') c.ropeMat.color.setHex(aimId === c.id && armed() ? 0xe0b878 : 0x8a7550);
     if (aimId === 'ordem') for (const b of ordem.partes) b.highlight(true);
     if (aimId === 'demo') for (const b of demo.partes) b.highlight(true);
+    if (aimId === 'ordemQ') for (const b of ordemQ.partes) b.highlight(true);
     aimId = '';
     // ── o móbile e o julgamento ──
     for (const p of PIDS) pan(p).load = panLoad(p);
@@ -1337,9 +1409,13 @@ export function buildC2Movel(ctx: Ctx): Room {
         ordem: ordem.fase,
         demo: demo.fase,
         casa: leCasa(ordem.casa),
+        casaQ: leCasa(ordemQ.casa),
+        ordemQ: ordemQ.fase,
         demoCasa: leCasa(demo.casa),
         funil: restam(fR),
         caidos: fR.caidos,
+        funilQ: restam(fQ),
+        caidosQ: fQ.caidos,
         demoCaidos: demo.funil.caidos,
         releaseDie,
       }),
@@ -1348,11 +1424,16 @@ export function buildC2Movel(ctx: Ctx): Room {
         const c = cordas.find((q) => q.id === id);
         return c ? ropeAim(c).toArray() : null;
       },
-      casa: (isDemo = false) => {
-        const c = (isDemo ? demo : ordem).casa;
+      // (`qual`: false ou 'ordem' = a estela; true ou 'demo' = a demonstração; 'ordemQ' = a laje da trave)
+      casa: (qual: boolean | string = false) => {
+        const c = (qual === true || qual === 'demo' ? demo : qual === 'ordemQ' ? ordemQ : ordem).casa;
         return { c: c.c.toArray(), n: c.n.toArray(), H: c.H };
       },
-      socket: (isDemo = false) => (isDemo ? demo : ordem).socket.toArray(),
+      socket: (isDemo = false) => (isDemo ? demo : ordem).socket?.toArray() ?? null,
+      frase: (qual: string) => {
+        const o = qual === 'demo' ? demo : qual === 'ordemQ' ? ordemQ : ordem;
+        return pontoFrase(o, 0, o.zona.y0 + (o.zona.y1 - o.zona.y0) / 2).toArray();
+      },
       pan: (id: string) => [pan(id).x(), pan(id).top(), MV.z + MV.dado_dz],
       ler: () => leCasa(ordem.casa),
       SALA,
@@ -1381,7 +1462,7 @@ export function buildC2Movel(ctx: Ctx): Room {
     fog: { color: '#0b0a0a', near: 12, far: 40 },
     ambient: { color: 0x6c6a70, intensity: 1.0 },
     boxes: [...boxes, ...kit.boxes, ...movel.boxes, ...fixedBoxes.map((f) => f.b), ...cordas.map((c) => c.box), ...ordens.flatMap((o) => o.funil.pedras.map((p) => p.box))],
-    sockets: [...movel.sockets, ...ordens.map((o) => ({ x: o.socket.x, y: o.socket.y + 0.08, z: o.socket.z, r: 0.25 }))], // (a boca da cuba do soquete)
+    sockets: [...movel.sockets, ...ordens.flatMap((o) => (o.socket ? [{ x: o.socket.x, y: o.socket.y + 0.08, z: o.socket.z, r: 0.25 }] : []))], // (a boca da cuba do soquete)
     interactables: [],
     ambience: { size: 0.9 },
     rects: (feetY: number) => {
@@ -1413,7 +1494,7 @@ export function buildC2Movel(ctx: Ctx): Room {
             best = ropeAim(c);
           }
         }
-      for (const [k, od] of [['ordem', ordem], ['demo', demo]] as const) {
+      for (const [k, od] of [['ordem', ordem], ['ordemQ', ordemQ], ['demo', demo]] as const) {
         if (!podeAcender(od)) continue;
         const m = miraFrase(od, o, dir);
         if (m && m[0] < bt) {
@@ -1441,7 +1522,7 @@ export function buildC2Movel(ctx: Ctx): Room {
             best = q;
           }
         }
-      for (const [k, od] of [['ordem', ordem], ['demo', demo]] as const) {
+      for (const [k, od] of [['ordem', ordem], ['ordemQ', ordemQ], ['demo', demo]] as const) {
         if ((lock && lock !== k) || !podeAcender(od)) continue;
         const q = pontoFrase(od, zU(od.zona, p.x, p.z), p.y);
         const dd = q.distanceTo(p);
@@ -1495,11 +1576,10 @@ export function buildC2Movel(ctx: Ctx): Room {
       update(dt, t);
     },
     recomecar,
-    estado: () => ({ fase, cordas: cordas.map((c) => c.state), ordem: ordem.fase, giz: temGiz(ordem.casa), solved }),
+    estado: () => ({ fase, cordas: cordas.map((c) => c.state), ordem: ordem.fase, ordemQ: ordemQ.fase, giz: temGiz(ordem.casa), gizQ: temGiz(ordemQ.casa), funis: [restam(fR), restam(fQ)], solved }),
     reset() {
       resetAll();
-      if (temGiz(ordem.casa)) ctx.chalk.clear(ordem.casa.mesh);
-      if (temGiz(demo.casa)) ctx.chalk.clear(demo.casa.mesh);
+      for (const o of ordens) if (temGiz(o.casa)) ctx.chalk.clear(o.casa.mesh);
       solved = false;
       doorK = 0;
       door.setOpen(0);
@@ -1508,8 +1588,8 @@ export function buildC2Movel(ctx: Ctx): Room {
       releaseDie = false;
     },
     skip() {
-      // resolvida: as cordas de cima do Q e do R queimadas (as pedras nos pratos), dois pequenos no R, a frase acesa com DOIS, o dado pesou no R,
-      // as vigas no meio, os dois IGUAL e a frase da porta acesos, a porta aberta
+      // resolvida: a corda de cima do P e a do R queimadas (as pedras nos pratos), a de baixo do Q no chão, quatro pequenos do funil pendurado e
+      // dois do pedestal no R, as duas frases acesas (QUATRO e DOIS), o dado pesou no P, as vigas no meio, os IGUAL e a porta acesos, a porta aberta
       for (const c of cordas) {
         if (!SALA.solucao.queima.includes(c.id)) continue;
         c.state = 'down';
@@ -1522,11 +1602,20 @@ export function buildC2Movel(ctx: Ctx): Room {
         p.k = i;
       }
       fR.caidos = SALA.solucao.n;
+      for (let i = 0; i < SALA.solucao.nQ; i++) {
+        const p = fQ.pedras[i];
+        p.state = 'pilha';
+        p.k = i;
+      }
+      fQ.caidos = SALA.solucao.nQ;
       updFunil(fR, 0, 0);
-      for (const b of ordem.partes) b.set(true, true);
-      ordem.fase = 'acesa';
-      ordem.casa.glow = 1;
-      ordem.casa.esperado = leCasa(ordem.casa) ?? 'n2';
+      updFunil(fQ, 0, 0);
+      for (const [o, w] of [[ordem, 'n2'], [ordemQ, 'n4']] as const) {
+        for (const b of o.partes) b.set(true, true);
+        o.fase = 'acesa';
+        o.casa.glow = 1;
+        o.casa.esperado = leCasa(o.casa) ?? w;
+      }
       for (const p of PIDS) pan(p).load = panLoad(p);
       movel.dieFrozen = SALA.solucao.dado;
       movel.force([0, 0], false);

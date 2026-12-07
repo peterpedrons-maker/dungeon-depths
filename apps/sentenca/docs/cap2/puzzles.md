@@ -679,6 +679,10 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Testar à força.** 150 combinações de cordas e dado, e as linhas por cima; cada erro: escuro, as pedras sobem, o giz do chão é apagado.
 
 ### s14 · O Móbile · nível 8 · Fogo + Peso + giz · `verify_c2_movel.mjs` (novo)
+> **07/12: subida pela régua nova (o funil pendurado: DESIGN.md §176; DIFICULDADE.md §11.2, item 9; PUZZLES.md, Sala 39).** Um 2º funil, com cinco
+> pequenos, pendurado no Q por um poste preso na borda do prato, verte no R (a ordem dele numa laje presa na frente da trave); o P com um PEQUENO, o
+> Q com dois GRANDES e uma pedra de baixo, o R vazio; a resposta queima a de cima do P, a de baixo do Q e a de cima do R, QUATRO na laje, DOIS na
+> estela e o dado no P (1 em 2304). O que segue é o registro das rodadas antigas.
 > **2ª rodada (enigmista, 30/11: no jogo, `rooms/c2movel.ts` e o motor `pesoMovel.ts`; DESIGN.md §141; PUZZLES.md, Sala 39).** A solução e as iscas
 > são as de baixo; o que mudou para a conta fechar e se ler:
 > - **o R começa vazio por dentro:** a pedra de baixo pende do prato e pesa nele (2); com o GRANDE preso da ficha, o R começaria com 4 e a sala

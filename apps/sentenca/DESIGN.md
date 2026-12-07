@@ -8121,6 +8121,9 @@ Nada da REDE mudou: pontos, calhas, pedras, canaletas, alturas, placa, mirante, 
   no lugar de «ACENDER UM» e do soquete. O erro é a recusa comum (§159).
 - **FAZER perdeu o achado do cap. 2** (era o modelo da porta). Hoje só o segredo do Fio (cap. 1, opcional) o mostra; a linha nova em HISTORIA.md
   K2 pede um achado forte antes do cap. 5. Registrado em `docs/cap2/textos.md` (a seção da s6, nova) e `docs/cap2/puzzles.md` (os títulos).
+- **Conferido pelo enigmista (07/12): FAZER e DIZER na mesma sala é justo.** O modelo é um só: o DIZER grande da porta, com a cópia e a placa ao
+  lado (a máquina do julgamento). O FAZER pequeno, a giz, fica no alto da entrada, de costas para a grade, e é dos autos (a mão do Escrivão, como
+  em toda sala). Quem copiar o FAZER escreve a linha 0–4 em vez da 4–5 e a Casa recusa, sem dica: é a mesma regra de copiar o modelo da porta.
 
 ## 175. A sala 13 do capítulo 2 refeita: o ponto certo que tem de sair (`?cap2=1`; enigmista, 07/12)
 
@@ -8163,3 +8166,30 @@ Nada mudou de casa nem de altura de pendurar: as placas, as cordas, as massas, o
   Se precisar ler sem dúvida, a proposta é do enigmista: o Q parar mais alto (fundo a ~0,6 m, um curso menor), conferido pelo verificador.
 Testes: `verify_c2_lousa_giz` OK; `verify_colisao --sala 38` com e sem `--resolvidas`, zero buracos; a passada inteira com as ações do jogo (o erro
 com a recusa e a volta ao começo, depois a solução até a porta) no PC 1280 × 720 e no celular deitado 844 × 390.
+
+## 176. A sala 14 do capítulo 2 subida: o funil pendurado (`?cap2=1`; enigmista, 07/12)
+
+**O pedido.** A parte da s14 do item 9 da lista da régua (`docs/DIFICULDADE.md` §11.2): o número do funil livre (0 a 5) e um 2º funil no Q (de 192
+para ~2300). Sem repetir as salas já refeitas.
+**A medida que decidiu.** Um 2º funil DE FORA (no pedestal) que despeja no Q só soma uma incógnita: medido na busca, toda montagem com resposta única
+punha o dado no R e era conta, sem ideia nova. A ideia veio do que a sala já ensinava (o que pende do prato já pesa): o funil de número livre, com
+**cinco pequenos, fica pendurado no Q** (um poste preso na borda do prato) e **verte no R**. Os cinco pesam no Q desde o começo, e COLOCAR deste
+funil não põe peso: **muda de lugar** (sai do Q, entra no R; as duas vigas sentem). O do pedestal ficou com três; o P com um PEQUENO, o Q com dois
+GRANDES e uma pedra de baixo nova (a 5ª corda), o R vazio. A conta empurra o dado para o prato **mais leve** (o P) e pede que uma pedra de baixo
+saia (a do Q) e a outra fique (a do R). Quem conta o funil pendurado como o do pedestal não acha resposta: o P só tem ímpares e o Q, na conta dele, só
+pares.
+**A sala.** A ordem do funil pendurado numa **laje presa na frente da trave** (do prédio), entre os braços das cordas de cima do Q e do R, logo atrás e
+acima do funil, sem soquete (acende-se mirando). O funil fica baixo (o alto a 1,69 m) para a laje se ler e se escrever por cima dele; a pilha dele no
+R é de duas camadas. A estela, o pedestal, a demonstração, o furo e a planta não mudaram. A solução e o porquê: `PUZZLES.md`, sala 39.
+**Os números** (`tools/verify_c2_movel.mjs`, que lê o bloco `SALA`): uma resposta entre 2304; os dois funis, o Fogo e as cordas necessários; as
+leituras erradas (o funil fora da conta, as pedras de baixo esquecidas, o que cai «some», IGUAL TODOS como três pratos iguais, o dado no R, queimar
+tudo, TODOS) sem resposta ou sem a certa; p1 1 em 2304; ao acaso ~11,8 h; o andarilho cego ~23,6 h; quem pensa ~15 min (48 vezes); o elo mais fraco,
+quem faz só a viga de baixo e testa o R, ~5 min. I 3 · O 2 · M 2 · Inf 2 · F 3 = 12, faixa 3. A porta «IGUAL TODOS CONFIRMADO» continua acendendo
+sozinha no certo (não se exige; na s8 a mesma frase é exigida). Testada no navegador, PC e celular (o erro com a recusa e a volta inteira ao começo;
+a solução até a porta); `verify_colisao --sala 39` sem buracos, resolvida e não.
+**Para os outros.** **[cenógrafo]** o funil pendurado é o funcional: o poste, o braço até a borda do Q e a mão-francesa têm de ler «peça do prato»
+(o mesmo ferro e os rebites do braço da pedra de baixo do R) e nada pode ligar o funil à trave nem à laje (o vão de 14 cm até a laje e de 11 cm até
+o pé dela tem de se ver de frente); a laje e as duas cintas de ferro; a pedra de baixo nova do Q; o P com um PEQUENO e o Q com dois GRANDES. O
+mecanismo nunca se mexe à vista com a L2, por isso o funil e o poste estão no lote estático; se a arte quiser que andem com o Q, conferir com o
+verificador. Nada muda de lugar sem o verificador (ele mede o alcance das cordas e da laje, a visada da casa, as correntes e a pilha). **[narrador]**
+nenhum texto novo (a legenda «Daqui de cima, parece brinquedo.» continua servindo). **[sonoplasta]** nada novo (o funil pendurado usa os sons do outro).

@@ -1208,68 +1208,71 @@ do quadro); a coluna da esquerda é a de quem olha o quadro. As placas, como no 
   no canto 0) com a recusa, e a volta inteira ao começo (as pedras, as duas rodas, o giz apagado); depois a solução até a porta. `verify_colisao
   --sala 38`, também com `--resolvidas`: zero buracos.
 
-### Sala 39 (cap. 2, s14) — O Móbile — NÍVEL 8 (Fogo + Peso + giz; `tools/verify_c2_movel.mjs`; `rooms/c2movel.ts` e o motor `pesoMovel.ts`; DESIGN.md §141)
-> **L2/L3 (§159):** errado, nenhuma viga pende (nem qual, nem o lado) e os pequenos do funil não estremecem quando ele não tem tantos; a recusa repõe tudo e apaga o giz da casa da ordem.
-**Uma balança pendurada noutra, e a palavra nova COLOCAR.** A viga de cima pende do teto por uma corrente; na ponta da esquerda pende a viga de
-baixo, com os pratos **P** e **Q**; na da direita, o prato **R**. Cada viga é uma balança do capítulo (o lado mais pesado desce, IGUAL assenta no
-meio), e uma viga sente numa ponta **tudo o que pende dela**: a de cima compara o R com **P + Q**. Pedras: GRANDE 2, PEQUENO 1; o dado de Peso 2.
-- **P:** dois GRANDES presos (4); em cima, um GRANDE numa corda, presa na trave de ferro atrás do móbile (queimada, a pedra cai **dentro** do prato).
-- **Q:** um GRANDE preso (2); em cima, um GRANDE numa corda.
-- **R:** a bandeja **vazia**; em cima, um GRANDE numa corda; na **frente** do prato, pendurado num braço de ferro da borda, um GRANDE numa corda (ele
-  pende do prato: **já pesa nele**, 2; queimada, a pedra cai no **chão**); ao lado, o **funil** com três PEQUENOS lisos à vista e a estela
-  «**COLOCAR ▢ PEQUENO CONFIRMADO**»: o giz escreve o número na casa, o Fogo acende a frase (mirando nela ou no soquete) e a Casa faz: **N
-  pequenos** descem pela calha para dentro do R. Cada vez que a frase acende, ela faz de novo (o que cai fica até o escuro). Um número que o
-  funil não tem (QUATRO, CINCO): os pequenos estremecem e o giz sai. O que não é quantidade (PEQUENO, GRANDE, um verbo): o giz sai.
-- As vigas ficam **travadas** pelos ferrolhos até o dado de Peso descansar num prato: é ele que manda pesar. Certo: os ferrolhos correm, as vigas
-  assentam no meio, o **IGUAL** das duas cartelas acende, a frase da porta «**IGUAL TODOS CONFIRMADO**» acende e a porta abre. Errado: as vigas
-  **pendem** (MAIS no prato que desce, MENOS no que sobe, em cada viga) e só então o escuro (2,5 s), que repõe as pedras, as cordas e o funil (e o
-  da demonstração). O giz é dele: fica.
-- **A demonstração**, ao pé da escada, na parede da esquerda: «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a giz velho, brasa no soquete e um funil
-  pequeno sobre um prato vazio. Acesa, cai **um** pequeno. Escrever outro número por cima e acender de novo mostra outra quantidade, de graça.
+### Sala 39 (cap. 2, s14) — O Móbile — FAIXA 3 (Fogo + Peso + giz; `tools/verify_c2_movel.mjs`; `rooms/c2movel.ts` e o motor `pesoMovel.ts`; DESIGN.md §141 e §176)
+> **Subida pela régua (07/12, `docs/DIFICULDADE.md` §11.2, item 9): o funil pendurado.** A versão de antes (um funil só, com três pequenos; 192
+> tentativas) saiu. A planta, a caixa, a galeria, a escada, o furo, a estela, a demonstração, o nome e a legenda ficam.
+
+**Uma balança pendurada noutra, dois funis e a palavra COLOCAR.** A viga de cima pende do teto por uma corrente; na ponta da esquerda pende a viga
+de baixo, com os pratos **P** e **Q**; na da direita, o prato **R**. Cada viga é uma balança do capítulo, e uma viga sente numa ponta **tudo o que
+pende dela**: a de cima compara o R com **P + Q**. Pedras: GRANDE 2, PEQUENO 1; o dado de Peso 2. Ferro, correntes, lajes e frases não pesam.
+- **As cordas de cima** pendem da trave de ferro atrás do móbile (do prédio): queimada, a pedra cai **dentro** do prato (põe). **As de baixo** pendem
+  de um braço de ferro na borda da frente do prato: a pedra **já pesa nele**; queimada, cai no **chão** (tira).
+- **P:** um PEQUENO preso (1); em cima, um GRANDE numa corda.
+- **Q:** dois GRANDES presos (4); em cima, um GRANDE numa corda; embaixo, um GRANDE no braço da frente (já pesa: 2); e o **funil pendurado**: um
+  poste de ferro preso na borda da direita do Q segura um funil com **cinco pequenos**, no vão entre o Q e o R. A calha dele verte no **R**. A ordem
+  dele, «**COLOCAR ▢ PEQUENO CONFIRMADO**», está numa **laje de pedra presa na frente da trave**, logo atrás e acima dele.
+- **R:** a bandeja vazia; em cima, um GRANDE numa corda; embaixo, um GRANDE no braço da frente (já pesa: 2); ao lado, o **funil do pedestal** (de
+  pedra, no chão) com **três pequenos**, que caem no R; a ordem dele na **estela** da direita, com o soquete.
+- **COLOCAR:** o giz escreve o número na casa, o Fogo acende a frase (mirando nela; a da estela também pelo soquete) e a Casa faz: N pequenos
+  descem pela calha. Cada vez que a frase acende, ela faz de novo (o que caiu fica até o escuro). Um número que o funil não tem: o giz sai. O que
+  não é quantidade: o giz sai.
+- **O julgamento:** o dado de Peso parado num prato, com tudo parado. Certo: os ferrolhos correm, as vigas assentam no meio, os dois IGUAL
+  acendem, a frase da porta «IGUAL TODOS CONFIRMADO» acende (sozinha: não se exige) e a porta abre. Errado (L2/L3, §159): nada pende nem acende; a
+  recusa e o escuro, e tudo volta (as cordas, as pedras, os dois funis cheios, as frases apagadas, o giz das duas casas apagado; o dado na mão).
+- **A demonstração**, ao pé da escada: «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a giz velho, brasa no soquete e um funil de parede sobre um prato
+  fixo. Acesa, cai **um** pequeno; outro número por cima mostra outra quantidade, de graça.
 
 **Solução:**
-1. Com o Fogo, queimar a corda de **CIMA do Q**: o GRANDE cai no Q. P = 4, Q = 4 (a viga de baixo fica certa).
-2. Queimar a corda de **CIMA do R**: o GRANDE cai no R (R = 2 de baixo + 2 = 4).
-3. Com o giz, escrever **DOIS** na casa da estela (dois pontos em diagonal) e acender a frase: caem **dois pequenos** no R (R = 6).
-4. Trocar para o Peso e pôr o dado no prato **R**: R = 8 = P + Q = 4 + 4. As duas vigas assentam no meio, os dois IGUAL acendem, a porta abre.
-- A ordem dos passos 1 a 3 é livre; o dado é o último (ele manda pesar).
+1. Com o Fogo, queimar a corda de **CIMA do P**: o GRANDE cai no P (P = 3).
+2. Queimar a corda de **BAIXO do Q**: o GRANDE cai no chão (o Q perde 2).
+3. Queimar a corda de **CIMA do R**: o GRANDE cai no R (R = 2 de baixo + 2 = 4).
+4. Com o giz, escrever **QUATRO** (os quatro cantos, soltos) na casa da **laje da trave** e acender a frase: quatro pequenos saem do funil pendurado
+   e caem no R. O Q fica com 4 + 1 (o que sobrou no funil) = 5; o R, com 8.
+5. Escrever **DOIS** (dois pontos em diagonal) na casa da **estela** e acender: dois pequenos do pedestal caem no R (R = 10).
+6. Trocar para o Peso e pôr o dado no prato **P**: P = 1 + 2 + 2 = 5 = Q; R = 10 = 5 + 5. As vigas assentam, a porta abre.
+- A ordem dos passos 1 a 5 é livre; o dado é o último (ele manda pesar).
 
-- **Por que é dedução (o verificador prova que é a única de 192: 16 jeitos de queimar as quatro cordas × 4 quantidades × 3 pratos):**
-  - O P (4) não precisa de nada (a corda dele o deixaria com 6, e o Q chega no máximo a 6 com a corda e o dado: o R precisaria de 12).
-  - O Q precisa de +2: a corda de cima dele ou o dado.
-  - O R precisa de P + Q = 8. Com o dado no Q, ele teria de chegar a 8 sozinho, e chega no máximo a 2 + 2 + 3 = 7. Então a corda do Q, e o
-    dado vai no R: 2 + 2 (de cima) + 2 (o dado) + **DOIS**. A pedra de baixo fica (queimá-la tira 2 de quem precisa de mais).
-- **Cada ferramenta é necessária:** sem o giz (COLOCAR nada), nenhuma resposta; sem queimar corda, nenhuma; o número não é «tudo o que o funil
-  tem» (TRÊS) nem UM.
-- **As armadilhas fecham:**
-  - **a corda de cima do P** (o único prato que já está certo) e **a de baixo do R** («queimar tudo», «tirar o que pende»): não estão na resposta;
-  - **o dado no Q** (o mais leve da viga de baixo, a 1ª impressão): com ele lá, o R não chega a 8;
-  - **TRÊS** («tudo o que o funil tem»);
-  - **esquecer que a pedra de baixo pesa no R** (ela não está DENTRO do prato): na conta de quem esquece, o R começa vazio e precisaria de
-    COLOCAR 4: não há resposta, e a contradição manda olhar de novo;
-  - **«IGUAL TODOS» como «todos os pratos iguais»** (P = Q = R): 7 jeitos de fazer isso, e em todos a viga de cima pende para a esquerda (o R
-    sobe: MENOS nele). TODOS são as duas vigas;
-  - **o número como nome** (a gramática da sala 37, «o pequeno chamado DOIS»): os pequenos do funil são lisos; a frase só tem a leitura da
-    quantidade (o número ANTES da coisa).
-- **O erro ensina:** de 191 erros, 47 acertam a viga de baixo (o IGUAL dela acende) e 4 a de cima; os outros pendem nas duas. Quem errou vê qual
-  viga e para que lado antes do escuro.
-- **Custo de chutar:** ao acaso, ~97 tentativas de ~26 s (~42 min, cada uma com o escuro). Quem usa o móbile como medidor, sem contar (só o
-  sentido de cada coisa e o lado que pendeu): ~12 tentativas (~5 min; no pior caso 26). Quem lê: 1, ~1,5 min.
-- **O giz:** DOIS, UM e TRÊS escritos à mão (tremida, pequena, num canto, metade espelhada) leem certo em 99,6% a 100%, nunca como outra quantidade;
-  dez palavras que não são quantidade, nunca. TODOS vale o que o funil tem (cheio, é TRÊS: não abre resposta nova).
-- **Alcance (o motor de verdade, a trava da mira):** as cordas de cima queimam de ≥ 87% dos lugares na frente a até 3 m (as que faltam ficam atrás
-  do funil); a de baixo, de 93% (a mira vai à frente da pedra). O arremesso mirado numa corda só queima ela. O dado: a mira em qualquer lugar da
-  bandeja o leva ao lugar dele, na frente do prato.
+- **Por que é dedução (o verificador prova que é a única de 2304: 32 jeitos de queimar as cinco cordas × 4 × 6 quantidades × 3 pratos):**
+  - no começo o P pesa 1 e o Q pesa **11**: os dois GRANDES, a pedra de baixo e os **cinco pequenos do funil pendurado** (ele pende do Q: pesa no Q);
+  - o P chega no máximo a 5 (a corda de cima e o dado); o Q desce no mínimo a 4 (sem a pedra de baixo e com o funil vazio). P = Q só com **P = 5**: a
+    corda do P e **o dado no P**, o prato mais leve. E o Q = 5: sem a pedra de baixo, sem a corda de cima, e **QUATRO** dos cinco vertidos;
+  - os quatro saem do Q e **entram no R**: as duas vigas sentem. O R tem 2 (a de baixo) + 4 e precisa de P + Q = 10: com o funil do pedestal (no
+    máximo 3) só fecha com a corda de cima do R e **DOIS**; a pedra de baixo do R fica.
+- **Cada peça é necessária:** sem um dos dois funis, sem o Fogo, nenhuma resposta; uma pedra de baixo sai (a do Q) e a outra fica (a do R); uma corda
+  de cima fica (a do Q); nenhum número é «tudo o que o funil tem» nem UM.
+- **As leituras erradas fecham:**
+  - **o funil pendurado contado como o do pedestal** (fora da conta: COLOCAR só põe no R): nenhuma resposta. Na conta de quem pensa assim o P é sempre
+    ímpar (1, 3, 5) e o Q sempre par: a contradição o manda olhar de onde o funil pende;
+  - **esquecer as duas pedras de baixo**, ou só a do R: nenhuma resposta; **o que cai do pendurado «some»** (sai do Q e não pesa no R): nenhuma;
+  - **«IGUAL TODOS» como os três pratos iguais:** um jeito só, que não nivela o móbile; **o dado no R** (o que falta) ou no Q: não fecha;
+    **queimar tudo**, **TODOS** em qualquer casa: não fecham;
+  - **o número como nome** («o pequeno chamado QUATRO»): os pequenos são lisos; a frase só tem a leitura da quantidade.
+- **Custo de chutar (L1):** p1 = 1 em 2304; a montagem inteira ~37 s; ao acaso ~11,8 h; o andarilho cego ~23,6 h; quem pensa ~15 min (48 vezes).
+  **Quem pensou pela metade:** sem uma das ideias (o funil pendurado, as pedras de baixo, o que cai no R) não há resposta nenhuma; quem faz só a viga
+  de baixo e testa o R, ~5 min (o elo mais fraco); só a de cima, ~31 min; quem acerta as cordas e o dado e chuta os dois números, ~8 min. (Quem
+  esquece só a pedra de baixo do Q, a que sai, não a queima, porque na conta dele ela não serve para nada; queimando por via das dúvidas, 1 em 2.)
+- **O giz:** DOIS (estela) e QUATRO (laje) leem certo em 100%, nunca como outra quantidade; UM, TRÊS e CINCO, de 98% a 100%; dez palavras que não são
+  quantidade, nunca (IGUAL, os cantos ligados, não vira QUATRO, os cantos soltos). TODOS vale o que o funil tem.
+- **Alcance (o motor de verdade):** as cinco cordas queimam de 86% a 98% dos lugares na frente a até 3 m (a trava da mira: só a mirada queima); a
+  frase da laje se acende de 87% dos lugares a até 4,5 m (o arco passa por cima do funil); a casa da laje se escreve de pé a 1,2 m dos pratos (2,5 m
+  do olho; a visada passa por cima do funil). A laje fica entre as correntes do Q e do R e entre os braços das cordas de cima.
 - **A sala:** entra-se no alto (a galeria a -2 no mundo; o corredor plano vem da porta da sala 38) e desce-se 4 m pela escada da parede da
-  esquerda até o chão (-6, a planta). Da galeria se vê o móbile inteiro de cima. O furo da face 4 fica à direita, logo depois da borda da galeria,
-  a 6,9 m do puzzle.
-- **Palavras:** COLOCAR (a demonstração, aqui), PEQUENO e os números (cap. 1), IGUAL (as cartelas), MAIS e MENOS (os aventais), CONFIRMADO;
-  TODOS (cap. 1) só na frase da porta, que acende sozinha.
-- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): da porta da sala 38 pelo corredor até a galeria, a pé; a
-  escada até o chão; a demonstração (o UM velho e, por cima, DOIS); a solução inteira com arremessos de Fogo de verdade, o giz pelo pincel do motor
-  e o dado posicionado no R; a porta. Os erros: o dado no Q (a viga de cima pende para a esquerda, a de baixo fica IGUAL); tudo queimado + TRÊS
-  (as duas pendem); QUATRO na casa (os pequenos estremecem, o giz sai). `verify_colisao --sala 39` e `--sala 38`, também com `--resolvidas`: zero
-  buracos.
+  esquerda até o chão (-6, a planta). Da galeria se vê o móbile inteiro de cima. O furo da face 4 fica à direita, a 6,9 m do puzzle (não mudou).
+- **Palavras:** COLOCAR (a demonstração), PEQUENO e os números (cap. 1), CONFIRMADO; IGUAL acende no certo (efeito); TODOS só na frase da porta, que
+  acende sozinha (a mesma frase da sala 33, que ali é exigida; aqui não).
+- **Conferida no jogo** (`?cap2=1`, 07/12; PC 1280 × 720 e celular deitado 844 × 390), com as ações do jogo (arremessos de Fogo nas cordas e nas
+  frases, o giz pelo pincel do motor, o dado posicionado): o erro (as cordas de cima do Q e do R, DOIS na estela, o dado no R) com a recusa e a volta
+  inteira ao começo; depois a solução até a porta. `verify_colisao --sala 39`, também com `--resolvidas`: zero buracos.
 
 ### Sala 40 (cap. 2, s15) — A Balança que Fala (na tela «A Balança dos Cestos») — faixa 3 (Fogo + Peso; `tools/verify_c2_cestos.mjs`; `rooms/c2cestos.ts` e `pesoMovel.ts` (o estribo); DESIGN.md §166; refeita em 06/12)
 > **L2/L3 (§159):** só sim ou não. Errado: nada pende, nada acende, nenhuma legenda; um instante parado e a recusa da Casa (o escuro; a sala inteira volta:
@@ -1377,13 +1380,13 @@ Mais dois **braseiros de parede**, em prateleiras de pedra, fora da grade: **F**
   - a **3-4 pende** para o 4: no sentido dela o 3 vaza, e virada ela não fica. O dado é preciso na mão para acender... mas o fogo de F leva 6,5 s
     descendo a parede, à vista: **dá tempo de o mesmo dado pesar depois de acender**.
 - **A ideia nova desta sala** (o que a sala 31, As Gangorras, e o Fio de Fogo e O Fogo que Corre, do cap. 1, não pediam):
-  - **o tempo do fogo vira ferramenta**: depois de acender, enquanto o fogo desce, o mesmo dado faz um segundo trabalho (pesar). Nas Gangorras,
-    segurar a que pende depois de acender perdia por 0,9 s, e a resposta usava o sentido dela; no Fogo que Corre o tempo era contra (a chama
-    morria). Aqui o tempo é a janela, e o relógio é o próprio fogo descendo a parede;
-  - **o peso fecha, não guia**: nas Gangorras as calhas levavam o fogo para riscar as linhas de FAZER; aqui nenhuma pode levar (a linha é do giz), e
+  - **o tempo do fogo vira ferramenta**: depois de acender, enquanto o fogo desce, o mesmo dado faz um segundo trabalho (pesar). Nas Gangorras
+    (refeitas em 07/12) o que decide é a ORDEM dos dois fogos (o 1º gasta uma calha) e as calhas se montam antes, com as que pendem na pedra; no
+    Fogo que Corre o tempo era contra (a chama morria). Aqui o tempo é a janela, e o relógio é o próprio fogo descendo a parede;
+  - **o peso fecha, não guia**: nas Gangorras as calhas levam o fogo para riscar as linhas de DIZER; aqui nenhuma pode levar (a linha é do giz), e
     cada calha encostada num ponto tem de descer para ele;
   - **uma fonte fora da grade** que a Casa não lê acende dois pontos sem linha entre eles.
-- **O jeito das Gangorras não serve:** montar tudo antes e acender (com a que pende no sentido dela) não escreve ESCREVER com nenhum par, nenhuma
+- **O jeito das Gangorras não serve:** montar tudo antes e acender (com a que pende na pedra) não escreve ESCREVER com nenhum par, nenhuma
   montagem, nenhuma hora; o verificador prova.
 - **As armadilhas fecham:**
   - **«virar tudo»** (a 2-5 também): o 2 vaza para o 5;

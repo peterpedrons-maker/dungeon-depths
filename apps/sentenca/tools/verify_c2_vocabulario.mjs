@@ -64,10 +64,12 @@ const CAP2 = [
   // não se exige o sentido); o IGUAL de cada uma das duas rodas acende quando ela segura (efeito). Sem «ACENDER DOIS» desde o §175 (07/12): a sala
   // não pede palavra nenhuma além do desenho. A p25 (opcional): «PEGAR PEDRA ▢ CONFIRMADO» e a pedra com UM talhado (rótulo)
   { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('efeito', 'igual'), ...m('rotulo', 'n1'), ...m('frase', 'pegar', 'pedra', 'conf')], exige: [] },
-  // s14 (2ª rodada, no jogo: rooms/c2movel.ts): a demonstração ao pé da escada, «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a giz velho e brasa no
-  // soquete, sobre um prato vazio (acesa, cai UM: COLOCAR e a quantidade; escrever outro número e acender mostra outra quantidade, de graça); o
-  // IGUAL nas cartelas das duas vigas, MAIS e MENOS nos aventais (efeito); a porta «IGUAL TODOS CONFIRMADO» acende sozinha (frase: não se exige)
-  { sala: 's14 O Móbile', mostra: [...m('demo', 'colocar', 'n1', 'pequeno'), ...m('efeito', 'igual', 'mais', 'menos'), ...m('frase', 'todos', 'conf')], exige: ['colocar', 'pequeno', 'n1', 'n2', 'n3', 'igual', 'conf'] },
+  // s14 (no jogo: rooms/c2movel.ts; subida em 07/12, DESIGN.md §176): a demonstração ao pé da escada, «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a
+  // giz velho e brasa no soquete, sobre um prato vazio (acesa, cai UM: COLOCAR e a quantidade; escrever outro número e acender mostra outra
+  // quantidade, de graça); as DUAS ordens «COLOCAR ▢ PEQUENO CONFIRMADO» (a estela e a laje da trave) pedem um número cada (DOIS e QUATRO; a casa
+  // aceita UM a CINCO e TODOS); o IGUAL nas cartelas das duas vigas (efeito, no certo); MAIS e MENOS nos aventais não acendem mais (L2); a porta
+  // «IGUAL TODOS CONFIRMADO» acende sozinha (frase: não se exige)
+  { sala: 's14 O Móbile', mostra: [...m('demo', 'colocar', 'n1', 'pequeno'), ...m('efeito', 'igual'), ...m('frase', 'todos', 'conf')], exige: ['colocar', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'conf'] },
   // s15 (refeita em 06/12, no jogo: rooms/c2cestos.ts, DESIGN.md §166): os rótulos CRIME e PENA nas pedrinhas, o nome em cada cesto (UM a CINCO) e
   // nas pedras (GRANDE, PEQUENO); IGUAL na cartela (efeito, no certo); a frase do CRIME e as três da moldura (QUATRO como nome e QUATRO GRANDE como
   // quantidade, a lição da s14); a porta só com o estado final. Não há «ACENDER n». O CINCO não está em frase nenhuma (o peso dele vem da roda):
