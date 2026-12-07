@@ -23,7 +23,7 @@
 | 2 | Os Quatro Pratos | Peso | **faixa 3** (07/12) | a 1ª metade, solta, mostra que o dado pesa como um GRANDE; a 2ª é de espaço: as balanças grandes são o chão do fosso, só niveladas, e o pilar do meio não mexe (PUZZLES.md, Sala 27) | `verify_c2_pratos` |
 | 3 | O Contrapeso | Peso | **4** | o píer IGUAL fica em cima e é o único lugar que alcança o elevador; o dado nele ergue a ponte B, e recolhê-lo, de dentro, leva o jogador para cima | `verify_c2_contrapeso` |
 | 4 | A Casa das Máquinas | (Peso + Fogo no segredo) | respiro 1 | área livre; a folha p20; o achado de E; a constelação C7 (gema) | `verify_c2_constelacoes` (C7) |
-| 5 | A Lousa de Pedra | Peso + Fogo | 4 | escrever com peso: o fogo queima as cordas e as pedras caem nas placas; o dado é o último ponto, embaixo da pedra que não é dele (no jogo, `?cap2=1`) | `verify_c2_lousa_pedra` |
+| 5 | A Lousa de Pedra | Peso + Fogo | faixa 3 | o ditado (refeita em 07/12, `DESIGN.md` §173): uma lousa 4×4; TRÊS, CINCO e TODOS em três paredes, cada um lido de frente para a dele; as pedras caídas ficam (planeja-se de trás para a frente); o X encadeado (o elo solta só a de baixo); o dado é o último ponto, embaixo da pedra que cai depois (no jogo, `?cap2=1`) | `verify_c2_lousa_pedra` |
 | 6 | As Gangorras | Peso + Fogo | 5 | o Fio de Fogo com calhas que viram: o peso decide para onde o fogo corre, e a que pende precisa do dado na mão para acender | `verify_c2_gangorras` |
 | 7 | **A Balança Acesa** | Peso + Fogo | faixa 3 | **refeita (06/12, DESIGN §169):** sete braseiros pendurados; o Fogo derruba de dois jeitos (nas brasas cai ACESO, na corda à vista cai APAGADO); a balança pesa o que caiu, a lei conta o que arde; a porta não diz quantos (no jogo, `?cap2=1`) | `verify_c2_balanca_acesa` |
 | 8 | **As Pontes Levadiças** | Peso + Fogo | faixa 3 | **refeita (06/12, DESIGN §170):** três pontes em contrapeso, cinco cordas em cadeia cada (a de cima leva as de baixo); o contrapeso da X e da Y fica numa caixa no alto com a ponte no fundo: ela só sobe passando do ponto, e se acerta pelo contrapeso que aparece; a Z fica IGUAL embaixo e sobe com o dado na volta; a placa julga «IGUAL TODOS» (no jogo, `?cap2=1`) | `verify_c2_levadicas` |
@@ -340,6 +340,7 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   3.2, 2ª rodada).
 
 ### s5 · A Lousa de Pedra · nível 4 · Fogo + Peso · `verify_c2_lousa_pedra.mjs` (3ª rodada: a física de verdade; no jogo com `?cap2=1`, `rooms/c2lousapedra.ts`, DESIGN.md §130)
+> **[07/12] Esta ficha é a da sala ANTIGA (três lousas 3×3, «ACENDER N», a cópia).** A sala foi refeita pela régua nova: o ditado numa lousa 4×4; a solução está no `PUZZLES.md` (sala 30) e o porquê no `DESIGN.md` §173.
 - **A ideia (a mesma).** Escrever com peso. No chão, placas numa grade 3×3 (afundada = ponto). Do teto pendem pedras em cordas, sozinhas ou numa
   BARRA de ferro com uma pedra em cada ponta. O Fogo queima a corda e as pedras caem nas placas e ficam; o dado de Peso afunda uma placa e é só
   ele que faz a Casa ler (é o último ponto: o Fogo precisa do dado na mão). «ACENDER N» diz quantas cordas (os soquetes contam; a N-ésima

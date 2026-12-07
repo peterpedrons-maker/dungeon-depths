@@ -1,25 +1,24 @@
-// CAPÍTULO 2 · SALA 5 · A LOUSA DE PEDRA (docs/cap2/puzzles.md, ficha s5, 3ª rodada; nível 4; `tools/verify_c2_lousa_pedra.mjs`; DESIGN.md §130).
-// Fogo + Peso: ESCREVER COM PESO. A 1ª sala que mistura as duas ferramentas (a camada nova é a mistura; a lógica fica no nível da s3).
-// Três lousas em fila, cada uma uma grade 3×3 de PLACAS no chão (placa afundada = ponto; a linha 0 é a do fundo, a da parede; a coluna 0 é a da
-// esquerda de quem olha para lá: como o mapa do salão da Casa Escreve). Em cima, penduradas no teto, PEDRAS (com PEDRA talhado: o achado da
-// palavra): uma corda segura uma pedra SOZINHA ou uma BARRA de ferro com uma pedra em cada ponta. O dado de Fogo queima a corda e o que ela segura
-// cai e fica (a placa afunda). O dado de Peso afunda UMA placa e é só ele que faz a Casa ler: ele é o último ponto, e entra por último (para acender,
-// o dado tem de estar na mão). Na parede do fundo de cada lousa: à esquerda o MODELO (o glifo a copiar) e «ACENDER N» (N cordas); à direita a
-// CÓPIA (a casa lisa, que mostra ao vivo o que está escrito no chão) e os N soquetes, que acendem a cada corda gasta (a última esfria as outras).
-// Certo: a cópia fica de ouro e a grade sobe (na porta, a porta abre). Errado: a Casa recusa (L2/L3, DESIGN.md §159: a cópia não mostra nem pisca
-// o que se escreveu; ela fica vazia até a Casa aceitar), e no escuro a sala inteira volta ao começo (as três lousas, as grades; ele, à entrada).
-// Solução (o verificador prova): lousa 1 (DOIS, «ACENDER UM»): queimar a pedra sozinha do canto do fundo à esquerda; o dado no canto da frente à
-// direita. Lousa 2 (TRÊS, «ACENDER UM»): queimar a barra do centro com o canto da frente à direita; o dado no canto do fundo à esquerda, EMBAIXO da
-// pedra sozinha. Porta (CINCO, «ACENDER DOIS»): queimar a barra longa do fundo (os dois cantos) e a barra do centro com o canto da frente à
-// esquerda; o dado no canto da frente à direita, embaixo da pedra sozinha.
+// CAPÍTULO 2 · SALA 5 · A LOUSA DE PEDRA (refeita em 07/12 pela régua nova: docs/DIFICULDADE.md §11.2, item 8; DESIGN.md §173;
+// `tools/verify_c2_lousa_pedra.mjs`). Fogo + Peso: O DITADO.
+// As três lousas viraram UMA, maior: dezesseis PLACAS no chão do salão, numa grade 4×4 (placa afundada = ponto; o glifo, que é 3×3, cabe em
+// qualquer uma das quatro janelas dela). Em cima, penduradas no teto, PEDRAS (o achado da palavra fica no pedestal da entrada): uma corda segura
+// uma pedra SOZINHA ou uma BARRA de ferro com uma pedra em cada ponta; e duas barras ENCADEADAS, em X: a de baixo pende da de cima por uma corda
+// curta no cruzamento (o ELO). O dado de Fogo queima uma corda e o que ela segura cai e FICA: a corda de cima leva as duas barras, o elo só a de
+// baixo. O dado de Peso afunda UMA placa livre (pode ser embaixo de uma pedra ainda pendurada) e é ele que faz a Casa ler.
+// O DITADO: três quadros, um em cada parede do salão (TRÊS na esquerda, CINCO no fundo, TODOS na direita). Cada vez que o dado de Peso descansa
+// numa placa livre, a Casa lê o chão INTEIRO: se ele é uma das palavras ainda não lidas, vista DE QUEM OLHA PARA A PAREDE DELA (o alto do glifo
+// do lado da parede, a esquerda dele à esquerda de quem olha), o quadro acende. Senão, a Casa recusa (L2/L3, DESIGN.md §159: sem dizer por quê,
+// sem cópia, sem «ACENDER N») e no escuro a sala inteira volta ao começo. As pedras caídas FICAM de uma palavra para a outra: o ditado se planeja
+// de trás para a frente. As três aceitas, a porta abre.
+// Solução (o verificador prova): TRÊS: queimar o ELO do X (cai só a barra de baixo, 9-12) e o dado na casa 6, embaixo da pedra sozinha. CINCO:
+// queimar as pedras sozinhas das casas 4 e 6; o dado na casa 14 (a única sem nada em cima). TODOS: queimar a corda de cima do X (8-13) e a barra
+// 5-10; o dado na 14.
 // (As pedras e as barras penduradas ficam fora da colisão: estão acima da cabeça, e o arremesso de Fogo até as cordas passa por ali, como os
 // pesos da Balança do capítulo 1. Caídas, são sólidas.)
-// A ARTE (cenógrafo, DESIGN.md §130.1). O LUGAR: a sala de ditado da Casa. Três QUADROS de ardósia em fila, e no teto a mesma grade 3×3 do chão,
-// em nervuras de pedra: a Casa pendura as pedras ali e, no escuro, puxa as cordas de volta pelos furos de ferro do teto (em volta de cada furo, a
-// fuligem velha de quem queimou cordas antes). O que PESA é pedra aferida, lisa e clara (a dos pesos da balança); o resto é estrutura escura.
-// Cada pedra tem um estribo de ferro; a pedra sozinha tem o olhal dela em cima; a barra é um ferro grosso com o olhal no meio: UMA corda, um olhal.
-// O CAMINHO DO OLHO, em cada seção: da grade se vê o quadro (o modelo à esquerda, a cópia à direita, na ardósia escura) e as pedras claras no ar;
-// à direita da lousa 2, pela grade da parede sul, o corredor frio que vai ao fundo do salão.
+// A ARTE (cenógrafo, DESIGN.md §130.1; a lousa única é de 07/12 e a arte dela fica para o cenógrafo): a sala de ditado da Casa. No teto, a mesma
+// grade do chão em nervuras de pedra: a Casa pendura as pedras ali e, no escuro, puxa as cordas de volta pelos furos de ferro (em volta de cada
+// furo, a fuligem velha de quem queimou cordas antes). O que PESA é pedra aferida, lisa e clara; o resto é estrutura escura. Os quadros são de
+// ardósia, com cantoneiras de ferro. À direita da lousa, pela grade da parede sul, o corredor frio que vai ao fundo do salão.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, Kit, lambert } from '../kit';
@@ -27,7 +26,6 @@ import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
 import { Batch, corbel, perMeter, pesoMats, seep, stoneBeam, tideLine, wetPatch } from '../peso';
 import { makeGate, makePlate, type Gate, type Plate } from '../pesoFisica';
-import { makeLivePanel } from '../firegrid';
 import { shotGate } from './shell';
 import { traces } from './dress';
 import { achadoRelief } from '../achados';
@@ -37,67 +35,88 @@ import type { Box, Ctx, Rect, Room } from '../types';
 import type { Inscription } from '../inscription';
 import { T } from '../../i18n';
 
-// ── as lousas e a geometria do verificador (tools/verify_c2_lousa_pedra.mjs, `LOUSAS` e `GEO`): NÃO mude um sem mudar o outro ──
-const LOUSAS: { alvo: string; n: number; frase: string; grupos: number[][] }[] = [
-  { alvo: 'n2', n: 1, frase: 'n1', grupos: [[0], [4], [6, 7]] },
-  { alvo: 'n3', n: 1, frase: 'n1', grupos: [[4, 8], [0], [2]] },
-  { alvo: 'n5', n: 2, frase: 'n2', grupos: [[0, 2], [4, 6], [8], [5, 7], [3]] },
-];
-const SOLUCAO = [
-  { queima: [0], dado: 8 },
-  { queima: [0], dado: 0 },
-  { queima: [0, 1], dado: 8 },
-]; // (índices em `grupos`; só para o `skip` e os testes)
+// ── A LOUSA E A GEOMETRIA (tools/verify_c2_lousa_pedra.mjs, `LOUSA` e `GEO`): NÃO mude um sem mudar o outro ──
+// As casas da lousa: 0..15, linha a linha; a linha 0 é a do FUNDO (a da porta), a coluna 0 é a da ESQUERDA de quem entra. `itens`: o que pende
+// do teto; `c` = as casas que ele derruba (uma = pedra sozinha; duas = barra); `elo` (só nas peças de CIMA) = a peça de baixo, pendurada nela
+// pela corda curta do cruzamento (queimar a corda de cima derruba as duas; queimar o elo, só a de baixo). `palavras`: o ditado, cada palavra
+// no quadro de uma parede (B fundo, L esquerda, R direita, F o muro da G1, do lado do salão), lida no chão DE QUEM OLHA PARA AQUELA PAREDE.
+// `solucao`: o que caiu e onde estava o dado em cada palavra aceita (só para o `skip` e os testes).
+type Parede = 'B' | 'L' | 'R' | 'F';
+const LOUSA: { itens: { c: number[]; elo?: number }[]; palavras: { w: string; parede: Parede }[]; solucao: { palavra: number; cai: number[]; dado: number }[] } = {
+  itens: [
+    { c: [9, 12] }, // 0: a barra de baixo do X (pende da 1 pelo elo)
+    { c: [8, 13], elo: 0 }, // 1: a barra de cima do X
+    { c: [4] },
+    { c: [6] },
+    { c: [5, 10] },
+    { c: [3] },
+    { c: [1] },
+    { c: [11] },
+    { c: [0] },
+    { c: [15] },
+  ],
+  palavras: [
+    { w: 'n3', parede: 'L' },
+    { w: 'n5', parede: 'B' },
+    { w: 'todos', parede: 'R' },
+  ],
+  solucao: [
+    { palavra: 0, cai: [0], dado: 6 },
+    { palavra: 1, cai: [0, 2, 3], dado: 14 },
+    { palavra: 2, cai: [0, 1, 2, 3, 4], dado: 14 },
+  ],
+};
 const G = {
   RX: 5.0, Z1: 2.0, Z0: -22.0, TETO: 4.4,
+  G1: -6.0, // o muro da grade que fica (aberta): a antessala para trás, o salão da lousa para a frente
+  ZC: -14.0, // o centro da lousa
   passo: 1.8,
   placa: 0.7,
-  secoes: [
-    { zc: -2.0, parede: -6.0 },
-    { zc: -10.0, parede: -14.0 },
-    { zc: -18.0, parede: -22.0 },
-  ],
   pedra: { w: 0.44, h: 0.3 },
   barra: 0.08,
-  pendura: 2.1,
-  modelo: { x: -3.85, y: 1.35, tam: 0.6 },
-  copia: { x: -2.55, y: 1.35, tam: 0.6 },
-  frase: { y: 1.85 },
+  baixo: 2.1, // o pé das pedras de baixo (o jogador passa por baixo: o olho a 1,6 m)
+  alto: 2.65, // o pé das pedras de cima (as peças que seguram outra pelo elo)
+  ergue: 0.22, // a sela alta da barra de cima: caída, ela passa por cima da de baixo
+  quadro: { y: 1.4, tam: 0.9 },
+  // o centro de cada quadro (x, z) na face da parede
+  paredes: { B: [-3.2, -22.0], L: [-5.0, -14.0], R: [5.0, -14.0], F: [-3.0, -6.2] } as Record<Parede, [number, number]>,
 };
 const TW = 0.4; // as paredes de fora
-const HW = 1.0; // a meia largura do arco das grades
+const HW = 1.0; // a meia largura do arco da grade
 const ARCH = 2.9; // o alto do arco
 const HIT = 0.24; // o dado de Fogo a menos disto de uma corda a queima
 const BURN = 0.8; // a corda queimando até soltar (depois da cena do dado)
-const GRADE_Z = -10.0; // (a grade para o fundo do salão, na parede da direita, na lousa 2: o atalho que só abre depois da s18; planta_cap2.py)
+const READ = 0.6; // o dado parado na placa até a Casa ler
+const GRADE_Z = -10.0; // (a grade para o fundo do salão, na parede da direita: o atalho que só abre depois da s18; planta_cap2.py)
 const PEDRA_X = -3.6; // a pedra de amostra no pedestal, com PEDRA talhado (o achado da palavra), logo depois da entrada
 const PEDRA_Z = 0.9;
 // (a arte)
 const SLATE = 0.035; // a espessura do quadro de ardósia (as escritas ficam 5 mm na frente dele)
-const COPY_GLOW = 0.55; // o brilho próprio da cópia enquanto ela espera (o makeLivePanel do capítulo 1 usa 0,25)
 const RIB_H = 0.07; // as nervuras do teto
-const RIBS_X = [-1.5, -0.5, 0.5, 1.5].map((k) => k * G.passo); // (as linhas entre as casas, e a borda da grade)
-const RIBS_Z = RIBS_X;
+const RIBS = [-2, -1, 0, 1, 2].map((k) => k * G.passo); // (as linhas entre as casas, e a borda da grade)
 
 type GState = 'hang' | 'burn' | 'fall' | 'down';
-interface Grupo {
-  L: number;
-  k: number; // índice em LOUSAS[L].grupos
+interface Peca {
+  i: number;
   cells: number[];
-  g: THREE.Group; // as pedras e a barra (anda inteiro)
+  alto: boolean; // pende no nível de cima (segura outra pelo elo)
+  pai: number; // a peça de cima que a segura pelo elo (-1: pende do teto)
+  y0: number; // o pé das pedras, pendurada
+  lift: number; // a sela da barra (0 nas de baixo)
+  g: THREE.Group;
   rope: THREE.Mesh;
   ropeMat: THREE.MeshLambertMaterial;
   flame: THREE.Sprite;
   rx: number;
-  rz: number; // onde a corda desce
-  yTop: number; // de onde a corda sai (o alto da pedra, ou o olhal da barra)
+  rz: number; // onde a corda (ou o elo) desce
+  yTop: number; // de onde a corda sai (o alto da pedra, ou o da barra)
   state: GState;
   t: number;
-  y: number; // o quanto o grupo já desceu (≤ 0)
+  y: number; // o quanto a peça já desceu (≤ 0)
   vy: number;
-  boxes: Box[]; // (caídas: as do dado)
-  off: [number, number][]; // (de cada caixa: de que altura a que altura, acima do pé do grupo: as pedras, a barra, o olhal)
-  rects: Rect[]; // (caídas: as do jogador)
+  boxes: Box[];
+  off: [number, number][];
+  rects: Rect[];
 }
 const EYE_H = 0.25; // o olhal (a chapa e a argola) acima do alto da pedra ou da barra
 
@@ -118,7 +137,7 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
   // (a sala foi feita para a porta no fundo e a entrada na frente, as duas no meio: a planta tem de dizer o mesmo)
   const PD = planDoors('A Lousa de Pedra'); // i18n-ok (a chave da planta)
   if (import.meta.env.DEV && PLANTA_ON && (PD.exit.side !== 'B' || PD.entry.side !== 'F')) console.warn('A Lousa de Pedra: a planta não põe a porta no fundo e a entrada na frente', PD); // i18n-ok
-  const cell = (s: number, i: number) => ({ x: ((i % 3) - 1) * G.passo, z: G.secoes[s].zc + (Math.floor(i / 3) - 1) * G.passo });
+  const cell = (i: number) => ({ x: ((i & 3) - 1.5) * G.passo, z: G.ZC + ((i >> 2) - 1.5) * G.passo });
 
   // ══ O CHÃO, O TETO E AS PAREDES DE FORA ══
   kit.add(floorPlane(-RX, RX, Z0, Z1, 0, M.floor, 2 * ST));
@@ -188,8 +207,8 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     rects.push([RX, GR0, RX + 0.2, GR1]);
   }
 
-  // ══ AS PAREDES DAS GRADES (G1, G2): o arco no meio, o nicho do contrapeso à direita dele, o resto cheio até o teto ══
-  // (o nicho fica à DIREITA do arco: à esquerda estão o modelo e a cópia)
+  // ══ O MURO DA G1: o arco no meio, o nicho do contrapeso à direita dele, o resto cheio até o teto ══
+  // (a lousa é uma só agora, no salão: a grade fica ERGUIDA, a passagem da antessala para o salão; o muro da G2 saiu)
   const gateWall = (z: number) => {
     const nA = HW;
     const nB = HW + 1.1;
@@ -207,14 +226,13 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     boxes.push({ min: V(-HW - 0.16, ARCH, z - 0.26), max: V(HW + 0.16, ARCH + 0.24, z + 0.26) });
   };
   const gates: Gate[] = [];
-  // O NICHO DO CONTRAPESO lia como uma 2ª porta: um rasgo preto de 1,1 × 4,4 m ao lado do arco. Agora é um nicho de verdade: o fundo de pedra
-  // (na frente do fundo preto do `makeGate`), a verga de pedra lavrada em cima, a parede cheia acima dela, e a corrente que desce da verga até a
-  // orelha do contrapeso (ela encurta quando a grade sobe e o contrapeso desce). Nada disso toca o arco nem a grade.
+  // O NICHO DO CONTRAPESO: o fundo de pedra, a verga de pedra lavrada em cima, a parede cheia acima dela, e a corrente que desce da verga até a
+  // orelha do contrapeso (ela encurta quando a grade sobe e o contrapeso desce).
   const NICHE_TOP = 3.55; // (o contrapeso da grade fechada vai até 3,40 m, com a orelha)
   const cwChains: { m: THREE.Mesh; g: number }[] = [];
   const chainM = lambert(null, 0x3a4250);
-  for (const s of [0, 1]) {
-    const z = G.secoes[s].parede;
+  {
+    const z = G.G1;
     gateWall(z);
     gates.push(makeGate(kit, ctx, B, M, { z, hw: HW, top: 2.2, rise: 2.05, cwSide: 1, postigo: false }));
     const nA = HW;
@@ -227,7 +245,7 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     const ch = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1, 0.035), chainM);
     ch.userData.noCollide = true; // (a corrente do contrapeso, dentro do nicho, onde ninguém entra: o retângulo do nicho)
     kit.group.add(ch);
-    cwChains.push({ m: ch, g: s });
+    cwChains.push({ m: ch, g: 0 });
   }
   const syncChains = () => {
     for (const c of cwChains) {
@@ -237,7 +255,12 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
       c.m.position.set(p.x, p.y + len / 2, p.z);
     }
   };
-  syncChains();
+  const ergueG1 = () => {
+    gates[0].open = 1;
+    gates[0].set(1);
+    syncChains();
+  };
+  ergueG1();
 
   // ══ A PEDRA DE AMOSTRA (o achado de PEDRA: um objeto rotulado, a mesma pedra que pende das cordas, num pedestal com o nome talhado) ══
   const PALE = paleStone();
@@ -288,206 +311,206 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     kit.inscribe({ words: ['e'], x: -RX + 0.125, y: RE.y + h / 2 - (26 / 100) * h, z: RE.z, nx: 1, nz: 0, size: 0.19, age: 0.3, seed: 503 });
   }
 
-  // ══ AS TRÊS LOUSAS ══
-  const plates: Plate[][] = [];
-  const grupos: Grupo[] = [];
-  const stoneOn: boolean[][] = LOUSAS.map(() => Array(9).fill(false));
-  const ropeGeo = new THREE.BoxGeometry(0.055, 1, 0.055);
-  interface Wall {
-    modelo: Inscription;
-    frase: Inscription;
-    live: ReturnType<typeof makeLivePanel>;
-    socks: THREE.MeshBasicMaterial[];
+  // ══ A LOUSA: dezesseis placas no chão, o que pende do teto e os quadros do ditado nas paredes ══
+  const plates: Plate[] = [];
+  const stoneOn: boolean[] = Array(16).fill(false);
+  for (let i = 0; i < 16; i++) {
+    const c = cell(i);
+    const p = makePlate(kit, ctx, { x: c.x, z: c.z, half: G.placa, load: () => stoneOn[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: B });
+    boxes.push(...p.boxes);
+    plates.push(p);
   }
-  const walls: Wall[] = [];
-  LOUSAS.forEach((L, li) => {
-    const sec = G.secoes[li];
-    // as placas (o jogador anda em cima delas: gente não afunda placa)
-    plates.push(
-      Array.from({ length: 9 }, (_, i) => {
-        const c = cell(li, i);
-        const p = makePlate(kit, ctx, { x: c.x, z: c.z, half: G.placa, load: () => stoneOn[li][i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: B });
-        boxes.push(...p.boxes);
-        return p;
-      }),
-    );
-    // os grupos pendurados
-    L.grupos.forEach((cells, k) => {
-      const g = new THREE.Group();
-      kit.group.add(g);
-      const y0 = G.pendura;
-      // (o grupo inteiro é uma malha por material: a pedra, o ferro claro, o ferro escuro. Pendurado, fica acima da cabeça e fora da colisão,
-      // como os pesos da Balança; caído, as caixas dele são as do grupo, `gr.boxes`: §124)
-      const P = new Parts();
-      for (const i of cells) {
-        const c = cell(li, i);
-        stoneWithIron(P, c.x, y0, c.z, cells.length === 1);
+  // o pai de cada peça de baixo (a de cima que a segura pelo elo)
+  const paiDe = LOUSA.itens.map((_, i) => LOUSA.itens.findIndex((o) => o.elo === i));
+  const ropeGeo = new THREE.BoxGeometry(0.055, 1, 0.055);
+  const pecas: Peca[] = LOUSA.itens.map((it, i) => {
+    const alto = it.elo != null;
+    const y0 = alto ? G.alto : G.baixo;
+    const lift = alto ? G.ergue : 0;
+    const g = new THREE.Group();
+    kit.group.add(g);
+    // (a peça inteira é uma malha por material: a pedra, o ferro claro, o ferro escuro. Pendurada, fica acima da cabeça e fora da colisão, como os
+    // pesos da Balança; caída, as caixas dela são as da peça, `pc.boxes`: §124)
+    const P = new Parts();
+    for (const k of it.c) {
+      const c = cell(k);
+      stoneWithIron(P, c.x, y0, c.z, it.c.length === 1);
+    }
+    let rx = cell(it.c[0]).x;
+    let rz = cell(it.c[0]).z;
+    let yTop = y0 + G.pedra.h;
+    if (it.c.length === 2) {
+      // A BARRA: o ferro grosso e liso deitado nas duas pedras (as pontas numa sela escura; na de CIMA a sela é alta, um poste: caída, ela passa por
+      // cima da de baixo), e no meio, em pé, a ORELHA com a argola grande onde a corda amarra
+      const a = cell(it.c[0]);
+      const b = cell(it.c[1]);
+      const len = Math.hypot(b.x - a.x, b.z - a.z) + G.pedra.w * 0.6;
+      const yaw = Math.atan2(b.x - a.x, b.z - a.z);
+      rx = (a.x + b.x) / 2;
+      rz = (a.z + b.z) / 2;
+      yTop = y0 + G.pedra.h + lift + G.barra;
+      const yb = y0 + G.pedra.h + lift + G.barra / 2;
+      P.add(turned(new THREE.BoxGeometry(0.15, G.barra, len), barIron(), rx, yb, rz, yaw));
+      for (const c of [a, b]) {
+        const sh = G.barra + 0.03 + lift;
+        P.add(turned(new THREE.BoxGeometry(0.2, sh, 0.2), M.ironDark, c.x, y0 + G.pedra.h + sh / 2 - 0.0125, c.z, yaw)); // a sela (o poste, na de cima)
+        P.add(turned(new THREE.BoxGeometry(0.06, 0.03, 0.06), barIron(), c.x, yTop + 0.03, c.z, yaw)); // a cabeça do parafuso
       }
-      let rx = cell(li, cells[0]).x;
-      let rz = cell(li, cells[0]).z;
-      let yTop = y0 + G.pedra.h;
-      if (cells.length === 2) {
-        // A BARRA: um ferro GROSSO, liso e azulado (o do ferrolho da balança: a textura do ferro velho a fazia ler como viga de pedra) deitado nas duas pedras (as pontas numa sela escura aparafusada no estribo), e no meio, em pé, a
-        // ORELHA com a argola grande onde a corda amarra. De baixo e de longe: uma corda, um olhal, um ferro, duas pedras.
-        const a = cell(li, cells[0]);
-        const b = cell(li, cells[1]);
-        const len = Math.hypot(b.x - a.x, b.z - a.z) + G.pedra.w * 0.6;
-        const yaw = Math.atan2(b.x - a.x, b.z - a.z);
-        rx = (a.x + b.x) / 2;
-        rz = (a.z + b.z) / 2;
-        yTop = y0 + G.pedra.h + G.barra;
-        const yb = y0 + G.pedra.h + G.barra / 2;
-        P.add(turned(new THREE.BoxGeometry(0.15, G.barra, len), barIron(), rx, yb, rz, yaw));
-        for (const c of [a, b]) {
-          P.add(turned(new THREE.BoxGeometry(0.2, G.barra + 0.03, 0.2), M.ironDark, c.x, yb + 0.005, c.z, yaw)); // a sela
-          P.add(turned(new THREE.BoxGeometry(0.06, 0.03, 0.06), barIron(), c.x, yTop + 0.03, c.z, yaw)); // a cabeça do parafuso
-        }
-        P.add(turned(new THREE.BoxGeometry(0.045, 0.13, 0.24), barIron(), rx, yTop + 0.065, rz, yaw)); // a orelha
-        P.add(turned(new THREE.BoxGeometry(0.22, 0.03, 0.3), M.ironDark, rx, yTop + 0.012, rz, yaw)); // (a chapa da orelha, rebitada na barra)
-        P.add(turned(new THREE.TorusGeometry(0.085, 0.026, 5, 10), barIron(), rx, yTop + 0.13, rz, yaw + Math.PI / 2)); // a argola
-      }
-      P.bake(g, null, true);
-      // a corda (até o furo de ferro no teto)
-      const ropeMat = ropeMat0().clone();
-      const rope = new THREE.Mesh(ropeGeo, ropeMat);
-      rope.userData.noCollide = true; // (fina, acima da cabeça)
-      kit.group.add(rope);
-      // o FURO do teto por onde a corda sobe (a Casa a puxa de lá, no escuro): a chapa, a bucha de ferro e o escuro do furo. Na nervura, ele fica
-      // embaixo dela; entre as nervuras, rente à laje. Em volta, a fuligem velha das cordas queimadas antes (a fumaça sobe 2 m e assenta ali).
-      const onRib = RIBS_X.some((x) => Math.abs(rx - x) < 0.05) || RIBS_Z.some((dz) => Math.abs(rz - sec.zc - dz) < 0.05);
+      P.add(turned(new THREE.BoxGeometry(0.045, 0.13, 0.24), barIron(), rx, yTop + 0.065, rz, yaw)); // a orelha
+      P.add(turned(new THREE.BoxGeometry(0.22, 0.03, 0.3), M.ironDark, rx, yTop + 0.012, rz, yaw)); // (a chapa da orelha, rebitada na barra)
+      P.add(turned(new THREE.TorusGeometry(0.085, 0.026, 5, 10), barIron(), rx, yTop + 0.13, rz, yaw + Math.PI / 2)); // a argola
+    }
+    P.bake(g, null, true);
+    const ropeMat = ropeMat0().clone();
+    const rope = new THREE.Mesh(ropeGeo, ropeMat);
+    rope.userData.noCollide = true; // (fina, acima da cabeça)
+    kit.group.add(rope);
+    // o FURO do teto por onde a corda sobe (só nas que pendem do teto; a de baixo de um elo pende da de cima): a chapa, a bucha de ferro e o
+    // escuro do furo; em volta, a fuligem velha das cordas queimadas antes
+    if (paiDe[i] < 0) {
+      const onRib = RIBS.some((x) => Math.abs(rx - x) < 0.05) || RIBS.some((dz) => Math.abs(rz - G.ZC - dz) < 0.05);
       const cy = onRib ? RH - RIB_H : RH;
       B.add(placed(new THREE.BoxGeometry(0.24, 0.025, 0.24), M.ironDark, rx, cy - 0.0125, rz));
       B.add(placed(new THREE.TorusGeometry(0.055, 0.018, 4, 10).rotateX(Math.PI / 2), M.iron, rx, cy - 0.03, rz));
       B.add(placed(new THREE.CircleGeometry(0.05, 8).rotateX(Math.PI / 2), holeMat(), rx, cy - 0.027, rz));
       const soot = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), sootMat());
       soot.position.set(rx, RH - 0.004, rz);
-      soot.rotation.set(Math.PI / 2, 0, (k * 1.7 + li) % 6.28);
+      soot.rotation.set(Math.PI / 2, 0, (i * 1.7) % 6.28);
       soot.renderOrder = 2;
       soot.userData.merge = true; // (todas as manchas num desenho só, no kit.bake)
       kit.group.add(soot);
-      const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frame(0), fog: false, alphaTest: 0.5, depthWrite: false }));
-      flame.center.set(0.5, 0);
-      flame.scale.set(0.22, 0.34, 1);
-      flame.visible = false;
-      kit.group.add(flame);
-      const gr: Grupo = { L: li, k, cells, g, rope, ropeMat, flame, rx, rz, yTop, state: 'hang', t: 0, y: 0, vy: 0, boxes: [], off: [], rects: [] };
-      // as caixas e os retângulos de quando ele estiver no chão (pedras, barra e olhal; a barra diagonal, em pedaços ao longo dela)
-      const top = G.pedra.h;
-      for (const i of cells) {
-        const c = cell(li, i);
-        const h = G.pedra.w / 2;
-        gr.boxes.push({ min: V(c.x - h - 0.02, -50, c.z - h), max: V(c.x + h + 0.02, -50, c.z + h) }); // (+ o estribo, de leste e oeste)
-        gr.off.push([0, top]);
-        gr.rects.push([c.x - h, c.z - h, c.x + h, c.z + h]);
-      }
-      if (cells.length === 2) {
-        const a = cell(li, cells[0]);
-        const b = cell(li, cells[1]);
-        const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.25);
-        for (let s = 1; s < n; s++) {
-          const x = a.x + ((b.x - a.x) * s) / n;
-          const z = a.z + ((b.z - a.z) * s) / n;
-          gr.boxes.push({ min: V(x - 0.09, -50, z - 0.09), max: V(x + 0.09, -50, z + 0.09) });
-          gr.off.push([top, top + G.barra]);
-          gr.rects.push([x - 0.06, z - 0.06, x + 0.06, z + 0.06, top + G.barra]);
-        }
-      }
-      // o olhal (a orelha da barra; a chapa da pedra sozinha)
-      const eyeTop = top + (cells.length === 2 ? G.barra : 0);
-      gr.boxes.push({ min: V(rx - 0.11, -50, rz - 0.11), max: V(rx + 0.11, -50, rz + 0.11) });
-      gr.off.push([eyeTop, eyeTop + EYE_H]);
-      gr.rects.push([rx - 0.06, rz - 0.06, rx + 0.06, rz + 0.06, eyeTop + EYE_H]);
-      grupos.push(gr);
-    });
-    // a parede do fundo: o modelo, «ACENDER N», a cópia e os soquetes (na face de quem olha da grade), num QUADRO de ardósia (a laje escura
-    // afastada da parede, com as cantoneiras de ferro): a cal do modelo e a casa lisa da cópia saltam do escuro, e os dois se leem como um par
-    const face = li < 2 ? sec.parede + 0.2 : Z0 + 0.005;
-    const wz = face + SLATE + 0.005;
-    const modelo = kit.inscribe({ words: [L.alvo], x: G.modelo.x, y: G.modelo.y, z: wz, nx: 0, nz: 1, size: G.modelo.tam, age: 0.15, seed: 520 + li, frame: true });
-    const frase = kit.inscribe({ words: ['acender', L.frase], x: G.modelo.x, y: G.frase.y, z: wz, nx: 0, nz: 1, size: 0.26, age: 0.2, seed: 530 + li, lead: true });
-    const copia = kit.inscribe({ words: [null], x: G.copia.x, y: G.copia.y, z: wz, nx: 0, nz: 1, size: G.copia.tam, age: 0.15, seed: 540 + li, frame: true });
-    const live = makeLivePanel(copia);
-    live.draw([], [], '#ffb048', COPY_GLOW);
-    const socks: THREE.MeshBasicMaterial[] = [];
-    for (let j = 0; j < L.n; j++) {
-      const sx = G.copia.x + (j - (L.n - 1) / 2) * 0.42;
-      kit.box(0.3, 0.3, 0.14, kit.stone, sx, G.frase.y, wz + 0.07, false);
-      boxes.push({ min: V(sx - 0.15, G.frase.y - 0.15, wz), max: V(sx + 0.15, G.frase.y + 0.15, wz + 0.15) });
-      rects.push([sx - 0.15, wz - 0.05, sx + 0.15, wz + 0.15, G.frase.y + 0.15]); // (o soquete sai 15 cm da parede: §124)
-      const m = new THREE.MeshBasicMaterial({ color: 0x2a1a14, fog: false });
-      socks.push(m);
-      const dot = new THREE.Mesh(new THREE.CircleGeometry(0.08, 6), m);
-      dot.position.set(sx, G.frase.y, wz + 0.145);
-      kit.group.add(dot);
     }
-    // o quadro: da borda das escritas e dos soquetes para fora, 14 cm de margem
-    {
-      const bb = new THREE.Box3();
-      for (const ins of [modelo, frase, copia]) for (const p of ins.panels) bb.expandByObject(p.mesh);
-      bb.expandByPoint(V(G.copia.x + ((L.n - 1) / 2) * 0.42 + 0.15, G.frase.y + 0.15, wz));
-      const f0 = frase.panels[0].mesh;
-      bb.expandByPoint(V(f0.position.x - (f0.geometry as THREE.PlaneGeometry).parameters.width / 2 - 0.26 * 1.4, G.frase.y, wz)); // (o losango de abertura da frase, que não é painel)
-      const x0 = bb.min.x - 0.14;
-      const x1 = bb.max.x + 0.14;
-      const y0 = bb.min.y - 0.12;
-      const y1 = bb.max.y + 0.12;
-      const slate = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, SLATE), slateMat());
-      slate.position.set((x0 + x1) / 2, (y0 + y1) / 2, face + SLATE / 2);
-      B.add(slate);
-      boxes.push({ min: V(x0, y0, face - 0.01), max: V(x1, y1, face + SLATE) });
-      // as quatro cantoneiras (ferro escuro, dobradas na quina) e os chumbadores
-      for (const [cx, cy, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]] as const) {
-        B.add(placed(new THREE.BoxGeometry(0.16, 0.035, 0.014), M.ironDark, cx + sx * 0.07, cy + sy * 0.0125, face + SLATE + 0.007));
-        B.add(placed(new THREE.BoxGeometry(0.035, 0.16, 0.014), M.ironDark, cx + sx * 0.0125, cy + sy * 0.07, face + SLATE + 0.007));
-        B.add(placed(new THREE.BoxGeometry(0.035, 0.035, 0.03), M.iron, cx + sx * 0.05, cy + sy * 0.05, face + SLATE + 0.012));
-      }
-      // o chão gasto na frente do quadro (onde se para para ler) e embaixo do arco (onde se passa)
-      kit.wear([[(x0 + x1) / 2, face + 0.45], [(x0 + x1) / 2, face + 1.25]], 1.3);
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frame(0), fog: false, alphaTest: 0.5, depthWrite: false }));
+    flame.center.set(0.5, 0);
+    flame.scale.set(0.22, 0.34, 1);
+    flame.visible = false;
+    kit.group.add(flame);
+    const pc: Peca = { i, cells: it.c, alto, pai: paiDe[i], y0, lift, g, rope, ropeMat, flame, rx, rz, yTop, state: 'hang', t: 0, y: 0, vy: 0, boxes: [], off: [], rects: [] };
+    // as caixas e os retângulos de quando ela estiver no chão (pedras com a sela, barra e olhal; a barra em pedaços ao longo dela)
+    const top = G.pedra.h;
+    const hs = top + (it.c.length === 2 ? lift + G.barra : 0);
+    for (const k of it.c) {
+      const c = cell(k);
+      const h = G.pedra.w / 2;
+      pc.boxes.push({ min: V(c.x - h - 0.02, -50, c.z - h), max: V(c.x + h + 0.02, -50, c.z + h) }); // (+ o estribo, de leste e oeste)
+      pc.off.push([0, it.c.length === 2 ? hs : top]);
+      pc.rects.push([c.x - h, c.z - h, c.x + h, c.z + h]);
     }
-    walls.push({ modelo, frase, live, socks });
+    if (it.c.length === 2) {
+      const a = cell(it.c[0]);
+      const b = cell(it.c[1]);
+      const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.25);
+      for (let s = 1; s < n; s++) {
+        const x = a.x + ((b.x - a.x) * s) / n;
+        const z = a.z + ((b.z - a.z) * s) / n;
+        pc.boxes.push({ min: V(x - 0.09, -50, z - 0.09), max: V(x + 0.09, -50, z + 0.09) });
+        pc.off.push([top + lift, hs]);
+        pc.rects.push([x - 0.06, z - 0.06, x + 0.06, z + 0.06, hs]);
+      }
+    }
+    pc.boxes.push({ min: V(rx - 0.11, -50, rz - 0.11), max: V(rx + 0.11, -50, rz + 0.11) });
+    pc.off.push([hs, hs + EYE_H]);
+    pc.rects.push([rx - 0.06, rz - 0.06, rx + 0.06, rz + 0.06, hs + EYE_H]);
+    return pc;
   });
 
-  // ══ A LUZ (tochas nas paredes dos lados, longe das escritas; cada lousa com duas de cada lado) ══
-  const TL = 30;
-  G.secoes.forEach((s, i) => {
-    for (const sx of [-1, 1]) {
-      for (const z of [s.parede + 1.9, s.zc + 1.4]) {
-        if (sx > 0 && Math.abs(z - GRADE_Z) < 1.6) continue; // (a grade sul fica sem tocha do lado: emoldurada pelo fogo, ela lia como a saída; a luz dela é a fria do corredor)
-        kit.torch(sx * (RX - 0.05), 2.0, z, -sx, 0, i * 1.3 + z, 0xff9a3c, TL);
-        kit.soot(sx * RX, 2.5, z, -sx, 0, 0.6, Math.min(0.9, RH - 2.55));
+  // OS QUADROS DO DITADO: um em cada parede, a palavra com a moldura na ardósia (a laje escura com as cantoneiras de ferro). Quando a Casa aceita
+  // a palavra, ela acende (o fogo corre nos sulcos, como as frases do capítulo 1); no erro, apagam todos.
+  const quadros: Inscription[] = LOUSA.palavras.map((pw, k) => {
+    const [cx, cz] = G.paredes[pw.parede];
+    const nx = pw.parede === 'L' ? 1 : pw.parede === 'R' ? -1 : 0;
+    const nz = pw.parede === 'B' ? 1 : pw.parede === 'F' ? -1 : 0;
+    const ux = nz; // (a direita de quem olha a parede)
+    const uz = -nx;
+    const at = (u: number, y: number, d: number) => V(cx + ux * u + nx * d, y, cz + uz * u + nz * d);
+    const boxAt = (lu: number, ly: number, ln: number, u: number, y: number, d: number, mat: THREE.Material) => {
+      const p = at(u, y, d);
+      B.add(placed(new THREE.BoxGeometry(nx ? ln : lu, ly, nx ? lu : ln), mat, p.x, p.y, p.z));
+    };
+    const wp = at(0, G.quadro.y, SLATE + 0.005);
+    const ins = kit.inscribe({ words: [pw.w], x: wp.x, y: wp.y, z: wp.z, nx, nz, size: G.quadro.tam, age: 0.15, seed: 520 + k, frame: true });
+    const bb = new THREE.Box3();
+    for (const p of ins.panels) bb.expandByObject(p.mesh);
+    const wU = (nx ? bb.max.z - bb.min.z : bb.max.x - bb.min.x) + 0.28;
+    const hY = bb.max.y - bb.min.y + 0.24;
+    const yc = (bb.min.y + bb.max.y) / 2;
+    const sl = at(0, yc, SLATE / 2);
+    const slate = new THREE.Mesh(new THREE.BoxGeometry(nx ? SLATE : wU, hY, nx ? wU : SLATE), slateMat());
+    slate.position.copy(sl);
+    B.add(slate);
+    const s0 = at(-wU / 2, yc - hY / 2, -0.01);
+    const s1 = at(wU / 2, yc + hY / 2, SLATE);
+    boxes.push({ min: V(Math.min(s0.x, s1.x), s0.y, Math.min(s0.z, s1.z)), max: V(Math.max(s0.x, s1.x), s1.y, Math.max(s0.z, s1.z)) });
+    // as quatro cantoneiras (ferro escuro, dobradas na quina) e os chumbadores
+    for (const su of [-1, 1])
+      for (const sy of [-1, 1]) {
+        const u = su * (wU / 2);
+        const y = yc + sy * (hY / 2);
+        boxAt(0.16, 0.035, 0.014, u - su * 0.07, y - sy * 0.0125, SLATE + 0.007, M.ironDark);
+        boxAt(0.035, 0.16, 0.014, u - su * 0.0125, y - sy * 0.07, SLATE + 0.007, M.ironDark);
+        boxAt(0.035, 0.035, 0.03, u - su * 0.05, y - sy * 0.05, SLATE + 0.012, M.iron);
       }
+    // o chão gasto na frente do quadro (onde se para para ler)
+    const w0 = at(0, 0, 0.6);
+    const w1 = at(0, 0, 1.4);
+    kit.wear([[w0.x, w0.z], [w1.x, w1.z]], 1.2);
+    return ins;
+  });
+  // as palavras no chão: de cada parede, o glifo deitado na lousa como quem olha para ela o vê (o alto do glifo do lado da parede, a esquerda dele
+  // à esquerda de quem olha), em qualquer uma das quatro janelas 3×3 da lousa 4×4
+  const ORIENTA: Record<Parede, (r: number, c: number) => [number, number]> = {
+    B: (r, c) => [r, c],
+    L: (r, c) => [2 - c, r],
+    R: (r, c) => [c, 2 - r],
+    F: (r, c) => [2 - r, 2 - c],
+  };
+  const masks = LOUSA.palavras.map((pw) => {
+    const pts = glyphsOf(pw.w)[0]?.p ?? [];
+    const out: number[] = [];
+    for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
+      const m = pts.reduce((s, g) => {
+        const [r, c] = ORIENTA[pw.parede](Math.floor(g / 3), g % 3);
+        return s | (1 << ((a + r) * 4 + b + c));
+      }, 0);
+      if (!out.includes(m)) out.push(m);
     }
+    return out;
   });
-  // ══ A VERGA E O TETO ══
-  // Em cada parede de fundo, a VIGA de pedra lavrada que atravessa a sala nas duas mísulas (o teto pesa: o capítulo do Peso), rente à parede e
-  // acima de 4 m (as cordas mais perto dela estão a 2 m; o arremesso até elas vai para longe da viga). A do meio rachou e levou o estribo.
-  G.secoes.forEach((s, i) => {
-    const zb = s.parede + (s.parede === Z0 ? 0.3 : 0.2) + 0.25;
-    for (const sx of [-1, 1]) corbel(B, M, sx * RX, RH - 0.35, zb, -sx, 0, 0.6);
-    const by = RH - 0.35;
-    boxes.push(stoneBeam(kit, B, M, [-RX, zb], [RX, zb], by, { h: 0.35, w: 0.5, cracks: i === 1 ? [0.3] : [] }));
-  });
-  // O TETO EM GRADE: em cima de cada lousa, as nervuras de pedra lavrada desenham as nove casas do chão (a mesma grade, de cabeça para baixo):
-  // de baixo se vê em que casa cada pedra está. Rentes à laje (7 cm), longe de onde o dado chega (o teto dele é RH - o raio).
-  for (const s of G.secoes) {
-    for (const x of RIBS_X) B.stone(0.12, RIB_H, 3 * G.passo + 0.12, M.dressed, x, RH - RIB_H / 2, s.zc);
-    for (const dz of RIBS_Z) B.stone(3 * G.passo - 0.12, RIB_H, 0.12, M.dressed, 0, RH - RIB_H / 2, s.zc + dz);
+
+  // ══ A LUZ (tochas nas paredes dos lados, longe das escritas e dos quadros) ══
+  const TL = 30;
+  for (const sx of [-1, 1]) {
+    for (const z of [-0.6, -4.1, -8.2, -11.4, -16.6, -20.1]) {
+      if (sx > 0 && Math.abs(z - GRADE_Z) < 1.6) continue; // (a grade sul fica sem tocha do lado: emoldurada pelo fogo, ela lia como a saída)
+      kit.torch(sx * (RX - 0.05), 2.0, z, -sx, 0, z * 1.3, 0xff9a3c, TL);
+      kit.soot(sx * RX, 2.5, z, -sx, 0, 0.6, Math.min(0.9, RH - 2.55));
+    }
   }
+  // ══ AS VERGAS E O TETO ══
+  // A VIGA de pedra lavrada que atravessa a sala nas duas mísulas, rente ao muro da G1 (do lado da antessala) e à parede do fundo (o teto pesa:
+  // o capítulo do Peso), acima de 4 m
+  for (const zb of [G.G1 + 0.45, Z0 + 0.55]) {
+    for (const sx of [-1, 1]) corbel(B, M, sx * RX, RH - 0.35, zb, -sx, 0, 0.6);
+    boxes.push(stoneBeam(kit, B, M, [-RX, zb], [RX, zb], RH - 0.35, { h: 0.35, w: 0.5, cracks: [] }));
+  }
+  // O TETO EM GRADE: em cima da lousa, as nervuras de pedra lavrada desenham as dezesseis casas do chão (a mesma grade, de cabeça para baixo): de
+  // baixo se vê em que casa cada pedra está. Rentes à laje (7 cm), longe de onde o dado chega (o teto dele é RH - o raio).
+  for (const x of RIBS) B.stone(0.12, RIB_H, 4 * G.passo + 0.12, M.dressed, x, RH - RIB_H / 2, G.ZC);
+  for (const dz of RIBS) B.stone(4 * G.passo - 0.12, RIB_H, 0.12, M.dressed, 0, RH - RIB_H / 2, G.ZC + dz);
 
   // ══ O DESGASTE ══
-  // A ÁGUA: a linha da umidade no pé das paredes; a junta do teto que escorre só onde não há tocha perto (no canto da porta, na esquerda, e entre
-  // a grade sul e a parede da G1, onde o ar frio do corredor junta água), com o chão encharcado no pé de cada escorrido
+  // A ÁGUA: a linha da umidade no pé das paredes; a junta do teto que escorre só onde não há tocha perto, com o chão encharcado no pé
   tideLine(kit, -RX, Z1, -RX, Z0, 0, 1, 0, 0.6);
   tideLine(kit, RX, Z1, RX, GR1, 0, -1, 0, 0.5);
   tideLine(kit, RX, GR0, RX, Z0, 0, -1, 0, 0.45);
-  seep(kit, -RX, RH - 0.05, -14.7, 1, 0, 2.6, 0.5);
+  seep(kit, -RX, RH - 0.05, -18.6, 1, 0, 2.6, 0.5);
   seep(kit, RX, RH - 0.05, -7.4, -1, 0, 2.4, 0.5);
-  wetPatch(kit, -4.55, 0, -14.75, 0.7, 1.0, 5, 0);
+  wetPatch(kit, -4.55, 0, -18.6, 0.7, 1.0, 5, 0);
   wetPatch(kit, 4.55, 0, -7.4, 0.7, 1.1, 8, 0);
-  // O PASSO: o chão polido embaixo dos arcos (todo mundo passa ali) e na entrada
-  for (const s of G.secoes.slice(0, 2)) kit.wear([[0, s.parede + 0.9], [0, s.parede - 0.9]], 1.2);
+  // O PASSO: o chão polido embaixo do arco (todo mundo passa ali) e na entrada
+  kit.wear([[0, G.G1 + 0.9], [0, G.G1 - 0.9]], 1.2);
   kit.wear([[0, Z1 - 0.1], [0, Z1 - 1.1]], 1.3);
-  // QUEM PASSOU: no canto da entrada à direita, a vela de alguém e a contagem dele riscada na parede (longe das lousas e das escritas)
+  // QUEM PASSOU: no canto da entrada à direita, a vela de alguém e a contagem dele riscada na parede (longe da lousa e das escritas)
   traces(kit, 1, 4.4, 1.35, { x: RX, z: 0.95, nx: -1, nz: 0 }, 5);
 
   B.flush(kit);
@@ -495,7 +518,12 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
   kit.group.userData.ownShadows = false;
 
   // ══ O ESTADO ══
-  const st = LOUSAS.map(() => ({ used: 0, solved: false, readT: 0, failT: -1, glow: 0 }));
+  const lidas = LOUSA.palavras.map(() => false);
+  const glow = LOUSA.palavras.map(() => 0);
+  let aceitos: number[] = []; // (o chão de cada palavra aceita: pôr o dado de novo no mesmo lugar não pede outro julgamento)
+  let readT = 0;
+  let julgado = false; // (este pouso do dado já foi lido)
+  let falhou = false; // (a recusa pedida: espera a Casa repor)
   let doorK = 0;
   let solved = false;
   let releaseDie = false; // (depois do erro, o dado volta sozinho para a mão)
@@ -506,53 +534,88 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
   let prevState = ctx.die.state;
   let clock = 0;
   const gate = shotGate(ctx.die);
-  const lousaAt = (z: number) => (z > G.secoes[0].parede ? 0 : z > G.secoes[1].parede ? 1 : 2);
-  // a lousa em que se pode queimar agora: a da seção do jogador, não resolvida, não errando, com cordas
-  const armed = (li: number) => !st[li].solved && st[li].failT < 0 && st[li].used < LOUSAS[li].n && li === lousaAt(ctx.player.pos.z);
-  const ropeBottom = (gr: Grupo) => gr.yTop + gr.y;
-  const setRope = (gr: Grupo, len: number) => {
-    gr.rope.visible = len > 0.01;
-    gr.rope.scale.y = Math.max(0.01, len);
-    gr.rope.position.set(gr.rx, RH - len / 2, gr.rz);
+  const armed = () => !solved && !falhou;
+  // a corda de cada peça, pendurada: [de, até] (a de baixo de um elo: do alto dela ao pé da barra de cima)
+  const corda = (pc: Peca): [number, number] | null => {
+    if (pc.state !== 'hang') return null;
+    if (pc.pai >= 0) {
+      const p = pecas[pc.pai];
+      if (p.state !== 'hang') return null;
+      return [pc.yTop, p.y0 + G.pedra.h + p.lift];
+    }
+    return [pc.yTop, RH];
   };
-  const hang = (gr: Grupo) => {
-    gr.state = 'hang';
-    gr.y = 0;
-    gr.vy = 0;
-    gr.t = 0;
-    gr.g.position.y = 0;
-    gr.flame.visible = false;
-    gr.ropeMat.color.setHex(0x8a7550);
-    setRope(gr, RH - gr.yTop);
-    for (const b of gr.boxes) b.min.y = b.max.y = -50;
-    for (const i of gr.cells) stoneOn[gr.L][i] = false;
+  // onde o dado de Fogo queima a corda: o elo e a corda de cima ficam no mesmo prumo, separados pela barra de cima
+  const zona = (pc: Peca): [number, number] | null => {
+    const s = corda(pc);
+    if (!s) return null;
+    if (pc.pai >= 0) return [s[0] - 0.25, s[1] - 0.05];
+    if (pc.alto) return [s[0] - 0.12, s[1]];
+    return [s[0] - 0.3, s[1]];
   };
-  const land = (gr: Grupo) => {
-    gr.state = 'down';
-    for (const i of gr.cells) stoneOn[gr.L][i] = true;
+  const setRope = (pc: Peca) => {
+    const s = corda(pc);
+    if (s && pc.state === 'hang') {
+      pc.rope.visible = true;
+      pc.rope.scale.y = s[1] - s[0];
+      pc.rope.position.set(pc.rx, (s[0] + s[1]) / 2, pc.rz);
+    }
   };
-  for (const gr of grupos) hang(gr);
-  const burn = (gr: Grupo) => {
-    gr.state = 'burn';
-    gr.t = 0;
-    st[gr.L].used++;
-    ctx.sfx('ignite', `lpedra${gr.L}-${gr.k}`);
+  // o toco queimado que fica: da corda do teto, preso no furo; do elo, pendurado da barra de cima (some quando ela cai)
+  const stub = (pc: Peca) => {
+    if (pc.pai >= 0) {
+      const p = pecas[pc.pai];
+      const yb = p.y0 + G.pedra.h + p.lift;
+      const len = (yb - pc.yTop) * 0.45;
+      pc.rope.visible = p.state === 'hang';
+      pc.rope.scale.y = len;
+      pc.rope.position.set(pc.rx, yb - len / 2, pc.rz);
+    } else {
+      const len = (RH - pc.yTop) * 0.45;
+      pc.rope.visible = true;
+      pc.rope.scale.y = len;
+      pc.rope.position.set(pc.rx, RH - len / 2, pc.rz);
+    }
   };
-  const resetLousa = (li: number) => {
-    for (const gr of grupos) if (gr.L === li) hang(gr);
-    for (const p of plates[li]) p.reset();
-    st[li].used = 0;
-    st[li].readT = 0;
-    st[li].failT = -1;
+  const hang = (pc: Peca) => {
+    pc.state = 'hang';
+    pc.y = 0;
+    pc.vy = 0;
+    pc.t = 0;
+    pc.g.position.y = 0;
+    pc.flame.visible = false;
+    pc.ropeMat.color.setHex(0x8a7550);
+    for (const b of pc.boxes) b.min.y = b.max.y = -50;
+    for (const k of pc.cells) stoneOn[k] = false;
   };
-  // o desenho do chão agora (as placas afundadas)
-  const drawing = (li: number) => plates[li].map((p, i) => (p.down ? i : -1)).filter((i) => i >= 0);
-  const target = (li: number) => [...(glyphsOf(LOUSAS[li].alvo)[0]?.p ?? [])].sort((a, b) => a - b);
-  const settled = (li: number) => grupos.every((gr) => gr.L !== li || gr.state === 'hang' || gr.state === 'down');
-  // o dado de Peso parado numa placa LIVRE desta lousa (não em cima de pedra)
-  const dieOnFree = (li: number) => ctx.die.face === 2 && ctx.die.state === 'rest' && plates[li].some((p, i) => !stoneOn[li][i] && p.holds() && p.down);
-
-  const ropeHit = (gr: Grupo, p: THREE.Vector3) => gr.state === 'hang' && Math.hypot(p.x - gr.rx, p.z - gr.rz) < HIT && p.y > ropeBottom(gr) - 0.3 && p.y < RH;
+  const floorY = (pc: Peca) => -pc.y0 + 0.07;
+  const land = (pc: Peca) => {
+    pc.state = 'down';
+    for (const k of pc.cells) stoneOn[k] = true;
+  };
+  const cai = (pc: Peca) => {
+    pc.state = 'fall';
+    pc.vy = 0;
+    pc.flame.visible = false;
+  };
+  const burn = (pc: Peca) => {
+    pc.state = 'burn';
+    pc.t = 0;
+    ctx.sfx('ignite', `lpedra-${pc.i}`);
+  };
+  const penduraTudo = () => {
+    for (const pc of pecas) hang(pc);
+    for (const pc of pecas) setRope(pc);
+  };
+  penduraTudo();
+  const settled = () => pecas.every((pc) => pc.state === 'hang' || pc.state === 'down');
+  // o chão agora (as placas afundadas) e a placa livre em que o dado de Peso descansa
+  const chao = () => plates.reduce((s, p, i) => (p.down ? s | (1 << i) : s), 0);
+  const dieOnFree = () => ctx.die.face === 2 && ctx.die.state === 'rest' && plates.some((p, i) => !stoneOn[i] && p.holds() && p.down);
+  const ropeHit = (pc: Peca, p: THREE.Vector3) => {
+    const z = zona(pc);
+    return !!z && Math.hypot(p.x - pc.rx, p.z - pc.rz) < HIT && p.y > z[0] && p.y < z[1];
+  };
 
   const update = (dt: number, t: number) => {
     clock += dt;
@@ -567,113 +630,109 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     prevState = d.state;
     // ── o dado de Fogo nas cordas ──
     if (d.face === 3 && (d.state === 'flying' || d.state === 'rest') && gate.ready()) {
-      for (const gr of grupos) {
-        if (!ropeHit(gr, d.pos)) continue;
-        if (lock >= 0 && grupos[lock] !== gr) continue;
-        const li = gr.L;
+      for (const pc of pecas) {
+        if (!ropeHit(pc, d.pos)) continue;
+        if (lock >= 0 && lock !== pc.i) continue;
         if (!gate.take()) break;
-        if (armed(li)) burn(gr);
-        else ctx.sfx('error'); // (a corda está fria: as cordas desta lousa acabaram, ou ela já foi lida)
+        if (armed()) burn(pc);
+        else ctx.sfx('error'); // (a corda está fria: a lousa já foi lida inteira, ou a Casa está repondo)
         break;
       }
     }
     // ── as cordas queimando e as pedras caindo ──
-    for (const gr of grupos) {
-      if (gr.state === 'burn') {
-        if (!ctx.paused()) gr.t += dt; // (a corda só solta depois da cena do dado queimando)
-        const k = Math.min(1, gr.t / BURN);
-        gr.flame.visible = true;
-        gr.flame.material.map = kit.frame(t * 9 + gr.k * 2 + gr.L);
-        gr.flame.position.set(gr.rx, gr.yTop + 0.02, gr.rz + 0.03);
-        gr.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : 0x5a4630);
+    for (const pc of pecas) {
+      if (pc.state === 'burn') {
+        if (!ctx.paused()) pc.t += dt; // (a corda só solta depois da cena do dado queimando)
+        const k = Math.min(1, pc.t / BURN);
+        const s = corda(pc);
+        pc.flame.visible = true;
+        pc.flame.material.map = kit.frame(t * 9 + pc.i * 2);
+        pc.flame.position.set(pc.rx, (s ? s[0] : pc.yTop) + 0.02, pc.rz + 0.03);
+        pc.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : 0x5a4630);
         if (k >= 1) {
-          gr.state = 'fall';
-          gr.vy = 0;
-          gr.flame.visible = false;
-          setRope(gr, (RH - gr.yTop) * 0.45); // (o pedaço de cima fica preso no argolão, queimado)
+          cai(pc);
+          stub(pc);
+          // a corda de cima leva a peça de baixo junto (o elo segura)
+          for (const o of pecas) if (o.pai === pc.i && (o.state === 'hang' || o.state === 'burn')) cai(o);
         }
-      } else if (gr.state === 'fall') {
-        gr.vy -= 14 * dt;
-        gr.y += gr.vy * dt;
-        const floor = -G.pendura + 0.07;
-        if (gr.y <= floor) {
-          gr.y = floor;
-          land(gr);
+      } else if (pc.state === 'fall') {
+        pc.vy -= 14 * dt;
+        pc.y += pc.vy * dt;
+        if (pc.y <= floorY(pc)) {
+          pc.y = floorY(pc);
+          land(pc);
           ctx.sfx('plate');
         }
       }
-      if (gr.state === 'down') {
+      if (pc.state === 'down') {
         // a pedra acompanha a placa que ela afundou
-        const p = plates[gr.L][gr.cells[0]];
-        gr.y = -G.pendura + 0.07 - 0.07 * p.k;
+        const p = plates[pc.cells[0]];
+        pc.y = floorY(pc) - 0.07 * p.k;
       }
-      gr.g.position.y = gr.y;
-      const on = gr.state === 'down' || (gr.state === 'fall' && gr.y < -G.pendura + 0.5);
-      for (let j = 0; j < gr.boxes.length; j++) {
-        const b = gr.boxes[j];
-        const y0 = G.pendura + gr.y;
-        b.min.y = on ? y0 + gr.off[j][0] : -50;
-        b.max.y = on ? y0 + gr.off[j][1] : -50;
+      if (pc.state === 'fall' || pc.state === 'down') {
+        // (o elo que ia da de baixo até esta: some quando ela cai; o toco da corda de cima continua preso no furo)
+        for (const o of pecas) if (o.pai === pc.i && o.state !== 'hang' && o.state !== 'burn') o.rope.visible = false;
+        if (pc.pai >= 0 && pecas[pc.pai].state === 'hang') stub(pc);
+        else if (pc.pai >= 0) pc.rope.visible = false;
+      }
+      pc.g.position.y = pc.y;
+      const on = pc.state === 'down' || (pc.state === 'fall' && pc.y < floorY(pc) + 0.45);
+      for (let j = 0; j < pc.boxes.length; j++) {
+        const b = pc.boxes[j];
+        const y0 = pc.y0 + pc.y;
+        b.min.y = on ? y0 + pc.off[j][0] : -50;
+        b.max.y = on ? y0 + pc.off[j][1] : -50;
       }
     }
     // a corda sob a mira clareia
     const aimed = aimIdx;
     aimIdx = -1;
-    for (const [i, gr] of grupos.entries()) if (gr.state === 'hang') gr.ropeMat.color.setHex(aimed === i ? 0xe0b878 : 0x8a7550);
+    for (const pc of pecas) if (pc.state === 'hang') pc.ropeMat.color.setHex(aimed === pc.i && armed() ? 0xe0b878 : 0x8a7550);
     // ── as placas ──
-    for (const row of plates) for (const p of row) p.update(dt);
-    // ── cada lousa: a cópia ao vivo, os soquetes, a leitura ──
-    LOUSAS.forEach((L, li) => {
-      const s = st[li];
-      const w = walls[li];
-      for (let j = 0; j < w.socks.length; j++) w.socks[j].color.setHex(s.solved ? 0xffd36b : j < s.used ? 0xff7a2e : 0x2a1a14);
-      if (s.solved) {
-        w.live.draw(target(li), [], '#ffd36b', 1.2);
-      } else if (s.failT >= 0) {
-        // (L2/L3, DESIGN.md §159) a cópia não pisca o que ele escreveu: a Casa recusa e, no escuro, a sala inteira volta ao começo
-        w.live.draw([], [], '#ffb048', COPY_GLOW);
-        if (s.failT < 90) {
-          s.failT = 99; // (o escuro: espera a Casa repor)
-          ctx.recusa({ entrada: true });
-        }
-      } else {
-        // (L2) a casa lisa da cópia fica VAZIA até a Casa aceitar (sem a cópia ao vivo do chão: o que está escrito se lê nas placas)
-        w.live.draw([], [], '#ffb048', COPY_GLOW); // (cenógrafo: com 0,3, a casa lisa vazia sumia na parede no celular)
-        // a leitura: as N cordas caíram e o dado de Peso descansa numa placa livre
-        if (s.used === L.n && settled(li) && dieOnFree(li)) {
-          if (!ctx.paused()) s.readT += dt;
-          if (s.readT > 0.6) {
-            s.readT = 0;
-            const ok = drawing(li).join() === target(li).join();
-            if (ok) {
-              s.solved = true;
+    for (const p of plates) p.update(dt);
+    // ── a leitura: tudo parado e o dado de Peso descansando numa placa livre ──
+    if (!solved && !falhou && settled() && dieOnFree()) {
+      if (!julgado) {
+        if (!ctx.paused()) readT += dt;
+        if (readT > READ) {
+          readT = 0;
+          julgado = true;
+          const m = chao();
+          if (!aceitos.includes(m)) {
+            const k = LOUSA.palavras.findIndex((_, j) => !lidas[j] && masks[j].includes(m));
+            if (k >= 0) {
+              lidas[k] = true;
+              aceitos.push(m);
               ctx.sfx('piece');
-              if (li < 2) ctx.sfx('door');
+              if (lidas.every(Boolean)) {
+                solved = true;
+                ctx.sfx('door');
+                door.lampMats.forEach((mm) => mm.color.setHex(0xff7a2e));
+              }
             } else {
-              s.failT = 1; // (L3: a recusa, no próximo quadro)
+              // (L2/L3, DESIGN.md §159) a Casa recusa: nada diz por quê; no escuro a sala inteira volta ao começo
+              falhou = true;
+              ctx.recusa({ entrada: true });
             }
           }
-        } else s.readT = 0;
+        }
       }
-      // o modelo e a frase acendem quando a lousa foi lida certa
-      s.glow += ((s.solved ? 1 : 0) - s.glow) * Math.min(1, dt * 4);
-      // (cenógrafo) apagadas, as escritas do quadro refletem só parte da luz, como as da balança (§127.1): a cal, a 2 m das tochas, pegava o
-      // laranja e lia como acesa; acesas, voltam à cor cheia e a luz dourada corre por cima
-      for (const p of [...w.modelo.panels, ...w.frase.panels]) {
-        p.fire = s.glow;
-        p.mat.color.setScalar(0.62 + 0.38 * s.glow);
+    } else {
+      readT = 0;
+      if (!dieOnFree()) julgado = false;
+    }
+    // ── os quadros: a palavra aceita acende ──
+    LOUSA.palavras.forEach((_, k) => {
+      glow[k] += ((lidas[k] ? 1 : 0) - glow[k]) * Math.min(1, dt * 4);
+      // (cenógrafo) apagadas, as escritas do quadro refletem só parte da luz, como as da balança (§127.1); acesas, voltam à cor cheia
+      for (const p of quadros[k].panels) {
+        p.fire = glow[k];
+        p.mat.color.setScalar(0.62 + 0.38 * glow[k]);
       }
     });
-    // ── as grades e a porta ──
-    gates[0].open = st[0].solved ? 1 : 0;
-    gates[1].open = st[1].solved ? 1 : 0;
+    // ── a grade (erguida) e a porta ──
     for (const g of gates) g.update(dt);
     syncChains();
-    if (st[2].solved && !solved) {
-      solved = true;
-      ctx.sfx('door');
-      door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
-    }
     doorK += ((solved ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
     door.setOpen(doorK);
   };
@@ -681,49 +740,53 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__lousaPedra = {
       state: () => ({
-        lousas: st.map((s, li) => ({ ...s, drawing: drawing(li), target: target(li), stones: stoneOn[li].map((v, i) => (v ? i : -1)).filter((i) => i >= 0) })),
-        grupos: grupos.map((g) => `${g.L}:${g.cells.join('-')}:${g.state}`),
+        lidas: [...lidas],
+        chao: plates.map((p, i) => (p.down ? i : -1)).filter((i) => i >= 0),
+        pedras: stoneOn.map((v, i) => (v ? i : -1)).filter((i) => i >= 0),
+        pecas: pecas.map((p) => `${p.cells.join('-')}:${p.state}`),
         solved,
+        falhou,
         door: +doorK.toFixed(2),
-        gates: gates.map((g) => +g.k.toFixed(2)),
         lock,
       }),
-      // onde ficam as coisas (para os testes mirarem de verdade): a corda de cada grupo, a placa de cada casa
-      rope: (li: number, k: number) => {
-        const gr = grupos.find((g) => g.L === li && g.k === k)!;
-        return [gr.rx, gr.yTop + 0.25, gr.rz];
+      // onde ficam as coisas (para os testes mirarem de verdade): o meio da corda (ou do elo) de cada peça, a placa de cada casa
+      rope: (i: number) => {
+        const pc = pecas[i];
+        const z = zona(pc) ?? [pc.yTop, RH];
+        return [pc.rx, Math.min((z[0] + z[1]) / 2, z[0] + 0.35), pc.rz];
       },
-      cell: (li: number, i: number) => {
-        const c = cell(li, i);
+      cell: (i: number) => {
+        const c = cell(i);
         return [c.x, c.z];
       },
-      burn: (li: number, k: number) => {
-        const gr = grupos.find((g) => g.L === li && g.k === k)!;
-        if (gr.state === 'hang' && armed(li)) burn(gr);
+      burn: (i: number) => {
+        const pc = pecas[i];
+        if (corda(pc) && armed()) burn(pc);
       },
+      masks,
       G,
-      LOUSAS,
+      LOUSA,
     };
 
-  // (L3, DESIGN.md §159) a recusa: as três lousas voltam ao começo (as pedras penduradas, as placas em cima, as cordas frias), as grades descem
-  // (por isso o jogador volta à entrada)
+  // (L3, DESIGN.md §159) a recusa: tudo pendurado de novo (as cordas refeitas, os elos também), as placas em cima, os quadros apagados; o jogador
+  // volta à entrada da sala
   const recomecar = () => {
-    LOUSAS.forEach((_, li) => {
-      resetLousa(li);
-      st[li].solved = false;
-    });
-    for (const g of gates) {
-      g.open = 0;
-      g.set(0);
-    }
-    releaseDie = true; // (o dado que ficou na peça não pede outro julgamento: volta para a mão)
+    penduraTudo();
+    for (const p of plates) p.reset();
+    lidas.fill(false);
+    aceitos = [];
+    readT = 0;
+    julgado = false;
+    falhou = false;
+    releaseDie = true; // (o dado que ficou na placa não pede outro julgamento: volta para a mão)
+    ergueG1();
   };
 
   return {
     chapter: 2,
     name: 'A Lousa de Pedra',
     recomecar,
-    estado: () => ({ lousas: st.map((q) => [q.used, q.solved, q.failT >= 0]), grupos: grupos.map((g) => g.state) }),
+    estado: () => ({ lidas: [...lidas], pecas: pecas.map((p) => p.state), chao: chao() }),
     subtitle: T('Cheira a ferrugem.', 'It smells of rust.', 'Huele a óxido.'), // (§164: «por um fio» dizia que as pedras vão cair)
     theme: 'umida',
     group: kit.group,
@@ -738,50 +801,54 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#080b0b', near: 7, far: 28 },
     ambient: { color: 0x5c7c76, intensity: 0.95 },
-    boxes: [...boxes, ...kit.boxes, ...gates.flatMap((g) => g.boxes), ...grupos.flatMap((g) => g.boxes)],
-    ambience: { size: 0.75, drips: [{ x: -4.55, y: 0, z: -14.75 }, { x: 4.55, y: 0, z: -7.4 }] }, // (as gotas onde a água escorre: §130.1)
-    // a mira de Fogo: sobre uma corda ainda presa, da lousa onde o jogador está, se ainda há cordas
+    boxes: [...boxes, ...kit.boxes, ...gates.flatMap((g) => g.boxes), ...pecas.flatMap((p) => p.boxes)],
+    ambience: { size: 0.75, drips: [{ x: -4.55, y: 0, z: -18.6 }, { x: 4.55, y: 0, z: -7.4 }] }, // (as gotas onde a água escorre: §130.1)
+    // a mira de Fogo: sobre uma corda (ou um elo) ainda presa, se a lousa ainda não foi lida inteira
     fireAim(o, d) {
       let best: THREE.Vector3 | null = null;
       let bt = Infinity;
       let bi = -1;
       const hh = d.x * d.x + d.z * d.z;
-      if (hh > 1e-6)
-        grupos.forEach((gr, i) => {
-          if (gr.state !== 'hang' || !armed(gr.L)) return;
-          const tt = ((gr.rx - o.x) * d.x + (gr.rz - o.z) * d.z) / hh;
-          if (!(tt > 0.3 && tt < 12)) return;
-          const lat = Math.hypot(o.x + d.x * tt - gr.rx, o.z + d.z * tt - gr.rz);
+      if (hh > 1e-6 && armed())
+        for (const pc of pecas) {
+          const z = zona(pc);
+          if (!z) continue;
+          const tt = ((pc.rx - o.x) * d.x + (pc.rz - o.z) * d.z) / hh;
+          if (!(tt > 0.3 && tt < 12)) continue;
+          const lat = Math.hypot(o.x + d.x * tt - pc.rx, o.z + d.z * tt - pc.rz);
           const py = o.y + d.y * tt;
-          if (lat > 0.2 || py < ropeBottom(gr) - 0.25 || py > RH) return;
+          const lo = Math.max(z[0] + 0.05, pc.yTop + 0.06);
+          if (lat > 0.2 || py < lo - 0.05 || py > z[1]) continue;
           if (tt < bt) {
             bt = tt;
-            bi = i;
-            best = V(gr.rx, Math.max(ropeBottom(gr) + 0.06, Math.min(RH - 0.1, py)), gr.rz);
+            bi = pc.i;
+            best = V(pc.rx, Math.max(lo, Math.min(z[1] - 0.1, py)), pc.rz);
           }
-        });
+        }
       aimIdx = bi;
       lastAim = bi;
       lastAimT = clock;
       return best;
     },
     fireNear(p, r) {
-      if (!gate.ready()) return null;
+      if (!gate.ready() || !armed()) return null;
       let best: THREE.Vector3 | null = null;
       let bd = r;
-      grupos.forEach((gr, i) => {
-        if (gr.state !== 'hang' || !armed(gr.L)) return;
-        if (lock >= 0 && lock !== i) return;
-        const q = V(gr.rx, Math.max(ropeBottom(gr) + 0.06, Math.min(RH - 0.1, p.y)), gr.rz);
+      for (const pc of pecas) {
+        const z = zona(pc);
+        if (!z) continue;
+        if (lock >= 0 && lock !== pc.i) continue;
+        const lo = Math.max(z[0] + 0.05, pc.yTop + 0.06);
+        const q = V(pc.rx, Math.max(lo, Math.min(z[1] - 0.1, p.y)), pc.rz);
         const dd = q.distanceTo(p);
         if (dd < bd) {
           bd = dd;
           best = q;
         }
-      });
+      }
       return best;
     },
-    rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.9), ...(gates.map((g) => g.rect()).filter(Boolean) as Rect[]), ...grupos.filter((g) => g.state === 'down').flatMap((g) => g.rects)],
+    rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.9), ...(gates.map((g) => g.rect()).filter(Boolean) as Rect[]), ...pecas.filter((p) => p.state === 'down').flatMap((p) => p.rects)],
     clampDie(p, vel, e, R) {
       if (p.y > RH - R) {
         p.y = RH - R;
@@ -806,52 +873,43 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
     dieFloor: () => 0,
     // o dado de Peso numa placa fica (é ele que faz a Casa ler); o de Fogo volta sozinho; depois do erro, o de Peso também volta
-    holdsDie: () => !releaseDie && ctx.die.face === 2 && plates.some((row) => row.some((p) => p.holds())),
+    holdsDie: () => !releaseDie && ctx.die.face === 2 && plates.some((p) => p.holds()),
     exitReached: () => ctx.player.pos.z < Z0 - 1.2,
     update(dt, t) {
       kit.tick(dt, t);
       update(dt, t);
     },
     reset() {
-      LOUSAS.forEach((_, li) => {
-        resetLousa(li);
-        st[li].solved = false;
-        st[li].glow = 0;
-      });
-      for (const g of gates) {
-        g.open = 0;
-        g.set(0);
-      }
+      recomecar();
+      glow.fill(0);
       solved = false;
       doorK = 0;
       door.setOpen(0);
       releaseDie = false;
     },
     skip() {
-      // resolvida: as três lousas escritas (as pedras da resposta no chão), as grades em cima e a porta aberta, sem som
-      LOUSAS.forEach((_, li) => {
-        for (const k of SOLUCAO[li].queima) {
-          const gr = grupos.find((g) => g.L === li && g.k === k)!;
-          gr.state = 'down';
-          gr.y = -G.pendura;
-          setRope(gr, (RH - gr.yTop) * 0.45);
-          gr.ropeMat.color.setHex(0x2a2018);
-          land(gr);
-        }
-        st[li].solved = true;
-        st[li].used = LOUSAS[li].n;
-        st[li].glow = 1;
-        for (const p of plates[li]) p.force(false);
-        for (const k of SOLUCAO[li].queima) for (const i of LOUSAS[li].grupos[k]) plates[li][i].force(true);
-      });
-      for (const g of gates) {
-        g.open = 1;
-        g.set(1);
+      // resolvida: o que a solução derruba no chão, as palavras acesas e a porta aberta, sem som
+      const fim = LOUSA.solucao[LOUSA.solucao.length - 1];
+      for (const i of fim.cai) {
+        const pc = pecas[i];
+        pc.state = 'down';
+        pc.y = floorY(pc);
+        pc.g.position.y = pc.y;
+        pc.ropeMat.color.setHex(0x2a2018);
+        stub(pc);
+        land(pc);
       }
+      for (const pc of pecas) if (pc.pai >= 0 && pc.state === 'down' && pecas[pc.pai].state !== 'hang') pc.rope.visible = false;
+      for (const p of plates) p.force(false);
+      for (const i of fim.cai) for (const k of LOUSA.itens[i].c) plates[k].force(true);
+      lidas.fill(true);
+      glow.fill(1);
+      aceitos = [];
       solved = true;
       doorK = 1;
       door.setOpen(1);
       door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
+      ergueG1();
     },
     isSolved: () => solved,
     dispose() {},

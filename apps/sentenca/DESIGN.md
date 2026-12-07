@@ -8001,3 +8001,29 @@ entre barras abaixo do dado, 0,44 m, e mais leves de cor), o mecanismo de Roberv
 as pedras presas legíveis de longe (o fosso está escuro: luz nos pratos), o muro norte, o G e a escada. Nada do alcance pode mudar (o verificador
 mede: ilhas, pilares, pratos, curso e grades). **[narrador]** nenhum texto novo. **[sonoplasta]** o ferro do prato grande subindo e descendo (hoje o
 `scaleSettle` das balancinhas).
+
+## 173. A sala 5 do capítulo 2 refeita: o ditado (`?cap2=1`; enigmista, 07/12)
+
+**O pedido.** O item 8 da lista da régua (`docs/DIFICULDADE.md` §11.2): três lousas viram uma, maior (4 × 4), sem «ACENDER N», sem cópia; as barras
+encadeadas. Sem repetir as cordas e os braseiros pendurados da s7 nem o estado guardado no par de grades da s1.
+**A medida que decidiu.** Sem «ACENDER N», uma palavra só numa lousa 4×4 vira «qual combinação?» à vista (quem copia acha na hora). Escrever
+VÁRIAS palavras na mesma lousa dá o estado de graça (as pedras caídas ficam), mas as buscas (scripts do enigmista, fora do repositório; centenas de
+milhares de lousas) mostraram um teto: num ditado de números, quem já entendeu as regras e só copia palavra por palavra acha em 2 a 10 montagens.
+A dificuldade tinha de estar nas ideias, e a que faltava nasceu da regra que a sala já tinha («a linha do fundo é a de cima do glifo, a coluna da
+esquerda é a de quem olha para lá»): com um quadro em cada parede, **cada palavra se lê de frente para a parede dela**.
+**A sala.** O muro da G2 saiu; a G1 fica erguida (a antessala com a pedra de amostra e o 2º relevo do E, que ficam onde estavam); no salão, a lousa
+4×4 (centro em z −14, passo 1,8 m) e três quadros de ardósia: TRÊS na parede da esquerda, CINCO no fundo (à esquerda da porta), TODOS na direita.
+No teto, sete pedras sozinhas, a barra 5-10 e o X: a barra de baixo (9-12, a 2,1 m) pende da de cima (8-13, a 2,65 m, com a sela alta: caída, passa
+por cima da outra) pelo elo, no cruzamento. A Casa lê a cada pouso do dado de Peso numa placa livre: a palavra ainda não lida que o chão for (em
+qualquer janela 3×3, vista da parede dela) acende; senão, a recusa e o escuro, e tudo volta a pender. A ordem é livre (a do tamanho é a única que
+fecha). A solução e o porquê: `PUZZLES.md`, sala 30.
+**Os números** (`tools/verify_c2_lousa_pedra.mjs`): uma resposta só; lido como se vê da entrada, sem o elo, ou sem o dado embaixo da pedra
+pendurada: nenhuma resposta; o TRÊS copiado como se vê se escreve de 5 jeitos, todos recusados; a isca (o TRÊS noutra janela) passa no TRÊS e no
+CINCO e só morre no TODOS; p1 1 em ~3 × 10¹⁰; quem não lê os quadros ~7,6 h só na 1ª palavra; quem entendeu tudo e não planeja ~1,6 min (o elo mais
+fraco, como o «quem mapeia» da s1). I 3 · O 2 · M 2 · Inf 1 · F 3 = 11, faixa 3. Testada no navegador, PC e celular (o erro com a recusa e a volta à
+entrada; a solução até a porta); colisão sem buracos, resolvida e não.
+**Para os outros.** **[cenógrafo]** o salão único é o funcional: as tochas e a umidade foram redistribuídas sem cuidado de arte; a antessala ficou
+vazia (era a lousa 1); os quadros das paredes do lado; o X (a sela alta da barra de cima, que caída deve ler «por cima»; o elo curto no cruzamento,
+que tem de se distinguir da corda de cima, separados pela barra); a grade G1 erguida para sempre (o contrapeso e a corrente continuam). Nada do que
+pende pode mudar de casa nem de altura (o verificador mede o alcance do Fogo: o elo de 29,5 m² do salão, a corda de cima do X de 8 m²). **[narrador]**
+nenhum texto novo (a legenda «Cheira a ferrugem.» fica). **[sonoplasta]** opcional: o X caindo inteiro (duas barras, um baque duplo).
