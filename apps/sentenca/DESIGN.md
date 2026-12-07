@@ -7605,7 +7605,7 @@ Sem mexer no puzzle nem pôr texto novo na sala (nenhum pensamento, nenhuma fala
 
 ## 169. A sala 7 do capítulo 2 refeita: a queda acesa e a queda apagada (`?cap2=1`; enigmista, 06/12)
 
-**O pedido.** Continuar a fila da régua (`docs/DIFICULDADE.md` §11.2, item 5): refazer a s7, «A Balança Acesa» (na tela, a mesma), a 1ª sala de Fogo +
+**O pedido.** Continuar a fila da régua (`docs/DIFICULDADE.md` §11.2, item 5): refazer a s7, «A Balança Acesa» (na tela, «A Balança de Areia», §164), a 1ª sala de Fogo +
 Peso depois das de ensino do Peso, ainda antes do giz. Ponto de partida: «a regra dos braseiros pendurados, sem contagem e com dois pratos por lado»,
 mas sem a 2ª viga que assenta junto (é a ideia central da s18, §160), sem repetir a s10 (§167: as tábuas de boato que pesam e queimam), a s15 (§166: a
 altura pela roda) nem a s17 (§165: duas pesagens, o V, o braço, o fundo do cesto). Justo e muito difícil (1 em 1000 no máximo, testar à força ≥ 5 vezes
@@ -7825,4 +7825,67 @@ que agora cobre a s8).
 - **[narrador]** a lei nova em glifos, «IGUAL TODOS CONFIRMADO» (só palavras ensinadas; força 0, nada do Escrivão nem dela); a legenda «A porta, lá no
   alto.» continua abstrata; o título dos autos `voltar` continua cabendo (a volta à entrada é pedida pela Z). Nenhum texto novo nos três idiomas.
 - **[sonoplasta]** a cadeia que cai inteira toca um `weightDown` só (um som de pedras caindo juntas seria mais claro).
+
+### 170.1. A s8 nova: a arte das caixas, do mastro e das pedras caídas (cenógrafo, 06/12)
+
+Só aparência. **Não mudaram:** o bloco `SALA` (pesos, cordas, cadeias, alturas, as caixas do contrapeso, o mastro, as rodas), a mira, a zona de
+queima, o que o dado alcança, as caixas do dado das peças e das caixas do contrapeso, os tempos, o julgamento, as linhas de texto e a lei.
+`verify_c2_levadicas` igual (ele não vê a arte: as caixas do dado são as mesmas; o que entrou é malha, e o dado só bate em `boxes`).
+- **As caixas do contrapeso** liam como um pilar de alvenaria parado no ar (as fiadas da parede da sala, sem nada que segurasse). Viraram uma peça
+  feita e pendurada: as quatro paredes em **lajes inteiras** (a pedra do contrapeso, `M.mono`, no claro da cantaria, sem fiadas), um **esqueleto de
+  ferro escuro** (cantoneiras em L nas quatro quinas, da boca à tampa; a cinta da boca, que já havia, e mais a do meio e a de cima, estas duas com
+  rebites claros) e a **suspensão**: em dois pontos de cada lado, uma orelha de ferro na borda de cima e um tirante chato (ferro claro, para ler
+  contra o teto escuro) que sobe fechando em V até uma **sela** de ferro que abraça a viga do poço (a chapa de baixo, as dos lados, os parafusos).
+  De frente, dois ferros da caixa até a viga; de lado, o V. Um escorrido de ferrugem desce das cintas nas faces que se veem de quem chega. A X e a Y
+  são **iguais em tudo** (nada diz qual é qual, nada aponta, nenhuma luz nelas). Tudo fica da boca para cima: a linha de vista até o cesto quando
+  a ponte sobe não muda (só tapa mais, e só com a ponte no fundo, quando já não se vê nada). As cantoneiras saem 2,5 cm da pedra (dentro da folga
+  da caixa do dado); os rebites só nas cintas de cima, acima de onde o dado chega (X a 3,1 m; Y a 4,8 m); os tirantes, a 35 cm ou mais da roda em z.
+- **As rodas, que subiram:** conferidas da entrada, de baixo da ilha 1 e do alto da ilha 2: a roda assenta logo acima da tampa da caixa, e a caixa
+  lê como pendurada embaixo da máquina do poço (o conjunto roda, caixa e viga se lê como uma coisa só). Não mexi.
+- **O mastro:** já lia como forca de ferro (o braço e a mão-francesa). Ganhou o acabamento: o chapéu no alto (o mastro termina, não é cortado), a
+  sapata onde ele encontra a cinta da laje e dois rebites na cinta. Tudo dentro das caixas do mastro e do braço. Não pus braçadeiras ao longo
+  dele: anéis em alturas fixas leriam como marcas de nível (uma régua de quanto subir). **A colisão do mastro** (achada com
+  `verify_colisao --sala 33 --resolvidas`, já vinha da refeita): com a ponte em cima, quem atravessava rente à beira da laje entrava 12 cm no
+  mastro (ele não tinha retângulo do jogador). Ganhou um, que anda com a laje e só barra quem está nela; a ponte continua com 2,2 m livres entre
+  os dois mastros da Z (andado com W no navegador, rente aos dois lados da X: o corpo desvia do mastro e segue até a ilha 1). O verificador da sala
+  não anda nas lajes (queima e posiciona das ilhas): nada muda nele.
+- **As pedras em cadeia:** sem mudança (PEQUENO e GRANDE pelo tamanho, todas da mesma pedra aferida, a mesma corda, o mesmo olhal): nenhuma corda da
+  solução se destaca.
+- **As pedras caídas:** a pilha de uma cadeia caía como um pilar perfeito (as pedras no prumo da corda). Agora cada pedra **assenta um pouco fora do
+  prumo** (até 4,5 cm) **e girada** (até ±0,4 rad), fixo por pedra (o mesmo a cada queda; pendurada e caindo, no prumo). A caixa do dado e o
+  retângulo da pedra caída acompanham (o quadrado que cobre a pedra girada); pendurada, os de sempre.
+
+**Testado:** `npx tsc`, `verify_c2_levadicas` (OK), `verify_colisao --sala 33` e `--resolvidas` (zero buracos), `npm run verificar -- --tudo`.
+No navegador (`?cap2=1`), PC 1280 × 720 e celular emulado 844 × 390 (com toque), sem erro de página: a solução inteira com ações do jogo (seis
+arremessos de Fogo com a mira, das ilhas e da entrada; o dado de Peso posicionado no cesto Z, que sobe a Z; recolher, ela fica; o dado na placa):
+aceita, a porta abre. Pelo arremesso, cada corda da solução se queima de onde se queimava (xa2 e xc3 da entrada, de um passo atrás da beira; ya2 e
+yc1 do alto da ilha 1; ze1 e zd2 do alto da ilha 2). A recusa não foi refeita (nada do julgamento mudou).
+
+**Para depois:** um sopro de pó no fundo quando a cadeia bate (o motor tem `puffs`, mas a sala não tem acesso a ele pelo `ctx`); a face da caixa
+virada para o meio da sala fica na sombra (é o lado sem tocha, e assim deve ficar: ela é estrutura, o foco são as pontes e as pedras).
+
+### 170.2. A s8 nova conferida pelo narrador (narrador, 06/12)
+
+**A lei «IGUAL TODOS CONFIRMADO»** (`igual todos conf`, na parede do fundo): **fica como está.** Três símbolos, o verbo primeiro (IGUAL = pesar),
+a marca no fim, nenhuma palavra desconhecida: TODOS e CONFIRMADO vêm do cap. 1, IGUAL da s2 (`verify_c2_vocabulario`: a s8 exige `igual, todos,
+conf`, todas ensinadas antes). Não é frase nova: é a da porta do Móbile (s14, textos.md) e a 2ª linha da porta da Balança Grande (s18), com o
+mesmo sentido (TODOS são as máquinas, cada uma IGUAL; não «tudo na mesma altura»). Aqui ela aparece primeiro, e a sala a ancora bem: as três
+cartelas IGUAL das rodas são o que TODOS conta. É honesta com a armadilha da sala (a ponte em cima não é a ponte certa): diz o critério do
+julgamento, como toda lei do capítulo, e não diz passar do ponto, cesto, caixa, corda nem volta. **Força para o Escrivão: 0** (concordo com o
+enigmista: pesos, fogo e pontes da Casa); nenhum final empurrado. Uma nota para o enigmista, sem pedido de mudança: como a s8 vem antes, quem
+chega à s14 já leu a frase com o sentido certo; lá ela não é exigida (acende sozinha), então a sala não fica mais fácil.
+
+**A legenda** «A porta, lá no alto.» / «The door, way up there.» / «La puerta, allá arriba.» **fica**: diz o lugar (a sala sobe 6 m até a porta),
+não ponte, contrapeso nem caixa. **O título dos autos VOLTAR** (`story/autos.ts`) **fica**: a Z ainda pede a volta à entrada (o dado no cesto
+do nicho), a corrente dela ainda leva o olhar de volta à parede da entrada, onde o título está, e ele só se lê no cap. 5. O comentário de lá
+ganhou a data da conferência. **Sem pensamento nem fala na sala:** o que saiu («A pedra ficou lá embaixo. Não volta sozinha.») explicava a
+mecânica, e não entra nada no lugar; qualquer frase diante das pontes (sobre o que sobe, o que cai ou o que pesa) seria a dica. Nenhum texto
+novo nos três idiomas.
+
+**Documentos:** `docs/cap2/textos.md` ganhou a entrada da s8 (não tinha: nome, legenda, título, a lei, a força). O comentário da lei em
+`c2levadicas.ts` deixou de dizer «do narrador revisar».
+
+**As pendências da s7 (de §169.2), resolvidas:** o §169 dizia «na tela, a mesma»; agora diz «A Balança de Areia» (§164). Em `c2balancaacesa.ts`,
+o cabeçalho já dizia SETE braseiros (o cenógrafo corrigiu na passada dele) e o bloco da moldura passou de «os quatro boatos» a «os cinco». Em
+`docs/cap2/puzzles.md`, a ficha da s5 ganhou a linha do 2º relevo do E, e as menções ao E (a gramática do capítulo, as palavras da s7) citam a s5.
 

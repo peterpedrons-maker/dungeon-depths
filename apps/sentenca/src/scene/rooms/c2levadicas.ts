@@ -21,7 +21,7 @@
 // embaixo; 6) VOLTAR À ENTRADA e o dado no cesto Z (5 contra 3, a Z sobe); 7) atravessar as três; 8) recolher (a Z fica: IGUAL); 9) o dado na placa.
 // A arte (cenógrafo, DESIGN.md §133.1): a verga com uma viga e uma máquina por poço, a viga-guia da corrente da Z, as beiras claras, os lampiões
 // no fundo dos poços, o braço da laje em cinta clara (da ponte) e os dos cestos em esquadro escuro (do cesto), o nicho como lugar. As caixas do
-// contrapeso (§170) estão em pedra simples: o acabamento é do cenógrafo.
+// contrapeso, o mastro e as pedras caídas: §170.1 (a caixa pendurada da verga, com esqueleto de ferro; a pedra que assenta fora do prumo).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit, lambert } from '../kit';
 import { floorPlane, ST, stoneBox } from '../arch';
@@ -268,6 +268,7 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     pai: Pend | null; // (a pedra de onde esta pende; sem pai, o braço de ferro da peça)
     kids: Pend[]; // (as que pendem desta, em cadeia)
     rest: number; // (no fundo: o alto dela, empilhada com as da mesma cadeia)
+    lay: { dx: number; dz: number; ry: number }; // (a arte, §170.1) como ela assenta no fundo: um palmo fora do prumo e um giro, fixos por pedra
     rope: THREE.Mesh;
     ropeMat: THREE.MeshLambertMaterial;
     stone: THREE.Group;
@@ -275,6 +276,15 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     flame: THREE.Sprite;
   }
   const pend: Pend[] = [];
+  // (a arte, §170.1) o jeito de cada pedra assentar no fundo: até 4,5 cm fora do prumo (menos que um sexto da pedra: a de cima fica bem apoiada
+  // na de baixo, e a caixa do dado, com a folga dela, ainda a cobre) e até ±0,4 rad de giro. Fixo por pedra (o mesmo a cada queda)
+  const layOf = (i: number) => {
+    const h = (k: number) => {
+      const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+      return (v - Math.floor(v)) * 2 - 1;
+    };
+    return { dx: h(1) * 0.045, dz: h(2) * 0.045, ry: h(3) * 0.4 };
+  };
   const hangsQ = (q: Pend) => q.state === 'hang' || q.state === 'burn';
   // o que um lado pesa: a laje (um GRANDE) ou as pedras presas no cesto, e toda pedra que ainda pende daquele lado (em cadeia, a de baixo cai com a
   // de cima)
@@ -301,7 +311,7 @@ export function buildC2Levadicas(ctx: Ctx): Room {
       // O MASTRO (§170): as cadeias do lado da laje pendem de um mastro de ferro claro preso na face da laje (a cinta abraça a laje), com o braço
       // no alto, MASTRO m acima do piso dela. Com a ponte no fundo, as pedras ficam perto da altura da beira de cá (o Fogo chega nelas de lado, não
       // de cima, onde a pedra de cima taparia a corda de baixo); com a ponte em cima, ao lado do caminho, na altura do peito. Tudo dentro das caixas
-      // do mastro e do braço. (Ferro simples: o acabamento é do cenógrafo)
+      // do mastro e do braço. (O acabamento, §170.1: o chapéu, a sapata e os rebites, mais abaixo)
       for (const c of SALA.cordas) if (c.ponte === p.id && c.lado === 'laje' && !c.pai) {
         const a0 = c.x < cx ? p.laje.x0 : p.laje.x1;
         const sd = Math.sign(c.x - a0);
@@ -318,6 +328,11 @@ export function buildC2Levadicas(ctx: Ctx): Room {
         P.add(br);
         P.box(0.1, 0.03, 0.13, ironM, c.x, MASTRO - 0.055, c.z); // a chapa do olhal, embaixo da ponta
         P.add(placed(new THREE.TorusGeometry(0.035, 0.012, 4, 8), darkM, c.x, MASTRO - 0.095, c.z));
+        // (a arte, §170.1) o acabamento do mastro, tudo dentro das caixas dele e do braço: o chapéu no alto (o mastro termina, não é cortado),
+        // a sapata onde ele assenta na cinta da laje e os rebites da cinta
+        P.box(0.12, 0.03, 0.12, darkM, xp, MASTRO + 0.04 + 0.015, c.z);
+        P.box(0.12, 0.05, 0.12, darkM, xp, 0.025, c.z);
+        for (const dz of [-0.057, 0.057]) P.box(0.02, 0.035, 0.03, darkM, a0 + sd * 0.03, -ESP / 2, c.z + dz);
       }
       P.bake(laje, kit.surfaces);
     }
@@ -473,12 +488,19 @@ export function buildC2Levadicas(ctx: Ctx): Room {
   // AS CAIXAS DO CONTRAPESO (X e Y): uma caixa de pedra pendurada da verga, aberta embaixo e em cima, em volta do curso de cima do cesto. Com a
   // ponte embaixo, o cesto e as pedras dele ficam DENTRO: o dado não chega nele (a mira bate na caixa) e o Fogo não vê as cordas dele. Com a ponte
   // em cima, o cesto desce abaixo da boca da caixa e tudo aparece. A boca fica abaixo do olho de quem está do lado de cá (a entrada para a X, o
-  // alto da ilha 1 para a Y): ninguém vê para dentro por baixo. (Pedra simples: o acabamento é do cenógrafo, DESIGN.md §170)
+  // alto da ilha 1 para a Y): ninguém vê para dentro por baixo. (O acabamento: logo abaixo, §170.1)
+  // (a arte, §170.1) A CAIXA PENDURADA: lia como coluna de alvenaria parada no ar. Agora é uma peça feita: as quatro paredes em LAJES INTEIRAS
+  // (a pedra do contrapeso, `M.mono`, sem as fiadas da parede da sala), presas por um esqueleto de ferro escuro (as cantoneiras nas quatro quinas,
+  // a cinta da boca, a do meio e a de cima, com rebites), e PENDURADA DA VERGA por dois pares de tirantes que sobem das orelhas da tampa até uma
+  // SELA de ferro que abraça a viga do poço. As duas caixas iguais em tudo (nada diz qual é qual, nada aponta). Tudo da boca para cima: a linha
+  // de vista até o cesto, a mira e as caixas do dado não mudam (os tirantes ficam acima de onde o dado chega; a 35 cm ou mais da roda em z).
+  const caixaM = (M.mono as THREE.MeshLambertMaterial).clone();
+  caixaM.color.setScalar(1.18); // (o claro da cantaria lavrada da sala: no tom do contrapeso, 0xb4bcb8, a caixa virava um bloco preto na sombra)
   for (const p of SALA.pontes) {
     const cx0 = caixaOf(p);
     if (!cx0) continue;
     const { x0, x1, z0, z1, y0, y1, parede: t } = cx0;
-    const wall = (ax0: number, ax1: number, az0: number, az1: number) => block(ax0, ax1, az0, az1, y0, y1, false, M.dressed);
+    const wall = (ax0: number, ax1: number, az0: number, az1: number) => block(ax0, ax1, az0, az1, y0, y1, false, caixaM);
     wall(x0 - t, x0, z0 - t, z1 + t);
     wall(x1, x1 + t, z0 - t, z1 + t);
     wall(x0, x1, z0 - t, z0);
@@ -487,10 +509,63 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     const rd = rodaOf(p)!;
     const hx = rd.x + rd.r, hz = rd.z, H = 0.15;
     for (const [a0, a1, b0, b1] of [[x0, hx - H, z0, z1], [hx + H, x1, z0, z1], [hx - H, hx + H, z0, hz - H], [hx - H, hx + H, hz + H, z1]] as const)
-      if (a1 > a0 + 0.01 && b1 > b0 + 0.01) block(a0, a1, b0, b1, y1 - 0.1, y1, false, M.dressed);
+      if (a1 > a0 + 0.01 && b1 > b0 + 0.01) block(a0, a1, b0, b1, y1 - 0.1, y1, false, caixaM);
     // a cinta de ferro na boca (a borda de baixo, que se lê de longe)
     for (const [w, d, x, z] of [[x1 - x0 + 2 * t + 0.04, 0.05, (x0 + x1) / 2, z0 - t - 0.01], [x1 - x0 + 2 * t + 0.04, 0.05, (x0 + x1) / 2, z1 + t + 0.01], [0.05, z1 - z0 + 2 * t, x0 - t - 0.01, (z0 + z1) / 2], [0.05, z1 - z0 + 2 * t, x1 + t + 0.01, (z0 + z1) / 2]] as const)
       B.add(placed(new THREE.BoxGeometry(w, 0.12, d), darkM, x, y0 + 0.06, z));
+    // ── (a arte, §170.1) o esqueleto de ferro e a suspensão ──
+    const ox0 = x0 - t, ox1 = x1 + t, oz0 = z0 - t, oz1 = z1 + t;
+    // as cantoneiras: um L de duas chapas em cada quina, da boca à tampa (2,5 cm para fora da pedra: dentro da folga da caixa do dado)
+    for (const [ex, ez, sx, sz] of [[ox0, oz0, -1, -1], [ox1, oz0, 1, -1], [ox0, oz1, -1, 1], [ox1, oz1, 1, 1]] as const) {
+      B.add(placed(new THREE.BoxGeometry(0.025, y1 - y0, 0.13), darkM, ex + sx * 0.0125, (y0 + y1) / 2, ez - sz * 0.04));
+      B.add(placed(new THREE.BoxGeometry(0.13, y1 - y0, 0.025), darkM, ex - sx * 0.04, (y0 + y1) / 2, ez + sz * 0.0125));
+    }
+    // a cinta do meio e a de cima (iguais à da boca), com rebites claros que pegam a luz (só nestas: as duas ficam acima de onde o dado chega)
+    for (const yb of [(y0 + y1) / 2, y1 - 0.08]) {
+      for (const [w, d, x, z] of [[ox1 - ox0 + 0.04, 0.05, (x0 + x1) / 2, oz0 - 0.01], [ox1 - ox0 + 0.04, 0.05, (x0 + x1) / 2, oz1 + 0.01], [0.05, oz1 - oz0, ox0 - 0.01, (z0 + z1) / 2], [0.05, oz1 - oz0, ox1 + 0.01, (z0 + z1) / 2]] as const)
+        B.add(placed(new THREE.BoxGeometry(w, 0.1, d), darkM, x, yb, z));
+      for (let k = 1; k < 5; k++) {
+        const rx = ox0 + ((ox1 - ox0) * k) / 5;
+        for (const z of [oz0 - 0.04, oz1 + 0.04]) B.add(placed(new THREE.BoxGeometry(0.04, 0.04, 0.03), ironM, rx, yb, z));
+      }
+      for (let k = 1; k < 4; k++) {
+        const rz = oz0 + ((oz1 - oz0) * k) / 4;
+        for (const x of [ox0 - 0.04, ox1 + 0.04]) B.add(placed(new THREE.BoxGeometry(0.03, 0.04, 0.04), ironM, x, yb, rz));
+      }
+    }
+    // a suspensão: em dois x, uma orelha de ferro em cada borda de cima (z de cá e de lá), e dela um tirante chato que sobe, fechando em V, até a
+    // SELA que abraça a viga do poço (a chapa de baixo, as duas dos lados, os parafusos). De frente, dois ferros da caixa até a viga; de lado, o V.
+    const zb = rd.z; // (a viga do poço passa em cima do meio da caixa)
+    const wb = 0.62; // (a largura dela: `stoneBeam` dos poços)
+    for (const xh of [x0 + 0.28, x1 - 0.28]) {
+      B.add(placed(new THREE.BoxGeometry(0.2, 0.04, wb + 0.08), ironM, xh, BEAM_Y - 0.02, zb)); // a chapa de baixo da sela
+      for (const s of [-1, 1]) {
+        const zs = zb + s * (wb / 2 + 0.02);
+        B.add(placed(new THREE.BoxGeometry(0.2, 0.46, 0.04), ironM, xh, BEAM_Y + 0.19, zs)); // a chapa do lado
+        for (const yy of [0.12, 0.34]) B.add(placed(new THREE.BoxGeometry(0.06, 0.06, 0.05), darkM, xh, BEAM_Y + yy, zs + s * 0.03)); // os parafusos
+        // a orelha na borda de cima da caixa, com o furo do pino
+        const zo = s < 0 ? oz0 - 0.02 : oz1 + 0.02;
+        B.add(placed(new THREE.BoxGeometry(0.16, 0.26, 0.035), darkM, xh, y1 + 0.03, zo));
+        B.add(placed(new THREE.CylinderGeometry(0.03, 0.03, 0.09, 6).rotateX(Math.PI / 2), ironM, xh, y1 + 0.1, zo));
+        // o tirante: do pino da orelha até a chapa do lado da sela
+        const ay = y1 + 0.1, az = zo;
+        const by = BEAM_Y + 0.08, bz = zs + s * 0.03;
+        const len = Math.hypot(by - ay, bz - az);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.1, len, 0.03), ironM); // (o ferro claro: contra o teto escuro, o escuro sumia)
+        bar.position.set(xh, (ay + by) / 2, (az + bz) / 2);
+        bar.rotation.x = Math.atan2(bz - az, by - ay);
+        B.add(bar);
+      }
+    }
+    // a ferrugem que escorre das cintas pela pedra (das duas faces que se veem de quem chega: a da frente, de cá, e a do lado do caminho)
+    for (const [sx, sz, len] of [[x0 + 0.62, 0, 1.15], [x1 - 0.5, 0, 0.7]] as const) {
+      const d = seep(kit, sx, y1 - 0.14, oz1 + sz, 0, 1, len, 0.3);
+      d.userData.merge = true;
+    }
+    {
+      const d = seep(kit, ox0, (y0 + y1) / 2 - 0.06, z0 + 0.45, -1, 0, 0.9, 0.3);
+      d.userData.merge = true;
+    }
   }
   // as pedras penduradas e as cordas (em cadeia: a corda de uma pedra pode pender de outra pedra)
   const ROPE = 0x9c937a; // (a arte: o cânhamo cinza-palha da Balança Acesa; o 0x8a7550 de antes caía no vermelho da paleta e lia como sangue)
@@ -519,7 +594,7 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     flame.scale.set(0.16, 0.2, 1);
     flame.visible = false;
     kit.group.add(flame);
-    pend.push({ c, p, state: 'hang', t: 0, y: 0, vy: 0, s: S, pai: null, kids: [], rest: POCO + S, rope, ropeMat, stone, box: { min: V3(c.x - S / 2, 0, c.z - S / 2), max: V3(c.x + S / 2, 0, c.z + S / 2) }, flame });
+    pend.push({ c, p, state: 'hang', t: 0, y: 0, vy: 0, s: S, pai: null, kids: [], rest: POCO + S, lay: layOf(pend.length), rope, ropeMat, stone, box: { min: V3(c.x - S / 2, 0, c.z - S / 2), max: V3(c.x + S / 2, 0, c.z + S / 2) }, flame });
   }
   for (const q of pend) {
     q.pai = q.c.pai ? pend.find((r) => r.c.id === q.c.pai)! : null;
@@ -577,7 +652,17 @@ export function buildC2Levadicas(ctx: Ctx): Room {
         q.y = s.bot;
         setRope(q, s.top, s.bot);
       } else if (q.state === 'fall' && q.pai && q.pai.state === 'fall') setRope(q, s.top, s.bot); // (caindo junto, presa na de cima)
-      q.stone.position.set(q.c.x, q.y, q.c.z);
+      // (a arte, §170.1) no fundo, a pedra assenta um pouco fora do prumo e girada (a pilha de uma cadeia não fica um pilar perfeito); pendurada
+      // ou caindo, no prumo da corda
+      const L = q.state === 'down' ? q.lay : null;
+      q.stone.position.set(q.c.x + (L?.dx ?? 0), q.y, q.c.z + (L?.dz ?? 0));
+      q.stone.rotation.y = L?.ry ?? 0;
+      // (a caixa do dado e o retângulo acompanham: no prumo, os de sempre; assentada, o quadrado que cobre a pedra girada)
+      const e = (q.s / 2) * (L ? Math.abs(Math.cos(L.ry)) + Math.abs(Math.sin(L.ry)) : 1);
+      q.box.min.x = q.c.x + (L?.dx ?? 0) - e;
+      q.box.max.x = q.c.x + (L?.dx ?? 0) + e;
+      q.box.min.z = q.c.z + (L?.dz ?? 0) - e;
+      q.box.max.z = q.c.z + (L?.dz ?? 0) + e;
       q.box.min.y = q.y - q.s - 0.04;
       q.box.max.y = q.y + 0.04;
     }
@@ -599,7 +684,7 @@ export function buildC2Levadicas(ctx: Ctx): Room {
     const ins = kit.inscribe({ words: [w], x: (i - 1.5) * SZ * 1.65, y: PY + 3.0, z: Z0 + 0.012, nx: 0, nz: 1, size: SZ, age: 0.25, seed: 840 + i });
     return makeBurnLine(kit, ins, { size: SZ });
   });
-  // A LEI DA SALA (§170; o texto em glifos é do narrador revisar): «IGUAL TODOS CONFIRMADO», na parede do fundo, à esquerda da porta, grande o bastante
+  // A LEI DA SALA (§170; conferida pelo narrador, §170.2: fica, a mesma frase da porta do Móbile e da Balança Grande): «IGUAL TODOS CONFIRMADO», na parede do fundo, à esquerda da porta, grande o bastante
   // para se ler do alto da ilha 2. É ela que a Casa confere quando o dado pousa na placa: as três pontes IGUAIS (não só em cima). Acende no aceite.
   const LS = SALA.lei.size;
   const lei = ['igual', 'todos', 'conf'].map((w, i) => {
@@ -1087,12 +1172,20 @@ export function buildC2Levadicas(ctx: Ctx): Room {
       ...entrance.rects(),
       ...door.rects(doorK > 0.9),
       ...chainRects(),
+      // (§170.1) o MASTRO da laje, para quem atravessa a ponte em cima (sem ele, o corpo entrava 12 cm no ferro; `verify_colisao --resolvidas`):
+      // anda com a laje e só barra quem está nela. A ponte continua com 2,2 m livres entre os dois mastros da Z
+      ...pend.filter((q) => q.c.lado === 'laje' && !q.pai).map((q) => {
+        const a0 = q.c.x < 0 ? q.p.laje.x0 : q.p.laje.x1;
+        const xp = a0 + Math.sign(q.c.x - a0) * 0.07;
+        const ly = pecaOf(q.p).lajeY;
+        return [xp - 0.06, q.c.z - 0.06, xp + 0.06, q.c.z + 0.06, ly + MASTRO + 0.1, ly - 0.5] as Rect;
+      }),
       // (os cestos e as pedras, para quem está no fundo do poço, embaixo deles: o cesto até a borda; a pedra pendurada ou caída. Ninguém mais chega
       // perto deles: os cestos ficam a 0,8 m da beira, o da Z atrás da mureta)
       ...pecas.map((pc) => [pc.p.cesto.x0, pc.p.cesto.z0, pc.p.cesto.x1, pc.p.cesto.z1, pc.cestoY + pc.p.cesto.borda] as Rect),
       // (a arte) o esquadro do braço do cesto, do aro até a ponta
       ...pend.filter((q) => q.c.lado === 'cesto' && !q.pai).map((q) => [q.p.cesto.x1, q.c.z - 0.05, q.c.x + 0.03, q.c.z + 0.05, pecaOf(q.p).cestoY + q.p.cesto.borda + 0.03] as Rect),
-      ...pend.map((q) => [q.c.x - q.s / 2 - 0.04, q.c.z - q.s / 2 - 0.04, q.c.x + q.s / 2 + 0.04, q.c.z + q.s / 2 + 0.04, q.y + 0.04] as Rect),
+      ...pend.map((q) => [q.box.min.x - 0.04, q.box.min.z - 0.04, q.box.max.x + 0.04, q.box.max.z + 0.04, q.y + 0.04] as Rect),
     ],
     // a mira de Fogo: sobre uma corda ainda presa (o raio passa a menos de 20 cm dela, na altura dela ou da pedra que ela segura: mirar a pedra é
     // mirar a corda de cima dela; numa cadeia, cada corda tem o seu trecho, sem sobrepor)
