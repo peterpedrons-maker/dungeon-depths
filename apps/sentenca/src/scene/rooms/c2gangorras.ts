@@ -1,5 +1,5 @@
 // CAPÍTULO 2 · SALA 6 · AS GANGORRAS (4ª rodada pela régua nova, faixa 3: docs/DIFICULDADE.md §11.2, item 9; `tools/verify_c2_gangorras.mjs`; DESIGN.md
-// §131 e §174). Fogo + Peso: o chão do Fio de Fogo de novo, com SETE trechos que são GANGORRAS (calhas de pedra num eixo, `pesoGangorra.ts`): o
+// §131 e §174). Fogo + Peso: o chão do Fio de Fogo de novo, com OITO trechos que são GANGORRAS (calhas de pedra num eixo, `pesoGangorra.ts`): o
 // óleo corre para a ponta mais baixa e o fogo desce com ele; o dado de Peso numa ponta a faz descer. As IGUAL (IGUAL talhado nas bochechas do
 // eixo) ficam como estão; as que PENDEM (uma pedra pequena presa numa ponta) voltam quando o dado sai. E o fogo precisa do dado na mão.
 // A porta: só DIZER grande sobre o arco, com a CÓPIA (a casa lisa) ao lado; não diz quantos fogos. Embaixo da cópia, a PLACA: o dado de Peso
@@ -11,15 +11,16 @@
 // assentar (a ponta baixa acesa, a poça queima; a alta, o fogo desce): a hora em que se solta o dado não decide nada (o verificador prova).
 // Certo: a cópia fica de ouro, DIZER acende e a porta abre. Errado: a Casa recusa (L2/L3, DESIGN.md §159: a cópia fica vazia até ela aceitar),
 // e no escuro tudo volta (os braseiros apagam, as calhas voltam ao começo com óleo novo, o dado à mão).
-// Solução (o verificador prova): virar a 2–4 (o dado na ponta do 2), a 2–5 (na ponta do 5) e a 7–8 (na ponta do 8), recolhendo cada vez; a 0–4
-// e a 1–2 ficam. Acender o 8, sozinho (a poça da que pende 5→8 queima nele); depois o 5: a que pende 4–5 leva ao centro, o centro manda ao 2 e a
+// Solução (o verificador prova): virar a 2–5 (o dado na ponta do 5), a 7–8 (na ponta do 8) e a 4–7 (na ponta do 4), recolhendo cada vez; a 0–4
+// e a 1–2 ficam, e as três que pendem ficam na pedra. Acender o 8, sozinho (a poça da que pende 5→8 queima nele); depois o 5: a que pende 4–5 leva ao centro, o centro manda ao 2 e a
 // canaleta fixa 4→8 risca a linha até o 8, que já arde. O dado na placa.
-// A ARTE (cenógrafo, DESIGN.md §131.1). O LUGAR: a casa do óleo, onde a Casa reparte o óleo dos seus fogos pelo peso. O chão do Fio de Fogo
+// A ARTE (cenógrafo, DESIGN.md §131.1 e §174.1). O LUGAR: a casa do óleo, onde a Casa reparte o óleo dos seus fogos pelo peso. O chão do Fio de Fogo
 // virou uma laje de pedra SECA e clara no meio do chão molhado (perto do fogo a pedra seca, peso.ts), e nela a rede: as canaletas talhadas e as
 // oito calhas (escuras, de borda clara, com o óleo na ponta baixa: pesoGangorra.ts). No teto, a VERGA do capítulo: vigas retas de pedra nas
 // mísulas, e entre elas, em cima da grade, as nervuras que desenham as nove casas (a mesma grade, de cabeça para baixo, como na Lousa de Pedra),
 // com a fuligem velha em cima de cada braseiro. O teto subiu para 5 m só na imagem: o dado continua batendo no de sempre (`REDE.sala.TETO`).
-// O CAMINHO DO OLHO: da entrada, a escada do mirante; de cima do parapeito, a laje clara com as calhas; no fundo, DIZER sobre o arco.
+// O CAMINHO DO OLHO: da entrada, a escada do mirante; de cima do parapeito, a laje clara com as calhas; no fundo, DIZER sobre o arco e, à
+// esquerda dele, a cópia com a placa num patamar da mesma pedra seca da laje (o instrumento de ler o chão).
 // O mirante na frente da grade é a sacada do Fio em pequeno, para ler a rede de cima.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit } from '../kit';
@@ -128,15 +129,15 @@ export function buildC2Gangorras(ctx: Ctx): Room {
 
   // ══ A LAJE SECA (o chão do Fio): a pedra clara e seca da grade, no meio do chão molhado, com a guia de pedra lavrada em volta ══
   // (perto do fogo a pedra SECA; e as canaletas e as calhas escuras, que se perdiam no chão molhado, leem contra ela: é ela que mostra a rede)
+  const dryM = new THREE.MeshLambertMaterial({ map: M.floorT.map, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  dryM.color.setScalar(1.6);
+  const kerbM = new THREE.MeshLambertMaterial({ color: 0x6e6a64, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const KW = 0.2;
   {
     const g0 = REDE.zc - 1.5 * P - 0.1;
     const g1 = REDE.zc + 1.5 * P + 0.1;
     const gx = 1.5 * P + 0.1;
-    const dryM = new THREE.MeshLambertMaterial({ map: M.floorT.map, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    dryM.color.setScalar(1.6);
     kit.add(floorPlane(-gx, gx, g0, g1, 0.002, dryM, 2 * ST));
-    const kerbM = new THREE.MeshLambertMaterial({ color: 0x6e6a64, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    const KW = 0.2;
     for (const [x0, x1, z0, z1] of [[-gx - KW, gx + KW, g0 - KW, g0], [-gx - KW, gx + KW, g1, g1 + KW], [-gx - KW, -gx, g0, g1], [gx, gx + KW, g0, g1]]) {
       const k = floorPlane(x0, x1, z0, z1, 0.003, kerbM, 1);
       k.userData.merge = true;
@@ -231,6 +232,23 @@ export function buildC2Gangorras(ctx: Ctx): Room {
   const [plx, plz, plh] = REDE.placa;
   const placa = makePlate(kit, ctx, { x: plx, z: plz, half: plh, quiet: () => ctx.die.face === 3 && ctx.die.thrown });
   boxes.push(...placa.boxes);
+  // (a arte, §174.1) o PATAMAR DE LEITURA: a placa assenta num pedaço da mesma pedra seca da laje, com a mesma guia, que vai da placa até o pé
+  // da parede, embaixo da cópia: a placa, a cópia e a laje são um instrumento só (a Casa lê o chão dali). Só no chão (y 0,002 e 0,003, sem
+  // caixa nem `rect`): nada muda para o jogador nem para o dado. Em tiras em volta da placa, nunca por cima dela (a laje dela desce até y 0).
+  {
+    const pr = plh + 0.08; // (a placa com a moldura)
+    const m = 0.2; // a margem da pedra seca em volta
+    const x0 = plx - pr - m;
+    const x1 = plx + pr + m;
+    const zf = plz + pr + m; // a frente (para a grade)
+    for (const [a0, a1, b0, b1] of [[x0, x1, plz + pr, zf], [x0, x1, Z0, plz - pr], [x0, plx - pr, plz - pr, plz + pr], [plx + pr, x1, plz - pr, plz + pr]])
+      kit.add(floorPlane(a0, a1, b0, b1, 0.002, dryM, 2 * ST));
+    for (const [a0, a1, b0, b1] of [[x0 - KW, x1 + KW, zf, zf + KW], [x0 - KW, x0, Z0, zf], [x1, x1 + KW, Z0, zf]]) {
+      const k = floorPlane(a0, a1, b0, b1, 0.003, kerbM, 1);
+      k.userData.merge = true;
+      kit.add(k);
+    }
+  }
 
   // ══ A LUZ (tochas nas paredes dos lados, longe das escritas e dos braseiros) ══
   for (const sx of [-1, 1]) {

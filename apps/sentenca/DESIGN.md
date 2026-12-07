@@ -8088,3 +8088,20 @@ a 4–8 virou canaleta fixa; a placa embaixo da cópia (hoje a placa comum da Lo
 bocas a 45° (a menor folga é 1 cm, como a 4–8 e a 5–8 de antes). Nada da REDE pode mudar (o verificador mede o alcance de cada ponta e as bocas).
 **[narrador]** nenhum texto novo; decidir o título dos autos (`src/story/autos.ts` diz FAZER; a porta agora pede DIZER: «dizer era fazer», HISTORIA.md).
 **[sonoplasta]** nada novo (a poça que queima e a placa já têm som).
+
+### 174.1 As Gangorras refeitas: a arte (cenógrafo, 07/12)
+
+Nada da REDE mudou: pontos, calhas, pedras, canaletas, alturas, placa, mirante, luz, tempos e colisão. A arte de §131.1 já servia às oito calhas.
+- **Conferido, sem mudança:** as três calhas novas e as pedras nos lugares novos saem iguais às outras de `pesoGangorra.ts`; nenhuma se destaca. A
+  4→8 é a mesma `makeFloorChannel` das outras fixas, com os chevrons do centro para o 8 (vista de cima e de perto). As cinco bocas do centro não
+  se cruzam nem se tocam, nem as calhas nem os batentes. A parede da porta ficou sem restos da frase e do soquete.
+- **O patamar de leitura (o único acréscimo):** a placa ficava solta no chão molhado do fundo. Agora assenta num pedaço da pedra seca da laje,
+  com a mesma guia, que vai da placa ao pé da parede embaixo da cópia. Placa, cópia e laje passam a ler como um instrumento só. A placa continua a
+  comum da Lousa de Pedra, para que o gesto se reconheça. São só faixas no chão em volta da placa (y 0,002 e 0,003), sem caixa nem `rect`.
+- **Sem dica:** nenhuma luz, marca ou desgaste nova na grade. Ficou de fora um lampião sobre o centro, porque iluminaria a isca do «fogo no
+  centro».
+- **O que ficou para decidir:** do mirante, a 4→8 lê como uma faixa escura sem chevrons, porque fica no meio mais escuro da sala, longe das
+  tochas e na sombra das calhas. A 6→7 e a 6→3, mais perto das tochas, mostram a seta. De perto, na frente da 7–8, a seta da 4→8 se lê. As saídas
+  possíveis mexem em luz da grade inteira: subir as tochas dos lados ou pôr uma luz de cima.
+- **Testes:** `verify_c2_gangorras` e `npm run verificar` ok; `verify_colisao --sala 31` sem buracos, também resolvida; a solução com o dado
+  posto de verdade abriu a porta no PC e no celular.
