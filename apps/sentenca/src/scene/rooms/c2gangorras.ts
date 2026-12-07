@@ -1,21 +1,25 @@
-// CAPÍTULO 2 · SALA 6 · AS GANGORRAS (docs/cap2/puzzles.md, ficha s6, 3ª rodada; nível 5; `tools/verify_c2_gangorras.mjs`; DESIGN.md §131).
-// Fogo + Peso: o chão do Fio de Fogo de novo, mas cinco trechos são GANGORRAS (calhas de pedra num eixo, `pesoGangorra.ts`): o óleo corre para
-// a ponta mais baixa e o fogo desce com ele; o dado de Peso numa ponta a faz descer. As IGUAL (IGUAL talhado nas bochechas do eixo) ficam como
-// estão; a que PENDE (uma pedra pequena presa numa ponta) volta quando o dado sai. E o fogo precisa do dado na mão.
-// A porta: «ACENDER UM» (uma ignição; o soquete conta) e FAZER grande sobre o arco, com a CÓPIA (a casa lisa) ao lado: quando o fogo para, a
-// Casa lê os pontos (braseiros acesos) e as linhas (canaletas e calhas por onde o fogo correu).
+// CAPÍTULO 2 · SALA 6 · AS GANGORRAS (4ª rodada pela régua nova, faixa 3: docs/DIFICULDADE.md §11.2, item 9; `tools/verify_c2_gangorras.mjs`; DESIGN.md
+// §131 e §174). Fogo + Peso: o chão do Fio de Fogo de novo, com SETE trechos que são GANGORRAS (calhas de pedra num eixo, `pesoGangorra.ts`): o
+// óleo corre para a ponta mais baixa e o fogo desce com ele; o dado de Peso numa ponta a faz descer. As IGUAL (IGUAL talhado nas bochechas do
+// eixo) ficam como estão; as que PENDEM (uma pedra pequena presa numa ponta) voltam quando o dado sai. E o fogo precisa do dado na mão.
+// A porta: só DIZER grande sobre o arco, com a CÓPIA (a casa lisa) ao lado; não diz quantos fogos. Embaixo da cópia, a PLACA: o dado de Peso
+// parado nela é o pedido de julgamento (o gesto do capítulo; a Lousa de Pedra o ensina logo antes). Com o fogo parado, a Casa lê os pontos
+// (braseiros acesos) e as linhas (canaletas e calhas por onde o fogo correu).
 // Cada calha tem uma carga de óleo: quando um braseiro pega, o fogo desce pelas calhas assentadas que descem DELE; a poça das que descem PARA
-// ele queima ali (o fogo não sobe) e a calha fica gasta. Uma calha que acabou de virar só carrega fogo depois que o óleo escorre (`vira` + `oleo`).
-// Certo: a cópia fica de ouro, FAZER e «ACENDER UM» acendem e a porta abre. Errado: a Casa recusa (L2/L3, DESIGN.md §159: a cópia fica vazia até
-// ela aceitar, não acompanha nem pisca), e no escuro tudo volta (os braseiros apagam, as calhas voltam ao começo com óleo novo, o dado à mão).
-// Solução (o verificador prova): virar a 0–4 (o dado na ponta do 0), a 2–4 (na ponta do 2) e a 5–8 (na ponta do 8), recolhendo cada vez; a
-// 1–2 fica; acender o 8: o fogo desce pela que pende até o centro e o centro o manda ao 0 e ao 2.
+// ele queima ali (o fogo não sobe) e a calha fica gasta, sem linha. A canaleta FIXA está sempre cheia: o fogo corre nela mesmo que o braseiro de
+// baixo já arda. A calha que está VIRANDO quando um braseiro dela pega: com o dado em cima, a poça derrama e queima ali; solta, ela decide ao
+// assentar (a ponta baixa acesa, a poça queima; a alta, o fogo desce): a hora em que se solta o dado não decide nada (o verificador prova).
+// Certo: a cópia fica de ouro, DIZER acende e a porta abre. Errado: a Casa recusa (L2/L3, DESIGN.md §159: a cópia fica vazia até ela aceitar),
+// e no escuro tudo volta (os braseiros apagam, as calhas voltam ao começo com óleo novo, o dado à mão).
+// Solução (o verificador prova): virar a 2–4 (o dado na ponta do 2), a 2–5 (na ponta do 5) e a 7–8 (na ponta do 8), recolhendo cada vez; a 0–4
+// e a 1–2 ficam. Acender o 8, sozinho (a poça da que pende 5→8 queima nele); depois o 5: a que pende 4–5 leva ao centro, o centro manda ao 2 e a
+// canaleta fixa 4→8 risca a linha até o 8, que já arde. O dado na placa.
 // A ARTE (cenógrafo, DESIGN.md §131.1). O LUGAR: a casa do óleo, onde a Casa reparte o óleo dos seus fogos pelo peso. O chão do Fio de Fogo
 // virou uma laje de pedra SECA e clara no meio do chão molhado (perto do fogo a pedra seca, peso.ts), e nela a rede: as canaletas talhadas e as
-// cinco calhas (escuras, de borda clara, com o óleo na ponta baixa: pesoGangorra.ts). No teto, a VERGA do capítulo: vigas retas de pedra nas
+// oito calhas (escuras, de borda clara, com o óleo na ponta baixa: pesoGangorra.ts). No teto, a VERGA do capítulo: vigas retas de pedra nas
 // mísulas, e entre elas, em cima da grade, as nervuras que desenham as nove casas (a mesma grade, de cabeça para baixo, como na Lousa de Pedra),
 // com a fuligem velha em cima de cada braseiro. O teto subiu para 5 m só na imagem: o dado continua batendo no de sempre (`REDE.sala.TETO`).
-// O CAMINHO DO OLHO: da entrada, a escada do mirante; de cima do parapeito, a laje clara com as calhas; no fundo, FAZER sobre o arco.
+// O CAMINHO DO OLHO: da entrada, a escada do mirante; de cima do parapeito, a laje clara com as calhas; no fundo, DIZER sobre o arco.
 // O mirante na frente da grade é a sacada do Fio em pequeno, para ler a rede de cima.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit } from '../kit';
@@ -25,6 +29,7 @@ import { Batch, corbel, perMeter, pesoMats, seep, stoneBeam, tideLine, wetPatch 
 import { makeBrazier, type Brazier } from '../brazier';
 import { edgeKey, FireGrid, makeFloorChannel, makeLivePanel, type GridEdge } from '../firegrid';
 import { makeGangorra, type Gangorra } from '../pesoGangorra';
+import { makePlate } from '../pesoFisica';
 import { shotGate, stairs, stairsX } from './shell';
 import { traces } from './dress';
 import { PLANTA_ON, planDoors } from '../plan';
@@ -35,8 +40,9 @@ import { T } from '../../i18n';
 // casas 0..8 linha a linha; a linha 0 é a do FUNDO (a da porta), a coluna 0 a da esquerda de quem olha para lá. `baixa` = a ponta que começa
 // baixa (o fogo desce PARA ela); na que pende, a da pedra. Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z).
 // prettier-ignore
-const REDE = {"sala":{"RX":6,"Z1":2,"Z0":-20,"TETO":4.4},"passo":2.8,"zc":-12.6,"fixas":[[3,0],[6,3],[6,7],[7,4],[1,0]],"gang":[{"e":[0,4],"t":"IGUAL","baixa":4},{"e":[2,4],"t":"IGUAL","baixa":4},{"e":[4,8],"t":"PENDE","baixa":4},{"e":[1,2],"t":"IGUAL","baixa":2},{"e":[5,8],"t":"IGUAL","baixa":5}],"calha":{"folga":0.62,"largura":0.46,"eixo":0.34,"ponta":0.12,"morto":0.25},"mirante":{"x":2.2,"z0":-7.0,"z1":-4.6,"y":1.2,"escada":2.4,"lado":2.0,"parapeito":0.8},"parede":{"modelo":[0,3.35,0.95],"copia":[-2.3,3.35,0.8],"frase":[-2.55,2.3,0.3],"soquete":[-1.65,2.3]},"alvo":"fazer","n":1,"corre":0.8,"vira":0.5,"oleo":0.9}; // fim da REDE
-const SOLUCAO = { baixa: [0, 2, 4, 2, 8], fogo: 8 }; // (a ponta baixa de cada gangorra e a ignição; só para o `skip` e os testes)
+const REDE = {"sala":{"RX":6,"Z1":2,"Z0":-20,"TETO":4.4},"passo":2.8,"zc":-12.6,"fixas":[[4,8],[3,0],[6,3],[6,7],[1,0]],"gang":[{"e":[0,4],"t":"IGUAL","baixa":4},{"e":[2,4],"t":"PENDE","baixa":2},{"e":[4,5],"t":"PENDE","baixa":4},{"e":[1,2],"t":"IGUAL","baixa":2},{"e":[5,8],"t":"PENDE","baixa":8},{"e":[2,5],"t":"IGUAL","baixa":2},{"e":[7,8],"t":"IGUAL","baixa":7},{"e":[4,7],"t":"IGUAL","baixa":7}],"calha":{"folga":0.62,"largura":0.46,"eixo":0.34,"ponta":0.12,"morto":0.25},"mirante":{"x":2.2,"z0":-7.0,"z1":-4.6,"y":1.2,"escada":2.4,"lado":2.0,"parapeito":0.8},"parede":{"modelo":[0,3.35,0.95],"copia":[-2.3,3.35,0.8]},"placa":[-2.3,-18.5,0.6],"alvo":"dizer","corre":0.8,"vira":0.5,"oleo":0.9}; // fim da REDE
+const SOLUCAO = { baixa: [4, 2, 4, 2, 8, 5, 8, 4], fogo: [8, 5] }; // (a ponta baixa de cada gangorra e os fogos, em ordem; só para o `skip` e os testes)
+const READ = 0.6; // s: o dado de Peso parado na placa, com o fogo parado, até a Casa ler
 const RV = 5.0; // (a arte) o teto que se vê: as vigas ficam entre o teto do dado (REDE.sala.TETO) e ele
 const GRIP = 1.2; // m/s: abaixo disto, o dado em cima de uma calha para (a pedra áspera; ver `clampDie`)
 
@@ -148,9 +154,9 @@ export function buildC2Gangorras(ctx: Ctx): Room {
   }
   const edges: GridEdge[] = REDE.fixas.map(([a, b]) => ({ a, b, vis: makeFloorChannel(kit, ...cell(a), ...cell(b), 0.55) }));
 
-  // ══ AS CINCO GANGORRAS ══
+  // ══ AS OITO GANGORRAS ══
   const C = REDE.calha;
-  const BG = new Batch(); // (a estrutura parada das cinco: um desenho por material)
+  const BG = new Batch(); // (a estrutura parada de todas: um desenho por material)
   const gangs: Gangorra[] = REDE.gang.map((s, k) =>
     makeGangorra(kit, ctx, M, { a: cell(s.e[0]), b: cell(s.e[1]), ia: s.e[0], ib: s.e[1], tipo: s.t as 'IGUAL' | 'PENDE', baixa: s.baixa, ...C, vira: REDE.vira, oleo: REDE.oleo, seed: 610 + k * 2, statics: BG }),
   );
@@ -159,15 +165,46 @@ export function buildC2Gangorras(ctx: Ctx): Room {
   for (const m of BG.flush(kit, false)) m.userData.noCollide = true;
   edges.push(...gangs.map((gg) => gg.edge));
   const touches = (gg: Gangorra, i: number) => gg.o.ia === i || gg.o.ib === i;
-  // quando um braseiro pega: as calhas encostadas nele que não vão levar o fogo (descem PARA ele, ou não estão assentadas) se gastam ali
+  // quando um braseiro pega, cada calha encostada nele que o fogo ainda não decidiu:
+  //  · assentada DESCENDO dele: leva o fogo (a FireGrid começa a corrida);
+  //  · assentada descendo PARA ele: a poça queima ali e ela se gasta (o fogo não sobe);
+  //  · VIRANDO com o dado de Peso em cima: a poça derrama e queima ali (gasta);
+  //  · virando SOLTA (voltando para a pedra, ou terminando de cair): fica em espera e decide quando assentar (`pend`): a ponta baixa acesa, a
+  //    poça queima; a alta acesa, o fogo desce por ela. Assim a hora em que se solta o dado não decide nada que o sentido final não decida
+  //    (sem isto, segurar a que pende 5–8 virada para o 5, soltar e acender o 5 antes de ela voltar a gastaria: verify_c2_gangorras, «o tempo»)
+  const pend = new Set<Gangorra>();
   const onLit = (i: number) => {
     for (const gg of gangs) {
-      if (!touches(gg, i)) continue;
+      if (!touches(gg, i) || pend.has(gg)) continue;
       const key = edgeKey(gg.o.ia, gg.o.ib);
-      if (grid.burnt.has(key) || grid.cut.has(key) || grid.progress(gg.edge.a, gg.edge.b) > 0) continue;
-      if (gg.low() !== null && gg.edge.a === i) continue; // (esta leva o fogo: a FireGrid começa a corrida)
+      if (grid.burnt.has(key) || grid.cut.has(key) || grid.busy(gg.edge)) continue;
+      const lo = gg.low();
+      if (lo === null) {
+        grid.cut.add(key); // (o fogo não entra nela enquanto ela não assenta)
+        if (gg.dieOn() && ctx.die.face === 2) gg.spend(i);
+        else pend.add(gg);
+        continue;
+      }
+      if (gg.edge.a === i) continue; // (esta leva o fogo)
       grid.cut.add(key);
       gg.spend(i);
+    }
+  };
+  // a calha em espera que assentou: decide agora
+  const settle = () => {
+    for (const gg of [...pend]) {
+      const lo = gg.low();
+      if (lo === null) continue;
+      pend.delete(gg);
+      const hi = lo === gg.o.ia ? gg.o.ib : gg.o.ia;
+      if (grid.lit[lo]) {
+        gg.spend(lo);
+        continue;
+      }
+      grid.cut.delete(edgeKey(gg.o.ia, gg.o.ib));
+      gg.edge.a = hi;
+      gg.edge.b = lo;
+      grid.feed(gg.edge);
     }
   };
   const grid: FireGrid = new FireGrid(
@@ -183,24 +220,17 @@ export function buildC2Gangorras(ctx: Ctx): Room {
     () => ctx.sfx('spread'),
   );
 
-  // ══ A PAREDE DA PORTA: FAZER sobre o arco, a CÓPIA ao lado, «ACENDER UM» e o soquete ══
+  // ══ A PAREDE DA PORTA: DIZER sobre o arco, a CÓPIA ao lado (a porta não diz quantos fogos) e, embaixo da cópia, a PLACA do julgamento ══
   const WZ = Z0 + 0.03;
   const PW = REDE.parede;
   const modelo = kit.inscribe({ words: [REDE.alvo], x: PW.modelo[0], y: PW.modelo[1], z: WZ, nx: 0, nz: 1, size: PW.modelo[2], age: 0.15, seed: 631, frame: true });
   const copia = kit.inscribe({ words: [null], x: PW.copia[0], y: PW.copia[1], z: WZ, nx: 0, nz: 1, size: PW.copia[2], age: 0.15, seed: 633, frame: true });
   const live = makeLivePanel(copia);
   live.draw([]);
-  const frase = kit.inscribe({ words: ['acender', 'n1'], x: PW.frase[0], y: PW.frase[1], z: WZ, nx: 0, nz: 1, size: PW.frase[2], age: 0.2, seed: 635, lead: true });
-  const [sx0, sy0] = PW.soquete;
-  kit.box(0.3, 0.3, 0.14, kit.stone, sx0, sy0, Z0 + 0.07, false);
-  boxes.push({ min: V(sx0 - 0.15, sy0 - 0.15, Z0), max: V(sx0 + 0.15, sy0 + 0.15, Z0 + 0.15) });
-  rects.push([sx0 - 0.15, Z0 - 0.05, sx0 + 0.15, Z0 + 0.15, sy0 + 0.15]); // (o soquete sai 15 cm da parede: §124)
-  const sockMat = new THREE.MeshBasicMaterial({ color: 0x2a1a14, fog: false });
-  {
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.08, 6), sockMat);
-    dot.position.set(sx0, sy0, Z0 + 0.145);
-    kit.group.add(dot);
-  }
+  // a placa: o dado de Peso parado nela, com o fogo parado, faz a Casa ler o chão (o gesto do capítulo; a Lousa de Pedra o ensina logo antes)
+  const [plx, plz, plh] = REDE.placa;
+  const placa = makePlate(kit, ctx, { x: plx, z: plz, half: plh, quiet: () => ctx.die.face === 3 && ctx.die.thrown });
+  boxes.push(...placa.boxes);
 
   // ══ A LUZ (tochas nas paredes dos lados, longe das escritas e dos braseiros) ══
   for (const sx of [-1, 1]) {
@@ -211,7 +241,7 @@ export function buildC2Gangorras(ctx: Ctx): Room {
   }
   // ══ A VERGA E O TETO (o capítulo do Peso: viga reta, mísula, laje) ══
   // vigas de pedra lavrada de parede a parede, a cada 2,8 m (o passo da grade), com o fundo a 5 cm acima do teto do dado; a do fundo rente à
-  // parede da porta, por cima do FAZER; a do meio da grade rachou e levou o estribo. Em cima da grade, entre as vigas, as nervuras desenham as
+  // parede da porta, por cima do glifo; a do meio da grade rachou e levou o estribo. Em cima da grade, entre as vigas, as nervuras desenham as
   // nove casas. As mísulas descem abaixo do teto do dado: têm caixa.
   const BEAM_Y = RH + 0.05;
   const beamsZ = [Z0 + 0.3, -16.8, -14.0, -11.2, -8.4, -5.6, -2.8];
@@ -261,11 +291,10 @@ export function buildC2Gangorras(ctx: Ctx): Room {
   kit.group.userData.ownShadows = false;
 
   // ══ O ESTADO ══
-  let used = 0; // ignições gastas («ACENDER UM»)
-  let stopT = 0; // há quanto tempo o fogo parou
+  let readT = 0; // há quanto tempo o dado de Peso descansa na placa com o fogo parado
   let failT = -1;
   let solved = false;
-  let readT = 0;
+  let openT = 0;
   let doorK = 0;
   let releaseDie = false;
   let holdFire = false; // (acabou de acender: o fogo espera o dado voltar à mão, o fim da cena do dado queimando)
@@ -273,24 +302,26 @@ export function buildC2Gangorras(ctx: Ctx): Room {
   const drawingLines = () => [...grid.burnt].map((k) => k.split('-').map(Number) as [number, number]);
   const resetAll = () => {
     grid.clear();
+    pend.clear();
     for (const gg of gangs) gg.reset();
-    used = 0;
-    stopT = 0;
-    failT = -1;
+    placa.reset();
     readT = 0;
+    failT = -1;
+    openT = 0;
     holdFire = false;
   };
   // as pontas das calhas assentadas mandam no sentido da aresta (só enquanto o fogo não decidiu nada nela)
   const syncEdges = () => {
     for (const gg of gangs) {
       const key = edgeKey(gg.o.ia, gg.o.ib);
-      if (grid.burnt.has(key) || grid.cut.has(key) || grid.progress(gg.edge.a, gg.edge.b) > 0) continue;
+      if (grid.burnt.has(key) || grid.cut.has(key) || grid.busy(gg.edge)) continue;
       const lo = gg.low();
       if (lo === null) continue;
       gg.edge.b = lo;
       gg.edge.a = lo === gg.o.ia ? gg.o.ib : gg.o.ia;
     }
   };
+  const dieOnPlate = () => ctx.die.face === 2 && ctx.die.state === 'rest' && placa.holds() && placa.down;
 
   const update = (dt: number, t: number) => {
     gate.tick();
@@ -298,65 +329,56 @@ export function buildC2Gangorras(ctx: Ctx): Room {
     if (d.state === 'hand') releaseDie = false;
     const quiet = d.face === 3 && d.thrown; // (o dado de Fogo arremessado cai nas calhas o tempo todo: «Leve demais» é para quem o PÕE nelas)
     for (const gg of gangs) gg.update(dt, t, quiet);
+    placa.update(dt);
     syncEdges();
+    settle();
     // o fogo (parado durante a cena do dado queimando: o relógio começa com o dado já na mão; uma fala do dado depois não o para)
     if (holdFire && d.state === 'hand') holdFire = false;
     grid.update(holdFire ? 0 : dt, t);
     if (solved) {
-      readT += dt;
+      openT += dt;
     } else if (failT >= 0) {
-      // (L2/L3, DESIGN.md §159) a cópia não pisca o que o fogo escreveu: o fogo fica à vista um instante, a Casa recusa e, no escuro, tudo volta
+      // (L2/L3, DESIGN.md §159) a cópia não pisca o que o fogo escreveu: a Casa recusa e, no escuro, tudo volta
       if (!ctx.paused() && failT < 90) failT -= dt; // (99: esperando o escuro terminar)
-      live.draw([], [], '#ffb048', 0.3);
       if (failT < 0) {
         failT = 99; // (o escuro: espera a Casa repor)
         ctx.recusa();
       }
     } else {
-      // acender: uma ignição só; a segunda responde com o erro
+      // acender: quantos fogos quiser (a porta não diz); um braseiro aceso não pega de novo
       braz.forEach((b, i) => {
-        if (!b.touched() || !gate.take()) return;
-        if (used >= REDE.n) {
-          ctx.sfx('error');
-          return;
-        }
-        used++;
+        if (!b.touched() || !gate.take() || grid.lit[i]) return;
         holdFire = true;
         grid.ignite(i);
         ctx.sfx('ignite', `gang${i}`);
       });
-      live.draw([], [], '#ffb048', 0.3); // (L2: a cópia não acompanha ao vivo; fica vazia até a Casa aceitar)
-      // a leitura: 2 s depois de o fogo parar
-      if (used > 0 && !grid.running()) {
-        if (!ctx.paused()) stopT += dt;
-        if (stopT > 2) {
-          stopT = 0;
+      // o julgamento: o dado de Peso parado na placa, com o fogo parado (nada correndo, nenhuma calha em espera)
+      if (dieOnPlate() && !grid.running() && !pend.size && !holdFire) {
+        if (!ctx.paused()) readT += dt;
+        if (readT > READ) {
+          readT = 0;
           if (grid.writes(REDE.alvo)) {
             solved = true;
             ctx.sfx('piece');
             ctx.sfx('door');
             door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
           } else {
-            failT = 1.2; // (o fogo à vista um instante; depois a recusa)
+            failT = 0.6; // (um instante; depois a recusa)
           }
         }
-      } else stopT = 0;
+      } else readT = 0;
     }
-    if (solved) live.draw(grid.points().length ? grid.points() : [0, 2, 4, 8], grid.burnt.size ? drawingLines() : [[0, 4], [2, 4], [4, 8]], '#ffd36b', 1.2);
-    sockMat.color.setHex(solved ? 0xffd36b : used > 0 ? 0xff7a2e : 0x2a1a14);
-    frase.panels.forEach((p) => {
-      const on = solved ? 1 : p.id === 'acender' ? (grid.points().length ? 0.7 : 0) : p.id === 'n1' ? used : 0;
-      p.fire = (p.fire ?? 0) + (on - (p.fire ?? 0)) * Math.min(1, dt * 6);
-    });
-    for (const p of modelo.panels) p.fire = solved && readT > 0.6 ? Math.min(1, (readT - 0.6) * 2) : 0;
-    doorK += ((solved && readT > 1.0 ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
+    if (solved) live.draw(grid.points().length ? grid.points() : [2, 4, 5, 8], grid.burnt.size ? drawingLines() : [[2, 4], [4, 5], [4, 8]], '#ffd36b', 1.2);
+    else live.draw([], [], '#ffb048', 0.3); // (L2: a cópia não acompanha ao vivo; fica vazia até a Casa aceitar)
+    for (const p of modelo.panels) p.fire = solved && openT > 0.6 ? Math.min(1, (openT - 0.6) * 2) : 0;
+    doorK += ((solved && openT > 1.0 ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
     door.setOpen(doorK);
   };
 
-  // (L3) a recusa: os braseiros apagam, as calhas voltam ao começo com óleo novo, a ignição volta
+  // (L3) a recusa: os braseiros apagam, as calhas voltam ao começo com óleo novo, a placa sobe
   const recomecar = () => {
     resetAll();
-    releaseDie = true; // (o dado que ficou na peça não pede outro julgamento: volta para a mão)
+    releaseDie = true; // (o dado que ficou na placa ou numa calha não pede outro julgamento: volta para a mão)
   };
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__gangorras = {
@@ -364,7 +386,8 @@ export function buildC2Gangorras(ctx: Ctx): Room {
         lit: grid.points(),
         burnt: [...grid.burnt],
         cut: [...grid.cut],
-        used,
+        pend: [...pend].map((gg) => gg.o.ia + '-' + gg.o.ib),
+        placa: placa.down,
         solved,
         fail: failT,
         door: +doorK.toFixed(2),
@@ -372,6 +395,7 @@ export function buildC2Gangorras(ctx: Ctx): Room {
       }),
       cell: (i: number) => cell(i),
       bowl: (i: number) => braz[i].bowl.toArray(),
+      placa: () => [plx, 0, plz],
       aim: (k: number, side: number) => gangs[k].aimPoint(side).toArray(),
       REDE,
       group: kit.group, // (testes: contar os desenhos da sala)
@@ -441,15 +465,15 @@ export function buildC2Gangorras(ctx: Ctx): Room {
       }
       return y;
     },
-    // o dado de Peso numa calha fica (é ele que a segura virada); o de Fogo volta sozinho; depois do erro, o de Peso também volta
-    holdsDie: () => !releaseDie && ctx.die.face === 2 && gangs.some((gg) => gg.dieOn()),
+    // o dado de Peso numa calha (é ele que a segura virada) ou na placa fica; o de Fogo volta sozinho; depois do erro, o de Peso também volta
+    holdsDie: () => !releaseDie && ctx.die.face === 2 && (gangs.some((gg) => gg.dieOn()) || placa.holds()),
     exitReached: () => ctx.player.pos.z < Z0 - 1.2,
     update(dt, t) {
       kit.tick(dt, t);
       update(dt, t);
     },
     recomecar,
-    estado: () => ({ used, acesos: grid.points().length, gangs: gangs.map((gg) => gg.low()), falha: failT >= 0 }),
+    estado: () => ({ acesos: grid.points().length, gangs: gangs.map((gg) => gg.low()), placa: placa.down, falha: failT >= 0 }),
     reset() {
       resetAll();
       solved = false;
@@ -458,18 +482,18 @@ export function buildC2Gangorras(ctx: Ctx): Room {
       releaseDie = false;
     },
     skip() {
-      // resolvida: as calhas como na resposta, o FAZER aceso no chão e a porta aberta, sem som
+      // resolvida: as calhas como na resposta, o DIZER aceso no chão e a porta aberta, sem som
       gangs.forEach((gg, k) => gg.force(SOLUCAO.baixa[k]));
       syncEdges();
-      for (const i of [8, 4, 0, 2]) braz[i].light(true, true);
-      grid.lit = grid.lit.map((_, i) => [8, 4, 0, 2].includes(i));
-      for (const [a, b] of [[8, 4], [4, 0], [4, 2]]) {
+      const pts = [2, 4, 5, 8];
+      for (const i of pts) braz[i].light(true, true);
+      grid.lit = grid.lit.map((_, i) => pts.includes(i));
+      for (const [a, b] of [[5, 4], [4, 2], [4, 8]]) {
         grid.burnt.add(edgeKey(a, b));
         edges.find((e) => edgeKey(e.a, e.b) === edgeKey(a, b))?.vis?.set(1, true);
       }
-      used = REDE.n;
       solved = true;
-      readT = 99;
+      openT = 99;
       doorK = 1;
       door.setOpen(1);
       door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));

@@ -1,35 +1,35 @@
-// Verifica «As Gangorras» (capítulo 2, sala 6, nível 5; docs/cap2/puzzles.md, ficha s6, 3ª rodada; DESIGN.md §131; a sala:
-// src/scene/rooms/c2gangorras.ts, que guarda a REDE e a geometria num bloco `const REDE = {...}` que este verificador LÊ do arquivo: os dois
-// não se separam). Uso: node tools/verify_c2_gangorras.mjs
+// Verifica «As Gangorras» (capítulo 2, sala 6; faixa 3 pela régua nova, docs/DIFICULDADE.md §11.2, item 9; DESIGN.md §131 e §174; a
+// sala: src/scene/rooms/c2gangorras.ts, que guarda a REDE e a geometria num bloco `const REDE = {...}` que este verificador LÊ do arquivo: os
+// dois não se separam). Uso: node tools/verify_c2_gangorras.mjs
 //
-// Fogo + Peso. O chão do Fio de Fogo de novo: nove braseiros em grade (casas 0..8, linha a linha, como os glifos: a linha 0 é a do FUNDO, a da
-// porta, onde está o modelo; a coluna 0 é a da esquerda de quem olha para lá), ligados por canaletas de óleo que descem num sentido só (os
-// chevrons mostram). CINCO trechos são GANGORRAS: uma calha de pedra num eixo; o óleo corre para a ponta mais BAIXA e o fogo desce com ele.
-//   · o dado de Peso (2) numa ponta faz essa ponta descer (o mais pesado desce; no meio, perto do eixo, não vira);
-//   · gangorra IGUAL (IGUAL talhado nas bochechas do eixo; nada preso nela): recolhido o dado, ela FICA como está (a lição do Contrapeso);
-//   · gangorra que PENDE (uma pedra PEQUENA presa numa ponta): recolhido o dado, ela volta para o lado da pedra (1 contra 0);
-//   · o fogo precisa do dado na mão: enquanto ele pesa numa calha, não há Fogo.
-//   · cada calha tem UMA carga de óleo: quando um braseiro pega, o fogo desce pelas calhas que, naquela hora, descem DELE e estão assentadas; a
-//     poça das calhas que descem PARA ele queima ali mesmo (o fogo não sobe) e a calha fica gasta. Uma calha que acabou de virar só está
-//     assentada depois de o óleo escorrer até a ponta nova (`vira` + `oleo`).
-// A porta: «ACENDER UM» (uma ignição; o soquete conta) e o glifo FAZER grande sobre o arco, com a CÓPIA (a casa lisa) ao lado: a Casa lê pontos
-// (braseiros acesos) e linhas (canaletas e calhas por onde o fogo correu) quando o fogo para.
+// Fogo + Peso. O chão do Fio de Fogo: nove braseiros em grade (casas 0..8, linha a linha, como os glifos: a linha 0 é a do FUNDO, a da porta; a
+// coluna 0 é a da esquerda de quem olha para lá), ligados por canaletas de óleo FIXAS (descem num sentido só; os chevrons mostram) e por SETE
+// GANGORRAS: uma calha de pedra num eixo; o óleo corre para a ponta mais BAIXA e o fogo desce com ele.
+//   · o dado de Peso (2) numa ponta faz essa ponta descer; IGUAL (talhado no eixo) fica como o dado deixa; a que PENDE (uma pedra presa numa
+//     ponta) volta para a pedra quando o dado sai; o fogo precisa do dado na mão.
+//   · cada calha tem UMA carga de óleo: quando um braseiro pega, o fogo desce pelas calhas assentadas que descem DELE; a poça das que descem PARA
+//     ele queima ali mesmo (o fogo não sobe) e a calha fica gasta, sem linha. A canaleta FIXA está sempre cheia: o fogo corre nela mesmo que o
+//     braseiro de baixo já arda (e risca a linha).
+//   · (4ª rodada) a calha que está VIRANDO quando um braseiro dela pega: com o dado em cima, a poça derrama e queima ali (gasta); solta (voltando
+//     para a pedra, ou terminando de cair), ela decide quando assenta: a ponta baixa acesa, a poça queima; a alta acesa, o fogo desce por ela.
+//     Assim a hora não decide nada que o sentido final não decida (sem isto, segurar a que pende e acender logo depois de soltar era um atalho).
+// A porta (4ª rodada): só o glifo DIZER grande sobre o arco e a CÓPIA (a casa lisa) ao lado. Não diz quantos fogos. Embaixo da cópia, uma PLACA:
+// o dado de Peso parado nela é o gesto de julgamento do capítulo (a Lousa de Pedra, logo antes, ensina: a Casa lê quando o dado pesa na placa).
+// A Casa lê, com o fogo parado: os pontos (braseiros acesos) e as linhas (canaletas e calhas por onde o fogo correu). Errou: a recusa e o escuro
+// (L3), e tudo volta.
 //
-// A 3ª RODADA (o que a ficha da 2ª não aguentava no espaço, e o que mudou):
-//  · a rede da ficha CRUZAVA: a canaleta fixa 1→3 passava por baixo do eixo da gangorra 0–4 (as duas diagonais do mesmo quadrado) e a 5→1 pelo
-//    eixo da 2–4. Uma calha que vira não pode ter uma canaleta passando embaixo do eixo. FAZER usa três diagonais (0–4, 2–4, 4–8): as outras
-//    diagonais desses quadrados ficam proibidas, e as canaletas fixas são refeitas nas bordas (3→0, 6→3, 6→7, 7→4, 1→0).
-//  · a ficha tinha uma isca (a 1–2, que fica como está). Esta rodada põe a terceira camada que o nível 5 pede: uma calha que SAI de um ponto do
-//    glifo e tem de ser virada para ENTRAR nele (a 5–8, que começa vazando do 8 para o 5). A regra a entender é uma só: as calhas do desenho
-//    descem a partir da ignição; as que encostam no desenho por fora têm de descer PARA ele. «Virar tudo» vaza pela 1–2; «virar só as do
-//    desenho» vaza pela 5–8; «fogo no centro» não alcança o 8.
-//  · o tempo: o motor é o de verdade (o Fio corria em 0,6 s; aqui 0,8 s por calha, o relógio parado durante a cena do dado queimando). O verificador
-//    prova que segurar a que pende DEPOIS de acender (o truque da s16) não chega a tempo aqui: a calha virada leva `vira` + `oleo` para assentar.
+// A 4ª RODADA (07/12, a régua nova): de 144 combinações (1 em 144) para um espaço de milhares, e uma ideia que a sala não tinha. FAZER não serve
+// (provado abaixo): todo par de pontos vizinhos de FAZER é linha, e então a ordem dos fogos nunca pode decidir nada além de uma corrida. DIZER
+// (2, 4, 5, 8; as linhas 2–4, 4–5 e 4–8) tem dois pares de pontos vizinhos SEM linha (2–5 e 5–8): ali a calha tem de se GASTAR, e quem a gasta
+// é a ORDEM dos fogos. Duas ideias:
+//   1. acender PRIMEIRO, sozinho, o braseiro em que a que pende 5→8 desce (o 8): a poça dela queima no 8 e ela nunca mais leva fogo;
+//   2. o 8 aceso «à toa» ainda ganha a linha 4–8, porque ela é uma canaleta FIXA (sempre cheia): o fogo que vem do centro depois a risca.
+// O segundo fogo é no 5 (a que pende 4–5 só leva do 5 para o centro).
 import { readFileSync, readdirSync } from 'node:fs';
 
 const SRC = readFileSync(new URL('../src/scene/rooms/c2gangorras.ts', import.meta.url), 'utf8');
-// o motor: scene.ts e os módulos dele em engine/ (DESIGN.md §145–146; a física e o posicionar do dado moram em engine/die.ts). Nos módulos, o
-// estado do createScene chega pelo contexto (`cx.animT`...): tira-se o `cx.` para ler o texto como era no scene.ts
+// o motor: scene.ts e os módulos dele em engine/ (DESIGN.md §145–146). Nos módulos, o estado do createScene chega pelo contexto (`cx.animT`...):
+// tira-se o `cx.` para ler o texto como era no scene.ts
 const SCENE = [
   readFileSync(new URL('../src/scene/scene.ts', import.meta.url), 'utf8'),
   ...readdirSync(new URL('../src/scene/engine/', import.meta.url)).filter((f) => f.endsWith('.ts')).sort().map((f) => readFileSync(new URL(`../src/scene/engine/${f}`, import.meta.url), 'utf8')),
@@ -43,6 +43,7 @@ const check = (c, m) => {
   if (!c) fail = true;
 };
 const note = (m) => console.log(`  ${m}`);
+const t0 = Date.now();
 
 // ── a rede e a geometria, lidas da sala ──
 const mm = SRC.match(/const REDE = (\{[\s\S]*?\});\s*\/\/ fim da REDE/);
@@ -53,6 +54,8 @@ if (!mm) {
 }
 const REDE = JSON.parse(mm[1]);
 const { fixas: FIXAS, gang: GANG } = REDE;
+const solM = SRC.match(/const SOLUCAO = \{ baixa: \[([\d, ]+)\], fogo: \[([\d, ]+)\] \}/);
+const SOL_SALA = solM ? { baixa: solM[1].split(',').map(Number), fogo: solM[2].split(',').map(Number) } : null;
 // ── o motor, lido de scene.ts e engine/ ──
 const num = (re, nome) => {
   const x = SCENE.match(re);
@@ -68,69 +71,119 @@ const REST_T = num(/if \(restTimer > ([\d.]+)\) \{\s*dieState = 'rest'/, 'o temp
 const PLACE_RANGE = num(/const PLACE_RANGE = ([\d.]+)/, 'PLACE_RANGE');
 const R = num(/const R = ([\d.]+);\s*let dieRoll/, 'o raio do dado');
 const EYE = num(/const EYE = ([\d.]+)/, 'a altura do olho');
+const RECALL = num(/dieState === 'returning'\) \{\s*animT \+= dt \/ ([\d.]+)/, 'o voo do recolher');
 const pausaNaCena = /grid\.update\(holdFire \? 0 : dt/.test(SRC) && /if \(holdFire && d\.state === 'hand'\) holdFire = false/.test(SRC) && /holdFire = true;\s*grid\.ignite\(/.test(SRC);
 
 const ln = (a, b) => `${Math.min(a, b)}-${Math.max(a, b)}`;
-const g = W[REDE.alvo].g;
-const alvoDe = (gg) => ({ p: [...new Set([...(gg.p || []), ...gg.l.flat()])].sort((a, b) => a - b).join(), l: gg.l.map(([a, b]) => ln(a, b)).sort().join() });
-const ALVO = alvoDe(g);
-const PEND = GANG.findIndex((s) => s.t === 'PENDE');
-const IGUAIS = GANG.map((s, i) => i).filter((i) => GANG[i].t === 'IGUAL');
+const alvoDe = (gg) => ({ p: [...new Set([...(gg.p || []), ...gg.l.flat()])].sort((a, b) => a - b), l: gg.l.map(([a, b]) => ln(a, b)).sort() });
+const ALVO = alvoDe(W[REDE.alvo].g);
+const PEND = GANG.map((s, k) => k).filter((k) => GANG[k].t === 'PENDE');
+const IGUAIS = GANG.map((s, k) => k).filter((k) => GANG[k].t === 'IGUAL');
 const outra = (s, x) => (s.e[0] === x ? s.e[1] : s.e[0]);
+const inicio = GANG.map((s) => s.baixa);
+const nomeG = (k) => GANG[k].e.join('–');
 
-// a rede dirigida: `baixa[k]` = a ponta baixa da gangorra k (o óleo e o fogo descem PARA ela)
-const rede = (baixa) => [...FIXAS, ...GANG.map((s, k) => [outra(s, baixa[k]), baixa[k]])];
-// o fogo sem pressa (nada vira depois de acender): o que acende e o que queima a partir das ignições `ss`
-const queima = (E, ss) => {
-  const lit = new Set(ss);
-  const usadas = new Set();
-  for (let ch = true; ch; ) {
-    ch = false;
-    for (const [a, b] of E) if (lit.has(a) && !usadas.has(ln(a, b))) (usadas.add(ln(a, b)), lit.add(b), (ch = true));
-  }
-  return { p: [...lit].sort((a, b) => a - b).join(), l: [...usadas].sort().join() };
-};
-// o MOTOR de verdade, quadro a quadro (a `FireGrid` de firegrid.ts com o `onLit` da sala): as corridas na ordem em que entraram, as canaletas
-// fixas primeiro e as calhas depois (a ordem de `edges` na sala); quando uma casa pega, as calhas encostadas nela que não levam o fogo dali
-// (descem PARA ela) se gastam na hora, mesmo que a outra ponta pegue depois. `queima` acima é a conta sem ordem; as duas têm de dar o mesmo.
-const motor = (baixa, ss, dt = 1 / 60) => {
-  const E = [...FIXAS.map(([a, b]) => ({ a, b, g: -1 })), ...GANG.map((s, k) => ({ a: outra(s, baixa[k]), b: baixa[k], g: k }))];
-  const lit = Array(9).fill(false);
-  const t = Array(9).fill(Infinity);
-  let now = 0;
+// ══ O MOTOR (por eventos; o tempo em passos de 0,05 s; a ordem de um quadro é a da sala: as corridas terminam, depois o fogo da mão) ══
+// `cfg[k]` = a ponta baixa (assentada) da gangorra k; `seq` = os braseiros que a mão acende, em ordem; `gaps[j]` = o tempo do fogo (o relógio
+// parado durante a cena do dado queimando) entre a ignição j e a j+1, em passos; Infinity = depois de tudo parar.
+// `choose(opts)` decide, quando um braseiro pega PELO FOGO, o que o dado pode estar fazendo numa calha encostada nele (o dado não está na mão):
+//   'normal' (a calha como está), 'kill' (o dado em cima, virando: a poça derrama ali e ela se gasta; precisa de T_PESA desde o último fogo da mão),
+//   'flip' (o dado em cima e ela JÁ assentada do outro lado: precisa de T_LATE). Superconjunto do que um dado só consegue (vários de uma vez).
+const U = 0.05;
+const RUN = Math.round(REDE.corre / U);
+const T_PESA = Math.min(PLACE_ANIM, 0.1) + REST_T; // (arremessar a 1 m leva ~0,1 s; o dado só pesa parado)
+const T_LATE = T_PESA + REDE.vira + REDE.oleo;
+const ALVO_P = new Set(ALVO.p);
+const ALVO_L = new Set(ALVO.l);
+function sim(cfg, seq, gaps, choose = null, alvo = null) {
+  const E = [...FIXAS.map(([a, b]) => ({ a, b, g: -1 })), ...GANG.map((s, k) => ({ a: outra(s, cfg[k]), b: cfg[k], g: k }))];
+  const lit = Array(9).fill(-1);
   const burnt = new Set();
   const cut = new Set();
   let runs = [];
+  let ord = 0;
+  let now = 0;
+  let last = 0;
+  let extra = false; // (um ponto ou uma linha que o alvo não tem: daqui não volta; `alvo` corta a conta aí)
+  const ess = [];
+  const eff = [...cfg]; // (a montagem que equivale ao que o dado fez segurando: gastar no braseiro que pegou = ter descido para ele)
   const busy = (e) => burnt.has(ln(e.a, e.b)) || cut.has(ln(e.a, e.b)) || runs.some((r) => r.e === e);
-  const ignite = (i) => {
-    if (lit[i]) return;
-    lit[i] = true;
-    t[i] = now;
-    for (const e of E) if (e.g >= 0 && (e.a === i || e.b === i) && !busy(e) && e.a !== i) cut.add(ln(e.a, e.b)); // (onLit)
-    for (const e of E) if (e.a === i && !busy(e)) runs.push({ e, u: 0 });
-  };
-  ss.forEach(ignite);
-  for (let n = 0; runs.length && n < 100000; n++) {
-    now += dt;
-    for (const r of [...runs]) {
-      r.u += dt / REDE.corre;
-      if (r.u >= 1) {
-        runs.splice(runs.indexOf(r), 1);
-        burnt.add(ln(r.e.a, r.e.b));
-        ignite(r.e.b);
+  const light = (i, mao) => {
+    lit[i] = now;
+    if (alvo && !alvo.p.has(i)) extra = true;
+    // (o fogo que já corre numa calha não para: chega e risca, mesmo que o braseiro de baixo tenha pegado por outro caminho; é a FireGrid)
+    for (const e of E) {
+      if (e.g < 0 || (e.a !== i && e.b !== i) || busy(e)) continue;
+      let op = 'normal';
+      if (!mao && choose) {
+        const dt = (now - last) * U;
+        const opts = ['normal'];
+        if (dt >= T_PESA - 1e-9) opts.push('kill');
+        if (dt >= T_LATE - 1e-9) opts.push('flip');
+        if (opts.length > 1) op = opts[choose(opts)];
       }
+      if (op === 'kill') {
+        cut.add(ln(e.a, e.b));
+        eff[e.g] = i;
+        continue;
+      }
+      if (op === 'flip') ([e.a, e.b] = [e.b, e.a]), (eff[e.g] = e.b);
+      if (e.a !== i) cut.add(ln(e.a, e.b));
     }
+    for (const e of E) if (e.a === i && !busy(e)) runs.push({ e, end: now + RUN, o: ord++ });
+  };
+  let k = 0;
+  let next = 0;
+  for (let guard = 0; guard < 10000 && !extra; guard++) {
+    runs.sort((x, y) => x.end - y.end || x.o - y.o);
+    const rEnd = runs.length ? runs[0].end : Infinity;
+    if (k < seq.length && (next < rEnd || (next === Infinity && !runs.length))) {
+      if (next === Infinity) next = now;
+      now = next;
+      const i = seq[k];
+      if (lit[i] < 0) {
+        last = now;
+        ess.push(i);
+        light(i, true);
+      }
+      k++;
+      next = k < seq.length ? (gaps[k - 1] === Infinity ? Infinity : now + gaps[k - 1]) : Infinity;
+      continue;
+    }
+    if (!runs.length) break;
+    const r = runs.shift();
+    now = r.end;
+    const key = ln(r.e.a, r.e.b);
+    burnt.add(key);
+    if (alvo && !alvo.l.has(key)) extra = true;
+    if (lit[r.e.b] < 0) light(r.e.b, false);
   }
-  return { p: lit.map((v, i) => (v ? i : -1)).filter((i) => i >= 0).join(), l: [...burnt].sort().join(), t };
-};
-const escreveCom = (alvo) => (baixa, ss) => {
-  const r = motor(baixa, ss);
-  return r.p === alvo.p && r.l === alvo.l;
-};
-const escreve = escreveCom(ALVO);
-const inicio = GANG.map((s) => s.baixa);
-const fmt = (baixa, s) => `fogo em ${[].concat(s).join(' e ')}; ${GANG.map((x, k) => `${outra(x, baixa[k])}→${baixa[k]}${x.t === 'PENDE' ? '(pende)' : ''}`).join(', ')}`;
-// as configurações que o jogador consegue montar antes de acender: as IGUAL em qualquer sentido; a que PENDE no da pedra (o dado está na mão)
+  return { p: lit.map((v, i) => (v >= 0 ? i : -1)).filter((i) => i >= 0), l: [...burnt].sort(), ess, t: lit, extra, eff };
+}
+const escreveR = (r, a = ALVO) => !r.extra && r.p.join() === a.p.join() && r.l.join() === a.l.join();
+// todos os desfechos de um plano, com o dado segurando calhas no meio da corrida (no máximo `maxH` seguradas; a busca corta no 1º ponto a mais)
+function desfechos(cfg, seq, gaps, maxH = 2, a = ALVO) {
+  const alvo = { p: new Set(a.p), l: new Set(a.l) };
+  const out = [];
+  const stack = [[]];
+  while (stack.length) {
+    const pre = stack.pop();
+    let idx = 0;
+    const pts = [];
+    const r = sim(cfg, seq, gaps, (opts) => {
+      const c = idx < pre.length ? pre[idx] : 0;
+      if (idx >= pre.length) pts.push(opts.length);
+      idx++;
+      return c;
+    }, alvo);
+    const nh = pre.filter((x) => x > 0).length;
+    out.push({ ...r, holds: nh, pre });
+    if (nh < maxH) for (let j = 0; j < pts.length; j++) for (let c = 1; c < pts[j]; c++) stack.push([...pre, ...Array(j).fill(0), c]);
+  }
+  return out;
+}
+
+// ── os planos: as montagens possíveis (as IGUAL em qualquer sentido; as que pendem no da pedra) × as sequências de fogo × as horas ──
 const configs = [];
 for (let m = 0; m < 1 << IGUAIS.length; m++) {
   const b = [...inicio];
@@ -139,86 +192,219 @@ for (let m = 0; m < 1 << IGUAIS.length; m++) {
   });
   configs.push(b);
 }
+const perms = (arr, n) => (n === 0 ? [[]] : arr.flatMap((x) => perms(arr.filter((y) => y !== x), n - 1).map((p) => [x, ...p])));
+// as horas que importam: o fogo corre uma calha em RUN passos; os desfechos só mudam quando uma hora cruza um múltiplo de RUN
+const G = [2, 8, RUN - 1, RUN, RUN + 1, RUN + 8, 2 * RUN - 1, 2 * RUN, 2 * RUN + 1, 2 * RUN + 8, 3 * RUN - 1, 3 * RUN, 3 * RUN + 1, 3 * RUN + 8, Infinity];
+const G4 = [2, RUN, RUN + 1, 2 * RUN + 1, Infinity];
+const gapsDe = (n, set) => (n <= 0 ? [[]] : set.flatMap((g) => gapsDe(n - 1, set).map((r) => [g, ...r])));
+const fmtCfg = (b) => GANG.map((s, k) => `${outra(s, b[k])}→${b[k]}${s.t === 'PENDE' ? '(pende)' : ''}`).join(', ');
+const fmt = (b, ess) => `fogo em ${ess.join(' e depois ')}; ${fmtCfg(b)}`;
+const PTS = ALVO.p;
 
-console.log('── a rede e a regra ──');
-{
-  // a conta sem ordem (`queima`) e o motor quadro a quadro dão o mesmo em TODA montagem (até a que pende virada) e toda ignição, uma ou duas
-  const dif = [];
-  let n = 0;
-  for (let m = 0; m < 1 << GANG.length; m++) {
-    const b = GANG.map((s, k) => ((m >> k) & 1 ? outra(s, inicio[k]) : inicio[k]));
-    for (let a = 0; a < 9; a++)
-      for (let c = a; c < 9; c++) {
-        const ss = a === c ? [a] : [a, c];
-        const q = queima(rede(b), ss);
-        const r = motor(b, ss);
-        n++;
-        if (q.p !== r.p || q.l !== r.l) dif.push(`${fmt(b, ss)}: conta ${q.p} / ${q.l}, motor ${r.p} / ${r.l}`);
+console.log(`── a rede (${GANG.length} gangorras: ${IGUAIS.length} IGUAL e ${PEND.length} que pendem; ${FIXAS.length} canaletas fixas) e o alvo ──`);
+check(REDE.alvo === 'dizer' && ALVO.p.join() === '2,4,5,8' && ALVO.l.join() === '2-4,4-5,4-8', `o alvo é DIZER: os pontos ${ALVO.p.join(', ')} e as linhas ${ALVO.l.join(', ')}`);
+check(GANG.length === 8 && PEND.length === 3, `oito gangorras, três com pedra (eram cinco: o item 9 pedia duas a mais; a terceira vem da corrida, ver «o tempo»)`);
+check(!/«ACENDER|'acender', 'n1'|words: \['acender'/.test(SRC) && !/REDE\.n\b/.test(SRC), 'a porta não diz quantos fogos (nem «ACENDER UM», nem soquete que conta)');
+check(/makePlate\(/.test(SRC) && Array.isArray(REDE.placa), 'o julgamento é o dado de Peso na placa embaixo da cópia (o gesto do capítulo; a Lousa de Pedra ensina logo antes)');
+check(/if \(lo === null\)[\s\S]{0,400}dieOn\(\)[\s\S]{0,200}pend\.add\(gg\)/.test(SRC) && /grid\.feed\(/.test(SRC), 'a calha que vira quando o braseiro pega: com o dado em cima, gasta; solta, decide ao assentar (a sala faz assim)');
+
+// ══ a solução ══
+console.log('── uma resposta só ──');
+const sols = new Map();
+let nPlanos = 0;
+let nSim = 0;
+// a chave de uma resposta: a montagem e os fogos da mão que fazem falta (um fogo num braseiro que o fogo do chão acenderia de qualquer jeito,
+// com a linha já correndo para ele, não muda nada: tira-se e a resposta continua)
+const minimo = (b, ess) => {
+  let cur = [...ess];
+  for (let ch = true; ch; ) {
+    ch = false;
+    for (const i of cur) {
+      const t = cur.filter((x) => x !== i);
+      if (t.length && escreveR(sim(b, t, t.map(() => Infinity).slice(1)))) {
+        cur = t;
+        ch = true;
+        break;
       }
+    }
   }
-  note(`(a conta sem ordem erra em ${dif.length} de ${n} casos, todos de uma calha cuja ponta baixa pega antes da alta: a poça queima ali e o fogo não sobe; daqui em diante tudo é contado pelo motor quadro a quadro)`);
-  check(dif.every((d) => /conta .* \/ .*, motor .* \/ /.test(d)) && dif.length > 0, 'a ordem importa (e o verificador a conta): uma calha cuja ponta baixa pega primeiro se gasta');
+  return cur;
+};
+for (const b of configs)
+  for (let n = 1; n <= 4; n++)
+    for (const seq of perms(PTS, n))
+      for (const gaps of gapsDe(n - 1, n <= 3 ? G : G4)) {
+        nPlanos++;
+        const r = sim(b, seq, gaps, null, { p: ALVO_P, l: ALVO_L });
+        nSim++;
+        if (escreveR(r)) {
+          const ess = minimo(b, r.ess);
+          const key = `${b.join()}|${ess.join()}`;
+          if (!sols.has(key)) sols.set(key, { b, ess, seq, gaps, n: 0 });
+          sols.get(key).n++;
+        }
+      }
+const SOLS = [...sols.values()];
+check(SOLS.length === 1, `uma resposta só (a montagem e os fogos que de fato acendem, em ordem), entre ${nPlanos} planos (${configs.length} montagens × as sequências de 1 a 4 fogos nos pontos do glifo × as horas entre eles): ${SOLS.map((s) => fmt(s.b, s.ess)).join(' | ')}`);
+const S = SOLS[0];
+check(S && S.ess.join() === '8,5', 'os fogos: primeiro o 8 (o canto da frente à direita), sozinho; depois o 5 (o meio da direita)');
+const viradas = S ? IGUAIS.filter((k) => S.b[k] !== inicio[k]).map(nomeG) : [];
+const ficam = S ? IGUAIS.filter((k) => S.b[k] === inicio[k]).map(nomeG) : [];
+check(viradas.join() === '2–5,7–8,4–7' && ficam.join() === '0–4,1–2', `viram-se ${viradas.join(', ')}; ficam ${ficam.join(', ')}; as três que pendem ficam na pedra`);
+check(!!SOL_SALA && S && SOL_SALA.baixa.join() === S.b.join() && SOL_SALA.fogo.join() === S.ess.join(), 'o `SOLUCAO` da sala (o `skip` e os testes) é esta resposta');
+{
+  // a hora entre os dois fogos não importa (o 8 sozinho não corre para lugar nenhum): qualquer espera serve; ao contrário, nunca
+  const boas = [];
+  const ruins = [];
+  for (const g of [...G, ...G4]) (escreveR(sim(S.b, [8, 5], [g])) ? boas : ruins).push(g);
+  check(ruins.length === 0, `o 8 e depois o 5: escreve com qualquer espera entre os dois (${boas.length} horas testadas, de 0,1 s a depois de parar): não há janela de tempo nem pressa`);
+  const inv = [...G].filter((g) => escreveR(sim(S.b, [5, 8], [g])));
+  check(inv.length === 0, 'o 5 e depois o 8, com qualquer pressa: nunca (a corrida 5→8 já começou; o fogo que corre não para)');
 }
-check(GANG[PEND]?.t === 'PENDE' && GANG.filter((s) => s.t === 'PENDE').length === 1, `uma gangorra só PENDE (${GANG[PEND].e.join('–')}, a pedra na ponta do ${GANG[PEND].baixa}); ${IGUAIS.length} IGUAL`);
-const sol = [];
-for (const b of configs) for (let s = 0; s < 9; s++) if (escreve(b, [s])) sol.push({ b, s });
-check(sol.length === 1, `uma resposta só entre ${configs.length * 9} combinações (${configs.length} montagens × 9 ignições): ${sol.map((x) => fmt(x.b, x.s)).join(' | ')}`);
-const S = sol[0];
-check(S && S.s === 8, 'o fogo vai no canto da FRENTE à DIREITA (8), não no centro');
-const viradas = S ? IGUAIS.filter((k) => S.b[k] !== inicio[k]).map((k) => GANG[k].e.join('–')) : [];
-const ficam = S ? IGUAIS.filter((k) => S.b[k] === inicio[k]).map((k) => GANG[k].e.join('–')) : [];
-check(viradas.join() === '0–4,2–4,5–8' && ficam.join() === '1–2', `viram-se ${viradas.join(', ')} (as duas do desenho para fora do centro; a 5–8 para entrar no 8); a ${ficam.join()} fica (isca)`);
-check(![...Array(9).keys()].some((s) => escreve(inicio, [s])), 'como a sala começa, nenhuma ignição escreve FAZER (é preciso virar)');
+check(![...Array(9).keys()].some((s) => configs.some((b) => escreveR(sim(b, [s], []))) ), 'nenhum fogo só escreve DIZER, em nenhuma montagem («uma ignição», o hábito do Fio e da porta de antes)');
 
-console.log('── as armadilhas ──');
-// o hábito do Fio: fogo no centro, em qualquer montagem possível
-check(!configs.some((b) => escreve(b, [4])), '«fogo no centro» (a lição do Fio) não escreve FAZER em nenhuma montagem possível');
-const centroComPende = [];
-for (let m = 0; m < 1 << GANG.length; m++) {
-  const b = GANG.map((s, k) => ((m >> k) & 1 ? outra(s, inicio[k]) : inicio[k]));
-  if (escreve(b, [4])) centroComPende.push(b);
+// ══ o dado segurando calhas no meio da corrida (o truque da s16), e o atalho do soltar ══
+console.log('── o tempo: segurar uma calha enquanto o fogo corre não abre outra resposta ──');
+check(pausaNaCena, 'o fogo da sala não corre durante a cena do dado queimando (o relógio começa com o dado já na mão)');
+note(`o dado pesa numa calha no mínimo ${T_PESA.toFixed(2)} s depois de o fogo da mão começar (pode GASTAR a calha que um braseiro alcançado pelo fogo toca, se ela estiver virando com ele em cima); assentada do outro lado, só ${T_LATE.toFixed(2)} s depois (pode LEVAR o fogo ao contrário); o fogo corre uma calha em ${REDE.corre} s`);
+{
+  const extra = new Set();
+  let nd = 0;
+  for (const b of configs)
+    for (let n = 1; n <= 3; n++)
+      for (const seq of perms(PTS, n))
+        for (const gaps of gapsDe(n - 1, G4)) {
+          for (const r of desfechos(b, seq, gaps, 2)) {
+            nd++;
+            // (segurar uma calha virada PARA o braseiro que pega é o mesmo que tê-la virado antes: conta como a montagem equivalente)
+            if (r.holds && escreveR(r) && !(minimo(r.eff, r.ess).join() === S.ess.join() && r.eff.join() === S.b.join())) extra.add(`${fmt(b, r.ess)} (segurando ${r.holds})`);
+          }
+        }
+  check(extra.size === 0, `segurando até duas calhas no meio da corrida (gastando ou virando, sem contar que o dado é um só), nenhuma resposta nova (${nd} desfechos)${extra.size ? ': ' + [...extra].slice(0, 4).join(' | ') : ''}`);
 }
-check(centroComPende.length > 0 && centroComPende.every((b) => b[PEND] !== inicio[PEND]), `...ela só escreveria com a que PENDE virada para o 8 (${centroComPende.map((b) => fmt(b, 4)).join(' | ')}): o dado teria de estar nela e na mão ao mesmo tempo`);
-// virar todas as IGUAL
-const tudo = GANG.map((s, k) => (s.t === 'IGUAL' ? outra(s, inicio[k]) : inicio[k]));
-check(![...Array(9).keys()].some((s) => escreve(tudo, [s])), '«virar todas as gangorras» não escreve FAZER com nenhuma ignição (o 2 vaza pela 1–2 para o 1)');
-// virar só as do desenho (as que ligam dois pontos do glifo)
-const pts = new Set(ALVO.p.split(',').map(Number));
-const doDesenho = GANG.map((s, k) => (s.t === 'IGUAL' && pts.has(s.e[0]) && pts.has(s.e[1]) ? outra(s, inicio[k]) : inicio[k]));
-check(![...Array(9).keys()].some((s) => escreve(doDesenho, [s])), '«virar só as do desenho» (0–4 e 2–4) não escreve FAZER: o 8 vaza pela 5–8 para o 5');
-// o glifo lido ao contrário (espelho e de ponta-cabeça)
+{
+  // o atalho do SOLTAR (por que a calha solta decide ao assentar): pôr o dado na ponta do 5 da que pende 5–8 (o óleo vem para o 5), recolher e
+  // acender o 5 antes de ela voltar. Com a regra antiga (virando = gasta), a poça queimaria no 5 e a calha morreria sem o 8 primeiro.
+  const janela = REDE.vira + REDE.oleo / 2; // (o óleo ainda do lado do 5)
+  const mao = RECALL + 0.2; // (o dado volta à mão, troca a face, voa um metro até o 5)
+  const velha = SRC.match(/if \(lo === null\)[\s\S]{0,200}/)?.[0] ?? '';
+  note(`o atalho do soltar: o óleo ainda está do lado do 5 por ${janela.toFixed(2)} s depois de soltar; recolher e acender o 5 leva uns ${mao.toFixed(1)} s: com a regra antiga caberia`);
+  const r = sim(S.b.map((x, k) => (k === GANG.findIndex((s) => s.e.join() === '5,8') ? 8 : x)), [5], []);
+  check(!escreveR(r) && r.l.includes('5-8') && /pend\.add/.test(velha + SRC), 'com a regra nova, a que pende solta e ainda voltando, quando o 5 pega, desce do 5 para o 8 ao assentar (risca 5–8): o atalho fecha');
+}
+
+// ══ as armadilhas ══
+console.log('── as armadilhas ──');
+const tudoPlanos = (pred, maxN = 4) => {
+  const ok = [];
+  for (const b of configs)
+    for (let n = 1; n <= maxN; n++)
+      for (const seq of perms(PTS, n))
+        for (const gaps of gapsDe(n - 1, n <= 3 ? G : G4)) if (pred(b, seq) && escreveR(sim(b, seq, gaps))) ok.push(fmt(b, seq));
+  return ok;
+};
+check(tudoPlanos((b, seq) => seq[0] === 4).length === 0, '«fogo no centro primeiro» (a lição do Fio) não escreve DIZER com nada depois, em nenhuma montagem nem hora: a poça da que pende 4–5 queima no centro');
+check(tudoPlanos((b, seq) => seq[0] === 5).length === 0, '«o fogo na ponta alta da que pende» (o 5 primeiro, como a cauda do FAZER de antes): a 5→8 risca a coluna');
+{
+  const tudo = GANG.map((s, k) => (s.t === 'IGUAL' ? outra(s, inicio[k]) : inicio[k]));
+  check(!perms(PTS, 2).some((seq) => escreveR(sim(tudo, seq, [Infinity]))), '«virar todas as gangorras» não escreve com nenhum par de fogos (o 4 vaza pela 0–4 para o 0, o 2 pela 1–2 para o 1)');
+  const col = GANG.findIndex((s) => s.e.join() === '2,5');
+  const colAo2 = S.b.map((x, k) => (k === col ? 2 : x));
+  check(!perms(PTS, 2).concat(perms(PTS, 3)).some((seq) => escreveR(sim(colAo2, seq, seq.map(() => Infinity).slice(1)))), '«a coluna 2–5 gasta no 2» (o outro jeito de fechá-la) não escreve com nenhuma sequência: o 2 só pode pegar pela que pende 4→2, depois do 5');
+  // acender os quatro pontos, um depois do outro (a «mão cheia»): só fecha se, por acaso, o 8 vier antes do 5 e o 2 e o 4 forem acesos à toa
+  let n4 = 0;
+  let ok4 = 0;
+  for (const seq of perms(PTS, 4))
+    for (const gaps of gapsDe(3, [2, RUN + 1, Infinity])) {
+      n4++;
+      if (escreveR(sim(S.b, seq, gaps))) ok4++;
+    }
+  note(`acender os quatro pontos (com as calhas certas), em toda ordem e pressa: ${ok4} de ${n4} escrevem, todos com o 8 antes do 5 e o 2 e o 4 já acesos pelo fogo quando a mão chega (a mão só gasta tempo)`);
+}
+// o glifo lido ao contrário, e o FAZER da porta de antes
 const espelho = (i) => Math.floor(i / 3) * 3 + (2 - (i % 3));
 const cabeca = (i) => (2 - Math.floor(i / 3)) * 3 + (i % 3);
-for (const [nome, f] of [['espelhado', espelho], ['de ponta-cabeça', cabeca]]) {
-  const alvo = alvoDe({ p: g.p.map(f), l: g.l.map(([a, b]) => [f(a), f(b)]) });
-  const esc = escreveCom(alvo);
-  check(!configs.some((b) => [...Array(9).keys()].some((s) => esc(b, [s]))), `FAZER lido ${nome} não tem resposta (a sala não tem as calhas dele)`);
+const temResposta = (alvo) => {
+  const all = [...Array(9).keys()];
+  for (const b of configs)
+    for (let n = 1; n <= 3; n++)
+      for (const seq of perms(alvo.p, n))
+        for (const gaps of gapsDe(n - 1, G4)) if (escreveR(sim(b, seq, gaps), alvo)) return true;
+  return all.length < 0;
+};
+{
+  const g = W[REDE.alvo].g;
+  const esp = alvoDe({ p: g.p.map(espelho), l: g.l.map(([a, b]) => [espelho(a), espelho(b)]) });
+  check(!temResposta(esp), 'DIZER lido espelhado (de costas para a porta) não tem resposta (a sala não tem as calhas dele)');
+  const cab = alvoDe({ p: g.p.map(cabeca), l: g.l.map(([a, b]) => [cabeca(a), cabeca(b)]) });
+  check(cab.p.join() === ALVO.p.join() && cab.l.join() === ALVO.l.join(), '(DIZER de ponta-cabeça é ele mesmo: a confusão de cima e de baixo não existe)');
+  note(`(o FAZER da porta de antes ${temResposta(alvoDe(W.fazer.g)) ? 'ainda se escreve nesta rede, e a Casa o recusa: a porta pede DIZER' : 'não se escreve nesta rede'})`);
+}
+// por que não FAZER: em FAZER, todo par de pontos vizinhos é linha
+{
+  const viz = (a, b) => a !== b && Math.max(Math.abs(Math.floor(a / 3) - Math.floor(b / 3)), Math.abs((a % 3) - (b % 3))) === 1;
+  const semLinha = (gl) => {
+    const A = alvoDe(gl);
+    const out = [];
+    for (const a of A.p) for (const b of A.p) if (a < b && viz(a, b) && !A.l.includes(ln(a, b))) out.push(ln(a, b));
+    return out;
+  };
+  check(semLinha(W.fazer.g).length === 0 && semLinha(W.dizer.g).join() === '2-5,5-8', `por que DIZER e não FAZER: FAZER não tem par de pontos vizinhos sem linha (nenhuma calha para gastar pela ordem); DIZER tem ${semLinha(W.dizer.g).join(' e ')}`);
 }
 
 console.log('── cada pista é necessária ──');
-// sem a pedra (a que pende viraria IGUAL): o centro também escreveria
 {
-  const cfg2 = [];
-  for (let m = 0; m < 1 << GANG.length; m++) cfg2.push(GANG.map((s, k) => ((m >> k) & 1 ? outra(s, inicio[k]) : inicio[k])));
-  const n2 = cfg2.reduce((a, b) => a + [...Array(9).keys()].filter((s) => escreve(b, [s])).length, 0);
-  check(n2 > 1, `sem a pedra presa (a que pende como IGUAL) haveria ${n2} respostas: a pedra é a pista que tira o fogo do centro`);
-}
-// «ACENDER UM»: com duas ignições haveria outras respostas
-{
-  let n2 = 0;
-  for (const b of configs) for (let a = 0; a < 9; a++) for (let c = a + 1; c < 9; c++) if (escreve(b, [a, c])) n2++;
-  check(n2 > 0, `«ACENDER UM» é necessário: com duas ignições haveria mais ${n2} respostas (fogo no centro e no 8, por exemplo)`);
-}
-// o modelo inteiro: sem as linhas (só os pontos), outras respostas
-{
-  const soPontos = (baixa, s) => motor(baixa, s).p === ALVO.p;
-  let n2 = 0;
-  for (const b of configs) for (let s = 0; s < 9; s++) if (soPontos(b, [s])) n2++;
-  note(`(só pelos pontos, sem as linhas, ${n2} resposta(s): aqui as linhas não tiram nem põem resposta, mas a Casa as lê, como no Fio)`);
+  const conta = (mod) => {
+    const save = GANG.map((s) => ({ ...s }));
+    mod();
+    const IG = GANG.map((s, k) => k).filter((k) => GANG[k].t === 'IGUAL');
+    const cf = [];
+    for (let m = 0; m < 1 << IG.length; m++) {
+      const b = GANG.map((s) => s.baixa);
+      IG.forEach((k, j) => {
+        if ((m >> j) & 1) b[k] = outra(GANG[k], b[k]);
+      });
+      cf.push(b);
+    }
+    const set = new Set();
+    for (const b of cf) for (let n = 1; n <= 3; n++) for (const seq of perms(PTS, n)) for (const gaps of gapsDe(n - 1, G4)) {
+      const r = sim(b, seq, gaps);
+      if (escreveR(r)) set.add(`${b.join()}|${r.ess.join()}`);
+    }
+    GANG.splice(0, GANG.length, ...save);
+    return set.size;
+  };
+  for (const k of PEND) {
+    const n = conta(() => (GANG[k] = { ...GANG[k], t: 'IGUAL' }));
+    check(n > 1, `sem a pedra da ${nomeG(k)} (ela como IGUAL) haveria ${n} respostas`);
+  }
+  // a canaleta fixa 4→8 como calha IGUAL: o 8 aceso antes a gastaria
+  const fx = FIXAS.findIndex(([a, b]) => ln(a, b) === '4-8');
+  const savedF = FIXAS.map((f) => [...f]);
+  FIXAS.splice(fx, 1);
+  GANG.push({ e: [4, 8], t: 'IGUAL', baixa: 8 });
+  const IG2 = GANG.map((s, k) => k).filter((k) => GANG[k].t === 'IGUAL');
+  let n48 = 0;
+  let n48c = 0;
+  for (let m = 0; m < 1 << IG2.length; m++) {
+    const b = GANG.map((s) => s.baixa);
+    IG2.forEach((k, j) => {
+      if ((m >> j) & 1) b[k] = outra(GANG[k], b[k]);
+    });
+    for (let n = 1; n <= 3; n++)
+      for (const seq of perms(PTS, n))
+        for (const gaps of gapsDe(n - 1, G4))
+          if (escreveR(sim(b, seq, gaps))) {
+            if (gaps.every((g) => g === Infinity)) n48++;
+            else n48c++;
+          }
+  }
+  GANG.pop();
+  FIXAS.splice(0, FIXAS.length, ...savedF);
+  check(n48 === 0 && n48c > 0, `se a 4–8 fosse calha (e não canaleta fixa), com calma nada escreveria (o 8 aceso antes gasta a poça dela) e só a CORRIDA (o 5 aceso menos de ${REDE.corre} s depois do 8, os dois fogos entrando no centro juntos: ${n48c} planos) passaria: é a canaleta sempre cheia que tira a pressa`);
 }
 
-console.log('── o espaço (3ª rodada) ──');
-// nada se cruza: segmentos entre centros de casas que se cortam fora das pontas
+console.log('── o espaço ──');
 const P = REDE.passo;
 const pos = (i) => [((i % 3) - 1) * P, REDE.zc + (Math.floor(i / 3) - 1) * P];
 const segs = [...FIXAS.map(([a, b]) => ({ a, b, nome: `canaleta ${a}→${b}` })), ...GANG.map((s) => ({ a: s.e[0], b: s.e[1], nome: `gangorra ${s.e.join('–')}` }))];
@@ -231,15 +417,23 @@ const cruza = (s, t) => {
 const cruzes = [];
 for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) if (cruza(segs[i], segs[j])) cruzes.push(`${segs[i].nome} × ${segs[j].nome}`);
 check(cruzes.length === 0, `nenhuma canaleta passa por baixo de um eixo (nada se cruza)${cruzes.length ? ': ' + cruzes.join('; ') : ''}`);
+check(new Set(segs.map((s) => ln(s.a, s.b))).size === segs.length, 'cada par de braseiros tem no máximo uma ligação');
 check(segs.every((s) => { const [ra, ca] = [Math.floor(s.a / 3), s.a % 3]; const [rb, cb] = [Math.floor(s.b / 3), s.b % 3]; return Math.max(Math.abs(ra - rb), Math.abs(ca - cb)) === 1; }), 'toda ligação é entre vizinhas (de lado ou na diagonal)');
-// a FICHA da 2ª rodada cruzava (a prova de que ela não cabia)
 {
-  const velha = [[3, 0], [5, 1], [7, 4], [1, 3], [7, 3], [1, 2], [0, 4], [2, 4], [4, 8]].map(([a, b]) => ({ a, b }));
-  let n = 0;
-  for (let i = 0; i < velha.length; i++) for (let j = i + 1; j < velha.length; j++) if (cruza(velha[i], velha[j])) n++;
-  check(n === 2, `(a rede da 2ª rodada tinha ${n} cruzamentos: 1→3 sob o eixo da 0–4, 5→1 sob o da 2–4)`);
+  // as pontas que chegam num braseiro: duas a 45° ficam lado a lado; a folga entre elas, na boca da calha (a `folga` do centro)
+  const C = REDE.calha;
+  const ang = (a, b) => Math.atan2(pos(b)[1] - pos(a)[1], pos(b)[0] - pos(a)[0]);
+  let pior = Infinity;
+  for (let i = 0; i < 9; i++) {
+    const as = segs.filter((s) => s.a === i || s.b === i).map((s) => ang(i, s.a === i ? s.b : s.a)).sort((x, y) => x - y);
+    for (let j = 0; j < as.length; j++) {
+      let d = (j + 1 < as.length ? as[j + 1] : as[0] + 2 * Math.PI) - as[j];
+      if (as.length < 2) continue;
+      pior = Math.min(pior, 2 * C.folga * Math.sin(d / 2) - C.largura);
+    }
+  }
+  check(pior >= -0.02, `as bocas das ligações num braseiro não se encavalam (a menor folga entre duas, na ponta: ${pior.toFixed(2)} m; a 45° elas ficam lado a lado, como a 4–8 e a 5–8 de antes)`);
 }
-// as calhas: comprimento, folga dos braseiros, a ponta onde o dado vira
 const C = REDE.calha;
 const calhas = GANG.map((s) => {
   const [a, b] = [pos(s.e[0]), pos(s.e[1])];
@@ -248,26 +442,22 @@ const calhas = GANG.map((s) => {
 });
 check(calhas.every((c) => c.L / 2 - C.morto >= 2 * R - 0.05), `em toda calha cabe o dado (${(2 * R).toFixed(2)} m) entre o eixo (zona morta ${C.morto} m) e a ponta: a mais curta tem ${Math.min(...calhas.map((c) => c.L)).toFixed(2)} m`);
 check(C.folga - 0.3 >= 0.25, `as pontas ficam a ${(C.folga - 0.3).toFixed(2)} m do fuste do braseiro (raio 0,3 m)`);
-const ang = (c) => (Math.asin(C.ponta / (c.L / 2)) * 180) / Math.PI;
-check(calhas.every((c) => ang(c) < 11.4), `a calha inclina no máximo ${Math.max(...calhas.map(ang)).toFixed(1)}° (abaixo dos 11,5° que o motor ainda trata como chão: o dado não quica nela)`);
+const angC = (c) => (Math.asin(C.ponta / (c.L / 2)) * 180) / Math.PI;
+check(calhas.every((c) => angC(c) < 11.4), `a calha inclina no máximo ${Math.max(...calhas.map(angC)).toFixed(1)}° (abaixo dos 11,5° que o motor ainda trata como chão)`);
 {
-  // o dado PARA em cima? O motor dá o dado por parado abaixo de 0,45 m/s no chão; numa rampa ele chega a g·senθ/atrito. O de Peso (g 30, atrito 7)
-  // passa disso nas calhas curtas: escorregaria até o eixo. A sala o segura (`clampDie`: a pedra áspera da calha para o dado devagar, < GRIP)
   const ph = SCENE.match(/2: \{ speed: [\d.]+, up: [\d.]+, g: ([\d.]+), e: [\d.]+, fr: ([\d.]+) \}/);
   const vRest = num(/if \(ground && dieV\.length\(\) < ([\d.]+)\) restTimer/, 'o limiar de repouso');
   const [g2, fr2] = ph ? [+ph[1], +ph[2]] : [NaN, NaN];
-  const vMax = Math.max(...calhas.map((c) => (g2 * Math.sin((ang(c) * Math.PI) / 180)) / fr2));
+  const vMax = Math.max(...calhas.map((c) => (g2 * Math.sin((angC(c) * Math.PI) / 180)) / fr2));
   const grip = /const GRIP = ([\d.]+)/.exec(SRC);
   const segura = grip && /clampDie\(p, vel, e, R\) \{[\s\S]{0,600}gg\.top\(p\.x, p\.z\)[\s\S]{0,200}< GRIP\) \{\s*vel\.x = 0;\s*vel\.z = 0;/.test(SRC);
-  note(`o dado de Peso numa calha, sem nada que o segure, chega a ${vMax.toFixed(2)} m/s (o motor o dá por parado abaixo de ${vRest} m/s): ${vMax < vRest ? 'pararia sozinho' : 'escorregaria até o eixo'}`);
-  check(vMax < vRest * 0.8 || (segura && +grip[1] > vRest), `o dado posto numa calha fica onde foi posto${segura ? ` (a calha o segura abaixo de ${grip[1]} m/s)` : ''}`);
+  check(vMax < vRest * 0.8 || (segura && +grip[1] > vRest), `o dado posto numa calha fica onde foi posto${segura ? ` (a calha o segura abaixo de ${grip[1]} m/s; sem isso chegaria a ${vMax.toFixed(2)} m/s)` : ''}`);
 }
-note(`inclinação: ${calhas.map((c) => `${c.s.e.join('–')} ${ang(c).toFixed(1)}° (ponta ±${C.ponta} m em ${c.L.toFixed(2)} m)`).join(', ')}`);
-// alcance: de algum lugar livre do chão (ou do mirante), o olho alcança cada ponta de cada calha (a meio caminho entre o eixo e a ponta, em
-// cima da calha) a menos de PLACE_RANGE, com a linha livre dos braseiros
-const BR = 0.3; // o fuste e a cesta do braseiro
+// alcance: de algum lugar livre do chão, o olho alcança cada ponta de cada calha a menos de PLACE_RANGE, com a linha livre dos braseiros
+const BR = 0.3;
 const obst = [];
-for (let i = 0; i < 9; i++) obst.push({ x: pos(i)[0], z: pos(i)[1], r: 0.5 + 0.3 });
+for (let i = 0; i < 9; i++) obst.push({ x: pos(i)[0], z: pos(i)[1] });
+const PL = REDE.placa;
 const livre = (x, z) => {
   const { RX, Z0, Z1 } = REDE.sala;
   if (Math.abs(x) > RX - 0.3 || z < Z0 + 0.3 || z > Z1 - 0.3) return false;
@@ -280,11 +470,10 @@ const livre = (x, z) => {
     if (Math.abs(s) < c.L / 2 + 0.3 && Math.abs(t) < C.largura / 2 + 0.3) return false;
   }
   const M = REDE.mirante;
-  if (Math.abs(x) < M.x + M.lado && z > M.z0 - 0.3 && z < M.z1 + M.escada) return false; // (o mirante e as escadas: fora da conta do chão)
+  if (Math.abs(x) < M.x + M.lado && z > M.z0 - 0.3 && z < M.z1 + M.escada) return false;
   return true;
 };
 const vistaLivre = (o, p) => {
-  // o raio do olho até o ponto não passa por dentro de um braseiro (cilindro de 0,3 m até 1,1 m)
   for (let i = 0; i < 9; i++) {
     const [bx, bz] = pos(i);
     for (let k = 1; k < 30; k++) {
@@ -309,22 +498,27 @@ for (const c of calhas) {
     for (let x = -REDE.sala.RX; x <= REDE.sala.RX; x += 0.2)
       for (let z = REDE.sala.Z0; z <= REDE.sala.Z1; z += 0.2) {
         if (!livre(x, z)) continue;
-        const o = [x, EYE, z];
         const d = Math.hypot(alvo[0] - x, alvo[1] - EYE, alvo[2] - z);
-        if (d < best && d <= PLACE_RANGE && vistaLivre(o, alvo)) best = d;
+        if (d < best && d <= PLACE_RANGE && vistaLivre([x, EYE, z], alvo)) best = d;
       }
-    const ponta = sgn < 0 ? c.s.e[0] : c.s.e[1];
-    piores.push(`${c.s.e.join('–')} (ponta do ${ponta}) ${best.toFixed(2)} m`);
+    piores.push(`${c.s.e.join('–')} (ponta do ${sgn < 0 ? c.s.e[0] : c.s.e[1]}) ${best.toFixed(2)} m`);
     if (!(best <= PLACE_RANGE - 0.4)) alcanceOk = false;
   }
 }
 check(alcanceOk, `as duas pontas de cada calha se alcançam do chão livre, com folga de 0,4 m no posicionar (${PLACE_RANGE} m)`);
 note(`a mira mais perto de cada ponta: ${piores.join(', ')}`);
-// a leitura: do mirante, o modelo e a cópia por cima das chamas; as calhas vistas de cima
+{
+  // a placa: no chão livre, longe dos braseiros e das calhas (o dado nela não encosta em nada do fogo), e perto da porta
+  const [px, pz, ph] = PL;
+  let livreP = true;
+  for (let x = px - ph; x <= px + ph + 1e-9; x += ph / 4) for (let z = pz - ph; z <= pz + ph + 1e-9; z += ph / 4) if (!livre(x, z)) livreP = false;
+  const dB = Math.min(...obst.map((o) => Math.hypot(o.x - px, o.z - pz)));
+  check(livreP && dB > 2 && pz - ph > REDE.sala.Z0 + 0.6, `a placa (${px}, ${pz}) fica no chão livre, a ${dB.toFixed(1)} m do braseiro mais perto e na frente da parede da porta, embaixo da cópia`);
+}
 {
   const M = REDE.mirante;
   const olho = [0, M.y + EYE, M.z0 + 0.4];
-  const chama = 1.95; // o alto da chama do braseiro aceso
+  const chama = 1.95;
   let folga = Infinity;
   for (const alvo of [REDE.parede.modelo, REDE.parede.copia]) {
     const p = [alvo[0], alvo[1] - alvo[2] / 2, REDE.sala.Z0];
@@ -342,95 +536,103 @@ note(`a mira mais perto de cada ponta: ${piores.join(', ')}`);
     const m = [(c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2];
     return (Math.atan2(olho[1] - C.eixo, Math.hypot(m[0] - olho[0], m[1] - olho[2])) * 180) / Math.PI;
   });
-  check(Math.min(...dep) >= 14, `do mirante (olho a ${olho[1].toFixed(1)} m), a calha mais longe é vista ${Math.min(...dep).toFixed(0)}° para baixo (do chão da entrada seria uns 9°)`);
-  check(REDE.parede.modelo[1] + REDE.parede.modelo[2] / 2 < REDE.sala.TETO - 0.15 && REDE.parede.modelo[1] - REDE.parede.modelo[2] / 2 > 2.75, 'FAZER fica sobre o arco (acima de 2,65 m) e abaixo do teto');
+  check(Math.min(...dep) >= 14, `do mirante (olho a ${olho[1].toFixed(1)} m), a calha mais longe é vista ${Math.min(...dep).toFixed(0)}° para baixo`);
+  check(REDE.parede.modelo[1] + REDE.parede.modelo[2] / 2 < REDE.sala.TETO - 0.15 && REDE.parede.modelo[1] - REDE.parede.modelo[2] / 2 > 2.75, 'DIZER fica sobre o arco (acima de 2,65 m) e abaixo do teto');
 }
 
-console.log('── o tempo: segurar a que pende DEPOIS de acender não chega a tempo ──');
-// o mais rápido que o dado volta a pesar numa calha depois que o fogo começa a correr: a cena do dado queimando devolve o dado à mão e só
-// então o relógio do fogo anda (a sala para o fogo enquanto o motor está ocupado); trocar de face é uma tecla; arremessar a 1 m leva ~0,1 s de
-// voo; o dado só pesa em repouso (REST_T); posicionar leva PLACE_ANIM. Depois a calha vira (`vira`) e o óleo escorre (`oleo`).
-const T_PESA = Math.min(PLACE_ANIM, 0.1) + REST_T;
-const T_LATE = T_PESA + REDE.vira + REDE.oleo;
-check(pausaNaCena, 'o fogo da sala não corre durante a cena do dado queimando (o relógio começa com o dado já na mão)');
-note(`o dado pesa no mínimo ${T_PESA.toFixed(2)} s depois do fogo começar; a calha virada assenta ${T_LATE.toFixed(2)} s depois; o fogo corre uma calha em ${REDE.corre} s`);
-// a simulação com tempo: as calhas cujas duas pontas ainda estão apagadas em T_LATE podem ter sido viradas para qualquer lado (até a que pende,
-// segura): isso é MAIS do que o jogador consegue (um dado só), e mesmo assim nenhuma resposta nova aparece
-const tempos = (baixa, s) => motor(baixa, [s]).t; // (quando cada casa acende, sem nada virar depois: o motor, com as poças que queimam)
-const extra = [];
-for (const b of configs)
-  for (let s = 0; s < 9; s++) {
-    const t = tempos(b, s);
-    const livres = GANG.map((x, k) => k).filter((k) => t[GANG[k].e[0]] > T_LATE && t[GANG[k].e[1]] > T_LATE);
-    for (let m = 0; m < 1 << livres.length; m++) {
-      const bb = [...b];
-      livres.forEach((k, j) => {
-        if ((m >> j) & 1) bb[k] = outra(GANG[k], bb[k]);
-      });
-      if (escreve(bb, [s]) && !(s === S.s && bb.join() === S.b.join())) extra.push(fmt(bb, s));
-    }
-  }
-check(extra.length === 0, `com as viradas a tempo (até as impossíveis), nenhuma resposta nova${extra.length ? ': ' + extra.join(' | ') : ''}`);
-{
-  // a folga: a tentação mais curta (fogo numa ponta do desenho, 0 ou 2, e a que pende segurada antes de o fogo chegar ao centro)
-  const folga = T_LATE - REDE.corre;
-  check(folga > 0.5, `a tentação de segurar a que pende depois de acender no 0 ou no 2 perde por ${folga.toFixed(2)} s: o centro acende em ${REDE.corre} s e a calha só assenta em ${T_LATE.toFixed(2)} s`);
-}
-
-console.log('── testar à força ──');
-// o tempo de uma tentativa: virar k calhas (andar até a ponta, posicionar, ver virar, recolher: ~5 s cada), acender (~2 s), o fogo correr, a
-// Casa esperar 2 s parado, o erro aparecer 3 s e o escuro 2,5 s (no escuro a Casa repõe as calhas: cada tentativa vira tudo de novo)
+// ══ a régua (docs/DIFICULDADE.md §1, L1) ══
+console.log('── a sorte e testar à força ──');
+// o custo de uma tentativa (a L3 repõe tudo: cada tentativa refaz a montagem inteira): virar k calhas (~5 s cada: andar, pôr, ver virar,
+// recolher), cada fogo da mão ~3 s (trocar a face, mirar, a cena), o fogo correr, pôr o dado na placa (~4 s, andar até a porta), a leitura
+// (0,6 s), a recusa (3 s) e o escuro (2,5 s)
 const T_VIRA = 5;
-const tTent = (b, s) => {
+const custo = (b, seq) => {
   const k = IGUAIS.filter((i) => b[i] !== inicio[i]).length;
-  const t = tempos(b, s);
-  const fim = Math.max(...t.filter((v) => v < Infinity));
-  return k * T_VIRA + 2 + fim + 2 + 3 + 2.5;
+  const r = sim(b, seq, seq.map(() => Infinity).slice(1));
+  const fogo = Math.max(0, ...r.t.filter((v) => v >= 0)) * U + REDE.corre;
+  return k * T_VIRA + 3 * seq.length + fogo + 4 + 0.6 + 3 + 2.5;
 };
-const todas = configs.flatMap((b) => [...Array(9).keys()].map((s) => ({ b, s })));
-const media = todas.reduce((a, x) => a + tTent(x.b, x.s), 0) / todas.length;
-const nAcaso = (todas.length + 1) / 2;
-note(`ao acaso (sem repetir): ${nAcaso.toFixed(1)} tentativas de ~${media.toFixed(0)} s em média ≈ ${((nAcaso * media) / 60).toFixed(0)} min`);
-// só acender, sem virar nada
-check(![...Array(9).keys()].some((s) => escreve(inicio, [s])), 'quem só acende (sem virar) testa os 9 braseiros e não sai: a sala pede o Peso');
-// só as ignições nos pontos do glifo, todas as montagens, em ordem de menos viradas
+const sensatos = [];
+for (const b of configs) for (let n = 1; n <= 4; n++) for (const seq of perms(PTS, n)) sensatos.push({ b, seq });
+const nS = sensatos.length;
+const cMed = sensatos.reduce((a, x) => a + custo(x.b, x.seq), 0) / nS;
+const nAll = configs.length * [1, 2, 3, 4].reduce((a, n) => a + perms([...Array(9).keys()], n).length, 0);
+const T_PENSAR = 12 * 60; // (estimado: um jogador bom, que fez tudo antes e não conhece a solução)
+note(`N: ${configs.length} montagens × ${nS / configs.length} sequências de 1 a 4 fogos nos pontos do glifo = ${nS} tentativas que mudam o que se lê (com os nove braseiros: ${nAll})`);
+const p1 = 1 / nS;
+check(p1 <= 1 / 1000, `p1 = 1 em ${nS} (a lei: no máximo 1 em 1000); com os nove braseiros, 1 em ${nAll}`);
+const tAcaso = ((nS + 1) / 2) * cMed;
+note(`T acaso: ${((nS + 1) / 2).toFixed(0)} tentativas de ~${cMed.toFixed(0)} s ≈ ${(tAcaso / 3600).toFixed(1)} h`);
+// T ideal (o melhor testador que não lê, só com o «não» da Casa): testa primeiro o que custa menos (menos viradas, menos fogos)
 {
-  const ord = configs.map((b) => ({ b, k: IGUAIS.filter((i) => b[i] !== inicio[i]).length })).sort((x, y) => x.k - y.k);
-  let n = 0;
+  const ord = [...sensatos].sort((x, y) => custo(x.b, x.seq) - custo(y.b, y.seq));
   let tt = 0;
-  let achou = false;
-  for (const { b } of ord) {
-    for (const s of [4, 0, 2, 8]) {
-      n++;
-      tt += tTent(b, s);
-      if (escreve(b, [s])) {
-        achou = true;
-        break;
-      }
-    }
-    if (achou) break;
+  let i = 0;
+  for (; i < ord.length; i++) {
+    tt += custo(ord[i].b, ord[i].seq);
+    if (escreveR(sim(ord[i].b, ord[i].seq, ord[i].seq.map(() => Infinity).slice(1)))) break;
   }
-  note(`quem testa só os pontos do glifo (centro primeiro), montagem por montagem, das que viram menos às que viram mais: ${n} tentativas, ~${(tt / 60).toFixed(0)} min`);
+  note(`T ideal (testa primeiro as mais baratas, só com o «não»): ${i + 1} tentativas, ~${(tt / 3600).toFixed(1)} h; T pensar ~${T_PENSAR / 60} min`);
+  check(tt >= 5 * T_PENSAR, `testar à força custa ${(tt / T_PENSAR).toFixed(0)} vezes o pensar (a lei: 5 vezes)`);
 }
-// quem entendeu a que pende (fogo no 8) e testa as montagens
+// o andarilho cego: ações ao acaso (virar uma IGUAL, acender um braseiro, pôr o dado na placa); a placa julga e a recusa repõe tudo
 {
-  const n = configs.length;
-  const t8 = configs.reduce((a, b) => a + tTent(b, 8), 0) / n;
-  note(`quem entendeu a que pende (o fogo tem de ser no 8) e testa as ${n} montagens: ${((n + 1) / 2).toFixed(1)} na média, ~${(((n + 1) / 2) * t8 / 60).toFixed(1)} min`);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const NA = IGUAIS.length + 9 + 1;
+  let acoes = 0;
+  let julg = 0;
+  let acertos = 0;
+  const LIM = 3e6;
+  let b = [...inicio];
+  let seq = [];
+  while (acoes < LIM) {
+    acoes++;
+    const a = Math.floor(rnd() * NA);
+    if (a < IGUAIS.length) {
+      const k = IGUAIS[a];
+      // (virar só muda alguma coisa se nenhuma ponta dela já pegou; o andarilho não sabe, e conta a ação)
+      if (!seq.length) b[k] = outra(GANG[k], b[k]);
+      else {
+        const r = sim(b, seq, seq.map(() => Infinity).slice(1));
+        if (r.t[GANG[k].e[0]] < 0 && r.t[GANG[k].e[1]] < 0) b[k] = outra(GANG[k], b[k]);
+      }
+    } else if (a < IGUAIS.length + 9) seq.push(a - IGUAIS.length);
+    else {
+      julg++;
+      if (escreveR(sim(b, seq, seq.map(() => Infinity).slice(1)))) acertos++;
+      b = [...inicio];
+      seq = [];
+    }
+  }
+  const porAcerto = acoes / Math.max(1, acertos);
+  const T_ACAO = 3; // s (andar até a calha ou o braseiro, uma ação; a recusa e o escuro já somam mais)
+  note(`o andarilho cego (${NA} ações ao acaso): em ${LIM.toExponential(0)} ações, ${julg} julgamentos e ${acertos} acerto(s): ~${porAcerto.toExponential(1)} ações por acerto, ~${((porAcerto * T_ACAO) / 86400).toFixed(0)} dias a ${T_ACAO} s cada`);
+  check(porAcerto * T_ACAO >= 5 * T_PENSAR, `o andarilho cego custa ${((porAcerto * T_ACAO) / T_PENSAR).toFixed(0)} vezes o pensar`);
 }
-// quem entendeu também as linhas do desenho (0–4 e 2–4 para fora) e não as calhas de fora
+// quem pensou pela metade
 {
-  const rest = configs.filter((b) => b[0] === S.b[0] && b[1] === S.b[1]);
-  note(`quem virou as duas do desenho e acende no 8, mas não olhou as calhas de fora: ${rest.length} montagens (${((rest.length + 1) / 2).toFixed(1)} na média); o erro mostra o vazamento correndo para o 1 ou para o 5`);
+  // (a) quem sabe ler a rede (as calhas de fora descem PARA os pontos, as linhas descem a partir do fogo) mas não a ORDEM: testa os pares de fogos
+  const pares = perms(PTS, 2);
+  const certos = pares.filter((seq) => escreveR(sim(S.b, seq, [Infinity])));
+  note(`quem acerta as calhas mas não a ordem: ${pares.length} pares (e ${PTS.length} fogos sós), ${certos.length} certo: ~${((pares.length + PTS.length + 1) / 2).toFixed(1)} tentativas de ~${custo(S.b, [8, 5]).toFixed(0)} s ≈ ${((((pares.length + PTS.length + 1) / 2) * custo(S.b, [8, 5])) / 60).toFixed(0)} min (o elo mais fraco: quem entende as calhas já entendeu quase tudo)`);
+  // (b) quem entendeu «o 8 primeiro, depois o 5» e não olhou as calhas de fora nem a coluna 2–5
+  const resto = configs.filter((b) => !escreveR(sim(b, [8, 5], [Infinity])) || b.join() === S.b.join());
+  note(`quem entendeu os dois fogos e testa as montagens: ${configs.length} (${((configs.length + 1) / 2).toFixed(1)} na média, ~${((((configs.length + 1) / 2) * custo(S.b, [8, 5])) / 60).toFixed(0)} min; o fogo mostra a calha que vazou)`);
+  // o que cada erro mostra
+  const mostra = (nome, seq) => {
+    const r = sim(S.b, seq, seq.map(() => Infinity).slice(1));
+    const mais = [...r.p.filter((i) => !ALVO_P.has(i)), ...r.l.filter((l) => !ALVO_L.has(l))];
+    const faltam = [...ALVO.p.filter((i) => !r.p.includes(i)), ...ALVO.l.filter((l) => !r.l.includes(l))];
+    note(`${nome} (com as calhas certas): acende ${r.p.join(',')} e risca ${r.l.join(',') || 'nada'}${mais.length ? `; a mais: ${mais.join(', ')}` : ''}${faltam.length ? `; faltam: ${faltam.join(', ')}` : ''}`);
+  };
+  mostra('«fogo no centro»', [4]);
+  mostra('«o 5 e depois o 8»', [5, 8]);
+  mostra('«o 8 e depois o centro»', [8, 4]);
+  mostra('«o 8 e depois o 2»', [8, 2]);
 }
-note('quem lê tudo: 1 (três viradas e um fogo, ~30 s)');
-// o que cada erro mostra
-{
-  const r = motor(doDesenho, [8]);
-  note(`o erro mais provável («só as do desenho», fogo no 8) acende ${r.p} e queima ${r.l}: o 5 e a calha 5–8 a mais, à vista no chão e na cópia`);
-  const rc = motor(S.b, [4]);
-  note(`«fogo no centro» com as três viradas certas acende ${rc.p} e queima ${rc.l}: falta o rabo (4–8), e a poça da que pende queima no centro`);
-}
+note('a régua (DIFICULDADE.md §2): I 3 (acender primeiro para GASTAR uma calha; o braseiro aceso «à toa» ainda ganha a linha pela canaleta fixa; a porta não diz quantos) · O 2 (o objetivo se lê, o como não: a canaleta 4→8 parece pedir que o 8 seja aceso por ela) · M 2 (o peso orienta, a ordem do fogo gasta) · Inf 1 · F 3 = 11, faixa 3');
+console.log(`  (${nSim} simulações, ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 
-console.log(fail ? '\nFALHOU' : '\nOK: As Gangorras têm uma resposta só, o centro e o «virar tudo» não fecham, e segurar depois de acender não chega a tempo.');
+console.log(fail ? '\nFALHOU' : '\nOK: As Gangorras (4ª rodada) têm uma resposta só (o 8 sozinho, depois o 5), nenhum fogo só fecha, segurar calhas no meio da corrida não abre atalho, e testar à força custa horas.');
 process.exit(fail ? 1 : 0);

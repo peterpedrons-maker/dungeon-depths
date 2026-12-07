@@ -719,65 +719,68 @@ A sala é do cenógrafo (`rooms/c2maquinas.ts`); a regra da constelação é do 
 - **O achado de PEDRA** (fica): logo depois da entrada, à esquerda, uma pedra igual às penduradas num pedestal com **PEDRA** talhado. E o **2º
   relevo do E** (fica): na parede da esquerda da antessala (x −5, z −2,35), entre as duas tochas, longe da lousa.
 
-### Sala 31 (cap. 2, s6) — As Gangorras — NÍVEL 5 (Fogo + Peso; `tools/verify_c2_gangorras.mjs`; `rooms/c2gangorras.ts`, `pesoGangorra.ts`)
-> **L2/L3 (§159):** a cópia fica vazia até a Casa aceitar (não acompanha nem pisca); errou, a recusa repõe braseiros, calhas e a ignição.
-**O Fio de Fogo com calhas que viram.** O chão do Fio de Fogo de novo: nove braseiros em grade (passo 2,8 m) ligados por canaletas de óleo que
-descem num sentido só (os chevrons mostram). Cinco trechos são **gangorras**: uma calha de pedra num eixo, entre dois braseiros, com óleo dentro.
-- **O óleo corre para a ponta mais baixa, e o fogo desce com ele.** A ponta baixa se vê: a calha inclinada, a poça escura de óleo, os chevrons.
-- **O dado de Peso numa ponta faz essa ponta descer** (perto do eixo não vira nada; outra face: «Leve demais»).
-- **A gangorra IGUAL** (IGUAL talhado nas bochechas do eixo) fica como está quando o dado sai, e o IGUAL acende enquanto ela segura sozinha.
-- **A gangorra que PENDE** (uma pedra pequena cintada de ferro numa ponta) volta para o lado da pedra quando o dado sai.
-- **O fogo precisa do dado na mão:** enquanto o dado pesa numa calha, não há Fogo.
-- **Cada calha tem uma carga de óleo.** Quando um braseiro pega, o fogo desce pelas calhas que descem DELE; a poça das que descem PARA ele queima
-  ali mesmo (o fogo não sobe) e a calha fica gasta. Uma calha que acabou de virar só leva fogo depois de bater no batente e o óleo escorrer
-  (~1,4 s).
-- **A porta:** o glifo FAZER grande sobre o arco, a cópia (casa lisa) à esquerda dele e «ACENDER UM» embaixo da cópia (uma ignição só; o
-  soquete ao lado acende quando ela é gasta). Quando o fogo para, a Casa espera 2 s e lê os pontos (braseiros acesos) e as linhas (canaletas e
-  calhas queimadas).
-  - **Certo:** a cópia fica de ouro, FAZER acende e a porta abre.
-  - **Errado:** «A Casa não aceitou»; a cópia pisca o que o fogo escreveu; vem o escuro (2,5 s), e no escuro a Casa repõe tudo (braseiros
-    apagados, calhas no começo com óleo novo, o dado na mão).
-- **O mirante:** um patamar de 1,2 m na frente da grade (sobe-se de frente, desce-se pelos lados), de onde a rede inteira se vê de cima.
+### Sala 31 (cap. 2, s6) — As Gangorras — FAIXA 3 (Fogo + Peso; `tools/verify_c2_gangorras.mjs`; `rooms/c2gangorras.ts`, `pesoGangorra.ts`; DESIGN.md §131 e §174)
+> **Refeita pela régua (07/12, `docs/DIFICULDADE.md` §11.2, item 9): «acender para gastar».** A versão de antes (cinco gangorras, FAZER, «ACENDER UM»,
+> 144 combinações) saiu. A planta, a caixa, o mirante, a arte da laje e do teto, o nome e a legenda ficam.
 
-**A rede (casas 0 a 8, linha a linha; a 0 é o canto do fundo à esquerda, junto da porta; a 8, o canto da frente à direita, junto da entrada):**
-- canaletas fixas: 3→0, 6→3, 6→7, 7→4, 1→0;
-- gangorras, como a sala começa: **0–4** IGUAL (desce para o 4), **2–4** IGUAL (para o 4), **4–8** que PENDE (a pedra na ponta do 4: leva do 8
-  ao 4), **1–2** IGUAL (do 1 para o 2), **5–8** IGUAL (do 8 para o 5);
-- FAZER = os pontos 0, 2, 4, 8 e as linhas 0–4, 2–4, 4–8 (um V com o rabo para o canto da frente à direita).
+**O Fio de Fogo com calhas que viram.** Nove braseiros em grade (passo 2,8 m; casas 0 a 8 linha a linha: a 0 é o canto do fundo à esquerda, junto
+da porta; a 8, o canto da frente à direita) ligados por canaletas de óleo **fixas** (descem num sentido só; os chevrons mostram) e por **oito
+gangorras** (calhas de pedra num eixo).
+- **O óleo corre para a ponta mais baixa, e o fogo desce com ele.** O dado de Peso numa ponta a faz descer; a **IGUAL** (IGUAL talhado no eixo) fica
+  como o dado a deixou; a que **PENDE** (uma pedra pequena presa numa ponta) volta para a pedra quando o dado sai. O fogo precisa do dado na mão.
+- **Cada calha tem uma carga de óleo, numa poça na ponta baixa.** Quando um braseiro pega, o fogo desce pelas calhas que descem DELE; a poça das que
+  descem PARA ele queima ali (o fogo não sobe) e a calha fica gasta, **sem linha**. A **canaleta fixa está sempre cheia**: o fogo corre nela até
+  quando o braseiro de baixo já arde, e risca a linha.
+- **A porta** diz só o estado final: o glifo **DIZER** grande sobre o arco e a cópia (casa lisa) à esquerda. **Não diz quantos fogos.** Embaixo da
+  cópia, uma **placa**: o dado de Peso parado nela, com o fogo parado, faz a Casa ler os pontos (braseiros acesos) e as linhas (canaletas e calhas
+  por onde o fogo correu). Certo: a cópia fica de ouro, DIZER acende e a porta abre. Errado: a recusa e o escuro; tudo volta (braseiros apagados,
+  calhas no começo com óleo novo, a placa em cima, o dado na mão).
+
+**A rede, como a sala começa:**
+- canaletas fixas: **4→8**, 3→0, 6→3, 6→7, 1→0;
+- gangorras que pendem: **2–4** (a pedra na ponta do 2: leva do centro ao 2), **4–5** (a pedra na ponta do 4: leva do 5 ao centro), **5–8** (a
+  pedra na ponta do 8: leva do 5 ao 8);
+- gangorras IGUAL: **0–4** (desce para o 4), **1–2** (para o 2), **2–5** (para o 2), **7–8** (para o 7), **4–7** (para o 7);
+- DIZER = os pontos 2, 4, 5 e 8 e as linhas 2–4, 4–5 e 4–8 (o centro ligado aos três da coluna da direita; a coluna não tem linha).
 
 **Solução, em passos:**
-1. Face de Peso. **Pôr o dado na ponta do 0 da calha 0–4** (a diagonal do canto do fundo à esquerda ao centro): ela vira para o 0. Recolher o
-   dado: ela fica (IGUAL).
-2. **Pôr o dado na ponta do 2 da calha 2–4** (a diagonal do canto do fundo à direita ao centro) e recolher.
-3. **Pôr o dado na ponta do 8 da calha 5–8** (a curta, na direita, entre o meio e o canto da frente) e recolher: agora ela desce para o 8.
-4. Não mexer na 1–2 nem na que pende (ela já leva do 8 ao centro).
-5. Face de Fogo. **Acender o braseiro do canto da frente à direita (8).** O fogo desce pela que pende até o centro, e o centro o manda ao 0 e ao
-   2. A poça da 5–8 queima no 8 e a da 1–2 queima no 2: nada vaza. A cópia mostra FAZER e a porta abre.
+1. Face de Peso. **Pôr o dado na ponta do 5 da calha 2–5** (a da coluna da direita, entre o fundo e o meio) e recolher: ela fica descendo para o 5.
+2. **Pôr o dado na ponta do 8 da 7–8** (a da fileira da frente, entre o meio e o canto da direita) e recolher.
+3. **Pôr o dado na ponta do 4 da 4–7** (a da coluna do meio, entre o centro e a frente) e recolher.
+4. A 0–4 e a 1–2 ficam como estão; as três que pendem ficam na pedra.
+5. Face de Fogo. **Acender o 8** (o canto da frente à direita), sozinho. Nada corre: a poça da 5–8 e a da 7–8 queimam no 8.
+6. **Acender o 5** (o meio da direita), quando quiser (não há pressa). A 4–5 leva o fogo ao centro; do centro, a 2–4 o leva ao 2 e a canaleta fixa
+   4→8 risca a linha até o 8, que já arde. A poça da 2–5 queima no 5; a da 0–4 e a da 4–7 no centro; a da 1–2 no 2.
+7. Face de Peso. **O dado na placa** embaixo da cópia: DIZER, e a porta abre.
 
 - **Por que é dedução:**
-  - O fogo é UM e só desce: de uma ignição ele tem de alcançar os quatro pontos do FAZER. O rabo (4–8) é a calha que PENDE, e ela só leva do 8
-    para o centro (não fica virada sem o dado). Então a ignição é o 8, e do centro o fogo tem de descer para o 0 e para o 2.
-  - O hábito do Fio («fogo no centro») só escreveria FAZER com a que pende virada para o 8, e para isso o dado teria de estar nela e na mão ao
-    mesmo tempo. A pedra presa é a pista que tira o fogo do centro.
-  - As calhas do desenho descem a partir da ignição (0–4 e 2–4 viram para fora do centro). As que encostam no desenho por fora têm de descer
-    PARA ele (a 5–8 vira para entrar no 8; a 1–2 já entra no 2 e fica).
+  - A coluna (2–5 e 5–8) junta pontos de DIZER sem linha entre eles: as duas calhas dali têm de se **gastar**. A 5–8 pende do 5 para o 8 e o dado não
+    a segura (ele precisa estar na mão para acender): ela só se gasta se o **8 já estiver aceso quando o 5 pegar**. O 8, então, vai PRIMEIRO, e
+    sozinho (aceso à toa: o fogo dele não corre para lugar nenhum).
+  - E a linha 4–8? Uma calha que desce para um braseiro aceso se gasta; a 4–8 é **canaleta fixa**, sempre cheia: o fogo que vier do centro depois
+    ainda a risca. É o que deixa acender o 8 antes.
+  - O centro só ganha a linha 4–5 se o fogo vier do 5 (a pedra da 4–5 fica no 4). O 2 só ganha a 2–4 se o fogo vier do centro (a pedra da 2–4 fica
+    no 2). Então o 2º fogo é no 5, e o 2 e o centro pegam pelo fogo.
+  - Como o 5 pega antes do 2, a 2–5 tem de descer para o 5 (gasta ali). As calhas de fora (0–4, 4–7, 1–2, 7–8) descem PARA os pontos.
 - **As iscas fecham** (o verificador prova):
-  - «fogo no centro», em qualquer montagem possível (o centro não alcança o 8);
-  - «virar todas as gangorras» (o 2 vaza pela 1–2 para o 1);
-  - «virar só as do desenho» (o 8 vaza pela 5–8 para o 5: o erro mais provável, que acende o 5 e queima a 5–8 a mais, à vista no chão e na cópia);
-  - FAZER lido espelhado ou de ponta-cabeça (a sala não tem as calhas dele);
-  - segurar a que pende DEPOIS de acender (o truque da s16): o centro pega 0,9 s antes de a calha assentar;
-  - **as pistas são necessárias:** sem a pedra presa (a que pende como IGUAL) haveria 4 respostas; com duas ignições, mais 2.
-- **Custo de chutar** (cada tentativa ~21 s em média: virar as calhas, acender, o fogo correr, a leitura, o erro e o escuro):
-  - ao acaso, 144 combinações (16 montagens × 9 ignições): 72,5 tentativas na média, ~25 min;
-  - testando só os pontos do glifo (centro primeiro), montagem por montagem: 52 tentativas, ~16 min;
-  - quem entendeu a que pende (o fogo no 8) e testa as montagens: 8,5 na média, ~3 min;
-  - quem virou as duas do desenho e acende no 8, sem olhar as de fora: 2,5 na média, e o erro mostra o vazamento correndo para o 5;
-  - quem lê tudo: 1 (três viradas e um fogo, ~30 s).
-- **Palavras:** ACENDER, UM (cap. 1); IGUAL (rótulo e efeito no eixo); FAZER é um desenho a copiar (o segredo do Fio, cap. 1).
-- **Conferida no jogo** (enigmista, 30/11, PC e celular): a solução mirando de verdade (o posicionar a 1,5 m de cada ponta), o hábito do Fio
-  (fogo no centro com as três viradas: acende 0, 2, 4, falta o rabo, a cópia pisca, o escuro repõe as calhas e o dado volta à mão), «só as do
-  desenho» (acende o 5), a que pende voltando quando o dado sai. `verify_colisao --sala 31` sem buracos, também resolvida.
+  - **uma ignição só** (o hábito do Fio e da porta de antes), em qualquer montagem: nunca;
+  - **fogo no centro** (com tudo certo): acende os quatro pontos, mas risca a coluna 2–5 e a 4–5 se gasta no centro (os pontos certos, o desenho
+    errado);
+  - **o 5 e depois o 8**, com qualquer pressa: a corrida 5→8 já começou e risca a coluna;
+  - **o 8 e depois o centro**, ou **o 8 e depois o 2**: falta a 4–5 (ou a 2–4), e a coluna 2–5 se risca;
+  - **virar todas as gangorras**; **a coluna 2–5 gasta no 2**; DIZER lido espelhado: nenhuma resposta;
+  - **segurar uma calha com o dado enquanto o fogo corre** (o truque da s16), até duas, gastando ou virando: nenhuma resposta nova;
+  - **soltar a que pende e acender logo** (para que a calha, ainda voltando, se gaste): a calha solta decide quando assenta, e então desce do 5
+    para o 8 (risca a coluna).
+  - **As pistas são necessárias:** sem a pedra da 4–5, haveria 24 respostas; sem a da 5–8, 22; se a 4–8 fosse calha, com calma nada escreveria.
+- **A sorte e o custo** (cada tentativa ~35 s: virar as calhas, os fogos, o fogo correr, o dado na placa, a recusa e o escuro): **2048** tentativas
+  que mudam o que se lê (32 montagens × 64 sequências de 1 a 4 fogos nos pontos; com os nove braseiros, 115 488), **1 em 2048**; ao acaso ~10 h; o
+  melhor testador que não lê ~7 h (34 vezes o pensar, ~12 min); o andarilho cego, nenhum acerto em três milhões de ações. **O elo mais fraco:** quem
+  já acertou todas as calhas e só não sabe a ordem testa ~8 tentativas (~5 min).
+- **Palavras:** IGUAL (rótulo e efeito no eixo); DIZER é um desenho a copiar (não se exige o sentido). A porta não exige mais ACENDER nem UM.
+- **Conferida no jogo** (enigmista, 07/12, `?cap2=1`; PC 1280 × 720 e celular 844 × 390 com os botões POSICIONAR e RECOLHER): o erro (as calhas
+  certas e o fogo no centro, o dado na placa) traz a recusa e a sala volta inteira ao começo; a solução com o posicionar de verdade abre a porta.
+  `verify_colisao --sala 31` sem buracos, também resolvida.
 
 ### Sala 32 (cap. 2, s7) — A Balança Acesa — FAIXA 3 (Fogo + Peso; `tools/verify_c2_balanca_acesa.mjs`; `rooms/c2balancaacesa.ts`, `pesoRoberval.ts`; DESIGN.md §169)
 > **Refeita pela régua (06/12, `docs/DIFICULDADE.md` §18): «a queda acesa e a queda apagada».** A versão de antes (seis braseiros, «ACENDER TRÊS

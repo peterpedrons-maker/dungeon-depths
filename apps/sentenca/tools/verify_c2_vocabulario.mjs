@@ -30,9 +30,10 @@ const CAP2 = [
   // a Casa aceita). Sem «ACENDER N» (saiu: as cordas não têm conta). O 2º relevo do E (a tábua da s4, menor, na parede da esquerda da antessala;
   // narrador, DESIGN.md §169.2): o E da s7 com dois achados fortes antes dela
   { sala: 's5 A Lousa de Pedra', mostra: [...m('rotulo', 'pedra'), ...m('figura', ...NUM(3, 5), 'todos', 'e', 'brasa')], exige: [] },
-  // s6 (3ª rodada, no jogo: rooms/c2gangorras.ts): IGUAL nas bochechas do eixo, que acende enquanto a calha segura sozinha (rótulo e efeito); FAZER
-  // é o modelo a copiar (um desenho, como no Fio: não se exige o sentido); «ACENDER UM» na porta, UM acende com a ignição
-  { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n1'), ...m('figura', 'fazer'), ...m('frase', 'acender', 'n1')], exige: ['acender', 'n1'] },
+  // s6 (4ª rodada, 07/12, no jogo: rooms/c2gangorras.ts, DESIGN.md §174): IGUAL nas bochechas do eixo, que acende enquanto a calha segura sozinha
+  // (rótulo e efeito); DIZER é o modelo a copiar (um desenho, como no Fio: não se exige o sentido). A porta não diz mais quantos fogos (saiu
+  // «ACENDER UM»): o julgamento é o dado de Peso na placa
+  { sala: 's6 As Gangorras', mostra: [...m('rotulo', 'igual'), ...m('efeito', 'igual'), ...m('figura', 'dizer')], exige: [] },
   // s7 (refeita em 06/12, no jogo: rooms/c2balancaacesa.ts, DESIGN.md §169): o nome no corpo de cinco braseiros (rótulo: UM a CINCO; dois sem nome);
   // IGUAL na cartela (efeito, no certo); a lei «TRÊS BOATO IGUAL VERDADE CONFIRMADO» e cinco boatos: três «a E CINCO» (o número sozinho é NOME) e
   // «ACENDER CINCO BRASEIRO», «ACENDER TRÊS PEQUENO BRASEIRO» (o número antes da coisa é QUANTIDADE), na mesma parede. O E: os achados são os relevos

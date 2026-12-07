@@ -8063,3 +8063,27 @@ Tudo em `rooms/c2lousapedra.ts`, só arte e colisão: `LOUSA`, `G`, as casas, as
 - **Testes:** `verify_c2_lousa_pedra` OK; `npm run verificar` OK; `verify_colisao --sala 30` (e `--resolvidas`) sem buraco (o cabide ganhou caixa). Resolvida
   no navegador no PC e no celular com as ações do jogo. **Para o enigmista:** a corda de cima do X só pega de ~0,9 m, mirando alto (~3,7 m). Mirando no pé dela
   (o ponto do `rope(1)`) de 1,3 a 2,6 m, o arco do dado passa por baixo (pico a ~3,14 m). O `PUZZLES.md` diz «a ~1,5 m».
+
+## 174. A sala 6 do capítulo 2 refeita: acender para gastar (`?cap2=1`; enigmista, 07/12)
+
+**O pedido.** A parte da s6 do item 9 da lista da régua (`docs/DIFICULDADE.md` §11.2): duas gangorras a mais e duas ignições sem número na porta (de
+144 para ~2300). Sem repetir as salas já refeitas (nem a janela de tempo da s16).
+**A medida que decidiu.** Com FAZER, a ordem dos fogos não decide nada: todo par de pontos vizinhos de FAZER é linha, e as calhas de fora só têm de
+descer para dentro (o fogo mostra na hora a que vazou). A porta passou a **DIZER** (2, 4, 5, 8; as linhas 2–4, 4–5, 4–8), que tem a coluna da
+direita sem linha: ali a calha tem de se **gastar**, e quem a gasta é a ordem. Duas gangorras a mais davam respostas de **corrida** (dois fogos
+entrando juntos no centro por calhas); a 3ª pedra (na 2–4) as fecha. Ficaram oito gangorras, três com pedra, e a canaleta fixa 4→8.
+**A sala.** A porta só com DIZER e a cópia (saíram «ACENDER UM» e o soquete); embaixo da cópia, uma **placa**: o dado de Peso nela, com o fogo parado,
+é o julgamento (o gesto do capítulo, a Lousa de Pedra o ensina logo antes). Acende-se quantos fogos quiser. Uma regra nova no `onLit` da sala: a
+calha que está **virando** quando um braseiro dela pega se gasta se o dado está em cima; solta, espera assentar e decide (a ponta baixa acesa, gasta;
+a alta, leva o fogo). Sem isso, segurar a que pende, soltar e acender logo depois era um atalho de reflexo. A `FireGrid` ganhou `feed` e `busy`.
+**Os números** (`tools/verify_c2_gangorras.mjs`, ~8 s, o motor por eventos com qualquer hora entre os fogos e o dado segurando até duas calhas no meio da
+corrida): uma resposta só (o 8 sozinho, depois o 5); nenhum fogo só fecha; o 5 antes do 8, o centro, «virar tudo», a coluna gasta do outro lado e
+DIZER espelhado não fecham; as duas pedras da coluna e do centro são necessárias, e a canaleta fixa é o que tira a pressa; p1 1 em 2048 (1 em 115 488
+com os nove braseiros); ao acaso ~10 h, o testador ideal ~7 h (34 vezes o pensar, ~12 min); o andarilho cego, nenhum acerto em três milhões de
+ações; o elo mais fraco, quem já acertou as calhas e não sabe a ordem, ~5 min. I 3 · O 2 · M 2 · Inf 1 · F 3 = 11, faixa 3. Testada no navegador, PC
+e celular (o erro com a recusa e a volta inteira ao começo; a solução até a porta); `verify_colisao --sala 31` sem buracos, resolvida e não.
+**Para os outros.** **[cenógrafo]** as três calhas novas (4–5 com a pedra no 4, 2–5 e 4–7) e as pedras que mudaram de lugar (2–4 no 2, 5–8 no 8);
+a 4–8 virou canaleta fixa; a placa embaixo da cópia (hoje a placa comum da Lousa de Pedra); a parede da porta sem frase nem soquete; no centro, cinco
+bocas a 45° (a menor folga é 1 cm, como a 4–8 e a 5–8 de antes). Nada da REDE pode mudar (o verificador mede o alcance de cada ponta e as bocas).
+**[narrador]** nenhum texto novo; decidir o título dos autos (`src/story/autos.ts` diz FAZER; a porta agora pede DIZER: «dizer era fazer», HISTORIA.md).
+**[sonoplasta]** nada novo (a poça que queima e a placa já têm som).

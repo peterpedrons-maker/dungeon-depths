@@ -103,7 +103,7 @@ ideia própria: a s15 lê a roda, §166; a s17 pesa duas vezes, §165; a s18 ass
 | 3 | corrente na roda | Peso | IGUAL fica; a Casa não pesa gente e leva quem está em cima |
 | 4 | respiro; C7 | (Peso + Fogo, segredo) | a constelação cujo poste sobe pelo peso |
 | 5 | grade de placas, cordas | Fogo + Peso | escrever com peso; o dado é o último ponto |
-| 6 | Fio de Fogo com calhas que viram | Fogo + Peso | o peso decide para onde o fogo corre |
+| 6 | Fio de Fogo com calhas que viram | Fogo + Peso | **(refeita, §174)** acender para GASTAR: o 1º fogo, sozinho e à toa, queima a poça da que pende e ela não leva mais; a canaleta fixa ainda risca a linha no braseiro que já arde; a porta não diz quantos fogos (julga-se na placa) |
 | 7 | balança com sete braseiros pendurados | Fogo + Peso | **(refeita, §169)** o Fogo derruba de dois jeitos: aceso (nas brasas) ou apagado (na corda, como as pedras da s5); a balança pesa o que caiu e a lei conta o que arde; a resposta pede um peso que não arda; o número antes da coisa é quantidade, na mesma parede que o nome |
 | 8 | três pontes em contrapeso, cadeias de pedras, caixas do contrapeso | Fogo + Peso | **(refeita, §170)** passar do ponto de propósito e acertar com a ponte em cima (IGUAL fica onde está); a ponte em cima não é a ponte certa (a placa julga IGUAL TODOS); a Z não se acerta do outro lado (IGUAL embaixo e o dado na volta); a corda de cima leva as de baixo |
 | 9 | elevador de contrapeso | Fogo + Peso (+ giz na cena) | tirar o peso certo para o dado vencer; subir de dentro |
@@ -388,6 +388,8 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** nenhum (a p21 foi para a s7).
 
 ### s6 · As Gangorras · nível 5 · Fogo + Peso · `verify_c2_gangorras.mjs`
+> **4ª rodada (enigmista, 07/12, pela régua nova: `DESIGN.md` §174; a solução e o porquê em `PUZZLES.md`, Sala 31).** Esta ficha e a 3ª rodada
+> abaixo ficaram para trás: a porta agora é DIZER, sem «ACENDER UM», com a placa do julgamento; oito gangorras (três com pedra) e a canaleta fixa 4→8.
 > **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2gangorras.ts`, `pesoGangorra.ts`; DESIGN.md §131; PUZZLES.md, Sala 31).** O que a ficha da 2ª
 > rodada não aguentava no espaço e no motor, e o que mudou:
 > - **A rede cruzava.** A canaleta fixa 1→3 passava por baixo do eixo da gangorra 0–4 (as duas diagonais do mesmo quadrado), e a 5→1 por baixo

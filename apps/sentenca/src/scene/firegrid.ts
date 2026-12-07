@@ -108,6 +108,15 @@ export class FireGrid {
   running() {
     return this.runs.length > 0;
   }
+  // (As Gangorras) o fogo entra AGORA numa aresta cuja ponta `a` já arde (a calha que assentou depois de o braseiro de cima pegar)
+  feed(e: GridEdge) {
+    if (!this.lit[e.a] || this.burnt.has(edgeKey(e.a, e.b)) || this.cut.has(edgeKey(e.a, e.b)) || this.runs.some((r) => r.e === e)) return;
+    this.runs.push({ e, u: 0 });
+  }
+  // a aresta já tem fogo correndo nela (mesmo que acabe de começar, com `progress` 0)
+  busy(e: GridEdge) {
+    return this.runs.some((r) => r.e === e);
+  }
   // até onde o fogo já correu na canaleta a→b (0..1; 1 = já queimou)
   progress(a: number, b: number) {
     if (this.burnt.has(edgeKey(a, b))) return 1;

@@ -246,7 +246,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | s3 O Contrapeso | espaço: ~550 ações · plano ao acaso < 1 em 100 | 1,5 h / 8 min | 3 2 1 1 3 | 2 | **sobe** |
 | s4 · C7 | 40 960 estados | horas / 15 min | 2 2 2 2 3 | 3 | **fica** |
 | s5 A Lousa de Pedra | 54 · 1 em 54 | 9 min / 3 min | 1 1 1 0 1 | — | **refazer** · **feito (07/12, `DESIGN.md` §173): o ditado numa lousa 4×4 (TRÊS, CINCO, TODOS em três paredes, cada um lido de frente para a dele; as pedras ficam; o X encadeado pelo elo); 1 em ~3 × 10¹⁰; quem não lê ~7,6 h só na 1ª palavra / 12 min; quem entendeu tudo e não planeja ~1,6 min (o elo mais fraco); 3 2 2 1 3, faixa 3** |
-| s6 As Gangorras | 144 · 1 em 144 | 25 min / 8 min | 2 1 2 0 1 | — | **sobe** |
+| s6 As Gangorras | 144 · 1 em 144 | 25 min / 8 min | 2 1 2 0 1 | — | **sobe** · **feito (07/12, `DESIGN.md` §174): acender para gastar (oito gangorras, três com pedra; a porta só com DIZER, sem número; o julgamento na placa); 2048 · 1 em 2048 (com os nove braseiros 1 em 115 488); ~10 h / 12 min, o testador ideal ~7 h; quem acertou as calhas e não sabe a ordem ~5 min (o elo mais fraco); 3 2 2 1 3, faixa 3** |
 | s7 A Balança Acesa | 40 · 1 em 40 | 7 min / 6 min | 1 0 1 0 0 | — | **refazer** · **feito (06/12, §18): 4374 · 1 em 4374, 14,5 h / 15 min, 3 2 2 1 3, faixa 3** |
 | s8 As Pontes Levadiças | 8 conjuntos de cordas · 1 em 8 | 6 min / 6 min | 2 1 2 2 0 | — | **refazer** · **feito (06/12, §19): 1728 · 1 em 1728, 3 h / 15 min, 3 2 2 2 3, faixa 3** |
 | s9 O elevador | 4 · 1 em 4 | 30 s / 1 min | 1 1 2 1 0 | — | **refazer** (passagem sem puzzle, ou puzzle pela lei) |
@@ -297,7 +297,7 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
    a ponte nivelada), o dado nivela uma, o jogador passa, e é preciso escolher a ordem de pôr e recolher para chegar à porta (plano ao acaso abaixo
    de 1 em 100, como se mede na s3). 1 sessão cada.
 8. **s5, refazer**: três lousas viram uma, maior (4 × 4), sem «ACENDER N», sem cópia; as barras encadeadas. 1 sessão. **[Feito em 07/12, `DESIGN.md` §173: como pedido, e o que faltava para ser difícil veio do lugar: o ditado de três palavras na mesma lousa (as pedras caídas ficam: planeja-se de trás para a frente) e cada quadro numa parede, lido de frente para ela. As barras encadeadas são um X: o elo solta só a de baixo.]**
-9. **s6, s13 e s14, subir o espaço** (cada uma 1 sessão): s6 com duas gangorras a mais e duas ignições sem número na porta (de 144 para ~2300); s13
+9. **s6, s13 e s14, subir o espaço** (cada uma 1 sessão): s6 com duas gangorras a mais e duas ignições sem número na porta (de 144 para ~2300) **[s6 feita em 07/12, `DESIGN.md` §174: as duas ignições sem número, julgadas na placa; com FAZER a ordem dos fogos não decidia nada (todo par de pontos vizinhos é linha), e a porta passou a DIZER, que tem a coluna sem linha: o 1º fogo é para GASTAR uma calha. Três gangorras a mais, não duas: a 3ª pedra fecha a corrida de dois fogos entrando juntos no centro]**; s13
    sem «ACENDER DOIS» e com uma 2ª roda (de 150 para ~1200); s14 com o número do funil livre (0 a 5) e um 2º funil no Q (de 192 para ~2300).
 10. **s12, subir**: dois nomes repetidos (só se ergue depois de mudar o mundo para o nome ter um sentido só) e uma 2ª casa no PEGAR (de 420 para
     ~3000 escritas). 1 sessão.
