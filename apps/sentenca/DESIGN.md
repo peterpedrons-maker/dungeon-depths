@@ -7978,3 +7978,26 @@ grades, nos postigos, nas correntes nem no alcance.
   buraco antigo do `verify_colisao --resolvidas`.
 - **Testes:** `verify_c2_placa` OK; `npm run verificar` OK; `verify_colisao --sala 26` (e `--resolvidas`) sem buraco. A solução foi refeita no
   navegador, no PC e no celular, com as ações do jogo e andando com W pelos três arcos: resolvida.
+
+## 172. A sala 2 do capítulo 2 refeita: a balança é chão (`?cap2=1`; enigmista, 07/12)
+
+**O pedido.** O item 7 da lista da régua (`docs/DIFICULDADE.md` §11.2), a s2: a 1ª metade, solta, ensina a balança; a 2ª vira uma sala de espaço
+em que os pratos grandes são o chão (a balança nivelada é a ponte) e é preciso escolher a ordem de pôr e recolher (plano ao acaso abaixo de 1 em 100).
+**A ideia.** Quatro balanças grandes de pratos por cima (Roberval) sobre um fosso de 2,5 m: [prato][pilar][prato]. Nivelada, ponte; pendida, o prato
+leve sobe 1,5 m e o pesado desce 1,5 m (pisar nele, ou recolher em cima dele, é cair: o escuro e a volta à entrada). Caem «não se pode estar na
+balança quando ela pende» (o PILAR não mexe: é dele, e das ilhas, que se troca o dado de uma balança para outra) e «o prato a carregar é o que se
+pisa» (C e D se nivelam pelo prato que fica para trás ou de lado). Não repete o par da s1 (não há estado guardado: só o dado e o jogador), nem a
+catraca e o elevador da s3 e da s9 (subir junto com um prato não ajuda: provado).
+**A medida que decidiu.** O alcance real do dado é largo: posicionar chega a 3,2 m na horizontal num prato erguido (o olho a 1,6, o prato a 1,5) e o
+arremesso correndo rola até ~6 m. Com grades baixas, as primeiras plantas (buscas do enigmista, fora do repositório) caíam para 2 colocações. Ficaram
+duas regras físicas: **grade do fundo ao teto** em todo lado de chão que dá para o fosso (o dado só passa pelas passagens) e o **curso de 1,5 m** (o
+dado só para num prato erguido de perto). O verificador simula ~280 milhões de arremessos e o raio do posicionar com a geometria de verdade.
+**Os números** (`tools/verify_c2_pratos.mjs`, ~65 s): 139 estados; a solução, 11 ações e 4 colocações (Ab, Ba, Ca, Da), única no essencial; sem
+beco (de todo estado se sai sem cair); o plano de 11 ações ao acaso, 1 em ~4,6 bilhões; o andarilho, centenas de horas; quem mapeia tudo sem a conta,
+~2 h (15 vezes o pensar de ~8 min); o hábito e a pressa não saem. I 2, O 2, M 2, Inf 1, F 3: nota 10, faixa 3. Sem julgamento, sem recusa: o
+«Reiniciar a sala» (`recomecar`) põe as balanças no lugar. Testada no navegador, PC e celular (toques), com o erro e a solução.
+**Para os outros.** **[cenógrafo]** a sala nova é o funcional legível: as grades do fosso ao teto (pesadas na tela; podem ficar mais ralas, o vão
+entre barras abaixo do dado, 0,44 m, e mais leves de cor), o mecanismo de Roberval embaixo dos pratos (o travessão passa pelo pilar; as colunas),
+as pedras presas legíveis de longe (o fosso está escuro: luz nos pratos), o muro norte, o G e a escada. Nada do alcance pode mudar (o verificador
+mede: ilhas, pilares, pratos, curso e grades). **[narrador]** nenhum texto novo. **[sonoplasta]** o ferro do prato grande subindo e descendo (hoje o
+`scaleSettle` das balancinhas).

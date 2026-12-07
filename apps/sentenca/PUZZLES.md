@@ -582,36 +582,41 @@ arremessado bate no ferro, postigo inclusive). O que a sala acrescenta, sem regr
 - **Palavras:** nenhuma exigida (PLACA, ABRIR, PORTA acendem pelo efeito; CONFIRMADO do capítulo 1). Conferida pelo `enigmista` (07/12), no jogo (PC e
   celular).
 
-### Sala 27 (cap. 2, s2) — Os Quatro Pratos — NÍVEL 3 (só o Peso; `tools/verify_c2_pratos.mjs`; `rooms/c2pratos.ts`, a balança em `makeScale`, `pesoFisica.ts`)
-> **L2/L3 (§159):** na 2ª metade, a balança errada não destrava (nada pende, MAIS/MENOS e as palavras da porta não acendem); a Casa recusa e a sala inteira volta ao começo, inclusive a grade do meio (o jogador volta à entrada e refaz a balança B). A 1ª metade (as balanças soltas) continua igual.
-Quanto o dado pesa e, na porta, que ele pesa **junto com o que já está no prato**. A balança: o lado mais pesado desce; IGUAL assenta no meio.
-O tamanho é o peso: PEQUENO = 1, GRANDE = 2, o dado de Peso = 2 (com outra face, «Leve demais»). Nos batentes embaixo dos pratos, MAIS (acende
-no prato que desce) e MENOS (no que sobe); IGUAL no poste (acende com a balança parada no meio). A sala tem duas metades: a de baixo fica 2,5 m
-abaixo, depois da grade do meio e de uma escada.
-- **A 1ª metade (a regra; as balanças SOLTAS, sem punição):** quatro balancinhas em fila, A B C D da esquerda para a direita, com pedras presas no
-  prato da esquerda (A um pequeno, B dois pequenos, C um grande, D um grande e um pequeno) e o prato da direita vazio, com o encaixe do dado.
-  Sobre a grade do meio, «IGUAL DOIS PEQUENO CONFIRMADO»: IGUAL acende com o dado deixando uma balança no meio; DOIS PEQUENO, quando o outro prato
-  tem exatamente dois pequenos; as três verdadeiras: CONFIRMADO e a grade sobe e fica aberta. A armadilha: na C (um grande) o dado também fica
-  no meio, mas DOIS PEQUENO não acende.
-- **A 2ª metade (a torção; as balanças TRAVADAS por pinos de ferro):** W X Y Z, e agora o prato do encaixe também pode ter pedra presa:
-  W três pequenos | vazio; X três pequenos | um pequeno; Y um grande e um pequeno | um pequeno; Z três pequenos | um grande. Travadas, ficam no
-  meio mesmo desequilibradas (é o que diz «esta balança espera»). O dado de Peso **parado num prato** (qualquer um dos oito, posicionado ou
-  arremessado) é o julgamento, e o veredito é o que a Casa pesou **no pouso**: os pinos saem, a balança vai para o lado do peso e, na porta,
-  «IGUAL TRÊS PEQUENO CONFIRMADO», IGUAL acende se ficou no meio e TRÊS PEQUENO se o outro prato tem exatamente três pequenos, cada um por si.
-  Errado: 2,2 s com as palavras à vista, depois o escuro de 2,5 s e os pinos voltam (o dado fica onde está; julga de novo quando sair e pousar).
+### Sala 27 (cap. 2, s2) — Os Quatro Pratos — introdução do Peso (a 2ª), faixa 3 (só o Peso; `tools/verify_c2_pratos.mjs`; `rooms/c2pratos.ts`; DESIGN.md §172; refeita em 07/12)
+O dado de Peso (face 2) parado num prato pesa 2: como um GRANDE, como dois PEQUENOS (o tamanho da pedra é o peso: PEQUENO 1, GRANDE 2). Com outra
+face, nada. A Casa não pesa gente.
+- **A 1ª metade (solta, sem julgar):** quatro balancinhas em fila logo depois da entrada, com pedras presas no prato da esquerda (um pequeno; dois
+  pequenos; um grande; um grande e um pequeno) e o da direita vazio. O dado num prato: o lado mais pesado desce; MAIS acende no prato que desce,
+  MENOS no que sobe, IGUAL no poste quando ela fica no meio (com um grande e com dois pequenos).
+- **A 2ª metade (uma sala de espaço):** da borda (a fila S), um fosso de 2,5 m com ilhas de pedra e **quatro balanças grandes de pratos por cima**,
+  cada uma em linha: [prato][pilar][prato]. Os pratos são o chão. **Nivelada, a balança é ponte** (os dois pratos rentes ao chão). **Pendida**, o
+  prato leve sobe 1,5 m (um degrau que não se sobe) e o pesado desce 1,5 m (pisar nele é cair no fosso). **O pilar do meio não mexe.** Todo lado de
+  chão que dá para o fosso tem grade do fundo ao teto: anda-se, e o dado passa, só pelas passagens. A saída é o alto da escada (G), no meio do muro
+  norte, depois do prato da direita de D.
+- **As balanças** (vista da borda: A na 1ª fila, com o pilar em frente à entrada; uma ilha à direita, depois de A; B mais à frente, com o pilar em
+  frente a essa ilha; C de pé, na 2ª coluna, com o pilar na fila de B; D na última fila, com o pilar no fim de C e o prato da direita rente ao G):
+  A: um grande e um pequeno (3) | um pequeno (1) · B: um pequeno (1) | um grande e um pequeno (3) · C (o prato mais perto da borda | o mais longe): dois
+  pequenos (2) | dois grandes (4) · D: um grande (2) | um grande e dois pequenos (4). O dado nivela cada uma num prato só: o leve, o que está erguido.
 
 **Solução:**
-1. Trocar para o Peso (face 2). Posicionar o dado no prato vazio da balança **B** (dois pequenos do outro lado): ela assenta no meio, a frase da
-   grade acende inteira e a grade sobe (e fica).
-2. Recolher o dado, passar a grade e descer a escada.
-3. Posicionar o dado no prato da direita da balança **X**, onde já há **um pequeno preso**: o dado (2) e o pequeno (1) pesam como os três
-   pequenos do outro lado. Os pinos saem, ela fica no meio, IGUAL e TRÊS PEQUENO acendem, CONFIRMADO, e a porta abre.
-- **Os erros e o que mostram:** W (o óbvio, «onde estão os três pequenos»): o prato do dado SOBE (2 contra 3), TRÊS PEQUENO acende e IGUAL não.
-  Y: fica no meio (3 contra 3), IGUAL acende e TRÊS PEQUENO não (um grande e um pequeno não são três pequenos). Z: o prato do dado DESCE (4 contra
-  3). Qualquer prato da esquerda: pende para a esquerda. Quem não conta a pedra presa junto com o dado não acha lugar nenhum.
-- **Custo de chutar:** 8 pratos, ~4,5 tentativas de ~10 s, cada erro com o escuro; recolher o dado no meio do julgamento não cancela nem espia
-  (o pouso já foi o julgamento). Conferida pelo `enigmista` (30/11).
-- **Palavras:** IGUAL, DOIS, TRÊS, PEQUENO, CONFIRMADO (todas do capítulo 1); MAIS e MENOS pelo efeito, nos batentes.
+1. Trocar para o Peso. Da borda, na frente do prato da **direita de A** (o leve, erguido), posicioná-lo nele: 3 = 1 + 2, A nivela.
+2. Atravessar esse prato até a **ilha** à direita. **Recolher** (A pende de novo atrás; a ilha é chão firme).
+3. Andar até o **pilar de B** (logo à frente da ilha) e posicionar o dado no prato da **esquerda de B** (o leve): B nivela.
+4. Atravessar esse prato até o **pilar de C**. **Recolher** em cima do pilar (B pende dos dois lados; o pilar não mexe).
+5. Do pilar de C, posicionar o dado no prato de C **mais perto da borda** (o leve, que fica para trás): C nivela.
+6. Atravessar o outro prato de C até o **pilar de D**. **Recolher** em cima dele.
+7. Do pilar de D, posicionar o dado no prato da **esquerda de D** (o leve, que não leva a lugar nenhum): D nivela.
+8. Atravessar o prato da direita de D até o **G** e descer a escada: a porta abre.
+- **Os erros e o que mostram:** *recolher em cima do prato pesado* (ou pôr o dado no prato onde se está, se ele é o pesado): o prato desce 1,5 m com
+  o jogador, e é o fosso: o escuro e a volta à entrada, com o dado na mão (a sala inteira volta ao começo: ela não guarda nada além do dado e do
+  jogador). *Pisar num prato que desceu:* o mesmo. *O dado no prato pesado:* a balança pende mais (nada se abre). *Recolher em cima do prato leve:*
+  ele sobe 1,5 m com o jogador, que só pode descer de volta (não ajuda: o verificador confere). *A pressa (o dado no prato erguido mais à frente) e o
+  hábito (nivelar a ponte que vai mais longe):* giram sem sair. Sem beco: de todo estado se chega à saída sem cair.
+- **Custo de chutar (sala de espaço, como a s3):** 139 estados; quem pensa, 11 ações (4 colocações, sempre as mesmas, na mesma ordem); o plano de 11
+  ações ao acaso sai 1 vez em ~4,6 bilhões; o andarilho cego ~183 mil ações (centenas de horas); quem mapeia tudo sem fazer a conta, ~1600 ações (~2 h,
+  15 vezes o pensar de ~8 min). O alcance do dado (posicionar e arremessar, parado e correndo) foi medido com a física do motor: as quatro colocações
+  são em pratos vizinhos, e nenhum arremesso longo abre atalho.
+- **Palavras:** nenhuma exigida (o peso se lê no tamanho das pedras). MAIS, MENOS e IGUAL pelo efeito, na 1ª metade.
 
 ### Sala 28 (cap. 2, s3) — O Contrapeso — NÍVEL 4 (só o Peso; `tools/verify_c2_contrapeso.mjs`; `rooms/c2contrapeso.ts`, a corrente na roda em `pesoRoda.ts`)
 A corrente na roda: duas peças penduradas na mesma corrente, uma de cada lado de uma roda com catraca. O lado mais pesado **desce**; **IGUAL, a

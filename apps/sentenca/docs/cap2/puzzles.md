@@ -20,7 +20,7 @@
 | s | nome provisório | faces | nível | a ideia em uma linha | verificador |
 |---|---|---|---|---|---|
 | 1 | A Placa | Peso | **faixa 3** (refeita 07/12) | o corredor ensina a placa e o postigo; no salão a grade também pesa: G1 e G3, fechadas, pisam cada uma na soleira que segura a outra aberta (o par), e a grade da porta só se abre com proveito de dentro da galeria | `verify_c2_placa` |
-| 2 | Os Quatro Pratos | Peso | **3** | a 1ª metade mostra que o dado pesa como um GRANDE; a porta, travada, pede «IGUAL TRÊS PEQUENO»: o dado pesa junto com o pequeno preso no prato | `verify_c2_pratos` |
+| 2 | Os Quatro Pratos | Peso | **faixa 3** (07/12) | a 1ª metade, solta, mostra que o dado pesa como um GRANDE; a 2ª é de espaço: as balanças grandes são o chão do fosso, só niveladas, e o pilar do meio não mexe (PUZZLES.md, Sala 27) | `verify_c2_pratos` |
 | 3 | O Contrapeso | Peso | **4** | o píer IGUAL fica em cima e é o único lugar que alcança o elevador; o dado nele ergue a ponte B, e recolhê-lo, de dentro, leva o jogador para cima | `verify_c2_contrapeso` |
 | 4 | A Casa das Máquinas | (Peso + Fogo no segredo) | respiro 1 | área livre; a folha p20; o achado de E; a constelação C7 (gema) | `verify_c2_constelacoes` (C7) |
 | 5 | A Lousa de Pedra | Peso + Fogo | 4 | escrever com peso: o fogo queima as cordas e as pedras caem nas placas; o dado é o último ponto, embaixo da pedra que não é dele (no jogo, `?cap2=1`) | `verify_c2_lousa_pedra` |
@@ -228,38 +228,10 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Palavras.** Nenhuma exigida (PLACA, ABRIR, PORTA acendem pelo efeito).
 - **[cenógrafo]** as soleiras, o X das correntes no teto, a janela, a galeria (DESIGN.md §171, «Para os outros»).
 
-### s2 · Os Quatro Pratos · nível 3 · Peso · `verify_c2_pratos.mjs` (2ª rodada: regra e torção)
-- **A ideia.** Quanto o dado pesa e, na porta, que ele pesa **junto com o que já está no prato**. Ensina a balança (IGUAL volta ao meio), MAIS e
-  MENOS, e o julgamento pelo dado (as peças travadas até o dado descansar: a regra 1.4 item 3 de todo o capítulo, aprendida aqui sem frase nenhuma).
-- **A forma.** *A 1ª metade* (regra; a balança SOLTA, sem punição): quatro balancinhas em fila, com pedras presas no prato da esquerda (A um pequeno,
-  B dois pequenos, C um grande, D um grande e um pequeno) e o prato da direita vazio, com o encaixe do dado; a grade do meio da sala com «IGUAL DOIS
-  PEQUENO CONFIRMADO». *A 2ª metade* (torção; a porta, as balanças TRAVADAS por pinos de ferro): quatro balanças, e agora o prato do encaixe também
-  tem pedra presa.
-
-  | balança | esquerda | direita (o encaixe) | com o dado na direita |
-  |---|---|---|---|
-  | W | três pequenos | vazio | o dado sobe (2 contra 3) |
-  | **X** | três pequenos | um pequeno preso | **no meio, com três pequenos do outro lado** |
-  | Y | um grande e um pequeno | um pequeno preso | no meio, mas sem três pequenos (só IGUAL acende) |
-  | Z | três pequenos | um grande preso | o dado desce (4 contra 3) |
-- **O que se lê.** A grade do meio: «IGUAL DOIS PEQUENO CONFIRMADO». A porta: «IGUAL TRÊS PEQUENO CONFIRMADO». MAIS e MENOS nos pratos, IGUAL nos postes.
-- **Solução.** 1) O dado de Peso no prato vazio da balança **B**: fica no meio e a grade do meio sobe. 2) Passar e recolher. 3) O dado no prato da
-  direita da balança **X**, onde já há um pequeno preso: o dado e o pequeno pesam como três pequenos. Os pinos saem, a balança assenta, a porta abre.
-- **Dedução?** Nível 3: duas regras juntas (o dado pesa 2, aprendido na 1ª metade; o que já está no prato pesa junto) e deduzir antes de pôr. As três
-  balanças erradas são o espelho de três erros de ideia: W é «o dado pesa 3» (ou «onde estão os três pequenos»), Z é «o dado pesa 1», Y é «basta ficar
-  no meio». Quem não conta a pedra presa junto com o dado não acha lugar nenhum. A armadilha da 1ª metade fica: na C (um grande) o dado também
-  fica no meio, mas DOIS e PEQUENO não acendem.
-- **Testar à força.** Na porta, 8 lugares, ~4,5 tentativas de ~10 s (o veredito, o escuro de 2,5 s, os pinos voltando); só nos 4 pratos de encaixe,
-  2,5 na média. Barato de propósito (é a 2ª sala da ferramenta), mas cada erro apaga a luz.
-- **O erro ensina.** Os pinos saem e a balança mostra o lado (MAIS no prato que desce, MENOS no que sobe), ou fica no meio só com o IGUAL aceso: o
-  jogador vê qual palavra não é verdade. Depois o escuro (§49) e os pinos voltam. **O veredito é o pouso** (conferência no jogo, 30/11): a Casa
-  decide com o que pesou quando o dado parou; recolher o dado no meio do julgamento não muda nada (antes, a X recolhida cedo pendia e dava erro:
-  erro de execução com cara de erro de ideia; e cancelar em silêncio abriria uma espiada grátis: ver a W e a Z começarem a pender e fugir do escuro).
-  Qualquer dos oito pratos julga (o da esquerda sempre pende): o prato da esquerda não é um lugar neutro para testar.
-- **Palavras.** IGUAL, DOIS, TRÊS, PEQUENO (pelo efeito na sala; os números do cap. 1), CONFIRMADO (cap. 1).
-- **Cenógrafo.** As duas metades separadas pela grade do meio; a pedra presa no prato do encaixe tão visível quanto as da esquerda (presa com uma
-  cinta de ferro); os pinos de ferro da 2ª metade à vista (é o que diz «esta balança espera»); as pedras com o tamanho bem diferente (o grande é o
-  dobro do pequeno); MAIS e MENOS legíveis a 4 m.
+### s2 · Os Quatro Pratos · faixa 3 · Peso · `verify_c2_pratos.mjs` (refeita pela régua em 07/12)
+- A 1ª metade, solta, ensina a balança (o dado pesa 2); a 2ª é uma sala de espaço: quatro balanças grandes de pratos por cima são o chão de um fosso
+  (nivelada é ponte; pendida, o prato leve sobe 1,5 m e o pesado desce); o pilar do meio não mexe. A ficha, a solução e os números: `PUZZLES.md`,
+  Sala 27; `DESIGN.md` §172; `docs/DIFICULDADE.md` §11.1.
 
 ### s3 · O Contrapeso · nível 4 · Peso · `verify_c2_contrapeso.mjs` (3ª rodada: a geometria de verdade, com o alcance real do dado)
 - **Por que mudou (30/11).** A 2ª rodada mandava «da entrada, arremessar o dado no elevador lá em cima», por cima de dois poços e de uma ilha. Com a

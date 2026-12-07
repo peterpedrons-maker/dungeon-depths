@@ -18,9 +18,9 @@ const NUM = (...n) => n.map((x) => `n${x}`);
 const CAP2 = [
   // s1: a frase da porta acende palavra por palavra com o efeito (PLACA ao afundar, ABRIR com a grade subindo, PORTA com ela em cima)
   { sala: 's1 A Placa', mostra: [...m('efeito', 'placa', 'abrir', 'porta'), ...m('frase', 'conf')], exige: [] },
-  // s2 (2ª rodada): a 1ª metade, solta: MAIS no prato que desce, MENOS no que sobe, IGUAL no poste com a balança no meio; DOIS e PEQUENO acendem
-  // com dois pequenos do outro lado. A porta, travada: «IGUAL TRÊS PEQUENO CONFIRMADO» (TRÊS acende com três pequenos do outro lado; o TRÊS é do cap. 1)
-  { sala: 's2 Os Quatro Pratos', mostra: [...m('efeito', 'mais', 'menos', 'igual', 'n2', 'pequeno', 'n3'), ...m('frase', 'conf')], exige: ['igual', 'n2', 'n3', 'pequeno', 'conf'] },
+  // s2 (refeita em 07/12, DESIGN.md §172): a 1ª metade, solta: MAIS no prato que desce, MENOS no que sobe, IGUAL no poste com a balança no meio. A
+  // 2ª metade é de espaço (as balanças grandes como chão): não tem frase nem pede palavra (o peso se lê no tamanho das pedras)
+  { sala: 's2 Os Quatro Pratos', mostra: [...m('efeito', 'mais', 'menos', 'igual')], exige: [] },
   // s3: o IGUAL talhado na roda do A acende quando a laje fica onde o dado a deixou (o elevador não pede palavra)
   { sala: 's3 O Contrapeso', mostra: [...m('efeito', 'igual'), ...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
   // s4 (respiro 1): o achado de E (relevo: dois braseiros acesos com E entre eles; embaixo, um aceso e um apagado, sem E) e a folha p20

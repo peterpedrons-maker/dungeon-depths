@@ -242,7 +242,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | sala | N · p1 | T acaso / T pensar | I O M Inf F | faixa | veredito |
 |---|---|---|---|---|---|
 | s1 A Placa | ~11 estados; 1 em 4 | 1 min / 2 min | 1 1 0 1 0 | — | **refazer** (introdução 1) · **feito (07/12, §20): espaço, 29 estados; plano ao acaso 1 em ~104 mil; andarilho 64 min / 8 min; 3 2 2 1 3, faixa 3** |
-| s2 Os Quatro Pratos | 8 · 1 em 8 | 1 min / 2 min | 1 0 0 0 0 | — | **refazer** (introdução 2) |
+| s2 Os Quatro Pratos | 8 · 1 em 8 | 1 min / 2 min | 1 0 0 0 0 | — | **refazer** (introdução 2) · **feito (07/12, `DESIGN.md` §172): espaço, 139 estados; plano ao acaso 1 em ~4,6 bilhões; andarilho centenas de horas, quem mapeia ~2 h / 8 min; 2 2 2 1 3, faixa 3** |
 | s3 O Contrapeso | espaço: ~550 ações · plano ao acaso < 1 em 100 | 1,5 h / 8 min | 3 2 1 1 3 | 2 | **sobe** |
 | s4 · C7 | 40 960 estados | horas / 15 min | 2 2 2 2 3 | 3 | **fica** |
 | s5 A Lousa de Pedra | 54 · 1 em 54 | 9 min / 3 min | 1 1 1 0 1 | — | **refazer** |
@@ -292,7 +292,7 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
    placas, as correntes cruzadas e os postigos, e a última grade só se abre de um lugar que só se alcança pelo caminho certo (plano ao acaso abaixo
    de 1 em 100). **[s1 feita em 07/12: seção 20. Ficaram o corredor, as três grades, as quatro placas, os postigos e a última grade aberta só com proveito
    de um lugar (a galeria) que só se alcança pelo caminho certo. Provado que, com um dado só e as grades comuns, a sala não tem dificuldade (o espaço é
-   de ~30 estados, sem armadilha nenhuma com as placas todas necessárias): entrou a ideia de que a grade também pesa (o par das soleiras cruzadas).]** s2: a 1ª metade, solta, ensina a balança (é a própria mecânica, sem julgar); com um dado só, uma colocação nunca chega a 1 em 100 (são
+   de ~30 estados, sem armadilha nenhuma com as placas todas necessárias): entrou a ideia de que a grade também pesa (o par das soleiras cruzadas).]** **[s2 feita em 07/12, `DESIGN.md` §172: como pedido (a balança grande é o chão; nivelada é ponte); o pilar do meio, que não mexe, é de onde se troca o dado; grades do fosso ao teto e o curso de 1,5 m para o alcance real do dado não abrir atalho. O item 7 está feito.]** s2: a 1ª metade, solta, ensina a balança (é a própria mecânica, sem julgar); com um dado só, uma colocação nunca chega a 1 em 100 (são
    no máximo doze pratos), então a 2ª metade vira **uma sala de espaço com balanças**: os pratos grandes são o chão de passagem (a balança no meio é
    a ponte nivelada), o dado nivela uma, o jogador passa, e é preciso escolher a ordem de pôr e recolher para chegar à porta (plano ao acaso abaixo
    de 1 em 100, como se mede na s3). 1 sessão cada.
