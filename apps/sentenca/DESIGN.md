@@ -8166,6 +8166,9 @@ Nada mudou de casa nem de altura de pendurar: as placas, as cordas, as massas, o
   Se precisar ler sem dúvida, a proposta é do enigmista: o Q parar mais alto (fundo a ~0,6 m, um curso menor), conferido pelo verificador.
 Testes: `verify_c2_lousa_giz` OK; `verify_colisao --sala 38` com e sem `--resolvidas`, zero buracos; a passada inteira com as ações do jogo (o erro
 com a recusa e a volta ao começo, depois a solução até a porta) no PC 1280 × 720 e no celular deitado 844 × 390.
+**A folga do cesto Q (enigmista, 07/12):** aceita. O curso da 2ª roda caiu de 0,93 para 0,74 m (`roda2.curso`; o alto, `ar` 1,3, não mudou): o Q descido para com o
+fundo a 0,56 m (0,49 m acima da placa 2, era 0,30) e o GRANDE da placa 1 erguido fica com o pé a 0,81 m (era 1,0; o dado de 0,44 ainda cabe com 0,30 de folga). A lógica não
+depende da altura: a mesma resposta única entre 2208 finais, os mesmos custos; o dado na placa 1 de 303 lugares, a cruz de 128; o verificador agora exige o fundo do Q ≥ 0,5 m.
 
 ## 176. A sala 14 do capítulo 2 subida: o funil pendurado (`?cap2=1`; enigmista, 07/12)
 

@@ -88,7 +88,8 @@ console.log(`  o que pende: ${GR.map((_, k) => nomeC(k)).join(', ')}`);
 const VAO = 0.07 + 2 * R; // (a altura que o dado pede em cima da placa)
 const SEM_VAO = [RO.cesto.c, RO.centro.c];
 check(RO.cima < VAO - 0.02, `o curso curto da 1ª roda: o cesto A em cima tem o fundo a ${RO.cima} m e o GRANDE do centro erguido o pé a ${RO.cima} m; o dado pede ${VAO.toFixed(2)}: embaixo deles não cabe (as placas 3 e 4 nunca são do dado)`);
-check(0.07 + R2.curso >= VAO + 0.3 && R2.cesto.ar - R2.curso >= 0.25, `a 2ª roda: erguido, o GRANDE da placa 1 tem o pé a ${(0.07 + R2.curso).toFixed(2)} m (o dado cabe embaixo, com folga); o cesto Q desce de ${R2.cesto.ar} a ${(R2.cesto.ar - R2.curso).toFixed(2)} m e nunca chega na placa 2`);
+// (§175.1) o cesto Q descido tem de ler «no ar» do olho e de longe: o fundo a pelo menos 0,5 m (a placa em cima a 0,07), não 0,37 como era
+check(0.07 + R2.curso >= VAO + 0.3 && R2.cesto.ar - R2.curso >= 0.5, `a 2ª roda: erguido, o GRANDE da placa 1 tem o pé a ${(0.07 + R2.curso).toFixed(2)} m (o dado cabe embaixo, com ${(0.07 + R2.curso - VAO).toFixed(2)} m de folga); o cesto Q desce de ${R2.cesto.ar} a ${(R2.cesto.ar - R2.curso).toFixed(2)} m, ${(R2.cesto.ar - R2.curso - 0.07).toFixed(2)} m acima da placa 2: nunca chega nela e lê «no ar» de longe`);
 
 // ══ A LÓGICA (a de c2lousagiz.ts: as cordas, as rodas de pesoRoda.ts, as placas de pesoFisica.ts, a leitura da s5) ══
 // O estado: as cordas queimadas (B), a posição de cada roda ('a' = o GRANDE embaixo, 'b' = o cesto embaixo, 'm' = parada no meio, IGUAL) e o
