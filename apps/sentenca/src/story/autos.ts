@@ -37,7 +37,8 @@ export const ROOM_AUTOS: Record<string, string> = {
   'A Balança Acesa': 'acender',
   // (não bate: ela nomeou as pontes; os autos, o que a sala obriga a fazer. O título fica no alto da entrada, por dentro: quem se vira para
   // procurar aonde vai a corrente da ponte Z o vê. Só se lê no cap. 5, quando já não ajuda: de volta, é uma piscadela, não uma dica. PONTE, a
-  // sugestão da ficha, só repetiria o apelido. Força 0 na escada E2: diz o caminho da sala, não aponta para ninguém)
+  // sugestão da ficha, só repetiria o apelido. Força 0 na escada E2: diz o caminho da sala, não aponta para ninguém. Conferido com a sala refeita,
+  // 06/12, DESIGN.md §170.2: a Z ainda pede a volta à entrada, e a corrente dela ainda leva o olhar de volta à parede da entrada, onde fica o título)
   'As Pontes Levadiças': 'voltar',
   // (não bate: ela nomeou a gaiola, que é o que se vê; os autos, o poço que a leva, como no Pano a pedra embaixo do pano. Ele subiu de um poço
   // no começo de tudo e sobe de outro até o Escrivão, que espera lá em cima. Só se lê no cap. 6, quando POÇO chega; força 0 na escada E2:

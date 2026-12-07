@@ -179,7 +179,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
   const bal = makeRoberval(kit, ctx, B, M, { x: BA.x, z: BA.z, arm: BA.arm, panR: BA.panR, panY: BA.panY, thmax: BA.thmax, cartela: BA.cartela, dadoZ: SALA.dado_z, words: SALA.fiel, seed: 771, forja: true });
   const conf = bal.words.cartela.panels[1];
 
-  // ══ A MOLDURA (atrás da balança): a lei em cima, os quatro boatos em duas colunas ══
+  // ══ A MOLDURA (atrás da balança): a lei em cima, os cinco boatos em duas colunas ══
   const mz = MO.z - MO.d / 2;
   B.stone(MO.w, MO.h, MO.d, M.dressed, MO.x, MO.h / 2, mz);
   B.stone(MO.w + 0.12, 0.08, MO.d + 0.1, M.dressed, MO.x, MO.h + 0.04, mz);

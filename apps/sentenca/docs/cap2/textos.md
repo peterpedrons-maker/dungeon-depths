@@ -316,6 +316,20 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 - **O E com dois achados antes da s7:** o relevo da s4 e, desde 06/12, a mesma tábua menor na parede da esquerda da lousa 1 da s5 (A Lousa de
   Pedra), sem frase embaixo. **Força: 0** (nada do Escrivão nem dela; nenhum final empurrado).
 
+### As Pontes Levadiças (s8; no jogo, `rooms/c2levadicas.ts`; conferida com o puzzle refeito em 06/12: DESIGN.md §170 e §170.2)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome na tela (o mesmo da chave) | As Pontes Levadiças | The Drawbridges | Los Puentes Levadizos |
+| legenda | A porta, lá no alto. | The door, way up there. | La puerta, allá arriba. |
+| título dos autos | VOLTAR (`voltar`; não bate; lê-se no cap. 5) | | |
+
+- **A lei, nova:** «IGUAL TODOS CONFIRMADO» (`igual todos conf`), na parede do fundo, à esquerda da porta; a porta continua com a frase da s1
+  («PLACA ABRIR PORTA CONFIRMADO»). Três símbolos, o verbo primeiro, a marca no fim, todos lidos antes (TODOS e CONFIRMADO no cap. 1, IGUAL na s2).
+  É a mesma frase da porta do Móbile (s14) e da 2ª linha da porta da Balança Grande (s18), com o mesmo sentido (TODOS são as máquinas, cada uma
+  IGUAL), e agora aparece primeiro aqui: as três cartelas IGUAL das rodas dão o que TODOS conta. Não diz passar do ponto, cesto, caixa nem volta.
+- **Sem pensamento nem fala.** Saiu «A pedra ficou lá embaixo. Não volta sozinha.» (explicava a mecânica) e não entra nada no lugar.
+- **Força: 0** (pesos, fogo e pontes da Casa; nada do Escrivão nem dela; nenhum final empurrado).
+
 ### A Lacuna (s12; no jogo, `rooms/c2lacuna.ts`, narrador 30/11)
 | o quê | pt | en | es |
 |---|---|---|---|

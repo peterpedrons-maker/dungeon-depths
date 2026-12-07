@@ -153,7 +153,7 @@ punição: a balança na s2, a corrente na s3. Nenhuma sala mistura as duas leit
   IGUAL TRÊS PEQUENO»); o número **sozinho** ou **depois** da coisa é **nome** («PEGAR PEDRA DOIS», «UM E TRÊS IGUAL DOIS»). A s12 ensina o nome, a
   s14 a quantidade, a s15 junta as duas numa frase.
 - **«a IGUAL b»** liga pesos: «a IGUAL GRANDE», «a IGUAL TRÊS PEQUENO», «a IGUAL b E PEQUENO» (um pequeno a mais), «a E b IGUAL c» (juntos). E é a
-  palavra do «e»: ensinada por figura na s4 e por efeito na s7.
+  palavra do «e»: ensinada por figura na s4 (e de novo na s5, o 2º relevo) e por efeito na s7.
 - **CONFIRMADO, BOATO e a lei da contagem** valem como no capítulo 1 (o Tribunal).
 
 ### 1.4 O que é proibido (vale para todas as salas e segredos do capítulo)
@@ -430,6 +430,9 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
     pedras subindo.
 - **O erro ensina.** A cópia pisca o desenho que ele fez, ao lado do modelo; depois o escuro, e as pedras voltam para cima.
 - **Palavras.** ACENDER, UM, DOIS (cap. 1); PEDRA (rótulo, aqui).
+- **O 2º achado de E** (06/12, DESIGN.md §169.2): a mesma tábua do relevo da s4 (`achadoRelief(..., 'e')`), menor (1,1 m), com o glifo E entre os
+  dois braseiros acesos de cima, sem frase embaixo; na parede da esquerda da lousa 1, entre as duas tochas, virada para a sala. Não aponta para
+  nada da sala (aqui o Fogo só queima cordas) e não tapa puzzle; o E chega à s7 com dois achados fortes. Força 0.
 - **Cenógrafo.** A barra tem de ler «uma corda, duas pedras» de baixo e de longe (hoje é um ferro fino). A cópia vazia está escura demais no
   celular. A vista do salão pela grade da parede sul, quando a s18 existir.
 - **Segredo:** nenhum (a p21 foi para a s7).
@@ -513,7 +516,7 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **O erro ensina.** Se a balança não fica no meio, os pinos saem e ela pende (MAIS e MENOS nos pratos): o erro é de peso. Se fica no meio, a Casa
   conta: os boatos verdadeiros daquele conjunto acendem um por um e o UM da lei pulsa (o efeito que ensina o E e a lei; não diz a resposta). Depois o
   escuro; no escuro a Casa repõe (os braseiros voltam ao alto, apagados, nas cordas refeitas).
-- **Palavras.** E (figura na s4, efeito aqui), ACENDER, TRÊS, BRASEIRO, UM, QUATRO, GRANDE (rótulo no aro), BOATO, IGUAL, VERDADE, CONFIRMADO.
+- **Palavras.** E (figura na s4 e na s5, efeito aqui), ACENDER, TRÊS, BRASEIRO, UM, QUATRO, GRANDE (rótulo no aro), BOATO, IGUAL, VERDADE, CONFIRMADO.
 - **Cenógrafo.** Os seis braseiros legíveis de onde se lê a moldura (o número no aro; o GRANDE visivelmente o dobro); a corda passando pela boca do
   braseiro (é o que diz «aceso, cai»); a balança de frente para a porta; o furo de luz longe dela (3.3).
 - **[motor]** O braseiro pendurado (1.5, `Corda`): acender queima a corda quando a cena do dado queimando termina; o braseiro cai no prato e continua
