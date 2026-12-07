@@ -8196,3 +8196,49 @@ o pé dela tem de se ver de frente); a laje e as duas cintas de ferro; a pedra d
 mecanismo nunca se mexe à vista com a L2, por isso o funil e o poste estão no lote estático; se a arte quiser que andem com o Q, conferir com o
 verificador. Nada muda de lugar sem o verificador (ele mede o alcance das cordas e da laje, a visada da casa, as correntes e a pilha). **[narrador]**
 nenhum texto novo (a legenda «Daqui de cima, parece brinquedo.» continua servindo). **[sonoplasta]** nada novo (o funil pendurado usa os sons do outro).
+
+### 176.1. A arte da s14 subida: o funil é do prato, a laje é do prédio (cenógrafo, 07/12)
+**O funil pendurado** (`rooms/c2movel.ts`, o bloco do `fQ`): o poste e o braço agora têm o desenho e o ferro do braço da pedra de baixo, sem ler
+mais forte que ele. A braçadeira clara abraça a borda da direita do Q (por cima e pela face de fora, com os dois rebites escuros). Dela sai o braço
+curto, escuro com a borda clara por cima, e o poste o atravessa: o colar em cima, a porca embaixo. No alto, outro colar embaixo da mesa, e a mesa
+ganhou a aba clara na frente. A mão-francesa tem uma chapa rebitada em cada ponta. Nada sai para trás nem para cima.
+**A laje e as cintas** (o bloco da `ordemQ`): as duas cintas saíram de cima dos glifos (ficavam a 12 cm das pontas, por cima de COLOCAR e de
+CONFIRMADO). Agora cada uma é um estribo do prédio na quina da laje: o gancho pega por cima da aba da trave e desce por trás dela, o lado corre
+pela ponta da laje com a cantoneira estreita na frente (a 1 cm da frase) e a sapata curta segura o pé. As sapatas não chegam em cima do funil:
+antes, as cintas desciam 4 cm abaixo do pé da laje, e o vão de 11 cm caía para 7 em cima da ponta esquerda dele.
+**Intocado:** nenhuma peça mudou de lugar, de altura nem de peso. O funil e o poste continuam no lote estático (não andam com o Q). As caixas são
+as mesmas, mais uma pequena na braçadeira e no braço. A pedra de baixo do Q, o PEQUENO do P e os GRANDES do Q já usam o desenho do §141.1 (a
+sapata e o estribo) e ficaram como estavam. Também não mexi nas cordas, nos lampiões nem no furo.
+**Testes:** `verify_c2_movel` ok; `verify_colisao --sala 39`, normal e `--resolvidas`, sem buracos. No navegador, no PC, a solução inteira com as
+ações do jogo (as três cordas, QUATRO na laje, DOIS na estela, o dado no P) chegou ao certo e a porta abriu; o celular, uma captura do lugar de
+leitura. De frente, o vão entre o funil e o pé da laje se lê como uma faixa escura.
+
+## 177. A sala 12 do capítulo 2 subida: a frase cumprida em sequência (`?cap2=1`; enigmista, 07/12)
+
+**O pedido.** O item 10 da lista da régua (`docs/DIFICULDADE.md` §11.2): dois nomes repetidos (só se ergue depois de mudar o mundo para o nome ter
+um sentido só) e uma 2ª casa no PEGAR (de 420 para ~3000 escritas).
+**A ideia.** A ordem ganhou a 3ª casa («PEGAR PEDRA ▢ E PEDRA ▢ E PEDRA ▢ CONFIRMADO») e a Casa a cumpre **casa por casa, na ordem da frase: a pedra
+que ela já pegou não responde mais**. O mundo que muda é o da própria frase: no prato, PEQUENO «UM», GRANDE «CINCO», GRANDE «UM», GRANDE «CINCO»,
+PEQUENO «TRÊS». Só TRÊS nomeia uma pedra no começo; depois dela, PEQUENO nomeia uma só (a pequena UM); depois dela, UM nomeia uma só (a grande).
+Caem duas hipóteses que a s7, a demonstração e a Lacuna antiga deixaram («a palavra que nomeia duas nunca vale»; «um nome repetido nunca vale»). O
+2º nome repetido é o que nada separa (os dois CINCO, o mesmo nome e o mesmo tamanho): ficam, e são a conta (8 − 4 = 2 + 2). À direita, uma 2ª pedra
+em corda, GRANDE; a PEQUENA virou a isca (queimar as duas passa do ponto). A busca provou que, com cinco pedras e três casas, os dois nomes
+repetidos não podem ser os dois separáveis (separar cada um pede duas tomadas: seriam quatro casas).
+**A ordem inteira, ou nada (L2).** Com a leitura de antes (cada casa erguia a sua pedra, ou apagava o seu giz, na hora em que a luz passava),
+acender de graça e guardar casa por casa o que subiu achava a ordem em ~9 acendimentos (~2 min): um «não» parcial a cada casa, o que a L2 já tirou
+das salas de ordem do Fogo (§159). Agora a luz corre até o fim e só então a Casa cumpre: se toda casa nomeia exatamente uma das que sobram, os
+ganchos pegam as pedras uma por uma (cada casa doura quando a sua sobe); senão, nada sobe e o giz das três casas some, sem dizer qual falhou. Uma
+casa vazia também recusa (a frase não está inteira). A demonstração continua igual (uma casa, o PEQUENO velho).
+**Os números** (`tools/verify_c2_lacuna.mjs`, que lê o bloco `SALA`): uma resposta entre 21 952 tentativas, montada por uma escrita só (TRÊS,
+PEQUENO, UM); só uma das 2744 escritas se cumpre; a leitura antiga não cumpre nenhuma; o número como peso, os nomes das GRANDES e as outras cinco
+ordens fecham; cada peça muda a resposta (sem a corda da GRANDE, nenhuma; a TRÊS grande, a ordem deixa de importar; um CINCO chamado QUATRO, cinco
+respostas). p1 1 em 21 952; ao acaso ~97 h; quem não lê e acende de graça até a ordem se cumprir ~6,4 h (25 vezes o pensar, ~15 min); o andarilho
+cego, milhares de horas; o elo mais fraco, quem copia as cinco palavras que vê e acende ao acaso, ~22 min (1,5 vezes). TRÊS, PEQUENO e UM à mão leem
+certo em 99,7% a 100%. I 3 · O 2 · M 2 · Inf 1 · F 3 = 11, faixa 3. Testada no navegador, PC e celular (a ordem errada que não se cumpre; o erro
+julgado com as duas cordas, a recusa e a volta ao começo; a solução até a porta); `verify_colisao --sala 37` sem buracos, resolvida e não.
+**Um risco que fica:** sem o «não» por casa, um glifo mal lido (raro: ≤ 0,3% por glifo com a mão apressada) faz a ideia certa falhar sem dizer onde.
+**Para os outros.** **[cenógrafo]** a estela ficou 1,8 m mais larga (a 3ª casa; conferir se o lampião do meio ilumina bem a casa 1, a 3 e o
+soquete); a 2ª pedra em corda (GRANDE) por cima do prato da direita e o olhal dela na viga; três GRANDES e duas pequenas na fila, 9 cm entre
+elas; a recusa da ordem apaga as três casas de uma vez (um pó por casa); os dois UM e os dois CINCO têm o mesmo número talhado (se a arte quiser
+desgastá-los diferente, sem tocar no número). **[narrador]** nenhum texto novo; se quiser, anotar no `LINGUA.md` a leitura em sequência («PEGAR PEDRA
+TRÊS E PEDRA PEQUENO»: a pequena do que sobra). A q12 (CRIME) não muda. **[sonoplasta]** nada novo (o pó do boato e as correntes, uma por pedra).

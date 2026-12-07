@@ -1,20 +1,21 @@
-// CAPÍTULO 2 · SALA 12 · A LACUNA (docs/cap2/puzzles.md, ficha s12, 3ª rodada; nível 7; `tools/verify_c2_lacuna.mjs`; DESIGN.md §139).
-// Fogo + Peso + giz. A 1ª ORDEM que o jogador completa: uma frase talhada e CONFIRMADA com duas casas lisas, «PEGAR PEDRA ▢ E PEDRA ▢
-// CONFIRMADO». O giz escreve nas casas; o Fogo acende a frase (no soquete, ou mirando nela); acesa, a Casa FAZ o que ela diz: a luz corre pela
-// frase e, ao chegar a cada casa, lê o glifo a giz (`gizLer.js`). Se ele NOMEIA EXATAMENTE UMA pedra da balança, o gancho em cima dela desce e
-// a ergue (e ela fica lá em cima, sem pesar). Se nomeia mais de uma (GRANDE: há duas; PEQUENO: três), os ganchos de todas elas estremecem, e
-// a Casa apaga o giz daquela casa (é boato); se não nomeia nenhuma, ou não é nome, também apaga, sem ganchos. O NOME de cada pedra é o número
-// talhado nela (o número sozinho, ou depois da coisa, é nome: LINGUA.md); o PESO é o tamanho (PEQUENO 1, GRANDE 2).
-// A balança (a de pratos por cima, `pesoRoberval.ts`, travada pelo ferrolho): no prato da ESQUERDA, cinco pedras em fila, PEQUENO «UM», GRANDE
-// «CINCO», PEQUENO «DOIS», GRANDE «TRÊS», PEQUENO «QUATRO» (7); no da DIREITA, o lugar do dado na frente e, pendurada numa corda acima dele, uma
-// PEQUENA sem nome. O dado de Peso parado num prato manda a Casa pesar: errada, ela recusa (L2/L3, DESIGN.md §159: nada pende, nada acende) e no
-// escuro tudo volta, com o giz das casas apagado; no meio, IGUAL CONFIRMADO e a porta.
-// Solução (o verificador prova que é a única): escrever TRÊS e CINCO nas casas (os dois GRANDES, pelo nome), acender a frase, queimar a corda
-// da pequena da direita e pôr o dado de Peso no prato da DIREITA: 1 + 1 + 1 = 1 + 2.
+// CAPÍTULO 2 · SALA 12 · A LACUNA (docs/cap2/puzzles.md, ficha s12; `tools/verify_c2_lacuna.mjs`; DESIGN.md §139 e §177).
+// Fogo + Peso + giz. Uma frase talhada e CONFIRMADA com TRÊS casas lisas, «PEGAR PEDRA ▢ E PEDRA ▢ E PEDRA ▢ CONFIRMADO». O giz escreve nas
+// casas; o Fogo acende a frase (no soquete, ou mirando nela); acesa, a luz corre pela frase e, no fim, a Casa lê as casas (`gizLer.js`) e cumpre
+// a ORDEM INTEIRA, ou nada: casa por casa, na ordem da frase, cada glifo tem de nomear EXATAMENTE UMA das pedras que ainda estão no prato (a que
+// ela já pegou não responde mais); se todas nomeiam, os ganchos pegam as pedras uma por uma (e elas ficam lá em cima, sem pesar); se uma não nomeia
+// (nomeia mais de uma, ou nenhuma, não é nome, ou a casa está vazia), nada sobe e o giz de todas as casas sai (é boato). O NOME de cada pedra é o
+// número talhado nela (o número sozinho, ou depois da coisa, é nome: LINGUA.md); o PESO é o tamanho (PEQUENO 1, GRANDE 2).
+// (§177) DOIS NOMES REPETIDOS: no prato da ESQUERDA, em fila, PEQUENO «UM», GRANDE «CINCO», GRANDE «UM», GRANDE «CINCO», PEQUENO «TRÊS» (8). Os
+// dois CINCO têm o mesmo nome e o mesmo tamanho: nada os separa, ficam. Os dois UM só se separam depois de o mundo mudar: quando a pequena UM já subiu,
+// UM nomeia uma pedra só; e a pequena UM só sobe pelo PEQUENO depois de a TRÊS (a outra pequena) ter subido. No prato da DIREITA, o lugar do dado
+// na frente e, penduradas em cordas acima dele, uma GRANDE e uma PEQUENA sem nome. O dado de Peso parado num prato manda a Casa pesar: errada, ela
+// recusa (L2/L3, DESIGN.md §159: nada pende, nada acende) e no escuro tudo volta, com o giz das casas apagado; no meio, IGUAL CONFIRMADO e a porta.
+// Solução (o verificador prova que é a única): escrever TRÊS, PEQUENO e UM, nessa ordem, acender a frase (sobem a TRÊS, a pequena UM e a grande
+// UM), queimar a corda da GRANDE da direita (a PEQUENA fica) e pôr o dado de Peso no prato da DIREITA: 2 + 2 = 2 + 2.
 // A SALA: entra-se no ALTO (+7,3, a galeria que continua o terraço do Mirante, s11) e a espiral desce DENTRO dela, pela escada da parede leste,
 // até o chão do puzzle (+2). Da galeria se vê o puzzle inteiro de cima. No alto da escada, a DEMONSTRAÇÃO: «PEGAR PEDRA [PEQUENO] CONFIRMADO»,
 // com o PEQUENO já escrito a giz por alguém, e uma pedra pequena, sem nome, sozinha num pedestal com o gancho em cima: acesa, a Casa a ergue
-// (ensina o «escrever e acender», e a palavra que vale quando há UMA só; embaixo há duas grandes e três pequenas).
+// (ensina o «escrever e acender», e a palavra que vale quando há UMA só; embaixo há três grandes e duas pequenas).
 // (A ARTE é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo.)
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -43,12 +44,13 @@ const CH_P = CH_MAX / CH_N; // o passo de um elo
 
 // ── A SALA (tools/verify_c2_lacuna.mjs LÊ este bloco: JSON puro entre `const SALA =` e `// fim da SALA`) ──
 // Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z); y = 0 é o CHÃO do puzzle e a galeria fica em `GAL`
-// (`entranceY`). `fila` = o z das pedras e da corda, a partir do centro dos pratos (atrás; a frente fica para o dado, em `dado_z`); `dx` = do
-// centro do prato. `gancho.folga` = quanto o gancho fica acima do olhal; `gancho.sobe` = a altura do gancho com a pedra erguida. `frase` = a
-// estela atrás da balança (as partes talhadas e as duas casas, da esquerda para a direita); `soquete` = do começo da frase. `demo` = a
+// (`entranceY`). `fila` = o z das pedras e das cordas, a partir do centro dos pratos (atrás; a frente fica para o dado, em `dado_z`); `dx` = do
+// centro do prato. `gancho.folga` = quanto o gancho fica acima do olhal; `gancho.sobe` = a altura do gancho com a pedra erguida. `cordas` = as
+// pedras sem nome penduradas por cima do prato da direita. `frase` = a estela atrás da balança (as partes talhadas e as três casas, da esquerda
+// para a direita); `soquete` = do começo da frase. `solucao.casas` = o que se escreve, na ordem da leitura. `demo` = a
 // demonstração no alto da escada (na parede leste da galeria, virada para oeste).
 // prettier-ignore
-const SALA = {"sala":{"X0":-6.5,"X1":6.5,"Z1":2,"Z0":-18,"TETO":9.5,"GAL":5.3,"GZ":-1.6},"escada":{"x0":4.6,"x1":6.5,"zTop":-1.6,"zPe":-10.9,"n":30},"porta":{"lado":"B","x":0},"balanca":{"x":-1.0,"z":-8.4,"arm":1.85,"panR":1.3,"panY":0.8,"thmax":0.11,"cartela":1.05},"fiel":["igual","conf"],"fila":-0.45,"pedras":[{"nome":"n1","tam":"P","dx":-0.92},{"nome":"n5","tam":"G","dx":-0.46},{"nome":"n2","tam":"P","dx":0},{"nome":"n3","tam":"G","dx":0.46},{"nome":"n4","tam":"P","dx":0.92}],"tam":{"P":{"w":0.3,"d":0.26,"h":0.25,"peso":1,"nome":0.17},"G":{"w":0.4,"d":0.36,"h":0.38,"peso":2,"nome":0.2}},"olhal":0.09,"gancho":{"folga":0.3,"sobe":2.75,"vel":0.75},"portico":{"y":3.0,"h":0.3,"x0":-4.6,"x1":2.6,"poste":0.3},"corda":{"tam":"P","dx":0,"y":2.1},"dado":2,"dado_z":0.55,"frase":{"x":-1.0,"z":-11.2,"y":1.7,"size":0.26,"casa":0.56,"vao":0.2,"partes":[["pegar","pedra"],["e","pedra"],["conf"]]},"soquete":{"dx":-0.45,"y":1.15,"r":0.32},"demo":{"x":6.2,"z":0.2,"y":1.7,"size":0.2,"casa":0.44,"vao":0.15,"partes":[["pegar","pedra"],["conf"]],"velho":"pequeno","pedestal":{"x":5.75,"z":1.45,"h":0.85},"sobe":2.35},"leitura":[-1.0,-6.4],"solucao":{"casas":["n3","n5"],"corda":true,"lado":"dir"},"tempo":{"corda":0.8,"leitura":0.6,"pesa":1.4,"erro":2.4,"casa":0.55,"tremor":0.55},"queima":{"folga":0.12,"corda":0.06}}; // fim da SALA
+const SALA = {"sala":{"X0":-6.5,"X1":6.5,"Z1":2,"Z0":-18,"TETO":9.5,"GAL":5.3,"GZ":-1.6},"escada":{"x0":4.6,"x1":6.5,"zTop":-1.6,"zPe":-10.9,"n":30},"porta":{"lado":"B","x":0},"balanca":{"x":-1.0,"z":-8.4,"arm":1.85,"panR":1.3,"panY":0.8,"thmax":0.11,"cartela":1.05},"fiel":["igual","conf"],"fila":-0.45,"pedras":[{"nome":"n1","tam":"P","dx":-0.93},{"nome":"n5","tam":"G","dx":-0.49},{"nome":"n1","tam":"G","dx":0},{"nome":"n5","tam":"G","dx":0.49},{"nome":"n3","tam":"P","dx":0.93}],"tam":{"P":{"w":0.3,"d":0.26,"h":0.25,"peso":1,"nome":0.17},"G":{"w":0.4,"d":0.36,"h":0.38,"peso":2,"nome":0.2}},"olhal":0.09,"gancho":{"folga":0.3,"sobe":2.75,"vel":0.75},"portico":{"y":3.0,"h":0.3,"x0":-4.6,"x1":2.6,"poste":0.3},"cordas":[{"tam":"G","dx":-0.5,"y":2.1},{"tam":"P","dx":0.5,"y":2.1}],"dado":2,"dado_z":0.55,"frase":{"x":-1.0,"z":-11.2,"y":1.7,"size":0.26,"casa":0.56,"vao":0.2,"partes":[["pegar","pedra"],["e","pedra"],["e","pedra"],["conf"]]},"soquete":{"dx":-0.45,"y":1.15,"r":0.32},"demo":{"x":6.2,"z":0.2,"y":1.7,"size":0.2,"casa":0.44,"vao":0.15,"partes":[["pegar","pedra"],["conf"]],"velho":"pequeno","pedestal":{"x":5.75,"z":1.45,"h":0.85},"sobe":2.35},"leitura":[-1.0,-6.4],"solucao":{"casas":["n3","pequeno","n1"],"cordas":["G"],"lado":"dir"},"tempo":{"corda":0.8,"leitura":0.6,"pesa":1.4,"erro":2.4,"casa":0.55,"tremor":0.55},"queima":{"folga":0.12,"corda":0.06}}; // fim da SALA
 
 type Tam = 'P' | 'G';
 type PState = 'prato' | 'desce' | 'sobe' | 'alto' | 'larga' | 'solta';
@@ -105,7 +107,7 @@ interface Ordem {
   fase: 'apagada' | 'espera' | 'corre' | 'acesa';
   step: number; // a parte que a luz está correndo
   wait: number;
-  aceitas: number;
+  fila: { c: Casa; p: Pedra }[]; // (a ordem cumprida: as pedras que os ganchos ainda vão pegar, uma por casa, na ordem da frase)
   key: string;
 }
 interface Puff {
@@ -427,78 +429,85 @@ export function buildC2Lacuna(ctx: Ctx): Room {
   };
   pedras.forEach(placePedra);
 
-  // ══ A PEQUENA NA CORDA, por cima do prato da direita (sem nome: não é das pedras da ordem) ══
-  const CO = SALA.corda;
-  const cs = SALA.tam[CO.tam as Tam];
-  const rope = {
-    x: BA.x + BA.arm + CO.dx,
-    z: FZ,
-    g: new THREE.Group(),
-    mesh: new THREE.Mesh(new THREE.BoxGeometry(0.035, 1, 0.035), new THREE.MeshLambertMaterial({ color: ROPE })),
-    state: 'hang' as 'hang' | 'lit' | 'fall' | 'down',
-    waitHand: false,
-    t: 0,
-    y: CO.y,
-    vy: 0,
-    box: { min: V(0, -50, 0), max: V(0, -50, 0) } as Box,
-    flame: null as THREE.Sprite | null,
-  };
-  {
-    const body = new THREE.Mesh(geoOf(CO.tam as Tam), paleStone());
-    body.castShadow = true;
-    body.userData.noCollide = true;
-    rope.g.add(body);
-    const st = placed(new THREE.BoxGeometry(cs.w + 0.03, 0.016, 0.07), M.ironDark, 0, cs.h + 0.008, 0);
-    st.userData.noCollide = true;
-    rope.g.add(st);
-    const eye = placed(new THREE.TorusGeometry(0.045, 0.016, 5, 10), M.iron, 0, cs.h + 0.05, 0);
-    eye.userData.noCollide = true;
-    rope.g.add(eye);
-    kit.group.add(rope.g);
-    rope.mesh.userData.noCollide = true;
-    kit.group.add(rope.mesh);
-    // o olhal de ferro na viga, de onde ela pende
-    B.add(placed(new THREE.BoxGeometry(0.12, 0.04, 0.14), M.ironDark, rope.x, PO.y - 0.02, rope.z));
-    const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
-    fl.center.set(0.5, 0);
-    fl.scale.set(0.12, 0.18, 1);
-    fl.visible = false;
-    kit.group.add(fl);
-    rope.flame = fl;
+  // ══ AS PEDRAS NAS CORDAS, por cima do prato da direita: uma GRANDE e uma PEQUENA, sem nome (não são das pedras da ordem) ══
+  type RState = 'hang' | 'lit' | 'fall' | 'down';
+  interface Corda {
+    tam: Tam;
+    s: { w: number; d: number; h: number; peso: number };
+    x: number;
+    z: number;
+    y0: number;
+    g: THREE.Group;
+    mesh: THREE.Mesh;
+    mat: THREE.MeshLambertMaterial;
+    state: RState;
+    waitHand: boolean;
+    t: number;
+    y: number;
+    vy: number;
+    box: Box;
+    flame: THREE.Sprite;
   }
   const ropeTop = PO.y;
-  const ropeEye = () => rope.y + cs.h + 0.09;
-  const setRope = () => {
-    const len = rope.state === 'hang' || rope.state === 'lit' ? ropeTop - ropeEye() : (ropeTop - (CO.y + cs.h + 0.09)) * 0.4;
-    rope.mesh.visible = len > 0.01;
-    rope.mesh.scale.y = Math.max(0.01, len);
-    rope.mesh.position.set(rope.x, ropeTop - len / 2, rope.z);
-    rope.g.position.set(rope.x, rope.y, rope.z);
-    if (rope.state === 'down') {
-      rope.box.min.set(rope.x - cs.w / 2, rope.y, rope.z - cs.d / 2);
-      rope.box.max.set(rope.x + cs.w / 2, rope.y + cs.h, rope.z + cs.d / 2);
+  const ropes: Corda[] = SALA.cordas.map((co) => {
+    const cs = SALA.tam[co.tam as Tam];
+    const x = BA.x + BA.arm + co.dx;
+    const mat = new THREE.MeshLambertMaterial({ color: ROPE });
+    const r: Corda = { tam: co.tam as Tam, s: cs, x, z: FZ, y0: co.y, g: new THREE.Group(), mesh: new THREE.Mesh(new THREE.BoxGeometry(0.035, 1, 0.035), mat), mat, state: 'hang', waitHand: false, t: 0, y: co.y, vy: 0, box: { min: V(0, -50, 0), max: V(0, -50, 0) }, flame: new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false })) };
+    const body = new THREE.Mesh(geoOf(r.tam), paleStone());
+    body.castShadow = true;
+    body.userData.noCollide = true;
+    r.g.add(body);
+    const st = placed(new THREE.BoxGeometry(cs.w + 0.03, 0.016, 0.07), M.ironDark, 0, cs.h + 0.008, 0);
+    st.userData.noCollide = true;
+    r.g.add(st);
+    const eye = placed(new THREE.TorusGeometry(0.045, 0.016, 5, 10), M.iron, 0, cs.h + 0.05, 0);
+    eye.userData.noCollide = true;
+    r.g.add(eye);
+    kit.group.add(r.g);
+    r.mesh.userData.noCollide = true;
+    kit.group.add(r.mesh);
+    // o olhal de ferro na viga, de onde ela pende
+    B.add(placed(new THREE.BoxGeometry(0.12, 0.04, 0.14), M.ironDark, r.x, PO.y - 0.02, r.z));
+    r.flame.center.set(0.5, 0);
+    r.flame.scale.set(0.12, 0.18, 1);
+    r.flame.visible = false;
+    kit.group.add(r.flame);
+    return r;
+  });
+  const ropeEye = (r: Corda) => r.y + r.s.h + 0.09;
+  const setRope = (r: Corda) => {
+    const len = r.state === 'hang' || r.state === 'lit' ? ropeTop - ropeEye(r) : (ropeTop - (r.y0 + r.s.h + 0.09)) * 0.4;
+    r.mesh.visible = len > 0.01;
+    r.mesh.scale.y = Math.max(0.01, len);
+    r.mesh.position.set(r.x, ropeTop - len / 2, r.z);
+    r.g.position.set(r.x, r.y, r.z);
+    if (r.state === 'down') {
+      r.box.min.set(r.x - r.s.w / 2, r.y, r.z - r.s.d / 2);
+      r.box.max.set(r.x + r.s.w / 2, r.y + r.s.h, r.z + r.s.d / 2);
     } else {
-      rope.box.min.y = rope.box.max.y = -50;
+      r.box.min.y = r.box.max.y = -50;
     }
   };
-  const ropeC = () => V(rope.x, rope.y + cs.h / 2, rope.z);
+  const ropeC = (r: Corda) => V(r.x, r.y + r.s.h / 2, r.z);
   const QZ = SALA.queima;
   // A ZONA DO FOGO (a regra da s8, DESIGN.md §133.2): o dado de Fogo queima a corda quando encosta nela ou na pedra que ela segura
-  const ropeZone = (x: number, y: number, z: number, R: number) => {
-    if (rope.state !== 'hang') return false;
-    if (Math.abs(x - rope.x) < cs.w / 2 + QZ.folga + R * 0.5 && Math.abs(z - rope.z) < cs.d / 2 + QZ.folga + R * 0.5 && y > rope.y - QZ.folga - R * 0.5 && y < rope.y + cs.h + QZ.folga + R * 0.5) return true;
-    return y > ropeEye() && y < ropeTop && Math.hypot(x - rope.x, z - rope.z) < QZ.corda + R;
+  const ropeZone = (r: Corda, x: number, y: number, z: number, R: number) => {
+    if (r.state !== 'hang') return false;
+    if (Math.abs(x - r.x) < r.s.w / 2 + QZ.folga + R * 0.5 && Math.abs(z - r.z) < r.s.d / 2 + QZ.folga + R * 0.5 && y > r.y - QZ.folga - R * 0.5 && y < r.y + r.s.h + QZ.folga + R * 0.5) return true;
+    return y > ropeEye(r) && y < ropeTop && Math.hypot(x - r.x, z - r.z) < QZ.corda + R;
   };
-  const resetRope = () => {
-    rope.state = 'hang';
-    rope.waitHand = false;
-    rope.t = 0;
-    rope.y = CO.y;
-    rope.vy = 0;
-    (rope.mesh.material as THREE.MeshLambertMaterial).color.setHex(ROPE);
-    setRope();
+  const resetRope = (r: Corda) => {
+    r.state = 'hang';
+    r.waitHand = false;
+    r.t = 0;
+    r.y = r.y0;
+    r.vy = 0;
+    r.mat.color.setHex(ROPE);
+    setRope(r);
   };
-  resetRope();
+  ropes.forEach(resetRope);
+  const NR = ropes.length; // (os alvos do Fogo: 0..NR-1 as cordas; NR + k a ordem k)
 
   // ══ A FRASE: a estela atrás da balança. «PEGAR PEDRA ▢ E PEDRA ▢ CONFIRMADO», as casas lisas maiores que as palavras (é onde a mão escreve) ══
   const FR = SALA.frase;
@@ -539,7 +548,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     const socket = o.at(-total / 2 + o.soq.dx, o.soq.y).addScaledVector(n, 0.2);
     const c0 = o.at(0, o.y);
     const zona: Zona = { c0, right: V(o.nz, 0, -o.nx), n, u0: -total / 2 + o.soq.dx - 0.3, u1: total / 2 + 0.1, y0: Math.min(o.soq.y - 0.2, o.y - o.casa / 2 - 0.1) + (o.at(0, 0).y), y1: o.y + o.casa / 2 + 0.1 + o.at(0, 0).y };
-    return { zona, partes, ins, casas, pedras: o.pedras, socket, fase: 'apagada', step: 0, wait: 0, aceitas: 0, key: o.key };
+    return { zona, partes, ins, casas, pedras: o.pedras, socket, fase: 'apagada', step: 0, wait: 0, fila: [], key: o.key };
   };
   // a estela: o pé, o corpo, a capa; a faixa lavrada onde a frase está; o SOQUETE (uma prateleira com a cuba de ferro), à esquerda do começo
   const ordem = (() => {
@@ -783,7 +792,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
   let clock = 0;
   let chalkRev = -1;
   let prevState = ctx.die.state;
-  let aimId = -1; // (0 = a corda, 1 = a frase de baixo, 2 = a da demonstração)
+  let aimId = -1; // (0..NR-1 = as cordas; NR = a frase de baixo, NR + 1 = a da demonstração)
   let lastAim = -1;
   let lastAimT = -1;
   let lock = -1;
@@ -800,7 +809,19 @@ export function buildC2Lacuna(ctx: Ctx): Room {
   };
   const temGiz = (c: Casa) => ctx.chalk.dotsOn(c.mesh).length > 0;
   // quem responde a uma palavra: as pedras da ordem com esse nome (ou desse tamanho, se a palavra é GRANDE ou PEQUENO)
-  const nomeadas = (o: Ordem, w: string | null) => (w ? o.pedras.filter((p) => p.nome === w || (w === 'grande' && p.tam === 'G') || (w === 'pequeno' && p.tam === 'P')) : []);
+  const responde = (p: Pedra, w: string) => p.nome === w || (w === 'grande' && p.tam === 'G') || (w === 'pequeno' && p.tam === 'P');
+  // (§177) O PLANO da ordem: a Casa a cumpre casa por casa, na ordem da frase, e a pedra que ela já pegou não responde mais. É o que separa os dois
+  // UM (depois de a pequena UM subir, UM nomeia uma pedra só) e faz o PEQUENO valer (depois de a TRÊS subir, sobra uma pequena só). Se uma casa não
+  // nomeia EXATAMENTE UMA das que sobram (ou está vazia: a frase não está inteira), a ordem não se cumpre: null
+  const plano = (o: Ordem, ws: (string | null)[]) => {
+    const t: Pedra[] = [];
+    for (const w of ws) {
+      const q = w ? o.pedras.filter((p) => !t.includes(p) && responde(p, w)) : [];
+      if (q.length !== 1) return null;
+      t.push(q[0]);
+    }
+    return t;
+  };
   const held = new Set<Pedra>();
   const pega = (p: Pedra) => {
     held.add(p);
@@ -825,6 +846,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     }
     o.fase = 'apagada';
     o.step = 0;
+    o.fila = [];
   };
   const acende = (o: Ordem) => {
     // (acender de novo uma ordem acesa: a Casa larga o que ela tinha e lê tudo outra vez)
@@ -836,39 +858,40 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     o.fase = 'espera';
     o.step = 0;
     o.wait = 0;
-    o.aceitas = 0;
+    o.fila = [];
     ctx.sfx('ignite', o.key);
   };
-  // a luz chegou à casa i: a Casa lê
-  const leAgora = (o: Ordem, i: number) => {
-    const c = o.casas[i];
-    const w = leCasa(c);
-    const quem = nomeadas(o, w);
-    if (quem.length === 1) {
-      c.esperado = w;
-      c.glow = 1;
-      o.aceitas++;
-      pega(quem[0]);
-      return;
-    }
-    // não nomeia UMA pedra: a Casa não ergue nada e o giz do jogador sai (é boato). (L2, DESIGN.md §159: os ganchos das que respondem não
-    // estremecem mais; mostravam quais pedras o nome chama)
-    if (temGiz(c)) {
-      ctx.chalk.clear(c.mesh);
-      c.puff.burst();
-      c.soot = 1;
-      ctx.sfx('burnout');
-    }
-    c.esperado = c.velho ?? null;
-    // (na demonstração, sem o giz do jogador, o PEQUENO velho continua lá: lê de novo, e ele vale)
-    if (c.velho && !temGiz(c)) {
-      const q = nomeadas(o, c.velho);
-      if (q.length === 1) {
-        c.glow = 1;
-        o.aceitas++;
-        pega(q[0]);
+  // a luz chegou ao fim da frase: a Casa lê as casas e cumpre a ORDEM INTEIRA, ou nada (L2, DESIGN.md §159 e §177: como nas salas de ordem do
+  // Fogo, não há um «não» parcial a cada casa; antes, cada casa erguia a sua pedra ou apagava o seu giz na hora em que a luz passava, e acender de
+  // graça casa por casa achava a ordem pela mão)
+  const cumpre = (o: Ordem) => {
+    let ws = o.casas.map((c) => leCasa(c));
+    let pl = plano(o, ws);
+    if (!pl) {
+      // não se cumpre: nenhuma pedra sobe, e o giz do jogador sai de todas as casas (é boato)
+      let algum = false;
+      for (const c of o.casas)
+        if (temGiz(c)) {
+          ctx.chalk.clear(c.mesh);
+          c.puff.burst();
+          c.soot = 1;
+          algum = true;
+        }
+      if (algum) ctx.sfx('burnout');
+      // (na demonstração, sem o giz do jogador, o PEQUENO velho continua lá: lê de novo, e ele vale)
+      if (o.casas.some((c) => c.velho)) {
+        ws = o.casas.map((c) => leCasa(c));
+        pl = plano(o, ws);
       }
     }
+    if (!pl) {
+      apaga(o); // (nada foi feito: a frase não segura nada, apaga sozinha; fica a fuligem)
+      return;
+    }
+    o.casas.forEach((c, i) => (c.esperado = ws[i]));
+    o.fila = pl.map((p, i) => ({ c: o.casas[i], p }));
+    o.wait = SALA.tempo.casa; // (a 1ª pedra na hora; as outras, uma por casa)
+    o.fase = 'acesa';
   };
   const resetAll = () => {
     for (const p of pedras) {
@@ -885,7 +908,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       c.glow = 0;
       c.soot = 0;
     }
-    resetRope();
+    ropes.forEach(resetRope);
     bal.reset();
     readT = 0;
     failT = -1;
@@ -900,7 +923,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
   const panLoad = (): [number, number] => {
     let l = 0;
     for (const p of pedras) if (p.state === 'prato' || p.state === 'desce' || p.state === 'solta') l += SALA.tam[p.tam].peso;
-    return [l, rope.state === 'down' ? cs.peso : 0];
+    return [l, ropes.reduce((a, r) => a + (r.state === 'down' ? r.s.peso : 0), 0)];
   };
 
   const update = (dt: number, t: number) => {
@@ -912,29 +935,32 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       lock = -1;
       touch = -1;
       releaseDie = false;
-      rope.waitHand = false;
+      for (const r of ropes) r.waitHand = false;
     }
     prevState = d.state;
     // ── o dado de Fogo: a corda, os soquetes (o toque anotado em `clampDie`, ou o dado parado encostado/posicionado) ──
     if (d.face === 3 && (d.state === 'flying' || d.state === 'rest') && gate.ready()) {
       let hit = touch;
       if (hit < 0) {
-        if ((lock < 0 || lock === 0) && ropeZone(d.pos.x, d.pos.y, d.pos.z, d.R)) hit = 0;
-        else
+        ropes.forEach((r, k) => {
+          if (hit < 0 && (lock < 0 || lock === k) && ropeZone(r, d.pos.x, d.pos.y, d.pos.z, d.R)) hit = k;
+        });
+        if (hit < 0)
           ordens.forEach((o, k) => {
-            if ((lock < 0 || lock === k + 1) && naFrase(o, d.pos.x, d.pos.y, d.pos.z, d.R)) hit = k + 1;
+            if ((lock < 0 || lock === NR + k) && naFrase(o, d.pos.x, d.pos.y, d.pos.z, d.R)) hit = NR + k;
           });
       }
       if (hit >= 0 && gate.take()) {
-        if (hit === 0) {
-          if (armed() && rope.state === 'hang') {
-            rope.state = 'lit';
-            rope.waitHand = true;
-            rope.t = 0;
-            ctx.sfx('ignite', 'lacuna-corda');
+        if (hit < NR) {
+          const r = ropes[hit];
+          if (armed() && r.state === 'hang') {
+            r.state = 'lit';
+            r.waitHand = true;
+            r.t = 0;
+            ctx.sfx('ignite', `lacuna-corda${hit}`); // i18n-ok
           } else ctx.sfx('error');
         } else {
-          const o = ordens[hit - 1];
+          const o = ordens[hit - NR];
           if (!podeAcender(o)) ctx.sfx('error');
           else acende(o);
         }
@@ -954,7 +980,6 @@ export function buildC2Lacuna(ctx: Ctx): Room {
         if (!ctx.paused() && !o.partes[o.step].running()) {
           o.wait += dt;
           if (o.step < o.casas.length) {
-            if (o.wait >= 0.05 && o.wait - dt < 0.05) leAgora(o, o.step);
             if (o.wait >= SALA.tempo.casa) {
               o.wait = 0;
               o.step++;
@@ -962,9 +987,17 @@ export function buildC2Lacuna(ctx: Ctx): Room {
             }
           } else if (o.wait > 0.2) {
             o.wait = 0;
-            if (o.aceitas > 0) o.fase = 'acesa';
-            else apaga(o); // (nada foi feito: a frase não segura nada, apaga sozinha; fica a fuligem)
+            cumpre(o);
           }
+        }
+      } else if (o.fase === 'acesa' && o.fila.length && !ctx.paused()) {
+        // a ordem cumprida: os ganchos pegam as pedras uma por uma, na ordem das casas (a casa doura quando a pedra dela sobe)
+        o.wait += dt;
+        if (o.wait >= SALA.tempo.casa) {
+          o.wait = 0;
+          const f = o.fila.shift()!;
+          f.c.glow = 1;
+          pega(f.p);
         }
       }
       for (const b of o.partes) b.update(ctx.paused() ? 0 : dt, t);
@@ -1021,43 +1054,43 @@ export function buildC2Lacuna(ctx: Ctx): Room {
         c.mat.color.setScalar(1 - 0.75 * Math.min(1, c.soot * 1.6));
         c.puff.update(dt);
       }
-    // ── a corda queimando, a queda, o pouso no prato ──
-    if (rope.state === 'lit') {
-      if (!rope.waitHand && !ctx.paused()) rope.t += dt;
-      const k = Math.min(1, rope.t / SALA.tempo.corda);
-      (rope.mesh.material as THREE.MeshLambertMaterial).color.setHex(k > 0.5 ? 0x2a2018 : rope.waitHand ? ROPE : 0x5a4630);
-      if (k >= 1) {
-        rope.state = 'fall';
-        rope.vy = 0;
-        (rope.mesh.material as THREE.MeshLambertMaterial).color.setHex(0x2a2018);
+    // ── as cordas queimando, a queda, o pouso no prato ──
+    ropes.forEach((r, k) => {
+      if (r.state === 'lit') {
+        if (!r.waitHand && !ctx.paused()) r.t += dt;
+        const q = Math.min(1, r.t / SALA.tempo.corda);
+        r.mat.color.setHex(q > 0.5 ? 0x2a2018 : r.waitHand ? ROPE : 0x5a4630);
+        if (q >= 1) {
+          r.state = 'fall';
+          r.vy = 0;
+          r.mat.color.setHex(0x2a2018);
+        }
+      } else if (r.state === 'fall') {
+        r.vy -= 14 * dt;
+        r.y += r.vy * dt;
+        const floor = bal.panY(1);
+        if (r.y <= floor) {
+          r.y = floor;
+          r.state = 'down';
+          ctx.sfx('weightDown');
+        }
+      } else if (r.state === 'down') r.y = bal.panY(1);
+      setRope(r);
+      r.flame.visible = r.state === 'lit';
+      if (r.flame.visible) {
+        r.flame.material.map = kit.frame(t * 9 + k * 2, false);
+        r.flame.position.set(r.x, ropeEye(r) + 0.05 + Math.min(1, r.t / SALA.tempo.corda) * (ropeTop - ropeEye(r) - 0.1), r.z + 0.03);
       }
-    } else if (rope.state === 'fall') {
-      rope.vy -= 14 * dt;
-      rope.y += rope.vy * dt;
-      const floor = bal.panY(1);
-      if (rope.y <= floor) {
-        rope.y = floor;
-        rope.state = 'down';
-        ctx.sfx('weightDown');
-      }
-    } else if (rope.state === 'down') rope.y = bal.panY(1);
-    setRope();
-    if (rope.flame) {
-      rope.flame.visible = rope.state === 'lit';
-      if (rope.flame.visible) {
-        rope.flame.material.map = kit.frame(t * 9, false);
-        rope.flame.position.set(rope.x, ropeEye() + 0.05 + Math.min(1, rope.t / SALA.tempo.corda) * (ropeTop - ropeEye() - 0.1), rope.z + 0.03);
-      }
-    }
-    if (rope.state === 'hang') (rope.mesh.material as THREE.MeshLambertMaterial).color.setHex(aimId === 0 ? 0xe0b878 : ROPE);
-    for (const [k, o] of ordens.entries()) if (aimId === k + 1) for (const b of o.partes) b.highlight(true);
+      if (r.state === 'hang') r.mat.color.setHex(aimId === k ? 0xe0b878 : ROPE);
+    });
+    for (const [k, o] of ordens.entries()) if (aimId === NR + k) for (const b of o.partes) b.highlight(true);
     aimId = -1;
     // ── a balança e o julgamento ──
     bal.load = panLoad();
     bal.update(dt);
     if (fase === 'livre' && !solved) {
       const side = bal.dieSide();
-      const quieto = pedras.every((p) => p.state === 'prato' || p.state === 'alto') && (rope.state === 'hang' || rope.state === 'down') && ordem.fase !== 'corre' && ordem.fase !== 'espera';
+      const quieto = pedras.every((p) => p.state === 'prato' || p.state === 'alto') && ropes.every((r) => r.state === 'hang' || r.state === 'down') && ordem.fase !== 'corre' && ordem.fase !== 'espera' && ordem.fila.length === 0;
       // (depois de um erro, o dado que ficou no prato volta para a mão antes de qualquer julgamento novo, a regra da s10)
       const ready = !releaseDie && quieto && side !== 0 && d.state === 'rest' && d.face === 2;
       if (ready) {
@@ -1122,7 +1155,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
         esperado: ordem.casas.map((c) => c.esperado),
         pedras: pedras.map((p) => `${p.nome}:${p.state}`),
         demoPedra: demo.pd.state,
-        corda: rope.state,
+        cordas: ropes.map((r) => `${r.tam}:${r.state}`),
       }),
       // (para os testes: a casa i da ordem, ou da demonstração com `demo`: o centro, a normal e a meia largura; coordenadas da sala)
       casa: (i: number, isDemo = false) => {
@@ -1130,7 +1163,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
         return { c: c.c.toArray(), n: c.n.toArray(), H: c.H };
       },
       socket: (isDemo = false) => (isDemo ? demo.o : ordem).socket.toArray(),
-      corda: () => ropeC().toArray(),
+      corda: (k = 0) => ropeC(ropes[k]).toArray(),
       pan: (side: -1 | 1) => [bal.panX(side), bal.panY(side), BA.z + SALA.dado_z],
       ler: (i: number) => leCasa(ordem.casas[i]),
       SALA,
@@ -1156,7 +1189,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#0b0a0a', near: 12, far: 42 },
     ambient: { color: 0x6c6a70, intensity: 1.0 },
-    boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...allPedras.map((p) => p.box), rope.box],
+    boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...allPedras.map((p) => p.box), ...ropes.map((r) => r.box)],
     sockets: [...bal.sockets, ...ordens.map((o) => ({ x: o.socket.x, y: o.socket.y + 0.08, z: o.socket.z, r: 0.25 }))], // (a boca da cuba de ferro do soquete)
     interactables: [],
     ambience: { size: 0.9 },
@@ -1170,21 +1203,22 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       let best: THREE.Vector3 | null = null;
       let bt = Infinity;
       let bi = -1;
-      if (armed() && rope.state === 'hang') {
-        const c = ropeC();
+      ropes.forEach((r, k) => {
+        if (!armed() || r.state !== 'hang') return;
+        const c = ropeC(r);
         const tt = (c.x - o.x) * dir.x + (c.y - o.y) * dir.y + (c.z - o.z) * dir.z;
-        if (tt > 0.3 && tt < 14 && Math.hypot(o.x + dir.x * tt - c.x, o.y + dir.y * tt - c.y, o.z + dir.z * tt - c.z) < cs.w / 2 + 0.14) {
+        if (tt > 0.3 && tt < 14 && tt < bt && Math.hypot(o.x + dir.x * tt - c.x, o.y + dir.y * tt - c.y, o.z + dir.z * tt - c.z) < r.s.w / 2 + 0.14) {
           bt = tt;
-          bi = 0;
+          bi = k;
           best = c;
         }
-      }
+      });
       ordens.forEach((od, k) => {
         if (!podeAcender(od)) return;
         const m = miraFrase(od, o, dir);
         if (m && m[0] < bt) {
           bt = m[0];
-          bi = k + 1;
+          bi = NR + k;
           best = m[1];
         }
       });
@@ -1197,16 +1231,17 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       if (!gate.ready()) return null;
       let best: THREE.Vector3 | null = null;
       let bd = r;
-      if (armed() && rope.state === 'hang' && (lock < 0 || lock === 0)) {
-        const c = ropeC();
+      ropes.forEach((r, k) => {
+        if (!armed() || r.state !== 'hang' || (lock >= 0 && lock !== k)) return;
+        const c = ropeC(r);
         const dd = c.distanceTo(p);
         if (dd < bd) {
           bd = dd;
           best = c;
         }
-      }
+      });
       ordens.forEach((o, k) => {
-        if ((lock >= 0 && lock !== k + 1) || !podeAcender(o)) return;
+        if ((lock >= 0 && lock !== NR + k) || !podeAcender(o)) return;
         const q = pontoFrase(o, zU(o.zona, p.x, p.z), p.y);
         const dd = q.distanceTo(p);
         if (dd < bd) {
@@ -1238,11 +1273,12 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       // o toque do Fogo na corda (ou na pedra dela) e nos soquetes, a cada passo da física (DESIGN.md §133.2)
       const d = ctx.die;
       if (touch < 0 && d.face === 3 && d.thrown && gate.ready()) {
-        if ((lock < 0 || lock === 0) && ropeZone(p.x, p.y, p.z, R)) touch = 0;
-        else
-          ordens.forEach((o, k) => {
-            if (touch < 0 && (lock < 0 || lock === k + 1) && naFrase(o, p.x, p.y, p.z, R)) touch = k + 1;
-          });
+        ropes.forEach((r, k) => {
+          if (touch < 0 && (lock < 0 || lock === k) && ropeZone(r, p.x, p.y, p.z, R)) touch = k;
+        });
+        ordens.forEach((o, k) => {
+          if (touch < 0 && (lock < 0 || lock === NR + k) && naFrase(o, p.x, p.y, p.z, R)) touch = NR + k;
+        });
       }
     },
     groundY: (x, z, feetY) => {
@@ -1271,7 +1307,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       }
     },
     recomecar,
-    estado: () => ({ fase, pedras: pedras.map((q) => q.state), corda: rope.state, ordem: ordem.fase, giz: ordem.casas.map((c) => temGiz(c)), solved }),
+    estado: () => ({ fase, pedras: pedras.map((q) => q.state), cordas: ropes.map((r) => r.state), ordem: ordem.fase, giz: ordem.casas.map((c) => temGiz(c)), solved }),
     reset() {
       resetAll();
       solved = false;
@@ -1281,9 +1317,9 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       releaseDie = false;
     },
     skip() {
-      // resolvida: TRÊS e CINCO erguidos, a pequena da corda no prato da direita, a frase acesa, IGUAL CONFIRMADO e a porta aberta
-      for (const p of pedras) {
-        if (!SALA.solucao.casas.includes(p.nome ?? '')) continue;
+      // resolvida: a TRÊS, a pequena UM e a grande UM erguidas (a leitura da solução, casa por casa), a GRANDE da corda no prato da direita, a
+      // frase acesa, IGUAL CONFIRMADO e a porta aberta
+      for (const p of plano(ordem, SALA.solucao.casas) ?? []) {
         held.add(p);
         p.state = 'alto';
         p.hy = p.sobe;
@@ -1296,14 +1332,20 @@ export function buildC2Lacuna(ctx: Ctx): Room {
         c.glow = 1;
         c.esperado = leCasa(c) ?? SALA.solucao.casas[i];
       });
-      rope.state = 'down';
-      (rope.mesh.material as THREE.MeshLambertMaterial).color.setHex(0x2a2018);
+      for (const r of ropes) {
+        if (!SALA.solucao.cordas.includes(r.tam)) continue;
+        r.state = 'down';
+        r.mat.color.setHex(0x2a2018);
+        r.y = bal.panY(1);
+      }
       bal.load = panLoad();
       bal.dieFrozen = 1;
       bal.force(0, false);
       bal.show = true;
-      rope.y = bal.panY(1);
-      setRope();
+      for (const r of ropes) {
+        if (r.state === 'down') r.y = bal.panY(1);
+        setRope(r);
+      }
       fase = 'certo';
       solved = true;
       ft = 99;

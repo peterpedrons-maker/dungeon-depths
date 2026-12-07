@@ -30,7 +30,7 @@
 | 9 | A Volta à Biblioteca | Peso + Fogo (+ giz no fim) | 6 | o elevador de contrapeso até o 2º andar (queimar o PEQUENO, não o GRANDE); a cena do giz; o Museu que pesa nomes | `verify_c2_elevador` |
 | 10 | **O Arquivo Alto** | Peso + Fogo + giz | faixa 3 | **refeita (06/12, DESIGN §167):** as frases que pesam: os boatos são doze tábuas de madeira nas bacias (pesam pelo tamanho); o Fogo queima a tábua e a tira do prato e da conta da lei; as frases ACENDER falam do próprio fogo; a lisa do CRIME (o giz lê); o boato verdadeiro tem de queimar (no jogo, `?cap2=1`) | `verify_c2_arquivo` |
 | 11 | O Mirante dos Pesos | (as três no segredo) | respiro 2 | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema; escondida embaixo de uma lona, refeita em 05/12) | `verify_c2_constelacoes` (C8) |
-| 12 | A Lacuna | Peso + Fogo + giz | 7 | o giz escreve o NOME em «PEGAR PEDRA ▢ E PEDRA ▢»; o fogo acende a ordem e queima a corda que falta; o nome não é o peso | `verify_c2_lacuna` |
+| 12 | A Lacuna | Peso + Fogo + giz | faixa 3 | o giz escreve em «PEGAR PEDRA ▢ E PEDRA ▢ E PEDRA ▢»; dois nomes repetidos: a Casa cumpre a frase casa por casa e a pedra pega não responde mais (§177); o fogo acende a ordem e queima a corda certa | `verify_c2_lacuna` |
 | 13 | A Lousa de Giz | Peso + Fogo + giz | faixa 3 | **refeita (07/12, DESIGN §175):** a pedra cai no que está embaixo dela (placa ou peça de roda); duas rodas: o centro sobe pela 1ª, e o GRANDE da placa 1 (o ponto que já parece certo) sobe pela 2ª para o dado ter onde ficar; o cesto dela, no ar, enche com a pedra de um canto; sem «ACENDER DOIS» | `verify_c2_lousa_giz` |
 | 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
 | 15 | A Balança que Fala | Peso + Fogo | faixa 3 | **refeita (06/12, DESIGN §166):** as cordas cruzadas: seis arcos com duas roldanas, uma coisa em cima de cada prato; a ALTURA pela regra da roda é a informação que falta (o CINCO não está em frase nenhuma); o leve recolhido só cai depois do par, no outro prato (no jogo, `?cap2=1`) | `verify_c2_cestos` |
@@ -627,6 +627,10 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   parapeito; os riscos de contagem a giz no parapeito (a pista da C8).
 
 ### s12 · A Lacuna · nível 7 · Fogo + Peso + giz · `verify_c2_lacuna.mjs`
+> **Subida (enigmista, 07/12; DESIGN.md §177; PUZZLES.md, Sala 37; faixa 3). Vale ESTA, não as rodadas de baixo:** «PEGAR PEDRA ▢ E PEDRA ▢ E PEDRA ▢
+> CONFIRMADO»; à esquerda PEQUENO «UM», GRANDE «CINCO», GRANDE «UM», GRANDE «CINCO», PEQUENO «TRÊS»; à direita uma GRANDE e uma PEQUENA sem nome em
+> cordas. A Casa cumpre a ordem inteira, casa por casa (a pedra pega não responde mais), ou nada (uma casa vazia também recusa). Solução: TRÊS,
+> PEQUENO, UM; a corda da GRANDE; o dado na direita (2 + 2 = 2 + 2).
 > **3ª rodada (enigmista, 30/11: no jogo, `rooms/c2lacuna.ts`; DESIGN.md §139; PUZZLES.md, Sala 37).** A lógica é a mesma (erguer as duas GRANDES
 > pelo nome, a corda, o dado na direita); o que mudou para caber no motor e se ler:
 > - **as GRANDES se chamam TRÊS e CINCO** (eram UM e QUATRO, os pontos de dentro de PEQUENO e GRANDE: quem esquecesse as laterais erguia uma

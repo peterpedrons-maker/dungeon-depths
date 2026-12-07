@@ -692,19 +692,42 @@ export function buildC2Movel(ctx: Ctx): Room {
     const cx = qx + PQ[1];
     const cz = MV.z + PQ[2];
     const y = MV.panY + PQ[3];
-    // o poste, o braço até a borda do prato e a mão-francesa embaixo do funil (o funcional; a arte é do cenógrafo)
+    // o poste, o braço até a borda do prato e a mão-francesa embaixo do funil.
+    // (a arte, §176.1) Tudo PEÇA DO PRATO, no ferro e no desenho do braço da pedra de baixo: a braçadeira clara abraça a borda da direita do Q
+    // (por cima e pela face de fora, com os dois rebites), o braço curto escuro com a borda clara por cima leva ao poste, que o atravessa (o colar
+    // em cima, a porca embaixo); no alto, o colar e a mesa com a aba clara na frente; a mão-francesa com as chapas rebitadas nas duas pontas.
+    // Nada sai para trás nem para cima: o vão até a laje (14 cm) e até o pé dela (11 cm) ficam limpos, contra o escuro do fundo
     const px = qx + FQ.poste[0];
     const pz = MV.z + FQ.poste[1];
     const PW2 = MV.pan.w / 2;
-    B.add(placed(new THREE.BoxGeometry(0.06, y - 0.04 - MV.panY + 0.03, 0.06), M.ironDark, px, (MV.panY - 0.03 + y - 0.04) / 2, pz));
-    B.add(placed(new THREE.BoxGeometry(px - (qx + PW2) + 0.08, 0.05, 0.08), M.iron, (px + qx + PW2) / 2, MV.panY + 0.01, pz)); // (o braço na borda)
+    const PY = MV.panY;
+    const rx0 = qx + PW2; // (a face de fora da borda da direita do Q)
+    const AL = px + 0.03 - (rx0 + 0.014); // (o braço: da chapa da braçadeira até o outro lado do poste)
+    B.add(placed(new THREE.BoxGeometry(0.06, y - 0.08 - (PY - 0.09), 0.06), M.ironDark, px, (PY - 0.09 + y - 0.08) / 2, pz)); // o poste
+    B.add(placed(new THREE.BoxGeometry(0.1, 0.012, 0.15), M.iron, rx0 - 0.03, PY + 0.056, pz)); // a braçadeira: por cima da borda
+    B.add(placed(new THREE.BoxGeometry(0.014, 0.135, 0.15), M.iron, rx0 + 0.007, PY - 0.005, pz)); // e na face de fora dela
+    for (const s of [-1, 1]) B.add(placed(new THREE.BoxGeometry(0.02, 0.022, 0.022), M.ironDark, rx0 + 0.019, PY + 0.03, pz + s * 0.05)); // (os rebites)
+    B.add(placed(new THREE.BoxGeometry(AL, 0.055, 0.055), M.ironDark, rx0 + 0.014 + AL / 2, PY - 0.022, pz)); // o braço
+    B.add(placed(new THREE.BoxGeometry(AL, 0.013, 0.065), M.iron, rx0 + 0.014 + AL / 2, PY + 0.012, pz)); // (a borda clara dele)
+    B.add(placed(new THREE.BoxGeometry(0.08, 0.025, 0.08), M.iron, px, PY + 0.031, pz)); // (o colar em cima do braço)
+    B.add(placed(new THREE.BoxGeometry(0.075, 0.03, 0.075), M.iron, px, PY - 0.095, pz)); // (a porca embaixo)
+    B.add(placed(new THREE.BoxGeometry(0.08, 0.025, 0.08), M.iron, px, y - 0.0925, pz)); // (o colar do alto, embaixo da mesa)
     B.add(placed(new THREE.BoxGeometry(W + 0.04, 0.04, 0.12), M.ironDark, cx, y - 0.06, cz)); // (a mesa de ferro do funil)
+    B.add(placed(new THREE.BoxGeometry(W + 0.04, 0.014, 0.012), M.iron, cx, y - 0.047, cz + 0.066)); // (a aba clara na frente dela)
     {
-      const br = seg(V(px, MV.panY + 0.2, pz), V(cx + W * 0.3, y - 0.07, cz), 0.04, 0.04);
+      const a = V(px, PY + 0.2, pz);
+      const b = V(cx + W * 0.3, y - 0.07, cz);
+      const br = seg(a, b, 0.04, 0.04);
       br.material = M.ironDark;
       B.add(br);
+      // as chapas da mão-francesa: no poste (na face da direita) e embaixo da mesa, cada uma com o rebite
+      B.add(placed(new THREE.BoxGeometry(0.012, 0.1, 0.07), M.iron, px + 0.036, a.y + 0.02, pz));
+      B.add(placed(new THREE.BoxGeometry(0.016, 0.02, 0.014), M.ironDark, px + 0.044, a.y + 0.045, pz + 0.027));
+      B.add(placed(new THREE.BoxGeometry(0.1, 0.012, 0.07), M.iron, b.x - 0.02, y - 0.086, cz));
+      B.add(placed(new THREE.BoxGeometry(0.02, 0.016, 0.014), M.ironDark, b.x - 0.05, y - 0.094, cz + 0.027));
     }
     boxes.push({ min: V(px - 0.04, MV.panY - 0.03, pz - 0.04), max: V(px + 0.04, y - 0.04, pz + 0.04) });
+    boxes.push({ min: V(rx0, PY - 0.11, pz - 0.08), max: V(px + 0.045, PY + 0.07, pz + 0.08) }); // (a braçadeira, o braço e a porca)
     boxes.push({ min: V(px - 0.04, MV.panY + 0.15, cz - 0.08), max: V(cx + W / 2, y - 0.04, cz + 0.08) }); // (a mão-francesa e a mesa embaixo do funil)
     // (o jogador não passa por baixo do funil nem do poste: eles ficam a 1,4 m do chão)
     rects.push([Math.min(px, cx - W / 2) - 0.06, cz - (TP.d + 0.12) / 2 - 0.05, cx + W / 2 + 0.12, cz + (TP.d + 0.12) / 2 + 0.05]);
@@ -902,7 +925,20 @@ export function buildC2Movel(ctx: Ctx): Room {
     const top = CI.trave + 0.15;
     const zf = TZ + LZ;
     B.stone(LW, LH, LZ - 0.08, M.dressed, FQF.x, top - LH / 2, TZ + 0.08 + (LZ - 0.08) / 2);
-    for (const s of [-1, 1]) B.add(placed(new THREE.BoxGeometry(0.05, LH + 0.08, 0.03), M.ironDark, FQF.x + s * (LW / 2 - 0.12), top - LH / 2 + 0.02, zf + 0.012)); // (as duas cintas de ferro)
+    // (a arte, §176.1) as duas CINTAS de ferro nas pontas da laje, fora da frase: cada uma é um estribo do prédio que pega por cima da aba da
+    // trave (o gancho desce por trás dela), corre pelo lado da laje com a cantoneira estreita na frente e a segura pelo pé (a sapata curta
+    // embaixo, que não chega em cima do funil: o vão de 11 cm fica limpo de ponta a ponta do funil)
+    for (const s of [-1, 1]) {
+      const xe = FQF.x + (s * LW) / 2; // (a quina da laje)
+      const y0 = top - LH;
+      const zb = TZ - 0.095; // (atrás da aba da trave)
+      B.add(placed(new THREE.BoxGeometry(0.016, LH + 0.03, zf - (TZ + 0.08) + 0.012), M.ironDark, xe + s * 0.008, top - LH / 2, (TZ + 0.08 + zf + 0.012) / 2)); // o lado
+      B.add(placed(new THREE.BoxGeometry(0.034, LH + 0.03, 0.012), M.ironDark, xe - s * 0.009, top - LH / 2, zf + 0.006)); // a cantoneira na frente
+      B.add(placed(new THREE.BoxGeometry(0.046, 0.015, zf + 0.012 - zb), M.ironDark, xe - s * 0.007, top + 0.0075, (zf + 0.012 + zb) / 2)); // o gancho por cima
+      B.add(placed(new THREE.BoxGeometry(0.046, 0.07, 0.015), M.ironDark, xe - s * 0.007, top - 0.035, zb + 0.0075)); // e por trás da trave
+      B.add(placed(new THREE.BoxGeometry(0.07, 0.015, zf + 0.012 - (TZ + 0.08)), M.ironDark, xe - s * 0.019, y0 - 0.0075, (TZ + 0.08 + zf + 0.012) / 2)); // a sapata no pé
+      for (const yy of [top - 0.1, y0 + 0.1]) B.add(placed(new THREE.BoxGeometry(0.02, 0.02, 0.012), M.iron, xe - s * 0.01, yy, zf + 0.016)); // (os rebites)
+    }
     boxes.push({ min: V(FQF.x - LW / 2, top - LH, TZ + 0.08), max: V(FQF.x + LW / 2, top, zf + 0.05) }); // (até a frente da casa de ardósia)
     rects.push([FQF.x - LW / 2 - 0.02, TZ - 0.08, FQF.x + LW / 2 + 0.02, zf + 0.03]); // (a laje desce a 1,8 m: embaixo dela não se passa)
     return makeOrdem({ at: (s, y) => V(FQF.x + s, y, zf + 0.03), nx: 0, nz: 1, y: FQF.y, size: FQF.size, casa: FQF.casa, vao: FQF.vao, partes: FQF.partes, soq: null, funil: fQ, key: 'movel-ordemQ', seed: 1461 });

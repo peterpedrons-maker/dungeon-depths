@@ -54,11 +54,11 @@ const CAP2 = [
   // s11 (respiro 2): a Balança grande (o achado de PENA) e a folha p24; a C8 (DESIGN.md §156): o CONTAR que o giz esfregado mostra na capa polida
   // do parapeito é um desenho a copiar na lousa (como o JULGAR da s13): não se exige o sentido
   { sala: 's11 O Mirante dos Pesos (respiro 2)', mostra: [...m('figura', 'pena', 'contar'), ...m('rotulo', 'pena', 'crime', 'igual')], exige: [] },
-  // s12 (3ª rodada, no jogo: rooms/c2lacuna.ts, DESIGN.md §139): a demonstração do alto da escada, «PEGAR PEDRA [PEQUENO a giz] CONFIRMADO»: acesa,
-  // a Casa ergue a pedra pequena (PEGAR e PEQUENO por demonstração); embaixo, a ordem com as duas casas: o gancho ergue a pedra que tem o nome
-  // escrito (efeito); os números talhados nas pedras (rótulo); IGUAL na cartela. (A corda da pequena da direita não tem mais frase: «ACENDER UM»
-  // saiu, ela leria «acender o UM» e há uma pedra chamada UM)
-  { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('demo', 'pegar', 'pequeno'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'e', 'conf')], exige: ['pegar', 'pedra', 'e', 'conf', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'igual'] },
+  // s12 (no jogo: rooms/c2lacuna.ts, DESIGN.md §139; subida em 07/12, §177): a demonstração do alto da escada, «PEGAR PEDRA [PEQUENO a giz]
+  // CONFIRMADO»: acesa, a Casa ergue a pedra pequena (PEGAR e PEQUENO por demonstração); embaixo, a ordem com as três casas: os ganchos erguem as
+  // pedras que a escrita nomeia (efeito); os números talhados nas pedras, UM, CINCO e TRÊS (rótulo); IGUAL na cartela. A solução escreve TRÊS,
+  // PEQUENO e UM (GRANDE não é preciso: o tamanho se vê)
+  { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('demo', 'pegar', 'pequeno'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 3, 5)), ...m('frase', 'e', 'conf')], exige: ['pegar', 'pedra', 'e', 'conf', 'pequeno', ...NUM(1, 3, 5), 'igual'] },
   // s13 (no jogo: rooms/c2lousagiz.ts, DESIGN.md §140): o relevo de JULGAR na parede do fundo (a balança cujo poste e travessão são o glifo; o
   // achado da palavra; textos.md §4 o punha na s18, que fica como reforço); o modelo JULGAR no quadro é COPIADO (um desenho, como o DIZER da s6:
   // não se exige o sentido); o IGUAL de cada uma das duas rodas acende quando ela segura (efeito). Sem «ACENDER DOIS» desde o §175 (07/12): a sala
