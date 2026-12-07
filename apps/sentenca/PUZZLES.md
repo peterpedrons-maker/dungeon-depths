@@ -1143,68 +1143,70 @@ se vê o puzzle inteiro lá embaixo. A escada da parede leste desce 5,3 m até o
   posicionar, o dado de Peso posicionado no prato, a porta e o fim da demonstração; o erro GRANDE + DOIS (os ganchos das GRANDES estremecem, o giz
   some, sobe a PEQUENA «DOIS», pende para a esquerda, o escuro repõe tudo e apaga o giz).
 
-### Sala 38 (cap. 2, s13) — A Lousa de Giz — NÍVEL 7 (Fogo + Peso + giz; `tools/verify_c2_lousa_giz.mjs`; `rooms/c2lousagiz.ts`; DESIGN.md §140)
-> **L2/L3 (§159):** a cópia fica vazia até a Casa aceitar; errou, a recusa repõe a grade e apaga o giz riscado no chão da lousa.
-**Escrever um verbo no chão.** A grade de placas da Lousa de Pedra (sala 30): placa afundada = **ponto**; o Fogo queima a corda e a pedra cai e
-fica. E o giz que a Casa lê no chão (a regra da C8): um risco de giz **de uma placa a outra** = **linha**. A fileira de lá da grade é a de cima do
-glifo (a do quadro), a coluna da esquerda é a de quem olha o quadro.
+### Sala 38 (cap. 2, s13) — A Lousa de Giz — FAIXA 3 (Fogo + Peso + giz; `tools/verify_c2_lousa_giz.mjs`; `rooms/c2lousagiz.ts`; DESIGN.md §140 e §175)
+> **Refeita em 07/12 pela régua (DIFICULDADE.md §11.2, item 9):** sem «ACENDER DOIS» e com uma 2ª roda. A cópia fica vazia até a Casa aceitar; errou,
+> a recusa repõe tudo (as pedras, as duas rodas, as cordas) e apaga o giz riscado no chão da lousa.
+
+**Escrever um verbo no chão.** A grade de placas da Lousa de Pedra: placa afundada = **ponto**; o Fogo queima a corda e o que ela segura cai e fica.
+E o giz que a Casa lê no chão (a regra da C8): um risco de giz **de uma placa a outra** = **linha**. A fileira de lá da grade é a de cima do glifo (a
+do quadro); a coluna da esquerda é a de quem olha o quadro. As placas, como no glifo: 0 1 2 / 3 4 5 / 6 7 8.
 - **No quadro** (parede do fundo, à direita da porta): o modelo **JULGAR** (os pontos 1, 3, 5, 7; as linhas 1-7 e 3-5, que se cruzam por cima do
-  centro **vazio**), «**ACENDER DOIS**» (duas cordas), a **cópia** (o chão, ao vivo: pontos e riscos) e os dois soquetes, que acendem a cada corda
-  gasta (a terceira fica fria). À esquerda da porta, o **relevo de JULGAR**: uma balança cujo poste e travessão são o glifo (o achado da palavra).
-- **O que é novo:** o **centro já começa afundado**. Um **GRANDE** está na placa 4, preso a uma corrente que sobe numa **roda** e desce até um
-  **cesto** pendurado em cima da placa 3, com um **PEQUENO** dentro. A roda é a da sala 28: o lado mais pesado **desce**; **IGUAL, fica onde está**
-  (o IGUAL talhado no eixo da roda acende). Em cima do cesto pende uma **PEQUENA** numa corda (queimada, cai dentro do cesto).
-- **Quando a Casa lê:** depois das duas cordas, com o dado de Peso parado numa **placa livre** da grade (a regra da sala 30: ele é o último ponto;
-  no cesto ou em cima de uma pedra, ela não lê). Certo: a cópia fica de ouro e a porta abre. Errado: a cópia pisca o que ele escreveu, e vem o
-  escuro (2,5 s): as pedras sobem, a roda volta, as cordas esfriam. O giz é dele: fica.
+  centro **vazio**) e a **cópia** (vazia até a Casa aceitar). Não diz quantas cordas. À esquerda da porta, o relevo de JULGAR (o achado da palavra).
+- **A pedra cai no que estiver embaixo dela:** na placa (é ponto) ou numa peça de roda (é peso nela). Em cima de **cada uma das nove placas** pende
+  uma coisa: pedras nos cantos 0, 6 e 8; a **barra 5-7**; uma **pequena** em cima do cesto A, do GRANDE do centro e do GRANDE da placa 1; e uma
+  **pedra** em cima do canto 2, onde embaixo dela está o **cesto Q**. A pedra da grade pesa como um GRANDE (2); a pequena, 1; o dado de Peso, 2.
+- **Duas rodas** (a regra da sala 28: o lado mais pesado desce; IGUAL, a peça **fica onde está**; o IGUAL talhado no eixo de cada roda acende):
+  - **a 1ª**: o **GRANDE do centro** (na placa 4, embaixo) e o **cesto A** em cima da placa 3, com um **PEQUENO** dentro (2 contra 1). O cesto em cima
+    fica baixo (0,48 m): **embaixo dele o dado não cabe**;
+  - **a 2ª**: um **GRANDE na placa 1** (embaixo: o ponto 1 já parece escrito) e o **cesto Q, vazio**, pendurado **no ar** em cima da placa 2 (2 contra 0).
+    Quando o GRANDE sobe, o cesto Q desce, mas nunca chega na placa 2.
+- **Quando a Casa lê:** com o dado de Peso parado numa **placa livre** (ele é o último ponto) e nada se mexendo. Num cesto ou em cima de um GRANDE,
+  ela não lê. Certo: a cópia fica de ouro e a porta abre. Errado: o escuro, e tudo volta ao começo.
 
 **Solução:**
-1. Com o Fogo, queimar a **PEQUENA de cima do cesto**: ela cai dentro dele. 1 + 1 = 2, igual ao GRANDE: a roda não mexe, e o **IGUAL** da roda acende.
-2. Trocar para o Peso e pôr o dado **no cesto**: 2 + 2 = 4 contra 2, o cesto desce até a **placa 3** e o **centro sobe** (a placa 4 volta para cima).
-3. **Recolher** o dado: 2 contra 2, IGUAL: o cesto **fica embaixo** e o centro **fica em cima**.
-4. Com o Fogo, queimar a **barra 5-7** (a diagonal, as duas pedras caem no 5 e no 7).
-5. Com o giz, riscar no chão a **cruz**: de 1 a 7 e de 3 a 5, por cima do centro vazio (a qualquer hora; o giz fica).
-6. O dado de Peso na **placa 1** (o meio da fileira de lá), **embaixo da pedra que não é dele**. A Casa lê JULGAR e a porta abre.
-- A ordem das duas cordas é livre; o dado entra no cesto **depois** que a pequena caiu nele (antes, o cesto desce e volta: 1 + 2 = 3 contra 2, e
-  tirado, 1 contra 2). Recolher o dado com o cesto ainda descendo o deixa parado no meio (IGUAL fica onde está): põe-se o dado de novo.
+1. Com o Fogo, queimar a **pequena de cima do cesto A**: cai dentro dele. 1 + 1 = 2, igual ao GRANDE do centro: nada mexe, o IGUAL da 1ª roda acende.
+2. Queimar a **pedra de cima do canto 2**: ela **não** cai na placa 2, cai no **cesto Q** (que está no ar embaixo dela). 0 + 2 = 2, igual ao GRANDE da
+   placa 1: nada mexe, o IGUAL da 2ª roda acende.
+3. Queimar a **barra 5-7**: as duas pedras caem no 5 e no 7.
+4. Trocar para o Peso. O dado no **cesto A** (2 + 2 = 4 contra 2: o cesto desce até a placa 3, o centro sobe) e **recolher** (2 = 2: IGUAL, o cesto fica
+   embaixo e o centro em cima).
+5. O dado no **cesto Q** (4 contra 2: o cesto desce, o **GRANDE da placa 1 sobe**) e **recolher** (IGUAL: o GRANDE fica erguido, a 1 m).
+6. Com o giz, riscar no chão a **cruz**: de 1 a 7 e de 3 a 5, por cima do centro vazio.
+7. O dado de Peso na **placa 1**, embaixo do GRANDE erguido. A Casa lê JULGAR e a porta abre.
+- As três queimas, em qualquer ordem, antes dos empurrões (com o dado num cesto não se arremessa o Fogo). Esperar a roda parar antes de recolher:
+  recolhido com ela andando, o cesto fica no meio do curso (IGUAL fica onde está) e a placa dele não afunda; põe-se o dado de novo.
 
-- **Por que é dedução (o verificador prova que é a única de 167 finais diferentes):**
-  - JULGAR tem o centro **vazio** (as linhas passam por cima dele); o centro começa afundado e só sobe pela roda.
-  - O fogo sozinho não sobe o centro: a pequena no cesto **empata** (2 = 2) e a roda não mexe. O dado sozinho sobe, mas tirado o cesto volta.
-    Os dois juntos, nessa ordem, deixam o cesto embaixo **sem o dado** (o IGUAL da sala 28): o cesto vira o ponto 3 e o dado fica livre.
-  - Sobra uma corda para os pontos 1, 5 e 7, com o dado: a barra 5-7 e o dado no 1.
-- **Cada peça é necessária:** se o IGUAL voltasse ao meio (a balança), nenhuma resposta; se a Casa lesse o dado no cesto, duas; com uma corda ou
-  três, nenhuma; sem o PEQUENO que já está no cesto, nenhuma; sem a pequena de cima, nenhuma; sem o giz, os pontos 1, 3, 5, 7 são cinco palavras
-  (SEGUIR, IR, VIR, JULGAR, VOLTAR): só a cruz é JULGAR.
-- **As armadilhas fecham:**
-  - **a cruz MAIS** (a da ficha): o centro já é um ponto, e quem lê o glifo pelo desenho completa os quatro braços (a pedra do 1, a barra 5-7, o
-    dado no 3 embaixo do cesto). A cópia pisca a cruz **com o ponto do meio**, ao lado do modelo, que não tem: é o porquê;
-  - **o hábito da sala 30 e da C8** (queimar o que pende em cima do glifo, o dado numa placa livre do glifo): 6 tentativas, nenhuma é JULGAR;
-  - **o dado no cesto como contrapeso** (a sala 28): o desenho do chão fica certo, mas o dado não está numa placa e a Casa não lê; tirado, o cesto
-    volta e o centro desce. É o que leva ao IGUAL;
-  - **o fogo para subir o centro:** a pequena no cesto empata; a roda não mexe e o IGUAL acende.
-- **Custo de chutar:** 167 finais (as duas cordas, o cesto ou não, o dado numa placa livre); ao acaso ~84 tentativas de ~16 s (~23 min, cada uma com
-  o escuro). Sem pôr o dado no cesto, nenhum dos 126 finais serve: testar pares de cordas não acaba nunca. Quem achou o IGUAL e chuta o resto: 41
-  (15 pondo o dado só no glifo). Quem lê: 1, ~1,5 min.
-- **O giz no chão:** a cruz riscada à mão, tremida, lê certo 1500 de 1500 vezes (em quatro riscos curtos até o centro, também). Um risco fora da reta
-  das placas não conta. Riscar a cruz inteira de um lugar só: de ~100 lugares com o centro embaixo, ~330 com ele em cima.
-- **Alcance (o motor de verdade):** as seis cordas da grade queimam de ≥ 95% dos lugares a até 3 m, sem acertar a altura (a mira vai ao pé da
-  corda, como na C8); a pequena do cesto, de todo lugar do lado da galeria a mais de 1 m (de trás, a roda está na frente e o dado bate nela, à
-  vista). Pôr o dado no cesto (o fundo a 1,05 m, a borda abaixo do olho): de 320 lugares. A placa 1: do lado do quadro, 1,95 m de mira.
+- **Por que é dedução (o verificador prova que é a única de 2208 finais que a Casa julga):**
+  - JULGAR tem o centro **vazio**: o centro só sobe pela 1ª roda, e o cesto A só fica embaixo **sem o dado** pelo IGUAL (a pequena de cima dele).
+  - O dado é o último ponto e precisa de uma placa do glifo **livre**: o 3 e o 4 não cabem o dado; o 5 e o 7 só caem juntos (a barra); sobra o 1, e o
+    1 já está ocupado pelo GRANDE. **O ponto certo tem de sair** para o dado entrar: a 2ª roda.
+  - O GRANDE da placa 1 só sobe se o cesto Q pesar 2 sem o dado: a única coisa que cai nele é a **pedra do canto 2**.
+- **Cada peça é necessária:** se o IGUAL voltasse ao meio, nenhuma resposta; se o dado coubesse embaixo do cesto A, 5 (a 1ª roda parada no meio e o
+  dado no 3); se a Casa lesse o dado num cesto, 24; sem a pequena do cesto A, a pedra do canto 2 ou a barra, nenhuma; sem o GRANDE da placa 1, 5 (a 2ª
+  roda não serviria); sem o PEQUENO do cesto A, nenhuma; sem o giz, os pontos 1, 3, 5, 7 são cinco palavras.
+- **As armadilhas fecham:** o hábito da s5 (nunca queimar em cima de um canto): nenhuma resposta; o ponto 1 «já escrito»: o dado fica sem placa; a
+  pequena de cima do 1 (no glifo) e a do centro caem nos GRANDES (3 contra no máximo 2: nenhum IGUAL fecha depois); o fogo sozinho só empata; o dado
+  deixado num cesto como contrapeso: a Casa não lê, e tirado, o cesto A volta.
+- **Custo de chutar (L1):** p1 = 1 em 2208; ao acaso ~12,7 h; quem não lê o modelo (sabe a física, só o «não») ~1,6 h, 6,7 vezes o pensar (~14 min);
+  o andarilho cego ~1000 h por acerto. **O elo mais fraco:** quem já entendeu as duas rodas e a placa do dado e só não faz a conta das massas, ~6,5 min;
+  quem lê o modelo e testa sem planejar, ~34 min; com o hábito de nunca queimar um canto, não acha nunca.
+- **Alcance (o motor de verdade):** as cordas sozinhas e a barra queimam de ≥ 95% dos lugares a até 3 m; as de cima das peças, de ≥ 60% (de trás da
+  roda, ou com o cesto Q no caminho, o arremesso bate no ferro, à vista) e de ≥ 90% do lado da galeria. O dado nos cestos: de ~300 lugares; na placa
+  1, embaixo do GRANDE erguido, de ~300 (a mira passa por baixo dele). A cruz inteira de um lugar só: de ~80 lugares no começo, ~130 no fim.
 - **A sala:** entra-se no alto (a galeria a +2 no mundo; o corredor plano vem da porta da Lacuna) e desce-se 4 m pela escada da parede sul até o
   chão da grade (-2, a planta).
-- **Palavras:** ACENDER e DOIS (cap. 1); JULGAR é o modelo a copiar (um desenho, como o FAZER da sala 31), e o relevo da parede ensina o sentido
-  (o achado de JULGAR); IGUAL acende na roda (efeito).
+- **Palavras:** nenhuma exigida (sem «ACENDER DOIS»); JULGAR é o modelo a copiar (um desenho), e o relevo da parede ensina o sentido; IGUAL acende em
+  cada roda (efeito).
 - **Segredo (opcional): a folha p25** (ficha 3.5; texto do narrador). Na galeria, na parede da entrada, à esquerda do batente: a frase pequena
   «PEGAR PEDRA ▢ CONFIRMADO», com a casa de ardósia manchada de giz velho esfregado; ao lado, num pedestal, uma pedra PEQUENA com **UM** talhado
   sobre uma plaquinha, com um gancho em cima, e o nicho da folha fechado. **Escrever UM na casa** (ou PEQUENO: é a única pedra da frase) e
   **acender a frase** (no soquete, ou mirando nela): o gancho ergue a pedra, a plaquinha sobe e o nicho abre. Qualquer outra palavra: o giz some.
-  É a regra da demonstração da sala 37 (a Casa ergue se a casa nomeia UMA pedra). Não mexe na sala: a frase não é corda (não gasta o «ACENDER
-  DOIS»), a plaquinha fica 4 m acima e não é uma das nove, e o escuro do erro não a toca.
-- **Conferida no jogo** (`?cap2=1`, 30/11; PC 1280 × 720 e celular deitado 844 × 390): da porta da Lacuna pelo corredor até a galeria, a pé; a
-  escada até o chão; a solução inteira com arremessos de Fogo de verdade (a pequena do cesto e a barra), o dado posicionado no cesto e recolhido, o
-  giz pelo pincel do motor e o dado na placa 1; a porta. O erro da cruz MAIS (a cópia pisca a cruz com o ponto do meio, o escuro repõe e o giz
-  fica). A p25 com UM escrito e o soquete aceso. `verify_colisao --sala 38`, também com `--resolvidas`: zero buracos.
+  É a regra da demonstração da sala 37 (a Casa ergue se a casa nomeia UMA pedra). Não mexe na sala: a frase não é corda, a plaquinha fica 4 m acima e não é uma das
+  nove, e o escuro do erro não a toca.
+- **Conferida no jogo** (`?cap2=1`, 07/12; PC 1280 × 720 e celular deitado 844 × 390), com as ações do jogo (arremessos de Fogo nas cordas, o
+  posicionar nos cestos e na placa, recolher, o giz): o erro «o ponto 1 já escrito» (a pequena do cesto A, a barra, o cesto A embaixo, a cruz e o dado
+  no canto 0) com a recusa, e a volta inteira ao começo (as pedras, as duas rodas, o giz apagado); depois a solução até a porta. `verify_colisao
+  --sala 38`, também com `--resolvidas`: zero buracos.
 
 ### Sala 39 (cap. 2, s14) — O Móbile — NÍVEL 8 (Fogo + Peso + giz; `tools/verify_c2_movel.mjs`; `rooms/c2movel.ts` e o motor `pesoMovel.ts`; DESIGN.md §141)
 > **L2/L3 (§159):** errado, nenhuma viga pende (nem qual, nem o lado) e os pequenos do funil não estremecem quando ele não tem tantos; a recusa repõe tudo e apaga o giz da casa da ordem.

@@ -26,7 +26,7 @@ const CAP2 = [
   // s4 (respiro 1): o achado de E (relevo: dois braseiros acesos com E entre eles; embaixo, um aceso e um apagado, sem E) e a folha p20
   { sala: 's4 A Casa das Máquinas (respiro 1)', mostra: [...m('figura', 'e', 'brasa'), ...m('diario', 'dado')], exige: [] },
   // s5 (refeita em 07/12, DESIGN.md §173): o ditado. A pedra de amostra com PEDRA talhado (o achado de PEDRA, pedido pelo narrador para a s12); os
-  // três modelos nos quadros (TRÊS, CINCO, TODOS) são desenhos a copiar no chão (como o FAZER da s6: não se exige o sentido; o quadro acende quando
+  // três modelos nos quadros (TRÊS, CINCO, TODOS) são desenhos a copiar no chão (como o DIZER da s6: não se exige o sentido; o quadro acende quando
   // a Casa aceita). Sem «ACENDER N» (saiu: as cordas não têm conta). O 2º relevo do E (a tábua da s4, menor, na parede da esquerda da antessala;
   // narrador, DESIGN.md §169.2): o E da s7 com dois achados fortes antes dela
   { sala: 's5 A Lousa de Pedra', mostra: [...m('rotulo', 'pedra'), ...m('figura', ...NUM(3, 5), 'todos', 'e', 'brasa')], exige: [] },
@@ -60,10 +60,10 @@ const CAP2 = [
   // saiu, ela leria «acender o UM» e há uma pedra chamada UM)
   { sala: 's12 A Lacuna', mostra: [...m('pergunta', 'crime'), ...m('demo', 'pegar', 'pequeno'), ...m('efeito', 'pegar', 'igual'), ...m('rotulo', 'pedra', ...NUM(1, 2, 3, 4, 5)), ...m('frase', 'e', 'conf')], exige: ['pegar', 'pedra', 'e', 'conf', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5), 'igual'] },
   // s13 (no jogo: rooms/c2lousagiz.ts, DESIGN.md §140): o relevo de JULGAR na parede do fundo (a balança cujo poste e travessão são o glifo; o
-  // achado da palavra; textos.md §4 o punha na s18, que fica como reforço); o modelo JULGAR no quadro é COPIADO (um desenho, como o FAZER da s6:
-  // não se exige o sentido); «ACENDER DOIS» no quadro, os soquetes acendem a cada corda; o IGUAL da roda acende quando ela segura (efeito). A p25
-  // (opcional): «PEGAR PEDRA ▢ CONFIRMADO» e a pedra com UM talhado (rótulo)
-  { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('efeito', 'igual'), ...m('rotulo', 'n1'), ...m('frase', 'acender', 'n2', 'pegar', 'pedra', 'conf')], exige: ['acender', 'n2'] },
+  // achado da palavra; textos.md §4 o punha na s18, que fica como reforço); o modelo JULGAR no quadro é COPIADO (um desenho, como o DIZER da s6:
+  // não se exige o sentido); o IGUAL de cada uma das duas rodas acende quando ela segura (efeito). Sem «ACENDER DOIS» desde o §175 (07/12): a sala
+  // não pede palavra nenhuma além do desenho. A p25 (opcional): «PEGAR PEDRA ▢ CONFIRMADO» e a pedra com UM talhado (rótulo)
+  { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('efeito', 'igual'), ...m('rotulo', 'n1'), ...m('frase', 'pegar', 'pedra', 'conf')], exige: [] },
   // s14 (2ª rodada, no jogo: rooms/c2movel.ts): a demonstração ao pé da escada, «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a giz velho e brasa no
   // soquete, sobre um prato vazio (acesa, cai UM: COLOCAR e a quantidade; escrever outro número e acender mostra outra quantidade, de graça); o
   // IGUAL nas cartelas das duas vigas, MAIS e MENOS nos aventais (efeito); a porta «IGUAL TODOS CONFIRMADO» acende sozinha (frase: não se exige)
@@ -73,7 +73,7 @@ const CAP2 = [
   // quantidade, a lição da s14); a porta só com o estado final. Não há «ACENDER n». O CINCO não está em frase nenhuma (o peso dele vem da roda):
   // o nome é rótulo, não se exige
   { sala: 's15 A Balança que Fala', mostra: [...m('pergunta', 'pena'), ...m('rotulo', 'crime', 'pena', 'grande', 'pequeno', ...NUM(1, 2, 3, 4, 5)), ...m('efeito', 'igual'), ...m('frase', 'crime', 'igual', 'n2', 'e', 'n4', 'pequeno', 'n1', 'grande', 'n3', 'pena', 'conf')], exige: ['crime', 'pena', 'igual', 'e', 'grande', 'pequeno', 'conf', ...NUM(1, 2, 3, 4)] },
-  // s16 (no jogo: rooms/c2fiopesado.ts, DESIGN.md §143): ESCREVER é o modelo a copiar sobre o arco (um desenho, como o FAZER da s6 e o JULGAR da
+  // s16 (no jogo: rooms/c2fiopesado.ts, DESIGN.md §143): ESCREVER é o modelo a copiar sobre o arco (um desenho, como o DIZER da s6 e o JULGAR da
   // s13: não se exige o sentido), e o título a giz em cima da entrada, o que o Escrivão escreveu na s15 (frase); IGUAL nas bochechas das três
   // calhas IGUAL, que acende quando ela segura sozinha (rótulo e efeito); «ACENDER DOIS» na porta, um soquete aceso a cada ignição (efeito do DOIS)
   { sala: 's16 O Fio Pesado', mostra: [...m('figura', 'escrever'), ...m('rotulo', 'igual'), ...m('efeito', 'igual', 'n2'), ...m('frase', 'acender', 'n2', 'escrever')], exige: ['acender', 'n2'] },

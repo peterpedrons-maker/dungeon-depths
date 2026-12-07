@@ -820,6 +820,7 @@ A história nunca trava um puzzle.
   | JULGAR | título do Tribunal (cap. 1, "depois"); a lei perdida (cap. 4) | no cap. 2 ou 3: um mural com a balança e o dado | 7 → 2 ou 3 |
   | LANÇAR (= IR + DADO) | os segredos dos caps. 3 e 4; o final secreto | as três demonstrações já previstas (F7) | 2 → 3 (o capítulo em que se vê pela 1ª vez) |
   | VIDA | «VOCÊ VIVER ?» se lê no cap. 6 | o achado no caminho do cap. 6 (já previsto) | 6 (fica) |
+  | FAZER | título das Gangorras (cap. 2, s6; "depois": a porta agora pede DIZER, `DESIGN.md` §174.2) | hoje só o segredo do Fio (cap. 1, opcional); falta um achado forte antes do cap. 5 (o lema «DIZER IGUAL FAZER» de uma folha, já previsto no segredo do Fio) | 2 → o do achado |
 
   Quem decide o lugar exato de cada achado é o `enigmista` (e o `narrador` escreve os papéis), conferindo com `tools/verify_vocabulario.mjs`.
 

@@ -8105,3 +8105,39 @@ Nada da REDE mudou: pontos, calhas, pedras, canaletas, alturas, placa, mirante, 
   possíveis mexem em luz da grade inteira: subir as tochas dos lados ou pôr uma luz de cima.
 - **Testes:** `verify_c2_gangorras` e `npm run verificar` ok; `verify_colisao --sala 31` sem buracos, também resolvida; a solução com o dado
   posto de verdade abriu a porta no PC e no celular.
+
+### 174.2 As Gangorras refeitas: o texto (narrador, 07/12)
+
+- **O título dos autos fica FAZER** (`story/autos.ts`), com outro porquê. Antes repetia a porta; agora a porta pede DIZER e os autos registram
+  FAZER: «dizer era fazer» (HISTORIA.md A), sem ninguém dizer, e os dois glifos diferem por uma linha (0–4 × 4–5). No mapa do caderno: FAZER (s6),
+  DIZER (s15), ESCREVER (s16). DIZER já é da s15 (o critério da Lousa de Giz); ACENDER, FOGO e ORDEM já têm sala, e ORDEM entregaria a sala.
+  Lê-se com os outros títulos (cap. 5). Não ajuda no puzzle: o modelo com a cópia é o DIZER da porta. Força 0 na escada E2.
+- **A legenda fica** («Esse chão eu conheço.»): lembra o chão do Fio, não a lição dele; nada de calha, ordem ou gasto. **Sem pensamento nem fala**
+  no lugar de «ACENDER UM» e do soquete. O erro é a recusa comum (§159).
+- **FAZER perdeu o achado do cap. 2** (era o modelo da porta). Hoje só o segredo do Fio (cap. 1, opcional) o mostra; a linha nova em HISTORIA.md
+  K2 pede um achado forte antes do cap. 5. Registrado em `docs/cap2/textos.md` (a seção da s6, nova) e `docs/cap2/puzzles.md` (os títulos).
+
+## 175. A sala 13 do capítulo 2 refeita: o ponto certo que tem de sair (`?cap2=1`; enigmista, 07/12)
+
+**O pedido.** A parte da s13 do item 9 da lista da régua (`docs/DIFICULDADE.md` §11.2): sem «ACENDER DOIS» e com uma 2ª roda (de 150 para ~1200).
+**A medida que decidiu.** Só tirar «ACENDER DOIS» já dava ~1100 finais com uma resposta, mas quem lê o modelo achava testando em ~2,5 min: a ideia
+era a mesma. A 2ª roda deu a ideia nova: um **GRANDE em cima da placa 1** (o ponto 1 parece já escrito) e o contrapeso dele, o **cesto Q, vazio, no
+ar** em cima do canto 2. O dado é o último ponto e precisa de uma placa do glifo livre; o 5 e o 7 caem juntos (a barra), o 3 e o 4 não o cabem; sobra o
+1, e **o ponto certo tem de sair** para o dado entrar. E o cesto Q só enche com a **pedra do canto 2** (a regra nova, do lugar: a pedra cai no que
+estiver embaixo dela), que o hábito da s5 nunca queima. Com a 1ª roda parada no meio do curso o dado cabia embaixo do cesto A e a 2ª roda nem era
+usada (5 respostas): o curso da 1ª ficou curto (o cesto em cima a 0,48 m).
+**A sala.** Sem a frase e os soquetes no quadro (fica o modelo e a cópia). Em cima de cada placa pende uma coisa: pedras nos cantos 0, 6, 8 e 2 (esta
+em cima do cesto Q), a barra 5-7, pequenas em cima do cesto A, do GRANDE do centro e do GRANDE da placa 1. A Casa lê a cada pouso do dado de Peso numa
+placa livre (o julgamento, L3). A solução e o porquê: `PUZZLES.md`, sala 38.
+**Os números** (`tools/verify_c2_lousa_giz.mjs`, que lê o bloco `SALA`): uma resposta entre 2208 finais; cada peça é necessária (o IGUAL que fica, o
+curso curto, a placa livre, as três cordas, o GRANDE da placa 1, o PEQUENO do cesto A, o giz); o hábito de nunca queimar um canto e o ponto 1 «já
+escrito» não têm resposta; p1 1 em 2208; ao acaso ~12,7 h; quem não lê o modelo ~1,6 h (6,7 vezes o pensar, ~14 min); o andarilho cego ~1000 h por
+acerto; quem lê o modelo e testa sem planejar ~34 min; o elo mais fraco, quem já entendeu as duas rodas e só não faz a conta das massas, ~6,5 min.
+I 3 · O 2 · M 2 · Inf 1 · F 3 = 11, faixa 3. Testada no navegador, PC e celular, com as ações do jogo (o erro com a recusa e a volta inteira ao
+começo; a solução até a porta); `verify_colisao --sala 38` sem buracos, resolvida e não.
+**Para os outros.** **[cenógrafo]** a 2ª roda inteira é o funcional (o garfo, o disco, o IGUAL, a corrente; o GRANDE da placa 1; o cesto Q de 1,1 m
+com a alça baixa, que tem de ler «no ar» e vazio de baixo, e não pode parecer que encosta na placa 2 quando desce a 0,37 m); a 1ª roda com o curso
+curto (o GRANDE do centro sobe só 0,41 m); as pequenas novas em cima dos dois GRANDES e a pedra do canto 2, deslocadas da corrente, criaram vigas
+a mais na trave (juntar); as pedras da grade pesam como um GRANDE (hoje 0,3 m de altura: devem ler GRANDES); o quadro sem a frase e os soquetes.
+Nada pode mudar de casa nem de altura sem o verificador (ele mede o alcance do Fogo, a mira do dado embaixo do GRANDE erguido e a folga do cesto Q).
+**[narrador]** nenhum texto novo; a legenda «Pó branco em tudo.» e o título dos autos (MENOS) continuam servindo. **[sonoplasta]** nada novo.

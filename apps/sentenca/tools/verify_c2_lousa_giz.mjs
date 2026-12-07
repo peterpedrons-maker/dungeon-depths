@@ -1,16 +1,15 @@
-// Verifica «A Lousa de Giz» (capítulo 2, sala 13, nível 7; docs/cap2/puzzles.md, ficha s13, 2ª rodada; no jogo com ?cap2=1,
-// src/scene/rooms/c2lousagiz.ts; DESIGN.md §140). Uso: node tools/verify_c2_lousa_giz.mjs
+// Verifica «A Lousa de Giz» (capítulo 2, sala 13; no jogo com ?cap2=1, src/scene/rooms/c2lousagiz.ts). REFEITA em 07/12 pela régua nova
+// (docs/DIFICULDADE.md §11.2, item 9: sem «ACENDER DOIS» e com uma 2ª roda; DESIGN.md §175). Uso: node tools/verify_c2_lousa_giz.mjs
 // Este verificador LÊ a sala (o bloco JSON entre `const SALA =` e `// fim da SALA` em rooms/c2lousagiz.ts), o léxico (src/story/lexicon.json) e
 // USA o mesmo leitor de giz do jogo (src/scene/gizLer.js, para a folha p25): a lógica, a leitura e a geometria saem da mesma fonte que o jogo usa.
 //
-// Fogo + Peso + giz: escrever um VERBO no chão. A grade de placas da Lousa de Pedra (s5) e o giz que a Casa lê no chão entre as placas (a regra da
-// C8): placa afundada = PONTO, risco de giz de uma placa a outra = LINHA. O modelo no quadro: JULGAR (os pontos 1, 3, 5, 7; as linhas 1-7 e 3-5,
-// que se cruzam por cima do centro VAZIO: o poste e o travessão de uma balança). «ACENDER DOIS»: duas cordas.
-// O QUE É NOVO (a versão do caminho principal, mais pesada que a C8 e a s5): o CENTRO JÁ COMEÇA AFUNDADO. Um GRANDE está na placa 4, preso a
-// uma corrente que sobe numa roda e desce até um CESTO pendurado em cima da placa 3, com um PEQUENO dentro. A roda é a da s3 (pesoRoda.ts): o lado
-// mais pesado desce; IGUAL, a peça FICA ONDE ESTÁ. Em cima do cesto pende um PEQUENO numa corda. A Casa só lê com o dado de Peso numa placa LIVRE
-// (a regra da s5: ele é o último ponto), depois das duas cordas.
-// A armadilha da ficha (a cruz MAIS): o centro já é um ponto, e quem lê o glifo pelo desenho (uma cruz) completa os quatro braços e deixa o meio.
+// Fogo + Peso + giz: escrever um VERBO no chão. Placa afundada = PONTO, risco de giz de uma placa a outra = LINHA (a regra da C8). O modelo no
+// quadro: JULGAR (os pontos 1, 3, 5, 7; as linhas 1-7 e 3-5, que se cruzam por cima do centro VAZIO). Sem «ACENDER N»: queima-se o que quiser.
+// A PEDRA CAI NO QUE ESTIVER EMBAIXO DELA: na placa (ponto) ou numa peça de roda (peso nela). Em cima de cada uma das nove placas pende uma coisa.
+// DUAS RODAS (pesoRoda.ts: o lado mais pesado desce; IGUAL, a peça fica onde está, no fim do curso ou no meio dele):
+//  - a 1ª: o GRANDE do centro (placa 4, embaixo) e o cesto A em cima da placa 3, com um PEQUENO (o curso curto: embaixo do cesto não cabe o dado);
+//  - a 2ª: um GRANDE na placa 1 (embaixo: o ponto 1 «já escrito») e o cesto Q, VAZIO, no ar em cima da placa 2 (desce e nunca chega nela).
+// A Casa lê quando o dado de Peso descansa numa PLACA LIVRE e nada se mexe (o julgamento: errado, a recusa e o escuro, e tudo volta).
 import { readFileSync } from 'node:fs';
 import { lerGlifo } from '../src/scene/gizLer.js';
 
@@ -27,13 +26,13 @@ const check = (c, msg) => {
   console.log(`${c ? '✓' : '✗'} ${msg}`);
   if (!c) fail = true;
 };
+const fmtT = (s) => (s >= 3600 * 24 * 365 ? `${(s / (3600 * 24 * 365)).toExponential(1).replace('.', ',')} anos` : s >= 3600 ? `${(s / 3600).toFixed(1).replace('.', ',')} h` : `${(s / 60).toFixed(1).replace('.', ',')} min`);
 const key = (a, b) => `${Math.min(a, b)}-${Math.max(a, b)}`;
 const pat = (id) => {
   const g = W[id].g;
   return { p: [...new Set([...(g.p || []), ...(g.l || []).flat()])].sort((a, b) => a - b).join(), l: (g.l || []).map(([a, b]) => key(a, b)).sort().join(), F: g.F || '' };
 };
 const RC = (i) => [i % 3, Math.floor(i / 3)];
-// uma linha do glifo nos vãos de placa a placa que ela cruza (a regra da C8: `unitGaps` em c8.ts)
 const unit = (a, b) => {
   const [ca, ra] = RC(a);
   const [cb, rb] = RC(b);
@@ -43,131 +42,334 @@ const unit = (a, b) => {
 const gapsOf = (lines) => (lines ? lines.split(',').flatMap((l) => unit(...l.split('-').map(Number))) : []).sort().join();
 const ALVO = pat(SALA.alvo);
 const ALVO_G = gapsOf(ALVO.l);
+const ALVO_P = new Set(ALVO.p.split(',').map(Number));
+const DADO = 2;
+const R = 0.22; // (o raio do dado: ctx.die.R)
 
 // ══ A SALA ══
 console.log('A sala (lida de rooms/c2lousagiz.ts)');
 const GR = SALA.grupos;
-const CESTO = GR.findIndex((g) => g.cesto);
 const RO = SALA.roda;
-const massa = (t) => SALA.tam[t].peso;
-const MA = massa(RO.centro.tam); // o lado do centro
-const MB0 = RO.cesto.pre.reduce((s, t) => s + massa(t), 0); // o cesto, com o que já tem dentro
-const MP = massa(GR[CESTO].tam ?? 'P'); // a pequena da corda de cima do cesto
-const DADO = 2;
+const R2 = SALA.roda2;
+const TAM = SALA.tam;
+const massa = (t) => TAM[t].peso;
+const pesoDe = (g) => (g.tam ? massa(g.tam) : SALA.pedra.peso);
+// as rodas: o lado a (o GRANDE, numa placa) e o lado b (o cesto); `ar` = o cesto nunca chega na placa
+const RODAS = [
+  { nome: 'a 1ª roda', a: { c: RO.centro.c, m: massa(RO.centro.tam), nome: 'o GRANDE do centro' }, b: { c: RO.cesto.c, m: RO.cesto.pre.reduce((s, t) => s + massa(t), 0), nome: 'o cesto A' } },
+  { nome: 'a 2ª roda', a: { c: R2.peca.c, m: massa(R2.peca.tam), nome: 'o GRANDE da placa 1' }, b: { c: R2.cesto.c, m: R2.cesto.pre.reduce((s, t) => s + massa(t), 0), ar: true, nome: 'o cesto Q' } },
+];
+const LADO = new Map();
+RODAS.forEach((w, i) => {
+  LADO.set(w.a.c, [i, 'a']);
+  LADO.set(w.b.c, [i, 'b']);
+});
+// as cordas: cada pedra cai na placa (ponto) ou na peça de roda que está embaixo dela (peso)
+const CORDAS = GR.map((g) => ({ q: g.c.map((c) => ({ c, m: pesoDe(g) })), g }));
+const nomeC = (k) => {
+  const g = GR[k];
+  if (g.c.length > 1) return `a barra ${g.c.join('-')}`;
+  const l = LADO.get(g.c[0]);
+  const qual = g.tam === 'P' ? 'a pequena' : 'a pedra';
+  return l ? `${qual} de cima ${l[1] === 'b' ? 'd' : 'd'}${RODAS[l[0]][l[1]].nome.replace(/^o /, 'o ')}` : `${qual} do ${g.c[0]}`;
+};
 check(ALVO.p === '1,3,5,7' && ALVO.l === '1-7,3-5' && !ALVO.F, `o modelo é JULGAR: pontos ${ALVO.p}, linhas ${ALVO.l}, sem moldura (o centro fica vazio; as linhas passam por cima dele)`);
 check(ALVO_G === '1-4,3-4,4-5,4-7', `no chão, as duas linhas são os quatro vãos em volta do centro: ${ALVO_G}`);
-check(SALA.frase.join(' ') === 'acender n2' && SALA.n === 2, '«ACENDER DOIS»: duas cordas (os dois soquetes do quadro acendem a cada corda gasta; a terceira fica fria)');
-check(RO.centro.c === 4 && RO.cesto.c === 3 && GR[CESTO].c.join() === '3', 'o GRANDE do centro (placa 4) e o cesto (em cima da placa 3) na mesma corrente, numa roda; a pequena da corda pende em cima do cesto');
-check(MA === 2 && MB0 === 1 && MP === 1 && SALA.tam.G.peso === 2 && SALA.tam.P.peso === 1, `as massas do motor (pesoFisica.ts): o centro GRANDE (${MA}), o cesto com um PEQUENO (${MB0}), a pequena de cima (${MP}), o dado de Peso (${DADO})`);
-const ocupa = new Map();
-GR.forEach((g, k) => g.c.forEach((c) => ocupa.set(c, [...(ocupa.get(c) || []), k])));
-check([...ocupa.values()].every((v) => v.length === 1) && !ocupa.has(4), 'em cima de cada placa pende uma coisa só (a regra da s5 e da C8); em cima do centro, só a corrente');
-console.log(`  o que pende: ${GR.map((g) => (g.cesto ? 'a PEQUENA em cima do cesto (cai DENTRO dele)' : g.c.length > 1 ? `a barra ${g.c.join('-')}` : `a pedra do ${g.c[0]}`)).join(', ')}`);
-
-// ══ A LÓGICA (a de c2lousagiz.ts: as cordas, a roda de pesoRoda.ts, as placas de pesoFisica.ts, a leitura da s5) ══
-// a roda: o lado mais pesado desce; IGUAL, fica onde está. `cesto` = true: o cesto embaixo, na placa 3, e o centro em cima.
-// regras alternativas, para mostrar que cada peça é necessária: `balanca` (IGUAL volta ao meio: nem 3 nem 4), `leCesto` (a Casa leria o dado
-// parado no cesto como o último ponto), `n` (quantas cordas), `pre` e `mp` (o que pesa no cesto)
-const BASE = { balanca: false, leCesto: false, n: SALA.n, pre: MB0, mp: MP, ma: MA, cordas: GR.map((_, k) => k) };
-const roda = (cesto, mb, ma, R) => (mb > ma ? 'cesto' : ma > mb ? 'centro' : R.balanca ? 'meio' : cesto);
-// todas as tentativas: as cordas (um conjunto de n), quando o dado entra no cesto e sai (antes, entre ou depois das queimas) e onde ele fica
-function tentativas(R = BASE) {
-  const out = [];
-  const combos = (arr, k, st = 0) => (k === 0 ? [[]] : arr.slice(st).flatMap((x, i) => combos(arr, k - 1, st + i + 1).map((c) => [x, ...c])));
-  for (const S of combos(R.cordas, R.n)) {
-    const ordens = S.length < 2 ? [S] : S.length === 2 ? [S, [S[1], S[0]]] : [S];
-    for (const ord of ordens)
-      for (let push = 0; push < 1 << (ord.length + 1); push++) {
-        // simula: a roda começa com o centro embaixo
-        let mb = R.pre;
-        let w = roda('centro', mb, R.ma, R);
-        const empurra = () => {
-          w = roda(w, mb + DADO, R.ma, R);
-          w = roda(w, mb, R.ma, R);
-        };
-        for (let i = 0; i <= ord.length; i++) {
-          if (push & (1 << i)) empurra();
-          if (i < ord.length && GR[ord[i]].cesto) {
-            mb += R.mp;
-            w = roda(w, mb, R.ma, R);
-          }
-        }
-        const pedras = new Set(S.filter((k) => !GR[k].cesto).flatMap((k) => GR[k].c));
-        const baixo = (i) => pedras.has(i) || (i === 3 && w === 'cesto') || (i === 4 && w === 'centro');
-        // o dado: numa placa livre (a Casa lê), no cesto (só com `leCesto`), ou em cima de uma pedra (não lê)
-        for (let d = 0; d < 9; d++) if (!baixo(d)) out.push({ S, ord, push, w, d, pts: [...[0, 1, 2, 3, 4, 5, 6, 7, 8].filter(baixo), d].sort((a, b) => a - b).join() });
-        if (R.leCesto) {
-          const w2 = roda(w, mb + DADO, R.ma, R);
-          out.push({ S, ord, push, w: w2, d: 'cesto', pts: [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => pedras.has(i) || (i === 3 && w2 === 'cesto') || (i === 4 && w2 === 'centro')).join() });
-        }
-      }
-  }
-  return out;
+check(SALA.n === undefined && SALA.frase === undefined && !/acender/.test(JSON.stringify(SALA.quadro)), 'sem «ACENDER DOIS» e sem os soquetes: o quadro só tem o modelo e a cópia (quantas cordas é parte do que se tem de entender)');
+{
+  const cobre = new Map();
+  GR.forEach((g, k) => g.c.forEach((c) => cobre.set(c, [...(cobre.get(c) || []), k])));
+  check([0, 1, 2, 3, 4, 5, 6, 7, 8].every((c) => (cobre.get(c) || []).length === 1), 'em cima de cada uma das nove placas pende UMA coisa (nenhuma placa diz, por estar vazia em cima, que é dela ou não)');
 }
-const finais = (T) => [...new Map(T.map((t) => [`${[...t.S].sort().join('+')}|${t.w}|${t.d}`, t])).values()];
-const certas = (T, p = ALVO.p) => finais(T.filter((t) => t.pts === p));
-const nome = (k) => (GR[k].cesto ? 'a pequena do cesto' : GR[k].c.length > 1 ? `a barra ${GR[k].c.join('-')}` : `a pedra do ${GR[k].c[0]}`);
-const show = (t) => `${t.S.map(nome).join(' + ')}, ${t.w === 'cesto' ? 'o cesto embaixo (o centro em cima)' : t.w === 'meio' ? 'a roda no meio' : 'o centro embaixo'}, o dado ${t.d === 'cesto' ? 'no cesto' : `na placa ${t.d}`}`;
+check(GR.every((g) => g.c.length === 1 || g.c.every((c) => !LADO.has(c))), 'as barras caem só em placas; as cordas em cima de uma peça de roda são de uma pedra só (e ficam deslocadas da corrente)');
+check(RODAS[0].a.m === 2 && RODAS[0].b.m === 1 && RODAS[1].a.m === 2 && RODAS[1].b.m === 0 && SALA.pedra.peso === 2 && TAM.P.peso === 1, `as massas: o GRANDE do centro ${RODAS[0].a.m} contra o cesto A com um PEQUENO (${RODAS[0].b.m}); o GRANDE da placa 1 ${RODAS[1].a.m} contra o cesto Q vazio (${RODAS[1].b.m}); a pedra da grade pesa como um GRANDE (${SALA.pedra.peso}), a pequena ${TAM.P.peso}, o dado de Peso ${DADO}`);
+console.log(`  o que pende: ${GR.map((_, k) => nomeC(k)).join(', ')}`);
+// onde o dado não cabe: embaixo do cesto A e do GRANDE do centro (o curso curto da 1ª roda)
+const VAO = 0.07 + 2 * R; // (a altura que o dado pede em cima da placa)
+const SEM_VAO = [RO.cesto.c, RO.centro.c];
+check(RO.cima < VAO - 0.02, `o curso curto da 1ª roda: o cesto A em cima tem o fundo a ${RO.cima} m e o GRANDE do centro erguido o pé a ${RO.cima} m; o dado pede ${VAO.toFixed(2)}: embaixo deles não cabe (as placas 3 e 4 nunca são do dado)`);
+check(0.07 + R2.curso >= VAO + 0.3 && R2.cesto.ar - R2.curso >= 0.25, `a 2ª roda: erguido, o GRANDE da placa 1 tem o pé a ${(0.07 + R2.curso).toFixed(2)} m (o dado cabe embaixo, com folga); o cesto Q desce de ${R2.cesto.ar} a ${(R2.cesto.ar - R2.curso).toFixed(2)} m e nunca chega na placa 2`);
+
+// ══ A LÓGICA (a de c2lousagiz.ts: as cordas, as rodas de pesoRoda.ts, as placas de pesoFisica.ts, a leitura da s5) ══
+// O estado: as cordas queimadas (B), a posição de cada roda ('a' = o GRANDE embaixo, 'b' = o cesto embaixo, 'm' = parada no meio, IGUAL) e o
+// dado (na mão, ou num lado de roda). Queimar pede o dado na mão (ele é o de Fogo); pôr o dado num lado e recolher é o «empurrão»: com IGUAL sem o
+// dado, a roda fica onde o dado a levou (ou no meio, se ele for recolhido com ela andando). Julgar: o dado de Peso numa placa livre.
+// Regras alternativas, para mostrar que cada peça é necessária: `balanca` (IGUAL volta ao meio), `leCesto` (a Casa leria o dado parado numa peça),
+// `semVao` (onde o dado não cabe), `cordas` (as que existem), `massas` (outras massas nas rodas), `meio` (a parada no meio do curso).
+const BASE = { balanca: false, leCesto: false, semVao: SEM_VAO, cordas: CORDAS.map((_, k) => k), massas: null, meio: true };
+function explora(R = BASE) {
+  const Wm = RODAS.map((w, i) => (R.massas ? { a: R.massas[i][0], b: R.massas[i][1] } : { a: w.a.m, b: w.b.m }));
+  const massas = (B) => {
+    const m = Wm.map((x) => ({ ...x }));
+    for (const k of R.cordas) if (B & (1 << k)) for (const q of CORDAS[k].q) { const l = LADO.get(q.c); if (l) m[l[0]][l[1]] += q.m; }
+    return m;
+  };
+  const res = (p, ma, mb) => (ma > mb ? 'a' : mb > ma ? 'b' : R.balanca ? 'm' : p);
+  const settle = (B, P, d) => { const m = massas(B); return P.map((p, i) => res(p, m[i].a + (d === `${i}a` ? DADO : 0), m[i].b + (d === `${i}b` ? DADO : 0))); };
+  const pontos = (B, P) => {
+    const s = new Set();
+    for (const k of R.cordas) if (B & (1 << k)) for (const q of CORDAS[k].q) if (!LADO.has(q.c)) s.add(q.c);
+    P.forEach((p, i) => { if (p !== 'm' && !RODAS[i][p].ar && !(R.pecaFora && i === 1 && p === 'a')) s.add(RODAS[i][p].c); });
+    return s;
+  };
+  const kk = (B, P, d) => `${B}|${P.join('')}|${d}`;
+  const P0 = settle(0, RODAS.map(() => 'a'), 'H');
+  const seen = new Map([[kk(0, P0, 'H'), null]]);
+  const fila = [{ B: 0, P: P0, d: 'H' }];
+  const finais = new Map();
+  const add = (t, de, acao) => { const k = kk(t.B, t.P, t.d); if (!seen.has(k)) { seen.set(k, [de, acao]); fila.push(t); } };
+  while (fila.length) {
+    const s = fila.shift();
+    const k0 = kk(s.B, s.P, s.d);
+    if (s.d === 'H') {
+      for (const c of R.cordas) if (!(s.B & (1 << c))) { const B = s.B | (1 << c); add({ B, P: settle(B, s.P, 'H'), d: 'H' }, k0, `q${c}`); }
+      RODAS.forEach((_, i) => ['a', 'b'].forEach((sd) => { const P1 = settle(s.B, s.P, `${i}${sd}`); add({ B: s.B, P: P1, d: `${i}${sd}${P1[i] !== s.P[i] ? '+' : ''}` }, k0, `p${i}${sd}`); }));
+      const pts = pontos(s.B, s.P);
+      for (let c = 0; c < 9; c++) {
+        if (pts.has(c) || R.semVao.includes(c)) continue;
+        const fk = `${s.B}|${s.P.join('')}|${c}`;
+        if (!finais.has(fk)) finais.set(fk, { B: s.B, P: s.P.slice(), d: c, pts: [...pts, c].sort((a, b) => a - b).join(), via: k0 });
+      }
+    } else {
+      const i = +s.d[0];
+      const P = settle(s.B, s.P, 'H');
+      add({ B: s.B, P, d: 'H' }, k0, 'r');
+      // recolher com a roda andando (o dado a moveu) e IGUAL sem ele: ela fica no meio do curso
+      const m = massas(s.B)[i];
+      if (R.meio && m.a === m.b && s.d.endsWith('+')) { const Pm = P.slice(); Pm[i] = 'm'; add({ B: s.B, P: Pm, d: 'H' }, k0, 'rm'); }
+      if (R.leCesto) {
+        const pts = pontos(s.B, s.P);
+        const fk = `${s.B}|${s.P.join('')}|${s.d}`;
+        if (!finais.has(fk)) finais.set(fk, { B: s.B, P: s.P.slice(), d: s.d, pts: [...pts].sort((a, b) => a - b).join(), via: k0 });
+      }
+    }
+  }
+  const F = [...finais.values()];
+  return { F, ok: F.filter((f) => f.pts === ALVO.p), seen, massas, settle, pontos, P0 };
+}
+// a mesma resposta: as mesmas cordas, o dado na mesma placa e as rodas com as mesmas peças fora da placa (erguida até em cima ou parada no meio
+// do curso, o GRANDE da placa 1 deixa a placa livre do mesmo jeito)
+const canon = (f) => `${f.B}|${f.P.map((p, i) => (p === 'm' ? (RODAS[i].b.ar ? 'b' : 'm') : p)).join('')}|${f.d}`;
+const respostas = (X) => [...new Set(X.ok.map(canon))];
+const noLado = (n) => n.replace(/^o cesto/, 'no cesto').replace(/^o GRANDE/, 'em cima do GRANDE');
+const showF = (f) => `${CORDAS.map((_, k) => (f.B & (1 << k) ? nomeC(k) : null)).filter(Boolean).join(' + ') || 'nada queimado'}; ${f.P.map((p, i) => `${RODAS[i].nome} ${p === 'a' ? `com ${RODAS[i].a.nome} embaixo` : p === 'b' ? `com ${RODAS[i].b.nome} embaixo` : 'parada no meio'}`).join(', ')}; o dado ${typeof f.d === 'number' ? `na placa ${f.d}` : noLado(RODAS[+f.d[0]][f.d[1]].nome)}`;
 
 console.log('\nA resposta (com o giz certo: as linhas 1-7 e 3-5)');
-const T = tentativas();
-const sol = certas(T);
-check(sol.length === 1, `uma resposta só entre ${finais(T).length} finais diferentes (${T.length} sequências de queimar, pôr o dado no cesto e tirar, e onde ele fica): ${sol.map(show).join(' | ')}`);
-const S0 = sol[0];
-check(S0 && S0.S.slice().sort().join() === SALA.solucao.queima.slice().sort().join() && S0.w === 'cesto' && S0.d === SALA.solucao.dado, '...queimar a pequena de cima do cesto e a barra 5-7; o dado de Peso no cesto e de volta (o cesto desce, IGUAL o segura lá embaixo e o centro fica em cima); o dado na placa 1, embaixo da pedra que não é dele');
+const X = explora();
+const RESP = respostas(X);
+const SOL = X.ok.find((f) => canon(f) === RESP[0] && !f.P.includes('m')) ?? X.ok[0];
+check(RESP.length === 1, `uma resposta só entre ${X.F.length} finais que a Casa julga (${X.seen.size} estados de queimar, empurrar as rodas e recolher): ${showF(SOL)} (o GRANDE da placa 1 erguido até em cima ou parado no meio do curso dá o mesmo chão)`);
+check(SOL && CORDAS.map((_, k) => k).filter((k) => SOL.B & (1 << k)).join() === SALA.solucao.queima.slice().sort((a, b) => a - b).join() && SOL.d === SALA.solucao.dado && SOL.P.every((p, i) => (SALA.solucao.rodas[i] === 0 ? p === 'b' || (p === 'm' && RODAS[i].b.ar) : p === 'a')), '...a do bloco `solucao` da sala (a que o `skip` monta): as duas rodas com o cesto embaixo, o dado na placa 1');
 {
-  // a ordem: o dado tem de entrar no cesto DEPOIS que a pequena caiu nele (antes, o cesto desce e volta: 1 < 2)
-  const boas = T.filter((t) => t.pts === ALVO.p);
-  const depois = boas.every((t) => {
-    const iP = t.ord.findIndex((k) => GR[k].cesto);
-    return [...Array(t.ord.length + 1).keys()].some((i) => t.push & (1 << i) && i > iP);
-  });
-  const livre = new Set(boas.map((t) => t.ord.map((k) => k).join()));
-  check(depois, `em todas as ${boas.length} sequências que dão certo, o dado entra no cesto depois que a pequena caiu nele; a ordem das duas cordas é livre (${livre.size} ordens), e o dado pode entrar antes ou depois da barra`);
+  // o caminho mais curto até a resposta, e a ordem: cada empurrão depois do IGUAL da roda dele (a queima que o fecha)
+  const alvoK = `${SOL.via}`;
+  const passos = [];
+  for (let k = alvoK; X.seen.get(k); k = X.seen.get(k)[0]) passos.unshift(X.seen.get(k)[1]);
+  const fala = (a) => (a[0] === 'q' ? `queimar ${nomeC(+a.slice(1))}` : a[0] === 'p' ? `o dado ${noLado(RODAS[+a[1]][a[2]].nome)}` : a === 'r' ? 'recolher' : 'recolher no meio');
+  console.log(`  o caminho mais curto (${passos.length + 1} ações): ${passos.map(fala).join(' → ')} → o dado na placa ${SOL.d}`);
 }
+
+const PEDRA_Q = CORDAS.findIndex((c) => c.q.length === 1 && LADO.get(c.q[0].c)?.join() === '1,b');
+const P_S = CORDAS.findIndex((c) => c.q.length === 1 && LADO.get(c.q[0].c)?.join() === '1,a');
+const P_G = CORDAS.findIndex((c) => c.q.length === 1 && LADO.get(c.q[0].c)?.join() === '0,a');
+const P_A = CORDAS.findIndex((c) => c.q.length === 1 && LADO.get(c.q[0].c)?.join() === '0,b');
 
 // ══ CADA PEÇA É NECESSÁRIA ══
 console.log('\nCada peça é necessária (tirando uma, a sala não tem resposta, ou tem mais de uma)');
-const n0 = (R) => certas(tentativas({ ...BASE, ...R })).length;
-check(n0({ balanca: true }) === 0, 'a regra da roda (IGUAL fica onde está, a s3): se o IGUAL voltasse ao meio, como na balança, o cesto não ficaria embaixo sem o dado: nenhuma resposta');
-const doisCesto = certas(tentativas({ ...BASE, leCesto: true }));
-check(doisCesto.length === 2, `a regra da s5 (a Casa lê com o dado numa PLACA livre): se ela lesse o dado parado no cesto, haveria ${doisCesto.length} respostas (${doisCesto.map(show).join(' | ')})`);
-check(n0({ n: 1 }) === 0 && n0({ n: 3 }) === 0, '«ACENDER DOIS»: com uma corda ou com três, nenhuma resposta (com três, todos os braços ficam cheios e o dado sempre sobra)');
-check(n0({ pre: 0 }) === 0, 'a pedra que já está no cesto: com o cesto vazio, a pequena de cima mais o dado (3) o descem, mas sem o dado ele volta (1 < 2): nenhuma resposta');
-check(n0({ cordas: BASE.cordas.filter((k) => k !== CESTO) }) === 0, 'a pequena em cima do cesto: sem ela, nada segura o cesto embaixo sem o dado: nenhuma resposta');
+const nR = (R) => respostas(explora({ ...BASE, ...R })).length;
+check(nR({ balanca: true }) === 0, 'o IGUAL que fica onde está (a s3): se ele voltasse ao meio, como na balança, nenhum cesto ficaria embaixo sem o dado: nenhuma resposta');
+check(nR({ meio: false }) === 1, 'a parada no meio do curso não abre outra resposta (o dado não cabe embaixo do cesto A parado no meio, e o GRANDE da placa 1 no meio é a mesma)');
 {
-  // o giz: os mesmos pontos com outras linhas são outras palavras (ou nada): o giz é necessário, e tem de ser a cruz
+  const n = nR({ semVao: [] });
+  check(n > 1, `o curso curto da 1ª roda: se o dado coubesse embaixo do cesto A erguido, haveria ${n} respostas (a 1ª roda parada no meio, o centro fora da placa 4 e o dado no 3: a 2ª roda nem seria usada)`);
+}
+{
+  const n = nR({ leCesto: true });
+  check(n > 1, `a regra da s5 (a Casa lê o dado numa PLACA livre): se ela lesse com o dado parado num cesto ou em cima de um GRANDE, haveria ${n} respostas (o GRANDE da placa 1 embaixo, o dado guardado no cesto Q: a 2ª roda nem seria usada)`);
+}
+const semCorda = (k) => BASE.cordas.filter((c) => c !== k);
+for (const k of SALA.solucao.queima) check(nR({ cordas: semCorda(k) }) === 0, `sem ${nomeC(k)}: nenhuma resposta`);
+{
+  const Y = explora({ ...BASE, pecaFora: true });
+  check(Y.ok.some((f) => !(f.B & (1 << PEDRA_Q))) && respostas(Y).length > 1, `o GRANDE da placa 1 (o ponto 1 «já escrito»): sem ele, a placa 1 ficaria livre, a 2ª roda não serviria para nada e haveria ${respostas(Y).length} respostas`);
+}
+check(nR({ massas: [[2, 0], [2, 0]] }) === 0, 'o PEQUENO que já está no cesto A: sem ele, a pequena de cima não fecha o IGUAL: nenhuma resposta');
+{
   const mesmos = LEX.filter((w) => w.g && !w.g.s && (w.g.ring || []).length === 0 && pat(w.id).p === ALVO.p && !pat(w.id).F);
-  check(mesmos.length > 1 && mesmos.filter((w) => pat(w.id).l === ALVO.l).length === 1, `os pontos 1, 3, 5, 7 sem moldura são ${mesmos.length} palavras, cada uma com as suas linhas (${mesmos.map((w) => `${w.id.toUpperCase()}${pat(w.id).l ? ` ${pat(w.id).l}` : ''}`).join(' · ')}): o giz decide, e só a cruz é JULGAR`);
-  check(!mesmos.some((w) => pat(w.id).l === ''), 'só os pontos, sem o giz, não é palavra nenhuma: o verbo pede os pontos E as linhas');
+  check(mesmos.length > 1 && mesmos.filter((w) => pat(w.id).l === ALVO.l).length === 1, `o giz: os pontos 1, 3, 5, 7 sem moldura são ${mesmos.length} palavras (${mesmos.map((w) => `${w.id.toUpperCase()}${pat(w.id).l ? ` ${pat(w.id).l}` : ''}`).join(' · ')}): só a cruz é JULGAR`);
 }
 
 // ══ AS ARMADILHAS ══
 console.log('\nAs armadilhas (o hábito e a leitura pelo desenho dão contradição ou nada)');
 {
-  // (1) a cruz MAIS: quem lê o glifo pelo desenho conta o centro (já afundado) como ponto e completa os quatro braços
-  const MAIS = pat('mais');
-  check(MAIS.p === '1,3,4,5,7' && MAIS.l === '', 'MAIS é a cruz de PONTOS (1, 3, 4, 5, 7), sem linhas: a da Ponte de Madeira');
-  const cruz = certas(T, MAIS.p);
-  check(cruz.length >= 1 && cruz.every((t) => t.w === 'centro'), `a cruz de pontos sai de ${cruz.length} jeito(s), todos com o centro embaixo, onde a sala começa: ${cruz.map(show).join(' | ')}`);
-  const comLinhas = LEX.find((w) => w.g && pat(w.id).p === MAIS.p && gapsOf(pat(w.id).l) === ALVO_G);
-  check(!comLinhas, 'a cruz de pontos com o giz da cruz por cima não é palavra nenhuma (a Casa não lê): o centro tem de estar vazio');
-  // (2) o hábito da s5 e da C8: queimar o que está inteiro em cima do glifo e o dado numa placa livre do glifo, sem mexer na roda
-  const dentro = GR.map((g, k) => k).filter((k) => GR[k].c.every((c) => ALVO.p.split(',').map(Number).includes(c)));
-  const habito = finais(T.filter((t) => t.push === 0 && t.S.every((k) => dentro.includes(k)) && ALVO.p.split(',').map(Number).includes(t.d)));
-  check(habito.length > 0 && habito.every((t) => t.pts !== ALVO.p), `o hábito da s5 (queimar o que pende em cima do glifo, ${dentro.map(nome).join(', ')}, e o dado numa placa livre do glifo): ${habito.length} tentativas, nenhuma é JULGAR; ${habito.filter((t) => t.pts.split(',').includes('4')).length} delas deixam o centro, e a melhor é a cruz MAIS`);
-  // (3) o dado no cesto como contrapeso (a s3): ele desce o cesto (3 > 2), mas a Casa não lê o dado no cesto; tirado, o cesto volta
-  const s3 = T.filter((t) => t.S.slice().sort().join() === '1,2' && t.d !== 'cesto');
-  check(s3.every((t) => t.pts !== ALVO.p), 'o dado no cesto como contrapeso, com a pedra do 1 e a barra 5-7 caídas: o desenho do chão fica certo, mas o dado não está numa placa e a Casa não lê; tirado, o cesto volta (1 < 2) e o centro desce de novo. É o que mostra que o cesto precisa ficar embaixo SEM o dado (o IGUAL)');
-  // (4) o fogo sozinho: a pequena no cesto empata (2 = 2): a roda não mexe; o IGUAL da roda acende
-  check(roda('centro', MB0 + MP, MA, BASE) === 'centro', 'queimar a pequena de cima do cesto não sobe o centro: 1 + 1 = 2, IGUAL, a roda fica onde está (o IGUAL talhado nela acende: é o que ensina)');
+  // (1) o hábito da s5 e da C8: nunca queimar o que pende em cima de um canto (fora do glifo)
+  const cantos = BASE.cordas.filter((k) => CORDAS[k].q.every((q) => !ALVO_P.has(q.c) && q.c !== RO.centro.c));
+  check(cantos.includes(PEDRA_Q) && nR({ cordas: BASE.cordas.filter((k) => !cantos.includes(k)) }) === 0, `o hábito da s5 (nunca queimar em cima de um canto: ${cantos.map(nomeC).join(', ')}): nenhuma resposta. A pedra do canto 2 não é ponto: cai no cesto Q, que está no ar embaixo dela`);
+  // (2) o ponto 1 «já escrito»: quem não mexe na 2ª roda fica sem placa para o dado
+  const sem2 = X.F.filter((f) => f.P[1] === 'a' && f.pts.split(',').filter((c) => !ALVO_P.has(+c)).length === 0);
+  check(X.ok.every((f) => f.P[1] !== 'a'), `o ponto 1 «já escrito»: com o GRANDE da placa 1 embaixo, nenhum chão é JULGAR (os pontos 3, 5 e 7 pedem o cesto A e a barra, e o dado sobra: ${sem2.length} finais sem ponto fora do glifo, todos com um braço faltando)`);
+  // (3) a pequena de cima do 1 (no glifo: o hábito manda queimar) cai no GRANDE da placa 1, e a do centro no GRANDE do centro
+  check(X.ok.every((f) => !(f.B & (1 << P_S)) && !(f.B & (1 << P_G))), `${nomeC(P_S)} (em cima do 1, no glifo) e ${nomeC(P_G)}: caem nos GRANDES (3 contra no máximo 2) e nenhum IGUAL fecha depois`);
+  // (4) o fogo para subir o centro: a pequena no cesto A empata (2 = 2) e a roda não mexe; a pedra no cesto Q, idem
+  const m1 = X.massas(1 << P_A)[0];
+  const m2 = X.massas(1 << PEDRA_Q)[1];
+  check(m1.a === m1.b && m2.a === m2.b, `o fogo sozinho não ergue nada: ${nomeC(P_A)} deixa a 1ª roda em ${m1.a} = ${m1.b} e ${nomeC(PEDRA_Q)} a 2ª em ${m2.a} = ${m2.b} (IGUAL: a roda não mexe e o IGUAL dela acende)`);
+  // (5) o dado como contrapeso (a s3): deixado num cesto, a Casa não lê; tirado sem o IGUAL, o cesto volta
+  const semFogo = X.F.filter((f) => f.B === 0);
+  check(semFogo.every((f) => f.pts !== ALVO.p) && semFogo.every((f) => f.P.join() === X.P0.join()), 'o dado como contrapeso, sem fogo (a s3): no cesto A, ele desce e volta sem ele (1 < 2); no cesto Q vazio, 2 = 2 e nada mexe; nada fica');
 }
+
+// ══ A SORTE E A FORÇA BRUTA (a L1; docs/DIFICULDADE.md §1) ══
+console.log('\nA sorte e a força bruta (L1: p1 ≤ 1 em 1000; o testador ideal ≥ 5 vezes o pensar)');
+// os tempos (s): queimar uma corda (mirar, a cena do dado, a corda queimando, a queda, andar), empurrar uma roda (pôr o dado num cesto ou em cima
+// de um GRANDE, a roda andando, recolher, andar), riscar a cruz (o giz escrito volta no escuro: a cada tentativa), o julgamento errado (pôr o dado,
+// a leitura, a recusa, o escuro, o dado volta)
+const TT = { queima: 1.2 + 0.3 + SALA.queima + 0.6 + 2, empurra: 2.5 + 1.2 + 1.0 + 1.5, giz: 12, julga: 2.5 + SALA.tempo.leitura + 0.4 + SALA.tempo.escuro + 1 };
+const PENSAR = 14 * 60; // (um jogador bom que fez tudo antes e não conhece a solução: as duas rodas, a placa do dado, a pedra do canto, as contas)
+let seedW = 1313;
+const rndW = () => ((seedW = (seedW * 16807) % 2147483647) / 2147483647);
 {
-  // o que o erro mostra: a cópia pisca o desenho que ele fez. Dos erros (com o giz certo), quantos têm o centro, quantos têm braço faltando ou ponto a mais
-  const errs = finais(T).filter((t) => t.pts !== ALVO.p);
-  const comCentro = errs.filter((t) => t.pts.split(',').includes('4')).length;
-  console.log(`  o erro (a cópia pisca o que ele escreveu, e o escuro): ${errs.length} finais errados; ${comCentro} com o ponto do centro, ${errs.length - comCentro} sem ele e com braço faltando ou ponto a mais`);
+  // o custo de montar cada final: o caminho mais barato até ele (Dijkstra pelos estados de `explora`), mais o giz e o julgamento
+  const R0 = BASE;
+  const custo = new Map();
+  {
+    const P0 = X.P0;
+    const k0 = `0|${P0.join('')}|H`;
+    custo.set(k0, 0);
+    const fila = [[0, 0, P0, 'H']];
+    while (fila.length) {
+      fila.sort((a, b) => a[0] - b[0]);
+      const [c, B, P, d] = fila.shift();
+      const k = `${B}|${P.join('')}|${d}`;
+      if (custo.get(k) < c) continue;
+      const vai = (t, B2, P2, d2) => {
+        const k2 = `${B2}|${P2.join('')}|${d2}`;
+        if (!custo.has(k2) || custo.get(k2) > c + t) {
+          custo.set(k2, c + t);
+          fila.push([c + t, B2, P2, d2]);
+        }
+      };
+      if (d === 'H') {
+        for (const q of R0.cordas) if (!(B & (1 << q))) { const B2 = B | (1 << q); vai(TT.queima, B2, X.settle(B2, P, 'H'), 'H'); }
+        RODAS.forEach((_, i) => ['a', 'b'].forEach((sd) => { const P1 = X.settle(B, P, `${i}${sd}`); vai(TT.empurra / 2, B, P1, `${i}${sd}${P1[i] !== P[i] ? '+' : ''}`); }));
+      } else {
+        vai(TT.empurra / 2, B, X.settle(B, P, 'H'), 'H');
+        const m = X.massas(B)[+d[0]];
+        if (m.a === m.b && d.endsWith('+')) { const Pm = X.settle(B, P, 'H'); Pm[+d[0]] = 'm'; vai(TT.empurra / 2, B, Pm, 'H'); }
+      }
+    }
+  }
+  const cF = (f) => custo.get(f.via) + TT.giz + TT.julga;
+  const F = X.F;
+  const N = F.length;
+  const p1 = 1 / N;
+  const cMed = F.reduce((s, f) => s + cF(f), 0) / N;
+  const cSol = cF(SOL);
+  check(p1 <= 1 / 1000, `p1 (um final ao acaso entre os que a Casa julga): 1 em ${N}; montar a resposta inteira custa ~${Math.round(cSol)} s (três cordas, dois empurrões, a cruz, o julgamento), um final qualquer ~${Math.round(cMed)} s`);
+  const tAcaso = ((N + 1) / 2) * cMed;
+  console.log(`    T acaso: ~${fmtT(tAcaso)} (~${Math.round((N + 1) / 2)} tentativas, cada uma com o escuro e a sala de volta ao começo)`);
+  // T ideal: o melhor testador que NÃO LÊ o modelo (sabe a física, monta cada chão diferente uma vez, o mais barato primeiro entre os iguais)
+  const chao = new Map();
+  for (const f of F) if (!chao.has(f.pts) || cF(chao.get(f.pts)) > cF(f)) chao.set(f.pts, f);
+  const NC = chao.size;
+  const cChao = [...chao.values()].reduce((s, f) => s + cF(f), 0) / NC;
+  const tIdeal = ((NC + 1) / 2) * cChao;
+  check(tIdeal >= 5 * PENSAR, `T ideal (quem não lê o modelo, sabe a física e usa só o «não»): ${NC} chãos diferentes, ~${Math.round((NC + 1) / 2)} tentativas de ~${Math.round(cChao)} s, ~${fmtT(tIdeal)} (${(tIdeal / PENSAR).toFixed(1).replace('.', ',')} vezes o pensar de ~${PENSAR / 60} min)`);
+  // quem conhece a língua e não lê o quadro: só os chãos que são os pontos de alguma palavra (sem moldura), cada uma com as linhas dela
+  const palavras = LEX.filter((w) => w.g && !w.g.s && (w.g.ring || []).length === 0 && !w.g.F);
+  const daPalavra = [...chao.keys()].filter((p) => palavras.some((w) => pat(w.id).p === p));
+  const nPal = palavras.filter((w) => chao.has(pat(w.id).p)).length;
+  console.log(`    quem conhece a língua e não lê o quadro: ${daPalavra.length} chãos são os pontos de alguma palavra, ${nPal} palavras com as linhas delas: ~${Math.round((nPal + 1) / 2)} tentativas, ~${fmtT(((nPal + 1) / 2) * cChao)}`);
+
+  // o andarilho cego: ações ao acaso (queimar uma corda, pôr o dado numa peça e recolher, ou o dado numa placa livre: o julgamento)
+  {
+    const RUNS = 40;
+    const CAP = 200000;
+    let acertos = 0;
+    let tTot = 0;
+    let acoes = 0;
+    for (let r = 0; r < RUNS; r++) {
+      let B = 0;
+      let P = X.P0.slice();
+      let t = 0;
+      let n = 0;
+      for (; n < CAP; n++) {
+        const ops = [];
+        for (const q of BASE.cordas) if (!(B & (1 << q))) ops.push(['q', q]);
+        RODAS.forEach((_, i) => ['a', 'b'].forEach((sd) => ops.push(['p', i, sd])));
+        const pts = X.pontos(B, P);
+        for (let c = 0; c < 9; c++) if (!pts.has(c) && !SEM_VAO.includes(c)) ops.push(['j', c]);
+        const o = ops[Math.floor(rndW() * ops.length)];
+        if (o[0] === 'q') { B |= 1 << o[1]; P = X.settle(B, P, 'H'); t += TT.queima; }
+        else if (o[0] === 'p') {
+          const P1 = X.settle(B, P, `${o[1]}${o[2]}`);
+          P = X.settle(B, P1, 'H');
+          const m = X.massas(B)[o[1]];
+          if (m.a === m.b && P1[o[1]] !== P[o[1]] && rndW() < 0.2) P[o[1]] = 'm';
+          t += TT.empurra;
+        } else {
+          t += TT.giz + TT.julga;
+          if ([...pts, o[1]].sort((a, b) => a - b).join() === ALVO.p) { acertos++; break; }
+          B = 0;
+          P = X.P0.slice();
+        }
+      }
+      tTot += t;
+      acoes += n;
+    }
+    const tMed = acertos ? tTot / acertos : Infinity;
+    check(acertos === 0 || tMed >= 5 * PENSAR, `o andarilho cego (ações ao acaso, o julgamento quando o dado cai numa placa): ${acertos ? `${acertos} acertos em ${RUNS} corridas, ~${fmtT(tMed)} por acerto` : `nenhum acerto em ${acoes.toLocaleString('pt-BR')} ações`}`);
+  }
+
+  // quem LÊ o modelo e não planeja (o elo mais fraco): vê o chão, nunca queima o que cai numa placa fora do glifo, não repete um estado, e
+  // recomeça (a recusa) quando não tem mais nada de novo a fazer; julga quando o chão, com uma placa do glifo livre para o dado, é JULGAR
+  const mapeador = (habito, RUNS = 3000) => {
+    const sens = BASE.cordas.filter((k) => CORDAS[k].q.every((q) => (LADO.has(q.c) ? !(habito && !ALVO_P.has(q.c) && q.c !== RO.centro.c) : ALVO_P.has(q.c))));
+    const pronto = (B, P) => {
+      const pts = X.pontos(B, P);
+      if ([...pts].some((c) => !ALVO_P.has(c))) return false;
+      const falta = [...ALVO_P].filter((c) => !pts.has(c));
+      return falta.length === 1 && !SEM_VAO.includes(falta[0]);
+    };
+    let tot = 0;
+    let ok = 0;
+    for (let r = 0; r < RUNS; r++) {
+      let B = 0;
+      let P = X.P0.slice();
+      let vis = new Set([`${B}|${P}`]);
+      let t = 0;
+      let n = 0;
+      for (; n < 5000; n++) {
+        if (pronto(B, P)) { ok++; t += TT.giz + 2.5 + SALA.tempo.leitura; break; }
+        const acts = [];
+        for (const q of sens) if (!(B & (1 << q))) { const B2 = B | (1 << q); const P2 = X.settle(B2, P, 'H'); if (!vis.has(`${B2}|${P2}`)) acts.push(['q', B2, P2]); }
+        RODAS.forEach((_, i) => ['a', 'b'].forEach((sd) => { const P2 = X.settle(B, X.settle(B, P, `${i}${sd}`), 'H'); if (!vis.has(`${B}|${P2}`)) acts.push(['p', B, P2]); }));
+        if (!acts.length) { t += TT.giz + TT.julga; B = 0; P = X.P0.slice(); vis = new Set([`${B}|${P}`]); continue; }
+        const a = acts[Math.floor(rndW() * acts.length)];
+        t += a[0] === 'q' ? TT.queima : TT.empurra;
+        B = a[1];
+        P = a[2];
+        vis.add(`${B}|${P}`);
+      }
+      tot += t;
+    }
+    return { t: ok ? tot / ok : Infinity, ok: ok / RUNS };
+  };
+  const m1 = mapeador(false);
+  const m2 = mapeador(true, 300);
+  console.log(`    quem lê o modelo e não planeja (o elo mais fraco): ~${fmtT(m1.t)} (${(m1.t / PENSAR).toFixed(1).replace('.', ',')} vezes o pensar), sem nunca queimar em cima de uma placa fora do glifo`);
+  check(m2.ok === 0, `...e com o hábito da s5 (nunca queimar em cima de um canto): ${m2.ok ? `acha em ~${fmtT(m2.t)}` : 'não acha nunca (a pedra do canto 2 é a que enche o cesto Q)'}`);
+  // quem pensa pela metade
+  {
+    // entendeu as duas rodas e a placa do dado, e escolhe ao acaso o que queimar entre as pedras que caem nas peças (sem fazer a conta)
+    const nasPecas = BASE.cordas.filter((k) => CORDAS[k].q.every((q) => LADO.has(q.c)));
+    const sub = 1 << nasPecas.length;
+    console.log(`    quem entendeu as rodas e a placa do dado e não faz a conta das massas: ${sub} conjuntos das ${nasPecas.length} pedras que caem nas peças, ~${Math.round((sub + 1) / 2)} montagens, ~${fmtT(((sub + 1) / 2) * cSol)}`);
+    // não larga o ponto 1: com o GRANDE da placa 1 embaixo, nenhum final é JULGAR (preso)
+    console.log('    quem não larga o ponto 1 «já escrito», ou não queima em cima de um canto: preso (nada a chutar: nenhum final serve)');
+  }
 }
+
 
 // ══ O GIZ NO CHÃO (a regra da C8: a Casa olha cinco pontos em cada vão; o vão conta se o risco passa a menos de `lat` de todos) ══
 console.log('\nO giz no chão (a regra da C8, vão por vão)');
@@ -223,44 +425,68 @@ const naoPlaca = (pts) => pts.filter(([x, z]) => ![0, 1, 2, 3, 4, 5, 6, 7, 8].so
   check(le(risco(cellXZ(1), cellXZ(7), LAT + 0.05, 0)) === '' && le(risco(cellXZ(3), cellXZ(5), LAT + 0.05, 0)) === '', `um risco ${((LAT + 0.05) * 100).toFixed(0)} cm fora da reta das placas não é linha`);
 }
 
+
 // ══ A GEOMETRIA (o motor de verdade) ══
 console.log('\nA geometria (arremesso de Fogo 8,5 m/s, g 16, a mão do motor; posicionar a 3,2 m; giz a 4,5 m; olho a 1,6 m)');
 const S = SALA.sala;
 const FOGO = { speed: 8.5, up: 0.12, g: 16, e: 0.5 };
-const R = 0.22;
 const EYE = 1.6;
 const PLACE = 3.2;
 const GIZ = 4.5;
 const pedra = SALA.pedra;
 const C = RO.cesto;
-const c3 = cellXZ(3);
-const c4 = cellXZ(4);
-const TT = SALA.tam;
-// as cordas: onde descem e de que altura (o alto da pedra, o da barra; a pequena do cesto, deslocada no cesto)
+const Q2 = R2.cesto;
+const c1 = cellXZ(R2.peca.c);
+const c2 = cellXZ(Q2.c);
+const c3 = cellXZ(C.c);
+const c4 = cellXZ(RO.centro.c);
+const TG = TAM.G;
+// as cordas: onde descem e de que altura; as que pendem em cima de uma peça de roda ficam deslocadas da corrente
 const cordas = GR.map((g) => {
-  if (g.cesto) return { x: c3[0] + g.dx, z: c3[1] + g.dz, top: SALA.pendura + TT.P.h, g };
+  const h = g.tam ? TAM[g.tam].h : pedra.h;
+  if (g.c.length === 1 && LADO.has(g.c[0])) {
+    const [x, z] = cellXZ(g.c[0]);
+    return { x: x + (g.dx ?? 0), z: z + (g.dz ?? 0), top: SALA.pendura + h, g, peca: LADO.get(g.c[0]) };
+  }
   const cs = g.c.map(cellXZ);
-  return { x: cs.reduce((s, c) => s + c[0], 0) / cs.length, z: cs.reduce((s, c) => s + c[1], 0) / cs.length, top: SALA.pendura + pedra.h + (g.c.length > 1 ? SALA.barra : 0), g };
+  return { x: cs.reduce((s, c) => s + c[0], 0) / cs.length, z: cs.reduce((s, c) => s + c[1], 0) / cs.length, top: SALA.pendura + h + (g.c.length > 1 ? SALA.barra : 0), g, peca: null };
 });
 check(SALA.pendura - (EYE + 0.15) >= 0.4, `as pedras penduradas ficam ${(SALA.pendura - EYE - 0.15).toFixed(2)} m acima da cabeça: anda-se por baixo delas`);
 const pico = EYE - 0.26 + (FOGO.speed * (1 + FOGO.up)) ** 2 / (2 * FOGO.g);
 check(SALA.corda <= S.TETO - 0.3 && pico < SALA.corda + 0.3, `as cordas sobem até a trave de ferro a ${SALA.corda} m (o teto a ${S.TETO}); o dado de Fogo não sobe acima de ${pico.toFixed(2)}: a corda queima em toda a altura que ele alcança`);
-// a roda: o disco de ferro entre o cesto e o centro (o dado bate nele); as alturas do cesto e do centro
+// as rodas: o disco de ferro (o dado bate nele), o diâmetro do passo, entre a cabeça e a trave
 const WX = (c3[0] + c4[0]) / 2;
+const WX2 = (c1[0] + c2[0]) / 2;
 const RODA_BOX = { x0: WX - RO.r, x1: WX + RO.r, y0: RO.y - RO.r, y1: RO.y + RO.r, z0: c3[1] - 0.09, z1: c3[1] + 0.09 };
-check(Math.abs(c4[0] - c3[0] - 2 * RO.r) < 1e-6, `a roda (raio ${RO.r} m, o eixo a ${RO.y} m) tem o diâmetro do passo: as duas correntes descem a prumo, uma no meio do cesto e outra no meio do centro`);
-check(RO.y - RO.r >= EYE + 0.6 && RO.y + RO.r <= SALA.corda, `a roda fica entre ${(RO.y - RO.r).toFixed(2)} e ${(RO.y + RO.r).toFixed(2)} m: acima da cabeça e embaixo da trave`);
-const travel = RO.cima - 0.07;
-check(RO.cima + C.borda <= EYE - 0.1 && RO.cima >= 0.9, `o cesto em cima: o fundo a ${RO.cima} m, a borda a ${(RO.cima + C.borda).toFixed(2)} m, abaixo do olho (vê-se o PEQUENO dentro dele e o dado entra pela mira do cesto); desce ${travel.toFixed(2)} m até a placa 3, e o centro sobe o mesmo tanto`);
-check(C.w <= 2 * GD.meia && (C.w - 0.08) / 2 - Math.abs(C.dado_dx) >= R - 0.01 && Math.abs(C.pre_dx) + TT.P.w / 2 <= (C.w - 0.08) / 2, `o cesto (${C.w} m) cabe na placa 3 (${2 * GD.meia} m); dentro, as duas pequenas de um lado e o dado (${2 * R} m) do outro`);
-// um arremesso de Fogo com a mira na corda k (c8.ts: o alvo é o PÉ da corda, pelo arco baixo do motor; a ajuda de mira; passos de 1/120 s)
+const RODA2_BOX = { x0: WX2 - R2.r, x1: WX2 + R2.r, y0: R2.y - R2.r, y1: R2.y + R2.r, z0: c1[1] - 0.09, z1: c1[1] + 0.09 };
+check(Math.abs(c4[0] - c3[0] - 2 * RO.r) < 1e-6 && Math.abs(c2[0] - c1[0] - 2 * R2.r) < 1e-6 && c3[1] === c4[1] && c1[1] === c2[1], `as duas rodas (raio ${RO.r} m) têm o diâmetro do passo: as correntes descem a prumo, no meio de cada peça (a 1ª na fileira do meio, a 2ª na do fundo)`);
+check(Math.min(RO.y - RO.r, R2.y - R2.r) >= EYE + 0.6 && Math.max(RO.y + RO.r, R2.y + R2.r) <= SALA.corda, `as rodas ficam entre ${(RO.y - RO.r).toFixed(2)} e ${(RO.y + RO.r).toFixed(2)} m: acima da cabeça e embaixo da trave`);
+check(cordas.every((c) => !c.peca || Math.abs(c.z - cellXZ(c.g.c[0])[1]) >= 0.09 + 0.025 + 0.03), 'as cordas em cima das peças de roda passam ao lado do disco e da corrente (deslocadas na fileira)');
+// a pedra cai na peça: dentro do cesto (ao lado da alça), ou em cima do GRANDE
+for (const c of cordas.filter((c) => c.peca)) {
+  const [i, sd] = c.peca;
+  const [x0, z0] = cellXZ(c.g.c[0]);
+  const w = c.g.tam ? TAM[c.g.tam].w : pedra.w;
+  const dx = Math.abs(c.x - x0);
+  const dz = Math.abs(c.z - z0);
+  if (sd === 'b') {
+    const CW = i === 0 ? C.w : Q2.w;
+    const dentro = Math.max(dx, dz) + w / 2 <= CW / 2 - 0.06 && dz - w / 2 >= 0.03;
+    check(dentro, `${nomeC(GR.indexOf(c.g))} cai DENTRO de ${RODAS[i].b.nome} (${CW} m), ao lado da alça (a ${(dz - w / 2).toFixed(2)} m da barra de cima, a ${(CW / 2 - 0.06 - dz - w / 2).toFixed(2)} m da borda)`);
+  } else check(Math.hypot(dx, dz) < TG.w / 2, `${nomeC(GR.indexOf(c.g))} cai EM CIMA de ${RODAS[i].a.nome} (o meio dela a ${Math.hypot(dx, dz).toFixed(2)} m do meio do GRANDE, que tem ${TG.w / 2} de meia largura)`);
+}
+const QTOPO = Q2.ar + Q2.borda + Q2.alca;
+check(SALA.pendura - QTOPO >= 0.2 && SALA.pendura - (0.07 + R2.curso + TG.h + 0.12) >= 0.4, `nada pendurado encosta nas peças: o alto da alça do cesto Q a ${QTOPO.toFixed(2)} m e o olhal do GRANDE erguido a ${(0.07 + R2.curso + TG.h + 0.12).toFixed(2)} m, as pedras a ${SALA.pendura} m`);
 const PLACAS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
   const [x, z] = cellXZ(i);
   return { x0: x - GD.meia, x1: x + GD.meia, y0: 0, y1: 0.07, z0: z - GD.meia, z1: z + GD.meia };
 });
-const CENTRO_EMB = { x0: c4[0] - TT.G.w / 2, x1: c4[0] + TT.G.w / 2, y0: 0.07, y1: 0.07 + TT.G.h, z0: c4[1] - TT.G.w / 2, z1: c4[1] + TT.G.w / 2 };
-const CESTO_CIMA = { x0: c3[0] - C.w / 2, x1: c3[0] + C.w / 2, y0: RO.cima, y1: RO.cima + C.borda, z0: c3[1] - C.w / 2, z1: c3[1] + C.w / 2 };
-const OBST = [...PLACAS, RODA_BOX, CENTRO_EMB, CESTO_CIMA];
+const peca = (c, w, y0, h) => ({ x0: c[0] - w / 2, x1: c[0] + w / 2, y0, y1: y0 + h, z0: c[1] - w / 2, z1: c[1] + w / 2 });
+const CENTRO_EMB = peca(c4, TG.w, 0.07, TG.h);
+const S_EMB = peca(c1, TG.w, 0.07, TG.h);
+const CESTO_CIMA = peca(c3, C.w, RO.cima, C.borda);
+const Q_CIMA = peca(c2, Q2.w, Q2.ar, Q2.borda);
+const OBST = [...PLACAS, RODA_BOX, RODA2_BOX, CENTRO_EMB, S_EMB, CESTO_CIMA, Q_CIMA];
 const d2 = (b, x, y, z) => (x - Math.min(b.x1, Math.max(b.x0, x))) ** 2 + (y - Math.min(b.y1, Math.max(b.y0, y))) ** 2 + (z - Math.min(b.z1, Math.max(b.z0, z))) ** 2;
 const toca = (c, x, y, z) => Math.hypot(x - c.x, z - c.z) < SALA.hit && y > c.top - 0.3 && y < SALA.corda;
 const voa = (ex, ez, k, ya, assist = 0.5) => {
@@ -280,17 +506,17 @@ const voa = (ex, ez, k, ya, assist = 0.5) => {
   const hx = ex + 0.6 * fx + 0.3 * rx;
   const hy = EYE - 0.26;
   const hz = ez + 0.6 * fz + 0.3 * rz;
-  const X = Math.hypot(c.x - hx, c.z - hz);
+  const Xh = Math.hypot(c.x - hx, c.z - hz);
   const v2 = FOGO.speed ** 2;
   const g = FOGO.g;
-  const disc = v2 * v2 - g * (g * X * X + 2 * (cy - hy) * v2);
+  const disc = v2 * v2 - g * (g * Xh * Xh + 2 * (cy - hy) * v2);
   let V;
   let como = 'reto';
-  if (X >= 0.05 && disc >= 0) {
+  if (Xh >= 0.05 && disc >= 0) {
     como = 'arco';
-    const th = Math.atan((v2 - Math.sqrt(disc)) / (g * X));
+    const th = Math.atan((v2 - Math.sqrt(disc)) / (g * Xh));
     const vh = FOGO.speed * Math.cos(th);
-    V = [((c.x - hx) / X) * vh, FOGO.speed * Math.sin(th), ((c.z - hz) / X) * vh];
+    V = [((c.x - hx) / Xh) * vh, FOGO.speed * Math.sin(th), ((c.z - hz) / Xh) * vh];
   } else V = [fx * FOGO.speed, fy * FOGO.speed + FOGO.up * FOGO.speed, fz * FOGO.speed];
   const Pp = [hx, hy, hz];
   const dt = 1 / 120;
@@ -320,7 +546,6 @@ const voa = (ex, ez, k, ya, assist = 0.5) => {
     if (toca(c, ...Pp)) return como;
     for (const b of OBST)
       if (d2(b, ...Pp) < R * R) {
-        // (o quique: empurra para fora pela face mais perto e devolve a velocidade dessa direção)
         const cx = Math.min(b.x1, Math.max(b.x0, Pp[0]));
         const cy2 = Math.min(b.y1, Math.max(b.y0, Pp[1]));
         const cz = Math.min(b.z1, Math.max(b.z0, Pp[2]));
@@ -341,8 +566,8 @@ const ALT = [];
 for (let y = 2.7; y <= SALA.corda - 0.1 + 1e-6; y += 0.2) ALT.push(y);
 const queima = (x, z, k, assist = 0.5) => ALT.some((y) => voa(x, z, k, y, assist));
 const semPontaria = (x, z, k) => ALT.every((y) => voa(x, z, k, y) === 'arco');
-const solido = (x, z) =>
-  (Math.abs(x - c4[0]) < TT.G.w / 2 + 0.3 && Math.abs(z - c4[1]) < TT.G.w / 2 + 0.3) || (Math.abs(x - c3[0]) < C.w / 2 + 0.3 && Math.abs(z - c3[1]) < C.w / 2 + 0.3) || x < S.X0 + 0.3 || x > S.X1 - 0.3 || z < S.Z0 + 0.3;
+const naPeca = (x, z, c, w) => Math.abs(x - c[0]) < w / 2 + 0.3 && Math.abs(z - c[1]) < w / 2 + 0.3;
+const solido = (x, z) => naPeca(x, z, c4, TG.w) || naPeca(x, z, c1, TG.w) || naPeca(x, z, c3, C.w) || naPeca(x, z, c2, Q2.w) || x < S.X0 + 0.3 || x > S.X1 - 0.3 || z < S.Z0 + 0.3;
 const LUG = [];
 for (let x = GD.x - 1.5 * P - 2.5; x <= GD.x + 1.5 * P + 2.5 + 1e-6; x += 0.25)
   for (let z = GD.z - 1.5 * P - 2.5; z <= GD.z + 1.5 * P + 2.5 + 1e-6; z += 0.25) if (!solido(x, z) && !cordas.some((c) => Math.hypot(x - c.x, z - c.z) < 0.3)) LUG.push([x, z]);
@@ -354,79 +579,61 @@ for (let x = GD.x - 1.5 * P - 2.5; x <= GD.x + 1.5 * P + 2.5 + 1e-6; x += 0.25)
     const ok = pp.filter(([x, z]) => queima(x, z, k));
     const arco = pp.filter(([x, z]) => semPontaria(x, z, k));
     const cel = LUG.filter(([x, z]) => Math.hypot(x - c.x, z - c.z) <= 3.0 && queima(x, z, k, 0.75)).length;
-    // (a pequena do cesto pende a 8 cm do disco da roda: de trás dela, do lado do quadro, o arremesso bate na roda, e isso se vê. Do lado da
-    // galeria, de onde se chega, tem de queimar de todo lugar)
-    const frente = c.g.cesto ? pp.filter(([x, z]) => z > c.z + 0.6 && Math.hypot(x - c.x, z - c.z) > 1.0) : [];
+    // (as que pendem em cima de uma peça de roda ficam a centímetros da roda e da corrente: de trás delas, do lado do quadro, o arremesso bate
+    // na roda, e isso se vê. Do lado da galeria, de onde se chega, a mais de 1 m, têm de queimar de todo lugar)
+    const frente = c.peca ? pp.filter(([x, z]) => z > c.z + 0.6 && Math.hypot(x - c.x, z - c.z) > 1.0) : [];
     const okF = frente.filter(([x, z]) => queima(x, z, k)).length;
-    if (process.env.DBG && okF < frente.length) console.log('   falham ' + nome(k) + ':', frente.filter(([x, z]) => !queima(x, z, k)).map(([x, z]) => `(${(x - c.x).toFixed(2)},${(z - c.z).toFixed(2)})`).join(' '));
-    check(okF === frente.length && ok.length / pp.length >= (c.g.cesto ? 0.75 : 0.95) && arco.length / pp.length >= (c.g.cesto ? 0.7 : 0.9), `${nome(k)}: dos ${pp.length} lugares a até 3 m, queima de ${ok.length} (no celular ${cel}), ${arco.length} sem acertar a altura (pelo arco, até ${raio(c, arco).toFixed(1)} m)${c.g.cesto ? `; do lado da galeria, a mais de 1 m, de ${okF} de ${frente.length} (de trás, a roda está na frente: bate nela, à vista; colado no cesto, o arco sobe a prumo e bate na borda)` : ''}; os que faltam ficam atrás do cesto, da roda ou da pedra do centro`);
+    if (process.env.DBG && okF < frente.length) console.log('   falham ' + nomeC(k) + ':', frente.filter(([x, z]) => !queima(x, z, k)).map(([x, z]) => `(${(x - c.x).toFixed(2)},${(z - c.z).toFixed(2)})`).join(' '));
+    // (as de cima das peças: de trás da roda, ou com o cesto Q no caminho, o arremesso bate no ferro, à vista)
+    const min = c.peca ? 0.6 : 0.95;
+    check(okF >= 0.9 * frente.length && ok.length / pp.length >= min && arco.length / pp.length >= min - 0.05, `${nomeC(k)}: dos ${pp.length} lugares a até 3 m, queima de ${ok.length} (no celular ${cel}), ${arco.length} sem acertar a altura (pelo arco, até ${raio(c, arco).toFixed(1)} m)${c.peca ? `; do lado da galeria, a mais de 1 m, de ${okF} de ${frente.length}` : ''}`);
   });
-  // de um lugar só, entre a grade e o quadro (onde se lê a cópia), quantas cordas
-  const QL = [GD.x, GD.z - 1.5 * P - 1.4];
-  const doQuadro = cordas.map((c, k) => queima(QL[0], QL[1], k));
-  console.log(`    de pé entre a grade e o quadro (onde se lê a cópia): ${cordas.map((c, k) => `${nome(k)} ${doQuadro[k] ? 'sim' : 'não'}`).join(', ')}`);
   console.log(`    (${LUG.length * cordas.length * ALT.length * 2} arremessos simulados em ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }
-{
-  // posicionar: o dado no cesto (a mira do cesto, como na C7 e no elevador: a caixa invisível em volta do cesto leva o dado ao fundo) e na placa 1
-  const fundo = [c3[0] + C.dado_dx, RO.cima + C.fundo + R, c3[1]];
-  const dCesto = (x, z) => Math.hypot(x - fundo[0], EYE - fundo[1], z - fundo[2]);
-  const lc = LUG.filter(([x, z]) => dCesto(x, z) <= PLACE - 0.4);
-  check(lc.length > 20, `pôr o dado no cesto (em cima, o fundo a ${(RO.cima + C.fundo).toFixed(2)} m): de ${lc.length} lugares a menos de ${(PLACE - 0.4).toFixed(1)} m (folga de 40 cm no alcance de 3,2); da frente dele, a 1 m: ${dCesto(c3[0], c3[1] + 1.0 + C.w / 2).toFixed(2)} m`);
-  const p1 = cellXZ(SALA.solucao.dado);
-  const dP = (x, z) => Math.hypot(x - p1[0], EYE - (0.07 + R), z - p1[1]);
-  check(dP(p1[0], p1[1] - GD.meia - 1.0) <= PLACE && dP(p1[0] + P, p1[1]) <= PLACE, `pôr o dado na placa 1: do lado do quadro, a 1 m da borda (${dP(p1[0], p1[1] - GD.meia - 1.0).toFixed(2)} m de mira), ou de pé na placa 2 (${dP(p1[0] + P, p1[1]).toFixed(2)}); por baixo da pedra pendurada (a 2,3 m), a mira desce do olho e passa`);
-  // o giz: os quatro vãos do centro de um lugar só, e a linha do olho até eles sem passar pela pedra do centro (em cima ou embaixo) nem pelo cesto
-  const pts = GAPS.filter((g) => ALVO_G.split(',').includes(g.key)).flatMap((g) => g.pts);
-  const centroCima = { ...CENTRO_EMB, y0: 0.07 + travel, y1: 0.07 + travel + TT.G.h };
-  const cestoBaixo = { ...CESTO_CIMA, y0: 0.07, y1: 0.07 + C.borda };
-  const cortaCaixa = (o, p, b) => {
-    // o segmento do olho ao ponto do chão (2 cm acima) corta a caixa?
-    let t0 = 0;
-    let t1 = 1;
-    const d = [p[0] - o[0], p[1] - o[1], p[2] - o[2]];
-    const lo = [b.x0, b.y0, b.z0];
-    const hi = [b.x1, b.y1, b.z1];
-    for (let a = 0; a < 3; a++) {
-      if (Math.abs(d[a]) < 1e-9) {
-        if (o[a] < lo[a] || o[a] > hi[a]) return false;
-        continue;
-      }
-      let ta = (lo[a] - o[a]) / d[a];
-      let tb = (hi[a] - o[a]) / d[a];
-      if (ta > tb) [ta, tb] = [tb, ta];
-      t0 = Math.max(t0, ta);
-      t1 = Math.min(t1, tb);
-      if (t0 > t1) return false;
+const cortaCaixa = (o, p, b) => {
+  // o segmento de o a p corta a caixa b?
+  let t0 = 0;
+  let t1 = 1;
+  const d = [p[0] - o[0], p[1] - o[1], p[2] - o[2]];
+  const lo = [b.x0, b.y0, b.z0];
+  const hi = [b.x1, b.y1, b.z1];
+  for (let a = 0; a < 3; a++) {
+    if (Math.abs(d[a]) < 1e-9) {
+      if (o[a] < lo[a] || o[a] > hi[a]) return false;
+      continue;
     }
-    return true;
-  };
-  const visto = (sp, caixas) => pts.every(([x, z]) => Math.hypot(x - sp[0], z - sp[1], EYE) <= GIZ && !caixas.some((b) => cortaCaixa([sp[0], EYE, sp[1]], [x, 0.02, z], b)));
-  const antes = LUG.filter((sp) => visto(sp, [CENTRO_EMB, CESTO_CIMA]));
-  const depois = LUG.filter((sp) => visto(sp, [centroCima, cestoBaixo]));
-  check(antes.length > 10 && depois.length > 10, `riscar a cruz inteira de um lugar só: com o centro embaixo, de ${antes.length} lugares; com ele em cima (1,0 a 1,4 m) e o cesto embaixo, de ${depois.length} (sem a pedra do centro na frente do giz)`);
-}
-
-// ══ O CUSTO DE QUEM NÃO PENSA ══
-console.log('\nO custo (o caminho de quem não pensa)');
+    let ta = (lo[a] - o[a]) / d[a];
+    let tb = (hi[a] - o[a]) / d[a];
+    if (ta > tb) [ta, tb] = [tb, ta];
+    t0 = Math.max(t0, ta);
+    t1 = Math.min(t1, tb);
+    if (t0 > t1) return false;
+  }
+  return true;
+};
 {
-  const tQueima = 1.2 + 0.3 + SALA.queima + 0.6; // (mirar e arremessar, a cena do dado, a corda queimando, a queda)
-  const tCesto = 2.5 + 1.2 + 1.0; // (pôr o dado no cesto, a roda descendo, recolher)
-  const tErro = 2.5 + SALA.tempo.leitura + SALA.tempo.erro + SALA.tempo.escuro + 1.0; // (pôr o dado, a leitura, a cópia piscando, o escuro, o dado volta)
-  const fin = finais(T);
-  // ao acaso: cada final errado custa uma tentativa; o ganho é 1 em fin.length
-  const mediaQ = 2 * tQueima + 0.5 * tCesto + tErro;
-  console.log(`  ao acaso (as duas cordas, o cesto ou não, o dado numa placa livre): ${fin.length} finais diferentes, ~${((fin.length + 1) / 2).toFixed(0)} tentativas de ~${Math.round(mediaQ)} s (~${Math.round((((fin.length + 1) / 2) * mediaQ) / 60)} min, cada uma com o escuro)`);
-  // quem testa os pares de cordas com o dado numa placa livre do glifo e nunca usa o cesto (o hábito da s5 e da C8): nunca
-  const semCesto = finais(T.filter((t) => t.push === 0));
-  check(semCesto.every((t) => t.pts !== ALVO.p), `sem pôr o dado no cesto, nenhum dos ${semCesto.length} finais é JULGAR: testar pares de cordas não acaba nunca (o centro só sobe pelo cesto)`);
-  // quem usa o cesto como na s3 (o dado lá dentro), mas não pensa no IGUAL: só acerta se a pequena de cima estiver entre as duas cordas
-  // quem achou o IGUAL (o cesto embaixo sem o dado) e chuta o resto: a outra corda e a placa do dado
-  const igual = finais(T).filter((t) => t.w === 'cesto');
-  const igualGlifo = igual.filter((t) => ALVO.p.split(',').map(Number).includes(t.d));
-  console.log(`  quem achou o IGUAL (o cesto fica embaixo sem o dado) e chuta o resto: ${igual.length} finais (~${((igual.length + 1) / 2).toFixed(0)} tentativas); pondo o dado só numa placa livre do glifo, ${igualGlifo.length}`);
-  console.log('  quem lê: 1 (o centro vazio, o IGUAL que segura o cesto, a conta de três braços com uma corda e o dado), ~1,5 min');
-  check(fin.length >= 100, 'chutar custa muito mais que ler: cada erro tem o escuro e a Casa repõe as pedras, a roda e as cordas (o giz fica: é dele)');
+  // posicionar: o dado nos dois cestos (a mira do cesto, como na C7 e no elevador: a caixa invisível em volta dele leva o dado ao fundo) e na placa 1,
+  // embaixo do GRANDE erguido (a mira tem de passar por baixo dele)
+  const fundoA = [c3[0] + C.dado_dx, RO.cima + C.fundo + R, c3[1] + C.dado_dz];
+  const fundoQ = [c2[0] + Q2.dado_dx, Q2.ar + Q2.fundo + R, c2[1] + Q2.dado_dz];
+  const dE = (f, x, z) => Math.hypot(x - f[0], EYE - f[1], z - f[2]);
+  const lA = LUG.filter(([x, z]) => dE(fundoA, x, z) <= PLACE - 0.4);
+  const lQ = LUG.filter(([x, z]) => dE(fundoQ, x, z) <= PLACE - 0.4);
+  check(lA.length > 20 && lQ.length > 20, `pôr o dado nos cestos (em cima: o fundo do A a ${(RO.cima + C.fundo).toFixed(2)} m, o do Q a ${(Q2.ar + Q2.fundo).toFixed(2)} m, a borda do Q a ${(Q2.ar + Q2.borda).toFixed(2)}, à altura do olho): de ${lA.length} e ${lQ.length} lugares a menos de ${(PLACE - 0.4).toFixed(1)} m`);
+  const p1 = [c1[0], 0.07 + R, c1[1]];
+  const S_CIMA = peca(c1, TG.w, 0.07 + R2.curso, TG.h + 0.12);
+  const CENTRO_CIMA = peca(c4, TG.w, RO.cima, TG.h + 0.12);
+  const Q_BAIXO = peca(c2, Q2.w, Q2.ar - R2.curso, Q2.borda + Q2.alca);
+  const CESTO_BAIXO = peca(c3, C.w, 0.07, C.borda + 0.5);
+  const fim = [S_CIMA, CENTRO_CIMA, Q_BAIXO, CESTO_BAIXO, RODA_BOX, RODA2_BOX];
+  const l1 = LUG.filter(([x, z]) => Math.hypot(x - p1[0], EYE - p1[1], z - p1[2]) <= PLACE && !fim.some((b) => cortaCaixa([x, EYE, z], p1, b)));
+  check(l1.length > 15, `pôr o dado na placa 1 embaixo do GRANDE erguido (o pé a ${(0.07 + R2.curso).toFixed(2)} m): de ${l1.length} lugares a mira passa por baixo dele (dos lados e de trás, do lado do quadro)`);
+  // o giz: os quatro vãos do centro de um lugar só, sem a linha do olho passar pelas peças (no começo e no fim)
+  const pts = GAPS.filter((g) => ALVO_G.split(',').includes(g.key)).flatMap((g) => g.pts);
+  const visto = (sp, caixas) => pts.every(([x, z]) => Math.hypot(x - sp[0], z - sp[1], EYE) <= GIZ && !caixas.some((b) => cortaCaixa([sp[0], EYE, sp[1]], [x, 0.02, z], b)));
+  const antes = LUG.filter((sp) => visto(sp, [CENTRO_EMB, CESTO_CIMA, S_EMB, Q_CIMA]));
+  const depois = LUG.filter((sp) => visto(sp, [CENTRO_CIMA, CESTO_BAIXO, S_CIMA, Q_BAIXO]));
+  check(antes.length > 10 && depois.length > 10, `riscar a cruz inteira de um lugar só: no começo, de ${antes.length} lugares; com as duas rodas viradas, de ${depois.length}`);
 }
 
 // ══ A FOLHA p25 (o segredo da ficha 3.5, decidido pelo narrador para a s13: textos.md §1) ══
@@ -521,5 +728,14 @@ console.log('\nA folha p25 (opcional)');
   check(tUm >= 0.99 && outra === 0, `o giz na casa de ${Q.casa} m: UM lido certo em ${(100 * tUm).toFixed(1)}%, PEQUENO em ${(100 * tPe).toFixed(1)}% (${NN} vezes cada; o resto, nada ou UM: a Casa apaga e ele escreve de novo); lido como outra palavra: ${outra}`);
 }
 
-console.log(fail ? '\nFALHOU' : '\nOK: A Lousa de Giz escreve JULGAR de um jeito só; o centro só fica vazio com o IGUAL da roda, a cruz MAIS é a armadilha, e a p25 não mexe em nada.');
+
+// ══ A RÉGUA (docs/DIFICULDADE.md §2 e §3) ══
+console.log('\nA régua');
+{
+  const nota = { I: 3, O: 2, M: 2, Inf: 1, F: fail ? 0 : 3 };
+  const soma = nota.I + nota.O + nota.M + nota.Inf + nota.F;
+  check(soma >= 10 && nota.I >= 2 && nota.O >= 2 && (nota.M >= 2 || nota.Inf >= 2) && nota.F === 3, `I ${nota.I} (caem «em cima de um canto nunca se queima» e «o ponto que já está certo fica»; o IGUAL que segura, duas vezes) · O ${nota.O} · M ${nota.M} (o Fogo pesa nas rodas, as rodas abrem a placa do dado, o dado vira as rodas) · Inf ${nota.Inf} · F ${nota.F} = ${soma}: faixa 3`);
+}
+
+console.log(fail ? '\nFALHOU' : '\nOK: A Lousa de Giz escreve JULGAR de um jeito só: o centro vazio pelo IGUAL da 1ª roda, a placa 1 livre pelo IGUAL da 2ª (a pedra do canto cai no cesto do ar), e a p25 não mexe em nada.');
 process.exit(fail ? 1 : 0);

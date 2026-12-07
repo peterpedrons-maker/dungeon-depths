@@ -1,23 +1,22 @@
-// CAPÍTULO 2 · SALA 13 · A LOUSA DE GIZ (docs/cap2/puzzles.md, ficha s13, 2ª rodada; nível 7; `tools/verify_c2_lousa_giz.mjs`; DESIGN.md §140).
+// CAPÍTULO 2 · SALA 13 · A LOUSA DE GIZ (docs/cap2/puzzles.md, ficha s13; `tools/verify_c2_lousa_giz.mjs`; DESIGN.md §140 e §175).
 // Fogo + Peso + giz: ESCREVER UM VERBO NO CHÃO. A grade de placas da Lousa de Pedra (s5): placa afundada = PONTO; o Fogo queima a corda e o que
 // ela segura cai e fica. E o giz que a Casa lê no chão (a regra da C8): um risco de giz de uma placa a outra = LINHA. No quadro da parede do fundo,
-// o modelo JULGAR (os pontos 1, 3, 5, 7; as linhas 1-7 e 3-5, que se cruzam por cima do centro VAZIO: o poste e o travessão de uma balança),
-// «ACENDER DOIS» (duas cordas), a cópia (o que está escrito no chão, ao vivo) e os dois soquetes.
-// O QUE É NOVO (a versão do caminho principal, mais pesada que a C8): O CENTRO JÁ COMEÇA AFUNDADO. Um GRANDE está na placa 4, preso a uma
-// corrente que sobe numa ROda e desce até um CESTO pendurado em cima da placa 3, com um PEQUENO dentro. A roda é a da s3 (`pesoRoda.ts`): o lado
-// mais pesado desce; IGUAL, a peça FICA ONDE ESTÁ (o IGUAL talhado na roda acende). Em cima do cesto pende uma PEQUENA numa corda.
-// A Casa lê depois das duas cordas, com o dado de Peso parado numa PLACA LIVRE da grade (a regra da s5: ele é o último ponto). Certo: a cópia fica
-// de ouro e a porta abre. Errado: a cópia pisca o que ele escreveu e vem o escuro (§49); no escuro as pedras sobem, a roda volta e as cordas
-// esfriam. O giz é dele: fica.
-// Solução (o verificador prova que é a única): queimar a PEQUENA de cima do cesto (1 + 1 = 2: IGUAL, nada mexe, o IGUAL acende); o dado de Peso
-// no cesto (4 > 2: o cesto desce até a placa 3 e o centro sobe); recolher o dado (2 = 2: IGUAL, o cesto FICA embaixo e o centro em cima);
-// queimar a BARRA 5-7; riscar com o giz a cruz 1-7 e 3-5 por cima do centro vazio; o dado de Peso na placa 1, embaixo da pedra que não é dele.
-// A armadilha (a da ficha): a cruz MAIS. O centro já é um ponto; quem lê o glifo pelo desenho completa os quatro braços (a pedra do 1, a barra 5-7,
-// o dado no 3 embaixo do cesto) e a cópia mostra a cruz com o ponto no meio.
+// o modelo JULGAR (os pontos 1, 3, 5, 7; as linhas 1-7 e 3-5, que se cruzam por cima do centro VAZIO) e a cópia (vazia até a Casa aceitar).
+// A PEDRA CAI NO QUE ESTIVER EMBAIXO DELA: na placa (é ponto) ou numa peça de roda (é peso nela). Em cima de cada uma das nove placas pende uma coisa.
+// DUAS RODAS (a regra da s3, `pesoRoda.ts`: o lado mais pesado desce; IGUAL, a peça FICA ONDE ESTÁ; o IGUAL talhado no eixo acende):
+//  - a 1ª: o GRANDE do centro (na placa 4, embaixo) e o cesto A em cima da placa 3, com um PEQUENO; o curso é curto (o cesto em cima fica a 0,48 m:
+//    embaixo dele não cabe o dado);
+//  - a 2ª (§175): um GRANDE na placa 1 (embaixo: o ponto 1 já está escrito) e o cesto Q, VAZIO, no ar em cima da placa 2 (nunca chega nela).
+// A Casa lê quando o dado de Peso descansa numa PLACA LIVRE e nada se mexe (a regra da s5: ele é o último ponto; num cesto ou em cima de uma peça,
+// ela não lê). Certo: a cópia fica de ouro e a porta abre. Errado: a recusa (L3, §159): no escuro tudo volta e o giz do chão se apaga.
+// Solução (o verificador prova que é a única): queimar a PEQUENA de cima do cesto A (2 = 2: IGUAL, nada mexe); a PEDRA DO CANTO 2 (cai no cesto Q:
+// 2 = 2, IGUAL); a BARRA 5-7. O dado de Peso no cesto A e de volta (o cesto fica embaixo, o centro em cima); no cesto Q e de volta (o GRANDE da
+// placa 1 sobe e fica: a placa 1 fica livre para o dado). Riscar a cruz 1-7 e 3-5; o dado de Peso na placa 1, embaixo do GRANDE erguido.
+// As armadilhas: o hábito da s5 (nunca queimar em cima de um canto: o cesto Q não enche); o ponto 1 «já escrito» (o dado fica sem lugar); a
+// pequena de cima do 1 e a do centro (caem nos GRANDES: nenhum IGUAL fecha depois).
 // A SALA: entra-se no ALTO (+2 no mundo, a galeria; o corredor vem da porta da Lacuna) e desce-se pela escada da parede sul até o chão (-2: a
 // planta). Na galeria da entrada, à esquerda do batente, o segredo da folha p25 (ficha 3.5): «PEGAR PEDRA ▢ CONFIRMADO» e a pedra UM no pedestal.
-// Na parede do fundo, à direita da porta, o quadro (longe das correntes da roda, que tapavam a cópia de quem olha da grade); à esquerda, o
-// relevo de JULGAR (o achado da palavra, `achados.ts`).
+// Na parede do fundo, à direita da porta, o quadro; à esquerda, o relevo de JULGAR (o achado da palavra, `achados.ts`).
 // (A ARTE é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo.)
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
@@ -43,17 +42,23 @@ import { T } from '../../i18n';
 // ── A SALA (tools/verify_c2_lousa_giz.mjs LÊ este bloco: JSON puro entre `const SALA =` e `// fim da SALA`) ──
 // Coordenadas locais: x para a direita de quem entra, z para trás (a entrada em +z); y = 0 é o CHÃO da grade e a galeria fica em `GAL`
 // (`entranceY`). `grade` = o meio da grade (a placa 4), o passo e a meia largura das placas; a fileira 0 é a do fundo (a do quadro) e a coluna 0 a
-// da esquerda de quem olha o quadro. `grupos` = o que pende das cordas, na ordem (o 0 é a pequena em cima do cesto, deslocada `dx`, `dz`).
-// `roda` = o GRANDE do centro e o cesto (com o que já tem dentro), na mesma corrente; `cima` = o fundo do cesto em cima (e o pé do centro em cima).
+// da esquerda de quem olha o quadro. `grupos` = o que pende das cordas, uma coisa em cima de cada placa (`tam` P = a pequena; sem `tam`, a pedra da
+// grade, que pesa `pedra.peso`); a corda em cima de uma peça de roda fica deslocada `dx`, `dz` (da corrente) e a pedra cai NA PEÇA (é peso nela).
+// `roda` = o GRANDE do centro e o cesto A (com o que já tem dentro), na mesma corrente; `cima` = o fundo do cesto em cima (e o pé do centro em cima):
+// embaixo dele não cabe o dado. `roda2` = o GRANDE da placa 1 (`peca`) e o cesto Q no ar em cima da placa 2 (`ar` = o fundo dele em cima; desce
+// `curso` e não chega na placa).
 // `p25` = o segredo (alturas a partir do chão da galeria; `x` = o meio da frase, na parede da entrada).
 // prettier-ignore
-const SALA = {"sala":{"X0":-8,"X1":6,"Z1":2,"Z0":-22,"TETO":7.5,"GAL":4,"GZ":-1.6},"escada":{"x0":4.2,"x1":6,"zTop":-1.6,"zPe":-8.6,"n":22},"porta":{"x":0},"grade":{"x":-2.4,"z":-16.4,"passo":1.8,"meia":0.45},"alvo":"julgar","n":2,"frase":["acender","n2"],"pendura":2.3,"corda":4.2,"pedra":{"w":0.44,"h":0.3},"barra":0.08,"hit":0.24,"queima":0.8,"grupos":[{"c":[3],"cesto":true,"tam":"P","dx":-0.17,"dz":0.17},{"c":[5,7]},{"c":[1]},{"c":[0]},{"c":[2]},{"c":[6]},{"c":[8]}],"tam":{"P":{"w":0.28,"h":0.24,"peso":1},"G":{"w":0.44,"h":0.4,"peso":2}},"roda":{"centro":{"c":4,"tam":"G"},"cesto":{"c":3,"pre":["P"],"w":0.88,"borda":0.42,"fundo":0.05,"pre_dx":-0.17,"pre_dz":-0.17,"dado_dx":0.17},"cima":1.0,"r":0.9,"y":3.25},"giz":{"lat":0.28,"orto":[0.2,0.35,0.5,0.65,0.8],"diag":[0.15,0.3,0.7,0.85]},"quadro":{"modelo":[2.45,1.35,0.6],"copia":[3.75,1.35,0.6],"frase":1.85},"mural":{"x":-3.3,"y":1.8,"w":1.6},"solucao":{"queima":[0,1],"cesto":true,"dado":1},"tempo":{"leitura":0.6,"erro":1.4,"escuro":2.5},"p25":{"x":-3.6,"y":1.55,"size":0.2,"casa":0.44,"vao":0.15,"partes":[["pegar","pedra"],["conf"]],"soq":0.35,"pedra":{"nome":"n1","tam":"P","x":-5.9,"z":1.5,"h":0.95,"sobe":0.5},"nicho":{"x":-7.15,"y":1.0}}}; // fim da SALA
+const SALA = {"sala":{"X0":-8,"X1":6,"Z1":2,"Z0":-22,"TETO":7.5,"GAL":4,"GZ":-1.6},"escada":{"x0":4.2,"x1":6,"zTop":-1.6,"zPe":-8.6,"n":22},"porta":{"x":0},"grade":{"x":-2.4,"z":-16.4,"passo":1.8,"meia":0.45},"alvo":"julgar","pendura":2.3,"corda":4.2,"pedra":{"w":0.44,"h":0.3,"peso":2},"barra":0.08,"hit":0.24,"queima":0.8,"grupos":[{"c":[3],"tam":"P","dx":-0.17,"dz":0.17},{"c":[5,7]},{"c":[1],"tam":"P","dx":0,"dz":0.17},{"c":[0]},{"c":[2],"dx":0,"dz":0.26},{"c":[6]},{"c":[8]},{"c":[4],"tam":"P","dx":0,"dz":0.17}],"tam":{"P":{"w":0.28,"h":0.24,"peso":1},"G":{"w":0.44,"h":0.4,"peso":2}},"roda":{"centro":{"c":4,"tam":"G"},"cesto":{"c":3,"pre":["P"],"w":0.88,"borda":0.42,"fundo":0.05,"pre_dx":-0.17,"pre_dz":-0.17,"dado_dx":0.17,"dado_dz":0},"cima":0.48,"r":0.9,"y":3.25},"giz":{"lat":0.28,"orto":[0.2,0.35,0.5,0.65,0.8],"diag":[0.15,0.3,0.7,0.85]},"quadro":{"modelo":[2.45,1.35,0.6],"copia":[3.75,1.35,0.6]},"mural":{"x":-3.3,"y":1.8,"w":1.6},"solucao":{"queima":[0,1,4],"rodas":[0,0],"dado":1},"tempo":{"leitura":0.6,"erro":1.4,"escuro":2.5},"p25":{"x":-3.6,"y":1.55,"size":0.2,"casa":0.44,"vao":0.15,"partes":[["pegar","pedra"],["conf"]],"soq":0.35,"pedra":{"nome":"n1","tam":"P","x":-5.9,"z":1.5,"h":0.95,"sobe":0.5},"nicho":{"x":-7.15,"y":1.0}},"roda2":{"peca":{"c":1,"tam":"G"},"cesto":{"c":2,"pre":[],"w":1.1,"borda":0.42,"fundo":0.05,"alca":0.35,"dado_dx":0,"dado_dz":-0.26,"ar":1.3},"curso":0.93,"r":0.9,"y":3.25}}; // fim da SALA
 
 type GState = 'hang' | 'burn' | 'fall' | 'down';
+// em cima de que peça de roda a pedra cai (A = o cesto da 1ª roda, G = o GRANDE do centro, S = o GRANDE da placa 1, Q = o cesto no ar); null = placa
+type Alvo = 'A' | 'G' | 'S' | 'Q' | null;
 interface Grupo {
   k: number;
   cells: number[];
-  cesto: boolean;
+  alvo: Alvo;
+  peso: number;
   g: THREE.Group; // (o pé do grupo em y = 0; anda inteiro)
   rope: THREE.Mesh;
   ropeMat: THREE.MeshLambertMaterial;
@@ -238,27 +243,38 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   rects.push([GX0 - 0.02, ES.zPe + 0.9, ES.x0 + 0.02, GZ + 0.3]);
 
   // ══ A GRADE: nove placas (as do motor) ══
+  const R2 = SALA.roda2;
+  const Q2 = R2.cesto;
+  const c1 = cell(R2.peca.c);
+  const c2 = cell(Q2.c);
+  // (§175) a pedra cai no que estiver embaixo dela: numa peça de roda (o cesto A, o GRANDE do centro, o GRANDE da placa 1, o cesto Q) ou na placa
+  const alvoDe = (i: number): Alvo => (i === CE.c ? 'A' : i === RO.centro.c ? 'G' : i === R2.peca.c ? 'S' : i === Q2.c ? 'Q' : null);
   const stoneOn = new Array(9).fill(false);
-  let wheelK = 1; // (0 = o cesto embaixo, na placa 3; 1 = o centro embaixo, na placa 4: a roda abaixo diz)
+  let wheelK = 1; // (a 1ª roda: 0 = o cesto embaixo, na placa 3; 1 = o centro embaixo, na placa 4)
+  let wheel2K = 1; // (a 2ª roda: 1 = o GRANDE embaixo, na placa 1, e o cesto Q em cima; 0 = o GRANDE erguido e o cesto Q embaixo, no ar)
   const plates: Plate[] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
     const [x, z] = cell(i);
-    const load = i === CE.c ? () => wheelK < 0.02 : i === RO.centro.c ? () => wheelK > 0.98 : () => stoneOn[i];
+    const load = i === CE.c ? () => wheelK < 0.02 : i === RO.centro.c ? () => wheelK > 0.98 : i === R2.peca.c ? () => wheel2K > 0.98 : () => stoneOn[i];
     const p = makePlate(kit, ctx, { x, z, half: GD.meia, load, quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: B });
     boxes.push(...p.boxes);
     return p;
   });
-  plates[RO.centro.c].force(true); // (o centro começa afundado: sem o som de placa no 1º quadro)
+  plates[RO.centro.c].force(true); // (o centro e a placa 1 começam afundados: sem o som de placa no 1º quadro)
+  plates[R2.peca.c].force(true);
 
   // ══ A TRAVE: vigas de ferro de parede a parede, na altura das cordas (`corda`), uma em cada linha de cordas ══
   const RT = SALA.corda;
   const PEDRA = SALA.pedra;
   const ropeXZ = (g: (typeof SALA.grupos)[number]): [number, number] => {
-    if (g.cesto) return [c3[0] + (g.dx ?? 0), c3[1] + (g.dz ?? 0)];
+    if (g.c.length === 1 && alvoDe(g.c[0])) {
+      const [x, z] = cell(g.c[0]);
+      return [x + (g.dx ?? 0), z + (g.dz ?? 0)];
+    }
     const cs = g.c.map(cell);
     return [cs.reduce((s, c) => s + c[0], 0) / cs.length, cs.reduce((s, c) => s + c[1], 0) / cs.length];
   };
   {
-    const zs = [...new Set(SALA.grupos.map((g) => +ropeXZ(g)[1].toFixed(2)).concat([+c3[1].toFixed(2)]))];
+    const zs = [...new Set(SALA.grupos.map((g) => +ropeXZ(g)[1].toFixed(2)).concat([+c3[1].toFixed(2), +c1[1].toFixed(2)]))];
     for (const z of zs) {
       // (a arte, §140.1) a viga em I (as abas claras, a alma escura), na mesma caixa de antes; as pontas assentam em mísulas de pedra nas paredes
       B.add(placed(new THREE.BoxGeometry(X1 - X0, 0.026, 0.12), M.iron, (X0 + X1) / 2, RT + 0.127, z));
@@ -266,7 +282,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       B.add(placed(new THREE.BoxGeometry(X1 - X0, 0.09, 0.035), M.ironDark, (X0 + X1) / 2, RT + 0.07, z));
       boxes.push({ min: V(X0, RT, z - 0.06), max: V(X1, RT + 0.14, z + 0.06) });
     }
-    // as mísulas: uma por viga, ou uma só para as duas vigas juntas da roda (a viga dupla, que leva a roda, ganha as chapas que a amarram)
+    // as mísulas: uma por viga, ou uma só para as vigas juntas (a viga dupla, que leva a roda, ganha as chapas que a amarram)
     const zsS = [...zs].sort((a, b) => a - b);
     const groups: number[][] = [];
     for (const z of zsS) {
@@ -302,41 +318,44 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     const g = new THREE.Group();
     kit.group.add(g);
     const Pt = new Parts();
-    const cesto = !!gs.cesto;
+    const alvo = gs.c.length === 1 ? alvoDe(gs.c[0]) : null;
+    const tp = gs.tam === 'P' ? TAM.P : null;
+    const sw = tp ? tp.w : PEDRA.w;
+    const sh = tp ? tp.h : PEDRA.h;
+    const peso = tp ? tp.peso : PEDRA.peso;
     const [rx, rz] = ropeXZ(gs);
     const out: Grupo['boxes'] = [];
     const rr: Rect[] = [];
     let top: number;
-    if (cesto) {
-      // a PEQUENA em cima do cesto (o pé em y = 0 do grupo; o grupo fica a `pendura`)
-      const t = TAM.P;
-      stoneWithIron(Pt, t.w, t.h, rx, 0, rz, true);
-      top = t.h;
-      out.push({ b: { min: V(rx - t.w / 2, -50, rz - t.w / 2), max: V(rx + t.w / 2, -50, rz + t.w / 2) }, y0: 0, y1: t.h });
+    if (alvo) {
+      // em cima de uma peça de roda (deslocada da corrente): cai NELA e pesa nela (o pé em y = 0 do grupo; o grupo fica a `pendura`)
+      stoneWithIron(Pt, sw, sh, rx, 0, rz, true);
+      top = sh;
+      out.push({ b: { min: V(rx - sw / 2, -50, rz - sw / 2), max: V(rx + sw / 2, -50, rz + sw / 2) }, y0: 0, y1: sh });
     } else {
       const cs = gs.c.map(cell);
       for (const [x, z] of cs) {
-        stoneWithIron(Pt, PEDRA.w, PEDRA.h, x, 0, z, cs.length === 1);
-        out.push({ b: { min: V(x - PEDRA.w / 2 - 0.02, -50, z - PEDRA.w / 2), max: V(x + PEDRA.w / 2 + 0.02, -50, z + PEDRA.w / 2) }, y0: 0, y1: PEDRA.h });
-        rr.push([x - PEDRA.w / 2, z - PEDRA.w / 2, x + PEDRA.w / 2, z + PEDRA.w / 2]);
+        stoneWithIron(Pt, sw, sh, x, 0, z, cs.length === 1);
+        out.push({ b: { min: V(x - sw / 2 - 0.02, -50, z - sw / 2), max: V(x + sw / 2 + 0.02, -50, z + sw / 2) }, y0: 0, y1: sh });
+        rr.push([x - sw / 2, z - sw / 2, x + sw / 2, z + sw / 2]);
       }
-      top = PEDRA.h;
+      top = sh;
       if (cs.length === 2) {
         const [a, b] = cs;
-        const len = Math.hypot(b[0] - a[0], b[1] - a[1]) + PEDRA.w * 0.6;
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]) + sw * 0.6;
         const yaw = Math.atan2(b[0] - a[0], b[1] - a[1]);
-        const yb = PEDRA.h + SALA.barra / 2;
+        const yb = sh + SALA.barra / 2;
         Pt.add(turned(new THREE.BoxGeometry(0.15, SALA.barra, len), barIron(), rx, yb, rz, yaw));
         for (const c of cs) Pt.add(turned(new THREE.BoxGeometry(0.2, SALA.barra + 0.03, 0.2), M.ironDark, c[0], yb + 0.005, c[1], yaw));
-        top = PEDRA.h + SALA.barra;
+        top = sh + SALA.barra;
         Pt.add(turned(new THREE.BoxGeometry(0.045, 0.13, 0.24), barIron(), rx, top + 0.065, rz, yaw));
         Pt.add(turned(new THREE.TorusGeometry(0.085, 0.026, 5, 10), barIron(), rx, top + 0.13, rz, yaw + Math.PI / 2));
         const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25);
         for (let s = 1; s < n; s++) {
           const x = a[0] + ((b[0] - a[0]) * s) / n;
           const z = a[1] + ((b[1] - a[1]) * s) / n;
-          out.push({ b: { min: V(x - 0.09, -50, z - 0.09), max: V(x + 0.09, -50, z + 0.09) }, y0: PEDRA.h, y1: PEDRA.h + SALA.barra });
-          rr.push([x - 0.06, z - 0.06, x + 0.06, z + 0.06, PEDRA.h + SALA.barra]);
+          out.push({ b: { min: V(x - 0.09, -50, z - 0.09), max: V(x + 0.09, -50, z + 0.09) }, y0: sh, y1: sh + SALA.barra });
+          rr.push([x - 0.06, z - 0.06, x + 0.06, z + 0.06, sh + SALA.barra]);
         }
       }
     }
@@ -351,52 +370,33 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     flame.scale.set(0.2, 0.3, 1);
     flame.visible = false;
     kit.group.add(flame);
-    return { k, cells: gs.c, cesto, g, rope, ropeMat, flame, rx, rz, yTop: SALA.pendura + top, foot: SALA.pendura, state: 'hang', t: 0, vy: 0, boxes: out, rects: rr };
+    return { k, cells: gs.c, alvo, peso, g, rope, ropeMat, flame, rx, rz, yTop: SALA.pendura + top, foot: SALA.pendura, state: 'hang', t: 0, vy: 0, boxes: out, rects: rr };
   });
 
-  // ══ A RODA, O CENTRO E O CESTO ══
-  const WX = (c3[0] + c4[0]) / 2;
-  const WZ = c3[1];
-  const WC = V(WX, RO.y, WZ);
-  const wheel = rodaWheel(kit, M, { c: WC, r: RO.r, axis: 'z', aSide: V(c4[0], RO.y, WZ), ratchet: 0.2 });
-  // o garfo da roda, pendurado da trave da linha do cesto
-  // (a arte, §140.1) duas CHAPAS de ferro descem da viga dupla até o eixo, com a sapata rebitada em cima e o mancal em volta do eixo
-  for (const s of [-1, 1]) {
-    B.add(placed(new THREE.BoxGeometry(0.16, RT - RO.y, 0.03), M.ironDark, WX, (RT + RO.y) / 2, WZ + s * 0.26));
-    B.add(placed(new THREE.BoxGeometry(0.3, 0.05, 0.08), M.iron, WX, RT - 0.025, WZ + s * 0.26));
-    B.add(placed(new THREE.BoxGeometry(0.2, 0.2, 0.05), M.iron, WX, RO.y, WZ + s * 0.27));
-    boxes.push({ min: V(WX - 0.1, RO.y - 0.1, WZ + s * 0.26 - 0.03), max: V(WX + 0.1, RT, WZ + s * 0.26 + 0.03) });
-  }
-  B.add(placed(new THREE.BoxGeometry(0.06, 0.06, 0.6), M.ironDark, WX, RO.y, WZ));
-  boxes.push({ min: V(WX - RO.r, RO.y - RO.r, WZ - 0.09), max: V(WX + RO.r, RO.y + RO.r, WZ + 0.09) }); // (o disco da roda: o dado bate nele)
-  // o IGUAL da roda: uma tabuinha de pedra no eixo, de frente para quem vem da galeria (acende quando os dois lados pesam o mesmo e a roda para)
-  B.stone(0.5, 0.42, 0.06, M.dressed, WX, RO.y, WZ + 0.33);
-  const igualIns = kit.inscribe({ words: ['igual'], x: WX, y: RO.y, z: WZ + 0.365, nx: 0, nz: 1, size: 0.3, age: 0.12, seed: 1331 });
-  const igualP = igualIns.panels[0];
-  // o GRANDE do centro (o pé em y = 0 do grupo) e o cesto (o fundo de fora em y = 0)
+  // ══ AS DUAS RODAS: os GRANDES (o do centro e o da placa 1) e os cestos (A, em cima da placa 3; Q, no ar em cima da placa 2) ══
   const TG = TAM.G;
-  const centro = new THREE.Group();
-  kit.group.add(centro);
-  // (a arte, §140.1) o GRANDE pende do olhal: no ar ele balança um pouco em volta dele (`centroSw`), e assenta quando pousa na placa
+  const TP = TAM.P;
   const EYE = TG.h + 0.12;
-  const centroSw = new THREE.Group();
-  centroSw.position.y = EYE;
-  centro.add(centroSw);
-  {
+  // um GRANDE pendurado pelo olhal (no ar ele balança um pouco em volta dele, `sw`, e assenta quando pousa na placa); a caixa anda com ele
+  const grandeEm = (cx: number, cz: number) => {
+    const g = new THREE.Group();
+    kit.group.add(g);
+    const sw = new THREE.Group();
+    sw.position.y = EYE;
+    g.add(sw);
     const Pt = new Parts();
     stoneWithIron(Pt, TG.w, TG.h, 0, -EYE, 0, true);
-    Pt.bake(centroSw, null, true); // (a caixa `centroBox` anda com ela; o balanço é de 1 cm, dentro da folga dela)
-  }
-  let swayA = 0;
-  const centroBox: Box = { min: V(c4[0] - TG.w / 2, 0, c4[1] - TG.w / 2), max: V(c4[0] + TG.w / 2, TG.h, c4[1] + TG.w / 2) };
-  const cesto = new THREE.Group();
-  kit.group.add(cesto);
-  const CW = CE.w;
-  const BR = CE.borda;
-  const TP = TAM.P;
-  {
+    Pt.bake(sw, null, true); // (a caixa anda com ela; o balanço é de 1 cm, dentro da folga dela)
+    const box: Box = { min: V(cx - TG.w / 2, 0, cz - TG.w / 2), max: V(cx + TG.w / 2, TG.h, cz + TG.w / 2) };
+    return { g, sw, box, swayA: 0 };
+  };
+  // um cesto de ferro (o fundo, as quatro bordas de grade, a alça até o olhal da corrente) com as pequenas que já estão nele; as caixas andam com ele
+  type CBox = { b: Box; dx0: number; dz0: number; dx1: number; dz1: number; y0: number; y1: number };
+  const cestoEm = (CW: number, BR: number, FU: number, AL: number, pre: [number, number][]) => {
+    const g = new THREE.Group();
+    kit.group.add(g);
     const Pt = new Parts();
-    Pt.box(CW, CE.fundo, CW, M.iron, 0, CE.fundo / 2, 0);
+    Pt.box(CW, FU, CW, M.iron, 0, FU / 2, 0);
     for (const [x, z] of [[-CW / 2 + 0.03, -CW / 2 + 0.03], [CW / 2 - 0.03, -CW / 2 + 0.03], [-CW / 2 + 0.03, CW / 2 - 0.03], [CW / 2 - 0.03, CW / 2 - 0.03]]) Pt.box(0.06, BR + 0.03, 0.06, M.ironDark, x, (BR + 0.03) / 2, z);
     for (const y of [BR * 0.45, BR]) {
       Pt.box(CW, 0.045, 0.04, M.iron, 0, y, -CW / 2 + 0.025);
@@ -404,68 +404,114 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       Pt.box(0.04, 0.045, CW, M.iron, -CW / 2 + 0.025, y, 0);
       Pt.box(0.04, 0.045, CW, M.iron, CW / 2 - 0.025, y, 0);
     }
-    for (let i = 1; i < 6; i++) {
-      const t = -CW / 2 + (CW * i) / 6;
+    const nb = Math.max(6, Math.round(CW / 0.147));
+    for (let i = 1; i < nb; i++) {
+      const t = -CW / 2 + (CW * i) / nb;
       Pt.box(0.025, BR, 0.025, M.ironDark, t, BR / 2, -CW / 2 + 0.025);
       Pt.box(0.025, BR, 0.025, M.ironDark, t, BR / 2, CW / 2 - 0.025);
       Pt.box(0.025, BR, 0.025, M.ironDark, -CW / 2 + 0.025, BR / 2, t);
       Pt.box(0.025, BR, 0.025, M.ironDark, CW / 2 - 0.025, BR / 2, t);
     }
-    // o PEQUENO que já está nele (a pedra aferida, na metade da esquerda, ao fundo)
-    stoneWithIron(Pt, TP.w, TP.h, CE.pre_dx, CE.fundo, CE.pre_dz, false);
-    // a alça: dois braços de ferro dos lados até o olhal da corrente, por cima do meio (a pequena de cima cai ao lado dela)
-    for (const s of [-1, 1]) Pt.box(0.03, 0.5, 0.03, M.ironDark, s * (CW / 2 - 0.03), BR + 0.25, 0);
-    Pt.box(CW - 0.03, 0.03, 0.03, M.ironDark, 0, BR + 0.5, 0);
-    Pt.bake(cesto, kit.surfaces);
-  }
-  // (o cesto: o fundo, as quatro bordas, a pedra que já está nele; as caixas andam com ele)
-  const cestoBoxes: { b: Box; dx0: number; dz0: number; dx1: number; dz1: number; y0: number; y1: number }[] = [
-    { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -CW / 2, dx1: CW / 2, dz1: CW / 2, y0: 0, y1: CE.fundo },
-    { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -CW / 2, dx1: CW / 2, dz1: -CW / 2 + 0.06, y0: 0, y1: BR },
-    { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: CW / 2 - 0.06, dx1: CW / 2, dz1: CW / 2, y0: 0, y1: BR },
-    { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -CW / 2, dx1: -CW / 2 + 0.06, dz1: CW / 2, y0: 0, y1: BR },
-    { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: CW / 2 - 0.06, dz0: -CW / 2, dx1: CW / 2, dz1: CW / 2, y0: 0, y1: BR },
-    { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: CE.pre_dx - TP.w / 2, dz0: CE.pre_dz - TP.w / 2, dx1: CE.pre_dx + TP.w / 2, dz1: CE.pre_dz + TP.w / 2, y0: CE.fundo, y1: CE.fundo + TP.h },
-    // a alça: os dois braços e a barra de cima (o dado bate nela; a mira do cesto passa por baixo dela, de lado)
-    ...[-1, 1].map((sg) => ({ b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: sg * (CW / 2 - 0.03) - 0.03, dz0: -0.03, dx1: sg * (CW / 2 - 0.03) + 0.03, dz1: 0.03, y0: BR, y1: BR + 0.52 })),
-    { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -0.03, dx1: CW / 2, dz1: 0.03, y0: BR + 0.48, y1: BR + 0.52 },
-  ];
-  // a mira do cesto (invisível, só do posicionar; anda com ele): o soquete leva o dado ao fundo, na metade livre (como na C7 e no elevador)
-  const sock = { x: c3[0] + CE.dado_dx, y: 0, z: c3[1], r: 1 };
-  {
+    for (const [dx, dz] of pre) stoneWithIron(Pt, TP.w, TP.h, dx, FU, dz, false);
+    // a alça: dois braços de ferro dos lados até o olhal da corrente, por cima do meio (o que cai dentro cai ao lado dela)
+    for (const s of [-1, 1]) Pt.box(0.03, AL, 0.03, M.ironDark, s * (CW / 2 - 0.03), BR + AL / 2, 0);
+    Pt.box(CW - 0.03, 0.03, 0.03, M.ironDark, 0, BR + AL, 0);
+    Pt.bake(g, kit.surfaces);
+    const bx: CBox[] = [
+      { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -CW / 2, dx1: CW / 2, dz1: CW / 2, y0: 0, y1: FU },
+      { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -CW / 2, dx1: CW / 2, dz1: -CW / 2 + 0.06, y0: 0, y1: BR },
+      { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: CW / 2 - 0.06, dx1: CW / 2, dz1: CW / 2, y0: 0, y1: BR },
+      { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -CW / 2, dx1: -CW / 2 + 0.06, dz1: CW / 2, y0: 0, y1: BR },
+      { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: CW / 2 - 0.06, dz0: -CW / 2, dx1: CW / 2, dz1: CW / 2, y0: 0, y1: BR },
+      ...pre.map(([dx, dz]) => ({ b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: dx - TP.w / 2, dz0: dz - TP.w / 2, dx1: dx + TP.w / 2, dz1: dz + TP.w / 2, y0: FU, y1: FU + TP.h })),
+      // a alça: os dois braços e a barra de cima (o dado bate nela; a mira do cesto passa por baixo dela, de lado)
+      ...[-1, 1].map((sg) => ({ b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: sg * (CW / 2 - 0.03) - 0.03, dz0: -0.03, dx1: sg * (CW / 2 - 0.03) + 0.03, dz1: 0.03, y0: BR, y1: BR + AL + 0.02 })),
+      { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -0.03, dx1: CW / 2, dz1: 0.03, y0: BR + AL - 0.02, y1: BR + AL + 0.02 },
+    ];
+    return { g, bx };
+  };
+  // a mira de um cesto (invisível, só do posicionar; anda com ele): o soquete leva o dado ao fundo, na metade livre (como na C7 e no elevador)
+  const miraCesto = (g: THREE.Group, CW: number, BR: number, sock: { x: number; y: number; z: number; r: number }) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(CW + 0.12, BR + 0.1, CW + 0.12), new THREE.MeshBasicMaterial());
     m.visible = false;
     m.userData.aimOnly = true;
     m.userData.noCollide = true; // (a mira em volta do cesto, que tem as caixas dele)
     m.userData.socket = sock;
     m.position.set(0, (BR + 0.1) / 2 - 0.04, 0);
-    cesto.add(m);
+    g.add(m);
     kit.surfaces.push(m);
-  }
+  };
+  // o garfo de uma roda, pendurado da trave (duas chapas de ferro da viga até o eixo, a sapata rebitada, o mancal) e o disco (o dado bate nele)
+  const garfo = (WX: number, WY: number, WZ: number, r: number, seed: number) => {
+    for (const s of [-1, 1]) {
+      B.add(placed(new THREE.BoxGeometry(0.16, RT - WY, 0.03), M.ironDark, WX, (RT + WY) / 2, WZ + s * 0.26));
+      B.add(placed(new THREE.BoxGeometry(0.3, 0.05, 0.08), M.iron, WX, RT - 0.025, WZ + s * 0.26));
+      B.add(placed(new THREE.BoxGeometry(0.2, 0.2, 0.05), M.iron, WX, WY, WZ + s * 0.27));
+      boxes.push({ min: V(WX - 0.1, WY - 0.1, WZ + s * 0.26 - 0.03), max: V(WX + 0.1, RT, WZ + s * 0.26 + 0.03) });
+    }
+    B.add(placed(new THREE.BoxGeometry(0.06, 0.06, 0.6), M.ironDark, WX, WY, WZ));
+    boxes.push({ min: V(WX - r, WY - r, WZ - 0.09), max: V(WX + r, WY + r, WZ + 0.09) });
+    // o IGUAL da roda: uma tabuinha de pedra no eixo, de frente para quem vem da galeria (acende quando os dois lados pesam o mesmo e a roda para)
+    B.stone(0.5, 0.42, 0.06, M.dressed, WX, WY, WZ + 0.33);
+    return kit.inscribe({ words: ['igual'], x: WX, y: WY, z: WZ + 0.365, nx: 0, nz: 1, size: 0.3, age: 0.12, seed }).panels[0];
+  };
   const R = ctx.die.R;
+
+  // ── a 1ª roda: o GRANDE do centro e o cesto A (o curso curto: o cesto em cima fica a `cima`, e embaixo dele não cabe o dado) ──
+  const WX = (c3[0] + c4[0]) / 2;
+  const WZ = c3[1];
+  const WC = V(WX, RO.y, WZ);
+  const wheel = rodaWheel(kit, M, { c: WC, r: RO.r, axis: 'z', aSide: V(c4[0], RO.y, WZ), ratchet: 0.2 });
+  const igualP = garfo(WX, RO.y, WZ, RO.r, 1331);
+  const CEN = grandeEm(c4[0], c4[1]);
+  const centro = CEN.g;
+  const centroBox = CEN.box;
+  const CW = CE.w;
+  const BR = CE.borda;
+  const CA = cestoEm(CW, BR, CE.fundo, 0.5, [[CE.pre_dx, CE.pre_dz]]);
+  const cesto = CA.g;
+  const cestoBoxes = CA.bx;
+  const sock = { x: c3[0] + CE.dado_dx, y: 0, z: c3[1] + CE.dado_dz, r: 1 };
+  miraCesto(cesto, CW, BR, sock);
   const TRAVEL = RO.cima - 0.07;
   let cestoY = RO.cima;
   let centroY = 0.07;
-  const inBasket = () => {
+  const naPeca = (x: number, z: number, hw: number, yTop: number) => {
     const s = ctx.die.state;
     if (s !== 'rest' && s !== 'placing') return false;
     const p = ctx.die.pos;
-    return Math.abs(p.x - c3[0]) < CW / 2 + 0.05 && Math.abs(p.z - c3[1]) < CW / 2 + 0.05 && Math.abs(p.y - R - (cestoY + CE.fundo)) < 0.2;
+    return Math.abs(p.x - x) < hw && Math.abs(p.z - z) < hw && Math.abs(p.y - R - yTop) < 0.2;
   };
-  const onCentro = () => {
-    const s = ctx.die.state;
-    if (s !== 'rest' && s !== 'placing') return false;
-    const p = ctx.die.pos;
-    return Math.abs(p.x - c4[0]) < TG.w / 2 + 0.1 && Math.abs(p.z - c4[1]) < TG.w / 2 + 0.1 && Math.abs(p.y - R - (centroY + TG.h)) < 0.2;
-  };
-  const ladoB = { mass: CE.pre.reduce((s, t) => s + TAM[t as 'P' | 'G'].peso, 0), top: RO.cima, on: inBasket };
-  const roda = makeRoda(ctx, { a: { mass: TAM.G.peso, top: RO.cima, on: onCentro }, b: ladoB, travel: TRAVEL, k0: 1 });
-  const chainPath = () => {
-    const pa = V(c4[0], centroY + TG.h + 0.16, c4[1]);
-    const pb = V(c3[0], cestoY + BR + 0.5, c3[1]);
-    return [pa, ...arcOver(WC, RO.r, V(c4[0] - WX, 0, 0)), pb];
-  };
-  const chain = rodaChain(kit, M, chainPath);
+  const inBasket = () => naPeca(c3[0], c3[1], CW / 2 + 0.05, cestoY + CE.fundo);
+  const onCentro = () => naPeca(c4[0], c4[1], TG.w / 2 + 0.1, centroY + TG.h);
+  const preA = CE.pre.reduce((s, t) => s + TAM[t as 'P' | 'G'].peso, 0);
+  const ladoA = { mass: preA, top: RO.cima, on: inBasket };
+  const ladoG = { mass: TAM.G.peso, top: RO.cima, on: onCentro };
+  const roda = makeRoda(ctx, { a: ladoG, b: ladoA, travel: TRAVEL, k0: 1 });
+  const chain = rodaChain(kit, M, () => [V(c4[0], centroY + TG.h + 0.16, c4[1]), ...arcOver(WC, RO.r, V(c4[0] - WX, 0, 0)), V(c3[0], cestoY + BR + 0.5, c3[1])]);
+
+  // ── a 2ª roda (§175): o GRANDE da placa 1 e o cesto Q, no ar em cima da placa 2 (desce `curso` e nunca chega nela) ──
+  const WX2 = (c1[0] + c2[0]) / 2;
+  const WZ2 = c1[1];
+  const WC2 = V(WX2, R2.y, WZ2);
+  const wheel2 = rodaWheel(kit, M, { c: WC2, r: R2.r, axis: 'z', aSide: V(c1[0], R2.y, WZ2), ratchet: 0.2 });
+  const igual2P = garfo(WX2, R2.y, WZ2, R2.r, 1332);
+  const PS = grandeEm(c1[0], c1[1]);
+  const QW = Q2.w;
+  const QB = Q2.borda;
+  const CQ = cestoEm(QW, QB, Q2.fundo, Q2.alca, []);
+  const sockQ = { x: c2[0] + Q2.dado_dx, y: 0, z: c2[1] + Q2.dado_dz, r: 1 };
+  miraCesto(CQ.g, QW, QB, sockQ);
+  const TRAVEL2 = R2.curso;
+  let qY = Q2.ar;
+  let sY = 0.07;
+  const inQ = () => naPeca(c2[0], c2[1], QW / 2 + 0.05, qY + Q2.fundo);
+  const onS = () => naPeca(c1[0], c1[1], TG.w / 2 + 0.1, sY + TG.h);
+  const ladoS = { mass: TAM.G.peso, top: 0.07 + TRAVEL2, on: onS };
+  const ladoQ = { mass: 0, top: Q2.ar, on: inQ };
+  const roda2 = makeRoda(ctx, { a: ladoS, b: ladoQ, travel: TRAVEL2, k0: 1 });
+  const chain2 = rodaChain(kit, M, () => [V(c1[0], sY + TG.h + 0.16, c1[1]), ...arcOver(WC2, R2.r, V(c1[0] - WX2, 0, 0)), V(c2[0], qY + QB + Q2.alca, c2[1])]);
+
   const placeWheel = () => {
     wheelK = roda.k;
     centroY = roda.ya;
@@ -481,38 +527,37 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     sock.y = cestoY + CE.fundo;
     wheel.spin(roda.turn);
     chain.update();
+    wheel2K = roda2.k;
+    sY = roda2.ya;
+    qY = roda2.yb;
+    PS.g.position.set(c1[0], sY, c1[1]);
+    CQ.g.position.set(c2[0], qY, c2[1]);
+    PS.box.min.y = sY;
+    PS.box.max.y = sY + TG.h + 0.1;
+    for (const c of CQ.bx) {
+      c.b.min.set(c2[0] + c.dx0, qY + c.y0, c2[1] + c.dz0);
+      c.b.max.set(c2[0] + c.dx1, qY + c.y1, c2[1] + c.dz1);
+    }
+    sockQ.y = qY + Q2.fundo;
+    wheel2.spin(roda2.turn);
+    chain2.update();
   };
   placeWheel();
 
-  // ══ O QUADRO (na parede do fundo, à direita da porta): o modelo JULGAR, «ACENDER DOIS», a cópia ao vivo e os dois soquetes ══
+  // ══ O QUADRO (na parede do fundo, à direita da porta): o modelo JULGAR e a cópia (vazia até a Casa aceitar). Sem «ACENDER DOIS» e sem os
+  // soquetes (§175: quantas cordas é parte do que se tem de entender) ══
   const Q = SALA.quadro;
   const SLATE = 0.035;
   const face = Z0 + 0.005;
   const wz = face + SLATE + 0.005;
   const modelo = kit.inscribe({ words: [SALA.alvo], x: Q.modelo[0], y: Q.modelo[1], z: wz, nx: 0, nz: 1, size: Q.modelo[2], age: 0.15, seed: 1320, frame: true });
-  const frase = kit.inscribe({ words: SALA.frase, x: Q.modelo[0], y: Q.frase, z: wz, nx: 0, nz: 1, size: 0.26, age: 0.2, seed: 1321, lead: true });
   const copia = kit.inscribe({ words: [null], x: Q.copia[0], y: Q.copia[1], z: wz, nx: 0, nz: 1, size: Q.copia[2], age: 0.15, seed: 1322, frame: true });
   const live = makeLivePanel(copia);
   const COPY_GLOW = 0.55;
   live.draw([], [], '#ffb048', COPY_GLOW);
-  const socks: THREE.MeshBasicMaterial[] = [];
-  for (let j = 0; j < SALA.n; j++) {
-    const sx = Q.copia[0] + (j - (SALA.n - 1) / 2) * 0.42;
-    kit.box(0.3, 0.3, 0.14, kit.stone, sx, Q.frase, wz + 0.07, false);
-    boxes.push({ min: V(sx - 0.15, Q.frase - 0.15, wz), max: V(sx + 0.15, Q.frase + 0.15, wz + 0.15) });
-    rects.push([sx - 0.15, wz - 0.05, sx + 0.15, wz + 0.15, Q.frase + 0.15]);
-    const m = new THREE.MeshBasicMaterial({ color: 0x2a1a14, fog: false });
-    socks.push(m);
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.08, 6), m);
-    dot.position.set(sx, Q.frase, wz + 0.145);
-    kit.group.add(dot);
-  }
   {
     const bb = new THREE.Box3();
-    for (const ins of [modelo, frase, copia]) for (const p of ins.panels) bb.expandByObject(p.mesh);
-    bb.expandByPoint(V(Q.copia[0] + ((SALA.n - 1) / 2) * 0.42 + 0.15, Q.frase + 0.15, wz));
-    const f0 = frase.panels[0].mesh;
-    bb.expandByPoint(V(f0.position.x - (f0.geometry as THREE.PlaneGeometry).parameters.width / 2 - 0.26 * 1.4, Q.frase, wz));
+    for (const ins of [modelo, copia]) for (const p of ins.panels) bb.expandByObject(p.mesh);
     const x0 = bb.min.x - 0.14;
     const x1 = bb.max.x + 0.14;
     const y0 = bb.min.y - 0.12;
@@ -836,7 +881,6 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   const ALVO_GAPS = ALVO.l.flatMap((l) => unitGaps(...(l.split('-').map(Number) as [number, number]))).sort().join();
 
   // ══ O ESTADO ══
-  let used = 0;
   let solved = false;
   let fase: 'livre' | 'erro' = 'livre';
   let readT = 0;
@@ -846,13 +890,13 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   let releaseDie = false;
   let clock = 0;
   let prevState = ctx.die.state;
-  let aimIdx = -1; // (0..6 as cordas; 100 a frase do segredo)
+  let aimIdx = -1; // (0..7 as cordas; 100 a frase do segredo)
   let lastAim = -1;
   let lastAimT = -1;
   let lock = -1;
   let touch = -1;
   const gate = shotGate(ctx.die);
-  const armed = () => !solved && fase === 'livre' && used < SALA.n;
+  const armed = () => !solved && fase === 'livre'; // (§175: sem «ACENDER DOIS», toda corda queima)
   const setRope = (gr: Grupo, len: number) => {
     gr.rope.visible = len > 0.01;
     gr.rope.scale.y = Math.max(0.01, len);
@@ -874,16 +918,17 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     gr.flame.visible = false;
     gr.ropeMat.color.setHex(0x8a7550);
     setRope(gr, RT - gr.yTop);
-    if (!gr.cesto) for (const i of gr.cells) stoneOn[i] = false;
+    if (!gr.alvo) for (const i of gr.cells) stoneOn[i] = false;
     setBoxes(gr);
   };
   grupos.forEach(hang);
-  // o chão de cada grupo agora: a placa (a pedra acompanha a que afundou), ou o fundo do cesto (a pequena de cima)
-  const floorOf = (gr: Grupo) => (gr.cesto ? cestoY + CE.fundo : 0.07 - 0.07 * plates[gr.cells[0]].k);
+  // o chão de cada grupo agora: a placa (a pedra acompanha a que afundou), o fundo de um cesto ou o alto de um GRANDE (a pedra anda com a peça)
+  const floorOf = (gr: Grupo) =>
+    gr.alvo === 'A' ? cestoY + CE.fundo : gr.alvo === 'Q' ? qY + Q2.fundo : gr.alvo === 'G' ? centroY + TG.h : gr.alvo === 'S' ? sY + TG.h : 0.07 - 0.07 * plates[gr.cells[0]].k;
+  const lado = { A: ladoA, G: ladoG, S: ladoS, Q: ladoQ };
   const burn = (gr: Grupo) => {
     gr.state = 'burn';
     gr.t = 0;
-    used++;
     ctx.sfx('ignite', `lgiz-${gr.k}`);
   };
   // A ZONA DO FOGO (a regra da s8, DESIGN.md §133.2): a corda queima quando o dado de Fogo encosta nela OU no ferro e na pedra que ela segura
@@ -893,24 +938,29 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     const m = 0.06 + r * 0.5;
     return gr.boxes.some((bx) => x > bx.b.min.x - m && x < bx.b.max.x + m && z > bx.b.min.z - m && z < bx.b.max.z + m && y > gr.foot + bx.y0 - m && y < gr.foot + bx.y1 + 0.3 + m);
   };
-  // o dado de Peso numa placa LIVRE (não em cima de pedra, nem no cesto, nem em cima do centro)
+  // o dado de Peso numa placa LIVRE (não em cima de pedra, nem num cesto, nem em cima de um GRANDE; a placa 1 só com o GRANDE dela erguido; embaixo
+  // do cesto A e do GRANDE do centro, erguidos, o dado não cabe: as placas 3 e 4 nunca são dele)
   const dieCell = () => {
     const d = ctx.die;
     if (d.face !== 2 || d.state !== 'rest') return -1;
-    if (inBasket() || onCentro()) return -1;
-    return plates.findIndex((p, i) => p.holds() && p.down && !stoneOn[i] && !(i === CE.c && wheelK < 0.02) && !(i === RO.centro.c && wheelK > 0.98));
+    if (inBasket() || onCentro() || inQ() || onS()) return -1;
+    return plates.findIndex((p, i) => p.holds() && p.down && !stoneOn[i] && i !== CE.c && i !== RO.centro.c && !(i === R2.peca.c && wheel2K > 0.98));
   };
   const drawing = () => plates.map((p, i) => (p.down ? i : -1)).filter((i) => i >= 0);
   const lines = () => readChalk().map((g) => [g.a, g.b] as [number, number]);
-  const settled = () => grupos.every((g) => g.state === 'hang' || g.state === 'down') && !roda.moving;
+  const settled = () => grupos.every((g) => g.state === 'hang' || g.state === 'down') && !roda.moving && !roda2.moving;
   const resetGrade = () => {
     grupos.forEach(hang);
     roda.reset();
-    ladoB.mass = CE.pre.reduce((s, t) => s + TAM[t as 'P' | 'G'].peso, 0);
+    roda2.reset();
+    ladoA.mass = preA;
+    ladoG.mass = TAM.G.peso;
+    ladoS.mass = TAM.G.peso;
+    ladoQ.mass = 0;
     plates.forEach((p) => p.reset());
     plates[RO.centro.c].force(true);
+    plates[R2.peca.c].force(true);
     placeWheel();
-    used = 0;
     readT = 0;
     failT = -1;
     fase = 'livre';
@@ -946,11 +996,11 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
         if (hit === 100) {
           if (!acende25()) ctx.sfx('error');
         } else if (armed() && grupos[hit].state === 'hang') burn(grupos[hit]);
-        else ctx.sfx('error'); // (a corda está fria: as duas já foram gastas, ou a Casa está lendo)
+        else ctx.sfx('error'); // (a corda está fria: a Casa está lendo, ou a sala já foi aceita)
       }
       touch = -1;
     }
-    // ── as cordas queimando e as pedras caindo (a pequena de cima cai DENTRO do cesto e passa a pesar nele) ──
+    // ── as cordas queimando e as pedras caindo (a que está em cima de uma peça de roda cai NELA e passa a pesar nela) ──
     for (const gr of grupos) {
       if (gr.state === 'burn') {
         if (!ctx.paused()) gr.t += dt; // (a corda só solta depois da cena do dado queimando)
@@ -972,8 +1022,8 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
         if (gr.foot <= fl) {
           gr.foot = fl;
           gr.state = 'down';
-          if (gr.cesto) {
-            ladoB.mass += TAM.P.peso;
+          if (gr.alvo) {
+            lado[gr.alvo].mass += gr.peso;
             ctx.sfx('weightDown');
           } else {
             for (const i of gr.cells) stoneOn[i] = true;
@@ -984,29 +1034,31 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       gr.g.position.y = gr.foot;
       setBoxes(gr);
     }
-    // ── a roda (a regra da s3) e as placas ──
+    // ── as duas rodas (a regra da s3) e as placas ──
     roda.update(ctx.paused() ? 0 : dt);
+    roda2.update(ctx.paused() ? 0 : dt);
     placeWheel();
-    {
-      // (a arte) no ar, o GRANDE balança: mais enquanto a roda anda, e vai se acalmando; pousado, para
-      const up = Math.min(1, Math.max(0, (centroY - 0.12) / 0.3));
-      const want = up * (roda.moving ? 1 : 0.2);
-      swayA += (want - swayA) * Math.min(1, dt * (want > swayA ? 2.5 : 0.35));
-      centroSw.rotation.x = swayA * 0.035 * Math.sin(t * 2.2);
-      centroSw.rotation.z = swayA * 0.02 * Math.sin(t * 1.7 + 1.1);
+    // (a arte) no ar, o GRANDE balança: mais enquanto a roda anda, e vai se acalmando; pousado, para
+    for (const [G, y, rd] of [[CEN, centroY, roda], [PS, sY, roda2]] as const) {
+      const up = Math.min(1, Math.max(0, (y - 0.12) / 0.3));
+      const want = up * (rd.moving ? 1 : 0.2);
+      G.swayA += (want - G.swayA) * Math.min(1, dt * (want > G.swayA ? 2.5 : 0.35));
+      G.sw.rotation.x = G.swayA * 0.035 * Math.sin(t * 2.2);
+      G.sw.rotation.z = G.swayA * 0.02 * Math.sin(t * 1.7 + 1.1);
     }
     for (const p of plates) p.update(dt);
-    // o IGUAL da roda: aceso quando os dois lados pesam o mesmo e ela está parada
-    const igual = roda.equal && !roda.moving;
-    igualP.fire = (igualP.fire ?? 0) + ((igual ? 1 : 0) - (igualP.fire ?? 0)) * Math.min(1, dt * 6);
-    igualP.mat.color.setScalar(0.62 + 0.38 * (igualP.fire ?? 0));
+    // o IGUAL de cada roda: aceso quando os dois lados pesam o mesmo e ela está parada
+    for (const [P, rd] of [[igualP, roda], [igual2P, roda2]] as const) {
+      const igual = rd.equal && !rd.moving;
+      P.fire = (P.fire ?? 0) + ((igual ? 1 : 0) - (P.fire ?? 0)) * Math.min(1, dt * 6);
+      P.mat.color.setScalar(0.62 + 0.38 * (P.fire ?? 0));
+    }
     // a corda sob a mira clareia
     const aimed = aimIdx;
     aimIdx = -1;
     for (const gr of grupos) if (gr.state === 'hang') gr.ropeMat.color.setHex(aimed === gr.k && armed() ? 0xe0b878 : 0x8a7550);
     if (aimed === 100) for (const b of partes25) b.highlight(true);
-    // ── o quadro: os soquetes, a cópia ao vivo, a leitura ──
-    for (let j = 0; j < socks.length; j++) socks[j].color.setHex(solved ? 0xffd36b : j < used ? 0xff7a2e : 0x2a1a14);
+    // ── o quadro: a cópia, a leitura ──
     if (solved) live.draw(ALVO.p, lines(), '#ffd36b', 1.2);
     else if (fase === 'erro') {
       // (L2/L3, DESIGN.md §159) a cópia não pisca o que ele escreveu: a Casa recusa e, no escuro, a sala volta ao começo (o giz da lousa apagado)
@@ -1018,8 +1070,8 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       }
     } else {
       live.draw([], [], '#ffb048', COPY_GLOW); // (L2: a cópia não acompanha ao vivo; fica vazia até a Casa aceitar)
-      // a leitura: as duas cordas caíram, nada se mexe, e o dado de Peso descansa numa placa livre (depois de um erro, ele volta antes)
-      if (used === SALA.n && settled() && !releaseDie && dieCell() >= 0) {
+      // a leitura (o julgamento, L3): nada se mexe e o dado de Peso descansa numa placa livre (depois de um erro, ele volta antes)
+      if (settled() && !releaseDie && dieCell() >= 0) {
         if (!ctx.paused()) readT += dt;
         if (readT > SALA.tempo.leitura) {
           readT = 0;
@@ -1038,7 +1090,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       } else readT = 0;
     }
     glow += ((solved ? 1 : 0) - glow) * Math.min(1, dt * 4);
-    for (const p of [...modelo.panels, ...frase.panels]) {
+    for (const p of modelo.panels) {
       p.fire = glow;
       p.mat.color.setScalar(0.62 + 0.38 * glow);
     }
@@ -1118,15 +1170,16 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       state: () => ({
         solved,
         fase,
-        used,
         door: +doorK.toFixed(2),
-        grupos: grupos.map((g) => `${g.cesto ? 'cesto' : g.cells.join('-')}:${g.state}`),
+        grupos: grupos.map((g) => `${g.cells.join('-')}${g.alvo ? `>${g.alvo}` : ''}:${g.state}`),
         roda: { k: +roda.k.toFixed(2), a: roda.mass('a'), b: roda.mass('b'), igual: roda.equal, moving: roda.moving },
+        roda2: { k: +roda2.k.toFixed(2), a: roda2.mass('a'), b: roda2.mass('b'), igual: roda2.equal, moving: roda2.moving },
         down: drawing(),
         giz: readChalk().map((g) => g.key).sort(),
         alvo: { p: ALVO.p, giz: ALVO_GAPS },
         die: dieCell(),
         inBasket: inBasket(),
+        inQ: inQ(),
         releaseDie,
         p25: { fase: fase25, ok: ok25, pedra: st25, casa: leCasa25(), aberto: !stone25On },
       }),
@@ -1134,6 +1187,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       rope: (k: number) => [grupos[k].rx, grupos[k].yTop + 0.06, grupos[k].rz],
       cell: (i: number) => cell(i),
       basket: () => [sock.x, sock.y, sock.z],
+      basketQ: () => [sockQ.x, sockQ.y, sockQ.z],
       gap: (a: number, b: number) => samples.find((s) => s.key === gapKey(a, b))?.pts,
       casa25: () => (casa25 ? { c: casa25.c.toArray(), n: n25.toArray(), H: casa25.H } : null),
       sock25: () => sock25.toArray(),
@@ -1162,18 +1216,19 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#0b0a0a', near: 12, far: 40 },
     ambient: { color: 0x6c6a70, intensity: 1.0 },
-    boxes: [...boxes, ...kit.boxes, ...grupos.flatMap((g) => g.boxes.map((x) => x.b)), centroBox, ...cestoBoxes.map((c) => c.b), stone25Box],
-    sockets: [sock, { x: sock25.x, y: sock25.y + 0.08, z: sock25.z, r: 0.25 }],
+    boxes: [...boxes, ...kit.boxes, ...grupos.flatMap((g) => g.boxes.map((x) => x.b)), centroBox, ...cestoBoxes.map((c) => c.b), PS.box, ...CQ.bx.map((c) => c.b), stone25Box],
+    sockets: [sock, sockQ, { x: sock25.x, y: sock25.y + 0.08, z: sock25.z, r: 0.25 }],
     interactables: niche25 ? [niche25.interactable] : [],
     ambience: { size: 0.85 },
     rects: (feetY: number) => {
       const out: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.9)];
       if (feetY > GAL - 1) out.push(...entrance.rects());
       else {
-        // (o centro e o cesto ficam sempre no caminho: em cima, a 1 m, ninguém passa por baixo; embaixo, estão no chão)
-        out.push([c4[0] - TG.w / 2 - 0.02, c4[1] - TG.w / 2 - 0.02, c4[0] + TG.w / 2 + 0.02, c4[1] + TG.w / 2 + 0.02]);
+        // (os GRANDES e os cestos ficam sempre no caminho: em cima, ninguém passa por baixo; embaixo, estão no chão; o cesto Q, no ar, à altura do peito)
+        for (const c of [c4, c1]) out.push([c[0] - TG.w / 2 - 0.02, c[1] - TG.w / 2 - 0.02, c[0] + TG.w / 2 + 0.02, c[1] + TG.w / 2 + 0.02]);
         out.push([c3[0] - CW / 2, c3[1] - CW / 2, c3[0] + CW / 2, c3[1] + CW / 2]);
-        for (const g of grupos) if (g.state === 'down' && !g.cesto) out.push(...g.rects);
+        out.push([c2[0] - QW / 2, c2[1] - QW / 2, c2[0] + QW / 2, c2[1] + QW / 2]);
+        for (const g of grupos) if (g.state === 'down' && !g.alvo) out.push(...g.rects);
       }
       return out;
     },
@@ -1278,16 +1333,16 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       return 0;
     },
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
-    // o dado de Peso numa placa, no cesto ou em cima do centro fica (é ele que faz a Casa ler e a roda andar); o de Fogo volta sozinho; depois do
-    // erro, o de Peso também volta
-    holdsDie: () => !releaseDie && ctx.die.face === 2 && (plates.some((p) => p.holds()) || inBasket() || onCentro()),
+    // o dado de Peso numa placa, num cesto ou em cima de um GRANDE fica (é ele que faz a Casa ler e as rodas andarem); o de Fogo volta sozinho;
+    // depois do erro, o de Peso também volta
+    holdsDie: () => !releaseDie && ctx.die.face === 2 && (plates.some((p) => p.holds()) || inBasket() || onCentro() || inQ() || onS()),
     exitReached: () => solved && ctx.player.pos.z < Z0 - 1.2 && Math.abs(ctx.player.pos.x - SALA.porta.x) < 1.2,
     update(dt, t) {
       kit.tick(dt, t);
       update(dt, t);
     },
     recomecar,
-    estado: () => ({ fase, used, grupos: grupos.map((g) => g.state), giz: ctx.chalk.dotsOn(gridFloor).length > 0, solved }),
+    estado: () => ({ fase, rodas: [+roda.k.toFixed(2), +roda2.k.toFixed(2)], grupos: grupos.map((g) => g.state), giz: ctx.chalk.dotsOn(gridFloor).length > 0, solved }),
     reset() {
       resetGrade();
       solved = false;
@@ -1310,25 +1365,25 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       }
     },
     skip() {
-      // resolvida: a pequena no cesto, o cesto embaixo (o centro em cima), a barra 5-7 no chão, a cópia de ouro e a porta aberta, sem som
+      // resolvida: a pequena no cesto A e o cesto embaixo (o centro em cima), a pedra do canto no cesto Q e o GRANDE da placa 1 erguido, a barra
+      // 5-7 no chão, a cópia de ouro e a porta aberta, sem som
       for (const k of SALA.solucao.queima) {
         const gr = grupos[k];
         gr.state = 'down';
         gr.ropeMat.color.setHex(0x2a2018);
         setRope(gr, (RT - gr.yTop) * 0.45);
-        if (gr.cesto) ladoB.mass += TAM.P.peso;
+        if (gr.alvo) lado[gr.alvo].mass += gr.peso;
         else for (const i of gr.cells) stoneOn[i] = true;
       }
-      roda.set(0);
-      wheelK = 0;
-      for (const [i, p] of plates.entries()) p.force(stoneOn[i] || i === CE.c);
+      roda.set(SALA.solucao.rodas[0]);
+      roda2.set(SALA.solucao.rodas[1]);
       placeWheel();
+      for (const [i, p] of plates.entries()) p.force(stoneOn[i] || (i === CE.c && wheelK < 0.02) || (i === RO.centro.c && wheelK > 0.98) || (i === R2.peca.c && wheel2K > 0.98));
       for (const k of SALA.solucao.queima) {
         grupos[k].foot = floorOf(grupos[k]);
         grupos[k].g.position.y = grupos[k].foot;
         setBoxes(grupos[k]);
       }
-      used = SALA.n;
       solved = true;
       glow = 1;
       doorK = 1;

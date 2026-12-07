@@ -302,6 +302,21 @@ as tábuas pesam nem que queimam). **Força: 0** (são pesos e fogo de tábuas; 
 **Força:** 0. As tábuas com CONFIRMADO são da Casa e dos condenados antigos; não falam do Escrivão. (As que terminam em pergunta, força 3,
 ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 
+### As Gangorras (s6; no jogo, `rooms/c2gangorras.ts`; conferida com a sala refeita em 07/12: DESIGN.md §174 e §174.2)
+| o quê | pt | en | es |
+|---|---|---|---|
+| nome (o apelido dela; fica, §164) | As Gangorras | The Seesaws | Los Balancines |
+| legenda | Esse chão eu conheço. | I know this floor. | Este suelo lo conozco. |
+| título dos autos | FAZER (`fazer`; não bate; lê-se com os outros títulos, no cap. 5) | | |
+| erro (a recusa de sempre, L3, `story/recusa.ts`; era «O fogo escreveu outra coisa.») | A Casa recusou · Tudo voltou ao lugar. | The House refused · Everything is back in place. | La Casa lo rechazó · Todo volvió a su lugar. |
+
+- **A legenda fica.** É o chão do Fio de Fogo de novo: ele reconhece, não explica. Não diz calha, óleo, ordem nem gasto; lembra o chão, não a
+  lição do Fio («fogo no centro»), que é a suposição que a sala derruba.
+- **Sem pensamento nem fala.** Saíram «ACENDER UM» e o soquete; nada entra no lugar. Uma frase sobre a ordem dos fogos ou a calha que se gasta
+  seria a dica que a régua proíbe.
+- **O título dos autos fica FAZER**, com outro porquê: antes repetia a porta; agora a porta pede DIZER e os autos registram FAZER («dizer era
+  fazer», sem ninguém dizer; os dois glifos diferem por uma linha). DIZER já é da s15. Não ajuda no puzzle. **Força: 0.**
+
 ### A Balança Acesa (s7; no jogo, `rooms/c2balancaacesa.ts`; conferida com o puzzle refeito em 06/12: DESIGN.md §169 e §169.2)
 | o quê | pt | en | es |
 |---|---|---|---|
@@ -457,7 +472,7 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
   camada mais funda do puzzle. A nova constata o que se vê de quem entra, a fuligem preta em cima das canaletas de parede, das prateleiras e dos nove
   (a arte, DESIGN §143.7): o fogo correu muito ali. As prateleiras de F e G estão à vista de qualquer jeito; ela não diz que o fogo desce, nem
   devagar, nem que dá tempo. Força 0.
-- **O erro fica:** a família da s6 («O fogo escreveu outra coisa.») e da s13 («O peso e o giz escreveram outra coisa.»); diz só que o desenho não é o
+- **O erro fica:** a família da s6 de antes («O fogo escreveu outra coisa.»; hoje a s6 usa a recusa comum) e da s13 («O peso e o giz escreveram outra coisa.»); diz só que o desenho não é o
   do modelo, e a cópia que pisca mostra o quê.
 - **Sem pensamento e sem fala do dado.** O fogo que desce a parede se mostra sozinho; uma frase ali seria a dica. Nem ao achar a p26 (o pensamento
   de toda folha achada basta).

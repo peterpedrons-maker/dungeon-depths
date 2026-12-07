@@ -253,7 +253,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | s10 O Arquivo Alto | 64 · 1 em 64 | 12 min / 6 min | 1 0 1 1 0 | — | **refazer** · **feito (06/12, §17): 8192 · 1 em 8192, 11 h / 20 min, 3 2 2 2 3, faixa 3** |
 | s11 · C8 | ~1 h ao acaso | 1 h / 15 min | 2 2 2 3 3 | 4 | **fica** |
 | s12 A Lacuna | 420 escritas · 1 em 420 | 1,5 h / 8 min | 2 1 2 0 2 | — | **sobe** |
-| s13 A Lousa de Giz | 150 · 1 em 150 | 40 min / 10 min | 2 2 2 1 2 | — | **sobe** |
+| s13 A Lousa de Giz | 150 · 1 em 150 | 40 min / 10 min | 2 2 2 1 2 | — | **sobe** · **feito (07/12, `DESIGN.md` §175): sem «ACENDER DOIS», a 2ª roda (um GRANDE na placa 1, o cesto Q no ar em cima do canto 2) e a pedra que cai no que está embaixo dela; 2208 · 1 em 2208; ~12,7 h / 14 min, quem não lê o modelo ~1,6 h; o elo mais fraco, quem entendeu as rodas e não faz a conta, ~6,5 min; 3 2 2 1 3, faixa 3** |
 | s14 O Móbile | 192 · 1 em 192 | 35 min / 8 min | 2 1 2 0 2 | — | **sobe** |
 | s15 A Balança que Fala | 12 · 1 em 12 | 3 min / 8 min | 2 0 1 1 0 | — | **refazer** · **feito (06/12, §16): 3456 · 1 em 3456, 31 h / 20 min, 3 2 2 2 3, faixa 3** |
 | s16 O Fio Pesado | 1760 · 1 em 1760 | 3 h / 15 min | 3 2 3 1 3 | 4 | **fica** |
@@ -298,7 +298,7 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
    de 1 em 100, como se mede na s3). 1 sessão cada.
 8. **s5, refazer**: três lousas viram uma, maior (4 × 4), sem «ACENDER N», sem cópia; as barras encadeadas. 1 sessão. **[Feito em 07/12, `DESIGN.md` §173: como pedido, e o que faltava para ser difícil veio do lugar: o ditado de três palavras na mesma lousa (as pedras caídas ficam: planeja-se de trás para a frente) e cada quadro numa parede, lido de frente para ela. As barras encadeadas são um X: o elo solta só a de baixo.]**
 9. **s6, s13 e s14, subir o espaço** (cada uma 1 sessão): s6 com duas gangorras a mais e duas ignições sem número na porta (de 144 para ~2300) **[s6 feita em 07/12, `DESIGN.md` §174: as duas ignições sem número, julgadas na placa; com FAZER a ordem dos fogos não decidia nada (todo par de pontos vizinhos é linha), e a porta passou a DIZER, que tem a coluna sem linha: o 1º fogo é para GASTAR uma calha. Três gangorras a mais, não duas: a 3ª pedra fecha a corrida de dois fogos entrando juntos no centro]**; s13
-   sem «ACENDER DOIS» e com uma 2ª roda (de 150 para ~1200); s14 com o número do funil livre (0 a 5) e um 2º funil no Q (de 192 para ~2300).
+   sem «ACENDER DOIS» e com uma 2ª roda (de 150 para ~1200) **[s13 feita em 07/12, `DESIGN.md` §175: como pedido. A 2ª roda deu a ideia: um GRANDE em cima do ponto 1, que já parece certo, e tem de SAIR para o dado ter onde ficar; o contrapeso dele é um cesto no ar embaixo da pedra de um canto, que por isso se queima. O curso da 1ª roda ficou curto (embaixo do cesto não cabe o dado), senão a 1ª roda parada no meio dava outra resposta]**; s14 com o número do funil livre (0 a 5) e um 2º funil no Q (de 192 para ~2300).
 10. **s12, subir**: dois nomes repetidos (só se ergue depois de mudar o mundo para o nome ter um sentido só) e uma 2ª casa no PEGAR (de 420 para
     ~3000 escritas). 1 sessão.
 11. **s3, subir**: a placa da porta do lado de baixo, alcançável só de dentro do elevador DESCENDO (o dado tem de ir junto e voltar a pesar): o

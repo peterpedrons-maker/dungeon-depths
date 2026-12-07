@@ -29,7 +29,13 @@ export const ROOM_AUTOS: Record<string, string> = {
   // capítulo 2 (HISTORIA.md D3, F2; a sugestão do enigmista em docs/cap2/puzzles.md, «Os títulos dos autos»). A Placa, Os Quatro Pratos e O
   // Contrapeso esperam (PLACA, IGUAL, PENA); A Casa das Máquinas é respiro.
   'A Lousa de Pedra': 'pedra', // (bate: ela entendeu; e é aqui que o PEDRA do Pano, no cap. 1, passa a se ler, pelo rótulo do pedestal)
-  'As Gangorras': 'fazer', // (não bate: ela nomeou a máquina, os autos o que o fogo faz; o mesmo glifo da porta e do segredo do Fio)
+  // (não bate: ela nomeou a máquina; os autos, o ato. Desde a sala refeita (07/12, DESIGN.md §174 e §174.2) a porta pede DIZER e o título deixou
+  // de repetir a porta: a porta pede DIZER, os autos registram FAZER. «Dizer era fazer» (HISTORIA.md A), sem ninguém dizer; os dois glifos
+  // diferem por uma linha só (0–4 no FAZER, 4–5 no DIZER). No mapa do caderno, FAZER (s6) · DIZER (s15) · ESCREVER (s16). Lê-se com os outros
+  // títulos (cap. 5); antes, só quem achou o segredo do Fio (cap. 1, o mesmo glifo, «Dizer é fazer.») o reconhece. Não ajuda no puzzle: não diz
+  // ordem, calha nem gasto, e o modelo com a cópia é o DIZER da porta. DIZER fica de fora: já é o título da Balança que Fala (o critério da Lousa
+  // de Giz); ACENDER é da Balança Acesa, FOGO do Fio, ORDEM da Casa Escreve (e entregaria a sala). Narrador, 07/12. Força 0 na escada E2)
+  'As Gangorras': 'fazer',
   // (o verbo da linha 1, «VOCÊ ACENDER CASA», em cima de uma balança: o ato posto no prato, a medida da linha 2 sem dizê-la. Na sala refeita
   // (06/12, DESIGN.md §169 e §169.2) o que se acende e o que se pesa se separam: a lei conta o que arde, a balança o que caiu. O título continua
   // cabendo (é o verbo das frases da moldura) e não ajuda: lido como «o que cai, arde», reforça a suposição que a sala derruba. Lê desde o cap. 1.

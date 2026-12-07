@@ -31,7 +31,7 @@
 | 10 | **O Arquivo Alto** | Peso + Fogo + giz | faixa 3 | **refeita (06/12, DESIGN §167):** as frases que pesam: os boatos são doze tábuas de madeira nas bacias (pesam pelo tamanho); o Fogo queima a tábua e a tira do prato e da conta da lei; as frases ACENDER falam do próprio fogo; a lisa do CRIME (o giz lê); o boato verdadeiro tem de queimar (no jogo, `?cap2=1`) | `verify_c2_arquivo` |
 | 11 | O Mirante dos Pesos | (as três no segredo) | respiro 2 | de cima, o salão de pesos; a Balança grande (o achado de PENA); a folha p24; a constelação C8 (gema; escondida embaixo de uma lona, refeita em 05/12) | `verify_c2_constelacoes` (C8) |
 | 12 | A Lacuna | Peso + Fogo + giz | 7 | o giz escreve o NOME em «PEGAR PEDRA ▢ E PEDRA ▢»; o fogo acende a ordem e queima a corda que falta; o nome não é o peso | `verify_c2_lacuna` |
-| 13 | A Lousa de Giz | Peso + Fogo + giz | 7 | o fogo derruba as pedras, o dado põe o último ponto, o giz risca as linhas: JULGAR (e a cruz MAIS é a armadilha) | `verify_c2_lousa_giz` |
+| 13 | A Lousa de Giz | Peso + Fogo + giz | faixa 3 | **refeita (07/12, DESIGN §175):** a pedra cai no que está embaixo dela (placa ou peça de roda); duas rodas: o centro sobe pela 1ª, e o GRANDE da placa 1 (o ponto que já parece certo) sobe pela 2ª para o dado ter onde ficar; o cesto dela, no ar, enche com a pedra de um canto; sem «ACENDER DOIS» | `verify_c2_lousa_giz` |
 | 14 | O Móbile | Peso + Fogo + giz | 8 | uma balança pendurada em outra; o fogo tira e põe pesos, «COLOCAR ▢ PEQUENO»: o número antes da coisa é quantidade | `verify_c2_movel` |
 | 15 | A Balança que Fala | Peso + Fogo | faixa 3 | **refeita (06/12, DESIGN §166):** as cordas cruzadas: seis arcos com duas roldanas, uma coisa em cima de cada prato; a ALTURA pela regra da roda é a informação que falta (o CINCO não está em frase nenhuma); o leve recolhido só cai depois do par, no outro prato (no jogo, `?cap2=1`) | `verify_c2_cestos` |
 | 16 | O Fio Pesado | Peso + Fogo + giz | 9 | escrever ESCREVER: o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede, o giz risca a linha (no jogo, `?cap2=1`) | `verify_c2_fio_pesado` |
@@ -650,6 +650,9 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 - **Segredo:** ~~a folha **p25** (3.5)~~ foi para a s13.
 
 ### s13 · A Lousa de Giz · nível 7 · Fogo + Peso + giz · `verify_c2_lousa_giz.mjs`
+> **3ª rodada (enigmista, 07/12; DESIGN.md §175; PUZZLES.md, Sala 38): a de hoje.** Sem «ACENDER DOIS» e com uma 2ª roda (um GRANDE na placa 1, o
+> cesto Q no ar em cima do canto 2); a 1ª roda com o curso curto; a cruz MAIS deixou de ser a armadilha (o dado não cabe embaixo do cesto). O que
+> segue é a 2ª rodada, que ficou como histórico.
 > **2ª rodada (enigmista, 30/11: no jogo, `rooms/c2lousagiz.ts`; DESIGN.md §140; PUZZLES.md, Sala 38).** A ficha abaixo virou a regra da C8
 > (s11, um segredo), que entrou antes no jogo com a mesma máquina: queimar duas barras, o dado embaixo da pedra que não é dele, o giz nas duas
 > linhas por cima das placas que ficam em cima. Para a s13 ser a versão do caminho, mais pesada e não repetida, a novidade é **tirar um ponto**:
@@ -923,7 +926,7 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
 | 2 | IGUAL | lê | (F2: títulos com IGUAL e PENA nas s1 a s3) |
 | 3 | PENA | depois (s11) | a laje que pende, sem dizer de quê |
 | 5 | PEDRA | lê (rótulo na sala) | |
-| 6 | FAZER | depois | o glifo que a sala escreve |
+| 6 | FAZER (narrador, 07/12: fica) | depois (cap. 5) | era o glifo da porta; com a porta em DIZER (§174), os autos dizem o ato: «dizer era fazer» (`textos.md` §3) |
 | 7 | CONTAR | depois | a Casa conta os boatos no erro; a mania dela |
 | 8 | PONTE | depois (cap. 5) | |
 | 10 | CRIME | lê (a tábua mais velha) | |
