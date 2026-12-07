@@ -8242,3 +8242,20 @@ soquete); a 2ª pedra em corda (GRANDE) por cima do prato da direita e o olhal d
 elas; a recusa da ordem apaga as três casas de uma vez (um pó por casa); os dois UM e os dois CINCO têm o mesmo número talhado (se a arte quiser
 desgastá-los diferente, sem tocar no número). **[narrador]** nenhum texto novo; se quiser, anotar no `LINGUA.md` a leitura em sequência («PEGAR PEDRA
 TRÊS E PEDRA PEQUENO»: a pequena do que sobra). A q12 (CRIME) não muda. **[sonoplasta]** nada novo (o pó do boato e as correntes, uma por pedra).
+
+### 177.1. A arte da Lacuna subida: dois lampiões, o grampo e o nó das cordas (cenógrafo, 07/12)
+
+Nada do puzzle mudou: o bloco `SALA`, as pedras, os nomes, as cordas (a mesma espessura, a mesma cor, o mesmo lugar), a estela, as casas e o
+soquete ficaram como o enigmista deixou (`verify_c2_lacuna` ok; `verify_colisao --sala 37`, resolvida e não, sem buracos).
+- **A luz da estela:** com a 3ª casa a frase tem 5,7 m; o lampião único, no meio, deixava a casa 3 com ~40% da luz da casa 2 e o soquete na
+  penumbra. Agora são **dois lampiões iguais**, simétricos em volta do meio da frase (x da frase ± 1,875 m, a mesma altura e o mesmo quente pálido,
+  15 cada em vez de 20): o da esquerda pende do **estribo da rachadura** da viga do meio e alcança o soquete e a casa 1; o da direita fica **no
+  meio das duas cordas** (o x do prato da direita), para nenhuma das duas pedras penduradas pegar mais luz que a outra. As três casas ficam entre
+  80% e 100% uma da outra; na captura da leitura, a região do soquete e de PEGAR PEDRA passou de 36 para 46 de brilho. Balançam fora de fase.
+- **As cordas:** o olhal da viga, que era uma caixinha, virou um **grampo** de ferro abraçando a aba de baixo da viga em I (chapa, orelhas,
+  parafusos) com a **argola** por onde a corda sobe; no olhal da pedra, um **nó** com a ponta solta, no material da corda (queima e escurece junto
+  e cai com a pedra). Os dois iguais: nenhuma corda se destaca. O grampo ganhou a caixa do dado.
+- **A fila de 3 GRANDES e 2 pequenas** (9 cm) e **a recusa que apaga as três casas** (um pó por casa, ao mesmo tempo) foram conferidas no jogo e
+  ficaram como estão. **Os dois CINCO e os dois UM não ganharam desgaste diferente:** o puzzle diz que nada separa os dois CINCO, e uma marca na
+  pedra seria uma pista falsa de que algo separa.
+- A sombra de contato no pé da estela e o caminho gasto na frente dela acompanham a largura nova (até o soquete).

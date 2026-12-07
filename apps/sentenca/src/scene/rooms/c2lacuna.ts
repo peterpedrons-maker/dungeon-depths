@@ -467,8 +467,20 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     kit.group.add(r.g);
     r.mesh.userData.noCollide = true;
     kit.group.add(r.mesh);
-    // o olhal de ferro na viga, de onde ela pende
-    B.add(placed(new THREE.BoxGeometry(0.12, 0.04, 0.14), M.ironDark, r.x, PO.y - 0.02, r.z));
+    // (a arte, §177.1) o NÓ da corda no olhal da pedra (no material da corda: queima e escurece junto, e fica preso na pedra que caiu), com a ponta
+    // solta para o lado. Igual nas duas cordas: nenhuma das duas se destaca
+    const knot = new THREE.Mesh(mergeGeometries([new THREE.BoxGeometry(0.055, 0.045, 0.05).translate(0, cs.h + 0.1, 0), new THREE.BoxGeometry(0.022, 0.08, 0.022).translate(0.034, cs.h + 0.065, 0.012)])!, mat);
+    knot.userData.noCollide = true;
+    r.g.add(knot);
+    // o OLHAL na viga, de onde ela pende (a arte, §177.1): um grampo de ferro abraçando a aba de baixo da viga em I (a chapa por baixo e as duas
+    // orelhas pelos lados, com os parafusos) e a argola forjada, por onde a corda passa e sobe até a chapa. Os dois iguais, na mesma linha
+    B.add(placed(new THREE.BoxGeometry(0.1, 0.03, 0.3), M.ironDark, r.x, PO.y - 0.015, r.z));
+    for (const s of [-1, 1]) {
+      B.add(placed(new THREE.BoxGeometry(0.1, 0.09, 0.02), M.ironDark, r.x, PO.y + 0.015, r.z + s * 0.14));
+      B.add(placed(new THREE.BoxGeometry(0.03, 0.03, 0.03), M.iron, r.x, PO.y + 0.03, r.z + s * 0.155));
+    }
+    B.add(placed(new THREE.TorusGeometry(0.036, 0.011, 4, 10), M.iron, r.x, PO.y - 0.066, r.z));
+    boxes.push({ min: V(r.x - 0.06, PO.y - 0.11, r.z - 0.16), max: V(r.x + 0.06, PO.y, r.z + 0.16) });
     r.flame.center.set(0.5, 0);
     r.flame.scale.set(0.12, 0.18, 1);
     r.flame.visible = false;
@@ -551,10 +563,12 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     return { zona, partes, ins, casas, pedras: o.pedras, socket, fase: 'apagada', step: 0, wait: 0, fila: [], key: o.key };
   };
   // a estela: o pé, o corpo, a capa; a faixa lavrada onde a frase está; o SOQUETE (uma prateleira com a cuba de ferro), à esquerda do começo
+  let estela: [number, number] = [FR.x - 3, FR.x + 3];
   const ordem = (() => {
     const total = FR.partes.reduce((a, p) => a + insW(p, FR.size), 0) + (FR.partes.length - 1) * (FR.casa + 2 * FR.vao);
     const sx0 = FR.x - total / 2 + SALA.soquete.dx - 0.35;
     const sx1 = FR.x + total / 2 + 0.3;
+    estela = [sx0 - 0.4, sx1 + 0.4]; // (com os pilaretes: para a sombra de contato no pé dela)
     const D = 0.3;
     const SH = 2.5;
     B.stone(sx1 - sx0 + 0.24, 0.2, D + 0.3, M.dressed, (sx0 + sx1) / 2, 0.1, FR.z - D / 2);
@@ -672,12 +686,12 @@ export function buildC2Lacuna(ctx: Ctx): Room {
   };
   const podeAcender = (o: Ordem) => !(o.fase === 'corre' || o.fase === 'espera' || (o === ordem && !armed()));
 
-  let lamp: { pivot: THREE.Group; flame: THREE.Sprite } | null = null; // (o lampião da estela: balança de leve, a chama anda)
+  const lamps: { pivot: THREE.Group; flame: THREE.Sprite }[] = []; // (os lampiões da estela: balançam de leve, a chama anda)
   // ══ A ARTE (cenógrafo, DESIGN.md §139.1): a sala de içar ══
   // Para que servia: aqui a Casa pesava pedras ditadas. Quem ditava escrevia a ordem na estela, a Casa içava as pedras nomeadas pelo pórtico, e quem
   // assistia (e conferia) ficava na galeria, em cima. Verga, não arco (o capítulo 2): três VIGAS de pedra atravessam o alto em mísulas, a do meio
-  // rachou e levou um estribo; embaixo da galeria, três LESENAS com mísulas seguram a borda dela. A luz do puzzle: o LAMPIÃO pendurado da viga do
-  // meio em cima da faixa de escrever (a estela acesa de frente, sem a sombra do pórtico nem da cartela, que ficam na frente dele) e a luz fria de
+  // rachou e levou um estribo; embaixo da galeria, três LESENAS com mísulas seguram a borda dela. A luz do puzzle: os dois LAMPIÕES pendurados da
+  // viga do meio em cima da faixa de escrever (§177.1) (a estela acesa de frente, sem a sombra do pórtico nem da cartela, que ficam na frente dele) e a luz fria de
   // cima da balança (a de antes). Os nomes e a frase são o que mais se lê; o resto é pedra no escuro.
   {
     const BY = TETO - 0.55;
@@ -700,49 +714,59 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       boxes.push({ min: V(x - 0.31, 0, GZ - 0.1), max: V(x + 0.31, top, GZ) });
       rects.push([x - 0.31, GZ - 0.1, x + 0.31, GZ + 0.05]);
     }
-    // O LAMPIÃO em cima da faixa da estela: a corrente longa da viga do meio, a gaiola escura, o vidro quente e a chama (balança de leve)
-    const LX = FR.x;
+    // OS LAMPIÕES em cima da faixa da estela: a corrente longa da viga do meio, a gaiola escura, o vidro quente e a chama (balançam de leve).
+    // (§177.1) Com a 3ª casa a frase ficou com 5,7 m (6,1 m com o soquete): um lampião só, no meio, deixava a casa 3 com 40% da luz da casa 2 e o
+    // soquete na penumbra. Agora são DOIS, simétricos em volta do meio da frase (FR.x ± 1,875): o da esquerda pende do estribo da rachadura
+    // (x ≈ -2,86) e ilumina o soquete e a casa 1; o da direita fica no meio das duas cordas (x do prato da direita), para nenhuma das duas pedras
+    // penduradas pegar mais luz que a outra. As três casas ficam entre 80% e 100% uma da outra.
     const LZ = -9.95; // (na frente da faixa, atrás do pórtico: a luz bate na estela de frente e a sombra do pórtico cai para o outro lado)
-    const LT = 3.8; // (o alto da gaiola; a chama a ~3,55: 1,9 m da frase e acima dela, como as tochas)
+    const LT = 3.8; // (o alto da gaiola; a chama a ~3,55: 2,2 m ou mais da frase e acima dela, como as tochas)
     const lampMat = new THREE.MeshBasicMaterial({ color: 0x16181c });
     const glassMat = new THREE.MeshBasicMaterial({ color: 0xff9a40, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending });
-    const pivot = new THREE.Group();
-    pivot.position.set(LX, BY, LZ);
-    const parts: THREE.BufferGeometry[] = [];
-    const put = (g: THREE.BufferGeometry, px: number, py: number, pz: number) => {
-      const gg = (g.index ? g.toNonIndexed() : g).translate(px, py, pz);
-      if (gg.attributes.uv) gg.deleteAttribute('uv');
-      parts.push(gg);
-    };
     const drop = BY - LT;
-    put(chainGeometry([V(0, 0, 0), V(0, -drop + 0.03, 0)], 0.08, 0.012), 0, 0, 0);
-    put(new THREE.TorusGeometry(0.035, 0.01, 4, 8), 0, -drop - 0.0, 0);
-    put(new THREE.ConeGeometry(0.13, 0.08, 4).rotateY(Math.PI / 4), 0, -drop - 0.05, 0); // o chapéu
-    put(new THREE.BoxGeometry(0.2, 0.02, 0.2), 0, -drop - 0.09, 0);
-    for (const [cx, cz] of [[-0.09, -0.09], [0.09, -0.09], [-0.09, 0.09], [0.09, 0.09]]) put(new THREE.BoxGeometry(0.02, 0.2, 0.02), cx, -drop - 0.2, cz);
-    put(new THREE.BoxGeometry(0.2, 0.03, 0.2), 0, -drop - 0.31, 0); // a base
-    const cage = new THREE.Mesh(mergeGeometries(parts)!, lampMat);
-    cage.userData.noShadow = true; // (a luz está dentro dele)
-    cage.userData.noCollide = true; // (a gaiola tem a caixa dela, abaixo; a corrente, fina, o dado atravessa, como as dos ganchos)
-    pivot.add(cage);
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.18, 0.17), glassMat);
-    glass.position.y = -drop - 0.2;
-    glass.userData.noShadow = true;
-    glass.userData.noCollide = true; // (o vidro fosco está dentro da gaiola)
-    pivot.add(glass);
-    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
-    flame.scale.set(0.12, 0.11, 1);
-    flame.position.set(0, -drop - 0.22, 0);
-    pivot.add(flame);
-    kit.group.add(pivot);
-    kit.flameGlow(LX, LT - 0.22, LZ, 0.42); // (pequeno: maior, o brilho virava uma mancha vermelha em volta da gaiola)
-    // (a luz é um quente PÁLIDO, não o laranja das tochas: o marfim da frase apagada continua marfim de perto, e não puxa para o dourado da acesa)
-    const le = kit.light(LX, LT - 0.25, LZ, 0xffd0a0, 20);
-    le.range = 8;
-    le.shadow = true;
-    // (sem poça de luz no chão: o laranja somado na pedra escura virava manchas vermelhas, que leem como brasa no chão, perto da balança)
-    boxes.push({ min: V(LX - 0.12, LT - 0.34, LZ - 0.12), max: V(LX + 0.12, LT, LZ + 0.12) });
-    lamp = { pivot, flame };
+    const cageGeo = (() => {
+      const parts: THREE.BufferGeometry[] = [];
+      const put = (g: THREE.BufferGeometry, px: number, py: number, pz: number) => {
+        const gg = (g.index ? g.toNonIndexed() : g).translate(px, py, pz);
+        if (gg.attributes.uv) gg.deleteAttribute('uv');
+        parts.push(gg);
+      };
+      put(chainGeometry([V(0, 0, 0), V(0, -drop + 0.03, 0)], 0.08, 0.012), 0, 0, 0);
+      put(new THREE.TorusGeometry(0.035, 0.01, 4, 8), 0, -drop - 0.0, 0);
+      put(new THREE.ConeGeometry(0.13, 0.08, 4).rotateY(Math.PI / 4), 0, -drop - 0.05, 0); // o chapéu
+      put(new THREE.BoxGeometry(0.2, 0.02, 0.2), 0, -drop - 0.09, 0);
+      for (const [cx, cz] of [[-0.09, -0.09], [0.09, -0.09], [-0.09, 0.09], [0.09, 0.09]]) put(new THREE.BoxGeometry(0.02, 0.2, 0.02), cx, -drop - 0.2, cz);
+      put(new THREE.BoxGeometry(0.2, 0.03, 0.2), 0, -drop - 0.31, 0); // a base
+      return mergeGeometries(parts)!;
+    })();
+    const glassGeo = new THREE.BoxGeometry(0.17, 0.18, 0.17);
+    const LDX = 1.875;
+    for (const LX of [FR.x - LDX, FR.x + LDX]) {
+      const pivot = new THREE.Group();
+      pivot.position.set(LX, BY, LZ);
+      const cage = new THREE.Mesh(cageGeo, lampMat);
+      cage.userData.noShadow = true; // (a luz está dentro dele)
+      cage.userData.noCollide = true; // (a gaiola tem a caixa dela, abaixo; a corrente, fina, o dado atravessa, como as dos ganchos)
+      pivot.add(cage);
+      const glass = new THREE.Mesh(glassGeo, glassMat);
+      glass.position.y = -drop - 0.2;
+      glass.userData.noShadow = true;
+      glass.userData.noCollide = true; // (o vidro fosco está dentro da gaiola)
+      pivot.add(glass);
+      const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+      flame.scale.set(0.12, 0.11, 1);
+      flame.position.set(0, -drop - 0.22, 0);
+      pivot.add(flame);
+      kit.group.add(pivot);
+      kit.flameGlow(LX, LT - 0.22, LZ, 0.42); // (pequeno: maior, o brilho virava uma mancha vermelha em volta da gaiola)
+      // (a luz é um quente PÁLIDO, não o laranja das tochas: o marfim da frase apagada continua marfim de perto, e não puxa para o dourado da acesa)
+      const le = kit.light(LX, LT - 0.25, LZ, 0xffd0a0, 15);
+      le.range = 8;
+      le.shadow = true;
+      // (sem poça de luz no chão: o laranja somado na pedra escura virava manchas vermelhas, que leem como brasa no chão, perto da balança)
+      boxes.push({ min: V(LX - 0.12, LT - 0.34, LZ - 0.12), max: V(LX + 0.12, LT, LZ + 0.12) });
+      lamps.push({ pivot, flame });
+    }
     // O BANCO de quem assistia, na galeria, a oeste da entrada (pedra, sem encosto, de frente para o vão)
     {
       const bx0 = X0 + 0.35;
@@ -754,10 +778,10 @@ export function buildC2Lacuna(ctx: Ctx): Room {
       boxes.push({ min: V(bx0, GAL, bz - 0.21), max: V(bx1, GAL + 0.47, bz + 0.21) });
       rects.push([bx0, bz - 0.21, bx1, bz + 0.21, GAL + 0.47]);
     }
-    // as teias no alto dos cantos (ninguém sobe lá) e a fuligem velha em cima do lampião, na viga
+    // as teias no alto dos cantos (ninguém sobe lá) e a fuligem velha em cima dos lampiões, na viga
     kit.web(X0 + 0.05, TETO - 1.0, Z0 + 0.05, 1, 0, true, 0.9);
     kit.web(X1 - 0.05, TETO - 1.0, Z1 - 0.05, -1, 0, false, 0.8);
-    kit.soot(LX, BY, -10.0 + 0.25, 0, 1, 0.7, 0.45); // (na face da viga do meio, a de z -10)
+    for (const s of [-1, 1]) kit.soot(FR.x + s * LDX, BY, -10.0 + 0.25, 0, 1, 0.7, 0.45); // (na face da viga do meio, a de z -10)
   }
 
   // ══ A LUZ ══
@@ -773,9 +797,10 @@ export function buildC2Lacuna(ctx: Ctx): Room {
   // o caminho gasto: da entrada à escada, da escada à balança e à estela, e à porta
   kit.wear([[0, 1.4], [3.6, -0.6], [5.5, -1.4]], 1.1, GAL);
   kit.wear([[5.5, -11.4], [3.0, -6.6], [-1.0, -6.4]], 1.2);
-  kit.wear([[3.2, -9.6], [2.8, -10.4], [-1.0, -10.5]], 0.9);
+  // (§177.1) a frente da estela gasta por igual, do pé da escada até o soquete (a frase ficou mais larga: quem escreve anda a faixa toda)
+  kit.wear([[3.2, -9.6], [2.8, -10.4], [-1.0, -10.5], [-3.9, -10.4]], 0.9);
   kit.wear([[3.0, -12.0], [0, -16.6]], 1.1);
-  kit.contact(BA.x, FR.z - 0.15, 5.4, 0.9);
+  kit.contact((estela[0] + estela[1]) / 2, FR.z - 0.15, estela[1] - estela[0], 0.9);
 
   B.flush(kit);
   kit.bake();
@@ -1299,12 +1324,12 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       update(dt, t);
-      if (lamp) {
-        // (o lampião: um balanço de dois dedos, lento; a chama em quadros, como a da corda)
-        lamp.pivot.rotation.x = Math.sin(t * 0.55) * 0.006;
-        lamp.pivot.rotation.z = Math.sin(t * 0.43 + 1.1) * 0.005;
-        lamp.flame.material.map = kit.frame(t * 9 + 3, false);
-      }
+      lamps.forEach((lp, k) => {
+        // (os lampiões: um balanço de dois dedos, lento e fora de fase um do outro; a chama em quadros, como a da corda)
+        lp.pivot.rotation.x = Math.sin(t * 0.55 + k * 2.1) * 0.006;
+        lp.pivot.rotation.z = Math.sin(t * (0.43 + k * 0.07) + 1.1 + k) * 0.005;
+        lp.flame.material.map = kit.frame(t * 9 + 3 + k * 5, false);
+      });
     },
     recomecar,
     estado: () => ({ fase, pedras: pedras.map((q) => q.state), cordas: ropes.map((r) => r.state), ordem: ordem.fase, giz: ordem.casas.map((c) => temGiz(c)), solved }),
