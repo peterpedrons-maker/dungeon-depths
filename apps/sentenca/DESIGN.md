@@ -8312,6 +8312,18 @@ face do poço (x 14,5) para dentro: a cabine passa rente.
   cartela a 2,66 m, fora do alcance do dado.
 - **Para o enigmista decidir:** com o elevador lá embaixo, a lamparina se vê do pé do poço (uma janela acesa a meia altura). O vão escuro já se via
   dali; agora ele chama mais o olho. Se isso entregar demais, dá para esconder a chama de baixo com um ressalto na boca do nicho (a luz no vão fica).
+- **Nota (cenógrafo, 07/12): o ressalto e o lampião pálido.** (1) A boca do nicho da lamparina ganhou um **ressalto** de pedra lavrada, 10 cm acima
+  do piso dele e por dentro da parede do fundo (nada avança para o vão); o nicho ficou 4 cm mais fundo e a lamparina foi para trás do ressalto, com
+  a chama e o brilho abaixo da beirada dele, que tem fuligem por cima (a chama lambe a pedra). De quem olha de baixo (do pé, do elevador lá embaixo)
+  e da parada, a chama não aparece (prova: com a luz do vão apagada, não sobra nada aceso no vão). A luz do vão não mudou; da parada (-1,4) a placa
+  se lê como antes, no PC e no celular. **Fica para decidir:** do pé, o vão ainda se lê aceso, porque o claro vem da LUZ, a 12 cm da parede do fundo
+  (a mancha que estoura é a pedra, não a chama). Para apagar a «janela acesa» de baixo, a luz teria de mudar (afastá-la do fundo ou enfraquecê-la),
+  e a placa precisa de nova conferência no celular. (2) O **lampião sobre o elevador** passou do laranja forte (0xffa048, 30) a um quente pálido,
+  a cor da lamparina (0xffc890, 28; o vidro e o brilho também): o teto em volta do gancho já não tem a mancha vermelha. A altura não mudou; o claro
+  no elevador e nos dois pequenos ficou o mesmo (medido nas capturas, dentro de ±5%, que é o quanto a chama varia). Nada do puzzle mudou.
+  **Decidido (07/12): a «janela acesa» vista de baixo fica.** Ela mostra ONDE (o objetivo à vista, como pede a regra do mapa: «uma janela mostra
+  o objetivo»), não COMO: a ideia da sala é parar o elevador no meio, e isso a luz não conta. O vão escuro já se via dali; mexer na luz pioraria a
+  leitura da placa no celular.
 
 ## 179. A sala 9 do capítulo 2 vira passagem: a gaiola sobe pela manivela (`?cap2=1`; enigmista, 07/12)
 
@@ -8341,3 +8353,5 @@ desce ao patamar; o segredo: a corda do PEQUENO queimada pelo arremesso de Fogo 
 sobe. `verify_colisao --sala 34 --resolvidas` sem buracos; `npm run verificar` limpo.
 **Para os outros.** **[cenógrafo]** de dentro da gaiola a manivela fica atrás, à direita, e mal aparece (o aviso aparece perto da porta): se quiser,
 uma alavanca dentro da gaiola, ligada à mesma lógica. **[narrador]** nenhum texto novo («Rodar a manivela» continua).
+**Decisão do Pedro (07/12): caminho opcional.** O puzzle antigo fica como está, o jeito sem a manivela de subir, sem recompensa e sem contar como
+segredo (não entra na régua dos segredos, nem no orçamento de gemas e folhas). A proposta das pedras que pousam fica guardada, não vai ser feita.

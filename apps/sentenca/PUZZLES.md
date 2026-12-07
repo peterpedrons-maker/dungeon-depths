@@ -920,8 +920,8 @@ de Peso parado num cesto ou numa laje pesa 2. PEQUENO 1, GRANDE 2 (o tamanho é 
 > - De fora, a manivela de um andar **chama** a gaiola a ele; de dentro, com ela parada ali, a **leva** ao outro andar. Rodar sempre repõe as pedras
 >   nas cordas. Para voltar, o mesmo do alto. O verificador prova que de **todo** estado (com cordas queimadas, o dado em qualquer peça, a gaiola
 >   parada no meio do poço) o alto e o patamar se alcançam só andando, recolhendo e rodando.
-> - **O puzzle de antes ficou como o caminho SEM a manivela** (o segredo opcional): a solução abaixo, ainda única. **Não tem recompensa** (decisão do
->   Pedro pendente) e **não cumpre a régua dos segredos** (três queimas possíveis: 1 em 3; §179).
+> - **O puzzle de antes ficou como o caminho SEM a manivela** (um caminho opcional, não um segredo): a solução abaixo, ainda única. **Sem
+>   recompensa e fora da régua dos segredos** (três queimas possíveis: 1 em 3), por decisão do Pedro em 07/12 (§179).
 > **L2 (§159):** com o dado de Peso parado no cesto, a cartela do IGUAL não acende (não diz mais que empatou); a gaiola parada é a resposta.
 **O poço do elevador, colado na Biblioteca.** Entra-se **embaixo** (a saída das Pontes Levadiças). À direita, uma **escada** sobe 6,5 m pela parede
 até o **patamar** (a altura do térreo da Biblioteca). À esquerda, embaixo do patamar, o **poço do contrapeso**, de borda aberta. Lá no alto, no fim

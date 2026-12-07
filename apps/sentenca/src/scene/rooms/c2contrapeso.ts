@@ -19,8 +19,8 @@
 // rodas que giram, `rodaChain`/`rodaWheel` em pesoRoda.ts): a roda A, grande, pendurada na viga bem na frente da entrada, com o IGUAL numa
 // cartela no cubo e a catraca; a roda B na viga do meio, com a laje B de um lado e o elevador do outro. A luz: um lampião sobre o elevador (o alvo
 // da ponta do píer), uma tocha no fundo do poço A junto da boca do túnel (o reflexo na água puxa o olho até lá) e as tochas de sempre. Depois da
-// subida (§178.1): o vão da placa é uma janela de pedra lavrada na cantaria do poço, com uma lamparina no fundo (a luz que deixa ler a placa da
-// parada, sem sair do vão), o banco com assento por cima, os dois pequenos chanfrados e a cartela IGUAL da roda B talhada nas duas faces.
+// subida (§178.1): o vão da placa é uma janela de pedra lavrada na cantaria do poço, com uma lamparina no fundo, atrás de um ressalto que esconde a
+// chama de baixo (a luz que deixa ler a placa da parada, sem sair do vão), o banco com assento por cima, os dois pequenos chanfrados e a cartela IGUAL da roda B talhada nas duas faces.
 // A FOLHA p19 (ficha 3.5): o píer embaixo, o túnel de serviço com a escadinha que sobe à entrada por uma grade no chão, que só abre por dentro, e o
 // nicho no pé da parede, junto da boca do túnel, com a folha (`HER_PAGES`, story/herpages.ts; só com ?cap2=1) [p19].
 import * as THREE from 'three';
@@ -689,6 +689,11 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   // O LAMPIÃO sobre o elevador: da ponta do píer, a plataforma (a metade de lá, onde a mira cai) fica no claro; da entrada, é o ponto de luz que
   // chama o olho para o elevador. Pendurado numa corrente curta, de um gancho no teto; fora do alcance do dado e acima de quem sobe no elevador.
   const LAMP = V3(13.75, 3.42, -2.95);
+  // (a cor: um quente PÁLIDO, a mesma da lamparina do vão. O laranja forte de antes, 0xffa048 a 30, saturava o teto em volta do gancho e a paleta
+  // o virava numa mancha vermelha que lia como sangue. A altura não mudou; a força desceu um pouco (30 → 28) na conta da cor mais clara, para o
+  // elevador e os dois pequenos ficarem com o mesmo claro de antes)
+  const LAMP_C = 0xffc890;
+  const LAMP_I = 28;
   const lampFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
   let lampGlow: THREE.Sprite;
   let lampE: ReturnType<Kit['light']>;
@@ -709,7 +714,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     const cage = new THREE.Mesh(mergeGeometries(parts)!, new THREE.MeshBasicMaterial({ color: 0x16181c })); // (a silhueta escura em volta do fogo)
     cage.userData.noShadow = true;
     kit.group.add(cage);
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.18, 0.17), new THREE.MeshBasicMaterial({ color: 0xff9a40, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.18, 0.17), new THREE.MeshBasicMaterial({ color: LAMP_C, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
     glass.position.set(LAMP.x, LAMP.y - 0.23, LAMP.z);
     glass.userData.noShadow = true;
     glass.userData.noCollide = true; // (o vidro fosco dentro da gaiola)
@@ -717,8 +722,8 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     lampFlame.scale.set(0.13, 0.11, 1);
     lampFlame.position.set(LAMP.x, LAMP.y - 0.25, LAMP.z);
     kit.group.add(lampFlame);
-    lampGlow = kit.flameGlow(LAMP.x, LAMP.y - 0.24, LAMP.z, 0.85);
-    lampE = kit.light(LAMP.x, LAMP.y - 0.3, LAMP.z, 0xffa048, 30);
+    lampGlow = kit.flameGlow(LAMP.x, LAMP.y - 0.24, LAMP.z, 0.85, LAMP_C);
+    lampE = kit.light(LAMP.x, LAMP.y - 0.3, LAMP.z, LAMP_C, LAMP_I);
     lampE.range = 9;
     lampE.shadow = true;
     boxes.push({ min: V3(LAMP.x - 0.12, LAMP.y - 0.36, LAMP.z - 0.12), max: V3(LAMP.x + 0.12, RH, LAMP.z + 0.12) });
@@ -844,7 +849,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
 
   const update = (dt: number, t: number) => {
     const fl = 1 + 0.06 * Math.sin(t * 5.3) + 0.04 * Math.sin(t * 12.1 + 1.3) + 0.025 * Math.sin(t * 21.7 + 2.1);
-    lampE.intensity = 30 * fl;
+    lampE.intensity = LAMP_I * fl;
     lampFlame.material.map = kit.frame(t * 8 + 3);
     lampGlow.material.opacity = 0.26 * fl;
     lampNiche.update(t);
@@ -1130,7 +1135,10 @@ function bancoArt(kit: Kit, B: Batch, M: ReturnType<typeof pesoMats>, g: typeof 
   const OUT = 0.025; // a beirada do assento para fora do banco (a sombra embaixo dela)
   // (o nicho da lamparina, na parede do fundo, no canto norte; o piso dele a -0,05: a chama chega à altura do chão do patamar e a luz fica logo
   // abaixo dele, o mais alto que pode para pegar a placa de cima)
-  const L = { z0: -3.36, z1: -3.2, y0: -0.05, y1: 0.15, d: 0.12 };
+  // (§178.1, nota: o RESSALTO na boca dele, um peitoril de pedra 10 cm acima do piso, esconde a chama de quem olha de baixo, do pé do poço e do
+  // elevador lá embaixo, onde ela era uma janela acesa a meia altura que chamava o olho para a placa; a luz no vão não mudou. Por isso o nicho
+  // ficou 4 cm mais fundo e a lamparina foi para trás do ressalto)
+  const L = { z0: -3.36, z1: -3.2, y0: -0.05, y1: 0.15, d: 0.16, lip: 0.1, lipD: 0.025 };
   // a cantaria do poço continua por baixo da janela; o peitoril, o piso do vão e o degrau da placa, em pedra lavrada
   st(BA.x0, BA.x1, BA.z0, BA.z1, POCO, SILL, M.wall);
   st(F, LIP, VA.z0 - JW, VA.z1 + JW, SILL, VA.y - 0.01, M.dressed);
@@ -1147,6 +1155,8 @@ function bancoArt(kit: Kit, B: Batch, M: ReturnType<typeof pesoMats>, g: typeof 
   st(VA.x1, BA.x1, L.z0, L.z1, SILL, L.y0, M.dressed);
   st(VA.x1, BA.x1, L.z0, L.z1, L.y1, SEAT, M.dressed);
   st(VA.x1 + L.d, BA.x1, L.z0, L.z1, L.y0, L.y1, M.dressed);
+  // (o ressalto na boca do nicho: dentro da parede do fundo, nada avança para o vão)
+  st(VA.x1, VA.x1 + L.lipD, L.z0, L.z1, L.y0, L.y0 + L.lip, M.dressed);
   // a verga e o assento
   st(F, VA.x1, VA.z0, VA.z1, VA.teto, SEAT, M.dressed);
   st(F, BA.x1 + OUT, BA.z0 - OUT, BA.z1 + OUT, SEAT, BA.h - 0.01, M.dressed);
@@ -1188,14 +1198,17 @@ function bancoArt(kit: Kit, B: Batch, M: ReturnType<typeof pesoMats>, g: typeof 
     // (o teto do vão: o escuro junto do fundo, sumindo para a boca)
     const CL = 1.3; // (até o meio do peitoril: dali para a boca a fumaça já vai rala)
     const ceil = new THREE.PlaneGeometry(0.55, CL).rotateX(Math.PI / 2).rotateY(-Math.PI / 2).translate(VA.x1 - CL / 2, VA.teto - 0.004, zc + 0.08);
-    const sm = new THREE.Mesh(mergeGeometries([back, ceil])!, sootM);
+    // (a face do ressalto, enegrecida da beirada para baixo: a chama lambe a pedra por trás. Sem ela, a pedra lisa a 12 cm da luz era mais uma
+    // mancha clara de quem olha de baixo)
+    const lip = new THREE.PlaneGeometry(L.z1 - L.z0, L.lip).rotateZ(Math.PI).rotateY(-Math.PI / 2).translate(VA.x1 - 0.003, L.y0 + L.lip / 2, zc);
+    const sm = new THREE.Mesh(mergeGeometries([back, ceil, lip])!, sootM);
     sm.renderOrder = 2;
     kit.group.add(sm);
   }
   kit.soot(F, VA.teto, zc + 0.15, -1, 0, 0.5, BA.h - VA.teto);
   // A LAMPARINA: o pires de barro com o bico para fora do nicho, e a chama no bico
   const clay = lambert(null, 0x4a3e36); // (barro escuro e pardo: avermelhado, na luz da chama, lia como brasa)
-  const lx = VA.x1 + 0.06;
+  const lx = VA.x1 + L.d - 0.05; // (encostada no fundo do nicho: o bico e a chama logo atrás do ressalto, abaixo da beirada dele)
   const lamp = new THREE.Mesh(
     mergeGeometries([
       new THREE.CylinderGeometry(0.038, 0.045, 0.032, 8).toNonIndexed().translate(lx, L.y0 + 0.016, zc),
@@ -1211,7 +1224,8 @@ function bancoArt(kit: Kit, B: Batch, M: ReturnType<typeof pesoMats>, g: typeof 
   flame.position.set(lx - 0.072, L.y0 + 0.03, zc);
   kit.group.add(flame);
   // (o brilho no ar pequeno e fraco: a coisa mais clara do vão tem de ser a placa, não a chama)
-  const glow = kit.flameGlow(lx - 0.08, L.y0 + 0.05, zc, 0.2);
+  // (atrás do ressalto e rente a ele: de baixo não aparece; o que se vê de fora é a luz no fundo e no teto do nicho)
+  const glow = kit.flameGlow(lx - 0.075, L.y0 + 0.03, zc, 0.14);
   const LI = 4.2;
   // (a luz um palmo à frente da chama, por cima da quina de trás da placa: colada no fundo, ela estourava a parede e mal pegava a placa. Fica a
   // 11 cm do dado pousado na placa, fora dele)
