@@ -8105,6 +8105,11 @@ Nada da REDE mudou: pontos, calhas, pedras, canaletas, alturas, placa, mirante, 
   possíveis mexem em luz da grade inteira: subir as tochas dos lados ou pôr uma luz de cima.
 - **Testes:** `verify_c2_gangorras` e `npm run verificar` ok; `verify_colisao --sala 31` sem buracos, também resolvida; a solução com o dado
   posto de verdade abriu a porta no PC e no celular.
+- **A decisão (enigmista, 07/12): a seta da 4→8 basta de perto; nada muda.** A resposta obriga a descer até ela: o dado de Peso vai na ponta do 8
+  da 7–8 e o 8 se acende ali, justamente onde a seta se lê. Do mirante lê-se a ligação (a faixa existe), e toda canaleta fixa tem mão desde o Fio de
+  Fogo. Testei chevrons mais grossos e 3 vezes mais claros nas cinco fixas: as outras ficaram nítidas, a 4→8 não (cerca de 4 px de largura, no
+  escuro, e a metade de longe atrás da 7–8). Só uma luz no centro resolveria, e ela daria a isca; voltei atrás. **O dado da mão no celular:** do meio
+  do mirante, ele cobre o pé do 8 e a ponta do 8 da 7–8. Um passo para a direita (x ≈ +1,5) ou virar um pouco a cabeça limpa a vista. Só registro.
 
 ### 174.2 As Gangorras refeitas: o texto (narrador, 07/12)
 
