@@ -17,13 +17,14 @@
 // A SALA: entra-se no ALTO (+2 no mundo, a galeria; o corredor vem da porta da Lacuna) e desce-se pela escada da parede sul até o chão (-2: a
 // planta). Na galeria da entrada, à esquerda do batente, o segredo da folha p25 (ficha 3.5): «PEGAR PEDRA ▢ CONFIRMADO» e a pedra UM no pedestal.
 // Na parede do fundo, à direita da porta, o quadro; à esquerda, o relevo de JULGAR (o achado da palavra, `achados.ts`).
-// (A ARTE é do cenógrafo: aqui é o funcional legível, nos materiais do capítulo.)
+// A ARTE (cenógrafo): DESIGN.md §140.1 e §175.1 (as pedras da grade com a altura do GRANDE, uma viga por fileira, os cestos de fundo em grelha).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
 import { Batch, chainGeometry, corbel, pesoMats, perMeter, seep, stoneBeam, tideLine, wetPatch } from '../peso';
 import { traces } from './dress';
+import { blobShadowTexture } from '../textures';
 import { makePlate, type Plate } from '../pesoFisica';
 import { makeRoda, rodaChain, rodaWheel, arcOver } from '../pesoRoda';
 import { glyphPattern, makeGemNiche, makeLivePanel } from '../firegrid';
@@ -49,7 +50,7 @@ import { T } from '../../i18n';
 // `curso` e não chega na placa).
 // `p25` = o segredo (alturas a partir do chão da galeria; `x` = o meio da frase, na parede da entrada).
 // prettier-ignore
-const SALA = {"sala":{"X0":-8,"X1":6,"Z1":2,"Z0":-22,"TETO":7.5,"GAL":4,"GZ":-1.6},"escada":{"x0":4.2,"x1":6,"zTop":-1.6,"zPe":-8.6,"n":22},"porta":{"x":0},"grade":{"x":-2.4,"z":-16.4,"passo":1.8,"meia":0.45},"alvo":"julgar","pendura":2.3,"corda":4.2,"pedra":{"w":0.44,"h":0.3,"peso":2},"barra":0.08,"hit":0.24,"queima":0.8,"grupos":[{"c":[3],"tam":"P","dx":-0.17,"dz":0.17},{"c":[5,7]},{"c":[1],"tam":"P","dx":0,"dz":0.17},{"c":[0]},{"c":[2],"dx":0,"dz":0.26},{"c":[6]},{"c":[8]},{"c":[4],"tam":"P","dx":0,"dz":0.17}],"tam":{"P":{"w":0.28,"h":0.24,"peso":1},"G":{"w":0.44,"h":0.4,"peso":2}},"roda":{"centro":{"c":4,"tam":"G"},"cesto":{"c":3,"pre":["P"],"w":0.88,"borda":0.42,"fundo":0.05,"pre_dx":-0.17,"pre_dz":-0.17,"dado_dx":0.17,"dado_dz":0},"cima":0.48,"r":0.9,"y":3.25},"giz":{"lat":0.28,"orto":[0.2,0.35,0.5,0.65,0.8],"diag":[0.15,0.3,0.7,0.85]},"quadro":{"modelo":[2.45,1.35,0.6],"copia":[3.75,1.35,0.6]},"mural":{"x":-3.3,"y":1.8,"w":1.6},"solucao":{"queima":[0,1,4],"rodas":[0,0],"dado":1},"tempo":{"leitura":0.6,"erro":1.4,"escuro":2.5},"p25":{"x":-3.6,"y":1.55,"size":0.2,"casa":0.44,"vao":0.15,"partes":[["pegar","pedra"],["conf"]],"soq":0.35,"pedra":{"nome":"n1","tam":"P","x":-5.9,"z":1.5,"h":0.95,"sobe":0.5},"nicho":{"x":-7.15,"y":1.0}},"roda2":{"peca":{"c":1,"tam":"G"},"cesto":{"c":2,"pre":[],"w":1.1,"borda":0.42,"fundo":0.05,"alca":0.35,"dado_dx":0,"dado_dz":-0.26,"ar":1.3},"curso":0.93,"r":0.9,"y":3.25}}; // fim da SALA
+const SALA = {"sala":{"X0":-8,"X1":6,"Z1":2,"Z0":-22,"TETO":7.5,"GAL":4,"GZ":-1.6},"escada":{"x0":4.2,"x1":6,"zTop":-1.6,"zPe":-8.6,"n":22},"porta":{"x":0},"grade":{"x":-2.4,"z":-16.4,"passo":1.8,"meia":0.45},"alvo":"julgar","pendura":2.3,"corda":4.2,"pedra":{"w":0.44,"h":0.4,"peso":2},"barra":0.08,"hit":0.24,"queima":0.8,"grupos":[{"c":[3],"tam":"P","dx":-0.17,"dz":0.17},{"c":[5,7]},{"c":[1],"tam":"P","dx":0,"dz":0.17},{"c":[0]},{"c":[2],"dx":0,"dz":0.26},{"c":[6]},{"c":[8]},{"c":[4],"tam":"P","dx":0,"dz":0.17}],"tam":{"P":{"w":0.28,"h":0.24,"peso":1},"G":{"w":0.44,"h":0.4,"peso":2}},"roda":{"centro":{"c":4,"tam":"G"},"cesto":{"c":3,"pre":["P"],"w":0.88,"borda":0.42,"fundo":0.05,"pre_dx":-0.17,"pre_dz":-0.17,"dado_dx":0.17,"dado_dz":0},"cima":0.48,"r":0.9,"y":3.25},"giz":{"lat":0.28,"orto":[0.2,0.35,0.5,0.65,0.8],"diag":[0.15,0.3,0.7,0.85]},"quadro":{"modelo":[2.45,1.35,0.6],"copia":[3.75,1.35,0.6]},"mural":{"x":-3.3,"y":1.8,"w":1.6},"solucao":{"queima":[0,1,4],"rodas":[0,0],"dado":1},"tempo":{"leitura":0.6,"erro":1.4,"escuro":2.5},"p25":{"x":-3.6,"y":1.55,"size":0.2,"casa":0.44,"vao":0.15,"partes":[["pegar","pedra"],["conf"]],"soq":0.35,"pedra":{"nome":"n1","tam":"P","x":-5.9,"z":1.5,"h":0.95,"sobe":0.5},"nicho":{"x":-7.15,"y":1.0}},"roda2":{"peca":{"c":1,"tam":"G"},"cesto":{"c":2,"pre":[],"w":1.1,"borda":0.42,"fundo":0.05,"alca":0.35,"dado_dx":0,"dado_dz":-0.26,"ar":1.3},"curso":0.93,"r":0.9,"y":3.25}}; // fim da SALA
 
 type GState = 'hang' | 'burn' | 'fall' | 'down';
 // em cima de que peça de roda a pedra cai (A = o cesto da 1ª roda, G = o GRANDE do centro, S = o GRANDE da placa 1, Q = o cesto no ar); null = placa
@@ -273,8 +274,23 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     const cs = g.c.map(cell);
     return [cs.reduce((s, c) => s + c[0], 0) / cs.length, cs.reduce((s, c) => s + c[1], 0) / cs.length];
   };
+  // (a arte, §175.1) UMA viga por fileira da grade (e a da barra 5-7): as cordas deslocadas da corrente não ganham viga própria, pendem de uma
+  // ORELHA de ferro chato presa embaixo da viga da fileira (eram sete vigas de parede a parede, três delas a 9 e 26 cm uma da outra)
+  const rowZ = (g: (typeof SALA.grupos)[number]) => (g.c.length === 1 ? cell(g.c[0])[1] : ropeXZ(g)[1]);
   {
-    const zs = [...new Set(SALA.grupos.map((g) => +ropeXZ(g)[1].toFixed(2)).concat([+c3[1].toFixed(2), +c1[1].toFixed(2)]))];
+    const zs = [...new Set(SALA.grupos.map((g) => +rowZ(g).toFixed(2)).concat([+c3[1].toFixed(2), +c1[1].toFixed(2)]))];
+    for (const g of SALA.grupos) {
+      const [rx, rz] = ropeXZ(g);
+      const z0 = rowZ(g);
+      if (Math.abs(rz - z0) < 0.01) continue;
+      const s = Math.sign(rz - z0);
+      const za = z0 - s * 0.05;
+      const zb = rz + s * 0.06;
+      // a orelha: o ferro chato embaixo da aba da viga até a argola da corda, e o grampo que a prende na aba
+      B.add(placed(new THREE.BoxGeometry(0.07, 0.035, Math.abs(zb - za)), M.iron, rx, RT - 0.0175, (za + zb) / 2));
+      B.add(placed(new THREE.BoxGeometry(0.1, 0.075, 0.16), M.ironDark, rx, RT + 0.0025, z0));
+      boxes.push({ min: V(rx - 0.05, RT - 0.035, Math.min(za, zb, z0 - 0.08)), max: V(rx + 0.05, RT + 0.04, Math.max(za, zb, z0 + 0.08)) });
+    }
     for (const z of zs) {
       // (a arte, §140.1) a viga em I (as abas claras, a alma escura), na mesma caixa de antes; as pontas assentam em mísulas de pedra nas paredes
       B.add(placed(new THREE.BoxGeometry(X1 - X0, 0.026, 0.12), M.iron, (X0 + X1) / 2, RT + 0.127, z));
@@ -396,7 +412,16 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     const g = new THREE.Group();
     kit.group.add(g);
     const Pt = new Parts();
-    Pt.box(CW, FU, CW, M.iron, 0, FU / 2, 0);
+    // (a arte, §175.1) o fundo é uma GRELHA (o aro e as barras chatas a cada ~14 cm, numa travessa só): de baixo, um cesto vazio no ar mostra o
+    // teto através dele, e um cesto que desceu mostra a placa lá embaixo, longe dele. A caixa do fundo continua inteira (o dado e as pedras assentam nela)
+    const RIM = 0.07;
+    Pt.box(CW, FU, RIM, M.iron, 0, FU / 2, -CW / 2 + RIM / 2);
+    Pt.box(CW, FU, RIM, M.iron, 0, FU / 2, CW / 2 - RIM / 2);
+    Pt.box(RIM, FU, CW - 2 * RIM, M.iron, -CW / 2 + RIM / 2, FU / 2, 0);
+    Pt.box(RIM, FU, CW - 2 * RIM, M.iron, CW / 2 - RIM / 2, FU / 2, 0);
+    const nG = Math.round((CW - 2 * RIM) / 0.14);
+    for (let i = 1; i < nG; i++) Pt.box(0.04, FU * 0.8, CW - 2 * RIM, M.iron, -CW / 2 + RIM + ((CW - 2 * RIM) * i) / nG, FU * 0.6, 0);
+    Pt.box(CW - 2 * RIM, FU * 0.5, 0.05, M.ironDark, 0, FU * 0.25, 0);
     for (const [x, z] of [[-CW / 2 + 0.03, -CW / 2 + 0.03], [CW / 2 - 0.03, -CW / 2 + 0.03], [-CW / 2 + 0.03, CW / 2 - 0.03], [CW / 2 - 0.03, CW / 2 - 0.03]]) Pt.box(0.06, BR + 0.03, 0.06, M.ironDark, x, (BR + 0.03) / 2, z);
     for (const y of [BR * 0.45, BR]) {
       Pt.box(CW, 0.045, 0.04, M.iron, 0, y, -CW / 2 + 0.025);
@@ -416,7 +441,13 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     // a alça: dois braços de ferro dos lados até o olhal da corrente, por cima do meio (o que cai dentro cai ao lado dela)
     for (const s of [-1, 1]) Pt.box(0.03, AL, 0.03, M.ironDark, s * (CW / 2 - 0.03), BR + AL / 2, 0);
     Pt.box(CW - 0.03, 0.03, 0.03, M.ironDark, 0, BR + AL, 0);
-    Pt.bake(g, kit.surfaces);
+    // (a arte, §175.1) o ferro pende do olhal da alça: no ar, quando a roda o leva e para, ele balança um pouco e se acalma (pousado, não)
+    const PIV = BR + AL;
+    const sw = new THREE.Group();
+    sw.position.y = PIV;
+    g.add(sw);
+    Pt.bake(sw, kit.surfaces);
+    for (const m of sw.children) m.position.y = -PIV;
     const bx: CBox[] = [
       { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -CW / 2, dx1: CW / 2, dz1: CW / 2, y0: 0, y1: FU },
       { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -CW / 2, dx1: CW / 2, dz1: -CW / 2 + 0.06, y0: 0, y1: BR },
@@ -428,7 +459,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       ...[-1, 1].map((sg) => ({ b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: sg * (CW / 2 - 0.03) - 0.03, dz0: -0.03, dx1: sg * (CW / 2 - 0.03) + 0.03, dz1: 0.03, y0: BR, y1: BR + AL + 0.02 })),
       { b: { min: V(0, 0, 0), max: V(0, 0, 0) }, dx0: -CW / 2, dz0: -0.03, dx1: CW / 2, dz1: 0.03, y0: BR + AL - 0.02, y1: BR + AL + 0.02 },
     ];
-    return { g, bx };
+    return { g, bx, sw, swayA: 0 };
   };
   // a mira de um cesto (invisível, só do posicionar; anda com ele): o soquete leva o dado ao fundo, na metade livre (como na C7 e no elevador)
   const miraCesto = (g: THREE.Group, CW: number, BR: number, sock: { x: number; y: number; z: number; r: number }) => {
@@ -451,6 +482,10 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     }
     B.add(placed(new THREE.BoxGeometry(0.06, 0.06, 0.6), M.ironDark, WX, WY, WZ));
     boxes.push({ min: V(WX - r, WY - r, WZ - 0.09), max: V(WX + r, WY + r, WZ + 0.09) });
+    // (a arte, §175.1) o CABEÇOTE: a travessa curta embaixo da viga da fileira, onde as duas chapas se aparafusam (a roda pende de uma viga só)
+    B.add(placed(new THREE.BoxGeometry(0.34, 0.07, 0.66), M.iron, WX, RT - 0.035, WZ));
+    for (const s of [-1, 1]) B.add(placed(new THREE.BoxGeometry(0.42, 0.05, 0.05), M.ironDark, WX, RT - 0.06, WZ + s * 0.31));
+    boxes.push({ min: V(WX - 0.21, RT - 0.085, WZ - 0.34), max: V(WX + 0.21, RT, WZ + 0.34) });
     // o IGUAL da roda: uma tabuinha de pedra no eixo, de frente para quem vem da galeria (acende quando os dois lados pesam o mesmo e a roda para)
     B.stone(0.5, 0.42, 0.06, M.dressed, WX, WY, WZ + 0.33);
     return kit.inscribe({ words: ['igual'], x: WX, y: WY, z: WZ + 0.365, nx: 0, nz: 1, size: 0.3, age: 0.12, seed }).panels[0];
@@ -512,6 +547,31 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   const roda2 = makeRoda(ctx, { a: ladoS, b: ladoQ, travel: TRAVEL2, k0: 1 });
   const chain2 = rodaChain(kit, M, () => [V(c1[0], sY + TG.h + 0.16, c1[1]), ...arcOver(WC2, R2.r, V(c1[0] - WX2, 0, 0)), V(c2[0], qY + QB + Q2.alca, c2[1])]);
 
+  // (a arte, §175.1) A SOMBRA DE BAIXO das quatro peças das rodas: o disco pontilhado na placa embaixo de cada uma, cheio e justo quando ela pousa,
+  // mais claro e mais largo quanto mais alto ela está (o cesto Q, que desce até 0,37 m e nunca encosta, fica com a placa clara em volta da sombra: lê
+  // «no ar»; o cesto A pousado fica com a sombra cheia rente ao ferro). As quatro iguais: nenhuma peça se destaca
+  const blobTex = blobShadowTexture();
+  const blobs = [
+    { c: CE.c, w: CW, y: () => cestoY },
+    { c: Q2.c, w: Q2.w, y: () => qY },
+  ].map((b) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }));
+    m.rotation.x = -Math.PI / 2;
+    m.renderOrder = 3;
+    m.userData.noCollide = true; // (rente à placa: é sombra)
+    kit.group.add(m);
+    return { ...b, m };
+  });
+  const placeBlobs = () => {
+    for (const b of blobs) {
+      const [x, z] = cell(b.c);
+      const h = Math.max(0, b.y() - 0.07); // (a altura acima da placa em cima)
+      const s = Math.min(b.w, 0.7) * (0.85 + 0.35 * Math.min(1, h / 0.9)); // (nunca maior que a placa: em volta dela a laje fica clara)
+      b.m.scale.set(s, s, 1);
+      b.m.position.set(x, 0.075 - 0.07 * plates[b.c].k, z);
+      (b.m.material as THREE.MeshBasicMaterial).opacity = 0.55 * Math.max(0, 1 - h / 1.6);
+    }
+  };
   const placeWheel = () => {
     wheelK = roda.k;
     centroY = roda.ya;
@@ -541,6 +601,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     sockQ.y = qY + Q2.fundo;
     wheel2.spin(roda2.turn);
     chain2.update();
+    placeBlobs();
   };
   placeWheel();
 
@@ -1045,6 +1106,14 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
       G.swayA += (want - G.swayA) * Math.min(1, dt * (want > G.swayA ? 2.5 : 0.35));
       G.sw.rotation.x = G.swayA * 0.035 * Math.sin(t * 2.2);
       G.sw.rotation.z = G.swayA * 0.02 * Math.sin(t * 1.7 + 1.1);
+    }
+    // (a arte, §175.1) os dois cestos no ar: enquanto a roda anda, balançam (até ~1°) e, parados no ar, se acalmam até parar; pousados, nada.
+    // Os dois iguais (o A pousa na placa 3; o Q, que nunca encosta, é o que se vê balançar depois de descer)
+    for (const [C, y, rd] of [[CA, cestoY, roda], [CQ, qY, roda2]] as const) {
+      const want = y > 0.1 && rd.moving ? 1 : 0;
+      C.swayA += (want - C.swayA) * Math.min(1, dt * (y <= 0.1 ? 8 : want > C.swayA ? 2.5 : 0.45));
+      C.sw.rotation.x = C.swayA * 0.018 * Math.sin(t * 2.0 + 0.4);
+      C.sw.rotation.z = C.swayA * 0.012 * Math.sin(t * 1.6 + 2.0);
     }
     for (const p of plates) p.update(dt);
     // o IGUAL de cada roda: aceso quando os dois lados pesam o mesmo e ela está parada

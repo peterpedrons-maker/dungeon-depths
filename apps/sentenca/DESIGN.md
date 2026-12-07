@@ -8146,3 +8146,20 @@ curto (o GRANDE do centro sobe só 0,41 m); as pequenas novas em cima dos dois G
 a mais na trave (juntar); as pedras da grade pesam como um GRANDE (hoje 0,3 m de altura: devem ler GRANDES); o quadro sem a frase e os soquetes.
 Nada pode mudar de casa nem de altura sem o verificador (ele mede o alcance do Fogo, a mira do dado embaixo do GRANDE erguido e a folga do cesto Q).
 **[narrador]** nenhum texto novo; a legenda «Pó branco em tudo.» e o título dos autos (MENOS) continuam servindo. **[sonoplasta]** nada novo.
+
+### 175.1 A Lousa de Giz refeita: a arte (cenógrafo, 07/12)
+
+Nada mudou de casa nem de altura de pendurar: as placas, as cordas, as massas, os cursos, as caixas dos cestos e do GRANDE, o giz e o quadro são os de §175.
+- **As pedras da grade leem GRANDES:** `pedra.h` de 0,3 para 0,4 m (o GRANDE é 0,44 × 0,4): pesam 2 e agora têm a cara do 2. O pé continua a 2,3 m;
+  a corda começa 10 cm mais alto, e o verificador remediu o alcance (as dos cantos 0, 6 e 8 queimam de 100% dos lugares a até 3 m, a barra de 97%).
+- **A trave:** uma viga em I por fileira e a da barra (eram sete, três a 9 e 26 cm uma da outra). As cordas deslocadas pendem de uma **orelha** de ferro
+  chato presa na aba da viga da fileira por um grampo; cada roda pende de um **cabeçote** (a travessa curta em que as duas chapas do garfo se aparafusam).
+- **Os cestos (os dois iguais, para nenhum se destacar):** o fundo virou **grelha** (aro e barras chatas a ~14 cm; a caixa do fundo continua inteira, o
+  dado e as pedras assentam nela). Vazio e no ar, vê-se através dele; descido, vê-se a placa lá embaixo. Uma **sombra pontilhada** na placa embaixo de
+  cada cesto, mais escura e justa quanto mais perto, nunca maior que a placa. O cesto **balança** (até ~1°) enquanto a roda o leva e se acalma parado
+  no ar; pousado, para na hora: o A, que pousa na placa 3, fica quieto; o Q, que nunca encosta, é o que se vê balançar depois de descer.
+- **O quadro:** a ardósia já se ajusta ao modelo e à cópia; de propósito, nada de peitoril nem calha de giz embaixo (leria como soquete frio).
+- **Limite honesto:** do olho (1,6 m), a folga de 0,30 m do cesto Q descido ainda é sutil de longe (a placa de 0,9 m fica toda embaixo do cesto de 1,1 m).
+  Se precisar ler sem dúvida, a proposta é do enigmista: o Q parar mais alto (fundo a ~0,6 m, um curso menor), conferido pelo verificador.
+Testes: `verify_c2_lousa_giz` OK; `verify_colisao --sala 38` com e sem `--resolvidas`, zero buracos; a passada inteira com as ações do jogo (o erro
+com a recusa e a volta ao começo, depois a solução até a porta) no PC 1280 × 720 e no celular deitado 844 × 390.
