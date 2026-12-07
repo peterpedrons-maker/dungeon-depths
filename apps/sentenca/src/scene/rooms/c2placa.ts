@@ -1,24 +1,22 @@
-// CAPÍTULO 2 · SALA 1 · A PLACA (docs/cap2/puzzles.md, ficha s1; nível 2; `tools/verify_c2_placa.mjs`; DESIGN.md §123). Só o Peso.
-// A primeira coisa que o Peso faz no capítulo: SEGURAR. Em duas partes, uma regra e uma torção:
-//  - O CORREDOR (a regra, e o postigo): uma grade de ferro e, DEPOIS dela, uma placa. Do lado de cá não há placa: só se vence posicionando o
-//    dado de Peso pelo postigo da grade, na placa do outro lado. A grade sobe; atravessa-se; recolhe-se o dado; a grade desce atrás (o Peso
-//    segura; gente não afunda placa; o dado de Fogo nela é «Leve demais»).
-//  - A SALA (a torção): duas grades em fila (G1 e G2) e duas placas, pE antes de G1 e pM entre as duas. As correntes CRUZAM por cima do
-//    muro de G1 (de frente para quem entra): pE levanta G2 e pM levanta G1. O óbvio (o dado na placa de perto) levanta a grade do FUNDO, atrás de
-//    G1 fechada; o jogador vê qual subiu e segue a corrente com os olhos.
-//  - O POSTIGO: cada grade tem uma janelinha sem barras no peito, por onde se POSICIONA o dado do outro lado. O dado de Peso não passa por cima
-//    de grade nenhuma: o centro dele sobe no máximo a 2,19 m e passar a trave pediria 2,42 m (pelo chão ele vai longe: toca a uns 2,5 m e rola).
-// Solução: corredor: pelo postigo de GC, o dado na placa (GC sobe), atravessar, recolher. Sala: pelo postigo de G1, o dado em pM (G1 sobe);
-// entrar; recolher (G1 desce atrás); pelo postigo de G1, de dentro, o dado em pE (G2 sobe); sair sem recolher.
-// A ARTE (cenógrafo, DESIGN.md §123.2): a sala do capítulo 2 pela sala de estilo (docs/cap2/arte.md): verga e não arco, pedra molhada, ferro.
-//  - as CORRENTES são o que se lê: cada uma sai de uma orelha na borda da placa, corre pelo chão até uma roda, sobe, passa por rodas no teto e
-//    desce ao contrapeso da grade dela. As duas da sala SOBEM PELA DIREITA (pE na parede, na frente de G1; pM na face do muro de G2, à vista
-//    pelo arco de G1), CRUZAM EM X bem em cima do muro de G1 (a de pM passa por cima da de pE) e DESCEM PELA ESQUERDA, nos dois contrapesos (o de
-//    G1 foi para a esquerda: a corrente que sobe à direita nunca parece presa a ele; e no celular o dado da mão não o cobre). Quando a placa
-//    afunda, a corrente inteira CORRE: os elos andam da placa para o contrapeso e as rodas giram;
-//  - verga e pilar: duas vigas de pedra correndo a sala pelo teto, sobre pilares grossos encostados nas paredes; a da esquerda rachou no vão
-//    longo (por cima de G1 e G2 não há pilar) e levou um estribo; ali a água pinga. O corredor tem duas vergas atravessadas;
-//  - luz: tochas nas paredes, longe das frases, e uma no muro de G1, à direita do arco, que acende o cruzamento.
+// CAPÍTULO 2 · SALA 1 · A PLACA (refeita pela régua nova: docs/DIFICULDADE.md §20; DESIGN.md §171; `tools/verify_c2_placa.mjs`). Só o Peso.
+// A 1ª introdução do Peso. O corredor mostra a placa; a sala é uma SALA DE ESPAÇO com três grades, quatro placas, uma janela gradeada e duas
+// SOLEIRAS (o que a sala acrescenta, sem regra nova: a grade de ferro também pesa):
+//  - O CORREDOR (como antes): a grade GC e, depois dela, a placa pC. Pelo postigo, o dado de Peso na placa: GC sobe; atravessa-se; recolhido o
+//    dado, GC desce atrás (o Peso segura enquanto está na placa).
+//  - A SALA: o salão de entrada E; o muro 1 com a grade G1 (para A, à esquerda) e a JANELA gradeada (para B, à direita: só o postigo, ninguém
+//    passa); A, o meio, com a grade G2 no muro de A para B e a grade G3 no muro do fundo (para S, a porta); B, a galeria da direita, sem saída.
+//  - O PAR (as soleiras cruzadas): G1 e G3, fechadas, pisam cada uma na SOLEIRA dela (uma placa de ferro no pé do arco); a corrente da soleira de
+//    G1 segura G3 aberta, e a de G3 segura G1. Então uma das duas está sempre aberta, e FICA aberta quando o dado sai da placa: o dado em Pd abre
+//    G1 (e G3 desce, e a soleira de G3 passa a segurar G1); o dado em Pc abre G3 (e G1 desce). No começo, G3 está aberta.
+//  - As placas: Pa (no salão, alcança-se só de E) e Pb (no fundo da galeria, só de B) abrem G2; Pc (na galeria, rente à janela: de B, ou de E
+//    pelo postigo da janela) abre G3; Pd (em A, entre os dois arcos: de A, de E pelo postigo de G1, de B pelo postigo de G2) abre G1.
+// Solução (PUZZLES.md, sala 26): corredor; de E, Pd (G1 sobe, G3 desce); recolher (G1 fica); de E, Pa (G2 sobe); E → A → B; recolher; Pc (G3
+// sobe, G1 desce); recolher (G3 fica); Pb (G2 sobe); B → A → S.
+// O alcance de cada placa vem da geometria (o raio do posicionar do motor: o olho a 1,6 m, 3,2 m, só pelo postigo das grades fechadas e da
+// janela); o verificador LÊ o bloco SALA abaixo, refaz o alcance com o raio de verdade e prova a sala.
+// A ARTE (cenógrafo, DESIGN.md §123.2, a mesma sala de estilo): verga e pilar, pedra molhada, ferro. Os muros novos são da lógica (a planta e a
+// caixa da sala não mudaram); as correntes são o que se lê: cada uma sai da orelha da placa (ou da soleira), sobe e corre pelo teto até o
+// contrapeso da grade dela, e CORRE quando o contrapeso anda. As duas das soleiras cruzam em X no teto de A.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit } from '../kit';
 import { drip, floorPlane, ST } from '../arch';
@@ -29,30 +27,45 @@ import { makeGate, makePlate, type Gate, type Plate } from '../pesoFisica';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
-const TW = 0.45; // espessura das paredes
-const CX = 1.8; // meia largura do corredor
-const RX = 4.5; // meia largura da sala
-const Z1 = 2; // a parede da entrada
-const ZC = -8; // onde o corredor abre na sala
-const Z0 = -21; // a parede da porta
-const CH = 3.4; // o teto do corredor
-const RH = 4.0; // o teto da sala
-const WALL1_H = 3.35; // o muro de G1 não chega ao teto: as duas correntes passam por cima dele (é ali que se cruzam, à vista da entrada)
+// ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
+// Coordenadas LOCAIS: x para a direita de quem entra, z +2 na parede da entrada e -21 no fundo (a porta), y 0 = o chão. O corredor vai de z 2 a
+// -8 (x ±1,8); o salão, de -8 a -21 (x ±4,5). Cada grade: o eixo do muro dela («z»: muro transversal, em z = c, o arco centrado em x = u; «x»: muro
+// longitudinal, em x = c, o arco centrado em z = u), a meia largura do arco, o lado do nicho do contrapeso (ao longo do muro) e o alto do arco.
+// `par`: as duas grades das soleiras cruzadas e a que começa aberta.
+const SALA = {
+  "sala": { "RX": 4.5, "CX": 1.8, "Z1": 2, "ZC": -8, "Z0": -21, "CH": 3.4, "RH": 4.0, "TW": 0.45 },
+  "muros": { "W1z": -12.0, "W2x": 0.6, "W3z": -18.0, "alto": 3.35, "esp": 0.4 },
+  "grades": {
+    "GC": { "eixo": "z", "c": -3.6, "u": 0, "hw": 0.9, "lado": 1, "arco": 2.6 },
+    "G1": { "eixo": "z", "c": -12.0, "u": -2.0, "hw": 1.0, "lado": 1, "arco": 2.9 },
+    "G2": { "eixo": "x", "c": 0.6, "u": -14.9, "hw": 1.0, "lado": -1, "arco": 2.9 },
+    "G3": { "eixo": "z", "c": -18.0, "u": -2.2, "hw": 1.0, "lado": 1, "arco": 2.9 }
+  },
+  "janela": { "z": -12.0, "x": 3.3, "hw": 0.7, "baixo": 0.65, "alto": 1.75 },
+  "postigo": { "PW": 0.34, "P0": 0.86, "P1": 1.5 },
+  "placas": [
+    { "id": "pC", "x": 0, "z": -5.4, "abre": "GC" },
+    { "id": "Pa", "x": 0.8, "z": -9.3, "abre": "G2" },
+    { "id": "Pb", "x": 3.65, "z": -16.95, "abre": "G2" },
+    { "id": "Pc", "x": 3.65, "z": -13.0, "abre": "G3" },
+    { "id": "Pd", "x": -1.0, "z": -13.8, "abre": "G1" }
+  ],
+  "par": { "grades": ["G1", "G3"], "inicio": "G3" }
+}; // fim da SALA
+
+type GradeId = 'GC' | 'G1' | 'G2' | 'G3';
+const { RX, CX, Z1, ZC, Z0, CH, RH, TW } = SALA.sala;
+const { W1z, W2x, W3z } = SALA.muros;
+const WALL_H = SALA.muros.alto; // os muros de dentro não chegam ao teto: as correntes passam por cima deles (o do fundo, W3, vai até o teto)
+const WT = SALA.muros.esp / 2;
+const GD = SALA.grades;
 const NOTCH_C = 2.98; // o muro de GC baixa até aqui sobre o nicho do contrapeso: a corrente do corredor passa por ali (a frase fica no muro cheio)
-const P_C = { x: 0, z: -5.4 }; // a placa do corredor (DEPOIS da grade: só se chega a ela pelo postigo)
-const G_C = -3.6; // a grade do corredor
-const P_E = { x: 0, z: -10.4 }; // a placa da entrada da sala
-const G_1 = -12.2; // o muro e a grade G1
-const P_M = { x: 0, z: -14.0 }; // a placa do meio
-const G_2 = -16.8; // o muro e a grade G2
-const ARCH = 2.9; // o alto dos arcos da sala (a trave da grade fica em 2,2)
-const ARCH_C = 2.6; // o alto do arco do corredor
-const BEAM_X = 3.9; // as vigas do teto da sala (em x = ±BEAM_X), em cima dos pilares encostados nas paredes
+const ARCH_C = GD.GC.arco;
+const BEAM_X = 3.9; // as vigas do teto do salão (em x = ±BEAM_X), em cima dos pilares encostados nas paredes
 const BEAM_Y = 3.68; // o fundo delas (as correntes correm por baixo)
-const YA = 3.5; // a altura da corrente de pE no teto
-const YB = 3.84; // a de pM (passa por cima da de pE, no cruzamento)
-const YC = 3.18; // a do corredor
+const YC = 3.18; // a corrente do corredor
 const LINK = 0.16; // o elo (grande: de longe ele lê como um tracejado claro e escuro)
+const pl = (id: string) => SALA.placas.find((p) => p.id === id)!;
 
 export function buildC2Placa(ctx: Ctx): Room {
   const kit = new Kit('umida');
@@ -77,14 +90,12 @@ export function buildC2Placa(ctx: Ctx): Room {
   kit.group.add(ceilingWithHoles(-CX, CX, ZC, Z1, CH, [], ceilM, 0.5));
   kit.group.add(ceilingWithHoles(-RX, RX, Z0, ZC, RH, [], ceilM, 0.5));
 
-  // ══ AS PAREDES ══
-  // o corredor
+  // ══ AS PAREDES DE FORA ══
   wallBox(-CX - TW, ZC, -CX, Z1, CH);
   wallBox(CX, ZC, CX + TW, Z1, CH);
-  // a sala
   wallBox(-RX - TW, Z0, -RX, ZC, RH);
   wallBox(RX, Z0, RX + TW, ZC, RH);
-  // a parede entre o corredor e a sala (a sala é mais larga e mais alta)
+  // a parede entre o corredor e o salão (o salão é mais largo e mais alto)
   wallBox(-RX, ZC - TW, -CX, ZC, RH);
   wallBox(CX, ZC - TW, RX, ZC, RH);
   B.stone(2 * CX, RH - CH, TW, M.wall, 0, (CH + RH) / 2, ZC - TW / 2);
@@ -93,115 +104,201 @@ export function buildC2Placa(ctx: Ctx): Room {
   door.setOpen(1);
   boxes.push({ min: new THREE.Vector3(-1.25, 0, Z0), max: new THREE.Vector3(-0.95, RH, Z0 + 0.3) }, { min: new THREE.Vector3(0.95, 0, Z0), max: new THREE.Vector3(1.25, RH, Z0 + 0.3) });
 
-  // os muros das grades: um arco de meia largura `hw`, o nicho do contrapeso do lado `side` (o muro recua ali: o contrapeso fica pendurado na
-  // frente) e o resto cheio. `h` = o alto do muro; `top` = o alto do arco; `notch` = até onde o muro desce em cima do nicho (por onde a corrente
-  // passa; sem isso, cheio até `h`). O arco tem ombreiras e verga de pedra lavrada (a pedra grande lê como passagem).
-  const gateWall = (z: number, x0: number, x1: number, hw: number, side: 1 | -1, h: number, top: number) => {
-    const notch = z === G_C ? NOTCH_C : h;
-    const ceil = z > ZC ? CH : RH;
-    const nA = side > 0 ? hw : -hw - 1.1;
-    const nB = side > 0 ? hw + 1.1 : -hw;
-    const segs: [number, number][] = side > 0 ? [[x0, -hw], [nB, x1]] : [[x0, nA], [hw, x1]];
-    for (const [a, b] of segs) if (b - a > 0.01) wallBox(a, z - 0.2, b, z + 0.2, h);
-    // o nicho: só o fundo (o contrapeso pendurado na frente dele), até `notch`
-    const nx0 = Math.max(x0, nA);
-    const nx1 = Math.min(x1, nB);
-    wallBox(nx0, z - 0.2, nx1, z - 0.06, notch);
-    rects.push([nA, z - 0.2, nB, z + 0.62]); // (ninguém entra no nicho: o contrapeso desce nele)
-    // em cima do arco
-    B.stone(2 * hw, h - top, 0.4, M.wall, 0, (top + h) / 2, z);
-    boxes.push({ min: new THREE.Vector3(-hw, top, z - 0.2), max: new THREE.Vector3(hw, h, z + 0.2) });
-    // as ombreiras e a verga de pedra lavrada, saltadas da parede
+  // ══ O MURO DE GC (o corredor, como antes): o arco, o nicho do contrapeso do lado direito, rebaixado para a corrente passar ══
+  {
+    const z = GD.GC.c;
+    const hw = GD.GC.hw;
+    const nA = hw;
+    const nB = hw + 1.1;
+    wallBox(-CX, z - 0.2, -hw, z + 0.2, CH);
+    if (CX - nB > 0.01) wallBox(nB, z - 0.2, CX, z + 0.2, CH);
+    wallBox(nA, z - 0.2, Math.min(CX, nB), z - 0.06, NOTCH_C);
+    rects.push([nA, z - 0.2, nB, z + 0.62]);
+    B.stone(2 * hw, CH - ARCH_C, 0.4, M.wall, 0, (ARCH_C + CH) / 2, z);
+    boxes.push({ min: new THREE.Vector3(-hw, ARCH_C, z - 0.2), max: new THREE.Vector3(hw, CH, z + 0.2) });
     for (const s of [-1, 1]) {
-      B.stone(0.16, top, 0.5, M.dressed, s * (hw + 0.08), top / 2, z);
-      boxes.push({ min: new THREE.Vector3(s < 0 ? -hw - 0.16 : hw, 0, z - 0.25), max: new THREE.Vector3(s < 0 ? -hw : hw + 0.16, top, z + 0.25) }); // (a ombreira, §124)
+      B.stone(0.16, ARCH_C, 0.5, M.dressed, s * (hw + 0.08), ARCH_C / 2, z);
+      boxes.push({ min: new THREE.Vector3(s < 0 ? -hw - 0.16 : hw, 0, z - 0.25), max: new THREE.Vector3(s < 0 ? -hw : hw + 0.16, ARCH_C, z + 0.25) });
     }
-    B.stone(2 * hw + 0.32, 0.24, 0.52, M.dressed, 0, top + 0.12, z);
-    boxes.push({ min: new THREE.Vector3(-hw - 0.16, top, z - 0.26), max: new THREE.Vector3(hw + 0.16, top + 0.24, z + 0.26) }); // (a verga)
-    // a capa do muro, onde ele não chega ao teto (a corrente passa por cima dela)
-    if (h < ceil - 0.05) B.stone(x1 - x0, 0.08, 0.48, M.dressed, (x0 + x1) / 2, h + 0.04, z);
-    if (notch < h - 0.05) B.stone(nx1 - nx0, 0.07, 0.2, M.dressed, (nx0 + nx1) / 2, notch + 0.035, z - 0.1);
+    B.stone(2 * hw + 0.32, 0.24, 0.52, M.dressed, 0, ARCH_C + 0.12, z);
+    boxes.push({ min: new THREE.Vector3(-hw - 0.16, ARCH_C, z - 0.26), max: new THREE.Vector3(hw + 0.16, ARCH_C + 0.24, z + 0.26) });
+    const nx1 = Math.min(CX, nB);
+    B.stone(nx1 - nA, 0.07, 0.2, M.dressed, (nA + nx1) / 2, NOTCH_C + 0.035, z - 0.1);
+  }
+
+  // ══ OS MUROS DO SALÃO (a lógica da sala: E | A, B | S) ══
+  // `muro`: um muro de pedra no eixo `axis` (z: transversal, em z = c; x: longitudinal, em x = c), de `from` a `to` ao longo dele, alto `h`, com os
+  // vãos: o arco de uma grade (com as ombreiras, a verga e o nicho do contrapeso, recuado, do lado `side`; `front` é o lado em que o contrapeso
+  // pende: +1 = +z (ou +x), -1 = -z (ou -x)) ou uma janela (o vão do peito, de `bot` a `top`).
+  type Vao = { kind: 'grade'; uc: number; hw: number; top: number; side: number; front: number } | { kind: 'janela'; uc: number; hw: number; bot: number; top: number };
+  const muro = (axis: 'z' | 'x', c: number, from: number, to: number, h: number, vaos: Vao[]) => {
+    const P = (u: number, n: number): [number, number] => (axis === 'z' ? [u, c + n] : [c + n, u]);
+    const wallUV = (u0: number, u1: number, n0: number, n1: number, hh: number, y0 = 0) => {
+      const [xa, za] = P(u0, n0);
+      const [xb, zb] = P(u1, n1);
+      wallBox(Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb), hh, y0);
+    };
+    const stoneUV = (u0: number, u1: number, n0: number, n1: number, y0: number, y1: number, mat: THREE.Material, solid = true) => {
+      const [xa, za] = P(u0, n0);
+      const [xb, zb] = P(u1, n1);
+      const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb);
+      B.stone(x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+      if (solid) boxes.push({ min: new THREE.Vector3(x0, y0, z0), max: new THREE.Vector3(x1, y1, z1) });
+    };
+    // os trechos cheios
+    const gaps: [number, number][] = [];
+    for (const v of vaos) {
+      gaps.push([v.uc - v.hw, v.uc + v.hw]);
+      if (v.kind === 'grade') {
+        const a = v.uc + v.side * v.hw;
+        const b = v.uc + v.side * (v.hw + 1.1);
+        gaps.push([Math.min(a, b), Math.max(a, b)]);
+      }
+    }
+    gaps.sort((p, q) => p[0] - q[0]);
+    let u = from;
+    for (const [a, b] of gaps) {
+      if (a - u > 0.01) wallUV(u, a, -WT, WT, h);
+      u = Math.max(u, b);
+    }
+    if (to - u > 0.01) wallUV(u, to, -WT, WT, h);
+    for (const v of vaos) {
+      if (v.kind === 'grade') {
+        // o nicho: só o fundo (o contrapeso pendurado na frente dele); ninguém entra ali
+        const a = v.uc + v.side * v.hw;
+        const b = v.uc + v.side * (v.hw + 1.1);
+        const [n0, n1] = v.front > 0 ? [-WT, -0.06] : [0.06, WT];
+        wallUV(Math.min(a, b), Math.max(a, b), n0, n1, h);
+        const [r0, r1] = v.front > 0 ? [-WT, 0.62] : [-0.62, WT];
+        const [xa, za] = P(Math.min(a, b), r0);
+        const [xb, zb] = P(Math.max(a, b), r1);
+        rects.push([Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]);
+        // em cima do arco, as ombreiras e a verga de pedra lavrada (a pedra grande lê como passagem)
+        stoneUV(v.uc - v.hw, v.uc + v.hw, -WT, WT, v.top, h, M.wall);
+        for (const s of [-1, 1]) {
+          const u0 = s < 0 ? v.uc - v.hw - 0.16 : v.uc + v.hw;
+          stoneUV(u0, u0 + 0.16, -0.25, 0.25, 0, v.top, M.dressed);
+        }
+        stoneUV(v.uc - v.hw - 0.16, v.uc + v.hw + 0.16, -0.26, 0.26, v.top, v.top + 0.24, M.dressed);
+      } else {
+        // a janela: o peitoril e o lintel de pedra lavrada, a parede embaixo e em cima do vão
+        wallUV(v.uc - v.hw, v.uc + v.hw, -WT, WT, v.bot);
+        wallUV(v.uc - v.hw, v.uc + v.hw, -WT, WT, h, v.top);
+        stoneUV(v.uc - v.hw - 0.08, v.uc + v.hw + 0.08, -0.25, 0.25, v.bot - 0.08, v.bot, M.dressed);
+        stoneUV(v.uc - v.hw - 0.08, v.uc + v.hw + 0.08, -0.25, 0.25, v.top, v.top + 0.12, M.dressed);
+      }
+    }
+    // a capa do muro, onde ele não chega ao teto (as correntes passam por cima dela)
+    if (h < RH - 0.05) stoneUV(from, to, -0.24, 0.24, h, h + 0.08, M.dressed, false);
   };
-  gateWall(G_C, -CX, CX, 0.9, 1, CH, ARCH_C);
-  gateWall(G_1, -RX, RX, 1.0, -1, WALL1_H, ARCH);
-  gateWall(G_2, -RX, RX, 1.0, -1, RH, ARCH);
+  const g1 = GD.G1, g2 = GD.G2, g3 = GD.G3;
+  const J = SALA.janela;
+  muro('z', W1z, -RX, RX, WALL_H, [
+    { kind: 'grade', uc: g1.u, hw: g1.hw, top: g1.arco, side: g1.lado, front: 1 },
+    { kind: 'janela', uc: J.x, hw: J.hw, bot: J.baixo, top: J.alto },
+  ]);
+  muro('x', W2x, W3z + WT, W1z - WT, WALL_H, [{ kind: 'grade', uc: g2.u, hw: g2.hw, top: g2.arco, side: g2.lado, front: -1 }]);
+  muro('z', W3z, -RX, RX, RH, [{ kind: 'grade', uc: g3.u, hw: g3.hw, top: g3.arco, side: g3.lado, front: 1 }]);
 
-  // ══ AS PLACAS E AS GRADES ══
-  const GC = makeGate(kit, ctx, B, M, { z: G_C, hw: 0.9, top: 2.2, rise: 2.05, cwSide: 1, cwY: 1.95 });
-  const G1 = makeGate(kit, ctx, B, M, { z: G_1, hw: 1.0, top: 2.2, rise: 2.05, cwSide: -1 });
-  const G2 = makeGate(kit, ctx, B, M, { z: G_2, hw: 1.0, top: 2.2, rise: 2.05, cwSide: -1 });
-  const pC = makePlate(kit, ctx, { ...P_C });
-  const pE = makePlate(kit, ctx, { ...P_E });
-  const pM = makePlate(kit, ctx, { ...P_M });
-  const plates: Plate[] = [pC, pE, pM];
-  const gates: Gate[] = [GC, G1, G2];
-  for (const p of [pC, pE, pM]) boxes.push(...p.boxes);
-  // A LIGAÇÃO: pC -> GC (reta), pE -> G2 e pM -> G1 (CRUZADAS)
-  const LINK: [Plate, Gate][] = [
-    [pC, GC],
-    [pE, G2],
-    [pM, G1],
-  ];
+  // ══ AS GRADES, A JANELA E AS PLACAS ══
+  const GC = makeGate(kit, ctx, B, M, { z: GD.GC.c, hw: GD.GC.hw, top: 2.2, rise: 2.05, cwSide: 1, cwY: 1.95 });
+  const G1 = makeGate(kit, ctx, B, M, { x: g1.u, z: g1.c, hw: g1.hw, top: 2.2, rise: 2.05, cwSide: g1.lado as 1 | -1 });
+  const G2 = makeGate(kit, ctx, B, M, { x: g2.c, z: g2.u, hw: g2.hw, top: 2.2, rise: 2.05, cwSide: g2.lado as 1 | -1, axis: 'x' });
+  const G3 = makeGate(kit, ctx, B, M, { x: g3.u, z: g3.c, hw: g3.hw, top: 2.2, rise: 2.05, cwSide: g3.lado as 1 | -1 });
+  const grade: Record<GradeId, Gate> = { GC, G1, G2, G3 };
+  const gates: Gate[] = [GC, G1, G2, G3];
+  const janela = makeJanela(kit, B, M, J.x, J.z, J.hw, J.baixo, J.alto);
+  const placa: Record<string, Plate & { boxes: Box[] }> = {};
+  for (const p of SALA.placas) {
+    placa[p.id] = makePlate(kit, ctx, { x: p.x, z: p.z });
+    boxes.push(...placa[p.id].boxes);
+  }
+  const plates = Object.values(placa);
+  // as orelhas nas bordas das placas (o olhal chumbado na moldura), viradas para onde a corrente sai
+  const ear = (x: number, z: number, rotY: number) => {
+    const eye = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 4, 8), M.iron);
+    eye.position.set(x, 0.07, z);
+    eye.rotation.y = rotY;
+    B.add(eye);
+    B.add(placed(new THREE.BoxGeometry(0.14, 0.03, 0.1), M.ironDark, x, 0.085, z));
+  };
 
-  // ══ AS CORRENTES (de cada placa até o contrapeso da grade dela) ══
-  // Cada corrente: a orelha na borda da placa, o chão até uma roda no pé da parede, a subida, as rodas do teto e, da última roda, a descida até o
-  // contrapeso. Corre INTEIRA: os elos andam da placa para o contrapeso tanto quanto ele desce, e as rodas giram (`runningChain`).
+  // ══ AS SOLEIRAS (o par): uma placa de ferro estreita no pé de cada arco do par, do lado de fora do nicho; a grade fechada pisa nela (as barras de
+  // fora do arco caem em cima) e ela afunda 3 cm. Não é lugar de dado (estreita, rente à ombreira): só a grade pesa nela ══
+  const soleira = (id: 'G1' | 'G3') => {
+    const g = GD[id];
+    const u = g.u - g.lado * (g.hw - 0.13);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.18), M.iron);
+    m.position.set(u, 0.0, g.c);
+    kit.group.add(m);
+    const pit = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.2), new THREE.MeshBasicMaterial({ color: 0x050606 }));
+    pit.rotation.x = -Math.PI / 2;
+    pit.position.set(u, -0.025, g.c);
+    kit.group.add(pit);
+    return { m, u, k: 0 };
+  };
+  const sol = { G1: soleira('G1'), G3: soleira('G3') };
+
+  // ══ AS CORRENTES (de cada placa, ou soleira, até o contrapeso da grade dela) ══
   const chains: ReturnType<typeof runningChain>[] = [];
   {
     // corredor: pC -> GC, pelo chão até a parede da direita, sobe, volta por cima do muro de GC (no rebaixo sobre o nicho) e desce ao contrapeso
     const c = GC.cwTop();
+    const P_C = pl('pC');
     chains.push(runningChain(kit, B, M, [V(0.8, 0.05, P_C.z), V(CX - 0.07, 0.05, P_C.z - 0.25), V(CX - 0.07, YC, P_C.z - 0.25), V(c.x, YC, c.z)], GC));
-    // sala: pE -> G2. Sobe pela parede da DIREITA, na frente de G1; no teto, para a esquerda; cruza na diagonal por cima do muro de G1; desce ao
-    // contrapeso de G2, à esquerda, atrás de G1
-    const c2 = G2.cwTop();
-    // (o X fica NA FRENTE do muro de G1, em XZ, para se ver inteiro da entrada por cima do muro; atrás dele, uma corrente lia como um V)
-    const zE = -9.3;
-    const X = { x: 0, z: -11.4 };
-    const xE = 1.5;
-    const zE2 = X.z + ((X.z - zE) / (X.x - xE)) * (c2.x - X.x); // (onde a diagonal de pE chega à linha dos contrapesos)
-    chains.push(runningChain(kit, B, M, [V(0.8, 0.05, P_E.z + 0.35), V(RX - 0.07, 0.05, zE), V(RX - 0.07, YA, zE), V(xE, YA, zE), V(c2.x, YA, zE2), V(c2.x, YA, c2.z)], G2));
-    // sala: pM -> G1. Pelo chão até o pé do muro de G2, à direita do arco; sobe pela face do muro (à vista pelo arco de G1); cruza na diagonal por
-    // cima do muro de G1, POR CIMA da de pE; desce ao contrapeso de G1, à esquerda, na frente de quem entra
+    ear(0.8, P_C.z, Math.PI / 2);
+    // Pd (em A) -> G1: da borda da frente, pelo chão até o pé do muro 1, sobe pela face de A, passa por cima do muro e desce ao contrapeso de G1 (do
+    // lado de E, à vista de quem entra)
     const c1 = G1.cwTop();
-    const xM = 1.68;
-    const zM = G_2 + 0.25;
-    const zM2 = X.z + ((X.z - zE) / (X.x - c1.x)) * (xM - X.x); // (a diagonal de pM, de trás, passando pelo mesmo X)
-    chains.push(runningChain(kit, B, M, [V(0.8, 0.05, P_M.z - 0.35), V(xM, 0.05, zM), V(xM, YB, zM), V(xM, YB, zM2), V(c1.x, YB, zE), V(c1.x, YB, c1.z)], G1));
-    // as orelhas nas bordas das placas (o olhal chumbado na moldura)
-    for (const [x, z] of [[0.8, P_C.z], [0.8, P_E.z + 0.35], [0.8, P_M.z - 0.35]] as const) {
-      const eye = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 4, 8), M.iron);
-      eye.position.set(x, 0.07, z);
-      eye.rotation.y = Math.PI / 2;
-      B.add(eye);
-      B.add(placed(new THREE.BoxGeometry(0.14, 0.03, 0.1), M.ironDark, x - 0.02, 0.085, z));
-    }
+    const pd = pl('Pd');
+    chains.push(runningChain(kit, B, M, [V(pd.x + 0.45, 0.05, pd.z + 0.75), V(c1.x + 0.2, 0.05, W1z - WT - 0.03), V(c1.x + 0.2, 3.5, W1z - WT - 0.03), V(c1.x + 0.08, 3.5, c1.z)], G1));
+    ear(pd.x + 0.45, pd.z + 0.75, 0);
+    // a soleira de G3 -> G1: pelo chão até fora da ombreira, sobe pela face de A do muro do fundo e cruza o teto de A até o contrapeso de G1 (por
+    // cima do muro 1); a soleira de G1 -> G3 sobe pela face de A do muro 1 e cruza o teto de A até o contrapeso de G3: as duas fazem o X
+    const s3 = sol.G3;
+    const xs3 = g3.u - g3.lado * (g3.hw + 0.3);
+    chains.push(runningChain(kit, B, M, [V(s3.u, 0.03, W3z + 0.12), V(xs3, 0.04, W3z + WT + 0.03), V(xs3, 3.62, W3z + WT + 0.03), V(c1.x - 0.08, 3.62, c1.z)], G1));
+    const c3 = G3.cwTop();
+    const s1 = sol.G1;
+    const xs1 = g1.u - g1.lado * (g1.hw + 0.3);
+    chains.push(runningChain(kit, B, M, [V(s1.u, 0.03, W1z - 0.12), V(xs1, 0.04, W1z - WT - 0.03), V(xs1, 3.8, W1z - WT - 0.03), V(c3.x - 0.08, 3.8, c3.z)], G3));
+    // Pc (na galeria B, rente à janela) -> G3: sobe pela parede da direita e cruza o teto, por cima do muro 2 e de A, até o contrapeso de G3
+    const pc = pl('Pc');
+    chains.push(runningChain(kit, B, M, [V(pc.x + 0.72, 0.05, pc.z), V(RX - 0.05, 0.05, pc.z), V(RX - 0.05, 3.52, pc.z), V(c3.x + 0.08, 3.52, c3.z)], G3));
+    ear(pc.x + 0.72, pc.z, Math.PI / 2);
+    // Pa (no salão) -> G2: pelo chão até o pé do muro 1, sobe pela face de E, passa por cima do muro, corre por cima do muro 2 e desce ao contrapeso
+    // de G2 (do lado de A, no nicho para o fundo)
+    const c2 = G2.cwTop();
+    const pa = pl('Pa');
+    chains.push(runningChain(kit, B, M, [V(pa.x, 0.05, pa.z - 0.75), V(W2x + 0.15, 0.05, W1z + WT + 0.03), V(W2x + 0.15, 3.7, W1z + WT + 0.03), V(W2x, 3.7, W1z - WT), V(W2x, 3.7, c2.z), V(c2.x + 0.08, 3.7, c2.z)], G2));
+    ear(pa.x, pa.z - 0.75, 0);
+    // Pb (no fundo da galeria) -> G2: sobe pelo muro do fundo e cruza o teto por cima do muro 2 até o contrapeso de G2
+    const pb = pl('Pb');
+    chains.push(runningChain(kit, B, M, [V(pb.x, 0.05, pb.z - 0.75), V(pb.x, 0.05, W3z + WT + 0.03), V(pb.x, 3.65, W3z + WT + 0.03), V(c2.x - 0.08, 3.65, c2.z)], G2));
+    ear(pb.x, pb.z - 0.75, 0);
   }
 
-  // ══ A FRASE (sobre o arco do corredor e sobre o de G2): «PLACA ABRIR PORTA CONFIRMADO», palavra por palavra, com o efeito ══
-  // PLACA acende quando a placa afunda; ABRIR quando a grade começa a subir; PORTA e CONFIRMADO quando ela chega em cima.
+  // ══ A FRASE (sobre o arco do corredor e sobre o de G3): «PLACA ABRIR PORTA CONFIRMADO», palavra por palavra, com o efeito ══
+  // PLACA acende quando a placa da grade afunda (em G3: Pc, ou a soleira de G1, que a segura); ABRIR quando a grade começa a subir; PORTA e
+  // CONFIRMADO quando ela chega em cima.
   const words = ['placa', 'abrir', 'porta', 'conf'];
-  const phrase = (z: number, y: number, size: number) =>
+  const phrase = (xc: number, z: number, y: number, size: number) =>
     words.map((w, i) => {
-      const ins = kit.inscribe({ words: [w], x: (i - 1.5) * size * 1.65, y, z: z + 0.21, nx: 0, nz: 1, size, age: 0.25, seed: 70 + i + Math.round(z) });
+      const ins = kit.inscribe({ words: [w], x: xc + (i - 1.5) * size * 1.65, y, z: z + 0.21, nx: 0, nz: 1, size, age: 0.25, seed: 70 + i + Math.round(z) });
       return makeBurnLine(kit, ins, { size });
     });
-  const phC = phrase(G_C, ARCH_C + 0.42, 0.26);
-  const ph2 = phrase(G_2, ARCH + 0.55, 0.3);
-  const phrases: [BurnLine[], Plate, Gate][] = [
-    [phC, pC, GC],
-    [ph2, pE, G2],
-  ];
+  const phC = phrase(0, GD.GC.c, ARCH_C + 0.42, 0.26);
+  const ph3 = phrase(g3.u, W3z, g3.arco + 0.55, 0.3);
 
   // ══ VERGA E PILAR (o capítulo 2: o peso à vista) ══
-  // duas vigas de pedra lavrada correndo a sala pelo teto, de parede a parede; por cima de G1 elas passam soltas (o muro é baixo) e só têm apoio
-  // nos pilares encostados nas paredes, no muro de G2 e nas mísulas. A da esquerda rachou no vão longo, entre o pilar e G2, e levou o estribo
+  // duas vigas de pedra lavrada correndo o salão pelo teto, de parede a parede, sobre os pilares encostados nas paredes e as mísulas; a da esquerda
+  // rachou no vão longo e levou o estribo
   const PIER_Z = [-10.6, -18.9];
   for (const s of [-1, 1]) {
     boxes.push(stoneBeam(kit, B, M, [s * BEAM_X, ZC - TW], [s * BEAM_X, Z0], BEAM_Y, { h: RH - BEAM_Y, w: 0.6, cracks: s < 0 ? [0.5] : [] }));
     corbel(B, M, s * BEAM_X, BEAM_Y, ZC - TW, 0, -1, 0.8);
     corbel(B, M, s * BEAM_X, BEAM_Y, Z0, 0, 1, 0.8);
     for (const z of PIER_Z) {
-      // (encostado na parede: metade dele entra nela)
       const p = pier(kit, B, M, s * (RX - 0.22), z, 0, BEAM_Y, { w: 1.0, band: s > 0 && z === PIER_Z[1] ? 1.6 : undefined });
       boxes.push(p.box, p.foot);
       rects.push([p.rect[0], p.rect[1], p.rect[2], p.rect[3]]);
@@ -213,16 +310,18 @@ export function buildC2Placa(ctx: Ctx): Room {
     for (const s of [-1, 1]) corbel(B, M, s * CX, CH - 0.3, z, -s, 0, 0.5);
   }
 
-  // ══ A LUZ (tochas nas paredes, longe das frases; o ferro e as placas pegam luz; uma acende o cruzamento) ══
+  // ══ A LUZ (tochas nas paredes, longe das frases; o ferro e as placas pegam luz) ══
   const TL = 30;
   const torches: [number, number, number, number, number, number, number?][] = [
     [-CX + 0.05, 1.9, 0.4, 1, 0, 0.4],
     [-CX + 0.05, 1.9, -5.0, 1, 0, 1.3], // (acende a placa do corredor, atrás da grade)
-    [-RX + 0.05, 2.1, -9.0, 1, 0, 2.2], // (acende pE e o contrapeso de G1)
-    [2.3, 2.15, G_1 + 0.22, 0, 1, 2.8, WALL1_H], // (no muro de G1, à direita do arco: acende o cruzamento das correntes, logo acima)
-    [RX - 0.05, 2.1, -14.4, -1, 0, 3.1], // (acende pM e a subida da corrente dela, na face de G2)
+    [-RX + 0.05, 2.1, -9.6, 1, 0, 2.2], // (o salão de entrada)
+    [1.75, 2.15, W1z + WT + 0.02, 0, 1, 2.8, WALL_H], // (no muro 1, entre o nicho de G1 e a janela)
+    [-RX + 0.05, 2.1, -15.2, 1, 0, 3.1], // (A: Pd e as soleiras)
+    [RX - 0.05, 2.1, -14.6, -1, 0, 3.6], // (a galeria: Pc)
+    [RX - 0.05, 2.1, -16.2, -1, 0, 4.2], // (o fundo da galeria: Pb)
     [-RX + 0.05, 2.1, -20.1, 1, 0, 4.0],
-    [RX - 0.05, 2.1, -17.7, -1, 0, 4.8],
+    [RX - 0.05, 2.1, -19.7, -1, 0, 4.8],
   ];
   for (const [x, y, z, nx, nz, ph, wallTop] of torches) {
     kit.torch(x, y, z, nx, nz, ph, 0xff9a3c, TL);
@@ -230,16 +329,13 @@ export function buildC2Placa(ctx: Ctx): Room {
   }
 
   // ══ O DESGASTE (a água do capítulo, com causa) ══
-  // a linha da umidade no pé das paredes (menos onde há tocha: o fogo seca), no corredor mais baixa
   tideLine(kit, -RX, ZC - TW, -RX, -16.0, 0, 1, 0, 0.75);
   tideLine(kit, RX, -15.4, RX, Z0, 0, -1, 0, 0.6);
   tideLine(kit, -CX, -1.5, -CX, ZC, 0, 1, 0, 0.4);
   tideLine(kit, CX, -6.2, CX, ZC, 0, -1, 0, 0.45);
-  // os escorridos: das juntas do teto e da viga rachada
   seep(kit, -RX, RH - 0.05, -16.0, 1, 0, 3.0, 0.5);
   seep(kit, RX, RH - 0.05, -12.8, -1, 0, 2.6, 0.5);
   seep(kit, CX, CH - 0.05, -2.2, -1, 0, 2.2, 0.45);
-  // a viga rachada pinga: a gota cai do estribo numa mancha molhada (o canto da esquerda, entre G1 e G2, é o mais úmido)
   const crackZ = (ZC - TW + Z0) / 2;
   wetPatch(kit, -BEAM_X, 0, crackZ, 1.4, 1.1, 4, 0.2);
   wetPatch(kit, -RX + 0.6, 0, -16.5, 1.6, 1.2, 5, 0.2);
@@ -257,34 +353,73 @@ export function buildC2Placa(ctx: Ctx): Room {
   kit.bake();
   kit.group.userData.ownShadows = false;
 
+  // ══ A LÓGICA ══
+  // O par: `par` é a grade do par que está aberta (G1 ou G3). Muda só quando o dado de Peso PARA numa placa de uma grade do par (Pd → G1, Pc → G3) e
+  // fica como ficou quando o dado sai (a soleira da outra, fechada, segura). G2 e GC só ficam abertas com o dado na placa delas. Resolvida (o
+  // jogador passou de G3 com ela aberta), a Casa deixa todas abertas (a volta fica livre).
+  const PAR = SALA.par.grades as ['G1', 'G3'];
+  let par: 'G1' | 'G3' = SALA.par.inicio as 'G1' | 'G3';
   let solved = false;
+  const abreDa = (g: GradeId) => SALA.placas.filter((p) => p.abre === g).map((p) => placa[p.id]);
+  const poeInicio = () => {
+    solved = false;
+    par = SALA.par.inicio as 'G1' | 'G3';
+    for (const p of plates) p.reset();
+    for (const id of Object.keys(grade) as GradeId[]) {
+      const k = id === par ? 1 : 0;
+      grade[id].open = k;
+      grade[id].set(k);
+    }
+    for (const lines of [phC, ph3]) for (const l of lines) l.set(false);
+  };
+  poeInicio();
   const apply = (dt: number, t: number) => {
     for (const p of plates) p.update(dt);
-    for (const [p, g] of LINK) g.open = p.down ? 1 : solved && g !== G1 ? 1 : 0;
+    for (const g of PAR) if (abreDa(g).some((p) => p.down)) par = g;
+    for (const id of Object.keys(grade) as GradeId[]) {
+      const viaPlaca = abreDa(id).some((p) => p.down);
+      grade[id].open = solved || (PAR.includes(id as 'G1' | 'G3') ? par === id : viaPlaca) ? 1 : 0;
+    }
     for (const g of gates) g.update(dt);
-    // a corrente inteira corre com o contrapeso (os elos andam, as rodas giram)
+    // as soleiras: afundam com a grade delas fechada (as barras de fora em cima)
+    for (const id of PAR) {
+      const s = sol[id];
+      s.k += ((grade[id].k < 0.04 ? 1 : 0) - s.k) * Math.min(1, dt * 12);
+      s.m.position.y = 0.0 - 0.03 * s.k;
+    }
     for (const c of chains) c.update();
-    for (const [lines, p, g] of phrases) {
-      lines[0].set(p.down);
+    // as frases: PLACA com a placa que segura a grade (no corredor, pC; em G3, Pc ou a soleira de G1), ABRIR com a grade subindo, PORTA e CONFIRMADO
+    // com ela em cima
+    const placaC = placa.pC.down;
+    const placa3 = placa.Pc.down || sol.G1.k > 0.5;
+    for (const [lines, down, g] of [[phC, placaC, GC], [ph3, placa3, G3]] as [BurnLine[], boolean, Gate][]) {
+      lines[0].set(down);
       lines[1].set(g.k > 0.25);
       lines[2].set(g.k > 0.95);
       lines[3].set(g.k > 0.95);
       for (const l of lines) l.update(dt, t);
     }
-    // resolvida: o jogador passou da grade do fundo com ela aberta. A Casa deixa G2 e a do corredor abertas (a volta fica livre)
-    if (!solved && G2.k > 0.95 && ctx.player.pos.z < G_2 - 0.6) {
+    // resolvida: o jogador passou de G3 aberta, para o lado da porta
+    if (!solved && G3.k > 0.95 && ctx.player.pos.z < W3z - WT - 0.4) {
       solved = true;
       ctx.sfx('piece');
     }
   };
 
+  const estado = () => ({
+    par,
+    solved,
+    placas: SALA.placas.map((p) => (placa[p.id].down ? 1 : 0)).join(''),
+    grades: (Object.keys(grade) as GradeId[]).map((id) => `${id}:${grade[id].open}`).join(' '),
+  });
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c2placa = () => ({
-      plates: plates.map((p) => p.down),
-      gates: gates.map((g) => +g.k.toFixed(2)),
-      solved,
-      P: { pC: P_C, pE: P_E, pM: P_M, G_C, G_1, G_2 },
+      ...estado(),
+      k: Object.fromEntries((Object.keys(grade) as GradeId[]).map((id) => [id, +grade[id].k.toFixed(2)])),
+      down: Object.fromEntries(SALA.placas.map((p) => [p.id, placa[p.id].down])),
+      soleiras: { G1: +sol.G1.k.toFixed(2), G3: +sol.G3.k.toFixed(2) },
       chains: chains.map((c) => +c.travel().toFixed(2)),
+      sala: SALA,
     });
 
   return {
@@ -302,7 +437,7 @@ export function buildC2Placa(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#080b0b', near: 6, far: 24 },
     ambient: { color: 0x5c7c76, intensity: 0.9 },
-    boxes: [...boxes, ...kit.boxes, ...gates.flatMap((g) => g.boxes)],
+    boxes: [...boxes, ...kit.boxes, ...gates.flatMap((g) => g.boxes), janela.box],
     ambience: { size: 0.55, drips: [{ x: -BEAM_X, y: 0, z: crackZ }, { x: CX - 0.4, y: 0, z: -1.9 }] },
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true), ...(gates.map((g) => g.rect()).filter(Boolean) as Rect[])],
     clampDie(p, vel, e, R) {
@@ -341,17 +476,18 @@ export function buildC2Placa(ctx: Ctx): Room {
       apply(dt, t);
       for (const f of upd) f(dt, t);
     },
+    // (L3, DESIGN.md §159) a sala não tem julgamento (é de espaço e ninguém fica preso: §171), mas cumpre o contrato: o recomeçar põe tudo como no
+    // começo (as placas em cima, G3 aberta e as outras fechadas, as frases apagadas); é o mesmo que «Reiniciar a sala» (a sala não tem segredo)
+    recomecar() {
+      poeInicio();
+    },
+    estado,
     reset() {
-      solved = false;
-      for (const p of plates) p.reset();
-      for (const g of gates) {
-        g.open = 0;
-        g.set(0);
-      }
+      poeInicio();
     },
     skip() {
       solved = true;
-      for (const g of [GC, G2]) {
+      for (const g of gates) {
         g.open = 1;
         g.set(1);
       }
@@ -359,6 +495,63 @@ export function buildC2Placa(ctx: Ctx): Room {
     isSolved: () => solved,
     dispose() {},
   };
+}
+
+// ── A JANELA GRADEADA (no muro 1, entre o salão e a galeria B): as mesmas barras e o mesmo POSTIGO das grades, mas fixa (não sobe, não tem
+// contrapeso). A mira só passa pelo postigo (as superfícies de mira invisíveis no resto, como na grade); o dado arremessado bate no ferro todo
+// (a caixa do dado cobre a janela inteira, postigo inclusive): por ela só se POSICIONA ──
+function makeJanela(kit: Kit, B: Batch, M: PesoMats, x: number, z: number, hw: number, bot: number, top: number) {
+  const { PW, P0, P1 } = SALA.postigo;
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  kit.group.add(g);
+  const n = Math.round((2 * hw) / 0.2);
+  for (let i = 0; i <= n; i++) {
+    const bx = -hw + 0.04 + ((2 * hw - 0.08) * i) / n;
+    const segs: [number, number][] = Math.abs(bx) < PW - 0.02 ? [[bot, P0], [P1, top]] : [[bot, top]];
+    for (const [a, b] of segs) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.035, b - a, 0.035), M.iron);
+      m.position.set(bx, (a + b) / 2, 0);
+      g.add(m);
+      kit.surfaces.push(m);
+    }
+  }
+  for (const yy of [P0, P1]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(2 * PW + 0.08, 0.05, 0.06), M.ironDark);
+    m.position.set(0, yy, 0);
+    g.add(m);
+    kit.surfaces.push(m);
+  }
+  for (const sx of [-1, 1]) {
+    const j = new THREE.Mesh(new THREE.BoxGeometry(0.05, P1 - P0 + 0.05, 0.09), M.ironDark);
+    j.position.set(sx * (PW + 0.005), (P0 + P1) / 2, 0);
+    g.add(j);
+  }
+  const worn = new THREE.MeshLambertMaterial({ map: M.iron.map, color: 0xf4f7ff });
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(2 * PW + 0.12, 0.035, 0.2), M.ironDark);
+  sill.position.set(0, P0 - 0.03, 0);
+  g.add(sill);
+  const wear = new THREE.Mesh(new THREE.BoxGeometry(2 * PW - 0.12, 0.006, 0.2), worn);
+  wear.position.set(0, P0 - 0.009, 0);
+  g.add(wear);
+  B.add(placed(new THREE.BoxGeometry(2 * hw, 0.06, 0.08), M.ironDark, x, top - 0.03, z));
+  B.add(placed(new THREE.BoxGeometry(2 * hw, 0.06, 0.08), M.ironDark, x, bot + 0.03, z));
+  // a mira: o vão inteiro, menos o postigo
+  const aimM = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const panel = (x0: number, x1: number, y0: number, y1: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), aimM);
+    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0);
+    m.visible = false;
+    m.userData.aimOnly = true;
+    g.add(m);
+    kit.surfaces.push(m);
+  };
+  panel(-hw, -PW, bot, top);
+  panel(PW, hw, bot, top);
+  panel(-PW, PW, bot, P0 + 0.025);
+  panel(-PW, PW, P1 - 0.025, top);
+  const box: Box = { min: new THREE.Vector3(x - hw, bot, z - 0.07), max: new THREE.Vector3(x + hw, top, z + 0.07) };
+  return { box };
 }
 
 // o ferro da corrente: o mesmo do capítulo, um pouco mais claro e com um fio de brilho próprio (no teto escuro, a corrente de ferro sumia; é
@@ -396,9 +589,8 @@ function runningChain(kit: Kit, B: Batch, M: PesoMats, path: THREE.Vector3[], ga
   const inst = new THREE.InstancedMesh(geo, chainMat(M), N);
   inst.castShadow = true;
   inst.frustumCulled = false;
-  // (a corrente que corre fica fora da colisão: ela anda deitada no chão e rente às paredes e passa por cima dos muros das grades; a pedra
-  // embaixo dela segura o dado. Uma caixa em cima do muro mudaria por onde o dado de Peso passa nesta sala de puzzle: a decidir com o
-  // enigmista. As rodas do chão, sim, são sólidas. DESIGN.md §124)
+  // (a corrente que corre fica fora da colisão: ela anda deitada no chão e rente às paredes e passa por cima dos muros; a pedra embaixo dela segura
+  // o dado. As rodas do chão, sim, são sólidas. DESIGN.md §124)
   inst.userData.noCollide = true;
   kit.group.add(inst);
   // as rodas nas curvas: o centro um raio para dentro da curva, o eixo perpendicular aos dois trechos

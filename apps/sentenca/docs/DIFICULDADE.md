@@ -241,7 +241,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 
 | sala | N · p1 | T acaso / T pensar | I O M Inf F | faixa | veredito |
 |---|---|---|---|---|---|
-| s1 A Placa | ~11 estados; 1 em 4 | 1 min / 2 min | 1 1 0 1 0 | — | **refazer** (introdução 1) |
+| s1 A Placa | ~11 estados; 1 em 4 | 1 min / 2 min | 1 1 0 1 0 | — | **refazer** (introdução 1) · **feito (07/12, §20): espaço, 29 estados; plano ao acaso 1 em ~104 mil; andarilho 64 min / 8 min; 3 2 2 1 3, faixa 3** |
 | s2 Os Quatro Pratos | 8 · 1 em 8 | 1 min / 2 min | 1 0 0 0 0 | — | **refazer** (introdução 2) |
 | s3 O Contrapeso | espaço: ~550 ações · plano ao acaso < 1 em 100 | 1,5 h / 8 min | 3 2 1 1 3 | 2 | **sobe** |
 | s4 · C7 | 40 960 estados | horas / 15 min | 2 2 2 2 3 | 3 | **fica** |
@@ -290,7 +290,9 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
    acerta pelo contrapeso que aparece) e do julgamento na placa: «IGUAL TODOS», não «em cima».]**
 7. **s1 e s2, refazer como as duas introduções do Peso** (alvo p1 ≤ 1/100, a provar). s1: o corredor mostra a placa; a sala tem três grades e quatro
    placas, as correntes cruzadas e os postigos, e a última grade só se abre de um lugar que só se alcança pelo caminho certo (plano ao acaso abaixo
-   de 1 em 100). s2: a 1ª metade, solta, ensina a balança (é a própria mecânica, sem julgar); com um dado só, uma colocação nunca chega a 1 em 100 (são
+   de 1 em 100). **[s1 feita em 07/12: seção 20. Ficaram o corredor, as três grades, as quatro placas, os postigos e a última grade aberta só com proveito
+   de um lugar (a galeria) que só se alcança pelo caminho certo. Provado que, com um dado só e as grades comuns, a sala não tem dificuldade (o espaço é
+   de ~30 estados, sem armadilha nenhuma com as placas todas necessárias): entrou a ideia de que a grade também pesa (o par das soleiras cruzadas).]** s2: a 1ª metade, solta, ensina a balança (é a própria mecânica, sem julgar); com um dado só, uma colocação nunca chega a 1 em 100 (são
    no máximo doze pratos), então a 2ª metade vira **uma sala de espaço com balanças**: os pratos grandes são o chão de passagem (a balança no meio é
    a ponte nivelada), o dado nivela uma, o jogador passa, e é preciso escolher a ordem de pôr e recolher para chegar à porta (plano ao acaso abaixo
    de 1 em 100, como se mede na s3). 1 sessão cada.
@@ -738,4 +740,59 @@ e o que soma tudo; pela nota, a Memória e o Tribunal ficam na faixa 4.
   estado, e a única escrita da conta é a lei.
 - **«IGUAL TODOS CONFIRMADO»** aparece primeiro aqui (era a porta da s14): na s14 ele volta, com o mesmo sentido (as máquinas todas iguais).
 - **A próxima da lista (11.2):** s1 e s2 (as duas introduções do Peso). A s5 depois.
+- **[07/12]** **A próxima da lista (11.2):** a s1 foi feita (seção 20). Faltam a s2 e a s5.
+
+## 20. A s1 nova: a grade também pesa (introdução do Peso, faixa 3; 07/12; `DESIGN.md` §171; `node tools/verify_c2_placa.mjs`)
+
+> Pedido do Pedro (06/12, a lista aprovada da seção 11.2, item 7): refazer a s1 como a 1ª introdução do Peso (p1 ≤ 1/100, a provar): o corredor mostra
+> a placa; a sala tem três grades e quatro placas, as correntes cruzadas e os postigos; a última grade só se abre de um lugar que só se alcança pelo
+> caminho certo. Justo e muito difícil, sem dica de mecânica, sem repetir as outras salas do capítulo. A planta (a caixa, as portas, nenhum furo), o
+> corredor de 34 m, o Poço de Carga e a passagem 1→2 não mudaram.
+
+### 20.1 Por que as grades comuns não bastavam (a medida que decidiu)
+Com um dado só, que volta para a mão de qualquer lugar, o estado da sala é só «onde está o jogador e onde está o dado»: com três grades e quatro
+placas, no máximo ~30 estados. A busca (scripts do enigmista, fora do repositório) percorreu todas as salas desse tipo (quatro formas de ligar os
+compartimentos, o alcance de cada placa por qualquer conjunto de postigos, as correntes em qualquer ligação, com e sem a grade-contrapeso de outra):
+**nenhuma tem armadilha com as quatro placas necessárias**, e o andarilho cego sai em ~250 ações das melhores, que ainda eram «trabalhosas, não
+difíceis» (toda placa ao alcance de todo lugar). Faltava ESTADO, e ele tinha de nascer das regras que já existem: a placa afunda com o que pesa, e a
+grade de ferro pesa.
+
+### 20.2 A ficha
+```
+- A Placa (s1) · introdução da face (a 1ª do Peso) · sala de espaço · node tools/verify_c2_placa.mjs
+- A ideia (I = 3): caem «a grade só fica aberta com o dado na placa» (a lição do corredor: G1 fica aberta quando o dado sai), «abrir uma grade não
+  fecha outra» (o par: G1 sobe, G3 desce) e «a placa da porta se usa de onde se vê» (Pc, à vista pela janela, abre G3 e fecha G1: de E é inútil, só
+  serve de dentro da galeria). O uso novo: a grade fechada é peso (pisa na soleira), e o par guarda o estado da sala.
+- Obviedade (O = 2): (a) papel: não sem o par, que não está escrito (só se vê acontecer); (b) toda peça como parece: não (a soleira é placa; Pc de E é
+  a armadilha; Pb, no fundo da galeria, é a volta); (c) regra escrita: não (só «PLACA ABRIR PORTA CONFIRMADO»); (d) «qual combinação?»: não, é uma ordem.
+- Interação (M = 2): o par é um laço (cada grade fechada segura a outra aberta); um dado só para três grades, e o par o libera · Informação (Inf = 1):
+  espalhada (as seis correntes no teto, as placas em três lugares, a galeria pela janela).
+- A sorte (L1, sala de espaço): 29 estados; o plano de 14 ações ao acaso sai 1 vez em ~104 mil (com 28 ações, 1 em 456); o andarilho cego ~940 ações
+  (~64 min, 8 vezes o pensar); testando «um por um» (o da s3) ~747 (~51 min, 6,3 vezes); quem mapeia os 29 estados sem ler as correntes ~89 ações (~6
+  min): o elo mais fraco (mapear exige já tratar o par como estado, que é a metade da ideia; num espaço de 30 estados, mapear e pensar custam o mesmo).
+  Quem pensa pela metade: não vê que Pc se alcança de dentro da galeria, ou não acha Pb: preso (nada a chutar).
+- L2: nenhuma resposta além da física (a placa afunda, a corrente corre, a grade sobe ou desce). L3: a sala não tem julgamento: é de espaço e não tem
+  estado sem saída (provado: de todos os 29 se sai e se volta ao corredor); não há o que a Casa recusar, e o único «sim» é passar G3. O contrato do
+  motor existe (`recomecar`, `estado`: as placas em cima, G3 aberta, as outras fechadas) e é o «Reiniciar a sala».
+- T pensar: ~8 min · Nota 11 → faixa 3 (acima do mínimo de uma introdução, a faixa 2; a curva não recomeça)
+```
+
+### 20.3 Os números (o verificador)
+- **A sala:** o corredor (GC em z -3,6, pC em -5,4) e o salão: o muro 1 em z -12 (G1 em x -2,0; a janela em x 3,3), o muro 2 em x 0,6 (G2 em z -14,9, a
+  grade girada), o muro 3 em z -18 (G3 em x -2,2). As placas: Pa (0,8; -9,3) → G2; Pb (3,65; -16,95) → G2; Pc (3,65; -13,0) → G3; Pd (-1,0; -13,8) → G1. O
+  par: G1 e G3, começa com G3 aberta.
+- **A resposta:** pC, passar, recolher; Pd (G1 sobe, G3 desce), recolher; Pa; E → A → B; recolher; Pc (G3 sobe, G1 desce), recolher; Pb; B → A → S. Cinco
+  colocações na mesma ordem em todo caminho mínimo; 13 estados por que todo caminho passa; sem qualquer uma das cinco placas, não há saída; sem o par,
+  não há saída (G1 e G2 teriam de estar abertas juntas, e o dado é um só).
+- **A geometria (no verificador, o raio do motor):** o alcance de cada placa exatamente o da ficha, com G1 ou G3 aberta; o que não se alcança fica a pelo
+  menos 0,17 m além do alcance (a menor: Pc de A, pelo postigo de G2; o jogador não chega mais perto); o que se alcança, de um lugar só, com pelo menos
+  57% da placa à mão. O dado de Peso não voa por cima de nada (2,19 m contra 2,42 da trave) e bate no ferro de toda grade fechada e da janela; pela
+  grade aberta do par não há atalho (a placa que fecha uma grade do par nunca fica do outro lado dela).
+- **Os hábitos:** o do corredor gira sem sair; «a porta primeiro» gira sem sair.
+
+### 20.4 O que isto muda na lista
+- **O par das soleiras** é a ideia da s1 e não volta como tal: a C8 (a placa que trava) guarda estado de outro jeito (a própria placa); a s3 (a catraca
+  da roda), a s8 (o contrapeso na caixa) e a s9 também são de espaço, com outras regras.
+- **A próxima da lista (11.2):** a s2 (a 2ª introdução: a balança como chão de passagem). Cuidado para ela não repetir o par (estado guardado por duas
+  peças que se seguram) nem a grade girada como novidade.
 

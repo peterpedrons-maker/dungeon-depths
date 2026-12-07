@@ -546,27 +546,41 @@ IGUAL VERDADE CONFIRMADO»). As frases mudam:
 
 ## CAPÍTULO 2 · PESO (em construção; só com `?cap2=1`; projeto em `docs/cap2/puzzles.md`, DESIGN.md §123)
 
-### Sala 26 (cap. 2, s1) — A Placa (a sala 25 é O Poço de Carga, a descida, sem puzzle)  — NÍVEL 2 (só o Peso; `tools/verify_c2_placa.mjs`; `rooms/c2placa.ts`)
-> **L2 (§159):** o dado de Fogo na placa não diz mais «Leve demais».
-A primeira coisa que o Peso faz: **segurar**. A placa afunda só com o dado de Peso (face 2) parado nela; gente não afunda placa; o dado de Fogo nela
-é «Leve demais». Cada grade tem um **postigo** no peito (uma janelinha sem barras): é por ele que se **posiciona** o dado do outro lado. (A ficha
-pedia um vão em cima da grade para arremessar por cima; o dado de Peso não voa alto: o centro dele não passa de 2,19 m, e a trave pede 2,42 m.
-Pelo chão ele vai longe, mas a grade o segura: arremessado contra ela, bate e cai do lado de cá. A mira do posicionar também só passa pelo postigo,
-não entre as barras.) Conferida pelo `enigmista` (29/11): uma saída só, o postigo é necessário e não abre atalho, ninguém fica preso; as duas
-guardas do motor (a mira só no postigo, o arremesso que não atravessa) estão pedidas na ficha s1 e o verificador falha até elas entrarem.
-- **O corredor (a regra):** a placa fica 1,8 m depois da grade: o dado vai nela pelo postigo e a grade sobe. Atravessar e recolher o dado: a
-  grade desce atrás. (O corredor ensina o postigo; a sala, o cruzamento.)
-- **A sala (a torção):** duas grades em fila, G1 e G2, e duas placas, pE (antes de G1) e pM (entre G1 e G2). As correntes **cruzam** por cima do
-  muro de G1: **pE levanta G2** e **pM levanta G1**. O óbvio (o dado em pE) levanta a grade do fundo, atrás de G1 fechada.
-- **A frase** sobre o arco do corredor e sobre o de G2: «PLACA ABRIR PORTA CONFIRMADO», que acende palavra por palavra com o efeito.
+### Sala 26 (cap. 2, s1) — A Placa (a sala 25 é O Poço de Carga, a descida, sem puzzle) — introdução do Peso, faixa 3 (só o Peso; `tools/verify_c2_placa.mjs`; `rooms/c2placa.ts`; DESIGN.md §171; refeita em 07/12)
+A primeira coisa que o Peso faz: **segurar**. A placa afunda só com o dado de Peso (face 2) parado nela; gente não afunda placa. Cada grade tem um
+**postigo** no peito (uma janelinha sem barras): por ele se **posiciona** o dado do outro lado (o dado de Peso não voa por cima de grade, e
+arremessado bate no ferro, postigo inclusive). O que a sala acrescenta, sem regra nova: **a grade de ferro também pesa**.
+- **O corredor (como antes):** a grade GC e, 1,8 m depois dela, a placa pC. Pelo postigo, o dado em pC: GC sobe. Atravessar e recolher: GC desce atrás.
+- **O salão:** a entrada **E**; o muro 1 com a grade **G1** (à esquerda, para **A**) e uma **janela gradeada** (à direita, para a galeria **B**: só o
+  postigo, ninguém passa); **A**, o meio, com a grade **G2** no muro da direita (para B) e a grade **G3** no muro do fundo (para **S**, a porta); **B**, a
+  galeria, sem outra saída.
+- **O par (as soleiras cruzadas):** G1 e G3, fechadas, pisam cada uma numa **soleira** (uma placa de ferro estreita no pé do arco). A corrente da
+  soleira de G1 segura **G3** aberta; a da soleira de G3 segura **G1** aberta (as duas correntes cruzam em X no teto de A). Então uma das duas está
+  sempre aberta, e **fica** como o dado a deixou: o dado em Pd abre G1 e G3 desce; o dado em Pc abre G3 e G1 desce; recolhido o dado, nada muda.
+  No começo, G3 está aberta (a porta à vista, atrás de G1 fechada).
+- **As placas e de onde se alcançam** (o raio do posicionar: 3,2 m, só pelo postigo): **Pa** (no salão, perto do corredor) abre G2, só de E; **Pb** (no
+  fundo da galeria) abre G2, só de dentro de B; **Pc** (na galeria, rente à janela) abre G3, de dentro de B ou de E pela janela; **Pd** (em A, entre
+  G1 e G2) abre G1, de A, de E pelo postigo de G1 e de B pelo postigo de G2. De A não se alcança a placa de G3.
+- **A frase** sobre o arco do corredor e sobre o de G3: «PLACA ABRIR PORTA CONFIRMADO», que acende palavra por palavra com o efeito (em G3, PLACA
+  acende com Pc ou com a soleira de G1 segurando).
+- **Sem julgamento:** a sala é de espaço e ninguém fica preso (de todo estado se chega à saída e se volta ao corredor); não há recusa. O «Reiniciar a
+  sala» põe tudo como no começo.
 
 **Solução:**
-1. Trocar para o Peso (face 2). No corredor, a placa fica DEPOIS da grade: **pelo postigo**, posicionar o dado nela; a grade sobe. Passar e
-   recolher o dado (a grade desce atrás).
-2. Diante de G1, **pelo postigo**, posicionar o dado em **pM** (a placa do outro lado): G1 sobe.
-3. Entrar e recolher o dado (G1 desce atrás).
-4. De dentro, **pelo postigo de G1**, posicionar o dado em **pE** (a placa de fora): G2 sobe.
-5. Sair por G2 sem recolher (o dado volta para a mão depois). Resolvida, a Casa deixa G2 e a grade do corredor abertas.
+1. Trocar para o Peso (face 2). No corredor, pelo postigo de GC, o dado em **pC**; GC sobe; passar; recolher (GC desce atrás).
+2. Do salão, pelo postigo de G1, o dado em **Pd**: **G1 sobe e G3 desce**. **Recolher**: G1 **fica** aberta (a soleira de G3 a segura).
+3. Ainda no salão, o dado em **Pa**: G2 sobe.
+4. Andar E → A → **B** (G1 aberta pelo par, G2 pelo dado). Em B, **recolher** (G2 desce atrás).
+5. De dentro da galeria, o dado em **Pc**: **G3 sobe e G1 desce**. **Recolher**: G3 fica aberta.
+6. O dado em **Pb** (o fundo da galeria): G2 sobe. Andar B → A → **S** (G3 aberta pelo par). Resolvida, a Casa deixa todas as grades abertas.
+- **Os erros e o que mostram:** *a placa da porta primeiro* (Pc pela janela, de E): G3 já está aberta e G1 continua fechada; com G1 aberta, Pc de E a
+  FECHA (a grade da porta só se abre com proveito de B). *O hábito do corredor* (Pd, entrar em A, recolher): G1 fica, mas de A só se alcança Pd;
+  volta-se a E. *Arremessar* em G2 ou na janela: o dado bate no ferro. *Posicionar Pc de A* pelo postigo de G2: longe demais (falta ~0,17 m).
+- **Custo de chutar** (`verify_c2_placa`): 14 ações de quem pensa (11 no salão, ~1 min); um plano de 14 ações ao acaso sai 1 vez em ~104 mil; o
+  andarilho cego ~940 ações (~64 min, 8 vezes o pensar de ~8 min); testando «um por um» (o da s3) ~747 (~51 min, 6,3 vezes); quem mapeia todos os 29
+  estados sem ler as correntes ~89 ações (~6 min): o elo mais fraco, registrado (mapear já é tratar o par como estado).
+- **Palavras:** nenhuma exigida (PLACA, ABRIR, PORTA acendem pelo efeito; CONFIRMADO do capítulo 1). Conferida pelo `enigmista` (07/12), no jogo (PC e
+  celular).
 
 ### Sala 27 (cap. 2, s2) — Os Quatro Pratos — NÍVEL 3 (só o Peso; `tools/verify_c2_pratos.mjs`; `rooms/c2pratos.ts`, a balança em `makeScale`, `pesoFisica.ts`)
 > **L2/L3 (§159):** na 2ª metade, a balança errada não destrava (nada pende, MAIS/MENOS e as palavras da porta não acendem); a Casa recusa e a sala inteira volta ao começo, inclusive a grade do meio (o jogador volta à entrada e refaz a balança B). A 1ª metade (as balanças soltas) continua igual.

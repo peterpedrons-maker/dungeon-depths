@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7)** | §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
+| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -3186,7 +3186,7 @@ O Pedro aprovou o projeto (§120.1) e pediu para seguir com as salas. Enquanto o
       trave pede 2,42 m. (Pelo chão ele vai longe: toca a uns 2,5 m do olho e ainda rola.)
     - E a mira do posicionar é reta, não passa por cima de uma grade de 2,2 m.
     - O postigo guarda a ideia (pôr o dado do outro lado de uma grade fechada) com a física que existe. O enigmista confere.
-- **A Placa** (`rooms/c2placa.ts`, a s1; a solução em `PUZZLES.md`):
+- **A Placa** (`rooms/c2placa.ts`, a s1; a solução em `PUZZLES.md`; **refeita pela régua em 07/12, §171**: o que segue é a 1ª versão):
   - **o corredor:** uma placa e uma grade;
   - **a sala:** G1 e G2, com as placas pE e pM. As correntes cruzam por cima do muro de G1, que não chega ao teto: pE levanta G2 e pM levanta G1;
   - **a frase:** «PLACA ABRIR PORTA CONFIRMADO» sobre o arco do corredor e o de G2, acendendo palavra por palavra com o efeito;
@@ -7889,3 +7889,73 @@ novo nos três idiomas.
 o cabeçalho já dizia SETE braseiros (o cenógrafo corrigiu na passada dele) e o bloco da moldura passou de «os quatro boatos» a «os cinco». Em
 `docs/cap2/puzzles.md`, a ficha da s5 ganhou a linha do 2º relevo do E, e as menções ao E (a gramática do capítulo, as palavras da s7) citam a s5.
 
+
+## 171. A sala 1 do capítulo 2 refeita: a grade também pesa (`?cap2=1`; enigmista, 07/12)
+
+**O pedido.** Continuar a fila da régua (`docs/DIFICULDADE.md` §11.2, item 7, só a s1; a s2 numa sessão separada): refazer «A Placa» como a 1ª
+introdução do Peso, alvo p1 ≤ 1/100 a provar: o corredor mostra a placa; a sala tem três grades e quatro placas, as correntes cruzadas e os postigos;
+a última grade só se abre de um lugar que só se alcança pelo caminho certo. Justo e muito difícil (introdução, mas a curva não recomeça), nenhuma
+dica de mecânica, o erro reseta a sala num momento claro de julgamento (ou dizer por que não há), sem repetir as outras salas do capítulo. A planta
+(a caixa, as portas, nenhum furo), o corredor de 34 m, o Poço de Carga e a passagem 1→2 ficam. Sem vídeo. A régua inteira: `DIFICULDADE.md` §20. A
+solução: `PUZZLES.md`, Sala 26.
+
+**Por que as grades comuns não bastavam.** Com um dado só, que volta para a mão de qualquer lugar, a sala é só «onde está o jogador e onde está o
+dado»: com três grades e quatro placas, no máximo ~30 estados. Uma busca exaustiva (scripts do enigmista, fora do repositório: as quatro formas de
+ligar os compartimentos, o alcance de cada placa por qualquer conjunto de postigos, as ligações das correntes, com e sem uma grade que é contrapeso
+de outra) mostrou que **nenhuma sala desse tipo tem armadilha com as quatro placas necessárias**, e que as de andarilho mais longo eram as de toda
+placa ao alcance de todo lugar: trabalhosas, não difíceis. Faltava estado, e ele tinha de nascer de uma regra que já existe.
+
+**A ideia: a grade também pesa (o par das soleiras cruzadas).** A placa afunda com o que pesa; a grade é de ferro. G1 e G3, fechadas, pisam cada uma
+numa **soleira** (uma placa de ferro estreita no pé do arco, rente à ombreira), e a corrente da soleira de uma segura a OUTRA aberta. Então uma das
+duas está sempre aberta e fica como o dado a deixou: o dado em Pd abre G1 (G3 desce e a soleira dela passa a segurar G1); o dado em Pc abre G3 (e
+G1 desce). É a lição do corredor («recolhido o dado, a grade desce») que cai, à vista: o jogador recolhe e G1 não desce. As duas correntes das
+soleiras cruzam em X no teto de A (as «correntes cruzadas» do pedido). E a última grade (G3) só se abre com proveito de dentro da galeria B: a placa
+dela (Pc) se vê pela janela, do salão, mas dali ela FECHA G1; de A, ela não se alcança.
+
+**A sala no jogo** (`src/scene/rooms/c2placa.ts`, reescrita; a arte de estilo do §123.2 ficou: verga e pilar, as vigas, a pedra molhada, as tochas
+reposicionadas nos muros novos, o desgaste):
+- **O bloco SALA** (JSON puro, lido pelo verificador): o salão, os três muros de dentro (o 1 em z -12 com G1 e a janela; o 2 em x 0,6 com G2; o 3 em z
+  -18, até o teto, com G3), as grades (eixo, centro, arco, lado do nicho), a janela, o postigo, as cinco placas (a do corredor e Pa, Pb, Pc, Pd, com a
+  grade que cada uma abre) e o par (G1 e G3, começando com G3 aberta).
+- **O corredor** igual (GC, o nicho rebaixado, pC além da grade, a corrente). **Os muros do salão** num construtor só (`muro`): os trechos cheios, o
+  arco com ombreiras e verga, o nicho do contrapeso recuado (ninguém entra), a janela (o peitoril, o lintel), a capa onde o muro não chega ao teto
+  (os muros 1 e 2 têm 3,35 m: as correntes passam por cima).
+- **G2 é a grade girada:** `makeGate` ganhou `axis: 'x'` (`pesoFisica.ts`): a mesma grade num muro longitudinal (o «ao longo» vira +z, o contrapeso
+  pende para -x). Sem `axis`, tudo como antes (as caixas do dado, do contrapeso, do nicho, o retângulo e a orelha são os mesmos números).
+- **A janela gradeada** (`makeJanela`, na sala): as barras e o postigo das grades, fixa; a mira só passa pelo postigo; a caixa do dado cobre o vão
+  inteiro (por ela só se posiciona).
+- **As soleiras:** a placa de ferro no pé do arco de G1 e de G3, que afunda 3 cm quando a grade está fechada; não é lugar de dado.
+- **Sete correntes** que correm com o contrapeso: pC → GC; Pd → G1; a soleira de G3 → G1; a soleira de G1 → G3; Pc → G3; Pa → G2 (por cima do muro 2);
+  Pb → G2. Alturas diferentes no teto (3,45 a 3,8 m) para não se tocarem; o X das soleiras no teto de A.
+- **A frase** «PLACA ABRIR PORTA CONFIRMADO» sobre o arco do corredor e sobre o de G3 (no muro 3, de frente para A); em G3, PLACA acende com Pc ou com a
+  soleira de G1 segurando (no começo, a frase de G3 está acesa: a grade está aberta).
+- **A lógica:** `par` muda só quando o dado de Peso para numa placa de uma grade do par; G2 e GC só com o dado numa placa delas; resolvida (o jogador
+  passou de G3 aberta), todas abrem (a volta livre). **Sem julgamento e sem recusa:** a sala é de espaço e não tem estado sem saída (provado), então
+  não há o que a Casa recusar; o único «sim» é passar G3. O contrato do motor está lá (`recomecar`, `estado`: as placas em cima, G3 aberta, as
+  outras fechadas, as frases apagadas): é o «Reiniciar a sala», e o `verify_recusa` passa a cobrir a sala.
+
+**A régua (`tools/verify_c2_placa.mjs`, reescrito; LÊ o bloco SALA e as medidas do motor):** o alcance de cada placa refeito com o raio de verdade
+(o olho a 1,6 m, 3,2 m, os muros, os arcos, só o postigo nas grades fechadas e na janela), com G1 ou com G3 aberta: exatamente o da ficha, com folga
+(o que não se alcança fica a ≥ 0,17 m além; o que se alcança, ≥ 57% da placa de um lugar só); o dado de Peso não voa por cima de nada e bate no ferro;
+pela grade aberta do par não há atalho. A sala como jogo (29 estados): a solução em 14 ações (11 no salão), única no essencial (as cinco colocações
+na mesma ordem); 13 estados por que todo caminho passa; cada placa necessária; sem o par, não há saída; ninguém preso; os hábitos (o do corredor,
+«a porta primeiro») giram sem sair; quem pensa pela metade fica preso. **A sorte:** o plano de 14 ações ao acaso sai 1 vez em ~104 mil; o andarilho
+cego ~940 ações (~64 min, 8 vezes o pensar de ~8 min); «um por um» ~747 (~51 min, 6,3 vezes). **O elo mais fraco:** quem mapeia os 29 estados sem ler
+as correntes, ~89 ações (~6 min); registrado: num espaço de ~30 estados mapear e pensar custam o mesmo, e mapear já pede tratar o par como estado. I
+3, O 2, M 2, Inf 1, F 3: nota 11, faixa 3.
+
+**Testado no navegador, com ações do jogo** (o posicionar pela mira do motor, o arremesso, o recolher, o andar com as teclas; no celular emulado,
+844 × 390, toques nos botões POSICIONAR e ARREMESSAR/RECOLHER, 17 toques), PC (1280 × 720) e celular, sem erro de página: o corredor; o erro
+tentador (Pc pela janela: G3 já aberta, G1 fechada e barrando); o dado arremessado na janela e em G2 bate e não passa; Pd (G1 sobe, G3 desce) e
+recolhido G1 fica; o contrato da recusa no meio da montagem (o estado volta ao do começo); de A, Pc não se alcança; Pa, E → A → B, recolher, Pc (G3
+sobe, G1 desce), recolher, Pb, B → A → S: resolvida e tudo aberto.
+
+**Para os outros.**
+- **[cenógrafo]** as soleiras (hoje uma chapa de ferro simples no pé do arco: ler como a placa que a grade pisa; talvez o pé de ferro da barra de fora
+  mais grosso); as sete correntes no teto (o X das soleiras é o que se lê: luz nele, como no cruzamento antigo); a janela gradeada (peitoril e lintel de
+  pedra lavrada); G2, a grade no muro longitudinal, e o nicho dela; a galeria B (comprida e estreita: uma tocha no fundo, Pb à vista pela janela); os
+  muros 1 e 2 com a capa a 3,35 m. Conferir que a frase de G3 se lê de A. Nada do alcance pode mudar (o verificador mede).
+- **[narrador]** nenhum texto novo: a frase é a de sempre, a legenda «A água pinga aqui.» continua abstrata, sem pensamento nem fala (qualquer frase
+  sobre a grade que fica seria a dica). Força para o Escrivão: 0.
+- **[sonoplasta]** o par: quando uma grade do par sobe, a outra desce e bate na soleira (hoje o `weightDown` da grade); um baque de ferro em ferro
+  diferente, mais curto, ajudaria a ouvir que a soleira foi pisada.

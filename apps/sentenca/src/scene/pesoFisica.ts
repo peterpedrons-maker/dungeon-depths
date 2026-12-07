@@ -130,15 +130,26 @@ export interface Gate {
   cw: THREE.Object3D; // o contrapeso (para a corrente chegar nele)
   cwTop(): THREE.Vector3; // a orelha do contrapeso agora (local da sala)
 }
-export function makeGate(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x?: number; z: number; hw?: number; y?: number; top?: number; rise?: number; cwSide?: 1 | -1; postigo?: boolean; cwY?: number }): Gate {
+// `axis: 'x'` (enigmista, a s1 refeita, DESIGN.md §171): a grade num muro LONGITUDINAL, no plano x = `x`, com o arco centrado em z = `z`. É a
+// mesma grade girada -90° (o «ao longo» da grade, u, vira +z; a frente, onde pende o contrapeso, vira -x). Sem `axis`, tudo como sempre.
+export function makeGate(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x?: number; z: number; hw?: number; y?: number; top?: number; rise?: number; cwSide?: 1 | -1; postigo?: boolean; cwY?: number; axis?: 'x' }): Gate {
   const x = o.x ?? 0;
   const hw = o.hw ?? 1.0;
   const y = o.y ?? 0;
   const top = o.top ?? 2.2; // a trave
   const rise = o.rise ?? 2.05;
   const side = o.cwSide ?? 1;
+  const rot = o.axis === 'x';
+  // (u ao longo da grade, v para a frente dela) → o lugar na sala
+  const WX = (u: number, v: number) => (rot ? x - v : x + u);
+  const WZ = (u: number, v: number) => (rot ? o.z + u : o.z + v);
+  const boxUV = (u0: number, u1: number, y0: number, y1: number, v0: number, v1: number) => {
+    const xa = WX(u0, v0), xb = WX(u1, v1), za = WZ(u0, v0), zb = WZ(u1, v1);
+    return box(Math.min(xa, xb), y0, Math.min(za, zb), Math.max(xa, xb), y1, Math.max(za, zb));
+  };
   const g = new THREE.Group();
   g.position.set(x, y, o.z);
+  if (rot) g.rotation.y = -Math.PI / 2;
   kit.group.add(g);
   const bars: THREE.Mesh[] = [];
   const PW = 0.34; // meia largura do postigo
@@ -213,36 +224,41 @@ export function makeGate(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x?: num
   }
   // o contrapeso num nicho ao lado do arco (do lado `side`), pendurado pela orelha
   const cw = counterweight(M, 0.5, 0.7, 0.42);
-  const cwX = x + side * (hw + 0.55);
+  const cwU = side * (hw + 0.55);
+  const cwX = WX(cwU, 0.32);
+  const cwZ = WZ(cwU, 0.32);
   const cwY0 = o.cwY ?? top + 0.35; // em cima (grade fechada); `cwY`: mais baixo, onde o teto é baixo (a orelha e a corrente precisam de lugar)
-  cw.position.set(cwX, y + cwY0, o.z + 0.32);
+  cw.position.set(cwX, y + cwY0, cwZ);
+  if (rot) cw.rotation.y = -Math.PI / 2;
   kit.group.add(cw);
   // o nicho: o fundo escuro e as guias de ferro
   const nicheH = Math.max(top + 1.1, cwY0 + 1.05);
   const niche = new THREE.Mesh(new THREE.PlaneGeometry(0.66, nicheH), new THREE.MeshBasicMaterial({ color: 0x070909 }));
-  niche.position.set(cwX, y + nicheH / 2, o.z + 0.06);
+  niche.position.set(WX(cwU, 0.06), y + nicheH / 2, WZ(cwU, 0.06));
+  if (rot) niche.rotation.y = -Math.PI / 2;
   kit.group.add(niche);
   for (const s of [-1, 1]) {
     const r = new THREE.Mesh(new THREE.BoxGeometry(0.04, top + 1.1, 0.04), M.ironDark);
-    r.position.set(cwX + s * 0.3, y + (top + 1.1) / 2, o.z + 0.12);
+    r.position.set(WX(cwU + s * 0.3, 0.12), y + (top + 1.1) / 2, WZ(cwU + s * 0.3, 0.12));
     B.add(r);
   }
   // (o fundo do nicho e as guias: o dado não entra na parede atrás do contrapeso)
-  kit.boxes.push(box(cwX - 0.34, y, o.z - 0.2, cwX + 0.34, y + nicheH, o.z + 0.14));
+  kit.boxes.push(boxUV(cwU - 0.34, cwU + 0.34, y, y + nicheH, -0.2, 0.14));
   let k = 0;
   let wasMoving = false;
-  const dieBox = box(x - hw, y, o.z - 0.07, x + hw, y + top, o.z + 0.07);
+  const dieBox = boxUV(-hw, hw, y, y + top, -0.07, 0.07);
   // o contrapeso é sólido e anda com a grade (a pedra, as cintas de ferro e a orelha): DESIGN.md §124
-  const cwBox = box(cwX - 0.28, 0, o.z + 0.32 - 0.27, cwX + 0.28, 0, o.z + 0.32 + 0.27);
+  const cwBox = boxUV(cwU - 0.28, cwU + 0.28, 0, 0, 0.32 - 0.27, 0.32 + 0.27);
+  const gRect = boxUV(-hw, hw, 0, 0, -0.12, 0.12);
   const self: Gate = {
     open: 0,
     get k() {
       return k;
     },
     boxes: [dieBox, cwBox],
-    rect: () => (k < 0.85 ? [x - hw, o.z - 0.12, x + hw, o.z + 0.12] : null),
+    rect: () => (k < 0.85 ? [gRect.min.x, gRect.min.z, gRect.max.x, gRect.max.z] : null),
     cw,
-    cwTop: () => new THREE.Vector3(cwX, cw.position.y + 0.7 + 0.15, cw.position.z),
+    cwTop: () => new THREE.Vector3(cwX, cw.position.y + 0.7 + 0.15, cwZ),
     update(dt) {
       const target = self.open;
       // sobe devagar (a corrente puxando), desce mais depressa (o ferro caindo) e bate embaixo
