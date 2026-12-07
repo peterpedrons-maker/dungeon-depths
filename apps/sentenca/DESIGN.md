@@ -8041,7 +8041,7 @@ entrada; a solução até a porta); colisão sem buracos, resolvida e não.
 **Para os outros.** **[cenógrafo]** o salão único é o funcional: as tochas e a umidade foram redistribuídas sem cuidado de arte; a antessala ficou
 vazia (era a lousa 1); os quadros das paredes do lado; o X (a sela alta da barra de cima, que caída deve ler «por cima»; o elo curto no cruzamento,
 que tem de se distinguir da corda de cima, separados pela barra); a grade G1 erguida para sempre (o contrapeso e a corrente continuam). Nada do que
-pende pode mudar de casa nem de altura (o verificador mede o alcance do Fogo: o elo de 29,5 m² do salão, a corda de cima do X de 8 m²). **[narrador]**
+pende pode mudar de casa nem de altura (o verificador mede o alcance do Fogo: o elo de 38,8 m² do salão, a corda de cima do X de 11,2 m², medidos da mão como o jogo; §173.1, «O alcance»). **[narrador]**
 nenhum texto novo (a legenda «Cheira a ferrugem.» fica). **[sonoplasta]** opcional: o X caindo inteiro (duas barras, um baque duplo).
 
 ### 173.1 · A arte do ditado (cenógrafo, 07/12)
@@ -8063,6 +8063,7 @@ Tudo em `rooms/c2lousapedra.ts`, só arte e colisão: `LOUSA`, `G`, as casas, as
 - **Testes:** `verify_c2_lousa_pedra` OK; `npm run verificar` OK; `verify_colisao --sala 30` (e `--resolvidas`) sem buraco (o cabide ganhou caixa). Resolvida
   no navegador no PC e no celular com as ações do jogo. **Para o enigmista:** a corda de cima do X só pega de ~0,9 m, mirando alto (~3,7 m). Mirando no pé dela
   (o ponto do `rope(1)`) de 1,3 a 2,6 m, o arco do dado passa por baixo (pico a ~3,14 m). O `PUZZLES.md` diz «a ~1,5 m».
+- **O alcance (enigmista, 07/12):** o arremesso ia ao ponto em que o olhar cruza a corda; mirando na corda que se vê (acima do nó), esse ponto ficava acima do que o Fogo alcança e o dado passava por baixo (o verificador media do pé do jogador e no pé da zona). Agora `fireAim` manda o dado ao ponto mais alto da corda que o arco alcança da mão, e a corda só clareia ao alcance (fora dele, o arremesso segue o olhar e não queima a outra). Medido no navegador: a corda de cima do X pega de 0,6 a 1,8 m (antes: só até ~0,9 m mirando na corda que se vê); o elo, de 0,3 a ~3,5 m (antes: ~3 m). O verificador mede agora como o jogo (a mão, a inclinação, a mira) e confere os números do motor; nenhuma altura nem peça mudou.
 
 ## 174. A sala 6 do capítulo 2 refeita: acender para gastar (`?cap2=1`; enigmista, 07/12)
 

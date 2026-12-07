@@ -85,6 +85,12 @@ const TW = 0.4; // as paredes de fora
 const HW = 1.0; // a meia largura do arco da grade
 const ARCH = 2.9; // o alto do arco
 const HIT = 0.24; // o dado de Fogo a menos disto de uma corda a queima
+// (enigmista, §173) o arremesso de Fogo do motor (PHYS[3] em scene.ts: 8,5 m/s, g 16) e a mão (handWorld em engine/die.ts: 0,6 m à frente do olho,
+// 0,3 m à direita, 26 cm abaixo dele): a mira manda o dado ao ponto mais alto da corda que o arco ALCANÇA (o verificador confere os números)
+const FOGO_V = 8.5;
+const FOGO_G = 16;
+const MAO = { frente: 0.6, lado: 0.3, baixo: 0.26 };
+const FOLGA = 0.03; // (o arco termina 3 cm abaixo do teto do alcance: o passo da física não perde o alvo)
 const BURN = 0.8; // a corda queimando até soltar (depois da cena do dado)
 const READ = 0.6; // o dado parado na placa até a Casa ler
 const GRADE_Z = -10.0; // (a grade para o fundo do salão, na parede da direita: o atalho que só abre depois da s18; planta_cap2.py)
@@ -914,10 +920,18 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
           if (tt < bt) {
             bt = tt;
             bi = pc.i;
-            best = V(pc.rx, Math.max(lo, Math.min(z[1] - 0.1, py)), pc.rz);
+            // (enigmista, §173) o arco vai até onde a mira cruza a corda, mas nunca acima do que o Fogo alcança da mão: mirando na corda que se vê
+            // (acima do nó), o ponto ficava alto demais, o motor desistia do arco e o dado passava por baixo dela (a corda de cima do X só pegava a
+            // menos de 1 m). Fora de alcance (nem o pé da corda), a corda não clareia: o arremesso segue o olhar, preso a ela (não queima outra)
+            const hn = Math.sqrt(hh);
+            const hx = o.x + d.x * MAO.frente - (d.z / hn) * MAO.lado;
+            const hz = o.z + d.z * MAO.frente + (d.x / hn) * MAO.lado;
+            const X = Math.hypot(pc.rx - hx, pc.rz - hz);
+            const teto = o.y - MAO.baixo + (FOGO_V * FOGO_V) / (2 * FOGO_G) - (FOGO_G * X * X) / (2 * FOGO_V * FOGO_V) - FOLGA;
+            best = teto >= lo ? V(pc.rx, Math.max(lo, Math.min(z[1] - 0.1, py, teto)), pc.rz) : null;
           }
         }
-      aimIdx = bi;
+      aimIdx = best ? bi : -1;
       lastAim = bi;
       lastAimT = clock;
       return best;

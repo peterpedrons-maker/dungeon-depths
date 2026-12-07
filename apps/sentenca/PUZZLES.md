@@ -700,7 +700,7 @@ A sala é do cenógrafo (`rooms/c2maquinas.ts`); a regra da constelação é do 
    pendurada lá. O chão: 6, 9, 12. O quadro da esquerda acende.
 2. **CINCO:** recolher o dado; queimar as pedras sozinhas das casas **4** e **6**. Pôr o dado na casa **14** (a única da janela sem nada em cima). O
    chão: 4, 6, 9, 12, 14. O quadro do fundo acende.
-3. **TODOS:** recolher o dado; queimar a **corda de cima** do X (acima da barra 8-13; de pé perto dela, a ~1,5 m) e a barra **5-10**. Pôr o dado na
+3. **TODOS:** recolher o dado; queimar a **corda de cima** do X (acima da barra 8-13; de pé a até ~1,8 m dela, por exemplo no meio de uma das casas do X, e mirando em qualquer ponto dela: a corda só clareia quando o arco a alcança) e a barra **5-10**. Pôr o dado na
    **14**. O chão: as nove casas de 4 a 14 (4, 5, 6, 8, 9, 10, 12, 13, 14). A porta abre.
 
 - **Por que é dedução (o verificador prova):**

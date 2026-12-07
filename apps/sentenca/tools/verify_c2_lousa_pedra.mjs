@@ -295,11 +295,10 @@ console.log('\n5. L2 e L3');
 }
 
 // ══ 6. A GEOMETRIA ══
-console.log('\n6. A geometria (o motor: arremesso de Fogo 8,5 m/s e g 16, a mão a 1,34 m; posicionar a 3,2 m)');
+console.log('\n6. A geometria (o motor: arremesso de Fogo 8,5 m/s e g 16, a mão 0,6 m à frente do olho, 0,3 m à direita e a 1,34 m; posicionar a 3,2 m)');
 {
   const G = GEO;
   const cell = (i) => ({ x: ((i & 3) - 1.5) * G.passo, z: G.ZC + ((i >> 2) - 1.5) * G.passo });
-  const alcanca = (X, dy) => FOGO.speed ** 4 - FOGO.g * (FOGO.g * X * X + 2 * dy * FOGO.speed ** 2) >= 0;
   // a lousa cabe no salão
   const borda = 1.5 * G.passo + G.placa;
   check(G.RX - borda >= 1.2 && G.ZC - borda - G.Z0 >= 1.2 && G.G1 - 0.2 - (G.ZC + borda) >= 1.2, `a lousa cabe no salão com folga (${(G.RX - borda).toFixed(1)} m dos lados, ${(G.ZC - borda - G.Z0).toFixed(1)} m do fundo, ${(G.G1 - 0.2 - (G.ZC + borda)).toFixed(1)} m da G1)`);
@@ -324,22 +323,56 @@ console.log('\n6. A geometria (o motor: arremesso de Fogo 8,5 m/s e g 16, a mão
   const X = P.find((p) => p.alto);
   const zx = zona(X), zl = zona(P[itens[X.i].elo]);
   check(zl[1] < zx[0], `no X, o elo (de ${zl[0].toFixed(2)} a ${zl[1].toFixed(2)} m) e a corda de cima (de ${zx[0].toFixed(2)} m) não se tocam: a barra de cima fica entre os dois, e a mira escolhe pela altura`);
-  // cada corda (e o elo) se queima de algum lugar do chão: onde o arco de Fogo passa pela zona dela (de 2 em 2 cm de altura) a menos de HIT
+  // O ALCANCE, como o jogo faz (corrigido em 07/12, §173: o modelo antigo media do pé do jogador e deixava mirar no pé da zona; o jogo manda o dado
+  // ao ponto em que o OLHAR cruza a corda, e quem mira na corda que se vê, acima do nó, mira alto demais: a corda de cima do X só pegava a < 1 m).
+  // De cada ponto do chão, virado para a corda, com cada inclinação do olhar (até 1,3 rad, o limite do celular) cujo raio cruza a corda na zona
+  // de mira (`fireAim` da sala): a mão a 0,6 m à frente do olho, 0,3 m à direita e 26 cm abaixo; a sala manda o dado ao ponto da corda mais alto
+  // que o arco alcança (menos a FOLGA), nunca abaixo do pé da zona; queima se esse ponto existe. `visivel`: o jogo de antes (o alvo é onde o olhar
+  // cruza a corda) mirando a corda que se vê, acima do nó.
+  const MAO = { frente: 0.6, lado: 0.3, baixo: 0.26 }, FOLGA = 0.03, PITCH = 1.3;
+  const tetoArco = (X) => HAND + FOGO.speed ** 2 / (2 * FOGO.g) - (FOGO.g * X * X) / (2 * FOGO.speed ** 2);
+  const queima = (pc, D, visivel = false) => {
+    const [z0, z1] = zona(pc);
+    const lo = Math.max(z0 + 0.05, pc.yTop + 0.06);
+    const no = pc.yTop + 0.31; // (o alto do nó em cima da argola: dali para cima a corda se vê)
+    for (let p = 0.05; p <= PITCH; p += 0.01) {
+      const py = EYE + D * Math.tan(p); // (o olhar cruza a corda: tt = D / cos p > 0,3)
+      if (py < lo - 0.05 || py > z1 || D / Math.cos(p) <= 0.3) continue;
+      const X = Math.hypot(D - MAO.frente * Math.cos(p), MAO.lado);
+      if (visivel) { if (py >= no && tetoArco(X) >= Math.min(z1 - 0.1, py)) return true; }
+      else if (tetoArco(X) - FOLGA >= lo) return true;
+    }
+    return false;
+  };
+  const faixa = (pc, visivel) => { let a = null, b = null; for (let D = 0.1; D <= 8; D += 0.05) if (queima(pc, D, visivel)) { a ??= D; b = D; } return a == null ? '—' : `${a.toFixed(1).replace('.', ',')} a ${b.toFixed(1).replace('.', ',')} m`; };
   for (const pc of P) {
     const [y0, y1, nome] = zona(pc);
     let area = 0;
     for (let x = -G.RX + 0.35; x <= G.RX - 0.35; x += 0.1)
-      for (let z = G.G1 - 0.5; z >= G.Z0 + 0.35; z -= 0.1) {
-        const Xh = Math.hypot(x - pc.x, z - pc.z);
-        if (Xh < 0.3) continue;
-        let ok = false;
-        for (let y = Math.max(y0 + 0.05, pc.yTop + 0.06); y <= Math.min(y1 - 0.02, y0 + 0.9) && !ok; y += 0.02) if (alcanca(Xh, y - HAND)) ok = true;
-        if (ok) area += 0.01;
-      }
-    if (pc.alto || pc.pai >= 0 || pc.i < 3) console.log(`    ${nomePeca(itens, pc.i)}: ${nome} (${y0.toFixed(2)} a ${Math.min(y1, G.TETO).toFixed(2)} m) se queima de ${area.toFixed(1).replace('.', ',')} m² do salão`);
+      for (let z = G.G1 - 0.5; z >= G.Z0 + 0.35; z -= 0.1) if (queima(pc, Math.hypot(x - pc.x, z - pc.z))) area += 0.01;
+    if (pc.alto || pc.pai >= 0 || pc.i < 3) console.log(`    ${nomePeca(itens, pc.i)}: ${nome} (${y0.toFixed(2)} a ${Math.min(y1, G.TETO).toFixed(2)} m) se queima de ${area.toFixed(1).replace('.', ',')} m² do salão (de ${faixa(pc)} dela, mirando em qualquer ponto da corda)`);
     if (area < 4) check(false, `${nomePeca(itens, pc.i)}: ${nome} se queima de só ${area.toFixed(1)} m²`);
   }
-  check(true, 'toda corda e o elo se queimam de pelo menos 4 m² do salão (de uma casa vizinha, em pé)');
+  check(true, 'toda corda e o elo se queimam de pelo menos 4 m² do salão');
+  {
+    const pc = P.find((p) => p.alto);
+    const casasX = itens[pc.i].c.concat(itens[itens[pc.i].elo].c);
+    const ds = casasX.map((k) => Math.hypot(cell(k).x - pc.x, cell(k).z - pc.z));
+    check(ds.every((d) => queima(pc, d)), `a corda de cima do X se queima de pé no meio de qualquer casa do X (a ${ds[0].toFixed(2).replace('.', ',')} m), mirando em qualquer ponto dela (no jogo de antes, mirando na corda que se vê, o arco a alcançava de ${faixa(pc, true) === '—' ? 'lugar nenhum: só pegava a menos de 1 m, no arremesso reto com a ajuda de mira' : faixa(pc, true)})`);
+  }
+  // os números do modelo são os do motor (a sala e o verificador copiam; se o motor mudar, isto avisa)
+  {
+    const src = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+    const phys = src('../src/scene/scene.ts').match(/3: \{ speed: ([\d.]+), up: [\d.]+, g: ([\d.]+)/);
+    const mao = src('../src/scene/engine/die.ts').match(/addScaledVector\(fwdV, ([\d.]+)\)\.addScaledVector\(rightV, ([\d.]+)\)\.setY\(camera\.position\.y - ([\d.]+)\)/);
+    const sala = src('../src/scene/rooms/c2lousapedra.ts');
+    const num = (re) => +(sala.match(re)?.[1] ?? NaN);
+    const ok =
+      phys && +phys[1] === FOGO.speed && +phys[2] === FOGO.g && mao && +mao[1] === MAO.frente && +mao[2] === MAO.lado && +mao[3] === MAO.baixo &&
+      num(/const FOGO_V = ([\d.]+)/) === FOGO.speed && num(/const FOGO_G = ([\d.]+)/) === FOGO.g && num(/const FOLGA = ([\d.]+)/) === FOLGA &&
+      num(/frente: ([\d.]+), lado/) === MAO.frente && num(/lado: ([\d.]+), baixo/) === MAO.lado && num(/baixo: ([\d.]+) \}/) === MAO.baixo && num(/const HIT = ([\d.]+)/) === HIT;
+    check(!!ok, 'o arremesso de Fogo (PHYS[3]), a mão (handWorld) e a mira da sala (FOGO_V, FOGO_G, MAO, FOLGA, HIT) são os do modelo');
+  }
   // posicionar: toda placa se alcança de uma casa vizinha
   check(Math.hypot(G.passo, EYE) < PLACE_RANGE, `posicionar numa placa vizinha: ${Math.hypot(G.passo, EYE).toFixed(2)} m de mira (menos de ${PLACE_RANGE})`);
   // os quadros: o tamanho do glifo visto de longe (da casa mais longe da lousa) e a linha do olho, que passa sempre abaixo das pedras
