@@ -8002,6 +8002,22 @@ as pedras presas legíveis de longe (o fosso está escuro: luz nos pratos), o mu
 mede: ilhas, pilares, pratos, curso e grades). **[narrador]** nenhum texto novo. **[sonoplasta]** o ferro do prato grande subindo e descendo (hoje o
 `scaleSettle` das balancinhas).
 
+### 172.1 · A arte de Os Quatro Pratos (cenógrafo, 07/12)
+**O lugar:** a casa de pesagem da água da Cisterna. As balanças grandes são de ponte (o prato é chão, as pedras presas são a tara) e as balancinhas são a
+bancada de aferir. Tudo em `rooms/c2pratos.ts`, sem tocar no bloco SALA, no curso, nas caixas das grades nem no alcance.
+- **As grades:** uma barra a cada ~0,4 m (vão de ~0,33–0,36 m, menor que o dado), de ferro cinza-azulado de meio-tom, com montantes, rodapé,
+  corrimão e trilho no teto. Abaixo do chão, as barras ficam só ao lado dos pratos. Não fazem sombra: as listras sujavam as pedras.
+- **O mecanismo (igual nas quatro):** o travessão virou um braço de fenda, e o pino da coluna corre nela. O ângulo agora sai dos pinos (antes
+  estava com o sinal trocado). O braço sai do pilar por uma boca de ferro, a coluna desce por um guia no fundo do fosso e há uma tampa do eixo no
+  pilar. A chapa do prato perdeu a textura esticada, cujas listras de ferrugem liam como brasa.
+- **A luz:** um lampião pálido sobre o eixo de cada balança (os quatro iguais, para que as pedras dos dois pratos se leiam por igual) e um quinto
+  na bancada, a 2,4 m dos IGUAIS. Saíram as tochas das paredes do fosso, porque uma destacava Bb.
+- **O muro norte e o G:** pedra no oco sob o G, ombreiras lavradas, verga a 3,12 m (acima do olho em prato erguido), soleira gasta e um corrimão na
+  escada. Da borda, a boca do G é o ponto quente do fundo. **A 1ª metade:** faixa lavrada no chão da bancada, o mesmo desgaste diante das quatro.
+  **A água:** a poça no fundo do fosso, sob a junta que pinga, e a marca da água no muro norte.
+- **Testes:** `verify_c2_pratos`, `npm run verificar` e `verify_colisao --sala 27` (também `--resolvidas`) OK. A solução foi refeita no navegador,
+  andando com W, no PC (teclas 2, G e E) e no celular (844×390; posicionar e recolher pelos ganchos).
+
 ## 173. A sala 5 do capítulo 2 refeita: o ditado (`?cap2=1`; enigmista, 07/12)
 
 **O pedido.** O item 8 da lista da régua (`docs/DIFICULDADE.md` §11.2): três lousas viram uma, maior (4 × 4), sem «ACENDER N», sem cópia; as barras

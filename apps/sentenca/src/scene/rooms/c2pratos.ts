@@ -14,10 +14,11 @@
 // a ilha da direita; recolher; do pilar de B, o dado em Ba; atravessar até o pilar de C; recolher; o dado em Ca (o prato de C mais perto da borda,
 // que fica para trás); atravessar Cb até o pilar de D; recolher; o dado em Da (o da esquerda, que não leva a nada); atravessar Db até o G.
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, Kit, lambert } from '../kit';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buildDoor, buildEntrance, Kit, lambert, type Emitter } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
-import { Batch, perMeter, pesoMats, seep, stoneBeam, corbel, tideLine } from '../peso';
+import { Batch, chainGeometry, perMeter, pesoMats, seep, shallowPool, stoneBeam, corbel, tideLine } from '../peso';
 import { makeScale, type Mass, type Scale } from '../pesoFisica';
 import { stairs } from './shell';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -158,19 +159,38 @@ export function buildC2Pratos(ctx: Ctx): Room {
 
   // ══ AS GRADES (do fundo do fosso ao teto, em todo lado de um chão que dá para o fosso) ══
   // Barram o jogador e o dado; a mira não passa (um painel invisível no vão). Anda-se e o dado passa só pelas passagens.
+  // (cenógrafo, §172.1) a grade MAIS RALA E MAIS LEVE: uma barra a cada ~0,37–0,40 m (o vão, ~0,33–0,36 m, continua abaixo do dado, 0,44 m;
+  // a caixa do dado e do jogador é a mesma de antes, um plano contínuo), de ferro liso cinza-azulado de meio-tom (nem preto, que pesava, nem
+  // claro, que saltava do escuro), num LOTE À PARTE SEM SOMBRA (as listras das sombras de tantas barras sujavam o chão e as pedras dos pratos).
+  // Um MONTANTE mais grosso em cada canto, três travessas (o rodapé, o corrimão a 1,05 m e o trilho do teto) e, abaixo do chão, as barras só
+  // ao lado dos PRATOS (ao lado de uma ilha ou de um pilar, a pedra já está ali: as barras não se viam e só faziam ruído).
+  const GB = new Batch();
+  const barM = new THREE.MeshLambertMaterial({ color: 0x52627a });
+  const railM = new THREE.MeshLambertMaterial({ color: 0x435168 });
+  const gpiece = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    GB.add(m);
+  };
+  const posts = new Set<string>();
   const aimM = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-  const grille = (axis: 'x' | 'z', c: number, a0: number, a1: number) => {
+  const grille = (axis: 'x' | 'z', c: number, a0: number, a1: number, deep: boolean) => {
     // axis 'x': a grade corre em x (um lado norte ou sul), em z = c; 'z': corre em z, em x = c
     const len = a1 - a0;
-    const n = Math.round(len / 0.2);
-    for (let i = 0; i <= n; i++) {
-      const u = a0 + 0.04 + ((len - 0.08) * i) / n;
-      if (axis === 'x') iron(0.035, RH - LOW, 0.035, M.iron, u, (LOW + RH) / 2, c);
-      else iron(0.035, RH - LOW, 0.035, M.iron, c, (LOW + RH) / 2, u);
+    const at = (u: number, w: number, h: number, mat: THREE.Material, y: number) => (axis === 'x' ? gpiece(w, h, 0.04, mat, u, y, c) : gpiece(0.04, h, w, mat, c, y, u));
+    const yb = deep ? LOW : 0;
+    const n = Math.max(2, Math.round(len / 0.4));
+    for (let i = 1; i < n; i++) at(a0 + (len * i) / n, 0.04, RH - yb, barM, (yb + RH) / 2);
+    for (const u of [a0, a1]) {
+      const pk = axis === 'x' ? `${u.toFixed(2)},${c.toFixed(2)}` : `${c.toFixed(2)},${u.toFixed(2)}`;
+      if (posts.has(pk)) continue;
+      posts.add(pk);
+      if (axis === 'x') gpiece(0.07, RH - LOW, 0.07, railM, u, (LOW + RH) / 2, c);
+      else gpiece(0.07, RH - LOW, 0.07, railM, c, (LOW + RH) / 2, u);
     }
-    for (const yy of [0.12, 1.1, 2.3, RH - 0.06]) {
-      if (axis === 'x') iron(len, 0.05, 0.06, M.ironDark, (a0 + a1) / 2, yy, c);
-      else iron(0.06, 0.05, len, M.ironDark, c, yy, (a0 + a1) / 2);
+    for (const [yy, hh] of [[0.06, 0.12], [1.05, 0.05], [RH - 0.05, 0.1], ...(deep ? [[LOW + 0.1, 0.08]] : [])] as const) {
+      if (axis === 'x') gpiece(len, hh, 0.05, railM, (a0 + a1) / 2, yy, c);
+      else gpiece(0.05, hh, len, railM, c, yy, (a0 + a1) / 2);
     }
     const t = 0.03;
     if (axis === 'x') {
@@ -193,16 +213,41 @@ export function buildC2Pratos(ctx: Ctx): Room {
       const k = kAt(c, r);
       if (!walkable(k)) continue;
       // norte (r+1), leste (c+1), oeste (c-1) e sul (r-1): grade se o vizinho é fosso
-      if (r + 1 < NR && kAt(c, r + 1) === 'fosso') grille('x', tz0(r), tx0(c), tx0(c) + TWX);
-      if (r > 0 && kAt(c, r - 1) === 'fosso') grille('x', tz1(r), tx0(c), tx0(c) + TWX);
-      if (c + 1 < NC && kAt(c + 1, r) === 'fosso' && r > 0) grille('z', tx0(c + 1), tz0(r), tz1(r));
-      if (c > 0 && kAt(c - 1, r) === 'fosso' && r > 0) grille('z', tx0(c), tz0(r), tz1(r));
+      const deep = k === 'prato';
+      if (r + 1 < NR && kAt(c, r + 1) === 'fosso') grille('x', tz0(r), tx0(c), tx0(c) + TWX, deep);
+      if (r > 0 && kAt(c, r - 1) === 'fosso') grille('x', tz1(r), tx0(c), tx0(c) + TWX, deep);
+      if (c + 1 < NC && kAt(c + 1, r) === 'fosso' && r > 0) grille('z', tx0(c + 1), tz0(r), tz1(r), deep);
+      if (c > 0 && kAt(c - 1, r) === 'fosso' && r > 0) grille('z', tx0(c), tz0(r), tz1(r), deep);
     }
+  for (const m of GB.flush(kit)) m.castShadow = false;
 
   // ══ AS BALANÇAS GRANDES (pratos por cima: o prato é chão) ══
-  const SM = { deck: M.iron, rim: M.ironDark, weight: lambert(null, 0xaab4ac) };
+  // (cenógrafo, §172.1) a chapa do prato: em cima, o ferro com a textura em ~1 m (antes, uma textura de 64 px esticada na chapa inteira, e a
+  // borda de 16 cm com ela espremida em listras de ferrugem que, sob o lampião, liam como brasa); as bordas, ferro liso
+  const deckTop = M.iron.clone();
+  if (deckTop.map) {
+    deckTop.map = deckTop.map.clone();
+    deckTop.map.wrapS = deckTop.map.wrapT = THREE.RepeatWrapping;
+    deckTop.map.repeat.set(2, 2);
+    deckTop.map.needsUpdate = true;
+  }
+  const deckSide = new THREE.MeshLambertMaterial({ color: 0x3a4658 });
+  const SM = { deck: [deckSide, deckSide, deckTop, deckSide, deckSide, deckSide], rim: M.ironDark, weight: lambert(null, 0xaab4ac) };
   const pans: Pan[] = [];
+  // (cenógrafo, §172.1) o MECANISMO, embaixo de cada balança, igual nas quatro: a coluna do prato desce por um GUIA de ferro chumbado no fundo
+  // do fosso (o poço escuro onde ela entra quando o prato desce); o travessão é um BRAÇO DE FENDA (duas barras, com a coluna entre elas e o
+  // pino da coluna correndo na fenda: o prato sobe e desce reto e o braço gira em volta do eixo, dentro do pilar), e sai do pilar por uma
+  // BOCA alta, emoldurada de ferro, na face de cada lado. Em cima do pilar, a TAMPA de ferro do eixo, rente ao chão.
+  const PB = new Batch(); // (o que fica no fundo do fosso e nas faces dos pilares)
+  const slotM = new THREE.MeshBasicMaterial({ color: 0x050707 });
+  const pput = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    PB.add(m);
+  };
+  const pinGeo = (axis: 'x' | 'z') => new THREE.CylinderGeometry(0.05, 0.05, 0.62, 8).rotateX(axis === 'x' ? Math.PI / 2 : 0).rotateZ(axis === 'z' ? Math.PI / 2 : 0);
   const bals: Bal[] = SALA.balancas.map((b, i) => {
+    const axis: 'x' | 'z' = b.a[1] === b.b[1] ? 'x' : 'z';
     const mk = (t: number[], side: -1 | 1, list: string[]): Pan => {
       const [c, r] = t;
       const x0 = tx0(c), z0 = tz0(r), x1 = x0 + TWX, z1 = z0 + TDZ;
@@ -221,10 +266,22 @@ export function buildC2Pratos(ctx: Ctx): Room {
         e.position.set(x, 0.005, z);
         g.add(e);
       }
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.2, 0.3), SM.rim);
-      col.position.y = -1.26;
+      // (com o PINO, na altura do travessão: corre na fenda do braço; uma malha só)
+      const colG = mergeGeometries([new THREE.BoxGeometry(0.3, 2.2, 0.3).translate(0, -1.26, 0).toNonIndexed(), pinGeo(axis).translate(0, -1.35, 0).toNonIndexed()].map((q) => (q.deleteAttribute('uv'), q)))!;
+      const col = new THREE.Mesh(colG, deckSide);
       col.userData.noCollide = true; // (embaixo do prato, dentro do fosso)
       g.add(col);
+      // o GUIA no fundo do fosso: a moldura de ferro chumbada e o poço escuro em que a coluna entra
+      {
+        const gx = (x0 + x1) / 2, gz = (z0 + z1) / 2;
+        const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.44), slotM);
+        hole.rotation.x = -Math.PI / 2;
+        hole.position.set(gx, LOW + 0.012, gz);
+        PB.add(hole);
+        for (const [w, d, ox, oz] of [[0.6, 0.08, 0, 0.26], [0.6, 0.08, 0, -0.26], [0.08, 0.44, 0.26, 0], [0.08, 0.44, -0.26, 0]] as const)
+          pput(w, 0.07, d, M.ironDark, gx + ox, LOW + 0.035, gz + oz);
+        boxes.push(mkBox(gx - 0.3, LOW, gz - 0.3, gx + 0.3, LOW + 0.07, gz + 0.3));
+      }
       // as pedras presas: em fila junto de um lado que dá para a grade (senão, num canto), na metade de trás
       const nb = [
         { dc: 0, dr: 1, open: walkable(kAt(c, r + 1)) },
@@ -262,21 +319,44 @@ export function buildC2Pratos(ctx: Ctx): Room {
     };
     const pa = mk(b.a, -1, b.pa);
     const pb = mk(b.b, 1, b.pb);
-    const axis: 'x' | 'z' = b.a[1] === b.b[1] ? 'x' : 'z';
     const px = tx0(b.p[0]) + TWX / 2, pz = tz0(b.p[1]) + TDZ / 2;
-    // o travessão: passa pelo pilar (o eixo dentro dele) e vai de coluna a coluna, por baixo dos pratos
+    // o travessão: passa pelo pilar (o eixo dentro dele) e vai de coluna a coluna, por baixo dos pratos. (cenógrafo) Um braço de FENDA, mais
+    // comprido que o vão até a coluna (o pino corre nele quando o braço gira), com a chapa que fecha a ponta
     const beam = new THREE.Group();
     beam.position.set(px, -1.35, pz);
     kit.group.add(beam);
     const arm = axis === 'x' ? TWX : TDZ;
-    for (const off of [-0.22, 0.22]) {
-      const bm = new THREE.Mesh(axis === 'x' ? new THREE.BoxGeometry(2 * arm + 0.3, 0.16, 0.08) : new THREE.BoxGeometry(0.08, 0.16, 2 * arm + 0.3), SM.rim);
-      if (axis === 'x') bm.position.z = off;
-      else bm.position.x = off;
-      bm.userData.noCollide = true;
-      beam.add(bm);
+    const HL = Math.hypot(arm, CURSO) + 0.3;
+    const beamParts: THREE.BufferGeometry[] = [];
+    const bput = (w: number, h: number, d: number, x: number, z: number) => beamParts.push(new THREE.BoxGeometry(axis === 'x' ? w : d, h, axis === 'x' ? d : w).translate(axis === 'x' ? x : z, 0, axis === 'x' ? z : x).toNonIndexed());
+    for (const off of [-0.22, 0.22]) bput(2 * HL, 0.2, 0.07, 0, off);
+    for (const e of [-1, 1]) bput(0.07, 0.2, 0.51, e * (HL - 0.035), 0);
+    const bm = new THREE.Mesh(mergeGeometries(beamParts)!, deckSide);
+    beamParts.forEach((g) => g.dispose());
+    bm.userData.noCollide = true;
+    bm.castShadow = true;
+    beam.add(bm);
+    // a BOCA do braço nas duas faces do pilar: o vão escuro, alto (o braço sobe e desce ~0,75 m ali), com a moldura de ferro chumbada
+    for (const e of [-1, 1]) {
+      const d = (arm / 2 - 0.02) * e; // a face do pilar (o bloco tem 2 cm de folga de cada lado)
+      const fx = axis === 'x' ? px + d : px;
+      const fz = axis === 'x' ? pz : pz + d;
+      const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.9), slotM);
+      slot.position.set(fx + (axis === 'x' ? e * 0.012 : 0), -1.35, fz + (axis === 'z' ? e * 0.012 : 0));
+      slot.rotation.y = axis === 'x' ? (e * Math.PI) / 2 : e < 0 ? Math.PI : 0;
+      PB.add(slot);
+      const fr = (u: number, v: number, w: number, h: number) =>
+        axis === 'x' ? pput(0.05, h, w, M.ironDark, fx + e * 0.025, -1.35 + v, fz + u) : pput(w, h, 0.05, M.ironDark, fx + u, -1.35 + v, fz + e * 0.025);
+      fr(-0.34, 0, 0.08, 2.06);
+      fr(0.34, 0, 0.08, 2.06);
+      fr(0, 0.99, 0.76, 0.08);
+      fr(0, -0.99, 0.76, 0.08);
     }
-    iron(axis === 'x' ? 0.2 : 0.7, 0.2, axis === 'x' ? 0.7 : 0.2, M.ironDark, px, -1.35, pz); // (o eixo)
+    // a TAMPA do eixo em cima do pilar (rente ao chão: não é degrau)
+    const lid = new THREE.Mesh(new THREE.PlaneGeometry(axis === 'x' ? 0.9 : 0.5, axis === 'x' ? 0.5 : 0.9), M.ironDark);
+    lid.rotation.x = -Math.PI / 2;
+    lid.position.set(px, 0.008, pz);
+    PB.add(lid);
     return { id: b.id, pans: [pa, pb], axis, px, pz, arm, k: 0, tgt: 0, beam };
   });
   const NAMES = bals.map((b) => b.id); // i18n-ok (rótulos de teste, não aparecem no jogo)
@@ -291,7 +371,98 @@ export function buildC2Pratos(ctx: Ctx): Room {
     [[G, P], []],
   ].map(([l, r], i) => makeScale(kit, ctx, B, M, { x: XS[i], z: Z_TOP, left: l as Mass[], right: r as Mass[], seed: 410 + 7 * i, size: 0.92 }));
 
-  // ══ A LUZ E A ÁGUA ══ (o funcional: a arte é do cenógrafo)
+  // ══ A ARTE (cenógrafo, DESIGN.md §172.1) ══
+  // O lugar: a casa de pesagem da água da Cisterna (o chão de cima). As quatro balanças de prato por cima são BALANÇAS DE PONTE: o prato é chão
+  // e o que passava por ele era pesado; as pedras presas são a tara. As balancinhas da 1ª metade são a bancada de aferir. A luz: um LAMPIÃO de
+  // óleo pendurado em cima do eixo de cada balança (os quatro iguais: a luz cai por igual nos dois pratos de cada uma e as pedras presas se leem
+  // da borda e dos pilares) e um quinto, igual, sobre a bancada; tochas só na entrada e na escada. As tochas das paredes do fosso saíram: a da
+  // direita ficava em cima de um prato (destacava aquele), e as sombras delas riscavam as grades no chão.
+  type Lamp = { pivot: THREE.Group; light: Emitter; base: number; phase: number };
+  const lamps: Lamp[] = [];
+  const cageM = new THREE.MeshBasicMaterial({ color: 0x14171a });
+  const glassM = new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending });
+  const leanG = (g0: THREE.BufferGeometry) => {
+    const g = g0.index ? g0.toNonIndexed() : g0;
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    return g;
+  };
+  const hangLamp = (x: number, z: number, chain: number, intensity: number, range: number, phase: number) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, RH - 0.02, z);
+    kit.group.add(pivot);
+    const c = chain;
+    const parts: THREE.BufferGeometry[] = [];
+    const put = (g: THREE.BufferGeometry, px: number, py: number, pz: number) => parts.push(leanG(g.translate(px, py, pz)));
+    put(chainGeometry([V3(0, 0, 0), V3(0, -c, 0)], 0.08, 0.012), 0, 0, 0);
+    put(new THREE.BoxGeometry(0.16, 0.03, 0.16), 0, 0, 0); // (a chapa no teto)
+    put(new THREE.ConeGeometry(0.13, 0.09, 4).rotateY(Math.PI / 4), 0, -c - 0.08, 0); // o chapéu
+    put(new THREE.BoxGeometry(0.19, 0.02, 0.19), 0, -c - 0.13, 0);
+    for (const [cx, cz] of [[-0.085, -0.085], [0.085, -0.085], [-0.085, 0.085], [0.085, 0.085]]) put(new THREE.BoxGeometry(0.02, 0.2, 0.02), cx, -c - 0.24, cz);
+    put(new THREE.BoxGeometry(0.19, 0.03, 0.19), 0, -c - 0.35, 0); // a base
+    put(new THREE.ConeGeometry(0.05, 0.08, 4).rotateX(Math.PI).rotateY(Math.PI / 4), 0, -c - 0.4, 0); // (o pingo da base)
+    const cage = new THREE.Mesh(mergeGeometries(parts)!, cageM);
+    parts.forEach((g) => g.dispose());
+    cage.userData.noShadow = cage.userData.noCollide = true; // (no alto, rente ao teto: o dado bate no teto antes; ninguém alcança)
+    pivot.add(cage);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.16), glassM);
+    glass.position.y = -c - 0.24;
+    glass.userData.noShadow = glass.userData.noCollide = true;
+    pivot.add(glass);
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+    flame.scale.set(0.1, 0.09, 1);
+    flame.position.set(0, -c - 0.27, 0);
+    pivot.add(flame);
+    pivot.add(kit.flameGlow(0, -c - 0.25, 0, 0.42, 0xffe4b8)); // (pequeno e pálido: maior, o pontilhado o desfazia numa nuvem de pontos vermelhos)
+    const light = kit.light(x, RH - 0.02 - c - 0.3, z, 0xf6ecdc, intensity); // (óleo, pálida: as pedras presas ficam da cor delas e o ferro fica cinza)
+    light.range = range;
+    lamps.push({ pivot, light, base: intensity, phase });
+  };
+  for (const [k, b] of bals.entries()) hangLamp(b.px, b.pz, 0.42, 15, 7.5, 1.3 * k);
+  hangLamp(0, -1.0, 0.5, 9, 6, 4.1); // (a bancada: entre as duas balancinhas de dentro, a mais de 1,6 m dos IGUAIS e acima deles)
+
+  // O MURO NORTE e a boca do G: o fosso tinha um buraco debaixo do G (via-se o vão sob o chão e a escada quando Db descia): agora é pedra.
+  // A boca ganhou ombreiras de pedra lavrada do fundo ao teto e a verga (o fundo dela a 3,12 m: acima do olho de quem está num prato erguido)
+  B.stone(GXB - GXA, -LOW, 0.3, M.wall, (GXA + GXB) / 2, LOW / 2, ZF0 - 0.15);
+  boxes.push(mkBox(GXA, LOW, ZF0 - 0.3, GXB, 0, ZF0));
+  for (const x of [GXA - 0.2, GXB + 0.2]) {
+    B.stone(0.4, RH - LOW, 0.1, M.dressed, x, (LOW + RH) / 2, ZF0 + 0.05);
+    B.stone(0.5, 0.2, 0.16, M.dressed, x, 0.1, ZF0 + 0.08); // (o pé, no nível do chão)
+    boxes.push(mkBox(x - 0.25, LOW, ZF0, x + 0.25, RH, ZF0 + 0.16));
+    rects.push([x - 0.25, ZF0, x + 0.25, ZF0 + 0.16]);
+  }
+  B.stone(GXB - GXA + 0.8, RH - 3.12, 0.42, M.dressed, (GXA + GXB) / 2, (3.12 + RH) / 2, ZF0 - 0.11);
+  boxes.push(mkBox(GXA - 0.4, 3.12, ZF0 - 0.32, GXB + 0.4, RH, ZF0 + 0.1));
+  B.stone(GXB - GXA, 0.03, 0.4, M.dressed, (GXA + GXB) / 2, 0.015, ZF0 - 0.2); // a soleira da boca, gasta no meio
+  kit.wear([[(GXA + GXB) / 2, ZF0 - 0.1], [(GXA + GXB) / 2, ZST + 0.2]], 1.0);
+  // o corrimão de ferro da escada (na parede da esquerda, descendo), em três chapas chumbadas
+  {
+    const ra = V3(GXA + 0.07, 0.92, ZST + 0.15), rb = V3(GXA + 0.07, LOW + 0.92, ZSL + 0.2);
+    const d = rb.clone().sub(ra);
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, d.length(), 6), M.iron);
+    rail.position.copy(ra).addScaledVector(d, 0.5);
+    rail.quaternion.setFromUnitVectors(V3(0, 1, 0), d.clone().normalize());
+    rail.userData.noCollide = true; // (rente à parede: o jogador passa a 30 cm dela; o dado não desce a escada)
+    kit.group.add(rail);
+    for (const t of [0.05, 0.5, 0.95]) {
+      const p = ra.clone().addScaledVector(d, t);
+      iron(0.07, 0.04, 0.04, M.ironDark, GXA + 0.035, p.y - 0.03, p.z);
+      iron(0.02, 0.14, 0.1, M.ironDark, GXA + 0.01, p.y - 0.05, p.z);
+    }
+  }
+
+  // A BANCADA (a 1ª metade): uma faixa de pedra lavrada no chão, de parede a parede, sob as quatro balancinhas (o lugar de aferir), com o
+  // chão gasto na frente de cada uma, igual nas quatro (os pés de quem aferia)
+  kit.add(floorPlane(-RX, RX, Z_TOP - 0.85, Z_TOP + 0.85, 0.008, M.dressed, ST));
+  for (const zz of [Z_TOP - 0.85, Z_TOP + 0.85]) iron(2 * RX, 0.012, 0.05, M.ironDark, 0, 0.012, zz);
+  for (const x of XS) kit.wear([[x, Z_TOP + 1.7], [x, Z_TOP + 0.75]], 0.8);
+  kit.wear([[0, Z1 - 0.2], [0, ZF1 + 0.3]], 1.4); // (o caminho da entrada à borda)
+
+  // A ÁGUA: a junta do teto que pinga na parede da esquerda junta uma poça rasa no fundo do fosso; a marca da água nas três paredes do fosso;
+  // umidade no pé do muro norte
+  shallowPool(kit, -4.55, LOW, -9.1, 0.75, 0.55, 3, 0.4);
+  tideLine(kit, -RX, ZF0, RX, ZF0, LOW, 0, 1, 0.5);
+  kit.damp(-4.2, LOW + 0.6, ZF0, 0, 1, 1.6);
+  kit.damp(4.6, 1.6, ZF0, 0, 1, 1.2);
   for (const [z, h, w] of [[0.4, 0.4, 0.5]] as const) {
     boxes.push(stoneBeam(kit, B, M, [-RX, z], [RX, z], RH - h, { h, w, cracks: [] }));
     corbel(B, M, -RX, RH - h, z, 1, 0, w + 0.3);
@@ -305,10 +476,6 @@ export function buildC2Pratos(ctx: Ctx): Room {
   for (const [x, yy, z, nx, nz] of [
     [-RX + 0.05, 2.1, 0.4, 1, 0],
     [RX - 0.05, 2.1, 0.4, -1, 0],
-    [-RX + 0.05, 2.5, -8.0, 1, 0],
-    [RX - 0.05, 2.5, -8.0, -1, 0],
-    [-RX + 0.05, 2.5, -13.0, 1, 0],
-    [RX - 0.05, 2.5, -13.0, -1, 0],
     [GXA + 0.05, LOW + 2.6, -19.6, 1, 0],
     [GXB - 0.05, LOW + 2.6, -19.6, -1, 0],
   ] as const) {
@@ -316,6 +483,7 @@ export function buildC2Pratos(ctx: Ctx): Room {
     kit.soot(x, yy + 0.35, z, nx, nz, 0.7, 1.1);
   }
   B.flush(kit);
+  PB.flush(kit);
 
   // ══ O ESTADO ══
   let solved = false;
@@ -345,9 +513,12 @@ export function buildC2Pratos(ctx: Ctx): Room {
         s.b.max.y = h + s.top;
       }
     }
-    const ang = Math.asin(Math.max(-1, Math.min(1, (CURSO * b.k) / b.arm)));
+    // (cenógrafo) o braço passa pelos dois pinos (a coluna de cada prato a `arm` do eixo, na altura do prato): o ângulo é o do pino do prato
+    // que fica do lado + do eixo (antes era o asin, com o sinal trocado: o braço subia do lado do prato que descia)
+    const plus = b.axis === 'x' ? (b.pans[1].x0 > b.pans[0].x0 ? b.pans[1] : b.pans[0]) : b.pans[1].z0 > b.pans[0].z0 ? b.pans[1] : b.pans[0];
+    const ang = Math.atan(plus.h / b.arm);
     if (b.axis === 'x') b.beam.rotation.z = ang;
-    else b.beam.rotation.x = ang;
+    else b.beam.rotation.x = -ang;
   };
   for (const b of bals) {
     b.tgt = b.k = tgt0(b);
@@ -490,6 +661,13 @@ export function buildC2Pratos(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       update(dt);
+      // os lampiões: um nada de balanço (o ar que sobe do fosso) e a chama de óleo, quieta
+      for (const L of lamps) {
+        const tt = t + L.phase;
+        L.pivot.rotation.x = 0.02 * Math.sin(tt * 0.8) + 0.008 * Math.sin(tt * 2.1);
+        L.pivot.rotation.z = 0.015 * Math.sin(tt * 0.63 + 1);
+        L.light.intensity = L.base * (0.94 + 0.04 * Math.sin(tt * 7.3) + 0.02 * Math.sin(tt * 13.1));
+      }
     },
     reset: toStart,
     // (L3) a sala não tem julgamento (é de espaço) e não guarda nada além do dado e do jogador: o «Reiniciar a sala» põe as balanças no lugar
