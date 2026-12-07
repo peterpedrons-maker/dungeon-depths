@@ -234,6 +234,10 @@ revisa a forma final. **Os títulos dos autos** (uma palavra a giz no alto da en
   Sala 27; `DESIGN.md` §172; `docs/DIFICULDADE.md` §11.1.
 
 ### s3 · O Contrapeso · nível 4 · Peso · `verify_c2_contrapeso.mjs` (3ª rodada: a geometria de verdade, com o alcance real do dado)
+> **[07/12, subida pela régua: `DESIGN.md` §178; PUZZLES.md, Sala 28; o verificador manda.]** O que mudou nesta ficha: o elevador tem DOIS
+> PEQUENOS (a corrente B fica IGUAL como a A, e anda a 0,6 m/s); a placa da porta saiu do patamar e foi para um vão de um banco de pedra na borda
+> oeste dele (x 14,5 a 17,05; z -3,55 a -2,45; a placa a -0,3), aberto para dentro do poço, que só se alcança de dentro do elevador parado no meio;
+> a porta, aberta uma vez, fica aberta. As linhas «ELEVADOR = um PEQUENO», «placa da porta» e «Corrente B» abaixo são da 3ª rodada.
 - **Por que mudou (30/11).** A 2ª rodada mandava «da entrada, arremessar o dado no elevador lá em cima», por cima de dois poços e de uma ilha. Com a
   física do Peso (`scene.ts`: `PHYS[2]`, 6,5 m/s, gravidade 30; `PLACE_RANGE` 3,2 m) isso não existe: o centro do dado sobe no máximo a **2,19 m**
   dos pés; até o mesmo nível o voo vai a **2,44 m** da mão parado e **4,0 m** correndo com Shift (a mão herda 0,6 da velocidade, 5,67 m/s), e depois

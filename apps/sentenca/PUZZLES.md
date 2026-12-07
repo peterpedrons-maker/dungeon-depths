@@ -618,41 +618,43 @@ face, nada. A Casa não pesa gente.
   são em pratos vizinhos, e nenhum arremesso longo abre atalho.
 - **Palavras:** nenhuma exigida (o peso se lê no tamanho das pedras). MAIS, MENOS e IGUAL pelo efeito, na 1ª metade.
 
-### Sala 28 (cap. 2, s3) — O Contrapeso — NÍVEL 4 (só o Peso; `tools/verify_c2_contrapeso.mjs`; `rooms/c2contrapeso.ts`, a corrente na roda em `pesoRoda.ts`)
+### Sala 28 (cap. 2, s3) — O Contrapeso — FAIXA 3 (só o Peso; subida pela régua em 07/12, `DESIGN.md` §178; `tools/verify_c2_contrapeso.mjs`; `rooms/c2contrapeso.ts`, a corrente na roda em `pesoRoda.ts`)
 A corrente na roda: duas peças penduradas na mesma corrente, uma de cada lado de uma roda com catraca. O lado mais pesado **desce**; **IGUAL, a
-peça fica onde está** (a catraca segura; a balança, ao contrário, volta ao meio). A Casa não pesa gente: quem está em cima de uma peça que se mexe
-**vai junto**. O dado de Peso (face 2) parado numa peça pesa 2 e anda com ela (com outra face, «Leve demais»).
-- **O que se vê da entrada (E, a 0):** o poço A, com o **píer** (a laje A, um GRANDE) lá no fundo e o **cesto** aberto (dois PEQUENOS) pendurado
-  rente à borda de E, na mesma roda (a roda A, com IGUAL talhado numa tábua entre as rodinhas). Depois do poço, o **elevador** (um PEQUENO preso no
-  piso), rente ao **patamar** da porta, na mesma roda da **laje B** (um GRANDE), que está no fundo do poço B. Embaixo, a -2,4: a **ilha**, a laje B
-  e o **pé** do poço do elevador. A escadinha de serviço desce de E à ilha (e sobe); o rebaixo de serviço leva do pé à ilha (só nesse sentido).
-- **A porta** na parede leste, com «PLACA ABRIR PORTA CONFIRMADO» (a frase da sala 1); a placa fica no patamar.
-- **De onde se alcança:** o cesto, de E (posicionando da borda). O elevador lá em cima, **só da ponta do píer em cima**, por cima da mureta (o último
-  ~1 m do píer); de E ele está a 5,5 m, e de baixo fica 2,4 m acima dos pés. A placa, só do patamar. O patamar, só subindo no elevador.
+peça fica onde está** (a catraca segura; a balança, ao contrário, volta ao meio), **em qualquer altura**: se o dado sai da peça com ela andando, ela
+para ali. A Casa não pesa gente: quem está em cima de uma peça que se mexe **vai junto**. O dado de Peso (face 2) parado numa peça pesa 2.
+- **O que se vê da entrada (E, a 0):** o poço A, com o **píer** (a laje A, um GRANDE) no fundo e o **cesto** (dois PEQUENOS) rente à borda de E, na
+  roda A (IGUAL talhado no cubo). Depois, o **elevador** (DOIS PEQUENOS presos no piso), rente ao **patamar** da porta, na roda B com a **laje B** (um
+  GRANDE), no fundo do poço B (a roda B também tem IGUAL talhado). Embaixo, a -2,4: a **ilha**, a laje B e o **pé** do poço do elevador. A escadinha
+  de serviço desce de E à ilha (e sobe); o rebaixo de serviço leva do pé à ilha (só nesse sentido).
+- **A porta** na parede leste, com «PLACA ABRIR PORTA CONFIRMADO» (a frase da sala 1). **Não há placa no patamar:** ela fica num **vão** de um banco de
+  pedra na borda oeste do patamar, aberto só para dentro do poço do elevador, a meia altura (o degrau da placa a -0,3, 1,5 m para dentro, atrás de
+  um peitoril fundo). Com o elevador em cima, a coluna dele tampa o vão; com ele embaixo, a placa fica acima do olho. **Só se alcança de dentro do
+  elevador parado no meio do poço** (o piso entre -1,75 e -1,0). Aberta uma vez, **a porta fica aberta**.
+- **De onde se alcança:** o cesto, de E. O elevador lá em cima, só da ponta do píer em cima (o último ~1 m), por cima da mureta. A laje B, de dentro
+  do elevador (e do pé, da ilha). O patamar, só subindo no elevador.
 
-**Solução:**
-1. Trocar para o Peso (face 2). Da borda da entrada, posicionar o dado no **cesto**: 2 + 2 contra 2, o cesto desce e o **píer sobe** do fundo
-   até a altura de E.
-2. **Recolher** o dado: o píer **fica** em cima (os dois lados iguais; o IGUAL da roda acende).
-3. Andar até a **ponta do píer** e, por cima da mureta, posicionar o dado no **elevador**: 1 + 2 contra 2, ele desce até o pé e a **laje B sobe**.
-4. Descer à **ilha** (pulando da borda sul do píer, onde não há grade, ou pela escadinha de E).
-5. Atravessar a **laje B** até o pé e **entrar no elevador**, onde está o dado.
-6. **Recolher o dado de dentro do elevador**: ele sobe COM o jogador até o patamar (a laje B cai atrás).
-7. Posicionar o dado na **placa**: a porta abre (e fica aberta).
-- **Os erros e o que mostram:** *recolher do chão do pé* (para levar o dado à placa): o elevador sobe VAZIO e a laje B cai; o rebaixo e a escadinha
-  levam de volta a E, e o píer ainda está em cima. *Recolher em cima da laje B:* ela cai com ele no poço B: o escuro (2,5 s) e a volta à entrada.
-  *O dado aos pés, no píer em cima:* o píer desce com ele até o fundo (sem escuro: vai junto); recolhido, fica lá (IGUAL). *Cair de E, do píer ou da
-  ilha num poço* (ou no cesto): o escuro e a volta à entrada, com o dado na mão. *Pisar no píer, no elevador, na laje B:* nada.
-  *Mirar o elevador de longe* (do meio do píer, x 9,35 a 10,95, onde a face da mureta está a menos de 3,2 m e o elevador não): o fantasma do dado
-  aparece colado na mureta e o dado vai para o **alto da mureta**, que não é peça de corrente nenhuma; ali não pesa nada e volta à mão em 1,8 s.
-  Nada muda: «chegou até a mureta, não passou; chegue mais perto». (Antes, o dado nascia do lado do píer, caía nele e o píer descia 5 m com o
-  jogador: um erro de pontaria que parecia erro de ideia. O peitoril, `lip` na sala, só existe com o píer em cima; o arremesso que bate na mureta
-  e cai no píer continua valendo: arremessar é físico.)
-- **Custo de chutar:** 31 estados, 5 ações para quem pensa; ao acaso ~550 ações, testando uma por uma ~475 (cada uma de 5 a 15 s). Não há chute:
-  é um caminho que só se abre entendendo cada corrente. Ninguém fica preso.
-- **Segredo (a folha p19, a fazer):** do píer embaixo, um túnel de serviço sobe pela parede de E (25 degraus) até uma grade no chão da entrada, que
-  só abre por dentro; o nicho da folha fica junto da boca dele. O caminho está no jogo; a folha ainda não (falta a p19 em `herpages.ts`).
-- **Palavras:** nenhuma nova (IGUAL na roda, pelo efeito; PLACA, ABRIR, PORTA, CONFIRMADO, da sala 1). Conferida pelo `enigmista` (30/11), no jogo.
+**Solução (9 ações com o dado):**
+1. Trocar para o Peso. Da borda da entrada, posicionar o dado no **cesto**: o **píer sobe** até a altura de E.
+2. **Recolher**: o píer fica em cima (IGUAL; a cartela da roda A acende).
+3. Da **ponta do píer**, por cima da mureta, posicionar o dado no **elevador**: ele desce até o pé e a **laje B sobe** (vira ponte).
+4. **Recolher**: o elevador **fica embaixo** (os dois pequenos contra o GRANDE: IGUAL).
+5. Descer à ilha (pulando da borda sul do píer, onde não há grade, ou pela escadinha), atravessar a laje B e **entrar no elevador**.
+6. De dentro, posicionar o dado na **laje B**: ela desce e o elevador **sobe com o jogador** (devagar, 0,6 m/s).
+7. **Recolher no meio da subida**, quando o vão do banco passa na altura do olho (~1,2 s): o elevador **para ali** (IGUAL).
+8. Chegar ao lado do vão (dentro do elevador) e posicionar o dado na **placa**, mirando nela, quase rente: a porta abre e fica aberta.
+9. **Recolher** e pôr o dado na laje B de novo (de onde se está, arremessando no poço B; ou, mais fácil: o dado aos pés, o elevador desce até
+   embaixo, recolher, e o dado na laje B de dentro): o elevador sobe até o patamar. Sair pela porta (passando ao sul do banco).
+- **Os erros e o que mostram:** *recolher de dentro do elevador* (o hábito do elevador que pende): nada se mexe, ele fica onde está. *Subir direto*
+  (o dado na laje B sem parar): chega-se a uma porta fechada, sem placa à vista; a volta é o dado aos pés, descer junto com ele e recolher no meio da
+  descida (o «descendo» da proposta). *O dado na laje B de fora do elevador* (do pé): ele sobe vazio, o jogador fica embaixo. *Parar o elevador no
+  meio por fora* (da ponta do píer): ele para vazio, e ninguém o alcança. *Mirar a placa de baixo ou de cima*: o dado cai no peitoril ou no banco.
+  *O dado aos pés no píer em cima*: o píer desce com ele (a p19). Passar do ponto na parada não é erro de ideia: põe-se o dado de novo e recolhe-se
+  na volta. A sala é de espaço: não há beco nem julgamento (a placa só abre); o «Reiniciar a sala» repõe tudo.
+- **Custo de chutar:** 148 estados; o plano ao acaso (8 escolhas) sai 1 vez em ~127 mil; o andarilho cego ~2700 ações, ~4,4 h (17 vezes o pensar,
+  ~15 min); um por um ~2,8 h; quem mapeia tudo sem entender ~56 min.
+- **Segredo (a folha p19):** do píer embaixo, o túnel de serviço sobe pela parede de E até uma grade no chão da entrada, que só abre por dentro; o
+  nicho da folha fica junto da boca dele. Não mudou.
+- **Palavras:** nenhuma nova (IGUAL nas duas rodas, pelo efeito; PLACA, ABRIR, PORTA, CONFIRMADO, da sala 1).
 
 ### Sala 29 (cap. 2, s4) — A Casa das Máquinas — RESPIRO 1 (área livre, sem trava; só o segredo C7, a gema 1 do capítulo)
 A sala é do cenógrafo (`rooms/c2maquinas.ts`); a regra da constelação é do enigmista (`src/scene/c7.ts`, `makeC7`; `tools/verify_c2_constelacoes.mjs`).

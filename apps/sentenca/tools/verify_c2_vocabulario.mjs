@@ -21,7 +21,8 @@ const CAP2 = [
   // s2 (refeita em 07/12, DESIGN.md §172): a 1ª metade, solta: MAIS no prato que desce, MENOS no que sobe, IGUAL no poste com a balança no meio. A
   // 2ª metade é de espaço (as balanças grandes como chão): não tem frase nem pede palavra (o peso se lê no tamanho das pedras)
   { sala: 's2 Os Quatro Pratos', mostra: [...m('efeito', 'mais', 'menos', 'igual')], exige: [] },
-  // s3: o IGUAL talhado na roda do A acende quando a laje fica onde o dado a deixou (o elevador não pede palavra)
+  // s3 (subida em 07/12, DESIGN.md §178): o IGUAL talhado nas duas rodas acende quando a peça fica onde o dado a deixou (a do elevador também, parado
+  // no meio do poço); a frase da porta é a da s1, e a placa está no vão do banco (o elevador não pede palavra)
   { sala: 's3 O Contrapeso', mostra: [...m('efeito', 'igual'), ...m('frase', 'placa', 'abrir', 'porta', 'conf')], exige: [] },
   // s4 (respiro 1): o achado de E (relevo: dois braseiros acesos com E entre eles; embaixo, um aceso e um apagado, sem E) e a folha p20
   { sala: 's4 A Casa das Máquinas (respiro 1)', mostra: [...m('figura', 'e', 'brasa'), ...m('diario', 'dado')], exige: [] },

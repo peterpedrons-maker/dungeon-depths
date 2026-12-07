@@ -1,18 +1,21 @@
-// CAPÍTULO 2 · SALA 3 · O CONTRAPESO (docs/cap2/puzzles.md, ficha s3, 3ª rodada; nível 4; `tools/verify_c2_contrapeso.mjs`; DESIGN.md §128). Só o
-// Peso. A corrente na roda (`pesoRoda.ts`): o lado mais pesado DESCE; IGUAL, fica onde está (a catraca). A Casa não pesa gente: quem está em cima
-// de uma peça que se mexe VAI JUNTO.
+// CAPÍTULO 2 · SALA 3 · O CONTRAPESO (docs/cap2/puzzles.md, ficha s3; subida pela régua: docs/DIFICULDADE.md §21, DESIGN.md §178;
+// `tools/verify_c2_contrapeso.mjs`). Só o Peso. A corrente na roda (`pesoRoda.ts`): o lado mais pesado DESCE; IGUAL, fica onde está (a catraca),
+// em qualquer altura. A Casa não pesa gente: quem está em cima de uma peça que se mexe VAI JUNTO.
 //   ENTRADA E (0) · o PÍER (a laje A, um GRANDE) que sobe do poço A até a boca do poço do elevador, contra o CESTO A (dois PEQUENOS): IGUAL ·
-//   o ELEVADOR (um PEQUENO preso no piso) na MESMA roda da LAJE B (um GRANDE): sozinhos, a laje B pesa mais, fica no fundo do poço B e o elevador
-//   lá em cima, rente ao PATAMAR da porta · e embaixo, a -2,4: a ILHA, a laje B por cima do poço B, o PÉ do poço do elevador. A escadinha de
-//   serviço desce da entrada à ilha; o rebaixo de serviço leva do pé de volta à ilha (só nesse sentido).
+//   o ELEVADOR (DOIS PEQUENOS presos no piso) na MESMA roda da LAJE B (um GRANDE): IGUAL também; ele começa em cima, rente ao PATAMAR da porta, e a
+//   laje B no fundo do poço B · embaixo, a -2,4: a ILHA, a laje B por cima do poço B (quando sobe, é ponte), o PÉ do poço do elevador. A escadinha
+//   de serviço desce da entrada à ilha; o rebaixo de serviço leva do pé de volta à ilha (só nesse sentido) · a PLACA da porta fica no VÃO de um
+//   banco de pedra na borda do patamar, aberto só para dentro do poço do elevador, a meia altura: só se alcança de dentro do elevador PARADO no
+//   meio (e a porta, aberta uma vez, fica aberta).
 // Solução: 1) da entrada, o dado de Peso no CESTO (o píer sobe); 2) recolher (o píer fica: IGUAL); 3) da ponta do píer, por cima da mureta, o dado
-// no ELEVADOR (ele desce ao pé, a laje B sobe); 4) descer à ilha; 5) atravessar a laje B; 6) entrar no elevador; 7) RECOLHER de dentro: o elevador
-// sobe com o jogador até o patamar (a laje B cai atrás); 8) o dado na PLACA: a porta abre.
+// no ELEVADOR (ele desce, a laje B sobe); 4) recolher (ele fica embaixo: IGUAL); 5) descer à ilha, atravessar a laje B, entrar no elevador; 6) de
+// dentro, o dado na LAJE B: o elevador sobe com o jogador; 7) RECOLHER quando o vão passa pelo olho: o elevador para ali; 8) o dado na PLACA (a
+// porta abre); 9) recolher; 10) o dado na laje B: o elevador sobe até o patamar.
 // A GEOMETRIA é a do verificador (`G`, copiada abaixo; coordenadas LOCAIS: x para leste a partir da entrada, z +2 na parede da entrada e -9 no
 // fundo, y 0 = o chão da entrada). As peças são COLUNAS (o píer e o elevador vão do fundo até o alto da peça), como no verificador: o dado e o
 // jogador batem na face delas e ninguém passa por baixo.
 // A ARTE (cenógrafo, DESIGN.md §128.1): o que pesa é PEDRA AFERIDA (lisa e clara, a dos pesos da balança: o píer e a laje B, os GRANDES; as duas
-// pedras do cesto e o PEQUENO preso no elevador); o resto é estrutura (pedra escura, ferro). As duas correntes correm de verdade (elos que andam,
+// pedras do cesto e os dois PEQUENOS presos no elevador); o resto é estrutura (pedra escura, ferro). As duas correntes correm de verdade (elos que andam,
 // rodas que giram, `rodaChain`/`rodaWheel` em pesoRoda.ts): a roda A, grande, pendurada na viga bem na frente da entrada, com o IGUAL numa
 // cartela no cubo e a catraca; a roda B na viga do meio, com a laje B de um lado e o elevador do outro. A luz: um lampião sobre o elevador (o alvo
 // da ponta do píer), uma tocha no fundo do poço A junto da boca do túnel (o reflexo na água puxa o olho até lá) e as tochas de sempre.
@@ -36,24 +39,33 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // ── a geometria do verificador (tools/verify_c2_contrapeso.mjs, `G`): NÃO mude uma sem mudar a outra ──
 const G = {
   X0: -4, X1: 21.5, Z0: -9, Z1: 2, TETO: 4.0, POCO: -5.6,
-  E: { x1: 7.0 },
-  escada: { x0: 4.0, x1: 7.0, z0: 0.9, z1: 2.0, degrau: 0.2, piso: 0.25 },
+  E: { x1: 7.0 }, // a entrada: x -4 a 7, toda a largura (y 0)
+  escada: { x0: 4.0, x1: 7.0, z0: 0.9, z1: 2.0, degrau: 0.2, piso: 0.25 }, // a escadinha de serviço da entrada à ilha: 12 degraus, desce para leste
   ilha: { x0: 7.0, x1: 9.5, z0: -1.6, z1: 2.0, y: -2.4 },
-  pier: { x0: 7.0, x1: 12.35, z0: -3.9, z1: -1.62, cima: 0, baixo: -5.0 },
-  guarda: { x0: 9.5, x1: 12.35, z0: -1.75, z1: -1.62, h: 2.2 },
-  cesto: { x0: 7.7, x1: 8.7, z0: -7.0, z1: -6.0, cima: 0, baixo: -5.0, borda: 0.5, pedras: 0.15 },
-  mureta: { x0: 12.35, x1: 12.5, z0: -4.15, z1: -1.5, h: 0.7 },
-  muroN: { x0: 12.35, x1: 14.5, z0: -4.15, z1: -4.0, h: 0.7 },
-  elev: { x0: 12.5, x1: 14.5, z0: -4.0, z1: -1.5, cima: 0, baixo: -2.4 },
+  pier: { x0: 7.0, x1: 12.35, z0: -3.9, z1: -1.62, cima: 0, baixo: -5.0 }, // a laje A: em cima continua o chão da entrada
+  guarda: { x0: 9.5, x1: 12.35, z0: -1.75, z1: -1.62, h: 2.2 }, // a GRADE alta do píer, na borda sul (anda com ele): barra o jogador e o dado (o pico do dado é 2,19)
+  cesto: { x0: 7.7, x1: 8.7, z0: -7.0, z1: -6.0, cima: 0, baixo: -5.0, borda: 0.5, pedras: 0.15 }, // o fundo do cesto; a borda 0,5 acima
+  mureta: { x0: 12.35, x1: 12.5, z0: -4.15, z1: -1.5, h: 0.7 }, // a boca do poço do elevador, do lado do píer (barra o jogador, não o dado)
+  muroN: { x0: 12.35, x1: 14.5, z0: -4.15, z1: -4.0, h: 0.7 }, // o lado norte do poço do elevador
+  elev: { x0: 12.5, x1: 14.5, z0: -4.0, z1: -1.5, cima: 0, baixo: -2.4 }, // a plataforma (2 × 2,5 m), DOIS PEQUENOS presos no lado norte
   pocoB: { x0: 9.5, x1: 12.0, z0: -1.6, z1: 1.2 },
   lajeB: { x0: 9.55, x1: 11.95, z0: -1.45, z1: 1.1, cima: -2.4, baixo: -4.8 },
-  rebaixo: { x0: 9.5, x1: 12.0, z0: 1.2, z1: 2.0, y: -3.0 },
+  rebaixo: { x0: 9.5, x1: 12.0, z0: 1.2, z1: 2.0, y: -3.0 }, // o rebaixo de serviço, junto da parede sul; 3 degraus de 0,2 na ponta oeste
   pe: { x0: 12.0, x1: 21.5, z0: -1.5, z1: 2.0, y: -2.4 },
   patamar: { x0: 14.5, x1: 21.5, z0: -9.0, z1: -1.5, y: 0 },
-  placa: { x0: 19.4, x1: 20.2, z0: -7.0, z1: -6.2 },
+  // o NICHO DA PLACA, a MEIA ALTURA do poço do elevador: um vão aberto só para o oeste (para dentro do poço), num BANCO de pedra encostado na
+  // borda do patamar (de 0 a +0,45; de x 14,5 a 17,05 e z -3,55 a -2,45, entre os dois trilhos, do lado norte: quem sai do elevador lá em cima
+  // passa ao sul dele, de z -2,45 a -1,5). O peitoril do vão a -0,8, FUNDO (de x 14,5 a 16,0:
+  // o dado que entra rolando cai antes do degrau); atrás, o DEGRAU da placa, 0,5 mais alto (-0,3, de x 16,0 a 16,85); a verga a +0,2. O banco
+  // barra o jogador no patamar (0,45 > 0,3).
+  banco: { x0: 14.5, x1: 17.05, z0: -3.55, z1: -2.45, h: 0.45 },
+  nicho: { x0: 14.5, x1: 16.85, z0: -3.45, z1: -2.55, y: -0.8, degrau: 16.0, yPlaca: -0.3, teto: 0.2 },
+  placa: { x0: 16.1, x1: 16.7, z0: -3.3, z1: -2.7 }, // a placa no degrau do vão (meia largura 0,3; a moldura vai a 8 cm de cada lado)
+  meio: -1.4, // a altura do piso do elevador PARADO NO NICHO (um ponto da faixa de onde a placa se alcança; a faixa inteira é medida abaixo)
+  rente: -0.3, // uma parada FORA do vão, rente ao alto (a de quem recolhe com pressa): o piso do elevador quase na altura do degrau, o vão quase tampado
   porta: { x: 21.5, z: -3.5 },
-  nicho: { xMax: 7.6 },
-  morte: -3.3,
+  nicho19: { xMax: 7.6 }, // p19: o nicho no pé da parede da entrada, no fundo do poço A, ao lado da ponta oeste do píer embaixo; a escadinha da p19 sobe à entrada
+  morte: -3.3, // abaixo disto, fora do píer, é cair no poço: o escuro e a volta à entrada (ctx.blackout, ctx.toEntrance)
 };
 type R4 = { x0: number; x1: number; z0: number; z1: number };
 const inR = (r: R4, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
@@ -271,8 +283,28 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   rects.push([G.rebaixo.x0, G.rebaixo.z0, G.rebaixo.x1, G.rebaixo.z1, G.rebaixo.y]);
   block(G.pe.x0, G.pe.x1, G.pe.z0, G.pe.z1, POCO, G.pe.y);
   floor(G.pe.x0, G.pe.x1, G.pe.z0, G.pe.z1, G.pe.y);
-  block(G.patamar.x0, G.patamar.x1, G.patamar.z0, G.patamar.z1, POCO, 0);
-  floor(G.patamar.x0, G.patamar.x1, G.patamar.z0, G.patamar.z1, 0);
+  // O PATAMAR, com o BANCO e o VÃO DA PLACA (a subida pela régua, DESIGN.md §178): um banco de pedra lavrada na borda oeste do patamar (de 0 a
+  // +0,45), entre os dois trilhos do elevador; o vão dele abre só para o oeste, para dentro do poço: o peitoril a -0,8, o degrau da placa atrás
+  // (-0,3), a verga a +0,2. Com o elevador em cima, a coluna dele tampa o vão; embaixo, a placa fica acima do olho. Só a meia altura.
+  const PT = G.patamar;
+  const BA = G.banco;
+  const VA = G.nicho;
+  block(PT.x0, PT.x1, PT.z0, BA.z0, POCO, 0);
+  block(PT.x0, PT.x1, BA.z1, PT.z1, POCO, 0);
+  block(BA.x1, PT.x1, BA.z0, BA.z1, POCO, 0);
+  floor(PT.x0, PT.x1, PT.z0, BA.z0, 0);
+  floor(PT.x0, PT.x1, BA.z1, PT.z1, 0);
+  floor(BA.x1, PT.x1, BA.z0, BA.z1, 0);
+  // o banco: as três paredes em volta do vão, do fundo do poço até o alto dele, e a verga por cima do vão
+  block(BA.x0, BA.x1, BA.z0, VA.z0, POCO, BA.h, true, M.dressed);
+  block(BA.x0, BA.x1, VA.z1, BA.z1, POCO, BA.h, true, M.dressed);
+  block(VA.x1, BA.x1, VA.z0, VA.z1, POCO, BA.h, true, M.dressed);
+  block(VA.x0, VA.x1, VA.z0, VA.z1, VA.teto, BA.h, false, M.dressed);
+  // o peitoril e o degrau da placa (o vão, de 1 m de altura no peitoril, não é lugar de gente: o retângulo dele, na altura do banco, barra quem está
+  // no elevador parado ao lado)
+  block(VA.x0, VA.degrau, VA.z0, VA.z1, POCO, VA.y, false, M.dressed);
+  block(VA.degrau, VA.x1, VA.z0, VA.z1, POCO, VA.yPlaca, false, M.dressed);
+  rects.push([VA.x0, VA.z0, VA.x1, VA.z1, BA.h]);
   // a mureta da boca do poço do elevador (e o lado norte): pedra até 0,7, desde o fundo
   block(G.mureta.x0, G.mureta.x1, G.mureta.z0, G.mureta.z1, POCO, G.mureta.h, true, M.dressed);
   block(G.mureta.x1, G.muroN.x1, G.muroN.z0, G.muroN.z1, POCO, G.muroN.h, true, M.dressed);
@@ -425,7 +457,9 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   const ELEV_H = G.elev.cima - G.elev.baixo;
   const elev = new THREE.Group();
   kit.group.add(elev);
+  // (os DOIS pequenos, lado a lado no lado norte do piso: com eles o elevador pesa o mesmo que a laje B, IGUAL, como o píer e o cesto)
   const SMALL = { x0: 13.0, x1: 13.3, z0: -3.62, z1: -3.32, h: 0.26 };
+  const PEQ2 = { ...SMALL, x0: 13.55, x1: 13.85 };
   {
     const ex = (G.elev.x0 + G.elev.x1) / 2;
     const ez = (G.elev.z0 + G.elev.z1) / 2;
@@ -449,20 +483,22 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
       bar.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize());
       P.add(bar);
     }
-    // o PEQUENO preso no piso: a pedra aferida (o desenho do PEQUENO da balança, maior), na sapata de ferro com as orelhas
-    const sx = (SMALL.x0 + SMALL.x1) / 2;
-    const sz = (SMALL.z0 + SMALL.z1) / 2;
-    const sw = SMALL.x1 - SMALL.x0;
-    P.box(sw, SMALL.h, sw, weightM, sx, SMALL.h / 2, sz);
-    P.box(sw + 0.04, 0.04, sw + 0.04, M.iron, sx, 0.02, sz);
-    for (const e of [-1, 1]) P.box(0.04, 0.09, 0.07, M.ironDark, sx + e * (sw / 2 + 0.018), 0.06, sz);
+    // os dois PEQUENOS presos no piso: a pedra aferida (o desenho do PEQUENO da balança, maior), cada uma na sapata de ferro com as orelhas
+    for (const S of [SMALL, PEQ2]) {
+      const sx = (S.x0 + S.x1) / 2;
+      const sz = (S.z0 + S.z1) / 2;
+      const sw = S.x1 - S.x0;
+      P.box(sw, S.h, sw, weightM, sx, S.h / 2, sz);
+      P.box(sw + 0.04, 0.04, sw + 0.04, M.iron, sx, 0.02, sz);
+      for (const e of [-1, 1]) P.box(0.04, 0.09, 0.07, M.ironDark, sx + e * (sw / 2 + 0.018), 0.06, sz);
+    }
     // a orelha da corrente B, no canto sudoeste (rente à mureta: dentro da caixa e do retângulo da corrente)
     P.box(0.07, 0.1, 0.07, M.ironDark, B_XE, 0.05, B_Z);
     P.add(placed(new THREE.TorusGeometry(0.05, 0.016, 4, 8), M.iron, B_XE, 0.12, B_Z));
     P.bake(elev, kit.surfaces);
   }
   const elevBox: Box = { min: V3(G.elev.x0, 0, G.elev.z0), max: V3(G.elev.x1, 0, G.elev.z1) };
-  const smallBox: Box = { min: V3(SMALL.x0, 0, SMALL.z0), max: V3(SMALL.x1, 0, SMALL.z1) };
+  const smallBoxes: Box[] = [SMALL, PEQ2].map((S) => ({ min: V3(S.x0, 0, S.z0), max: V3(S.x1, 0, S.z1) }));
   // a LAJE B (um GRANDE), por cima do poço B: a mesma pedra aferida do píer, com as cintas nas faces de leste e oeste (que correm rentes aos
   // trilhos do poço) e a orelha da corrente B na face norte
   const LB_H = 0.75;
@@ -517,12 +553,14 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     travel: G.pier.cima - G.pier.baixo,
     k0: 1,
   });
-  // corrente B: o elevador (1) × a laje B (2), na mesma roda. k = 0: o elevador em cima, a laje B no fundo (o começo)
+  // corrente B: o elevador (dois PEQUENOS: 2) × a laje B (2), na mesma roda: IGUAL. k = 0: o elevador em cima, a laje B no fundo (o começo); o
+  // dado no elevador o leva para baixo, na laje B o leva para cima, e recolhido (mesmo com ele andando) ele fica onde está. Anda a 0,6 m/s
   const rodaB = makeRoda(ctx, {
-    a: { mass: 1, top: G.elev.cima, on: () => onTop(G.elev, elevY, 0.3) },
+    a: { mass: 2, top: G.elev.cima, on: () => onTop(G.elev, elevY, 0.3) },
     b: { mass: 2, top: G.lajeB.cima, on: () => onTop(LAJE_B, lajeBY) },
     travel: G.elev.cima - G.elev.baixo,
     k0: 0,
+    speed: 0.6, // (mais lenta que a A: o elevador é pesado, e quem quer parar no vão tem ~1,2 s com ele passando; o verificador mede a faixa)
   });
   const place = () => {
     pierY = rodaA.ya;
@@ -543,8 +581,10 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     elev.position.y = elevY;
     elevBox.min.y = elevY - ELEV_H;
     elevBox.max.y = elevY;
-    smallBox.min.y = elevY;
-    smallBox.max.y = elevY + SMALL.h;
+    for (const b of smallBoxes) {
+      b.min.y = elevY;
+      b.max.y = elevY + SMALL.h;
+    }
     lajeG.position.y = lajeBY;
     lajeBox.min.y = lajeBY - LB_H;
     lajeBox.max.y = lajeBY;
@@ -586,6 +626,11 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   // a RODA B (a laje B de um lado, o elevador do outro): na viga do meio, por cima da quina da mureta; a catraca do lado do pé
   const cB = V3(B_C.x, B_C.y, B_Z);
   const wheelB = rodaWheel(kit, M, { c: cB, r: B_R - 0.04, axis: 'z', aSide: V3(B_XE, 0, B_Z), ratchet: 0.15 });
+  // o IGUAL da roda B (a subida pela régua, §178: o elevador e a laje B pesam o mesmo): a mesma cartela da roda A, menor, presa na frente do garfo,
+  // de frente para a entrada e para o pé; acende quando a catraca segura
+  B.stone(0.5, 0.42, 0.05, M.dressed, B_C.x, B_C.y, B_Z + 0.33);
+  const igualB = kit.inscribe({ words: ['igual'], x: B_C.x, y: B_C.y, z: B_Z + 0.36, nx: 0, nz: 1, size: 0.22, age: 0.2, seed: 82, frame: true });
+  boxes.push({ min: V3(B_C.x - 0.25, B_C.y - 0.21, B_Z + 0.3), max: V3(B_C.x + 0.25, B_C.y + 0.21, B_Z + 0.36) });
   for (const dz of [-0.14, 0.24]) {
     B.add(placed(new THREE.BoxGeometry(0.16, YB - B_C.y + 0.1, 0.04), M.ironDark, B_C.x, (YB + B_C.y - 0.1) / 2, B_Z + dz));
     B.add(placed(new THREE.BoxGeometry(0.2, 0.18, 0.07), M.ironDark, B_C.x, B_C.y, B_Z + dz));
@@ -653,7 +698,23 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   }
 
   // ══ A PLACA E A FRASE DA PORTA (a da sala 1) ══
-  const plate = makePlate(kit, ctx, { x: (G.placa.x0 + G.placa.x1) / 2, z: (G.placa.z0 + G.placa.z1) / 2, half: (G.placa.x1 - G.placa.x0) / 2 });
+  // (a placa no degrau do vão do banco, a meia altura do poço do elevador; a frase continua na parede da porta)
+  const plate = makePlate(kit, ctx, { x: (G.placa.x0 + G.placa.x1) / 2, z: (G.placa.z0 + G.placa.z1) / 2, y: G.nicho.yPlaca, half: (G.placa.x1 - G.placa.x0) / 2 });
+  // (a MIRA da placa: uma lâmina invisível 9 cm acima do degrau, por cima da moldura, virada para cima, que leva o dado ao meio da placa, como o
+  // soquete de um braseiro: olhando de cima para o vão, de longe, a mira raspava a moldura da frente e o dado parava em cima dela, fora da placa.
+  // De baixo ela não existe (só a face de cima conta): não abre caminho nenhum; o verificador mede o alcance com ela)
+  {
+    const px = (G.placa.x0 + G.placa.x1) / 2;
+    const pz = (G.placa.z0 + G.placa.z1) / 2;
+    const aim = new THREE.Mesh(new THREE.PlaneGeometry(G.placa.x1 - G.placa.x0 + 0.16, G.placa.z1 - G.placa.z0 + 0.16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial());
+    aim.position.set(px, G.nicho.yPlaca + 0.09, pz);
+    aim.visible = false;
+    aim.userData.aimOnly = true;
+    aim.userData.noCollide = true; // (a mira do posicionar, rente à placa, dentro do vão)
+    aim.userData.socket = { x: px, y: G.nicho.yPlaca, z: pz, r: 1 };
+    kit.group.add(aim);
+    kit.surfaces.push(aim);
+  }
   const words = ['placa', 'abrir', 'porta', 'conf'];
   const SZ = 0.28;
   const phrase = words.map((w, i) => {
@@ -735,7 +796,12 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     if (inR(G.guarda, x, z)) return forDie ? { h: pierY, k: 'pier' } : { h: pierY + G.guarda.h, k: 'guarda' };
     if (inR(G.cesto, x, z)) return feet >= cestoY - 0.25 ? { h: cestoY + G.cesto.pedras, k: 'cesto' } : { h: POCO, k: 'pocoA' };
     if (inR(G.pier, x, z)) return { h: pierY, k: 'pier' };
-    if (inR(G.elev, x, z)) return { h: elevY + (forDie && inR(SMALL, x, z) ? SMALL.h : 0), k: 'elev' };
+    if (inR(G.elev, x, z)) return { h: elevY + (forDie && (inR(SMALL, x, z) || inR(PEQ2, x, z)) ? SMALL.h : 0), k: 'elev' };
+    if (inR(G.banco, x, z)) {
+      // o vão da placa (para o dado, abaixo da verga: o peitoril; o degrau, só para quem já está à altura dele, senão a face dele o barra)
+      if (forDie && inR(G.nicho, x, z) && feet - 0.3 < G.nicho.teto) return { h: x >= G.nicho.degrau && feet - 0.3 > G.nicho.yPlaca - 0.05 ? G.nicho.yPlaca : G.nicho.y, k: 'vao' };
+      return { h: G.banco.h, k: 'banco' };
+    }
     if (inR(G.patamar, x, z)) return { h: 0, k: 'patamar' };
     if (inR(G.pe, x, z)) return { h: G.pe.y, k: 'pe' };
     if (inR(G.rebaixo, x, z)) return { h: x < 9.7 ? -2.6 : x < 9.9 ? -2.8 : G.rebaixo.y, k: 'rebaixo' };
@@ -759,20 +825,22 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     place();
     chains();
     plate.update(dt);
-    // a porta: a placa afundada a abre; aberta de todo, a sala está resolvida e ela fica aberta
+    // a porta: a placa afundada a abre, e ela FICA aberta (recolhido o dado da placa, não fecha: quem a abriu do vão ainda tem de subir). A sala
+    // conta como resolvida quando o jogador chega ao patamar com ela aberta (antes, as perguntas do dado o parariam no meio do poço)
     if (plate.down && !opened) {
       opened = true;
       ctx.sfx('door');
     }
-    doorK += ((plate.down || solved ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
-    if (!solved && doorK > 0.95) solved = true;
+    doorK += ((opened ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
+    if (opened && !solved && ctx.here() && inR(G.patamar, ctx.player.pos.x, ctx.player.pos.z) && ctx.feetY() > -0.1) solved = true;
     door.setOpen(doorK);
-    phrase[0].set(plate.down || solved);
+    phrase[0].set(plate.down || opened);
     phrase[1].set(doorK > 0.25);
     phrase[2].set(doorK > 0.95);
     phrase[3].set(doorK > 0.95);
     for (const l of phrase) l.update(dt, t);
     lit(igual.panels[0], rodaA.held, dt);
+    lit(igualB.panels[0], rodaB.held, dt);
     // a grade da p19: abre quando o jogador vem subindo por baixo dela; de cima, é chão
     const p = ctx.player.pos;
     const feet = ctx.feetY();
@@ -796,6 +864,23 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     }
   };
 
+  const poeInicio = () => {
+    solved = false;
+    opened = false;
+    doorK = 0;
+    falling = false;
+    hatchK = 0;
+    door.setOpen(0);
+    plate.reset();
+    rodaA.reset();
+    rodaB.reset();
+    place();
+    chains();
+    for (const l of phrase) l.set(false);
+    igual.panels[0].fire = 0;
+    igualB.panels[0].fire = 0;
+  };
+
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c2contrapeso = () => ({
       pier: +pierY.toFixed(2),
@@ -806,12 +891,15 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
       kB: +rodaB.k.toFixed(3),
       moving: [rodaA.moving, rodaB.moving],
       igual: rodaA.held,
+      igualB: rodaB.held,
       plate: plate.down,
       door: +doorK.toFixed(2),
       solved,
+      opened,
       hatch: +hatchK.toFixed(2),
       falling,
       on: { pier: onTop(G.pier, pierY), cesto: onTop(G.cesto, cestoY + G.cesto.pedras), elev: onTop(G.elev, elevY, 0.3), lajeB: onTop(LAJE_B, lajeBY), placa: plate.holds() },
+      die: { state: ctx.die.state, x: +ctx.die.pos.x.toFixed(2), y: +ctx.die.pos.y.toFixed(2), z: +ctx.die.pos.z.toFixed(2) },
       G,
     });
 
@@ -832,7 +920,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#080b0b', near: 7, far: 30 },
     ambient: { color: 0x5c7c76, intensity: 0.95 },
-    boxes: [...boxes, ...kit.boxes, ...plate.boxes, pierBox, guardaBox, ...cestoBoxes.map((c) => c.b), elevBox, smallBox, lajeBox, ...Object.values(chBoxes)],
+    boxes: [...boxes, ...kit.boxes, ...plate.boxes, pierBox, guardaBox, ...cestoBoxes.map((c) => c.b), elevBox, ...smallBoxes, lajeBox, ...Object.values(chBoxes)],
     ambience: { size: 0.8, drips: [{ x: 13.6, y: POCO, z: -8.6 }, { x: 18.8, y: G.pe.y, z: 1.3 }] },
     interactables,
     rects: () => [
@@ -847,6 +935,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
       [LAJE_B.x0, LAJE_B.z0, LAJE_B.x1, LAJE_B.z1, lajeBY],
       // (o PEQUENO preso no elevador: barra quem está no elevador, como uma pedra no chão; a altura passa da dele para o motor não subir nela)
       [SMALL.x0, SMALL.z0, SMALL.x1, SMALL.z1, elevY + 0.6, elevY + 0.5],
+      [PEQ2.x0, PEQ2.z0, PEQ2.x1, PEQ2.z1, elevY + 0.6, elevY + 0.5],
       // (as correntes onde descem até as peças: só quem está na altura da peça ou acima encosta nelas)
       [A_X - 0.05, A_Z1 - 0.05, A_X + 0.05, A_Z1 + 0.05, A_C.y, pierY + 0.5],
       [B_XL - 0.05, B_Z - 0.05, B_XL + 0.05, B_Z + 0.05, B_C.y, lajeBY + 0.5],
@@ -886,23 +975,16 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
       kit.tick(dt, t);
       update(dt, t);
     },
-    reset() {
-      solved = false;
-      opened = false;
-      doorK = 0;
-      falling = false;
-      hatchK = 0;
-      door.setOpen(0);
-      plate.reset();
-      rodaA.reset();
-      rodaB.reset();
-      place();
-      chains();
-      for (const l of phrase) l.set(false);
-      igual.panels[0].fire = 0;
+    reset: poeInicio,
+    // (L3, DESIGN.md §159) a sala é de espaço e não tem julgamento (a placa só ABRE; de todo estado se chega à porta: o verificador): não há o que a
+    // Casa recusar. O recomeçar é o «Reiniciar a sala» da pausa: o píer embaixo, o elevador em cima, a laje B no fundo, a placa em cima, a porta
+    // fechada, o dado na mão (a folha p19 achada fica)
+    recomecar() {
+      poeInicio();
     },
+    estado: () => ({ kA: +rodaA.k.toFixed(2), kB: +rodaB.k.toFixed(2), placa: plate.down, porta: opened, resolvida: solved }),
     skip() {
-      // resolvida: o píer em cima (IGUAL), o elevador em cima, a laje B no fundo e a porta aberta
+      // resolvida: o píer em cima (IGUAL), o elevador em cima, a laje B no fundo e a porta aberta (o vão, tampado pela coluna do elevador)
       solved = true;
       opened = true;
       doorK = 1;

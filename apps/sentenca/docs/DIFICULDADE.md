@@ -243,7 +243,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 |---|---|---|---|---|---|
 | s1 A Placa | ~11 estados; 1 em 4 | 1 min / 2 min | 1 1 0 1 0 | — | **refazer** (introdução 1) · **feito (07/12, §20): espaço, 29 estados; plano ao acaso 1 em ~104 mil; andarilho 64 min / 8 min; 3 2 2 1 3, faixa 3** |
 | s2 Os Quatro Pratos | 8 · 1 em 8 | 1 min / 2 min | 1 0 0 0 0 | — | **refazer** (introdução 2) · **feito (07/12, `DESIGN.md` §172): espaço, 139 estados; plano ao acaso 1 em ~4,6 bilhões; andarilho centenas de horas, quem mapeia ~2 h / 8 min; 2 2 2 1 3, faixa 3** |
-| s3 O Contrapeso | espaço: ~550 ações · plano ao acaso < 1 em 100 | 1,5 h / 8 min | 3 2 1 1 3 | 2 | **sobe** |
+| s3 O Contrapeso | espaço: ~550 ações · plano ao acaso < 1 em 100 | 1,5 h / 8 min | 3 2 1 1 3 | 2 | **sobe** · **feito (07/12, `DESIGN.md` §178): espaço, 148 estados; as duas rodas IGUAIS e a placa num vão a meia altura, só de dentro do elevador parado no meio; plano ao acaso 1 em ~127 mil; andarilho ~4,4 h / 15 min (um por um 2,8 h; quem mapeia ~56 min, o elo mais fraco); 3 2 2 2 3, faixa 3** |
 | s4 · C7 | 40 960 estados | horas / 15 min | 2 2 2 2 3 | 3 | **fica** |
 | s5 A Lousa de Pedra | 54 · 1 em 54 | 9 min / 3 min | 1 1 1 0 1 | — | **refazer** · **feito (07/12, `DESIGN.md` §173): o ditado numa lousa 4×4 (TRÊS, CINCO, TODOS em três paredes, cada um lido de frente para a dele; as pedras ficam; o X encadeado pelo elo); 1 em ~3 × 10¹⁰; quem não lê ~7,6 h só na 1ª palavra / 12 min; quem entendeu tudo e não planeja ~1,6 min (o elo mais fraco); 3 2 2 1 3, faixa 3** |
 | s6 As Gangorras | 144 · 1 em 144 | 25 min / 8 min | 2 1 2 0 1 | — | **sobe** · **feito (07/12, `DESIGN.md` §174): acender para gastar (oito gangorras, três com pedra; a porta só com DIZER, sem número; o julgamento na placa); 2048 · 1 em 2048 (com os nove braseiros 1 em 115 488); ~10 h / 12 min, o testador ideal ~7 h; quem acertou as calhas e não sabe a ordem ~5 min (o elo mais fraco); 3 2 2 1 3, faixa 3** |
@@ -304,7 +304,10 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
     não responde mais), e o 2º nome repetido é o que nada separa (os dois CINCO ficam). A 3ª casa deu 2744 escritas. Com a leitura casa por casa à
     vista, acender de graça e guardar o que subiu achava a ordem em ~2 min: a Casa passou a cumprir a ordem INTEIRA ou nada (a L2 das salas de ordem)]**
 11. **s3, subir**: a placa da porta do lado de baixo, alcançável só de dentro do elevador DESCENDO (o dado tem de ir junto e voltar a pesar): o
-    andarilho passa de 5 × o pensar. 1 sessão.
+    andarilho passa de 5 × o pensar. 1 sessão. **[Feito em 07/12, `DESIGN.md` §178, de outro jeito: ao pé da letra não fecha (com um pequeno só no elevador, quem está nele
+    embaixo nunca tem o dado na mão: recolhido, ele já sobe; provado no verificador). Com DOIS pequenos (a roda B IGUAL, como a A) o elevador para
+    onde o dado sai dele, mesmo andando; a placa ficou num vão a meia altura do poço, e é parando o elevador ali (recolher no meio da subida ou da
+    descida) que se chega a ela. A porta fica aberta e sobe-se com o dado na laje B.]**
 12. **s9**: a gaiola sobe pela manivela (passagem sem puzzle obrigatório); o puzzle da gaiola vira segredo, pela lei. Meia sessão. **[Feito em 07/12, `DESIGN.md` §179: a passagem pela manivela (de fora chama, de dentro leva; provado de todo estado). O caminho sem a manivela ficou, com a solução única (k2), mas sem recompensa (não há folha nem gema livre) e abaixo da L1 dos segredos (1 em 3): a decisão é do Pedro; uma proposta para ele virar segredo de verdade no §179]**
 
 ### 11.3 Capítulo 1 (publicado): o que subir, por prioridade

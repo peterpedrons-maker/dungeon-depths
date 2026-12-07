@@ -8260,6 +8260,32 @@ soquete ficaram como o enigmista deixou (`verify_c2_lacuna` ok; `verify_colisao 
   pedra seria uma pista falsa de que algo separa.
 - A sombra de contato no pé da estela e o caminho gasto na frente dela acompanham a largura nova (até o soquete).
 
+## 178. A sala 3 do capítulo 2 subida: parar o elevador no meio (`?cap2=1`; enigmista, 07/12)
+
+Pedido (`docs/DIFICULDADE.md` §11.2, item 11): «a placa da porta do lado de baixo, alcançável só de dentro do elevador DESCENDO». **Ao pé da letra
+não fecha** (provado no verificador): com um PEQUENO só no elevador, ele só fica embaixo com o dado dentro, e quem está nele nunca tem o dado na mão
+ali; recolhido, ele já sobe (sobraria pôr o dado na placa no primeiro segundo da subida: execução, não ideia). **A menor mudança que chega lá:**
+um 2º PEQUENO no elevador (a roda B fica IGUAL, como a A) e a placa num vão a meia altura do poço. A regra que já existia («IGUAL, fica onde está»)
+vale em qualquer altura: recolhido o dado com o elevador andando, ele PARA. É assim, e só assim, que se chega à placa.
+- **A sala:** o píer, o cesto, a mureta, a p19 e a porta não mudaram. Novo: dois PEQUENOS no elevador; a cartela IGUAL também na roda B; a corrente B a
+  0,6 m/s (a parada tem ~1,2 s); a placa saiu do patamar para o vão de um banco de pedra na borda oeste dele (aberto só para dentro do poço; o
+  peitoril, de 1,5 m, é fundo para o dado que entra rolando não chegar ao degrau da placa); uma lâmina de mira invisível sobre a placa (soquete: de
+  longe e quase rente, a mira raspava a moldura); a porta fica aberta depois que a placa afunda, e a sala conta como resolvida quando o jogador chega
+  ao patamar (as perguntas do dado não o param no meio do poço); `recomecar()` e `estado()` (sala de espaço: sem beco e sem julgamento).
+- **A solução:** cesto, recolher (o píer fica); da ponta do píer, o dado no elevador, recolher (ele fica embaixo); pela ilha e pela laje B até o
+  elevador; de dentro, o dado na laje B (ele sobe) e recolher quando o vão passa pelo olho (ele para); a placa; recolher; o dado na laje B de novo
+  (ou descer antes com o dado aos pés): o patamar. Nove ações com o dado, ~1 min de mão.
+- **A prova (`verify_c2_contrapeso`, ~2,5 a 6 min):** uma solução só; a placa só de dentro do elevador parado entre -1,75 e -1,0 (em cima, a coluna
+  tampa; embaixo, acima do olho; da ponta do píer e da entrada, nem arremessando, com o píer ou o elevador parados em qualquer altura); sem o 2º
+  pequeno, sem a parada, sem a porta que fica aberta ou sem a carona, sem saída; ninguém preso (148 estados). Plano ao acaso 1 em ~127 mil;
+  andarilho ~4,4 h, um por um ~2,8 h, quem mapeia ~56 min, contra ~15 min de pensar. **Nota 3 2 2 2 3 = 12, faixa 3** (era 10, faixa 2).
+- **No navegador (PC e celular, 5404):** a solução inteira com ações de verdade (a parada a -1,4, a placa, a porta, a subida); os erros (a placa de
+  baixo e de cima, recolher dentro); o recomeçar volta ao começo; `verify_colisao --sala 28` (e `--resolvidas`) sem buracos.
+- **Para os outros.** **[cenógrafo]** o banco e o vão (forma, desgaste; hoje são blocos lisos) e, sobretudo, **luz dentro do vão**: do elevador
+  parado, a placa é uma faixa fina e escura no fundo (no celular, ~20 px); os dois pequenos no elevador e a cartela IGUAL da roda B (posição e tamanho
+  provisórios). **[narrador]** nenhum texto novo. **[s9]** a lição «recolher de dentro e subir» não vem mais da s3 (aqui, recolher não move nada);
+  a «esc» da s15 (o dado no cesto, a laje sobe com o jogador) agora repete a s3, como a ficha dela diz.
+
 ## 179. A sala 9 do capítulo 2 vira passagem: a gaiola sobe pela manivela (`?cap2=1`; enigmista, 07/12)
 
 **O pedido.** O item 12 da lista da régua (`docs/DIFICULDADE.md` §11.2): a gaiola sobe pela manivela (passagem sem puzzle obrigatório); o puzzle da
