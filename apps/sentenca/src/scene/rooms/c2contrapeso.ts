@@ -18,7 +18,9 @@
 // pedras do cesto e os dois PEQUENOS presos no elevador); o resto é estrutura (pedra escura, ferro). As duas correntes correm de verdade (elos que andam,
 // rodas que giram, `rodaChain`/`rodaWheel` em pesoRoda.ts): a roda A, grande, pendurada na viga bem na frente da entrada, com o IGUAL numa
 // cartela no cubo e a catraca; a roda B na viga do meio, com a laje B de um lado e o elevador do outro. A luz: um lampião sobre o elevador (o alvo
-// da ponta do píer), uma tocha no fundo do poço A junto da boca do túnel (o reflexo na água puxa o olho até lá) e as tochas de sempre.
+// da ponta do píer), uma tocha no fundo do poço A junto da boca do túnel (o reflexo na água puxa o olho até lá) e as tochas de sempre. Depois da
+// subida (§178.1): o vão da placa é uma janela de pedra lavrada na cantaria do poço, com uma lamparina no fundo (a luz que deixa ler a placa da
+// parada, sem sair do vão), o banco com assento por cima, os dois pequenos chanfrados e a cartela IGUAL da roda B talhada nas duas faces.
 // A FOLHA p19 (ficha 3.5): o píer embaixo, o túnel de serviço com a escadinha que sobe à entrada por uma grade no chão, que só abre por dentro, e o
 // nicho no pé da parede, junto da boca do túnel, com a folha (`HER_PAGES`, story/herpages.ts; só com ?cap2=1) [p19].
 import * as THREE from 'three';
@@ -30,7 +32,7 @@ import { Batch, chainGeometry, corbel, counterweight, perMeter, pesoMats, ringBo
 import { makePlate } from '../pesoFisica';
 import { arcOver, makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
 import { PLANTA_ON, planDoors } from '../plan';
-import { wearTexture } from '../textures';
+import { aoStripTexture, sootTexture, wearTexture } from '../textures';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
@@ -295,16 +297,21 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   floor(PT.x0, PT.x1, PT.z0, BA.z0, 0);
   floor(PT.x0, PT.x1, BA.z1, PT.z1, 0);
   floor(BA.x1, PT.x1, BA.z0, BA.z1, 0);
-  // o banco: as três paredes em volta do vão, do fundo do poço até o alto dele, e a verga por cima do vão
-  block(BA.x0, BA.x1, BA.z0, VA.z0, POCO, BA.h, true, M.dressed);
-  block(BA.x0, BA.x1, VA.z1, BA.z1, POCO, BA.h, true, M.dressed);
-  block(VA.x1, BA.x1, VA.z0, VA.z1, POCO, BA.h, true, M.dressed);
-  block(VA.x0, VA.x1, VA.z0, VA.z1, VA.teto, BA.h, false, M.dressed);
-  // o peitoril e o degrau da placa (o vão, de 1 m de altura no peitoril, não é lugar de gente: o retângulo dele, na altura do banco, barra quem está
-  // no elevador parado ao lado)
-  block(VA.x0, VA.degrau, VA.z0, VA.z1, POCO, VA.y, false, M.dressed);
-  block(VA.degrau, VA.x1, VA.z0, VA.z1, POCO, VA.yPlaca, false, M.dressed);
+  // o banco: as três paredes em volta do vão, do fundo do poço até o alto dele, e a verga por cima do vão; o peitoril e o degrau da placa (o vão, de
+  // 1 m de altura no peitoril, não é lugar de gente: o retângulo dele, na altura do banco, barra quem está no elevador parado ao lado). A COLISÃO é a
+  // do verificador, caixa por caixa (sem malha); o DESENHO vem logo abaixo, em pedras (a arte, §178.1)
+  const solid = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, rect: boolean) => {
+    boxes.push({ min: V3(x0, y0, z0), max: V3(x1, y1, z1) });
+    if (rect) rects.push([x0, z0, x1, z1, y1]);
+  };
+  solid(BA.x0, BA.x1, BA.z0, VA.z0, POCO, BA.h, true);
+  solid(BA.x0, BA.x1, VA.z1, BA.z1, POCO, BA.h, true);
+  solid(VA.x1, BA.x1, VA.z0, VA.z1, POCO, BA.h, true);
+  solid(VA.x0, VA.x1, VA.z0, VA.z1, VA.teto, BA.h, false);
+  solid(VA.x0, VA.degrau, VA.z0, VA.z1, POCO, VA.y, false);
+  solid(VA.degrau, VA.x1, VA.z0, VA.z1, POCO, VA.yPlaca, false);
   rects.push([VA.x0, VA.z0, VA.x1, VA.z1, BA.h]);
+  const lampNiche = bancoArt(kit, B, M, G);
   // a mureta da boca do poço do elevador (e o lado norte): pedra até 0,7, desde o fundo
   block(G.mureta.x0, G.mureta.x1, G.mureta.z0, G.mureta.z1, POCO, G.mureta.h, true, M.dressed);
   block(G.mureta.x1, G.muroN.x1, G.muroN.z0, G.muroN.z1, POCO, G.muroN.h, true, M.dressed);
@@ -484,13 +491,22 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
       P.add(bar);
     }
     // os dois PEQUENOS presos no piso: a pedra aferida (o desenho do PEQUENO da balança, maior), cada uma na sapata de ferro com as orelhas
+    // aparafusadas; o alto chanfrado em degrau (a pedra lavrada de peso, não um cubo; uma cinta por cima fazia delas dois pacotes amarrados). As duas
+    // iguais (é o que dizem: dois do mesmo), lado a lado, com o vão entre elas largo o bastante para se contar duas da ponta do píer (a arte, §178.1)
     for (const S of [SMALL, PEQ2]) {
       const sx = (S.x0 + S.x1) / 2;
       const sz = (S.z0 + S.z1) / 2;
       const sw = S.x1 - S.x0;
-      P.box(sw, S.h, sw, weightM, sx, S.h / 2, sz);
+      const ch = 0.045; // (o chanfro do alto)
+      P.box(sw, S.h - ch, sw, weightM, sx, (S.h - ch) / 2, sz);
+      P.box(sw - 2 * ch, ch, sw - 2 * ch, weightM, sx, S.h - ch / 2, sz);
+      for (const e of [-1, 1]) {
+        P.box(ch / 2, ch * 0.6, sw - ch, weightM, sx + e * (sw / 2 - 0.75 * ch), S.h - ch * 0.7, sz); // (o degrau do chanfro, nos quatro lados)
+        P.box(sw - ch, ch * 0.6, ch / 2, weightM, sx, S.h - ch * 0.7, sz + e * (sw / 2 - 0.75 * ch));
+      }
       P.box(sw + 0.04, 0.04, sw + 0.04, M.iron, sx, 0.02, sz);
       for (const e of [-1, 1]) P.box(0.04, 0.09, 0.07, M.ironDark, sx + e * (sw / 2 + 0.018), 0.06, sz);
+      for (const e of [-1, 1]) P.box(0.025, 0.025, 0.025, M.iron, sx + e * (sw / 2 + 0.03), 0.105, sz); // (o parafuso na orelha: preso no piso)
     }
     // a orelha da corrente B, no canto sudoeste (rente à mureta: dentro da caixa e do retângulo da corrente)
     P.box(0.07, 0.1, 0.07, M.ironDark, B_XE, 0.05, B_Z);
@@ -626,11 +642,22 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
   // a RODA B (a laje B de um lado, o elevador do outro): na viga do meio, por cima da quina da mureta; a catraca do lado do pé
   const cB = V3(B_C.x, B_C.y, B_Z);
   const wheelB = rodaWheel(kit, M, { c: cB, r: B_R - 0.04, axis: 'z', aSide: V3(B_XE, 0, B_Z), ratchet: 0.15 });
-  // o IGUAL da roda B (a subida pela régua, §178: o elevador e a laje B pesam o mesmo): a mesma cartela da roda A, menor, presa na frente do garfo,
-  // de frente para a entrada e para o pé; acende quando a catraca segura
-  B.stone(0.5, 0.42, 0.05, M.dressed, B_C.x, B_C.y, B_Z + 0.33);
-  const igualB = kit.inscribe({ words: ['igual'], x: B_C.x, y: B_C.y, z: B_Z + 0.36, nx: 0, nz: 1, size: 0.22, age: 0.2, seed: 82, frame: true });
-  boxes.push({ min: V3(B_C.x - 0.25, B_C.y - 0.21, B_Z + 0.3), max: V3(B_C.x + 0.25, B_C.y + 0.21, B_Z + 0.36) });
+  // o IGUAL da roda B (a subida pela régua, §178: o elevador e a laje B pesam o mesmo): a mesma cartela da roda A, presa no garfo por duas
+  // braçadeiras, talhada nas DUAS faces (a arte, §178.1): a roda B se vê dos dois lados, e a face sul (a do pé, da ilha e da laje B) ficava de costas
+  // para quem está na ponta do píer e dentro do elevador, de onde se vê o elevador ficar. Acende quando a catraca segura. O pé dela a 2,66 m: fora
+  // do alcance do dado (o pico, 2,41 acima dos pés, no patamar e no píer em cima)
+  const CB = { w: 0.56, h: 0.46, t: 0.05, dz: 0.33 };
+  const igualBs = [1, -1].map((sd, k) => {
+    B.stone(CB.w, CB.h, CB.t, M.dressed, B_C.x, B_C.y, B_Z + sd * CB.dz);
+    B.stone(CB.w + 0.06, 0.04, CB.t + 0.03, M.dressed, B_C.x, B_C.y + CB.h / 2 + 0.02, B_Z + sd * CB.dz); // a capa
+    // as braçadeiras de ferro, da cartela ao garfo
+    const zg = sd > 0 ? 0.26 : -0.12; // (a face de fora da chapa do garfo desse lado)
+    const zc = B_Z + sd * (CB.dz - CB.t / 2);
+    for (const ex of [-1, 1]) B.add(placed(new THREE.BoxGeometry(0.035, 0.05, Math.abs(zc - (B_Z + zg)) + 0.01), M.ironDark, B_C.x + ex * 0.05, B_C.y + 0.15, (zc + B_Z + zg) / 2));
+    const zf = B_Z + sd * (CB.dz + CB.t / 2 + 0.005);
+    boxes.push({ min: V3(B_C.x - CB.w / 2, B_C.y - CB.h / 2, Math.min(zf, B_Z + sd * 0.1)), max: V3(B_C.x + CB.w / 2, B_C.y + CB.h / 2 + 0.04, Math.max(zf, B_Z + sd * 0.1)) });
+    return kit.inscribe({ words: ['igual'], x: B_C.x, y: B_C.y - 0.01, z: zf, nx: 0, nz: sd, size: 0.25, age: 0.2, seed: 82 + k, frame: true });
+  });
   for (const dz of [-0.14, 0.24]) {
     B.add(placed(new THREE.BoxGeometry(0.16, YB - B_C.y + 0.1, 0.04), M.ironDark, B_C.x, (YB + B_C.y - 0.1) / 2, B_Z + dz));
     B.add(placed(new THREE.BoxGeometry(0.2, 0.18, 0.07), M.ironDark, B_C.x, B_C.y, B_Z + dz));
@@ -820,6 +847,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     lampE.intensity = 30 * fl;
     lampFlame.material.map = kit.frame(t * 8 + 3);
     lampGlow.material.opacity = 0.26 * fl;
+    lampNiche.update(t);
     rodaA.update(dt);
     rodaB.update(dt);
     place();
@@ -840,7 +868,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     phrase[3].set(doorK > 0.95);
     for (const l of phrase) l.update(dt, t);
     lit(igual.panels[0], rodaA.held, dt);
-    lit(igualB.panels[0], rodaB.held, dt);
+    for (const q of igualBs) lit(q.panels[0], rodaB.held, dt);
     // a grade da p19: abre quando o jogador vem subindo por baixo dela; de cima, é chão
     const p = ctx.player.pos;
     const feet = ctx.feetY();
@@ -878,7 +906,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     chains();
     for (const l of phrase) l.set(false);
     igual.panels[0].fire = 0;
-    igualB.panels[0].fire = 0;
+    for (const q of igualBs) q.panels[0].fire = 0;
   };
 
   if (import.meta.env.DEV)
@@ -1081,6 +1109,123 @@ function wearStrip(points: [number, number][], width: number, y: number) {
   const m = new THREE.Mesh(mergeGeometries(geos)!, wearMat());
   m.renderOrder = 1;
   return m;
+}
+// O BANCO E O VÃO DA PLACA, desenhados (a arte, DESIGN.md §178.1; a colisão é a das caixas do verificador, posta à parte). Lê-se do poço como uma
+// JANELA de pedra lavrada aberta na cantaria do poço: o peitoril de uma pedra só, mais largo que o vão, as ombreiras, a verga; e, do patamar, como
+// um BANCO: o assento de laje por cima, com a beirada saindo um dedo para fora (a sombra embaixo). Dentro do vão, a LAMPARINA de barro num nicho
+// pequeno cavado na parede do fundo, no canto norte: a luz de quem trabalhava ali, que deixa ver a placa de dentro do elevador parado (não aponta
+// nem pisca; a chama baixa e firme). A luz fica abaixo do chão do patamar (y < 0) e o alcance não sai do vão: nada clareia fora dele sem causa. A
+// fumaça dela sujou o fundo, o teto do vão até a boca e a face da verga, por onde sai. Do poço, nada avança além da face (x 14,5): a cabine passa
+// rente.
+function bancoArt(kit: Kit, B: Batch, M: ReturnType<typeof pesoMats>, g: typeof G) {
+  const BA = g.banco;
+  const VA = g.nicho;
+  const POCO = g.POCO;
+  const st = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, mat: THREE.Material) => B.stone(x1 - x0, y1 - y0, z1 - z0, mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  const F = BA.x0 - 0.003; // (a face da janela, 3 mm à frente da cantaria do poço: sem briga de profundidade; a cabine passa a 0)
+  const SILL = -1.05; // o pé da pedra do peitoril
+  const LIP = 14.85; // a pedra do peitoril e as ombreiras vão da face até aqui
+  const JW = 0.3; // as ombreiras e o peitoril passam do vão para os lados (o trilho norte do elevador corre por cima da ombreira norte)
+  const SEAT = 0.33; // o assento do banco, de 0,33 a 0,44 (1 cm abaixo do alto da caixa, como as outras pedras)
+  const OUT = 0.025; // a beirada do assento para fora do banco (a sombra embaixo dela)
+  // (o nicho da lamparina, na parede do fundo, no canto norte; o piso dele a -0,05: a chama chega à altura do chão do patamar e a luz fica logo
+  // abaixo dele, o mais alto que pode para pegar a placa de cima)
+  const L = { z0: -3.36, z1: -3.2, y0: -0.05, y1: 0.15, d: 0.12 };
+  // a cantaria do poço continua por baixo da janela; o peitoril, o piso do vão e o degrau da placa, em pedra lavrada
+  st(BA.x0, BA.x1, BA.z0, BA.z1, POCO, SILL, M.wall);
+  st(F, LIP, VA.z0 - JW, VA.z1 + JW, SILL, VA.y - 0.01, M.dressed);
+  st(LIP, VA.degrau, VA.z0, VA.z1, SILL, VA.y - 0.01, M.dressed);
+  st(VA.degrau, VA.x1, VA.z0, VA.z1, SILL, VA.yPlaca - 0.01, M.dressed);
+  // as ombreiras (a parte fora do banco vai até o chão do patamar, por baixo dele) e as paredes do vão, que sobem até o assento
+  st(F, LIP, VA.z0 - JW, BA.z0, VA.y - 0.01, -0.01, M.dressed);
+  st(F, LIP, BA.z1, VA.z1 + JW, VA.y - 0.01, -0.01, M.dressed);
+  st(F, VA.x1, BA.z0, VA.z0, VA.y - 0.01, SEAT, M.dressed);
+  st(F, VA.x1, VA.z1, BA.z1, VA.y - 0.01, SEAT, M.dressed);
+  // a parede do fundo, com o nicho da lamparina (quatro pedras em volta dele e a do fundo)
+  st(VA.x1, BA.x1, BA.z0, L.z0, SILL, SEAT, M.dressed);
+  st(VA.x1, BA.x1, L.z1, BA.z1, SILL, SEAT, M.dressed);
+  st(VA.x1, BA.x1, L.z0, L.z1, SILL, L.y0, M.dressed);
+  st(VA.x1, BA.x1, L.z0, L.z1, L.y1, SEAT, M.dressed);
+  st(VA.x1 + L.d, BA.x1, L.z0, L.z1, L.y0, L.y1, M.dressed);
+  // a verga e o assento
+  st(F, VA.x1, VA.z0, VA.z1, VA.teto, SEAT, M.dressed);
+  st(F, BA.x1 + OUT, BA.z0 - OUT, BA.z1 + OUT, SEAT, BA.h - 0.01, M.dressed);
+  // (a mira do posicionar não entra no nicho da lamparina: uma lâmina invisível na boca dele, onde a parede do fundo estava; o dado bate na caixa
+  // da parede, que não mudou)
+  {
+    const aim = new THREE.Mesh(new THREE.PlaneGeometry(L.z1 - L.z0, L.y1 - L.y0).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial());
+    aim.position.set(VA.x1 - 0.001, (L.y0 + L.y1) / 2, (L.z0 + L.z1) / 2);
+    aim.visible = false;
+    aim.userData.aimOnly = true;
+    aim.userData.noCollide = true; // (a mira do posicionar, na boca do nicho da lamparina; a parede do fundo já barra o dado)
+    kit.group.add(aim);
+    kit.surfaces.push(aim);
+  }
+  // A SOMBRA embaixo da beirada do assento (norte, sul e leste: o patamar), e a do pé do banco no chão
+  const ao = new THREE.MeshBasicMaterial({ map: aoStripTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  // (a textura já tem o escuro em cima: colado na beirada. As três faixas num desenho só)
+  const strip = (w: number, x: number, z: number, ry: number) => new THREE.PlaneGeometry(w, 0.16).rotateY(ry).translate(x, SEAT - 0.08, z);
+  const aoM = new THREE.Mesh(
+    mergeGeometries([
+      strip(BA.x1 - BA.x0, (BA.x0 + BA.x1) / 2, BA.z0 - 0.004, Math.PI),
+      strip(BA.x1 - BA.x0, (BA.x0 + BA.x1) / 2, BA.z1 + 0.004, 0),
+      strip(BA.z1 - BA.z0, BA.x1 + 0.004, (BA.z0 + BA.z1) / 2, Math.PI / 2),
+    ])!,
+    ao,
+  );
+  aoM.renderOrder = 2;
+  kit.group.add(aoM);
+  kit.contact((BA.x0 + BA.x1 + 0.3) / 2, (BA.z0 + BA.z1) / 2, BA.x1 - BA.x0 + 0.3, BA.z1 - BA.z0 + 0.4, 0);
+  // O GASTO: a beirada do peitoril (onde se apoia a mão de dentro do elevador) e o assento (onde se senta esperando o elevador)
+  kit.group.add(wearStrip([[F + 0.135, VA.z0 + 0.06], [F + 0.135, VA.z1 - 0.06]], 0.26, VA.y - 0.01 + 0.012));
+  kit.group.add(wearStrip([[15.15, -3.02], [16.55, -2.96]], 0.6, BA.h - 0.01 + 0.012));
+  // A FULIGEM da lamparina: o fundo acima do nicho, o teto do vão até a boca e a face da verga, por onde a fumaça sai para o poço
+  const sootM = new THREE.MeshBasicMaterial({ map: sootTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  const zc = (L.z0 + L.z1) / 2;
+  {
+    // (só da boca do nicho para cima: na frente da lamparina, escurecia a chama)
+    const back = new THREE.PlaneGeometry(0.3, VA.teto - L.y1 + 0.03).rotateY(-Math.PI / 2).translate(VA.x1 - 0.004, (L.y1 - 0.03 + VA.teto) / 2, zc + 0.02);
+    // (o teto do vão: o escuro junto do fundo, sumindo para a boca)
+    const CL = 1.3; // (até o meio do peitoril: dali para a boca a fumaça já vai rala)
+    const ceil = new THREE.PlaneGeometry(0.55, CL).rotateX(Math.PI / 2).rotateY(-Math.PI / 2).translate(VA.x1 - CL / 2, VA.teto - 0.004, zc + 0.08);
+    const sm = new THREE.Mesh(mergeGeometries([back, ceil])!, sootM);
+    sm.renderOrder = 2;
+    kit.group.add(sm);
+  }
+  kit.soot(F, VA.teto, zc + 0.15, -1, 0, 0.5, BA.h - VA.teto);
+  // A LAMPARINA: o pires de barro com o bico para fora do nicho, e a chama no bico
+  const clay = lambert(null, 0x4a3e36); // (barro escuro e pardo: avermelhado, na luz da chama, lia como brasa)
+  const lx = VA.x1 + 0.06;
+  const lamp = new THREE.Mesh(
+    mergeGeometries([
+      new THREE.CylinderGeometry(0.038, 0.045, 0.032, 8).toNonIndexed().translate(lx, L.y0 + 0.016, zc),
+      new THREE.BoxGeometry(0.05, 0.018, 0.026).toNonIndexed().translate(lx - 0.05, L.y0 + 0.022, zc), // (o bico)
+    ])!,
+    clay,
+  );
+  lamp.userData.noCollide = true; // (a lamparina dentro do nicho dela, atrás da caixa da parede do fundo: nem o jogador nem o dado chegam)
+  kit.group.add(lamp);
+  const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+  flame.scale.set(0.045, 0.06, 1);
+  flame.center.set(0.5, 0.1);
+  flame.position.set(lx - 0.072, L.y0 + 0.03, zc);
+  kit.group.add(flame);
+  // (o brilho no ar pequeno e fraco: a coisa mais clara do vão tem de ser a placa, não a chama)
+  const glow = kit.flameGlow(lx - 0.08, L.y0 + 0.05, zc, 0.2);
+  const LI = 4.2;
+  // (a luz um palmo à frente da chama, por cima da quina de trás da placa: colada no fundo, ela estourava a parede e mal pegava a placa. Fica a
+  // 11 cm do dado pousado na placa, fora dele)
+  const light = kit.light(VA.x1 - 0.12, -0.02, zc + 0.1, 0xffc890, LI);
+  light.range = 1.7;
+  return {
+    update(t: number) {
+      // (a chama de uma lamparina parada: quase não treme)
+      const fl = 1 + 0.035 * Math.sin(t * 3.7) + 0.02 * Math.sin(t * 9.1 + 0.7);
+      light.intensity = LI * fl;
+      glow.material.opacity = 0.14 * fl;
+      flame.material.map = kit.frame(t * 6 + 1.7);
+    },
+  };
 }
 // os DEGRAUS GASTOS: o meio de cada piso mais claro e polido (x0, x1, z0, z1, y de cada degrau), num desenho só
 function wearTreads(list: [number, number, number, number, number][]) {

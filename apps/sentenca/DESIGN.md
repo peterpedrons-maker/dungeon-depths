@@ -8286,6 +8286,33 @@ vale em qualquer altura: recolhido o dado com o elevador andando, ele PARA. É a
   provisórios). **[narrador]** nenhum texto novo. **[s9]** a lição «recolher de dentro e subir» não vem mais da s3 (aqui, recolher não move nada);
   a «esc» da s15 (o dado no cesto, a laje sobe com o jogador) agora repete a s3, como a ficha dela diz.
 
+### 178.1. A arte do vão da placa: a janela no poço, a lamparina, o banco, os dois pequenos e a cartela de duas faces (cenógrafo, 07/12)
+
+Nada do puzzle mudou: `G`, as caixas e os retângulos do banco, do vão, do peitoril e do degrau (agora postos à parte, por `solid`, com as mesmas
+medidas), a placa, a lâmina de mira, a velocidade 0,6, as massas e as caixas dos dois pequenos (o mesmo tamanho e o mesmo lugar). Nada avança da
+face do poço (x 14,5) para dentro: a cabine passa rente.
+- **A luz dentro do vão:** uma **lamparina de barro** num nicho pequeno cavado na parede do fundo, no canto norte (fora do eixo da placa). A luz
+  (4,2; alcance 1,7 m) fica 12 cm à frente da chama, por cima da quina de trás da placa, e **abaixo do chão do patamar** (y -0,02): uma luz sem
+  sombra atravessa pedra, e acima de 0 ela clareava o chão do patamar em volta do banco, um brilho sem causa que ainda contaria onde a placa está.
+  Assim ela só acende o vão: da parada (piso a -1,4) a placa é uma faixa clara sobre o degrau, na frente do fundo iluminado (antes, uma faixa escura
+  no escuro); no celular também se lê. A chama quase não treme (sem pulsar), o brilho no ar é pequeno e a cor é um quente PÁLIDO (o laranja forte
+  virava pontos vermelhos na placa e na fuligem, que liam como brasa). Mirar no nicho da lamparina é como mirar na parede do fundo: uma lâmina
+  invisível na boca dele (o dado cai na placa, como já caía da parede). Da parada alta (-1,1) a verga tampa a placa, como antes: é a geometria.
+- **A janela, vista do poço:** a cantaria do poço continua por baixo; em volta do vão, pedra lavrada: o **peitoril de uma pedra só**, mais largo que
+  o vão (30 cm para cada lado; o trilho norte corre por cima dele), as ombreiras até o chão do patamar e a verga. A **fuligem** da lamparina sobe no
+  fundo, corre pelo teto do vão até o meio e sai pela boca, sujando a face da verga. A beirada do peitoril é **gasta** (onde se apoia a mão de dentro
+  do elevador).
+- **O banco, visto do patamar:** o **assento** é uma laje de 11 cm que sai 2,5 cm para fora do banco (norte, sul, leste), com a sombra embaixo e a
+  do pé no chão; o assento gasto no meio (quem espera o elevador senta ali). Nenhum furo: do patamar não se vê a placa.
+- **Os dois pequenos:** o alto chanfrado em degrau (pedra lavrada de peso, não um cubo) e um parafuso em cada orelha da sapata. Uma cinta de ferro
+  por cima foi testada e saiu: fazia deles dois pacotes amarrados.
+- **A cartela IGUAL da roda B:** maior (0,56 × 0,46, o glifo 0,25) e talhada nas **duas faces**, presa ao garfo por braçadeiras. A roda B se vê dos
+  dois lados, e a face sul, a única, ficava de costas para a ponta do píer e para o elevador, de onde se vê o elevador ficar; agora a face norte se
+  lê da ponta do píer (acesa quando a catraca segura). Da entrada a roda B fica de perfil (como antes); a face sul, do pé, é pequena e alta. O pé da
+  cartela a 2,66 m, fora do alcance do dado.
+- **Para o enigmista decidir:** com o elevador lá embaixo, a lamparina se vê do pé do poço (uma janela acesa a meia altura). O vão escuro já se via
+  dali; agora ele chama mais o olho. Se isso entregar demais, dá para esconder a chama de baixo com um ressalto na boca do nicho (a luz no vão fica).
+
 ## 179. A sala 9 do capítulo 2 vira passagem: a gaiola sobe pela manivela (`?cap2=1`; enigmista, 07/12)
 
 **O pedido.** O item 12 da lista da régua (`docs/DIFICULDADE.md` §11.2): a gaiola sobe pela manivela (passagem sem puzzle obrigatório); o puzzle da
