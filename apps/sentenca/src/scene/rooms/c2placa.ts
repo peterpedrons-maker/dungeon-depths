@@ -17,11 +17,14 @@
 // A ARTE (cenógrafo, DESIGN.md §123.2, a mesma sala de estilo): verga e pilar, pedra molhada, ferro. Os muros novos são da lógica (a planta e a
 // caixa da sala não mudaram); as correntes são o que se lê: cada uma sai da orelha da placa (ou da soleira), sobe e corre pelo teto até o
 // contrapeso da grade dela, e CORRE quando o contrapeso anda. As duas das soleiras cruzam em X no teto de A.
+// A arte da sala refeita (cenógrafo, DESIGN.md §171.1): a soleira de ferro com a sapata da grade, a cruzeta e o lampião no X, o poço do contrapeso
+// nos nichos, a janela de pedra lavrada, a tocha no fundo da galeria. Nada disso toca o bloco SALA nem o alcance.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit } from '../kit';
 import { drip, floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
 import { makeBurnLine, type BurnLine } from '../burnline';
+import { lightPoolTexture } from '../textures';
 import { Batch, corbel, perMeter, pesoMats, pier, seep, shallowPool, stoneBeam, tideLine, wetPatch, type PesoMats } from '../peso';
 import { makeGate, makePlate, type Gate, type Plate } from '../pesoFisica';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -173,6 +176,26 @@ export function buildC2Placa(ctx: Ctx): Room {
         const [xa, za] = P(Math.min(a, b), r0);
         const [xb, zb] = P(Math.max(a, b), r1);
         rects.push([Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]);
+        // (a arte, §171.1) O POÇO DO CONTRAPESO: um meio-fio baixo em U na boca do nicho, com o fundo escuro, onde o contrapeso desce (ele para a 0,7 m:
+        // passa folgado por cima). Sem isso, o nicho escuro do chão ao alto lia como uma PORTA. Fica dentro do retângulo do nicho (ninguém chega ali)
+        const lo = Math.min(a, b), hi = Math.max(a, b);
+        const f = v.front;
+        const nn = (n0: number, n1: number): [number, number] => (f > 0 ? [n0, n1] : [-n1, -n0]);
+        const lo2 = v.side > 0 ? lo + 0.16 : lo; // (do lado do arco, a ombreira já ocupa os primeiros 16 cm)
+        const hi2 = v.side > 0 ? hi : hi - 0.16;
+        stoneUV(lo2, hi2, ...nn(0.52, 0.64), 0, 0.4, M.wall);
+        for (const ue of [lo2, hi2 - 0.12]) stoneUV(ue, ue + 0.12, ...nn(WT, 0.64), 0, 0.4, M.wall);
+        stoneUV(lo2 - 0.02, hi2 + 0.02, ...nn(0.5, 0.66), 0.4, 0.46, M.dressed);
+        for (const ue of [lo2 - 0.02, hi2 - 0.14]) stoneUV(ue, ue + 0.16, ...nn(WT, 0.66), 0.4, 0.46, M.dressed);
+        {
+          const [pa, pb] = nn(-0.06, 0.52);
+          const [x0p, z0p] = P(lo2 + 0.12, pa);
+          const [x1p, z1p] = P(hi2 - 0.12, pb);
+          const pit = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(x1p - x0p), Math.abs(z1p - z0p)), new THREE.MeshBasicMaterial({ color: 0x060808 }));
+          pit.rotation.x = -Math.PI / 2;
+          pit.position.set((x0p + x1p) / 2, 0.012, (z0p + z1p) / 2);
+          kit.group.add(pit);
+        }
         // em cima do arco, as ombreiras e a verga de pedra lavrada (a pedra grande lê como passagem)
         stoneUV(v.uc - v.hw, v.uc + v.hw, -WT, WT, v.top, h, M.wall);
         for (const s of [-1, 1]) {
@@ -184,8 +207,24 @@ export function buildC2Placa(ctx: Ctx): Room {
         // a janela: o peitoril e o lintel de pedra lavrada, a parede embaixo e em cima do vão
         wallUV(v.uc - v.hw, v.uc + v.hw, -WT, WT, v.bot);
         wallUV(v.uc - v.hw, v.uc + v.hw, -WT, WT, h, v.top);
-        stoneUV(v.uc - v.hw - 0.08, v.uc + v.hw + 0.08, -0.25, 0.25, v.bot - 0.08, v.bot, M.dressed);
-        stoneUV(v.uc - v.hw - 0.08, v.uc + v.hw + 0.08, -0.25, 0.25, v.top, v.top + 0.12, M.dressed);
+        // (a arte, §171.1) o peitoril grosso e saliente dos dois lados, as ombreiras e o lintel de pedra lavrada (a pedra grande lê como vão feito
+        // de propósito, não como um buraco no muro); as ombreiras ficam FORA do vão (o postigo e o vão não mudam)
+        // (a saliência do peitoril é a mesma de antes, ±0,25: o raio do posicionar que desce íngreme pelo postigo passa rente a ele)
+        stoneUV(v.uc - v.hw - 0.14, v.uc + v.hw + 0.14, -0.25, 0.25, v.bot - 0.14, v.bot, M.dressed);
+        stoneUV(v.uc - v.hw - 0.16, v.uc + v.hw + 0.16, -0.26, 0.26, v.top, v.top + 0.22, M.dressed);
+        for (const s of [-1, 1]) {
+          const u0 = s < 0 ? v.uc - v.hw - 0.14 : v.uc + v.hw;
+          stoneUV(u0, u0 + 0.14, -0.25, 0.25, v.bot, v.top, M.dressed);
+        }
+        {
+          // o peitoril gasto no meio (onde se debruça para olhar a galeria e por onde o dado passa)
+          const [xa, za] = P(v.uc - v.hw * 0.6, -0.25);
+          const [xb, zb] = P(v.uc + v.hw * 0.6, 0.25);
+          const wr = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(xb - xa), Math.abs(zb - za)), new THREE.MeshLambertMaterial({ map: M.wall.map, color: 0x9aa29c, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+          wr.rotation.x = -Math.PI / 2;
+          wr.position.set((xa + xb) / 2, v.bot + 0.004, (za + zb) / 2);
+          kit.group.add(wr);
+        }
       }
     }
     // a capa do muro, onde ele não chega ao teto (as correntes passam por cima dela)
@@ -225,22 +264,51 @@ export function buildC2Placa(ctx: Ctx): Room {
 
   // ══ AS SOLEIRAS (o par): uma placa de ferro estreita no pé de cada arco do par, do lado de fora do nicho; a grade fechada pisa nela (as barras de
   // fora do arco caem em cima) e ela afunda 3 cm. Não é lugar de dado (estreita, rente à ombreira): só a grade pesa nela ══
+  // (a arte, §171.1) A soleira lê como peça da grade, não como placa: ferro (a placa do dado é pedra lavrada de 1,4 m), estreita, num CAIXILHO de
+  // ferro chumbado no chão do arco, com quatro rebites e um vão escuro em volta que aparece quando ela afunda. Em cima dela, a SAPATA: o pé de ferro
+  // grosso das duas barras de fora, que sobe e desce com a grade e pisa na soleira. Onde a corrente da soleira sai do arco, uma GUIA de ferro na
+  // quina da ombreira (a corrente passa por baixo dela e sobe pela parede).
+  const solM = new THREE.MeshLambertMaterial({ map: M.iron.map, color: 0xb8c2d0 });
   const soleira = (id: 'G1' | 'G3') => {
     const g = GD[id];
     const u = g.u - g.lado * (g.hw - 0.13);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.18), M.iron);
-    m.position.set(u, 0.0, g.c);
+    const m = new THREE.Group();
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.2), solM);
+    plate.position.y = -0.008;
+    m.add(plate);
+    for (const [dx, dz] of [[-0.09, -0.07], [0.09, -0.07], [-0.09, 0.07], [0.09, 0.07]]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 0.03), M.ironDark);
+      r.position.set(dx, 0.016, dz);
+      m.add(r);
+    }
+    m.position.set(u, 0, g.c);
     kit.group.add(m);
-    const pit = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.2), new THREE.MeshBasicMaterial({ color: 0x050606 }));
+    const pit = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.22), new THREE.MeshBasicMaterial({ color: 0x050606 }));
     pit.rotation.x = -Math.PI / 2;
-    pit.position.set(u, -0.025, g.c);
+    pit.position.set(u, -0.03, g.c);
     kit.group.add(pit);
-    return { m, u, k: 0 };
+    // o caixilho (parado, rente ao chão)
+    for (const [w, d, dx, dz] of [[0.34, 0.04, 0, -0.13], [0.34, 0.04, 0, 0.13], [0.04, 0.22, -0.15, 0], [0.04, 0.22, 0.15, 0]] as const)
+      B.add(placed(new THREE.BoxGeometry(w, 0.018, d), M.ironDark, u + dx, 0.009, g.c + dz));
+    // a sapata: o pé das duas barras de fora (anda com a grade; `apply` a move)
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.07, 0.085), M.ironDark);
+    shoe.castShadow = true;
+    kit.group.add(shoe);
+    const shoeBox: Box = { min: V(u - 0.125, 0, g.c - 0.043), max: V(u + 0.125, 0.07, g.c + 0.043) };
+    boxes.push(shoeBox);
+    // a guia na quina da ombreira, do lado de A (por onde a corrente sai do arco)
+    const uo = g.u - g.lado * (g.hw + 0.16);
+    const aS = id === 'G1' ? -1 : 1; // (o lado de A: atrás do muro 1, na frente do muro 3)
+    const gz = g.c + aS * 0.275;
+    B.add(placed(new THREE.BoxGeometry(0.34, 0.09, 0.05), M.ironDark, uo - g.lado * 0.05, 0.065, gz));
+    boxes.push({ min: V(uo - g.lado * 0.05 - 0.17, 0, gz - 0.025), max: V(uo - g.lado * 0.05 + 0.17, 0.11, gz + 0.025) });
+    return { m, u, k: 0, shoe, shoeBox, c: g.c };
   };
   const sol = { G1: soleira('G1'), G3: soleira('G3') };
 
   // ══ AS CORRENTES (de cada placa, ou soleira, até o contrapeso da grade dela) ══
   const chains: ReturnType<typeof runningChain>[] = [];
+  const xTops: [THREE.Vector3, THREE.Vector3][] = []; // (os dois trechos do teto que fazem o X: a cruzeta e o lampião vão no cruzamento)
   {
     // corredor: pC -> GC, pelo chão até a parede da direita, sobe, volta por cima do muro de GC (no rebaixo sobre o nicho) e desce ao contrapeso
     const c = GC.cwTop();
@@ -262,6 +330,7 @@ export function buildC2Placa(ctx: Ctx): Room {
     const s1 = sol.G1;
     const xs1 = g1.u - g1.lado * (g1.hw + 0.3);
     chains.push(runningChain(kit, B, M, [V(s1.u, 0.03, W1z - 0.12), V(xs1, 0.04, W1z - WT - 0.03), V(xs1, 3.8, W1z - WT - 0.03), V(c3.x - 0.08, 3.8, c3.z)], G3));
+    xTops.push([V(xs3, 3.62, W3z + WT + 0.03), V(c1.x - 0.08, 3.62, c1.z)], [V(xs1, 3.8, W1z - WT - 0.03), V(c3.x - 0.08, 3.8, c3.z)]);
     // Pc (na galeria B, rente à janela) -> G3: sobe pela parede da direita e cruza o teto, por cima do muro 2 e de A, até o contrapeso de G3
     const pc = pl('Pc');
     chains.push(runningChain(kit, B, M, [V(pc.x + 0.72, 0.05, pc.z), V(RX - 0.05, 0.05, pc.z), V(RX - 0.05, 3.52, pc.z), V(c3.x + 0.08, 3.52, c3.z)], G3));
@@ -276,6 +345,50 @@ export function buildC2Placa(ctx: Ctx): Room {
     const pb = pl('Pb');
     chains.push(runningChain(kit, B, M, [V(pb.x, 0.05, pb.z - 0.75), V(pb.x, 0.05, W3z + WT + 0.03), V(pb.x, 3.65, W3z + WT + 0.03), V(c2.x - 0.08, 3.65, c2.z)], G2));
     ear(pb.x, pb.z - 0.75, 0);
+  }
+
+  // ══ O X DAS SOLEIRAS (a arte, §171.1): a CRUZETA ══
+  // No cruzamento das duas correntes das soleiras, no teto de A, a ferragem que a Casa pôs para elas não se tocarem: a chapa no teto, a barra que
+  // desce ao lado do cruzamento e um olhal em cada corrente (a 3,8 m e a 3,62 m). Os olhais são de ferro GASTO, claro, polido pelas correntes que
+  // correm dentro deles: pegam a luz da tocha de A (que sobe para a altura do X, na parede da esquerda) e o cruzamento brilha por igual nas duas
+  // correntes. Sem chama nova no meio da sala: vista de E pelo arco de G1, uma chama ali ficava colada na frase de G3. A luz mostra a ligação, não o
+  // caminho (Pd e as soleiras continuam com a mesma luz de antes).
+  let xCross = V(-2.07, 3.62, -14.84);
+  {
+    const [[a0, a1], [b0, b1]] = xTops;
+    const dA = a1.clone().sub(a0);
+    const dB = b1.clone().sub(b0);
+    const den = dA.x * dB.z - dA.z * dB.x;
+    const t = ((b0.x - a0.x) * dB.z - (b0.z - a0.z) * dB.x) / den;
+    const X = (xCross = a0.clone().addScaledVector(dA, t));
+    const uA = dA.clone().setY(0).normalize();
+    const uB = dB.clone().setY(0).normalize();
+    const bis = uA.clone().add(uB).normalize(); // (a barra fica na bissetriz, à mesma distância das duas correntes)
+    const S = X.clone().addScaledVector(bis, 0.18);
+    const LOW = 3.54;
+    const wornM = new THREE.MeshLambertMaterial({ map: M.iron.map, color: 0xf4f7ff, emissive: 0x2a2c30 });
+    B.add(placed(new THREE.BoxGeometry(0.36, 0.04, 0.36), M.ironDark, S.x, RH - 0.02, S.z));
+    B.add(placed(new THREE.BoxGeometry(0.07, RH - LOW, 0.07), M.iron, S.x, (RH + LOW) / 2, S.z));
+    for (const [y, u] of [[3.8, uB], [3.62, uA]] as const) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.026, 4, 10), wornM);
+      ring.position.set(X.x, y, X.z);
+      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), u);
+      B.add(ring);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.05), M.ironDark);
+      arm.position.copy(X).addScaledVector(bis, 0.125).setY(y);
+      arm.lookAt(S.x, y, S.z);
+      B.add(arm);
+    }
+    boxes.push({ min: V(Math.min(X.x, S.x) - 0.12, 3.5, Math.min(X.z, S.z) - 0.12), max: V(Math.max(X.x, S.x) + 0.12, RH, Math.max(X.z, S.z) + 0.12) });
+    // a luz da tocha no teto, até o X (o brilho falso: quando a tocha está sem luz de verdade, de longe, o cruzamento não some no escuro)
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.6, 2.2),
+      new THREE.MeshBasicMaterial({ map: lightPoolTexture(), color: 0xffc070, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    );
+    glow.rotation.x = Math.PI / 2;
+    glow.position.set(X.x - 0.75, RH - 0.01, X.z);
+    glow.renderOrder = 2;
+    kit.group.add(glow);
   }
 
   // ══ A FRASE (sobre o arco do corredor e sobre o de G3): «PLACA ABRIR PORTA CONFIRMADO», palavra por palavra, com o efeito ══
@@ -301,6 +414,8 @@ export function buildC2Placa(ctx: Ctx): Room {
     for (const z of PIER_Z) {
       const p = pier(kit, B, M, s * (RX - 0.22), z, 0, BEAM_Y, { w: 1.0, band: s > 0 && z === PIER_Z[1] ? 1.6 : undefined });
       boxes.push(p.box, p.foot);
+      // (a cinta de ferro e os rebites saem uns centímetros do fuste: o dado bate neles também; §171.1)
+      if (s > 0 && z === PIER_Z[1]) boxes.push({ min: V(s * (RX - 0.22) - 0.54, 1.5, z - 0.54), max: V(s * (RX - 0.22) + 0.54, 1.7, z + 0.54) });
       rects.push([p.rect[0], p.rect[1], p.rect[2], p.rect[3]]);
     }
   }
@@ -317,9 +432,9 @@ export function buildC2Placa(ctx: Ctx): Room {
     [-CX + 0.05, 1.9, -5.0, 1, 0, 1.3], // (acende a placa do corredor, atrás da grade)
     [-RX + 0.05, 2.1, -9.6, 1, 0, 2.2], // (o salão de entrada)
     [1.75, 2.15, W1z + WT + 0.02, 0, 1, 2.8, WALL_H], // (no muro 1, entre o nicho de G1 e a janela)
-    [-RX + 0.05, 2.1, -15.2, 1, 0, 3.1], // (A: Pd e as soleiras)
+    [-RX + 0.05, 2.35, xCross.z, 1, 0, 3.1], // (A: Pd, as soleiras e, mais alta, o X das correntes no teto; §171.1)
     [RX - 0.05, 2.1, -14.6, -1, 0, 3.6], // (a galeria: Pc)
-    [RX - 0.05, 2.1, -16.2, -1, 0, 4.2], // (o fundo da galeria: Pb)
+    [2.3, 2.1, W3z + WT + 0.02, 0, 1, 4.2], // (o fundo da galeria, no muro do fundo: Pb; de E, pela janela, é o ponto de luz no fim de B; §171.1)
     [-RX + 0.05, 2.1, -20.1, 1, 0, 4.0],
     [RX - 0.05, 2.1, -19.7, -1, 0, 4.8],
   ];
@@ -386,6 +501,12 @@ export function buildC2Placa(ctx: Ctx): Room {
       const s = sol[id];
       s.k += ((grade[id].k < 0.04 ? 1 : 0) - s.k) * Math.min(1, dt * 12);
       s.m.position.y = 0.0 - 0.03 * s.k;
+      // a sapata anda com a grade (a mesma curva do `makeGate`) e, embaixo, desce junto com a soleira que ela pisa
+      const k = grade[id].k;
+      const y0 = 2.05 * k * k * (3 - 2 * k) - 0.018 * s.k;
+      s.shoe.position.set(s.u, y0 + 0.035, s.c);
+      s.shoeBox.min.y = y0;
+      s.shoeBox.max.y = y0 + 0.07;
     }
     for (const c of chains) c.update();
     // as frases: PLACA com a placa que segura a grade (no corredor, pC; em G3, Pc ou a soleira de G1), ABRIR com a grade subindo, PORTA e CONFIRMADO

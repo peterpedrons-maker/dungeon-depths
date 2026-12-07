@@ -7959,3 +7959,22 @@ sobe, G1 desce), recolher, Pb, B → A → S: resolvida e tudo aberto.
   sobre a grade que fica seria a dica). Força para o Escrivão: 0.
 - **[sonoplasta]** o par: quando uma grade do par sobe, a outra desce e bate na soleira (hoje o `weightDown` da grade); um baque de ferro em ferro
   diferente, mais curto, ajudaria a ouvir que a soleira foi pisada.
+
+### 171.1 · A arte de A Placa refeita (cenógrafo, 07/12)
+**O todo.** Como primeiro salão do Peso, depois do corredor de 34 m, a sala funciona: de E se leem o muro com G1, a janela e, pelo arco, a frase de G3
+acesa (a porta à vista). Faltava que as peças novas lessem como peças. Tudo está em `rooms/c2placa.ts`, sem tocar no bloco SALA, nas placas, nas
+grades, nos postigos, nas correntes nem no alcance.
+- **As soleiras:** uma chapa de ferro num caixilho chumbado no chão do arco, com quatro rebites e o vão escuro que aparece quando ela afunda. A **sapata**
+  (o pé grosso das duas barras de fora) anda com a grade e pisa nela. Uma **guia** de ferro na quina da ombreira mostra por onde a corrente sai.
+- **O X:** a **cruzeta** no cruzamento (a chapa no teto, a barra e um olhal em cada corrente), com os olhais de ferro gasto e claro. A tocha de A
+  subiu para a altura do X, na mesma parede, e um brilho ocre fraco no teto vai até o cruzamento. As duas correntes recebem a mesma luz, e Pd e as
+  soleiras ficam com a luz de antes. **Descartado:** um lampião pendurado no X. Visto de E pelo arco de G1, a chama ficava colada na frase de G3.
+- **Os nichos de G1, G2 e G3:** o **poço do contrapeso** (um meio-fio em U de 0,46 m, com o fundo escuro). O nicho escuro do chão ao alto lia como
+  porta. O contrapeso para a 0,7 m e passa por cima. Fica dentro do retângulo do nicho.
+- **A janela:** ombreiras, lintel e peitoril grosso de pedra lavrada, com o peitoril gasto no meio. A saliência continua ±0,25, porque o raio
+  íngreme do posicionar passa rente.
+- **A galeria B:** a tocha do fundo foi para o muro do fundo. De E, pela janela, ela é o ponto de luz no fim de B, sobre Pb.
+- **A frase de G3** se lê de A e de E, acesa e apagada (nenhuma chama nova perto dela). A cinta de ferro do pilar em S ganhou caixa do dado: era um
+  buraco antigo do `verify_colisao --resolvidas`.
+- **Testes:** `verify_c2_placa` OK; `npm run verificar` OK; `verify_colisao --sala 26` (e `--resolvidas`) sem buraco. A solução foi refeita no
+  navegador, no PC e no celular, com as ações do jogo e andando com W pelos três arcos: resolvida.
