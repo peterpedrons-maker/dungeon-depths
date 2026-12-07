@@ -8259,3 +8259,32 @@ soquete ficaram como o enigmista deixou (`verify_c2_lacuna` ok; `verify_colisao 
   ficaram como estão. **Os dois CINCO e os dois UM não ganharam desgaste diferente:** o puzzle diz que nada separa os dois CINCO, e uma marca na
   pedra seria uma pista falsa de que algo separa.
 - A sombra de contato no pé da estela e o caminho gasto na frente dela acompanham a largura nova (até o soquete).
+
+## 179. A sala 9 do capítulo 2 vira passagem: a gaiola sobe pela manivela (`?cap2=1`; enigmista, 07/12)
+
+**O pedido.** O item 12 da lista da régua (`docs/DIFICULDADE.md` §11.2): a gaiola sobe pela manivela (passagem sem puzzle obrigatório); o puzzle da
+gaiola vira segredo, pela lei.
+**A passagem** (`rooms/c2elevador.ts`, só a lógica da manivela). A manivela de cada andar (patamar e alto, a mesma de antes), com tudo parado e o dado
+fora das peças: **de fora, chama a gaiola a este andar; de dentro dela, parada ali, a leva ao outro andar com o jogador.** Rodar sempre repõe as
+pedras nas cordas. O alcance dela passou de 1,6 m para 2,5 m (`SALA.manivela.r`): toda a faixa da porta da gaiola, por dentro, e 67% do piso. Do
+começo: subir, rodar (a gaiola vem, ~8 s), entrar, rodar (sobe, ~8 s); ~30 s ao todo. A gaiola começa lá em cima, como antes (é o começo do caminho sem a
+manivela). O `skip` (sala resolvida) deixa a gaiola no patamar com as duas pedras: antes mostrava a corda do PEQUENO queimada, a resposta do segredo.
+Um conserto na queda: na gaiola que desce a 1,2 m/s, com o quadro lento, a sala achava que quem estava dentro caía (a volta à entrada); quem está na
+gaiola, até 30 cm acima do piso dela, conta como de pé.
+**A prova** (`tools/verify_c2_elevador.mjs`, OK): de todos os 46 estados alcançáveis (com o fogo, o peso, a manivela e a gaiola parada no meio do poço
+pelo IGUAL), o alto e o patamar se alcançam só andando, recolhendo e rodando (no máximo 5 ações); sem a manivela, do começo, toda 1ª chegada ao alto
+é pelo k2 e só ele (a armadilha do GRANDE fecha); o alcance da manivela, de dentro e de fora.
+**O segredo: o que falta (decisões do Pedro).**
+- **A recompensa.** O caminho sem a manivela não leva a lugar nenhum que a manivela não leve, e não há folha nem gema livre no capítulo (as três gemas
+  e as sete folhas têm lugar; a p22 é do Museu). Sem recompensa, ele é só o jeito antigo de subir, que continua funcionando. Nada foi inventado.
+- **A régua.** Ele **não cumpre a L1 dos segredos**: três queimas possíveis (1 em 3), o testador ~1 min contra ~1 min de pensar; I 1 · O 1 · F 0.
+  É fácil demais para ser segredo. Para virar um de verdade, ele precisa de um lugar que só o peso alcança: a manivela só leva de um andar ao outro,
+  e só o IGUAL segura a gaiola **no meio** do poço. Uma proposta, a provar: pedras em cordas compridas, que **pousam** no fundo do poço do contrapeso
+  com o cesto descendo e deixam de pesar (a Casa pesa o que pende; a regra da s14 pelo avesso), parando a gaiola numa altura que só a conta acha, de
+  frente para um nicho na parede do poço. Pede recompensa, arte (o nicho, as cordas) e uma sessão inteira.
+**Testado no navegador** (servidor próprio na 5402, sem recarga, desligado no fim; PC 960 × 540 e celular 844 × 390): a manivela de fora chama a
+gaiola; de dentro, ela sobe com o jogador; a pé até a galeria e pela porta do alto até a passarela da Biblioteca (+7,3); de dentro, lá do alto,
+desce ao patamar; o segredo: a corda do PEQUENO queimada pelo arremesso de Fogo de verdade, a gaiola desce, o dado de Peso no cesto de dentro, ela
+sobe. `verify_colisao --sala 34 --resolvidas` sem buracos; `npm run verificar` limpo.
+**Para os outros.** **[cenógrafo]** de dentro da gaiola a manivela fica atrás, à direita, e mal aparece (o aviso aparece perto da porta): se quiser,
+uma alavanca dentro da gaiola, ligada à mesma lógica. **[narrador]** nenhum texto novo («Rodar a manivela» continua).

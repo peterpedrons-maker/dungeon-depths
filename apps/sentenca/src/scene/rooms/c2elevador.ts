@@ -7,10 +7,13 @@
 //   o CESTO: vazio, com um GRANDE pendurado num braço (corda k1) e um PEQUENO noutro (corda k2): 3. IGUAL: a gaiola está lá em cima e fica.
 // Com a gaiola em cima, o cesto está no FUNDO do poço do contrapeso, ao pé da entrada (as pedras penduradas à vista da borda, que é aberta: cair
 // ali é o escuro e a volta à entrada, como nas Pontes Levadiças). Com a gaiola no patamar, o cesto fica ao lado dela, um pouco acima do piso.
-// Solução: queimar a corda do PEQUENO (k2): o cesto fica com 2 e a gaiola desce; subir, entrar, e de dentro o dado de Peso no cesto: 4 contra
-// 3, ela sobe com o jogador. Queimar o GRANDE também a traz, mas o dado dá 3 contra 3: IGUAL, não sobe (a cartela acende na gaiola).
-// A MANIVELA (no patamar e no alto; área livre, sem escuro) repõe a Casa inteira: as pedras nas cordas e a gaiola lá em cima.
-// Os dois sentidos depois: dentro da gaiola, recolher o dado a traz de volta ao patamar (ou o dado no piso dela, lá do alto).
+// A PASSAGEM (docs/DIFICULDADE.md §11.2, item 12; DESIGN.md §179): a gaiola sobe pela MANIVELA, sem puzzle no caminho. A manivela de um andar
+// (no patamar e no alto, na parede do fundo, ao lado da porta da gaiola), de fora, CHAMA a gaiola a este andar; de dentro dela, parada ali, a
+// LEVA ao outro andar com o jogador. Rodar é também «a Casa repõe»: as pedras caídas voltam para as cordas.
+// O CAMINHO SEM A MANIVELA (o puzzle de antes, opcional; o segredo, que ainda não tem recompensa): queimar a corda do PEQUENO (k2): o cesto fica
+// com 2 e a gaiola desce; subir, entrar, e de dentro o dado de Peso no cesto: 4 contra 3, ela sobe com o jogador. Queimar o GRANDE também a traz,
+// mas o dado dá 3 contra 3: IGUAL, não sobe.
+// Os dois sentidos depois: dentro da gaiola, recolher o dado a traz de volta ao patamar (ou o dado no piso dela, lá do alto), ou a manivela.
 // A ARTE (cenógrafo, DESIGN.md §134.1): o poço de carga do Arquivo, visto do fundo. As cintas de pedra marcam os andares (o patamar, o alto, a
 // coroa); os trilhos-guia da gaiola sobem pela parede do fundo até ela, e um lampião pendurado embaixo dela é a única luz quente lá no alto (o
 // objetivo, e a luz nos pesos dela); a borda do poço do contrapeso tem capa clara e cantoneira, e dois lampiões baixos acendem por igual as duas
@@ -34,7 +37,7 @@ import { T } from '../../i18n';
 // `poco` = o poço do contrapeso (embaixo do patamar, à esquerda); `abertura` = o vão do patamar por onde o cesto passa; `topo.faixa` = a faixa da
 // galeria de cima ao lado da gaiola (a porta dela é o lado da direita); `cesto.acima` = o piso do cesto acima do patamar, com a gaiola no patamar.
 // prettier-ignore
-const SALA = {"sala":{"X0":-2,"X1":2,"Z0":-13.9,"Z1":2,"TETO":21.5},"escada":{"x0":0.7,"x1":2,"z1":-0.4,"n":32,"piso":0.25},"patamar":{"y":6.5,"z1":-8.4,"esp":0.4,"guarda":0.6},"poco":{"x0":-2,"x1":0.7,"z1":-8.9,"y":-2.9},"topo":{"y":15.3,"z0":-10.3,"z1":-7.2,"esp":0.3,"faixa":{"x0":0.4,"x1":2,"z0":-13.9,"z1":-10.3}},"roda":{"x":-0.6,"y":19.8,"z":-10.8,"r":1.2},"gaiola":{"x0":-1.6,"x1":0.4,"z0":-13,"z1":-11,"alto":2.5,"grade":1.0,"pesos":[2,1]},"cesto":{"w":1.1,"borda":0.5,"peso":0,"acima":0.7},"abertura":{"x0":-2,"x1":0.7,"z0":-10.3,"z1":-8.9},"cordas":[{"id":"k1","tam":"G","peso":2,"x":-1.6,"comp":0.65},{"id":"k2","tam":"P","peso":1,"x":0.4,"comp":0.65}],"pedra":{"P":0.3,"G":0.44},"queima":{"folga":0.1},"curso":8.8,"igual":0.3,"igualRoda":0.45,"porta":{"z":-8.6},"portaNova":{"z":-10.5},"manivela":{"x":1.2},"dado":2}; // fim da SALA
+const SALA = {"sala":{"X0":-2,"X1":2,"Z0":-13.9,"Z1":2,"TETO":21.5},"escada":{"x0":0.7,"x1":2,"z1":-0.4,"n":32,"piso":0.25},"patamar":{"y":6.5,"z1":-8.4,"esp":0.4,"guarda":0.6},"poco":{"x0":-2,"x1":0.7,"z1":-8.9,"y":-2.9},"topo":{"y":15.3,"z0":-10.3,"z1":-7.2,"esp":0.3,"faixa":{"x0":0.4,"x1":2,"z0":-13.9,"z1":-10.3}},"roda":{"x":-0.6,"y":19.8,"z":-10.8,"r":1.2},"gaiola":{"x0":-1.6,"x1":0.4,"z0":-13,"z1":-11,"alto":2.5,"grade":1.0,"pesos":[2,1]},"cesto":{"w":1.1,"borda":0.5,"peso":0,"acima":0.7},"abertura":{"x0":-2,"x1":0.7,"z0":-10.3,"z1":-8.9},"cordas":[{"id":"k1","tam":"G","peso":2,"x":-1.6,"comp":0.65},{"id":"k2","tam":"P","peso":1,"x":0.4,"comp":0.65}],"pedra":{"P":0.3,"G":0.44},"queima":{"folga":0.1},"curso":8.8,"igual":0.3,"igualRoda":0.45,"porta":{"z":-8.6},"portaNova":{"z":-10.5},"manivela":{"x":1.2,"r":2.5},"dado":2}; // fim da SALA
 
 type R4 = { x0: number; x1: number; z0: number; z1: number };
 const inR = (r: R4, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
@@ -479,7 +482,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
   const igualR = kit.inscribe({ words: ['igual'], x: PLX, y: PLY, z: RD.z + 0.035, nx: 0, nz: 1, size: SALA.igualRoda, age: 0.2, seed: 917, frame: true });
   const chain = rodaChain(kit, M, () => [V3(RD.x, gaiolaY + GA.alto + 0.35, GZ), ...arcOver(rc, RD.r, V3(0, 0, -1), 14), V3(CX, cestoY + 1.2, CZ)]);
 
-  // ══ AS MANIVELAS (no patamar e no alto, na parede do fundo, ao lado da gaiola): a Casa repõe ══
+  // ══ AS MANIVELAS (no patamar e no alto, na parede do fundo, ao lado da gaiola): a passagem; a Casa leva a gaiola e repõe as pedras ══
   const manivelas: { g: THREE.Group; y: number }[] = [];
   for (const y of [PA.y, TO.y]) {
     const g = new THREE.Group();
@@ -618,6 +621,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
   let lock = -1;
   let prevState = ctx.die.state;
   let cranking = false;
+  let crankTo = 0; // aonde a manivela leva a gaiola (o k da roda: 0 = no alto, 1 = no patamar)
   let standY = 0; // a altura em que o jogador estava de pé por último (para ver uma queda)
   let gateK = 0; // a grade da porta da gaiola (0 = em cima, aberta; 1 = embaixo, fechada)
   const gate = shotGate(ctx.die);
@@ -727,15 +731,29 @@ export function buildC2Elevador(ctx: Ctx): Room {
   const groundY = (x: number, z: number, feet = 0) => floorAt(x, z, feet).h;
   const dieY = () => (ctx.die.state === 'hand' ? 99 : ctx.die.pos.y - R);
 
-  // a manivela: de fora da gaiola, com tudo parado e o dado fora das peças, quando há o que repor
-  const crankOk = () => !cranking && !roda.moving && !onGaiola() && !onCesto() && (pend.some((q) => !hangs(q)) || roda.k > 0.001) && !inGaiola(ctx.player.pos.x, ctx.player.pos.z, ctx.feetY());
+  // A MANIVELA, A PASSAGEM (DESIGN.md §179): com tudo parado e o dado fora das peças, a manivela do andar em que o jogador está.
+  //  - de DENTRO da gaiola, parada neste andar: a Casa a leva ao outro andar, com ele (o `groundY` lê a gaiola, como na subida pelo peso);
+  //  - de FORA: a Casa chama a gaiola a este andar (de onde ela estiver, até do meio do poço); com ela já aqui, só repõe as pedras caídas.
+  // Rodar sempre repõe as pedras (o caminho sem a manivela recomeça); o dado não pode estar no cesto nem na gaiola (recolher é de qualquer lugar).
+  const kDe = (y: number) => (y === PA.y ? 1 : 0); // (o k da roda com a gaiola parada no andar y)
+  const crankAlvo = (y: number): number | null => {
+    if (cranking || roda.moving || onGaiola() || onCesto()) return null;
+    const feet = ctx.feetY();
+    if (Math.abs(feet - y) >= 0.6) return null;
+    const aqui = Math.abs(roda.k - kDe(y)) < 0.001;
+    if (inGaiola(ctx.player.pos.x, ctx.player.pos.z, feet)) return aqui ? 1 - kDe(y) : null;
+    return !aqui || pend.some((q) => !hangs(q)) ? kDe(y) : null;
+  };
   const interactables: Interactable[] = manivelas.map((mv) => ({
     pos: V3(SALA.manivela.x, mv.y + 1.15, MAN_Z + 0.2),
-    r: 1.6,
+    r: SALA.manivela.r, // (de dentro da gaiola: de toda a faixa da porta, por onde se entra, e da maior parte do piso)
     // (narrador: «Rodar», não «Girar»: no celular, GIRAR é o botão que troca a face do dado, ao lado do AGIR deste aviso)
     label: T('Rodar a manivela', 'Wind the crank', 'Mover la manivela'),
-    enabled: () => crankOk() && Math.abs(ctx.feetY() - mv.y) < 0.6,
+    enabled: () => crankAlvo(mv.y) !== null,
     use: () => {
+      const alvo = crankAlvo(mv.y);
+      if (alvo === null) return;
+      crankTo = alvo;
       cranking = true;
       ctx.sfx('chainRun');
       ctx.sfx('liftStart');
@@ -802,16 +820,17 @@ export function buildC2Elevador(ctx: Ctx): Room {
     const aimed = aimIdx;
     aimIdx = -1;
     for (const [i, q] of pend.entries()) if (q.state === 'hang') q.ropeMat.color.setHex(aimed === i ? 0xe0b878 : ROPE);
-    // ── a corrente: a regra da roda; com a manivela, a Casa gira a roda de volta (a gaiola sobe) ──
+    // ── a corrente: a regra da roda; com a manivela, a Casa gira a roda até o andar pedido (`crankTo`) ──
     if (cranking) {
-      const k = Math.max(0, roda.k - (CRANK / CURSO) * dt);
+      const step = (CRANK / CURSO) * dt;
+      const k = roda.k < crankTo ? Math.min(crankTo, roda.k + step) : Math.max(crankTo, roda.k - step);
       roda.set(k);
-      for (const mv of manivelas) mv.g.rotation.z -= dt * 5;
+      for (const mv of manivelas) mv.g.rotation.z -= dt * 5 * (crankTo > 0.5 ? -1 : 1);
       const pedras = pend.every((q) => q.state !== 'rise' || q.y >= pedraHang(q) - 1e-3);
-      if (k <= 0 && pedras) {
+      if (k === crankTo && pedras) {
         for (const q of pend) if (q.state === 'rise') hang(q);
         cranking = false;
-        roda.reset();
+        roda.set(crankTo);
         ctx.sfx('liftStop');
       }
     } else roda.update(dt);
@@ -835,7 +854,9 @@ export function buildC2Elevador(ctx: Ctx): Room {
     if (!inside || !ctx.here()) standY = feet; // (e `ctx.here()`, a guarda de todas as quedas, DESIGN.md §133.2)
     else if (!falling) {
       const f = floorAt(p.x, p.z, feet);
-      if (Math.abs(feet - f.h) < 0.05) standY = feet;
+      // (na gaiola que desce, o piso já andou neste quadro e os pés só o alcançam no `vertical` do motor: a 1,2 m/s da manivela, com o quadro
+      // lento, a diferença passa de 5 cm, e quem descia dentro dela «caía». Quem está na gaiola, até 30 cm acima do piso dela, está de pé)
+      if (Math.abs(feet - f.h) < 0.05 || (f.k === 'gaiola' && feet - f.h > -0.05 && feet - f.h < 0.3)) standY = feet;
       if (feet < standY - 1.2 || (f.k === 'cesto' && feet < f.h + 0.15)) {
         falling = true;
         ctx.blackout(2.5, () => {
@@ -857,6 +878,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
         igual: roda.equal && !roda.moving,
         moving: roda.moving,
         cranking,
+        crankTo,
         cordas: pend.map((q) => `${q.c.id}:${q.state}`),
         on: { gaiola: onGaiola(), cesto: onCesto() },
         solved,
@@ -871,7 +893,8 @@ export function buildC2Elevador(ctx: Ctx): Room {
         const q = pend.find((r) => r.c.id === id)!;
         if (q.state === 'hang') burn(q);
       },
-      crank: () => crankOk() && interactables[0].use(),
+      crank: (i = 0) => interactables[i].enabled() && (interactables[i].use(), true), // (0 = a do patamar, 1 = a do alto)
+      crankOn: () => interactables.map((it) => it.enabled()),
       reset: () => resetAll(), // (testes: a Casa repõe, sem a manivela)
       SALA,
     };
@@ -1011,11 +1034,9 @@ export function buildC2Elevador(ctx: Ctx): Room {
       for (const p of [igualG.panels[0], igualR.panels[0]]) p.fire = 0;
     },
     skip() {
-      // resolvida: a corda do PEQUENO queimada (a pedra no fundo do poço) e a gaiola no patamar (2 contra 3, sem o dado)
+      // resolvida: a gaiola no patamar, as pedras nas cordas (3 contra 3, IGUAL: fica). Não mostra o caminho sem a manivela (§179: antes, a
+      // corda do PEQUENO aparecia queimada, que é a resposta do segredo)
       solved = true;
-      const k2 = pend.find((q) => q.c.id === 'k2')!;
-      k2.state = 'down';
-      k2.y = PO.y + k2.s;
       roda.set(1);
       place();
       chain.update(true);

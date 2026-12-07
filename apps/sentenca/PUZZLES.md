@@ -912,6 +912,14 @@ de Peso parado num cesto ou numa laje pesa 2. PEQUENO 1, GRANDE 2 (o tamanho é 
 - **A 1ª versão** (30/11, DESIGN.md §133): três cordas (rx, ry, ry2), uma certa (ry, do lado da laje Y); 8 conjuntos, testada à força em ~6 min.
 
 ### Sala 34 (cap. 2, s9) — A Volta à Biblioteca: o elevador — NÍVEL 6 (Fogo + Peso; `tools/verify_c2_elevador.mjs`; `rooms/c2elevador.ts`)
+> **07/12 (`DESIGN.md` §179; `docs/DIFICULDADE.md` §11.2, item 12): a sala virou PASSAGEM.** A gaiola sobe pela **manivela**, sem puzzle:
+> 1. subir a escada até o patamar e rodar a **manivela** da parede do fundo (ao lado da porta da gaiola): a gaiola, lá em cima, **desce** ao patamar;
+> 2. **entrar** na gaiola e, de dentro (perto da porta), rodar a mesma manivela: a gaiola **sobe com o jogador** ao alto; sair para a galeria.
+> - De fora, a manivela de um andar **chama** a gaiola a ele; de dentro, com ela parada ali, a **leva** ao outro andar. Rodar sempre repõe as pedras
+>   nas cordas. Para voltar, o mesmo do alto. O verificador prova que de **todo** estado (com cordas queimadas, o dado em qualquer peça, a gaiola
+>   parada no meio do poço) o alto e o patamar se alcançam só andando, recolhendo e rodando.
+> - **O puzzle de antes ficou como o caminho SEM a manivela** (o segredo opcional): a solução abaixo, ainda única. **Não tem recompensa** (decisão do
+>   Pedro pendente) e **não cumpre a régua dos segredos** (três queimas possíveis: 1 em 3; §179).
 > **L2 (§159):** com o dado de Peso parado no cesto, a cartela do IGUAL não acende (não diz mais que empatou); a gaiola parada é a resposta.
 **O poço do elevador, colado na Biblioteca.** Entra-se **embaixo** (a saída das Pontes Levadiças). À direita, uma **escada** sobe 6,5 m pela parede
 até o **patamar** (a altura do térreo da Biblioteca). À esquerda, embaixo do patamar, o **poço do contrapeso**, de borda aberta. Lá no alto, no fim
@@ -926,11 +934,11 @@ do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Bibliot
     grade da frente (baixa), o dado se põe nele.
 - **A cartela do IGUAL** fica na viga da frente da gaiola, por dentro (a catraca dela), e outra na roda, de frente para a galeria de cima: acendem
   enquanto a corrente segura sozinha.
-- **A manivela** (no patamar e no alto, na parede do fundo, ao lado da gaiola; área livre, sem escuro): **a Casa repõe** — as pedras caídas sobem de
-  volta para as cordas e a gaiola volta lá para cima.
+- **A manivela** (no patamar e no alto, na parede do fundo, ao lado da gaiola; área livre, sem escuro): a passagem (acima). Rodar também repõe as
+  pedras caídas nas cordas.
 - **Cair** no poço do contrapeso (ou no vão da gaiola, sem ela): o escuro e a volta à entrada.
 
-**Solução, em passos:**
+**O segredo (o caminho sem a manivela, do começo: o jogador embaixo, a gaiola lá em cima), em passos:**
 1. Face de Fogo. Da borda do poço, embaixo, **queimar a corda do PEQUENO** (k2, a da direita): o cesto fica com 2 e a gaiola (3) **desce** até o
    patamar. Rente à beira, mirar a corda: o dado que encosta nela **ou no braço de ferro de onde ela pende** a queima (a regra das Pontes
    Levadiças, `DESIGN.md` §133.2). Mais para trás, a borda tapa o arco: a corda fica só 70 cm além dela, 1,7 m abaixo.
@@ -950,8 +958,8 @@ do poço, a **gaiola**; a porta da sala fica no **alto** (o 2º andar da Bibliot
   - **não queimar nada** e pôr o dado no cesto: 5 contra 3, ela já está em cima;
   - **pôr o dado no cesto de fora da gaiola** (do patamar): ela sobe **vazia**; recolher a traz de volta. Mostra que é preciso estar dentro;
   - em toda 1ª chegada ao alto, a corda queimada desde a última manivela é k2, e só ela.
-- **Por que a manivela repõe a gaiola também:** se ela só re-pendurasse as pedras (a 2ª rodada da ficha), a gaiola ficaria embaixo, segura pelo
-  IGUAL, e o dado no cesto (3 + 2) a levantaria sem pensar: queimar qualquer corda, girar a manivela, subir. Provado no verificador.
+- **A manivela e o segredo:** a manivela recomeça o caminho sem ela (repõe as pedras). Com a gaiola chamada ao patamar e as duas pedras nas cordas,
+  o dado no cesto, de dentro, também a leva (5 contra 3), mas isso é a passagem, não o segredo; sem a manivela, do começo, a única saída é o k2.
 - **Custo de chutar** (~33 s por tentativa: queimar, a gaiola descer, subir a escada, o dado; um erro e a manivela, mais ~33 s; sem escuro):
   - chutar uma das duas cordas: 1,5 tentativa na média (~50 s); o hábito «tirar o grande» erra a 1ª sempre (~66 s); entre as três queimas, 2;
   - quem lê: 1. **Nota para a régua:** a lógica é curta (dois passos) e o erro é barato e ensina na hora; o 6 da ficha vem do espaço (dois

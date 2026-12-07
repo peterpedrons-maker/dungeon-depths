@@ -11,13 +11,13 @@
 //   o CESTO: vazio, com um GRANDE pendurado num braço (corda k1) e um PEQUENO noutro (corda k2): 3. IGUAL: a gaiola está lá em cima e fica.
 // O curso é 8,8 m. Com a gaiola em cima, o cesto está no fundo do poço do contrapeso, embaixo, ao pé da entrada (as cordas à vista da borda
 // aberta do poço); com a gaiola no patamar, o cesto está 0,7 m acima do piso do patamar, ao lado da gaiola: de dentro dela, o dado se põe nele.
-// Solução: 1) queimar a corda do PEQUENO (k2): o cesto fica com 2 e a gaiola (3) desce ao patamar; 2) subir a escada e entrar na gaiola; 3) de
-// dentro, o dado de Peso no cesto: 2 + 2 = 4 contra 3, ela sobe com o jogador ao alto.
-// A armadilha: queimar o GRANDE (o «tirar o peso grande»): a gaiola também desce, mas o dado no cesto dá 1 + 2 = 3 = IGUAL e ela não sobe (a
-// cartela do IGUAL acende: o erro mostra o porquê).
-// A MANIVELA (no patamar e no alto; área livre, sem escuro): «a Casa repõe» — as pedras caídas sobem de volta para as cordas E a gaiola volta lá
-// para cima. Só re-pendurar as pedras (a 2ª rodada da ficha) abria um atalho: com a gaiola embaixo, IGUAL a segura, e o dado no cesto (3 + 2) a
-// levanta sem pensar (provado abaixo).
+// A PASSAGEM (docs/DIFICULDADE.md §11.2, item 12; DESIGN.md §179): a gaiola sobe pela MANIVELA (no patamar e no alto, na parede do fundo, ao lado
+// da porta da gaiola). De fora, ela chama a gaiola ao andar; de dentro, parada ali, a leva ao outro andar com o jogador; rodar sempre repõe as
+// pedras nas cordas. Provado: de TODO estado alcançável o alto (e o patamar) se alcança só andando, recolhendo e rodando.
+// O CAMINHO SEM A MANIVELA (o puzzle de antes, opcional; o segredo, ainda sem recompensa): 1) queimar a corda do PEQUENO (k2): o cesto fica com 2
+// e a gaiola (3) desce ao patamar; 2) subir a escada e entrar na gaiola; 3) de dentro, o dado de Peso no cesto: 2 + 2 = 4 contra 3, ela sobe com
+// o jogador ao alto. A armadilha: queimar o GRANDE (o «tirar o peso grande»): a gaiola também desce, mas o dado no cesto dá 1 + 2 = 3 = IGUAL e
+// ela não sobe. Na régua (seção 4) ele NÃO cumpre a L1 dos segredos (três queimas): a decisão é do Pedro.
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../src/scene/rooms/c2elevador.ts', import.meta.url), 'utf8');
@@ -60,50 +60,69 @@ check(cestoTop + 1.2 + 0.3 < TO.y - TO.esp, `o cesto no alto (com as correntinha
 
 // ══ 2. A LÓGICA: todos os estados (o jogador, a gaiola, as cordas, o dado) ══
 // Lugares do jogador: 'baixo' (o chão da entrada), 'patamar', 'gaiola' (dentro dela, onde ela estiver), 'alto'.
-// A gaiola: 0 = no alto, 1 = no patamar. O dado: 'mao', 'cesto', 'gaiola'. As cordas: as que ainda seguram.
+// A gaiola (o k da roda): 0 = no alto, 1 = no patamar, 0.5 = parada no MEIO do poço (IGUAL segura no meio: o dado posto numa peça e recolhido
+// com ela andando, com as duas pedras nas cordas). O dado: 'mao', 'cesto', 'gaiola'. As cordas: as que ainda seguram.
 // De onde se alcança (provado na seção 3, com a geometria): queimar uma corda — de baixo com o cesto no fundo; do patamar ou de dentro da
 // gaiola com o cesto em cima. Pôr o dado no cesto — de baixo com o cesto no fundo; do patamar e de dentro da gaiola com o cesto em cima. Pôr o
-// dado na gaiola — de dentro dela. Recolher — de qualquer lugar. A manivela — do patamar ou do alto, de fora da gaiola, com o dado fora das peças.
-function simula(manivela, para = true) {
+// dado na gaiola — de dentro dela. Recolher — de qualquer lugar. Com a gaiola no meio, nada (de dentro dela, só o piso dela).
+// A MANIVELA (a passagem, DESIGN.md §179), com o dado na mão e tudo parado, do andar em que o jogador está: de DENTRO da gaiola parada ali, a leva
+// ao outro andar (com ele); de FORA, a chama a este andar (com ela já ali, só repõe as pedras). Sempre repõe as pedras. Com a gaiola no meio do
+// poço, de dentro dela não há manivela (as duas ficam nos andares).
+const kDe = (p) => (p === 'patamar' ? 1 : 0);
+function simula(manivela, o = {}) {
+  const para = o.para ?? true; // (a 1ª chegada ao alto encerra o caminho)
+  const so = o.so ?? null; // (só estas ações: para provar a passagem com o mínimo)
+  const s0 = o.s0 ?? { p: 'baixo', k: 0, d: 'mao', c: CORDAS.map((c) => c.id), queimou: [], manivela: 0 };
   const key = (s) => `${s.p}|${s.k}|${s.d}|${[...s.c].sort().join('')}`;
   const pesoCesto = (s) => CORDAS.filter((c) => s.c.includes(c.id)).reduce((a, c) => a + c.peso, CE.peso) + (s.d === 'cesto' ? DADO : 0);
   const pesoGaiola = (s) => GAIOLA + (s.d === 'gaiola' ? DADO : 0);
   const assenta = (s) => {
     const g = pesoGaiola(s), c = pesoCesto(s);
-    const k = g > c ? 1 : c > g ? 0 : s.k; // o mais pesado desce; IGUAL fica
+    const k = g > c ? 1 : c > g ? 0 : s.k; // o mais pesado desce; IGUAL fica (também no meio)
     return { ...s, k };
   };
-  const s0 = { p: 'baixo', k: 0, d: 'mao', c: CORDAS.map((c) => c.id), queimou: [] };
   const seen = new Map([[key(s0), { s: s0, prev: null, a: null }]]);
   const fila = [s0];
   const noAlto = (s) => s.p === 'alto' || (s.p === 'gaiola' && s.k === 0);
+  const ok = (a) => !so || so.some((x) => a.startsWith(x));
   while (fila.length) {
     const s = fila.shift();
-    if (para && noAlto(s)) continue; // (a 1ª chegada ao alto: dali em diante a sala já foi resolvida)
+    if (para && noAlto(s)) continue;
     const nx = [];
-    const cestoEmCima = s.k === 1;
-    // andar
+    const cestoEmCima = s.k === 1, cestoNoFundo = s.k === 0;
+    // andar (e cair: quem sai da gaiola parada no meio do poço cai; o escuro e a volta à entrada)
     if (s.p === 'baixo') nx.push(['subir a escada', { ...s, p: 'patamar' }]);
     if (s.p === 'patamar') nx.push(['descer a escada', { ...s, p: 'baixo' }]);
     if (s.p === 'patamar' && s.k === 1) nx.push(['entrar na gaiola', { ...s, p: 'gaiola' }]);
     if (s.p === 'alto' && s.k === 0) nx.push(['entrar na gaiola', { ...s, p: 'gaiola' }]);
-    if (s.p === 'gaiola') nx.push(['sair da gaiola', { ...s, p: s.k === 1 ? 'patamar' : 'alto' }]);
+    if (s.p === 'gaiola') nx.push(['sair da gaiola', { ...s, p: s.k === 1 ? 'patamar' : s.k === 0 ? 'alto' : 'baixo' }]);
     // o fogo
-    const alcancaCorda = (s.p === 'baixo' && !cestoEmCima) || ((s.p === 'patamar' || (s.p === 'gaiola' && s.k === 1)) && cestoEmCima);
+    const alcancaCorda = (s.p === 'baixo' && cestoNoFundo) || ((s.p === 'patamar' || (s.p === 'gaiola' && s.k === 1)) && cestoEmCima);
     if (s.d === 'mao' && alcancaCorda) for (const c of s.c) nx.push([`queimar ${c}`, { ...s, c: s.c.filter((x) => x !== c), queimou: [...s.queimou, c] }]);
     // o peso
-    const alcancaCesto = (s.p === 'baixo' && !cestoEmCima) || ((s.p === 'patamar' || (s.p === 'gaiola' && s.k === 1)) && cestoEmCima);
-    if (s.d === 'mao' && alcancaCesto) nx.push(['o dado no cesto', { ...s, d: 'cesto' }]);
-    if (s.d === 'mao' && s.p === 'gaiola') nx.push(['o dado no piso da gaiola', { ...s, d: 'gaiola' }]);
+    const alcancaCesto = alcancaCorda;
+    const poe = [];
+    if (s.d === 'mao' && alcancaCesto) poe.push(['o dado no cesto', 'cesto']);
+    if (s.d === 'mao' && s.p === 'gaiola') poe.push(['o dado no piso da gaiola', 'gaiola']);
+    for (const [a, d] of poe) {
+      nx.push([a, { ...s, d }]);
+      // recolher com a gaiola andando: se, sem o dado, os dois lados ficam iguais, a catraca a segura no meio do poço
+      const anda = assenta({ ...s, d }).k !== s.k;
+      if (anda && pesoGaiola(s) === pesoCesto(s)) nx.push([`${a} e recolher no meio`, { ...s, k: 0.5 }]);
+    }
     if (s.d !== 'mao') nx.push(['recolher', { ...s, d: 'mao' }]);
-    // a manivela
-    if (manivela && (s.p === 'patamar' || s.p === 'alto') && s.d === 'mao') {
-      if (manivela === 'repoe') nx.push(['a manivela', { ...s, c: CORDAS.map((c) => c.id), k: 0, queimou: [] }]);
-      else nx.push(['a manivela', { ...s, c: CORDAS.map((c) => c.id), queimou: [] }]);
+    // a manivela (a passagem)
+    if (manivela && s.d === 'mao') {
+      const todas = { c: CORDAS.map((c) => c.id), queimou: [], manivela: s.manivela + 1 };
+      if (s.p === 'gaiola' && (s.k === 0 || s.k === 1)) nx.push(['a manivela (de dentro)', { ...s, ...todas, k: 1 - s.k }]);
+      if (s.p === 'patamar' || s.p === 'alto') {
+        const aqui = s.k === kDe(s.p);
+        if (!aqui || s.c.length < CORDAS.length) nx.push(['a manivela (de fora)', { ...s, ...todas, k: kDe(s.p) }]);
+      }
     }
     for (const [a, t0] of nx) {
+      if (!ok(a)) continue;
       const t = assenta(t0);
-      // quem está na gaiola vai com ela (o lugar 'gaiola' acompanha o k)
       const kk = key(t);
       if (seen.has(kk)) continue;
       seen.set(kk, { s: t, prev: key(s), a });
@@ -115,44 +134,63 @@ function simula(manivela, para = true) {
     for (let n = seen.get(kk); n.prev; n = seen.get(n.prev)) out.unshift(n.a);
     return out;
   };
-  const chegou = [...seen.entries()].filter(([, n]) => n.s.p === 'alto' || (n.s.p === 'gaiola' && n.s.k === 0));
+  const chegou = [...seen.entries()].filter(([, n]) => noAlto(n.s));
   return { seen, chegou, caminho };
 }
-
-console.log('\nA lógica (todos os estados alcançáveis)');
-const L = simula('repoe');
 const cordasQueimadas = (s) => CORDAS.map((c) => c.id).filter((id) => !s.c.includes(id));
-check(L.chegou.length > 0, `dá para chegar ao alto (${L.seen.size} estados)`);
+
+// ── 2a. A PASSAGEM: a manivela leva sempre ──
+console.log('\nA passagem (a manivela)');
+const P = simula(true);
+const pMin = P.chegou.map(([kk]) => P.caminho(kk)).sort((a, b) => a.length - b.length);
+const soManivela = simula(true, { so: ['subir', 'entrar', 'a manivela'] });
+const viaManivela = soManivela.chegou.map(([kk]) => soManivela.caminho(kk))[0];
+check(viaManivela && viaManivela.join(',') === ['subir a escada', 'a manivela (de fora)', 'entrar na gaiola', 'a manivela (de dentro)'].join(','), `do começo, sem puzzle: ${viaManivela ? viaManivela.join(' → ') : '—'}`);
+// de TODO estado alcançável (com tudo: o fogo, o peso, a manivela, a gaiola parada no meio), o alto se alcança só com o que não pede pensar:
+// andar, recolher, a manivela e, preso na gaiola no meio do poço, o dado no piso dela (o mais simples: ela desce)
+const TUDO = simula(true, { para: false });
+const PASSA = ['subir', 'descer', 'entrar', 'sair', 'recolher', 'a manivela', 'o dado no piso da gaiola'];
+let presos = [], pior = 0;
+let presosVolta = [];
+for (const [, n] of TUDO.seen) {
+  const S = simula(true, { s0: n.s, so: PASSA });
+  if (!S.chegou.length) presos.push(n.s);
+  else pior = Math.max(pior, Math.min(...S.chegou.map(([kk]) => S.caminho(kk).length)));
+  // e a volta: do alto (ou de onde estiver) ao patamar, também só com a manivela
+  const V = simula(true, { s0: n.s, so: PASSA, para: false });
+  if (![...V.seen.values()].some((m) => m.s.p === 'patamar')) presosVolta.push(n.s);
+}
+check(presos.length === 0, `de todos os ${TUDO.seen.size} estados alcançáveis (com o fogo, o peso, a manivela e a gaiola no meio), o alto se alcança só andando, recolhendo e rodando a manivela: no máximo ${pior} ações${presos.length ? ` — presos: ${presos.map((s) => `${s.p}/${s.k}/${s.d}/${s.c.join('')}`).join(', ')}` : ''}`);
+check(presosVolta.length === 0, 'e de todos eles se volta ao patamar (o térreo da Biblioteca) do mesmo jeito: a passagem anda nos dois sentidos');
+check(TUDO.chegou.length > 0 && [...TUDO.seen.values()].some((n) => n.s.k === 0.5), 'a gaiola pode parar no meio do poço (IGUAL segura no meio: o dado posto e recolhido com ela andando); dali, de dentro, o dado no piso a traz ao patamar');
+
+// ── 2b. O CAMINHO SEM A MANIVELA (o puzzle de antes, opcional: o segredo) ──
+console.log('\nO caminho sem a manivela (o segredo)');
+const L = simula(false);
 const sets = new Set(L.chegou.map(([, n]) => cordasQueimadas(n.s).join('+') || 'nada'));
-check(sets.size === 1 && sets.has('k2'), `em TODA 1ª chegada ao alto (${L.chegou.length} estados), a corda queimada desde a última manivela é k2 e só ela: ${[...sets].join(', ')}`);
+check(L.chegou.length > 0 && sets.size === 1 && sets.has('k2'), `sem a manivela, do começo (o jogador embaixo, a gaiola lá em cima), em TODA 1ª chegada ao alto (${L.chegou.length} estados; ${L.seen.size} alcançáveis) a corda queimada é k2 e só ela: ${[...sets].join(', ')}`);
 const melhor = L.chegou.map(([kk]) => L.caminho(kk)).sort((a, b) => a.length - b.length)[0];
 console.log(`  o caminho mais curto (${melhor.length} ações): ${melhor.join(' → ')}`);
-check(melhor.join(',') === ['queimar k2', 'subir a escada', 'entrar na gaiola', 'o dado no cesto'].join(','), 'é a solução da ficha: queimar o PEQUENO, subir, entrar, o dado no cesto');
+check(melhor.join(',') === ['queimar k2', 'subir a escada', 'entrar na gaiola', 'o dado no cesto'].join(','), 'é a solução de antes: queimar o PEQUENO, subir, entrar, o dado no cesto');
 // a armadilha: queimar o GRANDE
 {
-  const T = simula(false); // sem manivela: o que cada queima deixa fazer
+  const T = simula(false, { para: false });
   const desce = (c) => [...T.seen.values()].some((n) => n.s.k === 1 && cordasQueimadas(n.s).join('+') === c);
-  const sobe = (c) => T.chegou.some(([, n]) => cordasQueimadas(n.s).join('+') === c);
-  check(desce('k1') && !sobe('k1'), 'queimar o GRANDE (k1) também traz a gaiola, mas dali ninguém sobe (com o dado no cesto, 1 + 2 = 3 contra 3: IGUAL, a cartela acende)');
+  const sobe = (c) => T.chegou.some(([, n]) => n.s.p === 'gaiola' && cordasQueimadas(n.s).join('+') === c);
+  check(desce('k1') && !sobe('k1'), 'queimar o GRANDE (k1) também traz a gaiola, mas dali ninguém sobe nela (com o dado no cesto, 1 + 2 = 3 contra 3: IGUAL)');
   check(desce('k1+k2') && !sobe('k1+k2'), 'queimar as duas: a gaiola desce e o dado sozinho (2) não a levanta');
   check(!desce('') && !sobe(''), 'sem queimar nada a gaiola não desce (pôr o dado no cesto só a aperta mais lá em cima)');
   check(desce('k2') && sobe('k2'), 'queimar só o PEQUENO: desce, e de dentro o dado a leva (2 + 2 = 4 contra 3)');
-  // de fora: o dado no cesto do patamar manda a gaiola subir vazia; recolher a traz de volta (sem castigo: é a lição de estar dentro)
   const vazia = [...T.seen.values()].some((n) => n.s.p === 'patamar' && n.s.k === 0 && n.s.d === 'cesto');
   check(vazia, 'pôr o dado no cesto do lado de FORA da gaiola: ela sobe vazia (e recolher a traz de volta): o mundo mostra que é preciso estar dentro');
-}
-// a manivela da 2ª rodada (só re-pendura as pedras) abria um atalho
-{
-  const V = simula('so-pedras');
-  const atalho = V.chegou.filter(([, n]) => !cordasQueimadas(n.s).includes('k2') || cordasQueimadas(n.s).includes('k1'));
-  check(atalho.length > 0, `(a ficha antiga) uma manivela que só re-pendura as pedras deixa subir sem a dedução: ${atalho.length ? V.caminho(atalho.sort((a, b) => V.caminho(a[0]).length - V.caminho(b[0]).length)[0][0]).join(' → ') : '—'}`);
-  console.log('  por isso a manivela daqui REPÕE a Casa inteira: as pedras nas cordas e a gaiola lá em cima (IGUAL de novo).');
+  // a gaiola no meio: só com as duas pedras nas cordas (IGUAL sem o dado), e sem a manivela ninguém chega a ela do começo
+  check(![...T.seen.values()].some((n) => n.s.k === 0.5), 'sem a manivela, do começo, a gaiola nunca para no meio (para isso as duas pedras têm de estar nas cordas, e ela no patamar só desce queimando)');
 }
 // os dois sentidos depois de resolvida (área livre): descer de dentro recolhendo, ou com o dado no piso da gaiola
 {
-  const LL = simula('repoe', false);
+  const LL = simula(true, { para: false });
   const desceDeDentro = [...LL.seen.values()].some((n) => n.s.p === 'gaiola' && n.s.k === 1 && cordasQueimadas(n.s).join() === 'k2' && n.s.d === 'mao');
-  check(desceDeDentro, 'depois de subir: dentro da gaiola, recolher o dado a traz de volta ao patamar (a lição do Contrapeso): o elevador anda nos dois sentidos');
+  check(desceDeDentro, 'depois de subir pelo peso: dentro da gaiola, recolher o dado a traz de volta ao patamar (a lição do Contrapeso)');
 }
 
 // ══ 3. A GEOMETRIA (de onde se alcança cada coisa; com as medidas da sala) ══
@@ -317,11 +355,11 @@ function voaFogo9(e, t, c, cy, velha = false) {
   for (const c of CORDAS) {
     // de baixo, na borda do poço (aberta), com o cesto no fundo (o começo)
     // (de baixo, com o cesto no fundo: o arremesso de verdade, logo acima)
-    // do patamar, com o cesto em cima (não é preciso: a manivela repõe e o cesto volta ao fundo; só se registra)
+    // do patamar, com o cesto em cima (só se registra)
     const ptsA = [0.25, 0.5, 0.75].map((t) => ({ x: c.x, y: cestoTop - 0.06 - t * c.comp, z: CZ }));
     doPatamar[c.id] = [{ x: AB.x1 + 0.35, z: CZ }, { x: AB.x1 + 0.35, z: AB.z1 + 0.35 }, { x: 1.6, z: CZ }].some((o) => ptsA.some((p) => arcoLivre({ x: o.x, y: PA.y + EYE - HAND_DY, z: o.z }, p, [cestoBox(cestoTop), ...guardaAb])));
   }
-  console.log(`    (do patamar, com o cesto em cima: ${CORDAS.map((c) => `${c.id} ${doPatamar[c.id] ? 'se alcança' : 'fica atrás da guarda'}`).join(', ')}; não é preciso: a manivela repõe a gaiola lá em cima e o cesto volta ao fundo)`);
+  console.log(`    (do patamar, com o cesto em cima: ${CORDAS.map((c) => `${c.id} ${doPatamar[c.id] ? 'se alcança' : 'fica atrás da guarda'}`).join(', ')}; é por isso que, no caminho sem a manivela, as cordas se queimam de baixo, com o cesto no fundo)`);
   // de baixo não se queima nada com o cesto em cima (a laje do patamar tapa)
   const ptsA = CORDAS.map((c) => ({ x: c.x, y: cestoTop - 0.06 - 0.5 * c.comp, z: CZ }));
   const tapa = ptsA.every((p) => ![-1.6, -0.6, 0.3].some((x) => arcoLivre({ x, y: EYE - HAND_DY, z: PO.z1 + 0.1 }, p, [lajeFrente, lajeTras])));
@@ -359,20 +397,52 @@ function voaFogo9(e, t, c, cy, velha = false) {
 check(Math.abs(TO.y - 8 - 7.3) < 1e-6 && Math.abs(PA.y - 8 + 1.5) < 1e-6, `no mundo, o patamar fica a ${(PA.y - 8).toFixed(1)} (o térreo da Biblioteca) e o alto a +${(TO.y - 8).toFixed(1)} (o 2º andar dela)`);
 
 // ══ 4. O CUSTO DE QUEM NÃO PENSA ══
-console.log('\nO custo (o caminho de quem não pensa)');
+// A MANIVELA, de onde se roda (o motor: a distância no plano, da câmera ao ponto da manivela, até `manivela.r`, olhando para ela; os pés no
+// andar dela, a menos de 0,6 m). De dentro da gaiola: a câmera fica a 0,4 m das grades (o corpo, 0,3, e a grade, 0,1) e, para contar como dentro,
+// até 2 cm da porta (a da direita). Do patamar, de fora: na faixa entre a gaiola e o maciço e no maciço, até o vão da porta nova.
+{
+  const MX = SALA.manivela.x, MZ = Z0 + 0.12 + 0.2, MR = SALA.manivela.r;
+  const alcanca = (x, z) => Math.hypot(x - MX, z - MZ) < MR;
+  let dentro = 0, dentroOk = 0, porta = 0, portaOk = 0;
+  for (let x = GA.x0 + 0.4; x <= GA.x1 - 0.02 + 1e-9; x += 0.02)
+    for (let z = GA.z0 + 0.4; z <= GA.z1 - 0.4 + 1e-9; z += 0.02) {
+      dentro++;
+      if (alcanca(x, z)) dentroOk++;
+      if (x >= GA.x1 - 0.32) {
+        porta++;
+        if (alcanca(x, z)) portaOk++;
+      }
+    }
+  check(portaOk === porta && dentroOk / dentro > 0.3, `de dentro da gaiola, a manivela se roda de toda a faixa da porta (${portaOk} de ${porta} pontos, os últimos 30 cm) e de ${Math.round((100 * dentroOk) / dentro)}% do piso: quem entra pela porta já está ao alcance`);
+  // de fora, no patamar: a faixa de 30 cm entre a porta da gaiola e o maciço, e o maciço até 1,5 m da parede do fundo (o corpo fora da caixa da manivela)
+  let fora = 0, foraOk = 0;
+  for (let x = GA.x1 + 0.3; x <= X1 - 0.3 + 1e-9; x += 0.02)
+    for (let z = Z0 + 0.12 + 0.08 + 0.29 + 0.3; z <= Z0 + 1.5; z += 0.02) {
+      fora++;
+      if (alcanca(x, z)) foraOk++;
+    }
+  check(foraOk === fora, `de fora, no patamar e no alto (o mesmo lugar, 8,8 m acima), a manivela se roda de todo o canto dela (${foraOk} de ${fora} pontos)`);
+  const doVao = Math.hypot(X1 - 0.3 - MX, SALA.portaNova.z - MZ);
+  check(doVao > MR, `do vão da porta nova (${doVao.toFixed(2)} m) ela não aparece: é preciso ir até o canto da gaiola`);
+}
+
+// ══ 4. O CUSTO: a passagem, e o segredo na régua (docs/DIFICULDADE.md) ══
+console.log('\nO custo');
 const tQueima = 1.2 + 0.3 + 0.8; // mirar e arremessar, a cena do dado, a corda
 const tDesce = CURSO / 1.0 + 1.0; // a gaiola desce (1 m/s, o arranque)
 const tSobe = 5 + nDeg * ES.piso / 4.2 + 2; // subir a escada (e entrar)
-const tTenta = 1.5 + 0.6 + 1.2; // o dado no cesto, a Casa pesa (a cartela acende)
-const tManivela = CURSO / 1.2 + 1.5; // a manivela: a gaiola volta lá para cima, as pedras sobem
-const tVolta = nDeg * ES.piso / 4.2 + 2 + tQueima; // descer e queimar de novo (ou queimar do patamar)
+const tTenta = 1.5 + 0.6 + 1.2; // o dado no cesto, a Casa pesa
+const tManivela = CURSO / 1.2 + 1.5; // a manivela: a gaiola anda de um andar ao outro (1,2 m/s), as pedras sobem
+const passagem = tSobe + 2 * (1.5 + tManivela);
+console.log(`  a passagem: subir a escada, a manivela (a gaiola vem), entrar, a manivela (ela sobe): ~${Math.round(passagem)} s, sem pensar`);
 const certo = tQueima + tDesce + tSobe + tTenta + CURSO;
 const errado = tQueima + tDesce + tSobe + tTenta + tManivela;
-console.log(`  uma tentativa certa: ~${Math.round(certo)} s; uma errada (queimar o GRANDE ou as duas) e a manivela: ~${Math.round(errado)} s, sem escuro (área livre)`);
-console.log(`  chutar uma corda (k1 ou k2, sem ler): 1,5 tentativa na média (~${Math.round(certo + errado / 2)} s); o hábito «tirar o grande» erra sempre a 1ª (~${Math.round(certo + errado)} s)`);
-console.log(`  chutar entre as três queimas (k1, k2, as duas): 2 na média (~${Math.round(certo + errado)} s)`);
-console.log('  quem lê: 1 (o dado vai ter de levantar 3 de dentro: o cesto precisa ficar com 2, então sai o PEQUENO)');
-console.log('  o erro dá a resposta: no IGUAL, a cartela acende, a gaiola não sai do lugar, e as contas que sobram são duas (1 + 2 = 3).');
+console.log(`  o caminho sem a manivela: uma tentativa certa ~${Math.round(certo)} s; uma errada e a manivela ~${Math.round(errado)} s (sem escuro: área livre)`);
+// A RÉGUA (L1: todo segredo, p1 ≤ 1/1000 e o testador ideal ≥ 5 vezes o pensar). O espaço do segredo são as queimas (k1, k2, as duas): três.
+const N = 3, tPensar = 60;
+const tIdeal = certo + errado; // (o testador que não lê: k1 primeiro, o hábito «tirar o grande»; na média 2 tentativas entre três)
+const cumpre = 1 / N <= 1 / 1000 && tIdeal >= 5 * tPensar;
+console.log(`  ${cumpre ? '✓' : '!'} a régua do segredo: N = ${N} (p1 = 1 em ${N}); o testador ~${Math.round(tIdeal)} s contra ~${tPensar} s de pensar: ${cumpre ? 'cumpre' : 'NÃO cumpre a L1 (fácil demais para segredo; DESIGN.md §179: a decisão é do Pedro)'}`);
 
 // ══ O MUSEU QUE PESA NOMES (opcional; HISTORIA.md B10; ainda não está no jogo: a Biblioteca não mudou) ══
 // Com o Peso, cada pedestal vira uma balança: num prato o objeto, no outro a plaquinha com o nome talhado. «O nome pesa igual à coisa»: todas ficam
@@ -395,5 +465,5 @@ const abre = PED.map((_, i) => resolve(i)).map((r, i) => ({ i, ok: r[6] === 'mei
 check(abre.length === 1 && abre[0].i === 6, 'um lugar só põe o Museu inteiro no meio (menos a chave vazia): o dado do jogador no prato do DADO');
 check(PED.every((_, i) => resolve(i)[7] !== 'meio'), 'a CHAVE vazia não fica no meio com nada: é a exceção que se vê, e o puzzle não depende dela');
 
-console.log(fail ? '\nFALHOU' : '\nOK: o elevador tem uma saída só (queimar o PEQUENO e subir de dentro), a armadilha fecha, a manivela não abre atalho, tudo se alcança de onde se precisa; o Museu, um lugar só.');
+console.log(fail ? '\nFALHOU' : '\nOK: a manivela leva sempre (de todo estado, nos dois sentidos); sem ela, a subida pelo peso tem uma saída só (queimar o PEQUENO e subir de dentro) e a armadilha fecha; tudo se alcança de onde se precisa; o Museu, um lugar só.');
 process.exit(fail ? 1 : 0);

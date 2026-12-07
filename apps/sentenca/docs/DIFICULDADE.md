@@ -249,7 +249,7 @@ N = tentativas que a sala julga; c = a montagem inteira; T pensar estimado. Toda
 | s6 As Gangorras | 144 · 1 em 144 | 25 min / 8 min | 2 1 2 0 1 | — | **sobe** · **feito (07/12, `DESIGN.md` §174): acender para gastar (oito gangorras, três com pedra; a porta só com DIZER, sem número; o julgamento na placa); 2048 · 1 em 2048 (com os nove braseiros 1 em 115 488); ~10 h / 12 min, o testador ideal ~7 h; quem acertou as calhas e não sabe a ordem ~5 min (o elo mais fraco); 3 2 2 1 3, faixa 3** |
 | s7 A Balança Acesa | 40 · 1 em 40 | 7 min / 6 min | 1 0 1 0 0 | — | **refazer** · **feito (06/12, §18): 4374 · 1 em 4374, 14,5 h / 15 min, 3 2 2 1 3, faixa 3** |
 | s8 As Pontes Levadiças | 8 conjuntos de cordas · 1 em 8 | 6 min / 6 min | 2 1 2 2 0 | — | **refazer** · **feito (06/12, §19): 1728 · 1 em 1728, 3 h / 15 min, 3 2 2 2 3, faixa 3** |
-| s9 O elevador | 4 · 1 em 4 | 30 s / 1 min | 1 1 2 1 0 | — | **refazer** (passagem sem puzzle, ou puzzle pela lei) |
+| s9 O elevador | 4 · 1 em 4 | 30 s / 1 min | 1 1 2 1 0 | — | **refazer** (passagem sem puzzle, ou puzzle pela lei) · **feito (07/12, `DESIGN.md` §179): passagem pela manivela; o caminho sem ela (1 em 3) fica sem recompensa e abaixo da régua, à espera do Pedro** |
 | s10 O Arquivo Alto | 64 · 1 em 64 | 12 min / 6 min | 1 0 1 1 0 | — | **refazer** · **feito (06/12, §17): 8192 · 1 em 8192, 11 h / 20 min, 3 2 2 2 3, faixa 3** |
 | s11 · C8 | ~1 h ao acaso | 1 h / 15 min | 2 2 2 3 3 | 4 | **fica** |
 | s12 A Lacuna | 420 escritas · 1 em 420 | 1,5 h / 8 min | 2 1 2 0 2 | — | **sobe** · **feito (07/12, `DESIGN.md` §177): dois nomes repetidos (UM pequeno e grande, CINCO e CINCO), três casas, a Casa cumpre a ordem inteira casa por casa (a pedra pega não responde mais) ou nada; 21 952 · 1 em 21 952; ~97 h / 15 min, quem não lê ~6,4 h; o elo mais fraco, quem copia as palavras que vê e acende de graça, ~22 min; 3 2 2 1 3, faixa 3** |
@@ -305,7 +305,7 @@ a mensagem, tirar as ajudas da seção 7): 2 sessões, e vale para os dois capí
     vista, acender de graça e guardar o que subiu achava a ordem em ~2 min: a Casa passou a cumprir a ordem INTEIRA ou nada (a L2 das salas de ordem)]**
 11. **s3, subir**: a placa da porta do lado de baixo, alcançável só de dentro do elevador DESCENDO (o dado tem de ir junto e voltar a pesar): o
     andarilho passa de 5 × o pensar. 1 sessão.
-12. **s9**: a gaiola sobe pela manivela (passagem sem puzzle obrigatório); o puzzle da gaiola vira segredo, pela lei. Meia sessão.
+12. **s9**: a gaiola sobe pela manivela (passagem sem puzzle obrigatório); o puzzle da gaiola vira segredo, pela lei. Meia sessão. **[Feito em 07/12, `DESIGN.md` §179: a passagem pela manivela (de fora chama, de dentro leva; provado de todo estado). O caminho sem a manivela ficou, com a solução única (k2), mas sem recompensa (não há folha nem gema livre) e abaixo da L1 dos segredos (1 em 3): a decisão é do Pedro; uma proposta para ele virar segredo de verdade no §179]**
 
 ### 11.3 Capítulo 1 (publicado): o que subir, por prioridade
 | prioridade | sala | hoje | o que subir |
