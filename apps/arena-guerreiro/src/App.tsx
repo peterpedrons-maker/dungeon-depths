@@ -3,7 +3,14 @@ import { Game, type HudState } from "@/game/Game";
 import type { Action } from "@/game/input";
 import { isMuted, setMuted, unlockAudio } from "@/game/audio";
 
-const SKILL_GLYPHS = ["⟲", "➤", "⛰", "✦"];
+const SKILL_GLYPHS: Record<string, string[]> = {
+  sword: ["⟲", "➤", "⛰", "✦"],
+  greatsword: ["⟲", "➤", "⛰", "✦"],
+  axe: ["⟲", "➤", "⛰", "✦"],
+  bow: ["⋔", "➶", "☂", "✸"],
+  staff: ["❄", "ϟ", "☄", "◉"],
+};
+const WEAPON_GLYPH: Record<string, string> = { sword: "†", greatsword: "⚔", axe: "ᚩ", bow: "➹", staff: "⚚" };
 const SKILL_ACTIONS: Action[] = ["s1", "s2", "s3", "s4"];
 
 export default function App() {
@@ -73,10 +80,27 @@ export default function App() {
       )}
       {hud?.move && <div className="move-name">{hud.move}</div>}
 
+      {hud && (
+        <div className={`weaponbar${touch ? " touch" : ""}`}>
+          {hud.weapons.map((w, i) => (
+            <button
+              key={w.id}
+              className={`weapon${hud.weapon === w.id ? " on" : ""}`}
+              onPointerDown={() => press(`w${i + 1}` as Action)}
+              title={w.name}
+            >
+              <span className="wglyph">{WEAPON_GLYPH[w.id]}</span>
+              {!touch && <span className="key">{i + 1}</span>}
+              <span className="wname">{w.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className={`skillbar${touch ? " touch" : ""}`}>
         {hud?.cooldowns.map((c, i) => (
           <button key={c.key} className={`skill${c.left > 0 ? " cd" : ""}`} onPointerDown={() => press(SKILL_ACTIONS[i])} title={c.name}>
-            <span className="glyph">{SKILL_GLYPHS[i]}</span>
+            <span className="glyph">{SKILL_GLYPHS[hud.weapon][i]}</span>
             {!touch && <span className="key">{c.key}</span>}
             {c.left > 0 && (
               <>
@@ -126,7 +150,11 @@ export default function App() {
               </tr>
               <tr>
                 <td>U I O P</td>
-                <td>Redemoinho · Investida · Terremoto · Lâmina Celestial</td>
+                <td>skills da arma (corpo a corpo: Redemoinho · Investida · Terremoto · Lâmina Celestial; arco e cajado têm as suas)</td>
+              </tr>
+              <tr>
+                <td>1–5 / Q E</td>
+                <td>trocar de arma: espada, montante, machado, arco, cajado</td>
               </tr>
               <tr>
                 <td>T</td>
@@ -143,7 +171,7 @@ export default function App() {
             </tbody>
           </table>
           {touch && <p className="tip">No toque: analógico · ⚔ ataque · ⤒ lançador · ▲ pulo · » rolamento · botões de skill acima</p>}
-          <p className="tip">Dica: J J J → K → (no ar) J J J → K</p>
+          <p className="tip">Dica: J J J → K → (no ar) J J J → K · os bonecos agora revidam — role (Shift) pra desviar</p>
           <p className="tip dim">toque pra fechar</p>
         </div>
       )}

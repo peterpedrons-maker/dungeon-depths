@@ -239,6 +239,68 @@ const RAISE_HIGH: PoseDef = {
   shinR: [12, 0, 0],
 };
 
+const GS_IDLE: PoseDef = P(STANCE, {
+  h: -0.11,
+  hips: [0, -12, 0],
+  chest: [6, 10, 0],
+  upperArmR: [-35, 25, -8],
+  foreArmR: [-55, 0, 0],
+  handR: [40, 0, 0],
+  upperArmL: [-35, -15, 12],
+  foreArmL: [-60, 0, 0],
+});
+const AX_IDLE: PoseDef = P(STANCE, {
+  h: -0.11,
+  hips: [0, -14, 0],
+  chest: [8, 8, 0],
+  upperArmR: [-30, 20, -10],
+  foreArmR: [-70, 0, 0],
+  handR: [20, 0, 0],
+  upperArmL: [-35, -15, 12],
+  foreArmL: [-60, 0, 0],
+});
+const BOW_IDLE: PoseDef = P(STANCE, {
+  hips: [0, -10, 0],
+  chest: [4, 4, 0],
+  upperArmR: [5, 0, -12],
+  foreArmR: [-25, 0, 0],
+  handR: [0, 0, 0],
+  upperArmL: [-25, 0, 16],
+  foreArmL: [-35, 90, 0],
+  handL: [0, 0, 0],
+});
+// arqueiro de lado: ombro esquerdo aponta pro alvo, braço esquerdo estendido segurando o arco em pé
+const BOW_AIM: PoseDef = {
+  h: -0.1,
+  hips: [0, -45, 0],
+  spine: [4, -15, 0],
+  chest: [0, -30, 0],
+  head: [0, 80, 0],
+  upperArmL: [0, 0, 84],
+  foreArmL: [0, 90, 0],
+  handL: [0, 0, 0],
+  clavicleL: [0, 10, 0],
+  thighL: [-28, 0, 12],
+  shinL: [22, 0, 0],
+  thighR: [18, 0, -10],
+  shinR: [16, 0, 0],
+  footR: [-30, 0, 0],
+};
+const BOW_DRAW0: PoseDef = { upperArmR: [-40, 0, -50], foreArmR: [-80, 0, 0], handR: [0, 0, 0] };
+const BOW_DRAWN: PoseDef = { upperArmR: [-8, 0, -84], foreArmR: [-140, 0, 0], handR: [0, 0, 0], clavicleR: [0, -14, 0] };
+const BOW_LOOSE: PoseDef = { upperArmR: [-8, 0, -96], foreArmR: [-70, 0, 0], handR: [0, 0, 0] };
+const STAFF_THRUST: PoseDef = {
+  h: -0.16,
+  hips: [8, 10, 0],
+  spine: [12, 5, 0],
+  chest: [4, 15, 0],
+  head: [-10, -25, 0],
+  upperArmR: [-82, 0, -5],
+  foreArmR: [-4, 0, 0],
+  handR: [90, 0, 0],
+  clavicleR: [0, 18, 0],
+};
+
 const DEFS: Record<string, ClipDef> = {
   idle: {
     dur: 1.6,
@@ -709,6 +771,275 @@ const DEFS: Record<string, ClipDef> = {
     ],
   },
 
+  // ---------------------------------------------------------------- montante (duas mãos)
+  gsIdle: {
+    dur: 1.8,
+    loop: true,
+    keys: [
+      { t: 0, p: GS_IDLE },
+      { t: 0.9, p: P(GS_IDLE, { h: -0.13, chest: [8, -6, 0] }) },
+      { t: 1.8, p: GS_IDLE },
+    ],
+  },
+  gs1: {
+    dur: 0.66,
+    keys: [
+      { t: 0, p: P(GS_IDLE, { h: -0.12 }) },
+      { t: 0.14, p: P(LUNGE_L, { h: -0.16, hips: [6, -40, 0], spine: [10, -10, 0], chest: [0, -35, 0], head: [0, 60, 0], upperArmR: [-5, -20, -76], foreArmR: [-15, 0, 0], handR: [82, 0, 0], clavicleR: [0, -18, -10] }), e: "out" },
+      { t: 0.24, p: P(LUNGE_L, { h: -0.22, hips: [10, 15, 0], spine: [14, 10, 0], chest: [4, 35, 0], head: [0, -45, 0], upperArmR: [-5, 45, -84], foreArmR: [-5, 0, 0], handR: [88, 0, 0], clavicleR: [0, 25, 4] }), e: "snap" },
+      { t: 0.34, p: P(LUNGE_L, { h: -0.22, hips: [10, 30, 0], spine: [14, 15, 0], chest: [4, 55, 0], head: [0, -70, 0], upperArmR: [0, 85, -74], foreArmR: [-10, 0, 0], handR: [82, 0, 0] }), e: "out" },
+      { t: 0.66, p: P(GS_IDLE, { h: -0.14 }) },
+    ],
+  },
+  gs2: {
+    dur: 0.64,
+    keys: [
+      { t: 0, p: P(GS_IDLE, { h: -0.12 }) },
+      { t: 0.12, p: P(LUNGE_R, { h: -0.24, hips: [14, 30, 0], spine: [16, 10, 0], chest: [6, 30, 0], head: [-10, -40, 0], upperArmR: [35, 70, -55], foreArmR: [-10, 0, 0], handR: [92, 0, 0] }), e: "out" },
+      { t: 0.22, p: P(LUNGE_R, { h: 0.0, hips: [-8, -20, 0], spine: [-8, -10, 0], chest: [-8, -25, 0], head: [10, 30, 0], upperArmR: [-160, -20, -30], foreArmR: [-5, 0, 0], handR: [90, 0, 0], clavicleR: [0, 0, -16] }), e: "snap" },
+      { t: 0.36, p: P(LUNGE_R, { h: -0.02, hips: [-8, -25, 0], chest: [-10, -30, 0], upperArmR: [-170, -30, -35], foreArmR: [-10, 0, 0], handR: [90, 0, 0] }) },
+      { t: 0.64, p: P(GS_IDLE, { h: -0.14 }) },
+    ],
+  },
+  gs3: {
+    dur: 0.92,
+    keys: [
+      { t: 0, p: P(GS_IDLE, { h: -0.16 }) },
+      { t: 0.3, p: P(OVERHEAD, { h: 0.04, chest: [-18, 0, 0] }), e: "out" },
+      { t: 0.38, p: P(SLAM, { h: -0.34, hips: [26, 0, 0], spine: [22, 0, 0] }), e: "snap" },
+      { t: 0.62, p: P(SLAM, { h: -0.32, hips: [24, 0, 0], spine: [20, 0, 0] }) },
+      { t: 0.92, p: GS_IDLE },
+    ],
+  },
+  gsAir1: {
+    dur: 0.46,
+    keys: [
+      { t: 0, p: P(SLASH1_WIND, AIR_LEGS, { h: 0, chest: [0, -35, 0] }) },
+      { t: 0.14, p: P(SLASH1_HIT, AIR_LEGS, { h: 0, chest: [0, 40, 0] }), e: "snap" },
+      { t: 0.24, p: P(SLASH1_FOLLOW, AIR_LEGS, { h: 0, chest: [0, 60, 0] }), e: "out" },
+      { t: 0.46, p: P(SLASH1_FOLLOW, AIR_LEGS, { h: 0 }) },
+    ],
+  },
+  gsAir2: {
+    dur: 0.52,
+    keys: [
+      { t: 0, p: P(OVERHEAD, AIR_LEGS, { h: 0, hips: [-20, 0, 0] }) },
+      { t: 0.16, p: P(OVERHEAD, AIR_LEGS, { h: 0, hips: [-25, 0, 0], upperArmR: [-178, 0, -10] }), e: "out" },
+      { t: 0.24, p: P(SLAM, AIR_LEGS, { h: 0, hips: [35, 0, 0] }), e: "snap" },
+      { t: 0.52, p: P(SLAM, AIR_LEGS, { h: 0, hips: [20, 0, 0] }) },
+    ],
+  },
+
+  // ---------------------------------------------------------------- machado (duas mãos)
+  axIdle: {
+    dur: 1.8,
+    loop: true,
+    keys: [
+      { t: 0, p: AX_IDLE },
+      { t: 0.9, p: P(AX_IDLE, { h: -0.13, chest: [8, -8, 0] }) },
+      { t: 1.8, p: AX_IDLE },
+    ],
+  },
+  ax1: {
+    dur: 0.58,
+    keys: [
+      { t: 0, p: P(AX_IDLE, { h: -0.12 }) },
+      { t: 0.16, p: P(LUNGE_L, { h: -0.04, hips: [-6, -25, 0], spine: [-6, -10, 0], chest: [-10, -30, 0], head: [6, 40, 0], upperArmR: [-160, -25, -45], foreArmR: [-35, 0, 0], handR: [60, 0, 0], clavicleR: [0, 0, -14] }), e: "out" },
+      { t: 0.24, p: P(LUNGE_L, { h: -0.28, hips: [22, 20, 0], spine: [20, 10, 0], chest: [16, 30, 0], head: [-30, -35, 0], upperArmR: [-35, 55, -25], foreArmR: [-5, 0, 0], handR: [80, 0, 0], clavicleR: [0, 20, 6] }), e: "snap" },
+      { t: 0.4, p: P(LUNGE_L, { h: -0.26, hips: [20, 22, 0], spine: [18, 10, 0], chest: [14, 32, 0], head: [-25, -35, 0], upperArmR: [-25, 60, -20], foreArmR: [-5, 0, 0], handR: [82, 0, 0] }) },
+      { t: 0.58, p: P(AX_IDLE, { h: -0.14 }) },
+    ],
+  },
+  ax2: {
+    dur: 0.56,
+    keys: [
+      { t: 0, p: P(SLASH2_WIND, LUNGE_R, { upperArmR: [-20, 110, -60] }) },
+      { t: 0.1, p: P(SLASH2_WIND, LUNGE_R, { upperArmR: [-20, 125, -60], chest: [0, 50, 0] }), e: "out" },
+      { t: 0.18, p: P(SLASH2_HIT, LUNGE_R, { h: -0.2 }), e: "snap" },
+      { t: 0.28, p: P(SLASH2_FOLLOW, LUNGE_R, { h: -0.2, chest: [0, -40, 0] }), e: "out" },
+      { t: 0.56, p: P(AX_IDLE, { h: -0.14 }) },
+    ],
+  },
+  ax3: {
+    dur: 0.9,
+    keys: [
+      { t: 0, p: P(AX_IDLE, { h: -0.16 }) },
+      { t: 0.12, p: P(STANCE, { h: -0.3, spine: [25, 0, 0], thighL: [-60, 0, 8], shinL: [90, 0, 0], thighR: [-10, 0, -8], shinR: [90, 0, 0], footR: [-70, 0, 0] }), e: "out" },
+      { t: 0.32, p: P(OVERHEAD, AIR_LEGS, { h: 0.28, chest: [-20, 0, 0] }), e: "out" },
+      { t: 0.4, p: P(SLAM, { h: -0.38, hips: [28, 0, 0], spine: [25, 0, 0] }), e: "snap" },
+      { t: 0.62, p: P(SLAM, { h: -0.34, hips: [26, 0, 0], spine: [22, 0, 0] }) },
+      { t: 0.9, p: AX_IDLE },
+    ],
+  },
+  axAir1: {
+    dur: 0.52,
+    keys: [
+      { t: 0, p: P(flipSlash(), { hips: [-20, 0, 0] }) },
+      { t: 0.12, p: P(flipSlash(), { hips: [100, 0, 0] }), e: "lin" },
+      { t: 0.24, p: P(flipSlash(), { hips: [220, 0, 0] }), e: "lin" },
+      { t: 0.36, p: P(flipSlash(), { hips: [340, 0, 0] }), e: "lin" },
+      { t: 0.52, p: fallPose(0), e: "out" },
+    ],
+  },
+
+  // ---------------------------------------------------------------- arco
+  bowIdle: {
+    dur: 1.8,
+    loop: true,
+    keys: [
+      { t: 0, p: BOW_IDLE },
+      { t: 0.9, p: P(BOW_IDLE, { h: -0.08, chest: [6, 4, 0] }) },
+      { t: 1.8, p: BOW_IDLE },
+    ],
+  },
+  bowShot: {
+    dur: 0.42,
+    keys: [
+      { t: 0, p: P(BOW_AIM, BOW_DRAW0) },
+      { t: 0.12, p: P(BOW_AIM, BOW_DRAWN), e: "out" },
+      { t: 0.16, p: P(BOW_AIM, BOW_LOOSE), e: "snap" },
+      { t: 0.42, p: P(BOW_AIM, BOW_LOOSE, { h: -0.06 }) },
+    ],
+  },
+  bowPower: {
+    dur: 0.78,
+    keys: [
+      { t: 0, p: P(BOW_AIM, BOW_DRAW0) },
+      { t: 0.2, p: P(BOW_AIM, BOW_DRAWN, { h: -0.14, chest: [-6, -40, 0] }), e: "out" },
+      { t: 0.5, p: P(BOW_AIM, BOW_DRAWN, { h: -0.15, chest: [-8, -42, 0], upperArmR: [-12, 0, -82] }) },
+      { t: 0.54, p: P(BOW_AIM, BOW_LOOSE, { h: -0.12 }), e: "snap" },
+      { t: 0.78, p: P(BOW_AIM, BOW_LOOSE, { h: -0.08 }) },
+    ],
+  },
+  bowSky: {
+    dur: 0.8,
+    keys: [
+      { t: 0, p: P(BOW_AIM, BOW_DRAW0) },
+      { t: 0.22, p: P(BOW_AIM, BOW_DRAWN, { h: -0.12, hips: [-14, -40, 0], spine: [-14, 0, 0], chest: [-24, -35, 0], head: [-20, 30, 0] }), e: "out" },
+      { t: 0.44, p: P(BOW_AIM, BOW_DRAWN, { h: -0.12, hips: [-16, -40, 0], spine: [-16, 0, 0], chest: [-26, -35, 0], head: [-22, 30, 0] }) },
+      { t: 0.48, p: P(BOW_AIM, BOW_LOOSE, { hips: [-16, -40, 0], spine: [-16, 0, 0], chest: [-26, -35, 0] }), e: "snap" },
+      { t: 0.8, p: BOW_IDLE },
+    ],
+  },
+  bowAir: {
+    dur: 0.36,
+    keys: [
+      { t: 0, p: P(BOW_AIM, BOW_DRAW0, AIR_LEGS, { h: 0, spine: [20, 0, 0] }) },
+      { t: 0.1, p: P(BOW_AIM, BOW_DRAWN, AIR_LEGS, { h: 0, spine: [22, 0, 0] }), e: "out" },
+      { t: 0.14, p: P(BOW_AIM, BOW_LOOSE, AIR_LEGS, { h: 0, spine: [22, 0, 0] }), e: "snap" },
+      { t: 0.36, p: P(BOW_AIM, BOW_LOOSE, AIR_LEGS, { h: 0 }) },
+    ],
+  },
+  backflipShot: {
+    dur: 0.62,
+    keys: [
+      { t: 0, p: P(TUCK, { hips: [-10, 0, 0] }) },
+      { t: 0.12, p: P(TUCK, { hips: [-120, 0, 0] }), e: "lin" },
+      { t: 0.24, p: P(TUCK, { hips: [-240, 0, 0] }), e: "lin" },
+      { t: 0.34, p: P(BOW_AIM, BOW_DRAWN, AIR_LEGS, { h: 0, hips: [-350, -40, 0] }), e: "lin" },
+      { t: 0.4, p: P(BOW_AIM, BOW_LOOSE, AIR_LEGS, { h: 0, hips: [0, -40, 0] }), e: "snap" },
+      { t: 0.62, p: fallPose(0) },
+    ],
+  },
+
+  // ---------------------------------------------------------------- cajado
+  staffCast: {
+    dur: 0.4,
+    keys: [
+      { t: 0, p: STANCE },
+      { t: 0.09, p: P(STANCE, { h: -0.1, hips: [0, -25, 0], chest: [0, -25, 0], upperArmR: [25, 0, -22], foreArmR: [-105, 0, 0], handR: [85, 0, 0], clavicleR: [0, -14, 0] }), e: "out" },
+      { t: 0.15, p: P(LUNGE_L, STAFF_THRUST), e: "snap" },
+      { t: 0.4, p: P(STANCE, { h: -0.1 }) },
+    ],
+  },
+  staffCast2: {
+    dur: 0.4,
+    keys: [
+      { t: 0, p: STANCE },
+      { t: 0.09, p: P(STANCE, { h: -0.1, hips: [0, 25, 0], chest: [0, 30, 0], upperArmR: [-60, 70, -40], foreArmR: [-30, 0, 0], handR: [80, 0, 0] }), e: "out" },
+      { t: 0.15, p: P(LUNGE_R, STAFF_THRUST, { hips: [8, -5, 0], chest: [4, -10, 0] }), e: "snap" },
+      { t: 0.4, p: P(STANCE, { h: -0.1 }) },
+    ],
+  },
+  staffBig: {
+    dur: 0.72,
+    keys: [
+      { t: 0, p: STANCE },
+      { t: 0.28, p: P(RAISE_HIGH, { h: 0.0, chest: [-14, 0, 0] }), e: "out" },
+      { t: 0.36, p: P(LUNGE_L, STAFF_THRUST, { h: -0.22, spine: [20, 5, 0] }), e: "snap" },
+      { t: 0.5, p: P(LUNGE_L, STAFF_THRUST, { h: -0.2, spine: [18, 5, 0] }) },
+      { t: 0.72, p: STANCE },
+    ],
+  },
+  staffSlam: {
+    dur: 0.66,
+    keys: [
+      { t: 0, p: STANCE },
+      { t: 0.2, p: P(RAISE_HIGH, { h: 0.04 }), e: "out" },
+      {
+        t: 0.28,
+        p: P(STANCE, { h: -0.26, spine: [20, 0, 0], chest: [10, 0, 0], head: [-20, 0, 0], upperArmR: [-40, 0, -12], foreArmR: [-40, 0, 0], handR: [-60, 0, 0], thighL: [-55, 0, 8], shinL: [80, 0, 0], thighR: [10, 0, -8], shinR: [60, 0, 0], footR: [-60, 0, 0] }),
+        e: "snap",
+      },
+      { t: 0.46, p: P(STANCE, { h: -0.24, spine: [18, 0, 0], upperArmR: [-40, 0, -12], foreArmR: [-40, 0, 0], handR: [-60, 0, 0] }) },
+      { t: 0.66, p: STANCE },
+    ],
+  },
+  staffAir: {
+    dur: 0.36,
+    keys: [
+      { t: 0, p: P(STANCE, AIR_LEGS, { h: 0, upperArmR: [25, 0, -22], foreArmR: [-105, 0, 0], handR: [85, 0, 0] }) },
+      { t: 0.1, p: P(STAFF_THRUST, AIR_LEGS, { h: 0, upperArmR: [-60, 0, -5] }), e: "snap" },
+      { t: 0.36, p: P(STAFF_THRUST, AIR_LEGS, { h: 0 }) },
+    ],
+  },
+
+  // ---------------------------------------------------------------- reações
+  hurt: {
+    dur: 0.42,
+    keys: [
+      { t: 0, p: STANCE },
+      {
+        t: 0.05,
+        p: P(STANCE, { h: -0.12, hips: [-12, 0, 0], spine: [-14, 0, 0], chest: [-16, 0, 0], head: [-24, 0, 0], upperArmL: [20, 0, 50], foreArmL: [-30, 0, 0], upperArmR: [10, 0, -45], foreArmR: [-40, 0, 0], thighL: [-30, 0, 8], shinL: [30, 0, 0] }),
+        e: "snap",
+      },
+      { t: 0.42, p: STANCE },
+    ],
+  },
+  eWalk: {
+    dur: 0.72,
+    loop: true,
+    keys: [
+      { t: 0, p: dummyWalk(1) },
+      { t: 0.18, p: dummyPass(1) },
+      { t: 0.36, p: dummyWalk(-1) },
+      { t: 0.54, p: dummyPass(-1) },
+      { t: 0.72, p: dummyWalk(1) },
+    ],
+  },
+  eAttack: {
+    dur: 1.05,
+    keys: [
+      { t: 0, p: dummyIdle(0) },
+      {
+        t: 0.42,
+        p: { h: 0.02, hips: [-8, 0, 0], spine: [-10, 0, 0], chest: [-16, 0, 0], head: [10, 0, 0], upperArmL: [-160, 0, 25], upperArmR: [-160, 0, -25], foreArmL: [-30, 0, 0], foreArmR: [-30, 0, 0], thighL: [-15, 0, 6], shinL: [15, 0, 0], thighR: [10, 0, -6], shinR: [10, 0, 0] },
+        e: "out",
+      },
+      {
+        t: 0.52,
+        p: { h: -0.12, hips: [18, 0, 0], spine: [16, 0, 0], chest: [20, 0, 0], head: [-20, 0, 0], upperArmL: [-55, 0, 12], upperArmR: [-55, 0, -12], foreArmL: [-10, 0, 0], foreArmR: [-10, 0, 0], thighL: [-40, 0, 6], shinL: [40, 0, 0], thighR: [20, 0, -6], shinR: [20, 0, 0], footR: [-30, 0, 0] },
+        e: "snap",
+      },
+      {
+        t: 0.75,
+        p: { h: -0.1, hips: [14, 0, 0], spine: [12, 0, 0], chest: [16, 0, 0], head: [-14, 0, 0], upperArmL: [-50, 0, 14], upperArmR: [-50, 0, -14], thighL: [-36, 0, 6], shinL: [36, 0, 0], thighR: [18, 0, -6], shinR: [18, 0, 0], footR: [-28, 0, 0] },
+      },
+      { t: 1.05, p: dummyIdle(0) },
+    ],
+  },
+
   // ---------------------------------------------------------------- bonecos de treino
   eIdle: {
     dur: 2.2,
@@ -956,6 +1287,47 @@ function flipSlash(): PoseDef {
     upperArmL: [-30, 0, 35],
     foreArmL: [-40, 0, 0],
   });
+}
+
+function dummyWalk(side: 1 | -1): PoseDef {
+  const f = side === 1 ? "L" : "R";
+  const b = side === 1 ? "R" : "L";
+  return {
+    h: -0.03,
+    hips: [4, 0, 6 * side],
+    spine: [4, 0, -4 * side],
+    chest: [0, -6 * side, 0],
+    head: [0, 6 * side, 4 * side],
+    upperArmL: [side === 1 ? 25 : -25, 0, 20],
+    upperArmR: [side === 1 ? -25 : 25, 0, -20],
+    foreArmL: [-15, 0, 0],
+    foreArmR: [-15, 0, 0],
+    [`thigh${f}`]: [-30, 0, 0],
+    [`shin${f}`]: [10, 0, 0],
+    [`foot${f}`]: [15, 0, 0],
+    [`thigh${b}`]: [22, 0, 0],
+    [`shin${b}`]: [30, 0, 0],
+    [`foot${b}`]: [-15, 0, 0],
+  } as PoseDef;
+}
+
+function dummyPass(side: 1 | -1): PoseDef {
+  const st = side === 1 ? "L" : "R";
+  const sw = side === 1 ? "R" : "L";
+  return {
+    h: 0.02,
+    hips: [4, 0, 0],
+    spine: [4, 0, 0],
+    upperArmL: [0, 0, 22],
+    upperArmR: [0, 0, -22],
+    foreArmL: [-15, 0, 0],
+    foreArmR: [-15, 0, 0],
+    [`thigh${st}`]: [0, 0, 0],
+    [`shin${st}`]: [8, 0, 0],
+    [`thigh${sw}`]: [-25, 0, 0],
+    [`shin${sw}`]: [50, 0, 0],
+    [`foot${sw}`]: [-10, 0, 0],
+  } as PoseDef;
 }
 
 function dummyIdle(v: 0 | 1): PoseDef {

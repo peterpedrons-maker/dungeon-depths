@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { Animator, BONE_IDX } from "./anim";
 import { JiggleChain } from "./jiggle";
 import { CLIPS } from "./clips";
-import { Rig, WARRIOR_PARTS } from "./rig";
+import { Rig, WARRIOR_PARTS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, type WeaponId } from "./rig";
+import type { ShotKind } from "./projectiles";
 import { ARENA_HALF } from "./world";
 import { sfx } from "./audio";
 import { turnToward, type Enemy } from "./enemy";
@@ -12,18 +13,12 @@ const G = 32;
 const RUN_SPEED = 6.8;
 
 type MoveName =
-  | "a1"
-  | "a2"
-  | "a3"
-  | "a4"
-  | "launcher"
-  | "air1"
-  | "air2"
-  | "air3"
-  | "plungeLand"
-  | "dashSlash"
-  | "quake"
-  | "celestial";
+  | "a1" | "a2" | "a3" | "a4" | "launcher" | "air1" | "air2" | "air3"
+  | "plungeLand" | "dashSlash" | "quake" | "celestial"
+  | "gs1" | "gs2" | "gs3" | "gsLauncher" | "gsAir1" | "gsAir2"
+  | "ax1" | "ax2" | "ax3" | "axLauncher" | "axAir1" | "axAir2"
+  | "bow1" | "bow2" | "bow3" | "bowLaunch" | "bowAir" | "bowAirK" | "bowFan" | "bowPierce" | "bowRain" | "bowBomb"
+  | "st1" | "st2" | "st3" | "stLaunch" | "stAir" | "stNova" | "stChain" | "stMeteor" | "stOrb";
 
 interface MoveDef {
   clip: string;
@@ -41,164 +36,151 @@ interface MoveDef {
   sfx?: [number, keyof typeof sfx][];
   events?: [number, string][];
   fade?: number;
+  // golpe à distância: mira no inimigo mais próximo dentro desse alcance
+  ranged?: number;
 }
 
 const SWIPE: Omit<HitDef, "t0" | "t1"> = { range: 2.05, arc: 80, dmg: 12, kb: 3.2, hitstop: 0.06, shake: 0.08 };
 const AIRSWIPE: Omit<HitDef, "t0" | "t1"> = { range: 2.15, arc: 95, dmg: 10, kb: 1.2, airBump: 5, hitstop: 0.055, shake: 0.07, yMin: -1.7, yMax: 1.9 };
+const LAUNCH_HIT: HitDef = { range: 2.1, arc: 75, dmg: 14, kb: 1.2, launch: 13.5, hitstop: 0.08, shake: 0.15, t0: 0.1, t1: 0.22, yMax: 2.6 };
+const shot = (clip: string, dur: number, t: number, id: string, extra: Partial<MoveDef> = {}): MoveDef => ({
+  clip,
+  dur,
+  hits: [],
+  cancel: Math.min(dur, t + 0.08),
+  recover: Math.min(dur, t + 0.16),
+  events: [[t, id]],
+  ranged: 14,
+  fade: 0.04,
+  ...extra,
+});
 
 const MOVES: Record<MoveName, MoveDef> = {
-  a1: {
-    clip: "a1",
-    dur: 0.46,
-    hits: [{ ...SWIPE, t0: 0.08, t1: 0.2 }],
-    cancel: 0.19,
-    recover: 0.34,
-    lunge: [0.04, 0.14, 0.55],
-    trail: [0.05, 0.24, "#c4f1ff"],
-    sfx: [[0.06, "swing"]],
-  },
-  a2: {
-    clip: "a2",
-    dur: 0.46,
-    hits: [{ ...SWIPE, t0: 0.07, t1: 0.19, dmg: 13 }],
-    cancel: 0.19,
-    recover: 0.34,
-    lunge: [0.03, 0.13, 0.5],
-    trail: [0.04, 0.23, "#c4f1ff"],
-    sfx: [[0.05, "swing"]],
-  },
-  a3: {
-    clip: "a3",
-    dur: 0.5,
-    hits: [{ range: 2.7, arc: 38, dmg: 16, kb: 5, hitstop: 0.07, shake: 0.12, t0: 0.12, t1: 0.24 }],
-    cancel: 0.26,
-    recover: 0.4,
-    lunge: [0.1, 0.18, 1.3],
-    trail: [0.1, 0.3, "#c4f1ff"],
-    sfx: [[0.1, "swing"]],
-  },
+  // ---------------------------------------------------------------- espada
+  a1: { clip: "a1", dur: 0.46, hits: [{ ...SWIPE, t0: 0.08, t1: 0.2 }], cancel: 0.19, recover: 0.34, lunge: [0.04, 0.14, 0.45], trail: [0.05, 0.24, "#c4f1ff"], sfx: [[0.06, "swing"]] },
+  a2: { clip: "a2", dur: 0.46, hits: [{ ...SWIPE, t0: 0.07, t1: 0.19, dmg: 13 }], cancel: 0.19, recover: 0.34, lunge: [0.03, 0.13, 0.4], trail: [0.04, 0.23, "#c4f1ff"], sfx: [[0.05, "swing"]] },
+  a3: { clip: "a3", dur: 0.5, hits: [{ range: 2.5, arc: 38, dmg: 16, kb: 5, hitstop: 0.07, shake: 0.12, t0: 0.12, t1: 0.24 }], cancel: 0.26, recover: 0.4, lunge: [0.1, 0.18, 1.1], trail: [0.1, 0.3, "#c4f1ff"], sfx: [[0.1, "swing"]] },
   a4: {
-    clip: "a4",
-    dur: 0.82,
-    hits: [{ range: 2.5, arc: 70, dmg: 28, kb: 8.5, launch: 6, heavy: true, hitstop: 0.13, shake: 0.35, t0: 0.26, t1: 0.36, center: 0.4 }],
-    cancel: 0.55,
-    recover: 0.62,
-    lunge: [0.14, 0.3, 0.7],
-    trail: [0.18, 0.42, "#ffd47f"],
-    sfx: [[0.2, "heavySwing"]],
-    events: [[0.3, "a4Impact"]],
+    clip: "a4", dur: 0.82, hits: [{ range: 2.3, arc: 70, dmg: 28, kb: 8.5, launch: 6, heavy: true, hitstop: 0.13, shake: 0.35, t0: 0.26, t1: 0.36, center: 0.4 }],
+    cancel: 0.55, recover: 0.62, lunge: [0.14, 0.3, 0.6], trail: [0.18, 0.42, "#ffd47f"], sfx: [[0.2, "heavySwing"]], events: [[0.3, "a4Impact"]],
   },
-  launcher: {
-    clip: "launcher",
-    dur: 0.45,
-    hits: [{ range: 2.1, arc: 75, dmg: 14, kb: 1.2, launch: 13.5, hitstop: 0.08, shake: 0.15, t0: 0.1, t1: 0.22, yMax: 2.6 }],
-    cancel: 0.3,
-    recover: 0.45,
-    trail: [0.1, 0.32, "#ffe28a"],
-    sfx: [[0.1, "heavySwing"]],
-    events: [[0.14, "selfLaunch"]],
-  },
-  air1: {
-    clip: "air1",
-    dur: 0.36,
-    air: true,
-    hang: true,
-    hits: [{ ...AIRSWIPE, t0: 0.05, t1: 0.16 }],
-    cancel: 0.16,
-    recover: 0.3,
-    trail: [0.02, 0.2, "#c4f1ff"],
-    sfx: [[0.04, "swing"]],
-  },
-  air2: {
-    clip: "air2",
-    dur: 0.36,
-    air: true,
-    hang: true,
-    hits: [{ ...AIRSWIPE, t0: 0.05, t1: 0.16, dmg: 11 }],
-    cancel: 0.16,
-    recover: 0.3,
-    trail: [0.02, 0.2, "#c4f1ff"],
-    sfx: [[0.04, "swing"]],
-  },
+  launcher: { clip: "launcher", dur: 0.45, hits: [LAUNCH_HIT], cancel: 0.3, recover: 0.45, trail: [0.1, 0.32, "#ffe28a"], sfx: [[0.1, "heavySwing"]], events: [[0.14, "selfLaunch"]] },
+  air1: { clip: "air1", dur: 0.36, air: true, hang: true, hits: [{ ...AIRSWIPE, t0: 0.05, t1: 0.16 }], cancel: 0.16, recover: 0.3, trail: [0.02, 0.2, "#c4f1ff"], sfx: [[0.04, "swing"]] },
+  air2: { clip: "air2", dur: 0.36, air: true, hang: true, hits: [{ ...AIRSWIPE, t0: 0.05, t1: 0.16, dmg: 11 }], cancel: 0.16, recover: 0.3, trail: [0.02, 0.2, "#c4f1ff"], sfx: [[0.04, "swing"]] },
   air3: {
-    clip: "air3",
-    dur: 0.46,
-    air: true,
-    hang: true,
-    hits: [
-      { ...AIRSWIPE, arc: 130, airBump: 6.5, dmg: 9, t0: 0.04, t1: 0.15 },
-      { ...AIRSWIPE, arc: 130, airBump: 7, dmg: 12, kb: 2, t0: 0.17, t1: 0.3, hitstop: 0.08, shake: 0.12 },
+    clip: "air3", dur: 0.46, air: true, hang: true,
+    hits: [{ ...AIRSWIPE, arc: 130, airBump: 6.5, dmg: 9, t0: 0.04, t1: 0.15 }, { ...AIRSWIPE, arc: 130, airBump: 7, dmg: 12, kb: 2, t0: 0.17, t1: 0.3, hitstop: 0.08, shake: 0.12 }],
+    cancel: 0.32, recover: 0.42, trail: [0.0, 0.34, "#ffe28a"], sfx: [[0.03, "swing"], [0.16, "swing"]],
+  },
+  plungeLand: { clip: "plungeLand", dur: 0.55, hits: [], cancel: 0.3, recover: 0.36, fade: 0.02 },
+  dashSlash: { clip: "dashSlash", dur: 0.5, hits: [{ range: 2.4, arc: 100, dmg: 22, kb: 7, heavy: true, hitstop: 0.1, shake: 0.25, t0: 0.04, t1: 0.16 }], cancel: 0.3, recover: 0.36, trail: [0.02, 0.24, "#9fe0ff"], sfx: [[0.03, "heavySwing"]], fade: 0.03 },
+  quake: { clip: "quake", dur: 0.98, hits: [], cancel: 0.72, recover: 0.76, trail: [0.26, 0.46, "#ffb35a"], sfx: [[0.3, "heavySwing"]], events: [[0.3, "quakeJump"], [0.38, "quake"]] },
+  celestial: { clip: "celestial", dur: 1.02, hits: [{ range: 2.3, arc: 70, dmg: 18, kb: 4, heavy: true, hitstop: 0.06, shake: 0.2, t0: 0.55, t1: 0.66 }], cancel: 0.86, recover: 0.86, trail: [0.5, 0.72, "#9fe8ff"], events: [[0.04, "charge"], [0.59, "celestial"]] },
+
+  // ---------------------------------------------------------------- montante: lento, largo, pesado
+  gs1: { clip: "gs1", dur: 0.66, hits: [{ range: 2.7, arc: 115, dmg: 20, kb: 5, hitstop: 0.09, shake: 0.18, t0: 0.17, t1: 0.3 }], cancel: 0.32, recover: 0.48, lunge: [0.12, 0.24, 0.45], trail: [0.13, 0.36, "#d6f0ff"], sfx: [[0.15, "heavySwing"]] },
+  gs2: { clip: "gs2", dur: 0.64, hits: [{ range: 2.4, arc: 90, dmg: 22, kb: 2, launch: 7.5, hitstop: 0.1, shake: 0.2, t0: 0.13, t1: 0.26, yMax: 2.4 }], cancel: 0.34, recover: 0.46, lunge: [0.08, 0.18, 0.35], trail: [0.11, 0.36, "#d6f0ff"], sfx: [[0.11, "heavySwing"]] },
+  gs3: {
+    clip: "gs3", dur: 0.92, hits: [{ range: 2.7, arc: 60, dmg: 36, kb: 9, launch: 6, heavy: true, hitstop: 0.15, shake: 0.42, t0: 0.34, t1: 0.44, center: 0.5 }],
+    cancel: 0.62, recover: 0.7, lunge: [0.16, 0.36, 0.6], trail: [0.26, 0.48, "#ffd47f"], sfx: [[0.28, "heavySwing"]], events: [[0.38, "a4Impact"]],
+  },
+  gsLauncher: { clip: "launcher", dur: 0.5, hits: [{ ...LAUNCH_HIT, dmg: 18, range: 2.4 }], cancel: 0.34, recover: 0.5, trail: [0.1, 0.34, "#ffe28a"], sfx: [[0.1, "heavySwing"]], events: [[0.15, "selfLaunch"]] },
+  gsAir1: { clip: "gsAir1", dur: 0.46, air: true, hang: true, hits: [{ ...AIRSWIPE, range: 2.5, arc: 120, dmg: 15, airBump: 5.5, hitstop: 0.07, t0: 0.1, t1: 0.24 }], cancel: 0.26, recover: 0.4, trail: [0.06, 0.3, "#d6f0ff"], sfx: [[0.08, "heavySwing"]] },
+  gsAir2: { clip: "gsAir2", dur: 0.52, air: true, hang: true, hits: [{ ...AIRSWIPE, range: 2.4, arc: 90, dmg: 18, kb: 1, spike: true, heavy: true, hitstop: 0.1, shake: 0.25, t0: 0.2, t1: 0.32 }], cancel: 0.36, recover: 0.48, trail: [0.14, 0.4, "#ffd47f"], sfx: [[0.16, "heavySwing"]] },
+
+  // ---------------------------------------------------------------- machado: machadadas de cima pra baixo
+  ax1: { clip: "ax1", dur: 0.58, hits: [{ range: 2.2, arc: 70, dmg: 19, kb: 4.5, hitstop: 0.1, shake: 0.2, t0: 0.18, t1: 0.28, center: 0.3 }], cancel: 0.3, recover: 0.44, lunge: [0.12, 0.22, 0.45], trail: [0.14, 0.34, "#e8f0ff"], sfx: [[0.14, "heavySwing"]], events: [[0.24, "axImpact"]] },
+  ax2: { clip: "ax2", dur: 0.56, hits: [{ range: 2.2, arc: 95, dmg: 17, kb: 5, hitstop: 0.08, shake: 0.14, t0: 0.12, t1: 0.24 }], cancel: 0.28, recover: 0.42, lunge: [0.06, 0.16, 0.4], trail: [0.1, 0.3, "#e8f0ff"], sfx: [[0.1, "swing"]] },
+  ax3: {
+    clip: "ax3", dur: 0.9, hits: [{ range: 2.5, arc: 70, dmg: 34, kb: 8, launch: 7, heavy: true, hitstop: 0.15, shake: 0.45, t0: 0.36, t1: 0.46, center: 0.5 }],
+    cancel: 0.64, recover: 0.7, trail: [0.26, 0.5, "#ffb35a"], sfx: [[0.3, "heavySwing"]], events: [[0.3, "quakeJump"], [0.4, "a4Impact"]],
+  },
+  axLauncher: { clip: "launcher", dur: 0.48, hits: [{ ...LAUNCH_HIT, dmg: 17 }], cancel: 0.32, recover: 0.48, trail: [0.1, 0.32, "#ffe28a"], sfx: [[0.1, "heavySwing"]], events: [[0.14, "selfLaunch"]] },
+  axAir1: {
+    clip: "axAir1", dur: 0.52, air: true, hang: true,
+    hits: [{ ...AIRSWIPE, arc: 130, dmg: 12, airBump: 6, t0: 0.06, t1: 0.2 }, { ...AIRSWIPE, arc: 130, dmg: 14, airBump: 6.5, t0: 0.26, t1: 0.4, hitstop: 0.08, shake: 0.12 }],
+    cancel: 0.4, recover: 0.48, trail: [0.0, 0.42, "#ffe28a"], sfx: [[0.04, "swing"], [0.24, "swing"]],
+  },
+  axAir2: { clip: "gsAir2", dur: 0.52, air: true, hang: true, hits: [{ ...AIRSWIPE, range: 2.2, arc: 90, dmg: 18, kb: 1, spike: true, heavy: true, hitstop: 0.1, shake: 0.25, t0: 0.2, t1: 0.32 }], cancel: 0.36, recover: 0.48, trail: [0.14, 0.4, "#ffb35a"], sfx: [[0.16, "heavySwing"]] },
+
+  // ---------------------------------------------------------------- arco: projéteis, dá pra andar atirando
+  bow1: shot("bowShot", 0.42, 0.14, "shot:arrow"),
+  bow2: shot("bowShot", 0.42, 0.14, "shot:arrow"),
+  bow3: shot("bowShot", 0.46, 0.14, "shot:tri", { cancel: 0.26, recover: 0.34 }),
+  bowLaunch: shot("bowPower", 0.78, 0.53, "shot:arrowLaunch", { sfx: [[0.05, "charge"]] }),
+  bowAir: shot("bowAir", 0.36, 0.13, "shot:arrow", { air: true, hang: true }),
+  bowAirK: shot("bowAir", 0.42, 0.13, "shot:tri", { air: true, hang: true }),
+  bowFan: shot("bowShot", 0.55, 0.15, "shot:fan"),
+  bowPierce: shot("bowPower", 0.78, 0.53, "shot:arrowPierce", { sfx: [[0.05, "charge"]] }),
+  bowRain: shot("bowSky", 0.8, 0.47, "shot:rain"),
+  bowBomb: { ...shot("backflipShot", 0.62, 0.39, "shot:arrowBomb"), events: [[0.01, "hopBack"], [0.39, "shot:arrowBomb"]], cancel: 0.5, recover: 0.58 },
+
+  // ---------------------------------------------------------------- cajado: magia à distância
+  st1: shot("staffCast", 0.4, 0.15, "shot:bolt"),
+  st2: shot("staffCast2", 0.4, 0.15, "shot:bolt"),
+  st3: shot("staffBig", 0.72, 0.36, "shot:fireball", { cancel: 0.5, recover: 0.56 }),
+  stLaunch: shot("staffSlam", 0.66, 0.28, "pillar", { cancel: 0.44, recover: 0.5 }),
+  stAir: shot("staffAir", 0.36, 0.1, "shot:bolt", { air: true, hang: true }),
+  stNova: shot("staffSlam", 0.7, 0.28, "nova", { cancel: 0.5, recover: 0.56 }),
+  stChain: shot("staffCast", 0.5, 0.15, "chain"),
+  stMeteor: shot("staffBig", 0.8, 0.36, "meteor", { cancel: 0.56, recover: 0.6 }),
+  stOrb: shot("staffBig", 0.8, 0.36, "shot:orb", { cancel: 0.56, recover: 0.6 }),
+};
+
+interface Moveset {
+  ground: MoveName[];
+  launcher: MoveName;
+  air: MoveName[];
+  // K no ar: mergulho (golpe pesado) ou um golpe aéreo próprio
+  airHeavy: MoveName | "plunge";
+  idle: string;
+  skills: { name: string; cd: number; move: MoveName | "whirl" | "dash" }[];
+}
+const MELEE_SKILLS: Moveset["skills"] = [
+  { name: "Redemoinho", cd: 4.5, move: "whirl" },
+  { name: "Investida", cd: 3, move: "dash" },
+  { name: "Terremoto", cd: 6, move: "quake" },
+  { name: "Lâmina Celestial", cd: 8, move: "celestial" },
+];
+export const MOVESETS: Record<WeaponId, Moveset> = {
+  sword: { ground: ["a1", "a2", "a3", "a4"], launcher: "launcher", air: ["air1", "air2", "air3"], airHeavy: "plunge", idle: "idle", skills: MELEE_SKILLS },
+  greatsword: { ground: ["gs1", "gs2", "gs3"], launcher: "gsLauncher", air: ["gsAir1", "gsAir2"], airHeavy: "plunge", idle: "gsIdle", skills: MELEE_SKILLS },
+  axe: { ground: ["ax1", "ax2", "ax3"], launcher: "axLauncher", air: ["axAir1", "axAir2"], airHeavy: "plunge", idle: "axIdle", skills: MELEE_SKILLS },
+  bow: {
+    ground: ["bow1", "bow2", "bow3"], launcher: "bowLaunch", air: ["bowAir", "bowAir", "bowAirK"], airHeavy: "bowAirK", idle: "bowIdle",
+    skills: [
+      { name: "Leque de Flechas", cd: 3, move: "bowFan" },
+      { name: "Flecha Perfurante", cd: 4, move: "bowPierce" },
+      { name: "Chuva de Flechas", cd: 6, move: "bowRain" },
+      { name: "Flecha Explosiva", cd: 6, move: "bowBomb" },
     ],
-    cancel: 0.32,
-    recover: 0.42,
-    trail: [0.0, 0.34, "#ffe28a"],
-    sfx: [
-      [0.03, "swing"],
-      [0.16, "swing"],
-    ],
   },
-  plungeLand: {
-    clip: "plungeLand",
-    dur: 0.55,
-    hits: [],
-    cancel: 0.3,
-    recover: 0.36,
-    fade: 0.02,
-  },
-  dashSlash: {
-    clip: "dashSlash",
-    dur: 0.5,
-    hits: [{ range: 2.5, arc: 100, dmg: 22, kb: 7, heavy: true, hitstop: 0.1, shake: 0.25, t0: 0.04, t1: 0.16 }],
-    cancel: 0.3,
-    recover: 0.36,
-    trail: [0.02, 0.24, "#9fe0ff"],
-    sfx: [[0.03, "heavySwing"]],
-    fade: 0.03,
-  },
-  quake: {
-    clip: "quake",
-    dur: 0.98,
-    hits: [],
-    cancel: 0.72,
-    recover: 0.76,
-    trail: [0.26, 0.46, "#ffb35a"],
-    sfx: [[0.3, "heavySwing"]],
-    events: [
-      [0.3, "quakeJump"],
-      [0.38, "quake"],
-    ],
-  },
-  celestial: {
-    clip: "celestial",
-    dur: 1.02,
-    hits: [{ range: 2.4, arc: 70, dmg: 18, kb: 4, heavy: true, hitstop: 0.06, shake: 0.2, t0: 0.55, t1: 0.66 }],
-    cancel: 0.86,
-    recover: 0.86,
-    trail: [0.5, 0.72, "#9fe8ff"],
-    events: [
-      [0.04, "charge"],
-      [0.59, "celestial"],
+  staff: {
+    ground: ["st1", "st2", "st3"], launcher: "stLaunch", air: ["stAir", "stAir", "stAir"], airHeavy: "plunge", idle: "idle",
+    skills: [
+      { name: "Nova Gélida", cd: 4.5, move: "stNova" },
+      { name: "Corrente de Raios", cd: 3, move: "stChain" },
+      { name: "Meteoro", cd: 7, move: "stMeteor" },
+      { name: "Orbe Arcano", cd: 8, move: "stOrb" },
     ],
   },
 };
+export const WEAPON_LIST: { id: WeaponId; name: string }[] = [
+  { id: "sword", name: "Espada" },
+  { id: "greatsword", name: "Montante" },
+  { id: "axe", name: "Machado" },
+  { id: "bow", name: "Arco" },
+  { id: "staff", name: "Cajado" },
+];
 
-const GROUND_COMBO: MoveName[] = ["a1", "a2", "a3", "a4"];
-const AIR_COMBO: MoveName[] = ["air1", "air2", "air3"];
-
-export const SKILLS = [
-  { id: "s1", name: "Redemoinho", key: "U", cd: 4.5 },
-  { id: "s2", name: "Investida", key: "I", cd: 3 },
-  { id: "s3", name: "Terremoto", key: "O", cd: 6 },
-  { id: "s4", name: "Lâmina Celestial", key: "P", cd: 8 },
-] as const;
-
-type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote";
+type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote" | "hurt";
 
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Player {
-  rig = new Rig({ parts: WARRIOR_PARTS, sword: true });
+  rig = new Rig({ parts: WARRIOR_PARTS, weapon: "sword" });
+  weapon: WeaponId = "sword";
   anim = new Animator(this.rig.bones);
   pos = new THREE.Vector3(0, 0, 3.2);
   vel = new THREE.Vector3();
@@ -238,6 +220,9 @@ export class Player {
   private prevSpeed = 0;
   private idleT = 0;
   private qa = new THREE.Quaternion();
+  private ikW = 0;
+  private invuln = 0;
+  private hurtFlash = 0;
   private qb = new THREE.Quaternion();
   private stepT = 0;
   private swordMat: THREE.MeshToonMaterial;
@@ -247,7 +232,7 @@ export class Player {
 
   constructor(scene: THREE.Scene) {
     scene.add(this.rig.group);
-    this.swordMat = this.rig.sword!.material as THREE.MeshToonMaterial;
+    this.swordMat = this.rig.weaponMaterial as THREE.MeshToonMaterial;
     this.anim.play(CLIPS.idle, 0);
     this.buildJiggles();
   }
@@ -260,15 +245,15 @@ export class Player {
     const down = new THREE.Vector3(0, -1, 0);
     // capa: 5 ossos, nunca atravessa as costas
     this.jiggles.push(
-      new JiggleChain([B.cape1, B.cape2, B.cape3, B.cape4, B.cape5], [0.17, 0.17, 0.17, 0.17, 0.17], {
+      new JiggleChain([B.cape1, B.cape2, B.cape3, B.cape4, B.cape5], [CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG], {
         restDir: down,
         stiffness: 0.05,
         damping: 0.93,
         gravity: 9,
         constrain: (p) => {
           toLocal(p);
-          if (local.y > -0.6 && local.z > -0.17) {
-            local.z = -0.17;
+          if (local.y > -0.42 && local.z > -0.18) {
+            local.z = -0.18;
             fromLocal(p);
           }
         },
@@ -285,7 +270,7 @@ export class Player {
     );
     // tabardo: as coxas empurram a aba da frente e a de trás
     this.jiggles.push(
-      new JiggleChain([B.tabardF1, B.tabardF2], [0.17, 0.17], {
+      new JiggleChain([B.tabardF1, B.tabardF2], [TABARD_SEG, TABARD_SEG], {
         restDir: down,
         stiffness: 0.14,
         damping: 0.88,
@@ -301,7 +286,7 @@ export class Player {
       }),
     );
     this.jiggles.push(
-      new JiggleChain([B.tabardB1, B.tabardB2], [0.17, 0.17], {
+      new JiggleChain([B.tabardB1, B.tabardB2], [TABARD_SEG, TABARD_SEG], {
         restDir: down,
         stiffness: 0.14,
         damping: 0.88,
@@ -318,6 +303,61 @@ export class Player {
     );
   }
 
+  get set() {
+    return MOVESETS[this.weapon];
+  }
+
+  get skillDefs() {
+    return this.set.skills;
+  }
+
+  setWeapon(id: WeaponId, ctx?: GameCtx) {
+    if (id === this.weapon) return;
+    this.weapon = id;
+    this.rig.setWeapon(id);
+    this.comboStep = 0;
+    this.airStep = 0;
+    this.lastMoveLabel = WEAPON_LIST.find((w) => w.id === id)!.name;
+    if (this.state === "ground" || this.state === "emote") {
+      this.state = "ground";
+      this.anim.play(CLIPS[this.set.idle], 0.15);
+    }
+    if (ctx) {
+      const h = this.rig.bones[WEAPON_INFO[id].hand].getWorldPosition(new THREE.Vector3());
+      for (let i = 0; i < 18; i++)
+        ctx.vfx.spark({
+          pos: h,
+          vel: new THREE.Vector3((Math.random() - 0.5) * 4, Math.random() * 3, (Math.random() - 0.5) * 4),
+          color: "#ffffff",
+          color2: "#ffd47f",
+          life: 0.35,
+          size: 2,
+          drag: 3,
+        });
+      sfx.respawn();
+    }
+  }
+
+  // golpe de inimigo: cambaleia, é empurrado e fica invulnerável por um instante
+  takeHit(dir: THREE.Vector3, ctx: GameCtx): boolean {
+    if (this.invuln > 0 || this.state === "roll" || this.state === "dash" || this.state === "whirl" || this.state === "plunge") return false;
+    this.state = "hurt";
+    this.stateT = 0;
+    this.move = null;
+    this.spin = 0;
+    this.charging = false;
+    ctx.vfx.trail.active = false;
+    this.vel.set(dir.x * 6, Math.max(0, this.vel.y), dir.z * 6);
+    this.invuln = 0.9;
+    this.hurtFlash = 0.25;
+    this.anim.play(CLIPS.hurt, 0.03);
+    ctx.shake(0.28);
+    ctx.flash(0.12, "#ff4a4a");
+    ctx.vfx.impact(this.pos.clone().setY(this.pos.y + 0.9), false, "#ff8a7a");
+    sfx.hit(true);
+    return true;
+  }
+
   get forward() {
     return this.tmpC.set(Math.sin(this.facing), 0, Math.cos(this.facing));
   }
@@ -330,6 +370,21 @@ export class Player {
     if (this.comboTimer <= 0) this.comboStep = 0;
     this.stateT += dt;
     if (this.flipping > 0) this.flipping -= dt;
+    this.invuln = Math.max(0, this.invuln - dt);
+    this.hurtFlash = Math.max(0, this.hurtFlash - dt);
+
+    // troca de arma (no chão, no ar ou parado — não no meio de um golpe)
+    if (this.state === "ground" || this.state === "air" || this.state === "emote") {
+      const inp = ctx.input;
+      const idx = WEAPON_LIST.findIndex((w) => w.id === this.weapon);
+      let next = -1;
+      (["w1", "w2", "w3", "w4", "w5"] as const).forEach((a, i) => {
+        if (inp.take(a)) next = i;
+      });
+      if (inp.take("wnext")) next = (idx + 1) % WEAPON_LIST.length;
+      if (inp.take("wprev")) next = (idx + WEAPON_LIST.length - 1) % WEAPON_LIST.length;
+      if (next >= 0) this.setWeapon(WEAPON_LIST[next].id, ctx);
+    }
 
     const ax = ctx.input.axis();
     const dir = this.tmpA.copy(ctx.camRight).multiplyScalar(ax.x).addScaledVector(ctx.camFwd, ax.y);
@@ -360,6 +415,19 @@ export class Player {
       case "emote":
         this.updateEmote(dt, ctx, hasDir);
         break;
+      case "hurt":
+        this.vel.multiplyScalar(Math.exp(-7 * dt));
+        this.pos.x += this.vel.x * dt;
+        this.pos.z += this.vel.z * dt;
+        if (this.pos.y > 0 || this.vel.y > 0) {
+          this.vel.y -= G * dt;
+          this.pos.y = Math.max(0, this.pos.y + this.vel.y * dt);
+        }
+        if (this.stateT > 0.42) {
+          this.state = this.pos.y > 0.01 ? "air" : "ground";
+          this.anim.play(CLIPS[this.set.idle], 0.15);
+        }
+        break;
     }
 
     this.pos.x = THREE.MathUtils.clamp(this.pos.x, -ARENA_HALF, ARENA_HALF);
@@ -371,6 +439,8 @@ export class Player {
     this.rig.group.position.copy(this.pos);
     this.rig.group.rotation.y = this.facing + this.spin;
     this.rig.group.updateMatrixWorld(true);
+    // armas de duas mãos: a mão esquerda segura o cabo por IK
+    this.leftHandIK(dt);
     // física secundária (capa, penacho, tabardo) depois da pose final do quadro
     const B = this.rig.bones;
     this.hipsInv.copy(B.hips.matrixWorld).invert();
@@ -378,24 +448,234 @@ export class Player {
     this.kneeR.copy(B.shinR.getWorldPosition(this.kneeR)).applyMatrix4(this.hipsInv);
     for (const j of this.jiggles) j.update(dt);
 
-    // brilho da espada nas skills
-    const glow = this.charging ? 0.6 + 0.4 * Math.sin(ctx.now * 30) : this.state === "whirl" ? 0.5 : 0;
+    // brilho da arma nas skills (cajado: o cristal pulsa sempre)
+    let glow = this.charging ? 0.6 + 0.4 * Math.sin(ctx.now * 30) : this.state === "whirl" ? 0.5 : 0;
+    if (this.weapon === "staff") glow = Math.max(glow, 0.25 + 0.1 * Math.sin(ctx.now * 4));
     this.swordMat.emissive.setRGB(glow * 0.45, glow * 0.85, glow);
+    this.rig.material instanceof THREE.MeshToonMaterial && this.rig.material.emissive.setRGB(this.hurtFlash > 0 ? 0.8 : 0, 0, 0);
     if (this.charging) this.chargeFx(ctx);
 
-    // rastro da espada
-    const sw = this.rig.sword!;
-    sw.localToWorld(this.tmpA.set(0, 0, 0.3));
-    sw.localToWorld(this.tmpB.set(0, 0, 1.18));
-    ctx.vfx.trail.push(this.tmpA, this.tmpB, ctx.now);
+    // rastro da arma
+    const info = WEAPON_INFO[this.weapon];
+    const wp = this.rig.weapon!;
+    if (info.trail) {
+      wp.localToWorld(this.tmpA.set(...info.trail[0]));
+      wp.localToWorld(this.tmpB.set(...info.trail[1]));
+      ctx.vfx.trail.push(this.tmpA, this.tmpB, ctx.now);
+    }
+  }
+
+  // IK analítico de 2 ossos: ombro→cotovelo→mão até o ponto de empunhadura da arma
+  private leftHandIK(dt: number) {
+    const info = WEAPON_INFO[this.weapon];
+    const twoHandState =
+      (this.state === "ground" && Math.hypot(this.vel.x, this.vel.z) < 1.2) ||
+      this.state === "attack" ||
+      this.state === "whirl" ||
+      this.state === "dash" ||
+      this.state === "emote";
+    const want = info.grip && twoHandState && !(this.move?.air && this.weapon !== "staff") ? 1 : 0;
+    this.ikW += (want - this.ikW) * (1 - Math.exp(-14 * dt));
+    if (!info.grip || this.ikW < 0.02) return;
+    const B = this.rig.bones;
+    const up = B.upperArmL;
+    const fore = B.foreArmL;
+    const target = this.rig.weapon!.localToWorld(new THREE.Vector3(...info.grip));
+    const S = up.getWorldPosition(new THREE.Vector3());
+    const a = 0.22;
+    const b = 0.255;
+    const toT = target.clone().sub(S);
+    const d = THREE.MathUtils.clamp(toT.length(), 0.08, a + b - 0.005);
+    const n = toT.normalize();
+    const cosA = THREE.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
+    const sinA = Math.sqrt(1 - cosA * cosA);
+    // cotovelo aponta pra baixo e pra fora (esquerda do personagem)
+    const pole = new THREE.Vector3(0.7, -1, -0.3).applyQuaternion(this.rig.group.quaternion).normalize();
+    const perp = pole.sub(n.clone().multiplyScalar(pole.dot(n))).normalize();
+    const elbow = S.clone().addScaledVector(n, a * cosA).addScaledVector(perp, a * sinA);
+    const down = new THREE.Vector3(0, -1, 0);
+    const pq = up.parent!.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const q1 = new THREE.Quaternion().setFromUnitVectors(down, elbow.clone().sub(S).normalize().applyQuaternion(pq));
+    up.quaternion.slerp(q1, this.ikW);
+    up.updateMatrixWorld(true);
+    const E = fore.getWorldPosition(new THREE.Vector3());
+    const pq2 = up.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const q2 = new THREE.Quaternion().setFromUnitVectors(down, target.clone().sub(E).normalize().applyQuaternion(pq2));
+    fore.quaternion.slerp(q2, this.ikW);
+    fore.updateMatrixWorld(true);
+  }
+
+  // K no ar: mergulho (armas de corpo a corpo / cajado) ou golpe aéreo próprio (arco)
+  private airHeavy(ctx: GameCtx, dir: THREE.Vector3, hasDir: boolean) {
+    const h = this.set.airHeavy;
+    if (h === "plunge") return this.startPlunge(ctx, dir, hasDir);
+    return this.startMove(h, ctx, dir, hasDir);
+  }
+
+  // alvo pra tiros: o inimigo mais próximo à frente (cone de ~70°), senão o mais próximo
+  private rangedTarget(ctx: GameCtx, range = 14): Enemy | null {
+    const f = this.forward;
+    let best: Enemy | null = null;
+    let bestScore = 1e9;
+    for (const e of ctx.enemies) {
+      if (!e.alive) continue;
+      const dx = e.pos.x - this.pos.x;
+      const dz = e.pos.z - this.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > range) continue;
+      const cos = (dx * f.x + dz * f.z) / Math.max(d, 1e-4);
+      const score = d * (cos > 0.6 ? 1 : 3);
+      if (score < bestScore) {
+        bestScore = score;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  private shotOrigin(): THREE.Vector3 {
+    const info = WEAPON_INFO[this.weapon];
+    const o = this.rig.weapon!.localToWorld(new THREE.Vector3(...info.tip));
+    if (this.weapon === "bow") o.addScaledVector(this.forward, 0.15);
+    return o;
+  }
+
+  private fireAt(ctx: GameCtx, kind: ShotKind, target: Enemy | null, spreadDeg = 0) {
+    const o = this.shotOrigin();
+    const dir = target ? target.chest(new THREE.Vector3()).sub(o) : this.forward.clone().setY(this.pos.y > 0.3 ? -0.25 : 0);
+    if (spreadDeg) dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), (spreadDeg * Math.PI) / 180);
+    ctx.projectiles.fire(kind, o, dir.normalize(), target);
+  }
+
+  private rangedEvent(id: string, ctx: GameCtx): boolean {
+    const target = this.rangedTarget(ctx);
+    const f = this.forward;
+    if (id.startsWith("shot:")) {
+      const kind = id.slice(5);
+      if (kind === "tri") {
+        for (const a of [-12, 0, 12]) this.fireAt(ctx, "arrow", target, a);
+      } else if (kind === "fan") {
+        for (let i = -3; i <= 3; i++) this.fireAt(ctx, "arrow", target, i * 10);
+      } else if (kind === "rain") {
+        const c = target ? target.pos.clone() : this.pos.clone().addScaledVector(f, 5);
+        this.fireAt(ctx, "arrow", null);
+        ctx.projectiles.fire("arrow", this.shotOrigin(), new THREE.Vector3(f.x * 0.3, 1, f.z * 0.3).normalize());
+        for (let i = 0; i < 18; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random()) * 2.4;
+          const from = new THREE.Vector3(c.x + Math.cos(a) * r - f.x * 1.5, 5 + Math.random() * 5, c.z + Math.sin(a) * r - f.z * 1.5);
+          ctx.projectiles.fire("rainArrow", from, new THREE.Vector3(f.x * 0.25, -1, f.z * 0.25));
+        }
+      } else {
+        this.fireAt(ctx, kind as ShotKind, target);
+      }
+      if (this.weapon === "bow") sfx.swing(1.6);
+      else sfx.release();
+      return true;
+    }
+    if (id === "hopBack") {
+      this.vel.set(-f.x * 6.5, 7.5, -f.z * 6.5);
+      this.pos.y = Math.max(this.pos.y, 0.01);
+      sfx.jump();
+      return true;
+    }
+    if (id === "pillar") {
+      const c = target && Math.hypot(target.pos.x - this.pos.x, target.pos.z - this.pos.z) < 9 ? target.pos.clone().setY(0) : this.pos.clone().addScaledVector(f, 3).setY(0);
+      ctx.vfx.ring(c, 1.8, 0.35, "#ff8a3a");
+      ctx.vfx.crack(c, 1.8);
+      for (let i = 0; i < 40; i++)
+        ctx.vfx.spark({
+          pos: c.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.8, 0.05, (Math.random() - 0.5) * 0.8)),
+          vel: new THREE.Vector3((Math.random() - 0.5) * 2, 6 + Math.random() * 9, (Math.random() - 0.5) * 2),
+          color: "#fff0b8",
+          color2: "#ff5a1a",
+          life: 0.6,
+          size: 3,
+          drag: 1.5,
+        });
+      for (const e of ctx.enemies) {
+        if (!e.alive || Math.hypot(e.pos.x - c.x, e.pos.z - c.z) > 1.5 + e.radius || e.pos.y > 2.5) continue;
+        ctx.applyHit(e, { t0: 0, t1: 0, range: 0, arc: 180, dmg: 16, kb: 0.5, launch: 13, heavy: true, hitstop: 0.09, shake: 0.18 }, f.clone());
+      }
+      ctx.shake(0.25);
+      sfx.slam();
+      return true;
+    }
+    if (id === "nova") {
+      ctx.vfx.ring(this.pos, 3.6, 0.45, "#8fe6ff", 0.3);
+      ctx.vfx.ring(this.pos, 2.2, 0.3, "#ffffff", 0.2);
+      for (let i = 0; i < 46; i++) {
+        const a = (i / 46) * Math.PI * 2;
+        ctx.vfx.spark({
+          pos: this.pos.clone().add(new THREE.Vector3(Math.cos(a) * 0.4, 0.2 + Math.random() * 0.6, Math.sin(a) * 0.4)),
+          vel: new THREE.Vector3(Math.cos(a) * (7 + Math.random() * 4), 1 + Math.random() * 3, Math.sin(a) * (7 + Math.random() * 4)),
+          color: "#ffffff",
+          color2: "#5fc8ff",
+          life: 0.5,
+          size: 3,
+          drag: 3,
+        });
+      }
+      for (const e of ctx.enemies) {
+        if (!e.alive) continue;
+        const d = new THREE.Vector3(e.pos.x - this.pos.x, 0, e.pos.z - this.pos.z);
+        if (d.length() > 3.5 + e.radius || e.pos.y > 2.5) continue;
+        if (d.lengthSq() < 1e-4) d.copy(f);
+        ctx.applyHit(e, { t0: 0, t1: 0, range: 0, arc: 180, dmg: 18, kb: 6, launch: 9, heavy: true, hitstop: 0.1, shake: 0.2 }, d.normalize());
+      }
+      ctx.flash(0.15, "#bff0ff");
+      ctx.shake(0.3);
+      sfx.release();
+      return true;
+    }
+    if (id === "chain") {
+      const pts = [this.shotOrigin()];
+      const hit = new Set<number>();
+      let cur: Enemy | null = target;
+      let from = this.pos.clone();
+      for (let k = 0; k < 4 && cur; k++) {
+        if (Math.hypot(cur.pos.x - from.x, cur.pos.z - from.z) > (k === 0 ? 11 : 6)) break;
+        hit.add(cur.id);
+        const c = cur.chest(new THREE.Vector3());
+        pts.push(c);
+        const dir = new THREE.Vector3(cur.pos.x - from.x, 0, cur.pos.z - from.z);
+        if (dir.lengthSq() < 1e-4) dir.copy(f);
+        ctx.applyHit(cur, { t0: 0, t1: 0, range: 0, arc: 180, dmg: 16, kb: 2, airBump: 5, hitstop: 0.05, shake: 0.1 }, dir.normalize());
+        from = cur.pos.clone();
+        let next: Enemy | null = null;
+        let nd = 1e9;
+        for (const e of ctx.enemies) {
+          if (!e.alive || hit.has(e.id)) continue;
+          const d = e.pos.distanceTo(from);
+          if (d < nd) {
+            nd = d;
+            next = e;
+          }
+        }
+        cur = next;
+      }
+      if (pts.length < 2) pts.push(this.pos.clone().addScaledVector(f, 5).setY(1));
+      ctx.projectiles.lightning(pts);
+      ctx.flash(0.12, "#bfe8ff");
+      sfx.release();
+      return true;
+    }
+    if (id === "meteor") {
+      const c = target ? target.pos.clone().setY(0) : this.pos.clone().addScaledVector(f, 5).setY(0);
+      const from = c.clone().add(new THREE.Vector3(-f.x * 3, 10, -f.z * 3));
+      ctx.projectiles.fire("meteor", from, c.clone().sub(from), null);
+      sfx.charge();
+      return true;
+    }
+    return false;
   }
 
   private updateGround(dt: number, ctx: GameCtx, dir: THREE.Vector3, hasDir: boolean) {
     const inp = ctx.input;
     if (inp.take("jump")) return this.jump(ctx);
     if (inp.take("dodge")) return this.startRoll(ctx, hasDir ? dir : this.forward);
-    if (inp.take("attack")) return this.startMove(GROUND_COMBO[this.comboStep % 4], ctx, dir, hasDir);
-    if (inp.take("heavy")) return this.startMove("launcher", ctx, dir, hasDir);
+    if (inp.take("attack")) return this.startMove(this.set.ground[this.comboStep % this.set.ground.length], ctx, dir, hasDir);
+    if (inp.take("heavy")) return this.startMove(this.set.launcher, ctx, dir, hasDir);
     if (this.trySkills(ctx, dir, hasDir)) return;
     if (inp.take("taunt")) return this.startEmote(CLIPS.taunt, "Saudação");
 
@@ -432,9 +712,9 @@ export class Player {
         ctx.vfx.dustBurst(this.pos, 8, 2);
       }
       const busy = (this.anim.clip === CLIPS.land || this.anim.clip === CLIPS.skid) && !this.anim.finished;
-      if (!busy) this.anim.play(CLIPS.idle, 0.2, 1, false);
+      if (!busy) this.anim.play(CLIPS[this.set.idle], 0.2, 1, false);
       this.idleT += dt;
-      if (this.idleT > 5 && this.anim.clip === CLIPS.idle) return this.startEmote(CLIPS.idleFlourish, "");
+      if (this.idleT > 5 && this.weapon === "sword" && this.anim.clip === CLIPS.idle) return this.startEmote(CLIPS.idleFlourish, "");
     }
   }
 
@@ -453,7 +733,7 @@ export class Player {
     if (interrupt || this.anim.finished) {
       this.state = "ground";
       this.idleT = 0;
-      if (!interrupt) this.anim.play(CLIPS.idle, 0.25);
+      if (!interrupt) this.anim.play(CLIPS[this.set.idle], 0.25);
       return;
     }
     void dt;
@@ -469,8 +749,8 @@ export class Player {
       sfx.jump();
       ctx.vfx.ring(this.pos.clone().setY(this.pos.y), 1.1, 0.25, "#cfefff", 0.2, this.pos.y + 0.05);
     }
-    if (inp.take("attack") && this.airAttacks < 9) return this.startMove(AIR_COMBO[this.airStep % 3], ctx, dir, hasDir);
-    if (inp.take("heavy")) return this.startPlunge(ctx, dir, hasDir);
+    if (inp.take("attack") && this.airAttacks < 9) return this.startMove(this.set.air[this.airStep % this.set.air.length], ctx, dir, hasDir);
+    if (inp.take("heavy")) return this.airHeavy(ctx, dir, hasDir);
 
     const target = this.tmpB.copy(dir).multiplyScalar(5.5);
     const k = 1 - Math.exp(-5 * dt);
@@ -553,17 +833,17 @@ export class Player {
       if (inp.peek("attack")) {
         if (m.air && !onGround && this.airAttacks < 9) {
           inp.take("attack");
-          return this.startMove(AIR_COMBO[this.airStep % 3], ctx, dir, hasDir);
+          return this.startMove(this.set.air[this.airStep % this.set.air.length], ctx, dir, hasDir);
         }
-        if (!m.air && onGround && this.moveName && GROUND_COMBO.includes(this.moveName)) {
+        if (!m.air && onGround && this.moveName && this.set.ground.includes(this.moveName)) {
           inp.take("attack");
-          return this.startMove(GROUND_COMBO[this.comboStep % 4], ctx, dir, hasDir);
+          return this.startMove(this.set.ground[this.comboStep % this.set.ground.length], ctx, dir, hasDir);
         }
       }
       if (inp.peek("heavy")) {
         inp.take("heavy");
-        if (!onGround) return this.startPlunge(ctx, dir, hasDir);
-        return this.startMove("launcher", ctx, dir, hasDir);
+        if (!onGround) return this.airHeavy(ctx, dir, hasDir);
+        return this.startMove(this.set.launcher, ctx, dir, hasDir);
       }
       if (inp.peek("jump")) {
         inp.take("jump");
@@ -647,7 +927,7 @@ export class Player {
       this.state = "ground";
       this.spin = 0;
       ctx.vfx.trail.active = false;
-      this.anim.play(CLIPS.idle, 0.2);
+      this.anim.play(CLIPS[this.set.idle], 0.2);
     }
   }
 
@@ -779,15 +1059,18 @@ export class Player {
       if (!inp.peek(keys[i])) continue;
       inp.take(keys[i]);
       if (this.cooldowns[i] > 0) continue;
-      this.cooldowns[i] = SKILLS[i].cd;
-      this.lastMoveLabel = SKILLS[i].name;
-      if (i === 0) {
+      const sk = this.set.skills[i];
+      this.cooldowns[i] = sk.cd;
+      if (sk.move !== "whirl" && sk.move !== "dash") {
+        this.aim(ctx, dir, hasDir, 14);
+        this.startMove(sk.move, ctx, dir, hasDir, true);
+      } else if (sk.move === "whirl") {
         this.state = "whirl";
         this.stateT = 0;
         this.move = null;
         this.whirlTick = 0;
         this.anim.play(CLIPS.whirl, 0.06);
-      } else if (i === 1) {
+      } else {
         this.aim(ctx, dir, hasDir, 8);
         this.state = "dash";
         this.stateT = 0;
@@ -797,10 +1080,8 @@ export class Player {
         this.anim.play(CLIPS.dash, 0.04);
         sfx.dash();
         ctx.vfx.dustBurst(this.pos, 12, 3);
-      } else {
-        this.aim(ctx, dir, hasDir, 12);
-        this.startMove(i === 2 ? "quake" : "celestial", ctx, dir, hasDir, true);
       }
+      this.lastMoveLabel = sk.name;
       return true;
     }
     return false;
@@ -808,7 +1089,7 @@ export class Player {
 
   private startMove(name: MoveName, ctx: GameCtx, dir: THREE.Vector3, hasDir: boolean, keepFacing = false) {
     const m = MOVES[name];
-    if (!keepFacing) this.aim(ctx, dir, hasDir, m.air ? 4 : 4.5);
+    if (!keepFacing) this.aim(ctx, dir, hasDir, m.ranged ?? (m.air ? 4 : 4.5));
     else if (hasDir) this.facing = Math.atan2(dir.x, dir.z);
     this.state = "attack";
     this.move = m;
@@ -817,16 +1098,14 @@ export class Player {
     this.hitDone.clear();
     ctx.vfx.trail.cut();
     this.anim.play(CLIPS[m.clip], m.fade ?? 0.05);
-    const gi = GROUND_COMBO.indexOf(name);
-    if (gi >= 0) {
-      this.comboStep = (gi + 1) % 4;
+    if (this.set.ground.includes(name)) {
+      this.comboStep = (this.comboStep + 1) % this.set.ground.length;
       this.comboTimer = 0.9;
-    } else if (name === "launcher") {
+    } else if (name === this.set.launcher) {
       this.comboStep = 0;
     }
-    const ai = AIR_COMBO.indexOf(name);
-    if (ai >= 0) {
-      this.airStep = (ai + 1) % 3;
+    if (m.air) {
+      if (this.set.air.includes(name)) this.airStep = (this.airStep + 1) % this.set.air.length;
       this.airAttacks++;
       this.vel.y = Math.max(this.vel.y, this.airAttacks <= 6 ? 2.2 : 0);
       this.vel.x *= 0.3;
@@ -836,10 +1115,11 @@ export class Player {
   }
 
   private endMove() {
-    const wasGroundCombo = this.moveName && GROUND_COMBO.includes(this.moveName);
+    const g = this.set.ground;
+    const wasGroundCombo = this.moveName && g.includes(this.moveName);
     this.move = null;
     this.state = this.pos.y > 0.001 ? "air" : "ground";
-    if (wasGroundCombo) this.comboTimer = this.moveName === "a4" ? 0 : 0.45;
+    if (wasGroundCombo) this.comboTimer = this.moveName === g[g.length - 1] ? 0 : 0.45;
     if (this.state === "air") this.anim.play(CLIPS.fall, 0.15);
   }
 
@@ -905,6 +1185,7 @@ export class Player {
 
   // ------------------------------------------------------------------ eventos das skills
   private onEvent(id: string, ctx: GameCtx, _dir: THREE.Vector3, _hasDir: boolean) {
+    if (this.rangedEvent(id, ctx)) return;
     const f = this.forward;
     if (id === "selfLaunch") {
       this.vel.y = 12.5;
@@ -922,6 +1203,11 @@ export class Player {
       }
       ctx.shake(0.3);
       sfx.slam();
+    } else if (id === "axImpact") {
+      const p = this.tmpB.copy(this.pos).addScaledVector(f, 1.3);
+      ctx.vfx.dustBurst(p, 12, 3);
+      ctx.vfx.crack(p, 1.4);
+      ctx.shake(0.18);
     } else if (id === "quakeJump") {
       ctx.vfx.dustBurst(this.pos, 10, 2.5);
     } else if (id === "quake") {
@@ -1005,7 +1291,7 @@ export class Player {
   }
 
   private chargeFx(ctx: GameCtx) {
-    const tip = this.rig.sword!.localToWorld(this.tmpB.set(0, 0, 1.15));
+    const tip = this.rig.weapon!.localToWorld(this.tmpB.set(...WEAPON_INFO[this.weapon].tip));
     for (let i = 0; i < 3; i++) {
       const off = new THREE.Vector3((Math.random() - 0.5) * 2.4, (Math.random() - 0.5) * 2.4, (Math.random() - 0.5) * 2.4);
       ctx.vfx.spark({
@@ -1090,6 +1376,29 @@ export class Player {
 }
 
 const LABELS: Partial<Record<MoveName, string>> = {
+  gs1: "Varredura",
+  gs2: "Corte Ascendente Pesado",
+  gs3: "Golpe Colossal",
+  gsLauncher: "Lançador Pesado",
+  gsAir1: "Varredura Aérea",
+  gsAir2: "Queda do Gigante",
+  ax1: "Machadada",
+  ax2: "Gancho",
+  ax3: "Racha-Crânio",
+  axLauncher: "Machadada Ascendente",
+  axAir1: "Giro Cortante",
+  axAir2: "Machadada Descendente",
+  bow1: "Disparo",
+  bow2: "Disparo",
+  bow3: "Disparo Triplo",
+  bowLaunch: "Flecha Lançadora",
+  bowAir: "Disparo Aéreo",
+  bowAirK: "Disparo Triplo Aéreo",
+  st1: "Projétil Arcano",
+  st2: "Projétil Arcano",
+  st3: "Bola de Fogo",
+  stLaunch: "Erupção",
+  stAir: "Projétil Aéreo",
   a1: "Corte I",
   a2: "Corte II",
   a3: "Estocada",

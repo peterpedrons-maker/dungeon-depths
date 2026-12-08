@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Animator } from "./anim";
 import { CLIPS } from "./clips";
-import { DUMMY_PARTS, Rig } from "./rig";
+import { CHEST_Y, DUMMY_PARTS, Rig } from "./rig";
 import { ARENA_HALF } from "./world";
 import { sfx } from "./audio";
 import type { GameCtx } from "./ctx";
@@ -19,7 +19,11 @@ export interface EnemyHit {
   heavy?: boolean;
 }
 
-type State = "idle" | "hit" | "air" | "down" | "getup" | "dead";
+type State = "idle" | "walk" | "attack" | "hit" | "air" | "down" | "getup" | "dead";
+
+const WALK_SPEED = 1.7;
+const AGGRO = 8.5;
+const REACH = 1.45;
 
 let nextId = 1;
 
@@ -39,6 +43,8 @@ export class Enemy {
   private spiked = false;
   private flashT = 0;
   private hitN = 0;
+  private attackCD = 1.5 + Math.random() * 2;
+  private struck = false;
   private mat: THREE.MeshToonMaterial;
 
   constructor(spawn: THREE.Vector3, scene: THREE.Scene) {
@@ -58,7 +64,7 @@ export class Enemy {
   }
   // ponto de impacto aproximado (peito), mais baixo quando está caído
   chest(out: THREE.Vector3) {
-    return out.copy(this.pos).add(new THREE.Vector3(0, this.state === "down" ? 0.3 : 1.15, 0));
+    return out.copy(this.pos).add(new THREE.Vector3(0, this.state === "down" ? 0.25 : CHEST_Y, 0));
   }
 
   takeHit(h: EnemyHit, now: number) {
@@ -66,6 +72,7 @@ export class Enemy {
     this.hp = Math.max(0, this.hp - h.dmg);
     this.flashT = 0.09;
     this.lastHit = now;
+    this.attackCD = Math.max(this.attackCD, 1.3);
     this.facing = Math.atan2(-h.dir.x, -h.dir.z);
     this.vel.x = h.dir.x * h.kb;
     this.vel.z = h.dir.z * h.kb;
@@ -98,6 +105,7 @@ export class Enemy {
 
   update(dt: number, ctx: GameCtx, playerPos: THREE.Vector3) {
     this.stateT += dt;
+    this.attackCD -= dt;
     this.flashT = Math.max(0, this.flashT - dt);
 
     if (this.state === "dead") {
@@ -145,12 +153,59 @@ export class Enemy {
     this.pos.z = THREE.MathUtils.clamp(this.pos.z, -ARENA_HALF, ARENA_HALF);
 
     switch (this.state) {
-      case "idle": {
-        const want = Math.atan2(playerPos.x - this.pos.x, playerPos.z - this.pos.z);
-        this.facing = turnToward(this.facing, want, 3 * dt);
-        // volta devagar pro ponto de origem quando ficou longe
-        const back = this.spawn.clone().sub(this.pos).setY(0);
-        if (back.length() > 0.3) this.pos.addScaledVector(back.normalize(), Math.min(back.length(), 0.6 * dt));
+      case "idle":
+      case "walk": {
+        // persegue o jogador quando ele chega perto; ataca quando está ao alcance; senão volta pro posto
+        const dx = playerPos.x - this.pos.x;
+        const dz = playerPos.z - this.pos.z;
+        const dist = Math.hypot(dx, dz);
+        const playerLow = playerPos.y < 1.2;
+        let goal: THREE.Vector3 | null = null;
+        if (dist < AGGRO && dist > REACH && playerLow) goal = playerPos;
+        else if (dist >= AGGRO && this.pos.distanceTo(this.spawn) > 0.4) goal = this.spawn;
+        const lookAt = dist < AGGRO ? Math.atan2(dx, dz) : goal ? Math.atan2(goal.x - this.pos.x, goal.z - this.pos.z) : this.facing;
+        this.facing = turnToward(this.facing, lookAt, 4 * dt);
+        if (goal) {
+          const g = new THREE.Vector3(goal.x - this.pos.x, 0, goal.z - this.pos.z);
+          const gl = g.length();
+          if (gl > 0.05) this.pos.addScaledVector(g.normalize(), Math.min(gl, WALK_SPEED * dt));
+          if (this.state !== "walk") {
+            this.state = "walk";
+            this.anim.play(CLIPS.eWalk, 0.2);
+          }
+        } else if (this.state !== "idle") {
+          this.state = "idle";
+          this.anim.play(CLIPS.eIdle, 0.25);
+        }
+        if (dist <= REACH + 0.1 && playerLow && this.attackCD <= 0) {
+          this.state = "attack";
+          this.stateT = 0;
+          this.struck = false;
+          this.attackCD = 2.4 + Math.random() * 1.8;
+          this.anim.play(CLIPS.eAttack, 0.1);
+        }
+        break;
+      }
+      case "attack": {
+        // vira pro jogador durante a preparação; o golpe sai em 0.52s
+        if (this.stateT < 0.45) this.facing = turnToward(this.facing, Math.atan2(playerPos.x - this.pos.x, playerPos.z - this.pos.z), 5 * dt);
+        if (!this.struck && this.stateT >= 0.52) {
+          this.struck = true;
+          const fx = Math.sin(this.facing);
+          const fz = Math.cos(this.facing);
+          const dx = playerPos.x - this.pos.x;
+          const dz = playerPos.z - this.pos.z;
+          const d = Math.hypot(dx, dz);
+          const front = (dx * fx + dz * fz) / Math.max(d, 1e-4);
+          const slam = this.pos.clone().add(new THREE.Vector3(fx * 0.8, 0, fz * 0.8));
+          ctx.vfx.dustBurst(slam, 6, 2);
+          sfx.land();
+          if (d < REACH + 0.45 && front > 0.35 && playerPos.y < 1.2) ctx.hurtPlayer(this, new THREE.Vector3(dx, 0, dz).normalize());
+        }
+        if (this.stateT > 1.05) {
+          this.state = "idle";
+          this.anim.play(CLIPS.eIdle, 0.2);
+        }
         break;
       }
       case "hit":

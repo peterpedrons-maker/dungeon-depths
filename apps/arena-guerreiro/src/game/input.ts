@@ -1,4 +1,4 @@
-export type Action = "attack" | "heavy" | "jump" | "dodge" | "s1" | "s2" | "s3" | "s4" | "taunt";
+export type Action = "attack" | "heavy" | "jump" | "dodge" | "s1" | "s2" | "s3" | "s4" | "taunt" | "w1" | "w2" | "w3" | "w4" | "w5" | "wprev" | "wnext";
 
 const KEYMAP: Record<string, Action> = {
   KeyJ: "attack",
@@ -11,10 +11,13 @@ const KEYMAP: Record<string, Action> = {
   KeyI: "s2",
   KeyO: "s3",
   KeyP: "s4",
-  Digit1: "s1",
-  Digit2: "s2",
-  Digit3: "s3",
-  Digit4: "s4",
+  Digit1: "w1",
+  Digit2: "w2",
+  Digit3: "w3",
+  Digit4: "w4",
+  Digit5: "w5",
+  KeyQ: "wprev",
+  KeyE: "wnext",
   KeyT: "taunt",
 };
 

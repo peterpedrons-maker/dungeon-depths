@@ -3,6 +3,7 @@ import type { VFX } from "./vfx";
 import type { Overlay } from "./overlay";
 import type { Input } from "./input";
 import type { Enemy } from "./enemy";
+import type { Projectiles } from "./projectiles";
 
 export interface HitDef {
   t0: number;
@@ -30,10 +31,12 @@ export interface GameCtx {
   overlay: Overlay;
   input: Input;
   enemies: Enemy[];
+  projectiles: Projectiles;
   camRight: THREE.Vector3;
   camFwd: THREE.Vector3;
   applyHit(e: Enemy, h: HitDef, dir: THREE.Vector3): void;
   shake(amount: number): void;
   hitstop(t: number): void;
   flash(amount: number, color?: string): void;
+  hurtPlayer(from: Enemy, dir: THREE.Vector3): void;
 }

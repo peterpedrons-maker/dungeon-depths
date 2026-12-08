@@ -448,9 +448,9 @@ export class VFX {
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
-      const rig = new Rig({ parts: WARRIOR_PARTS, material: ghostMat, sword: true, swordMaterial: ghostMat });
+      const rig = new Rig({ parts: WARRIOR_PARTS, material: ghostMat, weapon: "sword", weaponMaterial: ghostMat });
       rig.mesh.castShadow = false;
-      if (rig.sword) rig.sword.castShadow = false;
+      if (rig.weapon) rig.weapon.castShadow = false;
       fx(rig.group);
       rig.group.visible = false;
       this.group.add(rig.group);

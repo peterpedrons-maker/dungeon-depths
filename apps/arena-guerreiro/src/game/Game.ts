@@ -5,12 +5,16 @@ import { VFX, WAVE_SPEED } from "./vfx";
 import { Overlay } from "./overlay";
 import { Input } from "./input";
 import { Enemy, ENEMY_MAX_HP } from "./enemy";
-import { Player, SKILLS } from "./player";
+import { Player, WEAPON_LIST } from "./player";
+import { Projectiles } from "./projectiles";
+import { HEAD_TOP_Y, type WeaponId } from "./rig";
 import { sfx, unlockAudio } from "./audio";
 import { CLIPS } from "./clips";
 import type { GameCtx, HitDef } from "./ctx";
 
 export interface HudState {
+  weapon: WeaponId;
+  weapons: { id: WeaponId; name: string }[];
   combo: number;
   comboDmg: number;
   comboAlpha: number;
@@ -26,6 +30,7 @@ export class Game implements GameCtx {
   overlay: Overlay;
   input = new Input();
   enemies: Enemy[] = [];
+  projectiles: Projectiles;
   player: Player;
   camRight = new THREE.Vector3();
   camFwd = new THREE.Vector3();
@@ -45,7 +50,7 @@ export class Game implements GameCtx {
   private shakeAmt = 0;
   private flashAmt = 0;
   private flashColor = new THREE.Color();
-  private viewMin = 9.5;
+  private viewMin = 8.2;
   private combo = 0;
   private comboDmg = 0;
   private comboTimer = 0;
@@ -87,6 +92,7 @@ export class Game implements GameCtx {
     this.torches = w.torches;
     this.runes = w.runes;
     this.vfx = new VFX(this.scene);
+    this.projectiles = new Projectiles(this.scene);
     this.player = new Player(this.scene);
     for (const p of [
       [-2.6, 0, -1.2],
@@ -176,6 +182,9 @@ export class Game implements GameCtx {
       this.flash(0.18);
     }
   }
+  hurtPlayer(_from: Enemy, dir: THREE.Vector3) {
+    if (this.player.takeHit(dir, this)) this.hitstop(0.06);
+  }
   shake(a: number) {
     this.shakeAmt = Math.max(this.shakeAmt, a);
   }
@@ -193,7 +202,9 @@ export class Game implements GameCtx {
       comboDmg: this.comboDmg,
       comboAlpha: Math.min(1, this.comboTimer / 0.5),
       move: this.player.lastMoveLabel,
-      cooldowns: SKILLS.map((s, i) => ({ name: s.name, key: s.key, frac: this.player.cooldowns[i] / s.cd, left: this.player.cooldowns[i] })),
+      weapon: this.player.weapon,
+      weapons: WEAPON_LIST,
+      cooldowns: this.player.skillDefs.map((s, i) => ({ name: s.name, key: "UIOP"[i], frac: this.player.cooldowns[i] / s.cd, left: this.player.cooldowns[i] })),
     };
   }
 
@@ -225,6 +236,7 @@ export class Game implements GameCtx {
     this.player.update(dt, this);
     for (const e of this.enemies) e.update(dt, this, this.player.pos);
     if (dt > 0) {
+      this.projectiles.update(dt, this);
       this.resolveCollisions();
       this.updateWaves(dt);
     }
@@ -288,12 +300,29 @@ export class Game implements GameCtx {
     this.pr.render(this.scene, this.camera);
 
     for (const e of this.enemies) {
-      this.overlay.bar(e.id, e.pos.clone().add(new THREE.Vector3(0, 2.15, 0)), e.hp / ENEMY_MAX_HP, e.alive);
+      this.overlay.bar(e.id, e.pos.clone().add(new THREE.Vector3(0, HEAD_TOP_Y + 0.12, 0)), e.hp / ENEMY_MAX_HP, e.alive);
     }
     this.overlay.update(realDt, this.camera, this.cssW, this.cssH);
   }
 
   private resolveCollisions() {
+    // bonecos não se sobrepõem
+    for (let i = 0; i < this.enemies.length; i++)
+      for (let j = i + 1; j < this.enemies.length; j++) {
+        const a = this.enemies[i];
+        const b = this.enemies[j];
+        if (!a.alive || !b.alive || a.state === "down" || b.state === "down") continue;
+        const dx = a.pos.x - b.pos.x;
+        const dz = a.pos.z - b.pos.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.85 && d > 1e-4 && Math.abs(a.pos.y - b.pos.y) < 1.2) {
+          const push = ((0.85 - d) / d) * 0.5;
+          a.pos.x += dx * push;
+          a.pos.z += dz * push;
+          b.pos.x -= dx * push;
+          b.pos.z -= dz * push;
+        }
+      }
     const pl = this.player;
     if (pl.state === "dash" || pl.state === "roll") return;
     for (const e of this.enemies) {
