@@ -202,7 +202,7 @@ export class Game implements GameCtx {
     const realDt = Math.min(0.05, (t - this.last) / 1000);
     this.last = t;
     if (this.debugFreeze) {
-      this.render(0);
+      this.render(realDt);
       return;
     }
     let dt = realDt;

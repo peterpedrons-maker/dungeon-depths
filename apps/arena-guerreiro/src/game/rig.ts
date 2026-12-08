@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { toonGradient } from "./materials";
+import { cone, ell, mirrorPrim, paint, ring, sculpt, type Prim } from "./sculpt";
 
 type V3 = [number, number, number];
 
@@ -113,112 +114,11 @@ function clean(g: Geo): Geo {
   return g;
 }
 
-function orientY(g: Geo, a: THREE.Vector3, b: THREE.Vector3) {
-  const dir = new THREE.Vector3().subVectors(b, a);
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-  g.applyQuaternion(q);
-  g.translate(a.x, a.y, a.z);
-  return g;
-}
-
-// tubo afinado com pontas arredondadas indo de a até b (raio r0 em a, r1 em b)
-function capsule(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, radial = 9, sx = 1, sz = 1): Geo {
-  const L = a.distanceTo(b);
-  const pts: THREE.Vector2[] = [];
-  const capSeg = 4;
-  for (let i = 0; i <= capSeg; i++) {
-    const t = -Math.PI / 2 + (i / capSeg) * (Math.PI / 2);
-    pts.push(new THREE.Vector2(Math.cos(t) * r0, Math.sin(t) * r0));
-  }
-  const mid = 4;
-  for (let i = 1; i < mid; i++) {
-    const t = i / mid;
-    pts.push(new THREE.Vector2(r0 + (r1 - r0) * t, L * t));
-  }
-  for (let i = 0; i <= capSeg; i++) {
-    const t = (i / capSeg) * (Math.PI / 2);
-    pts.push(new THREE.Vector2(Math.max(1e-4, Math.cos(t) * r1), L + Math.sin(t) * r1));
-  }
-  pts[0].x = 1e-4;
-  const g = new THREE.LatheGeometry(pts, radial);
-  g.scale(sx, 1, sz);
-  return orientY(clean(g), a, b);
-}
-
-// sólido de revolução em torno do eixo vertical: perfil [raio, altura], com seção elíptica
-function lathe(profile: [number, number][], cx: number, cz: number, sx = 1, sz = 1, radial = 14, phiStart = 0, phiLen = Math.PI * 2): Geo {
-  const g = new THREE.LatheGeometry(
-    profile.map(([r, y]) => new THREE.Vector2(Math.max(1e-4, r), y)),
-    radial,
-    phiStart,
-    phiLen,
-  );
-  g.scale(sx, 1, sz);
-  g.translate(cx, 0, cz);
-  return clean(g);
-}
-
-function ellipsoid(c: V3, r: V3, seg = 10, rot?: V3): Geo {
-  const g = new THREE.SphereGeometry(1, seg, Math.max(6, Math.round(seg * 0.75)));
-  g.scale(r[0], r[1], r[2]);
-  if (rot) g.applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)));
-  g.translate(...c);
-  return clean(g);
-}
-
-// casca (parte de esfera) — ombreiras, elmo
-function shell(c: V3, r: V3, thetaLen: number, rot?: V3, seg = 12): Geo {
-  const g = new THREE.SphereGeometry(1, seg, 8, 0, Math.PI * 2, 0, thetaLen);
-  g.scale(r[0], r[1], r[2]);
-  if (rot) g.applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)));
-  g.translate(...c);
-  return clean(g);
-}
-
-// pano: tira subdividida pendurada a partir de `top`, curvada em volta do corpo
-function cloth(top: V3, width: number, length: number, curve: number, dirZ: number, wSeg = 4, lSeg = 10, taper = 1): Geo {
-  const g = new THREE.PlaneGeometry(width, length, wSeg, lSeg);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i) - length / 2; // 0 no topo, -length embaixo
-    const t = -y / length;
-    const w = 1 + (taper - 1) * t;
-    pos.setXYZ(i, top[0] + x * w, top[1] + y, top[2] + dirZ * (-curve * (x * x) * 4 + 0.02 * t));
-  }
-  return clean(g);
-}
-
-function V(b: string, dx = 0, dy = 0, dz = 0) {
-  return restHead(b).add(new THREE.Vector3(dx, dy, dz));
-}
-
-function mirrorX(g: Geo): Geo {
-  const m = g.clone();
-  m.scale(-1, 1, 1);
-  // escala negativa inverte a ordem dos triângulos: corrige a face
-  const pos = m.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < pos.count; i += 3) {
-    const ax = pos.getX(i), ay = pos.getY(i), az = pos.getZ(i);
-    pos.setXYZ(i, pos.getX(i + 2), pos.getY(i + 2), pos.getZ(i + 2));
-    pos.setXYZ(i + 2, ax, ay, az);
-  }
-  m.computeVertexNormals();
-  return m;
-}
-
 const LR = (s: string, side: "L" | "R") => s.replace(/L$/, side);
-
-// peça dos dois lados: construída no lado esquerdo (+X) e espelhada, trocando os ossos
-function both(out: Geo[], make: () => Geo, bones: string[], color: string, sharp?: number) {
-  out.push(skin(make(), bones, color, sharp));
-  out.push(skin(mirrorX(make()), bones.map((b) => LR(b, "R")), color, sharp));
-}
 
 const W = {
   skin: "#eab48e",
-  skinD: "#c98a66",
-  steel: "#c2ceda",
+  steel: "#c3cfdc",
   steelD: "#6f7e92",
   blue: "#2f5cb0",
   blueD: "#1f3f7c",
@@ -226,104 +126,176 @@ const W = {
   leatherD: "#4a2d18",
   red: "#cc2f3a",
   redD: "#8a1c26",
-  pants: "#414258",
+  pants: "#525575",
   gold: "#e9b843",
   eye: "#120e18",
 };
 
+// só os atributos de skinning (a cor já vem da escultura)
+function skinOnly(g: Geo, bones: string[], sharp = 4): Geo {
+  const col = g.getAttribute("color");
+  const colors = col ? (col.array as Float32Array).slice() : null;
+  skin(g, bones, "#ffffff", sharp);
+  if (colors) g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return g;
+}
+
+// pano indexado com normais suaves (capa, tabardo)
+function softCloth(top: V3, width: number, length: number, curve: number, dirZ: number, wSeg: number, lSeg: number, taper: number): Geo {
+  const g = new THREE.PlaneGeometry(width, length, wSeg, lSeg);
+  g.deleteAttribute("uv");
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i) - length / 2;
+    const t = -y / length;
+    const w = 1 + (taper - 1) * t;
+    // barra arredondada: os cantos de baixo sobem um pouco
+    const hem = Math.pow(Math.abs(x) / (width / 2), 4) * 0.05 * t;
+    pos.setXYZ(i, top[0] + x * w, top[1] + y + hem, top[2] + dirZ * (-curve * x * x * 4 + 0.02 * t));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+const P = (b: string, dx = 0, dy = 0, dz = 0): V3 => {
+  const h = restHead(b);
+  return [h.x + dx, h.y + dy, h.z + dz];
+};
+
+// esculpe um grupo do lado esquerdo e o espelho dele no direito
+function sculptBoth(out: Geo[], prims: Prim[], bones: string[], voxel: number) {
+  out.push(skinOnly(sculpt(prims, voxel), bones));
+  out.push(skinOnly(sculpt(prims.map(mirrorPrim), voxel), bones.map((b) => LR(b, "R"))));
+}
+
 function buildWarrior(): Geo {
   const g: Geo[] = [];
-  const torso = ["hips", "spine", "chest"];
-  // tronco: túnica azul (abdômen) e peitoral de aço por cima, torneados
-  g.push(skin(lathe([[0.0, 0.93], [0.15, 0.95], [0.165, 1.02], [0.16, 1.12], [0.17, 1.2], [0.0, 1.21]], 0, 0, 1, 0.72), torso, W.blue));
-  g.push(
-    skin(
-      lathe([[0.0, 1.15], [0.175, 1.16], [0.205, 1.25], [0.22, 1.36], [0.2, 1.45], [0.13, 1.5], [0.0, 1.51]], 0, 0.005, 1, 0.74, 16),
-      ["spine", "chest", "neck"],
-      W.steel,
-    ),
-  );
-  // gola/placa do peito e brasão
-  g.push(skin(ellipsoid([0, 1.33, 0.155], [0.07, 0.07, 0.02], 8), ["chest"], W.gold));
-  g.push(skin(capsule(V("chest", -0.17, 0.04, 0.13), V("chest", 0.17, 0.04, 0.13), 0.022, 0.022, 6), ["chest"], W.steelD));
-  // cinto + saia curta da túnica
-  g.push(skin(lathe([[0.168, 1.0], [0.175, 1.03], [0.175, 1.07], [0.168, 1.09]], 0, 0, 1, 0.74), ["hips", "spine"], W.leather));
-  g.push(skin(ellipsoid([0, 1.045, 0.13], [0.045, 0.035, 0.015], 8), ["hips"], W.gold));
-  g.push(skin(lathe([[0.168, 1.0], [0.19, 0.93], [0.21, 0.84], [0.0, 0.84]], 0, 0, 1, 0.78), ["hips"], W.blueD));
-  // tabardo (frente e trás) com ossos próprios
-  g.push(skin(cloth([0, 0.95, 0.15], 0.22, 0.36, 0.25, 1, 3, 8, 0.85), ["hips", "tabardF1", "tabardF2"], W.blue, 6));
-  g.push(skin(cloth([0, 0.95, -0.15], 0.24, 0.36, 0.25, -1, 3, 8, 0.85), ["hips", "tabardB1", "tabardB2"], W.blueD, 6));
-
-  // pescoço e cabeça
-  g.push(skin(capsule(V("neck", 0, -0.02), V("neck", 0, 0.08), 0.06, 0.055, 8), ["chest", "neck", "head"], W.skin));
-  g.push(skin(ellipsoid([0, restHead("head").y + 0.12, 0.02], [0.115, 0.13, 0.12], 12), ["head"], W.skin));
-  // elmo: casca arredondada com abertura no rosto, crista e penacho
   const hy = restHead("head").y;
-  g.push(skin(shell([0, hy + 0.11, -0.005], [0.145, 0.165, 0.15], Math.PI * 0.58, undefined, 14), ["head"], W.steel));
-  g.push(skin(shell([0, hy + 0.09, -0.02], [0.148, 0.15, 0.14], Math.PI * 0.62, [-Math.PI * 0.55, 0, 0], 12), ["head"], W.steel));
-  g.push(skin(capsule(new THREE.Vector3(0, hy + 0.02, 0.13), new THREE.Vector3(0, hy + 0.17, 0.14), 0.018, 0.016, 6), ["head"], W.steelD));
-  g.push(skin(capsule(new THREE.Vector3(0.015, hy + 0.125, 0.125), new THREE.Vector3(0.085, hy + 0.12, 0.1), 0.012, 0.01, 5), ["head"], W.eye));
-  g.push(skin(capsule(new THREE.Vector3(-0.015, hy + 0.125, 0.125), new THREE.Vector3(-0.085, hy + 0.12, 0.1), 0.012, 0.01, 5), ["head"], W.eye));
-  g.push(skin(capsule(new THREE.Vector3(0, hy + 0.27, 0.1), new THREE.Vector3(0, hy + 0.3, -0.06), 0.022, 0.03, 6), ["head"], W.steelD));
-  g.push(skin(capsule(V("plume1", 0, 0.02, 0.06), V("plume2", 0, -0.04, -0.12), 0.045, 0.02, 7, 0.55, 1), ["head", "plume1", "plume2"], W.red, 6));
-  g.push(skin(capsule(V("plume1", 0, 0.05, 0.02), V("plume2", 0, 0.0, -0.06), 0.03, 0.015, 6, 0.5, 1), ["head", "plume1", "plume2"], W.redD, 6));
+  const torso: Prim[] = [
+    ell([0, 0.93, 0], [0.155, 0.12, 0.115], W.blueD, 0.04),
+    ell([0, 1.09, 0.005], [0.15, 0.13, 0.112], W.blue, 0.06),
+    cone([0, 0.99, 0], [0, 0.8, 0], 0.158, 0.2, W.blueD, 0.03, { sz: 0.78 }),
+    ell([0, 1.28, 0.012], [0.19, 0.17, 0.14], W.steel, 0.06),
+    ell([0, 1.235, -0.02], [0.17, 0.14, 0.12], W.steel, 0.05),
+    ell([0, 1.4, 0], [0.175, 0.09, 0.115], W.steel, 0.06),
+    ring([0, 1.045, 0], 0.15, 0.024, W.leather, 0.012, { sz: 0.76 }),
+    ell([0, 1.045, 0.128], [0.042, 0.032, 0.022], W.gold, 0.008),
+    ring([0, 1.47, 0], 0.07, 0.03, W.steelD, 0.02, { sz: 0.9 }),
+    cone([0, 1.45, 0], [0, 1.6, 0.005], 0.062, 0.054, W.skin, 0.03),
+    paint(ell([0, 1.31, 0.15], [0.06, 0.065, 0.06], W.gold)),
+    paint(ell([0, 1.31, 0.16], [0.028, 0.032, 0.06], W.red)),
+    paint(ell([0, 1.15, 0.1], [0.21, 0.011, 0.1], W.steelD)),
+  ];
+  g.push(skinOnly(sculpt(torso, 0.022), ["hips", "spine", "chest", "neck"]));
 
-  // braços (feitos do lado esquerdo e espelhados)
-  both(g, () => shell(V("upperArmL", 0.01, 0.0, 0).toArray() as V3, [0.12, 0.1, 0.12], Math.PI * 0.55, [0, 0, -0.35], 12), ["clavicleL", "upperArmL"], W.steel);
-  both(g, () => shell(V("upperArmL", 0.035, -0.04, 0).toArray() as V3, [0.1, 0.08, 0.11], Math.PI * 0.5, [0, 0, -0.6], 10), ["clavicleL", "upperArmL"], W.steelD);
-  both(g, () => capsule(V("upperArmL", 0, -0.02), V("foreArmL", 0, 0.01), 0.062, 0.052), ["chest", "upperArmL", "foreArmL"], W.blue);
-  both(g, () => capsule(V("foreArmL", 0, 0.0), V("handL", 0, 0.02), 0.052, 0.046), ["upperArmL", "foreArmL", "handL"], W.steelD);
-  both(g, () => lathe([[0.05, -0.06], [0.072, -0.03], [0.07, 0.0], [0.05, 0.01]], 0, 0).translate(...(V("handL", 0, 0.08).toArray() as V3)), ["foreArmL", "handL"], W.leather);
-  both(g, () => ellipsoid(V("handL", 0, -0.055, 0.01).toArray() as V3, [0.05, 0.065, 0.055], 9), ["handL"], W.leatherD);
-  both(g, () => capsule(V("handL", 0, -0.03, 0.04), V("handL", 0, -0.07, 0.07), 0.018, 0.016, 6), ["handL"], W.leatherD);
+  const head: Prim[] = [
+    ell([0, hy + 0.12, -0.005], [0.132, 0.148, 0.142], W.steel, 0.03),
+    ell([0, hy + 0.08, 0.07], [0.1, 0.1, 0.085], W.steel, 0.05),
+    ell([0, hy + 0.035, 0], [0.125, 0.05, 0.13], W.steel, 0.04),
+    ell([0, hy + 0.06, -0.02], [0.142, 0.024, 0.152], W.steelD, 0.01),
+    ell([0, hy + 0.25, -0.01], [0.022, 0.035, 0.13], W.steelD, 0.02),
+    paint(ell([0, hy + 0.13, 0.13], [0.095, 0.014, 0.07], W.eye)),
+    paint(ell([0, hy + 0.07, 0.15], [0.012, 0.045, 0.06], W.eye)),
+  ];
+  g.push(skinOnly(sculpt(head, 0.016), ["neck", "head"]));
 
-  // pernas
-  both(g, () => capsule(V("thighL", 0, 0.03), V("shinL", 0, 0.02), 0.088, 0.066, 10), ["hips", "thighL", "shinL"], W.pants);
-  both(g, () => ellipsoid(V("shinL", 0, 0.0, 0.05).toArray() as V3, [0.06, 0.06, 0.04], 8), ["thighL", "shinL"], W.steel);
-  both(g, () => capsule(V("shinL", 0, -0.02), V("footL", 0, 0.03), 0.065, 0.052, 9), ["thighL", "shinL", "footL"], W.leather);
-  both(g, () => lathe([[0.07, -0.05], [0.082, 0.0], [0.07, 0.02]], 0, 0, 1, 1.05).translate(...(V("shinL", 0, -0.13).toArray() as V3)), ["shinL"], W.leatherD);
-  both(g, () => ellipsoid(V("footL", 0, -0.02, 0.04).toArray() as V3, [0.06, 0.05, 0.11], 9), ["shinL", "footL", "toeL"], W.leatherD);
-  both(g, () => ellipsoid(V("toeL", 0, -0.035, 0.035).toArray() as V3, [0.055, 0.035, 0.06], 8), ["footL", "toeL"], W.leatherD);
+  const plume: Prim[] = [
+    ell(P("plume1", 0, -0.02, 0.02), [0.028, 0.05, 0.09], W.red, 0.05),
+    ell(P("plume1", 0, 0.0, -0.11), [0.034, 0.06, 0.09], W.red, 0.05),
+    ell(P("plume2", 0, -0.04, -0.1), [0.024, 0.045, 0.085], W.redD, 0.05),
+  ];
+  g.push(skinOnly(sculpt(plume, 0.018), ["head", "plume1", "plume2"], 6));
 
-  // capa: tecido com 5 ossos em cadeia
-  g.push(skin(cloth([0, restHead("cape1").y + 0.02, -0.17], 0.36, 0.86, 0.35, -1, 6, 14, 1.25), ["chest", "cape1", "cape2", "cape3", "cape4", "cape5"], W.red, 6));
-  g.push(skin(capsule(V("cape1", -0.17, 0.02, 0.03), V("cape1", 0.17, 0.02, 0.03), 0.03, 0.03, 6), ["chest"], W.gold));
+  const arm: Prim[] = [
+    ell(P("upperArmL", 0.02, 0.01), [0.115, 0.085, 0.115], W.steel, 0.02),
+    ell(P("upperArmL", 0.045, -0.05), [0.1, 0.06, 0.105], W.steelD, 0.015),
+    cone(P("upperArmL", 0, -0.02), P("foreArmL", 0, 0.02), 0.058, 0.048, W.blue, 0.03),
+    ell(P("upperArmL", 0, -0.13, 0.01), [0.055, 0.07, 0.055], W.blue, 0.04),
+    ell(P("foreArmL", 0, 0.005), [0.052, 0.048, 0.055], W.steelD, 0.02),
+    cone(P("foreArmL", 0, -0.01), P("handL", 0, 0.03), 0.05, 0.04, W.steelD, 0.03),
+    cone(P("foreArmL", 0, -0.12), P("handL", 0, 0.05), 0.062, 0.05, W.steel, 0.02),
+    ell(P("handL", 0, -0.045, 0.01), [0.042, 0.058, 0.05], W.leatherD, 0.03),
+    ell(P("handL", 0, -0.09, 0.025), [0.04, 0.035, 0.045], W.leatherD, 0.03),
+    cone(P("handL", 0, -0.02, 0.035), P("handL", 0, -0.06, 0.06), 0.017, 0.014, W.leatherD, 0.02),
+  ];
+  sculptBoth(g, arm, ["chest", "clavicleL", "upperArmL", "foreArmL", "handL"], 0.018);
+
+  const leg: Prim[] = [
+    cone(P("thighL", 0, 0.01), P("shinL", 0, 0.02), 0.088, 0.064, W.pants, 0.03),
+    ell(P("thighL", 0.005, -0.19, 0.025), [0.072, 0.15, 0.068], W.pants, 0.05),
+    ell(P("shinL", 0, 0, 0.05), [0.058, 0.064, 0.04], W.steel, 0.015),
+    cone(P("shinL", 0, -0.01), P("footL", 0, 0.02), 0.062, 0.048, W.leather, 0.03),
+    ell(P("shinL", 0, -0.15, -0.025), [0.058, 0.1, 0.055], W.leather, 0.05),
+    ring(P("shinL", 0, -0.17), 0.058, 0.02, W.leatherD, 0.01),
+    ell(P("footL", 0, -0.015, 0.04), [0.056, 0.048, 0.115], W.leatherD, 0.03),
+    ell(P("toeL", 0, -0.025, 0.03), [0.05, 0.034, 0.06], W.leatherD, 0.03),
+  ];
+  sculptBoth(g, leg, ["hips", "thighL", "shinL", "footL", "toeL"], 0.02);
+
+  // tecido: tabardo e capa (com ossos próprios)
+  g.push(skin(softCloth([0, 0.95, 0.15], 0.18, 0.3, 0.3, 1, 6, 12, 0.75), ["hips", "tabardF1", "tabardF2"], W.blue, 6));
+  g.push(skin(softCloth([0, 0.95, -0.15], 0.2, 0.3, 0.3, -1, 6, 12, 0.75), ["hips", "tabardB1", "tabardB2"], W.blueD, 6));
+  g.push(skin(softCloth([0, restHead("cape1").y + 0.02, -0.17], 0.36, 0.86, 0.35, -1, 8, 20, 1.25), ["chest", "cape1", "cape2", "cape3", "cape4", "cape5"], W.red, 6));
   return mergeGeometries(g)!;
 }
 
 const S = {
-  sack: "#cfab7c",
-  sackD: "#a9844f",
+  sack: "#dcb987",
+  sackD: "#b8915a",
   straw: "#e1bf6e",
   wood: "#7d5130",
   rope: "#5e3f22",
   target: "#c83a3a",
   white: "#efe6d2",
-  pot: "#5f6672",
+  pot: "#c27a42",
+  potD: "#8a4f26",
 };
 
 function buildDummy(): Geo {
   const g: Geo[] = [];
-  g.push(skin(lathe([[0.0, 0.85], [0.16, 0.88], [0.19, 1.0], [0.19, 1.15], [0.22, 1.3], [0.2, 1.42], [0.11, 1.5], [0.0, 1.51]], 0, 0, 1, 0.82, 14), ["hips", "spine", "chest"], S.sack));
-  g.push(skin(lathe([[0.2, 1.06], [0.205, 1.09], [0.2, 1.12]], 0, 0, 1, 0.84), ["spine"], S.rope));
-  g.push(skin(lathe([[0.215, 1.38], [0.22, 1.41], [0.205, 1.44]], 0, 0, 1, 0.84), ["chest"], S.rope));
-  g.push(skin(ellipsoid([0, 1.28, 0.175], [0.09, 0.09, 0.02], 10), ["chest"], S.white));
-  g.push(skin(ellipsoid([0, 1.28, 0.188], [0.05, 0.05, 0.015], 10), ["chest"], S.target));
-  g.push(skin(capsule(V("neck", 0, -0.03), V("neck", 0, 0.07), 0.05, 0.05, 7), ["chest", "neck", "head"], S.sackD));
   const hy = restHead("head").y;
-  g.push(skin(ellipsoid([0, hy + 0.13, 0], [0.13, 0.14, 0.13], 12), ["head"], S.sack));
-  g.push(skin(capsule(new THREE.Vector3(0.025, hy + 0.15, 0.12), new THREE.Vector3(0.075, hy + 0.15, 0.11), 0.012, 0.012, 5), ["head"], S.rope));
-  g.push(skin(capsule(new THREE.Vector3(-0.025, hy + 0.15, 0.12), new THREE.Vector3(-0.075, hy + 0.15, 0.11), 0.012, 0.012, 5), ["head"], S.rope));
-  g.push(skin(capsule(new THREE.Vector3(-0.05, hy + 0.06, 0.125), new THREE.Vector3(0.05, hy + 0.07, 0.125), 0.01, 0.01, 5), ["head"], S.rope));
-  g.push(skin(lathe([[0.0, 0.3], [0.17, 0.25], [0.15, 0.21], [0.16, 0.19], [0.0, 0.2]], 0, 0, 1, 1, 12).translate(0, hy, 0), ["head"], S.pot));
-  both(g, () => ellipsoid(V("upperArmL", 0, -0.01).toArray() as V3, [0.08, 0.07, 0.08], 8), ["chest", "upperArmL"], S.sackD);
-  both(g, () => capsule(V("upperArmL", 0, -0.03), V("foreArmL"), 0.032, 0.03, 7), ["upperArmL", "foreArmL"], S.wood);
-  both(g, () => capsule(V("foreArmL"), V("handL", 0, 0.01), 0.03, 0.028, 7), ["upperArmL", "foreArmL", "handL"], S.wood);
-  both(g, () => ellipsoid(V("handL", 0, -0.05).toArray() as V3, [0.055, 0.06, 0.055], 8), ["handL"], S.straw);
-  both(g, () => capsule(V("thighL", 0, 0.03), V("shinL", 0, 0.01), 0.08, 0.065, 9), ["hips", "thighL", "shinL"], S.straw);
-  both(g, () => capsule(V("shinL", 0, -0.01), V("footL", 0, 0.03), 0.065, 0.055, 9), ["thighL", "shinL", "footL"], S.sackD);
-  both(g, () => lathe([[0.068, -0.02], [0.072, 0.0], [0.068, 0.02]], 0, 0).translate(...(V("shinL").toArray() as V3)), ["shinL"], S.rope);
-  both(g, () => ellipsoid(V("footL", 0, -0.02, 0.05).toArray() as V3, [0.055, 0.045, 0.1], 8), ["footL", "toeL"], S.wood);
+  const body: Prim[] = [
+    ell([0, 0.95, 0], [0.165, 0.13, 0.14], S.sackD, 0.05),
+    ell([0, 1.12, 0], [0.185, 0.16, 0.15], S.sack, 0.06),
+    ell([0, 1.3, 0.005], [0.2, 0.15, 0.15], S.sack, 0.06),
+    ell([0, 1.42, 0], [0.2, 0.075, 0.13], S.sack, 0.05),
+    ring([0, 1.08, 0], 0.178, 0.018, S.rope, 0.01, { sz: 0.82 }),
+    ring([0, 1.4, 0], 0.19, 0.018, S.rope, 0.01, { sz: 0.68 }),
+    cone([0, 1.45, 0], [0, 1.6, 0], 0.05, 0.048, S.sackD, 0.03),
+    ell([0.05, 1.5, 0.03], [0.03, 0.05, 0.02], S.straw, 0.02),
+    ell([-0.04, 1.5, -0.03], [0.03, 0.05, 0.02], S.straw, 0.02),
+    paint(ell([0, 1.28, 0.15], [0.09, 0.09, 0.06], S.white)),
+    paint(ell([0, 1.28, 0.16], [0.05, 0.05, 0.06], S.target)),
+  ];
+  g.push(skinOnly(sculpt(body, 0.026), ["hips", "spine", "chest", "neck"]));
+  const head: Prim[] = [
+    ell([0, hy + 0.14, 0], [0.13, 0.145, 0.13], S.sack, 0.04),
+    ell([0, hy + 0.26, 0], [0.16, 0.06, 0.16], S.pot, 0.02),
+    ell([0, hy + 0.22, 0], [0.175, 0.018, 0.175], S.potD, 0.01),
+    ell([0, hy + 0.31, 0], [0.03, 0.02, 0.03], S.pot, 0.02),
+    paint(ell([0.05, hy + 0.15, 0.12], [0.022, 0.022, 0.05], S.rope)),
+    paint(ell([-0.05, hy + 0.15, 0.12], [0.022, 0.022, 0.05], S.rope)),
+    paint(ell([0, hy + 0.07, 0.12], [0.05, 0.009, 0.05], S.rope)),
+  ];
+  g.push(skinOnly(sculpt(head, 0.02), ["neck", "head"]));
+  const arm: Prim[] = [
+    ell(P("upperArmL", 0, -0.01), [0.085, 0.075, 0.085], S.sackD, 0.03),
+    cone(P("upperArmL", 0, -0.03), P("foreArmL"), 0.032, 0.03, S.wood, 0.02),
+    cone(P("foreArmL"), P("handL", 0, 0.02), 0.03, 0.028, S.wood, 0.02),
+    ell(P("handL", 0, -0.05), [0.05, 0.06, 0.05], S.straw, 0.03),
+    ell(P("handL", 0.02, -0.11), [0.025, 0.035, 0.02], S.straw, 0.02),
+    ell(P("handL", -0.02, -0.1, 0.02), [0.02, 0.03, 0.02], S.straw, 0.02),
+  ];
+  sculptBoth(g, arm, ["chest", "clavicleL", "upperArmL", "foreArmL", "handL"], 0.02);
+  const leg: Prim[] = [
+    cone(P("thighL", 0, 0.01), P("shinL", 0, 0.01), 0.08, 0.066, S.straw, 0.03),
+    cone(P("shinL", 0, -0.01), P("footL", 0, 0.02), 0.066, 0.056, S.sackD, 0.03),
+    ring(P("shinL"), 0.068, 0.016, S.rope, 0.01),
+    ell(P("footL", 0, -0.01, 0.04), [0.055, 0.05, 0.105], S.wood, 0.03),
+    ell(P("footL", 0.03, 0.06, -0.02), [0.025, 0.04, 0.02], S.straw, 0.02),
+  ];
+  sculptBoth(g, leg, ["hips", "thighL", "shinL", "footL", "toeL"], 0.024);
   return mergeGeometries(g)!;
 }
 
