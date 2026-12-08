@@ -376,6 +376,7 @@ function ponteFrasesExtra(api: FireExtraApi): FireExtra {
   const house: HouseBr[] = [];
   const addHouse = (size: Size, cold: boolean, x: number, z: number, nx: number, nz: number, seed: number) => {
     const b = makeBrazier(kit, ctx, x, z, !cold, BR[size].s, 0, 0.9);
+    b.socket.autoAim = false; // (§184: os da Casa se contam; os frios não acendem)
     boxes.push(...b.boxes);
     brLabel(size === 'G' ? 'grande' : 'pequeno', x, 0, z, BR[size].s, nx, nz, seed);
     house.push({ b, size, cold, at: new THREE.Vector3(x, 0.9 * BR[size].s, z), ash: 0 });

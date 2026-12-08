@@ -464,7 +464,7 @@ export function buildRespiro2(ctx: Ctx): Room {
     fog: { color: '#0d0b0c', near: 6, far: 34 },
     ambient: { color: 0xa08a78, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes],
-    sockets: braz.map((b) => b.socket),
+    sockets: braz.map((b) => ((b.socket.autoAim = false), b.socket)), // (§184, docs/AUTOMIRA_PAINEL.md: gema, segredo ou pergunta do dado)
     rects() {
       return [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true), ...braz.map((b) => b.rect)];
     },

@@ -563,7 +563,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       mm.rotation.y = -Math.PI / 2;
       kit.group.add(mm);
       kit.inscribe({ words: words.map((w) => w ?? null) as string[], x: WX - 0.025, y: 2.25, z, nx: -1, nz: 0, size: 0.22, age: 0.15, seed: 351 + k });
-      const board = makeWallBoard(kit, ctx, { x: WX - 0.02, y: 1.3, z, nx: -1, nz: 0, step: 0.24, key: `aula${k}`, cold: k === 2 });
+      const board = makeWallBoard(kit, ctx, { x: WX - 0.02, y: 1.3, z, nx: -1, nz: 0, step: 0.24, key: `aula${k}`, cold: k === 2, painel: true }); // (§184, ?painel=1: a (a) e a (b); a (c), fria, nunca)
       aula.push({ board, want, done: false, locked, mural: mat });
     });
     void W;

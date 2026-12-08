@@ -17,7 +17,7 @@ import { makeBrazier, type Brazier } from './brazier';
 import { HangCloth, PANO_FISICA } from './hangcloth';
 import { drawGlyph, drawGlyphPart } from '../book/font';
 import { glyphsOf, LEX, type GlyphDef } from '../story/lexicon';
-import type { Box, Ctx, Interactable } from './types';
+import type { Box, Ctx, Interactable, Painel } from './types';
 import type { Inscription } from './inscription';
 import { diary, diaryStore } from '../story/diary';
 import { T } from '../i18n';
@@ -226,6 +226,10 @@ export interface WallBoardOpts {
   cold?: boolean; // soquete frio (lousa secreta)
   key: string; // a cena do dado queimando: só a 1ª vez de cada lousa é longa
   parent?: THREE.Object3D; // onde pendurar (padrão: a sala); a porta-lousa sobe com a laje
+  // (DESIGN.md §184, só com ?painel=1; docs/AUTOMIRA_PAINEL.md) `painel: true` = esta lousa vira painel (cada sala marca a sua: nenhuma lousa de
+  // parede entra sozinha; a da Casa Escreve, nunca); a auto-mira gruda nas casas das lousas-painel, menos com `autoAim: false`. A fria, nunca.
+  painel?: boolean;
+  autoAim?: boolean;
 }
 export interface WallBoard {
   grid: FireGrid;
@@ -371,6 +375,26 @@ export function makeWallBoard(kit: Kit, ctx: Ctx, o: WallBoardOpts): WallBoard {
     const b = new THREE.Vector3(o.x, o.y + half, o.z).addScaledVector(right, half).addScaledVector(n, 0.15);
     kit.solid(new THREE.Box3(a.clone().min(b), a.max(b)));
   }
+  // (DESIGN.md §184, só com ?painel=1) A LOUSA-PAINEL e a AUTO-MIRA: a laje se registra (o motor acha pelo `userData`); as casas são o ponto
+  // da face da laje em frente a cada lampião (o mesmo que a mira do posicionar acha mirando a casa). Nunca na lousa secreta (`cold`)
+  const FRONT = OUT + 0.012; // (a face da laje, à frente da parede)
+  if (!o.cold && o.painel === true) {
+    const painel: Painel = {
+      center: (out) => out.set(o.x, o.y + board.lift, o.z).addScaledVector(n, FRONT),
+      normal: n.clone(),
+      span: size / 2 + 0.1,
+      pick: step * 0.62,
+      alvos: () =>
+        cells.map((i) => {
+          const p = local(i);
+          return { p: center.clone().addScaledVector(right, p.x).add(new THREE.Vector3(0, p.y + board.lift, 0)).addScaledVector(n, FRONT), n: n.clone(), obj: plate };
+        }),
+      ativo: () => !board.hidden && dim >= 0.5,
+    };
+    plate.userData.painel = painel;
+  }
+  plate.userData.alvoTeste = () => cells.map((i) => board.cellPos(i)); // (só para o verify_automira)
+  if (!o.cold && o.painel === true && o.autoAim !== false) plate.userData.alvos = () => (board.hidden || dim < 0.5 ? [] : cells.map((i) => board.cellPos(i)));
   const light = kit.light(o.x + n.x * 1.1, o.y, o.z + n.z * 1.1, 0xff8a2a, 0);
   const grid = new FireGrid(nodes, edges, 0.6, () => ctx.sfx('spread'));
   const center = new THREE.Vector3(o.x, o.y, o.z);
@@ -649,6 +673,7 @@ export function makeRiser(kit: Kit, ctx: Ctx, x: number, z: number, scale = 1, b
   kit.group.add(grp);
   const base = br.boxes.flatMap((b) => [b.min.y, b.max.y]);
   const sockR = br.socket.r;
+  br.socket.autoAim = false; // (§184: o braseiro que sobe é de constelação, segredo: nunca na auto-mira, nem depois de subir)
   const touched = br.touched;
   const cm = new THREE.Mesh(
     new THREE.PlaneGeometry(1.7 * scale + 0.4, 1.7 * scale + 0.4),

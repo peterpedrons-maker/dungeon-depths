@@ -229,7 +229,7 @@ export function makeRoberval(
   let settled = true;
   let lastTarget = 0;
   let lightTold = false;
-  const sockets = [-1, 1].map((sd) => ({ x: X + sd * A, y: PY, z: Z + o.dadoZ, r: PR }));
+  const sockets = [-1, 1].map((sd) => ({ x: X + sd * A, y: PY, z: Z + o.dadoZ, r: PR, face: 2 as const })); // (§184: encaixe de Peso)
   const dy = () => A * Math.sin(theta);
   const panX = (sd: -1 | 1) => X + sd * A * Math.cos(theta);
   const panY = (sd: -1 | 1) => PY - sd * dy();

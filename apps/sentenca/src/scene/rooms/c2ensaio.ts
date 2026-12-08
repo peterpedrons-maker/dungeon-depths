@@ -871,7 +871,7 @@ export function buildC2Ensaio(ctx: Ctx): Room {
         },
       });
     return {
-      socket: { x: sockPos.x, y: sockPos.y - 0.12, z: sockPos.z, r: 0.35 },
+      socket: { x: sockPos.x, y: sockPos.y - 0.12, z: sockPos.z, r: 0.35, autoAim: false }, // (§184: o soquete da p27 é segredo)
       get open() {
         return open;
       },

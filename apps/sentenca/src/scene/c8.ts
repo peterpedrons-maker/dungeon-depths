@@ -368,7 +368,7 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
   const pressed = new Array(9).fill(false);
   const plates = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
     const [x, z] = hook.cell(i);
-    return makePlate(kit, ctx, { x, z, y: Y, half: G.meia, load: () => latched[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: hook.batch, contact: false });
+    return makePlate(kit, ctx, { autoAim: false, x, z, y: Y, half: G.meia, load: () => latched[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: hook.batch, contact: false });
   });
   // AS SOMBRAS DE CONTATO das placas numa malha à parte, que só aparece com a lona queimada (cenógrafo, §156): na malha de todas as sombras da
   // sala, o deslocamento de profundidade delas, na imagem pequena do celular, passava por cima do pano, e as nove manchas escuras desenhavam a

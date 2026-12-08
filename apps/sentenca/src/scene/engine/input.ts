@@ -29,6 +29,7 @@ export interface InputCtx {
   readonly lookLocked: () => boolean;
   readonly mode: 'title' | 'play' | 'load';
   readonly opts: SceneOptions;
+  readonly painel: import('./painel').PainelApi; // (§184, ?painel=1) a lousa-painel: o toque escolhe a casa, o olhar fica parado
   pitch: number;
   readonly place: () => void;
   readonly quizPh: 'idle' | 'shake' | 'rise' | 'glyph' | 'say' | 'ask' | 'react';
@@ -60,6 +61,13 @@ export function createInput(cx: InputCtx) {
     if (!k) return;
     keys.add(k);
     if (e.repeat) return;
+    if (cx.painel.painelAny()) {
+      // (§184) na lousa-painel: as faces trocam; E sai; o resto (arremessar, posicionar, o giz) espera
+      if (/^[1-6]$/.test(k)) cx.hasDie && cx.selectFace(Number(k));
+      else if (k === 'e') cx.painel.exit();
+      else if (k === 'r') cx.reset();
+      return;
+    }
     if (/^[1-6]$/.test(k)) cx.hasDie && cx.selectFace(Number(k));
     else if (k === ' ' || k === 'f') {
       e.preventDefault();
@@ -142,7 +150,7 @@ export function createInput(cx: InputCtx) {
     cx.opts.onLook?.(locked() ? 'locked' : 'free');
     // o mouse foi solto no meio do jogo (Esc, trocar de janela): PAUSA. Mas não quando foi o PRÓPRIO jogo que soltou o mouse: a pergunta do dado
     // solta o mouse para as opções (ainda na subida do dado, antes de a pergunta estar "ativa") e as cenas do dado ao centro também não pausam
-    const ownRelease = cx.quizPh !== 'idle' || cx.dieCineTarget > 0.5 || cx.intro !== null || cx.burn !== null;
+    const ownRelease = cx.painel.painelAny() || cx.quizPh !== 'idle' || cx.dieCineTarget > 0.5 || cx.intro !== null || cx.burn !== null;
     if (!locked() && cx.mode === 'play' && !ui.diaryOpen() && !cx.book.isOut() && !ui.blocked() && !cx.complete && !ownRelease) cx.opts.onPause?.();
   };
   const requestLock = () => {
@@ -169,6 +177,12 @@ export function createInput(cx: InputCtx) {
     }
   };
   const onDown = (e: PointerEvent) => {
+    if (cx.painel.painelAny()) {
+      // (§184) na lousa-painel o mouse fica solto: o clique (botão esquerdo) ou o toque escolhe a casa; o botão direito sai
+      if (e.pointerType === 'mouse' && e.button === 2) cx.painel.exit();
+      else if (e.pointerType !== 'mouse' || e.button === 0) cx.painel.tap(e.clientX, e.clientY);
+      return;
+    }
     if (cx.busy()) return;
     const mouse = e.pointerType === 'mouse';
     // PC: o primeiro clique captura o mouse
@@ -223,6 +237,10 @@ export function createInput(cx: InputCtx) {
     capture(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
+    if (cx.painel.painelAny()) {
+      cx.painel.hover(e.clientX, e.clientY); // (§184: a mãozinha do cursor sobre uma casa; o olhar fica parado)
+      return;
+    }
     if (cx.lookLocked() && e.pointerId !== cx.brush.id) {
       // cena (abertura, o dado falando, o caderno achado): o olhar não se mexe
     } else if (e.pointerType === 'mouse' && locked()) {

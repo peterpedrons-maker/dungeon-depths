@@ -255,10 +255,11 @@ export const FIRE_SOMBRA: FireSpec = {
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 function escuroExtra(api: FireExtraApi): FireExtra {
   const { kit, ctx, X0, Z0, H, braziers } = api;
+  for (const b of braziers) b.socket.autoAim = false; // (§184: os braseiros dos cantos só dão luz)
   const W = X0 + 0.02;
   const BY = 1.45;
   kit.inscribe({ words: ['acender'], x: X0 + 0.025, y: BY, z: Z0 + 8.35, nx: 1, nz: 0, size: 0.42, age: 0.22, seed: 131, lead: true });
-  const boards: WallBoard[] = [6.95, 5.6, 4.25].map((dz, k) => makeWallBoard(kit, ctx, { x: W, y: BY, z: Z0 + dz, nx: 1, nz: 0, step: 0.3, key: `escuro${k}` }));
+  const boards: WallBoard[] = [6.95, 5.6, 4.25].map((dz, k) => makeWallBoard(kit, ctx, { x: W, y: BY, z: Z0 + dz, nx: 1, nz: 0, step: 0.3, key: `escuro${k}`, painel: true })); // (§184, ?painel=1: o painel solta no escuro)
   const ordem = kit.inscribe({ words: ['ordem'], x: X0 + 0.025, y: BY, z: Z0 + 3.0, nx: 1, nz: 0, size: 0.42, age: 0.22, seed: 133 });
   kit.torch(X0 + 0.1, 2.35, Z0 + 5.6, 1, 0, 0.6, 0xffa050, 26);
   // o teto: as três frases em cal, espalhadas (de um lugar só não se lê tudo) e ESCURO ao lado da porta

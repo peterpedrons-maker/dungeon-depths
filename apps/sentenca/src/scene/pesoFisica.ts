@@ -32,7 +32,7 @@ export interface Plate {
 // (cenógrafo) Os materiais são os mesmos para todas as placas, e a laje tem três grupos em vez de seis (lados, topo, lados): a mesma imagem.
 let plateM: { side: THREE.MeshLambertMaterial; rim: THREE.MeshLambertMaterial; top: THREE.MeshLambertMaterial; pit: THREE.MeshBasicMaterial } | null = null;
 const plateMats = () => (plateM ??= { side: lambert(null, 0x2e3230), rim: lambert(null, 0x3c4442), top: lambert(plateTexture()), pit: new THREE.MeshBasicMaterial({ color: 0x050606 }) });
-export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: number; half?: number; onChange?: (down: boolean) => void; load?: () => boolean; quiet?: () => boolean; batch?: Batch; contact?: boolean }): Plate & { boxes: Box[]; slab: THREE.Mesh } {
+export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: number; half?: number; onChange?: (down: boolean) => void; load?: () => boolean; quiet?: () => boolean; batch?: Batch; contact?: boolean; autoAim?: boolean }): Plate & { boxes: Box[]; slab: THREE.Mesh } {
   const y = o.y ?? 0;
   const half = o.half ?? 0.7;
   const DROP = 0.07;
@@ -61,6 +61,11 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
   slab.position.set(o.x, y + 0.035, o.z);
   slab.receiveShadow = true;
   kit.group.add(slab);
+  // (DESIGN.md §184, só com ?painel=1) a auto-mira gruda no meio da placa (a placa de um segredo leva `autoAim: false`)
+  const meio = () => [new THREE.Vector3(o.x, slab.position.y + 0.035, o.z)];
+  slab.userData.alvoTeste = meio; // (só para o verify_automira: onde fica a placa, ligada ou não)
+  slab.userData.alvoFace = 2; // (a placa é de Peso: o Fogo nunca gruda nela)
+  if (o.autoAim !== false) slab.userData.alvos = meio;
   if (o.contact !== false) kit.contact(o.x, o.z, 2 * half + 0.4, 2 * half + 0.4, y); // (a C8 faz as dela: embaixo da lona, §156)
   const top = box(o.x - half, y, o.z - half, o.x + half, y + 0.07, o.z + half);
   let down = false;
@@ -537,7 +542,7 @@ export function makeScale(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x: num
   const dieSide = (): -1 | 0 | 1 => (onPan(-1) ? -1 : onPan(1) ? 1 : 0);
   const mass = (sd: -1 | 1) => massOf(sd < 0 ? o.left : o.right) + (dieSide() === sd && ctx.die.state === 'rest' && ctx.die.face === 2 ? 2 : 0);
   const target = (): -1 | 0 | 1 => Math.sign(mass(1) - mass(-1)) as -1 | 0 | 1;
-  const sockets = [{ x: o.x + A, y: y + PAN_Y, z: o.z + TD / 2, r: TW + 0.05 }];
+  const sockets = [{ x: o.x + A, y: y + PAN_Y, z: o.z + TD / 2, r: TW + 0.05, face: 2 as const }]; // (§184: prato, de Peso)
   const place = () => {
     const dy = A * Math.sin(theta);
     beam.rotation.z = -theta;

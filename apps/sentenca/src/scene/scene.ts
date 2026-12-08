@@ -50,6 +50,7 @@ import { createReading } from './engine/reading';
 import { BUDGET, SHADOWS, createLights } from './engine/lights';
 import { createInput } from './engine/input';
 import { createMovement } from './engine/movement';
+import { createPainel, PAINEL } from './engine/painel';
 import { createAmbience } from './engine/ambience';
 import { createFrame } from './engine/frame';
 import { createDieHud } from './engine/diehud';
@@ -112,7 +113,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get face() { return face; }, set face(v) { face = v; }, get FACE_N() { return FACE_N; }, get FACE_N_LOCAL() { return FACE_N_LOCAL; },
     get FACE_UP() { return FACE_UP; }, get faceQ() { return faceQ; }, get faceFlash() { return faceFlash; }, get flashFace() { return flashFace; }, get fadeMat() { return fadeMat; }, get fadeQuad() { return fadeQuad; },
     get fallQ() { return fallQ; }, get FAR() { return FAR; }, get feetY() { return feetY; }, set feetY(v) { feetY = v; }, get fill() { return fill; },
-    get finishGo() { return finishGo; }, get fireAimOn() { return fireAimOn; }, get fireAimPt() { return fireAimPt; },
+    get finishGo() { return finishGo; }, get painel() { return painel; }, get placeDieAt() { return placeDieAt; },
+    get onPainel() { return opts.onPainel; }, get blocked() { return blockedUi; }, get fireAimOn() { return fireAimOn; }, get fireAimPt() { return fireAimPt; },
     get fogColor() { return fogColor; }, get forcedLook() { return forcedLook; }, set forcedLook(v) { forcedLook = v; },
     get fovBase() { return fovBase; }, set fovBase(v) { fovBase = v; }, get fovCine() { return fovCine; }, set fovCine(v) { fovCine = v; },
     get fpsCap() { return fpsCap; }, set fpsCap(v) { fpsCap = v; }, get FRONT() { return FRONT; }, get fwdV() { return fwdV; },
@@ -892,7 +894,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // (`pin`: «Pegar o dado», «Pegar o caderno»). Só leituras de estado: nada alocado por quadro.
   let quietUntil = 0; // (relógio, ms) a fala de roteiro sem trava acaba aqui
   const hudQuiet = () =>
-    mode !== 'play' || complete || lookLocked() || ui.blocked() || ui.bars() || book.isOut() || quizPh !== 'idle' || roomSkip !== null || (quietUntil > 0 && performance.now() < quietUntil);
+    mode !== 'play' || complete || lookLocked() || (PAINEL && painel.painelAny()) || ui.blocked() || ui.bars() || book.isOut() || quizPh !== 'idle' || roomSkip !== null || (quietUntil > 0 && performance.now() < quietUntil);
 
   // ── marcos da história ──
   const onMilestone = (f: Flag) => {
@@ -1068,7 +1070,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
   };
   // ── O DADO: ARREMESSAR, POSICIONAR E ESCOLHER A FACE (engine/die.ts) ──
-  const { aimPoint, place, action, selectFace, cycleFace } = createDieThrow(cx);
+  const { aimPoint, place, placeDieAt, action, selectFace, cycleFace } = createDieThrow(cx);
+  // ── AUTO-MIRA E LOUSAS-PAINEL (engine/painel.ts; DESIGN.md §184): só com ?painel=1 ──
+  const blockedUi = () => ui.blocked() || book.isOut();
+  const painel = createPainel(cx);
   let fovBase = 66;
   let handX = 0.44;
   let dieBaseY = -0.2;
@@ -1273,6 +1278,17 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // ── interação (E no PC, AGIR / toque no celular): a porta trancada, o giz no chão... ──
   let promptLabel: string | null = null;
   let nearest: Interactable | null = null;
+  // (§184) o «Tocar a lousa» da lousa-painel: um aviso de ação como os das salas, que entra no painel
+  const painelIt: Interactable & { go: ReturnType<typeof painel.candidate> } = {
+    pos: new THREE.Vector3(),
+    r: 0,
+    label: T('Tocar a lousa', 'Touch the board', 'Tocar la pizarra'),
+    enabled: () => true,
+    use() {
+      if (painelIt.go) painel.enter(painelIt.go);
+    },
+    go: null,
+  };
   const scanInteract = () => {
     let best: Interactable | null = null;
     let bd = Infinity;
@@ -1290,6 +1306,14 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           }
         }
       });
+    }
+    // (§184, ?painel=1) a lousa sob a mira, ao alcance: «Tocar a lousa» (a porta, o giz no chão e o resto têm a vez)
+    if (PAINEL && !best && !busy() && !hudQuiet()) {
+      const c = painel.candidate();
+      if (c) {
+        painelIt.go = c;
+        best = painelIt;
+      }
     }
     nearest = best;
     // (§152) no momento de roteiro o aviso some; na cena travada que espera uma ação (`pin`) ele fica: é a ação que ela espera. O que a tecla faz
@@ -1313,7 +1337,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       const r = rooms[curRoom];
       if (r.fireAim) {
         camera.getWorldDirection(lookDir);
-        const p = r.fireAim(toL(curRoom, camera.position, aimO), places[curRoom].dirToLocal(lookDir, aimDL));
+        let p = r.fireAim(toL(curRoom, camera.position, aimO), places[curRoom].dirToLocal(lookDir, aimDL));
+        // (§184, ?painel=1) a mira exata de hoje ganha (corda, frase, tábua): nada gruda; sem ela, a mira grudada num alvo de perto
+        if (PAINEL && p) painel.suppress();
+        else if (PAINEL && painel.aimMagnet()) {
+          painel.aimDir(lookDir);
+          p = r.fireAim(toL(curRoom, camera.position, aimO), places[curRoom].dirToLocal(lookDir, aimDL));
+        }
         if (p) {
           toW(curRoom, p, fireAimPt);
           on = true;
@@ -1491,6 +1521,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     },
     saveNow: () => saveGame(),
     lock: requestLock,
+    painelSair: () => painel.exit(),
     benchRooms: () => rooms.map((r) => r.name),
     benchView: (v) => {
       if (!BENCH) return;
@@ -1512,6 +1543,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     benchRes: () => ({ w: rt.width, h: rt.height }),
     benchReady: () => warmState === 'done' && (texQueue.length === 0 || performance.now() - warmT0 > 25000),
     dispose() {
+      painel.dispose();
       disposed = true;
       reports.attach(null);
       cancelAnimationFrame(raf);

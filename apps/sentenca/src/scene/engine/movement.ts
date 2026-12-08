@@ -11,6 +11,7 @@ export interface MovementCtx {
   autoWalk: null | { x: number; z: number; speed: number };
   readonly bounds: THREE.Box3[];
   readonly busy: () => boolean;
+  readonly painel: import('./painel').PainelApi;
   readonly clamp: (v: number, a: number, b: number) => number;
   readonly connectorAt: (p: THREE.Vector3, y?: number) => Connector | null;
   readonly connectors: Connector[];
@@ -121,7 +122,7 @@ export function createMovement(cx: MovementCtx) {
       }
       return true;
     }
-    if (cx.busy() || cx.pinned) {
+    if (cx.busy() || cx.pinned || cx.painel.painelAny()) {
       cx.moveVel.set(0, 0, 0);
       return false;
     }

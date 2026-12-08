@@ -247,7 +247,7 @@ export function buildRespiro1(ctx: Ctx): Room {
   over(-5, cz(4) + 0.35, -1, 0, false, 17);
   kit.inscribe({ words: ['n5'], x: -5.02, y: 1.15, z: -7.6, nx: -1, nz: 0, size: 0.34, age: 0.25, frame: true, seed: 19 }); // a face 5 depois do vazio
   // a lousa pequena, na parede sul do canto (z = -10, olhando para +z)
-  const board = makeWallBoard(kit, ctx, { x: cx(-3), y: 1.3, z: -10 + 0.02, nx: 0, nz: 1, step: 0.4, key: 'nichos' });
+  const board = makeWallBoard(kit, ctx, { x: cx(-3), y: 1.3, z: -10 + 0.02, nx: 0, nz: 1, step: 0.4, key: 'nichos', painel: true, autoAim: false }); // (§184: painel sim, sem auto-mira: segredo de folha)
   const gate = shotGate(ctx.die);
   let boardDone = p1Taken;
   let boardIdle = 0;
@@ -519,7 +519,7 @@ export function buildRespiro1(ctx: Ctx): Room {
     fog: { color: '#0b0c14', near: 4, far: 30 },
     ambient: { color: 0x7a80b8, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes],
-    sockets: braz.map((b) => b.socket),
+    sockets: braz.map((b) => ((b.socket.autoAim = false), b.socket)), // (§184, docs/AUTOMIRA_PAINEL.md: gema, segredo ou pergunta do dado)
     rects() {
       const r: Rect[] = [...rects, ...braz.map((b) => b.rect), ...kit.rects, ...entrance.rects()];
       // limites do pátio (a leste, a câmara lateral só se alcança pelo alto)

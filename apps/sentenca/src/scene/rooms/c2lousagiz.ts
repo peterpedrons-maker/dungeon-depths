@@ -256,7 +256,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   const plates: Plate[] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
     const [x, z] = cell(i);
     const load = i === CE.c ? () => wheelK < 0.02 : i === RO.centro.c ? () => wheelK > 0.98 : i === R2.peca.c ? () => wheel2K > 0.98 : () => stoneOn[i];
-    const p = makePlate(kit, ctx, { x, z, half: GD.meia, load, quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: B });
+    const p = makePlate(kit, ctx, { autoAim: false, x, z, half: GD.meia, load, quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: B });
     boxes.push(...p.boxes);
     return p;
   });
@@ -506,7 +506,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   const CA = cestoEm(CW, BR, CE.fundo, 0.5, [[CE.pre_dx, CE.pre_dz]]);
   const cesto = CA.g;
   const cestoBoxes = CA.bx;
-  const sock = { x: c3[0] + CE.dado_dx, y: 0, z: c3[1] + CE.dado_dz, r: 1 };
+  const sock = { x: c3[0] + CE.dado_dx, y: 0, z: c3[1] + CE.dado_dz, r: 1, face: 2 as const }; // (§184: o cesto é de Peso)
   miraCesto(cesto, CW, BR, sock);
   const TRAVEL = RO.cima - 0.07;
   let cestoY = RO.cima;
@@ -535,7 +535,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   const QW = Q2.w;
   const QB = Q2.borda;
   const CQ = cestoEm(QW, QB, Q2.fundo, Q2.alca, []);
-  const sockQ = { x: c2[0] + Q2.dado_dx, y: 0, z: c2[1] + Q2.dado_dz, r: 1 };
+  const sockQ = { x: c2[0] + Q2.dado_dx, y: 0, z: c2[1] + Q2.dado_dz, r: 1, face: 2 as const };
   miraCesto(CQ.g, QW, QB, sockQ);
   const TRAVEL2 = R2.curso;
   let qY = Q2.ar;
@@ -699,6 +699,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
   let stone25On = true;
   let niche25: ReturnType<typeof makeGemNiche> | null = null;
   const plate25 = makePlate(kit, ctx, {
+    autoAim: false, // (§184: segredo)
     x: PE.x,
     z: PE.z,
     y: ped25Top,
@@ -1287,7 +1288,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
     fog: { color: '#0b0a0a', near: 12, far: 40 },
     ambient: { color: 0x6c6a70, intensity: 1.0 },
     boxes: [...boxes, ...kit.boxes, ...grupos.flatMap((g) => g.boxes.map((x) => x.b)), centroBox, ...cestoBoxes.map((c) => c.b), PS.box, ...CQ.bx.map((c) => c.b), stone25Box],
-    sockets: [sock, sockQ, { x: sock25.x, y: sock25.y + 0.08, z: sock25.z, r: 0.25 }],
+    sockets: [sock, sockQ, { x: sock25.x, y: sock25.y + 0.08, z: sock25.z, r: 0.25, autoAim: false }], // (§184: a p25 é segredo)
     interactables: niche25 ? [niche25.interactable] : [],
     ambience: { size: 0.85 },
     rects: (feetY: number) => {

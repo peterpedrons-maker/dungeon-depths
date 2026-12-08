@@ -37,7 +37,7 @@ export interface FrameCtx {
   readonly accentLight: THREE.PointLight;
   accentNear: number;
   readonly activeRooms: Set<number>;
-  readonly aimPoint: () => { p: THREE.Vector3; n: THREE.Vector3; room: number; obj: THREE.Object3D; } | null;
+  readonly aimPoint: () => { p: THREE.Vector3; n: THREE.Vector3; room: number; obj: THREE.Object3D | null; } | null;
   readonly altar: null | {
     t: number;
     room: number;
@@ -225,6 +225,7 @@ export interface FrameCtx {
   saveIn: number;
   readonly scanFireAim: () => void;
   readonly scanInteract: () => void;
+  readonly painel: import('./painel').PainelApi;
   readonly scene: THREE.Scene;
   readonly scribeDrop: null | { ph: number; t: number; done: () => void; thrown: boolean; pose: ScribePose; yaw: number; arrived: boolean; leanT?: number };
   readonly setCulled: (i: number, hide: boolean) => void;
@@ -598,6 +599,7 @@ export function createFrame(cx: FrameCtx) {
     }
     camera.position.set(pos.x + shX * Math.cos(cx.yaw), pos.y + bobY - cx.introDrop + shY, pos.z - shX * Math.sin(cx.yaw));
     camera.rotation.set(cx.pitch + shR, cx.yaw, cx.introRoll + cx.passRoll + shR * 0.6);
+    cx.painel.frame(dt); // (§184, ?painel=1) a câmera desliza até a lousa-painel e volta
     if (cx.cineCam && !cx.benchCam) {
       // câmera de cinema (cena da abertura): solta do jogador
       camera.position.copy(cx.cineCam.pos);
@@ -777,6 +779,7 @@ export function createFrame(cx: FrameCtx) {
     solvedTick();
     readInscriptions(dt);
     const q1 = PROBE ? performance.now() : 0;
+    cx.painel.scanMagnet(dt); // (§184, ?painel=1: a auto-mira; sem a chave não faz nada)
     scanInteract();
     scanFireAim();
     const q2 = PROBE ? performance.now() : 0;
@@ -926,9 +929,10 @@ export function createFrame(cx: FrameCtx) {
       const want = cx.mode === 'play' && !lookLocked() ? Math.max(0, Math.min(1, (pd - 0.349) / (0.785 - 0.349))) : 0;
       cx.dieLow += (want * want * (3 - 2 * want) - cx.dieLow) * Math.min(1, hdt * 6);
     }
+    const pk = cx.painel.kNow(); // (§184, ?painel=1) na lousa-painel o dado da mão desce para o canto (ele tapava as casas da direita)
     dieGroup.position.set(
-      ((cx.handX + (-cx.handX - cx.handX) * du) + lo.dx + Math.sin(cx.t * 71) * 0.011 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn), // na cena: exatamente no centro da tela
-      (cx.dieBaseY - (cx.dieLow * dieGroup.scale.y) / 3 - faceFlash.sink() * 0.09 * dieGroup.scale.y + Math.sin(cx.t * 1.6) * 0.012 + (moving ? Math.sin(cx.bob + 1) * 0.012 : 0) + Math.sin(Math.PI * du) * 0.05 + lo.dy + Math.sin(cx.t * 93) * 0.008 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn) + (cx.cineHop * 0.11 - cx.cineDroop * 0.05) * cn,
+      pk * 0.13 + ((cx.handX + (-cx.handX - cx.handX) * du) + lo.dx + Math.sin(cx.t * 71) * 0.011 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn), // na cena: exatamente no centro da tela
+      (cx.dieBaseY - pk * 0.17 - (cx.dieLow * dieGroup.scale.y) / 3 - faceFlash.sink() * 0.09 * dieGroup.scale.y + Math.sin(cx.t * 1.6) * 0.012 + (moving ? Math.sin(cx.bob + 1) * 0.012 : 0) + Math.sin(Math.PI * du) * 0.05 + lo.dy + Math.sin(cx.t * 93) * 0.008 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn) + (cx.cineHop * 0.11 - cx.cineDroop * 0.05) * cn,
       -1,
     );
     if (cx.mode === 'title' || cx.titleTr) titlePose(hdt, lo);
@@ -946,7 +950,7 @@ export function createFrame(cx: FrameCtx) {
     const toCenter = -1 + 2 * su;
     soapGroup.position.set(
       cx.handX + (-cx.handX - cx.handX) * su + toCenter * kk * 0.15,
-      soapBase.y + Math.sin(cx.t * 1.4 + 1.3) * 0.012 + kk * 0.07 + (moving ? Math.sin(cx.bob) * 0.012 : 0) + Math.sin(Math.PI * su) * 0.05,
+      soapBase.y - cx.painel.kNow() * 0.3 + Math.sin(cx.t * 1.4 + 1.3) * 0.012 + kk * 0.07 + (moving ? Math.sin(cx.bob) * 0.012 : 0) + Math.sin(Math.PI * su) * 0.05,
       soapBase.z,
     );
     const sgn = 2 * su - 1; // espelha a inclinação conforme a mão

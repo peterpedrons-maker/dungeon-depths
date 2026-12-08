@@ -86,6 +86,10 @@ button, input, textarea { font-family: inherit; font-synthesis: none; }
   .touchbtns { gap: 6px; right: 10px; bottom: 10px; }
 }
 
+/* (DESIGN.md §184, ?painel=1) a lousa-painel: a dica pequena embaixo, sem tapar a lousa */
+.painel-hud { position: absolute; left: 0; right: 0; bottom: 4%; margin: 0 auto; width: fit-content; padding: 3px 12px; pointer-events: none;
+  font-size: var(--fs); color: #efe6d0; text-shadow: 2px 2px 0 #05040a; background: rgba(13, 11, 18, 0.55); }
+
 /* pedra-sabão: botões no canto esquerdo (só em tela de toque) */
 .soapbtns { display: none; position: absolute; left: 14px; bottom: 14px; grid-template-columns: 56px 56px; gap: 8px; }
 @media (pointer: coarse) { .soapbtns { display: grid; } }

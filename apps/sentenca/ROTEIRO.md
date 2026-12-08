@@ -80,6 +80,9 @@ braseiro, soquete, frase, botão; nunca em segredo, gema ou o que ainda não se 
 puzzle) e **as lousas como os painéis do The Witness** (tocar a lousa: a câmera desliza para a frente dela, o jogador toca a casa, uma animação
 curta do dado acende; Esc sai; o relógio não para nas salas com tempo; o mundo em volta continua à vista: espelho, canaletas, sombra). Motor comum,
 as duas faces; o enigmista confere sala por sala antes; no cap. 1 só vira padrão depois que o Pedro vir (capturas e texto, sem vídeo).
+**Feito atrás de `?painel=1` (08/12, §184; auditoria `docs/AUTOMIRA_PAINEL.md`, `tools/verify_automira.mjs`):** auto-mira (3,2 m, 6° PC / 9°
+celular, pela face, fora segredos e o que se nota) e lousas-painel nas lousas de parede do cap. 1 (não na Casa Escreve nem nas de chão); sem a
+chave nada muda. **Falta:** o Pedro ver e decidir se vira padrão.
 0. **Desempenho (prioridade do Pedro, 30/11).** Feito (§144): a gema da Cisterna não congela mais (a cena anda pelo relógio, com guarda);
    o carregamento paga as "primeiras vezes" (caderno, gema, materiais, sombras); o caderno aberto mostra o mundo parado e escurecido; o perfil
    do celular (qualidade média, sombras baixas, sem oclusão, resolução dinâmica); as texturas das salas longe saem da placa. **Falta:** o

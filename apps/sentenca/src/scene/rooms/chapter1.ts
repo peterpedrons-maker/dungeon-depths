@@ -78,7 +78,7 @@ const LOOP = [5, 0, 7, 2]; // os quadros da lousa (do primeiro, logo depois do e
 function casaEscreveExtra(api: FireExtraApi): FireExtra {
   const { kit, ctx, X0, X1, Z0 } = api;
   // a lousa da Casa: sobre a porta, com o glifo PORTA talhado na borda de cima
-  const board = makeWallBoard(kit, ctx, { x: 0, y: 3.95, z: Z0 + 0.02, nx: 0, nz: 1, step: 0.42, key: 'casa' });
+  const board = makeWallBoard(kit, ctx, { x: 0, y: 3.95, z: Z0 + 0.02, nx: 0, nz: 1, step: 0.42, key: 'casa', painel: false, autoAim: false }); // (§184: é a Casa que escreve; nunca painel)
   kit.inscribe({ words: ['porta'], x: 0, y: 5.0, z: Z0 + 0.025, nx: 0, nz: 1, size: 0.3, age: 0.2, frame: true, seed: 17 });
   const show = (cells: number[]) => {
     for (let i = 0; i < 9; i++) {
@@ -374,7 +374,7 @@ function confirmaExtra(api: FireExtraApi): FireExtra {
   const { kit, ctx, X0, X1, Z0, H, boxes } = api;
   const GZ = Z0 + CONF_GRATE_DZ;
   const bz = GZ + 2.4; // a lousa e as frases, na parede esquerda da 1ª câmara
-  const board = makeWallBoard(kit, ctx, { x: X0 + 0.02, y: 1.25, z: bz, nx: 1, nz: 0, key: 'confirma' });
+  const board = makeWallBoard(kit, ctx, { x: X0 + 0.02, y: 1.25, z: bz, nx: 1, nz: 0, key: 'confirma', painel: true }); // (§184, ?painel=1)
   const conf = kit.inscribe({ words: ['acender', 'n4', 'conf'], x: X0 + 0.025, y: 3.2, z: bz, nx: 1, nz: 0, size: 0.36, age: 0.15, seed: 61, plaque: true });
   const boato = kit.inscribe({ words: ['acender', 'n3', 'boato'], x: X0 + 0.025, y: 2.5, z: bz, nx: 1, nz: 0, size: 0.36, age: 0.75, seed: 63 });
   kit.torch(X0 + 0.1, 2.3, bz - 1.25, 1, 0, 0.5); // luz para ler as duas frases

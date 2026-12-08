@@ -322,7 +322,7 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
   const stoneOn: boolean[] = Array(16).fill(false);
   for (let i = 0; i < 16; i++) {
     const c = cell(i);
-    const p = makePlate(kit, ctx, { x: c.x, z: c.z, half: G.placa, load: () => stoneOn[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: B });
+    const p = makePlate(kit, ctx, { autoAim: false, x: c.x, z: c.z, half: G.placa, load: () => stoneOn[i], quiet: () => ctx.die.face === 3 && ctx.die.thrown, batch: B });
     boxes.push(...p.boxes);
     plates.push(p);
   }

@@ -13,6 +13,7 @@ import { FACES } from '../../faces';
 import type { Place } from '../place';
 import type { Connector } from '../connector';
 import type { Tool } from './api';
+import { PAINEL, type PainelApi } from './painel';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface DieCtx {
@@ -224,6 +225,7 @@ export interface DieThrowCtx {
   readonly moveVel: THREE.Vector3;
   readonly ndc0: THREE.Vector2;
   readonly nearSurfaces: () => THREE.Object3D[];
+  readonly painel: PainelApi; // (§184, ?painel=1) a auto-mira
   readonly PHYS: Record<number, { speed: number; up: number; g: number; e: number; fr: number }>;
   readonly places: Place[];
   readonly R: number;
@@ -280,9 +282,14 @@ export function createDieThrow(cx: DieThrowCtx) {
     dieV.y += ph.up * ph.speed;
     dieV.addScaledVector(moveVel, 0.6); // herda um pouco do movimento de quem arremessa
     places[cx.dieRoom].dirToLocal(dieV);
+    const mag = PAINEL ? cx.painel.aimMagnet() : null;
     if (cx.face === 3 && cx.fireAimOn) {
       // MIRA DE FOGO: o dado vai até o ponto da frase realçada
       const v = cx.arcTo(dieP, toL(cx.dieRoom, cx.fireAimPt, tmpV), ph.speed, ph.g);
+      if (v) dieV.copy(v);
+    } else if (mag) {
+      // (§184, ?painel=1) AUTO-MIRA: a mira grudou num alvo de perto; o arremesso vai até ele (o arco calculado, como na mira de Fogo)
+      const v = cx.arcTo(dieP, toL(cx.dieRoom, tmpV.copy(mag)), ph.speed, ph.g);
       if (v) dieV.copy(v);
     }
     dieW.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
@@ -299,18 +306,34 @@ export function createDieThrow(cx: DieThrowCtx) {
   // com precisão — mas o dado "posicionado" não pega segredos: pra eles
   // ainda é preciso arremessar.
   const PLACE_RANGE = 3.2;
-  const aimPoint = (): { p: THREE.Vector3; n: THREE.Vector3; room: number; obj: THREE.Object3D } | null => {
+  const aimPoint = (): { p: THREE.Vector3; n: THREE.Vector3; room: number; obj: THREE.Object3D | null } | null => {
     camera.updateMatrixWorld();
     ray.setFromCamera(ndc0, camera);
+    if (PAINEL && cx.painel.aimMagnet()) cx.painel.aimDir(ray.ray.direction); // (§184) a mira grudada num alvo de perto
     ray.far = PLACE_RANGE;
+    // só dá pra posicionar dentro do salão (não no corredor, que é só passagem)
+    const inside = (pt: THREE.Vector3) => {
+      if (connectorAt(pt)) return -1;
+      const ri = roomAt(pt);
+      const lp = toL(ri, pt, wtmp);
+      if (lp.z < rooms[ri].doorZ - 0.1 || lp.z > rooms[ri].entranceZ - 0.15) return -1; // (a própria porta conta: há portas que são lousas)
+      if (inExitCorridor(rooms[ri], lp, 0.1)) return -1;
+      return ri;
+    };
+    if (PAINEL) {
+      // (§184) a mira grudada num braseiro, cesto ou soquete: o dado assenta nele (o mesmo encaixe de quem mira a cesta), se o ponto passa nos
+      // MESMOS testes do posicionar (o alcance, o corredor, a porta, a saída; docs/AUTOMIRA_PAINEL.md regra 1). Senão, vale o raio cru
+      const sp = cx.painel.magnetSocket();
+      if (sp && sp.distanceTo(ray.ray.origin) <= PLACE_RANGE) {
+        const si = inside(sp);
+        if (si >= 0) return { p: sp, n: new THREE.Vector3(0, 1, 0), room: si, obj: null };
+      }
+      if (sp) ray.setFromCamera(ndc0, camera);
+    }
     const hit = ray.intersectObjects(nearSurfaces(), false)[0];
     if (!hit || !hit.face) return null;
-    // só dá pra posicionar dentro do salão (não no corredor, que é só passagem)
-    if (connectorAt(hit.point)) return null;
-    const ri = roomAt(hit.point);
-    const lp = toL(ri, hit.point, wtmp);
-    if (lp.z < rooms[ri].doorZ - 0.1 || lp.z > rooms[ri].entranceZ - 0.15) return null; // (a própria porta conta: há portas que são lousas)
-    if (inExitCorridor(rooms[ri], lp, 0.1)) return null;
+    const ri = inside(hit.point);
+    if (ri < 0) return null;
     const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
     if (n.dot(ray.ray.direction) > 0) n.negate();
     return { p: hit.point, n, room: ri, obj: hit.object };
@@ -322,6 +345,12 @@ export function createDieThrow(cx: DieThrowCtx) {
       caption(T('Longe demais', 'Too far', 'Demasiado lejos'), '', '#cfc6e8');
       return;
     }
+    placeDieAt(a);
+  };
+  // o POSICIONAR a partir do ponto achado (`a`: ponto e normal do MUNDO, a sala, a superfície). A lousa-painel (§184, painel.ts) chama direto,
+  // com o ponto da casa tocada: o mesmo caminho de hoje
+  const placeDieAt = (a: { p: THREE.Vector3; n: THREE.Vector3; room: number; obj: THREE.Object3D | null }) => {
+    if (cx.dieState !== 'hand' || busy()) return;
     cx.thrownFace = cx.face;
     cx.dieThrown = false;
     updateMats();
@@ -339,7 +368,7 @@ export function createDieThrow(cx: DieThrowCtx) {
       }
     }
     // a mira caiu no braseiro (o cilindro invisível do modelo 3D, em qualquer altura): o dado vai para cima da cesta
-    const sk = a.obj.userData.socket as Socket | undefined;
+    const sk = a.obj?.userData.socket as Socket | undefined;
     if (sk && sk.r > 0) toW(a.room, animTo.set(sk.x, sk.y + R + 0.02, sk.z));
     handWorld(animFrom);
     cx.animT = 0;
@@ -392,5 +421,5 @@ export function createDieThrow(cx: DieThrowCtx) {
     }
     selectFace(n);
   };
-  return { aimPoint, place, action, selectFace, cycleFace };
+  return { aimPoint, place, placeDieAt, action, selectFace, cycleFace };
 }

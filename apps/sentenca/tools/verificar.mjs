@@ -15,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const TUDO = args.includes('--tudo');
 const RAPIDO = args.includes('--rapido');
-const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs']);
+const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs']);
 const PORTA = 5317;
 
 const falhas = [];
@@ -51,6 +51,7 @@ if (TUDO) {
     roda('verify_gema.mjs', 'node', ['tools/verify_gema.mjs', '--url', url]);
     roda('verify_relatorios.mjs', 'node', ['tools/verify_relatorios.mjs', '--url', url]);
     roda('verify_recusa.mjs', 'node', ['tools/verify_recusa.mjs', '--url', url]); // (a lei L3: a recusa da Casa em toda sala de puzzle; DESIGN.md §159)
+    roda('verify_automira.mjs', 'node', ['tools/verify_automira.mjs', '--url', url]); // (?painel=1: a auto-mira e as lousas-painel; DESIGN.md §184)
   }
   try { process.kill(-vite.pid); } catch { /* já saiu */ }
 }

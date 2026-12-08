@@ -197,7 +197,7 @@ export function buildLousa(ctx: Ctx): Room {
   // ── as lousas ──
   const boards: WallBoard[] = [];
   const mkCopy = (z: number, target: string, key: string) => {
-    const b = makeWallBoard(kit, ctx, { x: X1 - 0.02, y: 1.45, z, nx: -1, nz: 0, key });
+    const b = makeWallBoard(kit, ctx, { x: X1 - 0.02, y: 1.45, z, nx: -1, nz: 0, key, painel: true }); // (§184, ?painel=1)
     boards.push(b);
     // o glifo talhado ao lado (à direita de quem lê = rumo à entrada). A 1,3 m do centro da lousa: a lousa tem 1,64 m e a moldura de pedra
     // 1,95 m; a 1,0 m a borda dela tapava o começo do símbolo (print do Pedro)
@@ -267,8 +267,8 @@ export function buildLousa(ctx: Ctx): Room {
 
   // ── a porta-lousa: nove pontinhos de bronze na própria laje (sobem com ela) ──
   const DB = SIDE
-    ? makeWallBoard(kit, ctx, { x: X0 - 0.035, y: 1.2, z: DZ0, nx: 1, nz: 0, step: 0.42, bronze: true, key: 'porta' })
-    : makeWallBoard(kit, ctx, { x: 0, y: 1.2, z: Z0 - 0.035, nx: 0, nz: 1, step: 0.42, bronze: true, key: 'porta' });
+    ? makeWallBoard(kit, ctx, { x: X0 - 0.035, y: 1.2, z: DZ0, nx: 1, nz: 0, step: 0.42, bronze: true, key: 'porta', painel: true })
+    : makeWallBoard(kit, ctx, { x: 0, y: 1.2, z: Z0 - 0.035, nx: 0, nz: 1, step: 0.42, bronze: true, key: 'porta', painel: true });
   DB.setDim(0);
   boards.push(DB);
   // a frase fica no meio do fundo, como sempre (na parede do lado, a abóbada começa a 3 m e a cobriria); com a porta à esquerda, ela fica
@@ -384,7 +384,8 @@ export function buildLousa(ctx: Ctx): Room {
     ambient: { color: 0x6a68a0, intensity: 1.15 }, // escuro de verdade entre as poças de luz
     shadowLight: keyLight,
     boxes: [...S.boxes, ...kit.boxes],
-    sockets: bz.map((b) => b.socket),
+    // (§184, docs/AUTOMIRA_PAINEL.md: os quatro acesos da contagem, o do nicho alto entre eles, nunca na auto-mira: contar todos é a ideia)
+    sockets: bz.map((b) => ((b.socket.autoAim = false), b.socket)),
     rects() {
       const r = S.rects(doorOpen);
       r.push(...bz.map((b) => b.rect));

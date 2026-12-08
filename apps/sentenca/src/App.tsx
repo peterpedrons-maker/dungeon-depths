@@ -43,6 +43,11 @@ const A = {
   bookKeyA: T('Aperte', 'Press', 'Pulsa'),
   bookKeyB: T('para abrir o seu caderno', 'to open your notebook', 'para abrir tu cuaderno'),
   pause: T('Pausa', 'Pause', 'Pausa'),
+  // (DESIGN.md §184, ?painel=1) a lousa-painel
+  painelSair: T('Esc · sair', 'Esc · leave', 'Esc · salir'),
+  painelClique: T('Clique numa casa', 'Click a cell', 'Haz clic en una casilla'),
+  painelToque: T('Toque numa casa', 'Tap a cell', 'Toca una casilla'),
+  painelVoltar: T('Voltar', 'Back', 'Volver'),
   noted: T('Anotado no caderno.', 'Noted in the notebook.', 'Anotado en el cuaderno.'),
   hintPc1: T('WASD anda · clique arremessa · G posiciona', 'WASD moves · click throws · G places', 'WASD mueve · clic lanza · G coloca'),
   hintPc2: T('1-6 trocam a face · E age · J caderno', '1-6 change the face · E acts · J notebook', '1-6 cambian la cara · E actúa · J cuaderno'),
@@ -154,6 +159,7 @@ export default function App() {
   // o que o jogador já tem nas mãos (começa sem nada) e o que está ao alcance pra interagir
   const [inv, setInv] = useState({ die: false, chalk: false });
   const [prompt, setPrompt] = useState<string | null>(null);
+  const [painel, setPainel] = useState(false); // (§184, ?painel=1) a lousa-painel aberta
   const [fireAim, setFireAim] = useState(false); // a mira está sobre uma frase que o Fogo acende
   const [tool, setTool] = useState<Tool>('die');
   const [chalkMode, setChalkMode] = useState<ChalkMode>('draw');
@@ -352,6 +358,7 @@ export default function App() {
       onTool: setTool,
       onLook: setLook,
       onPrompt: setPrompt,
+      onPainel: setPainel,
       onFireAim: setFireAim,
       onInventory: (i) => {
         setInv(i);
@@ -507,6 +514,43 @@ export default function App() {
         </div>
       )}
       <BoatoBubble onSound={sound} />
+      {/* (DESIGN.md §184, ?painel=1) a LOUSA-PAINEL: no PC, a dica pequena embaixo (clique numa casa · Esc sai); no celular, Voltar e Girar */}
+      {painel && !inMenu && !complete && !uis.bookOut && (
+        <div className="painel-hud">
+          <span className="hint-pc">
+            {tx(A.painelClique)} · {tx(A.painelSair)}
+          </span>
+          <span className="hint-touch">{tx(A.painelToque)}</span>
+        </div>
+      )}
+      {painel && !inMenu && !complete && !uis.bookOut && (
+        <div className="touchbtns">
+          {!oneFace && (
+            <button
+              className="btn-rotate"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                sceneRef.current?.rotate();
+              }}
+              aria-label={tx(A.turnDie)}
+            >
+              <span className="ico"><PixelIcon name="girar" size={48} grid={24} /></span>
+              <span>{tx(A.turn)}</span>
+            </button>
+          )}
+          <button
+            className="main"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              sceneRef.current?.painelSair();
+            }}
+            aria-label={tx(A.painelVoltar)}
+          >
+            <span className="ico"><PixelIcon name="voltar" size={48} grid={24} /></span>
+            <span>{tx(A.painelVoltar)}</span>
+          </button>
+        </div>
+      )}
 
       {hintShown && (
         <div className="hint">
@@ -572,7 +616,7 @@ export default function App() {
         </div>
       )}
 
-      {!complete && !inMenu && inv.die && inv.chalk && (
+      {!complete && !inMenu && !painel && inv.die && inv.chalk && (
         <div className={`soapbtns${tool === 'chalk' ? ' chalk' : ''}`} style={uis.bars ? { display: 'none' } : undefined}>
           <button
             className="soap-swap"
@@ -630,7 +674,7 @@ export default function App() {
       )}
 
       {/* (DESIGN.md §183: com o caderno chamando, o aviso da tecla J fica sozinho no meio da tela) */}
-      {!coarse && look === 'free' && !complete && !inMenu && !diaryOpen && !uis.bookOut && !uis.bookCall && !speaking && (
+      {!coarse && look === 'free' && !painel && !complete && !inMenu && !diaryOpen && !uis.bookOut && !uis.bookCall && !speaking && (
         <div className="clicktoplay" aria-hidden="true">
           <b>{tx(A.clickPlay)}</b>
           <span>{tx(A.clickHelp)}</span>

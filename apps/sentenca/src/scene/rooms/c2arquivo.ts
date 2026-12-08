@@ -1445,7 +1445,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     fog: { color: '#0b0a0a', near: 8, far: 30 },
     ambient: { color: 0x6c6a70, intensity: 1.0 },
     boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...frases.map((f) => f.box)],
-    sockets: [...bal.sockets, { x: P23.x, y: sockY + 0.08, z: P23.z, r: 0.25 }],
+    sockets: [...bal.sockets, { x: P23.x, y: sockY + 0.08, z: P23.z, r: 0.25, autoAim: false }], // (§184: o soquete da p23 é segredo)
     interactables,
     ambience: { size: 0.7 },
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.9), ...bal.rects],

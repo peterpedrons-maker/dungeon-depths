@@ -129,9 +129,9 @@ export function buildFio(ctx: Ctx): Room {
 
   // ── as lousas do balcão ──
   const BY = BAL + 1.55;
-  const L1 = makeWallBoard(kit, ctx, { x: X0 + 0.02, y: BY, z: -3.7, nx: 1, nz: 0, cells: [1, 4], edges: [[1, 4]], step: 0.42, key: 'fio1' });
-  const L2 = makeWallBoard(kit, ctx, { x: X0 + 0.02, y: BY, z: -5.9, nx: 1, nz: 0, step: 0.42, edges: [[4, 0], [4, 8], [6, 4], [6, 7], [7, 8], [3, 0], [3, 1], [5, 2]], key: 'fio2' });
-  const L3 = makeWallBoard(kit, ctx, { x: X1 - 0.02, y: BY, z: -5.3, nx: -1, nz: 0, step: 0.42, cells: [1, 6, 8], edges: [[1, 6], [6, 8], [8, 1]], key: 'fio3' });
+  const L1 = makeWallBoard(kit, ctx, { x: X0 + 0.02, y: BY, z: -3.7, nx: 1, nz: 0, cells: [1, 4], edges: [[1, 4]], step: 0.42, key: 'fio1', painel: true });
+  const L2 = makeWallBoard(kit, ctx, { x: X0 + 0.02, y: BY, z: -5.9, nx: 1, nz: 0, step: 0.42, edges: [[4, 0], [4, 8], [6, 4], [6, 7], [7, 8], [3, 0], [3, 1], [5, 2]], key: 'fio2', painel: true });
+  const L3 = makeWallBoard(kit, ctx, { x: X1 - 0.02, y: BY, z: -5.3, nx: -1, nz: 0, step: 0.42, cells: [1, 6, 8], edges: [[1, 6], [6, 8], [8, 1]], key: 'fio3', painel: true });
   kit.inscribe({ words: ['acender', 'n1'], x: X0 + 0.025, y: BY + 1.0, z: -5.9, nx: 1, nz: 0, size: 0.34, age: 0.2, seed: 31 });
   const g2 = kit.inscribe({ words: ['n3'], x: X0 + 0.025, y: BY, z: -6.95, nx: 1, nz: 0, size: 0.36, age: 0.15, frame: true, seed: 33 });
   const g3 = kit.inscribe({ words: ['acender'], x: X1 - 0.025, y: BY, z: -4.25, nx: -1, nz: 0, size: 0.36, age: 0.15, frame: true, seed: 35 });

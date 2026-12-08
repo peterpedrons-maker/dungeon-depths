@@ -30,6 +30,7 @@ export interface SceneOptions {
   onBooted?: () => void; // a tela de carregamento da abertura terminou (o dado saiu pulando): vêm o idioma, a editora e a tela inicial
   onPause?: () => void;
   onCine?: (on: boolean) => void; // momento de roteiro (o HUD quieto, `hudQuiet`, DESIGN.md §152): a interface esconde a mira // o mouse foi solto no meio do jogo (Esc no PC): abrir a pausa
+  onPainel?: (on: boolean) => void; // (DESIGN.md §184, ?painel=1) a lousa-painel abriu (a câmera de frente para ela) ou fechou
   onIntroSkip?: (on: boolean, kind?: 'intro' | 'passage') => void; // a abertura (ou a passagem entre capítulos) está em curso e pode ser pulada (DESIGN.md §92, §122)
 }
 
@@ -57,7 +58,8 @@ export interface SceneApi {
   begin(): void; // sai da tela inicial: continua do último ponto salvo do espaço ativo (ou acorda, num jogo novo)
   toTitle(): void; // salva e volta à tela inicial
   saveNow(): void; // salva agora (pausa, sair)
-  lock(): void; // (PC) captura o mouse de novo (precisa de um clique ou tecla)
+  lock(): void;
+  painelSair(): void; // (§184, ?painel=1) sai da lousa-painel (o botão de voltar no celular) // (PC) captura o mouse de novo (precisa de um clique ou tecla)
   // (teste de desempenho, ?bench=1) os nomes das salas; pôr a câmera na entrada da sala i, girada `yaw` (radianos, a partir do olhar de
   // entrada) e inclinada `pitch`; null solta a câmera. E a resolução interna (linhas desenhadas)
   benchRooms(): string[];

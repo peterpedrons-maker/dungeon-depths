@@ -614,8 +614,8 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
     // as duas placas (a da direita de quem olha o nicho é a do +z) e o dado de pedra
     const zP = NZ + S21.pedra * S21.dz; // a do dado de pedra
     const zV = NZ - S21.pedra * S21.dz; // a vazia
-    const plStone = makePlate(kit, ctx, { x: S21.x, z: zP, half: S21.half, load: () => true, quiet: () => true, batch: B });
-    const plEmpty = makePlate(kit, ctx, { x: S21.x, z: zV, half: S21.half, batch: B });
+    const plStone = makePlate(kit, ctx, { autoAim: false, x: S21.x, z: zP, half: S21.half, load: () => true, quiet: () => true, batch: B });
+    const plEmpty = makePlate(kit, ctx, { autoAim: false, x: S21.x, z: zV, half: S21.half, batch: B });
     plStone.force(true);
     {
       // O DADO DE PEDRA: o tamanho do dado do jogador, pedra fria, os pontos talhados e nada mais (sem rosto)

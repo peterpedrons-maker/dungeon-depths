@@ -56,6 +56,23 @@ export interface Socket {
   y: number;
   z: number;
   r: number; // alcance horizontal da mira
+  autoAim?: boolean; // (§184, ?painel=1) false = a auto-mira não gruda aqui (segredo, gema, o que ainda não se descobriu)
+  face?: 2 | 3; // (§184) a face que este encaixe espera: 3 = Fogo (braseiro, soquete, cuba; o padrão), 2 = Peso (prato, bacia, cesto)
+}
+
+// (DESIGN.md §184, ?painel=1) A LOUSA-PAINEL: um objeto da sala com `userData.painel` (makeWallBoard põe na laje da lousa). Pontos LOCAIS da sala.
+export interface PainelAlvo {
+  p: THREE.Vector3; // o ponto da superfície em que o dado é posicionado (o mesmo que a mira do posicionar acharia mirando a casa)
+  n: THREE.Vector3; // a normal da superfície, para fora
+  obj?: THREE.Object3D; // a superfície (o encaixe de `userData.socket`, como no posicionar)
+}
+export interface Painel {
+  center(out: THREE.Vector3): THREE.Vector3; // o meio do que se enquadra
+  normal: THREE.Vector3; // de onde se olha (a câmera fica do lado de `normal`, olhando para `-normal`)
+  span: number; // meia altura (e meia largura) a enquadrar, m
+  pick: number; // m: o toque vale para a casa mais perto, até esta distância
+  alvos(): PainelAlvo[];
+  ativo(): boolean; // false = não se entra agora (a lousa adormecida, escondida)
 }
 
 // O que o motor oferece a cada sala.
@@ -198,6 +215,11 @@ export interface Room {
   ambient: { color: number; intensity: number };
   boxes: Box[]; // sólidos para o dado
   sockets?: Socket[]; // pontos de encaixe ao posicionar o dado
+  // (DESIGN.md §184, só com ?painel=1) AUTO-MIRA: false = desligada na sala inteira; ou os parâmetros dela aqui (raio em m, ângulo em graus).
+  // Alvos: os `sockets` com r > 0 e sem `autoAim: false`, os objetos com `userData.alvos` (casas de lousa, placas) e estes `alvos()` (locais)
+  autoAim?: false | { raio?: number; ang?: number };
+  alvos?(): THREE.Vector3[];
+  painel?: false; // (§184) false = nenhuma lousa da sala vira painel
   // MIRA DE FOGO (frases acendíveis): com a face de Fogo na mão, o motor pergunta a cada quadro se a mira (raio em coordenadas da sala) está
   // sobre algo que o Fogo acende. A sala realça o alvo e devolve o ponto (local) aonde o arremesso deve ir; null = nada.
   fireAim?(o: THREE.Vector3, d: THREE.Vector3): THREE.Vector3 | null;

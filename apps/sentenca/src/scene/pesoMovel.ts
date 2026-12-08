@@ -335,7 +335,7 @@ export function makeMovel(
     return p.load + live;
   };
   const massOf = (n: MovelNo): number => ('prato' in n ? panMass(n.prato) : massOf(n.l) + massOf(n.r));
-  const sockets = pratoList.map((p) => ({ x: p.px, y: p.py, z: p.pz + o.dadoDz, r: 0.75 })); // (a mira em qualquer lugar da bandeja leva o dado ao lugar dele, na frente: atrás estão as pedras)
+  const sockets = pratoList.map((p) => ({ x: p.px, y: p.py, z: p.pz + o.dadoDz, r: 0.75, face: 2 as const })); // (a mira em qualquer lugar da bandeja leva o dado ao lugar dele, na frente: atrás estão as pedras)
   // as posições: da raiz para baixo, cada coisa pende da ponta da de cima
   const place = () => {
     const walk = (n: MovelNo, hx: number, hy: number, hz: number) => {

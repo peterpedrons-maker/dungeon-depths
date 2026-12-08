@@ -731,7 +731,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
 
   // ══ A PLACA E A FRASE DA PORTA (a da sala 1) ══
   // (a placa no degrau do vão do banco, a meia altura do poço do elevador; a frase continua na parede da porta)
-  const plate = makePlate(kit, ctx, { x: (G.placa.x0 + G.placa.x1) / 2, z: (G.placa.z0 + G.placa.z1) / 2, y: G.nicho.yPlaca, half: (G.placa.x1 - G.placa.x0) / 2 });
+  const plate = makePlate(kit, ctx, { autoAim: false, x: (G.placa.x0 + G.placa.x1) / 2, z: (G.placa.z0 + G.placa.z1) / 2, y: G.nicho.yPlaca, half: (G.placa.x1 - G.placa.x0) / 2 });
   // (a MIRA da placa: uma lâmina invisível 9 cm acima do degrau, por cima da moldura, virada para cima, que leva o dado ao meio da placa, como o
   // soquete de um braseiro: olhando de cima para o vão, de longe, a mira raspava a moldura da frente e o dado parava em cima dela, fora da placa.
   // De baixo ela não existe (só a face de cima conta): não abre caminho nenhum; o verificador mede o alcance com ela)

@@ -99,6 +99,8 @@ export interface installDebugHooksCtx {
   hasDie: boolean;
   holds: number;
   readonly interact: () => boolean;
+  readonly painel: import('./painel').PainelApi;
+  readonly aimPoint: () => { p: THREE.Vector3 } | null;
   readonly intro: null | { ph: number; t: number };
   readonly lcl: THREE.Vector3;
   readonly life: DieLife;
@@ -260,6 +262,10 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       stamps: () => diaryStore.get().stamps.length,
       inv: () => ({ die: cx.hasDie, chalk: cx.hasChalk, prompt: cx.promptLabel }),
       interact: () => cx.interact(),
+      painel: () => cx.painel.debug(), // (§184, ?painel=1) a lousa-painel e a auto-mira
+      localToWorld: (i: number, x: number, y: number, z: number) => cx.toW(i, new THREE.Vector3(x, y, z)).toArray(), // (verify_automira)
+      worldToLocal: (i: number, x: number, y: number, z: number) => cx.toL(i, new THREE.Vector3(x, y, z)).toArray(),
+      aimProbe: () => cx.aimPoint()?.p.toArray().map((v) => +v.toFixed(3)) ?? null, // (verify_automira) o ponto do posicionar agora
       interactables: () => cx.rooms[cx.curRoom].interactables?.map((it) => ({ l: it.label, on: it.enabled(), p: it.pos.toArray().map((v) => +v.toFixed(2)), cam: (cx.toL(cx.curRoom, cx.camera.position, cx.lcl), [+cx.lcl.x.toFixed(2), +cx.lcl.z.toFixed(2)]) })),
       chat: (k: string) => { cx.chatCool = 0; cx.chatFn(k); },
       // (para o desenho do mapa, DESIGN.md §73: a planta de cada sala no chão, em coordenadas da sala, sem o corredor da porta e sem o que fica lá fora)

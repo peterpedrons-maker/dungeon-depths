@@ -8541,3 +8541,58 @@ passeio guiado, a porta só depois, `EU SENTIR ALEGRIA` uma vez, a porta e o Ves
 fogo e a porta). Os quatro salvos acima. Nenhum erro na página. A tela cheia não dá para ligar no navegador sem tela; o aviso não depende dela (é
 o mesmo PC com o mouse preso). `tsc`, `npm run build`, `node tools/verificar.mjs` (sem `--tudo`), `verify_i18n` e `verify_vocabulario` passam.
 Duas capturas (no scratchpad do agente): o braseiro e o caderno no auge do pulso, e o aviso da tecla J. `public/sw.js` não foi mexido.
+
+## 184. Auto-mira e lousas-painel (`?painel=1`)
+
+Pedido do Pedro (06/12, ideia de um amigo dele; `ROTEIRO.md`, «Depois das salas do cap. 2»). **Só com `?painel=1`**: sem a chave o jogo fica
+exatamente como era (o capítulo 1 está publicado e o Pedro quer ver antes). A auditoria sala por sala é do `enigmista`
+(`docs/AUTOMIRA_PAINEL.md`): as regras, a tabela dos dois capítulos e as cinco correções que o motor seguiu. O motor: `src/scene/engine/painel.ts`.
+
+**A auto-mira.** De perto, quando a mira passa perto de um alvo válido à vista, o ponto da AÇÃO gruda nele: o fantasma do posicionar assenta no
+alvo, o realce da mira de Fogo segue o alvo e o arremesso vai até ele pelo arco calculado (`arcTo`, a mesma conta da mira de Fogo). A câmera não
+vira e nada novo aparece na tela. Parâmetros (`AUTOMIRA`): **raio 3,2 m** (o alcance do posicionar), **cone 6° no PC e 9° no celular**, solta a
+**1,25 ×** o cone. Uma sala muda com `Room.autoAim = { raio, ang }` ou desliga inteira com `Room.autoAim = false`. As regras do enigmista:
+- **alvos**: os encaixes da sala (`sockets` com `r > 0`; o ponto é o centro do dado em cima, como no posicionar), as casas das lousas-painel e as
+  placas (`makePlate`), e `Room.alvos()` se uma sala quiser mais; cordas, frases e tábuas NÃO (ficam na mira de Fogo exata de hoje);
+- **pela face**: cada alvo diz a face (`Socket.face`: 3 Fogo, o padrão; 2 Peso nos pratos, bacias e cestos de `pesoMovel`, `pesoRoberval`,
+  `pesoFisica` e da Lousa de Giz; as placas são de Peso, as casas de lousa de Fogo): com o Fogo na mão só gruda em alvo de Fogo, com o Peso só em
+  alvo de Peso;
+- **a mira exata ganha**: se a mira de Fogo crua está numa corda, frase ou tábua, ou se o raio cru bate, antes do alvo, em outra coisa, não gruda;
+- **à vista de ponta a ponta**: qualquer coisa entre o olho e o alvo o esconde, menos o próprio objeto dele (a cesta do braseiro, a laje da placa):
+  a lona da C8, as barras da janela da s1, o peitoril do vão do Contrapeso escondem;
+- **o encaixe grudado passa pelos mesmos testes do posicionar** (o alcance de 3,2 m, o corredor, a porta e a saída); se falha, vale o raio cru;
+- **fora**: no escuro da Casa, nas cenas, com o caderno ou uma conversa, e em tudo marcado `autoAim: false` (`Socket.autoAim`, a lousa e a placa).
+  Marcados (a lista do enigmista, §5.2): os quatro braseiros acesos da Lousa (contar é a ideia), os do pátio dos Nichos, dos Banhos Secos e da Galeria,
+  os da Casa na Ponte de Frases, os dos cantos do Escuro, todo braseiro que sobe de constelação (`makeRiser`, também depois de subir), a lousa da
+  Casa Escreve, a lousa dos Nichos (painel sim, mira não), a placa do vão do Contrapeso, as 16 placas da Lousa de Pedra, as 9 da Lousa de Giz e a da
+  p25, as duas da p21, as 9 da C8, os soquetes da p23, p25 e p27. A S1 fria nunca entra.
+
+**As lousas-painel** (como no The Witness). Com a mira numa lousa-painel a até 3,2 m, o aviso «Tocar a lousa» (E / AGIR / clique) leva a câmera
+deslizando (0,5 s) para a frente dela, enquadrada (~85% da altura da tela, PC e celular deitado); o jogador fica parado onde está. No PC o mouse se
+solta (sem pausar o jogo) e o clique escolhe a casa (o cursor vira a mãozinha sobre uma); no celular, o toque. **O toque é o posicionar de hoje**
+na casa tocada: o dado volta para a mão se estava fora, a sala o vê na mão por um quadro (o «um arremesso, um toque» se rearma) e ele faz o
+posicionar até o ponto da laje em frente ao lampião (`placeDieAt`, o mesmo código do posicionar, com a mesma animação curta de 0,36 s); a sala
+acende a casa pelo `hit()` de sempre. Por isso as regras e os verificadores das salas não mudam. Com outra face na mão, o toque faz o que ela faz ali
+hoje (nada). As faces trocam (1-6, a roda; no celular, o botão GIRAR); **Esc**, o botão direito, **E** ou o botão **Voltar** (toque) saem (0,35 s).
+O relógio não para (o painel não entra no `busy`) e o mundo continua desenhado. O dado e o giz da mão descem para o canto enquanto o painel está
+aberto (o dado tapava as casas da direita). **Sai sozinho** quando a luz apaga (a recusa, o escuro do Escuro: a sala é olhar o teto no escuro),
+numa cena, com o caderno ou uma conversa que segura, quando o jogador é levado (a recusa com volta à entrada) e quando a lousa some ou adormece;
+**não abre no escuro**. As lousas-painel são **marcadas por sala** (`painel: true` em `makeWallBoard`; nenhuma lousa entra sozinha): a Lousa (as
+duas e a porta-lousa, só acordada), o Fio de Fogo (as três do balcão), os Nichos, O Que a Casa Confirma, a Sala de Aula (a e b) e O Escuro (as três).
+**Nunca**: a Casa Escreve (é a Casa que escreve), a S1 e a (c) frias, e as lousas de CHÃO (a Lousa de Pedra, a Lousa de Giz, a C8, o chão do Fio):
+nelas o lado de onde se lê é a ideia, e uma câmera de cima resolveria por quem olha (auditoria, §0). `Room.painel = false` desliga uma sala inteira.
+
+Textos novos nos três idiomas: «Tocar a lousa», «Clique numa casa · Esc · sair» (PC), «Toque numa casa» e «Voltar» (celular).
+
+**Conferido** (servidor próprio na porta 5402): `tools/verify_automira.mjs` (novo, pede servidor; entra no `verificar -- --tudo`): (1) com a OUTRA
+face na mão, nenhum dos 248 alvos ligados gruda; (2) no Escuro, com o painel aberto, a recusa solta a câmera no mesmo quadro em que a luz começa a
+cair, e o aviso não aparece no escuro; (3) nenhum dos 100 alvos desligados gruda, olhando direto de 2 m com a face certa, em todas as salas;
+(4) as lousas-painel por sala (Lousa 3, Casa Escreve 0, Fio 3, Escuro 3, as de chão 0); (5) o encaixe grudado além da sala ou de 3,2 m não é usado
+pelo posicionar; (6) a Lousa resolvida pelo painel (casas 0 e 8: a grade sobe), a câmera dentro da sala e Esc saindo. À mão: a Lousa no PC
+(1280×720) e no celular deitado (844×390, toque), as duas casas e o Voltar; todas as lousas-painel abertas de frente (as câmeras do Fio ficam no
+balcão, a 1,6 m da parede); a auto-mira num braseiro de perto (4,5° fora, de 2,2 m: o arremesso passa a 0,05-0,09 m do alvo, contra 0,46 m sem a
+chave) e de longe (6,3 m, 2° fora: não gruda); o mesmo teste sem a chave (nada gruda). Sem `?painel=1`: `node tools/verificar.mjs` (sem `--tudo`),
+`tsc`, `npm run build` e `verify_i18n` passam. Capturas no scratchpad do agente: a lousa-painel no PC e no celular e a mira grudada num lampião.
+`public/sw.js` não foi mexido. **Falta:** o Pedro ver (o cap. 1 só vira padrão depois dele) e decidir a lousa dos Nichos com painel (o enigmista
+recomenda sim, sem auto-mira: é o que está). Depois, se quiserem: o painel de giz das casas da Lacuna e do Móbile (com a regra 9 da auditoria, a
+câmera do lado de cá) e registrar as pontas das calhas como alvos de Peso.
