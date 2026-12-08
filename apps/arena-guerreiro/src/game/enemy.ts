@@ -38,7 +38,7 @@ export class Enemy {
   private lastHit = -99;
   private spiked = false;
   private flashT = 0;
-  private hitAlt = false;
+  private hitN = 0;
   private mat: THREE.MeshToonMaterial;
 
   constructor(spawn: THREE.Vector3, scene: THREE.Scene) {
@@ -85,8 +85,8 @@ export class Enemy {
       this.setState("air");
     } else {
       this.setState("hit");
-      this.anim.play(this.hitAlt ? CLIPS.eHit2 : CLIPS.eHit, 0.03);
-      this.hitAlt = !this.hitAlt;
+      const variants = [CLIPS.eHit, CLIPS.eHit2, CLIPS.eHit3];
+      this.anim.play(h.heavy ? CLIPS.eHit3 : variants[this.hitN++ % 2], 0.03);
     }
   }
 
@@ -120,6 +120,7 @@ export class Enemy {
           this.pos.y = 0.01;
           ctx.vfx.dustBurst(this.pos, 16, 4);
           ctx.vfx.ring(this.pos, 2.2, 0.3, "#ffcf8a");
+          ctx.vfx.crack(this.pos, 1.8);
           ctx.shake(0.25);
           sfx.land();
         } else {
@@ -153,7 +154,7 @@ export class Enemy {
         break;
       }
       case "hit":
-        if (this.stateT > 0.42) {
+        if (this.stateT > (this.anim.clip?.dur ?? 0.42)) {
           this.state = "idle";
           this.anim.play(CLIPS.eIdle, 0.15);
         }

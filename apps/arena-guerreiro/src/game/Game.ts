@@ -45,7 +45,7 @@ export class Game implements GameCtx {
   private shakeAmt = 0;
   private flashAmt = 0;
   private flashColor = new THREE.Color();
-  private viewMin = 10.5;
+  private viewMin = 9.5;
   private combo = 0;
   private comboDmg = 0;
   private comboTimer = 0;

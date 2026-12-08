@@ -129,6 +129,14 @@ export default function App() {
                 <td>Redemoinho · Investida · Terremoto · Lâmina Celestial</td>
               </tr>
               <tr>
+                <td>T</td>
+                <td>saudação (parado por 5s ele também gira a espada)</td>
+              </tr>
+              <tr>
+                <td>atacar andando</td>
+                <td>segure a direção enquanto ataca: ele avança mais devagar</td>
+              </tr>
+              <tr>
                 <td>+ / − / roda</td>
                 <td>zoom</td>
               </tr>

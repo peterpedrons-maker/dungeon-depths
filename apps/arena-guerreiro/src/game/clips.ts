@@ -79,6 +79,8 @@ const SLASH1_WIND: PoseDef = {
   handR: [85, 0, 0],
   upperArmL: [-45, 0, 30],
   foreArmL: [-70, 0, 0],
+  clavicleR: [0, -18, -12],
+  clavicleL: [0, -8, 0],
 };
 const SLASH1_HIT: PoseDef = {
   h: -0.14,
@@ -91,6 +93,8 @@ const SLASH1_HIT: PoseDef = {
   handR: [88, 0, 0],
   upperArmL: [15, 0, 40],
   foreArmL: [-40, 0, 0],
+  clavicleR: [0, 22, 4],
+  clavicleL: [0, 10, 0],
 };
 const SLASH1_FOLLOW: PoseDef = {
   h: -0.14,
@@ -116,6 +120,7 @@ const SLASH2_WIND: PoseDef = {
   handR: [80, 0, 0],
   upperArmL: [20, 0, 30],
   foreArmL: [-40, 0, 0],
+  clavicleR: [0, 24, 0],
 };
 const SLASH2_HIT: PoseDef = {
   h: -0.14,
@@ -144,6 +149,8 @@ const SLASH2_FOLLOW: PoseDef = {
 
 const OVERHEAD: PoseDef = {
   h: 0.02,
+  clavicleR: [0, 0, -16],
+  clavicleL: [0, 0, 16],
   hips: [-10, 0, 0],
   spine: [-10, 0, 0],
   chest: [-12, 0, 0],
@@ -161,6 +168,8 @@ const OVERHEAD: PoseDef = {
 };
 const SLAM: PoseDef = {
   h: -0.3,
+  clavicleR: [0, 14, 6],
+  clavicleL: [0, -14, -6],
   hips: [22, 0, 0],
   spine: [20, 0, 0],
   chest: [15, 0, 0],
@@ -568,6 +577,138 @@ const DEFS: Record<string, ClipDef> = {
     ],
   },
 
+  skid: {
+    dur: 0.32,
+    keys: [
+      {
+        t: 0,
+        p: {
+          h: -0.14,
+          hips: [-14, -10, 0],
+          spine: [-10, 0, 0],
+          chest: [-4, 0, 0],
+          head: [14, 8, 0],
+          upperArmR: [-40, 0, -35],
+          foreArmR: [-40, 0, 0],
+          handR: [60, 0, 0],
+          upperArmL: [-55, 0, 40],
+          foreArmL: [-30, 0, 0],
+          thighL: [-48, 0, 8],
+          shinL: [12, 0, 0],
+          footL: [24, 0, 0],
+          toeL: [-10, 0, 0],
+          thighR: [24, 0, -8],
+          shinR: [62, 0, 0],
+          footR: [-30, 0, 0],
+          toeR: [-30, 0, 0],
+        },
+      },
+      { t: 0.12, p: P(STANCE, { h: -0.13, hips: [-6, -16, 0], spine: [0, 4, 0] }), e: "out" },
+      { t: 0.32, p: STANCE },
+    ],
+  },
+  taunt: {
+    dur: 1.7,
+    keys: [
+      { t: 0, p: STANCE },
+      {
+        t: 0.28,
+        p: P(STANCE, {
+          h: -0.02,
+          hips: [0, 0, 0],
+          spine: [-4, 0, 0],
+          chest: [-4, 0, 0],
+          head: [8, 0, 0],
+          upperArmR: [-55, 0, -8],
+          foreArmR: [-95, 20, 0],
+          handR: [-5, 0, 0],
+          upperArmL: [-30, 0, 18],
+          foreArmL: [-110, 0, 0],
+          clavicleL: [0, 12, 0],
+          thighL: [-4, 0, 6],
+          shinL: [6, 0, 0],
+          thighR: [4, 0, -6],
+          shinR: [6, 0, 0],
+          footR: [-10, 0, 0],
+        }),
+        e: "out",
+      },
+      {
+        t: 0.85,
+        p: P(STANCE, {
+          h: -0.03,
+          hips: [0, 0, 0],
+          spine: [8, 0, 0],
+          chest: [6, 0, 0],
+          head: [22, 0, 0],
+          upperArmR: [-58, 0, -8],
+          foreArmR: [-95, 20, 0],
+          handR: [-5, 0, 0],
+          upperArmL: [-30, 0, 18],
+          foreArmL: [-110, 0, 0],
+          thighL: [-4, 0, 6],
+          shinL: [6, 0, 0],
+          thighR: [4, 0, -6],
+          shinR: [6, 0, 0],
+          footR: [-10, 0, 0],
+        }),
+      },
+      {
+        t: 1.15,
+        p: P(STANCE, {
+          h: -0.1,
+          hips: [6, 10, 0],
+          chest: [0, 15, 0],
+          head: [-6, -20, 0],
+          upperArmR: [-88, 0, -4],
+          foreArmR: [0, 0, 0],
+          handR: [90, 0, 0],
+          clavicleR: [0, 20, 0],
+          upperArmL: [30, 0, 30],
+          foreArmL: [-30, 0, 0],
+          thighL: [-40, 0, 8],
+          shinL: [40, 0, 0],
+        }),
+        e: "snap",
+      },
+      { t: 1.4, p: P(STANCE, { h: -0.1, upperArmR: [-80, 0, -6], foreArmR: [-5, 0, 0], handR: [88, 0, 0], thighL: [-38, 0, 8], shinL: [40, 0, 0] }) },
+      { t: 1.7, p: STANCE },
+    ],
+  },
+  idleFlourish: {
+    dur: 3.0,
+    keys: [
+      { t: 0, p: STANCE },
+      { t: 0.3, p: P(STANCE, { upperArmR: [-45, 0, -30], foreArmR: [-95, 0, 0], handR: [30, 0, 0] }), e: "out" },
+      { t: 0.42, p: P(STANCE, { upperArmR: [-45, 0, -32], foreArmR: [-95, 0, 0], handR: [120, 0, 0] }), e: "lin" },
+      { t: 0.54, p: P(STANCE, { upperArmR: [-45, 0, -34], foreArmR: [-95, 0, 0], handR: [210, 0, 0] }), e: "lin" },
+      { t: 0.66, p: P(STANCE, { upperArmR: [-45, 0, -32], foreArmR: [-95, 0, 0], handR: [300, 0, 0] }), e: "lin" },
+      { t: 0.78, p: P(STANCE, { upperArmR: [-45, 0, -30], foreArmR: [-95, 0, 0], handR: [390, 0, 0] }), e: "lin" },
+      { t: 0.9, p: P(STANCE, { upperArmR: [-45, 0, -30], foreArmR: [-95, 0, 0], handR: [480, 0, 0] }), e: "lin" },
+      {
+        t: 1.25,
+        p: P(STANCE, { h: -0.04, hips: [0, -8, 0], upperArmR: [-60, 0, -22], foreArmR: [-125, 0, 0], handR: [-70, 0, 0], clavicleR: [0, 0, -8], head: [-4, 30, 0] }),
+        e: "out",
+      },
+      { t: 1.9, p: P(STANCE, { h: -0.04, hips: [0, -8, 0], upperArmR: [-60, 0, -22], foreArmR: [-125, 0, 0], handR: [-70, 0, 0], clavicleR: [0, 0, -8], head: [-4, -30, 0] }) },
+      { t: 2.4, p: P(STANCE, { h: -0.05, hips: [0, -10, 0], upperArmR: [-58, 0, -22], foreArmR: [-122, 0, 0], handR: [-68, 0, 0], clavicleR: [0, 0, -8], head: [4, 4, 0] }) },
+      { t: 3.0, p: STANCE },
+    ],
+  },
+  eHit3: {
+    dur: 0.55,
+    keys: [
+      { t: 0, p: dummyIdle(0) },
+      {
+        t: 0.06,
+        p: { h: -0.08, hips: [-8, -30, 6], spine: [-10, -25, 0], chest: [-12, -30, 0], head: [-20, -30, -10], upperArmL: [-60, 0, 80], upperArmR: [40, 0, -30], foreArmL: [-10, 0, 0], foreArmR: [-50, 0, 0], thighL: [-20, 0, 6], shinL: [30, 0, 0], thighR: [12, 0, 0], shinR: [10, 0, 0] },
+        e: "snap",
+      },
+      { t: 0.22, p: { h: -0.06, hips: [-4, 10, -4], spine: [-6, 12, 0], chest: [-6, 15, 0], head: [-10, 20, 6], upperArmL: [-20, 0, 40], upperArmR: [-30, 0, -50] }, e: "out" },
+      { t: 0.55, p: dummyIdle(0) },
+    ],
+  },
+
   // ---------------------------------------------------------------- bonecos de treino
   eIdle: {
     dur: 2.2,
@@ -720,6 +861,9 @@ function runPose(side: 1 | -1, h: number): PoseDef {
     [`thigh${back}`]: [35, 0, 0],
     [`shin${back}`]: [72, 0, 0],
     [`foot${back}`]: [-20, 0, 0],
+    [`toe${back}`]: [-35, 0, 0],
+    [`toe${front}`]: [8, 0, 0],
+    clavicleL: [0, side === 1 ? -10 : 10, 0],
   } as PoseDef;
 }
 

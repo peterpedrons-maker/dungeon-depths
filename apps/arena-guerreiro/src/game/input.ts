@@ -1,4 +1,4 @@
-export type Action = "attack" | "heavy" | "jump" | "dodge" | "s1" | "s2" | "s3" | "s4";
+export type Action = "attack" | "heavy" | "jump" | "dodge" | "s1" | "s2" | "s3" | "s4" | "taunt";
 
 const KEYMAP: Record<string, Action> = {
   KeyJ: "attack",
@@ -15,6 +15,7 @@ const KEYMAP: Record<string, Action> = {
   Digit2: "s2",
   Digit3: "s3",
   Digit4: "s4",
+  KeyT: "taunt",
 };
 
 const BUFFER = 0.28;

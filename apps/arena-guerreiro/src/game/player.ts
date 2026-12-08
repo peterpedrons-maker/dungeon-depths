@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { Animator } from "./anim";
+import { Animator, BONE_IDX } from "./anim";
+import { JiggleChain } from "./jiggle";
 import { CLIPS } from "./clips";
 import { Rig, WARRIOR_PARTS } from "./rig";
 import { ARENA_HALF } from "./world";
@@ -191,7 +192,10 @@ export const SKILLS = [
   { id: "s4", name: "Lâmina Celestial", key: "P", cd: 8 },
 ] as const;
 
-type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge";
+type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote";
+
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Player {
   rig = new Rig({ parts: WARRIOR_PARTS, sword: true });
@@ -220,8 +224,21 @@ export class Player {
   private whirlTick = 0;
   private dashHit = new Set<number>();
   private charging = false;
-  private capeAng = 0.2;
-  private capeVel = 0;
+  // camada de locomoção (pernas) misturada por cima dos golpes quando anda atacando
+  private loco = new Animator(this.rig.bones, true);
+  private moveW = 0;
+  private jiggles: JiggleChain[] = [];
+  private hipsInv = new THREE.Matrix4();
+  private kneeL = new THREE.Vector3();
+  private kneeR = new THREE.Vector3();
+  private bank = 0;
+  private pitch = 0;
+  private headYaw = 0;
+  private prevFacing = Math.PI;
+  private prevSpeed = 0;
+  private idleT = 0;
+  private qa = new THREE.Quaternion();
+  private qb = new THREE.Quaternion();
   private stepT = 0;
   private swordMat: THREE.MeshToonMaterial;
   private tmpA = new THREE.Vector3();
@@ -232,6 +249,73 @@ export class Player {
     scene.add(this.rig.group);
     this.swordMat = this.rig.sword!.material as THREE.MeshToonMaterial;
     this.anim.play(CLIPS.idle, 0);
+    this.buildJiggles();
+  }
+
+  private buildJiggles() {
+    const B = this.rig.bones;
+    const local = new THREE.Vector3();
+    const toLocal = (p: THREE.Vector3) => local.copy(p).applyMatrix4(this.hipsInv);
+    const fromLocal = (p: THREE.Vector3) => p.copy(local).applyMatrix4(B.hips.matrixWorld);
+    const down = new THREE.Vector3(0, -1, 0);
+    // capa: 5 ossos, nunca atravessa as costas
+    this.jiggles.push(
+      new JiggleChain([B.cape1, B.cape2, B.cape3, B.cape4, B.cape5], [0.17, 0.17, 0.17, 0.17, 0.17], {
+        restDir: down,
+        stiffness: 0.05,
+        damping: 0.93,
+        gravity: 9,
+        constrain: (p) => {
+          toLocal(p);
+          if (local.y > -0.6 && local.z > -0.17) {
+            local.z = -0.17;
+            fromLocal(p);
+          }
+        },
+      }),
+    );
+    // penacho do elmo
+    this.jiggles.push(
+      new JiggleChain([B.plume1, B.plume2], [0.15, 0.16], {
+        restDir: new THREE.Vector3(0, 0.13, -1).normalize(),
+        stiffness: 0.2,
+        damping: 0.86,
+        gravity: 3,
+      }),
+    );
+    // tabardo: as coxas empurram a aba da frente e a de trás
+    this.jiggles.push(
+      new JiggleChain([B.tabardF1, B.tabardF2], [0.17, 0.17], {
+        restDir: down,
+        stiffness: 0.14,
+        damping: 0.88,
+        gravity: 8,
+        constrain: (p) => {
+          toLocal(p);
+          const lim = Math.max(0.13, Math.max(this.kneeL.z, this.kneeR.z) * (local.y < -0.15 ? 1 : 0.5) + 0.08);
+          if (local.z < lim) {
+            local.z = lim;
+            fromLocal(p);
+          }
+        },
+      }),
+    );
+    this.jiggles.push(
+      new JiggleChain([B.tabardB1, B.tabardB2], [0.17, 0.17], {
+        restDir: down,
+        stiffness: 0.14,
+        damping: 0.88,
+        gravity: 8,
+        constrain: (p) => {
+          toLocal(p);
+          const lim = Math.min(-0.13, Math.min(this.kneeL.z, this.kneeR.z) * (local.y < -0.15 ? 1 : 0.5) - 0.08);
+          if (local.z > lim) {
+            local.z = lim;
+            fromLocal(p);
+          }
+        },
+      }),
+    );
   }
 
   get forward() {
@@ -273,16 +357,26 @@ export class Player {
       case "plunge":
         this.updatePlunge(dt, ctx);
         break;
+      case "emote":
+        this.updateEmote(dt, ctx, hasDir);
+        break;
     }
 
     this.pos.x = THREE.MathUtils.clamp(this.pos.x, -ARENA_HALF, ARENA_HALF);
     this.pos.z = THREE.MathUtils.clamp(this.pos.z, -ARENA_HALF, ARENA_HALF);
 
     this.anim.update(dt);
-    this.updateCape(dt, ctx.now);
+    this.layerLegs(dt, dir, hasDir);
+    this.proceduralPolish(dt, ctx);
     this.rig.group.position.copy(this.pos);
     this.rig.group.rotation.y = this.facing + this.spin;
     this.rig.group.updateMatrixWorld(true);
+    // física secundária (capa, penacho, tabardo) depois da pose final do quadro
+    const B = this.rig.bones;
+    this.hipsInv.copy(B.hips.matrixWorld).invert();
+    this.kneeL.copy(B.shinL.getWorldPosition(this.kneeL)).applyMatrix4(this.hipsInv);
+    this.kneeR.copy(B.shinR.getWorldPosition(this.kneeR)).applyMatrix4(this.hipsInv);
+    for (const j of this.jiggles) j.update(dt);
 
     // brilho da espada nas skills
     const glow = this.charging ? 0.6 + 0.4 * Math.sin(ctx.now * 30) : this.state === "whirl" ? 0.5 : 0;
@@ -303,6 +397,7 @@ export class Player {
     if (inp.take("attack")) return this.startMove(GROUND_COMBO[this.comboStep % 4], ctx, dir, hasDir);
     if (inp.take("heavy")) return this.startMove("launcher", ctx, dir, hasDir);
     if (this.trySkills(ctx, dir, hasDir)) return;
+    if (inp.take("taunt")) return this.startEmote(CLIPS.taunt, "Saudação");
 
     const target = this.tmpB.copy(dir).multiplyScalar(RUN_SPEED);
     const k = 1 - Math.exp(-16 * dt);
@@ -329,9 +424,39 @@ export class Player {
           drag: 3,
         });
       }
-    } else if (this.anim.clip !== CLIPS.land || this.anim.finished) {
-      this.anim.play(CLIPS.idle, 0.18, 1, false);
+      this.idleT = 0;
+    } else {
+      // freada brusca: derrapa antes de parar
+      if (this.prevSpeed > 5 && !hasDir && this.anim.clip === CLIPS.run) {
+        this.anim.play(CLIPS.skid, 0.06);
+        ctx.vfx.dustBurst(this.pos, 8, 2);
+      }
+      const busy = (this.anim.clip === CLIPS.land || this.anim.clip === CLIPS.skid) && !this.anim.finished;
+      if (!busy) this.anim.play(CLIPS.idle, 0.2, 1, false);
+      this.idleT += dt;
+      if (this.idleT > 5 && this.anim.clip === CLIPS.idle) return this.startEmote(CLIPS.idleFlourish, "");
     }
+  }
+
+  private startEmote(clip: (typeof CLIPS)[string], label: string) {
+    this.state = "emote";
+    this.stateT = 0;
+    this.idleT = 0;
+    this.vel.set(0, 0, 0);
+    this.anim.play(clip, 0.15);
+    if (label) this.lastMoveLabel = label;
+  }
+
+  private updateEmote(dt: number, ctx: GameCtx, hasDir: boolean) {
+    const inp = ctx.input;
+    const interrupt = hasDir || ["attack", "heavy", "jump", "dodge", "s1", "s2", "s3", "s4"].some((a) => inp.peek(a as never));
+    if (interrupt || this.anim.finished) {
+      this.state = "ground";
+      this.idleT = 0;
+      if (!interrupt) this.anim.play(CLIPS.idle, 0.25);
+      return;
+    }
+    void dt;
   }
 
   private updateAir(dt: number, ctx: GameCtx, dir: THREE.Vector3, hasDir: boolean) {
@@ -396,8 +521,17 @@ export class Player {
         }
       }
     } else {
-      this.vel.set(0, 0, 0);
+      // continua andando durante o golpe, mais devagar (as pernas recebem a camada de corrida)
       this.pos.y = 0;
+      this.vel.y = 0;
+      const target = this.tmpB.set(0, 0, 0);
+      if (hasDir && !m.air) target.copy(dir).multiplyScalar(RUN_SPEED * 0.42);
+      const k = 1 - Math.exp(-12 * dt);
+      this.vel.x += (target.x - this.vel.x) * k;
+      this.vel.z += (target.z - this.vel.z) * k;
+      this.pos.x += this.vel.x * dt;
+      this.pos.z += this.vel.z * dt;
+      if (hasDir && t > (m.hits[0]?.t1 ?? 0)) this.facing = turnToward(this.facing, Math.atan2(dir.x, dir.z), 2.5 * dt);
     }
 
     // janelas de acerto
@@ -780,6 +914,7 @@ export class Player {
     } else if (id === "a4Impact") {
       const p = this.tmpB.copy(this.pos).addScaledVector(f, 1.6);
       ctx.vfx.ring(p, 2.6, 0.4, "#ffd47f");
+      ctx.vfx.crack(p, 2.4);
       ctx.vfx.dustBurst(p, 20, 4.5);
       for (let i = 0; i < 5; i++) {
         const a = this.facing + (i - 2) * 0.35;
@@ -792,6 +927,8 @@ export class Player {
     } else if (id === "quake") {
       const c = this.tmpB.copy(this.pos).addScaledVector(f, 0.8).setY(0);
       ctx.vfx.ring(c, 5.4, 0.55, "#ffae4a", 0.4);
+      ctx.vfx.crack(c, 5);
+      ctx.vfx.impact(c.clone().setY(0.4), true, "#ffb35a");
       ctx.vfx.ring(c, 3.2, 0.35, "#fff1c4", 0.2);
       const radii = [1.5, 2.6, 3.7];
       radii.forEach((r, ri) => {
@@ -841,6 +978,8 @@ export class Player {
   private meteorImpact(ctx: GameCtx) {
     const c = this.tmpB.copy(this.pos).addScaledVector(this.forward, 0.6).setY(0);
     ctx.vfx.ring(c, 3.6, 0.42, "#ffcf7a", 0.3);
+    ctx.vfx.crack(c, 3.4);
+    ctx.vfx.impact(c.clone().setY(0.3), true, "#ffcf7a");
     ctx.vfx.ring(c, 2.0, 0.25, "#ffffff", 0.2);
     ctx.vfx.dustBurst(c, 34, 6);
     for (let i = 0; i < 8; i++) {
@@ -881,19 +1020,72 @@ export class Player {
     }
   }
 
-  // capa: três ossos com mola amortecida reagindo à velocidade (animação secundária)
-  private updateCape(dt: number, now: number) {
-    const speed = Math.hypot(this.vel.x, this.vel.z) + (this.state === "dash" ? 20 : 0) + (this.state === "roll" ? 6 : 0);
-    let target = 0.18 + Math.min(1.1, speed * 0.1) + THREE.MathUtils.clamp(this.vel.y * 0.04, -0.3, 0.4);
-    if (this.state === "whirl") target = 1.3;
-    if (this.state === "plunge" && this.stateT > 0.13) target = -0.6;
-    this.capeVel += (target - this.capeAng) * 90 * dt;
-    this.capeVel *= Math.exp(-9 * dt);
-    this.capeAng += this.capeVel * dt;
-    const wave = Math.sin(now * 9) * 0.06 * Math.min(1, speed / 4 + 0.2);
-    this.rig.bones.cape1.rotation.x = this.capeAng;
-    this.rig.bones.cape2.rotation.x = this.capeAng * 0.35 + wave;
-    this.rig.bones.cape3.rotation.x = this.capeAng * 0.3 + wave * 1.4;
+  // pernas: quando anda atacando, coxas/canelas/pés vêm do ciclo de corrida (ou de recuo, se
+  // estiver andando pra trás), compensando o giro do quadril do golpe pra elas seguirem o chão.
+  private layerLegs(dt: number, dir: THREE.Vector3, hasDir: boolean) {
+    const moving = this.state === "attack" && !!this.move && !this.move.air && this.pos.y <= 0.001 && hasDir;
+    this.moveW += ((moving ? 1 : 0) - this.moveW) * (1 - Math.exp(-10 * dt));
+    if (this.moveW < 0.01) return;
+    let yaw = hasDir ? wrapAngle(Math.atan2(dir.x, dir.z) - this.facing) : 0;
+    let sign = 1;
+    if (Math.abs(yaw) > Math.PI / 2) {
+      yaw = wrapAngle(yaw + Math.PI);
+      sign = -1;
+    }
+    const spd = Math.hypot(this.vel.x, this.vel.z);
+    this.loco.play(CLIPS.run, 0.12, sign * Math.max(0.55, (spd / RUN_SPEED) * 1.7), false);
+    this.loco.update(dt);
+    const B = this.rig.bones;
+    const o = this.loco.out;
+    const w = this.moveW;
+    const hipsInv = this.qa.copy(B.hips.quaternion).invert();
+    const frame = this.qb.setFromAxisAngle(Y_AXIS, yaw).multiply(o[BONE_IDX.hips]);
+    const tmp = new THREE.Quaternion();
+    for (const side of ["L", "R"] as const) {
+      const thigh = B["thigh" + side];
+      tmp.copy(hipsInv).multiply(frame).multiply(o[BONE_IDX[("thigh" + side) as "thighL"]]);
+      thigh.quaternion.slerp(tmp, w);
+      for (const part of ["shin", "foot", "toe"]) {
+        const name = (part + side) as "shinL";
+        B[name].quaternion.slerp(o[BONE_IDX[name]], w);
+      }
+    }
+    B.hips.position.y += (this.loco.outH - this.anim.outH) * w * 0.7;
+  }
+
+  // inclinação nas curvas/acelerações e cabeça acompanhando o boneco mais próximo
+  private proceduralPolish(dt: number, ctx: GameCtx) {
+    const B = this.rig.bones;
+    const speed = Math.hypot(this.vel.x, this.vel.z);
+    const grounded = this.state === "ground" || (this.state === "attack" && this.pos.y <= 0.001);
+    const turn = wrapAngle(this.facing - this.prevFacing) / dt;
+    const accel = (speed - this.prevSpeed) / dt;
+    this.prevFacing = this.facing;
+    this.prevSpeed = speed;
+    const bankT = grounded ? THREE.MathUtils.clamp(-turn * 0.045 * Math.min(1, speed / 4), -0.38, 0.38) : 0;
+    const pitchT = grounded ? THREE.MathUtils.clamp(accel * 0.012, -0.22, 0.25) : 0;
+    const k = 1 - Math.exp(-9 * dt);
+    this.bank += (bankT - this.bank) * k;
+    this.pitch += (pitchT - this.pitch) * k;
+    B.hips.quaternion.premultiply(this.qa.setFromAxisAngle(new THREE.Vector3(0, 0, 1), this.bank));
+    B.spine.quaternion.premultiply(this.qa.setFromAxisAngle(new THREE.Vector3(1, 0, 0), this.pitch));
+
+    let want = 0;
+    if (this.state === "ground" || this.state === "attack" || this.state === "emote") {
+      let best = 7;
+      for (const e of ctx.enemies) {
+        if (!e.alive) continue;
+        const d = Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z);
+        if (d < best) {
+          best = d;
+          want = wrapAngle(Math.atan2(e.pos.x - this.pos.x, e.pos.z - this.pos.z) - this.facing);
+        }
+      }
+      want = THREE.MathUtils.clamp(want, -1.0, 1.0) * (this.state === "attack" ? 0.4 : 1);
+    }
+    this.headYaw += (want - this.headYaw) * (1 - Math.exp(-6 * dt));
+    B.neck.quaternion.premultiply(this.qa.setFromAxisAngle(Y_AXIS, this.headYaw * 0.4));
+    B.head.quaternion.premultiply(this.qa.setFromAxisAngle(Y_AXIS, this.headYaw * 0.6));
   }
 }
 
