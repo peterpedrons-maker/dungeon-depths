@@ -1,4 +1,4 @@
-// O caderno de "a que veio antes" (HISTORIA.md): outra condenada, que não saiu dali. O jogador acha o caderno dela na sala 2 e continua escrevendo nele.
+// O caderno de "a que veio antes" (HISTORIA.md): outra condenada, que não saiu dali. O jogador acha o caderno dela no Poço (DESIGN.md §183; antes, na sala 2) e continua escrevendo nele.
 // Algumas folhas foram ARRANCADAS e estão espalhadas pela Casa; achadas, voltam para o lugar. Na voz dela (às vezes certa, às vezes não), nos três
 // idiomas (src/i18n.ts): o inglês e o espanhol são a voz dela em cada língua, não tradução palavra por palavra.
 import { T, type Tx } from '../i18n';

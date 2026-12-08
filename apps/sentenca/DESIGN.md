@@ -16,7 +16,7 @@ substituir uma antiga.
 | a abertura (o poço, o Escrivão, pular) | §29, §32, §33, §37, §92, §99 | §9, §15 |
 | o Escrivão (aparência, animação, pano) | §37, §70, §81, §114 | §14, §22, §36 |
 | o dado vivo e o rosto | §23, §27, §39, §51 | |
-| o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101, §150 (o acabamento) | §5 (o plano inicial) |
+| o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101, §150 (o acabamento); **o caderno achado no Poço, o braseiro que respira (a única exceção da L2) e o aviso da tecla J: §183** | §5 (o plano inicial) |
 | a língua e o ensino das palavras | `LINGUA.md`; §24, §84 | |
 | as frases acendíveis | §53 a §59 | |
 | puzzles: régua, dedução, o enigmista | **a régua nova: §158 e `docs/DIFICULDADE.md`; o motor das leis L2 e L3 (a recusa da Casa, `?duro=1` no cap. 1): §159** (as leis: a sorte ínfima com números, nenhuma dica de mecânica, o erro reseta a sala; as medidas e as faixas; o inventário das ajudas; a auditoria dos caps. 1 e 2); §18, §94 | a régua do §17 (e os números 1 a 10) |
@@ -591,7 +591,7 @@ No desenho (`textures.ts`, `tracos`): a íris anda até 4 px para os lados dentr
 
 ## 41. Segunda leva da sessão de projeto de puzzles: o caderno achado, a Chama Curta com pavio, a Confirma em duas partes e o 1º respiro (implementado)
 Trazido da branch `claude/puzzles-design` (`PUZZLES_PROPOSTAS.md` atualizado; verificadores novos `tools/verify_chama_curta.mjs`, `verify_confirma.mjs`, `verify_vocabulario.mjs`, `verify_ponte.mjs`). Ordem do capítulo hoje: 1 O Poço · 2 O Vestíbulo (+ o caderno) · 3 A Lousa · 4 O Fio de Fogo · **5 Os Nichos e a Cisterna (respiro R1)** · 6 A Casa Escreve · **7 A Chama Curta (nova)** · **8 O Que a Casa Confirma (nova)** · 9 O Pano · 10 Os Apelidos · 11 O Boato Verdadeiro · 12 O Tribunal.
-- **O caderno achado (sala 2).** O jogador começa **sem diário**: o botão some e os avisos "avistado" não aparecem, mas os símbolos vistos ficam guardados em silêncio. No Vestíbulo, um caderno caído (desde o pedido do Pedro: exposto, no meio do chão do primeiro tramo, logo depois da entrada, e já dá para pegá-lo; antes ficava no escuro ao pé da coluna esquerda e só aparecia com o 1º braseiro aceso). Se o jogador passa direto para dentro do salão ou acende um braseiro sem pegá-lo, o dado olha para ele e fala («VOCÊ VER LIVRO», «VOCÊ PEGAR LIVRO», com rabiscos novos de livro e de mão pegando em `sketch.ts`); "E · Pegar o caderno"; o dado diz «VOCÊ ESCREVER LIVRO», «VOCÊ ABRIR LIVRO»; **o botão do diário aparece pela 1ª vez pulsando em dourado e a tela escurece** (`ui.bookCall`, `.book-call`); se o jogador demora 8 s, o dado repete. Ao abrir, **modo guiado** (`ui.guided`): o livro vira sozinho até BRASEIRO, o campo de anotação pisca e o livro **não fecha antes de o jogador escrever alguma coisa** (o diário não corrige); fechando, o dado diz «EU SENTIR ALEGRIA». A porta da sala 2 só abre depois de pegar o caderno. Marco novo `caderno` (quem já tinha passado da sala 2 em jogos salvos antigos ganha o caderno sozinho). `?demo` e `?lab` continuam com o diário.
+- **O caderno achado (sala 2).** (mudou: §183) O jogador começa **sem diário**: o botão some e os avisos "avistado" não aparecem, mas os símbolos vistos ficam guardados em silêncio. No Vestíbulo, um caderno caído (desde o pedido do Pedro: exposto, no meio do chão do primeiro tramo, logo depois da entrada, e já dá para pegá-lo; antes ficava no escuro ao pé da coluna esquerda e só aparecia com o 1º braseiro aceso). Se o jogador passa direto para dentro do salão ou acende um braseiro sem pegá-lo, o dado olha para ele e fala («VOCÊ VER LIVRO», «VOCÊ PEGAR LIVRO», com rabiscos novos de livro e de mão pegando em `sketch.ts`); "E · Pegar o caderno"; o dado diz «VOCÊ ESCREVER LIVRO», «VOCÊ ABRIR LIVRO»; **o botão do diário aparece pela 1ª vez pulsando em dourado e a tela escurece** (`ui.bookCall`, `.book-call`); se o jogador demora 8 s, o dado repete. Ao abrir, **modo guiado** (`ui.guided`): o livro vira sozinho até BRASEIRO, o campo de anotação pisca e o livro **não fecha antes de o jogador escrever alguma coisa** (o diário não corrige); fechando, o dado diz «EU SENTIR ALEGRIA». A porta da sala 2 só abre depois de pegar o caderno. Marco novo `caderno` (quem já tinha passado da sala 2 em jogos salvos antigos ganha o caderno sozinho). `?demo` e `?lab` continuam com o diário.
 - **O caderno é DELA** ("a que veio antes", `story/herpages.ts`): as **anotações dela** em tinta **sépia**, que o jogador não apaga (ACENDER: "acho que é acender"; BRASEIRO: um "?" e um braseiro torto desenhado); **desgaste** em cada folha (só visual e nunca parecido com glifo: borda chamuscada, canto dobrado, fuligem, dedo sujo, rabiscos a lápis de espiral, onda, pedra, mão, uma "palavra" riscada); a seção **"Páginas dela"** (no índice): a última página que ela escreveu (para no meio da frase) e, depois, as **folhas arrancadas**: enquanto não são achadas, são buracos (só o toco rasgado junto do lombo); achadas, voltam presas com fita. Três estão no jogo: p1 (nicho dos dados, R1), p2 (câmara lateral do pátio, R1), p3 (junto da grade da Confirma).
 - **A Chama Curta nova** (`rooms/chamaCurta.ts`): antecâmara com portão de grade que só fica aberto enquanto a chama pequena arde; a galeria com grande/médio/dois mínimos; **dois labirintos talhados** no chão (`makeFuse` em `firegrid.ts`: uma canaleta longa e enrolada com chevrons, por onde a brasa anda visível). O do médio é o **pavio** (6,5 s até o mínimo do fundo); o do grande corre ao contrário. Substitui `FIRE_TEMPO` (fica em `fireRooms.ts`, fora da lista).
 - **O Que a Casa Confirma em duas partes** (`FIRE_CONFIRMA` em `rooms/chapter1.ts`): uma lousa sob «ACENDER QUATRO CONFIRMADO» e «ACENDER TRÊS BOATO» (QUATRO abre a grade e acende CONFIRMADO; TRÊS apaga a lousa e faz BOATO piscar), uma folha dela junto da grade, e depois 5 frases (3 confirmadas) e 4 pilares: 2, 4, 1, 3. Substitui `FIRE_FRASES`.
@@ -8468,3 +8468,76 @@ linha 1, «DOIS · A Medida») → a Placa; e, de um trecho da passada que foi i
 o altar do Peso, o altar do Eco com o caderno, a placa, a porta, o fecho 2→3 («A Medida», a linha 2, «Fim da demonstração»), as 6 gemas, os 10
 furos (a face 4 do cap. 2 num quadrado), salvar e recarregar em vários pontos, uma olhada em inglês e espanhol e a interface no celular deitado.
 `public/sw.js` não foi mexido (sobe ao publicar).
+
+## 183. O começo mais claro: o braseiro e o caderno que respiram no Poço, e o aviso do atalho
+
+Três mudanças no começo do capítulo 1, aprovadas pelo Pedro (08/12). Substitui o lugar do caderno da §41 (a §41 ganhou a nota «mudou: §183»).
+
+**1. O primeiro braseiro do Poço respira — a ÚNICA exceção da L2 («nenhuma dica de mecânica», `CLAUDE.md`; `docs/DIFICULDADE.md` L2; `PUZZLES.md`).**
+Só no Poço, só esse braseiro, só até o jogador pôr o dado nele pela primeira vez. Desde que o dado está na mão (e a explicação dele terminou; antes
+disso, na abertura, a legenda ainda diz «Um braseiro frio.» e nada pulsa), a brasa acende e apaga devagar: ~3,4 s por fôlego, com um instante quase
+apagada embaixo (`breath(t)` em `brazier.ts`). É brilho de brasa, não ícone: as brasas da cesta esquentam do quase preto a um vermelho de brasa
+(o `emissive`), um brilho vermelho fraco no ar em cima delas, um disco de luz no fundo da cesta (o ponto onde o dado assenta fica levemente
+marcado) e uma luz de brasa vermelha e fraca (no máximo ~7,6, contra 40 da chama acesa) que tinge a parede do canto. A cor da luz (0xe04a1c) fica
+fora da faixa do laranja de fogo que o motor faz crepitar: a brasa respira em silêncio (nenhum som mudou). O pulso para quando o braseiro pega
+e nunca mais volta: a condição é o marco `fogo` (o mesmo do 1º fogo, salvo), então nem um salvo carregado nem o `reset` da sala o trazem de volta.
+O que é montado (o brilho, o disco e a luz) é montado com a sala (`Brazier.enableBreath`, só no Poço), nada se cria no meio do jogo.
+
+**2. O caderno vem para dentro do Poço** (`rooms/vestibulo.ts`, a variante 1). Caído aberto no chão, à esquerda da porta de saída, embaixo de
+ACENDER (o braseiro fica à direita), a 1,5 m da parede do fundo. À vista: uma luz fria e baixa (a cor do céu do poço, rebatida no fundo; não
+crepita) deixa o canto legível desde o acordar. Desde que o dado está na mão, ele **respira com o mesmo pulso e o mesmo relógio da brasa** (os dois
+acendem juntos): o papel acende quente, um brilho no ar em cima e uma poça fraca no chão. Antes do dado ele está lá, parado, e não se pega (a
+abertura vem antes: a porta trancada, o Escrivão, o dado). O jogador pega ele mesmo («E · Pegar o caderno», como antes). **A porta do Poço só abre
+com o braseiro aceso E o caderno guardado** (o fim do passeio guiado); o trinco saiu do Vestíbulo, que ficou como era (os três braseiros, DOIS, a
+porta da direita). O caderno do Vestíbulo e o código dele saíram.
+
+**As falas do dado, na ordem nova** (nenhuma linha de história nova: as mesmas falas, em outro lugar e numa ordem que ensina uma palavra nova por
+frase; os glifos de antes do caderno não mudaram):
+- a abertura, como era: (o Escrivão) `VOCÊ VIVER ?` · `EU DAR DADO` · `VOCÊ LER`; o dado caído `EU CAIR` · `VOCÊ AJUDAR EU ?`; na mão `VOCÊ
+  CONDENADO BOATO` · `EU AJUDAR VOCÊ` · `ACENDER BRASEIRO` (com o desenho); o pensamento «Pesa como se me conhecesse.»;
+- **acendendo primeiro** (o caminho natural: o dado acabou de pedir o braseiro): `VOCÊ ACENDER CONFIRMADO` (CONFIRMADO, nova) e, com o caderno ainda
+  no chão, ~1 s depois, o dado vira o olhar para ele: `LIVRO` (com o desenho; nova) · `VOCÊ PEGAR LIVRO` (com a mão; PEGAR, nova); pegando:
+  `VOCÊ ABRIR LIVRO` (ABRIR, nova); a tela escurece, o ícone pulsa (e no PC o aviso da tecla, abaixo); se demorar 8 s, `VOCÊ ABRIR LIVRO` de novo;
+  o passeio guiado; guardando, a porta abre e `EU SENTIR ALEGRIA` (SENTIR e ALEGRIA, como sempre foi);
+- **pegando o caderno primeiro** (o dado não chamou): `LIVRO` · `VOCÊ ABRIR LIVRO` (o LIVRO sozinho primeiro, para não chegarem duas palavras
+  novas numa frase só; antes, no Vestíbulo, quem pegava antes ouvia direto «VOCÊ ABRIR LIVRO»); o passeio; guardando, nada (o pedido de acender
+  volta a contar os 50 s); acendendo: `VOCÊ ACENDER CONFIRMADO` · `EU SENTIR ALEGRIA` e a porta abre.
+`EU SENTIR ALEGRIA` sai **uma vez só** no Poço, quando as duas coisas estão feitas (antes saía depois do 1º fogo e de novo depois do caderno, que
+agora ficariam no mesmo minuto). Quem pula a abertura (§92) não ouve a comemoração do fogo (como já era) e o dado chama pelo caderno ~1 s depois
+de o braseiro pegar. («VOCÊ VER LIVRO» e «VOCÊ ESCREVER LIVRO», que a §41 cita, não existem no jogo desde a §50: o dado diz «LIVRO» e «VOCÊ PEGAR
+LIVRO», uma palavra nova por frase. Não voltaram.) O `tools/verify_vocabulario.mjs` passou LIVRO, PEGAR e ABRIR (pelo desenho do dado) e o caderno
+guiado (ACENDER e BRASEIRO no diário) do Vestíbulo para o Poço, e tirou o ESCREVER que o dado não diz (ninguém o exige antes da Biblioteca, onde ele
+tem figura); o léxico não mudou; o verificador passa.
+(O título dos autos do Vestíbulo continua LIVRO, `story/autos.ts`: é o título que ELA deu à sala, e às vezes os dois não batem. Fica para o
+narrador decidir se continua.)
+
+**3. O aviso do atalho no PC** (`App.tsx`, `.book-keyhint` em `ui/story.css`). Junto com o escuro e o ícone pulsando (`ui.bookCall`), no meio da
+tela, grande (a letra grande da interface), numa placa de pedra com a moldura dourada do kit (§155): «Aperte [J] para abrir o seu caderno», com
+a tecla de pedra da interface no meio, a tecla de verdade das configurações (`keyName(keys.diario)`). Respira devagar com o ícone; some ao abrir
+o caderno. Só no PC: o jogo distingue pelo `pointer: coarse` (o mesmo `coarse` dos botões de toque e do `.hint-pc`); no toque não aparece (lá se toca
+no ícone). Com o caderno chamando, o «Clique para jogar» (mouse solto) não aparece por cima dele. **Linhas novas (narrador, conferir):**
+`T('Aperte', 'Press', 'Pulsa')` e `T('para abrir o seu caderno', 'to open your notebook', 'para abrir tu cuaderno')`.
+
+**Os salvamentos de antes** (`story/progress.ts` e `rooms/vestibulo.ts`):
+- quem já tem o marco `caderno` segue igual (o caderno nem aparece no Poço);
+- salvo **no Poço sem o caderno**: acha o caderno lá. Se o braseiro já tinha sido aceso (o marco `fogo`; no código publicado a porta já tinha
+  aberto), ele volta **aceso** e não respira; o caderno respira no chão, o dado chama («LIVRO», «VOCÊ PEGAR LIVRO») e a porta só abre depois dele
+  (a sala resolvida de um salvo, `skip`, também espera o caderno). Sem o fogo, o braseiro respira e é o caminho de um jogo novo;
+- salvo **fora do Poço sem o caderno** (no Vestíbulo, antes de pegá-lo lá): **ganha o caderno sozinho** ao carregar, como quem já tinha passado da
+  sala 2 quando o caderno nasceu (§41). Escolhido por ser o mais limpo: mandar o jogador de volta ao Poço buscar o caderno desfaria o salvo, e o
+  Vestíbulo não tem mais caderno. Ele não vê o passeio guiado (como os salvos antigos da §41); o caderno abre normalmente com J ou o ícone.
+Provado com salvos gerados pelo código publicado (o worktree de `HEAD`, porta própria, sem chave) e carregados no jogo novo: A (Poço, braseiro
+aceso, sem caderno): o braseiro volta aceso, o dado chama, pegar, o aviso J, o passeio, a porta abre só depois; B (Poço com o dado, sem fogo): a
+brasa respira, o caderno está ao alcance; C (Vestíbulo sem caderno): ganha o caderno, J abre (sem guiado), a porta do Vestíbulo abre com dois
+acesos; D (Vestíbulo com o caderno pego lá): igual a antes, a porta abre com dois acesos.
+
+**Nada mudou** nos furos (o do Poço é o mesmo), nas gemas, nas perguntas do dado (a q1 continua depois da Lousa; a calma das perguntas pede o caderno,
+que agora chega antes), na planta, nos puzzles, nas outras salas, na música e nos sons.
+
+**Conferido** (servidor próprio, porta 5400; o código publicado na 5401): PC 1280×720, jogo novo pulando a abertura, acendendo primeiro (a brasa
+pulsando ~0 → 7,6 e parando no 1º fogo, o caderno pulsando junto, o chamado, pegar com E, o aviso J no meio da tela, J abre e o aviso some, o
+passeio guiado, a porta só depois, `EU SENTIR ALEGRIA` uma vez, a porta e o Vestíbulo); celular deitado 844×390 com toque, a abertura inteira
+(acordar, a porta trancada, o Escrivão, pegar o dado, a explicação) e o caderno primeiro (sem o aviso J, o ícone tocado abre, o passeio, depois o
+fogo e a porta). Os quatro salvos acima. Nenhum erro na página. A tela cheia não dá para ligar no navegador sem tela; o aviso não depende dela (é
+o mesmo PC com o mouse preso). `tsc`, `npm run build`, `node tools/verificar.mjs` (sem `--tudo`), `verify_i18n` e `verify_vocabulario` passam.
+Duas capturas (no scratchpad do agente): o braseiro e o caderno no auge do pulso, e o aviso da tecla J. `public/sw.js` não foi mexido.

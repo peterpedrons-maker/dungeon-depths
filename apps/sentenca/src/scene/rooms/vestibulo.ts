@@ -11,7 +11,7 @@ import { holeRim } from '../skyhole';
 import { floorTexture, brickTexture } from '../textures';
 import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, Kit, lambert, LAMP_OFF, T } from '../kit';
 import { planDoors } from '../plan';
-import { makeBrazier, type Brazier } from '../brazier';
+import { breath, makeBrazier, type Brazier } from '../brazier';
 import { glyphsOf } from '../../story/lexicon';
 import { diary } from '../../story/diary';
 import { ui } from '../../story/ui';
@@ -341,7 +341,10 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
           ? [[X0 + 1.0, Z0 + 2.4], [X1 - 1.0, Z0 + 2.4], [X0 + 1.0, Z0 + 6.8], [X1 - 1.0, Z0 + 6.8]]
           : [[X1 - 0.9, Z0 + 1.0], [X1 - 0.9, Z0 + 4.4], [X1 - 0.9, Z0 + 7.2]];
   const emBefore = kit.emitters.length;
-  const braziers: Brazier[] = spots.map(([x, z]) => makeBrazier(kit, ctx, x, z, v === 4));
+  // (DESIGN.md §183) um salvo no Poço com o braseiro já aceso e sem o caderno (o caderno era da sala 2 até 08/12, ou o jogador salvou entre os
+  // dois): o braseiro volta aceso e o caderno espera no chão; o dado chama por ele e a porta só abre depois
+  const relit = v === 1 && ctx.flag('fogo') && !ctx.flag('caderno');
+  const braziers: Brazier[] = spots.map(([x, z]) => makeBrazier(kit, ctx, x, z, v === 4 || relit));
   if (A2) kit.emitters.slice(emBefore).forEach((e) => (e.shadow = true)); // braseiro aceso faz sombra de verdade
 
   // ── sala 1: entulho embaixo do poço; é ali que o dado caiu junto com você ──
@@ -631,21 +634,27 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
     });
   }
 
-  // ── sala 2: o CADERNO ACHADO (PUZZLES_PROPOSTAS.md §5, sala 2). É o caderno de "a que veio antes", que vira o diário do jogador. Até
-  // pegá-lo, a porta não abre (a sala fica "travada"). Pedido do Pedro: ele fica EXPOSTO, caído no meio do chão do primeiro tramo, logo depois
-  // da entrada (um pouco à esquerda do caminho: à direita, o dado da mão o tapava), entre as duas tochas: quem entra o vê embaixo, no meio da
-  // tela, e dá para pegá-lo logo, antes de acender qualquer coisa. (Antes ficava no escuro, ao pé da coluna esquerda, e só aparecia com o 1º braseiro
-  // aceso: aí o dado já falava dele e o jogador, lá no fundo, nem tinha chance de pegá-lo antes.) O dado só fala do caderno se o jogador
-  // passar direto para dentro do salão ou acender um braseiro sem pegá-lo.
+  // ── O CADERNO ACHADO (PUZZLES_PROPOSTAS.md §5; DESIGN.md §41, e desde §183 NO POÇO). É o caderno de "a que veio antes", que vira o diário do
+  // jogador. Até 06/12 ficava caído no Vestíbulo (sala 2) e trancava a porta de lá; pedido do Pedro (§183): ele fica DENTRO do Poço, caído perto
+  // da porta de saída, à vista (com luz), e RESPIRA como o braseiro (o mesmo pulso, `breath`) até ser pego. Só se pega com o dado já na mão (a
+  // abertura vem antes: a porta trancada, o Escrivão, o dado); o jogador pega ele mesmo («Pegar o caderno»), e a porta do Poço só abre depois
+  // dele (e do braseiro). O dado chama («LIVRO», «VOCÊ PEGAR LIVRO», olhando para ele) se o jogador acende o braseiro e o caderno continua no
+  // chão. Uma palavra nova por frase: quem pega antes de o dado chamar ouve «LIVRO» antes de «VOCÊ ABRIR LIVRO». «EU SENTIR ALEGRIA» vem UMA vez
+  // no Poço, quando as duas coisas estão feitas (a porta abre): depois do braseiro, se o caderno já foi lido; senão, ao guardar o caderno.
   type NbState = 'shown' | 'talked' | 'taken' | 'call' | 'done';
-  let nb: NbState = ctx.flag('caderno') ? 'done' : 'shown';
+  let nb: NbState = v === 1 && !ctx.flag('caderno') ? 'shown' : 'done';
   let nbT = 0;
-  const nbPos = new THREE.Vector3(-0.6, 0.05, -1.9);
+  let nbWait = 0.8; // (segundos com o braseiro aceso antes de o dado chamar; a comemoração do fogo estica)
+  const nbPos = new THREE.Vector3(-1.45, 0.05, Z0 + 1.55); // à esquerda da porta, embaixo de ACENDER (o braseiro fica à direita)
   const nbGroup = new THREE.Group();
   const nbMats: THREE.MeshLambertMaterial[] = [];
-  if (v === 2) {
-    const cover = new THREE.MeshLambertMaterial({ color: 0x5a2216 });
-    const paperM = new THREE.MeshLambertMaterial({ color: 0xd8b880 });
+  let nbGlow: THREE.Sprite | null = null;
+  let nbPool: THREE.MeshBasicMaterial | null = null;
+  // o caderno só existe (e respira) com o dado na mão e a explicação dele terminada
+  const nbReady = () => ctx.have().die && !pickingUp;
+  if (v === 1) {
+    const cover = new THREE.MeshLambertMaterial({ color: 0x5a2216, emissive: 0x000000 });
+    const paperM = new THREE.MeshLambertMaterial({ color: 0xd8b880, emissive: 0x000000 });
     nbMats.push(cover, paperM);
     // caído aberto, de bruços torto: duas metades de capa, as folhas e uma folha solta levantada
     for (const sgn of [-1, 1]) {
@@ -663,43 +672,77 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
     loose.rotation.z = -0.5;
     nbGroup.add(loose);
     nbGroup.position.copy(nbPos);
-    nbGroup.rotation.y = 0.6;
+    nbGroup.rotation.y = -0.5;
     nbGroup.scale.setScalar(1.45);
     nbGroup.visible = nb !== 'done';
     kit.group.add(nbGroup);
     kit.contact(nbPos.x, nbPos.z, 0.7);
+    // à vista: uma luz fria e baixa (o mesmo céu do poço, rebatido na parede do fundo) deixa o canto do caderno legível desde o acordar; e o
+    // pulso quente dele (o mesmo da brasa): o papel acende e apaga, um brilho no ar em cima e uma poça fraca no chão
+    const nbLamp = kit.light(nbPos.x + 0.35, 1.25, nbPos.z + 0.55, 0xb9c6ea, 9);
+    nbLamp.range = 4;
+    nbGlow = kit.flameGlow(nbPos.x, 0.16, nbPos.z, 0.95, 0xffc878);
+    nbGlow.visible = false;
+    nbPool = kit.lightPool(nbPos.x, nbPos.z, 0.55, 0, 0xffc070);
+    nbPool.opacity = 0;
     interactables.push({
       pos: nbPos,
       r: 2.3,
       label: Tr('Pegar o caderno', 'Take the notebook', 'Tomar el cuaderno'),
-      enabled: () => nb === 'shown' || nb === 'talked',
+      enabled: () => (nb === 'shown' || nb === 'talked') && nbReady(),
       use: () => {
+        const called = nb === 'talked';
         nb = 'taken';
         nbGroup.visible = false;
+        if (nbGlow) nbGlow.visible = false;
+        if (nbPool) nbPool.opacity = 0;
         ctx.sfx('gem');
         ctx.milestone('caderno');
-        // o que o jogador já viu (sala 1 e esta) entra no caderno como "avistado"
+        // o que o jogador já viu (o Poço) entra no caderno como "avistado"
         diary.markSeen('acender');
         diary.markSeen('brasa');
         ctx.freeze(true);
-        const ms = ctx.dieTalk([{ glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }], { delay: 0.6 });
+        // (uma palavra nova por frase: sem o chamado, LIVRO chega antes, sozinho)
+        const lines = called ? [{ glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }] : [{ glyphs: ['livro'], pic: 'livro' }, { glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }];
+        const ms = ctx.dieTalk(lines, { delay: 0.6 });
         window.setTimeout(() => {
           nb = 'call';
           nbT = 0;
-          ui.setBookCall(true); // o botão do diário aparece pela 1ª vez, pulsando; a tela escurece em volta
+          ui.setBookCall(true); // o botão do diário aparece pela 1ª vez, pulsando; a tela escurece em volta (no PC, com o aviso da tecla: App.tsx)
         }, ms + 600);
       },
     });
   }
-  const updateNotebook = (dt: number, nLit: number) => {
-    if (v !== 2 || nb === 'done') return;
+  // o braseiro do Poço respira até o 1º uso (DESIGN.md §183: a ÚNICA dica de mecânica do jogo, só aqui, só a 1ª vez); o marco `fogo` vem com o
+  // 1º fogo nele e fica no salvo: depois disso, nunca mais
+  if (v === 1) braziers[0].enableBreath();
+  const breathing = () => v === 1 && !ctx.flag('fogo') && !braziers[0].lit && !forced && ctx.have().die && !pickingUp;
+  const updateNotebook = (dt: number, nLit: number, t: number) => {
+    if (v !== 1) return;
+    braziers[0].breathe(breathing() ? breath(t) : 0);
+    if (nb === 'done') return;
+    // (um marco dado de fora: um teste, ou o salvo que já tinha o caderno)
+    if ((nb === 'shown' || nb === 'talked') && ctx.flag('caderno')) {
+      nb = 'done';
+      nbGroup.visible = false;
+      if (nbGlow) nbGlow.visible = false;
+      if (nbPool) nbPool.opacity = 0;
+      return;
+    }
+    if (nb === 'shown' || nb === 'talked') {
+      // respira (o mesmo pulso da brasa) só depois de o dado estar na mão
+      const k = nbReady() ? breath(t) : 0;
+      for (const m of nbMats) m.emissive.setRGB(0.42 * k, 0.27 * k, 0.1 * k);
+      if (nbGlow) {
+        nbGlow.visible = k > 0.001;
+        nbGlow.material.opacity = 0.22 * k;
+      }
+      if (nbPool) nbPool.opacity = 0.2 * k;
+    }
     if (nb === 'shown') {
-      // passou direto para dentro do salão (além do primeiro par de colunas) ou acendeu um braseiro sem pegar o caderno: o dado chama.
-      // (só com o jogador DENTRO do Vestíbulo: a sala vizinha também roda este código, com a posição do jogador nas coordenadas daqui)
-      const lp = ctx.player.pos;
-      const inside = lp.x > X0 && lp.x < X1 && lp.z > Z0 && lp.z < Z1 && Math.abs(lp.y - 1.6) < 1.5;
-      if (inside && (nLit > 0 || lp.z < -5.6)) nbT += dt;
-      if (nbT > 0.6 && !ctx.paused()) {
+      // acendeu o braseiro e o caderno continua no chão: o dado chama, olhando para ele
+      if (nLit > 0 && nbReady()) nbT += dt;
+      if (nbT > nbWait && !ctx.paused()) {
         nb = 'talked';
         ctx.lookAt(nbPos, 0.9);
         // enquanto o dado fala do caderno, o olhar fica nele (a cena trava; o jogador ainda pode pegar o caderno)
@@ -718,7 +761,9 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
       } else if (!ui.bookCall() && !ui.guided() && !ui.diaryOpen()) {
         nb = 'done';
         ctx.freeze(false);
-        ctx.dieTalk([{ glyphs: ['eu', 'sentir', 'alegria'], joy: true }], { delay: 0.6 });
+        // a alegria uma vez só: aqui se o braseiro já arde (a porta abre agora); senão, ela vem com o fogo
+        if (nLit > 0 || forced) ctx.dieTalk([{ glyphs: ['eu', 'sentir', 'alegria'], joy: true }], { delay: 0.6 });
+        else if (nudge >= 0) nudge = 0; // (o pedido de acender recomeça a contar)
       }
     }
   };
@@ -839,7 +884,7 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
         b.update(t);
       }
       const nLit = braziers.filter((b) => b.lit).length;
-      updateNotebook(dt, nLit);
+      updateNotebook(dt, nLit, t);
       if (v === 1) {
         if (nudge >= 0 && nLit === 0 && !ctx.paused()) {
           nudge += dt;
@@ -850,19 +895,21 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
         }
         if (nLit > 0 && nudge >= 0) {
           nudge = -1;
-          // comemoração: ele reage quando o braseiro pega (depois da cena do fogo): "VOCÊ ACENDER CONFIRMADO", e logo em seguida a alegria dele
-          ctx.dieTalk([{ glyphs: ['voce', 'acender', 'conf'], joy: true }, { glyphs: ['eu', 'sentir', 'alegria'] }], { delay: 1.9 });
+          // comemoração: ele reage quando o braseiro pega (depois da cena do fogo): "VOCÊ ACENDER CONFIRMADO", e logo em seguida a alegria dele.
+          // (DESIGN.md §183) A alegria só com o caderno já lido (a porta abre agora); senão ela espera o caderno, e o dado chama por ele depois
+          const ms = ctx.dieTalk(nb === 'done' ? [{ glyphs: ['voce', 'acender', 'conf'], joy: true }, { glyphs: ['eu', 'sentir', 'alegria'] }] : [{ glyphs: ['voce', 'acender', 'conf'], joy: true }], { delay: 1.9 });
+          nbWait = ms / 1000 + 1.2;
         }
       }
       if (nLit > prevLit) flash = 1;
       prevLit = nLit;
       flash = Math.max(0, flash - dt / 1.3);
       let want = 0;
-      if (v === 1) want = nLit >= 1 ? 1 : 0;
+      if (v === 1) want = nLit >= 1 && nb === 'done' ? 1 : 0; // (DESIGN.md §183) sem o caderno, a porta do Poço não abre
       else if (v === 2 || v === 3) {
         // o número tem que ser EXATO: com mais braseiros do que o pedido, a Casa apaga tudo
         const need = v === 2 ? 2 : 3;
-        want = nLit === need && (v !== 2 || nb === 'done' || ctx.flag('caderno')) ? 1 : 0; // sala 2: sem o caderno, a porta não abre
+        want = nLit === need ? 1 : 0; // (o trinco do caderno saiu daqui: desde §183 ele fica no Poço)
         if (nLit > need) {
           overlit += dt;
           if (overlit > 1.6) {
@@ -882,7 +929,7 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
         }
         want = solved ? 1 : 0;
       }
-      if (forced) want = 1;
+      if (forced && (v !== 1 || nb === 'done')) want = 1; // (no Poço, a sala resolvida de um salvo antigo ainda espera o caderno: §183)
       if (want && !prevWant) {
         ctx.sfx('door');
         if (!marked) {
@@ -914,7 +961,7 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
       doorOpen = 1;
       marked = true;
     },
-    isSolved: () => forced || solved || doorOpen > 0.5,
+    isSolved: () => (v === 1 ? (forced && nb === 'done') || doorOpen > 0.5 : forced || solved || doorOpen > 0.5),
     reset() {
       braziers.forEach((b) => b.light(v === 4, true));
       doorOpen = 0;

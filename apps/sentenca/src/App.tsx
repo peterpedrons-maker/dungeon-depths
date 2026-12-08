@@ -39,6 +39,9 @@ const actionIcon = (label: string | null): IconName =>
 // os textos da interface do jogo, nos três idiomas (src/i18n.ts)
 const A = {
   notebook: T('Caderno', 'Notebook', 'Cuaderno'),
+  // (DESIGN.md §183) o aviso do atalho quando o caderno é achado, no PC: «Aperte [J] para abrir o seu caderno» (a tecla de verdade, de pedra, no meio)
+  bookKeyA: T('Aperte', 'Press', 'Pulsa'),
+  bookKeyB: T('para abrir o seu caderno', 'to open your notebook', 'para abrir tu cuaderno'),
   pause: T('Pausa', 'Pause', 'Pausa'),
   noted: T('Anotado no caderno.', 'Noted in the notebook.', 'Anotado en el cuaderno.'),
   hintPc1: T('WASD anda · clique arremessa · G posiciona', 'WASD moves · click throws · G places', 'WASD mueve · clic lanza · G coloca'),
@@ -180,7 +183,7 @@ export default function App() {
   const dieTalking = useStore(chatterStore) !== null; // o balão do dado
   const uis = useStore(uiStore);
   const prog = useStore(progressStore);
-  // o diário só existe depois que o jogador acha o caderno (sala 2); a demonstração e a sala de teste já começam com ele
+  // o diário só existe depois que o jogador acha o caderno (no Poço, desde §183; antes, na sala 2); a demonstração e a sala de teste já começam com ele
   // (pedido do Pedro) com uma face só (o capítulo 1 é só o Fogo) não há para onde girar: o botão GIRAR e a dica de trocar a face só aparecem
   // quando outra face chega (o Peso, no altar do Tribunal). `prog` refaz a tela quando um marco muda as faces (story/progress.ts)
   const oneFace = FACES.filter((f) => f.unlocked).length < 2;
@@ -446,6 +449,15 @@ export default function App() {
       {!inMenu && !cine && !uis.bars && !uis.bookOut && !speaking && <ReadingStrip />}
       {/* o caderno acabou de ser achado: a tela escurece e só o botão do diário fica aceso, pulsando */}
       <div className={`book-call${uis.bookCall && !uis.bookOut ? ' on' : ''}`} aria-hidden="true" />
+      {/* (DESIGN.md §183) no PC (sem cursor na tela cheia) o atalho, grande, no meio da tela, junto com o ícone pulsando; some ao abrir o caderno.
+          No toque não aparece: lá o jogador toca no ícone */}
+      {!coarse && hasBook && uis.bookCall && !uis.bookOut && !inMenu && (
+        <div className="book-keyhint" role="status">
+          <span>{tx(A.bookKeyA)}</span>
+          <span className="keycap-hud">{keyName(cfg.keys.diario)}</span>
+          <span>{tx(A.bookKeyB)}</span>
+        </div>
+      )}
 
       {introSkip && !inMenu && !uis.bookOut && <SkipIntro coarse={coarse} label={skipKind === 'passage' ? SKIP_PASSAGE : undefined} onSkip={() => sceneRef.current?.skipIntro()} />}
       {/* NADA FIXO NO PC (INTERFACE.md §4). No celular, só a pausa; o diário ganha um botão depois do caderno. No PC o botão do diário só aparece
@@ -617,7 +629,8 @@ export default function App() {
         </div>
       )}
 
-      {!coarse && look === 'free' && !complete && !inMenu && !diaryOpen && !uis.bookOut && !speaking && (
+      {/* (DESIGN.md §183: com o caderno chamando, o aviso da tecla J fica sozinho no meio da tela) */}
+      {!coarse && look === 'free' && !complete && !inMenu && !diaryOpen && !uis.bookOut && !uis.bookCall && !speaking && (
         <div className="clicktoplay" aria-hidden="true">
           <b>{tx(A.clickPlay)}</b>
           <span>{tx(A.clickHelp)}</span>

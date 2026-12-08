@@ -35,24 +35,26 @@ mudou o que a sala responde quando se erra:
   erro da gaiola, e as legendas que explicavam («A balança pendeu.», «O peso escreveu outra coisa.» etc.). Ficam o ensino dos glifos (a palavra que
   acende quando o significado acontece; o BOATO que pisca na lousa de O Que a Casa Confirma, antes da recusa), a resposta física do mundo, o estado
   da máquina à vista, as âncoras de tempo e as ajudas de execução (a mira, o fantasma do dado, «Longe demais»).
+  **A única exceção (Pedro, 08/12; `DESIGN.md` §183):** o 1º braseiro do Poço respira (a brasa pulsa e o ponto do dado fica marcado) até o 1º uso;
+  só ali, só a 1ª vez, e nunca mais (nem num salvo).
 
 ## Sala 1 — O Poço  (só ACENDER)
 Você acorda no chão, **sem nada nas mãos**, olha o poço de luz no teto e a cena termina. A sala é pequena.
 1. Vá até a **porta** (fundo da sala): aparece "E · Tentar abrir a porta" (no celular, o botão AGIR). **Não abre** («Trancada.»). Logo em seguida você ouve **um barulho lá em cima**, desconfia e **anda sozinho** até embaixo do poço e olha para cima. **Corte para fora:** o **Escrivão** chega andando à boca do poço, se debruça e fala em glifos (`VOCÊ VIVER ?` · `EU DAR DADO` · `VOCÊ LER`), tira o dado de dentro do manto e o solta. A câmera desce por baixo do dado, ele bate no chão junto do entulho e, olhando de novo para cima, o Escrivão sumiu. O dado caído acorda e fala (`EU CAIR`, `VOCÊ AJUDAR EU ?`); a cena fica **travada** até você pegá-lo.
 2. Aproxime-se do dado e **pressione E / AGIR ("Pegar o dado")**. O dado voa para a sua mão, vem para o **centro da tela** (com faixas de cinema) e explica, uma frase curta por vez: `VOCÊ CONDENADO BOATO` · `EU AJUDAR VOCÊ` · `ACENDER BRASEIRO` (com o desenho do braseiro).
 - **Pular a introdução** (`DESIGN.md` §92): do acordar até o fim da explicação do dado, no alto à direita há a plaquinha «Segure para pular a introdução». **Segure Espaço** (PC) ou **segure o dedo nela** (celular) por 1 s: você fica de pé no Poço com o dado de Fogo na mão, e o dado pede uma vez «ACENDER BRASEIRO». Daí em diante é o passo 3.
-3. Agora você tem o dado, na face **Fogo (3)**. Na parede esquerda da porta está talhada **uma só palavra: ACENDER**. Acenda o **único braseiro** (canto direito, perto da porta): arremesse o dado dentro da tigela ou posicione-o nela. O glifo brilha, o dado comemora (`VOCÊ ACENDER CONFIRMADO`, `EU SENTIR ALEGRIA`) e a porta abre. Se você demorar 50 s, ele repete o pedido.
+3. Agora você tem o dado, na face **Fogo (3)**. Na parede esquerda da porta está talhada **uma só palavra: ACENDER**. O **único braseiro** (canto direito, perto da porta) **respira**: a brasa acende e apaga devagar e o fundo da cesta, onde o dado assenta, fica levemente marcado (a única dica de mecânica do jogo, só aqui e só até o 1º uso; `DESIGN.md` §183). Acenda-o: arremesse o dado dentro da cesta ou posicione-o nela. O glifo brilha e o dado comemora (`VOCÊ ACENDER CONFIRMADO`). Se você demorar 50 s, ele repete o pedido. A brasa para de respirar para sempre.
+4. **O caderno achado (tutorial do diário; não é puzzle; desde §183 no Poço, antes no Vestíbulo).** Caído aberto no chão, **à esquerda da porta**, embaixo de ACENDER, com uma luz fria em cima, há um **caderno** que **respira com o mesmo pulso da brasa** desde que o dado está na sua mão (antes disso ele está lá, parado, e não se pega). Se você acender o braseiro e o caderno continuar no chão, o dado vira o olhar para ele e fala «LIVRO», «VOCÊ PEGAR LIVRO» (com desenhos).
+5. **E / AGIR · Pegar o caderno.** O dado diz «VOCÊ ABRIR LIVRO» (quem pega antes de ele chamar ouve «LIVRO» primeiro); a tela escurece e **o botão do diário aparece pela 1ª vez, pulsando**; no PC, no meio da tela, **«Aperte J para abrir o seu caderno»** (a tecla escolhida nas configurações). Abra (J ou o botão; se demorar 8 s, o dado repete).
+6. O caderno abre no **passeio guiado**: as partes uma por uma; na página de BRASEIRO há um "?" e um braseiro torto desenhados por **ela** (a que veio antes), em tinta sépia, e o campo "o que eu acho que significa" pisca: **escreva qualquer coisa** (o diário não corrige); no mapa, um risco. Só então dá para guardar.
+7. **A porta do Poço só abre com o braseiro aceso E o caderno guardado.** O dado comemora uma vez (`EU SENTIR ALEGRIA`) quando as duas coisas estão feitas.
 - O dado queima ~1,5 s na 1ª vez (rápido nas seguintes). **Você ainda não tem o giz.**
 
 ## Sala 2 — O Vestíbulo  (ACENDER · DOIS)  — o salão comprido, com colunas
 Três braseiros apagados; a frase diz DOIS (o símbolo de DOIS são dois pontos na diagonal).
 1. Acenda **exatamente dois** braseiros (quaisquer). Com dois acesos a porta abre (com a planta nova, a porta é a da **parede direita, logo à direita de quem entra**; a frase continua no fundo).
 2. Se acender o **terceiro**, depois de ~1,5 s a Casa apaga todos ("dizer é fazer": o número tem que ser exato). Aí é só acender dois de novo.
-**O caderno achado (tutorial do diário; não é puzzle).** O jogador ainda **não tem diário**: os símbolos que ele vê ficam guardados em silêncio. Logo depois da entrada, **caído aberto no meio do chão** do primeiro tramo (um pouco à esquerda do caminho, entre as duas tochas), há um **caderno**: quem entra o vê embaixo, no meio da tela, e **já pode pegá-lo**, antes de acender qualquer coisa (pedido do Pedro; antes ficava no escuro, ao pé da coluna esquerda, e só aparecia com o 1º braseiro aceso).
-3. Se o jogador **passar direto** para dentro do salão (além do 1º par de colunas) ou **acender um braseiro** sem pegá-lo, o dado vira o olhar para o caderno e fala «VOCÊ VER LIVRO», «VOCÊ PEGAR LIVRO» (com desenhos). Quem pega antes não ouve esse pedido.
-4. **E / AGIR · Pegar o caderno.** O dado diz «VOCÊ ESCREVER LIVRO», «VOCÊ ABRIR LIVRO»; a tela escurece e **o botão do diário aparece pela 1ª vez, pulsando**. Abra (J ou o botão; se demorar 8 s, o dado repete).
-5. O caderno abre **sozinho na página de BRASEIRO**, onde há um "?" e um braseiro torto desenhados por **ela** (a que veio antes), em tinta sépia. O campo "o que eu acho que significa" pisca: **escreva qualquer coisa** (o diário não corrige). Só então dá para fechar; o dado comemora («EU SENTIR ALEGRIA»).
-- **Enquanto o caderno não é pego, a porta não abre** (mesmo com dois acesos).
+(O caderno achado ficava aqui até 08/12; desde `DESIGN.md` §183 ele fica no Poço, e a porta do Vestíbulo não depende mais dele.)
 
 
 ## Sala 3 — A Lousa  (ACENDER · ▢ · BRASEIRO)  — NÍVEL 2 (acender em grade é ESCREVER; os números são as faces do dado)

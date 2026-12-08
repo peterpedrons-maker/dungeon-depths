@@ -15,8 +15,11 @@ const FORTES = new Set(['efeito', 'demo', 'rotulo', 'figura', 'dado', 'deducao',
 const m = (canal, ...ws) => ws.map((w) => ({ w, canal }));
 
 const CAP1 = [
-  { sala: '1 O Poço', mostra: [...m('efeito', 'acender'), ...m('dado', 'brasa'), ...m('fala', 'voce', 'condenado', 'eu', 'boato', 'ajudar', 'viver', 'perg', 'dar', 'dado', 'ler')], exige: ['acender'] },
-  { sala: '2 O Vestíbulo', mostra: [...m('efeito', 'acender', 'n2'), ...m('dado', 'livro', 'pegar', 'escrever', 'abrir'), ...m('fala', 'ver'), ...m('diario', 'acender', 'brasa')], exige: ['n2'] },
+  // (DESIGN.md §183) o caderno achado saiu do Vestíbulo e foi para o Poço: LIVRO, PEGAR e ABRIR (com os desenhos do dado) e o caderno guiado
+  // (ACENDER e BRASEIRO no diário) vêm junto. ESCREVER saiu da lista: o dado não diz «VOCÊ ESCREVER LIVRO» desde §50 (uma palavra nova por
+  // frase); ninguém a exige antes da Biblioteca, onde ela tem figura.
+  { sala: '1 O Poço', mostra: [...m('efeito', 'acender'), ...m('dado', 'brasa'), ...m('fala', 'voce', 'condenado', 'eu', 'boato', 'ajudar', 'viver', 'perg', 'dar', 'dado', 'ler'), ...m('dado', 'livro', 'pegar', 'abrir'), ...m('diario', 'acender', 'brasa')], exige: ['acender'] },
+  { sala: '2 O Vestíbulo', mostra: [...m('efeito', 'acender', 'n2'), ...m('fala', 'ver')], exige: ['n2'] },
   { sala: '3 A Lousa', mostra: [...m('figura', 'n1', 'n2', 'n3'), ...m('efeito', 'n3', 'brasa'), ...m('deducao', 'n4'), ...m('frase', 'acender')], exige: ['n4'] },
   { sala: '4 O Fio de Fogo', mostra: [...m('pergunta', 'acender'), ...m('deducao', 'n1', 'n5'), ...m('efeito', 'acender', 'n3'), ...m('frase', 'n2')], exige: ['n1', 'n2'] },
   { sala: 'R1 O Corredor dos Nichos e o Pátio', mostra: [...m('pergunta', 'n4'), ...m('fala', 'onde'), ...m('figura', 'contaveis'), ...m('frase', 'n2'), ...m('figura', 'antes', 'agora', 'depois', 'brasa'), ...m('figura', 'n1', 'n2', 'n3', 'n5'), ...m('frase', 'acender', 'brasa')], exige: [] },

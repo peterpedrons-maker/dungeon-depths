@@ -1,5 +1,5 @@
 import { FACES } from '../faces';
-import { slotKey } from './save';
+import { saves, slotKey } from './save';
 import { createStore } from './store';
 
 // Marcos da história. O mundo muda conforme eles acontecem (luz, escrita mais viva, faces do dado).
@@ -24,6 +24,10 @@ function load(): State {
       const flags = j.flags ?? {};
       // quem já tinha passado da sala 2 antes de o caderno existir continua com o diário
       if (STAGE_FLAGS.slice(1).some((f) => flags[f])) flags.caderno = true;
+      // (DESIGN.md §183) o caderno saiu do Vestíbulo e foi para o Poço: quem salvou FORA do Poço sem o caderno (no Vestíbulo, antes de pegá-lo)
+      // não volta para buscá-lo: ganha o caderno, como quem já tinha passado da sala 2. Quem salvou no Poço o acha lá.
+      const m = saves.meta();
+      if (!flags.caderno && m && m.roomName.replace(/^Sala \d+ · /, '') !== 'O Poço') flags.caderno = true; // i18n-ok
       return { flags, burned: j.burned ?? {} };
     }
   } catch {

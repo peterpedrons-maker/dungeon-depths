@@ -91,6 +91,17 @@
   50% { box-shadow: 0 0 0 calc(7px * var(--ui, 1)) rgba(240, 200, 104, 0), 0 0 calc(22px * var(--ui, 1)) rgba(240, 200, 104, 0.9); transform: scale(1.12); }
 }
 .book-call.on ~ .hudbtns button:not(.diary-btn) { opacity: 0.2; pointer-events: none; }
+/* (DESIGN.md §183) o caderno achado, no PC: «Aperte [J] para abrir o seu caderno», grande, no meio da tela, numa placa de pedra (o kit da
+   interface, §155), por cima do escuro; respira devagar com o ícone. Nunca no toque (lá se toca no ícone). */
+.book-keyhint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 32; display: flex; align-items: center;
+  gap: calc(14px * var(--ui, 1)); padding: calc(10px * var(--ui, 1)) calc(22px * var(--ui, 1)); pointer-events: none; white-space: nowrap;
+  font-size: var(--fl); color: #ffe8a0; text-shadow: 3px 3px 0 #05040a; background: #1d1922; background-clip: padding-box;
+  border: calc(var(--px, 1px) * 8) solid transparent; border-image: var(--frame-gold) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated;
+  box-shadow: 6px 6px 0 rgba(5, 4, 10, 0.8); animation: book-keyhint-in 0.5s steps(5) both, book-keyhint 2.2s ease-in-out 0.5s infinite; }
+.book-keyhint .keycap-hud { font-size: var(--fl); padding: 2px 10px 5px; }
+@keyframes book-keyhint-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes book-keyhint { 50% { color: #fff3cc; filter: drop-shadow(0 0 calc(8px * var(--ui, 1)) rgba(240, 200, 104, 0.55)); } }
+@media (pointer: coarse) { .book-keyhint { display: none; } }
 /* a tecla do caderno embaixo do botão (PC), quando uma folha dela foi achada e ainda não foi lida (DESIGN.md §78) */
 .hudbtns .book-key { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); font-size: var(--fs); pointer-events: none; }
 

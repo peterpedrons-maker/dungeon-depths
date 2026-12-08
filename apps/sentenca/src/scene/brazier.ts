@@ -19,7 +19,18 @@ export interface Brazier {
   touched(): boolean;
   light(on: boolean, quiet?: boolean): void;
   update(t: number): void;
+  // (DESIGN.md §183) a BRASA QUE RESPIRA: só o 1º braseiro do Poço, até o 1º uso. `enableBreath` monta (na hora de montar a sala: nada se cria no
+  // meio do jogo) o brilho fraco do ponto onde o dado vai e a luz de brasa; `breathe(k)` acende as brasas na medida k (0 = como sempre)
+  enableBreath(): void;
+  breathe(k: number): void;
 }
+
+// O PULSO da brasa que respira (DESIGN.md §183): sobe e desce devagar, ~3,4 s por fôlego, e fica um instante quase apagada embaixo. O caderno
+// do Poço respira com a MESMA conta e o mesmo relógio (a sala passa o seu `t`), então os dois pulsam juntos.
+export const breath = (t: number) => {
+  const c = 0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 3.4);
+  return c * c * (3 - 2 * c);
+};
 
 // `lightK`: a força da luz de verdade (padrão 1). A Ponte de Frases usa menos nos braseiros-opção, que ficam logo embaixo de glifos apagados (a luz
 // laranja forte deixava o marfim deles parecendo aceso)
@@ -64,7 +75,8 @@ export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit =
   lamp.shadow = true; // braseiro aceso faz sombra de verdade (o motor dá às chamas mais perto)
   lamp.hot = new THREE.Vector3(x, y0 + 1.3 * s, z); // o ar treme em cima da chama (DESIGN.md §100)
   lamp.hotR = 0.3 * s;
-  const coalMat = new THREE.MeshLambertMaterial({ color: 0x1c1516, emissive: 0x2a0b08 });
+  const COAL_E = 0x2a0b08;
+  const coalMat = new THREE.MeshLambertMaterial({ color: 0x1c1516, emissive: COAL_E });
   for (let i = 0; i < 5; i++) {
     const coal = new THREE.Mesh(new THREE.DodecahedronGeometry((useModel ? 0.06 : 0.11) * s), coalMat);
     coal.userData.noShadow = true;
@@ -104,6 +116,12 @@ export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit =
     kit.group.add(aim);
     kit.surfaces.push(aim);
   }
+  // a brasa que respira (DESIGN.md §183): montada só quando a sala pede (enableBreath)
+  let breathGlow: THREE.Sprite | null = null;
+  let breathSpot: THREE.Mesh | null = null;
+  let breathLamp: ReturnType<Kit['light']> | null = null;
+  const coalBase = new THREE.Color(COAL_E);
+  const coalHot = new THREE.Color(0xd2501a);
   const b: Brazier = {
     x,
     z,
@@ -113,6 +131,8 @@ export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit =
     boxes,
     socket,
     rect: [x - 0.5 * s, z - 0.5 * s, x + 0.5 * s, z + 0.5 * s],
+    enableBreath: () => enableBreath(),
+    breathe: (k: number) => breathe(k),
     touched() {
       const d = ctx.die;
       return !b.lit && (d.state === 'flying' || d.state === 'rest') && d.face === 3 && d.pos.distanceTo(bowl) < 0.6;
@@ -152,6 +172,38 @@ export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit =
       }
       embers.geometry.attributes.position.needsUpdate = true;
     },
+  };
+  const enableBreath = () => {
+    if (breathGlow) return;
+    // o brilho no ar em cima das brasas (vermelho de brasa, menor e mais fraco que o da chama) e um disco de luz no fundo da cesta: o ponto onde
+    // o dado assenta fica levemente marcado. Nada de ícone: é a própria brasa que acende e apaga.
+    breathGlow = kit.flameGlow(x, y0 + 1.16 * s, z, 0.9 * s, 0xff5a22);
+    breathGlow.visible = false;
+    const spot = new THREE.Mesh(
+      new THREE.CircleGeometry(0.17 * s, 14),
+      new THREE.MeshBasicMaterial({ color: 0xff6a2a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: true }),
+    );
+    spot.rotation.x = -Math.PI / 2;
+    spot.position.set(x, y0 + (useModel ? 1.075 : 1.13) * s, z);
+    spot.userData.noShadow = true;
+    spot.userData.noCollide = true;
+    spot.renderOrder = 4;
+    spot.visible = false;
+    kit.group.add(spot);
+    breathSpot = spot;
+    // a luz de brasa: vermelha e fraca (fora da faixa do laranja de fogo, que o motor faz crepitar: a brasa respira em silêncio)
+    breathLamp = kit.light(x, y0 + 1.35 * s, z + 0.15 * s, 0xe04a1c, 0);
+  };
+  const breathe = (k: number) => {
+    if (!breathGlow) return;
+    const on = k > 0.001 && !b.lit;
+    breathGlow.visible = on;
+    breathSpot!.visible = on;
+    (breathSpot!.material as THREE.MeshBasicMaterial).opacity = on ? 0.32 * k : 0;
+    const kk = on ? k : 0;
+    coalMat.emissive.copy(coalBase).lerp(coalHot, kk);
+    breathGlow.material.opacity = 0.26 * kk * lightEnv.scale;
+    breathLamp!.intensity = on ? 0.6 + 7 * kk : 0;
   };
   if (startLit) b.light(true, true);
   return b;

@@ -59,6 +59,10 @@ a placa afunda, a corrente corre), o estado da máquina sempre à vista (a catra
 chama que encolhe; é lei) e as ajudas de EXECUÇÃO, que não dizem nada da solução (a mira que clareia a corda, o fantasma de onde o dado vai pousar,
 «Longe demais»). **[DECIDIR]** se o Pedro quiser, as ajudas de execução também saem; o enigmista recomenda que fiquem (sem elas, erro de mão vira
 erro de ideia, o que a L0 proíbe).
+**A ÚNICA EXCEÇÃO (Pedro, 08/12; `DESIGN.md` §183):** no Poço, o 1º braseiro do jogo **respira** (a brasa acende e apaga devagar, e o ponto onde o
+dado vai fica levemente marcado) até o jogador pôr o dado nele pela primeira vez; depois, nunca mais (nem num salvo carregado). Só no Poço, só esse
+braseiro, só a 1ª vez. O caderno caído no Poço respira com o mesmo pulso até ser pego (não é mecânica de puzzle: é o achado do caderno). Nenhuma
+outra sala ganha pulso, brilho ou marca de onde pôr o dado.
 O inventário de tudo o que sai, sala por sala: seção 7.
 
 ### L3 · O erro reseta a sala (como no The Witness)
