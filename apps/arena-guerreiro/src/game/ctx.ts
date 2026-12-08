@@ -39,4 +39,8 @@ export interface GameCtx {
   hitstop(t: number): void;
   flash(amount: number, color?: string): void;
   hurtPlayer(from: Enemy, dir: THREE.Vector3): void;
+  // linhas de velocidade em volta do jogador (0..1), pedidas a cada quadro
+  speedLines(amount: number): void;
+  // "impact frame" de anime: quadro em alto contraste por `t` segundos (tempo real)
+  impactFrame(t: number): void;
 }

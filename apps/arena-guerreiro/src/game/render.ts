@@ -22,7 +22,13 @@ uniform vec3 uFlashColor;
 uniform vec3 uOutline;
 uniform sampler2D tBloom;
 uniform float uBloom;
+uniform float uImpact;
+uniform float uSpeed;
+uniform vec2 uCenter;
+uniform float uTime;
 varying vec2 vUv;
+
+float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 
 float D(vec2 uv) { return texture2D(tDepth, uv).r; }
 vec3 N(vec2 uv) { return texture2D(tNormal, uv).rgb * 2.0 - 1.0; }
@@ -46,11 +52,29 @@ void main() {
     }
   }
   if (d < 0.9999 && dEdge > 0.0035) {
-    col.rgb = mix(col.rgb, uOutline, 0.82);
+    // contorno colorido ("selout"): versão escura e fria da própria cor, puxada pro roxo
+    col.rgb = mix(col.rgb * vec3(0.3, 0.24, 0.42), uOutline, 0.4);
   } else if (nEdge > 0.18) {
     col.rgb *= 1.0 + 0.35 * clamp(nEdge, 0.0, 1.0);
   }
   col.rgb += texture2D(tBloom, uv).rgb * uBloom;
+  // linhas de velocidade radiais (estilo mangá), calculadas por pixel de arte
+  if (uSpeed > 0.01) {
+    vec2 lp = floor(gl_FragCoord.xy / uScale) - uCenter;
+    float ang = atan(lp.y, lp.x);
+    float r = length(lp) / (0.5 * min(uRes.x, uRes.y));
+    float slot = floor(ang * 72.0);
+    float seed = hash(slot + floor(uTime * 18.0) * 7.0);
+    float on = step(0.8, seed) * step(0.62 + 0.4 * hash(slot * 3.1 + floor(uTime * 18.0)), r);
+    col.rgb = mix(col.rgb, vec3(1.0), on * uSpeed * 0.6);
+  }
+  // impact frame: tudo vira silhueta em alto contraste (escuro↔claro invertido) com tinta quente
+  if (uImpact > 0.0) {
+    float l = dot(col.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 ink = l > 0.42 ? vec3(0.06, 0.02, 0.08) : vec3(1.0, 0.96, 0.9);
+    if (l > 1.2) ink = vec3(1.0, 0.25, 0.2);
+    col.rgb = mix(col.rgb, ink, uImpact);
+  }
   col.rgb = mix(col.rgb, uFlashColor, uFlash);
   gl_FragColor = vec4(col.rgb, 1.0);
   #include <colorspace_fragment>
@@ -151,6 +175,10 @@ export class PixelRenderer {
         uOutline: { value: new THREE.Color("#120c1c") },
         tBloom: { value: this.bloomA.texture },
         uBloom: { value: 0.95 },
+        uImpact: { value: 0 },
+        uSpeed: { value: 0 },
+        uCenter: { value: new THREE.Vector2() },
+        uTime: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -159,14 +187,14 @@ export class PixelRenderer {
     this.quadScene.add(this.quad);
   }
 
-  // escolhe um fator inteiro de pixel tal que o menor lado tenha ~270 pixels "de arte"
+  // escolhe um fator inteiro de pixel tal que o menor lado tenha ~300 pixels "de arte"
   setSize(cssW: number, cssH: number) {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(cssW, cssH, false);
     const dw = Math.round(cssW * dpr);
     const dh = Math.round(cssH * dpr);
-    this.scale = Math.max(1, Math.round(Math.min(dw, dh) / 270));
+    this.scale = Math.max(1, Math.round(Math.min(dw, dh) / 300));
     this.lowW = Math.ceil(dw / this.scale) + 1;
     this.lowH = Math.ceil(dh / this.scale) + 1;
     this.colorRT.setSize(this.lowW, this.lowH);
@@ -182,6 +210,16 @@ export class PixelRenderer {
   }
   set flash(v: number) {
     this.quadMat.uniforms.uFlash.value = v;
+  }
+  set impact(v: number) {
+    this.quadMat.uniforms.uImpact.value = v;
+  }
+  // intensidade, centro em pixels de arte (alvo de baixa resolução) e tempo
+  setSpeedLines(v: number, cx: number, cy: number, t: number) {
+    const u = this.quadMat.uniforms;
+    u.uSpeed.value = v;
+    u.uCenter.value.set(cx, cy);
+    u.uTime.value = t;
   }
   set flashColor(c: THREE.Color) {
     this.quadMat.uniforms.uFlashColor.value.copy(c);

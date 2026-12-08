@@ -1373,4 +1373,76 @@ function dummyAir(v: 0 | 1): PoseDef {
       };
 }
 
+
+// olhar em volta parado (variação de idle para qualquer base de postura): desloca o peso,
+// vira a cabeça pros dois lados e volta
+function lookAround(base: PoseDef): ClipDef {
+  const hd = base.head ?? [0, 0, 0];
+  const ch = base.chest ?? [0, 0, 0];
+  return {
+    dur: 3.2,
+    keys: [
+      { t: 0, p: base },
+      { t: 0.5, p: P(base, { h: (base.h ?? 0) - 0.02, hips: [0, -8, 4], chest: [ch[0], ch[1] - 12, 0], head: [hd[0] + 4, -40, -6] }) },
+      { t: 1.3, p: P(base, { h: (base.h ?? 0) - 0.02, hips: [0, -8, 4], chest: [ch[0], ch[1] - 14, 0], head: [hd[0] + 8, -46, -4] }) },
+      { t: 1.8, p: P(base, { h: (base.h ?? 0) - 0.01, hips: [0, -24, -4], chest: [ch[0] - 2, ch[1] + 18, 0], head: [hd[0] - 4, 44, 6] }), e: "inOut" },
+      { t: 2.6, p: P(base, { h: (base.h ?? 0) - 0.01, hips: [0, -24, -4], chest: [ch[0] - 2, ch[1] + 20, 0], head: [hd[0] - 6, 40, 4] }) },
+      { t: 3.2, p: base },
+    ],
+  };
+}
+DEFS.idleLook = lookAround(STANCE);
+DEFS.gsLook = lookAround(GS_IDLE);
+DEFS.axLook = lookAround(AX_IDLE);
+DEFS.bowLook = lookAround(BOW_IDLE);
+
+// pose de vitória anime: agacha (antecipação), salta pra pose com a arma pro alto e a outra
+// mão apontando, segura e relaxa
+const VICTORY: PoseDef = {
+  h: 0.0,
+  hips: [-4, -20, 0],
+  spine: [-6, 8, 0],
+  chest: [-8, 14, 0],
+  neck: [0, 0, 0],
+  head: [-10, -18, 8],
+  clavicleR: [0, 0, -16],
+  upperArmR: [-172, 0, -12],
+  foreArmR: [-12, 0, 0],
+  handR: [80, 0, 0],
+  clavicleL: [0, 14, 0],
+  upperArmL: [-88, -30, 20],
+  foreArmL: [-6, 0, 0],
+  handL: [0, 0, 0],
+  thighL: [-20, 0, 18],
+  shinL: [10, 0, 0],
+  footL: [8, 0, 0],
+  thighR: [8, 0, -14],
+  shinR: [26, 0, 0],
+  footR: [-30, 0, 0],
+};
+DEFS.victory = {
+  dur: 2.4,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.22, p: P(STANCE, { h: -0.2, spine: [20, 0, 0], chest: [14, 0, 0], head: [10, 0, 0], upperArmR: [-10, 0, -30], foreArmR: [-110, 0, 0], upperArmL: [10, 0, 30], foreArmL: [-100, 0, 0], thighL: [-50, 0, 8], shinL: [80, 0, 0], footL: [-25, 0, 0], thighR: [-40, 0, -8], shinR: [80, 0, 0], footR: [-35, 0, 0] }), e: "out" },
+    { t: 0.4, p: P(VICTORY, { h: 0.08, chest: [-14, 18, 0] }), e: "snap" },
+    { t: 0.55, p: VICTORY, e: "out" },
+    { t: 1.7, p: P(VICTORY, { h: -0.01, chest: [-6, 12, 0], head: [-8, -14, 6] }) },
+    { t: 2.4, p: STANCE },
+  ],
+};
+
+// troca de arma: gira a arma nova na mão e assenta na guarda
+DEFS.swap = {
+  dur: 0.55,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.1, p: P(STANCE, { h: -0.1, upperArmR: [-70, 0, -40], foreArmR: [-60, 0, 0], handR: [30, 0, 0], chest: [2, -10, 0] }), e: "out" },
+    { t: 0.18, p: P(STANCE, { h: -0.07, upperArmR: [-74, 0, -42], foreArmR: [-56, 0, 0], handR: [130, 0, 0], chest: [2, -12, 0] }), e: "lin" },
+    { t: 0.26, p: P(STANCE, { h: -0.06, upperArmR: [-75, 0, -42], foreArmR: [-55, 0, 0], handR: [230, 0, 0], chest: [2, -12, 0] }), e: "lin" },
+    { t: 0.34, p: P(STANCE, { h: -0.06, upperArmR: [-72, 0, -40], foreArmR: [-58, 0, 0], handR: [330, 0, 0], chest: [2, -8, 0] }), e: "lin" },
+    { t: 0.55, p: STANCE, e: "out" },
+  ],
+};
+
 export const CLIPS: Record<string, Clip> = Object.fromEntries(Object.entries(DEFS).map(([k, d]) => [k, compileClip(k, d)]));

@@ -50,7 +50,12 @@ export class Game implements GameCtx {
   private shakeAmt = 0;
   private flashAmt = 0;
   private flashColor = new THREE.Color();
-  private viewMin = 8.2;
+  private viewMin = 7.6;
+  private speedTarget = 0;
+  private speedAmt = 0;
+  private impactT = 0;
+  private lastImpact = -10;
+  private realTime = 0;
   private combo = 0;
   private comboDmg = 0;
   private comboTimer = 0;
@@ -180,7 +185,8 @@ export class Game implements GameCtx {
     if (wasAlive && e.hp <= 0) {
       this.slowT = 0.5;
       this.flash(0.18);
-    }
+      this.impactFrame(0.1);
+    } else if (h.heavy) this.impactFrame(0.06);
   }
   hurtPlayer(_from: Enemy, dir: THREE.Vector3) {
     if (this.player.takeHit(dir, this)) this.hitstop(0.06);
@@ -190,6 +196,14 @@ export class Game implements GameCtx {
   }
   hitstop(t: number) {
     this.freeze = Math.max(this.freeze, t);
+  }
+  speedLines(a: number) {
+    this.speedTarget = Math.max(this.speedTarget, a);
+  }
+  impactFrame(t: number) {
+    if (this.realTime - this.lastImpact < 0.45) return;
+    this.lastImpact = this.realTime;
+    this.impactT = Math.max(this.impactT, t);
   }
   flash(a: number, color = "#ffffff") {
     if (a >= this.flashAmt) this.flashColor.set(color);
@@ -233,6 +247,7 @@ export class Game implements GameCtx {
       this.updateFrustum();
     }
 
+    if (dt > 0) this.speedTarget = 0;
     this.player.update(dt, this);
     for (const e of this.enemies) e.update(dt, this, this.player.pos);
     if (dt > 0) {
@@ -293,6 +308,14 @@ export class Game implements GameCtx {
     this.camera.position.copy(target).addScaledVector(CAM_DIR, 40);
     this.camera.updateMatrixWorld();
 
+    this.realTime += realDt;
+    this.impactT = Math.max(0, this.impactT - realDt);
+    this.pr.impact = this.impactT > 0 ? 1 : 0;
+    this.speedAmt += (this.speedTarget - this.speedAmt) * (1 - Math.exp(-(this.speedTarget > this.speedAmt ? 20 : 6) * realDt));
+    if (this.speedAmt > 0.01) {
+      const sp = this.player.pos.clone().setY(this.player.pos.y + 0.8).project(this.camera);
+      this.pr.setSpeedLines(this.speedAmt, ((sp.x * 0.5 + 0.5) * this.canvas.width) / this.pr.scale, ((sp.y * 0.5 + 0.5) * this.canvas.height) / this.pr.scale, this.realTime);
+    } else this.pr.setSpeedLines(0, 0, 0, this.realTime);
     this.flashAmt = Math.max(0, this.flashAmt - realDt * 2.2);
     this.pr.flash = this.flashAmt;
     this.pr.flashColor = this.flashColor;
@@ -389,7 +412,10 @@ export class Game implements GameCtx {
     const a = this.player.anim;
     a.play(CLIPS[clipName], 0);
     a.update(time);
+    this.player.art.preUpdate(1);
     this.player.rig.group.updateMatrixWorld(true);
+    this.player.art.reset();
+    this.player.art.postUpdate(0);
   }
   debugResume() {
     this.debugFreeze = false;

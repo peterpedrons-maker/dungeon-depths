@@ -158,7 +158,11 @@ export default function App() {
               </tr>
               <tr>
                 <td>T</td>
-                <td>saudação (parado por 5s ele também gira a espada)</td>
+                <td>saudação (parado por 5s ele olha em volta / gira a espada)</td>
+              </tr>
+              <tr>
+                <td>Y</td>
+                <td>pose de vitória</td>
               </tr>
               <tr>
                 <td>atacar andando</td>

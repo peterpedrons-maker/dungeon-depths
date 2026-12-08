@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Animator } from "./anim";
 import { CLIPS } from "./clips";
 import { CHEST_Y, DUMMY_PARTS, Rig } from "./rig";
+import { Articulation, DUMMY_SPRINGS } from "./articulation";
 import { ARENA_HALF } from "./world";
 import { sfx } from "./audio";
 import type { GameCtx } from "./ctx";
@@ -31,6 +32,8 @@ export class Enemy {
   id = nextId++;
   rig = new Rig({ parts: DUMMY_PARTS });
   anim = new Animator(this.rig.bones);
+  // braços de pau e cabeça balançam soltos (molas frouxas) — boneco de treino molenga
+  art = new Articulation(this.rig.bones, { springs: DUMMY_SPRINGS, breathe: 0 });
   pos: THREE.Vector3;
   vel = new THREE.Vector3();
   spawn: THREE.Vector3;
@@ -234,7 +237,7 @@ export class Enemy {
     }
 
     this.anim.update(dt);
-    this.syncVisual();
+    this.syncVisual(dt);
   }
 
   private die(ctx: GameCtx) {
@@ -272,6 +275,7 @@ export class Enemy {
       this.mat.transparent = false;
       this.rig.group.visible = true;
       this.anim.play(CLIPS.eIdle, 0);
+      this.art.reset();
       sfx.respawn();
       ctx.vfx.ring(this.pos, 1.6, 0.45, "#9fe8ff");
       for (let i = 0; i < 26; i++) {
@@ -287,12 +291,15 @@ export class Enemy {
         });
       }
     }
-    this.syncVisual();
+    this.syncVisual(dt);
   }
 
-  private syncVisual() {
+  private syncVisual(dt: number) {
+    this.art.preUpdate(dt);
     this.rig.group.position.copy(this.pos);
     this.rig.group.rotation.y = this.facing;
+    this.rig.group.updateMatrixWorld(true);
+    this.art.postUpdate(dt);
     const f = this.flashT > 0 ? 1 : 0;
     this.mat.emissive.setRGB(f, f, f * 0.9);
   }

@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { Animator, BONE_IDX } from "./anim";
 import { JiggleChain } from "./jiggle";
 import { CLIPS } from "./clips";
-import { Rig, WARRIOR_PARTS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, type WeaponId } from "./rig";
+import { Rig, WARRIOR_PARTS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, type WeaponId } from "./rig";
+import { Articulation, HERO_SPRINGS, type HandPose } from "./articulation";
+import type { Expr } from "./face";
 import type { ShotKind } from "./projectiles";
 import { ARENA_HALF } from "./world";
 import { sfx } from "./audio";
@@ -179,7 +181,8 @@ const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Player {
-  rig = new Rig({ parts: WARRIOR_PARTS, weapon: "sword" });
+  rig = new Rig({ parts: WARRIOR_PARTS, weapon: "sword", face: true });
+  art = new Articulation(this.rig.bones, { springs: HERO_SPRINGS, fingers: true, pads: true });
   weapon: WeaponId = "sword";
   anim = new Animator(this.rig.bones);
   pos = new THREE.Vector3(0, 0, 3.2);
@@ -259,15 +262,41 @@ export class Player {
         },
       }),
     );
-    // penacho do elmo
+    // cachecol: segunda ponta, mesma restrição da primeira
     this.jiggles.push(
-      new JiggleChain([B.plume1, B.plume2], [0.15, 0.16], {
-        restDir: new THREE.Vector3(0, 0.13, -1).normalize(),
-        stiffness: 0.2,
-        damping: 0.86,
-        gravity: 3,
+      new JiggleChain([B.scarf1, B.scarf2, B.scarf3, B.scarf4], [CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG], {
+        restDir: down,
+        stiffness: 0.04,
+        damping: 0.94,
+        gravity: 8,
+        constrain: (p) => {
+          toLocal(p);
+          if (local.y > -0.42 && local.z > -0.17) {
+            local.z = -0.17;
+            fromLocal(p);
+          }
+        },
       }),
     );
+    // cabelo: rabo de cavalo e mechas laterais
+    this.jiggles.push(
+      new JiggleChain([B.hairB1, B.hairB2, B.hairB3], [HAIR_SEG, HAIR_SEG, HAIR_SEG], {
+        restDir: new THREE.Vector3(0, -0.6, -0.8),
+        stiffness: 0.16,
+        damping: 0.88,
+        gravity: 5,
+      }),
+    );
+    for (const side of ["L", "R"]) {
+      this.jiggles.push(
+        new JiggleChain([B["hairS" + side + "1"], B["hairS" + side + "2"]], [LOCK_SEG, LOCK_SEG], {
+          restDir: down,
+          stiffness: 0.22,
+          damping: 0.85,
+          gravity: 6,
+        }),
+      );
+    }
     // tabardo: as coxas empurram a aba da frente e a de trás
     this.jiggles.push(
       new JiggleChain([B.tabardF1, B.tabardF2], [TABARD_SEG, TABARD_SEG], {
@@ -320,7 +349,7 @@ export class Player {
     this.lastMoveLabel = WEAPON_LIST.find((w) => w.id === id)!.name;
     if (this.state === "ground" || this.state === "emote") {
       this.state = "ground";
-      this.anim.play(CLIPS[this.set.idle], 0.15);
+      this.anim.play(id === "bow" ? CLIPS[this.set.idle] : CLIPS.swap, 0.1);
     }
     if (ctx) {
       const h = this.rig.bones[WEAPON_INFO[id].hand].getWorldPosition(new THREE.Vector3());
@@ -351,6 +380,7 @@ export class Player {
     this.invuln = 0.9;
     this.hurtFlash = 0.25;
     this.anim.play(CLIPS.hurt, 0.03);
+    this.rig.face?.flash("hurt", 0.6);
     ctx.shake(0.28);
     ctx.flash(0.12, "#ff4a4a");
     ctx.vfx.impact(this.pos.clone().setY(this.pos.y + 0.9), false, "#ff8a7a");
@@ -436,9 +466,15 @@ export class Player {
     this.anim.update(dt);
     this.layerLegs(dt, dir, hasDir);
     this.proceduralPolish(dt, ctx);
+    this.handPoses();
+    this.art.preUpdate(dt);
     this.rig.group.position.copy(this.pos);
     this.rig.group.rotation.y = this.facing + this.spin;
     this.rig.group.updateMatrixWorld(true);
+    // follow-through: braço, cotovelo, punho e cabeça seguem com atraso amortecido
+    this.art.postUpdate(dt);
+    this.rig.face?.update(dt, this.mood());
+    ctx.speedLines(this.speedLineAmount());
     // armas de duas mãos: a mão esquerda segura o cabo por IK
     this.leftHandIK(dt);
     // física secundária (capa, penacho, tabardo) depois da pose final do quadro
@@ -678,6 +714,10 @@ export class Player {
     if (inp.take("heavy")) return this.startMove(this.set.launcher, ctx, dir, hasDir);
     if (this.trySkills(ctx, dir, hasDir)) return;
     if (inp.take("taunt")) return this.startEmote(CLIPS.taunt, "Saudação");
+    if (inp.take("victory")) {
+      this.rig.face?.flash("happy", 2.0);
+      return this.startEmote(CLIPS.victory, "Pose de Vitória");
+    }
 
     const target = this.tmpB.copy(dir).multiplyScalar(RUN_SPEED);
     const k = 1 - Math.exp(-16 * dt);
@@ -711,10 +751,15 @@ export class Player {
         this.anim.play(CLIPS.skid, 0.06);
         ctx.vfx.dustBurst(this.pos, 8, 2);
       }
-      const busy = (this.anim.clip === CLIPS.land || this.anim.clip === CLIPS.skid) && !this.anim.finished;
+      const busy = (this.anim.clip === CLIPS.land || this.anim.clip === CLIPS.skid || this.anim.clip === CLIPS.swap) && !this.anim.finished;
       if (!busy) this.anim.play(CLIPS[this.set.idle], 0.2, 1, false);
       this.idleT += dt;
-      if (this.idleT > 5 && this.weapon === "sword" && this.anim.clip === CLIPS.idle) return this.startEmote(CLIPS.idleFlourish, "");
+      if (this.idleT > 5 && this.anim.clip === CLIPS[this.set.idle]) {
+        // variações de idle: floreio da espada ou olhar em volta
+        const look = ({ sword: "idleLook", greatsword: "gsLook", axe: "axLook", bow: "bowLook", staff: "idleLook" } as const)[this.weapon];
+        const pick = this.weapon === "sword" && Math.random() < 0.5 ? CLIPS.idleFlourish : CLIPS[look];
+        return this.startEmote(pick, "");
+      }
     }
   }
 
@@ -1082,6 +1127,7 @@ export class Player {
         ctx.vfx.dustBurst(this.pos, 12, 3);
       }
       this.lastMoveLabel = sk.name;
+      this.rig.face?.flash("shout", 0.7);
       return true;
     }
     return false;
@@ -1337,6 +1383,58 @@ export class Player {
       }
     }
     B.hips.position.y += (this.loco.outH - this.anim.outH) * w * 0.7;
+  }
+
+  // pose das mãos (dedos) conforme arma e estado
+  private handPoses() {
+    const w = this.weapon;
+    const st = this.state;
+    const act = st === "attack" || st === "whirl" || st === "dash" || st === "plunge";
+    let L: HandPose = act ? "fist" : "relax";
+    let R: HandPose = act ? "fist" : "grip";
+    if (w === "bow") {
+      L = act ? "fist" : "grip";
+      R = st === "attack" ? "grip" : "relax";
+    }
+    if (WEAPON_INFO[w].grip && this.ikW > 0.5) L = "grip";
+    if (w === "staff" && st === "attack") L = "spread";
+    if (st === "hurt") {
+      if (w !== "bow") L = "spread";
+      else R = "spread";
+    }
+    if (st === "air" && this.vel.y > 0) L = w === "bow" ? L : "open";
+    if (st === "emote") {
+      if (this.anim.clip === CLIPS.victory) L = "point";
+      else if (this.anim.clip === CLIPS.taunt) L = "open";
+    }
+    this.art.handL = L;
+    this.art.handR = R;
+  }
+
+  private mood(): Expr {
+    switch (this.state) {
+      case "attack":
+      case "whirl":
+      case "dash":
+      case "plunge":
+        return "angry";
+      case "hurt":
+        return "hurt";
+      case "emote":
+        return this.anim.clip === CLIPS.taunt ? "happy" : "neutral";
+      default:
+        return "neutral";
+    }
+  }
+
+  // linhas de velocidade estilo mangá nos movimentos explosivos
+  private speedLineAmount(): number {
+    if (this.state === "dash") return 1;
+    if (this.state === "plunge") return 0.9;
+    if (this.charging) return 0.75;
+    if (this.state === "whirl") return 0.4;
+    if (this.state === "attack" && this.moveName && this.moveT < 0.4 && /aunch|celestial|quake|Meteor|Rain/.test(this.moveName)) return 0.6;
+    return 0;
   }
 
   // inclinação nas curvas/acelerações e cabeça acompanhando o boneco mais próximo
