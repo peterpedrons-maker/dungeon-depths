@@ -1,0 +1,39 @@
+import type * as THREE from "three";
+import type { VFX } from "./vfx";
+import type { Overlay } from "./overlay";
+import type { Input } from "./input";
+import type { Enemy } from "./enemy";
+
+export interface HitDef {
+  t0: number;
+  t1: number;
+  range: number;
+  // meio-ângulo do arco à frente, em graus (>=180 = em volta toda)
+  arc: number;
+  dmg: number;
+  kb: number;
+  launch?: number;
+  airBump?: number;
+  spike?: boolean;
+  heavy?: boolean;
+  hitstop: number;
+  shake: number;
+  yMin?: number;
+  yMax?: number;
+  // desloca o centro do teste pra frente do personagem (golpes de área tipo pancada no chão)
+  center?: number;
+}
+
+export interface GameCtx {
+  now: number;
+  vfx: VFX;
+  overlay: Overlay;
+  input: Input;
+  enemies: Enemy[];
+  camRight: THREE.Vector3;
+  camFwd: THREE.Vector3;
+  applyHit(e: Enemy, h: HitDef, dir: THREE.Vector3): void;
+  shake(amount: number): void;
+  hitstop(t: number): void;
+  flash(amount: number, color?: string): void;
+}

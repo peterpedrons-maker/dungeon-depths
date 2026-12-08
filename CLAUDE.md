@@ -29,6 +29,10 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   colete madeira/pedra/comida/ouro, recrute tropas e ataque acampamentos neutros pra
   expandir o território. Sem backend, save em `localStorage`. Publicado em
   `/vale-dos-clas/`.
+- `apps/arena-guerreiro/` — cena de teste em Three.js: arena isométrica com um guerreiro
+  animado por esqueleto (SkinnedMesh montada em código + clipes de poses-chave em
+  `src/game/clips.ts`), combos de chão/aéreos, 4 skills e render pixel art (alvo de baixa
+  resolução + contorno por profundidade). Publicado em `/arena-guerreiro/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md
 
