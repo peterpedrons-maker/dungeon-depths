@@ -8355,3 +8355,116 @@ sobe. `verify_colisao --sala 34 --resolvidas` sem buracos; `npm run verificar` l
 uma alavanca dentro da gaiola, ligada à mesma lógica. **[narrador]** nenhum texto novo («Rodar a manivela» continua).
 **Decisão do Pedro (07/12): caminho opcional.** O puzzle antigo fica como está, o jeito sem a manivela de subir, sem recompensa e sem contar como
 segredo (não entra na régua dos segredos, nem no orçamento de gemas e folhas). A proposta das pedras que pousam fica guardada, não vai ser feita.
+
+## 181. A pergunta q14 (ESPERAR)
+
+No corredor depois da s16 (O Fio Pesado), `after`, a 14ª pergunta do dado (`quiz.ts`): glifo `esperar`, certa «esperar». ESPERAR é avistada antes:
+o dado murmura «EU ESPERAR» desde o cap. 1 e o achado forte é a cena do giz da s9 («EU ESPERAR VOCÊ», demonstração; `verify_c2_vocabulario`).
+As erradas mudaram de «ficar · voltar · ver» para **«ficar · ver · pousar»**: «ficar» é a metade do composto (FICAR + DEPOIS) e o mais perto do
+sentido; «ver» lê «EU ESPERAR VOCÊ» como «eu ver você»; «voltar» saiu (nenhuma cena deixava confundi-lo com ESPERAR) e entrou «pousar», o outro
+murmúrio do dado parado («EU QUERER POUSAR»), glifo já visto, o erro de quem trocou os dois. `MEAN` novas: esperar (wait, esperar), ficar (stay,
+quedarse), ver (see, ver), pousar (land, posarse). Testado na 5402 com `?cap2=1`: dispara sozinha no corredor, nos três idiomas, legível no PC
+(1280 × 720) e no celular deitado. Com isso as perguntas do cap. 2 (q11 a q14) estão todas no jogo.
+
+## 180. Os sons que faltavam no capítulo 2 (`?cap2=1`; sonoplasta, 08/12)
+
+**O pedido.** O capítulo 2 vai para todos e o Pedro joga do começo ao fim: os sons que faltavam, no estilo que o capítulo já tem (só pedra, ferro,
+corrente e corda; o quarto úmido; nada «mágico», §79 e §86), sempre gravações reais com créditos e scripts. A lista: o baque de ferro da grade na
+soleira (s1, §171), o ferro do prato grande (s2, §172), o baque duplo do X (s5, §173), o estalo da corda que solta o braseiro (s7, §169), as pedras
+caindo juntas (s8, §170), a trava da C8 (s11, §156), e conferir o resto. **Nenhuma mudança de tempo, peso, colisão ou lógica:** só a chamada do som
+no evento que já existia (e, onde não havia evento de som, uma linha com ela). O registro inteiro: `docs/cap2/som.md` §8.
+
+**O achado maior: o baque do Peso chegava 2,2 s atrasado.** O `weightDown` nasceu como «o contrapeso desce» (2,2 s da corrente correndo, o baque no
+fim), mas as salas o tocam no instante do pouso, em 16 lugares (a grade que fecha, o braseiro na areia, o cesto no prato, a pedra no poço, a roda no
+batente): via-se a peça bater, ouvia-se a corrente e só depois o baque. O arquivo ficou só com o baque (as mesmas gravações, no mesmo nível); a corrente
+correndo continua no `chainRun`, que as salas já tocam quando a peça arranca. Conserta de uma vez o capítulo inteiro, sem tocar nas salas.
+
+**Os sons novos** (`audio.ts`; as salas chamam com `ctx.sfx`):
+- **s1, `gateSill`:** quando G1 ou G3 pousa na soleira, a sapata de ferro bate na chapa (ferro em ferro, curto e claro, por cima do baque da grade),
+  as barras estremecem e a chapa afunda no caixilho com um «clunk» seco: ouve-se que a soleira foi pisada. O recomeçar põe as grades sem som.
+- **s2, `panMove` e `panStop`:** o prato grande andando (o travessão geme no pino, a coluna corre na guia de ferro, as correntes) e batendo no fim do
+  curso com todo o peso; parando nivelado, um assentar mais leve (o braço encontra o meio). Era o `scaleSettle` das balancinhas.
+- **s5, a pedra caindo na placa e o X:** `stoneFall`, duas tomadas (o baque cheio; pedra em cima de pedra, mais seca) com o estalo seco de pedra no
+  ataque. O X cai em 70 ms (a barra de baixo, depois a de cima nas pernas do cavalete): dois ataques secos, duas tomadas diferentes, «ba-dum». Ali a
+  sala continua chamando `'plate'` (o dado reage a ele), com `key` `'pedra'`; e as duas placas que a barra afunda no mesmo quadro tocam um `plateDown` só.
+- **A corda, `ropeSnap`** (s5, s7, s8, s9, s12 a s15, s17, s18): no instante em que a peça começa a cair, as fibras estalam no fogo, rasgam, a corda
+  cede e a ponta chicoteia. Antes, a queima só tinha o «fff» do `ignite` no começo, e a queda vinha muda.
+- **s8 (e s9, s14), as pedras em cadeia:** cada pedra que bate no fundo é um `stoneFall`; as que batem juntas (uma em cima da outra) viram uma
+  cascata curta, alternando as tomadas, cada uma um pouco menor e mais alta. Era um `weightDown` por quadro.
+- **s11, a C8, `latchShut` e `latchOpen`:** a lingueta da lousa velha salta na fenda (trava a placa embaixo) e solta (a mola cede, o ferrolho corre;
+  logo depois a placa sobe com o `plateUp` dela). Era o grampo da Ponte de Frases (`bridgeLock`). A lona pega fogo com o som do pano.
+- **O que estava errado no resto (item 7):** a gangorra (s6, s16) tocava a pedra arrastando inteira (2,6 s) só quando já tinha batido: agora
+  `troughTip` (a pedra raspa no eixo, 0,5 s, quando sai do batente) e `troughStop` (o toque seco no outro). O funil da s14 tocava a mesma pedra de
+  2,6 s a cada pequeno (a calha leva 0,4 s): agora `stoneSlide` e, na pilha, `stoneFall`. As rodas (s3, s8, s9, s13, s15) tinham a partida e o freio
+  e silêncio no meio (o píer da s3 anda 5 m; a manivela da s9 leva a gaiola 8,8 m em ~7 s): agora a corrente corre o caminho todo (`ctx.chain`,
+  opcional no `Ctx`; `Sfx.chainHold`, o laço `chain_run` que já existia, entrando devagar depois da partida).
+- **Ficou como estava** (já estava bom): as grades (`chainRun` e o baque), a partida e o freio das rodas, as balancinhas, as placas, a porta, o
+  `piece`, o erro, as quedas no prato (s12, s17, s18: o `weightDown`, agora no tempo certo), o móbile, o fim (s18).
+
+**A mixagem.** Pelo motor, cada um sozinho, no quarto do capítulo 2 (pico do volume momentâneo; a régua: placa −19,5, corrente −22,5, balancinha
+−21,4, peso batendo −18,1): a soleira −19,3 (junto do baque da grade), o prato andando −21,0, batendo −18,0 e parando nivelado −21,5, a pedra
+caindo −19,1, a corda −21,2, a lingueta −19,3 e −20,8, a calha −22,4 e −21,6, o pequeno na calha −23,1. Os baques abrem um pouco de espaço na
+música (como a porta); os mecanismos contínuos não abaixam com nada (só a pausa e o mudo).
+
+**As fontes:** as mesmas da 5ª leva (rubberduck, bart, qubodup, themightyglider, bmaczero, Kenney, AntumDeluge), e três downloads novos da página
+das travas, Mechanical Sounds de bmaczero (CC0, conferido na página): `rattle1.wav`, `lightclunk2.wav`, `squeakyclick2.wav`. Sete arquivos novos
+(55 KB; o áudio foi de 4,15 para 4,19 MB); `AUDIO_VERSION` 13. `CREDITS.txt`, `fetch_audio.sh` e `build_audio.py` (8ª leva) atualizados. O cache
+do `sw.js` não foi mexido (sobe no commit).
+
+**Testado:** `tsc`, `npm run build`, `npm run verificar` (todos os `verify_c2_*` passam) e `verify_i18n`; no navegador (servidor próprio na 5401,
+`?cap2=1`, derrubado no fim), com ações do jogo e o registro do motor de som (`__mdd.audio().log`): s1, o dado posicionado em Pd (a placa afunda, as
+correntes correm, G3 pousa na soleira: `gate_sill` junto do baque); s2, o dado em Ab (o prato anda e para nivelado; recolhido, anda e bate no fim do
+curso); s9, a manivela (a corrente segura em 0,8 por ~8 s até o freio); sem erro de página. As outras chamadas (as cordas, as pedras, a C8, a
+gangorra, o funil) foram conferidas no código e ouvidas na faixa, não disparadas no navegador.
+**A faixa de demonstração** (64 s, gravada pelo motor do jogo, sem música, no quarto do capítulo 2):
+`/tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/sons_cap2/sons_cap2_demo.mp3`. A ordem: 1 s, s1 (a placa,
+as correntes, G3 pousa na soleira aos 1,65 s) e a soleira sozinha (4,2 s); 7 s, s2 (nivela aos 7,9; pende aos 10,9; vira de um lado ao outro, bate
+aos 14,8); 17 s, s5 (a corda queima, arrebenta aos 17,8, a pedra cai na placa aos 18,3) e o X (21 s: arrebenta; as duas barras aos 21,54 e 21,61);
+24,5 s, s7 (a corda à vista queima, arrebenta aos 25,3, o braseiro na areia aos 25,8); 28,5 s, s8 (arrebenta; três pedras aos 29,1); 31,6 s, a C8
+(a placa, a lingueta trava aos 32,5; solta e a placa sobe aos 35); 38 s, a gangorra (vira e bate, duas vezes); 42,5 s, o funil (dois pequenos);
+46 s, a roda (parte, a corrente corre 4,6 s, freia e bate aos 50,6); 53 s, o peso batendo; 57 s, o `weightDown` **antes** (a corrente 2,2 s, o
+baque no fim) e, aos 61,5 s, **agora** (o baque na hora).
+
+## 182. O capítulo 2 publicado: sem a chave, e o capítulo 1 duro como padrão
+
+Decisão do Pedro (08/12): o capítulo 2 vai para todos e, junto, a versão DURA do capítulo 1 (as leis L2/L3 de §159 e as três últimas salas de
+§163). No jogo publicado, sem nada na URL: o capítulo 1 duro, a passagem 1→2 no Poço de Carga, o capítulo 2 inteiro, o altar do Eco e o fecho 2→3.
+
+**A chave.** `src/scene/plan.ts`: `CAP2 = Q.get('cap2') !== '0'` (era `Q.has('cap2')`) e `DURO = CAP2 || Q.has('duro')` (o mesmo de antes, agora
+ligado). Só para teste, `?cap2=0` volta ao jogo antigo (o fim no Tribunal, sem o duro; `?cap2=0&duro=1` dá o antigo com o duro); `?cap2=1`
+continua valendo e não muda nada. Nenhum outro arquivo lia a URL: todos usam `CAP2`/`DURO` (constants, frame, tribunal, biblioteca, herpages,
+as salas e as balanças). Os comentários que diziam «só com ?cap2=1» e enganariam quem lê foram corrigidos; os de histórico ficaram.
+(Cuidado: um salvo feito no capítulo 2 aberto com `?cap2=0` não acha a sala dele; é só para teste.)
+
+**Os salvamentos de quem já jogava** (`story/save.ts`, `engine/save.ts`, `engine/boot.ts`):
+- o resumo do salvo ganhou `duro` (com que versão do fim do capítulo 1 foi feito; os de antes não têm). Ao carregar um salvo DENTRO do Claustro,
+  da Memória ou do Tribunal feito com a outra versão, o jogador começa na ENTRADA da sala (a posição era de outra sala: outros braseiros, outro
+  chão). A sala não resolvida já começa limpa (o salvo não guarda o meio de um puzzle); a resolvida continua resolvida;
+- quem terminou o capítulo 1 (o salvo no Tribunal resolvido, com `cap1` e `peso`) volta na entrada do Tribunal resolvido, sem tela de fim, sai
+  pela porta, desce o corredor e entra no Poço de Carga, onde a passagem 1→2 começa (o marco `passagem1`), e segue para a Placa;
+- os salvos em qualquer outra sala do capítulo 1 voltam iguais (posição e estado);
+- o resumo também guarda o capítulo de verdade (`chapter`: 2 depois da passagem; era sempre 1 na tela de espaços).
+Provado com salvos gerados pelo código publicado (o commit anterior, num worktree, sem chave) e carregados no jogo novo: o fim do capítulo 1
+(pela tela inicial e «Continuar» também), o Claustro não resolvido, a Memória resolvida, o Tribunal não resolvido e a Lei Pequena no meio da sala.
+
+**Dois defeitos achados no caminho, corrigidos (só ligação e salvamento; nada de puzzle, arte ou texto):**
+1. **A Ponte de Madeira sumia no alto da rampa.** O friso da galeria da Biblioteca (`rooms/bibGiz.ts`, só com o capítulo 2) põe as palavras de
+   trás para a frente a partir do trecho liso; a 1ª caía antes do começo do caminho (s < 0) e, sem dar a volta, ia parar 67 m para fora da sala
+   (invisível). Isso esticava a caixa da Biblioteca até a Ponte de Madeira: no patamar de cima da rampa o motor achava que o jogador ainda estava
+   na Biblioteca, não desenhava a Ponte (a tela ficava preta) e o salvo gravava a Biblioteca. Agora o caminho do friso dá a volta (a 1ª palavra
+   fica na parede da frente, e o trecho escuro para antes dela). Valia desde o `?cap2=1`; com a publicação, ia para todos.
+2. **Voltar por uma sala de antes desfazia as salas de depois ao carregar.** O carregar só resolvia as salas ANTES da sala salva. No capítulo 2 o
+   caminho volta à Biblioteca (a s9 sai na passarela de cima): salvo ali (o salvo automático ao entrar), recarregar devolvia a Balança, o Tribunal e
+   a s1 a s9 ao começo. O resumo agora guarda `done` (as salas adiante já resolvidas e visitadas, pelo nome) e o carregar as resolve também. Os
+   salvos sem o campo continuam como eram.
+
+**Os verificadores.** Só `verify_recusa` testava «sem a chave»: a parte 2 agora confere que, sem chave, o capítulo 2 está no jogo e o fim do
+capítulo 1 é o duro (Claustro 6 braseiros, Memória 7, Tribunal 5 e 8 frases acendíveis); a parte 3, com `?cap2=0`, confere o jogo antigo como
+era (a Lei Pequena erra como antes, nenhuma recusa; o fim no Tribunal; 5, 4, 5 e 0). A parte 1 (a recusa em toda sala, com `?cap2=1`) não mudou.
+Os que passam `?cap2=1` continuam passando (é o mesmo jogo).
+
+**Conferido no navegador, sem chave (porta própria):** o Tribunal duro → corredor → Poço de Carga → a passagem 1→2 (o cartão «UM · O Ato», a
+linha 1, «DOIS · A Medida») → a Placa; e, de um trecho da passada que foi interrompida (o Pedro vai jogar ele mesmo): a cena do giz na passarela,
+o altar do Peso, o altar do Eco com o caderno, a placa, a porta, o fecho 2→3 («A Medida», a linha 2, «Fim da demonstração»), as 6 gemas, os 10
+furos (a face 4 do cap. 2 num quadrado), salvar e recarregar em vários pontos, uma olhada em inglês e espanhol e a interface no celular deitado.
+`public/sw.js` não foi mexido (sobe ao publicar).

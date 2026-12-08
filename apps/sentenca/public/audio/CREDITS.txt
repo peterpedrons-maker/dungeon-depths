@@ -79,6 +79,30 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     AntumDeluge, a raspagem de metal da garagem de bart (o trilho de ferro), o
     baque da porta de pedra travando (rubberduck), o pedregulho de
     themightyglider e o mecanismo de bmaczero.
+  Os sons que faltavam no capítulo 2 (DESIGN.md §180; todos dos mesmos pacotes CC0):
+  - A grade pousando na soleira de ferro (gate_sill.mp3): um ferro batido do 75
+    CC0 breaking/falling/hit e o ferro do 100 CC0 metal and wood (rubberduck), as
+    barras estremecendo e a chapa afundando (rattle1, lightclunk2: Mechanical
+    Sounds, bmaczero) e o pedregulho de themightyglider.
+  - O prato grande da balança andando (pan_move.mp3): a dobradiça pesada de
+    qubodup (Door Open, Door Close Set), a raspagem baixa, o ferro arrastado e as
+    correntes da garagem de bart (68 Workshop Sounds). E batendo no fim do curso
+    (pan_stop.mp3): o ferro do rubberduck, o pedregulho, o grave do fosso
+    (rubberduck), as grades (rattle1, bmaczero) e as correntes (bart).
+  - A pedra pendurada caindo na pedra (stone_fall.mp3, duas tomadas): o baque da
+    porta de pedra travando e pancadas (100 CC0 SFX, rubberduck), o pedregulho de
+    themightyglider, o grave, o estalo de pedra e o pedrisco (75 CC0 breaking/
+    falling/hit, rubberduck).
+  - A corda que queima e arrebenta (rope_snap.mp3): dois estalos de lareira (Fire
+    Crackling, AntumDeluge), um estalo de fibra seca (wood_cracking_02, 100 CC0
+    metal and wood, rubberduck), o rangido de corda e o pano (RPG Sound Pack,
+    Kenney) e o ar curto (100 CC0 SFX #2, rubberduck).
+  - A lingueta da lousa velha da C8 travando (latch_shut.mp3: clank1 e lightclunk1
+    de bmaczero, o trinco da Kenney, a pancada de pedra do rubberduck) e soltando
+    (latch_open.mp3: a mola do 100 CC0 metal and wood, squeakyclick2 e lightclunk2
+    de bmaczero).
+  - O peso batendo no fundo (weight_down.mp3) ficou só com o baque (era a corrente
+    correndo 2,2 s e o baque no fim): as mesmas gravações de antes.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

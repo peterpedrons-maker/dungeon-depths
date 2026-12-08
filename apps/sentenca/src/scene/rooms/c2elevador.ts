@@ -796,6 +796,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
         q.flame.position.set(q.c.x, cestoY - 0.2, CZ + 0.03);
         q.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : 0x5a4630);
         if (k >= 1) {
+          ctx.sfx('ropeSnap'); // (§180)
           q.state = 'fall'; // (a pedra soltou: deste quadro em diante ela não pesa no cesto)
           q.vy = 0;
           q.flame.visible = false;
@@ -807,7 +808,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
         if (q.y <= fl) {
           q.y = fl;
           q.state = 'down';
-          ctx.sfx('weightDown');
+          ctx.sfx('stoneFall'); // (a pedra no fundo do poço; §180)
         }
       } else if (q.state === 'rise') {
         // a manivela: a pedra sobe pela corda nova até o braço do cesto
@@ -825,6 +826,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
       const step = (CRANK / CURSO) * dt;
       const k = roda.k < crankTo ? Math.min(crankTo, roda.k + step) : Math.max(crankTo, roda.k - step);
       roda.set(k);
+      if (k !== crankTo) ctx.chain?.(0.8); // (a corrente correndo enquanto a manivela leva a gaiola, ~7 s; DESIGN.md §180)
       for (const mv of manivelas) mv.g.rotation.z -= dt * 5 * (crankTo > 0.5 ? -1 : 1);
       const pedras = pend.every((q) => q.state !== 'rise' || q.y >= pedraHang(q) - 1e-3);
       if (k === crankTo && pedras) {

@@ -1025,6 +1025,7 @@ export function buildC2Cestos(ctx: Ctx): Room {
         it.flame.position.set(it.x, it.ring + 0.04 + (BOCA - it.ring - 0.1) * kk, LZ0 + 0.03);
         it.ropeMat.color.setHex(kk > 0.5 ? 0x2a2018 : 0x5a4630);
         if (kk >= 1) {
+          ctx.sfx('ropeSnap'); // (§180)
           it.state = 'fall';
           it.vy = 0;
           it.flame.visible = false;

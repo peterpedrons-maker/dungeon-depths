@@ -11,6 +11,7 @@ import { diary } from '../../story/diary';
 import { ui } from '../../story/ui';
 import { progress } from '../../story/progress';
 import { saves } from '../../story/save';
+import { DURO } from '../plan';
 import { DieLife, type LifeTarget } from '../dielife';
 import { configStore } from '../../story/config';
 import type { Room } from '../types';
@@ -78,6 +79,10 @@ export interface BootCtx {
   yaw: number;
 }
 
+// (DESIGN.md §182) as salas que têm duas versões (a publicada antes de 08/12 e a dura, §163): um salvo dentro delas feito com a outra versão
+// começa na entrada (`begin`)
+const DURO_ROOMS = ['O Claustro do Vento', 'A Memória da Casa', 'O Tribunal dos Rumores']; // i18n-ok
+
 export function createBoot(cx: BootCtx) {
   // sai da tela inicial: continua de onde o espaço ativo parou (ou acorda, num jogo novo).
   // `load`: passa antes pela TELA DE CARREGAMENTO (DESIGN.md §80): o lugar é preparado por baixo do véu preto, o mundo fica parado e o jogo
@@ -104,6 +109,11 @@ export function createBoot(cx: BootCtx) {
     cx.hasDie = progress.has('dado');
     cx.hasChalk = cx.CHALK_OK && progress.has('giz');
     const m = saves.meta();
+    // (DESIGN.md §182) um salvo feito DENTRO de uma das três salas que o capítulo 1 duro trocou (o Claustro, a Memória e o Tribunal, §163) com
+    // a outra versão delas (os salvos de antes da publicação do capítulo 2 não têm `duro`): a posição era de outra sala (outros braseiros, outro
+    // chão), então o jogador começa na ENTRADA dela. O resto vale como sempre: a sala resolvida continua resolvida (quem terminou o capítulo 1
+    // segue do Tribunal para o capítulo 2), e a não resolvida já começa limpa (o salvo não guarda o meio de um puzzle).
+    let stale = false;
     if (m) {
       // a lista de salas pode ter mudado (uma sala nova no meio): procura a sala salva pelo NOME
       const bare = (n: string) => n.replace(/^Sala \d+ · /, '');
@@ -111,15 +121,19 @@ export function createBoot(cx: BootCtx) {
         const k = cx.rooms.findIndex((r) => bare(r.name) === bare(m.roomName));
         if (k >= 0) m.room = k;
       }
+      stale = (m.duro ?? false) !== DURO && DURO_ROOMS.includes(bare(m.roomName)); // i18n-ok
     }
     if (m && progress.has('intro') && m.room >= 0 && m.room < cx.rooms.length && saves.saving()) {
       for (let i = 0; i < m.room; i++) cx.rooms[i].skip?.();
       if (m.solvedHere) cx.rooms[m.room].skip?.();
+      // (DESIGN.md §182) e as salas adiante que já estavam resolvidas (salvo numa sala de antes, no caminho de volta do capítulo 2)
+      const ahead = new Set(m.done ?? []);
+      for (let i = m.room + 1; i < cx.rooms.length; i++) if (ahead.has(cx.rooms[i].name.replace(/^Sala \d+ · /, ''))) cx.rooms[i].skip?.();
       cx.spawnIn(m.room);
       const r = cx.rooms[m.room];
       const gy = r.groundY(m.x, m.z, m.feet);
       // a posição salva só vale se ainda há chão ali (senão, o começo da sala)
-      if (Number.isFinite(gy) && Math.abs(gy - m.feet) < 1.2) {
+      if (!stale && Number.isFinite(gy) && Math.abs(gy - m.feet) < 1.2) {
         cx.toW(m.room, cx.pos.set(m.x, gy, m.z));
         cx.feetY = cx.pos.y;
         cx.pos.y = cx.feetY + cx.EYE;

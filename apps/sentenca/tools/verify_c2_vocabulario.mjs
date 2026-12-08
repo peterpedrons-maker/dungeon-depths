@@ -115,7 +115,7 @@ passa(FIM_CAP1, false);
 console.log(`(o capítulo 1 lido de verify_vocabulario.mjs: ${CAP1.length} salas)`);
 CAP2.forEach((s) => passa(s, true));
 // as palavras da história do capítulo (HISTORIA.md K2: achado por canal forte antes de ser lida)
-const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 'a q14 (opcional, ainda não feita)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu']];
+const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 'a q14 (depois da s16)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu']];
 for (const [w, onde, uso] of HIST) {
   const v = vistos.get(w) || [];
   const f = v.find((x) => FORTES.has(x.canal));

@@ -112,6 +112,7 @@ export function makeRoda(ctx: Ctx, o: { a: RodaLado; b: RodaLado; travel: number
       }
       const moving = Math.abs(v) > 1e-4;
       if (moving) moved = true;
+      if (moving) ctx.chain?.(Math.min(1, Math.abs(v) / speed)); // (a corrente correndo enquanto anda; DESIGN.md §180)
       if (moving && !wasMoving) {
         ctx.sfx('chainRun');
         ctx.sfx('liftStart');

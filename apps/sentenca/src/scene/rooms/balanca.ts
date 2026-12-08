@@ -107,7 +107,7 @@ export function buildBalanca(ctx: Ctx): Room {
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = H;
   kit.add(ceil);
-  // (capítulo 2, só com ?cap2=1; DESIGN.md §136.1) O ARQUIVO ALTO fica em cima desta sala, e a grade no chão dele dá para cá: o poço desce 3,8 m e
+  // (capítulo 2, `CAP2`: o padrão desde §182; DESIGN.md §136.1) O ARQUIVO ALTO fica em cima desta sala, e a grade no chão dele dá para cá: o poço desce 3,8 m e
   // sai no teto, atrás do suporte do prato da direita. A boca só existe DEPOIS de a sala resolvida (a Casa a abre): enquanto o puzzle está de pé, o
   // teto é o de sempre (um alçapão logo atrás das cordas leria como parte delas). Daqui é uma boca escura com o aro de ferro, alto demais para o
   // dado (`clampDie` segura em H); o poço e a grade são do Arquivo

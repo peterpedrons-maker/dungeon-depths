@@ -7,11 +7,12 @@ import type { DoorSide, EntrySide } from './kit';
 
 const Q = new URLSearchParams(location.search);
 // o mundo pela planta nova (o padrão desde o passo 3 do §73); ?planta=0 volta à fila antiga (para comparar)
-// O CAPÍTULO 2 em construção (DESIGN.md §123): ?cap2=1 põe as salas dele depois do Tribunal. Sem isso o jogo publicado termina no capítulo 1.
-export const CAP2 = Q.has('cap2');
-// (DESIGN.md §159) AS LEIS L2 E L3 da régua nova (docs/DIFICULDADE.md): nenhuma dica de mecânica, e o erro reseta a sala (`ctx.recusa`). No
-// capítulo 2 sempre (ele só existe com ?cap2=1); no capítulo 1, que está publicado, só com ?duro=1 (ou junto com ?cap2=1), até o Pedro ver o
-// vídeo e isto virar o padrão. Sem a chave, o capítulo 1 fica exatamente como era.
+// O CAPÍTULO 2 (DESIGN.md §123): as salas dele vêm depois do Tribunal. PUBLICADO desde 08/12 (DESIGN.md §182): é o padrão, sem chave na URL
+// (antes só com ?cap2=1, que continua valendo e não muda nada). Só para teste, ?cap2=0 volta ao jogo antigo: o fim no capítulo 1, sem o duro.
+export const CAP2 = Q.get('cap2') !== '0';
+// (DESIGN.md §159) AS LEIS L2 E L3 da régua nova (docs/DIFICULDADE.md): nenhuma dica de mecânica, e o erro reseta a sala (`ctx.recusa`); com
+// elas, o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal, §163). O PADRÃO desde 08/12 (§182), junto com o capítulo 2; com ?cap2=0
+// (o jogo antigo, só para teste) desliga, menos se vier também ?duro=1.
 export const DURO = CAP2 || Q.has('duro');
 export const PLANTA_ON = !Q.has('lab') && !Q.has('vitrine') && Q.get('planta') !== '0';
 
@@ -24,7 +25,7 @@ interface Entry {
   saida: (string | number)[];
   entrada: (string | number)[];
 }
-// (o capítulo 2 só com ?cap2=1: a planta dele foi aprovada pelo Pedro, DESIGN.md §125, mas as salas ainda estão em construção)
+// (a planta do capítulo 2 foi aprovada pelo Pedro, DESIGN.md §125; fora só com ?cap2=0, o jogo antigo para teste)
 const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : [])];
 // PONTES: caminhos especiais entre duas salas, que passam por dentro de uma terceira (a Escadaria sai na passarela alta da Biblioteca e uma
 // ponte leva às salas do claustro). `via` = pontos do caminho depois da porta (plano); `aberto` = trechos [i, i+1] que são de outra sala (a

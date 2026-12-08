@@ -748,6 +748,7 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
         pc.flame.position.set(pc.rx, (s ? s[0] : pc.yTop) + 0.02, pc.rz + 0.03);
         pc.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : 0x5a4630);
         if (k >= 1) {
+          ctx.sfx('ropeSnap'); // (a corda arrebenta; DESIGN.md §180)
           cai(pc);
           stub(pc);
           // a corda de cima leva a peça de baixo junto (o elo segura)
@@ -759,7 +760,7 @@ export function buildC2LousaPedra(ctx: Ctx): Room {
         if (pc.y <= floorY(pc)) {
           pc.y = floorY(pc);
           land(pc);
-          ctx.sfx('plate');
+          ctx.sfx('plate', 'pedra'); // (o baque é o da pedra caindo na placa, §180; o dado reage como à placa)
         }
       }
       if (pc.state === 'down') {

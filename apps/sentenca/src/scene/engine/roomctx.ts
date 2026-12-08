@@ -109,6 +109,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
     const aimD = new THREE.Vector3();
     const ctx: Ctx = {
       caption: (a, b, c) => cx.caption(a, b, c),
+      chain: (lv) => cx.sfx.chainHold(lv), // (a corrente das rodas andando, §180)
       sfx: (n, key) => {
         if (n === 'spread') {
           cx.sfx.play('ignite', 0.45);

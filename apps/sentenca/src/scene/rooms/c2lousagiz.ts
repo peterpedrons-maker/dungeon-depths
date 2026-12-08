@@ -1071,6 +1071,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
         gr.flame.position.set(gr.rx, gr.yTop + 0.02, gr.rz + 0.03);
         gr.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : 0x5a4630);
         if (k >= 1) {
+          ctx.sfx('ropeSnap'); // (§180)
           gr.state = 'fall';
           gr.vy = 0;
           gr.flame.visible = false;
@@ -1088,7 +1089,7 @@ export function buildC2LousaGiz(ctx: Ctx): Room {
             ctx.sfx('weightDown');
           } else {
             for (const i of gr.cells) stoneOn[i] = true;
-            ctx.sfx('plate');
+            ctx.sfx('plate', 'pedra'); // (a pedra caindo na placa, como na Lousa de Pedra; §180)
           }
         }
       } else if (gr.state === 'down') gr.foot = floorOf(gr);

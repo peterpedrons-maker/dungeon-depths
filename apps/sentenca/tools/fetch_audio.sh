@@ -17,6 +17,9 @@
 # 7ª leva (o fim do capítulo 2, DESIGN.md §162): a placa da porta da Balança Grande subindo do chão (plate_rise). Dois downloads novos da mesma
 # página das travas da 5ª leva (Mechanical Sounds, bmaczero, CC0): mechanical1.wav e lightclunk1.wav; o resto vem da 1ª, 2ª e 5ª levas (bonebrah,
 # AntumDeluge, bart, rubberduck, themightyglider):  python3 -I tools/build_audio.py <pasta> public/audio plate_rise
+# 8ª leva (os sons que faltavam no capítulo 2, DESIGN.md §180): três downloads novos da mesma página das travas (Mechanical Sounds, bmaczero,
+# CC0): rattle1.wav, lightclunk2.wav e squeakyclick2.wav; o resto vem da 1ª, 2ª e 5ª levas. Para refazer só eles:
+#   python3 -I tools/build_audio.py <pasta> public/audio weight_down gate_sill pan_move pan_stop stone_fall rope_snap latch_shut latch_open
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
@@ -45,6 +48,7 @@ get 100-CC0-wood-metal-SFX.zip 100-CC0-wood-metal-SFX.zip
 get qubodup-DoorSet.7z qubodup-DoorSet.7z
 get iron_door_0.ogg iron_door_0.ogg
 for f in clank1.wav squeakyclick1.wav mechanical1.wav lightclunk1.wav; do get "$f" "$f"; done  # (os dois últimos: a 7ª leva)
+for f in rattle1.wav lightclunk2.wav squeakyclick2.wav; do get "$f" "$f"; done  # (a 8ª leva: a mesma página, Mechanical Sounds, bmaczero)
 get VistulaShort_0.mp3 VistulaShort_0.mp3
 get "water%20drops.mp3" "water drops.mp3"
 mkdir -p x; cd x

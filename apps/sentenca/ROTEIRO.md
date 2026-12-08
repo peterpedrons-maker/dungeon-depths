@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 07/12.
+Última atualização: 08/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -13,8 +13,8 @@ Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termin
 ## Os capítulos
 | cap. | face | o que o dado faz | salas | estado |
 |---|---|---|---|---|
-| 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado** |
-| 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **em construção**, só com `?cap2=1` (abaixo) |
+| 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado**; desde 08/12 a versão **dura** (leis L2/L3, as três últimas salas de §163) é o padrão |
+| 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **publicado** (08/12, sem chave na URL, `DESIGN.md` §182); faltam artes e textos (abaixo) |
 | 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11) | 17 | por fazer: **a planta primeiro** |
 | 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | por fazer |
 | 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
@@ -71,7 +71,7 @@ da lei conta como verdade; a Casa pede o veredito: as frases verdadeiras acesas;
 arte (cenógrafo) e as legendas (narrador), se ele aprovar.
 **O Pedro decide** (§159, fim): a ordem inteira no cap. 1; a sala inteira (as grades descem) ou só o puzzle; o jogador fica onde está ou volta à
 entrada. **Feito (06/12, DESIGN §160): a s18 nova no jogo.** **Feito (06/12, DESIGN §161): o altar do Eco, a linha 2 e o fecho 2→3** (o capítulo 2 tem começo,
-meio e fim atrás do `?cap2=1`). **Feito (06/12, DESIGN §165): a s17 refeita pela régua** (a Casa pesa duas vezes; faixa 4). **Feito (06/12, DESIGN §166): a s15 refeita pela régua** (as cordas cruzadas; faixa 3). **Feito (06/12, DESIGN §167): a s10 refeita pela régua** (as frases que pesam; faixa 3). **Feito (06/12, DESIGN §169): a s7 refeita pela régua** (a queda acesa e a queda apagada; faixa 3). **Feito (06/12, DESIGN §170): a s8 refeita pela régua** (passar do ponto e acertar; faixa 3). **Feito (07/12, DESIGN §171): a s1 refeita pela régua** (a grade também pesa; faixa 3). **Feito (07/12, DESIGN §172): a s2 refeita pela régua** (a balança é chão; faixa 3). **Feito (07/12, DESIGN §173): a s5 refeita pela régua** (o ditado; faixa 3). **Feito (07/12, DESIGN §175): a s13 refeita pela régua** (sem «ACENDER DOIS», a 2ª roda: o ponto 1 tem de sair para o dado; faixa 3). **Feito (07/12, DESIGN §176): a s14 subida pela régua** (um 2º funil, pendurado no Q, cinco pequenos e a ordem numa laje da trave: COLOCAR dele tira do Q e põe no R; 1 em 2304; faixa 3). **Feito (07/12, DESIGN §177): a s12 subida pela régua** (dois nomes repetidos e três casas: a Casa cumpre a ordem inteira, casa por casa, e a pedra pega não responde mais; TRÊS, PEQUENO, UM; 1 em 21 952; faixa 3). **Feito (07/12, DESIGN §178 e §178.1): a s3 subida pela régua** (dois pequenos no elevador, parar no meio para alcançar a placa no vão; 1 em ~127 mil; faixa 3) e a arte dela. **Feito (07/12, DESIGN §179): a s9 virou passagem**; o puzzle antigo fica como caminho opcional (Pedro). **As salas do cap. 2 pela régua estão todas feitas.** **Próximo:** jogar o capítulo 2 de ponta a ponta. (O `verify_relatorios` foi corrigido no commit 754fe38: o `--tudo` passa inteiro.)
+meio e fim atrás do `?cap2=1`). **Feito (06/12, DESIGN §165): a s17 refeita pela régua** (a Casa pesa duas vezes; faixa 4). **Feito (06/12, DESIGN §166): a s15 refeita pela régua** (as cordas cruzadas; faixa 3). **Feito (06/12, DESIGN §167): a s10 refeita pela régua** (as frases que pesam; faixa 3). **Feito (06/12, DESIGN §169): a s7 refeita pela régua** (a queda acesa e a queda apagada; faixa 3). **Feito (06/12, DESIGN §170): a s8 refeita pela régua** (passar do ponto e acertar; faixa 3). **Feito (07/12, DESIGN §171): a s1 refeita pela régua** (a grade também pesa; faixa 3). **Feito (07/12, DESIGN §172): a s2 refeita pela régua** (a balança é chão; faixa 3). **Feito (07/12, DESIGN §173): a s5 refeita pela régua** (o ditado; faixa 3). **Feito (07/12, DESIGN §175): a s13 refeita pela régua** (sem «ACENDER DOIS», a 2ª roda: o ponto 1 tem de sair para o dado; faixa 3). **Feito (07/12, DESIGN §176): a s14 subida pela régua** (um 2º funil, pendurado no Q, cinco pequenos e a ordem numa laje da trave: COLOCAR dele tira do Q e põe no R; 1 em 2304; faixa 3). **Feito (07/12, DESIGN §177): a s12 subida pela régua** (dois nomes repetidos e três casas: a Casa cumpre a ordem inteira, casa por casa, e a pedra pega não responde mais; TRÊS, PEQUENO, UM; 1 em 21 952; faixa 3). **Feito (07/12, DESIGN §178 e §178.1): a s3 subida pela régua** (dois pequenos no elevador, parar no meio para alcançar a placa no vão; 1 em ~127 mil; faixa 3) e a arte dela. **Feito (07/12, DESIGN §179): a s9 virou passagem**; o puzzle antigo fica como caminho opcional (Pedro). **As salas do cap. 2 pela régua estão todas feitas.** **Feito (08/12, DESIGN §182): o capítulo 2 publicado** (o `?cap2=1` saiu; o capítulo 1 duro é o padrão; os salvos de antes continuam; a passada do jogo inteiro sem chave está lá). (O `verify_relatorios` foi corrigido no commit 754fe38: o `--tudo` passa inteiro.)
 **Depois das salas do cap. 2 (aprovado pelo Pedro, 06/12; ideia de um amigo dele):** **auto-mira** (de perto, a mira gruda no alvo à vista:
 braseiro, soquete, frase, botão; nunca em segredo, gema ou o que ainda não se descobriu; o arremesso de longe fica como está onde a distância é
 puzzle) e **as lousas como os painéis do The Witness** (tocar a lousa: a câmera desliza para a frente dela, o jogador toca a casa, uma animação
@@ -84,8 +84,8 @@ as duas faces; o enigmista confere sala por sala antes; no cap. 1 só vira padr�
    **As salas voltaram (Pedro, 05/12), em ordem:** a arte da s15 (§142.6), o puzzle da s16 (§143.6), a arte dela (§143.7) e a C8 nova (§156) já estão
    no jogo; o patch de `docs/pausado/` acabou (nada mais ficou lá).
    A arte da C8 (s11) está feita (DESIGN §156.1): a lona velha que não lê como peça, a lingueta que salta na placa travada, o polido como um trecho mais liso.
-1. Terminar o capítulo 2: ~~o altar do Eco da s18 (a linha 2) e a passagem 2→3~~ (feito, §161); a arte do altar (cenógrafo) e o «Agora são três.» (narrador); perguntas do dado que faltam (ESPERAR, opcional, depois da s16).
-2. Jogar o capítulo 2 inteiro de ponta a ponta (o Pedro e um passeio automático) e corrigir; tirar o `?cap2=1` e publicar.
+1. Terminar o capítulo 2: ~~o altar do Eco da s18 (a linha 2) e a passagem 2→3~~ (feito, §161); a arte do altar (cenógrafo) e o «Agora são três.» (narrador); ~~as perguntas do dado~~ (feito: a q14, ESPERAR, depois da s16, §181; q11–q14 no jogo).
+2. ~~Jogar o capítulo 2 inteiro de ponta a ponta e tirar o `?cap2=1`~~ (feito, §182: a passada automática e a publicação; `?cap2=0` volta ao jogo antigo só para teste). Falta o Pedro jogar e corrigir o que a passada anotou.
 3. Capítulo 3: **a planta antes de qualquer sala** (regra acima das outras, `CLAUDE.md`), com os furos da face 5; depois o motor do Eco.
 4. Arrumação do código: feita (§145–146): o `scene.ts` caiu de ~7 mil para ~1.510 linhas; os subsistemas estão em `src/scene/engine/`
    (fábricas com o contexto `cx`), inclusive o laço (`frame.ts`), o dado (`diehud.ts`, `die.ts`), o salvamento e a qualidade. Se um dia

@@ -36,12 +36,16 @@ export const QUIZ: QuizDef[] = [
   { id: 'q9', word: 'igual', right: 'igual', wrong: ['dois', 'lei', 'mais'], when: { room: 'A Escadaria', at: 'arrive' } },
   { id: 'q10', word: 'todos', right: 'todos', wrong: ['nove', 'muitos', 'nenhum'], when: { room: 'A Memória da Casa', at: 'after' } },
   // CAPÍTULO 2 (docs/cap2/textos.md §6; só com ?cap2=1, porque a sala só existe lá): a 11ª firma o EU da cena do giz, no corredor depois do
-  // Arquivo Alto (as outras, CRIME, PENA e ESPERAR, entram quando as salas delas existirem)
+  // Arquivo Alto (depois, CRIME, PENA e ESPERAR, cada uma no corredor da sala dela)
   { id: 'q11', word: 'eu', right: 'eu', wrong: ['você', 'nós', 'alguém'], when: { room: 'O Arquivo Alto', at: 'after' } },
   // a 12ª, CRIME, no corredor depois da Lacuna: «mentira» é a armadilha justa (a tábua mais velha do Arquivo diz CRIME IGUAL MENTIR)
   { id: 'q12', word: 'crime', right: 'crime', wrong: ['mentira', 'pena', 'nome'], when: { room: 'A Lacuna', at: 'after' } },
   // a 13ª, PENA, no corredor depois do Móbile: «peso» é o erro dela (a anotação «o que pesa?»)
   { id: 'q13', word: 'pena', right: 'pena', wrong: ['peso', 'crime', 'pedra'], when: { room: 'O Móbile', at: 'after' } },
+  // a 14ª, ESPERAR, no corredor depois do Fio Pesado (achado: a cena do giz, «EU ESPERAR VOCÊ»; o dado murmura «EU ESPERAR» desde o cap. 1).
+  // «ficar» é a metade do composto (FICAR + DEPOIS); «ver» lê «EU ESPERAR VOCÊ» como «eu ver você»; «pousar» é o outro murmúrio do dado parado
+  // («EU QUERER POUSAR»), no lugar de «voltar», que nenhuma cena deixava confundir com ESPERAR (DESIGN.md §181)
+  { id: 'q14', word: 'esperar', right: 'esperar', wrong: ['ficar', 'ver', 'pousar'], when: { room: 'O Fio Pesado', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -89,6 +93,10 @@ const MEAN: Record<string, Tx> = {
   nome: T('nome', 'name', 'nombre'),
   peso: T('peso', 'weight', 'peso'),
   pedra: T('pedra', 'stone', 'piedra'),
+  esperar: T('esperar', 'wait', 'esperar'),
+  ficar: T('ficar', 'stay', 'quedarse'),
+  ver: T('ver', 'see', 'ver'),
+  pousar: T('pousar', 'land', 'posarse'), // (o pássaro que pousa; en «land», como no léxico)
 };
 export const optLabel = (k: string) => tx(MEAN[k] ?? k);
 const MAX_TRIES = 3; // depois disso o dado desiste da pergunta

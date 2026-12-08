@@ -544,7 +544,8 @@ export function makeC8(kit: Kit, ctx: Ctx, hook: C8Hook, o: { gem?: string } = {
             latched[i] = !latched[i];
             // (a lingueta estala: a placa fica embaixo. O ferro que morde, não o 'piece': esse é o som de um passo CERTO do puzzle, e aqui toda
             // placa trava, certa ou não; o som diz como a lousa funciona, não se está certo. Ao soltar, a placa sobe com o `plateUp` dela)
-            if (latched[i]) ctx.sfx('bridgeLock', `c8-trava-${i}`);
+            // (§180: a lingueta tem som próprio; era o grampo da Ponte de Frases, `bridgeLock`)
+            ctx.sfx(latched[i] ? 'latchShut' : 'latchOpen');
           }
           pressed[i] = now;
           plates[i].update(dt);

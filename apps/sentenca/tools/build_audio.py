@@ -507,19 +507,17 @@ if want('plate_up'):
     grind = fade(rd(p('scrape-1.ogg'), 0.3, 0.38, rate(0.85, 'lowpass=f=2200,highpass=f=60')), 0.05, 0.12)
     tap = fade(trim(rd(C1 + '/slam_04.ogg', af=rate(1.05, 'lowpass=f=1500'))), 0, 0.12)
     wr(cut(mix((nrm(click), 0, -5), (nrm(grind), 0.06, -4), (nrm(tap), 0.42, -9)), 0.75, 0.2), 'plate_up', peak=-3)
-# o CONTRAPESO DESCE (~2,7 s): a corrente corre na roldana cada vez mais depressa (a fita acelerando), o peso bate no fundo do poço (pedra
-# e ferro) e a corrente frouxa chacoalha e assenta
+# o PESO BATE NO FUNDO (~0,75 s; o ataque no instante 0): pedra e ferro, o grave do poço e a corrente frouxa chacoalhando. (Até a 8ª leva
+# este arquivo tinha antes 2,2 s da corrente correndo e o baque só no fim; mas toda sala o toca no instante do pouso, e o baque chegava 2,2 s
+# atrasado: a corrente correndo é o `chainRun`, que as salas já tocam quando a peça arranca. DESIGN.md §180)
 if want('weight_down'):
-    run = vary(chain_bed()[:int(2.6 * SR)], 0.62, 1.15)[:int(2.2 * SR)]
-    run = fade(run * np.linspace(0.45, 1, len(run)) ** 1.4, 0.15, 0.04)
     thud = fade(trim(rd(p('boulder_drop.ogg'))), 0, 0.3)
     iron = fade(trim(rd(WM + '/metal_slam_01.ogg', af=rate(0.66, 'lowpass=f=2500,highpass=f=50'))), 0, 0.25)
     deep = fade(trim(rd(f'{BF}/bfh1_hit_02.ogg', af='lowpass=f=900')), 0, 0.3)
     slack = fade(trim(rd(wsh('metal clatter'), af=rate(0.7, 'lowpass=f=4000,highpass=f=150'))), 0, 0.3)
     grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_06.ogg', af='highpass=f=400,lowpass=f=6000')), 0, 0.15)
-    T = len(run) / SR
-    wr(cut(mix((nrm(run), 0, 4), (nrm(thud), T, 0), (nrm(iron), T + 0.005, -6), (nrm(deep), T, -4), (nrm(slack), T + 0.06, -11),
-               (nrm(grit), T + 0.1, -22)), T + 0.75, 0.35), 'weight_down', peak=-3)
+    wr(cut(mix((nrm(thud), 0, 0), (nrm(iron), 0.005, -6), (nrm(deep), 0, -4), (nrm(slack), 0.06, -11), (nrm(grit), 0.1, -22)), 0.75, 0.35),
+       'weight_down', peak=-3)
 # o CONTRAPESO SOBE (~2,8 s): a lingueta da catraca estala devagar a cada elo puxado, a corrente range sob o peso e, no alto, o ferro trava
 if want('weight_up'):
     ratch = fade(rd(wsh('ratchet1'), 0.2, 3.6, rate(0.66, 'lowpass=f=4500,highpass=f=200')), 0.05, 0.3)[:int(2.3 * SR)]
@@ -631,6 +629,95 @@ if want('plate_rise'):
     grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_06.ogg', af='highpass=f=500,lowpass=f=6000')), 0, 0.12)
     wr(cut(mix((nrm(rel), 0, -6), (nrm(jolt), 0.02, -12), (nrm(grind), T, -4), (nrm(scr), T, -3), (nrm(rail), T, -8), (nrm(seat), U, 0), (nrm(mass), U, -9),
                (nrm(pawl), U + 0.09, -12), (nrm(grit), U + 0.04, -24)), U + 0.45, 0.25), 'plate_rise', peak=-3)
+
+# ══ 8ª leva: OS SONS QUE FALTAVAM NO CAPÍTULO 2 (DESIGN.md §180; docs/cap2/som.md §8) ═════════════════════════════════════════
+# Só pedra, ferro, corrente e corda, dos mesmos pacotes (rubberduck, bart, bmaczero, qubodup, Kenney, AntumDeluge, themightyglider). Três
+# downloads novos da página das travas (Mechanical Sounds, bmaczero, CC0): rattle1.wav, lightclunk2.wav e squeakyclick2.wav.
+MB = lambda n: p(f'{n}.wav')  # bmaczero, Mechanical Sounds
+
+
+def atk(x, pre=0.006):
+    """começa no GOLPE: corta tudo o que vem antes do pico (menos `pre` s), para os baques de várias tomadas baterem juntos no instante 0"""
+    i = int(np.argmax(env(x, 0.004)))
+    return fade(x[max(0, i - int(pre * SR)):], 0.002, 0)
+
+
+# A GRADE POUSA NA SOLEIRA (s1, A Placa; ~0,7 s): a sapata de ferro da grade bate na chapa de ferro do chão (ferro em ferro, curto e claro,
+# diferente do baque grave do peso), as barras estremecem, e a chapa afunda 3 cm no caixilho com um "clunk" seco (a soleira foi pisada)
+if want('gate_sill'):
+    shoe = fade(trim(rd(f'{BF}/bfh1_metal_hit_02.ogg', af=rate(0.85, 'highpass=f=90,lowpass=f=6000')), -20), 0, 0.2)
+    body = fade(trim(rd(WM + '/metal_slam_01.ogg', af=rate(0.8, 'lowpass=f=3000,highpass=f=60')), -20), 0, 0.2)
+    bars = fade(trim(rd(MB('rattle1'), af=rate(0.9, 'highpass=f=250,lowpass=f=5000'))), 0, 0.25)[:int(0.5 * SR)]
+    sink = fade(trim(rd(MB('lightclunk2'), af=rate(0.8, 'lowpass=f=3500,highpass=f=100')), -20), 0, 0.12)
+    mass = fade(trim(rd(p('boulder_drop.ogg'), af='lowpass=f=400'))[:int(0.2 * SR)], 0, 0.1)
+    wr(cut(mix((nrm(shoe), 0, 0), (nrm(body), 0.003, -4), (nrm(bars), 0.02, -15), (nrm(sink), 0.05, -8), (nrm(mass), 0, -12)), 0.7, 0.25),
+       'gate_sill', peak=-3)
+# O PRATO GRANDE ANDANDO (s2, Os Quatro Pratos; ~1,7 s): a balança de ponte de 1,5 m de curso. O travessão de ferro geme no pino (a dobradiça de
+# porta pesada de qubodup, uma oitava abaixo), a coluna do prato corre na guia de ferro (a raspagem baixa da garagem de bart, mais lenta), o ferro
+# todo ronca (o ferro arrastado, bem grave) e as correntes tilintam. Some sozinho: o fim do curso é o `pan_stop`
+if want('pan_move'):
+    L = 1.7
+    groan = fade(rd(f'{DSET}/qubodup-DoorOpen07.ogg', 0.0, 0.8, rate(0.5, 'highpass=f=60,lowpass=f=2200')), 0.08, 0.5)
+    guide = fade(rd(wsh('quiet scrape'), 1.4, 1.2, rate(0.62, 'highpass=f=120,lowpass=f=2400')), 0.15, 0.6)
+    bulk = fade(rd(wsh('dragging metal'), 4.0, 1.2, rate(0.6, 'lowpass=f=900,highpass=f=35')), 0.2, 0.6)
+    chain = fade(trim(rd(wsh('jingle3'), af=rate(0.6, 'lowpass=f=4000,highpass=f=300'))), 0, 0.4)
+    wr(cut(fade(mix((nrm(groan), 0, 0), (nrm(guide), 0.05, -5), (nrm(bulk), 0, -7), (nrm(chain), 0.3, -17)), 0.06, 0), L, 0.7), 'pan_move', peak=-3)
+# O PRATO GRANDE BATE NO FIM DO CURSO (~1 s): a chapa de ferro do prato (que é chão) bate no batente com todo o peso: o ferro grande (rubberduck,
+# mais grave), a massa (o pedregulho), o grave surdo do fosso, o ferro que vibra, as grades estremecendo (bmaczero) e as correntes
+if want('pan_stop'):
+    iron = fade(atk(rd(WM + '/metal_slam_01.ogg', af=rate(0.55, 'lowpass=f=2200,highpass=f=40'))), 0, 0.3)
+    mass = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=600'))[:int(0.35 * SR)], 0, 0.15)
+    deep = fade(trim(rd(f'{BF}/bfh1_hit_02.ogg', af='lowpass=f=800')), 0, 0.3)
+    ring = fade(trim(rd(f'{BF}/bfh1_metal_hit_02.ogg', af=rate(0.7, 'highpass=f=150,lowpass=f=4500')), -20), 0, 0.3)
+    bars = fade(trim(rd(MB('rattle1'), af=rate(0.7, 'highpass=f=200,lowpass=f=4000'))), 0, 0.3)
+    chain = fade(trim(rd(wsh('jingle4'), af=rate(0.6, 'lowpass=f=4000,highpass=f=300'))), 0, 0.3)
+    wr(cut(mix((nrm(iron), 0, 0), (nrm(mass), 0, -4), (nrm(deep), 0.005, -5), (nrm(ring), 0.01, -11), (nrm(bars), 0.04, -15),
+               (nrm(chain), 0.08, -19)), 1.05, 0.4), 'pan_stop', peak=-3)
+# A PEDRA CAINDO NA PEDRA (s5, s8, s9, s13, s14; duas tomadas, em 0 e 1,0 s, ~0,9 s cada): um bloco de pedra pendurado que cai no chão ou em cima
+# de outra pedra. A tomada A é o baque cheio (a laje da porta de pedra batendo, rubberduck, mais grave; o pedregulho; o grave surdo) com o estalo
+# seco de pedra em pedra no ataque (é ele que deixa ouvir duas pedras caindo quase juntas como duas); a tomada B, pedra caindo em cima de pedra,
+# mais seca e um pouco mais alta. O motor alterna as duas quando caem em cadeia
+if want('stone_fall'):
+    a_mass = fade(atk(rd(C1 + '/slam_02.ogg', af=rate(0.62, 'lowpass=f=1400,highpass=f=40'))), 0, 0.25)
+    a_knock = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=2500')), 0, 0.25)
+    a_deep = fade(atk(rd(f'{BF}/bfh1_hit_02.ogg', af='lowpass=f=900')), 0, 0.3)
+    a_click = fade(trim(rd(f'{BF}/bfh1_rock_hit_01.ogg', af='highpass=f=600,lowpass=f=7000')), 0, 0.05)
+    a_grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_04.ogg', af='highpass=f=500,lowpass=f=6000')), 0, 0.2)
+    A = cut(mix((nrm(a_mass), 0, 0), (nrm(a_knock), 0, -2), (nrm(a_deep), 0.004, -6), (nrm(a_click), 0, -9), (nrm(a_grit), 0.05, -22)), 0.9, 0.35)
+    b_body = fade(atk(rd(C1 + '/slam_04.ogg', af=rate(0.75, 'lowpass=f=2200,highpass=f=50'))), 0, 0.2)
+    b_hit = fade(atk(rd(f'{BF}/bfh1_hit_08.ogg', af=rate(0.8, 'lowpass=f=4000,highpass=f=80'))), 0, 0.2)
+    b_mass = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=700'))[:int(0.3 * SR)], 0, 0.12)
+    b_click = fade(trim(rd(f'{BF}/bfh1_rock_hit_01.ogg', af=rate(0.85, 'highpass=f=500,lowpass=f=6500'))), 0, 0.05)
+    b_grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_06.ogg', af='highpass=f=500,lowpass=f=6000')), 0, 0.15)
+    Bt = cut(mix((nrm(b_body), 0, 0), (nrm(b_hit), 0, -3), (nrm(b_mass), 0, -6), (nrm(b_click), 0, -7), (nrm(b_grit), 0.04, -22)), 0.9, 0.35)
+    wr(mix((nrm(A), 0, 0), (nrm(Bt), 1.0, -1.5)), 'stone_fall', peak=-3)
+# A CORDA QUE QUEIMA E ARREBENTA (s5, s7, s8, s9, s12 a s15, s17, s18; ~0,5 s; o motor o toca no instante em que a peça começa a cair, então o
+# estalo vem logo no ataque): as fibras que restavam estalam no fogo (dois estalos de lareira de AntumDeluge) e rasgam (um estalo de fibra seca,
+# rubberduck, mais grave), a corda cede (o pano da Kenney, um fio só, com o rangido de corda dela por baixo) e a ponta solta chicoteia no ar (o
+# ar curto do rubberduck, baixo)
+if want('rope_snap'):
+    snap = lambda t0: fade(rd(p('fire-1.wav'), t0 - 0.006, 0.07, 'highpass=f=1200,lowpass=f=9000'), 0.002, 0.04)
+    tear = fade(trim(rd(WM + '/wood_cracking_02.ogg', af=rate(0.7, 'highpass=f=400,lowpass=f=6500')), -20), 0, 0.1)
+    strain = fade(trim(rd(K + '/creak3.ogg', af=rate(0.8, 'highpass=f=250,lowpass=f=4500')), -25), 0, 0.1)[:int(0.2 * SR)]
+    give = fade(trim(rd(K + '/cloth2.ogg', af=rate(0.8, 'highpass=f=200,lowpass=f=6000')), -25), 0.005, 0.15)[:int(0.3 * SR)]
+    whip = fade(trim(rd(C2 + '/sfx100v2_air_03.ogg', af=rate(0.8, 'highpass=f=300,lowpass=f=6000')), -25), 0.01, 0.12)
+    wr(cut(mix((nrm(snap(0.509)), 0, -6), (nrm(tear), 0.012, 0), (nrm(snap(1.122)), 0.045, -10), (nrm(strain), 0.02, -12), (nrm(give), 0.03, -8),
+               (nrm(whip), 0.06, -15)), 0.5, 0.15), 'rope_snap', peak=-3)
+# A LINGUETA DA LOUSA VELHA (a C8, s11): TRAVA (~0,45 s): a língua de ferro salta para dentro da fenda num estalo (a trava de bmaczero, mais
+# grave; o trinco da Kenney) e a laje de pedra encosta no batente
+if want('latch_shut'):
+    bolt = fade(trim(rd(MB('clank1'), af=rate(0.8, 'highpass=f=120,lowpass=f=6000')), -20), 0, 0.15)
+    tong = fade(trim(rd(K + '/metalLatch.ogg', af=rate(0.7, 'lowpass=f=6000')), -20), 0, 0.08)
+    seat = fade(trim(rd(MB('lightclunk1'), af=rate(0.75, 'lowpass=f=3500,highpass=f=120')), -20), 0, 0.1)
+    slab = fade(trim(rd(C1 + '/slam_04.ogg', af=rate(0.9, 'lowpass=f=1500')), -20), 0, 0.12)
+    wr(cut(mix((nrm(bolt), 0, 0), (nrm(tong), 0.004, -4), (nrm(seat), 0.03, -8), (nrm(slab), 0.01, -12)), 0.45, 0.15), 'latch_shut', peak=-3)
+# e SOLTA (~0,5 s): a mola cede (rubberduck), o ferrolho corre para trás rangendo (bmaczero) e a língua sai da fenda com um toque seco; logo
+# depois a placa sobe sozinha (o `plate_up` dela)
+if want('latch_open'):
+    spring = fade(trim(rd(WM + '/metal_spring_01.ogg', af=rate(0.7, 'highpass=f=200,lowpass=f=5000'))), 0, 0.15)
+    slide = fade(trim(rd(MB('squeakyclick2'), af=rate(0.8, 'highpass=f=150,lowpass=f=5500'))), 0, 0.12)
+    out = fade(trim(rd(MB('lightclunk2'), af=rate(0.9, 'lowpass=f=4000,highpass=f=120'))), 0, 0.1)
+    wr(cut(mix((nrm(spring), 0, -6), (nrm(slide), 0.02, 0), (nrm(out), 0.2, -7)), 0.5, 0.12), 'latch_open', peak=-3)
 
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto
 NOTE = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']

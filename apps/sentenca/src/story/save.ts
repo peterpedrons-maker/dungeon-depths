@@ -69,6 +69,13 @@ export interface SlotMeta {
   gems?: number; // gemas no fundo do caderno (DESIGN.md §69)
   time: number; // segundos de jogo
   chapter: number;
+  // (DESIGN.md §182) salvo com o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal de §163)? Os salvos de antes da publicação do
+  // capítulo 2 não têm o campo: ao carregar um deles numa dessas três salas, o jogador volta à entrada dela (engine/boot.ts)
+  duro?: boolean;
+  // (DESIGN.md §182) as salas DEPOIS da sala salva (na ordem da lista) que já estavam resolvidas e visitadas, pelo nome sem o número. No
+  // capítulo 2 o caminho volta por salas de antes (a s9 sai na passarela da Biblioteca): salvo ali, o carregar só resolvia as salas de antes
+  // dela e as de depois (a Balança, o Tribunal, a s1 a s9) voltavam ao começo. Os salvos sem o campo continuam como eram.
+  done?: string[];
   at: number; // data (ms)
   thumb?: string; // miniatura (data URL)
 }

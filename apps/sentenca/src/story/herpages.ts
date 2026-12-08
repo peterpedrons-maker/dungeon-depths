@@ -310,8 +310,8 @@ export const HER_PAGES: HerPage[] = [
       T('Contar não me tira daqui.', "Counting won't get me out of here.", 'Contar no me saca de aquí.'),
     ],
   },
-  // ── CAPÍTULO 2 (docs/cap2/textos.md §1): as folhas p19 a p27, na ordem do caminho. Só existem com ?cap2=1 (`CAP2`): sem corpo, o caderno não
-  // mostra o buraco nem conta a folha (pages.ts), e o capítulo 1 publicado continua com as 18 dele.
+  // ── CAPÍTULO 2 (docs/cap2/textos.md §1): as folhas p19 a p27, na ordem do caminho. Só existem com o capítulo 2 no jogo (`CAP2`: o padrão desde §182; fora só com ?cap2=0): sem corpo, o caderno não
+  // mostra o buraco nem conta a folha (pages.ts), e o jogo antigo (?cap2=0) continua com as 18 do capítulo 1.
   {
     id: 'p19',
     where: 'O Contrapeso (cap. 2, s3; ficha 3.5): o vão no pé da parede da entrada, junto da ponta oeste do píer lá embaixo, descendo junto com o píer e o dado aos pés',

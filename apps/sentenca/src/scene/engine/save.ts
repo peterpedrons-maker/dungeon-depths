@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { saves, type SlotMeta } from '../../story/save';
 import { progress } from '../../story/progress';
 import { LAB, VITRINE, BENCH } from './constants';
+import { DURO } from '../plan';
 import { diaryStore } from '../../story/diary';
 import type { Place } from '../place';
 import type { Room } from '../types';
@@ -41,6 +42,11 @@ export function createSave(cx: SaveCtx) {
   thumbCanvas.width = 192;
   thumbCanvas.height = 108;
   const canSave = () => cx.mode === 'play' && saves.saving() && progress.has('intro') && cx.intro === null && !LAB && !VITRINE && !BENCH;
+  // (DESIGN.md §182) as salas adiante da atual já resolvidas e visitadas (o jogador voltou por uma sala de antes): o carregar resolve também
+  const doneAhead = () => {
+    const seen = new Set(diaryStore.get().rooms ?? []);
+    return rooms.filter((r, i) => i > cx.curRoom && seen.has(r.name) && r.isSolved?.() === true).map((r) => r.name.replace(/^Sala \d+ · /, ''));
+  };
   const writeSave = (thumb?: string) => {
     if (!canSave()) return;
     rooms.forEach((r, i) => r.bonus?.() && bonusSet.add(i));
@@ -58,7 +64,9 @@ export function createSave(cx: SaveCtx) {
       bonus: [...bonusSet].sort((a, b) => a - b),
       gems: (diaryStore.get().gems ?? []).length,
       time: Math.round(cx.playTime),
-      chapter: 1,
+      chapter: progress.has('passagem1') ? 2 : 1, // (o capítulo em que o jogador está, para a tela de espaços: depois da passagem 1→2, o 2)
+      duro: DURO, // (DESIGN.md §182: o salvo sabe com que versão do fim do capítulo 1 foi feito)
+      done: doneAhead(),
       at: Date.now(),
       thumb: thumb ?? saves.meta()?.thumb,
     };

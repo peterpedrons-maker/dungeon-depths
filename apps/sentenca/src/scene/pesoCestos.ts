@@ -405,6 +405,7 @@ export function makeCestos(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: CestosO
           c.flame.position.set(c.x, ringY(c) + 0.02 + k * Math.max(0, TY - ringY(c) - 0.1), c.z + 0.03);
           c.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : 0x5a4630);
           if (k >= 1) {
+            ctx.sfx('ropeSnap'); // (§180)
             c.state = 'fall';
             c.vy = 0;
             c.flame.visible = false;

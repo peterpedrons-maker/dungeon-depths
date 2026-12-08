@@ -858,6 +858,7 @@ export function buildC2BalancaAcesa(ctx: Ctx): Room {
           p.tip.visible = true;
           p.emberT = 0;
           p.state = 'fall';
+          ctx.sfx('ropeSnap'); // (a corda arrebenta e solta o braseiro; DESIGN.md §180)
           p.vy = 0;
         }
       } else if (p.state === 'fall') {

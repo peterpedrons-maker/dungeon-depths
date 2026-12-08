@@ -1,11 +1,12 @@
 // A LEI L3 NO MOTOR (DESIGN.md §159; docs/DIFICULDADE.md §6): o erro reseta a sala. Para CADA sala que declara `estado()` (com ?cap2=1, que liga as
-// leis novas nos dois capítulos), pede uma recusa da Casa (`__mdd.recusa`, o mesmo caminho do julgamento que falha) e confere:
+// leis novas nos dois capítulos; desde §182 é o mesmo que sem chave), pede uma recusa da Casa (`__mdd.recusa`, o mesmo caminho do julgamento que falha) e confere:
 //  · o escuro chega (a luz cai a quase nada) e a mensagem do reset aparece NA TELA (nenhum aviso a esconde), dizendo só que a Casa recusou;
 //  · no escuro a sala inteira volta ao estado do começo (`estado()` igual ao gravado logo depois de montá-la: o `recomecar` não esquece nada);
 //  · o dado volta para a mão.
-// E, com o capítulo 1 SEM a chave (sem ?cap2=1 e sem ?duro=1): a Lei Pequena erra como sempre errou (a ordem errada apaga no 2º braseiro e os
-// braseiros ficam frios; nenhuma recusa), com ações de verdade (andar, mirar, posicionar o dado de Fogo no braseiro); e o fim do capítulo 1 duro
-// (DESIGN.md §163: o Claustro, a Memória e o Tribunal) não existe sem a chave.
+// (DESIGN.md §182) Desde a publicação do capítulo 2, o jogo SEM CHAVE NENHUMA na URL é o das leis novas: o capítulo 2 depois do Tribunal e o fim
+// do capítulo 1 duro (o Claustro, a Memória e o Tribunal de §163). Isso é conferido sem chave. E o jogo antigo, que só sobra para teste com
+// ?cap2=0: a Lei Pequena erra como sempre errou (a ordem errada apaga no 2º braseiro e os braseiros ficam frios; nenhuma recusa), com ações de
+// verdade (andar, mirar, posicionar o dado de Fogo no braseiro); e lá o fim do capítulo 1 é o de antes.
 // Precisa do servidor de desenvolvimento no ar. Uso: node tools/verify_recusa.mjs [--url http://127.0.0.1:5199/]
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -81,9 +82,26 @@ async function open(q) {
   await page.context().close();
 }
 
-// ── 2) o capítulo 1 sem a chave fica como era ──
+// ── 2) SEM CHAVE (o publicado desde §182): o capítulo 2 está no jogo e o fim do capítulo 1 é o duro ──
 {
   const { page, erros, ev } = await open('');
+  const rooms = (await ev(() => window.__mdd.rooms())).map((r) => r.n);
+  const dur = {};
+  for (const [n, k] of [['O Claustro do Vento', 'claustro'], ['A Memória da Casa', 'memoria'], ['O Tribunal dos Rumores', 'tribunal']]) {
+    const j = rooms.findIndex((r) => r.includes(n));
+    await ev((j) => window.__mdd.goto(j), j);
+    await page.waitForTimeout(900);
+    dur[k] = await ev((n) => window.__fires[n](), n);
+  }
+  check(rooms.some((r) => r.includes('A Balança Grande')) && rooms.some((r) => r.includes('O Poço de Carga')), `sem chave, o capítulo 2 está no jogo (${rooms.length} salas, do Poço à Balança Grande)`);
+  check(dur.claustro.lit.length === 6 && dur.memoria.lit.length === 7 && dur.tribunal.lit.length === 5 && dur.tribunal.lines.length === 8, `sem chave, o fim do capítulo 1 é o duro: o Claustro com ${dur.claustro.lit.length} braseiros, a Memória com ${dur.memoria.lit.length}, o Tribunal com ${dur.tribunal.lit.length} braseiros e ${dur.tribunal.lines.length} frases acendíveis (6, 7, 5 e 8; o de antes: 5, 4, 5 e 0)`);
+  check(erros.length === 0, `nenhum erro na página${erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''}`);
+  await page.context().close();
+}
+
+// ── 3) o jogo antigo (só para teste, ?cap2=0): o capítulo 1 fica como era ──
+{
+  const { page, erros, ev } = await open('&cap2=0');
   const NAME = 'A Lei Pequena';
   const i = (await ev(() => window.__mdd.rooms())).findIndex((r) => r.n.includes(NAME));
   await ev((i) => window.__mdd.goto(i), i);
@@ -118,8 +136,8 @@ async function open(q) {
     lit.push(await ev((n) => window.__fires[n](), NAME));
   }
   const r = await ev(() => window.__mdd.recusas());
-  check(lit[0].lit[0] && !lit[1].lit.some(Boolean) && lit[1].cold > 0 && r.n === 0, `sem a chave, a Lei Pequena erra como antes: UM acende; DOIS (fora da ordem) apaga tudo e os braseiros ficam frios (${lit[1].cold} s); nenhuma recusa`);
-  // (DESIGN.md §163) o fim do capítulo 1 duro só existe com a chave: sem ela, o Claustro, a Memória e o Tribunal são os publicados
+  check(lit[0].lit[0] && !lit[1].lit.some(Boolean) && lit[1].cold > 0 && r.n === 0, `com ?cap2=0, a Lei Pequena erra como antes: UM acende; DOIS (fora da ordem) apaga tudo e os braseiros ficam frios (${lit[1].cold} s); nenhuma recusa`);
+  // (DESIGN.md §163, §182) com ?cap2=0, o Claustro, a Memória e o Tribunal são os de antes do capítulo 1 duro, e o jogo termina no Tribunal
   const rooms = (await ev(() => window.__mdd.rooms())).map((r) => r.n);
   const pub = {};
   for (const [n, k] of [['O Claustro do Vento', 'claustro'], ['A Memória da Casa', 'memoria'], ['O Tribunal dos Rumores', 'tribunal']]) {
@@ -128,10 +146,11 @@ async function open(q) {
     await page.waitForTimeout(900);
     pub[k] = await ev((n) => window.__fires[n](), n);
   }
-  check(pub.claustro.lit.length === 5 && pub.memoria.lit.length === 4 && pub.tribunal.lit.length === 5 && pub.tribunal.lines.length === 0, `sem a chave, o fim do capítulo 1 é o publicado: o Claustro com ${pub.claustro.lit.length} braseiros, a Memória com ${pub.memoria.lit.length}, o Tribunal com ${pub.tribunal.lit.length} e ${pub.tribunal.lines.length} frases acendíveis (com ?duro=1: 6, 7, e 7 boatos que se acendem)`);
+  check(rooms[rooms.length - 1].includes('O Tribunal dos Rumores'), `com ?cap2=0, o jogo termina no Tribunal (${rooms.length} salas)`);
+  check(pub.claustro.lit.length === 5 && pub.memoria.lit.length === 4 && pub.tribunal.lit.length === 5 && pub.tribunal.lines.length === 0, `com ?cap2=0, o fim do capítulo 1 é o de antes: o Claustro com ${pub.claustro.lit.length} braseiros, a Memória com ${pub.memoria.lit.length}, o Tribunal com ${pub.tribunal.lit.length} e ${pub.tribunal.lines.length} frases acendíveis (no padrão: 6, 7, 5 e 8)`);
   check(erros.length === 0, `nenhum erro na página${erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''}`);
   await page.context().close();
 }
 await browser.close();
-console.log(fail ? '\nFALHOU' : '\nOK: a recusa da Casa leva toda sala de puzzle ao começo, no escuro, com a mensagem e o dado na mão; sem a chave, o capítulo 1 não mudou.');
+console.log(fail ? '\nFALHOU' : '\nOK: a recusa da Casa leva toda sala de puzzle ao começo, no escuro, com a mensagem e o dado na mão; sem chave, o capítulo 2 e o fim duro do capítulo 1; com ?cap2=0, o capítulo 1 antigo como era.');
 process.exit(fail ? 1 : 0);

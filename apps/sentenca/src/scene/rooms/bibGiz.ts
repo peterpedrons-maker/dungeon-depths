@@ -77,7 +77,11 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
   // de acesa; ali a faixa continua, sem palavra)
   const wordGaps: [number, number][] = [...gaps, [sOfEast(-16.5 + 0.9), sOfEast(-16.5 - 0.9)], [-1.5 - 0.9 - (Z0 + 0.3), -1.5 + 0.9 - (Z0 + 0.3)]];
   const inGap = (a: number, b: number) => wordGaps.some(([g0, g1]) => b > g0 && a < g1);
-  const at = (s: number) => {
+  // (DESIGN.md §182) o caminho é uma volta: a 1ª palavra, contada de trás para a frente, cai antes do começo (s < 0) e continua na parede da
+  // frente. Sem dar a volta, ela ia parar 67 m para fora da sala (invisível) e esticava a caixa da Biblioteca até a Ponte de Madeira: no alto da
+  // rampa dela o motor achava que o jogador ainda estava na Biblioteca e não desenhava a Ponte
+  const at = (s0: number) => {
+    const s = ((s0 % S) + S) % S;
     const r = runs.find((q) => s >= q.s0 && s <= q.s0 + q.len) ?? runs[runs.length - 1];
     const f = (s - r.s0) / r.len;
     return { x: r.ax + (r.bx - r.ax) * f, z: r.az + (r.bz - r.az) * f, nx: r.nx, nz: r.nz };
@@ -144,7 +148,7 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
       m.userData.noCollide = true; // (decalque na faixa)
       kit.group.add(m);
     };
-    pieces(sOfEast(LISO.z0), S, strip);
+    pieces(sOfEast(LISO.z0), sFirst < 0 ? S + sFirst - 0.5 : S, strip); // (se a 1ª palavra deu a volta, o trecho escuro para antes dela)
     pieces(0, sFirst - 0.5, strip);
   }
   // O TRECHO LISO: uma laje mais clara e mais alta, embutida no friso (onde ele escreve)

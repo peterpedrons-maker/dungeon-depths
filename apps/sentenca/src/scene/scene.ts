@@ -571,7 +571,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // o jogador começa SEM NADA nas mãos: o dado e o giz são achados (progresso salvo)
   let hasDie = progress.has('dado');
   // o GIZ só existe a partir do capítulo 2 (DIRECAO_DE_ARTE.md §4.9): no capítulo 1 ele não aparece nem em saves antigos; só na sala de teste e
-  // com o capítulo 2 (`?cap2=1`: o giz da cena da s9 continua na mão ao voltar ao jogo salvo, e o Arquivo Alto o pede, §136)
+  // com o capítulo 2 (`CAP2`, o padrão desde §182: o giz da cena da s9 continua na mão ao voltar ao jogo salvo, e o Arquivo Alto o pede, §136)
   const CHALK_OK = LAB || CAP2;
   let hasChalk = CHALK_OK && progress.has('giz');
 

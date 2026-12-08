@@ -810,7 +810,7 @@ export function createFrame(cx: FrameCtx) {
       else if (CAP2) opts.onComplete?.({ gem: cx.gems >= GEMS.filter((x) => x.chapter === 1).length, cap: 1 });
       else startPassage();
     }
-    // COM O CAPÍTULO 2 NO JOGO (?cap2=1): a passagem começa quando o jogador entra no Poço de Carga (a sala com `passage`; uma vez só: o marco
+    // COM O CAPÍTULO 2 NO JOGO (o padrão desde §182; antes só com ?cap2=1): a passagem começa quando o jogador entra no Poço de Carga (a sala com `passage`; uma vez só: o marco
     // `passagem1`)
     if (CAP2 && !cx.passage && !cx.complete && rooms[cx.curRoom]?.passage && !progress.has('passagem1') && cx.mode === 'play' && !busy()) {
       progress.set('cap1');

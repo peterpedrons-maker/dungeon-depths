@@ -554,12 +554,13 @@ export function buildC2Pratos(ctx: Ctx): Room {
       const t = target(b);
       if (t !== b.tgt) {
         b.tgt = t;
-        ctx.sfx('scaleSettle');
+        ctx.sfx('panMove'); // (o ferro do prato grande andando; DESIGN.md §180)
       }
       const k0 = b.k;
       b.k += Math.max(-dt * 1.1, Math.min(dt * 1.1, (b.tgt - b.k) * Math.min(1, dt * 60)));
       if (Math.abs(b.tgt - b.k) < 1e-3) b.k = b.tgt;
       if (b.k !== k0) place(b);
+      if (b.k !== k0 && b.k === b.tgt) ctx.sfx('panStop', b.tgt === 0 ? 'nivel' : undefined); // (o fim do curso, ou nivelada)
     }
     // ── cair no fosso: pisar num prato que desceu, ou descer junto com ele (o escuro e a volta à entrada; o dado volta à mão) ──
     if (!falling && ctx.here()) {

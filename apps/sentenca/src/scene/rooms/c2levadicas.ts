@@ -912,6 +912,7 @@ export function buildC2Levadicas(ctx: Ctx): Room {
   // a corda solta: a pedra dela e tudo o que pende dela caem juntas (em cadeia), e deste quadro em diante não pesam na corrente
   const solta = (q: Pend) => {
     const s = seg(q);
+    ctx.sfx('ropeSnap'); // (a corda arrebenta; DESIGN.md §180)
     for (const g of chainFrom(q)) {
       g.state = 'fall';
       g.vy = 0;
@@ -1036,7 +1037,7 @@ export function buildC2Levadicas(ctx: Ctx): Room {
         if (q.rope.visible) setRope(q, s.top, s.top - q.c.comp * 0.35);
       }
     }
-    if (bateu) ctx.sfx('weightDown');
+    if (bateu) ctx.sfx('stoneFall'); // (as pedras da cadeia batendo no fundo, uma em cima da outra: em cascata; §180)
     // a corda sob a mira clareia
     const aimed = aimIdx;
     aimIdx = -1;

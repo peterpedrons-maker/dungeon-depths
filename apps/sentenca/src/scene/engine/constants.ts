@@ -80,11 +80,11 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     (c) => buildFireRoom(c, FIRE_LEI), // NÍVEL 8. A LEI PEQUENA: a sala sobe; «UM BOATO IGUAL VERDADE», dois boatos que dizem o mesmo
     buildRespiro4, // RESPIRO R4 A ESCADARIA: o poço com três lances; janelas para salas já feitas; a porta dos seis pontos (fechada)
     (c) => buildFireRoom(c, FIRE_FOGO_CORRE), // NÍVEL 8. O FOGO QUE CORRE: 5,5 s de chama, uma vez; canaletas com tempo; os quatro cantos num instante (+ C5)
-    (c) => buildFireRoom(c, DURO ? FIRE_VENTO_DURO : FIRE_VENTO), // (com ?duro=1, o Claustro duro: DESIGN.md §163) NÍVEL 9. O CLAUSTRO DO VENTO: o vento leva as fagulhas de um fogaréu; queimar UM estandarte (o boato sai da conta) e acender na ordem (+ C6)
+    (c) => buildFireRoom(c, DURO ? FIRE_VENTO_DURO : FIRE_VENTO), // (o Claustro duro, DESIGN.md §163: o padrão desde §182; o antigo só com ?cap2=0) NÍVEL 9. O CLAUSTRO DO VENTO: o vento leva as fagulhas de um fogaréu; queimar UM estandarte (o boato sai da conta) e acender na ordem (+ C6)
     buildRespiro5, // RESPIRO R5 A ANTECÂMARA FRIA (sem puzzle): o soquete frio traz o escuro e a cal na moldura; a porta abre (ensina a sala seguinte)
-    (c) => buildFireRoom(c, DURO ? FIRE_MEMORIA_DURO : FIRE_MEMORIA), // (com ?duro=1, a Memória dura: a memória do último fogo, DESIGN.md §163) NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
+    (c) => buildFireRoom(c, DURO ? FIRE_MEMORIA_DURO : FIRE_MEMORIA), // (a Memória dura, a memória do último fogo, DESIGN.md §163: o padrão desde §182; a antiga só com ?cap2=0) NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
     buildTribunal, // NÍVEL 10. O TRIBUNAL DOS RUMORES: o fim do capítulo 1
-    // ── CAPÍTULO 2 · PESO (em construção, só com ?cap2=1: DESIGN.md §123) ──
+    // ── CAPÍTULO 2 · PESO (DESIGN.md §123; publicado desde 08/12, §182: fora só com ?cap2=0, o jogo antigo para teste) ──
     ...(CAP2 ? [buildC2Descida] : []), // O POÇO DE CARGA (sem puzzle): a descida do capítulo 1 para o 2, o cenário da passagem (DESIGN.md §123.1)
     ...(CAP2 ? [buildC2Placa] : []), // NÍVEL 2. A PLACA: o Peso segura; as correntes cruzam (só o Peso)
     ...(CAP2 ? [buildC2Pratos] : []), // NÍVEL 3. OS QUATRO PRATOS: a balança; o dado pesa junto com o que está no prato (só o Peso)

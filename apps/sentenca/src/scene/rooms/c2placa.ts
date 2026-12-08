@@ -475,6 +475,8 @@ export function buildC2Placa(ctx: Ctx): Room {
   const PAR = SALA.par.grades as ['G1', 'G3'];
   let par: 'G1' | 'G3' = SALA.par.inicio as 'G1' | 'G3';
   let solved = false;
+  // (som, DESIGN.md §180) a grade do par que acabou de pousar na soleira dela: o ferro na chapa (o recomeçar põe as grades no lugar sem som)
+  const naSoleira = { G1: false, G3: false };
   const abreDa = (g: GradeId) => SALA.placas.filter((p) => p.abre === g).map((p) => placa[p.id]);
   const poeInicio = () => {
     solved = false;
@@ -485,6 +487,7 @@ export function buildC2Placa(ctx: Ctx): Room {
       grade[id].open = k;
       grade[id].set(k);
     }
+    for (const id of PAR) naSoleira[id] = grade[id].k < 0.04;
     for (const lines of [phC, ph3]) for (const l of lines) l.set(false);
   };
   poeInicio();
@@ -499,7 +502,10 @@ export function buildC2Placa(ctx: Ctx): Room {
     // as soleiras: afundam com a grade delas fechada (as barras de fora em cima)
     for (const id of PAR) {
       const s = sol[id];
-      s.k += ((grade[id].k < 0.04 ? 1 : 0) - s.k) * Math.min(1, dt * 12);
+      const pisa = grade[id].k < 0.04;
+      if (pisa && !naSoleira[id]) ctx.sfx('gateSill');
+      naSoleira[id] = pisa;
+      s.k += ((pisa ? 1 : 0) - s.k) * Math.min(1, dt * 12);
       s.m.position.y = 0.0 - 0.03 * s.k;
       // a sapata anda com a grade (a mesma curva do `makeGate`) e, embaixo, desce junto com a soleira que ela pisa
       const k = grade[id].k;

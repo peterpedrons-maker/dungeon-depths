@@ -80,7 +80,21 @@ export type SfxName =
   | 'houseSettle'
   // a placa de pressão SUBINDO DO CHÃO (a da porta da Balança Grande, que estava escondida: ~1,2 s): a trava de baixo solta, a laje pesada sobe
   // raspando no trilho de ferro e assenta rente ao chão (não é a placa que volta depois do peso: essa é o `plateUp`)
-  | 'plateRise';
+  | 'plateRise'
+  // OS SONS QUE FALTAVAM NO CAPÍTULO 2 (DESIGN.md §180; docs/cap2/som.md §8): a sapata da grade batendo na soleira de ferro (s1); o prato grande
+  // andando e batendo no fim do curso (s2; `key` 'nivel' = parou nivelado, mais leve); a pedra pendurada caindo na pedra (em cadeia, as tomadas se
+  // alternam e cada uma é um pouco menor); a corda que queima e arrebenta; a lingueta da lousa velha da C8 travando e soltando; a calha da gangorra
+  // começando a virar e batendo no batente; um pequeno descendo a calha do funil (s14)
+  | 'gateSill'
+  | 'panMove'
+  | 'panStop'
+  | 'stoneFall'
+  | 'ropeSnap'
+  | 'latchShut'
+  | 'latchOpen'
+  | 'troughTip'
+  | 'troughStop'
+  | 'stoneSlide';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -109,7 +123,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 12;
+const AUDIO_VERSION = 13;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -126,6 +140,8 @@ const SFX_FILES = [
   'face_fire', 'face_weight', 'face_echo',
   // o fim do capítulo 2 (DESIGN.md §162): a placa da porta subindo do chão
   'plate_rise',
+  // os sons que faltavam no capítulo 2 (DESIGN.md §180)
+  'gate_sill', 'pan_move', 'pan_stop', 'stone_fall', 'rope_snap', 'latch_shut', 'latch_open',
 ];
 // as gotas grandes do drip2.mp3 (início em s; ~0,66 s cada) e os dois rangidos de ferro do c2_iron.mp3 (início, duração)
 const DRIPS2 = [0, 0.7, 1.4, 2.1];
@@ -342,6 +358,13 @@ export class Sfx {
   private qNear = 1;
   private qTone = 1;
   private chainN = 0; // (o próximo trecho do puxão de corrente: em rodízio, sem sorteio)
+  // (§180) a corrente das RODAS andando (`chainHold`, chamado a cada quadro por roda que anda): o maior nível pedido no quadro, e quando foi
+  private chainHeld = 0;
+  private chainHeldAt = -9;
+  // (§180) a pedra caindo em cadeia (as que caem juntas viram uma cascata curta) e a placa afundando (várias no mesmo quadro: um som só)
+  private stoneAt = -9;
+  private stoneN = 0;
+  private plateDownAt = -9;
   private paramAt = 0;
   // o ECO DO POÇO (salas muito altas: o salão de 28 m da Balança Grande): a reflexão do chão no teto e de volta, e a de parede a parede, que se
   // repetem um pouco. Só processamento dos sons do mundo (os mesmos que vão para a reverberação); fica em zero onde o quarto não pede
@@ -407,7 +430,7 @@ export class Sfx {
   }
   // (testes) o ambiente como o motor de som o vê agora
   debug() {
-    return { chapter: this.amb.chapter ?? 1, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null };
+    return { chapter: this.amb.chapter ?? 1, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), chainHeld: this.ac && this.ac.currentTime - this.chainHeldAt < 0.15 ? +this.chainHeld.toFixed(2) : 0, lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null };
   }
   // (testes) o estado da música: qual toca, em que fase, quanto falta
   music() {
@@ -1034,7 +1057,7 @@ export class Sfx {
     if (!this.ac || this.mode === 2) return;
     this.played++;
     const now = this.ac.currentTime;
-    if (name === 'door' || name === 'doorClose' || name === 'rise' || name === 'error' || name === 'dark' || name === 'gem' || name === 'gemBreak' || name === 'piece' || name === 'bridgeHold' || name === 'bridgeBreak' || name === 'weightDown' || name === 'weightUp' || name === 'liftStart' || name === 'liftStop' || name === 'heavyDrag' || name === 'houseSettle') this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+    if (name === 'door' || name === 'doorClose' || name === 'rise' || name === 'error' || name === 'dark' || name === 'gem' || name === 'gemBreak' || name === 'piece' || name === 'bridgeHold' || name === 'bridgeBreak' || name === 'weightDown' || name === 'weightUp' || name === 'liftStart' || name === 'liftStop' || name === 'heavyDrag' || name === 'houseSettle' || name === 'panStop' || name === 'stoneFall') this.duckUntil = Math.max(this.duckUntil, now + 1.6);
     switch (name) {
       case 'throw':
         this.sample(pick(['throw1', 'throw2']), 0.9 * Math.min(1, 0.4 + v), rand(0.93, 1.07));
@@ -1121,7 +1144,7 @@ export class Sfx {
         break;
       case 'ignite':
         // a chama pegando ("fff") com o corpo grave; a tocha é menor; o pano pega com uma lufada e estala
-        if (key && /^(pano|dm\d)/.test(key)) this.sample('ignite_cloth', 0.95 * v, 1, 0, 0.3);
+        if (key && /^(pano|dm\d)|-lona$/.test(key)) this.sample('ignite_cloth', 0.95 * v, 1, 0, 0.3); // (a lona da C8 também é pano, §180)
         else if (key && /tocha|torch/.test(key)) this.sample('ignite_small', 0.85 * v, 1.04, 0, 0.25);
         else {
           this.sample('ignite', 0.95 * v, 1, 0, 0.3);
@@ -1130,6 +1153,12 @@ export class Sfx {
         this.sample('crackle', 0.35 * v, 1, 0.25, 0.2, 0, 0, rand(0, 4.5), 0.5); // as primeiras faíscas
         break;
       case 'plate':
+        // (§180) a pedra pendurada que cai NA placa (a Lousa de Pedra: `key` 'pedra'): o baque é o da pedra, não o da placa do capítulo 1. A sala
+        // continua chamando 'plate' porque o dado reage a ele (roomctx: o susto e a fala da placa)
+        if (key && key.startsWith('pedra')) {
+          this.stoneFall(v);
+          break;
+        }
         this.sample('plate1', 1, 0.85);
         this.sample('plate2', 0.7, 0.9, 0.03);
         this.fxNote('timpani', 36, 0.3, 0, 0.5);
@@ -1227,6 +1256,9 @@ export class Sfx {
       // O CAPÍTULO 2, O PESO (docs/cap2/som.md). Só pedra, ferro e corrente; o peso de verdade vem do grave das gravações, mais lentas
       // a placa de pressão afunda (a laje assenta e a trava responde embaixo) e volta (a trava solta, a laje sobe e encosta)
       case 'plateDown':
+        // (§180) uma barra de pedra que cai em cima de duas placas afunda as duas no mesmo quadro: um som só (dois iguais juntos dobravam o volume)
+        if (now - this.plateDownAt < 0.05) break;
+        this.plateDownAt = now;
         this.sample('plate_down', 0.75 * v, 1, 0, 0.35); // (na régua da placa do capítulo 1)
         break;
       case 'plateUp':
@@ -1239,11 +1271,13 @@ export class Sfx {
         this.duckMusic(0.7, 1.3, 1.2);
         this.sample('plate_rise', 0.72 * v, 1, 0, 0.4);
         break;
-      // o contrapeso desce (a corrente acelera e o peso bate no fundo aos 2,2 s, com o grave do poço) e sobe (a catraca, a trava lá em cima)
+      // o PESO BATE (o contrapeso no fundo do poço, a grade no chão, o braseiro na areia, o cesto no prato: toda sala o toca no instante do
+      // pouso): pedra e ferro, com o grave do poço. (Até o §180 o arquivo tinha antes 2,2 s da corrente correndo, e o baque chegava atrasado;
+      // a corrente é o `chainRun`, que as salas tocam quando a peça arranca.) E o contrapeso sobe (a catraca, a trava lá em cima)
       case 'weightDown':
-        this.duckMusic(0.6, 2.6, 1.6);
+        this.duckMusic(0.6, 1.4, 1.6);
         this.sample('weight_down', 1.0 * v, 1, 0, 0.45);
-        this.sample('boom', 0.26 * v, 0.9, 2.2, 0.6, 0, 380);
+        this.sample('boom', 0.26 * v, 0.9, 0, 0.6, 0, 380);
         break;
       case 'weightUp':
         this.duckMusic(0.7, 2.4, 1.4);
@@ -1272,6 +1306,53 @@ export class Sfx {
       // a pedra pesada arrastando, inteira (2,6 s); um trecho mais curto: `drag(s)`
       case 'heavyDrag':
         this.sample('heavy_drag', 0.95 * v, 1, 0, 0.4);
+        break;
+      // ── OS SONS QUE FALTAVAM NO CAPÍTULO 2 (DESIGN.md §180) ──
+      // a sapata de ferro da grade bate na soleira de ferro do chão (a s1, o par das soleiras cruzadas): ferro em ferro, curto, por cima do baque
+      // da grade (`weightDown`), e a chapa afunda no caixilho (a soleira foi pisada)
+      case 'gateSill':
+        this.sample('gate_sill', 0.75 * v, 1, 0, 0.35);
+        break;
+      // o prato grande da balança de ponte (a s2) começa a andar: o travessão geme no pino, a coluna corre na guia, as correntes; some sozinho
+      case 'panMove':
+        this.sample('pan_move', 0.58 * v, 1, 0, 0.4);
+        break;
+      // e bate no fim do curso (a chapa de ferro do prato com todo o peso no batente); parado NIVELADO (`key` 'nivel'), mais leve e abafado: o
+      // braço encontra o meio, não o batente
+      case 'panStop':
+        if (key === 'nivel') {
+          this.sample('pan_stop', 0.6 * v, 1.08, 0, 0.35, 0, 1600);
+          this.sample('scale_settle', 0.7 * v, 0.8, 0.05, 0.4, 0, 2400);
+        } else {
+          this.duckMusic(0.6, 1.2, 1.4);
+          this.sample('pan_stop', 1.0 * v, 1, 0, 0.45);
+        }
+        break;
+      // a pedra pendurada cai na pedra (o chão, a pilha, a peça da roda): ver `stoneFall`
+      case 'stoneFall':
+        this.stoneFall(v);
+        break;
+      // a corda que o fogo comeu arrebenta (no instante em que a peça começa a cair): o estalo das fibras, a corda cedendo, a ponta chicoteando
+      case 'ropeSnap':
+        this.sample('rope_snap', 1.1 * v, 1, 0, 0.3);
+        break;
+      // a lingueta da lousa velha (a C8, s11) salta na fenda e trava a placa embaixo; e solta (logo depois a placa sobe, com o `plateUp` dela)
+      case 'latchShut':
+        this.sample('latch_shut', 0.75 * v, 1, 0, 0.35);
+        break;
+      case 'latchOpen':
+        this.sample('latch_open', 0.6 * v, 1, 0, 0.3);
+        break;
+      // a calha de pedra da gangorra (s6, s16) começa a virar (0,5 s: a pedra raspa no eixo) e bate no batente (pedra em pedra, seco e curto)
+      case 'troughTip':
+        this.sample('heavy_drag', 0.65 * v, 1.25, 0, 0.35, 0, 2600, 0.4, 0.5);
+        break;
+      case 'troughStop':
+        this.sample('stone_fall', 1.6 * v, 1.12, 0, 0.35, 0, 3000, 1.0, 0.55);
+        break;
+      // um pequeno sai do funil e desce a calha de pedra (0,4 s; quem marca a queda na pilha é o `stoneFall`)
+      case 'stoneSlide':
+        this.sample('heavy_drag', 0.5 * v, 1.5, 0, 0.35, 0, 3200, 0.6, 0.42);
         break;
       // A CASA SE ACOMODA, lá em cima (o corredor de carga, DESIGN.md §126.1): ninguém arrasta nada; é a pedra da Casa assentando, como no fim
       // do capítulo, só que menor e abafada pelo chão do Vestíbulo. Um estrondo grave e surdo, a pedra rangendo devagar, o pedrisco caindo
@@ -1410,6 +1491,35 @@ export class Sfx {
     n('cello', 45, 0.55, 0.072, { fadeIn: 0.25, hold: 0.9, fadeOut: 1.4, verb: 0.75 });
     [57, 61, 64].forEach((m, i) => n('string_ensemble_1', m, 0.7 + i * 0.1, 0.033, { fadeIn: 0.45, hold: 0.7, fadeOut: 1.3, verb: 0.75, pan: (i - 1) * 0.3 }));
     n('orchestral_harp', 69, 1.15, 0.036, { fadeIn: 0.004, fadeOut: 1.0, verb: 0.6, echo: 0.15 });
+  }
+
+  // A PEDRA CAINDO NA PEDRA (§180): o arquivo tem duas tomadas (a A, o baque cheio, em 0; a B, pedra em cima de pedra, mais seca, em 1,0 s). As
+  // que caem quase juntas (uma cadeia, o X da Lousa de Pedra) viram uma cascata: a 1ª é a A com o grave do chão; cada seguinte alterna a
+  // tomada, um pouco mais alta e menor (até seis). O estalo seco no ataque de cada uma deixa ouvir duas pedras a 70 ms uma da outra como duas
+  private stoneFall(v: number) {
+    const now = this.ac!.currentTime;
+    const k = now - this.stoneAt < 0.35 ? this.stoneN + 1 : 0;
+    if (k > 5) return;
+    this.stoneAt = now;
+    this.stoneN = k;
+    this.duckUntil = Math.max(this.duckUntil, now + 1.2);
+    if (k === 0) {
+      this.duckMusic(0.65, 1.0, 1.2);
+      this.sample('stone_fall', 1.6 * v, 1, 0, 0.45, 0, 0, 0, 0.9);
+      this.sample('boom', 0.2 * v, 0.95, 0, 0.6, 0, 420);
+    } else {
+      const b = k % 2 === 1;
+      this.sample('stone_fall', 1.6 * v * Math.pow(0.84, k) * (b ? 1.25 : 1), 1 + 0.035 * k, 0, 0.45, 0, 0, b ? 1.0 : 0, b ? 0.55 : 0.9); // (a B é mais curta: um pouco mais de volume)
+    }
+  }
+
+  // A CORRENTE DAS RODAS andando (§180; pesoRoda.ts, a cada quadro em que a roda anda; 0..1 = a velocidade dela): o laço da corrente correndo,
+  // que entra devagar (a partida já tem o puxão e o tranco) e sai sozinho quando ninguém mais pede (~0,15 s). Várias rodas: vale a mais depressa
+  chainHold(level: number) {
+    if (!this.ac) return;
+    const now = this.ac.currentTime;
+    this.chainHeld = now !== this.chainHeldAt ? level : Math.max(this.chainHeld, level); // (no mesmo quadro, o tempo do áudio é o mesmo)
+    this.chainHeldAt = now;
   }
 
   // passo: SEMPRE a mesma gravação para cada tipo de piso (decisão do Pedro: nada de sorteio). Pedra, degrau e entulho têm duas tomadas,
@@ -1621,8 +1731,9 @@ export class Sfx {
   // (os mecanismos não "abrem espaço" para nada: são o que o jogador precisa ouvir; só a pausa e o mudo os calam)
   private mechTick(now: number) {
     const off = this.mode === 2 || this.amb.paused || this.loaded === 0;
-    const c = off ? 0 : this.chainTarget;
-    this.qChain?.set(0.85 * Math.pow(c, 0.7), now, 0.06, 0.7 + 0.45 * c);
+    const held = now - this.chainHeldAt < 0.15 ? this.chainHeld : 0;
+    const c = off ? 0 : Math.max(this.chainTarget, 0.62 * held);
+    this.qChain?.set(0.85 * Math.pow(c, 0.7), now, held > this.chainTarget ? 0.35 : 0.06, 0.7 + 0.45 * c);
     if (this.qChain?.playing) this.qChain.pan?.pan.setTargetAtTime(this.chainPan, now, 0.1);
     const l = off ? 0 : this.liftTarget;
     this.qLift?.set(0.62 * Math.pow(l, 0.6), now, 0.12, 0.78 + 0.25 * l);

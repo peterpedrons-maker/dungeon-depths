@@ -58,7 +58,7 @@ export function createPassage(cx: PassageCtx) {
   // ── A PASSAGEM ENTRE CAPÍTULOS (DESIGN.md §122; docs/cap2/cena_entre_capitulos.md, opção B, aprovada pelo Pedro). Duas formas:
   //  - 'fim' (sem o capítulo 2 no jogo): o gatilho no fim do corredor do Tribunal, a Casa pende e o cartão de fecho; a tela «Fim da
   //    demonstração» aparece por cima do cartão;
-  //  - 'desce' (com o capítulo 2, ?cap2=1): no Poço de Carga (`Room.passage`). O jogador anda até a beira do patamar e olha para baixo; a Casa
+  //  - 'desce' (com o capítulo 2, o padrão desde §182): no Poço de Carga (`Room.passage`). O jogador anda até a beira do patamar e olha para baixo; a Casa
   //    pende (as correntes deitam juntas e voltam, o pó cai); o cartão de fecho «UM · O Ato» com a linha 1 a giz; ele desce sozinho (no 1º
   //    degrau o dado afunda na mão); no meio da escada para e olha para cima, para o fogo das salas que acendeu: «Acendi tudo o que encontrei.»;
   //    ao virar para baixo, a paleta passa para a do capítulo 2; no pé da escada, o cartão de abertura «DOIS · A Medida»; o controle volta.

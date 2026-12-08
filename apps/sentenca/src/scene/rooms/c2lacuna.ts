@@ -1086,6 +1086,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
         const q = Math.min(1, r.t / SALA.tempo.corda);
         r.mat.color.setHex(q > 0.5 ? 0x2a2018 : r.waitHand ? ROPE : 0x5a4630);
         if (q >= 1) {
+          ctx.sfx('ropeSnap'); // (§180)
           r.state = 'fall';
           r.vy = 0;
           r.mat.color.setHex(0x2a2018);

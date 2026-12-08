@@ -23,7 +23,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
 - `apps/sentenca/` — **«Sentença»**: puzzle de masmorra 3D em primeira pessoa, pixel art (Three.js + React + TypeScript, PWA, três idiomas).
   O jogador, condenado por uma sentença escrita numa língua inventada (os Contáveis), aprende a lê-la; o dado na mão é o companheiro e cada face
   é uma mecânica; na ordem dos capítulos: Fogo, Peso, Eco, Troca, Deslizar, Atravessar (no dado são as faces 3, 2, 1, 4, 5 e 6); sem combate; mundo ligado estilo Metroidvania; 7 capítulos, ~110 salas.
-  Capítulo 1 completo e publicado (https://peterpedrons-maker.github.io/dungeon-depths/sentenca/); capítulo 2 em construção atrás de `?cap2=1`.
+  Capítulos 1 e 2 publicados (https://peterpedrons-maker.github.io/dungeon-depths/sentenca/), sem chave na URL: o capítulo 1 na versão dura (as leis L2/L3 e as três últimas salas duras) é o padrão, e o capítulo 2 vai até o altar do Eco e o fecho 2→3 (`DESIGN.md` §182; `?cap2=0` volta ao jogo antigo, só para teste).
   Onde está cada coisa:
   - **estado e próximos passos:** `apps/sentenca/ROTEIRO.md` (comece por aqui);
   - **o catálogo completo do que existe no jogo** (salas, motor, interface, som, arte, abertura, caderno, testes, publicação):
@@ -54,7 +54,7 @@ do jogo: os furos redondos de luz (21 no jogo todo, um por sala) desenham as fac
    iluminar puzzle), e a conta dos 21 conferida;
 3. a aprovação do Pedro, com a imagem da planta;
 4. só então as salas, uma por uma.
-Nenhuma sala de capítulo novo entra no jogo fora da planta aprovada (no máximo como teste atrás de uma chave, como `?cap2=1`).
+Nenhuma sala de capítulo novo entra no jogo fora da planta aprovada (no máximo como teste atrás de uma chave, como foi o `?cap2=1` do capítulo 2).
 O porquê (Pedro): um trabalho de cada vez, sem refazer sala depois; e, pensando o mapa primeiro (o nome de cada sala, os corredores, onde fica
 cada coisa, o trajeto do jogador, onde ele desce e sobe), as salas nascem do mapa e ficam mais elaboradas (uma vê a outra de cima, um poço liga dois
 andares, uma janela mostra o objetivo), em vez de puzzles soltos ligados depois. As duas salas do capítulo 2 feitas antes da planta ficam como estão.
@@ -68,6 +68,9 @@ aprovado, a planta ou o rumo do jogo.
 Pedido do Pedro (06/12): **não gravar vídeos de solução de puzzle** (os longos ficam ruins de entender e custam muito tempo). A solução vai por
 TEXTO, passo a passo, na resposta e no `PUZZLES.md`. Nos testes, no máximo uma ou duas capturas quando ajudam a mostrar uma mudança visual.
 E os **nomes de sala e as legendas que entregam a mecânica ficam abstratos** (só o lugar e o clima, nunca o que fazer).
+
+Pedido do Pedro (08/12): **nada de passadas inteiras pelo jogo** (jogar e rejogar capítulos de ponta a ponta, gravar). Cada sala já é conferida
+quando é feita (verificador, colisão, `--tudo`); quem joga do início ao fim é o Pedro, e ele avisa o que achar. Diga o que foi conferido e publique.
 
 ## Subagentes do projeto
 

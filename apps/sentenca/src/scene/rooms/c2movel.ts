@@ -1179,7 +1179,7 @@ export function buildC2Movel(ctx: Ctx): Room {
         if (p) {
           p.state = 'calha';
           p.t = 0;
-          ctx.sfx('heavyDrag');
+          ctx.sfx('stoneSlide'); // (0,4 s de calha: a pedra arrastando inteira, 2,6 s, passava muito do pequeno; §180)
         }
         f.fila--;
         f.wait = TQ.pedra;
@@ -1218,7 +1218,7 @@ export function buildC2Movel(ctx: Ctx): Room {
         if (y <= floor) {
           p.state = 'pilha';
           f.caidos++;
-          ctx.sfx('weightDown');
+          ctx.sfx('stoneFall'); // (o pequeno na pilha; §180)
         }
       } else if (p.state === 'pilha') p.g.position.copy(f.slot(p.k));
       if (p.state === 'pilha' || p.state === 'cai') {
@@ -1356,6 +1356,7 @@ export function buildC2Movel(ctx: Ctx): Room {
         c.flame.position.set(c.x, eyeY(c) + 0.02 + k * Math.max(0, ropeTop(c) - eyeY(c) - 0.1), c.z + 0.03);
         c.ropeMat.color.setHex(k > 0.5 ? 0x2a2018 : 0x5a4630);
         if (k >= 1) {
+          ctx.sfx('ropeSnap'); // (§180)
           c.state = 'fall';
           c.vy = 0;
           c.flame.visible = false;
@@ -1367,7 +1368,8 @@ export function buildC2Movel(ctx: Ctx): Room {
         if (c.y <= fl) {
           c.y = fl;
           c.state = 'down';
-          ctx.sfx(c.kind === 'cima' ? 'weightDown' : 'plate');
+          if (c.kind === 'cima') ctx.sfx('weightDown');
+          else ctx.sfx('plate', 'pedra'); // (a pedra de baixo no chão de pedra: o baque da pedra, §180; o dado reage como à placa)
         }
       }
       setCorda(c);

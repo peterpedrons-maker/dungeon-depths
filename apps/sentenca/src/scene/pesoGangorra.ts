@@ -472,7 +472,10 @@ export function makeGangorra(kit: Kit, ctx: Ctx, M: PesoMats, o: GangorraOpts): 
       const prev = tau;
       if (want !== 0 && tau !== want) {
         tau = want > 0 ? Math.min(1, tau + (2 * dt) / o.vira) : Math.max(-1, tau - (2 * dt) / o.vira);
-        if (Math.abs(tau) === 1 && Math.abs(prev) < 1) ctx.sfx('heavyDrag'); // (bate no batente)
+        // (som, DESIGN.md §180) a pedra raspa no eixo quando ela sai do batente e bate seco no outro (era a pedra arrastando inteira, 2,6 s,
+        // tocada só no fim)
+        if (Math.abs(prev) === 1 && Math.abs(tau) < 1) ctx.sfx('troughTip');
+        if (Math.abs(tau) === 1 && Math.abs(prev) < 1) ctx.sfx('troughStop'); // (bate no batente)
       }
       if (tau !== tau0) started = true;
       // o óleo só escorre com a calha no batente

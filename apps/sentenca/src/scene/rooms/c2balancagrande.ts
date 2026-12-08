@@ -659,6 +659,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   const legGone = (c: VCesto, k: 0 | 1) => {
     c.leg[k] = 'gone';
     c.flames[k].visible = false;
+    ctx.sfx('ropeSnap'); // (a perna do cesto arrebenta; DESIGN.md §180)
     const j = (1 - k) as 0 | 1;
     if (c.state === 'hang') {
       if (c.leg[j] === 'ok' || c.leg[j] === 'burn') {
@@ -776,6 +777,7 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
         b.flame.position.set(b.foot.x, b.foot.y + b.h + 0.06 + (top.y - b.foot.y - b.h) * kk, b.foot.z + 0.03);
         b.ropeMat.color.setHex(kk > 0.5 ? 0x2a2018 : 0x5a4630);
         if (kk >= 1) {
+          ctx.sfx('ropeSnap'); // (§180)
           b.state = 'fall';
           b.vy = 0;
           b.flame.visible = false;

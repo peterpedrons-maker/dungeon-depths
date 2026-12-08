@@ -733,7 +733,7 @@ cenas dele (só olha, E4); nenhuma frase com **LEMBRAR** (fica guardada para «E
 | q11 | `eu` | eu | você · nós · alguém | corredor depois do Arquivo alto (s10), `after` | firma o EU da cena do giz |
 | q12 | `crime` | crime | mentira · pena · nome | corredor depois da s12, `after` | a tábua do CRIME diz `crime igual mentir`: "mentira" é a armadilha justa |
 | q13 | `pena` | pena | peso · crime · pedra | corredor depois da s14 (ou da s16), `after` | "peso" é o erro dela (a anotação "o que pesa?") |
-| q14 (opcional) | `esperar` | esperar | ficar · voltar · ver | corredor depois da s16, `after` | "ficar" é a metade do composto |
+| q14 | `esperar` | esperar | ficar · ver · pousar | corredor depois da s16 (O Fio Pesado), `after` | "ficar" é a metade do composto; "ver" lê `eu esperar voce` como "eu ver você"; "pousar" é o outro murmúrio do dado parado (`eu querer pousar`). No jogo desde 08/12 (DESIGN §181); "voltar" saiu: nenhuma cena deixa confundi-lo com ESPERAR |
 
 `MEAN` novas (o que o jogador lê nas opções):
 ```ts
@@ -748,8 +748,8 @@ cenas dele (só olha, E4); nenhuma frase com **LEMBRAR** (fica guardada para «E
   pedra: T('pedra', 'stone', 'piedra'),
   esperar: T('esperar', 'wait', 'esperar'),
   ficar: T('ficar', 'stay', 'quedarse'),
-  voltar: T('voltar', 'return', 'volver'),
   ver: T('ver', 'see', 'ver'),
+  pousar: T('pousar', 'land', 'posarse'),
 ```
 (`mentira` já existe. "penalty" é o inglês do léxico; a p1, que usa "pena" no sentido de dó, fica com "pity" e não conversa com esta.)
 

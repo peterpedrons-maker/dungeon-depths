@@ -160,3 +160,50 @@ a música do jogo (só o «O Poço» do cartão, que entra no fecho como no jogo
 | 33,5 / 36,5 s | a pedra do altar racha / é empurrada e desce (sem mudança: a rima com o Tribunal) |
 | 41 a 49 s | **o 1º eco sozinho**: quatro passos; 4,5 s depois, os três últimos voltam, cada um mais longe, e o último de novo |
 | 50 a 75 s | **o fecho inteiro**, nos tempos do jogo: quatro passos até a porta (o primeiro na placa); a face do Eco na mão (52,2 s); a Casa pende (53,1 s); os passos voltam (59,3 s); o «O Poço» entra; o giz da linha 2 no cartão (63,8 s) |
+
+## 8. Os sons que faltavam no capítulo 2 (08/12; `DESIGN.md` §180)
+
+Antes de o capítulo ir para todos: cada evento do Peso que tocava um som emprestado (ou nenhum) ganhou o dele, no mesmo estilo (pedra, ferro,
+corrente, corda; nada «mágico»), dos mesmos pacotes CC0. Nenhuma mudança de tempo, peso, colisão ou lógica: só a chamada do som no evento que já existia.
+
+**O achado maior: o baque chegava 2,2 s atrasado.** O `weightDown` era «o contrapeso desce»: 2,2 s da corrente correndo e o baque só no fim. Mas as
+salas o tocam **no instante do pouso** (16 lugares: a grade que fecha, o braseiro na areia, o cesto no prato, a pedra no fundo do poço, a roda no
+batente): o jogador via a peça bater e ouvia 2,2 s de corrente e depois o baque. O arquivo agora é só o baque (as mesmas gravações, no mesmo nível);
+a corrente correndo continua sendo o `chainRun`, que as salas já tocam quando a peça arranca.
+
+| nome (`play`) | onde | o que é | arquivo |
+|---|---|---|---|
+| `gateSill` | s1 | a sapata de ferro da grade do par pousando na soleira: ferro em ferro, curto, as barras estremecendo e a chapa afundando no caixilho (por cima do baque da grade) | `gate_sill.mp3`, 0,7 s |
+| `panMove` | s2 | o prato grande andando: o travessão geme no pino, a coluna corre na guia de ferro, o ferro todo ronca, as correntes | `pan_move.mp3`, 1,7 s |
+| `panStop` | s2 | o prato (que é chão) bate no fim do curso com todo o peso; com `key` `'nivel'`, a balança parando nivelada (mais leve, com o assentar da balancinha) | `pan_stop.mp3`, 1 s |
+| `stoneFall` | s5, s8, s9, s13, s14 | a pedra pendurada caindo na pedra. Duas tomadas (o baque cheio; pedra em cima de pedra, mais seca); as que caem quase juntas viram uma cascata que alterna as tomadas, cada uma menor; o estalo seco no ataque faz o X da s5 (duas barras a 70 ms) soar como dois baques | `stone_fall.mp3`, 2 × 0,9 s |
+| `ropeSnap` | s5, s7, s8, s9, s12 a s15, s17, s18 | a corda que o fogo comeu arrebenta, no instante em que a peça começa a cair: dois estalos de fibra no fogo, a fibra rasgando, a corda cedendo, a ponta chicoteando | `rope_snap.mp3`, 0,5 s |
+| `latchShut` / `latchOpen` | s11 (C8) | a lingueta da lousa velha trava a placa embaixo / solta (logo depois a placa sobe com o `plateUp` dela). Era o grampo da Ponte de Frases | `latch_shut.mp3`, `latch_open.mp3` |
+| `troughTip` / `troughStop` | s6, s16 | a calha da gangorra sai do batente (a pedra raspa no eixo, 0,5 s) e bate no outro. Era a pedra arrastando inteira (2,6 s) tocada só quando ela já tinha parado | (trechos de `heavy_drag` e `stone_fall`) |
+| `stoneSlide` | s14 | um pequeno descendo a calha do funil (0,4 s). Era a pedra arrastando inteira, 2,6 s, a cada pequeno | (trecho de `heavy_drag`) |
+
+E:
+- **A corrente das rodas correndo o caminho todo** (`ctx.chain(nível)`, novo e opcional no `Ctx`; `pesoRoda.ts` chama a cada quadro em que a roda anda;
+  `Sfx.chainHold`): o laço `chain_run` que já existia, entrando devagar depois da partida. Antes, a partida (1,2 a 1,95 s) e depois silêncio até o
+  freio: na s3 o píer anda 5 m, e na s9 a manivela leva a gaiola 8,8 m (~7 s). Vale para a s3, s8, s9, s13 e s15; a manivela da s9 também chama.
+- **A pedra que cai NA placa** (s5, s13 e a pedra de baixo do Móbile) continua chamando `'plate'` (o dado reage a ele: o susto e a fala da placa), com
+  `key` `'pedra'`: o motor toca o baque da pedra em vez da placa do capítulo 1 com o tímpano.
+- **Duas placas no mesmo quadro** (uma barra de pedra caindo em cima de duas) tocam um `plateDown` só (dois iguais juntos dobravam o volume).
+- **A lona da C8** pega fogo com o som do pano (o mesmo do cap. 1), não o do braseiro.
+
+**O que ficou como estava** (já estava bom): o `chainRun` e o `weightDown` das grades (`makeGate`), a partida e o freio das rodas (`liftStart`,
+`liftStop`), as balancinhas (`scaleSettle`), as placas (`plateDown`, `plateUp`), a porta, o `piece`, o erro, as quedas no prato (s12, s17, s18, que
+continuam com o `weightDown`, agora no tempo certo), o elevador da s9 pela roda, o móbile (`pesoMovel`), o fim (s18).
+
+**Volumes** (pico do volume momentâneo, cada um sozinho, pelo motor, no quarto do capítulo 2; a régua: placa afunda −19,5, corrente −22,5, balancinha
+−21,4, peso batendo −18,1, grampo −18,7): soleira −19,3 (junto do peso batendo); prato andando −21,0; fim do curso −18,0, nivelada −21,5;
+pedra caindo −19,1; corda −21,2; lingueta trava −19,3, solta −20,8; calha saindo −22,4, batendo −21,6; pequeno na calha −23,1.
+
+**A faixa de demonstração:** `/tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/sons_cap2/sons_cap2_demo.mp3`
+(a ordem dos sons está no `DESIGN.md` §180).
+
+**Fontes:** as mesmas da 5ª leva (rubberduck, bart, qubodup, themightyglider, bmaczero, Kenney, AntumDeluge); três downloads novos da página das
+travas (Mechanical Sounds, bmaczero, CC0: https://opengameart.org/content/mechanical-sounds): `rattle1.wav`, `lightclunk2.wav`, `squeakyclick2.wav`.
+Créditos em `public/audio/CREDITS.txt`; downloads em `tools/fetch_audio.sh` (8ª leva); recortes em `tools/build_audio.py` (8ª leva). Para refazer:
+`python3 -I tools/build_audio.py <pasta dos downloads> public/audio weight_down gate_sill pan_move pan_stop stone_fall rope_snap latch_shut latch_open`.
+Sete arquivos novos, 55 KB; o áudio inteiro foi de 4,15 para 4,19 MB. `AUDIO_VERSION` 13 (o cache do `sw.js` não foi mexido: sobe no commit).
