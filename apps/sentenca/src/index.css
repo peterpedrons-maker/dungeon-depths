@@ -1,4 +1,9 @@
 html, body, #root { height: 100%; margin: 0; background: #0b0912; overflow: hidden; }
+/* (pedido do Pedro, 08/12: "ao clicar a tela pisca azul") nenhum clique ou toque seleciona texto da interface nem acende o realce azul do
+   navegador (seleção, toque no Android, contorno de foco); os campos de escrever (as anotações do caderno) continuam selecionáveis */
+html, body, #root { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-select: text; }
+:focus:not(:focus-visible), canvas:focus { outline: none; }
 /* UMA fonte só, a do diário, em todo texto do jogo (DIRECAO_DE_ARTE.md §4.11): gerada por tools/build_font.mjs a partir de src/book/font.ts.
    Os tamanhos são múltiplos de 10px (1 pixel da letra = 1, 2 ou 3 pixels da tela; ui/scale.ts escolhe), para a letra ficar nítida. */
 @font-face { font-family: 'MDD Pixel'; src: url('/fonts/mdd-pixel.otf') format('opentype'); font-display: block; }
