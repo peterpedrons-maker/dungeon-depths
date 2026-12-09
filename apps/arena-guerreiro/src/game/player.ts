@@ -169,8 +169,10 @@ const BARBARIAN_SKILLS: Moveset["skills"] = [
   { name: "Terremoto", cd: 7, move: "quake" },
 ];
 export const MOVESETS: Record<WeaponId, Moveset> = {
-  sword: { ground: ["a1", "a2", "a3", "a4"], launcher: "launcher", air: ["air1", "air2", "air3"], airHeavy: "plunge", idle: "idle", skills: WARRIOR_SKILLS },
-  greatsword: { ground: ["gs1", "gs2", "gs3"], launcher: "gsLauncher", air: ["gsAir1", "gsAir2"], airHeavy: "plunge", idle: "gsIdle", skills: PALADIN_SKILLS },
+  // Paladino: espada de uma mão + escudo
+  sword: { ground: ["a1", "a2", "a3", "a4"], launcher: "launcher", air: ["air1", "air2", "air3"], airHeavy: "plunge", idle: "idle", skills: PALADIN_SKILLS },
+  // Guerreiro: montante de duas mãos
+  greatsword: { ground: ["gs1", "gs2", "gs3"], launcher: "gsLauncher", air: ["gsAir1", "gsAir2"], airHeavy: "plunge", idle: "gsIdle", skills: WARRIOR_SKILLS },
   axe: { ground: ["ax1", "ax2", "ax3"], launcher: "axLauncher", air: ["axAir1", "axAir2"], airHeavy: "plunge", idle: "axIdle", skills: BARBARIAN_SKILLS },
   bow: {
     ground: ["bow1", "bow2", "bow3"], launcher: "bowLaunch", air: ["bowAir", "bowAir", "bowAirK"], airHeavy: "bowAirK", idle: "bowIdle",
@@ -192,8 +194,8 @@ export const MOVESETS: Record<WeaponId, Moveset> = {
   },
 };
 export const WEAPON_LIST: { id: WeaponId; name: string }[] = [
-  { id: "sword", name: "Guerreiro" },
-  { id: "greatsword", name: "Paladino" },
+  { id: "greatsword", name: "Guerreiro" },
+  { id: "sword", name: "Paladino" },
   { id: "axe", name: "Bárbaro" },
   { id: "bow", name: "Caçadora" },
   { id: "staff", name: "Mago" },
@@ -201,7 +203,7 @@ export const WEAPON_LIST: { id: WeaponId; name: string }[] = [
 
 type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote" | "hurt" | "leap";
 
-const LOADOUT_KEY = "arena-guerreiro:equip:v1";
+const LOADOUT_KEY = "arena-guerreiro:equip:v2";
 function loadLoadouts(): Record<WeaponId, Equipment> {
   const out = JSON.parse(JSON.stringify(CLASS_LOADOUT)) as Record<WeaponId, Equipment>;
   try {
@@ -212,7 +214,8 @@ function loadLoadouts(): Record<WeaponId, Equipment> {
         if (!eq) continue;
         // só aceita itens que existem e combinam com o slot
         const clean: Equipment = {};
-        for (const [slot, id] of Object.entries(eq)) if (id && ITEMS[id]?.slot === slot && (slot !== "weapon" || ITEMS[id].weapon!.type === k)) clean[slot as Slot] = id;
+        for (const [slot, id] of Object.entries(eq))
+          if (id && ITEMS[id]?.slot === slot && (slot !== "weapon" || ITEMS[id].weapon!.type === k) && (slot !== "offhand" || k === "sword")) clean[slot as Slot] = id;
         if (!clean.weapon) clean.weapon = out[k].weapon;
         out[k] = clean;
       }
@@ -230,7 +233,7 @@ function saveLoadouts(l: Record<WeaponId, Equipment>) {
 }
 
 // cor de cada classe (rastro, auras, luzes)
-export const CLASS_COLOR: Record<WeaponId, string> = { sword: "#9fe0ff", greatsword: "#ffe28a", axe: "#ff7a4a", bow: "#b8ff9a", staff: "#c79aff" };
+export const CLASS_COLOR: Record<WeaponId, string> = { greatsword: "#9fe0ff", sword: "#ffe28a", axe: "#ff7a4a", bow: "#b8ff9a", staff: "#c79aff" };
 
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -238,9 +241,9 @@ const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export class Player {
   // equipamento de cada classe (salvo no navegador); o corpo é remontado a cada troca
   loadouts: Record<WeaponId, Equipment> = loadLoadouts();
-  rig = new Rig({ parts: () => characterGeometry(CLASS_APPEARANCE.sword, this.loadouts.sword), weapon: "sword", face: true });
+  rig = new Rig({ parts: () => characterGeometry(CLASS_APPEARANCE.greatsword, this.loadouts.greatsword), weapon: "greatsword", face: true });
   art = new Articulation(this.rig.bones, { springs: HERO_SPRINGS, fingers: true, pads: true });
-  weapon: WeaponId = "sword";
+  weapon: WeaponId = "greatsword";
   anim = new Animator(this.rig.bones);
   pos = new THREE.Vector3(0, 0, 3.2);
   vel = new THREE.Vector3();
@@ -428,6 +431,9 @@ export class Player {
     this.rig.setGeometry(characterGeometry(CLASS_APPEARANCE[id], eq));
     const w = eq.weapon ? ITEMS[eq.weapon]?.weapon : undefined;
     this.rig.setWeapon(id, w && w.type === id ? w.variant : 0);
+    // escudo só na mão do Paladino (espada de uma mão)
+    const sh = id === "sword" && eq.offhand ? ITEMS[eq.offhand]?.shield : undefined;
+    this.rig.setShield(sh ?? null);
     this.rig.face?.setVariant(CLASS_APPEARANCE[id].female ? "fem" : "male");
   }
 
@@ -438,6 +444,7 @@ export class Player {
       const it = ITEMS[itemId];
       if (!it || it.slot !== slot) return;
       if (slot === "weapon" && it.weapon!.type !== this.weapon) return;
+      if (slot === "offhand" && this.weapon !== "sword") return;
       eq[slot] = itemId;
     } else {
       if (slot === "weapon") return;
@@ -636,7 +643,9 @@ export class Player {
       this.state === "whirl" ||
       this.state === "dash" ||
       this.state === "emote";
-    const want = info.grip && twoHandState && !(this.move?.air && this.weapon !== "staff") ? 1 : 0;
+    // montante: as duas mãos SEMPRE no cabo (menos rolando, apanhando ou no grito de guerra)
+    const gsHold = this.weapon === "greatsword" && this.state !== "roll" && this.state !== "hurt" && this.move?.name !== "warcry";
+    const want = info.grip && (gsHold || (twoHandState && !(this.move?.air && this.weapon !== "staff"))) ? 1 : 0;
     this.ikW += (want - this.ikW) * (1 - Math.exp(-14 * dt));
     if (!info.grip || this.ikW < 0.02) return;
     const B = this.rig.bones;

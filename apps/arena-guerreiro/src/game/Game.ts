@@ -7,7 +7,7 @@ import { Input } from "./input";
 import { Enemy, ENEMY_MAX_HP } from "./enemy";
 import { Player, WEAPON_LIST } from "./player";
 import { Projectiles } from "./projectiles";
-import { HEAD_TOP_Y, type WeaponId } from "./rig";
+import { HEAD_TOP_Y, shieldGeometry, weaponGeometry, type WeaponId } from "./rig";
 import { equipStats, type Equipment } from "./gear";
 import { sfx, unlockAudio } from "./audio";
 import { CLIPS } from "./clips";
@@ -426,6 +426,34 @@ export class Game implements GameCtx {
     this.player.art.reset();
     this.player.art.postUpdate(0);
   }
+  // vitrine (depuração/divulgação): mostra armas/escudos soltos, de pé, lado a lado em frente
+  // à câmera, perto do jogador (que fica escondido)
+  private showcaseGroup: THREE.Group | null = null;
+  debugShowcase(kind: WeaponId | "shield" | null, variants: number[] = [0, 1, 2], gap = 0.7) {
+    this.showcaseGroup?.removeFromParent();
+    this.showcaseGroup = null;
+    this.player.rig.group.visible = !kind;
+    if (!kind) return;
+    const root = new THREE.Group();
+    const right = new THREE.Vector3(1, 0, -1).normalize();
+    variants.forEach((v, i) => {
+      const geo = kind === "shield" ? shieldGeometry(v) : weaponGeometry(kind, v);
+      const m = new THREE.Mesh(geo, this.player.rig.weaponMaterial);
+      const g = new THREE.Group();
+      if (kind === "shield") g.rotation.y = -Math.PI / 4;
+      else {
+        m.rotation.x = -Math.PI / 2;
+        g.rotation.y = kind === "bow" ? -Math.PI / 4 : Math.PI / 4;
+      }
+      g.add(m);
+      g.position.copy(this.player.pos).add(new THREE.Vector3(0, 0, 0.4)).addScaledVector(right, (i - (variants.length - 1) / 2) * gap);
+      g.position.y = kind === "shield" ? 0.9 : kind === "bow" ? 1.0 : kind === "greatsword" || kind === "staff" ? 0.75 : kind === "axe" ? 0.5 : 0.35;
+      root.add(g);
+    });
+    this.scene.add(root);
+    this.showcaseGroup = root;
+  }
+
   debugResume() {
     this.debugFreeze = false;
   }

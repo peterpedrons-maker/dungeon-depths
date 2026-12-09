@@ -590,3 +590,8 @@ button {
   color: var(--dim);
   font-size: 11px;
 }
+.equip-lv {
+  color: var(--dim);
+  font-size: 10px;
+  margin-right: 2px;
+}

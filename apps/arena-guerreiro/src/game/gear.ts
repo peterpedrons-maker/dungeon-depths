@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { P, capeCloth, panelCloth, restHead, sculptBoth, skin, type Geo, type WeaponId } from "./rig";
+import { P, capeCloth, panelCloth, restHead, sculptBoth, skin, type CapeStyle, type Geo, type WeaponId } from "./rig";
 import { box, carve, cone, ell, paint, ring, sculpt, type Prim } from "./sculpt";
 
 // =============================================================================
@@ -12,9 +12,10 @@ import { box, carve, cone, ell, paint, ring, sculpt, type Prim } from "./sculpt"
 // botas, capa e arma.
 // =============================================================================
 
-export type Slot = "head" | "chest" | "shoulders" | "hands" | "legs" | "feet" | "back" | "weapon";
+export type Slot = "head" | "chest" | "shoulders" | "hands" | "legs" | "feet" | "back" | "weapon" | "offhand";
 export const SLOTS: { id: Slot; name: string }[] = [
   { id: "weapon", name: "Arma" },
+  { id: "offhand", name: "Escudo" },
   { id: "head", name: "Cabeça" },
   { id: "chest", name: "Peito" },
   { id: "shoulders", name: "Ombros" },
@@ -26,6 +27,8 @@ export const SLOTS: { id: Slot; name: string }[] = [
 
 export type Rarity = "comum" | "raro" | "épico" | "lendário";
 export const RARITY_COLOR: Record<Rarity, string> = { comum: "#d8d8d8", raro: "#4aa8ff", épico: "#c070ff", lendário: "#ffb43a" };
+// nível mínimo sugerido de cada raridade (o item de fim de jogo é o lendário)
+export const RARITY_LEVEL: Record<Rarity, number> = { comum: 1, raro: 20, épico: 35, lendário: 50 };
 
 export interface Appearance {
   female: boolean;
@@ -67,6 +70,7 @@ export interface Item {
   def?: number;
   atk?: number;
   weapon?: { type: WeaponId; variant: number };
+  shield?: number;
   hides?: { hair?: boolean; tail?: boolean; locks?: boolean; beard?: boolean };
   build?: (c: Ctx) => void;
 }
@@ -644,27 +648,81 @@ const ITEM_LIST: Item[] = [
   },
 
   // ---------------- costas
-  { id: "capa-carmesim", name: "Capa Carmesim", slot: "back", rarity: "raro", def: 3, build: (c) => cape(c, "#b8283a", "#f2bd3e", 0.76, false) },
-  { id: "capa-sagrada", name: "Capa Sagrada", slot: "back", rarity: "épico", def: 4, build: (c) => cape(c, "#f2ede2", "#ffcc44", 0.82, false) },
-  { id: "capa-cacador", name: "Capa do Caçador", slot: "back", rarity: "comum", def: 2, build: (c) => cape(c, "#2f6a3c", "#1e4a2a", 0.62, true) },
-  { id: "manto-estrelado", name: "Manto Estrelado", slot: "back", rarity: "épico", def: 2, atk: 5, build: (c) => cape(c, "#2a2460", "#5ae0ff", 0.86, false) },
+  {
+    id: "capa-viagem", name: "Capa de Viagem", slot: "back", rarity: "comum", def: 1,
+    build: (c) => {
+      // pano curto e gasto, sem barra, amarrado com cordão simples
+      c.collar.push(ell(P("chest2", 0, 0.12, -0.105), [0.17, 0.045, 0.065], "#7a5a3a", 0.04), cone(P("chest2", 0.1, 0.11, 0.08), P("chest2", -0.1, 0.11, 0.08), 0.01, 0.01, "#4a3020", 0.01));
+      capeBody(c, 0.38, 0.58, "#7a5a3a", "#5e4228", { ragged: true, hem: 0, flare: 0.2 });
+    },
+  },
+  {
+    id: "capa-cacador", name: "Capa do Caçador", slot: "back", rarity: "comum", def: 2,
+    build: (c) => {
+      // capuz dobrado atrás do pescoço e barra recortada em folhas
+      c.collar.push(ell(P("chest2", 0, 0.13, -0.12), [0.16, 0.07, 0.09], "#2f6a3c", 0.04), carve(ell(P("chest2", 0, 0.17, -0.1), [0.12, 0.05, 0.06], "#2f6a3c"), 0.01));
+      clasps(c, "#d8b070", false);
+      capeBody(c, 0.42, 0.66, "#2f6a3c", "#1e4a2a", { ragged: true, hem: 0.08 });
+    },
+  },
+  { id: "capa-carmesim", name: "Capa Carmesim", slot: "back", rarity: "raro", def: 3, build: (c) => cape(c, "#b8283a", "#f2bd3e", 0.76, {}) },
+  {
+    id: "capa-sagrada", name: "Capa Sagrada", slot: "back", rarity: "épico", def: 5,
+    build: (c) => {
+      // duas camadas: capa longa com sol nas costas + mantelete curto por cima dos ombros
+      cape(c, "#f2ede2", "#ffcc44", 0.86, { emblem: "#ffcc44" });
+      const c1 = restHead("cape1");
+      c.cloth.push(skin(capeCloth([0, c1.y + 0.05, c1.z + 0.0], 0.52, 0.3, "#e6dcc4", "#ffcc44", { hem: 0.2, flare: 0.5, lift: 0.025 }), CAPE_BONES, null, 6));
+    },
+  },
+  {
+    id: "manto-estrelado", name: "Manto Estrelado", slot: "back", rarity: "épico", def: 2, atk: 5,
+    build: (c) => cape(c, "#2a2460", "#5ae0ff", 0.9, { stars: "#e8f4ff", hem: 0.06, flare: 0.45 }),
+  },
+  {
+    id: "manto-real", name: "Manto Real", slot: "back", rarity: "lendário", def: 7, atk: 3,
+    build: (c) => {
+      // manto longo e largo com gola de arminho (branco com pintas), brasão de coroa e
+      // fivelas grandes com gemas ligadas por corrente
+      const fur = "#f4f0e6";
+      c.collar.push(ring(P("chest2", 0, 0.11, -0.02), 0.17, 0.055, fur, 0.03, { sz: 0.9 }), ell(P("chest2", 0, 0.12, -0.12), [0.22, 0.07, 0.09], fur, 0.04));
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        c.collar.push(paint(ell(P("chest2", Math.cos(a) * 0.2, 0.15, -0.02 + Math.sin(a) * 0.18), [0.012, 0.018, 0.012], "#1a1a1a")));
+      }
+      for (const s of [1, -1]) c.collar.push(ell(P("chest2", s * 0.12, 0.09, 0.14), [0.036, 0.036, 0.024], "#f2bd3e", 0.008), ell(P("chest2", s * 0.12, 0.09, 0.16), [0.018, 0.018, 0.012], "#c8303c", 0));
+      c.collar.push(cone(P("chest2", 0.11, 0.08, 0.16), P("chest2", 0, 0.03, 0.18), 0.008, 0.008, "#f2bd3e", 0.004), cone(P("chest2", -0.11, 0.08, 0.16), P("chest2", 0, 0.03, 0.18), 0.008, 0.008, "#f2bd3e", 0.004));
+      capeBody(c, 0.56, 0.98, "#a02848", "#f2bd3e", { emblem: "#f2bd3e", hem: 0.08, flare: 0.5 });
+    },
+  },
 
   // ---------------- armas (o tipo define a classe/moveset; a variante é só o visual)
-  { id: "espada-ferro", name: "Espada de Ferro", slot: "weapon", rarity: "comum", atk: 10, weapon: { type: "sword", variant: 0 } },
-  { id: "espada-cavaleiro", name: "Espada do Cavaleiro", slot: "weapon", rarity: "raro", atk: 16, weapon: { type: "sword", variant: 1 } },
-  { id: "lamina-runica", name: "Lâmina Rúnica", slot: "weapon", rarity: "épico", atk: 22, weapon: { type: "sword", variant: 2 } },
-  { id: "montante-sagrado", name: "Montante Sagrado", slot: "weapon", rarity: "épico", atk: 24, weapon: { type: "greatsword", variant: 0 } },
-  { id: "montante-negro", name: "Montante Negro", slot: "weapon", rarity: "lendário", atk: 30, weapon: { type: "greatsword", variant: 1 } },
-  { id: "machado-guerra", name: "Machado de Guerra", slot: "weapon", rarity: "raro", atk: 20, weapon: { type: "axe", variant: 0 } },
-  { id: "machado-duplo", name: "Machado Duplo", slot: "weapon", rarity: "épico", atk: 26, weapon: { type: "axe", variant: 1 } },
-  { id: "arco-longo", name: "Arco Longo", slot: "weapon", rarity: "raro", atk: 15, weapon: { type: "bow", variant: 0 } },
-  { id: "arco-elfico", name: "Arco Élfico", slot: "weapon", rarity: "épico", atk: 21, weapon: { type: "bow", variant: 1 } },
-  { id: "cajado-cristal", name: "Cajado de Cristal", slot: "weapon", rarity: "raro", atk: 17, weapon: { type: "staff", variant: 0 } },
-  { id: "cajado-fogo", name: "Cajado de Fogo", slot: "weapon", rarity: "épico", atk: 23, weapon: { type: "staff", variant: 1 } },
+  { id: "montante-ferro", name: "Montante de Ferro", slot: "weapon", rarity: "comum", atk: 14, weapon: { type: "greatsword", variant: 0 } },
+  { id: "montante-cavaleiro", name: "Montante do Cavaleiro", slot: "weapon", rarity: "raro", atk: 22, weapon: { type: "greatsword", variant: 1 } },
+  { id: "montante-dragao", name: "Montante do Dragão Ancião", slot: "weapon", rarity: "lendário", atk: 34, weapon: { type: "greatsword", variant: 2 } },
+  { id: "espada-curta", name: "Espada Curta", slot: "weapon", rarity: "comum", atk: 8, weapon: { type: "sword", variant: 0 } },
+  { id: "espada-templario", name: "Espada do Templário", slot: "weapon", rarity: "raro", atk: 14, weapon: { type: "sword", variant: 1 } },
+  { id: "lamina-aurora", name: "Lâmina da Aurora", slot: "weapon", rarity: "lendário", atk: 24, weapon: { type: "sword", variant: 2 } },
+  { id: "machado-lenhador", name: "Machado de Lenhador", slot: "weapon", rarity: "comum", atk: 10, weapon: { type: "axe", variant: 0 } },
+  { id: "machado-guerra", name: "Machado de Guerra", slot: "weapon", rarity: "raro", atk: 20, weapon: { type: "axe", variant: 1 } },
+  { id: "ceifador-runico", name: "Ceifador Rúnico", slot: "weapon", rarity: "lendário", atk: 30, weapon: { type: "axe", variant: 2 } },
+  { id: "arco-curto", name: "Arco Curto", slot: "weapon", rarity: "comum", atk: 9, weapon: { type: "bow", variant: 0 } },
+  { id: "arco-longo", name: "Arco Longo", slot: "weapon", rarity: "raro", atk: 15, weapon: { type: "bow", variant: 1 } },
+  { id: "arco-elfico", name: "Arco Élfico", slot: "weapon", rarity: "lendário", atk: 24, weapon: { type: "bow", variant: 2 } },
+  { id: "cajado-carvalho", name: "Cajado de Carvalho", slot: "weapon", rarity: "comum", atk: 8, weapon: { type: "staff", variant: 0 } },
+  { id: "cajado-cristal", name: "Cajado de Cristal", slot: "weapon", rarity: "raro", atk: 17, weapon: { type: "staff", variant: 1 } },
+  { id: "cajado-arquimago", name: "Cajado do Arquimago", slot: "weapon", rarity: "lendário", atk: 26, weapon: { type: "staff", variant: 2 } },
+
+  // ---------------- escudos (só o Paladino, que usa espada de uma mão)
+  { id: "broquel-madeira", name: "Broquel de Madeira", slot: "offhand", rarity: "comum", def: 4, shield: 0 },
+  { id: "escudo-templario", name: "Escudo do Templário", slot: "offhand", rarity: "raro", def: 10, shield: 1 },
+  { id: "egide-solar", name: "Égide Solar", slot: "offhand", rarity: "lendário", def: 18, shield: 2 },
 ];
 export const ITEMS: Record<string, Item> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));
 export const itemsForSlot = (slot: Slot, weapon?: WeaponId) =>
-  ITEM_LIST.filter((i) => i.slot === slot && (slot !== "weapon" || i.weapon!.type === weapon));
+  ITEM_LIST.filter((i) => i.slot === slot && (slot !== "weapon" || i.weapon!.type === weapon) && (slot !== "offhand" || weapon === "sword"));
+// espaços que a classe usa (escudo só com espada de uma mão)
+export const slotsFor = (weapon: WeaponId) => SLOTS.filter((s) => s.id !== "offhand" || weapon === "sword");
 
 function pauldron(c: Ctx, M: typeof STEEL, big: number, gem: string) {
   // ombreira em 3 lâminas sobrepostas que abraçam o ombro e descem pelo braço, com friso
@@ -693,17 +751,24 @@ function boot(c: Ctx, main: string, cuff: string, trim: string, fur: boolean) {
   if (!fur) c.foot.push(paint(ring(P("shinL2", 0, 0.05), 0.094 * tk, 0.01, trim, 0)), paint(cone(P("footL", 0, 0.05, 0.09), P("shinL2", 0, -0.02, 0.07), 0.008, 0.008, trim, 0)));
 }
 
-function cape(c: Ctx, main: string, trim: string, len: number, ragged: boolean) {
+const CAPE_BONES = ["chest2", "cape1", "cape2", "cape3", "cape4", "cape5", "scarf1", "scarf2", "scarf3", "scarf4", "scarf5"];
+function capeBody(c: Ctx, width: number, len: number, main: string, trim: string, st: CapeStyle) {
   const c1 = restHead("cape1");
+  c.cloth.push(skin(capeCloth([0, c1.y + 0.04, c1.z - 0.01], width, len, main, trim, st), CAPE_BONES, null, 6));
+}
+function clasps(c: Ctx, color: string, big: boolean) {
+  const r = big ? 0.034 : 0.026;
+  c.collar.push(ell(P("chest2", 0.12, 0.1, 0.13), [r, r, 0.02], color, 0.008), ell(P("chest2", -0.12, 0.1, 0.13), [r, r, 0.02], color, 0.008));
+}
+// capa padrão: gola enrolada atrás do pescoço + fivelas na frente dos ombros
+function cape(c: Ctx, main: string, trim: string, len: number, st: CapeStyle) {
   c.collar.push(
     ell(P("chest2", 0, 0.12, -0.105), [0.2, 0.055, 0.075], main, 0.04),
     ell(P("chest2", 0.13, 0.11, 0.02), [0.05, 0.05, 0.11], main, 0.03),
     ell(P("chest2", -0.13, 0.11, 0.02), [0.05, 0.05, 0.11], main, 0.03),
-    ell(P("chest2", 0.12, 0.1, 0.13), [0.03, 0.03, 0.022], "#f2bd3e", 0.008),
-    ell(P("chest2", -0.12, 0.1, 0.13), [0.03, 0.03, 0.022], "#f2bd3e", 0.008),
   );
-  const capeBones = ["chest2", "cape1", "cape2", "cape3", "cape4", "cape5", "scarf1", "scarf2", "scarf3", "scarf4", "scarf5"];
-  c.cloth.push(skin(capeCloth([0, c1.y + 0.04, c1.z - 0.01], ragged ? 0.4 : 0.46, len, main, trim, ragged), capeBones, null, 6));
+  clasps(c, "#f2bd3e", false);
+  capeBody(c, 0.46, len, main, trim, st);
 }
 
 // ------------------------------------------------------------------ montagem
@@ -768,7 +833,7 @@ function cached(kind: string, prims: Prim[], bones: string[], voxel: number, mak
 const charCache = new Map<string, Geo>();
 export function characterGeometry(a: Appearance, eq: Equipment): Geo {
   // a arma não muda o corpo
-  const key = JSON.stringify(a) + "|" + SLOTS.filter((s) => s.id !== "weapon").map((s) => eq[s.id] ?? "-").join(",");
+  const key = JSON.stringify(a) + "|" + SLOTS.filter((s) => s.id !== "weapon" && s.id !== "offhand").map((s) => eq[s.id] ?? "-").join(",");
   let g = charCache.get(key);
   if (!g) {
     g = buildCharacter(a, eq);
@@ -791,16 +856,17 @@ export function equipStats(eq: Equipment) {
 
 // ------------------------------------------------------------------ classes: aparência + equipamento inicial
 export const CLASS_APPEARANCE: Record<WeaponId, Appearance> = {
-  sword: { female: false, skin: "#f0bb94", hair: "swept", hair1: "#7a4a2a", hair2: "#b07a48", beard: "short", shirt: "#d8ccb0", pants: "#3a3f6a" },
-  greatsword: { female: false, skin: "#eab48e", hair: "swept", hair1: "#e8c870", hair2: "#fff0b0", beard: "short", shirt: "#e8e0cc", pants: "#5a5a78" },
+  // Guerreiro (montante de 2 mãos) e Paladino (espada + escudo)
+  greatsword: { female: false, skin: "#f0bb94", hair: "swept", hair1: "#7a4a2a", hair2: "#b07a48", beard: "short", shirt: "#d8ccb0", pants: "#3a3f6a" },
+  sword: { female: false, skin: "#eab48e", hair: "swept", hair1: "#e8c870", hair2: "#fff0b0", beard: "short", shirt: "#e8e0cc", pants: "#5a5a78" },
   axe: { female: false, skin: "#e2a47c", hair: "wild", hair1: "#c4502a", hair2: "#f08a4a", beard: "big", shirt: "#8a6a4a", pants: "#5a3a22" },
   bow: { female: true, skin: "#f4c4a0", hair: "braid", hair1: "#e8c060", hair2: "#fff0a0", beard: "none", shirt: "#d8ccb0", pants: "#4a4030" },
   staff: { female: false, skin: "#f0bf9a", hair: "none", hair1: "#e8e8f0", hair2: "#ffffff", beard: "long", shirt: "#d8ccb0", pants: "#2a2450" },
 };
 
 export const CLASS_LOADOUT: Record<WeaponId, Equipment> = {
-  sword: { weapon: "espada-cavaleiro", chest: "couraca-cavaleiro", shoulders: "ombreiras-aco", hands: "manoplas-aco", legs: "grevas-aco", feet: "botas-couro", back: "capa-carmesim" },
-  greatsword: { weapon: "montante-sagrado", head: "elmo-sagrado", chest: "couraca-sagrada", shoulders: "ombreiras-sagradas", hands: "manoplas-aco", legs: "perneiras-sagradas", feet: "botas-aco", back: "capa-sagrada" },
+  greatsword: { weapon: "montante-cavaleiro", chest: "couraca-cavaleiro", shoulders: "ombreiras-aco", hands: "manoplas-aco", legs: "grevas-aco", feet: "botas-couro", back: "capa-carmesim" },
+  sword: { weapon: "espada-templario", offhand: "escudo-templario", head: "elmo-sagrado", chest: "couraca-sagrada", shoulders: "ombreiras-sagradas", hands: "manoplas-aco", legs: "perneiras-sagradas", feet: "botas-aco", back: "capa-sagrada" },
   axe: { weapon: "machado-guerra", head: "elmo-chifres", chest: "arnes-guerreiro", shoulders: "manto-pele", hands: "bracadeiras-couro", legs: "calca-couro", feet: "botas-pele" },
   bow: { weapon: "arco-longo", head: "capuz-cacador", chest: "gibao-couro", shoulders: "ombreiras-couro", hands: "bracadeiras-couro", legs: "calca-couro", feet: "botas-couro", back: "capa-cacador" },
   staff: { weapon: "cajado-cristal", head: "chapeu-arcano", chest: "robe-arcano", shoulders: "gola-arcana", hands: "luvas-seda", feet: "sapatos-arcanos" },

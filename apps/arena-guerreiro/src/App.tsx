@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Game, type HudState } from "@/game/Game";
 import type { Action } from "@/game/input";
 import { isMuted, setMuted, unlockAudio } from "@/game/audio";
-import { ITEMS, RARITY_COLOR, SLOTS, itemsForSlot, type Slot } from "@/game/gear";
+import { ITEMS, RARITY_COLOR, RARITY_LEVEL, itemsForSlot, slotsFor, type Slot } from "@/game/gear";
 
 const SKILL_GLYPHS: Record<string, string[]> = {
-  sword: ["➤", "⟲", "✊", "✦"],
-  greatsword: ["☼", "⛨", "✚", "✧"],
+  greatsword: ["➤", "⟲", "✊", "✦"],
+  sword: ["☼", "⛨", "✚", "✧"],
   axe: ["♨", "↺", "⤒", "⛰"],
   bow: ["⋔", "➶", "☂", "✸"],
   staff: ["❄", "ϟ", "☄", "◉"],
 };
-const WEAPON_GLYPH: Record<string, string> = { sword: "†", greatsword: "✠", axe: "ᚩ", bow: "➹", staff: "⚚" };
+const WEAPON_GLYPH: Record<string, string> = { greatsword: "†", sword: "⛨", axe: "ᚩ", bow: "➹", staff: "⚚" };
 const SKILL_ACTIONS: Action[] = ["s1", "s2", "s3", "s4"];
 
 export default function App() {
@@ -209,7 +209,7 @@ export default function App() {
   );
 }
 
-const CLASS_NAME: Record<string, string> = { sword: "Guerreiro", greatsword: "Paladino", axe: "Bárbaro", bow: "Caçadora", staff: "Mago" };
+const CLASS_NAME: Record<string, string> = { greatsword: "Guerreiro", sword: "Paladino", axe: "Bárbaro", bow: "Caçadora", staff: "Mago" };
 
 // painel de equipamento: um espaço por parte do corpo; clicar abre as peças daquele espaço
 function EquipPanel({ hud, onEquip, onClose }: { hud: HudState; onEquip: (s: Slot, id: string | null) => void; onClose: () => void }) {
@@ -227,7 +227,7 @@ function EquipPanel({ hud, onEquip, onClose }: { hud: HudState; onEquip: (s: Slo
         <span>ATQ {hud.stats.atk}</span>
         <span>DEF {hud.stats.def}</span>
       </div>
-      {SLOTS.map((s) => {
+      {slotsFor(hud.weapon).map((s) => {
         const cur = hud.equipment[s.id] ? ITEMS[hud.equipment[s.id]!] : null;
         const list = itemsForSlot(s.id, hud.weapon);
         return (
@@ -248,7 +248,9 @@ function EquipPanel({ hud, onEquip, onClose }: { hud: HudState; onEquip: (s: Slo
                 )}
                 {list.map((it) => (
                   <button key={it.id} className={`equip-opt${cur?.id === it.id ? " sel" : ""}`} onClick={() => onEquip(s.id, it.id)}>
-                    <span style={{ color: RARITY_COLOR[it.rarity] }}>{it.name}</span>
+                    <span style={{ color: RARITY_COLOR[it.rarity] }}>
+                      <span className="equip-lv">Nv {RARITY_LEVEL[it.rarity]}</span> {it.name}
+                    </span>
                     <span className="equip-num">
                       {it.atk ? `ATQ ${it.atk}` : ""} {it.def ? `DEF ${it.def}` : ""}
                     </span>
@@ -259,7 +261,7 @@ function EquipPanel({ hud, onEquip, onClose }: { hud: HudState; onEquip: (s: Slo
           </div>
         );
       })}
-      <p className="equip-tip">Cada classe guarda o próprio equipamento. Arma: só do tipo da classe.</p>
+      <p className="equip-tip">Cada classe guarda o próprio equipamento. Arma: só do tipo da classe; escudo: só o Paladino.</p>
     </div>
   );
 }
