@@ -66,16 +66,18 @@ const BONE_DEFS: [string, string | null, V3, V3?][] = [
   ["shinR2", "shinR", [0, -0.18, 0], [0, -0.18, 0]],
   ["footR", "shinR2", [0, -0.18, 0], [0, -0.03, 0.12]],
   ["toeR", "footR", [0, -0.03, 0.12], [0, 0, 0.07]],
-  // capa (5 segmentos) presa entre os ombros; scarf* = segunda metade da capa (borda direita)
-  ["cape1", "chest2", [0.07, 0.1, -0.15], [0, -0.14, 0]],
+  // capa única: duas cadeias de física (borda esquerda cape*, direita scarf*) — o pano é
+  // pesado entre elas, então balança e torce como um tecido só
+  ["cape1", "chest2", [0.11, 0.1, -0.15], [0, -0.14, 0]],
   ["cape2", "cape1", [0, -0.14, 0], [0, -0.14, 0]],
   ["cape3", "cape2", [0, -0.14, 0], [0, -0.14, 0]],
   ["cape4", "cape3", [0, -0.14, 0], [0, -0.14, 0]],
   ["cape5", "cape4", [0, -0.14, 0], [0, -0.14, 0]],
-  ["scarf1", "chest2", [-0.07, 0.1, -0.15], [0, -0.14, 0]],
+  ["scarf1", "chest2", [-0.11, 0.1, -0.15], [0, -0.14, 0]],
   ["scarf2", "scarf1", [0, -0.14, 0], [0, -0.14, 0]],
   ["scarf3", "scarf2", [0, -0.14, 0], [0, -0.14, 0]],
   ["scarf4", "scarf3", [0, -0.14, 0], [0, -0.14, 0]],
+  ["scarf5", "scarf4", [0, -0.14, 0], [0, -0.14, 0]],
   ["tabardF1", "hips", [0, -0.03, 0.15], [0, -0.14, 0]],
   ["tabardF2", "tabardF1", [0, -0.14, 0], [0, -0.14, 0]],
   ["tabardB1", "hips", [0, -0.03, -0.15], [0, -0.14, 0]],
@@ -159,20 +161,57 @@ function skin(g: Geo, bones: string[], color: string | null, sharp = 4): Geo {
 
 const LR = (s: string, side: "L" | "R") => s.replace(/L$/, side);
 
-// pano indexado com normais suaves (capa, tabardo) e barra arredondada
-function softCloth(top: V3, width: number, length: number, curve: number, dirZ: number, wSeg: number, lSeg: number, taper: number): Geo {
+
+// capa: um pano só, curvado nas costas, com barra (faixa de cor) e barra recortada opcional
+function capeCloth(top: V3, width: number, length: number, main: string, trim: string, ragged: boolean): Geo {
+  const wSeg = 10, lSeg = 20;
   const g = new THREE.PlaneGeometry(width, length, wSeg, lSeg);
   g.deleteAttribute("uv");
   const pos = g.attributes.position;
+  const col = new Float32Array(pos.count * 3);
+  const cm = new THREE.Color(main).convertSRGBToLinear();
+  const ct = new THREE.Color(trim).convertSRGBToLinear();
+  const cd = cm.clone().multiplyScalar(0.72);
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
-    const y = pos.getY(i) - length / 2;
-    const t = -y / length;
-    const w = 1 + (taper - 1) * t;
-    const hem = Math.pow(Math.abs(x) / (width / 2), 4) * 0.05 * t;
-    pos.setXYZ(i, top[0] + x * w, top[1] + y + hem, top[2] + dirZ * (-curve * x * x * 4 + 0.02 * t));
+    const t = (length / 2 - pos.getY(i)) / length; // 0 no topo, 1 na barra
+    const u = x / (width / 2);
+    // abre um pouco embaixo, curva em volta das costas, dobras verticais suaves
+    const w = 1 + t * 0.35;
+    let y = -t * length;
+    if (ragged && t > 0.92) y -= (Math.abs(Math.sin(u * 9)) - 0.5) * 0.05;
+    const fold = Math.sin(u * Math.PI * 2.5) * 0.012 * t;
+    pos.setXYZ(i, top[0] + x * w, top[1] + y, top[2] + (u * u) * 0.1 * (1 - t * 0.5) - 0.02 * t + fold);
+    const c = t > 0.9 ? ct : t < 0.06 ? cd : cm;
+    col.set([c.r, c.g, c.b], i * 3);
   }
   g.computeVertexNormals();
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  return g;
+}
+
+// tabardo/saiote: painel com barra colorida e (opcional) emblema
+function panelCloth(top: V3, width: number, length: number, dirZ: number, main: string, trim: string, emblem: string | null, taper: number, curve: number, sideTrim = true): Geo {
+  const g = new THREE.PlaneGeometry(width, length, 8, 14);
+  g.deleteAttribute("uv");
+  const pos = g.attributes.position;
+  const col = new Float32Array(pos.count * 3);
+  const cm = new THREE.Color(main).convertSRGBToLinear();
+  const ct = new THREE.Color(trim).convertSRGBToLinear();
+  const ce = emblem ? new THREE.Color(emblem).convertSRGBToLinear() : null;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const t = (length / 2 - pos.getY(i)) / length;
+    const u = x / (width / 2);
+    const w = 1 + (taper - 1) * t;
+    pos.setXYZ(i, top[0] + x * w, top[1] - t * length, top[2] + dirZ * (-curve * u * u * 0.08 + 0.03 * t));
+    let c = cm;
+    if (t > 0.88 || (sideTrim && Math.abs(u) > 0.86)) c = ct;
+    if (ce && Math.hypot(u * 0.9, (t - 0.38) * 2.2) < 0.36) c = ce;
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  g.computeVertexNormals();
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   return g;
 }
 
@@ -219,14 +258,14 @@ export const HERO_LOOKS: Record<WeaponId, HeroLook> = {
     skin: "#f0bb94", hair1: "#7a4a2a", hair2: "#b07a48",
     metal: "#b4c0d2", metalD: "#8592aa", trim: "#f2bd3e", trimD: "#b0802a",
     cloth: "#2f5fd0", clothD: "#1f3c8e", pants: "#3a3f6a", leather: "#7a4a2c", leatherD: "#4e2e1a", boot: "#5a3a26",
-    cape: ["#c8303c", "#8a1e2a"], accent: "#c8303c",
+    cape: ["#b8283a", "#f2bd3e"], accent: "#c8303c",
   },
   greatsword: {
     armor: "holy", head: "crest", hair: "swept", beard: "short",
     skin: "#eab48e", hair1: "#e8c870", hair2: "#fff0b0",
     metal: "#f0e6cc", metalD: "#c4b48e", trim: "#ffcc44", trimD: "#c08a20",
     cloth: "#f4f0e8", clothD: "#cfc6b4", pants: "#5a5a78", leather: "#8a6040", leatherD: "#5a3a22", boot: "#6a5040",
-    cape: ["#f4f0e8", "#d8cdb0"], accent: "#3ab8ff",
+    cape: ["#f2ede2", "#ffcc44"], accent: "#3ab8ff",
   },
   axe: {
     armor: "bare", head: "horns", hair: "wild", beard: "big",
@@ -240,7 +279,7 @@ export const HERO_LOOKS: Record<WeaponId, HeroLook> = {
     skin: "#f4c4a0", hair1: "#e8c060", hair2: "#fff0a0",
     metal: "#8a5a34", metalD: "#5e3a20", trim: "#d8b070", trimD: "#a8803a",
     cloth: "#3a8a4a", clothD: "#24603a", pants: "#4a4030", leather: "#8a5a34", leatherD: "#5e3a20", boot: "#5a3a24",
-    cape: ["#2f7040", "#1f5030"], accent: "#ffd84a",
+    cape: ["#2f6a3c", "#1e4a2a"], accent: "#ffd84a",
   },
   staff: {
     armor: "robe", head: "hat", hair: "none", beard: "long",
@@ -380,7 +419,7 @@ function buildHero(L: HeroLook): Geo {
     hair.push(cone(P("head", 0.12, 0.18, -0.02), P("head", 0.13, 0.02, -0.04), 0.05, 0.02, L.hair1, 0.03), cone(P("head", -0.12, 0.18, -0.02), P("head", -0.13, 0.02, -0.04), 0.05, 0.02, L.hair1, 0.03));
   }
   if (hair.length) g.push(skin(sculpt(hair, 0.013), ["head"], null));
-  if (L.hair === "swept" || L.hair === "braid") {
+  if ((L.hair === "swept" && L.head === "none") || L.hair === "braid") {
     const long = L.hair === "braid";
     const tail: Prim[] = [
       cone(P("hairB1", 0, 0.02, 0.02), P("hairB2"), long ? 0.04 : 0.045, long ? 0.036 : 0.04, L.hair1, 0.03),
@@ -391,7 +430,7 @@ function buildHero(L: HeroLook): Geo {
     if (long) for (const k of [0.3, 0.6]) tail.push(paint(ring(P("hairB2", 0, -0.066 * k * 2, -0.088 * k * 2), 0.04, 0.008, L.hair2, 0)));
     g.push(skin(sculpt(tail, 0.012), ["head", "hairB1", "hairB2", "hairB3"], null, 6));
   }
-  if (L.hair === "swept" || L.hair === "braid") {
+  if (L.head === "none" || L.hair === "braid") {
     const lock: Prim[] = [cone(P("hairSL1", 0, 0.03, 0), P("hairSL2"), 0.03, 0.024, L.hair1, 0.02), cone(P("hairSL2"), P("hairSL2", 0, -0.06, 0.01), 0.024, 0.005, L.hair1, 0.02)];
     sculptBoth(g, lock, ["head", "hairSL1", "hairSL2"], 0.011);
   }
@@ -399,17 +438,17 @@ function buildHero(L: HeroLook): Geo {
   // ---- ombros
   const pad: Prim[] = [];
   if (plateLike) {
-    const big = L.armor === "holy" ? 1.12 : 1;
+    // ombreira em lâminas que abraçam o ombro e descem pelo braço (não um disco solto)
+    const big = L.armor === "holy" ? 1.1 : 1;
     pad.push(
-      ell(P("padL", 0.05, 0.02, 0), [0.155 * big, 0.075 * big, 0.16 * big], L.metal, 0.02),
-      ell(P("padL", 0.1, -0.04, 0), [0.135 * big, 0.045, 0.15 * big], L.metalD, 0.015),
-      ell(P("padL", 0.13, -0.085, 0), [0.11 * big, 0.04, 0.13 * big], L.metal, 0.015),
-      cone(P("padL", 0.05, 0.07, 0), P("padL", 0.08, 0.14 * big, -0.01), 0.03, 0.006, L.trim, 0.02),
-      paint(ell(P("padL", 0.04, 0.0, 0), [0.17 * big, 0.018, 0.18 * big], L.trim)),
-      paint(ell(P("padL", 0.08, -0.06, 0), [0.15 * big, 0.012, 0.17 * big], L.trimD)),
-      paint(ell(P("padL", 0.04, 0.05, 0.14), [0.035, 0.035, 0.04], L.accent)),
+      ell(P("padL", 0.02, 0.0, 0), [0.11 * big, 0.085 * big, 0.12 * big], L.metal, 0.02),
+      ell(P("padL", 0.06, -0.05, 0), [0.1 * big, 0.05, 0.115 * big], L.metalD, 0.015),
+      ell(P("padL", 0.085, -0.095, 0), [0.088 * big, 0.042, 0.105 * big], L.metal, 0.015),
+      paint(ell(P("padL", 0.02, -0.02, 0), [0.125 * big, 0.014, 0.135 * big], L.trim)),
+      paint(ell(P("padL", 0.085, -0.125, 0), [0.1 * big, 0.012, 0.115 * big], L.trimD)),
+      paint(ell(P("padL", 0.0, 0.06, 0.08), [0.03, 0.03, 0.04], L.accent)),
     );
-    if (L.armor === "holy") pad.push(ell(P("padL", 0.02, 0.07, -0.05), [0.06, 0.09, 0.04], L.trim, 0.02), ell(P("padL", 0.0, 0.12, -0.08), [0.04, 0.07, 0.03], L.trim, 0.02));
+    if (L.armor === "holy") pad.push(ell(P("padL", -0.01, 0.06, -0.02), [0.07, 0.045, 0.1], L.trim, 0.02), paint(ell(P("padL", -0.01, 0.1, -0.02), [0.04, 0.02, 0.08], L.metal)));
   } else if (L.armor === "leather") {
     pad.push(ell(P("padL", 0.04, 0.0, 0), [0.1, 0.05, 0.11], L.leather, 0.02), paint(ell(P("padL", 0.04, -0.01, 0), [0.11, 0.012, 0.12], L.trim)));
   } else if (L.armor === "robe") {
@@ -472,23 +511,41 @@ function buildHero(L: HeroLook): Geo {
   if (!fur) leg.push(paint(ring(P("shinL2", 0, fem ? 0.12 : 0.05), 0.1 * tk, 0.012, L.trim, 0)));
   sculptBoth(g, leg, ["hips", "thighL", "thighL2", "shinL", "shinL2", "footL", "toeL"], 0.018);
 
-  // ---- panos: tabardo (ou saiote/robe longo) e capa
+  // ---- panos: tabardo/saiote/robe e capa única presa nos ombros
   const hipY = restHead("hips").y;
+  const front = ["hips", "tabardF1", "tabardF2"], back = ["hips", "tabardB1", "tabardB2"];
   if (L.armor === "robe") {
-    g.push(skin(softCloth([0, hipY + 0.02, 0.15], 0.34, 0.86, 0.32, 1, 8, 20, 1.55), ["hips", "tabardF1", "tabardF2"], L.cloth, 6));
-    g.push(skin(softCloth([0, hipY + 0.02, -0.15], 0.36, 0.86, 0.32, -1, 8, 20, 1.55), ["hips", "tabardB1", "tabardB2"], L.clothD, 6));
+    // robe: painéis largos que abraçam as pernas até o tornozelo
+    // saia por baixo (preenche as laterais entre os painéis)
+    g.push(skin(sculpt([cone(P("hips", 0, 0.02), P("hips", 0, -0.42), 0.18, 0.25, L.clothD, 0.03, { sz: 0.85 })], 0.022), ["hips", "thighL", "thighR"], null, 3));
+    g.push(skin(panelCloth([0, hipY + 0.03, 0.15], 0.42, 0.86, 1, L.cloth, L.trim, null, 1.3, 3, false), front, null, 6));
+    g.push(skin(panelCloth([0, hipY + 0.03, -0.15], 0.44, 0.86, -1, L.clothD, L.trim, null, 1.3, 3, false), back, null, 6));
   } else if (L.armor === "bare") {
-    g.push(skin(softCloth([0, hipY - 0.02, 0.16], 0.26, 0.34, 0.3, 1, 6, 12, 0.9), ["hips", "tabardF1", "tabardF2"], L.leather, 6));
-    g.push(skin(softCloth([0, hipY - 0.02, -0.16], 0.28, 0.34, 0.3, -1, 6, 12, 0.9), ["hips", "tabardB1", "tabardB2"], L.leatherD, 6));
+    g.push(skin(panelCloth([0, hipY - 0.02, 0.16], 0.26, 0.34, 1, L.leather, L.cloth, null, 0.9, 2.5), front, null, 6));
+    g.push(skin(panelCloth([0, hipY - 0.02, -0.16], 0.28, 0.34, -1, L.leatherD, L.cloth, null, 0.9, 2.5), back, null, 6));
+  } else if (L.armor === "leather") {
+    g.push(skin(panelCloth([0, hipY - 0.02, 0.15], 0.2, 0.26, 1, L.leather, L.trim, null, 1.0, 2.5), front, null, 6));
+    g.push(skin(panelCloth([0, hipY - 0.02, -0.15], 0.22, 0.26, -1, L.leatherD, L.trim, null, 1.0, 2.5), back, null, 6));
   } else {
-    g.push(skin(softCloth([0, hipY - 0.02, 0.17], fem ? 0.18 : 0.22, 0.3, 0.3, 1, 6, 12, 0.8), ["hips", "tabardF1", "tabardF2"], L.cloth, 6));
-    g.push(skin(softCloth([0, hipY - 0.02, -0.17], fem ? 0.2 : 0.24, 0.3, 0.3, -1, 6, 12, 0.8), ["hips", "tabardB1", "tabardB2"], L.clothD, 6));
+    // tabardo com barra e brasão da classe
+    g.push(skin(panelCloth([0, hipY - 0.01, 0.165], 0.22, 0.36, 1, L.cloth, L.trim, L.armor === "holy" ? L.accent : L.trim, 0.9, 2.5), front, null, 6));
+    g.push(skin(panelCloth([0, hipY - 0.01, -0.165], 0.24, 0.36, -1, L.clothD, L.trim, null, 0.9, 2.5), back, null, 6));
   }
   if (L.cape) {
+    // gola enrolada atrás do pescoço + fivelas na frente dos ombros: a capa "nasce" ali
     const c1 = restHead("cape1");
-    const s1 = restHead("scarf1");
-    g.push(skin(softCloth([c1.x + 0.06, c1.y + 0.03, c1.z - 0.01], 0.26, 0.7, 0.12, -1, 4, 18, 1.15), ["chest2", "cape1", "cape2", "cape3", "cape4", "cape5"], L.cape[0], 6));
-    g.push(skin(softCloth([s1.x - 0.06, s1.y + 0.03, s1.z - 0.012], 0.26, 0.58, 0.12, -1, 4, 15, 1.15), ["chest2", "scarf1", "scarf2", "scarf3", "scarf4"], L.cape[1], 6));
+    const collar: Prim[] = [
+      ell(P("chest2", 0, 0.12, -0.1), [0.2, 0.055, 0.075], L.cape[0], 0.04),
+      ell(P("chest2", 0.13, 0.11, 0.02), [0.05, 0.05, 0.11], L.cape[0], 0.03),
+      ell(P("chest2", -0.13, 0.11, 0.02), [0.05, 0.05, 0.11], L.cape[0], 0.03),
+      ell(P("chest2", 0.12, 0.1, 0.12), [0.03, 0.03, 0.025], L.trim, 0.01),
+      ell(P("chest2", -0.12, 0.1, 0.12), [0.03, 0.03, 0.025], L.trim, 0.01),
+    ];
+    g.push(skin(sculpt(collar, 0.014), ["chest2", "neck"], null));
+    const hood = L.head === "hood";
+    const len = hood ? 0.62 : L.armor === "holy" ? 0.82 : 0.76;
+    const capeBones = ["chest2", "cape1", "cape2", "cape3", "cape4", "cape5", "scarf1", "scarf2", "scarf3", "scarf4", "scarf5"];
+    g.push(skin(capeCloth([0, c1.y + 0.04, c1.z - 0.01], hood ? 0.4 : 0.46, len, L.cape[0], L.cape[1], hood), capeBones, null, 6));
   }
   return mergeGeometries(g)!;
 }

@@ -297,17 +297,17 @@ export class Player {
         },
       }),
     );
-    // cachecol: segunda ponta, mesma restrição da primeira
+    // borda direita da capa: mesmos parâmetros da esquerda (o pano se move junto)
     this.jiggles.push(
-      new JiggleChain([B.scarf1, B.scarf2, B.scarf3, B.scarf4], [CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG], {
+      new JiggleChain([B.scarf1, B.scarf2, B.scarf3, B.scarf4, B.scarf5], [CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG], {
         restDir: down,
-        stiffness: 0.04,
-        damping: 0.94,
-        gravity: 8,
+        stiffness: 0.05,
+        damping: 0.93,
+        gravity: 9,
         constrain: (p) => {
           toLocal(p);
-          if (local.y > -0.42 && local.z > -0.17) {
-            local.z = -0.17;
+          if (local.y > -0.42 && local.z > -0.18) {
+            local.z = -0.18;
             fromLocal(p);
           }
         },
