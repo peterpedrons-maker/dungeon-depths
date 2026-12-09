@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { arrowGeometry } from "./rig";
+import { arrowGeometry, weaponGeometry } from "./rig";
 import { toonGradient } from "./materials";
 import { LAYER_FX } from "./render";
 import { sfx } from "./audio";
 import type { Enemy } from "./enemy";
 import type { GameCtx, HitDef } from "./ctx";
 
-export type ShotKind = "arrow" | "arrowLaunch" | "arrowPierce" | "arrowBomb" | "rainArrow" | "bolt" | "fireball" | "orb" | "meteor";
+export type ShotKind = "arrow" | "arrowLaunch" | "arrowPierce" | "arrowBomb" | "rainArrow" | "bolt" | "fireball" | "orb" | "meteor" | "axe";
 
 interface Spec {
   speed: number;
@@ -34,11 +34,14 @@ const SPECS: Record<ShotKind, Spec> = {
   bolt: { speed: 19, gravity: 0, life: 1.1, radius: 0.55, homing: 7, hit: { dmg: 11, kb: 2, airBump: 4.6, hitstop: 0.04, shake: 0.06 }, color: "#59c8ff", core: "#e8fbff", size: 0.14 },
   fireball: { speed: 16, gravity: 0, life: 1.2, radius: 0.6, homing: 4, hit: { dmg: 10, kb: 1, hitstop: 0.03, shake: 0.06 }, explode: { radius: 2.2, dmg: 18, launch: 7, color: "#ff8a3a" }, color: "#ff6a2a", core: "#ffe08a", size: 0.24 },
   orb: { speed: 4.5, gravity: 0, life: 2.4, radius: 1.3, pierce: true, multi: [0.12, 12], hit: { dmg: 6, kb: 1.5, airBump: 3.2, hitstop: 0.015, shake: 0.04 }, explode: { radius: 2.6, dmg: 22, launch: 9, color: "#b36aff" }, color: "#9a5aff", core: "#f0e0ff", size: 0.5 },
+  // machado giratório: vai, corta tudo no caminho e volta pra mão de quem lançou
+  axe: { speed: 17, gravity: 0, life: 2.4, radius: 0.95, pierce: true, multi: [0.22, 4], hit: { dmg: 9, kb: 2.5, airBump: 3.4, hitstop: 0.035, shake: 0.08 }, color: "#ff8a4a", core: "#ffe0a0", size: 0 },
   meteor: { speed: 24, gravity: 0, life: 2, radius: 0.8, hit: { dmg: 0, kb: 0, hitstop: 0, shake: 0 }, explode: { radius: 3.4, dmg: 36, launch: 12, color: "#ff7a2a", crack: 4 }, color: "#ff6a2a", core: "#ffd47f", size: 0.5 },
 };
 
-interface Proj {
+export interface Proj {
   kind: ShotKind;
+  home?: THREE.Vector3;
   spec: Spec;
   obj: THREE.Object3D;
   pos: THREE.Vector3;
@@ -67,10 +70,19 @@ export class Projectiles {
     scene.add(this.group);
   }
 
-  fire(kind: ShotKind, from: THREE.Vector3, dir: THREE.Vector3, target: Enemy | null = null) {
+  fire(kind: ShotKind, from: THREE.Vector3, dir: THREE.Vector3, target: Enemy | null = null, home?: THREE.Vector3): Proj {
     const spec = SPECS[kind];
     let obj: THREE.Object3D;
-    if (kind.startsWith("arrow") || kind === "rainArrow") {
+    if (kind === "axe") {
+      obj = new THREE.Group();
+      const ax = new THREE.Mesh(weaponGeometry("axe"), this.arrowMat);
+      ax.position.z = -0.35;
+      const spin = new THREE.Group();
+      spin.add(ax);
+      spin.rotation.x = Math.PI / 2;
+      obj.add(spin);
+      obj.add(this.glowBall(spec.color, 0.5, 0.25));
+    } else if (kind.startsWith("arrow") || kind === "rainArrow") {
       obj = new THREE.Mesh(arrowGeometry(), this.arrowMat);
       const glow = new THREE.Mesh(
         this.sphere,
@@ -92,7 +104,13 @@ export class Projectiles {
     }
     obj.position.copy(from);
     this.group.add(obj);
-    this.list.push({ kind, spec, obj, pos: from.clone(), vel: dir.clone().normalize().multiplyScalar(spec.speed), t: 0, hits: new Map(), target, trailT: 0 });
+    const p: Proj = { kind, spec, obj, pos: from.clone(), vel: dir.clone().normalize().multiplyScalar(spec.speed), t: 0, hits: new Map(), target, trailT: 0, home };
+    this.list.push(p);
+    return p;
+  }
+
+  static dead(p: Proj | null) {
+    return !p || p.t >= 1e8;
   }
 
   private glowBall(color: string, size: number, opacity: number) {
@@ -151,10 +169,20 @@ export class Projectiles {
         const want = p.target.chest(this.tmp).sub(p.pos).normalize().multiplyScalar(s.speed);
         p.vel.lerp(want, Math.min(1, s.homing * dt));
       }
+      // machado: freia, faz a curva e volta pra mão (zera os acertos na volta)
+      if (p.kind === "axe" && p.home) {
+        if (p.t > 0.42) {
+          if (p.t - dt <= 0.42) p.hits.clear();
+          const want = this.tmp.copy(p.home).setY(p.home.y + 1.1).sub(p.pos).normalize().multiplyScalar(21);
+          p.vel.lerp(want, Math.min(1, 5 * dt));
+          if (p.pos.distanceTo(this.tmp.copy(p.home).setY(p.home.y + 1.1)) < 0.8) p.t = Math.max(p.t, s.life);
+        } else p.vel.multiplyScalar(Math.exp(-1.2 * dt));
+      }
       p.vel.y -= s.gravity * dt;
       p.pos.addScaledVector(p.vel, dt);
       p.obj.position.copy(p.pos);
       if (p.kind.startsWith("arrow") || p.kind === "rainArrow") p.obj.lookAt(this.tmp.copy(p.pos).add(p.vel));
+      else if (p.kind === "axe") p.obj.rotation.y += dt * 24;
       else p.obj.rotation.y += dt * 6;
 
       // rastro
@@ -174,7 +202,7 @@ export class Projectiles {
           });
       }
 
-      let dead = p.t >= s.life || Math.abs(p.pos.x) > 12 || Math.abs(p.pos.z) > 12;
+      let dead = p.t >= s.life || (p.kind !== "axe" && (Math.abs(p.pos.x) > 12 || Math.abs(p.pos.z) > 12));
       // acertos
       for (const e of ctx.enemies) {
         if (!e.alive || dead) continue;
@@ -191,7 +219,7 @@ export class Projectiles {
         }
         if (!s.pierce) dead = true;
       }
-      if (p.pos.y <= 0.05) {
+      if (p.pos.y <= 0.05 && p.kind !== "axe") {
         dead = true;
         ctx.vfx.dustBurst(p.pos, p.kind === "meteor" ? 30 : 4, p.kind === "meteor" ? 6 : 1.5);
       }

@@ -186,153 +186,310 @@ function sculptBoth(out: Geo[], prims: Prim[], bones: string[], voxel: number) {
   out.push(skin(sculpt(prims.map(mirrorPrim), voxel), bones.map((b) => LR(b, "R")), null));
 }
 
-// paleta "fantasia colorida": aço claro com dourado, tabardo azul real, capa vermelha
-const W = {
-  skin: "#f0bb94",
-  skinD: "#c98a6a",
-  hair: "#7a4a2a",
-  hairL: "#b07a48",
-  beard: "#6a3e22",
-  steel: "#b4c0d2",
-  steelM: "#8592aa",
-  steelD: "#5e6a80",
-  gold: "#f2bd3e",
-  goldD: "#b0802a",
-  blue: "#2f5fd0",
-  blueD: "#1f3c8e",
-  red: "#c8303c",
-  redD: "#8a1e2a",
-  leather: "#7a4a2c",
-  leatherD: "#4e2e1a",
-  cloth: "#3a3f6a",
-  boot: "#5a3a26",
-  gem: "#3ac8ff",
+// ------------------------------------------------------------------ classes (visual)
+// Cada classe é o mesmo esqueleto com outra "roupa": paleta, tipo de armadura, cabeça,
+// cabelo/barba, capa. Tudo esculpido pelo mesmo sistema (estética única).
+export type Armor = "plate" | "holy" | "bare" | "leather" | "robe";
+export interface HeroLook {
+  armor: Armor;
+  head: "none" | "crest" | "horns" | "hood" | "hat";
+  hair: "swept" | "wild" | "braid" | "none";
+  beard: "short" | "big" | "long" | "none";
+  female?: boolean;
+  skin: string;
+  hair1: string;
+  hair2: string;
+  metal: string; // peça principal (aço/ouro/couro)
+  metalD: string;
+  trim: string; // friso
+  trimD: string;
+  cloth: string; // tabardo/manga/robe
+  clothD: string;
+  pants: string;
+  leather: string;
+  leatherD: string;
+  boot: string;
+  cape: [string, string] | null;
+  accent: string; // gemas/brasão
+}
+
+export const HERO_LOOKS: Record<WeaponId, HeroLook> = {
+  sword: {
+    armor: "plate", head: "none", hair: "swept", beard: "short",
+    skin: "#f0bb94", hair1: "#7a4a2a", hair2: "#b07a48",
+    metal: "#b4c0d2", metalD: "#8592aa", trim: "#f2bd3e", trimD: "#b0802a",
+    cloth: "#2f5fd0", clothD: "#1f3c8e", pants: "#3a3f6a", leather: "#7a4a2c", leatherD: "#4e2e1a", boot: "#5a3a26",
+    cape: ["#c8303c", "#8a1e2a"], accent: "#c8303c",
+  },
+  greatsword: {
+    armor: "holy", head: "crest", hair: "swept", beard: "short",
+    skin: "#eab48e", hair1: "#e8c870", hair2: "#fff0b0",
+    metal: "#f0e6cc", metalD: "#c4b48e", trim: "#ffcc44", trimD: "#c08a20",
+    cloth: "#f4f0e8", clothD: "#cfc6b4", pants: "#5a5a78", leather: "#8a6040", leatherD: "#5a3a22", boot: "#6a5040",
+    cape: ["#f4f0e8", "#d8cdb0"], accent: "#3ab8ff",
+  },
+  axe: {
+    armor: "bare", head: "horns", hair: "wild", beard: "big",
+    skin: "#e2a47c", hair1: "#c4502a", hair2: "#f08a4a",
+    metal: "#8a8a96", metalD: "#5a5a66", trim: "#d8d0c0", trimD: "#a8a090",
+    cloth: "#6a4a2a", clothD: "#4a3018", pants: "#5a3a22", leather: "#7a4a2c", leatherD: "#4e2e1a", boot: "#6a4a30",
+    cape: null, accent: "#3aa8ff",
+  },
+  bow: {
+    armor: "leather", head: "hood", hair: "braid", beard: "none", female: true,
+    skin: "#f4c4a0", hair1: "#e8c060", hair2: "#fff0a0",
+    metal: "#8a5a34", metalD: "#5e3a20", trim: "#d8b070", trimD: "#a8803a",
+    cloth: "#3a8a4a", clothD: "#24603a", pants: "#4a4030", leather: "#8a5a34", leatherD: "#5e3a20", boot: "#5a3a24",
+    cape: ["#2f7040", "#1f5030"], accent: "#ffd84a",
+  },
+  staff: {
+    armor: "robe", head: "hat", hair: "none", beard: "long",
+    skin: "#f0bf9a", hair1: "#e8e8f0", hair2: "#ffffff",
+    metal: "#4a3aa8", metalD: "#2e2470", trim: "#f2c84a", trimD: "#b08a2a",
+    cloth: "#5a44c8", clothD: "#3a2a90", pants: "#2a2450", leather: "#6a4428", leatherD: "#3e2614", boot: "#3a2a4a",
+    cape: null, accent: "#5ae0ff",
+  },
 };
 
-function buildWarrior(): Geo {
+function buildHero(L: HeroLook): Geo {
   const g: Geo[] = [];
-  // ---- tronco: peitoral grande e arredondado, abdômen de couro, cinturão largo
-  const torso: Prim[] = [
-    ell(P("hips", 0, -0.02), [0.17, 0.11, 0.13], W.cloth, 0.04),
-    ell(P("spine", 0, 0.04, 0.01), [0.15, 0.1, 0.12], W.leather, 0.06),
-    ell(P("spine2", 0, 0.04, 0.01), [0.16, 0.09, 0.125], W.leather, 0.06),
-    ell(P("chest", 0, 0.06, 0.025), [0.215, 0.13, 0.155], W.steel, 0.06),
-    ell(P("chest2", 0, 0.02, 0.01), [0.235, 0.12, 0.155], W.steel, 0.06),
-    ell(P("chest2", 0, 0.1, -0.005), [0.2, 0.06, 0.125], W.steelM, 0.05),
-    // cinturão + fivela redonda dourada
-    ring(P("spine", 0, -0.03), 0.165, 0.035, W.leatherD, 0.015, { sz: 0.8 }),
-    ell(P("spine", 0, -0.03, 0.14), [0.055, 0.05, 0.03], W.gold, 0.01),
-    paint(ell(P("spine", 0, -0.03, 0.17), [0.025, 0.025, 0.03], W.goldD)),
-    // gola de aço (gorjal) e pescoço
-    ring(P("neck", 0, 0.0), 0.085, 0.04, W.steelM, 0.02, { sz: 0.92 }),
-    cone(P("neck", 0, -0.02), P("neck2", 0, 0.05, 0.005), 0.06, 0.055, W.skin, 0.03),
-    // detalhes pintados: friso dourado no peitoral, brasão (sol) e placas do abdômen
-    paint(ell(P("chest", 0, -0.05, 0.11), [0.24, 0.016, 0.12], W.gold)),
-    paint(ell(P("chest2", 0, 0.01, 0.17), [0.06, 0.06, 0.06], W.gold)),
-    paint(ell(P("chest2", 0, 0.01, 0.18), [0.032, 0.032, 0.06], W.red)),
-    paint(ell(P("chest2", 0, 0.08, 0.15), [0.22, 0.014, 0.1], W.goldD)),
-    paint(ell(P("spine2", 0, 0.0, 0.12), [0.17, 0.008, 0.08], W.leatherD)),
-  ];
+  const fem = !!L.female;
+  const plateLike = L.armor === "plate" || L.armor === "holy";
+  // ---- tronco
+  const torso: Prim[] = [ell(P("hips", 0, -0.02), [fem ? 0.165 : 0.17, 0.11, 0.13], L.pants, 0.04)];
+  if (plateLike) {
+    torso.push(
+      ell(P("spine", 0, 0.04, 0.01), [0.15, 0.1, 0.12], L.leather, 0.06),
+      ell(P("spine2", 0, 0.04, 0.01), [0.16, 0.09, 0.125], L.leather, 0.06),
+      ell(P("chest", 0, 0.06, 0.025), [0.215, 0.13, 0.155], L.metal, 0.06),
+      ell(P("chest2", 0, 0.02, 0.01), [0.235, 0.12, 0.155], L.metal, 0.06),
+      ell(P("chest2", 0, 0.1, -0.005), [0.2, 0.06, 0.125], L.metalD, 0.05),
+      ring(P("neck", 0, 0.0), 0.085, 0.04, L.metalD, 0.02, { sz: 0.92 }),
+      paint(ell(P("chest", 0, -0.05, 0.11), [0.24, 0.016, 0.12], L.trim)),
+      paint(ell(P("chest2", 0, 0.01, 0.17), [0.06, 0.06, 0.06], L.trim)),
+      paint(ell(P("chest2", 0, 0.01, 0.18), [0.032, 0.032, 0.06], L.accent)),
+      paint(ell(P("chest2", 0, 0.08, 0.15), [0.22, 0.014, 0.1], L.trimD)),
+    );
+    if (L.armor === "holy") {
+      // sol dourado em relevo no peito e raios
+      torso.push(paint(ell(P("chest2", 0, 0.0, 0.17), [0.1, 0.1, 0.07], L.trim)), paint(ell(P("chest2", 0, 0.0, 0.18), [0.05, 0.05, 0.07], L.metal)), paint(ell(P("chest2", 0, 0.0, 0.185), [0.026, 0.026, 0.07], L.accent)));
+    }
+  } else if (L.armor === "bare") {
+    // peito nu musculoso, manto de pele nos ombros, tatuagens azuis
+    torso.push(
+      ell(P("spine", 0, 0.04, 0.01), [0.15, 0.1, 0.12], L.skin, 0.06),
+      ell(P("spine2", 0, 0.04, 0.015), [0.165, 0.09, 0.13], L.skin, 0.06),
+      ell(P("chest", 0, 0.06, 0.03), [0.22, 0.13, 0.155], L.skin, 0.06),
+      ell(P("chest2", 0, 0.0, 0.02), [0.235, 0.12, 0.15], L.skin, 0.06),
+      ell(P("chest2", -0.075, 0.0, 0.11), [0.075, 0.06, 0.05], L.skin, 0.04),
+      ell(P("chest2", 0.075, 0.0, 0.11), [0.075, 0.06, 0.05], L.skin, 0.04),
+      ell(P("chest2", 0, 0.12, -0.02), [0.25, 0.08, 0.17], L.cloth, 0.04),
+      paint(ell(P("chest2", 0, 0.08, 0.0), [0.27, 0.03, 0.19], L.clothD)),
+      paint(cone(P("chest2", 0.09, 0.02, 0.15), P("chest", 0.05, 0.0, 0.17), 0.012, 0.01, "#3a6ad8", 0)),
+      paint(cone(P("chest2", -0.09, 0.02, 0.15), P("chest", -0.05, 0.0, 0.17), 0.012, 0.01, "#3a6ad8", 0)),
+      paint(ell(P("spine2", 0, 0.02, 0.13), [0.05, 0.008, 0.04], L.skin === "#e2a47c" ? "#c8865e" : L.skin)),
+      // correia em X segurando o machado nas costas
+      cone(P("chest2", 0.18, 0.08, 0.0), P("spine", -0.15, 0.0, 0.0), 0.03, 0.03, L.leatherD, 0.01, { sz: 1 }),
+    );
+    for (let i = 0; i < 9; i++) {
+      const ang = (i / 8) * Math.PI - Math.PI / 2;
+      torso.push(cone(P("chest2", Math.sin(ang) * 0.22, 0.13, Math.cos(ang) * 0.1 - 0.04), P("chest2", Math.sin(ang) * 0.28, 0.02, Math.cos(ang) * 0.13 - 0.04), 0.04, 0.01, L.cloth, 0.03));
+    }
+  } else if (L.armor === "leather") {
+    torso.push(
+      ell(P("spine", 0, 0.04, 0.01), [0.13, 0.1, 0.11], L.leather, 0.06),
+      ell(P("spine2", 0, 0.04, 0.01), [0.135, 0.09, 0.11], L.leather, 0.06),
+      ell(P("chest", 0, 0.05, 0.02), [0.17, 0.12, 0.13], L.cloth, 0.06),
+      ell(P("chest2", 0, 0.01, 0.01), [0.19, 0.11, 0.13], L.cloth, 0.06),
+      ell(P("chest2", -0.06, -0.02, 0.09), [0.06, 0.055, 0.05], L.cloth, 0.04),
+      ell(P("chest2", 0.06, -0.02, 0.09), [0.06, 0.055, 0.05], L.cloth, 0.04),
+      paint(ell(P("spine2", 0, 0.03, 0.1), [0.15, 0.1, 0.06], L.leatherD)),
+      paint(cone(P("spine2", 0, 0.1, 0.13), P("spine", 0, -0.02, 0.12), 0.006, 0.006, L.trim, 0)),
+      // aljava nas costas
+      cone(P("chest2", -0.06, 0.12, -0.14), P("spine", 0.06, -0.05, -0.17), 0.045, 0.04, L.leatherD, 0.01),
+      cone(P("chest2", -0.075, 0.16, -0.13), P("chest2", -0.09, 0.24, -0.12), 0.012, 0.012, "#f2ece0", 0.0),
+      cone(P("chest2", -0.04, 0.16, -0.14), P("chest2", -0.05, 0.25, -0.13), 0.012, 0.012, "#c8303c", 0.0),
+    );
+  } else {
+    // robe: tronco de pano com faixa e gola alta
+    torso.push(
+      ell(P("spine", 0, 0.04, 0.01), [0.16, 0.1, 0.13], L.cloth, 0.06),
+      ell(P("spine2", 0, 0.04, 0.01), [0.165, 0.09, 0.13], L.cloth, 0.06),
+      ell(P("chest", 0, 0.05, 0.02), [0.2, 0.12, 0.145], L.cloth, 0.06),
+      ell(P("chest2", 0, 0.01, 0.01), [0.21, 0.11, 0.14], L.cloth, 0.06),
+      ring(P("neck", 0, 0.0), 0.09, 0.04, L.clothD, 0.02, { sz: 0.92 }),
+      paint(cone(P("chest2", 0, 0.1, 0.14), P("spine", 0, -0.06, 0.13), 0.03, 0.04, L.trim, 0, { sz: 0.5 })),
+      ring(P("spine", 0, -0.02), 0.165, 0.03, L.trim, 0.015, { sz: 0.8 }),
+      ell(P("spine", 0.06, -0.02, 0.15), [0.03, 0.06, 0.02], L.trim, 0.01),
+      paint(ell(P("chest2", 0, 0.0, 0.15), [0.03, 0.03, 0.04], L.accent)),
+    );
+  }
+  if (!plateLike && L.armor !== "robe") torso.push(ring(P("spine", 0, -0.03), fem ? 0.14 : 0.165, 0.032, L.leatherD, 0.015, { sz: 0.8 }), ell(P("spine", 0, -0.03, fem ? 0.12 : 0.14), [0.045, 0.04, 0.03], L.trim, 0.01));
+  if (plateLike) torso.push(ring(P("spine", 0, -0.03), 0.165, 0.035, L.leatherD, 0.015, { sz: 0.8 }), ell(P("spine", 0, -0.03, 0.14), [0.055, 0.05, 0.03], L.trim, 0.01), paint(ell(P("spine", 0, -0.03, 0.17), [0.025, 0.025, 0.03], L.trimD)));
+  torso.push(cone(P("neck", 0, -0.02), P("neck2", 0, 0.05, 0.005), 0.055, 0.05, L.skin, 0.03));
   g.push(skin(sculpt(torso, 0.02), ["hips", "spine", "spine2", "chest", "chest2", "neck"], null));
 
-  // ---- cabeça de herói: queixo forte, nariz, orelhas, barba curta
+  // ---- cabeça
   const head: Prim[] = [
-    ell(P("head", 0, 0.13, 0), [0.13, 0.14, 0.135], W.skin, 0.03),
-    ell(P("head", 0, 0.07, 0.03), [0.105, 0.085, 0.1], W.skin, 0.06),
-    ell(P("head", 0, 0.03, 0.06), [0.06, 0.04, 0.05], W.skin, 0.05),
-    cone(P("head", 0, 0.12, 0.125), P("head", 0, 0.085, 0.152), 0.018, 0.016, W.skin, 0.02),
-    ell(P("head", 0.128, 0.11, 0), [0.022, 0.035, 0.022], W.skin, 0.02),
-    ell(P("head", -0.128, 0.11, 0), [0.022, 0.035, 0.022], W.skin, 0.02),
-    // barba curta contornando o queixo
-    ell(P("head", 0, 0.035, 0.065), [0.075, 0.045, 0.05], W.beard, 0.03),
-    paint(ell(P("head", 0, 0.06, 0.06), [0.11, 0.05, 0.08], W.beard)),
-    paint(ell(P("head", 0, 0.085, 0.125), [0.045, 0.012, 0.03], W.beard)),
+    ell(P("head", 0, 0.13, 0), [0.13, 0.14, 0.135], L.skin, 0.03),
+    ell(P("head", 0, 0.07, 0.03), [fem ? 0.095 : 0.105, 0.085, 0.1], L.skin, 0.06),
+    ell(P("head", 0, 0.03, 0.06), [fem ? 0.045 : 0.06, 0.04, 0.05], L.skin, 0.05),
+    cone(P("head", 0, 0.12, 0.125), P("head", 0, 0.085, 0.152), 0.016, fem ? 0.012 : 0.016, L.skin, 0.02),
+    ell(P("head", 0.128, 0.11, 0), [0.022, 0.035, 0.022], L.skin, 0.02),
+    ell(P("head", -0.128, 0.11, 0), [0.022, 0.035, 0.022], L.skin, 0.02),
   ];
+  if (L.beard === "short") head.push(ell(P("head", 0, 0.035, 0.065), [0.075, 0.045, 0.05], L.hair1, 0.03), paint(ell(P("head", 0, 0.06, 0.06), [0.11, 0.05, 0.08], L.hair1)), paint(ell(P("head", 0, 0.085, 0.125), [0.045, 0.012, 0.03], L.hair1)));
+  if (L.beard === "big") head.push(ell(P("head", 0, 0.02, 0.07), [0.11, 0.08, 0.07], L.hair1, 0.04), cone(P("head", 0, 0.0, 0.09), P("head", 0, -0.12, 0.1), 0.07, 0.025, L.hair1, 0.04), paint(ell(P("head", 0, 0.085, 0.125), [0.05, 0.014, 0.03], L.hair1)), paint(cone(P("head", 0, -0.02, 0.15), P("head", 0, -0.1, 0.13), 0.012, 0.01, L.trim, 0)));
+  if (L.beard === "long") head.push(ell(P("head", 0, 0.03, 0.07), [0.11, 0.07, 0.07], L.hair1, 0.04), cone(P("head", 0, 0.0, 0.09), P("head", 0, -0.26, 0.12), 0.08, 0.02, L.hair1, 0.04), cone(P("head", 0.03, 0.09, 0.13), P("head", 0.09, 0.07, 0.12), 0.02, 0.008, L.hair1, 0.01), cone(P("head", -0.03, 0.09, 0.13), P("head", -0.09, 0.07, 0.12), 0.02, 0.008, L.hair1, 0.01));
   g.push(skin(sculpt(head, 0.012), ["neck2", "head"], null));
 
-  // ---- cabelo penteado pra trás, volumoso, com mechas na nuca
-  const hair: Prim[] = [
-    ell(P("head", 0, 0.19, -0.02), [0.145, 0.11, 0.15], W.hair, 0.03),
-    ell(P("head", 0, 0.14, -0.06), [0.14, 0.11, 0.12], W.hair, 0.04),
-  ];
-  // mechas penteadas pra trás (deitadas sobre a cabeça) e franja curta caindo na testa
-  for (const x of [-0.09, -0.03, 0.03, 0.09]) hair.push(cone(P("head", x * 0.8, 0.27, 0.07), P("head", x * 1.1, 0.22, -0.15), 0.05, 0.025, W.hair, 0.04));
-  hair.push(cone(P("head", 0.02, 0.27, 0.1), P("head", 0.07, 0.2, 0.145), 0.035, 0.01, W.hair, 0.02));
-  hair.push(cone(P("head", -0.05, 0.27, 0.1), P("head", -0.08, 0.215, 0.14), 0.03, 0.01, W.hair, 0.02));
-  hair.push(paint(ell(P("head", -0.03, 0.27, 0.02), [0.07, 0.03, 0.12], W.hairL)));
-  g.push(skin(sculpt(hair, 0.013), ["head"], null));
-  const tail: Prim[] = [
-    cone(P("hairB1", 0, 0.02, 0.02), P("hairB2"), 0.045, 0.04, W.hair, 0.03),
-    cone(P("hairB2"), P("hairB3"), 0.04, 0.03, W.hair, 0.03),
-    cone(P("hairB3"), P("hairB3", 0, -0.06, -0.08), 0.03, 0.006, W.hair, 0.03),
-    ring(P("hairB1", 0, 0.0, 0.01), 0.04, 0.012, W.gold, 0.005, { sz: 1 }),
-  ];
-  g.push(skin(sculpt(tail, 0.012), ["head", "hairB1", "hairB2", "hairB3"], null, 6));
-  const lock: Prim[] = [cone(P("hairSL1", 0, 0.03, 0), P("hairSL2"), 0.03, 0.024, W.hair, 0.02), cone(P("hairSL2"), P("hairSL2", 0, -0.06, 0.01), 0.024, 0.005, W.hair, 0.02)];
-  sculptBoth(g, lock, ["head", "hairSL1", "hairSL2"], 0.011);
+  // ---- cabelo + cobertura da cabeça
+  const hair: Prim[] = [];
+  if (L.hair === "swept") {
+    hair.push(ell(P("head", 0, 0.19, -0.02), [0.145, 0.11, 0.15], L.hair1, 0.03), ell(P("head", 0, 0.14, -0.06), [0.14, 0.11, 0.12], L.hair1, 0.04));
+    for (const x of [-0.09, -0.03, 0.03, 0.09]) hair.push(cone(P("head", x * 0.8, 0.27, 0.07), P("head", x * 1.1, 0.22, -0.15), 0.05, 0.025, L.hair1, 0.04));
+    hair.push(cone(P("head", 0.02, 0.27, 0.1), P("head", 0.07, 0.2, 0.145), 0.035, 0.01, L.hair1, 0.02), paint(ell(P("head", -0.03, 0.27, 0.02), [0.07, 0.03, 0.12], L.hair2)));
+  } else if (L.hair === "wild") {
+    hair.push(ell(P("head", 0, 0.18, -0.03), [0.15, 0.11, 0.15], L.hair1, 0.03));
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 8) * Math.PI;
+      hair.push(cone(P("head", Math.cos(a) * 0.1, 0.16, -0.04 - Math.sin(a) * 0.04), P("head", Math.cos(a) * 0.2, 0.0 - Math.sin(a) * 0.03, -0.1 - Math.sin(a) * 0.08), 0.05, 0.012, L.hair1, 0.03));
+    }
+    hair.push(paint(ell(P("head", -0.04, 0.25, 0.0), [0.08, 0.03, 0.1], L.hair2)));
+  } else if (L.hair === "braid") {
+    hair.push(ell(P("head", 0, 0.19, -0.02), [0.142, 0.11, 0.148], L.hair1, 0.03), ell(P("head", 0, 0.14, -0.06), [0.14, 0.11, 0.12], L.hair1, 0.04));
+    for (const x of [-0.08, -0.02, 0.05]) hair.push(cone(P("head", x, 0.25, 0.1), P("head", x * 1.3, 0.17, 0.14), 0.04, 0.01, L.hair1, 0.02));
+  }
+  if (L.head === "crest") {
+    // elmo aberto dourado/branco com crista
+    hair.push(ell(P("head", 0, 0.19, -0.01), [0.152, 0.12, 0.158], L.metal, 0.02), cone(P("head", 0.12, 0.17, 0.04), P("head", 0.115, 0.04, 0.07), 0.035, 0.03, L.metal, 0.02), cone(P("head", -0.12, 0.17, 0.04), P("head", -0.115, 0.04, 0.07), 0.035, 0.03, L.metal, 0.02));
+    hair.push(cone(P("head", 0, 0.31, 0.06), P("head", 0, 0.34, -0.12), 0.03, 0.015, L.trim, 0.02), ell(P("head", 0, 0.33, -0.04), [0.02, 0.05, 0.12], L.accent === "#3ab8ff" ? "#3a7ae8" : L.accent, 0.03));
+    hair.push(paint(ring(P("head", 0, 0.2, -0.01), 0.15, 0.016, L.trim, 0, { sz: 1.04 })), paint(ell(P("head", 0, 0.24, 0.15), [0.03, 0.04, 0.03], L.accent)));
+  } else if (L.head === "horns") {
+    hair.push(ell(P("head", 0, 0.21, -0.01), [0.148, 0.1, 0.152], L.metal, 0.02), paint(ring(P("head", 0, 0.19, -0.01), 0.15, 0.016, L.metalD, 0, { sz: 1.03 })));
+    for (const sx of [1, -1]) {
+      hair.push(cone(P("head", sx * 0.13, 0.22, 0), P("head", sx * 0.24, 0.27, 0.02), 0.04, 0.03, L.trim, 0.02));
+      hair.push(cone(P("head", sx * 0.24, 0.27, 0.02), P("head", sx * 0.27, 0.4, 0.06), 0.03, 0.006, L.trim, 0.02));
+    }
+  } else if (L.head === "hood") {
+    hair.push(ell(P("head", 0, 0.17, -0.02), [0.165, 0.165, 0.168], L.clothD, 0.03), ell(P("head", 0, 0.11, 0.1), [0.12, 0.13, 0.1], L.clothD, 0.0, { sub: true }), cone(P("head", 0, 0.24, -0.12), P("head", 0, 0.05, -0.24), 0.07, 0.02, L.clothD, 0.04));
+    hair.push(paint(ring(P("head", 0, 0.12, 0.1), 0.12, 0.012, L.trim, 0, { sz: 0.6 })));
+  } else if (L.head === "hat") {
+    hair.push(ring(P("head", 0, 0.22, -0.01), 0.2, 0.03, L.metal, 0.02, { sz: 1 }), cone(P("head", 0, 0.22, -0.01), P("head", 0.04, 0.5, -0.06), 0.15, 0.05, L.metal, 0.04), cone(P("head", 0.04, 0.5, -0.06), P("head", 0.14, 0.6, -0.16), 0.05, 0.01, L.metal, 0.03));
+    hair.push(paint(ring(P("head", 0, 0.27, -0.015), 0.135, 0.022, L.trim, 0)), paint(ell(P("head", 0.06, 0.34, 0.1), [0.03, 0.03, 0.04], L.accent)));
+    hair.push(cone(P("head", 0.12, 0.18, -0.02), P("head", 0.13, 0.02, -0.04), 0.05, 0.02, L.hair1, 0.03), cone(P("head", -0.12, 0.18, -0.02), P("head", -0.13, 0.02, -0.04), 0.05, 0.02, L.hair1, 0.03));
+  }
+  if (hair.length) g.push(skin(sculpt(hair, 0.013), ["head"], null));
+  if (L.hair === "swept" || L.hair === "braid") {
+    const long = L.hair === "braid";
+    const tail: Prim[] = [
+      cone(P("hairB1", 0, 0.02, 0.02), P("hairB2"), long ? 0.04 : 0.045, long ? 0.036 : 0.04, L.hair1, 0.03),
+      cone(P("hairB2"), P("hairB3"), long ? 0.036 : 0.04, 0.03, L.hair1, 0.03),
+      cone(P("hairB3"), P("hairB3", 0, long ? -0.12 : -0.06, long ? -0.06 : -0.08), 0.03, 0.006, L.hair1, 0.03),
+      ring(P("hairB1", 0, 0.0, 0.01), 0.04, 0.012, L.trim, 0.005, { sz: 1 }),
+    ];
+    if (long) for (const k of [0.3, 0.6]) tail.push(paint(ring(P("hairB2", 0, -0.066 * k * 2, -0.088 * k * 2), 0.04, 0.008, L.hair2, 0)));
+    g.push(skin(sculpt(tail, 0.012), ["head", "hairB1", "hairB2", "hairB3"], null, 6));
+  }
+  if (L.hair === "swept" || L.hair === "braid") {
+    const lock: Prim[] = [cone(P("hairSL1", 0, 0.03, 0), P("hairSL2"), 0.03, 0.024, L.hair1, 0.02), cone(P("hairSL2"), P("hairSL2", 0, -0.06, 0.01), 0.024, 0.005, L.hair1, 0.02)];
+    sculptBoth(g, lock, ["head", "hairSL1", "hairSL2"], 0.011);
+  }
 
-  // ---- ombreira ENORME em camadas, borda dourada e cravo
-  const pad: Prim[] = [
-    // casco achatado que desce pelo braço, em 3 lâminas sobrepostas
-    ell(P("padL", 0.05, 0.02, 0), [0.155, 0.075, 0.16], W.steel, 0.02),
-    ell(P("padL", 0.1, -0.04, 0), [0.135, 0.045, 0.15], W.steelM, 0.015),
-    ell(P("padL", 0.13, -0.085, 0), [0.11, 0.04, 0.13], W.steel, 0.015),
-    cone(P("padL", 0.05, 0.07, 0), P("padL", 0.08, 0.14, -0.01), 0.03, 0.006, W.gold, 0.02),
-    paint(ell(P("padL", 0.04, 0.0, 0), [0.17, 0.018, 0.18], W.gold)),
-    paint(ell(P("padL", 0.08, -0.06, 0), [0.15, 0.012, 0.17], W.goldD)),
-    paint(ell(P("padL", 0.04, 0.05, 0.14), [0.035, 0.035, 0.04], W.red)),
-  ];
+  // ---- ombros
+  const pad: Prim[] = [];
+  if (plateLike) {
+    const big = L.armor === "holy" ? 1.12 : 1;
+    pad.push(
+      ell(P("padL", 0.05, 0.02, 0), [0.155 * big, 0.075 * big, 0.16 * big], L.metal, 0.02),
+      ell(P("padL", 0.1, -0.04, 0), [0.135 * big, 0.045, 0.15 * big], L.metalD, 0.015),
+      ell(P("padL", 0.13, -0.085, 0), [0.11 * big, 0.04, 0.13 * big], L.metal, 0.015),
+      cone(P("padL", 0.05, 0.07, 0), P("padL", 0.08, 0.14 * big, -0.01), 0.03, 0.006, L.trim, 0.02),
+      paint(ell(P("padL", 0.04, 0.0, 0), [0.17 * big, 0.018, 0.18 * big], L.trim)),
+      paint(ell(P("padL", 0.08, -0.06, 0), [0.15 * big, 0.012, 0.17 * big], L.trimD)),
+      paint(ell(P("padL", 0.04, 0.05, 0.14), [0.035, 0.035, 0.04], L.accent)),
+    );
+    if (L.armor === "holy") pad.push(ell(P("padL", 0.02, 0.07, -0.05), [0.06, 0.09, 0.04], L.trim, 0.02), ell(P("padL", 0.0, 0.12, -0.08), [0.04, 0.07, 0.03], L.trim, 0.02));
+  } else if (L.armor === "leather") {
+    pad.push(ell(P("padL", 0.04, 0.0, 0), [0.1, 0.05, 0.11], L.leather, 0.02), paint(ell(P("padL", 0.04, -0.01, 0), [0.11, 0.012, 0.12], L.trim)));
+  } else if (L.armor === "robe") {
+    pad.push(ell(P("padL", 0.0, 0.0, 0), [0.11, 0.06, 0.12], L.clothD, 0.03), paint(ell(P("padL", 0.02, -0.03, 0), [0.12, 0.012, 0.13], L.trim)));
+  } else {
+    pad.push(ell(P("padL", 0.02, 0.01, 0), [0.11, 0.06, 0.12], L.cloth, 0.03));
+  }
   sculptBoth(g, pad, ["padL"], 0.015);
 
-  // ---- braço: manga azul, cotoveleira, manopla larga (bracer) com friso
-  const arm: Prim[] = [
-    ell(P("upperArmL", 0, -0.01), [0.075, 0.075, 0.075], W.blue, 0.03),
-    cone(P("upperArmL", 0, -0.02), P("upperArmL2", 0, -0.05), 0.07, 0.062, W.blue, 0.03),
-    cone(P("upperArmL2", 0, -0.04), P("foreArmL", 0, 0.02), 0.062, 0.056, W.blueD, 0.03),
-    ell(P("foreArmL", 0, 0.0, -0.01), [0.065, 0.06, 0.07], W.steel, 0.02),
-    cone(P("foreArmL", 0, 0.03, -0.055), P("foreArmL", 0, -0.04, -0.075), 0.03, 0.008, W.steelM, 0.01),
-    cone(P("foreArmL", 0, -0.03), P("foreArmL2", 0, -0.02), 0.058, 0.064, W.leather, 0.03),
-    cone(P("foreArmL2", 0, 0.03), P("handL", 0, 0.03), 0.064, 0.076, W.steel, 0.02),
-    paint(ring(P("foreArmL2", 0, 0.02), 0.075, 0.014, W.gold)),
-    paint(ring(P("handL", 0, 0.035), 0.09, 0.012, W.goldD)),
-  ];
+  // ---- braços
+  const arm: Prim[] = [];
+  const sleeve = L.armor === "bare" ? L.skin : L.armor === "robe" ? L.cloth : L.armor === "leather" ? L.cloth : L.cloth;
+  arm.push(
+    ell(P("upperArmL", 0, -0.01), [fem ? 0.06 : 0.075, 0.075, fem ? 0.06 : 0.075], sleeve, 0.03),
+    cone(P("upperArmL", 0, -0.02), P("upperArmL2", 0, -0.05), fem ? 0.056 : L.armor === "bare" ? 0.078 : 0.07, fem ? 0.05 : 0.064, sleeve, 0.03),
+    cone(P("upperArmL2", 0, -0.04), P("foreArmL", 0, 0.02), fem ? 0.05 : 0.062, fem ? 0.044 : 0.056, L.armor === "robe" ? L.cloth : sleeve, 0.03),
+  );
+  if (L.armor === "robe") {
+    // manga larga que abre no antebraço
+    arm.push(cone(P("foreArmL", 0, 0.0), P("foreArmL2", 0, -0.08), 0.06, 0.11, L.cloth, 0.03), paint(ring(P("foreArmL2", 0, -0.06), 0.105, 0.016, L.trim)), ell(P("handL", 0, -0.0), [0.045, 0.04, 0.045], L.skin, 0.02));
+  } else {
+    if (plateLike) arm.push(ell(P("foreArmL", 0, 0.0, -0.01), [0.065, 0.06, 0.07], L.metal, 0.02), cone(P("foreArmL", 0, 0.03, -0.055), P("foreArmL", 0, -0.04, -0.075), 0.03, 0.008, L.metalD, 0.01));
+    arm.push(cone(P("foreArmL", 0, -0.03), P("foreArmL2", 0, -0.02), fem ? 0.046 : 0.058, fem ? 0.05 : 0.064, L.armor === "bare" ? L.skin : L.leather, 0.03));
+    const bracer = plateLike ? L.metal : L.leather;
+    arm.push(cone(P("foreArmL2", 0, 0.03), P("handL", 0, 0.03), fem ? 0.052 : 0.064, fem ? 0.058 : 0.076, bracer, 0.02), paint(ring(P("foreArmL2", 0, 0.02), fem ? 0.06 : 0.075, 0.014, L.trim)), paint(ring(P("handL", 0, 0.035), fem ? 0.068 : 0.09, 0.012, L.trimD)));
+    if (L.armor === "bare") arm.push(paint(ring(P("upperArmL2", 0, -0.02), 0.075, 0.012, "#3a6ad8")));
+  }
   sculptBoth(g, arm, ["chest2", "clavicleL", "upperArmL", "upperArmL2", "foreArmL", "foreArmL2", "handL"], 0.016);
 
-  // ---- mão grande de luva
+  // ---- mãos
+  const gl = L.armor === "bare" || L.armor === "robe" ? L.skin : L.leatherD;
+  const hk = fem ? 0.85 : 1;
   const hand: Prim[] = [
-    ell(P("handL", 0, -0.045, 0.015), [0.045, 0.055, 0.06], W.leatherD, 0.02),
-    ell(P("fingL1", 0, -0.02, -0.01), [0.03, 0.028, 0.038], W.leatherD, 0.012),
-    ell(P("fingL2", 0, -0.017, -0.01), [0.027, 0.025, 0.034], W.leatherD, 0.012),
-    cone(P("idxL1"), P("idxL2"), 0.02, 0.018, W.leatherD, 0.01),
-    cone(P("idxL2"), P("idxL2", 0, -0.03), 0.018, 0.015, W.leatherD, 0.01),
-    cone(P("thumbL"), P("thumbL", 0, -0.035, 0.03), 0.021, 0.016, W.leatherD, 0.012),
+    ell(P("handL", 0, -0.045, 0.015), [0.045 * hk, 0.055 * hk, 0.06 * hk], gl, 0.02),
+    ell(P("fingL1", 0, -0.02, -0.01), [0.03 * hk, 0.028 * hk, 0.038 * hk], gl, 0.012),
+    ell(P("fingL2", 0, -0.017, -0.01), [0.027 * hk, 0.025 * hk, 0.034 * hk], gl, 0.012),
+    cone(P("idxL1"), P("idxL2"), 0.02 * hk, 0.018 * hk, gl, 0.01),
+    cone(P("idxL2"), P("idxL2", 0, -0.03), 0.018 * hk, 0.015 * hk, gl, 0.01),
+    cone(P("thumbL"), P("thumbL", 0, -0.035, 0.03), 0.021 * hk, 0.016 * hk, gl, 0.012),
   ];
   sculptBoth(g, hand, ["handL", "idxL1", "idxL2", "fingL1", "fingL2", "thumbL"], 0.011);
 
-  // ---- perna: coxa de pano, joelheira grande, grevas e botas largas com dobra
-  const leg: Prim[] = [
-    cone(P("thighL", 0, 0.01), P("thighL2", 0, -0.02), 0.105, 0.09, W.cloth, 0.03),
-    cone(P("thighL2", 0, -0.02), P("shinL", 0, 0.03), 0.09, 0.075, W.cloth, 0.03),
-    ell(P("shinL", 0, 0.0, 0.05), [0.068, 0.07, 0.05], W.steel, 0.015),
-    cone(P("shinL", 0, 0.06, 0.08), P("shinL", 0, 0.1, 0.1), 0.03, 0.008, W.gold, 0.01),
-    cone(P("shinL", 0, -0.05), P("shinL2", 0, -0.02), 0.068, 0.072, W.steelM, 0.03),
-    cone(P("shinL2", 0, 0.02), P("footL", 0, 0.02), 0.085, 0.08, W.boot, 0.03),
-    ell(P("shinL2", 0, 0.05, 0), [0.1, 0.035, 0.1], W.leather, 0.02),
-    ell(P("footL", 0, 0.0, 0.05), [0.078, 0.06, 0.13], W.boot, 0.03),
-    ell(P("toeL", 0, 0.0, 0.03), [0.07, 0.05, 0.075], W.boot, 0.03),
-    paint(ell(P("footL", 0, -0.05, 0.06), [0.1, 0.016, 0.22], W.leatherD)),
-    paint(ring(P("shinL2", 0, 0.05), 0.1, 0.012, W.gold, 0)),
-  ];
+  // ---- pernas
+  const leg: Prim[] = [];
+  const tk = fem ? 0.88 : 1;
+  leg.push(cone(P("thighL", 0, 0.01), P("thighL2", 0, -0.02), 0.105 * tk, 0.09 * tk, L.pants, 0.03), cone(P("thighL2", 0, -0.02), P("shinL", 0, 0.03), 0.09 * tk, 0.075 * tk, L.pants, 0.03));
+  if (plateLike) {
+    leg.push(ell(P("shinL", 0, 0.0, 0.05), [0.068, 0.07, 0.05], L.metal, 0.015), cone(P("shinL", 0, 0.06, 0.08), P("shinL", 0, 0.1, 0.1), 0.03, 0.008, L.trim, 0.01), cone(P("shinL", 0, -0.05), P("shinL2", 0, -0.02), 0.068, 0.072, L.metalD, 0.03));
+  } else {
+    leg.push(cone(P("shinL", 0, -0.02), P("shinL2", 0, -0.02), 0.07 * tk, 0.062 * tk, L.pants, 0.03));
+  }
+  const fur = L.armor === "bare";
+  leg.push(
+    cone(P("shinL2", 0, fem ? 0.1 : 0.02), P("footL", 0, 0.02), 0.085 * tk, 0.08 * tk, L.boot, 0.03),
+    ell(P("shinL2", 0, fem ? 0.12 : 0.05, 0), [fur ? 0.115 : 0.1 * tk, fur ? 0.06 : 0.035, fur ? 0.115 : 0.1 * tk], fur ? L.cloth : L.leather, 0.02),
+    ell(P("footL", 0, 0.0, 0.05), [0.078 * tk, 0.06, 0.13 * tk], L.boot, 0.03),
+    ell(P("toeL", 0, 0.0, 0.03), [0.07 * tk, 0.05, 0.075 * tk], L.boot, 0.03),
+    paint(ell(P("footL", 0, -0.05, 0.06), [0.1, 0.016, 0.22], L.leatherD)),
+  );
+  if (!fur) leg.push(paint(ring(P("shinL2", 0, fem ? 0.12 : 0.05), 0.1 * tk, 0.012, L.trim, 0)));
   sculptBoth(g, leg, ["hips", "thighL", "thighL2", "shinL", "shinL2", "footL", "toeL"], 0.018);
 
-  // ---- tabardo azul com barra dourada e capa vermelha larga (duas metades com física)
+  // ---- panos: tabardo (ou saiote/robe longo) e capa
   const hipY = restHead("hips").y;
-  g.push(skin(softCloth([0, hipY - 0.02, 0.17], 0.22, 0.3, 0.3, 1, 6, 12, 0.8), ["hips", "tabardF1", "tabardF2"], W.blue, 6));
-  g.push(skin(softCloth([0, hipY - 0.02, -0.17], 0.24, 0.3, 0.3, -1, 6, 12, 0.8), ["hips", "tabardB1", "tabardB2"], W.blueD, 6));
-  const c1 = restHead("cape1");
-  const s1 = restHead("scarf1");
-  g.push(skin(softCloth([c1.x + 0.06, c1.y + 0.03, c1.z - 0.01], 0.26, 0.7, 0.12, -1, 4, 18, 1.15), ["chest2", "cape1", "cape2", "cape3", "cape4", "cape5"], W.red, 6));
-  g.push(skin(softCloth([s1.x - 0.06, s1.y + 0.03, s1.z - 0.012], 0.26, 0.58, 0.12, -1, 4, 15, 1.15), ["chest2", "scarf1", "scarf2", "scarf3", "scarf4"], W.redD, 6));
+  if (L.armor === "robe") {
+    g.push(skin(softCloth([0, hipY + 0.02, 0.15], 0.34, 0.86, 0.32, 1, 8, 20, 1.55), ["hips", "tabardF1", "tabardF2"], L.cloth, 6));
+    g.push(skin(softCloth([0, hipY + 0.02, -0.15], 0.36, 0.86, 0.32, -1, 8, 20, 1.55), ["hips", "tabardB1", "tabardB2"], L.clothD, 6));
+  } else if (L.armor === "bare") {
+    g.push(skin(softCloth([0, hipY - 0.02, 0.16], 0.26, 0.34, 0.3, 1, 6, 12, 0.9), ["hips", "tabardF1", "tabardF2"], L.leather, 6));
+    g.push(skin(softCloth([0, hipY - 0.02, -0.16], 0.28, 0.34, 0.3, -1, 6, 12, 0.9), ["hips", "tabardB1", "tabardB2"], L.leatherD, 6));
+  } else {
+    g.push(skin(softCloth([0, hipY - 0.02, 0.17], fem ? 0.18 : 0.22, 0.3, 0.3, 1, 6, 12, 0.8), ["hips", "tabardF1", "tabardF2"], L.cloth, 6));
+    g.push(skin(softCloth([0, hipY - 0.02, -0.17], fem ? 0.2 : 0.24, 0.3, 0.3, -1, 6, 12, 0.8), ["hips", "tabardB1", "tabardB2"], L.clothD, 6));
+  }
+  if (L.cape) {
+    const c1 = restHead("cape1");
+    const s1 = restHead("scarf1");
+    g.push(skin(softCloth([c1.x + 0.06, c1.y + 0.03, c1.z - 0.01], 0.26, 0.7, 0.12, -1, 4, 18, 1.15), ["chest2", "cape1", "cape2", "cape3", "cape4", "cape5"], L.cape[0], 6));
+    g.push(skin(softCloth([s1.x - 0.06, s1.y + 0.03, s1.z - 0.012], 0.26, 0.58, 0.12, -1, 4, 15, 1.15), ["chest2", "scarf1", "scarf2", "scarf3", "scarf4"], L.cape[1], 6));
+  }
   return mergeGeometries(g)!;
 }
 
@@ -395,7 +552,10 @@ function buildDummy(): Geo {
 }
 
 export type BodyDef = () => Geo;
-export const WARRIOR_PARTS: BodyDef = buildWarrior;
+export const CLASS_BODIES = Object.fromEntries(
+  (Object.keys(HERO_LOOKS) as WeaponId[]).map((k) => [k, () => buildHero(HERO_LOOKS[k])]),
+) as Record<WeaponId, BodyDef>;
+export const WARRIOR_PARTS: BodyDef = CLASS_BODIES.sword;
 export const DUMMY_PARTS: BodyDef = buildDummy;
 
 const geometryCache = new Map<BodyDef, Geo>();
@@ -444,7 +604,7 @@ function blade(len: number, width: number, z0: number, tipLen: number, thick = 0
 }
 
 function buildWeapon(id: WeaponId): Geo {
-  const gold = W.gold;
+  const gold = "#f2bd3e";
   const leatherD = "#4a2d18";
   if (id === "sword") {
     return mergeGeometries([
@@ -600,6 +760,11 @@ export class Rig {
     if (opts.face) this.face = new Face(this.bones.head);
   }
 
+  // troca o corpo (outra classe) mantendo esqueleto, pose e materiais
+  setBody(def: BodyDef) {
+    this.mesh.geometry = bodyGeometry(def);
+  }
+
   setWeapon(id: WeaponId) {
     if (this.weaponId === id) return;
     if (this.weapon) this.weapon.removeFromParent();
@@ -616,6 +781,7 @@ export class Rig {
   // copia a pose (ossos + transform + arma) de outro rig — usado pelas pós-imagens
   copyPoseFrom(src: Rig) {
     if (src.weaponId && src.weaponId !== this.weaponId) this.setWeapon(src.weaponId);
+    if (this.mesh.geometry !== src.mesh.geometry) this.mesh.geometry = src.mesh.geometry;
     this.group.position.copy(src.group.position);
     this.group.quaternion.copy(src.group.quaternion);
     for (let i = 0; i < this.boneList.length; i++) {

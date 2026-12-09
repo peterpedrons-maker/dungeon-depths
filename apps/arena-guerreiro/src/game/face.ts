@@ -110,15 +110,31 @@ const CELLS: Record<Expr, string[]> = {
   ],
 };
 
+export type FaceVariant = "male" | "fem";
+const atlases: Partial<Record<FaceVariant, THREE.CanvasTexture>> = {};
+// rosto feminino: sobrancelha fina, cílios, boca menor
+function femCells(): Record<Expr, string[]> {
+  const out = {} as Record<Expr, string[]>;
+  for (const e of ORDER) {
+    out[e] = CELLS[e].map((row, y) => {
+      if (y === 3 && (e === "neutral" || e === "shout" || e === "happy")) return "....kkk..kkk....";
+      if (y === 4 && (e === "neutral" || e === "angry" || e === "shout")) return "..k..........k..";
+      if (y === 10 && e === "neutral") return ".......mm.......";
+      return row;
+    });
+  }
+  return out;
+}
 let atlas: THREE.CanvasTexture | null = null;
-function faceAtlas(): THREE.CanvasTexture {
-  if (atlas) return atlas;
+function faceAtlas(variant: FaceVariant = "male"): THREE.CanvasTexture {
+  if (atlases[variant]) return atlases[variant]!;
+  const cells = variant === "fem" ? femCells() : CELLS;
   const cv = document.createElement("canvas");
   cv.width = CW * ORDER.length;
   cv.height = CH;
   const g = cv.getContext("2d")!;
   ORDER.forEach((e, i) => {
-    CELLS[e].forEach((row, y) => {
+    cells[e].forEach((row, y) => {
       for (let x = 0; x < CW; x++) {
         const c = PAL[row[x]];
         if (!c) continue;
@@ -132,6 +148,7 @@ function faceAtlas(): THREE.CanvasTexture {
   atlas.magFilter = THREE.NearestFilter;
   atlas.minFilter = THREE.NearestFilter;
   atlas.generateMipmaps = false;
+  atlases[variant] = atlas;
   return atlas;
 }
 
@@ -182,6 +199,15 @@ export class Face {
     if (e === this.expr && this.tex.offset.x === ORDER.indexOf(e) / ORDER.length) return;
     this.expr = e;
     this.tex.offset.set(ORDER.indexOf(e) / ORDER.length, 0);
+  }
+
+  setVariant(v: FaceVariant) {
+    const off = this.tex.offset.clone();
+    this.tex = faceAtlas(v).clone();
+    this.tex.repeat.set(1 / ORDER.length, 1);
+    this.tex.offset.copy(off);
+    this.tex.needsUpdate = true;
+    (this.mesh.material as THREE.MeshBasicMaterial).map = this.tex;
   }
 
   // expressão momentânea (ex.: grito numa skill) que dura `t` segundos

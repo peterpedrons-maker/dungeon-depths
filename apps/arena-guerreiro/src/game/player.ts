@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { Animator, BONE_IDX } from "./anim";
 import { JiggleChain } from "./jiggle";
 import { CLIPS } from "./clips";
-import { Rig, WARRIOR_PARTS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, ARM_UPPER, ARM_LOWER, type WeaponId } from "./rig";
+import { Rig, WARRIOR_PARTS, CLASS_BODIES, HERO_LOOKS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, ARM_UPPER, ARM_LOWER, type WeaponId } from "./rig";
 import { Articulation, HERO_SPRINGS, type HandPose } from "./articulation";
 import type { Expr } from "./face";
-import type { ShotKind } from "./projectiles";
+import { Projectiles, type Proj, type ShotKind } from "./projectiles";
 import { ARENA_HALF } from "./world";
 import { sfx } from "./audio";
 import { turnToward, type Enemy } from "./enemy";
@@ -20,7 +20,8 @@ type MoveName =
   | "gs1" | "gs2" | "gs3" | "gsLauncher" | "gsAir1" | "gsAir2"
   | "ax1" | "ax2" | "ax3" | "axLauncher" | "axAir1" | "axAir2"
   | "bow1" | "bow2" | "bow3" | "bowLaunch" | "bowAir" | "bowAirK" | "bowFan" | "bowPierce" | "bowRain" | "bowBomb"
-  | "st1" | "st2" | "st3" | "stLaunch" | "stAir" | "stNova" | "stChain" | "stMeteor" | "stOrb";
+  | "st1" | "st2" | "st3" | "stLaunch" | "stAir" | "stNova" | "stChain" | "stMeteor" | "stOrb"
+  | "warcry" | "fury" | "divine" | "consecrate" | "judgment" | "aurora" | "axeThrow";
 
 interface MoveDef {
   clip: string;
@@ -127,6 +128,15 @@ const MOVES: Record<MoveName, MoveDef> = {
   stChain: shot("staffCast", 0.5, 0.15, "chain"),
   stMeteor: shot("staffBig", 0.8, 0.36, "meteor", { cancel: 0.56, recover: 0.6 }),
   stOrb: shot("staffBig", 0.8, 0.36, "shot:orb", { cancel: 0.56, recover: 0.6 }),
+
+  // ---------------------------------------------------------------- skills das classes
+  warcry: { clip: "warcry", dur: 0.95, hits: [], cancel: 0.7, recover: 0.72, sfx: [[0.3, "heavySwing"]], events: [[0.36, "warcry"]], fade: 0.06 },
+  fury: { clip: "warcry", dur: 0.95, hits: [], cancel: 0.7, recover: 0.72, sfx: [[0.3, "heavySwing"]], events: [[0.36, "fury"]], fade: 0.06 },
+  divine: { clip: "divine", dur: 0.95, hits: [], cancel: 0.75, recover: 0.78, events: [[0.05, "charge"], [0.42, "divine"]] },
+  consecrate: { clip: "consecrate", dur: 0.85, hits: [], cancel: 0.62, recover: 0.66, trail: [0.18, 0.34, "#ffe28a"], events: [[0.32, "consecrate"]] },
+  judgment: { clip: "judgment", dur: 0.85, hits: [], cancel: 0.62, recover: 0.66, trail: [0.3, 0.46, "#fff0a0"], events: [[0.06, "charge"], [0.44, "judgment"]], ranged: 12 },
+  aurora: { clip: "celestial", dur: 1.02, hits: [{ range: 2.4, arc: 75, dmg: 20, kb: 4, heavy: true, hitstop: 0.06, shake: 0.2, t0: 0.55, t1: 0.66 }], cancel: 0.86, recover: 0.86, trail: [0.5, 0.72, "#ffe28a"], events: [[0.04, "charge"], [0.59, "aurora"]] },
+  axeThrow: { clip: "axeThrow", dur: 0.62, hits: [], cancel: 0.42, recover: 0.46, sfx: [[0.26, "heavySwing"]], events: [[0.3, "axeThrow"]], ranged: 12 },
 };
 
 interface Moveset {
@@ -136,18 +146,31 @@ interface Moveset {
   // K no ar: mergulho (golpe pesado) ou um golpe aéreo próprio
   airHeavy: MoveName | "plunge";
   idle: string;
-  skills: { name: string; cd: number; move: MoveName | "whirl" | "dash" }[];
+  skills: { name: string; cd: number; move: MoveName | "whirl" | "dash" | "leap" }[];
 }
-const MELEE_SKILLS: Moveset["skills"] = [
-  { name: "Redemoinho", cd: 4.5, move: "whirl" },
+// cada arma é uma classe, com 4 skills próprias
+const WARRIOR_SKILLS: Moveset["skills"] = [
   { name: "Investida", cd: 3, move: "dash" },
-  { name: "Terremoto", cd: 6, move: "quake" },
+  { name: "Redemoinho", cd: 4.5, move: "whirl" },
+  { name: "Grito de Guerra", cd: 10, move: "warcry" },
   { name: "Lâmina Celestial", cd: 8, move: "celestial" },
 ];
+const PALADIN_SKILLS: Moveset["skills"] = [
+  { name: "Julgamento", cd: 4, move: "judgment" },
+  { name: "Escudo Divino", cd: 12, move: "divine" },
+  { name: "Consagração", cd: 7, move: "consecrate" },
+  { name: "Aurora", cd: 8, move: "aurora" },
+];
+const BARBARIAN_SKILLS: Moveset["skills"] = [
+  { name: "Fúria", cd: 12, move: "fury" },
+  { name: "Machado Giratório", cd: 4, move: "axeThrow" },
+  { name: "Salto Devastador", cd: 6, move: "leap" },
+  { name: "Terremoto", cd: 7, move: "quake" },
+];
 export const MOVESETS: Record<WeaponId, Moveset> = {
-  sword: { ground: ["a1", "a2", "a3", "a4"], launcher: "launcher", air: ["air1", "air2", "air3"], airHeavy: "plunge", idle: "idle", skills: MELEE_SKILLS },
-  greatsword: { ground: ["gs1", "gs2", "gs3"], launcher: "gsLauncher", air: ["gsAir1", "gsAir2"], airHeavy: "plunge", idle: "gsIdle", skills: MELEE_SKILLS },
-  axe: { ground: ["ax1", "ax2", "ax3"], launcher: "axLauncher", air: ["axAir1", "axAir2"], airHeavy: "plunge", idle: "axIdle", skills: MELEE_SKILLS },
+  sword: { ground: ["a1", "a2", "a3", "a4"], launcher: "launcher", air: ["air1", "air2", "air3"], airHeavy: "plunge", idle: "idle", skills: WARRIOR_SKILLS },
+  greatsword: { ground: ["gs1", "gs2", "gs3"], launcher: "gsLauncher", air: ["gsAir1", "gsAir2"], airHeavy: "plunge", idle: "gsIdle", skills: PALADIN_SKILLS },
+  axe: { ground: ["ax1", "ax2", "ax3"], launcher: "axLauncher", air: ["axAir1", "axAir2"], airHeavy: "plunge", idle: "axIdle", skills: BARBARIAN_SKILLS },
   bow: {
     ground: ["bow1", "bow2", "bow3"], launcher: "bowLaunch", air: ["bowAir", "bowAir", "bowAirK"], airHeavy: "bowAirK", idle: "bowIdle",
     skills: [
@@ -158,7 +181,7 @@ export const MOVESETS: Record<WeaponId, Moveset> = {
     ],
   },
   staff: {
-    ground: ["st1", "st2", "st3"], launcher: "stLaunch", air: ["stAir", "stAir", "stAir"], airHeavy: "plunge", idle: "idle",
+    ground: ["st1", "st2", "st3"], launcher: "stLaunch", air: ["stAir", "stAir", "stAir"], airHeavy: "plunge", idle: "stIdle",
     skills: [
       { name: "Nova Gélida", cd: 4.5, move: "stNova" },
       { name: "Corrente de Raios", cd: 3, move: "stChain" },
@@ -168,14 +191,17 @@ export const MOVESETS: Record<WeaponId, Moveset> = {
   },
 };
 export const WEAPON_LIST: { id: WeaponId; name: string }[] = [
-  { id: "sword", name: "Espada" },
-  { id: "greatsword", name: "Montante" },
-  { id: "axe", name: "Machado" },
-  { id: "bow", name: "Arco" },
-  { id: "staff", name: "Cajado" },
+  { id: "sword", name: "Guerreiro" },
+  { id: "greatsword", name: "Paladino" },
+  { id: "axe", name: "Bárbaro" },
+  { id: "bow", name: "Caçadora" },
+  { id: "staff", name: "Mago" },
 ];
 
-type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote" | "hurt";
+type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote" | "hurt" | "leap";
+
+// cor de cada classe (rastro, auras, luzes)
+export const CLASS_COLOR: Record<WeaponId, string> = { sword: "#9fe0ff", greatsword: "#ffe28a", axe: "#ff7a4a", bow: "#b8ff9a", staff: "#c79aff" };
 
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -228,6 +254,15 @@ export class Player {
   private hurtFlash = 0;
   private qb = new THREE.Quaternion();
   private stepT = 0;
+  // buffs e efeitos das skills
+  private warcryT = 0;
+  private furyT = 0;
+  private divineT = 0;
+  private auraT = 0;
+  private zones: { pos: THREE.Vector3; t: number; tick: number }[] = [];
+  private leapFrom = new THREE.Vector3();
+  private leapTo = new THREE.Vector3();
+  private axeProj: Proj | null = null;
   private swordMat: THREE.MeshToonMaterial;
   private tmpA = new THREE.Vector3();
   private tmpB = new THREE.Vector3();
@@ -340,10 +375,23 @@ export class Player {
     return this.set.skills;
   }
 
+  // corrida própria de cada classe (como carrega a arma)
+  get runClip() {
+    return CLIPS[({ sword: "run", greatsword: "runGs", axe: "runAx", bow: "runBow", staff: "runSt" } as const)[this.weapon]];
+  }
+
+  // multiplicador de dano dos buffs (Grito de Guerra, Fúria)
+  get dmgMul() {
+    return (this.warcryT > 0 ? 1.3 : 1) * (this.furyT > 0 ? 1.25 : 1);
+  }
+
   setWeapon(id: WeaponId, ctx?: GameCtx) {
     if (id === this.weapon) return;
     this.weapon = id;
     this.rig.setWeapon(id);
+    // cada arma é uma classe: troca o corpo/roupa e o rosto
+    this.rig.setBody(CLASS_BODIES[id]);
+    this.rig.face?.setVariant(HERO_LOOKS[id].female ? "fem" : "male");
     this.comboStep = 0;
     this.airStep = 0;
     this.lastMoveLabel = WEAPON_LIST.find((w) => w.id === id)!.name;
@@ -369,7 +417,10 @@ export class Player {
 
   // golpe de inimigo: cambaleia, é empurrado e fica invulnerável por um instante
   takeHit(dir: THREE.Vector3, ctx: GameCtx): boolean {
-    if (this.invuln > 0 || this.state === "roll" || this.state === "dash" || this.state === "whirl" || this.state === "plunge") return false;
+    if (this.invuln > 0 || this.divineT > 0 || this.state === "roll" || this.state === "dash" || this.state === "whirl" || this.state === "plunge" || this.state === "leap") {
+      if (this.divineT > 0) ctx.vfx.impact(this.pos.clone().setY(1.0), false, "#ffe28a");
+      return false;
+    }
     this.state = "hurt";
     this.stateT = 0;
     this.move = null;
@@ -402,6 +453,16 @@ export class Player {
     if (this.flipping > 0) this.flipping -= dt;
     this.invuln = Math.max(0, this.invuln - dt);
     this.hurtFlash = Math.max(0, this.hurtFlash - dt);
+    this.warcryT = Math.max(0, this.warcryT - dt);
+    this.furyT = Math.max(0, this.furyT - dt);
+    this.divineT = Math.max(0, this.divineT - dt);
+    this.updateBuffs(dt, ctx);
+    // machado voltou pra mão
+    if (this.axeProj && Projectiles.dead(this.axeProj)) {
+      this.axeProj = null;
+      if (this.rig.weapon) this.rig.weapon.visible = true;
+      sfx.swing(0.8);
+    }
 
     // troca de arma (no chão, no ar ou parado — não no meio de um golpe)
     if (this.state === "ground" || this.state === "air" || this.state === "emote") {
@@ -428,7 +489,11 @@ export class Player {
         this.updateAir(dt, ctx, dir, hasDir);
         break;
       case "attack":
-        this.updateAttack(dt, ctx, dir, hasDir);
+        // Fúria: golpes 30% mais rápidos
+        this.updateAttack(this.furyT > 0 ? dt * 1.3 : dt, ctx, dir, hasDir);
+        break;
+      case "leap":
+        this.updateLeap(dt, ctx);
         break;
       case "roll":
         this.updateRoll(dt, ctx);
@@ -463,7 +528,7 @@ export class Player {
     this.pos.x = THREE.MathUtils.clamp(this.pos.x, -ARENA_HALF, ARENA_HALF);
     this.pos.z = THREE.MathUtils.clamp(this.pos.z, -ARENA_HALF, ARENA_HALF);
 
-    this.anim.update(dt);
+    this.anim.update(this.state === "attack" && this.furyT > 0 ? dt * 1.3 : dt);
     this.layerLegs(dt, dir, hasDir);
     this.proceduralPolish(dt, ctx);
     this.handPoses();
@@ -494,7 +559,7 @@ export class Player {
     // rastro da arma
     const info = WEAPON_INFO[this.weapon];
     const wp = this.rig.weapon!;
-    if (info.trail) {
+    if (info.trail && wp.visible) {
       wp.localToWorld(this.tmpA.set(...info.trail[0]));
       wp.localToWorld(this.tmpB.set(...info.trail[1]));
       ctx.vfx.trail.push(this.tmpA, this.tmpB, ctx.now);
@@ -505,7 +570,7 @@ export class Player {
   private leftHandIK(dt: number) {
     const info = WEAPON_INFO[this.weapon];
     const twoHandState =
-      (this.state === "ground" && Math.hypot(this.vel.x, this.vel.z) < 1.2) ||
+      (this.state === "ground" && (Math.hypot(this.vel.x, this.vel.z) < 1.2 || this.weapon === "greatsword" || this.weapon === "axe")) ||
       this.state === "attack" ||
       this.state === "whirl" ||
       this.state === "dash" ||
@@ -730,7 +795,7 @@ export class Player {
     const speed = Math.hypot(this.vel.x, this.vel.z);
     if (hasDir) this.facing = turnToward(this.facing, Math.atan2(dir.x, dir.z), 15 * dt);
     if (speed > 0.8) {
-      this.anim.play(CLIPS.run, 0.12, Math.max(0.7, speed / RUN_SPEED), false);
+      this.anim.play(this.runClip, 0.12, Math.max(0.7, speed / RUN_SPEED), false);
       this.stepT -= dt;
       if (this.stepT <= 0) {
         this.stepT = 0.14;
@@ -747,7 +812,7 @@ export class Player {
       this.idleT = 0;
     } else {
       // freada brusca: derrapa antes de parar
-      if (this.prevSpeed > 5 && !hasDir && this.anim.clip === CLIPS.run) {
+      if (this.prevSpeed > 5 && !hasDir && this.anim.clip === this.runClip) {
         this.anim.play(CLIPS.skid, 0.06);
         ctx.vfx.dustBurst(this.pos, 8, 2);
       }
@@ -869,7 +934,8 @@ export class Player {
     // rastro ativo só na janela do corte
     const tr = m.trail;
     ctx.vfx.trail.active = !!tr && t >= tr[0] && t <= tr[1];
-    if (tr) ctx.vfx.trail.color.set(tr[2]);
+    // rastro na cor da classe (vermelho em Fúria); finalizadores dourados misturam
+    if (tr) ctx.vfx.trail.color.set(this.furyT > 0 ? "#ff4a2a" : CLASS_COLOR[this.weapon]).lerp(new THREE.Color(tr[2]), 0.25);
 
     // encadeamento / cancelamentos
     if (t >= m.cancel) {
@@ -921,7 +987,7 @@ export class Player {
     this.ghostT -= dt;
     if (this.ghostT <= 0 && f < 0.75) {
       this.ghostT = 0.05;
-      ctx.vfx.afterimage(this.rig, "#7fdcff", 0.25);
+      ctx.vfx.afterimage(this.rig, CLASS_COLOR[this.weapon], 0.25);
     }
     if (this.stateT > 0.3 && ctx.input.peek("attack")) {
       ctx.input.take("attack");
@@ -939,7 +1005,7 @@ export class Player {
     this.spin += 20 * dt;
     if (hasDir) this.pos.addScaledVector(dir, 3.4 * dt);
     ctx.vfx.trail.active = true;
-    ctx.vfx.trail.color.set("#9ff3ff");
+    ctx.vfx.trail.color.set(CLASS_COLOR[this.weapon]);
     this.whirlTick -= dt;
     if (this.whirlTick <= 0) {
       this.whirlTick = 0.12;
@@ -983,7 +1049,7 @@ export class Player {
     this.ghostT -= dt;
     if (this.ghostT <= 0) {
       this.ghostT = 0.022;
-      ctx.vfx.afterimage(this.rig, "#59b8ff", 0.32, 0.6);
+      ctx.vfx.afterimage(this.rig, CLASS_COLOR[this.weapon], 0.32, 0.6);
     }
     ctx.vfx.spark({
       pos: this.tmpB.copy(this.pos).setY(0.1 + Math.random() * 1.4),
@@ -1106,7 +1172,13 @@ export class Player {
       if (this.cooldowns[i] > 0) continue;
       const sk = this.set.skills[i];
       this.cooldowns[i] = sk.cd;
-      if (sk.move !== "whirl" && sk.move !== "dash") {
+      if (sk.move === "leap") {
+        this.startLeap(ctx, dir, hasDir);
+      } else if (sk.move !== "whirl" && sk.move !== "dash") {
+        if (sk.move === "axeThrow" && this.axeProj) {
+          this.cooldowns[i] = 0;
+          continue;
+        }
         this.aim(ctx, dir, hasDir, 14);
         this.startMove(sk.move, ctx, dir, hasDir, true);
       } else if (sk.move === "whirl") {
@@ -1293,6 +1365,8 @@ export class Player {
       ctx.shake(0.65);
       ctx.flash(0.3, "#ffc27a");
       sfx.slam();
+    } else if (this.classEvent(id, ctx)) {
+      return;
     } else if (id === "charge") {
       this.charging = true;
       sfx.charge();
@@ -1304,6 +1378,204 @@ export class Player {
       ctx.shake(0.35);
       ctx.flash(0.22, "#b8f0ff");
       sfx.release();
+    }
+  }
+
+  // ------------------------------------------------------------------ skills das classes
+  private classEvent(id: string, ctx: GameCtx): boolean {
+    const f = this.forward;
+    const chest = this.pos.clone().setY(this.pos.y + 1.1);
+    const shock = (color: string, radius: number, dmg: number, kb: number, launch = 0) => {
+      for (const e of ctx.enemies) {
+        if (!e.alive) continue;
+        const d = new THREE.Vector3(e.pos.x - this.pos.x, 0, e.pos.z - this.pos.z);
+        if (d.length() > radius + e.radius || e.pos.y > 3) continue;
+        if (d.lengthSq() < 1e-4) d.copy(f);
+        ctx.applyHit(e, { t0: 0, t1: 0, range: 0, arc: 180, dmg, kb, launch: launch || undefined, heavy: true, hitstop: 0.08, shake: 0.15 }, d.normalize());
+      }
+      ctx.vfx.ring(this.pos, radius, 0.4, color, 0.3);
+      ctx.vfx.ring(this.pos, radius * 0.7, 0.3, "#ffffff", 0.2);
+    };
+    switch (id) {
+      case "warcry":
+        this.warcryT = 8;
+        shock("#ff6a4a", 3.2, 4, 5);
+        ctx.vfx.light(chest, "#ff7a4a", 9, 0.5, 7);
+        ctx.shake(0.4);
+        ctx.flash(0.15, "#ff8a6a");
+        this.rig.face?.flash("shout", 0.8);
+        for (let i = 0; i < 30; i++) {
+          const a = (i / 30) * Math.PI * 2;
+          ctx.vfx.spark({ pos: chest, vel: new THREE.Vector3(Math.cos(a) * 9, 1 + Math.random() * 2, Math.sin(a) * 9), color: "#fff0d0", color2: "#ff4a2a", life: 0.4, size: 3, drag: 3 });
+        }
+        sfx.slam();
+        return true;
+      case "fury":
+        this.furyT = 8;
+        shock("#ff3a2a", 2.6, 6, 3);
+        ctx.vfx.light(chest, "#ff3a2a", 10, 0.6, 7);
+        ctx.shake(0.45);
+        ctx.flash(0.2, "#ff4a3a");
+        this.rig.face?.flash("shout", 1);
+        for (let i = 0; i < 40; i++) ctx.vfx.spark({ pos: this.pos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.2, 0.1, (Math.random() - 0.5) * 1.2)), vel: new THREE.Vector3((Math.random() - 0.5) * 3, 4 + Math.random() * 5, (Math.random() - 0.5) * 3), color: "#ffd08a", color2: "#ff2a1a", life: 0.7, size: 3, drag: 1.5 });
+        sfx.slam();
+        return true;
+      case "divine":
+        this.charging = false;
+        this.divineT = 4;
+        ctx.vfx.bubble(this.pos, "#ffd86a", 4);
+        ctx.vfx.pillar(this.pos.clone(), "#ffe28a", 0.6, 1.3);
+        shock("#ffe28a", 2.4, 6, 6);
+        ctx.flash(0.2, "#fff2b0");
+        sfx.release();
+        return true;
+      case "consecrate": {
+        const c = this.pos.clone().addScaledVector(f, 0.9).setY(0);
+        this.zones.push({ pos: c, t: 4.5, tick: 0 });
+        ctx.vfx.zone(c, 3, "#ffd04a", 4.5);
+        ctx.vfx.crack(c, 1.6);
+        ctx.vfx.light(c.clone().setY(0.8), "#ffd04a", 9, 0.5, 7);
+        ctx.shake(0.3);
+        sfx.slam();
+        return true;
+      }
+      case "judgment": {
+        this.charging = false;
+        const t = this.rangedTarget(ctx, 12);
+        const c = t ? t.pos.clone().setY(0) : this.pos.clone().addScaledVector(f, 4).setY(0);
+        ctx.vfx.pillar(c, "#fff0a0", 0.75, 1.0);
+        ctx.vfx.crack(c, 2);
+        for (let i = 0; i < 24; i++) ctx.vfx.spark({ pos: c.clone().setY(0.2), vel: new THREE.Vector3((Math.random() - 0.5) * 6, 6 + Math.random() * 8, (Math.random() - 0.5) * 6), color: "#ffffff", color2: "#ffcf4a", life: 0.6, size: 3, gravity: 6, drag: 1 });
+        for (const e of ctx.enemies) {
+          if (!e.alive) continue;
+          const d = new THREE.Vector3(e.pos.x - c.x, 0, e.pos.z - c.z);
+          if (d.length() > 1.6 + e.radius) continue;
+          ctx.applyHit(e, { t0: 0, t1: 0, range: 0, arc: 180, dmg: 26, kb: 1, launch: 11, heavy: true, hitstop: 0.12, shake: 0.3 }, d.lengthSq() > 1e-4 ? d.normalize() : f.clone());
+        }
+        ctx.shake(0.4);
+        ctx.flash(0.18, "#fff4c0");
+        sfx.release();
+        return true;
+      }
+      case "aurora": {
+        this.charging = false;
+        const p = this.pos.clone().addScaledVector(f, 1.0).setY(0);
+        ctx.vfx.wave(p, f.clone(), "#ffcf4a", 1.25);
+        ctx.vfx.ring(this.pos, 2.8, 0.3, "#ffe28a");
+        ctx.vfx.light(chest, "#ffd86a", 10, 0.5, 8);
+        ctx.shake(0.35);
+        ctx.flash(0.22, "#fff0b0");
+        sfx.release();
+        return true;
+      }
+      case "axeThrow": {
+        const t = this.rangedTarget(ctx, 12);
+        const from = this.pos.clone().setY(this.pos.y + 1.2).addScaledVector(f, 0.5);
+        const d = t ? t.chest(new THREE.Vector3()).sub(from).setY(0) : f.clone();
+        if (t) this.facing = Math.atan2(d.x, d.z);
+        this.axeProj = ctx.projectiles.fire("axe", from, d.normalize(), null, this.pos);
+        if (this.rig.weapon) this.rig.weapon.visible = false;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // auras dos buffs, consagração causando dano por tempo
+  private updateBuffs(dt: number, ctx: GameCtx) {
+    this.auraT -= dt;
+    if (this.auraT <= 0 && (this.warcryT > 0 || this.furyT > 0 || this.divineT > 0)) {
+      this.auraT = 0.04;
+      const col = this.furyT > 0 ? ["#ffd08a", "#ff2a1a"] : this.divineT > 0 ? ["#ffffff", "#ffcf4a"] : ["#ffe0c0", "#ff6a3a"];
+      const a = Math.random() * Math.PI * 2;
+      const r = 0.35 + Math.random() * 0.3;
+      ctx.vfx.spark({
+        pos: this.pos.clone().add(new THREE.Vector3(Math.cos(a) * r, 0.1 + Math.random() * 1.6, Math.sin(a) * r)),
+        vel: new THREE.Vector3(0, 1.5 + Math.random() * 1.5, 0),
+        color: col[0],
+        color2: col[1],
+        life: 0.5,
+        size: 2,
+        drag: 1,
+      });
+    }
+    for (const z of this.zones) {
+      z.t -= dt;
+      z.tick -= dt;
+      if (Math.random() < dt * 30) {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * 2.9;
+        ctx.vfx.spark({ pos: z.pos.clone().add(new THREE.Vector3(Math.cos(a) * r, 0.05, Math.sin(a) * r)), vel: new THREE.Vector3(0, 1.5 + Math.random() * 2, 0), color: "#fff6c8", color2: "#ffb82a", life: 0.6, size: 2, drag: 0.5 });
+      }
+      if (z.tick <= 0) {
+        z.tick = 0.5;
+        for (const e of ctx.enemies) {
+          if (!e.alive) continue;
+          const d = new THREE.Vector3(e.pos.x - z.pos.x, 0, e.pos.z - z.pos.z);
+          if (d.length() > 3 + e.radius || e.pos.y > 2) continue;
+          ctx.applyHit(e, { t0: 0, t1: 0, range: 0, arc: 180, dmg: 5, kb: 0.4, hitstop: 0.01, shake: 0.02 }, d.lengthSq() > 1e-4 ? d.normalize() : this.forward.clone());
+        }
+      }
+    }
+    this.zones = this.zones.filter((z) => z.t > 0);
+  }
+
+  // salto devastador: arco até o alvo e cai esmagando (área + lançamento)
+  private startLeap(ctx: GameCtx, dir: THREE.Vector3, hasDir: boolean) {
+    const t = this.rangedTarget(ctx, 9);
+    this.leapFrom.copy(this.pos);
+    if (t) this.leapTo.set(t.pos.x, 0, t.pos.z).addScaledVector(new THREE.Vector3(this.pos.x - t.pos.x, 0, this.pos.z - t.pos.z).normalize(), 0.9);
+    else this.leapTo.copy(this.pos).addScaledVector(hasDir ? dir.clone().normalize() : this.forward, 5).setY(0);
+    this.leapTo.x = THREE.MathUtils.clamp(this.leapTo.x, -ARENA_HALF, ARENA_HALF);
+    this.leapTo.z = THREE.MathUtils.clamp(this.leapTo.z, -ARENA_HALF, ARENA_HALF);
+    const d = this.leapTo.clone().sub(this.pos);
+    if (d.lengthSq() > 0.01) this.facing = Math.atan2(d.x, d.z);
+    this.state = "leap";
+    this.stateT = 0;
+    this.move = null;
+    this.hitDone.clear();
+    this.anim.play(CLIPS.leap, 0.05);
+    ctx.vfx.dustBurst(this.pos, 10, 3);
+    sfx.jump();
+  }
+  private updateLeap(dt: number, ctx: GameCtx) {
+    const t = this.stateT;
+    const k = THREE.MathUtils.clamp((t - 0.14) / 0.46, 0, 1);
+    if (t >= 0.14 && t < 0.6) {
+      this.pos.lerpVectors(this.leapFrom, this.leapTo, k * k * (3 - 2 * k));
+      this.pos.y = Math.sin(k * Math.PI) * 2.8;
+      ctx.vfx.trail.active = true;
+      ctx.vfx.trail.color.set(CLASS_COLOR[this.weapon]);
+      this.ghostT -= dt;
+      if (this.ghostT <= 0) {
+        this.ghostT = 0.045;
+        ctx.vfx.afterimage(this.rig, "#ff7a4a", 0.3, 0.45);
+      }
+    }
+    if (t >= 0.6 && t - dt < 0.6) {
+      this.pos.copy(this.leapTo).setY(0);
+      ctx.vfx.trail.active = false;
+      const c = this.pos.clone().addScaledVector(this.forward, 0.8);
+      ctx.vfx.ring(c, 4, 0.45, "#ff8a4a", 0.3);
+      ctx.vfx.crack(c, 3.2);
+      ctx.vfx.impact(c.clone().setY(0.4), true, "#ff9a5a");
+      ctx.vfx.dustBurst(c, 34, 6);
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        ctx.vfx.spike(new THREE.Vector3(c.x + Math.cos(a) * 1.8, 0, c.z + Math.sin(a) * 1.8), Math.random() * 0.05, 0.8);
+      }
+      for (const e of ctx.enemies) {
+        if (!e.alive) continue;
+        const d = new THREE.Vector3(e.pos.x - c.x, 0, e.pos.z - c.z);
+        if (d.length() > 3 + e.radius || e.pos.y > 2.5) continue;
+        ctx.applyHit(e, { t0: 0, t1: 0, range: 0, arc: 180, dmg: 30, kb: 5, launch: 10, heavy: true, hitstop: 0.14, shake: 0.3 }, d.lengthSq() > 1e-4 ? d.normalize() : this.forward.clone());
+      }
+      ctx.shake(0.6);
+      ctx.flash(0.2, "#ffb07a");
+      sfx.slam();
+    }
+    if (t >= 1.0) {
+      this.state = "ground";
+      this.anim.play(CLIPS[this.set.idle], 0.2);
     }
   }
 

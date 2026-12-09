@@ -172,6 +172,8 @@ export class Game implements GameCtx {
   // ------------------------------------------------------------------ GameCtx
   applyHit(e: Enemy, h: HitDef, dir: THREE.Vector3) {
     const wasAlive = e.hp > 0;
+    // buffs do jogador (Grito de Guerra, Fúria) aumentam o dano
+    h = { ...h, dmg: Math.round(h.dmg * this.player.dmgMul) };
     e.takeHit({ dmg: h.dmg, dir, kb: h.kb, launch: h.launch, airBump: h.airBump, spike: h.spike, heavy: h.heavy }, this.now);
     const p = e.chest(new THREE.Vector3()).addScaledVector(dir, -0.25);
     this.vfx.hitBurst(p, dir, !!h.heavy);

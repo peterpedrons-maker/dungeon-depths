@@ -1445,4 +1445,154 @@ DEFS.swap = {
   ],
 };
 
+
+// ================================================================ classes: idles e skills novas
+// mago: cajado em pé na mão direita, a outra mão solta, peso numa perna
+const ST_IDLE: PoseDef = P(STANCE, {
+  h: -0.05,
+  hips: [0, -10, 0],
+  spine: [2, 4, 0],
+  chest: [0, 6, 0],
+  head: [-4, 4, 0],
+  upperArmR: [-18, 8, -12],
+  foreArmR: [-72, 0, 0],
+  handR: [0, 0, 6],
+  upperArmL: [-12, 0, 16],
+  foreArmL: [-50, 20, 0],
+  handL: [10, 0, 0],
+});
+DEFS.stIdle = {
+  dur: 2.2,
+  loop: true,
+  keys: [
+    { t: 0, p: ST_IDLE },
+    { t: 1.1, p: P(ST_IDLE, { h: -0.065, chest: [3, 6, 0], foreArmL: [-58, 24, 0], head: [-2, 2, 0] }) },
+    { t: 2.2, p: ST_IDLE },
+  ],
+};
+
+// grito de guerra / fúria: encolhe, estufa o peito e abre os braços rugindo
+const ROAR: PoseDef = {
+  h: -0.04,
+  hips: [-6, 0, 0],
+  spine: [-14, 0, 0],
+  chest: [-16, 0, 0],
+  neck: [-10, 0, 0],
+  head: [-22, 0, 0],
+  upperArmL: [-30, 0, 72],
+  foreArmL: [-55, 0, 0],
+  handL: [0, 0, 0],
+  upperArmR: [-30, 0, -72],
+  foreArmR: [-55, 0, 0],
+  handR: [40, 0, 0],
+  clavicleL: [0, 0, 14],
+  clavicleR: [0, 0, -14],
+  thighL: [-18, 0, 18],
+  shinL: [24, 0, 0],
+  thighR: [6, 0, -18],
+  shinR: [20, 0, 0],
+  footR: [-20, 0, 0],
+};
+DEFS.warcry = {
+  dur: 0.95,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.22, p: P(STANCE, { h: -0.18, spine: [28, 0, 0], chest: [18, 0, 0], head: [16, 0, 0], upperArmL: [-60, 0, 20], foreArmL: [-110, 0, 0], upperArmR: [-60, 0, -20], foreArmR: [-110, 0, 0], thighL: [-40, 0, 12], shinL: [70, 0, 0], thighR: [-10, 0, -12], shinR: [60, 0, 0] }), e: "out" },
+    { t: 0.36, p: ROAR, e: "snap" },
+    { t: 0.72, p: P(ROAR, { h: -0.05, chest: [-12, 4, 0], head: [-18, 6, 0] }) },
+    { t: 0.95, p: STANCE },
+  ],
+};
+
+// montante cravado no chão (escudo divino / consagração)
+const PLANT: PoseDef = {
+  h: -0.2,
+  hips: [10, 0, 0],
+  spine: [22, 0, 0],
+  chest: [12, 0, 0],
+  head: [10, 0, 0],
+  upperArmR: [-55, 10, -14],
+  foreArmR: [-40, 0, 0],
+  handR: [135, 0, 0],
+  upperArmL: [-58, -10, 14],
+  foreArmL: [-38, 0, 0],
+  thighL: [-55, 0, 8],
+  shinL: [95, 0, 0],
+  footL: [-30, 0, 0],
+  thighR: [20, 0, -6],
+  shinR: [100, 0, 0],
+  footR: [-40, 0, 0],
+};
+DEFS.divine = {
+  dur: 0.95,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.26, p: P(RAISE_HIGH, { h: 0.04, handR: [70, 0, 0] }), e: "out" },
+    { t: 0.42, p: PLANT, e: "snap" },
+    { t: 0.8, p: P(PLANT, { h: -0.18, head: [-6, 0, 0] }) },
+    { t: 0.95, p: STANCE },
+  ],
+};
+DEFS.consecrate = {
+  dur: 0.85,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.18, p: P(RAISE_HIGH, { h: 0.08, handR: [80, 0, 0] }), e: "out" },
+    { t: 0.32, p: P(PLANT, { h: -0.24 }), e: "snap" },
+    { t: 0.66, p: PLANT },
+    { t: 0.85, p: STANCE },
+  ],
+};
+// julgamento: aponta o montante pro céu e desce de uma vez
+DEFS.judgment = {
+  dur: 0.85,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.3, p: P(RAISE_HIGH, { h: 0.05, chest: [-14, 0, 0], head: [-20, 0, 0], handR: [60, 0, 0] }), e: "out" },
+    { t: 0.44, p: P(OVERHEAD, {}), e: "snap" },
+    { t: 0.85, p: STANCE },
+  ],
+};
+// salto devastador: agacha, voa com o machado erguido, cai esmagando
+DEFS.leap = {
+  dur: 1.0,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.14, p: P(STANCE, { h: -0.24, spine: [30, 0, 0], chest: [15, 0, 0], upperArmR: [-20, 0, -30], foreArmR: [-90, 0, 0], thighL: [-60, 0, 10], shinL: [100, 0, 0], thighR: [-30, 0, -10], shinR: [100, 0, 0] }), e: "out" },
+    { t: 0.3, p: P(RAISE_HIGH, { h: 0.0, spine: [-10, 0, 0], thighL: [-70, 0, 10], shinL: [110, 0, 0], thighR: [-20, 0, -10], shinR: [90, 0, 0] }), e: "out" },
+    { t: 0.5, p: P(RAISE_HIGH, { h: 0.0, chest: [-20, 0, 0], upperArmR: [-200, 0, -6], foreArmR: [-20, 0, 0], thighL: [-50, 0, 10], shinL: [80, 0, 0], thighR: [-40, 0, -10], shinR: [70, 0, 0] }) },
+    { t: 0.6, p: SLAM, e: "snap" },
+    { t: 0.85, p: SLAM },
+    { t: 1.0, p: STANCE },
+  ],
+};
+// arremesso do machado: braço lá atrás e lança girando pra frente
+DEFS.axeThrow = {
+  dur: 0.62,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.2, p: P(STANCE, { hips: [0, 30, 0], spine: [-6, 20, 0], chest: [-8, 25, 0], upperArmR: [-150, -30, -30], foreArmR: [-80, 0, 0], handR: [60, 0, 0], upperArmL: [-70, 0, 30], thighL: [-30, 0, 10], shinL: [30, 0, 0] }), e: "out" },
+    { t: 0.3, p: P(STANCE, { h: -0.08, hips: [0, -30, 0], spine: [18, -20, 0], chest: [12, -25, 0], upperArmR: [-80, 10, -10], foreArmR: [-5, 0, 0], handR: [20, 0, 0], upperArmL: [-10, 0, 30], thighL: [-50, 0, 10], shinL: [40, 0, 0], thighR: [20, 0, -8], shinR: [20, 0, 0], footR: [-30, 0, 0] }), e: "snap" },
+    { t: 0.62, p: STANCE },
+  ],
+};
+
+
+// corrida por classe: pernas e tronco da corrida normal, braços carregando a arma
+function runCarry(arms: (side: number, phase: number) => PoseDef): ClipDef {
+  const base = DEFS.run;
+  return {
+    dur: base.dur,
+    loop: true,
+    keys: base.keys.map((k, i) => ({ ...k, p: P(k.p, arms(i % 2 === 0 ? (i % 4 === 0 ? 1 : -1) : 0, i)) })),
+  };
+}
+// montante/machado: arma deitada no ombro direito, mão esquerda segura o cabo (IK)
+DEFS.runGs = runCarry((s) => ({ upperArmR: [-30, 30, -22], foreArmR: [-80, 0, 0], handR: [-42 + s * 4, 0, 0], clavicleR: [0, 6, 0], chest: [10, 6 * s, 0] }));
+DEFS.runAx = runCarry((s) => ({ upperArmR: [-26, 28, -24], foreArmR: [-84, 0, 0], handR: [-48 + s * 5, 0, 0], clavicleR: [0, 4, 0], chest: [10, 5 * s, 0] }));
+// cajado: braço direito leva o cajado em pé à frente, balançando pouco
+DEFS.runSt = runCarry((s) => ({ upperArmR: [-28 - s * 6, 0, -10], foreArmR: [-62, 0, 0], handR: [6, 0, 4], chest: [8, 6 * s, 0] }));
+// arco: braço esquerdo leva o arco baixo, o direito balança
+DEFS.runBow = runCarry((s) => ({ upperArmL: [-14 + s * 8, 0, 18], foreArmL: [-34, 90, 0], handL: [0, 0, 0] }));
+
 export const CLIPS: Record<string, Clip> = Object.fromEntries(Object.entries(DEFS).map(([k, d]) => [k, compileClip(k, d)]));

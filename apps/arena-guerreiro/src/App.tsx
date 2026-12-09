@@ -4,13 +4,13 @@ import type { Action } from "@/game/input";
 import { isMuted, setMuted, unlockAudio } from "@/game/audio";
 
 const SKILL_GLYPHS: Record<string, string[]> = {
-  sword: ["⟲", "➤", "⛰", "✦"],
-  greatsword: ["⟲", "➤", "⛰", "✦"],
-  axe: ["⟲", "➤", "⛰", "✦"],
+  sword: ["➤", "⟲", "✊", "✦"],
+  greatsword: ["☼", "⛨", "✚", "✧"],
+  axe: ["♨", "↺", "⤒", "⛰"],
   bow: ["⋔", "➶", "☂", "✸"],
   staff: ["❄", "ϟ", "☄", "◉"],
 };
-const WEAPON_GLYPH: Record<string, string> = { sword: "†", greatsword: "⚔", axe: "ᚩ", bow: "➹", staff: "⚚" };
+const WEAPON_GLYPH: Record<string, string> = { sword: "†", greatsword: "✠", axe: "ᚩ", bow: "➹", staff: "⚚" };
 const SKILL_ACTIONS: Action[] = ["s1", "s2", "s3", "s4"];
 
 export default function App() {
@@ -150,11 +150,11 @@ export default function App() {
               </tr>
               <tr>
                 <td>U I O P</td>
-                <td>skills da arma (corpo a corpo: Redemoinho · Investida · Terremoto · Lâmina Celestial; arco e cajado têm as suas)</td>
+                <td>4 skills próprias de cada classe (veja na barra embaixo)</td>
               </tr>
               <tr>
                 <td>1–5 / Q E</td>
-                <td>trocar de arma: espada, montante, machado, arco, cajado</td>
+                <td>trocar de classe: Guerreiro, Paladino, Bárbaro, Caçadora, Mago</td>
               </tr>
               <tr>
                 <td>T</td>

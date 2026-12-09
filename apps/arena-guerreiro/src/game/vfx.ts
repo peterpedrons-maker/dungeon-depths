@@ -436,9 +436,19 @@ export class VFX {
   private texCrack = crackTex();
   private decalGeo = new THREE.PlaneGeometry(1, 1);
   private ambientT = 0;
+  // luzes dinâmicas de impacto (piscam onde o golpe acerta / a skill explode)
+  private lights: { l: THREE.PointLight; t: number; dur: number; i0: number }[] = [];
+  // efeitos persistentes que acompanham alguém ou ficam no chão por um tempo
+  private timed: { obj: THREE.Object3D; t: number; dur: number; follow?: THREE.Vector3; tick?: (o: THREE.Object3D, k: number, t: number) => void }[] = [];
 
   constructor(scene: THREE.Scene) {
     scene.add(this.group);
+    for (let i = 0; i < 6; i++) {
+      const l = new THREE.PointLight("#ffffff", 0, 6, 1.6);
+      l.visible = false;
+      scene.add(l);
+      this.lights.push({ l, t: 1, dur: 1, i0: 0 });
+    }
     this.group.add(this.sparks.points, this.dust.points, this.trail.mesh);
     for (let i = 0; i < 10; i++) {
       const ghostMat = new THREE.MeshBasicMaterial({
@@ -461,12 +471,97 @@ export class VFX {
   spark(o: ParticleOpts) {
     this.sparks.spawn(o);
   }
+
+  // luz pontual que acende e apaga (impactos, explosões, magias)
+  light(p: THREE.Vector3, color: THREE.ColorRepresentation, intensity = 6, dur = 0.25, dist = 6) {
+    const s = this.lights.reduce((a, b) => (a.t / a.dur > b.t / b.dur ? a : b));
+    s.l.position.copy(p);
+    s.l.color.set(color);
+    s.l.distance = dist;
+    s.l.intensity = intensity;
+    s.l.visible = true;
+    s.t = 0;
+    s.dur = dur;
+    s.i0 = intensity;
+  }
+
+  private addTimed(obj: THREE.Object3D, dur: number, tick?: (o: THREE.Object3D, k: number, t: number) => void, follow?: THREE.Vector3) {
+    fx(obj);
+    obj.traverse((o) => fx(o));
+    this.group.add(obj);
+    this.timed.push({ obj, t: 0, dur, tick, follow });
+    return obj;
+  }
+
+  // bolha de proteção (fresnel aditivo) que acompanha um ponto
+  bubble(follow: THREE.Vector3, color: string, dur: number) {
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uColor: { value: new THREE.Color(color) }, uA: { value: 1 }, uT: { value: 0 } },
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 wp = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-wp.xyz); vY = position.y; gl_Position = projectionMatrix * wp; }`,
+      fragmentShader: `uniform vec3 uColor; uniform float uA; uniform float uT; varying vec3 vN; varying vec3 vV; varying float vY;
+        void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.2); float band = 0.5 + 0.5 * sin(vY * 14.0 - uT * 6.0);
+          gl_FragColor = vec4(uColor * (f * 1.6 + band * 0.12), (f * 0.9 + 0.08) * uA); }`,
+    });
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16), mat);
+    m.scale.set(1, 1.15, 1);
+    return this.addTimed(m, dur, (o, k, t) => {
+      o.position.y += 0.9;
+      mat.uniforms.uT.value = t;
+      mat.uniforms.uA.value = Math.min(1, t * 6) * (k > 0.85 ? (1 - k) / 0.15 : 1);
+      const pulse = 1 + Math.sin(t * 9) * 0.03;
+      o.scale.set(pulse, 1.15 * pulse, pulse);
+    }, follow);
+  }
+
+  // coluna de luz descendo do céu (julgamento)
+  pillar(p: THREE.Vector3, color: string, dur = 0.7, radius = 0.9) {
+    const g = new THREE.Group();
+    const mk = (r: number, c: string, op: number) =>
+      new THREE.Mesh(new THREE.CylinderGeometry(r, r, 12, 20, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const outer = mk(radius, color, 0.55);
+    const core = mk(radius * 0.45, "#ffffff", 0.9);
+    outer.position.y = core.position.y = 6;
+    g.add(outer, core);
+    g.position.set(p.x, 0, p.z);
+    this.ring(p, radius * 3, 0.5, color, 0.3);
+    this.light(p.clone().setY(1.5), color, 10, 0.5, 8);
+    return this.addTimed(g, dur, (_o, k) => {
+      const w = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+      outer.scale.set(w * (1 + k * 0.6), 1, w * (1 + k * 0.6));
+      core.scale.set(w * 0.9, 1, w * 0.9);
+      (outer.material as THREE.MeshBasicMaterial).opacity = 0.55 * w;
+      (core.material as THREE.MeshBasicMaterial).opacity = 0.9 * w;
+    });
+  }
+
+  // área no chão que pulsa (consagração): disco + anel + runas girando
+  zone(p: THREE.Vector3, radius: number, color: string, dur: number) {
+    const g = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(radius, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(radius * 0.94, radius, 64), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const inner = new THREE.Mesh(new THREE.RingGeometry(radius * 0.55, radius * 0.6, 6), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
+    for (const m of [disc, ring, inner]) m.rotation.x = -Math.PI / 2;
+    g.add(disc, ring, inner);
+    g.position.set(p.x, 0.04, p.z);
+    return this.addTimed(g, dur, (o, k, t) => {
+      const a = (k < 0.1 ? k / 0.1 : 1) * (k > 0.85 ? (1 - k) / 0.15 : 1);
+      (disc.material as THREE.MeshBasicMaterial).opacity = (0.12 + 0.05 * Math.sin(t * 8)) * a;
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0.42 * a;
+      (inner.material as THREE.MeshBasicMaterial).opacity = 0.7 * a;
+      inner.rotation.z = t * 1.5;
+      o.position.y = 0.04;
+    });
+  }
   puff(o: ParticleOpts) {
     this.dust.spawn(o);
   }
 
   // flash em estrela + risco de corte atravessando o ponto de impacto
   impact(p: THREE.Vector3, heavy: boolean, color: THREE.ColorRepresentation = "#fff2b0") {
+    this.light(p, color, heavy ? 9 : 5, heavy ? 0.3 : 0.18, heavy ? 7 : 5);
     const r = Math.random() * Math.PI;
     const big = heavy ? 1.9 : 1.3;
     this.flash(this.texStar, p, color, new THREE.Vector2(0.3, 0.3), new THREE.Vector2(big, big), heavy ? 0.16 : 0.11, r);
@@ -614,7 +709,7 @@ export class VFX {
     g.rig.group.updateMatrixWorld(true);
   }
 
-  wave(pos: THREE.Vector3, dir: THREE.Vector3) {
+  wave(pos: THREE.Vector3, dir: THREE.Vector3, color = "#59c8ff", scale = 1) {
     const group = fx(new THREE.Group());
     const mk = (r0: number, r1: number, color: string, op: number) => {
       const m = new THREE.Mesh(
@@ -631,7 +726,7 @@ export class VFX {
       m.rotation.y = -Math.PI / 2;
       return m;
     };
-    group.add(mk(0.85, 1.85, "#59c8ff", 0.85), mk(1.25, 1.6, "#ffffff", 1));
+    group.add(mk(0.85 * scale, 1.85 * scale, color, 0.85), mk(1.25 * scale, 1.6 * scale, "#ffffff", 1));
     fx(group);
     group.position.copy(pos);
     group.rotation.y = Math.atan2(dir.x, dir.z);
@@ -651,6 +746,34 @@ export class VFX {
   }
 
   update(dt: number) {
+    for (const s of this.lights) {
+      if (!s.l.visible) continue;
+      s.t += dt;
+      const k = s.t / s.dur;
+      if (k >= 1) {
+        s.l.visible = false;
+        s.l.intensity = 0;
+        continue;
+      }
+      s.l.intensity = s.i0 * (1 - k) * (1 - k);
+    }
+    for (let i = this.timed.length - 1; i >= 0; i--) {
+      const e = this.timed[i];
+      e.t += dt;
+      const k = e.t / e.dur;
+      if (k >= 1) {
+        e.obj.removeFromParent();
+        e.obj.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.geometry) m.geometry.dispose();
+          if (m.material) (m.material as THREE.Material).dispose();
+        });
+        this.timed.splice(i, 1);
+        continue;
+      }
+      if (e.follow) e.obj.position.copy(e.follow);
+      e.tick?.(e.obj, k, e.t);
+    }
     for (const f of this.flashes) {
       if (!f.alive) continue;
       f.t += dt;
