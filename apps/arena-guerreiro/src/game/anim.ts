@@ -125,6 +125,8 @@ export class Animator {
   private bones: THREE.Bone[];
   private hips: THREE.Bone;
   private hipsRestY: number;
+  // escala da altura do quadril dos clipes (perfil chibi tem pernas curtas)
+  hScale = 1;
   private from: THREE.Quaternion[];
   private cur: THREE.Quaternion[];
   private fromH = 0;
@@ -140,6 +142,12 @@ export class Animator {
     this.from = ANIM_BONES.map(() => new THREE.Quaternion());
     this.cur = ANIM_BONES.map(() => new THREE.Quaternion());
     this.out = ANIM_BONES.map(() => new THREE.Quaternion());
+  }
+
+  // relê a altura de repouso do quadril (depois de trocar as proporções do esqueleto)
+  resetRest(hScale = 1) {
+    this.hipsRestY = this.hips.position.y;
+    this.hScale = hScale;
   }
 
   play(clip: Clip, fade = 0.08, speed = 1, restart = true) {
@@ -176,6 +184,6 @@ export class Animator {
 
   apply() {
     for (let i = 0; i < this.bones.length; i++) this.bones[i].quaternion.copy(this.out[i]);
-    this.hips.position.y = this.hipsRestY + this.outH;
+    this.hips.position.y = this.hipsRestY + this.outH * this.hScale;
   }
 }

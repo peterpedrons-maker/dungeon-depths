@@ -95,17 +95,62 @@ interface RestBone {
   tail: THREE.Vector3;
 }
 
-function restBones(): Map<string, RestBone> {
+// ------------------------------------------------------------------ proporções
+// "hero": ~1,75 m. "chibi": chibi heroico (~3 cabeças) — pernas, braços, coluna e pescoço
+// encurtados no esqueleto; cabeça, mãos (com a arma) e pés aumentados por escala do osso.
+export type Profile = "hero" | "chibi";
+interface ProfileDef {
+  len: Record<string, number>; // multiplicador do comprimento de cada grupo de ossos
+  hipsY: number;
+  scale: Record<string, number>; // escala uniforme aplicada no osso (afeta filhos)
+  hScale: number; // escala da altura do quadril nos clipes (agachar, pulo)
+}
+const SEG_GROUP: Record<string, string> = {};
+for (const s of ["L", "R"]) {
+  for (const b of ["thigh" + s, "thigh" + s + "2", "shin" + s, "shin" + s + "2"]) SEG_GROUP[b] = "leg";
+  for (const b of ["upperArm" + s, "upperArm" + s + "2", "foreArm" + s, "foreArm" + s + "2"]) SEG_GROUP[b] = "arm";
+}
+for (const b of ["spine", "spine2", "chest"]) SEG_GROUP[b] = "spine";
+SEG_GROUP.chest2 = "chest2";
+SEG_GROUP.neck = "neck";
+SEG_GROUP.neck2 = "neck";
+export const PROFILES: Record<Profile, ProfileDef> = {
+  hero: { len: {}, hipsY: 0.84, scale: {}, hScale: 1 },
+  chibi: {
+    len: { leg: 0.6, arm: 0.76, spine: 0.78, chest2: 0.85, neck: 0.45 },
+    hipsY: 0.552,
+    scale: { head: 1.42, handL: 1.22, handR: 1.22, footL: 1.18, footR: 1.18 },
+    hScale: 0.6,
+  },
+};
+// offset do osso = comprimento do PAI; ponta = comprimento do próprio osso
+function defsFor(p: Profile): [string, string | null, V3, V3?][] {
+  const pd = PROFILES[p];
+  const k = (b: string | null) => (b && SEG_GROUP[b] ? pd.len[SEG_GROUP[b]] ?? 1 : 1);
+  return BONE_DEFS.map(([name, parent, off, tail]) => {
+    let o: V3 = [off[0], off[1], off[2]];
+    const kp = k(parent);
+    if (kp !== 1 && SEG_GROUP[parent!]) o = [off[0] * kp, off[1] * kp, off[2] * kp];
+    if (name === "hips") o = [0, pd.hipsY, 0];
+    const kt = k(name);
+    const t: V3 | undefined = tail ? [tail[0] * kt, tail[1] * kt, tail[2] * kt] : undefined;
+    return [name, parent, o, t];
+  });
+}
+function restBones(p: Profile = "hero"): Map<string, RestBone> {
   const map = new Map<string, RestBone>();
-  for (const [name, parent, off, tail] of BONE_DEFS) {
+  for (const [name, parent, off, tail] of defsFor(p)) {
     const head = new THREE.Vector3(...off);
     if (parent) head.add(map.get(parent)!.head);
     map.set(name, { head, tail: head.clone().add(new THREE.Vector3(...(tail ?? [0, 0.05, 0]))) });
   }
   return map;
 }
-const REST = restBones();
-export const restHead = (b: string) => REST.get(b)!.head.clone();
+const REST_BY: Record<Profile, Map<string, RestBone>> = { hero: restBones("hero"), chibi: restBones("chibi") };
+const REST = REST_BY.hero;
+// esqueleto "atual" usado durante a escultura/pesagem (troca ao construir outro perfil)
+let CUR = REST;
+export const restHead = (b: string) => CUR.get(b)!.head.clone();
 // altura do peito em repouso (ponto de impacto, efeitos)
 export const CHEST_Y = REST.get("chest2")!.head.y - 0.02;
 export const HEAD_TOP_Y = REST.get("head")!.head.y + 0.34;
@@ -136,7 +181,7 @@ function skin(g: Geo, bones: string[], color: string | null, sharp = 4): Geo {
   const skinWeight = new Float32Array(n * 4);
   const p = new THREE.Vector3();
   const ids = bones.map((b) => BONE_INDEX.get(b)!);
-  const segs = bones.map((b) => REST.get(b)!);
+  const segs = bones.map((b) => CUR.get(b)!);
   for (let i = 0; i < n; i++) {
     p.fromBufferAttribute(pos, i);
     const ws = segs.map((s, k) => ({ id: ids[k], w: 1 / Math.pow(distToSegment(p, s.head, s.tail) + 0.015, sharp) }));
@@ -615,12 +660,16 @@ export const CLASS_BODIES = Object.fromEntries(
 export const WARRIOR_PARTS: BodyDef = CLASS_BODIES.sword;
 export const DUMMY_PARTS: BodyDef = buildDummy;
 
-const geometryCache = new Map<BodyDef, Geo>();
-function bodyGeometry(def: BodyDef) {
-  let g = geometryCache.get(def);
+const geometryCache = new Map<string, Map<BodyDef, Geo>>();
+function bodyGeometry(def: BodyDef, profile: Profile = "hero") {
+  let m = geometryCache.get(profile);
+  if (!m) geometryCache.set(profile, (m = new Map()));
+  let g = m.get(def);
   if (!g) {
+    CUR = REST_BY[profile];
     g = def();
-    geometryCache.set(def, g);
+    CUR = REST;
+    m.set(def, g);
   }
   return g;
 }
@@ -779,6 +828,7 @@ export interface RigOptions {
   material?: THREE.Material;
   weapon?: WeaponId | null;
   weaponMaterial?: THREE.Material;
+  profile?: Profile;
   face?: boolean;
 }
 
@@ -792,8 +842,11 @@ export class Rig {
   material: THREE.Material;
   weaponMaterial: THREE.Material;
   face: Face | null = null;
+  profile: Profile = "hero";
+  private bodyDef: BodyDef;
 
   constructor(opts: RigOptions) {
+    this.bodyDef = opts.parts;
     for (const [name, parent, off] of BONE_DEFS) {
       const b = new THREE.Bone();
       b.name = name;
@@ -815,11 +868,43 @@ export class Rig {
       opts.weaponMaterial ?? animeMaterial();
     if (opts.weapon) this.setWeapon(opts.weapon);
     if (opts.face) this.face = new Face(this.bones.head);
+    if (opts.profile && opts.profile !== "hero") this.setProfile(opts.profile);
   }
 
   // troca o corpo (outra classe) mantendo esqueleto, pose e materiais
   setBody(def: BodyDef) {
-    this.mesh.geometry = bodyGeometry(def);
+    this.bodyDef = def;
+    this.mesh.geometry = bodyGeometry(def, this.profile);
+  }
+
+  // troca as proporções (herói ↔ chibi): reposiciona os ossos em repouso, refaz o bind
+  // da pele e aplica a escala de cabeça/mãos/pés; a pose atual é preservada
+  setProfile(p: Profile) {
+    if (p === this.profile && this.mesh.geometry === bodyGeometry(this.bodyDef, p)) return;
+    this.profile = p;
+    const saved = this.boneList.map((b) => b.quaternion.clone());
+    // refaz o bind no mesmo espaço do bind original (grupo na origem)
+    const g = this.group;
+    const gp = g.position.clone(), gq = g.quaternion.clone(), gs = g.scale.clone();
+    g.position.set(0, 0, 0);
+    g.quaternion.identity();
+    g.scale.set(1, 1, 1);
+    const defs = defsFor(p);
+    defs.forEach(([, , off], i) => {
+      const b = this.boneList[i];
+      b.position.set(...off);
+      b.quaternion.identity();
+      b.scale.setScalar(1);
+    });
+    g.updateMatrixWorld(true);
+    this.mesh.skeleton.calculateInverses();
+    g.position.copy(gp);
+    g.quaternion.copy(gq);
+    g.scale.copy(gs);
+    this.boneList.forEach((b, i) => b.quaternion.copy(saved[i]));
+    for (const [name, k] of Object.entries(PROFILES[p].scale)) this.bones[name]?.scale.setScalar(k);
+    this.mesh.geometry = bodyGeometry(this.bodyDef, p);
+    g.updateMatrixWorld(true);
   }
 
   setWeapon(id: WeaponId) {
@@ -838,12 +923,14 @@ export class Rig {
   // copia a pose (ossos + transform + arma) de outro rig — usado pelas pós-imagens
   copyPoseFrom(src: Rig) {
     if (src.weaponId && src.weaponId !== this.weaponId) this.setWeapon(src.weaponId);
+    if (src.profile !== this.profile) this.setProfile(src.profile);
     if (this.mesh.geometry !== src.mesh.geometry) this.mesh.geometry = src.mesh.geometry;
     this.group.position.copy(src.group.position);
     this.group.quaternion.copy(src.group.quaternion);
     for (let i = 0; i < this.boneList.length; i++) {
       this.boneList[i].position.copy(src.boneList[i].position);
       this.boneList[i].quaternion.copy(src.boneList[i].quaternion);
+      this.boneList[i].scale.copy(src.boneList[i].scale);
     }
   }
 }

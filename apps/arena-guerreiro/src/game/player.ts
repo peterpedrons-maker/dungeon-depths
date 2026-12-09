@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Animator, BONE_IDX } from "./anim";
 import { JiggleChain } from "./jiggle";
 import { CLIPS } from "./clips";
-import { Rig, WARRIOR_PARTS, CLASS_BODIES, HERO_LOOKS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, ARM_UPPER, ARM_LOWER, type WeaponId } from "./rig";
+import { Rig, WARRIOR_PARTS, CLASS_BODIES, HERO_LOOKS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, PROFILES, type Profile, type WeaponId } from "./rig";
 import { Articulation, HERO_SPRINGS, type HandPose } from "./articulation";
 import type { Expr } from "./face";
 import { Projectiles, type Proj, type ShotKind } from "./projectiles";
@@ -385,6 +385,15 @@ export class Player {
     return (this.warcryT > 0 ? 1.3 : 1) * (this.furyT > 0 ? 1.25 : 1);
   }
 
+  // proporções do herói (teste: herói ↔ chibi heroico)
+  setProfile(p: Profile) {
+    if (p === this.rig.profile) return;
+    this.rig.setProfile(p);
+    const h = PROFILES[p].hScale;
+    this.anim.resetRest(h);
+    this.loco.resetRest(h);
+  }
+
   setWeapon(id: WeaponId, ctx?: GameCtx) {
     if (id === this.weapon) return;
     this.weapon = id;
@@ -583,8 +592,10 @@ export class Player {
     const fore = B.foreArmL;
     const target = this.rig.weapon!.localToWorld(new THREE.Vector3(...info.grip));
     const S = up.getWorldPosition(new THREE.Vector3());
-    const a = ARM_UPPER;
-    const b = ARM_LOWER;
+    // comprimentos reais (mudam no perfil chibi)
+    const E0 = fore.getWorldPosition(new THREE.Vector3());
+    const a = S.distanceTo(E0);
+    const b = E0.distanceTo(B.handL.getWorldPosition(new THREE.Vector3()));
     const toT = target.clone().sub(S);
     const d = THREE.MathUtils.clamp(toT.length(), 0.08, a + b - 0.005);
     const n = toT.normalize();
@@ -1654,7 +1665,7 @@ export class Player {
         B[name].quaternion.slerp(o[BONE_IDX[name]], w);
       }
     }
-    B.hips.position.y += (this.loco.outH - this.anim.outH) * w * 0.7;
+    B.hips.position.y += (this.loco.outH - this.anim.outH) * w * 0.7 * this.anim.hScale;
   }
 
   // pose das mãos (dedos) conforme arma e estado

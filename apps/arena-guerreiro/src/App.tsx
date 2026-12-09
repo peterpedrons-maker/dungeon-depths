@@ -94,6 +94,15 @@ export default function App() {
               <span className="wname">{w.name}</span>
             </button>
           ))}
+          <button
+            className={`weapon profile${hud.profile === "chibi" ? " on" : ""}`}
+            onPointerDown={() => press("profile")}
+            title="Proporção: herói / chibi"
+          >
+            <span className="wglyph">{hud.profile === "chibi" ? "◉" : "▮"}</span>
+            {!touch && <span className="key">C</span>}
+            <span className="wname">{hud.profile === "chibi" ? "Chibi" : "Herói"}</span>
+          </button>
         </div>
       )}
 

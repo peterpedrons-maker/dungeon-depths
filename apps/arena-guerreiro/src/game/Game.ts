@@ -7,13 +7,14 @@ import { Input } from "./input";
 import { Enemy, ENEMY_MAX_HP } from "./enemy";
 import { Player, WEAPON_LIST } from "./player";
 import { Projectiles } from "./projectiles";
-import { HEAD_TOP_Y, type WeaponId } from "./rig";
+import { HEAD_TOP_Y, type Profile, type WeaponId } from "./rig";
 import { sfx, unlockAudio } from "./audio";
 import { CLIPS } from "./clips";
 import type { GameCtx, HitDef } from "./ctx";
 
 export interface HudState {
   weapon: WeaponId;
+  profile: Profile;
   weapons: { id: WeaponId; name: string }[];
   combo: number;
   comboDmg: number;
@@ -219,6 +220,7 @@ export class Game implements GameCtx {
       comboAlpha: Math.min(1, this.comboTimer / 0.5),
       move: this.player.lastMoveLabel,
       weapon: this.player.weapon,
+      profile: this.player.rig.profile,
       weapons: WEAPON_LIST,
       cooldowns: this.player.skillDefs.map((s, i) => ({ name: s.name, key: "UIOP"[i], frac: this.player.cooldowns[i] / s.cd, left: this.player.cooldowns[i] })),
     };
@@ -243,6 +245,7 @@ export class Game implements GameCtx {
     }
     this.now += dt;
 
+    if (this.input.take("profile")) this.player.setProfile(this.player.rig.profile === "hero" ? "chibi" : "hero");
     if (this.input.zoomDelta) {
       this.viewMin = THREE.MathUtils.clamp(this.viewMin + this.input.zoomDelta * 0.8, 7, 17);
       this.input.zoomDelta = 0;

@@ -1,4 +1,4 @@
-export type Action = "attack" | "heavy" | "jump" | "dodge" | "s1" | "s2" | "s3" | "s4" | "taunt" | "victory" | "w1" | "w2" | "w3" | "w4" | "w5" | "wprev" | "wnext";
+export type Action = "attack" | "heavy" | "jump" | "dodge" | "s1" | "s2" | "s3" | "s4" | "taunt" | "victory" | "profile" | "w1" | "w2" | "w3" | "w4" | "w5" | "wprev" | "wnext";
 
 const KEYMAP: Record<string, Action> = {
   KeyJ: "attack",
@@ -20,6 +20,7 @@ const KEYMAP: Record<string, Action> = {
   KeyE: "wnext",
   KeyT: "taunt",
   KeyY: "victory",
+  KeyC: "profile",
 };
 
 const BUFFER = 0.28;
