@@ -103,13 +103,37 @@ Todo personagem começa com as **skills básicas da classe**. No **nível 5**, e
 Cada classe tem **2 tipos de arma**, cada um com o seu jeito de lutar. Cada tipo "combina" com uma
 doutrina, mas as duas armas podem ser usadas por qualquer doutrina da classe.
 
-| Classe | Arma 1 | Estilo | Arma 2 | Estilo |
-|---|---|---|---|---|
-| Guerreiro | **Montante** (2 mãos) | Cortes largos, alcance médio, crítico alto | **Martelo de guerra** (2 mãos) | Mais lento, atordoa, quebra defesa |
-| Paladino | **Espada + escudo** | Equilibrado, mais rápido, crítico | **Maça + escudo** | Mais lento, dano contra mortos-vivos e armadura, atordoa |
-| Bárbaro | **Machado grande** (2 mãos) | Golpes pesados em área | **Dois machados** (um em cada mão) | Muito rápido, sangramento, roubo de vida |
-| Caçadora | **Arco** | Tiro rápido e em leque, dá pra atirar andando | **Besta** | Tiro lento e forte, perfura, precisa recarregar e parar pra mirar |
-| Mago | **Cajado** (2 mãos) | Magias em área maiores, mais dano | **Varinha + orbe** | Conjura mais rápido, mais mana, o orbe flutua e solta projéteis menores |
+#### Regras de equilíbrio entre as duas armas
+
+Nenhuma das duas é "a normal". As duas seguem as mesmas 4 regras:
+
+1. **Mesmo orçamento de poder:** numa luta de referência (bando de monstros do mesmo nível e um
+   chefe), o dano total das duas armas fica dentro de **±5%**. A diferença está em *como* o dano
+   sai (rápido/lento, área/alvo único), não em *quanto*.
+2. **Cada arma tem 1 propriedade especial exclusiva**, que a outra não tem.
+3. **Cada arma tem 1 fraqueza clara**, que a outra não tem.
+4. **Cada arma é a melhor escolha em alguma situação:** área × alvo único, grind × chefe, PvE × PvP,
+   mobilidade × força bruta. Nenhuma ganha em tudo.
+
+#### As 10 armas
+
+| Classe | Arma | Velocidade | Alcance | Dano por golpe | ⭐ Especial (exclusivo) | ⚠ Fraqueza | 🏆 Melhor em |
+|---|---|---|---|---|---|---|---|
+| Guerreiro | **Montante** (2 mãos) | Média | Médio, em arco largo | Alto | **Corte Amplo:** os golpes acertam um arco bem largo à frente; +10% de crítico | Não atordoa nem quebra defesa: zero controle | Grind de bandos (área) |
+| | **Martelo de guerra** (2 mãos) | Lenta | Curto | Muito alto | **Esmagar:** chance de atordoar e cada golpe tira 5% da defesa do alvo (acumula até 3×) | Área estreita; erra mais contra alvos ágeis | Chefes e PvP (alvo único e controle) |
+| Paladino | **Espada + escudo** | Rápida | Curto | Médio | **Contragolpe:** depois de bloquear, o próximo golpe é crítico garantido; +5% de crítico | Rende menos contra armadura pesada | Dano constante e duelo |
+| | **Maça + escudo** | Média | Curto | Alto | **Impacto Sagrado:** +10% de penetração e +20% de dano contra mortos-vivos e demônios | Menos crítico e menos velocidade | Mapas de mortos-vivos/demônios e tanque |
+| Bárbaro | **Machado grande** (2 mãos) | Lenta | Médio | Muito alto | **Golpe Devastador:** o 3º golpe do combo racha o chão (área e derruba) | Sem roubo de vida; fica exposto entre golpes | Burst e área |
+| | **Dois machados** | Muito rápida | Curto | Baixo | **Frenesi:** cada golpe acumula +2% de velocidade de ataque (até 10×), chance de sangramento e 2% de roubo de vida | Precisa ficar colado; rende mal contra defesa alta | Alvo único sustentado |
+| Caçadora | **Arco** | Rápida | Longo | Médio | **Tiro em Movimento:** atira andando sem penalidade; skills em leque ganham +1 flecha | As flechas não perfuram; dano por flecha menor | Mobilidade, *kiting* e grind |
+| | **Besta** | Lenta | Muito longo | Muito alto | **Virote Perfurante:** atravessa alvos, ignora 15% da defesa, +30% de dano crítico | Para pra mirar e recarrega a cada 4 disparos | Chefes e tiro de longe no PvP |
+| Mago | **Cajado** (2 mãos) | Lenta (conjurar) | Longo | Alto | **Amplificação:** magias de área 25% maiores e +10% de ataque mágico | Conjura mais devagar e gasta mais mana | Limpar bandos |
+| | **Varinha + orbe** | Rápida (conjurar) | Médio | Médio | **Orbe Vivo:** o orbe solta um projétil automático a cada 3 magias; +15% de MP máximo e regeneração | Área menor e menos dano por magia | Alvo único, mobilidade e suporte (Arcano) |
+
+- Os valores (%, acúmulos) são o ponto de partida. Eles serão ajustados nos testes, mantendo a
+  regra 1 (mesmo orçamento).
+- **O visual acompanha:** o especial de cada arma tem efeito próprio. O Esmagar racha o chão, o
+  Frenesi deixa rastro vermelho, o Orbe Vivo gira em volta da mão.
 
 - **Encaixe com a doutrina** (sugestão): cada doutrina tem uma passiva de **Maestria** que dá +10%
   de dano nas skills e +5% de velocidade de ataque **com a arma que combina com ela**:
