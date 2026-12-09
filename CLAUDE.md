@@ -31,9 +31,9 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   `/vale-dos-clas/`.
 - `apps/arena-guerreiro/` — cena de teste em Three.js: arena isométrica com um guerreiro
   animado por esqueleto (SkinnedMesh montada em código + clipes de poses-chave em
-  `src/game/clips.ts`, camada de articulação/molas em `src/game/articulation.ts`, dedos,
+  `src/game/clips.ts`, ossos longos divididos em 2 + camada de articulação/molas em `src/game/articulation.ts`, dedos,
   cabelo e cachecol com física), 5 armas com combos de chão/aéreos e 4 skills cada, e render
-  pixel art anime (cel shading com sombra colorida, contorno colorido, rosto com expressões
+  pixel art (visual de fantasia colorida estilizada; cel shading com sombra colorida, contorno colorido, rosto com expressões
   em `src/game/face.ts`, impact frames e linhas de velocidade). Publicado em `/arena-guerreiro/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md

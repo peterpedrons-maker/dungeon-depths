@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Animator, BONE_IDX } from "./anim";
 import { JiggleChain } from "./jiggle";
 import { CLIPS } from "./clips";
-import { Rig, WARRIOR_PARTS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, type WeaponId } from "./rig";
+import { Rig, WARRIOR_PARTS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, ARM_UPPER, ARM_LOWER, type WeaponId } from "./rig";
 import { Articulation, HERO_SPRINGS, type HandPose } from "./articulation";
 import type { Expr } from "./face";
 import type { ShotKind } from "./projectiles";
@@ -518,8 +518,8 @@ export class Player {
     const fore = B.foreArmL;
     const target = this.rig.weapon!.localToWorld(new THREE.Vector3(...info.grip));
     const S = up.getWorldPosition(new THREE.Vector3());
-    const a = 0.22;
-    const b = 0.255;
+    const a = ARM_UPPER;
+    const b = ARM_LOWER;
     const toT = target.clone().sub(S);
     const d = THREE.MathUtils.clamp(toT.length(), 0.08, a + b - 0.005);
     const n = toT.normalize();
@@ -535,7 +535,7 @@ export class Player {
     up.quaternion.slerp(q1, this.ikW);
     up.updateMatrixWorld(true);
     const E = fore.getWorldPosition(new THREE.Vector3());
-    const pq2 = up.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const pq2 = fore.parent!.getWorldQuaternion(new THREE.Quaternion()).invert();
     const q2 = new THREE.Quaternion().setFromUnitVectors(down, target.clone().sub(E).normalize().applyQuaternion(pq2));
     fore.quaternion.slerp(q2, this.ikW);
     fore.updateMatrixWorld(true);

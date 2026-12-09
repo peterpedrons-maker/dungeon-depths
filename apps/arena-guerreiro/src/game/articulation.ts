@@ -11,6 +11,9 @@ import * as THREE from "three";
 //  4. mãos: dedos e polegar fecham/abrem conforme a pose de mão pedida.
 // =============================================================================
 
+// ossos com segunda metade (X → X2)
+const SPLIT = ["upperArmL", "upperArmR", "foreArmL", "foreArmR", "thighL", "thighR", "shinL", "shinR"];
+
 export type HandPose = "fist" | "grip" | "relax" | "open" | "point" | "spread";
 // [falange 1 dos dedos, falange 2, indicador 1, indicador 2, polegar] em graus de dobra
 const HAND_POSES: Record<HandPose, [number, number, number, number, number]> = {
@@ -109,11 +112,42 @@ export class Articulation {
   preUpdate(dt: number) {
     const B = this.B;
     this.t += dt;
-    // 1. coluna em arco: metade da rotação do peito vai pro spine2
+    // 1. coluna em arco: a rotação do peito se divide em 3 (spine2, chest, chest2) e a do
+    //    pescoço em 2 (neck, neck2) — curva contínua em vez de dobrar num ponto só
     qa.copy(B.chest.quaternion);
-    qb.copy(qI).slerp(qa, 0.5);
-    B.spine2.quaternion.copy(qb);
-    B.chest.quaternion.copy(qb);
+    if (B.chest2) {
+      qb.copy(qI).slerp(qa, 1 / 3);
+      B.spine2.quaternion.copy(qb);
+      B.chest.quaternion.copy(qb);
+      B.chest2.quaternion.copy(qb);
+    } else {
+      qb.copy(qI).slerp(qa, 0.5);
+      B.spine2.quaternion.copy(qb);
+      B.chest.quaternion.copy(qb);
+    }
+    if (B.neck2) {
+      qb.copy(qI).slerp(B.neck.quaternion, 0.5);
+      B.neck.quaternion.copy(qb);
+      B.neck2.quaternion.copy(qb);
+    }
+    // 1b. ossos divididos dos membros: a 1ª metade leva a dobra (swing) + metade da torção;
+    //     a 2ª metade leva a outra metade da torção (eixo do osso = Y local)
+    for (const name of SPLIT) {
+      const a = B[name], b = B[name + "2"];
+      if (!a || !b) continue;
+      const q = a.quaternion;
+      qd.set(0, q.y, 0, q.w);
+      const m = Math.hypot(qd.y, qd.w);
+      if (m < 1e-6) {
+        b.quaternion.identity();
+        continue;
+      }
+      qd.set(0, qd.y / m, 0, qd.w / m); // torção pura
+      qc.copy(qI).slerp(qd, 0.5); // meia torção
+      qb.copy(q).multiply(qd.invert()); // swing = q · torção⁻¹
+      a.quaternion.copy(qb).multiply(qc);
+      b.quaternion.copy(qc);
+    }
     // respiração: peito expande, ombros sobem levemente
     const br = Math.sin(this.t * 2.3) * this.breathe;
     B.chest.quaternion.multiply(qc.setFromAxisAngle(X, -br * 1.2 * DEG));
