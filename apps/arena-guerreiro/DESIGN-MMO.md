@@ -90,13 +90,52 @@ personagens da conta ficam no mesmo reino.
 Todo personagem começa com as **skills básicas da classe**. No **nível 5**, escolhe uma das 2
 **doutrinas**. A escolha é permanente; mudar só com um item raro, o "Pergaminho do Esquecimento".
 
-| Classe | Arma | Doutrina A | Doutrina B |
-|---|---|---|---|
-| Guerreiro | Montante | **Lâmina:** dano em área, buffs ofensivos | **Fortaleza:** tanque, provocar, defesa |
-| Paladino | Espada + escudo | **Cruzado:** dano sagrado, buffs de arma | **Guardião:** suporte, cura e buffs de grupo |
-| Bárbaro | Machado | **Fúria:** berserker, velocidade, roubo de vida | **Totem:** totens no chão, maldições, controle |
-| Caçadora | Arco | **Atiradora:** dano à distância, crítico | **Sombra:** veneno, armadilhas, invisibilidade |
-| Mago | Cajado | **Elemental:** fogo, gelo e raio em área | **Arcano:** escudos, teleporte, maldições, buffs de mana |
+| Classe | Doutrina A | Doutrina B |
+|---|---|---|
+| Guerreiro | **Lâmina:** dano em área, buffs ofensivos | **Fortaleza:** tanque, provocar, defesa |
+| Paladino | **Cruzado:** dano sagrado, buffs de arma | **Guardião:** suporte, cura e buffs de grupo |
+| Bárbaro | **Fúria:** berserker, velocidade, roubo de vida | **Totem:** totens no chão, maldições, controle |
+| Caçadora | **Atiradora:** dano à distância, crítico | **Sombra:** veneno, armadilhas, invisibilidade |
+| Mago | **Elemental:** fogo, gelo e raio em área | **Arcano:** escudos, teleporte, maldições, buffs de mana |
+
+### Dois tipos de arma por classe
+
+Cada classe tem **2 tipos de arma**, cada um com o seu jeito de lutar. Cada tipo "combina" com uma
+doutrina, mas as duas armas podem ser usadas por qualquer doutrina da classe.
+
+| Classe | Arma 1 | Estilo | Arma 2 | Estilo |
+|---|---|---|---|---|
+| Guerreiro | **Montante** (2 mãos) | Cortes largos, alcance médio, crítico alto | **Martelo de guerra** (2 mãos) | Mais lento, atordoa, quebra defesa |
+| Paladino | **Espada + escudo** | Equilibrado, mais rápido, crítico | **Maça + escudo** | Mais lento, dano contra mortos-vivos e armadura, atordoa |
+| Bárbaro | **Machado grande** (2 mãos) | Golpes pesados em área | **Dois machados** (um em cada mão) | Muito rápido, sangramento, roubo de vida |
+| Caçadora | **Arco** | Tiro rápido e em leque, dá pra atirar andando | **Besta** | Tiro lento e forte, perfura, precisa recarregar e parar pra mirar |
+| Mago | **Cajado** (2 mãos) | Magias em área maiores, mais dano | **Varinha + orbe** | Conjura mais rápido, mais mana, o orbe flutua e solta projéteis menores |
+
+- **Encaixe com a doutrina** (sugestão): cada doutrina tem uma passiva de **Maestria** que dá +10%
+  de dano nas skills e +5% de velocidade de ataque **com a arma que combina com ela**:
+  - Lâmina com Montante, Fortaleza com Martelo;
+  - Cruzado com Espada, Guardião com Maça;
+  - Fúria com Dois machados, Totem com Machado grande;
+  - Atiradora com Arco, Sombra com Besta;
+  - Elemental com Cajado, Arcano com Varinha + orbe.
+  
+  Assim existe a combinação "certa", mas quem quiser fugir dela pode.
+- **As skills funcionam com as duas armas** (a animação se adapta). Só os combos do ataque básico
+  mudam de uma arma pra outra.
+- **Custo de produção:** cada tipo novo precisa de modelos em todos os níveis, combos de chão e do
+  ar e ajustes nas animações das skills. Por isso as armas parecidas dividem a base:
+  - **Baratas (dividem os golpes):** Maça com Espada (mesmos golpes de uma mão), Martelo com
+    Montante (mesmos golpes de 2 mãos, mais lentos).
+  - **Médias:** Besta (mira e recarga próprias, o resto igual ao arco).
+  - **Caras (golpes novos):** Dois machados e Varinha + orbe.
+- **Ordem sugerida:** lançar com a 1ª arma de cada classe, que já existe, e acrescentar as segundas
+  por fases. Primeiro as baratas (Maça e Martelo), depois a Besta e por último as caras.
+
+> 🟡 **Decidir:**
+> - A arma é livre com Maestria de bônus (recomendado) ou presa à doutrina (Fúria **só** usa dois
+>   machados)?
+> - As duplas da tabela estão boas, ou troca alguma? Por exemplo, o Guerreiro com Alabarda no lugar
+>   do Martelo.
 
 - **Gênero escolhível** em todas as classes. O visual da classe se adapta.
 - **Recursos:** Vida (HP) e Mana (MP) pra todas as classes, como no oldschool. Todas as skills
@@ -292,14 +331,88 @@ Os buffs são centrais. Regras:
   - um monstro muito abaixo de você (−15 ou mais) dá quase nada;
   - um monstro acima de você dá bônus, mas é perigoso.
 - **Bônus de grupo:** XP extra ao caçar em grupo (ver [seção 19](#19-grupo-e-guilda)).
-- **Atributos:** Vitalidade (HP, defesa), Inteligência (MP, dano mágico, efeito dos buffs),
-  Força (dano físico), Destreza (precisão, esquiva, dano de arco e velocidade).
-  - **3 pontos por nível pra distribuir à mão**, limite de 90 em cada.
-  - Redistribuir só com item raro ("Pergaminho da Renovação"), 1 ponto por uso.
-
 > 🟡 **Decidir:**
 > - Nível máximo 99 (recomendado) ou 120?
 > - A curva acima está dura o suficiente, ou demais?
+
+### Atributos: primários × secundários
+
+A regra que evita confusão: **primários são os 4 que o jogador distribui. Secundários são todo o
+resto e saem dos primários, do equipamento e dos buffs.** Os números de dano usam só os
+secundários. Os primários nunca entram direto numa fórmula de dano; eles alimentam os secundários.
+
+#### Primários (4)
+
+| Primário | Sigla | O que alimenta |
+|---|---|---|
+| **Vitalidade** | VIT | HP máximo, regeneração de HP, defesa |
+| **Inteligência** | INT | MP máximo, regeneração de MP, ataque mágico, **força dos buffs e das curas**, resistência mágica |
+| **Força** | FOR | Ataque físico corpo a corpo, peso/limite de carga |
+| **Destreza** | DES | Precisão, esquiva, ataque à distância (arco/besta), velocidade de ataque |
+
+- Todo personagem começa com valores base por classe. Exemplo: o Guerreiro começa com mais FOR e
+  VIT, o Mago com mais INT.
+- **3 pontos por nível** pra distribuir à mão, **limite de 90 por primário**.
+- Redistribuir só com o "Pergaminho da Renovação" (raro), 1 ponto por uso.
+- **De onde vêm os primários:** só dos pontos distribuídos e da base da classe. **Equipamento e
+  bônus não dão primário.** Fica claro que o primário é a "build" do personagem e o resto é
+  equipamento. A única exceção são buffs raros de evento, que dão +primário com um ícone próprio.
+
+#### Secundários
+
+São muitos, então ficam agrupados. **Itens, bônus, pedras, refino e buffs só mexem em
+secundários.**
+
+| Grupo | Secundário | Vem de (primário) | Também vem de | Limite |
+|---|---|---|---|---|
+| **Ataque** | Ataque físico | FOR (corpo a corpo) / DES (distância) | Arma, refino, bônus, buff | — |
+| | Ataque mágico | INT | Arma, refino, bônus, buff | — |
+| | Velocidade de ataque | DES (pouco) | Bônus, poção, buff | +100% |
+| | Chance de crítico | DES (pouco) | Bônus, pedra, buff | 50% |
+| | Dano crítico | — | Bônus | +150% |
+| | Precisão | DES | Bônus, pedra | — |
+| | Penetração (ignora defesa) | — | Bônus, pedra | 40% |
+| | Dano contra espécie (monstro, morto-vivo, animal, demônio, jogador) | — | Bônus | +50% cada |
+| | Dano de skill / Dano de ataque básico | — | Bônus | +50% |
+| **Defesa** | HP máximo | VIT | Armadura, bônus, buff | — |
+| | Defesa física | VIT (pouco) | Armadura, refino, bônus, buff | — |
+| | Resistência mágica | INT (pouco) | Armadura, bônus | 60% |
+| | Esquiva | DES | Bônus, pedra, buff | 40% |
+| | Bloqueio (com escudo) | — | Escudo, bônus | 40% |
+| | Resistências (fogo, gelo, raio, veneno, flecha, espada…) | — | Bônus, pedra | 60% cada |
+| | Redução de dano crítico recebido | — | Bônus | 50% |
+| **Recurso** | MP máximo | INT | Bônus, buff | — |
+| | Regeneração de HP / MP | VIT / INT | Bônus, comida, buff | — |
+| | Roubo de vida / Roubo de mana | — | Bônus, buff | 10% |
+| **Utilidade** | Velocidade de movimento | — | Bônus, poção, buff, montaria | +60% |
+| | Velocidade de conjuração | INT (pouco) | Bônus, buff | +50% |
+| | Bônus de XP / de drop / de ouro | — | Itens de XP/drop, evento, guilda | — |
+| | Chance de atordoar / desacelerar / envenenar | — | Arma (ex.: Maça), bônus | 20% |
+| | Força de buff e cura | INT | Bônus | +50% |
+
+- **Os limites valem pro total**, depois de somar tudo. Assim ninguém fica imortal nem com 100% de
+  crítico.
+- **No PvP, alguns limites são mais baixos** (ex.: esquiva no máximo 25%) e existe "resistência
+  contra jogador".
+
+#### Ordem de cálculo
+
+Sempre a mesma, pra não ter ambiguidade:
+
+1. **Base da classe + primários distribuídos** → primários finais (+ buff raro de evento, se houver).
+2. **Primários → secundários base** (fórmulas fixas por classe; ex.: HP = base da classe +
+   VIT × 40 + nível × 12).
+3. **+ Equipamento:** ataque/defesa base do item × multiplicador do refino.
+4. **+ Bônus dos itens e pedras** (valores planos e percentuais).
+5. **+ Buffs e consumíveis** (do mesmo tipo, vale só o mais forte).
+6. **Aplicar os limites** de cada secundário.
+7. **Dano final** = (ataque × multiplicador da skill) × (1 + bônus percentuais) × (1 − defesa
+   efetiva do alvo após penetração) × crítico × resistências.
+
+> 🟡 **Decidir:**
+> - Equipamento nunca dá primário (recomendado, separação limpa) ou alguns itens raros dão
+>   +FOR/+INT, como no oldschool?
+> - Os limites da tabela estão bons?
 
 ---
 
@@ -369,6 +482,10 @@ de monstros e Pedras Corrompidas).
 **Bônus (atributos aleatórios):**
 - Um item pode ter **até 5 bônus**, por exemplo: +HP máx., +crítico, +penetração, +dano contra
   monstros, +velocidade de ataque, +resistência a flecha.
+- **Os bônus são sempre atributos secundários**, nunca primários (ver
+  [Atributos](#atributos-primários--secundários)). Cada espaço de equipamento tem a sua lista de
+  bônus possíveis: a arma sorteia bônus de ataque, a armadura de defesa, as joias de
+  recurso/utilidade.
 - O item novo vem sem bônus, ou com 1 ou 2, se tiver sorte no drop.
 - **Pedra de Adição:** adiciona 1 bônus aleatório. Pode falhar.
 - **Pergaminho de Encantamento:** sorteia de novo **todos** os bônus do item. É o grind de "bônus
@@ -691,3 +808,5 @@ Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
 | 12 | Mundo | Nome do mundo, lore, nomes dos mapas | (você define) |
 | 13 | Monetização | Sem, ou só cosmético? | Só cosmético, se houver |
 | 14 | Plataforma | PC primeiro? | Sim |
+| 15 | Armas | 2 tipos por classe? Arma livre ou presa à doutrina? Duplas da tabela? | Sim; livre com Maestria; duplas como na tabela |
+| 16 | Atributos | Equipamento dá primário? Limites dos secundários? | Não, só secundário; limites como na tabela |
