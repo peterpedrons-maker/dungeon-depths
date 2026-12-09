@@ -8596,3 +8596,5 @@ chave) e de longe (6,3 m, 2° fora: não gruda); o mesmo teste sem a chave (nada
 `public/sw.js` não foi mexido. **Falta:** o Pedro ver (o cap. 1 só vira padrão depois dele) e decidir a lousa dos Nichos com painel (o enigmista
 recomenda sim, sem auto-mira: é o que está). Depois, se quiserem: o painel de giz das casas da Lacuna e do Móbile (com a regra 9 da auditoria, a
 câmera do lado de cá) e registrar as pontas das calhas como alvos de Peso.
+
+**Padrão desde 09/12 (pedido do Pedro).** A auto-mira e as lousas-painel valem para todos, sem chave; `?painel=0` volta ao controle antigo, só para teste.

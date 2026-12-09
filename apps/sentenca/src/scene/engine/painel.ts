@@ -14,7 +14,8 @@ import type { DieState, Painel, PainelAlvo, Room } from '../types';
 import type { Place } from '../place';
 import type { Tool } from './api';
 
-export const PAINEL = typeof location !== 'undefined' && new URLSearchParams(location.search).get('painel') === '1';
+// (pedido do Pedro, 09/12: vira o PADRÃO para todos; `?painel=0` desliga, só para teste)
+export const PAINEL = typeof location !== 'undefined' && new URLSearchParams(location.search).get('painel') !== '0';
 
 // os parâmetros padrão (uma sala muda com `Room.autoAim = { raio, ang }`)
 export const AUTOMIRA = {
