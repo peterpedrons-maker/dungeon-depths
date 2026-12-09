@@ -1,461 +1,693 @@
-# Documento de design: MMO (a partir da Arena do Guerreiro)
+# Documento de design: MMO oldschool (a partir da Arena do Guerreiro)
 
-> **Status:** rascunho pra discussão. Cada seção traz uma **proposta** e, quando há escolha
-> real a fazer, um bloco **🟡 Decidir** com as opções. Quando algo for decidido, troque o
-> bloco por **✅ Decidido** com a escolha. Nada aqui foi implementado ainda, exceto o que
+> **Status:** rascunho pra discussão, já alinhado na direção **oldschool**. As referências são
+> MMOs dos anos 2000, como Metin, Cabal e Ragnarok: **upar é difícil, tem muitas skills e buffs,
+> o refino é arriscado, o drop é raro e a economia é dos jogadores.** As mecânicas são inspiradas
+> nesses jogos; nomes, monstros, mundo e arte são nossos.
+>
+> Quando há escolha real a fazer, aparece um bloco **🟡 Decidir** com a recomendação. Quando algo
+> for decidido, troque o bloco por **✅ Decidido**. Nada aqui foi implementado ainda, exceto o que
 > está marcado como **já existe**.
 
 ## Índice
 
-1. [Visão e pilares](#1-visão-e-pilares)
-2. [Classes](#2-classes)
-3. [Nível e progressão](#3-nível-e-progressão)
-4. [Combate](#4-combate)
-5. [Itens e equipamento](#5-itens-e-equipamento)
-6. [Drop (loot)](#6-drop-loot)
-7. [Inventário e armazém](#7-inventário-e-armazém)
-8. [Life skills (profissões de coleta)](#8-life-skills-profissões-de-coleta)
-9. [Crafting](#9-crafting)
-10. [Economia](#10-economia)
-11. [Mundo](#11-mundo)
-12. [Missões](#12-missões)
-13. [Social: grupo, guilda, chat](#13-social-grupo-guilda-chat)
-14. [PvP](#14-pvp)
-15. [Morte e penalidades](#15-morte-e-penalidades)
-16. [Monetização](#16-monetização)
-17. [Plataforma e técnica](#17-plataforma-e-técnica)
-18. [Primeira versão jogável (escopo mínimo)](#18-primeira-versão-jogável-escopo-mínimo)
-19. [Fora do escopo por enquanto](#19-fora-do-escopo-por-enquanto)
-20. [Lista de decisões em aberto](#20-lista-de-decisões-em-aberto)
+1. [Filosofia oldschool](#1-filosofia-oldschool)
+2. [Reinos (facções)](#2-reinos-facções)
+3. [Classes e doutrinas](#3-classes-e-doutrinas)
+4. [Skills: lista completa](#4-skills-lista-completa)
+5. [Evolução de skills](#5-evolução-de-skills)
+6. [Buffs](#6-buffs)
+7. [Nível, XP e atributos](#7-nível-xp-e-atributos)
+8. [Combate](#8-combate)
+9. [Itens e equipamento](#9-itens-e-equipamento)
+10. [Refino](#10-refino)
+11. [Bônus e pedras](#11-bônus-e-pedras)
+12. [Drop](#12-drop)
+13. [Inventário, armazém e comércio](#13-inventário-armazém-e-comércio)
+14. [Consumíveis](#14-consumíveis)
+15. [Life skills e produção](#15-life-skills-e-produção)
+16. [Mundo, mapas e Pedras Corrompidas](#16-mundo-mapas-e-pedras-corrompidas)
+17. [Missões](#17-missões)
+18. [Montaria](#18-montaria)
+19. [Grupo e guilda](#19-grupo-e-guilda)
+20. [PvP, alinhamento e guerra](#20-pvp-alinhamento-e-guerra)
+21. [Morte e penalidades](#21-morte-e-penalidades)
+22. [Economia](#22-economia)
+23. [Monetização](#23-monetização)
+24. [Plataforma e técnica](#24-plataforma-e-técnica)
+25. [Primeira versão jogável](#25-primeira-versão-jogável)
+26. [Lista de decisões em aberto](#26-lista-de-decisões-em-aberto)
 
 ---
 
-## 1. Visão e pilares
+## 1. Filosofia oldschool
 
-MMO de ação no navegador, fantasia medieval, câmera isométrica fixa, visual pixel art com
-modelos 3D esculpidos em código. Referências de sensação: Cabal/Metin (combate com combos,
-refino de equipamento, guildas e guerra), Ragnarok/Tree of Savior (mundo colorido, classes
-marcantes), com um combate mais fluido de jogo de ação.
+O que separa este jogo de um MMO moderno, e que deve guiar toda decisão:
 
-**Pilares** (tudo que entrar no jogo tem que reforçar pelo menos um):
-
-1. **Combate gostoso:** combos, skills, impacto, mobilidade. Jogar sozinho já é divertido.
-2. **O equipamento aparece:** cada peça muda o visual. O item de fim de jogo *parece* de fim de jogo.
-3. **Progressão com metas claras:** sempre tem um próximo nível, item, refino ou chefe.
-4. **Jogar junto vale a pena:** grupo e guilda dão vantagem, mas solo é viável.
+1. **Upar é uma conquista.** O XP vem principalmente de matar monstros (grind), não de missões.
+   Um personagem nível 90 é raro e respeitado.
+2. **Muitas skills, muitos buffs.** Cada classe tem 2 doutrinas com 6 skills cada. Os buffs são
+   parte da rotina, e algumas classes vivem de buffar os outros, o que cria dependência social.
+3. **Risco de verdade:**
+   - o refino pode destruir o item;
+   - a morte tira XP;
+   - quem mata inocentes pode derrubar equipamento ao morrer.
+4. **Escassez:** livros de skill, pedras e itens com bons bônus são raros. Ter um item bom
+   significa ter trabalhado ou negociado muito por ele.
+5. **A economia é dos jogadores:** a loja do NPC só vende o básico. O resto se compra e vende de
+   jogador pra jogador, nas barracas da cidade.
+6. **Pouca mão na roda:** sem marcador dourado pra tudo, sem viagem instantânea grátis, sem nível
+   que sobe sozinho. Tem tutorial, mas curto.
+7. **O social é necessário:** grupo pra Pedra Corrompida e chefe, guilda pra guerra, buffer pra
+   upar mais rápido.
 
 ---
 
-## 2. Classes
+## 2. Reinos (facções)
 
-**Já existe:** 5 classes, cada uma com a sua arma, combos de chão e aéreos, e 4 skills.
+**Proposta:** 3 reinos rivais, como no oldschool. O jogador escolhe um ao criar a conta, e todos os
+personagens da conta ficam no mesmo reino.
 
-| Classe | Arma | Papel | Recurso |
+| Reino | Cor | Tema |
+|---|---|---|
+| Reino de Aurelia | Vermelho | Cavaleiros, fé, montanhas |
+| Reino de Valdrun | Amarelo | Nortenhos, machados, gelo |
+| Reino de Sylmar | Azul | Florestas, arqueiros, magia |
+
+- Cada reino tem **cidade inicial e 2 mapas iniciais próprios**. Os mapas do meio são compartilhados.
+- Entrar em mapa de outro reino = **PvP livre** contra você.
+- **Guerra de reinos** semanal, com evento e bônus pro vencedor (ver [PvP](#20-pvp-alinhamento-e-guerra)).
+- O chat global é por reino. Jogadores de outro reino aparecem com o nome na cor dele.
+
+> 🟡 **Decidir:** 3 reinos (recomendado, o coração do PvP oldschool), ou um mundo só, sem facções?
+
+---
+
+## 3. Classes e doutrinas
+
+**Já existe:** 5 classes jogáveis, com arma própria, combos e 4 skills cada.
+
+Todo personagem começa com as **skills básicas da classe**. No **nível 5**, escolhe uma das 2
+**doutrinas**. A escolha é permanente; mudar só com um item raro, o "Pergaminho do Esquecimento".
+
+| Classe | Arma | Doutrina A | Doutrina B |
 |---|---|---|---|
-| Guerreiro | Montante (2 mãos) | Dano corpo a corpo em área | Fúria |
-| Paladino | Espada + escudo | Tanque / suporte | Fé |
-| Bárbaro | Machado de 2 mãos | Dano corpo a corpo explosivo | Fúria |
-| Caçadora | Arco | Dano à distância | Foco |
-| Mago | Cajado | Magia em área / controle | Mana |
+| Guerreiro | Montante | **Lâmina:** dano em área, buffs ofensivos | **Fortaleza:** tanque, provocar, defesa |
+| Paladino | Espada + escudo | **Cruzado:** dano sagrado, buffs de arma | **Guardião:** suporte, cura e buffs de grupo |
+| Bárbaro | Machado | **Fúria:** berserker, velocidade, roubo de vida | **Totem:** totens no chão, maldições, controle |
+| Caçadora | Arco | **Atiradora:** dano à distância, crítico | **Sombra:** veneno, armadilhas, invisibilidade |
+| Mago | Cajado | **Elemental:** fogo, gelo e raio em área | **Arcano:** escudos, teleporte, maldições, buffs de mana |
 
-**Proposta:**
-- Cada classe ganha **8 a 10 skills** no total, liberadas por nível, e o jogador escolhe **6 pra
-  barra**.
-- No nível 30, uma **especialização** (subclasse) com 2 caminhos por classe. Exemplos:
-  - Paladino: Guardião (tanque) ou Cruzado (dano sagrado).
-  - Mago: Elementalista ou Arcanista.
-- Recurso próprio por classe (mana, fúria, foco), no lugar do cooldown puro de hoje.
+- **Gênero escolhível** em todas as classes. O visual da classe se adapta.
+- **Recursos:** Vida (HP) e Mana (MP) pra todas as classes, como no oldschool. Todas as skills
+  gastam mana. Uma classe forte em buff fica sem mana se não tomar poção.
 
 > 🟡 **Decidir:**
-> - As 5 classes bastam pra lançar? Ou falta alguma, como um curandeiro de verdade ou um assassino com adagas?
-> - Personagem com gênero escolhível, como a Caçadora hoje? Raças diferentes (humano, elfo, anão) ou só humanos?
-> - Especialização no nível 30: sim ou não?
+> - As 5 classes com 2 doutrinas cada bastam pro lançamento?
+> - Gênero escolhível: sim?
+> - Raças: só humanos (recomendado, mais simples) ou humano/elfo/anão por reino?
 
 ---
 
-## 3. Nível e progressão
+## 4. Skills: lista completa
 
-**Proposta:**
-- **Nível máximo no lançamento: 50.** Expansões futuras sobem pra 60, 70… Um teto baixo no começo
-  deixa o conteúdo mais denso e facilita o balanceamento.
-- Curva de XP rápida até o 20 (aprender o jogo), média até o 40 e lenta do 40 ao 50 (fim de jogo).
-- **Atributos:** Força, Agilidade, Inteligência, Vitalidade.
-  - A cada nível, a classe ganha uma parte automática e o jogador distribui **3 pontos livres**.
-  - Redistribuir custa ouro ou um item.
-- **Árvore de habilidades:** 1 ponto por nível pra subir as skills (níveis 1 a 5) e liberar
-  passivas.
-- **Depois do nível máximo:** o progresso continua por refino de equipamento, itens lendários,
-  chefes, ranking de PvP e conquistas.
+Cada doutrina tem **6 skills**. Legenda: ⚔ ataque · 🛡 defesa · ✨ **buff** · ☠ debuff/maldição ·
+🎯 controle. Os nomes são provisórios.
+
+### Guerreiro
+
+| Lâmina | Tipo | Efeito |
+|---|---|---|
+| Golpe Triplo | ⚔ | 3 cortes rápidos à frente |
+| Redemoinho de Aço | ⚔ | Gira com o montante, dano em volta |
+| Investida | ⚔🎯 | Avança e atordoa o primeiro inimigo |
+| Lâmina Celestial | ⚔ | Onda de corte em linha longa |
+| **Aura da Lâmina** | ✨ | +dano corpo a corpo, brilho azul no montante (3 min) |
+| **Sede de Sangue** | ✨ | +velocidade de ataque e roubo de vida, mas drena HP (2 min) |
+
+| Fortaleza | Tipo | Efeito |
+|---|---|---|
+| Golpe de Ombro | ⚔🎯 | Empurra e derruba |
+| Montante Sísmico | ⚔🎯 | Crava no chão: dano em área e lentidão |
+| Provocar | 🎯 | Puxa todos os monstros próximos pra você |
+| Postura de Contra-ataque | 🛡 | 3 s: reflete parte do dano recebido |
+| **Pele de Ferro** | ✨ | +defesa grande e imunidade a derrubar (3 min) |
+| **Grito de Guerra** | ✨ | Buff de grupo: +ataque pros aliados próximos (1 min) |
+
+### Paladino
+
+| Cruzado | Tipo | Efeito |
+|---|---|---|
+| Golpe Sagrado | ⚔ | Golpe que explode em luz |
+| Julgamento | ⚔🎯 | Coluna de luz no alvo, lança pro alto |
+| Consagração | ⚔ | Área sagrada que fere com o tempo |
+| Aurora | ⚔ | Onda de luz em leque |
+| **Espada Flamejante** | ✨ | A arma causa dano extra de fogo sagrado (3 min) |
+| **Fervor** | ✨ | +crítico e +velocidade de ataque (2 min) |
+
+| Guardião | Tipo | Efeito |
+|---|---|---|
+| Cura | ✨ | Cura um aliado ou a si mesmo |
+| **Bênção da Proteção** | ✨ | Buff em outro jogador: +defesa (5 min) |
+| **Bênção da Coragem** | ✨ | Buff em outro jogador: +ataque e +crítico (5 min) |
+| **Bênção da Celeridade** | ✨ | Buff em outro jogador: +velocidade de movimento e ataque (5 min) |
+| Escudo Divino | 🛡 | Invulnerável por poucos segundos |
+| Muralha de Fé | 🛡 | Área onde os aliados recebem menos dano |
+
+> O **Guardião é o "buffer" do jogo:** muita gente vai pedir buff na cidade e nas áreas de grind.
+> Isso cria a dependência social clássica do oldschool.
+
+### Bárbaro
+
+| Fúria | Tipo | Efeito |
+|---|---|---|
+| Machado Giratório | ⚔ | Arremessa o machado, que corta na ida e na volta |
+| Salto Devastador | ⚔🎯 | Salta no alvo e esmaga em área |
+| Terremoto | ⚔🎯 | Racha o chão à frente |
+| Grito Feroz | ☠ | Inimigos próximos perdem defesa |
+| **Fúria** | ✨ | +dano e +velocidade de ataque; recebe mais dano (2 min) |
+| **Sangue Quente** | ✨ | +velocidade de movimento e regeneração de HP em combate (3 min) |
+
+| Totem | Tipo | Efeito |
+|---|---|---|
+| Totem de Guerra | ✨ | Totem no chão: +ataque pros aliados na área |
+| Totem de Pedra | 🎯 | Totem que atordoa em pulsos |
+| Maldição da Fraqueza | ☠ | Alvo causa menos dano |
+| Rugido do Urso | 🎯 | Medo: os inimigos fogem por 2 s |
+| Pancada Ancestral | ⚔ | Golpe pesado que espalha espíritos |
+| **Pele de Urso** | ✨ | +HP máximo e +resistência (5 min) |
+
+### Caçadora
+
+| Atiradora | Tipo | Efeito |
+|---|---|---|
+| Tiro Triplo | ⚔ | 3 flechas em leque |
+| Chuva de Flechas | ⚔ | Área cheia de flechas |
+| Flecha Perfurante | ⚔ | Atravessa todos em linha |
+| Flecha Explosiva | ⚔ | Explode no impacto |
+| **Olho de Águia** | ✨ | +alcance e +crítico (3 min) |
+| **Passo do Vento** | ✨ | +velocidade de movimento e esquiva (3 min) |
+
+| Sombra | Tipo | Efeito |
+|---|---|---|
+| Flecha Envenenada | ☠ | Veneno que fere com o tempo |
+| Armadilha de Espinhos | 🎯 | Prende quem pisa |
+| Disparo Atordoante | 🎯 | Atordoa o alvo |
+| Névoa | 🎯 | Área que cega e reduz a precisão inimiga |
+| Marca do Caçador | ☠ | Alvo marcado recebe mais dano de todos |
+| **Furtividade** | ✨ | Fica invisível até atacar (1 min) |
+
+### Mago
+
+| Elemental | Tipo | Efeito |
+|---|---|---|
+| Bola de Fogo | ⚔ | Projétil que explode |
+| Nova Gélida | ⚔🎯 | Congela em volta |
+| Corrente de Raios | ⚔ | Raio que pula entre alvos |
+| Meteoro | ⚔ | Grande área, demora a cair |
+| **Armadura de Gelo** | ✨ | +defesa; quem bate fica lento (3 min) |
+| **Foco Elemental** | ✨ | +dano mágico (3 min) |
+
+| Arcano | Tipo | Efeito |
+|---|---|---|
+| Orbe Arcano | ⚔ | Orbe lento que fere tudo no caminho |
+| Teleporte Curto | 🛡 | Pisca alguns metros |
+| Maldição do Silêncio | ☠ | Alvo não usa skills por 3 s |
+| Invocar Familiar | ⚔ | Criatura arcana luta ao seu lado (1 min) |
+| **Escudo Mágico** | ✨ | Absorve dano usando mana (3 min) |
+| **Clareza** | ✨ | Buff em outro jogador: +regeneração de mana (5 min) |
+
+**Total: 60 skills de doutrina, 24 delas buffs**, fora as skills básicas da classe e as de guilda,
+montaria e life skills.
+
+---
+
+## 5. Evolução de skills
+
+Sistema em 4 estágios: o "sobe com ponto" até um nível, depois tem que **caçar livros e pedras**.
+
+| Estágio | Níveis | Como sobe | Dificuldade |
+|---|---|---|---|
+| **Normal** | 1 a 19 | 1 ponto de skill por nível do personagem (a partir do 5) | Fácil |
+| **Mestre** | M1 a M10 | Ler **Livros de Técnica** (1 por skill); 1 leitura a cada 24 h; o livro pode falhar | Médio: os livros caem de Pedras Corrompidas e monstros nível 30+ |
+| **Grão-Mestre** | G1 a G10 | Usar **Pedras da Alma**; cada tentativa custa um pouco de alinhamento (ver PvP); pode falhar | Difícil: as pedras caem em mapas de nível 60+ |
+| **Perfeito** | P | Missão especial por skill + item raríssimo de chefe | Muito difícil (fim de jogo) |
+
+- Cada estágio aumenta **muito** o efeito: um buff "Perfeito" dura mais e é bem mais forte.
+- Ao chegar no nível 20 com pontos, a skill vira M1 automaticamente.
+- **Pontos de skill:** 1 por nível, do 5 ao 99. Não dá pra maximizar tudo: o jogador escolhe quais
+  skills levar a Mestre, o que define a "build".
+- **Visual:** a skill ganha efeitos mais caprichados conforme sobe (aura maior, mais partículas).
+  É o pilar "o progresso aparece".
 
 > 🟡 **Decidir:**
-> - Nível máximo: 50 (recomendado), 60, 99 (estilo Ragnarok) ou 120 (estilo Metin)?
-> - Pontos livres de atributo: sim (mais customização) ou tudo automático (mais simples)?
-> - Árvore de habilidades: sim ou não?
+> - Livro de Técnica com limite de 1 leitura por dia: sim (oldschool) ou sem limite?
+> - Usar a Pedra da Alma custa alinhamento: sim (cria a "dor" clássica) ou não?
 
 ---
 
-## 4. Combate
+## 6. Buffs
 
-**Já existe:** combate de ação em tempo real, com combos de chão e aéreos, lançador, esquiva,
-4 skills por classe, impact frames e inimigos que revidam.
+Os buffs são centrais. Regras:
 
-**Proposta:**
-- Mantém o combate de ação, **sem alvo travado** (você mira com a direção) e com um "aim assist" leve.
-- Números de dano, crítico, esquiva perfeita (rolar na hora certa dá um bônus).
-- Monstros com padrões legíveis: aviso antes do golpe, golpes de área marcados no chão.
-- Chefes com fases.
-- Estados: lento, atordoado, queimando, congelado, sangrando, com resistência a controle em
-  chefes e no PvP.
+- **Duração longa** (1 a 5 minutos, aumentando com o estágio da skill) e **custo de mana alto**.
+- **Buffs do mesmo tipo não se somam:** fica o mais forte. Tipos diferentes se somam.
+- **Ícones na tela** com o tempo restante. Avisa quando vai acabar.
+- **Buffs em outros jogadores:**
+  - Bênçãos do Guardião, Clareza do Mago e Grito/Totem de grupo.
+  - Dá pra buffar **qualquer jogador**, não só do grupo. "Buffar na cidade" é tradição oldschool.
+- **Remoção:** Maldições e algumas skills de PvP podem remover 1 buff do alvo.
+- **Fontes de buff:**
 
-> 🟡 **Decidir:** o combate continua 100% ação (habilidade do jogador), ou mistura com "clicar no
-> alvo e auto-atacar" (mais tradicional e mais fácil no online)? **Recomendo continuar 100% ação**,
-> que é o diferencial do jogo.
+| Fonte | Exemplos | Soma com skill? |
+|---|---|---|
+| Skills | Aura da Lâmina, Bênçãos, Fúria | — |
+| Poções de atributo | Poção de Ataque, de Defesa, de Velocidade (verde), de Crítico | Sim |
+| Elixires raros | Elixir do Dragão (+ataque e +defesa por 30 min) | Sim |
+| Comida | Peixe grelhado (+regeneração), Ensopado (+HP máx.) | Sim |
+| Itens de XP/drop | Anel da Experiência (+50% XP por 1 h), Luva do Ladrão (+drop) | Sim |
+| Guilda | Skills de guilda (durante guerra) | Sim |
+| Evento | Bênção do Reino (vencedor da guerra de reinos) | Sim |
 
 ---
 
-## 5. Itens e equipamento
+## 7. Nível, XP e atributos
+
+**Nível máximo: 99** no lançamento. Uma expansão futura pode subir pra 120.
+
+**A curva é dura** (tempo estimado jogando ativamente, sem buffs de XP):
+
+| Faixa | Tempo pra atravessar |
+|---|---|
+| 1 → 10 | ~1 hora |
+| 10 → 30 | ~15 horas |
+| 30 → 50 | ~60 horas |
+| 50 → 75 | ~250 horas |
+| 75 → 90 | ~600 horas |
+| 90 → 99 | ~1000+ horas (meta de anos pra quase todos) |
+
+- **O XP vem do grind:** matar monstros dá a maior parte. As missões dão pouco XP e servem pra
+  outras recompensas.
+- **Diferença de nível:**
+  - um monstro muito abaixo de você (−15 ou mais) dá quase nada;
+  - um monstro acima de você dá bônus, mas é perigoso.
+- **Bônus de grupo:** XP extra ao caçar em grupo (ver [seção 19](#19-grupo-e-guilda)).
+- **Atributos:** Vitalidade (HP, defesa), Inteligência (MP, dano mágico, efeito dos buffs),
+  Força (dano físico), Destreza (precisão, esquiva, dano de arco e velocidade).
+  - **3 pontos por nível pra distribuir à mão**, limite de 90 em cada.
+  - Redistribuir só com item raro ("Pergaminho da Renovação"), 1 ponto por uso.
+
+> 🟡 **Decidir:**
+> - Nível máximo 99 (recomendado) ou 120?
+> - A curva acima está dura o suficiente, ou demais?
+
+---
+
+## 8. Combate
+
+**Já existe:** combate de ação com combos, lançador, aéreo, esquiva e impacto.
+
+**Proposta oldschool:**
+- **Monstros em bandos** e muitos **agressivos**: puxar 10 a 20 monstros e limpar com skill de área
+  é o jeito de upar. O Guerreiro/Lâmina e o Mago/Elemental brilham nisso.
+- **Clicar segurado ataca sem parar** (o "auto-ataque" de segurar o botão), além dos combos.
+- **Poção no atalho** (teclas 1 a 4 pra poções, F1 a F4 pras skills).
+- **Atributos de combate:** precisão vs. esquiva (o golpe pode errar), crítico, penetração
+  (ignora defesa), bloqueio (escudo), resistências por elemento e **dano contra espécie** (+dano
+  em mortos-vivos, animais, demônios), como no oldschool.
+- **Monstros com espécie e elemento:** dá motivo pra ter equipamento diferente por mapa.
+
+---
+
+## 9. Itens e equipamento
 
 **Já existe:**
-- 9 espaços: arma, escudo, cabeça, peito, ombros, mãos, pernas, pés e costas. Cada peça muda o modelo.
-- 4 raridades.
-- Armas, escudos e capas em níveis com desenho próprio.
+- 9 espaços com visual: arma, escudo, cabeça, peito, ombros, mãos, pernas, pés e costas;
+- armas, escudos e capas com desenho por nível.
 
 **Proposta:**
-- **Raridades:** Comum (branco), Incomum (verde), Raro (azul), Épico (roxo) e Lendário (laranja).
-  Cada uma tem mais atributos e um visual mais trabalhado.
-- **Nível do item** (requisito pra equipar) e **conjuntos (sets)**: usar 2, 4 ou 6 peças do
-  mesmo set dá bônus.
-- **Atributos aleatórios:** o item tem atributos fixos (dano/defesa base) mais de 1 a 4 atributos
-  sorteados, conforme a raridade. Exemplos: +crítico, +vida, +dano contra chefes, +velocidade de
-  ataque.
-- **Refino +0 a +15** (estilo Metin/Cabal):
-  - **+1 a +5:** sempre dá certo.
-  - **+6 a +10:** pode falhar e perder o material.
-  - **+11 a +15:** pode falhar e cair de nível; pedras de proteção impedem a quebra.
-  - A arma ganha brilho a partir do +7 e aura a partir do +12, porque o equipamento aparece.
-- **Encaixes de gema:** até 3 por item, com gemas que dão atributos.
-- **Vínculo:**
-  - itens comuns a raros são negociáveis;
-  - épicos ficam vinculados ao personagem quando equipados;
-  - lendários de chefe ficam vinculados ao pegar.
-- **Durabilidade:** o item gasta ao morrer e ao lutar, e consertar custa ouro (tira ouro da
-  economia).
-- **Aparência (transmog):** pode usar o visual de um item com os atributos de outro.
-
-> 🟡 **Decidir:**
-> - Refino com chance de falha e de quebrar? É emocionante e fonte de "dor", estilo coreano. Ou
->   refino garantido, mais caro?
-> - Atributos aleatórios, ou itens sempre iguais (mais fácil de balancear e de entender)?
-> - Durabilidade: sim ou não?
-> - Transmog: sim, no lançamento ou depois?
+- **Espaços extras sem visual:** colar, brincos, bracelete e 2 anéis (só atributos).
+- **Conjuntos por nível:** cada classe tem um conjunto de equipamento a cada 10 níveis (1, 10, 20…
+  90), com desenho próprio que fica mais imponente.
+  - Os conjuntos de nível alto são **raros de drop**.
+  - Até o nível 30 se compra no NPC; depois, só drop e comércio.
+- **Itens com nome** (únicos de chefe), com visual exclusivo.
+- **Restrição:** classe e nível mínimo. Alguns itens exigem também doutrina ou atributo mínimo.
+- **O valor está no refino e nos bônus** (seções 10 e 11). Raridade por cor existe, mas o que
+  diferencia um item "endgame" de verdade é o **+9 com 5 bônus bons**.
 
 ---
 
-## 6. Drop (loot)
+## 10. Refino
 
-**Proposta:**
-- **Loot pessoal:** cada jogador vê e pega o próprio drop. Ninguém rouba item de ninguém, o que
-  é importante no online.
-- O item cai **no chão**, com brilho e um feixe de luz na cor da raridade.
-  - **Ouro e materiais** são coletados automaticamente.
-  - **Equipamento** você aperta pra pegar.
-- **Tabela de drop por monstro:** ouro, materiais da área (couro do lobo, osso do esqueleto),
-  equipamento do nível da área e uma chance pequena de item raro.
-- **Chefes:** sempre dão pelo menos 1 item raro ou melhor, e têm uma lista de lendários próprios.
-  - Esses lendários só caem desse chefe, então dá pra "farmar" um item específico.
-- **Proteção contra azar:** cada chefe derrotado sem lendário aumenta um pouco a chance do próximo.
-- **Ajuste pela diferença de nível:** monstros muito abaixo do seu nível quase não dão drop nem XP.
-- **Grupo:** cada membro rola o próprio loot. Os itens de chefe têm sorteio por membro, sem
-  "need/greed".
+O refino é feito pelo **Ferreiro** na cidade. Cada nível precisa de **ouro + materiais** (que caem
+de monstros e Pedras Corrompidas).
 
-**Chance base por raridade:**
-
-| Raridade | Monstro comum | Elite | Chefe |
-|---|---|---|---|
-| Comum | 20% | 40% | 100% |
-| Incomum | 6% | 20% | 100% |
-| Raro | 0,8% | 5% | 60% |
-| Épico | 0,05% | 0,5% | 15% |
-| Lendário | — | 0,02% | 3% (+ proteção contra azar) |
-
-> 🟡 **Decidir:**
-> - Loot pessoal (recomendado) ou compartilhado?
-> - Equipamento coletado automaticamente ou só apertando?
-
----
-
-## 7. Inventário e armazém
-
-**Proposta:**
-- **Mochila:**
-  - começa com **40 espaços**;
-  - aumenta até 100 com bolsas (crafting, drop ou loja);
-  - itens empilháveis (poções, materiais) empilham até 999;
-  - abas: Equipamento, Consumíveis, Materiais, Missão.
-- **Armazém** na vila:
-  - **100 espaços** compartilhados entre os personagens da mesma conta;
-  - aumenta com ouro;
-  - é o jeito de passar itens de um personagem pra outro.
-- **Banco da guilda:** armazém compartilhado da guilda, com permissões por cargo (ver
-  [seção 13](#13-social-grupo-guilda-chat)).
-- **Ouro** por conta ou por personagem?
-
-> 🟡 **Decidir:**
-> - Armazém compartilhado entre personagens da conta: sim (recomendado) ou não?
-> - Ouro por personagem ou por conta?
-
----
-
-## 8. Life skills (profissões de coleta)
-
-**Proposta:** todo personagem pode aprender todas as life skills, cada uma com nível próprio de
-1 a 50, que sobe usando a skill.
-
-| Life skill | O que faz | Onde |
+| Refino | Chance de sucesso | Se falhar |
 |---|---|---|
-| Mineração | Minério, pedras e gemas brutas | Veios nas montanhas e cavernas |
-| Herbalismo | Ervas e flores | Campos e florestas |
-| Lenhador | Madeira | Árvores marcadas |
-| Esfolar | Couro e peles | Monstros-fera abatidos |
-| Pesca | Peixes e tesouros raros | Rios, lagos e mar |
+| +0 → +1 | 95% | **O item é destruído** |
+| +1 → +2 | 90% | Destruído |
+| +2 → +3 | 85% | Destruído |
+| +3 → +4 | 75% | Destruído |
+| +4 → +5 | 65% | Destruído |
+| +5 → +6 | 50% | Destruído |
+| +6 → +7 | 35% | Destruído |
+| +7 → +8 | 20% | Destruído |
+| +8 → +9 | 10% | Destruído |
 
-- Os pontos de coleta **reaparecem** com o tempo e são **pessoais** (no online, não tem briga por minério).
-- Áreas de nível mais alto têm materiais melhores.
-- Uma ferramenta por life skill (picareta, machadinha…), com níveis próprios.
-- Cada coleta tem uma pequena chance de material raro.
+- **Pergaminho de Bênção** (raro): com ele, a falha não destrói o item. Ele só **volta 1 nível**.
+- **Pergaminho do Ferreiro-Mestre** (muito raro): aumenta a chance em +10%.
+- **Visual do refino:** a arma brilha a partir do +7 e ganha aura e partículas no +9.
+- Cada nível de refino aumenta muito o ataque/defesa base. **Um +9 é status.**
 
-> 🟡 **Decidir:**
-> - Todo mundo pode tudo (recomendado), ou um limite (ex.: 2 de coleta + 2 de crafting)?
-> - Pesca como minigame próprio, ou só esperar e apertar?
+> 🟡 **Decidir:** falha destrói o item (oldschool puro, recomendado) ou só volta nível?
 
 ---
 
-## 9. Crafting
+## 11. Bônus e pedras
 
-**Proposta:** profissões de produção, também com nível de 1 a 50.
+**Bônus (atributos aleatórios):**
+- Um item pode ter **até 5 bônus**, por exemplo: +HP máx., +crítico, +penetração, +dano contra
+  monstros, +velocidade de ataque, +resistência a flecha.
+- O item novo vem sem bônus, ou com 1 ou 2, se tiver sorte no drop.
+- **Pedra de Adição:** adiciona 1 bônus aleatório. Pode falhar.
+- **Pergaminho de Encantamento:** sorteia de novo **todos** os bônus do item. É o grind de "bônus
+  perfeito".
+- Cada bônus tem um valor sorteado dentro de uma faixa (+crítico 1 a 10%).
 
-| Profissão | Produz | Usa |
+**Pedras (encaixes):**
+- Arma e armadura têm **até 3 encaixes**.
+- **Pedras** caem das Pedras Corrompidas: Pedra do Crítico, da Penetração, da Esquiva, da Vida…
+  - Cada uma tem nível de +0 a +4, refinada no Alquimista com chance de falha.
+- Colocar pedra é permanente. Tirar destrói a pedra.
+
+---
+
+## 12. Drop
+
+**Proposta oldschool:**
+- O item cai **no chão**.
+  - **Dono temporário:** por **10 segundos** o item é de quem deu mais dano (ou do grupo dele).
+    Depois fica livre pra qualquer um, então ser rápido importa.
+  - O ouro também cai no chão e se pega andando por cima.
+- **Chance baixa:**
+
+| O quê | Chance aproximada |
+|---|---|
+| Ouro | Quase sempre |
+| Poções, materiais comuns | Comum |
+| Equipamento do nível do mapa | ~1% por monstro |
+| Livro de Técnica | ~0,1% em monstros 30+; mais alto em Pedras Corrompidas |
+| Pedras (encaixe) | Só de Pedras Corrompidas e chefes |
+| Pedra da Alma | ~0,05% em mapas 60+ |
+| Item com nome (chefe) | 2 a 10% por chefe |
+
+- **Chefes** têm respawn longo (2 a 8 horas, com variação) e são disputados. Quem estiver lá
+  ganha, e isso gera conflito e PvP. É o oldschool.
+- **Sem proteção contra azar.** Isso é deliberado: a raridade faz parte do valor.
+- **Penalidade por diferença de nível:** monstros muito abaixo de você não derrubam nada de valor.
+
+> 🟡 **Decidir:** drop com dono por 10 s e depois livre (recomendado), ou só do dono?
+
+---
+
+## 13. Inventário, armazém e comércio
+
+- **Inventário em grade com tamanhos:**
+  - poções e pedras ocupam 1 quadrado; armas ocupam 1×3 e armaduras 2×2;
+  - **45 quadrados** no início, até 90 com expansão (item raro ou missão);
+  - organizar a mochila faz parte da graça.
+- **Itens empilháveis:** até 200 por pilha.
+- **Armazém:**
+  - **45 espaços** na cidade, **com senha**;
+  - compartilhado entre os personagens da conta;
+  - expande pra 90 com item.
+- **Comércio entre jogadores:**
+  - **Troca direta:** janela dupla com confirmação.
+  - **Barraca pessoal:** o jogador abre uma barraca na cidade com preços e pode ficar ausente
+    vendendo. A cidade vira um mercado vivo, estilo oldschool.
+  - **Sem casa de leilões global:** quem quer comprar procura nas barracas, e o preço é decidido
+    pelos jogadores.
+
+> 🟡 **Decidir:**
+> - Inventário em grade com tamanhos (recomendado) ou espaços iguais?
+> - Só barracas (recomendado) ou também casa de leilões?
+
+---
+
+## 14. Consumíveis
+
+- **Poções de HP (vermelha) e MP (azul)** em 3 tamanhos. Usadas o tempo todo, são a base da
+  economia de ouro.
+- **Poções de atributo:** velocidade de ataque, velocidade de movimento, ataque, defesa e crítico,
+  com 10 a 30 minutos de duração.
+- **Elixires raros** (ver [Buffs](#6-buffs)).
+- **Pergaminhos:**
+  - de retorno à cidade;
+  - de localização (volta pra um ponto marcado);
+  - Bênção, Encantamento e Renovação (vistos acima).
+- **Comida** feita pela pesca e coleta, com buffs leves e longos.
+
+---
+
+## 15. Life skills e produção
+
+Estilo oldschool: **a produção passa por NPCs e materiais**, não por um sistema de crafting livre.
+
+| Life skill | Como funciona | Produz |
 |---|---|---|
-| Ferraria | Armas de metal, placas, escudos | Minério, madeira, couro |
-| Couraria | Armaduras de couro, bolsas, aljavas | Couro, linha |
-| Alfaiataria | Robes, capas, chapéus | Tecido, ervas (tinta) |
-| Alquimia | Poções, elixires, pedras de refino | Ervas, minério, gemas |
-| Culinária | Comidas com buff temporário | Peixe, carne, ervas |
-| Joalheria | Anéis, amuletos, lapidação de gemas | Gemas, metal precioso |
+| **Pesca** | Isca + vara, num rio ou lago; um minigame simples de "fisgar". O nível da pesca sobe com o uso | Peixes (comida); peixes raros que, ao abrir, têm itens (anéis, pedras, ouro) |
+| **Mineração** | Picareta nos veios das cavernas e montanhas | Minério, usado no refino e pra fazer joias no Joalheiro |
+| **Coleta de ervas** | Nos campos e florestas | Ervas, levadas ao Alquimista pra virar poções e elixires |
+| **Esfolar** | Em monstros-fera | Couro, pra armaduras de couro no Artesão |
 
-- **Receitas:** as básicas são aprendidas com o mestre da profissão na vila; as avançadas caem de
-  monstros ou chefes, ou são compradas.
-- **O item feito é competitivo, mas não melhor que o melhor drop:**
-  - crafting chega até **Épico**;
-  - **Lendário** só sai de chefe, ou de crafting com um material raro de chefe.
-- **Qualidade:** o item feito pode sair "excelente" (atributo extra), com chance que sobe com o
-  nível da profissão.
-- **Desmontar:** transformar itens que não servem em materiais, pra nada ser inútil.
-- **Anéis e amuleto** viram 3 espaços novos (2 anéis + 1 amuleto), sem visual, só atributos.
-  Seria um motivo pra Joalheria existir.
+- **NPCs produtores:** Ferreiro (refino), Alquimista (poções, refino de pedras), Joalheiro
+  (colares, brincos e braceletes a partir de minério) e Artesão (armaduras e bolsas de couro).
+  Cada receita pede **materiais + ouro** e tem chance de falha.
+- **Biólogo:** um NPC que pede itens específicos de monstros (pena de harpia, dente de lobo
+  ancião) em grande quantidade.
+  - **Cada entrega pode ser rejeitada** (50% de chance).
+  - Ao completar, o bônus é **permanente** (+velocidade de movimento, +ataque, +defesa).
+  - É um grind clássico.
 
-> 🟡 **Decidir:**
-> - Crafting existe? (recomendo sim, porque dá vida à economia)
-> - Limite de profissões por personagem, ou todas?
-> - Criar os espaços de anel e amuleto?
+> 🟡 **Decidir:** produção pelos NPCs (oldschool, recomendado) ou profissões de crafting do jogador?
 
 ---
 
-## 10. Economia
+## 16. Mundo, mapas e Pedras Corrompidas
 
-**Proposta:**
-- **Moeda:** ouro (uma só, simples).
-- **Fontes de ouro:** monstros, missões, vender itens pro NPC.
-- **Sumidouros de ouro**, pra o ouro não inflacionar: conserto, refino, taxa do mercado, viagem
-  rápida, aumento de armazém, redistribuir atributos.
-- **Troca direta** entre jogadores, com janela dupla e confirmação.
-- **Mercado (casa de leilões)** na vila, com taxa de 5% na venda.
-- **Lojas de NPC:** poções básicas, equipamento comum, ferramentas e materiais básicos de crafting.
+**Mapas grandes e abertos** por faixa de nível, com **canais** (o mesmo mapa em 4 a 6 cópias pra
+dividir os jogadores).
 
-> 🟡 **Decidir:**
-> - Mercado global entre jogadores (recomendado), ou só troca direta e "barraquinha" do jogador
->   (estilo Metin/Ragnarok)?
-> - Uma segunda moeda (de evento, PvP, honra)?
-
----
-
-## 11. Mundo
-
-**Proposta:** mundo dividido em **zonas**, com carregamento curto entre elas. É mais simples de
-fazer e, no online, cada zona vira um "canal".
-
-| Zona | Nível | Conteúdo |
+| Mapa | Nível | Monstros / destaque |
 |---|---|---|
-| Vila de Pedravale (hub) | — | Área segura: mercado, armazém, mestres de profissão, quadro de missões, arena de PvP |
-| Campos Dourados | 1–10 | Slimes, lobos, javalis; tutorial; ervas e madeira |
-| Floresta Sombria | 10–20 | Goblins, aranhas, ents; 1º chefe de mundo |
-| Minas Abandonadas (masmorra) | 15–20 | Instância pra 1 a 5 jogadores; chefe Rei Goblin |
-| Pântano / Ruínas | 20–30 | Esqueletos, mortos-vivos; minério médio |
-| Montanhas Geladas | 30–40 | Yetis, lobos de gelo; zona de PvP aberto |
-| Cidadela Caída (fim de jogo) | 40–50 | Masmorra difícil, chefes lendários, raide |
+| Cidade do reino | — | Área segura: NPCs, ferreiro, armazém, barracas |
+| Campos do reino | 1–15 | Lobos, javalis, ursos; primeiras Pedras Corrompidas |
+| Vale do Meio (compartilhado) | 15–30 | Bandidos, ogros; **PvP entre reinos** |
+| Floresta Sombria | 25–40 | Aranhas, ents; chefe: Rainha Aranha |
+| Deserto Escaldante | 35–50 | Escorpiões, múmias; chefe: Faraó Esquecido |
+| Montanhas Geladas | 45–60 | Yetis, lobos de gelo; Templo Gelado (masmorra) |
+| Torre dos Demônios (masmorra em andares) | 40–75 | 9 andares, chefe por andar, entrada com item |
+| Terra do Fogo | 60–80 | Golens de lava; chefe: Senhor do Magma |
+| Cemitério Antigo | 70–90 | Mortos-vivos; Pedras da Alma |
+| Fortaleza do Dragão | 85–99 | Masmorra de fim de jogo; chefe: Dragão Ancião |
 
-- **Masmorras instanciadas** pro grupo, com dificuldade normal e difícil.
-- **Chefes de mundo** que aparecem em horários marcados, com evento pra todo mundo.
-- **Viagem rápida** entre "pedras de teleporte" descobertas, pagando ouro.
-- Montaria? (ver abaixo)
+**Pedras Corrompidas** (a mecânica central de grind):
+- pedras grandes que **surgem aleatoriamente** nos mapas, conforme o nível do mapa;
+- quando você as ataca, **chamam ondas de monstros** pra defendê-las;
+- ao quebrar, dão um **drop farto**: Livros de Técnica, pedras de encaixe, materiais de refino,
+  ouro e itens;
+- são a principal fonte de progresso, e o grupo as disputa.
 
-> 🟡 **Decidir:**
-> - Zonas separadas (recomendado) ou mapa contínuo?
-> - Nome do mundo, nomes das zonas e lore geral.
-> - Montarias: sim (no nível 20?) ou não?
+**Masmorras:**
+- entrada com **item de passe** (que cai no mapa);
+- **tempo de espera** entre entradas (ex.: 1 vez a cada 2 horas);
+- tempo limite pra terminar.
 
----
+**Chefes de mundo:** respawn longo e aleatório, sem aviso.
 
-## 12. Missões
-
-**Proposta:**
-- **História principal:** uma linha de missões que leva do nível 1 ao 50 passando por todas as
-  zonas, com chefes de capítulo.
-- **Secundárias:** por zona; dão XP, ouro e itens.
-- **Diárias e semanais:** do quadro de missões da vila (caçar, coletar, masmorra), com uma
-  recompensa que ajuda no fim de jogo.
-- **Tipos:** matar X, coletar Y, entregar, escoltar, falar com NPC, derrotar chefe.
-- **Conquistas:** metas de longo prazo (matar 1000 lobos, refinar um +10) que dão títulos e
-  cosméticos.
+> 🟡 **Decidir:** nome do mundo, lore e nomes dos mapas (os desta tabela são provisórios).
 
 ---
 
-## 13. Social: grupo, guilda, chat
+## 17. Missões
+
+Poucas e funcionais. **Elas não são o principal caminho de XP.**
+
+- **Missões de nível:** a cada 5 níveis, uma carta com "mate X monstros", que dá ouro, alguns itens
+  e um pouco de XP.
+- **Missões de skill:** liberar a doutrina (nível 5), a montaria (nível 25) e a skill Perfeita.
+- **Biólogo:** ver [seção 15](#15-life-skills-e-produção).
+- **Missões diárias de caça:** "derrote 50 monstros no Deserto", com recompensa em pergaminhos e
+  poções.
+- **Pergaminhos de missão aleatórios:** caem de monstros e pedem coisas variadas, com recompensas
+  surpresa.
+
+---
+
+## 18. Montaria
+
+- **Licença no nível 25** (missão).
+- **Cavalo com níveis próprios:**
+  - **Iniciante:** só anda rápido;
+  - **Armado:** luta montado, com 1 skill de investida;
+  - **Militar:** 3 skills montadas e mais defesa.
+- O cavalo **sobe com medalhas** (missões e drop) e precisa ser **alimentado** (consumível), senão
+  fica fraco.
+- Pode morrer em combate. Revive com item.
+
+> 🟡 **Decidir:** montaria com níveis e combate montado (recomendado) ou só pra andar rápido?
+
+---
+
+## 19. Grupo e guilda
 
 **Grupo:**
-- até **5 jogadores**;
-- XP dividida com bônus de grupo (+10% por membro extra);
-- marcadores no mapa.
+- até **8 jogadores**;
+- **XP dividida com bônus**: quanto mais membros, mais XP total;
+- o **líder** pode ativar 1 "postura de grupo" (+ataque, +defesa ou +XP) que sobe com o nível dele.
 
 **Guilda:**
-- Criar custa ouro e exige o nível 15.
-- **Cargos:** Líder, Oficial, Membro, Recruta, com permissões configuráveis (convidar, expulsar,
-  usar o banco).
-- **Nível da guilda:** sobe com contribuição (missões de guilda, doação) e libera bônus para todos
-  (+XP, +drop, mais vagas, mais espaço no banco).
-- **Banco da guilda** com abas e registro de quem tirou o quê.
-- **Brasão da guilda** que aparece na capa e no escudo dos membros.
-- Guerra de guildas: ver [PvP](#14-pvp).
+- Criar exige nível 40 e muito ouro.
+- **Cargos** com permissões.
+- **Nível da guilda:** sobe com XP doada pelos membros (o membro abre mão de XP própria, um
+  sacrifício oldschool) e libera **skills de guilda**:
+  - buffs pros membros durante a guerra (+ataque, +defesa, cura em área);
+  - mais vagas.
+- **Terra da guilda:** um terreno comprado num mapa especial onde a guilda constrói sede, ferreiro
+  próprio (com chance de refino um pouco maior) e altar de bônus.
+- **Guerra de guildas:** ver [PvP](#20-pvp-alinhamento-e-guerra).
+- **Ranking de guildas** por pontos de guerra.
 
-**Chat:** global (com limite de mensagens), local, grupo, guilda, sussurro, comércio, e lista de
-amigos e de bloqueados.
+---
+
+## 20. PvP, alinhamento e guerra
+
+**PvP aberto com alinhamento** (karma):
+- Fora da cidade, você pode **ligar o modo PK** e atacar qualquer um.
+- **Alinhamento:** um número sob o nome, com cor.
+  - Matar monstros sobe o alinhamento devagar.
+  - **Matar jogador inocente** derruba bastante. Matar quem já é negativo não pune.
+- **Alinhamento muito negativo** (o jogador vira "assassino", nome em vermelho):
+  - **ao morrer, pode derrubar itens do inventário e até equipamento**;
+  - os guardas da cidade atacam;
+  - o jogador perde descontos nas lojas.
+- Quem é **positivo** não perde itens ao morrer em PvP.
+- **Modos:** paz, guilda (ataca só inimigos de guerra), reino (ataca só outros reinos) e livre.
+
+**Guerra de reinos:**
+- Em mapa de outro reino, você é alvo livre.
+- **Evento semanal de guerra**: os 3 reinos disputam um mapa, e o reino vencedor ganha a **Bênção
+  do Reino** (+XP e +drop por uma semana).
+
+**Guerra de guildas:**
+- Declarada pelo líder, em vários tipos:
+  - **campo aberto:** os membros se atacam em qualquer mapa;
+  - **arena:** batalha agendada num mapa fechado;
+  - **bandeira:** capturar e defender.
+- Com placar e ranking.
+
+**Duelo e torneio:** duelo consentido em qualquer lugar e torneio mensal com prêmio.
 
 > 🟡 **Decidir:**
-> - Tamanho do grupo: 5 (recomendado) ou outro?
-> - Tamanho máximo da guilda (ex.: 50, subindo com o nível)?
-> - Brasão da guilda no equipamento: sim?
+> - PvP aberto com alinhamento e perda de itens pra assassinos (oldschool, recomendado)?
+> - Ou PvP só em áreas e arenas?
 
 ---
 
-## 14. PvP
+## 21. Morte e penalidades
 
-**Proposta:**
-- **Duelo:** convite entre dois jogadores, em qualquer lugar fora da vila. Sem perda nenhuma.
-- **Arena ranqueada** 1v1 e 3v3, com temporadas e recompensas (títulos, cosméticos, moeda de honra).
-- **Zonas de PvP aberto** (Montanhas Geladas):
-  - quem entra pode ser atacado;
-  - os materiais são melhores;
-  - matar dá honra.
-- **Guerra de guildas:** uma guilda declara guerra à outra e os membros podem se atacar em
-  qualquer zona de PvP. Tem placar.
-- **Cerco ao castelo** (fim de jogo, semanal): as guildas disputam um castelo que dá bônus e
-  imposto do mercado. Fica pra depois do lançamento.
-- **Sem perda de equipamento ao morrer em PvP.** Alternativa: perder durabilidade.
-- **Equilíbrio:** no PvP, o dano é reduzido e o controle tem resistência crescente.
+- **Perde XP ao morrer**: de 2% a 5% do nível atual, crescendo com o nível. Não cai de nível.
+- **Renascer:**
+  - **na cidade**, sem custo extra;
+  - **no local**, com 50% de HP e 10 s de fraqueza (−dano).
+- O Paladino/Guardião pode reviver aliados, com perda menor.
+- **Morrer pra jogador** não tira XP, a não ser que você seja assassino (alinhamento negativo).
+- **Assassinos** podem derrubar itens (ver [seção 20](#20-pvp-alinhamento-e-guerra)).
+
+---
+
+## 22. Economia
+
+- **Moeda:** ouro.
+- **Fontes de ouro:** chão (monstros), venda pro NPC e missões.
+- **Sumidouros:**
+  - **refino** (o maior);
+  - poções;
+  - consertos/serviços dos NPCs;
+  - taxa ao abrir barraca;
+  - criação de guilda, terra da guilda;
+  - teleporte por NPC entre mapas.
+- **Itens de valor real** (livros, pedras, pergaminhos de bênção, itens +9) viram a "moeda forte"
+  entre jogadores.
+- **Limites de ouro** por personagem (ex.: 2 bilhões) pra evitar exploração.
+
+---
+
+## 23. Monetização
 
 > 🟡 **Decidir:**
-> - PvP aberto em toda parte (estilo Metin, com punição pra quem mata muito), só em zonas
->   marcadas (recomendado), ou só duelo e arena?
-> - Perder algo ao morrer em PvP?
-> - Cerco ao castelo: entra no plano?
+> - Projeto pessoal, sem monetização?
+> - Ou loja de itens? Nesse caso, **recomendo cosméticos e conveniência** (visuais, mais espaço de
+>   armazém, montarias visuais) e **nunca vender** pergaminho de bênção, livro de skill ou bônus.
+>   Vender esses itens foi o que estragou muitos MMOs oldschool (pay-to-win).
 
 ---
 
-## 15. Morte e penalidades
+## 24. Plataforma e técnica
 
-**Proposta:**
-- **Até o nível 10:** sem penalidade.
-- **Depois:**
-  - perde **10% de durabilidade** do equipamento;
-  - perde **1 a 3% da XP do nível atual** (sem cair de nível).
-- Renasce no último ponto de teleporte ou na vila.
-- Um item, a "Pena da Fênix", deixa renascer no lugar.
-- Outro jogador (Paladino) pode reviver.
-
-> 🟡 **Decidir:** perder XP ao morrer, sim ou não? Só durabilidade é mais leve.
-
----
-
-## 16. Monetização
-
-> 🟡 **Decidir:**
-> - É um jogo grátis? Com loja?
-> - Se tiver loja, **recomendo só cosmético e conveniência**: visuais, montarias, mais espaço no
->   armazém. **Nada que dê poder** (sem pay-to-win).
-> - Ou vai ser só um projeto pessoal, sem monetização?
-
----
-
-## 17. Plataforma e técnica
-
-- **Navegador**, PC como foco. No celular funciona com controles de toque, mas não é a prioridade?
+- **Navegador, foco no PC** (teclado + mouse, com atalhos 1–4 e F1–F4). Celular fica pra depois.
 - **Arquitetura:**
-  - a **lógica do jogo** (regras, dano, IA, drop, itens) fica separada do **desenho na tela**
-    desde já, pra poder ir pro servidor sem reescrever;
-  - no online, o servidor manda em tudo e o cliente só mostra e envia comandos;
-  - servidor em **Node.js + WebSocket** e banco **PostgreSQL**;
-  - cada zona/canal é um processo.
-- **Repositório próprio** quando o online começar. Este repositório só publica jogos estáticos.
-- **Hospedagem paga** pro servidor (VPS, Fly.io, Railway…).
+  - a **lógica do jogo** (regras, dano, IA, drop, itens, refino) fica separada do **desenho na
+    tela** desde já, pra poder ir pro servidor sem reescrever;
+  - no online, **o servidor manda em tudo**: chance de refino, drop e dano são decididos lá,
+    nunca no cliente;
+  - servidor em **Node.js + WebSocket**, banco **PostgreSQL**;
+  - cada mapa/canal é um processo.
+- **Repositório próprio** quando o online começar.
+- **Hospedagem paga** pro servidor.
 
-> 🟡 **Decidir:**
-> - Celular é prioridade ou só PC?
-> - Quando separar num repositório novo: já, ou só quando o online começar?
+> 🟡 **Decidir:** PC primeiro (recomendado) ou celular também desde o início?
 
 ---
 
-## 18. Primeira versão jogável (escopo mínimo)
+## 25. Primeira versão jogável
 
-O que a **v0.1 single-player** precisa ter pra provar o ciclo do jogo, antes de crescer:
+A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 
-- [ ] Vila pequena + Campos Dourados + 1 masmorra curta com chefe
-- [ ] 4 tipos de monstro + 1 chefe, com IA e golpes próprios
-- [ ] XP, nível até 10, atributos
-- [ ] Drop pessoal com raridades; mochila de 40 espaços; armazém
-- [ ] 1 life skill (Herbalismo) + 1 crafting (Alquimia → poções), pra validar o sistema
-- [ ] Loja de NPC + ouro
-- [ ] 5 missões da história + quadro com 3 diárias
+- [ ] Cidade do reino + Campos do reino (1–15) + Vale do Meio (15–30)
+- [ ] 6 tipos de monstro em bandos, 1 chefe, **Pedras Corrompidas**
+- [ ] XP com curva dura, nível até 30, 3 pontos de atributo por nível
+- [ ] Doutrinas no nível 5 com **todas as 6 skills de doutrina** + buffs, evolução Normal → Mestre (livros)
+- [ ] Drop no chão com ouro, poções, equipamento, livros e pedras
+- [ ] Inventário em grade (45), armazém, NPC loja e **Ferreiro com refino +0 a +9**
+- [ ] Bônus (Pedra de Adição, Pergaminho de Encantamento)
+- [ ] Perda de XP ao morrer
+- [ ] Missões de nível a cada 5 níveis
 - [ ] Save no navegador
 
-Depois disso: **v0.2 online** (mesma vila e campos, vários jogadores, chat e grupo), e então a
-expansão de conteúdo.
+**v0.2 online:** os mesmos mapas com vários jogadores, chat, grupo, troca, barraca e PvP com
+alinhamento.
+
+Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
 
 ---
 
-## 19. Fora do escopo por enquanto
-
-- Cerco ao castelo, raide de 10+ jogadores, casas de jogador, pets de combate, sistema de
-  casamento, eventos sazonais. Tudo isso fica pra depois do online estável.
-
----
-
-## 20. Lista de decisões em aberto
+## 26. Lista de decisões em aberto
 
 | # | Tema | Pergunta | Recomendação |
 |---|---|---|---|
-| 1 | Classes | 5 bastam? Gênero/raças? Especialização no 30? | 5 + gênero escolhível; especialização sim |
-| 2 | Nível | Máximo? | 50 no lançamento |
-| 3 | Atributos | Pontos livres? Árvore de skills? | Sim / sim |
-| 4 | Combate | 100% ação ou alvo travado? | 100% ação |
-| 5 | Itens | Refino com quebra? Atributos aleatórios? Durabilidade? Transmog? | Quebra só no +11 em diante com proteção; aleatórios sim; durabilidade sim; transmog depois |
-| 6 | Drop | Pessoal ou compartilhado? Auto-coletar? | Pessoal; ouro/material automático |
-| 7 | Armazém | Compartilhado entre personagens? Ouro por conta? | Sim / por conta |
-| 8 | Life skills | Todas pra todos? Pesca como minigame? | Todas; minigame simples |
-| 9 | Crafting | Existe? Limite? Anéis/amuleto? | Sim; sem limite; sim |
-| 10 | Economia | Mercado global? Segunda moeda? | Mercado sim; honra só no PvP |
-| 11 | Mundo | Zonas ou contínuo? Nome/lore? Montaria? | Zonas; (você define); montaria no 20 |
-| 12 | Social | Grupo de 5? Guilda máx.? Brasão no equipamento? | 5; 50 → 100; sim |
-| 13 | PvP | Aberto, zonas ou só arena? Perda ao morrer? Castelo? | Zonas + arena + guerra; sem perda; castelo depois |
-| 14 | Morte | Perde XP? | Leve (1–3%) a partir do 10 |
-| 15 | Monetização | Grátis? Loja? | Só cosmético, se houver |
-| 16 | Plataforma | Celular prioridade? Repositório novo quando? | PC primeiro; repositório novo no online |
+| 1 | Reinos | 3 reinos ou mundo único? | 3 reinos |
+| 2 | Classes | 5 classes × 2 doutrinas bastam? Gênero? Raças? | Sim; gênero sim; só humanos |
+| 3 | Skills | Livro com 1 leitura/dia? Pedra da Alma custa alinhamento? | Sim / sim |
+| 4 | Nível | 99 ou 120? A curva está boa? | 99; curva como na tabela |
+| 5 | Refino | Falha destrói o item? | Sim, com Pergaminho de Bênção como proteção |
+| 6 | Drop | Dono por 10 s e depois livre? | Sim |
+| 7 | Inventário | Grade com tamanhos? | Sim |
+| 8 | Comércio | Só barracas ou também leilão? | Só barracas + troca direta |
+| 9 | Produção | NPCs ou crafting do jogador? | NPCs |
+| 10 | Montaria | Com níveis e combate montado? | Sim |
+| 11 | PvP | Aberto com alinhamento e perda de itens pra assassinos? | Sim |
+| 12 | Mundo | Nome do mundo, lore, nomes dos mapas | (você define) |
+| 13 | Monetização | Sem, ou só cosmético? | Só cosmético, se houver |
+| 14 | Plataforma | PC primeiro? | Sim |
