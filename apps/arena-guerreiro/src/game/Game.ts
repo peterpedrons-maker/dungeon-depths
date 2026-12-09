@@ -7,14 +7,16 @@ import { Input } from "./input";
 import { Enemy, ENEMY_MAX_HP } from "./enemy";
 import { Player, WEAPON_LIST } from "./player";
 import { Projectiles } from "./projectiles";
-import { HEAD_TOP_Y, type Profile, type WeaponId } from "./rig";
+import { HEAD_TOP_Y, type WeaponId } from "./rig";
+import { equipStats, type Equipment } from "./gear";
 import { sfx, unlockAudio } from "./audio";
 import { CLIPS } from "./clips";
 import type { GameCtx, HitDef } from "./ctx";
 
 export interface HudState {
   weapon: WeaponId;
-  profile: Profile;
+  equipment: Equipment;
+  stats: { atk: number; def: number };
   weapons: { id: WeaponId; name: string }[];
   combo: number;
   comboDmg: number;
@@ -42,6 +44,8 @@ export class Game implements GameCtx {
   private scene = new THREE.Scene();
   private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 120);
   private camTarget = new THREE.Vector3(0, 0, 1.5);
+  // deslocamento vertical do foco da câmera (retratos/depuração)
+  camLift = 0;
   private torches: Torch[];
   private runes: THREE.Mesh;
   private raf = 0;
@@ -220,7 +224,8 @@ export class Game implements GameCtx {
       comboAlpha: Math.min(1, this.comboTimer / 0.5),
       move: this.player.lastMoveLabel,
       weapon: this.player.weapon,
-      profile: this.player.rig.profile,
+      equipment: this.player.equipment,
+      stats: equipStats(this.player.equipment),
       weapons: WEAPON_LIST,
       cooldowns: this.player.skillDefs.map((s, i) => ({ name: s.name, key: "UIOP"[i], frac: this.player.cooldowns[i] / s.cd, left: this.player.cooldowns[i] })),
     };
@@ -245,7 +250,6 @@ export class Game implements GameCtx {
     }
     this.now += dt;
 
-    if (this.input.take("profile")) this.player.setProfile(this.player.rig.profile === "hero" ? "chibi" : "hero");
     if (this.input.zoomDelta) {
       this.viewMin = THREE.MathUtils.clamp(this.viewMin + this.input.zoomDelta * 0.8, 7, 17);
       this.input.zoomDelta = 0;
@@ -295,7 +299,7 @@ export class Game implements GameCtx {
 
     // câmera: segue o jogador suavemente, treme, e encaixa no grid de pixels
     const p = this.player.pos;
-    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.5, p.z + 0.4);
+    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.5 + this.camLift, p.z + 0.4);
     this.camTarget.lerp(desired, 1 - Math.exp(-6 * realDt));
     this.shakeAmt = Math.max(0, this.shakeAmt - realDt * 1.8);
     const s = this.shakeAmt * this.shakeAmt * 0.9;

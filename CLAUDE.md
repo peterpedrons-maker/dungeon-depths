@@ -32,11 +32,11 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
 - `apps/arena-guerreiro/` — cena de teste em Three.js: arena isométrica com um guerreiro
   animado por esqueleto (SkinnedMesh montada em código + clipes de poses-chave em
   `src/game/clips.ts`, ossos longos divididos em 2 + camada de articulação/molas em `src/game/articulation.ts`, dedos,
-  cabelo e capa com física), 5 classes (Guerreiro, Paladino, Bárbaro, Caçadora, Mago) com visual
-  próprio (`buildHero` em `src/game/rig.ts`), combos de chão/aéreos e 4 skills cada, e render
+  cabelo e capa com física), 5 classes (Guerreiro, Paladino, Bárbaro, Caçadora, Mago) com
+  sistema de equipamentos (`src/game/gear.ts`: aparência base + 1 peça por slot — cabeça, peito, ombros, mãos,
+  pernas, pés, costas, arma — que muda o modelo; painel na tecla B, salvo em `localStorage`), combos de chão/aéreos e 4 skills cada, e render
   pixel art (visual de fantasia colorida estilizada; cel shading com sombra colorida, contorno colorido, rosto com expressões
-  em `src/game/face.ts`, impact frames e linhas de velocidade). Teste de proporção "chibi heroico" alternável na tecla C
-  (perfis `hero`/`chibi` em `rig.ts`: esqueleto encurtado + escala de cabeça/mãos/pés, com re-bind da pele). Publicado em `/arena-guerreiro/`.
+  em `src/game/face.ts`, impact frames e linhas de velocidade). Publicado em `/arena-guerreiro/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md
 

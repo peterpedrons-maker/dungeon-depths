@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Game, type HudState } from "@/game/Game";
 import type { Action } from "@/game/input";
 import { isMuted, setMuted, unlockAudio } from "@/game/audio";
+import { ITEMS, RARITY_COLOR, SLOTS, itemsForSlot, type Slot } from "@/game/gear";
 
 const SKILL_GLYPHS: Record<string, string[]> = {
   sword: ["➤", "⟲", "✊", "✦"],
@@ -20,6 +21,16 @@ export default function App() {
   const [help, setHelp] = useState(true);
   const [muted, setMutedState] = useState(isMuted());
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const [equipOpen, setEquipOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "KeyB" && !e.repeat) setEquipOpen((o) => !o);
+      if (e.code === "Escape") setEquipOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     const game = new Game(hostRef.current!);
@@ -66,6 +77,9 @@ export default function App() {
         >
           {muted ? "SOM: OFF" : "SOM: ON"}
         </button>
+        <button className={`pix-btn${equipOpen ? " on" : ""}`} onClick={() => setEquipOpen((o) => !o)}>
+          {touch ? "EQUIP." : "EQUIPAMENTO (B)"}
+        </button>
         <button className="pix-btn" onClick={() => setHelp((h) => !h)}>
           {help ? "FECHAR ?" : "COMANDOS ?"}
         </button>
@@ -94,15 +108,6 @@ export default function App() {
               <span className="wname">{w.name}</span>
             </button>
           ))}
-          <button
-            className={`weapon profile${hud.profile === "chibi" ? " on" : ""}`}
-            onPointerDown={() => press("profile")}
-            title="Proporção: herói / chibi"
-          >
-            <span className="wglyph">{hud.profile === "chibi" ? "◉" : "▮"}</span>
-            {!touch && <span className="key">C</span>}
-            <span className="wname">{hud.profile === "chibi" ? "Chibi" : "Herói"}</span>
-          </button>
         </div>
       )}
 
@@ -123,6 +128,14 @@ export default function App() {
       </div>
 
       {touch && <TouchControls game={gameRef} press={press} />}
+
+      {equipOpen && hud && (
+        <EquipPanel
+          hud={hud}
+          onEquip={(slot, id) => gameRef.current?.player.equip(slot, id)}
+          onClose={() => setEquipOpen(false)}
+        />
+      )}
 
       {help && (
         <div className="help" onClick={() => setHelp(false)}>
@@ -178,6 +191,10 @@ export default function App() {
                 <td>segure a direção enquanto ataca: ele avança mais devagar</td>
               </tr>
               <tr>
+                <td>B</td>
+                <td>equipamento: troque elmo, peitoral, ombreiras, manoplas, calças, botas, capa e arma — o visual muda</td>
+              </tr>
+              <tr>
                 <td>+ / − / roda</td>
                 <td>zoom</td>
               </tr>
@@ -188,6 +205,61 @@ export default function App() {
           <p className="tip dim">toque pra fechar</p>
         </div>
       )}
+    </div>
+  );
+}
+
+const CLASS_NAME: Record<string, string> = { sword: "Guerreiro", greatsword: "Paladino", axe: "Bárbaro", bow: "Caçadora", staff: "Mago" };
+
+// painel de equipamento: um espaço por parte do corpo; clicar abre as peças daquele espaço
+function EquipPanel({ hud, onEquip, onClose }: { hud: HudState; onEquip: (s: Slot, id: string | null) => void; onClose: () => void }) {
+  const [open, setOpen] = useState<Slot | null>(null);
+  return (
+    <div className="equip" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="equip-head">
+        <span className="equip-title">EQUIPAMENTO</span>
+        <span className="equip-class">{CLASS_NAME[hud.weapon]}</span>
+        <button className="equip-x" onClick={onClose} aria-label="fechar">
+          ✕
+        </button>
+      </div>
+      <div className="equip-stats">
+        <span>ATQ {hud.stats.atk}</span>
+        <span>DEF {hud.stats.def}</span>
+      </div>
+      {SLOTS.map((s) => {
+        const cur = hud.equipment[s.id] ? ITEMS[hud.equipment[s.id]!] : null;
+        const list = itemsForSlot(s.id, hud.weapon);
+        return (
+          <div key={s.id} className={`equip-slot${open === s.id ? " open" : ""}`}>
+            <button className="equip-row" onClick={() => setOpen(open === s.id ? null : s.id)}>
+              <span className="equip-label">{s.name}</span>
+              <span className="equip-item" style={{ color: cur ? RARITY_COLOR[cur.rarity] : undefined }}>
+                {cur ? cur.name : "— nada —"}
+              </span>
+              <span className="equip-caret">{open === s.id ? "▴" : "▾"}</span>
+            </button>
+            {open === s.id && (
+              <div className="equip-list">
+                {s.id !== "weapon" && (
+                  <button className={`equip-opt${!cur ? " sel" : ""}`} onClick={() => onEquip(s.id, null)}>
+                    <span>— nada —</span>
+                  </button>
+                )}
+                {list.map((it) => (
+                  <button key={it.id} className={`equip-opt${cur?.id === it.id ? " sel" : ""}`} onClick={() => onEquip(s.id, it.id)}>
+                    <span style={{ color: RARITY_COLOR[it.rarity] }}>{it.name}</span>
+                    <span className="equip-num">
+                      {it.atk ? `ATQ ${it.atk}` : ""} {it.def ? `DEF ${it.def}` : ""}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <p className="equip-tip">Cada classe guarda o próprio equipamento. Arma: só do tipo da classe.</p>
     </div>
   );
 }

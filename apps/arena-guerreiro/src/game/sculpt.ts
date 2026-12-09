@@ -11,17 +11,24 @@ type V3 = [number, number, number];
 export type Prim =
   | { kind: "ell"; c: V3; r: V3; k?: number; color: string; paint?: boolean; sub?: boolean }
   | { kind: "cone"; a: V3; b: V3; ra: number; rb: number; k?: number; color: string; paint?: boolean; sub?: boolean; sz?: number }
-  | { kind: "ring"; c: V3; R: number; r: number; sz?: number; k?: number; color: string; paint?: boolean; sub?: boolean };
+  | { kind: "ring"; c: V3; R: number; r: number; sz?: number; k?: number; color: string; paint?: boolean; sub?: boolean }
+  // caixa com cantos arredondados e rotação (placas de armadura, fivelas, cintos): dá borda
+  // definida onde ellipsoides ficariam "massinha"
+  | { kind: "box"; c: V3; h: V3; round: number; rot?: V3; k?: number; color: string; paint?: boolean; sub?: boolean; m?: number[] };
 
 export const ell = (c: V3, r: V3, color: string, k = 0.04, extra: Partial<Prim> = {}): Prim => ({ kind: "ell", c, r, color, k, ...extra }) as Prim;
 export const cone = (a: V3, b: V3, ra: number, rb: number, color: string, k = 0.04, extra: Partial<Prim> = {}): Prim =>
   ({ kind: "cone", a, b, ra, rb, color, k, ...extra }) as Prim;
 export const ring = (c: V3, R: number, r: number, color: string, k = 0.01, extra: Partial<Prim> = {}): Prim =>
   ({ kind: "ring", c, R, r, color, k, ...extra }) as Prim;
+export const box = (c: V3, h: V3, color: string, round = 0.01, rot?: V3, k = 0.015, extra: Partial<Prim> = {}): Prim =>
+  ({ kind: "box", c, h, round, rot, color, k, ...extra }) as Prim;
 export const paint = (p: Prim): Prim => ({ ...p, paint: true });
+export const carve = (p: Prim, k = 0.006): Prim => ({ ...p, sub: true, k });
 
 export function mirrorPrim(p: Prim): Prim {
   if (p.kind === "cone") return { ...p, a: [-p.a[0], p.a[1], p.a[2]], b: [-p.b[0], p.b[1], p.b[2]] };
+  if (p.kind === "box") return { ...p, c: [-p.c[0], p.c[1], p.c[2]], rot: p.rot ? [p.rot[0], -p.rot[1], -p.rot[2]] : undefined, m: undefined };
   return { ...p, c: [-p.c[0], p.c[1], p.c[2]] } as Prim;
 }
 
@@ -53,8 +60,28 @@ function sdCone(px: number, py: number, pz: number, a: V3, b: V3, r1: number, r2
   return (Math.sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
 }
 
+// matriz inversa (transposta) da rotação euler XYZ, guardada na própria primitiva
+function boxMatrix(p: Extract<Prim, { kind: "box" }>) {
+  if (p.m) return p.m;
+  const e = new THREE.Euler(...(p.rot ?? [0, 0, 0]));
+  const m = new THREE.Matrix4().makeRotationFromEuler(e).elements;
+  // colunas da rotação = linhas da inversa
+  p.m = [m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]];
+  return p.m;
+}
+
 function primDist(p: Prim, x: number, y: number, z: number): number {
   if (p.kind === "ell") return sdEll(x - p.c[0], y - p.c[1], z - p.c[2], p.r);
+  if (p.kind === "box") {
+    const m = boxMatrix(p);
+    const dx = x - p.c[0], dy = y - p.c[1], dz = z - p.c[2];
+    const lx = m[0] * dx + m[1] * dy + m[2] * dz;
+    const ly = m[3] * dx + m[4] * dy + m[5] * dz;
+    const lz = m[6] * dx + m[7] * dy + m[8] * dz;
+    const r = p.round;
+    const qx = Math.abs(lx) - p.h[0] + r, qy = Math.abs(ly) - p.h[1] + r, qz = Math.abs(lz) - p.h[2] + r;
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
+  }
   if (p.kind === "cone") {
     if (p.sz && p.sz !== 1) {
       // seção elíptica: achata o espaço em z em torno do eixo
@@ -99,6 +126,7 @@ function bounds(prims: Prim[]) {
   for (const p of prims) {
     if (p.paint || p.sub) continue;
     if (p.kind === "ell") grow(p.c, Math.max(...p.r));
+    else if (p.kind === "box") grow(p.c, Math.hypot(...p.h));
     else if (p.kind === "cone") {
       const s = Math.max(1, p.sz ?? 1);
       grow(p.a, p.ra * s);
@@ -109,7 +137,8 @@ function bounds(prims: Prim[]) {
 }
 
 // Gera a malha (indexada, normais suaves) de um grupo de primitivas, com cor por vértice.
-export function sculpt(prims: Prim[], voxel = 0.016): THREE.BufferGeometry {
+const AO_STEPS = [0.012, 0.028, 0.055];
+export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32): THREE.BufferGeometry {
   const { min, max } = bounds(prims);
   const nx = Math.ceil((max.x - min.x) / voxel) + 1;
   const ny = Math.ceil((max.y - min.y) / voxel) + 1;
@@ -250,7 +279,13 @@ export function sculpt(prims: Prim[], voxel = 0.016): THREE.BufferGeometry {
     let hex = best.color;
     for (const p of paints) if (primDist(p, x, y, z) < 0) hex = p.color;
     col.set(hex).convertSRGBToLinear();
-    colors.set([col.r, col.g, col.b], i * 3);
+    // oclusão de cavidade assada: amostra o campo ao longo da normal — dobras, encaixes de
+    // placa e o vão entre peças escurecem, dando volume que a luz chapada sozinha não dá
+    const ox = nrm[i * 3], oy = nrm[i * 3 + 1], oz = nrm[i * 3 + 2];
+    let occ = 0;
+    for (const d of AO_STEPS) occ += Math.max(0, d - field(prims, x + ox * d, y + oy * d, z + oz * d)) / d;
+    const ao = 1 - Math.min(0.5, occ * aoStrength);
+    colors.set([col.r * ao, col.g * ao, col.b * ao], i * 3);
   }
 
   const geo = new THREE.BufferGeometry();

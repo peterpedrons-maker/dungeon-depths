@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { Animator, BONE_IDX } from "./anim";
 import { JiggleChain } from "./jiggle";
 import { CLIPS } from "./clips";
-import { Rig, WARRIOR_PARTS, CLASS_BODIES, HERO_LOOKS, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, PROFILES, type Profile, type WeaponId } from "./rig";
+import { CLASS_APPEARANCE, CLASS_LOADOUT, ITEMS, characterGeometry, type Equipment, type Slot } from "./gear";
+import { Rig, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, ARM_UPPER, ARM_LOWER, type WeaponId } from "./rig";
 import { Articulation, HERO_SPRINGS, type HandPose } from "./articulation";
 import type { Expr } from "./face";
 import { Projectiles, type Proj, type ShotKind } from "./projectiles";
@@ -200,6 +201,34 @@ export const WEAPON_LIST: { id: WeaponId; name: string }[] = [
 
 type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote" | "hurt" | "leap";
 
+const LOADOUT_KEY = "arena-guerreiro:equip:v1";
+function loadLoadouts(): Record<WeaponId, Equipment> {
+  const out = JSON.parse(JSON.stringify(CLASS_LOADOUT)) as Record<WeaponId, Equipment>;
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOADOUT_KEY) ?? "null") as Record<string, Equipment> | null;
+    if (saved)
+      for (const k of Object.keys(out) as WeaponId[]) {
+        const eq = saved[k];
+        if (!eq) continue;
+        // só aceita itens que existem e combinam com o slot
+        const clean: Equipment = {};
+        for (const [slot, id] of Object.entries(eq)) if (id && ITEMS[id]?.slot === slot && (slot !== "weapon" || ITEMS[id].weapon!.type === k)) clean[slot as Slot] = id;
+        if (!clean.weapon) clean.weapon = out[k].weapon;
+        out[k] = clean;
+      }
+  } catch {
+    /* sem storage: usa o padrão */
+  }
+  return out;
+}
+function saveLoadouts(l: Record<WeaponId, Equipment>) {
+  try {
+    localStorage.setItem(LOADOUT_KEY, JSON.stringify(l));
+  } catch {
+    /* ignora */
+  }
+}
+
 // cor de cada classe (rastro, auras, luzes)
 export const CLASS_COLOR: Record<WeaponId, string> = { sword: "#9fe0ff", greatsword: "#ffe28a", axe: "#ff7a4a", bow: "#b8ff9a", staff: "#c79aff" };
 
@@ -207,7 +236,9 @@ const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Player {
-  rig = new Rig({ parts: WARRIOR_PARTS, weapon: "sword", face: true });
+  // equipamento de cada classe (salvo no navegador); o corpo é remontado a cada troca
+  loadouts: Record<WeaponId, Equipment> = loadLoadouts();
+  rig = new Rig({ parts: () => characterGeometry(CLASS_APPEARANCE.sword, this.loadouts.sword), weapon: "sword", face: true });
   art = new Articulation(this.rig.bones, { springs: HERO_SPRINGS, fingers: true, pads: true });
   weapon: WeaponId = "sword";
   anim = new Animator(this.rig.bones);
@@ -270,6 +301,7 @@ export class Player {
 
   constructor(scene: THREE.Scene) {
     scene.add(this.rig.group);
+    this.applyLook();
     this.swordMat = this.rig.weaponMaterial as THREE.MeshToonMaterial;
     this.anim.play(CLIPS.idle, 0);
     this.buildJiggles();
@@ -385,22 +417,42 @@ export class Player {
     return (this.warcryT > 0 ? 1.3 : 1) * (this.furyT > 0 ? 1.25 : 1);
   }
 
-  // proporções do herói (teste: herói ↔ chibi heroico)
-  setProfile(p: Profile) {
-    if (p === this.rig.profile) return;
-    this.rig.setProfile(p);
-    const h = PROFILES[p].hScale;
-    this.anim.resetRest(h);
-    this.loco.resetRest(h);
+  get equipment(): Equipment {
+    return this.loadouts[this.weapon];
+  }
+
+  // remonta o personagem com o equipamento atual da classe
+  private applyLook() {
+    const id = this.weapon;
+    const eq = this.loadouts[id];
+    this.rig.setGeometry(characterGeometry(CLASS_APPEARANCE[id], eq));
+    const w = eq.weapon ? ITEMS[eq.weapon]?.weapon : undefined;
+    this.rig.setWeapon(id, w && w.type === id ? w.variant : 0);
+    this.rig.face?.setVariant(CLASS_APPEARANCE[id].female ? "fem" : "male");
+  }
+
+  // equipa (ou tira, com null) um item no slot; arma só do tipo da classe atual
+  equip(slot: Slot, itemId: string | null) {
+    const eq = { ...this.loadouts[this.weapon] };
+    if (itemId) {
+      const it = ITEMS[itemId];
+      if (!it || it.slot !== slot) return;
+      if (slot === "weapon" && it.weapon!.type !== this.weapon) return;
+      eq[slot] = itemId;
+    } else {
+      if (slot === "weapon") return;
+      delete eq[slot];
+    }
+    this.loadouts[this.weapon] = eq;
+    saveLoadouts(this.loadouts);
+    this.applyLook();
   }
 
   setWeapon(id: WeaponId, ctx?: GameCtx) {
     if (id === this.weapon) return;
     this.weapon = id;
-    this.rig.setWeapon(id);
-    // cada arma é uma classe: troca o corpo/roupa e o rosto
-    this.rig.setBody(CLASS_BODIES[id]);
-    this.rig.face?.setVariant(HERO_LOOKS[id].female ? "fem" : "male");
+    // cada arma é uma classe: troca aparência, equipamento e rosto
+    this.applyLook();
     this.comboStep = 0;
     this.airStep = 0;
     this.lastMoveLabel = WEAPON_LIST.find((w) => w.id === id)!.name;
@@ -592,10 +644,8 @@ export class Player {
     const fore = B.foreArmL;
     const target = this.rig.weapon!.localToWorld(new THREE.Vector3(...info.grip));
     const S = up.getWorldPosition(new THREE.Vector3());
-    // comprimentos reais (mudam no perfil chibi)
-    const E0 = fore.getWorldPosition(new THREE.Vector3());
-    const a = S.distanceTo(E0);
-    const b = E0.distanceTo(B.handL.getWorldPosition(new THREE.Vector3()));
+    const a = ARM_UPPER;
+    const b = ARM_LOWER;
     const toT = target.clone().sub(S);
     const d = THREE.MathUtils.clamp(toT.length(), 0.08, a + b - 0.005);
     const n = toT.normalize();
@@ -1665,7 +1715,7 @@ export class Player {
         B[name].quaternion.slerp(o[BONE_IDX[name]], w);
       }
     }
-    B.hips.position.y += (this.loco.outH - this.anim.outH) * w * 0.7 * this.anim.hScale;
+    B.hips.position.y += (this.loco.outH - this.anim.outH) * w * 0.7;
   }
 
   // pose das mãos (dedos) conforme arma e estado
