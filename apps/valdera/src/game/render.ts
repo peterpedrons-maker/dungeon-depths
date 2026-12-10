@@ -52,11 +52,21 @@ void main() {
       nEdge += max(0.0, dot(n - nn, normalize(vec3(-0.4, 1.0, 0.6))));
     }
   }
+  // traço interno: onde muda o material (pele, tecido, couro, metal) na mesma superfície
+  float m0 = texture2D(tNormal, uv).a;
+  float inner = 0.0;
+  for (int i = 0; i < 4; i += 2) {
+    vec2 o = uv + offs[i];
+    float mn = texture2D(tNormal, o).a;
+    if (m0 > 0.0005 && mn > 0.0005 && abs(m0 - mn) > 0.0008 && abs(D(o) - d) < 0.004) inner = 1.0;
+  }
   if (d < 0.9999 && dEdge > mix(0.0035, 0.006, uGrade)) {
     // contorno colorido ("selout"): versão escura e fria da própria cor, puxada pro roxo
     vec3 ol = mix(col.rgb * vec3(0.3, 0.24, 0.42), uOutline, 0.4);
     // estilo 2: contorno mais leve, só escurece a borda
     col.rgb = mix(ol, col.rgb * vec3(0.62, 0.6, 0.66), uGrade);
+  } else if (inner > 0.5) {
+    col.rgb *= mix(vec3(0.5, 0.44, 0.6), vec3(0.56, 0.52, 0.62), uGrade);
   } else if (nEdge > 0.18) {
     col.rgb *= 1.0 + 0.35 * clamp(nEdge, 0.0, 1.0);
   }
@@ -123,6 +133,18 @@ void main() {
 }
 `;
 
+// passada de normais que também grava o material de cada pixel (atributo "mid" dos modelos
+// esculpidos) no canal alfa — 0 onde o modelo não tem (cenário, efeitos)
+function materialIdNormalMaterial() {
+  const m = new THREE.MeshNormalMaterial();
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = "attribute float mid;\nflat varying float vMid;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvMid = mid;");
+    sh.fragmentShader = "flat varying float vMid;\n" + sh.fragmentShader.replace(/}\s*$/, "\tgl_FragColor.a = vMid;\n}\n");
+  };
+  m.customProgramCacheKey = () => "normal-mid-v1";
+  return m;
+}
+
 export class PixelRenderer {
   renderer: THREE.WebGLRenderer;
   lowW = 320;
@@ -133,7 +155,7 @@ export class PixelRenderer {
   private quadScene = new THREE.Scene();
   private quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private quadMat: THREE.ShaderMaterial;
-  private normalMat = new THREE.MeshNormalMaterial();
+  private normalMat = materialIdNormalMaterial();
   private bloomA: THREE.WebGLRenderTarget;
   private bloomB: THREE.WebGLRenderTarget;
   private brightMat: THREE.ShaderMaterial;

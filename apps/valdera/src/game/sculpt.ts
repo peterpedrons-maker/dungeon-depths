@@ -106,14 +106,48 @@ function smax(a: number, b: number, k: number) {
   return -smin(-a, -b, k);
 }
 
-function field(prims: Prim[], x: number, y: number, z: number) {
+// esfera envolvente de cada primitiva (pra pular as que não podem mudar o resultado)
+const SPHERES = new WeakMap<Prim, [number, number, number, number]>();
+function sphere(p: Prim): [number, number, number, number] {
+  let s = SPHERES.get(p);
+  if (s) return s;
+  if (p.kind === "ell") s = [p.c[0], p.c[1], p.c[2], Math.max(...p.r)];
+  else if (p.kind === "box") s = [p.c[0], p.c[1], p.c[2], Math.hypot(...p.h)];
+  else if (p.kind === "cone") {
+    const z = Math.max(1, p.sz ?? 1);
+    s = [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2, (p.a[2] + p.b[2]) / 2, (Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1], p.b[2] - p.a[2]) / 2 + Math.max(p.ra, p.rb)) * z];
+  } else s = [p.c[0], p.c[1], p.c[2], (p.R + p.r) * Math.max(1, p.sz ?? 1)];
+  SPHERES.set(p, s);
+  return s;
+}
+
+export function field(prims: Prim[], x: number, y: number, z: number) {
   let d = 1e9;
   for (const p of prims) {
     if (p.paint) continue;
+    const k = p.k ?? (p.sub ? 0.02 : 0.04);
+    // limite inferior da distância: se nem a esfera envolvente alcança, a forma não muda nada
+    const sp = sphere(p);
+    const lb = Math.hypot(x - sp[0], y - sp[1], z - sp[2]) - sp[3];
+    if (p.sub ? lb > -d + k : lb > d + k) continue;
     const dp = primDist(p, x, y, z);
-    d = p.sub ? smax(d, -dp, p.k ?? 0.02) : smin(d, dp, p.k ?? 0.04);
+    d = p.sub ? smax(d, -dp, k) : smin(d, dp, k);
   }
   return d;
+}
+
+// cores de metal (aço, ouro): ganham brilho especular no material dos personagens
+const SHINY = new Map<string, number>();
+export function markShiny(amount: number, ...hexes: string[]) {
+  for (const h of hexes) SHINY.set(h.toLowerCase(), amount);
+}
+
+// identificador do material (cor base, antes da oclusão): o render desenha uma linha fina onde
+// ele muda — separa pele, tecido, couro e metal como o traço interno da pixel art
+export function materialId(hex: string) {
+  const c = new THREE.Color(hex);
+  const q = Math.floor(c.r * 7.99) * 64 + Math.floor(c.g * 7.99) * 8 + Math.floor(c.b * 7.99) + 1;
+  return q / 513;
 }
 
 function bounds(prims: Prim[]) {
@@ -138,16 +172,51 @@ function bounds(prims: Prim[]) {
 
 // Gera a malha (indexada, normais suaves) de um grupo de primitivas, com cor por vértice.
 const AO_STEPS = [0.012, 0.028, 0.055];
-export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32): THREE.BufferGeometry {
+// Opção `groups`: cada grupo (tronco, braço esq., braço dir., perna esq., perna dir.) tem o
+// próprio campo com as próprias fusões e entalhes, e os grupos se fundem entre si com uma
+// junção curta (`k`) — a superfície fica contínua no ombro e no quadril sem "colar" o braço no
+// tronco. O grupo dominante de cada vértice vai no atributo "grp" (pra o skinning).
+export interface SculptOpts {
+  groups?: Prim[][];
+  k?: number;
+}
+export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32, opts: SculptOpts = {}): THREE.BufferGeometry {
+  const groups = opts.groups;
+  const kx = opts.k ?? 0.025;
+  // caixa de cada grupo: um grupo longe do ponto nem é avaliado
+  const gb = groups?.map((gp) => bounds(gp));
+  const F = groups
+    ? (x: number, y: number, z: number) => {
+        let d = 1e9;
+        for (let g = 0; g < groups.length; g++) {
+          const b = gb![g];
+          const dx = Math.max(b.min.x - x, 0, x - b.max.x), dy = Math.max(b.min.y - y, 0, y - b.max.y), dz = Math.max(b.min.z - z, 0, z - b.max.z);
+          if (Math.hypot(dx, dy, dz) > d + kx) continue;
+          d = smin(d, field(groups[g], x, y, z), kx);
+        }
+        return d;
+      }
+    : (x: number, y: number, z: number) => field(prims, x, y, z);
   const { min, max } = bounds(prims);
   const nx = Math.ceil((max.x - min.x) / voxel) + 1;
   const ny = Math.ceil((max.y - min.y) / voxel) + 1;
   const nz = Math.ceil((max.z - min.z) / voxel) + 1;
   const f = new Float32Array(nx * ny * nz);
   const id = (i: number, j: number, k: number) => i + nx * (j + ny * k);
+  // grade grossa (a cada 2 voxels) e só refina perto da superfície: longe dela, o valor da
+  // amostra grossa vizinha basta (o campo muda no máximo ~1 por unidade de distância)
+  const even = (i: number, n: number) => Math.min(n - 1 - ((n - 1) % 2), 2 * Math.round(i / 2));
+  for (let k = 0; k < nz; k += 2)
+    for (let j = 0; j < ny; j += 2)
+      for (let i = 0; i < nx; i += 2) f[id(i, j, k)] = F(min.x + i * voxel, min.y + j * voxel, min.z + k * voxel);
+  const far = voxel * 3;
   for (let k = 0; k < nz; k++)
     for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++) f[id(i, j, k)] = field(prims, min.x + i * voxel, min.y + j * voxel, min.z + k * voxel);
+      for (let i = 0; i < nx; i++) {
+        if (i % 2 === 0 && j % 2 === 0 && k % 2 === 0) continue;
+        const c = f[id(even(i, nx), even(j, ny), even(k, nz))];
+        f[id(i, j, k)] = Math.abs(c) > far ? c : F(min.x + i * voxel, min.y + j * voxel, min.z + k * voxel);
+      }
 
   // Surface Nets: um vértice por célula cortada pela superfície (média dos cruzamentos nas arestas)
   const cx = nx - 1, cy = ny - 1, cz = nz - 1;
@@ -216,9 +285,11 @@ export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32): THREE.B
   const nrm = new Float32Array(nv * 3);
   const e = voxel * 0.5;
   const grad = (x: number, y: number, z: number, out: number[]) => {
-    out[0] = field(prims, x + e, y, z) - field(prims, x - e, y, z);
-    out[1] = field(prims, x, y + e, z) - field(prims, x, y - e, z);
-    out[2] = field(prims, x, y, z + e) - field(prims, x, y, z - e);
+    // gradiente pelo tetraedro (4 amostras em vez de 6)
+    const a = F(x + e, y - e, z - e), b = F(x - e, y - e, z + e), cc = F(x - e, y + e, z - e), dd = F(x + e, y + e, z + e);
+    out[0] = a - b - cc + dd;
+    out[1] = -a - b + cc + dd;
+    out[2] = -a + b - cc + dd;
     const l = Math.hypot(out[0], out[1], out[2]) || 1;
     out[0] /= l;
     out[1] /= l;
@@ -228,7 +299,7 @@ export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32): THREE.B
   for (let i = 0; i < nv; i++) {
     let x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
     for (let it = 0; it < 2; it++) {
-      const d = field(prims, x, y, z);
+      const d = F(x, y, z);
       grad(x, y, z, g);
       const step = THREE.MathUtils.clamp(d, -voxel, voxel);
       x -= g[0] * step;
@@ -261,6 +332,8 @@ export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32): THREE.B
 
   // cor: forma sólida mais próxima; regiões "paint" (fendas, brasões) pintam por cima
   const colors = new Float32Array(nv * 3);
+  const mids = new Float32Array(nv);
+  const shine = new Float32Array(nv);
   const col = new THREE.Color();
   const solids = prims.filter((p) => !p.paint && !p.sub);
   const paints = prims.filter((p) => p.paint);
@@ -278,12 +351,14 @@ export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32): THREE.B
     }
     let hex = best.color;
     for (const p of paints) if (primDist(p, x, y, z) < 0) hex = p.color;
+    mids[i] = materialId(hex);
+    shine[i] = SHINY.get(hex.toLowerCase()) ?? 0;
     col.set(hex).convertSRGBToLinear();
     // oclusão de cavidade assada: amostra o campo ao longo da normal — dobras, encaixes de
     // placa e o vão entre peças escurecem, dando volume que a luz chapada sozinha não dá
     const ox = nrm[i * 3], oy = nrm[i * 3 + 1], oz = nrm[i * 3 + 2];
     let occ = 0;
-    for (const d of AO_STEPS) occ += Math.max(0, d - field(prims, x + ox * d, y + oy * d, z + oz * d)) / d;
+    for (const d of AO_STEPS) occ += Math.max(0, d - F(x + ox * d, y + oy * d, z + oz * d)) / d;
     const ao = 1 - Math.min(0.5, occ * aoStrength);
     colors.set([col.r * ao, col.g * ao, col.b * ao], i * 3);
   }
@@ -292,6 +367,24 @@ export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32): THREE.B
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute("mid", new THREE.BufferAttribute(mids, 1));
+  geo.setAttribute("shine", new THREE.BufferAttribute(shine, 1));
+  if (groups) {
+    const grp = new Float32Array(nv);
+    for (let i = 0; i < nv; i++) {
+      const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+      let best = 0, bd = 1e9;
+      groups.forEach((gp, gi) => {
+        const d = field(gp, x, y, z);
+        if (d < bd) {
+          bd = d;
+          best = gi;
+        }
+      });
+      grp[i] = best;
+    }
+    geo.setAttribute("grp", new THREE.BufferAttribute(grp, 1));
+  }
   geo.setIndex(idx);
   return geo;
 }

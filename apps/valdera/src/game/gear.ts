@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { P, capeCloth, panelCloth, restHead, sculptBoth, skin, type CapeStyle, type Geo, type WeaponId } from "./rig";
-import { box, carve, cone, ell, paint, ring, sculpt, type Prim } from "./sculpt";
+import { LR, P, capeCloth, panelCloth, restHead, sculptBoth, skin, skinGroups, type CapeStyle, type Geo, type WeaponId } from "./rig";
+import { box, carve, cone, ell, markShiny, mirrorPrim, paint, ring, sculpt, type Prim } from "./sculpt";
 
 // =============================================================================
 // Equipamentos: o personagem é um corpo base (aparência: pele, rosto, cabelo, barba,
@@ -80,6 +80,9 @@ export interface Item {
 const STEEL = { m: "#b8c3d3", d: "#7f8ca2", l: "#e4ecf6", gold: "#f2bd3e", goldD: "#b0802a" };
 const HOLY = { m: "#f2ead6", d: "#c9b994", l: "#fffaf0", gold: "#ffcc44", goldD: "#c08a20" };
 const LEATHER = { m: "#a8723e", d: "#7a4c2a", l: "#c8905a", stitch: "#e8c080" };
+// metais reluzem (brilho especular no material do personagem)
+markShiny(1, STEEL.m, STEEL.l, HOLY.m, HOLY.l, STEEL.gold, HOLY.gold);
+markShiny(0.6, STEEL.d, HOLY.d, STEEL.goldD, HOLY.goldD, "#a4a6b4", "#8a8694", "#6a7282", "#c8ccd8", "#d8a84a", "#e0b23e", "#f0c84a");
 
 // ------------------------------------------------------------------ corpo base
 function baseBody(c: Ctx) {
@@ -108,8 +111,8 @@ function baseBody(c: Ctx) {
   // braço: manga curta, bíceps/tríceps, cotovelo e antebraço afunilando até o punho
   const ak = fem ? 0.82 : 1;
   c.arm.push(
-    ell(P("upperArmL", 0, -0.01), [0.07 * ak, 0.075, 0.07 * ak], sh, 0.04),
-    cone(P("upperArmL", 0, -0.02), P("upperArmL2", 0, -0.04), 0.066 * ak, 0.06 * ak, sh, 0.04),
+    ell(P("upperArmL", 0.004, -0.035), [0.06 * ak, 0.088, 0.062 * ak], sh, 0.045),
+    cone(P("upperArmL", 0, -0.02), P("upperArmL2", 0, -0.04), 0.058 * ak, 0.054 * ak, sh, 0.04),
     ell(P("upperArmL", 0, -0.13, 0.018), [0.05 * ak, 0.075, 0.048 * ak], sh, 0.05),
     paint(ring(P("upperArmL2", 0, -0.035), 0.064 * ak, 0.012, shade(sh, 0.8))),
     cone(P("upperArmL2", 0, -0.05), P("foreArmL", 0, 0.0), 0.056 * ak, 0.05 * ak, a.skin, 0.04),
@@ -442,7 +445,26 @@ const ITEM_LIST: Item[] = [
       );
       if (c.fem) c.torso.push(ell(P("chest2", 0.058, -0.045, 0.08), [0.064, 0.06, 0.06], "#3a8a4a", 0.04), ell(P("chest2", -0.058, -0.045, 0.08), [0.064, 0.06, 0.06], "#3a8a4a", 0.04));
       belt(c, LEATHER.d, "#d8b070", c.fem ? 0.15 : 0.168);
-      c.arm.push(cone(P("upperArmL", 0, -0.01), P("upperArmL2", 0, -0.06), 0.072 * f, 0.062 * f, "#3a8a4a", 0.02));
+      c.arm.push(
+        cone(P("upperArmL", 0, -0.01), P("upperArmL2", 0, -0.06), 0.064 * f, 0.058 * f, "#3a8a4a", 0.02),
+        paint(ring(P("upperArmL", 0, 0.0), 0.062 * f, 0.009, "#2a6a38")),
+        ring(P("upperArmL2", 0, -0.062), 0.06 * f, 0.013, "#2a6a38", 0.006),
+      );
+      c.torso.push(
+        paint(cone(P("chest2", 0, 0.1, 0.13), P("chest", 0, -0.02, 0.15), 0.012, 0.012, "#2a6a38", 0)),
+        paint(cone(P("chest2", 0.02, 0.06, 0.15), P("chest2", -0.02, 0.03, 0.152), 0.004, 0.004, LEATHER.stitch, 0)),
+        paint(cone(P("chest2", -0.02, 0.06, 0.15), P("chest2", 0.02, 0.03, 0.152), 0.004, 0.004, LEATHER.stitch, 0)),
+        paint(cone(P("chest", 0.02, 0.1, 0.155), P("chest", -0.02, 0.07, 0.157), 0.004, 0.004, LEATHER.stitch, 0)),
+        paint(cone(P("chest", -0.02, 0.1, 0.155), P("chest", 0.02, 0.07, 0.157), 0.004, 0.004, LEATHER.stitch, 0)),
+        ring(P("chest2", 0, 0.115, 0.0), 0.08, 0.016, LEATHER.m, 0.01, { sz: 1.12 }),
+        // o gibão cobre os ombros (trapézio) e o peito de cima: a manga nasce da mesma peça
+        ell(P("chest2", 0, 0.055, 0.0), [0.205 * f, 0.085, 0.14], "#3a8a4a", 0.05),
+        cone(P("chest2", 0.03, 0.115, -0.02), P("chest2", 0.18, 0.085, -0.01), 0.058, 0.052, "#3a8a4a", 0.05),
+        cone(P("chest2", -0.03, 0.115, -0.02), P("chest2", -0.18, 0.085, -0.01), 0.058, 0.052, "#3a8a4a", 0.05),
+        // decote em V mostrando a camisa
+        paint(cone(P("chest2", 0.05, 0.11, 0.1), P("chest2", 0, 0.02, 0.14), 0.022, 0.01, c.a.shirt, 0)),
+        paint(cone(P("chest2", -0.05, 0.11, 0.1), P("chest2", 0, 0.02, 0.14), 0.022, 0.01, c.a.shirt, 0)),
+      );
       const hipY = restHead("hips").y;
       c.cloth.push(skin(panelCloth([0, hipY - 0.02, 0.152], 0.2, 0.26, 1, LEATHER.m, LEATHER.stitch, null, 1.0, 2.5), ["hips", "tabardF1", "tabardF2"], null, 6));
       c.cloth.push(skin(panelCloth([0, hipY - 0.02, -0.152], 0.22, 0.26, -1, LEATHER.d, LEATHER.stitch, null, 1.0, 2.5), ["hips", "tabardB1", "tabardB2"], null, 6));
@@ -784,6 +806,12 @@ function cape(c: Ctx, main: string, trim: string, len: number, st: CapeStyle) {
   capeBody(c, 0.46, len, main, trim, st);
 }
 
+// barras pintadas em anel (punhos, cintos, canos de bota, bordas de placa) ganham relevo: além
+// da cor, um friso sólido fino que salta da superfície — a divisão entre peças fica visível
+function emboss(prims: Prim[]): Prim[] {
+  return prims.flatMap((p) => (p.paint && p.kind === "ring" && !p.sub ? [p, { ...p, paint: false, r: p.r * 0.7, k: 0.004 } as Prim] : [p]));
+}
+
 // ------------------------------------------------------------------ montagem
 export type Equipment = Partial<Record<Slot, string>>;
 
@@ -817,7 +845,28 @@ export function buildCharacter(a: Appearance, eq: Equipment): Geo {
     sculptBoth(out, prims, bones, voxel);
     return mergeGeometries(out)!;
   });
-  g.push(part(c.torso, ["hips", "spine", "spine2", "chest", "chest2", "neck", "neck2"], 0.015));
+  // corpo contínuo: tronco + braços + pernas numa superfície só (cada parte com os próprios ossos)
+  const TORSO = ["hips", "spine", "spine2", "chest", "chest2", "neck", "neck2"];
+  const ARM = ["chest2", "clavicleL", "upperArmL", "upperArmL2", "foreArmL", "foreArmL2", "handL"];
+  const LEG = ["hips", "thighL", "thighL2", "shinL", "shinL2", "footL", "toeL"];
+  const legs = emboss([...c.leg, ...c.foot]);
+  const torso = emboss(c.torso);
+  const arm = emboss(c.arm);
+  const groups: [Prim[], string[]][] = [
+    [torso, TORSO],
+    [arm, ARM],
+    [arm.map(mirrorPrim), ARM.map((b) => LR(b, "R"))],
+    [legs, LEG],
+    [legs.map(mirrorPrim), LEG.map((b) => LR(b, "R"))],
+  ];
+  g.push(
+    cached("body", [...c.torso, ...c.arm, ...legs], [], 0.014, () =>
+      skinGroups(
+        sculpt(groups.flatMap(([p]) => p), 0.014, 0.4, { groups: groups.map(([p]) => p), k: 0.03 }),
+        groups.map(([, b]) => b),
+      ),
+    ),
+  );
   g.push(part(c.head, ["neck2", "head"], 0.009, 0.25));
   if (c.hat.length) g.push(part(c.hat, ["head"], 0.011));
   if (c.collar.length) g.push(part(c.collar, ["chest2", "neck"], 0.013));
@@ -825,9 +874,7 @@ export function buildCharacter(a: Appearance, eq: Equipment): Geo {
   buildHairChains(c, chains);
   g.push(...chains);
   if (c.pad.length) g.push(both(c.pad, ["padL"], 0.012));
-  g.push(both(c.arm, ["chest2", "clavicleL", "upperArmL", "upperArmL2", "foreArmL", "foreArmL2", "handL"], 0.014));
   g.push(both(c.hand, ["handL", "idxL1", "idxL2", "fingL1", "fingL2", "thumbL"], 0.009));
-  g.push(both([...c.leg, ...c.foot], ["hips", "thighL", "thighL2", "shinL", "shinL2", "footL", "toeL"], 0.015));
   g.push(...c.cloth);
   return mergeGeometries(g)!;
 }

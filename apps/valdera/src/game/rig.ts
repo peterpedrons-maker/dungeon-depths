@@ -150,6 +150,9 @@ export function skin(g: Geo, bones: string[], color: string | null, sharp = 4): 
   }
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndex, 4));
   g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeight, 4));
+  // material por vértice (traço interno e brilho); peças sem escultura (capa) ficam sem
+  if (!g.attributes.mid) g.setAttribute("mid", new THREE.BufferAttribute(new Float32Array(n), 1));
+  if (!g.attributes.shine) g.setAttribute("shine", new THREE.BufferAttribute(new Float32Array(n), 1));
   if (color) {
     const c = new THREE.Color(color).convertSRGBToLinear();
     const colors = new Float32Array(n * 3);
@@ -159,7 +162,8 @@ export function skin(g: Geo, bones: string[], color: string | null, sharp = 4): 
   return g;
 }
 
-const LR = (s: string, side: "L" | "R") => s.replace(/L$/, side);
+// troca o lado no nome do osso (thighL → thighR, upperArmL2 → upperArmR2)
+export const LR = (s: string, side: "L" | "R") => s.replace(/L(\d?)$/, side + "$1");
 
 
 // capa: um pano só, curvado nas costas, com barra (faixa de cor) e barra recortada opcional
@@ -238,6 +242,36 @@ export const P = (b: string, dx = 0, dy = 0, dz = 0): V3 => {
   const h = restHead(b);
   return [h.x + dx, h.y + dy, h.z + dz];
 };
+
+// skinning de uma malha esculpida em grupos (atributo "grp"): cada vértice só considera os
+// ossos do próprio grupo — o braço nunca puxa o tronco e vice-versa, mesmo com a pele contínua
+export function skinGroups(g: Geo, boneLists: string[][], sharp = 4): Geo {
+  const pos = g.attributes.position;
+  const grp = g.attributes.grp;
+  const n = pos.count;
+  const skinIndex = new Uint16Array(n * 4);
+  const skinWeight = new Float32Array(n * 4);
+  const p = new THREE.Vector3();
+  const lists = boneLists.map((bones) => ({ ids: bones.map((b) => BONE_INDEX.get(b)!), segs: bones.map((b) => REST.get(b)!) }));
+  for (let i = 0; i < n; i++) {
+    p.fromBufferAttribute(pos, i);
+    const L = lists[Math.round(grp.getX(i))] ?? lists[0];
+    const ws = L.segs.map((s2, k) => ({ id: L.ids[k], w: 1 / Math.pow(distToSegment(p, s2.head, s2.tail) + 0.015, sharp) }));
+    ws.sort((a, b) => b.w - a.w);
+    const top = ws.slice(0, 2);
+    const sum = top.reduce((s3, x) => s3 + x.w, 0);
+    top.forEach((x, k) => {
+      skinIndex[i * 4 + k] = x.id;
+      skinWeight[i * 4 + k] = x.w / sum;
+    });
+  }
+  g.deleteAttribute("grp");
+  g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndex, 4));
+  g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeight, 4));
+  if (!g.attributes.mid) g.setAttribute("mid", new THREE.BufferAttribute(new Float32Array(n), 1));
+  if (!g.attributes.shine) g.setAttribute("shine", new THREE.BufferAttribute(new Float32Array(n), 1));
+  return g;
+}
 
 export function sculptBoth(out: Geo[], prims: Prim[], bones: string[], voxel: number, sharp = 4) {
   out.push(skin(sculpt(prims, voxel), bones, null, sharp));
@@ -330,7 +364,10 @@ function paintGeo(g: Geo, hex: string): Geo {
 }
 // escultura sem skinning (armas): mesma técnica do corpo, convertida pra não indexada
 function carved(prims: Prim[], voxel: number): Geo {
-  return sculpt(prims, voxel).toNonIndexed();
+  const g = sculpt(prims, voxel).toNonIndexed();
+  g.deleteAttribute("mid"); // armas se juntam com peças sem esses atributos
+  g.deleteAttribute("shine");
+  return g;
 }
 
 // ------------------------------------------------------------------ armas por nível

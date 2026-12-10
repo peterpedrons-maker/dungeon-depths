@@ -707,6 +707,12 @@ export class Game implements GameCtx {
   }
 
   // ------------------------------------------------------------------ HUD
+  // teste visual: veste um conjunto qualquer no personagem (não mexe no inventário)
+  debugOutfit(eq: Equipment) {
+    const cls = CLASSES[this.ch.d.cls];
+    this.player.setOutfit(cls.weapon, CLASS_APPEARANCE[cls.weapon], eq, 1, cls.weapon === "sword" ? 1 : null);
+  }
+
   // marcadores do minimapa (jogador, direção da câmera, monstros e itens no chão)
   mapMarkers() {
     const p = this.player.pos;
