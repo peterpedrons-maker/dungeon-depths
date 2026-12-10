@@ -98,52 +98,80 @@ Todo personagem começa com as **skills básicas da classe**. No **nível 5**, e
 | Caçadora | **Atiradora:** dano à distância, crítico | **Sombra:** veneno, armadilhas, invisibilidade |
 | Mago | **Elemental:** fogo, gelo e raio em área | **Arcano:** escudos, teleporte, maldições, buffs de mana |
 
+- **Gênero escolhível** em todas as classes. O visual da classe se adapta.
+- **Recursos:** Vida (HP) e Mana (MP) pra todas as classes, como no oldschool. Todas as skills
+  gastam mana. Uma classe forte em buff fica sem mana se não tomar poção.
+
+> 🟡 **Decidir:**
+> - As 5 classes com 2 doutrinas cada bastam pro lançamento?
+> - Gênero escolhível: sim?
+> - Raças: só humanos (recomendado, mais simples) ou humano/elfo/anão por reino?
+
 ### Dois tipos de arma por classe
 
-Cada classe tem **2 tipos de arma**, cada um com o seu jeito de lutar. Cada tipo "combina" com uma
-doutrina, mas as duas armas podem ser usadas por qualquer doutrina da classe.
+Cada classe tem **2 tipos de arma**: uma **pesada** e uma **precisa**. Qualquer doutrina da classe
+usa as duas.
 
-#### Regras de equilíbrio entre as duas armas
+#### Como as duas armas se diferenciam (modelo "pesada × precisa")
 
-Nenhuma das duas é "a normal". As duas seguem as mesmas 4 regras:
+As duas armas da classe **não têm efeitos especiais**. Elas se diferenciam por **números gerais e
+por requisito de atributo**, como no Cabal. Efeitos específicos (dano contra mortos-vivos,
+atordoar, sangrar) ficam nas **skills e passivas das doutrinas**, nunca na arma.
 
-1. **Mesmo orçamento de poder:** numa luta de referência (bando de monstros do mesmo nível e um
-   chefe), o dano total das duas armas fica dentro de **±5%**. A diferença está em *como* o dano
-   sai (rápido/lento, área/alvo único), não em *quanto*.
-2. **Cada arma tem 1 propriedade especial exclusiva**, que a outra não tem.
-3. **Cada arma tem 1 fraqueza clara**, que a outra não tem.
-4. **Cada arma é a melhor escolha em alguma situação:** área × alvo único, grind × chefe, PvE × PvP,
-   mobilidade × força bruta. Nenhuma ganha em tudo.
+- **Arma pesada:** mais **ataque base**, menos **precisão**. Pede **muito** do atributo principal
+  da classe.
+- **Arma precisa:** um pouco menos de ataque base, mais **precisão**. Pede **menos** do atributo
+  principal, **mais um segundo atributo** (em geral Destreza).
 
-#### As 10 armas
+Assim a arma define a **build de atributos**:
+- quem quer a pesada coloca quase tudo no atributo principal;
+- quem quer a precisa divide entre dois atributos.
 
-| Classe | Arma | Velocidade | Alcance | Dano por golpe | ⭐ Especial (exclusivo) | ⚠ Fraqueza | 🏆 Melhor em |
-|---|---|---|---|---|---|---|---|
-| Guerreiro | **Montante** (2 mãos) | Média | Médio, em arco largo | Alto | **Corte Amplo:** os golpes acertam um arco bem largo à frente; +10% de crítico | Não atordoa nem quebra defesa: zero controle | Grind de bandos (área) |
-| | **Martelo de guerra** (2 mãos) | Lenta | Curto | Muito alto | **Esmagar:** chance de atordoar e cada golpe tira 5% da defesa do alvo (acumula até 3×) | Área estreita; erra mais contra alvos ágeis | Chefes e PvP (alvo único e controle) |
-| Paladino | **Espada + escudo** | Rápida | Curto | Médio | **Contragolpe:** depois de bloquear, o próximo golpe é crítico garantido; +5% de crítico | Rende menos contra armadura pesada | Dano constante e duelo |
-| | **Maça + escudo** | Média | Curto | Alto | **Impacto Sagrado:** +10% de penetração e +20% de dano contra mortos-vivos e demônios | Menos crítico e menos velocidade | Mapas de mortos-vivos/demônios e tanque |
-| Bárbaro | **Machado grande** (2 mãos) | Lenta | Médio | Muito alto | **Golpe Devastador:** o 3º golpe do combo racha o chão (área e derruba) | Sem roubo de vida; fica exposto entre golpes | Burst e área |
-| | **Dois machados** | Muito rápida | Curto | Baixo | **Frenesi:** cada golpe acumula +2% de velocidade de ataque (até 10×), chance de sangramento e 2% de roubo de vida | Precisa ficar colado; rende mal contra defesa alta | Alvo único sustentado |
-| Caçadora | **Arco** | Rápida | Longo | Médio | **Tiro em Movimento:** atira andando sem penalidade; skills em leque ganham +1 flecha | As flechas não perfuram; dano por flecha menor | Mobilidade, *kiting* e grind |
-| | **Besta** | Lenta | Muito longo | Muito alto | **Virote Perfurante:** atravessa alvos, ignora 15% da defesa, +30% de dano crítico | Para pra mirar e recarrega a cada 4 disparos | Chefes e tiro de longe no PvP |
-| Mago | **Cajado** (2 mãos) | Lenta (conjurar) | Longo | Alto | **Amplificação:** magias de área 25% maiores e +10% de ataque mágico | Conjura mais devagar e gasta mais mana | Limpar bandos |
-| | **Varinha + orbe** | Rápida (conjurar) | Médio | Médio | **Orbe Vivo:** o orbe solta um projétil automático a cada 3 magias; +15% de MP máximo e regeneração | Área menor e menos dano por magia | Alvo único, mobilidade e suporte (Arcano) |
+Trocar de arma no meio do caminho exige redistribuir pontos (Pergaminho da Renovação), o que é bem
+oldschool.
 
-- Os valores (%, acúmulos) são o ponto de partida. Eles serão ajustados nos testes, mantendo a
-  regra 1 (mesmo orçamento).
-- **O visual acompanha:** o especial de cada arma tem efeito próprio. O Esmagar racha o chão, o
-  Frenesi deixa rastro vermelho, o Orbe Vivo gira em volta da mão.
+| Classe | Arma pesada | Pede | Arma precisa | Pede |
+|---|---|---|---|---|
+| Guerreiro | **Martelo de guerra** (2 mãos) | FOR muito alta | **Montante** (2 mãos) | FOR + DES |
+| Paladino | **Maça + escudo** | FOR muito alta | **Espada + escudo** | FOR + DES |
+| Bárbaro | **Machado grande** (2 mãos) | FOR muito alta | **Dois machados** | FOR + DES |
+| Caçadora | **Besta** | DES muito alta | **Arco** | DES + FOR |
+| Mago | **Cajado** (2 mãos) | INT muito alta | **Varinha + orbe** | INT + DES |
 
-- **Encaixe com a doutrina** (sugestão): cada doutrina tem uma passiva de **Maestria** que dá +10%
-  de dano nas skills e +5% de velocidade de ataque **com a arma que combina com ela**:
-  - Lâmina com Montante, Fortaleza com Martelo;
-  - Cruzado com Espada, Guardião com Maça;
-  - Fúria com Dois machados, Totem com Machado grande;
-  - Atiradora com Arco, Sombra com Besta;
-  - Elemental com Cajado, Arcano com Varinha + orbe.
-  
-  Assim existe a combinação "certa", mas quem quiser fugir dela pode.
+**Números de referência** (mesmo nível de item; ajustados nos testes):
+
+| | Arma pesada | Arma precisa |
+|---|---|---|
+| Ataque base (físico ou mágico) | 100% | ~90% |
+| Precisão da arma | ~90% | ~115% |
+| Requisito no nível 30 (ex. Guerreiro) | FOR 85 | FOR 60 + DES 30 |
+| Requisito no nível 60 (ex. Guerreiro) | FOR 170 | FOR 120 + DES 60 |
+
+**Regras de equilíbrio:**
+1. **Mesmo orçamento:** contra um alvo de esquiva média do mesmo nível, o dano por segundo das duas
+   fica dentro de ±5%.
+2. **A precisão tem que importar de verdade.** O que muda a escolha é o alvo:
+   - **alvo de esquiva baixa** (golens, chefes pesados): a **pesada** rende mais;
+   - **alvo de esquiva alta** (lobos, fantasmas, assassinos, jogadores com build de esquiva):
+     a **precisa** rende mais, porque a pesada erra.
+
+   Os monstros precisam ter esquivas variadas por espécie, senão uma arma ganha sempre.
+3. **A velocidade vem da animação, não do item.** O Martelo bate mais devagar que o Montante e os
+   Dois machados mais rápido que o Machado grande, porque os golpes são outros. O ataque base de
+   cada arma é calibrado pra compensar isso e manter a regra 1.
+4. **O visual acompanha:** cada tipo de arma tem os seus modelos por nível e os seus golpes.
+
+**Requisitos em todo o equipamento**, não só nas armas:
+- armadura de placas pede FOR + VIT;
+- couro pede DES;
+- robe pede INT;
+- joias pedem só nível.
+
+O mesmo princípio vale pra armadura: a de placas dá mais defesa, a de couro dá mais esquiva, e o
+robe dá mais resistência mágica e MP.
+
+- **A arma é livre pra qualquer doutrina.** Quem decide a arma é a build de atributos, não a
+  doutrina.
 - **As skills funcionam com as duas armas** (a animação se adapta). Só os combos do ataque básico
   mudam de uma arma pra outra.
 - **Custo de produção:** cada tipo novo precisa de modelos em todos os níveis, combos de chão e do
@@ -156,19 +184,10 @@ Nenhuma das duas é "a normal". As duas seguem as mesmas 4 regras:
   por fases. Primeiro as baratas (Maça e Martelo), depois a Besta e por último as caras.
 
 > 🟡 **Decidir:**
-> - A arma é livre com Maestria de bônus (recomendado) ou presa à doutrina (Fúria **só** usa dois
->   machados)?
-> - As duplas da tabela estão boas, ou troca alguma? Por exemplo, o Guerreiro com Alabarda no lugar
->   do Martelo.
-
-- **Gênero escolhível** em todas as classes. O visual da classe se adapta.
-- **Recursos:** Vida (HP) e Mana (MP) pra todas as classes, como no oldschool. Todas as skills
-  gastam mana. Uma classe forte em buff fica sem mana se não tomar poção.
-
-> 🟡 **Decidir:**
-> - As 5 classes com 2 doutrinas cada bastam pro lançamento?
-> - Gênero escolhível: sim?
-> - Raças: só humanos (recomendado, mais simples) ou humano/elfo/anão por reino?
+> - O modelo "pesada × precisa" com requisito de atributo (proposto por você, estilo Cabal)
+>   substitui os efeitos especiais. ✅ Aceito na direção; falta validar as duplas e os números.
+> - A dupla do Guerreiro fica Martelo (pesada) × Montante (precisa)? Ou Montante (pesada) × uma
+>   "espada longa curva" de 2 mãos (precisa), mais perto do Cabal?
 
 ---
 
@@ -207,6 +226,7 @@ Cada doutrina tem **6 skills**. Legenda: ⚔ ataque · 🛡 defesa · ✨ **buff
 | Aurora | ⚔ | Onda de luz em leque |
 | **Espada Flamejante** | ✨ | A arma causa dano extra de fogo sagrado (3 min) |
 | **Fervor** | ✨ | +crítico e +velocidade de ataque (2 min) |
+| *Passiva: Luz Purificadora* | ⚔ | +dano contra mortos-vivos e demônios (sobe com a doutrina) |
 
 | Guardião | Tipo | Efeito |
 |---|---|---|
@@ -469,7 +489,7 @@ Sempre a mesma, pra não ter ambiguidade:
   - Os conjuntos de nível alto são **raros de drop**.
   - Até o nível 30 se compra no NPC; depois, só drop e comércio.
 - **Itens com nome** (únicos de chefe), com visual exclusivo.
-- **Restrição:** classe e nível mínimo. Alguns itens exigem também doutrina ou atributo mínimo.
+- **Restrição:** classe, nível mínimo e **requisito de atributo** em todo equipamento (ver [Dois tipos de arma por classe](#dois-tipos-de-arma-por-classe)).
 - **O valor está no refino e nos bônus** (seções 10 e 11). Raridade por cor existe, mas o que
   diferencia um item "endgame" de verdade é o **+9 com 5 bônus bons**.
 
@@ -832,5 +852,5 @@ Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
 | 12 | Mundo | Nome do mundo, lore, nomes dos mapas | (você define) |
 | 13 | Monetização | Sem, ou só cosmético? | Só cosmético, se houver |
 | 14 | Plataforma | PC primeiro? | Sim |
-| 15 | Armas | 2 tipos por classe? Arma livre ou presa à doutrina? Duplas da tabela? | Sim; livre com Maestria; duplas como na tabela |
+| 15 | Armas | 2 tipos por classe no modelo "pesada × precisa" com requisito de atributo? Duplas? | Sim (✅ direção aceita); duplas como na tabela |
 | 16 | Atributos | Equipamento dá primário? Limites dos secundários? | Não, só secundário; limites como na tabela |
