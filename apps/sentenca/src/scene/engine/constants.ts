@@ -31,6 +31,9 @@ import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
 import { buildCap2Estilo } from '../rooms/cap2estilo';
+import { buildCap3Estilo } from '../rooms/cap3estilo';
+import { buildCap4Estilo } from '../rooms/cap4estilo';
+import { ESTILOS_FUNDO } from '../rooms/estilosFundo';
 import { FIRE_CASA_ESCREVE, FIRE_CONFIRMA, FIRE_PANO } from '../rooms/chapter1';
 import { FIRE_PONTE_FRASES } from '../rooms/chapter1c';
 import { FIRE_ESCURO, FIRE_FOGO_CORRE, FIRE_LEI, FIRE_MEMORIA, FIRE_MEMORIA_DURO, FIRE_SOMBRA, FIRE_VENTO, FIRE_VENTO_DURO } from '../rooms/chapter1b';
@@ -52,8 +55,11 @@ export const VITRINE = new URLSearchParams(location.search).has('vitrine');
 export const BENCH = new URLSearchParams(location.search).has('bench');
 // (som) `?quarto=N`: o ambiente do capítulo N em qualquer sala, para ouvir antes de as salas existirem (docs/cap2/som.md)
 export const QUARTO = Number(new URLSearchParams(location.search).get('quarto')) || 0;
+// (?vitrine=cap3, cap4: as SALAS-QUADRO DE ESTILO dos capítulos 3 e 4, rooms/cap3estilo.ts e cap4estilo.ts; docs/cap3/arte.md, docs/cap4/arte.md)
+const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4: buildCap4Estilo };
 // (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
-export const BUILDERS: RoomBuilder[] = VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
+// (?vitrine=cap5, cap6, cap7, casafrase: as dos capítulos fundos, rooms/estilosFundo.ts; docs/cap5/arte.md e seguintes, docs/casa_frase.md)
+export const BUILDERS: RoomBuilder[] = VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
 // o mundo montado pela PLANTA NOVA do capítulo 1 (DESIGN.md §73; plan.ts), o padrão: cada sala no seu lugar e com o seu giro, ligadas por
 // corredores com curvas. ?planta=0: a fila antiga (para comparar).
 function MAIN_BUILDERS(): RoomBuilder[] {
