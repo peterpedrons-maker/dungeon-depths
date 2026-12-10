@@ -349,3 +349,10 @@ O dado (o Boato) era dela. A reação dele segue o `DESIGN.md` §51 (rosto sempr
 - Nada de modelo 3D novo para os ecos, o Contador ou o Juiz; nada de partícula no ar inteiro para "dar clima" a eles (pontos só no vulto,
   pó de giz só na barra dela).
 - Nada de dourado luminoso nos ecos nem no Contador: dourado aceso é a voz do Juiz e a escrita da Casa (a gramática visual de `.claude/agents/cenografo.md`).
+
+## Os quadros de estilo dos capítulos 3 a 7: aprovados como base (Pedro, 10/12)
+
+Os quadros `?vitrine=cap3` a `cap7` e `?vitrine=casafrase` (`docs/cap3/arte.md` a `docs/cap7/arte.md`, `docs/casa_frase.md`) são a BASE VISUAL de cada
+capítulo: quanto mais fundo, mais perto do centro da Casa, mais abstrato (obra quente → obra pesada → obra que cede para a rocha → caverna → polido →
+lâminas de escrita → o centro liso). As salas de cada capítulo nascem do quadro dele (depois da planta, que continua vindo antes de tudo). O Juiz
+(cap. 7) ainda precisa de um jeito de ler como PERSONAGEM, não como voz que vem do nada: em estudo.
