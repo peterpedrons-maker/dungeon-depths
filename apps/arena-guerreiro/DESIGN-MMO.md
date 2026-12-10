@@ -21,7 +21,7 @@
 8. [Combate](#8-combate)
 9. [Itens e equipamento](#9-itens-e-equipamento)
 10. [Refino](#10-refino)
-11. [Modificadores e aprimoramento arcano](#11-modificadores-e-aprimoramento-arcano)
+11. [Modificadores e gravação rúnica](#11-modificadores-e-gravação-rúnica)
 12. [Drop](#12-drop)
 13. [Inventário, armazém e comércio](#13-inventário-armazém-e-comércio)
 14. [Consumíveis](#14-consumíveis)
@@ -52,7 +52,7 @@ O que separa este jogo de um MMO moderno, e que deve guiar toda decisão:
    - o refino pode destruir o item;
    - a morte tira XP;
    - quem mata inocentes pode derrubar equipamento ao morrer.
-4. **Escassez:** livros de skill, fragmentos arcanos e itens com bons modificadores são raros. Ter um item bom
+4. **Escassez:** livros de skill, cinzéis, inscrições raras e itens com bons modificadores são raros. Ter um item bom
    significa ter trabalhado ou negociado muito por ele.
 5. **A economia é dos jogadores:** a loja do NPC só vende o básico. O resto se compra e vende de
    jogador pra jogador, nas barracas da cidade.
@@ -407,7 +407,7 @@ secundários. Os primários nunca entram direto numa fórmula de dano; eles alim
 
 #### Secundários
 
-São muitos, então ficam agrupados. **Itens, modificadores, aprimoramentos, refino e buffs só mexem em
+São muitos, então ficam agrupados. **Itens, modificadores, gravações, refino e buffs só mexem em
 secundários.**
 
 | Grupo | Secundário | Vem de (primário) | Também vem de | Limite |
@@ -415,19 +415,19 @@ secundários.**
 | **Ataque** | Ataque físico | FOR (corpo a corpo) / DES (distância) | Arma, refino, bônus, buff | — |
 | | Ataque mágico | INT | Arma, refino, bônus, buff | — |
 | | Velocidade de ataque | DES (pouco) | Bônus, poção, buff | +100% |
-| | Chance de crítico (taxa: % dos golpes que saem críticos) | DES (pouco) | Modificador, aprimoramento, buff | **50%**, ampliável pelo "Limite de crítico" |
-| | **Limite de crítico** (aumenta o teto acima) | — | Modificador raro, aprimoramento, skill passiva | **+20%** (teto absoluto: 70%) |
+| | Chance de crítico (taxa: % dos golpes que saem críticos) | DES (pouco) | Modificador, gravação, buff | **50%**, ampliável pelo "Limite de crítico" |
+| | **Limite de crítico** (aumenta o teto acima) | — | Gravação (inscrição raríssima), skill passiva | **+20%** (teto absoluto: 70%) |
 | | Dano crítico | — | Bônus | +150% |
-| | Precisão | DES | Modificador, aprimoramento | — |
-| | Penetração (ignora defesa) | — | Modificador, aprimoramento | 40% |
+| | Precisão | DES | Modificador, gravação | — |
+| | Penetração (ignora defesa) | — | Modificador, gravação | 40% |
 | | Dano contra espécie (monstro, morto-vivo, animal, demônio, jogador) | — | Bônus | +50% cada |
 | | Dano de skill / Dano de ataque básico | — | Bônus | +50% |
 | **Defesa** | HP máximo | VIT | Armadura, bônus, buff | — |
 | | Defesa física | VIT (pouco) | Armadura, refino, bônus, buff | — |
 | | Resistência mágica | INT (pouco) | Armadura, bônus | 60% |
-| | Esquiva | DES | Modificador, aprimoramento, buff | 40% |
+| | Esquiva | DES | Modificador, gravação, buff | 40% |
 | | Bloqueio (com escudo) | — | Escudo, bônus | 40% |
-| | Resistências (fogo, gelo, raio, veneno, flecha, espada…) | — | Modificador, aprimoramento | 60% cada |
+| | Resistências (fogo, gelo, raio, veneno, flecha, espada…) | — | Modificador, gravação | 60% cada |
 | | Redução de dano crítico recebido | — | Bônus | 50% |
 | **Recurso** | MP máximo | INT | Bônus, buff | — |
 | | Regeneração de HP / MP | VIT / INT | Bônus, comida, buff | — |
@@ -488,14 +488,26 @@ Sempre a mesma, pra não ter ambiguidade:
 
 **Proposta:**
 - **Espaços extras sem visual:** colar, brincos, bracelete e 2 anéis (só atributos).
-- **Conjuntos por nível:** cada classe tem um conjunto de equipamento a cada 10 níveis (1, 10, 20…
-  90), com desenho próprio que fica mais imponente.
-  - Os conjuntos de nível alto são **raros de drop**.
-  - Até o nível 30 se compra no NPC; depois, só drop e comércio.
+- **Faixas de material:** todo equipamento pertence a uma **faixa** (nível + material), com desenho
+  próprio pra cada arma e armadura, cada vez mais imponente. Os nomes são provisórios e nenhum vem de
+  outro jogo:
+
+  | Faixa | Nível | Faixa | Nível |
+  |---|---|---|---|
+  | Ferro | 1 | Aço Lunar | 50 |
+  | Bronze | 10 | Obsidiana | 60 |
+  | Aço | 20 | Adamantita | 70 |
+  | Aço Temperado | 30 | Oricalco | 80 |
+  | Prata Rúnica | 40 | Astralita | 90 |
+  | | | Dracônico | 95 |
+
+  Exemplo: "Montante de Aço" é nível 20 e qualquer monstro da faixa pode derrubar. Até a faixa
+  Aço Temperado se compra no NPC (sem encaixes); depois, só drop e comércio.
 - **Itens com nome** (únicos de chefe), com visual exclusivo.
 - **Restrição:** classe, nível mínimo e **requisito de atributo** em todo equipamento (ver [Dois tipos de arma por classe](#dois-tipos-de-arma-por-classe)).
-- **O valor está no refino, no grau e nos aprimoramentos** (seções 10 e 11). O que diferencia um
-  item "endgame" de verdade é **+9, grau Lendário e 2 aprimoramentos bem-sucedidos**.
+- **O valor está no refino, no grau e na gravação** (seções 10 e 11). O item de fim de jogo de
+  verdade é **Dracônico +9, grau Lendário, 3 encaixes (com Cinzel Ancestral) e inscrições raríssimas
+  gravadas**.
 
 ---
 
@@ -525,23 +537,24 @@ de monstros e Pedras Corrompidas).
 
 ---
 
-## 11. Modificadores e aprimoramento arcano
+## 11. Modificadores e gravação rúnica
 
-Inspirado no sistema do Cabal: **poucos modificadores por item, e o que muda entre um item fraco e
-um forte é a *qualidade* do modificador, não a quantidade.** Nada de item com 10 atributos.
+Poucos modificadores por item: **o que muda entre um item fraco e um forte é a *qualidade* do
+modificador, não a quantidade.** A meta de fim de jogo é o **3º encaixe** e as **inscrições
+raríssimas**. Os nomes deste sistema são nossos: nada de nomes copiados de outro jogo.
 
 ### Anatomia de um item
 
 | Camada | O que é | De onde vem | Muda? |
 |---|---|---|---|
-| **1. Base** | Ataque/defesa base, precisão base, requisitos de atributo e nível | Tipo e nível do item | Nunca |
-| **2. Grau** | Normal, Mágico, Raro, Épico ou Lendário: define a **força** dos modificadores | Sorteado no drop/produção | Nunca |
-| **3. Modificadores de drop** | **0 a 2** atributos secundários, sorteados | Drop ou produção | Nunca (vêm com o item) |
-| **4. Encaixes de aprimoramento** | **0 a 2** espaços onde o jogador **escolhe** o atributo | Vêm com o item; o Extensor adiciona | O jogador preenche |
+| **1. Base** | Ataque/defesa base, precisão base, requisitos de atributo e nível | Faixa de material + tipo do item | Nunca |
+| **2. Grau** | Comum, Encantado, Raro, Heroico ou Lendário: define a **força** dos modificadores | Sorteado no drop/produção | Nunca |
+| **3. Modificadores de drop** | **0 a 2** atributos secundários sorteados | Drop ou produção | Nunca (vêm com o item) |
+| **4. Encaixes rúnicos** | **0 a 3** espaços onde o jogador **grava** o atributo que escolher | 0–2 vêm com o item; o Cinzel adiciona 1 | O jogador grava |
 | **5. Refino** | +0 a +9, multiplica a base | Ferreiro ([seção 10](#10-refino)) | Sobe (ou o item quebra) |
 
-**Máximo absoluto por item: 2 modificadores de drop + 2 aprimoramentos = 4 atributos extras**, além
-da base e do refino. Isso mantém os números legíveis e o equilíbrio sob controle.
+**Máximo absoluto por item: 2 modificadores de drop + 3 gravações = 5 atributos extras**, além da
+base e do refino.
 
 ### Grau: a qualidade, não a quantidade
 
@@ -549,70 +562,102 @@ Todos os graus podem vir com os mesmos 0 a 2 modificadores. **O grau decide o va
 
 | Grau | Cor | Chance no drop | Multiplicador | Ex.: HP máx. | Ex.: Chance de crítico | Ex.: Ataque |
 |---|---|---|---|---|---|---|
-| **Normal** | Branco | Comum | 1× | +20 | +1% | +4 |
-| **Mágico** | Azul | Incomum | 2,5× | +50 | +2% | +10 |
-| **Raro** | Amarelo | Raro | 4,5× | +90 | +3% | +18 |
-| **Épico** | Roxo | Muito raro | 6,5× | +130 | +4% | +26 |
+| **Comum** | Branco | Comum | 1× | +20 | +1% | +4 |
+| **Encantado** | Verde | Incomum | 2,5× | +50 | +2% | +10 |
+| **Raro** | Azul | Raro | 4,5× | +90 | +3% | +18 |
+| **Heroico** | Roxo | Muito raro | 6,5× | +130 | +4% | +26 |
 | **Lendário** | Laranja | Raríssimo / chefe | 9× | +180 | +5% | +36 |
 
-- Os valores dos exemplos são do **nível de item 50**. Itens de nível menor têm valores
-  proporcionalmente menores.
+- Os exemplos são do nível de item 50. Itens de nível menor têm valores proporcionalmente menores.
 - **Quantos modificadores de drop vêm**, igual pra todos os graus: 0 (40%), 1 (45%) ou 2 (15%).
 - Cada modificador sai **só da lista do seu espaço** (tabela abaixo) e **não se repete** no mesmo
   item.
-- O grau também melhora levemente a **base** (+0% a +10% de ataque/defesa), pra um Lendário "sem
-  sorte" nos modificadores ainda valer algo.
+- O grau também melhora levemente a **base** (+0% a +10%), pra um Lendário "sem sorte" nos
+  modificadores ainda valer algo.
+- Um drop Lendário tem **feixe de luz laranja, som próprio e anúncio no chat do mapa**.
 
-### Aprimoramento arcano (os 2 encaixes)
+### Encaixes rúnicos
 
-É onde o jogador **escolhe** o que quer no item.
+- **Ao cair**, o item vem com **0, 1 ou 2 encaixes** (sorteado, independente do grau): 0 (50%),
+  1 (35%) ou 2 (15%).
+- **O máximo é 3.**
+- **Cinzel Rúnico** (o extensor):
+  - abre **+1 encaixe** com **100% de acerto**, sem chance de falha;
+  - **cada item só aceita 1 Cinzel na vida**: 0 → 1, 1 → 2 ou 2 → 3;
+  - depois de usado, o item fica marcado "cinzelado" e não aceita outro;
+  - por isso, **só um item que caiu com 2 encaixes chega a 3**. Um item de 2 encaixes "virgem" é o
+    que todo mundo procura no fim de jogo;
+  - o Cinzel tem **faixa** e só funciona em itens até um nível:
 
-- **Encaixes:** o item nasce com **0, 1 ou 2 encaixes** (sorteado, independente do grau).
-  - O **Extensor de Encaixe** (raro) adiciona 1, até o máximo de 2.
-  - Um item de 2 encaixes "virgem" vale muito no mercado.
-- **Como preencher:** na **Alquimista** da cidade, com 3 coisas:
-  1. **Pergaminho de Opção:** define **qual atributo** vai no encaixe (ex.: "Opção: Chance de
-     crítico"). Existe um pergaminho por atributo da lista do espaço. Caem de monstros e Pedras
-     Corrompidas, e alguns são vendidos.
-  2. **Fragmentos Arcanos**, de **1 a 10**. Quanto mais, maior a chance de sucesso e de sair o
-     valor mais alto. O grau do fragmento (Baixo, Médio, Alto, Supremo) tem que combinar com o nível
-     do item.
-  3. **Ouro.**
-- **Resultado:**
-  - **Sucesso:** o encaixe ganha o atributo escolhido em **nível 1, 2 ou 3** (mais fragmentos
-    deixam o nível 3 mais provável).
-  - **Falha:** perde o pergaminho e os fragmentos, e o encaixe continua vazio.
-  - O item **nunca quebra** no aprimoramento. Esse risco fica no refino.
-- **Limpar um encaixe:** o **Pó de Dissolução** esvazia 1 encaixe pra tentar de novo, o que perde o
-  que estava nele.
-- **Valores do aprimoramento:** fixos por nível (1, 2, 3), não dependem do grau do item. Exemplos no
-  nível de item 50:
+| Cinzel | Itens até o nível | Onde cai | Dificuldade |
+|---|---|---|---|
+| **Rústico** | 20 | Monstros nível 15+ | Fácil (mas não trivial) |
+| **Polido** | 40 | Pedras Corrompidas | Média |
+| **Lapidado** | 60 | Pedras Corrompidas de nível alto e chefes | Difícil |
+| **Primoroso** | 80 | Chefes | Muito difícil |
+| **Ancestral** | 95+ | Só chefes de fim de jogo | Raríssimo: a grande busca do jogo |
+
+### Gravação rúnica (preencher os encaixes)
+
+Feita com o NPC **Gravador de Runas**, na cidade. Precisa de 3 coisas:
+
+1. **Inscrição:** define **qual atributo** vai no encaixe (ex.: "Inscrição de Taxa Crítica").
+   - Existe uma inscrição por atributo da lista do espaço.
+   - **Cada inscrição tem a mesma faixa de nível do Cinzel** (Rústica, Polida, Lapidada, Primorosa,
+     Ancestral) e só funciona em itens até aquele nível. Assim o jogador experimenta o crítico cedo
+     num item barato, e a inscrição Ancestral de crítico fica pro fim de jogo.
+2. **Essência Rúnica**, de **1 a 10**, da mesma faixa do item. Mais essência dá mais chance de sucesso
+   e de sair o nível mais alto.
+3. **Ouro.**
+
+**Resultado:**
+- **Sucesso:** o encaixe recebe o atributo em **nível 1, 2 ou 3**.
+- **Falha:** perde a inscrição e a essência, e o encaixe continua vazio. **O item nunca quebra** na
+  gravação; esse risco fica no refino.
+- **Apagar:** o **Solvente Rúnico** limpa 1 encaixe pra gravar de novo, perdendo o que estava nele.
+- **Valores da gravação:** fixos por nível (1, 2, 3) e pela faixa do item, sem depender do grau.
+  Exemplos no nível de item 50:
   - HP: +60 / +100 / +150;
-  - Chance de crítico: +2% / +3% / +4%.
+  - Taxa crítica: +2% / +3% / +4%.
 
-  O aprimoramento é poderoso, mas um modificador de drop Lendário ainda é o melhor possível.
-- **Opções exclusivas de aprimoramento:** alguns atributos **só** entram por aprimoramento, nunca no
-  drop. Por exemplo, **Limite de crítico +1% a +3%** e **Dano em skills +2% a +5%**. Isso dá motivo
-  pra caçar os pergaminhos certos.
+**Raridade das inscrições, por atributo** (vale dentro de cada faixa):
+
+| Raridade | Atributos |
+|---|---|
+| **Fácil** | Ataque base, HP máx., defesa |
+| **Média** | Precisão, resistências, regeneração |
+| **Difícil** | Penetração, velocidade de ataque/conjuração, esquiva |
+| **Muito difícil** | Dano crítico, dano em skills, dano contra espécie |
+| **Raríssima** | **Taxa crítica**, **limite de crítico** |
+
+- Gravar ataque base é fácil. Gravar taxa crítica num item Dracônico com 3 encaixes é **a busca de
+  fim de jogo**.
+- **Só por gravação:** limite de crítico e dano em skills nunca vêm no drop.
 
 ### Lista de atributos por espaço
 
-| Espaço | Atributos possíveis (drop e aprimoramento) |
+| Espaço | Atributos possíveis (drop e gravação) |
 |---|---|
-| **Arma** | Ataque físico/mágico, precisão, chance de crítico, dano crítico, penetração, velocidade de ataque/conjuração, dano contra espécie (monstro, morto-vivo, animal, demônio, jogador), dano do ataque básico, roubo de vida/mana · *só aprimoramento:* limite de crítico, dano em skills |
+| **Arma** | Ataque físico/mágico, precisão, taxa crítica, dano crítico, penetração, velocidade de ataque/conjuração, dano contra espécie (monstro, morto-vivo, animal, demônio, jogador), dano do ataque básico, roubo de vida/mana · *só gravação:* limite de crítico, dano em skills |
 | **Peito, pernas, cabeça** | HP máx., defesa, resistência mágica, resistências por elemento/tipo, redução de dano crítico recebido, regeneração de HP |
-| **Ombros, mãos, pés** | Esquiva, velocidade de movimento, velocidade de ataque (mãos), precisão (mãos), resistências · *só aprimoramento (mãos):* limite de crítico |
+| **Ombros, mãos, pés** | Esquiva, velocidade de movimento, velocidade de ataque (mãos), precisão (mãos), resistências · *só gravação (mãos):* limite de crítico |
 | **Escudo** | Bloqueio, defesa, HP máx., resistências, redução de dano à distância |
 | **Costas (capa)** | Resistência mágica, esquiva, velocidade de movimento, resistências |
-| **Joias** (colar, brincos, bracelete, anéis) | MP máx., regeneração, força de buff/cura, bônus de XP/drop/ouro, chance de crítico, resistências · joias **não têm encaixes** |
+| **Joias** (colar, brincos, bracelete, anéis) | MP máx., regeneração, força de buff/cura, bônus de XP/drop/ouro, taxa crítica, resistências |
 
-- **Limite de crítico** só existe em arma e mãos, por aprimoramento, e em passivas de skill. Assim,
-  passar de 50% de crítico é um objetivo de fim de jogo.
-
+> ✅ **Decidido:**
+> - Encaixes 0–2 no drop, máximo 3.
+> - Cinzel com 100% de acerto, 1 por item.
+> - Cinzel e inscrições com faixa de nível.
+> - Inscrições com raridade por atributo.
+> - Nomes próprios, nada copiado.
+>
 > 🟡 **Decidir:**
-> - 0–2 modificadores de drop + 0–2 encaixes de aprimoramento (máx. 4 extras) está bom?
-> - Teto de crítico: 50% ampliável até 70% (proposto) ou outro número?
-> - Joias sem encaixes (proposto), ou com 1?
+> - Teto de taxa crítica: 50% ampliável até 70% pelo limite de crítico?
+> - Joias com encaixe (0) ou também com encaixes?
+> - **Nível 4 de gravação** (só com Essência Ancestral, raríssima), pra estender ainda mais a busca?
+> - **Pergaminho da Reavaliação** (raro): sorteia de novo o **valor** de 1 modificador de drop,
+>   mantendo o tipo?
 
 ---
 
@@ -631,9 +676,9 @@ Todos os graus podem vir com os mesmos 0 a 2 modificadores. **O grau decide o va
 | Poções, materiais comuns | Comum |
 | Equipamento do nível do mapa | ~1% por monstro |
 | Livro de Técnica | ~0,1% em monstros 30+; mais alto em Pedras Corrompidas |
-| Fragmentos Arcanos | Comum em Pedras Corrompidas; raro em monstros |
-| Pergaminho de Opção | ~0,2% em monstros; mais em Pedras Corrompidas e chefes |
-| Extensor de Encaixe | ~0,02%; chefes |
+| Essência Rúnica | Comum em Pedras Corrompidas; rara em monstros |
+| Inscrições | Fáceis ~0,5%; raríssimas ~0,005% (mais em Pedras Corrompidas e chefes) |
+| Cinzel Rúnico | Ver a tabela de faixas na [seção 11](#encaixes-rúnicos) |
 | Pedra da Alma | ~0,05% em mapas 60+ |
 | Item com nome (chefe) | 2 a 10% por chefe |
 
@@ -680,7 +725,7 @@ Todos os graus podem vir com os mesmos 0 a 2 modificadores. **O grau decide o va
 - **Pergaminhos:**
   - de retorno à cidade;
   - de localização (volta pra um ponto marcado);
-  - Bênção, Renovação, Opção, Extensor de Encaixe e Pó de Dissolução (vistos acima).
+  - Bênção e Renovação (vistos acima). Cinzel, Inscrições, Essência e Solvente: ver a [seção 11](#11-modificadores-e-gravação-rúnica).
 - **Comida** feita pela pesca e coleta, com buffs leves e longos.
 
 ---
@@ -691,12 +736,12 @@ Estilo oldschool: **a produção passa por NPCs e materiais**, não por um siste
 
 | Life skill | Como funciona | Produz |
 |---|---|---|
-| **Pesca** | Isca + vara, num rio ou lago; um minigame simples de "fisgar". O nível da pesca sobe com o uso | Peixes (comida); peixes raros que, ao abrir, têm itens (anéis, fragmentos arcanos, ouro) |
+| **Pesca** | Isca + vara, num rio ou lago; um minigame simples de "fisgar". O nível da pesca sobe com o uso | Peixes (comida); peixes raros que, ao abrir, têm itens (anéis, essência rúnica, ouro) |
 | **Mineração** | Picareta nos veios das cavernas e montanhas | Minério, usado no refino e pra fazer joias no Joalheiro |
 | **Coleta de ervas** | Nos campos e florestas | Ervas, levadas ao Alquimista pra virar poções e elixires |
 | **Esfolar** | Em monstros-fera | Couro, pra armaduras de couro no Artesão |
 
-- **NPCs produtores:** Ferreiro (refino), Alquimista (poções, refino de pedras), Joalheiro
+- **NPCs produtores:** Ferreiro (refino), Gravador de Runas (gravação), Alquimista (poções), Joalheiro
   (colares, brincos e braceletes a partir de minério) e Artesão (armaduras e bolsas de couro).
   Cada receita pede **materiais + ouro** e tem chance de falha.
 - **Biólogo:** um NPC que pede itens específicos de monstros (pena de harpia, dente de lobo
@@ -730,7 +775,7 @@ dividir os jogadores).
 **Pedras Corrompidas** (a mecânica central de grind):
 - pedras grandes que **surgem aleatoriamente** nos mapas, conforme o nível do mapa;
 - quando você as ataca, **chamam ondas de monstros** pra defendê-las;
-- ao quebrar, dão um **drop farto**: Livros de Técnica, Fragmentos Arcanos, Pergaminhos de Opção, materiais de refino,
+- ao quebrar, dão um **drop farto**: Livros de Técnica, Essência Rúnica, Inscrições, Cinzéis, materiais de refino,
   ouro e itens;
 - são a principal fonte de progresso, e o grupo as disputa.
 
@@ -853,7 +898,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
   - taxa ao abrir barraca;
   - criação de guilda, terra da guilda;
   - teleporte por NPC entre mapas.
-- **Itens de valor real** (livros, fragmentos, pergaminhos de opção e de bênção, itens +9, itens com 2 encaixes) viram a "moeda forte"
+- **Itens de valor real** (livros, cinzéis, inscrições raras, pergaminhos de bênção, itens +9, itens com 2 encaixes "virgens") viram a "moeda forte"
   entre jogadores.
 - **Limites de ouro** por personagem (ex.: 2 bilhões) pra evitar exploração.
 
@@ -896,7 +941,7 @@ A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 - [ ] Doutrinas no nível 5 com **todas as 6 skills de doutrina** + buffs, evolução Normal → Mestre (livros)
 - [ ] Drop no chão com ouro, poções, equipamento, livros e pedras
 - [ ] Inventário em grade (45), armazém, NPC loja e **Ferreiro com refino +0 a +9**
-- [ ] Graus (Normal → Lendário), modificadores de drop e aprimoramento arcano (2 encaixes)
+- [ ] Graus (Comum → Lendário), modificadores de drop, encaixes, Cinzel Rústico e gravação rúnica
 - [ ] Perda de XP ao morrer
 - [ ] Missões de nível a cada 5 níveis
 - [ ] Save no navegador
@@ -928,4 +973,4 @@ Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
 | 14 | Plataforma | PC primeiro? | Sim |
 | 15 | Armas | Duplas e números do modelo "pesada × precisa" | ✅ Modelo decidido; Guerreiro: Montante × Daikatana; validar as outras duplas |
 | 16 | Atributos | Equipamento dá primário? Limites dos secundários? | Não, só secundário; limites como na tabela |
-| 17 | Modificadores | 0–2 de drop + 0–2 de aprimoramento? Teto de crítico 50% → 70%? Joias com encaixe? | Sim; sim; não |
+| 17 | Modificadores | ✅ 0–2 de drop + até 3 encaixes (Cinzel 100%, 1 por item). Falta: teto de crítico, joias com encaixe, nível 4 de gravação, Reavaliação | 50% → 70%; joias sem encaixe; sim; sim |
