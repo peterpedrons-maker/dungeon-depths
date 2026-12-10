@@ -833,8 +833,11 @@ Estilo oldschool: **a produção passa por NPCs e materiais**, não por um siste
 | **Esfolar** | Em monstros-fera | Couro, pra armaduras de couro no Artesão |
 
 - **NPCs produtores:** Ferreiro (refino), Gravador (gravação), Alquimista (poções), Joalheiro
-  (colares, brincos e braceletes a partir de minério) e Artesão (armaduras e bolsas de couro).
-  Cada receita pede **materiais + ouro** e tem chance de falha.
+  e Artesão (armaduras e bolsas de couro). Cada receita pede **materiais + ouro** e tem chance de
+  falha.
+- **Joalheiro:** por enquanto, faz **só as versões +0** dos acessórios (anéis, colar, brincos,
+  braceletes) a partir de minério. As versões +N continuam vindo **só de drop**. Ele pode ganhar
+  mais funções no futuro.
 - **Biólogo:** um NPC que pede itens específicos de monstros (pena de harpia, dente de lobo
   ancião) em grande quantidade.
   - **Cada entrega pode ser rejeitada** (50% de chance).
