@@ -31,6 +31,11 @@ export class Input {
   private stick = { x: 0, y: 0 };
   onFirstInput: (() => void) | null = null;
   zoomDelta = 0;
+  rotDelta = 0; // giro da câmera acumulado por arrasto (radianos), consumido pelo jogo
+  // botão direito: golpe pesado se só clicar; girar a câmera se arrastar
+  private rDown: { x: number; moved: boolean } | null = null;
+  // um dedo arrastando no chão (fora dos controles) gira a câmera
+  private touchRot: { id: number; x: number } | null = null;
 
   private onKeyDown = (e: KeyboardEvent) => {
     if (e.repeat) return;
@@ -51,7 +56,33 @@ export class Input {
     if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
     this.first();
     if (e.button === 0) this.press("attack");
-    if (e.button === 2) this.press("heavy");
+    if (e.button === 2) this.rDown = { x: e.clientX, moved: false };
+  };
+  private onMouseMove = (e: MouseEvent) => {
+    if (!this.rDown) return;
+    const dx = e.clientX - this.rDown.x;
+    if (!this.rDown.moved && Math.abs(dx) > 5) this.rDown.moved = true;
+    if (this.rDown.moved) {
+      this.rotDelta += dx * 0.008;
+      this.rDown.x = e.clientX;
+    }
+  };
+  private onMouseUp = (e: MouseEvent) => {
+    if (e.button !== 2 || !this.rDown) return;
+    if (!this.rDown.moved) this.press("heavy");
+    this.rDown = null;
+  };
+  private onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType !== "touch" || (e.target as HTMLElement)?.tagName !== "CANVAS" || this.touchRot) return;
+    this.touchRot = { id: e.pointerId, x: e.clientX };
+  };
+  private onPointerMove = (e: PointerEvent) => {
+    if (!this.touchRot || e.pointerId !== this.touchRot.id) return;
+    this.rotDelta += (e.clientX - this.touchRot.x) * 0.012;
+    this.touchRot.x = e.clientX;
+  };
+  private onPointerUp = (e: PointerEvent) => {
+    if (this.touchRot && e.pointerId === this.touchRot.id) this.touchRot = null;
   };
   private onContext = (e: MouseEvent) => {
     if ((e.target as HTMLElement)?.tagName === "CANVAS") e.preventDefault();
@@ -66,8 +97,19 @@ export class Input {
     window.addEventListener("keyup", this.onKeyUp);
     window.addEventListener("blur", this.onBlur);
     window.addEventListener("mousedown", this.onMouse);
+    window.addEventListener("mousemove", this.onMouseMove);
+    window.addEventListener("mouseup", this.onMouseUp);
+    window.addEventListener("pointerdown", this.onPointerDown);
+    window.addEventListener("pointermove", this.onPointerMove);
+    window.addEventListener("pointerup", this.onPointerUp);
+    window.addEventListener("pointercancel", this.onPointerUp);
     window.addEventListener("contextmenu", this.onContext);
     window.addEventListener("wheel", this.onWheel, { passive: true });
+  }
+
+  // Q/E giram a câmera enquanto seguradas
+  rotKeys(): number {
+    return (this.keys.has("KeyE") ? 1 : 0) - (this.keys.has("KeyQ") ? 1 : 0);
   }
 
   private first() {
@@ -120,6 +162,12 @@ export class Input {
     window.removeEventListener("keyup", this.onKeyUp);
     window.removeEventListener("blur", this.onBlur);
     window.removeEventListener("mousedown", this.onMouse);
+    window.removeEventListener("mousemove", this.onMouseMove);
+    window.removeEventListener("mouseup", this.onMouseUp);
+    window.removeEventListener("pointerdown", this.onPointerDown);
+    window.removeEventListener("pointermove", this.onPointerMove);
+    window.removeEventListener("pointerup", this.onPointerUp);
+    window.removeEventListener("pointercancel", this.onPointerUp);
     window.removeEventListener("contextmenu", this.onContext);
     window.removeEventListener("wheel", this.onWheel);
   }

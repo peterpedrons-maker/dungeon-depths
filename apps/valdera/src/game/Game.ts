@@ -55,6 +55,7 @@ export interface HudState {
   lootNear: string | null;
   levelUp: number; // tempo desde o último "subiu de nível" (pra o aviso grande)
   zone: string;
+  north: number; // ângulo (graus, horário) do norte do mapa em relação ao "pra cima" da tela
 }
 
 interface GroundLoot {
@@ -75,7 +76,8 @@ const CAM_DIRS: Record<VisualStyle, THREE.Vector3> = {
   2: new THREE.Vector3(0, 1.05, 1).normalize(),
 };
 const STYLE_KEY = "valdera:visual";
-let CAM_DIR = CAM_DIRS[1];
+const YAW_AXIS = new THREE.Vector3(0, 1, 0);
+let CAM_DIR = CAM_DIRS[1].clone();
 const ACTIVE_RANGE = 38; // monstros mais longe que isso ficam "dormindo"
 
 export class Game implements GameCtx {
@@ -103,6 +105,9 @@ export class Game implements GameCtx {
   private spinners: { obj: THREE.Object3D; speed: number }[] = [];
   private hemi: THREE.HemisphereLight;
   style: VisualStyle = 1;
+  // giro da câmera em volta do personagem (inclinação fixa): atual e alvo
+  camYaw = 0;
+  private camYawTarget = 0;
   private torches: Torch[];
   private obstacles: Obstacle[];
   private raf = 0;
@@ -235,15 +240,7 @@ export class Game implements GameCtx {
 
   setStyle(st: VisualStyle, persist = true) {
     this.style = st;
-    CAM_DIR = CAM_DIRS[st];
-    this.camera.position.copy(CAM_DIR).multiplyScalar(40);
-    this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(0, 0, 0);
-    this.camera.updateMatrixWorld();
-    this.camRight.setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize();
-    this.camFwd.set(-CAM_DIR.x, 0, -CAM_DIR.z).normalize();
-    this.camUp.setFromMatrixColumn(this.camera.matrixWorld, 1).normalize();
-    this.camRightFull.setFromMatrixColumn(this.camera.matrixWorld, 0).normalize();
+    this.updateCamBasis();
     this.pr.grade = st === 2 ? 1 : 0;
     this.pr.artPx = st === 2 ? 230 : 300;
     this.viewMin = st === 2 ? 8.6 : 9.5;
@@ -261,6 +258,27 @@ export class Game implements GameCtx {
         /* ok */
       }
     }
+  }
+
+  // direção da câmera = direção base do estilo girada pelo yaw; recalcula a base usada no
+  // movimento (frente/direita na tela) e no encaixe da câmera no grid de pixels
+  private updateCamBasis() {
+    CAM_DIR = CAM_DIRS[this.style].clone().applyAxisAngle(YAW_AXIS, this.camYaw);
+    this.camera.position.copy(CAM_DIR).multiplyScalar(40);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(0, 0, 0);
+    this.camera.updateMatrixWorld();
+    this.camRight.setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize();
+    this.camFwd.set(-CAM_DIR.x, 0, -CAM_DIR.z).normalize();
+    this.camUp.setFromMatrixColumn(this.camera.matrixWorld, 1).normalize();
+    this.camRightFull.setFromMatrixColumn(this.camera.matrixWorld, 0).normalize();
+  }
+
+  // volta a câmera pro ângulo padrão (pelo caminho mais curto)
+  recenterCam() {
+    const k = Math.round(this.camYawTarget / (Math.PI * 2));
+    this.camYaw -= k * Math.PI * 2;
+    this.camYawTarget = 0;
   }
 
   updateFrustum() {
@@ -654,6 +672,7 @@ export class Game implements GameCtx {
       lootNear: near ? near.name : null,
       levelUp: this.levelUpT,
       zone: "Vale do Trigal",
+      north: (Math.atan2(CAM_DIR.x, CAM_DIR.z) * 180) / Math.PI,
     };
   }
 
@@ -773,6 +792,15 @@ export class Game implements GameCtx {
       tc.flame.rotation.y += realDt * 3;
     }
     for (const sp of this.spinners) sp.obj.rotation.z -= realDt * sp.speed;
+
+    // giro da câmera: Q/E, arrasto com o botão direito ou com o dedo; R recentraliza
+    this.camYawTarget += this.input.rotKeys() * realDt * 2.2 + this.input.rotDelta;
+    this.input.rotDelta = 0;
+    const dy = this.camYawTarget - this.camYaw;
+    if (Math.abs(dy) > 1e-4) {
+      this.camYaw += Math.abs(dy) < 0.002 ? dy : dy * (1 - Math.exp(-14 * realDt));
+      this.updateCamBasis();
+    }
 
     // câmera: segue o jogador suavemente, treme, e encaixa no grid de pixels
     const p = this.player.pos;

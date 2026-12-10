@@ -342,11 +342,14 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     roofParts.push(piece(new THREE.ConeGeometry(2.0, 2.6, 12), "#3e4a6e", { p: [tx, 8.0, wallZ], top: "#5a6a96", vary: 0.1 }));
     roofParts.push(piece(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 4), "#3a2a20", { p: [tx, 9.6, wallZ] }));
     roofParts.push(piece(new THREE.BoxGeometry(0.6, 0.35, 0.03), "#2f5fd0", { p: [tx + 0.3, 9.95, wallZ] }));
-    // estandarte azul com sol dourado, pendurado do lado que a câmera vê
-    roofParts.push(piece(new THREE.BoxGeometry(1.1, 2.2, 0.06), "#2a52b8", { p: [tx, 3.6, wallZ + 1.75], top: "#3a6ad8" }));
-    roofParts.push(piece(new THREE.BoxGeometry(1.1, 0.12, 0.08), "#e0b23e", { p: [tx, 4.72, wallZ + 1.77] }));
-    roofParts.push(piece(new THREE.OctahedronGeometry(0.28, 0), "#f0c84a", { p: [tx, 3.8, wallZ + 1.8], s: [1, 1, 0.3] }));
-    roofParts.push(piece(new THREE.ConeGeometry(0.55, 0.5, 4), "#2a52b8", { p: [tx, 2.25, wallZ + 1.75], r: [Math.PI, Math.PI / 4, 0], s: [1, 1, 0.12] }));
+    // estandartes azuis com sol dourado, dos dois lados (a câmera agora gira)
+    for (const side of [1, -1]) {
+      const bz = wallZ + side * 1.75;
+      roofParts.push(piece(new THREE.BoxGeometry(1.1, 2.2, 0.06), "#2a52b8", { p: [tx, 3.6, bz], top: "#3a6ad8" }));
+      roofParts.push(piece(new THREE.BoxGeometry(1.1, 0.12, 0.08), "#e0b23e", { p: [tx, 4.72, bz + side * 0.02] }));
+      roofParts.push(piece(new THREE.OctahedronGeometry(0.28, 0), "#f0c84a", { p: [tx, 3.8, bz + side * 0.05], s: [1, 1, 0.3] }));
+      roofParts.push(piece(new THREE.ConeGeometry(0.55, 0.5, 4), "#2a52b8", { p: [tx, 2.25, bz], r: [Math.PI, Math.PI / 4, 0], s: [1, 1, 0.12] }));
+    }
     obstacles.push({ x: tx, z: wallZ, r: 1.8 });
   }
   const roofMesh = new THREE.Mesh(merge(roofParts), mat);

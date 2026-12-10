@@ -1011,3 +1011,24 @@ button {
   .bag-body { flex-wrap: nowrap; }
   .bag-body > .itip, .bag-body > .tip-empty { flex: 1 1 160px; margin-top: 0; border-top: none; border-left: 2px solid var(--line); min-height: 0; }
 }
+
+/* bússola: gira com a câmera; clicar recentraliza */
+.compass {
+  position: absolute;
+  top: calc(52px + env(safe-area-inset-top));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(20, 15, 32, 0.82);
+  border: 2px solid var(--line);
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+}
+.compass span { position: absolute; inset: 0; transition: transform 0.08s linear; }
+.compass i { position: absolute; left: 50%; width: 0; height: 0; margin-left: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.compass i.n { top: 13px; border-bottom: 9px solid var(--red); }
+.compass i.s { bottom: 4px; border-top: 13px solid var(--dim); }
+.compass b { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 10px; line-height: 12px; color: var(--gold); text-shadow: 1px 1px 0 var(--ink); }
+.panel.bag { z-index: 7; }

@@ -122,6 +122,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
       if (e.code === "KeyB") setBag((o) => !o);
       if (e.code === "KeyC") setSheet((o) => !o);
       if (e.code === "KeyV") game.setStyle(game.style === 1 ? 2 : 1);
+      if (e.code === "KeyR") game.recenterCam();
       if (e.code === "Escape") {
         setBag(false);
         setSheet(false);
@@ -172,6 +173,13 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
           </div>
 
           <div className="zone-name">{hud.zone}</div>
+          <button className="compass" title="Bússola — clique (ou R) pra voltar a câmera ao normal" onClick={() => g?.recenterCam()}>
+            <span style={{ transform: `rotate(${hud.north}deg)` }}>
+              <i className="n" />
+              <i className="s" />
+              <b>N</b>
+            </span>
+          </button>
           {hud.target && (
             <div className="tframe">
               <span style={{ color: hud.target.color }}>
@@ -297,6 +305,8 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
                 ["C", "personagem: distribua os pontos de atributo"],
                 ["+ / − / roda", "zoom"],
                 ["V", "alterna o estilo visual (1: isométrico · 2: visto de cima)"],
+                ["Q / E", "gira a câmera (ou arraste com o botão direito; no celular, arraste o dedo no chão)"],
+                ["R / bússola", "volta a câmera pro ângulo normal"],
               ].map(([k, d]) => (
                 <tr key={k}>
                   <td>{k}</td>
