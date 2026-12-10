@@ -298,93 +298,126 @@ function makeNoise(seed: number) {
 }
 
 export interface GroundFns {
-  distToRoad: (x: number, z: number) => number;
-  roadX: (z: number) => number;
+  nearestRoad: (x: number, z: number) => { d: number; w: number; kind: string };
+  water: (x: number, z: number) => { depth: number; bank: number };
   inWheat: (x: number, z: number) => boolean;
-  inForest: (x: number, z: number) => number; // 0..1
+  forest: (x: number, z: number) => number; // 0..1
   plaza: (x: number, z: number) => number; // 0..1 (terra batida perto do portão)
 }
 
-// Textura do chão inteiro: texels de ~5 cm, paleta quantizada com pontilhado (dithering)
-export function groundTexture(size: number, N: number, f: GroundFns): THREE.CanvasTexture {
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = N;
-  const ctx = cv.getContext("2d")!;
-  const img = ctx.createImageData(N, N);
-  const d = img.data;
-  const n1 = makeNoise(3), n2 = makeNoise(7), n3 = makeNoise(11);
-  const r = rng(99);
-  const grass = ["#3c6a30", "#477a36", "#54883d", "#62964a", "#72a454"].map(hex);
-  const forestG = ["#2e5228", "#365e2c", "#3f6a32", "#4a7638", "#55823f"].map(hex);
-  const dirt = ["#6e5034", "#7e5e3e", "#8f6e48", "#a07e56", "#b08e64"].map(hex);
-  const soil = ["#5e4430", "#6c5038", "#7a5c40", "#8a6a48"].map(hex);
-  const pebble = [hex("#8a8690"), hex("#a8a4ae"), hex("#6a6670")];
-  const flowers = ["#f4f2ee", "#ffd65a", "#f49ac2", "#9ab8ff"].map(hex);
-  const leaf = ["#8a5a2a", "#a86e30", "#6e4a26"].map(hex);
+const PAL = {
+  grass: ["#3c6a30", "#477a36", "#54883d", "#62964a", "#72a454"].map(hex),
+  forestG: ["#2e5228", "#365e2c", "#3f6a32", "#4a7638", "#55823f"].map(hex),
+  dirt: ["#6e5034", "#7e5e3e", "#8f6e48", "#a07e56", "#b08e64"].map(hex),
+  soil: ["#5e4430", "#6c5038", "#7a5c40", "#8a6a48"].map(hex),
+  sand: ["#a8966a", "#b8a678", "#c8b688"].map(hex),
+  bed: ["#2e4a4a", "#355654", "#3c6260"].map(hex),
+  pebble: [hex("#8a8690"), hex("#a8a4ae"), hex("#6a6670")],
+  flowers: ["#f4f2ee", "#ffd65a", "#f49ac2", "#9ab8ff"].map(hex),
+  leaf: ["#8a5a2a", "#a86e30", "#6e4a26"].map(hex),
+};
+const NOISE = [makeNoise(3), makeNoise(7), makeNoise(11)];
+
+// hash de texel: aleatório estável por posição no mundo (os blocos podem ser pintados em qualquer ordem)
+function th(x: number, z: number) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// Pinta as linhas [row0, row1) de um bloco de chão que começa em (x0, z0) e mede `size` metros.
+// Texels de ~5 cm, paleta quantizada com pontilhado (dithering).
+export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: number, size: number, row0: number, row1: number, f: GroundFns) {
+  const [n1, n2, n3] = NOISE;
+  const tpm = N / size; // texels por metro
   const put = (i: number, c: [number, number, number]) => {
     d[i] = c[0];
     d[i + 1] = c[1];
     d[i + 2] = c[2];
     d[i + 3] = 255;
   };
-  const pick = (pal: [number, number, number][], v: number, row: number, col: number) => {
-    const t = Math.max(0, Math.min(0.999, v + BAYER[(row & 3) * 4 + (col & 3)] * 0.22));
+  const pick = (pal: [number, number, number][], v: number, gz: number, gx: number) => {
+    const t = Math.max(0, Math.min(0.999, v + BAYER[(gz & 3) * 4 + (gx & 3)] * 0.22));
     return pal[Math.floor(t * pal.length)];
   };
-  for (let row = 0; row < N; row++) {
-    const z = -size / 2 + ((row + 0.5) / N) * size;
+  for (let row = row0; row < row1; row++) {
+    const z = z0 + ((row + 0.5) / N) * size;
+    const gz = Math.round(z * tpm);
     for (let col = 0; col < N; col++) {
-      const x = -size / 2 + ((col + 0.5) / N) * size;
+      const x = x0 + ((col + 0.5) / N) * size;
+      const gx = Math.round(x * tpm);
       const i = (row * N + col) * 4;
+      const q = th(gx, gz);
       const big = n1(x / 7, z / 7) * 0.6 + n2(x / 2.2, z / 2.2) * 0.3 + n3(x / 0.7, z / 0.7) * 0.1;
-      const dr = f.distToRoad(x, z);
-      const edge = 1.75 + (n3(x * 1.3, z * 1.3) - 0.5) * 0.7;
-      const forest = f.inForest(x, z);
-      const plaza = f.plaza(x, z);
-      if (dr < edge && z < 46) {
-        // estrada de terra: sulcos das rodas, cascalho e o meio mais claro
-        const rx = x - f.roadX(z);
-        let v = 0.45 + (big - 0.5) * 0.6 + (1 - Math.abs(rx) / edge) * 0.15;
-        if (Math.abs(Math.abs(rx) - 0.62) < 0.1) v -= 0.25;
-        put(i, pick(dirt, v, row, col));
-        const q = r();
-        if (q < 0.025) put(i, pebble[Math.floor(r() * 3)]);
+      const w = f.water(x, z);
+      if (w.depth > 0) {
+        // leito do rio/lago (a água por cima é uma malha animada)
+        put(i, pick(PAL.bed, 0.6 - w.depth * 0.5 + (big - 0.5) * 0.4, gz, gx));
         continue;
       }
-      if (plaza > 0 && r() < plaza * 0.9 + (n3(x * 2, z * 2) - 0.5) * 0.6) {
-        put(i, pick(dirt, 0.5 + (big - 0.5) * 0.7, row, col));
-        if (r() < 0.02) put(i, pebble[Math.floor(r() * 3)]);
+      const rd = f.nearestRoad(x, z);
+      const edge = rd.w - 0.15 + (n3(x * 1.3, z * 1.3) - 0.5) * (rd.kind === "path" ? 0.4 : 0.7);
+      if (rd.d < edge) {
+        // estrada de terra: sulcos das rodas, cascalho e o meio mais claro
+        let v = 0.45 + (big - 0.5) * 0.6 + (1 - rd.d / edge) * 0.15;
+        if (rd.kind !== "path" && Math.abs(rd.d - rd.w * 0.33) < 0.1) v -= 0.25;
+        put(i, pick(PAL.dirt, v, gz, gx));
+        if (q < 0.025) put(i, PAL.pebble[Math.floor(th(gz, gx) * 3)]);
+        continue;
+      }
+      if (w.bank > 0 && q < w.bank * 1.2) {
+        put(i, pick(PAL.sand, 0.5 + (big - 0.5) * 0.8, gz, gx));
+        if (q < 0.02) put(i, PAL.pebble[Math.floor(th(gz, gx) * 3)]);
+        continue;
+      }
+      const plaza = f.plaza(x, z);
+      if (plaza > 0 && q < plaza * 0.9 + (n3(x * 2, z * 2) - 0.5) * 0.6) {
+        put(i, pick(PAL.dirt, 0.5 + (big - 0.5) * 0.7, gz, gx));
+        if (th(gz, gx) < 0.02) put(i, PAL.pebble[Math.floor(q * 3)]);
         continue;
       }
       if (f.inWheat(x, z)) {
         // terra arada em fileiras (mesmo espaçamento das plantas)
         const furrow = Math.abs(((z % 0.7) + 0.7) % 0.7 - 0.35) / 0.35;
-        const v = 0.25 + furrow * 0.55 + (big - 0.5) * 0.3;
-        put(i, pick(soil, v, row, col));
-        if (r() < 0.04) put(i, hex("#c8a858"));
+        put(i, pick(PAL.soil, 0.25 + furrow * 0.55 + (big - 0.5) * 0.3, gz, gx));
+        if (q < 0.04) put(i, hex("#c8a858"));
         continue;
       }
-      const fe = forest + (n2(x / 1.6, z / 1.6) - 0.5) * 0.7;
-      const pal = fe > 0.5 ? forestG : grass;
+      const fe = f.forest(x, z) + (n2(x / 1.6, z / 1.6) - 0.5) * 0.7;
+      const pal = fe > 0.5 ? PAL.forestG : PAL.grass;
       let v = big;
-      // grama perto da estrada fica um pouco mais escura (pisada)
-      if (dr < edge + 0.35 && z < 46) v -= 0.35;
-      put(i, pick(pal, v, row, col));
-      const q = r();
-      if (fe > 0.5 && q < 0.006) put(i, leaf[Math.floor(r() * 3)]);
-      else if (q < 0.012) {
-        // tufo: pixel claro com sombra embaixo
-        put(i, pal[pal.length - 1]);
-      } else if (q < 0.0145 && forest < 0.5 && n2(x / 3, z / 3) > 0.55) put(i, flowers[Math.floor(r() * flowers.length)]);
+      if (rd.d < edge + 0.35) v -= 0.35; // grama pisada na beira do caminho
+      put(i, pick(pal, v, gz, gx));
+      if (fe > 0.5 && q < 0.006) put(i, PAL.leaf[Math.floor(th(gz, gx) * 3)]);
+      else if (q < 0.012) put(i, pal[pal.length - 1]);
+      else if (q < 0.0145 && fe < 0.5 && n2(x / 3, z / 3) > 0.55) put(i, PAL.flowers[Math.floor(th(gz, gx) * PAL.flowers.length)]);
     }
   }
-  ctx.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(cv);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+}
+
+// água: ondinhas claras e brilhos sobre azul (textura que desliza com o tempo)
+export function waterTexture(): THREE.CanvasTexture {
+  return pixelCanvas(
+    48,
+    48,
+    (ctx, r) => {
+      ctx.fillStyle = "#3a7aa0";
+      ctx.fillRect(0, 0, 48, 48);
+      for (let k = 0; k < 90; k++) {
+        ctx.fillStyle = r() < 0.5 ? "#346e92" : "#4288ae";
+        ctx.fillRect(Math.floor(r() * 48), Math.floor(r() * 48), 2 + Math.floor(r() * 4), 1);
+      }
+      for (let k = 0; k < 18; k++) {
+        ctx.fillStyle = "#8ccae6";
+        ctx.fillRect(Math.floor(r() * 46), Math.floor(r() * 48), 2 + Math.floor(r() * 3), 1);
+      }
+      for (let k = 0; k < 5; k++) {
+        ctx.fillStyle = "#e8f8ff";
+        ctx.fillRect(Math.floor(r() * 48), Math.floor(r() * 48), 1, 1);
+      }
+    },
+    21,
+  );
 }
 
 function pixelCanvas(w: number, h: number, draw: (ctx: CanvasRenderingContext2D, r: () => number) => void, seed: number) {

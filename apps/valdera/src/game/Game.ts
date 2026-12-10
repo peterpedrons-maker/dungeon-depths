@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { PixelRenderer } from "./render";
-import { PLAYER_START, SPAWN_ZONES, WORLD_HALF, buildWorld, type Obstacle, type Torch } from "./world";
+import { PLAYER_START, SPAWN_ZONES, WORLD_HALF, buildWorld, type Torch, type WorldBuild } from "./world";
+import type { ObstacleGrid } from "../sim/collision";
+import { BRIDGE, areaAt } from "../sim/data/vale";
 import { VFX, WAVE_SPEED } from "./vfx";
 import { Overlay } from "./overlay";
 import { Input, type Action } from "./input";
@@ -109,7 +111,9 @@ export class Game implements GameCtx {
   camYaw = 0;
   private camYawTarget = 0;
   private torches: Torch[];
-  private obstacles: Obstacle[];
+  private grid: ObstacleGrid;
+  private world: WorldBuild;
+  minimap: HTMLCanvasElement;
   private raf = 0;
   private last = 0;
   private freeze = 0;
@@ -176,7 +180,9 @@ export class Game implements GameCtx {
 
     const w = buildWorld(this.scene);
     this.torches = w.torches;
-    this.obstacles = w.obstacles;
+    this.grid = w.grid;
+    this.world = w;
+    this.minimap = w.minimap;
     this.spinners = w.spinners;
     this.vfx = new VFX(this.scene);
     this.projectiles = new Projectiles(this.scene);
@@ -205,6 +211,7 @@ export class Game implements GameCtx {
     this.say(`Bem-vindo a Valdera, ${this.ch.d.name}. Os lobos rondam a orla da floresta a oeste.`, "#ffd47f");
 
     (window as unknown as { __valdera: Game }).__valdera = this;
+    (window as unknown as { __vale: unknown }).__vale = { BRIDGE };
   }
 
   start() {
@@ -382,10 +389,10 @@ export class Game implements GameCtx {
       const r = Math.sqrt(this.rng.next()) * z.radius;
       cx = z.x + Math.cos(a) * r;
       cz = z.z + Math.sin(a) * r;
-      if (this.obstacles.every((o) => Math.hypot(o.x - cx, o.z - cz) > o.r + 1.2) && Math.hypot(cx - this.player.pos.x, cz - this.player.pos.z) > 9) break;
+      if (this.grid.free(cx, cz, 1.2) && Math.hypot(cx - this.player.pos.x, cz - this.player.pos.z) > 9) break;
     }
     const pack = this.rng.int(1, 1e9);
-    const [lo, hi] = (MONSTER_LEVELS[z.monster] ?? [1, 1]) as [number, number];
+    const [lo, hi] = z.levels;
     for (let i = 0; i < n; i++) {
       const lvl = this.rng.int(lo, hi);
       this.enemies.push(new Mob(z.monster, lvl, cx + this.rng.range(-1.2, 1.2), cz + this.rng.range(-1.2, 1.2), pack, zi, this.scene, this.rng));
@@ -638,6 +645,24 @@ export class Game implements GameCtx {
   }
 
   // ------------------------------------------------------------------ HUD
+  // marcadores do minimapa (jogador, direção da câmera, monstros e itens no chão)
+  mapMarkers() {
+    const p = this.player.pos;
+    const lvl = this.ch.d.level;
+    return {
+      x: p.x,
+      z: p.z,
+      facing: this.player.facing,
+      fwdX: this.camFwd.x,
+      fwdZ: this.camFwd.z,
+      dead: this.dead,
+      mobs: this.enemies
+        .filter((e) => e.alive && Math.abs(e.pos.x - p.x) < 120 && Math.abs(e.pos.z - p.z) < 120)
+        .map((e) => ({ x: e.pos.x, z: e.pos.z, aggro: aggroed(e.sim), color: levelColor(e.sim.level - lvl) })),
+      loot: this.loot.filter((l) => l.drop.kind === "item").map((l) => ({ x: l.pos.x, z: l.pos.z, color: l.color })),
+    };
+  }
+
   getHud(): HudState {
     const d = this.ch.d;
     const s = this.ch.stats;
@@ -671,7 +696,7 @@ export class Game implements GameCtx {
       log: this.log,
       lootNear: near ? near.name : null,
       levelUp: this.levelUpT,
-      zone: "Vale do Trigal",
+      zone: areaAt(this.player.pos.x, this.player.pos.z),
       north: (Math.atan2(CAM_DIR.x, CAM_DIR.z) * 180) / Math.PI,
     };
   }
@@ -792,6 +817,7 @@ export class Game implements GameCtx {
       tc.flame.rotation.y += realDt * 3;
     }
     for (const sp of this.spinners) sp.obj.rotation.z -= realDt * sp.speed;
+    this.world.update(realDt, this.camTarget);
 
     // giro da câmera: Q/E, arrasto com o botão direito ou com o dedo; R recentraliza
     this.camYawTarget += this.input.rotKeys() * realDt * 2.2 + this.input.rotDelta;
@@ -853,17 +879,7 @@ export class Game implements GameCtx {
 
   private resolveCollisions() {
     const pl = this.player;
-    const solid = (o: { x: number; z: number }, r: number) => {
-      for (const ob of this.obstacles) {
-        const dx = o.x - ob.x, dz = o.z - ob.z;
-        const d = Math.hypot(dx, dz);
-        const min = ob.r + r;
-        if (d < min && d > 1e-4) {
-          o.x += (dx / d) * (min - d);
-          o.z += (dz / d) * (min - d);
-        }
-      }
-    };
+    const solid = (o: { x: number; z: number }, r: number) => this.grid.push(o, r);
     solid(pl.pos, 0.35);
     for (let i = 0; i < this.enemies.length; i++) {
       const a = this.enemies[i];
@@ -924,7 +940,6 @@ export class Game implements GameCtx {
   }
 }
 
-const MONSTER_LEVELS: Record<string, [number, number]> = { lobo: [2, 6], javali: [5, 10], urso: [10, 15] };
 
 // cor do nome do monstro pela diferença de nível (cinza = fácil demais, vermelho = perigoso)
 export function levelColor(diff: number) {

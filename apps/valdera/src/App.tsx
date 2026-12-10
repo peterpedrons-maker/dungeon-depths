@@ -4,6 +4,7 @@ import type { Action } from "@/game/input";
 import { isMuted, setMuted, unlockAudio } from "@/game/audio";
 import { deleteCharacter, loadCharacter, newCharacter, saveCharacter, type CharacterData } from "@/sim/character";
 import { CLASSES, PRIMARY_NAMES } from "@/sim/data/classes";
+import { AREAS, MAP_HALF, SPAWN_ZONES } from "@/sim/data/vale";
 import { tpl } from "@/sim/data/items";
 import { INV_H, INV_W } from "@/sim/inventory";
 import { GRADE_COLOR, GRADE_NAME, STAT_NAMES, fmtStat, itemStats, meetsReq, PCT_STATS } from "@/sim/stats";
@@ -100,6 +101,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
   const [help, setHelp] = useState(data.level === 1 && data.xp === 0);
   const [bag, setBag] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [bigMap, setBigMap] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
 
@@ -123,10 +125,12 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
       if (e.code === "KeyC") setSheet((o) => !o);
       if (e.code === "KeyV") game.setStyle(game.style === 1 ? 2 : 1);
       if (e.code === "KeyR") game.recenterCam();
+      if (e.code === "KeyM") setBigMap((b) => !b);
       if (e.code === "Escape") {
         setBag(false);
         setSheet(false);
         setHelp(false);
+        setBigMap(false);
       }
     };
     const onHide = () => game.save();
@@ -173,6 +177,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
           </div>
 
           <div className="zone-name">{hud.zone}</div>
+          {g && <Minimap game={g} big={bigMap} onToggle={() => setBigMap((b) => !b)} />}
           <button className="compass" title="Bússola — clique (ou R) pra voltar a câmera ao normal" onClick={() => g?.recenterCam()}>
             <span style={{ transform: `rotate(${hud.north}deg)` }}>
               <i className="n" />
@@ -307,6 +312,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
                 ["V", "alterna o estilo visual (1: isométrico · 2: visto de cima)"],
                 ["Q / E", "gira a câmera (ou arraste com o botão direito; no celular, arraste o dedo no chão)"],
                 ["R / bússola", "volta a câmera pro ângulo normal"],
+                ["M", "mapa do vale inteiro (ou toque no minimapa)"],
               ].map(([k, d]) => (
                 <tr key={k}>
                   <td>{k}</td>
@@ -653,5 +659,107 @@ function TouchBtn({ a, label, cls, press }: { a: Action; label: string; cls: str
     >
       {label}
     </button>
+  );
+}
+
+// ------------------------------------------------------------------ minimapa
+// Recorte de 90 m em volta do jogador (norte pra cima), com a direção da câmera, monstros e
+// itens. Clicar (ou M) abre o mapa do vale inteiro com os nomes das áreas e os níveis.
+function Minimap({ game, big, onToggle }: { game: Game; big: boolean; onToggle: () => void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let raf = 0, last = 0;
+    const draw = (t: number) => {
+      raf = requestAnimationFrame(draw);
+      if (t - last < 70) return;
+      last = t;
+      const cv = ref.current;
+      if (!cv) return;
+      const ctx = cv.getContext("2d")!;
+      const W = cv.width, H = cv.height;
+      const m = game.mapMarkers();
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = "#1a2a1a";
+      ctx.fillRect(0, 0, W, H);
+      const S = MAP_HALF * 2;
+      // escala (px de tela por metro) e canto superior esquerdo do recorte, em metros
+      const span = big ? S : 90;
+      const k = W / span;
+      const ox = big ? -MAP_HALF : m.x - span / 2, oz = big ? -MAP_HALF : m.z - span / 2;
+      ctx.drawImage(game.minimap, ox + MAP_HALF, oz + MAP_HALF, span, span, 0, 0, W, H);
+      const sx = (x: number) => (x - ox) * k, sz = (z: number) => (z - oz) * k;
+      const u = big ? 1.4 : 2; // tamanho dos marcadores (o canvas é maior que o espaço na tela)
+      if (big) {
+        // zonas de monstros com a faixa de nível
+        ctx.font = "bold 14px 'Courier New', monospace";
+        ctx.textAlign = "center";
+        for (const zn of SPAWN_ZONES) {
+          ctx.strokeStyle = "rgba(255,90,80,0.55)";
+          ctx.beginPath();
+          ctx.arc(sx(zn.x), sz(zn.z), zn.radius * k, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        for (const a of AREAS) {
+          ctx.fillStyle = "#120c1c";
+          ctx.fillText(a.name, sx(a.x) + 1, sz(a.z) + 1);
+          ctx.fillStyle = "#ffe8b0";
+          ctx.fillText(a.name, sx(a.x), sz(a.z));
+        }
+        // faixa de nível na borda de baixo do círculo da zona
+        ctx.font = "bold 12px 'Courier New', monospace";
+        for (const zn of SPAWN_ZONES) {
+          const name = zn.monster === "lobo" ? "Lobos" : zn.monster === "javali" ? "Javalis" : "Ursos";
+          const y = sz(zn.z) + zn.radius * k + 12;
+          ctx.fillStyle = "#120c1c";
+          ctx.fillText(`${name} ${zn.levels[0]}–${zn.levels[1]}`, sx(zn.x) + 1, y + 1);
+          ctx.fillStyle = "#ff9a8a";
+          ctx.fillText(`${name} ${zn.levels[0]}–${zn.levels[1]}`, sx(zn.x), y);
+        }
+      } else {
+        for (const l of m.loot) {
+          ctx.fillStyle = l.color;
+          ctx.fillRect(sx(l.x) - 2 * u, sz(l.z) - 2 * u, 4 * u, 4 * u);
+        }
+        for (const e of m.mobs) {
+          ctx.fillStyle = "#120c1c";
+          ctx.fillRect(sx(e.x) - 3 * u, sz(e.z) - 3 * u, 6 * u, 6 * u);
+          ctx.fillStyle = e.aggro ? "#ff3a3a" : e.color;
+          ctx.fillRect(sx(e.x) - 2 * u, sz(e.z) - 2 * u, 4 * u, 4 * u);
+        }
+      }
+      // cone da câmera e seta do jogador
+      const px = sx(m.x), pz = sz(m.z);
+      const fa = Math.atan2(m.fwdX, m.fwdZ);
+      ctx.fillStyle = "rgba(255,240,200,0.16)";
+      ctx.beginPath();
+      ctx.moveTo(px, pz);
+      ctx.arc(px, pz, big ? 40 : 90, Math.PI / 2 - fa - 0.5, Math.PI / 2 - fa + 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.save();
+      ctx.translate(px, pz);
+      ctx.rotate(-m.facing + Math.PI);
+      ctx.scale(u, u);
+      ctx.fillStyle = m.dead ? "#888" : "#ffd47f";
+      ctx.strokeStyle = "#120c1c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -7);
+      ctx.lineTo(5, 5);
+      ctx.lineTo(0, 2);
+      ctx.lineTo(-5, 5);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [game, big]);
+  return (
+    <div className={`minimap${big ? " big" : ""}`} onClick={onToggle} title={big ? "Fechar mapa (M)" : "Abrir o mapa do vale (M)"}>
+      <canvas ref={ref} width={big ? 640 : 300} height={big ? 640 : 300} />
+      {big && <div className="map-title">VALE DO TRIGAL · níveis 1–15 · M fecha</div>}
+    </div>
   );
 }
