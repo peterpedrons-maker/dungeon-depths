@@ -2,7 +2,8 @@
 // A concha, a pedra lisa, a trilha e a luz do poço são as do quadro do capítulo 7 (cap7estilo.ts). O que muda: o Juiz ganha UM LUGAR.
 // A FORMA: uma CÁTEDRA, o assento de tribunal, alta demais para gente (o assento a 5,6 m, os degraus de 1 m), VAZIA, saindo do chão liso da
 // concha sem junta nenhuma (a Casa a formou; ninguém a construiu: o "nada construído" do capítulo continua valendo). O espaldar é uma
-// ESTELA de topo redondo (a pedra da lei, onde a primeira sentença foi talhada). As duas marcas ficam NELE, uma na frente de cada braço:
+// ESTELA (a pedra da lei, onde a primeira sentença foi talhada) que sobe até se perder no escuro, com a luz do poço subindo por ela; os
+// braços são taludes (largos no pé, estreitos em cima) que sobem em rampa até ela. As duas marcas ficam na frente de cada braço:
 // CONFIRMADO à esquerda, BOATO à direita, as duas mãos de quem julga. O lugar vazio é o corpo que ele não tem (DIRECAO_DE_ARTE.md §10.1).
 // ELE RESPIRA: de tempos em tempos (9 s) o assento vazio se enche de uma luz marfim, devagar, e no fim do sopro um pouco de pó sobe da borda
 // do assento. Marfim, frio e lento: nunca o laranja da brasa que pulsa num soquete (aquilo diz "acendível"; isto diz "há alguém aqui").
@@ -10,8 +11,9 @@
 // da Casa: ele é a origem dessa escrita). Quando ele fala, o losango acende em dourado, a luz sobe por uma haste, abre-se para os dois lados
 // num risco talhado e a linha é TALHADA AO VIVO sobre ele, símbolo a símbolo (a frase acendível de sempre, burnline.ts, mais devagar), com um
 // ponto de luz que talha na ponta e o pó da pedra caindo. Depois a luz assenta, apaga, e a pedra se fecha de novo: ele fala sempre dali.
-// OS OUTROS: três ecos de pontos (ecos.ts) virados para a cátedra, cabeça baixa no silêncio, erguem a cabeça quando ele fala; o Escrivão, longe,
-// numa mureta alta da concha, de cabeça baixa (não olha).
+// OS OUTROS: quatro ecos de pontos (ecos.ts) no pé dos degraus, virados para a cátedra (um de pé é a régua de tamanho), cabeça baixa e
+// apagados no silêncio, acendem e erguem o rosto quando ele fala; o Escrivão, longe, numa varanda talhada na concha, contra a luz fria da fenda
+// de onde veio, de cabeça baixa (não olha).
 // Para as capturas: `__juiz = { speak: segundos de fala | null, breath: 0..1 | null }` congela o momento; `__estilo()` dá as câmeras.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -29,17 +31,24 @@ import { LIGHT, ZW, pathTexture, shellGeo, smoothTexture } from './cap7estilo';
 import type { Ctx, Room } from '../types';
 import { T } from '../../i18n';
 
+const ss0 = THREE.MathUtils.smoothstep;
 const CLARA = import.meta.env.DEV && new URLSearchParams(location.search).has('clara');
 // ══ A CÁTEDRA (x simétrico; o fundo encosta na parede lisa, z = ZW) ══
 const D1 = { f: -9.4, h: 1.0, w: 10.8 }; // o 1º degrau
 const D2 = { f: -10.0, h: 2.0, w: 10.0 }; // o 2º degrau (o estrado)
-const SEAT = { f: -11.0, top: 5.6, w: 3.7 };
-const ARM = { f: -10.6, top: 8.4, x0: 3.6, x1: 9.4 };
-const BACK = { f: -12.8, w: 3.4, top: 17.0 }; // + o topo redondo (raio = w)
+const SEAT = { f: -11.2, lip: -10.75, top: 5.6, w: 3.7 }; // o bloco do assento (recuado) e a laje de cima, que sobra na frente (a sombra embaixo)
+const ARM = { f: -10.6, top: 7.5, x0: 3.7, x1: 8.8 }; // a frente do braço (onde fica a marca); por cima ele sobe em rampa até a estela
+// a ESTELA (o espaldar): sobe até se perder no escuro, estreitando um pouco (de ±4,7 m no assento a ±3,85 m lá em cima); atrás dela, uma laje
+// mais larga e mais baixa (o espaldar em duas camadas: a silhueta em degraus contra a concha)
+const BACK = { f: -12.8, w: 4.7, y0: 5.0, top: 41, taper: 0.82 };
+const SLAB = { f: -13.6, w: 6.7, top: 31, taper: 0.8 };
+const backHalf = (y: number) => BACK.w * (1 - (1 - BACK.taper) * THREE.MathUtils.clamp((y - BACK.y0) / (BACK.top - BACK.y0), 0, 1));
 const MOUTH = { y: 7.45, s: 1.7 }; // a boca: o losango (centro, lado)
-const RULE_Y = 9.15; // o risco onde a linha assenta
+const RULE_Y = 10.0; // o risco onde a linha assenta (a haste sobe 1,75 m da boca até ele)
 const MARK = 6.4; // o painel das marcas (o desenho ocupa ~4,4 m dele: cabe na frente do braço)
-const MARK_Y = 5.15;
+const MARK_Y = 4.95;
+const ARM_TAPER = 0.3; // o braço estreita para cima pelo lado de fora (o pé largo, a cabeça estreita: talude de monumento, não almofada)
+const MARK_X = ARM.x0 + ((ARM.x1 - ARM.x0) * (1 - ARM_TAPER * 0.33)) / 2; // (o meio da face na altura da marca)
 // a linha provisória (a 1ª da acusação, HISTORIA.md C; o texto final é do narrador)
 const WORDS = ['voce', 'acender', 'casa', 'boato'];
 const GLYPH_S = 0.34; // segundos por símbolo quando ELE talha (o jogador acende a 0,2: ele é mais lento, pesado)
@@ -47,8 +56,8 @@ const WORD_GAP = 0.35; // (o mesmo da burnline)
 const T_STEM = 0.7; // a luz sobe pela haste
 const T_RULE = 1.5; // o risco se abre para os dois lados
 const SILENT = 10; // segundos de silêncio (respirando) entre uma fala e outra, no laço ao vivo
-// ══ A MURETA ALTA, onde ela está (na curva esquerda da concha) ══
-const LEDGE_A = 0.62; // o ângulo na curva (rad)
+// ══ A VARANDA, onde ela está: uma fenda talhada na própria concha (na curva esquerda) ══
+const LEDGE_A = 0.5; // o ângulo na curva (rad)
 const LEDGE_Y = 8.6;
 
 // os pontos que sobem ou caem (o pó do sopro, o pó da pedra que ele talha): um desenho só, um pixel cada, como a poeira (fx.ts)
@@ -136,6 +145,46 @@ function grooveCanvas(w: number, fill: string, groove: string | null) {
 const IVORY = '#ddd3b8';
 const SULCO = '#15110f';
 
+// um PERFIL (u = −z, v = y) puxado ao longo de x, de x0 a x1, com as quinas macias (a pedra que saiu do chão já nesta forma)
+function profileX(shape: THREE.Shape, x0: number, x1: number, bevel = 0.14) {
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.01, x1 - x0 - 2 * bevel), bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 10 });
+  // (u, v, w) → (x = w, y = v, z = −u): uma rotação (não espelha: as faces continuam viradas para fora)
+  geo.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, x0 + bevel, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1));
+  return geo;
+}
+const shapeZY = (pts: [number, number][]) => new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(-z, y)));
+// a pedra escurece para cima (a luz do poço não chega lá): a estela some no escuro em vez de acabar
+function fadeUp(mat: THREE.MeshLambertMaterial, y0: number, y1: number, floor: number) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vWY;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vWY;')
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>\ngl_FragColor.rgb *= mix(1.0, ${floor.toFixed(3)}, smoothstep(${y0.toFixed(2)}, ${y1.toFixed(2)}, vWY));`);
+  };
+  mat.customProgramCacheKey = () => `fadeUp:${y0}:${y1}:${floor}`;
+}
+// um degradê de luz (alfa) para lavar uma face de baixo para cima: forte logo acima do pé, apagando para cima e nas bordas
+function washCanvas() {
+  const c = document.createElement('canvas');
+  c.width = 16;
+  c.height = 64;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(16, 64);
+  for (let y = 0; y < 64; y++)
+    for (let x = 0; x < 16; x++) {
+      const v = 1 - y / 63; // 0 embaixo
+      const e = Math.abs(x + 0.5 - 8) / 8;
+      const a = THREE.MathUtils.smoothstep(v, 0, 0.06) * Math.pow(1 - v, 2.4) * (1 - e * e * 0.85);
+      const i = (y * 16 + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+      img.data[i + 3] = Math.round(a * 255);
+    }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
 export function buildJuiz(ctx: Ctx): Room {
   usePalette(7);
   void ctx;
@@ -144,6 +193,7 @@ export function buildJuiz(ctx: Ctx): Room {
   const STONE = new THREE.MeshLambertMaterial({ map: smoothTexture(701, 150), side: THREE.DoubleSide });
   // a pedra da cátedra: a MESMA pedra lisa (é o chão que subiu), um tom acima, para a silhueta se ler contra a parede
   const SEATSTONE = new THREE.MeshLambertMaterial({ map: smoothTexture(709, 162) });
+  if (!CLARA) fadeUp(SEATSTONE, 12.5, 30, 0.16);
   const rects: [number, number, number, number][] = [[-30, 12, 30, 14]];
 
   // ══ O CHÃO e A CONCHA (do quadro do cap. 7) ══
@@ -178,23 +228,43 @@ export function buildJuiz(ctx: Ctx): Room {
     return m;
   };
   const BZ = ZW - 0.6; // (o fundo de tudo entra na parede: a curva da concha some dentro da cátedra)
-  block(-D1.w, -0.5, BZ, D1.w, D1.h, D1.f, 0.3);
-  block(-D2.w, -0.5, BZ, D2.w, D2.h, D2.f, 0.3);
-  block(-SEAT.w, D2.h - 0.1, BZ, SEAT.w, SEAT.top, SEAT.f, 0.3);
-  for (const s of [-1, 1]) {
-    const [a, b] = s < 0 ? [-ARM.x1, -ARM.x0] : [ARM.x0, ARM.x1];
-    block(a, D2.h - 0.1, BZ, b, ARM.top, ARM.f, 0.5);
-  }
-  // o espaldar: a estela, de topo redondo
-  block(-BACK.w, SEAT.top - 0.5, BZ, BACK.w, BACK.top, BACK.f, 0.3);
-  {
-    const geo = new THREE.CylinderGeometry(BACK.w, BACK.w, BACK.f - BZ, 40, 1, false, 0, Math.PI);
-    geo.rotateX(Math.PI / 2);
-    geo.rotateZ(Math.PI / 2);
-    geo.translate(0, BACK.top - 0.02, (BACK.f + BZ) / 2);
+  const solid = (geo: THREE.BufferGeometry) => {
     worldUV(geo, 3);
     kit.add(new THREE.Mesh(geo, SEATSTONE));
+    geo.computeBoundingBox();
+    kit.boxes.push({ min: geo.boundingBox!.min.clone(), max: geo.boundingBox!.max.clone() });
+  };
+  // (estreita um bloco para cima, em volta de x = 0)
+  const taper = (geo: THREE.BufferGeometry, y0: number, y1: number, k: number) => {
+    const p = geo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * (1 - (1 - k) * THREE.MathUtils.clamp((p.getY(i) - y0) / (y1 - y0), 0, 1)));
+    geo.computeVertexNormals();
+    return geo;
+  };
+  block(-D1.w, -0.5, BZ, D1.w, D1.h, D1.f, 0.3);
+  block(-D2.w, -0.5, BZ, D2.w, D2.h, D2.f, 0.3);
+  // o assento: o bloco recuado e a laje grossa por cima, que sobra 0,45 m na frente (a linha de sombra que diz "assento", não "caixa")
+  block(-SEAT.w + 0.15, D2.h - 0.1, BZ, SEAT.w - 0.15, SEAT.top - 0.6, SEAT.f, 0.25);
+  block(-SEAT.w - 0.1, SEAT.top - 0.75, BZ, SEAT.w + 0.1, SEAT.top, SEAT.lip, 0.1);
+  // os braços: de lado, a frente reta (a marca), uma quina chanfrada e a rampa que sobe até encostar na estela (braço e espaldar uma pedra só);
+  // por fora, um contraforte mais baixo, também em rampa: a silhueta desce em degraus até o estrado, nada de almofada
+  for (const s of [-1, 1]) {
+    const [a, b] = s < 0 ? [-ARM.x1, -ARM.x0] : [ARM.x0, ARM.x1];
+    // (o talude: cada ponto vai para o lado de dentro na proporção da altura, preso na borda de dentro)
+    const batter = (geo: THREE.BufferGeometry, xin: number, y0: number, y1: number, k: number) => {
+      const p = geo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i++) p.setX(i, xin + (p.getX(i) - xin) * (1 - k * THREE.MathUtils.clamp((p.getY(i) - y0) / (y1 - y0), 0, 1)));
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const xin = s * ARM.x0;
+    solid(batter(profileX(shapeZY([[ARM.f, D2.h - 0.1], [ARM.f, ARM.top], [ARM.f - 0.4, ARM.top + 0.6], [ARM.f - 1.1, ARM.top + 0.85], [BACK.f - 0.3, 12.6], [BZ, 12.6], [BZ, D2.h - 0.1]]), a, b, 0.16), xin, D2.h, 12.6, ARM_TAPER));
+    const [c, d] = s < 0 ? [-D2.w + 0.05, -ARM.x1 + 0.4] : [ARM.x1 - 0.4, D2.w - 0.05];
+    solid(batter(profileX(shapeZY([[ARM.f + 0.2, D2.h - 0.1], [ARM.f + 0.2, 3.3], [ARM.f - 0.5, 3.6], [-12.9, 6.9], [BZ, 6.9], [BZ, D2.h - 0.1]]), c, d, 0.16), xin, D2.h, 12.6, ARM_TAPER));
   }
+  // o espaldar: a laje larga de trás e a ESTELA na frente, as duas subindo até sumir (o fim delas nunca se vê)
+  solid(taper(new RoundedBoxGeometry(SLAB.w * 2, SLAB.top - 1.9, SLAB.f - BZ, 3, 0.4).translate(0, (SLAB.top + 1.9) / 2, (SLAB.f + BZ) / 2), 1.9, SLAB.top, SLAB.taper));
+  solid(taper(new RoundedBoxGeometry(BACK.w * 2, BACK.top - BACK.y0, BACK.f - BZ, 3, 0.3).translate(0, (BACK.top + BACK.y0) / 2, (BACK.f + BZ) / 2), BACK.y0, BACK.top, BACK.taper));
   rects.push([-D1.w, ZW, D1.w, D1.f]);
   // a sombra de contato no pé dos degraus e no encontro do assento com o espaldar (o peso assentado no chão)
   {
@@ -222,9 +292,31 @@ export function buildJuiz(ctx: Ctx): Room {
   const bounce = kit.light(LIGHT.x, 1.4, LIGHT.z - 1.2, 0xd8d6d0, 24);
   bounce.range = 14;
   for (const s of [-1, 1]) {
-    const w = kit.light(s * 6.5, MARK_Y + 0.4, ARM.f + 2.6, 0xe0dccf, 9);
+    const w = kit.light(s * MARK_X, MARK_Y + 0.4, ARM.f + 2.6, 0xe0dccf, 9);
     w.range = 5.5;
   }
+  // A LUZ DO POÇO SOBE PELA ESTELA: o que o disco branco devolve lava a pedra de baixo para cima e apaga lá no alto (um plano somado na face,
+  // estreitando como ela). Três camadas no mesmo lugar: a de sempre (fria), a do sopro (marfim) e a da voz (dourada)
+  const washTex = pxTex(washCanvas(), false);
+  const washGeo = (() => {
+    const y0 = SEAT.top - 0.2;
+    const h = 27;
+    const g = new THREE.PlaneGeometry(1, h, 1, 8);
+    g.translate(0, h / 2 + y0, 0);
+    const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) p.setX(i, Math.sign(p.getX(i)) * (backHalf(p.getY(i)) - 0.15));
+    return g;
+  })();
+  const wash = (color: number, opacity: number) => {
+    const m = new THREE.Mesh(washGeo, new THREE.MeshBasicMaterial({ map: washTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    m.position.z = BACK.f + 0.015;
+    m.renderOrder = 1;
+    kit.group.add(m);
+    return m.material;
+  };
+  wash(0xc8c8d0, 0.16);
+  const washBreath = wash(0xf2efe6, 0);
+  const washVoice = wash(0xffc870, 0);
 
   // ══ AS DUAS MARCAS, uma na frente de cada braço ══
   const markSoot = (() => {
@@ -252,16 +344,17 @@ export function buildJuiz(ctx: Ctx): Room {
     }
   };
   const marks = [
-    { id: 'conf', x: -6.5 },
-    { id: 'boato', x: 6.5 },
+    { id: 'conf', x: -MARK_X },
+    { id: 'boato', x: MARK_X },
   ].map((m, i) => {
     const n0 = kit.group.children.length;
-    const ins = kit.inscribe({ words: [m.id], x: m.x, y: MARK_Y, z: ARM.f + 0.04, nx: 0, nz: 1, size: MARK, age: 0.12, seed: 731 + i });
+    const ins = kit.inscribe({ words: [m.id], x: m.x, y: MARK_Y, z: ARM.f + 0.2, // (a face do braço fica 0,16 m à frente do perfil: a quina macia)
+      nx: 0, nz: 1, size: MARK, age: 0.12, seed: 731 + i });
     const line = makeBurnLine(kit, ins, { size: MARK, seed: 741 + i });
     hideStrays(n0);
     upd.push((dt, t) => line.update(dt, t));
-    const sm = new THREE.Mesh(new THREE.PlaneGeometry(4.6, ARM.top - 0.25 - (MARK_Y - 1.4)), markSoot);
-    sm.position.set(m.x, (ARM.top - 0.25 + MARK_Y - 1.4) / 2, ARM.f + 0.07);
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(4.4, ARM.top - 0.1 - (MARK_Y - 1.4)), markSoot);
+    sm.position.set(m.x, (ARM.top - 0.1 + MARK_Y - 1.4) / 2, ARM.f + 0.23);
     sm.renderOrder = 2;
     kit.group.add(sm);
     return line;
@@ -283,17 +376,17 @@ export function buildJuiz(ctx: Ctx): Room {
   };
   const stemY0 = MOUTH.y + MOUTH.s / 2 - 0.05;
   const stemH = RULE_Y - stemY0;
-  // (as medidas da linha: o `size` que cabe no espaldar)
+  // (as medidas da linha: GRANDE, de uma borda à outra da estela, na altura em que fica: uma sentença talhada na pedra, não uma legenda)
   const units = WORDS.map((w) => glyphsOf(w).length);
   const totalUnits = units.reduce((a, b) => a + b, 0) + WORD_GAP * (WORDS.length - 1);
   const wordW = (p: number) => (p * CELL + PAD * 2) / CELL;
-  const LSIZE = Math.min(0.86, (BACK.w * 2 - 0.9) / (units.reduce((a, p) => a + wordW(p), 0) + 0.55 * (WORDS.length - 1)));
+  const LSIZE = Math.min(1.3, (backHalf(RULE_Y + 1.2) * 2 - 1.1) / (units.reduce((a, p) => a + wordW(p), 0) + 0.55 * (WORDS.length - 1)));
   const lineW = (units.reduce((a, p) => a + wordW(p), 0) + 0.55 * (WORDS.length - 1)) * LSIZE;
   const ruleW = lineW + 0.5;
   decal(diamondCanvas(IVORY, SULCO), MOUTH.s, MOUTH.s, 0, MOUTH.y, zB, false);
-  const stem = decal(grooveCanvas(64, IVORY, SULCO), stemH, 0.15, 0, stemY0 + stemH / 2, zB, false);
+  const stem = decal(grooveCanvas(64, IVORY, SULCO), stemH, 0.2, 0, stemY0 + stemH / 2, zB, false);
   stem.rotation.z = Math.PI / 2;
-  decal(grooveCanvas(64, IVORY, SULCO), ruleW, 0.11, 0, RULE_Y, zB, false);
+  decal(grooveCanvas(64, IVORY, SULCO), ruleW, 0.16, 0, RULE_Y, zB, false);
   // o sopro (marfim, macio) e a voz (dourada) no losango
   const mouthBreath = decal(diamondCanvas('#ffffff', null), MOUTH.s * 1.02, MOUTH.s * 1.02, 0, MOUTH.y, zB + 0.004, true, 0xf2efe6);
   const mouthVoice = decal(diamondCanvas('#ffffff', null), MOUTH.s * 1.02, MOUTH.s * 1.02, 0, MOUTH.y, zB + 0.006, true, 0xffcf6a);
@@ -319,8 +412,8 @@ export function buildJuiz(ctx: Ctx): Room {
     0xffc060,
   );
   // a luz que sobe pela haste e se abre pelo risco (escala a partir do pé / do meio)
-  const stemGold = decal(grooveCanvas(64, '#fff0c0', null), 0.14, stemH, 0, stemY0 + stemH / 2, zB + 0.006, true, 0xffcf6a);
-  const ruleGold = decal(grooveCanvas(64, '#fff0c0', null), ruleW, 0.1, 0, RULE_Y, zB + 0.006, true, 0xffcf6a);
+  const stemGold = decal(grooveCanvas(64, '#fff0c0', null), 0.19, stemH, 0, stemY0 + stemH / 2, zB + 0.006, true, 0xffcf6a);
+  const ruleGold = decal(grooveCanvas(64, '#fff0c0', null), ruleW, 0.15, 0, RULE_Y, zB + 0.006, true, 0xffcf6a);
   stemGold.geometry.translate(0, stemH / 2, 0);
   stemGold.position.y = stemY0;
 
@@ -344,78 +437,151 @@ export function buildJuiz(ctx: Ctx): Room {
     }
   }
   // a ponta que talha: um ponto de luz que anda com a escrita, e o pó da pedra caindo dela
-  const tip = kit.flameGlow(0, lineY, zB + 0.12, 0.3, 0xffe0a0);
-  const chips = makeStream(70, 0xddd3b8, 4041);
-  chips.u.uSpread.value.set(0.12, 0.12, 0.06);
+  const tip = kit.flameGlow(0, lineY, zB + 0.12, 0.3 * (LSIZE / 0.86), 0xffe0a0);
+  const chips = makeStream(110, 0xddd3b8, 4041);
+  chips.u.uSpread.value.set(0.16, 0.16, 0.06);
   chips.u.uVel.value.set(0, -0.25, 0.25);
   chips.u.uGrav.value = 2.6;
   chips.u.uRate.value = 1.3;
   kit.group.add(chips.pts);
   // o sopro: o pó que sobe da borda do assento vazio no fim de cada respiração
   const puff = makeStream(50, 0xe6e0cf, 4051);
-  puff.u.uO.value.set(0, SEAT.top + 0.05, SEAT.f + 0.15);
+  puff.u.uO.value.set(0, SEAT.top + 0.05, SEAT.lip - 0.25);
   puff.u.uSpread.value.set(SEAT.w * 1.8, 0.1, 0.3);
   puff.u.uVel.value.set(0, 1.3, 0.45);
   puff.u.uRate.value = 0.28;
   kit.group.add(puff.pts);
   // as luzes dele: o sopro (marfim, dentro do assento) e a voz (dourada, na boca)
-  const breathL = kit.light(0, SEAT.top + 1.2, SEAT.f - 0.4, 0xe8dcc0, 0);
+  const breathL = kit.light(0, SEAT.top + 1.2, SEAT.lip - 0.8, 0xe8dcc0, 0);
   breathL.range = 7;
   const voiceL = kit.light(0, MOUTH.y - 0.4, BACK.f + 3.2, 0xffc870, 0);
   voiceL.range = 12;
 
-  // ══ OS ECOS: três dos que vieram antes, em volta do lugar do acusado, virados para a cátedra ══
+  // ══ OS ECOS: quatro dos que vieram antes, entre o lugar do acusado e a cátedra, virados para ela ══
+  // (o primeiro, de pé no pé dos degraus, é a RÉGUA: um corpo de gente ao lado de um degrau de 1 m e de um assento a 5,6 m. Mais pontos e mais
+  // brilho que os ecos do cap. 3: aqui eles são o povo do tribunal. No silêncio, cabeça baixa e apagados; quando ele fala, acendem e erguem o
+  // rosto para a estela, cada um no seu tempo)
   const toThrone = (x: number, z: number) => Math.atan2(0 - x, -11.5 - z);
   const ecoDefs: { x: number; z: number; rest: EcoPose; look: EcoPose; lag: number; seed: number; n: number }[] = [
-    { x: -2.7, z: -5.0, rest: { head: 0.6, lean: 0.12 }, look: { head: -0.55, lean: -0.06 }, lag: 0.0, seed: 71, n: 210 },
-    { x: -6.2, z: -3.6, rest: { crouch: 0.85, head: 0.65, lean: 0.4, armR: [0.5, 0.1, 0.6], armL: [0.5, 0.1, 0.6] }, look: { crouch: 0.85, head: -0.35, lean: 0.05, armR: [0.3, 0.1, 0.4], armL: [0.3, 0.1, 0.4] }, lag: 0.5, seed: 73, n: 190 },
-    { x: -7.6, z: -0.8, rest: { book: 1, head: 0.55, lean: 0.1, armL: [0.9, 0.12, 1.25] }, look: { book: 1, head: -0.4, lean: -0.04, armL: [0.35, 0.12, 0.7] }, lag: 0.9, seed: 79, n: 220 },
+    { x: -3.3, z: -8.75, rest: { head: 0.7, lean: 0.14 }, look: { head: -0.8, lean: -0.1 }, lag: 0.0, seed: 71, n: 300 },
+    { x: 3.5, z: -8.3, rest: { crouch: 0.85, head: 0.7, lean: 0.45, armR: [0.5, 0.1, 0.6], armL: [0.5, 0.1, 0.6] }, look: { crouch: 0.85, head: -0.6, lean: 0.0, armR: [0.3, 0.1, 0.4], armL: [0.3, 0.1, 0.4] }, lag: 0.5, seed: 73, n: 270 },
+    { x: -6.9, z: -7.4, rest: { book: 1, head: 0.6, lean: 0.12, armL: [0.9, 0.12, 1.25] }, look: { book: 1, head: -0.6, lean: -0.06, armL: [0.35, 0.12, 0.7] }, lag: 0.9, seed: 79, n: 290 },
+    { x: 7.0, z: -6.9, rest: { head: 0.75, lean: 0.2, armR: [0.15, 0.05, 0.2], armL: [0.15, 0.05, 0.2] }, look: { head: -0.6, lean: -0.08 }, lag: 1.3, seed: 83, n: 270 },
   ];
   const ecos = ecoDefs.map((d) => {
-    const o: EcoOpts = { x: d.x, z: d.z, yaw: toThrone(d.x, d.z), period: 10, seed: d.seed, n: d.n, keys: [[0, d.rest], [0.5, d.look]] };
+    const o: EcoOpts = { x: d.x, z: d.z, yaw: toThrone(d.x, d.z), period: 10, seed: d.seed, n: d.n, gain: 1.7, keys: [[0, d.rest], [0.5, d.look]] };
     const e = makeEco(o);
     kit.group.add(e.points);
     return { e, lag: d.lag, look: 0 };
   });
+  // (o chão devolve um pouco do corpo deles: uma sombra de contato macia sob cada um, para não flutuarem)
+  {
+    const sh = new THREE.MeshBasicMaterial({ map: softCapsule(), color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    for (const d of ecoDefs) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), sh);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(d.x, 0.013, d.z);
+      m.renderOrder = 1;
+      kit.group.add(m);
+    }
+  }
 
-  // ══ A MURETA ALTA e ELA ══
-  // (na curva esquerda da concha: a parede ali é vertical; a mureta sai dela sem junta, como a cátedra)
+  // ══ A VARANDA e ELA ══
+  // Uma FENDA talhada na própria concha (na curva esquerda, onde a parede é vertical): a pedra incha em volta de uma abertura alta de topo
+  // ogival, e dela sai uma varanda, sustentada por uma mísula que nasce da parede numa curva (sem junta: a mesma pedra). Dentro da fenda, a luz
+  // fria da passagem de onde ela veio: a silhueta dela se lê CONTRA ela. Uma luz fraca de cima e da frente acha o manto.
   const LX = -11 - Math.sin(LEDGE_A) * 12;
   const LZ = ZW + 12 - Math.cos(LEDGE_A) * 12;
   const ln = new THREE.Vector3(Math.sin(LEDGE_A), 0, Math.cos(LEDGE_A)); // para dentro
-  const lt = new THREE.Vector3(ln.z, 0, -ln.x);
-  // (a mureta e ela olham para o lugar do acusado, a luz; não para a cátedra)
-  const lf = new THREE.Vector3(LIGHT.x - LX, 0, LIGHT.z - LZ).normalize();
-  const ledge = new THREE.Group();
-  ledge.position.set(LX, 0, LZ);
-  ledge.rotation.y = Math.atan2(lf.x, lf.z);
-  const lb = (w: number, h: number, d: number, y: number, z: number, r: number) => {
-    const geo = new RoundedBoxGeometry(w, h, d, 3, r);
-    const m = new THREE.Mesh(geo, SEATSTONE);
-    m.position.set(0, y, z);
-    ledge.add(m);
+  const bal = new THREE.Object3D(); // (o referencial da varanda: x ao longo da parede, z para fora dela)
+  bal.position.set(LX, 0, LZ);
+  bal.rotation.y = Math.atan2(ln.x, ln.z);
+  bal.updateMatrixWorld(true);
+  const toW = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(bal.matrixWorld);
+  const balStone = (geo: THREE.BufferGeometry) => {
+    geo.applyMatrix4(bal.matrixWorld);
+    worldUV(geo, 3);
+    kit.add(new THREE.Mesh(geo, SEATSTONE));
   };
-  lb(4.4, 0.7, 3.6, LEDGE_Y - 0.35, 0.9, 0.25); // o piso da mureta (o fundo entra na parede)
-  lb(3.2, 1.6, 2.4, LEDGE_Y - 1.4, 0.4, 0.5); // o que a sustenta (a pedra que saiu da parede)
-  lb(4.4, 0.86, 0.3, LEDGE_Y + 0.43, 2.55, 0.12); // a mureta
-  kit.add(ledge);
-  ledge.updateMatrixWorld(true);
-  // a passagem escura atrás dela (de onde ela veio)
+  const LY = LEDGE_Y;
+  const rb = (w: number, h: number, d: number, x: number, y: number, z: number, r: number) => new RoundedBoxGeometry(w, h, d, 3, r).translate(x, y, z);
+  balStone(rb(3.6, 0.45, 2.1, 0, LY - 0.225, 0.72, 0.15)); // o piso (o fundo entra na parede)
+  balStone(rb(3.6, 0.72, 0.28, 0, LY + 0.31, 1.62, 0.13)); // o peitoril da frente (baixo: de lá de baixo, o corpo dela tem de aparecer)
+  for (const s of [-1, 1]) balStone(rb(0.26, 0.72, 1.75, s * 1.67, LY + 0.31, 0.78, 0.1)); // os dos lados
   {
-    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.5), new THREE.MeshBasicMaterial({ color: 0x050506 }));
-    door.position.set(LX + ln.x * 0.04 + lt.x * 1.0, LEDGE_Y + 1.25, LZ + ln.z * 0.04 + lt.z * 1.0);
-    door.rotation.y = Math.atan2(ln.x, ln.z);
-    kit.group.add(door);
+    // a mísula: o piso desce em curva até sumir na parede
+    const cs = new THREE.Shape();
+    cs.moveTo(0.35, LY - 0.42);
+    cs.lineTo(-1.6, LY - 0.42);
+    cs.quadraticCurveTo(-0.15, LY - 0.95, 0.35, LY - 3.8);
+    cs.lineTo(0.35, LY - 0.42);
+    balStone(profileX(cs, -1.6, 1.6, 0.12));
+  }
+  const slotPath = (hw: number, y0: number, ys: number, ry: number, p: THREE.Path) => {
+    p.moveTo(-hw, y0);
+    p.lineTo(hw, y0);
+    p.lineTo(hw, ys);
+    p.absellipse(0, ys, hw, ry, 0, Math.PI, false);
+    p.lineTo(-hw, y0);
+    return p;
+  };
+  {
+    // a pedra que incha em volta da fenda
+    // (desce afinando por baixo da mísula até sumir na parede: o piso, a mísula e a fenda são uma peça só)
+    const outer = new THREE.Shape();
+    outer.moveTo(0, LY - 4.6);
+    outer.quadraticCurveTo(1.55, LY - 2.4, 1.55, LY - 0.6);
+    outer.lineTo(1.55, LY + 2.7);
+    outer.absellipse(0, LY + 2.7, 1.55, 1.95, 0, Math.PI, false);
+    outer.lineTo(-1.55, LY - 0.6);
+    outer.quadraticCurveTo(-1.55, LY - 2.4, 0, LY - 4.6);
+    outer.holes.push(slotPath(0.78, LY - 0.3, LY + 2.7, 1.25, new THREE.Path()));
+    const geo = new THREE.ExtrudeGeometry(outer, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.14, bevelSegments: 2, curveSegments: 14 });
+    geo.translate(0, 0, -0.05);
+    balStone(geo);
+  }
+  {
+    // dentro da fenda: a luz fria da passagem (mais clara na altura dela, apagando para cima e para as bordas)
+    const sh = slotPath(0.8, LY - 0.3, LY + 2.7, 1.27, new THREE.Shape()) as THREE.Shape;
+    const geo = new THREE.ShapeGeometry(sh, 14);
+    const p = geo.attributes.position as THREE.BufferAttribute;
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + 0.8) / 1.6, (p.getY(i) - (LY - 0.3)) / 4.3);
+    geo.translate(0, 0, 0.05);
+    geo.applyMatrix4(bal.matrixWorld);
+    const c = document.createElement('canvas');
+    c.width = 16;
+    c.height = 32;
+    const g = c.getContext('2d')!;
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 16; x++) {
+        const v = 1 - y / 31;
+        const e = Math.abs(x + 0.5 - 8) / 8;
+        const k = (0.35 + 0.65 * Math.exp(-((v - 0.32) ** 2) / 0.05)) * (1 - 0.55 * e * e) * (1 - 0.75 * ss0(v, 0.55, 1));
+        const l = Math.round(30 + 200 * k);
+        g.fillStyle = `rgb(${l},${l},${l + 6})`;
+        g.fillRect(x, y, 1, 1);
+      }
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: pxTex(c, false), fog: true, color: new THREE.Color(1.7, 1.7, 1.85) }));
+    kit.group.add(m);
   }
   const scribe = makeScribeRig();
   void scribe.ready.then((ok) => ok && adoptLayers(kit.group, scribe.group));
-  const sp = new THREE.Vector3(LX, LEDGE_Y, LZ).addScaledVector(lf, 2.2);
+  const sp = toW(0.1, LY, 1.12);
   scribe.group.position.copy(sp);
-  scribe.group.rotation.y = Math.atan2(lf.x, lf.z);
+  {
+    // ela olha para fora da fenda, virada um pouco para o lugar do acusado (a luz); não para a cátedra
+    const out = Math.atan2(ln.x, ln.z);
+    const toL = Math.atan2(LIGHT.x - sp.x, LIGHT.z - sp.z);
+    let dd = toL - out;
+    dd = Math.atan2(Math.sin(dd), Math.cos(dd));
+    scribe.group.rotation.y = out + THREE.MathUtils.clamp(dd, -0.4, 0.4);
+  }
   scribe.setKey?.(true); // (cap. 7: a chave já foi vista no cap. 4; daqui de longe não se lê)
   kit.group.add(scribe.group);
-  // a luz dela (o pintor: um ponto de luz, o resto em penumbra): fria, de cima e da frente
-  const herL = kit.light(sp.x + lf.x * 2.0, LEDGE_Y + 2.4, sp.z + lf.z * 2.0, 0xc8c8d4, 12);
+  // a luz dela (o pintor: um ponto de luz, o resto em penumbra): fria e fraca, de cima e da frente
+  const hp = toW(0.2, LY + 1.3, 3.1);
+  const herL = kit.light(hp.x, hp.y, hp.z, 0xc8c8d4, 10);
   herL.range = 6;
   // o desgaste do cap. 7 (DIRECAO_DE_ARTE.md §10.2): um pouco de pó de giz caindo da barra; de longe quase não se vê
   const chalkDust = makeStream(26, 0xd8d6cc, 4061);
@@ -453,6 +619,7 @@ export function buildJuiz(ctx: Ctx): Room {
     const b = (J?.breath != null ? J.breath : breathAt(t)) * quiet;
     const ex = (J?.breath != null ? (J.breath > 0.6 ? 0.8 : 0) : exhaleAt(t)) * quiet;
     breathL.intensity = 1.2 + 9 * b;
+    washBreath.opacity = 0.2 * b; // (o sopro sobe pela estela)
     (mouthBreath.material as THREE.MeshBasicMaterial).opacity = 0.06 + 0.3 * b;
     puff.u.uOn.value = ex * 0.75;
     // a voz
@@ -466,6 +633,7 @@ export function buildJuiz(ctx: Ctx): Room {
     ruleGold.scale.x = Math.max(0.001, ruleK);
     (ruleGold.material as THREE.MeshBasicMaterial).opacity = 0.9 * vOn;
     voiceL.intensity = 5 * vOn;
+    washVoice.opacity = 0.13 * vOn * stemK;
     // a linha: talhada palavra a palavra quando a luz chega; acesa atrás da ponta; apaga; a pedra se fecha
     const run = E < T_RULE ? 0 : Math.min(totalUnits, (E - T_RULE) / GLYPH_S);
     const close = E < 0 ? 1 : ss(E, T_CLOSE, T_CLOSE + 1.6);
@@ -488,16 +656,17 @@ export function buildJuiz(ctx: Ctx): Room {
     tipPos.copy(voice.start).lerp(voice.end, run / totalUnits);
     tip.position.set(tipPos.x, lineY, zB + 0.15);
     (tip.material as THREE.SpriteMaterial).opacity = writing ? 0.85 + 0.15 * Math.sin(t * 23) : 0;
-    chips.u.uO.value.set(tipPos.x, lineY - LSIZE * 0.3, zB + 0.05);
+    chips.u.uO.value.set(tipPos.x, lineY - LSIZE * 0.35, zB + 0.05);
     chips.u.uOn.value = writing ? 1 : 0;
     // os ecos: no silêncio, cabeça baixa; quando ele fala, erguem a cabeça (cada um no seu tempo)
     for (const e of ecos) {
       const want = speaking && E > e.lag ? 1 : 0;
       e.look = J?.speak != null ? want : e.look + (want - e.look) * Math.min(1, dt * 1.4);
       e.e.update(0.5 * e.look * 10);
+      e.e.gain(1.7 + 1.5 * e.look); // (quando ele fala, eles acendem)
     }
-    // ela: a silhueta do Poço (debruçada na mureta, a mão pousada), de cabeça baixa. Não olha para ele
-    scribe.animate(dt, t, { lean: 0.45, headPitch: 1.1, rest: 1, ledgeY: 0.86, press: 0.2 });
+    // ela: a silhueta do Poço (debruçada no peitoril, a mão pousada), de cabeça baixa. Não olha para ele
+    scribe.animate(dt, t, { lean: 0.45, headPitch: 1.1, rest: 1, ledgeY: 0.68, press: 0.2 });
   });
 
   kit.bake();
@@ -505,10 +674,11 @@ export function buildJuiz(ctx: Ctx): Room {
 
   if (import.meta.env.DEV) {
     (globalThis as Record<string, unknown>).__estilo = () => ({
-      repouso: { p: [0.4, 1.62, 4.2], t: [0.0, 7.4, -12.5], fov: 62 },
-      fala: { p: [0.3, 1.62, 2.0], t: [0.0, 7.9, -12.8], fov: 54 },
-      ela: { p: [-11, 7.8, -5.5], t: [-15.8, 9.4, -9.4], fov: 40 },
-      larga: { p: [-6.5, 1.7, 4.5], t: [-6.0, 7.0, -12.0], fov: 66 },
+      // (de BAIXO: do lugar do acusado, na altura do olho; a régua é o eco de pé no pé dos degraus)
+      repouso: { p: [0.6, 1.6, 0.5], t: [-0.3, 5.6, -13.0], fov: 72 },
+      fala: { p: [0.3, 1.6, -4.6], t: [0.0, 8.9, -13.0], fov: 58 },
+      ela: { p: [-9.5, 6.5, -5.5], t: [-15.6, 9.6, -11.8], fov: 40 },
+      larga: { p: [-2.5, 1.6, 2.5], t: [-2.0, 8.0, -12.5], fov: 72 },
     });
   }
 

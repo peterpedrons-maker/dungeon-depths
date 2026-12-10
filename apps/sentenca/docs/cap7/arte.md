@@ -39,3 +39,22 @@ olho junta as duas marcas e o losango numa fileira; no quadro lê como trono, n�
 pontinho gasto do marfim vira um ponto vermelho dentro do glifo aceso na paleta do cap. 7 (a paleta não tem marrom). De passagem, os ecos não
 cintilavam (o relógio do shader era uma cópia): corrigido em `ecos.ts` com `share`. **Não testado:** desempenho medido no celular (só abri uma
 vez a 844×390 com toque: roda).
+
+**A melhorada do Juiz (pedido do Pedro; capturas em `juiz2/` na pasta de rascunho, todas de baixo, na altura do olho, do lugar do acusado ou
+de trás dele).** Quatro pontos. **A escala:** as câmeras saíram da altura do assento e foram para o chão (1,6 m), e os ecos agora ficam no pé
+dos degraus: um de pé, colado no 1º degrau, é a régua (um corpo de gente ao lado de um degrau de 1 m e de um assento a 5,6 m). **A forma:** o
+espaldar virou uma **estela que sobe até sumir** (até 41 m, estreitando de ±4,7 para ±3,85 m), com uma laje mais larga e mais baixa atrás dela
+(a silhueta em degraus contra a concha); a pedra escurece para cima (o poço não chega lá), e a luz que o disco devolve **sobe pela estela** num
+degradê somado, que clareia no sopro (marfim) e quando ele fala (dourado). Os braços deixaram de ser almofadas: cada um é um **talude** (largo no
+pé, estreito em cima, pelo lado de fora), de frente reta (a marca), quina chanfrada e uma rampa que sobe até encostar na estela (braço e espaldar
+uma pedra só), com um contraforte mais baixo, também em talude, por fora; o assento ganhou uma laje grossa que sobra na frente (a linha de sombra
+diz "assento"). Nada cúbico, nada de pontos, nenhum rosto (as marcas ficam abaixo da boca, a frase acima: não fecham olhos e boca). **A frase:**
+talhada de uma borda à outra da estela (o símbolo com ~1 m, antes 0,86 m numa estela de 6,8 m; agora a linha tem ~8 m), mais alta (o risco a
+10 m, a haste da boca até ele com 1,75 m e mais grossa): a fala sai do losango, sobe e se abre na pedra. **Ela e os ecos:** a mureta que
+flutuava virou uma **varanda talhada na concha**: a pedra incha em volta de uma fenda alta de topo em arco, desce afinando por baixo da mísula
+até sumir na parede (piso, mísula e fenda são uma peça), e dentro da fenda há a luz fria da passagem de onde ela veio, de modo que a silhueta
+dela se lê contra ela; o peitoril baixou para 0,72 m (de baixo, o corpo dela aparece) e a luz fraca dela desceu para achar o manto e a mísula.
+Os ecos ganharam um brilho (`gain` em `ecos.ts`, opcional; o cap. 3 continua igual), mais pontos (270 a 300) e uma sombra de contato; quando
+ele fala, eles **acendem** (o brilho quase dobra) e erguem o rosto para a estela, cada um no seu tempo. Mantidos: a respiração de 9 s, o
+losango, o pó, a paleta do cap. 7. **Não testado:** desempenho medido no celular (abri uma vez a 844×390 com toque: roda e os ecos leem
+ainda melhor, os pixels são maiores).

@@ -113,10 +113,12 @@ export interface EcoOpts {
   color?: number;
   seed?: number;
   fade?: [number, number]; // a parte do laço em que ele aparece inteiro (fora dela, dissolve); padrão: o laço inteiro
+  gain?: number; // o brilho dos pontos (1 = o de sempre; mais = mais pontos acesos ao mesmo tempo); `Eco.gain()` muda na hora
 }
 export interface Eco {
   points: THREE.Points;
   update(t: number): void;
+  gain(v: number): void;
 }
 
 export function makeEco(o: EcoOpts): Eco {
@@ -153,10 +155,10 @@ export function makeEco(o: EcoOpts): Eco {
   geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 2));
   // (`share`: o `withFog` copia os valores, e sem isto o relógio ficava parado e os pontos não cintilavam nem tremiam)
   const mat = share(new THREE.ShaderMaterial({
-    uniforms: withFog({ uT: fxClock, uDim: fxDim, uColor: { value: new THREE.Color(o.color ?? 0xdcdcc8) }, uFade: { value: 1 } }),
+    uniforms: withFog({ uT: fxClock, uDim: fxDim, uColor: { value: new THREE.Color(o.color ?? 0xdcdcc8) }, uFade: { value: 1 }, uGain: { value: o.gain ?? 1 } }),
     vertexShader: `
       ${FOG_PARS}
-      uniform float uT; uniform float uFade;
+      uniform float uT; uniform float uFade; uniform float uGain;
       attribute vec2 aSeed;
       varying float vA;
       void main(){
@@ -170,12 +172,12 @@ export function makeEco(o: EcoOpts): Eco {
         float tw = 0.5 + 0.5 * sin(uT * (0.7 + fract(k * 2.1) * 1.6) + k * 20.0);
         float on = step(aSeed.x, uFade); // a dissolução pontilhada: cada ponto some no seu limiar
         tw = tw * tw * tw;
-        vA = on * (0.12 + 0.7 * tw) * ${fogFade('-mv.z')}; // (quase sempre fraco, de vez em quando aceso: poeira, não corpo)
+        vA = on * (0.12 + 0.7 * tw) * uGain * ${fogFade('-mv.z')}; // (quase sempre fraco, de vez em quando aceso: poeira, não corpo)
       }`,
     fragmentShader: `
       uniform vec3 uColor; uniform float uDim;
       varying float vA;
-      void main(){ if (vA < 0.1) discard; gl_FragColor = vec4(uColor * vA * uDim, 1.0); }`,
+      void main(){ if (vA < 0.1) discard; gl_FragColor = vec4(uColor * min(vA, 1.0) * uDim, 1.0); }`,
     transparent: false,
     depthWrite: false,
     fog: true,
@@ -255,5 +257,5 @@ export function makeEco(o: EcoOpts): Eco {
     geo.attributes.position.needsUpdate = true;
   };
   update(0);
-  return { points, update };
+  return { points, update, gain: (v: number) => void (mat.uniforms.uGain.value = v) };
 }
