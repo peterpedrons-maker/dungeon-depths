@@ -21,7 +21,7 @@
 8. [Combate](#8-combate)
 9. [Itens e equipamento](#9-itens-e-equipamento)
 10. [Refino](#10-refino)
-11. [Bônus e pedras](#11-bônus-e-pedras)
+11. [Modificadores e aprimoramento arcano](#11-modificadores-e-aprimoramento-arcano)
 12. [Drop](#12-drop)
 13. [Inventário, armazém e comércio](#13-inventário-armazém-e-comércio)
 14. [Consumíveis](#14-consumíveis)
@@ -52,7 +52,7 @@ O que separa este jogo de um MMO moderno, e que deve guiar toda decisão:
    - o refino pode destruir o item;
    - a morte tira XP;
    - quem mata inocentes pode derrubar equipamento ao morrer.
-4. **Escassez:** livros de skill, pedras e itens com bons bônus são raros. Ter um item bom
+4. **Escassez:** livros de skill, fragmentos arcanos e itens com bons modificadores são raros. Ter um item bom
    significa ter trabalhado ou negociado muito por ele.
 5. **A economia é dos jogadores:** a loja do NPC só vende o básico. O resto se compra e vende de
    jogador pra jogador, nas barracas da cidade.
@@ -407,7 +407,7 @@ secundários. Os primários nunca entram direto numa fórmula de dano; eles alim
 
 #### Secundários
 
-São muitos, então ficam agrupados. **Itens, bônus, pedras, refino e buffs só mexem em
+São muitos, então ficam agrupados. **Itens, modificadores, aprimoramentos, refino e buffs só mexem em
 secundários.**
 
 | Grupo | Secundário | Vem de (primário) | Também vem de | Limite |
@@ -415,18 +415,19 @@ secundários.**
 | **Ataque** | Ataque físico | FOR (corpo a corpo) / DES (distância) | Arma, refino, bônus, buff | — |
 | | Ataque mágico | INT | Arma, refino, bônus, buff | — |
 | | Velocidade de ataque | DES (pouco) | Bônus, poção, buff | +100% |
-| | Chance de crítico | DES (pouco) | Bônus, pedra, buff | 50% |
+| | Chance de crítico (taxa: % dos golpes que saem críticos) | DES (pouco) | Modificador, aprimoramento, buff | **50%**, ampliável pelo "Limite de crítico" |
+| | **Limite de crítico** (aumenta o teto acima) | — | Modificador raro, aprimoramento, skill passiva | **+20%** (teto absoluto: 70%) |
 | | Dano crítico | — | Bônus | +150% |
-| | Precisão | DES | Bônus, pedra | — |
-| | Penetração (ignora defesa) | — | Bônus, pedra | 40% |
+| | Precisão | DES | Modificador, aprimoramento | — |
+| | Penetração (ignora defesa) | — | Modificador, aprimoramento | 40% |
 | | Dano contra espécie (monstro, morto-vivo, animal, demônio, jogador) | — | Bônus | +50% cada |
 | | Dano de skill / Dano de ataque básico | — | Bônus | +50% |
 | **Defesa** | HP máximo | VIT | Armadura, bônus, buff | — |
 | | Defesa física | VIT (pouco) | Armadura, refino, bônus, buff | — |
 | | Resistência mágica | INT (pouco) | Armadura, bônus | 60% |
-| | Esquiva | DES | Bônus, pedra, buff | 40% |
+| | Esquiva | DES | Modificador, aprimoramento, buff | 40% |
 | | Bloqueio (com escudo) | — | Escudo, bônus | 40% |
-| | Resistências (fogo, gelo, raio, veneno, flecha, espada…) | — | Bônus, pedra | 60% cada |
+| | Resistências (fogo, gelo, raio, veneno, flecha, espada…) | — | Modificador, aprimoramento | 60% cada |
 | | Redução de dano crítico recebido | — | Bônus | 50% |
 | **Recurso** | MP máximo | INT | Bônus, buff | — |
 | | Regeneração de HP / MP | VIT / INT | Bônus, comida, buff | — |
@@ -493,8 +494,8 @@ Sempre a mesma, pra não ter ambiguidade:
   - Até o nível 30 se compra no NPC; depois, só drop e comércio.
 - **Itens com nome** (únicos de chefe), com visual exclusivo.
 - **Restrição:** classe, nível mínimo e **requisito de atributo** em todo equipamento (ver [Dois tipos de arma por classe](#dois-tipos-de-arma-por-classe)).
-- **O valor está no refino e nos bônus** (seções 10 e 11). Raridade por cor existe, mas o que
-  diferencia um item "endgame" de verdade é o **+9 com 5 bônus bons**.
+- **O valor está no refino, no grau e nos aprimoramentos** (seções 10 e 11). O que diferencia um
+  item "endgame" de verdade é **+9, grau Lendário e 2 aprimoramentos bem-sucedidos**.
 
 ---
 
@@ -524,83 +525,94 @@ de monstros e Pedras Corrompidas).
 
 ---
 
-## 11. Bônus e pedras
+## 11. Modificadores e aprimoramento arcano
+
+Inspirado no sistema do Cabal: **poucos modificadores por item, e o que muda entre um item fraco e
+um forte é a *qualidade* do modificador, não a quantidade.** Nada de item com 10 atributos.
 
 ### Anatomia de um item
 
-Todo equipamento tem **4 camadas**. Só as duas primeiras são fixas pelo tipo do item:
-
 | Camada | O que é | De onde vem | Muda? |
 |---|---|---|---|
-| **1. Base** | Ataque base (ou defesa base), precisão base, requisitos de atributo e nível | Tipo do item + nível do item | Nunca |
-| **2. Refino** | Multiplicador da base (+0 a +9) | Ferreiro ([seção 10](#10-refino)) | Sobe (ou o item quebra) |
-| **3. Modificadores** | Atributos **secundários** extras (bônus) | Drop, produção, Pedra de Adição, Pergaminho de Encantamento | Sorteáveis de novo |
-| **4. Pedras** | Encaixes com pedras de atributo secundário | Pedras Corrompidas e chefes | Permanentes |
+| **1. Base** | Ataque/defesa base, precisão base, requisitos de atributo e nível | Tipo e nível do item | Nunca |
+| **2. Grau** | Normal, Mágico, Raro, Épico ou Lendário: define a **força** dos modificadores | Sorteado no drop/produção | Nunca |
+| **3. Modificadores de drop** | **0 a 2** atributos secundários, sorteados | Drop ou produção | Nunca (vêm com o item) |
+| **4. Encaixes de aprimoramento** | **0 a 2** espaços onde o jogador **escolhe** o atributo | Vêm com o item; o Extensor adiciona | O jogador preenche |
+| **5. Refino** | +0 a +9, multiplica a base | Ferreiro ([seção 10](#10-refino)) | Sobe (ou o item quebra) |
 
-O "pesada × precisa" da [seção 3](#dois-tipos-de-arma-por-classe) mexe só na camada 1. Duas
-Daikatanas do mesmo nível têm a mesma base, mas os modificadores, o refino e as pedras fazem uma
-valer muito mais que a outra.
+**Máximo absoluto por item: 2 modificadores de drop + 2 aprimoramentos = 4 atributos extras**, além
+da base e do refino. Isso mantém os números legíveis e o equilíbrio sob controle.
 
-### Limites de modificadores
+### Grau: a qualidade, não a quantidade
 
-| Regra | Valor |
+Todos os graus podem vir com os mesmos 0 a 2 modificadores. **O grau decide o valor de cada um:**
+
+| Grau | Cor | Chance no drop | Multiplicador | Ex.: HP máx. | Ex.: Chance de crítico | Ex.: Ataque |
+|---|---|---|---|---|---|---|
+| **Normal** | Branco | Comum | 1× | +20 | +1% | +4 |
+| **Mágico** | Azul | Incomum | 2,5× | +50 | +2% | +10 |
+| **Raro** | Amarelo | Raro | 4,5× | +90 | +3% | +18 |
+| **Épico** | Roxo | Muito raro | 6,5× | +130 | +4% | +26 |
+| **Lendário** | Laranja | Raríssimo / chefe | 9× | +180 | +5% | +36 |
+
+- Os valores dos exemplos são do **nível de item 50**. Itens de nível menor têm valores
+  proporcionalmente menores.
+- **Quantos modificadores de drop vêm**, igual pra todos os graus: 0 (40%), 1 (45%) ou 2 (15%).
+- Cada modificador sai **só da lista do seu espaço** (tabela abaixo) e **não se repete** no mesmo
+  item.
+- O grau também melhora levemente a **base** (+0% a +10% de ataque/defesa), pra um Lendário "sem
+  sorte" nos modificadores ainda valer algo.
+
+### Aprimoramento arcano (os 2 encaixes)
+
+É onde o jogador **escolhe** o que quer no item.
+
+- **Encaixes:** o item nasce com **0, 1 ou 2 encaixes** (sorteado, independente do grau).
+  - O **Extensor de Encaixe** (raro) adiciona 1, até o máximo de 2.
+  - Um item de 2 encaixes "virgem" vale muito no mercado.
+- **Como preencher:** na **Alquimista** da cidade, com 3 coisas:
+  1. **Pergaminho de Opção:** define **qual atributo** vai no encaixe (ex.: "Opção: Chance de
+     crítico"). Existe um pergaminho por atributo da lista do espaço. Caem de monstros e Pedras
+     Corrompidas, e alguns são vendidos.
+  2. **Fragmentos Arcanos**, de **1 a 10**. Quanto mais, maior a chance de sucesso e de sair o
+     valor mais alto. O grau do fragmento (Baixo, Médio, Alto, Supremo) tem que combinar com o nível
+     do item.
+  3. **Ouro.**
+- **Resultado:**
+  - **Sucesso:** o encaixe ganha o atributo escolhido em **nível 1, 2 ou 3** (mais fragmentos
+    deixam o nível 3 mais provável).
+  - **Falha:** perde o pergaminho e os fragmentos, e o encaixe continua vazio.
+  - O item **nunca quebra** no aprimoramento. Esse risco fica no refino.
+- **Limpar um encaixe:** o **Pó de Dissolução** esvazia 1 encaixe pra tentar de novo, o que perde o
+  que estava nele.
+- **Valores do aprimoramento:** fixos por nível (1, 2, 3), não dependem do grau do item. Exemplos no
+  nível de item 50:
+  - HP: +60 / +100 / +150;
+  - Chance de crítico: +2% / +3% / +4%.
+
+  O aprimoramento é poderoso, mas um modificador de drop Lendário ainda é o melhor possível.
+- **Opções exclusivas de aprimoramento:** alguns atributos **só** entram por aprimoramento, nunca no
+  drop. Por exemplo, **Limite de crítico +1% a +3%** e **Dano em skills +2% a +5%**. Isso dá motivo
+  pra caçar os pergaminhos certos.
+
+### Lista de atributos por espaço
+
+| Espaço | Atributos possíveis (drop e aprimoramento) |
 |---|---|
-| **Máximo de modificadores normais por item** | **5** |
-| **Modificador especial** (6º espaço) | **1**, só em itens **Épicos e Lendários**, liberado com um item raríssimo ("Selo Ancestral"); vem de uma lista própria, mais forte |
-| **Encaixes de pedra** | Arma e armadura do peito: até **3**; outras peças: até **2**; joias: **0** |
-| **Repetição** | **O mesmo modificador não aparece 2 vezes no mesmo item** |
-| **Valor de cada modificador** | Sorteado numa faixa que cresce com o nível do item (ex.: crítico 1–4% no nível 10, 4–10% no nível 60) |
-| **Limite final** | O total no personagem obedece aos limites de cada secundário ([seção 7](#atributos-primários--secundários)); o excesso não conta |
-
-**Quantos modificadores o item traz ao cair ou ao ser produzido** (o resto se adiciona depois com
-Pedra de Adição, até 5):
-
-| Raridade | No drop | Na produção (NPC) |
-|---|---|---|
-| Comum | 0 | 0–1 |
-| Incomum | 1–2 | 1–2 |
-| Raro | 2–3 | 2–3 |
-| Épico | 3–4 | 3 (não passa de Épico) |
-| Lendário | 4–5, com chance pequena do 6º especial já liberado | — (só de chefe) |
-
-### De onde sai cada modificador (lista por espaço)
-
-Cada espaço sorteia **só da sua lista**, pra peça ter identidade:
-
-| Espaço | Modificadores possíveis |
-|---|---|
-| **Arma** | Ataque físico/mágico %, precisão, chance de crítico, dano crítico, penetração, velocidade de ataque/conjuração, dano contra espécie (monstro, morto-vivo, animal, demônio, jogador), dano de skill, dano do ataque básico, roubo de vida/mana, chance de atordoar/desacelerar/envenenar |
+| **Arma** | Ataque físico/mágico, precisão, chance de crítico, dano crítico, penetração, velocidade de ataque/conjuração, dano contra espécie (monstro, morto-vivo, animal, demônio, jogador), dano do ataque básico, roubo de vida/mana · *só aprimoramento:* limite de crítico, dano em skills |
 | **Peito, pernas, cabeça** | HP máx., defesa, resistência mágica, resistências por elemento/tipo, redução de dano crítico recebido, regeneração de HP |
-| **Ombros, mãos, pés** | Esquiva, velocidade de movimento, velocidade de ataque (mãos), precisão (mãos), resistências |
+| **Ombros, mãos, pés** | Esquiva, velocidade de movimento, velocidade de ataque (mãos), precisão (mãos), resistências · *só aprimoramento (mãos):* limite de crítico |
 | **Escudo** | Bloqueio, defesa, HP máx., resistências, redução de dano à distância |
 | **Costas (capa)** | Resistência mágica, esquiva, velocidade de movimento, resistências |
-| **Joias** (colar, brincos, bracelete, anéis) | MP máx., regeneração, força de buff/cura, bônus de XP/drop/ouro, crítico, resistências |
+| **Joias** (colar, brincos, bracelete, anéis) | MP máx., regeneração, força de buff/cura, bônus de XP/drop/ouro, chance de crítico, resistências · joias **não têm encaixes** |
 
-"Dano contra morto-vivo" pode, sim, aparecer como **modificador sorteado** numa arma. A arma nunca
-nasce com ele por tipo: a Maça não tem isso fixo, mas uma Maça pode ter tido sorte no sorteio.
-
-### Ferramentas de modificador
-
-- **Pedra de Adição:** adiciona 1 modificador aleatório da lista do espaço, até 5. Chance de
-  sucesso de 70% (cai pra 40% no 5º). Se falhar, só perde a pedra.
-- **Pergaminho de Encantamento:** sorteia de novo **todos** os modificadores normais, mantendo a
-  quantidade. É o grind do "item perfeito".
-- **Pergaminho de Ajuste** (raro): sorteia de novo só o **valor** de 1 modificador escolhido,
-  mantendo o tipo.
-- **Selo Ancestral** (raríssimo): libera o 6º modificador especial num Épico/Lendário.
-
-### Pedras (encaixes)
-
-- **Pedras** caem das Pedras Corrompidas e de chefes: Pedra do Crítico, da Penetração, da Esquiva,
-  da Vida…
-- Cada uma tem nível de **+0 a +4**, refinada no Alquimista com chance de falha.
-- Colocar pedra é permanente. Tirar destrói a pedra.
-- Pedras **somam com os modificadores**, inclusive do mesmo tipo (a regra "sem repetição" vale só
-  entre modificadores). O limite final do secundário continua valendo.
+- **Limite de crítico** só existe em arma e mãos, por aprimoramento, e em passivas de skill. Assim,
+  passar de 50% de crítico é um objetivo de fim de jogo.
 
 > 🟡 **Decidir:**
-> - 5 modificadores + 1 especial + até 3 pedras está bom, ou muito/pouco?
-> - Os modificadores de "chance de atordoar/envenenar" ficam na lista da arma, ou só nas skills?
+> - 0–2 modificadores de drop + 0–2 encaixes de aprimoramento (máx. 4 extras) está bom?
+> - Teto de crítico: 50% ampliável até 70% (proposto) ou outro número?
+> - Joias sem encaixes (proposto), ou com 1?
 
 ---
 
@@ -619,7 +631,9 @@ nasce com ele por tipo: a Maça não tem isso fixo, mas uma Maça pode ter tido 
 | Poções, materiais comuns | Comum |
 | Equipamento do nível do mapa | ~1% por monstro |
 | Livro de Técnica | ~0,1% em monstros 30+; mais alto em Pedras Corrompidas |
-| Pedras (encaixe) | Só de Pedras Corrompidas e chefes |
+| Fragmentos Arcanos | Comum em Pedras Corrompidas; raro em monstros |
+| Pergaminho de Opção | ~0,2% em monstros; mais em Pedras Corrompidas e chefes |
+| Extensor de Encaixe | ~0,02%; chefes |
 | Pedra da Alma | ~0,05% em mapas 60+ |
 | Item com nome (chefe) | 2 a 10% por chefe |
 
@@ -666,7 +680,7 @@ nasce com ele por tipo: a Maça não tem isso fixo, mas uma Maça pode ter tido 
 - **Pergaminhos:**
   - de retorno à cidade;
   - de localização (volta pra um ponto marcado);
-  - Bênção, Encantamento e Renovação (vistos acima).
+  - Bênção, Renovação, Opção, Extensor de Encaixe e Pó de Dissolução (vistos acima).
 - **Comida** feita pela pesca e coleta, com buffs leves e longos.
 
 ---
@@ -677,7 +691,7 @@ Estilo oldschool: **a produção passa por NPCs e materiais**, não por um siste
 
 | Life skill | Como funciona | Produz |
 |---|---|---|
-| **Pesca** | Isca + vara, num rio ou lago; um minigame simples de "fisgar". O nível da pesca sobe com o uso | Peixes (comida); peixes raros que, ao abrir, têm itens (anéis, pedras, ouro) |
+| **Pesca** | Isca + vara, num rio ou lago; um minigame simples de "fisgar". O nível da pesca sobe com o uso | Peixes (comida); peixes raros que, ao abrir, têm itens (anéis, fragmentos arcanos, ouro) |
 | **Mineração** | Picareta nos veios das cavernas e montanhas | Minério, usado no refino e pra fazer joias no Joalheiro |
 | **Coleta de ervas** | Nos campos e florestas | Ervas, levadas ao Alquimista pra virar poções e elixires |
 | **Esfolar** | Em monstros-fera | Couro, pra armaduras de couro no Artesão |
@@ -716,7 +730,7 @@ dividir os jogadores).
 **Pedras Corrompidas** (a mecânica central de grind):
 - pedras grandes que **surgem aleatoriamente** nos mapas, conforme o nível do mapa;
 - quando você as ataca, **chamam ondas de monstros** pra defendê-las;
-- ao quebrar, dão um **drop farto**: Livros de Técnica, pedras de encaixe, materiais de refino,
+- ao quebrar, dão um **drop farto**: Livros de Técnica, Fragmentos Arcanos, Pergaminhos de Opção, materiais de refino,
   ouro e itens;
 - são a principal fonte de progresso, e o grupo as disputa.
 
@@ -839,7 +853,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
   - taxa ao abrir barraca;
   - criação de guilda, terra da guilda;
   - teleporte por NPC entre mapas.
-- **Itens de valor real** (livros, pedras, pergaminhos de bênção, itens +9) viram a "moeda forte"
+- **Itens de valor real** (livros, fragmentos, pergaminhos de opção e de bênção, itens +9, itens com 2 encaixes) viram a "moeda forte"
   entre jogadores.
 - **Limites de ouro** por personagem (ex.: 2 bilhões) pra evitar exploração.
 
@@ -882,7 +896,7 @@ A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 - [ ] Doutrinas no nível 5 com **todas as 6 skills de doutrina** + buffs, evolução Normal → Mestre (livros)
 - [ ] Drop no chão com ouro, poções, equipamento, livros e pedras
 - [ ] Inventário em grade (45), armazém, NPC loja e **Ferreiro com refino +0 a +9**
-- [ ] Bônus (Pedra de Adição, Pergaminho de Encantamento)
+- [ ] Graus (Normal → Lendário), modificadores de drop e aprimoramento arcano (2 encaixes)
 - [ ] Perda de XP ao morrer
 - [ ] Missões de nível a cada 5 níveis
 - [ ] Save no navegador
@@ -914,4 +928,4 @@ Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
 | 14 | Plataforma | PC primeiro? | Sim |
 | 15 | Armas | Duplas e números do modelo "pesada × precisa" | ✅ Modelo decidido; Guerreiro: Montante × Daikatana; validar as outras duplas |
 | 16 | Atributos | Equipamento dá primário? Limites dos secundários? | Não, só secundário; limites como na tabela |
-| 17 | Modificadores | Até 5 + 1 especial + 3 pedras? Atordoar/envenenar como modificador? | Sim; sim, com chance baixa |
+| 17 | Modificadores | 0–2 de drop + 0–2 de aprimoramento? Teto de crítico 50% → 70%? Joias com encaixe? | Sim; sim; não |
