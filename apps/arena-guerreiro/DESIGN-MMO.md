@@ -21,7 +21,7 @@
 8. [Combate](#8-combate)
 9. [Itens e equipamento](#9-itens-e-equipamento)
 10. [Refino](#10-refino)
-11. [Modificadores e gravação rúnica](#11-modificadores-e-gravação-rúnica)
+11. [Modificadores e gravação](#11-modificadores-e-gravação)
 12. [Drop](#12-drop)
 13. [Inventário, armazém e comércio](#13-inventário-armazém-e-comércio)
 14. [Consumíveis](#14-consumíveis)
@@ -52,7 +52,7 @@ O que separa este jogo de um MMO moderno, e que deve guiar toda decisão:
    - o refino pode destruir o item;
    - a morte tira XP;
    - quem mata inocentes pode derrubar equipamento ao morrer.
-4. **Escassez:** livros de skill, cinzéis, inscrições raras e itens com bons modificadores são raros. Ter um item bom
+4. **Escassez:** livros de skill, cinzéis, pergaminhos de gravação raros e itens com bons modificadores são raros. Ter um item bom
    significa ter trabalhado ou negociado muito por ele.
 5. **A economia é dos jogadores:** a loja do NPC só vende o básico. O resto se compra e vende de
    jogador pra jogador, nas barracas da cidade.
@@ -415,8 +415,8 @@ secundários.**
 | **Ataque** | Ataque físico | FOR (corpo a corpo) / DES (distância) | Arma, refino, bônus, buff | — |
 | | Ataque mágico | INT | Arma, refino, bônus, buff | — |
 | | Velocidade de ataque | DES (pouco) | Bônus, poção, buff | +100% |
-| | Chance de crítico (taxa: % dos golpes que saem críticos) | DES (pouco) | Modificador, gravação, buff | **50%**, ampliável pelo "Limite de crítico" |
-| | **Limite de crítico** (aumenta o teto acima) | — | Gravação (inscrição raríssima), skill passiva | **+20%** (teto absoluto: 70%) |
+| | Chance de crítico (taxa: % dos golpes que saem críticos) | DES (pouco) | Modificador, gravação, buff | **55%**, ampliável pelo "Limite de crítico" |
+| | **Limite de crítico** (aumenta o teto acima) | — | Gravação (pergaminho raríssimo), skill passiva | **+15%** (teto absoluto: 70%) |
 | | Dano crítico | — | Bônus | +150% |
 | | Precisão | DES | Modificador, gravação | — |
 | | Penetração (ignora defesa) | — | Modificador, gravação | 40% |
@@ -489,25 +489,25 @@ Sempre a mesma, pra não ter ambiguidade:
 **Proposta:**
 - **Espaços extras sem visual:** colar, brincos, bracelete e 2 anéis (só atributos).
 - **Faixas de material:** todo equipamento pertence a uma **faixa** (nível + material), com desenho
-  próprio pra cada arma e armadura, cada vez mais imponente. Os nomes são provisórios e nenhum vem de
-  outro jogo:
+  próprio pra cada arma e armadura, cada vez mais imponente. Os nomes seguem uma **progressão de
+  metal "realista"**, sem fantasia exagerada, e terminam no **Mítrio**:
 
   | Faixa | Nível | Faixa | Nível |
   |---|---|---|---|
-  | Ferro | 1 | Aço Lunar | 50 |
-  | Bronze | 10 | Obsidiana | 60 |
-  | Aço | 20 | Adamantita | 70 |
-  | Aço Temperado | 30 | Oricalco | 80 |
-  | Prata Rúnica | 40 | Astralita | 90 |
-  | | | Dracônico | 95 |
+  | Enferrujado | 1 | Aço Damasco | 50 |
+  | Bronze | 10 | Cobalto | 60 |
+  | Ferro | 20 | Platina | 70 |
+  | Aço | 30 | Tungstênio | 80 |
+  | Aço Temperado | 40 | Aço Negro | 90 |
+  | | | **Mítrio** | 95 |
 
-  Exemplo: "Montante de Aço" é nível 20 e qualquer monstro da faixa pode derrubar. Até a faixa
-  Aço Temperado se compra no NPC (sem encaixes); depois, só drop e comércio.
+  Exemplo: o "Montante de Ferro" é nível 20 e qualquer monstro da faixa pode derrubar. Até a faixa
+  Aço se compra no NPC (sem encaixes); depois, só drop e comércio.
 - **Itens com nome** (únicos de chefe), com visual exclusivo.
 - **Restrição:** classe, nível mínimo e **requisito de atributo** em todo equipamento (ver [Dois tipos de arma por classe](#dois-tipos-de-arma-por-classe)).
 - **O valor está no refino, no grau e na gravação** (seções 10 e 11). O item de fim de jogo de
-  verdade é **Dracônico +9, grau Lendário, 3 encaixes (com Cinzel Ancestral) e inscrições raríssimas
-  gravadas**.
+  verdade é **Mítrio +9, grau Lendário, 3 encaixes (com Cinzel Supremo) e pergaminhos raríssimos
+  gravados no nível 4**.
 
 ---
 
@@ -537,11 +537,11 @@ de monstros e Pedras Corrompidas).
 
 ---
 
-## 11. Modificadores e gravação rúnica
+## 11. Modificadores e gravação
 
 Poucos modificadores por item: **o que muda entre um item fraco e um forte é a *qualidade* do
-modificador, não a quantidade.** A meta de fim de jogo é o **3º encaixe** e as **inscrições
-raríssimas**. Os nomes deste sistema são nossos: nada de nomes copiados de outro jogo.
+modificador, não a quantidade.** A meta de fim de jogo é o **3º encaixe** e os **pergaminhos de
+gravação raríssimos**.
 
 ### Anatomia de um item
 
@@ -574,53 +574,72 @@ Todos os graus podem vir com os mesmos 0 a 2 modificadores. **O grau decide o va
   item.
 - O grau também melhora levemente a **base** (+0% a +10%), pra um Lendário "sem sorte" nos
   modificadores ainda valer algo.
+- **Os modificadores de drop são definitivos.** O tipo e o valor ficam como o item caiu, sem
+  pergaminho pra sortear de novo, e o valor é sempre o do grau do item. Quem quiser mudar o item
+  usa os encaixes (gravação) e o refino, que são camadas separadas.
 - Um drop Lendário tem **feixe de luz laranja, som próprio e anúncio no chat do mapa**.
+
+### Tiers: os mesmos 5 em tudo
+
+**Todo item de progressão** (Cinzel, Pergaminho de Gravação, Essência Rúnica, materiais de refino)
+usa os **mesmos 5 tiers**, sempre ligados ao nível do equipamento em que funciona:
+
+| Tier | Funciona em itens até o nível | Faixas de material |
+|---|---|---|
+| **Baixo** | 20 | Enferrujado, Bronze, Ferro |
+| **Médio** | 40 | Aço, Aço Temperado |
+| **Alto** | 60 | Aço Damasco, Cobalto |
+| **Altíssimo** | 80 | Platina, Tungstênio |
+| **Supremo** | 95+ | Aço Negro, Mítrio |
+
+Ex.: "Cinzel (Alto)", "Pergaminho de Gravação: Taxa Crítica (Supremo)", "Essência Rúnica (Médio)".
 
 ### Encaixes rúnicos
 
 - **Ao cair**, o item vem com **0, 1 ou 2 encaixes** (sorteado, independente do grau): 0 (50%),
   1 (35%) ou 2 (15%).
 - **O máximo é 3.**
-- **Cinzel Rúnico** (o extensor):
+- **Cinzel** (o extensor):
   - abre **+1 encaixe** com **100% de acerto**, sem chance de falha;
   - **cada item só aceita 1 Cinzel na vida**: 0 → 1, 1 → 2 ou 2 → 3;
   - depois de usado, o item fica marcado "cinzelado" e não aceita outro;
   - por isso, **só um item que caiu com 2 encaixes chega a 3**. Um item de 2 encaixes "virgem" é o
-    que todo mundo procura no fim de jogo;
-  - o Cinzel tem **faixa** e só funciona em itens até um nível:
+    que todo mundo procura no fim de jogo.
 
-| Cinzel | Itens até o nível | Onde cai | Dificuldade |
-|---|---|---|---|
-| **Rústico** | 20 | Monstros nível 15+ | Fácil (mas não trivial) |
-| **Polido** | 40 | Pedras Corrompidas | Média |
-| **Lapidado** | 60 | Pedras Corrompidas de nível alto e chefes | Difícil |
-| **Primoroso** | 80 | Chefes | Muito difícil |
-| **Ancestral** | 95+ | Só chefes de fim de jogo | Raríssimo: a grande busca do jogo |
+| Cinzel | Onde cai | Dificuldade |
+|---|---|---|
+| **Baixo** | Monstros nível 15+ | Fácil (mas não trivial) |
+| **Médio** | Pedras Corrompidas | Média |
+| **Alto** | Pedras Corrompidas de nível alto e chefes | Difícil |
+| **Altíssimo** | Chefes | Muito difícil |
+| **Supremo** | Só chefes de fim de jogo | Raríssimo: a grande busca do jogo |
 
-### Gravação rúnica (preencher os encaixes)
+### Gravação (preencher os encaixes)
 
-Feita com o NPC **Gravador de Runas**, na cidade. Precisa de 3 coisas:
+Feita com o NPC **Gravador**, na cidade. Precisa de 3 coisas:
 
-1. **Inscrição:** define **qual atributo** vai no encaixe (ex.: "Inscrição de Taxa Crítica").
-   - Existe uma inscrição por atributo da lista do espaço.
-   - **Cada inscrição tem a mesma faixa de nível do Cinzel** (Rústica, Polida, Lapidada, Primorosa,
-     Ancestral) e só funciona em itens até aquele nível. Assim o jogador experimenta o crítico cedo
-     num item barato, e a inscrição Ancestral de crítico fica pro fim de jogo.
-2. **Essência Rúnica**, de **1 a 10**, da mesma faixa do item. Mais essência dá mais chance de sucesso
-   e de sair o nível mais alto.
+1. **Pergaminho de Gravação:** define **qual atributo** vai no encaixe (ex.: "Pergaminho de
+   Gravação: Taxa Crítica (Alto)").
+   - Existe um pergaminho por atributo da lista do espaço, em cada um dos 5 tiers.
+   - O tier tem que alcançar o nível do item. Assim o jogador experimenta o crítico cedo num item
+     barato, e o pergaminho Supremo de crítico fica pro fim de jogo.
+2. **Essência Rúnica**, de **1 a 10**, do tier do item. Mais essência dá mais chance de sucesso e de
+   sair o nível mais alto.
 3. **Ouro.**
 
 **Resultado:**
 - **Sucesso:** o encaixe recebe o atributo em **nível 1, 2 ou 3**.
-- **Falha:** perde a inscrição e a essência, e o encaixe continua vazio. **O item nunca quebra** na
+- **Nível 4:** só é possível usando **Essência Rúnica Pura** (variante raríssima de cada tier, que cai
+  de chefes) junto com a essência normal. É o topo da busca.
+- **Falha:** perde o pergaminho e a essência, e o encaixe continua vazio. **O item nunca quebra** na
   gravação; esse risco fica no refino.
-- **Apagar:** o **Solvente Rúnico** limpa 1 encaixe pra gravar de novo, perdendo o que estava nele.
-- **Valores da gravação:** fixos por nível (1, 2, 3) e pela faixa do item, sem depender do grau.
+- **Apagar:** o **Solvente** limpa 1 encaixe pra gravar de novo, perdendo o que estava nele.
+- **Valores da gravação:** fixos por nível (1 a 4) e pelo nível do item, sem depender do grau.
   Exemplos no nível de item 50:
-  - HP: +60 / +100 / +150;
-  - Taxa crítica: +2% / +3% / +4%.
+  - HP: +60 / +100 / +150 / +200;
+  - Taxa crítica: +2% / +3% / +4% / +5%.
 
-**Raridade das inscrições, por atributo** (vale dentro de cada faixa):
+**Raridade dos pergaminhos de gravação, por atributo** (vale dentro de cada tier):
 
 | Raridade | Atributos |
 |---|---|
@@ -630,8 +649,8 @@ Feita com o NPC **Gravador de Runas**, na cidade. Precisa de 3 coisas:
 | **Muito difícil** | Dano crítico, dano em skills, dano contra espécie |
 | **Raríssima** | **Taxa crítica**, **limite de crítico** |
 
-- Gravar ataque base é fácil. Gravar taxa crítica num item Dracônico com 3 encaixes é **a busca de
-  fim de jogo**.
+- Gravar ataque base é fácil. Gravar taxa crítica no nível 4 num item de Mítrio com 3 encaixes é
+  **a busca de fim de jogo**.
 - **Só por gravação:** limite de crítico e dano em skills nunca vêm no drop.
 
 ### Lista de atributos por espaço
@@ -648,16 +667,16 @@ Feita com o NPC **Gravador de Runas**, na cidade. Precisa de 3 coisas:
 > ✅ **Decidido:**
 > - Encaixes 0–2 no drop, máximo 3.
 > - Cinzel com 100% de acerto, 1 por item.
-> - Cinzel e inscrições com faixa de nível.
-> - Inscrições com raridade por atributo.
-> - Nomes próprios, nada copiado.
+> - Os mesmos 5 tiers (Baixo → Supremo) em Cinzel, Pergaminho, Essência e materiais.
+> - Pergaminhos com raridade por atributo.
+> - Nível 4 de gravação só com Essência Pura.
+> - Modificadores de drop definitivos, sem sortear de novo.
+> - Taxa crítica com teto de 55%, ampliável até 70%.
+> - Nomes realistas, sem copiar outro jogo.
 >
 > 🟡 **Decidir:**
-> - Teto de taxa crítica: 50% ampliável até 70% pelo limite de crítico?
-> - Joias com encaixe (0) ou também com encaixes?
-> - **Nível 4 de gravação** (só com Essência Ancestral, raríssima), pra estender ainda mais a busca?
-> - **Pergaminho da Reavaliação** (raro): sorteia de novo o **valor** de 1 modificador de drop,
->   mantendo o tipo?
+> - Joias (colar, brincos, bracelete, anéis) também têm encaixes de gravação, ou só os modificadores
+>   de drop?
 
 ---
 
@@ -677,8 +696,8 @@ Feita com o NPC **Gravador de Runas**, na cidade. Precisa de 3 coisas:
 | Equipamento do nível do mapa | ~1% por monstro |
 | Livro de Técnica | ~0,1% em monstros 30+; mais alto em Pedras Corrompidas |
 | Essência Rúnica | Comum em Pedras Corrompidas; rara em monstros |
-| Inscrições | Fáceis ~0,5%; raríssimas ~0,005% (mais em Pedras Corrompidas e chefes) |
-| Cinzel Rúnico | Ver a tabela de faixas na [seção 11](#encaixes-rúnicos) |
+| Pergaminhos de Gravação | Fáceis ~0,5%; raríssimos ~0,005% (mais em Pedras Corrompidas e chefes) |
+| Cinzel | Ver a tabela na [seção 11](#encaixes-rúnicos) |
 | Pedra da Alma | ~0,05% em mapas 60+ |
 | Item com nome (chefe) | 2 a 10% por chefe |
 
@@ -725,7 +744,7 @@ Feita com o NPC **Gravador de Runas**, na cidade. Precisa de 3 coisas:
 - **Pergaminhos:**
   - de retorno à cidade;
   - de localização (volta pra um ponto marcado);
-  - Bênção e Renovação (vistos acima). Cinzel, Inscrições, Essência e Solvente: ver a [seção 11](#11-modificadores-e-gravação-rúnica).
+  - Bênção e Renovação (vistos acima). Cinzel, Pergaminhos de Gravação, Essência e Solvente: ver a [seção 11](#11-modificadores-e-gravação).
 - **Comida** feita pela pesca e coleta, com buffs leves e longos.
 
 ---
@@ -741,7 +760,7 @@ Estilo oldschool: **a produção passa por NPCs e materiais**, não por um siste
 | **Coleta de ervas** | Nos campos e florestas | Ervas, levadas ao Alquimista pra virar poções e elixires |
 | **Esfolar** | Em monstros-fera | Couro, pra armaduras de couro no Artesão |
 
-- **NPCs produtores:** Ferreiro (refino), Gravador de Runas (gravação), Alquimista (poções), Joalheiro
+- **NPCs produtores:** Ferreiro (refino), Gravador (gravação), Alquimista (poções), Joalheiro
   (colares, brincos e braceletes a partir de minério) e Artesão (armaduras e bolsas de couro).
   Cada receita pede **materiais + ouro** e tem chance de falha.
 - **Biólogo:** um NPC que pede itens específicos de monstros (pena de harpia, dente de lobo
@@ -775,7 +794,7 @@ dividir os jogadores).
 **Pedras Corrompidas** (a mecânica central de grind):
 - pedras grandes que **surgem aleatoriamente** nos mapas, conforme o nível do mapa;
 - quando você as ataca, **chamam ondas de monstros** pra defendê-las;
-- ao quebrar, dão um **drop farto**: Livros de Técnica, Essência Rúnica, Inscrições, Cinzéis, materiais de refino,
+- ao quebrar, dão um **drop farto**: Livros de Técnica, Essência Rúnica, Pergaminhos de Gravação, Cinzéis, materiais de refino,
   ouro e itens;
 - são a principal fonte de progresso, e o grupo as disputa.
 
@@ -898,7 +917,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
   - taxa ao abrir barraca;
   - criação de guilda, terra da guilda;
   - teleporte por NPC entre mapas.
-- **Itens de valor real** (livros, cinzéis, inscrições raras, pergaminhos de bênção, itens +9, itens com 2 encaixes "virgens") viram a "moeda forte"
+- **Itens de valor real** (livros, cinzéis, pergaminhos de gravação raros, pergaminhos de bênção, itens +9, itens com 2 encaixes "virgens") viram a "moeda forte"
   entre jogadores.
 - **Limites de ouro** por personagem (ex.: 2 bilhões) pra evitar exploração.
 
@@ -941,7 +960,7 @@ A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 - [ ] Doutrinas no nível 5 com **todas as 6 skills de doutrina** + buffs, evolução Normal → Mestre (livros)
 - [ ] Drop no chão com ouro, poções, equipamento, livros e pedras
 - [ ] Inventário em grade (45), armazém, NPC loja e **Ferreiro com refino +0 a +9**
-- [ ] Graus (Comum → Lendário), modificadores de drop, encaixes, Cinzel Rústico e gravação rúnica
+- [ ] Graus (Comum → Lendário), modificadores de drop, encaixes, Cinzel (Baixo) e gravação
 - [ ] Perda de XP ao morrer
 - [ ] Missões de nível a cada 5 níveis
 - [ ] Save no navegador
@@ -973,4 +992,4 @@ Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
 | 14 | Plataforma | PC primeiro? | Sim |
 | 15 | Armas | Duplas e números do modelo "pesada × precisa" | ✅ Modelo decidido; Guerreiro: Montante × Daikatana; validar as outras duplas |
 | 16 | Atributos | Equipamento dá primário? Limites dos secundários? | Não, só secundário; limites como na tabela |
-| 17 | Modificadores | ✅ 0–2 de drop + até 3 encaixes (Cinzel 100%, 1 por item). Falta: teto de crítico, joias com encaixe, nível 4 de gravação, Reavaliação | 50% → 70%; joias sem encaixe; sim; sim |
+| 17 | Modificadores | ✅ Decidido (seção 11). Falta só: joias com encaixe de gravação? | Não: joias só com modificadores de drop |
