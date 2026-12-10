@@ -58,3 +58,5 @@ Os ecos ganharam um brilho (`gain` em `ecos.ts`, opcional; o cap. 3 continua igu
 ele fala, eles **acendem** (o brilho quase dobra) e erguem o rosto para a estela, cada um no seu tempo. Mantidos: a respiração de 9 s, o
 losango, o pó, a paleta do cap. 7. **Não testado:** desempenho medido no celular (abri uma vez a 844×390 com toque: roda e os ecos leem
 ainda melhor, os pixels são maiores).
+
+**Ideia do Pedro para depois (10/12):** quando o Juiz fala, a luz sobre o trono se MEXE junto com a fala, em pulsos irregulares no ritmo de cada símbolo talhado, como uma boca abstrata, sem virar rosto. Fazer quando a sala do Juiz for construída (cap. 7).
