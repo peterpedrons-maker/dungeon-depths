@@ -314,6 +314,8 @@ flutuando; só no ar se a sala não tiver parede perto. O giz dele é **velho**:
 dela. Tamanho: um pouco menor que uma pessoa, com o grupo de pontos da cabeça à altura dos olhos do jogador (é com quem ele fala). **Sem capuz**
 nunca (o de capuz da p14 é ele; o desenho não confirma antes do cap. 6). O "conta nos dedos" do cap. 6 é uma mão de cinco riscos que se desenha
 um dedo por vez.
+- **Aprovado (Pedro, 10/12): anda também pelo chão, passando de uma superfície a outra; solto no ar só em um momento forte do cap. 6.** (A passagem
+  é a "dobra" na quina, como uma sombra: o chão e a parede são uma folha só; `docs/cap3/arte.md`.)
 
 **O Juiz.** (Atualizado em 10/12, aprovado pelo Pedro: as marcas ficam nos braços de uma **cátedra vazia** de pedra lisa, alta demais para gente, com a estela do encosto subindo até o escuro; ela respira em marfim, fala por uma boca em losango no encosto, e os ecos e o Escrivão reagem a ele. O quadro: `?vitrine=juiz`, `docs/cap7/arte.md`. O texto abaixo é a 1ª versão.) Só as marcas **CONFIRMADO e BOATO**, enormes (de 3 a 4 m), talhadas na parede lisa do centro. Apagadas, são o sulco marfim fosco das
 frases acendíveis; quando ele "fala", a marca acende com a **mesma luz dourada** das frases (o clarão que anda e assenta, §59), porque ele é a

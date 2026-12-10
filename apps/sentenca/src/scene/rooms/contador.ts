@@ -1,4 +1,5 @@
-// O CONTADOR: quadro de teste (?vitrine=contador; docs/cap3/arte.md). FORA do jogo: sem puzzle, nada salvo, nenhum furo contado. O cenário é
+// O CONTADOR: quadro de teste (?vitrine=contador; docs/cap3/arte.md). Hoje o quadro mostra o Contador que ANDA pelo chão e pela parede
+// (`buildAnda`, mais abaixo; aprovado pelo Pedro em 10/12); o quadro anterior, descrito aqui em cima, segue em `?vitrine=contador&contador=parede`. FORA do jogo: sem puzzle, nada salvo, nenhum furo contado. O cenário é
 // o quadro do capítulo 3 (cap3estilo.ts, a galeria das testemunhas), sem mudar nada nele: o Contador mora no fundo da galeria, no trecho livre
 // da parede de cantaria entre a última pilastra e a porta, no frio do poço.
 // A FORMA (DIRECAO_DE_ARTE.md §10.1): um desenho de GIZ VELHO (cinza-amarelado, meio apagado: o mesmo giz da contagem do banco), um pouco menor
@@ -27,8 +28,10 @@ const FX1 = 0.72;
 const FY0 = -0.05;
 const FY1 = 2.3; // (a mão erguida, na pilastra, chega a 2,1 m)
 const PPM = 50; // pixels por metro (o giz de 2 px = 4 cm: a 3 m, um traço de 2 pixels do jogo; a 5 m ainda lê. Mais fino, some)
-const CW = Math.round((FX1 - FX0) * PPM);
-const CH = Math.round((FY1 - FY0) * PPM);
+const CW0 = Math.round((FX1 - FX0) * PPM);
+const CH0 = Math.round((FY1 - FY0) * PPM);
+const CW = CW0;
+const CH = CH0;
 const HEAD_Y = 1.62; // o meio dos pontos da cabeça: a altura do olho do jogador (é com ele que o Contador fala)
 const PIP_SP = 0.135; // o passo da grade 3 × 3 dos pontos
 const PIP_R = 0.046;
@@ -47,7 +50,7 @@ const PIP_S = 0.15;
 const FINGER_S = 0.3; // (contando nos dedos: um dedo de cada vez, com uma pausa entre eles)
 
 type P2 = [number, number];
-type Part = 'torso' | 'arm' | 'hand' | 'leg' | 'head';
+type Part = 'torso' | 'arm' | 'hand' | 'leg' | 'foot' | 'head';
 interface Stroke {
   pts: P2[];
   kind: 'r' | 'pip' | 'ring';
@@ -65,6 +68,7 @@ interface Pose {
   hand?: number; // quantos dedos riscados na mão direita (a mão erguida), 0..5
   headless?: boolean;
   bodyless?: boolean; // (só a cabeça: as trocas de número enquanto conta nos dedos)
+  dir?: number; // (andando: os dois pés apontam para onde ele vai, +1 direita, −1 esquerda; parado, cada pé aponta para fora)
 }
 
 // as posições dos pontos dos números (lexicon.json: n1 [4], n2 [0,8], n3 [0,4,8], n4 [0,2,6,8], n5 [0,2,4,6,8])
@@ -141,7 +145,8 @@ function figure(p: Pose, seed: number): Stroke[] {
       const k2: P2 = [kn[0] + sx * Math.sin(b) * 0.025, kn[1] - Math.cos(b) * 0.025];
       const an: P2 = [kn[0] + sx * Math.sin(b) * 0.3, kn[1] - Math.cos(b) * 0.3];
       add([[j(k2[0]), j(k2[1])], [j(an[0]), j(an[1])]], 'leg');
-      add([[j(an[0] + sx * 0.012), j(an[1] + 0.004)], [j(an[0] + sx * 0.085), j(an[1] - 0.012)]], 'leg');
+      const fx = p.dir ?? sx;
+      add([[j(an[0] + fx * 0.012), j(an[1] + 0.004)], [j(an[0] + fx * 0.085), j(an[1] - 0.012)]], 'foot');
     });
   }
   // a cabeça: o 4 e o 5 como a face de um dado um pouco de lado (a grade a 3/4 da largura) e inclinada ~27°: assim NENHUM par de pontos fica
@@ -181,8 +186,9 @@ interface RStroke {
   line: P2[]; // (em px, para a ponta do giz)
   len: number;
 }
-const toPx = ([x, y]: P2): P2 => [(x - FX0) * PPM, (FY1 - y) * PPM];
-function raster(s: Stroke, seed: number, fade: number): RStroke {
+const toPxFig = ([x, y]: P2): P2 => [(x - FX0) * PPM, (FY1 - y) * PPM];
+// (`toPx` e o tamanho do canvas mudam no CHÃO-E-PAREDE do Contador que anda: lá o desenho mora numa folha dobrada na quina)
+function raster(s: Stroke, seed: number, fade: number, toPx: (p: P2) => P2 = toPxFig, CW = CW0, CH = CH0): RStroke {
   const m = new Map<number, { x: number; y: number; f: number }>();
   const put = (x: number, y: number, f: number) => {
     if (x < 0 || y < 0 || x >= CW || y >= CH) return;
@@ -234,8 +240,8 @@ function raster(s: Stroke, seed: number, fade: number): RStroke {
 
 // ══ uma APARIÇÃO: um desenho numa superfície, riscado a partir de `t0` numa ordem, e desfeito a partir de `out.t` (noutra ordem) ══
 const ORDERS: Record<'conta' | 'passo', Part[]> = {
-  conta: ['torso', 'arm', 'hand', 'leg', 'head'], // (contando: o tronco conta de um em um; o número sai por último)
-  passo: ['leg', 'torso', 'arm', 'head', 'hand'], // (andando: as pernas primeiro, na superfície nova; a cabeça antes da mão)
+  conta: ['torso', 'arm', 'hand', 'leg', 'foot', 'head'], // (contando: o tronco conta de um em um; o número sai por último)
+  passo: ['leg', 'foot', 'torso', 'arm', 'head', 'hand'], // (andando: as pernas primeiro, na superfície nova; a cabeça antes da mão)
 };
 interface Out {
   t: number;
@@ -416,8 +422,308 @@ function paint(sf: Surf, apps: App[], si: number, t: number) {
   sf.tex.needsUpdate = true;
 }
 
+
+// ══ O CONTADOR QUE ANDA (aprovado pelo Pedro, 10/12: ele vive nas superfícies, mas anda também pelo CHÃO) ══
+// O chão diante da parede e a parede são UMA folha dobrada na quina: no canvas, a vertical é a distância ao longo da superfície desdobrada
+// (w > 0 sobe a parede; w < 0 avança pelo chão, para longe dela). O desenho dele fica sempre "de pé" na folha, com a cabeça para o lado da
+// parede: com os pés a uma distância d da parede, ele está deitado no chão (pés perto de quem olha, cabeça para a parede); chegando à parede, a
+// parte de cima DOBRA a quina e sobe por ela enquanto as pernas ainda estão no chão (os riscos do tronco divididos pela quina), até ficar de pé
+// na parede; para descer, o mesmo ao contrário. Como a sombra de alguém andando até uma parede: o olho já sabe ler essa dobra, e o corpo nunca
+// some de uma superfície para aparecer noutra.
+// O ANDAR é animação de giz quadro a quadro: a cada passo ele se redesenha um pouco adiante (as pernas riscadas de novo, em giz fresco; o
+// tronco e a cabeça, o mesmo desenho, mudam de lugar de uma vez) e o desenho velho se desfaz atrás dele num rastro: o corpo num piscar, as pernas
+// em ~0,7 s, e os PÉS ficam como marcas de pó que se apagam em ~2 s. Na parede, o pó cai e se junta no pé dela. A cabeça conta os passos
+// (1 a 5, e de novo): é o número que ele está dizendo. Quando se agita, corre: passos mais curtos no tempo, mais longos no chão, o corpo
+// tombado para a frente.
+const WA0 = -3.2; // a folha: de a = −3,2 a 3,2 m ao longo da parede
+const WA1 = 3.2;
+const WW0 = -3.1; // e de 3,1 m chão adentro a 2,4 m parede acima
+const WW1 = 2.4;
+const WCW = Math.round((WA1 - WA0) * PPM);
+const WCH = Math.round((WW1 - WW0) * PPM);
+const toPxSheet = ([a, w]: P2): P2 => [(a - WA0) * PPM, (WW1 - w) * PPM];
+interface WFrame {
+  t0: number;
+  dur: number;
+  rs: RStroke[];
+  legAt: number[]; // (quando cada risco da perna começa, dentro do passo; −1 = já está lá)
+}
+interface Leg {
+  to: [number, number]; // (a, d) aonde vai
+  steps: number;
+  dur: number; // segundos por passo
+  run?: boolean;
+  hold?: number; // (parado no fim: segundos)
+}
+// o caminho, fechado (o laço do GIF): o chão, para a direita; a subida em diagonal até a parede; uma pausa (a cabeça recomeça a conta e ele
+// se agita); a parede, correndo para a esquerda; e a descida em diagonal, de volta ao começo
+const W_START: [number, number] = [-1.6, 2.0];
+const W_PATH: Leg[] = [
+  { to: [0.9, 2.0], steps: 9, dur: 0.34 },
+  { to: [2.2, 0], steps: 6, dur: 0.34, hold: 1.2 },
+  { to: [-1.0, 0], steps: 8, dur: 0.21, run: true },
+  { to: W_START, steps: 6, dur: 0.26, run: true },
+];
+function walkPose(k: number, dir: number, run: boolean, n: number): Pose {
+  const s = k % 2 ? 1 : -1;
+  const al = run ? 0.55 : 0.36;
+  const leg = ([-1, 1] as const).map((sx, i) => {
+    const A = (i === 0 ? s : -s) * al;
+    const front = A * dir > 0;
+    const B = front ? A * 0.55 : A - dir * (run ? 0.75 : 0.45); // (a perna de trás dobra o joelho e chuta o pé para trás)
+    return [sx * A, sx * B] as [number, number];
+  }) as [[number, number], [number, number]];
+  const arm = ([-1, 1] as const).map((sx, i) => {
+    const A = -(i === 0 ? s : -s) * (run ? 0.5 : 0.28); // (o braço vai ao contrário da perna do mesmo lado)
+    return [sx * A + 0.32, sx * A + 0.32 + (run ? 0.9 : 0.25)] as [number, number];
+  }) as [[number, number], [number, number]];
+  const lean = -dir * (run ? 0.17 : 0.05);
+  const tilt = (k % 3 === 0 ? 0.47 : -0.47) * (run ? 1.1 : 1);
+  return { dx: 0, lean, arm, leg, head: { dx: -Math.sin(lean) * 1.0 + dir * 0.03, tilt }, n, dir };
+}
+function walkFrames(): { frames: WFrame[]; loop: number } {
+  const frames: WFrame[] = [];
+  let t = 0;
+  let [a, d] = W_START;
+  let k = 0;
+  let count = 0;
+  const push = (p: Pose, dur: number, seed: number, drawLegs: boolean) => {
+    const st = figure(p, 7); // (o tronco é sempre o mesmo desenho: a mesma semente; só as pernas, os braços e a cabeça mudam)
+    const map = ([x, y]: P2): P2 => toPxSheet([a + x, y - d]);
+    const rs = st.map((s, i) => raster(s, s.part === 'torso' ? 700 + i : seed * 31 + i, 0.08 + hash(7, i) * 0.12, map, WCW, WCH));
+    // as pernas (e os pés) riscam-se de novo a cada passo, uma depois da outra, rápido; o resto aparece já feito
+    let lt = 0;
+    const legAt = rs.map((r) => {
+      if (!drawLegs || (r.s.part !== 'leg' && r.s.part !== 'foot')) return -1;
+      const v = lt;
+      lt += Math.min(0.035, dur / 9);
+      return v;
+    });
+    frames.push({ t0: t, dur, rs, legAt });
+  };
+  for (const L of W_PATH) {
+    const [a0, d0] = [a, d];
+    const dir = L.to[0] >= a0 ? 1 : -1;
+    for (let i = 1; i <= L.steps; i++) {
+      a = a0 + ((L.to[0] - a0) * i) / L.steps;
+      d = d0 + ((L.to[1] - d0) * i) / L.steps;
+      count = (count % 5) + 1;
+      push(walkPose(k, dir, !!L.run, count), L.dur, 40 + k, true);
+      t += L.dur;
+      k++;
+    }
+    if (L.hold) {
+      // parado na parede: de pé, os pés juntos, a conta recomeça (o anel: zero) e ele se AGITA (o corpo torto, o braço para cima, o 5) e corre
+      count = 0;
+      const st: Pose = { ...STAND, n: 0, dir: undefined };
+      push(st, L.hold * 0.62, 90, true);
+      t += L.hold * 0.62;
+      const ag: Pose = { ...COUNT, lean: 0.12, head: { dx: -0.1, tilt: 0.5 }, n: 5 };
+      push(ag, L.hold * 0.38, 91, false);
+      t += L.hold * 0.38;
+    }
+  }
+  return { frames, loop: t };
+}
+function paintWalk(sf: Surf, frames: WFrame[], loop: number, t: number) {
+  const D = sf.img.data;
+  D.fill(0);
+  const set = (x: number, y: number, c: number[], k = 1) => {
+    if (x < 0 || y < 0 || x >= WCW || y >= WCH) return;
+    const o = (y * WCW + x) * 4;
+    D[o] = c[0] * k;
+    D[o + 1] = c[1] * k;
+    D[o + 2] = c[2] * k;
+    D[o + 3] = 255;
+  };
+  const yCorner = Math.round(WW1 * PPM); // (a linha da quina no canvas: o pó que cai da parede para ali)
+  const tone = [0, 0, 0];
+  // os quadros velhos primeiro (o rastro), o do passo de agora por cima
+  const live: { f: WFrame; rel: number }[] = [];
+  for (const f of frames) {
+    let rel = t - f.t0;
+    if (rel < 0) rel += loop;
+    if (rel < f.dur + 2.6) live.push({ f, rel });
+  }
+  live.sort((x, y) => y.rel - x.rel);
+  for (const { f, rel } of live) {
+    const past = rel - f.dur; // > 0: este desenho já ficou para trás
+    f.rs.forEach((r, i) => {
+      const part = r.s.part;
+      const isLeg = part === 'leg' || part === 'foot';
+      const la = f.legAt[i];
+      const prog = la < 0 ? 1 : (rel - la) / 0.05; // (a perna riscada de novo: o traço corre do quadril ao pé)
+      if (prog <= 0) return;
+      // quanto o desenho velho dura: o corpo some num piscar (um borrão de movimento), as pernas mais devagar, os pés ficam
+      const life = part === 'foot' ? 2.2 : isLeg ? 0.5 : 0.06;
+      for (const p of r.px) {
+        if (p.f > prog) continue;
+        if (past > 0) {
+          const tdis = p.d * life;
+          if (past >= tdis) {
+            // o pó do que se desfez: no chão fica onde estava e apaga; na parede cai e se junta na quina
+            const dt = past - tdis;
+            const dl = part === 'foot' ? 1.6 : isLeg ? 0.7 : 0.45;
+            if (!p.dust || dt > dl) continue;
+            let y = p.y;
+            if (y < yCorner) y = Math.min(yCorner, p.y + Math.round(dt * 8 + dt * dt * 40));
+            set(p.x + (p.d < 0.5 ? 0 : 1) * Math.round(dt * 2), y, DUST, 1 - (dt / dl) * 0.7);
+            continue;
+          }
+        }
+        const age = la < 0 ? 9 : rel - (la + p.f * 0.05);
+        const w = sm(0.05, 0.9, age);
+        const old = OLD[p.k];
+        for (let c = 0; c < 3; c++) tone[c] = FRESH[c] + (old[c] - FRESH[c]) * w;
+        set(p.x, p.y, tone, past > 0 ? 0.7 : 1);
+      }
+    });
+  }
+  sf.g.putImageData(sf.img, 0, 0);
+  sf.tex.needsUpdate = true;
+}
+
+// ══ SOLTO NO AR (o bônus, só para comparar: a versão de um momento forte do cap. 6) ══
+// O mesmo desenho, de pé no meio da sala, mas sem superfície que o segure: os riscos viram PÓ de giz (um ponto por grão), que treme e mal
+// guarda a forma; uns grãos se soltam e caem devagar, e voltam para o lugar (um laço). `__contadorSolto = true` mostra (e esconde o que anda).
+function makeSolto(at: THREE.Vector3, u: THREE.Vector3): { obj: THREE.Points; tick: (t: number) => void } {
+  const st = figure({ ...STAND, n: 3 }, 5);
+  const base: number[] = [];
+  const rnd: number[] = [];
+  st.forEach((s, i) => {
+    const r = raster(s, 300 + i, 0.25);
+    for (const p of r.px) {
+      if (hash(p.x * 3 + i, p.y * 7) < (s.part === 'head' ? 0.15 : 0.4)) continue; // (só uns grãos de cada risco: o pó mal segura a forma)
+      const fx = FX0 + (p.x + 0.5) / PPM;
+      const fy = FY1 - (p.y + 0.5) / PPM;
+      base.push(fx, fy, (hash(p.x, p.y * 3 + 11) - 0.5) * 0.04);
+      rnd.push(hash(p.x * 13 + 1, p.y + i), p.k);
+    }
+  });
+  const n = base.length / 3;
+  const pos = new Float32Array(n * 3);
+  const col = new Float32Array(n * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ size: 1, sizeAttenuation: false, vertexColors: true, fog: true });
+  const obj = new THREE.Points(geo, mat);
+  obj.frustumCulled = false;
+  const nrm = new THREE.Vector3().crossVectors(u, new THREE.Vector3(0, 1, 0));
+  const tick = (t: number) => {
+    for (let i = 0; i < n; i++) {
+      const [fx, fy, fz] = [base[i * 3], base[i * 3 + 1], base[i * 3 + 2]];
+      const h = rnd[i * 2];
+      // o tremor: um pixel, de vez em quando; um em cada seis grãos se solta, cai uns palmos girando no ar e volta
+      const q = Math.floor(t * 12 + h * 50);
+      let jx = (hash(i, q) - 0.5) * 0.018;
+      let jy = (hash(i + 7, q) - 0.5) * 0.018;
+      let jz = 0;
+      let k = 0.55 + rnd[i * 2 + 1] * 0.15;
+      if (h < 0.17) {
+        const ph = (t / 3.2 + h * 6) % 1;
+        jy -= ph * ph * 0.9;
+        jx += Math.sin(ph * 6 + h * 40) * 0.08 * ph;
+        jz += Math.cos(ph * 5 + h * 30) * 0.08 * ph;
+        k *= 1 - ph * 0.8;
+      }
+      const x = at.x + u.x * (fx + jx) + nrm.x * (fz + jz);
+      const y = at.y + fy + jy;
+      const z = at.z + u.z * (fx + jx) + nrm.z * (fz + jz);
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+      const c = OLD[2];
+      col[i * 3] = (c[0] / 255) * k * 0.95;
+      col[i * 3 + 1] = (c[1] / 255) * k * 0.95;
+      col[i * 3 + 2] = (c[2] / 255) * k * 0.95;
+    }
+    geo.attributes.position.needsUpdate = true;
+    geo.attributes.color.needsUpdate = true;
+  };
+  return { obj, tick };
+}
+
+// a folha dobrada: um canvas, dois pedaços de plano (o chão diante da parede e a parede), costurados na quina
+function makeSheet(xl: number, zc: number): Surf {
+  const canvas = document.createElement('canvas');
+  canvas.width = WCW;
+  canvas.height = WCH;
+  const g = canvas.getContext('2d')!;
+  const img = g.createImageData(WCW, WCH);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  const at = (a: number, w: number) => (w <= 0 ? [xl - w, 0.012, zc - a] : [xl + 0.012, w, zc - a]);
+  for (const [w0, w1] of [[WW0, 0], [0, WW1]]) {
+    const i0 = pos.length / 3;
+    for (const [a, w] of [[WA0, w0], [WA1, w0], [WA1, w1], [WA0, w1]]) {
+      pos.push(...at(a, w));
+      uv.push((a - WA0) / (WA1 - WA0), (w - WW0) / (WW1 - WW0));
+    }
+    idx.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshLambertMaterial({ map: tex, color: 0xb4bac6, emissiveMap: tex, emissive: 0x666662, transparent: true, alphaTest: 0.45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  return { canvas, g, img, tex, mesh: new THREE.Mesh(geo, mat), dirty: true };
+}
+
 export function buildContador(ctx: Ctx): Room {
   const room = buildCap3Estilo(ctx);
+  // (o quadro anterior, parado na parede e passando para a pilastra: `?vitrine=contador&contador=parede`)
+  const parede = typeof location !== 'undefined' && new URLSearchParams(location.search).get('contador') === 'parede';
+  room.name = 'Quadro de teste · O Contador'; // i18n-ok (o nome é chave, como nos outros quadros)
+  return parede ? buildParede(room) : buildAnda(room);
+}
+
+// o Contador que anda: o trecho livre da cantaria entre a última pilastra (z = −22) e a porta do fundo, e o chão diante dele
+function buildAnda(room: Room): Room {
+  const XL = -3.4;
+  const ZC = -25.6;
+  const sheet = makeSheet(XL, ZC);
+  room.group.add(sheet.mesh);
+  const { frames, loop } = walkFrames();
+  const solto = makeSolto(new THREE.Vector3(-1.5, 0, ZC + 0.3), new THREE.Vector3(0, 0, -1));
+  solto.obj.visible = false;
+  room.group.add(solto.obj);
+  let lastT = -1;
+  const base = room.update.bind(room);
+  room.update = (dt, t) => {
+    base(dt, t);
+    const G = globalThis as Record<string, unknown>;
+    const C = G.__contador as { t?: number } | undefined;
+    const st = C?.t != null ? C.t : t % loop;
+    const so = !!G.__contadorSolto;
+    solto.obj.visible = so;
+    sheet.mesh.visible = !so;
+    if (so) solto.tick(C?.t != null ? C.t : t);
+    if (st === lastT) return;
+    lastT = st;
+    paintWalk(sheet, frames, loop, st);
+  };
+  if (import.meta.env.DEV) {
+    const G = globalThis as Record<string, unknown>;
+    G.__contadorCanvas = [sheet.canvas];
+    G.__contadorLoop = loop;
+    G.__estilo = () => ({
+      // (de pé, à altura do olho, de frente para a parede, olhando um pouco para baixo: o chão diante dela e a parede no mesmo quadro)
+      anda: { p: [0.55, 1.62, ZC], t: [XL, 0.45, ZC], fov: 58 },
+      solto: { p: [0.7, 1.62, ZC + 0.5], t: [-1.5, 1.15, ZC + 0.3], fov: 56 },
+    });
+  }
+  return room;
+}
+
+function buildParede(room: Room): Room {
   // as duas superfícies, no fundo da galeria (cap3estilo.ts: a parede de cantaria em x = −3,4; a última pilastra em z = −22, face em x = −3,04,
   // 0,7 de largura; a base dela, de 0,45 m, fica 0,14 à frente). Olhando a parede (para −x), a direita da imagem é −z
   const XL = -3.4;
@@ -451,7 +757,6 @@ export function buildContador(ctx: Ctx): Room {
       s.dirty = false;
     });
   };
-  room.name = 'Quadro de teste · O Contador'; // i18n-ok (o nome é chave, como nos outros quadros)
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__contadorCanvas = surfs.map((s) => s.canvas);
   if (import.meta.env.DEV) {
     (globalThis as Record<string, unknown>).__estilo = () => ({

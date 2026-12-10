@@ -33,5 +33,23 @@ cabeça muda por último), cada risco nasce em giz fresco e envelhece em ~1 s, e
 que cai. **Para andar**, ele se desenha na superfície seguinte começando pelas pernas (aqui, a face da pilastra, as pernas passando por cima do
 degrau da base) enquanto o da parede se desfaz das pernas para cima; na pilastra ele ergue a **mão de cinco riscos** e conta nos dedos, um dedo por
 vez, com a cabeça acompanhando (o "conta nos dedos" do cap. 6). Feito num canvas pequeno por superfície (50 px por metro: mais fino, o traço some no
-pixel do jogo), repintado só enquanto algo muda. Capturas em `.../scratchpad/contador/`. Nada do jogo muda sem a chave. **[DECIDIR]** se esta é a
-forma dele; ele ainda não fala de verdade (as falas são do `narrador`).
+pixel do jogo), repintado só enquanto algo muda. Capturas em `.../scratchpad/contador/`. Nada do jogo muda sem a chave. A forma foi **aprovada
+pelo Pedro (10/12)**, com um pedido: ele não fica parado na parede, **anda também pelo chão**. Ele ainda não fala de verdade (as falas são do
+`narrador`).
+
+**O Contador que anda (10/12; o quadro `?vitrine=contador` mostra isto; o anterior ficou em `&contador=parede`).** No trecho livre da cantaria
+entre a última pilastra e a porta, o chão diante da parede e a parede são **uma folha só, dobrada na quina** (um canvas, dois planos costurados):
+o desenho fica sempre "de pé" na folha, com a cabeça para o lado da parede. Longe dela, ele está **deitado no chão** (os pés perto de quem olha;
+de pé, o jogador o vê encurtado, como um desenho no piso); andando até a parede, a parte de cima **dobra a quina e sobe** enquanto as pernas
+ainda estão no chão (os grupos de cinco do tronco partidos pela quina), até ficar de pé na parede; para descer, o mesmo ao contrário. Escolhi a
+**dobra**, e não o "redesenho começando pelas pernas na superfície nova": andando, o redesenho fazia o corpo sumir de um lado e aparecer do
+outro (lia como salto, não como passo), e a dobra é a leitura que o olho já tem da sombra de alguém chegando a uma parede: o corpo nunca se
+parte em dois desenhos, e a quina fica evidente sem nenhum efeito. O **andar** é animação de giz quadro a quadro: a cada passo (0,34 s andando,
+0,21 a 0,26 s correndo) ele se redesenha um pouco adiante: as pernas riscadas de novo em giz fresco, do quadril ao pé, o tronco (sempre o mesmo
+desenho, a mesma semente) muda de lugar de uma vez, e o desenho velho se desfaz atrás: o corpo num piscar, as pernas em ~0,5 s e os **pés
+ficam como marcas de pó** que se apagam em ~2 s (o rastro); na parede o pó cai e se junta no pé dela. A **cabeça conta os passos** (1 a 5 e de
+novo: é o número que ele está dizendo). O laço (9,5 s): anda pelo chão para a direita, sobe em diagonal para a parede, para (a cabeça volta ao
+anel), **se agita** (o corpo torto, o braço para cima, o 5) e **corre** pela parede para a esquerda, tombado para a frente, e desce em diagonal
+de volta ao começo. **Solto no ar** (só para comparar, `__contadorSolto = true` no console): o mesmo desenho de pé no meio da sala feito de
+**pó de giz**, um ponto por grão (uns 40% dos grãos do risco), tremendo um pixel, um em cada seis se soltando e caindo devagar: a forma mal se
+segura. Fica reservado a um momento forte do cap. 6. GIF e captura: `.../scratchpad/contador2/` (`contador_andando.gif`, `contador_solto.png`).
