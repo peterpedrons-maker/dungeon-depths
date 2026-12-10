@@ -487,7 +487,8 @@ Sempre a mesma, pra não ter ambiguidade:
 - armas, escudos e capas com desenho por nível.
 
 **Proposta:**
-- **Espaços extras sem visual:** colar, brincos, bracelete e 2 anéis (só atributos).
+- **Acessórios (sem visual):** 4 anéis, 1 colar, 2 brincos e 2 braceletes. Eles e a **capa** seguem
+  um modelo próprio, de itens fixos com versões +N (ver [Acessórios e capas](#acessórios-e-capas)).
 - **Faixas de material:** todo equipamento pertence a uma **faixa** (nível + material), com desenho
   próprio pra cada arma e armadura, cada vez mais imponente. Os nomes seguem uma **progressão de
   metal "realista"**, sem fantasia exagerada, e terminam no **Mítrio**:
@@ -661,8 +662,78 @@ Feita com o NPC **Gravador**, na cidade. Precisa de 3 coisas:
 | **Peito, pernas, cabeça** | HP máx., defesa, resistência mágica, resistências por elemento/tipo, redução de dano crítico recebido, regeneração de HP |
 | **Ombros, mãos, pés** | Esquiva, velocidade de movimento, velocidade de ataque (mãos), precisão (mãos), resistências · *só gravação (mãos):* limite de crítico |
 | **Escudo** | Bloqueio, defesa, HP máx., resistências, redução de dano à distância |
-| **Costas (capa)** | Resistência mágica, esquiva, velocidade de movimento, resistências |
-| **Joias** (colar, brincos, bracelete, anéis) | MP máx., regeneração, força de buff/cura, bônus de XP/drop/ouro, taxa crítica, resistências |
+
+Acessórios e capa não entram nesta lista: eles não têm grau, modificadores sorteados nem encaixes
+(ver abaixo).
+
+### Acessórios e capas
+
+Aqui não tem sorteio: **cada acessório é um item fixo e conhecido**, com **2 atributos fixos** (um
+principal e um secundário). Ninguém "torce pra cair um anel bom". O jogador sabe que quer o *Anel do
+Crítico* e vai atrás dele.
+
+**Espaços:** 4 anéis, 1 colar, 2 brincos, 2 braceletes e a capa (a capa aparece no corpo).
+
+**Regras:**
+- **Sem grau, sem modificadores de drop, sem encaixes e sem refino no Ferreiro.**
+- **A progressão é por versões +N** do mesmo item: *Anel do Crítico*, *Anel do Crítico +1*… até
+  **+7**.
+  - Cada versão **só cai pronta**, de fontes específicas. Não dá pra subir um +3 pra +4.
+  - O jogador sabe onde farmar cada versão.
+- **Pode usar acessórios iguais** (ex.: 2 Anéis do Combatente), **a não ser os marcados como
+  "Único"**, que só podem ser usados 1 vez.
+- **A capa segue o mesmo modelo** (atributos fixos e versões +N) e **muda de visual com o +N**:
+  - barra e fivelas mais trabalhadas a partir do +3;
+  - brasão e brilho a partir do +5;
+  - a capa +7 de fim de jogo parece de fim de jogo.
+
+**Teto dos anéis (só nos 4 anéis):**
+
+| Atributo | Teto da soma dos 4 anéis |
+|---|---|
+| **Dano crítico** | **33%** |
+| **Taxa crítica** | **10%** |
+
+- O teto vale **só pros anéis**. Colar, brincos, braceletes e capa não têm teto próprio. Neles o
+  crítico é raro e baixo (em torno de +1%), então ficam controlados pelo próprio desenho.
+- **Os demais atributos dos anéis** (ataque, HP, precisão…) **não têm teto**: o valor fixo de cada
+  anel já os controla.
+- **O valor do anel raro é eficiência por espaço, não poder sem limite:**
+  - o *Anel do Crítico +7* dá **30%** de dano crítico sozinho e quase bate o teto com **1 espaço**,
+    deixando 3 livres;
+  - sem ele, o jogador chega perto com 3 anéis fracos (3 × 10% = 30%), mas gasta 3 espaços;
+  - um 2º anel de crítico em cima do +7 só rende os 3% que faltam: é desperdício;
+  - quem chegou no fim de jogo com **taxa crítica e limite de crítico gravados na arma** não precisa
+    de taxa crítica nos anéis e pode pôr tudo em dano crítico. **Isso é uma build eficiente, não um
+    defeito do jogo.**
+- O teto dos anéis é **separado** do teto geral do personagem: a taxa crítica total continua limitada
+  a 55% (ampliável até 70%).
+
+**Exemplos** (números hipotéticos, ajustados nos testes):
+
+| Acessório | Principal | Secundário | +0 → +7 (principal) |
+|---|---|---|---|
+| Anel do Crítico | Dano crítico | Precisão | 5% → 30% |
+| Anel da Mira | Taxa crítica | Precisão | 1% → 7% |
+| Anel do Combatente | Ataque | HP | +5 → +40 |
+| Anel do Arcano | Ataque mágico | MP | +5 → +40 |
+| Anel da Muralha | Defesa | Resistências | +5 → +40 |
+| Colar da Vida | HP | Regeneração de HP | +100 → +800 |
+| Brinco do Sábio | MP | Força de buff/cura | +60 → +480 |
+| Bracelete da Fúria | Velocidade de ataque | Ataque | 2% → 12% |
+| Capa do Guardião | Defesa | HP | — |
+| Capa do Andarilho | Esquiva | Velocidade de movimento | — |
+| Capa do Arcanista | Resistência mágica | MP | — |
+
+**Onde cai cada versão:**
+
+| Versão | Onde cai |
+|---|---|
+| +0 | Loja do NPC ou monstros comuns |
+| +1, +2 | Pedras Corrompidas |
+| +3, +4 | Chefes de mapa |
+| +5, +6 | Masmorras de nível alto |
+| +7 | Chefes de fim de jogo (raríssimo) |
 
 > ✅ **Decidido:**
 > - Encaixes 0–2 no drop, máximo 3.
@@ -673,10 +744,10 @@ Feita com o NPC **Gravador**, na cidade. Precisa de 3 coisas:
 > - Modificadores de drop definitivos, sem sortear de novo.
 > - Taxa crítica com teto de 55%, ampliável até 70%.
 > - Nomes realistas, sem copiar outro jogo.
->
-> 🟡 **Decidir:**
-> - Joias (colar, brincos, bracelete, anéis) também têm encaixes de gravação, ou só os modificadores
->   de drop?
+> - Acessórios e capa:
+>   - itens fixos com 2 atributos e versões +N até o +7, que só caem prontas;
+>   - acessórios iguais permitidos, menos os "Únicos";
+>   - teto só nos anéis: 33% de dano crítico e 10% de taxa crítica.
 
 ---
 
@@ -700,6 +771,7 @@ Feita com o NPC **Gravador**, na cidade. Precisa de 3 coisas:
 | Cinzel | Ver a tabela na [seção 11](#encaixes-rúnicos) |
 | Pedra da Alma | ~0,05% em mapas 60+ |
 | Item com nome (chefe) | 2 a 10% por chefe |
+| Acessórios e capas +N | +0 na loja ou comum; +1/+2 em Pedras Corrompidas; +3/+4 em chefes de mapa; +5/+6 em masmorras; +7 raríssimo em chefes de fim de jogo |
 
 - **Chefes** têm respawn longo (2 a 8 horas, com variação) e são disputados. Quem estiver lá
   ganha, e isso gera conflito e PvP. É o oldschool.
@@ -992,4 +1064,5 @@ Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
 | 14 | Plataforma | PC primeiro? | Sim |
 | 15 | Armas | Duplas e números do modelo "pesada × precisa" | ✅ Modelo decidido; Guerreiro: Montante × Daikatana; validar as outras duplas |
 | 16 | Atributos | Equipamento dá primário? Limites dos secundários? | Não, só secundário; limites como na tabela |
-| 17 | Modificadores | ✅ Decidido (seção 11). Falta só: joias com encaixe de gravação? | Não: joias só com modificadores de drop |
+| 17 | Modificadores | ✅ Decidido (seção 11) | — |
+| 18 | Acessórios e capas | ✅ Decidido: fixos, +N até +7 só por drop, teto só nos anéis (33% dano crítico, 10% taxa crítica) | — |
