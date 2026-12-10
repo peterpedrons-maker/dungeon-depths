@@ -416,6 +416,15 @@ export class Player {
   }
 
   // multiplicador de dano dos buffs (Grito de Guerra, Fúria)
+  // buffs ativos (pra barra de buffs do HUD)
+  get buffs(): { id: string; name: string; left: number; max: number }[] {
+    const b: { id: string; name: string; left: number; max: number }[] = [];
+    if (this.warcryT > 0) b.push({ id: "warcry", name: "Grito de Guerra (+30% de dano)", left: this.warcryT, max: 8 });
+    if (this.furyT > 0) b.push({ id: "fury", name: "Fúria (+25% de dano)", left: this.furyT, max: 8 });
+    if (this.divineT > 0) b.push({ id: "divine", name: "Escudo Divino (invulnerável)", left: this.divineT, max: 4 });
+    return b;
+  }
+
   get dmgMul() {
     return (this.warcryT > 0 ? 1.3 : 1) * (this.furyT > 0 ? 1.25 : 1);
   }

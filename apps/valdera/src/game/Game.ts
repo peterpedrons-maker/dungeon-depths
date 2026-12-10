@@ -33,7 +33,21 @@ export interface LogLine {
   id: number;
   text: string;
   color: string;
+  ch: "sistema" | "geral" | "mundo";
+  who?: string;
 }
+
+// o arauto de Tresvias fala no canal Mundo de tempos em tempos (dicas e história)
+const HERALD = [
+  "Os lobos da Campina andam em bando. Quem luta sozinho, recua para o portão.",
+  "Dizem que o Urso-Rei dorme na clareira ao norte. Ninguém que foi lá voltou sem cicatrizes.",
+  "A ponte do Rio Manso é o único caminho seguro para o norte.",
+  "O moleiro paga bem por quem espanta os javalis do trigal.",
+  "As Pedras Antigas brilham nas noites sem lua. Desde que a Pedra-Mãe se partiu, nada mais é como antes.",
+  "Pedras de Refino caem dos bichos do vale. Guarde-as: o Ferreiro de Tresvias abre as portas em breve.",
+  "O caçador do acampamento a oeste conhece cada trilha da mata.",
+  "A Estrada Velha está fechada por ordem da guarda. Bandidos rondam o norte.",
+];
 
 export interface HudState {
   v: number; // muda quando inventário/equipamento/atributos mudam
@@ -50,10 +64,13 @@ export interface HudState {
   points: number;
   hotbar: { tpl: string | null; name: string; count: number }[];
   skills: { name: string; key: string; frac: number; left: number; mp: number; noMana: boolean }[];
-  target: { name: string; level: number; frac: number; color: string } | null;
+  target: { kind: string; name: string; level: number; frac: number; hp: number; hpMax: number; color: string } | null;
   dead: boolean;
   deadT: number;
   log: LogLine[];
+  buffs: { id: string; name: string; left: number; frac: number }[];
+  x: number;
+  z: number;
   lootNear: string | null;
   levelUp: number; // tempo desde o último "subiu de nível" (pra o aviso grande)
   zone: string;
@@ -144,6 +161,9 @@ export class Game implements GameCtx {
   private target: Mob | null = null;
   private targetT = 0;
   private log: LogLine[] = [];
+  private heraldT = 25;
+  private heraldI = Math.floor(Math.random() * HERALD.length);
+  private targetRing: THREE.Mesh;
   private logSeq = 1;
   private levelUpT = 99;
   private noManaT = 0;
@@ -187,6 +207,14 @@ export class Game implements GameCtx {
     this.vfx = new VFX(this.scene);
     this.projectiles = new Projectiles(this.scene);
     this.player = new Player(this.scene);
+    // anel de seleção sob o alvo (estilo MMO)
+    this.targetRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.82, 1, 32, 1),
+      new THREE.MeshBasicMaterial({ color: "#ffd04a", transparent: true, opacity: 0.85, depthWrite: false }),
+    );
+    this.targetRing.rotation.x = -Math.PI / 2;
+    this.targetRing.visible = false;
+    this.scene.add(this.targetRing);
     this.player.pos.copy(PLAYER_START);
     this.player.facing = Math.PI;
     this.applyLook();
@@ -373,9 +401,16 @@ export class Game implements GameCtx {
     this.save();
   }
 
-  say(text: string, color = "#f2ead8") {
-    this.log.push({ id: this.logSeq++, text, color });
-    if (this.log.length > 7) this.log.shift();
+  say(text: string, color = "#f2ead8", ch: LogLine["ch"] = "sistema", who?: string) {
+    this.log.push({ id: this.logSeq++, text, color, ch, who });
+    if (this.log.length > 80) this.log.shift();
+    this.version++;
+  }
+
+  // mensagem digitada no chat (por enquanto só aparece pra você; no online vai pro servidor)
+  chat(text: string) {
+    const t = text.trim().slice(0, 140);
+    if (t) this.say(t, "#f2ead8", "geral", this.ch.d.name);
   }
 
   // ------------------------------------------------------------------ monstros
@@ -690,10 +725,15 @@ export class Game implements GameCtx {
         mp: SKILL_MP[i],
         noMana: d.mp < SKILL_MP[i],
       })),
-      target: tg ? { name: tg.sim.tpl.name, level: tg.sim.level, frac: tg.sim.hp / tg.sim.stats.hpMax, color: levelColor(tg.sim.level - d.level) } : null,
+      target: tg
+        ? { kind: tg.sim.tpl.id, name: tg.sim.tpl.name, level: tg.sim.level, frac: tg.sim.hp / tg.sim.stats.hpMax, hp: Math.ceil(tg.sim.hp), hpMax: tg.sim.stats.hpMax, color: levelColor(tg.sim.level - d.level) }
+        : null,
       dead: this.dead,
       deadT: this.deadT,
       log: this.log,
+      buffs: this.player.buffs.map((b) => ({ id: b.id, name: b.name, left: b.left, frac: b.left / b.max })),
+      x: Math.round(this.player.pos.x),
+      z: Math.round(-this.player.pos.z),
       lootNear: near ? near.name : null,
       levelUp: this.levelUpT,
       zone: areaAt(this.player.pos.x, this.player.pos.z),
@@ -818,6 +858,22 @@ export class Game implements GameCtx {
     }
     for (const sp of this.spinners) sp.obj.rotation.z -= realDt * sp.speed;
     this.world.update(realDt, this.camTarget);
+    {
+      const tg = this.target && this.targetT > 0 && this.target.alive ? this.target : null;
+      this.targetRing.visible = !!tg;
+      if (tg) {
+        const r = tg.radius * 1.6 + 0.25;
+        this.targetRing.position.set(tg.pos.x, 0.04, tg.pos.z);
+        this.targetRing.scale.setScalar(r * (1 + Math.sin(this.realTime * 5) * 0.04));
+        this.targetRing.rotation.z += realDt * 0.8;
+        (this.targetRing.material as THREE.MeshBasicMaterial).color.set(aggroed(tg.sim) ? "#ff5a3a" : "#ffd04a");
+      }
+    }
+    this.heraldT -= realDt;
+    if (this.heraldT <= 0) {
+      this.heraldT = 70 + Math.random() * 60;
+      this.say(HERALD[this.heraldI++ % HERALD.length], "#ffc870", "mundo", "Arauto de Tresvias");
+    }
 
     // giro da câmera: Q/E, arrasto com o botão direito ou com o dedo; R recentraliza
     this.camYawTarget += this.input.rotKeys() * realDt * 2.2 + this.input.rotDelta;
@@ -874,6 +930,7 @@ export class Game implements GameCtx {
       const show = e.alive && near && (this.target === e || aggroed(e.sim) || e.sim.hp < e.sim.stats.hpMax || Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 5);
       this.overlay.bar(e.id, e.pos.clone().add(new THREE.Vector3(0, e.view.topY + 0.15, 0)), e.sim.hp / e.sim.stats.hpMax, show, `${e.sim.tpl.name} · Nv ${e.sim.level}`, levelColor(e.sim.level - lvl));
     }
+    this.overlay.tag("player-name", this.player.pos.clone().add(new THREE.Vector3(0, 2.25, 0)), this.ch.d.name, "#9cff8a", !this.dead, "name-tag");
     this.overlay.update(realDt, this.camera, this.cssW, this.cssH);
   }
 

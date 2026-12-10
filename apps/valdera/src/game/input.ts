@@ -38,7 +38,7 @@ export class Input {
   private touchRot: { id: number; x: number } | null = null;
 
   private onKeyDown = (e: KeyboardEvent) => {
-    if (e.repeat) return;
+    if (e.repeat || (e.target as HTMLElement)?.tagName === "INPUT") return;
     this.first();
     this.keys.add(e.code);
     const a = KEYMAP[e.code];

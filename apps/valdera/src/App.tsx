@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Game, type HudState } from "@/game/Game";
+import { Game, type HudState, type LogLine } from "@/game/Game";
 import type { Action } from "@/game/input";
 import { isMuted, setMuted, unlockAudio } from "@/game/audio";
 import { deleteCharacter, loadCharacter, newCharacter, saveCharacter, type CharacterData } from "@/sim/character";
@@ -126,6 +126,13 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
       if (e.code === "KeyV") game.setStyle(game.style === 1 ? 2 : 1);
       if (e.code === "KeyR") game.recenterCam();
       if (e.code === "KeyM") setBigMap((b) => !b);
+      if (e.code === "Enter") {
+        const inp = document.querySelector<HTMLInputElement>(".chat input");
+        if (inp) {
+          e.preventDefault();
+          inp.focus();
+        }
+      }
       if (e.code === "Escape") {
         setBag(false);
         setSheet(false);
@@ -157,27 +164,64 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
 
       {hud && (
         <>
-          <div className="pframe">
-            <div className="pf-top">
-              <span className="pf-name">{hud.name}</span>
-              <span className="pf-cls">
-                {hud.cls} · Nv {hud.level}
-              </span>
+          <div className="uf player">
+            <div className="portrait" title={hud.cls}>
+              <ClassIcon cls={data.cls} />
+              <span className="lvl">{hud.level}</span>
             </div>
-            <Bar cls="hp" v={hud.hp} max={hud.hpMax} />
-            <Bar cls="mp" v={hud.mp} max={hud.mpMax} />
-            <div className="pf-gold">
-              ◆ {hud.gold} de ouro
-              {hud.points > 0 && (
-                <button className="pts" onClick={() => setSheet(true)}>
-                  +{hud.points} pontos (C)
-                </button>
-              )}
+            <div className="uf-body">
+              <div className="uf-name">
+                {hud.name} <small>{hud.cls}</small>
+              </div>
+              <Bar cls="hp" v={hud.hp} max={hud.hpMax} />
+              <Bar cls="mp" v={hud.mp} max={hud.mpMax} />
+              <div className="pf-gold">
+                <span>
+                  <i className="coin" /> {hud.gold}
+                </span>
+                {hud.points > 0 && (
+                  <button className="pts" onClick={() => setSheet(true)}>
+                    +{hud.points} pontos (C)
+                  </button>
+                )}
+              </div>
             </div>
           </div>
+          {hud.buffs.length > 0 && (
+            <div className="buffs">
+              {hud.buffs.map((b) => (
+                <div key={b.id} className={`buff ${b.id}`} title={b.name}>
+                  <span>{BUFF_GLYPH[b.id] ?? "✦"}</span>
+                  <i style={{ height: `${(1 - b.frac) * 100}%` }} />
+                  <b>{Math.ceil(b.left)}</b>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {hud.target && (
+            <div className="uf target">
+              <div className="uf-body">
+                <div className="uf-name" style={{ color: hud.target.color }}>
+                  {hud.target.name}
+                </div>
+                <Bar cls="hp" v={hud.target.hp} max={hud.target.hpMax} />
+                <div className="tg-pct">{Math.round(hud.target.frac * 100)}%</div>
+              </div>
+              <div className="portrait">
+                <MobIcon kind={hud.target.kind} />
+                <span className="lvl" style={{ background: hud.target.color }}>
+                  {hud.target.level}
+                </span>
+              </div>
+            </div>
+          )}
 
           <div className="zone-name">{hud.zone}</div>
           {g && <Minimap game={g} big={bigMap} onToggle={() => setBigMap((b) => !b)} />}
+          <div className="coords">
+            {hud.x}, {hud.z}
+          </div>
           <button className="compass" title="Bússola — clique (ou R) pra voltar a câmera ao normal" onClick={() => g?.recenterCam()}>
             <span style={{ transform: `rotate(${hud.north}deg)` }}>
               <i className="n" />
@@ -185,16 +229,6 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
               <b>N</b>
             </span>
           </button>
-          {hud.target && (
-            <div className="tframe">
-              <span style={{ color: hud.target.color }}>
-                {hud.target.name} · Nv {hud.target.level}
-              </span>
-              <div className="tbar">
-                <div style={{ width: `${hud.target.frac * 100}%` }} />
-              </div>
-            </div>
-          )}
 
           <div className="top-buttons">
             <button className={`pix-btn${bag ? " on" : ""}`} onClick={() => setBag((o) => !o)}>
@@ -221,7 +255,8 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
             </button>
           </div>
 
-          <div className={`actionbar${touch ? " touch" : ""}`}>
+          <div className={`dock${touch ? " touch" : ""}`}>
+          <div className="actionbar">
             {hud.hotbar.map((h, i) => (
               <button
                 key={"h" + i}
@@ -255,20 +290,15 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
               </button>
             ))}
           </div>
-          <div className="xpbar" title={`${hud.xp} / ${hud.xpNeed} XP`}>
-            <div style={{ width: `${Math.min(100, (hud.xp / hud.xpNeed) * 100)}%` }} />
-            <span>
-              XP {((hud.xp / hud.xpNeed) * 100).toFixed(1)}%
-            </span>
+            <div className="xpbar" title={`${hud.xp} / ${hud.xpNeed} XP`}>
+              <div style={{ width: `${Math.min(100, (hud.xp / hud.xpNeed) * 100)}%` }} />
+              <span>
+                Nv {hud.level} · XP {((hud.xp / hud.xpNeed) * 100).toFixed(2)}%
+              </span>
+            </div>
           </div>
 
-          <div className="log">
-            {hud.log.map((l) => (
-              <div key={l.id} style={{ color: l.color }}>
-                {l.text}
-              </div>
-            ))}
-          </div>
+          <ChatBox log={hud.log} touch={touch} onSend={(t) => g?.chat(t)} />
 
           {hud.lootNear && !hud.dead && (
             <button className="loot-hint" onPointerDown={() => press("pickup")}>
@@ -760,6 +790,115 @@ function Minimap({ game, big, onToggle }: { game: Game; big: boolean; onToggle: 
     <div className={`minimap${big ? " big" : ""}`} onClick={onToggle} title={big ? "Fechar mapa (M)" : "Abrir o mapa do vale (M)"}>
       <canvas ref={ref} width={big ? 640 : 300} height={big ? 640 : 300} />
       {big && <div className="map-title">VALE DO TRIGAL · níveis 1–15 · M fecha</div>}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ ícones (retratos e buffs)
+const BUFF_GLYPH: Record<string, string> = { warcry: "✊", fury: "♨", divine: "⛨" };
+
+function ClassIcon({ cls }: { cls: ClassId }) {
+  return cls === "guerreiro" ? (
+    <svg viewBox="0 0 32 32" shapeRendering="crispEdges">
+      <rect x="14" y="3" width="4" height="18" fill="#d8dce8" />
+      <rect x="15" y="3" width="1" height="18" fill="#ffffff" />
+      <rect x="9" y="20" width="14" height="3" fill="#d8a84a" />
+      <rect x="14" y="23" width="4" height="5" fill="#6a4a2e" />
+      <rect x="13" y="28" width="6" height="2" fill="#d8a84a" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 32 32" shapeRendering="crispEdges">
+      <path d="M6 5 H26 V16 Q26 25 16 29 Q6 25 6 16 Z" fill="#2f5fd0" stroke="#f0c84a" strokeWidth="2" />
+      <rect x="14" y="9" width="4" height="15" fill="#f4ecd8" />
+      <rect x="10" y="13" width="12" height="4" fill="#f4ecd8" />
+    </svg>
+  );
+}
+
+function MobIcon({ kind }: { kind: string }) {
+  if (kind === "lobo")
+    return (
+      <svg viewBox="0 0 32 32" shapeRendering="crispEdges">
+        <path d="M6 4 L12 12 L20 12 L26 4 L26 18 L20 26 L16 28 L12 26 L6 18 Z" fill="#9a9cac" />
+        <path d="M12 20 L16 28 L20 20 Z" fill="#d8dae2" />
+        <rect x="11" y="15" width="3" height="2" fill="#ffd84a" />
+        <rect x="18" y="15" width="3" height="2" fill="#ffd84a" />
+        <rect x="15" y="25" width="2" height="2" fill="#25252e" />
+      </svg>
+    );
+  if (kind === "javali")
+    return (
+      <svg viewBox="0 0 32 32" shapeRendering="crispEdges">
+        <ellipse cx="16" cy="16" rx="11" ry="10" fill="#8e6244" />
+        <path d="M5 6 L10 10 L7 12 Z M27 6 L22 10 L25 12 Z" fill="#56382a" />
+        <ellipse cx="16" cy="21" rx="5" ry="4" fill="#e0a090" />
+        <path d="M9 22 L7 14 L11 20 Z M23 22 L25 14 L21 20 Z" fill="#f4ecdc" />
+        <rect x="11" y="13" width="2" height="2" fill="#1a1010" />
+        <rect x="19" y="13" width="2" height="2" fill="#1a1010" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 32 32" shapeRendering="crispEdges">
+      <circle cx="8" cy="8" r="4" fill="#5a3a22" />
+      <circle cx="24" cy="8" r="4" fill="#5a3a22" />
+      <ellipse cx="16" cy="17" rx="11" ry="10" fill="#8a5a36" />
+      <ellipse cx="16" cy="22" rx="5" ry="4" fill="#c09068" />
+      <rect x="14" y="19" width="4" height="2" fill="#241810" />
+      <rect x="10" y="13" width="2" height="2" fill="#241810" />
+      <rect x="20" y="13" width="2" height="2" fill="#241810" />
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------------ chat
+// Canais: Geral (o que você digita), Sistema (loot, XP, avisos) e Mundo (arauto). Enter abre.
+type ChatTab = "tudo" | "geral" | "sistema" | "mundo";
+const CH_LABEL: Record<LogLine["ch"], string> = { geral: "Geral", sistema: "Sistema", mundo: "Mundo" };
+function ChatBox({ log, touch, onSend }: { log: LogLine[]; touch: boolean; onSend: (t: string) => void }) {
+  const [tab, setTab] = useState<ChatTab>("tudo");
+  const [text, setText] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  const lines = log.filter((l) => tab === "tudo" || l.ch === tab);
+  const lastId = lines.length ? lines[lines.length - 1].id : -1;
+  useEffect(() => {
+    if (box.current) box.current.scrollTop = box.current.scrollHeight;
+  }, [lastId, tab]);
+  return (
+    <div className={`chat${touch ? " touch" : ""}`} onPointerDown={(e) => e.stopPropagation()}>
+      {!touch && (
+        <div className="chat-tabs">
+          {(["tudo", "geral", "sistema", "mundo"] as ChatTab[]).map((t) => (
+            <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+              {t === "tudo" ? "Tudo" : CH_LABEL[t]}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="chat-lines" ref={box}>
+        {(touch ? lines.slice(-3) : lines).map((l) => (
+          <div key={l.id} className={`cl ${l.ch}`}>
+            {l.ch !== "sistema" && <span className="chn">[{CH_LABEL[l.ch]}] </span>}
+            {l.who && <span className="who">{l.who}: </span>}
+            <span style={{ color: l.color }}>{l.text}</span>
+          </div>
+        ))}
+      </div>
+      {!touch && (
+        <input
+          value={text}
+          maxLength={140}
+          placeholder="Enter pra conversar…"
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.key === "Enter") {
+              onSend(text);
+              setText("");
+              (e.target as HTMLInputElement).blur();
+            } else if (e.key === "Escape") (e.target as HTMLInputElement).blur();
+          }}
+        />
+      )}
     </div>
   );
 }

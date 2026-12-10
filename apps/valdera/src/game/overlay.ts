@@ -87,11 +87,11 @@ export class Overlay {
   }
 
   // etiqueta de texto presa a um ponto do mundo (itens no chão)
-  tag(id: string, pos: THREE.Vector3, text: string, color: string, visible = true) {
+  tag(id: string, pos: THREE.Vector3, text: string, color: string, visible = true, cls = "loot-tag") {
     let t = this.tags.get(id);
     if (!t) {
       const el = document.createElement("div");
-      el.className = "loot-tag";
+      el.className = cls;
       el.textContent = text;
       el.style.color = color;
       this.root.appendChild(el);
