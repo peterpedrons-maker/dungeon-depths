@@ -53,3 +53,41 @@ anel), **se agita** (o corpo torto, o braço para cima, o 5) e **corre** pela pa
 de volta ao começo. **Solto no ar** (só para comparar, `__contadorSolto = true` no console): o mesmo desenho de pé no meio da sala feito de
 **pó de giz**, um ponto por grão (uns 40% dos grãos do risco), tremendo um pixel, um em cada seis se soltando e caindo devagar: a forma mal se
 segura. Fica reservado a um momento forte do cap. 6. GIF e captura: `.../scratchpad/contador2/` (`contador_andando.gif`, `contador_solto.png`).
+
+**A passada de detalhe (10/12, pedido do Pedro: «dá para melhorar ainda mais, mais detalhado»; a forma aprovada não mudou).**
+- **O giz de verdade.** A folha passou de 50 para **80 px por metro** e o traço tem ~3 px (os mesmos ~4 cm de antes; mais fino, some de
+  longe), o que dá lugar ao que faz o giz ser giz: o risco **aperta no começo** (um nó um pouco mais largo), alivia ao longo e **falha no fim**
+  (a largura cai e o giz salta em degraus, não em chuvisco); o **miolo é claro e a borda, apagada e áspera**; um em cada cinco riscos leva uma
+  **segunda passada** colada e torta que não chega ao fim; um ou outro risco do tronco levou um **borrão de dedo** (giz espalhado, sem
+  brilho); cada risco larga uns **grãos de pó na ponta**. Os **pontos da cabeça são batidas de giz**: miolo cheio e esmagado (é o número,
+  tem de ler), borda irregular, uns grãos espirrados para o lado de onde a mão veio e um rabinho do arrasto; o **anel** do zero aperta onde
+  começa e quase fecha. O **giz velho é mais falhado que o fresco** (ao envelhecer, perde os grãos de menos giz). Testei a ideia de
+  tirar emissão para a tocha "passar" mais por cima dele: o giz virou **dourado** na chama (a cor da escrita acesa, que não é dele), então
+  a emissão ficou como estava; a tocha já passa por ele no Lambert.
+- **O corpo mais rico** (sem perder a leitura de longe): **ombros e quadris** em riscos curtos por fora dos grupos; as **mãos** são três
+  risquinhos em leque na ponta do antebraço (a de cinco só quando ele conta nos dedos); os **pés**, o risco e dois dedos; e os **grupos de
+  cinco não são iguais** (em cada um, um risco torto e outro mais curto). O **quarto grupo pela metade não entrou**: o único lugar dele é o
+  pescoço, e lá ele encosta nos pontos de baixo do 4 e do 5 (a cabeça deixa de ler).
+- **O andar com os pés plantados.** Na folha, o chão dele é a linha do caminho (no chão, de lado; na diagonal, uma rampa); a cada passo o pé de
+  apoio fica onde pousou e o outro passa num arco até o próximo apoio, e as pernas saem de uma conta de **duas peças** (coxa e canela, o
+  joelho para a frente). **Três desenhos por passo** (dois correndo): o apoio (o corpo baixa), a passagem (sobe) e o meio; os **braços** vão
+  ao contrário das pernas; a **cabeça vem um tique atrasada** (70% do caminho a cada desenho). Antes de subir a parede e antes de correr ele
+  se **encolhe** (a antecipação: joelho dobrado, o corpo para trás, os braços para trás); ao parar, **assenta** (passa do ponto, volta,
+  os pés se ajeitam, um sopro de pó). Só o desenho de apoio risca as pernas (num relance) e solta pó; o desenho velho some no ato (o
+  "piscar" de antes, com três desenhos por passo, deixava dois troncos e duas cabeças na tela) e só as pernas ficam um instante, o borrão.
+  O giz anda a **24 desenhos por segundo** (repinta e sobe a textura no máximo isso).
+- **O rastro.** Cada pé que pousa deixa uma **marca** (o pé e os dedos em giz batido de leve, já falhado) com um **sopro de pó** para os
+  lados, e a **pedra escurecida** em volta (um oval pontilhado, um pixel em quatro, nunca mancha chapada) que clareia em ~4 s. Na parede o pó
+  **escorre** devagar, em fio, com um tremor de um pixel, e se junta num montinho na quina.
+- **A relação com a pedra.** A folha lê o **mapa de relevo das mesmas texturas da sala** (a cantaria 731 na parede, as lajes 733 no chão, com
+  o mesmo UV em metros): na **junta** o giz quase não pega, na **quina gasta, na racha e no poro** falha mais, na **face lisa** fica cheio e
+  mais claro. Andando, o desenho passa por cima das juntas e elas o "mordem" sempre no mesmo lugar da pedra. Na cabeça a pedra pesa pouco: com
+  a junta partindo o anel em dois arcos, o zero virava um rosto.
+- **O solto no ar.** Sete riscos escolhidos ainda **seguram inteiros** (dois do grupo de cima e o que os corta, um do meio, um do de baixo, o
+  antebraço e a canela direitos: a contagem ainda se reconhece), tremendo um pixel; o resto é **nuvem** de grãos de **tamanhos diferentes**
+  (um, dois e, raro, três pixels, num atributo do shader dos pontos: um desenho só), afastados do risco e mais para baixo (o pó pesa),
+  derivando devagar; um em cada oito se solta e cai girando; e das pontas de baixo (os pés, umas mãos, o fundo do tronco) o pó **cai em fios**
+  até o chão, onde se junta num montinho.
+- **Desempenho.** A folha virou textura de dados (sem passar por canvas: sobe só os bytes) e repinta a no máximo 24 q/s; o tempo da pintura
+  fica em `__contadorMs` (desenvolvimento). Capturas: `.../scratchpad/contador3/` (`contador_andando.gif`, `contador_perto.png`,
+  `contador_solto.png`).
