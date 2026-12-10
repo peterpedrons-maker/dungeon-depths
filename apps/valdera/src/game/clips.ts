@@ -1595,4 +1595,220 @@ DEFS.runSt = runCarry((s) => ({ upperArmR: [-28 - s * 6, 0, -10], foreArmR: [-62
 // arco: braço esquerdo leva o arco baixo, o direito balança
 DEFS.runBow = runCarry((s) => ({ upperArmL: [-14 + s * 8, 0, 18], foreArmL: [-34, 90, 0], handL: [0, 0, 0] }));
 
+// ================================================================ vida de MMO: gestos, descanso, poção, coleta,
+// morte e renascimento (a mão esquerda fica livre nesses clipes; ver Player.freeLeft)
+
+// beber poção: leva o frasco à boca com a esquerda, inclina a cabeça pra trás
+DEFS.drink = {
+  dur: 1.0,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.22, p: P(STANCE, { upperArmL: [-95, 20, 22], foreArmL: [-115, 0, 0], handL: [20, 0, 0], head: [-2, 4, 0] }), e: "out" },
+    { t: 0.4, p: P(STANCE, { upperArmL: [-118, 25, 18], foreArmL: [-128, 0, 0], handL: [-30, 0, 0], head: [-28, 2, 0], chest: [-6, 8, 0], neck: [-8, 0, 0] }) },
+    { t: 0.72, p: P(STANCE, { upperArmL: [-122, 25, 18], foreArmL: [-126, 0, 0], handL: [-45, 0, 0], head: [-32, 2, 0], chest: [-8, 8, 0], neck: [-10, 0, 0] }) },
+    { t: 1.0, p: STANCE, e: "inOut" },
+  ],
+};
+
+// pegar item do chão: agacha, alcança com a esquerda e levanta
+const CROUCH: PoseDef = P(STANCE, {
+  h: -0.42,
+  hips: [10, -10, 0],
+  spine: [34, 0, 0],
+  chest: [18, 4, 0],
+  head: [18, 0, 0],
+  upperArmL: [-55, 0, 14],
+  foreArmL: [-18, 0, 0],
+  handL: [20, 0, 0],
+  thighL: [-82, 0, 10],
+  shinL: [112, 0, 0],
+  footL: [-24, 0, 0],
+  thighR: [-30, 0, -12],
+  shinR: [120, 0, 0],
+  footR: [-50, 0, 0],
+});
+DEFS.pickup = {
+  dur: 0.8,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.28, p: CROUCH, e: "out" },
+    { t: 0.42, p: P(CROUCH, { upperArmL: [-40, 0, 10], foreArmL: [-60, 0, 0], handL: [-10, 0, 0] }) },
+    { t: 0.8, p: STANCE, e: "inOut" },
+  ],
+};
+
+// sentar de pernas cruzadas pra descansar (regeneração mais rápida)
+const SIT: PoseDef = {
+  h: -0.78,
+  hips: [-8, 0, 0],
+  spine: [12, 0, 0],
+  chest: [4, 0, 0],
+  neck: [0, 0, 0],
+  head: [6, 0, 0],
+  clavicleL: [0, 0, 0],
+  upperArmL: [-28, 0, 24],
+  foreArmL: [-58, 10, 0],
+  handL: [10, 0, 0],
+  clavicleR: [0, 0, 0],
+  upperArmR: [-30, 0, -24],
+  foreArmR: [-60, 0, 0],
+  handR: [40, 0, 0],
+  thighL: [-82, 0, 52],
+  shinL: [148, 0, 0],
+  footL: [0, 0, -30],
+  thighR: [-82, 0, -52],
+  shinR: [148, 0, 0],
+  footR: [0, 0, 30],
+};
+DEFS.sitDown = {
+  dur: 0.7,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.3, p: P(CROUCH, { upperArmL: [-30, 0, 20], foreArmL: [-40, 0, 0] }), e: "out" },
+    { t: 0.7, p: SIT, e: "inOut" },
+  ],
+};
+DEFS.sit = {
+  dur: 3.2,
+  loop: true,
+  keys: [
+    { t: 0, p: SIT },
+    { t: 1.6, p: P(SIT, { h: -0.785, chest: [0, 0, 0], spine: [10, 0, 0], head: [2, 0, 0] }) },
+    { t: 3.2, p: SIT },
+  ],
+};
+DEFS.standUp = {
+  dur: 0.55,
+  keys: [
+    { t: 0, p: SIT },
+    { t: 0.25, p: CROUCH, e: "out" },
+    { t: 0.55, p: STANCE, e: "inOut" },
+  ],
+};
+
+// morrer: joelhos cedem, tomba de costas, braços abertos (fica parado na última pose)
+const LYING: PoseDef = {
+  h: -0.84,
+  hips: [-86, 6, 4],
+  spine: [-4, 0, 0],
+  chest: [-4, 6, 0],
+  neck: [0, 0, 0],
+  head: [-6, 28, 0],
+  upperArmL: [-14, 0, 74],
+  foreArmL: [-20, 0, 0],
+  handL: [0, 0, 0],
+  upperArmR: [-20, 0, -66],
+  foreArmR: [-30, 0, 0],
+  handR: [60, 0, 0],
+  thighL: [4, 0, 14],
+  shinL: [18, 0, 0],
+  footL: [-50, 0, 0],
+  thighR: [-30, 0, -10],
+  shinR: [60, 0, 0],
+  footR: [-40, 0, 0],
+};
+DEFS.die = {
+  dur: 1.2,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.12, p: P(STANCE, { h: -0.06, spine: [-14, 0, 0], chest: [-12, -10, 0], head: [-20, 0, 0], upperArmL: [-40, 0, 40], upperArmR: [-40, 0, -40] }), e: "out" },
+    { t: 0.45, p: P(STANCE, { h: -0.48, hips: [-10, 0, 0], spine: [24, 0, 0], chest: [16, 0, 0], head: [24, 0, 0], thighL: [-70, 0, 8], shinL: [120, 0, 0], thighR: [-40, 0, -8], shinR: [120, 0, 0], footR: [-40, 0, 0], upperArmL: [-20, 0, 30], upperArmR: [-10, 0, -30], foreArmR: [-40, 0, 0] }), e: "inOut" },
+    { t: 0.8, p: P(LYING, { h: -0.7, hips: [-60, 4, 2] }), e: "in" },
+    { t: 0.95, p: P(LYING, { h: -0.8 }), e: "out" },
+    { t: 1.2, p: LYING, e: "out" },
+  ],
+};
+
+// renascer: ajoelhado, cabeça baixa, levanta devagar
+const KNEEL: PoseDef = P(STANCE, {
+  h: -0.5,
+  hips: [6, 0, 0],
+  spine: [24, 0, 0],
+  chest: [16, 0, 0],
+  head: [32, 0, 0],
+  thighL: [-88, 0, 6],
+  shinL: [90, 0, 0],
+  footL: [0, 0, 0],
+  thighR: [8, 0, -6],
+  shinR: [118, 0, 0],
+  footR: [-60, 0, 0],
+  upperArmL: [-30, 0, 16],
+  foreArmL: [-60, 0, 0],
+});
+DEFS.respawn = {
+  dur: 1.4,
+  keys: [
+    { t: 0, p: KNEEL },
+    { t: 0.6, p: P(KNEEL, { head: [10, 0, 0], spine: [16, 0, 0] }) },
+    { t: 1.0, p: P(STANCE, { h: -0.15, chest: [-6, 0, 0], head: [-10, 0, 0] }), e: "inOut" },
+    { t: 1.4, p: STANCE, e: "out" },
+  ],
+};
+
+// acenar com a mão esquerda
+const WAVE_UP: PoseDef = P(STANCE, { upperArmL: [-150, 0, 34], foreArmL: [-40, 0, 0], handL: [0, 0, 0], head: [-4, -14, 0], chest: [0, -6, 0] });
+DEFS.wave = {
+  dur: 1.7,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.25, p: WAVE_UP, e: "out" },
+    { t: 0.5, p: P(WAVE_UP, { upperArmL: [-150, 0, 18], foreArmL: [-55, 0, 0] }) },
+    { t: 0.75, p: WAVE_UP },
+    { t: 1.0, p: P(WAVE_UP, { upperArmL: [-150, 0, 18], foreArmL: [-55, 0, 0] }) },
+    { t: 1.25, p: WAVE_UP },
+    { t: 1.7, p: STANCE, e: "inOut" },
+  ],
+};
+
+// reverência: mão no peito, curva o tronco
+DEFS.bow = {
+  dur: 1.6,
+  keys: [
+    { t: 0, p: STANCE },
+    { t: 0.3, p: P(STANCE, { upperArmL: [-40, 30, 6], foreArmL: [-118, 0, 0], handL: [0, 0, 0] }), e: "out" },
+    { t: 0.65, p: P(STANCE, { hips: [10, -18, 0], spine: [32, 0, 0], chest: [18, 0, 0], head: [22, 0, 0], upperArmL: [-40, 30, 6], foreArmL: [-118, 0, 0], thighR: [26, 0, -6], footR: [-40, 0, 0] }), e: "inOut" },
+    { t: 1.1, p: P(STANCE, { hips: [10, -18, 0], spine: [32, 0, 0], chest: [18, 0, 0], head: [22, 0, 0], upperArmL: [-40, 30, 6], foreArmL: [-118, 0, 0], thighR: [26, 0, -6], footR: [-40, 0, 0] }) },
+    { t: 1.6, p: STANCE, e: "inOut" },
+  ],
+};
+
+// dança (repete até andar): quica, balança o quadril e alterna os braços
+const DANCE_A: PoseDef = P(STANCE, {
+  h: -0.14,
+  hips: [0, 18, 8],
+  spine: [4, -8, -6],
+  chest: [0, -10, -4],
+  head: [-6, 12, 6],
+  upperArmL: [-150, 0, 30],
+  foreArmL: [-30, 0, 0],
+  thighL: [-30, 0, 10],
+  shinL: [50, 0, 0],
+  thighR: [-6, 0, -8],
+  shinR: [20, 0, 0],
+});
+const DANCE_B: PoseDef = P(STANCE, {
+  h: -0.03,
+  hips: [0, -18, -8],
+  spine: [4, 8, 6],
+  chest: [0, 10, 4],
+  head: [-6, -12, -6],
+  upperArmL: [-40, 0, 50],
+  foreArmL: [-90, 0, 0],
+  thighR: [-30, 0, -10],
+  shinR: [50, 0, 0],
+  thighL: [-6, 0, 8],
+  shinL: [20, 0, 0],
+});
+DEFS.dance = {
+  dur: 1.1,
+  loop: true,
+  keys: [
+    { t: 0, p: DANCE_A },
+    { t: 0.275, p: P(DANCE_A, { h: -0.04 }), e: "out" },
+    { t: 0.55, p: DANCE_B, e: "in" },
+    { t: 0.825, p: P(DANCE_B, { h: -0.13 }), e: "out" },
+    { t: 1.1, p: DANCE_A, e: "in" },
+  ],
+};
+
 export const CLIPS: Record<string, Clip> = Object.fromEntries(Object.entries(DEFS).map(([k, d]) => [k, compileClip(k, d)]));

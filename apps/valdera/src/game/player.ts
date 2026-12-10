@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Animator, BONE_IDX } from "./anim";
 import { JiggleChain } from "./jiggle";
 import { CLIPS } from "./clips";
+import { toon } from "./materials";
 import { CLASS_APPEARANCE, CLASS_LOADOUT, ITEMS, characterGeometry, type Appearance, type Equipment, type Slot } from "./gear";
 import { Rig, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, ARM_UPPER, ARM_LOWER, type WeaponId } from "./rig";
 import { Articulation, HERO_SPRINGS, type HandPose } from "./articulation";
@@ -201,7 +202,11 @@ export const WEAPON_LIST: { id: WeaponId; name: string }[] = [
   { id: "staff", name: "Mago" },
 ];
 
-type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote" | "hurt" | "leap";
+type State = "ground" | "air" | "attack" | "roll" | "whirl" | "dash" | "plunge" | "emote" | "hurt" | "leap" | "dead";
+
+// gestos de MMO em que a mão esquerda fica livre (sem segurar o cabo da arma)
+const FREE_LEFT = new Set(["drink", "pickup", "sitDown", "sit", "standUp", "wave", "bow", "dance", "respawn", "die"]);
+export type Gesture = "drink" | "pickup" | "wave" | "bow" | "dance" | "victory" | "taunt";
 
 const LOADOUT_KEY = "arena-guerreiro:equip:v2";
 function loadLoadouts(): Record<WeaponId, Equipment> {
@@ -302,8 +307,26 @@ export class Player {
   private tmpB = new THREE.Vector3();
   private tmpC = new THREE.Vector3();
 
+  private bottle: THREE.Group;
+  private bottleMat: THREE.MeshToonMaterial;
+
   constructor(scene: THREE.Scene) {
     scene.add(this.rig.group);
+    // frasco de poção que aparece na mão esquerda ao beber
+    this.bottleMat = toon("#e0303a");
+    const glass = toon("#dfe8f0");
+    const cork = toon("#8a6440");
+    this.bottle = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), this.bottleMat);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.05, 6), glass);
+    neck.position.y = 0.055;
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.018, 0.02, 6), cork);
+    top.position.y = 0.088;
+    this.bottle.add(body, neck, top);
+    this.bottle.rotation.x = Math.PI / 2;
+    this.bottle.position.set(0, -0.07, 0.04);
+    this.bottle.visible = false;
+    this.rig.bones.handL.add(this.bottle);
     this.applyLook();
     this.swordMat = this.rig.weaponMaterial as THREE.MeshToonMaterial;
     this.anim.play(CLIPS.idle, 0);
@@ -602,6 +625,8 @@ export class Player {
       case "emote":
         this.updateEmote(dt, ctx, hasDir);
         break;
+      case "dead":
+        break;
       case "hurt":
         this.vel.multiplyScalar(Math.exp(-7 * dt));
         this.pos.x += this.vel.x * dt;
@@ -621,6 +646,7 @@ export class Player {
     this.pos.z = THREE.MathUtils.clamp(this.pos.z, -ARENA_HALF, ARENA_HALF);
 
     this.anim.update(this.state === "attack" && this.furyT > 0 ? dt * 1.3 : dt);
+    this.bottle.visible = this.state === "emote" && this.anim.clip === CLIPS.drink && this.anim.time > 0.12 && this.anim.time < 0.9;
     this.layerLegs(dt, dir, hasDir);
     this.proceduralPolish(dt, ctx);
     this.handPoses();
@@ -669,7 +695,7 @@ export class Player {
       this.state === "emote";
     // montante: as duas mãos SEMPRE no cabo (menos rolando, apanhando ou no grito de guerra)
     const gsHold = this.weapon === "greatsword" && this.state !== "roll" && this.state !== "hurt" && this.moveName !== "warcry";
-    const want = info.grip && (gsHold || (twoHandState && !(this.move?.air && this.weapon !== "staff"))) ? 1 : 0;
+    const want = info.grip && !this.freeLeft && (gsHold || (twoHandState && !(this.move?.air && this.weapon !== "staff"))) ? 1 : 0;
     this.ikW += (want - this.ikW) * (1 - Math.exp(-14 * dt));
     if (!info.grip || this.ikW < 0.02) return;
     const B = this.rig.bones;
@@ -873,6 +899,10 @@ export class Player {
     if (inp.take("heavy")) return this.startMove(this.set.launcher, ctx, dir, hasDir);
     if (this.trySkills(ctx, dir, hasDir)) return;
     if (inp.take("taunt")) return this.startEmote(CLIPS.taunt, "Saudação");
+    if (inp.take("sit")) {
+      this.sit();
+      return;
+    }
     if (inp.take("victory")) {
       this.rig.face?.flash("happy", 2.0);
       return this.startEmote(CLIPS.victory, "Pose de Vitória");
@@ -922,6 +952,52 @@ export class Player {
     }
   }
 
+  // ---------------------------------------------------------------- gestos de MMO
+  get freeLeft() {
+    return (this.state === "emote" || this.state === "dead") && !!this.anim.clip && FREE_LEFT.has(this.anim.clip.name);
+  }
+  get sitting() {
+    return this.state === "emote" && (this.anim.clip === CLIPS.sit || this.anim.clip === CLIPS.sitDown);
+  }
+  get alive() {
+    return this.state !== "dead";
+  }
+  canGesture() {
+    return (this.state === "ground" || this.state === "emote") && this.pos.y <= 0.001;
+  }
+  gesture(g: Gesture, potionColor?: string): boolean {
+    if (!this.canGesture()) return false;
+    // bebendo correndo: só cura, sem parar o personagem
+    if (g === "drink" && Math.hypot(this.vel.x, this.vel.z) > 1.5) return false;
+    if (g === "drink" && potionColor) this.bottleMat.color.set(potionColor);
+    if (g === "victory") this.rig.face?.flash("happy", 2.0);
+    if (g === "wave" || g === "dance") this.rig.face?.flash("happy", 1.6);
+    const labels: Record<Gesture, string> = { drink: "", pickup: "", wave: "Acenar", bow: "Reverência", dance: "Dança", victory: "Pose de Vitória", taunt: "Saudação" };
+    this.startEmote(CLIPS[g], labels[g]);
+    return true;
+  }
+  sit(): boolean {
+    if (!this.canGesture() || this.sitting) return false;
+    this.startEmote(CLIPS.sitDown, "Descansar");
+    return true;
+  }
+  die() {
+    this.state = "dead";
+    this.stateT = 0;
+    this.vel.set(0, 0, 0);
+    this.move = null;
+    this.charging = false;
+    this.anim.play(CLIPS.die, 0.06);
+    this.rig.face?.flash("hurt", 99);
+  }
+  revive() {
+    this.state = "emote";
+    this.stateT = 0;
+    this.vel.set(0, 0, 0);
+    this.anim.play(CLIPS.respawn, 0);
+    this.rig.face?.flash("neutral", 0.1);
+  }
+
   private startEmote(clip: (typeof CLIPS)[string], label: string) {
     this.state = "emote";
     this.stateT = 0;
@@ -933,6 +1009,14 @@ export class Player {
 
   private updateEmote(dt: number, ctx: GameCtx, hasDir: boolean) {
     const inp = ctx.input;
+    // sentado: termina de sentar e fica em loop; X de novo levanta
+    if (this.anim.clip === CLIPS.sitDown && this.anim.finished) this.anim.play(CLIPS.sit, 0.2);
+    if (inp.take("sit")) {
+      // X sentado levanta; X no meio de outro gesto senta
+      if (this.sitting) this.anim.play(CLIPS.standUp, 0.1);
+      else this.startEmote(CLIPS.sitDown, "Descansar");
+      return;
+    }
     const interrupt = hasDir || ["attack", "heavy", "jump", "dodge", "s1", "s2", "s3", "s4"].some((a) => inp.peek(a as never));
     if (interrupt || this.anim.finished) {
       this.state = "ground";

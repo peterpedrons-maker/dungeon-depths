@@ -193,7 +193,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
                 <div key={b.id} className={`buff ${b.id}`} title={b.name}>
                   <span>{BUFF_GLYPH[b.id] ?? "✦"}</span>
                   <i style={{ height: `${(1 - b.frac) * 100}%` }} />
-                  <b>{Math.ceil(b.left)}</b>
+                  {b.left > 0 && <b>{Math.ceil(b.left)}</b>}
                 </div>
               ))}
             </div>
@@ -336,6 +336,8 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
                 ["U I O P", "skills (gastam mana)"],
                 ["1 2 3 4", "poções (arraste uma poção da mochila pro atalho)"],
                 ["Z", "pegar item do chão (ouro e poções vêm sozinhos)"],
+                ["X", "sentar pra descansar (vida e mana voltam 3× mais rápido)"],
+                ["Enter", "chat · gestos: /acenar /curvar /dançar /sentar /vitória /saudar"],
                 ["B", "mochila e equipamento (duplo clique equipa/usa, arraste pra mover)"],
                 ["C", "personagem: distribua os pontos de atributo"],
                 ["+ / − / roda", "zoom"],
@@ -674,6 +676,7 @@ function TouchControls({ game, press }: { game: React.MutableRefObject<Game | nu
         <TouchBtn a="heavy" label="⤒" cls="heavy" press={press} />
         <TouchBtn a="jump" label="▲" cls="jump" press={press} />
         <TouchBtn a="dodge" label="»" cls="dodge" press={press} />
+        <TouchBtn a="sit" label="☾" cls="sit" press={press} />
       </div>
     </>
   );
@@ -795,7 +798,7 @@ function Minimap({ game, big, onToggle }: { game: Game; big: boolean; onToggle: 
 }
 
 // ------------------------------------------------------------------ ícones (retratos e buffs)
-const BUFF_GLYPH: Record<string, string> = { warcry: "✊", fury: "♨", divine: "⛨" };
+const BUFF_GLYPH: Record<string, string> = { warcry: "✊", fury: "♨", divine: "⛨", rest: "☾" };
 
 function ClassIcon({ cls }: { cls: ClassId }) {
   return cls === "guerreiro" ? (

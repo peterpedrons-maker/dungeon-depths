@@ -7,7 +7,7 @@ import { VFX, WAVE_SPEED } from "./vfx";
 import { Overlay } from "./overlay";
 import { Input, type Action } from "./input";
 import { Mob } from "./enemy";
-import { Player } from "./player";
+import { Player, type Gesture } from "./player";
 import { Projectiles } from "./projectiles";
 import { CLASS_APPEARANCE, type Equipment } from "./gear";
 import { sfx, unlockAudio } from "./audio";
@@ -393,8 +393,8 @@ export class Game implements GameCtx {
     this.ch.revive();
     this.player.pos.copy(PLAYER_START);
     this.player.vel.set(0, 0, 0);
-    this.player.rig.group.rotation.set(0, Math.PI, 0);
     this.player.facing = Math.PI;
+    this.player.revive();
     this.vfx.pillar(this.player.pos.clone(), "#bfe8ff", 0.8, 0.8);
     sfx.respawn();
     this.version++;
@@ -410,7 +410,29 @@ export class Game implements GameCtx {
   // mensagem digitada no chat (por enquanto só aparece pra você; no online vai pro servidor)
   chat(text: string) {
     const t = text.trim().slice(0, 140);
-    if (t) this.say(t, "#f2ead8", "geral", this.ch.d.name);
+    if (!t) return;
+    // comandos de gesto, como nos MMOs
+    if (t.startsWith("/")) {
+      const cmd = t.slice(1).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const map: Record<string, Gesture | "sit"> = {
+        acenar: "wave", oi: "wave", ola: "wave", tchau: "wave",
+        curvar: "bow", reverencia: "bow",
+        dancar: "dance", danca: "dance",
+        sentar: "sit", descansar: "sit",
+        vitoria: "victory", comemorar: "victory",
+        saudar: "taunt", provocar: "taunt",
+      };
+      const g = map[cmd];
+      if (!g) {
+        this.say("Comandos: /acenar, /curvar, /dançar, /sentar, /vitória, /saudar", "#a8a0c0");
+        return;
+      }
+      if (this.dead) return;
+      const ok = g === "sit" ? this.player.sit() : this.player.gesture(g);
+      if (!ok) this.say("Agora não dá: pare de se mexer primeiro.", "#ff8a7a");
+      return;
+    }
+    this.say(t, "#f2ead8", "geral", this.ch.d.name);
   }
 
   // ------------------------------------------------------------------ monstros
@@ -526,6 +548,7 @@ export class Game implements GameCtx {
     this.say(`Você foi derrotado e perdeu ${loss} de XP.`, "#ff6a6a");
     this.flash(0.4, "#ff2a2a");
     sfx.ko();
+    this.player.die();
     for (const m of this.enemies) if (aggroed(m.sim)) m.sim.state = "return";
     this.save();
   }
@@ -608,7 +631,10 @@ export class Game implements GameCtx {
     }
     if (this.input.take("pickup")) {
       const l = this.nearestLoot(1.8);
-      if (l) this.collect(l);
+      if (l) {
+        this.player.gesture("pickup");
+        this.collect(l);
+      }
     }
   }
 
@@ -642,6 +668,7 @@ export class Game implements GameCtx {
     if (dh > 0) this.overlay.damage(p, `+${dh}`, "heal");
     if (dm > 0) this.overlay.damage(p.add(new THREE.Vector3(0.3, 0, 0)), `+${dm} MP`, "heal");
     this.vfx.ring(this.player.pos, 0.9, 0.4, dh > 0 ? "#7aff8a" : "#7ab8ff");
+    this.player.gesture("drink", dh > 0 ? "#e0303a" : "#3a6ae0");
     this.version++;
   }
 
@@ -731,7 +758,10 @@ export class Game implements GameCtx {
       dead: this.dead,
       deadT: this.deadT,
       log: this.log,
-      buffs: this.player.buffs.map((b) => ({ id: b.id, name: b.name, left: b.left, frac: b.left / b.max })),
+      buffs: [
+        ...this.player.buffs.map((b) => ({ id: b.id, name: b.name, left: b.left, frac: b.left / b.max })),
+        ...(this.player.sitting ? [{ id: "rest", name: "Descansando: vida e mana voltam 3× mais rápido", left: -1, frac: 1 }] : []),
+      ],
       x: Math.round(this.player.pos.x),
       z: Math.round(-this.player.pos.z),
       lootNear: near ? near.name : null,
@@ -773,10 +803,9 @@ export class Game implements GameCtx {
       }
     } else {
       this.deadT += realDt;
-      // caído no chão
-      this.player.rig.group.rotation.x = Math.max(-1.45, this.player.rig.group.rotation.x - realDt * 5);
-      this.player.rig.group.position.y = Math.max(-0.25, -this.deadT * 0.4);
-      for (const a of ["attack", "heavy", "jump", "dodge", "s1", "s2", "s3", "s4", "p1", "p2", "p3", "p4", "pickup"] as Action[]) this.input.take(a);
+      // caído no chão (animação de morte, segura a última pose)
+      for (const a of ["attack", "heavy", "jump", "dodge", "s1", "s2", "s3", "s4", "p1", "p2", "p3", "p4", "pickup", "sit"] as Action[]) this.input.take(a);
+      this.player.update(dt, this);
     }
     this.potCd = Math.max(0, this.potCd - dt);
     this.noManaT = Math.max(0, this.noManaT - dt);
@@ -819,7 +848,9 @@ export class Game implements GameCtx {
       this.projectiles.update(dt, this);
       this.resolveCollisions();
       this.updateWaves(dt);
-      this.ch.regen(dt, this.now - this.lastCombat < 5);
+      // sentado descansando: regeneração 3× mais rápida (fora de combate)
+      const inCombat = this.now - this.lastCombat < 5;
+      this.ch.regen(dt * (this.player.sitting && !inCombat ? 3 : 1), inCombat);
     }
     this.updateLoot();
 
