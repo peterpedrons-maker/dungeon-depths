@@ -1,4 +1,4 @@
-# Documento de design: MMO oldschool (a partir da Arena do Guerreiro)
+# Valdera: documento de design do MMO oldschool (a partir da Arena do Guerreiro)
 
 > **Status:** documento revisado pra ficar coeso com tudo o que já foi decidido. As referências
 > são MMOs dos anos 2000 (principalmente **Cabal**, e também Metin e Ragnarok): **upar é difícil,
@@ -6,10 +6,8 @@
 > inspiração é nas mecânicas; **nomes, monstros, mundo e arte são nossos, com nomes "realistas"**
 > (sem fantasia exagerada e sem copiar nomes de outros jogos).
 >
-> **Marcadores:**
-> - **✅ Decidido:** você já bateu o martelo.
-> - **🟢 Proposta final:** fechei de forma coerente com o resto, só falta o seu OK.
-> - **🟡 Em aberto:** precisa de uma escolha sua (ex.: nomes e lore).
+> **Todas as decisões desta versão estão fechadas (✅).** O que mudar daqui pra frente entra como
+> nova proposta e é marcado de novo quando for decidido.
 >
 > Nada aqui foi implementado ainda, exceto o que está marcado como **já existe**.
 >
@@ -82,22 +80,29 @@ O que separa este jogo de um MMO moderno, e que deve guiar toda decisão:
 
 ## 2. Nações (facções)
 
-> 🟢 **Proposta final:** **2 nações** rivais (em vez de 3 reinos), escolhidas no **nível 30**.
+> ✅ **Decidido:** **2 nações** rivais, escolhidas no **nível 30**: a **Coroa de Altamonte** e a
+> **Liga de Ferrovale**.
 
 **Por que 2 e não 3:** com 3 reinos, um jogo novo e independente divide a população em três
 logo no começo. Cada reino fica vazio, precisa de cidade e mapas iniciais próprios (o triplo de
 conteúdo) e a guerra fica desequilibrada. **2 nações** mantêm a rivalidade e a guerra, que é o
 coração do PvP oldschool, sem esvaziar o mundo. É também o modelo do Cabal.
 
-- **Do 1 ao 29, todo mundo é neutro**: mesma **Cidade Central** e mesmos mapas iniciais. O jogador
+- **Do 1 ao 29, todo mundo é neutro**: mesma cidade (**Tresvias**) e mesmos mapas iniciais. O jogador
   novo encontra gente, faz grupo e aprende o jogo sem PvP de facção.
 - **No nível 30**, uma missão faz o jogador **escolher uma das 2 nações**. A escolha vale pro
   personagem e só muda com um item raro.
-- Cada nação tem uma **fortaleza** (base própria) no mapa de guerra e uma cor. A Cidade Central
+- Cada nação tem uma **fortaleza** na **Marca de Cinza** (o mapa de guerra) e uma cor. **Tresvias**
   continua neutra e é onde ficam as barracas e o comércio.
 - **Guerra de nações** semanal, com bônus pra nação vencedora (ver
   [PvP](#20-pvp-alinhamento-e-guerra)).
-- Nomes, cores e temas das nações saem da lore (🟡 em aberto, junto com o nome do mundo).
+
+| | **Coroa de Altamonte** | **Liga de Ferrovale** |
+|---|---|---|
+| O que é | Monarquia antiga, herdeira da nobreza do império | Aliança de cidades mineiras e mercantes que se separou do império |
+| Jeito | Cavalaria, fé, honra, tradição | Pragmática, mercenários, ouro e aço |
+| Cores | Azul e prata | Vermelho e preto |
+| Fortaleza na Marca de Cinza | Bastião de Altamonte | Forte Rubro |
 
 ---
 
@@ -120,7 +125,7 @@ Todo personagem começa com as **skills básicas da classe**. No **nível 5**, e
 - **Recursos:** Vida (HP) e Mana (MP) pra todas as classes, como no oldschool. Todas as skills
   gastam mana. Uma classe forte em buff fica sem mana se não tomar poção.
 
-> 🟢 **Proposta final:**
+> ✅ **Decidido:**
 > - 5 classes com 2 doutrinas cada no lançamento.
 > - Gênero escolhível em todas; a classe da arqueira passa a se chamar **Caçador(a)**.
 > - **Só humanos**: combina com os nomes realistas, e não multiplica modelos nem animações.
@@ -207,7 +212,7 @@ robe dá mais resistência mágica e MP.
 > ✅ **Decidido:** modelo "pesada × precisa" com requisito de atributo, sem efeitos especiais na
 > arma. Guerreiro com Montante (pesada) × Daikatana (precisa, mais ágil).
 >
-> 🟢 **Proposta final:** as outras duplas como na tabela. Os números de referência são ajustados
+> ✅ **Decidido:** as outras duplas como na tabela. Os números de referência são ajustados
 > nos testes.
 
 ---
@@ -346,7 +351,7 @@ chefes**. Os nomes são nossos.
   skills levar adiante, e isso define a build.
 - **Visual:** a skill ganha efeitos mais caprichados conforme sobe (aura maior, mais partículas).
 
-> 🟢 **Proposta final:** limite de 1 tentativa por dia em livros e cristais (o ritmo lento é parte do
+> ✅ **Decidido:** limite de 1 tentativa por dia em livros e cristais (o ritmo lento é parte do
 > oldschool). **Sem custo de alinhamento** na evolução: o alinhamento fica só no PvP, mais claro.
 
 ---
@@ -397,7 +402,7 @@ Os buffs são centrais. Regras:
   - um monstro muito abaixo de você (−15 ou mais) dá quase nada;
   - um monstro acima de você dá bônus, mas é perigoso.
 - **Bônus de grupo:** XP extra ao caçar em grupo (ver [seção 19](#19-grupo-e-guilda)).
-> 🟢 **Proposta final:** nível máximo 99, com a curva da tabela, ajustada depois dos testes de
+> ✅ **Decidido:** nível máximo 99, com a curva da tabela, ajustada depois dos testes de
 > grind.
 
 ### Atributos: primários × secundários
@@ -475,7 +480,7 @@ Sempre a mesma, pra não ter ambiguidade:
 7. **Dano final** = (ataque × multiplicador da skill) × (1 + bônus percentuais) × (1 − defesa
    efetiva do alvo após penetração) × crítico × resistências.
 
-> 🟢 **Proposta final:**
+> ✅ **Decidido:**
 > - **Equipamento nunca dá primário**, nem acessórios. Isso é coerente com os acessórios fixos, que
 >   só dão secundários.
 > - Os limites da tabela ficam como ponto de partida, com os ✅ já decididos: taxa crítica com teto
@@ -538,7 +543,7 @@ O refino é feito pelo **Ferreiro** na cidade e vale pra **armas, escudos e arma
 capas não refinam; eles sobem por versões +N). Cada nível pede **ouro + Pedra de Refino do tier do
 item** (Baixo → Supremo).
 
-> 🟢 **Proposta final: a falha não destrói o item.** No fim de jogo, o valor do item está nos
+> ✅ **Decidido: a falha não destrói o item.** No fim de jogo, o valor do item está nos
 > encaixes e nas gravações (Cinzel Supremo, pergaminhos raríssimos). Um sistema que destrói o item
 > apagaria meses de busca num clique e faria todo mundo parar de refinar. No modelo do Cabal, a
 > falha faz o item **voltar de nível**, o que mantém o risco e a emoção sem ruína.
@@ -805,7 +810,7 @@ Crítico* e vai atrás dele.
 - **Sem proteção contra azar.** Isso é deliberado: a raridade faz parte do valor.
 - **Penalidade por diferença de nível:** monstros muito abaixo de você não derrubam nada de valor.
 
-> 🟢 **Proposta final:** o drop tem dono por 10 s e depois fica livre (oldschool). Os itens de chefe
+> ✅ **Decidido:** o drop tem dono por 10 s e depois fica livre (oldschool). Os itens de chefe
 > ficam com o grupo que deu mais dano por 30 s.
 
 ---
@@ -828,9 +833,9 @@ Crítico* e vai atrás dele.
   - **Sem casa de leilões global:** quem quer comprar procura nas barracas, e o preço é decidido
     pelos jogadores.
 
-> 🟢 **Proposta final:** inventário em grade com tamanhos; comércio só por barracas + troca direta.
+> ✅ **Decidido:** inventário em grade com tamanhos; comércio só por barracas + troca direta.
 > Com poucos jogadores, uma casa de leilões global esvazia a cidade; as barracas concentram todo
-> mundo na Cidade Central.
+> mundo em Tresvias.
 
 ---
 
@@ -873,29 +878,49 @@ Estilo oldschool: **a produção passa por NPCs e materiais**, não por um siste
     +ataque, +defesa).
   - É um grind clássico.
 
-> 🟢 **Proposta final:** a produção é feita pelos NPCs (Ferreiro, Gravador, Alquimista, Joalheiro,
+> ✅ **Decidido:** a produção é feita pelos NPCs (Ferreiro, Gravador, Alquimista, Joalheiro,
 > Artesão) com materiais das life skills e do drop. Não existe crafting livre do jogador.
 
 ---
 
 ## 16. Mundo, mapas e Pedras Corrompidas
 
+### Valdera: a história
+
+Há 300 anos, o **Império de Aurem** dominava o continente de **Valdera**. No auge, o último
+imperador, **Ausônio**, tentou dominar uma pedra de poder, a **Pedra-Mãe**. Ela se partiu, a capital
+caiu e os fragmentos se espalharam pela terra.
+
+Esses fragmentos são as **Pedras Corrompidas**: até hoje brotam do chão e corrompem os animais e as
+pessoas em volta. Por isso elas surgem nos mapas e chamam monstros.
+
+Do império caído nasceram duas nações rivais, que disputam a terra e as ruínas da capital antiga:
+- a **Coroa de Altamonte**, herdeira da nobreza;
+- a **Liga de Ferrovale**, que nasceu das cidades mineiras e mercantes.
+
+Entre elas fica **Tresvias**, "a cidade das três estradas", uma cidade de comércio neutra onde todo
+mundo começa.
+
+### Mapas
+
 **Mapas grandes e abertos** por faixa de nível, com **canais** (o mesmo mapa em 4 a 6 cópias pra
 dividir os jogadores).
 
-| Mapa | Nível | Monstros / destaque |
-|---|---|---|
-| Cidade Central (neutra) | — | Área segura: NPCs, Ferreiro, Gravador, armazém, barracas |
-| Campos do Vale | 1–15 | Lobos, javalis, ursos; primeiras Pedras Corrompidas |
-| Estrada dos Bandidos | 15–30 | Bandidos, ogros; Mina Abandonada (1ª masmorra) |
-| Fronteira (mapa de guerra) | 30+ | Fortalezas das 2 nações; **PvP entre nações** |
-| Floresta Densa | 25–40 | Aranhas gigantes, ursos; chefe: Aranha-Mãe |
-| Deserto | 35–50 | Escorpiões, saqueadores; chefe: Senhor dos Saqueadores |
-| Montanhas Nevadas | 45–60 | Lobos brancos, trolls; Mosteiro Abandonado (masmorra) |
-| Torre do Necromante (masmorra em andares) | 40–75 | 9 andares, chefe por andar, entrada com item |
-| Encosta Vulcânica | 60–80 | Golens de pedra, salamandras; chefe: Colosso de Basalto |
-| Cemitério Antigo | 70–90 | Mortos-vivos; Cristais de Foco |
-| Cidadela Caída | 85–99 | Masmorra de fim de jogo; chefe final |
+| Mapa | Nível | Monstros / destaque | Chefe |
+|---|---|---|---|
+| **Tresvias** | — | Cidade neutra: NPCs, Ferreiro, Gravador, armazém, barracas | — |
+| **Vale do Trigal** | 1–15 | Lobos, javalis, ursos; primeiras Pedras Corrompidas | — |
+| **Estrada Velha** | 15–30 | Bandidos, ogros | **Varro, o Rei dos Bandidos** |
+| **Mina do Corvo** (masmorra) | 15–25 | Ogros, morcegos, mineiros corrompidos | **O Capataz** (ogro) |
+| **Marca de Cinza** (mapa de guerra) | 30+ | Fortalezas das 2 nações; **PvP entre nações** | — |
+| **Mata do Breu** | 25–40 | Floresta fechada e escura; aranhas gigantes | **A Tecelã** (aranha-mãe) |
+| **Salinas Mortas** | 35–50 | Deserto de sal; escorpiões, saqueadores | **Khaled, Senhor dos Saqueadores** |
+| **Serra Branca** | 45–60 | Montanhas nevadas; lobos brancos, trolls | **O Grifo da Serra** (chefe de mundo, sem aviso) |
+| **Mosteiro do Silêncio** (masmorra) | 50–60 | Monges corrompidos | **O Abade Silencioso** |
+| **Torre de Morvan** (masmorra, 9 andares) | 40–75 | Chefe por andar; entrada com item | **Morvan, o Necromante** (topo) |
+| **Cratera de Brasa** | 60–80 | Vulcão; golens de pedra, salamandras | **Colosso de Basalto** |
+| **Necrópole de Aurem** | 70–90 | Cemitério do antigo império; mortos-vivos; Cristais de Foco | **O Rei Ossudo** |
+| **Aurem, a Cidadela Caída** | 85–99 | A capital destruída, onde a Pedra-Mãe se partiu | **Ausônio, o Último Imperador** (chefe final) |
 
 **Pedras Corrompidas** (a mecânica central de grind):
 - pedras grandes que **surgem aleatoriamente** nos mapas, conforme o nível do mapa;
@@ -911,8 +936,7 @@ dividir os jogadores).
 
 **Chefes de mundo:** respawn longo e aleatório, sem aviso.
 
-> 🟡 **Em aberto (só você pode definir):** nome do mundo, lore, nomes das 2 nações e nomes finais
-> dos mapas e chefes. Os da tabela são provisórios, já no estilo "realista".
+> ✅ **Decidido:** mundo, história, nações, cidade, mapas e chefes como acima.
 
 ---
 
@@ -943,7 +967,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
   ser **alimentado** (consumível), senão fica fraco.
 - Pode morrer em combate. Revive com item.
 
-> 🟢 **Proposta final:** montaria com 3 estágios e combate montado.
+> ✅ **Decidido:** montaria com 3 estágios e combate montado.
 
 ---
 
@@ -985,8 +1009,8 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 - **Modos:** paz, guilda (ataca só inimigos de guerra), nação (ataca só a outra nação) e livre.
 
 **Guerra de nações:**
-- Na Fronteira, a outra nação é sempre alvo livre.
-- **Evento semanal de guerra**: as 2 nações disputam as fortalezas da Fronteira, e a vencedora ganha
+- Na Marca de Cinza, a outra nação é sempre alvo livre.
+- **Evento semanal de guerra**: as 2 nações disputam as fortalezas da Marca de Cinza, e a vencedora ganha
   a **Bênção da Nação** (+XP e +drop por uma semana).
 - **Equilíbrio de números:** se uma nação estiver bem menor, ela ganha um bônus de defesa na guerra
   e um bônus de XP pra atrair jogadores novos.
@@ -1000,7 +1024,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 
 **Duelo e torneio:** duelo consentido em qualquer lugar e torneio mensal com prêmio.
 
-> 🟢 **Proposta final:** PvP aberto fora da cidade, com alinhamento. Assassinos perdem itens do
+> ✅ **Decidido:** PvP aberto fora da cidade, com alinhamento. Assassinos perdem itens do
 > inventário, e só no fundo do poço arriscam 1 peça equipada. O risco existe, mas o investimento de
 > fim de jogo não some por um erro.
 
@@ -1037,7 +1061,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 
 ## 23. Monetização
 
-> 🟢 **Proposta final:** se houver monetização, **só cosmético e conveniência** (visuais, mais espaço
+> ✅ **Decidido:** se houver monetização, **só cosmético e conveniência** (visuais, mais espaço
 > de armazém, montarias visuais). **Nunca** vender Cinzel, Pergaminho de Gravação, Pergaminho de
 > Bênção, Livro de Técnica nem acessórios +N. Toda a busca do fim de jogo depende de esses itens
 > serem conquistados, e vendê-los foi o que estragou muitos MMOs oldschool (pay-to-win).
@@ -1057,7 +1081,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 - **Repositório próprio** quando o online começar.
 - **Hospedagem paga** pro servidor.
 
-> 🟢 **Proposta final:** PC primeiro. O celular fica pra depois do online estável.
+> ✅ **Decidido:** PC primeiro. O celular fica pra depois do online estável.
 
 ---
 
@@ -1065,7 +1089,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 
 A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 
-- [ ] Cidade Central + Campos do Vale (1–15) + Estrada dos Bandidos (15–30)
+- [ ] Tresvias + Vale do Trigal (1–15) + Estrada Velha (15–30) + Mina do Corvo
 - [ ] 6 tipos de monstro em bandos, 1 chefe, **Pedras Corrompidas**
 - [ ] XP com curva dura, nível até 30, 3 pontos de atributo por nível
 - [ ] Doutrinas no nível 5 com **todas as 6 skills de doutrina** + buffs, evolução Básico → Avançado (livros)
@@ -1080,7 +1104,7 @@ A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 **v0.2 online:** os mesmos mapas com vários jogadores, chat, grupo, troca, barraca e PvP com
 alinhamento.
 
-Depois: guildas, nações e Fronteira, montaria, life skills e mapas acima do nível 30.
+Depois: guildas, nações e Marca de Cinza, montaria, life skills e mapas acima do nível 30.
 
 ---
 
@@ -1088,24 +1112,24 @@ Depois: guildas, nações e Fronteira, montaria, life skills e mapas acima do n�
 
 | # | Tema | Situação | O quê |
 |---|---|---|---|
-| 1 | Facções | 🟢 Proposta | 2 nações, escolhidas no nível 30; Cidade Central neutra |
-| 2 | Classes | 🟢 Proposta | 5 classes × 2 doutrinas; gênero escolhível; só humanos; "Caçador(a)" |
+| 1 | Facções | ✅ Decidido | 2 nações (Coroa de Altamonte × Liga de Ferrovale), escolhidas no nível 30; Tresvias neutra |
+| 2 | Classes | ✅ Decidido | 5 classes × 2 doutrinas; gênero escolhível; só humanos; "Caçador(a)" |
 | 3 | Armas | ✅ Decidido | 2 por classe, "pesada × precisa" com requisito de atributo; Guerreiro: Montante × Daikatana |
-| 4 | Skills | 🟢 Proposta | Básico → Avançado (livros) → Especialista (cristais) → Mestre; 1 tentativa/dia; sem custo de alinhamento |
-| 5 | Nível | 🟢 Proposta | Máximo 99, curva dura |
-| 6 | Atributos | ✅ / 🟢 | ✅ primário × secundário separados; 🟢 equipamento nunca dá primário |
+| 4 | Skills | ✅ Decidido | Básico → Avançado (livros) → Especialista (cristais) → Mestre; 1 tentativa/dia; sem custo de alinhamento |
+| 5 | Nível | ✅ Decidido | Máximo 99, curva dura |
+| 6 | Atributos | ✅ Decidido | Primário × secundário separados; equipamento nunca dá primário |
 | 7 | Taxa crítica | ✅ Decidido | Teto 55%, ampliável até 70% pelo Limite de crítico |
 | 8 | Tiers | ✅ Decidido | Os mesmos 5 (Baixo → Supremo) em todo item de progressão |
 | 9 | Faixas de material | ✅ Decidido | Enferrujado → Bronze → Ferro → Aço → … → Aço Negro → Mítrio |
 | 10 | Modificadores | ✅ Decidido | Grau muda a qualidade; 0–2 de drop, definitivos |
 | 11 | Encaixes e gravação | ✅ Decidido | 0–2 no drop, máx. 3; Cinzel 100%, 1 por item; pergaminhos com tier e raridade; nível 4 com Essência Pura |
 | 12 | Acessórios e capas | ✅ Decidido | Fixos, +0 a +7 só por drop; iguais permitidos (menos "Únicos"); teto só nos anéis: 33% dano crítico, 10% taxa crítica; Joalheiro faz só +0 |
-| 13 | Refino | 🟢 Proposta | +0 a +9; a falha **não destrói**: volta de nível (até +3 no pior caso); Bênção protege |
-| 14 | Drop | 🟢 Proposta | No chão, dono por 10 s (chefe: 30 s pro grupo) |
-| 15 | Inventário e comércio | 🟢 Proposta | Grade com tamanhos; barracas + troca direta, sem leilão |
-| 16 | Produção | 🟢 Proposta | Pelos NPCs, sem crafting livre |
-| 17 | Montaria | 🟢 Proposta | 3 estágios (Viagem, Combate, Guerra) |
-| 18 | PvP | 🟢 Proposta | Aberto com alinhamento; assassino perde inventário (equipado só no fundo do poço, nunca a arma) |
-| 19 | Monetização | 🟢 Proposta | Só cosmético/conveniência, se houver |
-| 20 | Plataforma | 🟢 Proposta | PC primeiro |
-| 21 | Mundo e lore | 🟡 Em aberto | Nome do mundo, das nações, dos mapas e chefes |
+| 13 | Refino | ✅ Decidido | +0 a +9; a falha **não destrói**: volta de nível (até +3 no pior caso); Bênção protege |
+| 14 | Drop | ✅ Decidido | No chão, dono por 10 s (chefe: 30 s pro grupo) |
+| 15 | Inventário e comércio | ✅ Decidido | Grade com tamanhos; barracas + troca direta, sem leilão |
+| 16 | Produção | ✅ Decidido | Pelos NPCs, sem crafting livre |
+| 17 | Montaria | ✅ Decidido | 3 estágios (Viagem, Combate, Guerra) |
+| 18 | PvP | ✅ Decidido | Aberto com alinhamento; assassino perde inventário (equipado só no fundo do poço, nunca a arma) |
+| 19 | Monetização | ✅ Decidido | Só cosmético/conveniência, se houver |
+| 20 | Plataforma | ✅ Decidido | PC primeiro |
+| 21 | Mundo e lore | ✅ Decidido | Valdera; Império de Aurem e a Pedra-Mãe; Tresvias; mapas e chefes da seção 16 |
