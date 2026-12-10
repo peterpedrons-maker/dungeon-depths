@@ -132,7 +132,7 @@ oldschool.
 
 | Classe | Arma pesada | Pede | Arma precisa | Pede |
 |---|---|---|---|---|
-| Guerreiro | **Martelo de guerra** (2 mãos) | FOR muito alta | **Montante** (2 mãos) | FOR + DES |
+| Guerreiro | **Montante** (2 mãos) | FOR muito alta | **Daikatana** (lâmina longa curva, 2 mãos) | FOR + DES |
 | Paladino | **Maça + escudo** | FOR muito alta | **Espada + escudo** | FOR + DES |
 | Bárbaro | **Machado grande** (2 mãos) | FOR muito alta | **Dois machados** | FOR + DES |
 | Caçadora | **Besta** | DES muito alta | **Arco** | DES + FOR |
@@ -156,7 +156,7 @@ oldschool.
      a **precisa** rende mais, porque a pesada erra.
 
    Os monstros precisam ter esquivas variadas por espécie, senão uma arma ganha sempre.
-3. **A velocidade vem da animação, não do item.** O Martelo bate mais devagar que o Montante e os
+3. **A velocidade vem da animação, não do item.** A Daikatana bate mais rápido que o Montante e os
    Dois machados mais rápido que o Machado grande, porque os golpes são outros. O ataque base de
    cada arma é calibrado pra compensar isso e manter a regra 1.
 4. **O visual acompanha:** cada tipo de arma tem os seus modelos por nível e os seus golpes.
@@ -170,24 +170,27 @@ oldschool.
 O mesmo princípio vale pra armadura: a de placas dá mais defesa, a de couro dá mais esquiva, e o
 robe dá mais resistência mágica e MP.
 
+- **O Guerreiro de Daikatana é um guerreiro ágil:** cortes rápidos e encadeados, passos curtos de
+  avanço entre os golpes e saque rápido. Continua sendo guerreiro (armadura pesada, aguenta
+  pancada), só que mais leve e móvel que o de Montante. Não chega à agilidade da Caçadora/Sombra.
 - **A arma é livre pra qualquer doutrina.** Quem decide a arma é a build de atributos, não a
   doutrina.
 - **As skills funcionam com as duas armas** (a animação se adapta). Só os combos do ataque básico
   mudam de uma arma pra outra.
 - **Custo de produção:** cada tipo novo precisa de modelos em todos os níveis, combos de chão e do
   ar e ajustes nas animações das skills. Por isso as armas parecidas dividem a base:
-  - **Baratas (dividem os golpes):** Maça com Espada (mesmos golpes de uma mão), Martelo com
-    Montante (mesmos golpes de 2 mãos, mais lentos).
-  - **Médias:** Besta (mira e recarga próprias, o resto igual ao arco).
+  - **Barata (divide os golpes):** Maça com Espada (mesmos golpes de uma mão).
+  - **Médias:** Besta (mira e recarga próprias, o resto igual ao arco) e Daikatana (combos novos e
+    mais rápidos, mas no mesmo esqueleto de 2 mãos do Montante).
   - **Caras (golpes novos):** Dois machados e Varinha + orbe.
 - **Ordem sugerida:** lançar com a 1ª arma de cada classe, que já existe, e acrescentar as segundas
-  por fases. Primeiro as baratas (Maça e Martelo), depois a Besta e por último as caras.
+  por fases: Maça, depois Daikatana e Besta, e por último as caras.
 
 > 🟡 **Decidir:**
-> - O modelo "pesada × precisa" com requisito de atributo (proposto por você, estilo Cabal)
->   substitui os efeitos especiais. ✅ Aceito na direção; falta validar as duplas e os números.
-> - A dupla do Guerreiro fica Martelo (pesada) × Montante (precisa)? Ou Montante (pesada) × uma
->   "espada longa curva" de 2 mãos (precisa), mais perto do Cabal?
+> ✅ **Decidido:** modelo "pesada × precisa" com requisito de atributo, sem efeitos especiais na
+> arma. Guerreiro com Montante (pesada) × Daikatana (precisa, mais ágil).
+>
+> 🟡 **Decidir:** validar as outras duplas e os números de referência.
 
 ---
 
@@ -523,24 +526,81 @@ de monstros e Pedras Corrompidas).
 
 ## 11. Bônus e pedras
 
-**Bônus (atributos aleatórios):**
-- Um item pode ter **até 5 bônus**, por exemplo: +HP máx., +crítico, +penetração, +dano contra
-  monstros, +velocidade de ataque, +resistência a flecha.
-- **Os bônus são sempre atributos secundários**, nunca primários (ver
-  [Atributos](#atributos-primários--secundários)). Cada espaço de equipamento tem a sua lista de
-  bônus possíveis: a arma sorteia bônus de ataque, a armadura de defesa, as joias de
-  recurso/utilidade.
-- O item novo vem sem bônus, ou com 1 ou 2, se tiver sorte no drop.
-- **Pedra de Adição:** adiciona 1 bônus aleatório. Pode falhar.
-- **Pergaminho de Encantamento:** sorteia de novo **todos** os bônus do item. É o grind de "bônus
-  perfeito".
-- Cada bônus tem um valor sorteado dentro de uma faixa (+crítico 1 a 10%).
+### Anatomia de um item
 
-**Pedras (encaixes):**
-- Arma e armadura têm **até 3 encaixes**.
-- **Pedras** caem das Pedras Corrompidas: Pedra do Crítico, da Penetração, da Esquiva, da Vida…
-  - Cada uma tem nível de +0 a +4, refinada no Alquimista com chance de falha.
+Todo equipamento tem **4 camadas**. Só as duas primeiras são fixas pelo tipo do item:
+
+| Camada | O que é | De onde vem | Muda? |
+|---|---|---|---|
+| **1. Base** | Ataque base (ou defesa base), precisão base, requisitos de atributo e nível | Tipo do item + nível do item | Nunca |
+| **2. Refino** | Multiplicador da base (+0 a +9) | Ferreiro ([seção 10](#10-refino)) | Sobe (ou o item quebra) |
+| **3. Modificadores** | Atributos **secundários** extras (bônus) | Drop, produção, Pedra de Adição, Pergaminho de Encantamento | Sorteáveis de novo |
+| **4. Pedras** | Encaixes com pedras de atributo secundário | Pedras Corrompidas e chefes | Permanentes |
+
+O "pesada × precisa" da [seção 3](#dois-tipos-de-arma-por-classe) mexe só na camada 1. Duas
+Daikatanas do mesmo nível têm a mesma base, mas os modificadores, o refino e as pedras fazem uma
+valer muito mais que a outra.
+
+### Limites de modificadores
+
+| Regra | Valor |
+|---|---|
+| **Máximo de modificadores normais por item** | **5** |
+| **Modificador especial** (6º espaço) | **1**, só em itens **Épicos e Lendários**, liberado com um item raríssimo ("Selo Ancestral"); vem de uma lista própria, mais forte |
+| **Encaixes de pedra** | Arma e armadura do peito: até **3**; outras peças: até **2**; joias: **0** |
+| **Repetição** | **O mesmo modificador não aparece 2 vezes no mesmo item** |
+| **Valor de cada modificador** | Sorteado numa faixa que cresce com o nível do item (ex.: crítico 1–4% no nível 10, 4–10% no nível 60) |
+| **Limite final** | O total no personagem obedece aos limites de cada secundário ([seção 7](#atributos-primários--secundários)); o excesso não conta |
+
+**Quantos modificadores o item traz ao cair ou ao ser produzido** (o resto se adiciona depois com
+Pedra de Adição, até 5):
+
+| Raridade | No drop | Na produção (NPC) |
+|---|---|---|
+| Comum | 0 | 0–1 |
+| Incomum | 1–2 | 1–2 |
+| Raro | 2–3 | 2–3 |
+| Épico | 3–4 | 3 (não passa de Épico) |
+| Lendário | 4–5, com chance pequena do 6º especial já liberado | — (só de chefe) |
+
+### De onde sai cada modificador (lista por espaço)
+
+Cada espaço sorteia **só da sua lista**, pra peça ter identidade:
+
+| Espaço | Modificadores possíveis |
+|---|---|
+| **Arma** | Ataque físico/mágico %, precisão, chance de crítico, dano crítico, penetração, velocidade de ataque/conjuração, dano contra espécie (monstro, morto-vivo, animal, demônio, jogador), dano de skill, dano do ataque básico, roubo de vida/mana, chance de atordoar/desacelerar/envenenar |
+| **Peito, pernas, cabeça** | HP máx., defesa, resistência mágica, resistências por elemento/tipo, redução de dano crítico recebido, regeneração de HP |
+| **Ombros, mãos, pés** | Esquiva, velocidade de movimento, velocidade de ataque (mãos), precisão (mãos), resistências |
+| **Escudo** | Bloqueio, defesa, HP máx., resistências, redução de dano à distância |
+| **Costas (capa)** | Resistência mágica, esquiva, velocidade de movimento, resistências |
+| **Joias** (colar, brincos, bracelete, anéis) | MP máx., regeneração, força de buff/cura, bônus de XP/drop/ouro, crítico, resistências |
+
+"Dano contra morto-vivo" pode, sim, aparecer como **modificador sorteado** numa arma. A arma nunca
+nasce com ele por tipo: a Maça não tem isso fixo, mas uma Maça pode ter tido sorte no sorteio.
+
+### Ferramentas de modificador
+
+- **Pedra de Adição:** adiciona 1 modificador aleatório da lista do espaço, até 5. Chance de
+  sucesso de 70% (cai pra 40% no 5º). Se falhar, só perde a pedra.
+- **Pergaminho de Encantamento:** sorteia de novo **todos** os modificadores normais, mantendo a
+  quantidade. É o grind do "item perfeito".
+- **Pergaminho de Ajuste** (raro): sorteia de novo só o **valor** de 1 modificador escolhido,
+  mantendo o tipo.
+- **Selo Ancestral** (raríssimo): libera o 6º modificador especial num Épico/Lendário.
+
+### Pedras (encaixes)
+
+- **Pedras** caem das Pedras Corrompidas e de chefes: Pedra do Crítico, da Penetração, da Esquiva,
+  da Vida…
+- Cada uma tem nível de **+0 a +4**, refinada no Alquimista com chance de falha.
 - Colocar pedra é permanente. Tirar destrói a pedra.
+- Pedras **somam com os modificadores**, inclusive do mesmo tipo (a regra "sem repetição" vale só
+  entre modificadores). O limite final do secundário continua valendo.
+
+> 🟡 **Decidir:**
+> - 5 modificadores + 1 especial + até 3 pedras está bom, ou muito/pouco?
+> - Os modificadores de "chance de atordoar/envenenar" ficam na lista da arma, ou só nas skills?
 
 ---
 
@@ -852,5 +912,6 @@ Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
 | 12 | Mundo | Nome do mundo, lore, nomes dos mapas | (você define) |
 | 13 | Monetização | Sem, ou só cosmético? | Só cosmético, se houver |
 | 14 | Plataforma | PC primeiro? | Sim |
-| 15 | Armas | 2 tipos por classe no modelo "pesada × precisa" com requisito de atributo? Duplas? | Sim (✅ direção aceita); duplas como na tabela |
+| 15 | Armas | Duplas e números do modelo "pesada × precisa" | ✅ Modelo decidido; Guerreiro: Montante × Daikatana; validar as outras duplas |
 | 16 | Atributos | Equipamento dá primário? Limites dos secundários? | Não, só secundário; limites como na tabela |
+| 17 | Modificadores | Até 5 + 1 especial + 3 pedras? Atordoar/envenenar como modificador? | Sim; sim, com chance baixa |
