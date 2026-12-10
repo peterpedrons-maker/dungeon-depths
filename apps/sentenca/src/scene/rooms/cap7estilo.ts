@@ -6,6 +6,7 @@
 // é a marca que acende (§10.1). Aqui, CONFIRMADO acende (a primeira coisa que ele talhou, HISTORIA.md B2) e BOATO fica apagado. Acima de cada
 // marca, a fuligem de todas as vezes que ela acendeu. No chão liso, uma única trilha mais clara, gasta pelos pés de todos os que vieram antes
 // (UM ZERO ZERO ZERO deles), da entrada até a luz.
+// (A sala do Juiz como PERSONAGEM, ?vitrine=juiz, juiz.ts, usa a concha, a pedra e a trilha daqui.)
 // O CAMINHO DO OLHO: a trilha leva ao disco de luz; o feixe desce do alto do quadro até ele; atrás, as duas marcas, uma acesa.
 import * as THREE from 'three';
 import { Kit } from '../kit';
@@ -15,14 +16,14 @@ import type { Ctx, Room } from '../types';
 import { T } from '../../i18n';
 
 const CLARA = import.meta.env.DEV && new URLSearchParams(location.search).has('clara');
-const COVE = 3.2; // o raio da curva em que o chão vira parede
+export const COVE = 3.2; // o raio da curva em que o chão vira parede
 const HW = 46; // a altura da parede
-const LIGHT = { x: 0.3, z: -6.2, r: 2.2, top: 40 }; // o poço: de onde a luz cai e onde ela bate
+export const LIGHT = { x: 0.3, z: -6.2, r: 2.2, top: 40 }; // o poço: de onde a luz cai e onde ela bate
 const MARK_Y = 7.2;
 const MARK = 9; // (o painel; o desenho do símbolo ocupa ~4 m dele: as marcas ficam com os 3 a 4 m da direção de arte)
 
 // a pedra lisa: quase sem textura (um ruído muito fraco, para o pontilhado ter onde pegar)
-function smoothTexture(seed: number, base: number) {
+export function smoothTexture(seed: number, base: number) {
   const N = 64;
   const c = document.createElement('canvas');
   c.width = c.height = N;
@@ -41,7 +42,7 @@ function smoothTexture(seed: number, base: number) {
 }
 
 // A TRILHA GASTA: uma faixa mais clara e mais lisa no chão, com a borda que se desfaz (os pés não pisam sempre no mesmo lugar)
-function pathTexture() {
+export function pathTexture() {
   const W = 32;
   const H = 128;
   const c = document.createElement('canvas');
@@ -66,7 +67,7 @@ function pathTexture() {
 
 // A CONCHA: o chão que sobe em curva e vira parede, sem quina nem junta. Em planta, um trecho reto no meio (a parede das marcas, lisa e plana:
 // a marca enorme não pode dobrar com a parede) e, dos dois lados, a parede vira em curva e volta para trás de quem entra
-const ZW = -14; // a parede do meio (onde a concha começa a subir fica COVE m antes)
+export const ZW = -14; // a parede do meio (onde a concha começa a subir fica COVE m antes)
 const LW = 11; // meia largura do trecho reto
 const RA = 12; // o raio das curvas dos lados
 function planAt(t: number): [number, number, number, number] {
@@ -82,7 +83,7 @@ function planAt(t: number): [number, number, number, number] {
   const cz = ZW + RA;
   return [cx + sg * Math.sin(a) * RA, cz - Math.cos(a) * RA, -sg * Math.sin(a), Math.cos(a)];
 }
-function shellGeo() {
+export function shellGeo() {
   const prof: [number, number][] = []; // (quanto para dentro da base da parede, altura)
   const N0 = 10;
   for (let i = 0; i <= N0; i++) {

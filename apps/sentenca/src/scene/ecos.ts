@@ -4,9 +4,9 @@
 // pixel. Repetem UM gesto só, num laço longo (6 a 10 s) com uma pausa, cada eco no seu atraso; entram e saem por dissolução pontilhada.
 // Sem rosto, sem dedos, sem roupa, sem capuz, sem capa em V, sem roxo: de longe, gente; de perto, poeira. Um objeto na mão (um caderno) vira
 // um retângulo de pontos. Um desenho por eco (THREE.Points); a pose é montada no processador (uns 200 pontos por quadro: nada).
-// Por ora só as salas-quadro de estilo usam (`?vitrine=cap3`, `?vitrine=cap4`).
+// Por ora só as salas-quadro de estilo usam (`?vitrine=cap3`, `?vitrine=cap4`, `?vitrine=juiz`).
 import * as THREE from 'three';
-import { FOG_PARS, fogFade, fxClock, fxDim, withFog } from './fx';
+import { FOG_PARS, fogFade, fxClock, fxDim, share, withFog } from './fx';
 
 // a pose: ângulos em radianos (0 = de pé, braços caídos). O vulto olha para +z local.
 export interface EcoPose {
@@ -151,7 +151,8 @@ export function makeEco(o: EcoOpts): Eco {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 2));
-  const mat = new THREE.ShaderMaterial({
+  // (`share`: o `withFog` copia os valores, e sem isto o relógio ficava parado e os pontos não cintilavam nem tremiam)
+  const mat = share(new THREE.ShaderMaterial({
     uniforms: withFog({ uT: fxClock, uDim: fxDim, uColor: { value: new THREE.Color(o.color ?? 0xdcdcc8) }, uFade: { value: 1 } }),
     vertexShader: `
       ${FOG_PARS}
@@ -178,7 +179,7 @@ export function makeEco(o: EcoOpts): Eco {
     transparent: false,
     depthWrite: false,
     fog: true,
-  });
+  }));
   const points = new THREE.Points(geo, mat);
   points.position.set(o.x, o.y ?? 0, o.z);
   points.rotation.y = o.yaw;
