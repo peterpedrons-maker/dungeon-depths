@@ -58,6 +58,11 @@ void main() {
     col.rgb *= 1.0 + 0.35 * clamp(nEdge, 0.0, 1.0);
   }
   col.rgb += texture2D(tBloom, uv).rgb * uBloom;
+  // gradação de cor: um pouco mais de saturação e uma vinheta leve nas bordas
+  float lum0 = dot(col.rgb, vec3(0.299, 0.587, 0.114));
+  col.rgb = mix(vec3(lum0), col.rgb, 1.12);
+  vec2 q = gl_FragCoord.xy / (uRes * uScale) - 0.5;
+  col.rgb *= 1.0 - dot(q, q) * 0.38;
   // linhas de velocidade radiais (estilo mangá), calculadas por pixel de arte
   if (uSpeed > 0.01) {
     vec2 lp = floor(gl_FragCoord.xy / uScale) - uCenter;

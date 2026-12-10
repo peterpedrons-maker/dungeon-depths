@@ -1,6 +1,9 @@
 import * as THREE from "three";
-import { toon, animeMaterial } from "./materials";
-import { cone, ell, sculpt, type Prim } from "./sculpt";
+import { animeMaterial } from "./materials";
+import {
+  birchGeo, bushGeo, flowerGeo, groundTexture, hayGeo, logGeo, merge, mushroomGeo, oakGeo, piece, pineGeo, plankTexture,
+  plasterTexture, rockGeo, scarecrowGeo, stoneTexture, stumpGeo, texturedBox, tuftGeo, wheatGeo,
+} from "./props";
 
 // Vale do Trigal (níveis 1–15): campo aberto com a estrada que sai do portão de Tresvias
 // (sul), o trigal (leste), a orla da floresta dos lobos (oeste) e o bosque dos ursos (norte).
@@ -54,35 +57,9 @@ function distToRoad(x: number, z: number) {
   return Math.abs(x - roadX(z));
 }
 const inWheat = (x: number, z: number) => x > 9 && x < 34 && z > -4 && z < 20 && !(x > 17 && x < 20);
+const MILL = { x: 27, z: -9 };
 
-// ------------------------------------------------------------------ modelos de cenário
-function pineGeo() {
-  const p: Prim[] = [cone([0, 0, 0], [0, 1.0, 0], 0.16, 0.12, "#5a3d28", 0.02)];
-  const greens = ["#2f5a3a", "#3a6a42", "#2a4f34"];
-  for (let i = 0; i < 4; i++) p.push(cone([0, 0.7 + i * 0.75, 0], [0, 1.9 + i * 0.75, 0], 1.25 - i * 0.24, 0.05, greens[i % 3], 0.12, { sz: 1 }));
-  return sculpt(p, 0.15);
-}
-function oakGeo() {
-  const p: Prim[] = [
-    cone([0, 0, 0], [0, 1.6, 0], 0.26, 0.18, "#5e4129", 0.06),
-    cone([0, 1.3, 0], [0.6, 2.2, 0.1], 0.14, 0.08, "#5e4129", 0.05),
-    ell([0, 2.6, 0], [1.4, 1.0, 1.3], "#4c7a3c", 0.3),
-    ell([0.8, 2.3, 0.4], [0.9, 0.75, 0.8], "#5a8a44", 0.3),
-    ell([-0.7, 2.4, -0.3], [0.9, 0.8, 0.9], "#44703a", 0.3),
-    ell([0.1, 3.2, -0.2], [0.8, 0.6, 0.8], "#5f9248", 0.3),
-  ];
-  return sculpt(p, 0.17);
-}
-function rockGeo(seed: number) {
-  const r = rand(seed);
-  const p: Prim[] = [];
-  for (let i = 0; i < 4; i++) p.push(ell([(r() - 0.5) * 0.8, 0.2 + r() * 0.3, (r() - 0.5) * 0.8], [0.5 + r() * 0.4, 0.35 + r() * 0.3, 0.45 + r() * 0.35], i % 2 ? "#8a8a92" : "#7a7c86", 0.15));
-  return sculpt(p, 0.12);
-}
-function bushGeo() {
-  return sculpt([ell([0, 0.35, 0], [0.7, 0.45, 0.6], "#4f7d3c", 0.2), ell([0.4, 0.3, 0.2], [0.5, 0.35, 0.45], "#5c8d45", 0.2), ell([-0.35, 0.3, -0.1], [0.45, 0.32, 0.45], "#46723a", 0.2)], 0.13);
-}
-
+// ------------------------------------------------------------------ helpers
 // Instâncias divididas em blocos de CHUNK metros: cada bloco tem a própria esfera envolvente,
 // então o que está fora da câmera (e da sombra) nem é desenhado.
 const CHUNK = 12;
@@ -105,166 +82,297 @@ function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.M
   }
   return group;
 }
-const mtx = (x: number, y: number, z: number, s: number, ry: number) =>
-  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s));
+const mtx = (x: number, y: number, z: number, s: number, ry: number, sy = s) =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, sy, s));
 
-export function buildWorld(scene: THREE.Scene): { torches: Torch[]; obstacles: Obstacle[] } {
+// várias variações de um modelo, cada uma com sua lista de instâncias
+function variants(make: (seed: number) => THREE.BufferGeometry, seeds: number[]) {
+  const geos = seeds.map(make);
+  const lists: THREE.Matrix4[][] = seeds.map(() => []);
+  return {
+    add: (m: THREE.Matrix4, r: number) => lists[Math.floor(r * geos.length) % geos.length].push(m),
+    build: (g: THREE.Group, mat: THREE.Material, shadow = true) => geos.forEach((geo, i) => lists[i].length && g.add(instanced(geo, mat, lists[i], shadow))),
+  };
+}
+
+export interface WorldBuild {
+  torches: Torch[];
+  obstacles: Obstacle[];
+  spinners: { obj: THREE.Object3D; speed: number }[];
+}
+
+export function buildWorld(scene: THREE.Scene): WorldBuild {
   const rnd = rand(11);
   const g = new THREE.Group();
   scene.add(g);
   const obstacles: Obstacle[] = [];
+  const spinners: WorldBuild["spinners"] = [];
+  const wallZ = WORLD_HALF + 2.2;
+  const inForest = (x: number, z: number) => {
+    const w = x < -14 ? Math.min(1, (-14 - x) / 3) * Math.max(0, Math.min(1, (24 - z) / 3)) : 0;
+    const n = z < -22 ? Math.min(1, (-22 - z) / 3) : 0;
+    return Math.max(w, n);
+  };
+  const plaza = (x: number, z: number) => Math.max(0, 1 - Math.hypot(x * 0.8, (z - wallZ) * 1.1) / 7);
 
-  // ---- chão: grama com manchas, estrada de terra e o trigal dourado (cor por vértice)
+  // ---- chão: textura pintada pixel a pixel (grama, estrada, terra arada, chão da floresta)
   const S = WORLD_HALF * 2 + 16;
-  const ground = new THREE.PlaneGeometry(S, S, 120, 120);
+  const ground = new THREE.PlaneGeometry(S, S, 64, 64);
   ground.rotateX(-Math.PI / 2);
   const pos = ground.attributes.position;
-  const col = new Float32Array(pos.count * 3);
-  const c = new THREE.Color();
-  const grassA = new THREE.Color("#4f7a3e"), grassB = new THREE.Color("#5f8a46"), grassD = new THREE.Color("#3f6534");
-  const dirt = new THREE.Color("#9a7a52"), dirtD = new THREE.Color("#7e6242"), wheat = new THREE.Color("#c9a850"), forest = new THREE.Color("#3a5a30");
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
-    const n = Math.sin(x * 0.31) * Math.cos(z * 0.27) + Math.sin(x * 0.11 + z * 0.17) * 0.8 + (rnd() - 0.5) * 0.5;
-    c.copy(grassA).lerp(grassB, THREE.MathUtils.clamp(0.5 + n * 0.35, 0, 1));
-    if (n < -0.7) c.lerp(grassD, 0.6);
-    if ((x < -14 && z < 24) || z < -22) c.lerp(forest, 0.45);
-    if (inWheat(x, z)) c.copy(wheat).lerp(grassB, 0.15 + (rnd() * 0.15));
     const dr = distToRoad(x, z);
-    if (dr < 1.9 && z < 40) c.copy(dirt).lerp(dirtD, rnd() * 0.5);
-    else if (dr < 2.4 && z < 40) c.lerp(dirt, 0.5);
-    col.set([c.r, c.g, c.b], i * 3);
-    // ondulação leve longe da estrada
     pos.setY(i, Math.max(0, Math.sin(x * 0.07) * Math.cos(z * 0.09) * 0.25 + 0.08) * (dr > 3 ? 1 : 0) - 0.08);
   }
-  ground.setAttribute("color", new THREE.BufferAttribute(col, 3));
   ground.computeVertexNormals();
-  const gm = new THREE.Mesh(ground, animeMaterial({ vertexColors: true }));
+  const gmat = animeMaterial({ vertexColors: false });
+  gmat.map = groundTexture(S, 2048, { distToRoad, roadX, inWheat, inForest, plaza });
+  const gm = new THREE.Mesh(ground, gmat);
   gm.receiveShadow = true;
   g.add(gm);
 
-  // ---- árvores: orla da floresta (oeste), bosque (norte) e algumas soltas
-  const pines: THREE.Matrix4[] = [];
-  const oaks: THREE.Matrix4[] = [];
+  const mat = animeMaterial({ vertexColors: true });
+
+  // ---- árvores: orla da floresta (oeste), bosque (norte) e algumas soltas no campo
+  const pines = variants(pineGeo, [3, 8, 21]);
+  const oaks = variants(oakGeo, [5, 12, 30]);
+  const birches = variants(birchGeo, [7, 19]);
   const free = (x: number, z: number, r: number) => {
     if (distToRoad(x, z) < 3.5 || inWheat(x, z)) return false;
     if (Math.hypot(x - PLAYER_START.x, z - PLAYER_START.z) < 7) return false;
+    if (Math.hypot(x - MILL.x, z - MILL.z) < 4.5) return false;
     // clareira nas áreas de monstros: as copas não podem esconder a luta
     if (SPAWN_ZONES.some((zn) => Math.hypot(x - zn.x, z - zn.z) < zn.radius * 0.85)) return false;
     return obstacles.every((o) => Math.hypot(o.x - x, o.z - z) > o.r + r + 0.6);
   };
-  const plant = (x: number, z: number, kind: "pine" | "oak") => {
-    if (!free(x, z, kind === "pine" ? 0.6 : 0.9)) return;
-    const s = 0.8 + rnd() * 0.6;
-    (kind === "pine" ? pines : oaks).push(mtx(x, -0.05, z, s, rnd() * 6.28));
-    obstacles.push({ x, z, r: (kind === "pine" ? 0.35 : 0.5) * s });
+  const plant = (x: number, z: number, kind: "pine" | "oak" | "birch") => {
+    if (!free(x, z, kind === "oak" ? 0.9 : 0.6)) return;
+    const s = 0.85 + rnd() * 0.5;
+    const m = mtx(x, -0.05, z, s, rnd() * 6.28);
+    (kind === "pine" ? pines : kind === "oak" ? oaks : birches).add(m, rnd());
+    obstacles.push({ x, z, r: (kind === "oak" ? 0.45 : 0.32) * s });
+  };
+  const kind = (pPine: number, pOak: number) => {
+    const q = rnd();
+    return q < pPine ? "pine" : q < pPine + pOak ? "oak" : "birch";
   };
   // borda do mapa: parede de árvores
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 170; i++) {
     const t = rnd();
     const side = Math.floor(rnd() * 4);
     const along = (t - 0.5) * 2 * (WORLD_HALF + 4);
     const depth = WORLD_HALF + 1 + rnd() * 6;
     const [x, z] = side === 0 ? [along, -depth] : side === 1 ? [along, depth] : side === 2 ? [-depth, along] : [depth, along];
-    if (side === 1 && Math.abs(x) < 9) continue; // deixa o portão de Tresvias livre
-    plant(x, z, rnd() < 0.6 ? "pine" : "oak");
+    if (side === 1) continue; // ao sul fica a muralha de Tresvias
+    plant(x, z, kind(0.55, 0.3));
   }
-  for (let i = 0; i < 140; i++) plant(-WORLD_HALF + rnd() * 22, -WORLD_HALF + rnd() * (WORLD_HALF + 26), rnd() < 0.7 ? "pine" : "oak");
-  for (let i = 0; i < 110; i++) plant(-WORLD_HALF + rnd() * WORLD_HALF * 2, -WORLD_HALF + rnd() * 20, rnd() < 0.55 ? "pine" : "oak");
-  for (let i = 0; i < 26; i++) plant((rnd() - 0.5) * WORLD_HALF * 1.8, (rnd() - 0.4) * WORLD_HALF * 1.4, "oak");
-  const treeMat = animeMaterial({ vertexColors: true });
-  g.add(instanced(pineGeo(), treeMat, pines), instanced(oakGeo(), treeMat, oaks));
+  for (let i = 0; i < 150; i++) plant(-WORLD_HALF + rnd() * 22, -WORLD_HALF + rnd() * (WORLD_HALF + 26), kind(0.65, 0.2));
+  for (let i = 0; i < 120; i++) plant(-WORLD_HALF + rnd() * WORLD_HALF * 2, -WORLD_HALF + rnd() * 20, kind(0.45, 0.35));
+  for (let i = 0; i < 30; i++) plant((rnd() - 0.5) * WORLD_HALF * 1.8, (rnd() - 0.4) * WORLD_HALF * 1.4, rnd() < 0.7 ? "oak" : "birch");
+  pines.build(g, mat);
+  oaks.build(g, mat);
+  birches.build(g, mat);
 
-  // ---- pedras e arbustos
-  const rocks: THREE.Matrix4[][] = [[], [], []];
-  for (let i = 0; i < 50; i++) {
+  // ---- pedras, arbustos, tocos, troncos caídos e cogumelos
+  const rocks = variants(rockGeo, [4, 15, 27]);
+  for (let i = 0; i < 60; i++) {
     const x = (rnd() - 0.5) * WORLD_HALF * 1.9, z = (rnd() - 0.5) * WORLD_HALF * 1.9;
     if (!free(x, z, 1)) continue;
-    const s = 0.6 + rnd() * 1.1;
-    rocks[i % 3].push(mtx(x, -0.05, z, s, rnd() * 6.28));
-    obstacles.push({ x, z, r: 0.55 * s });
+    const s = 0.6 + rnd() * 1.0;
+    rocks.add(mtx(x, -0.05, z, s, rnd() * 6.28), rnd());
+    obstacles.push({ x, z, r: 0.6 * s });
   }
-  rocks.forEach((list, k) => list.length && g.add(instanced(rockGeo(5 + k), treeMat, list)));
-  const bushes: THREE.Matrix4[] = [];
-  for (let i = 0; i < 90; i++) {
-    const x = (rnd() - 0.5) * WORLD_HALF * 1.9, z = (rnd() - 0.5) * WORLD_HALF * 1.9;
-    if (distToRoad(x, z) < 2.6 || inWheat(x, z)) continue;
-    bushes.push(mtx(x, -0.05, z, 0.6 + rnd() * 0.6, rnd() * 6.28));
+  rocks.build(g, mat);
+  const bushes = variants(bushGeo, [1, 2, 3]);
+  for (let i = 0; i < 110; i++) {
+    const x = (rnd() - 0.5) * WORLD_HALF * 1.95, z = (rnd() - 0.5) * WORLD_HALF * 1.95;
+    if (distToRoad(x, z) < 2.6 || inWheat(x, z) || plaza(x, z) > 0) continue;
+    bushes.add(mtx(x, -0.05, z, 0.7 + rnd() * 0.6, rnd() * 6.28), rnd());
   }
-  g.add(instanced(bushGeo(), treeMat, bushes, false));
+  bushes.build(g, mat, false);
+  const stumps: THREE.Matrix4[] = [], logs: THREE.Matrix4[] = [], shrooms: THREE.Matrix4[] = [];
+  for (let i = 0; i < 70; i++) {
+    const x = -WORLD_HALF + rnd() * WORLD_HALF * 2, z = -WORLD_HALF + rnd() * WORLD_HALF * 2;
+    if (!free(x, z, 0.8)) continue;
+    const q = rnd();
+    const forest = inForest(x, z);
+    if (q < 0.3) {
+      stumps.push(mtx(x, -0.05, z, 0.8 + rnd() * 0.5, rnd() * 6.28));
+      obstacles.push({ x, z, r: 0.35 });
+    } else if (q < 0.45) {
+      logs.push(mtx(x, -0.05, z, 0.8 + rnd() * 0.4, rnd() * 6.28));
+      obstacles.push({ x, z, r: 0.5 });
+    } else if (forest > 0 || q < 0.6) shrooms.push(mtx(x, -0.03, z, 0.9 + rnd() * 0.6, rnd() * 6.28));
+  }
+  g.add(instanced(stumpGeo(1), mat, stumps), instanced(logGeo(2), mat, logs), instanced(mushroomGeo(3), mat, shrooms, false));
 
-  // ---- trigal: tufos dourados
-  const stalk = sculpt([cone([0, 0, 0], [0, 0.75, 0], 0.09, 0.05, "#d8b85a", 0.03), ell([0, 0.8, 0], [0.07, 0.12, 0.07], "#e8c868", 0.03), cone([0.1, 0, 0.05], [0.14, 0.65, 0.06], 0.07, 0.04, "#c9a44a", 0.03)], 0.075);
-  const wheatM: THREE.Matrix4[] = [];
-  for (let x = 9.5; x < 34; x += 0.75)
-    for (let z = -3.5; z < 20; z += 0.75) {
-      if (!inWheat(x, z) || rnd() < 0.15) continue;
-      wheatM.push(mtx(x + (rnd() - 0.5) * 0.4, -0.05, z + (rnd() - 0.5) * 0.4, 0.8 + rnd() * 0.5, rnd() * 6.28));
+  // ---- tufos de grama e flores (sem sombra: são só detalhe)
+  const tufts = variants(tuftGeo, [1, 2, 3]);
+  const flowers = variants(flowerGeo, [1, 2, 3, 4]);
+  for (let i = 0; i < 2600; i++) {
+    const x = (rnd() - 0.5) * (WORLD_HALF * 2 + 8), z = (rnd() - 0.5) * (WORLD_HALF * 2 + 4);
+    if (distToRoad(x, z) < 2.1 || inWheat(x, z) || plaza(x, z) > 0.2 || z > wallZ - 1) continue;
+    if (rnd() < 0.18 && inForest(x, z) < 0.5) flowers.add(mtx(x, -0.04, z, 0.9 + rnd() * 0.5, rnd() * 6.28), rnd());
+    else tufts.add(mtx(x, -0.04, z, 0.8 + rnd() * 0.7, rnd() * 6.28), rnd());
+  }
+  tufts.build(g, mat, false);
+  flowers.build(g, mat, false);
+
+  // ---- trigal: tufos dourados em fileiras
+  const wheat = variants(wheatGeo, [1, 2, 3]);
+  for (let z = -3.65; z < 20; z += 0.7)
+    for (let x = 9.4; x < 34; x += 0.5) {
+      if (!inWheat(x, z) || rnd() < 0.08) continue;
+      wheat.add(mtx(x + (rnd() - 0.5) * 0.2, -0.05, z + (rnd() - 0.5) * 0.12, 0.85 + rnd() * 0.35, rnd() * 6.28, 0.8 + rnd() * 0.45), rnd());
     }
-  g.add(instanced(stalk, treeMat, wheatM, false));
+  wheat.build(g, mat, false);
+  const crow = new THREE.Mesh(scarecrowGeo(), mat);
+  crow.position.set(26, -0.05, 12);
+  crow.rotation.y = 0.6;
+  crow.castShadow = true;
+  g.add(crow);
+  const hay = hayGeo(4);
+  for (const [x, z, ry] of [[30.5, -6, 0.3], [31.8, -5.2, 1.4], [30.9, -4.3, 2.2], [23.5, -6.5, 0.9]] as const) {
+    const m = new THREE.Mesh(hay, mat);
+    m.position.set(x, -0.05, z);
+    m.rotation.y = ry;
+    m.castShadow = true;
+    g.add(m);
+    obstacles.push({ x, z, r: 0.6 });
+  }
 
-  // ---- cercas de madeira em volta do trigal
-  const wood = toon("#7a5634");
+  // ---- moinho no alto do trigal
+  const plaster = animeMaterial({ vertexColors: false });
+  plaster.map = plasterTexture();
+  plaster.map.repeat.set(4, 3);
+  const mill = new THREE.Group();
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.75, 5.6, 8), plaster);
+  tower.position.y = 2.8;
+  const woodV = animeMaterial({ vertexColors: true });
+  const millTrim = merge([
+    piece(new THREE.CylinderGeometry(1.8, 1.85, 0.35, 8), "#7a7480", { p: [0, 0.17, 0], top: "#8e8896" }),
+    piece(new THREE.CylinderGeometry(1.32, 1.32, 0.18, 8), "#5e4129", { p: [0, 5.6, 0] }),
+    piece(new THREE.ConeGeometry(1.75, 2.0, 8), "#8a3a2e", { p: [0, 6.65, 0], top: "#b04a36", jitter: 0.04, vary: 0.1 }),
+    piece(new THREE.BoxGeometry(0.85, 1.4, 0.2), "#5e4129", { p: [0.95, 0.85, 1.05], r: [0, Math.PI / 4, 0] }),
+    piece(new THREE.BoxGeometry(0.5, 0.55, 0.16), "#3a2a3a", { p: [1.0, 3.4, 0.98], r: [0, Math.PI / 4, 0] }),
+    piece(new THREE.BoxGeometry(0.62, 0.08, 0.22), "#5e4129", { p: [1.02, 3.1, 1.0], r: [0, Math.PI / 4, 0] }),
+  ]);
+  const trim = new THREE.Mesh(millTrim, woodV);
+  // pás: giram no eixo que aponta pra câmera
+  const hub = new THREE.Group();
+  const bladeParts = [piece(new THREE.CylinderGeometry(0.2, 0.2, 0.3, 8), "#4a3422", { r: [Math.PI / 2, 0, 0] })];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const c = Math.cos(a), s2 = Math.sin(a);
+    bladeParts.push(piece(new THREE.BoxGeometry(0.12, 3.2, 0.08), "#5e4129", { p: [-s2 * 1.6, c * 1.6, 0.05], r: [0, 0, a] }));
+    bladeParts.push(piece(new THREE.BoxGeometry(0.62, 2.5, 0.03), "#e8dcc4", { p: [-s2 * 1.9 + c * 0.36, c * 1.9 + s2 * 0.36, 0.08], r: [0, 0, a], top: "#f4ecdc", vary: 0.04 }));
+  }
+  const blades = new THREE.Mesh(merge(bladeParts), woodV);
+  blades.castShadow = true;
+  hub.add(blades);
+  hub.position.set(1.05, 5.2, 1.05);
+  hub.rotation.y = Math.PI / 4;
+  mill.add(tower, trim, hub);
+  mill.position.set(MILL.x, -0.05, MILL.z);
+  mill.traverse((o) => {
+    o.castShadow = true;
+    o.receiveShadow = true;
+  });
+  g.add(mill);
+  spinners.push({ obj: blades, speed: 0.5 });
+  obstacles.push({ x: MILL.x, z: MILL.z, r: 1.9 });
+
+  // ---- cercas de madeira em volta do trigal (postes tortos de leve)
+  const fenceParts: THREE.BufferGeometry[] = [];
   const fence = (x0: number, z0: number, x1: number, z1: number) => {
-    const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.6));
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const n = Math.max(1, Math.round(len / 1.6));
+    const ry = Math.atan2(x1 - x0, z1 - z0);
     for (let i = 0; i <= n; i++) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.8, 0.14), wood);
-      p.position.set(x0 + ((x1 - x0) * i) / n, 0.35, z0 + ((z1 - z0) * i) / n);
-      p.castShadow = true;
-      g.add(p);
+      const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * i) / n;
+      fenceParts.push(piece(new THREE.BoxGeometry(0.15, 0.9, 0.15), "#6a4a2e", { p: [x, 0.38, z], r: [(rnd() - 0.5) * 0.1, rnd(), (rnd() - 0.5) * 0.1], top: "#8a6440", seed: i }));
     }
-    for (const h of [0.3, 0.6]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, Math.hypot(x1 - x0, z1 - z0)), wood);
-      rail.position.set((x0 + x1) / 2, h, (z0 + z1) / 2);
-      rail.rotation.y = Math.atan2(x1 - x0, z1 - z0);
-      g.add(rail);
-    }
+    for (const h of [0.32, 0.62]) fenceParts.push(piece(new THREE.BoxGeometry(0.06, 0.09, len), "#7a5634", { p: [(x0 + x1) / 2, h, (z0 + z1) / 2], r: [0, ry, 0], top: "#94704a" }));
   };
   fence(8.8, -4.4, 8.8, 7);
   fence(8.8, 11, 8.8, 20.6);
   fence(8.8, 20.6, 34.5, 20.6);
+  const fm = new THREE.Mesh(merge(fenceParts), mat);
+  fm.castShadow = true;
+  g.add(fm);
 
-  // ---- portão de Tresvias (sul): muralha, arco e tochas
-  const stone = toon("#8a8592"), stoneD = toon("#6e6a78"), banner = toon("#2f5fd0"), gold = toon("#e0b23e");
-  const wallZ = WORLD_HALF + 2.2;
-  for (let x = -22; x <= 22; x += 2) {
-    if (Math.abs(x) < 3) continue;
-    const b = new THREE.Mesh(new THREE.BoxGeometry(2, 3.2, 1.4), x % 4 ? stone : stoneD);
-    b.position.set(x, 1.5, wallZ);
-    b.castShadow = true;
-    b.receiveShadow = true;
-    g.add(b);
-  }
+  // ---- portão de Tresvias (sul): muralha de pedra com ameias, torres redondas e telhado
+  const stoneMat = animeMaterial({ vertexColors: false });
+  stoneMat.map = stoneTexture();
+  const wallParts: THREE.BufferGeometry[] = [];
+  const wallH = 3.6, wallD = 1.7;
   for (const sx of [-1, 1]) {
-    const tw = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5, 2.2), stoneD);
-    tw.position.set(sx * 3.4, 2.4, wallZ);
-    tw.castShadow = true;
-    g.add(tw);
-    const ban = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2, 0.08), banner);
-    ban.position.set(sx * 3.4, 2.6, wallZ - 1.15);
-    g.add(ban);
-    const em = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.09), gold);
-    em.position.set(sx * 3.4, 2.9, wallZ - 1.16);
-    g.add(em);
-    obstacles.push({ x: sx * 3.4, z: wallZ, r: 1.4 });
+    const x0 = sx * 3.2, x1 = sx * 30;
+    const cx = (x0 + x1) / 2, w = Math.abs(x1 - x0);
+    wallParts.push(texturedBox(w, wallH, wallD, new THREE.Vector3(cx, wallH / 2 - 0.05, wallZ), 2));
+    // ameias nas duas bordas do passadiço
+    for (let x = Math.min(x0, x1) + 0.4; x < Math.max(x0, x1) - 0.3; x += 1.0)
+      for (const dz of [-wallD / 2 + 0.2, wallD / 2 - 0.2]) wallParts.push(texturedBox(0.55, 0.55, 0.4, new THREE.Vector3(x, wallH + 0.22, wallZ + dz), 2));
   }
-  const arch = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1, 1.6), stone);
-  arch.position.set(0, 4.3, wallZ);
-  arch.castShadow = true;
-  g.add(arch);
+  // arco sobre o portão
+  wallParts.push(texturedBox(6.4, 1.3, wallD + 0.2, new THREE.Vector3(0, 4.25, wallZ), 2));
+  for (let x = -2.8; x <= 2.9; x += 1.0) wallParts.push(texturedBox(0.55, 0.55, 0.4, new THREE.Vector3(x, 5.15, wallZ - wallD / 2 + 0.1), 2));
+  const wallMesh = new THREE.Mesh(merge(wallParts), stoneMat);
+  wallMesh.castShadow = true;
+  wallMesh.receiveShadow = true;
+  g.add(wallMesh);
+
+  const towerMat = animeMaterial({ vertexColors: false });
+  towerMat.map = stoneTexture().clone();
+  towerMat.map.repeat.set(5, 3.2);
+  towerMat.map.needsUpdate = true;
+  const roofParts: THREE.BufferGeometry[] = [];
+  for (const sx of [-1, 1]) {
+    const tx = sx * 4.6;
+    const tw = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.75, 6.4, 12), towerMat);
+    tw.position.set(tx, 3.15, wallZ);
+    tw.castShadow = true;
+    tw.receiveShadow = true;
+    g.add(tw);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      roofParts.push(piece(new THREE.BoxGeometry(0.5, 0.5, 0.4), "#8a8694", { p: [tx + Math.cos(a) * 1.5, 6.55, wallZ + Math.sin(a) * 1.5], r: [0, -a, 0], top: "#a29eac" }));
+    }
+    roofParts.push(piece(new THREE.ConeGeometry(2.0, 2.6, 12), "#3e4a6e", { p: [tx, 8.0, wallZ], top: "#5a6a96", vary: 0.1 }));
+    roofParts.push(piece(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 4), "#3a2a20", { p: [tx, 9.6, wallZ] }));
+    roofParts.push(piece(new THREE.BoxGeometry(0.6, 0.35, 0.03), "#2f5fd0", { p: [tx + 0.3, 9.95, wallZ] }));
+    // estandarte azul com sol dourado, pendurado do lado que a câmera vê
+    roofParts.push(piece(new THREE.BoxGeometry(1.1, 2.2, 0.06), "#2a52b8", { p: [tx, 3.6, wallZ + 1.75], top: "#3a6ad8" }));
+    roofParts.push(piece(new THREE.BoxGeometry(1.1, 0.12, 0.08), "#e0b23e", { p: [tx, 4.72, wallZ + 1.77] }));
+    roofParts.push(piece(new THREE.OctahedronGeometry(0.28, 0), "#f0c84a", { p: [tx, 3.8, wallZ + 1.8], s: [1, 1, 0.3] }));
+    roofParts.push(piece(new THREE.ConeGeometry(0.55, 0.5, 4), "#2a52b8", { p: [tx, 2.25, wallZ + 1.75], r: [Math.PI, Math.PI / 4, 0], s: [1, 1, 0.12] }));
+    obstacles.push({ x: tx, z: wallZ, r: 1.8 });
+  }
+  const roofMesh = new THREE.Mesh(merge(roofParts), mat);
+  roofMesh.castShadow = true;
+  g.add(roofMesh);
   // portão fechado (a cidade chega na etapa 2)
-  const gate = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.8, 0.3), toon("#5a3d28"));
-  gate.position.set(0, 1.9, wallZ + 0.3);
+  const gateMat = animeMaterial({ vertexColors: false });
+  gateMat.map = plankTexture();
+  const gate = new THREE.Mesh(texturedBox(4.6, 3.7, 0.3, new THREE.Vector3(0, 1.8, wallZ + 0.3), 4.6), gateMat);
   g.add(gate);
 
   const torches: Torch[] = [];
-  const flameGeo = new THREE.BoxGeometry(0.16, 0.24, 0.16);
+  const flameGeo = new THREE.OctahedronGeometry(0.14, 0);
+  const brazier = merge([
+    piece(new THREE.CylinderGeometry(0.07, 0.1, 1.5, 6), "#4a3422", { p: [0, 0.75, 0], top: "#6a4a30" }),
+    piece(new THREE.CylinderGeometry(0.26, 0.14, 0.22, 8), "#3e3e48", { p: [0, 1.55, 0], top: "#6a6a78" }),
+    piece(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 8), "#ff8a2a", { p: [0, 1.64, 0] }),
+  ]);
   for (const sx of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.6, 0.16), wood);
-    post.position.set(sx * 2.4, 0.8, wallZ - 1.6);
+    const post = new THREE.Mesh(brazier, mat);
+    post.position.set(sx * 2.4, -0.05, wallZ - 1.7);
+    post.castShadow = true;
     g.add(post);
     const flame = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: "#ffcf5a" }));
-    flame.position.set(sx * 2.4, 1.72, wallZ - 1.6);
+    flame.scale.set(1, 1.6, 1);
+    flame.position.set(sx * 2.4, 1.85, wallZ - 1.7);
     g.add(flame);
     const light = new THREE.PointLight("#ffb860", 8, 7, 1.6);
     light.position.copy(flame.position).add(new THREE.Vector3(0, 0.2, 0));
@@ -272,16 +380,21 @@ export function buildWorld(scene: THREE.Scene): { torches: Torch[]; obstacles: O
     torches.push({ light, flame, pos: flame.position.clone(), seed: sx * 3.1 });
   }
 
-  // ---- placa na estrada
-  const sign = new THREE.Group();
-  const sp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.4, 0.14), wood);
-  sp.position.y = 0.7;
-  const sb = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 0.08), toon("#9a7048"));
-  sb.position.y = 1.25;
-  sign.add(sp, sb);
-  sign.position.set(roadX(30) + 2.3, 0, 30);
+  // ---- placa na estrada (duas setas)
+  const sign = new THREE.Mesh(
+    merge([
+      piece(new THREE.BoxGeometry(0.14, 1.6, 0.14), "#5e4129", { p: [0, 0.8, 0], top: "#7a5636" }),
+      piece(new THREE.BoxGeometry(1.2, 0.34, 0.07), "#9a7048", { p: [0.35, 1.4, 0], top: "#b08458" }),
+      piece(new THREE.ConeGeometry(0.2, 0.25, 3), "#9a7048", { p: [1.05, 1.4, 0], r: [0, 0, -Math.PI / 2], s: [1, 1, 0.35] }),
+      piece(new THREE.BoxGeometry(1.1, 0.3, 0.07), "#8a6440", { p: [-0.3, 1.0, 0.02], top: "#a07850" }),
+      piece(new THREE.ConeGeometry(0.18, 0.22, 3), "#8a6440", { p: [-0.95, 1.0, 0.02], r: [0, 0, Math.PI / 2], s: [1, 1, 0.35] }),
+    ]),
+    mat,
+  );
+  sign.position.set(roadX(30) + 2.3, -0.05, 30);
   sign.rotation.y = 0.5;
+  sign.castShadow = true;
   g.add(sign);
 
-  return { torches, obstacles };
+  return { torches, obstacles, spinners };
 }

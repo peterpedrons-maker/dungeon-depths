@@ -92,6 +92,7 @@ export class Game implements GameCtx {
   private camTarget = new THREE.Vector3();
   camLift = 0;
   private sun: THREE.DirectionalLight;
+  private spinners: { obj: THREE.Object3D; speed: number }[] = [];
   private torches: Torch[];
   private obstacles: Obstacle[];
   private raf = 0;
@@ -140,10 +141,10 @@ export class Game implements GameCtx {
     this.overlay = new Overlay(container);
     this.ch = new Character(data);
 
-    this.scene.background = new THREE.Color("#9fc4e8");
-    this.scene.fog = new THREE.Fog("#9fc4e8", 60, 120);
-    this.scene.add(new THREE.HemisphereLight("#d8ecff", "#5a4a32", 1.25));
-    this.sun = new THREE.DirectionalLight("#fff0d6", 2.7);
+    this.scene.background = new THREE.Color("#a8cce8");
+    this.scene.fog = new THREE.Fog("#b8d4ea", 55, 110);
+    this.scene.add(new THREE.HemisphereLight("#e6f2ff", "#6a5a3a", 1.55));
+    this.sun = new THREE.DirectionalLight("#ffe8c8", 2.5);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     const sc = this.sun.shadow.camera;
@@ -160,6 +161,7 @@ export class Game implements GameCtx {
     const w = buildWorld(this.scene);
     this.torches = w.torches;
     this.obstacles = w.obstacles;
+    this.spinners = w.spinners;
     this.vfx = new VFX(this.scene);
     this.projectiles = new Projectiles(this.scene);
     this.player = new Player(this.scene);
@@ -726,8 +728,10 @@ export class Game implements GameCtx {
     for (const tc of this.torches) {
       const f = 0.75 + 0.25 * Math.sin(this.now * 13 + tc.seed) * Math.sin(this.now * 7.3 + tc.seed * 2);
       tc.light.intensity = 8 * f;
-      tc.flame.scale.set(1, 0.8 + f * 0.5, 1);
+      tc.flame.scale.set(1, 1.2 + f * 0.7, 1);
+      tc.flame.rotation.y += realDt * 3;
     }
+    for (const sp of this.spinners) sp.obj.rotation.z -= realDt * sp.speed;
 
     // câmera: segue o jogador suavemente, treme, e encaixa no grid de pixels
     const p = this.player.pos;
@@ -771,7 +775,8 @@ export class Game implements GameCtx {
     const lvl = this.ch.d.level;
     for (const e of this.enemies) {
       const near = Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 16;
-      const show = e.alive && near && (aggroed(e.sim) || e.sim.hp < e.sim.stats.hpMax || Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 9);
+      // nome e barra só do que importa: alvo, quem está lutando ou ferido, e o que está bem perto
+      const show = e.alive && near && (this.target === e || aggroed(e.sim) || e.sim.hp < e.sim.stats.hpMax || Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 5);
       this.overlay.bar(e.id, e.pos.clone().add(new THREE.Vector3(0, e.view.topY + 0.15, 0)), e.sim.hp / e.sim.stats.hpMax, show, `${e.sim.tpl.name} · Nv ${e.sim.level}`, levelColor(e.sim.level - lvl));
     }
     this.overlay.update(realDt, this.camera, this.cssW, this.cssH);

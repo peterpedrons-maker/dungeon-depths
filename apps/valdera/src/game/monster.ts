@@ -25,7 +25,7 @@ interface ModelDef {
 
 // as formas de cada parte são descritas relativas ao pivô dela (0,0,0)
 function wolf(): ModelDef {
-  const g = "#7d808c", gl = "#a7a9b2", gd = "#5c5f6a", dk = "#2a2a30";
+  const g = "#9a9cac", gl = "#d4d6de", gd = "#6a6c7e", dk = "#2a2a34";
   const leg = (front: boolean): Prim[] => [
     cone([0, 0.02, 0], [0, -0.26, front ? 0.03 : -0.04], 0.075, 0.05, g, 0.03),
     cone([0, -0.26, front ? 0.03 : -0.04], [0, -0.5, front ? 0.02 : 0.02], 0.05, 0.04, g, 0.03),
@@ -37,6 +37,8 @@ function wolf(): ModelDef {
       ell([0, 0.66, 0.24], [0.22, 0.24, 0.24], gl, 0.08),
       ell([0, 0.76, 0.2], [0.24, 0.17, 0.2], gd, 0.06),
       paint(ell([0, 0.47, 0.05], [0.16, 0.06, 0.38], gl)),
+      paint(ell([0, 0.79, -0.1], [0.1, 0.05, 0.4], gd)),
+      paint(ell([0, 0.55, 0.42], [0.14, 0.14, 0.08], gl)),
     ],
     head: {
       pivot: [0, 0.8, 0.42],
@@ -65,7 +67,7 @@ function wolf(): ModelDef {
 }
 
 function boar(): ModelDef {
-  const b = "#6b4a35", bd = "#3e2a1e", bl = "#8a6448", pk = "#c88a7a", iv = "#efe6d2";
+  const b = "#8e6244", bd = "#56382a", bl = "#b88a62", pk = "#e0a090", iv = "#f4ecdc";
   const leg = (): Prim[] => [cone([0, 0.02, 0], [0, -0.33, 0.01], 0.09, 0.065, b, 0.03), ell([0, -0.37, 0.03], [0.06, 0.035, 0.07], "#2a1e18", 0.02)];
   const body: Prim[] = [
     ell([0, 0.58, -0.02], [0.32, 0.3, 0.55], b, 0.1),
@@ -107,7 +109,7 @@ function boar(): ModelDef {
 }
 
 function bear(): ModelDef {
-  const b = "#5a3d2a", bl = "#8a6a4a", bd = "#3a271b", dk = "#1c1410";
+  const b = "#8a5a36", bl = "#c09068", bd = "#5a3a22", dk = "#241810";
   const leg = (front: boolean): Prim[] => [
     cone([0, 0.04, 0], [0, -0.36, front ? 0.03 : -0.02], 0.17, 0.14, b, 0.05),
     cone([0, -0.36, front ? 0.03 : -0.02], [0, -0.66, 0.03], 0.14, 0.12, b, 0.05),
@@ -119,6 +121,8 @@ function bear(): ModelDef {
       ell([0, 0.86, -0.08], [0.42, 0.42, 0.68], b, 0.12),
       ell([0, 1.06, 0.28], [0.4, 0.32, 0.36], b, 0.1),
       paint(ell([0, 0.55, 0.0], [0.34, 0.1, 0.55], bl)),
+      paint(ell([0, 1.24, -0.1], [0.24, 0.08, 0.5], bd)),
+      paint(ell([0, 0.85, 0.62], [0.22, 0.2, 0.08], bl)),
     ],
     head: {
       pivot: [0, 1.02, 0.66],
@@ -153,10 +157,10 @@ function geometries(kind: string) {
     const def = DEFS[kind]();
     g = {
       def,
-      body: sculpt(def.body, 0.03),
-      head: sculpt(def.head.prims, 0.018),
-      legs: def.legs.map((l) => sculpt(l.prims, 0.022)),
-      tail: sculpt(def.tail.prims, 0.02),
+      body: sculpt(def.body, 0.03, 0.18),
+      head: sculpt(def.head.prims, 0.018, 0.18),
+      legs: def.legs.map((l) => sculpt(l.prims, 0.022, 0.18)),
+      tail: sculpt(def.tail.prims, 0.02, 0.18),
     };
     geoCache.set(kind, g);
   }
