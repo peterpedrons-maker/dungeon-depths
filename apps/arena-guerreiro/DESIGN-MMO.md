@@ -1,18 +1,32 @@
 # Documento de design: MMO oldschool (a partir da Arena do Guerreiro)
 
-> **Status:** rascunho pra discussão, já alinhado na direção **oldschool**. As referências são
-> MMOs dos anos 2000, como Metin, Cabal e Ragnarok: **upar é difícil, tem muitas skills e buffs,
-> o refino é arriscado, o drop é raro e a economia é dos jogadores.** As mecânicas são inspiradas
-> nesses jogos; nomes, monstros, mundo e arte são nossos.
+> **Status:** documento revisado pra ficar coeso com tudo o que já foi decidido. As referências
+> são MMOs dos anos 2000 (principalmente **Cabal**, e também Metin e Ragnarok): **upar é difícil,
+> tem muitas skills e buffs, o refino é arriscado, o drop é raro e a economia é dos jogadores.** A
+> inspiração é nas mecânicas; **nomes, monstros, mundo e arte são nossos, com nomes "realistas"**
+> (sem fantasia exagerada e sem copiar nomes de outros jogos).
 >
-> Quando há escolha real a fazer, aparece um bloco **🟡 Decidir** com a recomendação. Quando algo
-> for decidido, troque o bloco por **✅ Decidido**. Nada aqui foi implementado ainda, exceto o que
-> está marcado como **já existe**.
+> **Marcadores:**
+> - **✅ Decidido:** você já bateu o martelo.
+> - **🟢 Proposta final:** fechei de forma coerente com o resto, só falta o seu OK.
+> - **🟡 Em aberto:** precisa de uma escolha sua (ex.: nomes e lore).
+>
+> Nada aqui foi implementado ainda, exceto o que está marcado como **já existe**.
+>
+> **Linhas-mestras** (valem pra tudo):
+> - **Poucos números, bem escolhidos:** o item tem poucos atributos; a raridade muda a
+>   **qualidade**, não a quantidade.
+> - **Tiers em tudo:** a mesma escada de 5 tiers (Baixo, Médio, Alto, Altíssimo, Supremo) vale pra
+>   todo item de progressão.
+> - **Previsível onde dá pra planejar, sorteado onde dá emoção:** acessórios e capas são fixos; armas
+>   e armaduras têm grau e modificadores sorteados no drop.
+> - **Risco sem ruína:** perde-se material, tempo e nível de refino, mas o investimento de fim de
+>   jogo (encaixes e gravações) não some de uma vez.
 
 ## Índice
 
 1. [Filosofia oldschool](#1-filosofia-oldschool)
-2. [Reinos (facções)](#2-reinos-facções)
+2. [Nações (facções)](#2-nações-facções)
 3. [Classes e doutrinas](#3-classes-e-doutrinas)
 4. [Skills: lista completa](#4-skills-lista-completa)
 5. [Evolução de skills](#5-evolução-de-skills)
@@ -36,7 +50,7 @@
 23. [Monetização](#23-monetização)
 24. [Plataforma e técnica](#24-plataforma-e-técnica)
 25. [Primeira versão jogável](#25-primeira-versão-jogável)
-26. [Lista de decisões em aberto](#26-lista-de-decisões-em-aberto)
+26. [Resumo das decisões](#26-resumo-das-decisões)
 
 ---
 
@@ -48,38 +62,42 @@ O que separa este jogo de um MMO moderno, e que deve guiar toda decisão:
    Um personagem nível 90 é raro e respeitado.
 2. **Muitas skills, muitos buffs.** Cada classe tem 2 doutrinas com 6 skills cada. Os buffs são
    parte da rotina, e algumas classes vivem de buffar os outros, o que cria dependência social.
-3. **Risco de verdade:**
-   - o refino pode destruir o item;
+3. **Risco de verdade, sem ruína:**
+   - o refino pode falhar e fazer o item voltar de nível;
+   - a gravação pode falhar e consumir o material;
    - a morte tira XP;
-   - quem mata inocentes pode derrubar equipamento ao morrer.
-4. **Escassez:** livros de skill, cinzéis, pergaminhos de gravação raros e itens com bons modificadores são raros. Ter um item bom
-   significa ter trabalhado ou negociado muito por ele.
+   - quem mata inocentes pode derrubar itens ao morrer.
+4. **Escassez:** livros de skill, cinzéis, pergaminhos de gravação raros, acessórios +N altos e
+   itens com bons modificadores são raros. Ter um item bom significa ter trabalhado ou negociado muito por ele.
 5. **A economia é dos jogadores:** a loja do NPC só vende o básico. O resto se compra e vende de
    jogador pra jogador, nas barracas da cidade.
 6. **Pouca mão na roda:** sem marcador dourado pra tudo, sem viagem instantânea grátis, sem nível
    que sobe sozinho. Tem tutorial, mas curto.
 7. **O social é necessário:** grupo pra Pedra Corrompida e chefe, guilda pra guerra, buffer pra
    upar mais rápido.
+8. **Pensado pra uma população pequena:** é um projeto independente, então o mundo não pode ser
+   dividido demais (poucas facções, cidade central compartilhada, canais que se ajustam).
 
 ---
 
-## 2. Reinos (facções)
+## 2. Nações (facções)
 
-**Proposta:** 3 reinos rivais, como no oldschool. O jogador escolhe um ao criar a conta, e todos os
-personagens da conta ficam no mesmo reino.
+> 🟢 **Proposta final:** **2 nações** rivais (em vez de 3 reinos), escolhidas no **nível 30**.
 
-| Reino | Cor | Tema |
-|---|---|---|
-| Reino de Aurelia | Vermelho | Cavaleiros, fé, montanhas |
-| Reino de Valdrun | Amarelo | Nortenhos, machados, gelo |
-| Reino de Sylmar | Azul | Florestas, arqueiros, magia |
+**Por que 2 e não 3:** com 3 reinos, um jogo novo e independente divide a população em três
+logo no começo. Cada reino fica vazio, precisa de cidade e mapas iniciais próprios (o triplo de
+conteúdo) e a guerra fica desequilibrada. **2 nações** mantêm a rivalidade e a guerra, que é o
+coração do PvP oldschool, sem esvaziar o mundo. É também o modelo do Cabal.
 
-- Cada reino tem **cidade inicial e 2 mapas iniciais próprios**. Os mapas do meio são compartilhados.
-- Entrar em mapa de outro reino = **PvP livre** contra você.
-- **Guerra de reinos** semanal, com evento e bônus pro vencedor (ver [PvP](#20-pvp-alinhamento-e-guerra)).
-- O chat global é por reino. Jogadores de outro reino aparecem com o nome na cor dele.
-
-> 🟡 **Decidir:** 3 reinos (recomendado, o coração do PvP oldschool), ou um mundo só, sem facções?
+- **Do 1 ao 29, todo mundo é neutro**: mesma **Cidade Central** e mesmos mapas iniciais. O jogador
+  novo encontra gente, faz grupo e aprende o jogo sem PvP de facção.
+- **No nível 30**, uma missão faz o jogador **escolher uma das 2 nações**. A escolha vale pro
+  personagem e só muda com um item raro.
+- Cada nação tem uma **fortaleza** (base própria) no mapa de guerra e uma cor. A Cidade Central
+  continua neutra e é onde ficam as barracas e o comércio.
+- **Guerra de nações** semanal, com bônus pra nação vencedora (ver
+  [PvP](#20-pvp-alinhamento-e-guerra)).
+- Nomes, cores e temas das nações saem da lore (🟡 em aberto, junto com o nome do mundo).
 
 ---
 
@@ -95,17 +113,17 @@ Todo personagem começa com as **skills básicas da classe**. No **nível 5**, e
 | Guerreiro | **Lâmina:** dano em área, buffs ofensivos | **Fortaleza:** tanque, provocar, defesa |
 | Paladino | **Cruzado:** dano sagrado, buffs de arma | **Guardião:** suporte, cura e buffs de grupo |
 | Bárbaro | **Fúria:** berserker, velocidade, roubo de vida | **Totem:** totens no chão, maldições, controle |
-| Caçadora | **Atiradora:** dano à distância, crítico | **Sombra:** veneno, armadilhas, invisibilidade |
+| Caçador(a) | **Atirador:** dano à distância, crítico | **Sombra:** veneno, armadilhas, invisibilidade |
 | Mago | **Elemental:** fogo, gelo e raio em área | **Arcano:** escudos, teleporte, maldições, buffs de mana |
 
 - **Gênero escolhível** em todas as classes. O visual da classe se adapta.
 - **Recursos:** Vida (HP) e Mana (MP) pra todas as classes, como no oldschool. Todas as skills
   gastam mana. Uma classe forte em buff fica sem mana se não tomar poção.
 
-> 🟡 **Decidir:**
-> - As 5 classes com 2 doutrinas cada bastam pro lançamento?
-> - Gênero escolhível: sim?
-> - Raças: só humanos (recomendado, mais simples) ou humano/elfo/anão por reino?
+> 🟢 **Proposta final:**
+> - 5 classes com 2 doutrinas cada no lançamento.
+> - Gênero escolhível em todas; a classe da arqueira passa a se chamar **Caçador(a)**.
+> - **Só humanos**: combina com os nomes realistas, e não multiplica modelos nem animações.
 
 ### Dois tipos de arma por classe
 
@@ -135,7 +153,7 @@ oldschool.
 | Guerreiro | **Montante** (2 mãos) | FOR muito alta | **Daikatana** (lâmina longa curva, 2 mãos) | FOR + DES |
 | Paladino | **Maça + escudo** | FOR muito alta | **Espada + escudo** | FOR + DES |
 | Bárbaro | **Machado grande** (2 mãos) | FOR muito alta | **Dois machados** | FOR + DES |
-| Caçadora | **Besta** | DES muito alta | **Arco** | DES + FOR |
+| Caçador(a) | **Besta** | DES muito alta | **Arco** | DES + FOR |
 | Mago | **Cajado** (2 mãos) | INT muito alta | **Varinha + orbe** | INT + DES |
 
 **Números de referência** (mesmo nível de item; ajustados nos testes):
@@ -172,7 +190,7 @@ robe dá mais resistência mágica e MP.
 
 - **O Guerreiro de Daikatana é um guerreiro ágil:** cortes rápidos e encadeados, passos curtos de
   avanço entre os golpes e saque rápido. Continua sendo guerreiro (armadura pesada, aguenta
-  pancada), só que mais leve e móvel que o de Montante. Não chega à agilidade da Caçadora/Sombra.
+  pancada), só que mais leve e móvel que o de Montante. Não chega à agilidade do Caçador/Sombra.
 - **A arma é livre pra qualquer doutrina.** Quem decide a arma é a build de atributos, não a
   doutrina.
 - **As skills funcionam com as duas armas** (a animação se adapta). Só os combos do ataque básico
@@ -186,11 +204,11 @@ robe dá mais resistência mágica e MP.
 - **Ordem sugerida:** lançar com a 1ª arma de cada classe, que já existe, e acrescentar as segundas
   por fases: Maça, depois Daikatana e Besta, e por último as caras.
 
-> 🟡 **Decidir:**
 > ✅ **Decidido:** modelo "pesada × precisa" com requisito de atributo, sem efeitos especiais na
 > arma. Guerreiro com Montante (pesada) × Daikatana (precisa, mais ágil).
 >
-> 🟡 **Decidir:** validar as outras duplas e os números de referência.
+> 🟢 **Proposta final:** as outras duplas como na tabela. Os números de referência são ajustados
+> nos testes.
 
 ---
 
@@ -263,9 +281,9 @@ Cada doutrina tem **6 skills**. Legenda: ⚔ ataque · 🛡 defesa · ✨ **buff
 | Pancada Ancestral | ⚔ | Golpe pesado que espalha espíritos |
 | **Pele de Urso** | ✨ | +HP máximo e +resistência (5 min) |
 
-### Caçadora
+### Caçador(a)
 
-| Atiradora | Tipo | Efeito |
+| Atirador | Tipo | Efeito |
 |---|---|---|
 | Tiro Triplo | ⚔ | 3 flechas em leque |
 | Chuva de Flechas | ⚔ | Área cheia de flechas |
@@ -310,25 +328,26 @@ montaria e life skills.
 
 ## 5. Evolução de skills
 
-Sistema em 4 estágios: o "sobe com ponto" até um nível, depois tem que **caçar livros e pedras**.
+Sistema em 4 estágios: o "sobe com ponto" até um nível, depois tem que **caçar livros, cristais e
+chefes**. Os nomes são nossos.
 
 | Estágio | Níveis | Como sobe | Dificuldade |
 |---|---|---|---|
-| **Normal** | 1 a 19 | 1 ponto de skill por nível do personagem (a partir do 5) | Fácil |
-| **Mestre** | M1 a M10 | Ler **Livros de Técnica** (1 por skill); 1 leitura a cada 24 h; o livro pode falhar | Médio: os livros caem de Pedras Corrompidas e monstros nível 30+ |
-| **Grão-Mestre** | G1 a G10 | Usar **Pedras da Alma**; cada tentativa custa um pouco de alinhamento (ver PvP); pode falhar | Difícil: as pedras caem em mapas de nível 60+ |
-| **Perfeito** | P | Missão especial por skill + item raríssimo de chefe | Muito difícil (fim de jogo) |
+| **Básico** | 1 a 19 | 1 ponto de skill por nível do personagem (a partir do 5) | Fácil |
+| **Avançado** | A1 a A10 | Ler **Livros de Técnica**; 1 leitura por skill a cada 24 h; o livro pode falhar | Médio: caem de Pedras Corrompidas e monstros nível 30+ |
+| **Especialista** | E1 a E10 | Usar **Cristais de Foco**; 1 tentativa por skill a cada 24 h; pode falhar | Difícil: caem em mapas de nível 60+ |
+| **Mestre** | M | Missão própria da skill + item raríssimo de chefe | Muito difícil (fim de jogo) |
 
-- Cada estágio aumenta **muito** o efeito: um buff "Perfeito" dura mais e é bem mais forte.
-- Ao chegar no nível 20 com pontos, a skill vira M1 automaticamente.
+- **Livros e cristais têm tier** (Baixo → Supremo), como tudo no jogo: o tier acompanha o nível da
+  skill (A1–A3 usa Baixo, A4–A6 Médio, etc.).
+- Cada estágio aumenta **muito** o efeito: um buff no estágio Mestre dura mais e é bem mais forte.
+- Ao chegar no nível 20 com pontos, a skill vira A1 automaticamente.
 - **Pontos de skill:** 1 por nível, do 5 ao 99. Não dá pra maximizar tudo: o jogador escolhe quais
-  skills levar a Mestre, o que define a "build".
+  skills levar adiante, e isso define a build.
 - **Visual:** a skill ganha efeitos mais caprichados conforme sobe (aura maior, mais partículas).
-  É o pilar "o progresso aparece".
 
-> 🟡 **Decidir:**
-> - Livro de Técnica com limite de 1 leitura por dia: sim (oldschool) ou sem limite?
-> - Usar a Pedra da Alma custa alinhamento: sim (cria a "dor" clássica) ou não?
+> 🟢 **Proposta final:** limite de 1 tentativa por dia em livros e cristais (o ritmo lento é parte do
+> oldschool). **Sem custo de alinhamento** na evolução: o alinhamento fica só no PvP, mais claro.
 
 ---
 
@@ -349,11 +368,11 @@ Os buffs são centrais. Regras:
 |---|---|---|
 | Skills | Aura da Lâmina, Bênçãos, Fúria | — |
 | Poções de atributo | Poção de Ataque, de Defesa, de Velocidade (verde), de Crítico | Sim |
-| Elixires raros | Elixir do Dragão (+ataque e +defesa por 30 min) | Sim |
+| Elixires raros | Elixir do Combatente (+ataque e +defesa por 30 min) | Sim |
 | Comida | Peixe grelhado (+regeneração), Ensopado (+HP máx.) | Sim |
-| Itens de XP/drop | Anel da Experiência (+50% XP por 1 h), Luva do Ladrão (+drop) | Sim |
+| Pergaminhos de XP/drop | Pergaminho da Experiência (+50% XP por 1 h), Pergaminho da Fortuna (+drop por 1 h) | Sim |
 | Guilda | Skills de guilda (durante guerra) | Sim |
-| Evento | Bênção do Reino (vencedor da guerra de reinos) | Sim |
+| Evento | Bênção da Nação (nação vencedora da guerra) | Sim |
 
 ---
 
@@ -378,9 +397,8 @@ Os buffs são centrais. Regras:
   - um monstro muito abaixo de você (−15 ou mais) dá quase nada;
   - um monstro acima de você dá bônus, mas é perigoso.
 - **Bônus de grupo:** XP extra ao caçar em grupo (ver [seção 19](#19-grupo-e-guilda)).
-> 🟡 **Decidir:**
-> - Nível máximo 99 (recomendado) ou 120?
-> - A curva acima está dura o suficiente, ou demais?
+> 🟢 **Proposta final:** nível máximo 99, com a curva da tabela, ajustada depois dos testes de
+> grind.
 
 ### Atributos: primários × secundários
 
@@ -457,10 +475,11 @@ Sempre a mesma, pra não ter ambiguidade:
 7. **Dano final** = (ataque × multiplicador da skill) × (1 + bônus percentuais) × (1 − defesa
    efetiva do alvo após penetração) × crítico × resistências.
 
-> 🟡 **Decidir:**
-> - Equipamento nunca dá primário (recomendado, separação limpa) ou alguns itens raros dão
->   +FOR/+INT, como no oldschool?
-> - Os limites da tabela estão bons?
+> 🟢 **Proposta final:**
+> - **Equipamento nunca dá primário**, nem acessórios. Isso é coerente com os acessórios fixos, que
+>   só dão secundários.
+> - Os limites da tabela ficam como ponto de partida, com os ✅ já decididos: taxa crítica com teto
+>   de 55%, ampliável até 70%, e teto dos anéis.
 
 ---
 
@@ -504,7 +523,8 @@ Sempre a mesma, pra não ter ambiguidade:
 
   Exemplo: o "Montante de Ferro" é nível 20 e qualquer monstro da faixa pode derrubar. Até a faixa
   Aço se compra no NPC (sem encaixes); depois, só drop e comércio.
-- **Itens com nome** (únicos de chefe), com visual exclusivo.
+- **Itens com nome** (de chefe): mesma base da faixa de material, mas com **visual exclusivo** e
+  sempre grau **Lendário**. Valem pelo visual e pelo grau; não quebram a escada de faixas.
 - **Restrição:** classe, nível mínimo e **requisito de atributo** em todo equipamento (ver [Dois tipos de arma por classe](#dois-tipos-de-arma-por-classe)).
 - **O valor está no refino, no grau e na gravação** (seções 10 e 11). O item de fim de jogo de
   verdade é **Mítrio +9, grau Lendário, 3 encaixes (com Cinzel Supremo) e pergaminhos raríssimos
@@ -514,27 +534,33 @@ Sempre a mesma, pra não ter ambiguidade:
 
 ## 10. Refino
 
-O refino é feito pelo **Ferreiro** na cidade. Cada nível precisa de **ouro + materiais** (que caem
-de monstros e Pedras Corrompidas).
+O refino é feito pelo **Ferreiro** na cidade e vale pra **armas, escudos e armaduras** (acessórios e
+capas não refinam; eles sobem por versões +N). Cada nível pede **ouro + Pedra de Refino do tier do
+item** (Baixo → Supremo).
+
+> 🟢 **Proposta final: a falha não destrói o item.** No fim de jogo, o valor do item está nos
+> encaixes e nas gravações (Cinzel Supremo, pergaminhos raríssimos). Um sistema que destrói o item
+> apagaria meses de busca num clique e faria todo mundo parar de refinar. No modelo do Cabal, a
+> falha faz o item **voltar de nível**, o que mantém o risco e a emoção sem ruína.
 
 | Refino | Chance de sucesso | Se falhar |
 |---|---|---|
-| +0 → +1 | 95% | **O item é destruído** |
-| +1 → +2 | 90% | Destruído |
-| +2 → +3 | 85% | Destruído |
-| +3 → +4 | 75% | Destruído |
-| +4 → +5 | 65% | Destruído |
-| +5 → +6 | 50% | Destruído |
-| +6 → +7 | 35% | Destruído |
-| +7 → +8 | 20% | Destruído |
-| +8 → +9 | 10% | Destruído |
+| +0 → +1 | 95% | Só perde o material |
+| +1 → +2 | 90% | Só perde o material |
+| +2 → +3 | 85% | Só perde o material |
+| +3 → +4 | 70% | Volta 1 nível |
+| +4 → +5 | 60% | Volta 1 nível |
+| +5 → +6 | 45% | Volta 1 nível |
+| +6 → +7 | 30% | **Volta pra +3** |
+| +7 → +8 | 18% | **Volta pra +3** |
+| +8 → +9 | 10% | **Volta pra +3** |
 
-- **Pergaminho de Bênção** (raro): com ele, a falha não destrói o item. Ele só **volta 1 nível**.
-- **Pergaminho do Ferreiro-Mestre** (muito raro): aumenta a chance em +10%.
+- **Pergaminho de Bênção** (raro, com tier): impede que o item volte de nível; na falha só se perde
+  o material.
+- **Pergaminho de Precisão** (muito raro, com tier): +10% de chance naquela tentativa.
+- **Os encaixes e as gravações nunca são afetados pelo refino.**
 - **Visual do refino:** a arma brilha a partir do +7 e ganha aura e partículas no +9.
 - Cada nível de refino aumenta muito o ataque/defesa base. **Um +9 é status.**
-
-> 🟡 **Decidir:** falha destrói o item (oldschool puro, recomendado) ou só volta nível?
 
 ---
 
@@ -764,12 +790,13 @@ Crítico* e vai atrás dele.
 |---|---|
 | Ouro | Quase sempre |
 | Poções, materiais comuns | Comum |
-| Equipamento do nível do mapa | ~1% por monstro |
+| Equipamento da faixa do mapa | ~1% por monstro (grau e encaixes sorteados, ver [seção 11](#11-modificadores-e-gravação)) |
 | Livro de Técnica | ~0,1% em monstros 30+; mais alto em Pedras Corrompidas |
+| Pedra de Refino | Comum em monstros, farta em Pedras Corrompidas (tier pelo nível do mapa) |
 | Essência Rúnica | Comum em Pedras Corrompidas; rara em monstros |
 | Pergaminhos de Gravação | Fáceis ~0,5%; raríssimos ~0,005% (mais em Pedras Corrompidas e chefes) |
 | Cinzel | Ver a tabela na [seção 11](#encaixes-rúnicos) |
-| Pedra da Alma | ~0,05% em mapas 60+ |
+| Cristal de Foco | ~0,05% em mapas 60+ |
 | Item com nome (chefe) | 2 a 10% por chefe |
 | Acessórios e capas +N | +0 na loja ou comum; +1/+2 em Pedras Corrompidas; +3/+4 em chefes de mapa; +5/+6 em masmorras; +7 raríssimo em chefes de fim de jogo |
 
@@ -778,14 +805,15 @@ Crítico* e vai atrás dele.
 - **Sem proteção contra azar.** Isso é deliberado: a raridade faz parte do valor.
 - **Penalidade por diferença de nível:** monstros muito abaixo de você não derrubam nada de valor.
 
-> 🟡 **Decidir:** drop com dono por 10 s e depois livre (recomendado), ou só do dono?
+> 🟢 **Proposta final:** o drop tem dono por 10 s e depois fica livre (oldschool). Os itens de chefe
+> ficam com o grupo que deu mais dano por 30 s.
 
 ---
 
 ## 13. Inventário, armazém e comércio
 
 - **Inventário em grade com tamanhos:**
-  - poções e pedras ocupam 1 quadrado; armas ocupam 1×3 e armaduras 2×2;
+  - poções, pergaminhos, essências e acessórios ocupam 1 quadrado; armas 1×3 e armaduras 2×2;
   - **45 quadrados** no início, até 90 com expansão (item raro ou missão);
   - organizar a mochila faz parte da graça.
 - **Itens empilháveis:** até 200 por pilha.
@@ -800,9 +828,9 @@ Crítico* e vai atrás dele.
   - **Sem casa de leilões global:** quem quer comprar procura nas barracas, e o preço é decidido
     pelos jogadores.
 
-> 🟡 **Decidir:**
-> - Inventário em grade com tamanhos (recomendado) ou espaços iguais?
-> - Só barracas (recomendado) ou também casa de leilões?
+> 🟢 **Proposta final:** inventário em grade com tamanhos; comércio só por barracas + troca direta.
+> Com poucos jogadores, uma casa de leilões global esvazia a cidade; as barracas concentram todo
+> mundo na Cidade Central.
 
 ---
 
@@ -838,13 +866,15 @@ Estilo oldschool: **a produção passa por NPCs e materiais**, não por um siste
 - **Joalheiro:** por enquanto, faz **só as versões +0** dos acessórios (anéis, colar, brincos,
   braceletes) a partir de minério. As versões +N continuam vindo **só de drop**. Ele pode ganhar
   mais funções no futuro.
-- **Biólogo:** um NPC que pede itens específicos de monstros (pena de harpia, dente de lobo
-  ancião) em grande quantidade.
+- **Pesquisador:** um NPC que pede itens específicos de monstros (pena de harpia, dente de lobo
+  velho) em grande quantidade.
   - **Cada entrega pode ser rejeitada** (50% de chance).
-  - Ao completar, o bônus é **permanente** (+velocidade de movimento, +ataque, +defesa).
+  - Ao completar, o bônus é **permanente** e sempre de **secundário** (+velocidade de movimento,
+    +ataque, +defesa).
   - É um grind clássico.
 
-> 🟡 **Decidir:** produção pelos NPCs (oldschool, recomendado) ou profissões de crafting do jogador?
+> 🟢 **Proposta final:** a produção é feita pelos NPCs (Ferreiro, Gravador, Alquimista, Joalheiro,
+> Artesão) com materiais das life skills e do drop. Não existe crafting livre do jogador.
 
 ---
 
@@ -855,16 +885,17 @@ dividir os jogadores).
 
 | Mapa | Nível | Monstros / destaque |
 |---|---|---|
-| Cidade do reino | — | Área segura: NPCs, ferreiro, armazém, barracas |
-| Campos do reino | 1–15 | Lobos, javalis, ursos; primeiras Pedras Corrompidas |
-| Vale do Meio (compartilhado) | 15–30 | Bandidos, ogros; **PvP entre reinos** |
-| Floresta Sombria | 25–40 | Aranhas, ents; chefe: Rainha Aranha |
-| Deserto Escaldante | 35–50 | Escorpiões, múmias; chefe: Faraó Esquecido |
-| Montanhas Geladas | 45–60 | Yetis, lobos de gelo; Templo Gelado (masmorra) |
-| Torre dos Demônios (masmorra em andares) | 40–75 | 9 andares, chefe por andar, entrada com item |
-| Terra do Fogo | 60–80 | Golens de lava; chefe: Senhor do Magma |
-| Cemitério Antigo | 70–90 | Mortos-vivos; Pedras da Alma |
-| Fortaleza do Dragão | 85–99 | Masmorra de fim de jogo; chefe: Dragão Ancião |
+| Cidade Central (neutra) | — | Área segura: NPCs, Ferreiro, Gravador, armazém, barracas |
+| Campos do Vale | 1–15 | Lobos, javalis, ursos; primeiras Pedras Corrompidas |
+| Estrada dos Bandidos | 15–30 | Bandidos, ogros; Mina Abandonada (1ª masmorra) |
+| Fronteira (mapa de guerra) | 30+ | Fortalezas das 2 nações; **PvP entre nações** |
+| Floresta Densa | 25–40 | Aranhas gigantes, ursos; chefe: Aranha-Mãe |
+| Deserto | 35–50 | Escorpiões, saqueadores; chefe: Senhor dos Saqueadores |
+| Montanhas Nevadas | 45–60 | Lobos brancos, trolls; Mosteiro Abandonado (masmorra) |
+| Torre do Necromante (masmorra em andares) | 40–75 | 9 andares, chefe por andar, entrada com item |
+| Encosta Vulcânica | 60–80 | Golens de pedra, salamandras; chefe: Colosso de Basalto |
+| Cemitério Antigo | 70–90 | Mortos-vivos; Cristais de Foco |
+| Cidadela Caída | 85–99 | Masmorra de fim de jogo; chefe final |
 
 **Pedras Corrompidas** (a mecânica central de grind):
 - pedras grandes que **surgem aleatoriamente** nos mapas, conforme o nível do mapa;
@@ -880,7 +911,8 @@ dividir os jogadores).
 
 **Chefes de mundo:** respawn longo e aleatório, sem aviso.
 
-> 🟡 **Decidir:** nome do mundo, lore e nomes dos mapas (os desta tabela são provisórios).
+> 🟡 **Em aberto (só você pode definir):** nome do mundo, lore, nomes das 2 nações e nomes finais
+> dos mapas e chefes. Os da tabela são provisórios, já no estilo "realista".
 
 ---
 
@@ -890,8 +922,9 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 
 - **Missões de nível:** a cada 5 níveis, uma carta com "mate X monstros", que dá ouro, alguns itens
   e um pouco de XP.
-- **Missões de skill:** liberar a doutrina (nível 5), a montaria (nível 25) e a skill Perfeita.
-- **Biólogo:** ver [seção 15](#15-life-skills-e-produção).
+- **Missões de skill:** liberar a doutrina (nível 5), a montaria (nível 25), a escolha de nação
+  (nível 30) e o estágio Mestre de cada skill.
+- **Pesquisador:** ver [seção 15](#15-life-skills-e-produção).
 - **Missões diárias de caça:** "derrote 50 monstros no Deserto", com recompensa em pergaminhos e
   poções.
 - **Pergaminhos de missão aleatórios:** caem de monstros e pedem coisas variadas, com recompensas
@@ -902,15 +935,15 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 ## 18. Montaria
 
 - **Licença no nível 25** (missão).
-- **Cavalo com níveis próprios:**
-  - **Iniciante:** só anda rápido;
-  - **Armado:** luta montado, com 1 skill de investida;
-  - **Militar:** 3 skills montadas e mais defesa.
-- O cavalo **sobe com medalhas** (missões e drop) e precisa ser **alimentado** (consumível), senão
-  fica fraco.
+- **Cavalo com 3 estágios:**
+  - **Cavalo de Viagem:** só anda rápido;
+  - **Cavalo de Combate:** luta montado, com 1 skill de investida;
+  - **Cavalo de Guerra:** 3 skills montadas e mais defesa.
+- O cavalo sobe de estágio com **Insígnias de Montaria** (com tier, de missões e drop) e precisa
+  ser **alimentado** (consumível), senão fica fraco.
 - Pode morrer em combate. Revive com item.
 
-> 🟡 **Decidir:** montaria com níveis e combate montado (recomendado) ou só pra andar rápido?
+> 🟢 **Proposta final:** montaria com 3 estágios e combate montado.
 
 ---
 
@@ -942,17 +975,21 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 - **Alinhamento:** um número sob o nome, com cor.
   - Matar monstros sobe o alinhamento devagar.
   - **Matar jogador inocente** derruba bastante. Matar quem já é negativo não pune.
-- **Alinhamento muito negativo** (o jogador vira "assassino", nome em vermelho):
-  - **ao morrer, pode derrubar itens do inventário e até equipamento**;
+- **Alinhamento negativo** (o jogador vira "assassino", nome em vermelho):
+  - **ao morrer, pode derrubar itens do inventário** (não os equipados);
+  - no **fundo do poço** do alinhamento ("Assassino Infame"), há também uma chance pequena de
+    derrubar **1 peça equipada** (nunca a arma);
   - os guardas da cidade atacam;
   - o jogador perde descontos nas lojas.
 - Quem é **positivo** não perde itens ao morrer em PvP.
-- **Modos:** paz, guilda (ataca só inimigos de guerra), reino (ataca só outros reinos) e livre.
+- **Modos:** paz, guilda (ataca só inimigos de guerra), nação (ataca só a outra nação) e livre.
 
-**Guerra de reinos:**
-- Em mapa de outro reino, você é alvo livre.
-- **Evento semanal de guerra**: os 3 reinos disputam um mapa, e o reino vencedor ganha a **Bênção
-  do Reino** (+XP e +drop por uma semana).
+**Guerra de nações:**
+- Na Fronteira, a outra nação é sempre alvo livre.
+- **Evento semanal de guerra**: as 2 nações disputam as fortalezas da Fronteira, e a vencedora ganha
+  a **Bênção da Nação** (+XP e +drop por uma semana).
+- **Equilíbrio de números:** se uma nação estiver bem menor, ela ganha um bônus de defesa na guerra
+  e um bônus de XP pra atrair jogadores novos.
 
 **Guerra de guildas:**
 - Declarada pelo líder, em vários tipos:
@@ -963,9 +1000,9 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 
 **Duelo e torneio:** duelo consentido em qualquer lugar e torneio mensal com prêmio.
 
-> 🟡 **Decidir:**
-> - PvP aberto com alinhamento e perda de itens pra assassinos (oldschool, recomendado)?
-> - Ou PvP só em áreas e arenas?
+> 🟢 **Proposta final:** PvP aberto fora da cidade, com alinhamento. Assassinos perdem itens do
+> inventário, e só no fundo do poço arriscam 1 peça equipada. O risco existe, mas o investimento de
+> fim de jogo não some por um erro.
 
 ---
 
@@ -986,7 +1023,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 - **Moeda:** ouro.
 - **Fontes de ouro:** chão (monstros), venda pro NPC e missões.
 - **Sumidouros:**
-  - **refino** (o maior);
+  - **refino e gravação** (os maiores);
   - poções;
   - consertos/serviços dos NPCs;
   - taxa ao abrir barraca;
@@ -1000,11 +1037,10 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 
 ## 23. Monetização
 
-> 🟡 **Decidir:**
-> - Projeto pessoal, sem monetização?
-> - Ou loja de itens? Nesse caso, **recomendo cosméticos e conveniência** (visuais, mais espaço de
->   armazém, montarias visuais) e **nunca vender** pergaminho de bênção, livro de skill ou bônus.
->   Vender esses itens foi o que estragou muitos MMOs oldschool (pay-to-win).
+> 🟢 **Proposta final:** se houver monetização, **só cosmético e conveniência** (visuais, mais espaço
+> de armazém, montarias visuais). **Nunca** vender Cinzel, Pergaminho de Gravação, Pergaminho de
+> Bênção, Livro de Técnica nem acessórios +N. Toda a busca do fim de jogo depende de esses itens
+> serem conquistados, e vendê-los foi o que estragou muitos MMOs oldschool (pay-to-win).
 
 ---
 
@@ -1021,7 +1057,7 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 - **Repositório próprio** quando o online começar.
 - **Hospedagem paga** pro servidor.
 
-> 🟡 **Decidir:** PC primeiro (recomendado) ou celular também desde o início?
+> 🟢 **Proposta final:** PC primeiro. O celular fica pra depois do online estável.
 
 ---
 
@@ -1029,13 +1065,14 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 
 A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 
-- [ ] Cidade do reino + Campos do reino (1–15) + Vale do Meio (15–30)
+- [ ] Cidade Central + Campos do Vale (1–15) + Estrada dos Bandidos (15–30)
 - [ ] 6 tipos de monstro em bandos, 1 chefe, **Pedras Corrompidas**
 - [ ] XP com curva dura, nível até 30, 3 pontos de atributo por nível
-- [ ] Doutrinas no nível 5 com **todas as 6 skills de doutrina** + buffs, evolução Normal → Mestre (livros)
-- [ ] Drop no chão com ouro, poções, equipamento, livros e pedras
+- [ ] Doutrinas no nível 5 com **todas as 6 skills de doutrina** + buffs, evolução Básico → Avançado (livros)
+- [ ] Drop no chão com ouro, poções, equipamento (faixas Enferrujado, Bronze e Ferro), livros, Pedras de Refino e Pergaminhos de Gravação (Baixo)
 - [ ] Inventário em grade (45), armazém, NPC loja e **Ferreiro com refino +0 a +9**
 - [ ] Graus (Comum → Lendário), modificadores de drop, encaixes, Cinzel (Baixo) e gravação
+- [ ] Acessórios fixos +0 a +2 (4 anéis, colar, brincos, braceletes) e capas
 - [ ] Perda de XP ao morrer
 - [ ] Missões de nível a cada 5 níveis
 - [ ] Save no navegador
@@ -1043,29 +1080,32 @@ A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 **v0.2 online:** os mesmos mapas com vários jogadores, chat, grupo, troca, barraca e PvP com
 alinhamento.
 
-Depois: guildas, reinos, montaria, life skills e mapas acima do nível 30.
+Depois: guildas, nações e Fronteira, montaria, life skills e mapas acima do nível 30.
 
 ---
 
-## 26. Lista de decisões em aberto
+## 26. Resumo das decisões
 
-| # | Tema | Pergunta | Recomendação |
+| # | Tema | Situação | O quê |
 |---|---|---|---|
-| 1 | Reinos | 3 reinos ou mundo único? | 3 reinos |
-| 2 | Classes | 5 classes × 2 doutrinas bastam? Gênero? Raças? | Sim; gênero sim; só humanos |
-| 3 | Skills | Livro com 1 leitura/dia? Pedra da Alma custa alinhamento? | Sim / sim |
-| 4 | Nível | 99 ou 120? A curva está boa? | 99; curva como na tabela |
-| 5 | Refino | Falha destrói o item? | Sim, com Pergaminho de Bênção como proteção |
-| 6 | Drop | Dono por 10 s e depois livre? | Sim |
-| 7 | Inventário | Grade com tamanhos? | Sim |
-| 8 | Comércio | Só barracas ou também leilão? | Só barracas + troca direta |
-| 9 | Produção | NPCs ou crafting do jogador? | NPCs |
-| 10 | Montaria | Com níveis e combate montado? | Sim |
-| 11 | PvP | Aberto com alinhamento e perda de itens pra assassinos? | Sim |
-| 12 | Mundo | Nome do mundo, lore, nomes dos mapas | (você define) |
-| 13 | Monetização | Sem, ou só cosmético? | Só cosmético, se houver |
-| 14 | Plataforma | PC primeiro? | Sim |
-| 15 | Armas | Duplas e números do modelo "pesada × precisa" | ✅ Modelo decidido; Guerreiro: Montante × Daikatana; validar as outras duplas |
-| 16 | Atributos | Equipamento dá primário? Limites dos secundários? | Não, só secundário; limites como na tabela |
-| 17 | Modificadores | ✅ Decidido (seção 11) | — |
-| 18 | Acessórios e capas | ✅ Decidido: fixos, +N até +7 só por drop, teto só nos anéis (33% dano crítico, 10% taxa crítica) | — |
+| 1 | Facções | 🟢 Proposta | 2 nações, escolhidas no nível 30; Cidade Central neutra |
+| 2 | Classes | 🟢 Proposta | 5 classes × 2 doutrinas; gênero escolhível; só humanos; "Caçador(a)" |
+| 3 | Armas | ✅ Decidido | 2 por classe, "pesada × precisa" com requisito de atributo; Guerreiro: Montante × Daikatana |
+| 4 | Skills | 🟢 Proposta | Básico → Avançado (livros) → Especialista (cristais) → Mestre; 1 tentativa/dia; sem custo de alinhamento |
+| 5 | Nível | 🟢 Proposta | Máximo 99, curva dura |
+| 6 | Atributos | ✅ / 🟢 | ✅ primário × secundário separados; 🟢 equipamento nunca dá primário |
+| 7 | Taxa crítica | ✅ Decidido | Teto 55%, ampliável até 70% pelo Limite de crítico |
+| 8 | Tiers | ✅ Decidido | Os mesmos 5 (Baixo → Supremo) em todo item de progressão |
+| 9 | Faixas de material | ✅ Decidido | Enferrujado → Bronze → Ferro → Aço → … → Aço Negro → Mítrio |
+| 10 | Modificadores | ✅ Decidido | Grau muda a qualidade; 0–2 de drop, definitivos |
+| 11 | Encaixes e gravação | ✅ Decidido | 0–2 no drop, máx. 3; Cinzel 100%, 1 por item; pergaminhos com tier e raridade; nível 4 com Essência Pura |
+| 12 | Acessórios e capas | ✅ Decidido | Fixos, +0 a +7 só por drop; iguais permitidos (menos "Únicos"); teto só nos anéis: 33% dano crítico, 10% taxa crítica; Joalheiro faz só +0 |
+| 13 | Refino | 🟢 Proposta | +0 a +9; a falha **não destrói**: volta de nível (até +3 no pior caso); Bênção protege |
+| 14 | Drop | 🟢 Proposta | No chão, dono por 10 s (chefe: 30 s pro grupo) |
+| 15 | Inventário e comércio | 🟢 Proposta | Grade com tamanhos; barracas + troca direta, sem leilão |
+| 16 | Produção | 🟢 Proposta | Pelos NPCs, sem crafting livre |
+| 17 | Montaria | 🟢 Proposta | 3 estágios (Viagem, Combate, Guerra) |
+| 18 | PvP | 🟢 Proposta | Aberto com alinhamento; assassino perde inventário (equipado só no fundo do poço, nunca a arma) |
+| 19 | Monetização | 🟢 Proposta | Só cosmético/conveniência, se houver |
+| 20 | Plataforma | 🟢 Proposta | PC primeiro |
+| 21 | Mundo e lore | 🟡 Em aberto | Nome do mundo, das nações, dos mapas e chefes |
