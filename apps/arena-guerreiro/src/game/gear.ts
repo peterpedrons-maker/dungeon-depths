@@ -80,7 +80,6 @@ export interface Item {
 const STEEL = { m: "#b8c3d3", d: "#7f8ca2", l: "#e4ecf6", gold: "#f2bd3e", goldD: "#b0802a" };
 const HOLY = { m: "#f2ead6", d: "#c9b994", l: "#fffaf0", gold: "#ffcc44", goldD: "#c08a20" };
 const LEATHER = { m: "#a8723e", d: "#7a4c2a", l: "#c8905a", stitch: "#e8c080" };
-const DARKL = "#4a2d18";
 
 // ------------------------------------------------------------------ corpo base
 function baseBody(c: Ctx) {

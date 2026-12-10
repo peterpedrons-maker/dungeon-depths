@@ -644,7 +644,7 @@ export class Player {
       this.state === "dash" ||
       this.state === "emote";
     // montante: as duas mãos SEMPRE no cabo (menos rolando, apanhando ou no grito de guerra)
-    const gsHold = this.weapon === "greatsword" && this.state !== "roll" && this.state !== "hurt" && this.move?.name !== "warcry";
+    const gsHold = this.weapon === "greatsword" && this.state !== "roll" && this.state !== "hurt" && this.moveName !== "warcry";
     const want = info.grip && (gsHold || (twoHandState && !(this.move?.air && this.weapon !== "staff"))) ? 1 : 0;
     this.ikW += (want - this.ikW) * (1 - Math.exp(-14 * dt));
     if (!info.grip || this.ikW < 0.02) return;
