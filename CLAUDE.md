@@ -38,6 +38,13 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   níveis com desenho próprio, do inicial ao de fim de jogo — armas e escudos em `src/game/rig.ts`), combos de chão/aéreos e 4 skills cada, e render
   pixel art (visual de fantasia colorida estilizada; cel shading com sombra colorida, contorno colorido, rosto com expressões
   em `src/game/face.ts`, impact frames e linhas de velocidade). Publicado em `/arena-guerreiro/`.
+- `apps/valdera/` — protótipo do MMO oldschool "Valdera", nascido da arena-guerreiro (mesmo
+  personagem, combate e render pixel art). Design completo em `apps/valdera/DESIGN-MMO.md`.
+  Lógica do jogo separada do desenho: `src/sim/` é TypeScript puro sem Three.js (personagem,
+  atributos, combate, drop, inventário em grade, IA dos monstros, dados em `src/sim/data/`),
+  pronto pra ir pro servidor depois; `src/game/` só desenha. Etapa 1: Vale do Trigal (lobos,
+  javalis, ursos), nível/XP, atributos, drop no chão, mochila e equipamento. Save em
+  `localStorage`. Publicado em `/valdera/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md
 

@@ -1,0 +1,862 @@
+import * as THREE from "three";
+import { PixelRenderer } from "./render";
+import { PLAYER_START, SPAWN_ZONES, WORLD_HALF, buildWorld, type Obstacle, type Torch } from "./world";
+import { VFX, WAVE_SPEED } from "./vfx";
+import { Overlay } from "./overlay";
+import { Input, type Action } from "./input";
+import { Mob } from "./enemy";
+import { Player } from "./player";
+import { Projectiles } from "./projectiles";
+import { CLASS_APPEARANCE, type Equipment } from "./gear";
+import { sfx, unlockAudio } from "./audio";
+import type { GameCtx, HitDef } from "./ctx";
+import { Character, saveCharacter, type CharacterData } from "../sim/character";
+import { CLASSES, SKILL_MP } from "../sim/data/classes";
+import { tpl } from "../sim/data/items";
+import { rollHit } from "../sim/combat";
+import { rollDrops, type Drop } from "../sim/loot";
+import { aggroed, isAlive, kill, knock, updateMonster, type AttackEvent } from "../sim/monsterAI";
+import { levelDiffXp } from "../sim/progression";
+import { Rng } from "../sim/rng";
+import { GRADE_COLOR } from "../sim/stats";
+import type { EquipSlot, Primary } from "../sim/types";
+
+// =============================================================================
+// Valdera — protótipo (etapa 1). Esta classe é a "apresentação": desenha, toca som, lê o
+// teclado e repassa tudo pra lógica em src/sim (personagem, combate, drop, IA dos
+// monstros). As regras ficam lá.
+// =============================================================================
+
+export interface LogLine {
+  id: number;
+  text: string;
+  color: string;
+}
+
+export interface HudState {
+  v: number; // muda quando inventário/equipamento/atributos mudam
+  name: string;
+  cls: string;
+  level: number;
+  hp: number;
+  hpMax: number;
+  mp: number;
+  mpMax: number;
+  xp: number;
+  xpNeed: number;
+  gold: number;
+  points: number;
+  hotbar: { tpl: string | null; name: string; count: number }[];
+  skills: { name: string; key: string; frac: number; left: number; mp: number; noMana: boolean }[];
+  target: { name: string; level: number; frac: number; color: string } | null;
+  dead: boolean;
+  deadT: number;
+  log: LogLine[];
+  lootNear: string | null;
+  levelUp: number; // tempo desde o último "subiu de nível" (pra o aviso grande)
+  zone: string;
+}
+
+interface GroundLoot {
+  id: string;
+  drop: Drop;
+  pos: THREE.Vector3;
+  obj: THREE.Object3D;
+  born: number;
+  name: string;
+  color: string;
+}
+
+const CAM_DIR = new THREE.Vector3(1, 0.95, 1).normalize();
+const ACTIVE_RANGE = 38; // monstros mais longe que isso ficam "dormindo"
+
+export class Game implements GameCtx {
+  now = 0;
+  vfx: VFX;
+  overlay: Overlay;
+  input = new Input();
+  enemies: Mob[] = [];
+  projectiles: Projectiles;
+  player: Player;
+  ch: Character;
+  camRight = new THREE.Vector3();
+  camFwd = new THREE.Vector3();
+  rng = new Rng();
+  version = 1;
+
+  private container: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private pr: PixelRenderer;
+  private scene = new THREE.Scene();
+  private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 160);
+  private camTarget = new THREE.Vector3();
+  camLift = 0;
+  private sun: THREE.DirectionalLight;
+  private torches: Torch[];
+  private obstacles: Obstacle[];
+  private raf = 0;
+  private last = 0;
+  private freeze = 0;
+  private slowT = 0;
+  private shakeAmt = 0;
+  private flashAmt = 0;
+  private flashColor = new THREE.Color();
+  viewMin = 9.5;
+  private speedTarget = 0;
+  private speedAmt = 0;
+  private impactT = 0;
+  private lastImpact = -10;
+  private realTime = 0;
+  private cssW = 1;
+  private cssH = 1;
+  private ro: ResizeObserver;
+  private camUp = new THREE.Vector3();
+  private camRightFull = new THREE.Vector3();
+  private offset = new THREE.Vector2();
+  private loot: GroundLoot[] = [];
+  private lootSeq = 1;
+  private respawnQ: { zone: number; at: number }[] = [];
+  private lastCombat = -99;
+  private potCd = 0;
+  private dead = false;
+  private deadT = 0;
+  private saveT = 0;
+  private target: Mob | null = null;
+  private targetT = 0;
+  private log: LogLine[] = [];
+  private logSeq = 1;
+  private levelUpT = 99;
+  private noManaT = 0;
+  private lootBeamGeo = new THREE.CylinderGeometry(0.06, 0.06, 2.4, 6, 1, true);
+  private bagGeo = new THREE.BoxGeometry(0.28, 0.22, 0.22);
+  private coinGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.1, 10);
+
+  constructor(container: HTMLElement, data: CharacterData) {
+    this.container = container;
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "game-canvas";
+    container.appendChild(this.canvas);
+    this.pr = new PixelRenderer(this.canvas);
+    this.overlay = new Overlay(container);
+    this.ch = new Character(data);
+
+    this.scene.background = new THREE.Color("#9fc4e8");
+    this.scene.fog = new THREE.Fog("#9fc4e8", 60, 120);
+    this.scene.add(new THREE.HemisphereLight("#d8ecff", "#5a4a32", 1.25));
+    this.sun = new THREE.DirectionalLight("#fff0d6", 2.7);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    const sc = this.sun.shadow.camera;
+    sc.left = -18;
+    sc.right = 18;
+    sc.top = 18;
+    sc.bottom = -18;
+    sc.near = 1;
+    sc.far = 60;
+    this.sun.shadow.bias = -0.0008;
+    this.sun.shadow.normalBias = 0.03;
+    this.scene.add(this.sun, this.sun.target);
+
+    const w = buildWorld(this.scene);
+    this.torches = w.torches;
+    this.obstacles = w.obstacles;
+    this.vfx = new VFX(this.scene);
+    this.projectiles = new Projectiles(this.scene);
+    this.player = new Player(this.scene);
+    this.player.pos.copy(PLAYER_START);
+    this.player.facing = Math.PI;
+    this.applyLook();
+
+    SPAWN_ZONES.forEach((z, i) => {
+      for (let k = 0; k < z.groups; k++) this.spawnGroup(i);
+    });
+
+    this.camera.position.copy(CAM_DIR).multiplyScalar(40);
+    this.camera.lookAt(0, 0, 0);
+    this.camera.updateMatrixWorld();
+    this.camRight.setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize();
+    this.camFwd.set(-CAM_DIR.x, 0, -CAM_DIR.z).normalize();
+    this.camUp.setFromMatrixColumn(this.camera.matrixWorld, 1).normalize();
+    this.camRightFull.setFromMatrixColumn(this.camera.matrixWorld, 0).normalize();
+    this.camTarget.copy(this.player.pos);
+
+    this.input.onFirstInput = () => unlockAudio();
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(container);
+    this.resize();
+    this.say(`Bem-vindo a Valdera, ${this.ch.d.name}. Os lobos rondam a orla da floresta a oeste.`, "#ffd47f");
+
+    (window as unknown as { __valdera: Game }).__valdera = this;
+  }
+
+  start() {
+    this.last = performance.now();
+    const loop = (t: number) => {
+      this.raf = requestAnimationFrame(loop);
+      this.frame(t);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  dispose() {
+    this.save();
+    cancelAnimationFrame(this.raf);
+    this.ro.disconnect();
+    this.input.dispose();
+    this.overlay.dispose();
+    this.pr.dispose();
+    this.canvas.remove();
+  }
+
+  save() {
+    saveCharacter(this.ch.d);
+  }
+
+  private resize() {
+    const r = this.container.getBoundingClientRect();
+    this.cssW = Math.max(1, r.width);
+    this.cssH = Math.max(1, r.height);
+    this.pr.setSize(this.cssW, this.cssH);
+    this.updateFrustum();
+  }
+
+  updateFrustum() {
+    const aspect = this.pr.lowW / this.pr.lowH;
+    const halfH = aspect < 1 ? this.viewMin / 2 / aspect : this.viewMin / 2;
+    const halfW = aspect < 1 ? this.viewMin / 2 : halfH * aspect;
+    this.camera.left = -halfW;
+    this.camera.right = halfW;
+    this.camera.top = halfH;
+    this.camera.bottom = -halfH;
+    this.camera.updateProjectionMatrix();
+  }
+
+  // ------------------------------------------------------------------ aparência a partir do equipamento
+  applyLook() {
+    const d = this.ch.d;
+    const cls = CLASSES[d.cls];
+    const eq: Equipment = {};
+    for (const [slot, it] of Object.entries(d.equip) as [EquipSlot, NonNullable<(typeof d.equip)[EquipSlot]>][]) {
+      const t = tpl(it.tpl);
+      if (t.visual && slot !== "weapon" && slot !== "offhand") eq[slot as "head"] = t.visual;
+    }
+    const w = d.equip.weapon ? tpl(d.equip.weapon.tpl).weaponVisual : undefined;
+    const sh = d.equip.offhand ? tpl(d.equip.offhand.tpl).shieldVisual ?? null : null;
+    this.player.setOutfit(cls.weapon, CLASS_APPEARANCE[cls.weapon], eq, w?.variant ?? 0, sh);
+    this.version++;
+  }
+
+  // ------------------------------------------------------------------ ações da interface
+  equip(uid: string) {
+    const r = this.ch.equip(uid);
+    if (!r.ok && r.reason) this.say(r.reason, "#ff8a7a");
+    if (r.ok) {
+      this.applyLook();
+      sfx.swing(1.3);
+    }
+    this.version++;
+    this.save();
+  }
+  unequip(slot: EquipSlot) {
+    const r = this.ch.unequip(slot);
+    if (!r.ok && r.reason) this.say(r.reason, "#ff8a7a");
+    if (r.ok) this.applyLook();
+    this.version++;
+    this.save();
+  }
+  allocate(p: Primary) {
+    if (this.ch.allocate(p)) {
+      this.version++;
+      this.save();
+    }
+  }
+  moveItem(uid: string, x: number, y: number) {
+    if (this.ch.moveItem(uid, x, y)) this.version++;
+  }
+  useItem(uid: string) {
+    const e = this.ch.d.inv.find((q) => q.item.uid === uid);
+    if (!e) return;
+    const t = tpl(e.item.tpl);
+    if (t.slot) this.equip(uid);
+    else if (t.heal) this.drinkPotion(e.item.tpl);
+  }
+  dropItem(uid: string) {
+    const it = this.ch.dropItem(uid);
+    if (!it) return;
+    this.spawnLoot({ kind: "item", item: it }, this.player.pos.clone().add(new THREE.Vector3(0.6, 0, 0.6)));
+    this.version++;
+    this.save();
+  }
+  setHotbar(i: number, tplId: string | null) {
+    this.ch.d.hotbar[i] = tplId;
+    this.version++;
+  }
+  respawnNow() {
+    if (!this.dead || this.deadT < 1.2) return;
+    this.dead = false;
+    this.ch.revive();
+    this.player.pos.copy(PLAYER_START);
+    this.player.vel.set(0, 0, 0);
+    this.player.rig.group.rotation.set(0, Math.PI, 0);
+    this.player.facing = Math.PI;
+    this.vfx.pillar(this.player.pos.clone(), "#bfe8ff", 0.8, 0.8);
+    sfx.respawn();
+    this.version++;
+    this.save();
+  }
+
+  say(text: string, color = "#f2ead8") {
+    this.log.push({ id: this.logSeq++, text, color });
+    if (this.log.length > 7) this.log.shift();
+  }
+
+  // ------------------------------------------------------------------ monstros
+  private spawnGroup(zi: number) {
+    const z = SPAWN_ZONES[zi];
+    const n = this.rng.int(z.groupSize[0], z.groupSize[1]);
+    // escolhe um ponto livre na zona
+    let cx = z.x, cz = z.z;
+    for (let tries = 0; tries < 12; tries++) {
+      const a = this.rng.range(0, Math.PI * 2);
+      const r = Math.sqrt(this.rng.next()) * z.radius;
+      cx = z.x + Math.cos(a) * r;
+      cz = z.z + Math.sin(a) * r;
+      if (this.obstacles.every((o) => Math.hypot(o.x - cx, o.z - cz) > o.r + 1.2) && Math.hypot(cx - this.player.pos.x, cz - this.player.pos.z) > 9) break;
+    }
+    const pack = this.rng.int(1, 1e9);
+    const [lo, hi] = (MONSTER_LEVELS[z.monster] ?? [1, 1]) as [number, number];
+    for (let i = 0; i < n; i++) {
+      const lvl = this.rng.int(lo, hi);
+      this.enemies.push(new Mob(z.monster, lvl, cx + this.rng.range(-1.2, 1.2), cz + this.rng.range(-1.2, 1.2), pack, zi, this.scene, this.rng));
+    }
+  }
+
+  // golpe do jogador num monstro: dano pela fórmula da lógica, efeitos aqui
+  applyHit(e: Mob, h: HitDef, dir: THREE.Vector3) {
+    if (!e.alive) return;
+    const s = this.ch.stats;
+    const r = rollHit(
+      { atk: s.atk * this.player.dmgMul, acc: s.acc, critRate: s.critRate, critDmg: s.critDmg, pen: s.pen },
+      { def: e.sim.stats.def, eva: e.sim.stats.eva },
+      h.dmg / 12,
+      this.rng,
+    );
+    this.lastCombat = this.now;
+    this.target = e;
+    this.targetT = 6;
+    const p = e.chest(new THREE.Vector3()).addScaledVector(dir, -0.25);
+    if (e.sim.state === "idle" || e.sim.state === "wander" || e.sim.state === "return") this.alertPack(e);
+    if (r.miss) {
+      this.overlay.damage(p.clone().add(new THREE.Vector3(0, 0.5, 0)), "Errou", "miss");
+      sfx.swing(0.8);
+      return;
+    }
+    e.sim.hp = Math.max(0, e.sim.hp - r.dmg);
+    knock(e.sim, dir.x, dir.z, h.kb, h.launch, !!h.heavy);
+    e.view.flash();
+    this.vfx.hitBurst(p, dir, !!h.heavy || r.crit);
+    this.hitstop(h.hitstop + (r.crit ? 0.03 : 0));
+    this.shake(h.shake + (r.crit ? 0.1 : 0));
+    sfx.hit(!!h.heavy || r.crit);
+    this.overlay.damage(p.clone().add(new THREE.Vector3(0, 0.6, 0)), r.crit ? `${r.dmg}!` : r.dmg, r.crit ? "crit" : h.heavy ? "big" : "normal");
+    if (e.sim.hp <= 0) this.onKill(e);
+    else if (h.heavy) this.impactFrame(0.06);
+  }
+
+  private alertPack(e: Mob) {
+    for (const o of this.enemies) {
+      if (!o.alive || o.sim.pack !== e.sim.pack) continue;
+      if (o.sim.state === "idle" || o.sim.state === "wander" || o === e) {
+        o.sim.state = "chase";
+        o.sim.t = 0;
+      }
+    }
+  }
+
+  private onKill(e: Mob) {
+    kill(e.sim);
+    this.slowT = 0.35;
+    this.impactFrame(0.08);
+    sfx.ko();
+    const lvl = this.ch.d.level;
+    const xp = Math.round(e.sim.stats.xp * levelDiffXp(e.sim.level - lvl));
+    this.ch.gainXp(xp);
+    this.overlay.damage(e.pos.clone().add(new THREE.Vector3(0, e.view.topY + 0.3, 0)), `+${xp} XP`, "xp");
+    const drops = rollDrops(e.sim.tpl, e.sim.level, lvl, this.ch.d.cls, this.rng, () => this.ch.uid());
+    drops.forEach((d, i) => {
+      const a = (i / Math.max(1, drops.length)) * Math.PI * 2 + this.rng.range(0, 1);
+      this.spawnLoot(d, e.pos.clone().add(new THREE.Vector3(Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7)));
+    });
+    this.respawnQ.push({ zone: e.zone, at: this.now + SPAWN_ZONES[e.zone].respawn * this.rng.range(0.85, 1.25) / Math.max(1, SPAWN_ZONES[e.zone].groupSize[1]) });
+  }
+
+  // golpe de monstro no jogador
+  hurtPlayer(_from: unknown, dir: THREE.Vector3) {
+    if (this.player.takeHit(dir, this)) this.hitstop(0.06);
+  }
+  private monsterAttack(ev: AttackEvent) {
+    if (this.dead) return;
+    const dir = new THREE.Vector3(ev.dirX, 0, ev.dirZ);
+    // esquiva/invulnerabilidade do combate de ação: se o jogador está rolando, não leva
+    if (!this.player.takeHit(dir, this)) return;
+    const s = this.ch.stats;
+    const st = ev.m.stats;
+    const r = rollHit({ atk: st.atk, acc: st.acc, critRate: 5, critDmg: 50, pen: 0 }, { def: s.def, eva: s.eva, block: this.ch.d.equip.offhand ? s.block : 0 }, ev.power, this.rng);
+    this.lastCombat = this.now;
+    const p = this.player.pos.clone().add(new THREE.Vector3(0, 1.6, 0));
+    if (r.miss) {
+      this.overlay.damage(p, "Esquivou", "miss");
+      return;
+    }
+    this.hitstop(0.05);
+    this.shake(0.18);
+    this.flash(0.12, "#ff4a4a");
+    sfx.hit(false);
+    this.overlay.damage(p, r.blocked ? `${r.dmg} (bloqueou)` : r.dmg, r.blocked ? "block" : "player");
+    if (this.ch.takeDamage(r.dmg)) this.onPlayerDeath();
+  }
+
+  private onPlayerDeath() {
+    this.dead = true;
+    this.deadT = 0;
+    const loss = this.ch.die();
+    this.say(`Você foi derrotado e perdeu ${loss} de XP.`, "#ff6a6a");
+    this.flash(0.4, "#ff2a2a");
+    sfx.ko();
+    for (const m of this.enemies) if (aggroed(m.sim)) m.sim.state = "return";
+    this.save();
+  }
+
+  // ------------------------------------------------------------------ itens no chão
+  private spawnLoot(d: Drop, at: THREE.Vector3) {
+    const id = "L" + this.lootSeq++;
+    const grp = new THREE.Group();
+    let name: string, color: string;
+    if (d.kind === "gold") {
+      name = `${d.amount} de ouro`;
+      color = "#ffd84a";
+      const coin = new THREE.Mesh(this.coinGeo, new THREE.MeshToonMaterial({ color: "#f2c040", emissive: "#5a3a00" }));
+      coin.position.y = 0.05;
+      grp.add(coin);
+    } else {
+      const t = tpl(d.item.tpl);
+      name = t.name + (d.item.qty > 1 ? ` ×${d.item.qty}` : "");
+      color = d.item.grade ? GRADE_COLOR[d.item.grade] : "#e8e8e8";
+      const bag = new THREE.Mesh(this.bagGeo, new THREE.MeshToonMaterial({ color: t.kind === "potion" ? (t.heal?.hp ? "#d8404a" : "#4a6ad8") : "#9a7048" }));
+      bag.position.y = 0.11;
+      grp.add(bag);
+      if (t.slot) {
+        // feixe de luz na cor do grau (o Lendário é bem visível)
+        const beam = new THREE.Mesh(
+          this.lootBeamGeo,
+          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: d.item.grade === "lendario" ? 0.85 : 0.5, blending: THREE.AdditiveBlending, depthWrite: false }),
+        );
+        beam.position.y = 1.2;
+        beam.scale.set(d.item.grade === "lendario" ? 2.2 : 1, 1, d.item.grade === "lendario" ? 2.2 : 1);
+        grp.add(beam);
+        if (d.item.grade === "lendario") {
+          this.say(`Um item LENDÁRIO caiu: ${t.name}!`, color);
+          this.vfx.pillar(at.clone(), color, 1.2, 1.2);
+        }
+      }
+    }
+    at.x = THREE.MathUtils.clamp(at.x, -WORLD_HALF, WORLD_HALF);
+    at.z = THREE.MathUtils.clamp(at.z, -WORLD_HALF, WORLD_HALF);
+    grp.position.copy(at).setY(0);
+    this.scene.add(grp);
+    this.loot.push({ id, drop: d, pos: grp.position, obj: grp, born: this.now, name, color });
+  }
+
+  private removeLoot(l: GroundLoot) {
+    l.obj.removeFromParent();
+    this.overlay.removeTag(l.id);
+    this.loot.splice(this.loot.indexOf(l), 1);
+  }
+
+  private nearestLoot(maxD: number) {
+    let best: GroundLoot | null = null;
+    let bd = maxD;
+    for (const l of this.loot) {
+      if (l.drop.kind === "gold") continue;
+      const d = Math.hypot(l.pos.x - this.player.pos.x, l.pos.z - this.player.pos.z);
+      if (d < bd) {
+        bd = d;
+        best = l;
+      }
+    }
+    return best;
+  }
+
+  private updateLoot() {
+    for (const l of [...this.loot]) {
+      const d = Math.hypot(l.pos.x - this.player.pos.x, l.pos.z - this.player.pos.z);
+      // ouro e poções são recolhidos passando por cima; equipamento com Z
+      const auto = l.drop.kind === "gold" || (l.drop.kind === "item" && !tpl(l.drop.item.tpl).slot);
+      if (auto && d < 1.7 && !this.dead) {
+        this.collect(l);
+        continue;
+      }
+      if (this.now - l.born > 120) {
+        this.removeLoot(l);
+        continue;
+      }
+      l.obj.rotation.y += 0.02;
+      this.overlay.tag(l.id, l.pos.clone().add(new THREE.Vector3(0, 0.55, 0)), l.name, l.color, d < 14);
+    }
+    if (this.input.take("pickup")) {
+      const l = this.nearestLoot(1.8);
+      if (l) this.collect(l);
+    }
+  }
+
+  private collect(l: GroundLoot) {
+    if (l.drop.kind === "gold") {
+      this.ch.addGold(l.drop.amount);
+      sfx.swing(2);
+      this.removeLoot(l);
+    } else {
+      const left = this.ch.pickUp(l.drop.item);
+      if (left <= 0) {
+        this.removeLoot(l);
+        sfx.swing(1.8);
+      } else l.drop.item.qty = left;
+    }
+    this.version++;
+  }
+
+  // ------------------------------------------------------------------ poções e mana
+  private drinkPotion(tplId: string) {
+    if (this.potCd > 0 || this.dead) return;
+    if (this.ch.count(tplId) <= 0) {
+      this.say("Você não tem essa poção.", "#ff8a7a");
+      return;
+    }
+    const hp0 = this.ch.d.hp, mp0 = this.ch.d.mp;
+    if (!this.ch.usePotion(tplId)) return;
+    this.potCd = 0.8;
+    const p = this.player.pos.clone().add(new THREE.Vector3(0, 1.7, 0));
+    const dh = Math.round(this.ch.d.hp - hp0), dm = Math.round(this.ch.d.mp - mp0);
+    if (dh > 0) this.overlay.damage(p, `+${dh}`, "heal");
+    if (dm > 0) this.overlay.damage(p.add(new THREE.Vector3(0.3, 0, 0)), `+${dm} MP`, "heal");
+    this.vfx.ring(this.player.pos, 0.9, 0.4, dh > 0 ? "#7aff8a" : "#7ab8ff");
+    this.version++;
+  }
+
+  trySkill(i: number) {
+    const cost = SKILL_MP[i];
+    if (this.ch.spendMp(cost)) {
+      this.lastCombat = this.now;
+      return true;
+    }
+    this.noManaT = 1.2;
+    if (this.now - (this.lastNoMana ?? -9) > 1.5) {
+      this.say("Mana insuficiente.", "#7ab8ff");
+      this.lastNoMana = this.now;
+    }
+    return false;
+  }
+  private lastNoMana?: number;
+
+  shake(a: number) {
+    this.shakeAmt = Math.max(this.shakeAmt, a);
+  }
+  hitstop(t: number) {
+    this.freeze = Math.max(this.freeze, t);
+  }
+  speedLines(a: number) {
+    this.speedTarget = Math.max(this.speedTarget, a);
+  }
+  impactFrame(t: number) {
+    if (this.realTime - this.lastImpact < 0.45) return;
+    this.lastImpact = this.realTime;
+    this.impactT = Math.max(this.impactT, t);
+  }
+  flash(a: number, color = "#ffffff") {
+    if (a >= this.flashAmt) this.flashColor.set(color);
+    this.flashAmt = Math.max(this.flashAmt, a);
+  }
+
+  // ------------------------------------------------------------------ HUD
+  getHud(): HudState {
+    const d = this.ch.d;
+    const s = this.ch.stats;
+    const tg = this.target && this.targetT > 0 && this.target.alive ? this.target : null;
+    const near = this.nearestLoot(1.8);
+    return {
+      v: this.version,
+      name: d.name,
+      cls: CLASSES[d.cls].name,
+      level: d.level,
+      hp: Math.ceil(d.hp),
+      hpMax: s.hpMax,
+      mp: Math.floor(d.mp),
+      mpMax: s.mpMax,
+      xp: d.xp,
+      xpNeed: this.ch.xpNeed,
+      gold: d.gold,
+      points: d.points,
+      hotbar: d.hotbar.map((t) => ({ tpl: t, name: t ? tpl(t).name : "", count: t ? this.ch.count(t) : 0 })),
+      skills: this.player.skillDefs.map((sk, i) => ({
+        name: sk.name,
+        key: "UIOP"[i],
+        frac: this.player.cooldowns[i] / sk.cd,
+        left: this.player.cooldowns[i],
+        mp: SKILL_MP[i],
+        noMana: d.mp < SKILL_MP[i],
+      })),
+      target: tg ? { name: tg.sim.tpl.name, level: tg.sim.level, frac: tg.sim.hp / tg.sim.stats.hpMax, color: levelColor(tg.sim.level - d.level) } : null,
+      dead: this.dead,
+      deadT: this.deadT,
+      log: this.log,
+      lootNear: near ? near.name : null,
+      levelUp: this.levelUpT,
+      zone: "Vale do Trigal",
+    };
+  }
+
+  // ------------------------------------------------------------------ loop
+  private frame(t: number) {
+    const realDt = Math.min(0.05, (t - this.last) / 1000);
+    this.last = t;
+    let dt = realDt;
+    if (this.slowT > 0) {
+      this.slowT -= realDt;
+      dt *= 0.4;
+    }
+    if (this.freeze > 0) {
+      this.freeze -= realDt;
+      dt = 0;
+    }
+    this.now += dt;
+
+    if (this.input.zoomDelta) {
+      this.viewMin = THREE.MathUtils.clamp(this.viewMin + this.input.zoomDelta * 0.8, 7, 18);
+      this.input.zoomDelta = 0;
+      this.updateFrustum();
+    }
+
+    if (dt > 0) this.speedTarget = 0;
+    if (!this.dead) {
+      this.player.update(dt, this);
+      for (const [i, a] of (["p1", "p2", "p3", "p4"] as Action[]).entries()) {
+        if (this.input.take(a)) {
+          const tp = this.ch.d.hotbar[i];
+          if (tp) this.drinkPotion(tp);
+        }
+      }
+    } else {
+      this.deadT += realDt;
+      // caído no chão
+      this.player.rig.group.rotation.x = Math.max(-1.45, this.player.rig.group.rotation.x - realDt * 5);
+      this.player.rig.group.position.y = Math.max(-0.25, -this.deadT * 0.4);
+      for (const a of ["attack", "heavy", "jump", "dodge", "s1", "s2", "s3", "s4", "p1", "p2", "p3", "p4", "pickup"] as Action[]) this.input.take(a);
+    }
+    this.potCd = Math.max(0, this.potCd - dt);
+    this.noManaT = Math.max(0, this.noManaT - dt);
+    this.targetT -= dt;
+    this.levelUpT += realDt;
+
+    // IA dos monstros (lógica) + desenho
+    const attacks: AttackEvent[] = [];
+    const pl = { x: this.player.pos.x, z: this.player.pos.z, alive: !this.dead };
+    for (const m of this.enemies) {
+      const far = Math.hypot(m.pos.x - pl.x, m.pos.z - pl.z) > ACTIVE_RANGE;
+      if (dt > 0 && (!far || aggroed(m.sim) || !isAlive(m.sim))) {
+        const was = aggroed(m.sim);
+        updateMonster(m.sim, dt, pl, this.rng, attacks);
+        if (!was && aggroed(m.sim)) this.alertPack(m);
+      }
+      m.view.group.visible = !far;
+      if (!far) m.view.update(dt);
+    }
+    for (const a of attacks) this.monsterAttack(a);
+    // remove os mortos e agenda o respawn
+    for (const m of [...this.enemies]) {
+      if (m.sim.state === "dead" && m.sim.deadT > 4) {
+        m.dispose();
+        this.overlay.removeBar(m.id);
+        this.enemies.splice(this.enemies.indexOf(m), 1);
+        if (this.target === m) this.target = null;
+      }
+    }
+    for (const r of [...this.respawnQ]) {
+      if (this.now >= r.at) {
+        this.respawnQ.splice(this.respawnQ.indexOf(r), 1);
+        const alive = this.enemies.filter((m) => m.zone === r.zone).length;
+        const z = SPAWN_ZONES[r.zone];
+        if (alive < z.groups * z.groupSize[1]) this.spawnGroup(r.zone);
+      }
+    }
+
+    if (dt > 0) {
+      this.projectiles.update(dt, this);
+      this.resolveCollisions();
+      this.updateWaves(dt);
+      this.ch.regen(dt, this.now - this.lastCombat < 5);
+    }
+    this.updateLoot();
+
+    // eventos do personagem → mensagens e efeitos
+    for (const ev of this.ch.takeEvents()) {
+      if (ev.type === "levelUp") {
+        this.say(`Você subiu para o nível ${ev.level}! +3 pontos de atributo (tecla C).`, "#ffd84a");
+        this.levelUpT = 0;
+        this.vfx.pillar(this.player.pos.clone(), "#ffe28a", 1.1, 1.1);
+        this.vfx.ring(this.player.pos, 2.4, 0.6, "#ffd84a");
+        this.flash(0.25, "#fff2b0");
+        sfx.respawn();
+        this.version++;
+        this.save();
+      } else if (ev.type === "gold") this.say(`+${ev.amount} de ouro`, "#ffd84a");
+      else if (ev.type === "loot") this.say(`Pegou ${ev.name}${ev.qty > 1 ? ` ×${ev.qty}` : ""}`, "#cfe8ff");
+      else if (ev.type === "invFull") this.say(`Mochila cheia: não coube ${ev.name}.`, "#ff8a7a");
+    }
+
+    this.saveT += realDt;
+    if (this.saveT > 15) {
+      this.saveT = 0;
+      this.save();
+    }
+    this.render(realDt);
+  }
+
+  private render(realDt: number) {
+    this.vfx.update(realDt);
+    this.vfx.trail.update(this.now);
+    for (const tc of this.torches) {
+      const f = 0.75 + 0.25 * Math.sin(this.now * 13 + tc.seed) * Math.sin(this.now * 7.3 + tc.seed * 2);
+      tc.light.intensity = 8 * f;
+      tc.flame.scale.set(1, 0.8 + f * 0.5, 1);
+    }
+
+    // câmera: segue o jogador suavemente, treme, e encaixa no grid de pixels
+    const p = this.player.pos;
+    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.5 + this.camLift, p.z + 0.4);
+    this.camTarget.lerp(desired, 1 - Math.exp(-6 * realDt));
+    this.shakeAmt = Math.max(0, this.shakeAmt - realDt * 1.8);
+    const s = this.shakeAmt * this.shakeAmt * 0.9;
+    const target = this.camTarget.clone();
+    if (s > 0) target.add(new THREE.Vector3((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s));
+    const upp = (this.camera.top - this.camera.bottom) / this.pr.lowH;
+    const right = this.camRightFull;
+    const tr = target.dot(right);
+    const tu = target.dot(this.camUp);
+    const sr = Math.round(tr / upp) * upp;
+    const su = Math.round(tu / upp) * upp;
+    target.addScaledVector(right, sr - tr).addScaledVector(this.camUp, su - tu);
+    this.offset.set((tr - sr) / upp, (tu - su) / upp);
+    this.pr.offset = this.offset;
+    this.camera.position.copy(target).addScaledVector(CAM_DIR, 60);
+    this.camera.updateMatrixWorld();
+    // o sol (e a sombra) acompanham o jogador
+    const st = new THREE.Vector3(Math.round(this.camTarget.x), 0, Math.round(this.camTarget.z));
+    this.sun.position.copy(st).add(new THREE.Vector3(10, 18, 5));
+    this.sun.target.position.copy(st);
+    this.sun.target.updateMatrixWorld();
+
+    this.realTime += realDt;
+    this.impactT = Math.max(0, this.impactT - realDt);
+    this.pr.impact = this.impactT > 0 ? 1 : 0;
+    this.speedAmt += (this.speedTarget - this.speedAmt) * (1 - Math.exp(-(this.speedTarget > this.speedAmt ? 20 : 6) * realDt));
+    if (this.speedAmt > 0.01) {
+      const sp = this.player.pos.clone().setY(this.player.pos.y + 0.8).project(this.camera);
+      this.pr.setSpeedLines(this.speedAmt, ((sp.x * 0.5 + 0.5) * this.canvas.width) / this.pr.scale, ((sp.y * 0.5 + 0.5) * this.canvas.height) / this.pr.scale, this.realTime);
+    } else this.pr.setSpeedLines(0, 0, 0, this.realTime);
+    this.flashAmt = Math.max(0, this.flashAmt - realDt * 2.2);
+    this.pr.flash = this.flashAmt;
+    this.pr.flashColor = this.flashColor;
+
+    this.pr.render(this.scene, this.camera);
+
+    const lvl = this.ch.d.level;
+    for (const e of this.enemies) {
+      const near = Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 16;
+      const show = e.alive && near && (aggroed(e.sim) || e.sim.hp < e.sim.stats.hpMax || Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 9);
+      this.overlay.bar(e.id, e.pos.clone().add(new THREE.Vector3(0, e.view.topY + 0.15, 0)), e.sim.hp / e.sim.stats.hpMax, show, `${e.sim.tpl.name} · Nv ${e.sim.level}`, levelColor(e.sim.level - lvl));
+    }
+    this.overlay.update(realDt, this.camera, this.cssW, this.cssH);
+  }
+
+  private resolveCollisions() {
+    const pl = this.player;
+    const solid = (o: { x: number; z: number }, r: number) => {
+      for (const ob of this.obstacles) {
+        const dx = o.x - ob.x, dz = o.z - ob.z;
+        const d = Math.hypot(dx, dz);
+        const min = ob.r + r;
+        if (d < min && d > 1e-4) {
+          o.x += (dx / d) * (min - d);
+          o.z += (dz / d) * (min - d);
+        }
+      }
+    };
+    solid(pl.pos, 0.35);
+    for (let i = 0; i < this.enemies.length; i++) {
+      const a = this.enemies[i];
+      if (!a.alive) continue;
+      solid(a.pos, a.radius * 0.8);
+      for (let j = i + 1; j < this.enemies.length; j++) {
+        const b = this.enemies[j];
+        if (!b.alive || a.sim.state === "down" || b.sim.state === "down") continue;
+        const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z;
+        const d = Math.hypot(dx, dz);
+        const min = (a.radius + b.radius) * 0.9;
+        if (d < min && d > 1e-4 && Math.abs(a.pos.y - b.pos.y) < 1.2) {
+          const push = ((min - d) / d) * 0.5;
+          a.pos.x += dx * push;
+          a.pos.z += dz * push;
+          b.pos.x -= dx * push;
+          b.pos.z -= dz * push;
+        }
+      }
+    }
+    if (pl.state === "dash" || pl.state === "roll") return;
+    for (const e of this.enemies) {
+      if (!e.alive || e.sim.state === "down") continue;
+      if (Math.abs(e.pos.y - pl.pos.y) > 1.4) continue;
+      const dx = pl.pos.x - e.pos.x, dz = pl.pos.z - e.pos.z;
+      const d = Math.hypot(dx, dz);
+      const min = 0.4 + e.radius;
+      if (d < min && d > 1e-4) {
+        const push = (min - d) / d;
+        pl.pos.x += dx * push * 0.7;
+        pl.pos.z += dz * push * 0.7;
+        e.pos.x -= dx * push * 0.3;
+        e.pos.z -= dz * push * 0.3;
+      }
+    }
+  }
+
+  private updateWaves(dt: number) {
+    this.vfx.advanceWaves(dt);
+    for (const w of this.vfx.waves) {
+      for (const e of this.enemies) {
+        if (!e.alive) continue;
+        const rel = new THREE.Vector3(e.pos.x - w.pos.x, 0, e.pos.z - w.pos.z);
+        const along = rel.dot(w.dir);
+        const lateral = Math.abs(rel.x * w.dir.z - rel.z * w.dir.x);
+        if (Math.abs(along) > 1.1 || lateral > 2.1 || e.pos.y > 3.4) continue;
+        const key = e as unknown as object;
+        const cd = ((w.hitTimers as Map<object, number>).get(key) ?? 0) - dt;
+        (w.hitTimers as Map<object, number>).set(key, cd);
+        const count = (w.hitCounts as Map<object, number>).get(key) ?? 0;
+        if (cd > 0 || count >= 6) continue;
+        (w.hitTimers as Map<object, number>).set(key, 0.09);
+        (w.hitCounts as Map<object, number>).set(key, count + 1);
+        const last = count === 5;
+        this.applyHit(e, { t0: 0, t1: 0, range: 0, arc: 180, dmg: last ? 24 : 12, kb: last ? 9 : WAVE_SPEED + 1.5, launch: last ? 9 : 3.5, airBump: 4, heavy: last, hitstop: last ? 0.1 : 0.03, shake: last ? 0.3 : 0.08 }, w.dir);
+      }
+    }
+  }
+}
+
+const MONSTER_LEVELS: Record<string, [number, number]> = { lobo: [2, 6], javali: [5, 10], urso: [10, 15] };
+
+// cor do nome do monstro pela diferença de nível (cinza = fácil demais, vermelho = perigoso)
+export function levelColor(diff: number) {
+  if (diff >= 5) return "#ff5a4a";
+  if (diff >= 2) return "#ffa53a";
+  if (diff >= -2) return "#f2ead8";
+  if (diff >= -6) return "#7ad87a";
+  return "#9a9aa8";
+}

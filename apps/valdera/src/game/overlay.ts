@@ -1,0 +1,144 @@
+import * as THREE from "three";
+
+interface Num {
+  el: HTMLDivElement;
+  pos: THREE.Vector3;
+  t: number;
+  dur: number;
+  alive: boolean;
+  dx: number;
+}
+
+export type NumKind = "normal" | "big" | "crit" | "miss" | "player" | "heal" | "xp" | "block";
+
+interface Tag {
+  el: HTMLDivElement;
+  pos: THREE.Vector3;
+  shown: boolean;
+}
+
+// Textos em DOM por cima do canvas: números de dano, barras de vida com nome e nível dos
+// monstros e etiquetas dos itens no chão.
+export class Overlay {
+  root: HTMLDivElement;
+  private nums: Num[] = [];
+  private bars = new Map<number, { el: HTMLDivElement; fill: HTMLDivElement; ghost: HTMLDivElement; lbl: HTMLDivElement; ghostFrac: number; pos: THREE.Vector3; shown: boolean }>();
+  private tags = new Map<string, Tag>();
+  private v = new THREE.Vector3();
+
+  constructor(container: HTMLElement) {
+    this.root = document.createElement("div");
+    this.root.className = "overlay";
+    container.appendChild(this.root);
+  }
+
+  damage(pos: THREE.Vector3, text: string | number, kind: NumKind = "normal") {
+    let n = this.nums.find((x) => !x.alive);
+    if (!n) {
+      const el = document.createElement("div");
+      this.root.appendChild(el);
+      n = { el, pos: new THREE.Vector3(), t: 0, dur: 0.8, alive: false, dx: 0 };
+      this.nums.push(n);
+    }
+    n.alive = true;
+    n.t = 0;
+    n.dur = kind === "big" || kind === "crit" || kind === "xp" ? 1.1 : 0.8;
+    n.pos.copy(pos).add(new THREE.Vector3(0, 0.4, 0));
+    n.dx = (Math.random() - 0.5) * 30;
+    n.el.textContent = typeof text === "number" ? String(Math.round(text)) : text;
+    n.el.className = `dmg ${kind}`;
+    n.el.style.display = "block";
+  }
+
+  bar(id: number, pos: THREE.Vector3, frac: number, visible: boolean, label?: string, labelColor?: string) {
+    let b = this.bars.get(id);
+    if (!b) {
+      const el = document.createElement("div");
+      el.className = "hpbar";
+      const lbl = document.createElement("div");
+      lbl.className = "mlabel";
+      const ghost = document.createElement("div");
+      ghost.className = "hpghost";
+      const fill = document.createElement("div");
+      fill.className = "hpfill";
+      el.append(lbl, ghost, fill);
+      this.root.appendChild(el);
+      b = { el, fill, ghost, lbl, ghostFrac: 1, pos: new THREE.Vector3(), shown: true };
+      this.bars.set(id, b);
+    }
+    if (b.shown !== visible) {
+      b.el.style.display = visible ? "block" : "none";
+      b.shown = visible;
+    }
+    if (!visible) return;
+    b.ghostFrac = frac > b.ghostFrac ? frac : b.ghostFrac + (frac - b.ghostFrac) * 0.06;
+    b.fill.style.width = `${frac * 100}%`;
+    b.ghost.style.width = `${b.ghostFrac * 100}%`;
+    if (label !== undefined && b.lbl.textContent !== label) b.lbl.textContent = label;
+    if (labelColor && b.lbl.style.color !== labelColor) b.lbl.style.color = labelColor;
+    b.pos.copy(pos);
+  }
+
+  removeBar(id: number) {
+    const b = this.bars.get(id);
+    if (!b) return;
+    b.el.remove();
+    this.bars.delete(id);
+  }
+
+  // etiqueta de texto presa a um ponto do mundo (itens no chão)
+  tag(id: string, pos: THREE.Vector3, text: string, color: string, visible = true) {
+    let t = this.tags.get(id);
+    if (!t) {
+      const el = document.createElement("div");
+      el.className = "loot-tag";
+      el.textContent = text;
+      el.style.color = color;
+      this.root.appendChild(el);
+      t = { el, pos: new THREE.Vector3(), shown: true };
+      this.tags.set(id, t);
+    }
+    t.pos.copy(pos);
+    if (t.shown !== visible) {
+      t.el.style.display = visible ? "block" : "none";
+      t.shown = visible;
+    }
+  }
+
+  removeTag(id: string) {
+    const t = this.tags.get(id);
+    if (!t) return;
+    t.el.remove();
+    this.tags.delete(id);
+  }
+
+  private place(el: HTMLElement, p: THREE.Vector3, camera: THREE.Camera, w: number, h: number) {
+    this.v.copy(p).project(camera);
+    el.style.transform = `translate(${((this.v.x + 1) / 2) * w}px, ${((1 - this.v.y) / 2) * h}px) translate(-50%, -100%)`;
+  }
+
+  update(dt: number, camera: THREE.Camera, w: number, h: number) {
+    for (const b of this.bars.values()) if (b.shown) this.place(b.el, b.pos, camera, w, h);
+    for (const t of this.tags.values()) if (t.shown) this.place(t.el, t.pos, camera, w, h);
+    for (const n of this.nums) {
+      if (!n.alive) continue;
+      n.t += dt;
+      const f = n.t / n.dur;
+      if (f >= 1) {
+        n.alive = false;
+        n.el.style.display = "none";
+        continue;
+      }
+      this.v.copy(n.pos).project(camera);
+      const x = ((this.v.x + 1) / 2) * w + n.dx * f;
+      const y = ((1 - this.v.y) / 2) * h - 46 * (1 - Math.pow(1 - f, 2));
+      const s = f < 0.12 ? 1.6 - f * 5 : 1;
+      n.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s})`;
+      n.el.style.opacity = String(f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1);
+    }
+  }
+
+  dispose() {
+    this.root.remove();
+  }
+}
