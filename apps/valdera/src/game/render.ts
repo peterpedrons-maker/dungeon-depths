@@ -23,6 +23,7 @@ uniform vec3 uOutline;
 uniform sampler2D tBloom;
 uniform float uBloom;
 uniform float uImpact;
+uniform float uGrade;
 uniform float uSpeed;
 uniform vec2 uCenter;
 uniform float uTime;
@@ -51,18 +52,28 @@ void main() {
       nEdge += max(0.0, dot(n - nn, normalize(vec3(-0.4, 1.0, 0.6))));
     }
   }
-  if (d < 0.9999 && dEdge > 0.0035) {
+  if (d < 0.9999 && dEdge > mix(0.0035, 0.006, uGrade)) {
     // contorno colorido ("selout"): versão escura e fria da própria cor, puxada pro roxo
-    col.rgb = mix(col.rgb * vec3(0.3, 0.24, 0.42), uOutline, 0.4);
+    vec3 ol = mix(col.rgb * vec3(0.3, 0.24, 0.42), uOutline, 0.4);
+    // estilo 2: contorno mais leve, só escurece a borda
+    col.rgb = mix(ol, col.rgb * vec3(0.62, 0.6, 0.66), uGrade);
   } else if (nEdge > 0.18) {
     col.rgb *= 1.0 + 0.35 * clamp(nEdge, 0.0, 1.0);
   }
   col.rgb += texture2D(tBloom, uv).rgb * uBloom;
   // gradação de cor: um pouco mais de saturação e uma vinheta leve nas bordas
   float lum0 = dot(col.rgb, vec3(0.299, 0.587, 0.114));
-  col.rgb = mix(vec3(lum0), col.rgb, 1.12);
   vec2 q = gl_FragCoord.xy / (uRes * uScale) - 0.5;
-  col.rgb *= 1.0 - dot(q, q) * 0.38;
+  if (uGrade > 0.5) {
+    // estilo 2: paleta abafada e terrosa, sombras levantadas pro verde-azulado, menos contraste
+    col.rgb = mix(vec3(lum0), col.rgb, 0.9);
+    col.rgb = col.rgb * vec3(0.86, 0.92, 0.8) + vec3(0.012, 0.022, 0.018);
+    // topo da tela um pouco mais escuro (profundidade), vinheta mais forte
+    col.rgb *= 1.0 - dot(q, q) * 0.55 - max(0.0, q.y) * 0.12;
+  } else {
+    col.rgb = mix(vec3(lum0), col.rgb, 1.12);
+    col.rgb *= 1.0 - dot(q, q) * 0.38;
+  }
   // linhas de velocidade radiais (estilo mangá), calculadas por pixel de arte
   if (uSpeed > 0.01) {
     vec2 lp = floor(gl_FragCoord.xy / uScale) - uCenter;
@@ -181,6 +192,7 @@ export class PixelRenderer {
         tBloom: { value: this.bloomA.texture },
         uBloom: { value: 0.95 },
         uImpact: { value: 0 },
+        uGrade: { value: 0 },
         uSpeed: { value: 0 },
         uCenter: { value: new THREE.Vector2() },
         uTime: { value: 0 },
@@ -192,14 +204,19 @@ export class PixelRenderer {
     this.quadScene.add(this.quad);
   }
 
-  // escolhe um fator inteiro de pixel tal que o menor lado tenha ~300 pixels "de arte"
+  artPx = 300; // quantos pixels "de arte" no menor lado da tela
+  set grade(v: number) {
+    this.quadMat.uniforms.uGrade.value = v;
+  }
+
+  // escolhe um fator inteiro de pixel tal que o menor lado tenha ~artPx pixels "de arte"
   setSize(cssW: number, cssH: number) {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(cssW, cssH, false);
     const dw = Math.round(cssW * dpr);
     const dh = Math.round(cssH * dpr);
-    this.scale = Math.max(1, Math.round(Math.min(dw, dh) / 300));
+    this.scale = Math.max(1, Math.round(Math.min(dw, dh) / this.artPx));
     this.lowW = Math.ceil(dw / this.scale) + 1;
     this.lowH = Math.ceil(dh / this.scale) + 1;
     this.colorRT.setSize(this.lowW, this.lowH);

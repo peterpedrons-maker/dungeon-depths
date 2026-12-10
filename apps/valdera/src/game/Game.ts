@@ -67,7 +67,15 @@ interface GroundLoot {
   color: string;
 }
 
-const CAM_DIR = new THREE.Vector3(1, 0.95, 1).normalize();
+// dois estilos de câmera/cor: 1 = isométrico diagonal (o de sempre); 2 = visto de frente, de
+// cima pra baixo, pixels maiores e paleta abafada (estilo dos RPGs pixel de celular)
+export type VisualStyle = 1 | 2;
+const CAM_DIRS: Record<VisualStyle, THREE.Vector3> = {
+  1: new THREE.Vector3(1, 0.95, 1).normalize(),
+  2: new THREE.Vector3(0, 1.05, 1).normalize(),
+};
+const STYLE_KEY = "valdera:visual";
+let CAM_DIR = CAM_DIRS[1];
 const ACTIVE_RANGE = 38; // monstros mais longe que isso ficam "dormindo"
 
 export class Game implements GameCtx {
@@ -93,6 +101,8 @@ export class Game implements GameCtx {
   camLift = 0;
   private sun: THREE.DirectionalLight;
   private spinners: { obj: THREE.Object3D; speed: number }[] = [];
+  private hemi: THREE.HemisphereLight;
+  style: VisualStyle = 1;
   private torches: Torch[];
   private obstacles: Obstacle[];
   private raf = 0;
@@ -143,7 +153,8 @@ export class Game implements GameCtx {
 
     this.scene.background = new THREE.Color("#a8cce8");
     this.scene.fog = new THREE.Fog("#b8d4ea", 55, 110);
-    this.scene.add(new THREE.HemisphereLight("#e6f2ff", "#6a5a3a", 1.55));
+    this.hemi = new THREE.HemisphereLight("#e6f2ff", "#6a5a3a", 1.55);
+    this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight("#ffe8c8", 2.5);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -173,14 +184,14 @@ export class Game implements GameCtx {
       for (let k = 0; k < z.groups; k++) this.spawnGroup(i);
     });
 
-    this.camera.position.copy(CAM_DIR).multiplyScalar(40);
-    this.camera.lookAt(0, 0, 0);
-    this.camera.updateMatrixWorld();
-    this.camRight.setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize();
-    this.camFwd.set(-CAM_DIR.x, 0, -CAM_DIR.z).normalize();
-    this.camUp.setFromMatrixColumn(this.camera.matrixWorld, 1).normalize();
-    this.camRightFull.setFromMatrixColumn(this.camera.matrixWorld, 0).normalize();
+    let st: VisualStyle = 2;
+    try {
+      if (localStorage.getItem(STYLE_KEY) === "1") st = 1;
+    } catch {
+      /* sem storage: fica no padrão */
+    }
     this.camTarget.copy(this.player.pos);
+    this.setStyle(st, false);
 
     this.input.onFirstInput = () => unlockAudio();
     this.ro = new ResizeObserver(() => this.resize());
@@ -220,6 +231,36 @@ export class Game implements GameCtx {
     this.cssH = Math.max(1, r.height);
     this.pr.setSize(this.cssW, this.cssH);
     this.updateFrustum();
+  }
+
+  setStyle(st: VisualStyle, persist = true) {
+    this.style = st;
+    CAM_DIR = CAM_DIRS[st];
+    this.camera.position.copy(CAM_DIR).multiplyScalar(40);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(0, 0, 0);
+    this.camera.updateMatrixWorld();
+    this.camRight.setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize();
+    this.camFwd.set(-CAM_DIR.x, 0, -CAM_DIR.z).normalize();
+    this.camUp.setFromMatrixColumn(this.camera.matrixWorld, 1).normalize();
+    this.camRightFull.setFromMatrixColumn(this.camera.matrixWorld, 0).normalize();
+    this.pr.grade = st === 2 ? 1 : 0;
+    this.pr.artPx = st === 2 ? 230 : 300;
+    this.viewMin = st === 2 ? 8.6 : 9.5;
+    // luz mais difusa no estilo 2 (sombras suaves, pouco contraste)
+    this.hemi.intensity = st === 2 ? 1.9 : 1.55;
+    this.hemi.color.set(st === 2 ? "#dfe8d8" : "#e6f2ff");
+    this.sun.intensity = st === 2 ? 1.9 : 2.5;
+    this.sun.color.set(st === 2 ? "#fff2dc" : "#ffe8c8");
+    this.scene.fog = new THREE.Fog(st === 2 ? "#3e4a34" : "#b8d4ea", st === 2 ? 78 : 55, st === 2 ? 140 : 110);
+    if (this.cssW > 1) this.resize();
+    if (persist) {
+      try {
+        localStorage.setItem(STYLE_KEY, String(st));
+      } catch {
+        /* ok */
+      }
+    }
   }
 
   updateFrustum() {

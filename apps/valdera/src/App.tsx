@@ -121,6 +121,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
       if (e.repeat || (e.target as HTMLElement)?.tagName === "INPUT") return;
       if (e.code === "KeyB") setBag((o) => !o);
       if (e.code === "KeyC") setSheet((o) => !o);
+      if (e.code === "KeyV") game.setStyle(game.style === 1 ? 2 : 1);
       if (e.code === "Escape") {
         setBag(false);
         setSheet(false);
@@ -188,6 +189,9 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
             </button>
             <button className={`pix-btn${sheet ? " on" : ""}`} onClick={() => setSheet((o) => !o)}>
               {touch ? "PERSONAGEM" : "PERSONAGEM (C)"}
+            </button>
+            <button className="pix-btn" title="Alterna entre os dois estilos visuais" onClick={() => g?.setStyle(g.style === 1 ? 2 : 1)}>
+              {touch ? `VISUAL ${g?.style ?? 2}` : `VISUAL ${g?.style ?? 2} (V)`}
             </button>
             <button
               className="pix-btn"
@@ -292,6 +296,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
                 ["B", "mochila e equipamento (duplo clique equipa/usa, arraste pra mover)"],
                 ["C", "personagem: distribua os pontos de atributo"],
                 ["+ / − / roda", "zoom"],
+                ["V", "alterna o estilo visual (1: isométrico · 2: visto de cima)"],
               ].map(([k, d]) => (
                 <tr key={k}>
                   <td>{k}</td>
