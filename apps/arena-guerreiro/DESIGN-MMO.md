@@ -640,11 +640,14 @@ Ex.: "Cinzel (Alto)", "Pergaminho de Gravação: Taxa Crítica (Supremo)", "Ess�
 
 | Cinzel | Onde cai | Dificuldade |
 |---|---|---|
-| **Baixo** | Monstros nível 15+ | Fácil (mas não trivial) |
-| **Médio** | Pedras Corrompidas | Média |
-| **Alto** | Pedras Corrompidas de nível alto e chefes | Difícil |
-| **Altíssimo** | Chefes | Muito difícil |
-| **Supremo** | Só chefes de fim de jogo | Raríssimo: a grande busca do jogo |
+| **Baixo** | Masmorras de desafio de nível 1–30, monstros 15+ (raro) | Fácil (mas não trivial) |
+| **Médio** | Masmorras de desafio 30–50, Pedras Corrompidas | Média |
+| **Alto** | Masmorras de desafio 50–70, Pedras Corrompidas de nível alto | Difícil |
+| **Altíssimo** | Masmorras de desafio 70–90, chefes de mundo | Muito difícil |
+| **Supremo** | Masmorras de desafio 90+ e o chefe final | Raríssimo: a grande busca do jogo |
+
+O tier do Cinzel (e de todo item de progressão) **acompanha o nível da fonte**: uma masmorra de
+nível 20 dá coisas de tier Baixo, uma de nível 60 dá tier Alto. Ver [Masmorras](#masmorras).
 
 ### Gravação (preencher os encaixes)
 
@@ -760,11 +763,15 @@ Crítico* e vai atrás dele.
 
 | Versão | Onde cai |
 |---|---|
-| +0 | Loja do NPC ou monstros comuns |
-| +1, +2 | Pedras Corrompidas |
-| +3, +4 | Chefes de mapa |
-| +5, +6 | Masmorras de nível alto |
-| +7 | Chefes de fim de jogo (raríssimo) |
+| +0 | Loja do NPC, Joalheiro e masmorras de nível 1–30 |
+| +1, +2 | Masmorras de nível 15–45 e Pedras Corrompidas |
+| +3, +4 | Masmorras de nível 45–70 |
+| +5, +6 | Masmorras de nível 70–90 |
+| +7 | Só masmorras de desafio 90+ (raríssimo) |
+
+Cada acessório tem as **suas** masmorras: o Anel do Crítico cai na Toca dos Lobos (+0), no
+Mosteiro do Silêncio (+3/+4) e assim por diante. O jogador sabe onde farmar cada um (ver
+[Masmorras](#masmorras)).
 
 > ✅ **Decidido:**
 > - Encaixes 0–2 no drop, máximo 3.
@@ -795,7 +802,7 @@ Crítico* e vai atrás dele.
 |---|---|
 | Ouro | Quase sempre |
 | Poções, materiais comuns | Comum |
-| Equipamento da faixa do mapa | ~1% por monstro (grau e encaixes sorteados, ver [seção 11](#11-modificadores-e-gravação)) |
+| Equipamento | Em monstros do mapa ~1%; em masmorras bem mais, com foco no tipo da masmorra (grau e encaixes sorteados, ver [seção 11](#11-modificadores-e-gravação)) |
 | Livro de Técnica | ~0,1% em monstros 30+; mais alto em Pedras Corrompidas |
 | Pedra de Refino | Comum em monstros, farta em Pedras Corrompidas (tier pelo nível do mapa) |
 | Essência Rúnica | Comum em Pedras Corrompidas; rara em monstros |
@@ -803,12 +810,19 @@ Crítico* e vai atrás dele.
 | Cinzel | Ver a tabela na [seção 11](#encaixes-rúnicos) |
 | Cristal de Foco | ~0,05% em mapas 60+ |
 | Item com nome (chefe) | 2 a 10% por chefe |
-| Acessórios e capas +N | +0 na loja ou comum; +1/+2 em Pedras Corrompidas; +3/+4 em chefes de mapa; +5/+6 em masmorras; +7 raríssimo em chefes de fim de jogo |
+| Acessórios e capas +N | Por faixa de masmorra (ver [Acessórios e capas](#acessórios-e-capas)) |
 
 - **Chefes** têm respawn longo (2 a 8 horas, com variação) e são disputados. Quem estiver lá
   ganha, e isso gera conflito e PvP. É o oldschool.
 - **Sem proteção contra azar.** Isso é deliberado: a raridade faz parte do valor.
-- **Penalidade por diferença de nível:** monstros muito abaixo de você não derrubam nada de valor.
+- **Todo item do jogo pode cair**, em todos os níveis. Não existe item que "só se compra": a loja do
+  NPC vende o básico (equipamento até a faixa Aço, sem encaixes), mas tudo também cai.
+- **O nível do drop acompanha a fonte:** um monstro ou uma masmorra de nível N derruba equipamento
+  de nível **N−5 a N+3** e, às vezes (~5%), até **N+5**. O tier dos itens de progressão segue a
+  mesma regra.
+- **Penalidade por diferença de nível:** nos **mapas abertos**, monstros muito abaixo de você não
+  derrubam nada de valor. **Nas masmorras de garimpo essa penalidade não existe** (só a de XP),
+  porque elas são feitas pra farmar ouro na quantidade (ver [Masmorras](#masmorras)).
 
 > ✅ **Decidido:** o drop tem dono por 10 s e depois fica livre (oldschool). Os itens de chefe
 > ficam com o grupo que deu mais dano por 30 s.
@@ -894,6 +908,11 @@ caiu e os fragmentos se espalharam pela terra.
 Esses fragmentos são as **Pedras Corrompidas**: até hoje brotam do chão e corrompem os animais e as
 pessoas em volta. Por isso elas surgem nos mapas e chamam monstros.
 
+**Os mortos-vivos também vêm da corrupção**, não de magia de necromancia (que não existe como classe
+no jogo). Perto dos fragmentos, os corpos antigos se levantam. Por isso a Necrópole e a Cidadela
+Caída, onde a Pedra-Mãe se partiu, estão cheias deles. O alquimista imperial **Morvan** estudava os
+fragmentos numa torre e foi o primeiro a ser consumido por eles.
+
 Do império caído nasceram duas nações rivais, que disputam a terra e as ruínas da capital antiga:
 - a **Coroa de Altamonte**, herdeira da nobreza;
 - a **Liga de Ferrovale**, que nasceu das cidades mineiras e mercantes.
@@ -911,13 +930,10 @@ dividir os jogadores).
 | **Tresvias** | — | Cidade neutra: NPCs, Ferreiro, Gravador, armazém, barracas | — |
 | **Vale do Trigal** | 1–15 | Lobos, javalis, ursos; primeiras Pedras Corrompidas | — |
 | **Estrada Velha** | 15–30 | Bandidos, ogros | **Varro, o Rei dos Bandidos** |
-| **Mina do Corvo** (masmorra) | 15–25 | Ogros, morcegos, mineiros corrompidos | **O Capataz** (ogro) |
 | **Marca de Cinza** (mapa de guerra) | 30+ | Fortalezas das 2 nações; **PvP entre nações** | — |
 | **Mata do Breu** | 25–40 | Floresta fechada e escura; aranhas gigantes | **A Tecelã** (aranha-mãe) |
 | **Salinas Mortas** | 35–50 | Deserto de sal; escorpiões, saqueadores | **Khaled, Senhor dos Saqueadores** |
 | **Serra Branca** | 45–60 | Montanhas nevadas; lobos brancos, trolls | **O Grifo da Serra** (chefe de mundo, sem aviso) |
-| **Mosteiro do Silêncio** (masmorra) | 50–60 | Monges corrompidos | **O Abade Silencioso** |
-| **Torre de Morvan** (masmorra, 9 andares) | 40–75 | Chefe por andar; entrada com item | **Morvan, o Necromante** (topo) |
 | **Cratera de Brasa** | 60–80 | Vulcão; golens de pedra, salamandras | **Colosso de Basalto** |
 | **Necrópole de Aurem** | 70–90 | Cemitério do antigo império; mortos-vivos; Cristais de Foco | **O Rei Ossudo** |
 | **Aurem, a Cidadela Caída** | 85–99 | A capital destruída, onde a Pedra-Mãe se partiu | **Ausônio, o Último Imperador** (chefe final) |
@@ -929,12 +945,60 @@ dividir os jogadores).
   ouro e itens;
 - são a principal fonte de progresso, e o grupo as disputa.
 
-**Masmorras:**
-- entrada com **item de passe** (que cai no mapa);
-- **tempo de espera** entre entradas (ex.: 1 vez a cada 2 horas);
-- tempo limite pra terminar.
-
 **Chefes de mundo:** respawn longo e aleatório, sem aviso.
+
+### Masmorras
+
+**Há várias masmorras em cada faixa de nível, do nível 8 ao 97.** Chegar ao nível máximo não é o
+único objetivo: no caminho, o jogador faz masmorras, e cada uma serve pra uma coisa. Grupo de 1 a 8
+jogadores.
+
+**3 tipos de masmorra:**
+
+| Tipo | Pra que serve | O que cai | Entrada |
+|---|---|---|---|
+| **Especialidade** | Farmar **um tipo de item** específico | Chance bem maior dos tipos da masmorra (ex.: "armas pesadas", "cajados e robes") e dos acessórios dela | Passe que cai no mapa; 1 entrada a cada 2 h |
+| **Garimpo** | **Fazer ouro na quantidade** | **Muitos** monstros e **muitos** itens de tier **Médio ou Alto**, mais materiais e Pedras de Refino. **Nunca** Altíssimo/Supremo, Cinzel nem pergaminho raríssimo | Passe barato na loja; sem limite de entradas |
+| **Desafio** | Chefe difícil, recompensa rara | Poucos itens, mas com chance de Cinzel do tier, pergaminhos difíceis/raríssimos, acessórios +N altos e itens com nome | Passe raro; 1 entrada por dia |
+
+- **O nível do drop acompanha a masmorra** (N−5 a N+3, às vezes N+5).
+- **O garimpo é o "emprego" do jogador forte.** Um jogador de fim de jogo pode farmar uma masmorra
+  de garimpo de nível 60 sem a penalidade de drop. Ele tira muitos itens de tier Alto e vende
+  barato, mas em quantidade: ganha dinheiro **na base da quantidade, não da qualidade**. Isso
+  também abastece o mercado dos jogadores de nível médio.
+- **Cada masmorra tem identidade:** mapa próprio, monstros, chefe e uma lista do que cai com mais
+  frequência, pra o jogador saber **onde farmar o quê**.
+
+**Lista inicial** (nomes provisórios no mesmo estilo; o conteúdo cresce por fases):
+
+| Masmorra | Nível | Tipo | Foco do drop | Chefe |
+|---|---|---|---|---|
+| **Toca dos Lobos** | 8 | Especialidade | Armas precisas (espada, daikatana, arco, varinha) de Enferrujado/Bronze; Anel do Crítico +0 | Lobo Cinzento |
+| **Celeiro Abandonado** | 10 | Garimpo | Equipamento Enferrujado/Bronze em quantidade, poções, Pedra de Refino (Baixo) | — |
+| **Gruta do Javali-Rei** | 14 | Desafio | Cinzel (Baixo), Colar da Vida +1 | Javali-Rei |
+| **Mina do Corvo** | 20 | Especialidade | Armas pesadas (montante, maça, machado grande, besta) de Bronze/Ferro | O Capataz (ogro) |
+| **Cripta da Vila Velha** | 22 | Especialidade | Cajados, varinhas e robes; Brinco do Sábio +0/+1 | Sacristão Corrompido |
+| **Esconderijo dos Bandidos** | 25 | Garimpo | Equipamento de Ferro e couro em quantidade, ouro | — |
+| **Fortim Abandonado** | 28 | Desafio | Armaduras de placas de Ferro, Cinzel (Baixo), pergaminhos difíceis (Baixo) | Capitão Desertor |
+| **Covil da Tecelã** | 35 | Especialidade | Arcos, bestas e couro de Aço; Anel da Mira +1 | A Tecelã |
+| **Pedreira de Salgema** | 40 | Garimpo | Equipamento de Aço/Aço Temperado em quantidade, Pedra de Refino (Médio) | — |
+| **Torre de Morvan**, andares 1–4 | 40–55 | Desafio | Cinzel (Médio), pergaminhos difíceis (Médio); um chefe por andar | Guardiões da torre |
+| **Forte dos Saqueadores** | 45 | Especialidade | Armas pesadas de Aço Temperado; Bracelete da Fúria +1/+2 | Sargento Saqueador |
+| **Mosteiro do Silêncio** | 55 | Especialidade | Armas precisas de Aço Damasco; Anel do Crítico +3/+4 | O Abade Silencioso |
+| **Minas de Cobalto** | 60 | Garimpo | Equipamento de Aço Damasco/Cobalto (tier **Alto**) em grande quantidade. O garimpo favorito do fim de jogo | — |
+| **Câmaras de Gelo** | 62 | Especialidade | Armaduras de placas e escudos de Cobalto; Capa do Guardião +3/+4 | Troll Ancião |
+| **Torre de Morvan**, andares 5–9 | 55–75 | Desafio | Cinzel (Alto), pergaminhos muito difíceis (Alto) | **Morvan, o Alquimista Imperial** (topo) |
+| **Forja da Cratera** | 72 | Especialidade | Armas pesadas de Platina/Tungstênio; Bracelete da Fúria +5 | Ferreiro de Brasa |
+| **Catacumbas Imperiais** | 80 | Especialidade | Armas precisas, cajados e varinhas de Tungstênio; Anel do Crítico +5/+6 | Guarda Imperial Caído |
+| **Salão do Rei Ossudo** | 86 | Desafio | Cinzel (Altíssimo), pergaminhos raríssimos (Altíssimo) | O Rei Ossudo |
+| **Arsenal de Aurem** | 92 | Especialidade | Armas de Aço Negro e Mítrio | Mestre de Armas Imperial |
+| **Jardins Imperiais** | 94 | Especialidade | Armaduras, escudos e capas de Aço Negro e Mítrio; capas +6 | A Jardineira de Pedra |
+| **Aurem, a Cidadela Caída** | 97 | Desafio | Cinzel (Supremo), pergaminhos raríssimos (Supremo), Essência Pura, acessórios +7 | **Ausônio, o Último Imperador** |
+
+> ✅ **Decidido:**
+> - Várias masmorras por faixa, de 3 tipos (especialidade, garimpo, desafio).
+> - O nível do drop acompanha a masmorra.
+> - O garimpo dá tier Médio/Alto em quantidade, sem penalidade de drop, pra fazer ouro.
 
 > ✅ **Decidido:** mundo, história, nações, cidade, mapas e chefes como acima.
 
@@ -1089,7 +1153,8 @@ Poucas e funcionais. **Elas não são o principal caminho de XP.**
 
 A **v0.1 (single-player)** existe pra provar o ciclo oldschool antes de crescer:
 
-- [ ] Tresvias + Vale do Trigal (1–15) + Estrada Velha (15–30) + Mina do Corvo
+- [ ] Tresvias + Vale do Trigal (1–15) + Estrada Velha (15–30)
+- [ ] Masmorras: Toca dos Lobos (especialidade), Celeiro Abandonado (garimpo), Gruta do Javali-Rei (desafio) e Mina do Corvo (especialidade)
 - [ ] 6 tipos de monstro em bandos, 1 chefe, **Pedras Corrompidas**
 - [ ] XP com curva dura, nível até 30, 3 pontos de atributo por nível
 - [ ] Doutrinas no nível 5 com **todas as 6 skills de doutrina** + buffs, evolução Básico → Avançado (livros)
@@ -1125,11 +1190,12 @@ Depois: guildas, nações e Marca de Cinza, montaria, life skills e mapas acima 
 | 11 | Encaixes e gravação | ✅ Decidido | 0–2 no drop, máx. 3; Cinzel 100%, 1 por item; pergaminhos com tier e raridade; nível 4 com Essência Pura |
 | 12 | Acessórios e capas | ✅ Decidido | Fixos, +0 a +7 só por drop; iguais permitidos (menos "Únicos"); teto só nos anéis: 33% dano crítico, 10% taxa crítica; Joalheiro faz só +0 |
 | 13 | Refino | ✅ Decidido | +0 a +9; a falha **não destrói**: volta de nível (até +3 no pior caso); Bênção protege |
-| 14 | Drop | ✅ Decidido | No chão, dono por 10 s (chefe: 30 s pro grupo) |
+| 14 | Drop | ✅ Decidido | No chão, dono por 10 s (chefe: 30 s pro grupo); todo item pode cair; o nível do drop acompanha a fonte |
 | 15 | Inventário e comércio | ✅ Decidido | Grade com tamanhos; barracas + troca direta, sem leilão |
 | 16 | Produção | ✅ Decidido | Pelos NPCs, sem crafting livre |
 | 17 | Montaria | ✅ Decidido | 3 estágios (Viagem, Combate, Guerra) |
 | 18 | PvP | ✅ Decidido | Aberto com alinhamento; assassino perde inventário (equipado só no fundo do poço, nunca a arma) |
 | 19 | Monetização | ✅ Decidido | Só cosmético/conveniência, se houver |
 | 20 | Plataforma | ✅ Decidido | PC primeiro |
-| 21 | Mundo e lore | ✅ Decidido | Valdera; Império de Aurem e a Pedra-Mãe; Tresvias; mapas e chefes da seção 16 |
+| 21 | Mundo e lore | ✅ Decidido | Valdera; Império de Aurem e a Pedra-Mãe (origem das Pedras Corrompidas e dos mortos-vivos, sem necromancia); Tresvias; mapas e chefes da seção 16 |
+| 22 | Masmorras | ✅ Decidido | Várias por faixa, de 3 tipos (especialidade, garimpo, desafio); lista inicial na seção 16 |
