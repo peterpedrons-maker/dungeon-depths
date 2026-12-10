@@ -300,7 +300,7 @@ Biblioteca, `DESIGN.md` §113.)
 | nº | apelido dela (pt) | ajuste | título | id | bate? | por quê | lê? |
 |---|---|---|---|---|---|---|---|
 | 1 | O Poço | manter | VOCÊ | `voce` | | o réu; no aro do furo do teto | lê (fala) |
-| 2 | O Vestíbulo | manter | LIVRO | `livro` | não | os autos começam aqui, onde está o caderno; o dado desenha LIVRO nesta sala | lê |
+| 2 | O Vestíbulo | manter | LER | `ler` | não | a 1ª sala em que a escrita muda e é preciso ler de novo; a última ordem do Escrivão («VOCÊ LER»). Era LIVRO, quando o caderno ficava aqui (até a §183 do `DESIGN.md`; 10/12) | lê (fala; figura na Biblioteca) |
 | 3 | A Lousa | manter | CONTAR | `contar` | quase | a contagem, a mania dela | depois (2) |
 | 4 | O Fio de Fogo | **na tela: «O Balcão»** (§164) | FOGO | `fogo` | não | ela nomeou de onde olhava; os autos, o corpo do delito (FAZER entregaria o segredo) | depois (ainda sem achado no cap. 1) |
 | 5 | Os Nichos e a Cisterna | manter | (pausa) | | | respiro | |
@@ -329,7 +329,7 @@ Biblioteca, `DESIGN.md` §113.)
 com o título: de todo, só A Biblioteca (SENTENÇA); quase, A Lousa (CONTAR) e O Relógio (ORDEM). No capítulo 2 mudaram O Contrapeso («As Rodas»), A Balança Acesa («A Balança de Areia»), A Lacuna («A Torre»),
 A Balança que Fala («A Balança dos Cestos») e O Fio Pesado («O Forno»).
 
-Índice do capítulo 1: VOCÊ · LIVRO · CONTAR · FOGO · ORDEM · TEMPO · BOATO · PEDRA · SENTENÇA · PENA · CAIR · VERDADE · LUZ · VER · UM · SEGUIR · ECO ·
+Índice do capítulo 1: VOCÊ · LER · CONTAR · FOGO · ORDEM · TEMPO · BOATO · PEDRA · SENTENÇA · PENA · CAIR · VERDADE · LUZ · VER · UM · SEGUIR · ECO ·
 MEMÓRIA · JULGAR. Os capítulos 2 a 6 seguem a mesma regra (uma palavra por sala de puzzle, os respiros sem título); as listas se fazem quando as salas
 existirem.
 

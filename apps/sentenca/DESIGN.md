@@ -8510,6 +8510,12 @@ guiado (ACENDER e BRASEIRO no diário) do Vestíbulo para o Poço, e tirou o ESC
 tem figura); o léxico não mudou; o verificador passa.
 (O título dos autos do Vestíbulo continua LIVRO, `story/autos.ts`: é o título que ELA deu à sala, e às vezes os dois não batem. Fica para o
 narrador decidir se continua.)
+**Decidido (narrador, 10/12):** o título do Vestíbulo passa de LIVRO a **LER** (`story/autos.ts`; `HISTORIA.md` D3 e o índice). O Vestíbulo não
+tem mais livro; é a 1ª sala em que a escrita muda («A escrita mudou.») e é preciso ler de novo, e LER é a última ordem do Escrivão na abertura
+(«VOCÊ LER»): o índice do capítulo abre com VOCÊ · LER, a fala dele de volta. Já se lê ao chegar (fala no Poço; figura depois na Biblioteca), não
+diz quantos nem quais braseiros, e nenhuma outra sala usa LER. Força 0 na escada E2. O Poço fica com VOCÊ (no aro do furo): não ganha LIVRO.
+As duas linhas novas da interface (o aviso da tecla J) também conferidas pelo narrador: ficam como estão (é interface, não pensamento; «caderno»
+em pt, «notebook», «cuaderno»).
 
 **3. O aviso do atalho no PC** (`App.tsx`, `.book-keyhint` em `ui/story.css`). Junto com o escuro e o ícone pulsando (`ui.bookCall`), no meio da
 tela, grande (a letra grande da interface), numa placa de pedra com a moldura dourada do kit (§155): «Aperte [J] para abrir o seu caderno», com
@@ -8598,3 +8604,38 @@ recomenda sim, sem auto-mira: é o que está). Depois, se quiserem: o painel de 
 câmera do lado de cá) e registrar as pontas das calhas como alvos de Peso.
 
 **Padrão desde 09/12 (pedido do Pedro).** A auto-mira e as lousas-painel valem para todos, sem chave; `?painel=0` volta ao controle antigo, só para teste.
+
+## 185. Pequenas melhorias (a face ao recarregar, o tranco, o verificador da s3)
+
+Três pedidos pequenos do Pedro (10/12). Nada de puzzle, arte, texto ou som mudou.
+
+**1. A face do dado ao recarregar.** Antes, carregar um salvo punha sempre o Fogo na mão. Agora o resumo do salvo (`SlotMeta`, `story/save.ts`)
+guarda `face` (a face na mão quando gravou, 1 a 6; `engine/save.ts`), e o `begin` (`engine/boot.ts`) a põe de volta na mão (`applyFace`, sem som
+nem brilho) **só se o jogador tem o dado e a face está liberada** (os marcos `peso`, `eco`...: `FACES[n-1].unlocked`). Salvo antigo sem o campo, ou
+com uma face que o jogador não tem: o Fogo, como antes. Conferido no navegador: um salvo do cap. 2 (A Lousa de Pedra) com o Peso na mão volta com o
+Peso, pelo caminho normal (tela inicial → «Continuar» → carregamento) e com `?titulo=0`; o mesmo salvo sem o campo volta com o Fogo; trocar para o Peso
+e gravar escreve `face: 2`, e recarregar devolve o Peso; um salvo do cap. 1 com `face: 2` e sem o marco `peso` volta com o Fogo.
+
+**2. O tranco de ~10 s depois de recarregar: só com `?titulo=0`.** Medido com o tempo entre quadros (rAF) e as montagens de material (`linkProgram`)
+num Chromium com SwiftShader, PC 1280×720, salvo no meio do cap. 1 (O Pano, a porta para a Biblioteca) e do cap. 2 (A Lousa de Pedra, a porta para as
+Gangorras), atravessando a porta logo depois de começar:
+- **caminho normal** (a abertura, a tela inicial, «Continuar», a tela de carregamento): nenhum material montado jogando (0 `linkProgram`), pior quadro
+  117 a 150 ms na travessia (o normal do SwiftShader aqui), nenhum tranco, nos dois capítulos;
+- **`?titulo=0`**: 76 materiais montados no cap. 1 (64 ao começar, 12 na travessia) e 78 no cap. 2; um quadro de **12,3 s** na 1ª travessia (cap. 1)
+  e de **11,0 s** logo ao começar (cap. 2). É o aquecimento da placa (§104: `compileAsync` de todas as salas) que, sem a tela de carregamento, cai no
+  meio do jogo; o tranco é esse.
+Como só existe no modo de teste, **não mexi** (pedido). Nota para depois: a tela de carregamento desiste de esperar o aquecimento depois de 15 s
+(`loadT > 15`, `engine/boot.ts`); num aparelho lento a ponto de não terminar a tempo, o mesmo tranco poderia aparecer no caminho normal.
+
+**3. O verificador da s3 (`verify_c2_contrapeso`) de 8 min 43 s para ~53 s,** com a saída idêntica linha por linha (só a linha do tempo muda; o
+`diff` da saída antes e depois é vazio, também no modo `--serial`). Medido com o perfil da CPU: 98% do tempo era o ALCANCE do dado na `solve()` base
+(8 mecanismos × 5 alvos, ~40 milhões de arremessos simulados), não as varreduras de altura de §178 (~13 s). Duas mudanças, as duas exatas:
+- o arremesso simulado (`arremesso`) sem criar um objeto a cada passo: o chão e o teto em duas variáveis, a grade lida direto, o atrito calculado uma
+  vez, e o «parado» (velocidade < 0,45) decidido pelo quadrado longe da fronteira (perto dela, o mesmo `Math.hypot` de antes): 8 min 39 s → 2 min 35 s
+  de CPU;
+- as 40 contas do alcance em paralelo (`worker_threads`, uma por núcleo, as mais pesadas primeiro; cada uma refaz o mesmo `buildWorld` e escreve numa
+  memória compartilhada): 2 min 35 s → **53 s** com 4 núcleos. `--serial` faz tudo numa linha só (~2 min 35 s).
+As provas são as mesmas e dizem o mesmo: uma saída (9 ações), a faixa 3 (nota 12), a placa só de dentro do elevador parado no meio (a faixa da
+parada), nenhum ponto da entrada ou do píer a alcança em altura nenhuma, o peitoril da mureta, ninguém preso, cada peça necessária.
+
+Conferido: `node tools/verificar.mjs` (sem `--tudo`; o contrapeso em 54,5 s), `tsc`, `npm run build`. `public/sw.js` não foi mexido.

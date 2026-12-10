@@ -12,6 +12,7 @@ import { ui } from '../../story/ui';
 import { progress } from '../../story/progress';
 import { saves } from '../../story/save';
 import { DURO } from '../plan';
+import { FACES } from '../../faces';
 import { DieLife, type LifeTarget } from '../dielife';
 import { configStore } from '../../story/config';
 import type { Room } from '../types';
@@ -25,6 +26,7 @@ import type { SceneOptions } from './api';
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface BootCtx {
   readonly announced: Set<number>;
+  readonly applyFace: (n: number) => void;
   readonly blendAtmosphere: (dt: number, snap?: boolean) => void;
   readonly book: ReturnType<typeof createDiaryBook>;
   readonly bookRenderer: THREE.WebGLRenderer;
@@ -148,6 +150,9 @@ export function createBoot(cx: BootCtx) {
       diary.visitRoom(cx.rooms[0].name);
       goPending = { cap: null, intro: !progress.has('intro') };
     }
+    // (DESIGN.md §185) a face que estava na mão quando salvou, se o jogador ainda a tem (o marco dela: peso, eco...); sem o campo, o Fogo
+    const fs = m?.face;
+    if (cx.hasDie && typeof fs === 'number' && FACES[fs - 1]?.unlocked) cx.applyFace(fs);
     cx.blendAtmosphere(0, true);
     cx.opts.onInventory?.({ die: cx.hasDie, chalk: cx.hasChalk });
     if (load) {

@@ -14,6 +14,7 @@ import type { Room } from '../types';
 export interface SaveCtx {
   readonly canvas: HTMLCanvasElement;
   readonly curRoom: number;
+  readonly face: number;
   readonly feetY: number;
   readonly intro: null | { ph: number; t: number };
   readonly mode: 'title' | 'play' | 'load';
@@ -67,6 +68,7 @@ export function createSave(cx: SaveCtx) {
       chapter: progress.has('passagem1') ? 2 : 1, // (o capítulo em que o jogador está, para a tela de espaços: depois da passagem 1→2, o 2)
       duro: DURO, // (DESIGN.md §182: o salvo sabe com que versão do fim do capítulo 1 foi feito)
       done: doneAhead(),
+      face: cx.face, // (DESIGN.md §185: a face na mão volta para a mão ao carregar)
       at: Date.now(),
       thumb: thumb ?? saves.meta()?.thumb,
     };

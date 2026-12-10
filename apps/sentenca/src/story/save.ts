@@ -76,6 +76,9 @@ export interface SlotMeta {
   // capítulo 2 o caminho volta por salas de antes (a s9 sai na passarela da Biblioteca): salvo ali, o carregar só resolvia as salas de antes
   // dela e as de depois (a Balança, o Tribunal, a s1 a s9) voltavam ao começo. Os salvos sem o campo continuam como eram.
   done?: string[];
+  // (DESIGN.md §185) a face do dado na mão quando salvou (1 a 6). Ao carregar volta para a mão se o jogador ainda tem a face (o marco dela);
+  // os salvos sem o campo começam no Fogo, como antes
+  face?: number;
   at: number; // data (ms)
   thumb?: string; // miniatura (data URL)
 }

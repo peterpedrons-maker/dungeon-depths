@@ -8,7 +8,12 @@
 // nome antigo; com o da tela, A Lacuna, A Balança Acesa e A Balança que Fala deixam de bater. A tabela em dia: HISTORIA.md D3 e DESIGN.md §164)
 export const ROOM_AUTOS: Record<string, string> = {
   'O Poço': 'voce', // (no aro do furo do teto, não em cima de porta: o Poço não tem entrada)
-  'O Vestíbulo': 'livro',
+  // (era LIVRO, quando o caderno ficava aqui; desde a §183 ele fica no Poço e o Vestíbulo não tem livro. LER: a última ordem do Escrivão na
+  // abertura, «VOCÊ LER», e a 1ª sala em que a escrita muda e é preciso ler de novo. Não diz quantos nem quais. O índice abre com VOCÊ · LER, a
+  // fala dele de volta, sem ninguém dizer; e ecoa «CONDENADO LER SENTENÇA» da Galeria. Lê-se desde o Poço (fala) e tem figura na Biblioteca.
+  // Força 0 na escada E2: liga o Escrivão aos títulos, o que o cap. 2 já mostra (ele escrevendo um título), não a ela. O Poço fica com VOCÊ:
+  // é o 1º do índice e o dado já diz LIVRO ali. Narrador, 10/12; DESIGN.md §183)
+  'O Vestíbulo': 'ler',
   'A Lousa': 'contar',
   'O Fio de Fogo': 'fogo',
   'A Casa Escreve': 'ordem',

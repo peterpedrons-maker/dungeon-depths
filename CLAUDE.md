@@ -72,6 +72,10 @@ E os **nomes de sala e as legendas que entregam a mecânica ficam abstratos** (s
 Pedido do Pedro (08/12): **nada de passadas inteiras pelo jogo** (jogar e rejogar capítulos de ponta a ponta, gravar). Cada sala já é conferida
 quando é feita (verificador, colisão, `--tudo`); quem joga do início ao fim é o Pedro, e ele avisa o que achar. Diga o que foi conferido e publique.
 
+Pedido do Pedro (10/12): **ajuste pequeno não roda a conferência completa.** Para um ajuste pequeno (um texto, um detalhe de interface, um verificador,
+o salvamento de um campo), basta `npm run verificar` sem `--tudo` (o tsc, o build e os verificadores sem servidor) e o verificador da sala mexida;
+o `--tudo` fica para sala nova ou refeita, mudança no motor, na colisão ou em muitas salas de uma vez.
+
 ## Subagentes do projeto
 
 - **`narrador`** (`.claude/agents/narrador.md`): roteirista/narrador de «Sentença». Use para escrever e revisar pensamentos do jogador,

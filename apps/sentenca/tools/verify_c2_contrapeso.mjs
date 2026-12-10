@@ -1,5 +1,5 @@
 // Verifica «O Contrapeso» (capítulo 2, sala 3; subida pela régua: docs/DIFICULDADE.md §11.2 item 11 e §21; DESIGN.md §178; rooms/c2contrapeso.ts).
-// Uso: node tools/verify_c2_contrapeso.mjs
+// Uso: node tools/verify_c2_contrapeso.mjs [--serial]   (o alcance do dado roda em paralelo, uma linha por núcleo: DESIGN.md §185)
 // Só Peso. A corrente na roda: o lado mais pesado DESCE; IGUAL, fica onde está (a catraca). A Casa não pesa gente: quem está em cima de uma laje
 // que se mexe VAI JUNTO. E o ALCANCE REAL do dado (src/scene/scene.ts): posicionar até 3,2 m do olho (PLACE_RANGE), com a mira reta; arremessar com
 // PHYS[2] (6,5 m/s, +0,65 para cima, gravidade 30, quique 0,12, atrito 7), a mão 0,26 m abaixo do olho, 0,6 à frente e 0,3 à direita, e 0,6 da
@@ -27,6 +27,8 @@
 
 // ───────────────────────── a geometria (as mesmas medidas vão para a ficha e para a sala) ─────────────────────────
 import { readFileSync } from 'node:fs';
+import os from 'node:os';
+import { Worker, isMainThread, workerData } from 'node:worker_threads';
 const G = {
   X0: -4, X1: 21.5, Z0: -9, Z1: 2, TETO: 4.0, POCO: -5.6,
   E: { x1: 7.0 }, // a entrada: x -4 a 7, toda a largura (y 0)
@@ -246,8 +248,6 @@ function buildWorld(m, opt) {
 const inNicho = (x, z) => inR(G.nicho, x, z);
 // o chão do vão do nicho: o peitoril na frente, o degrau da placa atrás
 const nichoChao = (x) => (x < G.nicho.degrau ? G.nicho.y : G.nicho.yPlaca);
-// o chão e o teto que o dado encontra no ponto (x, z) com o centro em y: dentro do vão do nicho, o chão dele e a verga; acima da verga, o patamar
-const dieGround = (W, x, z, y) => (inNicho(x, z) && y < G.nicho.teto ? { g: nichoChao(x), c: G.nicho.teto } : { g: W.hAt(x, z), c: G.TETO });
 // um ponto do raio da mira está dentro da pedra?
 const solidAt = (W, x, z, y) => (inNicho(x, z) ? y < nichoChao(x) || (y > G.nicho.teto && y < G.banco.h) : W.hAt(x, z) > y);
 const ALVOS = {
@@ -306,33 +306,46 @@ function pousoIdeal(x0, z0, feet, yaw, pitch, runDir, runSp, topo) {
   const t = (vy + Math.sqrt(disc)) / PH.g;
   return [px + vx * t, pz + vz * t, Math.hypot(vx, vz)];
 }
+// o chão (gG) e o teto (gC) que o dado encontra no ponto (x, z) com o centro em y: dentro do vão do nicho, o chão dele e a verga; acima da verga,
+// o patamar. (§185: o mesmo arremesso, sem criar objetos a cada passo: o chão e o teto vão em duas variáveis, a altura da grade lida direto e o atrito
+// calculado uma vez; a conta é a mesma, número por número)
+const DT = 1 / 120, FRIC = Math.exp(-PH.fr * DT), NT = G.nicho.teto, TOPO = G.TETO - R;
+let gG = 0, gC = 0;
+const dieGround = (h, x, z, y) => {
+  if (inNicho(x, z) && y < NT) { gG = nichoChao(x); gC = NT; return; }
+  const i = Math.floor((x - G.X0) / D), j = Math.floor((z - G.Z0) / D);
+  gG = i < 0 || j < 0 || i >= NX || j >= NZ ? WALL : h[j * NX + i];
+  gC = G.TETO;
+};
 function arremesso(W, x0, z0, feet, yaw, pitch, runDir, runSp) {
   const fx = Math.cos(yaw) * Math.cos(pitch), fz = Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch);
   const rx = -Math.sin(yaw), rz = Math.cos(yaw);
   let px = x0 + 0.6 * fx + 0.3 * rx, pz = z0 + 0.6 * fz + 0.3 * rz, py = feet + EYE - HAND_DY;
   if (solidAt(W, px, pz, py - R)) { px = x0; pz = z0; } // a mão dentro de um muro: o dado sai do olho (o guarda de throwDie)
   let vx = PH.speed * fx + 0.6 * Math.cos(runDir) * runSp, vz = PH.speed * fz + 0.6 * Math.sin(runDir) * runSp, vy = PH.speed * fy + PH.up * PH.speed;
-  const dt = 1 / 120;
+  const h = W.h;
   let rest = 0;
   for (let s = 0; s < 600; s++) {
-    vy -= PH.g * dt;
+    vy -= PH.g * DT;
     const ox = px, oz = pz, oy = py;
-    px += vx * dt; py += vy * dt; pz += vz * dt;
-    if (py > G.TETO - R) { py = G.TETO - R; vy = -PH.e * vy; }
-    let gc = dieGround(W, px, pz, oy), chao = false;
-    if (gc.g > oy - R + 0.25 || gc.c < oy + R - 0.02) { px = ox; pz = oz; vx *= -PH.e; vz *= -PH.e; gc = dieGround(W, px, pz, oy); } // bateu num muro (ou na verga)
-    if (py + R > gc.c) { py = gc.c - R; if (vy > 0) vy = -PH.e * vy; }
-    if (py - R < gc.g) {
-      py = gc.g + R;
+    px += vx * DT; py += vy * DT; pz += vz * DT;
+    if (py > TOPO) { py = TOPO; vy = -PH.e * vy; }
+    dieGround(h, px, pz, oy);
+    let chao = false;
+    if (gG > oy - R + 0.25 || gC < oy + R - 0.02) { px = ox; pz = oz; vx *= -PH.e; vz *= -PH.e; dieGround(h, px, pz, oy); } // bateu num muro (ou na verga)
+    if (py + R > gC) { py = gC - R; if (vy > 0) vy = -PH.e * vy; }
+    if (py - R < gG) {
+      py = gG + R;
       if (vy < 0) vy = -PH.e * vy;
       chao = true;
     }
     if (chao) {
-      const k = Math.exp(-PH.fr * dt);
-      vx *= k; vz *= k;
+      vx *= FRIC; vz *= FRIC;
       if (Math.abs(vy) < 0.6) vy = 0;
-    }
-    if (chao && Math.hypot(vx, vy, vz) < 0.45) rest += dt; else rest = 0;
+      // (a velocidade abaixo de 0,45: o quadrado decide longe da fronteira; perto dela, o Math.hypot de antes)
+      const v2 = vx * vx + vy * vy + vz * vz;
+      if (v2 < 0.2 || (v2 < 0.21 && Math.hypot(vx, vy, vz) < 0.45)) rest += DT; else rest = 0;
+    } else rest = 0;
     if (rest > 0.2) return tagAt(W, px, pz, py);
   }
   return tagAt(W, px, pz, py);
@@ -357,27 +370,48 @@ function podeArremessar(W, c, alvo, nome) {
   return false;
 }
 // alcance[mKey][alvo] = Uint8Array por célula (1 = posiciona, 2 = só arremessando)
-function buildReach(W) {
-  const out = {};
-  for (const nome of Object.keys(ALVOS)) {
-    const alvo = ALVOS[nome](W.m);
-    const a = new Uint8Array(W.N);
-    for (let c = 0; c < W.N; c++) {
-      if (!W.stand[c] || W.dead(c)) continue;
-      if (podePosicionar(W, c, alvo)) a[c] = 1;
-    }
-    // o arremesso: de cada célula não excluída pelo pico e pela distância, de 30 em 30 cm (e a vizinha herda)
-    for (let j = 1; j < NZ; j += 3) for (let i = 1; i < NX; i += 3) {
-      const c = idx(i, j);
-      if (!W.stand[c] || W.dead(c) || a[c]) continue;
-      if (podeArremessar(W, c, alvo, nome)) for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        const k = idx(i + di, j + dj);
-        if (W.stand[k] && W.comp[k] === W.comp[c] && !a[k]) a[k] = 2;
-      }
-    }
-    out[nome] = a;
+function alcance(W, nome) {
+  const alvo = ALVOS[nome](W.m);
+  const a = new Uint8Array(W.N);
+  for (let c = 0; c < W.N; c++) {
+    if (!W.stand[c] || W.dead(c)) continue;
+    if (podePosicionar(W, c, alvo)) a[c] = 1;
   }
-  return out;
+  // o arremesso: de cada célula não excluída pelo pico e pela distância, de 30 em 30 cm (e a vizinha herda)
+  for (let j = 1; j < NZ; j += 3) for (let i = 1; i < NX; i += 3) {
+    const c = idx(i, j);
+    if (!W.stand[c] || W.dead(c) || a[c]) continue;
+    if (podeArremessar(W, c, alvo, nome)) for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const k = idx(i + di, j + dj);
+      if (W.stand[k] && W.comp[k] === W.comp[c] && !a[k]) a[k] = 2;
+    }
+  }
+  return a;
+}
+const buildReach = (W) => Object.fromEntries(Object.keys(ALVOS).map((nome) => [nome, alcance(W, nome)]));
+// (§185) O ALCANCE EM PARALELO: as 40 contas (8 mecanismos × 5 alvos) são independentes e eram ~95% do tempo; cada uma vai para uma linha de
+// execução (worker) que refaz o mundo (o mesmo buildWorld) e escreve o alcance numa memória compartilhada. O resultado é o mesmo, byte por byte.
+// `--serial` faz tudo numa linha só, como antes.
+if (!isMainThread) {
+  const { mi, nome, buf } = workerData;
+  new Uint8Array(buf).set(alcance(buildWorld(MECH[mi], {}), nome));
+  process.exit(0);
+}
+async function reachParalelo() {
+  const nomes = Object.keys(ALVOS);
+  const pesado = { placa: 0, pier: 1, lajeB: 2, elev: 3, cesto: 4 }; // (as mais pesadas primeiro, para as linhas terminarem juntas)
+  const jobs = [];
+  for (let mi = 0; mi < MECH.length; mi++) for (const nome of nomes) jobs.push({ mi, nome, buf: new SharedArrayBuffer(NX * NZ) });
+  const fila = [...jobs].sort((p, q) => (pesado[p.nome] ?? 9) - (pesado[q.nome] ?? 9));
+  const n = Math.max(1, Math.min(fila.length, (os.availableParallelism?.() ?? os.cpus().length)));
+  let next = 0;
+  const um = (j) => new Promise((ok, ko) => {
+    const w = new Worker(new URL(import.meta.url), { workerData: j });
+    w.on('error', ko);
+    w.on('exit', (code) => (code ? ko(new Error(`worker ${j.mi}/${j.nome} saiu com ${code}`)) : ok()));
+  });
+  await Promise.all(Array.from({ length: n }, async () => { while (next < fila.length) await um(fila[next++]); }));
+  return MECH.map((_, mi) => Object.fromEntries(nomes.map((nome) => [nome, new Uint8Array(jobs.find((j) => j.mi === mi && j.nome === nome).buf)])));
 }
 
 // ───────────────────────── o espaço de estados ─────────────────────────
@@ -390,7 +424,7 @@ function solve(P = {}) {
   const ck = JSON.stringify(opt);
   if (!CACHE.has(ck)) {
     const ws = MECH.map((m) => buildWorld(m, opt));
-    CACHE.set(ck, { ws, rs: ws.map((W) => buildReach(W)) });
+    CACHE.set(ck, { ws, rs: (ck === '{}' && PARALELO) || ws.map((W) => buildReach(W)) });
   }
   const worlds = CACHE.get(ck).ws;
   const reach = CACHE.get(ck).rs.map((o) => Object.fromEntries(Object.entries(o).map(([k, a]) => [k, a.slice()])));
@@ -520,6 +554,7 @@ const check = (c, m) => {
 };
 const note = (m) => console.log(`  ${m}`);
 const t0 = Date.now();
+const PARALELO = process.argv.includes('--serial') ? null : await reachParalelo();
 const S = solve();
 
 console.log('── o alcance real do dado ──');
