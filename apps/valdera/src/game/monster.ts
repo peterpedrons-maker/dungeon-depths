@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { animeMaterial } from "./materials";
 import { cone, ell, paint, sculpt, type Prim } from "./sculpt";
+
+type P3 = [number, number, number];
 import type { MonsterSim } from "../sim/monsterAI";
 
 // Apresentação dos monstros: modelo esculpido em partes articuladas e animado por código a
@@ -240,31 +242,100 @@ function bear(): ModelDef {
 const DEFS: Record<string, () => ModelDef> = { lobo: wolf, javali: boar, urso: bear };
 interface Geos {
   def: ModelDef;
-  body: THREE.BufferGeometry;
-  head: THREE.BufferGeometry;
-  jaw: THREE.BufferGeometry;
-  upper: THREE.BufferGeometry[];
-  lower: THREE.BufferGeometry[];
-  tail: THREE.BufferGeometry[];
+  skin: THREE.BufferGeometry; // corpo, cabeça, pernas e cauda numa superfície só (com pesos por osso)
+  jaw: THREE.BufferGeometry; // a mandíbula continua solta (pra boca abrir de verdade)
 }
+
+// desloca uma primitiva (as partes são escritas relativas ao próprio pivô)
+function shift(p: Prim, o: P3): Prim {
+  const add = (v: P3): P3 => [v[0] + o[0], v[1] + o[1], v[2] + o[2]];
+  if (p.kind === "cone") return { ...p, a: add(p.a), b: add(p.b) };
+  if (p.kind === "box") return { ...p, c: add(p.c), m: undefined };
+  return { ...p, c: add(p.c) } as Prim;
+}
+const addV = (a: P3, b: P3): P3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+// Ossos do quadrúpede em pose de descanso (coordenadas do modelo). Ordem: corpo, cabeça,
+// coxa/canela de cada perna, segmentos da cauda. `parent` aponta pro índice do pai.
+interface BoneRest {
+  at: P3;
+  parent: number;
+}
+function restBones(d: ModelDef): BoneRest[] {
+  const out: BoneRest[] = [{ at: [0, d.hipY, d.hipZ], parent: -1 }, { at: d.neck, parent: 0 }];
+  for (const l of d.legs) {
+    out.push({ at: l.hip, parent: 0 });
+    out.push({ at: addV(l.hip, l.knee), parent: out.length - 1 });
+  }
+  d.tail.forEach((_, i) => out.push({ at: i === 0 ? d.tailPivot : addV(d.tailPivot, [d.tailSeg[0] * i, d.tailSeg[1] * i, d.tailSeg[2] * i]), parent: i === 0 ? 0 : out.length - 1 }));
+  return out;
+}
+
+const SCULPT: Record<string, { voxel: number; k: number; blend: number }> = {
+  lobo: { voxel: 0.018, k: 0.035, blend: 0.12 },
+  javali: { voxel: 0.02, k: 0.04, blend: 0.13 },
+  urso: { voxel: 0.026, k: 0.06, blend: 0.2 },
+};
+
 const geoCache = new Map<string, Geos>();
 function geometries(kind: string): Geos {
   let g = geoCache.get(kind);
   if (!g) {
     const def = DEFS[kind]();
-    const AO = 0.18;
-    g = {
-      def,
-      body: sculpt(def.body, 0.028, AO),
-      head: sculpt(def.head, 0.016, AO),
-      jaw: sculpt(def.jaw, 0.014, AO),
-      upper: def.legs.map((l) => sculpt(l.upper, 0.02, AO)),
-      lower: def.legs.map((l) => sculpt(l.lower, 0.018, AO)),
-      tail: def.tail.map((t) => sculpt(t, 0.018, AO)),
-    };
+    const cfg = SCULPT[kind];
+    const bones = restBones(def);
+    // cada grupo de primitivas pertence a um osso; o SDF une tudo com uma mistura suave entre grupos
+    const groups: Prim[][] = [def.body, def.head.map((p) => shift(p, def.neck))];
+    def.legs.forEach((l) => {
+      groups.push(l.upper.map((p) => shift(p, l.hip)));
+      groups.push(l.lower.map((p) => shift(p, addV(l.hip, l.knee))));
+    });
+    def.tail.forEach((t, i) => groups.push(t.map((p) => shift(p, bones[2 + def.legs.length * 2 + i].at))));
+    const geo = sculpt(groups.flat(), cfg.voxel, 0.18, { groups, k: cfg.k });
+    skinQuadruped(geo, bones, cfg.blend);
+    g = { def, skin: geo, jaw: sculpt(def.jaw, 0.014, 0.18) };
     geoCache.set(kind, g);
   }
   return g;
+}
+
+// Pesos: cada vértice segue o osso do seu grupo; perto de uma junta, divide o peso com o osso
+// do outro lado (pai ou filho) — assim joelho, ombro, pescoço e base da cauda dobram como pele.
+function skinQuadruped(geo: THREE.BufferGeometry, bones: BoneRest[], R: number) {
+  const pos = geo.attributes.position, grp = geo.attributes.grp;
+  const n = pos.count;
+  const idx = new Uint16Array(n * 4), wt = new Float32Array(n * 4);
+  const children = bones.map((_, i) => bones.map((b, j) => (b.parent === i && j !== i ? j : -1)).filter((j) => j >= 0));
+  const sm = (t: number) => t * t * (3 - 2 * t);
+  for (let v = 0; v < n; v++) {
+    const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
+    const b = Math.max(0, Math.min(bones.length - 1, Math.round(grp.getX(v))));
+    const dist = (j: number) => Math.hypot(x - bones[j].at[0], y - bones[j].at[1], z - bones[j].at[2]);
+    let other = -1, w = 1;
+    if (b !== 0 && dist(b) < R) {
+      other = bones[b].parent;
+      w = 0.5 + 0.5 * sm(dist(b) / R);
+    } else {
+      let best = R;
+      for (const c of children[b]) {
+        const d = dist(c);
+        if (d < best) {
+          best = d;
+          other = c;
+        }
+      }
+      if (other >= 0) w = 0.5 + 0.5 * sm(best / R);
+    }
+    idx[v * 4] = b;
+    wt[v * 4] = w;
+    if (other >= 0) {
+      idx[v * 4 + 1] = other;
+      wt[v * 4 + 1] = 1 - w;
+    }
+  }
+  geo.deleteAttribute("grp");
+  geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(idx, 4));
+  geo.setAttribute("skinWeight", new THREE.Float32BufferAttribute(wt, 4));
 }
 
 type Idle = "none" | "sniff" | "look" | "howl" | "root" | "rear";
@@ -272,13 +343,13 @@ type Idle = "none" | "sniff" | "look" | "howl" | "root" | "rear";
 export class MonsterView {
   group = new THREE.Group();
   sim: MonsterSim;
-  private root = new THREE.Group(); // pivô na anca traseira
-  private body = new THREE.Group();
-  private head = new THREE.Group();
+  private root = new THREE.Bone(); // pivô na anca traseira
+  private body = new THREE.Bone();
+  private head = new THREE.Bone();
   private jaw = new THREE.Group();
-  private upper: THREE.Group[] = [];
-  private lower: THREE.Group[] = [];
-  private tail: THREE.Group[] = [];
+  private upper: THREE.Bone[] = [];
+  private lower: THREE.Bone[] = [];
+  private tail: THREE.Bone[] = [];
   private mat: THREE.MeshToonMaterial;
   private warn: THREE.Mesh;
   private phase = Math.random() * 10;
@@ -303,29 +374,22 @@ export class MonsterView {
     const [lo, hi] = sim.tpl.levels;
     this.size = 0.92 + ((sim.level - lo) / Math.max(1, hi - lo)) * 0.18;
     this.mat = animeMaterial({ vertexColors: true });
-    const mk = (geo: THREE.BufferGeometry) => {
-      const m = new THREE.Mesh(geo, this.mat);
-      m.castShadow = true;
-      return m;
-    };
-    // a raiz fica na anca traseira; o corpo é deslocado pra que a geometria continue no lugar
+    // esqueleto: os mesmos pivôs de antes, agora como ossos de uma malha só
     this.root.position.set(0, d.hipY, d.hipZ);
     this.body.position.set(0, -d.hipY, -d.hipZ);
     this.root.add(this.body);
-    this.body.add(mk(g.body));
     this.head.position.set(...d.neck);
-    this.head.add(mk(g.head));
-    this.jaw.position.set(...d.jawPivot);
-    this.jaw.add(mk(g.jaw));
-    this.head.add(this.jaw);
     this.body.add(this.head);
-    d.legs.forEach((l, i) => {
-      const u = new THREE.Group();
+    const jawMesh = new THREE.Mesh(g.jaw, this.mat);
+    jawMesh.castShadow = true;
+    this.jaw.position.set(...d.jawPivot);
+    this.jaw.add(jawMesh);
+    this.head.add(this.jaw);
+    d.legs.forEach((l) => {
+      const u = new THREE.Bone();
       u.position.set(...l.hip);
-      u.add(mk(g.upper[i]));
-      const lo2 = new THREE.Group();
+      const lo2 = new THREE.Bone();
       lo2.position.set(...l.knee);
-      lo2.add(mk(g.lower[i]));
       u.add(lo2);
       this.body.add(u);
       this.upper.push(u);
@@ -333,15 +397,24 @@ export class MonsterView {
     });
     let parent: THREE.Object3D = this.body;
     d.tail.forEach((_, i) => {
-      const seg = new THREE.Group();
+      const seg = new THREE.Bone();
       if (i === 0) seg.position.set(...d.tailPivot);
       else seg.position.set(...d.tailSeg);
-      seg.add(mk(g.tail[i]));
       parent.add(seg);
       this.tail.push(seg);
       parent = seg;
     });
-    this.group.add(this.root);
+    // mesma ordem de restBones(): corpo, cabeça, (coxa, canela) × 4, cauda
+    const order: THREE.Bone[] = [this.body, this.head];
+    for (let i = 0; i < 4; i++) order.push(this.upper[i], this.lower[i]);
+    order.push(...this.tail);
+    const skinned = new THREE.SkinnedMesh(g.skin, this.mat);
+    skinned.castShadow = true;
+    skinned.frustumCulled = false;
+    skinned.add(this.root);
+    this.group.add(skinned);
+    skinned.updateMatrixWorld(true);
+    skinned.bind(new THREE.Skeleton([...order, this.root]));
     this.group.scale.setScalar(this.size);
     this.warn = new THREE.Mesh(
       new THREE.RingGeometry(0.75, 1, 28),

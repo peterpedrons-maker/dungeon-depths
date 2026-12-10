@@ -91,95 +91,217 @@ const ico = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d);
 const cyl = (rt: number, rb: number, h: number, seg = 6) => new THREE.CylinderGeometry(rt, rb, h, seg, 1);
 
 // ------------------------------------------------------------------ árvores
+// Galho entre dois pontos (cilindro afinando de r0 pra r1)
+function limb(a: V3, b: V3, r0: number, r1: number, color: string, seed: number, top?: string) {
+  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const len = d.length();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  const e = new THREE.Euler().setFromQuaternion(q);
+  return piece(cyl(r1, r0, len, 5), color, { p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], r: [e.x, e.y, e.z], top, jitter: r0 * 0.15, seed });
+}
+
+// Cacho de folhas: um miolo e uns montinhos em volta, pra silhueta ficar recortada (e não uma bola)
+function leafCluster(parts: THREE.BufferGeometry[], c: V3, rad: number, dark: string, light: string, seed: number) {
+  const r = rng(seed);
+  parts.push(piece(ico(rad, 1), dark, { p: c, s: [1, 0.8, 1], top: light, jitter: rad * 0.28, seed, vary: 0.14 }));
+  const n = 3 + Math.floor(r() * 3);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.28 + r() * 0.8;
+    const rr = rad * (0.75 + r() * 0.3);
+    const y = (r() - 0.25) * rad * 0.7;
+    const s = rad * (0.42 + r() * 0.2);
+    parts.push(piece(ico(s, 0), dark, { p: [c[0] + Math.cos(a) * rr, c[1] + y, c[2] + Math.sin(a) * rr], top: light, jitter: s * 0.3, seed: seed * 3 + i, vary: 0.16 }));
+  }
+}
+
 export function oakGeo(seed: number): THREE.BufferGeometry {
   const r = rng(seed);
+  const bark = "#5a3e28", barkT = "#7a5838";
+  const H = 1.5 + r() * 0.3;
   const parts = [
-    piece(cyl(0.17, 0.27, 1.8, 7), "#5e4129", { p: [0, 0.9, 0], top: "#7a5636", jitter: 0.04, seed }),
-    piece(cyl(0.3, 0.44, 0.26, 7), "#5a3e27", { p: [0, 0.1, 0], jitter: 0.05, seed: seed + 1 }),
-    piece(cyl(0.05, 0.1, 0.9, 5), "#6a4a2e", { p: [0.32, 1.65, 0.05], r: [0, 0, -0.85], seed: seed + 2 }),
-    piece(cyl(0.05, 0.09, 0.8, 5), "#6a4a2e", { p: [-0.28, 1.7, -0.1], r: [0.2, 0, 0.8], seed: seed + 3 }),
+    piece(cyl(0.16, 0.26, H, 7), bark, { p: [0, H / 2, 0], top: barkT, jitter: 0.05, seed }),
   ];
-  const puffs: [V3, number][] = [
-    [[0, 2.55, 0], 1.2],
-    [[0.85, 2.25, 0.35], 0.85],
-    [[-0.85, 2.35, -0.2], 0.9],
-    [[0.15, 3.2, -0.15], 0.82],
-    [[-0.25, 2.15, 0.8], 0.75],
-    [[0.35, 2.25, -0.85], 0.78],
-  ];
-  puffs.forEach(([c, rad], i) => {
-    const k = 0.9 + r() * 0.2;
-    parts.push(piece(ico(rad * k, 1), "#3b6a2e", { p: [c[0] + (r() - 0.5) * 0.2, c[1], c[2] + (r() - 0.5) * 0.2], top: "#7cb24a", jitter: rad * 0.22, seed: seed * 11 + i, vary: 0.12 }));
-  });
+  // raízes saindo do chão
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * 6.28 + r();
+    parts.push(limb([0, 0.28, 0], [Math.cos(a) * 0.5, -0.02, Math.sin(a) * 0.5], 0.11, 0.04, bark, seed + 20 + i));
+  }
+  // galhos principais, cada um com um cacho na ponta (com vãos entre eles, mostrando o tronco)
+  const nb = 4 + Math.floor(r() * 2);
+  const dark = ["#2f5a28", "#355e2a", "#2c5530"][seed % 3], light = ["#7cb24a", "#8abc52", "#6ea848"][seed % 3];
+  for (let i = 0; i < nb; i++) {
+    const a = (i / nb) * 6.28 + r() * 0.7;
+    const out = 0.85 + r() * 0.5, up = H + 0.5 + r() * 0.6;
+    const y0 = H - 0.3 + r() * 0.3;
+    const end: V3 = [Math.cos(a) * out, up, Math.sin(a) * out];
+    parts.push(limb([0, y0, 0], end, 0.11, 0.05, bark, seed + 40 + i, barkT));
+    // galhinho lateral
+    const mid: V3 = [end[0] * 0.6, (y0 + up) / 2, end[2] * 0.6];
+    parts.push(limb(mid, [mid[0] + Math.cos(a + 1.2) * 0.4, mid[1] + 0.35, mid[2] + Math.sin(a + 1.2) * 0.4], 0.04, 0.02, bark, seed + 60 + i));
+    leafCluster(parts, [end[0], end[1] + 0.2, end[2]], 0.58 + r() * 0.16, dark, light, seed * 31 + i);
+  }
+  // copa de cima
+  leafCluster(parts, [(r() - 0.5) * 0.2, H + 1.45 + r() * 0.2, (r() - 0.5) * 0.2], 0.72, dark, light, seed * 31 + 9);
   return merge(parts);
 }
 
 export function pineGeo(seed: number): THREE.BufferGeometry {
   const r = rng(seed);
-  const parts = [piece(cyl(0.1, 0.18, 1.3, 6), "#4e3422", { p: [0, 0.65, 0], top: "#634430", seed })];
-  const tiers: [number, number, number][] = [
-    [1.35, 1.5, 0.85],
-    [1.08, 1.3, 1.6],
-    [0.82, 1.15, 2.28],
-    [0.52, 1.0, 2.9],
-  ];
-  tiers.forEach(([rad, h, y], i) => {
-    parts.push(
-      piece(new THREE.ConeGeometry(rad, h, 8, 1), "#1f4a36", {
-        p: [(r() - 0.5) * 0.08, y + h / 2, (r() - 0.5) * 0.08],
-        r: [0, r() * 6.28, 0],
-        top: "#4f8f58",
-        jitter: 0.12,
-        seed: seed * 13 + i,
-        vary: 0.12,
-      }),
-    );
-  });
+  const parts = [piece(cyl(0.07, 0.18, 3.6, 6), "#4e3422", { p: [0, 1.8, 0], top: "#634430", seed })];
+  // camadas de galhos caídos: cone baixo e largo com a borda serrilhada e caída, deixando o tronco
+  // aparecer entre uma camada e outra
+  const tiers = 5;
+  for (let i = 0; i < tiers; i++) {
+    const t = i / (tiers - 1);
+    const rad = 1.35 - t * 0.95 + r() * 0.1;
+    const h = 0.95 - t * 0.35;
+    const y = 0.75 + i * 0.6;
+    const cone = new THREE.ConeGeometry(rad, h, 9, 2);
+    // borda: pontas alternadas pra fora e pra baixo (ramos)
+    const ps = cone.attributes.position as THREE.BufferAttribute;
+    for (let v = 0; v < ps.count; v++) {
+      const x = ps.getX(v), z = ps.getZ(v), yy = ps.getY(v);
+      if (yy < -h / 2 + 0.01) {
+        const ang = Math.atan2(z, x);
+        const spike = Math.cos(ang * 9) > 0 ? 1.12 : 0.86;
+        ps.setXYZ(v, x * spike, yy - (spike > 1 ? 0.12 : 0), z * spike);
+      }
+    }
+    parts.push(piece(cone, "#1c4432", { p: [(r() - 0.5) * 0.06, y + h / 2, (r() - 0.5) * 0.06], r: [0, r() * 6.28, 0], top: "#4f8f58", jitter: 0.07, seed: seed * 13 + i, vary: 0.14 }));
+  }
+  parts.push(piece(new THREE.ConeGeometry(0.22, 0.6, 6), "#2e6a48", { p: [0, 4.05, 0], top: "#5a9a60", seed }));
   return merge(parts);
 }
 
 export function birchGeo(seed: number): THREE.BufferGeometry {
   const r = rng(seed);
-  const parts = [piece(cyl(0.09, 0.14, 2.6, 6), "#d8d2c4", { p: [0, 1.3, 0], top: "#ece8dc", jitter: 0.03, seed })];
-  for (let i = 0; i < 6; i++) {
-    const y = 0.3 + i * 0.38 + r() * 0.1;
-    parts.push(piece(new THREE.BoxGeometry(0.1, 0.04, 0.05), "#3a3430", { p: [Math.cos(i * 2.1) * 0.1, y, Math.sin(i * 2.1) * 0.1], r: [0, i * 2.1, 0], seed: seed + i }));
+  const bark = "#d8d2c4";
+  const parts = [piece(cyl(0.07, 0.13, 2.9, 6), bark, { p: [0, 1.45, 0], top: "#ece8dc", jitter: 0.03, seed })];
+  for (let i = 0; i < 7; i++) {
+    const y = 0.25 + i * 0.36 + r() * 0.1;
+    parts.push(piece(new THREE.BoxGeometry(0.12, 0.035, 0.05), "#3a3430", { p: [Math.cos(i * 2.1) * 0.09, y, Math.sin(i * 2.1) * 0.09], r: [0, i * 2.1, 0], seed: seed + i }));
   }
-  const puffs: [V3, number][] = [
-    [[0, 2.8, 0], 0.75],
-    [[0.45, 2.45, 0.2], 0.55],
-    [[-0.4, 2.55, -0.15], 0.58],
-    [[0.05, 3.35, 0.05], 0.5],
-  ];
-  puffs.forEach(([c, rad], i) => parts.push(piece(ico(rad, 1), "#5e9a3c", { p: c, top: "#c4e070", jitter: rad * 0.2, seed: seed * 17 + i, vary: 0.12 })));
+  const dark = "#4e8a34", light = "#c4e070";
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * 6.28 + r();
+    const y0 = 1.5 + i * 0.3;
+    const end: V3 = [Math.cos(a) * (0.55 + r() * 0.25), y0 + 0.7, Math.sin(a) * (0.55 + r() * 0.25)];
+    parts.push(limb([0, y0, 0], end, 0.05, 0.025, bark, seed + 30 + i));
+    leafCluster(parts, end, 0.4 + r() * 0.1, dark, light, seed * 17 + i);
+  }
+  leafCluster(parts, [0, 3.2, 0], 0.45, dark, light, seed * 17 + 8);
   return merge(parts);
 }
 
 export function bushGeo(seed: number): THREE.BufferGeometry {
   const r = rng(seed);
   const parts: THREE.BufferGeometry[] = [];
-  const puffs: [V3, number][] = [
-    [[0, 0.32, 0], 0.48],
-    [[0.42, 0.26, 0.15], 0.36],
-    [[-0.38, 0.27, -0.1], 0.38],
-    [[0.05, 0.25, 0.4], 0.32],
-  ];
-  puffs.forEach(([c, rad], i) => parts.push(piece(ico(rad, 1), "#3a6e30", { p: c, top: "#7cb84c", jitter: rad * 0.25, seed: seed * 5 + i, vary: 0.14 })));
+  leafCluster(parts, [0, 0.34, 0], 0.42, "#356a2c", "#7cb84c", seed * 5);
+  leafCluster(parts, [0.42, 0.24, 0.12], 0.28, "#356a2c", "#7cb84c", seed * 5 + 1);
   const fl = ["#f2f0f0", "#f6c8e0", "#ffd85a"][seed % 3];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     const a = r() * 6.28;
-    const rr = 0.3 + r() * 0.2;
-    parts.push(piece(ico(0.06, 0), fl, { p: [Math.cos(a) * rr, 0.45 + r() * 0.2, Math.sin(a) * rr], seed: i }));
+    const rr = 0.3 + r() * 0.25;
+    parts.push(piece(ico(0.055, 0), fl, { p: [Math.cos(a) * rr, 0.42 + r() * 0.25, Math.sin(a) * rr], seed: i }));
   }
   return merge(parts);
 }
 
+// arbusto de frutinhas (vermelhas ou azuis)
+export function berryBushGeo(seed: number): THREE.BufferGeometry {
+  const r = rng(seed);
+  const parts: THREE.BufferGeometry[] = [];
+  leafCluster(parts, [0, 0.36, 0], 0.46, "#2c5a30", "#5e9a44", seed * 7);
+  const c = seed % 2 ? "#c8283a" : "#4a4ab8";
+  for (let i = 0; i < 12; i++) {
+    const a = r() * 6.28, rr = 0.32 + r() * 0.2;
+    parts.push(piece(ico(0.045, 0), c, { p: [Math.cos(a) * rr, 0.25 + r() * 0.4, Math.sin(a) * rr], seed: i }));
+  }
+  return merge(parts);
+}
+
+// samambaia: folhas compridas e arqueadas em roseta
+export function fernGeo(seed: number): THREE.BufferGeometry {
+  const r = rng(seed);
+  const parts: THREE.BufferGeometry[] = [];
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.28 + r() * 0.4;
+    const len = 0.55 + r() * 0.25;
+    // folha: losango achatado inclinado pra fora, com a ponta caindo
+    const leaf = new THREE.OctahedronGeometry(0.5, 0);
+    parts.push(
+      piece(leaf, "#2e6a34", {
+        p: [Math.cos(a) * len * 0.45, 0.2, Math.sin(a) * len * 0.45],
+        r: [0, -a, 0.75],
+        s: [len, 0.05, 0.13],
+        top: "#78b850",
+        seed: seed * 9 + i,
+        vary: 0.16,
+      }),
+    );
+  }
+  return merge(parts);
+}
+
+// pedras: blocos facetados em camadas (estratos), com musgo em cima e lascas em volta
 export function rockGeo(seed: number): THREE.BufferGeometry {
   const r = rng(seed);
-  const parts = [
-    piece(ico(0.62, 1), "#6c6e7a", { p: [0, 0.3, 0], s: [1.15, 0.72, 0.95], top: "#a8aab4", jitter: 0.24, seed, moss: "#6c8c44", vary: 0.14 }),
-  ];
-  if (r() < 0.7) parts.push(piece(ico(0.32, 1), "#6c6e7a", { p: [0.6, 0.14, 0.3], s: [1, 0.7, 1], top: "#a8aab4", jitter: 0.12, seed: seed + 9, moss: "#6c8c44", vary: 0.14 }));
+  const parts: THREE.BufferGeometry[] = [];
+  const base = ["#6c6e7a", "#74706e", "#666a76"][seed % 3], top = ["#a8aab4", "#aca69e", "#9ea4b2"][seed % 3];
+  const kind = seed % 3;
+  if (kind === 0) {
+    // matacão: dois blocos encostados
+    parts.push(piece(new THREE.DodecahedronGeometry(0.6, 0), base, { p: [0, 0.32, 0], s: [1.2, 0.8, 1.0], r: [r(), r() * 6, r() * 0.3], top, jitter: 0.18, seed, moss: "#5e8a3c", vary: 0.16 }));
+    parts.push(piece(new THREE.DodecahedronGeometry(0.38, 0), base, { p: [0.62, 0.2, 0.28], s: [1, 0.8, 1], r: [r(), r() * 6, 0], top, jitter: 0.1, seed: seed + 9, moss: "#5e8a3c", vary: 0.16 }));
+  } else if (kind === 1) {
+    // laje em camadas
+    for (let i = 0; i < 3; i++) {
+      const w = 1.3 - i * 0.3;
+      parts.push(piece(new THREE.BoxGeometry(w, 0.28, w * 0.75, 2, 1, 2), base, { p: [(r() - 0.5) * 0.2, 0.12 + i * 0.26, (r() - 0.5) * 0.2], r: [0, r() * 0.8, (r() - 0.5) * 0.12], top, jitter: 0.12, seed: seed + i, moss: "#5e8a3c", vary: 0.12 }));
+    }
+  } else {
+    // pedra alta e lascada
+    parts.push(piece(new THREE.CylinderGeometry(0.3, 0.55, 1.2, 6, 2), base, { p: [0, 0.55, 0], r: [0.1, r() * 6, -0.12], top, jitter: 0.16, seed, moss: "#5e8a3c", vary: 0.16 }));
+    parts.push(piece(new THREE.DodecahedronGeometry(0.3, 0), base, { p: [-0.5, 0.15, 0.2], top, jitter: 0.08, seed: seed + 5, vary: 0.14 }));
+  }
+  // lascas e seixos em volta
+  for (let i = 0; i < 4; i++) {
+    const a = r() * 6.28, rr = 0.75 + r() * 0.35;
+    parts.push(piece(new THREE.TetrahedronGeometry(0.09 + r() * 0.06, 0), base, { p: [Math.cos(a) * rr, 0.03, Math.sin(a) * rr], r: [r() * 3, r() * 3, 0], top, seed: seed * 7 + i }));
+  }
+  return merge(parts);
+}
+
+// junco/taboa na beira d'água
+export function reedGeo(seed: number): THREE.BufferGeometry {
+  const r = rng(seed);
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 7; i++) {
+    const x = (r() - 0.5) * 0.45, z = (r() - 0.5) * 0.45, h = 0.7 + r() * 0.5;
+    const lean: V3 = [(r() - 0.5) * 0.25, 0, (r() - 0.5) * 0.25];
+    parts.push(piece(new THREE.ConeGeometry(0.03, h, 3), "#4a6e2e", { p: [x, h / 2, z], r: lean, top: "#a8c464", seed: seed + i }));
+    if (i < 3) parts.push(piece(cyl(0.035, 0.035, 0.18, 5), "#6a4428", { p: [x - lean[2] * h * 0.4, h * 0.82, z + lean[0] * h * 0.4], r: lean, seed: i }));
+  }
+  return merge(parts);
+}
+
+// vitória-régia / nenúfar: folha redonda com um corte, às vezes com flor
+export function lilyGeo(seed: number): THREE.BufferGeometry {
+  const r = rng(seed);
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 3; i++) {
+    const x = (r() - 0.5) * 0.9, z = (r() - 0.5) * 0.9, s = 0.22 + r() * 0.12;
+    const pad = new THREE.CylinderGeometry(s, s, 0.02, 9, 1, false, 0.4, Math.PI * 2 - 0.4);
+    parts.push(piece(pad, "#3e7a34", { p: [x, 0, z], r: [0, r() * 6, 0], top: "#6aa848", seed: seed + i, vary: 0.12 }));
+  }
+  if (seed % 2 === 0) {
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * 6.28;
+      parts.push(piece(new THREE.OctahedronGeometry(0.06, 0), "#f2c8dc", { p: [0.15 + Math.cos(a) * 0.06, 0.05, 0.1 + Math.sin(a) * 0.06], r: [0, -a, 0.6], s: [1.4, 0.6, 0.8], seed: k }));
+    }
+    parts.push(piece(ico(0.035, 0), "#ffd85a", { p: [0.15, 0.07, 0.1] }));
+  }
   return merge(parts);
 }
 
@@ -275,6 +397,118 @@ export function scarecrowGeo(): THREE.BufferGeometry {
   ]);
 }
 
+// ------------------------------------------------------------------ objetos de vila e estrada
+const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+const WOOD = "#7a5634", WOOD_T = "#94704a", WOOD_D = "#5e4129", IRON = "#4a4a54";
+
+export function crateGeo(seed: number): THREE.BufferGeometry {
+  const s = 0.62;
+  const parts = [piece(box(s, s, s), "#9a7048", { p: [0, s / 2, 0], top: "#b08458", seed, vary: 0.1 })];
+  // ripas cruzadas e quinas escuras
+  for (const z of [s / 2 + 0.01, -s / 2 - 0.01]) {
+    parts.push(piece(box(0.07, s * 1.25, 0.03), WOOD_D, { p: [0, s / 2, z], r: [0, 0, 0.78] }));
+    parts.push(piece(box(s + 0.02, 0.07, 0.03), WOOD_D, { p: [0, 0.04, z] }));
+    parts.push(piece(box(s + 0.02, 0.07, 0.03), WOOD_D, { p: [0, s - 0.04, z] }));
+  }
+  return merge(parts);
+}
+
+export function barrelGeo(seed: number): THREE.BufferGeometry {
+  const parts = [
+    piece(new THREE.CylinderGeometry(0.3, 0.3, 0.85, 10, 3), "#8a6038", { p: [0, 0.43, 0], top: "#a87a4a", seed, vary: 0.12 }),
+    piece(new THREE.CylinderGeometry(0.29, 0.29, 0.02, 10), "#6e4c30", { p: [0, 0.86, 0] }),
+  ];
+  // barriga do barril
+  const b = parts[0].attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < b.count; i++) {
+    const y = b.getY(i) - 0.43;
+    const k = 1 + 0.12 * (1 - (y / 0.425) ** 2);
+    b.setX(i, b.getX(i) * k);
+    b.setZ(i, b.getZ(i) * k);
+  }
+  parts[0].computeVertexNormals();
+  for (const y of [0.12, 0.74]) parts.push(piece(new THREE.CylinderGeometry(0.33, 0.33, 0.06, 10), IRON, { p: [0, y, 0], top: "#6a6a76" }));
+  return merge(parts);
+}
+
+export function woodpileGeo(seed: number): THREE.BufferGeometry {
+  const r = rng(seed);
+  const parts: THREE.BufferGeometry[] = [];
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 4 - row; i++) {
+      const x = (i - (3 - row) / 2) * 0.3;
+      parts.push(piece(cyl(0.14, 0.14, 1.2, 7), "#6e4c30", { p: [x, 0.14 + row * 0.25, (r() - 0.5) * 0.1], r: [Math.PI / 2, 0, 0], seed: seed + row * 5 + i }));
+      parts.push(piece(cyl(0.12, 0.12, 0.02, 7), "#d0a86e", { p: [x, 0.14 + row * 0.25, 0.61], r: [Math.PI / 2, 0, 0] }));
+    }
+  parts.push(piece(box(0.6, 0.5, 0.6), "#7a5a3a", { p: [0.95, 0.25, 0], top: "#c8a06a" })); // cepo
+  parts.push(piece(box(0.05, 0.5, 0.05), WOOD_D, { p: [0.95, 0.65, 0], r: [0, 0, 0.3] })); // cabo do machado
+  parts.push(piece(box(0.18, 0.12, 0.04), "#8a8a96", { p: [1.02, 0.86, 0], r: [0, 0, 0.3] }));
+  return merge(parts);
+}
+
+export function cartGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  // caçamba
+  parts.push(piece(box(1.3, 0.1, 2.0), WOOD, { p: [0, 0.75, 0], top: WOOD_T }));
+  for (const x of [-0.65, 0.65]) parts.push(piece(box(0.06, 0.45, 2.0), WOOD, { p: [x, 1.0, 0], top: WOOD_T }));
+  for (const z of [-1, 1]) parts.push(piece(box(1.3, 0.45, 0.06), WOOD, { p: [0, 1.0, z], top: WOOD_T }));
+  // rodas com raios
+  for (const x of [-0.75, 0.75]) {
+    parts.push(piece(new THREE.TorusGeometry(0.45, 0.06, 4, 12), WOOD_D, { p: [x, 0.46, 0.25], r: [0, Math.PI / 2, 0] }));
+    for (let k = 0; k < 4; k++) parts.push(piece(box(0.04, 0.85, 0.05), WOOD_D, { p: [x, 0.46, 0.25], r: [(k / 4) * Math.PI, 0, 0] }));
+  }
+  parts.push(piece(box(1.7, 0.07, 0.07), IRON, { p: [0, 0.46, 0.25] }));
+  // varais
+  for (const x of [-0.4, 0.4]) parts.push(piece(box(0.07, 0.07, 1.6), WOOD_D, { p: [x, 0.62, 1.7], r: [0.25, 0, 0] }));
+  // carga: sacos e feno
+  parts.push(piece(ico(0.32, 1), "#d8c49a", { p: [-0.25, 1.05, -0.4], s: [1, 0.8, 1.2], jitter: 0.05, top: "#ecdcb4" }));
+  parts.push(piece(ico(0.3, 1), "#c8b48a", { p: [0.25, 1.05, -0.6], s: [1, 0.8, 1.2], jitter: 0.05, top: "#e4d4aa" }));
+  parts.push(piece(ico(0.4, 1), "#c8a24a", { p: [0.1, 1.0, 0.45], s: [1.3, 0.6, 1], jitter: 0.08, top: "#e4c46a", vary: 0.16 }));
+  return merge(parts);
+}
+
+// poste de lampião (a chama/luz vem à parte)
+export function lampPostGeo(): THREE.BufferGeometry {
+  return merge([
+    piece(box(0.4, 0.2, 0.4), "#7a7480", { p: [0, 0.1, 0], top: "#9a96a2" }),
+    piece(cyl(0.06, 0.08, 2.4, 6), WOOD_D, { p: [0, 1.3, 0], top: WOOD }),
+    piece(box(0.6, 0.06, 0.06), WOOD_D, { p: [0.25, 2.4, 0] }),
+    piece(box(0.26, 0.3, 0.26), IRON, { p: [0.5, 2.15, 0], top: "#6a6a76" }),
+    piece(box(0.18, 0.2, 0.18), "#ffd88a", { p: [0.5, 2.13, 0] }),
+    piece(new THREE.ConeGeometry(0.22, 0.16, 4), IRON, { p: [0.5, 2.38, 0], r: [0, Math.PI / 4, 0] }),
+  ]);
+}
+
+// pequeno oratório de beira de estrada
+export function shrineGeo(): THREE.BufferGeometry {
+  return merge([
+    piece(box(0.9, 0.3, 0.7), "#7a7c88", { p: [0, 0.15, 0], top: "#9a9caa", jitter: 0.03, moss: "#6c8c44" }),
+    piece(box(0.6, 1.2, 0.45), "#8a8c98", { p: [0, 0.9, 0], top: "#a8aab4", jitter: 0.02 }),
+    piece(box(0.36, 0.5, 0.1), "#3a3440", { p: [0, 1.05, 0.2] }),
+    piece(new THREE.OctahedronGeometry(0.1, 0), "#f0c84a", { p: [0, 1.05, 0.26], s: [1, 1.3, 0.4] }),
+    piece(new THREE.ConeGeometry(0.55, 0.45, 4), "#8a3a2e", { p: [0, 1.72, 0], r: [0, Math.PI / 4, 0], top: "#b04a36" }),
+    piece(ico(0.08, 0), "#f4f2ee", { p: [0.25, 0.36, 0.3] }),
+    piece(ico(0.07, 0), "#ffd65a", { p: [-0.22, 0.35, 0.28] }),
+    piece(cyl(0.04, 0.04, 0.12, 5), "#efe6d2", { p: [0.05, 0.36, 0.3] }),
+  ]);
+}
+
+// barco a remo virado pro lado
+export function boatGeo(): THREE.BufferGeometry {
+  // casco: fundo chato + costados inclinados + proa em cunha (tudo fechado)
+  const parts: THREE.BufferGeometry[] = [];
+  parts.push(piece(box(0.9, 0.08, 2.2), "#5e4129", { p: [0, 0.1, -0.2] }));
+  for (const sx of [-1, 1]) parts.push(piece(box(0.08, 0.45, 2.3), "#7a5634", { p: [sx * 0.5, 0.32, -0.2], r: [0, 0, sx * -0.35], top: "#9a7048" }));
+  parts.push(piece(box(1.1, 0.45, 0.08), "#7a5634", { p: [0, 0.32, -1.35], r: [0.3, 0, 0], top: "#9a7048" }));
+  const bow = new THREE.ConeGeometry(0.62, 1.0, 4, 1);
+  parts.push(piece(bow, "#7a5634", { p: [0, 0.32, 1.35], r: [Math.PI / 2, Math.PI / 4, 0], s: [1, 1, 0.75], top: "#9a7048" }));
+  parts.push(piece(box(1.05, 0.06, 0.28), WOOD_T, { p: [0, 0.45, 0.2] }));
+  parts.push(piece(box(1.05, 0.06, 0.28), WOOD_T, { p: [0, 0.45, -0.8] }));
+  parts.push(piece(box(0.06, 0.06, 2.0), WOOD_D, { p: [0.15, 0.5, -0.2], r: [0, 0.25, 0] }));
+  parts.push(piece(box(0.2, 0.04, 0.5), WOOD_D, { p: [0.37, 0.5, 0.75], r: [0, 0.25, 0] }));
+  return merge(parts);
+}
+
 // ------------------------------------------------------------------ texturas pintadas pixel a pixel
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.5);
 
@@ -311,7 +545,8 @@ const PAL = {
   dirt: ["#6e5034", "#7e5e3e", "#8f6e48", "#a07e56", "#b08e64"].map(hex),
   soil: ["#5e4430", "#6c5038", "#7a5c40", "#8a6a48"].map(hex),
   sand: ["#a8966a", "#b8a678", "#c8b688"].map(hex),
-  bed: ["#2e4a4a", "#355654", "#3c6260"].map(hex),
+  bed: ["#22383e", "#2a4448", "#325050", "#3a5c58"].map(hex),
+  wet: ["#5a5e48", "#6a6c52", "#7a7a5c", "#8c8a68"].map(hex),
   pebble: [hex("#8a8690"), hex("#a8a4ae"), hex("#6a6670")],
   flowers: ["#f4f2ee", "#ffd65a", "#f49ac2", "#9ab8ff"].map(hex),
   leaf: ["#8a5a2a", "#a86e30", "#6e4a26"].map(hex),
@@ -351,8 +586,12 @@ export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: num
       const big = n1(x / 7, z / 7) * 0.6 + n2(x / 2.2, z / 2.2) * 0.3 + n3(x / 0.7, z / 0.7) * 0.1;
       const w = f.water(x, z);
       if (w.depth > 0) {
-        // leito do rio/lago (a água por cima é uma malha animada)
-        put(i, pick(PAL.bed, 0.6 - w.depth * 0.5 + (big - 0.5) * 0.4, gz, gx));
+        // leito do rio/lago (a água por cima é uma malha animada): areia molhada e seixos no raso,
+        // lodo escuro no fundo
+        if (w.depth < 0.42 + (n3(x * 1.5, z * 1.5) - 0.5) * 0.12) {
+          put(i, pick(PAL.wet, 0.75 - w.depth * 1.2 + (big - 0.5) * 0.5, gz, gx));
+          if (q < 0.05) put(i, PAL.pebble[Math.floor(th(gz, gx) * 3)]);
+        } else put(i, pick(PAL.bed, 0.75 - w.depth * 0.7 + (big - 0.5) * 0.4, gz, gx));
         continue;
       }
       const rd = f.nearestRoad(x, z);

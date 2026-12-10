@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { PixelRenderer } from "./render";
 import { PLAYER_START, SPAWN_ZONES, WORLD_HALF, buildWorld, type Torch, type WorldBuild } from "./world";
 import type { ObstacleGrid } from "../sim/collision";
-import { BRIDGE, areaAt } from "../sim/data/vale";
+import { BRIDGE, LAKE, PIER, areaAt, pushFromDeepWater, waterAt } from "../sim/data/vale";
 import { VFX, WAVE_SPEED } from "./vfx";
 import { Overlay } from "./overlay";
 import { Input, type Action } from "./input";
@@ -239,7 +239,7 @@ export class Game implements GameCtx {
     this.say(`Bem-vindo a Valdera, ${this.ch.d.name}. Os lobos rondam a orla da floresta a oeste.`, "#ffd47f");
 
     (window as unknown as { __valdera: Game }).__valdera = this;
-    (window as unknown as { __vale: unknown }).__vale = { BRIDGE };
+    (window as unknown as { __vale: unknown }).__vale = { BRIDGE, PIER, LAKE };
   }
 
   start() {
@@ -446,7 +446,7 @@ export class Game implements GameCtx {
       const r = Math.sqrt(this.rng.next()) * z.radius;
       cx = z.x + Math.cos(a) * r;
       cz = z.z + Math.sin(a) * r;
-      if (this.grid.free(cx, cz, 1.2) && Math.hypot(cx - this.player.pos.x, cz - this.player.pos.z) > 9) break;
+      if (this.grid.free(cx, cz, 1.2) && waterAt(cx, cz).inside < -1.5 && Math.hypot(cx - this.player.pos.x, cz - this.player.pos.z) > 9) break;
     }
     const pack = this.rng.int(1, 1e9);
     const [lo, hi] = z.levels;
@@ -854,6 +854,7 @@ export class Game implements GameCtx {
       this.projectiles.update(dt, this);
       this.resolveCollisions();
       this.updateWaves(dt);
+      this.splashes(dt);
       // sentado descansando: regeneração 3× mais rápida (fora de combate)
       const inCombat = this.now - this.lastCombat < 5;
       this.ch.regen(dt * (this.player.sitting && !inCombat ? 3 : 1), inCombat);
@@ -971,9 +972,29 @@ export class Game implements GameCtx {
     this.overlay.update(realDt, this.camera, this.cssW, this.cssH);
   }
 
+  // andando no raso: marolinhas em volta das pernas (jogador e monstros perto)
+  private splashT = 0;
+  private lastSplashPos = new THREE.Vector3();
+  private splashes(dt: number) {
+    this.splashT -= dt;
+    if (this.splashT > 0) return;
+    this.splashT = 0.22;
+    const p = this.player.pos;
+    const moved = p.distanceTo(this.lastSplashPos) > 0.15;
+    this.lastSplashPos.copy(p);
+    if (moved && p.y < 0.2 && waterAt(p.x, p.z).inside > 0.05) this.vfx.ring(p, 0.75, 0.6, "#cfeaf2", 0.15, 0.0);
+    for (const e of this.enemies) {
+      if (!e.alive || e.pos.distanceTo(p) > 14) continue;
+      if (waterAt(e.pos.x, e.pos.z).inside > 0.05 && e.sim.state !== "idle") this.vfx.ring(e.pos, 0.6 + e.radius, 0.6, "#cfeaf2", 0.15, 0.0);
+    }
+  }
+
   private resolveCollisions() {
     const pl = this.player;
-    const solid = (o: { x: number; z: number }, r: number) => this.grid.push(o, r);
+    const solid = (o: { x: number; z: number }, r: number) => {
+      this.grid.push(o, r);
+      pushFromDeepWater(o);
+    };
     solid(pl.pos, 0.35);
     for (let i = 0; i < this.enemies.length; i++) {
       const a = this.enemies[i];

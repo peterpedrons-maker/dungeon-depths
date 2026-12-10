@@ -311,15 +311,20 @@ const DEFS: Record<string, ClipDef> = {
       { t: 1.6, p: STANCE },
     ],
   },
+  // corrida em 8 tempos: contato → amortece → passagem → impulso, pra cada perna
   run: {
-    dur: 0.56,
+    dur: 0.6,
     loop: true,
     keys: [
-      { t: 0, p: runPose(1, -0.06) , e: "lin" },
-      { t: 0.14, p: runPass(1), e: "lin" },
-      { t: 0.28, p: runPose(-1, -0.06), e: "lin" },
-      { t: 0.42, p: runPass(-1), e: "lin" },
-      { t: 0.56, p: runPose(1, -0.06), e: "lin" },
+      { t: 0, p: runPose(1, -0.03), e: "lin" },
+      { t: 0.075, p: runDown(1), e: "lin" },
+      { t: 0.15, p: runPass(1), e: "lin" },
+      { t: 0.225, p: runUp(1), e: "lin" },
+      { t: 0.3, p: runPose(-1, -0.03), e: "lin" },
+      { t: 0.375, p: runDown(-1), e: "lin" },
+      { t: 0.45, p: runPass(-1), e: "lin" },
+      { t: 0.525, p: runUp(-1), e: "lin" },
+      { t: 0.6, p: runPose(1, -0.03), e: "lin" },
     ],
   },
   jump: {
@@ -1198,6 +1203,58 @@ function runPose(side: 1 | -1, h: number): PoseDef {
   } as PoseDef;
 }
 
+// pé da frente acabou de pisar: joelho dobra pra amortecer, corpo desce e o quadril cai pro lado livre
+function runDown(side: 1 | -1): PoseDef {
+  const stance = side === 1 ? "L" : "R";
+  const swing = side === 1 ? "R" : "L";
+  return {
+    h: -0.085,
+    hips: [9, 5 * side, -4 * side],
+    spine: [12, 0, 0],
+    chest: [0, -6 * side, 3 * side],
+    head: [-15, 5 * side, 0],
+    upperArmR: [24, 0, -18],
+    foreArmR: [-38, 0, 0],
+    handR: [130, 0, 0],
+    upperArmL: [side === 1 ? 30 : -30, 0, 10],
+    foreArmL: [side === 1 ? -40 : -70, 0, 0],
+    [`thigh${stance}`]: [-24, 0, 0],
+    [`shin${stance}`]: [38, 0, 0],
+    [`foot${stance}`]: [-8, 0, 0],
+    [`thigh${swing}`]: [28, 0, 0],
+    [`shin${swing}`]: [95, 0, 0],
+    [`foot${swing}`]: [-25, 0, 0],
+    [`toe${swing}`]: [-20, 0, 0],
+    clavicleL: [0, side === 1 ? -6 : 6, 0],
+  } as PoseDef;
+}
+
+// impulso: a perna de apoio empurra o chão pra trás na ponta do pé e o corpo sobe
+function runUp(side: 1 | -1): PoseDef {
+  const stance = side === 1 ? "L" : "R";
+  const swing = side === 1 ? "R" : "L";
+  return {
+    h: 0.045,
+    hips: [8, -3 * side, 2 * side],
+    spine: [9, 0, 0],
+    chest: [0, 4 * side, 0],
+    head: [-13, -3 * side, 0],
+    upperArmR: [22, 0, -18],
+    foreArmR: [-38, 0, 0],
+    handR: [130, 0, 0],
+    upperArmL: [side === 1 ? -25 : 25, 0, 10],
+    foreArmL: [side === 1 ? -70 : -40, 0, 0],
+    [`thigh${stance}`]: [24, 0, 0],
+    [`shin${stance}`]: [12, 0, 0],
+    [`foot${stance}`]: [-30, 0, 0],
+    [`toe${stance}`]: [-30, 0, 0],
+    [`thigh${swing}`]: [-62, 0, 0],
+    [`shin${swing}`]: [70, 0, 0],
+    [`foot${swing}`]: [5, 0, 0],
+    clavicleL: [0, side === 1 ? 6 : -6, 0],
+  } as PoseDef;
+}
+
 function runPass(side: 1 | -1): PoseDef {
   const stance = side === 1 ? "L" : "R";
   const swing = side === 1 ? "R" : "L";
@@ -1584,7 +1641,8 @@ function runCarry(arms: (side: number, phase: number) => PoseDef): ClipDef {
   return {
     dur: base.dur,
     loop: true,
-    keys: base.keys.map((k, i) => ({ ...k, p: P(k.p, arms(i % 2 === 0 ? (i % 4 === 0 ? 1 : -1) : 0, i)) })),
+    // lado da passada contínuo (1 = perna esquerda à frente, -1 = direita), pros braços acompanharem
+    keys: base.keys.map((k, i) => ({ ...k, p: P(k.p, arms(Math.round(Math.cos((i * Math.PI) / 4) * 100) / 100, i)) })),
   };
 }
 // montante/machado: arma deitada no ombro direito, mão esquerda segura o cabo (IK)

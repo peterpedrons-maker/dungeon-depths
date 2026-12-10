@@ -1,13 +1,15 @@
 import * as THREE from "three";
 import { animeMaterial } from "./materials";
 import {
-  birchGeo, bushGeo, flowerGeo, hayGeo, logGeo, merge, mushroomGeo, oakGeo, paintGround, piece, pineGeo, plankTexture,
-  plasterTexture, rockGeo, rng, scarecrowGeo, stoneTexture, stumpGeo, texturedBox, tuftGeo, waterTexture, wheatGeo,
+  barrelGeo, berryBushGeo, birchGeo, boatGeo, bushGeo, cartGeo, crateGeo, fernGeo, flowerGeo, hayGeo, lampPostGeo, lilyGeo,
+  logGeo, merge, mushroomGeo, oakGeo, paintGround, piece, pineGeo, plankTexture, plasterTexture, reedGeo, rockGeo, rng,
+  scarecrowGeo, shrineGeo, stoneTexture, stumpGeo, texturedBox, tuftGeo, wheatGeo, woodpileGeo,
 } from "./props";
 import { ObstacleGrid, type Obstacle } from "../sim/collision";
+import { buildWater } from "./water";
 import {
-  BRIDGE, CAMP, FARM, LAKE, MAP_HALF, MILL, NORTH_EXIT, PLAYER_START as START, SPAWN_ZONES, STONES, WALL_Z, WHEAT_FIELDS,
-  forest, inWheat, lakeR, nearestRoad, onRoad, plaza, riverW, riverZ, roadX, water,
+  BRIDGE, CAMP, FARM, MAP_HALF, MILL, NORTH_EXIT, PLAYER_START as START, SPAWN_ZONES, STONES, WALL_Z, WHEAT_FIELDS,
+  PIER, SHALLOW, forest, inWheat, nearestRoad, onPier, onRoad, plaza, roadX, water, waterAt,
 } from "../sim/data/vale";
 
 // Vale do Trigal: 320 × 320 m (traçado em sim/data/vale.ts). Aqui só se constrói o desenho.
@@ -175,62 +177,10 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   const ground = new GroundChunks(g);
   ground.update(START.x, START.z, 1e9, 12);
 
-  // ---- água: rio e lago (malhas com textura que desliza)
-  const wtex = waterTexture();
-  const wmat = animeMaterial({ vertexColors: false });
-  wmat.map = wtex;
-  wmat.transparent = true;
-  wmat.opacity = 0.9;
-  {
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-    const xs: number[] = [];
-    for (let x = -MAP_HALF - 14; x < LAKE.x - 2; x += 1.5) xs.push(x);
-    xs.forEach((x, i) => {
-      const zc = riverZ(x), w = riverW(x) + 0.15;
-      pos.push(x, -0.02, zc - w, x, -0.02, zc + w);
-      uv.push(x / 5, (zc - w) / 5, x / 5, (zc + w) / 5);
-      if (i > 0) {
-        const a = (i - 1) * 2;
-        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-    });
-    // lago: leque de triângulos com borda irregular
-    const c0 = pos.length / 3;
-    pos.push(LAKE.x, -0.02, LAKE.z);
-    uv.push(LAKE.x / 5, LAKE.z / 5);
-    const SEG = 64;
-    for (let s = 0; s <= SEG; s++) {
-      const a = (s / SEG) * Math.PI * 2;
-      const r = lakeR(a) + 0.2;
-      const x = LAKE.x + Math.cos(a) * r, z = LAKE.z + Math.sin(a) * r;
-      pos.push(x, -0.02, z);
-      uv.push(x / 5, z / 5);
-      if (s > 0) idx.push(c0, c0 + s + 1, c0 + s);
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-    geo.setIndex(idx);
-    geo.computeVertexNormals();
-    // normais pra cima (a ordem dos triângulos pode variar)
-    const n = geo.attributes.normal;
-    for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
-    const wm = new THREE.Mesh(geo, wmat);
-    wm.receiveShadow = true;
-    g.add(wm);
-  }
-  // a água bloqueia: círculos ao longo do rio (menos na ponte) e enchendo o lago
-  for (let x = -MAP_HALF - 10; x < LAKE.x - 4; x += 1.2) {
-    const dxb = Math.abs(x - BRIDGE.x);
-    let r = riverW(x) - 0.35;
-    if (dxb < BRIDGE.halfW + r + 0.4) r = Math.min(r, dxb - BRIDGE.halfW - 0.4);
-    if (r > 0.45) block(x, riverZ(x), r);
-  }
-  block(LAKE.x, LAKE.z, LAKE.r - 3.6);
-  for (let a = 0; a < Math.PI * 2; a += Math.PI / 14) {
-    const r = lakeR(a) - 2.2;
-    block(LAKE.x + Math.cos(a) * r, LAKE.z + Math.sin(a) * r, 2.0);
-  }
+  // ---- água: rio com correnteza e lago parado (shader próprio). Quem bloqueia a água funda é
+  // sim/data/vale.ts (pushFromDeepWater); o raso dá pra pisar.
+  const waterMesh = buildWater();
+  g.add(waterMesh.mesh);
 
   // ---- ponte de madeira sobre o Rio Manso
   {
@@ -243,6 +193,10 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
       parts.push(piece(new THREE.BoxGeometry(0.1, 0.1, L * 2), "#6a4a2e", { p: [sx * W, 1.13, 0], top: "#8a6440" }));
     }
     g.add(mesh(merge(parts), mat, BRIDGE.x, 0, BRIDGE.z, BRIDGE.ang));
+    // os corrimãos seguram quem anda na ponte (senão dava pra pular de lado no rio)
+    const ca = Math.cos(BRIDGE.ang), sa = Math.sin(BRIDGE.ang);
+    for (const sx of [-1, 1])
+      for (let t = -L + 0.3; t <= L - 0.3; t += 0.45) block(BRIDGE.x + ca * sx * (W + 0.15) + sa * t, BRIDGE.z - sa * sx * (W + 0.15) + ca * t, 0.18);
   }
 
   // ---- muralha de Tresvias (sul): pedra com ameias, torres redondas com telhado e o portão
@@ -545,6 +499,92 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     for (let x = -14; x <= 14; x += 2) block(NORTH_EXIT.x + x, NORTH_EXIT.z - 4, 1.1);
   }
 
+  // ---- objetos de vila e estrada (o que faz o lugar parecer habitado, sem lotar)
+  {
+    const crate = crateGeo(1), barrel = barrelGeo(2), pile = woodpileGeo(3);
+    const at = (geo: THREE.BufferGeometry, x: number, z: number, ry: number, r: number, y = -0.05) => {
+      g.add(mesh(geo, mat, x, y, z, ry));
+      if (r > 0) block(x, z, r);
+    };
+    // sítio: carroça, lenha, caixotes e barris encostados na casa
+    const hx = FARM.x, hz = FARM.z;
+    at(cartGeo(), hx + 7.5, hz + 4.5, 0.6, 1.2);
+    at(pile, hx - 5.5, hz - 3.2, 0.15, 0.9);
+    at(crate, hx + 4.2, hz + 3.0, 0.2, 0.4);
+    at(crate, hx + 4.9, hz + 2.6, 0.9, 0.4);
+    at(crate, hx + 4.5, hz + 2.8, 0.5, 0, 0.57);
+    at(barrel, hx + 3.6, hz + 2.2, 0, 0.35);
+    at(barrel, hx - 3.9, hz + 2.8, 0, 0.35);
+    at(barrel, MILL.x - 2.4, MILL.z + 1.6, 0, 0.35);
+    at(crate, MILL.x - 2.2, MILL.z + 2.4, 0.4, 0.4);
+    // perto do portão: barracas de mercador fechadas viram caixotes/barris empilhados
+    for (const [x, z, ry, k] of [[-6.5, WALL_Z - 3.2, 0.2, 0], [-7.3, WALL_Z - 2.6, 0.8, 1], [6.8, WALL_Z - 3.0, 0, 1], [7.6, WALL_Z - 3.6, 0.5, 0], [-6.9, WALL_Z - 4.2, 0, 2]] as const)
+      at(k === 0 ? crate : k === 1 ? barrel : pile, x, z, ry, k === 2 ? 0.9 : 0.4);
+    // acampamento: lenha e caixote
+    at(pile, CAMP.x - 6, CAMP.z - 3, 1.2, 0.9);
+    at(crate, CAMP.x + 2.5, CAMP.z + 5.5, 0.3, 0.4);
+    // oratórios na beira da estrada
+    const shrine = shrineGeo();
+    for (const z of [118, 40, -70, -120]) {
+      const x = roadX(z) + (z % 2 ? -3 : 3);
+      at(shrine, x, z, z % 2 ? 1.4 : -1.4, 0.5);
+    }
+  }
+
+  // lampiões ao longo da estrada perto da cidade (com luzinha que tremula)
+  {
+    const lamp = lampPostGeo();
+    const flameGeo = new THREE.BoxGeometry(0.12, 0.14, 0.12);
+    const flameMat = new THREE.MeshBasicMaterial({ color: "#ffd88a" });
+    for (const z of [154, 140, 126, 112]) {
+      const side = z % 28 === 0 ? 1 : -1;
+      const x = roadX(z) + side * 2.5;
+      const ry = side > 0 ? Math.PI : 0;
+      g.add(mesh(lamp, mat, x, -0.05, z, ry));
+      block(x, z, 0.25);
+      const fx = x + Math.cos(ry) * 0.5, fz = z - Math.sin(ry) * 0.5;
+      const flame = new THREE.Mesh(flameGeo, flameMat);
+      flame.position.set(fx, 2.08, fz);
+      g.add(flame);
+      const light = new THREE.PointLight("#ffc070", 3, 6, 1.6);
+      light.position.set(fx, 2.0, fz);
+      g.add(light);
+      torches.push({ light, flame, pos: flame.position.clone(), seed: z * 0.37 });
+    }
+  }
+
+  // ---- Lago Espelho: píer de madeira com um barco, juncos e nenúfares
+  {
+    const { x: px, z: pz, fx, fz, ry, len } = PIER;
+    const parts: THREE.BufferGeometry[] = [];
+    for (let t = -1.5; t < len; t += 0.4)
+      parts.push(piece(new THREE.BoxGeometry(1.6, 0.1, 0.36), "#7a5634", { p: [0, 0.08, t], top: "#94704a", seed: Math.round(t * 10) + 300, vary: 0.16 }));
+    for (let t = 0; t < len; t += 2) for (const sx of [-0.75, 0.75]) parts.push(piece(new THREE.CylinderGeometry(0.1, 0.1, 1.0, 6), "#4e3422", { p: [sx, -0.2, t + 0.2], top: "#6a4a30" }));
+    g.add(mesh(merge(parts), mat, px, -0.05, pz, ry));
+    // o píer é chão firme: blocos nas laterais seguram quem anda nele
+    for (let t = 0.5; t < len; t += 0.5) for (const sx of [-1, 1]) block(px + fx * t + fz * sx * 1.05, pz + fz * t - fx * sx * 1.05, 0.2);
+    block(px + fx * (len + 0.3), pz + fz * (len + 0.3), 0.6);
+    g.add(mesh(boatGeo(), mat, px + fx * (len - 1.5) + fz * 2.5, -0.28, pz + fz * (len - 1.5) - fx * 2.5, ry + 0.15));
+  }
+  const reeds = variants(reedGeo, [1, 2, 3]);
+  const lilies = variants(lilyGeo, [2, 3, 4]);
+  const wetRocks = variants(rockGeo, [6, 9]);
+  for (let i = 0; i < 9000; i++) {
+    const x = -MAP_HALF + rnd() * (MAP_HALF * 2), z = -30 + rnd() * 110;
+    const w = waterAt(x, z);
+    if (w.inside < -1.2 || onRoad(x, z, 1.5) || Math.abs(z - BRIDGE.z) < BRIDGE.halfLen + 2 && Math.abs(x - BRIDGE.x) < 4) continue;
+    if (onPier(x, z, 0.5)) continue;
+    if (w.inside < 0.6 && rnd() < 0.35) reeds.add(mtx(x, -0.06, z, 0.8 + rnd() * 0.5, rnd() * 6.28), rnd());
+    else if (w.kind === "lake" && w.inside > 2.5 && rnd() < 0.08) lilies.add(mtx(x, 0.0, z, 0.9 + rnd() * 0.5, rnd() * 6.28), rnd());
+    else if (w.kind === "river" && w.inside > 0.3 && w.inside < SHALLOW && rnd() < 0.02 && grid.free(x, z, 0.3, 0.6)) {
+      wetRocks.add(mtx(x, -0.18, z, 0.45 + rnd() * 0.3, rnd() * 6.28, 0.6), rnd());
+      block(x, z, 0.3);
+    }
+  }
+  reeds.build(g, mat, false);
+  lilies.build(g, mat, false);
+  wetRocks.build(g, mat);
+
   // ---- vegetação espalhada pelo vale
   const clear = (x: number, z: number, pad: number) => {
     if (onRoad(x, z, pad) || inWheat(x, z) || plaza(x, z) > 0) return false;
@@ -581,7 +621,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   oaks.build(g, mat);
   birches.build(g, mat);
 
-  const rocks = variants(rockGeo, [4, 15, 27]);
+  const rocks = variants(rockGeo, [3, 4, 5, 15, 26, 27]);
   for (let i = 0; i < 420; i++) {
     const x = (rnd() - 0.5) * MAP_HALF * 1.95, z = (rnd() - 0.5) * MAP_HALF * 1.95;
     if (!clear(x, z, 1.5)) continue;
@@ -593,13 +633,19 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   rocks.build(g, mat);
 
   const bushes = variants(bushGeo, [1, 2, 3]);
+  const berries = variants(berryBushGeo, [1, 2]);
+  const ferns = variants(fernGeo, [1, 2, 3]);
   const stumps: THREE.Matrix4[] = [], logs: THREE.Matrix4[] = [], shrooms: THREE.Matrix4[] = [];
-  for (let i = 0; i < 1600; i++) {
+  for (let i = 0; i < 2600; i++) {
     const x = (rnd() - 0.5) * MAP_HALF * 1.98, z = (rnd() - 0.5) * MAP_HALF * 1.98;
     if (!clear(x, z, 1.2)) continue;
     const f = forest(x, z);
     const q = rnd();
-    if (q < 0.55) bushes.add(mtx(x, -0.05, z, 0.7 + rnd() * 0.6, rnd() * 6.28), rnd());
+    if (q < 0.55) {
+      if (f > 0.35 && rnd() < 0.6) ferns.add(mtx(x, -0.05, z, 0.9 + rnd() * 0.6, rnd() * 6.28), rnd());
+      else if (rnd() < 0.18) berries.add(mtx(x, -0.05, z, 0.8 + rnd() * 0.4, rnd() * 6.28), rnd());
+      else bushes.add(mtx(x, -0.05, z, 0.7 + rnd() * 0.6, rnd() * 6.28), rnd());
+    }
     else if (q < 0.65 && grid.free(x, z, 0.35, 0.5)) {
       stumps.push(mtx(x, -0.05, z, 0.8 + rnd() * 0.5, rnd() * 6.28));
       block(x, z, 0.35);
@@ -609,6 +655,8 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     } else if (f > 0.3 || q < 0.8) shrooms.push(mtx(x, -0.03, z, 0.9 + rnd() * 0.6, rnd() * 6.28));
   }
   bushes.build(g, mat, false);
+  berries.build(g, mat, false);
+  ferns.build(g, mat, false);
   g.add(instanced(stumpGeo(1), mat, stumps), instanced(logGeo(2), mat, logs), instanced(mushroomGeo(3), mat, shrooms, false));
 
   const tufts = variants(tuftGeo, [1, 2]);
@@ -678,7 +726,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     minimap,
     update(dt, focus) {
       t += dt;
-      wtex.offset.set(t * 0.06, Math.sin(t * 0.7) * 0.02);
+      waterMesh.update(t);
       // nos primeiros segundos pinta mais rápido (o chão em volta do início)
       ground.update(focus.x, focus.z, t < 3 ? 40 : 6);
     },
