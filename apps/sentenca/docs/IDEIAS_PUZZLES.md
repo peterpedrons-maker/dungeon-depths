@@ -1,0 +1,43 @@
+# Ideias de puzzle para os capítulos 3 em diante
+
+Banco de ideias, conversado com o Pedro em 11/12. Nada aqui está aprovado como sala: cada ideia passa pelo `enigmista` (solução única, sorte
+ínfima, testar à força caro, nenhuma dica de mecânica, a régua de `docs/DIFICULDADE.md`) e nasce da PLANTA do capítulo (regra acima das outras,
+`CLAUDE.md`). Os capítulos 1 e 2 ficam como estão.
+
+**O princípio (Pedro):** coisas que parecem simples (espelhos, alavancas, água, sinos) ficam boas quando se juntam com os glifos. O dado é o
+centro, mas não precisa estar em 100% das salas: algumas são só língua, espaço ou personagens.
+
+## A língua como interface (a ideia do Pedro: o painel de glifos)
+A sala tem uma máquina simples, e o painel que a controla é escrito só em glifos, sem «girar à direita». O jogador aprende as palavras do painel
+**pelo efeito** (aperta, vê o que acontece, anota no caderno), como no The Witness, e depois a mesma palavra volta em contextos mais difíceis
+(palavra ensinada, nada de pegar leve).
+
+1. **A luz do furo até a porta (Pedro).** Um dos furos redondos de luz (a lore dos 21) bate num pilar com espelho; vários pilares com espelhos,
+   em alturas diferentes; a porta tem um disco (o sol, ou algo da história: o círculo do furo, a face do dado que o furo desenha no mapa). O
+   console elevado no centro move os pilares: girar, inclinar, subir e descer, e cada botão é um glifo. Camadas de dificuldade: um botão mexe
+   dois pilares de uma vez; a altura importa (o raio tem de passar por cima de um e por baixo de outro); um espelho só se alcança subindo o pilar
+   do lado; o raio também acende braseiros pelo caminho (Fogo sem o dado).
+2. **As comportas.** Canais de água com comportas de glifos (ABRIR, FECHAR, números): o nível da água sobe e desce, boia plataformas, apaga
+   braseiros baixos, faz pesar um prato (liga com o Peso).
+3. **Os sinos.** Sinos de tamanhos diferentes; uma partitura de glifos na parede; o Eco da sala devolve as notas atrasadas, e a ordem tem de
+   contar com a repetição.
+4. **A engrenagem.** Um mecanismo de rodas dentadas marcadas com números da língua; é preciso escolher as rodas para que a última dê o número de
+   voltas que a porta pede (a conta está na engrenagem, não na parede).
+5. **A cabine.** Um elevador ou vagonete com painel de glifos de direção e números; os andares e trilhos formam um labirinto vertical.
+6. **O projetor de sombras.** Uma lanterna giratória com placas recortadas em glifos; girar e trocar as placas para projetar a frase certa no lugar
+   certo da parede.
+7. **As cordas de nós (os Contáveis).** Cordas com nós que guardam números (como um quipu): ler os números dos nós e dar nós para responder. É a
+   escrita mais antiga do povo que conta.
+8. **O ábaco do Contador.** Pedras correndo em varas, na sala dele; o número formado é dito por ele com os pontos da cabeça.
+
+## Língua, espaço e personagens (sem o dado)
+9. **Os braseiros-palavra (Pedro).** Cada braseiro tem uma palavra; a ordem de acender forma a frase que a Casa lê, e ela tem de ser VERDADEIRA
+   sobre a sala (a resposta está no que se vê, não na parede).
+10. **As testemunhas que mentem (cap. 3).** Os ecos repetem frases sobre o crime; algumas são BOATO; cruzar o que dizem com o que a sala mostra.
+11. **A escrita que só existe de um ponto.** Pedaços de um glifo espalhados (racha, borda de arco, sombra) que se alinham de um lugar só.
+12. **Escrever andando.** Num chão de cinza, o rastro dos passos é lido como glifo; variação: traço contínuo sem repetir caminho.
+13. **A palavra que ninguém ensinou.** Uma palavra nova montada de partes conhecidas (como ESPERAR = FICAR + DEPOIS); deduzir e responder.
+14. **O Contador como peça.** Ele conta o que o jogador faz (passos, fogos, pedras); fazê-lo chegar a um número; ele erra de propósito numa
+    condição, e achar qual é a sala.
+15. **A resposta em outra sala.** Pela janela, no reflexo, num quadro de outro capítulo: a planta pensada para uma sala ver a outra.
+16. **A Casa que repete.** A sala devolve a ação do jogador dez segundos depois, em outro lugar; agir pensando na repetição.
