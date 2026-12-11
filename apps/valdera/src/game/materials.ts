@@ -27,7 +27,7 @@ let gradient2: THREE.DataTexture | null = null;
 export function animeGradient(): THREE.DataTexture {
   if (gradient2) return gradient2;
   // 3 tons: sombra funda, meia-sombra no terminador e luz — mais volume que 2 tons
-  const data = new Uint8Array([108, 168, 255, 255]);
+  const data = new Uint8Array([96, 164, 255, 255]);
   gradient2 = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
   gradient2.minFilter = THREE.NearestFilter;
   gradient2.magFilter = THREE.NearestFilter;
@@ -63,7 +63,7 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string } =
         float ndl = dot(nv, ld);
         float lit = smoothstep(-0.02, 0.06, ndl);
         // sombra com tom frio/roxo, luz levemente quente
-        outgoingLight *= mix(vec3(0.82, 0.74, 1.0), vec3(1.04, 1.0, 0.96), lit);
+        outgoingLight *= mix(vec3(0.76, 0.72, 1.0), vec3(1.05, 1.0, 0.95), lit);
         float rimMask = smoothstep(0.62, 0.68, rim) * smoothstep(-0.15, 0.25, ndl);
         outgoingLight += diffuseColor.rgb * vec3(1.0, 0.95, 0.85) * rimMask * 0.55;
         if (vShine > 0.01) {

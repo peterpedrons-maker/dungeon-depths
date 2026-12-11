@@ -279,12 +279,14 @@ export class Game implements GameCtx {
     this.pr.grade = st === 2 ? 1 : 0;
     this.pr.artPx = st === 2 ? 230 : 300;
     this.viewMin = st === 2 ? 8.6 : 9.5;
-    // luz mais difusa no estilo 2 (sombras suaves, pouco contraste)
-    this.hemi.intensity = st === 2 ? 1.9 : 1.55;
-    this.hemi.color.set(st === 2 ? "#dfe8d8" : "#e6f2ff");
-    this.sun.intensity = st === 2 ? 1.9 : 2.5;
-    this.sun.color.set(st === 2 ? "#fff2dc" : "#ffe8c8");
-    this.scene.fog = new THREE.Fog(st === 2 ? "#3e4a34" : "#b8d4ea", st === 2 ? 78 : 55, st === 2 ? 140 : 110);
+    // sol quente e forte + céu frio e fraco: a sombra fica de verdade mais escura e azulada
+    // (antes a luz ambiente igualava luz e sombra e a imagem ficava lavada)
+    this.hemi.intensity = st === 2 ? 1.3 : 1.3;
+    this.hemi.color.set(st === 2 ? "#d8e4ff" : "#e2eeff");
+    this.hemi.groundColor.set(st === 2 ? "#5a4630" : "#6a5a3a");
+    this.sun.intensity = st === 2 ? 2.15 : 2.55;
+    this.sun.color.set(st === 2 ? "#ffeac8" : "#ffe8c8");
+    this.scene.fog = new THREE.Fog(st === 2 ? "#6c87a2" : "#b8d4ea", st === 2 ? 85 : 55, st === 2 ? 160 : 110);
     if (this.cssW > 1) this.resize();
     if (persist) {
       try {

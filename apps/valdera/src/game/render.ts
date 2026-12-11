@@ -71,19 +71,23 @@ void main() {
     col.rgb *= 1.0 + 0.35 * clamp(nEdge, 0.0, 1.0);
   }
   col.rgb += texture2D(tBloom, uv).rgb * uBloom;
-  // gradação de cor: um pouco mais de saturação e uma vinheta leve nas bordas
-  float lum0 = dot(col.rgb, vec3(0.299, 0.587, 0.114));
+  // gradação de cor: saturação, contraste e "split toning" (sombra fria, luz quente) — é o
+  // contraste quente × frio que faz a pixel art saltar sem precisar de cor berrante.
+  // Feita em espaço perceptual (≈ sRGB): no linear o contraste esmagava todos os escuros.
   vec2 q = gl_FragCoord.xy / (uRes * uScale) - 0.5;
+  vec3 gc = pow(max(col.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+  float lum0 = dot(gc, vec3(0.299, 0.587, 0.114));
+  gc = max(mix(vec3(lum0), gc, mix(1.08, 1.05, uGrade)), vec3(0.0));
+  gc = max((gc - 0.5) * mix(1.05, 1.1, uGrade) + 0.5, vec3(0.0));
+  float lum1 = dot(gc, vec3(0.299, 0.587, 0.114));
+  gc *= mix(vec3(0.92, 0.95, 1.07), vec3(1.03, 1.0, 0.95), smoothstep(0.2, 0.75, lum1));
   if (uGrade > 0.5) {
-    // estilo 2: paleta abafada e terrosa, sombras levantadas pro verde-azulado, menos contraste
-    col.rgb = mix(vec3(lum0), col.rgb, 0.9);
-    col.rgb = col.rgb * vec3(0.86, 0.92, 0.8) + vec3(0.012, 0.022, 0.018);
-    // topo da tela um pouco mais escuro (profundidade), vinheta mais forte
-    col.rgb *= 1.0 - dot(q, q) * 0.55 - max(0.0, q.y) * 0.12;
+    // estilo 2: topo da tela um pouco mais escuro (profundidade), vinheta mais forte
+    gc *= 1.0 - dot(q, q) * 0.5 - max(0.0, q.y) * 0.1;
   } else {
-    col.rgb = mix(vec3(lum0), col.rgb, 1.12);
-    col.rgb *= 1.0 - dot(q, q) * 0.38;
+    gc *= 1.0 - dot(q, q) * 0.38;
   }
+  col.rgb = pow(gc, vec3(2.2));
   // linhas de velocidade radiais (estilo mangá), calculadas por pixel de arte
   if (uSpeed > 0.01) {
     vec2 lp = floor(gl_FragCoord.xy / uScale) - uCenter;

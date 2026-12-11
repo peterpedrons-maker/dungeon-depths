@@ -540,9 +540,9 @@ export interface GroundFns {
 }
 
 const PAL = {
-  grass: ["#3c6a30", "#477a36", "#54883d", "#62964a", "#72a454"].map(hex),
-  forestG: ["#2e5228", "#365e2c", "#3f6a32", "#4a7638", "#55823f"].map(hex),
-  dirt: ["#6e5034", "#7e5e3e", "#8f6e48", "#a07e56", "#b08e64"].map(hex),
+  grass: ["#33582b", "#416a33", "#4f7d3b", "#5e8f47", "#72a256"].map(hex),
+  forestG: ["#25431f", "#2d5126", "#365e2d", "#406b33", "#4c783b"].map(hex),
+  dirt: ["#644428", "#795634", "#8e6a42", "#a37e50", "#b89262"].map(hex),
   soil: ["#5e4430", "#6c5038", "#7a5c40", "#8a6a48"].map(hex),
   sand: ["#a8966a", "#b8a678", "#c8b688"].map(hex),
   bed: ["#22383e", "#2a4448", "#325050", "#3a5c58"].map(hex),
