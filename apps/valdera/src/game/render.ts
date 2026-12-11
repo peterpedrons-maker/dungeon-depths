@@ -24,6 +24,7 @@ uniform sampler2D tBloom;
 uniform float uBloom;
 uniform float uImpact;
 uniform float uGrade;
+uniform float uLine;
 uniform float uSpeed;
 uniform vec2 uCenter;
 uniform float uTime;
@@ -60,7 +61,9 @@ void main() {
     float mn = texture2D(tNormal, o).a;
     if (m0 > 0.0005 && mn > 0.0005 && abs(m0 - mn) > 0.0008 && abs(D(o) - d) < 0.004) inner = 1.0;
   }
-  if (d < 0.9999 && dEdge > mix(0.0035, 0.006, uGrade)) {
+  if (uLine < 0.5) {
+    // estilo 3 (liso): sem contorno nem traço interno
+  } else if (d < 0.9999 && dEdge > mix(0.0035, 0.006, uGrade)) {
     // contorno colorido ("selout"): versão escura e fria da própria cor, puxada pro roxo
     vec3 ol = mix(col.rgb * vec3(0.3, 0.24, 0.42), uOutline, 0.4);
     // estilo 2: contorno mais leve, só escurece a borda
@@ -219,6 +222,7 @@ export class PixelRenderer {
         uBloom: { value: 0.95 },
         uImpact: { value: 0 },
         uGrade: { value: 0 },
+        uLine: { value: 1 },
         uSpeed: { value: 0 },
         uCenter: { value: new THREE.Vector2() },
         uTime: { value: 0 },
@@ -231,6 +235,17 @@ export class PixelRenderer {
   }
 
   artPx = 300; // quantos pixels "de arte" no menor lado da tela
+  // estilo 3: imagem em meia resolução ampliada com filtro suave (macia, sem pixel quadrado e
+  // sem contorno) — o "meio-termo" dos MMOs 3D dos anos 2000
+  private smoothUp = false;
+  set smooth(on: boolean) {
+    if (on === this.smoothUp) return;
+    this.smoothUp = on;
+    const f = on ? THREE.LinearFilter : THREE.NearestFilter;
+    this.colorRT.texture.minFilter = this.colorRT.texture.magFilter = f;
+    this.colorRT.dispose(); // recria com o filtro novo
+    this.quadMat.uniforms.uLine.value = on ? 0 : 1;
+  }
   set grade(v: number) {
     this.quadMat.uniforms.uGrade.value = v;
   }

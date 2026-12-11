@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PIXEL_TEXTURES, applyTexFilter } from "./materials";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 // Modelos de cenário em low-poly facetado (faces chapadas + cor por vértice). Com o cel shading
@@ -666,11 +667,12 @@ function pixelCanvas(w: number, h: number, draw: (ctx: CanvasRenderingContext2D,
   const ctx = cv.getContext("2d")!;
   draw(ctx, rng(seed));
   const t = new THREE.CanvasTexture(cv);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  applyTexFilter(t);
+  PIXEL_TEXTURES.add(t);
   return t;
 }
 

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { LOOK } from "./materials";
 import { LAKE, MAP_HALF, SHALLOW, lakeR, riverW, riverZ, waterAt } from "../sim/data/vale";
 
 // Água pintada no shader, em "pixels" de 1/16 m pra combinar com o chão:
@@ -28,6 +29,7 @@ void main() {
 const FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uShallowD;
+uniform float uGrid;
 varying float vDepth;
 varying vec2 vFlow;
 varying vec2 vW;
@@ -41,7 +43,7 @@ float vn(vec2 p) {
 }
 
 void main() {
-  vec2 p = (floor(vW * 16.0) + 0.5) / 16.0; // grade de pixel no mundo
+  vec2 p = uGrid > 0.5 ? (floor(vW * uGrid) + 0.5) / uGrid : vW; // grade de pixel no mundo (ou liso)
   float sp = length(vFlow);
   vec2 dir = sp > 0.001 ? vFlow / sp : vec2(1.0, 0.0);
   vec2 q = vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))); // ao longo / através da correnteza
@@ -169,6 +171,7 @@ export function buildWater(): { mesh: THREE.Mesh; update(t: number): void } {
     fog: true,
     side: THREE.DoubleSide,
   });
+  mat.uniforms.uGrid = LOOK.uGrid; // compartilhado: muda junto com o estilo visual
   const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = 1;
   mesh.receiveShadow = false;

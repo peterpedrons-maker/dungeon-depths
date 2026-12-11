@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { animeMaterial } from "./materials";
+import { PIXEL_TEXTURES, animeMaterial, applyTexFilter } from "./materials";
 import {
   barrelGeo, berryBushGeo, birchGeo, boatGeo, bushGeo, cartGeo, crateGeo, fernGeo, flowerGeo, hayGeo, lampPostGeo, lilyGeo,
   logGeo, merge, mushroomGeo, oakGeo, paintGround, piece, pineGeo, plankTexture, plasterTexture, reedGeo, rockGeo, rng,
@@ -95,10 +95,11 @@ class GroundChunks {
     if (c.row >= GN) {
       c.canvas.getContext("2d")!.putImageData(c.img, 0, 0);
       const t = new THREE.CanvasTexture(c.canvas);
-      t.magFilter = THREE.NearestFilter;
-      t.minFilter = THREE.NearestFilter;
+      t.magFilter = t.minFilter = THREE.NearestFilter;
       t.generateMipmaps = false;
       t.colorSpace = THREE.SRGBColorSpace;
+      applyTexFilter(t);
+      PIXEL_TEXTURES.add(t);
       const mat = animeMaterial({ vertexColors: false });
       mat.map = t;
       const m = new THREE.Mesh(this.plane, mat);
@@ -141,6 +142,7 @@ class GroundChunks {
         if (c.mesh) {
           this.group.remove(c.mesh);
           const m = c.mesh.material as THREE.MeshToonMaterial;
+          if (m.map) PIXEL_TEXTURES.delete(m.map);
           m.map?.dispose();
           m.dispose();
         }

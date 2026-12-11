@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { setSmoothLook } from "./materials";
 import { PixelRenderer } from "./render";
 import { PLAYER_START, SPAWN_ZONES, WORLD_HALF, buildWorld, type Torch, type WorldBuild } from "./world";
 import type { ObstacleGrid } from "../sim/collision";
@@ -89,10 +90,12 @@ interface GroundLoot {
 
 // dois estilos de câmera/cor: 1 = isométrico diagonal (o de sempre); 2 = visto de frente, de
 // cima pra baixo, pixels maiores e paleta abafada (estilo dos RPGs pixel de celular)
-export type VisualStyle = 1 | 2;
+// 3 = mesma câmera do 2, mas "liso": sombreado em degradê, sem contorno, imagem macia
+export type VisualStyle = 1 | 2 | 3;
 const CAM_DIRS: Record<VisualStyle, THREE.Vector3> = {
   1: new THREE.Vector3(1, 0.95, 1).normalize(),
   2: new THREE.Vector3(0, 1.05, 1).normalize(),
+  3: new THREE.Vector3(0, 1.05, 1).normalize(),
 };
 const STYLE_KEY = "valdera:visual";
 const YAW_AXIS = new THREE.Vector3(0, 1, 0);
@@ -225,7 +228,9 @@ export class Game implements GameCtx {
 
     let st: VisualStyle = 2;
     try {
-      if (localStorage.getItem(STYLE_KEY) === "1") st = 1;
+      const saved = localStorage.getItem(STYLE_KEY);
+      if (saved === "1") st = 1;
+      else if (saved === "3") st = 3;
     } catch {
       /* sem storage: fica no padrão */
     }
@@ -275,9 +280,13 @@ export class Game implements GameCtx {
 
   setStyle(st: VisualStyle, persist = true) {
     this.style = st;
+    const smooth = st === 3;
+    if (smooth) st = 2; // a partir daqui o 3 usa câmera, luz e cor do 2
+    setSmoothLook(smooth);
+    this.pr.smooth = smooth;
     this.updateCamBasis();
     this.pr.grade = st === 2 ? 1 : 0;
-    this.pr.artPx = st === 2 ? 230 : 300;
+    this.pr.artPx = smooth ? 560 : st === 2 ? 230 : 300;
     this.viewMin = st === 2 ? 8.6 : 9.5;
     // sol quente e forte + céu frio e fraco: a sombra fica de verdade mais escura e azulada
     // (antes a luz ambiente igualava luz e sombra e a imagem ficava lavada)
@@ -290,7 +299,7 @@ export class Game implements GameCtx {
     if (this.cssW > 1) this.resize();
     if (persist) {
       try {
-        localStorage.setItem(STYLE_KEY, String(st));
+        localStorage.setItem(STYLE_KEY, String(this.style));
       } catch {
         /* ok */
       }

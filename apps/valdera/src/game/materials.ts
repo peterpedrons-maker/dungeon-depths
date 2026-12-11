@@ -2,6 +2,34 @@ import * as THREE from "three";
 
 let gradient: THREE.DataTexture | null = null;
 
+// Visual "liso" (estilo 3, à la MMOs 3D dos anos 2000): sombreado em degradê em vez de faixas,
+// texturas filtradas em vez de pixel. Uniformes compartilhados por todos os materiais.
+export const LOOK = {
+  smooth: false,
+  uSoft: { value: 0 },
+  uGrid: { value: 16 }, // grade de "pixel" da água (0 = sem grade)
+};
+// texturas pintadas pixel a pixel (chão, pedra, madeira…) que trocam de filtro com o estilo
+export const PIXEL_TEXTURES = new Set<THREE.Texture>();
+export function applyTexFilter(t: THREE.Texture) {
+  const f = LOOK.smooth ? THREE.LinearFilter : THREE.NearestFilter;
+  if (t.magFilter !== f) {
+    t.magFilter = f;
+    t.minFilter = f;
+    t.needsUpdate = true;
+  }
+}
+export function setSmoothLook(on: boolean) {
+  LOOK.smooth = on;
+  LOOK.uSoft.value = on ? 1 : 0;
+  LOOK.uGrid.value = on ? 0 : 16;
+  const g = animeGradient();
+  const f = on ? THREE.LinearFilter : THREE.NearestFilter;
+  g.minFilter = g.magFilter = f;
+  g.needsUpdate = true;
+  PIXEL_TEXTURES.forEach(applyTexFilter);
+}
+
 // rampa de 4 tons com filtro nearest — sombreamento "chapado" típico de pixel art
 export function toonGradient(): THREE.DataTexture {
   if (gradient) return gradient;
@@ -46,9 +74,10 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string } =
     side: THREE.DoubleSide,
   });
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.uSoft = LOOK.uSoft;
     // brilho especular só onde o modelo marcou metal (atributo "shine"; 0 no resto)
     sh.vertexShader = "attribute float shine;\nvarying float vShine;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvShine = shine;");
-    sh.fragmentShader = "varying float vShine;\n" + sh.fragmentShader;
+    sh.fragmentShader = "uniform float uSoft;\nvarying float vShine;\n" + sh.fragmentShader;
     sh.fragmentShader = sh.fragmentShader.replace(
       "#include <opaque_fragment>",
       /* glsl */ `
@@ -61,22 +90,22 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string } =
           vec3 ld = normalize(vec3(0.4, 0.8, 0.4));
         #endif
         float ndl = dot(nv, ld);
-        float lit = smoothstep(-0.02, 0.06, ndl);
+        float lit = mix(smoothstep(-0.02, 0.06, ndl), smoothstep(-0.35, 0.55, ndl), uSoft);
         // sombra com tom frio/roxo, luz levemente quente
         outgoingLight *= mix(vec3(0.76, 0.72, 1.0), vec3(1.05, 1.0, 0.95), lit);
-        float rimMask = smoothstep(0.62, 0.68, rim) * smoothstep(-0.15, 0.25, ndl);
+        float rimMask = mix(smoothstep(0.62, 0.68, rim), smoothstep(0.5, 0.85, rim) * 0.45, uSoft) * smoothstep(-0.15, 0.25, ndl);
         outgoingLight += diffuseColor.rgb * vec3(1.0, 0.95, 0.85) * rimMask * 0.55;
         if (vShine > 0.01) {
           vec3 hv = normalize(ld + normalize(vViewPosition));
           float sp = pow(max(dot(nv, hv), 0.0), 18.0);
           // reflexo em dois degraus: borda clara larga e ponto de luz quase branco
-          outgoingLight += diffuseColor.rgb * step(0.25, sp) * 0.35 * vShine;
-          outgoingLight += vec3(1.0, 0.97, 0.9) * step(0.6, sp) * 0.5 * vShine;
+          outgoingLight += diffuseColor.rgb * mix(step(0.25, sp), smoothstep(0.05, 0.5, sp), uSoft) * 0.35 * vShine;
+          outgoingLight += vec3(1.0, 0.97, 0.9) * mix(step(0.6, sp), smoothstep(0.45, 0.9, sp), uSoft) * 0.5 * vShine;
         }
       }
       #include <opaque_fragment>`,
     );
   };
-  m.customProgramCacheKey = () => "anime-v2";
+  m.customProgramCacheKey = () => "anime-v3";
   return m;
 }
