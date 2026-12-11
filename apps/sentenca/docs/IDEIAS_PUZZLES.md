@@ -54,3 +54,15 @@ A sala tem uma máquina simples, e o painel que a controla é escrito só em gli
 Mais lugares abertos e bonitos nos capítulos fundos: cavernas que se abrem num precipício, vistas de cima, o vazio escuro com poucas luzes. Entram
 na PLANTA de cada capítulo como momentos pensados (onde o jogador para e olha), não só como corredor. Para o cenógrafo e para a planta do cap. 3
 em diante.
+
+## A porta-puzzle e os ecos como peça (Pedro, 11/12)
+18. **A porta é o puzzle.** Um painel na própria porta, de ligar pontos (como os painéis do The Witness), feito com uma das mecânicas (traço de
+    fogo, giz, peso nos pontos). A sala inteira em volta existe só para ajudar a desvendar a porta: as regras do painel estão escondidas no cenário
+    (sombras, frases, a posição das coisas, o que os ecos repetem).
+19. **Os ecos como peça (do cap. 3 em diante).** Os ecos de pontos de luz não são só cenário: os puzzles se constroem em volta deles. O gesto que
+    um eco repete é informação (para onde aponta, o que acende, quantas vezes); um eco pode ser seguido, interrompido, contado; o Eco (a face do
+    cap. 3) repete os acontecimentos antigos da sala, e o jogador usa isso como pista ou como ferramenta.
+
+## A regra (Pedro, 11/12)
+Os capítulos 1 e 2 ficam como estão. **Do capítulo 3 em diante, cada capítulo pensa mais diferente:** máquinas com painel de glifos, salas só de
+língua, portas-puzzle, os ecos e o Contador como peças, lugares cinematográficos, e o dado como centro mas não em 100% das salas.

@@ -113,6 +113,10 @@ glifos; palavra ensinada, nada de pegar leve depois. **O erro reseta a sala** (c
 tudo volta ao lugar, o fogo volta, tudo apaga, com uma mensagem clara na tela de que a Casa recusou (sem dizer por quê). A régua: `apps/sentenca/docs/DIFICULDADE.md`
 (em escrita pelo `enigmista`).
 
+**Variedade (pedido do Pedro, 11/12): do capítulo 3 em diante, puzzles mais diferentes** (os caps. 1 e 2 ficam como estão): máquinas com painel
+de glifos (a língua como interface), salas só de língua, a porta como puzzle, os ecos e o Contador como peças, lugares cinematográficos, e o dado
+como centro mas não em 100% das salas. O banco de ideias: `apps/sentenca/docs/IDEIAS_PUZZLES.md` (o `enigmista` escolhe dali ao projetar cada sala).
+
 ## Convenção para textos (sentenca): TRÊS IDIOMAS
 
 Pedido do Pedro: **tudo que entra no jogo existe em português, inglês e espanhol** (`DESIGN.md` §98). Todo texto que o jogador lê
