@@ -153,8 +153,8 @@ export function forest(x: number, z: number): number {
   f = Math.max(f, smooth((-118 - z) / 18));
   f = Math.max(f, smooth(1 - Math.hypot((x + 45) / 48, (z + 82) / 34)));
   f = Math.max(f, smooth(1 - Math.hypot((x - 82) / 34, (z + 112) / 26)) * 0.85);
-  // manchas de mata espalhadas
-  f = Math.max(f, smooth((hashNoise(x, z) - 0.72) * 4) * 0.8);
+  // poucos bosquetes espalhados pelos campos (campo aberto é campo aberto, como nos MMOs antigos)
+  f = Math.max(f, smooth((hashNoise(x, z) - 0.8) * 5) * 0.75);
   // borda do mapa sempre fechada (menos a muralha ao sul)
   if (z < WALL_Z - 10) f = Math.max(f, smooth((Math.max(Math.abs(x), -z) - (MAP_HALF - 10)) / 6));
   return f;

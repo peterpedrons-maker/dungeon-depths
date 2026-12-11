@@ -622,7 +622,8 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   for (let i = 0; i < 16000; i++) {
     const x = (rnd() - 0.5) * (MAP_HALF * 2 + 24), z = -MAP_HALF - 12 + rnd() * (WALL_Z - 6 + MAP_HALF + 12);
     const f = forest(x, z);
-    if (rnd() > f * 0.55 + 0.006) continue;
+    // campo aberto quase sem árvore (uma ou outra solta); a mata fica nas bordas e nos bosques
+    if (rnd() > (f < 0.3 ? 0.0022 : f * 0.6)) continue;
     if (!clear(x, z, 3.5) || inClearing(x, z)) continue;
     // escala "oldschool" (Metin/Priston/WoW): árvore bem mais alta que o personagem (8–15 m),
     // tronco grosso e copa larga, mais espaçadas entre si
@@ -640,7 +641,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   birches.build(g, mat);
 
   const rocks = variants(rockGeo, [3, 4, 5, 15, 26, 27]);
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 170; i++) {
     const x = (rnd() - 0.5) * MAP_HALF * 1.95, z = (rnd() - 0.5) * MAP_HALF * 1.95;
     if (!clear(x, z, 1.5)) continue;
     // pedras de vários tamanhos, com alguns matacões grandes
@@ -659,6 +660,8 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     const x = (rnd() - 0.5) * MAP_HALF * 1.98, z = (rnd() - 0.5) * MAP_HALF * 1.98;
     if (!clear(x, z, 1.2)) continue;
     const f = forest(x, z);
+    // no campo aberto sobra pouca coisa: o grosso dos arbustos fica na beira da mata
+    if (f < 0.25 && rnd() < 0.7) continue;
     const q = rnd();
     if (q < 0.55) {
       if (f > 0.35 && rnd() < 0.6) ferns.add(mtx(x, -0.05, z, 1.2 + rnd() * 0.8, rnd() * 6.28), rnd());
@@ -671,7 +674,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     } else if (q < 0.72 && grid.free(x, z, 0.5, 0.5)) {
       logs.push(mtx(x, -0.05, z, 0.8 + rnd() * 0.4, rnd() * 6.28));
       block(x, z, 0.5);
-    } else if (f > 0.3 || q < 0.8) shrooms.push(mtx(x, -0.03, z, 0.9 + rnd() * 0.6, rnd() * 6.28));
+    } else if (f > 0.4) shrooms.push(mtx(x, -0.03, z, 0.9 + rnd() * 0.6, rnd() * 6.28));
   }
   bushes.build(g, mat, false, DRAW.mid);
   berries.build(g, mat, false, DRAW.mid);
@@ -680,7 +683,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
 
   const tufts = variants(tuftGeo, [1, 2]);
   const flowers = variants(flowerGeo, [1, 2, 3]);
-  for (let i = 0; i < 30000; i++) {
+  for (let i = 0; i < 9000; i++) {
     const x = (rnd() - 0.5) * (MAP_HALF * 2 + 16), z = -MAP_HALF - 8 + rnd() * (WALL_Z - 1 + MAP_HALF + 8);
     if (onRoad(x, z, 0.3) || inWheat(x, z) || plaza(x, z) > 0.2 || water(x, z).depth > 0) continue;
     if (rnd() < 0.16 && forest(x, z) < 0.5) flowers.add(mtx(x, -0.04, z, 0.9 + rnd() * 0.5, rnd() * 6.28), rnd());
