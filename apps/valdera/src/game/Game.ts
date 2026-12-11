@@ -120,7 +120,7 @@ export class Game implements GameCtx {
   private spinners: { obj: THREE.Object3D; speed: number }[] = [];
   private hemi: THREE.HemisphereLight;
   // câmera em 3ª pessoa estilo WoW: gira (yaw), inclina (pitch) e aproxima (dist) em volta do
-  // personagem; quando ele anda pra frente ela volta sozinha pras costas dele
+  // personagem; fica parada no ângulo que o jogador escolheu
   camYaw = 0;
   private camYawTarget = 0;
   private camPitch = CAM_PITCH.def;
@@ -881,21 +881,12 @@ export class Game implements GameCtx {
       this.say(HERALD[this.heraldI++ % HERALD.length], "#ffc870", "mundo", "Arauto de Tresvias");
     }
 
-    // câmera: Q/E e arrasto (botão direito / dedo) giram e inclinam; roda e +/− aproximam;
-    // andando pra frente (ou na diagonal) ela volta devagar pras costas do personagem, como no WoW
+    // câmera: Q/E e arrasto (botão direito / dedo) giram e inclinam; roda e +/− aproximam.
+    // Ela fica onde o jogador deixou (não gira sozinha ao andar); R volta pras costas
     this.camYawTarget += this.input.rotKeys() * realDt * 2.2 + this.input.rotDelta;
     this.camPitchTarget = THREE.MathUtils.clamp(this.camPitchTarget + this.input.pitchDelta, CAM_PITCH.min, CAM_PITCH.max);
     this.input.rotDelta = 0;
     this.input.pitchDelta = 0;
-    {
-      const ax = this.input.axis();
-      const pl = this.player;
-      if (!this.input.dragging && !this.input.rotKeys() && Math.hypot(ax.x, ax.y) > 0.3 && !this.dead) {
-        let d = pl.facing + Math.PI - this.camYawTarget;
-        d = Math.atan2(Math.sin(d), Math.cos(d));
-        if (Math.abs(d) < 1.35) this.camYawTarget += d * (1 - Math.exp(-2.2 * realDt));
-      }
-    }
     this.camYaw += (this.camYawTarget - this.camYaw) * (1 - Math.exp(-14 * realDt));
     this.camPitch += (this.camPitchTarget - this.camPitch) * (1 - Math.exp(-14 * realDt));
     this.camDist += (this.camDistTarget - this.camDist) * (1 - Math.exp(-10 * realDt));

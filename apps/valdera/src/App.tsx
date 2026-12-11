@@ -337,7 +337,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
                 ["B", "mochila e equipamento (duplo clique equipa/usa, arraste pra mover)"],
                 ["C", "personagem: distribua os pontos de atributo"],
                 ["+ / − / roda", "aproxima e afasta a câmera"],
-                ["Botão direito (arrastar)", "gira e inclina a câmera (no celular, arraste o dedo no chão); andando pra frente ela volta pras costas do personagem"],
+                ["Botão direito (arrastar)", "gira e inclina a câmera (no celular, arraste o dedo no chão); ela fica no ângulo que você deixar"],
                 ["Q / E", "gira a câmera"],
                 ["R / bússola", "câmera de volta pras costas do personagem"],
                 ["M", "mapa do vale inteiro (ou toque no minimapa)"],

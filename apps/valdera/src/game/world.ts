@@ -211,6 +211,10 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   const stoneMat = animeMaterial({ vertexColors: false });
   stoneMat.map = stoneTexture();
   {
+    // muralha e torres mais altas (escala oldschool): só cresce pra cima, a base continua igual
+    const wallG = new THREE.Group();
+    wallG.scale.set(1, 1.75, 1);
+    g.add(wallG);
     const wallParts: THREE.BufferGeometry[] = [];
     const wallH = 3.6, wallD = 1.7, far = MAP_HALF + 14;
     for (const sx of [-1, 1]) {
@@ -224,7 +228,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     const wallMesh = new THREE.Mesh(merge(wallParts), stoneMat);
     wallMesh.castShadow = true;
     wallMesh.receiveShadow = true;
-    g.add(wallMesh);
+    wallG.add(wallMesh);
 
     const towerMat = animeMaterial({ vertexColors: false });
     towerMat.map = stoneTexture().clone();
@@ -233,7 +237,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     const roofParts: THREE.BufferGeometry[] = [];
     const towerGeo = new THREE.CylinderGeometry(1.6, 1.75, 6.4, 12);
     for (const tx of [-4.6, 4.6, -48, 48, -96, 96, -144, 144]) {
-      g.add(mesh(towerGeo, towerMat, tx, 3.15, WALL_Z));
+      wallG.add(mesh(towerGeo, towerMat, tx, 3.15, WALL_Z));
       for (let i = 0; i < 10; i++) {
         const a = (i / 10) * Math.PI * 2;
         roofParts.push(piece(new THREE.BoxGeometry(0.5, 0.5, 0.4), "#8a8694", { p: [tx + Math.cos(a) * 1.5, 6.55, WALL_Z + Math.sin(a) * 1.5], r: [0, -a, 0], top: "#a29eac" }));
@@ -252,10 +256,10 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     }
     const roofMesh = new THREE.Mesh(merge(roofParts), mat);
     roofMesh.castShadow = true;
-    g.add(roofMesh);
+    wallG.add(roofMesh);
     const gateMat = animeMaterial({ vertexColors: false });
     gateMat.map = plankTexture();
-    g.add(new THREE.Mesh(texturedBox(4.6, 3.7, 0.3, new THREE.Vector3(0, 1.8, WALL_Z + 0.3), 4.6), gateMat));
+    wallG.add(new THREE.Mesh(texturedBox(4.6, 3.7, 0.3, new THREE.Vector3(0, 1.8, WALL_Z + 0.3), 4.6), gateMat));
 
     const flameGeo = new THREE.OctahedronGeometry(0.14, 0);
     const brazier = merge([
@@ -326,10 +330,11 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     house.add(mesh(merge(rp), mat, 0, 0, 0));
     house.position.set(hx, -0.05, hz);
     house.rotation.y = 0.15;
+    house.scale.setScalar(1.5);
     g.add(house);
-    block(hx, hz, 2.8);
-    block(hx - 2.4, hz, 2.6);
-    block(hx + 2.4, hz, 2.6);
+    block(hx, hz, 4.2);
+    block(hx - 3.6, hz, 3.9);
+    block(hx + 3.6, hz, 3.9);
 
     const well = merge([
       piece(new THREE.CylinderGeometry(0.85, 0.9, 0.8, 10), "#8a8694", { p: [0, 0.4, 0], top: "#a29eac", jitter: 0.04 }),
@@ -376,9 +381,10 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     mill.add(blades);
     mill.position.set(MILL.x, -0.05, MILL.z);
     mill.rotation.y = -0.3;
+    mill.scale.setScalar(1.6);
     g.add(mill);
     spinners.push({ obj: blades, speed: 0.5 });
-    block(MILL.x, MILL.z, 1.9);
+    block(MILL.x, MILL.z, 3.0);
 
     const hay = hayGeo(4);
     for (const [dx, dz, ry] of [[-3, 8, 0.3], [-1.6, 8.8, 1.4], [-2.4, 10, 2.2], [9, -4, 0.9], [10.4, -3.2, 2.0], [5, 12, 0.6]] as const) {
@@ -516,15 +522,16 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     };
     // sítio: carroça, lenha, caixotes e barris encostados na casa
     const hx = FARM.x, hz = FARM.z;
-    at(cartGeo(), hx + 7.5, hz + 4.5, 0.6, 1.2);
-    at(pile, hx - 5.5, hz - 3.2, 0.15, 0.9);
-    at(crate, hx + 4.2, hz + 3.0, 0.2, 0.4);
-    at(crate, hx + 4.9, hz + 2.6, 0.9, 0.4);
-    at(crate, hx + 4.5, hz + 2.8, 0.5, 0, 0.57);
-    at(barrel, hx + 3.6, hz + 2.2, 0, 0.35);
-    at(barrel, hx - 3.9, hz + 2.8, 0, 0.35);
-    at(barrel, MILL.x - 2.4, MILL.z + 1.6, 0, 0.35);
-    at(crate, MILL.x - 2.2, MILL.z + 2.4, 0.4, 0.4);
+    // (a casa é 1,5× maior: tudo fica encostado do lado de fora dela)
+    at(cartGeo(), hx + 10, hz + 7, 0.6, 1.2);
+    at(pile, hx - 8.2, hz - 4.6, 0.15, 0.9);
+    at(crate, hx + 6.4, hz + 4.8, 0.2, 0.4);
+    at(crate, hx + 7.1, hz + 4.4, 0.9, 0.4);
+    at(crate, hx + 6.7, hz + 4.6, 0.5, 0, 0.57);
+    at(barrel, hx + 5.6, hz + 5.0, 0, 0.35);
+    at(barrel, hx - 5.8, hz + 4.9, 0, 0.35);
+    at(barrel, MILL.x - 3.9, MILL.z + 2.6, 0, 0.35);
+    at(crate, MILL.x - 3.5, MILL.z + 3.6, 0.4, 0.4);
     // perto do portão: barracas de mercador fechadas viram caixotes/barris empilhados
     for (const [x, z, ry, k] of [[-6.5, WALL_Z - 3.2, 0.2, 0], [-7.3, WALL_Z - 2.6, 0.8, 1], [6.8, WALL_Z - 3.0, 0, 1], [7.6, WALL_Z - 3.6, 0.5, 0], [-6.9, WALL_Z - 4.2, 0, 2]] as const)
       at(k === 0 ? crate : k === 1 ? barrel : pile, x, z, ry, k === 2 ? 0.9 : 0.4);
@@ -616,12 +623,15 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     const x = (rnd() - 0.5) * (MAP_HALF * 2 + 24), z = -MAP_HALF - 12 + rnd() * (WALL_Z - 6 + MAP_HALF + 12);
     const f = forest(x, z);
     if (rnd() > f * 0.55 + 0.006) continue;
-    if (!clear(x, z, 2.2) || inClearing(x, z)) continue;
-    const s = 0.85 + rnd() * 0.5;
+    if (!clear(x, z, 3.5) || inClearing(x, z)) continue;
+    // escala "oldschool" (Metin/Priston/WoW): árvore bem mais alta que o personagem (8–15 m),
+    // tronco grosso e copa larga, mais espaçadas entre si
     const q = rnd();
     const kind = f > 0.55 ? (q < 0.6 ? 0 : q < 0.85 ? 1 : 2) : q < 0.15 ? 0 : q < 0.7 ? 1 : 2;
-    const r = (kind === 1 ? 0.45 : 0.32) * s;
-    if (!grid.free(x, z, r, kind === 1 ? 1.3 : 0.9)) continue;
+    const s = kind === 0 ? 2.6 + rnd() * 1.0 : kind === 1 ? 2.3 + rnd() * 0.8 : 2.2 + rnd() * 0.7;
+    const r = (kind === 1 ? 0.3 : kind === 0 ? 0.24 : 0.18) * s;
+    const pad = (kind === 1 ? 1.6 : kind === 0 ? 1.05 : 0.95) * s;
+    if (!grid.free(x, z, r, pad)) continue;
     (kind === 0 ? pines : kind === 1 ? oaks : birches).add(mtx(x, -0.05, z, s, rnd() * 6.28), rnd());
     block(x, z, r);
   }
@@ -633,7 +643,8 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   for (let i = 0; i < 420; i++) {
     const x = (rnd() - 0.5) * MAP_HALF * 1.95, z = (rnd() - 0.5) * MAP_HALF * 1.95;
     if (!clear(x, z, 1.5)) continue;
-    const s = 0.6 + rnd() * 1.1;
+    // pedras de vários tamanhos, com alguns matacões grandes
+    const s = rnd() < 0.12 ? 2.6 + rnd() * 1.6 : 0.8 + rnd() * 1.4;
     if (!grid.free(x, z, 0.6 * s, 0.8)) continue;
     rocks.add(mtx(x, -0.05, z, s, rnd() * 6.28), rnd());
     block(x, z, 0.6 * s);
@@ -650,9 +661,9 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     const f = forest(x, z);
     const q = rnd();
     if (q < 0.55) {
-      if (f > 0.35 && rnd() < 0.6) ferns.add(mtx(x, -0.05, z, 0.9 + rnd() * 0.6, rnd() * 6.28), rnd());
-      else if (rnd() < 0.18) berries.add(mtx(x, -0.05, z, 0.8 + rnd() * 0.4, rnd() * 6.28), rnd());
-      else bushes.add(mtx(x, -0.05, z, 0.7 + rnd() * 0.6, rnd() * 6.28), rnd());
+      if (f > 0.35 && rnd() < 0.6) ferns.add(mtx(x, -0.05, z, 1.2 + rnd() * 0.8, rnd() * 6.28), rnd());
+      else if (rnd() < 0.18) berries.add(mtx(x, -0.05, z, 1.1 + rnd() * 0.5, rnd() * 6.28), rnd());
+      else bushes.add(mtx(x, -0.05, z, 1.0 + rnd() * 0.8, rnd() * 6.28), rnd());
     }
     else if (q < 0.65 && grid.free(x, z, 0.35, 0.5)) {
       stumps.push(mtx(x, -0.05, z, 0.8 + rnd() * 0.5, rnd() * 6.28));
