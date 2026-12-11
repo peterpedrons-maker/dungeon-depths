@@ -41,3 +41,16 @@ A sala tem uma máquina simples, e o painel que a controla é escrito só em gli
     condição, e achar qual é a sala.
 15. **A resposta em outra sala.** Pela janela, no reflexo, num quadro de outro capítulo: a planta pensada para uma sala ver a outra.
 16. **A Casa que repete.** A sala devolve a ação do jogador dez segundos depois, em outro lugar; agir pensando na repetição.
+
+## O precipício (Pedro, 11/12)
+17. **O dado que desce o abismo.** O jogador está na beira de um precipício enorme, e a sala seguinte fica do outro lado. Na beira, uma calha onde se
+    põe o dado para descer. Ao soltar, a câmera sobe e mostra o abismo de cima: tudo preto, nada além de braseiros apagados espalhados lá embaixo.
+    Com alavancas na beira (com glifos), o jogador monta o caminho do dado (desvios, como os de um trilho) para que ele desça acendendo os braseiros
+    na ordem certa até o outro lado. Combina com o cap. 5 (Deslizar: o abismo polido, `?vitrine=cap5`): a face do capítulo é justamente o dado que
+    desliza. Ideias para a régua: o jogador não vê o caminho inteiro antes de soltar (só os braseiros; os trilhos aparecem à luz de cada fogo), a
+    ordem vem de uma frase lida na beira, e os braseiros acesos viram a luz (ou a ponte) por onde se atravessa.
+
+## Lugares cinematográficos (pedido do Pedro, 11/12)
+Mais lugares abertos e bonitos nos capítulos fundos: cavernas que se abrem num precipício, vistas de cima, o vazio escuro com poucas luzes. Entram
+na PLANTA de cada capítulo como momentos pensados (onde o jogador para e olha), não só como corredor. Para o cenógrafo e para a planta do cap. 3
+em diante.
