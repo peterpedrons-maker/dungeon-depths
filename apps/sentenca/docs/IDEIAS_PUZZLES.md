@@ -66,3 +66,18 @@ em diante.
 ## A regra (Pedro, 11/12)
 Os capítulos 1 e 2 ficam como estão. **Do capítulo 3 em diante, cada capítulo pensa mais diferente:** máquinas com painel de glifos, salas só de
 língua, portas-puzzle, os ecos e o Contador como peças, lugares cinematográficos, e o dado como centro mas não em 100% das salas.
+
+## Conversar com os ecos escrevendo (Pedro, 11/12) — a ideia preferida dele
+20. **Os ecos respondem ao giz.** Do cap. 3 em diante, alguns ecos andam pelas salas comuns e reagem ao jogador que passa (um gesto, um
+    cumprimento, um olhar). Se o jogador para e ESCREVE com o giz na parede perto de um eco, ele vem ler e responde: aponta, faz o gesto da
+    palavra, ou ESCREVE na parede em pontos de luz (a matéria dele), que se apagam depois. Fica orgânico e conversa de verdade.
+    - **A lore:** os ecos perderam a fala (`DIRECAO_DE_ARTE.md` §10, «mudos»); eles não falam, leem e escrevem. O giz é o maior diferencial do
+      jogo (Pedro): até aqui o jogador só lê o que a Casa escreve; aqui alguém lê o que ELE escreve.
+    - **O que dá:** palavras novas (o eco usa uma palavra desconhecida e mostra com o gesto ou apontando; o caderno anota), caminhos secretos (ele
+      anda até uma parede e espera, ou escreve onde o jogador deve escrever), personalidades (o desconfiado, o que conta tudo, o que mente: liga
+      com a ideia 10, as testemunhas que mentem).
+    - **A Biblioteca como lugar deles (backtracking):** um eco na Biblioteca desde cedo, que o jogador ainda não entende; conforme o jogo avança, mais
+      ecos chegam lá, e um deles entende mais de escrita e conversa mais. Um lugar específico dos ecos, com segredos, para quem volta (o mundo é
+      ligado, estilo Metroidvania: do cap. 4 dá para voltar à Biblioteca).
+    - **A técnica (decidir quando for fazer):** o giz «encaixa» o traço livre no glifo conhecido mais parecido, e a Casa/o eco lê esse glifo.
+    - **Próximo passo, quando o Pedro pedir:** um teste (uma vitrine com um eco respondendo ao giz).
