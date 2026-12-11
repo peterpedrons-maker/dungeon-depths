@@ -123,7 +123,6 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
       if (e.repeat || (e.target as HTMLElement)?.tagName === "INPUT") return;
       if (e.code === "KeyB") setBag((o) => !o);
       if (e.code === "KeyC") setSheet((o) => !o);
-      if (e.code === "KeyV") game.setStyle(((game.style % 3) + 1) as 1 | 2 | 3);
       if (e.code === "KeyR") game.recenterCam();
       if (e.code === "KeyM") setBigMap((b) => !b);
       if (e.code === "Enter") {
@@ -222,7 +221,7 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
           <div className="coords">
             {hud.x}, {hud.z}
           </div>
-          <button className="compass" title="Bússola — clique (ou R) pra voltar a câmera ao normal" onClick={() => g?.recenterCam()}>
+          <button className="compass" title="Bússola — clique (ou R) pra pôr a câmera de volta nas costas do personagem" onClick={() => g?.recenterCam()}>
             <span style={{ transform: `rotate(${hud.north}deg)` }}>
               <i className="n" />
               <i className="s" />
@@ -236,9 +235,6 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
             </button>
             <button className={`pix-btn${sheet ? " on" : ""}`} onClick={() => setSheet((o) => !o)}>
               {touch ? "PERSONAGEM" : "PERSONAGEM (C)"}
-            </button>
-            <button className="pix-btn" title="Alterna entre os estilos visuais (1: isométrico pixel · 2: de cima pixel · 3: liso)" onClick={() => g?.setStyle(((g.style % 3) + 1) as 1 | 2 | 3)}>
-              {touch ? `VISUAL ${g?.style ?? 2}` : `VISUAL ${g?.style ?? 2} (V)`}
             </button>
             <button
               className="pix-btn"
@@ -340,10 +336,10 @@ function GameScreen({ data, onExit }: { data: CharacterData; onExit: () => void 
                 ["Enter", "chat · gestos: /acenar /curvar /dançar /sentar /vitória /saudar"],
                 ["B", "mochila e equipamento (duplo clique equipa/usa, arraste pra mover)"],
                 ["C", "personagem: distribua os pontos de atributo"],
-                ["+ / − / roda", "zoom"],
-                ["V", "alterna o estilo visual (1: isométrico pixel · 2: de cima pixel · 3: liso, sem pixel)"],
-                ["Q / E", "gira a câmera (ou arraste com o botão direito; no celular, arraste o dedo no chão)"],
-                ["R / bússola", "volta a câmera pro ângulo normal"],
+                ["+ / − / roda", "aproxima e afasta a câmera"],
+                ["Botão direito (arrastar)", "gira e inclina a câmera (no celular, arraste o dedo no chão); andando pra frente ela volta pras costas do personagem"],
+                ["Q / E", "gira a câmera"],
+                ["R / bússola", "câmera de volta pras costas do personagem"],
                 ["M", "mapa do vale inteiro (ou toque no minimapa)"],
               ].map(([k, d]) => (
                 <tr key={k}>

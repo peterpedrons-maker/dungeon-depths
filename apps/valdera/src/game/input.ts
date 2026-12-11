@@ -33,10 +33,15 @@ export class Input {
   onFirstInput: (() => void) | null = null;
   zoomDelta = 0;
   rotDelta = 0; // giro da câmera acumulado por arrasto (radianos), consumido pelo jogo
+  pitchDelta = 0; // inclinação da câmera acumulada por arrasto vertical (radianos)
   // botão direito: golpe pesado se só clicar; girar a câmera se arrastar
-  private rDown: { x: number; moved: boolean } | null = null;
+  private rDown: { x: number; y: number; moved: boolean } | null = null;
   // um dedo arrastando no chão (fora dos controles) gira a câmera
-  private touchRot: { id: number; x: number } | null = null;
+  private touchRot: { id: number; x: number; y: number } | null = null;
+  // o jogador está segurando a câmera (aí ela não volta sozinha pras costas do personagem)
+  get dragging() {
+    return !!(this.rDown?.moved || this.touchRot);
+  }
 
   private onKeyDown = (e: KeyboardEvent) => {
     if (e.repeat || (e.target as HTMLElement)?.tagName === "INPUT") return;
@@ -57,15 +62,17 @@ export class Input {
     if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
     this.first();
     if (e.button === 0) this.press("attack");
-    if (e.button === 2) this.rDown = { x: e.clientX, moved: false };
+    if (e.button === 2) this.rDown = { x: e.clientX, y: e.clientY, moved: false };
   };
   private onMouseMove = (e: MouseEvent) => {
     if (!this.rDown) return;
-    const dx = e.clientX - this.rDown.x;
-    if (!this.rDown.moved && Math.abs(dx) > 5) this.rDown.moved = true;
+    const dx = e.clientX - this.rDown.x, dy = e.clientY - this.rDown.y;
+    if (!this.rDown.moved && Math.hypot(dx, dy) > 5) this.rDown.moved = true;
     if (this.rDown.moved) {
       this.rotDelta += dx * 0.008;
+      this.pitchDelta += dy * 0.006;
       this.rDown.x = e.clientX;
+      this.rDown.y = e.clientY;
     }
   };
   private onMouseUp = (e: MouseEvent) => {
@@ -75,12 +82,14 @@ export class Input {
   };
   private onPointerDown = (e: PointerEvent) => {
     if (e.pointerType !== "touch" || (e.target as HTMLElement)?.tagName !== "CANVAS" || this.touchRot) return;
-    this.touchRot = { id: e.pointerId, x: e.clientX };
+    this.touchRot = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
   private onPointerMove = (e: PointerEvent) => {
     if (!this.touchRot || e.pointerId !== this.touchRot.id) return;
     this.rotDelta += (e.clientX - this.touchRot.x) * 0.012;
+    this.pitchDelta += (e.clientY - this.touchRot.y) * 0.008;
     this.touchRot.x = e.clientX;
+    this.touchRot.y = e.clientY;
   };
   private onPointerUp = (e: PointerEvent) => {
     if (this.touchRot && e.pointerId === this.touchRot.id) this.touchRot = null;

@@ -29,7 +29,11 @@ export interface Torch {
 // Instâncias divididas em blocos: cada bloco tem a própria esfera envolvente, então o que está
 // fora da câmera (e da sombra) nem é desenhado.
 const CHUNK = 32;
-function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.Matrix4[], shadow = true) {
+// distância de desenho por bloco de instâncias (a câmera livre vê longe): árvore e pedra vão
+// longe, tufo de grama e flor só perto. A neblina esconde o corte.
+const CULL: { mesh: THREE.Object3D; x: number; z: number; r: number }[] = [];
+export const DRAW = { big: 190, mid: 100, small: 55 };
+function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.Matrix4[], shadow = true, cullR = DRAW.big) {
   const group = new THREE.Group();
   const cells = new Map<string, THREE.Matrix4[]>();
   const v = new THREE.Vector3();
@@ -45,6 +49,8 @@ function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.M
     m.castShadow = shadow;
     m.receiveShadow = true;
     group.add(m);
+    const c = m.boundingSphere!.center;
+    CULL.push({ mesh: m, x: c.x, z: c.z, r: cullR + m.boundingSphere!.radius });
   }
   return group;
 }
@@ -56,7 +62,7 @@ function variants(make: (seed: number) => THREE.BufferGeometry, seeds: number[])
   const lists: THREE.Matrix4[][] = seeds.map(() => []);
   return {
     add: (m: THREE.Matrix4, r: number) => lists[Math.floor(r * geos.length) % geos.length].push(m),
-    build: (g: THREE.Group, mat: THREE.Material, shadow = true) => geos.forEach((geo, i) => lists[i].length && g.add(instanced(geo, mat, lists[i], shadow))),
+    build: (g: THREE.Group, mat: THREE.Material, shadow = true, cullR = DRAW.big) => geos.forEach((geo, i) => lists[i].length && g.add(instanced(geo, mat, lists[i], shadow, cullR))),
   };
 }
 
@@ -158,7 +164,7 @@ export interface WorldBuild {
   grid: ObstacleGrid;
   spinners: { obj: THREE.Object3D; speed: number }[];
   minimap: HTMLCanvasElement;
-  update(dt: number, focus: THREE.Vector3): void;
+  update(dt: number, focus: THREE.Vector3, cam: THREE.Vector3): void;
 }
 
 export function buildWorld(scene: THREE.Scene): WorldBuild {
@@ -172,7 +178,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   const mat = animeMaterial({ vertexColors: true });
 
   // ---- chão: plano de base (enquanto os blocos pintados não chegam) + blocos
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 120, MAP_HALF * 2 + 120).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#4a7838" }));
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 900, MAP_HALF * 2 + 900).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#4a7838" }));
   base.position.y = -0.08;
   base.receiveShadow = true;
   g.add(base);
@@ -583,8 +589,8 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
       block(x, z, 0.3);
     }
   }
-  reeds.build(g, mat, false);
-  lilies.build(g, mat, false);
+  reeds.build(g, mat, false, DRAW.small);
+  lilies.build(g, mat, false, DRAW.mid);
   wetRocks.build(g, mat);
 
   // ---- vegetação espalhada pelo vale
@@ -656,10 +662,10 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
       block(x, z, 0.5);
     } else if (f > 0.3 || q < 0.8) shrooms.push(mtx(x, -0.03, z, 0.9 + rnd() * 0.6, rnd() * 6.28));
   }
-  bushes.build(g, mat, false);
-  berries.build(g, mat, false);
-  ferns.build(g, mat, false);
-  g.add(instanced(stumpGeo(1), mat, stumps), instanced(logGeo(2), mat, logs), instanced(mushroomGeo(3), mat, shrooms, false));
+  bushes.build(g, mat, false, DRAW.mid);
+  berries.build(g, mat, false, DRAW.mid);
+  ferns.build(g, mat, false, DRAW.mid);
+  g.add(instanced(stumpGeo(1), mat, stumps, true, DRAW.mid), instanced(logGeo(2), mat, logs, true, DRAW.mid), instanced(mushroomGeo(3), mat, shrooms, false, DRAW.small));
 
   const tufts = variants(tuftGeo, [1, 2]);
   const flowers = variants(flowerGeo, [1, 2, 3]);
@@ -669,8 +675,8 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     if (rnd() < 0.16 && forest(x, z) < 0.5) flowers.add(mtx(x, -0.04, z, 0.9 + rnd() * 0.5, rnd() * 6.28), rnd());
     else tufts.add(mtx(x, -0.04, z, 0.8 + rnd() * 0.7, rnd() * 6.28), rnd());
   }
-  tufts.build(g, mat, false);
-  flowers.build(g, mat, false);
+  tufts.build(g, mat, false, DRAW.small);
+  flowers.build(g, mat, false, DRAW.small);
 
   const wheat = variants(wheatGeo, [1, 2]);
   for (const f of WHEAT_FIELDS)
@@ -679,7 +685,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
         if (!inWheat(x, z) || rnd() < 0.08) continue;
         wheat.add(mtx(x + (rnd() - 0.5) * 0.2, -0.05, z + (rnd() - 0.5) * 0.12, 0.85 + rnd() * 0.35, rnd() * 6.28, 0.8 + rnd() * 0.45), rnd());
       }
-  wheat.build(g, mat, false);
+  wheat.build(g, mat, false, DRAW.mid);
 
   // ---- minimapa: 1 pixel por metro, mesmas regras do chão
   const minimap = document.createElement("canvas");
@@ -721,16 +727,20 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   }
 
   let t = 0;
+  let cullTick = 0;
   return {
     torches,
     grid,
     spinners,
     minimap,
-    update(dt, focus) {
+    update(dt, focus, cam) {
+      // distância de desenho (a cada poucos quadros)
+      if ((cullTick = (cullTick + 1) % 6) === 0)
+        for (const c of CULL) c.mesh.visible = Math.hypot(c.x - cam.x, c.z - cam.z) < c.r;
       t += dt;
       waterMesh.update(t);
       // nos primeiros segundos pinta mais rápido (o chão em volta do início)
-      ground.update(focus.x, focus.z, t < 3 ? 40 : 6);
+      ground.update(focus.x, focus.z, t < 3 ? 40 : 6, 80);
     },
   };
 }

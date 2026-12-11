@@ -46,8 +46,10 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   javalis, ursos), nível/XP, atributos, drop no chão, mochila e equipamento. O mapa (320 × 320 m:
   estradas, rio, lago, áreas com nome e zonas de monstros) é definido em `src/sim/data/vale.ts`;
   o chão é pintado em blocos sob demanda (`src/game/world.ts`), o cenário é low-poly
-  (`src/game/props.ts`), a água (rio com correnteza, lago parado, raso pisável) é um shader em `src/game/water.ts` e a colisão usa a grade de `src/sim/collision.ts`. Dois estilos visuais
-  (tecla V), câmera giratória (Q/E), minimapa e mapa (M). Save em `localStorage`. Publicado em
+  (`src/game/props.ts`), a água (rio com correnteza, lago parado, raso pisável) é um shader em `src/game/water.ts` e a colisão usa a grade de `src/sim/collision.ts`. Visual liso (sem pixel art;
+  sombreado em degradê, imagem macia), câmera em 3ª pessoa estilo WoW (gira/inclina/zoom e volta pras
+  costas do personagem ao andar), céu com nuvens e montanhas em volta do vale (`src/game/sky.ts`),
+  minimapa e mapa (M). Save em `localStorage`. Publicado em
   `/valdera/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md

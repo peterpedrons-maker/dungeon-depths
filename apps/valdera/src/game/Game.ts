@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { setSmoothLook } from "./materials";
+import { HAZE, buildSky } from "./sky";
 import { PixelRenderer } from "./render";
 import { PLAYER_START, SPAWN_ZONES, WORLD_HALF, buildWorld, type Torch, type WorldBuild } from "./world";
 import type { ObstacleGrid } from "../sim/collision";
@@ -88,18 +89,10 @@ interface GroundLoot {
   color: string;
 }
 
-// dois estilos de câmera/cor: 1 = isométrico diagonal (o de sempre); 2 = visto de frente, de
-// cima pra baixo, pixels maiores e paleta abafada (estilo dos RPGs pixel de celular)
-// 3 = mesma câmera do 2, mas "liso": sombreado em degradê, sem contorno, imagem macia
-export type VisualStyle = 1 | 2 | 3;
-const CAM_DIRS: Record<VisualStyle, THREE.Vector3> = {
-  1: new THREE.Vector3(1, 0.95, 1).normalize(),
-  2: new THREE.Vector3(0, 1.05, 1).normalize(),
-  3: new THREE.Vector3(0, 1.05, 1).normalize(),
-};
-const STYLE_KEY = "valdera:visual";
-const YAW_AXIS = new THREE.Vector3(0, 1, 0);
-let CAM_DIR = CAM_DIRS[1].clone();
+// direção (do alvo pra câmera), atualizada a cada quadro — usada na bússola
+const CAM_DIR = new THREE.Vector3(0, 0.4, 1).normalize();
+const CAM_PITCH = { def: 0.36, min: 0.06, max: 1.2 };
+const CAM_DIST = { def: 9.5, min: 3.2, max: 22 };
 const ACTIVE_RANGE = 38; // monstros mais longe que isso ficam "dormindo"
 
 export class Game implements GameCtx {
@@ -120,16 +113,21 @@ export class Game implements GameCtx {
   private canvas: HTMLCanvasElement;
   private pr: PixelRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 160);
+  private camera = new THREE.PerspectiveCamera(50, 1, 0.1, 900);
   private camTarget = new THREE.Vector3();
   camLift = 0;
   private sun: THREE.DirectionalLight;
   private spinners: { obj: THREE.Object3D; speed: number }[] = [];
   private hemi: THREE.HemisphereLight;
-  style: VisualStyle = 1;
-  // giro da câmera em volta do personagem (inclinação fixa): atual e alvo
+  // câmera em 3ª pessoa estilo WoW: gira (yaw), inclina (pitch) e aproxima (dist) em volta do
+  // personagem; quando ele anda pra frente ela volta sozinha pras costas dele
   camYaw = 0;
   private camYawTarget = 0;
+  private camPitch = CAM_PITCH.def;
+  private camPitchTarget = CAM_PITCH.def;
+  private camDist = CAM_DIST.def;
+  private camDistTarget = CAM_DIST.def;
+  private sky: { update(camPos: THREE.Vector3, t: number): void };
   private torches: Torch[];
   private grid: ObstacleGrid;
   private world: WorldBuild;
@@ -141,7 +139,6 @@ export class Game implements GameCtx {
   private shakeAmt = 0;
   private flashAmt = 0;
   private flashColor = new THREE.Color();
-  viewMin = 9.5;
   private speedTarget = 0;
   private speedAmt = 0;
   private impactT = 0;
@@ -150,9 +147,7 @@ export class Game implements GameCtx {
   private cssW = 1;
   private cssH = 1;
   private ro: ResizeObserver;
-  private camUp = new THREE.Vector3();
-  private camRightFull = new THREE.Vector3();
-  private offset = new THREE.Vector2();
+
   private loot: GroundLoot[] = [];
   private lootSeq = 1;
   private respawnQ: { zone: number; at: number }[] = [];
@@ -183,24 +178,31 @@ export class Game implements GameCtx {
     this.overlay = new Overlay(container);
     this.ch = new Character(data);
 
-    this.scene.background = new THREE.Color("#a8cce8");
-    this.scene.fog = new THREE.Fog("#b8d4ea", 55, 110);
-    this.hemi = new THREE.HemisphereLight("#e6f2ff", "#6a5a3a", 1.55);
+    // visual liso (sem pixel art): sombreado em degradê, sem contorno, imagem macia
+    setSmoothLook(true);
+    this.pr.smooth = true;
+    this.pr.grade = 1;
+    this.pr.artPx = 560;
+    this.scene.background = HAZE.clone();
+    this.scene.fog = new THREE.Fog(HAZE.clone(), 70, 240);
+    // sol quente e forte + céu frio e fraco: a sombra fica de verdade mais escura e azulada
+    this.hemi = new THREE.HemisphereLight("#d8e4ff", "#5a4630", 1.3);
     this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight("#ffe8c8", 2.5);
+    this.sun = new THREE.DirectionalLight("#ffeac8", 2.15);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     const sc = this.sun.shadow.camera;
-    sc.left = -18;
-    sc.right = 18;
-    sc.top = 18;
-    sc.bottom = -18;
+    sc.left = -26;
+    sc.right = 26;
+    sc.top = 26;
+    sc.bottom = -26;
     sc.near = 1;
-    sc.far = 60;
+    sc.far = 80;
     this.sun.shadow.bias = -0.0008;
     this.sun.shadow.normalBias = 0.03;
     this.scene.add(this.sun, this.sun.target);
 
+    this.sky = buildSky(this.scene);
     const w = buildWorld(this.scene);
     this.torches = w.torches;
     this.grid = w.grid;
@@ -226,16 +228,9 @@ export class Game implements GameCtx {
       for (let k = 0; k < z.groups; k++) this.spawnGroup(i);
     });
 
-    let st: VisualStyle = 2;
-    try {
-      const saved = localStorage.getItem(STYLE_KEY);
-      if (saved === "1") st = 1;
-      else if (saved === "3") st = 3;
-    } catch {
-      /* sem storage: fica no padrão */
-    }
     this.camTarget.copy(this.player.pos);
-    this.setStyle(st, false);
+    this.camYaw = this.camYawTarget = this.player.facing + Math.PI;
+    this.updateCamBasis();
 
     this.input.onFirstInput = () => unlockAudio();
     this.ro = new ResizeObserver(() => this.resize());
@@ -278,63 +273,25 @@ export class Game implements GameCtx {
     this.updateFrustum();
   }
 
-  setStyle(st: VisualStyle, persist = true) {
-    this.style = st;
-    const smooth = st === 3;
-    if (smooth) st = 2; // a partir daqui o 3 usa câmera, luz e cor do 2
-    setSmoothLook(smooth);
-    this.pr.smooth = smooth;
-    this.updateCamBasis();
-    this.pr.grade = st === 2 ? 1 : 0;
-    this.pr.artPx = smooth ? 560 : st === 2 ? 230 : 300;
-    this.viewMin = st === 2 ? 8.6 : 9.5;
-    // sol quente e forte + céu frio e fraco: a sombra fica de verdade mais escura e azulada
-    // (antes a luz ambiente igualava luz e sombra e a imagem ficava lavada)
-    this.hemi.intensity = st === 2 ? 1.3 : 1.3;
-    this.hemi.color.set(st === 2 ? "#d8e4ff" : "#e2eeff");
-    this.hemi.groundColor.set(st === 2 ? "#5a4630" : "#6a5a3a");
-    this.sun.intensity = st === 2 ? 2.15 : 2.55;
-    this.sun.color.set(st === 2 ? "#ffeac8" : "#ffe8c8");
-    this.scene.fog = new THREE.Fog(st === 2 ? "#6c87a2" : "#b8d4ea", st === 2 ? 85 : 55, st === 2 ? 160 : 110);
-    if (this.cssW > 1) this.resize();
-    if (persist) {
-      try {
-        localStorage.setItem(STYLE_KEY, String(this.style));
-      } catch {
-        /* ok */
-      }
-    }
-  }
-
-  // direção da câmera = direção base do estilo girada pelo yaw; recalcula a base usada no
-  // movimento (frente/direita na tela) e no encaixe da câmera no grid de pixels
+  // base de movimento: "frente" = pra onde a câmera olha (no chão), "direita" = direita da tela
   private updateCamBasis() {
-    CAM_DIR = CAM_DIRS[this.style].clone().applyAxisAngle(YAW_AXIS, this.camYaw);
-    this.camera.position.copy(CAM_DIR).multiplyScalar(40);
-    this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(0, 0, 0);
-    this.camera.updateMatrixWorld();
-    this.camRight.setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize();
-    this.camFwd.set(-CAM_DIR.x, 0, -CAM_DIR.z).normalize();
-    this.camUp.setFromMatrixColumn(this.camera.matrixWorld, 1).normalize();
-    this.camRightFull.setFromMatrixColumn(this.camera.matrixWorld, 0).normalize();
+    const cp = Math.cos(this.camPitch);
+    CAM_DIR.set(Math.sin(this.camYaw) * cp, Math.sin(this.camPitch), Math.cos(this.camYaw) * cp);
+    this.camFwd.set(-Math.sin(this.camYaw), 0, -Math.cos(this.camYaw));
+    this.camRight.set(Math.cos(this.camYaw), 0, -Math.sin(this.camYaw));
   }
 
-  // volta a câmera pro ângulo padrão (pelo caminho mais curto)
+  // R / bússola: câmera de volta pras costas do personagem, na inclinação e distância padrão
   recenterCam() {
-    const k = Math.round(this.camYawTarget / (Math.PI * 2));
-    this.camYaw -= k * Math.PI * 2;
-    this.camYawTarget = 0;
+    let d = this.player.facing + Math.PI - this.camYawTarget;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    this.camYawTarget += d;
+    this.camPitchTarget = CAM_PITCH.def;
+    this.camDistTarget = CAM_DIST.def;
   }
 
   updateFrustum() {
-    const aspect = this.pr.lowW / this.pr.lowH;
-    const halfH = aspect < 1 ? this.viewMin / 2 / aspect : this.viewMin / 2;
-    const halfW = aspect < 1 ? this.viewMin / 2 : halfH * aspect;
-    this.camera.left = -halfW;
-    this.camera.right = halfW;
-    this.camera.top = halfH;
-    this.camera.bottom = -halfH;
+    this.camera.aspect = this.cssW / this.cssH;
     this.camera.updateProjectionMatrix();
   }
 
@@ -804,9 +761,8 @@ export class Game implements GameCtx {
     this.now += dt;
 
     if (this.input.zoomDelta) {
-      this.viewMin = THREE.MathUtils.clamp(this.viewMin + this.input.zoomDelta * 0.8, 7, 18);
+      this.camDistTarget = THREE.MathUtils.clamp(this.camDistTarget * (1 + this.input.zoomDelta * 0.12), CAM_DIST.min, CAM_DIST.max);
       this.input.zoomDelta = 0;
-      this.updateFrustum();
     }
 
     if (dt > 0) this.speedTarget = 0;
@@ -906,7 +862,8 @@ export class Game implements GameCtx {
       tc.flame.rotation.y += realDt * 3;
     }
     for (const sp of this.spinners) sp.obj.rotation.z -= realDt * sp.speed;
-    this.world.update(realDt, this.camTarget);
+    // o chão é pintado em volta de um ponto à frente da câmera (onde o jogador está olhando)
+    this.world.update(realDt, this.camTarget.clone().addScaledVector(this.camFwd, Math.min(36, this.camDist * 2.5)), this.camera.position);
     {
       const tg = this.target && this.targetT > 0 && this.target.alive ? this.target : null;
       this.targetRing.visible = !!tg;
@@ -924,34 +881,41 @@ export class Game implements GameCtx {
       this.say(HERALD[this.heraldI++ % HERALD.length], "#ffc870", "mundo", "Arauto de Tresvias");
     }
 
-    // giro da câmera: Q/E, arrasto com o botão direito ou com o dedo; R recentraliza
+    // câmera: Q/E e arrasto (botão direito / dedo) giram e inclinam; roda e +/− aproximam;
+    // andando pra frente (ou na diagonal) ela volta devagar pras costas do personagem, como no WoW
     this.camYawTarget += this.input.rotKeys() * realDt * 2.2 + this.input.rotDelta;
+    this.camPitchTarget = THREE.MathUtils.clamp(this.camPitchTarget + this.input.pitchDelta, CAM_PITCH.min, CAM_PITCH.max);
     this.input.rotDelta = 0;
-    const dy = this.camYawTarget - this.camYaw;
-    if (Math.abs(dy) > 1e-4) {
-      this.camYaw += Math.abs(dy) < 0.002 ? dy : dy * (1 - Math.exp(-14 * realDt));
-      this.updateCamBasis();
+    this.input.pitchDelta = 0;
+    {
+      const ax = this.input.axis();
+      const pl = this.player;
+      if (!this.input.dragging && !this.input.rotKeys() && Math.hypot(ax.x, ax.y) > 0.3 && !this.dead) {
+        let d = pl.facing + Math.PI - this.camYawTarget;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        if (Math.abs(d) < 1.35) this.camYawTarget += d * (1 - Math.exp(-2.2 * realDt));
+      }
     }
+    this.camYaw += (this.camYawTarget - this.camYaw) * (1 - Math.exp(-14 * realDt));
+    this.camPitch += (this.camPitchTarget - this.camPitch) * (1 - Math.exp(-14 * realDt));
+    this.camDist += (this.camDistTarget - this.camDist) * (1 - Math.exp(-10 * realDt));
+    this.updateCamBasis();
 
-    // câmera: segue o jogador suavemente, treme, e encaixa no grid de pixels
+    // segue o personagem suavemente (olhando pra altura do peito/cabeça) e treme nos impactos
     const p = this.player.pos;
-    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.5 + this.camLift, p.z + 0.4);
-    this.camTarget.lerp(desired, 1 - Math.exp(-6 * realDt));
+    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.6 + this.camLift + 1.35, p.z);
+    this.camTarget.lerp(desired, 1 - Math.exp(-10 * realDt));
     this.shakeAmt = Math.max(0, this.shakeAmt - realDt * 1.8);
-    const s = this.shakeAmt * this.shakeAmt * 0.9;
-    const target = this.camTarget.clone();
-    if (s > 0) target.add(new THREE.Vector3((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s));
-    const upp = (this.camera.top - this.camera.bottom) / this.pr.lowH;
-    const right = this.camRightFull;
-    const tr = target.dot(right);
-    const tu = target.dot(this.camUp);
-    const sr = Math.round(tr / upp) * upp;
-    const su = Math.round(tu / upp) * upp;
-    target.addScaledVector(right, sr - tr).addScaledVector(this.camUp, su - tu);
-    this.offset.set((tr - sr) / upp, (tu - su) / upp);
-    this.pr.offset = this.offset;
-    this.camera.position.copy(target).addScaledVector(CAM_DIR, 60);
+    const s = this.shakeAmt * this.shakeAmt * 0.6;
+    const look = this.camTarget.clone();
+    if (s > 0) look.add(new THREE.Vector3((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s));
+    const cpos = look.clone().addScaledVector(CAM_DIR, this.camDist);
+    if (cpos.y < 0.35) cpos.y = 0.35; // não entra no chão
+    this.camera.position.copy(cpos);
+    this.camera.lookAt(look);
     this.camera.updateMatrixWorld();
+    this.pr.offset = new THREE.Vector2();
+    this.sky.update(this.camera.position, this.realTime);
     // o sol (e a sombra) acompanham o jogador
     const st = new THREE.Vector3(Math.round(this.camTarget.x), 0, Math.round(this.camTarget.z));
     this.sun.position.copy(st).add(new THREE.Vector3(10, 18, 5));
