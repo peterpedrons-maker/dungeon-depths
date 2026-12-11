@@ -81,3 +81,15 @@ língua, portas-puzzle, os ecos e o Contador como peças, lugares cinematográfi
       ligado, estilo Metroidvania: do cap. 4 dá para voltar à Biblioteca).
     - **A técnica (decidir quando for fazer):** o giz «encaixa» o traço livre no glifo conhecido mais parecido, e a Casa/o eco lê esse glifo.
     - **Próximo passo, quando o Pedro pedir:** um teste (uma vitrine com um eco respondendo ao giz).
+    - **Teste visual: `?vitrine=ecoconversa`** (11/12, `cenografo`; `src/scene/rooms/ecoconversa.ts`, fora do jogo, sem lógica nem
+      reconhecimento de escrita). No cenário do quadro do cap. 3, uma cena roteirizada em laço de 12 s: um eco sai da boca da porta e vem
+      devagar pela galeria (contra o escuro da porta, onde o vulto de pontos lê melhor); o jogador chega perto; o eco para, vira a cabeça e
+      acena com o braço erguido de lado. O jogador escreve com o giz do jogo, traço a traço, VOCÊ PERGUNTA; o eco o olha escrever, chega
+      mais perto, vai até a parede, se inclina e "corre os olhos" pela palavra, e responde ao lado escrevendo com a mão, em pontos de luz
+      branco-palha (a matéria dele: nunca dourado nem cal), que acendem um a um atrás da mão enquanto ele anda de lado (fica à direita do que
+      escreve, para não tapá-lo): EU ESPERAR (eu, ficar, depois). Depois se vira, aponta o caminho (a porta), a escrita dele se desfaz em
+      pó de luz que sai da parede e cai, e ele vai embora se desfazendo. Palavras **provisórias** (o texto é do `narrador`). GIF e captura
+      na pasta de rascunho da sessão (`.../scratchpad/ecoconversa/`). O que o teste mostrou: o eco de 250 pontos só lê o GESTO quando o
+      braço tem pontos (opção nova `limbs` em `ecos.ts`: os braços pesam 3× na conta, o tronco fica mais ralo; os outros ecos não mudam) e
+      quando ele está contra o escuro ou a 3 a 4 m; de perto (2 m) vira nuvem. A resposta em luz lê bem do lado do giz (o giz é mais
+      grosso e mais claro: a voz do jogador "grita", a do eco "sussurra", o que parece certo).

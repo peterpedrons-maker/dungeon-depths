@@ -88,6 +88,14 @@ function joints(p: EcoPose, J: THREE.Vector3[]) {
   leg(-1, p.legL, 13, 14, 15);
 }
 
+// (as juntas de uma pose, para quem precisa saber onde fica o ombro ou a mão: a vitrine da conversa, `?vitrine=ecoconversa`, mira a mão do eco
+// na ponta do que ele escreve)
+export const ecoJoints = (p: EcoPose) => {
+  const J = Array.from({ length: 16 }, () => new THREE.Vector3());
+  joints(p, J);
+  return J;
+};
+
 export const lerpPose = (a: EcoPose, b: EcoPose, k: number): EcoPose => {
   const n = (x?: number, y?: number) => (x ?? 0) + ((y ?? 0) - (x ?? 0)) * k;
   const v3 = (x?: [number, number, number], y?: [number, number, number]): [number, number, number] => {
@@ -114,6 +122,7 @@ export interface EcoOpts {
   seed?: number;
   fade?: [number, number]; // a parte do laço em que ele aparece inteiro (fora dela, dissolve); padrão: o laço inteiro
   gain?: number; // o brilho dos pontos (1 = o de sempre; mais = mais pontos acesos ao mesmo tempo); `Eco.gain()` muda na hora
+  limbs?: number; // o peso dos BRAÇOS na conta dos pontos (1 = o de sempre; 3 = um eco que fala com as mãos: o gesto lê, o tronco fica mais ralo)
 }
 export interface Eco {
   points: THREE.Points;
@@ -130,6 +139,7 @@ export function makeEco(o: EcoOpts): Eco {
   const areas = SEGS.map((g) => g.rx * 2.2 * 0.4);
   areas[0] = 0.55;
   areas[10] = 0.06;
+  for (const i of [2, 3, 4, 5]) areas[i] *= o.limbs ?? 1;
   const head = 0.16;
   const book = 0.05;
   const tot = areas.reduce((a, b) => a + b, 0) + head + book;

@@ -91,3 +91,18 @@ segura. Fica reservado a um momento forte do cap. 6. GIF e captura: `.../scratch
 - **Desempenho.** A folha virou textura de dados (sem passar por canvas: sobe só os bytes) e repinta a no máximo 24 q/s; o tempo da pintura
   fica em `__contadorMs` (desenvolvimento). Capturas: `.../scratchpad/contador3/` (`contador_andando.gif`, `contador_perto.png`,
   `contador_solto.png`).
+
+**A conversa com o eco (11/12; `?vitrine=ecoconversa`, `src/scene/rooms/ecoconversa.ts`; teste visual da ideia 20 de `docs/IDEIAS_PUZZLES.md`).**
+O cenário é o quadro acima sem mudar nada; a cena acontece no trecho livre da cantaria entre a última pilastra e a porta (o mesmo do Contador),
+num laço roteirizado de 12 s, só para ver: o eco vem da porta, cumprimenta, olha o jogador escrever VOCÊ PERGUNTA com o giz do jogo (o `Chalk`
+de verdade, os quadradinhos claros colados na parede), lê inclinado e responde ao lado, **escrevendo com a mão em pontos de luz** (EU ESPERAR,
+palavras provisórias), aponta a porta, e a escrita dele **se desfaz em pó de luz** (cada ponto sai da parede, deriva e cai, na ordem da escrita).
+Decisões de arte: (1) a escrita do eco é da **matéria dele** (o branco-palha `#dcdcc8`, cintilando e tremendo um pixel como ele; cada ponto
+nasce aceso, maior, e assenta), em dois fios tremidos por traço para ter corpo, os pontos do glifo em tufos e o anel em quadrado de pontos;
+**nunca dourado** (escrita acesa) nem verde-limão (cal); fica mais fina e mais fraca que o giz, o que parece certo: o jogador escreve com
+matéria, o eco com o que sobrou dele. (2) O eco **fica sempre à direita do que escreve** (anda de lado atrás da mão), para nunca tapar a
+própria frase. (3) Os gestos só leem com **pontos nos braços**: opção nova `limbs` no `makeEco` (3 = os braços pesam 3× na conta dos 250
+pontos; os ecos do quadro não mudam) e o aceno com o braço **de lado**, não na frente do peito. (4) O cumprimento acontece **contra o escuro
+da porta** (no meio da cantaria acesa o vulto some). Na vitrine (em desenvolvimento) a câmera é roteirizada e a mão do giz risca sozinha
+(`__trailerCam`, `__handDraw`, `__noDieHand`: ganchos só de desenvolvimento; `&livre=1` solta a câmera); `__ecoConversa = { t }` congela o
+instante. GIF e captura: `.../scratchpad/ecoconversa/` (`eco_conversa.gif`, `eco_responde.png`).

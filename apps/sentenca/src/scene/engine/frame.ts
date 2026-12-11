@@ -942,7 +942,8 @@ export function createFrame(cx: FrameCtx) {
 
     cx.soapKick = Math.max(0, cx.soapKick - dt * 3.5);
     const su = ease(cx.soapU);
-    const drawing = brush.active && cx.tool === 'chalk' && !brush.erase;
+    // (só em desenvolvimento: `__handDraw` faz a mão do giz riscar sem ninguém riscar; a vitrine da conversa com o eco, `?vitrine=ecoconversa`)
+    const drawing = (brush.active && cx.tool === 'chalk' && !brush.erase) || (import.meta.env.DEV && cx.tool === 'chalk' && !!(globalThis as Record<string, unknown>).__handDraw);
     const erasing = brush.active && cx.tool === 'chalk' && brush.erase;
     const kk = Math.max(Math.sin(cx.soapKick * Math.PI), drawing ? 0.55 + 0.25 * Math.sin(cx.t * 17) : erasing ? 0.5 + 0.3 * Math.sin(cx.t * 22) : 0);
     soapGroup.scale.setScalar(cx.dieScaleBase * 1.18 * (1 - 0.34 * su));
@@ -974,7 +975,7 @@ export function createFrame(cx: FrameCtx) {
 
     // ── o diário: sobe da bolsa, abre a capa e vira as páginas ──
     {
-      dieGroup.visible = ((cx.hasDie && cx.dieState === 'hand' && cx.mode === 'play') || (cx.mode === 'title' && !cx.titleGone && !cx.booting) || cx.titleTr?.k === 'new') && !cx.devNoHud; // (na tela de carregamento o dado é o 2D, pintado no fundo) // sem dado/giz nas mãos até achá-los; arremessado ou posicionado, o dado NÃO fica na mão
+      dieGroup.visible = ((cx.hasDie && cx.dieState === 'hand' && cx.mode === 'play') || (cx.mode === 'title' && !cx.titleGone && !cx.booting) || cx.titleTr?.k === 'new') && !cx.devNoHud && !(import.meta.env.DEV && !!(globalThis as Record<string, unknown>).__noDieHand); // (só em desenvolvimento: `__noDieHand` tira o dado da mão e deixa o giz; a vitrine da conversa com o eco) // (na tela de carregamento o dado é o 2D, pintado no fundo) // sem dado/giz nas mãos até achá-los; arremessado ou posicionado, o dado NÃO fica na mão
       soapGroup.visible = cx.hasChalk && cx.mode === 'play' && !cx.devNoHud; // (testes, capturas: `noHud` tira também o giz da mão)
       // (a cena da gema nunca pode prender o jogo: um erro nela a encerra com a gema guardada, e o caderno, se foi aberto por cima dela, fecha)
       try {
