@@ -1,5 +1,5 @@
-// A ABERTURA (DESIGN.md §32–33): o dado caído que acorda (o rosto), a queda do Escrivão pelo poço (startScribeDrop / updateScribeDrop),
-// as câmeras de cena e o dado que sai da mão dele. Saiu do scene.ts (DESIGN.md §145); o estado compartilhado chega pelo contexto (cx).
+// A ABERTURA (DESIGN.md §32–33, refeita na §187): o dado caído que acorda (o rosto) e o Escrivão que, lá no alto do poço, se debruça, fala e
+// solta o dado (startScribeDrop / updateScribeDrop), tudo visto de baixo, pelos olhos do jogador. Saiu do scene.ts (DESIGN.md §145); o estado compartilhado chega pelo contexto (cx).
 import * as THREE from 'three';
 import { T } from '../../i18n';
 import { FACES } from '../../faces';
@@ -17,9 +17,7 @@ import { DIE_FACES } from './constants';
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface OpeningCtx {
   autoWalk: null | { x: number; z: number; speed: number };
-  readonly blendAtmosphere: (dt: number, snap?: boolean) => void;
   camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
-  cineCam: null | { pos: THREE.Vector3; look: THREE.Vector3 };
   readonly clamp: (v: number, a: number, b: number) => number;
   readonly DIE_IN_HAND: number;
   readonly dieMats: THREE.MeshLambertMaterial[];
@@ -34,9 +32,10 @@ export interface OpeningCtx {
   readonly FACE_UP: THREE.Vector3[];
   readonly faceQ: (n: number) => THREE.Quaternion;
   fovCine: number;
+  readonly fovBase: number;
+  cineCam: null | { pos: THREE.Vector3; look: THREE.Vector3 };
+  readonly camera: THREE.PerspectiveCamera;
   landQ: THREE.Quaternion | null;
-  readonly outdoor: THREE.DirectionalLight;
-  outsideAtmo: boolean;
   pitch: number;
   readonly places: Place[];
   readonly pos: THREE.Vector3;
@@ -45,11 +44,9 @@ export interface OpeningCtx {
   readonly rooms: Room[];
   readonly scene: THREE.Scene<THREE.Object3DEventMap>;
   readonly SCRIBE_AT: THREE.Vector3;
-  readonly SCRIBE_FROM: THREE.Vector3;
   scribeDie: THREE.Object3D | null;
   scribeDrop: null | { ph: number; t: number; done: () => void; thrown: boolean; pose: ScribePose; yaw: number; arrived: boolean; leanT?: number };
   readonly scribeHand: THREE.Vector3;
-  readonly scribeLook: THREE.Vector3;
   readonly sfx: Sfx;
   readonly shaftWorld: () => THREE.Vector3;
   readonly sPos: THREE.Vector3;
@@ -110,6 +107,16 @@ export function createOpening(cx: OpeningCtx) {
         m.fog = false; // lá em cima ele se lê nítido contra a névoa (as cores dele já vêm do modelo)
         m.needsUpdate = true;
       });
+      // CONTRALUZ (DESIGN.md §187): lá de baixo ele está contra o céu claro, sem luz que o alcance pela frente. O pano perde metade do brilho
+      // próprio (0,25 → 0,12): o manto vira quase silhueta, o debrum dourado do capuz e as faixas da manga ainda desenham a forma, e os olhos
+      // (que não dependem de luz) ficam como a coisa mais clara dele
+      const top = cx.topScribe;
+      void top.ready.then(() =>
+        top.group.traverse((o) => {
+          const m = (o as THREE.Mesh).material;
+          if (m instanceof THREE.MeshLambertMaterial && m.emissiveMap) m.emissiveIntensity = 0.12;
+        }),
+      );
       cx.topScribe.group.scale.setScalar(1.0); // ~2,2 m com o capuz pontudo
       cx.scene.add(cx.topScribe.group);
       cx.scribeDie = cx.worldModel.clone();
@@ -127,17 +134,13 @@ export function createOpening(cx: OpeningCtx) {
     const y1 = Math.atan2(-wx, -wz);
     const dy = Math.atan2(Math.sin(y1 - cx.yaw), Math.cos(y1 - cx.yaw));
     cx.camTween = { y0: cx.yaw, p0: cx.pitch, y1: cx.yaw + Math.sign(dy || 1) * 0.32, p1: cx.pitch + 0.12, t: 0, dur: 0.25 };
-    cx.scribeDrop = { ph: 0, t: 0, done, thrown: false, pose: {}, yaw: Math.PI, arrived: false };
+    cx.scribeDrop = { ph: 0, t: 0, done, thrown: false, pose: {}, yaw: Math.PI, arrived: true };
+    aimOn = false;
   };
   const lookPitch = (wx: number, wy: number, wz: number) => Math.atan2(wy - cx.pos.y, Math.hypot(wx - cx.pos.x, wz - cx.pos.z));
   const lookYaw = (wx: number, wz: number) => {
     const y1 = Math.atan2(-(wx - cx.pos.x), -(wz - cx.pos.z));
     return cx.yaw + Math.atan2(Math.sin(y1 - cx.yaw), Math.cos(y1 - cx.yaw));
-  };
-  const setCine = (p: THREE.Vector3, l: THREE.Vector3) => {
-    if (!cx.cineCam) cx.cineCam = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
-    cx.cineCam.pos.copy(p);
-    cx.cineCam.look.copy(l);
   };
   const releaseDie = () => {
     const S = cx.scribeDrop!;
@@ -195,6 +198,17 @@ export function createOpening(cx: OpeningCtx) {
     cx.sfx.play('shaftFall');
     cx.dropWatch = { t: 0, cb: () => cx.scribeDrop && ((cx.scribeDrop.ph = 9), (cx.scribeDrop.t = 0)) };
   };
+  // (o olhar do jogador mira devagar um ponto do mundo, sem sair do corpo: a abertura toda é vista lá de baixo, DESIGN.md §187)
+  const aim = new THREE.Vector3();
+  // onde ele estende a mão com o dado (nas coordenadas dele: o braço erguido para fora da borda, sobre a boca do poço, e de lado, para que de
+  // baixo a manga e o dado fiquem contra o céu e não na frente do capuz; o braço dele não alcança o meio do furo e se estica até onde dá)
+  const HOLD_AT: [number, number, number] = [-0.5, 1.4, 1.25];
+  let aimOn = false;
+  let aimRate = 2;
+  // o zoom do olhar lá para cima (o círculo de céu enche a tela; ele, contra o céu). Na tela larga e baixa do celular deitado, um pouco mais
+  // fechado: lá ele ficava pequeno demais
+  let FOV_UP = 11;
+  const LONGE_ESCRIVAO = 4.5; // (a câmera da queda nunca sobe mais que isto abaixo da boca do poço: ele não aparece de perto)
   const updateScribeDrop = (dt: number, t: number) => {
     const S = cx.scribeDrop;
     if (!S) return;
@@ -205,68 +219,41 @@ export function createOpening(cx: OpeningCtx) {
       S.t = 0;
     };
     // ── o que acontece a cada quadro, mesmo durante conversas e movimentos de câmera ──
+    // DO PONTO DE VISTA DO JOGADOR (DESIGN.md §187): nada de câmera lá fora. Ele está na boca do poço, encostado na mureta e virado para o furo;
+    // de pé, a mureta o esconde de quem está lá embaixo; ele só aparece quando se debruça
     if (cx.topScribe && S.ph >= 4) {
-      const P = S.pose;
-      if (S.ph === 4 && !S.arrived) {
-        // ele chega andando à boca do poço
-        const to = cx.tmpV.copy(cx.SCRIBE_AT).add(W);
-        const d = Math.hypot(to.x - cx.sPos.x, to.z - cx.sPos.z);
-        const sp = Math.min(0.85, d * 2.5 + 0.15);
-        if (d < 0.03) {
-          S.arrived = true;
-          P.walk = 0;
-        } else {
-          cx.sPos.x += ((to.x - cx.sPos.x) / d) * Math.min(d, sp * dt);
-          cx.sPos.z += ((to.z - cx.sPos.z) / d) * Math.min(d, sp * dt);
-          S.yaw = Math.atan2(to.x - cx.sPos.x, to.z - cx.sPos.z);
-          P.walk = sp;
-        }
-      }
-      if (S.arrived) S.yaw += Math.atan2(Math.sin(Math.PI - S.yaw), Math.cos(Math.PI - S.yaw)) * Math.min(1, dt * 3); // vira de frente para o furo
+      cx.sPos.copy(cx.SCRIBE_AT).add(W);
       cx.topScribe.group.position.copy(cx.sPos);
-      cx.topScribe.group.rotation.set(0, S.yaw, 0);
-      cx.topScribe.animate(dt, t, S.arrived ? { ...P, press: cx.SCRIBE_AT.z - cx.RIM_OUT - 0.01 } : P);
+      cx.topScribe.group.rotation.set(0, Math.PI, 0);
+      cx.topScribe.animate(dt, t, { ...S.pose, press: cx.SCRIBE_AT.z - cx.RIM_OUT - 0.01 });
+      // o dado: preso por baixo da palma, nos dedos fechados (a âncora `hand` fica em cima da palma)
+      if (cx.scribeDie) cx.scribeDie.position.set(0, -0.15, 0.02);
     }
-    const outside = S.ph === 4 || S.ph === 6 || S.ph === 7;
-    if (outside !== cx.outsideAtmo) {
-      cx.outsideAtmo = outside;
-      cx.blendAtmosphere(0, true); // corte: o ar muda na hora
-    }
-    // NA NEBLINA (DESIGN.md §99): nos planos de fora, o pano dele entra na névoa (ele sai dela primeiro como sombra); os olhos acesos e o halo
-    // não (são a primeira coisa que aparece). Visto de baixo, pelo poço, ele continua sem névoa, nítido contra a luz
-    if (cx.topScribe)
-      cx.topScribe.group.traverse((o) => {
-        const m = (o as THREE.Mesh).material as THREE.Material | undefined;
-        if (!m || !(m instanceof THREE.MeshLambertMaterial) || m.fog === outside) return;
-        m.fog = outside;
-        m.needsUpdate = true;
-      });
-    cx.outdoor.intensity = outside ? 1.25 : 0; // (na neblina a luz é difusa: o sol não atravessa, DESIGN.md §99)
-    if (S.ph === 4 || S.ph === 6 || S.ph === 7) {
-      cx.outdoor.position.set(W.x - 4, W.y + 9, W.z - 3);
-      cx.outdoor.target.position.copy(W);
-    }
-    if (S.ph === 4) {
-      // plano geral, de fora: câmera baixa, empurrando devagar
-      const k = Math.min(1, S.t / 7);
-      setCine(cx.tmpV.set(3.5 - 0.6 * k, 1.0 + 0.15 * k, 0.3 + 0.3 * k).add(W), new THREE.Vector3(-0.7 + 0.6 * k, 1.0, 1.7 - 0.3 * k).add(W)); // de lado: ele vem na direção da câmera
-    } else if (S.ph === 6) {
-      // de lado, mais perto: ele se endireita, leva a mão às costas e tira o dado de dentro do manto
-      const up = cx.clamp((S.t - 1.2) / 1.2, 0, 1); // a câmera sobe junto com o braço erguido
-      setCine(cx.tmpV.set(2.6, 1.2 + 0.4 * up, 3.2).add(W), new THREE.Vector3(0, 0.95 + 1.1 * up, 1.6).add(W));
-    } else if (S.ph === 7 && cx.topScribe) {
-      // close na mão com o dado, sobre o poço
-      cx.topScribe.hand.getWorldPosition(cx.scribeHand);
-      // por cima do ombro direito dele, olhando para baixo: a manga, a luva com o dado na palma e a boca escura do poço embaixo
-      cx.scribeLook.copy(cx.scribeHand).setY(cx.scribeHand.y - 0.12);
-      setCine(cx.tmpV.set(0.8, 1.15, 0.85).add(cx.scribeHand), cx.scribeLook);
-    } else if (S.ph === 8) {
-      // a câmera desce POR BAIXO do dado: o dado em cima, contra a luz, e lá no alto a silhueta do Escrivão debruçado
+    if (S.ph === 8) {
+      // A QUEDA (a câmera da abertura antiga, §33, pedido do Pedro na §187): desce POR BAIXO do dado, olhando para ele; o dado em cima,
+      // girando, contra o círculo de céu, e as paredes do poço passando. Começa pelo menos LONGE_ESCRIVAO abaixo da boca do poço: lá em cima
+      // ele fica pequeno no céu, nunca em close (antes ela nascia a 1,6 m do dado, quase colada nele)
       const dw = cx.worldDie.position;
       const kx = cx.clamp(dw.x + 0.28, sh.x - 0.6, sh.x + 0.6);
       const cz = cx.clamp(dw.z - 0.22, sh.z - 0.6, sh.z + 0.6);
-      setCine(cx.tmpV.set(kx, dw.y - 1.6, cz), dw);
+      if (!cx.cineCam) {
+        cx.cineCam = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
+        // (é um CORTE: o campo de visão da queda entra de uma vez, sem desfazer o zoom do olhar lá para cima)
+        cx.fovCine = 56;
+        cx.camera.fov = 56;
+        cx.camera.updateProjectionMatrix();
+      }
+      cx.cineCam.pos.set(kx, Math.min(dw.y - 1.6, W.y - LONGE_ESCRIVAO), cz);
+      cx.cineCam.look.copy(dw);
     }
+    if (aimOn && !cx.camTween && !cx.dropWatch) {
+      const k = 1 - Math.exp(-dt * aimRate);
+      const ty = lookYaw(aim.x, aim.z);
+      cx.yaw += (ty - cx.yaw) * k;
+      cx.pitch += (Math.min(1.53, lookPitch(aim.x, aim.y, aim.z)) - cx.pitch) * k;
+    }
+    // o capuz dele (para onde o olhar vai)
+    const headAt = (out: THREE.Vector3) => (cx.topScribe ? cx.topScribe.head.getWorldPosition(out) : out.copy(W).setY(W.y + 1.2));
 
     if (ui.blocked() || cx.camTween) return; // as fases esperam a conversa e o movimento de câmera em curso
     S.t += dt;
@@ -297,37 +284,32 @@ export function createOpening(cx: OpeningCtx) {
       case 3.5:
         // (as fases só correm depois do movimento de câmera: aqui ele já está olhando para a luz) um zoom leve na boca do poço
         cx.fovCine = 44;
-        if (S.t > 1.5) {
-          // CORTE: lá fora. O Escrivão vem andando por trás da mureta
-          cx.sPos.copy(cx.SCRIBE_FROM).add(W);
-          S.yaw = Math.atan2(cx.SCRIBE_AT.x - cx.SCRIBE_FROM.x, cx.SCRIBE_AT.z - cx.SCRIBE_FROM.z);
-          S.arrived = false;
-          S.leanT = 0;
-          S.pose = { walk: 0.8, lean: 0, headPitch: 0.1 };
+        if (S.t > 1.2) {
+          // ele já está lá em cima, de pé atrás da mureta (de baixo não se vê): o olhar se firma no círculo de céu e o zoom aperta devagar
+          S.pose = { lean: 0, rest: 0, headPitch: 0.1 };
           cx.topScribe!.setAlpha(1);
-          cx.fovCine = 46;
+          if (cx.scribeDie) cx.scribeDie.visible = false;
+          aim.set(W.x, W.y + 1.0, W.z + 0.35);
+          aimOn = true;
+          FOV_UP = innerWidth / Math.max(1, innerHeight) > 1.9 ? 9.5 : 11;
+          aimRate = 1.6;
+          cx.fovCine = 24;
           go(4);
         }
         break;
-      case 4:
-        if (S.arrived) {
-          // na borda: apoia a mão esquerda, se debruça e olha para baixo, para dentro do poço
-          S.pose = { walk: 0, lean: 1.3, rest: 1, headPitch: -0.1 }; // debruçado por cima da mureta: a cabeça fica sobre a boca do poço, o rosto aponta para BAIXO // o rosto aponta para BAIXO, para dentro do poço // debruçado por cima da mureta (o corpo fica do lado de fora dela)
-          S.leanT = (S.leanT ?? 0) + dt;
-          // (o corte espera ele se debruçar: 1,3 s depois de chegar. Ele vem de mais longe, de dentro da neblina, DESIGN.md §99)
-          if (S.t > 6.2 && S.leanT > 1.3) {
-            // CORTE: de baixo, o olhar do jogador: o capuz aparece na boca do poço, contra o céu
-            cx.cineCam = null;
-            cx.fovCine = 10;
-            cx.topScribe!.head.getWorldPosition(cx.tmpV);
-            cx.yaw = lookYaw(cx.tmpV.x, cx.tmpV.z);
-            cx.pitch = lookPitch(cx.tmpV.x, cx.tmpV.y, cx.tmpV.z);
-            go(5);
-          }
-        }
+      case 4: {
+        // A CABEÇA SURGE: ele se debruça devagar por cima da mureta, a mão esquerda apoiada na borda, e o capuz entra no círculo de céu,
+        // olhando para baixo. O olhar acompanha o capuz e o zoom fecha nele (o jogador "foca"), sem close
+        const u = THREE.MathUtils.smoothstep(S.t, 0.6, 3.4);
+        S.pose = { lean: 1.05 * u, rest: Math.min(1, u * 1.6), headPitch: 0.1 + 0.25 * u };
+        headAt(cx.tmpV);
+        aim.set(W.x, W.y + 1.0, W.z + 0.35).lerp(cx.tmpV.set(cx.tmpV.x, cx.tmpV.y - 0.25, cx.tmpV.z + 0.18), u); // (um pouco além dele: na tela ele fica acima do meio, longe da conversa)
+        if (S.t > 1.6) cx.fovCine = FOV_UP;
+        if (S.t > 4.6) go(5);
         break;
+      }
       case 5:
-        if (S.t > 0.9) {
+        if (S.t > 0.3) {
           dialogue.say(
             [
               { who: 'escrivao', glyphs: ['voce', 'viver', 'perg'] },
@@ -339,45 +321,57 @@ export function createOpening(cx: OpeningCtx) {
           S.ph = 5.5;
         }
         break;
-      case 6:
-        // de lado: endireita-se um pouco, a mão direita vai às costas, para dentro do manto… e volta com o dado
-        cx.fovCine = 40;
-        // depois ERGUE o dado bem alto, na palma virada para cima, acima da cabeça e sobre a boca do poço (nada atravessa a mureta)
-        S.pose = { lean: S.t < 1.25 ? 0.45 : 0.8, rest: 0.6, back: S.t < 1.25 ? 1 : 0, raise: S.t < 1.25 ? 0 : 1, headPitch: S.t < 1.25 ? 0.1 : -0.2, headYaw: S.t < 1.25 ? -0.35 : 0 };
-        if (S.t > 1.05) cx.scribeDie!.visible = true;
-        if (S.t > 2.7) go(7);
+      case 6: {
+        // O BRAÇO: a mão direita, que estava escondida atrás da mureta, vem com o dado preso nos dedos e se estende para fora da borda, sobre
+        // o meio da boca do poço. Devagar, com peso; o olhar sobe um pouco, para a mão
+        if (cx.scribeDie) cx.scribeDie.visible = true;
+        // o dado tem um brilho fraco próprio ("Um dado… e ele brilha"): contra o céu, na mão escura dele, é o que se lê
+        cx.talkGlow = 0.8 * THREE.MathUtils.smoothstep(S.t, 0, 1.2);
+        S.pose = { lean: 1.05, rest: 1, headPitch: 0.4, hold: 1, holdAt: HOLD_AT, grip: 1 };
+        cx.topScribe!.hand.getWorldPosition(cx.scribeHand);
+        headAt(cx.tmpV);
+        aim.copy(cx.tmpV).lerp(cx.scribeHand, THREE.MathUtils.smoothstep(S.t, 0.3, 2.0) * 0.6);
+        aimRate = 1.4;
+        if (S.t > 3.0) go(7);
         break;
+      }
       case 7:
-        // close na mão: ele estende o braço sobre o poço, segura um instante… e abre os dedos
-        cx.fovCine = 38;
-        S.pose = { lean: 0.9, rest: 1, raise: 1, open: S.t > 1.9 ? 1 : 0, headPitch: -0.2 };
-        if (!S.thrown && S.t > 1.98) {
+        // um instante… e a mão se abre: o dado cai (e o olhar sai do jogador: a queda é a câmera de antes)
+        S.pose = { lean: 1.05, rest: 1, headPitch: 0.4, hold: 1, holdAt: HOLD_AT, grip: 1, open: 1 };
+        if (!S.thrown && S.t > 0.12) {
           releaseDie();
+          aimOn = false;
           go(8);
         }
         break;
       case 8:
-        // caindo: quando ele chega perto do teto da sala, corta para o olhar do jogador, que o vê bater no chão
+        // caindo (a câmera de cima): quando ele chega perto do teto da sala, corta para o olhar do jogador, que o vê bater no chão
         cx.fovCine = 56;
-        S.pose = { lean: 0.9, rest: 1, raise: 0.4, open: 1, headPitch: 0.6 };
+        S.pose = { lean: 1.05, rest: 1, headPitch: 0.55, hold: 0.25, holdAt: HOLD_AT, grip: 0, open: 1 };
         if (cx.worldDie.position.y < sh.y + 1.4) {
           cx.cineCam = null;
           const dw = cx.worldDie.position;
           cx.yaw = lookYaw(dw.x, dw.z);
           cx.pitch = lookPitch(dw.x, dw.y, dw.z);
           cx.fovCine = 0;
-          cx.topScribe?.setAlpha(0); // enquanto ninguém olha para cima, ele vai embora
-          go(8.5);
+          go(8.5); // (o dropWatch, em frame.ts, segue o dado até o chão; parado, vem a fase 9: ele ainda está lá em cima)
         }
         break;
       case 9:
-        // o dado parou no chão: o olhar volta lá para cima… e ele não está mais lá
-        cx.camTween = { y0: cx.yaw, p0: cx.pitch, y1: lookYaw(W.x, W.z), p1: lookPitch(W.x, W.y + 1.6, W.z + 0.05), t: 0, dur: 1.6 };
-        go(9.5);
+        // o dado parou no chão: o olhar volta lá para cima… e ele ainda está lá, olhando
+        cx.talkGlow = 0;
+        S.pose = { lean: 1.05, rest: 1, headPitch: 0.5 };
+        headAt(cx.tmpV);
+        cx.camTween = { y0: cx.yaw, p0: cx.pitch, y1: lookYaw(cx.tmpV.x, cx.tmpV.z), p1: Math.min(1.53, lookPitch(cx.tmpV.x, cx.tmpV.y - 0.25, cx.tmpV.z)), t: 0, dur: 1.5 };
+        cx.fovCine = FOV_UP + 4;
+        go(9.2);
         break;
-      case 9.5:
-        cx.fovCine = 44; // (o mesmo zoom leve, só com o olhar já lá em cima)
-        if (S.t > 1.3) {
+      case 9.2:
+        // um instante olhando; então se endireita e se afasta da borda: some atrás da mureta, e fica só o céu
+        cx.fovCine = FOV_UP + 4;
+        if (S.t > 1.1) S.pose = { lean: 0, rest: 0, headPitch: 0.1 };
+        if (S.t > 3.4) {
+          cx.topScribe?.setAlpha(0);
           dialogue.say([{ who: 'thought', text: T('Sumiu.', 'Gone.', 'Se fue.') }], { block: true, onEnd: () => go(10) });
           S.ph = 9.8;
         }

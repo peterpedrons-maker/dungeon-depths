@@ -13,7 +13,7 @@ substituir uma antiga.
 | assunto | vale hoje | substituído (só histórico) |
 |---|---|---|
 | as faces do dado | §7c (tabela; Eco = o dado deixa um eco, Pedro 30/11); o dado se **arremessa e se posiciona** | o "sem arremesso" do §7c; Ricochete como quique |
-| a abertura (o poço, o Escrivão, pular) | §29, §32, §33, §37, §92, §99 | §9, §15 |
+| a abertura (o poço, o Escrivão, pular) | §187 (a cena do poço, vista de baixo); §29, §32 (porta, barulho, olhar para cima), §37, §92, §99 | §9, §15; os planos de fora e os closes da §33 e da §36 |
 | o Escrivão (aparência, animação, pano) | §37, §70, §81, §114 | §14, §22, §36 |
 | o dado vivo e o rosto | §23, §27, §39, §51 | |
 | o caderno (diário, mapa, tutorial, folhas dela, anotações) | §34, §40, §41, §74, §75, §78, §101, §150 (o acabamento); **o caderno achado no Poço, o braseiro que respira (a única exceção da L2) e o aviso da tecla J: §183** | §5 (o plano inicial) |
@@ -8653,3 +8653,55 @@ Poucas...), nunca o que a sala pede. Substitui os nomes de lugar da §164, que c
   bater. A tabela: `HISTORIA.md` D3.
 - **O capítulo 3:** os nomes da lista são os nomes, e as chaves, das salas na planta (`docs/cap3/planta.md`, `tools/planta/planta_cap3.py`, imagens
   refeitas; a conferência passa igual); no cap. 3 fica «Todos Contra Mim». Entram em `roomnames.ts` quando as salas existirem.
+
+## 187. A abertura do ponto de vista do jogador
+
+Pedido do Pedro (12/12; feito pelo `cenografo`): os closes do Escrivão na abertura (ele chegando andando, a mão tirando o dado do manto, o close
+na mão, a câmera descendo por baixo do dado) denunciavam «cara de IA» na animação. A cena do poço agora é vista **toda de baixo, pelos olhos do
+jogador**, sem câmera lá fora e sem close. Substitui os planos de fora da §33 (e o que restava deles na §36/§37/§99); o começo (§32: a porta
+trancada, o barulho, «…Tem alguém aí?», andar até o poço e olhar para cima) e o fim (o dado acorda, fala, «Pegar o dado», o braseiro e o caderno
+que respiram, §183) não mudaram. As falas e a ordem delas são as de antes.
+
+**A sequência** (`src/scene/engine/opening.ts`, `updateScribeDrop`):
+1. Olhando para a luz (zoom leve, 44°), o olhar se firma no círculo de céu e o zoom aperta devagar (11°; 9,5° na tela larga e baixa do celular
+   deitado, onde ele ficava pequeno). Ele já está lá em cima, **de pé atrás da mureta**: de baixo, a mureta o esconde.
+2. **A cabeça surge**: ele se debruça devagar por cima da mureta (2,8 s, em curva), a mão esquerda pousa na borda, e o capuz entra no círculo de
+   céu olhando para baixo. O olhar do jogador acompanha o capuz e o deixa um pouco acima do meio da tela (longe da caixa de conversa).
+3. **A conversa**, igual: `VOCÊ VIVER ?` · `EU DAR DADO` · `VOCÊ LER` (ele lá em cima, o jogador embaixo).
+4. **O braço**: a mão direita, que estava atrás da mureta, vem com o dado preso nos dedos (por baixo da palma) e se estende para fora da borda,
+   erguida e de lado (para que de baixo a manga e o dado fiquem contra o céu e não na frente do capuz); o braço dele não alcança o meio do furo e
+   se estica até onde dá. Devagar (`hold`, com atraso de peso). O olhar sobe um pouco, para a mão. O dado ganha um brilho fraco próprio
+   (`talkGlow`), que some quando ele para no chão.
+5. **A mão se abre** (`open`; os dedos, que estavam fechados, `grip`, se esticam) e o dado cai, girando. **A queda é a câmera da abertura
+   antiga** (§33; ajuste pedido pelo Pedro ao aprovar a cena): um corte para a câmera que desce POR BAIXO do dado, olhando para ele (o dado em
+   cima, girando contra o círculo de céu, as paredes do poço passando), com o mesmo enquadramento (0,28 m de lado, 1,6 m abaixo, 56°) e o
+   mesmo tempo (a física da queda); perto do teto da sala, corta para o olhar do jogador, que o vê bater no chão, quicar e rolar (`dropWatch`,
+   `frame.ts`). Uma diferença: ela nunca fica a menos de 4,5 m abaixo da boca do poço (`LONGE_ESCRIVAO`). Antes ela nascia a 1,6 m do dado,
+   quase colada no Escrivão; agora, no começo da queda, o dado vem descendo até ela e ele é só uma figura pequena no céu, sem close. O campo
+   de visão entra de uma vez no corte (sem desfazer o zoom do olhar lá para cima).
+6. Com o dado parado, o olhar volta lá para cima: **ele ainda está lá, um instante olhando**; então se endireita e se afasta da borda, some
+   atrás da mureta, e fica só o céu. «Sumiu.» (o mesmo pensamento de antes) e a cena segue como antes (a câmera para a frente, o dado acorda).
+   Depois da queda ficou este final, e não o antigo (em que ele sumia enquanto ninguém olhava e o olhar achava o céu vazio): a queda antiga
+   termina no olhar do jogador, então a volta para cima emenda sem outro corte, e ele ainda lá, olhando, e depois se afastando é o passo 6 que
+   o Pedro aprovou.
+
+**A luz (contraluz):** ele fica contra o céu claro do poço, sem luz que o alcance pela frente (a luz de fora, `outdoor`, não acende mais na
+abertura; o ar de fora, `outsideAtmo`, também não). O pano perde metade do brilho próprio (0,25 → 0,12, só neste Escrivão): o manto vira quase
+silhueta, o debrum dourado do capuz e as faixas da manga desenham a forma, e os **olhos quadrados**, que não dependem de luz, ficam como a coisa
+mais clara dele. Sem névoa nele.
+
+**No rig** (`scribeRig.ts`, `ScribePose` em `scribe.ts`): três poses novas, sem mexer nas antigas: `hold`/`holdAt` (o pulso direito vai a um
+ponto, devagar, cotovelo para fora) e `grip` (os dedos da luva, a corrente `RightHandIndex1..3`, fecham; `open` os estica). Os dedos entram na
+lista de ossos que voltam à pose da animação a cada quadro.
+
+**Duração:** do olhar para cima ao «Sumiu.», uns 30 s com a conversa lida (antes, uns 36 s). **Pular** (a plaquinha, segurar) continua igual e
+foi conferido no meio da conversa, com o braço estendido e com o dado caindo: deixa o jogador de pé, com o dado na mão. `?intro=0`, `?intro=poco`
+e o salvamento (o marco `caiu` quando o dado para) não mudaram.
+
+**O que ficou parado de propósito:** o pátio lá fora (`vestibulo.ts`: a mureta, os postes, a trave, a corda, a névoa, as ruínas) continua no
+jogo, mas só se vê pelo poço; a câmera de cinema (`cineCam`) só é usada na queda do dado. A nota de arte sobre ela, desenhada, foi
+decidida (`DIRECAO_DE_ARTE.md` §10.1): nos caps. 1–4 ela fica como o modelo de hoje.
+
+**Testado:** a abertura inteira no navegador (PC 1280 × 720 e celular deitado 844 × 390 com toque), do «Tentar abrir a porta» ao «Pegar o
+dado» e o dado na mão, sem erros no console; pular em três momentos (de novo no meio da queda, depois do ajuste da câmera). Um GIF dos passos
+2 a 6, duas capturas e um GIF só da queda (da mão abrindo ao dado pousado) ficaram com o Pedro.

@@ -148,6 +148,8 @@ function robeNotTrousers(g: GLTF) {
 // O ciclo de passos estável: 1,067 s … 2,551 s do "Start Walking". O período do passo é ~1,48 s (achado por busca: é o recorte em que a pose do
 // fim mais se parece com a do começo; o antigo, 1,15 + 1,333 s, era curto demais e as pernas pulavam de fase a cada volta).
 // (os números ficam num objeto para os testes poderem comparar recortes; o jogo usa estes)
+// os dedos da mão direita (o modelo tem uma corrente só, a luva): fecham no `grip` e abrem no `open` (DESIGN.md §187)
+const FINGERS = ['RightHandIndex1', 'RightHandIndex2', 'RightHandIndex3'];
 export const WALK_CUT = { a: 1.067, l: 1.484, seam: 0.35 };
 // no "olhar para baixo", aos 1,78 s ele já está debruçado e quase parado (depois varre de um lado ao outro e levanta); parado debruçado, um
 // vaivém lento dentro deste trecho
@@ -452,7 +454,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     group.add(root);
     group.remove(fallback.group);
     // os ossos que o código mexe por cima da animação (cabeça, braços, mão direita)
-    const touched = [b.Head, b.LeftArm, b.LeftForeArm, b.RightArm, b.RightForeArm, b.RightHand, b.LeftHand];
+    const touched = [b.Head, b.LeftArm, b.LeftForeArm, b.RightArm, b.RightForeArm, b.RightHand, b.LeftHand, ...FINGERS.map((n) => b[n]).filter(Boolean)];
     // as mãos de pé (andando, os pulsos voltam para elas: no passo, a mão esquerda dobrava de lado, torta)
     const handAt = (n: string) => {
       const tr = andar.tracks.find((x) => x.name.endsWith(`${n}.quaternion`));
@@ -465,7 +467,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
   });
 
   // ── estado (cada parte da pose chega no alvo com um atraso: peso de pano) ──
-  const cur = { walk: 0, lean: 0, headYaw: 0, headPitch: 0, reach: 0, back: 0, open: 0, rest: 0, raise: 0, wW: 0, write: 0 };
+  const cur = { walk: 0, lean: 0, headYaw: 0, headPitch: 0, reach: 0, back: 0, open: 0, rest: 0, raise: 0, wW: 0, write: 0, hold: 0, grip: 0 };
   const follow = (k: keyof typeof cur, target: number, rate: number, dt: number) => {
     cur[k] += (target - cur[k]) * (1 - Math.exp(-dt * rate));
   };
@@ -493,6 +495,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     follow('reach', pose.reach ?? 0, 4, dt);
     follow('open', pose.open ?? 0, 8, dt);
     follow('write', pose.write ?? 0, 3, dt);
+    follow('hold', pose.hold ?? 0, 1.8, dt); // (devagar: o braço estendido tem peso)
+    follow('grip', pose.grip ?? 0, 6, dt);
     // andar: o passo na velocidade pedida
     walk.timeScale = THREE.MathUtils.clamp((pose.walk ?? 0) / rig.walkSpeed, 0.6, 1.7);
     // debruçar: a inclinação escolhe o quadro do "olhar para baixo"; no fundo, um vaivém lento
@@ -575,6 +579,26 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
         pole.set(-0.9, 0.5, -0.35);
         group.localToWorld(pole);
         twoBoneIK(b.RightArm, b.RightForeArm, b.RightHand, tv, pole, cur.write);
+      }
+      // SEGURAR À FRENTE (a abertura, DESIGN.md §187): o pulso vai a `holdAt`, com o cotovelo para fora e para baixo
+      if (cur.hold > 0.001) {
+        const h = pose.holdAt ?? [-0.15, 1.05, 1.0];
+        tv.set(h[0], h[1], h[2]);
+        group.localToWorld(tv);
+        pole.set(-0.9, 0.2, 0.2);
+        group.localToWorld(pole);
+        twoBoneIK(b.RightArm, b.RightForeArm, b.RightHand, tv, pole, cur.hold);
+      }
+      // os dedos: fecham em volta do que seguram (grip) e se esticam ao abrir
+      {
+        const curl = cur.grip * 0.55 * (1 - cur.open) - cur.open * 0.25;
+        if (Math.abs(curl) > 1e-3)
+          for (const n of FINGERS) {
+            const f = b[n];
+            if (!f) continue;
+            qh.setFromAxisAngle(ax.set(1, 0, 0), curl);
+            f.quaternion.multiply(qh);
+          }
       }
       // abrir: a palma se inclina para fora
       if (cur.open > 0.01) {

@@ -581,9 +581,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let intro: null | { ph: number; t: number } = null;
   let burn: null | { t: number; dur: number } = null;
   let dropWatch: { t: number; cb: () => void } | null = null; // esperando o dado que caiu do poço parar no chão
-  // ── abertura (DESIGN.md §32–33): o barulho no poço, o jogador desconfia, ANDA até o poço e olha para cima; CORTE para fora: o Escrivão chega
-  // andando à boca do poço e se debruça; de baixo, ele fala; de lado, tira o dado de dentro do manto; close na mão; ele solta; a câmera desce
-  // POR BAIXO do dado que cai; o dado bate no chão; olhando de novo, ele sumiu; a câmera volta para a frente e a cena fica travada até pegar o dado ──
+  // ── abertura (DESIGN.md §32–33, refeita na §187: tudo do ponto de vista do jogador, lá de baixo): o barulho no poço, o jogador desconfia,
+  // ANDA até o poço e olha para cima; o Escrivão surge debruçando na borda, em contraluz, e fala; estende o braço com o dado e abre a mão; o
+  // dado cai, com a câmera de antes descendo por baixo dele (a única vez que a câmera sai do jogador), e o olhar o vê chegar ao chão; olhando
+  // de novo, ele ainda está lá, se afasta e some; a câmera volta para a frente e a cena fica travada até pegar o dado ──
   let pinned = false; // cena travada esperando uma ação: não anda nem olha, mas interage
   let autoWalk: null | { x: number; z: number; speed: number } = null; // o personagem anda sozinho (cena) até um ponto fixo
   let fovCine = 0; // > 0: campo de visão da cena (zoom)

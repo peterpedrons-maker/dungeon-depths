@@ -27,6 +27,9 @@ export interface ScribePose {
   write?: number; // 0..1 a mão direita escrevendo: riscos curtos em `writeAt`
   writeAt?: [number, number, number]; // onde o pulso direito escreve (m, nas coordenadas dele; de pé numa estante: [-0,2, 1,36, 0,5])
   ledgeY?: number; // a altura da borda em que a mão esquerda pousa (`rest`; a mureta do poço: 0,86)
+  hold?: number; // 0..1 a mão direita vai a `holdAt` devagar, com peso (a abertura: o braço estendido para fora da borda do poço, DESIGN.md §187)
+  holdAt?: [number, number, number]; // onde fica o pulso direito no `hold` (m, nas coordenadas dele)
+  grip?: number; // 0..1 os dedos da mão direita se fecham (segurando o dado por cima); `open` os abre
 }
 
 export interface Scribe {
