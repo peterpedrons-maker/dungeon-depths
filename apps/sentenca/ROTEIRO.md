@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 10/12.
+Última atualização: 12/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -100,6 +100,7 @@ chave nada muda. ~~Falta: o Pedro ver e decidir se vira padrão~~ (virou padrão
    4 Troca, 5 Deslizar, 6 Atravessar; o Ricochete virou Eco) e **um comando só para conferir tudo: `npm run verificar`** (com `-- --tudo`,
    também o build, a colisão e a gema). O `DESIGN.md` fica como diário, sem reorganizar.
 **Feito (10/12, DESIGN §185):** o salvo guarda a face do dado na mão (volta com ela, se o jogador a tiver); o tranco de ~10 s depois de recarregar só existe com `?titulo=0` (registrado, sem mudança); `verify_c2_contrapeso` de 8 min 43 s para ~53 s, com a mesma saída.
+**Feito (12/12, DESIGN §186): os nomes das salas na voz dela** (aprovados pelo Pedro, `docs/NOMES_SALAS.md`): os caps. 1 e 2 na tela, nos três idiomas (`src/story/roomnames.ts`; as chaves não mudam); os do cap. 3 na planta (`docs/cap3/planta.md`), e entram no jogo com as salas.
 
 **Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
 jogando e os relatórios de erro do aparelho dele.

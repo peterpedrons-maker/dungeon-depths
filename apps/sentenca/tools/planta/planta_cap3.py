@@ -1,4 +1,5 @@
 # A PLANTA DO CAPÍTULO 3 · Eco · «As Testemunhas» (PROPOSTA do `cenografo` para o Pedro aprovar; docs/cap3/planta.md).
+# (Os nomes das salas são os da voz dela, aprovados pelo Pedro em 12/12: docs/NOMES_SALAS.md. O 2º campo é o rótulo curto do desenho.)
 # Lê as plantas dos capítulos 1 e 2 como estão (tools/planta/planta_cap2.py, sem regravar src/scene/planta_cap2.json), põe as 17 salas do
 # capítulo 3 e a descida 2→3 EMBAIXO do mundo (de -16 a -46 m, sem passar da caixa do mapa de hoje: a escala do caderno não muda), confere tudo em
 # 3D (salas que se cruzam, corredores que atravessam salas ou voltam para trás, salas que encostam no mapa, o poço de cada furo livre até o céu,
@@ -108,32 +109,32 @@ def put(r):
 # (D) a DESCIDA (a passagem 2→3: «uma escada escavada, da cantaria à rocha»). Sai da porta da Balança Grande (a -16, parede leste do salão) e desce
 # 10 m para o sul num lance só, por baixo da Balança que Fala (o poço do cesto dela, a -13,85, fica 0,6 m acima do teto da escada), da Balança
 # Acesa e das Pontes Levadiças. Em três partes (o teto desce junto com o chão).
-put(R3('D', 'a Descida', 'A Escada Escavada (a passagem 2→3)', (81.5, -13.5, 87.5, 9.0), ('W', -12.0, 'E'), ('S', 84.5, 'S'), -26.0, -12.5, -16.0, -26.0,
+put(R3('D', 'Até a Rocha', 'Até a Rocha (a passagem 2→3)', (81.5, -13.5, 87.5, 9.0), ('W', -12.0, 'E'), ('S', 84.5, 'S'), -26.0, -12.5, -16.0, -26.0,
        kind='passagem', parts=[((81.5, -13.5, 87.5, -9.9), -16.0, -12.5), ((81.5, -9.9, 87.5, -5.2), -19.0, -14.8), ((81.5, -5.2, 87.5, 9.0), -26.0, -18.0)]))
 # ── a 1ª metade: as bordas (as galerias, -26 a -30) ──
-put(R3('1', 'A Boca', 'A Boca da Fenda', (72.0, 12.5, 100.0, 26.5), ('N', 84.5, 'S'), ('W', 20.0, 'W'), -26.0, -19.5, -26.0, -26.0))
-put(R3('2', 'Os Bancos', 'Os Bancos', (47.0, 12.0, 65.0, 28.0), ('E', 20.0, 'W'), ('S', 54.0, 'S'), -26.0, -20.0, -26.0, -26.0))
-put(R3('3', 'Os Que Olham', 'Os Que Olham', (43.0, 32.0, 59.0, 50.0), ('N', 54.0, 'S'), ('S', 52.0, 'S'), -27.0, -20.0, -26.0, -27.0))
-put(R3('4', 'Os Sinos', 'Os Sinos', (41.0, 54.0, 59.0, 74.0), ('N', 52.0, 'S'), ('E', 70.0, 'E'), -28.0, -20.0, -27.0, -28.0))
-put(R3('5', 'A Galeria', 'A Galeria Longa', (64.0, 78.0, 78.0, 125.5), ('N', 71.0, 'S'), ('E', 123.0, 'E'), -28.0, -16.0, -28.0, -28.0,
+put(R3('1', 'Vertigem', 'Vertigem', (72.0, 12.5, 100.0, 26.5), ('N', 84.5, 'S'), ('W', 20.0, 'W'), -26.0, -19.5, -26.0, -26.0))
+put(R3('2', 'Temos Visita', 'Temos Visita', (47.0, 12.0, 65.0, 28.0), ('E', 20.0, 'W'), ('S', 54.0, 'S'), -26.0, -20.0, -26.0, -26.0))
+put(R3('3', 'Sem Resposta', 'Sem Resposta', (43.0, 32.0, 59.0, 50.0), ('N', 54.0, 'S'), ('S', 52.0, 'S'), -27.0, -20.0, -26.0, -27.0))
+put(R3('4', 'Domingo', 'Domingo', (41.0, 54.0, 59.0, 74.0), ('N', 52.0, 'S'), ('E', 70.0, 'E'), -28.0, -20.0, -27.0, -28.0))
+put(R3('5', 'A Varanda', 'A Varanda', (64.0, 78.0, 78.0, 125.5), ('N', 71.0, 'S'), ('E', 123.0, 'E'), -28.0, -16.0, -28.0, -28.0,
        hole=(75.5, 115.0), kind='respiro'))
-put(R3('6', 'A Margem', 'A Outra Margem', (88.0, 94.0, 102.5, 119.5), ('S', 98.0, 'N'), ('N', 95.0, 'N'), -28.0, -21.0, -28.0, -28.0, hole=(100.5, 115.0)))
-put(R3('7', 'O Banco Vazio', 'O Banco Vazio', (88.0, 70.0, 102.5, 90.0), ('S', 95.0, 'N'), ('N', 96.0, 'N'), -28.0, -21.0, -28.0, -28.0))
-put(R3('8', 'O Umbral', 'O Umbral', (91.0, 44.0, 102.5, 64.0), ('S', 96.0, 'N'), ('W', 50.0, 'W'), -28.0, -21.0, -28.0, -28.0))
-put(R3('9', 'O Vão', 'O Vão', (77.0, 38.0, 87.5, 58.0), ('E', 50.0, 'W'), ('W', 48.0, 'W'), -44.0, -20.0, -28.0, -28.0, fenda=True, tabs=['G']))
+put(R3('6', 'Do Lado de Lá', 'Do Lado de Lá', (88.0, 94.0, 102.5, 119.5), ('S', 98.0, 'N'), ('N', 95.0, 'N'), -28.0, -21.0, -28.0, -28.0, hole=(100.5, 115.0)))
+put(R3('7', 'Arrepio', 'Arrepio', (88.0, 70.0, 102.5, 90.0), ('S', 95.0, 'N'), ('N', 96.0, 'N'), -28.0, -21.0, -28.0, -28.0))
+put(R3('8', 'Ninguém em Casa', 'Ninguém em Casa', (91.0, 44.0, 102.5, 64.0), ('S', 96.0, 'N'), ('W', 50.0, 'W'), -28.0, -21.0, -28.0, -28.0))
+put(R3('9', 'Pela Metade', 'Pela Metade', (77.0, 38.0, 87.5, 58.0), ('E', 50.0, 'W'), ('W', 48.0, 'W'), -44.0, -20.0, -28.0, -28.0, fenda=True, tabs=['G']))
 # (s10, o Contador: o ATALHO para a Biblioteca sobe da sala até o fundo do poço do contrapeso do elevador do capítulo 2 (a Volta à Biblioteca, -10,9))
 ATALHO_BIB = (62.5, 55.0, 66.5, 59.0)
-put(R3('10', 'O Contador', 'A Sala do Contador', (61.5, 40.0, 73.5, 66.0), ('E', 48.0, 'W'), ('E', 62.0, 'E'), -30.0, -22.0, -28.0, -30.0, kind='respiro',
+put(R3('10', 'Fique à Vontade', 'Fique à Vontade', (61.5, 40.0, 73.5, 66.0), ('E', 48.0, 'W'), ('E', 62.0, 'E'), -30.0, -22.0, -28.0, -30.0, kind='respiro',
        parts=[((61.5, 40.0, 73.5, 66.0), -30.0, -22.0), (ATALHO_BIB, -30.0, -10.9)]))
 # ── a 2ª metade: a parede e o fundo (-44) ──
-put(R3('11', 'A Parede', 'A Descida pela Parede', (79.5, 60.0, 86.0, 84.0), ('W', 62.0, 'E'), ('S', 83.0, 'S'), -44.0, -20.0, -30.0, -44.0, fenda=True))
-put(R3('12', 'O Braseiro Frio', 'O Braseiro Frio', (74.0, 88.0, 92.0, 103.5), ('N', 83.0, 'S'), ('S', 83.0, 'S'), -44.0, -36.0, -44.0, -44.0, fenda=True))
-put(R3('13', 'O Fundo', 'O Fundo da Fenda', (74.0, 107.0, 92.0, 117.0), ('N', 83.0, 'S'), ('S', 88.0, 'S'), -44.0, -36.0, -44.0, -44.0, fenda=True))
-put(R3('14', 'O Poço', 'O Poço do Eco', (82.5, 122.0, 93.5, 133.0), ('N', 88.0, 'S'), ('E', 128.0, 'E'), -46.0, -22.0, -44.0, -44.0, hole=(88.0, 127.5),
+put(R3('11', 'Pendurada', 'Pendurada', (79.5, 60.0, 86.0, 84.0), ('W', 62.0, 'E'), ('S', 83.0, 'S'), -44.0, -20.0, -30.0, -44.0, fenda=True))
+put(R3('12', 'Cinzas', 'Cinzas', (74.0, 88.0, 92.0, 103.5), ('N', 83.0, 'S'), ('S', 83.0, 'S'), -44.0, -36.0, -44.0, -44.0, fenda=True))
+put(R3('13', 'No Fundo', 'No Fundo', (74.0, 107.0, 92.0, 117.0), ('N', 83.0, 'S'), ('S', 88.0, 'S'), -44.0, -36.0, -44.0, -44.0, fenda=True))
+put(R3('14', 'Sempre Embaixo da Luz', 'Sempre Embaixo da Luz', (82.5, 122.0, 93.5, 133.0), ('N', 88.0, 'S'), ('E', 128.0, 'E'), -46.0, -22.0, -44.0, -44.0, hole=(88.0, 127.5),
        kind='respiro', tabs=['G', 'H']))
-put(R3('15', 'A Moeda', 'A Moeda de Céu', (85.0, 134.5, 102.5, 145.5), ('N', 99.0, 'S'), ('W', 140.0, 'W'), -44.0, -36.0, -44.0, -44.0, hole=(100.5, 140.0)))
-put(R3('16', 'As Comportas', 'As Comportas', (60.0, 134.5, 79.5, 145.5), ('E', 140.0, 'W'), ('N', 66.0, 'N'), -44.0, -36.0, -44.0, -44.0, hole=(75.5, 140.0)))
-put(R3('17', 'O Coro', 'O Coro (o altar da Troca)', (58.0, 106.0, 72.0, 131.0), ('S', 66.0, 'N'), ('W', 112.0, 'W'), -44.0, -34.5, -44.0, -44.0,
+put(R3('15', 'Sozinha', 'Sozinha', (85.0, 134.5, 102.5, 145.5), ('N', 99.0, 'S'), ('W', 140.0, 'W'), -44.0, -36.0, -44.0, -44.0, hole=(100.5, 140.0)))
+put(R3('16', 'Encharcada', 'Encharcada', (60.0, 134.5, 79.5, 145.5), ('E', 140.0, 'W'), ('N', 66.0, 'N'), -44.0, -36.0, -44.0, -44.0, hole=(75.5, 140.0)))
+put(R3('17', 'Todos Contra Mim', 'Todos Contra Mim (o altar da Troca)', (58.0, 106.0, 72.0, 131.0), ('S', 66.0, 'N'), ('W', 112.0, 'W'), -44.0, -34.5, -44.0, -44.0,
        kind='altar'))
 
 ORDER = ['D', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17']
@@ -156,13 +157,13 @@ ATALHOS3 = [
     ('a cabine da Parede (s11): depois de usada, sobe e desce nos dois sentidos (o fundo volta às bordas)', ((83.0, 62.0), (83.0, 82.0))),
 ]
 VIEWS3 = [  # o que se vê de onde: de, para, o quê, aba
-    ((84.0, 25.5), (83.0, 110.0), 'A Boca (s1): a fenda inteira, 93 m para o sul, e no fim o fio de luz do poço', 'G'),
-    ((70.0, 100.0), (90.0, 92.0), 'A Galeria (s5): do outro lado, o Escrivão escrevendo na borda leste; embaixo, as luzes do fundo', 'G'),
+    ((84.0, 25.5), (83.0, 110.0), 'Vertigem (s1): a fenda inteira, 93 m para o sul, e no fim o fio de luz do poço', 'G'),
+    ((70.0, 100.0), (90.0, 92.0), 'A Varanda (s5): do outro lado, o Escrivão escrevendo na borda leste; embaixo, as luzes do fundo', 'G'),
     ((88.0, 123.0), (88.0, 129.0), 'a ponte (5→6): embaixo, o fundo do Poço (s14), 18 m; em cima, o furo', 'G'),
-    ((95.0, 80.0), (72.0, 95.0), 'O Banco Vazio (s7): do outro lado, a Galeria onde ele esteve (os ecos nos bancos repetem o que ELE fez lá)', 'G'),
-    ((82.0, 48.0), (83.0, 20.0), 'O Vão (s9): a fenda para o norte (a Boca) e para o sul (o escuro)', 'G'),
-    ((83.0, 95.0), (72.0, 100.0), 'O Braseiro Frio (s12): para cima, as galerias acesas e as bordas por onde ele passou', 'H'),
-    ((88.0, 129.0), (88.0, 123.5), 'O Poço (s14): para cima, a ponte cortando a luz e o Escrivão passando nela', 'H'),
+    ((95.0, 80.0), (72.0, 95.0), 'Arrepio (s7): do outro lado, a Varanda onde ele esteve (os ecos nos bancos repetem o que ELE fez lá)', 'G'),
+    ((82.0, 48.0), (83.0, 20.0), 'Pela Metade (s9): a fenda para o norte (Vertigem) e para o sul (o escuro)', 'G'),
+    ((83.0, 95.0), (72.0, 100.0), 'Cinzas (s12): para cima, as galerias acesas e as bordas por onde ele passou', 'H'),
+    ((88.0, 129.0), (88.0, 123.5), 'Sempre Embaixo da Luz (s14): para cima, a ponte cortando a luz e o Escrivão passando nela', 'H'),
 ]
 # os momentos de parar e olhar (o número no desenho)
 CINE = [
@@ -198,7 +199,7 @@ FEN = ('c3', 'a fenda (o vazio)', FENDA, FENDA_Y[0], FENDA_Y[1], True)
 ALL3 = VOLS3 + [FEN]
 CORS3 = [('c3', n, pts, y, h) for n, pts, y, h, a, b in COR3]
 # 1) as salas do capítulo 3 contra as dos capítulos 1 e 2 (em 3D) e entre si (a fenda pode encostar nas salas que estão dentro dela)
-OK_PAIRS = {('A Sala do Contador', 'A Volta à Biblioteca')}  # (o atalho chega ao fundo do poço do contrapeso: é a ligação)
+OK_PAIRS = {('Fique à Vontade', 'A Volta à Biblioteca')}  # (o atalho chega ao fundo do poço do contrapeso: é a ligação)
 for A in ALL3:
     for B in VOLS12:
         if (A[1], B[1]) in OK_PAIRS:
@@ -675,7 +676,7 @@ for panel, tb in enumerate(PANELS):
         nc = (255, 210, 120) if k == '14' else ROUTE
         if k == 'D':
             g.text((cx, cy - 30), 'D', fill=nc, font=F_NUM, anchor='mm')
-            for j, ln in enumerate(['a', 'des-', 'cida']):
+            for j, ln in enumerate(['Até', 'a', 'Rocha']):
                 g.text((cx, cy + j * 18), ln, fill=lc, font=F_NAME, anchor='mm')
             continue
         g.text((cx, cy - 16), k, fill=nc, font=F_NUM, anchor='mm')

@@ -8639,3 +8639,17 @@ As provas são as mesmas e dizem o mesmo: uma saída (9 ações), a faixa 3 (not
 parada), nenhum ponto da entrada ou do píer a alcança em altura nenhuma, o peitoril da mureta, ninguém preso, cada peça necessária.
 
 Conferido: `node tools/verificar.mjs` (sem `--tudo`; o contrapeso em 54,5 s), `tsc`, `npm run build`. `public/sw.js` não foi mexido.
+
+## 186. Os nomes das salas na voz dela
+(narrador, 12/12; aprovado pelo Pedro como está, `docs/NOMES_SALAS.md`). Os nomes na tela passam a ser o que ela escreveria no diário: um apelido,
+uma impressão do corpo, uma piada contra o medo, um pedaço de uma folha (Embaixo da Luz, Na Fila, Gosto de Poeira, Lembrei de Cair, Duzentas e
+Poucas...), nunca o que a sala pede. Substitui os nomes de lugar da §164, que continuam valendo como regra (nada de mecânica no nome).
+- **Na tela:** `src/story/roomnames.ts`, os caps. 1 e 2 nos três idiomas (onde a frase já está numa folha, a tradução é a da folha). Ficam Os Banhos
+  Secos, A Lei Pequena, A Antecâmara Fria, O Tribunal dos Boatos, O Móbile e O Ensaio. A legenda do Vestíbulo não muda.
+- **As chaves não mudam** (planta, salvamentos, gemas, perguntas, autos). Conferido: nenhum texto de tela escreve nome de sala à mão; o cartão da
+  sala, o caderno e os salvamentos passam pelo `roomTitle` (o caderno mostra só «Sala N»). Fica de fora o crédito «Biblioteca: estantes de...»
+  (`ui/Menus.tsx`), que nomeia a arte, não a sala.
+- **Os autos:** com os nomes novos batem Lembrei de Cair (CAIR) e O Ensaio (ANTES); quase, Pesar, Tique-Taque e A Estreia; a Biblioteca deixou de
+  bater. A tabela: `HISTORIA.md` D3.
+- **O capítulo 3:** os nomes da lista são os nomes, e as chaves, das salas na planta (`docs/cap3/planta.md`, `tools/planta/planta_cap3.py`, imagens
+  refeitas; a conferência passa igual); no cap. 3 fica «Todos Contra Mim». Entram em `roomnames.ts` quando as salas existirem.

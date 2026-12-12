@@ -1,5 +1,9 @@
 # Os nomes das salas, na voz dela (capítulos 1, 2 e 3) · PROPOSTA do `narrador` para o Pedro aprovar
 
+> **Aprovado pelo Pedro em 12/12; aplicado** (inteira, como está; no cap. 3 fica «Todos Contra Mim», e a legenda do Vestíbulo não muda). Os caps. 1
+> e 2 estão na tela (`src/story/roomnames.ts`); `HISTORIA.md` D3 e `src/story/autos.ts` em dia; os do cap. 3 são os nomes (e as chaves) da planta
+> (`docs/cap3/planta.md`, `tools/planta/planta_cap3.py`) e entram em `roomnames.ts` com as salas. `DESIGN.md` §186.
+
 > **Nada do jogo mudou.** Esta é só a lista para aprovar. Depois de aprovada, muda só o `Tx` da tela em `src/story/roomnames.ts` (as CHAVES em
 > português ficam: planta, salvos, gemas, perguntas e autos continuam procurando a sala por elas), e se põem em dia `HISTORIA.md` D3 e o
 > comentário de `src/story/autos.ts` (o «bate / não bate»). Conferido: nenhum outro texto de tela cita nome de sala (`grep` nos `T(...)`).

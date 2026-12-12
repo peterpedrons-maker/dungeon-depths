@@ -275,7 +275,7 @@ Escrivão (giz é boato). Cada linha termina na sua marca.
 ### D1. Como funciona
 Cada sala tem **dois nomes**, e os dois são dela:
 - **(a) o apelido em português** (os nomes atuais), de quando era condenada. Na tela, o cartão do nome passa a vir **na letra dela** (a sépia do
-  caderno). A primeira coisa escrita que ele lê no jogo, "O Poço", é dela.
+  caderno). A primeira coisa escrita que ele lê no jogo, «Embaixo da Luz» (o Poço), é dela: minutos depois o relato diz «Acordei embaixo da luz».
 - **(b) o título dos autos, em glifos**, a giz, no alto da **entrada** de cada sala: escrito por ela já como Escrivão, para o processo **dele**. Uma
   palavra só. Os respiros não têm título (são as pausas).
 
@@ -297,37 +297,41 @@ não talha nada.
 Escrivão no Poço e pela pergunta do dado na Cisterna. Decidido pelo Pedro: VOCÊ ganha um achado, a laje das pegadas no Museu dos Nomes da
 Biblioteca, `DESIGN.md` §113.)
 
-| nº | apelido dela (pt) | ajuste | título | id | bate? | por quê | lê? |
+| nº | apelido dela (pt) = chave | na tela (12/12) | título | id | bate? | por quê | lê? |
 |---|---|---|---|---|---|---|---|
-| 1 | O Poço | manter | VOCÊ | `voce` | | o réu; no aro do furo do teto | lê (fala) |
-| 2 | O Vestíbulo | manter | LER | `ler` | não | a 1ª sala em que a escrita muda e é preciso ler de novo; a última ordem do Escrivão («VOCÊ LER»). Era LIVRO, quando o caderno ficava aqui (até a §183 do `DESIGN.md`; 10/12) | lê (fala; figura na Biblioteca) |
-| 3 | A Lousa | manter | CONTAR | `contar` | quase | a contagem, a mania dela | depois (2) |
-| 4 | O Fio de Fogo | **na tela: «O Balcão»** (§164) | FOGO | `fogo` | não | ela nomeou de onde olhava; os autos, o corpo do delito (FAZER entregaria o segredo) | depois (ainda sem achado no cap. 1) |
-| 5 | Os Nichos e a Cisterna | manter | (pausa) | | | respiro | |
-| 6 | A Casa Escreve | **na tela: «O Relógio»** (§164) | ORDEM | `ordem` | quase | ela viu a lousa andar sozinha, em laço; os autos, a ordem | lê |
-| 7 | A Chama Curta | **na tela: «O Portão»** (§164) | TEMPO | `tempo` | não | ela nomeou a grade da entrada; os autos, o que a abre | lê |
-| 8 | O Que a Casa Confirma | **na tela: «A Câmara Dupla»** (§164) | BOATO | `boato` | não | ela nomeou a sala em duas; os autos registram o boato | lê |
+| 1 | O Poço | **«Embaixo da Luz»** | VOCÊ | `voce` | | o réu; no aro do furo do teto | lê (fala) |
+| 2 | O Vestíbulo | **«Na Fila»** | LER | `ler` | não | a 1ª sala em que a escrita muda e é preciso ler de novo; a última ordem do Escrivão («VOCÊ LER»). Era LIVRO, quando o caderno ficava aqui (até a §183 do `DESIGN.md`; 10/12) | lê (fala; figura na Biblioteca) |
+| 3 | A Lousa | **«Acho Que Entendi»** | CONTAR | `contar` | não | a contagem, a mania dela | depois (2) |
+| 4 | O Fio de Fogo | **«Contra Mim»** | FOGO | `fogo` | não | ela nomeou de onde olhava; os autos, o corpo do delito (FAZER entregaria o segredo) | depois (ainda sem achado no cap. 1) |
+| 5 | Os Nichos e a Cisterna | **«Onde Dá para Respirar»** | (pausa) | | | respiro | |
+| 6 | A Casa Escreve | **«Tique-Taque»** | ORDEM | `ordem` | quase | ela viu a lousa andar sozinha, em laço; os autos, a ordem | lê |
+| 7 | A Chama Curta | **«Atrás das Grades»** | TEMPO | `tempo` | não | ela nomeou a grade da entrada; os autos, o que a abre | lê |
+| 8 | O Que a Casa Confirma | **«As Gêmeas»** | BOATO | `boato` | não | ela nomeou a sala em duas; os autos registram o boato | lê |
 | 9 | Os Banhos Secos | manter | (pausa) | | | respiro | |
-| 10 | O Pano | manter | PEDRA | `pedra` | não | ela nomeou o que está por cima; os autos, o que está por baixo | depois (2) |
-| 11 | A Biblioteca | manter | SENTENÇA | `sentenca` | sim | o arquivo das sentenças | lê |
-| 12 | A Balança | manter | PENA | `pena` | não | o instrumento × o que se pesa; ecoa a p1 | depois (2) |
-| 13 | A Ponte de Madeira | **na tela: «O Fosso»** (§164) | CAIR | `cair` | não | a ponte cai; o condenado caiu | depois (só em fala; sem achado no cap. 1) |
-| 14 | A Ponte de Frases | **na tela: «A Ponte»** (§164) | VERDADE | `verdade` | não | ela nomeou a ponte; os autos, o que a sustenta | lê |
-| 15 | A Galeria dos Condenados | manter | (pausa) | | | respiro | |
-| 16 | A Sombra | manter | LUZ | `luz` | não | a sombra × o que a faz | depois (ainda sem achado no cap. 1) |
-| 17 | O Escuro | **na tela: «A Alcova»** (§164) | VER | `ver` | **não** | no escuro é que se vê a cal | lê (fala) |
+| 10 | O Pano | **«Gosto de Poeira»** | PEDRA | `pedra` | não | ela nomeou o que está por cima; os autos, o que está por baixo | depois (2) |
+| 11 | A Biblioteca | **«Livros que Não Sei Ler»** | SENTENÇA | `sentenca` | não | ela nem lia os livros; os autos dizem o que eram: o arquivo das sentenças | lê |
+| 12 | A Balança | **«Pesar»** | PENA | `pena` | quase | o instrumento × o que se pesa; ecoa a p1 | depois (2) |
+| 13 | A Ponte de Madeira | **«Lembrei de Cair»** | CAIR | `cair` | **sim** | a ponte cai; o condenado caiu | depois (só em fala; sem achado no cap. 1) |
+| 14 | A Ponte de Frases | **«Não Olhe para Baixo»** | VERDADE | `verdade` | não | ela nomeou a ponte; os autos, o que a sustenta | lê |
+| 15 | A Galeria dos Condenados | **«Aqui Morou Gente»** | (pausa) | | | respiro | |
+| 16 | A Sombra | **«Quem Está Aí?»** | LUZ | `luz` | não | a sombra × o que a faz | depois (ainda sem achado no cap. 1) |
+| 17 | O Escuro | **«A Toca»** | VER | `ver` | **não** | no escuro é que se vê a cal | lê (fala) |
 | 18 | A Lei Pequena | **manter (é o erro dela)** | UM | `n1` | **não** | ela leu "pequena"; os autos dizem UM. Paga a p6 e a p17 | lê |
-| 19 | A Escadaria | manter | (pausa) | | | respiro | |
-| 20 | O Fogo que Corre | **na tela: «Os Terraços»** (§164) | SEGUIR | `seguir` | não | sequência: a palavra do Deslizar, plantada | depois (5) |
-| 21 | O Claustro do Vento | **na tela: «O Claustro»** (§164) | ECO | `eco` | não | o vento leva o fogo como o boato leva a palavra | depois (3) |
+| 19 | A Escadaria | **«Janelas de Mentira»** | (pausa) | | | respiro | |
+| 20 | O Fogo que Corre | **«Jardim de Pedra»** | SEGUIR | `seguir` | não | sequência: a palavra do Deslizar, plantada | depois (5) |
+| 21 | O Claustro do Vento | **«Quase Lá Fora»** | ECO | `eco` | não | o vento leva o fogo como o boato leva a palavra | depois (3) |
 | 22 | A Antecâmara Fria | manter | (pausa) | | | respiro | |
-| 23 | A Memória da Casa | **na tela: «A Encruzilhada»** (§164) | MEMÓRIA | `memoria` | não | ela nomeou os caminhos; os autos, o que a Casa guarda (antes «sim»: o nome ensinava a sala dura) | depois (3) |
+| 23 | A Memória da Casa | **«Trevo sem Sorte»** | MEMÓRIA | `memoria` | não | ela nomeou os caminhos; os autos, o que a Casa guarda (antes «sim»: o nome ensinava a sala dura) | depois (3) |
 | 24 | O Tribunal dos Rumores | **na tela em pt: "O Tribunal dos Boatos"** (decidido; a chave e o en/es ficam) | JULGAR | `julgar` | não | "boato" é a palavra dela em todas as folhas | lê (frase) |
 
 **Os nomes na tela (06/12, pedido do Pedro; `DESIGN.md` §164):** os apelidos que ensinavam a mecânica ou a solução ficaram mais abstratos na tela
-(o lugar, o que se vê de entrada); a coluna «apelido dela» continua sendo a CHAVE da sala no código. Com isso quase nenhum nome do capítulo 1 bate
-com o título: de todo, só A Biblioteca (SENTENÇA); quase, A Lousa (CONTAR) e O Relógio (ORDEM). No capítulo 2 mudaram O Contrapeso («As Rodas»), A Balança Acesa («A Balança de Areia»), A Lacuna («A Torre»),
-A Balança que Fala («A Balança dos Cestos») e O Fio Pesado («O Forno»).
+(o lugar, o que se vê de entrada); a coluna «apelido dela» continua sendo a CHAVE da sala no código.
+**Os nomes na voz dela (12/12, aprovados pelo Pedro; `docs/NOMES_SALAS.md`, `DESIGN.md` §186):** na tela, os nomes passaram a ser o que ela
+escreveria no diário (um apelido, uma impressão do corpo, uma piada contra o medo, um pedaço de uma folha), nos três idiomas (`src/story/roomnames.ts`);
+as chaves não mudaram. Ficaram Os Banhos Secos, A Lei Pequena, A Antecâmara Fria e O Tribunal dos Boatos (cap. 1), O Móbile e O Ensaio (cap. 2).
+Com eles, no capítulo 1 bate Lembrei de Cair (CAIR) e quase batem Tique-Taque (ORDEM) e Pesar (PENA); Livros que Não Sei Ler (SENTENÇA) deixou de
+bater (ela nem lia; os autos dizem o que eram) e Acho Que Entendi (CONTAR) deixou de ser «quase». No capítulo 2 bate O Ensaio (ANTES), quase bate
+A Estreia (AGORA), e Dezesseis Casas (PEDRA) deixou de bater; os outros, não. Os nomes do capítulo 3 estão na lista e na planta (`docs/cap3/planta.md`).
 
 Índice do capítulo 1: VOCÊ · LER · CONTAR · FOGO · ORDEM · TEMPO · BOATO · PEDRA · SENTENÇA · PENA · CAIR · VERDADE · LUZ · VER · UM · SEGUIR · ECO ·
 MEMÓRIA · JULGAR. Os capítulos 2 a 6 seguem a mesma regra (uma palavra por sala de puzzle, os respiros sem título); as listas se fazem quando as salas
