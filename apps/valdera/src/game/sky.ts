@@ -63,7 +63,7 @@ export function buildSky(scene: THREE.Scene): { update(camPos: THREE.Vector3, t:
       uZenith: { value: new THREE.Color("#4f86c6") },
       uHorizon: { value: HAZE.clone() },
       uGround: { value: new THREE.Color("#8a9a86") },
-      uSunDir: { value: new THREE.Vector3(10, 18, 5).normalize() },
+      uSunDir: { value: new THREE.Vector3(16, 13, 7).normalize() },
       uTime: { value: 0 },
     },
     side: THREE.BackSide,

@@ -243,6 +243,8 @@ export class PixelRenderer {
     this.smoothUp = on;
     const f = on ? THREE.LinearFilter : THREE.NearestFilter;
     this.colorRT.texture.minFilter = this.colorRT.texture.magFilter = f;
+    // visual liso: resolução cheia com antisserrilhado (MSAA) — imagem nítida, bordas suaves
+    this.colorRT.samples = on ? 4 : 0;
     this.colorRT.dispose(); // recria com o filtro novo
     this.quadMat.uniforms.uLine.value = on ? 0 : 1;
   }
@@ -295,7 +297,14 @@ export class PixelRenderer {
     camera.layers.enableAll();
     r.setRenderTarget(this.colorRT);
     r.render(scene, camera);
-    // normais, só do mundo (efeitos transparentes ficam de fora pra não gerar contorno)
+    // normais, só do mundo (efeitos transparentes ficam de fora pra não gerar contorno).
+    // No visual liso não há contorno: pula essa passada inteira (economiza uma cena por quadro)
+    if (!this.smoothUp) this.renderNormals(scene, camera);
+    this.bloomAndCompose();
+  }
+
+  private renderNormals(scene: THREE.Scene, camera: THREE.Camera) {
+    const r = this.renderer;
     const bg = scene.background;
     scene.background = null;
     scene.overrideMaterial = this.normalMat;
@@ -307,6 +316,10 @@ export class PixelRenderer {
     scene.overrideMaterial = null;
     scene.background = bg;
     camera.layers.enableAll();
+  }
+
+  private bloomAndCompose() {
+    const r = this.renderer;
     // bloom: claros → borrão separável (2 rodadas = halo mais largo)
     this.quad.material = this.brightMat;
     r.setRenderTarget(this.bloomA);

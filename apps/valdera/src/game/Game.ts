@@ -91,8 +91,11 @@ interface GroundLoot {
 
 // direção (do alvo pra câmera), atualizada a cada quadro — usada na bússola
 const CAM_DIR = new THREE.Vector3(0, 0.4, 1).normalize();
-const CAM_PITCH = { def: 0.36, min: 0.06, max: 1.2 };
-const CAM_DIST = { def: 9.5, min: 3.2, max: 22 };
+// enquadramento padrão: um pouco acima e atrás (entre WoW e Priston), personagem no terço de baixo
+const CAM_PITCH = { def: 0.3, min: 0.06, max: 1.25 };
+const CAM_DIST = { def: 8.5, min: 3.2, max: 22 };
+// sol mais baixo (fim de tarde): sombras mais longas e luz mais quente dão volume ao cenário
+export const SUN_OFFSET = new THREE.Vector3(16, 13, 7);
 const ACTIVE_RANGE = 38; // monstros mais longe que isso ficam "dormindo"
 
 export class Game implements GameCtx {
@@ -182,7 +185,7 @@ export class Game implements GameCtx {
     setSmoothLook(true);
     this.pr.smooth = true;
     this.pr.grade = 1;
-    this.pr.artPx = 560;
+    this.pr.artPx = 1000; // ~resolução cheia (com MSAA); telas 4K renderizam pela metade
     this.scene.background = HAZE.clone();
     this.scene.fog = new THREE.Fog(HAZE.clone(), 70, 240);
     // sol quente e forte + céu frio e fraco: a sombra fica de verdade mais escura e azulada
@@ -894,7 +897,8 @@ export class Game implements GameCtx {
 
     // segue o personagem suavemente (olhando pra altura do peito/cabeça) e treme nos impactos
     const p = this.player.pos;
-    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.6 + this.camLift + 1.35, p.z);
+    // olha um pouco acima da cabeça: o personagem fica no terço de baixo e o horizonte aparece
+    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.6 + this.camLift + 2.0, p.z);
     this.camTarget.lerp(desired, 1 - Math.exp(-10 * realDt));
     this.shakeAmt = Math.max(0, this.shakeAmt - realDt * 1.8);
     const s = this.shakeAmt * this.shakeAmt * 0.6;
@@ -909,7 +913,7 @@ export class Game implements GameCtx {
     this.sky.update(this.camera.position, this.realTime);
     // o sol (e a sombra) acompanham o jogador
     const st = new THREE.Vector3(Math.round(this.camTarget.x), 0, Math.round(this.camTarget.z));
-    this.sun.position.copy(st).add(new THREE.Vector3(10, 18, 5));
+    this.sun.position.copy(st).add(SUN_OFFSET);
     this.sun.target.position.copy(st);
     this.sun.target.updateMatrixWorld();
 

@@ -511,7 +511,6 @@ export function boatGeo(): THREE.BufferGeometry {
 }
 
 // ------------------------------------------------------------------ texturas pintadas pixel a pixel
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.5);
 
 function hex(c: string): [number, number, number] {
   const n = parseInt(c.slice(1), 16);
@@ -562,20 +561,38 @@ function th(x: number, z: number) {
 }
 
 // Pinta as linhas [row0, row1) de um bloco de chão que começa em (x0, z0) e mede `size` metros.
-// Texels de ~5 cm, paleta quantizada com pontilhado (dithering).
+// Pintura "à mão" lisa, na linha dos MMOs 3D antigos: manchas grandes de cor (grama mais seca ou
+// mais viçosa), clareiras de terra, sombreado suave que finge ondulação do terreno, e bordas
+// misturadas (estrada → grama, campo → mata) em vez de cortes secos.
+const sm01 = (t: number) => {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+};
 export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: number, size: number, row0: number, row1: number, f: GroundFns) {
   const [n1, n2, n3] = NOISE;
   const tpm = N / size; // texels por metro
-  const put = (i: number, c: [number, number, number]) => {
-    d[i] = c[0];
-    d[i + 1] = c[1];
-    d[i + 2] = c[2];
+  const C = [0, 0, 0], T = [0, 0, 0];
+  // amostra contínua da paleta (sem pontilhado)
+  const samp = (pal: [number, number, number][], v: number, out: number[]) => {
+    const t = Math.max(0, Math.min(0.999, v)) * (pal.length - 1);
+    const i = Math.floor(t), k = t - i;
+    const a = pal[i], b2 = pal[Math.min(pal.length - 1, i + 1)];
+    out[0] = a[0] + (b2[0] - a[0]) * k;
+    out[1] = a[1] + (b2[1] - a[1]) * k;
+    out[2] = a[2] + (b2[2] - a[2]) * k;
+  };
+  const mixTo = (out: number[], c: ArrayLike<number>, w: number) => {
+    out[0] += (c[0] - out[0]) * w;
+    out[1] += (c[1] - out[1]) * w;
+    out[2] += (c[2] - out[2]) * w;
+  };
+  const put = (i: number, c: number[], mul: number) => {
+    d[i] = c[0] * mul;
+    d[i + 1] = c[1] * mul;
+    d[i + 2] = c[2] * mul;
     d[i + 3] = 255;
   };
-  const pick = (pal: [number, number, number][], v: number, gz: number, gx: number) => {
-    const t = Math.max(0, Math.min(0.999, v + BAYER[(gz & 3) * 4 + (gx & 3)] * 0.22));
-    return pal[Math.floor(t * pal.length)];
-  };
+  const DRY = hex("#a8a056"), LUSH = hex("#3f7a3e"), LITTER = hex("#6e5a36");
   for (let row = row0; row < row1; row++) {
     const z = z0 + ((row + 0.5) / N) * size;
     const gz = Math.round(z * tpm);
@@ -584,53 +601,69 @@ export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: num
       const gx = Math.round(x * tpm);
       const i = (row * N + col) * 4;
       const q = th(gx, gz);
+      const grain = (q - 0.5) * 0.07;
       const big = n1(x / 7, z / 7) * 0.6 + n2(x / 2.2, z / 2.2) * 0.3 + n3(x / 0.7, z / 0.7) * 0.1;
+      // sombreado suave que imita ondulação do terreno (luz e sombra largas)
+      const shade = 1 + (n1(x / 19, z / 19) - 0.5) * 0.2 + (n2(x / 6.5, z / 6.5) - 0.5) * 0.12;
       const w = f.water(x, z);
       if (w.depth > 0) {
-        // leito do rio/lago (a água por cima é uma malha animada): areia molhada e seixos no raso,
-        // lodo escuro no fundo
         if (w.depth < 0.42 + (n3(x * 1.5, z * 1.5) - 0.5) * 0.12) {
-          put(i, pick(PAL.wet, 0.75 - w.depth * 1.2 + (big - 0.5) * 0.5, gz, gx));
-          if (q < 0.05) put(i, PAL.pebble[Math.floor(th(gz, gx) * 3)]);
-        } else put(i, pick(PAL.bed, 0.75 - w.depth * 0.7 + (big - 0.5) * 0.4, gz, gx));
+          samp(PAL.wet, 0.75 - w.depth * 1.2 + (big - 0.5) * 0.5 + grain, C);
+          if (q < 0.04) mixTo(C, PAL.pebble[Math.floor(th(gz, gx) * 3)], 0.7);
+        } else samp(PAL.bed, 0.75 - w.depth * 0.7 + (big - 0.5) * 0.4 + grain, C);
+        put(i, C, 1);
         continue;
       }
+      // --- grama (base de todo chão seco): mancha grande + tufos médios + grão fino
+      const fe = f.forest(x, z) + (n2(x / 2.5, z / 2.5) - 0.5) * 0.35;
+      samp(PAL.grass, 0.5 + (n1(x / 9, z / 9) - 0.5) * 0.9 + (n3(x / 1.3, z / 1.3) - 0.5) * 0.4 + grain, C);
+      // regiões mais secas (amareladas) e mais viçosas, em escala de dezenas de metros
+      const dry = sm01((n2(x / 42 + 30, z / 42 - 11) - 0.45) * 3);
+      mixTo(C, DRY, dry * 0.32);
+      mixTo(C, LUSH, (1 - dry) * sm01((n1(x / 33 - 7, z / 33 + 5) - 0.5) * 3) * 0.25);
+      // chão de mata: mistura gradual, mais escuro, com folhas secas
+      const fw = sm01((fe - 0.32) / 0.35);
+      if (fw > 0) {
+        samp(PAL.forestG, 0.5 + (big - 0.5) * 0.9 + grain, T);
+        mixTo(C, T, fw);
+        mixTo(C, LITTER, fw * sm01((n3(x / 1.7 + 9, z / 1.7) - 0.55) * 4) * 0.55);
+      }
+      // clareiras de terra no meio do campo
+      const patch = sm01((n2(x / 7 + 77, z / 7 + 13) - 0.74) * 7) * (1 - fw);
+      if (patch > 0) {
+        samp(PAL.dirt, 0.45 + (big - 0.5) * 0.6 + grain, T);
+        mixTo(C, T, patch * 0.85);
+      }
+      // --- estrada / trilha com borda misturada e grama pisada em volta
       const rd = f.nearestRoad(x, z);
-      const edge = rd.w - 0.15 + (n3(x * 1.3, z * 1.3) - 0.5) * (rd.kind === "path" ? 0.4 : 0.7);
-      if (rd.d < edge) {
-        // estrada de terra: sulcos das rodas, cascalho e o meio mais claro
-        let v = 0.45 + (big - 0.5) * 0.6 + (1 - rd.d / edge) * 0.15;
-        if (rd.kind !== "path" && Math.abs(rd.d - rd.w * 0.33) < 0.1) v -= 0.25;
-        put(i, pick(PAL.dirt, v, gz, gx));
-        if (q < 0.025) put(i, PAL.pebble[Math.floor(th(gz, gx) * 3)]);
-        continue;
+      const edge = rd.w - 0.1 + (n3(x * 1.3, z * 1.3) - 0.5) * (rd.kind === "path" ? 0.45 : 0.7);
+      const roadW = sm01((edge + 0.25 - rd.d) / 0.5);
+      if (roadW > 0) {
+        let v = 0.45 + (big - 0.5) * 0.55 + (1 - Math.min(1, rd.d / edge)) * 0.15 + grain;
+        if (rd.kind !== "path") v -= 0.22 * sm01(1 - Math.abs(rd.d - rd.w * 0.33) / 0.18); // sulcos das rodas
+        samp(PAL.dirt, v, T);
+        if (q < 0.02 * roadW) mixTo(T, PAL.pebble[Math.floor(th(gz, gx) * 3)], 0.8);
+        mixTo(C, T, roadW);
+      } else if (rd.d < edge + 0.9) mixTo(C, LITTER, (1 - (rd.d - edge) / 0.9) * 0.18);
+      // --- margem de areia
+      if (w.bank > 0) {
+        samp(PAL.sand, 0.5 + (big - 0.5) * 0.8 + grain, T);
+        mixTo(C, T, sm01(w.bank * 1.3 + (n3(x * 2, z * 2) - 0.5) * 0.5));
       }
-      if (w.bank > 0 && q < w.bank * 1.2) {
-        put(i, pick(PAL.sand, 0.5 + (big - 0.5) * 0.8, gz, gx));
-        if (q < 0.02) put(i, PAL.pebble[Math.floor(th(gz, gx) * 3)]);
-        continue;
-      }
+      // --- terra batida em frente ao portão
       const plaza = f.plaza(x, z);
-      if (plaza > 0 && q < plaza * 0.9 + (n3(x * 2, z * 2) - 0.5) * 0.6) {
-        put(i, pick(PAL.dirt, 0.5 + (big - 0.5) * 0.7, gz, gx));
-        if (th(gz, gx) < 0.02) put(i, PAL.pebble[Math.floor(q * 3)]);
-        continue;
+      if (plaza > 0) {
+        samp(PAL.dirt, 0.5 + (big - 0.5) * 0.7 + grain, T);
+        mixTo(C, T, sm01(plaza * 1.6 + (n3(x * 2, z * 2) - 0.5) * 0.6));
       }
+      // --- terra arada em fileiras
       if (f.inWheat(x, z)) {
-        // terra arada em fileiras (mesmo espaçamento das plantas)
         const furrow = Math.abs(((z % 0.7) + 0.7) % 0.7 - 0.35) / 0.35;
-        put(i, pick(PAL.soil, 0.25 + furrow * 0.55 + (big - 0.5) * 0.3, gz, gx));
-        if (q < 0.04) put(i, hex("#c8a858"));
-        continue;
+        samp(PAL.soil, 0.25 + furrow * 0.55 + (big - 0.5) * 0.3 + grain, C);
       }
-      const fe = f.forest(x, z) + (n2(x / 1.6, z / 1.6) - 0.5) * 0.7;
-      const pal = fe > 0.5 ? PAL.forestG : PAL.grass;
-      let v = big;
-      if (rd.d < edge + 0.35) v -= 0.35; // grama pisada na beira do caminho
-      put(i, pick(pal, v, gz, gx));
-      if (fe > 0.5 && q < 0.006) put(i, PAL.leaf[Math.floor(th(gz, gx) * 3)]);
-      else if (q < 0.012) put(i, pal[pal.length - 1]);
-      else if (q < 0.0145 && fe < 0.5 && n2(x / 3, z / 3) > 0.55) put(i, PAL.flowers[Math.floor(th(gz, gx) * PAL.flowers.length)]);
+      // florzinhas soltas no campo aberto
+      if (fw < 0.3 && roadW < 0.1 && q < 0.004 && n2(x / 3, z / 3) > 0.55) mixTo(C, PAL.flowers[Math.floor(th(gz, gx) * PAL.flowers.length)], 0.85);
+      put(i, C, shade);
     }
   }
 }

@@ -178,7 +178,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   const mat = animeMaterial({ vertexColors: true });
 
   // ---- chão: plano de base (enquanto os blocos pintados não chegam) + blocos
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 900, MAP_HALF * 2 + 900).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#4a7838" }));
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 900, MAP_HALF * 2 + 900).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#739c52" }));
   base.position.y = -0.08;
   base.receiveShadow = true;
   g.add(base);
