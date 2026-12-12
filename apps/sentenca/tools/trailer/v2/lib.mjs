@@ -14,7 +14,7 @@ const VT = fileURLToPath(new URL('../vt.js', import.meta.url));
 mkdirSync(OUT + 'clips', { recursive: true });
 mkdirSync(OUT + 'probe', { recursive: true });
 // tudo que é interface do jogo some (o balão do dado só aparece no plano 4, que o mostra de propósito)
-export const HIDE = '.clicktoplay,.crosshair,.prompt,.skipintro,.toast,.hint-pc,.touchbtns,.diary-btn,.book-call,.btn-throw,.overlay,.start,.help,.hint,.save-spin,.saving,.caption,.dlg,.thought,.bars,.roomtitle,.room-title,.title-card,.mapbtn,.hud,.hud-die,.savedie,.toolbar,.tools,.tool-btn,.subtitle,.legend,.skip,.mnu-veil,.boato{display:none!important}';
+export const HIDE = '.clicktoplay,.crosshair,.prompt,.skipintro,.toast,.hint-pc,.touchbtns,.diary-btn,.book-call,.btn-throw,.overlay,.start,.help,.hint,.save-spin,.saving,.caption,.dlg,.thought,.bars,.roomtitle,.room-title,.title-card,.mapbtn,.hud,.hud-die,.savedie,.toolbar,.tools,.tool-btn,.subtitle,.legend,.skip,.mnu-veil,.chcard,.boato{display:none!important}';
 export async function open({ url = '?intro=0&titulo=0&splash=0&lang=en', progress = null, hide = HIDE, click = true } = {}) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });

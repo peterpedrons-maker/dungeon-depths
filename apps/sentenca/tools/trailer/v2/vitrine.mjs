@@ -51,6 +51,15 @@ const SHOTS = {
       const c = path([[0, [0.6, 1.6, 0.5], [-0.2, 5.4, -13.0], 72], [1, [0.4, 1.55, -3.2], [0.0, 7.3, -13.0], 62]])(sm(0, 7, s));
       await ev(([E, b, c]) => { window.__juiz = { speak: E, breath: E == null ? b : null, ease: true, semEla: true }; window.__trailerCam = c; }, [E, breath, c]);
     } },
+  // ── versão 2: MAIS FUNDO (câmera sempre andando) ──
+  d3: { url: '?vitrine=cap3', frames: 100, setup: async (ev) => ev(() => window.__mdd.noHud(true)),
+    each: async (ev, s) => { const c = path([[0, [0.6, 1.65, 2.0], [0.0, 1.9, -24], 62], [1, [0.2, 1.75, -5.5], [-0.4, 2.3, -26], 60]])(sm(0, 3.33, s) * 0.85 + (s / 3.33) * 0.15); await ev((c) => (window.__trailerCam = c), c); } },
+  d4: { url: '?vitrine=cap4', frames: 100, setup: async (ev) => ev(() => window.__mdd.noHud(true)),
+    each: async (ev, s) => { const c = path([[0, [-0.8, 1.7, 2.0], [0.0, 2.6, -14], 62], [1, [0.3, 1.9, -3.5], [0.0, 2.2, -14], 58]])(sm(0, 3.33, s) * 0.85 + (s / 3.33) * 0.15); await ev((c) => (window.__trailerCam = c), c); } },
+  d5: { url: '?vitrine=cap5', frames: 100, setup: async (ev) => ev(() => { window.__mdd.noHud(true); window.__semEla = true; }),
+    each: async (ev, s) => { const c = path([[0, [0.0, 4.3, 4.2], [-6, -5, -24], 66], [1, [0.8, 3.9, 1.4], [6, -7.5, -27], 64]])(sm(0, 3.33, s) * 0.8 + (s / 3.33) * 0.2); await ev((c) => (window.__trailerCam = c), c); } },
+  d6: { url: '?vitrine=cap6', frames: 100, setup: async (ev) => ev(() => window.__mdd.noHud(true)),
+    each: async (ev, s) => { const c = path([[0, [0.15, 1.6, 2.0], [0, 3.0, -30], 62], [1, [0.0, 1.7, -6.5], [0, 8.0, -24], 64]])(sm(0, 3.33, s) * 0.85 + (s / 3.33) * 0.15); await ev((c) => (window.__trailerCam = c), c); } },
 };
 const S = SHOTS[plano];
 const { browser, page, ev, step } = await open({ url: `${S.url}&lang=en&titulo=0&splash=0&intro=0` });

@@ -258,7 +258,10 @@ export function buildCap5Estilo(ctx: Ctx): Room {
   scribe.group.rotation.y = -0.35;
   scribe.setKey?.(false);
   kit.group.add(scribe.group);
-  upd.push((dt, t) => scribe.animate(dt, t, { walk: 0, headPitch: 0.22, headYaw: 0.1 }));
+  upd.push((dt, t) => {
+    if (import.meta.env.DEV) scribe.group.visible = !(globalThis as Record<string, unknown>).__semEla; // (o trailer não a mostra)
+    scribe.animate(dt, t, { walk: 0, headPitch: 0.22, headYaw: 0.1 });
+  });
 
   kit.bake();
   kit.group.userData.ownShadows = false;

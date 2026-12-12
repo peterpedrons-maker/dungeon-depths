@@ -55,6 +55,25 @@ FluidR3_GM by Frank Wen, CC BY 3.0»). Nada novo entrou em `public/audio`.
   0,48 s (7 glifos); cortes do plano 9 em 0:39,0 / 0:40,2 / 0:41,4 / 0:42,6 / 0:43,8 (a balança bate no fim do curso em 0:40,82; a ponte
   bate em 0:43,1); caderno abre 0:45,2 e vira página em 0:46,3 / 0:47,15 / 0:48,0; o giz risca de 0:58,6 a 1:01,75 (seis traços); o sopro do
   eco 1:03,9–1:06,1; o pó cai 1:05,6; o giz conta 1:07,3–1:08,45 (cinco riscos e um traço); o cinzel de 1:22,5 a 1:26,91.
+- **Versão 2 (12/12, trilha nova):** o Pedro achou o começo da 1ª estranho (gota, rangido, garrafa soprada, o ar subindo) e pediu algo épico e de
+  ação. A trilha nova é uma trilha de trailer escrita nota a nota em `tools/trailer_audio_v2.py` (não usa mais o motor do jogo: leva ~1,5 min,
+  `python3 tools/trailer_audio_v2.py --sync <sync_v2.json> --out <pasta> [--conferir]`), só com gravações: as notas do FluidR3_GM, cada uma
+  na altura em que foi gravada (as do jogo e mais taiko, piano, metais, trombone, tuba, trompete e o prato; `CREDITS.txt`), e os efeitos CC0
+  do jogo. Os tempos vêm do `sync_v2.json` da montagem (os cortes da exploração, dos mecanismos e do fundo; os glifos; o cinzel); o compasso é
+  amarrado à imagem (cada corte cai numa batida). Tudo em Ré menor, com o tema do jogo (lá-ré-mi-FÁ-mi-ré).
+  0:00 baque grave (taiko, tímpano, piano grave, o tambor de tronco) e o ré mais fundo (contrabaixo, tuba, tímpano em ppp); 0:03 o Poço: o ré
+  cresce nas cordas, a trompa no lá quando a silhueta surge, o si bemol e o coro quando o braço solta o dado, taikos acelerando e o rufo desde
+  o corte da queda (0:08,87), e o IMPACTO em 0:12,00 (golpe seco com metais curtos e prato; tudo de antes é cortado com a sala junto; o golpe
+  cai em ~0,8 s). 0:13 o começo do tema na celesta com a harpa; os glifos 0:16,2 / 17,4 / 18,6 na celesta; a harpa no quase-sorriso. 0:20 a
+  exploração a 109 por minuto (um compasso por plano de 2,2 s): ostinato de violoncelo, contrabaixo, pizzicato e piano (3+3+2), taikos,
+  ré–dó–si♭–lá; o tema nas trompas a partir de 0:28,8; sobe até 0:42. «Learn it.»: golpe com metais e prato, respiro, o prato ao contrário
+  puxa 0:44. Mecanismos a 120: um golpe em CADA corte (12, de 1 em 1 s), com o grampo de ferro do jogo e o som de cada mecanismo por baixo; as
+  notas de cima dos metais cantam o tema e sobem até o lá agudo em 0:55. «Go deeper.»: a música é cortada em 0:56,00 com a sala; só o ré
+  mais grave e o tambor de tronco. 0:58 o fundo, em ternário (seis batidas por plano de 3,2 s), o tema grande nas trompas, trombones, tuba,
+  coro e cordas, um acorde a cada meio plano. 1:14 o clímax (o mais forte): o tema no agudo, taikos em semicolcheias, o cinzel do losango em
+  colcheias de 1:22,5 a 1:26,91, rufo e pratos até o corte SECO em 1:27,000 (silêncio absoluto até o logo). 1:27,05 o baque do dado e o ré
+  longo até o logo sumir. Medidas: −14,0 LUFS, −1,7 dBTP (wav) / −1,6 (m4a), LRA 10 LU; cada golpe conferido no tempo da imagem (±3 ms
+  nos isolados); nenhum estalo; o corte 1:27,000–1:27,050 é zero digital.
 
 ## Produção (12/12, vídeo sem áudio)
 Gravado quadro a quadro com o jogo de verdade (servidor de desenvolvimento, relógio virtual `tools/trailer/vt.js`, 30 qps, 1920 × 1080, sem
@@ -99,3 +118,12 @@ Linha do tempo nova (~1:31, o mesmo fecho):
 Som: trilha de trailer épica, com gravações reais (instrumentos do FluidR3_GM e efeitos CC0 já usados no jogo): grave e tímpanos no começo,
 pulso de cordas e percussão crescendo na exploração, batidas nos cortes dos mecanismos, um respiro antes do «Go deeper.», o maior volume no
 fundo e no clímax, silêncio no corte e o baque no logo.
+
+### Produção da versão 2 (vídeo sem áudio)
+Montada por `tools/trailer/v2/montar2.sh` (2730 quadros, 1:31,000; os pontos de sincronia em `sync_v2.json`, junto do vídeo). Os tempos da
+tabela acima valem ao quadro. Novos: `explora.mjs` (dez planos de 2,2 s andando pelas salas: Galeria dos Condenados, Vestíbulo, Biblioteca de
+baixo para cima, Ponte de Frases, Ponte de Madeira, Escadaria, Tribunal com a frase pegando fogo, Claustro do Vento, Casa das Máquinas, Balança
+Grande; a Cisterna saiu porque da janela dela se vê o Escrivão); mecanismos em doze cortes de 1 s (porta, prato, corrente, ponte levadiça,
+outra porta, canaletas, frase pegando fogo, glifo de perto, canaletas, fagulhas no estandarte, o dado no braseiro, a linha acesa; a grade não
+subiu na gravação e ficou de fora); mais fundo com `?vitrine=cap3` (ecos andando ao longe, nenhuma conversa), `cap4`, `cap5` (o abismo, sem ela:
+`__semEla`, gancho só em desenvolvimento), `cap6` e o Contador. Os textos em `MDD Pixel` a 84 px (duas linhas) e 120 px; «Coming soon» a 72 px.

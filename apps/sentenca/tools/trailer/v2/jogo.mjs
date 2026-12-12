@@ -280,5 +280,76 @@ if (want('p4')) {
     if (f === Math.round(3.85 * FPS)) await ev(() => window.__mdd.expr('alegria', 1.4, 1));
   }, { ms: (1000 / FPS) * k });
 }
+
+// ── versão 2: mais mecanismos (gravados com folga; o corte escolhe ~1 s) ──
+const lin = (A, B, u) => A.map((v, k) => v + (B[k] - v) * u);
+if (want('m8')) {
+  // a grade subindo (A Placa: o dado de Peso na placa do corredor ergue a grade dele)
+  const i = 25;
+  await go(i);
+  await ev(() => window.__mdd.noHud(true));
+  const A = await W(i, 0.7, 1.45, -0.6), B = await W(i, 0.55, 1.5, -1.0), T = await W(i, 0, 1.5, -3.6);
+  await cam({ p: A, t: T, fov: 56 });
+  await ev(() => { window.__mdd.face(2); window.__mdd.drop(0, 0.6, -5.4); });
+  await step(+(process.env.GR ?? 10));
+  await take('m8', 75, async (f) => cam({ p: lin(A, B, f / 74), t: T, fov: 56 }));
+}
+if (want('m9')) {
+  // a Ponte de Frases: uma frase acende em ouro e a laje dela sobe do fosso (depois da queda, a sala volta sem a ponte)
+  const i = 13;
+  await go(i);
+  await ev((i) => window.__mdd.placeIn(i, 2.8, -15, 0, 0), i);
+  await step(30 * 6);
+  await ev((i) => window.__mdd.placeIn(i, 0, -0.3, 0, 0), i);
+  await step(20);
+  await unpause(page);
+  await ev(() => window.__mdd.noHud(true));
+  const A = await W(i, 2.6, 1.7, -2.0), B = await W(i, 2.1, 1.45, -2.7), TA = await W(i, -3.6, 0.5, -6.5), TB = await W(i, -3.7, 0.7, -6.5);
+  await cam({ p: A, t: TA, fov: 55 });
+  const s2 = (await ev(() => window.__fires['A Ponte de Frases']().spots))[2];
+  const sw = [s2[0] + 0.3, s2[1], s2[2]];
+  await ev((s) => { window.__mdd.face(3); window.__mdd.drop(...s); }, sw);
+  await take('m9', 90, async (f) => cam({ p: lin(A, B, f / 89), t: lin(TA, TB, f / 89), fov: 55 }));
+}
+if (want('m10')) {
+  // o Claustro do Vento: o fogaréu e o vento; as fagulhas queimam o estandarte
+  const i = 20;
+  await go(i);
+  await ev((i) => window.__mdd.placeIn(i, 0, -1.0, 0, 0), i);
+  await ev(() => window.__mdd.noHud(true));
+  const A = await W(i, -3.0, 1.0, -7.0), B = await W(i, -3.1, 1.3, -8.0), TA = await W(i, -2.3, 2.3, -12.4), TB = await W(i, -2.3, 2.9, -13.0);
+  await cam({ p: A, t: TA, fov: 54 });
+  await ev(() => { window.__vento.setWind(0.4); window.__vento.light(0); });
+  await step(+(process.env.VE ?? 20));
+  await take('m10', 120, async (f) => cam({ p: lin(A, B, f / 119), t: lin(TA, TB, f / 119), fov: 54 }));
+}
+if (want('m11')) {
+  // o 1º fogo, de perto: o dado cai no braseiro do Poço e a chama sobe
+  const i = 0;
+  await go(i);
+  await ev((i) => window.__mdd.placeIn(i, 0, -2.0, 0, 0), i);
+  await ev(() => window.__mdd.noHud(true));
+  const A = await W(i, 1.3, 1.3, -6.2), B = await W(i, 1.65, 1.22, -6.75), TA = await W(i, 2.6, 1.2, -8.0), TB = await W(i, 2.6, 1.3, -8.0);
+  await cam({ p: A, t: TA, fov: 46 });
+  const so = (await ev((i) => window.__mdd.sockets(i), i))[0];
+  const sw = [so[0], so[1] + 0.4, so[2]];
+  await ev((s) => { window.__mdd.face(3); window.__mdd.drop(...s); }, sw);
+  await take('m11', 75, async (f) => cam({ p: lin(A, B, f / 74), t: lin(TA, TB, f / 74), fov: 46 }));
+}
+
+if (want('m12')) {
+  // outra porta de pedra subindo (A Balança que Fala), de mais perto e de baixo
+  const i = 39;
+  await go(i);
+  await ev(() => window.__mdd.noHud(true));
+  const r = rooms[i];
+  const A = await W(i, -0.5, r.dy + 1.0, r.door + 2.9), B = await W(i, -0.35, r.dy + 1.1, r.door + 2.5);
+  const T = await W(i, 0, r.dy + 1.9, r.door);
+  await take('m12', 36, async (f) => {
+    await cam({ p: lin(A, B, f / 35), t: T, fov: 56 });
+    await ev((v) => window.__mdd.doorPeek(v), 0.02 + 0.85 * ease(Math.min(1, (f + 2) / 34)));
+  });
+  await ev(() => window.__mdd.doorPeek(null));
+}
 writeFileSync(OUT + 'jogo_log.json', JSON.stringify(LOG, null, 1));
 await browser.close();
