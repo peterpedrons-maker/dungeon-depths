@@ -105,6 +105,11 @@ chave nada muda. ~~Falta: o Pedro ver e decidir se vira padrão~~ (virou padrão
 jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+- **Proteger as soluções e a história (conversado com o Pedro em 11/12; fazer depois, quando ele pedir).** O repositório é público (o GitHub Pages
+  grátis exige), e `PUZZLES.md`, `HISTORIA.md`, `DESIGN.md`, `docs/` e os verificadores entregam tudo. Plano sem pagar nem mudar o site: (1) um
+  2º repositório PRIVADO para os bastidores, deixando no público só o que o site precisa; (2) depois, reescrever o histórico do público para tirar
+  esses arquivos das versões antigas (irreversível: só com o ok explícito do Pedro e cópia no privado antes); (3) respostas das lousas e frases
+  guardadas cifradas e o código publicado ofuscado. Servidor que valida puzzle: não (o jogo deixaria de funcionar offline).
 - **As constelações são o segredo mais fundo do jogo (Pedro, 30/11):** cada uma com ideia própria e **difícil de achar** (achar que existe já é
   parte do puzzle); nem toda constelação precisa dar gema. O capítulo 1 fica como está (C1, C2, C3, C6 e a C-Bib); o capítulo 2 tem duas (C7 e
   a C8, refeita); dos capítulos 3 em diante, menos (uma por capítulo, no máximo duas). **A C8 nova está no jogo (05/12, opção A do Pedro,
