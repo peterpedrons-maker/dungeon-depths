@@ -487,3 +487,81 @@ export const EXPR_ART: Record<Exclude<Expr, 'neutro'>, ExprArt> = {
     iy: 1,
   },
 };
+
+// ── OS DOIS GRAUS (§190, «vivo»): o desenho acima é o grau FORTE de cada cara; o LEVE (o padrão no tom do jogo) vem aqui, também pintado à
+// mão, e pode trazer só algumas peças (a peça que falta fica a do rosto neutro). Entre uma cara e outra o rosto passa pelos graus, peça por
+// peça (as sobrancelhas primeiro, depois os olhos, por último a boca): é isso que faz os passos do meio da transição.
+//   olhos sem grade (`L`/`R`) = o olho neutro, só com a íris deslocada (`iy`, `side`) ou menor (`ir`)
+export interface EyeArt {
+  L?: string[];
+  R?: string[];
+  iy?: number;
+  side?: number;
+  ir?: number;
+}
+export interface Grau {
+  brows?: { L: string[]; R: string[] };
+  eyes?: EyeArt;
+  mouth?: string[];
+}
+const M_ = '.'.repeat(25);
+const B_ = '.'.repeat(18);
+const E_ = '.'.repeat(19);
+export const EXPR_LEVE: Record<Exclude<Expr, 'neutro'>, Grau> = {
+  // o QUASE-SORRISO: só a ponta direita da boca deixa de cair (o resto é o neutro)
+  alegria: {
+    mouth: [M_, M_, M_, M_, M_, '....##################...', '...#.....................', M_, M_, '..........qqqqq..........', M_],
+  },
+  // o SOBRESSALTO: as sobrancelhas sobem dois pixels (a ponta de dentro um pouco mais), o olho abre um pixel, a boca se fecha curta
+  medo: {
+    brows: {
+      L: [B_, B_, B_, B_, '........#########.', '.....###.....####.', '...##.............', '.##...............', B_, B_, B_],
+      R: [B_, B_, B_, B_, '.#####.###........', '.####.....###.....', '.............##...', '...............##.', B_, B_, B_],
+    },
+    eyes: {
+      L: [E_, '......UUUUUUU......', '....UU.......UU....', '...U...........U...', '..U.............U..', '..U.............U..', '..U.............U..', '.U...............U.', '.U...............U.', E_, '...L...........L...', '....LL.......LL....', '......LLLLLLL......', E_],
+      R: [E_, '......UUUUUUU......', '....UU.......UU....', '...U...........U...', '..U.............U..', '..U.............U..', '..U.............U..', '.U...............U.', '.U...............U.', E_, '...L...........L...', '....LL.......LL....', '......LLLLLLL......', E_],
+    },
+    mouth: [M_, M_, M_, M_, M_, '........#########........', M_, M_, M_, '..........qqqqq..........', M_],
+  },
+  // CURIOSIDADE LEVE: só o olhar de lado
+  curioso: { eyes: { side: 3 } },
+  // TRISTEZA LEVE: as pontas de dentro das sobrancelhas sobem um pouco, a íris olha para baixo, as pontas da boca caem mais largas
+  triste: {
+    brows: {
+      L: [B_, B_, B_, B_, B_, '............#####.', '......######...##.', '...###............', '.##...............', B_, B_],
+      R: [B_, B_, B_, B_, B_, '.#####............', '.##....#####......', '............###...', '...............##.', B_, B_],
+    },
+    eyes: { iy: 1 },
+    mouth: [M_, M_, M_, M_, M_, '......#############......', '....##.............##....', M_, M_, '..........qqqqq..........', M_],
+  },
+  // DESCONFIANÇA LEVE: a ponta de dentro das sobrancelhas desce um pixel, a pálpebra de cima pesa um pixel e a de baixo sobe um; a boca
+  // fica reta, com só a ponta direita caindo
+  desconfia: {
+    brows: {
+      L: [B_, B_, B_, B_, B_, B_, '......#######.....', '....##.......####.', '..##..........###.', '.#................', B_],
+      R: [B_, B_, B_, B_, B_, B_, '.....#.#####......', '.####.......##....', '.###..........##..', '................#.', B_],
+    },
+    eyes: {
+      L: [E_, E_, E_, '......UUUUUUU......', '....UUUUUUUUUUU....', '...UU.........UU...', '..U.............U..', '..U.............U..', '.U...............U.', '...L...........L...', '....LL.......LL....', '......LLLLLLL......', E_, E_],
+      R: [E_, E_, E_, '......UUUUUUU......', '....UUUUUUUUUUU....', '...UU.........UU...', '..U.............U..', '..U.............U..', '.U...............U.', '...L...........L...', '....LL.......LL....', '......LLLLLLL......', E_, E_],
+    },
+    mouth: [M_, M_, M_, M_, M_, '......##############.....', '....................#....', M_, M_, '..........qqqqq..........', M_],
+  },
+  // CANSAÇO: só as pálpebras pesam dois pixels
+  sono: {
+    eyes: {
+      L: [E_, E_, E_, E_, '......UUUUUUU......', '....UUUUUUUUUUU....', '..UUU.........UUU..', '..U.............U..', '.U...............U.', E_, '...L...........L...', '....LL.......LL....', '......LLLLLLL......', E_],
+      R: [E_, E_, E_, E_, '......UUUUUUU......', '....UUUUUUUUUUU....', '..UUU.........UUU..', '..U.............U..', '.U...............U.', E_, '...L...........L...', '....LL.......LL....', '......LLLLLLL......', E_],
+    },
+  },
+};
+
+// a peça de uma cara num grau (0 ou 'neutro' = nada: a peça neutra)
+export type Grade = 0 | 1 | 2;
+export function grauDe(e: Expr | undefined, g: number): Grau | null {
+  if (!e || e === 'neutro' || g <= 0) return null;
+  if (g === 1) return EXPR_LEVE[e];
+  const a = EXPR_ART[e];
+  return { brows: { L: a.browL, R: a.browR }, eyes: { L: a.eyeL, R: a.eyeR, iy: a.iy, side: a.side, ir: a.ir }, mouth: a.mouth };
+}

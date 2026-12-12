@@ -1,11 +1,11 @@
 // O dado da mão tem vida: olha para as coisas, pisca, se assusta, vibra de alegria, cochila quando o jogador fica parado; olha de canto,
 // mexe as sobrancelhas e suspira de leve (DESIGN.md §51 e §80). E faz CARAS (§190; antes era sempre neutro): qual cara em cada momento
-// está em dieexpr.ts; a troca de uma cara para outra é sempre por um piscar.
+// está em dieexpr.ts; a cara anda de uma para outra peça por peça, grau a grau (o susto troca num piscar).
 // Aqui fica só a "alma" (estado e molas); o motor (`scene.ts`) diz para onde há algo interessante e o que aconteceu, e aplica o resultado.
 // Tudo é sutil de propósito: pequenas inclinações, um pulinho, o brilho das gemas. Ver DESIGN.md §23.
 
 import * as THREE from 'three';
-import { CONVERSA, EVENTO, FALA, FALA_ALEGRIA_SECS, FALA_SECS, SONO, type DieEvent, type Expr } from './dieexpr';
+import { CONVERSA, EVENTO, FALA, FALA_ALEGRIA_SECS, FALA_ATRASO, FALA_SECS, PASSO, PASSO_FALA, PASSO_VOLTA, REPOUSO, SONO, type DieEvent, type Expr, type Reacao } from './dieexpr';
 
 export type Reaction = 'flinch' | 'perk' | 'joy' | 'shake' | 'thump' | 'sad';
 
@@ -56,8 +56,13 @@ export interface RostoMove {
   br: number;
   side: number; // -1..1: olhar DE CANTO (só as íris vão ao canto; o rosto não acompanha)
   iris: number; // -1..0: a íris se fecha (luz forte)
-  expr: Expr; // a cara (§190): só muda com os olhos fechados (um piscar)
+  expr: Expr; // a cara que domina agora (§190; testes)
+  pb: string; // cada peça na sua cara e grau ('cara:grau'): sobrancelhas, olhos, boca
+  pe: string;
+  pm: string;
 }
+type Peca = { e: Expr; g: number; te: Expr; tg: number; t: number };
+const sorteio = (r: [number, number]) => r[0] + Math.random() * (r[1] - r[0]);
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -136,41 +141,93 @@ export class DieLife {
   private sighT = 22; // o leve suspiro
   private sighS = -1; // > = 0: segundos dentro do suspiro
   private sighBody = 0; // o peito do suspiro (sobe ao puxar o ar, desce ao soltar)
-  // a CARA (§190): a que se quer agora (por um evento ou uma fala, por `exprLeft` segundos) e a que está à vista; a troca espera um piscar
-  private exprWant: Expr = 'neutro';
-  private exprLeft = 0;
-  private exprShown: Expr = 'neutro';
-  private exprSwap = 0; // > 0: piscando para trocar de cara (no meio do piscar a cara troca)
+  // a CARA (§190, «vivo»): a reação de agora (por um evento ou uma fala, por `moodLeft` segundos) e cada PEÇA do rosto (sobrancelhas, olhos,
+  // boca) com a cara e o grau em que está e para onde vai; cada peça anda um grau por passo
+  private moodE: Expr = 'neutro';
+  private moodG = 0;
+  private moodLeft = 0;
+  private passo = PASSO;
+  private calmT = 0; // segundos sem reação nenhuma
+  private smileT = sorteio(REPOUSO.sorrisoCada);
+  private smileOn = 0;
+  private suspA = sorteio(REPOUSO.desconfiaSobrancelha); // (a desconfiança do jogador parado: sorteada a cada vez que ele para)
+  private suspB = 0;
+  private suspC = 0;
+  private brusk = -1; // > = 0: o tique antes do susto (as sobrancelhas já subiram); quando acaba, o resto troca num piscar
+  private exprSwap = 0; // > 0: piscando para trocar de cara de uma vez (o susto)
+  private P: Record<'b' | 'e' | 'm', Peca> = {
+    b: { e: 'neutro', g: 0, te: 'neutro', tg: 0, t: 0 },
+    e: { e: 'neutro', g: 0, te: 'neutro', tg: 0, t: 0 },
+    m: { e: 'neutro', g: 0, te: 'neutro', tg: 0, t: 0 },
+  };
+  // os olhos correm até o que causou a reação (um ponto do mundo; o motor projeta e chama `glance`)
+  relanceReq: { p: THREE.Vector3; secs: number } | null = null;
   private q = new THREE.Quaternion();
   private e = new THREE.Euler();
-  out: LifeOut = { quat: this.q, dx: 0, dy: 0, scale: 1, glow: 1, look: { x: 0, y: 0, brow: 0, closed: false, mouth: 0, mx: 0, mw: 0, squint: 0, nose: false, bl: 0, br: 0, side: 0, iris: 0, expr: 'neutro' } };
+  out: LifeOut = { quat: this.q, dx: 0, dy: 0, scale: 1, glow: 1, look: { x: 0, y: 0, brow: 0, closed: false, mouth: 0, mx: 0, mw: 0, squint: 0, nose: false, bl: 0, br: 0, side: 0, iris: 0, expr: 'neutro', pb: 'neutro:0', pe: 'neutro:0', pm: 'neutro:0' } };
 
   // ── AS CARAS (o mapa evento → cara está em dieexpr.ts) ──
-  // um momento do jogo: a cara do mapa, pelo tempo do mapa
+  // um momento do jogo: a cara do mapa, no grau e pelo tempo do mapa
   mood(ev: DieEvent) {
     const m = EVENTO[ev];
-    if (m) this.expr(m.expr, m.secs);
+    if (m) this.react2(m);
   }
   // uma cara direto (testes, cenas)
-  expr(e: Expr, secs = 3) {
-    this.exprWant = e;
-    this.exprLeft = secs;
+  expr(e: Expr, secs = 3, grau: 1 | 2 = 2, brusco = false) {
+    this.react2({ expr: e, grau, secs, brusco });
   }
-  // uma fala do dado: a 1ª palavra da fala que está na tabela FALA decide a cara; `joy` (as comemorações) é alegria
+  private react2(m: Reacao, atraso = 0) {
+    this.moodE = m.expr;
+    this.moodG = m.grau ?? 1;
+    this.moodLeft = m.secs + atraso;
+    this.passo = m.passo ?? PASSO;
+    this.calmT = 0;
+    this.smileOn = 0;
+    const tgt = (k: 'b' | 'e' | 'm', d: number) => {
+      const p = this.P[k];
+      p.te = m.expr;
+      p.tg = this.moodG;
+      p.t = atraso + d + Math.random() * 0.03; // as sobrancelhas primeiro, depois os olhos, por último a boca
+    };
+    tgt('b', 0);
+    tgt('e', 0.05);
+    tgt('m', 0.1);
+    if (m.brusco && this.sleep < 0.6) {
+      // o TIQUE: as sobrancelhas já sobem para o grau leve da cara nova, um instante; depois o resto vem de uma vez, num piscar
+      this.P.b.e = m.expr;
+      this.P.b.g = 1;
+      this.flash = Math.max(this.flash, 0.8);
+      this.brusk = 0.13;
+    } else if (atraso <= 0) this.flash = Math.max(this.flash, 0.35); // (um lampejo pequeno de sobrancelha antes de qualquer reação)
+  }
+  // uma fala do dado: a 1ª palavra da fala que está na tabela FALA decide a cara (entrando devagar); `joy` (as comemorações) é alegria
   speak(glyphs: readonly string[], joy = false) {
-    if (joy) return this.expr('alegria', FALA_ALEGRIA_SECS);
-    for (const g of glyphs) {
-      const e = FALA[g];
-      if (e) return this.expr(e, FALA_SECS);
+    if (joy) {
+      this.react2({ expr: 'alegria', grau: 2, secs: FALA_ALEGRIA_SECS, passo: PASSO_FALA }, FALA_ATRASO);
+      return;
     }
+    for (const g of glyphs) {
+      const f = FALA[g];
+      if (f) {
+        this.react2({ expr: f.expr, grau: f.grau ?? 1, secs: FALA_SECS, passo: PASSO_FALA }, FALA_ATRASO);
+        return;
+      }
+    }
+  }
+  // um relance para o que causou a reação (um ponto do mundo)
+  relance(p: THREE.Vector3, secs = 0.6) {
+    this.relanceReq = { p: p.clone(), secs };
   }
   // uma conversa solta (a chave do CHAT de scene.ts): a cara da tabela CONVERSA, se houver
   chat(key: string) {
     const ev = CONVERSA[key];
     if (ev) this.mood(ev);
   }
+  // a cara que domina agora (a peça no grau mais alto)
   get exprNow(): Expr {
-    return this.exprShown;
+    const { b, e, m } = this.P;
+    const top = [b, e, m].reduce((a, c) => (c.g > a.g ? c : a));
+    return top.g > 0 ? top.e : 'neutro';
   }
 
   // volta tudo ao repouso (a tela inicial ou a de carregamento acabaram de aparecer: nada de molas ainda chegando ao lugar)
@@ -183,8 +240,10 @@ export class DieLife {
     this.sighBody = 0;
     this.idleT = 0;
     this.sleep = 0;
-    this.exprWant = this.exprShown = 'neutro';
-    this.exprLeft = this.exprSwap = 0;
+    this.moodE = 'neutro';
+    this.moodG = this.moodLeft = this.exprSwap = 0;
+    this.brusk = -1;
+    for (const p of Object.values(this.P)) Object.assign(p, { e: 'neutro', g: 0, te: 'neutro', tg: 0, t: 0 });
   }
   // quanto do `dy` de agora é o peito do suspiro (no chão, a tela inicial tira: o dado não flutua, só "enche")
   get sighDy() {
@@ -348,13 +407,48 @@ export class DieLife {
     }
     this.blink = Math.max(0, this.blink - dt * 7);
 
-    // ── a CARA: a que se quer agora; a troca é um piscar (os olhos fecham, a cara troca no meio, os olhos abrem com a cara nova) ──
-    this.exprLeft = Math.max(0, this.exprLeft - dt);
-    const want: Expr = this.sleep > 0.35 ? SONO : this.exprLeft > 0 ? this.exprWant : 'neutro';
+    // ── a CARA (§190, «vivo»): o que cada peça quer agora (o sono > a reação > a desconfiança de quem espera > o quase-sorriso > o neutro) e
+    // um passo por vez até lá ──
+    this.moodLeft = Math.max(0, this.moodLeft - dt);
+    const reacting = this.moodLeft > 0 && this.moodG > 0 && this.moodE !== 'neutro';
+    this.calmT = reacting ? 0 : this.calmT + dt;
+    // a desconfiança cresce com o jogador parado (sorteada de novo cada vez que ele para; nunca na tela inicial, onde o dado está sozinho)
+    if (this.idleT <= 0) {
+      this.suspA = sorteio(REPOUSO.desconfiaSobrancelha);
+      this.suspB = this.suspA + sorteio(REPOUSO.desconfiaOlhos);
+      this.suspC = this.suspB + sorteio(REPOUSO.desconfiaBoca);
+    }
+    const susp = !i.lively && !i.busy && this.sleep < 0.15;
+    // o quase-sorriso: de vez em quando, com tudo calmo, a boca vem um grau para o sorriso e volta
+    this.smileT -= dt;
+    if (this.smileT <= 0) {
+      this.smileT = sorteio(REPOUSO.sorrisoCada);
+      if (this.calmT > REPOUSO.calmoDepois && this.sleep < 0.1 && !i.busy && this.idleT < this.suspA) this.smileOn = sorteio(REPOUSO.sorrisoDura);
+    }
+    if (this.smileOn > 0) this.smileOn -= dt;
+    const want = (k: 'b' | 'e' | 'm'): [Expr, number] => {
+      if (this.sleep > 0.45) return [SONO, 2];
+      if (this.sleep > 0.15) return k === 'e' ? [SONO, 1] : ['neutro', 0];
+      if (reacting) return [this.moodE, this.moodG];
+      if (susp && this.idleT > this.suspA && (k === 'b' || (k === 'e' && this.idleT > this.suspB) || (k === 'm' && this.idleT > this.suspC))) return ['desconfia', 1];
+      if (k === 'm' && this.smileOn > 0) return ['alegria', 1];
+      return ['neutro', 0];
+    };
+    const volta = !reacting;
+    for (const k of ['b', 'e', 'm'] as const) {
+      const p = this.P[k];
+      const [te, tg] = want(k);
+      if (te !== p.te || tg !== p.tg) {
+        p.te = te;
+        p.tg = tg;
+        if (volta) p.t = Math.max(p.t, Math.random() * 0.12); // (voltando, cada peça solta num instante diferente)
+      }
+    }
+    // o susto: o tique já passou? então o resto vem de uma vez, escondido num piscar
     const SWAP = 0.2;
-    if (want !== this.exprShown && this.exprSwap <= 0) {
-      if (this.sleep > 0.6) this.exprShown = want; // (de olhos fechados, dormindo: troca sem piscar)
-      else {
+    if (this.brusk >= 0) {
+      this.brusk -= dt;
+      if (this.brusk < 0) {
         this.exprSwap = SWAP;
         this.blink = Math.max(this.blink, 1); // (as gemas apagam junto, como num piscar de verdade)
       }
@@ -362,8 +456,23 @@ export class DieLife {
     if (this.exprSwap > 0) {
       const was = this.exprSwap;
       this.exprSwap -= dt;
-      if (was > SWAP / 2 && this.exprSwap <= SWAP / 2) this.exprShown = want;
-      // (se a cara pedida mudou de novo depois do meio do piscar, o próximo quadro pisca outra vez)
+      if (was > SWAP / 2 && this.exprSwap <= SWAP / 2) for (const p of Object.values(this.P)) Object.assign(p, { e: p.tg > 0 ? p.te : 'neutro', g: p.tg, t: 0.05 });
+    } else if (this.brusk < 0) {
+      // (durante o tique do susto, nada anda: só as sobrancelhas já subiram)
+      const passo = volta ? PASSO_VOLTA : this.passo;
+      for (const p of Object.values(this.P)) {
+        p.t -= dt;
+        if (p.t > 0) continue;
+        const tg = p.te === 'neutro' ? 0 : p.tg;
+        if (p.g > 0 && p.e !== p.te) p.g--; // (de uma cara para outra: desce a velha até o neutro...)
+        else if (p.g < tg) {
+          p.e = p.te; // (...e sobe a nova)
+          p.g++;
+        } else if (p.g > tg) p.g--;
+        else continue;
+        if (p.g <= 0) p.e = 'neutro';
+        p.t = passo * (0.8 + Math.random() * 0.45); // (passos de tamanhos um pouco diferentes: nada de relógio)
+      }
     }
 
     // ── os olhos: sacadas e olhadelas ──
@@ -541,7 +650,10 @@ export class DieLife {
     this.out.look.y = clamp(this.eyeY, -1, 1);
     this.out.look.brow = clamp(this.boost * 0.9 + this.lean * 0.8 + this.out.look.y * 0.5 - this.sleep * 0.8 - this.droop + this.flash * 1.2 + (this.yawn > 0 ? 0.6 : 0), -1, 1);
     this.out.look.closed = this.blink > 0.5 || this.sleep > 0.6 || this.exprSwap > 0;
-    this.out.look.expr = this.exprShown;
+    this.out.look.expr = this.exprNow;
+    this.out.look.pb = `${this.P.b.e}:${this.P.b.g}`;
+    this.out.look.pe = `${this.P.e.e}:${this.P.e.g}`;
+    this.out.look.pm = `${this.P.m.e}:${this.P.m.g}`;
     this.out.look.mouth = asleep && this.yawn <= 0 ? 0 : this.mouth;
     this.out.look.mx = this.mx;
     this.out.look.mw = this.mw;

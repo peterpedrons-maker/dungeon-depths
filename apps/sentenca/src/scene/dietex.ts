@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { sketchCanvas, type SketchKind } from './sketch';
 import { drawGlyph, drawGlyphPart, glyphSamples } from '../book/font';
 import type { GlyphDef } from '../story/lexicon';
-import { EXPR_ART, type Expr, type ExprArt } from './dierosto';
+import { grauDe, type EyeArt, type Expr } from './dierosto';
 export type { Expr } from './dierosto';
 
 function rng(seed: number) {
@@ -344,7 +344,11 @@ export function dieSketchBlend(n: number, accent: string, locked: boolean, kind:
 // A EXPRESSÃO (§190; antes, §23/§51, era sempre neutra) é a mesma em todos os números: mudam só a cor dos olhos e os pontinhos. As caras
 // pintadas à mão estão em dierosto.ts; o neutro é o desenho de sempre, aqui embaixo.
 export interface RostoLook {
-  expr?: Expr; // a expressão (padrão: neutro)
+  expr?: Expr; // a expressão, no grau forte, no rosto inteiro (padrão: neutro)
+  // cada peça na sua cara e no seu grau (§190, «vivo»): 'cara:grau' (grau 0 = neutro, 1 = leve, 2 = forte); passa na frente de `expr`
+  pb?: string; // sobrancelhas
+  pe?: string; // olhos
+  pm?: string; // boca
   ex: number; // deslocamento dos olhos (px da face): -4..4
   ey: number; // -3..3 (+ = para baixo)
   by: number; // sobrancelhas: -3..3 (+ = para baixo)
@@ -434,21 +438,31 @@ function tracosPass(ctx: CanvasRenderingContext2D, n: number, glow: boolean, acc
     }
   };
   const faint = shade(hex('#f0c868'), glow ? 0.45 : 0.75);
-  const art = look.expr && look.expr !== 'neutro' ? EXPR_ART[look.expr] : null;
-  if (art) {
-    exprFace(art);
-    return;
-  }
-  const eye = (cx: number, cy: number) => {
+  // CADA PEÇA com a sua cara e o seu grau (§190, «vivo»): é assim que a transição tem passos no meio (as sobrancelhas já na cara nova, a
+  // boca ainda na velha). `expr` sozinho = o rosto inteiro no grau forte (a abertura); a peça sem desenho no grau é a neutra
+  const legacy = look.expr && look.expr !== 'neutro' ? grauDe(look.expr, 2) : null;
+  const pick = (s: string | undefined) => {
+    if (s === undefined) return legacy;
+    const k = s.indexOf(':');
+    return grauDe(s.slice(0, k) as Expr, +s.slice(k + 1));
+  };
+  const GB = pick(look.pb)?.brows;
+  const GE = pick(look.pe)?.eyes;
+  const GM = pick(look.pm)?.mouth;
+  const sqN = Math.max(0, Math.min(3, Math.round(look.sq ?? 0)));
+  const sideOf = (A: EyeArt | undefined) => (Math.abs(look.ex) < 2 ? (A?.side ?? 0) : 0); // (olhando firme para um lado, o olhar de lado da cara cede)
+
+  // ── OLHOS ──
+  // o neutro (o desenho de sempre), com a íris deslocada pelo grau leve de algumas caras
+  const eye = (cx: number, cy: number, A: EyeArt | undefined) => {
     const lx = cx + fx;
     const ly = cy + fy;
     if (look.closed) {
       shut(lx, ly);
       return;
     }
-    const sq = Math.max(0, Math.min(3, Math.round(look.sq ?? 0)));
     // a pálpebra de cima desce sq px (só no meio; as pontas ficam presas no canto do olho)
-    const up = EYE_UP.map(([x, y]) => [x, y < 0 ? Math.min(-1, y + Math.round(sq * 1.5 * (1 - Math.abs(x) / 10))) : y]);
+    const up = EYE_UP.map(([x, y]) => [x, y < 0 ? Math.min(-1, y + Math.round(sqN * 1.5 * (1 - Math.abs(x) / 10))) : y]);
     poly(up, lx, ly);
     poly(up.slice(1, 5).map(([x, y]) => [x, y - 1]), lx, ly); // a pálpebra de cima é um traço mais grosso no meio (o peso do olhar)
     poly(EYE_DN.slice(1, 5), lx, ly); // a de baixo, fina e aberta nas pontas (o olho não é um contorno fechado)
@@ -461,9 +475,9 @@ function tracosPass(ctx: CanvasRenderingContext2D, n: number, glow: boolean, acc
       }
       return 0;
     };
-    const ix = lx + Math.max(-4, Math.min(4, look.ex - fx * 0.5 + Math.sign(look.ex) * 1 + Math.round(look.sd ?? 0)));
-    const iy = ly + Math.max(-1, Math.min(1, look.ey - fy));
-    const r = 3 + Math.max(-1, Math.min(0, Math.round(look.ir ?? 0)));
+    const ix = lx + Math.max(-4, Math.min(4, look.ex - fx * 0.5 + Math.sign(look.ex) * 1 + Math.round(look.sd ?? 0) + sideOf(A)));
+    const iy = ly + Math.max(-1, Math.min(1, look.ey - fy + (A?.iy ?? 0)));
+    const r = 3 + Math.max(-1, Math.min(0, Math.round(look.ir ?? 0) + (A?.ir ?? 0)));
     for (let y = -r; y <= r; y++)
       for (let x = -r; x <= r; x++) {
         const d = Math.abs(x) + Math.abs(y);
@@ -472,141 +486,146 @@ function tracosPass(ctx: CanvasRenderingContext2D, n: number, glow: boolean, acc
     if (!glow && iy - ly > lidAt(ix - lx)) px1(ix, iy, dark); // pupila
     if (iy - 1 - ly > lidAt(ix - 1 - lx)) px1(ix - 1, iy - 1, glow ? '#ffffff' : '#fff4d8'); // brilho
   };
-  // TODOS os rostos têm a MESMA afeição neutra (decisão do jogador): o que muda de um número para outro é só a cor das íris e os pontinhos na testa.
-  eye(20, 29);
-  eye(44, 29);
-  // sobrancelhas: um arco leve, com um risquinho na ponta de dentro (como a serifa de um glifo)
-  const byL = look.by - Math.max(-2, Math.min(2, Math.round(look.bl ?? 0)));
-  const byR = look.by - Math.max(-2, Math.min(2, Math.round(look.br ?? 0)));
-  poly([[0, 3], [3, 1], [6, 0], [15, 0]], 11 + fx, 16 + byL);
-  seg(20 + fx, 17 + byL, 25 + fx, 17 + byL); // (a ponta de dentro, mais grossa: o pincel apoiou ali)
-  px1(26 + fx, 17 + byL);
-  poly([[0, 0], [4, 0]], 38 + fx, 16 + byR);
-  poly([[6, 0], [9, 0], [12, 1], [15, 3]], 38 + fx, 16 + byR); // (uma LASCA no ouro da sobrancelha direita, a mesma em todos os rostos: o dado é velho)
-  seg(39 + fx, 17 + byR, 43 + fx, 17 + byR);
-  px1(38 + fx, 17 + byR);
-  nariz();
-  // boca RETA com as pontas marcadas, e o queixo. Ela mexe (abre como fenda, aperta, desliza para o lado), mas as linhas ficam sempre retas:
-  // a expressão nunca sai do neutro
-  const mo = Math.max(0, Math.min(4, Math.round(look.mo ?? 0)));
-  const mx = fx + Math.max(-2, Math.min(2, Math.round(look.mx ?? 0)));
-  const mw = Math.max(-3, Math.min(1, Math.round(look.mw ?? 0))) - (mo >= 3 ? 1 : 0); // aberta demais, ela estreita um pouco
-  const a = 24 - mw + mx;
-  const b = 40 + mw + mx;
-  const top = 50 + fy - (mo >= 2 ? 1 : 0); // o lábio de cima sobe um pouco quando a boca abre bem
-  const bot = top + mo + (mo > 0 ? 1 : 0); // sempre uma fresta escura entre os lábios
-  seg(a, top, b, top);
-  if (mo > 0) {
-    // o vão da boca (escuro) e o lábio de baixo
-    for (let y = top + 1; y < bot; y++) seg(a + 1, y, b - 1, y, 1, glow ? '#000' : '#05030a');
-    seg(a + 1, bot, b - 1, bot);
-    seg(a, top, a, bot);
-    seg(b, top, b, bot);
-  } else {
-    px1(a - 1, top + 1);
-    px1(b + 1, top + 1);
-  }
-  seg(30 + mx, 54 + fy + Math.max(0, mo - 2), 34 + mx, 54 + fy + Math.max(0, mo - 2), 1, faint); // o queixo desce com a boca bem aberta
-
-  // ── AS OUTRAS CARAS (§190): as peças pintadas de dierosto.ts, carimbadas pixel a pixel. O rosto continua vivo por cima delas: as íris
-  // olham em volta, as pálpebras de cima descem com o sono e o meio piscar, as sobrancelhas sobem e descem um pixel, a boca fala e desliza
-  function exprFace(A: ExprArt) {
-    const sqN = Math.max(0, Math.min(3, Math.round(look.sq ?? 0)));
-    const eyeA = (cx: number, cy: number, rows: string[]) => {
-      const lx = cx + fx;
-      const ly = cy + fy;
-      if (look.closed) {
-        shut(lx, ly);
-        return;
+  // o olho PINTADO de uma cara (dierosto.ts)
+  const eyeA = (cx: number, cy: number, rows: string[], A: EyeArt) => {
+    const lx = cx + fx;
+    const ly = cy + fy;
+    if (look.closed) {
+      shut(lx, ly);
+      return;
+    }
+    // as pálpebras, coluna a coluna: onde a de cima termina (embaixo) e onde a de baixo começa (em cima)
+    const upB = new Map<number, number>();
+    const lowT = new Map<number, number>();
+    rows.forEach((r, j) =>
+      [...r].forEach((c, i) => {
+        const u = i - 9;
+        const v = j - 8;
+        if (c === 'U') upB.set(u, Math.max(upB.get(u) ?? -99, v));
+        if (c === 'L') lowT.set(u, Math.min(lowT.get(u) ?? 99, v));
+      }),
+    );
+    // o sono e o meio piscar: a pálpebra de cima desce no meio (as pontas presas no canto), deixando sempre duas linhas de olho aberto
+    // (o olho que sorri já é estreito: sem isso a íris sumia)
+    const drop = (u: number, v: number) => (v < 0 ? Math.max(0, Math.min(Math.round(sqN * 1.5 * (1 - Math.abs(u) / 10)), (lowT.get(u) ?? 4) - 3 - (upB.get(u) ?? v))) : 0);
+    rows.forEach((r, j) =>
+      [...r].forEach((c, i) => {
+        const u = i - 9;
+        const v = j - 8;
+        if (c === 'U') px1(lx + u, ly + v + drop(u, v));
+        else if (c === 'L') px1(lx + u, ly + v);
+      }),
+    );
+    const top = (u: number) => (upB.has(u) ? upB.get(u)! + drop(u, -1) : 99);
+    const bot = (u: number) => lowT.get(u) ?? 5;
+    const seen = (u: number, v: number) => v > top(u) && v < bot(u);
+    const ix = lx + Math.max(-4, Math.min(4, look.ex - fx * 0.5 + Math.sign(look.ex) * 1 + Math.round(look.sd ?? 0) + sideOf(A)));
+    const iy = ly + Math.max(-2, Math.min(2, look.ey - fy + (A.iy ?? 0)));
+    const r = 3 + Math.max(-1, Math.min(0, Math.round(look.ir ?? 0) + (A.ir ?? 0)));
+    for (let y = -r; y <= r; y++)
+      for (let x = -r; x <= r; x++) {
+        const d = Math.abs(x) + Math.abs(y);
+        if (d <= r && seen(ix + x - lx, iy + y - ly)) px1(ix + x, iy + y, d === r ? eyeC : glow ? '#ffffff' : shade(base, 1.7));
       }
-      // as pálpebras, coluna a coluna: onde a de cima termina (embaixo) e onde a de baixo começa (em cima)
-      const upB = new Map<number, number>();
-      const lowT = new Map<number, number>();
-      rows.forEach((r, j) =>
-        [...r].forEach((c, i) => {
-          const u = i - 9;
-          const v = j - 8;
-          if (c === 'U') upB.set(u, Math.max(upB.get(u) ?? -99, v));
-          if (c === 'L') lowT.set(u, Math.min(lowT.get(u) ?? 99, v));
-        }),
-      );
-      // o sono e o meio piscar: a pálpebra de cima desce no meio (as pontas presas no canto), deixando sempre duas linhas de olho aberto
-      // (o olho que sorri já é estreito: sem isso a íris sumia)
-      const drop = (u: number, v: number) => (v < 0 ? Math.max(0, Math.min(Math.round(sqN * 1.5 * (1 - Math.abs(u) / 10)), (lowT.get(u) ?? 4) - 3 - (upB.get(u) ?? v))) : 0);
-      rows.forEach((r, j) =>
-        [...r].forEach((c, i) => {
-          const u = i - 9;
-          const v = j - 8;
-          if (c === 'U') px1(lx + u, ly + v + drop(u, v));
-          else if (c === 'L') px1(lx + u, ly + v);
-        }),
-      );
-      const top = (u: number) => (upB.has(u) ? upB.get(u)! + drop(u, -1) : 99);
-      const bot = (u: number) => lowT.get(u) ?? 5;
-      const seen = (u: number, v: number) => v > top(u) && v < bot(u);
-      const ix = lx + Math.max(-4, Math.min(4, look.ex - fx * 0.5 + Math.sign(look.ex) * 1 + Math.round(look.sd ?? 0) + (Math.abs(look.ex) < 2 ? (A.side ?? 0) : 0)));
-      const iy = ly + Math.max(-2, Math.min(2, look.ey - fy + (A.iy ?? 0)));
-      const r = 3 + Math.max(-1, Math.min(0, Math.round(look.ir ?? 0) + (A.ir ?? 0)));
-      for (let y = -r; y <= r; y++)
-        for (let x = -r; x <= r; x++) {
-          const d = Math.abs(x) + Math.abs(y);
-          if (d <= r && seen(ix + x - lx, iy + y - ly)) px1(ix + x, iy + y, d === r ? eyeC : glow ? '#ffffff' : shade(base, 1.7));
-        }
-      if (!glow && seen(ix - lx, iy - ly)) px1(ix, iy, dark); // pupila
-      if (seen(ix - 1 - lx, iy - 1 - ly)) px1(ix - 1, iy - 1, glow ? '#ffffff' : '#fff4d8'); // brilho
-    };
-    eyeA(20, 29, A.eyeL);
-    eyeA(44, 29, A.eyeR);
-    // as sobrancelhas: sobem e descem no máximo um pixel com o rosto vivo, e nunca encostam nos pontinhos da testa (y 9 a 11)
+    if (!glow && seen(ix - lx, iy - ly)) px1(ix, iy, dark); // pupila
+    if (seen(ix - 1 - lx, iy - 1 - ly)) px1(ix - 1, iy - 1, glow ? '#ffffff' : '#fff4d8'); // brilho
+  };
+  if (GE?.L && GE.R) {
+    eyeA(20, 29, GE.L, GE);
+    eyeA(44, 29, GE.R, GE);
+  } else {
+    eye(20, 29, GE);
+    eye(44, 29, GE);
+  }
+
+  // ── SOBRANCELHAS ──
+  if (GB) {
+    // pintadas: sobem e descem no máximo um pixel com o rosto vivo, e nunca encostam nos pontinhos da testa (y 9 a 11)
     const brow = (rows: string[], ox: number, off: number) => {
       const top = rows.findIndex((r) => r.includes('#'));
       const o = Math.max(13 - 10 - top, Math.max(-1, Math.min(1, off)));
       rows.forEach((r, j) => [...r].forEach((c, i) => c === '#' && px1(ox + i + fx, 10 + j + o)));
     };
-    brow(A.browL, 10, look.by - Math.round(look.bl ?? 0));
-    brow(A.browR, 37, look.by - Math.round(look.br ?? 0));
-    nariz();
-    // a boca da cara: desliza com o rosto vivo; falando, ela abre (o lábio de baixo desce e o vão escuro aparece; a boca que já é aberta
-    // estica para baixo)
-    const mo = Math.max(0, Math.min(2, Math.round((look.mo ?? 0) * 0.6)));
-    const ox = 20 + fx + Math.max(-2, Math.min(2, Math.round(look.mx ?? 0)));
-    const oy = 45 + fy;
-    const M = A.mouth;
-    const W = M[0].length;
-    const col = (i: number) => M.map((r) => r[i]);
-    const hasO = (i: number) => i >= 0 && i < W && col(i).includes('o');
-    const golds: number[] = [];
-    for (let i = 0; i < W; i++) if (col(i).includes('#')) golds.push(i);
-    const g0 = golds[0];
-    const g1 = golds[golds.length - 1];
-    const vao = glow ? '#000' : '#05030a';
-    for (let i = 0; i < W; i++) {
-      const c = col(i);
-      let last = -1;
-      c.forEach((ch, j) => {
-        if (ch === '#' || ch === 'o') last = j;
-      });
-      c.forEach((ch, j) => {
-        const x = ox + i;
-        const y = oy + j;
-        if (ch === 'q') px1(x, y + Math.max(0, mo - 1), faint);
-        else if (ch === 'o') px1(x, y, vao);
-        else if (ch === '#') {
-          if (mo > 0 && j === last && hasO(i)) {
-            // a boca aberta (o susto): o fundo desce e o vão cresce
-            for (let k = 0; k < mo; k++) px1(x, y + k, vao);
-            px1(x, y + mo);
-          } else if (mo > 0 && j === last && (hasO(i - 1) || hasO(i + 1))) {
-            for (let k = 0; k <= mo; k++) px1(x, y + k); // a parede do lado acompanha
-          } else if (mo > 0 && j === last && i !== g0 && i !== g1 && !c.includes('o')) {
-            // a boca fechada abre: o vão escuro embaixo do lábio de cima, e o lábio de baixo seguindo a mesma curva
-            px1(x, y);
-            for (let k = 1; k <= mo; k++) px1(x, y + k, vao);
-            px1(x, y + mo + 1);
-          } else px1(x, y);
-        }
-      });
+    brow(GB.L, 10, look.by - Math.round(look.bl ?? 0));
+    brow(GB.R, 37, look.by - Math.round(look.br ?? 0));
+  } else {
+    // as de sempre: um arco leve, com um risquinho na ponta de dentro (como a serifa de um glifo)
+    const byL = look.by - Math.max(-2, Math.min(2, Math.round(look.bl ?? 0)));
+    const byR = look.by - Math.max(-2, Math.min(2, Math.round(look.br ?? 0)));
+    poly([[0, 3], [3, 1], [6, 0], [15, 0]], 11 + fx, 16 + byL);
+    seg(20 + fx, 17 + byL, 25 + fx, 17 + byL); // (a ponta de dentro, mais grossa: o pincel apoiou ali)
+    px1(26 + fx, 17 + byL);
+    poly([[0, 0], [4, 0]], 38 + fx, 16 + byR);
+    poly([[6, 0], [9, 0], [12, 1], [15, 3]], 38 + fx, 16 + byR); // (uma LASCA no ouro da sobrancelha direita, a mesma em todos os rostos: o dado é velho)
+    seg(39 + fx, 17 + byR, 43 + fx, 17 + byR);
+    px1(38 + fx, 17 + byR);
+  }
+  nariz();
+
+  // ── BOCA ──
+  if (!GM) {
+    // a de sempre: RETA com as pontas marcadas, e o queixo. Ela mexe (abre como fenda, aperta, desliza para o lado), mas as linhas ficam retas
+    const mo = Math.max(0, Math.min(4, Math.round(look.mo ?? 0)));
+    const mx = fx + Math.max(-2, Math.min(2, Math.round(look.mx ?? 0)));
+    const mw = Math.max(-3, Math.min(1, Math.round(look.mw ?? 0))) - (mo >= 3 ? 1 : 0); // aberta demais, ela estreita um pouco
+    const a = 24 - mw + mx;
+    const b = 40 + mw + mx;
+    const top = 50 + fy - (mo >= 2 ? 1 : 0); // o lábio de cima sobe um pouco quando a boca abre bem
+    const bot = top + mo + (mo > 0 ? 1 : 0); // sempre uma fresta escura entre os lábios
+    seg(a, top, b, top);
+    if (mo > 0) {
+      // o vão da boca (escuro) e o lábio de baixo
+      for (let y = top + 1; y < bot; y++) seg(a + 1, y, b - 1, y, 1, glow ? '#000' : '#05030a');
+      seg(a + 1, bot, b - 1, bot);
+      seg(a, top, a, bot);
+      seg(b, top, b, bot);
+    } else {
+      px1(a - 1, top + 1);
+      px1(b + 1, top + 1);
     }
+    seg(30 + mx, 54 + fy + Math.max(0, mo - 2), 34 + mx, 54 + fy + Math.max(0, mo - 2), 1, faint); // o queixo desce com a boca bem aberta
+    return;
+  }
+  // a boca pintada de uma cara: desliza com o rosto vivo; falando, ela abre (o lábio de baixo desce e o vão escuro aparece; a boca que já é
+  // aberta estica para baixo)
+  const mo = Math.max(0, Math.min(2, Math.round((look.mo ?? 0) * 0.6)));
+  const ox = 20 + fx + Math.max(-2, Math.min(2, Math.round(look.mx ?? 0)));
+  const oy = 45 + fy;
+  const M = GM;
+  const W = M[0].length;
+  const col = (i: number) => M.map((r) => r[i]);
+  const hasO = (i: number) => i >= 0 && i < W && col(i).includes('o');
+  const golds: number[] = [];
+  for (let i = 0; i < W; i++) if (col(i).includes('#')) golds.push(i);
+  const g0 = golds[0];
+  const g1 = golds[golds.length - 1];
+  const vao = glow ? '#000' : '#05030a';
+  for (let i = 0; i < W; i++) {
+    const c = col(i);
+    let last = -1;
+    c.forEach((ch, j) => {
+      if (ch === '#' || ch === 'o') last = j;
+    });
+    c.forEach((ch, j) => {
+      const x = ox + i;
+      const y = oy + j;
+      if (ch === 'q') px1(x, y + Math.max(0, mo - 1), faint);
+      else if (ch === 'o') px1(x, y, vao);
+      else if (ch === '#') {
+        if (mo > 0 && j === last && hasO(i)) {
+          // a boca aberta (o susto): o fundo desce e o vão cresce
+          for (let k = 0; k < mo; k++) px1(x, y + k, vao);
+          px1(x, y + mo);
+        } else if (mo > 0 && j === last && (hasO(i - 1) || hasO(i + 1))) {
+          for (let k = 0; k <= mo; k++) px1(x, y + k); // a parede do lado acompanha
+        } else if (mo > 0 && j === last && i !== g0 && i !== g1 && !c.includes('o')) {
+          // a boca fechada abre: o vão escuro embaixo do lábio de cima, e o lábio de baixo seguindo a mesma curva
+          px1(x, y);
+          for (let k = 1; k <= mo; k++) px1(x, y + k, vao);
+          px1(x, y + mo + 1);
+        } else px1(x, y);
+      }
+    });
   }
 }
 

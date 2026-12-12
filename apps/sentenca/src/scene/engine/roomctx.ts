@@ -100,6 +100,10 @@ export function createRoomCtx(cx: RoomCtxCtx) {
   const solveWatch: number[] = []; // até quando (ms) a sala está sendo vigiada
   const recusando = new Set<number>(); // (L3) as salas com uma recusa esperando o escuro
 
+  // o RELANCE do dado (§190): o ponto do mundo que causou a reação; sem um ponto melhor, o que está à frente do jogador (o que ele acendeu
+  // com o dado na mão, a parede da recusa)
+  const aFrente = () => cx.camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(3).add(cx.camera.position);
+  const relance = (p: THREE.Vector3) => cx.life.relance(p);
   const makeCtx = (idx: number): Ctx => {
     const pl = cx.places[idx]; // (criado antes de a sala ser montada; buildWorld o põe no lugar depois)
     const lp = new THREE.Vector3();
@@ -125,10 +129,12 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           const first = key ? progress.firstBurn(`${idx}:${key}`) : true;
           cx.startBurn(first);
           cx.life.react('flinch');
+          relance(cx.dieRoom === idx && cx.dieState !== 'hand' ? cx.toW(idx, cx.dieP, new THREE.Vector3()) : aFrente());
           if (progress.has('fogo')) cx.life.mood('acendeu'); // (a cara, dieexpr.ts; a 1ª de todas não tem medo, §27)
           if (first && progress.has('fogo')) cx.chatFn('burn'); // a 1ª de todas não tem medo: o dado comemora (sala 1)
         } else if (n === 'plate') {
           cx.life.react('thump');
+          if (cx.dieRoom === idx && cx.dieState !== 'hand') relance(cx.toW(idx, cx.dieP, new THREE.Vector3()));
           cx.life.mood('placa');
           cx.chatFn('plate');
         } else if (n === 'door' || n === 'rise') {
@@ -138,6 +144,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
             const dy = cx.rooms[idx].exitDy ?? 0;
             const at = cx.toW(idx, new THREE.Vector3(e.x, dy + 2.3, e.z));
             cx.fallQ.push({ t: 0.25, at, n: 22, spread: 0.55, floor: at.y - 2.3 }, { t: 0.9, at: at.clone(), n: 12, spread: 0.55, floor: at.y - 2.3 });
+            relance(at.clone().setY(at.y - 1.1)); // (os olhos vão à porta que abriu)
           }
           // (o pilar que sobe soava como a porta; ganhou som próprio, mas o dado reage igual)
           cx.life.react('perk');
@@ -146,6 +153,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           cx.saveIn = Math.min(cx.saveIn, 1.4); // puzzle resolvido: salva quando a porta terminar de abrir
         } else if (n === 'error') {
           cx.life.react('shake');
+          relance(aFrente());
           cx.life.mood('erro');
           if (configStore.get().vibration && window.matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(70); // (celular: vibra no erro)
         }
@@ -172,6 +180,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
       // pegou uma gema (`at` = onde ela estava, local da sala): a cena da gema leva ela ao fundo do caderno (DESIGN.md §69)
       gem: (id, at, cap) => {
         cx.life.react('joy');
+        relance(pl.toWorld(at, new THREE.Vector3()));
         cx.life.mood('achado');
         if (diary.hasGem(id)) return;
         const ndc = pl.toWorld(at, new THREE.Vector3()).project(cx.camera);

@@ -355,24 +355,27 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         }
         return cv.toDataURL('image/png');
       },
-      // (testes, §190) as caras do dado: `expr('alegria', 5)` põe uma cara agora; `exprSheet()` devolve a folha com todas lado a lado (PNG)
-      expr: (e: Expr, secs = 6) => cx.life.expr(e, secs),
+      // (testes, §190) as caras do dado: `expr('alegria', 5, 1)` põe uma cara agora (grau 1 leve, 2 forte; `brusco` = o susto, num piscar);
+      // `exprSheet()` devolve a folha com todas lado a lado, nos dois graus (PNG); `exprFrames(...)` a mesma coisa para uma lista de rostos
+      expr: (e: Expr, secs = 6, grau: 1 | 2 = 2, brusco = false) => cx.life.expr(e, secs, grau, brusco),
       exprNow: () => cx.life.exprNow,
+      glance: (x: number, y: number, secs = 0.6) => cx.life.glance(x, y, secs),
       exprSheet: (o: { S?: number; n?: number; look?: Partial<RostoLook> } = {}) => {
-        const S = o.S ?? 5;
+        const S = o.S ?? 4;
         const EX: Expr[] = ['neutro', 'alegria', 'medo', 'curioso', 'triste', 'desconfia', 'sono'];
         const n = o.n ?? 3;
-        const cv = document.createElement('canvas');
         const pad = 12;
-        cv.width = EX.length * (64 * S + pad) + pad;
-        cv.height = 64 * S + pad * 2 + 28 + 2 * (64 + pad);
+        const cw = 64 * S + pad;
+        const rowH = 64 * S + 26;
+        const cv = document.createElement('canvas');
+        cv.width = EX.length * cw + pad + 90;
+        cv.height = pad + 2 * rowH + 64 + pad * 2;
         const g = cv.getContext('2d')!;
         g.fillStyle = '#141018';
         g.fillRect(0, 0, cv.width, cv.height);
         g.imageSmoothingEnabled = false;
-        EX.forEach((e, k) => {
-          const r = dieRostoCanvas(n, FACES[n - 1].color, false, 0, { ex: 0, ey: 0, by: 0, closed: false, ...o.look, expr: e });
-          // a face com o brilho somado (como a luz do jogo soma o emissivo)
+        const faceOf = (lk: RostoLook) => {
+          const r = dieRostoCanvas(n, FACES[n - 1].color, false, 0, lk);
           const c = document.createElement('canvas');
           c.width = c.height = 64;
           const cg = c.getContext('2d')!;
@@ -380,16 +383,25 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
           cg.globalCompositeOperation = 'lighter';
           cg.globalAlpha = 0.35;
           cg.drawImage(r.glow, 0, 0);
-          const x = pad + k * (64 * S + pad);
-          g.drawImage(c, x, pad, 64 * S, 64 * S);
-          // embaixo, o tamanho do jogo: a face com 64 px e com 32 px (o dado da mão no celular)
-          g.drawImage(c, x, pad * 2 + 64 * S + 28, 64, 64);
-          g.imageSmoothingEnabled = true;
-          g.drawImage(c, x + 64 + pad, pad * 2 + 64 * S + 28 + 16, 32, 32);
-          g.imageSmoothingEnabled = false;
-          g.fillStyle = '#e8d8b0';
-          g.font = '20px monospace';
-          g.fillText(e, x + 4, pad + 64 * S + 22); // i18n-ok (folha de teste)
+          return c;
+        };
+        g.font = '18px monospace';
+        g.fillStyle = '#e8d8b0';
+        g.fillText('forte', 6, pad + 30); // i18n-ok (folha de teste)
+        g.fillText('leve', 6, pad + rowH + 30); // i18n-ok (folha de teste)
+        EX.forEach((e, k) => {
+          const x = 90 + pad + k * cw;
+          [2, 1].forEach((gr, row) => {
+            if (e === 'neutro' && row === 1) return;
+            const p = `${e}:${gr}`;
+            const c = faceOf({ ex: 0, ey: 0, by: 0, closed: false, ...o.look, pb: p, pe: p, pm: p });
+            const y = pad + row * rowH;
+            g.drawImage(c, x, y, 64 * S, 64 * S);
+            g.fillStyle = '#e8d8b0';
+            g.fillText(e, x + 4, y + 64 * S + 19); // i18n-ok (folha de teste)
+            // embaixo, o tamanho do jogo (64 px)
+            g.drawImage(c, x + row * 72, pad + 2 * rowH + 8, 64, 64);
+          });
         });
         return cv.toDataURL('image/png');
       },

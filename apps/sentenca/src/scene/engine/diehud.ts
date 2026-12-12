@@ -501,6 +501,24 @@ export function createDieHud(cx: DieHudCtx) {
   let rostoLookUsed = false;
   const updateRostos = (dt: number) => {
     rostoLookT += dt;
+    // o RELANCE (§190): os olhos correm até o que causou a reação (a porta que abriu, o que acendeu, a parede da recusa)
+    const rq = life.relanceReq;
+    if (rq) {
+      life.relanceReq = null;
+      dieOnScreen(dieNdc);
+      tgtNdc.copy(rq.p).applyMatrix4(camera.matrixWorldInverse);
+      let gx: number;
+      let gy: number;
+      if (tgtNdc.z > -0.3) {
+        gx = tgtNdc.x >= 0 ? 1 : -1; // (atrás: por cima do ombro)
+        gy = 0.2;
+      } else {
+        tgtNdc.copy(rq.p).project(camera);
+        gx = Math.max(-1, Math.min(1, (tgtNdc.x - dieNdc.x) * 1.6));
+        gy = Math.max(-1, Math.min(1, (tgtNdc.y - dieNdc.y) * 1.6));
+      }
+      if (Number.isFinite(gx + gy)) life.glance(gx, gy, rq.secs);
+    }
     rostoLookUsed = false;
     if (rostosDirty) {
       rostosDirty = false;
@@ -531,14 +549,16 @@ export function createDieHud(cx: DieHudCtx) {
           br: Math.round(lk.br * 1.45),
           sd: Math.round(lk.side * 4),
           ir: lk.iris < -0.5 ? -1 : 0,
-          expr: lk.expr,
+          pb: lk.pb,
+          pe: lk.pe,
+          pm: lk.pm,
         };
-        const key = `${q.ex},${q.ey},${q.by},${q.closed},${q.mo},${q.mx},${q.mw},${q.sq},${q.nose},${q.bl},${q.br},${q.sd},${q.ir},${q.expr}`;
-        // (o olhar refaz a textura no máximo ~15 vezes por segundo: cada troca recompõe e reenvia duas imagens à placa de vídeo, e o olho em
-        // pixel andando a 15 quadros por segundo não se nota; DESIGN.md §106. O olho que FECHA ou ABRE passa na frente: é por um piscar que a
-        // cara troca, §190, e o piscar não pode cair entre duas trocas)
+        const key = `${q.ex},${q.ey},${q.by},${q.closed},${q.mo},${q.mx},${q.mw},${q.sq},${q.nose},${q.bl},${q.br},${q.sd},${q.ir},${q.pb},${q.pe},${q.pm}`;
+        // (o olhar refaz a textura no máximo ~20 vezes por segundo: cada troca recompõe e reenvia duas imagens à placa de vídeo, e o olho em
+        // pixel andando a 20 quadros por segundo não se nota; DESIGN.md §106; era 15, subiu com os passos das caras do §190. O olho que FECHA ou
+        // ABRE passa na frente: o susto troca de cara num piscar, e o piscar não pode cair entre duas trocas)
         const blinkEdge = rostoKey[i].split(',')[3] !== String(q.closed);
-        if (rostoKey[i] !== key && (rostoLookT >= 1 / 15 || blinkEdge)) {
+        if (rostoKey[i] !== key && (rostoLookT >= 1 / 20 || blinkEdge)) {
           rostoKey[i] = key;
           rostos[i].setLook(q);
           rostoLookUsed = true;

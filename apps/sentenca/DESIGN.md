@@ -8874,3 +8874,30 @@ fica vazio, o que ainda lê como susto.
 **Alegria mais contida (Pedro, 12/12, já publicado):** o neutro com as sobrancelhas 1 px mais altas e mais leves, a pálpebra de baixo 1 px mais
 alta (a íris quase inteira) e um sorriso de canto (só a ponta direita da boca sobe 1 px); e mais curta: porta 2,6 → 1,8 s, achado 3 → 2,2 s,
 acertou 3 → 2,4 s, falas `joy` 3 → 2,2 s.
+
+**O rosto vivo: transições, graus e microexpressões (Pedro, 12/12).** As caras deixaram de ser quadros parados trocados no piscar:
+- **dois graus por cara**, pintados à mão (`dierosto.ts`): o FORTE é o desenho acima (a alegria contida aprovada é a forte); o LEVE (`EXPR_LEVE`)
+  é o padrão no tom do jogo e pode ter só algumas peças: alegria leve = o quase-sorriso (só a ponta direita da boca deixa de cair); medo leve = o
+  sobressalto (sobrancelhas 2 px acima, olho 1 px mais aberto, boca curta); curioso leve = só o olhar de lado; triste leve = as pontas de dentro
+  das sobrancelhas sobem um pouco, a íris olha para baixo, a boca cai mais larga; desconfia leve = a ponta de dentro desce 1 px, a pálpebra pesa 1
+  px; sono leve = só as pálpebras pesam 2 px;
+- **cada peça anda sozinha** (`RostoLook.pb/pe/pm`, `'cara:grau'`): sobrancelhas, olhos e boca vão da cara atual até a nova um grau por passo
+  (~85 ms, de tamanho um pouco irregular), as sobrancelhas primeiro, a boca por último; de uma cara para outra, a velha desce até o neutro e a
+  nova sobe (de alegria forte para desconfiança leve são 4 a 6 quadros diferentes, com peças de caras diferentes ao mesmo tempo: o meio da
+  transição é desenhado, não interpolado). A volta ao neutro é gradual e mais lenta (130 ms por passo), cada peça soltando num instante;
+- **o susto** (`brusco`: a recusa, o tremor) não anda: as sobrancelhas sobem sozinhas um instante (o TIQUE, 0,13 s) e o resto troca num piscar;
+- **o grau por evento** fica no mapa (`dieexpr.ts`, `EVENTO[...].grau`): leve na maioria (acendeu, erro, placa, apagou, errou, «não sei»,
+  traduz, acordou, «Novo jogo»), forte na porta, no achado, no acerto, na pergunta, no jogador sumido, no «Sair» e nos sustos;
+- **o relance**: antes da cara, os olhos correm até o que causou a reação (a porta que abriu, o dado que acendeu ou pesou, a gema; no erro e na
+  recusa, o que está à frente do jogador) e voltam (`life.relance`, projetado no `diehud.ts`); e um lampejo pequeno de sobrancelha antes de
+  qualquer reação;
+- **o repouso** (`REPOUSO` em `dieexpr.ts`): com tudo calmo há 8 s, de 16 a 45 s (sorteado) a boca vem ao quase-sorriso por 1,2 a 2,8 s e volta;
+  com o jogador parado, a desconfiança cresce devagar (as sobrancelhas aos 12–20 s, os olhos 7–12 s depois, a boca 5–9 s depois, sorteados a
+  cada parada; nunca na tela inicial) até o sono, que chega em dois graus (só as pálpebras, depois o rosto inteiro). O olhar que passeia, o
+  olhar de canto, as sobrancelhas soltas e o suspiro do §80 continuam por cima;
+- **a fala**: a boca já seguia o ritmo da escrita (as sílabas); a cara da fala agora entra devagar, 0,35 s depois do balão e a 170 ms por passo.
+- O rosto pode se refazer até ~20 vezes por segundo (era 15). Testes: `__mdd.expr(cara, s, grau, brusco)`, `__mdd.glance(x, y)`, e a folha
+  (`__mdd.exprSheet()`) mostra os dois graus. Conferido no navegador quadro a quadro (a alegria sobe b→o→boca em 5 passos; de alegria forte a
+  desconfiança leve em 6; o susto: o tique só nas sobrancelhas e o resto de olho fechado; parado, a desconfiança chega nas sobrancelhas e depois
+  nos olhos), um GIF do dado da mão no PC e capturas no celular deitado (844 × 390): ali o grau leve quase não se vê (é o esperado: ~200 linhas),
+  o forte e o susto se leem.

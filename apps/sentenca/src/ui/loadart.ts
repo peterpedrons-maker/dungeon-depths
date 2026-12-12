@@ -63,7 +63,9 @@ const rostoOf = (lk: RostoMove): RostoLook => ({
   br: Math.round(lk.br * 1.45),
   sd: Math.round(lk.side * 4),
   ir: lk.iris < -0.5 ? -1 : 0,
-  expr: lk.expr,
+  pb: lk.pb,
+  pe: lk.pe,
+  pm: lk.pm,
 });
 const pixels = (c: HTMLCanvasElement) => c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
 
