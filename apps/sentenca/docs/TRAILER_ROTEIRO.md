@@ -19,14 +19,15 @@ passeio pelos capítulos. Nada do final secreto, nenhuma solução de puzzle, na
 | 12 | 0:51–0:58 | A fenda (cap. 3), em azul: lá longe, na borda, um vulto de pontos de luz anda. Para. Vira a cabeça para a câmera. | A música some; só o vento. | — |
 | 13 | 0:58–1:07 | O jogador ergue o giz e escreve na parede, traço a traço: VOCÊ ?. O eco se aproxima, se inclina, lê. Responde ao lado em pontos de luz: EU ESPERAR. A escrita dele vira pó e cai. | O giz riscando; um sopro quando ele escreve. | — |
 | 14 | 1:07–1:11 | Numa parede, o Contador de giz se redesenha: a cabeça passa de 4 para 5. Ele «olha» para o jogador e desce da parede para o chão, andando. | O giz rápido, contando. | — |
-| 15 | 1:11–1:14 | Preto. | — | *The house remembers.* |
+| 15 | 1:11–1:14 | Preto. | — | *Write back.* |
 | 16 | 1:14–1:20 | Um corredor de pedra se desfaz: os blocos soltam glifos que voam para o fundo, e atrás da pedra aparecem linhas e linhas de escrita. | A música volta, forte. | — |
 | 17 | 1:20–1:27 | A cátedra vazia, enorme, vista de baixo; a luz marfim enche o assento (ela respira). O losango acende em dourado e talha uma linha na estela. Os ecos em volta erguem a cabeça. Corte para preto no instante em que a linha termina. | Um acorde longo; pedra sendo talhada. | — |
 | 18 | 1:27–1:31 | O logo SENTENÇA (o pixel do jogo). | O baque do dado, uma vez. | *Coming soon* |
 
 ## Decisões
 - Plano 15: era «You are not the first.»; trocado (Pedro, 12/12) porque deixava entender que alguém esteve ali antes, e o único que aparece é
-  o Escrivão. Agora «The house remembers.» (os ecos e o Contador como memórias da Casa; liga com o capítulo do Eco, sem apontar para ninguém).
+  o Escrivão. «The house remembers.» também saiu (o jogador não sabe que o lugar é uma casa). Agora «Write back.»: fecha a escada dos três textos
+  (condenado numa língua que não lê → aprenda → responda), vem logo depois do eco respondendo ao giz, e não entrega lugar nem pessoa.
 
 ## O que já existe e o que falta
 - **Existe no jogo:** 2, 3 (a abertura nova), 5, 6, 7, 9, 10.
