@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { terrainH } from "../sim/terrain";
 
 interface Num {
   el: HTMLDivElement;
@@ -113,7 +114,9 @@ export class Overlay {
   }
 
   private place(el: HTMLElement, p: THREE.Vector3, camera: THREE.Camera, w: number, h: number) {
-    this.v.copy(p).project(camera);
+    this.v.copy(p);
+    this.v.y += terrainH(p.x, p.z); // relevo (a lógica do jogo é plana)
+    this.v.project(camera);
     el.style.transform = `translate(${((this.v.x + 1) / 2) * w}px, ${((1 - this.v.y) / 2) * h}px) translate(-50%, -100%)`;
   }
 
@@ -129,7 +132,9 @@ export class Overlay {
         n.el.style.display = "none";
         continue;
       }
-      this.v.copy(n.pos).project(camera);
+      this.v.copy(n.pos);
+      this.v.y += terrainH(n.pos.x, n.pos.z);
+      this.v.project(camera);
       const x = ((this.v.x + 1) / 2) * w + n.dx * f;
       const y = ((1 - this.v.y) / 2) * h - 46 * (1 - Math.pow(1 - f, 2));
       const s = f < 0.12 ? 1.6 - f * 5 : 1;

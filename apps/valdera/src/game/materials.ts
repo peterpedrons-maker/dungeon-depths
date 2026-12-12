@@ -1,5 +1,20 @@
 import * as THREE from "three";
 import { DETAIL, DETAIL_AMOUNT, DETAIL_SCALE, detailTexture } from "./detail";
+import { TERRAIN_GLSL } from "../sim/terrain";
+
+// Relevo: todo shader de vértice padrão do three soma a altura do terreno (no xz do mundo) à
+// posição — inclusive o das sombras. A lógica do jogo continua plana.
+if (!THREE.ShaderChunk.common.includes("terrainH")) {
+  THREE.ShaderChunk.common += TERRAIN_GLSL;
+  THREE.ShaderChunk.project_vertex = THREE.ShaderChunk.project_vertex.replace(
+    "mvPosition = modelViewMatrix * mvPosition;",
+    "mvPosition = viewMatrix * tW(modelMatrix * mvPosition);",
+  );
+  THREE.ShaderChunk.worldpos_vertex = THREE.ShaderChunk.worldpos_vertex.replace(
+    "worldPosition = modelMatrix * worldPosition;",
+    "worldPosition = tW(modelMatrix * worldPosition);",
+  );
+}
 
 let gradient: THREE.DataTexture | null = null;
 
@@ -9,6 +24,7 @@ export const LOOK = {
   smooth: false,
   uSoft: { value: 0 },
   uGrid: { value: 16 }, // grade de "pixel" da água (0 = sem grade)
+  uTime: { value: 0 }, // relógio do vento e das sombras de nuvem
 };
 // texturas pintadas pixel a pixel (chão, pedra, madeira…) que trocam de filtro com o estilo
 export const PIXEL_TEXTURES = new Set<THREE.Texture>();
@@ -96,7 +112,27 @@ vec3 triDetail(float layer) {
 }
 `;
 
-export function animeMaterial(opts: { vertexColors?: boolean; color?: string; ground?: boolean; detail?: number } = {}): THREE.MeshToonMaterial {
+// Vento: folhagem (camada "foliage"), grama/trigo (camada "grass") e materiais com `sway` balançam,
+// mais no alto que na base, com fase pela posição de cada instância (cada árvore no seu tempo)
+const SWAY_GLSL = /* glsl */ `
+{
+  #ifdef USE_INSTANCING
+    vec2 swP = instanceMatrix[3].xz;
+  #else
+    vec2 swP = modelMatrix[3].xz;
+  #endif
+  float swK = (abs(tex - 11.0) < 0.5 || abs(tex - 4.0) < 0.5) ? 1.0 : uSwayAll;
+  if (swK > 0.0 && position.y > 0.05) {
+    float y = position.y;
+    float a = 0.075 * y / (1.0 + y * 0.6) * swK;
+    float ph = swP.x * 0.21 + swP.y * 0.17;
+    transformed.x += (sin(uTime * 1.4 + ph) + 0.4 * sin(uTime * 3.1 + ph * 2.3)) * a;
+    transformed.z += cos(uTime * 1.1 + ph * 1.3) * a * 0.6;
+  }
+}
+`;
+
+export function animeMaterial(opts: { vertexColors?: boolean; color?: string; ground?: boolean; detail?: number; sway?: boolean } = {}): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({
     vertexColors: opts.vertexColors ?? true,
     color: opts.color ?? "#ffffff",
@@ -108,10 +144,21 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
     sh.uniforms.uSoft = LOOK.uSoft;
     if (!DETAIL_UNIFORMS.tDetail.value) DETAIL_UNIFORMS.tDetail.value = detailTexture();
     Object.assign(sh.uniforms, DETAIL_UNIFORMS);
+    sh.uniforms.uTime = LOOK.uTime;
+    sh.uniforms.uSwayAll = { value: opts.sway ? 1 : 0 };
     sh.vertexShader =
-      "attribute float tex;\nvarying float vTex;\nvarying vec3 vLP;\nvarying vec3 vLN;\n" +
-      sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvTex = tex;\n\tvLP = position;\n\tvLN = normal;");
-    sh.fragmentShader = DETAIL_GLSL + sh.fragmentShader.replace(
+      "attribute float tex;\nuniform float uTime;\nuniform float uSwayAll;\nvarying float vTex;\nvarying vec3 vLP;\nvarying vec3 vLN;\nvarying vec2 vWXZ;\n" +
+      sh.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n\tvTex = tex;\n\tvLP = position;\n\tvLN = normal;\n\tvWXZ = (modelMatrix * vec4(position, 1.0)).xz;\n" + SWAY_GLSL,
+      );
+    // chão: a normal vem da inclinação do relevo (encosta iluminada / na sombra)
+    if (opts.ground)
+      sh.vertexShader = sh.vertexShader.replace(
+        "#include <beginnormal_vertex>",
+        "#include <beginnormal_vertex>\n\tobjectNormal = terrainNormal((modelMatrix * vec4(position, 1.0)).xz);",
+      );
+    sh.fragmentShader = "uniform float uTime;\nvarying vec2 vWXZ;\n" + DETAIL_GLSL + sh.fragmentShader.replace(
       "#include <color_fragment>",
       opts.ground
         ? /* glsl */ `#include <color_fragment>
@@ -128,6 +175,11 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
           vec3 gd = mix(vec3(1.0), g1 * g2 * 4.0, 0.6);
           vec3 dd = mix(vec3(1.0), d1 * d2 * 4.0, 0.65);
           diffuseColor.rgb *= mix(dd, gd, green);
+          // sombras de nuvem passando devagar pelo chão
+          vec2 cp = vWXZ * 0.011 + uTime * vec2(0.012, 0.005);
+          vec3 c1 = texture(tDetail, vec3(cp * 0.25, ${DETAIL.plaster}.0)).rgb;
+          float cl = smoothstep(0.5, 0.62, c1.r + sin(cp.x * 3.1) * 0.05 + sin(cp.y * 2.3 + 1.0) * 0.05);
+          diffuseColor.rgb *= 1.0 - cl * 0.2;
         }`
         : opts.detail
           ? /* glsl */ `#include <color_fragment>
@@ -166,6 +218,6 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
       #include <opaque_fragment>`,
     );
   };
-  m.customProgramCacheKey = () => (opts.ground ? "anime-v5-ground" : opts.detail ? `anime-v5-d${opts.detail}` : "anime-v5");
+  m.customProgramCacheKey = () => (opts.ground ? "anime-v6-ground" : opts.detail ? `anime-v6-d${opts.detail}` : `anime-v6${opts.sway ? "-sw" : ""}`);
   return m;
 }

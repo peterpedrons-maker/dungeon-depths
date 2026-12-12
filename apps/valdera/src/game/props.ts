@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { PIXEL_TEXTURES, applyTexFilter } from "./materials";
 import { DETAIL } from "./detail";
+import { terrainH } from "../sim/terrain";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 // Modelos de cenário em low-poly facetado (faces chapadas + cor por vértice). Com o cel shading
@@ -185,7 +186,17 @@ export function oakGeo(seed: number): TreeGeo {
   }
   // galhos principais, cada um com um cacho na ponta (com vãos entre eles, mostrando o tronco)
   const nb = 4 + Math.floor(r() * 2);
-  const dark = ["#2f5a28", "#355e2a", "#2c5530"][seed % 3], light = ["#7cb24a", "#8abc52", "#6ea848"][seed % 3];
+  // paleta da copa pela centena da semente: verdes, verde-amarelado, dourado, laranja e
+  // vermelho de outono — é a mistura de cores que dá vida (como nos MMOs da época)
+  const PALS: [string, string][] = [
+    ["#2f5a28", "#7cb24a"],
+    ["#4e6a22", "#b8cc4e"],
+    ["#8a6418", "#eec04a"],
+    ["#8e4418", "#ee8e34"],
+    ["#2c5530", "#6ea848"],
+    ["#7e2c1c", "#dc5e3a"],
+  ];
+  const [dark, light] = PALS[Math.floor(seed / 100) % PALS.length];
   for (let i = 0; i < nb; i++) {
     const a = (i / nb) * 6.28 + r() * 0.7;
     const out = 0.85 + r() * 0.5, up = H + 0.5 + r() * 0.6;
@@ -239,7 +250,7 @@ export function birchGeo(seed: number): TreeGeo {
     const y = 0.25 + i * 0.36 + r() * 0.1;
     parts.push(piece(new THREE.BoxGeometry(0.12, 0.035, 0.05), "#3a3430", { p: [Math.cos(i * 2.1) * 0.09, y, Math.sin(i * 2.1) * 0.09], r: [0, i * 2.1, 0], seed: seed + i }));
   }
-  const dark = "#4e8a34", light = "#c4e070";
+  const [dark, light] = Math.floor(seed / 100) === 2 ? ["#8a7a20", "#f0d860"] : ["#4e8a34", "#c4e070"];
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * 6.28 + r();
     const y0 = 1.5 + i * 0.3;
@@ -607,6 +618,7 @@ const PAL = {
   pebble: [hex("#8a8690"), hex("#a8a4ae"), hex("#6a6670")],
   flowers: ["#f4f2ee", "#ffd65a", "#f49ac2", "#9ab8ff"].map(hex),
   leaf: ["#8a5a2a", "#a86e30", "#6e4a26"].map(hex),
+  rock: ["#5a524c", "#6e655c", "#857a6e", "#9c9184"].map(hex),
 };
 const NOISE = [makeNoise(3), makeNoise(7), makeNoise(11)];
 
@@ -649,7 +661,18 @@ export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: num
     d[i + 2] = c[2] * mul;
     d[i + 3] = 255;
   };
-  const DRY = hex("#a8a056"), LUSH = hex("#3f7a3e"), LITTER = hex("#6e5a36");
+  const DRY = hex("#b8a452"), LUSH = hex("#3f7a3e"), LITTER = hex("#6e5a36");
+  // altura do relevo numa grade de 1 m (barato) — morro mais seco, encosta com pedra
+  const GH = Math.ceil(size) + 3;
+  const hg = new Float32Array(GH * GH);
+  for (let j = 0; j < GH; j++) for (let k = 0; k < GH; k++) hg[j * GH + k] = terrainH(x0 - 1 + k, z0 - 1 + j);
+  const hAt = (x: number, z: number) => {
+    const fx = x - x0 + 1, fz = z - z0 + 1;
+    const k = Math.min(GH - 2, Math.max(0, Math.floor(fx))), j = Math.min(GH - 2, Math.max(0, Math.floor(fz)));
+    const u = fx - k, v = fz - j;
+    const a = hg[j * GH + k], b = hg[j * GH + k + 1], c = hg[(j + 1) * GH + k], d2 = hg[(j + 1) * GH + k + 1];
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d2) * u * v;
+  };
   for (let row = row0; row < row1; row++) {
     const z = z0 + ((row + 0.5) / N) * size;
     const gz = Math.round(z * tpm);
@@ -684,6 +707,17 @@ export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: num
         samp(PAL.forestG, 0.5 + (big - 0.5) * 0.9 + grain, T);
         mixTo(C, T, fw);
         mixTo(C, LITTER, fw * sm01((n3(x / 1.7 + 9, z / 1.7) - 0.55) * 4) * 0.55);
+      }
+      // relevo: alto do morro mais seco/dourado; encosta íngreme mostra pedra e terra
+      {
+        const hh = hAt(x, z);
+        const slope = Math.hypot(hAt(x + 0.5, z) - hAt(x - 0.5, z), hAt(x, z + 0.5) - hAt(x, z - 0.5));
+        mixTo(C, DRY, sm01((hh - 2.5) / 6) * 0.35 * (1 - fw * 0.6));
+        const rock = sm01((slope - 0.32) / 0.3 + (n3(x / 2, z / 2) - 0.5) * 0.6);
+        if (rock > 0) {
+          samp(PAL.rock, 0.45 + (big - 0.5) * 0.8 + grain, T);
+          mixTo(C, T, rock * 0.85);
+        }
       }
       // clareiras de terra no meio do campo
       const patch = sm01((n2(x / 7 + 77, z / 7 + 13) - 0.74) * 7) * (1 - fw);

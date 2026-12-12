@@ -50,6 +50,7 @@ function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.M
     m.castShadow = shadow;
     m.receiveShadow = true;
     group.add(m);
+    m.boundingSphere!.radius += 18; // folga pro relevo (a esfera é calculada no plano)
     const c = m.boundingSphere!.center;
     CULL.push({ mesh: m, x: c.x, z: c.z, r: cullR + m.boundingSphere!.radius });
   }
@@ -107,7 +108,8 @@ interface GroundChunk {
 }
 class GroundChunks {
   private chunks = new Map<string, GroundChunk>();
-  private plane = new THREE.PlaneGeometry(GCH, GCH).rotateX(-Math.PI / 2);
+  // malha subdividida (1 m) pra acompanhar o relevo
+  private plane = new THREE.PlaneGeometry(GCH, GCH, 32, 32).rotateX(-Math.PI / 2);
   private fns = { nearestRoad, water, inWheat, forest, plaza };
   constructor(private group: THREE.Group) {}
 
@@ -128,6 +130,7 @@ class GroundChunks {
       const m = new THREE.Mesh(this.plane, mat);
       m.position.set(c.ix * GCH + GCH / 2, -0.05, c.iz * GCH + GCH / 2);
       m.receiveShadow = true;
+      m.frustumCulled = false; // a caixa não conhece o relevo
       this.group.add(m);
       c.mesh = m;
     }
@@ -195,9 +198,10 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   const mat = animeMaterial({ vertexColors: true });
 
   // ---- chão: plano de base (enquanto os blocos pintados não chegam) + blocos
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 900, MAP_HALF * 2 + 900).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#739c52", ground: true }));
-  base.position.y = -0.08;
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 900, MAP_HALF * 2 + 900, 160, 160).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#739c52", ground: true }));
+  base.position.y = -0.45; // bem abaixo dos blocos pintados (a malha grossa não fura o chão nos morros)
   base.receiveShadow = true;
+  base.frustumCulled = false;
   g.add(base);
   const ground = new GroundChunks(g);
   ground.update(START.x, START.z, 1e9, 12);
@@ -630,9 +634,10 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     Math.hypot(x - MILL.x, z - MILL.z) < 6;
 
   const pines = treeVariants(pineGeo, [3, 8, 21]);
-  const oaks = treeVariants(oakGeo, [5, 12, 30]);
-  const birches = treeVariants(birchGeo, [7, 19]);
-  const leafMat = animeMaterial({ vertexColors: true });
+  // centena da semente = paleta da copa (0 verde, 1 verde-amarelo, 2 dourado, 3 laranja, 4 verde, 5 vermelho)
+  const oaks = treeVariants(oakGeo, [5, 12, 30, 104, 113, 207, 220, 309, 411, 515]);
+  const birches = treeVariants(birchGeo, [7, 19, 207]);
+  const leafMat = animeMaterial({ vertexColors: true, sway: true });
   leafMat.map = leafTexture();
   leafMat.alphaTest = 0.45;
   for (let i = 0; i < 16000; i++) {

@@ -1,6 +1,8 @@
 import * as THREE from "three";
-import { setSmoothLook } from "./materials";
+import { LOOK, setSmoothLook } from "./materials";
 import { HAZE, buildSky } from "./sky";
+import { terrainH } from "../sim/terrain";
+import { Ambient } from "./ambient";
 import { PixelRenderer } from "./render";
 import { PLAYER_START, SPAWN_ZONES, WORLD_HALF, buildWorld, type Torch, type WorldBuild } from "./world";
 import type { ObstacleGrid } from "../sim/collision";
@@ -131,6 +133,7 @@ export class Game implements GameCtx {
   private camDist = CAM_DIST.def;
   private camDistTarget = CAM_DIST.def;
   private sky: { update(camPos: THREE.Vector3, t: number): void };
+  private ambient: Ambient;
   private torches: Torch[];
   private grid: ObstacleGrid;
   private world: WorldBuild;
@@ -213,6 +216,7 @@ export class Game implements GameCtx {
     this.minimap = w.minimap;
     this.spinners = w.spinners;
     this.vfx = new VFX(this.scene);
+    this.ambient = new Ambient(this.scene, this.vfx);
     this.projectiles = new Projectiles(this.scene);
     this.player = new Player(this.scene);
     // anel de seleção sob o alvo (estilo MMO)
@@ -898,21 +902,24 @@ export class Game implements GameCtx {
     // segue o personagem suavemente (olhando pra altura do peito/cabeça) e treme nos impactos
     const p = this.player.pos;
     // olha um pouco acima da cabeça: o personagem fica no terço de baixo e o horizonte aparece
-    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.6 + this.camLift + 2.0, p.z);
+    const desired = new THREE.Vector3(p.x, Math.min(p.y, 3) * 0.6 + this.camLift + 2.0 + terrainH(p.x, p.z), p.z);
     this.camTarget.lerp(desired, 1 - Math.exp(-10 * realDt));
     this.shakeAmt = Math.max(0, this.shakeAmt - realDt * 1.8);
     const s = this.shakeAmt * this.shakeAmt * 0.6;
     const look = this.camTarget.clone();
     if (s > 0) look.add(new THREE.Vector3((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s));
     const cpos = look.clone().addScaledVector(CAM_DIR, this.camDist);
-    if (cpos.y < 0.35) cpos.y = 0.35; // não entra no chão
+    const groundAtCam = terrainH(cpos.x, cpos.z);
+    if (cpos.y < groundAtCam + 0.6) cpos.y = groundAtCam + 0.6; // não entra no chão (nem no morro)
     this.camera.position.copy(cpos);
     this.camera.lookAt(look);
     this.camera.updateMatrixWorld();
     this.pr.offset = new THREE.Vector2();
     this.sky.update(this.camera.position, this.realTime);
+    LOOK.uTime.value = this.realTime;
+    this.ambient.update(realDt, this.realTime, this.player.pos);
     // o sol (e a sombra) acompanham o jogador
-    const st = new THREE.Vector3(Math.round(this.camTarget.x), 0, Math.round(this.camTarget.z));
+    const st = new THREE.Vector3(Math.round(this.camTarget.x), terrainH(this.camTarget.x, this.camTarget.z), Math.round(this.camTarget.z));
     this.sun.position.copy(st).add(SUN_OFFSET);
     this.sun.target.position.copy(st);
     this.sun.target.updateMatrixWorld();
@@ -922,7 +929,7 @@ export class Game implements GameCtx {
     this.pr.impact = this.impactT > 0 ? 1 : 0;
     this.speedAmt += (this.speedTarget - this.speedAmt) * (1 - Math.exp(-(this.speedTarget > this.speedAmt ? 20 : 6) * realDt));
     if (this.speedAmt > 0.01) {
-      const sp = this.player.pos.clone().setY(this.player.pos.y + 0.8).project(this.camera);
+      const sp = this.player.pos.clone().setY(this.player.pos.y + 0.8 + terrainH(this.player.pos.x, this.player.pos.z)).project(this.camera);
       this.pr.setSpeedLines(this.speedAmt, ((sp.x * 0.5 + 0.5) * this.canvas.width) / this.pr.scale, ((sp.y * 0.5 + 0.5) * this.canvas.height) / this.pr.scale, this.realTime);
     } else this.pr.setSpeedLines(0, 0, 0, this.realTime);
     this.flashAmt = Math.max(0, this.flashAmt - realDt * 2.2);
