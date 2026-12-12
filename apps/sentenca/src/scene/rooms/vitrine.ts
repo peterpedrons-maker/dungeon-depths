@@ -44,13 +44,13 @@ const BIB_BAYS: [string, string[]][] = [
 ];
 // alturas em metros (os modelos desses packs não têm escala de verdade)
 const BIB_H: Record<string, number> = { Estante_Livros_1: 2.1, Estante_Livros_2: 2.1, Estante_Livros_3: 2.1, Estante_Livros_4: 2.2, Vela_Pires: 0.2, Vela_Curta: 0.24, Vela_Alta: 0.42, Candelabro: 1.75 };
-// ?vitrine=escrivao: o Escrivão de código ao lado do ANIMADO (DESIGN.md §70): parado, andando, debruçado, erguendo o dado, e os dois girando
+// ?vitrine=escrivao0 (antes ?vitrine=escrivao, que hoje é ELA DESENHADA, rooms/escrivaodesenho.ts): o Escrivão de código ao lado do ANIMADO (DESIGN.md §70): parado, andando, debruçado, erguendo o dado, e os dois girando
 const ESC_BAYS: [string, string[]][] = [
   ['*', ['scribe:parado', 'rig:parado', 'rig:andando', 'rig:debrucado']],
   ['*', ['scribe:gira', 'rig:gira', 'rig:ergue']],
 ];
 const MODE = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vitrine') : null;
-const ALL_BAYS = MODE === 'bib' ? BIB_BAYS : MODE === 'escrivao' ? ESC_BAYS : BAYS;
+const ALL_BAYS = MODE === 'bib' ? BIB_BAYS : MODE === 'escrivao0' ? ESC_BAYS : BAYS;
 
 // um personagem animado (cópia com esqueleto próprio), na altura de uma pessoa, com o material Lambert do jogo (nearest)
 const EYE_Y = Number(new URLSearchParams(location.search).get('oy') ?? 0.42);
@@ -153,13 +153,13 @@ export function buildVitrine(_ctx: Ctx): Room {
       const [pk, nm, clip] = pack === '*' ? (n.split(':') as [string, string, string?]) : [pack, n];
       if (pk === 'scribe') {
         const sc = makeScribe();
-        if (MODE !== 'escrivao') sc.group.scale.setScalar(0.92);
+        if (MODE !== 'escrivao0') sc.group.scale.setScalar(0.92);
         const spin = nm === 'gira';
         anims.push((dt, t) => {
-          sc.animate(dt, t, { walk: 0, lean: MODE === 'escrivao' ? 0 : 0.1, headPitch: 0.1, reach: 0 });
+          sc.animate(dt, t, { walk: 0, lean: MODE === 'escrivao0' ? 0 : 0.1, headPitch: 0.1, reach: 0 });
           if (spin) sc.group.rotation.y = t * 0.6;
         });
-        return { n: 'Escrivão de código', obj: sc.group as THREE.Group, size: new THREE.Vector3(0.9, MODE === 'escrivao' ? 2.25 : 1.8, 0.6) };
+        return { n: 'Escrivão de código', obj: sc.group as THREE.Group, size: new THREE.Vector3(0.9, MODE === 'escrivao0' ? 2.25 : 1.8, 0.6) };
       }
       if (pk === 'rig') {
         const sc = makeScribeRig();

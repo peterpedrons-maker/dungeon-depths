@@ -294,6 +294,22 @@ cores próprias (roxo, debrum de ouro, estola vermelha) em todos os capítulos: 
 do debrum e o vermelho dela ficam na LUT**, como o laranja do fogo. Nos capítulos fundos ela vira, sem fazer nada, a coisa de mais cor do quadro.
 Tamanho de gente (1,8 m); enquadrada como pintor (§4.10): um ponto de luz, o resto em penumbra. Os **olhos quadrados acesos são só dela**: nenhum
 eco, figura ou objeto do cenário tem dois quadrados acesos lado a lado.
+- **PROPOSTA EM TESTE (12/12, não aprovada): ela DESENHADA** (`?vitrine=escrivao&fase=0..4`, `src/scene/rooms/escrivaodesenho.ts`; a vitrine
+  antiga do Escrivão de código ao lado do animado foi para `?vitrine=escrivao0`). O problema: a textura meio realista do modelo é a «cara de IA»
+  que mais denuncia. A proposta não troca a geometria, o esqueleto nem a animação, só o jeito de desenhar: (1) **cor chapada por região**: cada
+  triângulo vota com 7 pontos da textura e vira uma de 7 cores fixas (roxo, roxo fundo, forro, ouro opaco do debrum, couro, estola vermelha, o
+  preto do rosto); da textura só sobra o OURO (o debrum e os sinais bordados na estola), as dobras e sombras pintadas somem; (2) **luz em
+  faixas** (meio-tom de ilustração, sem degradê) e um brilho próprio de ~22% para a silhueta não sumir no escuro; (3) **o traço**: um casco
+  invertido empurrado na TELA (largura fixa de ~1,5 px do alvo pequeno do jogo, como o pixel art pede), mais a tinta onde o pano vira para longe
+  do olho (a beira da manga, a dobra do capuz, a barra), de largura variável, como mão. O ARCO (a escada das formas, §10/§10.2): **fase 1**
+  (caps. 1–4) cor cheia + traço de tinta; **fase 2** (cap. 5, depois da nota) a cor falha em manchas de giz gasto (ruído preso ao corpo, não à
+  tela: não escorrega quando ela anda), o traço inteiro; **fase 3** (cap. 6) mais linha que cor: o traço vira giz branco, a cor fica em
+  retalhos, o debrum de ouro inteiro, hachura de giz rala no lado da sombra; **fase 4** (cap. 7) quase só o traço de giz: o recorte, o capuz
+  pontudo, as mangas em sino, pedaços do debrum e o escuro do rosto com os dois olhos (o glifo dela) continuam; nunca vira o Contador (giz
+  dela branco e fresco, com capuz e olhos; o dele, cinza-amarelado, de riscos de contagem e sem capuz). Riscos: na fase 4 o que está atrás dela
+  aparece entre os traços (é desenho no ar, não translúcido, mas fica perto do «fantasma» do §10.4); a hachura densa demais vira pijama (por
+  isso só na fase 3 e rala). Para virar jogo falta: escolher a fase por capítulo/cena, o mesmo desenho no Escrivão de código (o substituto
+  enquanto o modelo carrega) e a decisão do Pedro.
 
 **Os ecos mudos.** Um vulto do tamanho de uma pessoa feito de **120 a 250 pontos de um pixel** (como a poeira, `DESIGN.md` §100), mais densos na
 borda (a silhueta é o que lê) e quase vazios no meio. Cor: um **branco-palha frio**, a cor da poeira num feixe, que no azul-escuro do cap. 3 lê como
