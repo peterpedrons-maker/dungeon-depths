@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PHOTO, photoTexture } from "./photo";
 import { DETAIL, DETAIL_AMOUNT, DETAIL_SCALE, detailTexture } from "./detail";
 import { TERRAIN_GLSL } from "../sim/terrain";
 
@@ -87,6 +88,7 @@ const DETAIL_UNIFORMS = {
   tDetail: { value: null as THREE.DataArrayTexture | null },
   uDetailScale: { value: DETAIL_SCALE },
   uDetailAmount: { value: DETAIL_AMOUNT },
+  tPhoto: { value: null as THREE.DataArrayTexture | null },
 };
 
 // Detalhe por projeção triplanar nas coordenadas do próprio modelo (sem UV): a camada vem do
@@ -96,20 +98,35 @@ const DETAIL_GLSL = /* glsl */ `
 uniform highp sampler2DArray tDetail;
 uniform float uDetailScale[13];
 uniform float uDetailAmount[13];
+uniform highp sampler2DArray tPhoto;
 varying float vTex;
 varying vec3 vLP;
 varying vec3 vLN;
+// camadas que usam textura de foto: índice na tPhoto, escala (repetições por unidade) e força
+const float PH_IDX[13] = float[13](-1.0, 5.0, 4.0, 6.0, -1.0, -1.0, -1.0, -1.0, 8.0, 7.0, -1.0, -1.0, -1.0);
+const float PH_SC[13] = float[13](1.0, 0.55, 0.32, 0.45, 1.0, 1.0, 1.0, 1.0, 0.42, 0.3, 1.0, 1.0, 1.0);
+const float PH_AM[13] = float[13](0.0, 1.0, 1.0, 0.85, 0.0, 0.0, 0.0, 0.0, 0.9, 0.7, 0.0, 0.0, 0.0);
 vec3 triDetail(float layer) {
   int li = int(layer + 0.5);
-  float sc = uDetailScale[li];
   vec3 w = pow(abs(normalize(vLN)) + 1e-4, vec3(4.0));
   w /= (w.x + w.y + w.z);
+  float pi = PH_IDX[li];
+  if (pi >= 0.0) {
+    float ps = PH_SC[li];
+    vec3 a = texture(tPhoto, vec3(vLP.zy * ps, pi)).rgb;
+    vec3 b = texture(tPhoto, vec3(vLP.xz * ps, pi)).rgb;
+    vec3 c = texture(tPhoto, vec3(vLP.xy * ps, pi)).rgb;
+    vec3 d = a * w.x + b * w.y + c * w.z;
+    return mix(vec3(1.0), d * 2.0, PH_AM[li]);
+  }
+  float sc = uDetailScale[li];
   vec3 a = texture(tDetail, vec3(vLP.zy * sc, layer)).rgb;
   vec3 b = texture(tDetail, vec3(vLP.xz * sc, layer)).rgb;
   vec3 c = texture(tDetail, vec3(vLP.xy * sc, layer)).rgb;
   vec3 d = a * w.x + b * w.y + c * w.z;
   return mix(vec3(1.0), d * 2.0, uDetailAmount[li]);
 }
+vec3 ph(vec2 uv, float i) { return texture(tPhoto, vec3(uv, i)).rgb * 2.0; }
 `;
 
 // Vento: folhagem (camada "foliage"), grama/trigo (camada "grass") e materiais com `sway` balançam,
@@ -143,6 +160,7 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSoft = LOOK.uSoft;
     if (!DETAIL_UNIFORMS.tDetail.value) DETAIL_UNIFORMS.tDetail.value = detailTexture();
+    if (!DETAIL_UNIFORMS.tPhoto.value) DETAIL_UNIFORMS.tPhoto.value = photoTexture();
     Object.assign(sh.uniforms, DETAIL_UNIFORMS);
     sh.uniforms.uTime = LOOK.uTime;
     sh.uniforms.uSwayAll = { value: opts.sway ? 1 : 0 };
@@ -165,16 +183,27 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
         {
           // chão: folhinhas de grama no verde, torrões na terra (2 tamanhos pra não repetir;
           // escalas com número inteiro de repetições por bloco de 32 m, sem emenda entre blocos)
+          // texturas de foto (grama, terra, chão de mata, musgo, rocha) em 2 escalas pra não
+          // repetir; a pintura do chão escolhe qual e dá a cor
           vec3 base = diffuseColor.rgb;
+          float lum = dot(base, vec3(0.333));
           float green = clamp((base.g - max(base.r, base.b)) * 6.0, 0.0, 1.0);
+          float dark = smoothstep(0.24, 0.12, lum);
+          vec3 tn = terrainNormal(vWXZ);
+          float slope = smoothstep(0.32, 0.55, 1.0 - tn.y);
           vec2 p = vLP.xz;
-          vec3 g1 = texture(tDetail, vec3(p * 1.75, ${DETAIL.grass}.0)).rgb;
-          vec3 g2 = texture(tDetail, vec3(p * 0.4375 + 0.37, ${DETAIL.grass}.0)).rgb;
-          vec3 d1 = texture(tDetail, vec3(p * 1.40625, ${DETAIL.dirt}.0)).rgb;
-          vec3 d2 = texture(tDetail, vec3(p * 0.375 + 0.11, ${DETAIL.dirt}.0)).rgb;
-          vec3 gd = mix(vec3(1.0), g1 * g2 * 4.0, 0.6);
-          vec3 dd = mix(vec3(1.0), d1 * d2 * 4.0, 0.65);
-          diffuseColor.rgb *= mix(dd, gd, green);
+          vec2 q = p * 0.25 + vec2(0.37, 0.11);
+          vec3 gA = ph(p * 0.5, ${PHOTO.grass}.0) * mix(vec3(1.0), ph(q * 0.5, ${PHOTO.moss}.0), 0.35);
+          vec3 dA = ph(p * 0.4375, ${PHOTO.dirt}.0) * mix(vec3(1.0), ph(q, ${PHOTO.dirt}.0), 0.3);
+          vec3 fA = ph(p * 0.375, ${PHOTO.forest}.0) * mix(vec3(1.0), ph(q * 0.75, ${PHOTO.moss}.0), 0.5);
+          vec3 rA = ph(p * 0.3125, ${PHOTO.rock}.0) * mix(vec3(1.0), ph(q * 0.5, ${PHOTO.rock}.0), 0.3);
+          vec3 det = mix(dA, gA, green);
+          det = mix(det, fA, dark * 0.85);
+          det = mix(det, rA, slope);
+          // manchas grandes (a própria foto de grama/musgo bem ampliada) quebram o verde chapado
+          vec3 big = ph(p * 0.0625 + 0.21, ${PHOTO.moss}.0) * ph(p * 0.03125 + 0.63, ${PHOTO.grass}.0);
+          det *= mix(vec3(1.0), big, 0.55);
+          diffuseColor.rgb *= pow(max(det, vec3(0.0)), vec3(1.45));
           // sombras de nuvem passando devagar pelo chão
           vec2 cp = vWXZ * 0.011 + uTime * vec2(0.012, 0.005);
           vec3 c1 = texture(tDetail, vec3(cp * 0.25, ${DETAIL.plaster}.0)).rgb;
@@ -218,6 +247,6 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
       #include <opaque_fragment>`,
     );
   };
-  m.customProgramCacheKey = () => (opts.ground ? "anime-v6-ground" : opts.detail ? `anime-v6-d${opts.detail}` : `anime-v6${opts.sway ? "-sw" : ""}`);
+  m.customProgramCacheKey = () => (opts.ground ? "anime-v7-ground" : opts.detail ? `anime-v7-d${opts.detail}` : `anime-v7${opts.sway ? "-sw" : ""}`);
   return m;
 }
