@@ -350,7 +350,9 @@ lisa. Nenhum movimento além da luz: o Juiz não se mexe, não tem olhos, não t
 - **Discreto sempre**: ela nunca vira um eco na frente do jogador. O desgaste diz "está indo", não "vai virar aquilo".
 
 ### 10.3 O dado diante dela
-O dado (o Boato) era dela. A reação dele segue o `DESIGN.md` §51 (rosto sempre de afeição neutra: a boca não muda; só olhar, pálpebras e o corpo).
+O dado (o Boato) era dela. A reação dele segue o `DESIGN.md` §51 (rosto sempre de afeição neutra: a boca não muda; só olhar, pálpebras e o corpo). Mudou com o §190 (o dado
+ganhou caras, ligadas aos momentos do jogo em `src/scene/dieexpr.ts`): diante dela, até a nota do cap. 5, a cara mais forte continua sendo a
+`curioso`; nenhuma cara nova aponta para ela.
 - **Antes da nota:** só reações pequenas que pareçam **curiosidade**: olha para ela um pouco mais do que olharia para um braseiro, pisca, inclina
   um pouco. A exceção é a prevista no cap. 4 (s12, o Arquivo na rocha): olha **muito tempo** e, quando ela vai, as pálpebras descem e o olhar cai
   (o "abatido" que ele já tem nas perguntas).

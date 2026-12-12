@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { aimNoteStore, lookingStore, readingStore, shortNote } from '../../story/reading';
 import type { Inscription } from '../inscription';
-import { dieSketchBlend } from '../textures';
+import { dieSketchBlend } from '../dietex';
 import { createDiaryBook } from '../../book/book3d';
 import { diary } from '../../story/diary';
 import { ui } from '../../story/ui';

@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { fineDust, lightShaft } from './fx';
 import { THEMES, type Theme } from './textures';
+import { patina } from './patina';
 
 export const ST = 2.4; // metros por ladrilho das texturas de cantaria (128 px)
 const PX = 128;
@@ -130,7 +131,12 @@ interface MasonryOpts {
   // (capítulo 2, a pedra MOLHADA; docs/cap2/arte.md) quantos ESCORRIDOS por ladrilho: a água desce pela face dos blocos, do alto do ladrilho até
   // embaixo (contínuo de um ladrilho para o de baixo, sem costura), escurecendo a pedra e afundando um pouco; a borda do escorrido pega luz
   streaks?: number;
+  wet?: number; // 0..1: escorridos que descem das juntas, salitre e musgo (padrão: pelo tema; DESIGN.md §188)
 }
+// (§188) o tom pintado: a face do bloco em poucos tons chapados, com o pontilhado ordenado entre um e outro (não ruído em cada pixel)
+const BAY4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const quantK = (k: number, x: number, y: number) => Math.max(0, Math.floor(k / 0.06 + (BAY4[(y & 3) * 4 + (x & 3)] + 0.5) / 16) * 0.06);
+const WETNESS: Record<string, number> = { umida: 1, moss: 0.75, crypt: 0.15, ruin: 0.12, ember: 0.06, frost: 0.25 };
 // CANTARIA: fiadas de alturas diferentes, blocos de comprimentos diferentes, juntas finas e fundas, quinas gastas e lascadas
 export function masonry(o: MasonryOpts): Tex2 {
   const W = o.w ?? PX;
@@ -142,6 +148,10 @@ export function masonry(o: MasonryOpts): Tex2 {
   const damp = blotch(r, 5, W);
   const tint = o.tint ?? 1;
   const rint = (a: number, z: number) => a + Math.floor(r() * (z - a + 1));
+  const wet = o.wet ?? WETNESS[o.theme] ?? 0.15;
+  const avg = th.stone[0];
+  const lime: RGB = [avg[0] + (168 - avg[0]) * 0.55, avg[1] + (178 - avg[1]) * 0.55, avg[2] + (164 - avg[2]) * 0.55];
+  const mossC: RGB = [58, 84, 56];
   // argamassa com areia
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) b.set(x, y, mortar, 0.8 + r() * 0.5, 0.06 + r() * 0.06);
   const rowsH: number[] = [];
@@ -166,9 +176,13 @@ export function masonry(o: MasonryOpts): Tex2 {
     }
     let x0 = Math.floor(r() * W);
     for (const bw of widths) {
-      const base = th.stone[Math.floor(r() * th.stone.length)];
+      const b0 = th.stone[Math.floor(r() * th.stone.length)];
+      const base: RGB = [b0[0] * (1 + (r() - 0.5) * 0.08), b0[1] * (1 + (r() - 0.5) * 0.05), b0[2] * (1 + (r() - 0.5) * 0.08)];
       const roll = r();
       const k0 = tint * (roll < 0.12 ? 0.78 : roll > 0.9 ? 1.14 : 0.9 + r() * 0.16);
+      const bwid = bw - (o.vjoint === false ? 0 : 1);
+      // as manchas de tom da face (o pintor, não o ruído); a luz continua toda no relevo (o bump)
+      const blobs = Array.from({ length: 2 + Math.floor(r() * 3) }, () => ({ cx: r() * bwid, cy: r() * rh, rx: 3 + r() * Math.min(16, bwid / 2), ry: 2 + r() * Math.min(8, rh / 2), a: (r() - 0.5) * 0.24 }));
       const tiltX = (r() - 0.5) * 0.12; // a face do bloco não é perfeitamente plana
       const tiltY = (r() - 0.5) * 0.12;
       const chip = [r() < 0.4, r() < 0.4, r() < 0.4, r() < 0.4];
@@ -190,7 +204,13 @@ export function masonry(o: MasonryOpts): Tex2 {
             if (chip[2] && x + (ih - 1 - y) < cs) continue;
             if (chip[3] && iw - 1 - x + (ih - 1 - y) < cs) continue;
           }
-          let k = k0 * (0.93 + r() * 0.11) * (0.88 + damp(px, py) * 0.2);
+          let k = k0 * (0.97 + r() * 0.05) * (0.9 + damp(px, py) * 0.16);
+          for (const bl of blobs) {
+            const dx = (x - bl.cx) / bl.rx;
+            const dy = (y - bl.cy) / bl.ry;
+            const f = 1 - dx * dx - dy * dy;
+            if (f > 0) k += bl.a * tint * Math.min(1, f * 2);
+          }
           let hgt = 0.72 + tiltX * (x / iw - 0.5) + tiltY * (y / ih - 0.5) + (r() - 0.5) * 0.06;
           if (e === 0) {
             hgt -= 0.2; // a quina gasta, arredondada
@@ -201,30 +221,56 @@ export function masonry(o: MasonryOpts): Tex2 {
             k *= 0.76; // poro
             hgt -= 0.12;
           } else if (g > 0.985) k *= 1.16;
-          b.set(px, py, base, k, hgt);
+          b.set(px, py, base, quantK(k, px & 255, py & 255), hgt);
         }
       }
       if (r() < (o.cracks ?? 0.22)) crackWalk(b, r, x0 + 3 + Math.floor(r() * Math.max(1, iw - 6)), y0 + 1, 4 + Math.floor(r() * (ih + 4)), true);
+      // a ÁGUA que desce da junta de cima e mancha a face; o SALITRE na junta de baixo; o MUSGO em cima da pedra (só onde é úmido)
+      if (iw > 6 && r() < 0.04 + wet * 0.3) {
+        let dx = x0 + 2 + Math.floor(r() * (iw - 4));
+        const len = Math.min(rh - 1, 3 + Math.floor(r() * rh * (0.4 + wet * 0.6)));
+        const w0 = r() < 0.4 ? 2 : 1;
+        for (let i = 0; i < len; i++) {
+          for (let j = 0; j < w0 + (i < 2 ? 1 : 0); j++) b.dent(dx + j, y0 + i, 0.74 + (i / len) * 0.2, 0.02);
+          if (wet > 0.5 && r() < 0.3) b.dent(dx + w0, y0 + i, 1.1, 0);
+          if (r() < 0.12) dx += r() < 0.5 ? -1 : 1;
+        }
+      }
+      if (iw > 6 && r() < wet * 0.28) {
+        const a0 = Math.floor(r() * iw);
+        for (let i = 4 + Math.floor(r() * Math.min(16, iw)); i > 0; i--) {
+          const xx = x0 + ((a0 + i) % iw);
+          b.set(xx, y0 + rh - 1, lime, 0.8, 0.1);
+          if (r() < 0.3) b.set(xx, y0 + rh - 2, lime, 0.72, 0.6);
+        }
+      }
+      if (wet > 0.9 && iw > 6 && r() < 0.1) for (let i = 1; i < iw - 1; i++) if (r() < 0.45) b.set(x0 + i, y0 + (r() < 0.65 ? 0 : 1), mossC, 0.75 + r() * 0.4, 0.74);
       x0 += bw;
     }
     y0 += rh;
   }
   // os escorridos: cada um desce o ladrilho inteiro e volta ao x de partida no fim (o de baixo continua o mesmo fio); a largura respira
+  // (§188) cada escorrido nasce num ponto e desce um trecho de comprimento sorteado, clareando até sumir (antes, todos desciam o ladrilho
+  // inteiro com a mesma força: viravam listras iguais, a cada 2,4 m); o ladrilho dá a volta, então o que passa da borda continua em cima
   for (let s = 0; s < (o.streaks ?? 0); s++) {
-    const xs = Math.floor(r() * W);
-    let x = xs;
+    let x = Math.floor(r() * W);
+    const y0 = Math.floor(r() * H);
+    const len = Math.floor(H * (0.3 + r() * 0.6));
     const w0 = 1 + Math.floor(r() * 3);
     const k = 0.62 + r() * 0.16;
-    for (let y = 0; y < H; y++) {
-      const back = H - y < Math.abs(x - xs) + 2; // (perto do fim, volta para o x de partida)
-      if (back) x += Math.sign(xs - x);
-      else if (r() < 0.18) x += r() < 0.5 ? -1 : 1;
-      const w = Math.max(1, w0 + (Math.sin(y * 0.21 + s) > 0.6 ? 1 : 0));
-      for (let i = 0; i < w; i++) b.dent(x + i, y, k + i * 0.05, 0.03);
-      if (r() < 0.35) b.dent(x + w, y, 1.12, 0); // a borda molhada pega um pouco de luz
+    for (let i = 0; i < len; i++) {
+      const y = y0 + i;
+      if (r() < 0.18) x += r() < 0.5 ? -1 : 1;
+      const t = i / len;
+      const w = Math.max(1, w0 + (Math.sin(y * 0.21 + s) > 0.6 ? 1 : 0) - (t > 0.7 ? 1 : 0));
+      const kk = k + (1 - k) * t * t;
+      for (let j = 0; j < w; j++) b.dent(x + j, y, kk + j * 0.05, 0.03 * (1 - t));
+      if (r() < 0.35 * (1 - t)) b.dent(x + w, y, 1.12, 0); // a borda molhada pega um pouco de luz
     }
   }
-  return b.textures();
+  const out = b.textures();
+  out.map.userData.wet = wet; // (a pátina sobe a umidade do pé da parede conforme a pedra, §188)
+  return out;
 }
 
 // LAJES do chão: retângulos grandes e irregulares (divisão em guilhotina), juntas com terra, laje inclinada, meio pisoteado, lascas
@@ -279,7 +325,7 @@ export function flagstones(seed: number, theme: string, size = 256): Tex2 {
         if (chips[3] && iw - 1 - x + ih - 1 - y < 3) continue;
         const px = ox + rx + 1 + x;
         const py = oy + ry + 1 + y;
-        let k = k0 * (0.93 + r() * 0.1) * (0.9 + wear(px, py) * 0.16);
+        let k = k0 * (0.97 + r() * 0.05) * (0.9 + wear(px, py) * 0.16);
         let hgt = 0.7 + tx * (x / iw - 0.5) + ty * (y / ih - 0.5) + (r() - 0.5) * 0.05;
         const e = Math.min(ex, ey);
         if (e === 0) {
@@ -298,7 +344,7 @@ export function flagstones(seed: number, theme: string, size = 256): Tex2 {
           k *= 0.75;
           hgt -= 0.1;
         } else if (g > 0.988) k *= 1.15;
-        b.set(px, py, base, k, hgt);
+        b.set(px, py, base, quantK(k, px & 255, py & 255), hgt);
       }
     }
     if (r() < 0.35) crackWalk(b, r, ox + rx + 4 + Math.floor(r() * Math.max(1, iw - 8)), oy + ry + 2, 8 + Math.floor(r() * ih * 0.7), r() < 0.5);
@@ -307,8 +353,9 @@ export function flagstones(seed: number, theme: string, size = 256): Tex2 {
 }
 
 // material com relevo: o bump é a altura desenhada junto com a cor
+// (§188) com a pátina: a variação larga de tom no lugar do mundo e o pé da parede mais sujo (o motor diz onde é o chão)
 export function reliefMat(t: Tex2, bumpScale = 2.2, color = 0xffffff) {
-  return new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale, color });
+  return patina(new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale, color }));
 }
 
 // ── geometria ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -686,7 +733,7 @@ export function reliefPlaneMat(t: Tex2, w: number, h: number, bumpScale = 3, til
     x.repeat.set(w / tile, h / tile);
     x.needsUpdate = true;
   }
-  return new THREE.MeshLambertMaterial({ map, bumpMap: bump, bumpScale });
+  return patina(new THREE.MeshLambertMaterial({ map, bumpMap: bump, bumpScale }));
 }
 
 // POEIRA DENTRO DE UM FEIXE INCLINADO (de `from` a `to`): os grãos flutuam devagar dentro do cone de luz (só no feixe, nunca no ar todo).

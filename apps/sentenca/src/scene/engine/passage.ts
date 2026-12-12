@@ -106,6 +106,7 @@ export function createPassage(cx: PassageCtx) {
       cx.shakeHold = 1;
       cx.life.react('flinch'); // o dado recua, fecha os olhos e treme
       cx.life.react('shake');
+      cx.life.mood('tremor');
       const rig = p.mode === 'desce' ? cx.rooms[p.room].passage : undefined;
       const fecho = p.mode === 'fim' ? cx.rooms[p.room].fecho : undefined;
       fecho?.pende?.();

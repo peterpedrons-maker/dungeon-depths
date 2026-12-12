@@ -427,6 +427,7 @@ O dado da mão **olha, reage, pisca e cochila** (tudo sutil: inclinação, pulin
 ### O rosto de cada número, feito de TRAÇOS (implementado; `tracos()` / `dieRostoBlend` em `textures.ts`, `updateRostos` em `scene.ts`)
 - O dado da mão gira devagar; **a face virada para o jogador (a de baixo, que ele vê de frente) vira um ROSTO** (dissolução pontilhada, ~0,2 s; brilho +70%) e volta a ser gemas ao girar para longe. A face de cima (a escolhida) continua mostrando o número em gemas.
 - **Estilo (decisão do jogador: parecido com os glifos da língua)**: nada de desenho animado. O rosto é um glifo sério e abstrato: **olhos = pontos-losango que brilham na cor da face**, **testa = sobrancelhas**, **nariz** e **boca**, tudo em **linhas finas de ouro**, sem preenchimento nem contorno. O número da face aparece como **n pontinhos na testa**.
+- **(mudou: §190, Pedro 12/12: o dado ganhou EXPRESSÕES, pintadas à mão, ligadas aos momentos do jogo; o que segue vale para o neutro.)**
 - **Afeição NEUTRA e igual em todos os rostos (decisão do jogador)**: olhos na mesma altura, sobrancelhas retas, nariz reto, boca reta. O que muda de um número para outro é só a **cor dos olhos** (a cor da face) e os **pontinhos na testa**. Nada de expressão (nem sério demais, nem riso).
 - As faces laterais podem aparecer deitadas (depende da face escolhida): `faceTurn` gira o conteúdo em múltiplos de 90° para o rosto ficar de pé; os rostos são refeitos quando a face escolhida muda. **Os olhos e as sobrancelhas olham em volta** (`DieLife.out.look` -> `tracos(..., look)` -> `dieRostoBlend.setLook`): os olhos se deslocam até 4 px na direção do alvo do dado (inscrição encarada, braseiro, porta ou o jogador), as sobrancelhas sobem com interesse e alegria e descem com cansaço, e os olhos **fecham no piscar e no cochilo** (um traço). A textura só é refeita quando o olhar muda um pixel.
 - Ainda não: boca que se mexe junto com o balão. Dev: `__mdd.rostoSheet()` devolve uma prévia dos 6 rostos em PNG; `__mdd.freezeSpin(rad)` congela o giro.
@@ -858,6 +859,8 @@ abre no escuro; a luz volta, a moldura está lisa, a porta segue aberta. Repetí
   mostra "Selada." (sem tutorial). O quiz sem traduções; "cantos" virou "seis".
 
 ## 51. O rosto vivo e o pixel no PC (pedidos do Pedro)
+- **(mudou: §190, Pedro 12/12: agora há caras — alegria, medo, curiosidade, tristeza, desconfiança, sono —; os gestos abaixo continuam por
+  cima delas, e «nada de sorriso, tristeza ou raiva» vale só para o neutro.)**
 - **O rosto do dado mexe tudo, mas a expressão é sempre NEUTRA** (`dielife.ts` → `RostoMove`; desenho em `tracos()` de `textures.ts`). A boca é sempre
   uma linha **reta**: abre como fenda enquanto a fala está sendo escrita no balão (sílabas de 1 a 3 px, no ritmo da escrita: `talkingNow()` em
   `scene.ts`), entreabre para respirar, aperta os lábios, desliza para um lado, abre grande só no **bocejo** (quando o sono chega). As pálpebras
@@ -1802,7 +1805,7 @@ saíram dos pacotes já creditados (qubodup, rubberduck). Áudio total: **2,39 �
   - **olha em volta**: vira o corpo um pouco para um lado, olha, volta;
   - **olha o feixe** de luz lá em cima: inclina para trás e a íris se fecha com a claridade;
   - dá um **pulinho**.
-- **O rosto mais vivo, sempre NEUTRO** (`dielife.ts`, desenho em `textures.ts`), na mão, na tela inicial e na de carregamento:
+- **O rosto mais vivo, sempre NEUTRO** (mudou: §190, Pedro 12/12: os gestos continuam por cima das caras) (`dielife.ts`, desenho em `textures.ts`), na mão, na tela inicial e na de carregamento:
   - **olhar de canto**: só as íris vão ao canto do olho e ficam lá um instante (o rosto não vira), com a pálpebra de cima 1 px mais baixa; às vezes
     pisca ao voltar;
   - **sobrancelhas que mexem sozinhas**: uma (ou as duas) sobe 1 px e volta; a do lado para onde ele olha de canto às vezes sobe junto. Elas só
@@ -8705,3 +8708,165 @@ decidida (`DIRECAO_DE_ARTE.md` §10.1): nos caps. 1–4 ela fica como o modelo d
 **Testado:** a abertura inteira no navegador (PC 1280 × 720 e celular deitado 844 × 390 com toque), do «Tentar abrir a porta» ao «Pegar o
 dado» e o dado na mão, sem erros no console; pular em três momentos (de novo no meio da queda, depois do ajuste da câmera). Um GIF dos passos
 2 a 6, duas capturas e um GIF só da queda (da mão abrindo ao dado pousado) ficaram com o Pedro.
+
+## 189. As portas no encaixe e o dado talhado
+
+Pedido do Pedro: menos «cara de IA». Duas coisas: a porta que sobe **atravessava a parede**, e o dado tinha a cara de coisa feita por fórmula.
+
+**As portas (as 44, em 43 salas; todas saem de `buildDoor`, `kit.ts`; o desenho novo fica em `src/scene/doorgate.ts`).** A laje continua no
+mesmo lugar (13 cm atrás da face da parede), com o mesmo curso, a mesma colisão e a mesma lógica de abrir. O que mudou é onde ela some:
+- **a RANHURA**: logo atrás do aro, uma fresta de 15 cm em volta do vão inteiro (ombreiras e arco), que entra 10 cm na pedra além da borda do
+  vão; o fundo é quase preto. A laje (8 cm mais larga que o vão de cada lado) corre DENTRO dela e some para cima por ela. Antes, ela furava o
+  intradorso (paredes grossas, cap. 2) ou o teto e as paredes do corredor (paredes finas, cap. 1);
+- **a parede grossa é cortada na ranhura** (`slottedWallGeometry`: a casca da frente e o resto, juntos numa malha só), senão o intradorso
+  tampava a fresta; na parede fina, uma **garganta** de pedra (o forro do vão, 42 cm) continua o aro para dentro, e o corredor começa depois
+  dela (o corredor também começava antes e tampava a fresta). Uma pedra de trás fecha o canto entre o arco e o corredor reto (o lintel de quem
+  olha do corredor para a sala);
+- **as guias de ferro**: duas tiras rentes à pedra, dos dois lados da ranhura, pelo contorno inteiro; a borda do lado da laje é metal vivo,
+  polido pelo arrasto, com riscos, cravos e ferrugem embaixo;
+- **a soleira**: a pedra do chão sob a laje (1 cm), gasta e mais clara no meio, onde se pisa, com a linha onde a laje bate e lascas na quina
+  (`walkOver`: o jogador passa por cima);
+- **a laje pintada à mão** (96 × 128 px, ~2 cm por pixel, como a alvenaria): **madeira** nas salas de tijolo (seis pranchas de larguras
+  desiguais, cada uma com o seu tom e os seus veios, nós com o veio contornando, rachas de secagem; duas cintas de ferro com rebites em espaçamento
+  desigual, um que caiu e deixou o furo, a ferrugem escorrendo; o pé apodrecido e lascado de bater na soleira; dos lados do medalhão, a madeira
+  escura e lisa onde os condenados empurraram); **pedra lavrada** nas salas de cantaria do cap. 2 (as que passam `wallMat`): os golpes do cinzel
+  em retalhos, a faixa lisa da borda com o chanfro, uma rachadura que sobe do canto, a pedra mais clara onde muitas mãos empurraram, a sapata de
+  ferro do pé). Na sala úmida, o pé da madeira esverdeia. O medalhão de ferro (é nele que a runa vermelha brilha) é o mesmo nas duas.
+- (`__mdd.doorPeek(v)` prende todas as portas num ponto do curso, para capturas.)
+
+**O dado (`src/scene/dietex.ts`; tamanho, forma e física iguais).** As faces e o rosto saíram de `textures.ts` para um arquivo só deles (as
+funções antigas de lá ficaram sem uso, para o cenógrafo das paredes não esbarrar; podem ser apagadas depois):
+- **a pedra**: obsidiana quase lisa, com duas ou três nuvens largas no vidro e dois veios finos e tortos (no lugar do padrão de senos repetido);
+- **as quinas gastas**: a aresta escurece onde a quina vira e é RALADA em poucos trechos, quase sempre perto dos cantos (onde o dado bate ao rolar),
+  com duas ou três lascas, cada uma com a sombra dentro; cada face gastou diferente;
+- **um filete de ouro só**, embutido num sulco, com falhas onde o ouro caiu; saíram o filete duplo, os entalhes, a moldura pontilhada, as
+  cantoneiras e as runinhas soltas (enfeite por fórmula que disputava com o glifo e o rosto);
+- **o glifo TALHADO**: a parede do sulco do lado da luz em sombra, a do outro lado clara, o ouro no fundo;
+- **os pontos do número CAVADOS** (4 × 4 na face, 3 × 3 na testa do rosto): sombra na parede de cima, fundo preto, parede de baixo pegando luz,
+  a quina gasta; no escuro, só o fundo do furo brilha, fraco, na cor da face (a face continua dizendo de quem é);
+- **o rosto** (a afeição continua NEUTRA e igual em todos, decisão do jogador, §23/§51; mudou: §190, as expressões): os traços viraram ouro embutido, com a sombra de cada
+  traço; a pálpebra de cima pesa no meio e a de baixo fica aberta nas pontas; o olho fechado cai em curva com três cílios (dorme, não sorri);
+  a sobrancelha engrossa na ponta de dentro, e a da direita tem uma lasca no ouro, a mesma em todos os rostos (o dado é velho).
+
+**Testado:** `npm run verificar` (tsc, build e os verificadores sem servidor: tudo certo); `verify_colisao` nas salas 8, 12 e 31 (parede fina,
+parede fina com outra largura, parede grossa), com e sem `--resolvidas`: nenhum buraco. Capturas antes/depois (PC 1600 × 900, sem interface: a
+porta fechada, subindo, e por baixo do arco; o dado na mão e no chão) e o dado na mão no celular deitado.
+
+## 188. As paredes pintadas à mão
+
+Pedido do Pedro: menos «cara de IA», e o que mais denunciava eram as paredes (a textura que mais se repete no jogo). Só textura e cor: nenhuma
+geometria, colisão, puzzle, escrita, soquete ou decalque mudou; portas e dado são de outra frente (§189).
+
+**O que estava errado.** A alvenaria do `Kit` (`brickTexture`: todas as paredes, tetos, pilares e corredores do capítulo 1 e os corredores de
+ligação de todos) era um tijolo de 0,6 × 0,3 m em amarração perfeita num ladrilho de 1,2 m: a parede inteira era a mesma grade, repetida a
+cada metro, com ruído em cada pixel. O piso (`floorTexture`), quatro lajes iguais de 0,6 m: um tabuleiro. A cantaria do capítulo 2 (`masonry`)
+já era irregular, mas os escorridos desciam o ladrilho inteiro com a mesma força (listras iguais a cada 2,4 m).
+
+**1. A cantaria pintada (`textures.ts`, `drawCantaria`).** Ladrilho de 4,8 × 4,8 m (256 px; a MESMA densidade de 53 px/m, nada muda de
+tamanho na tela): fiadas de 0,26 a 0,41 m, blocos de 0,26 a 1,1 m, juntas que fogem das da fiada de baixo, de vez em quando uma pedra alta
+que toma duas fiadas, beiradas tortas de pedra cortada à mão, cantos lascados (alguns grandes), poros, trincas e uma rachadura por ladrilho
+que desce em degraus. A face de cada bloco é PINTADA como um pixel artist faz: poucos tons chapados (manchas de tom, com o pontilhado ordenado
+entre um e outro, em vez de ruído em cada pixel), quina clara em cima e sombra embaixo, um pouco de cor própria por pedra. Com motivo: a água
+que desce das juntas mancha a face (rara na pedra seca, frequente na molhada), o SALITRE faz crosta na junta e o musgo pega em cima das pedras
+só onde é úmido (`umida`, `moss`). O piso segue o mesmo jeito: lajes em carreiras de largura e comprimento diferentes, o meio pisado mais
+liso, uma laje afundada aqui e ali, terra nas juntas.
+- **Uma textura por tema e variante** (3 por tema, mais o piso), não uma por parede: o tom de cada parede (`tint`) passou para a COR do
+  material (`lambert` lê `map.userData.tint`), e a semente escolhe a variante e desloca o ladrilho em x (duas paredes vizinhas não mostram o
+  mesmo pedaço). O `repeat` que as salas pedem continua em ladrilhos de 1,2 m (a textura divide por `WALL_SPAN` = 4; o `tiles()` do kit sabe
+  disso pelo `userData.span`), então nenhuma sala precisou mudar.
+- **A cantaria do capítulo 2 (`arch.ts`, `masonry`/`flagstones`)** ganhou o mesmo tom pintado (manchas e degraus de tom; a luz continua toda
+  no relevo, nada pintado), os escorridos que nascem das juntas e o salitre (`wet`, pelo tema), e os escorridos longos agora nascem num ponto
+  e somem num comprimento sorteado.
+
+**2. A pátina (`src/scene/patina.ts`).** Por cima de toda pedra com textura (o `lambert` da alvenaria e do piso, o `reliefMat` da cantaria, o
+chão molhado do `peso.ts`, e os clones do `perMeter`/`reliefPlaneMat`), um ajuste no shader, sem textura nova:
+- **variação larga de tom no lugar do MUNDO** (manchas de 1 a 3 m e escorridos em pé, ±19%): a mesma textura numa parede de 15 m deixa de
+  mostrar a repetição, e cada parede fica diferente da vizinha. Em pixel: o tom anda em degraus com o pontilhado preso ao pixel da própria
+  textura (não escorrega com a câmera); de longe, onde o pixel da textura fica menor que o da tela, o degrau vira degradê (o pontilhado ali só
+  cintilaria);
+- **o pé da parede** (onde se pisa, se encosta e a umidade sobe): uma faixa mais suja com a borda de cima torta, só nas faces em pé (a normal
+  vem das derivadas). Na pedra seca vai até 0,6 a 1,4 m; na MOLHADA (o capítulo 2) sobe até 1,2 a 2,1 m e deixa a linha clara do sal em
+  cima: é o que mais dá ao capítulo 2 a cara própria de «pedra molhada». O motor diz onde é o chão (`setPatinaFloor`, chamado no `world.ts` ao
+  pôr cada sala e no `connector.ts` para cada corredor; os materiais dos corredores agora são um jogo por tema E por altura do chão); sala que
+  não passa por ali (vitrines, reserva) fica sem a faixa.
+- Fica intocado: a gramática de puzzle (lousas, frases, soquetes, braseiros, tochas, placas) não usa esses materiais ou só muda de tom largo
+  em pedra lisa; a escrita, a cal e os decalques à mão (`kit.soot`, `wear`, `damp`, os riscos de giz) estão por cima, como antes. A fuligem
+  acima das chamas continua nos decalques das salas (a textura não sabe onde está a tocha).
+
+**Custo no celular.** Texturas: menos objetos na placa (no fim de 8 salas do cap. 1, `verify_desempenho`: 1748 → 1444 texturas; a memória
+igual, ~143 MB; +2 MB no começo, as texturas de 4,8 m feitas uma vez por tema) e menos texturas subidas ao chegar numa sala (145 a 248 em vez de
+205 a 297). Gerar: cada textura de 256 px uma vez por tema e variante (milissegundos). Shader: um programa a mais por tipo de material (montado
+no carregamento, como os outros: 0 materiais montados jogando), ~4 ruídos de valor por pixel, num alvo de ~200 a 280 linhas. O trabalho do
+quadro em JS não muda (as diferenças de p95 entre antes e depois, nesta máquina, foram de ruído para os dois lados: as duas medidas, sem a
+mudança e com ela, estouram o orçamento aqui).
+
+**Testado:** `tsc`, `npm run build`, `npm run verificar` (tudo certo), `verify_desempenho` nas salas 1 a 8 (antes, de uma cópia limpa do
+HEAD, e depois), capturas antes/depois no PC 1600 × 900 (Sala 8 com a abóbada, o corredor de entrada da Sala 4, a parede da Sala 4, a Sala 26,
+a Sala 27 e o corredor de entrada dela), três vistas de longe (Salas 6, 11 e 28) e o celular deitado (844 × 390, toque). Os puzzles não foram
+jogados (nada deles mudou).
+
+## 190. As expressões do dado
+
+Pedido do Pedro (12/12), depois de aprovar o dado talhado (§189): **o dado ganha EXPRESSÕES**. Muda a decisão antiga do §23/§51 (rosto neutro,
+igual em todos os números; lá ficou a nota). Continua igual em todos os números (mudam só a cor dos olhos e os pontinhos da testa).
+
+**As caras** (`src/scene/dierosto.ts`, só dados): pintadas à mão, pixel a pixel, no mesmo traço de ouro embutido com sombra do §189, uma grade de
+caracteres por peça (as duas sobrancelhas, os dois olhos com as pálpebras de cima e de baixo, a boca com o queixo); nada sai de deformar o neutro
+por fórmula. O dado é sério e um pouco seco: a diferença está na inclinação das sobrancelhas, na abertura das pálpebras e em um ou dois pixels
+nas pontas da boca, nunca em olho de desenho animado. A lasca da sobrancelha direita está em todas.
+- **neutro**: o rosto de sempre (o desenho do §189, sem mudança);
+- **alegria**: sobrancelhas em arco, a pálpebra de baixo sobe (o olho sorri, a íris fica pela metade), as pontas da boca sobem 2 px;
+- **medo / susto**: sobrancelhas altas em arco, o olho arregalado (a pálpebra fina, aberta nos cantos) com a pupila pequena, a boca num O curto;
+- **curiosidade**: uma sobrancelha alta em arco e a outra reta e baixa (um olho abre, o outro aperta), as íris de lado, a boca curta puxada para um
+  lado com uma ponta que sobe (o «hum?»);
+- **tristeza**: as pontas de dentro das sobrancelhas sobem bem (a inclinação mais forte de todas), a pálpebra de cima cai do lado de fora, a íris
+  olha para baixo, as pontas da boca descem 2 px;
+- **desconfiança / raiva leve**: as sobrancelhas em V, baixas; a pálpebra de cima baixa e caída para dentro, a de baixo sobe 1 px; a boca um traço
+  apertado com uma ponta torta para baixo;
+- **sono**: sobrancelhas baixas e moles, pálpebras pela metade, a boca pequena entreaberta.
+
+O rosto continua VIVO por cima de cada cara (`dietex.ts`, `exprFace`): as íris olham em volta (presas entre as duas pálpebras da cara), a pálpebra
+de cima desce com o meio piscar e o sono (deixando sempre duas linhas de olho), as sobrancelhas sobem e descem 1 px (sem encostar nos pontinhos da
+testa), a boca desliza e, falando, abre (o vão escuro sob o lábio de cima e o lábio de baixo na mesma curva; a boca do susto estica para baixo).
+O olho fechado é o mesmo em todas as caras.
+
+**A troca é um piscar** (`dielife.ts`): a cara pedida não aparece de uma vez; os olhos fecham (0,2 s, as gemas apagam junto, como no piscar de
+sempre), a cara troca no meio e os olhos abrem com a cara nova. Dormindo, troca de olhos fechados. O dado da mão refaz o rosto na hora em que o olho
+fecha ou abre, mesmo com o limite de ~15 trocas de textura por segundo (§106), para o piscar não cair entre duas trocas.
+
+**O mapa evento → cara, num lugar só** (`src/scene/dieexpr.ts`, para o narrador ajustar sem mexer no motor; o motor só chama `life.mood('evento')`):
+
+| Evento | Cara | Tempo | De onde vem |
+|---|---|---|---|
+| acendeu (o dado queima) | medo | 1,2 s | `ctx.sfx('ignite')`; a 1ª queimadura de todas não (o §27 a quer sem medo) |
+| porta (abriu, pilar subiu) | alegria | 2,6 s | `ctx.sfx('door' / 'rise')` |
+| erro (som de erro) | medo | 2,2 s | `ctx.sfx('error')` |
+| recusa (A Casa recusou) | medo | 4 s | `ctx.recusa`: atravessa o escuro |
+| placa (o dado pesado afundou) | curioso | 2 s | `ctx.sfx('plate')` |
+| apagou (uma chama dele) | triste | 3 s | `ctx.sfx('burnout')` |
+| achado (peça, gema, segredo, face nova do altar) | alegria | 3 s | `ctx.sfx`, `ctx.gem`, o altar |
+| pergunta (da tremida até a resposta) | curioso | até a resposta | `quiz.ts` |
+| acertou / errou / «não sei» | alegria / triste / desconfia | 3 / 3 / 2,6 s | `quiz.ts` |
+| parado (o jogador sumiu: a conversa `idle`) | desconfia | 3,5 s | `CONVERSA` (o `CHAT` de `scene.ts`) |
+| traduz (o desenho de uma palavra) | curioso | 2,4 s | `showSketch` |
+| tremor (a passagem entre capítulos) | medo | 3 s | `passage.ts` |
+| acordou (do cochilo) | curioso | 1,4 s | `dielife.ts` |
+| tela inicial: «Novo jogo» / «Sair» | alegria / triste | 2 / 2,5 s | `titleMood` |
+| cochilo (parado ~40 s; 30 s na tela inicial) | sono | enquanto dorme | `dielife.ts` |
+
+E **as falas**: todo balão do dado (dieSay, dieTalk, as conversas, a pergunta) passa pela tabela `FALA`: a 1ª palavra da fala que estiver nela
+decide a cara por 3 s (MEDO e FOGO → medo; ALEGRIA, ESPERANÇA → alegria; TRISTEZA, SAUDADE, FRIO, CAIR → triste; RAIVA, MENTIR, MENTIRA, DÚVIDA →
+desconfia; a marca de PERGUNTA → curioso); as falas marcadas `joy` (as comemorações) fazem alegria. A cara mais nova manda. Nenhum texto, tempo de
+cena ou som mudou.
+
+**O dado no chão** só mostra rosto na abertura (o dado caído que acorda, `opening.ts`): abre os olhos com **sono**, pisca e acorda num **susto**,
+pisca de novo e olha em volta **curioso** (os mesmos instantes de antes; só a cara de cada um e um piscar a mais, aos 1,38 s, para a troca). A
+tela de carregamento passa a cara da vida dela (`loadart.ts`); o dado salvando (`SaveDie.tsx`) continua neutro.
+
+**A regra das dicas (`HISTORIA.md`) continua:** nenhuma cara aponta para o Escrivão; diante dela, até a nota do cap. 5, a mais forte é a curiosa.
+
+**Testes:** `__mdd.expr('alegria', 5)` põe uma cara; `__mdd.exprNow()` diz qual está à vista; `__mdd.exprSheet()` devolve a folha com todas lado a lado
+(grande, e no tamanho do jogo: 64 e 32 px). Conferido no navegador: a troca só acontece com o olho fechado (amostrado quadro a quadro), as falas
+com MEDO e com PERGUNTA dão medo e curioso, o cochilo dá sono; capturas do dado da mão alegre e assustado na recusa, no PC (1280 × 720) e no
+celular deitado (844 × 390, toque). No celular (~200 linhas) a cara lê pelas sobrancelhas e pela boca; a pupila pequena do susto some e o olho
+fica vazio, o que ainda lê como susto.

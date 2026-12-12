@@ -185,115 +185,324 @@ function crack(p: Pix, r: () => number, x0: number, y0: number, len: number, k =
   }
 }
 
-function drawBricks(ctx: CanvasRenderingContext2D, tint: number, seed: number, th: Theme) {
+// ── A CANTARIA PINTADA À MÃO (DESIGN.md §188) ─────────────────────────────────────────────────────────────────────────────────────────
+// Antes: o tijolo de 0,6 × 0,3 m em amarração perfeita, num ladrilho de 1,2 m; a parede inteira era a mesma grade repetida a cada metro (o que
+// mais denunciava «gerado»). Agora o ladrilho tem 4,8 × 4,8 m (256 px: a MESMA densidade de 53 px por metro) e é desenhado do jeito que um
+// pixel artist pinta pedra: fiadas de alturas diferentes, blocos de comprimentos diferentes, juntas que fogem das da fiada de cima, uma pedra
+// alta que toma duas fiadas aqui e ali, beiradas tortas de pedra cortada à mão, cantos lascados, a face de cada bloco em poucos tons chapados
+// (manchas de tom com o pontilhado entre elas, não ruído de pixel), quina clara em cima e sombra embaixo, poros, trincas, uma rachadura que
+// desce em degraus pelas juntas, e a umidade que escorre das juntas (muito mais na pedra molhada). O tom de cada parede (`tint`) vai para a
+// COR do material (`lambert` lê `userData.tint`): a textura é uma só por tema e variante na placa de vídeo (antes, cada parede tinha a sua).
+export const WALL_SPAN = 4; // quantos ladrilhos de 1,2 m (T) cabem num ladrilho destas texturas (o `repeat` que chega é dividido por isto)
+const BS = 256;
+const NV = 3; // variantes por tema (a semente escolhe uma e desloca o ladrilho: duas paredes vizinhas não mostram o mesmo pedaço)
+const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bay = (x: number, y: number) => (BAYER_4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+const STEP = 0.065; // o degrau de tom: a face do bloco em poucos tons chapados, com o pontilhado ordenado entre um e outro
+const quant = (k: number, x: number, y: number) => Math.max(0, Math.floor(k / STEP + bay(x, y)) * STEP);
+// o quanto cada tema é molhado (escorridos das juntas, salitre, musgo)
+const WET: Record<string, number> = { umida: 1, moss: 0.75, frost: 0.3, crypt: 0.18, ember: 0.08, ruin: 0.14 };
+const strHash = (s: string) => [...s].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7) % 100000;
+const mixRGB = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+// beirada torta de pedra cortada à mão: 0 ou 1 px para dentro, mudando de vez em quando ao longo do lado
+function wobble(r: () => number, n: number) {
+  const a = new Uint8Array(Math.max(1, n));
+  let v = r() < 0.25 ? 1 : 0;
+  for (let i = 0; i < n; i++) {
+    if (r() < 0.07) v = v ? 0 : r() < 0.45 ? 1 : 0;
+    a[i] = v;
+  }
+  return a;
+}
+
+function drawCantaria(seed: number, th: Theme, wet: number, mossy: boolean): Pix {
   const r = rng(seed);
-  const p = new Pix(TS, TS);
+  const p = new Pix(BS, BS);
   const mortar = hex(th.mortar);
-  p.fill(mortar);
-  // a argamassa também tem grão (areia) e fica mais escura funda no meio da junta
-  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) p.set(x, y, mortar, 0.85 + r() * 0.4);
-  const damp = blotch(r, 4);
-  const BW = 32; // tijolo de 0,6 m
-  const BH = 16; // por 0,3 m
-  for (let row = 0; row < TS / BH; row++) {
-    const off = row % 2 ? BW / 2 : 0;
-    for (let col = -1; col < TS / BW + 1; col++) {
-      const x0 = col * BW + off;
-      const y0 = row * BH;
-      const base = th.stone[Math.floor(r() * th.stone.length)];
+  const avg: RGB = th.stone.reduce((s, c) => [s[0] + c[0] / th.stone.length, s[1] + c[1] / th.stone.length, s[2] + c[2] / th.stone.length], [0, 0, 0] as RGB);
+  // a cal da argamassa (e o SALITRE na pedra molhada): um claro sujo puxado para a pedra
+  const lime: RGB = wet > 0.5 ? mixRGB(avg, [168, 178, 164], 0.55) : mixRGB(avg, [150, 144, 136], 0.35);
+  const mossC: RGB = wet > 0.9 ? [58, 82, 58] : [66, 112, 66];
+  // a argamassa: funda e escura, com grão de areia em três tons
+  for (let y = 0; y < BS; y++)
+    for (let x = 0; x < BS; x++) {
+      const g = r();
+      p.set(x, y, mortar, g < 0.07 ? 1.7 : g < 0.4 ? 1.28 : 1.02);
+    }
+  // AS FIADAS: alturas de 0,26 a 0,41 m (a última fecha o ladrilho e pode ficar mais alta: uma fiada de pedras grandes)
+  const rows: number[] = [];
+  for (let s = 0; s < BS; ) {
+    let h = [14, 15, 16, 16, 17, 17, 18, 19, 20, 22][Math.floor(r() * 10)];
+    if (BS - s - h < 14) h = BS - s;
+    rows.push(h);
+    s += h;
+  }
+  const rowY: number[] = [];
+  rows.reduce((s, h) => (rowY.push(s), s + h), 0);
+  const occ = new Uint8Array(rows.length * BS); // (a pedra alta da fiada de cima ocupa este pedaço)
+  const joints: number[][] = rows.map(() => []);
+  const blocks: { x: number; y: number; w: number; h: number }[] = [];
+  for (let ri = 0; ri < rows.length; ri++) {
+    const start = Math.floor(r() * BS);
+    const above = joints[(ri - 1 + rows.length) % rows.length];
+    // a junta não cai em cima da junta de baixo (o pedreiro desencontra as juntas)
+    const near = (jx: number) => above.some((a) => Math.min(Math.abs(a - jx), BS - Math.abs(a - jx)) < 5);
+    let x = 0;
+    while (x < BS) {
+      const ax = (start + x) % BS;
+      if (occ[ri * BS + ax]) {
+        x++;
+        continue;
+      }
+      let run = 0;
+      while (x + run < BS && !occ[ri * BS + ((start + x + run) % BS)]) run++;
       const roll = r();
-      const brickK = tint * (roll < 0.14 ? 0.74 : roll > 0.88 ? 1.2 : 0.88 + r() * 0.24);
-      const chip = [r() < 0.35, r() < 0.35, r() < 0.35, r() < 0.35]; // cantos lascados
-      const sag = r() < 0.3 ? 1 : 0; // alguns tijolos afundados: a quina de cima some na sombra
-      const W = BW - 2;
-      const H = BH - 2;
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          const cx = x0 + 1 + x;
-          const cy = y0 + 1 + y;
-          // cantos lascados: arredonda (a argamassa aparece)
-          const c0 = (x < 2 && y < 2 && chip[0] && x + y < 2) || (x > W - 3 && y < 2 && chip[1] && W - 1 - x + y < 2) || (x < 2 && y > H - 3 && chip[2]) || (x > W - 3 && y > H - 3 && chip[3]);
-          if (c0) continue;
-          let k = brickK * (0.93 + r() * 0.12);
-          // relevo: quina de cima e da esquerda iluminadas, de baixo e da direita na sombra
-          if (y === 0) k *= sag ? 1.02 : 1.3;
-          else if (y === 1) k *= sag ? 1 : 1.12;
-          if (y === H - 1) k *= 0.62;
-          else if (y === H - 2) k *= 0.82;
-          if (x === 0) k *= 1.12;
-          if (x === W - 1) k *= 0.74;
-          // a face do tijolo é levemente abaulada: mais clara no terço de cima
-          k *= 1.04 - (y / H) * 0.1;
-          // umidade/fuligem que escorre (manchas grandes, contínuas entre tijolos)
-          k *= 0.9 + damp(cx, cy) * 0.18;
-          // poros e grãos claros
-          const g = r();
-          if (g < 0.03) k *= 0.72;
-          else if (g > 0.985) k *= 1.2;
-          p.set(cx, cy, base, k);
-        }
+      let w = roll < 0.12 ? 14 + Math.floor(r() * 8) : roll < 0.8 ? 24 + Math.floor(r() * 18) : 42 + Math.floor(r() * 16);
+      if (w < run && near((ax + w) % BS)) w += 7;
+      if (run - w < 12) w = run;
+      const tall = ri + 1 < rows.length && w < run && w >= 18 && w <= 40 && r() < 0.07;
+      blocks.push({ x: ax, y: rowY[ri], w, h: tall ? rows[ri] + rows[ri + 1] : rows[ri] });
+      if (tall) {
+        for (let k = 0; k < w; k++) occ[(ri + 1) * BS + ((ax + k) % BS)] = 1;
+        joints[ri + 1].push(ax, (ax + w) % BS);
       }
-      if (r() < 0.25) crack(p, r, x0 + 4 + Math.floor(r() * (W - 8)), y0 + 1, 6 + Math.floor(r() * 7));
-      // musgo no topo dos tijolos (só no tema úmido)
-      if (th === THEMES.moss && r() < 0.45) {
-        for (let x = 2; x < W - 2; x++) if (r() < 0.55) p.set(x0 + 1 + x, y0 + 1 + (r() < 0.6 ? 0 : 1), hex('#4a8a4e'), 0.75 + r() * 0.45);
-      }
+      joints[ri].push((ax + w) % BS);
+      x += w;
     }
   }
-  p.put(ctx);
+  for (const b of blocks) {
+    const bw = b.w - 2;
+    const bh = b.h - 2;
+    if (bw < 3 || bh < 3) continue;
+    const base = th.stone[Math.floor(r() * th.stone.length)];
+    // cada pedra veio de um lugar: o tom e um pouco da cor variam por bloco
+    const col: RGB = [base[0] * (1 + (r() - 0.5) * 0.08), base[1] * (1 + (r() - 0.5) * 0.05), base[2] * (1 + (r() - 0.5) * 0.08)];
+    const roll = r();
+    const k0 = roll < 0.1 ? 0.78 : roll > 0.92 ? 1.14 : 0.9 + r() * 0.14;
+    const top = wobble(r, bw);
+    const bot = wobble(r, bw);
+    const lef = wobble(r, bh);
+    const rig = wobble(r, bh);
+    const chip = () => (r() < 0.3 ? 2 + Math.floor(r() * 2) : r() < 0.06 ? 4 + Math.floor(r() * 3) : 0);
+    const cTL = chip();
+    const cTR = chip();
+    const cBL = chip();
+    const cBR = chip();
+    // as MANCHAS de tom da face (2 a 4): o que o pintor faz com dois ou três tons, em vez de ruído em cada pixel
+    const blobs = Array.from({ length: 2 + Math.floor(r() * 3) }, () => ({ cx: r() * bw, cy: r() * bh, rx: 3 + r() * Math.min(13, bw / 2), ry: 2 + r() * Math.min(6, bh / 2), a: (r() - 0.5) * 0.26 }));
+    const x0 = b.x + 1;
+    const y0 = b.y + 1;
+    for (let ly = 0; ly < bh; ly++)
+      for (let lx = 0; lx < bw; lx++) {
+        const eT = ly - top[lx];
+        const eB = bh - 1 - bot[lx] - ly;
+        const eL = lx - lef[ly];
+        const eR = bw - 1 - rig[ly] - lx;
+        if (eT < 0 || eB < 0 || eL < 0 || eR < 0) continue;
+        if (lx + ly < cTL || bw - 1 - lx + ly < cTR || lx + bh - 1 - ly < cBL || bw - 1 - lx + bh - 1 - ly < cBR) continue;
+        let k = k0 + (0.5 - ly / bh) * 0.07; // a luz vem de cima: o alto da face um pouco mais claro
+        for (const o of blobs) {
+          const dx = (lx - o.cx) / o.rx;
+          const dy = (ly - o.cy) / o.ry;
+          const f = 1 - dx * dx - dy * dy;
+          if (f > 0) k += o.a * Math.min(1, f * 2);
+        }
+        k += (r() - 0.5) * 0.045;
+        // o relevo pintado: quina de cima clara, de baixo na sombra; a da esquerda pega um pouco de luz, a da direita não
+        if (eT === 0) k += 0.27;
+        else if (eT === 1) k += 0.08;
+        if (eB === 0) k -= 0.22;
+        else if (eB === 1) k -= 0.08;
+        if (eL === 0) k += 0.06;
+        if (eR === 0) k -= 0.17;
+        const px = x0 + lx;
+        const py = y0 + ly;
+        p.set(px, py, col, quant(k, px, py));
+      }
+    // poros (o furo escuro e a borda de baixo dele, que pega luz)
+    for (let i = Math.floor(r() * 4); i > 0; i--) {
+      const px = x0 + 2 + Math.floor(r() * Math.max(1, bw - 4));
+      const py = y0 + 2 + Math.floor(r() * Math.max(1, bh - 4));
+      p.mul(px, py, 0.62);
+      if (r() < 0.5) p.mul(px + 1, py, 0.8);
+      p.mul(px, py + 1, 1.14);
+    }
+    if (r() < 0.16) crack(p, r, x0 + 3 + Math.floor(r() * Math.max(1, bw - 6)), y0 + Math.floor(r() * 3), 4 + Math.floor(r() * bh), 0.5);
+    // a ÁGUA que desce da junta de cima e mancha a face (mais comprida e mais frequente na pedra molhada)
+    if (r() < 0.05 + wet * 0.32) {
+      let dx = x0 + 2 + Math.floor(r() * Math.max(1, bw - 4));
+      const len = Math.min(bh, 3 + Math.floor(r() * bh * (0.45 + wet * 0.6)));
+      const w0 = r() < 0.4 ? 2 : 1;
+      for (let i = 0; i < len; i++) {
+        const k = 0.74 + (i / len) * 0.2;
+        for (let j = 0; j < w0 + (i < 2 ? 1 : 0); j++) p.mul(dx + j, y0 + i, k);
+        if (wet > 0.5 && r() < 0.3) p.mul(dx + w0, y0 + i, 1.1); // a beirada molhada brilha
+        if (r() < 0.12) dx += r() < 0.5 ? -1 : 1;
+      }
+    }
+    // SALITRE (a cal que a umidade traz para fora) na junta de baixo, e MUSGO em cima das pedras (só onde é úmido)
+    if (r() < wet * 0.3) {
+      // (uma crosta contínua na junta, não pontos soltos: pontos soltos liam como ruído)
+      const a = Math.floor(r() * bw);
+      const n = 4 + Math.floor(r() * Math.min(14, bw));
+      for (let i = 0; i < n; i++) {
+        const x = x0 + ((a + i) % bw);
+        p.set(x, b.y + b.h - 1, lime, 0.78);
+        if (i > 1 && i < n - 2 && r() < 0.35) p.set(x, b.y + b.h - 2, lime, 0.7);
+      }
+    }
+    if ((mossy || wet > 0.9) && r() < (mossy ? 0.4 : 0.1)) {
+      for (let x = 1; x < bw - 1; x++) if (r() < 0.5) p.set(x0 + x, y0 + (r() < 0.65 ? 0 : 1), mossC, 0.75 + r() * 0.4);
+    }
+  }
+  // A RACHADURA da parede: desce em degraus (pelas juntas e pelas pedras), uma por ladrilho, nem sempre
+  if (r() < 0.7) {
+    let x = Math.floor(r() * BS);
+    let y = Math.floor(r() * BS);
+    const side = r() < 0.5 ? -1 : 1;
+    for (let i = 50 + Math.floor(r() * 70); i > 0; i--) {
+      p.mul(x, y, 0.45);
+      if (r() < 0.5) p.mul(x - side, y, 0.8);
+      if (r() < 0.35) p.mul(x + side, y + 1, 1.12); // a beirada de baixo pega luz
+      if (r() < 0.24) x += side;
+      else y += 1;
+      if (r() < 0.05) x -= side;
+    }
+  }
+  return p;
 }
 
+const wallCache = new Map<string, THREE.CanvasTexture>();
+// a textura da alvenaria: `repeat` em ladrilhos de 1,2 m (como sempre); `tint` vai para a cor do material; a `seed` escolhe a variante e o
+// pedaço do ladrilho que esta parede mostra
 export function brickTexture(repeat: [number, number], tint = 1, seed = 11, theme = 'crypt') {
-  const { c, ctx } = canvas(TS);
-  drawBricks(ctx, tint, seed, THEMES[theme]);
-  return toTexture(c, repeat);
+  const th = THEMES[theme] ?? THEMES.crypt;
+  const s = Math.floor(Math.abs(seed));
+  const v = s % NV;
+  const key = `${theme}|${v}`;
+  let base = wallCache.get(key);
+  if (!base) {
+    const { c, ctx } = canvas(BS);
+    drawCantaria(1013 + v * 7919 + strHash(theme), th, WET[theme] ?? 0.15, theme === 'moss').put(ctx);
+    base = toTexture(c, [1, 1]);
+    wallCache.set(key, base);
+  }
+  const t = base.clone();
+  t.repeat.set(repeat[0] / WALL_SPAN, repeat[1] / WALL_SPAN);
+  t.offset.x = (s * 0.618034) % 1; // (só em x: a altura no ladrilho continua a mesma)
+  t.userData = { tint, span: WALL_SPAN, patina: 1, wet: WET[theme] ?? 0.15 };
+  return t;
 }
 
-// o piso: lajes de 0,6 m (2×2 por ladrilho), cada uma com o seu tom, quinas gastas, desgaste no meio, rachaduras e terra nas juntas
-export function floorTexture(repeat: [number, number], theme = 'crypt') {
-  const { c, ctx } = canvas(TS);
-  const r = rng(5);
-  const th = THEMES[theme];
-  const p = new Pix(TS, TS);
+// O PISO: lajes em carreiras (de 0,5 a 0,75 m de largura, cada laje de 0,5 a 1,3 m de comprimento), no mesmo jeito pintado da parede:
+// cada laje com o seu tom em manchas, quinas gastas e lascadas, o meio liso de tanto pisar, uma laje afundada ou trocada aqui e ali,
+// rachaduras e terra nas juntas. 4,8 m por ladrilho, como a parede.
+const floorCache = new Map<string, THREE.CanvasTexture>();
+function drawFloor(seed: number, th: Theme): Pix {
+  const r = rng(seed);
+  const p = new Pix(BS, BS);
   const gap = hex(th.floorGap);
-  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) p.set(x, y, gap, 0.85 + r() * 0.35);
-  const wear = blotch(r, 4);
-  const S = TS / 2;
-  for (let ty = 0; ty < 2; ty++) {
-    for (let tx = 0; tx < 2; tx++) {
-      const base = th.floor[Math.floor(r() * th.floor.length)];
-      const slabK = 0.82 + r() * 0.3;
-      const worn = r() < 0.5;
-      const L = S - 2;
-      for (let y = 0; y < L; y++) {
-        for (let x = 0; x < L; x++) {
-          const corner = (x === 0 || x === L - 1) && (y === 0 || y === L - 1);
-          if (corner && r() < 0.7) continue;
-          const cx = tx * S + 1 + x;
-          const cy = ty * S + 1 + y;
-          let k = slabK * (0.94 + r() * 0.1);
-          if (y === 0) k *= 1.2;
-          if (x === 0) k *= 1.12;
-          if (y === L - 1) k *= 0.72;
-          if (x === L - 1) k *= 0.8;
-          // pisoteado: o meio da laje fica mais liso e claro
-          if (worn) {
-            const dx = (x - L / 2) / (L / 2);
-            const dy = (y - L / 2) / (L / 2);
-            k *= 1 + Math.max(0, 1 - dx * dx - dy * dy) * 0.1;
-          }
-          k *= 0.92 + wear(cx, cy) * 0.14;
-          const g = r();
-          if (g < 0.025) k *= 0.74;
-          else if (g > 0.988) k *= 1.18;
-          p.set(cx, cy, base, k);
-        }
-      }
-      if (r() < 0.4) crack(p, r, tx * S + 5 + Math.floor(r() * (L - 10)), ty * S + 3, 10 + Math.floor(r() * 12), 0.5);
+  const dirt: RGB = mixRGB(gap, th.floor[0], 0.45);
+  for (let y = 0; y < BS; y++)
+    for (let x = 0; x < BS; x++) {
+      const g = r();
+      p.set(x, y, g < 0.25 ? dirt : gap, g < 0.25 ? 0.8 + r() * 0.3 : 0.85 + r() * 0.3);
     }
+  const rows: number[] = [];
+  for (let s = 0; s < BS; ) {
+    let h = 26 + Math.floor(r() * 15);
+    if (BS - s - h < 26) h = BS - s;
+    rows.push(h);
+    s += h;
   }
-  p.put(ctx);
-  return toTexture(c, repeat);
+  let y0 = 0;
+  let prev: number[] = [];
+  for (const rh of rows) {
+    const start = Math.floor(r() * BS);
+    const cur: number[] = [];
+    let x = 0;
+    while (x < BS) {
+      let w = 28 + Math.floor(r() * 40);
+      const jx = (start + x + w) % BS;
+      if (prev.some((a) => Math.min(Math.abs(a - jx), BS - Math.abs(a - jx)) < 6)) w += 9;
+      if (BS - x - w < 24) w = BS - x;
+      const bx = (start + x) % BS;
+      cur.push((bx + w) % BS);
+      const iw = w - 2;
+      const ih = rh - 2;
+      const base = th.floor[Math.floor(r() * th.floor.length)];
+      const col: RGB = [base[0] * (1 + (r() - 0.5) * 0.06), base[1] * (1 + (r() - 0.5) * 0.05), base[2] * (1 + (r() - 0.5) * 0.06)];
+      const roll = r();
+      const sunk = roll < 0.07; // a laje afundada (ou trocada): mais escura, a borda de cima na sombra
+      const k0 = sunk ? 0.74 : roll > 0.93 ? 1.12 : 0.88 + r() * 0.14;
+      const worn = r() < 0.6;
+      const top = wobble(r, iw);
+      const bot = wobble(r, iw);
+      const lef = wobble(r, ih);
+      const rig = wobble(r, ih);
+      const ch = [0, 0, 0, 0].map(() => (r() < 0.45 ? 2 + Math.floor(r() * 3) : 0));
+      const blobs = Array.from({ length: 2 + Math.floor(r() * 3) }, () => ({ cx: r() * iw, cy: r() * ih, rx: 4 + r() * Math.min(16, iw / 2), ry: 3 + r() * Math.min(12, ih / 2), a: (r() - 0.5) * 0.22 }));
+      for (let ly = 0; ly < ih; ly++)
+        for (let lx = 0; lx < iw; lx++) {
+          const eT = ly - top[lx];
+          const eB = ih - 1 - bot[lx] - ly;
+          const eL = lx - lef[ly];
+          const eR = iw - 1 - rig[ly] - lx;
+          if (eT < 0 || eB < 0 || eL < 0 || eR < 0) continue;
+          if (lx + ly < ch[0] || iw - 1 - lx + ly < ch[1] || lx + ih - 1 - ly < ch[2] || iw - 1 - lx + ih - 1 - ly < ch[3]) continue;
+          let k = k0;
+          // o meio pisado fica mais liso e mais claro (as manchas apagam)
+          let m = 0;
+          if (worn) {
+            const dx = (lx - iw / 2) / (iw / 2);
+            const dy = (ly - ih / 2) / (ih / 2);
+            m = Math.max(0, 1 - dx * dx - dy * dy);
+            k += m * 0.07;
+          }
+          for (const o of blobs) {
+            const dx = (lx - o.cx) / o.rx;
+            const dy = (ly - o.cy) / o.ry;
+            const f = 1 - dx * dx - dy * dy;
+            if (f > 0) k += o.a * Math.min(1, f * 2) * (1 - m * 0.6);
+          }
+          k += (r() - 0.5) * 0.04;
+          if (eT === 0) k += sunk ? -0.12 : 0.15;
+          if (eL === 0) k += 0.07;
+          if (eB === 0) k -= 0.24;
+          else if (eB === 1) k -= 0.07;
+          if (eR === 0) k -= 0.14;
+          const px = bx + 1 + lx;
+          const py = y0 + 1 + ly;
+          p.set(px, py, col, quant(k, px, py));
+        }
+      for (let i = Math.floor(r() * 5); i > 0; i--) {
+        const px = bx + 2 + Math.floor(r() * Math.max(1, iw - 4));
+        const py = y0 + 2 + Math.floor(r() * Math.max(1, ih - 4));
+        p.mul(px, py, 0.66);
+        p.mul(px, py + 1, 1.12);
+      }
+      if (r() < 0.3) crack(p, r, bx + 4 + Math.floor(r() * Math.max(1, iw - 8)), y0 + 2, 6 + Math.floor(r() * ih * 0.8), 0.5);
+      x += w;
+    }
+    prev = cur;
+    y0 += rh;
+  }
+  return p;
+}
+export function floorTexture(repeat: [number, number], theme = 'crypt') {
+  const th = THEMES[theme] ?? THEMES.crypt;
+  let base = floorCache.get(theme);
+  if (!base) {
+    const { c, ctx } = canvas(BS);
+    drawFloor(5 + strHash(theme), th).put(ctx);
+    base = toTexture(c, [1, 1]);
+    floorCache.set(theme, base);
+  }
+  const t = base.clone();
+  t.repeat.set(repeat[0] / WALL_SPAN, repeat[1] / WALL_SPAN);
+  t.userData = { span: WALL_SPAN, patina: 0.8 };
+  return t;
 }
 
 // PEDRA LAVRADA (pisos de degrau, capas de mureta, peitoris): lajes grandes e lisas, mais claras que o tijolo, com veios e poros.

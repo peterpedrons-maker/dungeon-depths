@@ -15,6 +15,7 @@ import { Kit, lambert } from './kit';
 import { flagstones, masonry, reliefMat, ST, stoneBox, type Tex2 } from './arch';
 import { holeRim } from './skyhole';
 import { plateTexture } from './textures';
+import { patina } from './patina';
 import type { Box } from './types';
 
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: new THREE.Vector3(x0, y0, z0), max: new THREE.Vector3(x1, y1, z1) });
@@ -62,7 +63,7 @@ export interface PesoMats {
   ironDark: THREE.MeshLambertMaterial; // o ferro na sombra (o avesso das peças, os elos)
 }
 function wet(t: Tex2, bump: number, shininess: number, spec: number, color = 0xffffff) {
-  return new THREE.MeshPhongMaterial({ map: t.map, bumpMap: t.bump, bumpScale: bump, specular: spec, shininess, color });
+  return patina(new THREE.MeshPhongMaterial({ map: t.map, bumpMap: t.bump, bumpScale: bump, specular: spec, shininess, color }), 0.8); // (§188)
 }
 let ironTex: THREE.CanvasTexture | null = null;
 function ironTexture() {
@@ -110,6 +111,8 @@ export function pesoMats(seed = 600, theme = 'umida'): PesoMats {
 // o mesmo material com a textura repetida POR METRO (para planos com UV em metros: o teto com furos, `ceilingWithHoles`)
 export function perMeter<M extends THREE.MeshLambertMaterial | THREE.MeshPhongMaterial>(m: M, tile = ST): M {
   const c = m.clone() as M;
+  const pu = m.userData.patina as { uPat?: { value: number } } | undefined;
+  if (pu?.uPat) patina(c, pu.uPat.value / 0.19); // (o clone não leva a pátina sozinho, §188)
   for (const k of ['map', 'bumpMap'] as const) {
     const t = (m as THREE.MeshLambertMaterial)[k];
     if (!t) continue;

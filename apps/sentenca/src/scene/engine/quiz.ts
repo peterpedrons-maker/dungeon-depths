@@ -1,7 +1,7 @@
 // AS PERGUNTAS DO DADO (DESIGN.md §42): o fluxo da pergunta (o dado treme, sobe, mostra o glifo, pergunta e reage).
 // Saiu do scene.ts (DESIGN.md §145); o estado compartilhado chega pelo contexto (cx).
 import * as THREE from 'three';
-import { dieSketchBlend } from '../textures';
+import { dieSketchBlend } from '../dietex';
 import { Sfx } from '../audio';
 import { CORRIDOR } from '../kit';
 import { Place } from '../place';
@@ -124,6 +124,7 @@ export function createQuiz(cx: QuizCtx) {
         cx.quizT = 0;
         cx.quizBeat = false;
         cx.life.react('shake');
+        cx.life.mood('pergunta'); // (a cara: dieexpr.ts)
         cx.sfx.play('rest', 0.5);
         return;
       }
@@ -188,6 +189,7 @@ export function createQuiz(cx: QuizCtx) {
           cx.cineHopV = 3.6;
           cx.cineWig = 1;
           cx.life.react('joy');
+          cx.life.mood('acertou');
           cx.sfx.play('piece');
           cx.handTalk = 1;
           quizDur = 2.6;
@@ -196,12 +198,14 @@ export function createQuiz(cx: QuizCtx) {
           chatter.clear();
           cx.cineDroop = 1;
           cx.life.react('sad');
+          cx.life.mood('errou');
           cx.sfx.play('burnout', 0.5);
           quizDur = 2.2;
         } else {
           // "não sei": «EU ESPERAR», e não insiste
           const line = ['eu', 'esperar'];
           chatter.say(line);
+          cx.life.mood('nao_sei');
           cx.handTalk = 1;
           cx.sfx.play('uiblip', 0.6);
           quizDur = lineMs(line) / 1000 + 1.5;

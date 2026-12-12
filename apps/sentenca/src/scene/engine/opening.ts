@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { T } from '../../i18n';
 import { FACES } from '../../faces';
-import { dieRostoBlend } from '../textures';
+import { dieRostoBlend } from '../dietex';
 import { Sfx } from '../audio';
 import { Place } from '../place';
 import { dialogue } from '../../story/dialogue';
@@ -390,17 +390,20 @@ export function createOpening(cx: OpeningCtx) {
         // quando ele termina, a cena acaba e aparece o "Pegar o dado"
         if (worldRosto) {
           const r = worldRosto.b;
-          if (S.t > 0.5 && S.t - dt <= 0.5) r.setLook({ ex: 0, ey: 1, by: 0, closed: false }); // abre os olhos, devagar
-          if (S.t > 0.8 && S.t - dt <= 0.8) r.setLook({ ex: 0, ey: 1, by: 1, closed: true }); // pisca
+          // (as caras, §190: abre os olhos com SONO, pisca e acorda num SUSTO, pisca de novo e olha em volta CURIOSO; a cara só troca com o
+          // olho fechado)
+          if (S.t > 0.5 && S.t - dt <= 0.5) r.setLook({ ex: 0, ey: 1, by: 0, closed: false, expr: 'sono' }); // abre os olhos, devagar
+          if (S.t > 0.8 && S.t - dt <= 0.8) r.setLook({ ex: 0, ey: 1, by: 1, closed: true, expr: 'medo' }); // pisca
           if (S.t > 0.95 && S.t - dt <= 0.95) {
-            r.setLook({ ex: 0, ey: -1, by: -3, closed: false }); // ACORDA: sobrancelhas lá em cima
+            r.setLook({ ex: 0, ey: -1, by: -3, closed: false, expr: 'medo' }); // ACORDA: sobrancelhas lá em cima
             cx.wakeHopV = 2.6;
             cx.talkGlow = 0.6;
             cx.sfx.play('put', 0.5);
           }
-          if (S.t > 1.5 && S.t - dt <= 1.5) r.setLook({ ex: -4, ey: 0, by: -1, closed: false }); // olha para um lado
-          if (S.t > 1.95 && S.t - dt <= 1.95) r.setLook({ ex: 4, ey: 0, by: -1, closed: false }); // e para o outro
-          if (S.t > 2.4 && S.t - dt <= 2.4) r.setLook({ ex: 0, ey: 0, by: -2, closed: false }); // e para o jogador
+          if (S.t > 1.38 && S.t - dt <= 1.38) r.setLook({ ex: 0, ey: 0, by: -1, closed: true, expr: 'curioso' }); // pisca (a cara troca)
+          if (S.t > 1.5 && S.t - dt <= 1.5) r.setLook({ ex: -4, ey: 0, by: -1, closed: false, expr: 'curioso' }); // olha para um lado
+          if (S.t > 1.95 && S.t - dt <= 1.95) r.setLook({ ex: 4, ey: 0, by: -1, closed: false, expr: 'curioso' }); // e para o outro
+          if (S.t > 2.4 && S.t - dt <= 2.4) r.setLook({ ex: 0, ey: 0, by: -2, closed: false, expr: 'curioso' }); // e para o jogador
         }
         if (S.t > (worldRosto ? 2.8 : 0.3)) {
           const ms = cx.talkSeq([{ glyphs: ['eu', 'cair'] }, { glyphs: ['voce', 'ajudar', 'eu', 'perg'] }], { delay: 0 });

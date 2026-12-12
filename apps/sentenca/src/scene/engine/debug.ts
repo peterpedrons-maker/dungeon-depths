@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import { makePuffs } from '../puffs';
 import { aimNoteStore, lookingStore, readingStore } from '../../story/reading';
 import { FACES } from '../../faces';
-import { dieSketchBlend, dieRostoCanvas } from '../textures';
+import { dieSketchBlend, dieRostoCanvas, type Expr, type RostoLook } from '../dietex';
 import { Chalk } from '../chalk';
 import { Sfx, type StepKind } from '../audio';
-import { dbg } from '../kit';
+import { dbg, DOOR_PEEK } from '../kit';
 import { Place } from '../place';
 import { CHALK_SPOTS, type Connector } from '../connector';
 import type { Opening } from '../kit';
@@ -355,6 +355,44 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         }
         return cv.toDataURL('image/png');
       },
+      // (testes, §190) as caras do dado: `expr('alegria', 5)` põe uma cara agora; `exprSheet()` devolve a folha com todas lado a lado (PNG)
+      expr: (e: Expr, secs = 6) => cx.life.expr(e, secs),
+      exprNow: () => cx.life.exprNow,
+      exprSheet: (o: { S?: number; n?: number; look?: Partial<RostoLook> } = {}) => {
+        const S = o.S ?? 5;
+        const EX: Expr[] = ['neutro', 'alegria', 'medo', 'curioso', 'triste', 'desconfia', 'sono'];
+        const n = o.n ?? 3;
+        const cv = document.createElement('canvas');
+        const pad = 12;
+        cv.width = EX.length * (64 * S + pad) + pad;
+        cv.height = 64 * S + pad * 2 + 28 + 2 * (64 + pad);
+        const g = cv.getContext('2d')!;
+        g.fillStyle = '#141018';
+        g.fillRect(0, 0, cv.width, cv.height);
+        g.imageSmoothingEnabled = false;
+        EX.forEach((e, k) => {
+          const r = dieRostoCanvas(n, FACES[n - 1].color, false, 0, { ex: 0, ey: 0, by: 0, closed: false, ...o.look, expr: e });
+          // a face com o brilho somado (como a luz do jogo soma o emissivo)
+          const c = document.createElement('canvas');
+          c.width = c.height = 64;
+          const cg = c.getContext('2d')!;
+          cg.drawImage(r.face, 0, 0);
+          cg.globalCompositeOperation = 'lighter';
+          cg.globalAlpha = 0.35;
+          cg.drawImage(r.glow, 0, 0);
+          const x = pad + k * (64 * S + pad);
+          g.drawImage(c, x, pad, 64 * S, 64 * S);
+          // embaixo, o tamanho do jogo: a face com 64 px e com 32 px (o dado da mão no celular)
+          g.drawImage(c, x, pad * 2 + 64 * S + 28, 64, 64);
+          g.imageSmoothingEnabled = true;
+          g.drawImage(c, x + 64 + pad, pad * 2 + 64 * S + 28 + 16, 32, 32);
+          g.imageSmoothingEnabled = false;
+          g.fillStyle = '#e8d8b0';
+          g.font = '20px monospace';
+          g.fillText(e, x + 4, pad + 64 * S + 22); // i18n-ok (folha de teste)
+        });
+        return cv.toDataURL('image/png');
+      },
       freezeSpin: (v: number | null) => { (globalThis as Record<string, unknown>).__spinFreeze = v === null ? undefined : v; },
       life: (k: string) => { if (k === 'sleep') cx.life.sleepNow(); else if (k === 'sigh') cx.life.sighNow(); else cx.life.react(k as never); },
       // (testes) a tela inicial: dispara uma ação do dado ('rock', 'turn', 'up', 'hop') e lê o estado da abertura
@@ -531,6 +569,10 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       },
       noHud: (v = true) => {
         cx.devNoHud = v;
+      },
+      // (testes, capturas) prende todas as portas num ponto do curso (0..1); null solta (DESIGN.md §189)
+      doorPeek: (v: number | null) => {
+        DOOR_PEEK.v = v;
       },
       // (TRAILER, tools/trailer/) os soquetes da sala i (coordenadas locais) e um ponto local da sala i no mundo
       sockets: (i: number) => (cx.rooms[i].sockets ?? []).map((k) => [k.x, k.y, k.z]),

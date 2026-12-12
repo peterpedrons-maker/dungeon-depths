@@ -125,9 +125,11 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           const first = key ? progress.firstBurn(`${idx}:${key}`) : true;
           cx.startBurn(first);
           cx.life.react('flinch');
+          if (progress.has('fogo')) cx.life.mood('acendeu'); // (a cara, dieexpr.ts; a 1ª de todas não tem medo, §27)
           if (first && progress.has('fogo')) cx.chatFn('burn'); // a 1ª de todas não tem medo: o dado comemora (sala 1)
         } else if (n === 'plate') {
           cx.life.react('thump');
+          cx.life.mood('placa');
           cx.chatFn('plate');
         } else if (n === 'door' || n === 'rise') {
           // a porta que abre solta o pó da verga (DESIGN.md §100)
@@ -139,17 +141,23 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           }
           // (o pilar que sobe soava como a porta; ganhou som próprio, mas o dado reage igual)
           cx.life.react('perk');
+          cx.life.mood('porta');
           cx.chatFn('door');
           cx.saveIn = Math.min(cx.saveIn, 1.4); // puzzle resolvido: salva quando a porta terminar de abrir
         } else if (n === 'error') {
           cx.life.react('shake');
+          cx.life.mood('erro');
           if (configStore.get().vibration && window.matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(70); // (celular: vibra no erro)
         }
         else if (n === 'piece' || n === 'gem' || n === 'secret') {
           cx.life.react('joy');
+          cx.life.mood('achado');
           cx.saveIn = Math.min(cx.saveIn, 1.2);
         }
-        else if (n === 'burnout') cx.life.react('sad');
+        else if (n === 'burnout') {
+          cx.life.react('sad');
+          cx.life.mood('apagou');
+        }
       },
       player: {
         get pos() {
@@ -164,6 +172,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
       // pegou uma gema (`at` = onde ela estava, local da sala): a cena da gema leva ela ao fundo do caderno (DESIGN.md §69)
       gem: (id, at, cap) => {
         cx.life.react('joy');
+        cx.life.mood('achado');
         if (diary.hasGem(id)) return;
         const ndc = pl.toWorld(at, new THREE.Vector3()).project(cx.camera);
         const first = progress.set('gema');
@@ -286,6 +295,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         }
         recusando.add(idx);
         ctx.sfx('error');
+        cx.life.mood('recusa'); // (a cara do susto, mais longa: atravessa o escuro, dieexpr.ts)
         cx.darkQ = {
           secs: o.secs ?? 2.5,
           onDark: () => {

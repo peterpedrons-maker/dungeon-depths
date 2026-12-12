@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { DIE_FACES, FACE_EULER, BENCH } from './constants';
 import { FACES } from '../../faces';
-import { dieFaceTexture, dieGlowTexture, dieFlashTextures, blobShadowTexture, dieSketchBlend, dieRostoBlend, faceMarks } from '../textures';
+import { blobShadowTexture } from '../textures';
+import { dieFaceTexture, dieGlowTexture, dieFlashTextures, dieSketchBlend, dieRostoBlend, faceMarks } from '../dietex';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { DieLife, type LifeTarget } from '../dielife';
 import { chatterStore, chatter } from '../../story/chatter';
@@ -274,7 +275,10 @@ export function createDieHud(cx: DieHudCtx) {
       cx.handPop = Math.max(cx.handPop, 0.5);
       cx.chatCool = Math.max(cx.chatCool, 30); // depois de falar de propósito, fica calado um tempo
       sfx.play('uiblip', 0.6);
-      if (o?.joy) life.react('joy');
+      if (o?.joy) {
+        life.react('joy');
+        life.speak(glyphs, true); // (a cara: dieexpr.ts)
+      }
     }, (o?.delay ?? 0) * 1000);
   };
   // posição do dado na tela, em % da janela (o balão de fala se centra nela)
@@ -365,6 +369,7 @@ export function createDieHud(cx: DieHudCtx) {
     m.needsUpdate = true;
     cx.handPop = Math.max(cx.handPop, 0.5); // o impulso do dado
     cx.chatCool = Math.max(cx.chatCool, 20); // não fala outra coisa por cima
+    life.mood('traduz');
   };
   // ── a TROCA DE FACE (DESIGN.md §147): o glifo JÁ PINTADO na face escolhida (a de cima do dado da mão) acende com a assinatura da face
   // (faceflash.ts: o relógio e as curvas; textures.ts dieFlashTextures: as variantes prontas do brilho), e o dado brilha na cor dela ──
@@ -526,11 +531,14 @@ export function createDieHud(cx: DieHudCtx) {
           br: Math.round(lk.br * 1.45),
           sd: Math.round(lk.side * 4),
           ir: lk.iris < -0.5 ? -1 : 0,
+          expr: lk.expr,
         };
-        const key = `${q.ex},${q.ey},${q.by},${q.closed},${q.mo},${q.mx},${q.mw},${q.sq},${q.nose},${q.bl},${q.br},${q.sd},${q.ir}`;
+        const key = `${q.ex},${q.ey},${q.by},${q.closed},${q.mo},${q.mx},${q.mw},${q.sq},${q.nose},${q.bl},${q.br},${q.sd},${q.ir},${q.expr}`;
         // (o olhar refaz a textura no máximo ~15 vezes por segundo: cada troca recompõe e reenvia duas imagens à placa de vídeo, e o olho em
-        // pixel andando a 15 quadros por segundo não se nota; DESIGN.md §106)
-        if (rostoKey[i] !== key && rostoLookT >= 1 / 15) {
+        // pixel andando a 15 quadros por segundo não se nota; DESIGN.md §106. O olho que FECHA ou ABRE passa na frente: é por um piscar que a
+        // cara troca, §190, e o piscar não pode cair entre duas trocas)
+        const blinkEdge = rostoKey[i].split(',')[3] !== String(q.closed);
+        if (rostoKey[i] !== key && (rostoLookT >= 1 / 15 || blinkEdge)) {
           rostoKey[i] = key;
           rostos[i].setLook(q);
           rostoLookUsed = true;
@@ -574,7 +582,19 @@ export function createDieHud(cx: DieHudCtx) {
     }
     buildRostos(); // o dado da mão volta a ter os rostos
   };
-  const unsubProgress = progressStore.subscribe(refreshFaces);
+  const unsubProgress0 = progressStore.subscribe(refreshFaces);
+  // toda fala do dado (qualquer balão) pode mudar a cara dele: as palavras dela, na tabela FALA de dieexpr.ts (§190)
+  let chatSeen = 0;
+  const unsubChatExpr = chatterStore.subscribe(() => {
+    const ch = chatterStore.get();
+    if (!ch || ch.id === chatSeen) return;
+    chatSeen = ch.id;
+    life.speak(ch.glyphs);
+  });
+  const unsubProgress = () => {
+    unsubProgress0();
+    unsubChatExpr();
+  };
   const unsubDiaryFaces = diaryStore.subscribe(refreshFaces);
   buildRostos();
   curQ.copy(targetQ);

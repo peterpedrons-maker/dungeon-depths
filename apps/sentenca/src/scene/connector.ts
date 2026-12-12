@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { ARCH_TOP, CORRIDOR, DW, Kit } from './kit';
 import { tallyTexture } from './textures';
+import { setPatinaFloor } from './patina';
 import { chalkTexture, decalRes } from './chalkdraw';
 import type { Rect } from './types';
 
@@ -103,8 +104,9 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
   const kit = new Kit(theme);
   const w = 2 * DW;
   const h = ARCH_TOP;
-  let m = MATS.get(theme);
-  if (!m) MATS.set(theme, (m = { wallM: kit.brick([1, 1], 0.85, 71), ceilM: kit.brick([1, 1], 0.7, 72), floorM: kit.floorMat([1, 1]) }));
+  const mk = `${theme}|${y.toFixed(2)}`; // (um jogo por tema e por altura do chão: a pátina sabe onde é o pé da parede, §188)
+  let m = MATS.get(mk);
+  if (!m) MATS.set(mk, (m = { wallM: kit.brick([1, 1], 0.85, 71), ceilM: kit.brick([1, 1], 0.7, 72), floorM: kit.floorMat([1, 1]) }));
   const { wallM, ceilM, floorM } = m;
   const floors: Rect[] = [];
   const rects: Rect[] = [];
@@ -247,6 +249,7 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
   kit.bake();
   const group = kit.group;
   group.userData.connector = true;
+  setPatinaFloor(group, y); // (o pé das paredes do corredor, §188: o grupo fica na origem do mundo, o chão é `y`)
   return {
     from,
     to,

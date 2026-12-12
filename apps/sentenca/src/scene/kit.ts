@@ -11,7 +11,6 @@ import {
   brickTexture,
   cobwebTexture,
   crateTexture,
-  doorTexture,
   flameFrames,
   flameGlowTexture,
   FLAME_H,
@@ -28,7 +27,9 @@ import {
   vineTexture,
 } from './textures';
 import { makeInscription, type InscribeOpts, type Inscription } from './inscription';
+import { patina } from './patina';
 import { wallTorch } from './models';
+import { buildGateSlot, doorSlabTexture, slottedWallGeometry, type DoorKind } from './doorgate';
 import { fineDust, fxClock, fxDim, lightShaft, moths, smokePoints } from './fx';
 import type { Box, Rect, Surface } from './types';
 
@@ -58,7 +59,13 @@ export function cutSpan(a: number, b: number, cuts: number[], half: number): [nu
 }
 
 export function lambert(map: THREE.Texture | null, color = 0xffffff) {
-  return new THREE.MeshLambertMaterial({ map, color });
+  const m = new THREE.MeshLambertMaterial({ map, color });
+  // (DESIGN.md §188) a alvenaria e o piso pintados à mão: o tom da parede (`tint`) vem na cor do material (a textura é uma só por tema), e a
+  // pátina (a variação larga de tom, no lugar do mundo) quebra a repetição
+  const ud = map?.userData as { tint?: number; patina?: number } | undefined;
+  if (ud?.tint !== undefined && color === 0xffffff) m.color.setRGB(ud.tint, ud.tint, ud.tint, THREE.SRGBColorSpace);
+  if (ud?.patina) patina(m, ud.patina);
+  return m;
 }
 
 // Fonte de luz "virtual": o motor mantém só algumas PointLights de verdade e as empresta
@@ -72,7 +79,9 @@ function tiles(mat: THREE.Material | THREE.Material[]) {
   for (const m of list) {
     const map = (m as THREE.MeshLambertMaterial).map;
     if (!map) continue;
-    if (map.wrapS !== THREE.RepeatWrapping || map.repeat.x !== 1 || map.repeat.y !== 1) return false;
+    // (as texturas de alvenaria de 4,8 m, §188, chegam com repeat 1/4: `span` diz quantos ladrilhos de 1,2 m cabem nelas)
+    const span = (map.userData as { span?: number }).span ?? 1;
+    if (map.wrapS !== THREE.RepeatWrapping || map.repeat.x * span !== 1 || map.repeat.y * span !== 1) return false;
     any = true;
   }
   return any;
@@ -890,14 +899,19 @@ function archHole(x: number, y: number, w: number, h: number) {
 }
 
 // a parede com o vão em arco: plana (como sempre) ou, com `thick`, um bloco com espessura (as faces do vão são a ombreira e o intradorso)
-function archWall(shape: THREE.Shape, mat: THREE.Material, thick: number | undefined, uvScale: number) {
+// (`slotted`: a parede de uma PORTA, cortada na ranhura por onde a laje sobe; DESIGN.md §189, doorgate.ts)
+function archWall(shape: THREE.Shape, mat: THREE.Material, thick: number | undefined, uvScale: number, slotted = false) {
   if (!thick) return new THREE.Mesh(new THREE.ShapeGeometry(shape, 12), mat);
+  if (slotted) return new THREE.Mesh(slottedWallGeometry(shape, thick, uvScale), mat);
   const geo = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false, curveSegments: 12 });
   geo.translate(0, 0, -thick);
   const uv = geo.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / uvScale, uv.getY(i) / uvScale);
   return new THREE.Mesh(geo, mat);
 }
+
+// (testes, capturas) prende TODAS as portas num ponto do curso (0 = fechada, 1 = aberta); null = cada sala manda na sua (`__mdd.doorPeek`)
+export const DOOR_PEEK: { v: number | null } = { v: null };
 
 export function buildDoor(kit: Kit, o0: DoorOpts) {
   const fr = o0.frame;
@@ -925,7 +939,7 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
   wall.lineTo(o.x0, o.h);
   wall.closePath();
   for (const hh of o.holes ?? []) wall.holes.push(archHole(hh.x, hh.y, hh.w, hh.h));
-  const wm = archWall(wall, o.wallMat ?? lambert(brickTexture([1 / T, 1 / T], 1, 23, theme)), o.thick, o.uvScale ?? 1);
+  const wm = archWall(wall, o.wallMat ?? lambert(brickTexture([1 / T, 1 / T], 1, 23, theme)), o.thick, o.uvScale ?? 1, true);
   wm.position.z = o.z0;
   g.add(wm);
   mark(wm);
@@ -942,13 +956,21 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
   ring.absarc(0, DH, DW, 0, Math.PI, false);
   ring.lineTo(-DW, 0);
   ring.closePath();
-  const rm = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(ring, { depth: 0.3, bevelEnabled: false, curveSegments: 12 }),
-    lambert(brickTexture([1 / 0.9, 1 / 0.9], 1.05, 61, theme)),
-  );
+  const ringM = lambert(brickTexture([1 / 0.9, 1 / 0.9], 1.05, 61, theme));
+  const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: 0.3, bevelEnabled: false, curveSegments: 12 }), ringM);
   rm.position.z = o.z0;
   g.add(rm);
   mark(rm);
+  // A RANHURA (DESIGN.md §189): logo atrás do aro, a fresta escura em volta do vão por onde a laje sobe e some, as guias de ferro nas
+  // ombreiras, a garganta de pedra e a soleira. Antes a laje subia e atravessava a parede (o intradorso e o teto do corredor)
+  const throat = buildGateSlot(g, {
+    z0: o.z0,
+    thick: o.thick,
+    liningMat: ringM,
+    uv: 1,
+    backMat: o.wallMat ?? lambert(brickTexture([1 / T, 1 / T], 0.85, 73, theme)),
+    backUv: o.wallMat ? (o.uvScale ?? 1) : 1,
+  });
   // (a fundo dela fica 2 cm à frente da parede: encostada nela, as duas faces piscavam; §67)
   const key = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.38, 0.34), kit.stone);
   key.position.set(0, ARCH_TOP + 0.15, o.z0 + 0.19);
@@ -964,13 +986,16 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
   slab.absarc(0, DH, DW + 0.08, Math.PI, 0, true);
   slab.lineTo(DW + 0.08, 0);
   slab.closePath();
-  const tex = doorTexture();
+  // a laje: de madeira com cintas de ferro nas salas de tijolo, de pedra lavrada com sapata de ferro nas de cantaria (as do cap. 2), pintada
+  // à mão (doorgate.ts); a textura é uma por tipo, e a repetição cobre a laje inteira (2,06 x 2,7 m)
+  const kind: DoorKind = o.wallMat ? 'pedra' : 'madeira';
+  const tex = doorSlabTexture(kind, theme).clone();
   tex.repeat.set(1 / (2 * DW + 0.16), 1 / 2.7);
   tex.offset.set(0.5, 0);
   slabG.add(
     new THREE.Mesh(new THREE.ExtrudeGeometry(slab, { depth: 0.09, bevelEnabled: false, curveSegments: 12 }), [
-      lambert(tex, 0xb4a496),
-      lambert(null, 0x4a3320),
+      lambert(tex, 0xe6dcd2),
+      lambert(null, kind === 'pedra' ? 0x5a544c : 0x4a3320),
     ]),
   );
   const runeMat = new THREE.MeshBasicMaterial({ map: runeTexture(), transparent: true, alphaTest: 0.5, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
@@ -980,8 +1005,9 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
   g.add(slabG);
 
   // corredor atrás da porta
-  // com parede grossa (`thick`), o corredor começa onde a ombreira termina: os dois planos no mesmo lugar piscavam (§67)
-  const t0 = o.thick ?? 0;
+  // com parede grossa (`thick`), o corredor começa onde a ombreira termina: os dois planos no mesmo lugar piscavam (§67); e nunca antes do fim
+  // da garganta da ranhura (§189: as paredes e o teto do corredor tampavam a fresta)
+  const t0 = throat;
   const CL = CORRIDOR - t0;
   const cm = lambert(brickTexture([CL / T, ARCH_TOP / T], 0.85, 71, theme));
   const ceilM = lambert(brickTexture([(2 * DW) / T, CL / T], 0.7, 72, theme));
@@ -1038,6 +1064,7 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
     zEnd,
     exit,
     setOpen(v: number) {
+      if (DOOR_PEEK.v !== null) v = DOOR_PEEK.v;
       slabG.position.y = v * (ARCH_TOP + 0.2);
       // aberta de todo, a laje some: lá em cima ela fica atrás da parede e acima do teto do corredor, e em parede fina ou mais baixa que
       // ela (5,5 m) ela aparecia por cima, "dentro" da parede (varredura do cenógrafo, DESIGN.md §67)

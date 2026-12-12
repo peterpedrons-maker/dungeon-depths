@@ -29,7 +29,7 @@ import type { SceneOptions, Tool } from './api';
 import type { PassPhase } from './kinds';
 import type { ScribePose } from '../scribe';
 import type { SketchKind } from '../sketch';
-import type { dieSketchBlend } from '../textures';
+import type { dieSketchBlend } from '../dietex';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface FrameCtx {

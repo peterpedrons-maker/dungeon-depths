@@ -1,9 +1,11 @@
 // O dado da mão tem vida: olha para as coisas, pisca, se assusta, vibra de alegria, cochila quando o jogador fica parado; olha de canto,
-// mexe as sobrancelhas e suspira de leve, sempre com a expressão NEUTRA (DESIGN.md §51 e §80).
+// mexe as sobrancelhas e suspira de leve (DESIGN.md §51 e §80). E faz CARAS (§190; antes era sempre neutro): qual cara em cada momento
+// está em dieexpr.ts; a troca de uma cara para outra é sempre por um piscar.
 // Aqui fica só a "alma" (estado e molas); o motor (`scene.ts`) diz para onde há algo interessante e o que aconteceu, e aplica o resultado.
 // Tudo é sutil de propósito: pequenas inclinações, um pulinho, o brilho das gemas. Ver DESIGN.md §23.
 
 import * as THREE from 'three';
+import { CONVERSA, EVENTO, FALA, FALA_SECS, SONO, type DieEvent, type Expr } from './dieexpr';
 
 export type Reaction = 'flinch' | 'perk' | 'joy' | 'shake' | 'thump' | 'sad';
 
@@ -37,9 +39,9 @@ export interface LifeOut {
   look: RostoMove;
 }
 
-// O ROSTO VIVO (pedido do Pedro): tudo mexe, mas a expressão é SEMPRE NEUTRA. A boca é sempre uma linha reta (abre e fecha como fenda, aperta,
-// desliza para o lado), nunca vira sorriso nem tristeza; as pálpebras semicerram (foco, sono, piscar pela metade), o nariz funga, as
-// sobrancelhas sobem num lampejo de atenção. Nada disso diz "feliz" ou "triste": só que ele está vivo.
+// O ROSTO VIVO (pedido do Pedro): tudo mexe por cima da CARA do momento (§190). A boca abre e fecha como fenda, aperta, desliza para o
+// lado; as pálpebras semicerram (foco, sono, piscar pela metade), o nariz funga, as sobrancelhas sobem num lampejo de atenção. Esses
+// gestos não dizem "feliz" ou "triste" (quem diz é a cara, `expr`): só que ele está vivo.
 export interface RostoMove {
   x: number; // para onde os olhos apontam (-1 a 1; +x direita, +y cima)
   y: number;
@@ -54,6 +56,7 @@ export interface RostoMove {
   br: number;
   side: number; // -1..1: olhar DE CANTO (só as íris vão ao canto; o rosto não acompanha)
   iris: number; // -1..0: a íris se fecha (luz forte)
+  expr: Expr; // a cara (§190): só muda com os olhos fechados (um piscar)
 }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -116,7 +119,7 @@ export class DieLife {
   private yawned = false;
   private flash = 0; // lampejo das sobrancelhas
   private squint = 0;
-  // o rosto mais vivo (DESIGN.md §80; pedido do Pedro): sem mudar a emoção, que continua NEUTRA
+  // o rosto mais vivo (DESIGN.md §80; pedido do Pedro): os gestinhos não mudam a cara (a cara é a do mapa, §190)
   private sideT = 6; // olhar de canto
   private sideOn = 0;
   private sideDir = 1;
@@ -133,9 +136,42 @@ export class DieLife {
   private sighT = 22; // o leve suspiro
   private sighS = -1; // > = 0: segundos dentro do suspiro
   private sighBody = 0; // o peito do suspiro (sobe ao puxar o ar, desce ao soltar)
+  // a CARA (§190): a que se quer agora (por um evento ou uma fala, por `exprLeft` segundos) e a que está à vista; a troca espera um piscar
+  private exprWant: Expr = 'neutro';
+  private exprLeft = 0;
+  private exprShown: Expr = 'neutro';
+  private exprSwap = 0; // > 0: piscando para trocar de cara (no meio do piscar a cara troca)
   private q = new THREE.Quaternion();
   private e = new THREE.Euler();
-  out: LifeOut = { quat: this.q, dx: 0, dy: 0, scale: 1, glow: 1, look: { x: 0, y: 0, brow: 0, closed: false, mouth: 0, mx: 0, mw: 0, squint: 0, nose: false, bl: 0, br: 0, side: 0, iris: 0 } };
+  out: LifeOut = { quat: this.q, dx: 0, dy: 0, scale: 1, glow: 1, look: { x: 0, y: 0, brow: 0, closed: false, mouth: 0, mx: 0, mw: 0, squint: 0, nose: false, bl: 0, br: 0, side: 0, iris: 0, expr: 'neutro' } };
+
+  // ── AS CARAS (o mapa evento → cara está em dieexpr.ts) ──
+  // um momento do jogo: a cara do mapa, pelo tempo do mapa
+  mood(ev: DieEvent) {
+    const m = EVENTO[ev];
+    if (m) this.expr(m.expr, m.secs);
+  }
+  // uma cara direto (testes, cenas)
+  expr(e: Expr, secs = 3) {
+    this.exprWant = e;
+    this.exprLeft = secs;
+  }
+  // uma fala do dado: a 1ª palavra da fala que está na tabela FALA decide a cara; `joy` (as comemorações) é alegria
+  speak(glyphs: readonly string[], joy = false) {
+    if (joy) return this.expr('alegria', FALA_SECS);
+    for (const g of glyphs) {
+      const e = FALA[g];
+      if (e) return this.expr(e, FALA_SECS);
+    }
+  }
+  // uma conversa solta (a chave do CHAT de scene.ts): a cara da tabela CONVERSA, se houver
+  chat(key: string) {
+    const ev = CONVERSA[key];
+    if (ev) this.mood(ev);
+  }
+  get exprNow(): Expr {
+    return this.exprShown;
+  }
 
   // volta tudo ao repouso (a tela inicial ou a de carregamento acabaram de aparecer: nada de molas ainda chegando ao lugar)
   settle() {
@@ -147,6 +183,8 @@ export class DieLife {
     this.sighBody = 0;
     this.idleT = 0;
     this.sleep = 0;
+    this.exprWant = this.exprShown = 'neutro';
+    this.exprLeft = this.exprSwap = 0;
   }
   // quanto do `dy` de agora é o peito do suspiro (no chão, a tela inicial tira: o dado não flutua, só "enche")
   get sighDy() {
@@ -236,7 +274,10 @@ export class DieLife {
     // ── cochilo: parado por muito tempo, o dado vai dormindo ──
     if (i.idle && !i.busy) this.idleT += dt;
     else {
-      if (this.sleep > 0.6 && !i.idle) this.hopV = Math.max(this.hopV, 2.2); // acordou com o movimento
+      if (this.sleep > 0.6 && !i.idle) {
+        this.hopV = Math.max(this.hopV, 2.2); // acordou com o movimento
+        this.mood('acordou');
+      }
       this.idleT = 0;
     }
     const sleepGoal = this.idleT > (i.sleepAfter ?? 40) ? 1 : 0;
@@ -306,6 +347,24 @@ export class DieLife {
       if (this.dbl < 0) this.blink = 1;
     }
     this.blink = Math.max(0, this.blink - dt * 7);
+
+    // ── a CARA: a que se quer agora; a troca é um piscar (os olhos fecham, a cara troca no meio, os olhos abrem com a cara nova) ──
+    this.exprLeft = Math.max(0, this.exprLeft - dt);
+    const want: Expr = this.sleep > 0.35 ? SONO : this.exprLeft > 0 ? this.exprWant : 'neutro';
+    const SWAP = 0.2;
+    if (want !== this.exprShown && this.exprSwap <= 0) {
+      if (this.sleep > 0.6) this.exprShown = want; // (de olhos fechados, dormindo: troca sem piscar)
+      else {
+        this.exprSwap = SWAP;
+        this.blink = Math.max(this.blink, 1); // (as gemas apagam junto, como num piscar de verdade)
+      }
+    }
+    if (this.exprSwap > 0) {
+      const was = this.exprSwap;
+      this.exprSwap -= dt;
+      if (was > SWAP / 2 && this.exprSwap <= SWAP / 2) this.exprShown = want;
+      // (se a cara pedida mudou de novo depois do meio do piscar, o próximo quadro pisca outra vez)
+    }
 
     // ── os olhos: sacadas e olhadelas ──
     const awake = this.sleep < 0.5 && !this.shake;
@@ -481,7 +540,8 @@ export class DieLife {
     this.out.look.x = clamp(this.eyeX, -1, 1);
     this.out.look.y = clamp(this.eyeY, -1, 1);
     this.out.look.brow = clamp(this.boost * 0.9 + this.lean * 0.8 + this.out.look.y * 0.5 - this.sleep * 0.8 - this.droop + this.flash * 1.2 + (this.yawn > 0 ? 0.6 : 0), -1, 1);
-    this.out.look.closed = this.blink > 0.5 || this.sleep > 0.6;
+    this.out.look.closed = this.blink > 0.5 || this.sleep > 0.6 || this.exprSwap > 0;
+    this.out.look.expr = this.exprShown;
     this.out.look.mouth = asleep && this.yawn <= 0 ? 0 : this.mouth;
     this.out.look.mx = this.mx;
     this.out.look.mw = this.mw;

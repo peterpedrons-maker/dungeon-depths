@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { dieRostoCanvas, type RostoLook } from '../scene/textures';
+import { dieRostoCanvas, type RostoLook } from '../scene/dietex';
 import { FACES } from '../faces';
 import { T, tx } from '../i18n';
 

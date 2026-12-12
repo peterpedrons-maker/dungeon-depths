@@ -9,7 +9,8 @@ import { makePuffs } from './puffs';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { T, tx, type Text } from '../i18n';
 import { roomTitle } from '../story/roomnames';
-import { dieSketchBlend, flameFrames, soapSideTexture, soapTipTexture, soapWrapTexture } from './textures';
+import { flameFrames, soapSideTexture, soapTipTexture, soapWrapTexture } from './textures';
+import { dieSketchBlend } from './dietex';
 import { Chalk } from './chalk';
 import { Sfx } from './audio';
 import { Place } from './place';
@@ -871,6 +872,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       talkGlow = 0;
       selectFace(a.face); // a face nova na mão, com o glifo dela acendendo no dado (DESIGN.md §147)
       life.react('joy');
+      life.mood('achado');
       saveIn = Math.min(saveIn, 1.5);
       a.on('done');
     }
@@ -1396,6 +1398,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const lines = CHAT[key];
     if (!lines) return;
     chatter.say(lines[chatN++ % lines.length]);
+    life.chat(key); // (a cara da conversa, dieexpr.ts: a da fala ou a da tabela CONVERSA)
     chatCool = 45 + Math.random() * 45;
     handTalk = 1;
     handPop = Math.max(handPop, 0.5);
@@ -1483,8 +1486,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     titleMood: (m: 'new' | 'quit' | null) => {
       if (m === titleMood) return;
       titleMood = m;
-      if (m === 'new') life.react('perk');
-      else if (m === 'quit') life.react('sad');
+      if (m === 'new') {
+        life.react('perk');
+        life.mood('menu_novo');
+      } else if (m === 'quit') {
+        life.react('sad');
+        life.mood('menu_sair');
+      }
     },
     titleCredits: (on: boolean) => {
       titleCreditsOn = on;

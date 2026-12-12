@@ -8,6 +8,7 @@ import { drip } from '../arch';
 import { puddleTexture } from '../textures';
 import { CORRIDOR, DW } from '../kit';
 import { Place, QUARTER } from '../place';
+import { setPatinaFloor } from '../patina';
 import { buildConnector, corridorEnd, route, type Connector, type XZ } from '../connector';
 import { PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace } from '../plan';
 import { shortRoom, type MapLink, type MapRoom, type World } from '../../story/worldmap';
@@ -121,6 +122,7 @@ export function createWorld(cx: WorldCtx) {
         pl.set(q, doorW.x + dW.x * CORRIDOR - enW.x, pl.pos.y, doorW.z + dW.z * CORRIDOR - enW.z);
       }
       pl.apply(room.group);
+      setPatinaFloor(room.group, pl.pos.y); // (o pé das paredes ganha a faixa suja, DESIGN.md §188)
       if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
       cx.scene.add(room.group);
       cx.rooms.push(room);
