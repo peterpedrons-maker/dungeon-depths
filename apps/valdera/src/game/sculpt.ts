@@ -179,6 +179,21 @@ const AO_STEPS = [0.012, 0.028, 0.055];
 export interface SculptOpts {
   groups?: Prim[][];
   k?: number;
+  // camada de textura de detalhe por cor (DETAIL.*); padrão: roupa de personagem
+  texFn?: (hex: string, shine: number) => number;
+}
+
+// textura de detalhe da roupa pela cor: metal onde brilha, couro nos marrons escuros, pano no
+// resto; pele e cabelo claro ficam lisos
+const hslT = { h: 0, s: 0, l: 0 };
+const tmpT = new THREE.Color();
+export function charTex(hex: string, shine: number): number {
+  if (shine > 0.01) return 7; // metal
+  tmpT.set(hex).getHSL(hslT);
+  const h = hslT.h * 360;
+  if (h >= 10 && h <= 45 && hslT.s > 0.2) return hslT.l < 0.42 ? 6 : 0; // couro / pele
+  if (hslT.s < 0.12) return hslT.l < 0.25 ? 6 : 5;
+  return 5; // pano
 }
 export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32, opts: SculptOpts = {}): THREE.BufferGeometry {
   const groups = opts.groups;
@@ -334,6 +349,8 @@ export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32, opts: Sc
   const colors = new Float32Array(nv * 3);
   const mids = new Float32Array(nv);
   const shine = new Float32Array(nv);
+  const texA = new Float32Array(nv);
+  const texFn = opts.texFn ?? charTex;
   const col = new THREE.Color();
   const solids = prims.filter((p) => !p.paint && !p.sub);
   const paints = prims.filter((p) => p.paint);
@@ -353,6 +370,7 @@ export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32, opts: Sc
     for (const p of paints) if (primDist(p, x, y, z) < 0) hex = p.color;
     mids[i] = materialId(hex);
     shine[i] = SHINY.get(hex.toLowerCase()) ?? 0;
+    texA[i] = texFn(hex, shine[i]);
     col.set(hex).convertSRGBToLinear();
     // oclusão de cavidade assada: amostra o campo ao longo da normal — dobras, encaixes de
     // placa e o vão entre peças escurecem, dando volume que a luz chapada sozinha não dá
@@ -369,6 +387,7 @@ export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32, opts: Sc
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   geo.setAttribute("mid", new THREE.BufferAttribute(mids, 1));
   geo.setAttribute("shine", new THREE.BufferAttribute(shine, 1));
+  geo.setAttribute("tex", new THREE.BufferAttribute(texA, 1));
   if (groups) {
     const grp = new Float32Array(nv);
     for (let i = 0; i < nv; i++) {

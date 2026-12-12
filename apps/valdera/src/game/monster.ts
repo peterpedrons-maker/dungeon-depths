@@ -278,6 +278,7 @@ const SCULPT: Record<string, { voxel: number; k: number; blend: number }> = {
 };
 
 const geoCache = new Map<string, Geos>();
+const FURHSL = { h: 0, s: 0, l: 0 };
 function geometries(kind: string): Geos {
   let g = geoCache.get(kind);
   if (!g) {
@@ -291,7 +292,9 @@ function geometries(kind: string): Geos {
       groups.push(l.lower.map((p) => shift(p, addV(l.hip, l.knee))));
     });
     def.tail.forEach((t, i) => groups.push(t.map((p) => shift(p, bones[2 + def.legs.length * 2 + i].at))));
-    const geo = sculpt(groups.flat(), cfg.voxel, 0.18, { groups, k: cfg.k });
+    // pelo no corpo todo; dente, garra e olho ficam lisos
+    const fur = (hex: string) => (new THREE.Color(hex).getHSL(FURHSL).l > 0.82 || FURHSL.s > 0.6 ? 0 : 12);
+    const geo = sculpt(groups.flat(), cfg.voxel, 0.18, { groups, k: cfg.k, texFn: fur });
     skinQuadruped(geo, bones, cfg.blend);
     g = { def, skin: geo, jaw: sculpt(def.jaw, 0.014, 0.18) };
     geoCache.set(kind, g);

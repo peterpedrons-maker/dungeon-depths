@@ -153,6 +153,7 @@ export function skin(g: Geo, bones: string[], color: string | null, sharp = 4): 
   // material por vértice (traço interno e brilho); peças sem escultura (capa) ficam sem
   if (!g.attributes.mid) g.setAttribute("mid", new THREE.BufferAttribute(new Float32Array(n), 1));
   if (!g.attributes.shine) g.setAttribute("shine", new THREE.BufferAttribute(new Float32Array(n), 1));
+  if (!g.attributes.tex) g.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(n), 1));
   if (color) {
     const c = new THREE.Color(color).convertSRGBToLinear();
     const colors = new Float32Array(n * 3);
@@ -270,6 +271,7 @@ export function skinGroups(g: Geo, boneLists: string[][], sharp = 4): Geo {
   g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeight, 4));
   if (!g.attributes.mid) g.setAttribute("mid", new THREE.BufferAttribute(new Float32Array(n), 1));
   if (!g.attributes.shine) g.setAttribute("shine", new THREE.BufferAttribute(new Float32Array(n), 1));
+  if (!g.attributes.tex) g.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(n), 1));
   return g;
 }
 
@@ -367,6 +369,7 @@ function carved(prims: Prim[], voxel: number): Geo {
   const g = sculpt(prims, voxel).toNonIndexed();
   g.deleteAttribute("mid"); // armas se juntam com peças sem esses atributos
   g.deleteAttribute("shine");
+  g.deleteAttribute("tex");
   return g;
 }
 

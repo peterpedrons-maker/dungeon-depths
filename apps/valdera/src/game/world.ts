@@ -2,11 +2,12 @@ import * as THREE from "three";
 import { PIXEL_TEXTURES, animeMaterial, applyTexFilter } from "./materials";
 import {
   barrelGeo, berryBushGeo, birchGeo, boatGeo, bushGeo, cartGeo, crateGeo, fernGeo, flowerGeo, hayGeo, lampPostGeo, lilyGeo,
-  logGeo, merge, mushroomGeo, oakGeo, paintGround, piece, pineGeo, plankTexture, plasterTexture, reedGeo, rockGeo, rng,
-  scarecrowGeo, shrineGeo, stoneTexture, stumpGeo, texturedBox, tuftGeo, wheatGeo, woodpileGeo,
+  logGeo, merge, mushroomGeo, oakGeo, type TreeGeo, paintGround, piece, pineGeo, reedGeo, rockGeo, rng,
+  scarecrowGeo, shrineGeo, stumpGeo, texturedBox, tuftGeo, wheatGeo, woodpileGeo,
 } from "./props";
 import { ObstacleGrid, type Obstacle } from "../sim/collision";
 import { buildWater } from "./water";
+import { DETAIL, leafTexture, stoneBlockTexture } from "./detail";
 import {
   BRIDGE, CAMP, FARM, MAP_HALF, MILL, NORTH_EXIT, PLAYER_START as START, SPAWN_ZONES, STONES, WALL_Z, WHEAT_FIELDS,
   PIER, SHALLOW, forest, inWheat, nearestRoad, onPier, onRoad, plaza, roadX, water, waterAt,
@@ -66,6 +67,22 @@ function variants(make: (seed: number) => THREE.BufferGeometry, seeds: number[])
   };
 }
 
+// árvores: tronco/galhos (material normal) + cartões de folha recortada (material com alpha test),
+// as duas malhas instanciadas com as mesmas matrizes
+function treeVariants(make: (seed: number) => TreeGeo, seeds: number[]) {
+  const geos = seeds.map(make);
+  const lists: THREE.Matrix4[][] = seeds.map(() => []);
+  return {
+    add: (m: THREE.Matrix4, r: number) => lists[Math.floor(r * geos.length) % geos.length].push(m),
+    build: (g: THREE.Group, mat: THREE.Material, leafMat: THREE.Material) =>
+      geos.forEach((geo, i) => {
+        if (!lists[i].length) return;
+        g.add(instanced(geo.wood, mat, lists[i], true, DRAW.big));
+        if (geo.leaves) g.add(instanced(geo.leaves, leafMat, lists[i], true, DRAW.big));
+      }),
+  };
+}
+
 const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, ry = 0, shadow = true) => {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
@@ -106,7 +123,7 @@ class GroundChunks {
       t.colorSpace = THREE.SRGBColorSpace;
       applyTexFilter(t);
       PIXEL_TEXTURES.add(t);
-      const mat = animeMaterial({ vertexColors: false });
+      const mat = animeMaterial({ vertexColors: false, ground: true });
       mat.map = t;
       const m = new THREE.Mesh(this.plane, mat);
       m.position.set(c.ix * GCH + GCH / 2, -0.05, c.iz * GCH + GCH / 2);
@@ -178,7 +195,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   const mat = animeMaterial({ vertexColors: true });
 
   // ---- chão: plano de base (enquanto os blocos pintados não chegam) + blocos
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 900, MAP_HALF * 2 + 900).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#739c52" }));
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 900, MAP_HALF * 2 + 900).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#739c52", ground: true }));
   base.position.y = -0.08;
   base.receiveShadow = true;
   g.add(base);
@@ -208,8 +225,9 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   }
 
   // ---- muralha de Tresvias (sul): pedra com ameias, torres redondas com telhado e o portão
-  const stoneMat = animeMaterial({ vertexColors: false });
-  stoneMat.map = stoneTexture();
+  // pedra em fiadas pintada (resolução alta) + rachaduras de detalhe por cima
+  const stoneMat = animeMaterial({ vertexColors: false, detail: DETAIL.stone });
+  stoneMat.map = stoneBlockTexture();
   {
     // muralha e torres mais altas (escala oldschool): só cresce pra cima, a base continua igual
     const wallG = new THREE.Group();
@@ -230,9 +248,9 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     wallMesh.receiveShadow = true;
     wallG.add(wallMesh);
 
-    const towerMat = animeMaterial({ vertexColors: false });
-    towerMat.map = stoneTexture().clone();
-    towerMat.map.repeat.set(5, 3.2);
+    const towerMat = animeMaterial({ vertexColors: false, detail: DETAIL.stone });
+    towerMat.map = stoneBlockTexture().clone();
+    towerMat.map.repeat.set(2.5, 1.6);
     towerMat.map.needsUpdate = true;
     const roofParts: THREE.BufferGeometry[] = [];
     const towerGeo = new THREE.CylinderGeometry(1.6, 1.75, 6.4, 12);
@@ -242,7 +260,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
         const a = (i / 10) * Math.PI * 2;
         roofParts.push(piece(new THREE.BoxGeometry(0.5, 0.5, 0.4), "#8a8694", { p: [tx + Math.cos(a) * 1.5, 6.55, WALL_Z + Math.sin(a) * 1.5], r: [0, -a, 0], top: "#a29eac" }));
       }
-      roofParts.push(piece(new THREE.ConeGeometry(2.0, 2.6, 12), "#3e4a6e", { p: [tx, 8.0, WALL_Z], top: "#5a6a96", vary: 0.1 }));
+      roofParts.push(piece(new THREE.ConeGeometry(2.0, 2.6, 12), "#3e4a6e", { tex: DETAIL.shingle, p: [tx, 8.0, WALL_Z], top: "#5a6a96", vary: 0.1 }));
       roofParts.push(piece(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 4), "#3a2a20", { p: [tx, 9.6, WALL_Z] }));
       roofParts.push(piece(new THREE.BoxGeometry(0.6, 0.35, 0.03), "#2f5fd0", { p: [tx + 0.3, 9.95, WALL_Z] }));
       for (const side of [1, -1]) {
@@ -257,8 +275,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     const roofMesh = new THREE.Mesh(merge(roofParts), mat);
     roofMesh.castShadow = true;
     wallG.add(roofMesh);
-    const gateMat = animeMaterial({ vertexColors: false });
-    gateMat.map = plankTexture();
+    const gateMat = animeMaterial({ vertexColors: false, color: "#8a6440", detail: DETAIL.wood });
     wallG.add(new THREE.Mesh(texturedBox(4.6, 3.7, 0.3, new THREE.Vector3(0, 1.8, WALL_Z + 0.3), 4.6), gateMat));
 
     const flameGeo = new THREE.OctahedronGeometry(0.14, 0);
@@ -299,9 +316,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   sign(NORTH_EXIT.x + 3, NORTH_EXIT.z + 6, 0.4);
 
   // ---- Sítio do Moleiro: casa, moinho, poço, feno e espantalhos
-  const plaster = animeMaterial({ vertexColors: false });
-  plaster.map = plasterTexture();
-  plaster.map.repeat.set(3, 2);
+  const plaster = animeMaterial({ vertexColors: false, color: "#e6dcc4", detail: DETAIL.plaster });
   {
     const hx = FARM.x, hz = FARM.z;
     const W = 7, D = 5, H = 3;
@@ -312,7 +327,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     const rp: THREE.BufferGeometry[] = [];
     const ang = Math.atan2(2.2, W / 2);
     const roofLen = Math.hypot(W / 2, 2.2) + 0.7;
-    for (const s of [-1, 1]) rp.push(piece(new THREE.BoxGeometry(roofLen, 0.2, D + 1.0), "#8a3a2e", { p: [s * (W / 4), H + 1.2, 0], r: [0, 0, s * -ang], top: "#b04a36", jitter: 0.02, vary: 0.12 }));
+    for (const s of [-1, 1]) rp.push(piece(new THREE.BoxGeometry(roofLen, 0.2, D + 1.0), "#8a3a2e", { tex: DETAIL.shingle, p: [s * (W / 4), H + 1.2, 0], r: [0, 0, s * -ang], top: "#b04a36", jitter: 0.02, vary: 0.12 }));
     // enxaimel: vigas escuras nos cantos, no meio e no alto das paredes
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) rp.push(piece(new THREE.BoxGeometry(0.22, H, 0.22), "#4e3422", { p: [sx * (W / 2 - 0.05), H / 2, sz * (D / 2 - 0.05)] }));
     for (const sz of [-1, 1]) {
@@ -341,7 +356,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
       piece(new THREE.CylinderGeometry(0.7, 0.7, 0.05, 10), "#2a4a5a", { p: [0, 0.78, 0] }),
       piece(new THREE.BoxGeometry(0.12, 1.8, 0.12), "#5e4129", { p: [0.75, 1.3, 0] }),
       piece(new THREE.BoxGeometry(0.12, 1.8, 0.12), "#5e4129", { p: [-0.75, 1.3, 0] }),
-      piece(new THREE.ConeGeometry(1.25, 0.8, 4), "#8a3a2e", { p: [0, 2.55, 0], r: [0, Math.PI / 4, 0], top: "#b04a36" }),
+      piece(new THREE.ConeGeometry(1.25, 0.8, 4), "#8a3a2e", { tex: DETAIL.shingle, p: [0, 2.55, 0], r: [0, Math.PI / 4, 0], top: "#b04a36" }),
       piece(new THREE.CylinderGeometry(0.08, 0.08, 1.5, 6), "#6a4a2e", { p: [0, 1.75, 0], r: [0, 0, Math.PI / 2] }),
     ]);
     g.add(mesh(well, mat, hx - 7, -0.05, hz + 5));
@@ -349,16 +364,14 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
 
     // moinho
     const mill = new THREE.Group();
-    const pm = animeMaterial({ vertexColors: false });
-    pm.map = plasterTexture();
-    pm.map.repeat.set(4, 3);
+    const pm = animeMaterial({ vertexColors: false, color: "#e2d8c2", detail: DETAIL.plaster });
     mill.add(mesh(new THREE.CylinderGeometry(1.25, 1.75, 5.6, 8), pm, 0, 2.8, 0));
     mill.add(
       mesh(
         merge([
           piece(new THREE.CylinderGeometry(1.8, 1.85, 0.35, 8), "#7a7480", { p: [0, 0.17, 0], top: "#8e8896" }),
           piece(new THREE.CylinderGeometry(1.32, 1.32, 0.18, 8), "#5e4129", { p: [0, 5.6, 0] }),
-          piece(new THREE.ConeGeometry(1.75, 2.0, 8), "#8a3a2e", { p: [0, 6.65, 0], top: "#b04a36", jitter: 0.04, vary: 0.1 }),
+          piece(new THREE.ConeGeometry(1.75, 2.0, 8), "#8a3a2e", { tex: DETAIL.shingle, p: [0, 6.65, 0], top: "#b04a36", jitter: 0.04, vary: 0.1 }),
           piece(new THREE.BoxGeometry(0.85, 1.4, 0.2), "#5e4129", { p: [0, 0.85, 1.62] }),
           piece(new THREE.BoxGeometry(0.5, 0.55, 0.16), "#3a2a3a", { p: [0, 3.4, 1.42] }),
           piece(new THREE.BoxGeometry(0.5, 0.55, 0.16), "#3a2a3a", { p: [0, 3.4, -1.42] }),
@@ -435,7 +448,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
       [-1, 4.5, 2.6, "#a88a62"],
     ];
     for (const [dx, dz, ry, col] of tents) {
-      parts.push(piece(new THREE.ConeGeometry(1.8, 2.3, 4), col, { p: [dx, 1.12, dz], r: [0, ry + Math.PI / 4, 0], top: "#d8c89a", jitter: 0.05, vary: 0.1 }));
+      parts.push(piece(new THREE.ConeGeometry(1.8, 2.3, 4), col, { tex: DETAIL.cloth, p: [dx, 1.12, dz], r: [0, ry + Math.PI / 4, 0], top: "#d8c89a", jitter: 0.05, vary: 0.1 }));
       parts.push(piece(new THREE.ConeGeometry(0.6, 1.4, 3), "#3a2a20", { p: [dx + Math.sin(ry) * 1.05, 0.68, dz + Math.cos(ry) * 1.05], r: [0, ry, 0], s: [1, 1, 0.3] }));
       parts.push(piece(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 4), "#5e4129", { p: [dx, 1.4, dz] }));
       block(CAMP.x + dx, CAMP.z + dz, 1.5);
@@ -616,9 +629,12 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     Math.hypot(x - FARM.x, z - FARM.z) < 14 ||
     Math.hypot(x - MILL.x, z - MILL.z) < 6;
 
-  const pines = variants(pineGeo, [3, 8, 21]);
-  const oaks = variants(oakGeo, [5, 12, 30]);
-  const birches = variants(birchGeo, [7, 19]);
+  const pines = treeVariants(pineGeo, [3, 8, 21]);
+  const oaks = treeVariants(oakGeo, [5, 12, 30]);
+  const birches = treeVariants(birchGeo, [7, 19]);
+  const leafMat = animeMaterial({ vertexColors: true });
+  leafMat.map = leafTexture();
+  leafMat.alphaTest = 0.45;
   for (let i = 0; i < 16000; i++) {
     const x = (rnd() - 0.5) * (MAP_HALF * 2 + 24), z = -MAP_HALF - 12 + rnd() * (WALL_Z - 6 + MAP_HALF + 12);
     const f = forest(x, z);
@@ -636,9 +652,9 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     (kind === 0 ? pines : kind === 1 ? oaks : birches).add(mtx(x, -0.05, z, s, rnd() * 6.28), rnd());
     block(x, z, r);
   }
-  pines.build(g, mat);
-  oaks.build(g, mat);
-  birches.build(g, mat);
+  pines.build(g, mat, leafMat);
+  oaks.build(g, mat, leafMat);
+  birches.build(g, mat, leafMat);
 
   const rocks = variants(rockGeo, [3, 4, 5, 15, 26, 27]);
   for (let i = 0; i < 170; i++) {

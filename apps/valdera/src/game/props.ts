@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { PIXEL_TEXTURES, applyTexFilter } from "./materials";
+import { DETAIL } from "./detail";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 // Modelos de cenário em low-poly facetado (faces chapadas + cor por vértice). Com o cel shading
@@ -15,6 +16,20 @@ export interface PieceOpts {
   top?: string; // cor no topo da peça (gradiente vertical)
   vary?: number; // variação de tom por face
   moss?: string; // cor nas faces voltadas pra cima
+  tex?: number; // camada de textura de detalhe (DETAIL.*); sem isso, escolhe pela cor
+}
+
+// textura de detalhe pela cor da peça (cinza = pedra, verde = folhagem, marrom = madeira...)
+const hsl = { h: 0, s: 0, l: 0 };
+function texFor(color: string): number {
+  new THREE.Color(color).getHSL(hsl);
+  const h = hsl.h * 360;
+  if (hsl.l > 0.86) return DETAIL.plaster;
+  if (hsl.s < 0.16) return DETAIL.stone;
+  if (h >= 70 && h <= 170) return DETAIL.foliage;
+  if (h >= 15 && h < 48) return hsl.l < 0.5 ? DETAIL.wood : DETAIL.grass;
+  if (h >= 48 && h < 70) return DETAIL.grass;
+  return DETAIL.cloth;
 }
 
 export function rng(seed: number) {
@@ -83,6 +98,7 @@ export function piece(src: THREE.BufferGeometry, color: string, o: PieceOpts = {
     }
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(pos.count).fill(o.tex ?? texFor(color)), 1));
   return g;
 }
 
@@ -98,12 +114,46 @@ function limb(a: V3, b: V3, r0: number, r1: number, color: string, seed: number,
   const len = d.length();
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
   const e = new THREE.Euler().setFromQuaternion(q);
-  return piece(cyl(r1, r0, len, 5), color, { p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], r: [e.x, e.y, e.z], top, jitter: r0 * 0.15, seed });
+  return piece(cyl(r1, r0, len, 5), color, { p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], r: [e.x, e.y, e.z], top, jitter: r0 * 0.15, seed, tex: DETAIL.bark });
 }
 
-// Cacho de folhas: um miolo e uns montinhos em volta, pra silhueta ficar recortada (e não uma bola)
-function leafCluster(parts: THREE.BufferGeometry[], c: V3, rad: number, dark: string, light: string, seed: number) {
+// Cartão de folha: um quadrado com a textura de folhas recortadas (alpha test), virado pra um
+// lado qualquer dentro da copa. A normal aponta pra fora do centro do cacho (luz de copa redonda).
+function leafCard(cards: THREE.BufferGeometry[], at: V3, center: V3, size: number, r: () => number, dark: THREE.Color, light: THREE.Color, rad: number) {
+  const g = new THREE.PlaneGeometry(size, size);
+  g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler((r() - 0.5) * 2.4, r() * Math.PI * 2, (r() - 0.5) * 1.2)));
+  g.translate(at[0], at[1], at[2]);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const nrm = g.attributes.normal as THREE.BufferAttribute;
+  const col = new Float32Array(pos.count * 3);
+  const c = new THREE.Color(), v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.set(pos.getX(i) - center[0], (pos.getY(i) - center[1]) * 1.2 + rad * 0.25, pos.getZ(i) - center[2]).normalize();
+    nrm.setXYZ(i, v.x, v.y, v.z);
+    const t = Math.max(0, Math.min(1, (pos.getY(i) - center[1]) / rad * 0.6 + 0.55));
+    c.copy(dark).lerp(light, t).multiplyScalar(0.92 + r() * 0.16);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(pos.count), 1));
+  cards.push(g);
+}
+
+// Cacho de folhas: um miolo e uns montinhos em volta, pra silhueta ficar recortada (e não uma bola).
+// Com `cards`, o miolo fica menor e escuro e a copa vira cartões de folhas recortadas por cima.
+function leafCluster(parts: THREE.BufferGeometry[], c: V3, rad: number, dark: string, light: string, seed: number, cards?: THREE.BufferGeometry[]) {
   const r = rng(seed);
+  if (cards) {
+    parts.push(piece(ico(rad * 0.72, 1), dark, { p: c, s: [1, 0.78, 1], top: light, jitter: rad * 0.2, seed, vary: 0.14, tex: DETAIL.foliage }));
+    const dk = new THREE.Color(dark), lt = new THREE.Color(light);
+    const n = 9 + Math.floor(r() * 4);
+    for (let i = 0; i < n; i++) {
+      const a = r() * Math.PI * 2, el = (r() - 0.35) * 1.6;
+      const d = rad * (0.45 + r() * 0.35);
+      leafCard(cards, [c[0] + Math.cos(a) * Math.cos(el) * d, c[1] + Math.sin(el) * d * 0.8, c[2] + Math.sin(a) * Math.cos(el) * d], c, rad * (1.25 + r() * 0.45), r, dk, lt, rad);
+    }
+    return;
+  }
   parts.push(piece(ico(rad, 1), dark, { p: c, s: [1, 0.8, 1], top: light, jitter: rad * 0.28, seed, vary: 0.14 }));
   const n = 3 + Math.floor(r() * 3);
   for (let i = 0; i < n; i++) {
@@ -115,12 +165,18 @@ function leafCluster(parts: THREE.BufferGeometry[], c: V3, rad: number, dark: st
   }
 }
 
-export function oakGeo(seed: number): THREE.BufferGeometry {
+export interface TreeGeo {
+  wood: THREE.BufferGeometry; // tronco, galhos e miolo da copa
+  leaves: THREE.BufferGeometry | null; // cartões de folha recortada
+}
+
+export function oakGeo(seed: number): TreeGeo {
   const r = rng(seed);
+  const cards: THREE.BufferGeometry[] = [];
   const bark = "#5a3e28", barkT = "#7a5838";
   const H = 1.5 + r() * 0.3;
   const parts = [
-    piece(cyl(0.16, 0.26, H, 7), bark, { p: [0, H / 2, 0], top: barkT, jitter: 0.05, seed }),
+    piece(cyl(0.16, 0.26, H, 7), bark, { p: [0, H / 2, 0], top: barkT, jitter: 0.05, seed, tex: DETAIL.bark }),
   ];
   // raízes saindo do chão
   for (let i = 0; i < 4; i++) {
@@ -139,16 +195,16 @@ export function oakGeo(seed: number): THREE.BufferGeometry {
     // galhinho lateral
     const mid: V3 = [end[0] * 0.6, (y0 + up) / 2, end[2] * 0.6];
     parts.push(limb(mid, [mid[0] + Math.cos(a + 1.2) * 0.4, mid[1] + 0.35, mid[2] + Math.sin(a + 1.2) * 0.4], 0.04, 0.02, bark, seed + 60 + i));
-    leafCluster(parts, [end[0], end[1] + 0.2, end[2]], 0.58 + r() * 0.16, dark, light, seed * 31 + i);
+    leafCluster(parts, [end[0], end[1] + 0.2, end[2]], 0.58 + r() * 0.16, dark, light, seed * 31 + i, cards);
   }
   // copa de cima
-  leafCluster(parts, [(r() - 0.5) * 0.2, H + 1.45 + r() * 0.2, (r() - 0.5) * 0.2], 0.72, dark, light, seed * 31 + 9);
-  return merge(parts);
+  leafCluster(parts, [(r() - 0.5) * 0.2, H + 1.45 + r() * 0.2, (r() - 0.5) * 0.2], 0.72, dark, light, seed * 31 + 9, cards);
+  return { wood: merge(parts), leaves: merge(cards) };
 }
 
-export function pineGeo(seed: number): THREE.BufferGeometry {
+export function pineGeo(seed: number): TreeGeo {
   const r = rng(seed);
-  const parts = [piece(cyl(0.07, 0.18, 3.6, 6), "#4e3422", { p: [0, 1.8, 0], top: "#634430", seed })];
+  const parts = [piece(cyl(0.07, 0.18, 3.6, 6), "#4e3422", { p: [0, 1.8, 0], top: "#634430", seed, tex: DETAIL.bark })];
   // camadas de galhos caídos: cone baixo e largo com a borda serrilhada e caída, deixando o tronco
   // aparecer entre uma camada e outra
   const tiers = 5;
@@ -171,13 +227,14 @@ export function pineGeo(seed: number): THREE.BufferGeometry {
     parts.push(piece(cone, "#1c4432", { p: [(r() - 0.5) * 0.06, y + h / 2, (r() - 0.5) * 0.06], r: [0, r() * 6.28, 0], top: "#4f8f58", jitter: 0.07, seed: seed * 13 + i, vary: 0.14 }));
   }
   parts.push(piece(new THREE.ConeGeometry(0.22, 0.6, 6), "#2e6a48", { p: [0, 4.05, 0], top: "#5a9a60", seed }));
-  return merge(parts);
+  return { wood: merge(parts), leaves: null };
 }
 
-export function birchGeo(seed: number): THREE.BufferGeometry {
+export function birchGeo(seed: number): TreeGeo {
   const r = rng(seed);
+  const cards: THREE.BufferGeometry[] = [];
   const bark = "#d8d2c4";
-  const parts = [piece(cyl(0.07, 0.13, 2.9, 6), bark, { p: [0, 1.45, 0], top: "#ece8dc", jitter: 0.03, seed })];
+  const parts = [piece(cyl(0.07, 0.13, 2.9, 6), bark, { p: [0, 1.45, 0], top: "#ece8dc", jitter: 0.03, seed, tex: DETAIL.bark })];
   for (let i = 0; i < 7; i++) {
     const y = 0.25 + i * 0.36 + r() * 0.1;
     parts.push(piece(new THREE.BoxGeometry(0.12, 0.035, 0.05), "#3a3430", { p: [Math.cos(i * 2.1) * 0.09, y, Math.sin(i * 2.1) * 0.09], r: [0, i * 2.1, 0], seed: seed + i }));
@@ -188,10 +245,10 @@ export function birchGeo(seed: number): THREE.BufferGeometry {
     const y0 = 1.5 + i * 0.3;
     const end: V3 = [Math.cos(a) * (0.55 + r() * 0.25), y0 + 0.7, Math.sin(a) * (0.55 + r() * 0.25)];
     parts.push(limb([0, y0, 0], end, 0.05, 0.025, bark, seed + 30 + i));
-    leafCluster(parts, end, 0.4 + r() * 0.1, dark, light, seed * 17 + i);
+    leafCluster(parts, end, 0.4 + r() * 0.1, dark, light, seed * 17 + i, cards);
   }
-  leafCluster(parts, [0, 3.2, 0], 0.45, dark, light, seed * 17 + 8);
-  return merge(parts);
+  leafCluster(parts, [0, 3.2, 0], 0.45, dark, light, seed * 17 + 8, cards);
+  return { wood: merge(parts), leaves: merge(cards) };
 }
 
 export function bushGeo(seed: number): THREE.BufferGeometry {
@@ -362,7 +419,7 @@ export function mushroomGeo(seed: number): THREE.BufferGeometry {
 
 export function stumpGeo(seed: number): THREE.BufferGeometry {
   return merge([
-    piece(cyl(0.3, 0.38, 0.45, 8), "#5e4129", { p: [0, 0.22, 0], top: "#6e4c30", jitter: 0.04, seed }),
+    piece(cyl(0.3, 0.38, 0.45, 8), "#5e4129", { p: [0, 0.22, 0], top: "#6e4c30", jitter: 0.04, seed, tex: DETAIL.bark }),
     piece(cyl(0.27, 0.27, 0.02, 8), "#c8a06a", { p: [0, 0.455, 0], seed }),
     piece(cyl(0.14, 0.14, 0.025, 8), "#a87e4e", { p: [0, 0.46, 0], seed }),
   ]);
@@ -370,7 +427,7 @@ export function stumpGeo(seed: number): THREE.BufferGeometry {
 
 export function logGeo(seed: number): THREE.BufferGeometry {
   return merge([
-    piece(cyl(0.22, 0.24, 2.2, 8), "#5e4129", { p: [0, 0.22, 0], r: [0, 0, Math.PI / 2], jitter: 0.03, seed, moss: "#6c8c44" }),
+    piece(cyl(0.22, 0.24, 2.2, 8), "#5e4129", { p: [0, 0.22, 0], r: [0, 0, Math.PI / 2], jitter: 0.03, seed, moss: "#6c8c44", tex: DETAIL.bark }),
     piece(cyl(0.2, 0.2, 0.02, 8), "#c8a06a", { p: [1.11, 0.22, 0], r: [0, 0, Math.PI / 2], seed }),
   ]);
 }
@@ -428,7 +485,7 @@ export function barrelGeo(seed: number): THREE.BufferGeometry {
     b.setZ(i, b.getZ(i) * k);
   }
   parts[0].computeVertexNormals();
-  for (const y of [0.12, 0.74]) parts.push(piece(new THREE.CylinderGeometry(0.33, 0.33, 0.06, 10), IRON, { p: [0, y, 0], top: "#6a6a76" }));
+  for (const y of [0.12, 0.74]) parts.push(piece(new THREE.CylinderGeometry(0.33, 0.33, 0.06, 10), IRON, { p: [0, y, 0], top: "#6a6a76", tex: DETAIL.metal }));
   return merge(parts);
 }
 
@@ -487,7 +544,7 @@ export function shrineGeo(): THREE.BufferGeometry {
     piece(box(0.6, 1.2, 0.45), "#8a8c98", { p: [0, 0.9, 0], top: "#a8aab4", jitter: 0.02 }),
     piece(box(0.36, 0.5, 0.1), "#3a3440", { p: [0, 1.05, 0.2] }),
     piece(new THREE.OctahedronGeometry(0.1, 0), "#f0c84a", { p: [0, 1.05, 0.26], s: [1, 1.3, 0.4] }),
-    piece(new THREE.ConeGeometry(0.55, 0.45, 4), "#8a3a2e", { p: [0, 1.72, 0], r: [0, Math.PI / 4, 0], top: "#b04a36" }),
+    piece(new THREE.ConeGeometry(0.55, 0.45, 4), "#8a3a2e", { tex: DETAIL.shingle, p: [0, 1.72, 0], r: [0, Math.PI / 4, 0], top: "#b04a36" }),
     piece(ico(0.08, 0), "#f4f2ee", { p: [0.25, 0.36, 0.3] }),
     piece(ico(0.07, 0), "#ffd65a", { p: [-0.22, 0.35, 0.28] }),
     piece(cyl(0.04, 0.04, 0.12, 5), "#efe6d2", { p: [0.05, 0.36, 0.3] }),
