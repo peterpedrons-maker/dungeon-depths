@@ -19,6 +19,9 @@ import type { Ctx, Room } from '../types';
 import { T } from '../../i18n';
 
 const FASE = new URLSearchParams(location.search).get('fase') === '2' ? 2 : 1;
+// (&mover=1: a Casa se desfaz EM MOVIMENTO, do 1º momento ao 2º e além, até a galeria inteira; para o trailer, docs/TRAILER_ROTEIRO.md. O avanço
+// vem do relógio, num laço de 16 s, ou, em desenvolvimento, de `__casaFrase = { p }`, de 0 (o 1º momento) a ~1,6 (quase tudo no ar))
+const MOVER = new URLSearchParams(location.search).has('mover');
 const LINES = [
   ['voce', 'acender', 'casa', 'boato'],
   ['pena', 'igual', 'crime', 'boato'],
@@ -178,6 +181,8 @@ export function buildCasaFrase(ctx: Ctx): Room {
     byMat.get(t)!.push({ m, c });
   };
   const center = new THREE.Vector3(0, 1.7, -35.5); // para onde a frase vai (o motor não desenha além de 40 m)
+  if (MOVER) moverCasa(kit, blocks, upd, { texWall, texDressed, texFloor, glyphs, center, r });
+  else {
   for (const b of blocks) {
     const d = dissolve(b);
     const tex = b.kind === 'floor' ? texFloor : b.kind === 'rib' || b.kind === 'pil' ? texDressed : texWall;
@@ -230,6 +235,7 @@ export function buildCasaFrase(ctx: Ctx): Room {
   // os símbolos soltos no ar (brilham: são escrita da Casa, já sem pedra)
   if (quads.length) kit.group.add(glyphCloud(quads, glyphs.tex, 0xffffff, 1));
 
+  }
   // ══ ATRÁS DA PEDRA: AS LINHAS DA SENTENÇA (a parede era escrita) ══
   const strips = LINES.map((l, i) => glyphStrip([l, LINES[(i + 3) % LINES.length]], { ink: CAL, halo: HALO, thick: 2, fade: 0.08, seed: 930 + i }));
   const zA = Z0 - 0.2;
@@ -319,4 +325,173 @@ export function buildCasaFrase(ctx: Ctx): Room {
     reset() {},
     dispose() {},
   };
+}
+
+// ══ A CASA SE DESFAZENDO EM MOVIMENTO (&mover=1) ══
+// A mesma regra dos dois momentos parados, com o avanço `P` no lugar da fase: a frente da dissolução vem do fundo para quem olha; cada bloco
+// segue o caminho de sempre (inteiro → as juntas acordam → solta, gira e escurece com o símbolo na face → só o símbolo no ar), e o símbolo, depois
+// de ir para o meio da galeria, continua voando para o centro e some lá. O sorteio de cada bloco é fixo (nada pisca de um quadro para o outro).
+function moverCasa(
+  kit: Kit,
+  blocks: Block[],
+  upd: ((dt: number, t: number) => void)[],
+  o: { texWall: THREE.Texture; texDressed: THREE.Texture; texFloor: THREE.Texture; glyphs: ReturnType<typeof glyphAtlas>; center: THREE.Vector3; r: () => number },
+) {
+  const { r, center, glyphs } = o;
+  const sm = (a: number, b: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const R = blocks.map((b) => ({
+    nz: fbm(b.p.x * 0.7, b.p.y * 0.7, b.p.z * 0.35, 77, 3) * 0.5,
+    tint: 0.9 + r() * 0.18,
+    out: 0.25 + r() * 0.9,
+    back: r() * 0.8,
+    eu: [r() - 0.5, r() - 0.5, r() - 0.5],
+    gS: Math.floor(r() * 999),
+    gA: Math.floor(r() * 999),
+    joint: r() < 0.6,
+    ax: 0.35 + r() * 0.35,
+    ce: 0.02 + r() * 0.06,
+    cull: r(),
+    roll: r() - 0.5,
+    lag: r() * 0.25,
+  }));
+  const dAt = (b: Block, i: number, P: number) => {
+    const p = b.p;
+    const q = Math.min(1, P);
+    const base = sm(-1 + 2.5 * P, -15 + 6.5 * P, p.z);
+    let d = base * (1.1 + 0.15 * q) + R[i].nz * (0.2 + 0.6 * base) + (p.y / 5) * 0.25 * base + 0.04 * q - R[i].lag * base * 0.3;
+    if (b.kind === 'floor') d -= 0.35 - 0.15 * q;
+    if (b.kind === 'rib' || b.kind === 'pil') d -= 0.12;
+    if (b.kind === 'floor' && Math.hypot((p.x - BRAZ.x) * 1.2, p.z - BRAZ.z) < 2.0) d -= 0.8;
+    if (b.kind === 'rib' && Math.abs(p.z + 10) < 0.1) d -= 0.75 * q;
+    if (b.kind === 'pil' && p.y < 1.2 && (Math.abs(p.z + 6) < 0.1 || Math.abs(p.z + 14) < 0.1)) d -= 0.9 * q;
+    return d;
+  };
+  // a pedra: uma malha por textura, um lugar por bloco (o que já virou símbolo fica com tamanho zero)
+  const texOf = (b: Block) => (b.kind === 'floor' ? o.texFloor : b.kind === 'rib' || b.kind === 'pil' ? o.texDressed : o.texWall);
+  const groups = new Map<THREE.Texture, { im: THREE.InstancedMesh; idx: number[] }>();
+  blocks.forEach((b, i) => {
+    const t = texOf(b);
+    if (!groups.has(t)) groups.set(t, { im: null as unknown as THREE.InstancedMesh, idx: [] });
+    groups.get(t)!.idx.push(i);
+  });
+  const unit = new THREE.BoxGeometry(1, 1, 1);
+  for (const [tex, g] of groups) {
+    g.im = new THREE.InstancedMesh(unit, new THREE.MeshLambertMaterial({ map: tex }), g.idx.length);
+    g.im.frustumCulled = false;
+    g.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    kit.group.add(g.im);
+  }
+  // os símbolos: duas nuvens de quadrados reescritas a cada quadro (os da face da pedra, com luz baixa; os do ar, acesos)
+  const N = blocks.length;
+  const dummy: GlyphQuad[] = [{ p: new THREE.Vector3(), n: new THREE.Vector3(0, 0, 1), s: 0, uv: [0, 0, 0, 0], bob: 0 }];
+  const mkCloud = (bob: boolean) => {
+    const quads = Array.from({ length: N }, () => ({ ...dummy[0], p: new THREE.Vector3(), bob: bob ? 0.05 : 0 }));
+    const m = glyphCloud(quads, glyphs.tex, 0xffffff, 1);
+    (m.geometry.attributes.position as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
+    kit.group.add(m);
+    return m;
+  };
+  const onStone = mkCloud(false);
+  (onStone.material as THREE.MeshBasicMaterial).color.setRGB(0.62, 0.6, 0.56);
+  const inAir = mkCloud(true);
+  const up = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const Rr = new THREE.Vector3();
+  const Uu = new THREE.Vector3();
+  const write = (m: THREE.Mesh, k: number, p: THREE.Vector3 | null, n?: THREE.Vector3, s = 0, roll = 0, uv?: [number, number, number, number]) => {
+    const pos = m.geometry.attributes.position as THREE.BufferAttribute;
+    const uva = m.geometry.attributes.uv as THREE.BufferAttribute;
+    if (!p || !n || !uv || s <= 0) {
+      for (let j = 0; j < 4; j++) pos.setXYZ(k * 4 + j, 0, -50, 0);
+      return;
+    }
+    const nn = n.clone().normalize();
+    up.set(0, 1, 0);
+    if (Math.abs(nn.y) > 0.95) up.set(0, 0, -1);
+    right.crossVectors(up, nn).normalize();
+    up.crossVectors(nn, right).normalize();
+    const cr = Math.cos(roll);
+    const sr = Math.sin(roll);
+    Rr.copy(right).multiplyScalar(cr).addScaledVector(up, sr);
+    Uu.copy(up).multiplyScalar(cr).addScaledVector(right, -sr);
+    const h = s / 2;
+    const C = [[-h, -h], [h, -h], [h, h], [-h, h]];
+    const UV = [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]];
+    for (let j = 0; j < 4; j++) {
+      pos.setXYZ(k * 4 + j, p.x + Rr.x * C[j][0] + Uu.x * C[j][1], p.y + Rr.y * C[j][0] + Uu.y * C[j][1], p.z + Rr.z * C[j][0] + Uu.z * C[j][1]);
+      uva.setXY(k * 4 + j, UV[j][0], UV[j][1]);
+    }
+  };
+  const M = new THREE.Matrix4();
+  const Z = new THREE.Matrix4().makeScale(0, 0, 0);
+  const Q = new THREE.Quaternion();
+  const E = new THREE.Euler();
+  const pp = new THREE.Vector3();
+  const cam = new THREE.Vector3();
+  const slot = new Map<number, [THREE.InstancedMesh, number]>();
+  for (const [, g] of groups) g.idx.forEach((bi, k) => slot.set(bi, [g.im, k]));
+  const col = new THREE.Color();
+  let lastP = -1;
+  upd.push((_dt, t) => {
+    const G = globalThis as Record<string, unknown>;
+    const C = import.meta.env.DEV ? (G.__casaFrase as { p?: number } | undefined) : undefined;
+    const P = C?.p != null ? C.p : Math.min(1.6, ((t % 16) / 14) * 1.6);
+    const tc = import.meta.env.DEV ? (G.__trailerCam as { p: number[] } | undefined) : undefined;
+    if (tc) cam.fromArray(tc.p);
+    else cam.set(0.35, 1.6, 2.2);
+    if (Math.abs(P - lastP) < 1e-5 && !tc) return;
+    lastP = P;
+    blocks.forEach((b, i) => {
+      const rr = R[i];
+      const d = dAt(b, i, P);
+      const [im, k] = slot.get(i)!;
+      write(onStone, i, null);
+      write(inAir, i, null);
+      if (d < 0.25) {
+        im.setMatrixAt(k, M.compose(b.p, b.q, b.s));
+        im.setColorAt(k, col.setRGB(rr.tint, rr.tint, rr.tint));
+        if (d > 0.13 && rr.joint && b.kind !== 'floor') {
+          pp.copy(b.p).addScaledVector(b.n, b.s.z / 2 + 0.012);
+          write(onStone, i, pp, b.n, Math.min(b.s.x, b.s.y) * 0.92 * sm(0.13, 0.17, d), 0, glyphs.uv(rr.gS));
+        }
+        return;
+      }
+      if (d < 0.6) {
+        const kk = (d - 0.25) / 0.35;
+        pp.copy(b.p).addScaledVector(b.n, kk * rr.out);
+        pp.z -= kk * rr.back;
+        Q.copy(b.q).multiply(new THREE.Quaternion().setFromEuler(E.set(rr.eu[0] * kk * 0.9, rr.eu[1] * kk * 0.9, rr.eu[2] * kk * 0.9)));
+        const sc = b.s.clone().multiplyScalar(1 - kk * 0.25);
+        im.setMatrixAt(k, M.compose(pp, Q, sc));
+        im.setColorAt(k, col.setRGB(rr.tint * (1 - kk * 0.35), rr.tint * (1 - kk * 0.35), rr.tint * (1 - kk * 0.3)));
+        const nn = b.n.clone().applyQuaternion(Q.clone().multiply(b.q.clone().invert()));
+        write(onStone, i, pp.clone().addScaledVector(nn, sc.z / 2 + 0.015), nn, Math.min(sc.x, sc.y) * 0.95, 0, glyphs.uv(rr.gS));
+        return;
+      }
+      im.setMatrixAt(k, Z);
+      // só o símbolo: para o meio da galeria, depois para o centro, e some lá
+      const kk = (d - 0.6) / 0.7;
+      if (rr.cull < sm(-9, -17, b.p.z) * 0.93) return;
+      const k1 = Math.min(1, kk);
+      const fly = Math.min(1, k1 * k1 * rr.ce + Math.max(0, kk - 1) ** 2 * 0.55);
+      if (fly > 0.93) return;
+      pp.set(0, 1.7, b.p.z).sub(b.p).multiplyScalar(k1 * rr.ax).add(b.p);
+      pp.lerp(center, fly);
+      if (pp.distanceTo(cam) < 1.4) return;
+      const n = b.n.clone().lerp(new THREE.Vector3(0, 0, 1), 0.45 + k1 * 0.3).normalize();
+      const s = Math.min(0.46, Math.min(b.s.x, b.s.y) * (0.95 - k1 * 0.3)) * (1 - fly * 0.6);
+      write(inAir, i, pp, n, s, rr.roll * k1 * 0.6 + Math.max(0, kk - 1) * rr.roll * 2, glyphs.uv(rr.gA));
+    });
+    for (const [, g] of groups) {
+      g.im.instanceMatrix.needsUpdate = true;
+      if (g.im.instanceColor) g.im.instanceColor.needsUpdate = true;
+    }
+    for (const m of [onStone, inAir]) {
+      m.geometry.attributes.position.needsUpdate = true;
+      m.geometry.attributes.uv.needsUpdate = true;
+    }
+  });
 }

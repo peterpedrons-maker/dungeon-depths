@@ -595,6 +595,7 @@ export function buildJuiz(ctx: Ctx): Room {
 
   // ══ O TEMPO DELE: respirar, falar, calar ══
   const lineEnd = T_RULE + totalUnits * GLYPH_S;
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__juizLinha = { rule: T_RULE, end: lineEnd }; // (o trailer casa o cinzel com o som)
   const T_FADE = lineEnd + 5; // a luz apaga
   const T_CLOSE = lineEnd + 7; // a pedra se fecha
   const SPEECH = lineEnd + 9;
@@ -610,7 +611,7 @@ export function buildJuiz(ctx: Ctx): Room {
   };
   const tipPos = new THREE.Vector3();
   upd.push((dt, t) => {
-    const J = (globalThis as Record<string, unknown>).__juiz as { speak?: number | null; breath?: number | null } | undefined;
+    const J = (globalThis as Record<string, unknown>).__juiz as { speak?: number | null; breath?: number | null; ease?: boolean; semEla?: boolean } | undefined; // (`ease`: os ecos erguem a cabeça devagar mesmo com o instante congelado; `semEla`: o trailer não a mostra)
     const cyc = t % (SILENT + SPEECH);
     const E = J?.speak != null ? J.speak : cyc >= SILENT ? cyc - SILENT : -1;
     const speaking = E >= 0 && E < T_CLOSE;
@@ -661,11 +662,12 @@ export function buildJuiz(ctx: Ctx): Room {
     // os ecos: no silêncio, cabeça baixa; quando ele fala, erguem a cabeça (cada um no seu tempo)
     for (const e of ecos) {
       const want = speaking && E > e.lag ? 1 : 0;
-      e.look = J?.speak != null ? want : e.look + (want - e.look) * Math.min(1, dt * 1.4);
+      e.look = J?.speak != null && !J.ease ? want : e.look + (want - e.look) * Math.min(1, dt * 1.4);
       e.e.update(0.5 * e.look * 10);
       e.e.gain(1.7 + 1.5 * e.look); // (quando ele fala, eles acendem)
     }
     // ela: a silhueta do Poço (debruçada no peitoril, a mão pousada), de cabeça baixa. Não olha para ele
+    scribe.group.visible = !J?.semEla;
     scribe.animate(dt, t, { lean: 0.45, headPitch: 1.1, rest: 1, ledgeY: 0.68, press: 0.2 });
   });
 

@@ -9,7 +9,8 @@ INSTRUMENTOS (música e sinos/notas dos efeitos)
   distribuídas em MP3 pelo projeto midi-js-soundfonts (gleitz, MIT).
   Instrumentos usados: violoncelo, contrabaixo, conjunto de cordas, coro
   (aahs), coro (oohs), harpa orquestral, celesta, glockenspiel, flauta,
-  tímpano, sinos tubulares e garrafa soprada. O contrabaixo, o coro "oohs"
+  tímpano, sinos tubulares e garrafa soprada; e, na música do capítulo 2
+  ("O Contrapeso"), fagote, trompa e cordas em pizzicato. O contrabaixo, o coro "oohs"
   e a garrafa soprada tocam a música da tela inicial ("O Poço"); o
   contrabaixo também dá o grave do "resolvido" dos puzzles.
 

@@ -13,7 +13,7 @@ passeio pelos capítulos. Nada do final secreto, nenhuma solução de puzzle, na
 | 6 | 0:25–0:32 | O jogador para diante de uma parede enorme de escrita. A câmera chega devagar. A sombra dele cai sobre os glifos. Uma linha acende em fogo, glifo a glifo. | O fogo correndo no traço; a música entra, baixa. | — |
 | 7 | 0:32–0:35 | Close: um glifo queimando, o fogo andando no risco. | Crepitar. | — |
 | 8 | 0:35–0:39 | Preto. | — | *You were sentenced in a language you cannot read.* |
-| 9 | 0:39–0:45 | Cortes rápidos (1 s cada): a porta de pedra subindo; o prato da balança afundando; a corrente correndo na roda; a ponte levadiça caindo no lugar; braseiros acendendo em fila no chão. | Os sons de cada mecanismo, no ritmo da música. | — |
+| 9 | 0:39–0:45 | Cortes rápidos (1,2 s cada: 0:39,0 · 40,2 · 41,4 · 42,6 · 43,8): a porta de pedra subindo; o prato da balança afundando; a corrente correndo na roda; a ponte levadiça caindo no lugar; braseiros acendendo em fila no chão. | Os sons de cada mecanismo, no ritmo da música. | — |
 | 10 | 0:45–0:49 | O caderno se abre: glifos com anotações à mão do lado; o mapa com os furos de luz. | Folhas virando. | — |
 | 11 | 0:49–0:51 | Preto. | — | *Learn it.* |
 | 12 | 0:51–0:58 | A fenda (cap. 3), em azul: lá longe, na borda, um vulto de pontos de luz anda. Para. Vira a cabeça para a câmera. | A música some; só o vento. | — |
@@ -34,3 +34,42 @@ passeio pelos capítulos. Nada do final secreto, nenhuma solução de puzzle, na
 - **Existe como quadro de teste:** 12, 13 (`?vitrine=ecoconversa`), 14 (`?vitrine=contador`), 16 (`?vitrine=casafrase`), 17 (`?vitrine=juiz`).
 - **Falta:** caminhos de câmera em cada plano; estender os cenários dos quadros onde a câmera anda; a casa se desfazendo em movimento (o quadro
   hoje mostra dois momentos parados); gravar quadro a quadro em 1080p; montar com a música, os sons e os textos.
+
+## Áudio (12/12)
+A trilha (música + efeitos, sem voz) segue a tabela acima ao centésimo: 1:31,000, estéreo, 48 kHz, −14 LUFS integrado, pico verdadeiro −1,9 dBTP.
+Só gravações do jogo: os efeitos CC0 (OpenGameArt) e os instrumentos do FluidR3_GM (CC BY 3.0: no texto do vídeo, «Instrument samples:
+FluidR3_GM by Frank Wen, CC BY 3.0»). Nada novo entrou em `public/audio`.
+- **Como se faz:** `python3 tools/trailer_audio.py --out <pasta>` (grava as camadas com o motor de som do próprio jogo, `tools/trailer_audio.mjs`,
+  num OfflineAudioContext com semente fixa; mistura; masteriza; sai `trailer_audio.wav` em 24 bits e `.m4a`). **Os tempos ficam no objeto `T`
+  do `trailer_audio.mjs`:** se um plano mudar aqui, mude lá e rode de novo com `--gravar`.
+- **A forma:** 0:00–0:25 sem música (a gota e a pedra rangendo longe; o vento do poço; o ar subindo e o baque do dado no corte seco de 0:14; os
+  três glifos do balão com a celesta e a harpa da escrita; passos na pedra e a tocha passando da frente para o lado). 0:25 a música entra baixa
+  (Ré menor do capítulo 2, o tema lá-ré-mi-FÁ-mi-ré no fagote, o mesmo da tela inicial) enquanto o fogo corre na linha; no preto do 1º texto,
+  Sol menor → Mi bemol → Lá maior com o tímpano rufando até 0:39. 0:39–0:45 pulso de 0,6 s: golpe de tímpano em cada corte, o pêndulo do
+  pizzicato, cordas em colcheias, o tema na trompa e no fagote. O caderno no Lá maior (a celesta como os furos de luz). 0:49 golpe em Ré
+  («Learn it.»), que some na fenda. 0:51–1:14 só vento, o giz, o sopro do eco (garrafa soprada e ar), o pó, o giz contando; no preto do 3º texto,
+  uma gota e a onda invertida que chama a volta. 1:14 a música volta forte (os quatro acordes em 1,5 s, o tema subindo até o lá). 1:20 o
+  acorde longo: o Ré aberto da tela inicial, e aos 1:23 entra o fá sustenido (a luz enche o assento); o cinzel acelera até a linha terminar;
+  corte seco em 1:27,000. 1:27,05 o baque do dado, uma vez.
+- **Pontos de sincronia** (para a imagem): impacto 0:14,00; glifos 0:15,2 / 0:16,4 / 0:17,6; o fogo pega 0:28,0 e corre um glifo a cada
+  0,48 s (7 glifos); cortes do plano 9 em 0:39,0 / 0:40,2 / 0:41,4 / 0:42,6 / 0:43,8 (a balança bate no fim do curso em 0:40,82; a ponte
+  bate em 0:43,1); caderno abre 0:45,2 e vira página em 0:46,3 / 0:47,15 / 0:48,0; o giz risca de 0:58,6 a 1:01,75 (seis traços); o sopro do
+  eco 1:03,9–1:06,1; o pó cai 1:05,6; o giz conta 1:07,3–1:08,45 (cinco riscos e um traço); o cinzel de 1:22,5 a 1:26,91.
+
+## Produção (12/12, vídeo sem áudio)
+Gravado quadro a quadro com o jogo de verdade (servidor de desenvolvimento, relógio virtual `tools/trailer/vt.js`, 30 qps, 1920 × 1080, sem
+interface), scripts em `tools/trailer/v2/` (`lib.mjs`; montagem `montar.sh`, 2730 quadros, 1:31,000 exatos; os textos em `MDD Pixel` pelo
+`drawtext`). Nenhum tempo da tabela mudou.
+- **2 e 3** (`abertura.mjs`): a abertura de verdade (§187), passada sem gravar até o olhar subir; 2 = do zoom no círculo de céu até a cabeça e os
+  olhos dele na borda; 3 = do braço estendido à câmera da queda, cortado no quadro do impacto (0:14,00).
+- **4, 5, 6, 7, 9, 10** (`jogo.mjs`): 4 = o mundo apagado, só o dado da mão no meio (curioso, olhando para o jogador; o quase-sorriso no BOATO) e
+  o balão de verdade VOCÊ · CONDENADO · BOATO (glifos em 1,2 · 2,4 · 3,6 s: o relógio anda a 1,1/1,2); 5 = a Galeria dos Condenados, a mão com
+  o dado, uma tocha passando; 6 = o Tribunal dos Rumores, a câmera chega à parede de frases, o dado acende uma linha (o fogo pega ~0:28,0 e corre
+  um glifo a cada ~0,48 s; a linha tem **5 glifos**, não 7: termina ~0:30,4); 7 = o close de um glifo queimando (câmera lenta); 9 = a porta da
+  Balança Acesa, o prato da Balança (bate ~0:40,8), a corrente no poço da Volta à Biblioteca, a ponte X das Levadiças (bate ~0:43,1), o fogo
+  descendo as canaletas do Fogo que Corre; 10 = o caderno abre (índice), símbolos com anotações em inglês, o mapa.
+- **12 a 17** (vitrines): 12 e 13 = `?vitrine=ecoconversa` (12 com `&livre=1`, o vulto vindo da porta, lento; 13 com a câmera dela, o tempo puxado
+  para o giz de 0:58,6 a 1:01,75 e o pó em 1:05,6); 14 = `?vitrine=contador` (o 5 na cabeça e a descida da parede para o chão); 16 =
+  `?vitrine=casafrase&mover=1` (**novo, só atrás da chave**: a Casa se desfaz em movimento, `moverCasa`, com a câmera andando); 17 =
+  `?vitrine=juiz` (o sopro, o losango e a linha talhada de 1:22,5 a 1:26,91, corte em 1:27,0; ela não aparece: `__juiz.semEla`, e os ecos
+  erguem a cabeça devagar: `__juiz.ease`, ganchos só em desenvolvimento). 18 = `tools/trailer/v2/logo.html` (o logo da tela inicial, «Coming soon»).
