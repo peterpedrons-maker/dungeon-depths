@@ -8870,3 +8870,7 @@ tela de carregamento passa a cara da vida dela (`loadart.ts`); o dado salvando (
 com MEDO e com PERGUNTA dão medo e curioso, o cochilo dá sono; capturas do dado da mão alegre e assustado na recusa, no PC (1280 × 720) e no
 celular deitado (844 × 390, toque). No celular (~200 linhas) a cara lê pelas sobrancelhas e pela boca; a pupila pequena do susto some e o olho
 fica vazio, o que ainda lê como susto.
+
+**Alegria mais contida (Pedro, 12/12, já publicado):** o neutro com as sobrancelhas 1 px mais altas e mais leves, a pálpebra de baixo 1 px mais
+alta (a íris quase inteira) e um sorriso de canto (só a ponta direita da boca sobe 1 px); e mais curta: porta 2,6 → 1,8 s, achado 3 → 2,2 s,
+acertou 3 → 2,4 s, falas `joy` 3 → 2,2 s.

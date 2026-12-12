@@ -32,14 +32,14 @@ export type DieEvent =
 
 export const EVENTO: Record<DieEvent, { expr: Expr; secs: number }> = {
   acendeu: { expr: 'medo', secs: 1.2 },
-  porta: { expr: 'alegria', secs: 2.6 },
+  porta: { expr: 'alegria', secs: 1.8 }, // (a alegria é contida e curta: Pedro, 12/12)
   erro: { expr: 'medo', secs: 2.2 },
   recusa: { expr: 'medo', secs: 4 },
   placa: { expr: 'curioso', secs: 2 },
   apagou: { expr: 'triste', secs: 3 },
-  achado: { expr: 'alegria', secs: 3 },
+  achado: { expr: 'alegria', secs: 2.2 },
   pergunta: { expr: 'curioso', secs: 30 }, // (até a resposta, que troca a cara)
-  acertou: { expr: 'alegria', secs: 3 },
+  acertou: { expr: 'alegria', secs: 2.4 },
   errou: { expr: 'triste', secs: 3 },
   nao_sei: { expr: 'desconfia', secs: 2.6 },
   parado: { expr: 'desconfia', secs: 3.5 },
@@ -67,6 +67,7 @@ export const FALA: Record<string, Expr> = {
   perg: 'curioso', // toda pergunta («VOCÊ AJUDAR EU ?», «VOCÊ SABER ?»)
 };
 export const FALA_SECS = 3;
+export const FALA_ALEGRIA_SECS = 2.2; // (as falas `joy`: a alegria dura menos que as outras caras)
 // as conversas soltas do dado (o `CHAT` de scene.ts, pela chave): a cara da conversa passa na frente da cara das palavras dela
 export const CONVERSA: Record<string, DieEvent> = {
   idle: 'parado', // «EU ESPERAR», «VOCÊ ESPERAR ?»: o jogador sumiu

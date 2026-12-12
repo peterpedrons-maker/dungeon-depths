@@ -26,18 +26,19 @@ export interface ExprArt {
 
 // (para ler as grades: cada coluna é um pixel da face de 64 x 64)
 export const EXPR_ART: Record<Exclude<Expr, 'neutro'>, ExprArt> = {
-  // ALEGRIA: as sobrancelhas sobem em arco, a pálpebra de baixo empurra para cima (o olho "sorri" e a íris fica pela metade, olhando um
-  // pouco para cima) e as pontas da boca sobem dois pixels. Contido: é a alegria de quem não costuma sorrir
+  // ALEGRIA (Pedro, 12/12: contida, um contentamento seco): o rosto neutro com as sobrancelhas 1 px mais altas e mais leves na ponta de
+  // dentro, a pálpebra de baixo 1 px mais alta (a íris quase inteira) e um sorriso de canto: só a ponta direita da boca sobe 1 px, a
+  // esquerda fica reta em vez de cair
   alegria: {
     browL: [
       '..................', // y10
       '..................',
       '..................',
       '..................', // y13
-      '........######....',
-      '.....###......###.', // y15
-      '...##..........##.',
-      '..#...............',
+      '..................',
+      '......###########.', // y15
+      '....##......#####.',
+      '..##..............',
       '.#................', // y18
       '..................',
       '..................', // y20
@@ -47,10 +48,10 @@ export const EXPR_ART: Record<Exclude<Expr, 'neutro'>, ExprArt> = {
       '..................',
       '..................',
       '..................', // y13
-      '....##.###........',
-      '.###......###.....', // y15
-      '.##..........##...',
-      '...............#..',
+      '..................',
+      '.#####.#####......', // y15
+      '.#####......##....',
+      '..............##..',
       '................#.', // y18
       '..................',
       '..................', // y20
@@ -63,11 +64,11 @@ export const EXPR_ART: Record<Exclude<Expr, 'neutro'>, ExprArt> = {
       '...UUU.......UUU...', // -4
       '...U...........U...',
       '..U.............U..', // -2
-      '..U...LLLLLLL...U..',
-      '.ULLLL.......LLLLU.', // 0
-      '...................',
-      '...................', // 2
-      '...................',
+      '..U.............U..',
+      '.U...............U.', // 0
+      '...L...........L...',
+      '....LL.......LL....', // 2
+      '......LLLLLLL......',
       '...................', // 4
       '...................',
     ],
@@ -79,11 +80,11 @@ export const EXPR_ART: Record<Exclude<Expr, 'neutro'>, ExprArt> = {
       '...UUU.......UUU...',
       '...U...........U...',
       '..U.............U..',
-      '..U...LLLLLLL...U..',
-      '.ULLLL.......LLLLU.',
-      '...................',
-      '...................',
-      '...................',
+      '..U.............U..',
+      '.U...............U.',
+      '...L...........L...',
+      '....LL.......LL....',
+      '......LLLLLLL......',
       '...................',
       '...................',
     ],
@@ -91,16 +92,15 @@ export const EXPR_ART: Record<Exclude<Expr, 'neutro'>, ExprArt> = {
       '.........................', // y45
       '.........................',
       '.........................',
-      '...#.................#...', // y48
-      '....##.............##....',
-      '......#############......', // y50
+      '.........................',
+      '.....................#...', // y49
+      '...##################....', // y50
       '.........................',
       '.........................',
       '.........................',
       '..........qqqqq..........', // y54
       '.........................',
     ],
-    iy: -1,
   },
 
   // MEDO / SUSTO: as sobrancelhas sobem e as pontas de dentro sobem mais (a testa franzida de preocupação), o olho arregala (a pálpebra de

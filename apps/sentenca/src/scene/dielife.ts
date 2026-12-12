@@ -5,7 +5,7 @@
 // Tudo é sutil de propósito: pequenas inclinações, um pulinho, o brilho das gemas. Ver DESIGN.md §23.
 
 import * as THREE from 'three';
-import { CONVERSA, EVENTO, FALA, FALA_SECS, SONO, type DieEvent, type Expr } from './dieexpr';
+import { CONVERSA, EVENTO, FALA, FALA_ALEGRIA_SECS, FALA_SECS, SONO, type DieEvent, type Expr } from './dieexpr';
 
 export type Reaction = 'flinch' | 'perk' | 'joy' | 'shake' | 'thump' | 'sad';
 
@@ -158,7 +158,7 @@ export class DieLife {
   }
   // uma fala do dado: a 1ª palavra da fala que está na tabela FALA decide a cara; `joy` (as comemorações) é alegria
   speak(glyphs: readonly string[], joy = false) {
-    if (joy) return this.expr('alegria', FALA_SECS);
+    if (joy) return this.expr('alegria', FALA_ALEGRIA_SECS);
     for (const g of glyphs) {
       const e = FALA[g];
       if (e) return this.expr(e, FALA_SECS);
