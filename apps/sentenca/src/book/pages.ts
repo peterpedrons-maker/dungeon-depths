@@ -1286,7 +1286,7 @@ function placeHereNote(cx: CanvasRenderingContext2D, r: MapRoom, ox: number, oy:
     }
     return pts;
   };
-  const WORD = 'aqui';
+  const WORD = tx(T('aqui', 'here', 'aquí'));
   const tw = textWidth(WORD) - 1;
   const th = 8;
   const mx = (bx0 + bx1) / 2;

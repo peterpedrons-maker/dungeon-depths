@@ -73,3 +73,29 @@ interface), scripts em `tools/trailer/v2/` (`lib.mjs`; montagem `montar.sh`, 273
   `?vitrine=casafrase&mover=1` (**novo, só atrás da chave**: a Casa se desfaz em movimento, `moverCasa`, com a câmera andando); 17 =
   `?vitrine=juiz` (o sopro, o losango e a linha talhada de 1:22,5 a 1:26,91, corte em 1:27,0; ela não aparece: `__juiz.semEla`, e os ecos
   erguem a cabeça devagar: `__juiz.ease`, ganchos só em desenvolvimento). 18 = `tools/trailer/v2/logo.html` (o logo da tela inicial, «Coming soon»).
+
+## Versão 2 (12/12, depois do Pedro ver a 1ª)
+
+O que o Pedro disse da 1ª versão: o começo não ficou bom, com um áudio estranho; a conversa com o eco pelo giz é um SEGREDO do jogo e não pode
+aparecer no trailer; a parte dos mecanismos ficou legal; o final ficou legal; faltou algo ÉPICO, mais voltado para ação: o jogador andando,
+vendo um monte de coisa. Fora, portanto: os planos 12 e 13 (eco e giz) e o texto «Write back.», que só fazia sentido com eles.
+
+Linha do tempo nova (~1:31, o mesmo fecho):
+
+| Tempo | O quê |
+|---|---|
+| 0:00–0:03 | preto; um baque grave e um rumor fundo (nada de gota, rangido ou sopro) |
+| 0:03–0:12 | o Poço: a silhueta dele contra o céu, o dado solto, a queda com a câmera, o impacto em 0:12 e corte seco para o preto |
+| 0:12–0:16 | texto 1: «You were sentenced in a language you cannot read.» (letra GRANDE, legível no celular) |
+| 0:16–0:20 | o dado na mão, de perto, curioso; o balão escreve; o quase-sorriso (curto) |
+| 0:20–0:42 | EXPLORAÇÃO: o jogador andando rápido por muitos lugares, 1,5 a 3 s cada, câmera sempre andando para a frente e revelando a escala (Galeria, Biblioteca vista de baixo, Cisterna, a Ponte de madeira, a Escadaria, o Tribunal com a parede de frases acendendo, o Poço de Carga, o Mirante dos Pesos, a Casa das Máquinas, o Arquivo Alto) |
+| 0:42–0:44 | texto 2: «Learn it.» |
+| 0:44–0:56 | MECANISMOS em cortes rápidos no ritmo (o trecho que o Pedro gostou, mais rápido): porta subindo, prato afundando, corrente do elevador, ponte levadiça, fogo nas canaletas, frase pegando fogo, grade subindo |
+| 0:56–0:58 | texto 3: «Go deeper.» |
+| 0:58–1:14 | MAIS FUNDO, em escala épica: a fenda do cap. 3 com ecos andando ao longe (só presença, nenhuma conversa), o cap. 4, o abismo polido do cap. 5 com a câmera varrendo, as lâminas do cap. 6, o Contador atravessando parede e chão |
+| 1:14–1:27 | o clímax (o que o Pedro gostou): a casa se desfazendo em movimento, a cátedra talhando a linha, corte seco em 1:27 |
+| 1:27–1:31 | o logo SENTENÇA, o baque do dado e «Coming soon» |
+
+Som: trilha de trailer épica, com gravações reais (instrumentos do FluidR3_GM e efeitos CC0 já usados no jogo): grave e tímpanos no começo,
+pulso de cordas e percussão crescendo na exploração, batidas nos cortes dos mecanismos, um respiro antes do «Go deeper.», o maior volume no
+fundo e no clímax, silêncio no corte e o baque no logo.
