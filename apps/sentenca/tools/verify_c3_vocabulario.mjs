@@ -25,6 +25,13 @@ const CAP3 = [
   // s2 Temos Visita: a frase da porta de saída («ACENDER DE NOVO», conferida pelo narrador em 13/12: fica) só aparece na luz de FE; não é exigida (o
   // julgamento lê a luz, não a frase; a frase só confirma o que a luz já mostrou)
   { sala: 's2 Temos Visita', mostra: [...m('frase', 'acender', 'denovo')], exige: [] },
+  // s3 Sem Resposta (DESIGN.md §195): o ACHADO de VER (léxico: cap. 3). O glifo talhado na frente de cada banco de testemunha, e elas mostram o que
+  // é: olham ao longo da linha, com o braço estendido, e batem o que viram (a demonstração). Não é exigido: o puzzle se resolve olhando os gestos.
+  // Depois dela, a pergunta do dado sobre VER (q15, story/quiz.ts)
+  { sala: 's3 Sem Resposta', mostra: [...m('demo', 'ver')], exige: [] },
+  // s4 Domingo: a partitura é uma fila de NÚMEROS (UM a QUATRO, do cap. 1, por efeito e pergunta) e cada sino tem o número dele talhado na viga e no
+  // marco da placa (o rótulo): ler a partitura é exigido
+  { sala: 's4 Domingo', mostra: [...m('rotulo', 'n1', 'n2', 'n3', 'n4'), ...m('frase', 'n1', 'n2', 'n3', 'n4')], exige: ['n1', 'n2', 'n3', 'n4'] },
 ];
 let ok = true;
 const vistos = new Map();
@@ -53,5 +60,5 @@ for (const w of ['acender', 'denovo']) {
   console.log(`${f ? '✓' : '✗'} ${w.toUpperCase()} (a frase da porta da s2) já ensinada por canal forte: ${f ? `${f.sala} (${f.canal})` : 'não'}`);
   if (!f) ok = false;
 }
-console.log(ok ? '\nOK: as salas do capítulo 3 no jogo não exigem palavra nova; a frase da s2 usa só palavras já ensinadas.' : '\nFALHOU');
+console.log(ok ? '\nOK: as salas do capítulo 3 no jogo não exigem palavra nova (a s4 exige os números do cap. 1); a frase da s2 usa só palavras já ensinadas; VER tem o achado na s3.' : '\nFALHOU');
 process.exit(ok ? 0 : 1);

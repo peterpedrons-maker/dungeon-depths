@@ -94,7 +94,11 @@ export type SfxName =
   | 'latchOpen'
   | 'troughTip'
   | 'troughStop'
-  | 'stoneSlide';
+  | 'stoneSlide'
+  // OS SINOS DE «DOMINGO» (cap. 3, s4; DESIGN.md §195; PROVISÓRIO: o sonoplasta faz o de verdade): `key` = 'b' + o número do sino (o jogador o
+  // tocou), 'e' + o número (a sala o devolveu: mais fraco, mais longe, mais eco) ou 'h' + o número (a sala tentou devolver um sino preso: um baque
+  // abafado, sem nota)
+  | 'sino';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -1354,6 +1358,14 @@ export class Sfx {
       case 'stoneSlide':
         this.sample('heavy_drag', 0.5 * v, 1.5, 0, 0.35, 0, 3200, 0.6, 0.42);
         break;
+      case 'sino': {
+        const n = Math.max(1, Math.min(5, Number(key?.slice(1)) || 1));
+        const rate = [0, 0.72, 1.08, 0.86, 1.28, 0.62][n]; // (o sino 1 é o maior: o mais grave)
+        if (key?.startsWith('h')) this.sample('bell', 0.12 * v, rate * 0.7, 0, 0.2, 0, 700, 0, 0.35);
+        else if (key?.startsWith('e')) this.sample('bell', 0.38 * v, rate, 0, 0.95, 0, 2600, 0, 0, true);
+        else this.sample('bell', 0.95 * v, rate, 0, 0.5);
+        break;
+      }
       // A CASA SE ACOMODA, lá em cima (o corredor de carga, DESIGN.md §126.1): ninguém arrasta nada; é a pedra da Casa assentando, como no fim
       // do capítulo, só que menor e abafada pelo chão do Vestíbulo. Um estrondo grave e surdo, a pedra rangendo devagar, o pedrisco caindo
       case 'houseSettle':

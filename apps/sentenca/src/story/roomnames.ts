@@ -58,6 +58,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Até a Rocha': T('Até a Rocha', 'Down to the Rock', 'Hasta la Roca'), // (a descida D, a passagem 2→3; docs/NOMES_SALAS.md)
   'Vertigem': T('Vertigem', 'Vertigo', 'Vértigo'), // (s1; DESIGN.md §192)
   'Temos Visita': T('Temos Visita', 'We Have Company', 'Tenemos Visita'), // (s2; DESIGN.md §192)
+  'Sem Resposta': T('Sem Resposta', 'No Answer', 'Sin Respuesta'), // (s3; DESIGN.md §195)
+  'Domingo': T('Domingo', 'Sunday', 'Domingo'), // (s4; DESIGN.md §195)
+  'A Varanda': T('A Varanda', 'The Veranda', 'La Veranda'), // (s5; DESIGN.md §194)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

@@ -82,7 +82,7 @@ export interface Ctx {
   // 'spread' = o fogo que CORRE (canaleta, friso) acende algo sozinho: só o som, sem a cena do dado queimando
   // 'rise' = pilar subindo do chão (2,2 s)
   // 'altarCrack' / 'altarPush' = a pedra do altar do Tribunal racha / é empurrada (DESIGN.md §77)
-  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide', key?: string): void;
+  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino', key?: string): void;
   // (DESIGN.md §180) a corrente de uma RODA correndo (pesoRoda.ts): chamar a cada quadro em que ela anda, com a velocidade (0..1); parar de chamar
   // ao parar. Várias rodas no mesmo quadro: vale a mais depressa (é um laço só)
   chain?(level: number): void;

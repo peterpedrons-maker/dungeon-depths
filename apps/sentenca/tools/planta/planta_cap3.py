@@ -474,6 +474,9 @@ def rot3(d, lx, lz):
 JOGO3 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x0 x1 z0 z1, a porta, a entrada)
     '1': ('Vertigem', 'S', (86.0, 14.5), (-14.0, 14.0, -12.0, 2.0), ('R', -5.5), ('F', 1.5)),
     '2': ('Temos Visita', 'W', (63.0, 20.0), (-8.0, 8.0, -16.0, 2.0), ('L', -9.0), ('F', 0.0)),
+    '3': ('Sem Resposta', 'S', (51.0, 34.0), (-8.0, 8.0, -16.0, 2.0), ('B', -1.0), ('F', -3.0)),  # (enigmista, §195)
+    '4': ('Domingo', 'S', (50.0, 56.0), (-9.0, 9.0, -18.0, 2.0), ('L', -14.0), ('F', -2.0)),  # (enigmista, §195)
+    '5': ('A Varanda', 'S', (71.0, 80.0), (-7.0, 7.0, -45.5, 2.0), ('L', -43.0), ('F', 0.0)),  # (cenógrafo, §194)
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO3.items():
     r = C3[k]

@@ -15,7 +15,7 @@ Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termin
 |---|---|---|---|---|
 | 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado**; desde 08/12 a versão **dura** (leis L2/L3, as três últimas salas de §163) é o padrão |
 | 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **publicado** (08/12, sem chave na URL, `DESIGN.md` §182); arte, textos e sons de todas as salas feitos; falta o Pedro jogar |
-| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **em construção, só com `?cap3=1`**: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192) |
+| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **em construção, só com `?cap3=1`**: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192); s3 «Sem Resposta» e s4 «Domingo» (§195); a s5 «A Varanda», o 1º respiro (§194) |
 | 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | por fazer |
 | 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
 | 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
@@ -111,6 +111,20 @@ Visita** (Sala 46, `verify_c3_visita`): a porta de pedra, a seteira e a luz que 
 porta de pedra; o julgamento é o Peso em J; faixa 2. A planta no jogo: `src/scene/planta_cap3.json` (por `planta_cap3.py`, com a altura do chão). Colisão
 das duas sem buraco. Link: `?cap3=1&ir=vertigem`, `?cap3=1&ir=temosvisita`. **Falta:** a arte das duas e da fenda (cenógrafo), as legendas, a frase
 da porta da s2 e a folha (narrador), os sons do eco (sonoplasta), o Pedro jogar; depois, s3 e s4.
+
+**Feito (13/12, DESIGN §195): a s3 «Sem Resposta» e a s4 «Domingo», só com `?cap3=1`** (as primeiras do cap. 3 na faixa 3). **s3** (PUZZLES.md Sala
+47, `verify_c3_semresposta`): o salão escuro do tabuleiro; as testemunhas (ecos mudos) só aparecem na luz dos braseiros (as do meio, com dois: o
+dado e o eco) e cada uma bate quantas lajes travadas VÊ na linha dela, até a coluna; o Peso em J julga se todas dizem a verdade; o achado de VER, e a
+pergunta q15 depois. **s4** (Sala 48, `verify_c3_domingo`): os quatro sinos e a partitura; a sala devolve a nota anterior, e o eco do Peso numa
+placa prende o sino; o Peso em J julga as últimas dez notas. Colisão das duas sem buraco. Links: `?cap3=1&ir=semresposta`, `?cap3=1&ir=domingo`.
+**Falta:** a arte das duas (cenógrafo), as legendas e a folha p29 (narrador), os sinos e a lingueta (sonoplasta), o Pedro andar nelas.
+
+**Feito (13/12, DESIGN §194): a s5 «A Varanda», o 1º respiro do cap. 3, só com `?cap3=1`** (`rooms/c3varanda.ts`; link `?cap3=1&ir=avaranda`). A
+galeria longa à beira da fenda (arcos de reforço, abóbada de rocha, arcada com balaustrada, bancos virados para o vão); do outro lado, num nicho,
+o Escrivão escreve dois grupos de cinco à luz de um lampião e a parede de cá repete cada risco, atrasado, em pontos de eco; depois ele vai. O furo
+da face 5 (noroeste). A fenda, as janelas de lá e o poço são provisórios e saem sozinhos quando as salas vizinhas entrarem na planta; a saída
+para a ponte fica tampada até a s6. Colisão sem buraco. **Falta:** a legenda (a provisória) e um pensamento no banco (narrador), o giz e o eco
+dele no som (sonoplasta), o Pedro andar nela.
 
 **Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
 jogando e os relatórios de erro do aparelho dele.

@@ -1620,6 +1620,82 @@ num dos três pratos.
 - **Palavras:** nenhuma exigida (a escrita da porta, ACENDER e DE NOVO, já ensinadas, confirma o que a luz mostra).
 - **A folha em segredo (p28):** no chão, embaixo do banco do fundo, no canto (`FOLHA` em `rooms/c3visita.ts`), na sombra do assento e sem brilho. Vê-se olhando o vão de 2 a 4 m do banco; pega-se com «Pegar a folha». Longe de J e de PH, fora do caminho da solução (DESIGN.md §193).
 
+### Sala 47 (cap. 3, s3) — Sem Resposta — FAIXA 3 (Fogo, Peso e Eco; os ecos como peça; `tools/verify_c3_semresposta.mjs`; `rooms/c3semresposta.ts`; DESIGN.md §195)
+- **A sala:** um salão ESCURO (nenhuma tocha perto do meio), com uma galeria na entrada, 1 m acima, e a escada. No meio, um **tabuleiro de 5 × 5
+  lajes de lingueta**: o dado de Peso afunda uma laje e a lingueta TRAVA (ela fica afundada; só a recusa ou o recomeçar a soltam). Três casas têm
+  **colunas** (do chão ao teto) e duas lajes são **velhas**, presas desde sempre. Linhas e colunas contadas assim: a linha 0 é a da FRENTE (perto da
+  entrada), a coluna 0 a da ESQUERDA de quem entra. Colunas em (0,3), (1,4) e (2,2); lajes velhas em (2,4) e (4,4).
+- **As testemunhas:** nas pontas de onze linhas e colunas, um banco de pedra com o glifo **VER** e, nele, um eco mudo que repete sempre o mesmo
+  gesto: olha ao longo da linha dele, com o braço estendido, e **bate N vezes** na pedra da frente (cada batida acende um pó de luz). Com 0, só abaixa
+  a cabeça: sem resposta.
+- **Só se veem na luz:** nos quatro cantos há braseiros de **vigília**. Um braseiro aceso mostra as testemunhas perto do canto dele; a do **meio de
+  cada lado** só aparece com os **dois** braseiros daquele lado acesos (com um só, dela se vê uma faísca ou outra).
+- **A regra (que se descobre):** cada testemunha bate quantas lajes AFUNDADAS ela **VÊ** na linha dela, da ponta até a primeira coluna (a coluna
+  tapa). As velhas ensinam: a testemunha do canto do fundo, à direita, olha a coluna 4, vê as duas velhas (a coluna em (1,4) tapa o resto) e bate 2.
+  E as duas pontas da linha 0 batem 1 e 0: não veem o mesmo, porque há uma coluna no meio.
+- **O julgamento:** o dado de **Peso na placa J**, diante da porta de saída (no fundo). Todas as testemunhas dizendo a verdade, a porta abre; senão, a
+  Casa recusa (o escuro; as linguetas soltam, os braseiros apagam). Nunca diz qual testemunha não bateu.
+- **Solução:**
+  1. Leia as testemunhas. Para as dos cantos: o dado de **Fogo** num braseiro de canto. Para a do meio de um lado: o Fogo num dos dois braseiros
+     daquele lado, escolha **DE NOVO** e **recolha** (o eco do Fogo mantém aquele aceso), e ponha o Fogo no outro braseiro do mesmo lado. As onze:
+     - à esquerda: linha 0 bate **1**; linha 2 (meio) bate **2**;
+     - à direita: linha 0 bate **0**; linha 2 (meio) bate **2**; linha 4 bate **3**;
+     - na frente: coluna 1 bate **3**; coluna 2 (meio) bate **0**;
+     - no fundo: coluna 0 bate **1**; coluna 2 (meio) bate **0**; coluna 3 bate **2**; coluna 4 bate **2**.
+  2. Deduza (cada uma vê só até a coluna):
+     - a da direita da linha 0 vê só (0,4): bate 0, então (0,4) fica solta; as do meio da coluna 2 batem 0: (0,2), (1,2), (3,2) e (4,2) soltas;
+     - a da esquerda da linha 2 vê (2,0) e (2,1) e bate 2: as duas afundadas; a da direita da linha 2 vê (2,4), velha, e (2,3): (2,3) afundada;
+     - a do fundo da coluna 4 vê (4,4) e (2,4), velhas, e (3,4): bate 2, então (3,4) solta;
+     - a do fundo da coluna 0 vê a coluna inteira e bate 1: é a (2,0); (0,0), (1,0), (3,0) e (4,0) soltas;
+     - a da direita da linha 4 vê a linha inteira e bate 3: a velha (4,4) e mais duas entre (4,3) e (4,1) (a (4,2) e a (4,0) já estão soltas): as
+       duas afundadas;
+     - a do fundo da coluna 3 vê (4,3), (3,3), (2,3) e (1,3) e bate 2: (4,3) e (2,3); (3,3) e (1,3) soltas;
+     - a da esquerda da linha 0 vê (0,0), (0,1) e (0,2) e bate 1: só pode ser (0,1); a da frente da coluna 1 vê a coluna inteira e bate 3: (0,1),
+       (2,1) e (4,1), e (1,1) e (3,1) soltas.
+  3. **Trave** as seis: (0,1), (2,0), (2,1), (2,3), (4,1) e (4,3) (o dado de Peso em cada uma e recolher).
+  4. O dado de **Peso em J**: a porta abre.
+- **A ideia:** a sala não está vazia (as testemunhas são pó na luz, e as do meio pedem dois fogos: o dado num braseiro e o eco dele no outro); e a
+  testemunha conta o que VÊ, não a linha. Contar a linha inteira (o hábito) não tem resposta nenhuma: as duas pontas da linha 0 teriam de bater igual.
+- **Custo de chutar:** a Casa lê o tabuleiro inteiro (20 lajes soltas: 1 em 1.048.576 ao acaso); o testador ideal que não lê (todos os tabuleiros
+  pequenos primeiro, cada um montado do zero) ~24 dias; quem sabe a regra mas não lê as quatro do meio fica com 828 tabuleiros (~6,4 h, 26 vezes o
+  pensar, ~15 min).
+- **Palavras:** nenhuma exigida. É o **achado de VER** (léxico: cap. 3): o glifo na frente de cada banco, e as testemunhas mostram o que é. Depois da
+  sala, no corredor, a **pergunta do dado sobre VER** (q15: ver · ler · saber · esperar).
+
+### Sala 48 (cap. 3, s4) — Domingo — FAIXA 3 (Peso e Eco; a máquina dos sinos; `tools/verify_c3_domingo.mjs`; `rooms/c3domingo.ts`; DESIGN.md §195)
+- **A sala:** uma torre de sinos por dentro, com uma galeria na entrada e a escada. Uma viga atravessa a sala e dela pendem **quatro sinos** de
+  tamanhos diferentes, fora de ordem: da esquerda para a direita, **TRÊS, UM, QUATRO, DOIS** (o número na viga, em cima de cada um, e no marco de
+  pedra ao lado da placa dele). Cada sino tem a sua **placa** no chão, presa pela corda ao braço dele. Na parede do fundo, a **partitura**: um losango
+  (o começo) e dez números, **2 3 1 3 2 3 2 3 4 1**. A porta de saída fica na parede da esquerda, com a **placa J** diante dela.
+- **Tocar:** o dado de **Peso** numa placa: a corda puxa, o sino bate **uma** vez (balança; a lanterna em cima dele acende quente). Enquanto a placa
+  está afundada (pelo dado ou pelo eco do Peso), o sino fica **preso** (inclinado, parado).
+- **A sala devolve:** logo depois de cada nota que o jogador toca, o sino da nota **anterior** dele bate de novo, sozinho (a lanterna fria). Se esse
+  sino está preso (o eco na placa dele; ou o próprio dado, quando se toca o mesmo sino de novo), ele só **estremece**: a sala não o devolve.
+- **O julgamento:** o dado de **Peso em J**. A Casa compara as **últimas dez notas que soaram** (as do jogador e as devolvidas, na ordem) com a
+  partitura: iguais, a porta abre; senão, recusa (o escuro; as placas sobem, os sinos calam). O que soou antes delas não conta, e nada mostra o que
+  já soou.
+- **Solução** (* = escolha **DE NOVO** e recolha: o eco fica na placa e prende o sino):
+  1. Peso no sino **2** (o da direita) → soa 2. **DE NOVO** e recolher: o 2 fica preso.
+  2. Peso no **3** (o da esquerda) → soa 3 (o 2, preso, só estremece). Recolher normal.
+  3. Peso no **1** → soa 1, e a sala devolve o 3. **DE NOVO** e recolher: o 1 fica preso (o 2 se solta).
+  4. Peso no **2** → soa 2 (o 1, preso, estremece). Recolher normal.
+  5. Peso no **3** → soa 3, e a sala devolve o 2. Recolher normal.
+  6. Peso no **3 de novo** → soa 3 (o próprio dado o prende: a sala não devolve nada). **DE NOVO** e recolher: o 3 fica preso.
+  7. Peso no **4** → soa 4 (o 3 estremece). **DE NOVO** e recolher: o 4 fica preso.
+  8. Peso no **1** → soa 1 (o 4 estremece). Recolher.
+  9. Peso em **J**: soou 2 3 1 3 2 3 2 3 4 1, a porta abre.
+- **A ideia:** a partitura já conta com a repetição: duas notas não se tocam (a sala as devolve), e onde a partitura não repete, o **eco do Peso prende
+  o sino** para a sala não devolvê-lo (o eco não segura uma porta nem um fogo: cala um sino). E tocar o mesmo sino duas vezes: o dado em cima já o
+  prende. Tocar a partitura nota a nota soa 19 notas; sem o eco não há como. (Há um 2º caminho, duas ações mais longo: em vez do 3 de novo, soltar o
+  eco com um eco que não faz nada, o dado parado com outra face e recolhido com o DE NOVO; ele pede a mesma ideia. Todo plano aceito prende pelo menos
+  três sinos.)
+- **Custo de chutar:** o plano ao acaso de 17 ações é aceito 1 vez em ~1,3 bilhão; o andarilho cego ~8 dias (741 vezes o pensar, ~15 min); o
+  explorador que vê o estado inteiro (inclusive o que quem não lê não vê) ~3 h (12 vezes).
+- **Sem som:** cada nota é um sino que balança e uma lanterna que acende (quente = o jogador, fria = a sala); o preso só estremece.
+- **Palavras:** os números UM a QUATRO (do cap. 1), exigidos para ler a partitura.
+- **A folha em segredo (p29, o texto é do narrador):** dentro do quinto sino, o rachado, caído no canto do fundo à direita (`FOLHA` em
+  `rooms/c3domingo.ts`). Aparece quando o narrador a escrever (`story/herpages.ts`, id `p29`).
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

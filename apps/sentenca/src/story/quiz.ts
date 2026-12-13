@@ -46,6 +46,10 @@ export const QUIZ: QuizDef[] = [
   // «ficar» é a metade do composto (FICAR + DEPOIS); «ver» lê «EU ESPERAR VOCÊ» como «eu ver você»; «pousar» é o outro murmúrio do dado parado
   // («EU QUERER POUSAR»), no lugar de «voltar», que nenhuma cena deixava confundir com ESPERAR (DESIGN.md §181)
   { id: 'q14', word: 'esperar', right: 'esperar', wrong: ['ficar', 'ver', 'pousar'], when: { room: 'O Fio Pesado', at: 'after' } },
+  // CAPÍTULO 3 (docs/cap3/planta.md §7; só com ?cap3=1, porque a sala só existe lá): a 15ª, VER, no corredor depois de «Sem Resposta», a sala do
+  // achado (o glifo nos bancos das testemunhas, que olham ao longo da linha e batem o que viram; DESIGN.md §195). «ler» é o vizinho do glifo e da
+  // ação (olhar a parede); «saber» é o que a testemunha teria; «esperar», o que ela parece fazer sentada
+  { id: 'q15', word: 'ver', right: 'ver', wrong: ['ler', 'saber', 'esperar'], when: { room: 'Sem Resposta', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -96,6 +100,8 @@ const MEAN: Record<string, Tx> = {
   esperar: T('esperar', 'wait', 'esperar'),
   ficar: T('ficar', 'stay', 'quedarse'),
   ver: T('ver', 'see', 'ver'),
+  ler: T('ler', 'read', 'leer'),
+  saber: T('saber', 'know', 'saber'),
   pousar: T('pousar', 'land', 'posarse'), // (o pássaro que pousa; en «land», como no léxico)
 };
 export const optLabel = (k: string) => tx(MEAN[k] ?? k);
