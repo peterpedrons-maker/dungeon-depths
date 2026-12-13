@@ -9720,3 +9720,153 @@ no parapeito e a pedra grande, os braseiros frios, a faixa da frase da porta, o 
 entregue demais; troque por uma de lugar e clima); a folha p30 (F3) no gancho da s7; se quiser, um pensamento quando o eco responde pela 1ª vez.
 **Para o sonoplasta:** a lamparina apagando (hoje `burnout`), a laje da passagem, o giz do eco (o som da escrita é a voz deles, LINGUA.md: um raspar
 seco e baixo, ponto a ponto), o pó da resposta caindo, o eco abaixando a cabeça (silêncio).
+
+## 202. A arte de Do Lado de Lá, Arrepio e Ninguém em Casa; o começo e o fim do painel de cravos; o andar dos ecos (cenógrafo, 13/12)
+
+**O pedido.** A arte das salas 6, 7 e 8 do capítulo 3 (o que o `enigmista` pediu em §199 e §201), sem mexer em puzzle. E, no meio, dois pedidos do
+Pedro depois de andar nelas: o começo e o fim da linha nos painéis de cravos têm de ler na hora, e os ecos andavam deslizando. Os blocos `SALA` das
+três salas não mudaram (os verificadores leem deles); nenhuma posição de glifo, de coisa contável, de banco, janela, casa de pontos ou pedra mudou.
+
+**A luz do capítulo (as três).** As três estavam quentes (a captura do enigmista saiu laranja) porque as tochas de parede (força 42) mandavam na
+sala inteira e tingiam a cantaria cinza-azul de marrom. Saíram **todas as tochas de decoração** da s6 (4) e da s8 (6), e da s7 ficou uma só. O
+quente agora é só o que conta história: as lamparinas das testemunhas (s6), a tocha da conversa no pilar (s7), a lanterna da porta, as dos vizinhos e
+a casa acesa por dentro (s8). O resto é o frio da galeria (emissores azulados fracos, perto do parapeito e nos pontos de leitura).
+
+**s6 · Do Lado de Lá** (`rooms/c3ladodela.ts`). *A intenção:* a galeria-tribunal: dez chamas pequenas numa fila, no frio, de frente para um muro; do
+outro lado, a luz fria e as lajes. *O que mudou:*
+- **as lajes da fuligem** (o que tem de ler de longe pelas janelas): pedra lavrada CLARA, com a fuligem pintada na própria pedra (`lajeTexture`, 32 × 80
+  px): a língua preta que nasce na boca da cesta e se abre até o capitel. Os dois decalques `kit.soot` saíram. As limpas têm só o pó no pé. Pé e
+  capitel lavrados, sombra de contato. Do banco 1 ao 10, pelas janelas, as três sujas e as duas limpas leem de longe (conferido nas capturas);
+- **a luz do lado de lá**: só duas luzes frias, rasantes de cima (20, alcance 9), e uma fria e fraca na saída; as duas tochas do fundo saíram;
+- **o muro**: ombreiras lavradas POR FORA de cada vão (o vão tem a mesma largura: a vista dos bancos é a mesma), o capelo da verga, rodapé, cornija e
+  uma faixa a 3,6 m, acima da palavra da passagem. A laje e o PORTA não mudaram;
+- **as lamparinas**: gaiola de ferro (hastes, chapéu, argola), vidro âmbar aceso, brilho pequeno no ar e poça de luz no chão do banco. **Apagar** agora
+  se vê: a chama encolhe em 0,4 s, o vidro escurece, a poça some, a testemunha se desfaz em pontos (a dissolução dos ecos, junto com a luz) e um **fio
+  de fumaça** sobe do pavio por ~3 s (`c3miudos.ts`, `smokeWisp`: um desenho só, invisível fora disso). Na recusa, tudo volta aceso. O que o
+  julgamento lê (`acesa`) é o mesmo;
+- **as testemunhas**: 400 pontos, o peso nos braços (`limbs` 4) e mais pontos acesos (ganho 1,55): o braço que aponta lê melhor, sobretudo no celular
+  (de pé atrás do banco, no PC, ainda é poeira com direção; ver «Riscos»). O ALGUÉM sentado do achado: 420 pontos e ganho 1,4 (de longe, alguém
+  sentado; não uma nuvem);
+- as estelas com pé e capelo, os bancos com sombra de contato, o capeamento do parapeito, a jarra de óleo e o funil de quem cuidava das lamparinas (no
+  canto morto entre o muro e a parede leste). O desgaste de través na fila saiu (no frio, ele lia como uma faixa de luz).
+
+**s7 · Arrepio** (`rooms/c3arrepio.ts`). *A intenção:* a conversa no pilar é o ponto quente; o que ele vê (as quatro pedras) lê claro contra o escuro
+da fenda. *O que mudou:*
+- **as casas de pontos**: as covinhas talhadas (4 × 4 px, a borda de cima na sombra, o lábio de baixo pegando luz: buraco, não ponto pintado), a
+  moldura lavrada POR FORA da laje e o peitoril embaixo, com o pó de giz de quem escreveu (no da casa dele). A laje, o lugar do giz e a leitura
+  (`leCasa`) são os mesmos;
+- **a resposta**: cada tufo de luz se **junta** na covinha quando a mão passa (os grãos vêm de um palmo em volta, ~0,3 s) e, no fim, **desmancha em pó**
+  grão a grão, cada um no seu ritmo, sumindo no peitoril (34 grãos por tufo; antes o tufo caía inteiro). Os tempos das fases não mudaram;
+- **as quatro pedras**: seixos claros e redondos (o lugar, a altura e o tamanho, ~15 cm, iguais), cada um de um jeito, com sombra de contato. Leem
+  como quatro coisas separadas, de perto e de onde ele está. **A pedra grande** é rocha bruta (a da fenda), não um bloco lavrado;
+- **a luz**: uma tocha só, na face norte do pilar, alta (1,9 m da casa dele), com a fuligem em cima; a frase da porta ganhou uma luz fria e calma (a
+  tocha a 1 m dela fazia o giz e o CONFIRMADO lerem DOURADOS, a cor da escrita acesa); uma fria em cima da casa dele e das pedras; frias na parede leste
+  e no parapeito;
+- **a faixa da frase da porta**: os dois topos e o peitoril embaixo das três casas, com o pó de giz.
+
+**s8 · Ninguém em Casa** (`rooms/c3ninguem.ts`). *A intenção:* uma casa de verdade numa rua escura: a única coisa rebocada da galeria, acesa por
+dentro, com ninguém. *O que mudou:*
+- **a casa**: reboco de cal velha até a cornija (manchas, uma racha, dois buracos onde a pedra aparece), soco de pedra lavrada no pé, cunhais na
+  esquina, e um **beiral de telha** com os caibros por cima da cornija (na fachada e na parede da esquina; a 3,6 m, alto para o dado). Dali para cima é
+  a parede da galeria, que continua. A colisão é a mesma caixa (partida em dois materiais);
+- **o que se conta pelas janelas**: as paredes de dentro rebocadas (a de trás e a do fundo): na luz da lamparina, o reboco claro fica atrás de tudo, e
+  os três livros, os dois sinos e o braseiro leem como silhuetas escuras. Os livros ficaram um palmo mais altos, mais grossos e com vão entre eles; o
+  sino de mão, um pouco maior. Quantidade e lugar iguais; a 2ª luz de dentro subiu de 7 para 9. De perto da janela tudo se conta; da rua, a 5 m e no
+  celular, os três livros viram um bloco (tem de chegar perto, ver «Riscos»);
+- **a luz da rua**: as seis tochas saíram. A **lanterna da porta** (gaiola de ferro num braço, a 1,7 m do painel, com fuligem em cima) ilumina o
+  painel; as lanternas dos vizinhos ficam; duas frias fracas na rua. O sino da porta e o braseiro da rua continuam onde estavam, claramente fora.
+
+**O começo e o fim do painel de cravos** (pedido do Pedro; `grade()` em `c3ninguem.ts`, vale para a porta e para os três armários, na porta 3D e no
+painel aberto). Como no The Witness: o **começo** é um disco grande e cheio, claro (r = 0,3 × o passo), num aro escuro: a cor do giz da linha, que nasce
+dele; o **fim** é o **dente**, uma pontinha arredondada da mesma cor que sai da borda da grade no cravo de chegada, num rebaixo escuro. As duas marcas
+são sem luz própria e um tom abaixo do giz (`MeshBasicMaterial` 0xb4ad9c): o mesmo claro na porta, que a lanterna aquece, e nos armários, no frio (com
+material iluminado, o dente na luz quente lia como uma vela). A posição dos dois (S e E do bloco `SALA`) não mudou; nos armários, a linha de pontos do
+vizinho sai do disco e chega ao dente.
+
+**O andar dos ecos** (pedido do Pedro; `ecos.ts`: `ecoWalker` e `keyPose`; `EcoPose.bob`). Um ciclo de passo com ossos, o mesmo para todo eco que anda:
+quem chama só diz onde o eco está e para onde olha a cada quadro, e pede a pose.
+- **a fase do passo anda com a distância** (um ciclo = dois passos), não com o tempo; o pé de apoio fica PARADO no chão (no vulto, ele recua exatamente
+  o que o corpo avança) e o outro passa por cima levantando; as pernas saem de uma conta de dois ossos (coxa e canela de 0,44 m). Medido fora do jogo
+  (o mesmo código, a 1,4 m/s): **o pé plantado escorrega no máximo 1 mm por quadro** (o corpo anda 23 mm);
+- a bacia desce no apoio duplo e sobe no meio do passo; os braços em contrafase; o tronco um nada para a frente e o peito girando contra a bacia;
+- entrada e saída suaves (o peso do andar segue a velocidade em ~0,25 s, e os pés voltam para baixo do corpo ao parar); virando parado, a fase anda
+  com o giro: passinhos curtos, sem rodar como pião.
+- **Quem anda:** no capítulo 3, só dois ecos se deslocam: o de **Arrepio** (vem do parapeito ao pilar, volta, e se vira para o jogador) e o
+  **visitante** de Ninguém em Casa. Os dois estão ligados. O de Arrepio fez o mesmo caminho no mesmo tempo (a perna de mentira que balançava saiu).
+  O visitante andava 5,5 m em 1,9 s (quase correndo) e girava de estalo: o laço dele foi refeito no MESMO período (16 s), com o sino na MESMA hora
+  (0,14) e o MESMO caminho (A → B → C), agora em curva: toca, espera, vira-se no lugar, anda até a janela em 3,7 s, vira-se, espia, vira-se, volta e se
+  vira para a porta. Nenhum dos dois é peça de puzzle. **Os outros não andam**: as testemunhas de Sem Resposta e de Do Lado de Lá estão sentadas, os
+  de Temos Visita sentados no banco, os vizinhos de pé diante do armário (o gesto é dos braços) e as salas de Vertigem, Domingo e a Varanda não têm
+  eco de pontos (o eco do dado é do motor). Ficaram como estavam. GIF: o visitante andando e parando na janela.
+
+**Testes.** `npx tsc`; `verify_c3_ladodela`, `verify_c3_arrepio`, `verify_c3_ninguem`, `verify_eco` (tudo certo); `verify_colisao --cap3 --sala 50|51|52
+--resolvidas` (nenhum buraco, depois de pôr as caixas que faltavam: a gaiola das lamparinas, o capelo das estelas e das vergas, o peitoril e a moldura
+das casas de pontos); `npm run verificar` sem `--tudo` (tudo certo); `verify_i18n` (nenhum texto novo). **As três soluções, no navegador:** s6
+(apagadas as 3, 6, 7 e 9, «Tentar abrir»: resolvida); s7 (VER, QUATRO e PEDRA a giz nas três casas da porta, lidas assim, «Tentar abrir»: resolvida;
+e o EU na casa dele: ele vem, lê e responde os cinco pontos do VER); s8 (o dado na casa, DE NOVO e recolher, o dado de novo: dois dentro; a linha da
+solução: resolvida), nenhuma recusa. Capturas no PC (1280 × 720) e no celular (844 × 390, com toque), de longe, a 4 m e de perto, e no painel aberto.
+**Desempenho** (`verify_desempenho --salas 48-52`, celular emulado, CPU 4×): Do Lado de Lá 360 chamadas e 60 mil triângulos, Arrepio 345 e 54 mil,
+Ninguém em Casa 164 e 16 mil (na mesma rodada, Domingo 255 e 50 mil, a Varanda 387 e 59 mil). No nível das outras do capítulo; o quadro estoura no
+SwiftShader como em todas; sem celular de verdade, não medi o quadro real.
+
+**Riscos e para depois.**
+- **[enigmista]** conferir duas coisas que mudam o que o jogador LÊ (nenhuma muda regra nem lugar): (1) a fuligem agora é muito mais forte que o
+  decalque de antes: a informação é a mesma (sujas TRÊS, UM e CINCO; limpas DOIS e QUATRO), mas fica mais fácil de ler pelas janelas; (2) na s8, o
+  começo e o fim da linha agora gritam (pedido do Pedro), e os livros e os sinos de dentro leem melhor.
+- O braço que aponta (s6), de pé atrás do banco no PC, ainda é poeira com direção, não um braço. Se o puzzle precisar que ele leia como linha, a saída
+  é um eco com menos pontos no corpo e mais no braço só nas testemunhas (ou um traço de pontos do ombro à mão), e isso é decisão do enigmista.
+- Da rua, de longe, os três livros e o sino de mão viram uma mancha; perto da janela se contam. Se o Pedro quiser contar da rua, o próximo passo é
+  espaçar mais (mudaria o lugar, então é com o enigmista).
+- **[sonoplasta]** o fio de fumaça da lamparina não tem som próprio (o `burnout` de sempre); os passos dos ecos são mudos de propósito.
+
+## 203. Os textos de Do Lado de Lá, Arrepio e Ninguém em Casa, a folha p30 e o pensamento da ponte (narrador, 13/12)
+
+**O pedido.** As legendas finais das salas 6, 7 e 8 do capítulo 3 (atrás de `?cap3=1`; eram provisórias, §199 e §201), a folha p30 (a folha no
+caminho da s7, F3), poucos pensamentos, o aviso do painel da s8 e um pensamento no meio da ponte sobre o poço (§198), nos três idiomas. Regra do
+Pedro: nomes e legendas abstratos, só o lugar e o clima, nunca o que fazer. Nenhuma regra, solução, posição, tempo ou arte mudou; os pensamentos são
+gatilhos de poucas linhas no `update`, como os da §196.
+
+**As legendas** (conversam com o nome dela, que vem em cima):
+| sala | antes (provisória) | agora pt | en | es |
+|---|---|---|---|---|
+| 6 · Do Lado de Lá | Dez bancos, dez lamparinas. | **Agora o lado de lá sou eu.** | Now I'm the far side. | Ahora el otro lado soy yo. |
+| 7 · Arrepio | Alguém lê por cima do ombro. | **Corrente de ar.** | A draft. | Corriente de aire. |
+| 8 · Ninguém em Casa | A casa da esquina. | **Vizinhança tranquila.** | A quiet neighborhood. | Un barrio tranquilo. |
+- A da s6 responde ao nome: da Varanda, isto era o lado de lá; agora quem está lá é ele (e quem olha da Varanda vê ele, o capítulo das
+  testemunhas). Saiu a de antes porque as lamparinas são o gesto da sala. **Nenhuma legenda nem pensamento da s6 diz «alguém» ou «ninguém»:** é a
+  sala do achado de ALGUÉM e NINGUÉM, e a palavra em português ao lado dos bancos seria a tradução do glifo (a regra: nunca traduzir um glifo).
+- A da s7 desfaz a seco o arrepio do nome dela: é o vento da fenda. A de antes entregava a mecânica (alguém lê o que ele escreve).
+- A da s8 é a rua e os vizinhos, com o humor seco de quem vê fantasmas fazendo o de todo dia. Não diz casa, porta, dentro nem conta.
+
+**A folha p30** (`story/herpages.ts`; força 1; aparece sozinha no gancho que o `enigmista` deixou em `c3arrepio.ts`):
+«Achei a minha letra numa parede. / Não lembro de ter escrito. Me deu um arrepio. / Diz: não acenda o» · «I found my handwriting on a wall. / I don't
+remember writing it. It gave me a chill. / It says: don't light the» · «Encontré mi letra en una pared. / No recuerdo haberlo escrito. Me dio un
+escalofrío. / Dice: no enciendas el» (10 / 10 / 11 linhas de 16 letras; o «o» final fica sozinho na última linha em português, de propósito).
+- É a F3 que já estava na bíblia, com uma frase a mais: o arrepio, que dá o nome à sala (nos três: Arrepio, A Chill, Escalofrío), como a p28 e a p29.
+- A verdade de autor (`HISTORIA.md` F3): a letra é da 1ª passagem dela, a giz, e a Casa apagou a lembrança. Ela se avisou e acendeu de novo (a linha
+  do capítulo é VOCÊ ACENDER DE NOVO). Coerente com B4: lida em Arrepio, onde o eco escreve na parede, o jogador pode achar que um eco escreveu a
+  letra dela; os ecos só escrevem pontos, e letra de gente só gente escreve. É um erro ao alcance do jogador, e o caderno não corrige.
+- **Força 1**, registrada na E3: sozinha aponta para ela ter passado por ali antes (o relato diz «de novo»); só relida depois da nota a letra que ela
+  não lembra de ter escrito encontra o Escrivão que escreve nas paredes. Não fala do Escrivão, do eco, das pedras nem da resposta.
+
+**Os pensamentos** (`{ block: false }`, uma vez cada):
+| onde | quando | pt | en | es |
+|---|---|---|---|---|
+| a ponte (`c3varanda.ts`) | no meio do tabuleiro (a 1,6 m do meio do vão), a coluna do furo ao lado | Agora a luz está perto. O chão, não. | The light is close now. The ground isn't. | Ahora la luz está cerca. El suelo, no. |
+| 7 · Arrepio | a 1ª vez que o eco acaba de escrever uma resposta | Uma resposta. | An answer. | Una respuesta. |
+| 8 · Ninguém em Casa | na rua, diante da 1ª janela da casa (sala por resolver) | Nem sei onde eu moro. | I don't even know where I live. | Ni sé dónde vivo. |
+- O da ponte responde ao da s1 («Luz, lá no fim. Longe demais.»): a luz chegou perto, e o fundo ficou longe. Entra na fila de pensamentos da
+  Varanda (6 s depois de outro), porque a ponte é o corredor dela.
+- O da s7 rima com o nome da s3 («Sem Resposta» · No Answer · Sin Respuesta). É a leitura do jogador, que não sabe que o eco não responde: ele
+  continua a frase dele. Não diz como.
+- O da s8: a casa dos outros, e ele sem memória de casa nenhuma (B8). Nada do que há dentro.
+- A s6 fica sem pensamento: a legenda já diz o que haveria a dizer, e a sala é de leitura.
+
+**O aviso do painel da s8.** A dica pequena de dentro do painel era a da lousa, «Clique numa casa» / «Toque numa casa», e na porta de «Ninguém em
+Casa» se tocam os cravos (a casa da porta é outra coisa, e a casa da rua também). Agora um painel pode ter a dica dele (`Painel.dica`, `types.ts`; o
+`painel.ts` a passa no `onPainel`, e o `App.tsx` a mostra no lugar da de sempre). Só a s8 usa: **«Clique num cravo» · «Click a stud» · «Haz clic en un
+clavo»** no PC e **«Toque num cravo» · «Tap a stud» · «Toca un clavo»** no celular («· E · sair» continua). O aviso de entrar, «Tocar a porta», fica.
+As lousas das outras salas (as do capítulo 1) continuam com «Clique numa casa».
+
+**Conferido:** `npx tsc`, `verify_i18n`, `verify_c3_ladodela`, `verify_c3_arrepio`, `verify_c3_ninguem` e `npm run verificar` sem `--tudo` (tudo
+certo; nenhum glifo novo). No navegador não foi andado.

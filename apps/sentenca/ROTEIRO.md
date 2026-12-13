@@ -140,15 +140,22 @@ acendeu os braseiros do outro lado de um muro com janelas; apagar a lamparina de
 pela linha do banco; duas frases iguais, verdades diferentes); o achado de ALGUÉM/NINGUÉM e a pergunta q16. **s7** (a conversa com o eco; faixa 4):
 a casa de pontos (o giz escreve o glifo inteiro, `scene/gizPontos.js`); o eco lê só os pontos e responde os da palavra seguinte da frase dele; a
 porta pede «EU VER QUATRO PEDRA CONFIRMADO» com as linhas e a moldura. A ligação com a ponte 5→6 funciona (a pé). Links: `?cap3=1&ir=doladodela`,
-`?cap3=1&ir=arrepio`. **Falta:** a arte das duas (cenógrafo), as legendas e a folha p30 (narrador), os sons (sonoplasta), o Pedro andar nelas.
+`?cap3=1&ir=arrepio`. Os textos (legendas, a folha p30, os pensamentos) já estão (DESIGN §203). **Falta:** a arte das duas (cenógrafo), os sons
+(sonoplasta), o Pedro andar nelas.
 
 **Feito (13/12, DESIGN §199): a s8 «Ninguém em Casa», a porta-puzzle, só com `?cap3=1`** (`rooms/c3ninguem.ts`; PUZZLES.md Sala 52;
 `verify_c3_ninguem`; link `?cap3=1&ir=ninguememcasa`). Um painel de ligar pontos na porta de uma casa (5 × 5 casas, como no The Witness: «Tocar a
 porta», a lousa-painel com toque próprio); as regras estão nos ecos dos vizinhos, que traçam e abrem os armários deles (o número = os lados que a
 linha percorre; o nome de uma coisa = quantas há DENTRO), e nas janelas da casa (contar o que há dentro). Dentro não há dado, e com DADO = 0 a
 porta não tem linha: o jogador põe o dado e o ECO dele lá dentro (DOIS). Nota 13 (faixa 4 pela conta), 1 em ~1,7 milhão. Colisão sem buraco
-(como se encontra e resolvida). **Falta:** a arte da casa, dos armários e dos ecos (cenógrafo), a legenda (narrador), os sons (sonoplasta), o
-Pedro andar nela.
+(como se encontra e resolvida). A legenda, o pensamento e a dica própria do painel («Clique num cravo») já estão (DESIGN §203). **Falta:** a
+arte da casa, dos armários e dos ecos (cenógrafo), os sons (sonoplasta), o Pedro andar nela.
+
+**Feito (13/12, DESIGN §202): a arte das s6, s7 e s8 do cap. 3, o começo e o fim do painel de cravos e o andar dos ecos** (cenógrafo): as três no
+azul frio do capítulo (as tochas de decoração saíram); s6 com as lajes claras e a fuligem que lê pelas janelas e as lamparinas que se apagam com
+fumaça; s7 com as casas de pontos talhadas, a resposta que se junta e desmancha em pó e as quatro pedras em seixos claros; s8 com a casa rebocada
+e acesa por dentro (o que se conta lê contra o reboco), o disco do começo e o dente do fim nos painéis; os ecos que andam pisam o chão (`ecoWalker`).
+Puzzles e blocos `SALA` iguais; as três soluções aceitas no navegador. **Falta:** o enigmista conferir a leitura (§202, «Riscos») e o Pedro andar.
 
 **Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
 jogando e os relatórios de erro do aparelho dele.

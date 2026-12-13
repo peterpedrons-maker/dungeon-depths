@@ -24,11 +24,12 @@ import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '.
 import { floorPlane, ST } from '../arch';
 import { Batch, perMeter } from '../peso';
 import { makeBrazier } from '../brazier';
-import { makeEco, type EcoOpts, type EcoPose } from '../ecos';
+import { ecoWalker, makeEco, type EcoOpts, type EcoPose } from '../ecos';
 import { lerPontos } from '../gizPontos';
 import { WORDS } from '../../story/lexicon';
 import { planDoors } from '../plan';
 import { c3Mats } from './c3kit';
+import { mergeInto, rockMass } from '../rocha';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
@@ -93,14 +94,19 @@ function casaTexture() {
     g.fillRect(px(-CF), t, px(CF) - px(-CF) + 1, 1);
     g.fillRect(t, px(-CF), 1, px(CF) - px(-CF) + 1);
   }
-  // as nove covinhas
+  // as nove covinhas (§202): talhadas a ponteiro, 4 × 4 px, a borda de cima na sombra, o fundo escuro e o lábio de baixo pegando luz (lê como
+  // buraco, não como ponto pintado; o giz e os tufos de luz dele são as únicas coisas claras na casa)
   for (let i = 0; i < 9; i++) {
     const cx = px(((i % 3) - 1) * CS);
     const cy = px((Math.floor(i / 3) - 1) * CS);
-    g.fillStyle = '#1c1f22';
-    g.fillRect(cx - 1, cy - 1, 3, 3);
-    g.fillStyle = 'rgba(150,156,160,0.35)';
-    g.fillRect(cx - 1, cy + 2, 3, 1);
+    g.fillStyle = '#121416';
+    g.fillRect(cx - 1, cy - 1, 4, 4);
+    g.fillStyle = '#26292c';
+    g.fillRect(cx - 1, cy + 1, 4, 2);
+    g.fillStyle = '#0a0b0c';
+    g.fillRect(cx - 1, cy - 2, 4, 1);
+    g.fillStyle = 'rgba(160,166,170,0.45)';
+    g.fillRect(cx - 1, cy + 3, 4, 1);
   }
   g.fillStyle = '#16181a';
   g.fillRect(0, 0, N, 1);
@@ -112,6 +118,30 @@ function casaTexture() {
   casaTex.minFilter = THREE.NearestFilter;
   casaTex.colorSpace = THREE.SRGBColorSpace;
   return casaTex;
+}
+
+// (§202) o PÓ DE GIZ no peitoril de baixo de uma casa: grãos claros, mais densos no meio (onde a mão apoia), rareando para as pontas
+let gizPoTex: THREE.CanvasTexture | null = null;
+function gizPoTexture() {
+  if (gizPoTex) return gizPoTex;
+  const c = document.createElement('canvas');
+  c.width = 32;
+  c.height = 8;
+  const g = c.getContext('2d')!;
+  let s = 7331;
+  const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+  for (let k = 0; k < 90; k++) {
+    const x = Math.floor(16 + (rnd() + rnd() + rnd() - 1.5) * 14);
+    const y = Math.floor(rnd() * 8);
+    if (x < 0 || x > 31) continue;
+    g.fillStyle = rnd() < 0.3 ? '#d8d6cc' : '#a9a79f';
+    g.fillRect(x, y, 1, 1);
+  }
+  gizPoTex = new THREE.CanvasTexture(c);
+  gizPoTex.magFilter = THREE.NearestFilter;
+  gizPoTex.minFilter = THREE.NearestFilter;
+  gizPoTex.colorSpace = THREE.SRGBColorSpace;
+  return gizPoTex;
 }
 
 interface Casa {
@@ -175,6 +205,20 @@ export function buildC3Arrepio(ctx: Ctx): Room {
   };
   const lousa = mkCasa(SALA.lousa.x, SALA.lousa.y, SALA.lousa.z, 0, -1);
   const resp = mkCasa(SALA.resposta.x, SALA.resposta.y, SALA.resposta.z, 0, -1);
+  // (§202) a MOLDURA lavrada de cada casa, por fora da laje (a laje e o lugar do giz não mudam), e o peitoril embaixo: no da casa dele, o pó de
+  // giz de quem escreveu; no da resposta, nada (a escrita dele é luz e cai em pó que some)
+  const moldura = (x: number, y: number, z: number, nz: number) => {
+    const o = CF + 0.03;
+    const w = 0.07;
+    const fz = z + nz * 0.03;
+    for (const sx of [-1, 1]) B.stone(w, 2 * o + 2 * w, 0.06, M.dressed, x + sx * (o + w / 2), y, fz);
+    B.stone(2 * o, w, 0.06, M.dressed, x, y + o + w / 2, fz);
+    B.stone(2 * o + 0.24, 0.05, 0.14, M.dressed, x, y - o - 0.025, z + nz * 0.07);
+    boxes.push({ min: V(x - o - 0.12, y - o - 0.05, Math.min(z, z + nz * 0.14)), max: V(x + o + 0.12, y + o + w, Math.max(z, z + nz * 0.14)) });
+  };
+  moldura(SALA.lousa.x, SALA.lousa.y, SALA.lousa.z, -1);
+  moldura(SALA.resposta.x, SALA.resposta.y, SALA.resposta.z, -1);
+  kit.decal(0.42, 0.1, 'c3gizpo', gizPoTexture, SALA.lousa.x, SALA.lousa.y - CF - 0.03 + 0.002, SALA.lousa.z - 0.08, -Math.PI / 2, 0, 0);
   // a frase da porta, na parede do fundo, à esquerda da porta (virada para quem chega: o sul)
   const casasPorta: Casa[] = [];
   SALA.porta.frase.forEach((w, i) => {
@@ -185,19 +229,29 @@ export function buildC3Arrepio(ctx: Ctx): Room {
   // a faixa de pedra lavrada em que a frase está
   B.stone(SALA.porta.passo * 5 + 0.2, 0.09, 0.1, M.dressed, SALA.porta.x0 + SALA.porta.passo * 2, SALA.porta.y - 0.4, Z0 + 0.05);
   B.stone(SALA.porta.passo * 5 + 0.2, 0.09, 0.1, M.dressed, SALA.porta.x0 + SALA.porta.passo * 2, SALA.porta.y + 0.4, Z0 + 0.05);
+  // (§202) os dois topos da faixa e o peitoril embaixo das casas, com o pó de giz de quem tentou
+  for (const sx of [-1, 1]) B.stone(0.1, 0.89, 0.1, M.dressed, SALA.porta.x0 + SALA.porta.passo * 2 + sx * (SALA.porta.passo * 2.5 + 0.15), SALA.porta.y, Z0 + 0.05);
+  B.stone(SALA.porta.passo * 3 + 0.1, 0.05, 0.1, M.dressed, SALA.porta.x0 + SALA.porta.passo * 2, SALA.porta.y - CF - 0.055, Z0 + 0.05);
+  boxes.push({ min: V(SALA.porta.x0 + SALA.porta.passo * 0.45, SALA.porta.y - CF - 0.08, Z0), max: V(SALA.porta.x0 + SALA.porta.passo * 3.55, SALA.porta.y - CF - 0.03, Z0 + 0.1) });
+  kit.decal(SALA.porta.passo * 3, 0.07, 'c3gizpo', gizPoTexture, SALA.porta.x0 + SALA.porta.passo * 2, SALA.porta.y - CF - 0.028, Z0 + 0.05, -Math.PI / 2, 0, 0);
 
   // ══ O QUE O ECO VÊ (as quatro pedras pequenas no parapeito) e o que fica ATRÁS dele (a pedra grande, os três braseiros) ══
+  // (§202) as quatro pedras: SEIXOS claros e redondos (não blocos lavrados como o parapeito em que estão), cada um de um jeito, com a sombra de
+  // contato: quatro coisas separadas que leem contra o escuro da fenda. O lugar, a altura e o tamanho (~15 cm) não mudam
+  const seixoM = lambert(null, 0xa49d8e);
   for (const [i, z] of SALA.pedras.z.entries()) {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.13, 0.15), M.dressed);
-    p.position.set(SALA.pedras.x, SALA.pedras.y + 0.065, z);
-    p.rotation.y = 0.3 * Math.sin(i * 2.1);
+    const r = 0.074 + 0.006 * Math.sin(i * 1.7 + 0.4);
+    const p = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), seixoM);
+    p.scale.set(1.05, 0.78, 0.95);
+    p.position.set(SALA.pedras.x, SALA.pedras.y + r * 0.74, z);
+    p.rotation.set(0.2 * Math.sin(i * 3.1), 0.6 * i, 0.15 * Math.cos(i * 2.3));
     kit.add(p, false);
+    kit.contact(SALA.pedras.x, z, 0.24, 0.22, SALA.pedras.y);
   }
   {
     const G = SALA.grande;
-    const p = new THREE.Mesh(new THREE.BoxGeometry(G.l, G.l * 0.85, G.l), M.dressed);
-    p.position.set(G.x, (G.l * 0.85) / 2, G.z);
-    p.rotation.y = 0.35;
+    // (§202) a pedra grande é ROCHA bruta (a da fenda), não um bloco lavrado: lê como «pedra» de longe, e grande ao lado dos seixos
+    const p = mergeInto([rockMass({ x: G.x, y: (G.l * 0.85) / 2, z: G.z, w: G.l, h: G.l * 0.85, d: G.l, seed: 7311, amp: 0.09, round: 0.35, rotY: 0.35 })], M.rock);
     kit.add(p, false);
     boxes.push({ min: V(G.x - G.l * 0.6, 0, G.z - G.l * 0.6), max: V(G.x + G.l * 0.6, G.l * 0.85, G.z + G.l * 0.6) });
     rects.push([G.x - G.l * 0.6, G.z - G.l * 0.6, G.x + G.l * 0.6, G.z + G.l * 0.6]);
@@ -217,19 +271,29 @@ export function buildC3Arrepio(ctx: Ctx): Room {
   const parado: EcoPose = { lean: 0.12, head: 0.5, armR: [0.08, 0.08, 0.2], armL: [0.08, 0.08, 0.2] };
   const ecoO: EcoOpts = { x: E0.x, z: E0.z, yaw: Y0, keys: [[0, parado]], period: 1, n: 380, seed: 731, gain: 1.6, limbs: 3 };
   const fig = makeEco(ecoO);
+  const anda = ecoWalker({ step: 0.32 });
   kit.group.add(fig.points);
   // a escrita dele: um tufo de pontos de luz em cada covinha da casa da resposta, que acende quando a mão passa e se desfaz em pó depois
+  // (§202) cada tufo JUNTA-SE na covinha quando a mão passa (os grãos vêm de um palmo em volta e assentam em ~0,3 s) e, no fim, DESMANCHA em pó:
+  // cada grão cai no seu ritmo, desviando um nada, e some no peitoril de baixo. As posições ficam guardadas (`tufoBase`) e `poeTufo` as refaz
   const tufos: THREE.Points[] = [];
+  const tufoBase: Float32Array[] = [];
+  const tufoQueda: Float32Array[] = [];
   const tufoM = new THREE.PointsMaterial({ color: 0xdcdcc8, size: 2, sizeAttenuation: false, transparent: true, depthWrite: false });
+  const NT = 34;
   for (let i = 0; i < 9; i++) {
     const pos: number[] = [];
+    const queda = new Float32Array(NT);
     let s = 91 + i * 13;
     const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
-    for (let k = 0; k < 26; k++) {
+    for (let k = 0; k < NT; k++) {
       const a = rnd() * 6.28;
-      const r = Math.sqrt(rnd()) * 0.026;
+      const r = Math.sqrt(rnd()) * 0.027;
       pos.push(Math.cos(a) * r, Math.sin(a) * r, 0);
+      queda[k] = rnd();
     }
+    tufoBase.push(Float32Array.from(pos));
+    tufoQueda.push(queda);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     const p = new THREE.Points(geo, tufoM.clone());
@@ -243,11 +307,32 @@ export function buildC3Arrepio(ctx: Ctx): Room {
   }
   const brilho = kit.light(resp.c.x, resp.c.y, resp.c.z - 0.5, 0xdcdcc8, 0);
   brilho.range = 2.5;
+  // junta (0 = espalhado, 1 = na covinha) e cai (segundos de queda: 0 = parado)
+  const poeTufo = (i: number, junta: number, cai: number) => {
+    const b = tufoBase[i];
+    const q = tufoQueda[i];
+    const a = tufos[i].geometry.attributes.position as THREE.BufferAttribute;
+    const arr = a.array as Float32Array;
+    const abre = 1 + 2.4 * (1 - junta);
+    for (let k = 0; k < NT; k++) {
+      const v = q[k];
+      arr[k * 3] = b[k * 3] * abre + Math.sin(k * 2.3 + cai * 3) * cai * 0.025 * v;
+      arr[k * 3 + 1] = b[k * 3 + 1] * abre - cai * cai * (0.1 + 0.34 * v);
+      arr[k * 3 + 2] = -cai * 0.01 * v;
+    }
+    a.needsUpdate = true;
+  };
 
   // ══ A LUZ ══
-  kit.torch(X1 - 0.05, 2.3, -6.5, -1, 0, 0.3);
-  kit.torch(-3.2, 2.5, Z0 + 0.05, 0, 1, 0.8); // (a frase da porta)
-  kit.torch(-5.38, 2.6, -8.5, 1, 0, 0.5); // (no pilar, do lado de dentro: as casas dele e as pedras)
+  // (§202) Uma tocha só, a da conversa: na face norte do pilar, alta e de lado (1,9 m da casa dele), o ponto quente da sala. A frase da porta
+  // ganha uma luz FRIA e calma (a tocha a 1 m dela fazia o giz e o CONFIRMADO lerem dourados, a cor da escrita acesa); a parede leste, a fria da
+  // fenda; e a casa dele e as quatro pedras, uma luz fria de cima, para lerem claras
+  kit.torch(-5.62, 3.25, PI.z0 - 0.05, 0, -1, 0.5);
+  kit.light(SALA.porta.x0 + SALA.porta.passo * 2, 2.9, Z0 + 1.5, 0xb4c0dc, 9).range = 5;
+  kit.light(-6.6, 2.5, -11.0, 0xa8b6d8, 7).range = 4.5;
+  kit.light(5.2, 2.6, -7.5, 0x7d90bc, 7).range = 8;
+  kit.light(X0 + 0.7, 2.2, -5.0, 0x7d90bc, 5).range = 6;
+  kit.soot(-5.62 + 0.0, 3.4, PI.z0, 0, -1, 0.7, 1.4);
   kit.wear([[en.at, Z1], [-3, -9.5], [-5.6, -10.4]], 1.1);
   kit.wear([[-1, -9], [-2.6, Z0 + 0.6], [ex.at, Z0]], 1.0);
 
@@ -293,6 +378,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
   let lido = ''; // o que ele já respondeu (os pontos), para não responder de novo à mesma escrita
   let pedido = ''; // o que ele está lendo agora
   let resposta: number[] = [];
+  let pensouResposta = false; // (narrador, §203: o pensamento da 1ª resposta)
   const frase = SALA.eco.frase;
   const pontosDe = frase.map(PONTOS);
   const responde = (p: string): number[] | null => {
@@ -380,7 +466,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
         const k = sm(Math.min(1, ft / 1.1));
         pos = E0.clone().lerp(ER, k);
         yaw = angMix(Y0, YR, k);
-        p = { lean: 0.05, head: 0.2, armR: [0.1, 0.08, 0.2], armL: [0.1, 0.08, 0.2], legR: [0.3 * Math.sin(ft * 9) * (1 - k), 0.2], legL: [-0.3 * Math.sin(ft * 9) * (1 - k), 0.2] };
+        p = { lean: 0.05, head: 0.2, armR: [0.1, 0.08, 0.2], armL: [0.1, 0.08, 0.2] }; // (as pernas: o andar, `anda`)
         if (ft > 1.1) {
           fase = 'le';
           ft = 0;
@@ -420,7 +506,16 @@ export function buildC3Arrepio(ctx: Ctx): Room {
         yaw = YR;
         // um ponto a cada 0,4 s: a mão vai até a covinha e o tufo acende
         const i = Math.floor(ft / 0.4);
-        for (let k = 0; k < resposta.length; k++) tufos[resposta[k]].visible = k < i;
+        for (let k = 0; k < resposta.length; k++) {
+          const tf = tufos[resposta[k]];
+          tf.visible = k < i;
+          const age = ft - (k + 1) * 0.4;
+          if (k < i && age < 0.45) {
+            const j = Math.min(1, age / 0.32);
+            poeTufo(resposta[k], j * j * (3 - 2 * j), 0);
+            (tf.material as THREE.PointsMaterial).opacity = Math.min(1, 0.25 + age * 3);
+          }
+        }
         brilho.intensity = Math.min(1, i / Math.max(1, resposta.length)) * 2.2;
         const alvo = resposta[Math.min(i, resposta.length - 1)];
         const col = (alvo % 3) - 1;
@@ -429,6 +524,11 @@ export function buildC3Arrepio(ctx: Ctx): Room {
         if (i > resposta.length) {
           fase = 'mostra';
           ft = 0;
+          // (narrador, §203) a 1ª resposta que alguém dá a ele na Casa (a s3 era «Sem Resposta»). Uma vez; nada de como ele responde
+          if (!pensouResposta && ctx.here()) {
+            pensouResposta = true;
+            ctx.say([{ who: 'thought', text: T('Uma resposta.', 'An answer.', 'Una respuesta.') }], { block: false });
+          }
         }
         break;
       }
@@ -445,18 +545,18 @@ export function buildC3Arrepio(ctx: Ctx): Room {
       case 'apaga': {
         pos = ER;
         yaw = YR;
-        // a escrita dele se desfaz: os tufos caem e somem
+        // a escrita dele se desfaz: cada grão cai no seu ritmo e some (§202)
         for (const k of resposta) {
           const tf = tufos[k];
-          tf.position.y = resp.c.y - (Math.floor(k / 3) - 1) * CS - ft * ft * 0.25;
-          (tf.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - ft / 1.4);
+          poeTufo(k, 1, ft);
+          (tf.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - (ft / 1.45) ** 1.6);
         }
         brilho.intensity = Math.max(0, 2.2 * (1 - ft / 1.4));
         if (ft > 1.5) {
           for (const k of resposta) {
             const tf = tufos[k];
             tf.visible = false;
-            tf.position.y = resp.c.y - (Math.floor(k / 3) - 1) * CS;
+            poeTufo(k, 1, 0);
             (tf.material as THREE.PointsMaterial).opacity = 1;
           }
           resposta = [];
@@ -477,7 +577,9 @@ export function buildC3Arrepio(ctx: Ctx): Room {
         break;
       }
     }
-    pose(p, pos, yaw);
+    // (§202) o andar com ossos: os pés pisam e ficam no chão enquanto ele vem, volta ou se vira (o caminho e o tempo são os mesmos)
+    anda.update(pos.x, pos.z, yaw, dt);
+    pose(anda.pose(p), pos, yaw);
     fig.update(t);
     if (solved && doorK < 1) {
       doorK = Math.min(1, doorK + dt / 1.4);
@@ -489,7 +591,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Arrepio', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Alguém lê por cima do ombro.', 'Someone reads over your shoulder.', 'Alguien lee por encima del hombro.'), // (PROVISÓRIA: o narrador acerta)
+    subtitle: T('Corrente de ar.', 'A draft.', 'Corriente de aire.'), // (narrador, §203: o arrepio do nome dela, explicado a seco pelo vento da fenda. Nada do eco nem do giz)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,

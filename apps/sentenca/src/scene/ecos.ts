@@ -22,6 +22,7 @@ export interface EcoPose {
   legR?: [number, number]; // [coxa para a frente, dobra do joelho]
   legL?: [number, number];
   book?: number; // 0..1: o caderno na mão esquerda
+  bob?: number; // (m) a bacia sobe (+) ou desce (−): o sobe e desce do andar (`ecoWalker`)
 }
 type Seg = { a: number; b: number; rx: number; ry: number };
 // as juntas: 0 bacia, 1 peito, 2 pescoço, 3 cabeça, 4..6 ombro/cotovelo/mão dir., 7..9 esq., 10..12 quadril/joelho/pé dir., 13..15 esq.
@@ -59,7 +60,7 @@ const rotY = (v: THREE.Vector3, a: number) => {
 function joints(p: EcoPose, J: THREE.Vector3[]) {
   const sit = p.sit ?? 0;
   const cr = p.crouch ?? 0;
-  const hipH = 0.92 - sit * (0.92 - (p.seat ?? 0.46)) - cr * 0.42;
+  const hipH = 0.92 - sit * (0.92 - (p.seat ?? 0.46)) - cr * 0.42 + (p.bob ?? 0);
   J[0].set(0, hipH, -cr * 0.08);
   const spine = rotY(rotX(new THREE.Vector3(0, 1, 0), p.lean ?? 0), p.twist ?? 0);
   J[1].copy(J[0]).addScaledVector(spine, 0.5);
@@ -105,7 +106,7 @@ export const lerpPose = (a: EcoPose, b: EcoPose, k: number): EcoPose => {
     return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
   };
   const v2 = (x?: [number, number], y?: [number, number]): [number, number] => [n(x?.[0], y?.[0]), n(x?.[1], y?.[1])];
-  return { sit: n(a.sit, b.sit), seat: a.seat ?? b.seat, crouch: n(a.crouch, b.crouch), lean: n(a.lean, b.lean), twist: n(a.twist, b.twist), head: n(a.head, b.head), headYaw: n(a.headYaw, b.headYaw), armR: v3(a.armR, b.armR), armL: v3(a.armL, b.armL), legR: v2(a.legR, b.legR), legL: v2(a.legL, b.legL), book: n(a.book, b.book) };
+  return { sit: n(a.sit, b.sit), seat: a.seat ?? b.seat, crouch: n(a.crouch, b.crouch), lean: n(a.lean, b.lean), twist: n(a.twist, b.twist), head: n(a.head, b.head), headYaw: n(a.headYaw, b.headYaw), armR: v3(a.armR, b.armR), armL: v3(a.armL, b.armL), legR: v2(a.legR, b.legR), legL: v2(a.legL, b.legL), book: n(a.book, b.book), bob: n(a.bob, b.bob) };
 };
 
 export interface EcoOpts {
@@ -268,4 +269,140 @@ export function makeEco(o: EcoOpts): Eco {
   };
   update(0);
   return { points, update, gain: (v: number) => void (mat.uniforms.uGain.value = v) };
+}
+
+// a pose de um laço de poses-chave na fase f (0..1), suave entre uma e outra: a mesma conta do `makeEco` (para quem monta a pose fora dele, como
+// quem anda: a pose do gesto e, por cima, as pernas do andar)
+export function keyPose(K: [number, number][] | [number, EcoPose][], f: number): EcoPose {
+  const KK = K as [number, EcoPose][];
+  if (KK.length === 1) return KK[0][1];
+  for (let i = 0; i < KK.length; i++) {
+    const [t0, p0] = KK[i];
+    const [t1, p1] = KK[(i + 1) % KK.length];
+    const end = i + 1 < KK.length ? t1 : t1 + 1;
+    if (f >= t0 && f < end) {
+      const u = (f - t0) / Math.max(1e-4, end - t0);
+      return lerpPose(p0, p1, u * u * (3 - 2 * u));
+    }
+  }
+  const [tl, pl] = KK[KK.length - 1];
+  const u = (f + 1 - tl) / Math.max(1e-4, 1 + KK[0][0] - tl);
+  return lerpPose(pl, KK[0][1], u * u * (3 - 2 * u));
+}
+
+// ── O ANDAR (§202, pedido do Pedro: «os ecos andam deslizando»). Um ciclo de passo de verdade, o mesmo para todo eco que anda: quem chama só
+// diz ONDE o eco está e PARA ONDE olha a cada quadro (`update`), e pede a pose (`pose(base)`). Por dentro:
+//  · a FASE do passo anda com a DISTÂNCIA percorrida (não com o tempo): um ciclo = dois passos = `2 × step` metros. O pé de apoio fica PARADO no
+//    chão (no vulto, ele recua exatamente o que o corpo avança) e o outro passa por cima, levantando; as pernas saem de uma conta de dois ossos
+//    (coxa e canela de 0,44 m: o pé vai aonde tem de ir, o joelho dobra o que precisa);
+//  · a bacia desce no apoio duplo e sobe no meio do passo; os braços vão em contrafase com as pernas; o tronco inclina um nada para a frente e o
+//    peito gira um pouco contra a bacia;
+//  · ENTRADA E SAÍDA suaves: o peso do andar (`k`) sobe e desce com a velocidade (≈0,25 s), e as passadas encolhem junto (os pés voltam para
+//    baixo do corpo ao parar);
+//  · VIRAR NO LUGAR: girando parado, a fase anda com o giro (passinhos curtos, `turnStep` m por radiano), sem rodar como pião.
+export interface EcoWalker {
+  update(x: number, z: number, yaw: number, dt: number): void;
+  pose(base: EcoPose): EcoPose;
+  reset(x: number, z: number, yaw: number): void;
+  readonly k: number;
+  readonly phase: number;
+}
+export function ecoWalker(o: { step?: number; turnStep?: number; duty?: number } = {}): EcoWalker {
+  const STEP = o.step ?? 0.42; // (m) o comprimento de um passo
+  const C = 2 * STEP; // um ciclo
+  const D = o.duty ?? 0.6; // a parte do ciclo em que cada pé fica no chão
+  const TURN = o.turnStep ?? 0.22;
+  let px = NaN;
+  let pz = 0;
+  let pyaw = 0;
+  let dist = 0; // a distância andada (que dirige a fase)
+  let k = 0; // o peso do andar (0 = parado, 1 = andando)
+  let amp = 0; // o tamanho da passada (1 = passo inteiro; virando no lugar, menor)
+  let fwd = 1; // (para a frente ou de ré: o pé de apoio recua no sentido do movimento)
+  const A = 0.44; // coxa = canela
+  // a perna que leva o pé de (0, alturaDaBacia) até (fz, fy), no plano do vulto: [coxa para a frente, dobra do joelho]
+  const ik = (hipY: number, fz: number, fy: number): [number, number] => {
+    const dy = hipY - fy;
+    let L = Math.hypot(fz, dy);
+    L = Math.min(L, 2 * A - 0.004);
+    const cin = Math.max(-1, Math.min(1, 1 - (L * L) / (2 * A * A)));
+    const bend = Math.PI - Math.acos(cin);
+    const ang = Math.atan2(fz, dy);
+    return [ang + bend / 2, bend];
+  };
+  // a posição do pé de uma perna na fase u (0..1, 0 = o pé tocando o chão na frente): [z no vulto, altura]
+  const foot = (u: number): [number, number] => {
+    const half = (C * D) / 2;
+    if (u < D) return [half - (u / D) * 2 * half, 0]; // no chão: recua o que o corpo anda
+    const v = (u - D) / (1 - D); // no ar: volta para a frente, levantando
+    const e = v * v * (3 - 2 * v);
+    return [-half + e * 2 * half, Math.sin(Math.PI * v) * 0.09];
+  };
+  const self: EcoWalker = {
+    get k() {
+      return k;
+    },
+    get phase() {
+      return ((dist / C) % 1 + 1) % 1;
+    },
+    reset(x, z, yaw) {
+      px = x;
+      pz = z;
+      pyaw = yaw;
+      k = 0;
+      amp = 0;
+    },
+    update(x, z, yaw, dt) {
+      if (Number.isNaN(px) || dt <= 0) return self.reset(x, z, yaw);
+      const dx = x - px;
+      const dz = z - pz;
+      let dyaw = yaw - pyaw;
+      dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+      px = x;
+      pz = z;
+      pyaw = yaw;
+      const d = Math.hypot(dx, dz);
+      if (d > 1.2) return self.reset(x, z, yaw); // (um salto: o laço recomeçou)
+      // para onde ele anda, no vulto (o vulto olha para +z local): de ré, o pé recua para o outro lado
+      const along = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+      if (d > 1e-5) fwd = along >= -0.3 * d ? 1 : -1;
+      const turn = Math.abs(dyaw) * TURN;
+      dist += d + turn;
+      const v = (d + turn) / dt;
+      const alvo = Math.min(1, v / 0.35);
+      k += (alvo - k) * Math.min(1, dt / 0.22);
+      const ampAlvo = d > turn * 0.5 ? 1 : 0.45;
+      amp += (ampAlvo - amp) * Math.min(1, dt / 0.3);
+    },
+    pose(base) {
+      if (k < 0.01) return base;
+      const f = self.phase;
+      const w = k * k * (3 - 2 * k);
+      const a = w * amp;
+      // a bacia: mais baixa no apoio duplo (as duas pernas abertas), mais alta no meio do passo
+      const bob = (-0.022 - 0.018 * Math.cos(f * 4 * Math.PI)) * a;
+      const hipY = 0.92 + (base.bob ?? 0) + bob - 0.03;
+      const legOf = (u: number): [number, number] => {
+        const [fz, fy] = foot(u);
+        return ik(hipY, fz * a * fwd, 0.012 + fy * a);
+      };
+      const lR = legOf(f);
+      const lL = legOf((f + 0.5) % 1);
+      const mix2 = (b: [number, number] | undefined, q: [number, number]): [number, number] => [(b?.[0] ?? 0) * (1 - w) + q[0] * w, (b?.[1] ?? 0) * (1 - w) + q[1] * w];
+      const sw = Math.cos(f * 2 * Math.PI) * 0.32 * a * fwd; // (o pé direito na frente em f = 0: o braço direito atrás)
+      const armR = base.armR ?? [0.05, 0.08, 0.12];
+      const armL = base.armL ?? [0.05, 0.08, 0.12];
+      return {
+        ...base,
+        bob: (base.bob ?? 0) + bob,
+        lean: (base.lean ?? 0) + 0.07 * a,
+        twist: (base.twist ?? 0) + 0.07 * Math.cos(f * 2 * Math.PI) * a,
+        legR: mix2(base.legR, lR),
+        legL: mix2(base.legL, lL),
+        armR: [armR[0] - sw, armR[1], armR[2] + 0.18 * a],
+        armL: [armL[0] + sw, armL[1], armL[2] + 0.18 * a],
+      };
+    },
+  };
+  return self;
 }

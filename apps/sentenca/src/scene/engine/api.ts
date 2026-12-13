@@ -1,5 +1,6 @@
 // A interface pública do motor: as opções que o React passa ao createScene e o que ele devolve (scene.ts reexporta).
 import type { AudioMode } from '../audio';
+import type { PainelDica } from '../types';
 
 export interface StickState {
   active: boolean;
@@ -32,7 +33,7 @@ export interface SceneOptions {
   onBooted?: () => void; // a tela de carregamento da abertura terminou (o dado saiu pulando): vêm o idioma, a editora e a tela inicial
   onPause?: () => void;
   onCine?: (on: boolean) => void; // momento de roteiro (o HUD quieto, `hudQuiet`, DESIGN.md §152): a interface esconde a mira // o mouse foi solto no meio do jogo (Esc no PC): abrir a pausa
-  onPainel?: (on: boolean) => void; // (DESIGN.md §184, ?painel=1) a lousa-painel abriu (a câmera de frente para ela) ou fechou
+  onPainel?: (on: boolean, dica?: PainelDica) => void; // (DESIGN.md §184, ?painel=1) a lousa-painel abriu (a câmera de frente para ela) ou fechou; `dica` = a dica própria do painel (§203)
   onIntroSkip?: (on: boolean, kind?: 'intro' | 'passage') => void; // a abertura (ou a passagem entre capítulos) está em curso e pode ser pulada (DESIGN.md §92, §122)
 }
 

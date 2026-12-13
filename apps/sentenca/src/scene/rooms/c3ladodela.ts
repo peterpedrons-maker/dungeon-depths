@@ -18,7 +18,7 @@
 // A ARTE é básica e legível (o `cenografo` faz a fina). COORDENADAS: x para a direita de quem entra (o LESTE do mundo), z +2 na parede da entrada
 // (o sul) e -23,5 no fundo (o norte); y 0 = o chão (-28 no mundo). A fenda fica em x < -7,25.
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
+import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch, narrowHole, perMeter } from '../peso';
 import { ceilingWithHoles } from '../skyhole';
@@ -26,6 +26,7 @@ import { makeBrazier } from '../brazier';
 import { makeEco, type EcoPose } from '../ecos';
 import { planDoors } from '../plan';
 import { c3Mats } from './c3kit';
+import { dith, pixTex, smokeWisp } from './c3miudos';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -84,6 +85,39 @@ const gesto = (tw: number): [number, EcoPose][] => {
   return [[0, descansa], [0.22, descansa], [0.34, aponta], [0.72, aponta], [0.86, descansa]];
 };
 
+// A LAJE DE VIGÍLIA atrás de cada braseiro (cenógrafo, §202): pedra lavrada CLARA, para ler de longe pela janela, e, nos que alguém acendeu, a
+// FULIGEM pintada na própria pedra (não um decalque ralo): a língua preta que nasce na boca da cesta (1,1 m) e se abre até o alto, onde a fumaça
+// bateu no capitel e se espalhou. 32 × 80 px para 1,3 × 3,2 m (a régua das peças). A limpa tem só o pó no pé.
+const lajeTex: { suja?: THREE.Texture; limpa?: THREE.Texture } = {};
+function lajeTexture(suja: boolean) {
+  const k = suja ? 'suja' : 'limpa';
+  return (lajeTex[k] ??= pixTex(32, 80, suja ? 6511 : 6512, (g, rnd) => {
+    for (let y = 0; y < 80; y++)
+      for (let x = 0; x < 32; x++) {
+        let v = 150 + (rnd() - 0.5) * 16;
+        if (x === 0 || y === 0) v += 16; // (a aresta lavrada pega luz)
+        if (x === 31 || y === 79 || y === 40) v -= 46; // (a junta das duas pedras e a borda de baixo)
+        if (!suja && y > 66 && rnd() < (y - 66) / 22) v -= 22; // (o pó assentado no pé)
+        g.fillStyle = `rgb(${v | 0},${(v + 1) | 0},${(v + 8) | 0})`;
+        g.fillRect(x, y, 1, 1);
+      }
+    if (!suja) return;
+    const base = 54; // (a boca da cesta, 1,1 m acima do chão)
+    for (let y = 0; y <= base; y++) {
+      const up = (base - y) / base; // 0 na cesta, 1 no alto
+      const hw = 2.6 + up * 11.5 + Math.sin(y * 0.37) * 1.1 + (y < 6 ? (6 - y) * 1.6 : 0);
+      for (let x = 0; x < 32; x++) {
+        const dx = Math.abs(x - 15.5 - Math.sin(y * 0.21) * 1.2) / hw;
+        if (dx >= 1) continue;
+        const k = (1 - dx * dx) * (1.25 - up * 0.35) * (0.8 + rnd() * 0.4);
+        if (dith(x, y) >= k) continue;
+        g.fillStyle = k > 0.75 ? '#0b0a0e' : k > 0.45 ? '#1a181e' : '#2e2c34';
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+  }));
+}
+
 export function buildC3LadoDeLa(ctx: Ctx): Room {
   const M = c3Mats();
   const kit = new Kit('eco');
@@ -138,9 +172,26 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
       B.stone(a1 - a0 + 0.16, 0.12, MU.esp + 0.1, M.dressed, (a0 + a1) / 2, y1 + 0.06, MU.z);
       if (y0 > 0) boxes.push({ min: V(a0 - 0.08, y0 - 0.08, MU.z - MU.esp / 2 - 0.06), max: V(a1 + 0.08, y0, MU.z + MU.esp / 2 + 0.06) });
       boxes.push({ min: V(a0 - 0.08, y1, MU.z - MU.esp / 2 - 0.05), max: V(a1 + 0.08, y1 + 0.12, MU.z + MU.esp / 2 + 0.05) });
+      // (§202) as OMBREIRAS lavradas, por FORA do vão (o vão continua do mesmo tamanho: a vista dos bancos não muda), e o capelo da verga
+      for (const [e0, e1] of [[a0 - 0.15, a0], [a1, a1 + 0.15]]) {
+        B.stone(e1 - e0, y1 - y0 + (y0 > 0 ? 0.08 : 0), MU.esp + 0.08, M.dressed, (e0 + e1) / 2, (y0 + y1) / 2 + (y0 > 0 ? -0.04 : 0), MU.z);
+        boxes.push({ min: V(e0, y0 > 0 ? y0 - 0.08 : 0, MU.z - MU.esp / 2 - 0.04), max: V(e1, y1, MU.z + MU.esp / 2 + 0.04) });
+      }
+      B.stone(a1 - a0 + 0.42, 0.07, MU.esp + 0.16, M.dressed, (a0 + a1) / 2, y1 + 0.155, MU.z);
+      boxes.push({ min: V(a0 - 0.21, y1 + 0.12, MU.z - MU.esp / 2 - 0.08), max: V(a1 + 0.21, y1 + 0.19, MU.z + MU.esp / 2 + 0.08) });
       x = a1;
     }
     solid(x, 0, z0, X1, H, z1);
+    // (§202) o rodapé e a cornija do muro, dos dois lados, e uma faixa lavrada acima da palavra da passagem: o muro foi construído, não empilhado
+    for (const s of [-1, 1]) {
+      const fz = MU.z + s * (MU.esp / 2 + 0.04);
+      const p0 = MU.porta.x - MU.porta.l / 2 - 0.15;
+      const p1 = MU.porta.x + MU.porta.l / 2 + 0.15;
+      B.stone(p0 - X0, 0.16, 0.08, M.dressed, (X0 + p0) / 2, 0.08, fz);
+      B.stone(X1 - p1, 0.16, 0.08, M.dressed, (X1 + p1) / 2, 0.08, fz);
+      B.stone(X1 - X0, 0.18, 0.12, M.dressed, (X0 + X1) / 2, H - 0.09, MU.z + s * (MU.esp / 2 + 0.06));
+      B.stone(X1 - X0, 0.08, 0.06, M.dressed, (X0 + X1) / 2, 3.6, MU.z + s * (MU.esp / 2 + 0.03));
+    }
     // (o jogador não passa pelas janelas: o peitoril é baixo, mas a janela é janela)
     for (const c of MU.janelas) rects.push([c - MU.jl / 2, z0, c + MU.jl / 2, z1]);
   }
@@ -152,6 +203,7 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
 
   // ══ DO LADO DE LÁ: os cinco braseiros frios, o número talhado no pé e a laje da fuligem atrás ══
   const lajes: THREE.Mesh[] = [];
+  const lajeMat = [lambert(lajeTexture(false)), lambert(lajeTexture(true))];
   for (const [i, br] of SALA.braseiros.entries()) {
     const b = makeBrazier(kit, ctx, br.x, SALA.zb, false, 1, 0, 1.2, 0.6);
     boxes.push(...b.boxes);
@@ -159,46 +211,60 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
     // o número (o NOME do braseiro), talhado grande numa pedra no pé dele, virada para o muro
     solid(br.x - 0.32, 0, SALA.zb + 0.42, br.x + 0.32, 0.62, SALA.zb + 0.58, M.dressed);
     kit.inscribe({ words: [`n${br.n}`], x: br.x, y: 0.35, z: SALA.zb + 0.585, nx: 0, nz: 1, size: 0.34, frame: true, age: 0.25, seed: 650 + i });
-    // a laje atrás, onde a fumaça de muitas vigílias assentou (ou não)
-    const st = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.2, 0.25), M.dressed);
+    // a laje atrás, onde a fumaça de muitas vigílias assentou (ou não): pedra clara com a fuligem na própria pedra (§202), o pé e o capitel
+    const st = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.2, 0.25), lajeMat[br.aceso ? 1 : 0]);
     st.position.set(br.x, 1.6, SALA.zb - 0.85);
     kit.add(st);
     boxes.push({ min: V(br.x - 0.65, 0, SALA.zb - 0.98), max: V(br.x + 0.65, 3.2, SALA.zb - 0.72) });
     rects.push([br.x - 0.65, SALA.zb - 0.98, br.x + 0.65, SALA.zb - 0.72]);
     lajes.push(st);
+    B.stone(1.44, 0.14, 0.38, M.dressed, br.x, 0.07, SALA.zb - 0.85);
+    B.stone(1.46, 0.12, 0.36, M.dressed, br.x, 3.26, SALA.zb - 0.85);
+    B.stone(1.36, 0.06, 0.3, M.dressed, br.x, 3.17, SALA.zb - 0.85);
+    kit.contact(br.x, SALA.zb - 0.85, 1.7, 0.6);
     if (br.aceso) {
-      kit.soot(br.x, 1.25, SALA.zb - 0.72, 0, 1, 1.25, 2.6);
-      kit.soot(br.x, 2.2, SALA.zb - 0.72, 0, 1, 0.9, 1.6);
-      // (a cinza velha no chão em volta e na cesta)
+      // (a cinza velha na cesta)
       const heap = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.07, 7), M.ash);
       heap.position.set(br.x, 1.09, SALA.zb);
       heap.userData.noCollide = true;
       kit.group.add(heap);
     }
   }
-  // a luz do lado de lá: fria e calma, para a fuligem ler das janelas
-  kit.light(-3.0, 3.6, SALA.zb + 1.2, 0x9fb0d6, 16).range = 9;
-  kit.light(3.0, 3.6, SALA.zb + 1.2, 0x9fb0d6, 16).range = 9;
-  kit.torch(-4.0, 2.4, Z0 + 0.05, 0, 1, 0.2);
-  kit.torch(4.0, 2.4, Z0 + 0.05, 0, 1, 0.9);
+  // a luz do lado de lá (§202): só a FRIA, rasante de cima e um pouco de lado, para a pedra clara e a fuligem lerem pelas janelas. As duas tochas
+  // da parede do fundo saíram: aqueciam o fundo que se vê por cima das lajes e tiravam o contraste da fuligem (e o azul do capítulo)
+  kit.light(-3.0, 3.8, SALA.zb + 1.4, 0xa8b8dc, 20).range = 9;
+  kit.light(3.0, 3.8, SALA.zb + 1.4, 0xa8b8dc, 20).range = 9;
+  kit.light(ex.at, 2.6, Z0 + 1.2, 0x8a9cc4, 6).range = 5; // (a saída, no fundo: fria e fraca)
 
   // ══ AS TESTEMUNHAS: o banco, o eco mudo, a estela com a frase e a lamparina ══
+  // (§202) A LAMPARINA é a coisa mais quente da sala e diz «esta testemunha está aqui»: o vidro aceso âmbar numa gaiola de ferro, o brilho no ar e
+  // a poça de luz no chão em volta do banco. Apagada, a chama encolhe em ~0,4 s, o vidro escurece, a poça some, a testemunha se desfaz em pontos
+  // (a dissolução dos ecos) e um fio de fumaça sobe do pavio. Só a cara: quem está acesa continua sendo `acesa` (o julgamento não muda).
   interface Testemunha {
     eco: ReturnType<typeof makeEco>;
     luz: ReturnType<Kit['light']>;
-    chama: THREE.Mesh;
+    chama: THREE.Object3D; // (o brilho no ar)
+    vidro: THREE.MeshBasicMaterial;
+    poca: THREE.MeshBasicMaterial;
+    fumo: ReturnType<typeof smokeWisp>;
+    k: number; // 1 = acesa .. 0 = apagada (a cara)
     acesa: boolean;
   }
   const tests: Testemunha[] = [];
-  const chamaM = new THREE.MeshBasicMaterial({ color: 0xffc070 });
-  const vidroM = new THREE.MeshLambertMaterial({ color: 0x3a3226 });
+  const VIDRO_ON = new THREE.Color(0xffc070);
+  const VIDRO_OFF = new THREE.Color(0x2a2620);
+  const LUZ = 4.2;
   const interactables: Interactable[] = [];
   TW.x.forEach((x, i) => {
-    // o banco (de frente para o muro)
+    // o banco (de frente para o muro): o corpo, o assento lavrado e a sombra de contato
     solid(x - 0.27, 0, TW.z - 0.25, x + 0.27, 0.44, TW.z + 0.25, M.wall);
     B.stone(0.6, 0.06, 0.56, M.dressed, x, 0.42, TW.z);
-    // a estela atrás do banco, com a frase em duas linhas (virada para quem chega)
+    kit.contact(x, TW.z, 0.85, 0.75);
+    // a estela atrás do banco, com a frase em duas linhas (virada para quem chega), com o pé e o capelo lavrados (fora das linhas da frase)
     solid(x - 0.5, 0, ZST - 0.07, x + 0.5, 1.0, ZST + 0.07, M.dressed);
+    B.stone(1.06, 0.06, 0.2, M.dressed, x, 1.03, ZST);
+    B.stone(1.08, 0.1, 0.22, M.dressed, x, 0.05, ZST);
+    boxes.push({ min: V(x - 0.54, 0, ZST - 0.11), max: V(x + 0.54, 1.06, ZST + 0.11) });
     const ws = TW.frases[i];
     const meio = Math.ceil(ws.length / 2);
     kit.inscribe({ words: ws.slice(0, meio), x, y: 0.75, z: ZST + 0.072, nx: 0, nz: 1, size: 0.15, age: 0.3, seed: 660 + i * 2 });
@@ -209,26 +275,38 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
     boxes.push({ min: V(L.x - 0.05, 0, L.z - 0.05), max: V(L.x + 0.05, 1.15, L.z + 0.05) });
     rects.push([L.x - 0.06, L.z - 0.06, L.x + 0.06, L.z + 0.06]);
     B.stone(0.16, 0.02, 0.16, M.iron, L.x, 1.16, L.z);
-    const vidro = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 6, 1, true), vidroM);
-    vidro.position.set(L.x, 1.25, L.z);
+    // a gaiola: quatro hastes, o chapéu em ponta e a argola (no lote)
+    for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.stone(0.014, 0.2, 0.014, M.iron, L.x + ax * 0.058, 1.27, L.z + az * 0.058);
+    {
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.09, 4), M.iron);
+      cap.position.set(L.x, 1.415, L.z);
+      cap.rotation.y = Math.PI / 4;
+      B.add(cap);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 4, 8), M.iron);
+      ring.position.set(L.x, 1.49, L.z);
+      B.add(ring);
+    }
+    boxes.push({ min: V(L.x - 0.1, 1.15, L.z - 0.1), max: V(L.x + 0.1, 1.53, L.z + 0.1) }); // (a gaiola e o chapéu)
+    const vm = new THREE.MeshBasicMaterial({ color: VIDRO_ON.clone() });
+    const vidro = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.15, 6), vm);
+    vidro.position.set(L.x, 1.255, L.z);
     vidro.userData.noCollide = true;
     kit.group.add(vidro);
-    const chama = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.08, 5), chamaM);
-    chama.position.set(L.x, 1.24, L.z);
-    chama.userData.noCollide = true;
-    kit.group.add(chama);
-    const luz = kit.light(L.x, 1.3, L.z, 0xffb060, 3.2);
-    luz.range = 3.2;
+    const chama = kit.flameGlow(L.x, 1.27, L.z, 0.3, 0xffb060);
+    const luz = kit.light(L.x, 1.32, L.z, 0xffb060, LUZ);
+    luz.range = 3.4;
+    const poca = kit.lightPool(L.x - 0.1, L.z - 0.2, 0.72, 0, 0xffb060);
+    const fumo = smokeWisp(kit, L.x, 1.36, L.z);
     // o eco mudo: sentado, de frente para o muro, aponta o braseiro da frase dele (o tronco gira para ele)
     const alvo = brPos(Number(ws[ws.length - 1].slice(1)));
     const dx = alvo.x - x;
     const dz = SALA.zb - TW.z;
     // (o vulto olha para +z local; com o giro π ele olha para -z, o muro: no local dele, o alvo fica em (-dx, -dz))
     const tw = Math.atan2(-dx, -dz);
-    const eco = makeEco({ x, z: TW.z + 0.04, yaw: Math.PI, period: 8, delay: (i * 1.9) % 8, n: 360, seed: 211 + i * 5, limbs: 3, keys: gesto(Math.max(-0.9, Math.min(0.9, tw))) });
+    const eco = makeEco({ x, z: TW.z + 0.04, yaw: Math.PI, period: 8, delay: (i * 1.9) % 8, n: 400, seed: 211 + i * 5, limbs: 4, keys: gesto(Math.max(-0.9, Math.min(0.9, tw))) });
     kit.group.add(eco.points);
-    eco.gain(1.25);
-    const t: Testemunha = { eco, luz, chama, acesa: true };
+    eco.gain(1.55); // (§202: mais pontos acesos ao mesmo tempo e o peso nos braços: o braço que aponta tem de ler, de pé atrás do banco)
+    const t: Testemunha = { eco, luz, chama, vidro: vm, poca, fumo, k: 1, acesa: true };
     tests.push(t);
     interactables.push({
       pos: V(L.x, 1.2, L.z),
@@ -238,6 +316,7 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
       use: () => {
         t.acesa = false;
         ctx.sfx('burnout');
+        fumo.start(tNow);
       },
     });
   });
@@ -254,19 +333,42 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
     // alguém: um eco mudo sentado, de frente para a fenda (olha a Varanda do outro lado), que só respira
     const quieta: EcoPose = { sit: 1, seat: 0.45, lean: 0.08, head: 0.05, armR: [0.4, 0.05, 0.9], armL: [0.4, 0.05, 0.9] };
     const quieta2: EcoPose = { ...quieta, lean: 0.12, head: 0.12 };
-    const eco = makeEco({ x: A.alguem.x, z: A.alguem.z, yaw: -Math.PI / 2, period: 7, n: 300, seed: 199, keys: [[0, quieta], [0.5, quieta2]] });
-    eco.gain(1.1);
+    const eco = makeEco({ x: A.alguem.x, z: A.alguem.z, yaw: -Math.PI / 2, period: 7, n: 420, seed: 199, keys: [[0, quieta], [0.5, quieta2]] });
+    eco.gain(1.4); // (§202: mais pontos e mais aceso: de longe, alguém sentado; não uma nuvem)
     kit.group.add(eco.points);
     upd.push((_dt, t) => eco.update(t));
   }
-  // a luz de cá: uma tocha na parede leste e a da entrada (os bancos são lidos na luz das lamparinas)
-  kit.torch(X1 - 0.05, 2.3, -4.6, -1, 0, 0.4);
-  kit.torch(X0 + 0.15, 2.3, -11.6, 1, 0, 0.7);
+  // a luz de cá (§202): nenhuma tocha. As dez lamparinas são o único quente do lado de cá (as testemunhas), o furo é a coluna fria do canto da
+  // entrada, e o resto é o frio que sobe da fenda (rente ao parapeito) e uma luz fria e fraca na laje da passagem, onde se julga
+  kit.light(X0 + 0.7, 2.2, -2.2, 0x7d90bc, 6).range = 6;
+  kit.light(X0 + 0.7, 2.2, -10.4, 0x7d90bc, 6).range = 6;
+  kit.light(MU.porta.x, 3.4, ZCA + 1.8, 0x93a4cc, 7).range = 5.5;
+  // (§202) o parapeito ganha o capeamento lavrado, gasto onde se apoiava para olhar a Varanda (perto do achado)
+  B.stone(0.5, 0.08, Z1 - Z0, M.dressed, X0 - 0.17, 1.09, (Z0 + Z1) / 2);
+  boxes.push({ min: V(X0 - 0.42, 1.05, Z0), max: V(X0 + 0.08, 1.13, Z1) });
+  // o que sobrou de quem cuidava das lamparinas: a jarra de óleo e o funil, no canto morto junto do muro e da parede leste (longe dos bancos)
+  {
+    const JX = X1 - 0.32;
+    const JZ = ZCA + 0.36;
+    const barro = lambert(null, 0x6e4a34);
+    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.34, 8), barro);
+    jar.position.set(JX, 0.17, JZ);
+    B.add(jar);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.08, 8), barro);
+    neck.position.set(JX, 0.38, JZ);
+    B.add(neck);
+    const fun = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.1, 6, 1, true), M.iron);
+    fun.position.set(JX - 0.26, 0.035, JZ + 0.18);
+    fun.rotation.set(Math.PI / 2 - 0.2, 0, 0.6);
+    B.add(fun);
+    kit.contact(JX - 0.05, JZ + 0.05, 0.7);
+    boxes.push({ min: V(JX - 0.14, 0, JZ - 0.14), max: V(JX + 0.14, 0.42, JZ + 0.14) });
+    rects.push([JX - 0.14, JZ - 0.14, JX + 0.14, JZ + 0.14, 0.42]);
+  }
 
   // ══ O DESGASTE ══
   kit.wear([[en.at, Z1], [0, -4], [-0.15, -7.6], [MU.porta.x, ZCA]], 1.1);
   kit.wear([[MU.porta.x, ZLA], [ex.at, Z0]], 1.0);
-  kit.wear([[-6.6, -6.8], [6.6, -6.8]], 0.7);
 
   B.flush(kit);
   kit.bake();
@@ -274,6 +376,7 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
   // ══ O ESTADO ══
   let solved = false;
   let lajeK = 0;
+  let tNow = 0;
   const verdade = () =>
     TW.frases.map((ws, w) => {
       const n = Number(ws[ws.length - 1].slice(1));
@@ -313,11 +416,23 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
   });
 
   upd.push((dt, t) => {
+    tNow = t;
     for (const w of tests) {
-      w.eco.points.visible = w.acesa;
-      w.chama.visible = w.acesa;
-      w.luz.intensity = w.acesa ? 3.2 : 0;
-      if (w.acesa) w.eco.update(t);
+      // (§202) a chama encolhe em ~0,4 s (e volta num instante, na recusa); a testemunha se desfaz em pontos junto com a luz
+      w.k = w.acesa ? Math.min(1, w.k + dt / 0.25) : Math.max(0, w.k - dt / 0.4);
+      const k = w.k;
+      w.eco.points.visible = k > 0.02;
+      w.chama.visible = k > 0.02;
+      (w.chama as THREE.Sprite).material.opacity = 0.3 * k;
+      w.luz.intensity = LUZ * k * k;
+      w.poca.opacity = 0.3 * k * k;
+      w.vidro.color.copy(VIDRO_OFF).lerp(VIDRO_ON, k * k);
+      if (k > 0.02) {
+        w.eco.update(t);
+        (w.eco.points.material as THREE.ShaderMaterial).uniforms.uFade.value = k < 1 ? k * k : 1;
+      }
+      if (w.acesa && k >= 1) w.fumo.stop();
+      else w.fumo.update(t);
     }
     if (solved && lajeK < 1) {
       lajeK = Math.min(1, lajeK + dt / 2.2);
@@ -330,7 +445,7 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Do Lado de Lá', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Dez bancos, dez lamparinas.', 'Ten benches, ten lamps.', 'Diez bancos, diez lámparas.'), // (PROVISÓRIA: o narrador acerta)
+    subtitle: T('Agora o lado de lá sou eu.', "Now I'm the far side.", 'Ahora el otro lado soy yo.'), // (narrador, §203: responde ao nome dela; de lá, da Varanda, quem olha agora vê ele. Nada de lamparina, banco, janela nem ver)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,

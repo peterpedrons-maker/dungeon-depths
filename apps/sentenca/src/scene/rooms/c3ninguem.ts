@@ -17,14 +17,15 @@
 // A SOLUÇÃO: PUZZLES.md Sala 52. O verificador prova a linha única, as pistas necessárias, as armadilhas e os vizinhos (lê o bloco SALA).
 // A ARTE é básica e legível (o `cenografo` faz a fina); os textos são provisórios (o `narrador` revisa).
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
+import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, DW, entryFrame, Kit, lambert } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { planDoors, planPlace } from '../plan';
 import { mergeInto, rockMass } from '../rocha';
-import { makeEco, type Eco, type EcoPose } from '../ecos';
+import { ecoWalker, keyPose, makeEco, type Eco, type EcoOpts, type EcoPose } from '../ecos';
 import { makeInscription } from '../inscription';
 import { c3Mats, vigilBrazier, type Vigil } from './c3kit';
+import { dith, pixTex } from './c3miudos';
 import { boardMat, bronzeTexture, timberMat } from './c3torre';
 import type { Box, Ctx, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -123,14 +124,25 @@ function grade(g: THREE.Group, inscriptions: ReturnType<typeof makeInscription>[
       }
       gi.push(new THREE.CylinderGeometry(0.019, 0.022, 0.022, 7).rotateZ(Math.PI / 2).translate(p.x + nx * 0.006, p.y, p.z));
     }
-  // o começo: o cravo grande, com um anel; a saída: o dente que sai da grade por cima do último cravo
+  // o COMEÇO e o FIM (§202, pedido do Pedro: têm de ler na hora, na porta e no painel aberto, no PC e no celular), como no The Witness: o começo é
+  // um DISCO grande e cheio, claro (a cor do giz da linha, que nasce dele), num aro escuro; o fim é o DENTE, uma pontinha arredondada da mesma cor
+  // que sai da borda da grade no cravo de chegada, num rebaixo escuro. O lugar dos dois não muda (S e E do bloco SALA)
+  const mk: THREE.BufferGeometry[] = [];
   const s = no(o.S[1] * NW + o.S[0]);
-  gi.push(new THREE.CylinderGeometry(0.045, 0.05, 0.02, 12).rotateZ(Math.PI / 2).translate(s.x + nx * 0.004, s.y, s.z));
-  gi.push(new THREE.TorusGeometry(0.062, 0.009, 4, 14).rotateY(Math.PI / 2).translate(s.x + nx * 0.004, s.y, s.z));
+  const R = passo * 0.3;
+  gs.push(new THREE.CylinderGeometry(R + 0.013, R + 0.013, 0.006, 20).rotateZ(Math.PI / 2).translate(s.x - nx * 0.001, s.y, s.z));
+  mk.push(new THREE.CylinderGeometry(R, R, 0.022, 20).rotateZ(Math.PI / 2).translate(s.x + nx * 0.009, s.y, s.z));
   const e = no(o.E[1] * NW + o.E[0]);
-  gs.push(new THREE.BoxGeometry(0.004, passo * 0.45, 0.022).translate(e.x - nx * 0.002, e.y + passo * 0.225, e.z));
-  gi.push(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 9).rotateZ(Math.PI / 2).translate(e.x + nx * 0.006, e.y + passo * 0.45, e.z));
-  g.add(mergeInto(gs, groove), mergeInto(gi, iron));
+  const DL = passo * 0.34;
+  const DWd = 0.05;
+  gs.push(new THREE.BoxGeometry(0.006, DL + 0.012, DWd + 0.026).translate(e.x - nx * 0.001, e.y + DL / 2 + 0.006, e.z));
+  gs.push(new THREE.CylinderGeometry(DWd / 2 + 0.013, DWd / 2 + 0.013, 0.006, 14).rotateZ(Math.PI / 2).translate(e.x - nx * 0.001, e.y + DL + 0.006, e.z));
+  mk.push(new THREE.BoxGeometry(0.02, DL, DWd).translate(e.x + nx * 0.006, e.y + DL / 2, e.z));
+  mk.push(new THREE.CylinderGeometry(DWd / 2, DWd / 2, 0.02, 14).rotateZ(Math.PI / 2).translate(e.x + nx * 0.006, e.y + DL, e.z));
+  gi.push(new THREE.CylinderGeometry(0.019, 0.022, 0.022, 7).rotateZ(Math.PI / 2).translate(e.x + nx * 0.012, e.y, e.z));
+  // (a cor do giz da linha, um tom abaixo, e sem luz: o mesmo claro na porta da rua, que a lanterna aquece, e nos armários, no frio)
+  const markM = new THREE.MeshBasicMaterial({ color: 0xb4ad9c });
+  g.add(mergeInto(gs, groove), mergeInto(gi, iron), mergeInto(mk, markM));
   // os glifos das casas
   let k = 0;
   const glifos: ReturnType<typeof makeInscription>[] = [];
@@ -251,6 +263,66 @@ function folha(pivot: THREE.Group, f: { x0: number; x1: number; z0: number; z1: 
   };
 }
 
+// (§202) O REBOCO da casa (a cal de quem mora: a casa é a única coisa rebocada da galeria) e as TELHAS do beiral. Pixel à mão, na régua da cantaria
+// (`stoneBox` põe a UV em ladrilhos de ST m): o reboco 96 px por ladrilho, manchado, com uma racha e o pé encardido; as telhas em fiadas
+let rebocoT: THREE.Texture | null = null;
+function rebocoTexture() {
+  return (rebocoT ??= pixTex(96, 96, 8121, (g, rnd) => {
+    for (let y = 0; y < 96; y++)
+      for (let x = 0; x < 96; x++) {
+        // (a cal velha: manchada em placas, mais escura onde a água escorreu)
+        const m = Math.sin(x * 0.11 + Math.sin(y * 0.07) * 2) * Math.sin(y * 0.09 + x * 0.02);
+        const esc = Math.max(0, Math.sin(x * 0.31) * Math.sin(x * 0.07 + 1)) * (y / 96) * 22;
+        let v = 124 + m * 12 + (rnd() - 0.5) * 14 - esc;
+        if (dith(x, y) < 0.12 && rnd() < 0.5) v -= 14;
+        g.fillStyle = `rgb(${v | 0},${(v - 7) | 0},${(v - 17) | 0})`;
+        g.fillRect(x, y, 1, 1);
+      }
+    // onde o reboco caiu: a pedra aparece (as juntas e a borda partida)
+    const buraco = (x0: number, y0: number, w: number, h: number) => {
+      for (let y = y0; y < y0 + h; y++)
+        for (let x = x0; x < x0 + w; x++) {
+          const e = Math.min(x - x0, x0 + w - 1 - x, y - y0, y0 + h - 1 - y);
+          if (e < 1 && rnd() < 0.5) continue;
+          const junta = (y - y0) % 7 === 0 || (x - x0 + ((Math.floor((y - y0) / 7) % 2) * 5)) % 11 === 0;
+          const v = junta ? 40 : 78 + (rnd() - 0.5) * 14;
+          g.fillStyle = `rgb(${v | 0},${(v + 1) | 0},${(v + 8) | 0})`;
+          g.fillRect(x, y, 1, 1);
+        }
+    };
+    buraco(60, 58, 22, 15);
+    buraco(8, 80, 13, 9);
+    // uma racha fina, torta
+    let cx = 22;
+    for (let y = 10; y < 52; y++) {
+      cx += Math.round((rnd() - 0.5) * 1.6);
+      g.fillStyle = 'rgba(40,34,30,0.9)';
+      g.fillRect(cx, y, 1, 1);
+    }
+  }));
+}
+let telhaT: THREE.Texture | null = null;
+function telhaTexture() {
+  return (telhaT ??= pixTex(64, 64, 8122, (g, rnd) => {
+    for (let y = 0; y < 64; y++)
+      for (let x = 0; x < 64; x++) {
+        const row = Math.floor(y / 6);
+        const cx = (x + (row % 2) * 3) % 6; // (o canal de cada telha, desencontrado fiada a fiada)
+        const lip = y % 6;
+        let r = 96, gg = 64, b = 52;
+        const k = cx === 0 ? 0.55 : cx === 1 || cx === 5 ? 0.8 : cx === 3 ? 1.12 : 1;
+        const l = lip === 5 ? 0.5 : lip === 0 ? 1.15 : 1;
+        const n = 0.9 + rnd() * 0.2;
+        r *= k * l * n;
+        gg *= k * l * n;
+        b *= k * l * n;
+        if (rnd() < 0.04) (r *= 0.8), (gg *= 0.9); // (o limo velho)
+        g.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`;
+        g.fillRect(x, y, 1, 1);
+      }
+  }));
+}
+
 export function buildC3Ninguem(ctx: Ctx): Room {
   const M = c3Mats();
   const kit = new Kit('eco');
@@ -290,20 +362,27 @@ export function buildC3Ninguem(ctx: Ctx): Room {
   solid(X0 - 0.45, 0, Z0 - 0.45, X1 + 0.45, H, Z0); // o fundo (o norte)
 
   // ══ A CASA: a fachada (com a porta e as duas janelas), a parede sul, o teto de dentro ══
+  const REB = lambert(rebocoTexture());
   {
     const DM = M.dressed;
+    // (§202) a casa é REBOCADA até a cornija (o teto dela); dali para cima é a parede da galeria, que continua. A colisão é a mesma caixa, em dois
+    const CORN = TETO + 0.25;
+    const parede = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, rect = true) => {
+      if (y0 < CORN) solid(x0, y0, z0, x1, Math.min(y1, CORN), z1, REB, rect);
+      if (y1 > CORN) solid(x0, Math.max(y0, CORN), z0, x1, y1, z1, M.wall, false);
+    };
     const cuts: [number, number, number, number][] = []; // [z0, z1, y0, y1] dos vãos
     cuts.push([DOORZ - DW2, DOORZ + DW2, 0, CS.porta.h]);
     for (const j of CS.janelas) cuts.push([j.z - j.w / 2, j.z + j.w / 2, j.y0, j.y1]);
     cuts.sort((a, b) => a[0] - b[0]);
     let z = CS.z0;
     for (const [a, b, y0, y1] of cuts) {
-      if (a > z) solid(FI, 0, z, FX, H, a, DM);
-      if (y0 > 0) solid(FI, 0, a, FX, y0, b, DM); // o peitoril
-      solid(FI, y1, a, FX, H, b, DM, false); // a verga e o resto da parede em cima
+      if (a > z) parede(FI, 0, z, FX, H, a);
+      if (y0 > 0) parede(FI, 0, a, FX, y0, b); // o peitoril
+      parede(FI, y1, a, FX, H, b, false); // a verga e o resto da parede em cima
       z = b;
     }
-    solid(FI, 0, z, FX, H, HZ1, DM);
+    parede(FI, 0, z, FX, H, HZ1);
     // as molduras dos vãos (pedra lavrada saindo um dedo) e a soleira
     for (const [a, b, y0, y1] of cuts) {
       peca(0.06, y1 - y0 + 0.16, 0.12, DM, FX + 0.03, (y0 + y1) / 2, a - 0.06);
@@ -313,12 +392,43 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     }
     B.stone(0.5, 0.04, CS.porta.w + 0.2, DM, FX - 0.05, 0.02, DOORZ);
     // a parede sul da casa e o teto de dentro (as traves de madeira)
-    solid(X0, 0, HZI, FX, H, HZ1, DM);
+    parede(X0, 0, HZI, FX, H, HZ1);
     B.stone(FI - X0, 0.18, HZI - CS.z0, woodM, (X0 + FI) / 2, TETO + 0.09, (CS.z0 + HZI) / 2);
     boxes.push({ min: V(X0, TETO, CS.z0), max: V(FI, TETO + 0.18, HZI) });
     for (let zz = CS.z0 + 1.1; zz < HZI - 0.3; zz += 1.6) B.stone(FI - X0, 0.16, 0.14, woodM, (X0 + FI) / 2, TETO - 0.08, zz);
     // a cornija da fachada, na altura do teto da casa (de fora, a casa tem um andar só; a galeria continua por cima)
     peca(0.22, 0.16, HZ1 - CS.z0, DM, FX + 0.08, TETO + 0.25, (CS.z0 + HZ1) / 2);
+    // (§202) o BEIRAL de telha em cima da cornija, na fachada e na parede da esquina (a casa tem telhado, mesmo debaixo da rocha), com os
+    // caibros aparecendo por baixo. Alto demais para o dado (3,6 m): sem caixa
+    {
+      const TM = lambert(telhaTexture());
+      const y = CORN + 0.2;
+      const f = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, HZ1 - CS.z0 + 0.62), TM);
+      f.position.set(FX + 0.24, y, (CS.z0 + HZ1) / 2 + 0.31);
+      f.rotation.z = -0.42;
+      B.add(f);
+      const sw = new THREE.Mesh(new THREE.BoxGeometry(FX - X0 + 0.55, 0.06, 0.62), TM);
+      sw.position.set((X0 + FX) / 2 + 0.28, y, HZ1 + 0.24);
+      sw.rotation.x = 0.42;
+      B.add(sw);
+      for (let zz = CS.z0 + 0.4; zz < HZ1 + 0.2; zz += 0.6) B.stone(0.5, 0.06, 0.06, woodM, FX + 0.2, y - 0.16, zz);
+      for (let xx = X0 + 0.4; xx < FX + 0.2; xx += 0.6) B.stone(0.06, 0.06, 0.5, woodM, xx, y - 0.16, HZ1 + 0.2);
+    }
+    // (§202) o SOCO de pedra lavrada no pé do reboco (a casa assenta) e os CUNHAIS na esquina, alternados, até a cornija
+    {
+      const SO = 0.42;
+      const so = (x0: number, z0: number, x1: number, z1: number) => peca(x1 - x0, SO, z1 - z0, DM, (x0 + x1) / 2, SO / 2, (z0 + z1) / 2);
+      so(FX - 0.02, CS.z0, FX + 0.04, DOORZ - DW2 - 0.06);
+      so(FX - 0.02, DOORZ + DW2 + 0.06, FX + 0.04, HZ1 + 0.04);
+      so(X0, HZ1 - 0.02, FX + 0.04, HZ1 + 0.04);
+      for (let k = 0, y = SO; y < CORN - 0.05; k++, y += 0.36) {
+        const h = Math.min(0.34, CORN - y);
+        const lz = k % 2 ? 0.28 : 0.5;
+        const lx = k % 2 ? 0.5 : 0.28;
+        B.stone(0.05, h, lz, DM, FX + 0.015, y + h / 2, HZ1 - lz / 2 + 0.03);
+        B.stone(lx, h, 0.05, DM, FX - lx / 2 + 0.03, y + h / 2, HZ1 + 0.015);
+      }
+    }
     // as janelas sem grade: as folhas de madeira abertas para fora, encostadas na fachada
     for (const j of CS.janelas)
       for (const sg of [-1, 1]) {
@@ -327,6 +437,17 @@ export function buildC3Ninguem(ctx: Ctx): Room {
   }
 
   // ══ DENTRO DA CASA (o que se conta pelas janelas: SALA.casa.dentro) ══
+  // (§202) as paredes de dentro rebocadas (a de trás, com a porta da saída, e a do fundo): na luz da lamparina, o reboco claro fica atrás de tudo o
+  // que se conta pela janela, e os livros, os sinos e o braseiro leem como silhuetas escuras. 2 cm de reboco, rente à parede (a parede segura)
+  {
+    const zA = DOORZ - DW - 0.5; // (o vão da porta de trás, com as ombreiras)
+    const zB = DOORZ + DW + 0.5;
+    const rx = X0 + 0.012;
+    B.stone(0.02, TETO, zA - CS.z0, REB, rx, TETO / 2, (CS.z0 + zA) / 2);
+    B.stone(0.02, TETO, HZI - zB, REB, rx, TETO / 2, (zB + HZI) / 2);
+    B.stone(0.02, TETO - ARCH_TOP - 0.3, zB - zA, REB, rx, (TETO + ARCH_TOP + 0.3) / 2, DOORZ);
+    B.stone(FI - X0, TETO, 0.02, REB, (X0 + FI) / 2, TETO / 2, CS.z0 + 0.012);
+  }
   const vigs: Vigil[] = [];
   const bronze = new THREE.MeshLambertMaterial({ map: bronzeTexture(), side: THREE.DoubleSide });
   const sinosDentro: THREE.Object3D[] = [];
@@ -350,11 +471,11 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     l.range = 7;
     // o sino de mão (o 1º sino de dentro)
     const hb = new THREE.Group();
-    const cup = new THREE.Mesh(new THREE.LatheGeometry(bellProfile(0.11, 0.16), 10), bronze);
-    cup.position.y = 0.16;
+    const cup = new THREE.Mesh(new THREE.LatheGeometry(bellProfile(0.13, 0.19), 10), bronze);
+    cup.position.y = 0.19;
     hb.add(cup);
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.12, 6), woodM);
-    handle.position.y = 0.23;
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.13, 6), woodM);
+    handle.position.y = 0.26;
     hb.add(handle);
     hb.position.set(tx + 0.22, 0.81, tz + 0.38);
     kit.group.add(hb);
@@ -373,8 +494,9 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     rects.push([X0, sz - 0.66, X0 + 0.3, sz + 0.66, 1.8]);
     const cores = [0x9a3a2a, 0x3f6a43, 0x8a6a3a, 0x4a4170, 0x8a7a4a];
     for (let i = 0; i < CS.dentro.livro; i++) {
-      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.08), lambert(null, cores[i % cores.length]));
-      bk.position.set(X0 + 0.16, 1.22 + 0.17, sz - 0.35 + i * 0.16);
+      // (§202) um palmo mais altos, mais grossos e com um vão entre eles: contra o reboco claro, três silhuetas que se contam pela janela
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.38, 0.1), lambert(null, cores[i % cores.length]));
+      bk.position.set(X0 + 0.16, 1.22 + 0.19, sz - 0.4 + i * 0.22);
       bk.rotation.x = i === CS.dentro.livro - 1 ? 0.18 : 0;
       B.add(bk);
     }
@@ -408,7 +530,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     rects.push([FI - 0.7, CS.z0 + 0.25, FI - 0.1, CS.z0 + 1.15, 0.5]);
     kit.rug(-3.7, DOORZ, 1.4, 2.4, '#4a3426', '#7a5a3a', Math.PI / 2);
     // uma 2ª luz, fraca, no fundo da casa (a 2ª janela precisa ler de fora)
-    const l2 = kit.light(-3.0, 2.5, j2.z - 0.2, 0xffa050, 7);
+    const l2 = kit.light(-3.0, 2.5, j2.z - 0.2, 0xffa050, 9);
     l2.range = 5;
   }
 
@@ -431,12 +553,26 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     boxes.push(...v.b.boxes);
     rects.push(v.b.rect);
   }
-  kit.torch(FX + 0.05, 2.6, DOORZ + 1.35, 1, 0, 0.4);
-  kit.torch(FX + 0.05, 2.6, CS.z0 + 1.0, 1, 0, 1.7);
-  kit.torch(X1 - 0.05, 2.5, -6.0, -1, 0, 0.9);
-  kit.torch(X1 - 0.05, 2.5, -11.6, -1, 0, 2.3);
-  kit.torch(X1 - 0.05, 2.5, -17.0, -1, 0, 1.2);
-  kit.torch(3.2, 2.5, Z1 - 0.05, 0, -1, 0.6);
+  // (§202) A LUZ DA RUA: nenhuma tocha (seis tochas faziam da rua um corredor quente). O quente são as casas: a lanterna da porta (que mostra o
+  // painel, a 1,7 m dele), as lanternas dos vizinhos (os armários) e, pelas janelas, a casa vazia acesa por dentro. O resto é o frio da galeria
+  {
+    const LX = FX + 0.42;
+    const LZ = DOORZ + DW2 + 0.42;
+    const LY = 2.72;
+    peca(0.46, 0.035, 0.035, M.iron, FX + 0.21, LY + 0.27, LZ);
+    B.stone(0.02, 0.16, 0.02, M.iron, LX, LY + 0.17, LZ);
+    for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.stone(0.016, 0.2, 0.016, M.iron, LX + ax * 0.06, LY, LZ + az * 0.06);
+    B.stone(0.16, 0.025, 0.16, M.iron, LX, LY + 0.105, LZ);
+    B.stone(0.14, 0.02, 0.14, M.iron, LX, LY - 0.105, LZ);
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.17, 0.1), new THREE.MeshBasicMaterial({ color: 0xffc070 }));
+    gl.position.set(LX, LY, LZ);
+    kit.group.add(gl);
+    kit.flameGlow(LX, LY, LZ, 0.45, 0xffb060);
+    kit.light(FX + 0.9, LY - 0.1, DOORZ + 0.55, 0xffb060, 9).range = 4.6;
+    kit.soot(FX, LY + 0.2, LZ, 1, 0, 0.5, 0.9);
+  }
+  kit.light(0.6, 3.4, -2.6, 0x7d90bc, 7).range = 8;
+  kit.light(1.2, 3.4, -15.6, 0x7d90bc, 7).range = 8;
 
   // ══ A PORTA DA CASA (o painel) ══
   const leafG = new THREE.Group();
@@ -591,33 +727,62 @@ export function buildC3Ninguem(ctx: Ctx): Room {
 
   // ══ O VISITANTE: um eco que toca o sino da porta, espera, vai espiar pela 1ª janela e volta (ninguém atende) ══
   const VIS = { periodo: 16, atraso: 2.3 };
+  // (§202) o laço dele, refeito para ANDAR (o mesmo período, o mesmo toque do sino em 0,14 e o mesmo caminho): toca, espera, vira-se no lugar,
+  // anda até a janela (3,7 s, um andar apressado de quem estranha), vira-se para ela, espia, vira-se e volta, e vira-se de novo para a porta
   const visKeys: [number, EcoPose][] = [
     [0.0, POSE.parado],
     [0.06, POSE.parado],
     [0.12, { armR: [2.3, -0.2, 0.1], armL: [0.1, 0.1, 0.2], head: -0.15 }],
     [0.16, { armR: [2.0, -0.2, 0.35], armL: [0.1, 0.1, 0.2], head: -0.1 }],
     [0.2, { armR: [2.3, -0.2, 0.1], armL: [0.1, 0.1, 0.2], head: -0.15 }],
-    [0.26, POSE.parado],
-    [0.42, { ...POSE.parado, head: 0.35 }],
-    [0.5, POSE.parado],
+    [0.24, POSE.parado],
+    [0.27, { ...POSE.parado, head: 0.35 }],
+    [0.3, POSE.parado],
     [0.6, POSE.parado],
-    [0.66, { armR: [0.4, 0.1, 0.3], armL: [0.4, 0.1, 0.3], lean: 0.34, head: 0.1 }],
-    [0.78, { armR: [0.4, 0.1, 0.3], armL: [0.4, 0.1, 0.3], lean: 0.34, head: 0.1 }],
-    [0.84, POSE.parado],
+    [0.64, { armR: [0.4, 0.1, 0.3], armL: [0.4, 0.1, 0.3], lean: 0.34, head: 0.1 }],
+    [0.72, { armR: [0.4, 0.1, 0.3], armL: [0.4, 0.1, 0.3], lean: 0.34, head: 0.1 }],
+    [0.76, POSE.parado],
   ];
-  const visitante = makeEco({ x: 0, z: 0, yaw: -Math.PI / 2, period: VIS.periodo, delay: VIS.atraso, n: 320, seed: 137, limbs: 3, keys: visKeys });
+  const visO: EcoOpts = { x: 0, z: 0, yaw: -Math.PI / 2, period: 1, n: 320, seed: 137, limbs: 3, keys: [[0, POSE.parado]] };
+  const visitante = makeEco(visO);
   kit.group.add(visitante.points);
-  // o caminho dele: do sino da porta (A) por fora (B, atrás de quem olha a porta de perto) até a janela (C), e de volta
+  const visAnda = ecoWalker({ step: 0.48 });
+  // o caminho dele: do sino da porta (A), abrindo por fora (B, atrás de quem olha a porta de perto), até a janela (C), e de volta
   const VA = V(FX + 0.75, 0, DOORZ - DW2 - 0.55);
   const VB = V(0.6, 0, DOORZ + 0.2);
   const VC = V(FX + 0.62, 0, CS.janelas[0].z);
-  const visPos = (f: number, out: THREE.Vector3) => {
-    const seg = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, u: number) => (u < 0.5 ? out.lerpVectors(a, b, u * 2) : out.lerpVectors(b, c, u * 2 - 1));
-    if (f < 0.5) return out.copy(VA);
-    if (f < 0.62) return seg(VA, VB, VC, (f - 0.5) / 0.12);
-    if (f < 0.82) return out.copy(VC);
-    if (f < 0.94) return seg(VC, VB, VA, (f - 0.82) / 0.12);
-    return out.copy(VA);
+  const ida = new THREE.QuadraticBezierCurve3(VA, VB, VC);
+  const volta = new THREE.QuadraticBezierCurve3(VC, VB, VA);
+  const YPORTA = -Math.PI / 2; // (de frente para a casa)
+  const yawDe = (c: THREE.QuadraticBezierCurve3, u: number) => {
+    const tg = c.getTangentAt(u);
+    return Math.atan2(tg.x, tg.z);
+  };
+  const angMix = (a: number, b: number, k: number) => {
+    const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+    return a + d * k;
+  };
+  const sm1 = (u: number) => u * u * (3 - 2 * u);
+  const anda = (u: number) => 0.45 * u + 0.55 * sm1(u); // (sai e chega devagar, anda no meio)
+  // o lugar e o rumo dele na fase f
+  const visEm = (f: number, out: THREE.Vector3): number => {
+    const seg = (a: number, b: number) => Math.min(1, Math.max(0, (f - a) / (b - a)));
+    if (f < 0.3) return (out.copy(VA), YPORTA);
+    if (f < 0.335) return (out.copy(VA), angMix(YPORTA, yawDe(ida, 0), sm1(seg(0.3, 0.335))));
+    if (f < 0.565) {
+      const u = anda(seg(0.335, 0.565));
+      ida.getPointAt(u, out);
+      return yawDe(ida, u);
+    }
+    if (f < 0.6) return (out.copy(VC), angMix(yawDe(ida, 1), YPORTA, sm1(seg(0.565, 0.6))));
+    if (f < 0.745) return (out.copy(VC), YPORTA);
+    if (f < 0.78) return (out.copy(VC), angMix(YPORTA, yawDe(volta, 0), sm1(seg(0.745, 0.78))));
+    if (f < 0.965) {
+      const u = anda(seg(0.78, 0.965));
+      volta.getPointAt(u, out);
+      return yawDe(volta, u);
+    }
+    return (out.copy(VA), angMix(yawDe(volta, 1), YPORTA, sm1(seg(0.965, 1))));
   };
 
   // ══ A ENTRADA TAMPADA (enquanto a s7 não existe) ══
@@ -644,6 +809,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
   let solved = false;
   let tSolved = -1;
   let tNow = 0;
+  let pensouCasa = false; // (narrador, §203: o pensamento diante da janela)
   let openK = 0;
   let eK = 0;
   const dentroDaCasa = (p: THREE.Vector3) => p.x > X0 && p.x < FI - 0.05 && p.z > CS.z0 && p.z < HZI && p.y < TETO;
@@ -726,6 +892,8 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     ativo: () => !solved,
     toque,
     rotulo: T('Tocar a porta', 'Touch the door', 'Tocar la puerta'),
+    // (narrador, §203: aqui se tocam os cravos, não as casas; a dica de sempre, «Clique numa casa», confundia com as casas da porta e com a casa)
+    dica: { pc: T('Clique num cravo', 'Click a stud', 'Haz clic en un clavo'), toque: T('Toque num cravo', 'Tap a stud', 'Toca un clavo') },
   };
   leaf.userData.painel = painel;
 
@@ -748,6 +916,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
       estado: () => ({ ...estado(), dados: dadosDentro(), lados: ladosDe(path) }),
       toque,
       solucao: () => PT.solucao.slice(),
+      visitante: () => [visitante.points.position.x, visitante.points.position.z, visAnda.k, visAnda.phase], // (testes, §202: o andar dele)
     };
   const tmp = V(0, 0, 0);
 
@@ -755,7 +924,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Ninguém em Casa', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('A casa da esquina.', 'The house on the corner.', 'La casa de la esquina.'), // (PROVISÓRIA: o narrador acerta; o lugar e o clima, nada do que fazer)
+    subtitle: T('Vizinhança tranquila.', 'A quiet neighborhood.', 'Un barrio tranquilo.'), // (narrador, §203: a rua e os vizinhos, com o humor seco de quem vê fantasmas fazendo o de todo dia; nada do que fazer)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -807,6 +976,14 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     update(dt, t) {
       tNow = t;
       kit.tick(dt, t);
+      // (narrador, §203) diante da 1ª janela, na rua: a casa dos outros, e ele sem memória de casa nenhuma (HISTORIA.md B8). Uma vez; nada do puzzle
+      if (!pensouCasa && !solved && ctx.here()) {
+        const pp = ctx.player.pos;
+        if (pp.x > FX && pp.x < FX + 2.2 && Math.abs(pp.z - CS.janelas[0].z) < 1) {
+          pensouCasa = true;
+          ctx.say([{ who: 'thought', text: T('Nem sei onde eu moro.', "I don't even know where I live.", 'Ni sé dónde vivo.') }], { block: false });
+        }
+      }
       for (const v of vigs) v.update(dt, t);
       // os vizinhos: a linha que cresce, a porta que abre, o olhar dentro, a porta que fecha
       for (const z of vizinhos) {
@@ -824,10 +1001,12 @@ export function buildC3Ninguem(ctx: Ctx): Room {
       // o visitante e o sino da porta (ele puxa a corda: o sino balança; ninguém atende)
       {
         const f = ((((t + VIS.atraso) / VIS.periodo) % 1) + 1) % 1;
-        visitante.points.position.copy(visPos(f, tmp));
-        const ida = f > 0.5 && f < 0.62;
-        const volta = f > 0.82 && f < 0.94;
-        visitante.points.rotation.y = ida ? -0.1 : volta ? Math.PI : -Math.PI / 2;
+        const vy = visEm(f, tmp);
+        visitante.points.position.copy(tmp);
+        visitante.points.rotation.y = vy;
+        // (§202) o andar com ossos: a pose do gesto e, por cima, as pernas que pisam
+        visAnda.update(tmp.x, tmp.z, vy, dt);
+        visO.keys = [[0, visAnda.pose(keyPose(visKeys, f))]];
         visitante.update(t);
         const u = f - 0.14;
         doorbell.rotation.x = u > 0 && u < 0.2 ? 0.35 * Math.exp(-u * 18) * Math.sin(u * 60) : 0;

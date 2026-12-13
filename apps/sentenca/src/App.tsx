@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createScene, type ChalkMode, type SceneApi, type StickState, type Tool } from './scene/scene';
+import type { PainelDica } from './scene/types';
 import { startMapDemo } from './book/mapdemo';
 import { LAB_WORDS } from './scene/rooms/lab';
 import { diary, diaryStore } from './story/diary';
@@ -161,6 +162,7 @@ export default function App() {
   const [inv, setInv] = useState({ die: false, chalk: false });
   const [prompt, setPrompt] = useState<string | null>(null);
   const [painel, setPainel] = useState(false); // (§184, ?painel=1) a lousa-painel aberta
+  const [painelDica, setPainelDica] = useState<PainelDica | null>(null); // (§203) a dica própria do painel aberto (a porta de «Ninguém em Casa»)
   const [fireAim, setFireAim] = useState(false); // a mira está sobre uma frase que o Fogo acende
   const [tool, setTool] = useState<Tool>('die');
   const [chalkMode, setChalkMode] = useState<ChalkMode>('draw');
@@ -359,7 +361,10 @@ export default function App() {
       onTool: setTool,
       onLook: setLook,
       onPrompt: setPrompt,
-      onPainel: setPainel,
+      onPainel: (on, dica) => {
+        setPainel(on);
+        setPainelDica(on ? (dica ?? null) : null);
+      },
       onFireAim: setFireAim,
       onInventory: (i) => {
         setInv(i);
@@ -519,9 +524,9 @@ export default function App() {
       {painel && !inMenu && !complete && !uis.bookOut && (
         <div className="painel-hud">
           <span className="hint-pc">
-            {tx(A.painelClique)} · {tx(A.painelSair)}
+            {tx(painelDica?.pc ?? A.painelClique)} · {tx(A.painelSair)}
           </span>
-          <span className="hint-touch">{tx(A.painelToque)}</span>
+          <span className="hint-touch">{tx(painelDica?.toque ?? A.painelToque)}</span>
         </div>
       )}
       {painel && !inMenu && !complete && !uis.bookOut && (

@@ -10,7 +10,7 @@
 //    dado chegar na casa como vê hoje). Esc / o botão de voltar saem. O relógio não para (não entra no `busy`) e o mundo continua desenhado.
 //    A lousa se registra em `userData.painel` (makeWallBoard faz sozinha); `painel: false` na lousa ou `Room.painel = false` desligam.
 import * as THREE from 'three';
-import type { DieState, Painel, PainelAlvo, Room } from '../types';
+import type { DieState, Painel, PainelAlvo, PainelDica, Room } from '../types';
 import type { Place } from '../place';
 import type { Tool } from './api';
 import { ecoAoRecolher } from './eco';
@@ -60,7 +60,7 @@ export interface PainelCtx {
   readonly coarse: boolean;
   readonly R: number; // o raio do dado
   readonly locked: () => boolean;
-  readonly onPainel?: (on: boolean) => void;
+  readonly onPainel?: (on: boolean, dica?: PainelDica) => void;
   readonly blocked: () => boolean; // conversa, caderno, menu
   readonly face: number; // a face na mão
   readonly darkK: number; // o escuro da Casa (0 = luz)
@@ -283,7 +283,7 @@ export function createPainel(cx: PainelCtx) {
     cur = { room, p, k: 0, dir: 1, cam, yaw0: cx.yaw, pitch0: cx.pitch, yaw1, pitch1, pos0: V().copy(cx.pos), pend: null, handFrames: 0 };
     magnetOn = false;
     if (cx.tool !== 'die') cx.setTool('die');
-    cx.onPainel?.(true); // (antes de soltar o mouse: soltar não pausa o jogo, input.ts)
+    cx.onPainel?.(true, p.dica); // (antes de soltar o mouse: soltar não pausa o jogo, input.ts)
     if (!cx.coarse && cx.locked()) document.exitPointerLock();
   };
   const exit = () => {

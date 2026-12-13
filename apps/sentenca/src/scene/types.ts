@@ -77,6 +77,12 @@ export interface Painel {
   // índice do alvo tocado em `alvos()`. E o aviso para entrar nele (sem ele, «Tocar a lousa»)
   toque?(i: number): void;
   rotulo?: Text;
+  // (DESIGN.md §203) a dica pequena de dentro do painel (sem ela, «Clique numa casa» / «Toque numa casa»): a porta de «Ninguém em Casa» se toca nos cravos
+  dica?: PainelDica;
+}
+export interface PainelDica {
+  pc: Text;
+  toque: Text;
 }
 
 // O que o motor oferece a cada sala.

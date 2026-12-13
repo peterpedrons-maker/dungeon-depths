@@ -469,6 +469,22 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p30',
+    where: 'Arrepio (cap. 3, s7; a folha NO CAMINHO, F3): no chão, junto da parede leste, logo depois da entrada (`FOLHA` e `PAGE` em c3arrepio.ts)',
+    // (força 1, E2; HISTORIA.md F3 e E3. Da 2ª passagem: a letra é da 1ª, que a Casa apagou dela («A Casa apagou tudo de novo», o relato); ela
+    // escrevia a giz desde que o de capuz lhe deu um (cap. 2). É daqui que vem o nome da sala: o arrepio. A frase da parede para no meio, como as
+    // dela, e o «não acenda» rima com a linha do capítulo (VOCÊ ACENDER DE NOVO): ela se avisou e acendeu de novo. O jogo nunca diz. ERRO ao alcance
+    // do jogador, não dela: lida em Arrepio, onde um eco escreve na parede, parece que um eco escreveu a letra dela; os ecos só escrevem pontos (B4),
+    // e letra de gente só gente escreve. Não fala do Escrivão nem do puzzle (nada de eco, pedra, resposta). Medida: 10 / 10 / 11 linhas de 16 letras)
+    body: CAP3
+      ? [
+          T('Achei a minha letra numa parede.', 'I found my handwriting on a wall.', 'Encontré mi letra en una pared.'),
+          T('Não lembro de ter escrito. Me deu um arrepio.', "I don't remember writing it. It gave me a chill.", 'No recuerdo haberlo escrito. Me dio un escalofrío.'),
+          T('Diz: não acenda o', "It says: don't light the", 'Dice: no enciendas el'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

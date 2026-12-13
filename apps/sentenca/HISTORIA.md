@@ -379,6 +379,7 @@ folha da chave do Museu (cap. 2); a chave no cinto fica.
 | 2 (15) | um salão de pesos, do alto (A Balança que Fala, na borda alta) | escreve um título a giz (ESCREVER) em cima de uma porta à frente e vai; a legenda da sala, ao mesmo tempo, é «Iguais por fora.» (dos cestos; relida depois da nota, do manto; conferida com a máquina nova da s15, as cordas cruzadas, em 06/12: continua 1, DESIGN.md §166.2) | | 1 |
 | 2 (16) | O Fio Pesado, segredo perto da entrada (longe da borda do Escrivão, que é da s15) | a folha p26, «Digo o meu nome em voz alta quando acordo, para não perder. / Sei que começava com»: sozinha, o VOCÊ sem nome, como o jogador; relida depois da nota («Perco uma letra por»), o português indo embora. Nada dela junto do Escrivão (no jogo, 05/12) | | 1 |
 | 3 (5) | a galeria longa de eco (A Varanda) | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco. Pensamento do jogador: «Ele de novo.» (só o reconhece de antes; força 0, não sobe a cena) | | 1 |
+| 3 (7) | Arrepio, a folha p30 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Achei a minha letra numa parede. Não lembro de ter escrito.»: relida depois da nota, a letra dela que ela não lembra de ter escrito, e o Escrivão que escreve a giz nas paredes; antes, a explicação fácil é a 1ª passagem dela («de novo», o relato). A legenda da sala, «Corrente de ar.», desfaz o arrepio a seco | | 1 |
 | 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
 | 4 (12) | o Arquivo na rocha | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; a chave à vista; o dado olha muito tempo e fica quieto quando ele vai | | 3 |
 | 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
@@ -502,11 +503,18 @@ folhas muda.
   enquanto o dado vai para outro lugar; um eco por vez (decidido pelo Pedro, 30/11; `DESIGN.md` §7c). Os primeiros ecos:
   os **ecos mudos** (os Escrivães 2 a 4), vultos de pontos de luz que repetem um gesto antigo.
 - **s5, respiro 1, a galeria longa de eco:** o Escrivão do outro lado, escrevendo; o Eco faz a parede repetir o último traço dele: riscos de cinco.
-- **s6 a s9:** puzzles. Folha no caminho (2ª passagem dela):
+- **s6 a s9:** puzzles. Folha no caminho, **p30** (2ª passagem dela; s7 «Arrepio», no chão logo depois da entrada; narrador, 13/12, `DESIGN.md` §203):
 
   | pt | en | es |
   |---|---|---|
-  | Achei a minha letra numa parede. Não lembro de ter escrito. / Diz: não acenda o | I found my handwriting on a wall. I don't remember writing it. / It says: don't light the | Encontré mi letra en una pared. No recuerdo haberlo escrito. / Dice: no enciendas el |
+  | Achei a minha letra numa parede. / Não lembro de ter escrito. Me deu um arrepio. / Diz: não acenda o | I found my handwriting on a wall. / I don't remember writing it. It gave me a chill. / It says: don't light the | Encontré mi letra en una pared. / No recuerdo haberlo escrito. Me dio un escalofrío. / Dice: no enciendas el |
+
+  É dela que vem o nome da sala (o arrepio; os nomes das três línguas batem: Arrepio, A Chill, Escalofrío). **A verdade de autor:** a letra é da 1ª
+  passagem dela, escrita a giz (o de capuz lhe deu um no cap. 2), e a Casa apagou a lembrança («A Casa apagou tudo de novo», o relato). Ela se avisou
+  («não acenda o») e acendeu de novo: rima com a linha do capítulo, VOCÊ ACENDER DE NOVO; o jogo nunca diz. **O erro ao alcance do jogador** (não
+  dela): lida em Arrepio, onde um eco escreve na parede pela 1ª vez, parece que um eco escreveu a letra dela; mas os ecos só escrevem pontos (B4) e
+  letra de gente só gente escreve. **Força 1** (E3): sozinha aponta para ela já ter passado por ali (o relato diz «de novo»), não para o Escrivão.
+  Medida: 10 / 10 / 11 linhas.
 - **s10, respiro 2, o Contador:** um eco que só fala em números, humor seco; a figura de riscos de contagem e pontos de dado, sempre incompleta, que
   se refaz quando conta (B4). Conta os passos do jogador, conta os erros, ensina a base 6 contando as marcas de giz. Quando o jogador entra, ele conta
   até o número dele: `n1 n0 n0 n0` («UM ZERO ZERO ZERO», 216, seis vezes seis vezes seis: um dado de dados) e fica contente com a conta redonda.
@@ -546,6 +554,10 @@ folhas muda.
   |---|---|---|
   | Cinco sinos. Um caiu e rachou. / Lá fora, sino era domingo. / Decidi que hoje é domingo. | Five bells. One fell and cracked. / Out there, bells meant Sunday. / I decided today is Sunday. | Cinco campanas. Una se cayó y se rajó. / Allá afuera, las campanas eran domingo. / Decidí que hoy es domingo. |
 
+  **Os textos das salas 6 a 8 e da ponte (narrador, 13/12; `DESIGN.md` §203):** legendas «Agora o lado de lá sou eu.» (s6), «Corrente de ar.»
+  (s7), «Vizinhança tranquila.» (s8); pensamentos «Agora a luz está perto. O chão, não.» (no meio da ponte sobre o poço; responde ao da s1),
+  «Uma resposta.» (s7, a 1ª vez que o eco responde: a s3 era «Sem Resposta») e «Nem sei onde eu moro.» (s8, diante da janela da casa: sem
+  passado, B8).
   **Os textos das salas 1 a 5 (narrador, 13/12; `DESIGN.md` §196):** legendas «O vento vem de baixo.», «Uma sala de espera.», «Silêncio de
   tribunal.», «Sinos sem igreja.», «Vista para o escuro.»; pensamentos «Luz, lá no fim. Longe demais.» (s1), «Nem me olham.» (s2, perto dos
   bancos), «Calado, como eu.» (s3, a 1ª testemunha que a luz mostra: mudas como ele, B8), «Ele de novo.» (s5, com o Escrivão já riscando do outro

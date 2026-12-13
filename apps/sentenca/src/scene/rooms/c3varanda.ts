@@ -655,6 +655,7 @@ export function buildC3Varanda(ctx: Ctx): Room {
   // (os dois pensamentos da sala, narrador 13/12: um quando ele já escreve do outro lado; um no banco da frente. Uma vez cada, sem se cobrirem)
   let pensouEle = false;
   let pensouBanco = false;
+  let pensouPonte = false; // (narrador, §203: o meio da ponte sobre o poço)
   let tPensou = -99;
   const hand = new THREE.Vector3();
   const inHer = (u: number, v: number) => {
@@ -861,6 +862,11 @@ export function buildC3Varanda(ctx: Ctx): Room {
           pensouBanco = true;
           tPensou = t;
           ctx.say([{ who: 'thought', text: T('Daria para ficar aqui.', 'I could stay here.', 'Podría quedarme aquí.') }], { block: false });
+        } else if (!pensouPonte && Math.abs(p.x - (PONTE.xa + PONTE.xb) / 2) < 1.6 && Math.abs(p.z - PONTE.z) < 1.2) {
+          // (narrador, §203) no meio da ponte, a coluna do furo ao lado e 18 m de escuro embaixo. Responde à da s1 («Luz, lá no fim. Longe demais.»)
+          pensouPonte = true;
+          tPensou = t;
+          ctx.say([{ who: 'thought', text: T('Agora a luz está perto. O chão, não.', "The light is close now. The ground isn't.", 'Ahora la luz está cerca. El suelo, no.') }], { block: false });
         }
       }
       if (fase === 'foi') return;
