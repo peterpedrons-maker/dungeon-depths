@@ -351,5 +351,26 @@ if (want('m12')) {
   });
   await ev(() => window.__mdd.doorPeek(null));
 }
+
+// ── versão 3: mecanismos de salas que não aparecem em mais nenhum plano (o alvo em coordenadas da sala; a câmera vem do começo da sala) ──
+async function mec(name, i, alvo, acao, { k = 0.45, fr = 75, pre = 6, fov = 54, y = 1.6 } = {}) {
+  if (!want(name)) return;
+  await go(i);
+  await ev(() => window.__mdd.noHud(true));
+  const r = rooms[i];
+  const T = await alvo();
+  const sx = r.sx + (T[0] - r.sx) * k, sz = r.sz + (T[2] - r.sz) * k;
+  const A = await W(i, sx, y, sz), B = await W(i, sx + (T[0] - sx) * 0.12, y - 0.05, sz + (T[2] - sz) * 0.12), TW = await W(i, T[0], T[1], T[2]);
+  await cam({ p: A, t: TW, fov });
+  await acao(T);
+  await step(pre);
+  await take(name, fr, async (f) => cam({ p: lin(A, B, f / (fr - 1)), t: TW, fov }));
+}
+const dropAt = (face, x, y, z) => ev(([f, x, y, z]) => { window.__mdd.face(f); window.__mdd.drop(x, y, z); }, [face, x, y, z]);
+await mec('m13', 6, async () => { const b = (await ev(() => window.__chama().bowls))[0]; return [b[0], b[1] + 0.2, b[2]]; }, (T) => dropAt(3, T[0], T[1] + 0.35, T[2]));
+await mec('m14', 26, async () => { const p = (await ev(() => window.__c2pratos().pans))[0]; return [p.x, p.h + 0.2, p.z]; }, (T) => dropAt(2, T[0], T[1] + 0.7, T[2]), { pre: 2 });
+await mec('m15', 30, async () => { const g = await ev(() => window.__gangorras.state().gangs[0].e); const c = await ev((n) => window.__gangorras.cell(n), g[0]); return [c[0], 0.5, c[1]]; }, (T) => dropAt(2, T[0], T[1] + 0.8, T[2]), { pre: 2, k: 0.35, fov: 58 });
+await mec('m16', 2, async () => { const c = (await ev(() => window.__lousa().cells(0)))[4]; return c; }, (T) => dropAt(3, T[0], T[1] + 0.15, T[2]), { k: 0.55 });
+await mec('m17', 27, async () => { const G = await ev(() => window.__c2contrapeso().G.cesto); return [(G.x0 + G.x1) / 2, (G.cima ?? 0.5) + 0.1, (G.z0 + G.z1) / 2]; }, (T) => dropAt(2, T[0], T[1] + 0.8, T[2]), { pre: 2, k: 0.3, fov: 60 });
 writeFileSync(OUT + 'jogo_log.json', JSON.stringify(LOG, null, 1));
 await browser.close();

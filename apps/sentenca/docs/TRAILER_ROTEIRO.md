@@ -74,6 +74,22 @@ FluidR3_GM by Frank Wen, CC BY 3.0»). Nada novo entrou em `public/audio`.
   colcheias de 1:22,5 a 1:26,91, rufo e pratos até o corte SECO em 1:27,000 (silêncio absoluto até o logo). 1:27,05 o baque do dado e o ré
   longo até o logo sumir. Medidas: −14,0 LUFS, −1,7 dBTP (wav) / −1,6 (m4a), LRA 10 LU; cada golpe conferido no tempo da imagem (±3 ms
   nos isolados); nenhum estalo; o corte 1:27,000–1:27,050 é zero digital.
+- **Versão 3 (13/12, a trilha em uso):** o Pedro achou a v2 «épica até demais», e o começo do vídeo mudou (sai o Poço; entra o jogador
+  pegando o dado). `tools/trailer_audio_v3.py` (a v2 continua reproduzível) faz uma trilha contida, no tom do jogo, de jogo de puzzle:
+  `python3 tools/trailer_audio_v3.py --sync <sync_v3.json> --out <pasta>`. Sem metais fortes, sem coro (só um fio escuro no clímax), sem
+  trombone, tuba ou trompete; taikos poucos e secos; um prato só (ao contrário, no fim do clímax). 0:00 o baque grave no preto (piano
+  grave, tímpano, taiko, o tambor de tronco) com a cauda da sala; quase silêncio com o ré suave do contrabaixo e do violoncelo enquanto a mão
+  pega o dado; uma nota de celesta (com a harpa) por glifo do balão; a harpa em ré menor no quase-sorriso; no texto 1, o começo do tema na
+  celesta. Exploração: pulso de pizzicato e contrabaixo curto, o piano entrando, a harpa em arpejos, golpes leves (tímpano, tambor de tronco)
+  nos cortes; o tema num instrumento só (o violoncelo) e a subida na trompa suave. «Learn it.»: um golpe leve e as cordas. Mecanismos: o
+  tímpano baixo e o tambor de tronco em cada corte, os sons reais dos mecanismos em primeiro plano, a nota de cima (o tema subindo) numa
+  trompa. «Go deeper.»: o ré grave. Fundo: o tema maior nas cordas em oitavas e numa trompa, em ternário. Clímax: o pulso com as cordas
+  agudas, o tema na trompa, nas cordas e no violoncelo, o rufo crescendo, o cinzel, o corte seco em 1:27,000; o baque do dado no logo e o ré
+  longo. Tempos do `sync_v3.json` (o baque 0:00; o dado no chão 0:04; a mão fecha 0:07,63; glifos 10,2 / 11,4 / 12,6; sorriso 12,85;
+  texto 1 15–20; onze mecanismos de 0:44 a 0:56, com a balança 45,67, a ponte 47,73, o fogo 49,77, o lampião 51,33 e o braseiro 54,33).
+  Medidas: −16,0 LUFS, −1,8 dBTP (wav e m4a), LRA 10,9 LU (a v2: 10,3); o compressor quase parado (≤ 1,6 dB); auge do clímax ~−10 LUFS
+  momentâneo (a v2 passava de −9 com o limitador trabalhando); o corte 1:27,000–1:27,050 é zero digital; os únicos picos curtos são estalos
+  de verdade da gravação do fogo.
 
 ## Produção (12/12, vídeo sem áudio)
 Gravado quadro a quadro com o jogo de verdade (servidor de desenvolvimento, relógio virtual `tools/trailer/vt.js`, 30 qps, 1920 × 1080, sem
@@ -127,3 +143,13 @@ Grande; a Cisterna saiu porque da janela dela se vê o Escrivão); mecanismos em
 outra porta, canaletas, frase pegando fogo, glifo de perto, canaletas, fagulhas no estandarte, o dado no braseiro, a linha acesa; a grade não
 subiu na gravação e ficou de fora); mais fundo com `?vitrine=cap3` (ecos andando ao longe, nenhuma conversa), `cap4`, `cap5` (o abismo, sem ela:
 `__semEla`, gancho só em desenvolvimento), `cap6` e o Contador. Os textos em `MDD Pixel` a 84 px (duas linhas) e 120 px; «Coming soon» a 72 px.
+
+### Produção da versão 3 (pedidos do Pedro sobre a v2)
+`tools/trailer/v2/montar3.sh`; os pontos de sincronia em `sync_v3.json`, junto do vídeo. Nada da abertura do jogo: 0:00–0:04 preto; 0:04–0:15
+um plano só (`pegar.mjs`, na Antecâmara Fria): o dado no chão, a câmera chega, ele sobe para a mão (0:07,6), vem ao meio de frente com os olhos
+no centro (ganchos só em desenvolvimento: `__mdd.dieCenter`, `__olharFixo`, `__semVolta`, `__semMira`, `__semGiz`) e o balão escreve VOCÊ ·
+CONDENADO · BOATO (10,2 / 11,4 / 12,6) com o quase-sorriso (12,85); 0:15–0:20 o texto 1. Nenhum lugar se repete: a exploração passa por Galeria,
+Vestíbulo, Biblioteca, Ponte de Frases, Ponte de Madeira, Escadaria, Lei Pequena, Banhos Secos, Casa das Máquinas e Balança Grande; os onze
+mecanismos (1,1 s ou 1,07 s cada) são cada um de uma sala: porta (Balança Acesa), prato (Balança), corrente (Volta à Biblioteca), ponte levadiça,
+canaletas (Fogo que Corre), frase pegando fogo (Tribunal), lampião da lousa (A Lousa), o dado no braseiro (O Poço), fagulhas no estandarte
+(Claustro do Vento), braseiro da Chama Curta, o cesto na roda (O Contrapeso). O resto como na v2.

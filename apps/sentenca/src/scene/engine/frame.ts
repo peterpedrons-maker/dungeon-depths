@@ -719,7 +719,7 @@ export function createFrame(cx: FrameCtx) {
     } else if (cx.dieState === 'rest') {
       worldDie.quaternion.slerp(restQ, 1 - Math.exp(-dt * 12));
       toW(cx.dieRoom, dieP, worldDie.position);
-      if (cx.hasDie && !rooms[cx.dieRoom].holdsDie()) {
+      if (cx.hasDie && !rooms[cx.dieRoom].holdsDie() && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semVolta)) {
         cx.restReturn += dt;
         if (cx.restReturn > 1.8) recall();
       }
@@ -844,7 +844,7 @@ export function createFrame(cx: FrameCtx) {
     }
     const aim = cx.dieState === 'hand' && cx.tool === 'die' && !quiet ? aimCache : null;
     // some quando o ponto está colado na câmera (o fantasma tamparia a tela toda)
-    ghost.visible = !!aim && aim.p.distanceTo(camera.position) > 1.1 && !cx.devNoHud && cx.darkK < 0.3; // (no escuro, a marca some: não cobre a cal)
+    ghost.visible = !!aim && aim.p.distanceTo(camera.position) > 1.1 && !cx.devNoHud && cx.darkK < 0.3 && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semMira); // (no escuro, a marca some: não cobre a cal; `__semMira`: o trailer)
     if (aim) {
       ghost.position.copy(aim.p).addScaledVector(aim.n, R + 0.02);
       ghost.rotation.y = cx.t * 0.8;
@@ -907,6 +907,12 @@ export function createFrame(cx: FrameCtx) {
         : cx.mode === 'load' || cx.booting
         ? life.update({ dt: hdt, t: cx.t, idle: false, target: lifeTarget(), busy: false, face: 1, lively: true })
         : life.update({ dt: hdt, t: cx.t, idle: !moving && !busy() && cx.dieState === 'hand', target: lifeTarget(), busy: busy(), face: Math.max(...rostoP), talking: talkingNow() });
+    if (import.meta.env.DEV && (globalThis as Record<string, unknown>).__olharFixo) {
+      // (trailer) os olhos do dado no meio, olhando reto para quem assiste
+      lo.look.x = 0;
+      lo.look.y = 0;
+      lo.look.side = 0;
+    }
     cx.lifeGlow = lo.glow * (cx.quizShake > 0.05 && !cx.calmFx ? (Math.sin(cx.t * 26) > 0 ? 1.9 : 0.55) : 1); // tremendo: as gemas piscam
     updateMats();
     computeTarget(cx.face, cx.spin);
@@ -976,7 +982,7 @@ export function createFrame(cx: FrameCtx) {
     // ── o diário: sobe da bolsa, abre a capa e vira as páginas ──
     {
       dieGroup.visible = ((cx.hasDie && cx.dieState === 'hand' && cx.mode === 'play') || (cx.mode === 'title' && !cx.titleGone && !cx.booting) || cx.titleTr?.k === 'new') && !cx.devNoHud && !(import.meta.env.DEV && !!(globalThis as Record<string, unknown>).__noDieHand); // (só em desenvolvimento: `__noDieHand` tira o dado da mão e deixa o giz; a vitrine da conversa com o eco) // (na tela de carregamento o dado é o 2D, pintado no fundo) // sem dado/giz nas mãos até achá-los; arremessado ou posicionado, o dado NÃO fica na mão
-      soapGroup.visible = cx.hasChalk && cx.mode === 'play' && !cx.devNoHud; // (testes, capturas: `noHud` tira também o giz da mão)
+      soapGroup.visible = cx.hasChalk && cx.mode === 'play' && !cx.devNoHud && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semGiz); // (testes, capturas: `noHud` tira também o giz da mão)
       // (a cena da gema nunca pode prender o jogo: um erro nela a encerra com a gema guardada, e o caderno, se foi aberto por cima dela, fecha)
       try {
         if (gemFx.active() && ui.diaryOpen()) ui.setDiary(false);

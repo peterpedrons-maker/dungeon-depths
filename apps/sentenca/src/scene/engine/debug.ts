@@ -34,6 +34,7 @@ import { ESTADO0, RECUSAS } from './roomctx';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface installDebugHooksCtx {
+  dieCineTarget: number;
   readonly action: () => void;
   readonly activeRooms: Set<number>;
   readonly altar: null | {
@@ -360,6 +361,8 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       expr: (e: Expr, secs = 6, grau: 1 | 2 = 2, brusco = false) => cx.life.expr(e, secs, grau, brusco),
       exprNow: () => cx.life.exprNow,
       glance: (x: number, y: number, secs = 0.6) => cx.life.glance(x, y, secs),
+      // (trailer) o dado da mão no meio da tela, de frente (a cena do dado que explica), sem as faixas
+      dieCenter: (on: boolean) => (cx.dieCineTarget = on ? 1 : 0),
       exprSheet: (o: { S?: number; n?: number; look?: Partial<RostoLook> } = {}) => {
         const S = o.S ?? 4;
         const EX: Expr[] = ['neutro', 'alegria', 'medo', 'curioso', 'triste', 'desconfia', 'sono'];
