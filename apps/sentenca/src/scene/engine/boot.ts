@@ -517,7 +517,12 @@ export function createBoot(cx: BootCtx) {
   backTex.colorSpace = THREE.NoColorSpace;
   cx.postMat.uniforms.tBack.value = backTex;
   const loadBackTick = (dt: number) => {
+    const w0 = loadArt.canvas.width;
+    const h0 = loadArt.canvas.height;
     loadArt.resize(cx.rt.width, cx.rt.height);
+    // (13/12, bug do Pedro) a tela mudou de tamanho no meio do carregamento (a tela cheia entrando, a janela maximizada): a textura antiga guarda o
+    // tamanho velho na placa de vídeo e só a parte dela era atualizada; o resto da tela (a faixa da direita) ficava parado. Joga fora e refaz.
+    if (loadArt.canvas.width !== w0 || loadArt.canvas.height !== h0) backTex.dispose();
     const goK = cx.goT >= 0 ? Math.min(1, cx.goT / 0.45) : 0;
     const ev = loadArt.paint(dt, barShown, goK, cx.life.out);
     backTex.needsUpdate = true;

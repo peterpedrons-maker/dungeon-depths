@@ -43,7 +43,10 @@ export function enterFull(): Promise<void> {
   return Promise.resolve(p)
     .then(() => {
       // no PC (Chrome/Edge): o Esc vai para o jogo (abre a pausa) e sair da tela cheia é SEGURAR o Esc
-      const kb = (navigator as Navigator & { keyboard?: { lock?: (k: string[]) => Promise<void> } }).keyboard;
+      // (13/12) o pedido tem de vir da página de CIMA: o jogo roda num iframe (a moldura) e o navegador recusa o pedido feito de dentro dele,
+      // e aí o Esc tirava o jogo da tela cheia (ao sair da lousa-painel, por exemplo)
+      const nav = (inFrame ? window.top!.navigator : navigator) as Navigator & { keyboard?: { lock?: (k: string[]) => Promise<void> } };
+      const kb = nav.keyboard;
       void kb?.lock?.(['Escape']).catch(() => {});
       // no celular: deitado
       const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };

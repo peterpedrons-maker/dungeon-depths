@@ -44,7 +44,7 @@ const A = {
   bookKeyB: T('para abrir o seu caderno', 'to open your notebook', 'para abrir tu cuaderno'),
   pause: T('Pausa', 'Pause', 'Pausa'),
   // (DESIGN.md §184, ?painel=1) a lousa-painel
-  painelSair: T('Esc · sair', 'Esc · leave', 'Esc · salir'),
+  painelSair: T('E · sair', 'E · leave', 'E · salir'), // (13/12, Pedro: o Esc tirava o jogo da tela cheia; a dica ensina o E)
   painelClique: T('Clique numa casa', 'Click a cell', 'Haz clic en una casilla'),
   painelToque: T('Toque numa casa', 'Tap a cell', 'Toca una casilla'),
   painelVoltar: T('Voltar', 'Back', 'Volver'),

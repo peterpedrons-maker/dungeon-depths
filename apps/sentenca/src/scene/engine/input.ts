@@ -65,7 +65,10 @@ export function createInput(cx: InputCtx) {
     if (cx.painel.painelAny()) {
       // (§184) na lousa-painel: as faces trocam; E sai; o resto (arremessar, posicionar, o giz) espera
       if (/^[1-6]$/.test(k)) cx.hasDie && cx.selectFace(Number(k));
-      else if (k === 'e') cx.painel.exit();
+      else if (k === 'e') {
+        cx.painel.exit();
+        requestLock(); // (13/12, Pedro) prende o mouse de novo AINDA dentro da tecla (gesto do jogador): sem isso a mira ficava solta até um clique
+      }
       else if (k === 'r') cx.reset();
       return;
     }
@@ -183,7 +186,10 @@ export function createInput(cx: InputCtx) {
   const onDown = (e: PointerEvent) => {
     if (cx.painel.painelAny()) {
       // (§184) na lousa-painel o mouse fica solto: o clique (botão esquerdo) ou o toque escolhe a casa; o botão direito sai
-      if (e.pointerType === 'mouse' && e.button === 2) cx.painel.exit();
+      if (e.pointerType === 'mouse' && e.button === 2) {
+        cx.painel.exit();
+        requestLock(); // (ainda dentro do clique)
+      }
       else if (e.pointerType !== 'mouse' || e.button === 0) cx.painel.tap(e.clientX, e.clientY);
       return;
     }
