@@ -106,6 +106,7 @@ chave nada muda. ~~Falta: o Pedro ver e decidir se vira padrão~~ (virou padrão
 jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+- **Trailer: PARADO (13/12, pedido do Pedro).** Quatro versões feitas, nenhuma ficou boa (a v4, pelo roteiro dele, foi «a pior»). Retomar só quando ele pedir. Roteiros, decisões e scripts em `docs/TRAILER_ROTEIRO.md` e `tools/trailer/`, `tools/trailer_audio*.`. Ideia para a volta: gravar jogando de verdade (o Pedro, com gravador de tela) e montar com edição humana, em vez de câmera automática.
 - **Proteger as soluções e a história (conversado com o Pedro em 11/12; fazer depois, quando ele pedir).** O repositório é público (o GitHub Pages
   grátis exige), e `PUZZLES.md`, `HISTORIA.md`, `DESIGN.md`, `docs/` e os verificadores entregam tudo. Plano sem pagar nem mudar o site: (1) um
   2º repositório PRIVADO para os bastidores, deixando no público só o que o site precisa; (2) depois, reescrever o histórico do público para tirar
