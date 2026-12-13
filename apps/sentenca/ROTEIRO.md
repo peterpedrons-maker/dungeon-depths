@@ -15,7 +15,7 @@ Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termin
 |---|---|---|---|---|
 | 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado**; desde 08/12 a versão **dura** (leis L2/L3, as três últimas salas de §163) é o padrão |
 | 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **publicado** (08/12, sem chave na URL, `DESIGN.md` §182); arte, textos e sons de todas as salas feitos; falta o Pedro jogar |
-| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **em construção, só com `?cap3=1`**: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192); s3 «Sem Resposta» e s4 «Domingo» (§195); a s5 «A Varanda», o 1º respiro (§194), e a ponte 5→6 (§198); a s6 «Do Lado de Lá» (só língua) e a s7 «Arrepio» (a conversa com o eco pelo giz) (§201); a s8 «Ninguém em Casa», a porta-puzzle (§199) |
+| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **em construção, só com `?cap3=1`**: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192); s3 «Sem Resposta» e s4 «Domingo» (§195); a s5 «A Varanda», o 1º respiro (§194), e a ponte 5→6 (§198); a s6 «Do Lado de Lá» (só língua) e a s7 «Arrepio» (a conversa com o eco pelo giz) (§201); a s8 «Ninguém em Casa», a porta-puzzle (§199); a s9 «Pela Metade», o eco no ar (§204); a s11 «Pendurada», a cabine e o cesto do contrapeso (o eco do outro lado da roda; §205; `?cap3=1&ir=pendurada`; a ficha do ábaco da s10 em §205.1) |
 | 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | por fazer |
 | 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
 | 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
@@ -150,6 +150,20 @@ linha percorre; o nome de uma coisa = quantas há DENTRO), e nas janelas da casa
 porta não tem linha: o jogador põe o dado e o ECO dele lá dentro (DOIS). Nota 13 (faixa 4 pela conta), 1 em ~1,7 milhão. Colisão sem buraco
 (como se encontra e resolvida). A legenda, o pensamento e a dica própria do painel («Clique num cravo») já estão (DESIGN §203). **Falta:** a
 arte da casa, dos armários e dos ecos (cenógrafo), os sons (sonoplasta), o Pedro andar nela.
+
+**Feito (13/12, DESIGN §204): a s9 «Pela Metade», só com `?cap3=1`** (`rooms/c3pelametade.ts`; PUZZLES.md Sala 53; `verify_c3_pelametade`; link
+`?cap3=1&ir=pelametade`). A ponte existe até o pilar do meio; a laje do vão sobe com o Peso em R até o alto e não para no nível; a língua sai do
+pilar com Q, lá no norte da galeria. O eco não se mexe: refeito na língua, ele desfaz o de Q, a língua recolhe e ele fica NO AR; a laje que sobe
+encosta nele: a ponte inteira. Cair no vão é a recusa. Nota 13 (faixa 4 pela conta), 1 em ~518 mil. A gema `c9` (a constelação da fenda): luzes
+em furinhos apontados para o meio da laje, só dali VER (norte) e DE NOVO (sul), escritos a giz nas casas do nicho oeste. Colisão sem buraco.
+**Falta:** a arte (cenógrafo), a legenda (narrador), os sons (sonoplasta), o Pedro andar nela.
+
+**Feito (13/12, DESIGN §206): a s10 «Fique à Vontade», o 2º respiro do cap. 3, só com `?cap3=1`** (`rooms/c3fiqueavontade.ts`; link
+`?cap3=1&ir=fiqueavontade`; cenógrafo). A contadoria: o patamar e a escada virada para a parede do **Contador** (o da vitrine, agora peça:
+`makeContadorVivo`), que conta os passos do jogador na base 6 e, parado na parede, diz o número; na chegada diz o dele, `n1 n0 n0 n0`, contente.
+A torre da escada de serviço sobe 16,8 m até o alçapão do poço do contrapeso (o atalho; fechado até mexer na `c2elevador.ts`, §206). O ábaco no
+canto é o gancho da gema. Colisão sem buraco. **Falta:** ligar o atalho no cap. 2, a gema do ábaco (enigmista), a legenda (narrador), o giz no
+som (sonoplasta), o Pedro andar nela.
 
 **Feito (13/12, DESIGN §202): a arte das s6, s7 e s8 do cap. 3, o começo e o fim do painel de cravos e o andar dos ecos** (cenógrafo): as três no
 azul frio do capítulo (as tochas de decoração saíram); s6 com as lajes claras e a fuligem que lê pelas janelas e as lamparinas que se apagam com

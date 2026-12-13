@@ -15,6 +15,7 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   // (a C8 foi refeita em 05/12, DESIGN.md §156: o mesmo id, a mesma sala, o mesmo nicho; quem já pegou a gema da versão antiga continua com ela)
   { id: 'c8', chapter: 2, room: 'O Mirante dos Pesos', where: 'a constelação C8 (cap. 2, s11): a lona que queima, a capa polida do parapeito que o giz mostra, as placas que travam; CONTAR, o braseiro que sobe' },
   { id: 'esc', chapter: 2, room: 'A Balança que Fala', where: 'a borda alta do Escrivão (cap. 2, s15): a laje em contrapeso sobe com quem pisa nela e põe o dado no cesto' },
+  { id: 'c9', chapter: 3, room: 'Pela Metade', where: 'a constelação da fenda C9 (cap. 3, s9): do meio da laje do vão, as luzes das paredes escrevem VER (norte) e DE NOVO (sul); a giz nas duas casas do nicho da margem oeste, o nicho abre' },
 ];
 
 // quantas faces estão completas com n gemas

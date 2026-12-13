@@ -36,6 +36,9 @@ import { buildC3Varanda } from '../rooms/c3varanda';
 import { buildC3LadoDeLa } from '../rooms/c3ladodela';
 import { buildC3Arrepio } from '../rooms/c3arrepio';
 import { buildC3Ninguem } from '../rooms/c3ninguem';
+import { buildC3PelaMetade } from '../rooms/c3pelametade';
+import { buildC3FiqueAVontade } from '../rooms/c3fiqueavontade';
+import { buildC3Pendurada } from '../rooms/c3pendurada';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
@@ -138,6 +141,9 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP3 ? [buildC3LadoDeLa] : []), // FAIXA 3. DO LADO DE LÁ (só língua, sem o dado): dez testemunhas com frases talhadas sobre quem acendeu os braseiros do outro lado do muro; apagar a lamparina de quem mente (ALGUÉM/NINGUÉM ACENDER: a fuligem; EU VER: a linha do banco passa por uma janela?); tentar abrir a laje julga (DESIGN.md §201)
     ...(CAP3 ? [buildC3Arrepio] : []), // FAIXA 3. ARREPIO (a conversa com o eco pelo giz): o eco lê o que se escreve na casa de pontos dele e responde em pontos de luz com os pontos da palavra seguinte da frase dele; a porta pede a frase inteira, com as linhas e a moldura que ele perdeu (DESIGN.md §201)
     ...(CAP3 ? [buildC3Ninguem] : []), // FAIXA 3. NINGUÉM EM CASA (a porta-puzzle; Eco + o que se vê): o painel de ligar pontos na porta da casa; os vizinhos (ecos) ensinam as regras nos armários (o número = os lados que a linha percorre; a coisa = quantas há DENTRO); pelas janelas se conta; o DADO de dentro é zero, e o jogador faz dois (o dado e o eco lá dentro) (DESIGN.md §199). Fica DEPOIS das s6 e s7 quando elas entrarem
+    ...(CAP3 ? [buildC3PelaMetade] : []), // FAIXA 4. PELA METADE (Eco + Peso no vazio): a ponte existe até o pilar do meio; a laje do vão sobe com o Peso em R e não para no nível sozinha; a língua sai do pilar com Q (longe, na galeria). O eco não se mexe: refeito na língua, ele tira o eco de Q, a língua recolhe e ele fica NO AR; a laje que sobe encosta nele e para: a ponte inteira. Cair no vão é a recusa. A gema C9: a constelação lida do meio da laje (DESIGN.md §204)
+    ...(CAP3 ? [buildC3FiqueAVontade] : []), // RESPIRO 2 do capítulo 3 (sem trava; DEPOIS da s9 «Pela Metade», que entra ANTES desta linha). FIQUE À VONTADE: a contadoria; o CONTADOR (o giz da vitrine, rooms/contador.ts) conta os passos do jogador na base 6 e diz o número dele, UM ZERO ZERO ZERO; a torre da escada de serviço, o atalho até o alçapão do poço do contrapeso (a Volta à Biblioteca); o ábaco, o gancho da gema (DESIGN.md §206)
+    ...(CAP3 ? [buildC3Pendurada] : []), // FAIXA 3. PENDURADA (Peso + Eco; máquina, a cabine): a cabine e o cesto do contrapeso são os dois pratos de uma balança; o painel (ZERO a TRÊS) diz quantas pedras o cesto leva; o chão da cabine é grade (o dado cai); o dado no cesto, quando os dois se cruzam, e o eco dele no trilho do cesto penduram a cabine na altura espelhada (o nicho B); o portão do fundo pede as placas T e B (DESIGN.md §205)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).

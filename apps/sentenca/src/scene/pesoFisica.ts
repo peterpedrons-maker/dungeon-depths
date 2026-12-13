@@ -73,7 +73,8 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
   let lightTold = false; // ("Leve demais": uma vez por pouso)
   const on = () => {
     const p = ctx.die.pos;
-    return (ctx.die.state === 'rest' || ctx.die.state === 'placing') && Math.abs(p.x - o.x) < half + 0.05 && Math.abs(p.z - o.z) < half + 0.05 && p.y < y + 0.07 + ctx.die.R + 0.15;
+    // (§205: e não ABAIXO dela: em «Pendurada» um nicho fica embaixo do outro, e o dado no de baixo pesava na placa do de cima)
+    return (ctx.die.state === 'rest' || ctx.die.state === 'placing') && Math.abs(p.x - o.x) < half + 0.05 && Math.abs(p.z - o.z) < half + 0.05 && p.y < y + 0.07 + ctx.die.R + 0.15 && p.y > y - 0.3;
   };
   const self = {
     x: o.x,

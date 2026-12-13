@@ -123,7 +123,7 @@ put(R3('7', 'Arrepio', 'Arrepio', (88.0, 70.0, 102.5, 90.0), ('S', 95.0, 'N'), (
 put(R3('8', 'Ninguém em Casa', 'Ninguém em Casa', (91.0, 44.0, 102.5, 64.0), ('S', 96.0, 'N'), ('W', 50.0, 'W'), -28.0, -21.0, -28.0, -28.0))
 put(R3('9', 'Pela Metade', 'Pela Metade', (77.0, 38.0, 87.5, 58.0), ('E', 50.0, 'W'), ('W', 48.0, 'W'), -44.0, -20.0, -28.0, -28.0, fenda=True, tabs=['G']))
 # (s10, o Contador: o ATALHO para a Biblioteca sobe da sala até o fundo do poço do contrapeso do elevador do capítulo 2 (a Volta à Biblioteca, -10,9))
-ATALHO_BIB = (62.5, 55.0, 66.5, 59.0)
+ATALHO_BIB = (61.5, 57.6, 67.0, 66.0)  # (cenógrafo, §206: a torre da escada, no canto sudoeste da sala; o alto dela, a -10,9, fica embaixo do poço do contrapeso)
 put(R3('10', 'Fique à Vontade', 'Fique à Vontade', (61.5, 40.0, 73.5, 66.0), ('E', 48.0, 'W'), ('E', 62.0, 'E'), -30.0, -22.0, -28.0, -30.0, kind='respiro',
        parts=[((61.5, 40.0, 73.5, 66.0), -30.0, -22.0), (ATALHO_BIB, -30.0, -10.9)]))
 # ── a 2ª metade: a parede e o fundo (-44) ──
@@ -480,6 +480,9 @@ JOGO3 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '6': ('Do Lado de Lá', 'N', (95.25, 117.5), (-7.25, 7.25, -23.5, 2.0), ('B', -0.25), ('F', 2.75)),  # (enigmista, §201: só língua)
     '7': ('Arrepio', 'N', (95.25, 88.0), (-7.25, 7.25, -18.0, 2.0), ('B', 0.75), ('F', -0.25)),  # (enigmista, §201: a conversa com o eco)
     '8': ('Ninguém em Casa', 'N', (96.75, 62.0), (-5.75, 5.75, -18.0, 2.0), ('L', -12.0), ('F', -0.75)),  # (enigmista, §199: a porta-puzzle)
+    '9': ('Pela Metade', 'W', (85.5, 50.0), (-8.0, 12.0, -8.5, 2.0), ('B', 2.0), ('F', 0.0)),  # (enigmista, §204: o vão; anda-se para o oeste, a -28, sobre a fenda)
+    '10': ('Fique à Vontade', 'S', (67.5, 42.0), (-6.0, 6.0, -24.0, 2.0), ('L', -20.0), ('L', -6.0)),  # (cenógrafo, §206: o respiro do Contador; entrada e porta na parede leste)
+    '11': ('Pendurada', 'S', (82.75, 62.0), (-3.25, 3.25, -22.0, 2.0), ('B', -0.25), ('R', 0.0)),  # (enigmista, §205: a cabine; entra-se no alto, pela parede oeste, e sai-se no fundo)
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO3.items():
     r = C3[k]
@@ -492,11 +495,14 @@ for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO3.item
     ent = {'F': (na, lz1), 'L': (lx0, na), 'R': (lx1, na)}[ns]
     if math.dist(P(*door), r.door()[0]) > 0.01 or math.dist(P(*ent), r.entrance()[0]) > 0.01:
         warn('A PORTA OU A ENTRADA DA SALA %s NO JOGO NÃO BATE COM A PLANTA: %s %s × %s %s' % (k, P(*door), P(*ent), r.door()[0], r.entrance()[0]))
+# (§204) o chão DO JOGO de uma sala, quando não é o mais baixo da planta: a s9 fica dentro da fenda (a planta vai até o fundo, a -44), mas o chão
+# dela, onde se anda e de onde se mede tudo, é a -28 (a galeria, o pilar e a margem oeste); o fundo da fenda fica 16 m abaixo do zero dela
+Y_JOGO3 = {'9': -28.0}
 JS3 = os.path.join(HERE, '..', '..', 'src', 'scene', 'planta_cap3.json')
 with open(JS3, 'w') as fh:
     import json
     json.dump({'_': 'gerado por tools/planta/planta_cap3.py (não edite à mão)',
-               'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': tab_of(C3[k].yin), 'saida': [es, ea], 'entrada': [ns, na], 'y': C3[k].floor}
+               'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': tab_of(C3[k].yin), 'saida': [es, ea], 'entrada': [ns, na], 'y': Y_JOGO3.get(k, C3[k].floor)}
                          for k, (nm, d, (ox, oy), _b, (es, ea), (ns, na)) in JOGO3.items()]}, fh, ensure_ascii=False, indent=1)
 print('── no jogo (src/scene/planta_cap3.json) ──')
 print('  ' + ', '.join('s%s %s' % (k, v[0]) for k, v in JOGO3.items()) + (' (caixas, portas e entradas batem com a planta)' if not problems else ''))

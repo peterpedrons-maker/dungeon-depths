@@ -658,6 +658,11 @@ interface WFrame {
   legAt: number[]; // (quando cada risco da perna começa, dentro do desenho; −1 = já está lá)
   ldur: number; // (quanto leva para riscar uma perna)
   dusty: boolean; // (só os desenhos de apoio soltam pó ao se desfazer: com três desenhos por passo, todos soltando, a parede virava areia)
+  // (o Contador numa SALA, `makeContadorVivo`: o corpo sem a cabeça, que é desenhada à parte com o número que a sala manda; aqui fica onde ela
+  // está neste desenho, na folha, e para que lado pende)
+  head?: P2;
+  tilt?: number;
+  variant?: 'calmo' | 'feliz'; // (a parada na parede tem dois desenhos no mesmo instante: a sala escolhe um)
 }
 interface Print {
   t0: number;
@@ -711,10 +716,17 @@ interface WalkOut {
   prints: Print[];
   loop: number;
   perto: number; // (o instante do close: parado, de pé na parede)
+  hold: [number, number]; // (a parada na parede, de pé: do começo ao fim do desenho parado, antes do agitado)
+  headless: boolean;
 }
-function walkFrames(tooth: Float32Array): WalkOut {
+// (`o.headless`: o corpo sem a cabeça, com o lugar dela guardado em cada desenho, para a sala desenhar o número que quiser; `o.hold`: quanto ele
+// fica parado de pé na parede; sem nada, o laço da vitrine, como sempre foi)
+function walkFrames(tooth: Float32Array, o: { headless?: boolean; hold?: number } = {}): WalkOut {
+  const HL = !!o.headless;
+  const PATH = o.hold === undefined ? W_PATH : W_PATH.map((s) => (s.hold ? { ...s, hold: o.hold } : s));
   const frames: WFrame[] = [];
   const prints: Print[] = [];
+  let hold: [number, number] = [0, 0];
   let t = 0;
   // na folha: a = ao longo da parede; g = a altura do chão dele (−d)
   let pos: P2 = [W_START[0], -W_START[1]];
@@ -732,7 +744,7 @@ function walkFrames(tooth: Float32Array): WalkOut {
     const want: P2 = [at[0] + p.dx + p.head.dx, at[1] + HEAD_Y + (p.by ?? 0) + (p.head.dy ?? 0)];
     const got: P2 = headAt ? [headAt[0] + (want[0] - headAt[0]) * 0.7, headAt[1] + (want[1] - headAt[1]) * 0.7] : want;
     headAt = got;
-    const pp: Pose = { ...p, head: { ...p.head, dx: p.head.dx + got[0] - want[0], dy: (p.head.dy ?? 0) + got[1] - want[1] } };
+    const pp: Pose = { ...p, head: { ...p.head, dx: p.head.dx + got[0] - want[0], dy: (p.head.dy ?? 0) + got[1] - want[1] }, headless: p.headless || HL };
     const st = figure(pp, 7); // (o tronco é sempre o mesmo desenho: a mesma semente; as pernas, os braços e a cabeça mudam)
     const map = sheetMap(at);
     const rs = st.map((s, i) => raster(s, s.part === 'torso' ? 700 + i : seed * 31 + i, 0.08 + hash(7, i) * 0.12, map, WCW, WCH, tooth));
@@ -745,7 +757,8 @@ function walkFrames(tooth: Float32Array): WalkOut {
       if (dusty && r.s.part === 'leg') lt += 0.01;
       return v;
     });
-    frames.push({ t0: t, dur, rs, legAt, ldur: dusty ? 0.022 : 0.001, dusty });
+    // (sem a cabeça: guarda-se o meio dela, já com o atraso, e o lado para onde pende; a sala a desenha com o número dela)
+    frames.push({ t0: t, dur, rs, legAt, ldur: dusty ? 0.022 : 0.001, dusty, ...(HL ? { head: got, tilt: p.head.tilt } : {}) });
   };
   // a MARCA do pé que pousou: o risco do pé e os dois dedos, mais apagados, um sopro de pó para os lados
   const stamp = (foot: P2, dir: number, seed: number, strong = 1) => {
@@ -818,7 +831,7 @@ function walkFrames(tooth: Float32Array): WalkOut {
     k++;
   };
   let perto = 0;
-  for (const seg of W_PATH) {
+  for (const seg of PATH) {
     const p0: P2 = [pos[0], pos[1]];
     const p1: P2 = [seg.to[0], -seg.to[1]];
     const dir = p1[0] >= p0[0] ? 1 : -1;
@@ -875,13 +888,22 @@ function walkFrames(tooth: Float32Array): WalkOut {
       // parado na parede: de pé, a conta recomeça (o anel: zero) e ele se AGITA (o corpo torto, o braço para cima, o 5) antes de correr
       count = 0;
       perto = t + seg.hold * 0.62 + seg.hold * 0.19; // (o close: parado, agitado, o 5 na cabeça)
+      hold = [t, t + seg.hold * 0.62];
       draw({ ...STAND, n: 0, dir: undefined }, pos, seg.hold * 0.62, 90, false);
       t += seg.hold * 0.62;
+      const tA = t;
       draw({ ...COUNT, lean: 0.12, head: { dx: -0.1, tilt: 0.5 }, n: 5 }, pos, seg.hold * 0.38, 91, false);
-      t += seg.hold * 0.38;
+      if (HL) {
+        // (na sala: o agitado é o CONTENTE, e há um desenho calmo no mesmo instante, um pouco refeito no lugar; a sala escolhe)
+        frames[frames.length - 1].variant = 'feliz';
+        t = tA;
+        draw({ ...STAND, dx: 0.02, lean: 0.05, n: 0, dir: undefined }, pos, seg.hold * 0.38, 92, false);
+        frames[frames.length - 1].variant = 'calmo';
+      }
+      t = tA + seg.hold * 0.38;
     }
   }
-  return { frames, prints, loop: t, perto };
+  return { frames, prints, loop: t, perto, hold, headless: HL };
 }
 
 // o relevo da pedra debaixo da folha: as MESMAS texturas da sala (cap3estilo.ts: a cantaria `masonry` 731 na parede, as lajes `flagstones` 733
@@ -921,7 +943,29 @@ interface Sheet {
   tex: THREE.DataTexture;
   mesh: THREE.Mesh;
 }
-function paintWalk(sf: Sheet, W: WalkOut, t: number) {
+// A CABEÇA À PARTE (o Contador numa sala): o número que a sala manda (`n`, 0 = o anel), trocado no instante `since` (no relógio de `now`); o de
+// antes (`prev`) se desfaz em pontilhado em ~0,3 s, e o novo se bate ponto a ponto (o ritmo de PIP_S), em giz fresco que envelhece em ~1 s
+export interface HeadDraw {
+  n: number;
+  prev: number; // (−1 = nenhum)
+  since: number;
+  now: number;
+  feliz: boolean; // (na parada da parede: o desenho contente em vez do calmo)
+}
+const HEAD_OFF = 24; // (a cabeça é rasterizada num quadradinho à parte: o meio dela fica neste pixel)
+const headCache = new Map<string, RStroke[]>();
+function headStrokes(n: number, sgn: number, seed: number): RStroke[] {
+  const key = `${n}|${sgn}|${seed}`;
+  let rs = headCache.get(key);
+  if (!rs) {
+    const st = figure({ ...STAND, dx: 0, n, head: { dx: 0, tilt: 0.47 * sgn }, bodyless: true }, 300 + seed * 13 + n);
+    const map = ([x, y]: P2): P2 => [x * PPM + HEAD_OFF, (HEAD_Y - y) * PPM + HEAD_OFF];
+    rs = st.map((s, i) => raster(s, 900 + seed * 41 + n * 7 + i, 0.1, map, HEAD_OFF * 2, HEAD_OFF * 2));
+    headCache.set(key, rs);
+  }
+  return rs;
+}
+function paintWalk(sf: Sheet, W: WalkOut, t: number, hd?: HeadDraw) {
   const D = sf.data;
   D.fill(0);
   const set = (x: number, y: number, c: number[], k = 1) => {
@@ -996,13 +1040,17 @@ function paintWalk(sf: Sheet, W: WalkOut, t: number) {
   }
   // 3 · os desenhos: os velhos primeiro (o rastro), o de agora por cima
   const live: { f: WFrame; rel: number }[] = [];
+  const want = hd?.feliz ? 'feliz' : 'calmo';
   for (const f of frames) {
+    if (f.variant && f.variant !== want) continue;
     const rel = relOf(f.t0);
     if (rel < f.dur + 1.1) live.push({ f, rel });
   }
   live.sort((x, y) => y.rel - x.rel);
+  let cur: WFrame | null = null; // (o desenho de agora: é nele que a cabeça à parte fica)
   for (const { f, rel } of live) {
     const past = rel - f.dur; // > 0: este desenho já ficou para trás
+    if (past <= 0) cur = f;
     f.rs.forEach((r, i) => {
       const part = r.s.part;
       const isLeg = part === 'leg' || part === 'foot';
@@ -1031,6 +1079,41 @@ function paintWalk(sf: Sheet, W: WalkOut, t: number) {
         if (p.wear < 0.12 * w) continue; // (o giz velho mais falhado que o fresco)
         pixTone(p, w, tone);
         set(p.x, p.y, tone, past > 0 ? 0.72 : 1);
+      }
+    });
+  }
+  // 4 · a CABEÇA À PARTE (o Contador numa sala): no lugar dela no desenho de agora, o número que a sala manda
+  if (hd && cur?.head) {
+    const [bx, by] = toPxSheet(cur.head);
+    const ox = Math.round(bx) - HEAD_OFF;
+    const oy = Math.round(by) - HEAD_OFF;
+    const sgn = (cur.tilt ?? 0.47) >= 0 ? 1 : -1;
+    const boil = frames.indexOf(cur) % 3; // (a cada desenho do andar, a cabeça também é riscada de novo)
+    const age = hd.now - hd.since;
+    // o número de antes se desfaz (o pó cai)
+    if (hd.prev >= 0 && age < 0.75)
+      for (const r of headStrokes(hd.prev, sgn, boil))
+        for (const p of r.px) {
+          const td = p.d * 0.3;
+          if (age >= td) {
+            const dt = age - td;
+            if (p.dust && dt < 0.45) set(ox + p.x, oy + p.y + Math.round(dt * 13 + dt * dt * 64), DUST, 1 - dt);
+            continue;
+          }
+          pixTone(p, 1, tone);
+          set(ox + p.x, oy + p.y, tone);
+        }
+    // o novo, batido ponto a ponto, em giz fresco que envelhece
+    headStrokes(hd.n, sgn, boil).forEach((r, k) => {
+      const t0 = 0.12 + k * PIP_S;
+      const prog = (age - t0) / r.s.dur;
+      if (prog <= 0) return;
+      for (const p of r.px) {
+        if (p.f > prog) continue;
+        const w = sm(0.05, 1.2, age - t0 - p.f * r.s.dur);
+        if (p.wear < 0.12 * w) continue;
+        pixTone(p, w, tone);
+        set(ox + p.x, oy + p.y, tone);
       }
     });
   }
@@ -1164,6 +1247,12 @@ function makeSolto(at: THREE.Vector3, u: THREE.Vector3): { obj: THREE.Points; ti
 // a folha dobrada: uma textura de dados (sem passar por canvas: o celular sobe só os bytes), dois pedaços de plano (o chão diante da parede e a
 // parede), costurados na quina
 function makeSheet(xl: number, zc: number): Sheet {
+  // (a vitrine: a parede em x = xl, olhando para +x; ao longo dela, a direita de quem olha é −z)
+  return makeSheetAt(new THREE.Vector3(xl, 0, zc), new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0));
+}
+// a folha numa parede qualquer: `O` = o pé da parede no meio da folha; `u` = ao longo da parede, para a direita de quem olha para ela; `n` = para
+// fora da parede (para dentro da sala). Coordenadas da sala
+function makeSheetAt(O: THREE.Vector3, u: THREE.Vector3, n: THREE.Vector3): Sheet {
   const data = new Uint8Array(WCW * WCH * 4);
   const tex = new THREE.DataTexture(data, WCW, WCH, THREE.RGBAFormat);
   tex.magFilter = THREE.NearestFilter;
@@ -1174,7 +1263,11 @@ function makeSheet(xl: number, zc: number): Sheet {
   const pos: number[] = [];
   const uv: number[] = [];
   const idx: number[] = [];
-  const at = (a: number, w: number) => (w <= 0 ? [xl - w, 0.012, zc - a] : [xl + 0.012, w, zc - a]);
+  const at = (a: number, w: number) => {
+    const d = w <= 0 ? -w : 0.012;
+    const y = w <= 0 ? 0.012 : w;
+    return [O.x + u.x * a + n.x * d, O.y + y, O.z + u.z * a + n.z * d];
+  };
   for (const [w0, w1] of [[WW0, 0], [0, WW1]]) {
     const i0 = pos.length / 3;
     for (const [a, w] of [[WA0, w0], [WA1, w0], [WA1, w1], [WA0, w1]]) {
@@ -1190,6 +1283,62 @@ function makeSheet(xl: number, zc: number): Sheet {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   return { data, tex, mesh: new THREE.Mesh(geo, chalkMat(tex)) };
+}
+
+// ══ O CONTADOR NUMA SALA (o de `?vitrine=contador`, aprovado pelo Pedro em 10/12, como peça; a 1ª sala dele: rooms/c3fiqueavontade.ts) ══
+// O mesmo laço que anda (o chão diante da parede e a parede, uma folha dobrada na quina), com duas diferenças: a CABEÇA é da sala (o número que
+// ele está dizendo: `paint(lt, head)`, com `HeadDraw`) e a parada na parede tem dois desenhos, o calmo e o CONTENTE (`head.feliz`). `hold` = o
+// tempo do laço em que ele está parado de pé na parede (a sala pode segurar o relógio ali enquanto ele fala). `tooth(a, w)` = o relevo da pedra
+// debaixo da folha (0 a junta, 1 a face lisa; `a` ao longo da parede, `w` > 0 parede acima, < 0 chão adentro): use `toothFromBumps` com os
+// mapas de relevo das texturas da sala.
+export interface ContadorVivo {
+  mesh: THREE.Mesh;
+  loop: number;
+  hold: [number, number];
+  // `lt` = o tempo do laço (0..loop), quem manda é a sala
+  paint(lt: number, head: HeadDraw): void;
+  ms(): number; // (o tempo médio da pintura, ms)
+}
+export function makeContadorVivo(o: { origin: THREE.Vector3; u: THREE.Vector3; n: THREE.Vector3; tooth: (a: number, w: number) => number; hold?: number }): ContadorVivo {
+  const sheet = makeSheetAt(o.origin, o.u, o.n);
+  const tooth = new Float32Array(WCW * WCH);
+  for (let y = 0; y < WCH; y++)
+    for (let x = 0; x < WCW; x++) {
+      const h = o.tooth(WA0 + (x + 0.5) / PPM, WW1 - (y + 0.5) / PPM);
+      tooth[y * WCW + x] = h < 0.3 ? 0 : h < 0.56 ? 0.45 : h < 0.66 ? 0.7 : 1;
+    }
+  const W = walkFrames(tooth, { headless: true, hold: o.hold });
+  let ms = 0;
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__contadorVivo = { data: sheet.data, tooth, mesh: sheet.mesh };
+  return {
+    mesh: sheet.mesh,
+    loop: W.loop,
+    hold: W.hold,
+    paint(lt, head) {
+      const t0 = performance.now();
+      paintWalk(sheet, W, ((lt % W.loop) + W.loop) % W.loop, head);
+      ms += (performance.now() - t0 - ms) * 0.1;
+    },
+    ms: () => ms,
+  };
+}
+// o relevo da pedra a partir dos MAPAS DE RELEVO da sala (o `bumpMap` dos materiais dela: a mesma pedra em que a folha está colada). `uv(a, w)`
+// diz em que textura e em que ponto dela (em ladrilhos: 1 = a textura inteira) cai cada ponto da folha
+export function toothFromBumps(wall: THREE.Texture, floor: THREE.Texture, uv: (a: number, w: number) => [number, number]): (a: number, w: number) => number {
+  const read = (t: THREE.Texture) => {
+    const cv = t.image as HTMLCanvasElement;
+    return { w: cv.width, h: cv.height, d: cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data };
+  };
+  const Wt = read(wall);
+  const Ft = read(floor);
+  const fr = (v: number) => v - Math.floor(v);
+  return (a, w) => {
+    const T = w >= 0 ? Wt : Ft;
+    const [u, v] = uv(a, w);
+    const tx = Math.min(T.w - 1, Math.floor(fr(u) * T.w));
+    const ty = Math.min(T.h - 1, Math.floor((1 - fr(v)) * T.h));
+    return T.d[(ty * T.w + tx) * 4] / 255;
+  };
 }
 
 export function buildContador(ctx: Ctx): Room {

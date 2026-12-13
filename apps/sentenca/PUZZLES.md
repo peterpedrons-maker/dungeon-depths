@@ -1809,6 +1809,87 @@ num dos três pratos.
   quem entende os números e ignora as coisas fica com 122 linhas × 3 estados (~2,5 h, 6 vezes o pensar, ~25 min).
 - **Palavras:** os números ZERO a TRÊS (cap. 1) e BRASEIRO, LIVRO, SINO, DADO (cap. 1; LIVRO, SINO e DADO de novo aqui, nos rótulos dos armários).
 
+### Sala 53 (cap. 3, s9) — Pela Metade — FAIXA 4 pela conta (Peso e Eco no vazio; `tools/verify_c3_pelametade.mjs`; `rooms/c3pelametade.ts`; DESIGN.md §204)
+- **A sala:** um trecho da fenda, atravessado de leste (a entrada) a oeste (a porta). Na margem leste, a **galeria** corre rente à parede, de norte a
+  sul. No meio dela sai a **cabeça da ponte**, que leva ao **pilar do meio**: a ponte de pedra só existe até aí. Do pilar até a **margem oeste**
+  (o nicho com a porta) fica o **vão**, onde pende a **laje** (a metade de lá da ponte), presa por quatro correntes a um pórtico de ferro.
+  - **A placa R** (no pilar) puxa a laje: com o Peso nela, a laje **sobe até o alto do pórtico** (acima do chão: não se pisa nela, nem se põe nada
+    em cima dela). Sem R, a laje **cai** até o fundo das correntes, 6 m abaixo. Ela **não para sozinha** no nível da ponte.
+  - **A língua:** uma barra de ferro que **sai do pilar** sobre o vão (1,6 m), passando pelo **rasgo do meio da laje** (a laje passa por ela sem
+    encostar). Ela sai enquanto a **placa Q** está afundada. Q fica **lá no norte da galeria**: de onde se põe o dado na língua, Q não se alcança.
+  - As correntes no teto e o canal no chão (de Q até a boca da língua) mostram o que cada placa move.
+- **A regra nova** (a regra 3 do Eco, que nenhuma sala tinha usado): **o eco não se mexe.** Se a coisa embaixo dele sai, ele fica no ar, onde o
+  dado estava. E o eco do Peso é um **peso parado**: a laje que **sobe** até ele encosta e não o levanta (o puxão de R, menos o peso da laje, é menor
+  que o peso do eco). A laje que **desce** passa por ele.
+- **O julgamento é a travessia:** pisar no vão sem a laje no nível (ou estar na laje quando ela se mexe) é **cair**. A Casa recusa: o escuro, a sala
+  volta ao começo (as placas em cima, a língua dentro, a laje lá embaixo, o eco desfeito) e o jogador volta à entrada.
+- **Solução:**
+  1. Ande até o norte da galeria e ponha o dado de **Peso em Q**: a língua sai do pilar.
+  2. Escolha **DE NOVO** e **recolha** (dali ou já do pilar): o eco fica em Q e segura a língua para fora.
+  3. Do pilar, ponha o dado de **Peso na língua**, sobre o vão.
+  4. Escolha **DE NOVO** e **recolha**: o eco novo fica na língua, e o velho, em Q, se desfaz. Q sobe, a língua recolhe, e **o eco fica no ar**,
+     sobre o vão, na altura da ponte.
+  5. Ponha o dado de **Peso em R**: a laje sobe, **encosta no eco** e para ali, no nível: a ponte está inteira.
+  6. **Atravesse** a laje até a margem oeste (o dado fica em R: tanto faz; do outro lado, a laje assenta e a sala está resolvida).
+- **A ideia:** nada para a laje no nível: nem o dado, nem o eco numa placa (o hábito de Vertigem e Temos Visita leva a laje ao alto), nem os dois
+  juntos em R (pesam 4 e ela vai ao alto do mesmo jeito), nem a parada do capítulo 2 (recolher com ela andando: ela não fica igual a nada e volta
+  para baixo), nem a língua (a laje passa por ela). O que para a laje é um **peso no ar**, e o único jeito de deixar um peso no ar é tirar de baixo
+  dele a coisa em que o dado estava. Quem tira a língua é o próprio «um por vez»: refazer o eco na língua desfaz o eco que segurava Q.
+- **Custo de chutar:** o plano ao acaso de 8 ações atravessa 1 vez em ~518 mil; o andarilho cego ~78 h (314 vezes o pensar, ~15 min); o «um por um»
+  ~16 h; o explorador que mapeia os 261 estados sem cair à toa ~2,8 h (11 vezes). Sem o eco, ou se o eco fosse junto com a língua, não há travessia.
+- **Palavras:** nenhuma exigida.
+- **A gema (a constelação da fenda, C9; gema `c9`):** nas paredes da fenda há luzinhas no fundo de **furinhos** na rocha, apontados todos para um
+  ponto só: o olho de quem está de pé **no meio da laje** (só se chega lá com a ponte inteira). Só dali elas aparecem; do pilar, da margem oeste ou
+  da galeria, não se vê nenhuma. Do meio da laje:
+  1. olhando para o **norte**, as luzes desenham **VER** (o losango com o ponto do meio);
+  2. olhando para o **sul**, desenham **DE NOVO**.
+  No nicho da margem oeste há duas **casas de pontos** (como as de Arrepio): na parede **norte** do nicho, escreva a giz **VER**; na parede
+  **sul**, **DE NOVO**, com as linhas, como as luzes mostram. A Casa lê as duas, e o nicho do fundo, à esquerda da porta, abre com a gema. Quem chuta
+  palavras do léxico: 1 em 11.664 (~3 dias de tentativas); pensar ~5 min (achar o ponto). A recusa não fecha o nicho aberto.
+
+### Sala 55 (cap. 3, s11) — Pendurada (a sala 54 é Fique à Vontade, o respiro) — FAIXA 3 (Peso e Eco; a máquina, a cabine; `tools/verify_c3_pendurada.mjs`; `rooms/c3pendurada.ts`; DESIGN.md §205)
+- **A sala:** a parede oeste da fenda, de -30 a -44. Entra-se no alto, por um túnel na rocha, num **passadiço** com o vazio ao lado e as luzes do
+  fundo lá embaixo. No fim do passadiço, o **poço da cabine**: uma gaiola de ferro **pendurada** numa corrente que passa por uma **roda** no alto.
+  Do outro lado da roda, o **cesto do contrapeso**, num trilho a leste do poço, sobre o vazio: uma bandeja em cima e, embaixo dela, a gaiola do
+  lastro com as pedras GRANDE.
+  - **O painel** (na ponta norte do guarda-corpo da cabine): **ZERO, UM, DOIS, TRÊS**. O número é **quantas pedras GRANDE o cesto leva** (cada uma
+    pesa 2, como o dado de Peso); as pedras aparecem no lastro e a tecla escolhida fica afundada. Só se aperta com a cabine parada.
+  - **A balança:** a cabine e o cesto são os dois pratos. A cabine vazia pesa um **PEQUENO** (1, o bloco preso embaixo dela, visto entre as barras
+    do chão). O lado mais pesado desce e o outro sobe; nunca dá igual (a cabine pesa ímpar, o cesto par). Com ZERO, a cabine desce até o fundo;
+    com UM, DOIS ou TRÊS, sobe até o alto. Os dois se **cruzam no meio do poço**.
+  - **O chão da cabine é uma grade:** o jogador anda nela; o dado posto ali **cai pelo vão** até o fosso e volta. Do lado da cabine, nada pesa.
+  - **O cesto:** com o cesto passando perto (a cabine entre ~5,8 e ~7,9 m, onde eles se cruzam), o dado se **posiciona na bandeja**, por cima do
+    guarda-corpo do leste. O dado no cesto pesa 2: o cesto desce e a cabine sobe.
+  - **Os nichos:** na parede do poço, **A** (um banco) e **B** (uma placa). A grade de cada nicho **só abre com a cabine parada na frente dele**.
+  - **A placa T** fica no passadiço, junto da porta da cabine. As correntes de **T** e de **B** descem pela rocha até o **portão do fundo**.
+- **O julgamento:** «Tentar abrir» o portão, no fundo. Abre com **T e B afundadas** ao mesmo tempo; se não, **a Casa recusa** (o escuro, a cabine
+  volta ao alto, o cesto volta a DOIS, o eco se desfaz, o dado volta à mão e o jogador ao passadiço).
+- **Solução:**
+  1. Entre na cabine, no alto. No painel, aperte **ZERO**: o cesto fica vazio, a cabine desce e o cesto sobe.
+  2. Quando a cabine e o cesto se cruzarem (o nicho B passando, o cesto ao lado do guarda-corpo do leste), com a face de **Peso**, **posicione o dado
+     na bandeja do cesto**. O cesto fica pesado: a cabine para de descer e volta a subir.
+  3. Quando a cabine passar de novo pelo **nicho B**, subindo, escolha **DE NOVO** e **recolha**: o eco fica no trilho do cesto, no ar, onde a
+     bandeja estava. O cesto, vazio, sobe até ele, encosta e para: a cabine fica **pendurada diante do nicho B**, e a grade dele abre.
+     (Se o dado foi para o cesto com a cabine já diante de B, recolha com o DE NOVO logo: ela pendura ali mesmo.)
+  4. Com o **Peso**, ponha o dado na **placa B** (de dentro da cabine).
+  5. Aperte **UM**: com uma pedra, o cesto fica mais pesado que a cabine, e ela sobe ao alto. O dado fica em B.
+  6. No alto, escolha **DE NOVO** e **recolha**: o eco passa para a **placa B** (e o do trilho do cesto se desfaz); o dado volta à mão.
+  7. Com o **Peso**, ponha o dado na **placa T**, no passadiço.
+  8. De volta à cabine, aperte **ZERO**: a cabine **vazia** desce até o fundo.
+  9. Ande até o portão e **tente abrir**: T (o dado) e B (o eco) estão afundadas, e ele abre.
+- **A ideia:** a s9 «Pela Metade» ensinou que o eco no ar segura o que sobe até ele. Aqui a cabine **não leva o dado** (o chão é grade): o eco do lado
+  dela não existe. Quem pendura a cabine é o eco do **outro lado da roda**, no trilho do cesto, e na **altura espelhada**: para parar diante de B, o
+  eco nasce com o cesto onde ele está quando a cabine está em B. Os hábitos não chegam: recolher com a cabine andando (o Contrapeso, cap. 2) só a
+  inverte; o eco no cesto com UM ou mais pedras não pendura; o número não é um andar (UM, DOIS e TRÊS só sobem); um peso só no portão é recusado;
+  e o contrário (o dado em B e o eco em T) não se alcança. A ordem se deduz: B primeiro (pendurada), T por último (do alto), e o fim com o cesto
+  vazio, porque os dois pesos ficam nas placas.
+- **Custo de chutar:** o portão aceita um estado só (o dado em T, o eco em B, ZERO no painel, a cabine no fundo). O plano ao acaso do tamanho da
+  solução não abre nem 1 vez em 10²⁰; o andarilho cego passa de ~300 h (mais de 700 vezes o pensar, ~25 min); o explorador que vê todos os estados
+  ~3,3 h (8 vezes). Sem o eco, sem pôr o dado no cesto ou sem o ZERO, não há saída.
+- **Palavras:** os números do painel, ZERO e UM exigidos (do cap. 1; o efeito mostra o que querem dizer: as pedras no cesto).
+- **A folha em segredo (p31, quando o narrador a escrever):** numa **fresta** da cantaria do poço, entre o nicho A e o nicho B (a 8,75 m), onde
+  parada nenhuma chega. Pendure a cabine ali (o mesmo eco no trilho do cesto, feito com a cabine passando pela fresta, subindo) e pegue a folha.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

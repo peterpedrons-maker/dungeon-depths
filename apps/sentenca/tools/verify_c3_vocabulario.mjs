@@ -43,6 +43,17 @@ const CAP3 = [
   // RÓTULO do que o armário guarda (LIVRO com dois livros dentro; SINO com um sino; DADO sem dado nenhum), e o eco demonstra a conta (a linha dele
   // percorre tantos lados quanto o número, ou quantas coisas há dentro). A porta da casa exige os números e BRASEIRO, LIVRO, SINO e DADO
   { sala: 's8 Ninguém em Casa', mostra: [...m('demo', 'n0', 'n1', 'n2', 'n3'), ...m('rotulo', 'livro', 'sino', 'dado'), ...m('frase', 'brasa')], exige: ['n0', 'n1', 'n2', 'n3', 'brasa', 'livro', 'sino', 'dado'] },
+  // s9 Pela Metade (DESIGN.md §204): sala de espaço, sem frase nem palavra exigida (as correntes e o canal no chão dizem o que cada placa move). A
+  // gema C9 (a constelação da fenda): do meio da laje, as luzes desenham VER e DE NOVO, e o jogador os COPIA a giz nas duas casas (não precisa
+  // saber o que dizem; os dois já foram ensinados: VER na s3, DE NOVO no altar do Eco)
+  { sala: 's9 Pela Metade', mostra: [...m('frase', 'ver', 'denovo')], exige: [] },
+  // s10 Fique à Vontade (respiro, DESIGN.md §206): o CONTADOR mostra os números da língua na cabeça (os pontos de n1 a n5, o anel do n0) contando
+  // os passos do jogador e dizendo o número dele, UM ZERO ZERO ZERO (a base 6). Nada é exigido: é um respiro
+  { sala: 's10 Fique à Vontade', mostra: [...m('figura', 'n0', 'n1', 'n2', 'n3', 'n4', 'n5')], exige: [] },
+  // s11 Pendurada (DESIGN.md §205): o painel da cabine tem ZERO, UM, DOIS e TRÊS, talhados em cima das teclas; apertar mostra o que o número
+  // quer dizer (o EFEITO: tantas pedras GRANDE caem no cesto do contrapeso, à vista). A solução exige ler ZERO e UM (o cesto vazio deixa a cabine
+  // descer; UM a sobe); os números são do cap. 1
+  { sala: 's11 Pendurada', mostra: [...m('efeito', 'n0', 'n1', 'n2', 'n3'), ...m('rotulo', 'n0', 'n1', 'n2', 'n3')], exige: ['n0', 'n1'] },
 ];
 let ok = true;
 const vistos = new Map();

@@ -9870,3 +9870,266 @@ As lousas das outras salas (as do capítulo 1) continuam com «Clique numa casa�
 
 **Conferido:** `npx tsc`, `verify_i18n`, `verify_c3_ladodela`, `verify_c3_arrepio`, `verify_c3_ninguem` e `npm run verificar` sem `--tudo` (tudo
 certo; nenhum glifo novo). No navegador não foi andado.
+
+## 204. Pela Metade: a s9 do capítulo 3, o eco no ar (enigmista, 13/12)
+
+**O pedido.** A s9 «Pela Metade» na planta aprovada (`docs/cap3/planta.md`: galerias, chão a -28 com o vazio até -44, 10,5 × 20 m; «dado no vazio
+(Eco e Peso)», o momento de parar e olhar e a constelação do capítulo), atrás de `?cap3=1`, com uma ideia NOVA em relação ao eco que pesa a placa
+de Vertigem (e ao sino preso de Domingo e ao eco contado de Ninguém em Casa). Link de teste: `?cap3=1&ir=pelametade`.
+
+**A ideia: o eco fica no LUGAR, não na coisa.** A regra 3 do motor (§192: o eco não se mexe, mesmo que a coisa embaixo dele se mexa) nunca tinha
+sido usada. Aqui ela é a sala: o eco do Peso que fica no ar quando a coisa embaixo dele sai é um peso parado no vazio, e a laje que SOBE até ele
+encosta e para. Caem três hábitos: «o eco segura a placa» (aqui ele é o batente de uma máquina que anda), «o eco vai com a coisa» (a língua sai de
+baixo dele) e «o eco é um segundo dado» (o dado e o eco juntos em R não param nada). E o «um por vez» vira a alavanca: refazer o eco na língua
+desfaz o eco que segurava Q, e é isso que tira a língua de baixo dele.
+
+**A sala** (`rooms/c3pelametade.ts`; PUZZLES.md Sala 53; `tools/verify_c3_pelametade.mjs`). Anda-se de leste (a entrada, de «Ninguém em Casa») para
+oeste (a porta, para «Fique à Vontade»), sobre a fenda:
+- a **galeria** na margem leste (de norte a sul, rente à parede), a **cabeça da ponte** e o **pilar do meio**: a ponte de pedra existe até a metade;
+- o **vão** (2,7 m) e a **laje** que pende nele, em quatro correntes de um **pórtico** de ferro: sobe até o alto (2,6 m acima do chão) enquanto a
+  **placa R** (no pilar) está afundada; sem R, cai 6 m. Não para sozinha no nível. A laje tem um **rasgo** no meio, ao comprido;
+- a **língua**, uma barra de ferro que sai da boca do pilar sobre o rasgo (1,6 m) enquanto a **placa Q**, no norte da galeria, está afundada (o
+  canal no chão leva a corrente de Q até a boca);
+- a **margem oeste**, com o nicho da porta (sempre aberta).
+- **Os pesos:** R puxa 2, a laje pesa 1, o eco (e o dado) pesam 2. Subindo, a laje encosta no primeiro peso parado sobre ela (o eco do Peso, ou o dado
+  de Peso na língua) e para, porque o que sobra do puxão (1) não levanta 2; descendo, passa (o peso só ajuda a descer). O dado em cima da laje anda
+  com ela; o eco, não.
+- **O julgamento é a travessia:** pisar no vão sem a laje no nível, ou estar na laje quando ela se mexe, é cair: `ctx.recusa({ entrada: true })` (o
+  escuro; a sala volta ao começo e o jogador, à entrada). Passando à margem oeste, a sala está resolvida e a laje assenta no nível (a volta).
+- **A solução:** o Peso em Q (a língua sai); DE NOVO e recolher (o eco em Q); do pilar, o Peso na língua; DE NOVO e recolher (o eco novo na língua,
+  o de Q se desfaz, a língua recolhe, o eco fica no ar); o Peso em R (a laje sobe e encosta no eco); atravessar. 8 ações com as caminhadas.
+
+**A prova** (`verify_c3_pelametade.mjs`, lê o bloco `SALA`, as medidas do motor e o `constelacaoFenda.js`):
+- o alcance: Q só da galeria norte; a língua (estreita, o dado vai nela POSTO) só da cabeça e do pilar; de onde se põe na língua, Q não se alcança
+  nem arremessando correndo (folga 1,46 m); o alto da laje fica acima do olho e do arremesso. (Um arremesso correndo de sorte, de um trecho da
+  galeria, cairia na língua de 24 cm: só pouparia a caminhada.)
+- a sala como jogo (261 estados): a travessia em 8 ações, única no essencial (2 caminhos mínimos, os dois com o dado em R e o eco do Peso no ar);
+  sem o eco, sem a língua, sem R, ou se o eco fosse junto com a língua (o modelo errado), não há travessia; ninguém preso sem cair.
+- os hábitos: o eco em R (a laje no alto); o dado e o eco em R; a parada do cap. 2 (a laje não fica IGUAL a nada); a língua como trava (a laje passa
+  pelo rasgo); o eco do Fogo no lugar dela (não pesa); só fazer eco nas placas: nenhum atravessa.
+- **Na régua:** I 3 · O 3 · M 3 (um laço: o eco novo desfaz o velho, Q sobe, a língua recolhe, o eco fica no ar e para a laje que o Peso em R sobe) ·
+  Inf 1 · F 3 → **nota 13, faixa 4 pela conta** (M + Inf = 4, o mínimo dela), como a s7. Plano ao acaso 1 em ~518 mil; andarilho ~78 h (314 vezes o
+  pensar de ~15 min); «um por um» ~16 h; o explorador que mapeia tudo sem cair à toa ~2,8 h (11 vezes).
+
+**A gema: a constelação da fenda (C9, gema `c9`, `story/gems.ts`).** O planejado («luzes nas duas paredes da fenda, que só se leem do meio da
+ponte») feito com a ideia 11 do banco (a escrita que só existe de um ponto). As luzinhas ficam no fundo de **furinhos** na rocha (a parede oeste e as
+costelas do norte e do sul), todos apontados para o olho de quem está de pé no **meio da laje** (só se chega lá com a ponte inteira): cada uma só
+aparece a menos de 5° da linha do furo e some a 9° (`brilho()` em `scene/constelacaoFenda.js`, o mesmo arquivo na sala, num shader, e no
+verificador). Do meio da laje, olhando para o norte, desenham **VER**; para o sul, **DE NOVO** («ver de novo»: o tema do capítulo, sem dizer nada do
+Escrivão nem empurrar um final). No nicho da margem oeste, duas casas de pontos (as de Arrepio, lidas pelo `gizPontos.js`): VER a giz na parede norte
+do nicho e DE NOVO na sul abrem o nicho da gema (a Casa lê quando o giz muda; aberto, fica). Medido: do ponto e a 20 cm dele, todas as luzes; do
+pilar, da cabeça, da margem oeste e da galeria, nenhuma. (Sem os furinhos, a paralaxe sozinha não bastava: numa fenda de 10 m as luzes ficam todas
+a 5–11 m e o desenho se lia do pilar inteiro.) A sorte: 1 em 11.664 pares de palavras (~3 dias para quem chuta); pensar ~5 min, achar o ponto.
+
+**No motor:** nada novo no motor do eco. A planta: `planta_cap3.py` (`JOGO3['9']`: giro W, origem (85,5; 50), caixa local −8..12 × −8,5..2, a porta
+no fundo em x = 2, a entrada em x = 0) e o **chão do jogo** da s9 (`Y_JOGO3 = {'9': -28.0}`: na planta o chão mais baixo dela é o fundo da fenda, a
+-44, mas o zero da sala é a -28; vale também para a s11, se o enigmista dela precisar), e o `planta_cap3.json` regravado por ela («caixas, portas e
+entradas batem com a planta»). `constants.ts` (depois da s8, antes da s10), `roomnames.ts` (Pela Metade · Halfway · A Medio Camino, de
+`docs/NOMES_SALAS.md`), `gems.ts` (a `c9`). A costela do sul fecha de parede a parede (lá embaixo fica a s11, desenhada junto quando o jogador
+está na s10); a do norte tem uma fresta junto da parede leste, por onde se vê a fenda seguir.
+
+**Conferido:** `verify_c3_pelametade` (novo), `verify_eco`, `verify_c3_vocabulario` (a s9 não exige palavra; a gema copia VER e DE NOVO, já
+ensinados), `verify_i18n`, `planta_cap3.py --checar`, `npx tsc`, `npm run verificar` sem `--tudo` (a única falha, na hora, era um texto da s11, de
+outro agente), a colisão (`verify_colisao --cap3 --sala 53`, como se encontra e `--resolvidas`: nenhum buraco). No navegador (`?cap3=1&ir=pelametade`,
+PC 1280 × 720 e celular 844 × 390 com toque, porta 5402): o erro (o Peso em R, a laje ao alto; recolher, ela cai; pisar no vão: a recusa, a sala
+volta ao começo) e a solução inteira (o eco em Q, o dado na língua, o eco no ar com a língua recolhida, a laje subindo até ele, a travessia andando,
+a sala resolvida); a constelação vista do meio da laje (VER ao norte, DE NOVO ao sul) e nada do pilar; os corredores 8→9 e 9→10.
+
+**Para o cenógrafo:** a sala está básica e legível. O pórtico e as correntes da laje (hoje esticadas, sem correr); a laje e o rasgo; a língua e a
+boca no pilar (a língua precisa ler de longe como «barra de ferro», não como chão); a placa Q, longe, com o canal da corrente; a fenda (a rocha, a
+fresta do norte e o longe dela, a costela do sul, a bruma) e o momento de parar e olhar do pilar; os furinhos da constelação (hoje pontos pretos) e
+as luzes (cor, tamanho: a grade tem ±27° e cabe na tela no PC e no celular); as duas casas e o nicho da gema na margem oeste; a luz (as tochas da
+galeria e da margem oeste; frias no pilar e na laje).
+**Para o narrador:** a legenda (provisória: «Nem cá, nem lá.» · «Neither here nor there.» · «Ni aquí ni allá.»); se quiser, um pensamento quando a
+língua recolhe e o eco fica no ar, ou no pilar, diante do vão.
+**Para o sonoplasta:** a laje subindo e caindo (hoje `liftStart`/`liftStop` e a corrente de roda), o encostar no eco (um baque surdo, sem eco de
+metal), a língua correndo na boca do pilar, o vento no vão.
+
+## 205. Pendurada: a s11 do capítulo 3, a cabine (enigmista, 13/12)
+
+**O pedido.** A s11 «Pendurada» (galerias → fundo, de -30 a -44, 6,5 × 24 m) na planta aprovada, atrás de `?cap3=1`: a **máquina** da ideia 5 (a cabine
+com painel de glifos, `docs/IDEIAS_PUZZLES.md`), uma cabine que desce rente à parede da fenda; o momento (o vazio ao lado, as luzes do fundo
+embaixo); uma folha em segredo. Link de teste: `?cap3=1&ir=pendurada`. A s9 e a s10 foram feitas ao mesmo tempo por outros agentes (§204, §206).
+
+**A mudança no meio do caminho (a repetição com a s9).** O 1º desenho desta sala tinha como ideia central o eco que não desce com a cabine:
+feito com o dado no chão dela, andando, ele ficaria no ar e a cabine, voltando, ficaria pendurada nele. Enquanto eu o construía, a s9 «Pela Metade»
+entrou na planta com **a mesma ideia** (o eco que fica no ar quando a coisa embaixo dele sai, e a laje que sobe e encosta nele, §204). Duas salas
+seguidas com a mesma descoberta não servem (CLAUDE.md: «sem repetir o mesmo tipo de puzzle»; DIFICULDADE.md §4: a 2ª vez derruba a hipótese
+que a 1ª deixou). O desenho foi refeito para **derrubar** a da s9: aqui o chão da cabine é grade, o dado não fica nela, e o eco tem de nascer
+**do outro lado da roda**.
+
+**A sala** (`rooms/c3pendurada.ts`; PUZZLES.md Sala 55; `tools/verify_c3_pendurada.mjs`):
+- **O lugar:** a parede oeste da fenda. Entra-se no alto, por um túnel na rocha, num **passadiço** (uma saliência de rocha com guarda-corpo, o vazio
+  ao lado, 14 m de altura). No fim dele, o **poço da cabine**: uma gaiola de ferro pendurada numa corrente sobre uma **roda**; do outro lado da
+  roda, o **cesto do contrapeso**, num trilho a leste do poço, sobre o vazio (uma bandeja em cima e, embaixo, a gaiola do lastro com as pedras
+  GRANDE). Na parede do poço, dois **nichos**: A (o banco de quem esperava) e B (uma placa); a **grade** de cada nicho só abre com a cabine
+  parada na frente dele. No passadiço, a placa **T**. As correntes de T e de B descem pela rocha até o **portão** do fundo.
+- **A balança:** a cabine (vazia: um PEQUENO, 1, preso embaixo da grade do chão) e o cesto são os dois pratos; o mais pesado desce. O **painel** da
+  cabine (ZERO, UM, DOIS, TRÊS, o número talhado em cima de cada tecla) diz quantas pedras GRANDE o cesto leva (2 cada, como o dado de Peso).
+  Ímpar contra par: nunca igual. Com ZERO, a cabine desce até o fundo; com UM a TRÊS, sobe até o alto. A cabine em y e o cesto em `y0 + 14 - y`:
+  eles se **cruzam** no meio do poço.
+- **O chão da cabine é grade:** o jogador anda nela; o dado posto ali **cai pelo vão** até o fosso e volta à mão (nada que o dado faça pesa do lado da
+  cabine). O dado de Peso pode ir na **bandeja do cesto**, posicionado por cima do guarda-corpo do leste, só com o cesto perto (a cabine entre
+  ~5,8 e ~7,9 m): o dado no cesto pesa 2, e a cabine sobe.
+- **O eco do Peso no cesto** (recolher com o DE NOVO, o dado na bandeja) fica no trilho do cesto, no ar (o eco não se mexe, §192). O cesto **vazio**
+  (ZERO) que sobe até ele encosta e para: a cabine fica **pendurada** na altura **espelhada**. É o único jeito de a cabine parar entre o alto e o
+  fundo, e o único jeito de a grade de um nicho abrir.
+- **O julgamento:** «Tentar abrir» o portão do fundo. Abre com T e B afundadas; senão, `ctx.recusa({ entrada: true })` (o escuro; a cabine volta ao
+  alto, o cesto a DOIS, o eco se desfaz, o dado à mão, o jogador ao passadiço).
+- **A solução:** ZERO; com os dois se cruzando, o dado no cesto (a cabine volta a subir); diante do nicho B, recolher com o DE NOVO (pendurada em
+  B); o dado na placa B; UM (a cabine sobe ao alto); de lá, recolher com o DE NOVO (o eco passa para a placa B); o dado na placa T; ZERO (a
+  cabine vazia desce); tentar abrir. São 9 ações (e as esperas); o portão aceita um estado só (o dado em T, o eco em B, ZERO, a cabine no fundo).
+
+**A ideia e os hábitos** (o verificador roda cada um):
+- a s9 (o eco no ar onde a coisa vai subir): o dado no chão da cabine cai pela grade; do lado dela não nasce eco que pese;
+- o Contrapeso, cap. 2 (recolher com o elevador andando para no meio): aqui só inverte a cabine;
+- o eco no cesto com UM ou mais pedras: não pendura (a cabine sobe ao alto); o número como andar (UM = a 1ª parada): UM, DOIS e TRÊS só sobem;
+- um peso só no portão: recusa; o contrário (o dado em B e o eco em T): não se alcança (pôr o dado em B pede a cabine pendurada em B, e quem a
+  pendura é o eco). Sem o eco, sem pôr o dado no cesto ou sem o ZERO: não há saída. Ninguém fica preso (de todos os 3.176 estados se volta ao alto).
+
+**Na régua:** I 3 (a cabine não leva o dado: o eco pendura do outro lado da roda, na altura espelhada; derruba o que a s9 ensinou) · O 2 (o
+painel não conta andares, conta pedras; nada diz que o cesto é a outra metade) · M 2 (o eco e o dado mudam a balança; os dois nas placas obrigam a
+cabine a descer vazia) · Inf 2 (as correntes ao portão; a placa B atrás da grade que só abre parada; o cesto só ao alcance no meio do poço) · F 3
+→ **nota 12, faixa 3**. A sala se mede como de espaço (como Temos Visita, §192: o julgamento lê duas placas; a dificuldade é chegar ao estado): o
+plano ao acaso do tamanho da solução não abre nem 1 vez em 10²⁰; o andarilho cego passa de ~300 h (mais de 700 vezes o pensar, ~25 min); o
+explorador que vê todos os estados ~3,3 h (8 vezes). **O elo fraco:** quem já sabe pendurar e só não pensou no ZERO do fim tem quatro números
+para provar (~2 min); registrado.
+
+**Execução (L0):** a janela do eco diante de um nicho é de ±0,45 m a 0,6 m/s (1,5 s; a do Contrapeso era ~1,2 s), com âncora à vista (o nicho
+passando e o cesto ao lado); errou a altura, a cabine pendura em outro lugar e se vê onde (o eco fica no trilho do cesto). O dado entra na bandeja
+durante uns 3,5 s de cada travessia pelo meio. As placas se alcançam de dentro da cabine (B a 2,0 a 2,4 m, T a 2,2 m; o alcance é 3,2 m).
+
+**A folha em segredo (a p31, para o narrador):** numa fresta da cantaria entre os nichos A e B (8,75 m), onde parada nenhuma chega; só pendurando a
+cabine ali (o eco no cesto feito com a cabine passando pela fresta) ela se alcança (`PAGE = 'p31'`, `FRESTA`; aparece quando a p31 existir em
+`story/herpages.ts`).
+
+**No motor:** uma linha em `pesoFisica.ts`: a placa não conta mais o dado que está ABAIXO dela (em `on()`, `p.y > y - 0.3`, como o eco já tinha;
+aqui um nicho fica embaixo do outro). Nada mais mudou no motor: a cabine é o chão (`groundY`) e as caixas que andam com ela, como o elevador do
+Contrapeso; o dado na bandeja anda com o cesto (`ctx.die.pos.y`); o painel é a lousa-painel com `toque`, `rotulo` e `dica` (como a porta da s8),
+`ativo` só com a cabine parada e o jogador dentro (o painel se fecha sozinho quando ela anda).
+
+**A planta:** `planta_cap3.py` (`JOGO3['11']`: giro S, origem (82,75; 62), caixa −3,25..3,25 × −22..2, a porta no fundo em x = −0,25, a entrada na
+parede da direita (o oeste) em z = 0; o chão a −44, a entrada a −30, `entranceY` 14) e o `planta_cap3.json` regravado («caixas, portas e entradas
+batem com a planta»). `constants.ts` (depois da s10), `roomnames.ts` (Pendurada · Dangling · Colgada, de `docs/NOMES_SALAS.md`). Sem a s12 na planta,
+o portão aceito não abre de verdade (`seguinte`: a «Cinzas» ainda não existe); abre quando ela entrar.
+
+**Conferido:** `verify_c3_pendurada` (novo), `verify_c3_vocabulario` (a s11 exige ZERO e UM, do cap. 1; o efeito no cesto mostra o que querem
+dizer), `verify_i18n`, `planta_cap3.py --checar`, `npx tsc`, `npm run verificar` sem `--tudo` (tudo certo) e a colisão da sala como se encontra e
+resolvida (`verify_colisao --cap3 --sala 55 [--resolvidas]`: nenhum buraco; as folhas de rocha ficaram 0,4 m para dentro, com a pedra lisa atrás).
+No navegador (`?cap3=1&ir=pendurada`, PC 1280 × 720 e celular 844 × 390 com toque): a solução inteira (ZERO, o dado no cesto no cruzamento, o eco,
+a cabine pendurada a 7,1 m com a grade de B aberta, o dado em B, UM, o eco em B, o dado em T, ZERO, o portão aceito) e o erro (descer com ZERO e
+tentar abrir: o escuro, «A Casa recusou», a sala de volta ao estado do começo e o jogador no passadiço). Sem erro no console.
+
+**Para o cenógrafo:** a cabine de verdade (a gaiola, a grade do chão que mostra o PEQUENO embaixo, a canga, a lanterna); o cesto e o lastro (as
+pedras GRANDE precisam ler como as do cap. 2); a roda e as correntes; o painel (a tábua e as teclas; a tecla afundada); o trilho do cesto sobre o
+vazio; os nichos e as grades; a fresta (o papel tem de se ver só de perto); a luz: o passadiço olha um escuro quase total, e o «lá embaixo, umas
+luzes» precisa de luzes no fundo que se vejam do alto (hoje duas tochas); o cruzamento da cabine com o cesto é o momento da sala.
+**Para o narrador:** a legenda (provisória: «Lá embaixo, umas luzes.» · «Down below, a few lights.» · «Allá abajo, unas luces.»); a p31 (na fresta);
+se quiser, um pensamento quando a cabine fica pendurada pela 1ª vez.
+**Para o sonoplasta:** a cabine e a roda (hoje `liftStart`/`liftStop` e a corrente de roda), as pedras caindo no lastro (`weightDown`/`weightUp`),
+as grades dos nichos (`latchOpen`/`latchShut`), o encostar do cesto no eco, o vento no passadiço.
+
+### 205.1 A ficha do ábaco do Contador (s10, a gema opcional; projeto, ainda não no jogo)
+
+O gancho do cenógrafo está na s10 (`SALA.abaco`, o grupo `abaco`: quatro varetas, cinco contas cada, as contas num `InstancedMesh`; §206). Não deu
+para fazer a gema junto com a s11; fica a ficha para a próxima rodada (o verificador e a lógica são do enigmista).
+- **A ideia (ideias 8 e 14):** o ábaco é da **base 6** (cinco contas por vareta: os algarismos de 0 a 5, como o dado tem seis faces); o Contador
+  conta os passos na base 6 e diz o número dele, UM ZERO ZERO ZERO. **Fazê-lo chegar a um número:** quando ele para de pé na parede, se o ábaco
+  não está em zero, ele **lê o ábaco** em voz alta (a cabeça, algarismo por algarismo) em vez dos passos. A gema sai quando ele lê um número que
+  **o faz contente** e que a sala **pede**.
+- **O número pedido (a proposta):** as contagens velhas acima dos bancos (os riscos de cinco de quem esperou, §206) e o livro aberto no balcão (a
+  página da direita pela metade): o número de riscos de UM banco marcado (por exemplo, o do banco com a lanterna) é o número que falta escrever na
+  página. O jogador conta os riscos (base 10, riscos de cinco) e põe o número no ábaco **na base 6**, que só o Contador ensina (seis passos viram
+  «UM ZERO»). Quem põe o número na base 10 faz o Contador ler outro número (ele lê, não fica contente). Alternativa mais funda, a decidir: ele lê o
+  ábaco **do lado dele** (ele está na parede, atrás do ábaco: a vareta da unidade de quem olha é a mais alta para ele).
+- **A régua:** 4 varetas × 6 = 1.296 configurações (p1 = 1 em 1.296 por tentativa, já dentro da L1 de segredo); a confirmação é ele dizer o número
+  (não é dica: é o que ele sempre faz). Sem recusa (é uma gema: errar não custa nada além do tempo).
+- **O que falta:** a interação (tocar uma conta empurra ela e as de cima: um painel com `toque`), a leitura do ábaco pelo Contador (`contador.ts`
+  já diz números), o número das contagens (o cenógrafo marca qual banco), o verificador (base 6, a leitura espelhada se entrar) e a gema `c10` em
+  `story/gems.ts`.
+
+## 206. Fique à Vontade: a s10 do capítulo 3, o 2º respiro e o Contador (cenógrafo, 13/12)
+
+**O pedido.** A s10 «Fique à Vontade» na planta aprovada (`docs/cap3/planta.md` §2, §4 e §6): um RESPIRO sem trava, o lugar onde o **Contador**
+aparece pela 1ª vez (HISTORIA.md F3, s10), e o **atalho para a Biblioteca**. `rooms/c3fiqueavontade.ts`, atrás de `?cap3=1`; link de teste
+`?cap3=1&ir=fiqueavontade`. A s9 e a s11 foram feitas ao mesmo tempo pelos enigmistas (§204, §205); combinamos só pela planta e pela fila.
+
+**A intenção.** A *contadoria* da margem oeste: a sala onde se esperava para ser contado. *O clima:* fechado, morno, doméstico de propósito (o
+nome é a hospitalidade dela; hoje alguém mora ali). *O foco:* a parede oeste entre duas pilastras com tocha, um palco liso onde mora o giz dele.
+*O caminho do olho e dos pés:* da porta da s9, o patamar a 2 m; a escada de pedra desce virada para a parede dele (o pé a 6,4 m da parede);
+à esquerda, o balcão com o lampião (o ponto quente) e, atrás, a torre da escada no canto sudoeste com a porta de verga clara; a saída no fundo
+da parede leste. O que se PODE achar: o ábaco no canto dele, o livro aberto no balcão (riscos de cinco, a página da direita pela metade), a
+estante com um livro tirado, as contagens velhas acima dos bancos, a luz quente nas frestas do alçapão lá no alto da torre.
+
+**A sala** (12 × 26 m, pé-direito 8 m; a entrada e a porta na parede leste, como a planta pede):
+- o **patamar** da entrada a 2 m (-28, a altura do corredor da s9), com parapeito, e uma **escada de pedra** de dez degraus para o oeste, com
+  muretas de capa inclinada; a **cornija** a 5,4 m e duas **vigas** no teto dão a escala de gente às paredes altas;
+- a **parede do Contador** (oeste, entre as pilastras de z -0,6 e -10,5, cada uma com uma tocha): lisa de 2,8 a 9,2, sem nada no chão diante dela
+  por 3,1 m (a folha dele); as tochas ficam a 1,3 e 2,2 m da beira da folha, de lado (o giz pega a luz no Lambert e a emissão própria segura o
+  cinza: conferido de perto, ele não vira dourado);
+- o **balcão** (cantaria com tampo de madeira) encostado na parede oeste, com o livro de contas aberto, o tinteiro e o **lampião** (a luz quente,
+  com sombra), uma banqueta do lado de dentro; a **estante** dos livros de conta na face norte da torre; dois **bancos** de pedra (norte e leste)
+  com a **contagem de giz** de quem esperou em cima e um tapete gasto diante do banco do norte; o chão gasto nos caminhos;
+- a **torre da escada de serviço** (o atalho, abaixo).
+
+**O Contador** (DIRECAO_DE_ARTE.md §10.1; o de `?vitrine=contador`, aprovado pelo Pedro em 10/12, trazido como peça):
+- `rooms/contador.ts` ganhou `makeContadorVivo` (a folha dobrada em qualquer parede: `origin`, `u`, `n`; o relevo da pedra lido dos `bumpMap` da
+  própria sala com `toothFromBumps`) e a **cabeça à parte**: os desenhos do laço são feitos sem cabeça (guardando onde ela fica e para que lado
+  pende) e a sala manda o número (`HeadDraw`): o de antes se desfaz em pontilhado, o novo se bate ponto a ponto em giz fresco; a parada na parede
+  tem dois desenhos no mesmo instante, o calmo e o **contente** (o agitado da vitrine). A vitrine não mudou (`buildAnda` usa o mesmo laço com a
+  cabeça de antes; conferido: o mesmo laço de 10,5 s);
+- na sala ele anda o laço dele (o chão, a subida à parede, a parada, a corrida pela parede, a descida) e **conta os passos do jogador**: um passo
+  a cada 1,7 m andados na sala (o mesmo passo do som, `STRIDE` do motor); a cabeça mostra a **unidade na base 6** (0 a 5; o zero é o anel). Na
+  parada da parede, se os passos mudaram e já passam de cinco, ele **diz o número inteiro**, algarismo por algarismo (0,9 s cada; um algarismo
+  repetido se desfaz e se bate de novo), com o relógio do laço segurado enquanto fala: treze passos = `n2 n1`;
+- **a chegada:** um instante depois de o jogador entrar, ele (parado de pé na parede até ali) diz o número DELE, `n1 n0 n0 n0` («UM ZERO ZERO
+  ZERO», 216 = seis vezes seis vezes seis, como HISTORIA.md F3; o pedido falava em «mil»: na base 6 da língua, 1000 é 216) e fica **contente**.
+  Ele fica contente com toda conta redonda (6 = `n1 n0`, 36, 216); aos 216 passos do jogador, diz `n1 n0 n0 n0` de novo. Ninguém diz o que é o
+  número. Estranho e manso: ele nunca sai da parede dele, nunca vem atrás do jogador. Nada aqui é dica de puzzle;
+- custo: a pintura do giz ~0,85 ms por desenho, no máximo 24 por segundo e só com o jogador na sala (`__contadorMs`). Ganchos de teste (só em
+  desenvolvimento): `__fiqueavontade()` (passos, cabeça, fala, contente, o relógio do laço), `__fiqueClock` (um relógio de mentira para a sala) e
+  `__fiqueDiz` (um número para ele dizer na próxima parada).
+
+**O atalho para a Biblioteca (o que falta).** A **torre da escada de serviço** no canto sudoeste: núcleo de cantaria e uma **escada de ferro** de
+quatro lanços por volta (1,4 m de passo, 101 degraus de 16,6 cm, duas voltas e um lanço), que atravessa o teto e sobe pelo poço na rocha até o
+**patamar do alto** (16,8 m, -13,2 no mundo), embaixo de um **alçapão de ferro** no teto do poço (-10,9: o fundo do poço do contrapeso da Volta à
+Biblioteca). O alçapão tem o **ferrolho deste lado** (abre por baixo), os degraus de mão na parede e uma luz quente escapando pelas frestas (as
+lamparinas do poço de lá). Duas seteiras na face leste mostram de fora a escada subindo; uma lamparina no pé e outra na volta do meio.
+- **A planta:** o poço do atalho foi acertado para ficar embaixo do poço do contrapeso de verdade (o `ATALHO_BIB` da planta estava a 3 m dele):
+  agora é a torre inteira, (61,5; 57,6)–(67; 66) no plano, de -30 a -10,9; o alçapão cai em (65,9; 61,8), dentro do poço do contrapeso e longe
+  do cesto. `planta_cap3.py --checar`: nenhum problema (o único encontro com o capítulo 2 é a ligação, `OK_PAIRS`).
+- **O que falta para ligar de verdade (mexe numa sala do capítulo 2, `rooms/c2elevador.ts`; não mexi):** (1) o alçapão no chão do poço do
+  contrapeso, do lado de lá, fechado até ser aberto por baixo (um marco salvo); (2) hoje cair naquele poço é «o escuro e a volta à entrada»: com
+  o alçapão aberto, o fundo do poço vira lugar de pisar, e é preciso um jeito de sair dele para o chão da entrada (2,9 m acima: uns degraus de mão
+  na parede do poço); (3) as duas pontas como ligação fora da fila (`links`, §135), para o motor fazer a passagem, desenhar uma sala da outra e o
+  caminho no mapa. Até lá o alçapão fica fechado e não age (nenhum texto nem ação).
+
+**O gancho da gema (o ábaco; o projeto é do `enigmista` da s11).** No canto noroeste, encostado na parede norte, um **ábaco** de madeira em pé:
+quatro varetas de ferro com **cinco contas** cada (a base 6: 0 a 5), todas encostadas à esquerda de quem olha (zero), na altura da mão (0,42 a
+1,02 m). `SALA.abaco` (x 4,6, z 1,62, largura 1,5, varetas a cada 0,2 m) e, na cena, o grupo `abaco` com as contas num `InstancedMesh` só
+(`contas`, índice `vareta × 5 + conta`); a moldura e as varetas estão no lote da sala. Sem lógica nenhuma: não é interativo nem salvo.
+
+**A luz.** Quatro tochas (as duas pilastras do Contador, a parede norte, a leste perto da saída), o lampião do balcão (com sombra), as lamparinas
+da torre e o fio quente do alçapão; ambiente azul do capítulo mais alto que nas outras (1,6), para a pedra fora das chamas ler azul-cinza e não
+virar lama marrom. Oito emissores da sala, mais as gemas da porta.
+
+**Registro:** `constants.ts` (depois da s9), `planta_cap3.json` (por `planta_cap3.py`, `JOGO3['10']`: origem (67,5; 42), giro S, caixa (-6, 6,
+-24, 2), porta L -20, entrada L -6), `roomnames.ts` (Fique à Vontade · Make Yourself at Home · Como en Casa, de `docs/NOMES_SALAS.md`),
+`verify_c3_vocabulario.mjs` (a s10 mostra n0 a n5 por figura; não exige nada) e as imagens da planta. A legenda é PROVISÓRIA («A sala de espera
+de alguém.» · «Someone's waiting room.» · «La sala de espera de alguien.»): o narrador acerta.
+
+**Testes.** `npx tsc` (sem erro nos meus arquivos; o `c3pendurada.ts` da s11, em andamento, tinha erros na hora), `vite build`, `npm run
+verificar` sem `--tudo` (tudo certo, menos o tsc do `c3pendurada.ts`), `verify_i18n`, `verify_c3_vocabulario`, `planta_cap3.py --checar`,
+`verify_colisao --cap3 --sala 54` sem e com a s9 na fila (nenhum buraco; o jogador alcança do chão ao patamar do alto, 0 a 16,8 m). No navegador
+(PC 1280 × 720 e celular 844 × 390 com toque): a sala de vários pontos, a torre por dentro, o alçapão, subir a escada com a tecla W, o Contador
+contando (treze passos andados, ele disse `n2 n1` na parada) e dizendo o número dele na chegada; a vitrine `?vitrine=contador` igual. **Desempenho**
+(`verify_desempenho --salas 53-54`, celular emulado, CPU 4×): 157 chamadas, 38 mil triângulos, 16 luzes, 1 sombra (Pela Metade 211 e 42 mil; a
+Varanda 387 e 59 mil); o tempo de quadro passa do orçamento aqui como em todas as salas do capítulo (o SwiftShader).
+
+**Para depois.**
+- **[narrador]** a legenda; se quiser, um pensamento diante dele (depois da 1ª fala dele) ou no alto da torre, embaixo do alçapão fechado.
+- **[sonoplasta]** o giz dele: um toque seco a cada ponto batido na cabeça (baixo: ele conta os passos do jogador, não pode cansar), o arrastar do
+  giz quando anda; o quarto da sala (hoje `quarto: { shaft: 0.35 }`) e o eco da torre.
+- **[enigmista]** a gema do ábaco (o gancho acima); a fala «conta os erros» de HISTORIA.md não entrou (sala sem puzzle).
+- **[Pedro]** ligar o atalho (os três itens acima, na sala do capítulo 2). E dizer se a escada de 1,4 m (mais estreita que os 1,5 m das
+  passagens) está boa para subir no celular: andei nela com o teclado.
