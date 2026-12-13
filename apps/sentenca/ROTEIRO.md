@@ -117,7 +117,7 @@ da porta da s2 e a folha (narrador), os sons do eco (sonoplasta), o Pedro jogar;
 dado e o eco) e cada uma bate quantas lajes travadas VÊ na linha dela, até a coluna; o Peso em J julga se todas dizem a verdade; o achado de VER, e a
 pergunta q15 depois. **s4** (Sala 48, `verify_c3_domingo`): os quatro sinos e a partitura; a sala devolve a nota anterior, e o eco do Peso numa
 placa prende o sino; o Peso em J julga as últimas dez notas. Colisão das duas sem buraco. Links: `?cap3=1&ir=semresposta`, `?cap3=1&ir=domingo`.
-**Falta:** a arte das duas (cenógrafo), as legendas e a folha p29 (narrador), os sinos e a lingueta (sonoplasta), o Pedro andar nelas.
+**Falta:** os sinos e a lingueta (sonoplasta), o Pedro andar nelas. As legendas, os pensamentos e a folha p29 (narrador) já estão (`DESIGN.md` §196). **A arte das duas e o corredor da torre até a Varanda** (cenógrafo) também (`DESIGN.md` §197): o tribunal escuro (a luz dos braseiros do tamanho da que mostra as testemunhas, a lingueta que salta, as lajes velhas, as colunas e os bancos) e a torre (o bronze com pátina, os cabeçotes, as lanternas, a pega das cordas, o quadro do toque, o alçapão, o quinto sino com a boca para o canto); o corredor vai da obra para a rocha e do quente para o frio.
 
 **Feito (13/12, DESIGN §194): a s5 «A Varanda», o 1º respiro do cap. 3, só com `?cap3=1`** (`rooms/c3varanda.ts`; link `?cap3=1&ir=avaranda`). A
 galeria longa à beira da fenda (arcos de reforço, abóbada de rocha, arcada com balaustrada, bancos virados para o vão); do outro lado, num nicho,

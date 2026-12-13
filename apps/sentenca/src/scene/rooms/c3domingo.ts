@@ -20,11 +20,13 @@
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert, type Emitter } from '../kit';
 import { floorPlane, ST } from '../arch';
+import { tallyTexture } from '../textures';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
 import { planDoors } from '../plan';
 import { stairs } from './shell';
 import { c3Mats, stretchChain } from './c3kit';
+import { boardMat, bronzeTexture, sallyTexture, timberMat, towerCorridor } from './c3torre';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
@@ -60,7 +62,7 @@ const VG = SALA.viga;
 const PZ = VG.z + VG.braco; // o z das placas (embaixo da ponta do braço)
 const S = SALA.partitura.notas;
 const NUM = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5'];
-const PAGE = 'p29'; // (a folha em segredo: o id que o narrador vai usar em story/herpages.ts)
+const PAGE = 'p29'; // (a folha em segredo: o texto está em story/herpages.ts, narrador, 13/12)
 const FOLHA = { x: 7.55, z: -16.55 }; // (dentro do sino rachado, caído no canto do fundo à direita)
 
 // o perfil de um sino (do topo à boca), para o torno
@@ -133,14 +135,31 @@ export function buildC3Domingo(ctx: Ctx): Room {
   const xs = SALA.sinos.map((s) => s.x);
   const vx0 = Math.min(...xs) - 2.1;
   const vx1 = Math.max(...xs) + 2.1;
-  B.stone(vx1 - vx0, 0.36, 0.42, M.wood, (vx0 + vx1) / 2, VG.y + 0.42, VG.z);
+  const woodM = timberMat(); // (cenógrafo, 13/12: a madeira velha com veio, em vez da cor lisa)
+  B.stone(vx1 - vx0, 0.36, 0.42, woodM, (vx0 + vx1) / 2, VG.y + 0.42, VG.z);
   for (const px of [vx0 + 0.25, vx1 - 0.25]) solid(px - 0.3, 0, VG.z - 0.3, px + 0.3, VG.y + 0.6, VG.z + 0.3, M.dressed);
+  // (cenógrafo, 13/12) a viga de verdade: o pé e o capitel dos dois pilares, as duas mãos-francesas de cada lado (de madeira, do pilar para
+  // debaixo da viga, longe dos sinos), as cintas de ferro nas pontas e a fuligem de séculos de lanterna na madeira
+  for (const [px, sg] of [[vx0 + 0.25, 1], [vx1 - 0.25, -1]] as const) {
+    B.stone(0.78, 0.22, 0.78, M.dressed, px, 0.11, VG.z);
+    boxes.push({ min: V(px - 0.39, 0, VG.z - 0.39), max: V(px + 0.39, 0.22, VG.z + 0.39) });
+    B.stone(0.74, 0.16, 0.74, M.dressed, px, VG.y + 0.14, VG.z);
+    kit.contact(px, VG.z, 1.1, 1.1);
+    for (const dz of [-0.12, 0.12]) {
+      const br = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.14, 0.12), woodM);
+      br.position.set(px + sg * 0.62, VG.y - 0.2, VG.z + dz);
+      br.rotation.z = sg * 0.72;
+      B.add(br);
+    }
+    for (const o of [0.5, 1.4]) B.stone(0.06, 0.4, 0.46, M.iron, px + sg * o, VG.y + 0.42, VG.z);
+  }
   // o número de cada sino na viga, virado para a entrada
   for (const s of SALA.sinos) kit.inscribe({ words: [NUM[s.n]], x: s.x, y: VG.y + 0.42, z: VG.z + 0.215, nx: 0, nz: 1, size: 0.26, frame: true, age: 0.3, seed: 520 + s.n });
 
   // ══ OS SINOS: o eixo, o sino, o braço, a corda, a placa, a lanterna ══
   const ropeM = new THREE.MeshLambertMaterial({ color: 0x8a7656 });
-  const bronze = new THREE.MeshLambertMaterial({ color: 0x8a7048, side: THREE.DoubleSide });
+  // (cenógrafo, 13/12) o bronze com pátina: o verde-cinza escorrido da coroa e os frisos claros da boca, onde o badalo bate
+  const bronze = new THREE.MeshLambertMaterial({ map: bronzeTexture(), side: THREE.DoubleSide });
   interface Sino {
     n: number;
     x: number;
@@ -156,6 +175,8 @@ export function buildC3Domingo(ctx: Ctx): Room {
     glow: { t0: number; cold: boolean; k: number } | null;
   }
   const sinos: Sino[] = [];
+  const sallyM = new THREE.MeshLambertMaterial({ map: sallyTexture() });
+  const sallies: THREE.Mesh[] = [];
   for (const s of SALA.sinos) {
     const h = s.r * 1.55;
     const pivot = new THREE.Group();
@@ -164,9 +185,24 @@ export function buildC3Domingo(ctx: Ctx): Room {
     const bell = new THREE.Mesh(new THREE.LatheGeometry(bellProfile(s.r, h), 14), bronze);
     bell.position.y = -0.14;
     pivot.add(bell);
-    const crown = new THREE.Mesh(new THREE.BoxGeometry(0.5 * s.r + 0.1, 0.18, 0.22), M.wood);
+    // (cenógrafo, 13/12) o CABEÇOTE de madeira em que o sino está preso, com as duas cintas de ferro por cima; o EIXO atravessa e gira em dois
+    // mancais pendurados da viga (os mancais e o eixo ficam parados: só o cabeçote e o sino giram)
+    const hsw = 0.5 * s.r + 0.34;
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(hsw, 0.2, 0.26), woodM);
     crown.position.y = 0.02;
     pivot.add(crown);
+    for (const o of [-0.22, 0.22]) {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.28), M.iron);
+      strap.position.set(o * s.r, 0.02, 0);
+      pivot.add(strap);
+    }
+    {
+      const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, hsw + 0.26, 6), M.iron);
+      ax.rotation.z = Math.PI / 2;
+      ax.position.set(s.x, VG.y, VG.z);
+      B.add(ax);
+      for (const sg of [-1, 1]) B.stone(0.07, 0.34, 0.12, M.iron, s.x + sg * (hsw / 2 + 0.08), VG.y + 0.09, VG.z);
+    }
     const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.07 + s.r * 0.06, 6, 5), M.iron);
     clapper.position.y = -h * 0.9;
     pivot.add(clapper);
@@ -175,17 +211,41 @@ export function buildC3Domingo(ctx: Ctx): Room {
     arm.position.set(0, 0.02, (VG.braco + 0.1) / 2);
     pivot.add(arm);
     const rope = stretchChain(kit, ropeM);
+    // (cenógrafo, 13/12) a PEGA de lã listrada na corda, na altura da mão (anda com a corda: ver o `update`)
+    {
+      const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.6, 6), sallyM);
+      sl.userData.noCollide = true;
+      sl.userData.noPlan = true;
+      kit.group.add(sl);
+      sallies.push(sl);
+    }
     const plate = makePlate(kit, ctx, { x: s.x, z: PZ, half: SALA.placa.meia, batch: B, onChange: (down) => down && tocar(s.n) });
     boxes.push(...plate.boxes);
     // o marco de pedra ao lado da placa, com o número
     solid(s.x + 0.72, 0, PZ - 0.16, s.x + 1.02, 0.95, PZ + 0.16, M.dressed);
     kit.inscribe({ words: [NUM[s.n]], x: s.x + 0.87, y: 0.75, z: PZ + 0.165, nx: 0, nz: 1, size: 0.2, frame: true, age: 0.3, seed: 540 + s.n });
     // a lanterna em cima do sino (acende quente quando o jogador toca, fria quando a sala devolve)
+    // (cenógrafo, 13/12) uma lanterna de verdade, pendurada num braço de ferro na frente da viga, ao lado do número do sino (não na frente dele):
+    // a gaiola escura, o chapéu, a argola; o vidro é o que acende. A luz sai dela
     const lantern = new THREE.MeshBasicMaterial({ color: 0x1a1612 });
-    const lt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.16), lantern);
-    lt.position.set(s.x, VG.y + 0.82, VG.z + 0.05);
+    const LX = s.x + 0.48;
+    const LZ = VG.z + 0.42;
+    const LY = VG.y + 0.3;
+    const lt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.15, 0.12), lantern);
+    lt.position.set(LX, LY, LZ);
     kit.group.add(lt);
-    const lamp = kit.light(s.x, VG.y + 0.5, VG.z + 0.6, 0xffb050, 0);
+    B.stone(0.17, 0.025, 0.17, M.iron, LX, LY - 0.09, LZ);
+    B.stone(0.17, 0.02, 0.17, M.iron, LX, LY + 0.085, LZ);
+    for (const [cx, cz] of [[-0.075, -0.075], [0.075, -0.075], [-0.075, 0.075], [0.075, 0.075]]) B.stone(0.018, 0.17, 0.018, M.iron, LX + cx, LY, LZ + cz);
+    {
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.07, 4), M.iron);
+      hat.rotation.y = Math.PI / 4;
+      hat.position.set(LX, LY + 0.13, LZ);
+      B.add(hat);
+    }
+    B.stone(0.03, 0.1, 0.03, M.iron, LX, LY + 0.2, LZ);
+    B.stone(0.03, 0.03, 0.22, M.iron, LX, LY + 0.26, LZ - 0.1); // (o braço, preso na face da viga)
+    const lamp = kit.light(LX, LY - 0.05, LZ + 0.12, 0xffb050, 0);
     lamp.range = 7;
     // o anel do som: sai da boca do sino e se abre (quente ou frio)
     const ring = new THREE.Mesh(new THREE.TorusGeometry(s.r * 0.9, 0.025, 4, 20), new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -198,7 +258,27 @@ export function buildC3Domingo(ctx: Ctx): Room {
   const sino = (n: number) => sinos.find((s) => s.n === n)!;
 
   // ══ A PARTITURA, na parede do fundo (o losango marca onde começa) ══
+  const nPart = kit.group.children.length;
   kit.inscribe({ words: S.map((n) => NUM[n]), x: 0, y: SALA.partitura.y, z: Z0 + 0.03, nx: 0, nz: 1, size: SALA.partitura.size, frame: true, lead: true, age: 0.25, seed: 561 });
+  // (cenógrafo, 13/12) O QUADRO DO TOQUE: a partitura talhada numa tábua larga de madeira escura pregada na parede (o toque de domingo, para quem
+  // vinha tocar), com as duas cantoneiras de ferro e a fuligem das tochas por cima. A tábua é rente (2,5 cm) e fica atrás dos números: eles não
+  // mudam de lugar, e o fundo escuro os destaca
+  {
+    const bb = new THREE.Box3();
+    for (const o of kit.group.children.slice(nPart)) bb.expandByObject(o);
+    if (!bb.isEmpty()) {
+      const x0 = bb.min.x - 0.3;
+      const x1 = bb.max.x + 0.3;
+      const y0 = bb.min.y - 0.3;
+      const y1 = bb.max.y + 0.3;
+      B.stone(x1 - x0, y1 - y0, 0.02, boardMat(), (x0 + x1) / 2, (y0 + y1) / 2, Z0 + 0.01);
+      // (as duas travessas de trás, que a seguram afastada da parede, aparecem em cima e embaixo; e as cantoneiras)
+      for (const y of [y0 - 0.05, y1 + 0.05]) B.stone(x1 - x0 + 0.2, 0.1, 0.05, woodM, (x0 + x1) / 2, y, Z0 + 0.025);
+      for (const x of [x0 + 0.08, x1 - 0.08])
+        for (const y of [y0 + 0.08, y1 - 0.08]) B.stone(0.1, 0.1, 0.012, M.iron, x, y, Z0 + 0.026);
+      kit.soot(0, y1 + 0.9, Z0 + 0.02, 0, 1, 2.6, 1.6);
+    }
+  }
 
   // ══ O SINO RACHADO (o quinto, caído no canto) e a FOLHA dentro dele ══
   {
@@ -206,11 +286,32 @@ export function buildC3Domingo(ctx: Ctx): Room {
     const h = r * 1.55;
     const g = new THREE.Group();
     g.position.set(FOLHA.x - 0.35, r * 0.92, FOLHA.z + 0.35);
-    g.rotation.set(0, Math.PI * 0.75, Math.PI / 2 - 0.08); // (deitado, a boca para o canto)
-    const bell = new THREE.Mesh(new THREE.LatheGeometry(bellProfile(r, h), 14), bronze);
+    // (cenógrafo, 13/12: com 0,75π a boca olhava para a parede do fundo, à esquerda; com π/4 ela olha para o CANTO, como diz o comentário, e a
+    // folha fica na boca dele, caída para fora. A folha e a caixa de colisão não mudaram)
+    g.rotation.set(0, Math.PI / 4, Math.PI / 2 - 0.08); // (deitado, a boca para o canto)
+    // (cenógrafo, 13/12) o quinto tem a pátina grossa de anos no chão, a racha da boca à cintura e o pó; o cabeçote dele, partido, ficou
+    // encostado, e uma lasca do bordo no chão. Sem luz em cima: a tocha do fundo à direita passou para mais perto da porta, e ele fica na meia-luz
+    const bell = new THREE.Mesh(new THREE.LatheGeometry(bellProfile(r, h), 14), new THREE.MeshLambertMaterial({ map: bronzeTexture(true), side: THREE.DoubleSide }));
     bell.position.y = h * 0.5;
     g.add(bell);
     kit.group.add(g);
+    {
+      const hs = new THREE.Group();
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.2, 0.26), woodM);
+      hs.add(beam);
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.28), M.iron);
+      strap.position.x = 0.12;
+      hs.add(strap);
+      hs.position.set(FOLHA.x - 0.75, 0.1, FOLHA.z + 0.95);
+      hs.rotation.set(0, 0.5, 0.08);
+      hs.updateMatrixWorld(true);
+      B.addGroup(hs);
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, 0.08), bell.material as THREE.Material);
+      lip.position.set(FOLHA.x - 0.95, 0.018, FOLHA.z + 0.2);
+      lip.rotation.y = 0.9;
+      B.add(lip);
+      kit.contact(FOLHA.x - 0.35, FOLHA.z + 0.35, 1.5, 1.5);
+    }
     boxes.push({ min: V(FOLHA.x - 1.05, 0, FOLHA.z - 0.35), max: V(FOLHA.x + 0.35, 1.0, FOLHA.z + 1.05) });
     rects.push([FOLHA.x - 1.05, FOLHA.z - 0.35, FOLHA.x + 0.35, FOLHA.z + 1.05, 1.0]);
   }
@@ -246,15 +347,60 @@ export function buildC3Domingo(ctx: Ctx): Room {
 
   // ══ A LUZ E O DESGASTE ══
   kit.torch(X0 + 0.05, 2.5, -16.4, 1, 0, 0.3);
-  kit.torch(X1 - 0.05, 2.5, -16.4, -1, 0, 1.4);
+  kit.torch(X1 - 0.05, 2.5, -13.2, -1, 0, 1.4); // (cenógrafo, 13/12: de -16,4 para -13,2, para o sino rachado do canto ficar na meia-luz)
   kit.torch(X1 - 0.05, GAL + 1.9, 0.4, -1, 0, 2.1);
   kit.torch(X0 + 0.05, 2.4, -5.0, 1, 0, 0.9);
+  // ══ A TORRE POR DENTRO (cenógrafo, 13/12): o que faz desta sala o andar de baixo de uma torre ══
+  {
+    for (const [x, z, nx] of [[X0 + 0.05, -16.4, 1], [X1 - 0.05, -13.2, -1], [X1 - 0.05, 0.4, -1], [X0 + 0.05, -5.0, 1]] as const) kit.soot(x, (z > 0 ? GAL + 1.9 : 2.5) + 0.65, z, nx, 0, 0.7, 1.5);
+    // o TETO é o soalho do andar de cima: as traves de madeira de parede a parede e, entre duas, o ALÇAPÃO fechado (as dobradiças, a argola e
+    // um toco de corda velha pendendo dela): a torre continua lá em cima
+    const CY = H - 0.13;
+    for (const z of [-0.6, -4.2, -7.4, -12.6, -15.8]) B.stone(X1 - X0, 0.26, 0.24, woodM, 0, CY, z);
+    {
+      const hx = 5.6;
+      const hz = -14.2;
+      B.stone(1.3, 0.05, 1.1, woodM, hx, H - 0.025, hz);
+      for (const o of [-0.4, 0, 0.4]) B.stone(0.02, 0.052, 1.1, M.iron, hx + o, H - 0.03, hz); // (as frestas das tábuas)
+      for (const o of [-0.3, 0.3]) B.stone(0.34, 0.03, 0.06, M.iron, hx - 0.5, H - 0.06, hz + o);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.014, 4, 10), M.iron);
+      ring.position.set(hx + 0.45, H - 0.12, hz);
+      B.add(ring);
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.9, 4), ropeM);
+      cord.position.set(hx + 0.45, H - 0.62, hz);
+      cord.rotation.z = 0.05;
+      B.add(cord);
+    }
+    // a parede da direita, embaixo da galeria: a régua de quem tocava, com uma corda de reserva enrolada num pino, e a contagem a giz de alguém
+    // que contou os domingos pelos sinos
+    B.stone(0.06, 0.1, 1.1, woodM, X1 - 0.03, 1.95, -5.6);
+    for (const o of [-0.35, 0.35]) {
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 5), woodM);
+      pin.rotation.z = Math.PI / 2;
+      pin.position.set(X1 - 0.1, 1.95, -5.6 + o);
+      B.add(pin);
+    }
+    {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 5, 12), ropeM);
+      coil.rotation.y = Math.PI / 2;
+      coil.scale.set(1, 1.3, 0.55);
+      coil.position.set(X1 - 0.12, 1.68, -5.95);
+      B.add(coil);
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.42, 6), sallyM);
+      grip.position.set(X1 - 0.12, 1.2, -5.85);
+      B.add(grip);
+    }
+    rects.push([X1 - 0.24, -6.25, X1, -4.95, 2.05]);
+    boxes.push({ min: V(X1 - 0.24, 0.95, -6.25), max: V(X1, 2.05, -4.95) });
+    kit.decal(1.3, 0.65, 'c3tally-dom', () => tallyTexture(52), X1 - 0.02, 1.45, -3.4, 0, -Math.PI / 2);
+  }
   kit.wear([[en.at, Z1], [(ES.x0 + ES.x1) / 2, GZ], [(ES.x0 + ES.x1) / 2, ES.zPe - 1]], 1.1, GAL);
   kit.wear([[-4.5, PZ + 0.8], [4.5, PZ + 0.8]], 1.3);
   kit.wear([[SALA.J.x + 0.8, SALA.J.z], [X0, ex.at]], 1.0);
 
   B.flush(kit);
   kit.bake();
+  const corredor = towerCorridor({ emitters: kit.emitters });
 
   // ══ O ESTADO ══
   let heard: number[] = []; // (as notas que soaram desde o começo, na ordem: as do jogador e as que a sala devolveu)
@@ -313,12 +459,14 @@ export function buildC3Domingo(ctx: Ctx): Room {
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__domingo = estado;
   const tmpA = new THREE.Vector3();
   const tmpB = new THREE.Vector3();
+  const tmpC = new THREE.Vector3();
+  const UP = new THREE.Vector3(0, 1, 0);
 
   return {
     chapter: 3,
     eco: true,
     name: 'Domingo',
-    subtitle: T('A torre por dentro.', 'Inside the tower.', 'La torre por dentro.'), // (provisória: o narrador faz a final)
+    subtitle: T('Sinos sem igreja.', 'Bells with no church.', 'Campanas sin iglesia.'), // (narrador, 13/12: o lugar; conversa com o nome dela, «Domingo», que vem da folha p29)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -335,6 +483,7 @@ export function buildC3Domingo(ctx: Ctx): Room {
     ambient: { color: 0x44587e, intensity: 0.85 },
     boxes: [...boxes, ...kit.boxes],
     interactables,
+    dressCorridor: corredor.dress, // (cenógrafo, 13/12: o corredor de 20 m até A Varanda é vestido por esta sala; rooms/c3torre.ts)
     ambience: { size: 0.9 },
     rects: (feetY?: number) => {
       const r: Rect[] = [...rects, ...kit.rects, ...door.rects(eK > 0.85)];
@@ -396,6 +545,13 @@ export function buildC3Domingo(ctx: Ctx): Room {
         tmpA.set(s.x, VG.y + 0.02 * Math.cos(th) - VG.braco * Math.sin(th), VG.z + 0.02 * Math.sin(th) + VG.braco * Math.cos(th));
         tmpB.set(s.x, 0.12 - 0.07 * s.plate.k, PZ);
         s.rope.set(tmpB, tmpA);
+        {
+          // (a pega de lã, na altura da mão, anda com a corda)
+          const sl = sallies[sinos.indexOf(s)];
+          const f = (1.45 - tmpB.y) / Math.max(0.1, tmpA.y - tmpB.y);
+          sl.position.lerpVectors(tmpB, tmpA, f);
+          sl.quaternion.setFromUnitVectors(UP, tmpC.subVectors(tmpA, tmpB).normalize());
+        }
         // a lanterna e o anel do som
         let k = 0;
         let cold = false;

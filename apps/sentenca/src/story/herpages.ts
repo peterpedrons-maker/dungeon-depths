@@ -453,6 +453,22 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p29',
+    where: 'Domingo (cap. 3, s4; o segredo do enigmista, DESIGN.md §195): dentro do quinto sino, o rachado, caído no canto do fundo à direita (`FOLHA` e `PAGE` em c3domingo.ts)',
+    // (força 0, E2: não fala do Escrivão. É daqui que vem o nome da sala, «Domingo»: sino, lá fora, era domingo. Ela conta («cinco»: os quatro da
+    // viga e o caído, onde a folha está). «Decidi que hoje é domingo» responde ao relato («Não sei mais que dia é») e à p28 («Não sei se era dia»):
+    // sem calendário, ela escolhe o dia. Relida no fim, a ironia de autor (B6): ela escolhe o dia e não escolhe a sentença; o jogo nunca diz.
+    // Nada do puzzle: não fala da sala devolvendo a nota, de sino preso, de ordem nem de partitura. "Out there" e "Allá afuera" são o "lá fora"
+    // dela (o mundo de antes, fora da Casa), como o "allá arriba" da p16. Medida: 8 / 9 / 10 linhas de 16 letras)
+    body: CAP3
+      ? [
+          T('Cinco sinos. Um caiu e rachou.', 'Five bells. One fell and cracked.', 'Cinco campanas. Una se cayó y se rajó.'),
+          T('Lá fora, sino era domingo.', 'Out there, bells meant Sunday.', 'Allá afuera, las campanas eran domingo.'),
+          T('Decidi que hoje é domingo.', 'I decided today is Sunday.', 'Decidí que hoy es domingo.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

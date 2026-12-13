@@ -378,7 +378,7 @@ folha da chave do Museu (cap. 2); a chave no cinto fica.
 | 2 (9) | 2º andar da Biblioteca | **de perto**; escreve a premissa e dá o giz | `eu escrever sentenca` · `voce ler sentenca perg` · `eu esperar voce` | 0 (promessa de reencontro) |
 | 2 (15) | um salão de pesos, do alto (A Balança que Fala, na borda alta) | escreve um título a giz (ESCREVER) em cima de uma porta à frente e vai; a legenda da sala, ao mesmo tempo, é «Iguais por fora.» (dos cestos; relida depois da nota, do manto; conferida com a máquina nova da s15, as cordas cruzadas, em 06/12: continua 1, DESIGN.md §166.2) | | 1 |
 | 2 (16) | O Fio Pesado, segredo perto da entrada (longe da borda do Escrivão, que é da s15) | a folha p26, «Digo o meu nome em voz alta quando acordo, para não perder. / Sei que começava com»: sozinha, o VOCÊ sem nome, como o jogador; relida depois da nota («Perco uma letra por»), o português indo embora. Nada dela junto do Escrivão (no jogo, 05/12) | | 1 |
-| 3 (5) | a galeria longa de eco | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco | | 1 |
+| 3 (5) | a galeria longa de eco (A Varanda) | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco. Pensamento do jogador: «Ele de novo.» (só o reconhece de antes; força 0, não sobe a cena) | | 1 |
 | 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
 | 4 (12) | o Arquivo na rocha | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; a chave à vista; o dado olha muito tempo e fica quieto quando ele vai | | 3 |
 | 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
@@ -536,6 +536,20 @@ folhas muda.
   | pt | en | es |
   |---|---|---|
   | Temos visita. / São três, nos bancos. Feitos de pontinhos de luz. / Dei bom dia. Não sei se era dia. / Acho que vieram ver. | We have company. / Three of them, on the benches. Made of little dots of light. / I said good morning. Don't know if it was. / I think they came to watch. | Tenemos visita. / Son tres, en los bancos. Hechos de puntitos de luz. / Dije buenos días. No sé si era de día. / Creo que vinieron a ver. |
+
+  A 2ª em segredo, **p29** (s4 «Domingo», dentro do quinto sino, o rachado, caído no canto; narrador, 13/12; força 0, não fala do Escrivão). É
+  dela que vem o nome da sala: sino, lá fora, era domingo. Ela conta (os quatro da viga e o caído). Sem calendário, escolhe o dia: responde ao
+  relato («Não sei mais que dia é») e à p28 («Não sei se era dia»). Verdade de autor, que o jogo nunca diz: ela escolhe o dia e não escolhe a
+  sentença (B6). Nada do puzzle (nem a nota devolvida, nem o sino preso, nem a partitura). Medida: 8 / 9 / 10 linhas.
+
+  | pt | en | es |
+  |---|---|---|
+  | Cinco sinos. Um caiu e rachou. / Lá fora, sino era domingo. / Decidi que hoje é domingo. | Five bells. One fell and cracked. / Out there, bells meant Sunday. / I decided today is Sunday. | Cinco campanas. Una se cayó y se rajó. / Allá afuera, las campanas eran domingo. / Decidí que hoy es domingo. |
+
+  **Os textos das salas 1 a 5 (narrador, 13/12; `DESIGN.md` §196):** legendas «O vento vem de baixo.», «Uma sala de espera.», «Silêncio de
+  tribunal.», «Sinos sem igreja.», «Vista para o escuro.»; pensamentos «Luz, lá no fim. Longe demais.» (s1), «Nem me olham.» (s2, perto dos
+  bancos), «Calado, como eu.» (s3, a 1ª testemunha que a luz mostra: mudas como ele, B8), «Ele de novo.» (s5, com o Escrivão já riscando do outro
+  lado; força 0, não muda a força 1 da cena) e «Daria para ficar aqui.» (s5, no banco da frente, diante do vão: os que ficaram, B4; o jogo nunca diz).
 - **Gemas 3, furos 5.**
 
 ### F4. Capítulo 4 · Troca · «TROCAR ALGUÉM VOCÊ BOATO» (o nome) · A VIRADA · 17 salas

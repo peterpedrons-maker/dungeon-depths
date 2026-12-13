@@ -9310,3 +9310,121 @@ No navegador (`?cap3=1&ir=semresposta` e `ir=domingo`, PC 1280 × 720 e celular 
 - os sinos: os quatro do jogador, a nota devolvida pela sala (mais longe) e o baque abafado do sino preso;
 - a lingueta da laje: hoje é o `latchShut` da C8;
 - se couber, o silêncio do salão escuro (as testemunhas são mudas: a batida delas não tem som).
+
+## 196. Os textos de Sem Resposta, Domingo e A Varanda, e a folha p29 (narrador, 13/12)
+
+**O pedido.** As legendas finais das salas 3, 4 e 5 do capítulo 3 (atrás de `?cap3=1`), a folha p29 (o segredo da s4) e poucos pensamentos, nos
+três idiomas. Só texto: nenhuma regra, solução, arte, som ou tempo de cena mudou (os gatilhos dos pensamentos são duas linhas de `update`, como o
+«Nem me olham.» da s2).
+
+**As legendas** (abstratas: o lugar e o clima, nunca o que fazer; conversam com o nome dela, que vem em cima):
+| sala | antes (provisória) | agora pt | en | es |
+|---|---|---|---|---|
+| 3 · Sem Resposta | Bancos virados para o escuro. | **Silêncio de tribunal.** | A courtroom hush. | Silencio de tribunal. |
+| 4 · Domingo | A torre por dentro. | **Sinos sem igreja.** | Bells with no church. | Campanas sin iglesia. |
+| 5 · A Varanda | Alguém sentava aqui para olhar. | **Vista para o escuro.** | A view of the dark. | Vista a la oscuridad. |
+- A da s3 saiu do escuro: «virados para o escuro» repetia a do Mirante do cap. 2 («Bancos virados para o vazio.») e apontava para quem está no
+  escuro, que é a suposição que a sala derruba. «Silêncio de tribunal» é o clima (as testemunhas mudas, o capítulo das testemunhas), sem a peça.
+- A da s4 é a lembrança de lá de fora que dá o nome: sino é domingo, e aqui não há igreja.
+- A da s5 é o humor seco de quem anuncia uma varanda «com vista»; nada do Escrivão (a cena fica na força 1 da E3).
+
+**A folha p29** (`story/herpages.ts`; força 0; aparece sozinha dentro do sino rachado, pelo gancho que o `enigmista` deixou em `c3domingo.ts`):
+«Cinco sinos. Um caiu e rachou. / Lá fora, sino era domingo. / Decidi que hoje é domingo.» · «Five bells. One fell and cracked. / Out there, bells
+meant Sunday. / I decided today is Sunday.» · «Cinco campanas. Una se cayó y se rajó. / Allá afuera, las campanas eran domingo. / Decidí que hoy es
+domingo.» (8 / 9 / 10 linhas de 16 letras). Dá o nome à sala, rima com o relato e a p28 (o dia que ela não sabe) e, para os autores, ela escolhe o
+dia e não escolhe a sentença (B6). Nada do puzzle. Registrada em `HISTORIA.md` F3.
+
+**Os pensamentos** (`{ block: false }`, uma vez cada):
+| sala | quando | pt | en | es |
+|---|---|---|---|---|
+| 3 | a 1ª testemunha que a luz mostra inteira (o ganho dela passa de 0,6) | Calado, como eu. | Silent, like me. | Callado, como yo. |
+| 5 | o Escrivão já riscando há 3 s (o 1º risco já voltou no pilar de cá) | Ele de novo. | Him again. | Otra vez él. |
+| 5 | no banco da frente, entre ele e o parapeito, diante do vão | Daria para ficar aqui. | I could stay here. | Podría quedarme aquí. |
+- Nenhum é dica: o da s3 não diz que há outras no escuro nem que a batida conta (é o jogador mudo diante de quem é mudo, B8); o da s5 só reconhece
+  quem ele já viu (força 0; anotado na E3 sem mudar a força da cena); o do banco é a vontade de ficar (os que ficaram, B4), e o jogo nunca diz.
+- A fala do jogo não faz fila (a nova apaga a velha): na Varanda os dois esperam 6 s um do outro, em qualquer ordem. Num jogo carregado com a
+  Varanda para trás (`skip`: ele já foi), só o do banco aparece.
+
+**Conferido:** `npx tsc`, `verify_i18n`, `verify_c3_semresposta`, `verify_c3_domingo`, `verify_c3_vocabulario` (nenhum glifo novo) e `npm run
+verificar` sem `--tudo` (tudo certo).
+
+## 197. A arte de Sem Resposta e de Domingo, e o corredor da torre até A Varanda (cenógrafo, 13/12)
+
+**O pedido** (o `enigmista`, §195): a arte das salas 3 e 4 do capítulo 3 (atrás de `?cap3=1`) sem mexer em puzzle, e o corredor de 20 m entre a s4 e a
+Varanda com cara própria (§194 deixou isso para depois). Os verificadores das duas salas continuam passando, e a colisão delas também, antes e depois de
+resolvidas. As duas soluções foram aceitas no navegador.
+
+**s3 · Sem Resposta.** O lugar é um tribunal de testemunhas (a legenda do narrador é «Silêncio de tribunal.»): os bancos em volta de um chão feito
+para isto, e a galeria de onde se olhava. O foco são as poças de luz dos braseiros e quem aparece nelas. Mudou:
+- **a luz**: os braseiros de vigília daqui têm a luz de verdade mais fraca (`lightK` 0,72, uma opção nova de `vigilBrazier`) e mais curta (7 m, e
+  não 11). Assim a poça que se vê fica do tamanho da luz que mostra as testemunhas, e o resto do salão continua escuro. O pó delas não depende de
+  luz, então se destaca do fundo. Quem aparece continua sendo a conta de `luzEm`, sem mudança. Não entrou tocha nem luz nova no salão;
+- **as testemunhas**: são 400 pontos em vez de 230, e na luz ficam um tanto mais acesas (o ganho vai até 1,5). No resto de luz o ganho baixa
+  (0,8), para «uma faísca ou outra» continuar do mesmo tamanho. Os números da luz que o verificador confere não mudaram (1 com um braseiro; 0,16
+  e depois 1 com dois);
+- **a pedra da batida** passou 20 cm para a **direita** da testemunha. A mão direita dela (as juntas do eco, pose `bate`) descia 3 cm FORA da pedra.
+  Agora desce no meio dela, e a pedra ganhou a cova gasta de anos de batida. O **VER** continua na frente do banco, um palmo para a esquerda e
+  logo abaixo do assento (y 0,3 em vez de 0,24). Antes a pedra o tapava de quem está no tabuleiro, e só se lia de cima dela; agora se lê da
+  primeira casa da linha. A palavra, o tamanho e a moldura são os mesmos;
+- **os bancos**: o corpo de pedra com o assento de pedra lavrada por cima, rente na frente (onde está o VER) e saindo um dedo para os lados. A
+  colisão é a mesma caixa;
+- **a lingueta**: a caixa de ferro fica sempre na moldura de cada laje, do lado da entrada, e diz «esta laje tem trava» antes de qualquer coisa.
+  A lingueta é ferro raspado, claro, e **salta** da caixa por cima da borda quando a laje chega lá embaixo. Antes ela ficava dentro da moldura e
+  não se via. Quando a laje solta, ela volta para dentro antes de a laje subir. As 23 são um desenho só (InstancedMesh);
+- **as lajes velhas**: a pedra encardida pixel a pixel (o pó assentado nas bordas, a ferrugem que escorreu da lingueta, uma racha) e a lingueta
+  enferrujada, saltada desde sempre;
+- **as colunas**: o toro em cima do plinto, a cinta onde dois tambores se encontram, o colarinho e o ábaco do capitel, e a sombra de contato. A
+  colisão é a do fuste e a do plinto;
+- **a obra**: a faixa de pedra lavrada embutida no chão em volta das 25 casas, o rodapé (com caixa do dado) e a cornija, e três vigas de pedra no
+  teto. A do meio descansa na coluna do meio do tabuleiro. Nada fica na altura das linhas das testemunhas. Também entraram a cera de uma vela
+  velha no parapeito da galeria, o capeamento gasto onde se apoiava para olhar e a fuligem da tocha da galeria.
+
+**s4 · Domingo.** A torre por dentro: o andar dos sinos, de onde se tocava o toque de domingo. O foco são os sinos e a partitura. Mudou:
+- **os sinos**: o bronze tem pátina (o verde-cinza escorrido da coroa e os frisos claros da boca, `c3torre.bronzeTexture`). Cada sino ganhou o
+  **cabeçote** de madeira com duas cintas de ferro (gira com ele), o **eixo** e os dois **mancais** pendurados da viga (parados);
+- **a viga** é de madeira com veio (`timberMat`, na mesma densidade de pixel da pedra). Os pilares ganharam pé e capitel, e cada lado tem duas
+  mãos-francesas, longe dos sinos, e as cintas de ferro;
+- **as lanternas**: cada uma é uma lanterna de verdade (a gaiola, o chapéu, a argola) num braço de ferro na frente da viga, 48 cm à direita do
+  número do sino, para não ficar na frente dele. A luz sai dela. Quente = o jogador, fria = a sala, como antes (o verificador confere o mesmo
+  código);
+- **as cordas**: cada uma tem a **pega** de lã listrada na altura da mão, e ela anda com a corda;
+- **a partitura** está talhada num **quadro de tábuas** escuras pregado na parede (o quadro do toque), com cantoneiras e as travessas de trás. Os
+  números não mudaram de lugar, e o fundo escuro os destaca mais. A 1ª tábua tinha o veio com rachas e lia como riscos atrás dos números, por isso
+  a do quadro é calma;
+- **o teto** é o soalho do andar de cima: traves de madeira e um **alçapão** fechado, com as dobradiças, a argola e um toco de corda (a torre
+  continua lá em cima). Debaixo da galeria, na parede da direita, ficou a régua de quem tocava, com uma corda de reserva enrolada num pino (com
+  colisão e caixa do dado), e a contagem a giz de alguém que contou os domingos;
+- **o quinto sino** (o rachado) tem a pátina grossa, a racha da boca à cintura e o pó. O cabeçote dele, partido, ficou ao lado, com uma lasca do
+  bordo no chão. A boca agora olha para o **canto**, como dizia o comentário: com 0,75π ela olhava para a parede do fundo, e a folha ficava do
+  lado de fora. Com π/4 a folha p29 fica na boca dele, caída para fora. **A folha e a caixa de colisão não mudaram de lugar.** Para ele não
+  chamar atenção, a tocha do fundo à direita passou de z −16,4 para −13,2, e o canto ficou na meia-luz. A partitura continua bem iluminada;
+- a fuligem em cima das quatro tochas e do quadro.
+
+**O corredor da torre até A Varanda** (`rooms/c3torre.ts`, `towerCorridor`; a s4 veste o corredor com `dressCorridor`, como o Poço de Carga, §126.1).
+Pela planta, são 8,8 m para o leste, uma curva e 8 m para o sul, mais os 3,2 m do corredor da porta. A ideia é ir da obra para a rocha, do quente
+para o frio, antes do vão:
+- os **arcos de reforço** de pedra lavrada a cada 3 m (pé, imposta e cinta), como no corredor de sempre, mas sem o giz sorteado;
+- no 1º vão, do lado da torre: a **régua** com as cordas de sino sobressalentes enroladas (com a pega de lã) e, do outro lado, o **badalo velho**
+  encostado no pé da parede;
+- no último arco antes da rocha: a **lanterna** de quem tocava, pendurada na cinta. É a única luz quente (emissor da sala, 13; a fuligem no teto em
+  cima dela);
+- depois de 55% do caminho, **o revestimento caiu**. Entre os arcos, a rocha da fenda aparece nas paredes (alternando os lados) e, no último
+  vão, nas duas paredes e no teto, com as pedras caídas no pé da parede, o úmido e o musgo. No fim, uma **luz azul fraca** rente ao chão (emissor
+  frio, 15) faz a rocha clarear de baixo, como se o frio do vão já chegasse. Há também uma teia no canto de cima;
+- a passagem tem 1,5 m ou mais em todo o caminho. A rocha e as pedras ficam numa faixa sólida de 18 cm rente à parede.
+
+**Testes.** `npx tsc`; `verify_c3_semresposta` e `verify_c3_domingo` (tudo ✓); `verify_c3_vocabulario`; `verify_i18n`; `npm run verificar` sem
+`--tudo` (tudo certo); `verify_colisao --cap3 --sala 47|48 --resolvidas` (nenhum buraco; o rodapé da s3, o pé dos pilares e a régua da s4 ganharam a
+caixa do dado que faltava). As duas soluções, no navegador: s3 resolvida (travadas as seis, o Peso em J) e s4 resolvida (o plano de 8 toques). As
+luzes das testemunhas também, com os mesmos números (com um braseiro, a do meio fica em 0,16). O corredor foi andado com a tecla W, nos dois trechos
+e em três faixas (pelo meio e a 0,45 m de cada lado), da porta da s4 até dentro da Varanda, sem parar em nada. Capturas no PC (1280 × 720) e no
+celular (844 × 390, com toque). **Desempenho** (`verify_desempenho --salas 45-48`, a mesma sessão, celular emulado, CPU 4×): Sem Resposta 419
+chamadas, 47 mil triângulos, p95 125 ms; Domingo 264 chamadas, 46 mil triângulos, p95 161 ms. Na mesma rodada, Vertigem deu 139 ms e Temos Visita
+125 ms (na §194 eram 114 e 109: a máquina estava mais lenta). O quadro estoura o orçamento no SwiftShader como em todas as salas do capítulo, e sem
+celular de verdade não medi o quadro real.
+
+**Para depois.**
+- **[enigmista]** conferir as duas mudanças de lugar da s3 (a pedra da batida 20 cm para a direita e o VER um palmo para a esquerda e 6 cm mais
+  alto). Nenhuma mexe na regra, no verificador ou na luz, mas são o que o jogador lê.
+- **[sonoplasta]** a lingueta saltando (o clique seco do ferro, junto com o `latchShut`); a pega da corda; o vento frio no fim do corredor da torre.
+- **[narrador]** se quiser, um pensamento no corredor, onde a rocha aparece (nada de texto na parede).

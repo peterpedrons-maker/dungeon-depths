@@ -108,6 +108,47 @@ const assento = (lado: Lado, i: number) => {
   return { x: cellX(i), z: cellZ(NB - 1) - d, dx: 0, dz: 1, yaw: 0 };
 };
 
+// (cenógrafo, 13/12) o quanto a lingueta salta da caixa por cima da borda da laje (m), e a pedra encardida das lajes velhas (pixel a pixel: o pó
+// assentado nas bordas, a ferrugem que escorreu da lingueta, do lado da entrada, e uma racha)
+const LING = 0.09;
+const oldTex = new Map<number, THREE.CanvasTexture>();
+function oldSlabTexture(seed: number) {
+  const got = oldTex.get(seed);
+  if (got) return got;
+  const S = 32;
+  const cv = document.createElement('canvas');
+  cv.width = S;
+  cv.height = S;
+  const g = cv.getContext('2d')!;
+  let s = 977 + seed * 131;
+  const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const edge = Math.min(x, y, S - 1 - x, S - 1 - y);
+      // o pó: mais grosso junto da borda, manchado no meio
+      const dust = (edge < 3 ? 0.75 : 0.28) + rnd() * 0.3;
+      // a ferrugem: escorre do meio da borda de cima (a da lingueta) para dentro, afinando
+      const rust = y < 14 && Math.abs(x - 16 + Math.sin(y * 0.6) * 1.5) < 3.2 - y * 0.2 ? 0.9 - y * 0.05 : 0;
+      if (rust > 0.2 && rnd() < rust) g.fillStyle = rnd() < 0.5 ? 'rgba(74,52,38,0.85)' : 'rgba(58,42,34,0.8)';
+      else if (rnd() < dust * 0.55) g.fillStyle = rnd() < 0.6 ? 'rgba(24,26,30,0.55)' : 'rgba(40,40,44,0.45)';
+      else continue;
+      g.fillRect(x, y, 1, 1);
+    }
+  // a racha, de uma quina para o meio, torta
+  let cx = 3 + Math.floor(rnd() * 4);
+  g.fillStyle = 'rgba(6,7,9,0.95)';
+  for (let y = S - 3; y > 12; y--) {
+    if (rnd() < 0.45) cx += rnd() < 0.7 ? 1 : -1;
+    g.fillRect(cx, y, 1, 1);
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  oldTex.set(seed, t);
+  return t;
+}
+
 // O GESTO DE UMA TESTEMUNHA (um laço de 9 s): sentada, olha ao longo da linha com o braço estendido; volta; bate N vezes na pedra da frente (a mão
 // desce até ela; cada batida acende um pó de luz na pedra); descansa. Com N = 0, depois de olhar, abaixa a cabeça (sem resposta).
 const PERIODO = 9;
@@ -191,8 +232,16 @@ export function buildC3SemResposta(ctx: Ctx): Room {
   const latched: boolean[] = Array(NB * NB).fill(false);
   type Laje = ReturnType<typeof makePlate> & { k0: number };
   const lajes: Laje[] = [];
-  const tongues: THREE.Mesh[] = [];
-  const rustM = new THREE.MeshLambertMaterial({ color: 0x3e3a36 });
+  const rustM = new THREE.MeshLambertMaterial({ color: 0x4a3a30 });
+  const steelM = new THREE.MeshLambertMaterial({ color: 0x7c8494 }); // (a lingueta nova: o ferro raspado, claro, que se nota no escuro)
+  const tongues: THREE.Object3D[] = [];
+  // (as linguetas novas são um desenho só: cada uma é uma instância; as duas velhas, enferrujadas, são malhas à parte)
+  const tongueIM = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.03, 0.2), steelM, NB * NB);
+  tongueIM.userData.noCollide = true;
+  tongueIM.frustumCulled = false;
+  tongueIM.count = 0;
+  const tongueAt: number[] = [];
+  const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
   for (let r = 0; r < NB; r++)
     for (let c = 0; c < NB; c++) {
       const k = key(r, c);
@@ -204,6 +253,13 @@ export function buildC3SemResposta(ctx: Ctx): Room {
         B.stone(0.9, 0.22, 0.9, M.dressed, x, 0.11, z);
         boxes.push({ min: V(x - 0.45, 0, z - 0.45), max: V(x + 0.45, 0.22, z + 0.45) }); // (o plinto)
         B.stone(0.9, 0.22, 0.9, M.dressed, x, H - 0.11, z);
+        // (cenógrafo, 13/12) coluna de verdade, não um paralelepípedo: o toro em cima do plinto, o colarinho e o ábaco do capitel, e a cinta no
+        // meio (onde dois tambores se encontram). Tudo rente: a colisão continua a do fuste e a do plinto
+        B.stone(0.8, 0.08, 0.8, M.dressed, x, 0.26, z);
+        B.stone(0.78, 0.07, 0.78, M.dressed, x, H - 0.62, z);
+        B.stone(0.84, 0.2, 0.84, M.dressed, x, H - 0.32, z);
+        B.stone(0.76, 0.06, 0.76, M.dressed, x, 2.9 + ((r + c) % 2) * 0.35, z);
+        kit.contact(x, z, 1.25, 1.25);
         continue;
       }
       const old = OLD.has(k);
@@ -224,22 +280,31 @@ export function buildC3SemResposta(ctx: Ctx): Room {
       pl.k0 = k;
       boxes.push(...pl.boxes);
       lajes.push(pl);
-      // a lingueta de ferro na borda da laje (aparece quando trava)
-      const tg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.09), M.iron);
-      tg.position.set(x, 0.02, z + TB.meia + 0.02);
+      // A LINGUETA (cenógrafo, 13/12): a CAIXA de ferro fica sempre na moldura, do lado da entrada (diz «esta laje tem trava» antes de qualquer
+      // coisa); a lingueta, um tom mais clara, SALTA dela por cima da borda da laje afundada quando trava (e volta para dentro quando solta)
+      B.stone(0.3, 0.035, 0.13, M.iron, x, 0.0975, z + TB.meia + 0.04);
+      B.stone(0.06, 0.012, 0.02, M.chain, x - 0.1, 0.121, z + TB.meia + 0.04); // (os dois rebites)
+      B.stone(0.06, 0.012, 0.02, M.chain, x + 0.1, 0.121, z + TB.meia + 0.04);
+      const tg = old ? new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.03, 0.2), rustM) : new THREE.Object3D();
+      tg.position.set(x, 0.058, z + TB.meia + 0.04 - LING);
       tg.userData.noCollide = true;
-      kit.group.add(tg);
+      if (old) kit.group.add(tg);
+      else {
+        tongueAt[k] = tongueIM.count++;
+        tongueIM.setMatrixAt(tongueAt[k], ZERO);
+      }
       tongues[k] = tg;
       if (old) {
-        // a laje velha: a ferrugem da lingueta e a pedra encardida (presa desde sempre)
-        const stain = new THREE.Mesh(new THREE.PlaneGeometry(2 * TB.meia - 0.08, 2 * TB.meia - 0.08), rustM);
+        // a laje velha: a pedra encardida de anos afundada (o pó assentado nas bordas, a mancha de ferrugem que escorreu da lingueta, uma racha)
+        const stain = new THREE.Mesh(new THREE.PlaneGeometry(2 * TB.meia - 0.04, 2 * TB.meia - 0.04), new THREE.MeshLambertMaterial({ map: oldSlabTexture(k), transparent: true, depthWrite: false }));
         stain.rotation.x = -Math.PI / 2;
-        stain.position.set(0, 0.037, 0);
+        stain.position.set(0, 0.0365, 0);
         stain.userData.noCollide = true;
         pl.slab.add(stain);
-        tg.material = rustM;
       }
     }
+
+  kit.group.add(tongueIM);
 
   // ══ AS TESTEMUNHAS: o banco (com VER), a pedra da batida e o eco mudo ══
   interface Testemunha {
@@ -254,18 +319,41 @@ export function buildC3SemResposta(ctx: Ctx): Room {
     g: number;
   }
   const tests: Testemunha[] = [];
+  const covaM = new THREE.MeshLambertMaterial({ color: 0x2c2e36 });
   SALA.testemunhas.forEach((w, j) => {
     const lado = w.lado as Lado;
     const a = assento(lado, w.i);
     // o banco (de costas para fora) e a pedra baixa da batida, na frente
-    solid(a.x - 0.27, 0, a.z - 0.27, a.x + 0.27, 0.44, a.z + 0.27, M.dressed);
-    const kx = a.x + a.dx * 0.62;
-    const kz = a.z + a.dz * 0.62;
+    // (cenógrafo, 13/12) o banco é o corpo de pedra e o ASSENTO de pedra lavrada por cima (rente na frente, onde está o VER; saindo um dedo
+    // dos lados e atrás), com o rodapé escuro; a colisão é a mesma caixa de antes
+    B.stone(0.54, 0.39, 0.54, M.wall, a.x, 0.195, a.z);
+    boxes.push({ min: V(a.x - 0.27, 0, a.z - 0.27), max: V(a.x + 0.27, 0.44, a.z + 0.27) });
+    rects.push([a.x - 0.27, a.z - 0.27, a.x + 0.27, a.z + 0.27, 0.44]);
+    B.stone(Math.abs(a.dx) ? 0.57 : 0.62, 0.06, Math.abs(a.dx) ? 0.62 : 0.57, M.dressed, a.x - a.dx * 0.015, 0.42, a.z - a.dz * 0.015);
+    kit.contact(a.x, a.z, 0.85, 0.85);
+    // (cenógrafo, 13/12) a pedra da batida fica 20 cm para a DIREITA da testemunha: é onde a mão direita dela desce (no meio, a mão batia fora
+    // da pedra), e o VER da frente do banco fica à vista de quem olha a linha, sem a pedra na frente
+    const rx = Math.cos(a.yaw);
+    const rz = -Math.sin(a.yaw);
+    const kx = a.x + a.dx * 0.62 + rx * 0.2;
+    const kz = a.z + a.dz * 0.62 + rz * 0.2;
     solid(kx - 0.17, 0, kz - 0.17, kx + 0.17, 0.45, kz + 0.17, M.dressed);
+    // (a cova gasta no alto da pedra da batida: anos de mão batendo no mesmo lugar)
+    {
+      const cova = new THREE.Mesh(new THREE.CircleGeometry(0.1, 8), covaM);
+      cova.rotation.x = -Math.PI / 2;
+      cova.position.set(kx, 0.4515, kz);
+      cova.userData.noCollide = true;
+      cova.userData.merge = true;
+      kit.add(cova, false);
+    }
     // VER, talhado na frente do banco (o lado que olha para a linha): o banco de quem vê
-    kit.inscribe({ words: ['ver'], x: a.x + a.dx * 0.275, y: 0.24, z: a.z + a.dz * 0.275, nx: a.dx, nz: a.dz, size: 0.16, frame: true, age: 0.35, seed: 470 + j });
+    // (cenógrafo, 13/12: no alto da frente, logo embaixo do assento, e um palmo para a esquerda; antes a pedra da batida o tapava de quem está
+    // no tabuleiro)
+    kit.inscribe({ words: ['ver'], x: a.x + a.dx * 0.275 - rx * 0.1, y: 0.3, z: a.z + a.dz * 0.275 - rz * 0.1, nx: a.dx, nz: a.dz, size: 0.16, frame: true, age: 0.35, seed: 470 + j });
     const delay = (j * 2.37) % PERIODO;
-    const eco = makeEco({ x: a.x - a.dx * 0.06, z: a.z - a.dz * 0.06, yaw: a.yaw, period: PERIODO, delay, n: 230, seed: 61 + j * 7, limbs: 3, keys: gesto(w.n) });
+    // (cenógrafo, 13/12: 400 pontos em vez de 230, para a silhueta e o braço lerem no pó; a regra de quem aparece não muda)
+    const eco = makeEco({ x: a.x - a.dx * 0.06, z: a.z - a.dz * 0.06, yaw: a.yaw, period: PERIODO, delay, n: 400, seed: 61 + j * 7, limbs: 3, keys: gesto(w.n) });
     kit.group.add(eco.points);
     // o pó de luz da batida, em cima da pedra
     const flash = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), new THREE.MeshBasicMaterial({ color: 0xdcdcc8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -280,10 +368,15 @@ export function buildC3SemResposta(ctx: Ctx): Room {
   // ══ OS BRASEIROS (de vigília, nos cantos) ══
   const vig: Record<string, Vigil> = {};
   for (const b of SALA.braseiros) {
-    const v = vigilBrazier(kit, ctx, b.x, b.z, { poolR: 1.7 });
+    const n0 = kit.emitters.length;
+    const v = vigilBrazier(kit, ctx, b.x, b.z, { poolR: 1.7, lightK: 0.72 });
     vig[b.id] = v;
     boxes.push(...v.b.boxes);
     rects.push(v.b.rect);
+    // (cenógrafo, 13/12) a luz de verdade do braseiro é mais fraca e cai mais cedo aqui (7 m, não 11): a poça de luz que se vê é do tamanho da
+    // luz que mostra as testemunhas, o resto do salão continua no escuro, e o pó delas (que não depende de luz) se destaca do fundo. Só a imagem:
+    // quem aparece é a conta de `luzEm`, como antes
+    for (const e of kit.emitters.slice(n0)) e.range = 7;
   }
   // A LUZ NUMA TESTEMUNHA: a soma das luzes dos braseiros (cada uma cai de 1 no braseiro a 0 em `raio` m), vezes o tamanho da chama
   const luzEm = (x: number, z: number) => SALA.braseiros.reduce((s, b) => s + vig[b.id].k * Math.max(0, 1 - Math.hypot(x - b.x, z - b.z) / LUZ.raio), 0);
@@ -294,7 +387,9 @@ export function buildC3SemResposta(ctx: Ctx): Room {
       const g = ganho(luzEm(w.x, w.z));
       if (Math.abs(g - w.g) > 0.004) {
         w.g = g;
-        w.eco.gain(g);
+        // (cenógrafo, 13/12: na luz, os pontos um tanto mais acesos, para o gesto ler; no resto de luz, um pouco menos, para a faísca ou outra
+        // continuar do mesmo tamanho com os 400 pontos)
+        w.eco.gain(g * (0.8 + 0.7 * THREE.MathUtils.smoothstep(g, 0.3, 1)));
         w.eco.points.visible = g > 0.01;
       }
       if (g <= 0.01) {
@@ -325,12 +420,51 @@ export function buildC3SemResposta(ctx: Ctx): Room {
   kit.wear([[SALA.J.x, SALA.J.z + 0.6], [ex.at, Z0]], 1.0);
   for (const w of tests) kit.wear([[w.x + (w.lado === 'esq' ? 0.5 : w.lado === 'dir' ? -0.5 : 0), w.z + (w.lado === 'frente' ? -0.5 : w.lado === 'fundo' ? 0.5 : 0)], [w.x, w.z]], 0.6);
 
+  // ══ A OBRA DO SALÃO (cenógrafo, 13/12): um tribunal, não uma caixa. Tudo alto ou rente ao chão: nada na altura das linhas das testemunhas ══
+  {
+    // o TABULEIRO emoldurado: uma faixa de pedra lavrada embutida no chão em volta das 25 casas (lê como um lugar feito para isto)
+    const bx = cellX(NB - 1) + 0.66;
+    const bz0 = cellZ(NB - 1) - 0.66;
+    const bz1 = cellZ(0) + 0.66;
+    for (const [w, d, x, z] of [[2 * bx + 0.14, 0.14, 0, bz1], [2 * bx + 0.14, 0.14, 0, bz0], [0.14, bz1 - bz0, -bx, (bz0 + bz1) / 2], [0.14, bz1 - bz0, bx, (bz0 + bz1) / 2]] as const)
+      B.stone(w, 0.02, d, M.dressed, x, 0.01, z);
+    // o RODAPÉ e a CORNIJA nas duas paredes compridas e na do fundo (a porta do fundo fica de fora do rodapé)
+    for (const x of [X0 + 0.06, X1 - 0.06]) {
+      B.stone(0.12, 0.22, GZ - Z0, M.dressed, x, 0.11, (GZ + Z0) / 2);
+      boxes.push({ min: V(x - 0.06, 0, Z0), max: V(x + 0.06, 0.22, GZ) });
+      B.stone(0.2, 0.18, Z1 - Z0, M.dressed, x + (x < 0 ? 0.04 : -0.04), H - 0.5, (Z1 + Z0) / 2);
+    }
+    for (const [a, b] of [[X0, ex.at - 1.05], [ex.at + 1.05, X1]] as const) {
+      B.stone(b - a, 0.22, 0.12, M.dressed, (a + b) / 2, 0.11, Z0 + 0.06);
+      boxes.push({ min: V(a, 0, Z0), max: V(b, 0.22, Z0 + 0.12) });
+    }
+    B.stone(X1 - X0, 0.18, 0.2, M.dressed, 0, H - 0.5, Z0 + 0.1);
+    // o TETO: três vigas de pedra de parede a parede (a do meio descansa na coluna do meio do tabuleiro), com as mísulas nas pontas
+    for (const z of [-3.3, TB.zc, -14.6]) {
+      B.stone(X1 - X0, 0.42, 0.5, M.dressed, 0, H - 0.21, z);
+      for (const x of [X0 + 0.2, X1 - 0.2]) B.stone(0.4, 0.3, 0.6, M.dressed, x, H - 0.57, z);
+    }
+    // a galeria: o capeamento do parapeito gasto onde se apoiava para olhar, e a cera de uma vela velha escorrida nele
+    kit.wear([[0.5, GZ + 0.12], [5.2, GZ + 0.12]], 0.3, GAL + 0.85);
+    const cera = new THREE.MeshLambertMaterial({ color: 0xa8a294 });
+    for (const [dx, h, r] of [[0, 0.06, 0.03], [0.05, 0.025, 0.022], [-0.04, 0.015, 0.018]] as const) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, h, 6), cera);
+      m.position.set(3.1 + dx, GAL + 0.85 + h / 2, GZ + 0.13 + dx * 0.4);
+      m.userData.noCollide = true;
+      m.userData.merge = true;
+      kit.add(m, false);
+    }
+    // a fuligem da tocha da galeria
+    kit.soot(X1 - 0.05, GAL + 2.6, 0.6, -1, 0, 0.7, 1.4);
+  }
+
   B.flush(kit);
   kit.bake();
 
   // ══ O ESTADO ══
   let solved = false;
   let judged = false;
+  let viuTestemunha = false; // (o pensamento diante da 1ª testemunha na luz: uma vez)
   let eK = 0;
   const setE = (k: number) => {
     eK = k;
@@ -362,7 +496,7 @@ export function buildC3SemResposta(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Sem Resposta',
-    subtitle: T('Bancos virados para o escuro.', 'Benches facing the dark.', 'Bancos de cara a la oscuridad.'), // (provisória: o narrador faz a final)
+    subtitle: T('Silêncio de tribunal.', 'A courtroom hush.', 'Silencio de tribunal.'), // (narrador, 13/12: o clima; nada do escuro nem de quem está nele)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -414,10 +548,30 @@ export function buildC3SemResposta(ctx: Ctx): Room {
       for (const f of upd) f(dt, t);
       for (const p of lajes) {
         const tg = tongues[p.k0];
-        if (tg) tg.visible = OLD.has(p.k0) || latched[p.k0];
+        // (cenógrafo, 13/12) a lingueta SALTA da caixa quando a laje chega lá embaixo, e volta para dentro antes de a laje subir
+        if (!tg) continue;
+        const want = (OLD.has(p.k0) || latched[p.k0]) && p.k > 0.85 ? 1 : 0;
+        const u = (tg.userData.k ?? (OLD.has(p.k0) ? 1 : 0)) as number;
+        const nu = want > u ? Math.min(1, u + dt / 0.12) : Math.max(0, u - dt / 0.2);
+        tg.userData.k = nu;
+        if (nu === u && tg.userData.set) continue;
+        tg.userData.set = true;
+        tg.visible = nu > 0.02;
+        tg.position.z = cellZ(Math.floor(p.k0 / NB)) + TB.meia + 0.04 - LING * nu * nu * (3 - 2 * nu);
+        if (tongueAt[p.k0] !== undefined) {
+          tg.updateMatrix();
+          tongueIM.setMatrixAt(tongueAt[p.k0], tg.visible ? tg.matrix : ZERO);
+          tongueIM.instanceMatrix.needsUpdate = true;
+        }
       }
       if (solved && eK < 1) setE(Math.min(1, eK + dt / 1.4));
       if (!ctx.here()) return;
+      // O PENSAMENTO DIANTE DA 1ª TESTEMUNHA que a luz mostra inteira (narrador, 13/12): mudas como ele (B8: ele nunca fala em voz alta). Nada do
+      // puzzle: não diz que há outras no escuro, nem que a batida conta
+      if (!viuTestemunha && tests.some((w) => w.g > 0.6)) {
+        viuTestemunha = true;
+        ctx.say([{ who: 'thought', text: T('Calado, como eu.', 'Silent, like me.', 'Callado, como yo.') }], { block: false });
+      }
       // O JULGAMENTO: o dado de Peso pousou em J. A Casa confere as testemunhas contra o tabuleiro
       if (!solved && !judged && J.down && ctx.die.state === 'rest' && ctx.die.face === 2) {
         judged = true;

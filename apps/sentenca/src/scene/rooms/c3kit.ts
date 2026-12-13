@@ -238,8 +238,9 @@ export interface Vigil {
   reset(): void;
   force(on: boolean): void;
 }
-export function vigilBrazier(kit: Kit, ctx: Ctx, x: number, z: number, o: { scale?: number; y0?: number; fade?: number; poolR?: number } = {}): Vigil {
-  const b = makeBrazier(kit, ctx, x, z, false, o.scale ?? 1, o.y0 ?? 0, o.poolR ?? 1.9);
+export function vigilBrazier(kit: Kit, ctx: Ctx, x: number, z: number, o: { scale?: number; y0?: number; fade?: number; poolR?: number; lightK?: number } = {}): Vigil {
+  // (`lightK`: a força da luz de verdade, como no makeBrazier; Sem Resposta usa menos, para o escuro em volta das testemunhas, DESIGN.md §196)
+  const b = makeBrazier(kit, ctx, x, z, false, o.scale ?? 1, o.y0 ?? 0, o.poolR ?? 1.9, o.lightK ?? 1);
   // A CARA DA VIGÍLIA (cenógrafo, 13/12): o mesmo braseiro (a gramática não muda: pé, cesta, brasas), mas sem óleo e de pé numa LAREIRA REDONDA de
   // pedra lavrada, com a cinza velha de muitas vigílias espalhada em volta e um monte de cinza fria na cesta. Diz «aqui alguém ficou», não «acenda».
   {

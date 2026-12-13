@@ -1694,7 +1694,7 @@ num dos três pratos.
 - **Sem som:** cada nota é um sino que balança e uma lanterna que acende (quente = o jogador, fria = a sala); o preso só estremece.
 - **Palavras:** os números UM a QUATRO (do cap. 1), exigidos para ler a partitura.
 - **A folha em segredo (p29, o texto é do narrador):** dentro do quinto sino, o rachado, caído no canto do fundo à direita (`FOLHA` em
-  `rooms/c3domingo.ts`). Aparece quando o narrador a escrever (`story/herpages.ts`, id `p29`).
+  `rooms/c3domingo.ts`). Escrita (narrador, 13/12; `story/herpages.ts`, id `p29`; `DESIGN.md` §196): nada do puzzle.
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

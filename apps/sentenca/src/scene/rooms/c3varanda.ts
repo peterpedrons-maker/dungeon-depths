@@ -681,6 +681,10 @@ export function buildC3Varanda(ctx: Ctx): Room {
   let ft = 0; // o tempo na fase
   let carrying = false;
   let falling = false;
+  // (os dois pensamentos da sala, narrador 13/12: um quando ele já escreve do outro lado; um no banco da frente. Uma vez cada, sem se cobrirem)
+  let pensouEle = false;
+  let pensouBanco = false;
+  let tPensou = -99;
   const hand = new THREE.Vector3();
   const inHer = (u: number, v: number) => {
     // (de um ponto da parede dele para as coordenadas do corpo dele, de frente para o sul: x = a esquerda dele, z = a frente)
@@ -749,7 +753,7 @@ export function buildC3Varanda(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'A Varanda', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Alguém sentava aqui para olhar.', 'Someone used to sit here and look.', 'Alguien se sentaba aquí a mirar.'), // (PROVISÓRIA, do cenógrafo: o lugar e o clima; a final é do narrador)
+    subtitle: T('Vista para o escuro.', 'A view of the dark.', 'Vista a la oscuridad.'), // (narrador, 13/12: o lugar e o clima, com o humor seco de quem anuncia uma varanda; nada dele)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -860,6 +864,23 @@ export function buildC3Varanda(ctx: Ctx): Room {
           ctx.toEntrance();
           falling = false;
         });
+      }
+      // OS PENSAMENTOS (narrador, 13/12; um respiro: nada explica nada). A fala não faz fila (a nova apaga a velha): 6 s entre um e outro
+      if (here && t - tPensou > 6) {
+        const p = ctx.player.pos;
+        const bn = BANCOS[0];
+        if (!pensouEle && fase === 'escreve' && T0 > 3) {
+          // ele já risca há uns segundos do outro lado (e o 1º risco já voltou na parede de cá). O jogador o viu antes (o Poço, a Biblioteca):
+          // força 0, não acrescenta nada à E3 (HISTORIA.md); "de novo" é a palavra do capítulo, e só isso
+          pensouEle = true;
+          tPensou = t;
+          ctx.say([{ who: 'thought', text: T('Ele de novo.', 'Him again.', 'Otra vez él.') }], { block: false });
+        } else if (!pensouBanco && p.x < -1.2 && p.x > -4.2 && Math.abs(p.z - bn.z) < 1.5) {
+          // no banco da frente, entre ele e o parapeito, diante do vão: a vontade de ficar (os que ficaram na Casa, B4; o jogo nunca diz)
+          pensouBanco = true;
+          tPensou = t;
+          ctx.say([{ who: 'thought', text: T('Daria para ficar aqui.', 'I could stay here.', 'Podría quedarme aquí.') }], { block: false });
+        }
       }
       if (fase === 'foi') return;
       // ele começa quando o jogador sai do vestíbulo (dali em diante ele está à vista pela arcada)
