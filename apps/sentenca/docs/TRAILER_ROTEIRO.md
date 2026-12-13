@@ -74,7 +74,7 @@ FluidR3_GM by Frank Wen, CC BY 3.0»). Nada novo entrou em `public/audio`.
   colcheias de 1:22,5 a 1:26,91, rufo e pratos até o corte SECO em 1:27,000 (silêncio absoluto até o logo). 1:27,05 o baque do dado e o ré
   longo até o logo sumir. Medidas: −14,0 LUFS, −1,7 dBTP (wav) / −1,6 (m4a), LRA 10 LU; cada golpe conferido no tempo da imagem (±3 ms
   nos isolados); nenhum estalo; o corte 1:27,000–1:27,050 é zero digital.
-- **Versão 3 (13/12, a trilha em uso):** o Pedro achou a v2 «épica até demais», e o começo do vídeo mudou (sai o Poço; entra o jogador
+- **Versão 3 (13/12, rejeitada):** o Pedro achou a v2 «épica até demais», e o começo do vídeo mudou (sai o Poço; entra o jogador
   pegando o dado). `tools/trailer_audio_v3.py` (a v2 continua reproduzível) faz uma trilha contida, no tom do jogo, de jogo de puzzle:
   `python3 tools/trailer_audio_v3.py --sync <sync_v3.json> --out <pasta>`. Sem metais fortes, sem coro (só um fio escuro no clímax), sem
   trombone, tuba ou trompete; taikos poucos e secos; um prato só (ao contrário, no fim do clímax). 0:00 o baque grave no preto (piano
@@ -90,6 +90,26 @@ FluidR3_GM by Frank Wen, CC BY 3.0»). Nada novo entrou em `public/audio`.
   Medidas: −16,0 LUFS, −1,8 dBTP (wav e m4a), LRA 10,9 LU (a v2: 10,3); o compressor quase parado (≤ 1,6 dB); auge do clímax ~−10 LUFS
   momentâneo (a v2 passava de −9 com o limitador trabalhando); o corte 1:27,000–1:27,050 é zero digital; os únicos picos curtos são estalos
   de verdade da gravação do fogo.
+- **Versão 4 (13/12, a trilha em uso; o roteiro do Pedro, «Versão 4» abaixo):** nada composto. `tools/trailer_audio_v4.py --sync
+  <sync_v4.json> --out <pasta>` (~1,5 min; os anteriores continuam reproduzíveis). O motor de som do jogo grava, com semente fixa
+  (`tools/trailer_audio_v4.mjs`): a MÚSICA DO JOGO como ela toca (a do capítulo 1 e a do capítulo 2, «O Contrapeso», arranjo intocado) e os
+  EFEITOS do jogo pelas funções que as salas chamam, nos tempos do sync. A mistura só corta, põe fades e dá volume.
+  0:00–0:03 o vento do jogo, baixo e abafado, e três goteiras com eco; 0:03 a queda (o sopro do `shaftFall`, discreto, crescendo);
+  0:06,000 o impacto (o baque do dado no poço, o tímpano, o tambor de tronco), seco, e corte. O texto 1 no silêncio. 0:09,7–0:38 a música do
+  capítulo 1 (um trecho do meio da 1ª frase; mais baixa sob a fala do dado, cheia nos braseiros), com os efeitos na frente: a escrita do balão
+  nos glifos (10,2 / 11,4 / 12,6); os três arremessos e braseiros (15,2/15,85 · 17,2/17,85 · 19,2/19,85) e o fogo aceso; a lousa (a chama em
+  cada casa, o passo certo, o resolvido); a placa (o dado cai, afunda, a corrente corre e a grade trava no alto em 27,0); o giz em cada
+  um dos dez traços (pelo início e fim de cada um); a frase acendendo, um símbolo por vez (33,2 / 33,4 / 33,6 / 33,8); a porta (pedra e o violoncelo grave do
+  jogo) e o baque no alto em 37,6; corte em 38,0. «Go deeper.» em silêncio. A descida: os sete passos na escada do sync, o fogo ficando
+  para trás e o ar e as gotas do capítulo 2 chegando; o nicho: a pedra racha e o brilho (`altarCrack`, `altarGlow`, os sons do jogo ali).
+  Os três lugares fundos e o corredor: a música do capítulo 2 bem baixa; no corredor, a pedra se partindo e assentando e uns glifos soltos
+  (a celesta da escrita, de longe). 1:00 a luz: um crescendo curto (o prato ao contrário, cordas e coro em ré, o rufo) até o APAGÃO em
+  1:02,000 (silêncio absoluto). O escuro: só os passos, numa sala enorme, sem música; o tremor em 1:06,9 (o rumor grave), e nada de
+  1:08,9 até 1:09. A revelação do Juiz: o ré do contrabaixo e do violoncelo sobe do nada; cada etapa da linha de luz dourada (os degraus
+  1:09,3, os braços 1:10,6, a estela 1:11,6) traz uma voz do coro, a harpa grave e o tímpano; a cátedra inteira e o losango em 1:13 com os
+  sinos tubulares; o rufo baixo cresce e o cinzel talha a linha até
+  1:14,95; corte seco em 1:15,000; 1:15,05 um baque grave no logo. Medidas: −16,0 LUFS, −1,7 dBTP (wav) / −1,2 (m4a), LRA 14,3 LU (o escuro
+  fica 10 a 30 dB abaixo do resto); os três silêncios são zero digital; nenhum estalo (os picos curtos são a pedra e a música do jogo).
 
 ## Produção (12/12, vídeo sem áudio)
 Gravado quadro a quadro com o jogo de verdade (servidor de desenvolvimento, relógio virtual `tools/trailer/vt.js`, 30 qps, 1920 × 1080, sem
@@ -185,3 +205,20 @@ e aprovada por ele. Mais curto (~1:18). Tudo pelos olhos do jogador. Só dois te
 Som (pedido do Pedro): boa parte do trailer com a MESMA música do jogo, a que o jogo já toca; no escuro (a descida, o abismo, o Juiz) sem
 música nenhuma, só passos e silêncio; um efeito sonoro de revelação quando o Juiz surge; os efeitos do próprio jogo (fogo, pedra, porta,
 impacto, giz, passos).
+
+### Produção da versão 4 (vídeo sem áudio, 1:18,000)
+`tools/trailer/v2/montar4.sh`; os tempos de todos os eventos em `sync_v4.json`, junto do vídeo. Gravado: `v4.mjs` (sessão A sem o Peso: a queda
+pelo poço com `?intro=0`, sem a abertura, então o Escrivão não existe na cena, a câmera por baixo do dado, em câmera lenta e girando com
+`__dropSpin`; os três braseiros no Vestíbulo, n'O Fogo que Corre e nos Banhos Secos, com o arremesso do jogo; A Lousa; a descida no Poço de
+Carga, do quente ao frio na montagem; o nicho do altar rachando com `__altar.crack()`; o escuro com o mundo escondido e só o dado da mão,
+com o balanço dos passos e o tremor na montagem. Sessão B com o Peso: A Placa, a grade do corredor subindo). O dado de frente vem da v3
+(`pegar.mjs`). A frase do giz é uma vitrine nova só do trailer, `?vitrine=trailerfrase` (`rooms/trailerfrase.ts`, no quadro do cap. 2:
+EU LER ▢, o giz escreve SENTENÇA traço a traço, a frase acende e a porta sobe; frase provisória, para o `narrador`). O Juiz por partes vem de
+`?vitrine=juiz` com a luz ambiente baixa: os degraus, a estela, o losango talhando a linha.
+Ajustes (13/12): na frase do giz a câmera não mostra mais o medalhão vermelho da porta até virar para ela; o nicho com o ouro reforçado na
+montagem; o Juiz agora INTEIRO e de longe, da altura dos olhos (`?vitrine=juiz`, plano `jz2`), revelado por uma linha de luz dourada que sobe
+pela pedra (degraus → braços → estela, `tools/trailer/v2/juiz_reveal2.filter` na montagem) até a cátedra toda à vista; depois o losango e a
+linha talhada em ouro vivo. A frase do giz que acende tem 4 símbolos (EU, LER em dois, SENTENÇA); o giz risca 10 traços.
+Ajuste final do Juiz (13/12): a câmera recuou para perto da entrada (a ~21 m da cátedra, lente aberta): degraus inteiros com chão à frente,
+o losango e a linha no terço de cima e a estela subindo até sumir no escuro. A luz dourada que sobe acende só as BORDAS da pedra (os contornos
+dos degraus, dos braços e da estela, achados na imagem), sem linha reta atravessando a tela; o que ela já passou fica aceso, de leve.

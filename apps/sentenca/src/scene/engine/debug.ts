@@ -670,7 +670,8 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         cx.dieThrown = true;
         cx.dieP.set(x, y, z);
         cx.dieV.set(0, 0, 0);
-        cx.dieW.set(0, 0, 0);
+        const spin = (globalThis as Record<string, unknown>).__dropSpin as number[] | undefined; // (trailer: o dado cai girando)
+        cx.dieW.set(spin?.[0] ?? 0, spin?.[1] ?? 0, spin?.[2] ?? 0);
         cx.worldDie.position.copy(cx.dieP);
         cx.worldModel.scale.setScalar(0.42);
         cx.worldDie.visible = true;

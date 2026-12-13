@@ -30,6 +30,7 @@ import { buildC2BalancaGrande } from '../rooms/c2balancagrande';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
+import { buildTrailerFrase } from '../rooms/trailerfrase';
 import { buildCap2Estilo } from '../rooms/cap2estilo';
 import { buildCap3Estilo } from '../rooms/cap3estilo';
 import { buildContador } from '../rooms/contador';
@@ -60,10 +61,11 @@ export const BENCH = new URLSearchParams(location.search).has('bench');
 export const QUARTO = Number(new URLSearchParams(location.search).get('quarto')) || 0;
 // (?vitrine=cap3, cap4: as SALAS-QUADRO DE ESTILO dos capítulos 3 e 4, rooms/cap3estilo.ts e cap4estilo.ts; docs/cap3/arte.md, docs/cap4/arte.md)
 // (?vitrine=contador: o CONTADOR, quadro de teste no cenário do capítulo 3, rooms/contador.ts; docs/cap3/arte.md)
+// (?vitrine=trailerfrase: a frase completada a giz do TRAILER, rooms/trailerfrase.ts; docs/TRAILER_ROTEIRO.md, «Versão 4»)
 // (?vitrine=ecoconversa: o teste visual da CONVERSA COM O ECO pelo giz, rooms/ecoconversa.ts; docs/IDEIAS_PUZZLES.md, ideia 20)
 // (?vitrine=escrivao: ELA DESENHADA, cor chapada + traço, &fase=0..4, rooms/escrivaodesenho.ts; DIRECAO_DE_ARTE.md §10.1, proposta em teste;
 //  a vitrine antiga do Escrivão de código ao lado do animado ficou em ?vitrine=escrivao0)
-const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4: buildCap4Estilo, contador: buildContador, ecoconversa: buildEcoConversa, escrivao: buildEscrivaoDesenho };
+const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4: buildCap4Estilo, contador: buildContador, ecoconversa: buildEcoConversa, escrivao: buildEscrivaoDesenho, trailerfrase: buildTrailerFrase };
 // (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
 // (?vitrine=cap5, cap6, cap7, casafrase: as dos capítulos fundos, rooms/estilosFundo.ts; docs/cap5/arte.md e seguintes, docs/casa_frase.md)
 export const BUILDERS: RoomBuilder[] = VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();

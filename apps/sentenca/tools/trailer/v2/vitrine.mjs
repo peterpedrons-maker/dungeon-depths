@@ -60,6 +60,43 @@ const SHOTS = {
     each: async (ev, s) => { const c = path([[0, [0.0, 4.3, 4.2], [-6, -5, -24], 66], [1, [0.8, 3.9, 1.4], [6, -7.5, -27], 64]])(sm(0, 3.33, s) * 0.8 + (s / 3.33) * 0.2); await ev((c) => (window.__trailerCam = c), c); } },
   d6: { url: '?vitrine=cap6', frames: 100, setup: async (ev) => ev(() => window.__mdd.noHud(true)),
     each: async (ev, s) => { const c = path([[0, [0.15, 1.6, 2.0], [0, 3.0, -30], 62], [1, [0.0, 1.7, -6.5], [0, 8.0, -24], 64]])(sm(0, 3.33, s) * 0.85 + (s / 3.33) * 0.15); await ev((c) => (window.__trailerCam = c), c); } },
+  // ── versão 4 ──
+  // 0:29–0:38 · a frase do trailer: o giz completa a última palavra, a frase acende, a câmera vira para a porta que sobe
+  tf: { url: '?vitrine=trailerfrase', frames: 270, setup: async (ev) => ev(() => { window.__mdd.noHud(false); window.__noDieHand = true; window.__mdd.tool?.('chalk'); }),
+    each: async (ev, s, ctx) => {
+      if (!ctx.A) { ctx.A = await ev(() => window.__trailerFraseAlvo); ctx.TR = await ev(() => window.__trailerFraseTracos); }
+      const { frase, palavra, porta } = ctx.A;
+      const writing = ctx.TR.some(([a, b]) => s >= a && s <= b);
+      const look = s < 4.2 ? [palavra[0] - 0.42 - 0.1 * (1 - sm(0.9, 3.8, s)), palavra[1], palavra[2]] : [frase[0] - 0.05, frase[1], frase[2]]; // (a porta e o medalhão dela ficam fora do quadro até a câmera virar)
+      const tgt = s < 6.0 ? look : [look[0] + (porta[0] - look[0]) * sm(6.0, 6.7, s), look[1] + (porta[1] + 0.5 - look[1]) * sm(6.0, 6.7, s), porta[2]];
+      const p0 = [palavra[0] - 0.5, 0.22, -11.9], p1 = [palavra[0] - 0.48, 0.2, -12.85], p2 = [-0.9, 0.2, -11.3];
+      const p = s < 6.0 ? p0.map((v, k) => v + (p1[k] - v) * sm(0, 0.9, s)) : p1.map((v, k) => v + (p2[k] - v) * sm(6.0, 6.8, s));
+      await ev(([t, w, c]) => { window.__trailerFrase = { t }; window.__handDraw = w; window.__trailerCam = c; }, [s, writing, { p, t: tgt, fov: s < 6 ? 44 : 64 }]);
+    } },
+  // 1:09–1:15 · o Juiz por partes, no escuro: a luz sobe pelos degraus, pela estela; o losango acende e talha a linha
+  jz: { url: '?vitrine=juiz', frames: 180, setup: async (ev) => ev(() => window.__mdd.noHud(true)),
+    each: async (ev, s, ctx) => {
+      if (!ctx.L) ctx.L = await ev(() => window.__juizLinha);
+      const { rule, end } = ctx.L;
+      let c, E = null, b = 0;
+      if (s < 2) { b = sm(0, 1.9, s); c = { p: [2.2, 0.55, -6.2], t: [4.6, 1.6 + 1.2 * sm(0, 2, s), -10.4], fov: 46 }; }
+      else if (s < 4) { b = sm(2, 3.9, s); c = { p: [-0.6, 2.2, -5.6], t: [0, 6.2 + 3.0 * sm(2, 4, s), -12.6], fov: 40 }; }
+      else { E = rule * 0.2 + ((s - 4) / 1.95) * (end - rule * 0.2); c = { p: [0.25, 3.4, -6.4], t: [0, 7.2, -12.6], fov: 34 }; }
+      await ev(([E, b, c]) => {
+        window.__juiz = { speak: E, breath: E == null ? b : null, ease: true, semEla: true };
+        window.__trailerCam = c;
+        window.__mdd.three().scene.traverse((o) => { if (o.isAmbientLight || o.isHemisphereLight) { o.userData.k0 ??= o.intensity; o.intensity = o.userData.k0 * 0.25; } });
+      }, [E, b, c]);
+    } },
+  // 1:09–1:15 · o Juiz INTEIRO, de longe, da altura dos olhos de quem está no chão (a revelação por partes é feita na montagem: juiz_reveal2.filter)
+  jz2: { url: '?vitrine=juiz', frames: 180, setup: async (ev) => ev(() => window.__mdd.noHud(true)),
+    each: async (ev, s, ctx) => {
+      if (!ctx.L) ctx.L = await ev(() => window.__juizLinha);
+      const { rule, end } = ctx.L;
+      const E = s < 4 ? null : rule * 0.2 + ((Math.min(s, 5.95) - 4) / 1.95) * (end - rule * 0.2);
+      const c = path([[0, [0.3, 1.6, 8.5], [0, 4.2, -13.0], 70], [1, [0.2, 1.6, 7.3], [0, 4.4, -13.0], 66]])(s / 6);
+      await ev(([E, c]) => { window.__juiz = { speak: E, breath: E == null ? 0.7 : null, ease: true, semEla: true }; window.__trailerCam = c; }, [E, c]);
+    } },
 };
 const S = SHOTS[plano];
 const { browser, page, ev, step } = await open({ url: `${S.url}&lang=en&titulo=0&splash=0&intro=0` });

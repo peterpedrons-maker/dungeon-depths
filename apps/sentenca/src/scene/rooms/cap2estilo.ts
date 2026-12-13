@@ -69,6 +69,7 @@ export function buildCap2Estilo(ctx: Ctx): Room {
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: CEIL, wallMat: M.wall, uvScale: ST, thick: TW });
   const door = buildDoor(kit, { x0: X0, x1: X1, z0: Z0, y0: LOW, h: CEIL - LOW, lamps: 2, connected: true, wallMat: M.wall, uvScale: ST, thick: TW });
   door.setOpen(0);
+  kit.group.userData.door = door; // (a frase do trailer, trailerfrase.ts, abre esta porta)
   boxes.push({ min: new THREE.Vector3(-1.25, LOW, Z0), max: new THREE.Vector3(-0.95, CEIL, Z0 + 0.3) }, { min: new THREE.Vector3(0.95, LOW, Z0), max: new THREE.Vector3(1.25, CEIL, Z0 + 0.3) });
   // O PATAMAR: o muro de arrimo (a face que dá para o salão, de pedra lavrada grande) e, em cima, o GUARDA-CORPO de ferro sobre um meio-fio
   // baixo: de pé na entrada já se vê o salão lá embaixo pelas barras (um parapeito de pedra cheio escondia o chão, a placa e o poço)
