@@ -23,6 +23,7 @@ import { PALETTES } from '../palettes';
 import { PALETTE_CAP3 } from './cap3estilo';
 import { THEMES } from '../textures';
 import type { Box, Ctx, PassageRig, Rect, Room } from '../types';
+import { T } from '../../i18n';
 
 // ── as medidas (locais: x = sul, -z = leste; pés da entrada em y = 0) ──
 const LX0 = -1.5; // a parede norte do patamar
@@ -399,8 +400,8 @@ export function buildC3Descida(ctx: Ctx): Room {
       plug.visible = fechado;
     },
     name: 'Até a Rocha', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    // (a legenda da sala ainda não existe: fica para o narrador, DESIGN.md §191. Vazia, a tira mostra só o nome)
-    subtitle: '', // i18n-ok (sem texto: a legenda espera o narrador)
+    // (a legenda: narrador, 13/12. Ela entra no pé da escada, depois do cartão, de frente para o túnel frio e de costas para a tocha lá em cima)
+    subtitle: T('O calor ficou lá em cima.', 'The warmth stayed up there.', 'El calor se quedó allá arriba.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

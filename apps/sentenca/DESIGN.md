@@ -9073,3 +9073,59 @@ sempre: cesta sem óleo, cinza velha); a seteira e o feixe; o biombo; o desenho 
 «ACENDER DE NOVO»); a folha da s2. **Para o sonoplasta:** o som do eco nascendo e se desfazendo, a ponte levadiça, a porta de pedra, o braseiro de
 vigília (acender e apagar sem a cena de queimar). **Para o Pedro:** jogar as duas (`?cap3=1&ir=vertigem`); decidir se o explorador da s1 em 2,9 vezes
 basta para uma introdução.
+
+## 193. A arte de Vertigem e Temos Visita, o desenho do eco do dado e a folha p28 no lugar (cenógrafo, 13/12)
+
+**O pedido** (o `enigmista`, §192): a arte fina das duas primeiras salas do cap. 3, sem mexer em solução, placa, porta, braseiro, ponte nem seteira.
+Os verificadores das duas salas e do eco continuam passando, e a colisão delas também (antes e depois de resolvidas).
+
+**O kit do capítulo** (`rooms/c3kit.ts`):
+- **A corrente que corre** (`runChain`): os elos andam pelo caminho quando a máquina se mexe (a placa afunda, o contrapeso desce), em vez de uma corrente
+  parada ou esticada. Um desenho só por corrente (InstancedMesh), refeito só quando algo muda. Cada corrente de placa entra no chão por uma **guia
+  de ferro** na orelha da placa, e cada dobra tem a sua **roldana** (`sheave`). O ferro das correntes é um tom acima do ferro (`chain`): a corrente é
+  um fio de 2 px e precisa se ler contra a pedra.
+- **O contrapeso** (`counterweightGeometry`): três lingotes empilhados, o tirante, a alça e o olhal, correndo num **trilho** na parede (o rasgo
+  escuro, as duas guias e o batente do fim do curso). Assim o curso dele se lê mesmo parado.
+- **O braseiro de vigília**: é o mesmo braseiro (a gramática não muda: pé, cesta, brasas). Mas fica de pé numa **lareira redonda** de pedra lavrada,
+  com a **cinza velha** espalhada em volta e um monte de cinza fria na cesta. Diz «aqui alguém ficou», não «acenda». A cinza é escura de propósito:
+  clara, na luz da chama, virava pontinho laranja, e brasa no chão quer dizer outra coisa no jogo.
+
+**s1 · Vertigem.** O lugar é um posto de passagem construído na ponta da fenda: a ponte era a travessia, e o balcão, o lugar de olhar o caminho
+todo. Mudou:
+- o **arco segmental** de pilar a pilar, com impostas e o tímpano em cima, que emoldura a fenda como uma janela;
+- **pilastras** e **cornija** nas paredes leste e norte, e a **rocha** descendo por cima da parede leste (a obra cede, como no quadro do capítulo);
+- **lá fora**: as **mísulas** da obra que corria pela parede da fenda (umas caídas), com duas tábuas ainda em cima e a terceira pendurada, e outra
+  fiada mais alta na parede oeste. O ritmo delas fugindo é o que dá a distância. Há também **penedos** saindo das paredes e uma **pedra entalada** de
+  parede a parede, abaixo da linha do olho, recortada contra o **brilho frio do poço** pintado no fundo (sem névoa);
+- duas camadas de **bruma** sobem devagar do fundo, sumindo nas beiras;
+- a névoa da sala passou de preto a **azul do vazio** (`#0e131d`);
+- duas luzes frias rente às paredes da fenda, perto do balcão.
+
+A **ponte**: seis tábuas atravessadas com fresta, as vigas embaixo, as cintas e as guardas de ferro, a travessa da ponta e o eixo. A **porta de duas
+metades**: cada contrapeso pende de uma roldana na parede, e dela a corrente da porta desce em diagonal até um dos dois rasgos em cima do arco. A
+porta tem duas correntes, uma de cada lado, e cada uma vem de um contrapeso: com B, o da direita desce e a porta sobe a metade. Também entraram o
+desgaste do chão nos caminhos (entrada → A → balcão; ponte → porta; porta → C), a fuligem das tochas e o úmido nas beiras da boca.
+Tirei a poeira no ar da fenda: emoldurada pelo arco, ela lia como céu estrelado, e ali não há céu.
+
+**s2 · Temos Visita.** É uma sala de espera: as visitas nos bancos, de mãos para o fogo, e a sala de dentro, da vigília. Mudou:
+- os **bancos** viraram assento de pedra em três pés, com o vão escuro embaixo. A colisão continua a caixa inteira, para o dado não entrar embaixo;
+- o **biombo** ganhou rodapé, capa e a ponta de pedra lavrada onde se contorna;
+- a **seteira** ganhou verga e peitoril chanfrado (o dado não para nele) e a fuligem velha do lado de dentro;
+- o **feixe** de FE ganhou poeira só dentro dele, visível só quando ele existe;
+- o **contrapeso** da porta de pedra é o mesmo da Vertigem, no trilho dele;
+- a corrente de J agora sobe ao teto, corre por ele e desce pela parede até a trava. A 3,6 m, rente à parede, ela desenhava uma forca em cima
+  da porta;
+- entraram o desgaste (da entrada ao fundo, à porta de pedra, a J e diante dos bancos), a fuligem das tochas e a tigela e o toco de vela no banco
+  da frente.
+
+Os **ecos mudos sentados continuam TRÊS** (a folha p28 diz «são três»). **A folha p28** (texto do narrador, `story/herpages.ts`): no chão, embaixo do
+banco do fundo, na ponta do canto, entre os dois pés de lá. É um papel pálido na sombra do assento, sem brilho nenhum. Só se vê olhando o vão de 2 a
+4 m do banco, e se pega com «Pegar a folha» (como a p26). Fica longe de J e de PH, fora do caminho da solução.
+
+**O eco do dado** (`engine/eco.ts`): a leitura de longe vem das **arestas** e das **quinas**, que agora são quase todo o desenho (a pele das faces
+ficou rala), e do **número**: os pontos da face que ele repete ficam na face de cima, em tufos firmes (o eco do Peso mostra o 2, o do Fogo, o 3),
+como os pontos cavados do dado de verdade. O eco gira só em volta do eixo de cima, para o número ficar sempre em cima. Ele continua no
+branco-palha dos ecos, sem dourado nem verde.
+
+**Ficou de fora** (proposta): acender as gemas-lâmpada do arco da porta da Vertigem uma por metade (mexeria no que a porta diz; é do `enigmista`).
+A descida «Até a Rocha» não precisou de ajuste.

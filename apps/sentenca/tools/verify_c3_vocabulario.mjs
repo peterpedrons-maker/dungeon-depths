@@ -22,7 +22,7 @@ const CAP3 = [
   // s1 Vertigem (DESIGN.md §192): sala de espaço, sem frase nem palavra exigida (as correntes dizem o que cada placa move). O DE NOVO pintado na face
   // do dado acende quando o eco nasce (o motor, a troca de face: o efeito já ensinado no altar do Eco)
   { sala: 's1 Vertigem', mostra: [], exige: [] },
-  // s2 Temos Visita: a frase da porta de saída («ACENDER DE NOVO», provisória: o narrador revisa) só aparece na luz de FE; não é exigida (o
+  // s2 Temos Visita: a frase da porta de saída («ACENDER DE NOVO», conferida pelo narrador em 13/12: fica) só aparece na luz de FE; não é exigida (o
   // julgamento lê a luz, não a frase; a frase só confirma o que a luz já mostrou)
   { sala: 's2 Temos Visita', mostra: [...m('frase', 'acender', 'denovo')], exige: [] },
 ];

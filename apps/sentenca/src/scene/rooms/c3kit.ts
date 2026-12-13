@@ -3,12 +3,12 @@
 // esticada entre dois pontos que se mexem e o braseiro de VIGÍLIA (arde enquanto o dado de Fogo, ou o eco dele, está na cesta). Visual básico e
 // legível: a arte fina é do `cenografo`.
 import * as THREE from 'three';
-import { flagstones, masonry, reliefMat } from '../arch';
+import { flagstones, masonry, reliefMat, stoneBox } from '../arch';
 import { THEMES } from '../textures';
 import { PALETTES } from '../palettes';
 import { PALETTE_CAP3 } from './cap3estilo';
 import { rockMat, rockTexture } from '../rocha';
-import { chainGeometry } from '../peso';
+import { chainGeometry, type Batch } from '../peso';
 import { makeBrazier, type Brazier } from '../brazier';
 import type { Kit } from '../kit';
 import type { Ctx } from '../types';
@@ -21,6 +21,8 @@ export interface C3Mats {
   rockDark: THREE.MeshLambertMaterial;
   iron: THREE.MeshLambertMaterial;
   wood: THREE.MeshLambertMaterial;
+  chain: THREE.MeshLambertMaterial; // (o ferro das correntes, um tom acima do ferro: a corrente é um fio de 2 px e precisa ler contra a pedra escura)
+  ash: THREE.MeshLambertMaterial; // (a cinza velha dos braseiros de vigília)
 }
 let mats: C3Mats | null = null;
 export function c3Mats(): C3Mats {
@@ -42,6 +44,8 @@ export function c3Mats(): C3Mats {
     rockDark: rockMat(rockT, { bump: 6, color: 0x8a90a0 }),
     iron: new THREE.MeshLambertMaterial({ color: 0x3a4152 }),
     wood: new THREE.MeshLambertMaterial({ color: 0x4a3a2c }),
+    chain: new THREE.MeshLambertMaterial({ color: 0x5b6478 }),
+    ash: new THREE.MeshLambertMaterial({ color: 0x5e5c62 }),
   };
   return mats;
 }
@@ -77,6 +81,149 @@ export function fixedChain(kit: Kit, mat: THREE.Material, pts: THREE.Vector3[]) 
   return m;
 }
 
+// UMA CORRENTE QUE CORRE (cenógrafo, 13/12): os elos andam pelo caminho quando a máquina se mexe (a placa afunda, o contrapeso desce), em vez de
+// uma corrente parada esticada. Um desenho só (InstancedMesh): `set(pontos, desvio)` põe um elo a cada passo ao longo do caminho, deslocados de
+// `desvio` metros (o quanto a corrente correu); os elos que saem do caminho somem nas pontas (a guia no chão, a roldana, o contrapeso).
+export function runChain(kit: Kit, mat: THREE.Material, o: { link?: number; thick?: number; max?: number } = {}) {
+  const link = o.link ?? 0.14;
+  const sp = link * 0.78;
+  const base = new THREE.TorusGeometry(link * 0.32, o.thick ?? 0.03, 4, 8).scale(1, 1.55, 1);
+  const max = o.max ?? 140;
+  const im = new THREE.InstancedMesh(base, mat, max);
+  im.frustumCulled = false;
+  im.count = 0;
+  im.userData.noCollide = true;
+  im.userData.noPlan = true;
+  kit.group.add(im);
+  const up = new THREE.Vector3(0, 1, 0);
+  const q90 = new THREE.Quaternion().setFromAxisAngle(up, Math.PI / 2);
+  const q = new THREE.Quaternion();
+  const m = new THREE.Matrix4();
+  const one = new THREE.Vector3(1, 1, 1);
+  const p = new THREE.Vector3();
+  const d = new THREE.Vector3();
+  let lastKey = '';
+  return {
+    mesh: im,
+    set(pts: THREE.Vector3[], shift = 0) {
+      const key = pts.map((v) => `${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}`).join(';') + '|' + shift.toFixed(4);
+      if (key === lastKey) return;
+      lastKey = key;
+      const lens: number[] = [];
+      let L = 0;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const l = pts[i].distanceTo(pts[i + 1]);
+        lens.push(l);
+        L += l;
+      }
+      const off = ((shift % (2 * sp)) + 2 * sp) % (2 * sp);
+      let n = 0;
+      for (let i = -2; n < max; i++) {
+        const s = off + i * sp;
+        if (s > L - 0.02) break;
+        if (s < 0.02) continue;
+        let acc = 0;
+        let j = 0;
+        while (j < lens.length - 1 && s > acc + lens[j]) acc += lens[j++];
+        d.subVectors(pts[j + 1], pts[j]).normalize();
+        p.copy(pts[j]).addScaledVector(d, s - acc);
+        q.setFromUnitVectors(up, d);
+        if (i & 1) q.multiply(q90);
+        im.setMatrixAt(n++, m.compose(p, q, one));
+      }
+      im.count = n;
+      im.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
+// A ROLDANA onde a corrente dobra: a roda de ferro e o garfo preso no teto (ou na parede). `axis` = o eixo da roda ('x' ou 'z'); `up` = a altura
+// do garfo acima do centro (0 = sem garfo). Vai no lote (parada).
+export function sheave(B: Batch, mat: THREE.Material, x: number, y: number, z: number, axis: 'x' | 'z', r = 0.17, up = 0.25) {
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.07, 10), mat);
+  w.rotation.set(axis === 'z' ? Math.PI / 2 : 0, 0, axis === 'x' ? Math.PI / 2 : 0);
+  w.position.set(x, y, z);
+  B.add(w);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 6), mat);
+  hub.rotation.copy(w.rotation);
+  hub.position.set(x, y, z);
+  B.add(hub);
+  if (up > 0)
+    for (const s of [-1, 1]) {
+      const ax = axis === 'x' ? s * 0.07 : 0;
+      const az = axis === 'z' ? s * 0.07 : 0;
+      B.add(stoneBox(axis === 'x' ? 0.03 : 0.08, up + 0.05, axis === 'z' ? 0.03 : 0.08, mat, x + ax, y + up / 2, z + az));
+    }
+}
+
+// O CONTRAPESO (uma geometria só, para mexer): três lingotes de ferro empilhados, a alça e o olhal em cima. O ponto (0, 0, 0) é o meio; a
+// corrente prende em (0, h/2 + 0.12, 0).
+export function counterweightGeometry(w = 0.5, h = 0.72) {
+  const g: THREE.BufferGeometry[] = [];
+  const bar = h / 3 - 0.025;
+  for (let k = 0; k < 3; k++) {
+    const b = new THREE.BoxGeometry(w - (k === 1 ? 0.04 : 0), bar, w - (k === 1 ? 0.04 : 0));
+    b.translate(0, -h / 2 + bar / 2 + k * (bar + 0.0375), 0);
+    g.push(b);
+  }
+  // o tirante que atravessa os lingotes (aparece nas frestas) e a alça
+  g.push(new THREE.BoxGeometry(0.06, h + 0.06, 0.06).translate(0, 0.03, 0));
+  g.push(new THREE.BoxGeometry(w * 0.6, 0.05, 0.08).translate(0, h / 2 + 0.03, 0));
+  g.push(new THREE.TorusGeometry(0.06, 0.018, 4, 8).translate(0, h / 2 + 0.11, 0));
+  const out = mergeAll(g);
+  return out;
+}
+function mergeAll(gs: THREE.BufferGeometry[]) {
+  const ng = gs.map((x) => {
+    const y = x.index ? x.toNonIndexed() : x;
+    y.deleteAttribute('uv');
+    return y;
+  });
+  const n = ng.reduce((a, x) => a + x.attributes.position.count, 0);
+  const pos = new Float32Array(n * 3);
+  const nor = new Float32Array(n * 3);
+  let o = 0;
+  for (const x of ng) {
+    pos.set(x.attributes.position.array as Float32Array, o * 3);
+    nor.set(x.attributes.normal.array as Float32Array, o * 3);
+    o += x.attributes.position.count;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  return geo;
+}
+
+// A CINZA no chão em volta do braseiro de vigília (pixel a pixel: grãos cinzentos, mais densos perto da pedra, e uns tocos pretos de carvão)
+let ashTex: THREE.Texture | null = null;
+function ashTexture() {
+  if (ashTex) return ashTex;
+  const S = 48;
+  const c = document.createElement('canvas');
+  c.width = S;
+  c.height = S;
+  const g = c.getContext('2d')!;
+  let s = 4471;
+  const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+  for (let i = 0; i < 700; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = (0.32 + Math.pow(rnd(), 1.8) * 0.66) * (S / 2);
+    const x = Math.round(S / 2 + Math.cos(a) * r);
+    const y = Math.round(S / 2 + Math.sin(a) * r);
+    // (mais denso junto da pedra, rareando para fora)
+    if (rnd() > 1.15 - r / (S / 2)) continue;
+    // (cinza baixo: na luz da chama, cinza clara virava pontinho laranja, e brasa no chão é outra coisa na gramática do jogo)
+    g.fillStyle = rnd() < 0.18 ? '#141418' : rnd() < 0.55 ? '#38373c' : '#4a4950';
+    g.fillRect(x, y, 1, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  ashTex = t;
+  return t;
+}
+
 // O BRASEIRO DE VIGÍLIA (a regra do capítulo 3, DESIGN.md §192): ARDE ENQUANTO ALGUÉM O ALIMENTA: o dado de Fogo parado na cesta, ou o ECO do dado
 // de Fogo que ficou nela. Diferente do braseiro dos capítulos 1 e 2 (o dado acende, queima e renasce na mão): aqui o dado não se consome; ele fica
 // na cesta, e é ele o fogo. Sem ninguém, a chama encolhe e apaga em `fade` segundos (a âncora que se vê: a chama descendo para dentro da cesta).
@@ -93,6 +240,23 @@ export interface Vigil {
 }
 export function vigilBrazier(kit: Kit, ctx: Ctx, x: number, z: number, o: { scale?: number; y0?: number; fade?: number; poolR?: number } = {}): Vigil {
   const b = makeBrazier(kit, ctx, x, z, false, o.scale ?? 1, o.y0 ?? 0, o.poolR ?? 1.9);
+  // A CARA DA VIGÍLIA (cenógrafo, 13/12): o mesmo braseiro (a gramática não muda: pé, cesta, brasas), mas sem óleo e de pé numa LAREIRA REDONDA de
+  // pedra lavrada, com a cinza velha de muitas vigílias espalhada em volta e um monte de cinza fria na cesta. Diz «aqui alguém ficou», não «acenda».
+  {
+    const y0 = o.y0 ?? 0;
+    const sc = o.scale ?? 1;
+    const M = c3Mats();
+    const hearth = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * sc, 0.66 * sc, 0.05, 12), M.dressed);
+    hearth.position.set(x, y0 + 0.025, z);
+    hearth.userData.merge = true;
+    kit.add(hearth, false);
+    kit.decal(1.9 * sc, 1.9 * sc, 'c3ash', ashTexture, x, y0 + 0.056, z, -Math.PI / 2, 0, (x * 7 + z * 3) % 6.28);
+    const heap = new THREE.Mesh(new THREE.ConeGeometry(0.13 * sc, 0.06 * sc, 7), M.ash);
+    heap.position.set(x + 0.03, y0 + 1.085 * sc, z - 0.02);
+    heap.userData.noCollide = true;
+    heap.userData.noShadow = true;
+    kit.group.add(heap);
+  }
   const FADE = o.fade ?? 1.6;
   let k = 0;
   let on = false;

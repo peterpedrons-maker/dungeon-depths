@@ -1618,8 +1618,7 @@ num dos três pratos.
   ~18 h; o explorador que mapeia os 83 estados ~27 min (3,3 vezes). O que a Casa lê no julgamento é só onde está o eco (7 configurações): a
   dificuldade é CHEGAR ao estado certo, por isso a sorte se mede como numa sala de espaço.
 - **Palavras:** nenhuma exigida (a escrita da porta, ACENDER e DE NOVO, já ensinadas, confirma o que a luz mostra).
-- **A folha em segredo:** o lugar está reservado embaixo do banco do fundo (`FOLHA` em `rooms/c3visita.ts`); o texto é do narrador e o jeito de achá-la
-  fica para quando ele existir.
+- **A folha em segredo (p28):** no chão, embaixo do banco do fundo, no canto (`FOLHA` em `rooms/c3visita.ts`), na sombra do assento e sem brilho. Vê-se olhando o vão de 2 a 4 m do banco; pega-se com «Pegar a folha». Longe de J e de PH, fora do caminho da solução (DESIGN.md §193).
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

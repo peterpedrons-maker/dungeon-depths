@@ -2,7 +2,7 @@
 // Algumas folhas foram ARRANCADAS e estão espalhadas pela Casa; achadas, voltam para o lugar. Na voz dela (às vezes certa, às vezes não), nos três
 // idiomas (src/i18n.ts): o inglês e o espanhol são a voz dela em cada língua, não tradução palavra por palavra.
 import { T, type Tx } from '../i18n';
-import { CAP2 } from '../scene/plan';
+import { CAP2, CAP3 } from '../scene/plan';
 
 // (cada folha: no máximo 13 linhas de 16 letras na página, NOS TRÊS IDIOMAS; o que passa disso é cortado. Se não couber, enxugar a tradução, nunca o português)
 export interface HerPage {
@@ -431,6 +431,25 @@ export const HER_PAGES: HerPage[] = [
       ? [
           T('Se eu soubesse o que fiz, saberia quanto falta.', "If I knew what I did, I'd know how much is left.", 'Si supiera lo que hice, sabría cuánto falta.'),
           T('Nem a pedra sabe. Ela também pergunta.', 'Not even the stone knows. It asks too.', 'Ni la piedra lo sabe. También pregunta.'),
+        ]
+      : [],
+  },
+  // ── CAPÍTULO 3 (docs/cap3/planta.md §7: 7 folhas, 2 no caminho, s7 e s14; 5 em segredos, s2, s4, s11, s13, s16). Só existem com `?cap3=1` (`CAP3`):
+  // sem corpo, o caderno não mostra o buraco nem conta a folha, e o jogo publicado continua com as do capítulo 2.
+  {
+    id: 'p28',
+    where: 'Temos Visita (cap. 3, s2; o segredo do enigmista, DESIGN.md §192): embaixo do banco do fundo, no canto (`FOLHA` em c3visita.ts), na ponta onde ela sentou',
+    // (força 0, E2: não fala do Escrivão. É daqui que vem o nome da sala, «Temos Visita»: a 1ª linha (os nomes são dela, docs/cap3/planta.md §4).
+    // Os três ecos mudos dos bancos (são três: os Escrivães 2 a 4, B5; [cenógrafo] a sala tem de manter TRÊS sentados). «Pontinhos» é o diminutivo
+    // dela, como o «risquinho» da p3. «Não sei se era dia» rima com o relato («Não sei mais que dia é»). ERRO PLANTADO, de leve: ela acha que
+    // «vieram ver»; eles não olham para ninguém (o pensamento do jogador ao chegar perto, «Nem me olham.»), e o capítulo é o das testemunhas que só
+    // repetem. O caderno não corrige; os ecos, sim. Nada do puzzle (não fala de fogo, porta nem eco do dado). Medida: 12 / 13 / 13 linhas de 16 letras)
+    body: CAP3
+      ? [
+          T('Temos visita.', 'We have company.', 'Tenemos visita.'),
+          T('São três, nos bancos. Feitos de pontinhos de luz.', 'Three of them, on the benches. Made of little dots of light.', 'Son tres, en los bancos. Hechos de puntitos de luz.'),
+          T('Dei bom dia. Não sei se era dia.', "I said good morning. Don't know if it was.", 'Dije buenos días. No sé si era de día.'),
+          T('Acho que vieram ver.', 'I think they came to watch.', 'Creo que vinieron a ver.'),
         ]
       : [],
   },

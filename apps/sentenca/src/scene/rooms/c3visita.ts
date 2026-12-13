@@ -16,15 +16,17 @@
 // DE NOVO apaga FE, e o julgamento recusa.)
 // A ARTE é básica e legível (o `cenografo` faz a fina). A FOLHA EM SEGREDO: o lugar fica embaixo do banco do fundo (FOLHA); o texto é do `narrador`.
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
+import { floorPlane, ST, stoneBox } from '../arch';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
-import { lightShaft } from '../fx';
+import { fineDust, lightShaft } from '../fx';
 import { makeEco, type EcoOpts } from '../ecos';
 import { planDoors } from '../plan';
-import { c3Mats, fixedChain, stretchChain, vigilBrazier, type Vigil } from './c3kit';
-import type { Box, Ctx, Rect, Room } from '../types';
+import { c3Mats, counterweightGeometry, runChain, sheave, vigilBrazier, type Vigil } from './c3kit';
+import type { Box, Ctx, Interactable, Rect, Room } from '../types';
+import { diary, diaryStore } from '../../story/diary';
+import { HER_PAGES } from '../../story/herpages';
 import { T } from '../../i18n';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
@@ -101,6 +103,11 @@ export function buildC3Visita(ctx: Ctx): Room {
   // o BIOMBO dentro da sala de dentro, logo depois da porta de pedra: entra-se num vestíbulo e se contorna o muro baixo (da porta não se vê FE, e o
   // dado de Fogo arremessado do salão pela porta aberta não chega lá: `verify_c3_visita`)
   wallBox(MU.xb, 0, MU.biombo.z - 0.2, MU.biombo.x1, 3.2, MU.biombo.z + 0.2, M.dressed);
+  // (cenógrafo, 13/12) o biombo com cara de peça feita: o rodapé, a capa que sai um dedo, e a ponta de pedra lavrada onde se contorna
+  B.stone(MU.biombo.x1 - MU.xb, 0.22, 0.52, M.dressed, (MU.xb + MU.biombo.x1) / 2, 0.11, MU.biombo.z);
+  B.stone(MU.biombo.x1 - MU.xb + 0.08, 0.14, 0.54, M.dressed, (MU.xb + MU.biombo.x1 + 0.08) / 2, 3.27, MU.biombo.z);
+  B.stone(0.24, 3.2, 0.5, M.dressed, MU.biombo.x1 - 0.08, 1.6, MU.biombo.z);
+  boxes.push({ min: V(MU.xb, 0, MU.biombo.z - 0.27), max: V(MU.biombo.x1 + 0.04, 3.34, MU.biombo.z + 0.27) });
   // a moldura da seteira e da porta de pedra (pedra lavrada)
   // (cada peça da moldura entra na colisão: o jogador e o dado batem nela)
   const frame = (w: number, h: number, d: number, x: number, y: number, z: number) => {
@@ -112,6 +119,17 @@ export function buildC3Visita(ctx: Ctx): Room {
   frame(0.16, 0.22, DP.z1 - DP.z0 + 0.36, MU.xa - 0.06, DP.alto + 0.11, (DP.z0 + DP.z1) / 2);
   frame(0.12, SE.y1 - SE.y0 + 0.3, 0.12, MU.xa - 0.04, (SE.y0 + SE.y1) / 2, SE.z0 - 0.06);
   frame(0.12, SE.y1 - SE.y0 + 0.3, 0.12, MU.xa - 0.04, (SE.y0 + SE.y1) / 2, SE.z1 + 0.06);
+  // (cenógrafo) a verga e o peitoril da seteira, rentes (o peitoril é chanfrado para baixo: o dado não para nele), e a fuligem velha que a
+  // luz de tantas vigílias deixou em cima da fresta, do lado de dentro (a fumaça passava por ela)
+  B.stone(0.1, 0.16, 0.52, M.dressed, MU.xa - 0.03, SE.y1 + 0.23, (SE.z0 + SE.z1) / 2);
+  {
+    const sill = stoneBox(0.1, 0.12, 0.52, M.dressed, 0, 0, 0);
+    sill.rotation.z = 0.5;
+    sill.position.set(MU.xa - 0.02, SE.y0 - 0.1, (SE.z0 + SE.z1) / 2);
+    B.add(sill);
+    boxes.push({ min: V(MU.xa - 0.1, SE.y0 - 0.2, SE.z0 - 0.15), max: V(MU.xa, SE.y0, SE.z1 + 0.15) });
+  }
+  kit.soot(MU.xb, SE.y1 - 0.2, (SE.z0 + SE.z1) / 2, 1, 0, 0.7, 1.6);
   // a luz DENTRO da seteira (quando FE arde, a fresta brilha dos dois lados)
   const slitGlow = new THREE.Mesh(new THREE.PlaneGeometry(SE.z1 - SE.z0, SE.y1 - SE.y0), new THREE.MeshBasicMaterial({ color: 0xffb02e, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
   slitGlow.rotation.y = Math.PI / 2;
@@ -124,24 +142,62 @@ export function buildC3Visita(ctx: Ctx): Room {
   kit.group.add(slab);
   const slabBox: Box = { min: V(MU.xa, 0, DP.z0), max: V(MU.xb, DP.alto, DP.z1) };
   // o contrapeso dela, no salão, ao lado (desce quando a porta sobe), na corrente da placa PH
-  const cw = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.5), M.iron);
+  // (cenógrafo, 13/12) o mesmo contrapeso da Vertigem, no trilho dele (o rasgo e as guias), e as correntes que correm (`c3kit.runChain`)
+  const cw = new THREE.Mesh(counterweightGeometry(), M.iron);
   cw.position.set(MU.xa - 0.4, 3.6, DP.z1 + 1.0);
   kit.group.add(cw);
   rects.push([MU.xa - 0.7, DP.z1 + 0.7, MU.xa, DP.z1 + 1.3]);
-  const cwChain = stretchChain(kit, M.iron);
+  const cwChain = runChain(kit, M.chain, { max: 50 });
+  {
+    const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 3.6), new THREE.MeshBasicMaterial({ color: 0x07090e }));
+    slot.position.set(MU.xa - 0.012, 0.95 + 1.8, DP.z1 + 1.0);
+    slot.rotation.y = -Math.PI / 2;
+    slot.userData.noPlan = true;
+    kit.group.add(slot);
+    for (const sg of [-1, 1]) B.stone(0.08, 3.7, 0.06, M.chain, MU.xa - 0.04, 0.95 + 1.85, DP.z1 + 1.0 + sg * 0.34);
+    B.stone(0.14, 0.12, 0.8, M.dressed, MU.xa - 0.07, 0.89, DP.z1 + 1.0);
+    boxes.push({ min: V(MU.xa - 0.14, 0.83, DP.z1 + 0.6), max: V(MU.xa, 4.7, DP.z1 + 1.4) }); // (o batente e as guias, para o dado)
+  }
+  const CWS = V(MU.xa - 0.4, CEIL_Y - 0.12, DP.z1 + 1.0); // (a roldana do contrapeso)
+  sheave(B, M.chain, CWS.x, CWS.y, CWS.z, 'x', 0.17, 0.2);
+  const guide = (x: number, z: number) => {
+    B.stone(0.2, 0.16, 0.2, M.chain, x, 0.08, z);
+    B.stone(0.28, 0.03, 0.28, M.chain, x, 0.015, z);
+    boxes.push({ min: V(x - 0.1, 0, z - 0.1), max: V(x + 0.1, 0.16, z + 0.1) });
+  };
+  const runs: { ch: ReturnType<typeof runChain>; pts: THREE.Vector3[]; k: () => number }[] = [];
   {
     const p = PL('PH');
-    fixedChain(kit, M.iron, [V(p.x + 0.78, 0.1, p.z), V(p.x + 0.78, CEIL_Y, p.z), V(MU.xa - 0.4, CEIL_Y, DP.z1 + 1.0)]);
-    B.stone(0.3, 0.2, 0.3, M.iron, MU.xa - 0.4, CEIL_Y + 0.05, DP.z1 + 1.0);
+    guide(p.x + 0.78, p.z);
+    const top = V(p.x + 0.78, CEIL_Y - 0.12, p.z);
+    sheave(B, M.chain, top.x, top.y, top.z, 'z', 0.12, 0.2);
+    runs.push({ ch: runChain(kit, M.chain, { max: 140 }), pts: [V(p.x + 0.78, 0.12, p.z), top.clone().setY(top.y + 0.12), CWS.clone().setY(CWS.y + 0.17).setX(CWS.x + 0.02)], k: () => plates.PH.k });
     const j = PL('J');
     // a corrente de J sobe à trava da porta de saída
-    fixedChain(kit, M.iron, [V(j.x, 0.1, j.z + 0.78), V(j.x, 3.6, j.z + 0.78), V(X0 + 0.3, 3.6, ex.at + 1.0)]);
+    guide(j.x, j.z + 0.78);
+    // (cenógrafo) como as outras: sobe ao teto, corre por ele e desce pela parede até a trava (a 3,6 m, rente à parede, ela desenhava uma forca
+    // em cima da porta)
+    sheave(B, M.chain, j.x, CEIL_Y - 0.12, j.z + 0.78, 'x', 0.12, 0.2);
+    sheave(B, M.chain, X0 + 0.2, CEIL_Y - 0.12, ex.at + 1.0, 'z', 0.12, 0.2);
+    B.stone(0.06, 0.24, 0.3, M.chain, X0 + 0.03, 3.6, ex.at + 1.0); // (a trava, na parede)
+    B.stone(0.2, 0.05, 0.05, M.chain, X0 + 0.1, 3.6, ex.at + 1.0);
+    runs.push({ ch: runChain(kit, M.chain, { max: 110 }), pts: [V(j.x, 0.12, j.z + 0.78), V(j.x, CEIL_Y, j.z + 0.78), V(X0 + 0.2, CEIL_Y, ex.at + 1.0), V(X0 + 0.2, 3.62, ex.at + 1.0)], k: () => plates.J.k });
   }
 
   // ══ OS BANCOS DAS VISITAS (encostados na parede sul do salão) e os ECOS MUDOS sentados neles ══
+  // (cenógrafo, 13/12) bancos de verdade: o assento de pedra lavrada em três pés, com o vão escuro embaixo (é lá que fica a folha, no do fundo),
+  // e a beirada gasta. A colisão continua a caixa inteira (o dado não entra embaixo e não fica preso lá)
   for (const [za, zb] of BENCHES) {
-    B.stone(0.6, 0.42, za - zb, M.dressed, X0 + 0.75, 0.21, (za + zb) / 2);
-    kit.contact(X0 + 0.75, (za + zb) / 2, 1.0, za - zb + 0.3);
+    const cxB = X0 + 0.75;
+    B.stone(0.64, 0.1, za - zb, M.dressed, cxB, 0.37, (za + zb) / 2);
+    B.stone(0.1, 0.05, za - zb - 0.06, M.dressed, cxB + 0.3, 0.335, (za + zb) / 2); // (a beirada de baixo do assento)
+    for (const zl of [za - 0.22, (za + zb) / 2 + 0.3, zb + 0.18]) B.stone(0.46, 0.32, 0.18, M.dressed, cxB - 0.02, 0.16, zl);
+    const under = new THREE.Mesh(new THREE.PlaneGeometry(za - zb, 0.32), new THREE.MeshBasicMaterial({ color: 0x07090e }));
+    under.rotation.y = Math.PI / 2;
+    under.position.set(cxB - 0.24, 0.16, (za + zb) / 2);
+    under.userData.noPlan = true;
+    kit.group.add(under);
+    kit.contact(cxB, (za + zb) / 2, 1.0, za - zb + 0.3);
     rects.push([X0, zb, X0 + 1.05, za, 0.42]);
     boxes.push({ min: V(X0, 0, zb), max: V(X0 + 1.05, 0.42, za) });
   }
@@ -162,13 +218,32 @@ export function buildC3Visita(ctx: Ctx): Room {
   upd.push((_dt, t) => {
     for (const f of figs) f.update(t);
   });
-  // (o lugar da FOLHA em segredo, embaixo do banco do fundo: um vão escuro entre os pés do banco; a folha e o jeito de achá-la ficam para depois)
+  // A FOLHA p28 (o texto é do narrador, story/herpages.ts): no chão, embaixo do banco do fundo, na ponta do canto, entre os dois pés de lá. Sem
+  // brilho nenhum: um papel pálido na sombra do assento, que só se vê agachando o olhar perto do banco (cenógrafo, 13/12; longe de J e de PH)
+  const interactables: Interactable[] = [];
   {
-    const gap = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.28), new THREE.MeshBasicMaterial({ color: 0x05070c }));
-    gap.rotation.y = Math.PI / 2;
-    gap.position.set(X0 + 1.06, FOLHA.y + 0.05, FOLHA.z);
-    gap.userData.noPlan = true;
-    kit.group.add(gap);
+    const P28 = HER_PAGES.find((pg) => pg.id === 'p28');
+    let taken = (diaryStore.get().pages ?? []).includes('p28');
+    if (P28 && P28.body.length > 0) {
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.005, 0.26), lambert(null, 0xb9b3a2));
+      leaf.position.set(FOLHA.x + 0.12, 0.006, FOLHA.z + 0.12);
+      leaf.rotation.set(0, 0.42, 0.015);
+      leaf.userData.noCollide = true;
+      kit.group.add(leaf);
+      leaf.visible = !taken;
+      interactables.push({
+        pos: leaf.position.clone(),
+        r: 1.5,
+        label: T('Pegar a folha', 'Take the page', 'Tomar la hoja'),
+        enabled: () => !taken,
+        use: () => {
+          taken = true;
+          leaf.visible = false;
+          diary.addPage('p28');
+          ctx.sfx('gem');
+        },
+      });
+    }
   }
 
   // ══ OS BRASEIROS (todos de vigília) ══
@@ -189,8 +264,12 @@ export function buildC3Visita(ctx: Ctx): Room {
   const EIN = V(X0 + 0.06, 3.4, ex.at); // a verga da porta de saída, por dentro do salão (acima da pedra de fecho do arco)
   const shaft = lightShaft(kit.group, V(MU.xa - 0.05, 1.75, (SE.z0 + SE.z1) / 2), EIN.clone().setX(EIN.x + 0.1), 0.1, 0.42, 0xffc070, 0);
   const shaftMat = shaft.material as THREE.ShaderMaterial;
+  // (cenógrafo) a poeira que se vê só dentro do feixe, quando ele existe
+  const beamDust = fineDust(kit.group, V(MU.xa - 0.1, 1.75, (SE.z0 + SE.z1) / 2), EIN.clone().setX(EIN.x + 0.3), 0.08, 0.36, 110, 0xf0d8a8, 0.8);
+  beamDust.visible = false;
   const doorLight = kit.light(X0 + 0.7, 3.0, ex.at, 0xffa040, 0);
-  // (a frase: provisória, o `narrador` revisa; DESIGN.md §192)
+  // (a frase: conferida pelo `narrador`, 13/12, fica. Uma ordem, verbo primeiro; o DE NOVO no fim vale para a frase inteira (LINGUA.md, «um verbo
+  // no lugar da marca»): a linha 3 do altar, «VOCÊ ACENDER DE NOVO BOATO», sem o VOCÊ e sem a marca. Não é exigida; DESIGN.md §192)
   const ins = kit.inscribe({ words: ['acender', 'denovo'], x: EIN.x, y: EIN.y, z: EIN.z, nx: 1, nz: 0, size: 0.42, hidden: true, plaque: true });
   let readK = 0; // 0 = a porta escura .. 1 = a escrita acesa (FE ardendo, alimentado)
   const setRead = (k: number) => {
@@ -199,9 +278,29 @@ export function buildC3Visita(ctx: Ctx): Room {
     ins.hidden = k < 0.5;
     shaftMat.uniforms.uK.value = 0.11 * k;
     shaft.visible = k > 0.01;
+    beamDust.visible = k > 0.3;
     doorLight.intensity = 9 * k;
     (slitGlow.material as THREE.MeshBasicMaterial).opacity = 0.75 * Math.max(k, FE.k * 0.4);
   };
+
+  // ══ O DESGASTE E O DIA A DIA (cenógrafo, 13/12): o caminho gasto da entrada ao fundo e à porta de pedra, o chão mais gasto diante dos bancos (os
+  // pés de quem esperou), a fuligem das tochas e, na ponta do banco da frente, a tigela e o toco de vela de quem esperou ══
+  kit.wear([[SALA.caixa.entrada, Z1], [-0.4, -5], [-1.0, -11.4]], 1.2);
+  kit.wear([[0.2, -0.4], [MU.xa - 0.4, (DP.z0 + DP.z1) / 2]], 0.9);
+  kit.wear([[-1.6, -5.6], [PL('J').x + 0.9, PL('J').z]], 0.9);
+  for (const [za, zb] of BENCHES) kit.wear([[X0 + 1.45, za - 0.2], [X0 + 1.45, zb + 0.2]], 0.7);
+  for (const [x, z, nx, nz] of [[-3.0, Z1 - 0.05, 0, -1], [-3.0, Z0 + 0.25, 0, 1], [X0 + 0.05, -4.2, 1, 0], [X1 - 0.05, -12.0, -1, 0]] as const) kit.soot(x, 2.65, z, nx, nz, 0.7, 1.5);
+  {
+    const clay = new THREE.MeshLambertMaterial({ color: 0x6a5a4a });
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.08, 0.08, 8, 1, true), clay);
+    bowl.position.set(X0 + 0.7, 0.46, -6.25);
+    bowl.userData.noCollide = true;
+    kit.add(bowl, false);
+    const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.07, 6), new THREE.MeshLambertMaterial({ color: 0xb8b09a }));
+    wax.position.set(X0 + 0.62, 0.455, -2.15);
+    wax.userData.noCollide = true;
+    kit.add(wax, false);
+  }
 
   // ══ A LUZ DO SALÃO ══
   kit.torch(-3.0, 2.3, Z1 - 0.05, 0, -1, 0.4);
@@ -218,13 +317,18 @@ export function buildC3Visita(ctx: Ctx): Room {
   let solved = false;
   let judged = false; // (o dado em J: a Casa já leu este pouso)
   let locked = false; // (o jogador trancado dentro: a recusa já foi pedida)
+  let viuEcos = false; // (o pensamento diante dos ecos sentados, uma vez: narrador)
   const setH = (k: number) => {
     hK = k;
     slab.position.y = (DP.alto + 0.1) / 2 + k * (DP.alto + 0.2);
     slab.visible = k < 0.98;
     slabBox.max.y = k > 0.6 ? 0 : DP.alto;
     cw.position.y = 3.6 - 2.2 * k;
-    cwChain.set(V(cw.position.x, cw.position.y + 0.35, cw.position.z), V(cw.position.x, CEIL_Y, cw.position.z));
+    {
+      const a = CWS.clone().setY(CWS.y - 0.17);
+      const b = V(cw.position.x, cw.position.y + 0.47, cw.position.z);
+      cwChain.set([a, b], a.distanceTo(b));
+    }
   };
   const setE = (k: number) => {
     eK = k;
@@ -258,7 +362,7 @@ export function buildC3Visita(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Temos Visita',
-    subtitle: T('Bancos de pedra, frios.', 'Cold stone benches.', 'Bancos de piedra, fríos.'),
+    subtitle: T('Uma sala de espera.', 'A waiting room.', 'Una sala de espera.'), // (narrador, 13/12: o lugar; o nome dela, «Temos Visita», vem da folha p28)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -274,6 +378,7 @@ export function buildC3Visita(ctx: Ctx): Room {
     ambient: { color: 0x44587e, intensity: 0.9 },
     boxes: [...boxes, slabBox, ...kit.boxes],
     sockets: Object.values(vig).map((v) => v.b.socket),
+    interactables,
     ambience: { size: 0.75 },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(eK > 0.85)];
@@ -301,6 +406,7 @@ export function buildC3Visita(ctx: Ctx): Room {
       kit.tick(dt, t);
       for (const f of upd) f(dt, t);
       for (const p of Object.values(plates)) p.update(dt);
+      for (const r of runs) r.ch.set(r.pts, -1.4 * r.k());
       for (const v of Object.values(vig)) v.update(dt, t);
       // a porta de pedra: sobe enquanto PH está afundada (~1,1 s), desce em ~1 s
       const ht = plates.PH.down ? 1 : 0;
@@ -317,6 +423,12 @@ export function buildC3Visita(ctx: Ctx): Room {
       if (solved && eK < 1) setE(Math.min(1, eK + dt / 1.4));
       if (!ctx.here()) return;
       const p = ctx.player.pos;
+      // O PENSAMENTO DIANTE DOS ECOS (narrador, 13/12): de perto dos bancos, a 1ª vez. Os primeiros ecos mudos do jogo; testemunhas que não olham
+      // (o tema do capítulo). A folha p28, embaixo do banco do fundo, acha que «vieram ver»: o caderno não corrige, eles corrigem. Nada do puzzle
+      if (!viuEcos && p.x < X0 + 2.6 && BENCHES.some(([za, zb]) => p.z < za + 0.5 && p.z > zb - 0.5)) {
+        viuEcos = true;
+        ctx.say([{ who: 'thought', text: T('Nem me olham.', "They don't even look at me.", 'Ni me miran.') }], { block: false });
+      }
       // TRANCADO: a porta de pedra fechou com o jogador dentro (ele mesmo a fechou: o eco que a segurava se desfez, ou o dado saiu de PH)
       if (!locked && !solved && hK < 0.05 && inside(p.x)) {
         locked = true;

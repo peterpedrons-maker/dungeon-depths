@@ -528,6 +528,14 @@ folhas muda.
   | pt | en | es |
   |---|---|---|
   | Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. | A voice repeated something I said. I was alone when I said it. | Una voz repitió algo que dije. Estaba sola cuando lo dije. |
+
+  A 1ª em segredo, **p28** (s2 «Temos Visita», embaixo do banco do fundo; narrador, 13/12; força 0, não fala do Escrivão). É dela que vem o nome
+  da sala. Erro plantado de leve: ela acha que os ecos «vieram ver»; eles não olham para ninguém (o pensamento do jogador ali: «Nem me olham.»).
+  São três sentados, os Escrivães 2 a 4 (B5): a sala mantém três.
+
+  | pt | en | es |
+  |---|---|---|
+  | Temos visita. / São três, nos bancos. Feitos de pontinhos de luz. / Dei bom dia. Não sei se era dia. / Acho que vieram ver. | We have company. / Three of them, on the benches. Made of little dots of light. / I said good morning. Don't know if it was. / I think they came to watch. | Tenemos visita. / Son tres, en los bancos. Hechos de puntitos de luz. / Dije buenos días. No sé si era de día. / Creo que vinieron a ver. |
 - **Gemas 3, furos 5.**
 
 ### F4. Capítulo 4 · Troca · «TROCAR ALGUÉM VOCÊ BOATO» (o nome) · A VIRADA · 17 salas
