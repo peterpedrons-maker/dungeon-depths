@@ -153,3 +153,35 @@ Vestíbulo, Biblioteca, Ponte de Frases, Ponte de Madeira, Escadaria, Lei Pequen
 mecanismos (1,1 s ou 1,07 s cada) são cada um de uma sala: porta (Balança Acesa), prato (Balança), corrente (Volta à Biblioteca), ponte levadiça,
 canaletas (Fogo que Corre), frase pegando fogo (Tribunal), lampião da lousa (A Lousa), o dado no braseiro (O Poço), fagulhas no estandarte
 (Claustro do Vento), braseiro da Chama Curta, o cesto na roda (O Contrapeso). O resto como na v2.
+
+## Versão 4 (13/12): roteiro do Pedro, aprovado
+
+O Pedro achou que as versões 1 a 3 não contavam uma história (colagem de lugares) e ditou o trailer passo a passo; esta é a versão organizada
+e aprovada por ele. Mais curto (~1:18). Tudo pelos olhos do jogador. Só dois textos («Learn it.» sai).
+
+| Tempo | Plano |
+|---|---|
+| 0:00–0:03 | preto; vento baixo e goteiras |
+| 0:03–0:06 | o dado caindo pelo poço, só ele e a luz lá em cima (o Escrivão NUNCA aparece); a câmera acompanha a queda |
+| 0:06 | corte seco para o preto com o som de impacto (não se vê o dado chegar ao chão) |
+| 0:07–0:10 | no preto: «You were sentenced in a language you cannot read.» |
+| 0:10–0:15 | o dado na mão, de frente, olhando para o jogador; o balão escreve três ou quatro glifos; o quase-sorriso |
+| 0:15–0:21 | três braseiros em três salas: o dado é jogado, o braseiro acende, o som do fogo; a tela «salta» de um para o outro, o mesmo gesto nos três |
+| 0:21–0:25 | uma lousa: as casas acendem, dá certo |
+| 0:25–0:29 | o Peso numa placa de pressão: a placa afunda, algo se move |
+| 0:29–0:35 | uma frase na parede com a última palavra faltando; o jogador escreve com o giz, traço a traço; a frase inteira acende como no jogo. Frase criada só para o trailer (não é de nenhuma sala) |
+| 0:35–0:38 | a câmera vira para a porta, que sobe com som de pedra; um baque no alto; corte para o preto |
+| 0:38–0:41 | «Go deeper.» |
+| 0:41–0:46 | em silêncio, passos lentos: a descida do capítulo 1 para o 2, sem tremor, a cor mudando do quente para o frio |
+| 0:46–0:49 | fade para o nicho do fim do capítulo 1: o brilho em que o dado ganha o Peso (curto, sem mostrar o dado entrando) |
+| 0:49–0:55 | três lugares fundos, ~2 s cada: o penhasco do cap. 5, os ecos andando ao longe no cap. 3 (sem conversa), as lâminas do cap. 6 |
+| 0:55–1:00 | o jogador anda pelo corredor que se desfaz em glifos |
+| 1:00–1:02 | uma luz forte toma a tela e, de repente, tudo apaga |
+| 1:02–1:07 | escuro total, só o dado na mão com brilho fraco e os passos ecoando, como se andasse sobre o abismo |
+| 1:07–1:09 | a tela treme; os passos param; silêncio total |
+| 1:09–1:15 | a revelação cerimonial do Juiz, por partes: linhas de luz sobem pela pedra e mostram pedaços da cátedra (nunca inteira); o losango acende e a luz dele se mexe como uma boca enquanto talha uma linha de escrita |
+| 1:15–1:18 | corte seco para o preto, um baque grave, o logo SENTENÇA e «Coming soon» |
+
+Som (pedido do Pedro): boa parte do trailer com a MESMA música do jogo, a que o jogo já toca; no escuro (a descida, o abismo, o Juiz) sem
+música nenhuma, só passos e silêncio; um efeito sonoro de revelação quando o Juiz surge; os efeitos do próprio jogo (fogo, pedra, porta,
+impacto, giz, passos).
