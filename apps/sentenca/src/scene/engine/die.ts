@@ -14,6 +14,7 @@ import type { Place } from '../place';
 import type { Connector } from '../connector';
 import type { Tool } from './api';
 import { PAINEL, type PainelApi } from './painel';
+import { ecoAoRecolher } from './eco';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface DieCtx {
@@ -382,17 +383,24 @@ export function createDieThrow(cx: DieThrowCtx) {
     sfx.play('throw', 0.4);
   };
 
+  // (§192) o jogador recolhe: com a face DE NOVO na mão e o dado parado numa sala que ecoa, fica o eco (engine/eco.ts)
   const place = () => {
     if (!cx.hasDie || cx.tool !== 'die') return;
     if (cx.dieState === 'hand') placeDie();
-    else recall();
+    else {
+      ecoAoRecolher();
+      recall();
+    }
   };
 
   const action = () => {
     if (cx.interact()) return; // algo ao alcance (a porta, o giz no chão)? usa isso em vez de arremessar
     if (!cx.hasDie || cx.tool !== 'die') return;
     if (cx.dieState === 'hand') throwDie();
-    else recall();
+    else {
+      ecoAoRecolher();
+      recall();
+    }
   };
 
   const selectFace = (n: number) => {

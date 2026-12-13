@@ -574,7 +574,9 @@ console.log('  (7) o fim do capítulo (o altar do Eco, a linha 2, a placa, a pas
   // a passagem
   const fr = code(rd('../src/scene/engine/frame.ts'));
   const ps = code(rd('../src/scene/engine/passage.ts'));
-  check(/if \(fim2\) startPassage\('fim', 2\)/.test(fr) && /onChapterCard\?\.\(\{ n, kind: 'close' \}\)/.test(ps) && /fecho\?\.pende\?\.\(\)/.test(ps), 'pela porta, a passagem de fecho: a Casa pende, a balança oscila e volta ao IGUAL, o cartão «DOIS · A Medida» com a linha 2, e a tela de fim (nenhuma sala do capítulo 3)');
+  // (§191: o cartão por cima da imagem, `showCard`; sem a descida do capítulo 3 depois, ele fica e a tela de fim vem por cima; com ?cap3=1 a passagem
+  // continua andando pela descida «Até a Rocha»)
+  check(/if \(fim2\) startPassage\('fim', 2\)/.test(fr) && /showCard\(n, 'close', stay\)/.test(ps) && /const stay = p\.mode === 'fim' && p\.cont < 0/.test(ps) && /fecho\?\.pende\?\.\(\)/.test(ps), 'pela porta, a passagem de fecho: a Casa pende, a balança oscila e volta ao IGUAL, o cartão «DOIS · A Medida» com a linha 2 por cima da imagem, e a tela de fim (sem o ?cap3=1; com ele, a descida do capítulo 3)');
   // a geometria do altar e da placa
   const AL = SALA.altar;
   const S = SALA.sala;

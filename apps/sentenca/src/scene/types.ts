@@ -153,6 +153,15 @@ export interface Ctx {
     readonly vel: THREE.Vector3; // velocidade (m/s), enquanto voa
     readonly R: number;
   };
+  // (DESIGN.md §192) O ECO (engine/eco.ts): a cópia do dado que ficou onde ele foi recolhido com a face DE NOVO na mão. Para a sala, é um dado
+  // PARADO em `pos` (local) com a face `face` (2 pesa, 3 mantém o fogo; 1 não faz nada). `here` = o eco (um só no mundo) está nesta sala. `clear`:
+  // a sala recomeçou e o eco vai junto (a recusa já o leva; o `reset()` da sala chama)
+  eco: {
+    readonly here: boolean;
+    readonly face: number;
+    readonly pos: THREE.Vector3;
+    clear(): void;
+  };
   chalk: {
     dotsOn(surface: THREE.Object3D): ChalkDot[];
     clear(surface: THREE.Object3D): number; // (DESIGN.md §139) a Casa apaga o giz desta superfície (devolve quantos pontinhos saíram)
@@ -215,6 +224,8 @@ export interface Room {
   ambient: { color: number; intensity: number };
   boxes: Box[]; // sólidos para o dado
   sockets?: Socket[]; // pontos de encaixe ao posicionar o dado
+  // (DESIGN.md §192) esta sala ECOA: recolher o dado parado com a face DE NOVO na mão deixa o eco (engine/eco.ts). As salas do capítulo 3 em diante
+  eco?: boolean;
   // (DESIGN.md §184, só com ?painel=1) AUTO-MIRA: false = desligada na sala inteira; ou os parâmetros dela aqui (raio em m, ângulo em graus).
   // Alvos: os `sockets` com r > 0 e sem `autoAim: false`, os objetos com `userData.alvos` (casas de lousa, placas) e estes `alvos()` (locais)
   autoAim?: false | { raio?: number; ang?: number };
@@ -250,7 +261,13 @@ export interface Room {
   // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
   // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
   linkedEntry?: boolean;
-  passage?: PassageRig; // (a sala de passagem entre capítulos: o Poço de Carga)
+  passage?: PassageRig; // (a sala de passagem entre capítulos: o Poço de Carga; a descida «Até a Rocha», do 2 para o 3)
+  // (DESIGN.md §191) A COR NO CAMINHO: uma sala que liga dois capítulos diz, pelo ponto (local, pés em `feet`), quanto da paleta de um já passou
+  // para a do outro (k = 0 só `de`, 1 só `para`); o motor mistura as duas em pontilhado. Sem isto, a paleta é a de `chapter`
+  paleta?(x: number, z: number, feet: number): { de: number; para: number; k: number };
+  // (DESIGN.md §191) depois de montar o mundo, o motor diz se há uma sala depois desta na lista (a descida do capítulo 3 tampa a boca do túnel
+  // enquanto a sala seguinte não existe)
+  seguinte?(tem: boolean): void;
   // (DESIGN.md §161) A SALA DO FIM DE UM CAPÍTULO SEM A SALA SEGUINTE (a Balança Grande, o fim do capítulo 2): na passagem de fecho (`'fim'`), o
   // olhar volta para `olhar` (local) e, no tremor da Casa, `pende()` (as balanças oscilam e voltam ao IGUAL)
   fecho?: { olhar: THREE.Vector3; pende?(): void };
@@ -280,6 +297,9 @@ export interface PassagePoint {
   feet: number;
 }
 export interface PassageRig {
+  // o capítulo que esta descida ABRE (padrão 2, o Poço de Carga). A do 3 («Até a Rocha», DESIGN.md §191) não tem cena própria na entrada: ela é o
+  // caminho do fecho do capítulo 2, que continua andando por ela; o `meio` dela é onde o título do capítulo novo aparece, perto do pé da escada
+  abre?: number;
   patamar: PassagePoint & { olhar: THREE.Vector3 }; // onde o jogador para, na beira, e para onde olha (para baixo)
   caminho: PassagePoint[]; // a descida, do patamar ao pé da escada
   meio: PassagePoint & { olhar: THREE.Vector3 }; // de onde se olha para cima, e para onde

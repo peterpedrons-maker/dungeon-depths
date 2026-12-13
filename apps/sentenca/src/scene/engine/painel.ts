@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import type { DieState, Painel, PainelAlvo, Room } from '../types';
 import type { Place } from '../place';
 import type { Tool } from './api';
+import { ecoAoRecolher } from './eco';
 
 // (pedido do Pedro, 09/12: vira o PADRÃO para todos; `?painel=0` desliga, só para teste)
 export const PAINEL = typeof location !== 'undefined' && new URLSearchParams(location.search).get('painel') !== '0';
@@ -320,7 +321,10 @@ export function createPainel(cx: PainelCtx) {
       if (cx.dieState === 'hand') c.handFrames++;
       else {
         c.handFrames = 0;
-        if (cx.dieState === 'flying' || cx.dieState === 'rest') cx.recall();
+        if (cx.dieState === 'flying' || cx.dieState === 'rest') {
+          ecoAoRecolher(); // (§192: com o DE NOVO na mão, fica o eco)
+          cx.recall();
+        }
       }
       if (c.handFrames >= 2 && c.k >= 1 && !cx.busy()) {
         const a = c.pend;

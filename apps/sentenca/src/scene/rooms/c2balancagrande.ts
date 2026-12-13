@@ -39,7 +39,7 @@ import { lisaMat } from './c2cestos';
 import { ropeMat0 } from './c2lousapedra';
 import { shotGate, slopedWall, stairs } from './shell';
 import { bronzeMats, buildSalao, dressArmacao, dressBeam, GALERIA, mergeFlatSince, plateReveal, tabuaMat } from './c2salao';
-import { PLANTA_ON, planDoors } from '../plan';
+import { CAP3, PLANTA_ON, planDoors } from '../plan';
 import { makeAltarEco } from './c2altareco';
 import { salaoAmbience } from './c2salaoSom';
 import { plateTexture } from '../textures';
@@ -155,7 +155,8 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
   const BOCA = { x0: VA.x - VA.w / 2, x1: -4.6, y0: PAT + 0.02, y1: VA.y + VA.h };
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT, h: TETO - PAT, wallMat: M.wall, uvScale: ST, thick: TW, holes: [{ x: (BOCA.x0 + BOCA.x1) / 2, y: BOCA.y0 - PAT, w: BOCA.x1 - BOCA.x0, h: BOCA.y1 - BOCA.y0 }] });
   // a PORTA no fundo (a leste), no chão: a saída do capítulo (abre com o dado de Peso na PLACA, depois do altar do Eco)
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, y0: 0, h: TETO, lamps: 1, connected: false, wallMat: M.wall, uvScale: ST, thick: TW, frame: doorFrame('B', 0, X0, X1, Z0, Z1) });
+  // (sem o capítulo 3, o corredor da porta acaba na luz do fim da demonstração; com ?cap3=1 ele desemboca na descida «Até a Rocha», DESIGN.md §191)
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, y0: 0, h: TETO, lamps: 1, connected: CAP3, wallMat: M.wall, uvScale: ST, thick: TW, frame: doorFrame('B', 0, X0, X1, Z0, Z1) });
 
   // ══ O PATAMAR (o bloco embaixo, a guarda) E A ESCADA (rente à parede da direita, desce 4 m) ══
   wallBox(PX0, PZ, X1, Z1, 0, PAT - 0.005, M.dressed);

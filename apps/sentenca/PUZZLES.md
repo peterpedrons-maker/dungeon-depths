@@ -1558,6 +1558,69 @@ num dos três pratos.
   vão que vem da grade da sala 42. O altar fica na parede da esquerda, embaixo da lei (o bloco de pedra, por ora).
 - **Palavras:** CRIME, PENA, IGUAL, E, GRANDE, PEQUENO, UM a CINCO, CONFIRMADO, BOATO, VERDADE e TODOS (todas já ensinadas).
 
+## CAPÍTULO 3 · ECO (em construção; só com `?cap3=1`; a planta em `docs/cap3/planta.md`; DESIGN.md §191 e §192)
+
+### O Eco (a face 1, o glifo DE NOVO): as regras (`src/scene/engine/eco.ts`; `tools/verify_eco.mjs`)
+- **Como nasce:** com o dado PARADO numa sala do capítulo 3, escolha a face DE NOVO na mão (a tecla 1, a roda do mouse ou o botão GIRAR, com o dado
+  ainda lá fora) e RECOLHA (E, clique, o botão de posicionar ou RECOLHER no celular). O dado volta para a mão e, no lugar dele, fica o **eco**: um
+  dado de pontos de luz, do jeito que o dado estava, com a face que ele tinha lá fora.
+- **O que faz:** o que o dado fazia ali. O eco do Peso pesa como o dado (afunda a placa; soma com o dado se os dois estão no mesmo lugar); o eco do
+  Fogo mantém aceso o braseiro em que o dado estava. O eco do próprio DE NOVO não faz nada (é o jeito de desfazer um eco sem fazer outro).
+- **O que não faz:** não se mexe, não cai, não é sólido, não se recolhe, não acende nada novo, não pega gema.
+- **Um por vez, no mundo inteiro:** um eco novo desfaz o anterior (ele se desfaz em pontos, e o que segurava solta na hora).
+- **Quanto dura:** até o próximo eco, ou até a sala recomeçar (a recusa da Casa e o recomeçar da sala o levam). Não tem tempo marcado e não é salvo.
+- **Recolher com outra face** é o recolher de sempre (o eco que houver continua). O recolher automático, a queda e a recusa nunca fazem eco. Nas
+  salas dos capítulos 1 e 2 não há eco.
+- **O braseiro de vigília** (as salas do capítulo 3): arde **enquanto** o dado de Fogo, ou o eco dele, está na cesta. O dado não se consome (ele fica
+  na cesta e é o fogo dela); recolhido, a chama encolhe e apaga em ~1,6 s.
+
+### Sala 45 (cap. 3, s1) — Vertigem (a sala 44 é Até a Rocha, a descida, sem puzzle) — introdução do Eco, faixa 2 (Fogo, Peso e Eco; `tools/verify_c3_vertigem.mjs`; `rooms/c3vertigem.ts`; DESIGN.md §192)
+- **A sala:** a ponta norte da fenda. O balcão, ao sul, sobre o vazio; a boca da fenda corta a sala de norte a sul e a divide em LESTE (a entrada) e
+  OESTE (a porta). Sobre a boca, uma **ponte levadiça** presa na beira oeste, que deita enquanto a **placa A** (leste) está afundada. A **porta**
+  (parede oeste) é uma laje com dois contrapesos: a **placa B** (no balcão, leste, na beira do vazio) a sobe pela metade, a **placa C** (oeste), a
+  outra metade. As correntes no teto mostram o que cada placa move. Do oeste não se alcança placa do leste, nem do leste a do oeste (nem
+  arremessando o Peso correndo). Cair na boca leva de volta à entrada (a sala fica como está).
+- **Solução:**
+  1. Ponha o dado de **Peso em B** (a laje sobe meia).
+  2. Escolha a face **DE NOVO** na mão e **recolha**: o dado volta, o **eco** fica em B (a laje continua em meia).
+  3. Ponha o dado de **Peso em A**: a ponte deita.
+  4. **Atravesse** para o oeste.
+  5. Recolha o dado (com qualquer face: a ponte sobe atrás, tanto faz).
+  6. Ponha o dado de **Peso em C**: a laje sobe a outra metade.
+  7. **Saia** pela porta (depois de passar, a porta e a ponte ficam: a sala está resolvida).
+- **A ideia:** recolher não solta mais a placa (o eco fica); e o eco vai na placa que fica PARA TRÁS (B), não na da ponte. O 1º eco que se faz é o da
+  ponte (para levar o dado ao oeste): leva ao oeste, mas lá B fica do outro lado; volta-se pela ponte, que o eco segura, e se refaz o eco em B (o
+  novo desfaz o velho). Sem o eco não há saída (B e C ao mesmo tempo, com o jogador no oeste, pedem dois dados).
+- **Custo de chutar (L1, sala de espaço):** o plano ao acaso de 7 ações sai 1 vez em ~8.900; o andarilho cego ~4,5 h (45 vezes o pensar, ~6 min);
+  o «um por um» ~3,4 h; o explorador que mapeia os 42 estados ~18 min (2,9 vezes; ele já sabe que «recolher com o DE NOVO» é uma ação).
+- **Palavras:** nenhuma exigida.
+
+### Sala 46 (cap. 3, s2) — Temos Visita — introdução do Eco (a 2ª), faixa 2 (Fogo, Peso e Eco; `tools/verify_c3_visita.mjs`; `rooms/c3visita.ts`; DESIGN.md §192)
+- **A sala:** o salão dos bancos (os ecos mudos sentados, de mãos para os braseiros B1 e B2) e, atrás de um muro, a sala de dentro com três braseiros
+  (FE, F2, F3). Todos os braseiros são de **vigília**. No muro: a **porta de pedra**, perto da entrada, que sobe enquanto a **placa PH** (no fundo do
+  salão) está afundada, e a **seteira**, estreita demais para o dado. Logo depois da porta de pedra, um biombo: dela não se vê FE. **FE** fica na linha
+  da seteira: aceso, a luz dele atravessa o salão e bate na verga da **porta de saída**, onde a escrita (provisória: «ACENDER DE NOVO») só aparece
+  nessa luz. Diante da porta de saída, a **placa J**: o dado de Peso nela é o **julgamento** (a Casa abre a porta se a escrita dela está acesa; se
+  não, recusa: o escuro, a sala volta ao começo). Se a porta de pedra fechar com o jogador **dentro**, a Casa também recusa (ele volta à entrada).
+- **Solução:**
+  1. Ponha o dado de **Peso em PH**: a porta de pedra sobe.
+  2. Escolha **DE NOVO** e **recolha**: o eco fica em PH (a porta continua aberta).
+  3. **Entre** e contorne o biombo.
+  4. Ponha o dado de **Fogo em FE** (ele fica na cesta e arde; a luz sai pela seteira e acende a escrita da porta de saída).
+  5. **Saia** da sala de dentro (o eco ainda segura a porta de pedra).
+  6. **De fora**, escolha **DE NOVO** e **recolha**: o eco novo fica em FE e mantém o fogo; o velho, em PH, se desfaz, e a porta de pedra fecha atrás
+     (tanto faz: você está fora).
+  7. Ponha o dado de **Peso em J**: a escrita está acesa, a porta abre.
+- **A ideia:** um eco por vez não é só limite, é a ferramenta: o mesmo gesto (refazer o eco) mantém o fogo e fecha a porta de pedra, e só serve DO
+  LADO DE FORA. Refazer o eco de dentro tranca o jogador (recusa); recolher sem o DE NOVO apaga FE (o julgamento recusa); o eco em qualquer outro
+  braseiro acende, mas a luz não chega à porta (recusa). E na vigília o dado de Fogo não volta sozinho: ele fica, e é o fogo.
+- **Custo de chutar:** o plano ao acaso de 7 ações é aceito 1 vez em ~27 mil; o andarilho cego ~12 h (93 vezes o pensar, ~8 min); o «um por um»
+  ~18 h; o explorador que mapeia os 83 estados ~27 min (3,3 vezes). O que a Casa lê no julgamento é só onde está o eco (7 configurações): a
+  dificuldade é CHEGAR ao estado certo, por isso a sorte se mede como numa sala de espaço.
+- **Palavras:** nenhuma exigida (a escrita da porta, ACENDER e DE NOVO, já ensinadas, confirma o que a luz mostra).
+- **A folha em segredo:** o lugar está reservado embaixo do banco do fundo (`FOLHA` em `rooms/c3visita.ts`); o texto é do narrador e o jeito de achá-la
+  fica para quando ele existir.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

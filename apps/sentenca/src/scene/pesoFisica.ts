@@ -89,7 +89,10 @@ export function makePlate(kit: Kit, ctx: Ctx, o: { x: number; z: number; y?: num
     holds: () => on(),
     update(dt: number) {
       const here = on() && ctx.die.state === 'rest';
-      const heavy = (here && ctx.die.face === 2) || !!o.load?.();
+      // (DESIGN.md §192) o ECO do Peso parado na placa pesa como o dado (só existe nas salas que ecoam; nas outras, `here` é sempre false)
+      const e = ctx.eco;
+      const eco = e.here && e.face === 2 && Math.abs(e.pos.x - o.x) < half + 0.05 && Math.abs(e.pos.z - o.z) < half + 0.05 && e.pos.y < y + 0.07 + ctx.die.R + 0.15 && e.pos.y > y - 0.3;
+      const heavy = (here && ctx.die.face === 2) || eco || !!o.load?.();
       if (here && ctx.die.face !== 2 && !lightTold && !o.quiet?.()) {
         lightTold = true;
         if (!DURO) ctx.caption(T('Leve demais', 'Too light', 'Demasiado ligero'), T('Só o dado pesado afunda a placa.', 'Only the heavy die sinks the plate.', 'Solo el dado pesado hunde la placa.'), '#d9a066');

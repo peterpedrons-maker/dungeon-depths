@@ -107,7 +107,8 @@ const mark = (k: string) => {
 };
 // O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102): sem tela inicial, sem interface do jogo, nada gravado
 const BENCH = Q.has('bench');
-const SHOW_TITLE = !PLAY_NOW && !BENCH && !Q.has('demo') && !Q.has('lab') && Q.get('intro') !== '0' && Q.get('titulo') !== '0';
+// (?cap3=1&ir=...: o link de teste do capítulo 3 entra direto no lugar, sem a tela inicial; DESIGN.md §191, engine/ir.ts)
+const SHOW_TITLE = !PLAY_NOW && !BENCH && !Q.has('demo') && !Q.has('lab') && Q.get('intro') !== '0' && Q.get('titulo') !== '0' && !(Q.get('cap3') === '1' && Q.has('ir'));
 // O IDIOMA (src/i18n.ts): ?lang=pt|en|es escolhe direto (testes, links); senão, na 1ª vez que o jogo abre, uma tela pergunta (antes da abertura)
 {
   const l = Q.get('lang');
@@ -175,7 +176,7 @@ export default function App() {
   const [cine, setCine] = useState(true);
   const [introSkip, setIntroSkip] = useState(false); // a abertura está em curso e dá para pular (DESIGN.md §92)
   const [skipKind, setSkipKind] = useState<'intro' | 'passage'>('intro');
-  const [chCard, setChCard] = useState<{ n: number; kind: 'close' | 'open' } | null>(null); // o cartão de capítulo (DESIGN.md §122)
+  const [chCard, setChCard] = useState<{ n: number; kind: 'close' | 'open'; stay?: boolean; out?: boolean } | null>(null); // o cartão de capítulo (DESIGN.md §122)
   const [sceneReady, setSceneReady] = useState(false); // a cena já desenhou e os modelos chegaram (a tela inicial pode aparecer)
   const [splashOn, setSplashOn] = useState(SPLASH);
   // o aviso de salvamento automático: junto com a abertura da editora (uma vez por sessão), logo depois dela; ?aviso=0 pula, ?aviso=1 força
@@ -716,7 +717,7 @@ export default function App() {
       )}
       <SaveIndicator hidden={uis.menu === 'title' || uis.menu === 'loading'} />
 
-      {chCard && <ChapterCard n={chCard.n} kind={chCard.kind} onSound={sound} />}
+      {chCard && <ChapterCard key={`${chCard.n}${chCard.kind}`} n={chCard.n} kind={chCard.kind} out={chCard.out} stay={chCard.stay} onSound={sound} />}
       {complete && (
         <div className={chCard ? 'done over-card' : 'done'}>
           {/* a tábua de pedra do kit (DESIGN.md §155) */}

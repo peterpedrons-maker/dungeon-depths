@@ -1,7 +1,8 @@
 // A CONFERÊNCIA DE COLISÃO de todas as salas (DESIGN.md §124; o cálculo fica no jogo, src/scene/colcheck.ts, gancho `__mdd.colisao(i)`).
 // Pergunta, sala por sala, se tudo o que se vê e é sólido segura o jogador (os `rects`) e o dado (as `boxes`). Precisa do servidor de
 // desenvolvimento no ar (npx vite --config vite.nohmr.config.ts --host 127.0.0.1 --port 5313) e do Chromium do Playwright.
-// Uso: node tools/verify_colisao.mjs [--detalhe] [--sala N] [--resolvidas] [--url http://127.0.0.1:5313/]
+// Uso: node tools/verify_colisao.mjs [--detalhe] [--sala N] [--resolvidas] [--cap3] [--url http://127.0.0.1:5313/]
+//   --cap3        com as salas do capítulo 3 (?cap3=1)
 //   --detalhe     lista cada montinho (o lugar, nas coordenadas da sala, o tamanho e a malha: o tipo, o material e a cor)
 //   --sala N      só a sala N (1 = O Poço)
 //   --resolvidas  confere também com cada sala resolvida (pilares de pé, portas abertas, pontes no lugar)
@@ -20,6 +21,7 @@ const SOLVED = args.includes('--resolvidas');
 const ONLY = opt('--sala') ? +opt('--sala') : null;
 const G = opt('--grao') ? +opt('--grao') : undefined; // (o tamanho do montinho, m: menor separa objetos encostados)
 const URL0 = opt('--url') ?? process.env.COLISAO_URL ?? 'http://127.0.0.1:5313/';
+const CAP3 = args.includes('--cap3'); // (§192) com as salas do capítulo 3 (só com ?cap3=1 enquanto não está publicado)
 let chromium;
 try {
   ({ chromium } = createRequire(import.meta.url)('playwright'));
@@ -34,7 +36,7 @@ await page.addInitScript(() => {
   localStorage.clear();
   localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true }, burned: {} }));
 });
-await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1&lang=pt`, { waitUntil: 'networkidle' });
+await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__mdd, null, { timeout: 180000 });
 await page.waitForTimeout(6000); // (os modelos 3D chegam depois)
 const rooms = await page.evaluate(() => window.__mdd.rooms().map((r) => r.n));

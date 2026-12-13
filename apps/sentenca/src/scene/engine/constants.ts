@@ -1,6 +1,6 @@
 // Constantes do motor (fora do createScene): as chaves da URL, a lista das salas (a ordem do jogo) e as faces do dado.
 // (Saiu do scene.ts: DESIGN.md §145.)
-import { CAP2, DURO } from '../plan';
+import { CAP2, CAP3, DURO } from '../plan';
 import type { RoomBuilder } from '../types';
 import { buildVestibulo } from '../rooms/vestibulo';
 import { buildFireRoom } from '../rooms/fire';
@@ -27,6 +27,9 @@ import { buildC2Cestos } from '../rooms/c2cestos';
 import { buildC2FioPesado } from '../rooms/c2fiopesado';
 import { buildC2Ensaio } from '../rooms/c2ensaio';
 import { buildC2BalancaGrande } from '../rooms/c2balancagrande';
+import { buildC3Descida } from '../rooms/c3descida';
+import { buildC3Vertigem } from '../rooms/c3vertigem';
+import { buildC3Visita } from '../rooms/c3visita';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
@@ -119,6 +122,10 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP2 ? [buildC2FioPesado] : []), // NÍVEL 9. O FIO PESADO (Fogo + Peso + giz): escrever ESCREVER no chão do Fio; o fogo põe os pontos (um braseiro de parede acende dois, por fora), o peso fecha as saídas e segura a que pende enquanto o fogo desce a parede (o tempo), o giz risca a linha por cima do apagado (DESIGN.md §143)
     ...(CAP2 ? [buildC2Ensaio] : []), // NÍVEL 9. O ENSAIO (Fogo + Peso): a Casa pesa duas vezes (uma balança CRIME/PENA, duas linhas na porta julgadas juntas; cestos em V, coisas nos braços, o peso do QUATRO no fundo dele); a grade do salão e a folha p27 (DESIGN.md §157, §165)
     ...(CAP2 ? [buildC2BalancaGrande] : []), // FIM DO CAPÍTULO 2 (faixa 4). A BALANÇA GRANDE (Fogo + Peso + giz): o salão de pesos; o prato do CRIME e a viga da PENA com dois pratos (tudo assenta: A = B e A + B = CRIME); quatro cestos em V (a perna queimada manda o cesto para o prato da outra), o CINCO no braço do CRIME, duas pedras nos braços; a lisa do CRIME é boato (e a lei só fecha se ela for verdade); o julgamento só diz sim ou não (DESIGN.md §160)
+    // ── CAPÍTULO 3 · ECO (só com ?cap3=1; a planta em docs/cap3/planta.md) ──
+    ...(CAP3 ? [buildC3Descida] : []), // ATÉ A ROCHA (sem puzzle): a descida do capítulo 2 para o 3, o caminho do fecho «DOIS · A Medida»; a escada de um lance só, da cantaria à rocha (DESIGN.md §191)
+    ...(CAP3 ? [buildC3Vertigem] : []), // INTRODUÇÃO DO ECO 1 (faixa 2). VERTIGEM (Fogo + Peso + Eco): a ponta norte da fenda; a boca parte a sala, a ponte levadiça (A), a porta de duas metades (B no balcão, C do outro lado): o eco segura a placa que fica para trás (DESIGN.md §192)
+    ...(CAP3 ? [buildC3Visita] : []), // INTRODUÇÃO DO ECO 2 (faixa 2). TEMOS VISITA (Fogo + Peso + Eco): braseiros de vigília; o eco segura a porta de pedra para entrar e, refeito de fora, mantém o fogo cuja luz acende a porta (um eco por vez; o julgamento é o Peso em J) (DESIGN.md §192)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).

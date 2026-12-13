@@ -11,7 +11,7 @@ import { DieLife, type LifeTarget } from '../dielife';
 import { chatterStore, chatter } from '../../story/chatter';
 import { lineMs, LINGER_MS } from '../../story/writing';
 import type { SketchKind } from '../sketch';
-import { slotKey } from '../../story/save';
+import { saves, slotKey } from '../../story/save';
 import { diaryStore } from '../../story/diary';
 import { LEX } from '../../story/lexicon';
 import { progressStore } from '../../story/progress';
@@ -354,7 +354,7 @@ export function createDieHud(cx: DieHudCtx) {
       if ((sketchCount[word] ?? 0) >= SKETCH_MAX) return;
       sketchCount[word] = (sketchCount[word] ?? 0) + 1;
       try {
-        if (!BENCH) localStorage.setItem(SKETCH_KEY, JSON.stringify(sketchCount));
+        if (!BENCH && saves.saving()) localStorage.setItem(SKETCH_KEY, JSON.stringify(sketchCount)); // (jogo de teste não grava: §191)
       } catch {
         /* sem armazenamento: tudo bem */
       }

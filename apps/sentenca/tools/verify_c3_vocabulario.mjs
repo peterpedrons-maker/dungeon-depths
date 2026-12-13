@@ -1,0 +1,57 @@
+// Verifica o ENSINO DA LÍNGUA no capítulo 3 (docs/cap3/planta.md; DESIGN.md §192), continuando os capítulos 1 e 2: lê as listas CAP1
+// (tools/verify_vocabulario.mjs) e CAP2 (tools/verify_c2_vocabulario.mjs), sem copiá-las, e soma as salas do capítulo 3 que já existem, com a
+// mesma regra: toda palavra que um puzzle EXIGE tem de ser ensinada na própria sala por um canal forte, ou ter aparecido antes pelo menos 2
+// vezes, uma delas por canal forte. Uso: node tools/verify_c3_vocabulario.mjs
+import { readFileSync } from 'node:fs';
+const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
+const IDS = new Set((Array.isArray(LEX) ? LEX : Object.values(LEX)).map((w) => w.id));
+const FORTES = new Set(['efeito', 'demo', 'rotulo', 'figura', 'dado', 'deducao', 'pergunta']);
+const m = (canal, ...ws) => ws.map((w) => ({ w, canal }));
+const lista = (arq, nome, extra = {}) => {
+  const src = readFileSync(new URL(arq, import.meta.url), 'utf8');
+  const a = src.indexOf(`const ${nome} = [`);
+  const b = src.indexOf('\n];', a);
+  if (a < 0 || b < 0) throw new Error(`não achei ${nome} em ${arq}`);
+  return new Function('m', ...Object.keys(extra), `return ${src.slice(a + `const ${nome} = `.length, b + 2)};`)(m, ...Object.values(extra));
+};
+const CAP1 = lista('./verify_vocabulario.mjs', 'CAP1');
+const NUM = (...n) => n.map((x) => `n${x}`);
+const CAP2 = lista('./verify_c2_vocabulario.mjs', 'CAP2', { NUM });
+const FIM_CAP1 = { sala: 'Tribunal · o altar e a placa', mostra: [...m('efeito', 'igual'), ...m('fala', 'placa'), ...m('frase', 'voce', 'acender', 'casa', 'boato')], exige: [] };
+const CAP3 = [
+  // s1 Vertigem (DESIGN.md §192): sala de espaço, sem frase nem palavra exigida (as correntes dizem o que cada placa move). O DE NOVO pintado na face
+  // do dado acende quando o eco nasce (o motor, a troca de face: o efeito já ensinado no altar do Eco)
+  { sala: 's1 Vertigem', mostra: [], exige: [] },
+  // s2 Temos Visita: a frase da porta de saída («ACENDER DE NOVO», provisória: o narrador revisa) só aparece na luz de FE; não é exigida (o
+  // julgamento lê a luz, não a frase; a frase só confirma o que a luz já mostrou)
+  { sala: 's2 Temos Visita', mostra: [...m('frase', 'acender', 'denovo')], exige: [] },
+];
+let ok = true;
+const vistos = new Map();
+const passa = (s, imprime) => {
+  for (const { w } of s.mostra) if (!IDS.has(w)) throw new Error(`palavra fora do léxico: ${w} (${s.sala})`);
+  const faltas = [];
+  for (const w of s.exige) {
+    if (!IDS.has(w)) throw new Error(`palavra exigida fora do léxico: ${w} (${s.sala})`);
+    const aqui = s.mostra.some((x) => x.w === w && FORTES.has(x.canal));
+    const antes = vistos.get(w) || [];
+    const fortesAntes = antes.filter((x) => FORTES.has(x.canal)).length;
+    if (!(aqui || (antes.length >= 2 && fortesAntes >= 1))) faltas.push(`${w} (visto ${antes.length}x antes, ${fortesAntes} forte)`);
+  }
+  if (imprime) console.log(`${faltas.length ? '✗' : '✓'} ${s.sala}${s.exige.length ? ` — exige: ${s.exige.join(', ')}` : ' — não exige palavra'}${faltas.length ? `\n     FALTA ENSINAR: ${faltas.join('; ')}` : ''}`);
+  if (faltas.length && imprime) ok = false;
+  for (const x of s.mostra) vistos.set(x.w, [...(vistos.get(x.w) || []), { sala: s.sala, canal: x.canal }]);
+};
+CAP1.forEach((s) => passa(s, false));
+passa(FIM_CAP1, false);
+CAP2.forEach((s) => passa(s, false));
+console.log(`(os capítulos 1 e 2 lidos dos verificadores deles: ${CAP1.length} e ${CAP2.length} salas)`);
+CAP3.forEach((s) => passa(s, true));
+// a frase da s2 só usa palavras já ensinadas por canal forte (ela não é exigida, mas quem a lê tem de poder lê-la)
+for (const w of ['acender', 'denovo']) {
+  const f = (vistos.get(w) || []).find((x) => FORTES.has(x.canal) && !x.sala.startsWith('s1 Vertigem') && !x.sala.startsWith('s2 Temos'));
+  console.log(`${f ? '✓' : '✗'} ${w.toUpperCase()} (a frase da porta da s2) já ensinada por canal forte: ${f ? `${f.sala} (${f.canal})` : 'não'}`);
+  if (!f) ok = false;
+}
+console.log(ok ? '\nOK: as salas do capítulo 3 no jogo não exigem palavra nova; a frase da s2 usa só palavras já ensinadas.' : '\nFALHOU');
+process.exit(ok ? 0 : 1);

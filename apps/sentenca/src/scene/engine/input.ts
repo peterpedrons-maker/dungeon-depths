@@ -6,6 +6,7 @@ import { createDiaryBook } from '../../book/book3d';
 import { ui } from '../../story/ui';
 import { config } from '../../story/config';
 import type { ChalkMode, SceneOptions, Tool } from './api';
+import { ecoAoRecolher } from './eco';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface InputCtx {
@@ -73,7 +74,10 @@ export function createInput(cx: InputCtx) {
       e.preventDefault();
       cx.action();
     } else if (k === 'e') {
-      if (!cx.interact() && cx.hasDie) cx.recall();
+      if (!cx.interact() && cx.hasDie) {
+        ecoAoRecolher(); // (§192: com o DE NOVO na mão, fica o eco)
+        cx.recall();
+      }
     }
     else if (k === 'r') cx.reset();
     else if (k === 'g') cx.place();

@@ -12,7 +12,7 @@ substituir uma antiga.
 
 | assunto | vale hoje | substituído (só histórico) |
 |---|---|---|
-| as faces do dado | §7c (tabela; Eco = o dado deixa um eco, Pedro 30/11); o dado se **arremessa e se posiciona** | o "sem arremesso" do §7c; Ricochete como quique |
+| as faces do dado | §7c (tabela; Eco = o dado deixa um eco, Pedro 30/11; as regras do Eco no motor: §192); o dado se **arremessa e se posiciona** | o "sem arremesso" do §7c; Ricochete como quique |
 | a abertura (o poço, o Escrivão, pular) | §187 (a cena do poço, vista de baixo); §29, §32 (porta, barulho, olhar para cima), §37, §92, §99 | §9, §15; os planos de fora e os closes da §33 e da §36 |
 | o Escrivão (aparência, animação, pano) | §37, §70, §81, §114 | §14, §22, §36 |
 | o dado vivo e o rosto | §23, §27, §39, §51 | |
@@ -33,7 +33,7 @@ substituir uma antiga.
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
-| o capítulo 2 | §120 (projeto), §122 (a passagem), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
+| o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -8901,3 +8901,175 @@ acertou 3 → 2,4 s, falas `joy` 3 → 2,2 s.
   desconfiança leve em 6; o susto: o tique só nas sobrancelhas e o resto de olho fechado; parado, a desconfiança chega nas sobrancelhas e depois
   nos olhos), um GIF do dado da mão no PC e capturas no celular deitado (844 × 390): ali o grau leve quase não se vê (é o esperado: ~200 linhas),
   o forte e o susto se leem.
+
+## 191. As passagens sem tela preta: o título por cima da imagem, a cor que muda descendo e a descida «Até a Rocha» (cenógrafo, 13/12)
+
+**O pedido (Pedro, 13/12, aprovado).** Tirar a TELA PRETA das passagens entre capítulos: a tela escurecia, mostrava o cartão e o jogo voltava
+exatamente onde estava, e a descida parecia não levar a lugar nenhum. A própria caminhada vira a transição, com o título por cima do jogo, como os
+nomes de lugar de Hollow Knight e Dark Souls. Nada de puzzle, texto ou tempo de cena de sala mudou: o tremor, as correntes, a balança voltando ao
+IGUAL, o olhar para cima, o pensamento e os cartões (o mesmo conteúdo: o número em glifo, o nome, a linha a giz com as anotações dele) ficam.
+
+**O cartão por cima da imagem** (`ui/ChapterCard.tsx`, `ui/story.css`, os tempos em `story/chapters.ts`).
+- Nada escurece a tela inteira: uma FAIXA escura e macia só atrás das letras (um degradê que some nas bordas) segura a leitura; as letras ganham
+  a sombra dura do jogo e o giz um contorno escuro, para não sumir numa parede clara.
+- O de FECHO fica na metade de cima (a de baixo é da tela de fim, quando ela vem); o de ABERTURA é maior (o número em glifo 104 px, o nome 1,45×)
+  e fica um pouco acima do meio, fora das mãos.
+- Os tempos: a faixa e o nome entram em 0,9 s; a linha a giz começa em 1,5 s; a linha inteira fica 2,6 s; o de abertura fica 3 s («fica ~3 s»,
+  Pedro); os dois somem devagar em 1,6 s.
+- **Quem manda sumir é o motor, pelo relógio do JOGO** (`showCard`/`cardTick` em `engine/passage.ts`; o cartão recebe `out`). Antes o cartão
+  contava pelo relógio da página: num aparelho lento (o jogo anda mais devagar que a página) ele sumia antes da hora. O motor segue contando
+  depois que a passagem acabou: o título do capítulo novo some com o jogador já andando, e o nome da sala que esperou a passagem entra depois
+  dele sumir.
+
+**O 1→2 (o jogo publicado, sem chave)**, no Poço de Carga:
+1. ele anda até a beira do patamar e olha para baixo; a Casa pende (as correntes deitam juntas e voltam, o pó cai), como antes;
+2. passado o tremor, **ele olha para trás**, para a entrada por onde veio do Tribunal (o arco e o corredor quente), e o fecho «UM · O Ato» com a
+   linha 1 a giz aparece por cima dessa imagem (o olhar sai da `entry` da sala: nenhuma peça nova no Poço de Carga);
+3. enquanto o fecho some, ele se vira para a escada e desce sozinho (a mão afunda com o dado no 1º degrau);
+4. **a cor muda aos poucos** (abaixo): até o meio da escada um terço do caminho (o quente ainda manda enquanto ele olha o fogo lá em cima);
+5. no meio da escada, o olhar para cima, o fogo das salas e «Acendi tudo o que encontrei.», como antes;
+6. ao virar para baixo, **«DOIS · A Medida» aparece grande por cima da imagem**, fica 3 s e some devagar enquanto ele desce o resto (a cor termina
+   de passar para o verde do capítulo 2 no pé da escada);
+7. no pé da escada, de frente para a grade de A Placa, o controle volta. Sem corte e sem escuro; o nome da sala («Descendo») entra depois.
+O fecho do capítulo 1 sem o capítulo 2 (`?cap2=0`, só teste) e o do capítulo 2 sem o 3 continuam com a tela de fim, agora por cima da imagem.
+
+**O 2→3**, na porta leste da Balança Grande:
+- **sem a chave** (o publicado): o olhar volta para a balança, a Casa pende e os pratos voltam ao IGUAL, os últimos passos voltam do salão (o 1º
+  eco, §162), o fecho «DOIS · A Medida» com a linha 2 por cima da imagem e, por cima dele, a tela «Fim da demonstração» (sem preto: o cartão fica,
+  `stay`). O corredor da porta continua acabando na luz;
+- **com `?cap3=1`**: o mesmo fecho; enquanto ele some, o olhar vira para a porta, ele atravessa o corredor e desce sozinho a escada «Até a Rocha»
+  (a forma `'fim'` com `cont`: a sala seguinte tem um `PassageRig` que abre o capítulo 3). A cor esfria descendo; na metade da escada os últimos
+  passos dele voltam lá de baixo (`echoSteps`, o Eco que chega); **perto do pé, «TRÊS · As Testemunhas»** por cima da imagem; no pé, de frente
+  para o túnel da fenda, o controle volta. Uma vez só (o marco novo `passagem2`); depois, a porta é só uma porta. Pular (segurar) leva ao pé da
+  escada com o Eco na mão. O corredor da porta da s18 desemboca na descida (`connected` com o `CAP3`).
+
+**A COR NO CAMINHO** (`engine/post.ts`, `engine/ambience.ts`). O pós-processo ganhou uma 2ª paleta (`tLut2`) e quanto dela já entrou (`uLutMix`):
+cada pixel escolhe uma das duas pelo pontilhado (a dissolução, parada no meio do caminho), nunca uma cor fora das paletas. Quem manda: a passagem
+(`cx.palMix`, o 1→2 pela altura dos pés na escada) ou a própria sala (`Room.paleta(x, z, pés)`: a descida do capítulo 3, de 0 no patamar a 1 no
+pé, também fora da cena). O banho de cor do capítulo 3 entrou (frio, `GRADES[3]`).
+
+**A descida «Até a Rocha»** (`rooms/c3descida.ts`, a D da planta, `docs/cap3/planta.md` §2; só com `?cap3=1`).
+- *A intenção:* o lugar onde a obra da Casa acaba e a rocha começa; a gente desce de costas para o calor. *O foco:* a escada fugindo para o escuro,
+  e lá embaixo o frio azul do túnel. *O caminho do olho:* do portal de pedra lavrada para a linha das lajes do teto que descem em degraus, até a
+  rocha e a luz fria.
+- *Arquitetura:* o corredor da porta (3,2 m) e um PATAMAR de cantaria do salão (a pedra úmida, as lajes do teto, o rodapé), o PORTAL da cabeça da
+  escada (ombreiras e verga de pedra lavrada), UMA ESCADA DE UM LANCE SÓ para o sul (50 degraus de 20 × 32 cm, 16 m, de -16 a -26), 2,6 m de
+  largura, o teto 3,3 m acima dos degraus. Os 18 de cima são de pedra lavrada; os de baixo, talhados na rocha, cada vez mais tortos. A parede do
+  leste (a da rocha) acaba antes, em fiadas quebradas; a do oeste vai um pouco mais e também se desfaz; as lajes do teto em degraus dão lugar à
+  rocha; embaixo, uma câmara de rocha bruta (teto em abóbada natural, 4,4 m) e o túnel de 3,2 m para a s1.
+- *Luz:* a tocha do patamar fica na parede norte, ATRÁS de quem desce (a sombra dele vai na frente, escada abaixo); uma lamparina num nicho da
+  parede oeste, no meio (a última coisa feita à mão, com a fuligem em cima); embaixo só o frio do túnel (azul-acinzentado puxado para o verde: um
+  azul com vermelho caía no ROXO da paleta, que é dela) e uma poça dele no chão. Olhando para cima do pé da escada, o quente fica lá no alto,
+  emoldurado pelas lajes.
+- *O que conta a história:* um corrimão de ferro chumbado na rocha do leste, de onde a cantaria acaba até o pé (alguém desceu aqui muitas vezes,
+  com medo); as pedras caídas das fiadas quebradas no canto dos degraus (o caminho fica com 1,8 m livres); umidade e uma poça embaixo; as lascas
+  de quem cavou os degraus e uma cunha de madeira podre num canto da câmara.
+- *Som:* o túnel devolve os passos atrasados (o eco do «poço» do motor, curto: `shaftT` 0,2 s) e pinga embaixo. **Gancho para o sonoplasta:** um
+  som próprio da escada (os passos de pedra virando passo na rocha, o eco mais longo embaixo).
+- *O combinado com a s1* (o enigmista faz a «Vertigem»; nenhum arquivo dela foi tocado): a boca do túnel fica no plano (84,5; 12,5), chão a -26,
+  para o sul, a entrada da s1. A porta da câmara (o começo do túnel, o corredor da porta) fica em (84,5; 9,3): a s1 começa ali na planta ou em
+  fila. Sem a s1 no jogo, o túnel acaba num ENTULHO provisório (`Room.seguinte`, o motor diz se há sala depois), com o frio passando por cima.
+- *Medido no 3D:* a entrada em (81,2; -12, -16), a cabeça da escada em (84,5; -9,7), o pé em (84,5; 6,3, -26), a boca do túnel em (84,5; 12,5, -26),
+  o mesmo ponto da entrada da «Vertigem» que o enigmista pôs na planta (`planta_cap3.json`): com ela no jogo o entulho some e o túnel dá no arco dela.
+- *Colisão:* `verify_colisao --sala 44` (com `?cap3=1`), normal e resolvida: nenhum buraco (o corrimão, a lamparina, o portal, as pedras caídas, as
+  lascas e as bordas da boca do túnel seguram o jogador e o dado); a s18 com o corredor aberto, também. Andando com a tecla W: do corredor ao patamar,
+  escada abaixo até dentro da «Vertigem» e de volta ao patamar; nas paredes do meio da escada o caminho fica com ~1,7 m livres.
+
+**O LINK DE TESTE do capítulo 3** (`engine/ir.ts`; pedido do Pedro): `?cap3=1&ir=rocha` começa na Balança Grande resolvida, com o altar dado (Fogo,
+Peso e Eco), 2,6 m antes da porta leste: um passo pela porta e vem o 2→3 inteiro. `?cap3=1&ir=<a sala>` começa direto numa sala pela chave dela
+(o nome sem acento, maiúscula nem espaço: `ir=atearocha`, `ir=vertigem`), com as faces dos capítulos 1 a 3 e o 2→3 já visto.
+É um jogo de teste: sem a tela inicial e **sem gravar nada no aparelho** (o espaço, os marcos, o caderno e as perguntas ficam só na memória; a
+contagem dos desenhos do dado também não grava mais em jogo de teste), e o salvamento de verdade fica como estava. Sem `?cap3=1`, o `ir` não faz nada.
+
+**O motor, o que mudou:** `engine/passage.ts` (o roteiro novo, `showCard`/`cardTick`, a forma `'fim'` com `cont`, `landAt` no pular), `kinds.ts`
+(`PassageState`, `PalMix`, as fases `sai` e `segue`), `frame.ts` (o fecho dispara mesmo sem ser a última sala, uma vez só com o `passagem2`; o
+nome da descida espera; a passagem anda a cada quadro), `post.ts`, `ambience.ts`, `movement.ts` (`autoWalk.pitch`: o olhar desce um pouco na
+escada), `world.ts` (`seguinte`), `types.ts` (`Room.paleta`, `Room.seguinte`, `PassageRig.abre`), `plan.ts` (`CAP3`, `IR`), `progress.ts`
+(`passagem2`), `scene.ts`, `App.tsx` (o cartão com `out`; sem tela inicial no link de teste), `roomnames.ts` («Até a Rocha»: Down to the Rock,
+Hasta la Roca), `c2balancagrande.ts` (só o `connected` da porta), `debug.ts` (`__mdd.passage(n)`), `boot.ts` não mudou.
+`tools/verify_c2_balanca_grande.mjs` confere o cartão novo (por cima da imagem, `stay` sem a descida).
+
+**Testes:** no navegador (Playwright, servidor sem recarga), PC 1280 × 720 e celular 844 × 390: o 1→2 sem chave do patamar ao pé da escada (as
+sete fases, ~54 s de jogo, sem preto, o controle volta no pé); o 2→3 com `?cap3=1&ir=rocha` andando pela porta com a tecla W (o fecho, a volta, o
+corredor, a escada, «TRÊS · As Testemunhas» no pé, ~43 s); o 2→3 sem chave (`__mdd.passage(2)` na porta) até a tela de fim por cima da imagem.
+`npm run verificar` (sem `--tudo`) e `verify_c2_balanca_grande`. Nenhum puzzle mudou.
+
+**Para depois.**
+- **[narrador]** a legenda da descida «Até a Rocha» (hoje vazia: a tira mostra só o nome); se o Pedro quiser, um texto de parede na câmara de baixo.
+- **[sonoplasta]** o som da escada (o gancho acima) e, se for o caso, o 1º eco dela mais marcado que o `echoSteps` de hoje.
+- **[Pedro]** ver as duas passagens; o tamanho do título de abertura e a força da faixa atrás das letras são duas linhas no `story.css`.
+- Um salvo feito DENTRO da descida (com `?cap3=1`, fora do link de teste) aberto sem a chave não acha a sala: o jogo começa do começo da lista,
+  como acontecia com o `?cap2=1`. Não mudei o carregamento (não é desta tarefa); vale registrar se o Pedro jogar o capítulo 3 no espaço de verdade.
+
+## 192. O Eco (a face 1) e as duas primeiras salas do capítulo 3: Vertigem e Temos Visita (enigmista, 13/12)
+
+**O pedido.** O motor do Eco (a face 1, DE NOVO, ganha no fim do cap. 2; até aqui um dado leve que quica) e as salas s1 «Vertigem» e s2 «Temos Visita»
+na planta aprovada (`docs/cap3/planta.md`), atrás da chave `?cap3=1` (sem ela, o jogo publicado não muda), com os verificadores e a colisão delas. O
+cap. 3 vai de duas em duas salas (regra de 13/12). A descida D «Até a Rocha» e o link de teste `?cap3=1&ir=<sala>` são do cenógrafo (§191): as duas
+partes se combinaram só pela coordenada da planta (a boca do túnel da D em (84,5; 12,5), a -26; a entrada da s1 é ali).
+
+**As regras do Eco** (decisão do enigmista, dentro do que o Pedro decidiu em 30/11, §7c; `src/scene/engine/eco.ts`; `tools/verify_eco.mjs`):
+1. **Nasce** quando o JOGADOR recolhe (E, clique/AGIR, o botão de posicionar, RECOLHER no celular, a lousa-painel) o dado PARADO numa sala que ecoa
+   (`Room.eco`), com a face **DE NOVO escolhida na mão** (dá para trocar a face com o dado lá fora: a tecla 1, a roda, GIRAR no celular). O dado volta
+   como sempre; no lugar dele fica o eco, com a face que o dado tinha lá fora.
+   - **Por que esse gesto:** é o gesto de toda face (escolher a face e agir), aplicado ao dado que já está no mundo: «de novo» sobre o que ele está
+     fazendo. Quem ganha uma face nova escolhe e aperta: com o dado numa placa, isso já é o eco (a descoberta acontece sem aviso nenhum). Trocar a
+     face sozinho não faz nada (passar pelo 1 com a roda não destrói um eco bom); o recolher automático, a queda e a recusa nunca fazem eco.
+2. **Faz o que o dado fazia:** para a sala, é um dado PARADO ali (`ctx.eco`: aqui?, a face, o ponto). O eco do Peso pesa 2 (soma com o dado); o do
+   Fogo mantém aceso o braseiro de vigília. O eco do DE NOVO não faz nada (desfaz um eco sem fazer outro).
+3. **Não** se mexe, não cai, não é sólido, não se recolhe, não acende nada novo, não pega gema nem segredo de arremesso.
+4. **Um por vez no mundo inteiro:** o novo desfaz o velho (em ~0,7 s de pontos; o que ele segurava solta no mesmo quadro).
+5. **Dura** até o próximo eco ou até a sala dele recomeçar (a recusa e a tecla R o levam, §159). Sem tempo marcado (o limite é o «um por vez»; tempo
+   pediria âncora e viraria execução) e sem salvamento.
+6. **Só o cap. 3 em diante ecoa** (`eco: true`): as máquinas dos caps. 1 e 2 não foram feitas para ele; lá, o DE NOVO na mão é o recolher de sempre.
+   O s9 (Eco e Peso no vazio) já cabe: a placa genérica (`pesoFisica.ts`) conta o eco do Peso.
+- **O desenho:** um dado de ~300 pontos de um pixel na cor dos ecos mudos (`ecos.ts`: o branco-palha frio), mais denso nas arestas, que nasce
+  juntando-se e some em pontos; o som de nascer é a assinatura do Eco na troca de face (`faceMark('echo')`). A arte fina é do cenógrafo.
+- **O braseiro de vigília** (`rooms/c3kit.ts`): arde ENQUANTO o dado de Fogo (ou o eco dele) está na cesta. Diferente do braseiro dos caps. 1 e 2
+  (o dado acende, queima e renasce na mão): aqui o dado fica e é o fogo; a cena de queimar não toca (só o som). Recolhido, a chama encolhe ~1,6 s
+  e apaga (a âncora que se vê; nenhuma sala depende desse tempo).
+- **No motor:** `engine/eco.ts` (novo; `initEco` no `scene.ts`); o eco antes do recolher em `die.ts` (AGIR e posicionar), `input.ts` (E) e `painel.ts`;
+  `ctx.eco` em `roomctx.ts`, e a recusa leva o eco antes do `recomecar`; `Ctx.eco` e `Room.eco` em `types.ts`; a placa conta o eco do Peso
+  (`pesoFisica.ts`).
+
+**A planta no jogo:** `src/scene/planta_cap3.json`, gravado por `tools/planta/planta_cap3.py` (como o do cap. 2: só as salas que existem; ele confere
+que a caixa, a porta e a entrada de cada sala no jogo caem na planta). Cada entrada leva também a **altura do chão** (`y`): `world.ts` a usa se houver
+(a sala fica a -26 mesmo que a anterior na fila não exista; com a D, as duas contas batem). `plan.ts` junta o json com `?cap3=1`. As salas entram
+em `constants.ts` depois da D; os nomes na tela em `roomnames.ts` (Vertigem · Vertigo · Vértigo; Temos Visita · We Have Company · Tenemos Visita).
+
+**s1 · Vertigem** (`rooms/c3vertigem.ts`; PUZZLES.md Sala 45; `tools/verify_c3_vertigem.mjs`): sala de espaço. A boca da fenda corta a sala (leste:
+a entrada; oeste: a porta); a ponte levadiça deita com A (leste); a laje da porta sobe meia com B (no balcão, leste) e meia com C (oeste). Do oeste
+não se alcança B: o eco tem de ficar em B, a placa que fica para trás; a ponte (o 1º eco que todo mundo faz) é o hábito. 7 ações. Cair na boca leva
+à entrada (ninguém fica preso). O alcance foi medido com o arremesso do Peso CORRENDO (5,8 m: o dado herda 0,6 da corrida), com 0,6 m de folga.
+- **Na régua:** introdução da face (a 1ª do Eco) · I 3 · O 2 · M 2 · Inf 1 · F 2 · nota 10 → **faixa 2**. Plano ao acaso 1 em ~8.900; andarilho
+  45 vezes o pensar (~6 min), «um por um» 33 vezes; **o explorador fica em 2,9 vezes** (a introdução pede 3 para o testador ideal): o elo mais fraco,
+  e ele já sabe que «recolher com o DE NOVO» é uma ação, que é justamente a descoberta da sala. Fica registrado; se o Pedro achar fácil, a subida
+  natural é uma 4ª placa no oeste que ergue a ponte (o eco em A passa a custar).
+
+**s2 · Temos Visita** (`rooms/c3visita.ts`; PUZZLES.md Sala 46; `tools/verify_c3_visita.mjs`): o salão dos bancos com os primeiros ecos mudos
+sentados (de mãos para os braseiros) e, atrás do muro, a sala de dentro. A porta de pedra sobe com PH (no salão); a seteira deixa a luz de FE
+(dentro) atravessar o salão e acender a escrita da porta de saída (a lei do cap. 1: a escrita só aparece à luz). O JULGAMENTO é o Peso em J, diante da
+porta de saída (o gesto do cap. 2): com a escrita acesa por FE alimentado, abre; senão, recusa. Fechar-se dentro também é recusa (a única saída
+de um estado sem saída). A solução refaz o eco DE FORA: o novo, em FE, mantém o fogo e desfaz o velho, em PH (a porta de pedra fecha atrás). Um biombo
+logo depois da porta de pedra esconde FE (não se arremessa nele do salão); a escrita só acende com FE INTEIRO (alimentado), para ninguém correr do
+braseiro a J com a chama ainda encolhendo.
+- **Na régua:** introdução (a 2ª do Eco) · I 3 · O 2 · M 2 · Inf 2 · F 2 · nota 11 → **faixa 2** (nota de faixa 3, F de faixa 2). Plano ao acaso 1 em
+  ~27 mil; andarilho 93 vezes o pensar (~8 min); explorador 3,3 vezes. O que a Casa lê no julgamento é só onde está o eco (7 configurações): a
+  dificuldade é chegar ao estado, por isso a sorte se mede como numa sala de espaço.
+- **A folha em segredo:** o lugar reservado embaixo do banco do fundo (`FOLHA`); o texto é do narrador, e o jeito de achá-la entra com ele.
+
+**Conferido:** `verify_eco`, `verify_c3_vertigem`, `verify_c3_visita`, `verify_c3_vocabulario` (novo: lê as listas dos caps. 1 e 2; as duas salas
+não exigem palavra; a frase da s2 só usa ACENDER e DE NOVO, já ensinadas), a colisão das duas salas como se encontram e resolvidas
+(`verify_colisao --cap3 --sala 45|46 --resolvidas`: nenhum buraco; o `--cap3` é novo), `npm run verificar` sem `--tudo` (tudo certo) e
+`verify_i18n`. No navegador (PC e celular, `?cap3=1&ir=vertigem` e `ir=temosvisita`): as duas soluções, o hábito e a queda da s1, o julgamento
+escuro, a tranca e a solução da s2, o eco à vista nas placas e no braseiro, a luz pela seteira, a passagem a pé s1 → s2 e s2 → s1 → a descida.
+O GIRAR do celular troca a face com o dado lá fora (o caminho do eco no celular).
+
+**Para o cenógrafo:** a fenda vista do balcão (hoje: as paredes de rocha até ~34 m, o fundo escuro e o fio de luz do poço PINTADO a 34 m, porque a
+câmera vê só 40 m); o balcão e a verga do vão de 10 m; a ponte levadiça e as correntes (hoje esticadas, sem correr); a laje da porta de duas metades e
+os contrapesos; a luz das duas salas (as placas e as correntes precisam ler de longe); o braseiro de vigília com cara própria (diferente do de
+sempre: cesta sem óleo, cinza velha); a seteira e o feixe; o biombo; o desenho do eco (mais legível de longe?); os ecos mudos; o lugar da folha.
+**Para o narrador:** as legendas (provisórias: «A borda.» e «Bancos de pedra, frios.», nos três idiomas); a frase da porta de saída da s2 (provisória:
+«ACENDER DE NOVO»); a folha da s2. **Para o sonoplasta:** o som do eco nascendo e se desfazendo, a ponte levadiça, a porta de pedra, o braseiro de
+vigília (acender e apagar sem a cena de queimar). **Para o Pedro:** jogar as duas (`?cap3=1&ir=vertigem`); decidir se o explorador da s1 em 2,9 vezes
+basta para uma introdução.

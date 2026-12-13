@@ -217,11 +217,11 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       },
       quizAnswer: (i: number) => quiz.answer(i),
       quizRead: (w: string) => quiz.wordRead(w), // (testes) como se o jogador lesse uma inscrição nova com a palavra
-      passage: () => {
-        // (testes) a passagem entre capítulos sem jogar o Tribunal
+      passage: (n = 1) => {
+        // (testes) a passagem de fecho sem jogar o Tribunal (n = 2: o fecho do capítulo 2, na sala em que o jogador está; §191)
         if (!cx.complete) {
           cx.complete = true;
-          cx.startPassage('fim');
+          cx.startPassage('fim', n);
         }
       },
       passageState: () => (cx.passage ? { t: cx.passage.t, end: cx.passage.end, roll: cx.passRoll, ph: cx.passage.ph, i: cx.passage.i } : null),

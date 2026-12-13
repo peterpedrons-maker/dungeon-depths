@@ -23,6 +23,7 @@ export interface AmbienceCtx {
   heldPiece: number[];
   readonly lcl: THREE.Vector3;
   readonly lutFor: (ch: number) => THREE.Data3DTexture;
+  readonly palMix: import('./kinds').PalMix | null; // (§191) a cor no caminho que a passagem manda (null = a da sala)
   readonly mode: 'title' | 'play' | 'load';
   readonly panOf: (wx: number, wz: number) => number;
   readonly places: Place[];
@@ -93,15 +94,45 @@ export function createAmbience(cx: AmbienceCtx) {
   const gradeT = new THREE.Vector3(1, 1, 1);
   // (os outros capítulos: o banho anda de A a B dentro de cada um, e a PALETA troca quando o jogador entra numa sala de outro capítulo,
   // DIRECAO_DE_ARTE.md §4.1. O capítulo 2 começa frio e úmido, verde-cinza, e esquenta pouco: a pedra continua molhada até o fim)
-  const GRADES: Record<number, [THREE.Vector3, THREE.Vector3]> = { 1: [GRADE_A, GRADE_B], 2: [new THREE.Vector3(0.97, 1.01, 1.0), new THREE.Vector3(1.04, 1.0, 0.95)] };
+  // (o capítulo 3, DESIGN.md §191: o azul-escuro do vazio, frio do começo ao fim; esquenta um nada)
+  const GRADES: Record<number, [THREE.Vector3, THREE.Vector3]> = {
+    1: [GRADE_A, GRADE_B],
+    2: [new THREE.Vector3(0.97, 1.01, 1.0), new THREE.Vector3(1.04, 1.0, 0.95)],
+    3: [new THREE.Vector3(0.94, 0.98, 1.08), new THREE.Vector3(0.98, 0.99, 1.04)],
+  };
   let lutCh = 1;
+  let lutMixOn = false;
+  // (§191) A COR NO CAMINHO: a passagem manda (`palMix`) ou a sala diz pelo ponto (`Room.paleta`); a LUT do capítulo de onde se vem e a do
+  // capítulo para onde se vai, misturadas em pontilhado pelo pós-processo
+  const mixNow = () => {
+    if (cx.palMix) return cx.palMix;
+    const r = rooms[cx.curRoom];
+    if (!r?.paleta) return null;
+    toL(cx.curRoom, pos, lcl);
+    return r.paleta(lcl.x, lcl.z, cx.feetY - places[cx.curRoom].pos.y);
+  };
   const chRooms = new Map<number, number[]>(); // as salas de cada capítulo, em ordem
   let chRoomsN = -1;
   const updateGrade = (dt: number) => {
-    const ch = rooms[cx.curRoom]?.chapter ?? 1;
-    if (ch !== lutCh) {
-      lutCh = ch;
-      postMat.uniforms.tLut.value = lutFor(ch);
+    const mix = mixNow();
+    let ch = rooms[cx.curRoom]?.chapter ?? 1;
+    if (mix) {
+      const k = Math.max(0, Math.min(1, mix.k));
+      postMat.uniforms.tLut.value = lutFor(mix.de);
+      postMat.uniforms.tLut2.value = lutFor(mix.para);
+      postMat.uniforms.uLutMix.value = k;
+      lutMixOn = true;
+      lutCh = -1; // (ao sair da mistura, a LUT da sala volta na hora)
+      ch = k < 0.5 ? mix.de : mix.para; // (o banho de cor: o do capítulo que já manda mais)
+    } else {
+      if (lutMixOn) {
+        lutMixOn = false;
+        postMat.uniforms.uLutMix.value = 0;
+      }
+      if (ch !== lutCh) {
+        lutCh = ch;
+        postMat.uniforms.tLut.value = lutFor(ch);
+      }
     }
     if (chRoomsN !== rooms.length) {
       chRoomsN = rooms.length;

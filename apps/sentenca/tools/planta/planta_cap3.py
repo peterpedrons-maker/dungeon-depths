@@ -459,6 +459,42 @@ for k in ORDER:
     x0, y0, x1, y1 = r.rect()
     print('  %-3s %-34s %4.1f × %4.1f m  chão %+.1f, entra %+.1f, sai %+.1f, teto %+.1f  aba %-4s %s' % (k, r.name, x1 - x0, y1 - y0, r.floor, r.yin, r.yout, r.top, '/'.join(r.tabs), TIPO[k]))
 
+# ══ A PLANTA DO CAPÍTULO 3 PARA O JOGO (src/scene/planta_cap3.json; enigmista, DESIGN.md §192) ══
+# Só as salas que JÁ existem no jogo, como foi a do capítulo 2: o giro (para onde a sala "anda"), a ORIGEM (o ponto 0,0 da sala, no plano), o andar,
+# a porta e a entrada (a parede e o ponto nela, nas coordenadas da sala) e a ALTURA do chão (`y`: a sala fica nela mesmo que a anterior na fila
+# ainda não exista). A caixa de cada sala no jogo (x0, x1, z0, z1, nas coordenadas DELA: x à direita de quem entra, z +2 na entrada) tem de cair
+# na caixa desta planta, e a porta e a entrada nos pontos da planta: conferido aqui. Cada sala nova entra quando for feita (com `?cap3=1`).
+DIRV2 = {'N': (0, -1), 'S': (0, 1), 'E': (1, 0), 'W': (-1, 0)}
+
+
+def rot3(d, lx, lz):
+    return {'N': (lx, lz), 'E': (-lz, lx), 'S': (-lx, -lz), 'W': (lz, -lx)}[d]
+
+
+JOGO3 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x0 x1 z0 z1, a porta, a entrada)
+    '1': ('Vertigem', 'S', (86.0, 14.5), (-14.0, 14.0, -12.0, 2.0), ('R', -5.5), ('F', 1.5)),
+    '2': ('Temos Visita', 'W', (63.0, 20.0), (-8.0, 8.0, -16.0, 2.0), ('L', -9.0), ('F', 0.0)),
+}
+for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO3.items():
+    r = C3[k]
+    P = lambda lx, lz: (ox + rot3(d, lx, lz)[0], oy + rot3(d, lx, lz)[1])
+    pts = [P(lx0, lz0), P(lx1, lz1)]
+    rect = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+    if any(abs(a - b) > 0.01 for a, b in zip(rect, r.rect())):
+        warn('A SALA %s NO JOGO NÃO CAI NA CAIXA DA PLANTA: %s × %s' % (k, rect, r.rect()))
+    door = {'B': (ea, lz0), 'L': (lx0, ea), 'R': (lx1, ea)}[es]
+    ent = {'F': (na, lz1), 'L': (lx0, na), 'R': (lx1, na)}[ns]
+    if math.dist(P(*door), r.door()[0]) > 0.01 or math.dist(P(*ent), r.entrance()[0]) > 0.01:
+        warn('A PORTA OU A ENTRADA DA SALA %s NO JOGO NÃO BATE COM A PLANTA: %s %s × %s %s' % (k, P(*door), P(*ent), r.door()[0], r.entrance()[0]))
+JS3 = os.path.join(HERE, '..', '..', 'src', 'scene', 'planta_cap3.json')
+with open(JS3, 'w') as fh:
+    import json
+    json.dump({'_': 'gerado por tools/planta/planta_cap3.py (não edite à mão)',
+               'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': tab_of(C3[k].yin), 'saida': [es, ea], 'entrada': [ns, na], 'y': C3[k].floor}
+                         for k, (nm, d, (ox, oy), _b, (es, ea), (ns, na)) in JOGO3.items()]}, fh, ensure_ascii=False, indent=1)
+print('── no jogo (src/scene/planta_cap3.json) ──')
+print('  ' + ', '.join('s%s %s' % (k, v[0]) for k, v in JOGO3.items()) + (' (caixas, portas e entradas batem com a planta)' if not problems else ''))
+
 if ONLY_CHECK or not OUT:
     sys.exit(1 if problems else 0)
 

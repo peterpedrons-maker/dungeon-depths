@@ -97,6 +97,9 @@ export function createPost(cx: PostCtx) {
       uFar: { value: cx.CAM_FAR },
       uEdgeFog: { value: new THREE.Vector3(0, 1, 0) }, // (near, far, força): o contorno some junto com a névoa (só lá fora, na neblina, DESIGN.md §99)
       tLut: { value: lutTex },
+      // (DESIGN.md §191) A COR NO CAMINHO: a paleta do capítulo seguinte, misturada em pontilhado (0 = só `tLut`, 1 = só esta)
+      tLut2: { value: lutTex },
+      uLutMix: { value: 0 },
       uBloom: { value: 1 },
       uBright: { value: 1 },
       uGlowK: { value: 0.16 },
@@ -132,6 +135,7 @@ export function createPost(cx: PostCtx) {
       uniform vec2 uRes; uniform float uNear; uniform float uFar;
       uniform vec3 uEdgeFog;
       uniform highp sampler3D tLut;
+      uniform highp sampler3D tLut2; uniform float uLutMix;
       uniform float uBloom;
       uniform float uBright;
       uniform float uGlowK;
@@ -320,7 +324,10 @@ export function createPost(cx: PostCtx) {
         c = mix(vec3(l), c, 1.0);
         c *= mix(1.0, 0.32, edge);
         c += (bayer4(floor(vUv * uRes)) - 0.47) * 0.035;
-        gl_FragColor = vec4(texture(tLut, clamp(c, 0.0, 1.0)).rgb, 1.0);
+        // (§191) entre dois capítulos: cada pixel escolhe uma das duas paletas pelo pontilhado (a dissolução, só que parada no meio do caminho;
+        // a grade fica deslocada da do pontilhado da cor, para as duas não andarem juntas)
+        if (uLutMix > 0.0 && bayer4(floor(vUv * uRes) + vec2(1.0, 2.0)) < uLutMix) gl_FragColor = vec4(texture(tLut2, clamp(c, 0.0, 1.0)).rgb, 1.0);
+        else gl_FragColor = vec4(texture(tLut, clamp(c, 0.0, 1.0)).rgb, 1.0);
         if (uDis >= 0.0 && bayer4(floor(vUv * uRes)) >= uDis * 1.0) gl_FragColor = texture2D(tSnap, vUv);
       }`,
     depthTest: false,

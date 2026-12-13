@@ -511,7 +511,8 @@ export function createFrame(cx: FrameCtx) {
       if (!announced.has(ri)) {
         announced.add(ri);
         // (a sala da passagem entre capítulos: a tira do nome espera a descida acabar, para não cobrir «a Casa pende»; §30, revisão do narrador)
-        if (CAP2 && rooms[ri].passage && !progress.has('passagem1')) cx.lateAnnounce = ri;
+        // (§191: e a descida «Até a Rocha» do 2→3, que se atravessa com a passagem em curso: o nome espera o título do capítulo 3 sumir)
+        if (CAP2 && rooms[ri].passage && (cx.passage !== null || !progress.has('passagem1'))) cx.lateAnnounce = ri;
         else {
           sfx.play('room');
           caption(roomTitle(rooms[ri].name), rooms[ri].subtitle, '#ffd36b', 'room');
@@ -799,8 +800,11 @@ export function createFrame(cx: FrameCtx) {
       }
     }
     puffs.update(dt);
-    const lastRoom = rooms[rooms.length - 1];
-    if (!cx.complete && ((cx.curRoom === rooms.length - 1 && lastRoom.exitReached?.()) || rooms[cx.curRoom]?.demoEnd?.())) {
+    // (§191) a sala do FECHO de um capítulo (`fecho`, a Balança Grande) dispara na porta mesmo quando não é a última (com ?cap3=1 a descida do
+    // capítulo 3 vem depois dela); uma vez só, se a descida já foi feita (o marco `passagem2`)
+    const cr = rooms[cx.curRoom];
+    const fimSala = (cx.curRoom === rooms.length - 1 || (!!cr?.fecho && !progress.has('passagem2'))) && !!cr?.exitReached?.();
+    if (!cx.complete && !cx.passage && (fimSala || cr?.demoEnd?.())) {
       cx.complete = true;
       // (com o capítulo 2 no jogo, a última sala é a Balança Grande: o fecho do capítulo 2, DESIGN.md §161; a Biblioteca, `demoEnd`, é só o fim)
       const fim2 = CAP2 && !!rooms[cx.curRoom]?.fecho;
@@ -815,13 +819,13 @@ export function createFrame(cx: FrameCtx) {
     }
     // COM O CAPÍTULO 2 NO JOGO (o padrão desde §182; antes só com ?cap2=1): a passagem começa quando o jogador entra no Poço de Carga (a sala com `passage`; uma vez só: o marco
     // `passagem1`)
-    if (CAP2 && !cx.passage && !cx.complete && rooms[cx.curRoom]?.passage && !progress.has('passagem1') && cx.mode === 'play' && !busy()) {
+    if (CAP2 && !cx.passage && !cx.complete && rooms[cx.curRoom]?.passage && (rooms[cx.curRoom].passage!.abre ?? 2) === 2 && !progress.has('passagem1') && cx.mode === 'play' && !busy()) {
       progress.set('cap1');
       progress.set('passagem1');
       cx.saveIn = 0.5;
       startPassage('desce');
     }
-    if (cx.passage) passageTick(dt);
+    passageTick(dt); // (§191: a cada quadro, com ou sem passagem; o cartão de capítulo segue o relógio do jogo)
 
     // ── giz ──
     cx.eraseArmed = Math.max(0, cx.eraseArmed - dt);

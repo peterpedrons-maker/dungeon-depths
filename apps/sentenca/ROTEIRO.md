@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 12/12.
+Última atualização: 13/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -15,7 +15,7 @@ Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termin
 |---|---|---|---|---|
 | 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado**; desde 08/12 a versão **dura** (leis L2/L3, as três últimas salas de §163) é o padrão |
 | 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **publicado** (08/12, sem chave na URL, `DESIGN.md` §182); arte, textos e sons de todas as salas feitos; falta o Pedro jogar |
-| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11) | 17 | por fazer: **a planta primeiro** |
+| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **em construção, só com `?cap3=1`**: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192) |
 | 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | por fazer |
 | 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
 | 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
@@ -45,7 +45,7 @@ Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): 
 | s16 | O Fio Pesado (o tempo do fogo: o dado acende e, enquanto o fogo desce a parede, pesa) | **pronta**: puzzle, arte e textos (05/12: os textos do narrador, DESIGN §143.8: legenda «Fuligem até o teto.», o nome e o erro confirmados, sem pensamento nem fala; a folha **p26** no segredo da laje que a cal contorna no escuro, perto da entrada; antes: puzzle trazido do patch e conferido pelo enigmista, DESIGN §143.6; a arte, §143.7: as canaletas de parede num cordão de pedra com fuligem, o brilho da frente de fogo, as prateleiras do óleo, o contrapeso da porta que desce quando ela abre; resolvida no navegador com arremessos de verdade, PC e celular) |
 | s17 | O Ensaio (a Casa pesa duas vezes: a 1ª pesagem escolhida pela 2ª; o V, o braço e o fundo do QUATRO) | **puzzle refeito no jogo** (06/12, enigmista, DESIGN §165; PUZZLES.md Sala 42; `verify_c2_ensaio`): a régua nova, faixa 4 (1 em 6750, o testador ideal ~58 h, pensar ~35 min); as duas linhas na porta, três V, três coisas nos braços, a frase no fundo do QUATRO; testada no navegador, PC e celular (errar → recusa → resolver). A planta, a grade, a p27 e a arte do §157.5 ficaram. ~~Falta: a arte e os textos~~ (feitos: a máquina e o fundo do QUATRO, §165.1; as linhas da porta e do fundo, a conferência do narrador no fim da §165.1) |
 | s18 | A Balança Grande: o fim, o altar do Eco, a linha 2 | **puzzle no jogo** (06/12, enigmista, DESIGN §160; PUZZLES.md Sala 43): a viga da PENA em T, os quatro V, o CINCO e as pedras nos braços; o elo fraco fechado (a lisa é o boato **verdadeiro** que falta: sem esfregar, a lei dá contradição); 1 em 1944, o testador ideal ~11,8 h; a sala na planta (o salão, sem mudar nada) e ligada à s17 (o pano da grade saiu); vídeo `docs/videos/s18.mp4`; a arte do salão e os textos feitos (06/12, §160.1). **O altar do Eco e o fecho no jogo** (06/12, enigmista, DESIGN §161): a aceitação racha a pedra do altar (a porta não abre); a linha 2 a giz, «Que crime?», o dado volta com a face do **Eco** (o glifo DE NOVO, no dado e no caderno, salvo no marco `eco`); «PLACA» e a placa sobe; o Peso nela abre a porta. **Pronta** (a arte do altar e do relevo de JULGAR, §161.1; o «Agora são três.» revisto pelo narrador, §161, `docs/cap2/textos.md` §5; o som, §162) |
-| — | a passagem 2→3 | **a metade de fecho no jogo** (06/12, §161): a balança oscila e volta ao IGUAL, o cartão «DOIS · A Medida» com a linha 2, o fim da demonstração; vídeo `docs/videos/fim_cap2.mp4`. A descida e «TRÊS · As Testemunhas» esperam a planta do cap. 3 |
+| — | a passagem 2→3 | **a metade de fecho no jogo** (06/12, §161): a balança oscila e volta ao IGUAL, o cartão «DOIS · A Medida» com a linha 2, o fim da demonstração. **Sem tela preta desde 13/12 (§191):** o cartão por cima da imagem e a tela de fim por cima dele; **com `?cap3=1`, a descida «Até a Rocha»** (a escada de um lance só, da cantaria à rocha) e «TRÊS · As Testemunhas» perto do pé; link de teste `?cap3=1&ir=rocha` |
 
 Cada sala: enigmista (puzzle + verificador) → cenógrafo (arte) → narrador (textos), um commit por etapa. Fichas: `docs/cap2/puzzles.md`.
 **Cuidado com a repetição (pedido do Pedro, 30/11):** um tipo de puzzle pode voltar, mas sempre mais complexo. As balanças e os cestos voltam
@@ -101,6 +101,16 @@ chave nada muda. ~~Falta: o Pedro ver e decidir se vira padrão~~ (virou padrão
    também o build, a colisão e a gema). O `DESIGN.md` fica como diário, sem reorganizar.
 **Feito (10/12, DESIGN §185):** o salvo guarda a face do dado na mão (volta com ela, se o jogador a tiver); o tranco de ~10 s depois de recarregar só existe com `?titulo=0` (registrado, sem mudança); `verify_c2_contrapeso` de 8 min 43 s para ~53 s, com a mesma saída.
 **Feito (12/12, DESIGN §186): os nomes das salas na voz dela** (aprovados pelo Pedro, `docs/NOMES_SALAS.md`): os caps. 1 e 2 na tela, nos três idiomas (`src/story/roomnames.ts`; as chaves não mudam); os do cap. 3 na planta (`docs/cap3/planta.md`), e entram no jogo com as salas.
+**Feito (13/12, DESIGN §191; pedido do Pedro): as passagens sem tela preta.** Os cartões de capítulo viram títulos por cima da imagem (uma faixa macia atrás das letras; somem devagar, pelo relógio do jogo) e a caminhada é a transição: no 1→2 (o publicado) o fecho aparece quando ele olha para trás, para a entrada do Tribunal, a cor passa do quente ao verde aos poucos descendo (as duas paletas em pontilhado) e «DOIS · A Medida» aparece no meio da escada e some; o controle volta no pé, sem corte. No 2→3 sem chave, o fecho e a tela de fim por cima da imagem; **com `?cap3=1`**, a descida «Até a Rocha» (`rooms/c3descida.ts`, a D da planta) até a boca do túnel da s1 em (84,5; 12,5, -26), «TRÊS · As Testemunhas» perto do pé. **Link de teste (não grava nada):** `?cap3=1&ir=rocha` (a Balança Grande resolvida, diante da porta) e `?cap3=1&ir=<sala>` (ex.: `ir=atearocha`, `ir=vertigem`). **Falta:** a legenda da descida (narrador), o som da escada (sonoplasta), o Pedro ver.
+
+**Feito (13/12, DESIGN §192): o motor do ECO e as duas primeiras salas do cap. 3, só com `?cap3=1`.** O eco nasce quando o jogador recolhe o dado
+parado com a face DE NOVO na mão (numa sala do cap. 3): uma cópia de pontos de luz que continua fazendo o que o dado fazia (o Peso pesa, o Fogo mantém
+o braseiro de vigília aceso); um por vez no mundo; vai junto com a recusa (`engine/eco.ts`, `verify_eco`). **s1 Vertigem** (PUZZLES.md Sala 45,
+`verify_c3_vertigem`): a boca da fenda, a ponte levadiça e a porta de duas metades; o eco segura a placa que fica para trás; faixa 2. **s2 Temos
+Visita** (Sala 46, `verify_c3_visita`): a porta de pedra, a seteira e a luz que acende a porta de saída; o eco refeito DE FORA mantém o fogo e fecha a
+porta de pedra; o julgamento é o Peso em J; faixa 2. A planta no jogo: `src/scene/planta_cap3.json` (por `planta_cap3.py`, com a altura do chão). Colisão
+das duas sem buraco. Link: `?cap3=1&ir=vertigem`, `?cap3=1&ir=temosvisita`. **Falta:** a arte das duas e da fenda (cenógrafo), as legendas, a frase
+da porta da s2 e a folha (narrador), os sons do eco (sonoplasta), o Pedro jogar; depois, s3 e s4.
 
 **Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
 jogando e os relatórios de erro do aparelho dele.

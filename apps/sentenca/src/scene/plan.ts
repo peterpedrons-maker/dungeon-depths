@@ -3,6 +3,7 @@
 // motor, onde pôr a sala (`planPlace`).
 import PLANTA from './planta.json';
 import PLANTA2 from './planta_cap2.json';
+import PLANTA3 from './planta_cap3.json'; // (§192: a do capítulo 3, por `planta_cap3.py`, só com ?cap3=1)
 import type { DoorSide, EntrySide } from './kit';
 
 const Q = new URLSearchParams(location.search);
@@ -14,6 +15,12 @@ export const CAP2 = Q.get('cap2') !== '0';
 // elas, o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal, §163). O PADRÃO desde 08/12 (§182), junto com o capítulo 2; com ?cap2=0
 // (o jogo antigo, só para teste) desliga, menos se vier também ?duro=1.
 export const DURO = CAP2 || Q.has('duro');
+// O CAPÍTULO 3 (DESIGN.md §191; a planta em docs/cap3/planta.md): só com ?cap3=1 enquanto não está publicado. Com ele, a porta da Balança Grande leva
+// à descida «Até a Rocha» e às salas do capítulo; sem ele, o capítulo 2 continua acabando na tela de fim da demonstração.
+export const CAP3 = CAP2 && Q.get('cap3') === '1';
+// (o LINK DE TESTE do capítulo 3, engine/ir.ts: ?cap3=1&ir=rocha começa na Balança Grande resolvida, diante da porta; ?cap3=1&ir=<a sala> começa
+// numa sala. Um jogo de teste que não grava nada no aparelho)
+export const IR = CAP3 ? (Q.get('ir') ?? '').trim().toLowerCase() || null : null;
 export const PLANTA_ON = !Q.has('lab') && !Q.has('vitrine') && Q.get('planta') !== '0';
 
 interface Entry {
@@ -24,9 +31,10 @@ interface Entry {
   andar: string;
   saida: (string | number)[];
   entrada: (string | number)[];
+  y?: number; // (§192, a planta do capítulo 3) a altura do chão da sala; sem ela, a da porta da sala anterior na fila
 }
 // (a planta do capítulo 2 foi aprovada pelo Pedro, DESIGN.md §125; fora só com ?cap2=0, o jogo antigo para teste)
-const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : [])];
+const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : []), ...(CAP3 ? (PLANTA3 as { salas: Entry[] }).salas : [])];
 // PONTES: caminhos especiais entre duas salas, que passam por dentro de uma terceira (a Escadaria sai na passarela alta da Biblioteca e uma
 // ponte leva às salas do claustro). `via` = pontos do caminho depois da porta (plano); `aberto` = trechos [i, i+1] que são de outra sala (a
 // passarela: sem paredes, com parapeito); `ver` = as salas que ficam desenhadas enquanto o jogador está no caminho; `largura` do trecho aberto.

@@ -8,7 +8,7 @@ import type { DieState, Rect, Room } from '../types';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface MovementCtx {
-  autoWalk: null | { x: number; z: number; speed: number };
+  autoWalk: null | { x: number; z: number; speed: number; pitch?: number }; // (`pitch`: para onde o olhar desce andando; §191, a escada)
   readonly bounds: THREE.Box3[];
   readonly busy: () => boolean;
   readonly painel: import('./painel').PainelApi;
@@ -118,7 +118,7 @@ export function createMovement(cx: MovementCtx) {
       if (d > 0.35) {
         const ty = Math.atan2(-dx, -dz);
         cx.yaw += Math.atan2(Math.sin(ty - cx.yaw), Math.cos(ty - cx.yaw)) * Math.min(1, dt * 4);
-        cx.pitch += (-0.06 - cx.pitch) * Math.min(1, dt * 3);
+        cx.pitch += ((cx.autoWalk.pitch ?? -0.06) - cx.pitch) * Math.min(1, dt * 3);
       }
       return true;
     }

@@ -17,6 +17,7 @@ import type { Ctx, DieState, Room } from '../types';
 import { makeGemScene } from '../gemscene';
 import type { SceneOptions } from './api';
 import { RECUSA_COR, RECUSA_SUB, RECUSA_TITULO } from '../../story/recusa';
+import { ecoEm, ecoLimpar } from './eco';
 
 // (L3, DESIGN.md §159) o ESTADO DO COMEÇO de cada sala que declara `estado()` (gravado por world.ts logo depois de montá-la) e a conta das
 // recusas (testes: `__mdd.recusas()`); `difere` = a última recusa NÃO levou a sala ao estado do começo (o recomeçar esqueceu alguma coisa)
@@ -281,6 +282,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         const volta = () => {
           recusando.delete(idx);
           o.onDark?.();
+          ecoLimpar(idx); // (§192: o eco é parte do que o jogador montou: vai junto, antes de a sala recomeçar)
           const antes = import.meta.env.DEV ? ESTADO0[idx] : undefined;
           if (r.recomecar) r.recomecar();
           else r.reset();
@@ -348,6 +350,19 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         get R() {
           return cx.R;
         },
+      },
+      // (DESIGN.md §192) o eco, visto desta sala (engine/eco.ts)
+      eco: {
+        get here() {
+          return ecoEm(idx).here;
+        },
+        get face() {
+          return ecoEm(idx).face;
+        },
+        get pos() {
+          return ecoEm(idx).pos;
+        },
+        clear: () => ecoLimpar(idx),
       },
       chalk: {
         dotsOn: (o) =>

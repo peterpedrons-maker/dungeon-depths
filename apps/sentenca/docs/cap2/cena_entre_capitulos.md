@@ -303,6 +303,13 @@ O que é preciso construir:
 pende e os pratos oscilam e voltam ao IGUAL, o dado vira para a face do Eco, o cartão «DOIS · A Medida» com a linha 2 e, por cima dele, a tela de fim
 (como a 1→2 fazia sem o capítulo 2: item 9 do §8). A descida, o som do 1º eco e o cartão «TRÊS · As Testemunhas» esperam a planta do capítulo 3.
 
+**Sem tela preta desde 13/12 (`DESIGN.md` §191, pedido do Pedro):** os cartões viram títulos POR CIMA DA IMAGEM e a caminhada é a transição. No
+1→2, o fecho aparece quando ele olha para trás (a entrada do Tribunal), depois do tremor; a cor passa do capítulo 1 para o 2 aos poucos descendo;
+«DOIS · A Medida» aparece no meio da escada, ao virar para baixo depois do olhar para o fogo, e some; o controle volta no pé, sem corte. No 2→3,
+com `?cap3=1`, a descida existe: «Até a Rocha» (a escada escavada, da cantaria à rocha), com «TRÊS · As Testemunhas» perto do pé; sem a chave, a
+tela de fim vem por cima da imagem. As peças 6 e 7 do molde (o cartão de abertura e «abre do preto») passam a ser: o título do capítulo novo no
+fim da descida, por cima da imagem, e a chegada andando.
+
 O que vale para todas: o cartão de abertura nunca mostra a linha do capítulo novo (a não ser a variação do 5→6, que é justamente o "Já está
 escrito"); o Escrivão só entra onde a E3 deixa; a inclinação nunca passa de alguns graus nem vira uma volta inteira; nunca aparece o mapa.
 

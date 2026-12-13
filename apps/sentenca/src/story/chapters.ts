@@ -23,12 +23,18 @@ export const CHAPTERS: ChapterDef[] = [
 
 export const chapter = (n: number) => CHAPTERS[n - 1];
 
-// os tempos do cartão (ui/ChapterCard.tsx), aqui para o motor saber quanto esperar
-export const CARD_FADE = 1200; // ms até o escuro
-export const CARD_TITLE = 1100; // ms entre o escuro e o número e o nome
-export const CARD_HOLD = 2600; // ms com a linha inteira à vista
+// os tempos do cartão (ui/ChapterCard.tsx), aqui para o motor saber quanto esperar. DESDE §191 (pedido do Pedro, 13/12) o cartão não escurece mais
+// a tela: o título aparece POR CIMA DA IMAGEM, como o nome de um lugar (Hollow Knight, Dark Souls), sobre uma faixa escura que só segura a
+// leitura, e some devagar; o jogo continua andando por baixo dele.
+export const CARD_IN = 900; // ms: a faixa e o número com o nome entram
+export const CARD_LINE = 1500; // ms: (fecho) quando a linha a giz começa a se escrever
+export const CARD_HOLD = 2600; // ms com a linha inteira à vista (fecho)
+export const CARD_OPEN_HOLD = 3000; // ms com o capítulo novo à vista (abertura: «fica ~3 s», Pedro)
+export const CARD_OUT = 1600; // ms: some devagar
+// a duração inteira, do começo até ter sumido de todo (com `stay`, ele não some: fica até o motor tirar)
 export const cardMs = (n: number, kind: 'close' | 'open') => {
   const c = chapter(n);
-  const line = kind === 'close' && c ? c.line.reduce((a, id) => a + wordMs(id), 0) : 0;
-  return CARD_FADE + CARD_TITLE + 900 + line + CARD_HOLD;
+  if (kind === 'open') return CARD_IN + CARD_OPEN_HOLD + CARD_OUT;
+  const line = c ? c.line.reduce((a, id) => a + wordMs(id), 0) : 0;
+  return CARD_LINE + line + CARD_HOLD + CARD_OUT;
 };

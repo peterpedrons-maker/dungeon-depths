@@ -107,7 +107,8 @@ export function createWorld(cx: WorldCtx) {
         pl.set(0, 0, pv.pos.y + (cx.rooms[i - 1].exitDy ?? 0) - (room.entranceY ?? 0), pv.pos.z + cx.rooms[i - 1].doorZ - CORRIDOR - room.entranceZ);
       }
       const e = planPlace(bare(room.name));
-      if (e && p0) pl.set(QUARTER[e.d] ?? 0, e.x - p0.x, pl.pos.y, e.z - p0.z); // (o Poço fica na origem: a abertura e a tela inicial contam com isso)
+      // (§192: a planta do capítulo 3 também diz a ALTURA do chão, `y`: a sala fica nela mesmo que a anterior na fila ainda não exista)
+      if (e && p0) pl.set(QUARTER[e.d] ?? 0, e.x - p0.x, e.y ?? pl.pos.y, e.z - p0.z); // (o Poço fica na origem: a abertura e a tela inicial contam com isso)
       else if (p0 && i > 0) {
         // FORA DA PLANTA (as salas do capítulo 2, até a planta dele existir: DESIGN.md §123): a sala segue reta a porta da anterior, com o mesmo
         // giro, a um corredor de distância (a porta da anterior, a direção dela, e a entrada desta no meio da parede da frente)
@@ -237,6 +238,8 @@ export function createWorld(cx: WorldCtx) {
       connectors.push(c);
       portals[portals.length - 1].box.union(new THREE.Box3().setFromObject(c.group));
     }
+    // (§191) cada sala fica sabendo se há outra depois dela (a descida do capítulo 3 tampa a boca do túnel enquanto a s1 não existe)
+    cx.rooms.forEach((r, i) => r.seguinte?.(i + 1 < cx.rooms.length));
     // AS LIGAÇÕES FORA DA FILA (DESIGN.md §135; `Room.links`): a s9 e a Biblioteca se ligam nos dois andares (do patamar à porta nova do térreo, do
     // alto ao vão da passarela de cima). A ponta `own` é a dona do corredor; o corredor sai reto de onde a geometria de cada sala acaba (com até
     // 10 cm de desvio de lado, que a planta arredonda) e vira uma passagem (o motor desenha uma sala vista da outra e junta as paredes das duas)

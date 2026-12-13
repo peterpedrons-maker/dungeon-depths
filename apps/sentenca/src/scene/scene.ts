@@ -14,7 +14,8 @@ import { dieSketchBlend } from './dietex';
 import { Chalk } from './chalk';
 import { Sfx } from './audio';
 import { Place } from './place';
-import { CAP2, PLANTA_ON } from './plan';
+import { CAP2, IR, PLANTA_ON } from './plan';
+import { irFlags, irStart } from './engine/ir';
 import { createDiaryBook } from '../book/book3d';
 import { diary } from '../story/diary';
 import { dialogue } from '../story/dialogue';
@@ -35,7 +36,7 @@ import { makeScribeRig, preloadScribeRig } from './scribeRig';
 import { makeGemScene } from './gemscene';
 
 import { BENCH, FOG, LAB, VITRINE } from './engine/constants';
-import type { PassPhase, Slot, TitleAct } from './engine/kinds';
+import type { PalMix, PassageState, Slot, TitleAct } from './engine/kinds';
 import type { ChalkMode, SceneApi, SceneOptions, Tool } from './engine/api';
 export type { ChalkMode, SceneApi, SceneOptions, StickState, Tool } from './engine/api';
 import { createQuiz } from './engine/quiz';
@@ -46,6 +47,7 @@ import { createTitle } from './engine/title';
 import { createPost } from './engine/post';
 import { createOpening } from './engine/opening';
 import { createRoomCtx } from './engine/roomctx';
+import { initEco } from './engine/eco';
 import { createWorld } from './engine/world';
 import { createReading } from './engine/reading';
 import { BUDGET, SHADOWS, createLights } from './engine/lights';
@@ -145,7 +147,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get moveVel() { return moveVel; }, get ndc0() { return ndc0; }, get nearSurfaces() { return nearSurfaces; }, get nrmW() { return nrmW; },
     get nW() { return nW; }, get onMilestone() { return onMilestone; }, get opts() { return opts; }, get outdoor() { return outdoor; },
     get outsideAtmo() { return outsideAtmo; }, set outsideAtmo(v) { outsideAtmo = v; }, get paintAt() { return paintAt; },
-    get panOf() { return panOf; }, get passage() { return passage; }, set passage(v) { passage = v; },
+    get panOf() { return panOf; }, get passage() { return passage; }, set passage(v) { passage = v; }, get palMix() { return palMix; }, set palMix(v) { palMix = v; },
     get passageSkippable() { return passageSkippable; }, get passageTick() { return passageTick; }, get passRoll() { return passRoll; },
     set passRoll(v) { passRoll = v; }, get PHYS() { return PHYS; }, get pickup() { return pickup; }, set pickup(v) { pickup = v; },
     get pinned() { return pinned; }, set pinned(v) { pinned = v; }, get pitch() { return pitch; }, set pitch(v) { pitch = v; },
@@ -587,7 +589,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // dado cai, com a câmera de antes descendo por baixo dele (a única vez que a câmera sai do jogador), e o olhar o vê chegar ao chão; olhando
   // de novo, ele ainda está lá, se afasta e some; a câmera volta para a frente e a cena fica travada até pegar o dado ──
   let pinned = false; // cena travada esperando uma ação: não anda nem olha, mas interage
-  let autoWalk: null | { x: number; z: number; speed: number } = null; // o personagem anda sozinho (cena) até um ponto fixo
+  let autoWalk: null | { x: number; z: number; speed: number; pitch?: number } = null; // o personagem anda sozinho (cena) até um ponto fixo
   let fovCine = 0; // > 0: campo de visão da cena (zoom)
   let cineCam: null | { pos: THREE.Vector3; look: THREE.Vector3 } = null; // câmera de cinema, solta do jogador
   let scribeDrop: null | { ph: number; t: number; done: () => void; thrown: boolean; pose: ScribePose; yaw: number; arrived: boolean; leanT?: number } = null;
@@ -757,6 +759,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let animT = 0;
   // ── O DADO: A FÍSICA (engine/die.ts) ──
   const { puffWarm, stepDie, handWorld, animFrom, animTo, recall, lookAtWorld } = createDie(cx);
+  initEco(cx); // (§192) O ECO (engine/eco.ts): nasce quando o jogador recolhe o dado parado com a face DE NOVO na mão
 
   // ── O ALTAR (DESIGN.md §77): o dado sai da mão, para na boca de um nicho da parede, vira para o jogador a face ainda selada e entra DEVAGAR;
   // a pedra fecha, a luz acende lá dentro (o marco que libera a face nova), a pedra abre e ele sai com a face nova virada para o jogador e volta
@@ -879,10 +882,11 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   };
 
   // ── A PASSAGEM ENTRE CAPÍTULOS (engine/passage.ts) ──
-  let passage: null | { t: number; fired: Set<string>; end: number; mode: 'fim' | 'desce'; ph: PassPhase; t0: number; room: number; i: number; iMeio: number } = null;
+  let passage: PassageState | null = null;
+  let palMix: PalMix | null = null; // (§191) a cor no caminho, enquanto a passagem manda nela
   let passRoll = 0;
   let lateAnnounce = -1; // (a sala cuja tira do nome ficou para depois da passagem)
-  const { startPassage, passageTick, passageSkippable, skipPassage } = createPassage(cx);
+  const { startPassage, passageTick, passageSkippable, skipPassage, dropCard } = createPassage(cx);
   // nas CENAS o jogador não olha em volta (a câmera é da cena) e a mira some: abertura, o dado falando no centro, cenas travadas, o caderno achado
   const lookLocked = () => pinned || holds > 0 || intro !== null || camTween !== null || dieCine > 0.5 || ui.bookCall() || gemFx.active() || altar !== null || passage !== null;
   let cineWas: boolean | null = null; // (null: avisa a interface já no 1º quadro)
@@ -1188,7 +1192,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     complete = false;
     passage = null;
     passRoll = 0;
-    opts.onChapterCard?.(null);
+    palMix = null;
+    dropCard(); // (o cartão que ainda estava sumindo não volta)
     chalk.clear();
     announced.clear();
     rooms.forEach((r) => r.reset());
@@ -1211,8 +1216,16 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // pré-visualizações (?demo) não mexem no progresso salvo; ?intro=0 pula a cena de acordar (testes)
     const q = new URLSearchParams(location.search);
     // (?intro=poco: pula o acordar, mas sem o dado: para testar a cena do poço, que começa ao tentar abrir a porta)
-    if (q.has('demo') || q.has('lab') || q.has('vitrine') || q.get('intro') === '0' || q.get('intro') === 'poco' || BENCH) saves.noSave(); // (testes e pré-visualizações não gravam no espaço)
-    if (BENCH) {
+    if (q.has('demo') || q.has('lab') || q.has('vitrine') || q.get('intro') === '0' || q.get('intro') === 'poco' || BENCH || IR) saves.noSave(); // (testes e pré-visualizações não gravam no espaço)
+    if (IR) {
+      // (§191) O LINK DE TESTE do capítulo 3 (?cap3=1&ir=...): um jogo de teste que não grava NADA no aparelho (nem o espaço, nem os marcos, nem o
+      // caderno, nem as perguntas): o salvamento de verdade do jogador fica como estava. Os marcos dos capítulos 1 e 2 (com Fogo, Peso e Eco na mão)
+      progress.noSave();
+      diary.noSave();
+      quiz.noSave();
+      progress.reset();
+      for (const f of irFlags(IR)) progress.set(f);
+    } else if (BENCH) {
       // o teste de desempenho: nada vai para o aparelho (nem marcos, nem caderno, nem perguntas), e todo aparelho mede o mesmo jogo, do zero
       progress.noSave();
       diary.noSave();
@@ -1278,6 +1291,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   applyConfig();
   if (opts.title) enterTitle();
   else begin(!!opts.load);
+  if (IR) irStart(cx); // (§191) o link de teste do capítulo 3: o lugar pedido, depois do começo de sempre
   // ── interação (E no PC, AGIR / toque no celular): a porta trancada, o giz no chão... ──
   let promptLabel: string | null = null;
   let nearest: Interactable | null = null;
