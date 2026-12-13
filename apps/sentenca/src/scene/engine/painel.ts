@@ -365,6 +365,11 @@ export function createPainel(cx: PainelCtx) {
   const tap = (x: number, y: number) => {
     const a = pick(x, y);
     if (!a || !cur) return;
+    // (§199) o painel de ligar pontos: a sala cuida do toque (o traço anda de ponto em ponto; o dado fica onde está)
+    if (cur.p.toque) {
+      cur.p.toque(cur.p.alvos().indexOf(a));
+      return;
+    }
     cur.pend = a;
     cur.handFrames = 0;
   };

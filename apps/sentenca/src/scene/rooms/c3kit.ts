@@ -279,6 +279,8 @@ export function vigilBrazier(kit: Kit, ctx: Ctx, x: number, z: number, o: { scal
       const f = feeding();
       // (o som de acender, sem a cena do dado queimando: na vigília o dado NÃO se consome, ele fica na cesta e é o fogo dela)
       if (f && !on && k < 0.02) ctx.sfx('spread');
+      // (sonoplasta, §200) o dado (ou o eco dele) saiu da cesta: a chama encolhe (~1,6 s) com o som dela se recolhendo, baixo
+      if (on && !f) ctx.sfx('burnout', 'vigilia', b.bowl);
       on = f;
       k = on ? 1 : Math.max(0, k - dt / FADE);
       if (k > 0.02 !== b.lit) b.light(k > 0.02, true);

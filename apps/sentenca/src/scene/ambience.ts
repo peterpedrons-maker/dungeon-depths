@@ -59,5 +59,10 @@ export const CHAPTER_ROOM: Record<number, ChapterRoom> = {
   1: { windTone: 1, air: 0, trickle: 0, trickleNear: 0, dripBase: 0, dripEvery: [1.8, 6.5], dripFar: 0.22, bigDrips: 0, dripRate: [0.88, 1.12], iron: null, verbLP: 18000, sizeK: 1, nearK: 1 },
   // 2 · Peso: mais fundo, mais baixo e mais pesado; pedra escura e úmida, ferro e correntes (HISTORIA.md F2, DIRECAO_DE_ARTE.md §9)
   2: { windTone: 0.45, air: 0.11, trickle: 0.022, trickleNear: 0.11, dripBase: 0.32, dripEvery: [1.4, 5.0], dripFar: 0.4, bigDrips: 0.35, dripRate: [0.78, 1.02], iron: [28, 70], verbLP: 3200, sizeK: 0.82, nearK: 1.3 },
+  // 3 · Eco: a FENDA (DESIGN.md §200). A obra velha pendurada num vão de rocha viva: seca e fria, o ar que sobe do fundo (o vento grave de sempre,
+  // um pouco mais), o rio lá embaixo quase sumido, gota rara (e quase sempre longe, caindo no vão), a maquinaria de outra sala às vezes, e a pedra
+  // que DEVOLVE: a reverberação clara (não a abafada da pedra molhada) e um pouco mais longa. (Até aqui o cap. 3 herdava o quarto úmido do 2:
+  // o rio, a água escorrendo e as gotas em toda parte, e o eco abafado em 3,2 kHz, que apagava os sinos de «Domingo»)
+  3: { windTone: 1.25, air: 0.045, trickle: 0, trickleNear: 0.06, dripBase: 0.08, dripEvery: [2.5, 8.0], dripFar: 0.6, bigDrips: 0.1, dripRate: [0.85, 1.05], iron: [45, 110], verbLP: 7500, sizeK: 1.05, nearK: 1 },
 };
 export const chapterRoom = (ch = 1): ChapterRoom => CHAPTER_ROOM[ch] ?? CHAPTER_ROOM[Math.max(...Object.keys(CHAPTER_ROOM).map(Number).filter((k) => k <= ch))] ?? CHAPTER_ROOM[1];

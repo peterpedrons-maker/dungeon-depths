@@ -313,6 +313,10 @@ export function buildC3Visita(ctx: Ctx): Room {
 
   // ══ O ESTADO ══
   let hK = 0; // a porta de pedra: 0 fechada .. 1 aberta
+  // (sonoplasta, §200) de onde vem a laje, para que lado ela andava e se a descida começou lá em cima (então o som é o 'doorClose', inteiro)
+  const HPOS = V(MU.xa, 1.3, (MU.porta.z0 + MU.porta.z1) / 2);
+  let hDir = 0;
+  let hTop = false;
   let eK = 0; // a porta de saída
   let solved = false;
   let judged = false; // (o dado em J: a Casa já leu este pouso)
@@ -414,6 +418,15 @@ export function buildC3Visita(ctx: Ctx): Room {
         const k0 = hK;
         setH(ht > hK ? Math.min(1, hK + dt / 1.1) : Math.max(0, hK - dt / 1.0));
         if (k0 >= 1 && hK < 1) ctx.sfx('doorClose');
+        // (sonoplasta, §200) subindo: o arrasto da laje na guia (~1,1 s) e o batente lá em cima; descendo do meio do curso (o 'doorClose' é o da
+        // porta toda aberta, com o baque dele): o arrasto e o toque no chão
+        const hd = Math.sign(hK - k0);
+        if (hd > 0 && hDir <= 0) ctx.sfx('slab', 'sobe', HPOS);
+        if (hd > 0 && hK >= 1) ctx.sfx('slab', 'para', HPOS);
+        if (hd < 0 && hDir >= 0) hTop = k0 >= 1;
+        if (hd < 0 && hDir >= 0 && !hTop) ctx.sfx('slab', 'desce', HPOS);
+        if (hd < 0 && hK <= 0 && !hTop) ctx.sfx('slab', 'para', HPOS);
+        hDir = hd && hK > 0 && hK < 1 ? hd : 0;
       }
       // a escrita da porta de saída: só na luz de FE inteiro (alimentado); a chama que encolhe já não a acende
       const rt = FE.fed ? 1 : 0;

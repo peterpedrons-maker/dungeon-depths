@@ -91,9 +91,13 @@ export interface ConnectorOpts {
 // `holes` = furos no teto (retângulos do mundo: x0, z0, x1, z1; a grade, o respiro), `plain` = sem a vida genérica de `decorate` (os arcos, as
 // manchas, o giz sorteado: a sala põe a dela), `build` = monta no kit do corredor (coordenadas do MUNDO; antes do `bake`). O que ela der a
 // `kit.solid` vira colisão do corredor (os `rects` do jogador); as caixas do dado ficam com a sala (o dado é dela).
+// `bare` (DESIGN.md §198, a ponte 5→6 do capítulo 3) = a sala faz TUDO, chão, paredes, teto e a colisão deles (a ponte sobre a boca do poço não
+// tem parede nem teto, e os túneis das pontas são de rocha): o motor não põe malha nem parede, e guarda só o caminho (o chão de cada trecho, para
+// saber que é corredor, o mapa e a passagem).
 export interface CorridorDress {
   holes?: [number, number, number, number][];
   plain?: boolean;
+  bare?: boolean;
   build(c: { kit: Kit; pts: XZ[]; y: number; w: number; h: number; rects: Rect[] }): void;
 }
 
@@ -163,6 +167,7 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
     const z1 = Math.max(az, bz) + (dz === 0 ? w / 2 : 0);
     if (x1 - x0 < 0.01 || z1 - z0 < 0.01) continue;
     floors.push([x0, z0, x1, z1]);
+    if (o.dress?.bare) continue; // (a sala faz o chão e o teto)
     kit.box(x1 - x0, 0.2, z1 - z0, floorM, (x0 + x1) / 2, y - 0.1, (z0 + z1) / 2, false);
     // o teto, com os furos que a sala pediu (`dress.holes`): o retângulo do trecho em faixas ao longo dele, pulando cada furo
     const hs = (o.dress?.holes ?? []).filter((q) => q[0] < x1 && q[2] > x0 && q[1] < z1 && q[3] > z0);
@@ -196,7 +201,7 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
     }
   }
   // as paredes: as duas bordas do caminho, afastadas meia largura (nas curvas, as bordas se encontram no canto)
-  for (const side of [-1, 1]) {
+  for (const side of o.dress?.bare ? [] : [-1, 1]) {
     const off: XZ[] = [];
     for (let k = 0; k <= n; k++) {
       const din = k > 0 ? dirOf(k - 1) : null;

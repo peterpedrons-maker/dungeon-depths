@@ -7,7 +7,7 @@ import { Sfx, type AmbientState, type MusicScene, type SfxName, type StepKind } 
 export type RenderOp =
   | [number, 'scene', MusicScene, number?]
   | [number, 'leaveTitle', 'new' | 'go' | 'out']
-  | [number, 'play', SfxName, number?, string?]
+  | [number, 'play', SfxName, number?, string?, number?] // (volume, key, pan)
   | [number, 'steps', StepKind, number, number] // tipo, quantos, intervalo (s)
   | [number, 'ambient', Partial<AmbientState>]
   | [number, 'fire', number, number?]
@@ -25,6 +25,9 @@ export type RenderOp =
   // (o fim do capítulo 2, DESIGN.md §162) o 1º eco dos passos; a assinatura de uma face na troca
   | [number, 'echo', Parameters<Sfx['echoSteps']>[0]?]
   | [number, 'faceMark', 'fire' | 'weight' | 'echo' | 'base']
+  // (o cap. 3, §200) o eco do dado nascendo e se desfazendo
+  | [number, 'echoBorn']
+  | [number, 'echoGone']
   // (o TRAILER, tools/trailer/) uma nota de um instrumento gravado, com envelope; um efeito gravado qualquer, pelo nome do arquivo
   // [t, 'sample', nome, volume, rate, reverberação, pan]
   | [number, 'note', string, number, number, { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number; echo?: number; pan?: number }?]
@@ -68,7 +71,7 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           s.leaveTitle(o[2]);
           break;
         case 'play':
-          s.play(o[2], o[3] ?? 1, o[4]);
+          s.play(o[2], o[3] ?? 1, o[4], o[5] ?? 0);
           break;
         case 'steps':
           s.step(o[2]);
@@ -99,6 +102,12 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'faceMark':
           s.faceMark(o[2]);
+          break;
+        case 'echoBorn':
+          s.echoBorn();
+          break;
+        case 'echoGone':
+          s.echoGone();
           break;
         case 'iron':
           p.nextIron = p.ac.currentTime;

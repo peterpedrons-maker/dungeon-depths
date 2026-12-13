@@ -29,7 +29,7 @@ export interface EcoInit {
   readonly dieP: THREE.Vector3;
   readonly thrownFace: number;
   readonly face: number;
-  readonly sfx: { faceMark(kind: 'fire' | 'weight' | 'echo' | 'base'): void };
+  readonly sfx: { faceMark(kind: 'fire' | 'weight' | 'echo' | 'base'): void; echoBorn?(): void; echoGone?(): void };
 }
 
 // o eco de agora (um só): a sala, a face que ele repete, o ponto (LOCAL da sala) e quando nasceu
@@ -178,6 +178,7 @@ function desfaz() {
   old.mat.uniforms.uGone.value = t;
   oldHide = t + 0.8;
   now = null;
+  cx?.sfx.echoGone?.(); // (o som dele se desfazendo, §200)
 }
 
 // (o motor, antes de cada RECOLHER pedido pelo jogador) se a face DE NOVO está na mão e o dado está parado numa sala que ecoa, nasce o eco
@@ -199,6 +200,7 @@ export function ecoAoRecolher(): boolean {
   cur.mat.uniforms.uGone.value = 1e9;
   cur.pts.visible = true;
   cx.sfx.faceMark('echo');
+  cx.sfx.echoBorn?.(); // (e o som dele juntando-se, §200)
   return true;
 }
 

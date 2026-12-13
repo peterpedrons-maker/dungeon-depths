@@ -61,6 +61,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Sem Resposta': T('Sem Resposta', 'No Answer', 'Sin Respuesta'), // (s3; DESIGN.md §195)
   'Domingo': T('Domingo', 'Sunday', 'Domingo'), // (s4; DESIGN.md §195)
   'A Varanda': T('A Varanda', 'The Veranda', 'La Veranda'), // (s5; DESIGN.md §194)
+  'Do Lado de Lá': T('Do Lado de Lá', 'The Far Side', 'Del Otro Lado'), // (s6; DESIGN.md §201; docs/NOMES_SALAS.md)
+  'Arrepio': T('Arrepio', 'A Chill', 'Escalofrío'), // (s7; DESIGN.md §201; docs/NOMES_SALAS.md)
+  'Ninguém em Casa': T('Ninguém em Casa', 'Nobody Home', 'No Hay Nadie en Casa'), // (s8; DESIGN.md §199; docs/NOMES_SALAS.md)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

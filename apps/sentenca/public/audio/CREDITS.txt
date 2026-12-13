@@ -118,6 +118,26 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     de bmaczero).
   - O peso batendo no fundo (weight_down.mp3) ficou só com o baque (era a corrente
     correndo 2,2 s e o baque no fim): as mesmas gravações de antes.
+  Os sinos de «Domingo» (capítulo 3, DESIGN.md §200):
+  - O sino de bronze (sino.mp3): as notas dos SINOS TUBULARES do FluidR3_GM (Frank
+    Wen, CC BY 3.0, ver acima), sobrepostas nas alturas das parciais de um sino de
+    torre (o zumbido uma oitava abaixo, a prima, a terça menor, o nominal); o badalo
+    é uma panela de ferro fundido batida (Cast iron clangs, bart, CC0,
+    https://opengameart.org/content/33-metal-clang-sounds-cast-iron-pans) e o brilho
+    inarmônico é um metal batido longo (Metal clang sounds, bart, CC0,
+    https://opengameart.org/content/metal-clang-sounds). Os quatro sinos são a mesma
+    gravação em quatro alturas (Lá, Dó, Mi, Sol).
+  - O sino preso estremecendo (sino_preso.mp3): o mesmo bronze abafado, um metal
+    batido surdo (27 Metal Audio Samples, blacklodgegames, CC0,
+    https://opengameart.org/content/27-metal-audio-samples-sfx), o ferro fundido de
+    bart e o rangido de madeira da Kenney (RPG Sound Pack).
+  - O quinto sino, o rachado (sino_rachado.mp3): o ferro fundido de bart, o bronze
+    em duas alturas quase iguais (a racha) e as grades de bmaczero (Mechanical
+    Sounds), bem agudas.
+  - Os outros sons novos do capítulo 3 (a ponte levadiça, a laje, a lingueta, o giz
+    do Escrivão, o eco do dado e o braseiro de vigília apagando) são misturas, no
+    motor, de gravações que já estavam aqui (rubberduck, Kenney, bonebrah, bart,
+    bmaczero, NenadSimic, LEGIT Audio, o giz e o toque do Eco).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

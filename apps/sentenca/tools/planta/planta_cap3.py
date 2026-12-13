@@ -477,6 +477,9 @@ JOGO3 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '3': ('Sem Resposta', 'S', (51.0, 34.0), (-8.0, 8.0, -16.0, 2.0), ('B', -1.0), ('F', -3.0)),  # (enigmista, §195)
     '4': ('Domingo', 'S', (50.0, 56.0), (-9.0, 9.0, -18.0, 2.0), ('L', -14.0), ('F', -2.0)),  # (enigmista, §195)
     '5': ('A Varanda', 'S', (71.0, 80.0), (-7.0, 7.0, -45.5, 2.0), ('L', -43.0), ('F', 0.0)),  # (cenógrafo, §194)
+    '6': ('Do Lado de Lá', 'N', (95.25, 117.5), (-7.25, 7.25, -23.5, 2.0), ('B', -0.25), ('F', 2.75)),  # (enigmista, §201: só língua)
+    '7': ('Arrepio', 'N', (95.25, 88.0), (-7.25, 7.25, -18.0, 2.0), ('B', 0.75), ('F', -0.25)),  # (enigmista, §201: a conversa com o eco)
+    '8': ('Ninguém em Casa', 'N', (96.75, 62.0), (-5.75, 5.75, -18.0, 2.0), ('L', -12.0), ('F', -0.75)),  # (enigmista, §199: a porta-puzzle)
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO3.items():
     r = C3[k]

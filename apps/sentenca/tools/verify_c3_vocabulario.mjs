@@ -32,6 +32,17 @@ const CAP3 = [
   // s4 Domingo: a partitura é uma fila de NÚMEROS (UM a QUATRO, do cap. 1, por efeito e pergunta) e cada sino tem o número dele talhado na viga e no
   // marco da placa (o rótulo): ler a partitura é exigido
   { sala: 's4 Domingo', mostra: [...m('rotulo', 'n1', 'n2', 'n3', 'n4'), ...m('frase', 'n1', 'n2', 'n3', 'n4')], exige: ['n1', 'n2', 'n3', 'n4'] },
+  // s6 Do Lado de Lá (DESIGN.md §201): o ACHADO de ALGUÉM e NINGUÉM (léxico: cap. 3): perto da entrada, dois bancos com o nome talhado, um com um eco
+  // sentado (ALGUÉM) e o outro vazio (NINGUÉM: ALGUÉM com o ZERO), a figura e o rótulo; depois, a pergunta q16. As frases das testemunhas exigem as
+  // duas, e EU, VER, ACENDER, BRASEIRO e os números (o nome talhado de cada braseiro)
+  { sala: 's6 Do Lado de Lá', mostra: [...m('rotulo', 'alguem', 'ninguem', 'n1', 'n2', 'n3', 'n4', 'n5', 'porta'), ...m('figura', 'alguem', 'ninguem'), ...m('frase', 'eu', 'ver', 'alguem', 'ninguem', 'acender', 'brasa')], exige: ['alguem', 'ninguem', 'eu', 'ver', 'acender', 'brasa', 'n1', 'n2', 'n3', 'n4', 'n5'] },
+  // s7 Arrepio: a frase da porta (EU ▢ ▢ ▢ CONFIRMADO) e a conversa: o jogador ESCREVE VER, QUATRO e PEDRA com as linhas e a moldura (o desenho
+  // inteiro, do caderno); a escolha passa por MAIS, IGUAL, ABRIR, DE NOVO, GRANDE e BRASEIRO, que têm os mesmos pontos (tools/verify_c3_arrepio.mjs)
+  { sala: 's7 Arrepio', mostra: [...m('frase', 'eu', 'conf')], exige: ['eu', 'conf', 'ver', 'n4', 'pedra', 'mais', 'igual', 'abrir', 'denovo', 'grande', 'brasa'] },
+  // s8 Ninguém em Casa (DESIGN.md §199): as casas dos painéis têm NÚMEROS (ZERO a TRÊS) e NOMES DE COISAS. Nos armários dos vizinhos, o nome é o
+  // RÓTULO do que o armário guarda (LIVRO com dois livros dentro; SINO com um sino; DADO sem dado nenhum), e o eco demonstra a conta (a linha dele
+  // percorre tantos lados quanto o número, ou quantas coisas há dentro). A porta da casa exige os números e BRASEIRO, LIVRO, SINO e DADO
+  { sala: 's8 Ninguém em Casa', mostra: [...m('demo', 'n0', 'n1', 'n2', 'n3'), ...m('rotulo', 'livro', 'sino', 'dado'), ...m('frase', 'brasa')], exige: ['n0', 'n1', 'n2', 'n3', 'brasa', 'livro', 'sino', 'dado'] },
 ];
 let ok = true;
 const vistos = new Map();

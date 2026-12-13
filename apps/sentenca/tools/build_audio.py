@@ -719,10 +719,74 @@ if want('latch_open'):
     out = fade(trim(rd(MB('lightclunk2'), af=rate(0.9, 'lowpass=f=4000,highpass=f=120'))), 0, 0.1)
     wr(cut(mix((nrm(spring), 0, -6), (nrm(slide), 0.02, 0), (nrm(out), 0.2, -7)), 0.5, 0.12), 'latch_open', peak=-3)
 
-# instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto
+# ══ 9ª leva: OS SINOS DE «DOMINGO» (cap. 3, s4; DESIGN.md §200) ═════════════════════════════════════════════════════════════════
+# Um sino de torre é bronze: o golpe do badalo de ferro e, por cima, as parciais do sino (o zumbido uma oitava abaixo, a prima, a TERÇA MENOR que
+# dá a cor de sino de igreja, a quinta e o nominal uma oitava acima), cada uma morrendo no seu tempo (o zumbido é o que fica). O jogo não tem
+# gravação CC0 de sino grande; tem os SINOS TUBULARES do FluidR3_GM (instrumento real, CC BY 3.0), cujas notas, sobrepostas nas alturas dessas
+# parciais, dão o corpo de bronze, com o golpe de ferro fundido de bart (Cast iron clangs, CC0) e o metal longo dele (Metal clang sounds, CC0)
+# como o brilho inarmônico que um tubo não tem. Um arquivo só, na altura do sino 1 (Lá 3): o motor toca os outros três mais depressa (Dó, Mi, Sol:
+# o sino menor soa mais agudo E mais curto, como na torre). Downloads: fetch_audio.sh (9ª leva); as notas do FluidR3_GM, baixadas aqui
+def sfnote(inst, m):
+    """uma nota do FluidR3_GM (midi-js-soundfonts), baixada para <pasta>/sf se ainda não estiver lá"""
+    raw = os.path.join(SRC, 'sf', f'sf_{inst}_{m}.mp3')
+    if not os.path.exists(raw):
+        os.makedirs(os.path.join(SRC, 'sf'), exist_ok=True)
+        run(['curl', '-s', '-m', '60', '-o', raw, f'https://raw.githubusercontent.com/gleitz/midi-js-soundfonts/gh-pages/FluidR3_GM/{inst}-mp3/{name(m)}.mp3'])
+    return raw
+
+
+CI = lambda m: p('x', 'cast_iron_clangs', f'cast iron clangs - Marker #{m}.wav')  # bart: panelas de ferro fundido batidas
+CL = lambda m: p('x', 'clangs', f'clang - Marker #{m}.wav')  # bart: metal batido, longo
+M27 = lambda n: p('x', 'metal27', '27-Metal-Audio-Samples-blacklodgegames.com', f'{n}_44k_32bit_stereo.wav')  # blacklodgegames: metal batido
 NOTE = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
 def name(m):
     return f'{NOTE[m % 12]}{m // 12 - 1}'
+
+
+def bronze():
+    """o sino em Lá 3 (~5,5 s), antes de cortar: o golpe e as parciais"""
+    # (as notas do midi-js acabam secas em 3,1 s, ainda soando: cada camada some antes do fim dela)
+    tb = lambda m, af='': fade(atk(rd(sfnote('tubular_bells', m), af=af or None), 0.002), 0, 1.0)
+    nominal = tb(57, 'highpass=f=300')                              # o tubo em Lá 3: o nominal (440), a 2ª quinta e a oitava de cima
+    prime = tb(45, 'lowpass=f=1300')                                # Lá 2: a prima (217 Hz) e a quinta (322)
+    tierce = tb(48, 'highpass=f=180,lowpass=f=800')                 # Dó 3: a terça menor (259 Hz), a cor de sino de igreja
+    hum = fade(atk(rd(sfnote('tubular_bells', 45), af=rate(0.5, 'lowpass=f=300')), 0.002), 0, 2.0)  # Lá 2 uma oitava abaixo: o zumbido (108 Hz), o que fica
+    clap = fade(atk(rd(CI(3), af=rate(0.85, 'highpass=f=140,lowpass=f=4500'))), 0, 0.12)[:int(0.2 * SR)]  # o badalo de ferro batendo
+    sheen = fade(atk(rd(CL(4), af='highpass=f=350,lowpass=f=3200')), 0.02, 2.0)  # o metal longo de bart: o brilho que bate e não é afinado
+    x = mix((nrm(nominal), 0, 0), (nrm(prime), 0, -4), (nrm(tierce), 0.004, -8), (nrm(hum), 0, -5), (nrm(clap), 0, -7), (nrm(sheen), 0.003, -21))
+    return x
+
+
+if want('sino') or want('sino_preso') or want('sino_rachado'):
+    BRZ = bronze()
+# O SINO TOCADO (~5,6 s; Lá 3; o motor dá a altura de cada um): o golpe, o corpo de bronze e a cauda, que some devagar
+if want('sino'):
+    wr(cut(BRZ, 5.6, 1.6), 'sino', peak=-3)
+# O SINO PRESO (~0,7 s): a placa afundada segura a corda e o sino fica inclinado, encostado; a sala tenta devolvê-lo e ele só ESTREMECE: o badalo
+# bate num bronze que não pode vibrar (o sino abafado, morto em ~0,15 s, só o grave), o golpe surdo de metal (blacklodgegames, mais grave) e o
+# cabeçote de madeira rangendo um instante no eixo (Kenney). O motor o toca na altura do sino (o abafado ainda diz qual é)
+if want('sino_preso'):
+    choke = np.exp(-np.arange(len(BRZ)) / SR / 0.13).astype(np.float32)
+    damp = rd(sfnote('tubular_bells', 45), af='lowpass=f=700')[:len(BRZ)]
+    dead = mix((nrm(atk(rd(sfnote('tubular_bells', 57), af='lowpass=f=900'), 0.002)), 0, 0), (nrm(atk(damp, 0.002)), 0, -2))
+    dead = dead[:int(0.7 * SR)] * choke[:int(0.7 * SR)]
+    thud = fade(atk(rd(M27('dull_metal_collision_13'), af=rate(0.62, 'lowpass=f=1100,highpass=f=50'))), 0, 0.2)
+    knock = fade(atk(rd(CI(3), af=rate(0.6, 'lowpass=f=1500,highpass=f=60'))), 0, 0.1)[:int(0.15 * SR)]
+    creak = fade(trim(rd(K + '/creak1.ogg', af=rate(0.75, 'highpass=f=200,lowpass=f=3000')), -25), 0.01, 0.12)[:int(0.3 * SR)]
+    wr(cut(mix((nrm(dead), 0, 0), (nrm(thud), 0, -3), (nrm(knock), 0, -7), (nrm(creak), 0.06, -20)), 0.7, 0.3), 'sino_preso', peak=-3)
+# O QUINTO SINO, O RACHADO (~1,4 s): caído no canto, com a racha da boca à cintura. Batido (o dado nele), não canta: o ferro fundido de bart (é ele
+# que soa como bronze rachado: curto, áspero, sem nota firme), o corpo do sino em duas alturas quase iguais que batem uma contra a outra (a racha
+# separa as metades), morto depressa, e a racha chiando (as grades de bmaczero, bem agudas e baixas)
+if want('sino_rachado'):
+    a = atk(rd(sfnote('tubular_bells', 52), af='lowpass=f=2500'), 0.002)
+    b = atk(rd(sfnote('tubular_bells', 52), af=rate(1.035, 'lowpass=f=2500')), 0.002)
+    n = min(len(a), len(b), int(1.4 * SR))
+    body = (nrm(a[:n]) + nrm(b[:n]) * 0.9) * np.exp(-np.arange(n) / SR / 0.32).astype(np.float32)
+    iron = fade(atk(rd(CI(30), af=rate(0.8, 'highpass=f=90,lowpass=f=5000'))), 0, 0.5)
+    buzz = fade(trim(rd(MB('rattle1'), af=rate(1.1, 'highpass=f=1200,lowpass=f=7000'))), 0, 0.2)[:int(0.45 * SR)]
+    wr(cut(mix((nrm(iron), 0, 0), (nrm(body), 0, -5), (nrm(buzz), 0.01, -17)), 1.4, 0.6), 'sino_rachado', peak=-3)
+
+# instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 60),          # C2..C4  graves longos
     'string_ensemble_1': (48, 72),

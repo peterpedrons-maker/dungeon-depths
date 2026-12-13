@@ -239,7 +239,9 @@ export function createWorld(cx: WorldCtx) {
       portals[portals.length - 1].box.union(new THREE.Box3().setFromObject(c.group));
     }
     // (§191) cada sala fica sabendo se há outra depois dela (a descida do capítulo 3 tampa a boca do túnel enquanto a s1 não existe)
-    cx.rooms.forEach((r, i) => r.seguinte?.(i + 1 < cx.rooms.length));
+    // (§199: a seguinte da fila que entra por outra ligação, ou que espera uma sala que ainda não existe, `linkedEntry`, não conta: a Varanda fica
+    // tampada enquanto a s6 e a s7 não existem, mesmo com a s8 «Ninguém em Casa» na fila)
+    cx.rooms.forEach((r, i) => r.seguinte?.(i + 1 < cx.rooms.length && !cx.rooms[i + 1].linkedEntry));
     // AS LIGAÇÕES FORA DA FILA (DESIGN.md §135; `Room.links`): a s9 e a Biblioteca se ligam nos dois andares (do patamar à porta nova do térreo, do
     // alto ao vão da passarela de cima). A ponta `own` é a dona do corredor; o corredor sai reto de onde a geometria de cada sala acaba (com até
     // 10 cm de desvio de lado, que a planta arredonda) e vira uma passagem (o motor desenha uma sala vista da outra e junta as paredes das duas)

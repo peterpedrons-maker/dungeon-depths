@@ -15,7 +15,7 @@ Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termin
 |---|---|---|---|---|
 | 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado**; desde 08/12 a versão **dura** (leis L2/L3, as três últimas salas de §163) é o padrão |
 | 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **publicado** (08/12, sem chave na URL, `DESIGN.md` §182); arte, textos e sons de todas as salas feitos; falta o Pedro jogar |
-| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **em construção, só com `?cap3=1`**: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192); s3 «Sem Resposta» e s4 «Domingo» (§195); a s5 «A Varanda», o 1º respiro (§194) |
+| 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **em construção, só com `?cap3=1`**: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192); s3 «Sem Resposta» e s4 «Domingo» (§195); a s5 «A Varanda», o 1º respiro (§194), e a ponte 5→6 (§198); a s6 «Do Lado de Lá» (só língua) e a s7 «Arrepio» (a conversa com o eco pelo giz) (§201); a s8 «Ninguém em Casa», a porta-puzzle (§199) |
 | 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | por fazer |
 | 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
 | 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
@@ -125,6 +125,30 @@ o Escrivão escreve dois grupos de cinco à luz de um lampião e a parede de cá
 da face 5 (noroeste). A fenda, as janelas de lá e o poço são provisórios e saem sozinhos quando as salas vizinhas entrarem na planta; a saída
 para a ponte fica tampada até a s6. Colisão sem buraco. **Falta:** a legenda (a provisória) e um pensamento no banco (narrador), o giz e o eco
 dele no som (sonoplasta), o Pedro andar nela.
+
+**Feito (13/12, DESIGN §198): a ponte 5→6, só com `?cap3=1`** (`rooms/c3ponte.ts`, vestida pela Varanda; link `?cap3=1&ir=avaranda`, a porta no fundo
+da galeria). Da porta da Varanda, a ponte de cantaria de um arco só atravessa a boca do poço, com a coluna de luz do furo caindo ao lado e 18 m de
+escuro embaixo; na frente, a lanterna do portal de lá; à esquerda, as arcadas da Varanda pela fenda. Tem o vão remendado com grade (de onde se olha
+para baixo), o portão da escada de serviço fechado e o túnel de rocha até a entrada da s6. O motor ganhou `bare` no corredor vestido (só o caminho;
+a sala faz tudo). **Sem a s6:** a ponte se anda inteira, e um entulho tampa o fim do túnel. **Com a s6** (que entrou na planta durante o trabalho), o corredor do
+motor cai em cima da ponte e o entulho sai sozinho: conferido andando da Varanda até dentro da s6. O poço, o fundo e a coluna são provisórios até
+a s14. Colisão sem buraco (também na ponte). **Falta:** o som da ponte (sonoplasta) e o Pedro andar nela.
+
+**Feito (13/12, DESIGN §201): a s6 «Do Lado de Lá» e a s7 «Arrepio», só com `?cap3=1`** (`rooms/c3ladodela.ts`, `rooms/c3arrepio.ts`; PUZZLES.md
+Salas 50 e 51; `verify_c3_ladodela`, `verify_c3_arrepio`). **s6** (só língua, sem o dado; faixa 3): dez testemunhas com frases talhadas sobre quem
+acendeu os braseiros do outro lado de um muro com janelas; apagar a lamparina de quem mente e tentar abrir a laje (a fuligem pelas janelas; EU VER
+pela linha do banco; duas frases iguais, verdades diferentes); o achado de ALGUÉM/NINGUÉM e a pergunta q16. **s7** (a conversa com o eco; faixa 4):
+a casa de pontos (o giz escreve o glifo inteiro, `scene/gizPontos.js`); o eco lê só os pontos e responde os da palavra seguinte da frase dele; a
+porta pede «EU VER QUATRO PEDRA CONFIRMADO» com as linhas e a moldura. A ligação com a ponte 5→6 funciona (a pé). Links: `?cap3=1&ir=doladodela`,
+`?cap3=1&ir=arrepio`. **Falta:** a arte das duas (cenógrafo), as legendas e a folha p30 (narrador), os sons (sonoplasta), o Pedro andar nelas.
+
+**Feito (13/12, DESIGN §199): a s8 «Ninguém em Casa», a porta-puzzle, só com `?cap3=1`** (`rooms/c3ninguem.ts`; PUZZLES.md Sala 52;
+`verify_c3_ninguem`; link `?cap3=1&ir=ninguememcasa`). Um painel de ligar pontos na porta de uma casa (5 × 5 casas, como no The Witness: «Tocar a
+porta», a lousa-painel com toque próprio); as regras estão nos ecos dos vizinhos, que traçam e abrem os armários deles (o número = os lados que a
+linha percorre; o nome de uma coisa = quantas há DENTRO), e nas janelas da casa (contar o que há dentro). Dentro não há dado, e com DADO = 0 a
+porta não tem linha: o jogador põe o dado e o ECO dele lá dentro (DOIS). Nota 13 (faixa 4 pela conta), 1 em ~1,7 milhão. Colisão sem buraco
+(como se encontra e resolvida). **Falta:** a arte da casa, dos armários e dos ecos (cenógrafo), a legenda (narrador), os sons (sonoplasta), o
+Pedro andar nela.
 
 **Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
 jogando e os relatórios de erro do aparelho dele.

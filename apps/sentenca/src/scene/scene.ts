@@ -61,6 +61,8 @@ import { createDie, createDieThrow } from './engine/die';
 import { createQuality } from './engine/quality';
 import { createSave } from './engine/save';
 
+const TOCAR_LOUSA = T('Tocar a lousa', 'Touch the board', 'Tocar la pizarra');
+
 export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}): SceneApi {
   // ── o contexto dos módulos de engine/ (DESIGN.md §145): getters (e setters) das variáveis daqui que eles usam (lidos na hora do uso) ──
   const cx = {
@@ -1299,7 +1301,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const painelIt: Interactable & { go: ReturnType<typeof painel.candidate> } = {
     pos: new THREE.Vector3(),
     r: 0,
-    label: T('Tocar a lousa', 'Touch the board', 'Tocar la pizarra'),
+    // (§199: o painel pode ter o aviso dele, «Tocar a porta»)
+    get label() {
+      return painelIt.go?.p.rotulo ?? TOCAR_LOUSA;
+    },
     enabled: () => true,
     use() {
       if (painelIt.go) painel.enter(painelIt.go);

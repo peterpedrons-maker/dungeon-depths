@@ -50,6 +50,10 @@ export const QUIZ: QuizDef[] = [
   // achado (o glifo nos bancos das testemunhas, que olham ao longo da linha e batem o que viram; DESIGN.md §195). «ler» é o vizinho do glifo e da
   // ação (olhar a parede); «saber» é o que a testemunha teria; «esperar», o que ela parece fazer sentada
   { id: 'q15', word: 'ver', right: 'ver', wrong: ['ler', 'saber', 'esperar'], when: { room: 'Sem Resposta', at: 'after' } },
+  // a 16ª, ALGUÉM, no corredor depois de «Do Lado de Lá», a sala do achado (os dois bancos perto da entrada: ALGUÉM, com um eco sentado, e NINGUÉM,
+  // vazio; e as frases das testemunhas; DESIGN.md §201). «ninguém» é o mesmo glifo com o ZERO; «você» é o vizinho de moldura (a mesma ⊔, o ponto no
+  // meio); «quem» é ALGUÉM com a PERGUNTA
+  { id: 'q16', word: 'alguem', right: 'alguém', wrong: ['ninguém', 'você', 'quem'], when: { room: 'Do Lado de Lá', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -92,6 +96,8 @@ const MEAN: Record<string, Tx> = {
   'você': T('você', 'you', 'tú'),
   'nós': T('nós', 'we', 'nosotros'),
   'alguém': T('alguém', 'someone', 'alguien'),
+  'ninguém': T('ninguém', 'no one', 'nadie'),
+  quem: T('quem', 'who', 'quién'),
   crime: T('crime', 'crime', 'crimen'),
   pena: T('pena', 'penalty', 'pena'),
   nome: T('nome', 'name', 'nombre'),

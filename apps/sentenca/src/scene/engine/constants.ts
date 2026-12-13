@@ -33,6 +33,9 @@ import { buildC3Visita } from '../rooms/c3visita';
 import { buildC3SemResposta } from '../rooms/c3semresposta';
 import { buildC3Domingo } from '../rooms/c3domingo';
 import { buildC3Varanda } from '../rooms/c3varanda';
+import { buildC3LadoDeLa } from '../rooms/c3ladodela';
+import { buildC3Arrepio } from '../rooms/c3arrepio';
+import { buildC3Ninguem } from '../rooms/c3ninguem';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
@@ -132,6 +135,9 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP3 ? [buildC3SemResposta] : []), // FAIXA 3. SEM RESPOSTA (Fogo + Peso + Eco; os ecos como peça): o salão escuro do tabuleiro; as testemunhas só aparecem na luz (as do meio, com dois braseiros: o dado e o eco) e cada uma bate quantas lajes travadas VÊ na linha dela, até a coluna; o Peso em J julga se todas dizem a verdade (DESIGN.md §195)
     ...(CAP3 ? [buildC3Domingo] : []), // FAIXA 3. DOMINGO (Peso + Eco; máquina): os quatro sinos e a partitura; a sala devolve a nota anterior depois de cada nota, e o eco do Peso numa placa prende o sino (a sala não o devolve); o Peso em J julga as últimas dez notas (DESIGN.md §195)
     ...(CAP3 ? [buildC3Varanda] : []), // RESPIRO 1 do capítulo 3 (sem puzzle; DEPOIS da s4 «Domingo»). A VARANDA: a galeria longa à beira da fenda; do outro lado o Escrivão escreve e a parede de cá repete os riscos dele; o furo da face 5 (noroeste) (DESIGN.md §194)
+    ...(CAP3 ? [buildC3LadoDeLa] : []), // FAIXA 3. DO LADO DE LÁ (só língua, sem o dado): dez testemunhas com frases talhadas sobre quem acendeu os braseiros do outro lado do muro; apagar a lamparina de quem mente (ALGUÉM/NINGUÉM ACENDER: a fuligem; EU VER: a linha do banco passa por uma janela?); tentar abrir a laje julga (DESIGN.md §201)
+    ...(CAP3 ? [buildC3Arrepio] : []), // FAIXA 3. ARREPIO (a conversa com o eco pelo giz): o eco lê o que se escreve na casa de pontos dele e responde em pontos de luz com os pontos da palavra seguinte da frase dele; a porta pede a frase inteira, com as linhas e a moldura que ele perdeu (DESIGN.md §201)
+    ...(CAP3 ? [buildC3Ninguem] : []), // FAIXA 3. NINGUÉM EM CASA (a porta-puzzle; Eco + o que se vê): o painel de ligar pontos na porta da casa; os vizinhos (ecos) ensinam as regras nos armários (o número = os lados que a linha percorre; a coisa = quantas há DENTRO); pelas janelas se conta; o DADO de dentro é zero, e o jogador faz dois (o dado e o eco lá dentro) (DESIGN.md §199). Fica DEPOIS das s6 e s7 quando elas entrarem
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).

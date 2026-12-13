@@ -14,7 +14,8 @@
 // coluna fria da luz do poço. Os pés: a entrada, o banco diante dele (o ponto de parar e olhar), a galeria, o furo, a porta da ponte.
 // O QUE É PROVISÓRIO (some sozinho quando as salas vizinhas existirem, pela planta, `planPlace`):
 //  · a ENTRADA tampada por entulho enquanto a s4 («Domingo») não está na planta (e a sala fica sem o corredor da fila: `linkedEntry`);
-//  · a SAÍDA (a porta da ponte 5→6) tampada por entulho enquanto não há sala seguinte (`seguinte`, como na descida);
+//  · a PONTE 5→6 (rooms/c3ponte.ts, DESIGN.md §198): sai da porta do fundo e é vestida por esta sala (`dressCorridor`, `bare`). Sem a s6 ela se anda
+//    inteira e o fim do túnel de lá fica tampado por entulho (`seguinte`); com a s6, o corredor do motor cai em cima dela e o entulho sai;
 //  · as janelas da margem leste (s7 «Arrepio» e s6 «Do Lado de Lá»), a rocha de baixo da fenda e as luzes do fundo (s12, s13) e o POÇO com a
 //    luz (s14 «Sempre Embaixo da Luz»). O nicho dele fica (é desta sala: fica no vão entre a s7 e a s6, fora das duas).
 // COORDENADAS (locais; a planta: origem (71; 80) no plano, a sala anda para o SUL): x para a direita de quem entra (o OESTE do mundo), z +2 na
@@ -25,12 +26,13 @@ import { floorPlane, ST, stoneBox } from '../arch';
 import { Batch, narrowHole } from '../peso';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { FOG_PARS, fineDust, fogFade, lightShaft, share, withFog, fxClock, fxDim } from '../fx';
+import { FOG_PARS, fogFade, share, withFog, fxClock, fxDim } from '../fx';
 import { stainTexture } from '../textures';
 import { makeScribeRig } from '../scribeRig';
 import { adoptLayers } from '../models';
 import { planDoors, planPlace } from '../plan';
 import { c3Mats } from './c3kit';
+import { buildPonte, PONTE } from './c3ponte';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -52,7 +54,6 @@ const HOLE = { x: -4.5, z: -35 }; // o furo (a face 5, noroeste: (75,5; 115) no 
 const EXIT_Z = -43; // a porta da ponte (5→6), na parede leste, no trecho fechado do fundo
 const ESC = { x: -18.58, z: -12.62 }; // o Escrivão, no nicho do outro lado (de frente para o sul: escreve na ilharga sul, de perfil para cá)
 const NICHO = { x0: -17, x1: -19, zN: -9.9, zS: -13.7, h: 3.3, door: -10.75 }; // o nicho dele (a porta do fundo, por onde ele sai)
-const WELL = { x: -17, z: -47.5, r: 5.5, top: 6, bottom: -18 }; // o poço (s14, provisório aqui)
 const BANCOS = [
   { x: -1.8, z: -11 }, // (o ponto de parar e olhar: de frente para ele, entre os pilares -8 e -14)
   { x: -1.8, z: -23 },
@@ -539,46 +540,10 @@ export function buildC3Varanda(ctx: Ctx): Room {
   // A LUZ DO FUNDO: de cá não se vê o fundo (o parapeito tapa), mas um morno fraco sobe pela parede de lá, de alguém lá embaixo (enquanto as
   // salas do fundo não existem; com elas, a luz delas)
   if (fundoLivre) kit.light(-15.6, -11.5, -19, 0xff9a3c, 6);
-  // O POÇO (s14, provisório): a parede redonda de rocha, o teto baixo com o furo e a coluna fria da luz caindo até o fundo
-  if (!comPoco) {
-    const wg: THREE.BufferGeometry[] = [];
-    const P = (a: number) => V(WELL.x + WELL.r * Math.cos(a), WELL.bottom, WELL.z + WELL.r * Math.sin(a));
-    const NS = 12;
-    for (let k = 0; k < NS; k++) {
-      const a0 = Math.PI / 2 + (k / NS) * 1.5 * Math.PI;
-      const a1 = Math.PI / 2 + ((k + 1) / NS) * 1.5 * Math.PI;
-      const p0 = P(a0);
-      const p1 = P(a1);
-      const L = p0.distanceTo(p1);
-      wg.push(rockSheet({ origin: p0, u: p1.clone().sub(p0).normalize(), v: V(0, 1, 0), lu: L, lv: WELL.top - WELL.bottom + 0.3, cell: 0.8, amp: 0.35, freq: 0.5, seed: 5150 + k }));
-    }
-    wg.push(
-      rockSheet({
-        origin: V(WELL.x - WELL.r - 0.6, WELL.top, FEN.s),
-        u: V(1, 0, 0),
-        v: V(0, 0, -1),
-        lu: 2 * WELL.r + 1.2,
-        lv: WELL.z - FEN.s + WELL.r + 0.8,
-        cell: 0.7,
-        amp: 0.35,
-        freq: 0.5,
-        seed: 5162,
-        flip: true,
-        skip: (p) => Math.hypot(p.x - WELL.x, p.z - WELL.z) < 0.62,
-      }),
-    );
-    wg.push(rockSheet({ origin: V(WELL.x - WELL.r, WELL.bottom, WELL.z + WELL.r), u: V(1, 0, 0), v: V(0, 0, -1), lu: 2 * WELL.r, lv: 2 * WELL.r, cell: 1.0, amp: 0.3, freq: 0.4, seed: 5163, flip: true }));
-    kit.group.add(mergeInto(wg, M.rock));
-    const sky = new THREE.Mesh(new THREE.CircleGeometry(0.6, 14), new THREE.MeshBasicMaterial({ color: 0xc8d4e0, fog: false }));
-    sky.rotation.x = Math.PI / 2;
-    sky.position.set(WELL.x, WELL.top + 0.35, WELL.z);
-    kit.group.add(sky);
-    lightShaft(kit.group, V(WELL.x, WELL.top + 0.3, WELL.z), V(WELL.x, WELL.bottom, WELL.z), 0.55, 1.05, 0xc8d8ff, 0.12);
-    fineDust(kit.group, V(WELL.x, WELL.top, WELL.z), V(WELL.x, WELL.bottom + 0.5, WELL.z), 0.5, 1.0, 120, 0xd8e4f4);
-    kit.lightPool(WELL.x, WELL.z, 1.6, WELL.bottom + 0.05, 0x8fa4d0);
-    kit.light(WELL.x, WELL.bottom + 6, WELL.z, 0xaabce0, 14);
-    kit.light(WELL.x + 3.5, 1.5, FEN.s - 2.5, 0x8fa4d0, 9); // (o frio do poço batendo na boca da fenda: é o que se vê da galeria)
-  }
+  // A PONTE 5→6 e A BOCA DO POÇO (rooms/c3ponte.ts, DESIGN.md §200): esta sala veste o corredor da porta dela, que atravessa a boca do poço até a
+  // s6. A ponte, o túnel de lá e as faces da boca ficam sempre; o poço redondo, a luz e o fundo (s14) saem sozinhos quando a s14 entrar na planta
+  const ponte = buildPonte(kit, M, { comPoco, x0: X0 });
+  upd.push((dt, t) => ponte.update(dt, t));
   // A BRUMA que sobe do fundo, em duas camadas que andam devagar (vistas de frente, de quem olha o outro lado)
   const mist: THREE.Texture[] = [];
   for (const [x, op, sd] of [[-10.2, 0.85, 1], [-13.9, 1.0, 2]] as const) {
@@ -648,6 +613,11 @@ export function buildC3Varanda(ctx: Ctx): Room {
   const eco = pontosDosRiscos(riscos(1.35, 77), ECO, ECO_ATRASO, { color: 0xdcdcc8, base: 0.46, tw: 1, seed: 93, passo: 0.009 });
   kit.group.add(giz.pts, eco.pts);
   const HER_RS = riscos(1, 77);
+  // (sonoplasta, §200) de onde vem o som de cada risco: a parede dele e o pilar de cá; quantos riscos já soaram de cada lado
+  const GIZ_LA = new THREE.Vector3(HER.x, HER.y0 + 0.3, HER.z0);
+  const GIZ_CA = new THREE.Vector3(ECO.x, ECO.y0 + 0.2, ECO.z0);
+  let gizK = 0;
+  let gizE = 0;
   const farEnd = kit.group.children.length;
   // (tudo o que entrou no grupo entre `farStart` e `farEnd` é da fenda e da margem de lá: fora da planta, para o mapa ver só a galeria)
   for (const o of kit.group.children.slice(farStart, farEnd)) o.traverse((c) => (c.userData.noPlan = true));
@@ -666,8 +636,9 @@ export function buildC3Varanda(ctx: Ctx): Room {
     return m;
   };
   const plugIn = comDomingo ? null : entulho(0, Z1 + 0.85, 0, 1, 5170);
-  const plugOut = entulho(X0 - 2.6, EXIT_Z, -1, 0, 5180);
-  let fechada = true;
+  // (a saída: sem a s6, a ponte se anda inteira e o fim do túnel de lá fica tampado por entulho; com ela, o túnel chega à entrada dela)
+  let fechada = !comS6;
+  ponte.plug.visible = fechada;
 
   // a sala anda a partir daqui (as batidas juntas)
   for (const m of BF.flush(kit, false)) m.userData.noPlan = true;
@@ -771,28 +742,43 @@ export function buildC3Varanda(ctx: Ctx): Room {
       { room: 'Do Lado de Lá', box: [-7.3, -1, -38, -6.5, 8.5, -2] }, // i18n-ok
       { room: 'Arrepio', box: [-7.3, -1, -14, -6.5, 8.5, -2] }, // i18n-ok
       { room: 'Sempre Embaixo da Luz', box: [-7.3, -1, -38, -6.5, 8.5, -20] }, // i18n-ok
+      { room: 'Sempre Embaixo da Luz', box: [PONTE.xb, PONTE.bottom, PONTE.sZ, PONTE.xa, PONTE.roof, PONTE.nE] }, // i18n-ok (da ponte: o poço embaixo)
     ],
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#0e131d', near: 5, far: 33 }, // (o outro lado já fica no azul do vazio: é longe; o fundo da nave some nele)
     ambient: { color: 0x44587e, intensity: 1.12 },
-    boxes: [...boxes, ...kit.boxes],
+    boxes: [...boxes, ...kit.boxes, ...ponte.boxes],
     ambience: {
       size: 1,
       quiet: true,
       wind: (x) => Math.max(0, Math.min(1, (-x - 2.5) / 4)) * 0.45,
-      drips: [{ x: HOLE.x, y: 0, z: HOLE.z }],
+      // (e, enquanto o poço é daqui, a gota que cai do teto da boca no tabuleiro, do lado da luz)
+      drips: [{ x: HOLE.x, y: 0, z: HOLE.z }, ...(comPoco ? [] : [{ x: -16.9, y: 0, z: PONTE.z - 0.62 }])],
       // (a galeria comprida devolve os passos: o eco do teto alto, um pouco mais longo que o da descida; o sonoplasta acerta)
       quarto: { shaft: 0.6, shaftT: 0.3 },
     },
     seguinte(t) {
       fechada = !t;
-      plugOut.visible = fechada;
+      ponte.plug.visible = fechada;
+    },
+    // A PONTE é o corredor da porta desta sala até a s6 (o motor só deixa a sala da porta vestir o corredor dela, §126.1). Ela é montada aqui, nas
+    // coordenadas da sala (a mesma em jogo e sem a s6, quando não há corredor); o motor guarda só o caminho (`bare`: nem chão, nem parede, nem teto)
+    dressCorridor(pts, _y, toRoom) {
+      if (import.meta.env.DEV) {
+        // (o caminho do motor tem de ser o da planta, que a ponte desenha: da ponta do corredor da porta para o leste, e para o norte até a s6)
+        const q = pts.map(([x, z]) => toRoom(new THREE.Vector3(x, 0, z)));
+        const want = [[PONTE.xa, PONTE.z], [PONTE.xt, PONTE.z], [PONTE.xt, PONTE.ze]];
+        const ok = q.length === want.length && q.every((v, i) => Math.hypot(v.x - want[i][0], v.z - want[i][1]) < 0.05);
+        if (!ok) console.warn('[A Varanda] o corredor até a s6 não é o da ponte (planta):', q.map((v) => [+v.x.toFixed(2), +v.z.toFixed(2)])); // i18n-ok
+      }
+      return { bare: true, plain: true, build() {} };
     },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true)];
       if (plugIn) r.push([-1.4, Z1 - 0.1, 1.4, Z1 + 2]);
-      if (fechada) r.push([X0 - 3.1, EXIT_Z - 1.2, X0 - 2.2, EXIT_Z + 1.2]);
+      r.push(...ponte.rects);
+      if (fechada) r.push(ponte.plugRect);
       return r;
     },
     clampDie(p, vel, e, R) {
@@ -802,14 +788,9 @@ export function buildC3Varanda(ctx: Ctx): Room {
       };
       const last = PIERS[PIERS.length - 1] - 0.5; // (daqui para o sul, a parede leste é fechada: a da porta)
       const XO = PX0 - 0.05; // (a face de fora da arcada)
-      // 1. O CORREDOR DA PORTA DA PONTE (no fundo, dentro da rocha)
-      if (p.x < X0 && p.z < FEN.s - 0.5) {
-        const xEnd = fechada ? X0 - 2.25 : X0 - 3.25;
-        if (Math.abs(p.z - EXIT_Z) > DW - R) b('z', EXIT_Z + Math.sign(p.z - EXIT_Z) * (DW - R), p.z > EXIT_Z ? -1 : 1);
-        if (p.x < xEnd + R) b('x', xEnd + R, 1);
-        const dz = Math.min(DW, Math.abs(p.z - EXIT_Z));
-        const ceil = p.x > X0 - 0.5 ? DH + Math.sqrt(DW * DW - dz * dz) : 2.6; // (na espessura da parede, o arco; depois, o teto do corredor)
-        if (p.y > ceil - R) b('y', ceil - R, -1);
+      // 1. A PONTE: o corredor da porta, a boca do poço (o tabuleiro, o vazio) e o túnel de lá (rooms/c3ponte.ts)
+      if (ponte.owns(p.x, p.z)) {
+        ponte.clampDie(p, vel, R, b, fechada);
         return;
       }
       // 2. DENTRO DA GALERIA
@@ -844,11 +825,11 @@ export function buildC3Varanda(ctx: Ctx): Room {
       if (p.y >= -0.4 && p.z < last && p.x > X0 - 0.45 - R) b('x', X0 - 0.45 - R, -1);
       const zRib = FEN.n - ribBulge(p.x) - 0.45;
       if (p.z > zRib - R) b('z', zRib - R, -1);
-      if (p.z < FEN.s + 0.4 + R) b('z', FEN.s + 0.4 + R, 1);
+      if (p.z < FEN.s + 0.4 + R && (p.x > PONTE.opW - 0.3 || p.x < PONTE.opE)) b('z', FEN.s + 0.4 + R, 1); // (no fim da fenda, a abertura para a boca do poço; a quina de rocha fica de fora)
     },
     // (a fenda: o fundo dela; o corredor da porta e a espessura da arcada são chão)
-    groundY: (x, z) => (x < PX0 - 0.05 && z >= FEN.s - 0.5 ? FEN.bottom : 0),
-    dieFloor: (x, z) => (x < PX0 - 0.05 && z >= FEN.s - 0.5 ? FEN.bottom : 0),
+    groundY: (x, z) => ponte.floor(x, z) ?? (x < PX0 - 0.05 && z >= FEN.s - 0.5 ? FEN.bottom : 0),
+    dieFloor: (x, z) => ponte.floor(x, z) ?? (x < PX0 - 0.05 && z >= FEN.s - 0.5 ? FEN.bottom : 0),
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
@@ -892,6 +873,11 @@ export function buildC3Varanda(ctx: Ctx): Room {
       ft += dt;
       giz.set(fase === 'espera' ? -1 : T0);
       eco.set(fase === 'espera' ? -1 : T0); // (os pontos do eco já nascem com o atraso)
+      // (sonoplasta, §200) o giz dele riscando lá longe e o MESMO risco voltando na parede de cá, 1,7 s depois (fora da sala, só anda calado)
+      if (fase !== 'espera') {
+        for (; gizK < TL.length && T0 >= TL[gizK].t0; gizK++) if (here) ctx.sfx('giz', 'l' + gizK, GIZ_LA);
+        for (; gizE < TL.length && T0 >= TL[gizE].t0 + ECO_ATRASO; gizE++) if (here) ctx.sfx('giz', 'p' + gizE, GIZ_CA);
+      }
       const g = scribe.group;
       if (fase === 'espera' || fase === 'escreve') {
         scribe.animate(dt, t, { walk: 0, lean: 0.08, write: 1, writeAt: fase === 'espera' ? handAt(0) : handAt(T0), headPitch: 0.12 });

@@ -426,11 +426,17 @@ export function buildC3Domingo(ctx: Ctx): Room {
     q = n;
     if (heard.length > 40) heard = heard.slice(-40);
   }
+  // (sonoplasta, §200) o som sai do sino (do lado dele); e o quinto, o rachado, responde baixinho quando o jogador está perto dele
+  const bellAt = (n: number) => V(sino(n).x, VG.y - 1, VG.z);
+  const CR = V(FOLHA.x - 0.35, 0.5, FOLHA.z + 0.35);
+  let crHit = -9;
+  let crV = 0; // (a velocidade do dado no quadro anterior: o tranco da batida é a queda dela)
   function bater(n: number, cold: boolean) {
     const s = sino(n);
     s.swing = { t0: tNow, a: cold ? 0.42 : 0.6, cold };
     s.glow = { t0: tNow, cold, k: 1 };
-    ctx.sfx('sino', (cold ? 'e' : 'b') + n);
+    ctx.sfx('sino', (cold ? 'e' : 'b') + n, bellAt(n));
+    if (ctx.here() && ctx.player.pos.distanceTo(CR) < 3.8) ctx.sfx('sino', 's', CR);
   }
   const poeInicio = () => {
     for (const s of sinos) {
@@ -525,7 +531,7 @@ export function buildC3Domingo(ctx: Ctx): Room {
           const s = sino(p.n);
           s.shudder = 1;
           s.glow = { t0: t, cold: true, k: 0.28 };
-          ctx.sfx('sino', 'h' + p.n);
+          ctx.sfx('sino', 'h' + p.n, bellAt(p.n));
         } else bater(p.n, true);
       }
       // o desenho: o sino preso fica inclinado (a placa afundada puxa o braço); a batida balança e se acalma; o tremor do preso
@@ -574,6 +580,17 @@ export function buildC3Domingo(ctx: Ctx): Room {
         } else rm.opacity = 0;
       }
       if (solved && eK < 1) setE(Math.min(1, eK + dt / 1.4));
+      // (sonoplasta, §200) o dado batendo no sino rachado: um som quebrado (só som; o dado quica na caixa dele como antes)
+      {
+        const d = ctx.die;
+        const m = d.R + 0.06;
+        const v = d.state === 'flying' || d.state === 'rest' ? d.vel.length() : 0;
+        if (Math.max(v, crV) > 1.6 && v < crV - 0.8 && t - crHit > 0.45 && d.pos.x > FOLHA.x - 1.05 - m && d.pos.x < FOLHA.x + 0.35 + m && d.pos.z > FOLHA.z - 0.35 - m && d.pos.z < FOLHA.z + 1.05 + m && d.pos.y < 1.0 + m) {
+          crHit = t;
+          ctx.sfx('sino', 'r', CR);
+        }
+        crV = v;
+      }
       if (!ctx.here()) return;
       // O JULGAMENTO: o dado de Peso pousou em J. A Casa compara as últimas notas com a partitura
       if (!solved && !judged && J.down && ctx.die.state === 'rest' && ctx.die.face === 2) {

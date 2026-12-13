@@ -274,6 +274,7 @@ export function buildC3SemResposta(ctx: Ctx): Room {
           if (down && !old && !latched[k]) {
             latched[k] = true;
             ctx.sfx('latchShut');
+            ctx.sfx('latchShut', 'salto', new THREE.Vector3(x, 0, z)); // (sonoplasta, §200: e a língua pequena de ferro saltando da caixa, do lado da laje)
           }
         },
       }) as Laje;

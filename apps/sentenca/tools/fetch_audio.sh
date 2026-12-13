@@ -20,6 +20,9 @@
 # 8ª leva (os sons que faltavam no capítulo 2, DESIGN.md §180): três downloads novos da mesma página das travas (Mechanical Sounds, bmaczero,
 # CC0): rattle1.wav, lightclunk2.wav e squeakyclick2.wav; o resto vem da 1ª, 2ª e 5ª levas. Para refazer só eles:
 #   python3 -I tools/build_audio.py <pasta> public/audio weight_down gate_sill pan_move pan_stop stone_fall rope_snap latch_shut latch_open
+# 9ª leva (os sinos de «Domingo», cap. 3, DESIGN.md §200): três downloads novos, todos CC0: Cast iron clangs e Metal clang sounds (bart) e 27
+# Metal Audio Samples (blacklodgegames); as notas dos sinos tubulares do FluidR3_GM (Lá 2, Dó 3, Mi 3, Lá 3) o build_audio.py baixa sozinho para
+# <pasta>/sf. Para refazer só os sinos:  python3 -I tools/build_audio.py <pasta> public/audio sino sino_preso sino_rachado
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
@@ -50,12 +53,16 @@ get iron_door_0.ogg iron_door_0.ogg
 for f in clank1.wav squeakyclick1.wav mechanical1.wav lightclunk1.wav; do get "$f" "$f"; done  # (os dois últimos: a 7ª leva)
 for f in rattle1.wav lightclunk2.wav squeakyclick2.wav; do get "$f" "$f"; done  # (a 8ª leva: a mesma página, Mechanical Sounds, bmaczero)
 get VistulaShort_0.mp3 VistulaShort_0.mp3
+# 9ª leva, OS SINOS (cap. 3): panelas de ferro fundido batidas e metal batido longo (bart), metal batido (blacklodgegames)
+get cast_iron_clangs.7z cast_iron_clangs.7z
+get clangs.zip clangs.zip
+get 27-Metal-Audio-Samples-blacklodgegames.com_.zip metal27.zip
 get "water%20drops.mp3" "water drops.mp3"
 mkdir -p x; cd x
-for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
+for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
 python3 -I - <<'PY'
 import py7zr, os
-for a in ['qubodup-bowling-roll', 'Fantozzi-footsteps', 'workshop', 'qubodup-DoorSet']:
+for a in ['qubodup-bowling-roll', 'Fantozzi-footsteps', 'workshop', 'qubodup-DoorSet', 'cast_iron_clangs']:
     os.makedirs(a, exist_ok=True)
     py7zr.SevenZipFile(f'../{a}.7z').extractall(a)
 PY

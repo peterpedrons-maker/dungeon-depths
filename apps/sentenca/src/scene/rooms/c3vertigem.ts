@@ -472,6 +472,11 @@ export function buildC3Vertigem(ctx: Ctx): Room {
     doorK = k;
     door.setOpen(k);
   };
+  // (sonoplasta, §200) de onde vêm a ponte e a laje da porta, e para que lado cada uma andava no quadro anterior
+  const BPOS = V(F.xb, 0.5, (PZ0 + PZ1) / 2);
+  const DPOS = V(ex.side === 'L' ? X0 : X1, 1.6, ex.at);
+  let bDir = 0;
+  let dDir = 0;
   const setCw = () => {
     for (const c of cwMesh) {
       const k = plates[c.id].k;
@@ -575,10 +580,23 @@ export function buildC3Vertigem(ctx: Ctx): Room {
       for (const p of Object.values(plates)) p.update(dt);
       // a ponte: desce em ~1,3 s enquanto A está afundada (e fica deitada depois de a sala resolvida)
       const bt = plates.A.down || solved ? 1 : 0;
+      const bk0 = bridgeK;
+      const dk0 = doorK;
       if (bt !== bridgeK) setBridge(bt > bridgeK ? Math.min(1, bridgeK + dt / 1.3) : Math.max(0, bridgeK - dt / 1.1));
       // a porta: meia por placa (B e C), ~1,5 s de curso inteiro
       const dtg = solved ? 1 : (plates.B.down ? 0.5 : 0) + (plates.C.down ? 0.5 : 0);
       if (Math.abs(dtg - doorK) > 1e-3) setDoor(dtg > doorK ? Math.min(dtg, doorK + dt / 1.5) : Math.max(dtg, doorK - dt / 1.2));
+      // (sonoplasta, §200) o som da ponte e da laje: ao arrancar (a corrente, o arrasto) e ao parar (a madeira na pedra, o batente)
+      if (ctx.here()) {
+        const bd = Math.sign(bridgeK - bk0);
+        if (bd && bd !== bDir) ctx.sfx('drawbridge', bd > 0 ? 'desce' : 'sobe', BPOS);
+        if (bd && (bridgeK >= 1 || bridgeK <= 0)) ctx.sfx('drawbridge', bridgeK >= 1 ? 'deita' : 'ergue', BPOS);
+        bDir = bd && bridgeK > 0 && bridgeK < 1 ? bd : 0;
+        const dd = Math.sign(doorK - dk0);
+        if (dd && dd !== dDir) ctx.sfx('slab', dd > 0 ? (dtg - dk0 > 0.6 ? 'sobe' : 'meia') : 'desce', DPOS);
+        if (dd && Math.abs(doorK - dtg) <= 1e-3) ctx.sfx('slab', 'para', DPOS);
+        dDir = dd && Math.abs(doorK - dtg) > 1e-3 ? dd : 0;
+      }
       setCw();
       if (ctx.here()) {
         const p = ctx.player.pos;

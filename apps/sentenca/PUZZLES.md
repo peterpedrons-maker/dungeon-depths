@@ -1696,6 +1696,119 @@ num dos três pratos.
 - **A folha em segredo (p29, o texto é do narrador):** dentro do quinto sino, o rachado, caído no canto do fundo à direita (`FOLHA` em
   `rooms/c3domingo.ts`). Escrita (narrador, 13/12; `story/herpages.ts`, id `p29`; `DESIGN.md` §196): nada do puzzle.
 
+### Sala 50 (cap. 3, s6) — Do Lado de Lá — FAIXA 3 (só língua, sem o dado; as testemunhas que mentem; `tools/verify_c3_ladodela.mjs`; `rooms/c3ladodela.ts`; DESIGN.md §201)
+(A sala 49 é A Varanda, o respiro; a ponte 5→6 é o corredor entre as duas, §198.)
+- **A sala:** a galeria da margem leste da fenda (a parede da esquerda é o parapeito sobre o vão; do outro lado, a Varanda). Um **muro com quatro
+  janelas** atravessa a sala. **Do lado de cá:** perto da entrada, dois bancos com o nome talhado, **ALGUÉM** (com um eco sentado) e **NINGUÉM**
+  (vazio): o achado das duas palavras. Mais à frente, a fila de **dez bancos de testemunhas**, de frente para o muro, com um corredor no meio. Em
+  cada banco, um eco mudo aponta um braseiro do outro lado; atrás do banco, uma **estela com a frase dele** (em duas linhas); ao lado, a **lamparina**
+  dele. A testemunha só existe na luz da lamparina: **«Apagar a lamparina»** a tira da sala (não volta, a não ser na recusa). **Do lado de lá:**
+  cinco braseiros frios com o **número talhado** no pé, fora de ordem; da esquerda para a direita, **TRÊS, UM, CINCO, DOIS, QUATRO**. Atrás de cada um,
+  uma laje: os que alguém acendeu têm a **fuligem** (TRÊS, UM e CINCO); os que ninguém acendeu, a laje limpa (DOIS e QUATRO). Tudo se vê pelas janelas.
+- **O julgamento:** **«Tentar abrir»** a laje da passagem, no meio do muro. A Casa abre se as testemunhas que ficaram na luz são **exatamente** as que
+  dizem a verdade; senão, recusa (o escuro; as dez lamparinas acendem de novo). Nunca diz qual.
+- **As frases** (contando os bancos da esquerda para a direita, de quem olha para o muro):
+  1. EU VER ALGUÉM ACENDER BRASEIRO CINCO · 2. NINGUÉM ACENDER BRASEIRO DOIS · 3. EU VER BRASEIRO DOIS · 4. EU VER ALGUÉM ACENDER BRASEIRO UM ·
+  5. ALGUÉM ACENDER BRASEIRO TRÊS · 6. EU VER ALGUÉM ACENDER BRASEIRO UM · 7. EU VER BRASEIRO QUATRO · 8. NINGUÉM ACENDER BRASEIRO DOIS ·
+  9. NINGUÉM ACENDER BRASEIRO CINCO · 10. EU VER BRASEIRO QUATRO.
+- **Como se julga cada frase:** ALGUÉM / NINGUÉM ACENDER é a **fuligem** do braseiro que tem aquele **número talhado** (não o da posição). EU VER é o
+  que se vê **do banco dela**: de pé atrás do banco, olhando para o muro, o braseiro aparece por uma janela, ou não (o eco aponta para ele: a linha do
+  braço passa por uma janela ou bate no muro). Uma frase sem EU VER não depende do que a testemunha vê: a Casa julga a frase, não a testemunha.
+- **Solução:**
+  1. Leia as dez frases e veja, pelas janelas, a fuligem: TRÊS, UM e CINCO foram acesos; DOIS e QUATRO, não.
+  2. De cada banco que diz EU VER, olhe para o muro: o 1 vê o CINCO; o 3 **não vê** o DOIS; o 4 vê o UM; o 6 **não vê** o UM; o 7 **não vê** o
+     QUATRO; o 10 vê o QUATRO.
+  3. As verdadeiras: 1, 2, 4, 5, 8 e 10. As falsas: 3 (não vê o DOIS), 6 (não vê o UM), 7 (não vê o QUATRO) e 9 (o CINCO tem fuligem).
+  4. **Apague as lamparinas das testemunhas 3, 6, 7 e 9** e **tente abrir** a laje: ela desce; a saída fica no fundo do lado de lá.
+- **A ideia:** a Casa julga a frase, e EU VER é do lugar de quem fala. As frases 4 e 6 são **iguais** e só uma é verdade (a 6 só repete o que a 4
+  viu: «quem viu só repete»); as frases 7 e 10 também. Os hábitos que erram: ler EU VER só pela fuligem (erra 3), achar que quem não vê mente mesmo
+  sem EU VER (erra 3), ler NINGUÉM como ALGUÉM (erra 3), ler o número pela posição (erra 8), apagar ou manter todo EU VER (erra 3).
+- **Custo de chutar:** 2^10 = 1024 respostas (1 em 1024); cada tentativa ~25 s; quem chuta, e o testador ideal que não lê, ~3,6 h (14 vezes o
+  pensar, ~15 min). Quem leu as frases e a fuligem mas não confere a vista fica com 64 respostas (~13 min chutando: o elo mais fraco).
+- **Palavras:** exige ALGUÉM e NINGUÉM (o **achado** na sala: os dois bancos, a figura e o rótulo), EU, VER, ACENDER, BRASEIRO e os números. Depois
+  da sala, no corredor, a **pergunta do dado sobre ALGUÉM** (q16: alguém · ninguém · você · quem).
+
+### Sala 51 (cap. 3, s7) — Arrepio — FAIXA 4 (a conversa com o eco pelo giz; sem o dado; `tools/verify_c3_arrepio.mjs`; `rooms/c3arrepio.ts`; `scene/gizPontos.js`; DESIGN.md §201)
+- **A sala:** a galeria ao norte de Do Lado de Lá, também sobre a fenda (do parapeito se vê a Varanda). No parapeito, junto de um **pilar largo**,
+  **quatro pedras pequenas** em fila e, de pé diante delas, olhando para elas, um **eco mudo**. Na face do pilar, duas **casas de pontos** (uma laje
+  lisa com as nove covinhas da grade e o quadrado da moldura riscado de leve): a da esquerda é onde se escreve para ele; a da direita, onde ele
+  responde. Atrás dele (no meio da sala) uma **pedra grande** e, na parede da direita, **três braseiros frios**. No fundo, à esquerda da porta, a frase
+  talhada **«EU ▢ ▢ ▢ CONFIRMADO»**, com três casas de pontos.
+- **A conversa:** escreva uma palavra a giz na casa dele e pare de escrever: o eco vem, lê (se inclina, os olhos correm a casa) e responde na casa ao
+  lado em **pontos de luz**, que se desfazem depois de uns segundos. Ele só lê e só escreve os **pontos** (as linhas e a moldura ele não sabe mais) e
+  responde com os pontos da palavra que vem **depois** daquela na frase que ele repete desde sempre; depois da última, a primeira de novo. Palavra
+  que não está na frase dele: ele abaixa a cabeça. Para perguntar de novo, apague e escreva outra.
+- **O julgamento:** **«Tentar abrir»** a porta. A Casa lê as três casas da frase (o glifo inteiro: pontos, linhas e moldura) e abre se a frase é a do
+  eco; senão, recusa (o escuro; o giz das casas e da casa dele sai).
+- **Solução:**
+  1. Escreva na casa dele o **EU** da porta: ele responde **cinco pontos em losango com o do meio** (os de VER, e de MAIS).
+  2. Escreva esses cinco pontos: ele responde **os quatro cantos** (os de QUATRO, e de IGUAL, ABRIR, DE NOVO, GRANDE).
+  3. Escreva os quatro cantos: ele responde **três pontos, dois dos lados e o de baixo** (os de PEDRA, e de BRASEIRO).
+  4. Escreva esses três: ele responde **os três da linha do meio** (os de CONFIRMADO, que está talhado no fim da porta). Escreva os três do meio: ele
+     responde **um ponto embaixo** (o de EU, sem a moldura). A frase dele é a da porta, do começo ao fim.
+  5. Escolha a palavra de cada casa: depois de EU vem um **verbo** (VER; MAIS não é verbo); antes de uma coisa vem **quantos** ou **como**: QUATRO ou
+     GRANDE (IGUAL, ABRIR e DE NOVO são verbos); a coisa é PEDRA ou BRASEIRO. **O que ele vê** decide: na frente dele, **quatro pedras pequenas** (a
+     grande e os braseiros ficam atrás).
+  6. Escreva na porta, com as linhas e a moldura que ele perdeu: **VER** (os cinco pontos e as quatro linhas do losango), **QUATRO** (os quatro cantos)
+     e **PEDRA** (os três pontos dentro do quadrado fechado), e **tente abrir**.
+- **A ideia:** pela 1ª vez alguém lê o que o jogador escreve. A resposta é só o esqueleto: o mesmo desenho de pontos serve a várias palavras (é a
+  raiz da escrita dos Contáveis), e o jogador põe de volta as linhas e a moldura pela gramática e pelo que o eco vê. Copiar os pontos dele lê «EU MAIS
+  QUATRO (nada) CONFIRMADO»; contar o que está na sala (e não o que ele vê) deixa duas frases (QUATRO PEDRA, GRANDE PEDRA).
+- **Custo de chutar:** quem não lê tem 108 formas por casa (1 em ~1,26 milhão); cada tentativa ~60 s (três glifos a giz, a porta, o escuro). Quem
+  leu os esqueletos e chuta entre as palavras que cabem (sem a gramática e o que ele vê) tem 24 frases (~12 min: o elo mais fraco; pensar ~20 min).
+- **Palavras:** exige EU, CONFIRMADO, VER, QUATRO e PEDRA, e saber o desenho inteiro delas (o caderno mostra); a escolha passa por MAIS, IGUAL,
+  ABRIR, DE NOVO, GRANDE e BRASEIRO. Nenhuma palavra nova.
+- **A folha no caminho (F3, «Achei a minha letra numa parede...», texto do narrador):** o gancho está na sala (`FOLHA`, `PAGE = 'p30'`): no chão,
+  junto da parede da direita, logo depois da entrada; aparece quando o narrador a escrever em `story/herpages.ts`.
+
+### Sala 52 (cap. 3, s8) — Ninguém em Casa — FAIXA 3 (a porta-puzzle; Eco; `tools/verify_c3_ninguem.mjs`; `rooms/c3ninguem.ts`; DESIGN.md §199)
+- **A sala:** uma rua de galeria. À **esquerda** de quem entra, a fachada de uma **casa**: a porta (o puzzle) e duas **janelas** sem grade, uma de
+  cada lado dela; a porta de trás da casa é a saída da sala. À **direita**, na parede, três **armários** de vizinhos. Diante de cada armário, um
+  **vizinho** (eco mudo) repete o que fazia todo dia; diante da porta da casa, um **visitante** (outro eco) puxa a corda do **sino da porta**,
+  espera, vai espiar pela janela e volta: ninguém atende. Na rua há também um **braseiro** (frio).
+- **O painel (a porta da casa e os armários):** uma grade de cravos (a porta: 6 × 6 cravos, 5 × 5 casas; os armários: 4 × 4). A linha começa no
+  **cravo grande** (embaixo) e acaba no **cravo do dente** (em cima). Na porta: «Tocar a porta» entra no painel (como a lousa); tocar um cravo na
+  mesma linha ou coluna do fim da linha a estica até ele (se o caminho estiver livre); tocar um cravo da linha a encolhe até ele; E (ou Voltar) sai.
+  Quando a linha chega ao cravo do dente, a Casa **julga**: abre, ou recusa (o escuro; a sala volta ao começo, a linha some, o dado volta à mão,
+  o eco se desfaz). Nas casas há **números** e **nomes de coisas**.
+- **As regras (que se descobrem com os vizinhos):** cada vizinho traça a linha dele no armário (pontos de luz), abre, olha dentro, fecha.
+  - **O número** numa casa diz quantos **lados** dela a linha percorre (0 a 3). O 1º armário só tem números (3, 1 e 2).
+  - **O nome de uma coisa** numa casa vale **quantas dessas coisas há DENTRO, atrás daquela porta**. O 2º armário tem LIVRO e guarda **dois
+    livros** (a linha percorre dois lados do LIVRO); há outro livro **fora**, num banquinho ao lado, que não conta. O 3º tem SINO e DADO e guarda
+    **um sino** e nenhum dado (a linha percorre um lado do SINO e nenhum do DADO).
+- **A casa:** pelas janelas se conta o que há dentro: **um braseiro** (frio), **três livros** numa estante, **dois sinos** (um de mão, na mesa;
+  outro na parede, diante da 2ª janela). Fora não conta: o **sino da porta** (o que o visitante toca) e o **braseiro da rua**. E **dado, nenhum**.
+- **A porta** (coluna 0 = a da esquerda de quem olha a porta, linha 0 = a de cima):
+
+  | | col 0 | col 1 | col 2 | col 3 | col 4 |
+  |---|---|---|---|---|---|
+  | linha 0 | DADO | 2 | | | SINO |
+  | linha 1 | | | BRASEIRO | | 2 |
+  | linha 2 | 3 | | | 0 | |
+  | linha 3 | | | | 2 | |
+  | linha 4 | LIVRO | | | 3 | |
+
+  O começo é o 3º cravo de baixo (coluna 2 dos cravos); o fim, o 4º cravo de cima (coluna 3).
+- **A ideia:** com a casa como está, BRASEIRO = 1, LIVRO = 3, SINO = 2 e **DADO = 0**: e assim a porta **não tem linha** (a dedução chega a uma
+  contradição; com DADO = 1 também). Só com **DADO = 2** há uma linha, uma só. A conta é da Casa na hora do julgamento: o jogador põe dois dados lá
+  dentro, **o dado e o eco dele** (para a sala, o eco é um dado parado ali, como pesa numa placa e mantém um braseiro).
+- **Solução:**
+  1. Olhe os vizinhos (a regra do número e a da coisa) e conte pelas janelas (1 braseiro, 3 livros, 2 sinos, nenhum dado).
+  2. Deduza a porta: com DADO 0 ou 1 não fecha; com DADO 2, a linha é única.
+  3. Ponha o dado **dentro da casa** pela janela: posicionar (G, o botão direito ou POSICIONAR) mirando a mesa ou o braseiro de dentro, ou
+     arremessar de perto da janela (até ~2 m).
+  4. Escolha a face **DE NOVO** e **recolha**: o dado volta, o eco fica lá dentro.
+  5. Ponha o dado dentro de novo (qualquer face). Agora há dois dados na casa.
+  6. **Tocar a porta** e trace, do cravo grande: **sobe 1, esquerda 1, desce 1, esquerda 1** (o canto de baixo), **sobe 2, direita 1, sobe 1,
+     esquerda 1, sobe 2** (o canto de cima), **direita 2, desce 3, direita 1, desce 2** (embaixo), **direita 1, sobe 2, direita 1, sobe 2,
+     esquerda 1, sobe 1, esquerda 1**: o cravo do dente. A porta abre para dentro, e a de trás da casa (a saída) também.
+- **Armadilhas:** contar o sino da porta (SINO = 3) ou o braseiro da rua (BRASEIRO = 2): contradição; ignorar as coisas: 122 linhas (não decide);
+  ler a coisa pelos pontos ou pelos traços do glifo: números impossíveis (mais de 3); ler o número como os cantos tocados, as voltas ou os lados
+  NÃO tocados: contradição (e os vizinhos já desmentem as três leituras); ver um sino só ou dois livros: mais de uma linha (não decide).
+- **Custo de chutar:** 574.068 linhas × 3 estados da casa (0, 1 ou 2 dados dentro) = 1 em ~1,7 milhão; o testador ideal que não lê ~780 dias;
+  quem entende os números e ignora as coisas fica com 122 linhas × 3 estados (~2,5 h, 6 vezes o pensar, ~25 min).
+- **Palavras:** os números ZERO a TRÊS (cap. 1) e BRASEIRO, LIVRO, SINO, DADO (cap. 1; LIVRO, SINO e DADO de novo aqui, nos rótulos dos armários).
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

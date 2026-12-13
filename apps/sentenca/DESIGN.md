@@ -9428,3 +9428,295 @@ celular de verdade não medi o quadro real.
   alto). Nenhuma mexe na regra, no verificador ou na luz, mas são o que o jogador lê.
 - **[sonoplasta]** a lingueta saltando (o clique seco do ferro, junto com o `latchShut`); a pega da corda; o vento frio no fim do corredor da torre.
 - **[narrador]** se quiser, um pensamento no corredor, onde a rocha aparece (nada de texto na parede).
+
+## 198. A ponte 5→6: da Varanda à s6, sobre a boca do poço (cenógrafo, 13/12)
+
+**O pedido.** O corredor de 23,5 m da planta (`docs/cap3/planta.md` §3, o item 3 da §5 e a §6) que sai da porta da Varanda, atravessa a boca do poço
+e chega à s6 «Do Lado de Lá». Sem puzzle: é o 2º lugar de parar e olhar do capítulo. Atrás de `?cap3=1`; link `?cap3=1&ir=avaranda` (a porta fica
+no fundo da galeria, à esquerda). Arquivo: `rooms/c3ponte.ts`, montado pela Varanda.
+
+**Como entra no motor (a única mudança fora das salas).** O motor só deixa a sala da porta vestir o corredor dela (§126.1). A ponte não tem parede
+nem teto, e os túneis das pontas são de rocha. Por isso o `CorridorDress` ganhou `bare` (`connector.ts`): o motor guarda só o caminho (o chão de
+cada trecho, para saber que é corredor, o mapa e a passagem) e não põe malha, parede nem colisão. A Varanda monta tudo nas coordenadas dela:
+- é o mesmo desenho com a s6 e sem ela. Sem a s6 (ou com a seguinte da fila esperando outra sala, `linkedEntry`), não há corredor: a ponte se anda
+  inteira dentro da sala, até um entulho no fim do túnel de lá (`seguinte`);
+- com a s6 na planta, logo depois da Varanda na fila (ela entrou no meio deste trabalho, §200), o motor faz o corredor pelo caminho de sempre
+  (`route`), e ele cai em cima da ponte. Conferido no jogo: o caminho do motor, levado para a sala, dá (-10,2; -43) → (-27; -43) → (-27; -39,5), que
+  é a ponte. O jogador atravessa e entra na s6 sem cair, e o entulho sai sozinho (`seguinte(true)`);
+- o `dressCorridor` da Varanda avisa no console (só em desenvolvimento) se um dia o caminho não for esse.
+
+O antigo tampão da porta saiu. A s6 só precisa da entrada da planta, em (98; 119,5), virada para o norte (a dela está lá).
+
+**A intenção.** A passagem que a obra cavou até a boca do poço, onde a fenda acaba: uma ponte de cantaria atravessa o recorte da boca e entra
+na rocha do outro lado. *O caminho do olho:* do corredor escuro da porta, a boca se abre de uma vez. À direita, a coluna fria do furo cai a ~1,8 m do
+parapeito e some 18 m abaixo. Na frente, do outro lado do vão, o ponto quente de uma lanterna no portal: o caminho. À esquerda, pela abertura da
+fenda, as arcadas acesas da Varanda, com a coluna do furo dela vista por um arco (é a melhor vista da galeria de onde se veio). *O clima:* frio,
+alto, o vento que sobe.
+
+**O que se fez** (coordenadas da Varanda; a ponte em z -43, de x -10,2 a -22,5):
+- **a boca**: um recorte retangular na rocha, do fundo (-18, que é -46 no mundo) ao teto (6, que é -22), com as faces de rocha recuadas (nada sai
+  do plano para o vão). Ela se abre para o norte na fenda (de x -12,4 a -17) e para o sul no poço redondo;
+- **a ponte**: um arco segmental de pedra lavrada de 12,3 m, os tímpanos e o tabuleiro. O arco é mais estreito que o tabuleiro, e a borda dele
+  assenta numa fiada de mísulas (de baixo, o ritmo das mísulas e o arco cortam a luz);
+- **a balaustrada**: a da galeria (plinto, balaústres com colar, corrimão), com pedestais no ritmo do vão. Num vão do norte, um balaústre faltou e
+  a Casa pôs uma barra de ferro;
+- **o vão remendado**: do lado da luz, no meio, a balaustrada caiu levando a borda do tabuleiro, e a Casa pôs uma grade de ferro. É dali que se olha
+  para baixo: com o plinto, a cornija e o arco, a vista parava a 69°; ali chega a ~78°;
+- **o portão da escada de serviço**: no parapeito sul, junto da boca de lá, o portão de ferro fechado (o atalho da planta: desce até o fundo e abre
+  por dentro, depois da s14). Tem o patamar em consola e os primeiros degraus sumindo no escuro;
+- **os dois portais**: ombreiras, impostas, arco de aduelas, tímpano e lintel. O de lá tem a **lanterna** num braço de ferro, que balança um nada no
+  ar que sobe; é a única luz quente da ponte;
+- **o túnel de lá**: rocha, chão lajeado e dois arcos de reforço. Dobra para o norte até a entrada da s6;
+- **a luz**: a fria, que a coluna joga de lado no tabuleiro (emissor da sala, ao lado da coluna); a lanterna; e, embaixo, a poça de luz;
+- **o desgaste**: o meio do tabuleiro gasto; o musgo e o úmido do lado da luz (no chão junto do parapeito sul, na borda partida, nos tímpanos); a
+  fuligem acima da lanterna; a gota que cai do teto no tabuleiro, do lado da luz.
+
+**O que é provisório (sai quando a s14 entrar na planta, `comPoco`).** O poço redondo (r 5,5 em volta do furo do meio da face 5), o teto dele com o
+furo e o tubo até o céu, a coluna de luz e a poeira, o fundo (a rocha, as pedras da balaustrada caída perto da luz, a poça de luz), os degraus da
+escada e a gota. **Fica, da Varanda:** a ponte, a boca (o recorte de x -10,2 a -22,5 e z -41 a -45, do fundo ao teto, e o teto dela), os portais, o
+túnel, o portão e o patamar, a luz fria e a lanterna.
+
+**O que ficou de fora de propósito.** Nada de puzzle, de escrita ou de glifo na ponte. A lanterna fica longe de qualquer escrita e não é acendível
+(é ferro e vidro aceso, sem soquete). Nenhuma corda (em Domingo, corda é puzzle) e nenhuma roldana (no cap. 2, é Peso). A s6 não se vê por dentro.
+
+**Testes.**
+- `npx tsc` e `npm run verificar` sem `--tudo`.
+- `verify_colisao --cap3 --sala 49`: nenhum buraco. Ele não entra na ponte, porque a passagem para a sala seguinte fica tampada. Então a mesma
+  conferência rodou de novo com a grade estendida até o túnel, começando na ponte e com a entrada da s6 tampada (2.983 casas): nenhum buraco, nem do
+  jogador nem do dado.
+- Andando com W, da galeria à porta, pela ponte inteira e, na curva, para o norte até dentro da s6 (com o corredor do motor): sempre no chão
+  (pé 0) e sem parar em nada. Pelo meio e encostado nos dois parapeitos, sem cair. Antes de a s6 entrar, também até o entulho.
+- `verify_colisao --cap3 --sala 50` (a s6, do `enigmista`, ainda em obra): os buracos dela são dela, não da ponte.
+- O dado:
+  - jogado por cima do parapeito sul, cai no fundo do poço (-18) e volta para a mão;
+  - por cima do norte, cai no fundo da fenda e volta;
+  - ao longo da ponte e no túnel, pousa no tabuleiro ou no fim do túnel.
+- Capturas no PC (1280 × 720) e no celular (844 × 390, com toque).
+- **Desempenho** (celular emulado, CPU 4×, olhando em volta), contando as chamadas e os triângulos:
+
+  | onde | chamadas | triângulos |
+  |---|---|---|
+  | galeria, na entrada | 219 | 44 mil |
+  | boca de cá | 136 | 47 mil |
+  | meio da ponte | 131 | 46 mil |
+  | túnel de lá | 159 | 44 mil |
+
+  No `verify_desempenho --salas 49-49`, a Varanda ficou com 221 chamadas, 45 mil triângulos e 1 sombra (na §194 eram 187 e 41 mil). O quadro
+  continua acima do orçamento no SwiftShader, como em todas as salas do capítulo. Sem celular de verdade, o quadro real não foi medido.
+
+**Para depois.**
+- **[a s6]** o túnel da ponte chega à parede sul dela, em z -39,5 da Varanda (119,5 no plano), com 1,9 m de vão: a entrada dela fica ali. Se a
+  s6 quiser ver a ponte de dentro (pela entrada), é só a passagem de sempre.
+- **[quem fizer a s14]**
+  - o poço redondo, o teto, o furo, a coluna e o fundo passam a ser seus; a boca e a ponte ficam da Varanda;
+  - a escada de serviço desce do patamar (x -21 a -22,3; z -45,3; topo a 0) para o sul, rente à parede leste, até o fundo. Quando ela abrir por
+    dentro, o retângulo do parapeito sul precisa de um vão no portão (`c3ponte.ts`, `GATE`);
+  - do tabuleiro, o chão do fundo quase não aparece: a vista para baixo vai no máximo a ~78°, pelo vão remendado. A poça de luz do furo fica
+    quase toda escondida pela borda. Se a s14 quiser o fundo lido de cima, ela pede uma luz forte no chão (a de verdade lá embaixo quase nunca é
+    emprestada, longe) ou uma poça clara, sem névoa, como a provisória;
+  - a s14 precisa declarar a vista para a Varanda (a ponte) por cima; daqui ela já está declarada (`views`, a caixa da boca).
+- **[narrador]** se quiser, um pensamento no meio da ponte, olhando para baixo (nada de texto na parede).
+- **[sonoplasta]** o vento subindo do poço na ponte (hoje é o vento da Varanda, que já sopra forte aqui); o rangido da lanterna; a gota no
+  tabuleiro.
+
+## 199. Ninguém em Casa: a s8 do capítulo 3, a porta-puzzle (enigmista, 13/12)
+
+**O pedido.** A s8 «Ninguém em Casa» (galerias, -28, 11,5 × 20) na planta aprovada, atrás de `?cap3=1`: a **porta-puzzle** (ideia 18 de
+`docs/IDEIAS_PUZZLES.md`), um painel de ligar pontos na própria porta, como no The Witness, com as regras escondidas na sala; a lousa-painel
+(`engine/painel.ts`) como base da interação, no PC e no celular. Outro enigmista fez a s6 e a s7 ao mesmo tempo (combinamos pela planta).
+
+**A sala** (`rooms/c3ninguem.ts`; PUZZLES.md Sala 52; `tools/verify_c3_ninguem.mjs`). Uma rua de galeria na margem leste da fenda:
+- à esquerda de quem entra, a **fachada de uma casa** (a porta e duas janelas sem grade); a casa vai até a parede oeste, e a porta de trás dela é a
+  saída da sala (para a s9);
+- à direita, três **armários de vizinhos**, cada um com um painel menor (3 × 3) na porta;
+- os **ecos** são os moradores: diante de cada armário, um vizinho traça a linha dele em pontos de luz, abre, olha dentro e fecha, num laço de
+  12 s (o que fazia todo dia); diante da casa, um **visitante** puxa a corda do sino da porta, espera, espia pela janela e volta. Ninguém atende.
+
+**As regras (o que os ecos repetem):**
+- **o número** numa casa = quantos **lados** dela a linha percorre (0 a 3; o 1º armário só tem números: 3, 1 e 2);
+- **o nome de uma coisa** numa casa = **quantas dessas coisas há DENTRO, atrás daquela porta**. O 2º armário tem LIVRO e guarda dois livros
+  (há um terceiro **fora**, num banquinho, que não conta); o 3º tem SINO e DADO e guarda um sino e nenhum dado.
+- **A casa:** pelas janelas, dentro, um braseiro frio, três livros, dois sinos (um de mão na mesa, outro na parede); fora, o sino da porta e o
+  braseiro da rua (não contam). A porta da casa tem BRASEIRO, LIVRO, SINO e **DADO** nas casas, e seis números.
+- **A ideia:** com a casa como está (DADO = 0) a porta não tem linha, nem com DADO = 1; só com **DADO = 2**, e aí uma só. A Casa conta na hora do
+  julgamento, e o jogador **muda a conta**: o dado posto lá dentro pela janela, o ECO dele (recolher com o DE NOVO) e o dado de novo. É o uso novo do
+  Eco: o eco é um dado parado ali, para a sala (§192), e aqui isso vira número.
+
+**A interação** (motor, pequeno): `Painel.toque` e `Painel.rotulo` (`types.ts`): um painel pode cuidar do toque ele mesmo (o traço anda de cravo
+em cravo; o dado fica onde está), e o aviso dele é «Tocar a porta» (`scene.ts`; sem `rotulo`, «Tocar a lousa»). Tocar um cravo na mesma linha ou
+coluna do fim estica a linha até ele (se livre); tocar um cravo da linha a encolhe; a saída (o cravo do dente) não se atravessa; chegar nela é o
+**julgamento** (o gesto claro, como no The Witness): aceita, a linha fica dourada, a porta abre para dentro e a de trás também; recusa, `ctx.recusa()`
+(o escuro, a linha some, o dado volta, o eco se desfaz). Nesta sala o dado parado fica onde parou (`holdsDie`): ninguém o recolhe sozinho. As folhas
+que giram (a porta da casa e as dos armários) colidem em qualquer ângulo (`folha`). Os glifos de uma folha aberta saem da leitura (`hidden`).
+
+**No motor também:** `world.ts`, `seguinte` não conta a sala da fila que entra por outra ligação (`linkedEntry`): a s8 sem a s7 não destampava
+a saída da Varanda. A s8 fica `linkedEntry` (e com a entrada tampada) só enquanto a s7 «Arrepio» não está na planta; com ela (já está), o corredor
+de 6 m da s7 chega à entrada: andado no navegador.
+
+**A planta:** `planta_cap3.py` (`JOGO3['8']`: giro N, origem (96,75; 62), caixa local −5,75..5,75 × −18..2, a porta na parede da esquerda em
+z = −12, a entrada em x = −0,75; o chão a −28) e o `planta_cap3.json` regravado por ela («caixas, portas e entradas batem com a planta»).
+`constants.ts` (depois da s7), `roomnames.ts` (Ninguém em Casa · Nobody Home · No Hay Nadie en Casa, como em `docs/NOMES_SALAS.md`).
+
+**A prova** (`verify_c3_ninguem.mjs`, lê o bloco `SALA` da sala): 574.068 linhas do começo ao fim; com DADO = 2, uma só (a de `solucao`); com 0 ou 1,
+nenhuma; as dez pistas necessárias; as armadilhas (o sino da porta, o braseiro da rua, um sino ou um livro a menos, a coisa pelos pontos ou traços
+do glifo, o número como cantos, voltas ou lados não tocados) dão contradição ou mais de uma linha, nunca uma linha errada «certa»; um resolvedor de
+propagação (o que o jogador faz: lados, cravos, laços) com 7 tentativas de um passo chega à linha, e acha a contradição com DADO 0 ou 1; os três
+vizinhos explicam só a regra certa do número e da coisa (as outras quatro e cinco leituras, uma demonstração desmente).
+
+**Na régua:** I 3 (o nome que é uma conta do que há dentro; e a conta que o jogador muda com o dado e o eco) · O 3 (a regra não está escrita, o
+DADO não se usa como parece, não é «qual combinação») · M 2 (o Eco muda a pista do painel) · Inf 2 (espalhada: armários, janelas, o ponto de vista;
+o que o armário guarda só se vê no laço do eco) · F 3 → **nota 13, faixa 4 pela conta** (M + Inf = 4, o mínimo dela). T pensar ~25 min (o alto da
+faixa 3). p1 = 1 em ~1,7 milhão (574.068 linhas × 3 estados da casa); T acaso ~500 dias; o testador ideal ~780 dias; quem ignora as coisas
+fica com 122 linhas (~2,5 h, 6 vezes o pensar); quem não pensa no eco não tem linha nenhuma (e tentar outro estado já é a ideia).
+
+**Execução** (L0): o dado entra pela janela posicionando (mirando a mesa ou o braseiro de dentro: o alcance de sempre, 3,2 m) ou arremessando de
+perto (até ~2 m da janela; de 3 m ele cai na parede: medido); as janelas têm 1,4 × 1,2 m. A porta e os armários leem do chão (os glifos de
+0,14 e 0,13 m; as lanternas dos vizinhos iluminam os painéis); no painel, a grade ocupa a tela (PC e celular).
+
+**Conferido:** `verify_c3_ninguem`, `verify_c3_vocabulario` (a s8 exige ZERO a TRÊS, BRASEIRO, LIVRO, SINO e DADO: os rótulos dos armários e o
+cap. 1), `verify_i18n`, a colisão (`verify_colisao --cap3 --sala 52`, como se encontra e resolvida: nenhum buraco) e `npm run verificar` sem
+`--tudo` (tudo certo). No navegador (`?cap3=1&ir=ninguememcasa`, PC 1280 × 720 e celular 844 × 390 com toque): a linha certa com a casa vazia é
+recusada (o escuro, a linha some); o dado na mesa, o eco, o dado no chão (dois dentro), a linha certa aceita, a porta abre e a de trás também; no
+celular, o recuo (tocar um cravo da linha) e a solução por toques; arremessos e o posicionar pela janela; a passagem a pé da s7 para a s8.
+
+**Para o cenógrafo:** a casa de verdade (a fachada, o telhado sob a abóbada, as molduras, as folhas das janelas); o interior precisa ler pelas
+janelas (os três livros e o sino de mão hoje são pequenos e escuros; o sino da parede e o braseiro leem); os armários e as lanternas dos vizinhos;
+os ecos (o braço que traça, o puxar da porta, o olhar dentro); o visitante (o sino da porta balança quando ele puxa); a rua.
+**Para o narrador:** a legenda (provisória: «A casa da esquina.» · «The house on the corner.» · «La casa de la esquina.»); o aviso do painel
+diz «Clique numa casa», e aqui se tocam pontos (cravos): se quiser um aviso próprio, é um campo do painel.
+**Para o sonoplasta:** o giz da linha na porta (hoje o `piece`), o sino da porta (hoje o `sino` frio do Domingo, `e4`, com lugar), a porta da casa
+abrindo, as portinhas dos armários, o silêncio da casa vazia.
+
+## 200. Os sinos de Domingo e a maquinaria do capítulo 3 (sonoplasta, 13/12)
+
+**O pedido** (Pedro, pelo `enigmista` em §195 e pelo cenógrafo em §193, §194 e §197): os sinos de «Domingo» de verdade e, na mesma passada, o que o
+capítulo ainda não tinha de som. Só gravações reais (CC0 do OpenGameArt e o FluidR3_GM), nada de tempo, regra ou puzzle mudado: os verificadores
+das salas continuam passando com o mesmo código de regra.
+
+**Os sinos** (`sino.mp3`, `sino_preso.mp3`, `sino_rachado.mp3`, 63 KB os três; `build_audio.py`, 9ª leva; `Sfx.bell` em `audio.ts`):
+- **O bronze.** Não há sino grande CC0 no OpenGameArt (o «Church Bell» é CC-BY-SA, o «Tolling Bell» é CC-BY). O sino é feito dos **sinos
+  tubulares** do FluidR3_GM (instrumento real) sobrepostos nas alturas das parciais de um sino de torre: o zumbido uma oitava abaixo (o que
+  fica soando), a prima, a **terça menor** (a cor de sino de igreja) e o nominal; o badalo é uma panela de ferro fundido batida e o brilho
+  inarmônico é um metal batido longo (os dois de bart, CC0). Medido: o ataque traz 440, 643 e 884 Hz; depois de 1 s ficam 220 e 109 Hz.
+- **As quatro alturas.** Uma gravação só, tocada mais depressa para os menores: o 1 é Lá, o 2 Dó, o 3 Mi, o 4 Sol (terças empilhadas, Lá menor
+  com sétima, o tom da música do cap. 1 e 3). As bocas da viga (0,72, 0,60, 0,50 e 0,42 m) pedem 0, 3,2, 6,3 e 9,3 semitons: é quase isso. O
+  menor soa mais agudo e mais curto, como numa torre. A partitura soa «Dó Mi Lá Mi Dó Mi Dó Mi Sol Lá» e termina no Lá, a tônica. Cada sino vem
+  do lado dele na viga (o `ctx.sfx` ganhou o `at` opcional: o motor faz o pan pela posição).
+- **O toque do jogador e a nota devolvida.** A mesma gravação e a mesma altura, para o ouvido reconhecer a nota. A do jogador é perto e quente:
+  o golpe do badalo, o zumbido grave e a sala de perto; a música abre espaço. A devolvida vem **de longe e fria**: sem o golpe (entra 30 ms depois,
+  devagar), sem o grave (o zumbido é o calor), abafada em cima, quase só cauda longa e o eco de 0,52 s, e mais no meio. Medido isolado: −22 contra
+  −27 LUFS (cerca de 5 dB), pico 8 dB abaixo, ataque de 15 contra 200 ms.
+- **O sino preso** estremece: o badalo bate num bronze que não pode vibrar (o próprio sino abafado e morto em ~0,15 s, um metal surdo de
+  blacklodgegames, o ferro, o cabeçote rangendo um instante), na altura do sino. **Cala** o que aquele sino ainda soava: quem ouve sabe que
+  ele foi segurado.
+- **Uma voz por sino.** A batida nova toma o lugar da que o sino ainda soava (nada de empilhar no mesmo sino).
+- **O quinto, o rachado.** O dado batendo nele (a sala vê o tranco do dado na caixa dele) toca um som quebrado: o ferro fundido, o bronze em duas
+  alturas quase iguais que batem uma contra a outra, morto depressa, e a racha chiando. E, com o jogador a menos de 3,8 m dele, ele **responde
+  baixinho** a cada sino que toca (uma vez a cada 1,2 s, sem nota firme e longe dos números: perto dele ninguém está resolvendo nada).
+
+**O resto do capítulo** (misturas, no motor, de gravações que o jogo já tinha; nenhum arquivo novo):
+- **o eco do dado** (`engine/eco.ts`): ao nascer, além da assinatura do Eco, o mesmo toque de trás para frente e mais lento, que cresce em ~0,45 s
+  enquanto os pontos se juntam (a gravação é invertida uma vez, no carregamento); ao se desfazer, o toque dele mais grave, abafado, quase só sala;
+- **a ponte levadiça** da Vertigem (`drawbridge`): a trava solta, a corrente corre e a madeira range no eixo enquanto ela deita; deitada, o
+  tabuleiro bate na borda de pedra (e um pedrisco cai na fenda, lá longe); de volta, a corrente puxa e ela encosta de pé no batente;
+- **a laje** (`slab`), a porta de duas metades da Vertigem e a porta de pedra de Temos Visita: o arrasto da porta de pedra no tempo do curso
+  (meia: 0,75 s; inteira: 1,1 s), sem o baque do fim, e o toque surdo no batente quando para. A porta de Temos Visita, que só tinha o som de
+  fechar quando estava toda aberta, agora soa subindo e descendo de qualquer ponto;
+- **o braseiro de vigília**: acender continua o `spread`; sem o dado (ou o eco) na cesta, a chama encolhe ~1,6 s com o som do apagar mais lento,
+  baixo e abafado, do lado dele;
+- **a lingueta** de Sem Resposta: junto com a trava de sempre, a língua pequena de ferro saltando da caixa (o estalo do trinco, mais agudo), do
+  lado da laje;
+- **o giz do Escrivão na Varanda** (`giz`): cada risco dele soa lá longe, do outro lado (baixo, abafado, quase só cauda) e o **mesmo risco**
+  (o mesmo trecho da mesma gravação) volta 1,7 s depois no pilar de cá, mais perto, mais seco e mais claro: é ele que faz virar a cabeça;
+- **o quarto do capítulo 3** (`ambience.ts`, `CHAPTER_ROOM[3]`): até aqui o capítulo herdava o quarto úmido do cap. 2 (o rio através da pedra, a
+  água escorrendo e gotas em toda parte, e o eco abafado em 3,2 kHz, que apagava os sinos). A fenda é seca e fria: o ar grave um pouco mais
+  presente, o rio quase sumido, gota rara e quase sempre longe, a maquinaria de outra sala às vezes, e a reverberação clara (7,5 kHz) e um pouco
+  mais longa. O vento das aberturas (a boca da fenda na Vertigem, o parapeito da Varanda) já existia e ficou.
+
+**Testes.** `npx tsc`; `verify_c3_domingo`, `verify_c3_vertigem`, `verify_c3_visita`, `verify_c3_semresposta`, `verify_eco` (tudo certo; a linha
+da lingueta de Sem Resposta continua igual, o salto é uma 2ª chamada); `npm run verificar` sem `--tudo` (as duas falhas são da s7 «Ninguém em
+Casa», que outro agente está fazendo agora). No navegador (`?cap3=1&ir=domingo|vertigem|temosvisita|avaranda`, o dado posto com o `__mdd`):
+os quatro sinos, a devolvida 0,45 s depois, o eco prendendo o 3 e o 3 estremecendo, o dado no rachado, o rachado respondendo de perto, a ponte, a
+meia porta, a porta de pedra e os vinte riscos do giz; nenhum erro. As faixas de demonstração foram gravadas pelo próprio motor (`audioRender`). O
+áudio passou de 4,00 para 4,06 MB. Não ouvi (não há como): tudo foi medido (espectro, ataque, LUFS) e o Pedro ouve a faixa.
+
+**Para depois.** O vento frio no fim do corredor da torre (os corredores não têm `ambience`: pede um gancho no motor); um sino grande gravado de
+verdade, se aparecer um CC0, troca só o `sino.mp3`; a pega da corda (o `cenografo` a pôs na corda; hoje ela não tem som próprio).
+
+## 201. Do Lado de Lá e Arrepio: a s6 e a s7 do capítulo 3 (enigmista, 13/12)
+
+**O pedido.** As salas 6 e 7 na planta aprovada (`docs/cap3/planta.md` §4), atrás de `?cap3=1`: a s6 «Do Lado de Lá», **só língua e sem o dado**
+(ideia 10, as testemunhas que mentem), com o furo da face 5 no canto sudeste e o achado de ALGUÉM/NINGUÉM; a s7 «Arrepio», **a conversa com o eco
+pelo giz** (ideia 20, a preferida do Pedro): a 1ª vez que um eco lê o que o jogador escreve e responde. A ponte 5→6 é do cenógrafo (§198); a s8 é do
+outro enigmista (§199); combinamos pela planta. Os dois tipos são novos no capítulo (nenhum repete Vertigem, Temos Visita, Sem Resposta ou Domingo),
+e nenhuma das duas usa o dado.
+
+**A planta no jogo:** `planta_cap3.py` (`JOGO3['6']` e `['7']`) e o `planta_cap3.json` regravado por ela (a ferramenta confere caixa, porta e entrada:
+«batem com a planta»). As duas andam para o NORTE (giro N), pela margem leste da fenda: s6 origem (95,25; 117,5), caixa −7,25..7,25 × −23,5..2, a entrada
+em x = 2,75 (o pé da ponte, (98; 119,5)), a porta em x = −0,25; s7 origem (95,25; 88), caixa −7,25..7,25 × −18..2, a entrada em −0,25, a porta em
+0,75 (o corredor de 6 m até a s8). O furo da s6 fica em (5,25; −2,5) local = (100,5; 115) no plano (2 m da parede leste, 4,5 m da sul), no canto da
+entrada, longe dos bancos e do muro. Em `constants.ts` as duas entram depois da Varanda e antes da s8. **A ligação com a ponte:** com a s6 na planta,
+o motor faz o corredor da Varanda até ela (o da ponte, que o cenógrafo veste) e a Varanda tira o entulho da saída sozinha (`seguinte`): conferido a pé
+(da porta da Varanda, 20 m para o leste sobre a boca do poço, a curva para o norte e a entrada da s6). Os nomes na tela: Do Lado de Lá · The Far Side
+· Del Otro Lado; Arrepio · A Chill · Escalofrío (`docs/NOMES_SALAS.md`).
+
+**s6 · Do Lado de Lá** (`rooms/c3ladodela.ts`; PUZZLES.md Sala 50; `tools/verify_c3_ladodela.mjs`):
+- **O lugar:** um muro com quatro janelas parte a sala. Do lado de cá, a fila de dez bancos de testemunhas (ecos mudos de frente para o muro, cada um
+  apontando um braseiro), cada banco com a estela da frase atrás e a lamparina ao lado. Do lado de lá, cinco braseiros frios com o número talhado
+  (TRÊS, UM, CINCO, DOIS, QUATRO, da esquerda para a direita) e a laje da fuligem atrás de cada um.
+- **O gesto:** «Apagar a lamparina» (a mão, sem o dado): a testemunha some no escuro (a lei de Sem Resposta: eco só existe na luz). **O julgamento:**
+  «Tentar abrir» a laje do muro: abre se ficaram na luz exatamente as que dizem a verdade; senão, a recusa (as lamparinas acendem de novo).
+- **A verdade:** ALGUÉM/NINGUÉM ACENDER BRASEIRO n é a fuligem do braseiro de NOME n; EU VER ... é a linha do banco até o braseiro, que passa ou não
+  por uma janela (o verificador confere com o assento ±0,2 m, de pé atrás do banco e o braseiro ±0,15 m: todo par que uma frase usa é firme).
+- **A ideia:** a Casa julga a FRASE, e o EU VER é do lugar de quem fala. Duas frases iguais em dois bancos têm verdades diferentes (4/6 e 7/10: quem
+  viu e quem só repete, o tema do capítulo). As armadilhas medidas: EU VER só pela fuligem (erra 3), quem não vê mente (3), NINGUÉM como ALGUÉM (3),
+  o número pela posição (8), todo EU VER mente / diz a verdade (3 e 3). Toda pista é necessária: sem a fuligem, 128 respostas; sem a vista, 64; sem
+  os números talhados, 15.
+- **Na régua:** I 3 (a Casa julga a frase, não a testemunha; o EU é de quem fala; NINGUÉM) · O 2 · M 1 · Inf 2 (a vista de cada banco, a fuligem
+  pelas janelas) · F 3 → nota 11, **faixa 3**. 1 em 1024; T ideal ~3,6 h (14 vezes o pensar, ~15 min); quem não confere a vista, 64 respostas
+  (~13 min: o elo mais fraco, registrado).
+- **O achado de ALGUÉM e NINGUÉM:** dois bancos perto da entrada com o nome talhado: num, um eco sentado olhando a Varanda (ALGUÉM); o outro vazio
+  (NINGUÉM, ALGUÉM com o ZERO). A pergunta do dado **q16** (alguém · ninguém · você · quem) entrou em `story/quiz.ts`, no corredor depois da sala.
+
+**s7 · Arrepio** (`rooms/c3arrepio.ts`; PUZZLES.md Sala 51; `tools/verify_c3_arrepio.mjs`):
+- **A técnica (a decisão que a ideia 20 deixou para depois):** a **casa de pontos**, uma laje lisa com as nove covinhas da grade e o quadrado da
+  moldura riscado de leve. Nela o jogador escreve o glifo INTEIRO, e `src/scene/gizPontos.js` (JS puro, o mesmo no jogo e no verificador) lê os
+  pontos, as linhas entre as covinhas (as que seguem retas por uma covinha viram uma só, como no léxico) e os lados da moldura. O verificador
+  desenha a giz, com 8 mm de tremor, cada glifo do léxico sem anel nem símbolo pequeno (108 formas, nenhuma igual a outra) e lê de volta: 648
+  desenhos, nenhum erro. É o 1º lugar do jogo em que o giz escreve verbos e coisas, não só números e qualidades (a Lacuna).
+- **O eco:** de pé diante de quatro pedras pequenas no parapeito. Escrita uma palavra na casa dele (e o giz parado 1,4 s, com o jogador a menos de
+  7 m), ele vem, lê e escreve a resposta em tufos de pontos de luz na casa ao lado, ponto a ponto; ficam ~9 s e caem em pó. Ele só lê e escreve
+  os PONTOS (os ecos perderam as linhas e as molduras: HISTORIA.md B4, «quanto mais antigo, menos corpo») e responde com a palavra SEGUINTE da frase
+  que ele repete, «EU VER QUATRO PEDRA CONFIRMADO» (em volta: depois de CONFIRMADO, EU). Fora da frase: abaixa a cabeça. É conversa livre (não é
+  julgada, não custa nada).
+- **O julgamento:** «Tentar abrir» a porta: a Casa lê as três casas da frase talhada «EU ▢ ▢ ▢ CONFIRMADO» e abre com VER, QUATRO e PEDRA inteiras;
+  senão, a recusa (o giz das casas e da casa dele sai; o eco volta às pedras).
+- **A ideia:** a resposta é só o esqueleto. Os quatro cantos são QUATRO, IGUAL, ABRIR, DE NOVO e GRANDE; o losango com o meio, VER e MAIS; os três de
+  baixo, PEDRA e BRASEIRO. A gramática (EU e um verbo; quantos ou como antes da coisa) e o que ELE vê (as quatro pedras pequenas; a grande e os
+  braseiros estão atrás dele) deixam uma frase só, e o jogador devolve as linhas e a moldura. Copiar os pontos dele lê «EU MAIS QUATRO (nada)
+  CONFIRMADO»; contar a sala (e não o que ele vê) deixa duas. Sem o eco sobram três frases verdadeiras sobre a sala; sem a gramática, 21; sem o que
+  ele vê, 4.
+- **Na régua:** I 3 (alguém lê o que ele escreve; o mesmo desenho de pontos, palavras diferentes) · O 3 (é preciso descobrir o que o eco responde) ·
+  M 2 (o giz muda o que o eco faz, e a resposta muda o que se escreve) · Inf 2 (a conversa, a frase da porta, o que fica na frente dele) · F 3 → nota
+  13 → **faixa 4** (a régua dá a mais alta que a sala cumpre; a curva do capítulo só sobe, e a s17 fecha acima). Quem não lê: 1 em ~1,26 milhão; quem leu os esqueletos e chuta
+  entre as palavras que cabem: 24 frases (~12 min, o elo mais fraco; pensar ~20 min).
+- **A folha no caminho (F3):** o gancho `PAGE = 'p30'` e `FOLHA` (no chão, junto da parede leste, logo depois da entrada): ela aparece quando o
+  narrador escrever a p30 em `story/herpages.ts` («Achei a minha letra numa parede...»; HISTORIA.md F3).
+
+**Conferido:** `verify_c3_ladodela` e `verify_c3_arrepio` (novos), `verify_c3_vocabulario` (as duas salas: o achado de ALGUÉM/NINGUÉM na s6; a s7 não
+pede palavra nova), `verify_eco`, `verify_i18n`, `planta_cap3.py --checar`, `npx tsc`, `npm run verificar` sem `--tudo` (tudo certo) e a colisão das
+duas como se encontram e resolvidas (`verify_colisao --cap3 --sala 50|51 [--resolvidas]`: nenhum buraco; o peitoril e a verga das janelas da s6
+ganharam a caixa do dado). No navegador (`?cap3=1&ir=doladodela`, `ir=arrepio`; PC 1280 × 720 e celular 844 × 390 com toque): a s6 errada (a recusa
+acende as dez de novo; o recomeçar volta ao estado do começo, `__mdd.recusas`) e a certa (as quatro lamparinas, a laje desce); a s7 com o giz de
+verdade (o EU escrito na casa dele é lido como EU; ele vem, lê e responde os cinco pontos do VER), a porta errada (MAIS, QUATRO, PEDRA: recusa, o giz
+sai) e a certa (VER, QUATRO, PEDRA: abre); a passagem a pé da Varanda pela ponte até a s6.
+
+**Para o cenógrafo:** s6: o muro e as janelas (o peitoril e a verga lavrados), a laje da passagem descendo, os braseiros frios com a fuligem nas
+lajes (hoje `kit.soot`: precisa ler de longe, pelas janelas), as estelas e as lamparinas (a chama que apaga, um fio de fumaça), os ecos apontando
+(lê o braço?), os bancos do achado, o parapeito sobre a fenda e a vista da Varanda, o furo no canto da entrada. s7: o pilar largo e as duas casas de
+pontos (a textura das covinhas; a resposta em tufos de luz e o pó caindo), o eco (o andar até o pilar, o ler, a mão que escreve), as quatro pedras
+no parapeito e a pedra grande, os braseiros frios, a faixa da frase da porta, o lugar da folha. As duas salas estão básicas e legíveis.
+**Para o narrador:** as legendas (provisórias: «Dez bancos, dez lamparinas.» e «Alguém lê por cima do ombro.», nos três idiomas: a de Arrepio talvez
+entregue demais; troque por uma de lugar e clima); a folha p30 (F3) no gancho da s7; se quiser, um pensamento quando o eco responde pela 1ª vez.
+**Para o sonoplasta:** a lamparina apagando (hoje `burnout`), a laje da passagem, o giz do eco (o som da escrita é a voz deles, LINGUA.md: um raspar
+seco e baixo, ponto a ponto), o pó da resposta caindo, o eco abaixando a cabeça (silêncio).
