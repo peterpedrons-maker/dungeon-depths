@@ -76,6 +76,10 @@ Pedido do Pedro (10/12): **ajuste pequeno não roda a conferência completa.** P
 o salvamento de um campo), basta `npm run verificar` sem `--tudo` (o tsc, o build e os verificadores sem servidor) e o verificador da sala mexida;
 o `--tudo` fica para sala nova ou refeita, mudança no motor, na colisão ou em muitas salas de uma vez.
 
+Pedido do Pedro (13/12): **sala nova também não roda a conferência do jogo inteiro.** Basta saber que a sala em questão está feita e funcionando:
+o verificador dela (o puzzle), a colisão dela, o tsc, o build e os verificadores sem servidor. E **o capítulo 3 vai de duas em duas salas**: a cada
+par pronto, mostrar ao Pedro com um **link de teste** para ele andar nelas (não precisa resolver), antes de seguir para o próximo par.
+
 ## Subagentes do projeto
 
 - **`narrador`** (`.claude/agents/narrador.md`): roteirista/narrador de «Sentença». Use para escrever e revisar pensamentos do jogador,
