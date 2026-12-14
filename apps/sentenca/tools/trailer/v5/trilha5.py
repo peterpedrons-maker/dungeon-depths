@@ -46,6 +46,8 @@ ap.add_argument('--dir', default=os.environ.get('TRAILER_OUT'), help='a pasta da
 ap.add_argument('--out', default=None, help='onde sai a trilha (padrão: a própria pasta)')
 ap.add_argument('--gravar', action='store_true', help='grava de novo todas as camadas do motor do jogo')
 ap.add_argument('--conferir', action='store_true', help='imprime o nível de cada trecho e os ataques de cada evento')
+ap.add_argument('--v5b', action='store_true', help='o FIM da versão 5b (pedido do Pedro, 14/12): de 0:49,9 ao corte do logo, só um coro (vozes reais do '
+                'FluidR3_GM) com cordas graves por baixo, os passos, o tremor e o cinzel na pedra; sai trilha_v5b.wav e sentenca_trailer_v5b.mp4')
 args = ap.parse_args()
 if not args.dir:
     sys.exit('falta --dir (ou TRAILER_OUT)')
@@ -202,7 +204,46 @@ def jobs():
         rf.append([r4(s - R0), 'sample', ['stone_fall', 0.42, 1.6 + 0.05 * (i % 2), 0, 0.45, pan, 0, 1.0, 0.12]])
         rf.append([r4(s + 0.03 - R0), 'sample', ['chalk1' if i % 2 == 0 else 'chalk2', 0.2 if i % 2 == 0 else 0.32, 0.72, 0, 0.35, pan, 2600, 0.3 if i % 2 == 0 else 0.05, 0.24]])
     J['revela_fx'] = {'secs': T['logo'] - R0 + 3, 'seed': 807, 'music': False, 'dry': True, 'tick': TICK, 'ops': rf}
-    return J, dict(P0=P0, F0=F0, R0=R0)
+    # ── (v5b) O CORO do fim: as vozes reais (choir_aahs, voice_oohs) numa vogal aberta, nota sobre nota como os acordes da música do jogo
+    #    (cada voz renovada a cada 1,9 s, as duas em revezamento: o som não pulsa), e o contrabaixo e as cordas graves por baixo. Os acordes:
+    #    no corredor, Lá menor que se abre devagar até o branco; no escuro, só a quinta (lá, mi), um sussurro; na revelação, Ré menor →
+    #    Si bemol → Fá → LÁ MAIOR no losango (a luz), segurado enquanto ele talha a frase. O volume é a mistura que faz (V['coro'])
+    Q0 = T['f1'] - 1.0
+    CH = [  # (início, fim, vozes do coro, graves: contrabaixo e cordas)
+        (T['f1'], T['f1'] + 1.5, [45, 52], [33]),
+        (T['f1'] + 1.5, T['f1'] + 2.7, [45, 52, 57], [33]),
+        (T['f1'] + 2.7, T['f1'] + 3.7, [45, 52, 57, 60], [33, 45]),
+        (T['f1'] + 3.7, T['dark'], [45, 52, 57, 60, 64], [33, 45]),
+        (T['dark'], SILENCE_TREMOR, [45, 52], [33]),
+        (T['reveal'], T['reveal'] + 1.5, [50, 57], [38]),
+        (T['reveal'] + 1.5, T['top'] - 1.8, [50, 53, 57], [38, 50]),
+        (T['top'] - 1.8, T['top'] + 1.2, [46, 50, 53, 58, 62], [34, 46]),
+        (T['top'] + 1.2, T['losango'], [53, 57, 60, 65, 69], [29, 53]),
+        (T['losango'], T['logo'] + 0.2, [45, 52, 57, 61, 64, 69, 73], [33, 45, 52]),
+    ]
+    co = [QUIETO, [0, 'ambient', [{**POCO, 'wind': 0, 'size': 1}]]]
+    nt = lambda t, inst, m, v, pan, fi: [r4(t - Q0), 'note', [inst, m, r4(t - Q0), v, {'fadeIn': fi, 'hold': 0.2, 'fadeOut': 1.4, 'verb': 0.85, 'pan': pan, 'toMusic': False}]]
+    for a, b, vox, low in CH:
+        for j, m in enumerate(vox):
+            pan = (j - (len(vox) - 1) / 2) * 0.5 / max(1, (len(vox) - 1) / 2)
+            v = 0.26 if m < 60 else 0.2
+            for inst, d in (('choir_aahs', 0.0), ('voice_oohs', 0.95)):
+                t = a - 0.6 + d + 0.13 * j
+                while t < b - 0.3:
+                    co.append(nt(t, inst, m, v * (1.0 if inst == 'choir_aahs' else 0.85), pan * (1 if d == 0 else -1), 1.0 if t > a else 0.6))
+                    t += 1.9
+        for k, m in enumerate(low):
+            inst = 'contrabass' if k == 0 else 'string_ensemble_1'
+            t = a - 0.5
+            while t < b - 0.3:
+                co.append(nt(t, inst, m, 0.34 if k == 0 else 0.16, 0.0 if k == 0 else (0.3 if k % 2 else -0.3), 1.0))
+                t += 1.9
+    J['coro'] = {'secs': T['logo'] - Q0 + 3, 'seed': 901, 'music': False, 'dry': True, 'tick': TICK, 'ops': co}
+    # o cinzel na pedra, sozinho (a pedra em cima de pedra, curta; nada tonal)
+    J['cinzel_b'] = {'secs': T['logo'] - Q0 + 3, 'seed': 902, 'music': False, 'dry': True, 'tick': TICK,
+                     'ops': [QUIETO, [0, 'ambient', [{**POCO, 'wind': 0, 'size': 1}]]] +
+                            [[r4(s - Q0), 'sample', ['stone_fall', 0.3, 1.6 + 0.05 * (i % 2), 0, 0.45, -0.2 + 0.1 * i, 0, 1.0, 0.12]] for i, s in enumerate(SYMS)]}
+    return J, dict(P0=P0, F0=F0, R0=R0, Q0=Q0)
 
 
 MUSIC_SEED = 101  # (escolhida entre dez: corridas de harpa nos primeiros mecanismos, a harpa grave e quieta sob a frase que acende e o sino)
@@ -289,7 +330,7 @@ def mus_coda():
     return [x for x in NOTAS['musica'] if x[1] == 'scheduleCoda'][0][2][0]
 
 
-BUS = {k: np.zeros((2, N)) for k in ['poco', 'falafx', 'queda', 'baque', 'musica', 'planos', 'fenda', 'sala', 'escuro', 'revela', 'grave', 'cinzel', 'logo']}
+BUS = {k: np.zeros((2, N)) for k in ['poco', 'falafx', 'queda', 'baque', 'musica', 'planos', 'fenda', 'sala', 'escuro', 'revela', 'grave', 'cinzel', 'coro', 'logo']}
 
 # 0:00–0:15 · o Poço (o vento e as goteiras), a queda (o ar) e o dado falando
 P0 = BASE['P0']
@@ -333,12 +374,20 @@ put(BUS['sala'], L['tomada_sala'], f2a[3], f2a[1] + jz[1] + PRE, f2a[1] + jz[1] 
 # (o último passo antes de parar cai logo depois do corte do F2: o trecho segue 0,2 s e sai devagar)
 put(BUS['escuro'], L['tomada_seco'], T['dark'] - 0.02, f2a[1] + jz[1] + PRE + (T['dark'] - 0.02 - f2a[3]), f2a[2] + jz[1] + PRE + 0.2, fin=0.02, fout=0.4)
 put(BUS['escuro'], L['tomada_seco'], f2b[3], f2b[1] + jz[1] + PRE, f2b[2] + jz[1] + PRE, fin=0.02, fout=0.0)
-put(BUS['revela'], L['tomada_f3'], f3[3], f3[1] + jz[2] + PRE, f3[2] + jz[2] + PRE, fin=0.0, fout=0.0)
 R0 = BASE['R0']
-put(BUS['grave'], L['revela_grave'], T['reveal'] - 0.2, T['reveal'] - 0.2 - R0, T['logo'] - R0, fin=0.0, fout=0.0)
-put(BUS['cinzel'], L['revela_fx'], T['reveal'] - 0.2, T['reveal'] - 0.2 - R0, T['logo'] - R0, fin=0.0, fout=0.0)
+if not args.v5b:
+    put(BUS['revela'], L['tomada_f3'], f3[3], f3[1] + jz[2] + PRE, f3[2] + jz[2] + PRE, fin=0.0, fout=0.0)
+    put(BUS['grave'], L['revela_grave'], T['reveal'] - 0.2, T['reveal'] - 0.2 - R0, T['logo'] - R0, fin=0.0, fout=0.0)
+    put(BUS['cinzel'], L['revela_fx'], T['reveal'] - 0.2, T['reveal'] - 0.2 - R0, T['logo'] - R0, fin=0.0, fout=0.0)
+else:
+    # (v5b) sem o `altarGlow`, a escrita que acende, o sino e o sopro: o coro, e o cinzel na pedra
+    Q0 = BASE['Q0']
+    put(BUS['coro'], L['coro'], T['f1'] - 0.3, T['f1'] - 0.3 - Q0, T['logo'] - Q0, fin=0.0, fout=0.0)
+    put(BUS['cinzel'], L['cinzel_b'], T['reveal'], T['reveal'] - Q0, T['logo'] - Q0, fin=0.0, fout=0.0)
 
 # ───────────────────────────── 3. os volumes por trecho ─────────────────────────────
+GB = {'sala': -1.5, 'escuro': -1.5, 'cinzel': -4.0, 'coro': 0.0}
+COROB = -3.0  # (dB) o volume do coro do fim (v5b)  # (v5b: os passos e o tremor mais baixos, o cinzel discreto)
 G = {  # (dB) o equilíbrio entre as camadas
     'poco': -2.0, 'falafx': 9.0, 'queda': 3.0, 'baque': 0.0, 'musica': -2.0, 'planos': 0.0, 'fenda': -2.0, 'sala': 3.0, 'escuro': 3.0,
     'revela': -12.0, 'grave': -10.0, 'cinzel': 3.0, 'logo': 0.0,
@@ -361,6 +410,13 @@ V['falafx'] = env_db([(0, 0), (pu - 0.1, 0), (pu - 0.05, -22), (pu + 0.6, -22), 
 V['escuro'] = env_db([(0, 0), (T['tremor'] - 0.05, 0), (T['tremor'], -3), (SILENCE_TREMOR - 0.33, -3), (SILENCE_TREMOR, -60)])
 V['revela'] = env_db([(0, 0), (T['logo'] - 0.006, 0), (T['logo'], -90)])
 V['cinzel'] = V['revela']
+V['coro'] = env_db([(T['f1'] - 0.3, -60), (T['f1'] + 0.6, -25), (T['f1'] + 2.5, -19), (T['dark'] - 0.9, -10), (T['dark'] - 0.05, -9),
+                    (T['dark'] + 0.25, -22), (SILENCE_TREMOR - 0.35, -23), (SILENCE_TREMOR, -60), (T['reveal'], -40), (T['reveal'] + 0.8, -15),
+                    (T['top'] - 1.8, -9), (T['top'] + 1.2, -6), (T['losango'] - 0.3, -2), (T['losango'] + 0.4, 0), (T['logo'] - 0.006, 0), (T['logo'], -90)])
+if args.v5b:
+    G.update({'sala': GB['sala'], 'escuro': GB['escuro'], 'cinzel': GB['cinzel'], 'coro': GB['coro']})
+else:
+    G['coro'] = 0.0
 V['logo'] = env_db([(0, 0), (LEN - 1.4, 0), (LEN - 0.25, -90)])
 
 # ───────────────────────────── 4. masterização: −14 LUFS integrado, pico real ≤ −1 dBTP ─────────────────────────────
@@ -380,6 +436,8 @@ for k, B in BUS.items():
     x = B * V[k] * 10 ** (G[k] / 20)
     if k == 'musica':
         mus += x
+    elif k == 'coro':
+        cor = x
     else:
         fxs += x
     if args.conferir:
@@ -387,6 +445,7 @@ for k, B in BUS.items():
         h = SR // 10
         NIV[k] = (10 * np.log10((m[: N // h * h].reshape(-1, h) ** 2).mean(1) + 1e-12)).round(1)
 fxs = highpass(fxs, 28, 4)
+cor = highpass(cor, 28, 4)
 mus = highpass(mus, 28, 4)
 
 
@@ -450,18 +509,9 @@ def soft_clip(x, c, knee_db=4.0):
 
 fxs = zero(fxs)
 mus = zero(mus)
-I0, TP0, _ = measure_arr(fxs + mus)
-g = LUFS - I0
-for _ in range(3):
-    c = 10 ** ((FX_TETO - g) / 20)
-    fxl, FXG = peak_limit(fxs, c * 10 ** (3 / 20), rel=0.05)  # (o corpo dos golpes: só o que passa 3 dB do teto)
-    fxl, NCLIP = soft_clip(fxl, c)  # (a ponta dos ataques)
-    I1, _, _ = measure_arr(fxl + mus)
-    g = LUFS - I1
-mix = zero(fxl + mus)
-print(f'mistura: {I0:.1f} LUFS, pico real {TP0:.1f} dBTP; os golpes dos efeitos aparados (até {20 * np.log10(FXG.min()):.1f} dB; '
-      f'{NCLIP} amostras arredondadas) → {I1:.1f} LUFS')
+cor = zero(cor)
 rawp = OUT + 'trilha5_mix.f32'
+wav = OUT + ('trilha_v5b.wav' if args.v5b else 'trilha.wav')
 
 
 def decode2(path):
@@ -478,30 +528,65 @@ def write24(path, y):
         w.writeframes(q.view(np.uint8).reshape(-1, 4)[:, :3].tobytes())
 
 
-pre_k = max(1.0, np.abs(mix).max() / 4)
-(mix.T / pre_k).astype('<f4').tofile(rawp)
-g += 20 * np.log10(pre_k)
-RAWIN = ['-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', rawp]
-wav = OUT + 'trilha.wav'
-for _ in range(10):
-    af = f'volume={g:.3f}dB,aresample=192000,alimiter=limit=0.81:attack=1:release=60:level=disabled:latency=1,aresample={SR}'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *RAWIN, '-af', af, '-c:a', 'pcm_s24le', wav], check=True)
+def limit_fx(fx, g):
+    c = 10 ** ((FX_TETO - g) / 20)
+    fl, fg = peak_limit(fx, c * 10 ** (3 / 20), rel=0.05)  # (o corpo dos golpes: só o que passa 3 dB do teto)
+    fl, nc = soft_clip(fl, c)  # (a ponta dos ataques)
+    return fl, fg, nc
+
+
+def master(mix, g):
+    """o ganho final e o limitador de pico real (4× a taxa), o fim chegando a zero, os silêncios; devolve as medidas e o resultado"""
+    mix.T.astype('<f4').tofile(rawp)
+    af = f'volume={g:.3f}dB,aresample=192000,alimiter=limit={0.78 if args.v5b else 0.81}:attack=1:release=60:level=disabled:latency=1,aresample={SR}'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', rawp, '-af', af, '-c:a', 'pcm_s24le', wav], check=True)
     y = decode2(wav)[:, :N]
     if y.shape[1] < N:
         y = np.pad(y, ((0, 0), (0, N - y.shape[1])))
     y *= env_db([(0, 0), (LEN - 0.012, 0), (LEN, -90)])  # (o último quadro chega a zero)
     write24(wav, zero(y))
-    I, TP, LRA = measure(['-i', wav])
-    print(f'  ganho {g:+.2f} dB → {I:.2f} LUFS, {TP:.2f} dBTP, LRA {LRA:.1f} LU')
-    if abs(I - LUFS) < 0.05:
-        break
-    g += LUFS - I
+    return (*measure(['-i', wav]), y)
+
+
+I0, TP0, _ = measure_arr(fxs + mus + cor)
+if not args.v5b:
+    g = LUFS - I0
+    for _ in range(3):
+        fxl, FXG, NCLIP = limit_fx(fxs + cor, g)
+        I1, _, _ = measure_arr(fxl + mus)
+        g = LUFS - I1
+    G_LIM = g
+    mix = zero(fxl + mus)
+    print(f'mistura: {I0:.1f} LUFS, pico real {TP0:.1f} dBTP; os golpes dos efeitos aparados (até {20 * np.log10(FXG.min()):.1f} dB; '
+          f'{NCLIP} amostras arredondadas) → {I1:.1f} LUFS')
+    for _ in range(10):
+        I, TP, LRA, y = master(mix, g)
+        print(f'  ganho {g:+.2f} dB → {I:.2f} LUFS, {TP:.2f} dBTP, LRA {LRA:.1f} LU')
+        if abs(I - LUFS) < 0.05:
+            break
+        g += LUFS - I
+else:
+    # (v5b) tudo antes de 0:49,9 é a MESMA mistura da versão 5 aprovada (os mesmos volumes e o mesmo tratamento dos golpes, com o ganho do
+    # limitador dos efeitos guardado no trilha5.json da v5). O coro da revelação, mais alto, soma loudness: para o todo dar −14 LUFS, o ganho
+    # final desce um pouco, por igual (a diferença para a v5 vai no relatório)
+    v5 = json.load(open(OUT + 'trilha5.json'))
+    G_LIM, g = v5['ganho_limitador'], v5['ganho']
+    fxl, FXG, NCLIP = limit_fx(fxs, G_LIM)
+    cl, _, _ = limit_fx(cor * 10 ** (COROB / 20), G_LIM)  # (o coro passa pelo mesmo teto, sozinho: ele só soa depois de 0:49,9)
+    G['coro'] += COROB
+    mix = zero(fxl + cl + mus)
+    for _ in range(10):
+        I, TP, LRA, y = master(mix, g)
+        print(f'  ganho {g:+.2f} dB ({g - v5["ganho"]:+.2f} dB em relação à v5) → {I:.2f} LUFS, {TP:.2f} dBTP, LRA {LRA:.1f} LU')
+        if abs(I - LUFS) < 0.05:
+            break
+        g += LUFS - I
 os.remove(rawp)
 if TP > -1.0:
-    sys.exit('o pico real passou de −1 dBTP')
+    sys.exit('o pico real passou de −1 dBTP')  # (o do AAC é conferido abaixo)
 
 # ───────────────────────────── 5. o vídeo com o som ─────────────────────────────
-mp4 = OUT + 'sentenca_trailer_v5.mp4'
+mp4 = OUT + ('sentenca_trailer_v5b.mp4' if args.v5b else 'sentenca_trailer_v5.mp4')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', D + E['video'], '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac',
                 '-b:a', '256k', '-ar', str(SR), '-movflags', '+faststart', mp4], check=True)
 Im, TPm, _ = measure(['-i', mp4])
@@ -510,7 +595,7 @@ print(f'pronto: {wav} ({N / SR:.4f} s, {N} amostras) e {mp4} (áudio AAC: {Im:.2
 
 # ───────────────────────────── 6. conferir: o nível de cada trecho, os silêncios, o ataque de cada evento ─────────────────────────────
 y = decode2(wav)
-REP = {'lufs': I, 'dbtp': TP, 'lra': LRA, 'aac_lufs': Im, 'aac_dbtp': TPm, 'amostras': int(y.shape[1]), 'segundos': y.shape[1] / SR,
+REP = {'ganho': round(g, 4), 'ganho_limitador': round(G_LIM, 4), 'coro_db': round(G['coro'], 2), 'lufs': I, 'dbtp': TP, 'lra': LRA, 'aac_lufs': Im, 'aac_dbtp': TPm, 'amostras': int(y.shape[1]), 'segundos': y.shape[1] / SR,
        'musica_semente': MUSIC_SEED, 'musica_desloc': round(MOFF, 4), 'trechos': {}, 'silencios': {}, 'eventos': {}}
 
 
@@ -571,10 +656,10 @@ EV = [('o baque', T['impact']), ('o dado pousa (A2)', sync('put', 'A2')[0]), ('B
 for nome, t in EV:
     o, d = onset(t)
     REP['eventos'][nome] = {'edl': round(t, 3), 'ataque': o, 'dif_ms': None if o is None else round((o - t) * 1000), 'subida_db': d}
-json.dump(REP, open(OUT + 'trilha5.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(REP, open(OUT + ('trilha5b.json' if args.v5b else 'trilha5.json'), 'w'), ensure_ascii=False, indent=1)
 if args.conferir:
     # quanto o limitador tirou (o pior de cada 10 ms, onde passa de 1 dB)
-    pre = (mix * 10 ** (g / 20) / pre_k).mean(0)
+    pre = (mix * 10 ** (g / 20)).mean(0)
     post = y.mean(0)[: len(pre)]
     w = SR // 100
     k = len(post) // w

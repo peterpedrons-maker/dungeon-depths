@@ -251,3 +251,9 @@ uma sala. Sem interface; só o balão do dado no A2. 1920 × 1080, 24 qps, um cl
   o corredor com o som da sala; do escuro em diante sem música: dois passos, o tremor (`houseSettle`) e silêncio digital (0:57,65–0:58,00); a
   revelação com o `altarGlow` e um grave longo e baixo (contrabaixo e coro em lá); o cinzel (pedra e giz) em cada símbolo; corte seco em 1:11,542;
   o baque do dado no logo em 1:11,592. −14,0 LUFS, −1,7 dBTP (WAV) / −1,3 (AAC), LRA 13,8 LU.
+- **v5b (14/12, pedido do Pedro: o fim soava sintético, «plim»):** `trilha5.py --v5b` (sai `trilha_v5b.wav` e `sentenca_trailer_v5b.mp4`). De
+  0:49,9 ao corte do logo, só um coro (choir_aahs e voice_oohs do FluidR3_GM, vogal aberta) com contrabaixo e cordas graves por baixo; fora o
+  `altarGlow`, a escrita que acende, o sino, o sopro e o giz. Corredor: Lá menor baixo que se abre até o branco; escuro: só a quinta, um sussurro,
+  sob os passos e o tremor (mais baixos); 0:57,65–0:58,00 silêncio; revelação: Ré menor → Si bemol → Fá → Lá maior no losango, segurado sob o
+  cinzel (só pedra); corte seco com a imagem. Antes de 0:49,9 a mistura é a mesma, 0,5 dB mais baixa por inteiro. −14,0 LUFS, −2,0 dBTP (WAV) /
+  −1,8 (AAC), LRA 15,5 LU.
