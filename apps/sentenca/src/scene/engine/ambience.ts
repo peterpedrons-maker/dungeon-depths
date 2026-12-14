@@ -114,6 +114,13 @@ export function createAmbience(cx: AmbienceCtx) {
   const chRooms = new Map<number, number[]>(); // as salas de cada capítulo, em ordem
   let chRoomsN = -1;
   const updateGrade = (dt: number) => {
+    // (§210) o VÉU da sala (o branco que toma a tela no corredor da sala do Juiz): sem ele, nenhum
+    {
+      const v = rooms[cx.curRoom]?.veu?.();
+      const u = postMat.uniforms.uVeil.value as THREE.Vector4;
+      if (v) u.set(v[0], v[1], v[2], Math.max(0, Math.min(1, v[3])));
+      else u.w = 0;
+    }
     const mix = mixNow();
     let ch = rooms[cx.curRoom]?.chapter ?? 1;
     if (mix) {

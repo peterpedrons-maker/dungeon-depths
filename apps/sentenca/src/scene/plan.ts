@@ -20,8 +20,11 @@ export const DURO = CAP2 || Q.has('duro');
 export const CAP3 = CAP2 && Q.get('cap3') === '1';
 // (o LINK DE TESTE do capítulo 3, engine/ir.ts: ?cap3=1&ir=rocha começa na Balança Grande resolvida, diante da porta; ?cap3=1&ir=<a sala> começa
 // numa sala. Um jogo de teste que não grava nada no aparelho)
-export const IR = CAP3 ? (Q.get('ir') ?? '').trim().toLowerCase() || null : null;
-export const PLANTA_ON = !Q.has('lab') && !Q.has('vitrine') && Q.get('planta') !== '0';
+// (DESIGN.md §210) A SALA DO JUIZ (?ir=juiz, rooms/juizsala.ts): o corredor que se desfaz, o branco, o escuro e a revelação do Juiz, numa sala só,
+// FORA da planta (o capítulo 7 ainda não tem mapa: CLAUDE.md, «o mapa vem antes»). Um jogo de teste: nada gravado, nenhum furo, gema ou salvo
+export const JUIZ = Q.get('ir') === 'juiz';
+export const IR = CAP3 && !JUIZ ? (Q.get('ir') ?? '').trim().toLowerCase() || null : null;
+export const PLANTA_ON = !Q.has('lab') && !Q.has('vitrine') && !JUIZ && Q.get('planta') !== '0';
 
 interface Entry {
   n: string;

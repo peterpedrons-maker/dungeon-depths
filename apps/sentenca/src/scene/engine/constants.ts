@@ -1,6 +1,6 @@
 // Constantes do motor (fora do createScene): as chaves da URL, a lista das salas (a ordem do jogo) e as faces do dado.
 // (Saiu do scene.ts: DESIGN.md §145.)
-import { CAP2, CAP3, DURO } from '../plan';
+import { CAP2, CAP3, DURO, JUIZ } from '../plan';
 import type { RoomBuilder } from '../types';
 import { buildVestibulo } from '../rooms/vestibulo';
 import { buildFireRoom } from '../rooms/fire';
@@ -50,6 +50,7 @@ import { buildEcoConversa } from '../rooms/ecoconversa';
 import { buildEscrivaoDesenho } from '../rooms/escrivaodesenho';
 import { buildCap4Estilo } from '../rooms/cap4estilo';
 import { ESTILOS_FUNDO } from '../rooms/estilosFundo';
+import { buildJuizSala } from '../rooms/juizsala';
 import { FIRE_CASA_ESCREVE, FIRE_CONFIRMA, FIRE_PANO } from '../rooms/chapter1';
 import { FIRE_PONTE_FRASES } from '../rooms/chapter1c';
 import { FIRE_ESCURO, FIRE_FOGO_CORRE, FIRE_LEI, FIRE_MEMORIA, FIRE_MEMORIA_DURO, FIRE_SOMBRA, FIRE_VENTO, FIRE_VENTO_DURO } from '../rooms/chapter1b';
@@ -80,7 +81,8 @@ export const QUARTO = Number(new URLSearchParams(location.search).get('quarto'))
 const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4: buildCap4Estilo, contador: buildContador, ecoconversa: buildEcoConversa, escrivao: buildEscrivaoDesenho, trailerfrase: buildTrailerFrase };
 // (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
 // (?vitrine=cap5, cap6, cap7, casafrase: as dos capítulos fundos, rooms/estilosFundo.ts; docs/cap5/arte.md e seguintes, docs/casa_frase.md)
-export const BUILDERS: RoomBuilder[] = VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
+// (?ir=juiz: A SALA DO JUIZ, rooms/juizsala.ts; DESIGN.md §210: uma sala só, fora da planta e sem salvar)
+export const BUILDERS: RoomBuilder[] = JUIZ ? [buildJuizSala] : VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
 // o mundo montado pela PLANTA NOVA do capítulo 1 (DESIGN.md §73; plan.ts), o padrão: cada sala no seu lugar e com o seu giro, ligadas por
 // corredores com curvas. ?planta=0: a fila antiga (para comparar).
 function MAIN_BUILDERS(): RoomBuilder[] {

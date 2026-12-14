@@ -10339,3 +10339,58 @@ voltar descendo pelo nicho e pela boca até a torre; cair do corredor no poço (
 - **[narrador]** o aviso «Abrir o alçapão» é provisório; se quiser, um pensamento ao sair no poço (de onde ele já conhece).
 - **[sonoplasta]** o ferrolho (hoje `latchOpen`) e a tampa batendo em pé (hoje `gateSill`); os passos nos degraus de ferro.
 - O mapa do caderno mostra a ligação como um ponto pequeno nos dois andares; uma marca de escada (como as `stairs` do mapa antigo) leria melhor.
+
+## 210. A sala do Juiz: o corredor que se desfaz, o branco, o escuro e a revelação (`?ir=juiz`; cenógrafo, 14/12)
+
+**O pedido (Pedro, para o trailer novo, feito só com o que existe no jogo).** O Juiz deixa de ser só quadro (`?vitrine=juiz`) e vira uma SALA em
+que se anda em primeira pessoa, com a mão e o dado de sempre. Como o capítulo 7 ainda não tem planta («o mapa vem antes»), ela fica FORA do jogo,
+atrás da chave `?ir=juiz` (sem `?cap3=1`): uma sala só, sem tela inicial, sem puzzle, nada gravado (progresso, caderno, perguntas e salvo em
+`noSave`, como o link do cap. 3), sem furo, gema ou relatório. `src/scene/rooms/juizsala.ts`.
+
+**O caminho (contínuo, sempre para −z).** 1) A galeria de `?vitrine=casafrase&mover=1` (aprovada pelo Pedro) se desfaz com os passos: o avanço só
+cresce (começa em 0,12 e chega a 1,62 perto do fim); o ponto de luz do centro cresce e, de z 28,5 a 19,5, tudo clareia até o BRANCO (um véu no
+pós-processo: o mundo vai para o branco e a mão e o dado ficam por cima). 2) Branco inteiro por 0,9 s e, de repente, o ESCURO TOTAL: nada
+desenhado, só o dado na mão; o passo fica mais lento (`ritmo` 0,42) e o som do lugar vira o de um salão enorme. 3) Em z = 8 (2 m dentro da
+concha, 17,4 m do 1º degrau: dali o Juiz cabe inteiro na tela, também no celular) a Casa treme (`ctx.shake` 1,25 por 2,4 s, prendendo o
+passo; `houseSettle`; o dado se encolhe), o controle trava, a MÚSICA CALA e o olhar vai sozinho para o meio da cátedra. 4) A revelação (segundos
+desde o tremor): 3,2 a cátedra aparece e uma LINHA DE LUZ sobe do chão acendendo só as QUINAS (os degraus, o assento, os braços, a estela) e se
+perde lá em cima até 10,0 (`altarGlow`, a luz do nicho do altar, discreta); 6,4 a 12,6 o assento se enche de marfim e esvazia, com o pó; 7,2 os
+ecos aparecem de cabeça baixa; 8,4 a 11,4 a luz do poço chega (e o contorno dourado some: em cima da pedra ele virava planta de arquiteto);
+12,8 ele FALA: o losango, a haste, o risco e a linha talhada a 0,34 s por símbolo (14,3 a 16,4), com a nota da escrita que acende em cada um
+(`glyphLight`), os ecos erguendo a cabeça e o dado olhando para a boca dele; a linha fica acesa 2,6 s (na vitrine, 5). 5) Em 20,3 a luz já
+assentou e o controle volta: dá para olhar e andar pela concha; ele segue respirando e não fala mais.
+
+**O lugar.** A concha do quadro do cap. 7 FECHADA (`shellLoopGeo`): as curvas dão a volta inteira e a parede de trás tem uma garganta da largura da
+galeria (por onde se chega); atrás de z 9 a pedra e o chão somem no escuro (sem a ponta da concha à vista quando se olha para trás). A galeria fica
+36 m para trás, com o fim dela na boca da garganta; as duas partes se escondem e aparecem pela etapa (da imagem e da mira: camada 1). A luz de
+verdade do poço fica fora do que se esconde (o número de luzes não muda: nada recompila na revelação). ELA não está, nem a varanda (pedido do
+Pedro: o Escrivão fora do trailer; sem ela, a fenda de luz fria só tirava o olho do Juiz).
+
+**O contorno que acende.** Na pedra da cátedra (só na sala), um acréscimo no sombreamento: onde a normal vira depressa na tela (as quinas macias
+das peças redondas) a linha de luz que sobe acende e deixa um rastro; a face lisa nunca acende (nada de linha reta atravessando a imagem, como o
+Pedro aprovou na montagem da v4). A estela guarda as normais macias da quina (recalculadas, viravam facetas); os braços, facetados de nascença,
+ganham as arestas como linhas (`EdgesGeometry`, 28°) com a mesma luz. A frente da luz é uma cabeça curta com rastro embaixo (só a cabeça, nas
+quinas em pé da estela, lia como chama de vela: gramática de puzzle) e apaga subindo. A cor: ouro pálido (o ouro cheio caía no vermelho do fogo).
+
+**O que se reaproveitou e o motor.** `juiz.ts` virou a peça `makeJuizSet` (a cátedra, a luz, as marcas, a boca, a linha, os ecos e, opcional, a
+varanda com ela); `casafrase.ts`, a peça `makeCasaFrase` (o avanço e o olho vêm de quem monta). As vitrines continuam iguais (conferidas). O motor
+ganhou pouco: `Room.veu` (o véu do pós-processo, `uVeil`), `Room.maoNoCanto` (a mão desce para o canto como na lousa-painel: o dado tapava o braço
+direito do Juiz), `Ctx.musica` com `Sfx.silence` (a música cala na hora e volta no tempo dela) e `altarGlow` entre os sons das salas.
+
+**Para gravar (só em desenvolvimento; o relógio virtual `tools/trailer/vt.js` deixa tudo determinístico).** `__juizSala.etapa(nome, s)` começa
+numa etapa ('corredor', 'branco', 'escuro', 'tremor', 'revela', 'fala', 'depois') com `s` segundos já passados nela; `__juizSala.tempos` (todos os
+instantes acima, para casar o som); `__juizSala.pausa(T)` congela a revelação num instante (null solta); `__juizSala.estado()`;
+`__juizSala.hud(false)` tira a mira, os botões, os avisos e a tira do nome e deixa a mão e o dado; `__estilo()` dá três câmeras (parada, acusado,
+corredor) para `__trailerCam`. Para andar devagar como gente: a tecla W ou `__mdd.stick(0, -1)`. (Os tempos contam do quadro do tremor: depois de
+`__vtStart`, dar uns passos do relógio antes de medir.)
+
+**Testes.** `npx tsc`, `npm run verificar` sem `--tudo` (tudo certo) e `verify_i18n`; a colisão desta sala nos dois estados (a galeria à vista e a
+concha depois da fala): nenhum buraco de jogador nem de dado. No navegador, PC 1280 × 720 (W) e celular 844 × 390 com toque (o analógico), o
+caminho inteiro até o controle voltar e andar na concha, sem erro; a música tocando antes e calada do tremor em diante. Capturas na pasta de
+rascunho, `juizsala/`. **Não testado:** o desempenho num celular de verdade (a galeria refaz ~1450 blocos por quadro enquanto se desfaz).
+
+**Para depois.**
+- **[narrador]** a linha que ele talha continua a provisória do quadro, «VOCÊ ACENDER CASA BOATO» (a 1ª da acusação, que o jogador já leu no fim do
+  cap. 1; não entrega a pergunta dele nem o final secreto); e o nome da sala.
+- **[sonoplasta]** o som da revelação (hoje o `altarGlow`) e um cinzel na pedra para cada símbolo (hoje a nota da escrita que acende).
+- A vinheta da tela (CSS) escurece os cantos do branco; o trailer pode tirá-la na gravação (`.vignette`).

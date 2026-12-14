@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 13/12.
+Última atualização: 14/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -188,6 +188,7 @@ jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
 - **Trailer: PARADO (13/12, pedido do Pedro).** Quatro versões feitas, nenhuma ficou boa (a v4, pelo roteiro dele, foi «a pior»). Retomar só quando ele pedir. Roteiros, decisões e scripts em `docs/TRAILER_ROTEIRO.md` e `tools/trailer/`, `tools/trailer_audio*.`. Ideia para a volta: só com o que JÁ EXISTE no jogo (as cenas inventadas para o trailer — vitrines, frase falsa, luz pintada na montagem — destoaram, na leitura do Pedro); gravar jogando de verdade (o Pedro, com gravador de tela) e montar com edição humana, em vez de câmera automática.
+- **A sala do Juiz para o trailer novo (14/12, `DESIGN.md` §210):** `?ir=juiz`, fora da planta e sem salvar: o corredor que se desfaz, o branco, o escuro com o dado na mão, o tremor e a revelação do Juiz inteiro (o contorno que acende, o sopro, a fala talhada); ganchos de gravação em `__juizSala`. Falta: a linha dele (narrador) e o som da revelação (sonoplasta).
 - **Proteger as soluções e a história (conversado com o Pedro em 11/12; fazer depois, quando ele pedir).** O repositório é público (o GitHub Pages
   grátis exige), e `PUZZLES.md`, `HISTORIA.md`, `DESIGN.md`, `docs/` e os verificadores entregam tudo. Plano sem pagar nem mudar o site: (1) um
   2º repositório PRIVADO para os bastidores, deixando no público só o que o site precisa; (2) depois, reescrever o histórico do público para tirar

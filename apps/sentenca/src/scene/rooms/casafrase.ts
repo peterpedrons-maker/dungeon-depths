@@ -80,6 +80,57 @@ export function buildCasaFrase(ctx: Ctx): Room {
   const ch = usePalette(FASE === 2 ? 62 : 61);
   const kit = new Kit('crypt');
   kit.lively = true;
+  const casa = makeCasaFrase(kit, ctx, { mover: MOVER });
+  kit.bake();
+  kit.group.userData.ownShadows = false;
+
+  if (import.meta.env.DEV) {
+    (globalThis as Record<string, unknown>).__estilo = () => ({
+      quadro: { p: [0.35, 1.6, 2.2], t: [-0.1, 2.5, -24], fov: 66 },
+      alto: { p: [0.35, 1.6, 2.2], t: [0, 4.6, -18], fov: 70 },
+    });
+  }
+
+  return {
+    chapter: ch,
+    name: 'Teste · A Casa que vira frase',
+    subtitle: T('A sentença.', 'The sentence.', 'La sentencia.'),
+    theme: 'crypt',
+    group: kit.group,
+    surfaces: kit.surfaces,
+    emitters: kit.emitters,
+    inscriptions: kit.inscriptions,
+    doorZ: Z1,
+    entranceZ: Z0,
+    start: new THREE.Vector3(0, 0, 2.2),
+    startYaw: 0,
+    fog: { color: '#050405', near: 12, far: 70 },
+    ambient: FASE === 1 ? { color: 0x8a7c74, intensity: 0.8 } : { color: 0x7a7a80, intensity: 0.4 },
+    boxes: [...kit.boxes],
+    rects: () => [[-HW - 1, Z1, -HW, Z0], [HW, Z1, HW + 1, Z0], [-HW, Z0, HW, Z0 + 1]],
+    clampDie() {},
+    groundY: () => 0,
+    dieFloor: () => 0,
+    holdsDie: () => false,
+    update(dt, t) {
+      kit.tick(dt, t);
+      casa.update(dt, t);
+    },
+    reset() {},
+    dispose() {},
+  };
+}
+
+// ══ A GALERIA COMO PEÇA (DESIGN.md §210): a vitrine a monta sozinha; a SALA do Juiz (`?ir=juiz`, juizsala.ts) monta a mesma galeria, em
+// movimento, como o corredor por onde o jogador chega ao centro. `P` = o avanço da Casa se desfazendo (sem ele, `__casaFrase` ou o relógio); `cam` =
+// onde está o olho, nas coordenadas da galeria (os símbolos soltos não passam colados nele) ══
+export const CASA = { HW, Z0, Z1, RIB, BRAZ };
+export interface CasaFraseOpts {
+  mover: boolean;
+  P?: (t: number) => number;
+  cam?: () => THREE.Vector3 | null;
+}
+export function makeCasaFrase(kit: Kit, ctx: Ctx, o: CasaFraseOpts) {
   const r = rng(900 + FASE);
   const upd: ((dt: number, t: number) => void)[] = [];
 
@@ -181,7 +232,7 @@ export function buildCasaFrase(ctx: Ctx): Room {
     byMat.get(t)!.push({ m, c });
   };
   const center = new THREE.Vector3(0, 1.7, -35.5); // para onde a frase vai (o motor não desenha além de 40 m)
-  if (MOVER) moverCasa(kit, blocks, upd, { texWall, texDressed, texFloor, glyphs, center, r });
+  if (o.mover) moverCasa(kit, blocks, upd, { texWall, texDressed, texFloor, glyphs, center, r, P: o.P, cam: o.cam });
   else {
   for (const b of blocks) {
     const d = dissolve(b);
@@ -224,16 +275,22 @@ export function buildCasaFrase(ctx: Ctx): Room {
     });
     im.instanceMatrix.needsUpdate = true;
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.userData.noCollide = true; // (a pedra da Casa se desfazendo: os blocos soltos cruzam o caminho e viram símbolo; as paredes de pé são os `rects`)
     kit.add(im);
   }
   // o símbolo na face da pedra: a cal da escrita comum, com luz (é talhado ainda; não brilha sozinho)
   if (quadsOnStone.length) {
     const g = glyphCloud(quadsOnStone, glyphs.tex, 0xffffff, 1);
     (g.material as THREE.MeshBasicMaterial).color.setRGB(0.62, 0.6, 0.56);
+    g.userData.noCollide = true; // (escrita: não é sólido)
     kit.group.add(g);
   }
   // os símbolos soltos no ar (brilham: são escrita da Casa, já sem pedra)
-  if (quads.length) kit.group.add(glyphCloud(quads, glyphs.tex, 0xffffff, 1));
+  if (quads.length) {
+    const g = glyphCloud(quads, glyphs.tex, 0xffffff, 1);
+    g.userData.noCollide = true; // (os símbolos no ar: não é sólido)
+    kit.group.add(g);
+  }
 
   }
   // ══ ATRÁS DA PEDRA: AS LINHAS DA SENTENÇA (a parede era escrita) ══
@@ -273,57 +330,35 @@ export function buildCasaFrase(ctx: Ctx): Room {
     }
   }
   // o ponto de luz do centro
+  // (o ponto e o fundo preto não são sólidos: são a luz lá longe e o escuro atrás dela, aonde ninguém chega andando)
   const sun = new THREE.Mesh(new THREE.CircleGeometry(0.45, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }));
   sun.position.copy(center);
+  sun.userData.noCollide = true;
   kit.group.add(sun);
   const back = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({ color: 0x000000 }));
   back.position.set(0, 4, center.z - 2);
+  back.userData.noCollide = true;
   kit.group.add(back);
 
   // ══ A LUZ: o braseiro (o fogo fica) e a luz branca da escrita, mais forte onde a Casa já é só frase ══
   const braz = makeBrazier(kit, ctx, BRAZ.x, BRAZ.z, true, 1, 0, 1.9, 0.75);
-  for (const [x, y, z, k] of FASE === 1 ? [[0, 2.6, -15, 10], [0, 3.4, -21, 16], [0, 2.2, -25, 18]] : [[0, 2.6, -2, 8], [0.4, 3.2, -6, 12], [-0.3, 2.4, -13, 14], [0, 2.2, -20, 18], [0, 2.2, -25, 20]])
-    kit.light(x, y, z, 0xece8dc, k).range = 8;
-
-  kit.bake();
-  kit.group.userData.ownShadows = false;
-  upd.push(() => {});
-
-  if (import.meta.env.DEV) {
-    (globalThis as Record<string, unknown>).__estilo = () => ({
-      quadro: { p: [0.35, 1.6, 2.2], t: [-0.1, 2.5, -24], fov: 66 },
-      alto: { p: [0.35, 1.6, 2.2], t: [0, 4.6, -18], fov: 70 },
-    });
+  const lights: { e: ReturnType<Kit['light']>; k: number }[] = [];
+  for (const [x, y, z, k] of FASE === 1 ? [[0, 2.6, -15, 10], [0, 3.4, -21, 16], [0, 2.2, -25, 18]] : [[0, 2.6, -2, 8], [0.4, 3.2, -6, 12], [-0.3, 2.4, -13, 14], [0, 2.2, -20, 18], [0, 2.2, -25, 20]]) {
+    const e = kit.light(x, y, z, 0xece8dc, k);
+    e.range = 8;
+    lights.push({ e, k });
   }
 
   return {
-    chapter: ch,
-    name: 'Teste · A Casa que vira frase',
-    subtitle: T('A sentença.', 'The sentence.', 'La sentencia.'),
-    theme: 'crypt',
-    group: kit.group,
-    surfaces: kit.surfaces,
-    emitters: kit.emitters,
-    inscriptions: kit.inscriptions,
-    doorZ: Z1,
-    entranceZ: Z0,
-    start: new THREE.Vector3(0, 0, 2.2),
-    startYaw: 0,
-    fog: { color: '#050405', near: 12, far: 70 },
-    ambient: FASE === 1 ? { color: 0x8a7c74, intensity: 0.8 } : { color: 0x7a7a80, intensity: 0.4 },
-    boxes: [...kit.boxes],
-    rects: () => [[-HW - 1, Z1, -HW, Z0], [HW, Z1, HW + 1, Z0], [-HW, Z0, HW, Z0 + 1]],
-    clampDie() {},
-    groundY: () => 0,
-    dieFloor: () => 0,
-    holdsDie: () => false,
-    update(dt, t) {
-      kit.tick(dt, t);
+    update(dt: number, t: number) {
       braz.update(t);
       for (const f of upd) f(dt, t);
     },
-    reset() {},
-    dispose() {},
+    braz,
+    sun,
+    back,
+    lights,
+    center,
   };
 }
 
@@ -335,7 +370,7 @@ function moverCasa(
   kit: Kit,
   blocks: Block[],
   upd: ((dt: number, t: number) => void)[],
-  o: { texWall: THREE.Texture; texDressed: THREE.Texture; texFloor: THREE.Texture; glyphs: ReturnType<typeof glyphAtlas>; center: THREE.Vector3; r: () => number },
+  o: { texWall: THREE.Texture; texDressed: THREE.Texture; texFloor: THREE.Texture; glyphs: ReturnType<typeof glyphAtlas>; center: THREE.Vector3; r: () => number; P?: (t: number) => number; cam?: () => THREE.Vector3 | null },
 ) {
   const { r, center, glyphs } = o;
   const sm = (a: number, b: number, x: number) => {
@@ -382,6 +417,7 @@ function moverCasa(
     g.im = new THREE.InstancedMesh(unit, new THREE.MeshLambertMaterial({ map: tex }), g.idx.length);
     g.im.frustumCulled = false;
     g.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    g.im.userData.noCollide = true; // (a pedra se desfazendo: os blocos soltos cruzam o caminho e viram símbolo; as paredes de pé são os `rects` de quem monta)
     kit.group.add(g.im);
   }
   // os símbolos: duas nuvens de quadrados reescritas a cada quadro (os da face da pedra, com luz baixa; os do ar, acesos)
@@ -391,6 +427,7 @@ function moverCasa(
     const quads = Array.from({ length: N }, () => ({ ...dummy[0], p: new THREE.Vector3(), bob: bob ? 0.05 : 0 }));
     const m = glyphCloud(quads, glyphs.tex, 0xffffff, 1);
     (m.geometry.attributes.position as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
+    m.userData.noCollide = true; // (escrita: não é sólido)
     kit.group.add(m);
     return m;
   };
@@ -435,15 +472,21 @@ function moverCasa(
   for (const [, g] of groups) g.idx.forEach((bi, k) => slot.set(bi, [g.im, k]));
   const col = new THREE.Color();
   let lastP = -1;
+  const lastCam = new THREE.Vector3(1e9, 0, 0);
   upd.push((_dt, t) => {
     const G = globalThis as Record<string, unknown>;
     const C = import.meta.env.DEV ? (G.__casaFrase as { p?: number } | undefined) : undefined;
-    const P = C?.p != null ? C.p : Math.min(1.6, ((t % 16) / 14) * 1.6);
+    const P = o.P ? o.P(t) : C?.p != null ? C.p : Math.min(1.6, ((t % 16) / 14) * 1.6);
     const tc = import.meta.env.DEV ? (G.__trailerCam as { p: number[] } | undefined) : undefined;
-    if (tc) cam.fromArray(tc.p);
+    // (o olho: quem monta a galeria diz onde ele está; senão a câmera do trailer ou o ponto do quadro)
+    const oc = o.cam?.();
+    if (oc) cam.copy(oc);
+    else if (tc) cam.fromArray(tc.p);
     else cam.set(0.35, 1.6, 2.2);
-    if (Math.abs(P - lastP) < 1e-5 && !tc) return;
+    const moved = cam.distanceToSquared(lastCam) > 0.0025;
+    if (Math.abs(P - lastP) < 1e-5 && !tc && !moved) return;
     lastP = P;
+    lastCam.copy(cam);
     blocks.forEach((b, i) => {
       const rr = R[i];
       const d = dAt(b, i, P);

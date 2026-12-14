@@ -93,7 +93,7 @@ export interface Ctx {
   // 'rise' = pilar subindo do chão (2,2 s)
   // 'altarCrack' / 'altarPush' = a pedra do altar do Tribunal racha / é empurrada (DESIGN.md §77)
   // `at` (opcional, local da sala) = de onde vem o som: ele sai do lado dele (os sinos de «Domingo», a ponte, a laje; §200)
-  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino' | 'drawbridge' | 'slab' | 'giz', key?: string, at?: THREE.Vector3): void;
+  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino' | 'drawbridge' | 'slab' | 'giz' | 'altarGlow', key?: string, at?: THREE.Vector3): void;
   // (DESIGN.md §180) a corrente de uma RODA correndo (pesoRoda.ts): chamar a cada quadro em que ela anda, com a velocidade (0..1); parar de chamar
   // ao parar. Várias rodas no mesmo quadro: vale a mais depressa (é um laço só)
   chain?(level: number): void;
@@ -156,6 +156,9 @@ export interface Ctx {
   // o chão TREME sob o jogador (a câmera sacode de leve; nada com "reduzir movimento"): `k` = força (1 = um tremor de pedra), por `secs`
   // segundos (chamar de novo substitui). `hold` (0..1) PRENDE o passo enquanto treme (a Ponte de Frases segura quem está nela)
   shake(k: number, secs?: number, hold?: number): void;
+  // (DESIGN.md §210) A MÚSICA CALA (false) na hora, a frase em curso some em ~0,2 s e o silêncio fica até `musica(true)`, que a deixa voltar no
+  // tempo dela (um silêncio curto e a próxima frase). A sala do Juiz: o tremor antes da revelação
+  musica?(on: boolean): void;
   die: {
     readonly state: DieState;
     readonly face: number; // face do dado que está lá fora
@@ -285,6 +288,12 @@ export interface Room {
   // (DESIGN.md §191) A COR NO CAMINHO: uma sala que liga dois capítulos diz, pelo ponto (local, pés em `feet`), quanto da paleta de um já passou
   // para a do outro (k = 0 só `de`, 1 só `para`); o motor mistura as duas em pontilhado. Sem isto, a paleta é a de `chapter`
   paleta?(x: number, z: number, feet: number): { de: number; para: number; k: number };
+  // (DESIGN.md §210) O VÉU: a imagem do mundo vai para uma cor chapada, [r, g, b, quanto] (0..1, na cor da tela), com o dado e a mão por cima,
+  // inteiros (a luz que toma a tela no corredor da sala do Juiz). Sem isto, ou com `quanto` 0, nada
+  veu?(): [number, number, number, number] | null;
+  // (DESIGN.md §210) A MÃO DESCE PARA O CANTO (0..1, a sala suaviza): o dado da mão sai da frente do que se tem de ver inteiro, como na lousa-painel
+  // (o Juiz na revelação)
+  maoNoCanto?(): number;
   // (DESIGN.md §191) depois de montar o mundo, o motor diz se há uma sala depois desta na lista (a descida do capítulo 3 tampa a boca do túnel
   // enquanto a sala seguinte não existe)
   seguinte?(tem: boolean): void;

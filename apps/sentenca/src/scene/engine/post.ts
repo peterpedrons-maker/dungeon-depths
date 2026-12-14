@@ -112,6 +112,9 @@ export function createPost(cx: PostCtx) {
       tBack: { value: null as THREE.Texture | null },
       uBack: { value: 0 },
       uShoulder: { value: 1 }, // o ombro das luzes fortes (DESIGN.md §99): 0 = o corte seco de antes
+      // (DESIGN.md §210) O VÉU: a imagem do MUNDO vai para uma cor chapada (rgb, na cor da tela) na medida `a`, em pontilhado; o dado e a mão (o HUD)
+      // ficam por cima, inteiros. A sala diz (`Room.veu`): o branco da luz que toma a tela no corredor da sala do Juiz
+      uVeil: { value: new THREE.Vector4(1, 1, 1, 0) },
       // o AR QUENTE em cima dos braseiros (DESIGN.md §100): até 4 colunas, cada uma (u, v do pé; meia largura em v; distância em m)
       uHot: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
       // A COR QUE ANDA COM O CAPÍTULO (DESIGN.md §100): um banho de cor muito leve na imagem do mundo, que muda com a sala em que o jogador está
@@ -146,6 +149,7 @@ export function createPost(cx: PostCtx) {
       uniform float uAO; // força da oclusão de ambiente (0 = desligada)
       uniform vec2 uTan; // tangente da metade do campo de visão (x, y): para voltar da tela à posição no espaço da câmera
       uniform float uShoulder;
+      uniform vec4 uVeil;
       uniform vec4 uHot[4];
       uniform float uTime;
       uniform vec3 uGrade;
@@ -323,6 +327,7 @@ export function createPost(cx: PostCtx) {
         float l = dot(c, vec3(0.299, 0.587, 0.114));
         c = mix(vec3(l), c, 1.0);
         c *= mix(1.0, 0.32, edge);
+        if (uVeil.a > 0.0 && hud.a < 0.5) c = mix(c, uVeil.rgb, uVeil.a); // (§210) o véu: o mundo some na cor, o contorno junto; o HUD não
         c += (bayer4(floor(vUv * uRes)) - 0.47) * 0.035;
         // (§191) entre dois capítulos: cada pixel escolhe uma das duas paletas pelo pontilhado (a dissolução, só que parada no meio do caminho;
         // a grade fica deslocada da do pontilhado da cor, para as duas não andarem juntas)

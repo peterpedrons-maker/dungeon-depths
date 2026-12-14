@@ -316,6 +316,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         };
       },
       dark: () => cx.darkK,
+      musica: (on) => cx.sfx.silence(on ? 0 : Infinity), // (§210)
       shake: (k, secs = 0.3, hold = 0) => {
         cx.shakeK = k;
         cx.shakeT = secs;

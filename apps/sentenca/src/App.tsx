@@ -109,7 +109,8 @@ const mark = (k: string) => {
 // O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102): sem tela inicial, sem interface do jogo, nada gravado
 const BENCH = Q.has('bench');
 // (?cap3=1&ir=...: o link de teste do capítulo 3 entra direto no lugar, sem a tela inicial; DESIGN.md §191, engine/ir.ts)
-const SHOW_TITLE = !PLAY_NOW && !BENCH && !Q.has('demo') && !Q.has('lab') && Q.get('intro') !== '0' && Q.get('titulo') !== '0' && !(Q.get('cap3') === '1' && Q.has('ir'));
+// (?ir=juiz: a sala do Juiz, DESIGN.md §210, também entra direto)
+const SHOW_TITLE = !PLAY_NOW && !BENCH && !Q.has('demo') && !Q.has('lab') && Q.get('intro') !== '0' && Q.get('titulo') !== '0' && !(Q.get('cap3') === '1' && Q.has('ir')) && Q.get('ir') !== 'juiz';
 // O IDIOMA (src/i18n.ts): ?lang=pt|en|es escolhe direto (testes, links); senão, na 1ª vez que o jogo abre, uma tela pergunta (antes da abertura)
 {
   const l = Q.get('lang');

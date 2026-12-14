@@ -189,6 +189,8 @@ export interface installDebugHooksCtx {
   vramRoom: number;
   readonly vramStats: { dropped: number; kept: number; queued: number; };
   vy: number;
+  stickX: number; // (trailer) o analógico, como o do celular
+  stickY: number;
   warmState: 'no' | 'going' | 'done';
   readonly wellWorld: () => THREE.Vector3;
   readonly worldDie: THREE.Group<THREE.Object3DEventMap>;
@@ -363,6 +365,30 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       glance: (x: number, y: number, secs = 0.6) => cx.life.glance(x, y, secs),
       // (trailer) o dado da mão no meio da tela, de frente (a cena do dado que explica), sem as faixas
       dieCenter: (on: boolean) => (cx.dieCineTarget = on ? 1 : 0),
+      // (trailer, tools/trailer/v5) o analógico do celular (x para a direita, y para trás: -1 = em frente), para andar devagar como gente; e o
+      // Escrivão da abertura escondido (o corpo some; o dado na mão dele fica, para a queda começar com ele lá em cima)
+      stick: (x: number, y: number) => {
+        cx.stickX = x;
+        cx.stickY = y;
+      },
+      semEscrivao: (on: boolean) => {
+        const s = cx.topScribe;
+        if (!s) return false;
+        const keep = new Set<THREE.Object3D>();
+        s.hand.children.forEach((c) => c.traverse((o) => keep.add(o)));
+        s.group.traverse((o) => {
+          const d = o as THREE.Mesh & { isSprite?: boolean; isPoints?: boolean; isLine?: boolean };
+          if ((d.isMesh || d.isSprite || d.isPoints || d.isLine) && !keep.has(o)) o.visible = !on;
+        });
+        return true;
+      },
+      // (trailer) onde estão, no mundo, a mão dele (com o dado), a boca do poço e o furo do teto do Poço (a câmera da queda é feita com eles)
+      pocoMundo: () => {
+        const sl = cx.rooms[0].shaft;
+        const sh = sl ? cx.toW(0, new THREE.Vector3(sl.x, 0, sl.z)) : null;
+        const hand = cx.topScribe ? cx.topScribe.hand.getWorldPosition(new THREE.Vector3()) : null;
+        return { well: cx.wellWorld().toArray(), shaft: sh && sl ? [sh.x, cx.places[0].pos.y + sl.y, sh.z] : null, hand: hand ? hand.toArray() : null, die: cx.worldDie.position.toArray(), dieVis: cx.worldDie.visible, floor: cx.places[0].pos.y };
+      },
       exprSheet: (o: { S?: number; n?: number; look?: Partial<RostoLook> } = {}) => {
         const S = o.S ?? 4;
         const EX: Expr[] = ['neutro', 'alegria', 'medo', 'curioso', 'triste', 'desconfia', 'sono'];

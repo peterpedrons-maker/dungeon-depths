@@ -14,7 +14,7 @@ import { dieSketchBlend } from './dietex';
 import { Chalk } from './chalk';
 import { Sfx } from './audio';
 import { Place } from './place';
-import { CAP2, IR, PLANTA_ON } from './plan';
+import { CAP2, IR, JUIZ, PLANTA_ON } from './plan';
 import { irFlags, irStart } from './engine/ir';
 import { createDiaryBook } from '../book/book3d';
 import { diary } from '../story/diary';
@@ -1220,8 +1220,15 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // pré-visualizações (?demo) não mexem no progresso salvo; ?intro=0 pula a cena de acordar (testes)
     const q = new URLSearchParams(location.search);
     // (?intro=poco: pula o acordar, mas sem o dado: para testar a cena do poço, que começa ao tentar abrir a porta)
-    if (q.has('demo') || q.has('lab') || q.has('vitrine') || q.get('intro') === '0' || q.get('intro') === 'poco' || BENCH || IR) saves.noSave(); // (testes e pré-visualizações não gravam no espaço)
-    if (IR) {
+    if (q.has('demo') || q.has('lab') || q.has('vitrine') || q.get('intro') === '0' || q.get('intro') === 'poco' || BENCH || IR || JUIZ) saves.noSave(); // (testes e pré-visualizações não gravam no espaço)
+    if (JUIZ) {
+      // (§210) A SALA DO JUIZ (?ir=juiz): um jogo de teste que não grava NADA no aparelho; só o dado na mão (sem o giz: a outra mão vazia)
+      progress.noSave();
+      diary.noSave();
+      quiz.noSave();
+      progress.reset();
+      for (const f of ['intro', 'dado'] as const) progress.set(f);
+    } else if (IR) {
       // (§191) O LINK DE TESTE do capítulo 3 (?cap3=1&ir=...): um jogo de teste que não grava NADA no aparelho (nem o espaço, nem os marcos, nem o
       // caderno, nem as perguntas): o salvamento de verdade do jogador fica como estava. Os marcos dos capítulos 1 e 2 (com Fogo, Peso e Eco na mão)
       progress.noSave();

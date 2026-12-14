@@ -61,7 +61,7 @@ const FORCED = (() => {
   }
 })();
 // ligado neste aparelho? (o jogo publicado, fora das telas de teste); a opção das Configurações é lida na hora de cada relatório
-export const reportsOn = statsOn && !Q.has('lab') && !Q.has('bench') && !Q.has('admin') && !Q.has('vitrine');
+export const reportsOn = statsOn && !Q.has('lab') && !Q.has('bench') && !Q.has('admin') && !Q.has('vitrine') && Q.get('ir') !== 'juiz'; // (§210: a sala do Juiz é teste)
 
 // ── o resumo do navegador: só a família do sistema e do navegador, e as versões ──
 export function uaSummary(ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''): string {

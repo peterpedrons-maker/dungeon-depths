@@ -495,6 +495,20 @@ export class Sfx {
       this.laneTo('game', 0, 1);
     }
   }
+  // (DESIGN.md §210, a sala do Juiz) A MÚSICA CALA NA HORA: o tremor diante do Juiz corta a frase em curso (~0,2 s) e o silêncio dura `secs`
+  // (Infinity = até chamar de novo com 0); com 0, um silêncio que não tinha fim acaba em ~4 s e a próxima frase entra no tempo dela, devagar
+  silence(secs: number) {
+    const ac = this.ac;
+    if (!ac) return;
+    const now = ac.currentTime;
+    const g = this.gm;
+    if (secs > 0) {
+      g.st = 'rest';
+      g.until = now + secs;
+      this.l2 = null;
+      this.laneTo('game', 0, 0.07);
+    } else if (g.st === 'rest' && g.until > now + 4) g.until = now + 4;
+  }
   private loaded = 0;
   // quantos ARQUIVOS já estão prontos (para a barra da tela de carregamento); os instrumentos só se sabem depois de ler o índice
   private filesDone = 0;
