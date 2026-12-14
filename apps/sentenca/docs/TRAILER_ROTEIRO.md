@@ -242,3 +242,12 @@ uma sala. Sem interface; só o balão do dado no A2. 1920 × 1080, 24 qps, um cl
   (o contorno, a luz do assento, os ecos, a luz do poço, o losango, cada símbolo talhado). O C1 foi refeito na ponte 5→6, olhando para o norte
   (na Vertigem a fenda é uma parede escura com o fio de luz, sem fundura que se leia). `logo5.mjs` grava o logo a 24 qps. `montar5.py` monta só a
   imagem (75,5 s, 1920 × 1080, 24 qps, sem barras, fades só no preto) e escreve `edl.json` com cada corte e os pontos de sincronia em s do trailer.
+- **A trilha (14/12, 3ª etapa):** `python3 tools/trailer/v5/trilha5.py --dir <pasta> [--gravar] [--conferir]` (o motor de som do jogo grava as
+  camadas, `trilha5.mjs`, semente fixa; a mistura segue o `edl.json`; saem `trilha.wav` e `sentenca_trailer_v5.mp4`). Nada composto: o som de
+  cada plano é refeito do registro das chamadas do jogo na gravação (sem o giz do Escrivão no C1/C2, sem o lápis do caderno, sem a Casa
+  «respirando» por sorteio); a música é a do capítulo 1 tocada pelo motor (uma frase Lá menor–Fá e a coda do jogo, semente 101): entra no
+  «Learn it.», fica por baixo dos mecanismos, a coda começa com a porta (0:38,5), a harpa desce no «Go deeper.» e ela some na ponte. 0:00–0:03 o
+  vento e as goteiras do Poço; a queda com o sopro do `shaftFall` e o vento subindo; o baque em 0:06,29; o giz do balão; o vento frio da fenda;
+  o corredor com o som da sala; do escuro em diante sem música: dois passos, o tremor (`houseSettle`) e silêncio digital (0:57,65–0:58,00); a
+  revelação com o `altarGlow` e um grave longo e baixo (contrabaixo e coro em lá); o cinzel (pedra e giz) em cada símbolo; corte seco em 1:11,542;
+  o baque do dado no logo em 1:11,592. −14,0 LUFS, −1,7 dBTP (WAV) / −1,3 (AAC), LRA 13,8 LU.
