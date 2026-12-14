@@ -76,11 +76,12 @@ export function createFaceFlash() {
       if (t < 0 || kind !== 'weight' || still) return 0;
       return t < T_THUD ? 0 : t < T_THUD + 0.06 ? (t - T_THUD) / 0.06 : 1 - smooth((t - T_THUD - 0.06) / 0.45);
     },
-    // rad: o dado se inclina um pouco para a frente durante o efeito, para a face de cima (a escolhida, com o glifo) ficar mais de frente
+    // rad: o dado se inclina para a frente durante o efeito, para a face de cima (a escolhida, com o glifo) ficar DE FRENTE para quem olha
+    // (§218: era 0,5, e a face nova ainda aparecia deitada, uma fresta no alto do dado; com 0,95 ela fica quase de frente por meio segundo)
     tilt() {
       const t = this.time();
       if (t < 0) return 0;
-      return (still ? 0.25 : 0.5) * smooth(t / 0.12) * (1 - smooth((t - 0.55) / (FLASH_T - 0.55)));
+      return (still ? 0.4 : 0.95) * smooth(t / 0.14) * (1 - smooth((t - 0.6) / (FLASH_T - 0.6)));
     },
     // (testes, gravações) congela o efeito no instante t (s); null solta
     freeze(t: number | null) {

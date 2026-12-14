@@ -22,6 +22,7 @@ import { Splash } from './ui/Splash';
 import { AutosaveNotice } from './ui/AutosaveNotice';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { SKIP_PASSAGE, SkipIntro } from './ui/SkipIntro';
+import { FaceChip } from './ui/FaceChip';
 import { ChapterCard } from './ui/ChapterCard';
 import { AimNote, ReadingStrip } from './ui/NoteTags';
 import { Bench } from './ui/Bench';
@@ -520,6 +521,9 @@ export default function App() {
           <span>{prompt}</span>
         </div>
       )}
+      {/* (DESIGN.md §218) a PLAQUINHA DA FACE no PC: a face escolhida (e a do dado lá fora), no canto de baixo, perto da mão. Com uma face só não
+          há o que mostrar; some nas cenas, nos menus, com o caderno ou o giz na mão e enquanto a caixa de conversa está aberta */}
+      {!oneFace && !complete && !inMenu && inv.die && tool === 'die' && !cine && !uis.bars && !uis.bookOut && !talking && <FaceChip where="pc" />}
       <BoatoBubble onSound={sound} />
       {/* (DESIGN.md §184, ?painel=1) a LOUSA-PAINEL: no PC, a dica pequena embaixo (clique numa casa · Esc sai); no celular, Voltar e Girar */}
       {painel && !inMenu && !complete && !uis.bookOut && (
@@ -532,6 +536,7 @@ export default function App() {
       )}
       {painel && !inMenu && !complete && !uis.bookOut && (
         <div className="touchbtns">
+          {!oneFace && <FaceChip where="touch" />}
           {!oneFace && (
             <button
               className="btn-rotate"
@@ -585,6 +590,7 @@ export default function App() {
 
       {!complete && !inMenu && inv.die && tool === 'die' && !uis.bars && !uis.bookOut && !cine && ( // (com o caderno na mão ou numa cena, os botões do dado somem: nada deles funciona ali e eles tapavam a página)
         <div className="touchbtns">
+          {!oneFace && <FaceChip where="touch" />}
           {!oneFace && (<button
             className="btn-rotate"
             onPointerDown={(e) => {

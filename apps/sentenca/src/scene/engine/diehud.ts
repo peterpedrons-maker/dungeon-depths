@@ -17,6 +17,7 @@ import { LEX } from '../../story/lexicon';
 import { progressStore } from '../../story/progress';
 import { faceWord } from '../../story/faceglyph';
 import { createFaceFlash, FIRE_FRAMES } from './faceflash';
+import { dieFaceHud } from '../../story/dieface';
 import type { Sfx } from '../audio';
 import type { DieState, Room } from '../types';
 import type { Opening } from '../kit';
@@ -408,6 +409,7 @@ export function createDieHud(cx: DieHudCtx) {
     restoreFlashMap(); // (uma troca no meio de outra: a face anterior volta ao normal antes)
     flashMat = DIE_FACES.indexOf(n);
     flashCol.set(f.color);
+    cx.handPop = Math.max(cx.handPop, 0.35); // (§218) o dado dá um pulinho na mão ao virar
     flash.play(kind);
     sfx.faceMark(kind); // (a assinatura da face no som, junto com o brilho: audio.ts)
   };
@@ -459,6 +461,7 @@ export function createDieHud(cx: DieHudCtx) {
   const applyFace = (n: number) => {
     endSketch();
     cx.face = n;
+    dieFaceHud.face(n); // (a plaquinha da face na tela, §218)
     rostosDirty = true;
     updateMats();
     accentLight.color.set(FACES[n - 1]?.color ?? '#ffffff');

@@ -30,6 +30,7 @@ import type { PassPhase } from './kinds';
 import type { ScribePose } from '../scribe';
 import type { SketchKind } from '../sketch';
 import type { dieSketchBlend } from '../dietex';
+import { dieFaceHud } from '../../story/dieface';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface FrameCtx {
@@ -759,6 +760,8 @@ export function createFrame(cx: FrameCtx) {
       chatTick(dt, moving);
       quizTick(dt);
     }
+    // (§218) a plaquinha da face: a face do dado que está lá fora (0 = na mão, ou já voltando para ela)
+    dieFaceHud.out(cx.hasDie && cx.dieState !== 'hand' && cx.dieState !== 'returning' ? cx.thrownFace : 0);
     if (cx.dieState !== emittedDie) {
       emittedDie = cx.dieState;
       opts.onDie?.(cx.dieState === 'returning' || cx.dieState === 'placing' ? 'flying' : cx.dieState);

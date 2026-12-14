@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211** | |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162 | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
@@ -10957,3 +10957,41 @@ quarto: cantaria fria e alta (o eco claro, mais reflexão de perto, o chão-teto
 furo. Saíram o `piece` da tecla (o «passo certo», que tocava a cada toque), o `liftStart`/`liftStop` do eixo e o `stoneSlide` da tampa.
 
 **Decisão do Pedro (14/12), sons das salas 14 a 16:** ficam os três detalhes que o sonoplasta propôs: a nota do tubo no vento da s14, o grão que cai quando o Escrivão se inclina sobre o vão (s14) e as notas de harpa quando a luz passa pelos espelhos da s15.
+
+## 218. A face escolhida sempre à vista: a plaquinha da face e a troca mais clara (cenógrafo, 14/12)
+
+**O pedido (Pedro):** ao girar o dado (sair do Fogo para o Peso, e daí para o DE NOVO), o jogo tem de deixar claro qual face está na mão, sobretudo
+para usar o Eco (o eco nasce ao RECOLHER com o DE NOVO na mão e repete a face que o dado tem LÁ FORA, §192).
+**O que estava ruim (capturas de antes):** a face escolhida fica na face de CIMA do dado da mão, que aparece deitada (uma fresta escura no alto
+do dado; de frente fica o rosto): de relance, não se sabia a face. Na troca, a inclinação de 0,5 rad ainda deixava a face de lado. E, com o dado
+lá fora (justo o momento do Eco: escolher o DE NOVO com o dado numa placa), a mão fica vazia: a troca não mostrava NADA, só o som.
+**O que mudou** (só interface; nenhuma regra, face, tempo de jogo ou puzzle mudou):
+- **A plaquinha da face** (`ui/FaceChip.tsx`, pintura em `ui/facechip.ts`, estilos no fim de `ui/story.css`; o estado em `story/dieface.ts`): a face de
+  cima do dado vista de frente, 26 × 26 pixels do kit (`--kp`; 52 px a 720 linhas), pintada uma vez por face: a obsidiana e o filete de ouro do dado,
+  e o **glifo da face na cor dela**, com o material de cada uma, para não depender só da cor (o Fogo e o Peso são os dois quentes): o **ACENDER em
+  brasa** (beirada amarela, halo pontilhado), o **IGUAL em ouro fosco** e afundado (sombra de dois pixels, sem halo), o **DE NOVO com a cópia
+  apagada atrás**, deslocada (o eco). Sem palavra vista: o losango apagado do dado, na cor da face. **Sem número nem nome** (§147). No **PC**, no canto
+  de baixo à direita, perto da mão; no **celular**, em cima do botão GIRAR (na coluna dos botões do dado e na da lousa-painel). Só aparece com
+  duas faces ou mais (a mesma regra do GIRAR), com o dado na mão principal, e some nas cenas, nos menus, com o caderno e com a caixa de conversa.
+  Isto muda o INTERFACE.md §4 («o dado na mão já é o indicador»): o dado da mão mostra a face de lado e some quando sai da mão.
+- **A face lá fora:** com o dado no mundo (arremessado, posicionado, parado), uma plaquinha menor (20 px de arte, um pouco apagada) sai da grande
+  para o lado e mostra a face DO DADO lá fora; quando ele volta para a mão, ela desliza de volta. Com o DE NOVO escolhido, as duas juntas dizem
+  o que o recolher vai repetir. Não é dica: aparece em toda sala e com toda face (também onde não há eco), é só o que o jogador já fez, à vista.
+  O eco que já existe NÃO é mostrado na tela (ele se vê na sala).
+- **A troca** (0,9 s, o tempo do brilho do dado): a plaquinha salta (1,6 → 1, mais clara no começo) e um **halo pontilhado** na cor da face
+  acende em volta dela, com a assinatura de cada face, no mesmo compasso do dado (`faceflash.ts`): o Fogo **tremula**; o Peso **cai de cima e bate**
+  (o baque aos ~0,12 s); o Eco **pulsa duas vezes** e solta dois anéis (aos 0 e aos 0,4 s). A face selada só **estremece** (nada muda). Vale com o
+  dado lá fora (era o buraco). «Reduzir o movimento» tira o salto, a queda, o tremor e os anéis; «Reduzir clarões» deixa o halo pela metade.
+- **O dado da mão:** na troca ele se inclina até **0,95 rad** (era 0,5; 0,4 com «Reduzir o movimento») e a face nova fica **de frente** por
+  ~meio segundo, com um pulinho (`handPop` 0,35). O resto do §147 fica.
+- **Código:** o motor escreve em `dieFaceStore` (`applyFace` em `diehud.ts`: a face; `selectFace` em `die.ts`: cada troca e a assinatura;
+  `frame.ts`: a face do dado lá fora, `thrownFace`, ou 0). Nada se desenha por quadro: as imagens são feitas uma vez (guardadas por face e
+  tamanho) e o destaque é animação de CSS (`steps`, sem borrar o pixel).
+- **Conferido:** tsc, build, `npm run verificar` (sem `--tudo`), `verify_i18n`, `verify_eco`; no navegador, PC 1280 × 720 e celular 844 × 390
+  com toque, em Vertigem (`?cap3=1&ir=vertigem`): trocas na mão (DE NOVO → Peso → Fogo → DE NOVO), arremesso com o Peso, troca para o DE NOVO
+  com o dado lá fora e o recolher que faz nascer o eco do Peso (`__eco()`: face 2). Nenhum texto novo.
+- **Para o Pedro decidir depois:** (1) o Fogo (#ff8a3d) e o Peso (#d9a066) são dois laranjas; a plaquinha os separa pelo glifo e pelo material,
+  mas no dado 3D eles se confundem de longe. Uma cor mais pesada para o Peso (um bronze acinzentado) ajudaria, e mexe no dado inteiro. (2) uma
+  marca pequena do eco que existe (pontos de luz ao lado da plaquinha) ajudaria a lembrar «tenho um eco segurando aquela placa», mas mostra o
+  estado do puzzle fora da sala; ficou de fora.
+

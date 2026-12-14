@@ -76,11 +76,12 @@ Três tábuas lado a lado, cada uma com miniatura, capítulo, tempo, gemas, data
 - a **mira** (um ponto discreto, que vira um pequeno anel quando há algo a fazer);
 - o **aviso de ação** quando há algo à frente: a **tecla** (ou o botão do controle) + o **ícone da ação** + o texto curto ("Pegar o caderno").
   Fica embaixo, perto do centro;
-- o **dado na mão** (já é o indicador da face escolhida; não precisa de outro);
+- o **dado na mão** e, com duas faces ou mais, a **plaquinha da face** no canto de baixo à direita (a face escolhida, e a do dado lá fora ao
+  lado; `DESIGN.md` §218: o dado da mão mostra a face de lado e some quando é arremessado);
 - as **falas** (caixa de pedra, balão do dado, pensamentos em papel) e os **avisos** (glifo avistado, gema achada, salvando).
 
 **No celular (horizontal), além disso:** o joystick à esquerda; à direita os botões de ação que **só aparecem quando servem** (já é assim:
-agir, arremessar, posicionar, girar a face); e **um único botão fixo**: pausa (o diário se abre pela pausa ou por um botão que só aparece depois
+agir, arremessar, posicionar, girar a face, com a plaquinha da face em cima do girar); e **um único botão fixo**: pausa (o diário se abre pela pausa ou por um botão que só aparece depois
 de pegar o caderno).
 
 ---

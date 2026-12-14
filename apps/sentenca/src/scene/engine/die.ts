@@ -15,6 +15,7 @@ import type { Connector } from '../connector';
 import type { Tool } from './api';
 import { PAINEL, type PainelApi } from './painel';
 import { ecoAoRecolher } from './eco';
+import { dieFaceHud, faceKindOf } from '../../story/dieface';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface DieCtx {
@@ -410,12 +411,14 @@ export function createDieThrow(cx: DieThrowCtx) {
     if (!f.unlocked) {
       cx.flashFace(n); // (selada: nada acende, só o som)
       sfx.play('locked');
+      dieFaceHud.flash('nope'); // (§218: a plaquinha da face estremece e fica como estava)
       return;
     }
     if (cx.tool !== 'die') setTool('die');
     applyFace(n);
     sfx.play('face', n);
     cx.flashFace(n);
+    dieFaceHud.flash(faceKindOf(n)); // (§218: a plaquinha da face na tela acende com a assinatura dela, mesmo com o dado lá fora)
   };
   const cycleFace = (dir: number) => {
     if (cx.tool !== 'die') {

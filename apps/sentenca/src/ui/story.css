@@ -228,3 +228,49 @@
   .chcard.open .chcard-num svg { height: 58px; }
   .done.over-card { padding-bottom: 3vh; gap: 4px; }
 }
+
+/* ── A PLAQUINHA DA FACE (DESIGN.md §218; ui/FaceChip.tsx): a face escolhida à vista, e a do dado lá fora ao lado. Pixel do kit (--kp). ── */
+.facechip { --fc: calc(var(--kp) * 26); --fo: calc(var(--kp) * 20); display: flex; align-items: flex-end; gap: calc(var(--kp) * 3); pointer-events: none; }
+.facechip img { display: block; image-rendering: pixelated; user-select: none; }
+.facechip.pc { position: absolute; right: calc(var(--kp) * 9); bottom: calc(var(--kp) * 9); z-index: 11; }
+@media (pointer: coarse) { .facechip.pc { display: none; } }
+.facechip.touch { margin: 0 calc(var(--kp) * 2) calc(var(--kp) * 1) 0; }
+.fc-main { position: relative; width: var(--fc); height: var(--fc); flex: none; }
+.fc-face { position: relative; width: 100%; height: 100%; filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); transform-origin: 70% 80%; }
+.facechip.touch .fc-face { transform-origin: 80% 50%; }
+.fc-halo { position: absolute; left: calc(var(--kp) * -10); top: calc(var(--kp) * -10); width: calc(var(--kp) * 46); height: calc(var(--kp) * 46); opacity: 0; }
+.fc-ring { position: absolute; inset: 0; border: var(--kp) solid var(--fcol); opacity: 0; box-sizing: border-box; }
+/* a face lá fora: menor, um pouco mais apagada (está longe), com a sombra no chão; sai da grande quando o dado sai da mão, e volta para ela */
+.fc-out { width: var(--fo); height: var(--fo); flex: none; margin-bottom: calc(var(--kp) * 1); filter: brightness(0.82) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75));
+  animation: fc-out-in 0.28s steps(4) both; }
+.fc-out img { width: 100%; height: 100%; }
+.fc-out.back { animation: fc-out-back 0.3s steps(4) both; }
+@keyframes fc-out-in { from { transform: translateX(calc(var(--fc) * 0.9)) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fc-out-back { from { transform: none; opacity: 1; } to { transform: translateX(calc(var(--fc) * 0.9)) scale(0.5); opacity: 0; } }
+/* A TROCA (0,9 s, o mesmo tempo do brilho do dado): a plaquinha salta e o halo pontilhado acende na cor da face, cada face com a sua assinatura */
+.fc-main.go .fc-face { animation: fc-pop 0.5s steps(5) both; }
+.fc-main.go .fc-halo { animation: fc-halo 0.9s steps(6) both; }
+@keyframes fc-pop { 0% { transform: scale(1.6); filter: brightness(1.8) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); } 40% { transform: scale(1.3); } 100% { transform: none; } }
+@keyframes fc-halo { 0% { opacity: 1; } 45% { opacity: 0.8; } 100% { opacity: 0; } }
+/* Fogo: o halo tremula como chama (de brasa em brasa) */
+.fc-main.go.k-fire .fc-halo { animation: fc-fire 0.9s linear both; }
+@keyframes fc-fire { 0% { opacity: 1; } 12% { opacity: 0.55; } 20% { opacity: 1; } 34% { opacity: 0.6; } 44% { opacity: 0.95; } 60% { opacity: 0.45; } 70% { opacity: 0.7; } 100% { opacity: 0; } }
+/* Peso: cai de cima e bate (o baque aos 0,12 s, como o do dado), o halo fosco só no baque */
+.fc-main.go.k-weight .fc-face { animation: fc-thud 0.5s linear both; }
+.fc-main.go.k-weight .fc-halo { animation: fc-thud-halo 0.7s steps(5) both; filter: saturate(0.55) brightness(0.8); }
+@keyframes fc-thud { 0% { transform: translateY(calc(var(--kp) * -9)) scale(1.4); filter: brightness(1.5) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); } 24% { transform: translateY(var(--kp)) scale(1.3, 1.18); } 34% { transform: translateY(0) scale(1.22); } 100% { transform: none; } }
+@keyframes fc-thud-halo { 0%, 18% { opacity: 0; } 24% { opacity: 1; } 100% { opacity: 0; } }
+/* Eco: duas vezes, a segunda mais fraca (aos 0 e aos 0,4 s, como o glifo do dado); dois anéis saem da plaquinha */
+.fc-main.go.k-echo .fc-halo { animation: fc-echo 0.9s steps(9) both; }
+@keyframes fc-echo { 0% { opacity: 1; } 30% { opacity: 0; } 44% { opacity: 0.55; } 70%, 100% { opacity: 0; } }
+.fc-main.go.k-echo .fc-ring { animation: fc-ring 0.42s steps(5) both; }
+.fc-main.go.k-echo .fc-ring.r2 { animation-delay: 0.4s; --ring-a: 0.5; }
+@keyframes fc-ring { 0% { inset: 0; opacity: var(--ring-a, 0.9); } 100% { inset: calc(var(--kp) * -9); opacity: 0; } }
+/* a face selada: a plaquinha estremece e fica como estava */
+.fc-main.go.k-nope .fc-face { animation: fc-nope 0.32s steps(8) both; }
+@keyframes fc-nope { 0%, 50%, 100% { transform: none; } 12%, 62% { transform: translateX(calc(var(--kp) * -2)); } 37%, 87% { transform: translateX(calc(var(--kp) * 2)); } }
+/* «Reduzir o movimento»: sem saltar, cair nem estremecer (fica o halo); «Reduzir clarões»: o halo pela metade */
+.facechip.still .fc-face, .facechip.still .fc-out { animation: none !important; }
+.facechip.still .fc-ring { display: none; }
+.facechip.calm .fc-main.go .fc-halo { filter: opacity(0.5); }
+.facechip.calm .fc-main.go.k-weight .fc-halo { filter: saturate(0.55) brightness(0.8) opacity(0.5); }
