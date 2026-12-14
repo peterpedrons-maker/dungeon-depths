@@ -26,6 +26,15 @@ HISTORIA.md E2/E3), o lápis do caderno (`uinew`, interface) e a Casa «respiran
                                         video_sem_som.mp4> [--out PASTA] [--gravar] [--conferir]
 Sai <out>/trilha.wav (estéreo, 48 kHz, 24 bits), <out>/sentenca_trailer_v5.mp4 (o vídeo copiado, áudio AAC 256k) e <out>/trilha5.json
 (as medidas). As camadas ficam em <out>/trilha5_camadas e só são gravadas de novo se o que elas tocam mudar (ou com --gravar).
+
+VERSÃO 6 (--v6, pedido do Pedro, 14/12; vídeo video_sem_som_v6.mp4, edl_v6.json, 78,58 s):
+    python3 tools/trailer/v5/trilha5.py --dir <pasta do v6> --ref <pasta da v5>/trilha5.json --v6 [--conferir]
+  (a pasta da v5 precisa ter também o trilha5b.json: o ganho final parte do da v5b). Até o Juiz é a v5b (os mesmos cortes; o som dos
+  planos regravados vem do registro novo, com os mesmos instantes). O fim: o coro segura o Lá maior até o brilho; o brilho que corre a frase
+  (71,465 → 72,165) é a harpa subindo em Lá maior da esquerda para a direita, com a celesta baixinho e o eco, e o acorde grave da harpa com um
+  sino tubular leve quando a luz chega à última letra; o coro abre (+1,5 dB, o mi no alto e as cordas) e assenta com o brilho (73,065); em
+  73,583 (o 1º quadro preto) corte seco de tudo e o TUM (o baque do começo); a cauda dele no preto; no logo só um sopro grave (o ar do Poço do
+  começo, e uma rajada lenta e abafada). Sai trilha_v6.wav, sentenca_trailer_v6.mp4 e trilha6.json (com a conferência do corte e do TUM).
 """
 import argparse
 import hashlib
@@ -48,15 +57,22 @@ ap.add_argument('--gravar', action='store_true', help='grava de novo todas as ca
 ap.add_argument('--conferir', action='store_true', help='imprime o nível de cada trecho e os ataques de cada evento')
 ap.add_argument('--v5b', action='store_true', help='o FIM da versão 5b (pedido do Pedro, 14/12): de 0:49,9 ao corte do logo, só um coro (vozes reais do '
                 'FluidR3_GM) com cordas graves por baixo, os passos, o tremor e o cinzel na pedra; sai trilha_v5b.wav e sentenca_trailer_v5b.mp4')
+ap.add_argument('--v6', action='store_true', help='a VERSÃO 6 (pedido do Pedro, 14/12): a mesma trilha da v5b até o Juiz (cortes iguais; os planos '
+                'regravados seguem o registro novo), e o FIM novo: o coro segura até o brilho dourado correr a frase (harpa e celesta reais, o coro '
+                'abre e assenta), o corte seco para o preto com o TUM (o baque do começo), 1 s de preto, e no logo só um sopro grave (o vento do '
+                'Poço do começo). Lê edl_v6.json; sai trilha_v6.wav, sentenca_trailer_v6.mp4 e trilha6.json')
+ap.add_argument('--ref', default=None, help='(v5b/v6) o trilha5.json da v5 aprovada (os ganhos da mistura); padrão: <out>/trilha5.json')
 args = ap.parse_args()
 if not args.dir:
     sys.exit('falta --dir (ou TRAILER_OUT)')
+V6 = args.v6
+V5B = args.v5b or V6  # (a v6 segue o fim da v5b: o coro, sem o `altarGlow` nem o sino)
 D = args.dir.rstrip('/') + '/'
 OUT = (args.out or args.dir).rstrip('/') + '/'
 CAM = OUT + 'trilha5_camadas/'
 os.makedirs(CAM, exist_ok=True)
 
-E = json.load(open(D + 'edl.json'))
+E = json.load(open(D + ('edl_v6.json' if V6 else 'edl.json')))
 FPS = E['qps']
 N = E['quadros'] * SR // FPS  # (a duração exata do vídeo, em amostras: 1813 quadros = 3 626 000)
 LEN = N / SR
@@ -84,10 +100,19 @@ T = dict(
     reveal=sync('revela_contorno', 'F3')[0], ecos=sync('ecos', 'F3')[0], top=sync('contorno_no_alto', 'F3')[0],
     sopro=sync('sopro_1', 'F3')[0], sopro_end=sync('sopro_2', 'F3')[0], losango=sync('fala_losango', 'F3')[0],
     line=sync('linha_1', 'F3')[0], line_end=sync('linha_2', 'F3')[0], logo_hit=sync('logo_bate', 'logo')[0], door=sync('door', 'B10')[0],
+    fim3=seg('F3')[4],  # (o fim da sala do Juiz na imagem: na v5 é o próprio corte para o logo; na v6, o corte para o preto)
 )
+if V6:
+    # o fim da v6: a frase inteira, o brilho dourado (sai da 1ª letra, chega à última, assenta), o corte para o preto (o TUM, no 1º quadro
+    # preto, no limite exato do quadro) e o logo
+    T.update(frase=sync('fim_da_frase', 'F3')[0], br1=sync('brilho_1', 'F3')[0], br2=sync('brilho_2', 'F3')[0], br3=sync('brilho_3', 'F3')[0],
+             tum=round(sync('tum', 'preto')[0] * FPS) / FPS, logo_in=sync('logo_entra', 'logo')[0], soon=sync('coming_soon', 'logo')[0])
+    T['fim3'] = T['tum']  # (73,5833: o 1º quadro preto, 1766/24)
 SYMS = sorted(t for s in E['sincronia'] if s['som'].startswith('simbolos_') for t in [s['t']])
 SILENCE_TREMOR = T['f3'] - 0.27  # (o tremor sai até aqui; daí até a revelação, nada)
 ZERO = [(SILENCE_TREMOR, T['reveal'] - 0.004), (T['logo'], T['logo_hit'] - 0.001), (LEN - 0.25, LEN)]  # os silêncios de verdade (zero digital)
+if V6:
+    ZERO = [(SILENCE_TREMOR, T['reveal'] - 0.004), (LEN - 0.25, LEN)]  # (o preto depois do corte não é zero: é a cauda do TUM)
 
 # ───────────────────────────── 1. as camadas que o motor do jogo grava ─────────────────────────────
 PRE = 3.0  # (s) o som dos planos começa antes do clipe: os laços (fogo, vento, corrente) já chegam soando
@@ -190,12 +215,12 @@ def jobs():
     R0 = T['reveal'] - 1.0
     dr = [QUIETO, [0, 'ambient', [{**POCO, 'wind': 0, 'size': 1}]]]
     t = T['reveal']
-    while t < T['logo'] + 0.5:
+    while t < T['fim3'] + 0.5:
         dr.append([r4(t - R0), 'note', ['contrabass', 33, r4(t - R0), 0.5, {'fadeIn': 1.2, 'fadeOut': 1.4, 'verb': 0.8, 'toMusic': False}]])
         dr.append([r4(t + 0.35 - R0), 'note', ['choir_aahs', 45, r4(t + 0.35 - R0), 0.3, {'fadeIn': 1.3, 'fadeOut': 1.4, 'verb': 0.9, 'pan': -0.2, 'toMusic': False}]])
         dr.append([r4(t + 0.8 - R0), 'note', ['choir_aahs', 52, r4(t + 0.8 - R0), 0.22, {'fadeIn': 1.3, 'fadeOut': 1.4, 'verb': 0.9, 'pan': 0.2, 'toMusic': False}]])
         t += 2.6
-    J['revela_grave'] = {'secs': T['logo'] - R0 + 3, 'seed': 806, 'music': False, 'dry': True, 'tick': TICK, 'ops': dr}
+    J['revela_grave'] = {'secs': T['fim3'] - R0 + 3, 'seed': 806, 'music': False, 'dry': True, 'tick': TICK, 'ops': dr}
     rf = [QUIETO, [0, 'ambient', [{**POCO, 'wind': 0, 'size': 1}]],
           [r4(T['sopro'] - R0), 'sample', ['gust', 0.11, 0.8, 0, 0.5, 0.1, 900]],
           [r4(T['losango'] - R0), 'note', ['tubular_bells', 57, r4(T['losango'] - R0), 0.1, {'fadeIn': 0.005, 'fadeOut': 3.5, 'verb': 0.9, 'toMusic': False}]]]
@@ -203,7 +228,7 @@ def jobs():
         pan = -0.2 + 0.1 * i
         rf.append([r4(s - R0), 'sample', ['stone_fall', 0.42, 1.6 + 0.05 * (i % 2), 0, 0.45, pan, 0, 1.0, 0.12]])
         rf.append([r4(s + 0.03 - R0), 'sample', ['chalk1' if i % 2 == 0 else 'chalk2', 0.2 if i % 2 == 0 else 0.32, 0.72, 0, 0.35, pan, 2600, 0.3 if i % 2 == 0 else 0.05, 0.24]])
-    J['revela_fx'] = {'secs': T['logo'] - R0 + 3, 'seed': 807, 'music': False, 'dry': True, 'tick': TICK, 'ops': rf}
+    J['revela_fx'] = {'secs': T['fim3'] - R0 + 3, 'seed': 807, 'music': False, 'dry': True, 'tick': TICK, 'ops': rf}
     # ── (v5b) O CORO do fim: as vozes reais (choir_aahs, voice_oohs) numa vogal aberta, nota sobre nota como os acordes da música do jogo
     #    (cada voz renovada a cada 1,9 s, as duas em revezamento: o som não pulsa), e o contrabaixo e as cordas graves por baixo. Os acordes:
     #    no corredor, Lá menor que se abre devagar até o branco; no escuro, só a quinta (lá, mi), um sussurro; na revelação, Ré menor →
@@ -219,7 +244,7 @@ def jobs():
         (T['reveal'] + 1.5, T['top'] - 1.8, [50, 53, 57], [38, 50]),
         (T['top'] - 1.8, T['top'] + 1.2, [46, 50, 53, 58, 62], [34, 46]),
         (T['top'] + 1.2, T['losango'], [53, 57, 60, 65, 69], [29, 53]),
-        (T['losango'], T['logo'] + 0.2, [45, 52, 57, 61, 64, 69, 73], [33, 45, 52]),
+        (T['losango'], T['fim3'] + 0.2, [45, 52, 57, 61, 64, 69, 73], [33, 45, 52]),
     ]
     co = [QUIETO, [0, 'ambient', [{**POCO, 'wind': 0, 'size': 1}]]]
     nt = lambda t, inst, m, v, pan, fi: [r4(t - Q0), 'note', [inst, m, r4(t - Q0), v, {'fadeIn': fi, 'hold': 0.2, 'fadeOut': 1.4, 'verb': 0.85, 'pan': pan, 'toMusic': False}]]
@@ -238,12 +263,58 @@ def jobs():
             while t < b - 0.3:
                 co.append(nt(t, inst, m, 0.34 if k == 0 else 0.16, 0.0 if k == 0 else (0.3 if k % 2 else -0.3), 1.0))
                 t += 1.9
-    J['coro'] = {'secs': T['logo'] - Q0 + 3, 'seed': 901, 'music': False, 'dry': True, 'tick': TICK, 'ops': co}
+    if V6:
+        # (v6) O CORO ABRE com o brilho: sobre o Lá maior que já soa desde o losango (o mesmo, segurado até o corte), entram a quinta de
+        # cima nas vozes (mi 76, as duas vozes, uma de cada lado) e as cordas no alto (lá, dó#, mi), crescendo enquanto o brilho corre a
+        # linha (71,465 → 72,165) e ficando até o corte; quem assenta é o volume (V['coro'])
+        for j, (m, pan) in enumerate(((76, -0.35), (76, 0.35))):
+            inst = 'choir_aahs' if j == 0 else 'voice_oohs'
+            t = T['br1'] + 0.06 * j
+            while t < T['fim3'] - 0.3:
+                co.append([r4(t - Q0), 'note', [inst, m, r4(t - Q0), 0.17, {'fadeIn': 0.7 if t < T['br2'] else 1.0, 'hold': 0.2, 'fadeOut': 1.4,
+                                                                             'verb': 0.9, 'pan': pan, 'toMusic': False}]])
+                t += 1.9
+        for k, m in enumerate((69, 73, 76)):
+            t = T['br1'] + 0.05 * k
+            while t < T['fim3'] - 0.3:
+                co.append([r4(t - Q0), 'note', ['string_ensemble_1', m, r4(t - Q0), 0.1, {'fadeIn': 0.8 if t < T['br2'] else 1.0, 'hold': 0.2,
+                                                                                         'fadeOut': 1.4, 'verb': 0.9, 'pan': (-0.4, 0.0, 0.4)[k], 'toMusic': False}]])
+                t += 1.9
+    J['coro'] = {'secs': T['fim3'] - Q0 + 3, 'seed': 901, 'music': False, 'dry': True, 'tick': TICK, 'ops': co}
+    if V6:
+        # (v6) O BRILHO que corre a frase (71,465 → 72,165, da esquerda para a direita, e assenta em 73,065): a harpa (FluidR3_GM) sobe em
+        # Lá maior, uma nota por trecho da linha, andando no estéreo com a luz; a celesta, baixinho e com a entrada arredondada (nada de
+        # «plim»), dobra as quatro notas de cima com o eco da Casa; quando a luz chega à última letra, a harpa grave rola o acorde (o
+        # Lá maior do coro, embaixo) e um sino tubular, bem de leve, soa o lá: a frase aceita, enquanto o brilho assenta
+        B0 = T['br1'] - 1.0
+        br = [QUIETO, [0, 'ambient', [{**POCO, 'wind': 0, 'size': 1}]]]
+        arp = [64, 69, 73, 76, 81, 85, 88]
+        for k, m in enumerate(arp):
+            t = T['br1'] + k * (T['br2'] - T['br1']) / (len(arp) - 1)
+            pan = round(-0.6 + 1.2 * k / (len(arp) - 1), 3)
+            br.append([r4(t - B0), 'note', ['orchestral_harp', m, r4(t - B0), round(0.2 + 0.015 * k, 3),
+                                            {'fadeIn': 0.004, 'fadeOut': 1.6, 'verb': 0.9, 'echo': 0.12, 'pan': pan, 'toMusic': False}]])
+            if k >= 3:
+                br.append([r4(t + 0.015 - B0), 'note', ['celesta', m, r4(t + 0.015 - B0), 0.07,
+                                                        {'fadeIn': 0.03, 'fadeOut': 1.8, 'verb': 1.0, 'echo': 0.25, 'pan': pan, 'toMusic': False}]])
+        for k, m in enumerate([45, 52, 57, 61, 64]):
+            t = T['br2'] + 0.05 * k
+            br.append([r4(t - B0), 'note', ['orchestral_harp', m, r4(t - B0), 0.22, {'fadeIn': 0.004, 'fadeOut': 1.8, 'verb': 0.9,
+                                                                                     'pan': round(-0.2 + 0.1 * k, 2), 'toMusic': False}]])
+        br.append([r4(T['br2'] + 0.08 - B0), 'note', ['tubular_bells', 69, r4(T['br2'] + 0.08 - B0), 0.06,
+                                                       {'fadeIn': 0.02, 'fadeOut': 2.5, 'verb': 1.0, 'echo': 0.15, 'toMusic': False}]])
+        J['brilho'] = {'secs': T['fim3'] - B0 + 3, 'seed': 903, 'music': False, 'dry': True, 'tick': TICK, 'ops': br}
+        # (v6) O SOPRO DO LOGO: o ar do Poço, o mesmo do preto do começo do trailer (o vento e o ar da sala, como no registro da abertura), e
+        # uma rajada lenta e abafada (a gravação do vento, mais devagar e só os graves) que sobe com o logo e se vai; nada de golpe
+        S0 = T['tum']
+        J['sopro_logo'] = {'secs': LEN - S0 + 1.0, 'seed': 904, 'music': False, 'dry': False, 'tick': TICK,
+                           'ops': [QUIETO, [0, 'ambient', [POCO]],
+                                   [r4(T['logo_in'] - 0.3 - S0), 'sample', ['gust', 0.2, 0.62, 0, 0.5, 0.0, 650]]]}
     # o cinzel na pedra, sozinho (a pedra em cima de pedra, curta; nada tonal)
-    J['cinzel_b'] = {'secs': T['logo'] - Q0 + 3, 'seed': 902, 'music': False, 'dry': True, 'tick': TICK,
+    J['cinzel_b'] = {'secs': T['fim3'] - Q0 + 3, 'seed': 902, 'music': False, 'dry': True, 'tick': TICK,
                      'ops': [QUIETO, [0, 'ambient', [{**POCO, 'wind': 0, 'size': 1}]]] +
                             [[r4(s - Q0), 'sample', ['stone_fall', 0.3, 1.6 + 0.05 * (i % 2), 0, 0.45, -0.2 + 0.1 * i, 0, 1.0, 0.12]] for i, s in enumerate(SYMS)]}
-    return J, dict(P0=P0, F0=F0, R0=R0, Q0=Q0)
+    return J, dict(P0=P0, F0=F0, R0=R0, Q0=Q0, B0=T['br1'] - 1.0 if V6 else 0, S0=T['tum'] if V6 else 0)
 
 
 MUSIC_SEED = 101  # (escolhida entre dez: corridas de harpa nos primeiros mecanismos, a harpa grave e quieta sob a frase que acende e o sino)
@@ -330,7 +401,8 @@ def mus_coda():
     return [x for x in NOTAS['musica'] if x[1] == 'scheduleCoda'][0][2][0]
 
 
-BUS = {k: np.zeros((2, N)) for k in ['poco', 'falafx', 'queda', 'baque', 'musica', 'planos', 'fenda', 'sala', 'escuro', 'revela', 'grave', 'cinzel', 'coro', 'logo']}
+BUS = {k: np.zeros((2, N)) for k in ['poco', 'falafx', 'queda', 'baque', 'musica', 'planos', 'fenda', 'sala', 'escuro', 'revela', 'grave', 'cinzel', 'coro', 'logo']
+       + (['brilho', 'sopro'] if V6 else [])}
 
 # 0:00–0:15 · o Poço (o vento e as goteiras), a queda (o ar) e o dado falando
 P0 = BASE['P0']
@@ -348,7 +420,12 @@ k = int(round(T['impact'] * SR))
 BUS['queda'][:, k - len(swx): k] += 0.16 * swx
 # o baque (o corte para o preto) e o baque do logo
 put(BUS['baque'], L['baque'], T['impact'], 1.0, 6.5, fin=0.002, fout=0.3)
-put(BUS['logo'], L['baque'], T['logo_hit'], 1.0, 1.0 + LEN - T['logo_hit'], fin=0.001, fout=0.0)
+if not V6:
+    put(BUS['logo'], L['baque'], T['logo_hit'], 1.0, 1.0 + LEN - T['logo_hit'], fin=0.001, fout=0.0)
+else:
+    # (v6) o TUM: o mesmo baque do começo (o dado na pedra, a pancada grave da queda e o tímpano), no 1º quadro preto, com a cauda solta
+    # no preto; o logo não tem baque (um sopro grave, o ar do Poço, abaixo)
+    put(BUS['logo'], L['baque'], T['tum'], 1.0, 1.0 + LEN - T['tum'], fin=0.0, fout=0.0)
 
 # 0:15–0:50 · A MÚSICA DO JOGO: entra no «Learn it.», fica por baixo dos mecanismos; a coda (o Lá menor) começa quando a porta sobe e a harpa
 # desce junto com o «Go deeper.»; ela some na ponte
@@ -375,15 +452,19 @@ put(BUS['sala'], L['tomada_sala'], f2a[3], f2a[1] + jz[1] + PRE, f2a[1] + jz[1] 
 put(BUS['escuro'], L['tomada_seco'], T['dark'] - 0.02, f2a[1] + jz[1] + PRE + (T['dark'] - 0.02 - f2a[3]), f2a[2] + jz[1] + PRE + 0.2, fin=0.02, fout=0.4)
 put(BUS['escuro'], L['tomada_seco'], f2b[3], f2b[1] + jz[1] + PRE, f2b[2] + jz[1] + PRE, fin=0.02, fout=0.0)
 R0 = BASE['R0']
-if not args.v5b:
+if not V5B:
     put(BUS['revela'], L['tomada_f3'], f3[3], f3[1] + jz[2] + PRE, f3[2] + jz[2] + PRE, fin=0.0, fout=0.0)
-    put(BUS['grave'], L['revela_grave'], T['reveal'] - 0.2, T['reveal'] - 0.2 - R0, T['logo'] - R0, fin=0.0, fout=0.0)
-    put(BUS['cinzel'], L['revela_fx'], T['reveal'] - 0.2, T['reveal'] - 0.2 - R0, T['logo'] - R0, fin=0.0, fout=0.0)
+    put(BUS['grave'], L['revela_grave'], T['reveal'] - 0.2, T['reveal'] - 0.2 - R0, T['fim3'] - R0, fin=0.0, fout=0.0)
+    put(BUS['cinzel'], L['revela_fx'], T['reveal'] - 0.2, T['reveal'] - 0.2 - R0, T['fim3'] - R0, fin=0.0, fout=0.0)
 else:
     # (v5b) sem o `altarGlow`, a escrita que acende, o sino e o sopro: o coro, e o cinzel na pedra
     Q0 = BASE['Q0']
-    put(BUS['coro'], L['coro'], T['f1'] - 0.3, T['f1'] - 0.3 - Q0, T['logo'] - Q0, fin=0.0, fout=0.0)
-    put(BUS['cinzel'], L['cinzel_b'], T['reveal'], T['reveal'] - Q0, T['logo'] - Q0, fin=0.0, fout=0.0)
+    put(BUS['coro'], L['coro'], T['f1'] - 0.3, T['f1'] - 0.3 - Q0, T['fim3'] - Q0, fin=0.0, fout=0.0)
+    put(BUS['cinzel'], L['cinzel_b'], T['reveal'], T['reveal'] - Q0, T['fim3'] - Q0, fin=0.0, fout=0.0)
+if V6:
+    B0, S0 = BASE['B0'], BASE['S0']
+    put(BUS['brilho'], L['brilho'], T['br1'] - 0.5, T['br1'] - 0.5 - B0, T['fim3'] - B0, fin=0.0, fout=0.0)
+    put(BUS['sopro'], L['sopro_logo'], T['tum'], 0.0, LEN - S0, fin=0.0, fout=0.0)
 
 # ───────────────────────────── 3. os volumes por trecho ─────────────────────────────
 GB = {'sala': -1.5, 'escuro': -1.5, 'cinzel': -4.0, 'coro': 0.0}
@@ -392,6 +473,7 @@ G = {  # (dB) o equilíbrio entre as camadas
     'poco': -2.0, 'falafx': 9.0, 'queda': 3.0, 'baque': 0.0, 'musica': -2.0, 'planos': 0.0, 'fenda': -2.0, 'sala': 3.0, 'escuro': 3.0,
     'revela': -12.0, 'grave': -10.0, 'cinzel': 3.0, 'logo': 0.0,
 }
+BRILHO_DB, SOPRO_DB, TUM_DB = 4.0, -5.0, 0.0  # (v6) o brilho (harpa, celesta, sino), o sopro do logo, o TUM
 V = {k: np.ones(N) for k in BUS}
 # o Poço: baixinho no preto; o vento sobe um pouco na queda e cala depois do baque (o texto no quase silêncio); volta no A2
 V['poco'] = env_db([(0, -60), (0.35, -6), (T['a1'], -6), (T['impact'] - 0.4, -3), (T['impact'], -3), (T['impact'] + 0.05, -14),
@@ -403,21 +485,36 @@ V['musica'] = env_db([(lr - 0.1, -60), (lr + 0.25, -14), (lr + 0.9, -1.5), (T['b
 V['fenda'] = env_db([(T['deeper'], -60), (T['deeper'] + 0.8, -24), (T['c1'] - 0.2, -2), (T['c1'] + 1.0, 0), (T['f1'] - 0.3, 0), (T['f1'] + 0.2, -60)])
 # o grave da revelação: nasce do silêncio com a linha de luz, cresce com a luz do poço, e é cortado seco com a imagem
 V['grave'] = env_db([(T['reveal'], -60), (T['reveal'] + 0.3, -30), (T['reveal'] + 2.6, -6), (T['ecos'], -4), (T['top'], -3),
-                     (T['sopro'] + 1.0, 0), (T['losango'], 0), (T['line'], -3), (T['logo'] - 0.006, -3), (T['logo'], -90)])
+                     (T['sopro'] + 1.0, 0), (T['losango'], 0), (T['line'], -3), (T['fim3'] - 0.006, -3), (T['fim3'], -90)])
 # o dado falando: o giz dos glifos na frente; o pouso do dado (o `put`, forte no jogo) fica do tamanho dele
 pu = sync('put', 'A2')[0]
 V['falafx'] = env_db([(0, 0), (pu - 0.1, 0), (pu - 0.05, -22), (pu + 0.6, -22), (pu + 0.7, 0)])
 V['escuro'] = env_db([(0, 0), (T['tremor'] - 0.05, 0), (T['tremor'], -3), (SILENCE_TREMOR - 0.33, -3), (SILENCE_TREMOR, -60)])
-V['revela'] = env_db([(0, 0), (T['logo'] - 0.006, 0), (T['logo'], -90)])
+V['revela'] = env_db([(0, 0), (T['fim3'] - 0.006, 0), (T['fim3'], -90)])
 V['cinzel'] = V['revela']
 V['coro'] = env_db([(T['f1'] - 0.3, -60), (T['f1'] + 0.6, -25), (T['f1'] + 2.5, -19), (T['dark'] - 0.9, -10), (T['dark'] - 0.05, -9),
                     (T['dark'] + 0.25, -22), (SILENCE_TREMOR - 0.35, -23), (SILENCE_TREMOR, -60), (T['reveal'], -40), (T['reveal'] + 0.8, -15),
-                    (T['top'] - 1.8, -9), (T['top'] + 1.2, -6), (T['losango'] - 0.3, -2), (T['losango'] + 0.4, 0), (T['logo'] - 0.006, 0), (T['logo'], -90)])
-if args.v5b:
+                    (T['top'] - 1.8, -9), (T['top'] + 1.2, -6), (T['losango'] - 0.3, -2), (T['losango'] + 0.4, 0), (T['fim3'] - 0.006, 0), (T['fim3'], -90)])
+if V6:
+    # (v6) o coro não corta antes da frase acabar: segura o Lá maior inteiro até o brilho; ABRE (+1,5 dB) enquanto o brilho corre a linha,
+    # ASSENTA com ele (−0,5 dB em 73,065) e é cortado seco no quadro preto (4 ms, sem estalo)
+    V['coro'] = env_db([(T['f1'] - 0.3, -60), (T['f1'] + 0.6, -25), (T['f1'] + 2.5, -19), (T['dark'] - 0.9, -10), (T['dark'] - 0.05, -9),
+                        (T['dark'] + 0.25, -22), (SILENCE_TREMOR - 0.35, -23), (SILENCE_TREMOR, -60), (T['reveal'], -40), (T['reveal'] + 0.8, -15),
+                        (T['top'] - 1.8, -9), (T['top'] + 1.2, -6), (T['losango'] - 0.3, -2), (T['losango'] + 0.4, 0), (T['br1'], 0),
+                        (T['br2'], 1.5), (T['br3'], -0.5), (T['fim3'] - 0.004, -0.5), (T['fim3'], -90)])
+    V['brilho'] = env_db([(0, 0), (T['fim3'] - 0.004, 0), (T['fim3'], -90)])
+    # o sopro: nada no preto (só a cauda do TUM); sobe com o logo, some antes do «Coming soon» assentar e bem antes do fim
+    V['sopro'] = env_db([(T['logo_in'] - 0.2, -90), (T['logo_in'] + 0.1, -30), (T['logo_in'] + 0.9, 0), (T['soon'] + 0.3, -3),
+                         (LEN - 1.2, -40), (LEN - 0.6, -90)])
+if V5B:
     G.update({'sala': GB['sala'], 'escuro': GB['escuro'], 'cinzel': GB['cinzel'], 'coro': GB['coro']})
 else:
     G['coro'] = 0.0
 V['logo'] = env_db([(0, 0), (LEN - 1.4, 0), (LEN - 0.25, -90)])
+if V6:
+    # o TUM no preto: a cauda dele (o tímpano) se vai sozinha; só é empurrada um pouco para baixo até o logo, para o preto ser quase silêncio
+    V['logo'] = env_db([(0, 0), (T['tum'] + 0.4, 0), (T['logo_in'], -6), (T['logo_in'] + 1.5, -20), (LEN - 1.4, -40), (LEN - 0.25, -90)])
+    G.update({'brilho': BRILHO_DB, 'sopro': SOPRO_DB, 'logo': TUM_DB})
 
 # ───────────────────────────── 4. masterização: −14 LUFS integrado, pico real ≤ −1 dBTP ─────────────────────────────
 # A música fica num canal e os efeitos (e o ambiente) no outro. Os golpes dos efeitos (o dado batendo, o fogo pegando, a pedra) têm ataques muito
@@ -430,14 +527,15 @@ FX_TETO = -2.0  # (dBFS, depois do ganho final)
 NIV = {}  # (para conferir: o nível de cada camada, em dB RMS, a cada 0,1 s)
 fxs = np.zeros((2, N))
 mus = np.zeros((2, N))
+cor = np.zeros((2, N))
 for k, B in BUS.items():
     if k == 'fenda':
         B = highpass(B, 160, 2)  # (o vento frio: sem o ronco grave)
     x = B * V[k] * 10 ** (G[k] / 20)
     if k == 'musica':
         mus += x
-    elif k == 'coro':
-        cor = x
+    elif k in ('coro', 'brilho'):  # (o coro e o brilho: o canal dos instrumentos do fim)
+        cor += x
     else:
         fxs += x
     if args.conferir:
@@ -511,7 +609,7 @@ fxs = zero(fxs)
 mus = zero(mus)
 cor = zero(cor)
 rawp = OUT + 'trilha5_mix.f32'
-wav = OUT + ('trilha_v5b.wav' if args.v5b else 'trilha.wav')
+wav = OUT + ('trilha_v6.wav' if V6 else 'trilha_v5b.wav' if args.v5b else 'trilha.wav')
 
 
 def decode2(path):
@@ -538,7 +636,7 @@ def limit_fx(fx, g):
 def master(mix, g):
     """o ganho final e o limitador de pico real (4× a taxa), o fim chegando a zero, os silêncios; devolve as medidas e o resultado"""
     mix.T.astype('<f4').tofile(rawp)
-    af = f'volume={g:.3f}dB,aresample=192000,alimiter=limit={0.78 if args.v5b else 0.81}:attack=1:release=60:level=disabled:latency=1,aresample={SR}'
+    af = f'volume={g:.3f}dB,aresample=192000,alimiter=limit={0.78 if V5B else 0.81}:attack=1:release=60:level=disabled:latency=1,aresample={SR}'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', rawp, '-af', af, '-c:a', 'pcm_s24le', wav], check=True)
     y = decode2(wav)[:, :N]
     if y.shape[1] < N:
@@ -549,7 +647,7 @@ def master(mix, g):
 
 
 I0, TP0, _ = measure_arr(fxs + mus + cor)
-if not args.v5b:
+if not V5B:
     g = LUFS - I0
     for _ in range(3):
         fxl, FXG, NCLIP = limit_fx(fxs + cor, g)
@@ -569,8 +667,10 @@ else:
     # (v5b) tudo antes de 0:49,9 é a MESMA mistura da versão 5 aprovada (os mesmos volumes e o mesmo tratamento dos golpes, com o ganho do
     # limitador dos efeitos guardado no trilha5.json da v5). O coro da revelação, mais alto, soma loudness: para o todo dar −14 LUFS, o ganho
     # final desce um pouco, por igual (a diferença para a v5 vai no relatório)
-    v5 = json.load(open(OUT + 'trilha5.json'))
+    v5 = json.load(open(args.ref or OUT + 'trilha5.json'))
     G_LIM, g = v5['ganho_limitador'], v5['ganho']
+    if V6:
+        g = json.load(open(os.path.join(os.path.dirname(args.ref or OUT + 'trilha5.json'), 'trilha5b.json')))['ganho']  # (parte do ganho da v5b)
     fxl, FXG, NCLIP = limit_fx(fxs, G_LIM)
     cl, _, _ = limit_fx(cor * 10 ** (COROB / 20), G_LIM)  # (o coro passa pelo mesmo teto, sozinho: ele só soa depois de 0:49,9)
     G['coro'] += COROB
@@ -586,7 +686,7 @@ if TP > -1.0:
     sys.exit('o pico real passou de −1 dBTP')  # (o do AAC é conferido abaixo)
 
 # ───────────────────────────── 5. o vídeo com o som ─────────────────────────────
-mp4 = OUT + ('sentenca_trailer_v5b.mp4' if args.v5b else 'sentenca_trailer_v5.mp4')
+mp4 = OUT + ('sentenca_trailer_v6.mp4' if V6 else 'sentenca_trailer_v5b.mp4' if args.v5b else 'sentenca_trailer_v5.mp4')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', D + E['video'], '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac',
                 '-b:a', '256k', '-ar', str(SR), '-movflags', '+faststart', mp4], check=True)
 Im, TPm, _ = measure(['-i', mp4])
@@ -624,6 +724,11 @@ TRECHOS = [('preto (vento e goteiras)', 0, T['a1']), ('a queda (o ar)', T['a1'],
            ('o corredor (F1)', T['f1'], T['dark']), ('o escuro: passos', T['dark'], T['tremor']), ('o tremor', T['tremor'], SILENCE_TREMOR),
            ('silêncio', SILENCE_TREMOR, T['reveal']), ('a revelação', T['reveal'], T['line']), ('a linha talhada', T['line'], T['logo']),
            ('corte seco', T['logo'], T['logo_hit']), ('o logo', T['logo_hit'], LEN)]
+if V6:
+    TRECHOS = TRECHOS[:-3] + [('a linha talhada', T['line'], T['frase']), ('a frase inteira', T['frase'], T['br1']),
+                              ('o brilho corre a linha', T['br1'], T['br2']), ('o brilho assenta', T['br2'], T['tum']), ('o TUM', T['tum'], T['tum'] + 0.6),
+                              ('o preto (a cauda)', T['tum'] + 0.6, T['logo_in']), ('o logo (o sopro)', T['logo_in'], T['soon']),
+                              ('«Coming soon»', T['soon'], LEN)]
 for nome, a, b in TRECHOS:
     REP['trechos'][nome] = [round(a, 3), round(b, 3), *(lufs_win(a, b) or [None])]
 for a, b in ZERO:
@@ -652,11 +757,30 @@ EV = [('o baque', T['impact']), ('o dado pousa (A2)', sync('put', 'A2')[0]), ('B
       ('B6 a frase acende', sync('glyph', 'B6')[0]), ('B7 o sino', sync('sino', 'B7')[0]), ('B8 a tecla', sync('piece', 'B8')[0]),
       ('B9 o eco', sync('echoBorn', 'B9')[0]), ('B10 a porta', T['door']), ('C1 passo', sync('step:stone', 'C1')[0]),
       ('o tremor', T['tremor']), ('a revelação (altarGlow)', sync('altarGlow', 'F3')[0])] + \
-     [(f'símbolo {i + 1}', s) for i, s in enumerate(SYMS)] + [('o baque do logo', T['logo_hit'])]
+     [(f'símbolo {i + 1}', s) for i, s in enumerate(SYMS)] + ([('o brilho: 1ª nota da harpa', T['br1']), ('o brilho chega ao fim (o acorde)', T['br2'])] if V6 else
+                                                              [('o baque do logo', T['logo_hit'])])
 for nome, t in EV:
     o, d = onset(t)
     REP['eventos'][nome] = {'edl': round(t, 3), 'ataque': o, 'dif_ms': None if o is None else round((o - t) * 1000), 'subida_db': d}
-json.dump(REP, open(OUT + ('trilha5b.json' if args.v5b else 'trilha5.json'), 'w'), ensure_ascii=False, indent=1)
+if V6:
+    # o corte e o TUM: o coro cortado (o que soa nos 4 ms antes do quadro preto), o ataque do TUM (o 1º bloco de 1 ms acima de −30 dBFS a
+    # partir do corte) e em que QUADRO ele cai; o pico dele; o preto (a cauda) e o fim
+    def dbmax(a, b):
+        s_ = y[:, int(round(a * SR)): int(round(b * SR))]
+        return round(20 * np.log10(np.abs(s_).max() + 1e-12), 1)
+    i0 = int(round(T['tum'] * SR))
+    blk = np.abs(y[:, i0: i0 + SR // 2]).max(0)
+    h = SR // 1000
+    lv = 20 * np.log10(blk[: len(blk) // h * h].reshape(-1, h).max(1) + 1e-12)
+    j = int(np.argmax(lv > -30))
+    at = T['tum'] + j / 1000
+    TUMCHK = {'quadro_preto': int(round(T['tum'] * FPS)), 'corte_s': round(T['tum'], 4), 'coro_antes_do_corte_dbfs': dbmax(T['tum'] - 0.1, T['tum'] - 0.004),
+              'ataque_s': round(at, 4), 'ataque_quadro': int(at * FPS), 'ataque_ms_depois_do_corte': j, 'pico_tum_dbfs': dbmax(T['tum'], T['tum'] + 0.4),
+              'preto_cauda_max_dbfs (de +0,6 s ao logo)': dbmax(T['tum'] + 0.6, T['logo_in']), 'no_logo_dbfs': dbmax(T['logo_in'], T['logo_in'] + 0.1),
+              'sopro_max_dbfs': dbmax(T['logo_in'], LEN - 0.25)}
+    REP['tum'] = TUMCHK
+    print('o corte e o TUM:', TUMCHK)
+json.dump(REP, open(OUT + ('trilha6.json' if V6 else 'trilha5b.json' if args.v5b else 'trilha5.json'), 'w'), ensure_ascii=False, indent=1)
 if args.conferir:
     # quanto o limitador tirou (o pior de cada 10 ms, onde passa de 1 dB)
     pre = (mix * 10 ** (g / 20)).mean(0)
