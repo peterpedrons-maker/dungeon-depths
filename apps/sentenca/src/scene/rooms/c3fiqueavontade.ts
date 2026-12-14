@@ -594,6 +594,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
   let ditoPassos = 0;
   let chegou = false; // (ele já disse o número dele)
   let feliz = false;
+  let pensouContente = false; // (narrador, §208: o pensamento depois da 1ª conta redonda dele, uma vez)
   const head: HeadDraw = { n: 0, prev: -1, since: -10, now: 0, feliz: false };
   const setHead = (n: number, now: number, force = false) => {
     if (n === head.n && !force) return;
@@ -633,8 +634,8 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Fique à Vontade', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    // (PROVISÓRIA, para o narrador: o lugar e o clima, sem dizer o que acontece)
-    subtitle: T('A sala de espera de alguém.', "Someone's waiting room.", 'La sala de espera de alguien.'),
+    // (narrador, §208: a luz de casa deixada acesa para quem chega; quem acendeu, a legenda não diz. A s2 já era «Uma sala de espera.»)
+    subtitle: T('Deixaram a luz acesa.', 'Someone left the light on.', 'Dejaron la luz encendida.'),
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -756,6 +757,11 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
           } else if (a > fala.d.length * DIGITO + 0.5) {
             feliz = redondo(fala.d);
             fala = null;
+            // (narrador, §208) a leitura errada do jogador: ele fica contente com a conta, não com quem chegou. Não diz o número nem o que ele conta
+            if (feliz && here && !pensouContente) {
+              pensouContente = true;
+              ctx.say([{ who: 'thought', text: T('Parece contente de me ver.', 'Looks happy to see me.', 'Parece contento de verme.') }], { block: false });
+            }
             setHead(passos % 6, t);
           }
           lt = Math.min(lt + dt, HOLD_FREEZE);

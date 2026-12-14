@@ -84,10 +84,10 @@ export function fixedChain(kit: Kit, mat: THREE.Material, pts: THREE.Vector3[]) 
 // UMA CORRENTE QUE CORRE (cenógrafo, 13/12): os elos andam pelo caminho quando a máquina se mexe (a placa afunda, o contrapeso desce), em vez de
 // uma corrente parada esticada. Um desenho só (InstancedMesh): `set(pontos, desvio)` põe um elo a cada passo ao longo do caminho, deslocados de
 // `desvio` metros (o quanto a corrente correu); os elos que saem do caminho somem nas pontas (a guia no chão, a roldana, o contrapeso).
-export function runChain(kit: Kit, mat: THREE.Material, o: { link?: number; thick?: number; max?: number } = {}) {
+export function runChain(kit: Kit, mat: THREE.Material, o: { link?: number; thick?: number; max?: number; seg?: number } = {}) {
   const link = o.link ?? 0.14;
   const sp = link * 0.78;
-  const base = new THREE.TorusGeometry(link * 0.32, o.thick ?? 0.03, 4, 8).scale(1, 1.55, 1);
+  const base = new THREE.TorusGeometry(link * 0.32, o.thick ?? 0.03, 4, o.seg ?? 8).scale(1, 1.55, 1); // (`seg`: as voltas do elo; 6 basta no pixel e corta 1/4 dos triângulos das correntes longas)
   const max = o.max ?? 140;
   const im = new THREE.InstancedMesh(base, mat, max);
   im.frustumCulled = false;

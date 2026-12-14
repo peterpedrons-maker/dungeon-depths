@@ -10133,3 +10133,140 @@ Varanda 387 e 59 mil); o tempo de quadro passa do orçamento aqui como em todas 
 - **[enigmista]** a gema do ábaco (o gancho acima); a fala «conta os erros» de HISTORIA.md não entrou (sala sem puzzle).
 - **[Pedro]** ligar o atalho (os três itens acima, na sala do capítulo 2). E dizer se a escada de 1,4 m (mais estreita que os 1,5 m das
   passagens) está boa para subir no celular: andei nela com o teclado.
+
+## 207. A arte de Pela Metade e de Pendurada: o vazio da fenda, a máquina que se lê e as luzes lá embaixo (cenógrafo, 13/12)
+
+**O pedido.** A arte das salas 9 e 11 do capítulo 3 (o que o `enigmista` pediu em §204 e §205), sem mexer em puzzle. Os blocos `SALA` das duas não
+mudaram (os verificadores leem deles); nenhuma posição, altura, curso, tempo, alcance ou regra mudou, e na s9 a constelação é a mesma (o lugar e a
+mira de cada furinho vêm de `constelacaoFenda.js`, intocado). Os textos `T(...)` são do narrador (§208), que trabalhou ao mesmo tempo: não mexi.
+
+**A luz das duas (a régua de §202).** As duas estavam quentes e marrons (quatro tochas de enfeite em cada uma). Saíram todas. O quente agora é só o
+que conta: na s9, a lanterna de Q lá no norte da galeria, a da grua sobre R e a língua, e a da porta; na s11, a lanterna da cabine (a máquina é o
+foco: do túnel se vê a gaiola acesa no fim do passadiço) e, lá embaixo, as lanternas do fundo. O resto é o frio da fenda. A lanterna é uma peça
+nova de `c3miudos.ts` (`lanterna`: a gaiola da porta de Ninguém em Casa, de braço ou pendurada, com a caixa para o dado).
+
+**s9 · Pela Metade.** *A intenção:* o lugar onde a ponte de pedra acaba no meio e alguém pendurou a metade de lá numa máquina; o vazio de 16 m
+embaixo é o momento de parar e olhar. *O que mudou* (`rooms/c3pelametade.ts`):
+- **a máquina que se lê:** a corrente de R sobe pela GRUA do pilar (um braço da cabeça do pé do norte, com escora e roldana) e desce ao TAMBOR,
+  deitado sobre a beira do pilar entre dois mancais; o tambor enrola as quatro correntes da laje, que correm por baixo de duas vigas penduradas e
+  descem pelas roldanas (agora em cima de cada canto) até os olhais da laje. **Tudo corre:** os elos andam com a laje, o tambor gira, a corrente
+  de R desce na mesma medida e a de Q corre no canal quando a língua anda (`runChain` com `seg`, as voltas do elo: 6 bastam no pixel). O pórtico
+  ganhou colares onde os pés saem dos parapeitos, sapatas, mãos-francesas e rebites. Escoras e tambor ficam acima de 4 m e fora do cone da
+  constelação;
+- **a laje** é a metade de lá da ponte: o mesmo lajeado em cima, cantaria lavrada nos lados, o rasgo forrado de cantoneira de ferro (foi feito,
+  não quebrou), as pontas calçadas de ferro, os quatro olhais e as longarinas embaixo. Um lote, no grupo que anda;
+- **a língua lê como barra de ferro:** os lados de ferro escuro (a espessura se vê), o tampo de ferro, as duas quinas polidas claras (duas linhas:
+  barra, não tábua), a alma e a aba embaixo, rebites e a ponta chanfrada; a BOCA no pilar emoldurada de ferro com a soleira gasta. A caixa, o tampo
+  onde o dado pousa e o curso são os mesmos;
+- **o canal de Q:** o fundo escuro entre duas guias de pedra rentes ao piso, as roldaninhas nas dobras e a corrente que corre;
+- **o vazio:** o pilar desce 16 m com fiadas lavradas a cada 4 m e a sapata na rocha; a galeria é uma bancada pendurada na parede leste, com as
+  mísulas que a seguram e o forro embaixo; no fundo, o entulho e as aduelas lavradas do arco que caiu; a NÉVOA em dois andares (de -9 a -13, abaixo
+  da laje mais baixa e de toda luz da constelação) e um brilho frio de pedra molhada lá embaixo (sem luz de verdade); e, de vez em quando, uma
+  **gota** se forma embaixo da galeria e cai os 16 m até sumir na névoa (`gotas`, no shader, um desenho);
+- **a constelação:** a luz no fundo do furinho RESPIRA (cada uma no seu tempo, 88 a 100%) e tem um halo pequeno em losango, somado: lê como luz, não
+  como pixel aceso. Os furinhos ficaram como estavam, escuros, **de propósito** (se ficassem mais visíveis, o desenho se leria de outros lugares,
+  §204). Conferido no navegador, do meio da laje: **nenhum dos 64 lumes tapado** por peça nova (um raio do olho até cada luz);
+- **as casas da gema** (as de Arrepio, §202): a pedra lisa com as covinhas talhadas, a moldura lavrada por fora, o peitoril com o pó de giz de quem
+  tentou. A lanterna da porta pende do teto do nicho, por cima do arco, a 2,8 m das casas e do nicho da gema (o giz não lê dourado); uma luz fria
+  e calma nas casas;
+- o desgaste da entrada à cabeça e ao pilar, da entrada a Q e da laje à porta.
+
+**s11 · Pendurada.** *A intenção:* uma descida de verdade pela parede da fenda, numa gaiola pendurada como o prato de uma balança; do passadiço,
+o escuro e, lá embaixo, umas luzes. *O que mudou* (`rooms/c3pendurada.ts`):
+- **lá embaixo, umas luzes:** três lanternas em postes no entulho do fundo, ao longo da fenda (no norte, no meio e perto do portão), com a poça de
+  luz no chão, e duas no portão; a névoa baixa em volta. Do guarda-corpo do passadiço elas se veem 14 m abaixo, olhando ao longo da fenda (a fenda
+  é estreita: as de longe leem melhor que a de baixo);
+- **a cabine:** as quatro hastes do teto sobem dos cantos até o OLHAL da canga, de onde a corrente sai (a cabine pende de um ponto só), mãos-
+  francesas nos cantos de cima, rodapé de chapa nos guarda-corpos; o **PEQUENO** embaixo da grade é agora a pedra aferida clara do capítulo 2 (o
+  tamanho do P de lá, 0,3 m, com o fundo de luz própria fraco) presa por duas cintas: de dentro, lê entre as barras. A grade do chão não mudou (o
+  vão é a regra). A lanterna é uma gaiola com o vidro aceso e o brilho no ar, e anda com a cabine;
+- **o painel:** a moldura de ferro, o poço escuro atrás de cada tecla e a cara da tecla clara, gasta de dedo; **a tecla afundada escurece** (fica na
+  sombra do poço). Teclas, glifos e toque nos mesmos lugares;
+- **o cesto e o lastro:** as pedras GRANDE são a pedra aferida clara (0,42 m, o G do capítulo 2), cada uma com duas cintas e assentada um nada
+  torta; a borda de cima do cesto, gasta e clara, para o cesto VAZIO ler no escuro do poço; a luz fria do meio do poço (onde os dois se cruzam)
+  mais forte;
+- **a roda:** dois aros com o canal da corrente, oito raios, dezesseis dentes que se veem girar, o cubo e o eixo;
+- **o nicho A:** quem esperava deixou a lanterna de gaiola APAGADA no prego (com a fuligem velha em cima), o cobertor dobrado na ponta do banco e
+  a tigela no chão. Nada é peça;
+- **a fresta (a p31):** era um plano preto opaco na face da cantaria, e a folha ficava atrás dele (não se via). Agora a cantaria se abre num
+  RECESSO de verdade (0,24 × 1,0 m, 0,28 de fundo, sombra funda nos lados): de perto, com a lanterna da cabine, se vê o papel claro lá dentro; de
+  longe, só a racha. Onde e quando se pega a folha não mudou;
+- **desempenho:** os grupos que andam (a cabine, o cesto, as pedras, as cinco grades, a roda) viraram um desenho por material (`fundir`).
+
+**Desempenho** (`verify_desempenho --salas 53-55`, celular emulado, CPU 4×): Pela Metade 217 chamadas e 59 mil triângulos (eram 211 e 42 mil: as
+correntes que correm), Pendurada **166 chamadas** (eram 215) e 49 mil; 16 luzes e 1 sombra, como antes. O quadro estoura no SwiftShader como em
+todas as salas do capítulo; sem celular de verdade, não medi o quadro real.
+
+**Testes.** `npx tsc`; `npm run build`; `verify_c3_pelametade` e `verify_c3_pendurada` (OK); `verify_colisao --cap3 --sala 53|55 --resolvidas`
+(nenhum buraco, depois de pôr o peitoril das casas nos `rects` e marcar o forro da galeria como fora do alcance); `npm run verificar` sem `--tudo`
+e `verify_i18n` (tudo certo, nenhum texto novo). **As duas soluções, no navegador** (servidor na 5401, derrubado no fim): s9 (o Peso em Q, o eco em
+Q, o Peso na língua, o eco na língua: a língua recolhe e o eco fica no ar; o Peso em R: a laje sobe e encosta; atravessar andando com W:
+resolvida); s11 (ZERO; o dado no cesto no cruzamento; o eco logo, diante de B: pendurada a 7,1 m, a grade de B abre; o dado em B; UM; o eco em B;
+o dado em T; ZERO; tentar abrir: resolvida), e a recusa (tentar abrir sem as placas: a sala volta ao começo). Capturas no PC (1280 × 720) e no
+celular (844 × 390, com toque), de vários pontos.
+
+**Riscos e para depois.**
+- **[enigmista]** conferir quatro coisas que mudam o que o jogador LÊ (nenhuma muda regra, lugar ou tempo): (1) s9, a língua lê muito mais como
+  barra de ferro (o pedido) e a lanterna de Q chama o olho para o norte da galeria (já havia uma luz quente ali); (2) s11, o cesto vazio e o PEQUENO
+  leem melhor no escuro (a informação é a mesma; «nada diz que o cesto é a outra metade» continua: só se vê melhor o que já estava lá); (3) s11, a
+  tecla afundada agora escurece; (4) s11, a folha da fresta agora se vê de perto (antes não se via).
+- **[enigmista] Achado, sem mexer:** a bandeja do cesto (`bandejaSurf`) é um plano de um lado só, virado para cima: a mira só acerta a bandeja com
+  ela ABAIXO dos olhos (a cabine a partir de ~6,9 m). Na prática a janela de pôr o dado no cesto é ~6,9 a ~7,9 m (≈1,7 s descendo), não ~5,8 a
+  ~7,9 como em §205; dá para resolver (fiz no navegador), mas a régua de execução (L0) deveria contar com essa janela, ou a bandeja virar de dois
+  lados (é com o enigmista).
+- **[sonoplasta]** o tambor da s9 (gira com a laje), as gotas que caem na névoa (um pingo longe, de vez em quando), as lanternas do fundo da s11.
+- A névoa do fundo da s9 são sprites (`mistBank`): de muito perto do parapeito, olhando reto para baixo, um véu pode parecer chapado.
+
+## 208. Os textos de Pela Metade, Fique à Vontade e Pendurada, e a folha p31 (narrador, 13/12)
+
+**O pedido.** As legendas das salas 9, 10 e 11 do capítulo 3 (atrás de `?cap3=1`; eram provisórias, §204 a §206), a folha p31 no segredo da fresta
+da s11 (§205) e poucos pensamentos, nos três idiomas. Regra do Pedro: nomes e legendas abstratos, só o lugar e o clima, nunca o que fazer. Nenhuma
+regra, solução, posição, tempo ou arte mudou; os pensamentos são gatilhos de poucas linhas no `update`, como os da §196 e da §203.
+
+**As legendas** (conversam com o nome dela, que vem em cima):
+| sala | antes (provisória) | agora pt | en | es |
+|---|---|---|---|---|
+| 9 · Pela Metade | Nem cá, nem lá. | **Nem cá, nem lá.** (fica) | Neither here nor there. | Ni aquí ni allá. |
+| 10 · Fique à Vontade | A sala de espera de alguém. | **Deixaram a luz acesa.** | Someone left the light on. | Dejaron la luz encendida. |
+| 11 · Pendurada | Lá embaixo, umas luzes. | **Lá embaixo, umas luzes.** (fica) | Down below, a few lights. | Allá abajo, unas luces. |
+- A da s9 fica: é a ponte que não chega a lado nenhum, dita como se diz nos três idiomas, e responde ao nome (Pela Metade · Halfway · A Medio Camino)
+  sem repeti-lo. Não aponta o eco nem a laje.
+- A da s10 mudou: a s2 já era «Uma sala de espera.», e «alguém» é palavra de história (o boato). A luz deixada acesa é o gesto de casa para quem
+  chega (rima com a hospitalidade do nome, Fique à Vontade · Make Yourself at Home · Como en Casa) e deixa a pergunta de quem acendeu sem fazê-la; é
+  o lampião do balcão, o ponto quente da sala (§206). Não diz o Contador.
+- A da s11 fica: é o momento da sala (o vazio ao lado, as luzes do fundo; o cenógrafo precisa delas à vista do passadiço, §205). E agora a p31
+  lê as mesmas luzes de outro jeito (abaixo).
+
+**A folha p31** (`story/herpages.ts`; força 0; aparece sozinha no gancho `FRESTA`/`PAGE` que o `enigmista` deixou em `c3pendurada.ts`):
+«Fiquei pendurada no escuro, nem sei quanto tempo. / As luzes lá de baixo pareciam uma cidade de noite. / Procurei a minha rua.» · «I was left
+dangling in the dark. I don't know how long. / The lights down below looked like a city at night. / I looked for my street.» · «Me quedé colgada en
+la oscuridad, no sé cuánto tiempo. / Las luces de allá abajo parecían una ciudad de noche. / Busqué mi calle.» (12 / 12 / 11 linhas de 16 letras,
+medidas com o `wrap` do caderno).
+- É dela que vem o nome da sala, como a p28, a p29 e a p30 (nos três: Pendurada, Dangling, Colgada).
+- O fio do capítulo nas folhas: ela recebe visitas (p28), escolhe o domingo (p29), acha a própria letra (p30), procura a própria rua (p31). O lá
+  fora indo embora, sem ninguém dizer. Responde ao pensamento da s8 («Nem sei onde eu moro.»): ela ainda lembra que tinha uma rua; ele, nem isso (B8).
+- **Erro plantado, de leve:** não há cidade; são as luzes do fundo da fenda, aonde a cabine leva (as salas 12 e 13). O caderno não corrige; o fundo,
+  sim, quando ele chegar lá.
+- A legenda do jogador ao entrar («Lá embaixo, umas luzes.») e a folha dela olham as mesmas luzes: ela viu antes, e leu outra coisa.
+- Não para no meio (a p30 parou; três seguidas parando cansariam). Nada do puzzle: nem cabine, nem eco, nem cesto, nem painel, nem como chegou à
+  fresta. **Força 0** (E2): não fala do Escrivão nem do Contador. (Na 2ª passagem dela o Contador ainda não existia: o 5º Escrivão só vira eco
+  quando ela pergunta, B3; por isso nenhuma folha dela pode falar dele.)
+
+**Os pensamentos** (`{ block: false }`, uma vez cada):
+| onde | quando | pt | en | es |
+|---|---|---|---|---|
+| 9 · Pela Metade | a 1ª vez na ponta do pilar, diante do vão (sala por resolver) | Acaba no meio. Como as frases dela. | It just stops. Like her sentences. | Se corta en el medio. Como las frases de ella. |
+| 10 · Fique à Vontade | quando o Contador acaba de dizer o número dele na chegada e fica contente | Parece contente de me ver. | Looks happy to see me. | Parece contento de verme. |
+| 11 · Pendurada | a 1ª vez que a cabine começa a descer com ele dentro | O estômago ficou lá em cima. | My stomach stayed up top. | El estómago se quedó arriba. |
+- **s9:** de propósito NÃO no instante em que o eco fica no ar (o pedido sugeria): um pensamento ali confirmaria o passo-chave da solução, e é dica.
+  Na ponta do pilar ele é só o momento de parar e olhar. Liga a ponte ao que ele leu (o relato, a p26, a p30 param no meio); não diz que os nomes
+  das salas são dela. «Se corta» no espanhol serve à ponte e à frase; «de ella», nunca «sus» (HISTORIA.md E5).
+- **s10:** a leitura errada do jogador, com humor seco (como o «vieram ver» da p28 ao contrário): o Contador fica contente com a conta redonda, não
+  com quem chegou. Não diz o número, não diz que ele conta passos (isso é dele ensinar, e o ábaco da gema vai depender da base 6). É manso e
+  estranho sem dizer nem um nem outro. Uma só: «conta os erros» (HISTORIA.md F3) continua fora, a sala não tem puzzle.
+- **s11:** de propósito NÃO na 1ª vez que a cabine fica pendurada (o pedido sugeria): seria o aviso de que o passo deu certo. A 1ª descida
+  acontece para todo mundo (é o ZERO do começo) e é o momento do corpo, o vazio ao lado. Não fala do painel, do cesto, do eco nem de parar.
+- Nenhum glifo novo; nada do Contador mudou (ele já fala só em glifos de número, §206).
+
+**Conferido:** `npx tsc`, `verify_i18n` (641 textos), `verify_c3_pelametade`, `verify_c3_pendurada` e `npm run verificar` sem `--tudo` (tudo certo).
+No navegador não foi andado.

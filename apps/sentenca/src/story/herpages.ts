@@ -485,6 +485,23 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p31',
+    where: 'Pendurada (cap. 3, s11; o segredo do enigmista, DESIGN.md §205): no fundo da fresta da cantaria entre o nicho A e o nicho B, que só se alcança com a cabine pendurada ali (`FRESTA` e `PAGE` em c3pendurada.ts)',
+    // (força 0, E2: não fala do Escrivão. É daqui que vem o nome da sala, «Pendurada»: a 1ª linha (nos três: Pendurada, Dangling, Colgada). As luzes
+    // do fundo são as que a legenda do jogador já viu ao entrar («Lá embaixo, umas luzes.»): ela viu primeiro, e leu outra coisa. ERRO PLANTADO, de
+    // leve: não é cidade nenhuma, é o fundo da fenda (os braseiros das salas de baixo, aonde a cabine leva). «Procurei a minha rua» responde ao
+    // pensamento da s8 («Nem sei onde eu moro.»): ela ainda lembra que tinha uma rua; ele, nem isso. O fio do capítulo (p28 a p31): a dona de casa
+    // que recebe visitas, escolhe o domingo, acha a própria letra, procura a própria rua; o lá fora indo embora. Não para no meio (a p30 parou).
+    // Nada do puzzle: nem cabine, nem eco, nem cesto, nem painel. Medida: 12 / 12 / 11 linhas de 16 letras)
+    body: CAP3
+      ? [
+          T('Fiquei pendurada no escuro, nem sei quanto tempo.', "I was left dangling in the dark. I don't know how long.", 'Me quedé colgada en la oscuridad, no sé cuánto tiempo.'),
+          T('As luzes lá de baixo pareciam uma cidade de noite.', 'The lights down below looked like a city at night.', 'Las luces de allá abajo parecían una ciudad de noche.'),
+          T('Procurei a minha rua.', 'I looked for my street.', 'Busqué mi calle.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

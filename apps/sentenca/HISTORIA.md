@@ -558,6 +558,19 @@ folhas muda.
   (s7), «Vizinhança tranquila.» (s8); pensamentos «Agora a luz está perto. O chão, não.» (no meio da ponte sobre o poço; responde ao da s1),
   «Uma resposta.» (s7, a 1ª vez que o eco responde: a s3 era «Sem Resposta») e «Nem sei onde eu moro.» (s8, diante da janela da casa: sem
   passado, B8).
+  A 3ª em segredo, **p31** (s11 «Pendurada», no fundo da fresta entre os nichos A e B, que só se alcança com a cabine pendurada ali; narrador,
+  13/12, `DESIGN.md` §208; força 0, não fala do Escrivão nem do Contador, que na 2ª passagem dela ainda não existia). É dela que vem o nome da sala.
+  Erro plantado de leve: as luzes do fundo da fenda não são cidade nenhuma. «Procurei a minha rua» responde ao «Nem sei onde eu moro.» da s8. O fio
+  das folhas do capítulo: visitas (p28), o domingo (p29), a própria letra (p30), a própria rua (p31); o lá fora indo embora. Medida: 12 / 12 / 11.
+
+  | pt | en | es |
+  |---|---|---|
+  | Fiquei pendurada no escuro, nem sei quanto tempo. / As luzes lá de baixo pareciam uma cidade de noite. / Procurei a minha rua. | I was left dangling in the dark. I don't know how long. / The lights down below looked like a city at night. / I looked for my street. | Me quedé colgada en la oscuridad, no sé cuánto tiempo. / Las luces de allá abajo parecían una ciudad de noche. / Busqué mi calle. |
+
+  **Os textos das salas 9 a 11 (narrador, 13/12; `DESIGN.md` §208):** legendas «Nem cá, nem lá.» (s9), «Deixaram a luz acesa.» (s10), «Lá
+  embaixo, umas luzes.» (s11); pensamentos «Acaba no meio. Como as frases dela.» (s9, na ponta do pilar, diante do vão), «Parece contente de me
+  ver.» (s10, quando o Contador acaba de dizer o número dele: a leitura errada do jogador, ele fica contente com a conta) e «O estômago ficou lá em
+  cima.» (s11, a 1ª descida da cabine com ele dentro). Nenhum pensamento no passo-chave de um puzzle (o eco no ar, a cabine pendurada): seria dica.
   **Os textos das salas 1 a 5 (narrador, 13/12; `DESIGN.md` §196):** legendas «O vento vem de baixo.», «Uma sala de espera.», «Silêncio de
   tribunal.», «Sinos sem igreja.», «Vista para o escuro.»; pensamentos «Luz, lá no fim. Longe demais.» (s1), «Nem me olham.» (s2, perto dos
   bancos), «Calado, como eu.» (s3, a 1ª testemunha que a luz mostra: mudas como ele, B8), «Ele de novo.» (s5, com o Escrivão já riscando do outro

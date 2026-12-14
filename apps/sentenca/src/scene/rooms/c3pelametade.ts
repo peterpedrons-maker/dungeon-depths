@@ -24,15 +24,16 @@ import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
 import { makeGemNiche } from '../firegrid';
-import { mergeInto, rockSheet } from '../rocha';
+import { mergeInto, rockMass, rockSheet } from '../rocha';
 import { planDoors } from '../plan';
 import { lerPontos } from '../gizPontos';
 import { lumes } from '../constelacaoFenda';
 import { WORDS } from '../../story/lexicon';
-import { c3Mats, fixedChain, sheave, stretchChain } from './c3kit';
+import { c3Mats, runChain, sheave } from './c3kit';
+import { casaPontosTexture, ferroGasto, gizPoTexture, gotas, lanterna } from './c3miudos';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
-import { fxDim, share } from '../fx';
+import { fxDim, mistBank, share } from '../fx';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para o NORTE (a direita de quem entra), z +2 na entrada (o LESTE) e -8,5 no fundo do nicho da porta (o oeste); y 0 = o chão
@@ -190,6 +191,10 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
   }
 
   // ══ O PÓRTICO DA LAJE (quatro pés, nas pontas do vão, e as vigas lá em cima) E AS CORRENTES ══
+  // (cenógrafo, §207) A MÁQUINA QUE SE LÊ: a corrente de R sobe pela grua do pilar e desce até o TAMBOR, deitado sobre a beira do pilar; o tambor
+  // enrola as quatro correntes da laje, que vêm por baixo de duas vigas penduradas e descem pelas roldanas até os olhais nos cantos dela. Tudo
+  // corre de verdade quando a laje anda (os elos andam com ela). Nada disto fica entre o meio da laje e as luzes da constelação (as escoras e o
+  // tambor ficam acima de 4 m e fora do cone de ±27°).
   const PX = [VAO.x0 - 0.25, VAO.x1 + 0.25];
   const PZ = [VAO.z1 + 0.15, VAO.z0 - 0.15];
   for (const x of PX)
@@ -197,77 +202,186 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
       B.stone(0.22, PORTICO + 0.2, 0.22, M.iron, x, PORTICO / 2 + 0.1, z);
       boxes.push({ min: V(x - 0.11, 0, z - 0.11), max: V(x + 0.11, PORTICO + 0.2, z + 0.11) });
       rects.push([x - 0.11, z - 0.11, x + 0.11, z + 0.11]);
+      // o colar onde o pé sai da capa do parapeito, a sapata da cabeça e as duas escoras (mãos-francesas) até as vigas
+      B.stone(0.3, 0.07, 0.3, M.chain, x, PAR + 0.115, z);
+      B.stone(0.3, 0.06, 0.3, M.iron, x, PORTICO - 0.14, z);
+      const sx = x < 1 ? 1 : -1;
+      const sz = z > (PZ[0] + PZ[1]) / 2 ? -1 : 1;
+      for (const [ax, az] of [[sx, 0], [0, sz]]) {
+        const L = Math.hypot(0.75, 0.75);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, L, 0.07), M.iron);
+        b.position.set(x + ax * 0.375, PORTICO - 0.48, z + az * 0.375);
+        b.rotation.set(az * (Math.PI / 4), 0, -ax * (Math.PI / 4));
+        B.add(b);
+      }
     }
-  for (const x of PX) B.stone(0.18, 0.22, PZ[0] - PZ[1] + 0.22, M.iron, x, PORTICO, (PZ[0] + PZ[1]) / 2);
+  const TBZ = PZ[0] + 0.28; // (o tambor fica um palmo para o lado do pilar: as vigas dos lados vão até ele)
+  for (const x of PX) B.stone(0.18, 0.22, TBZ + 0.12 - (PZ[1] - 0.11), M.iron, x, PORTICO, (TBZ + 0.12 + PZ[1] - 0.11) / 2);
   for (const z of PZ) B.stone(PX[1] - PX[0] + 0.22, 0.2, 0.18, M.iron, (PX[0] + PX[1]) / 2, PORTICO + 0.2, z);
-  // as roldanas sobre os quatro cantos da laje, e as correntes que descem até ela (esticadas a cada quadro)
+  // as rebites das vigas (uma fileira de pontos claros: o ferro foi montado, não fundido)
+  for (const z of PZ) for (let x = PX[0] + 0.3; x < PX[1] - 0.2; x += 0.35) B.stone(0.04, 0.04, 0.03, M.chain, x, PORTICO + 0.2, z + (z > -5 ? 0.095 : -0.095));
+  // as duas vigas penduradas (por cima dos cantos da laje) e as quatro roldanas embaixo delas
   const CANTOS = [[VAO.x0 + 0.15, VAO.z1 - 0.2], [VAO.x1 - 0.15, VAO.z1 - 0.2], [VAO.x0 + 0.15, VAO.z0 + 0.2], [VAO.x1 - 0.15, VAO.z0 + 0.2]];
-  const susp = CANTOS.map(([x, z]) => {
-    sheave(B, M.chain, x < 1 ? PX[0] + 0.12 : PX[1] - 0.12, PORTICO - 0.18, z, 'x', 0.14, 0);
-    return { ch: stretchChain(kit, M.chain), x, z };
-  });
-  // a corrente de R: sobe da orelha da placa até a viga do pórtico do lado do pilar (é ela que puxa a laje)
-  {
-    const r = PL('R');
-    fixedChain(kit, M.chain, [V(r.x + 0.55, 0.1, r.z), V(r.x + 0.55, PORTICO + 0.1, r.z), V(PX[1] - 0.1, PORTICO + 0.1, PZ[0])]);
-    sheave(B, M.chain, r.x + 0.55, PORTICO + 0.1, r.z, 'x', 0.14, 0);
-    B.stone(0.2, 0.16, 0.2, M.chain, r.x + 0.55, 0.08, r.z);
-    B.stone(0.3, 0.2, 0.3, M.iron, r.x + 0.55, PORTICO + 0.3, r.z);
-    boxes.push({ min: V(r.x + 0.45, 0, r.z - 0.1), max: V(r.x + 0.65, 0.16, r.z + 0.1) });
+  const RR = 0.14; // (o raio das roldanas)
+  const YS = PORTICO - 0.32; // (o meio delas)
+  for (const x of [CANTOS[0][0], CANTOS[1][0]]) B.stone(0.16, 0.16, PZ[0] - PZ[1] + 0.2, M.iron, x, PORTICO + 0.02, (PZ[0] + PZ[1]) / 2);
+  for (const [x, z] of CANTOS) sheave(B, M.chain, x, YS, z + RR, 'x', RR, 0.26);
+  // o TAMBOR, deitado na beira do pilar, entre dois mancais pendurados nas vigas dos lados (gira com a laje)
+  const TB = { y: YS + RR - 0.2, z: TBZ, r: 0.2 };
+  for (const x of PX) {
+    B.stone(0.12, PORTICO - TB.y + 0.05, 0.18, M.iron, x + (x < 1 ? 0.14 : -0.14), (PORTICO + TB.y) / 2, TB.z);
+    B.stone(0.18, 0.18, 0.22, M.chain, x + (x < 1 ? 0.14 : -0.14), TB.y, TB.z);
   }
+  const tambor = new THREE.Group();
+  {
+    const len = PX[1] - PX[0] - 0.5;
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(TB.r, TB.r, len, 12).rotateZ(Math.PI / 2), M.iron);
+    tambor.add(core);
+    for (const s of [-1, 1]) tambor.add(new THREE.Mesh(new THREE.CylinderGeometry(TB.r + 0.08, TB.r + 0.08, 0.05, 12).rotateZ(Math.PI / 2).translate((s * len) / 2, 0, 0), M.chain));
+    // (as voltas de corrente já enroladas: três faixas claras que se veem girar)
+    for (const k of [0, 1, 2]) tambor.add(new THREE.Mesh(new THREE.BoxGeometry(len - 0.1, 0.035, 0.05).translate(0, TB.r + 0.005, 0).rotateX((k * Math.PI * 2) / 3), M.chain));
+  }
+  tambor.position.set((PX[0] + PX[1]) / 2, TB.y, TB.z);
+  tambor.traverse((o) => (o.userData.noCollide = true));
+  kit.group.add(tambor);
+  // as correntes da laje: do olhal, sobe à roldana, passa por cima e corre por baixo da viga até o alto do tambor
+  const susp = CANTOS.map(([x, z]) => ({ ch: runChain(kit, M.chain, { link: 0.13, thick: 0.026, max: 150, seg: 6 }), x, z }));
+  // a GRUA do pilar: um braço da cabeça do pé do norte sobre o pilar, com a escora, e a roldana de onde desce a corrente de R
+  const r = PL('R');
+  const RX_ = r.x + 0.55;
+  const RS = { y: PORTICO - 0.12, z: r.z - RR }; // (o meio da roldana de R: a corrente sobe em z = r.z)
+  B.stone(0.16, 0.18, RS.z - PZ[0] + 0.35, M.iron, PX[1], PORTICO + 0.11, (PZ[0] + RS.z) / 2 + 0.1);
+  {
+    const dz = RS.z - PZ[0] - 0.5;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, Math.hypot(dz, 1.3), 0.08), M.iron);
+    b.position.set(PX[1], PORTICO - 0.65, PZ[0] + dz / 2);
+    b.rotation.x = Math.atan2(dz, 1.3);
+    B.add(b);
+  }
+  B.stone(0.06, 0.2, 0.06, M.iron, PX[1], RS.y + 0.08, RS.z);
+  sheave(B, M.chain, RX_, RS.y, RS.z, 'x', RR, 0);
+  B.stone(RX_ - PX[1] + 0.08, 0.04, 0.04, M.iron, (RX_ + PX[1]) / 2, RS.y, RS.z); // (o eixo da roldana, preso no braço)
+  const correnteR = runChain(kit, M.chain, { link: 0.13, thick: 0.026, max: 90, seg: 6 });
+  const ptsR = [V(RX_, 0.14, r.z), V(RX_, RS.y, r.z), V(RX_, RS.y + RR, RS.z), V(PX[1] - 0.3, TB.y + TB.r, TB.z)];
+  // a orelha da placa (onde a corrente prende) e a guia de ferro onde ela sai da capa do parapeito
+  B.stone(0.2, 0.16, 0.2, M.chain, RX_, 0.08, r.z);
+  boxes.push({ min: V(r.x + 0.45, 0, r.z - 0.1), max: V(r.x + 0.65, 0.16, r.z + 0.1) });
+  B.stone(0.16, 0.06, 0.16, M.iron, RX_, PAR + 0.11, r.z);
+  boxes.push({ min: V(RX_ - 0.08, PAR + 0.08, r.z - 0.08), max: V(RX_ + 0.08, PAR + 0.14, r.z + 0.08) });
 
   // ══ A LAJE P (duas metades com o rasgo do meio, por onde a língua passa; presas embaixo, longe do alcance da língua) ══
+  // (cenógrafo, §207) A METADE DE LÁ DA PONTE: o mesmo lajeado da ponte em cima (o caminho continua), cantaria lavrada nos lados, o rasgo forrado de
+  // cantoneira de ferro (foi feito, não quebrou), as duas pontas calçadas de ferro (é ali que ela encosta no pilar e na margem), os quatro olhais
+  // das correntes e, por baixo, as travessas. Um lote só (um desenho por material), no grupo que anda.
   const laje = new THREE.Group();
   kit.group.add(laje);
   {
-    const half = (x0: number, x1: number) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, LJ.esp, VAO.z1 - VAO.z0 - 0.04), M.dressed);
-      m.position.set((x0 + x1) / 2, -LJ.esp / 2, (VAO.z0 + VAO.z1) / 2);
-      laje.add(m);
-    };
-    half(VAO.x0, LG.x - LJ.rasgo);
-    half(LG.x + LJ.rasgo, VAO.x1);
+    const BL = new Batch();
+    const Lz0 = VAO.z0 + 0.02;
+    const Lz1 = VAO.z1 - 0.02;
+    const LZ = (Lz0 + Lz1) / 2;
+    const xa = LG.x - LJ.rasgo; // (as bordas do rasgo)
+    const xb = LG.x + LJ.rasgo;
+    const CT = 0.035; // (a cantoneira)
+    BL.stone(xa - CT - VAO.x0, LJ.esp, Lz1 - Lz0, M.dressed, (VAO.x0 + xa - CT) / 2, -LJ.esp / 2, LZ);
+    BL.stone(VAO.x1 - xb - CT, LJ.esp, Lz1 - Lz0, M.dressed, (VAO.x1 + xb + CT) / 2, -LJ.esp / 2, LZ);
+    BL.add(floorPlane(VAO.x0, xa - CT, Lz0 + 0.06, Lz1 - 0.06, 0.003, M.floor, 2 * ST));
+    BL.add(floorPlane(xb + CT, VAO.x1, Lz0 + 0.06, Lz1 - 0.06, 0.003, M.floor, 2 * ST));
+    for (const [x0, x1] of [[xa - CT, xa], [xb, xb + CT]]) BL.stone(x1 - x0, LJ.esp + 0.01, Lz1 - Lz0, M.iron, (x0 + x1) / 2, -LJ.esp / 2 + 0.004, LZ);
+    for (const z of [Lz0 + 0.03, Lz1 - 0.03])
+      for (const [x0, x1] of [[VAO.x0, xa - CT], [xb + CT, VAO.x1]]) BL.stone(x1 - x0, LJ.esp + 0.012, 0.06, M.iron, (x0 + x1) / 2, -LJ.esp / 2 + 0.005, z);
     // as travessas de ferro embaixo (só da ponta da língua para lá: a língua nunca bate nelas) e as cintas nas bordas
-    for (const z of [VAO.z0 + 0.12, LG.boca - LG.comp - 0.3]) {
-      const t = new THREE.Mesh(new THREE.BoxGeometry(VAO.x1 - VAO.x0, 0.12, 0.16), M.iron);
-      t.position.set((VAO.x0 + VAO.x1) / 2, -LJ.esp - 0.06, z);
-      laje.add(t);
+    for (const z of [VAO.z0 + 0.12, LG.boca - LG.comp - 0.3]) BL.stone(VAO.x1 - VAO.x0, 0.12, 0.16, M.iron, (VAO.x0 + VAO.x1) / 2, -LJ.esp - 0.06, z);
+    for (const x of [VAO.x0 + 0.05, VAO.x1 - 0.05]) BL.stone(0.1, 0.12, VAO.z1 - VAO.z0 - 0.04, M.iron, x, 0.0, LZ);
+    // as longarinas de baixo (de ponta a ponta, por baixo de cada metade)
+    for (const x of [VAO.x0 + 0.3, xa - 0.2, xb + 0.2, VAO.x1 - 0.3]) BL.stone(0.1, 0.14, Lz1 - Lz0 - 0.1, M.iron, x, -LJ.esp - 0.07, LZ);
+    // os olhais (uma chapa e a argola de pé) nos quatro cantos, onde descem as correntes
+    for (const [x, z] of CANTOS) {
+      BL.stone(0.16, 0.03, 0.16, M.iron, x, 0.015, z);
+      const a = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 4, 8), M.chain);
+      a.position.set(x, 0.07, z);
+      BL.add(a);
     }
-    for (const x of [VAO.x0 + 0.05, VAO.x1 - 0.05]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, VAO.z1 - VAO.z0 - 0.04), M.iron);
-      c.position.set(x, 0.0, (VAO.z0 + VAO.z1) / 2);
-      laje.add(c);
-    }
+    for (const m of BL.flush(kit, false)) laje.add(m);
   }
   laje.traverse((o) => kit.surfaces.push(o));
   const lajeBox: Box = { min: V(VAO.x0, 0, VAO.z0), max: V(VAO.x1, 0, VAO.z1) };
   boxes.push(lajeBox);
 
   // ══ A LÍNGUA Z (a barra de ferro que sai da boca no pilar, por cima do rasgo da laje) ══
+  // (cenógrafo, §207) Tem de ler de longe como BARRA DE FERRO, não como chão: o ferro escuro nos lados (a espessura se vê), o tampo de ferro gasto
+  // e mais claro, a alma embaixo (um perfil, não uma tábua), a ponta chanfrada e as duas fileiras de rebites. A caixa, o tampo (onde o dado pousa)
+  // e o curso são os mesmos.
   const LTOT = LG.comp + 0.4;
-  const lingua = new THREE.Mesh(new THREE.BoxGeometry(2 * LG.meia, 0.1, LTOT), M.chain);
+  const ferroL = ferroGasto();
+  const ferroE = lambert(null, 0x242a36);
+  const ferroT = lambert(null, 0x4c5568);
+  const lingua = new THREE.Mesh(new THREE.BoxGeometry(2 * LG.meia, 0.1, LTOT), [ferroE, ferroE, ferroT, ferroE, ferroE, ferroE]);
   kit.group.add(lingua);
   kit.surfaces.push(lingua);
   {
-    // a boca no pilar (o rasgo escuro na face oeste dele) e o canal no chão por onde a corrente de Q chega
+    const parts: THREE.BufferGeometry[] = [];
+    parts.push(new THREE.BoxGeometry(0.07, 0.1, LTOT - 0.1).translate(0, -0.1, 0.05)); // (a alma)
+    parts.push(new THREE.BoxGeometry(0.16, 0.025, LTOT - 0.1).translate(0, -0.16, 0.05)); // (a aba de baixo)
+    for (const sx of [-1, 1]) for (let k = 0; k < 8; k++) parts.push(new THREE.BoxGeometry(0.012, 0.022, 0.022).translate(sx * (LG.meia + 0.004), 0.0, -LTOT / 2 + 0.12 + k * ((LTOT - 0.3) / 7)));
+    const g = mergeInto(parts, ferroE);
+    g.userData.noCollide = true;
+    lingua.add(g);
+    // as duas quinas de cima, polidas de tanto correr na boca (duas linhas claras: lê como barra, não como tábua) e os rebites do meio
+    const qs: THREE.BufferGeometry[] = [];
+    for (const sx of [-1, 1]) qs.push(new THREE.BoxGeometry(0.03, 0.006, LTOT - 0.06).translate(sx * (LG.meia - 0.015), 0.051, 0.03));
+    const quinas = mergeInto(qs, ferroL);
+    quinas.userData.noCollide = true;
+    lingua.add(quinas);
+    const rb: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < 5; k++) rb.push(new THREE.BoxGeometry(0.03, 0.008, 0.03).translate(0, 0.052, -LTOT / 2 + 0.2 + k * ((LTOT - 0.4) / 4)));
+    const rebites = mergeInto(rb, ferroE);
+    rebites.userData.noCollide = true;
+    lingua.add(rebites);
+    // a ponta: um chanfro mais claro (onde ela bate e se gasta)
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(2 * LG.meia + 0.004, 0.035, 0.05), ferroL);
+    tip.position.set(0, -0.03, -LTOT / 2 + 0.024);
+    tip.userData.noCollide = true;
+    lingua.add(tip);
+  }
+  const q = PL('Q');
+  const cz = GAL.z0 + 0.25;
+  const correnteQ = runChain(kit, M.chain, { link: 0.11, thick: 0.022, max: 130, seg: 6 });
+  const ptsQ = [V(q.x - 0.55, 0.028, q.z), V(q.x - 0.55, 0.028, cz), V(LG.x, 0.028, cz), V(LG.x, 0.028, LG.boca + 0.04)];
+  {
+    // a BOCA no pilar: o rasgo escuro na face oeste dele, emoldurado de ferro (os dois batentes, a verga e a soleira gasta por onde a língua corre)
     const boca = new THREE.Mesh(new THREE.PlaneGeometry(2 * LG.meia + 0.12, 0.2), new THREE.MeshBasicMaterial({ color: 0x05060a }));
     boca.rotation.y = Math.PI;
     boca.position.set(LG.x, -0.12, LG.boca - 0.002);
     boca.userData.noPlan = true;
     boca.userData.noCollide = true;
     kit.group.add(boca);
-    const q = PL('Q');
+    const bw = LG.meia + 0.06;
+    for (const sx of [-1, 1]) B.stone(0.05, 0.3, 0.04, M.iron, LG.x + sx * (bw + 0.025), -0.15, LG.boca - 0.02);
+    B.stone(2 * bw + 0.1, 0.05, 0.04, M.iron, LG.x, -0.005 - 0.025 + 0.01, LG.boca - 0.02);
+    B.stone(2 * bw + 0.1, 0.04, 0.05, ferroL, LG.x, -0.24, LG.boca - 0.025);
+    // o CANAL no chão por onde a corrente de Q chega: o fundo escuro entre duas guias de pedra lavrada rentes ao piso, as roldaninhas nas
+    // dobras e, na boca, a corrente entra; ela corre quando a língua anda
     const canal = (x0: number, z0: number, x1: number, z1: number) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(x1 - x0) + 0.16, Math.abs(z1 - z0) + 0.16), new THREE.MeshBasicMaterial({ color: 0x0b0d12 }));
+      const w = 0.16;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(x1 - x0) + w, Math.abs(z1 - z0) + w), new THREE.MeshBasicMaterial({ color: 0x0b0d12 }));
       m.rotation.x = -Math.PI / 2;
       m.position.set((x0 + x1) / 2, 0.006, (z0 + z1) / 2);
       m.userData.noPlan = true;
       kit.group.add(m);
+      const along = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+      for (const s of [-1, 1]) {
+        if (along) B.stone(Math.abs(x1 - x0) + w + 0.06, 0.016, 0.03, M.dressed, (x0 + x1) / 2, 0.008, z0 + s * (w / 2 + 0.015));
+        else B.stone(0.03, 0.016, Math.abs(z1 - z0) + w + 0.06, M.dressed, x0 + s * (w / 2 + 0.015), 0.008, (z0 + z1) / 2);
+      }
     };
-    const cz = GAL.z0 + 0.25;
     canal(q.x - 0.55, cz, LG.x, cz);
     canal(LG.x, cz, LG.x, LG.boca + 0.1);
-    fixedChain(kit, M.chain, [V(q.x - 0.55, 0.03, q.z), V(q.x - 0.55, 0.03, cz), V(LG.x, 0.03, cz), V(LG.x, 0.03, LG.boca + 0.1)]);
+    for (const [x, z] of [[q.x - 0.55, cz], [LG.x, cz]]) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 8), M.iron);
+      w.position.set(x, 0.012, z);
+      B.add(w);
+    }
   }
   const linguaBox: Box = { min: V(LG.x - LG.meia, -0.1, LG.boca), max: V(LG.x + LG.meia, 0, LG.boca) };
   boxes.push(linguaBox);
@@ -295,23 +409,33 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
     g.setAttribute('aim', new THREE.Float32BufferAttribute(ls.flatMap((l) => { const d = V(C.olho[0] - l.x, C.olho[1] - l.y, C.olho[2] - l.z).normalize(); return [d.x, d.y, d.z]; }), 3));
     const mat = share(
       new THREE.ShaderMaterial({
-        uniforms: { uDim: fxDim, uColor: { value: new THREE.Color(big ? 0xcfe0f4 : 0x9fb4d0) }, uIn: { value: cosIn }, uOut: { value: cosOut }, uSize: { value: big ? 4 : 2 } },
+        uniforms: { uT: { value: 0 }, uDim: fxDim, uColor: { value: new THREE.Color(big ? 0xcfe0f4 : 0x9fb4d0) }, uIn: { value: cosIn }, uOut: { value: cosOut }, uSize: { value: big ? 4 : 2 } },
+        // (cenógrafo, §207) a luz no fundo do furinho RESPIRA (cada uma no seu tempo, de 88% a 100%) e tem um halo pequeno em losango, fraco:
+        // lê como luz de verdade, não como pixel aceso. O lugar, a mira dos furos e o cone (`brilho`) não mudaram.
         vertexShader: `
-        uniform float uIn; uniform float uOut; uniform float uSize;
+        uniform float uIn; uniform float uOut; uniform float uSize; uniform float uT;
         attribute vec3 aim;
         varying float vA;
         void main(){
           vec4 wp = modelMatrix * vec4(position, 1.0);
           vec3 toCam = normalize(cameraPosition - wp.xyz);
           vec3 aimW = normalize(mat3(modelMatrix) * aim);
-          vA = smoothstep(uOut, uIn, dot(aimW, toCam));
+          float k = fract(sin(dot(position, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+          vA = smoothstep(uOut, uIn, dot(aimW, toCam)) * (0.88 + 0.12 * sin(uT * (0.5 + 0.7 * k) + k * 6.2832));
           gl_Position = projectionMatrix * viewMatrix * wp;
-          gl_PointSize = uSize;
+          gl_PointSize = uSize * 2.5;
         }`,
         fragmentShader: `
         uniform vec3 uColor; uniform float uDim;
         varying float vA;
-        void main(){ if (vA < 0.05) discard; gl_FragColor = vec4(uColor * vA * uDim, 1.0); }`,
+        void main(){
+          vec2 c = abs(gl_PointCoord - 0.5);
+          float a = max(c.x, c.y) < 0.2 ? 1.0 : (c.x + c.y < 0.42 ? 0.22 : 0.0);
+          if (vA * a < 0.02) discard;
+          gl_FragColor = vec4(uColor * vA * a * uDim, 1.0);
+        }`,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),
     );
@@ -337,21 +461,22 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
     n: THREE.Vector3;
     le: string;
   }
-  const casaMat = lambert(null, 0x8d8a83);
+  // (cenógrafo, §207) as casas TALHADAS (as de Arrepio, §202: a pedra lisa, as covinhas a ponteiro), a moldura lavrada por fora e o peitoril embaixo,
+  // com o pó de giz de quem já tentou. A laje de cada casa (o lugar, o tamanho, onde o giz pega e a leitura) é a mesma
+  const casaMat = lambert(casaPontosTexture(GM.F, GM.S), 0xffffff);
   const casas: Casa[] = GM.casas.map((k) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(k.nz) > 0.5 ? 2 * GM.F + 0.06 : 0.03, 2 * GM.F + 0.06, Math.abs(k.nz) > 0.5 ? 0.03 : 2 * GM.F + 0.06), casaMat);
     mesh.position.set(k.x + k.nx * 0.006, k.y, k.z + k.nz * 0.006);
     kit.add(mesh);
-    // as nove covinhas (pontos escuros) e a moldura riscada de leve
-    for (let i = 0; i < 9; i++) {
-      const u = ((i % 3) - 1) * GM.S;
-      const v = (1 - Math.floor(i / 3)) * GM.S;
-      const d = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.035), new THREE.MeshBasicMaterial({ color: 0x3a3833 }));
-      d.position.set(k.x + k.nx * 0.024 + (k.nx ? 0 : u), k.y + v, k.z + k.nz * 0.024 + (k.nx ? -u * k.nx : 0));
-      d.rotation.y = Math.atan2(k.nx, k.nz);
-      d.userData.noPlan = true;
-      kit.group.add(d);
-    }
+    const o = GM.F + 0.03;
+    const w = 0.07;
+    const fx = k.x + k.nx * 0.03;
+    for (const sz of [-1, 1]) B.stone(0.06, 2 * o + 2 * w, w, M.dressed, fx, k.y, k.z + sz * (o + w / 2));
+    B.stone(0.06, w, 2 * o, M.dressed, fx, k.y + o + w / 2, k.z);
+    B.stone(0.14, 0.05, 2 * o + 0.24, M.dressed, k.x + k.nx * 0.07, k.y - o - 0.025, k.z);
+    boxes.push({ min: V(Math.min(k.x, k.x + k.nx * 0.14), k.y - o - 0.05, k.z - o - 0.12), max: V(Math.max(k.x, k.x + k.nx * 0.14), k.y + o + w, k.z + o + 0.12) });
+    rects.push([Math.min(k.x, k.x + k.nx * 0.14), k.z - o - 0.12, Math.max(k.x, k.x + k.nx * 0.14), k.z + o + 0.12, k.y - o]); // (o peitoril: um palmo de pedra na altura da mão)
+    kit.decal(0.42, 0.1, 'c3gizpo', gizPoTexture, k.x + k.nx * 0.08, k.y - o + 0.002, k.z, -Math.PI / 2, 0, Math.PI / 2);
     return { mesh, c: V(k.x + k.nx * 0.021, k.y, k.z + k.nz * 0.021), n: V(k.nx, 0, k.nz), le: k.le };
   });
   const leCasa = (c: Casa) => {
@@ -365,17 +490,78 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
   let rev = -1;
 
   // ══ A LUZ ══
-  kit.torch(GAL.x1 - 1.0, 2.3, GAL.z1 - 0.05, 0, -1, 0.4);
-  kit.torch(3.6, 2.3, GAL.z1 - 0.05, 0, -1, 1.3);
-  kit.torch(-4.6, 2.3, GAL.z1 - 0.05, 0, -1, 2.2);
-  kit.torch(OES.x1 - 0.55, 2.2, Z0 + 0.05, 0, 1, 0.9);
-  // (frias: o pilar, a laje e o vão, para a máquina ler de longe; e a placa Q lá no norte)
+  // (cenógrafo, §207) Como nas s6–s8 (§202): as quatro tochas de enfeite saíram (a galeria lia como um corredor quente e a pedra azul virava lama
+  // marrom). O quente é só o que conta: a LANTERNA de Q, lá no norte da galeria (a placa longe lê de onde se entra), a lanterna da grua sobre R
+  // e a língua, e as duas lanternas da porta, do outro lado do vão (o destino). O resto é o frio da fenda: a máquina, a galeria, o nicho das casas
+  // e, lá embaixo, a névoa.
+  {
+    const q = PL('Q');
+    const lq = lanterna(kit, B, M.iron, q.x, 2.45, F.leste - 0.42, { arm: { nx: 0, nz: -1, len: 0.42 }, soot: true, k: 10, range: 6 });
+    boxes.push(lq.box);
+    const lr = lanterna(kit, B, M.iron, PX[1], 2.6, PZ[0] + 0.48, { arm: { nx: 0, nz: 1, len: 0.48 }, k: 9, range: 5 });
+    boxes.push(lr.box);
+    // a da porta: pendurada no teto do nicho, por cima do arco (a 2,8 m das casas e do nicho da gema: o giz não lê dourado)
+    const lp = lanterna(kit, B, M.iron, exAt, 3.05, Z0 + 0.5, { hang: OES.alto - 3.05 - 0.2, k: 7, range: 4.2 });
+    boxes.push(lp.box);
+  }
   kit.light(1.0, 3.2, -2.4, 0x7d8ca8, 9);
   kit.light(1.0, 3.6, -5.2, 0x7d8ca8, 10);
   kit.light(1.0, -3.0, -5.2, 0x3c4960, 8);
-  kit.light(PL('Q').x, 2.4, PL('Q').z - 0.4, 0xd89a5c, 6);
-  kit.light(PL('R').x, 2.4, PL('R').z, 0xd89a5c, 5);
   kit.light(4.0, -8, -2.5, 0x2c374b, 7);
+  kit.light(5.4, 2.9, 1.0, 0x6d7d9c, 6).range = 7;
+  kit.light(-4.2, 2.9, 1.0, 0x6d7d9c, 6).range = 7;
+  kit.light(1.6, 2.7, -7.7, 0x7d8ca8, 6).range = 5; // (as casas e o nicho da gema: frio e calmo, o giz não lê dourado)
+  kit.light(1.0, -13.2, -2.6, 0x52637f, 10).range = 11; // (o fundo: a névoa pega uma luz fria e o vazio ganha fundo)
+
+  // ══ O VAZIO (cenógrafo, §207: o momento de parar e olhar) ══
+  // o PILAR desce 16 m até o fundo: as fiadas de cantaria lavrada a cada 4 m e a sapata de pedra na rocha
+  for (const y of [-3.6, -7.6, -11.6]) B.stone(PIL.x1 - PIL.x0 - 0.3, 0.18, PIL.z1 - PIL.z0 - 0.3, M.dressed, (PIL.x0 + PIL.x1) / 2, y, (PIL.z0 + PIL.z1) / 2);
+  B.stone(PIL.x1 - PIL.x0 + 0.5, 1.4, PIL.z1 - PIL.z0 + 0.6, M.wall, (PIL.x0 + PIL.x1) / 2, F.fundo + 0.5, (PIL.z0 + PIL.z1) / 2);
+  // a GALERIA é uma bancada pendurada na parede leste: as mísulas de pedra que a seguram e o forro embaixo do piso
+  for (let x = GAL.x0 + 0.9; x < GAL.x1 - 0.5; x += 1.9) {
+    if (x > CAB.x0 - 0.4 && x < CAB.x1 + 0.4) continue;
+    for (const [d, h, yy] of [[1.55, 0.26, -1.33], [1.05, 0.24, -1.58], [0.55, 0.22, -1.81]] as const) B.stone(0.42, h, d, M.dressed, x, yy, F.leste - d / 2);
+  }
+  {
+    const sof = new THREE.Mesh(new THREE.PlaneGeometry(GAL.x1 - GAL.x0, F.leste - GAL.z0 - 0.6), new THREE.MeshLambertMaterial({ color: 0x1a1f2a }));
+    sof.rotation.x = Math.PI / 2;
+    sof.position.set((GAL.x0 + GAL.x1) / 2, -1.2, (GAL.z0 + 0.6 + F.leste) / 2);
+    sof.userData.noPlan = true;
+    sof.userData.noCollide = true; // (o forro embaixo da galeria, sobre o vazio: só se vê de longe)
+    kit.add(sof, false);
+  }
+  // o FUNDO: o entulho e, no meio dele, as aduelas lavradas do arco que caiu (a metade da ponte que não foi pendurada)
+  {
+    const g: THREE.BufferGeometry[] = [];
+    const rr = (k: number, n: number) => {
+      const v = Math.sin((k + 3) * n * 12.9898) * 43758.5;
+      return v - Math.floor(v);
+    };
+    for (let k = 0; k < 9; k++) {
+      const sz = 0.7 + rr(k, 3) * 1.3;
+      g.push(rockMass({ x: -4 + rr(k, 1) * 12, y: F.fundo + sz * 0.25, z: F.oeste + 1 + rr(k, 2) * (F.leste - F.oeste - 2), w: sz * 1.4, h: sz * 0.7, d: sz, seed: 9130 + k, amp: 0.15 }));
+    }
+    const m = mergeInto(g, M.rockDark);
+    m.userData.noPlan = true;
+    kit.group.add(m);
+    for (const [x, z, ry, rz] of [[0.2, -5.2, 0.4, 0.5], [1.9, -6.0, -0.3, -0.25], [3.0, -4.6, 1.1, 0.15], [-1.2, -4.0, 0.8, -0.6], [1.2, -2.8 - 4, 2.0, 0.3]] as const) {
+      const a = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.6), M.dressed);
+      a.position.set(x, F.fundo + 0.45, z);
+      a.rotation.set(0.2, ry, rz);
+      B.add(a);
+    }
+  }
+  // a NÉVOA lá embaixo, em dois andares, boiando devagar (abaixo da laje mais baixa e de toda luz da constelação: não tapa nada que se lê)
+  kit.fxUpd.push(mistBank(kit.group, { x0: -6, x1: 10, z0: -6.8, z1: 1.2, y0: -12.8, y1: -9.2, n: 7, size: [4, 7], opacity: 0.4 }));
+  // e, no fundo, um brilho frio de pedra molhada (o céu da fenda refletido, sem luz de verdade): o vazio tem fundo, longe
+  kit.lightPool(1.0, -3.0, 3.2, F.fundo + 0.35, 0x34435e);
+  kit.lightPool(5.5, -4.6, 2.6, F.fundo + 0.3, 0x2c3a52);
+  // as GOTAS: a pedra da galeria sua, e de vez em quando uma gota cai os 16 m até sumir na névoa
+  gotas(kit, [[3.4, -1.24, 0.48], [-2.7, -1.24, 0.5], [6.6, -1.24, 0.46], [-5.4, -1.24, 0.5]], -11.5, { period: 6.5 });
+  // o desgaste: da entrada à cabeça e ao pilar, da entrada até Q, e da laje à porta
+  kit.wear([[enAt, Z1 - 0.3], [0.7, GAL.z0 + 0.4], [1.0, CAB.z0], [1.0, PIL.z0 + 0.4]], 1.0);
+  kit.wear([[enAt + 0.6, Z1 - 0.6], [PL('Q').x - 0.8, PL('Q').z]], 0.8);
+  kit.wear([[1.0, OES.z1], [exAt, Z0 + 0.4]], 0.9);
 
   B.flush(kit);
   kit.bake();
@@ -386,6 +572,7 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
   let kZ = 0; // a língua: 0 dentro do pilar .. 1 toda fora
   let solved = false;
   let caindo = false;
+  let pensouMeio = false; // (narrador, §208: o pensamento na ponta do pilar, uma vez)
   let lajeSom = 0;
   const R = ctx.die.R;
   const naLaje = (x: number, z: number, m = 0) => x > VAO.x0 - m && x < VAO.x1 + m && z > VAO.z0 - m && z < VAO.z1 + m;
@@ -401,7 +588,11 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
     laje.position.y = y;
     lajeBox.min.y = y - LJ.esp;
     lajeBox.max.y = y;
-    for (const s of susp) s.ch.set(V(s.x, PORTICO - 0.32, s.z), V(s.x, y + 0.02, s.z));
+    // (§207) as correntes correm: os elos andam com o olhal (contados dele), sobem à roldana e vão por baixo da viga até o tambor, que gira; a
+    // de R desce do tambor para a placa na mesma medida
+    for (const s of susp) s.ch.set([V(s.x, y + 0.1, s.z), V(s.x, YS, s.z), V(s.x, YS + RR, s.z + RR), V(s.x, YS + RR, TB.z)]);
+    tambor.rotation.x = -(y - LJ.baixo) / TB.r;
+    correnteR.set(ptsR, -(y - LJ.baixo));
     // o dado parado na laje vai junto (o eco, não: ele não se mexe)
     if (dy && dadoNaLajeAntes) ctx.die.pos.y += dy;
   };
@@ -412,6 +603,7 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
     lingua.position.set(LG.x, -0.053, tip + LTOT / 2);
     linguaBox.min.z = tip;
     linguaBox.max.z = LG.boca;
+    correnteQ.set(ptsQ, -k * LG.comp); // (§207: a corrente de Q corre no canal quando a língua anda)
   };
 
   // O QUE A LAJE QUER: a placa R puxa (2), a laje pesa a tara (1) e o dado que estiver nela (2). Subindo, ela encosta no primeiro PESO PARADO no
@@ -480,7 +672,7 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Pela Metade',
-    subtitle: T('Nem cá, nem lá.', 'Neither here nor there.', 'Ni aquí ni allá.'), // (provisória: o narrador revisa; o lugar e o clima, nada do que fazer)
+    subtitle: T('Nem cá, nem lá.', 'Neither here nor there.', 'Ni aquí ni allá.'), // (narrador, §208: fica. A ponte que não chega; conversa com o nome dela)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -566,6 +758,11 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
         caindo = true;
         ctx.recusa({ entrada: true });
         return;
+      }
+      // (narrador, §208) na ponta do pilar, diante do vão, a 1ª vez: a ponte para no meio, como as frases do caderno dela. Nada do que fazer
+      if (!pensouMeio && !solved && p.z < PIL.z0 + 0.9 && p.x > PIL.x0 && p.x < PIL.x1 && feet > -0.2) {
+        pensouMeio = true;
+        ctx.say([{ who: 'thought', text: T('Acaba no meio. Como as frases dela.', 'It just stops. Like her sentences.', 'Se corta en el medio. Como las frases de ella.') }], { block: false });
       }
       // passou para a margem oeste: a sala está resolvida (a laje assenta no nível da ponte e fica: a volta pelo capítulo)
       if (!solved && p.z < OES.z1 - 0.4 && feet > -0.2) {

@@ -32,6 +32,9 @@ import { mergeInto, rockMass, rockSheet } from '../rocha';
 import { planDoors } from '../plan';
 import { makeInscription, type Inscription } from '../inscription';
 import { c3Mats, runChain } from './c3kit';
+import { lanterna } from './c3miudos';
+import { paleStone } from './c2lousapedra';
+import { mistBank } from '../fx';
 import type { Box, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
@@ -87,6 +90,9 @@ const KZ = (CE.z0 + CE.z1) / 2;
 // a RODA, no alto, com o eixo norte-sul: a corrente da cabine desce do lado oeste dela (pela canga, no teto da cabine) e a do cesto do lado leste
 const RODA = { x: (CX + KX) / 2, y: ALTO + 3.6, z: KZ, r: (CX - KX) / 2 };
 const POCO_FUNDO = -0.6; // (o fosso embaixo da cabine: o dado que cai pela grade para aqui)
+const CANGA = 0.5; // (§207: o olhal da canga, acima do teto da gaiola: as quatro hastes do teto sobem até ele)
+const FRW = 0.12; // (§207: a meia largura e a meia altura do recesso da fresta, na cantaria do poço)
+const FRH = 0.5;
 
 export function buildC3Pendurada(ctx: Ctx): Room {
   const M = c3Mats();
@@ -102,6 +108,28 @@ export function buildC3Pendurada(ctx: Ctx): Room {
   const iron = M.iron;
   const ironHi = M.chain;
   const NY = SALA.paradas.map((p) => p.y);
+  // (§207) a PEDRA AFERIDA dos pesos (a do capítulo 2: clara, com um fundo de luz própria, fraco, para não sumir no escuro do poço)
+  const PALE = paleStone().clone();
+  PALE.emissive.setHex(0x23282a);
+  // (§207, desempenho) junta as peças de um grupo que anda (uma grade, a cabine, o cesto, a roda) num desenho por material: o grupo continua
+  // andando inteiro, e cada barra deixa de ser uma chamada de desenho
+  const fundir = (g: THREE.Object3D, keep: (o: THREE.Object3D) => boolean = () => false) => {
+    const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    for (const c of [...g.children]) {
+      const m = c as THREE.Mesh;
+      if (!m.isMesh || keep(m) || Array.isArray(m.material)) continue;
+      m.updateMatrix();
+      const geo = m.geometry.clone().applyMatrix4(m.matrix);
+      const list = by.get(m.material) ?? [];
+      list.push(geo);
+      by.set(m.material, list);
+      g.remove(m);
+      m.geometry.dispose();
+    }
+    by.forEach((geos, mat) => {
+      g.add(mergeInto(geos, mat));
+    });
+  };
 
   // ══ O FUNDO (o chão da fenda) E A ROCHA ══
   kit.add(floorPlane(X0 - 2, RX, Z0, POCO.z0, 0, M.floor, 2 * ST));
@@ -179,7 +207,21 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     const cuts = [...NY].sort((a, b) => a - b);
     let y = POCO_FUNDO;
     for (const c of cuts) {
-      if (c - y > 0.01) B.stone(0.3, c - y, NI.z1 - NI.z0, M.wall, RX + 0.15, (y + c) / 2, (NI.z0 + NI.z1) / 2);
+      if (c - y > 0.01) {
+        // (§207) o trecho em que a FRESTA está fica com o recesso aberto na pedra (a folha se vê lá dentro, de perto)
+        const f0 = SALA.fresta.y + 1.1 - FRH;
+        const f1 = SALA.fresta.y + 1.1 + FRH;
+        if (f0 > y && f1 < c) {
+          const zc = (NI.z0 + NI.z1) / 2;
+          const w = NI.z1 - NI.z0;
+          B.stone(0.3, f0 - y, w, M.wall, RX + 0.15, (y + f0) / 2, zc);
+          B.stone(0.3, c - f1, w, M.wall, RX + 0.15, (f1 + c) / 2, zc);
+          const za = SALA.fresta.z - FRW;
+          const zb = SALA.fresta.z + FRW;
+          B.stone(0.3, f1 - f0, za - NI.z0, M.wall, RX + 0.15, (f0 + f1) / 2, (NI.z0 + za) / 2);
+          B.stone(0.3, f1 - f0, NI.z1 - zb, M.wall, RX + 0.15, (f0 + f1) / 2, (zb + NI.z1) / 2);
+        } else B.stone(0.3, c - y, NI.z1 - NI.z0, M.wall, RX + 0.15, (y + c) / 2, (NI.z0 + NI.z1) / 2);
+      }
       y = c + NI.alto;
     }
     B.stone(0.3, ALTO + 4.6 - y, NI.z1 - NI.z0, M.wall, RX + 0.15, (y + ALTO + 4.6) / 2, (NI.z0 + NI.z1) / 2);
@@ -208,17 +250,55 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     const p = PAR.A;
     B.stone(0.45, 0.45, NI.z1 - NI.z0 - 0.3, M.dressed, NI.x1 - 0.25, p.y + 0.22, (NI.z0 + NI.z1) / 2);
     boxes.push({ min: V(NI.x1 - 0.5, p.y, NI.z0 + 0.1), max: V(NI.x1, p.y + 0.45, NI.z1 - 0.1) });
-    B.stone(0.18, 0.26, 0.18, iron, NI.x1 - 0.12, p.y + 1.6, NI.z1 - 0.35);
-    B.stone(0.12, 0.16, 0.12, lambert(null, 0x2a2420), NI.x1 - 0.12, p.y + 1.6, NI.z1 - 0.35);
+    // (§207) quem esperava aqui deixou o que se deixa: a lanterna de gaiola APAGADA (vidro escuro, sem luz) no prego, o cobertor dobrado na ponta
+    // do banco e a tigela no chão, ao pé dele. Nada disto é peça: o nicho A é só onde se esperava
+    {
+      const lx = NI.x1 - 0.14;
+      const ly = p.y + 1.55;
+      const lz = NI.z1 - 0.38;
+      for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.stone(0.014, 0.18, 0.014, iron, lx + ax * 0.05, ly, lz + az * 0.05);
+      B.stone(0.14, 0.022, 0.14, iron, lx, ly + 0.095, lz);
+      B.stone(0.12, 0.018, 0.12, iron, lx, ly - 0.095, lz);
+      B.stone(0.085, 0.15, 0.085, lambert(null, 0x2a2622), lx, ly, lz);
+      B.stone(0.02, 0.1, 0.02, iron, lx, ly + 0.15, lz);
+      B.stone(0.1, 0.02, 0.02, iron, NI.x1 - 0.05, ly + 0.2, lz); // (o prego)
+      kit.soot(NI.x1, ly + 0.1, lz, -1, 0, 0.35, 0.6); // (a fuligem velha de quando ela ardia)
+      const cob = lambert(null, 0x5a3f36);
+      B.stone(0.38, 0.1, 0.42, cob, NI.x1 - 0.25, p.y + 0.5, NI.z0 + 0.4);
+      B.stone(0.36, 0.035, 0.4, lambert(null, 0x6b4c40), NI.x1 - 0.25, p.y + 0.565, NI.z0 + 0.41);
+      const tig = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.055, 0.06, 8), lambert(null, 0x6a6258));
+      tig.position.set(NI.x1 - 0.62, p.y + 0.03, NI.z0 + 0.35);
+      tig.userData.noCollide = true;
+      B.add(tig);
+      kit.contact(NI.x1 - 0.62, NI.z0 + 0.35, 0.26, 0.26, p.y);
+      kit.contact(NI.x1 - 0.25, (NI.z0 + NI.z1) / 2, 0.7, NI.z1 - NI.z0 - 0.1, p.y);
+    }
   }
   // a FRESTA (a folha em segredo): uma rachadura funda na cantaria, entre A e B; o papel no fundo dela só se alcança com a cabine parada ali
   const FR = SALA.fresta;
   {
-    const slit = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.95), new THREE.MeshBasicMaterial({ color: 0x040507 }));
-    slit.position.set(RX - 0.005, FR.y + 1.1, FR.z);
-    slit.rotation.y = -Math.PI / 2;
-    slit.userData.noPlan = true;
-    kit.group.add(slit);
+    // (§207) o RECESSO: a cantaria se abre (acima), e lá dentro o fundo e os lados ficam na sombra funda; a folha fica no meio, a um palmo da
+    // boca: de perto, com a lanterna da cabine, se vê o papel claro; de longe, só a racha escura
+    const inside = new THREE.MeshBasicMaterial({ color: 0x07080b });
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(2 * FRW, 2 * FRH), inside);
+    back.position.set(RX + 0.28, FR.y + 1.1, FR.z);
+    back.rotation.y = -Math.PI / 2;
+    back.userData.noPlan = true;
+    kit.group.add(back);
+    for (const sz of [-1, 1]) {
+      const side = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 2 * FRH), new THREE.MeshLambertMaterial({ color: 0x15181f }));
+      side.position.set(RX + 0.14, FR.y + 1.1, FR.z + sz * FRW);
+      side.rotation.y = sz > 0 ? Math.PI : 0;
+      side.userData.noPlan = true;
+      kit.group.add(side);
+    }
+    for (const sy of [-1, 1]) {
+      const cap = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 2 * FRW), new THREE.MeshLambertMaterial({ color: 0x101319 }));
+      cap.position.set(RX + 0.14, FR.y + 1.1 + sy * FRH, FR.z);
+      cap.rotation.x = sy > 0 ? Math.PI / 2 : -Math.PI / 2;
+      cap.userData.noPlan = true;
+      kit.group.add(cap);
+    }
     for (const [dy, dz, w] of [[0.62, 0.05, 0.1], [-0.6, -0.04, 0.08], [0.8, 0.09, 0.05]] as const) {
       const c = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.25), new THREE.MeshBasicMaterial({ color: 0x0b0d12 }));
       c.position.set(RX - 0.006, FR.y + 1.1 + dy, FR.z + dz);
@@ -232,6 +312,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     const g = new THREE.Group();
     for (let z = NI.z0 + 0.12; z < NI.z1 - 0.05; z += 0.2) g.add(stoneBox(0.035, NI.alto - 0.15, 0.035, iron, 0, (NI.alto - 0.15) / 2, z));
     for (const yy of [0.12, NI.alto - 0.25]) g.add(stoneBox(0.05, 0.06, NI.z1 - NI.z0, iron, 0, yy, (NI.z0 + NI.z1) / 2));
+    fundir(g);
     g.position.set(RX + 0.04, p.y, 0);
     kit.group.add(g);
     const box: Box = { min: V(RX, p.y, NI.z0), max: V(RX + 0.12, p.y + NI.alto, NI.z1) };
@@ -274,15 +355,21 @@ export function buildC3Pendurada(ctx: Ctx): Room {
   // a viga da roda, cravada na rocha, e a roda (gira com a corrente)
   B.stone(RX - CE.x0 + 0.8, 0.35, 0.4, M.dressed, (CE.x0 - 0.4 + RX + 0.4) / 2, RODA.y + 1.15, RODA.z);
   for (const dz of [-0.18, 0.18]) B.stone(0.1, 1.0, 0.06, iron, RODA.x, RODA.y + 0.55, RODA.z + dz);
+  // (§207) a RODA: dois aros com o canal da corrente no meio, oito raios, o cubo grosso e os dentes do canal (onde os elos assentam: eles se veem
+  // girar); o eixo atravessa até os dois mancais na viga. Um desenho por material
   const roda = new THREE.Group();
   {
-    roda.add(new THREE.Mesh(new THREE.TorusGeometry(RODA.r, 0.06, 6, 24), iron));
-    for (let k = 0; k < 6; k++) {
-      const s = stoneBox(0.05, 2 * RODA.r, 0.05, iron, 0, 0, 0);
-      s.rotation.z = (k * Math.PI) / 6;
-      roda.add(s);
+    const ga: THREE.BufferGeometry[] = [];
+    for (const dz of [-0.07, 0.07]) ga.push(new THREE.TorusGeometry(RODA.r, 0.045, 5, 28).translate(0, 0, dz));
+    for (let k = 0; k < 8; k++) ga.push(new THREE.BoxGeometry(0.05, RODA.r * 2 - 0.08, 0.05).rotateZ((k * Math.PI) / 8));
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI * 2) / 16;
+      ga.push(new THREE.BoxGeometry(0.07, 0.05, 0.1).rotateZ(a).translate(Math.cos(a) * (RODA.r - 0.02), Math.sin(a) * (RODA.r - 0.02), 0));
     }
-    roda.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.4, 8).rotateX(Math.PI / 2), ironHi));
+    roda.add(mergeInto(ga, iron));
+    const gb: THREE.BufferGeometry[] = [new THREE.CylinderGeometry(0.14, 0.14, 0.26, 10).rotateX(Math.PI / 2), new THREE.CylinderGeometry(0.045, 0.045, 0.5, 6).rotateX(Math.PI / 2)];
+    roda.add(mergeInto(gb, ironHi));
+    roda.traverse((o) => (o.userData.noCollide = true));
   }
   roda.position.set(RODA.x, RODA.y, RODA.z);
   kit.group.add(roda);
@@ -292,6 +379,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     const g = new THREE.Group();
     for (let s = 0.1; s < w - 0.05; s += 0.18) g.add(stoneBox(0.035, h, 0.035, iron, alongX ? s : 0, h / 2, alongX ? 0 : s));
     for (const yy of [0.15, h - 0.1]) g.add(stoneBox(alongX ? w : 0.05, 0.06, alongX ? 0.05 : w, iron, alongX ? w / 2 : 0, yy, alongX ? 0 : w / 2));
+    fundir(g);
     kit.group.add(g);
     return g;
   };
@@ -331,27 +419,70 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     for (const z of [CAB.z0 + 0.04, CAB.z1 - 0.04]) cab.add(stoneBox(CWID, 0.08, 0.08, iron, CX, CAB.alta, z));
     for (const x of [CAB.x0 + 0.04, CAB.x1 - 0.04]) cab.add(stoneBox(0.08, 0.08, CDEP, iron, x, CAB.alta, CZ));
     for (let k = 1; k < 5; k++) cab.add(stoneBox(0.04, 0.04, CDEP, iron, CAB.x0 + (CWID * k) / 5, CAB.alta + 0.02, CZ));
-    cab.add(stoneBox(0.14, 0.18, 0.14, ironHi, RODA.x + RODA.r, CAB.alta + 0.12, KZ)); // (a canga)
     cab.add(stoneBox(CWID, 0.06, 0.06, iron, CX, CAB.alta + 0.05, KZ));
+    // (§207) A GAIOLA DE VERDADE: as quatro hastes do teto sobem dos cantos até o olhal da canga (a cabine pende de um ponto só, como um prato
+    // de balança), as mãos-francesas nos cantos de cima, o rodapé de chapa nos guarda-corpos e o PEQUENO de pedra aferida embaixo da grade
+    const OLH = V(CX, CAB.alta + CANGA, KZ);
+    for (const x of [CAB.x0 + 0.04, CAB.x1 - 0.04])
+      for (const z of [CAB.z0 + 0.04, CAB.z1 - 0.04]) {
+        const a = V(x, CAB.alta + 0.04, z);
+        const d = OLH.clone().sub(a);
+        const r = new THREE.Mesh(new THREE.BoxGeometry(0.035, d.length(), 0.035), iron);
+        r.position.copy(a).addScaledVector(d, 0.5);
+        r.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+        cab.add(r);
+      }
+    cab.add(stoneBox(0.16, 0.12, 0.16, ironHi, OLH.x, OLH.y - 0.04, OLH.z)); // (a canga)
+    for (const x of [CAB.x0 + 0.04, CAB.x1 - 0.04])
+      for (const z of [CAB.z0 + 0.04, CAB.z1 - 0.04]) {
+        const sx = x < CX ? 1 : -1;
+        const sz = z < CZ ? 1 : -1;
+        for (const [ax, az] of [[sx, 0], [0, sz]]) {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.4, 0.03), iron);
+          b.position.set(x + ax * 0.14, CAB.alta - 0.14, z + az * 0.14);
+          b.rotation.set(az * (Math.PI / 4), 0, -ax * (Math.PI / 4));
+          cab.add(b);
+        }
+      }
     // o guarda-corpo do leste (sobre o vazio e o trilho do cesto)
     for (const yy of [0.5, CAB.trilho]) cab.add(stoneBox(0.05, 0.05, CDEP, ironHi, CAB.x0 + 0.03, yy, CZ));
     for (let z = CAB.z0 + 0.4; z < CAB.z1 - 0.2; z += 0.4) cab.add(stoneBox(0.03, CAB.trilho, 0.03, iron, CAB.x0 + 0.03, CAB.trilho / 2, z));
+    cab.add(stoneBox(0.02, 0.12, CDEP - 0.1, iron, CAB.x0 + 0.03, 0.06, CZ)); // (o rodapé de chapa)
     // os lados norte e sul: guarda-corpo com um vão de 1 m no meio (a porta: no alto abre para o passadiço, no fundo para o sul)
     for (const z of [CAB.z0 + 0.03, CAB.z1 - 0.03])
-      for (const [xa, xb] of [[CAB.x0, CX - 0.5], [CX + 0.5, CAB.x1]]) for (const yy of [0.5, CAB.trilho]) cab.add(stoneBox(xb - xa, 0.05, 0.05, ironHi, (xa + xb) / 2, yy, z));
-    // o PEQUENO preso EMBAIXO da grade (a cabine vazia pesa um PEQUENO: o bloco escuro com a cinta de ferro, visto entre as barras)
-    cab.add(stoneBox(0.3, 0.26, 0.3, M.rockDark, CX, -0.24, CZ));
-    cab.add(stoneBox(0.34, 0.05, 0.34, iron, CX, -0.2, CZ));
-    for (const dx of [-0.16, 0.16]) cab.add(stoneBox(0.04, 0.22, 0.04, iron, CX + dx, -0.12, CZ));
-    // a lanterna da cabine (no canto do guarda-corpo)
-    cab.add(stoneBox(0.14, 0.2, 0.14, iron, CAB.x1 - 0.12, CAB.alta - 0.35, CAB.z0 + 0.12));
+      for (const [xa, xb] of [[CAB.x0, CX - 0.5], [CX + 0.5, CAB.x1]]) {
+        for (const yy of [0.5, CAB.trilho]) cab.add(stoneBox(xb - xa, 0.05, 0.05, ironHi, (xa + xb) / 2, yy, z));
+        cab.add(stoneBox(xb - xa - 0.08, 0.12, 0.02, iron, (xa + xb) / 2, 0.06, z));
+      }
+    // o PEQUENO preso EMBAIXO da grade (a cabine vazia pesa um PEQUENO): a pedra clara aferida dos pesos do capítulo 2 (o mesmo tamanho), presa
+    // por duas cintas de ferro escuro que dobram um dedo por baixo; a cara de baixo e as de lado ficam claras, entre as barras
+    cab.add(stoneBox(0.3, 0.3, 0.3, PALE, CX, -0.24, CZ));
+    for (const sd of [-1, 1]) {
+      cab.add(stoneBox(0.03, 0.32, 0.07, iron, CX + sd * 0.165, -0.24, CZ));
+      cab.add(stoneBox(0.06, 0.02, 0.07, iron, CX + sd * 0.14, -0.4, CZ));
+    }
+    // a LANTERNA da cabine (no canto do guarda-corpo do oeste, alta: a luz cai no painel e no chão de grade)
+    {
+      const lx = CAB.x1 - 0.12;
+      const ly = CAB.alta - 0.38;
+      const lz = CAB.z0 + 0.12;
+      for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cab.add(stoneBox(0.014, 0.18, 0.014, iron, lx + ax * 0.05, ly, lz + az * 0.05));
+      cab.add(stoneBox(0.14, 0.022, 0.14, iron, lx, ly + 0.095, lz));
+      cab.add(stoneBox(0.12, 0.018, 0.12, iron, lx, ly - 0.095, lz));
+      cab.add(stoneBox(0.02, 0.28, 0.02, iron, lx, ly + 0.24, lz));
+    }
   }
   const lanternaE = kit.light(CAB.x1 - 0.12, ALTO + CAB.alta - 0.4, CAB.z0 + 0.12, 0xffc27a, 9);
   {
-    const glow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.08), new THREE.MeshBasicMaterial({ color: 0xffd38a }));
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.15, 0.085), new THREE.MeshBasicMaterial({ color: 0xffc070 }));
     glow.position.set(CAB.x1 - 0.12, CAB.alta - 0.38, CAB.z0 + 0.12);
+    glow.userData.noCollide = true;
     cab.add(glow);
+    const halo = kit.flameGlow(0, 0, 0, 0.45, 0xffb060);
+    cab.add(halo);
+    halo.position.set(CAB.x1 - 0.12, CAB.alta - 0.38, CAB.z0 + 0.12);
   }
+  fundir(cab, (o) => o === cabSurf[0]);
   kit.surfaces.push(...cabSurf);
   // as caixas do dado na cabine (andam com ela): o guarda-corpo do leste, os lados norte e sul fora do vão, o teto (o chão NÃO: é grade)
   const cabBoxes = [
@@ -372,9 +503,28 @@ export function buildC3Pendurada(ctx: Ctx): Room {
   cab.add(tampo);
   cab.add(stoneBox(0.06, PN.y - 0.25, 0.06, iron, PN.x - 0.04, (PN.y - 0.25) / 2, PN.z));
   kit.surfaces.push(tampo);
+  // (§207) a moldura de ferro da tábua e, atrás de cada tecla, o poço escuro em que ela corre (a tecla afundada lê como afundada); a cara da
+  // tecla, gasta de dedo, mais clara que os lados. O lugar das teclas, dos glifos e o toque não mudaram
+  {
+    const fr = new THREE.Group();
+    for (const yy of [PN.y + 0.25, PN.y - 0.25]) fr.add(stoneBox(0.03, 0.035, 0.9, ironHi, PN.x + 0.005, yy, PN.z));
+    for (const sz of [-1, 1]) fr.add(stoneBox(0.03, 0.535, 0.035, ironHi, PN.x + 0.005, PN.y, PN.z + sz * 0.45));
+    const well = new THREE.MeshBasicMaterial({ color: 0x0b0d12 });
+    TECLAS.forEach((_, i) => {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.175, 0.145), well);
+      w.rotation.y = Math.PI / 2;
+      w.position.set(PN.x + 0.002, PN.y - 0.12, PN.z + (i - (TECLAS.length - 1) / 2) * PN.passo);
+      fr.add(w);
+    });
+    fundir(fr);
+    cab.add(...fr.children);
+  }
+  const teclaCara = lambert(null, 0x8b93a3);
+  const teclaFunda = lambert(null, 0x565e70); // (a tecla afundada fica na sombra do poço dela)
+  const teclaLado = lambert(null, 0x4a5162);
   const keyPos = (i: number) => V(PN.x + 0.02, PN.y - 0.12, PN.z + (i - (TECLAS.length - 1) / 2) * PN.passo);
   const teclas = TECLAS.map((n, i) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.15), lambert(null, 0x6a7080));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.15), [teclaCara, teclaLado, teclaLado, teclaLado, teclaLado, teclaLado]);
     const p = keyPos(i);
     m.position.copy(p);
     cab.add(m);
@@ -390,6 +540,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
   // ══ O CESTO DO CONTRAPESO: a bandeja (onde o dado pode ir) e, embaixo dela, a gaiola do lastro com as pedras GRANDE que o painel pede ══
   const cesto = new THREE.Group();
   kit.group.add(cesto);
+  const rimM = lambert(null, 0x7d889c);
   const CW_ = CE.x1 - CE.x0 - 0.1;
   const CD_ = CE.z1 - CE.z0 - 0.1;
   {
@@ -398,6 +549,9 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     for (const s of [-1, 1]) {
       cesto.add(stoneBox(CW_, 0.3, 0.04, iron, 0, 0.15, (s * CD_) / 2));
       cesto.add(stoneBox(0.04, 0.3, CD_, iron, (s * CW_) / 2, 0.15, 0));
+      // (§207) a borda gasta de cima (onde a mão e as pedras batem): uma linha clara em volta, para o cesto vazio ler no escuro do poço
+      cesto.add(stoneBox(CW_ + 0.02, 0.025, 0.05, rimM, 0, 0.3, (s * CD_) / 2));
+      cesto.add(stoneBox(0.05, 0.025, CD_ + 0.02, rimM, (s * CW_) / 2, 0.3, 0));
     }
     // a alça e o olhal da corrente
     cesto.add(stoneBox(0.04, 0.7, 0.04, iron, -CW_ / 2 + 0.02, 0.35, 0));
@@ -407,11 +561,19 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     for (const dx of [-1, 1]) for (const dz of [-1, 1]) cesto.add(stoneBox(0.04, CE.lastro, 0.04, iron, (dx * CW_) / 2 - dx * 0.04, -CE.lastro / 2, (dz * CD_) / 2 - dz * 0.04));
     cesto.add(stoneBox(CW_ - 0.06, 0.05, CD_ - 0.06, iron, 0, -CE.lastro, 0));
   }
-  const pedrasMat = lambert(null, 0x8c8a80);
+  // (§207) as pedras GRANDE do lastro: a pedra aferida clara do capítulo 2 (o tamanho do GRANDE de lá, 0,42 m), cada uma presa por duas cintas
+  // de ferro escuro, um nada torta (pedra de verdade, assentada à mão). Quantas e onde, as mesmas
   const pedras = [0, 1, 2].map((k) => {
-    const s = stoneBox(CW_ - 0.2, 0.32, CD_ - 0.2, pedrasMat, 0, -CE.lastro + 0.2 + k * 0.36, 0);
-    cesto.add(s);
-    return s;
+    const g = new THREE.Group();
+    g.add(stoneBox(0.42, 0.32, 0.42, PALE, 0, 0, 0));
+    for (const sd of [-1, 1]) {
+      g.add(stoneBox(0.44, 0.34, 0.05, iron, 0, 0, sd * 0.12));
+    }
+    fundir(g);
+    g.position.set(0, -CE.lastro + 0.2 + k * 0.36, 0);
+    g.rotation.y = [0.08, -0.05, 0.12][k];
+    cesto.add(g);
+    return g;
   });
   const bandejaSurf = new THREE.Mesh(new THREE.PlaneGeometry(CW_, CD_), new THREE.MeshBasicMaterial({ visible: false }));
   bandejaSurf.rotation.x = -Math.PI / 2;
@@ -419,6 +581,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
   bandejaSurf.userData.noPlan = true;
   cesto.add(bandejaSurf);
   kit.surfaces.push(bandejaSurf);
+  fundir(cesto, (o) => o === bandejaSurf);
   // as caixas do dado na bandeja (andam com ela): as quatro bordas e o lastro embaixo
   const cestoBoxes = [
     { min: V(CE.x0, 0, CE.z0), max: V(CE.x1, 0.32, CE.z0 + 0.08) },
@@ -434,15 +597,32 @@ export function buildC3Pendurada(ctx: Ctx): Room {
   const chCe = runChain(kit, ironHi, { max: 160, link: 0.16, thick: 0.035 });
 
   // ══ A LUZ ══
-  kit.torch(RX - 0.05, ALTO + 2.2, -4.5, -1, 0, 0.4);
-  kit.torch(RX - 0.05, ALTO + 2.2, -10.6, -1, 0, 1.3);
-  // as luzes do fundo (o que se vê lá embaixo do passadiço) e o frio da fenda
-  kit.torch(RX - 0.05, 2.3, -19.5, -1, 0, 2.1);
-  kit.torch(X0 + 0.3, 2.3, -19.5, 1, 0, 0.9);
+  // (cenógrafo, §207) Como nas s6–s9: as quatro tochas saíram (o passadiço lia quente e marrom). O quente é o que conta: a LANTERNA DA CABINE
+  // (a máquina é o foco: do túnel se vê a gaiola acesa no fim do passadiço) e, LÁ EMBAIXO, UMAS LUZES: três lanternas em postes no entulho do
+  // fundo, ao longo do caminho até o portão, e as duas do portão; do guarda-corpo do passadiço elas se veem 14 m abaixo, com a poça de luz no
+  // chão e a névoa baixa em volta. O resto é o frio da fenda.
+  for (const pz of [1.0, -8.6, -18.2]) {
+    const px = X0 - 0.95;
+    B.stone(0.08, 2.8, 0.08, iron, px, 1.4, pz);
+    B.stone(0.34, 0.22, 0.34, M.dressed, px, 0.11, pz);
+    const l = lanterna(kit, B, iron, px + 0.42, 2.34, pz, { arm: { nx: 1, nz: 0, len: 0.42 }, k: 8, range: 5, glow: 0.8 });
+    boxes.push(l.box);
+    kit.lightPool(px + 0.42, pz, 2.2, 0, 0xffb060);
+  }
+  for (const dx of [-1.45, 1.45]) {
+    const l = lanterna(kit, B, iron, ex.at + dx, 2.6, Z0 + 0.4, { arm: { nx: 0, nz: 1, len: 0.4 }, k: 8, range: 5, soot: true });
+    boxes.push(l.box);
+    kit.lightPool(ex.at + dx, Z0 + 0.9, 1.5, 0, 0xffb060);
+  }
+  kit.fxUpd.push(mistBank(kit.group, { x0: X0 - 1.8, x1: -0.6, z0: -20, z1: 0.5, y0: 1.2, y1: 3.6, n: 6, size: [3, 5], opacity: 0.3 }));
+  // o frio: o passadiço (para andar), o fundo e o meio do poço
+  kit.light(0.4, ALTO + 2.2, -2.5, 0x7d8cab, 9).range = 7;
+  kit.light(0.4, ALTO + 2.2, -9.0, 0x7d8cab, 9).range = 7;
+  kit.wear([[CX, POCO.z0 - 0.3], [ex.at, Z0 + 0.6]], 1.0);
   kit.light(-1.5, 2.0, -8, 0x53627c, 6);
   kit.light(-1.5, 9.0, -14, 0x3c4960, 7);
   kit.light(-2.0, 16.0, -6, 0x3c4960, 6);
-  kit.light(KX - 0.6, 7.6, KZ, 0x76849c, 5); // (o meio do poço, onde a cabine e o cesto se cruzam: o cesto precisa ler)
+  kit.light(KX - 0.6, 7.6, KZ, 0x7d8cab, 9).range = 5.5; // (o meio do poço, onde a cabine e o cesto se cruzam: o cesto precisa ler; §207: mais forte)
 
   // ══ O ESTADO ══
   let cabY = ALTO; // o chão da cabine
@@ -456,6 +636,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
   let fechada = false; // (sem a sala seguinte na planta, o portão fica fechado: «Cinzas» ainda não existe)
   let caindo = false;
   let ultimoChao = ALTO;
+  let pensouDesce = false; // (narrador, §208: o pensamento na 1ª descida com ele dentro, uma vez)
   const R = ctx.die.R;
   const bandeja = () => SOMA - cabY; // a altura da bandeja do cesto agora
   const parked = (y: number) => mov === 0 && parada > 0.3 && Math.abs(cabY - y) < TOL;
@@ -605,8 +786,9 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     teclas.forEach((tk) => {
       const sel = tk.n === K;
       tk.m.position.set(tk.p.x - (sel ? 0.025 : 0), tk.p.y, tk.p.z);
+      (tk.m.material as THREE.Material[])[0] = sel ? teclaFunda : teclaCara;
     });
-    chCab.set([V(RODA.x + RODA.r, cabY + dyB + CAB.alta + 0.2, KZ), V(RODA.x + RODA.r, RODA.y, KZ)], ALTO - cabY);
+    chCab.set([V(RODA.x + RODA.r, cabY + dyB + CAB.alta + CANGA + 0.02, KZ), V(RODA.x + RODA.r, RODA.y, KZ)], ALTO - cabY);
     chCe.set([V(RODA.x - RODA.r, b - dyB + 0.75, KZ), V(RODA.x - RODA.r, RODA.y, KZ)], -(ALTO - cabY));
     roda.rotation.z = (ALTO - cabY) / RODA.r;
     // as grades dos nichos
@@ -675,6 +857,11 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     const nm = Math.abs(dy) > 1e-5 ? d : 0;
     if (ctx.here()) {
       if (nm !== 0 && mov === 0) ctx.sfx('liftStart', 'cabine', V(CX, cabY + 1, CZ));
+      // (narrador, §208) a 1ª vez que a cabine desce com ele dentro: o corpo, não a máquina (nada do painel, do cesto nem de parar)
+      if (nm === -1 && mov === 0 && !pensouDesce && dentro()) {
+        pensouDesce = true;
+        ctx.say([{ who: 'thought', text: T('O estômago ficou lá em cima.', 'My stomach stayed up top.', 'El estómago se quedó arriba.') }], { block: false });
+      }
       if (nm === 0 && mov !== 0) ctx.sfx('liftStop', 'cabine', V(CX, cabY + 1, CZ));
       if (nm !== 0) ctx.chain?.(0.55);
     }
@@ -729,7 +916,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Pendurada', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Lá embaixo, umas luzes.', 'Down below, a few lights.', 'Allá abajo, unas luces.'), // (provisório: o narrador revisa; o lugar e o vazio, nada do que fazer)
+    subtitle: T('Lá embaixo, umas luzes.', 'Down below, a few lights.', 'Allá abajo, unas luces.'), // (narrador, §208: fica; a p31 dela, na fresta, lê as mesmas luzes de outro jeito)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,

@@ -171,6 +171,14 @@ fumaça; s7 com as casas de pontos talhadas, a resposta que se junta e desmancha
 e acesa por dentro (o que se conta lê contra o reboco), o disco do começo e o dente do fim nos painéis; os ecos que andam pisam o chão (`ecoWalker`).
 Puzzles e blocos `SALA` iguais; as três soluções aceitas no navegador. **Falta:** o enigmista conferir a leitura (§202, «Riscos») e o Pedro andar.
 
+**Feito (13/12, DESIGN §207): a arte das s9 «Pela Metade» e s11 «Pendurada» do cap. 3** (cenógrafo): as duas no frio do capítulo (as tochas
+saíram; o quente são as lanternas que contam). s9: a máquina que se lê (a grua de R, o tambor e as correntes que correm), a laje como a metade de lá
+da ponte, a língua que lê como barra de ferro, o vazio (o pilar até o fundo, as mísulas da galeria, o arco caído, a névoa em dois andares, as gotas)
+e a constelação que respira (nenhuma luz tapada). s11: «lá embaixo, umas luzes» (lanternas no fundo), a gaiola pendurada pelo olhal, o PEQUENO e as
+pedras GRANDE na pedra clara do cap. 2, o painel com a tecla afundada que escurece, a roda, o nicho A de quem esperava e a fresta que mostra a
+folha. `SALA` iguais; as duas soluções aceitas no navegador; colisão sem buraco; s11 de 215 para 166 chamadas. **Falta:** o enigmista conferir a
+leitura e a janela da bandeja (§207, «Riscos»), os sons (sonoplasta), o Pedro andar.
+
 **Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
 jogando e os relatórios de erro do aparelho dele.
 
