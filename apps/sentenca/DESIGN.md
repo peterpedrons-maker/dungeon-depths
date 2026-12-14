@@ -10955,3 +10955,5 @@ receptor e a cada espelho com uma nota de harpa bem baixa (e um fio de cordas), 
 (o sino de «Domingo», grave, sem o golpe) e o Lá maior do violoncelo e da harpa (saiu o `altarGlow`: coro, sinos e celesta, «mágico» demais). O
 quarto: cantaria fria e alta (o eco claro, mais reflexão de perto, o chão-teto devolvendo de leve) e, com o céu aberto, um fio de vento embaixo do
 furo. Saíram o `piece` da tecla (o «passo certo», que tocava a cada toque), o `liftStart`/`liftStop` do eixo e o `stoneSlide` da tampa.
+
+**Decisão do Pedro (14/12), sons das salas 14 a 16:** ficam os três detalhes que o sonoplasta propôs: a nota do tubo no vento da s14, o grão que cai quando o Escrivão se inclina sobre o vão (s14) e as notas de harpa quando a luz passa pelos espelhos da s15.
