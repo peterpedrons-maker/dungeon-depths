@@ -527,6 +527,10 @@ folhas muda.
   | Ele não estava lá. | It wasn't there. | No estaba ahí. |
 
   **[TRAD]** "it" para o dado.
+  No jogo (narrador, 14/12; `DESIGN.md` §212): a porta da s12 diz «EU VER», sem marca (a Casa vê e não confirma); o dado copia e põe o
+  CONFIRMADO. **Verdade de autor:** o dado estava lá, na mão dela (o dado de pontos do eco); a mentira é o VOCÊ, e «Ele não estava lá.» é a leitura
+  errada do jogador (paga-se depois da nota). No corredor 12→13, a pergunta do dado é sobre **MENTIR** (o verbo, com os achados dos caps. 1 e 2),
+  não sobre o conceito MENTIRA, que ainda não tem achado (proposta: s13 ou s17).
 - **s14, respiro 3, um poço de eco:** a voz do Escrivão chega antes dele (`voce ler perg` em eco), e ele passa lá em cima.
 - **s15 a s16:** puzzles. Segredo: o eco de um Contável **antes da pergunta**, lançando um dado num pocinho, com o glifo LANÇAR na borda (1ª
   aparição de LANÇAR, por demonstração; G4).

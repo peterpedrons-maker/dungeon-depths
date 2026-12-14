@@ -39,6 +39,8 @@ import { buildC3Ninguem } from '../rooms/c3ninguem';
 import { buildC3PelaMetade } from '../rooms/c3pelametade';
 import { buildC3FiqueAVontade } from '../rooms/c3fiqueavontade';
 import { buildC3Pendurada } from '../rooms/c3pendurada';
+import { buildC3Cinzas } from '../rooms/c3cinzas';
+import { buildC3NoFundo } from '../rooms/c3nofundo';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
@@ -146,6 +148,8 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP3 ? [buildC3PelaMetade] : []), // FAIXA 4. PELA METADE (Eco + Peso no vazio): a ponte existe até o pilar do meio; a laje do vão sobe com o Peso em R e não para no nível sozinha; a língua sai do pilar com Q (longe, na galeria). O eco não se mexe: refeito na língua, ele tira o eco de Q, a língua recolhe e ele fica NO AR; a laje que sobe encosta nele e para: a ponte inteira. Cair no vão é a recusa. A gema C9: a constelação lida do meio da laje (DESIGN.md §204)
     ...(CAP3 ? [buildC3FiqueAVontade] : []), // RESPIRO 2 do capítulo 3 (sem trava; DEPOIS da s9 «Pela Metade», que entra ANTES desta linha). FIQUE À VONTADE: a contadoria; o CONTADOR (o giz da vitrine, rooms/contador.ts) conta os passos do jogador na base 6 e diz o número dele, UM ZERO ZERO ZERO; a torre da escada de serviço, o atalho até o alçapão do poço do contrapeso (a Volta à Biblioteca); o ábaco, o gancho da gema (DESIGN.md §206)
     ...(CAP3 ? [buildC3Pendurada] : []), // FAIXA 3. PENDURADA (Peso + Eco; máquina, a cabine): a cabine e o cesto do contrapeso são os dois pratos de uma balança; o painel (ZERO a TRÊS) diz quantas pedras o cesto leva; o chão da cabine é grade (o dado cai); o dado no cesto, quando os dois se cruzam, e o eco dele no trilho do cesto penduram a cabine na altura espelhada (o nicho B); o portão do fundo pede as placas T e B (DESIGN.md §205)
+    ...(CAP3 ? [buildC3Cinzas] : []), // FAIXA 3. CINZAS (Fogo + Eco; o eco do passado): a ronda de uma condenada antiga (os braseiros e o LAMPIÃO de madeira que queimou); a Casa só conta o que VÊ (o braseiro que acende com a porta já iluminada); só C e E iluminam a porta, e os dois estão na anotação dela: E aceso no escuro primeiro, o eco nele, e o eco passa para C (DESIGN.md §212)
+    ...(CAP3 ? [buildC3NoFundo] : []), // FAIXA 4. NO FUNDO (a conversa com os ecos, um mente; sem o dado): a parede dos nove nichos é uma casa de pontos grande; cada eco lê os PONTOS do que se escreve na casa dele e responde quantas pedras há nos nichos desses pontos (MAIS a partir de seis); o do meio conta a parede espelhada (só se trai nas palavras que separam a esquerda da direita: PENA, DIZER); as oito tampas pedem a conta (DESIGN.md §213)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).

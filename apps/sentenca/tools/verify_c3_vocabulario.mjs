@@ -54,6 +54,16 @@ const CAP3 = [
   // quer dizer (o EFEITO: tantas pedras GRANDE caem no cesto do contrapeso, à vista). A solução exige ler ZERO e UM (o cesto vazio deixa a cabine
   // descer; UM a sobe); os números são do cap. 1
   { sala: 's11 Pendurada', mostra: [...m('efeito', 'n0', 'n1', 'n2', 'n3'), ...m('rotulo', 'n0', 'n1', 'n2', 'n3')], exige: ['n0', 'n1'] },
+  // s12 Cinzas (DESIGN.md §212): sala de luz e de ordem, sem palavra exigida (a resposta é o que a Casa VIU a condenada acender, lido da ronda
+  // dela). A porta diz «EU VER» só à luz (não é exigida: o que ensina a regra são os riscos que a Casa põe na porta). O dado diz «eu ver voce
+  // acender conf» (a 1ª mentira dele; HISTORIA.md F3): só palavras já ensinadas. Depois dela, a pergunta do dado sobre MENTIR (q17, story/quiz.ts;
+  // o verbo do cap. 1, com os achados nos Banhos Secos e no Arquivo Alto; o conceito MENTIRA continua sem achado)
+  { sala: 's12 Cinzas', mostra: [...m('frase', 'eu', 'ver'), ...m('fala', 'eu', 'ver', 'voce', 'acender', 'conf')], exige: [] },
+  // s13 No Fundo (DESIGN.md §213): os ecos leem os PONTOS do que se escreve e respondem quantas pedras há nos nichos desses pontos (UM a CINCO, MAIS
+  // a partir de seis); as tampas pedem os números. A demonstração: EU (o ponto de baixo, no meio) volta DOIS, as duas pedras que se veem no nicho
+  // aberto. As perguntas do caminho curto (verify_c3_nofundo.mjs) usam UM, DOIS, QUATRO, ALGUÉM, ANTES, DEPOIS, EU, PLACA e a decisiva, PENA (ou
+  // DIZER): o jogador as escolhe pelo desenho dos pontos, no caderno
+  { sala: 's13 No Fundo', mostra: [...m('demo', 'n2')], exige: ['n1', 'n2', 'n3', 'n4', 'n5', 'mais', 'alguem', 'antes', 'depois', 'eu', 'placa', 'pena', 'dizer'] },
 ];
 let ok = true;
 const vistos = new Map();

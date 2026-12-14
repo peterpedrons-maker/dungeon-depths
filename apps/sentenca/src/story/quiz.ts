@@ -54,6 +54,11 @@ export const QUIZ: QuizDef[] = [
   // vazio; e as frases das testemunhas; DESIGN.md §201). «ninguém» é o mesmo glifo com o ZERO; «você» é o vizinho de moldura (a mesma ⊔, o ponto no
   // meio); «quem» é ALGUÉM com a PERGUNTA
   { id: 'q16', word: 'alguem', right: 'alguém', wrong: ['ninguém', 'você', 'quem'], when: { room: 'Do Lado de Lá', at: 'after' } },
+  // a 17ª, MENTIR, no corredor depois de «Cinzas», logo depois da 1ª mentira do dado («EU VER VOCÊ ACENDER CONFIRMADO»; HISTORIA.md F3; DESIGN.md
+  // §212). O verbo, não o conceito MENTIRA (que ainda não aparece em lugar nenhum): MENTIR já tem dois achados (a estela dos Banhos Secos,
+  // «CONTÁVEIS MENTIR BOATO», com a figura do cochicho; a tábua mais velha do Arquivo Alto, «CRIME IGUAL MENTIR CONFIRMADO»). «dizer» e «boato» são
+  // as duas metades do composto (DIZER + BOATO); «ver» é o que o dado disse que fez
+  { id: 'q17', word: 'mentir', right: 'mentir', wrong: ['dizer', 'boato', 'ver'], when: { room: 'Cinzas', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -79,6 +84,8 @@ const MEAN: Record<string, Tx> = {
   pergunta: T('pergunta', 'question', 'pregunta'),
   fim: T('fim', 'end', 'fin'),
   mentira: T('mentira', 'lie', 'mentira'),
+  mentir: T('mentir', 'lie', 'mentir'), // (o verbo; nunca aparece junto da «mentira» nas opções)
+  dizer: T('dizer', 'say', 'decir'),
   pano: T('pano', 'cloth', 'paño'),
   longe: T('longe', 'far', 'lejos'),
   pequeno: T('pequeno', 'small', 'pequeño'),

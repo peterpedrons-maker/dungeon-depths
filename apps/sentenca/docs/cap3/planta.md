@@ -155,7 +155,7 @@ precisam ver a margem de lá: é a declaração de vista que a s17 do capítulo 
 | furos | 5 | s5, s6, s14, s15 e s16: a face 5 (seção 8) |
 | Escrivão | 2 | s5 (do outro lado, escrevendo: força 1, já na E3) e s14 (a voz, e ele passa na ponte: força 0, já na E3). Nada novo na tabela |
 | momentos de história no caminho | 4 em F3 | a galeria de eco (s5), o Contador (s10), a mentira do dado (s12), a linha 3 (s17) |
-| perguntas do dado (proposta) | | q15 VER (corredor 3→4); q16 ALGUÉM/NINGUÉM (corredor 6→7); q17 MENTIRA (corredor 12→13); q18 SEMPRE/NUNCA (ao chegar à s14, área calma). As palavras são do léxico do cap. 3; o `enigmista` e o `narrador` decidem |
+| perguntas do dado (proposta) | | q15 VER (corredor 3→4); q16 ALGUÉM/NINGUÉM (corredor 6→7); q17 MENTIRA (corredor 12→13; no jogo, MENTIR, o verbo que já tem achado: DESIGN.md §212); q18 SEMPRE/NUNCA (ao chegar à s14, área calma). As palavras são do léxico do cap. 3; o `enigmista` e o `narrador` decidem |
 
 ## 8. A face 5: a prova (o quadrado com o ponto no meio)
 

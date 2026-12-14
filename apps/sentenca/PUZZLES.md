@@ -1892,6 +1892,86 @@ num dos três pratos.
 - **A folha em segredo (p31, quando o narrador a escrever):** numa **fresta** da cantaria do poço, entre o nicho A e o nicho B (a 8,75 m), onde
   parada nenhuma chega. Pendure a cabine ali (o mesmo eco no trilho do cesto, feito com a cabine passando pela fresta, subindo) e pegue a folha.
 
+### Sala 56 (cap. 3, s12) — Cinzas — FAIXA 3 (Fogo e Eco; o eco do passado; `tools/verify_c3_cinzas.mjs`; `rooms/c3cinzas.ts`; DESIGN.md §212)
+- **A sala:** o fundo da fenda, uma caverna baixa com **seis braseiros de vigília** frios (ardem enquanto o dado de Fogo, ou o eco dele, está na
+  cesta). Chamemos (de quem entra, olhando a porta) de **E** o da frente à esquerda, **D** o da parede da esquerda e **B** o da parede da direita
+  (os dois perto da entrada), **C** o do meio à direita, **A** o do fundo à esquerda e **F** o do canto da direita, perto da porta. A **porta** fica no fundo de um **alpendre** (duas paredes que
+  avançam da parede sul): **só C e E iluminam a porta** (os outros ficam atrás das paredes do alpendre). Em cima do arco, a porta tem «EU VER» e,
+  embaixo, uma fileira onde a Casa risca o que anota: os dois só aparecem com a porta iluminada.
+  - **O lampião que não está mais lá:** na frente do alpendre pendia um lampião de madeira; hoje só a corrente cortada no teto e, no chão, a cinza, o
+    aro de ferro e os tocos de carvão.
+  - **Ela (o eco do passado):** uma condenada antiga, de caderno na mão, em pontos de luz, repete a ronda dela sem parar (~1 min): acende **B**,
+    **atira fogo no lampião** (que fica aceso sozinho), acende **C**, **A**, **E** e **C de novo**, e entra pela porta. As chamas dela são de pontos: os
+    braseiros de hoje continuam frios.
+- **A regra (não está escrita): a Casa conta o que VÊ.** Quando um braseiro **acende** (estava apagado e alguém entra na cesta), a Casa o anota,
+  com um risco na porta, **se a porta já estava iluminada** um instante antes. O que acende no escuro, ela não vê (a porta acende com ele, mas sem
+  risco). O eco que nasce no lugar do dado não acende nada (o braseiro já ardia).
+- **O julgamento:** «Tentar abrir» a porta. A Casa compara tudo o que anotou desde o começo com o que anotou **dela**; igual, abre; se não, **a Casa
+  recusa** (o escuro; os braseiros apagam, o eco se desfaz, os riscos somem, o dado volta à mão).
+- **O que a Casa anotou dela:** ela acendeu B no escuro (o lampião ainda não ardia): a Casa não viu. Depois o lampião iluminou a porta até o fim, e a
+  Casa viu **C, A, E, C**. É isso que a porta pede.
+- **Solução:**
+  1. Com o **Fogo**, ponha o dado em **E**. A porta acende, sem risco (E acendeu no escuro).
+  2. Escolha **DE NOVO** e **recolha**: o eco fica em E e mantém a porta iluminada.
+  3. Com o **Fogo**, ponha o dado em **C**: 1º risco.
+  4. Escolha **DE NOVO** e **recolha** em C: o eco passa para C (E apaga; a porta continua iluminada por C).
+  5. Com o **Fogo**, ponha o dado em **A**: 2º risco. **Recolha** (com o Fogo na mão).
+  6. Ponha o dado em **E** (já apagado): 3º risco.
+  7. Escolha **DE NOVO** e **recolha** em E: o eco volta para E (C apaga).
+  8. Com o **Fogo**, ponha o dado em **C**: 4º risco.
+  9. **Tente abrir** a porta: abre.
+  (Acender B antes do passo 1, no escuro, não atrapalha; depois dele, a Casa o vê e a anotação fica errada.)
+- **A ideia:** «fazer o que ela fez» não chega. O lampião que queimou era a luz que deixava a Casa ver; hoje a única luz que fica sem o dado é a de um
+  **eco**. E os dois braseiros que iluminam a porta, C e E, estão os dois na anotação dela: a luz tem de vir do **último**, aceso no escuro primeiro
+  (a Casa não o conta), e o eco tem de **passar de mão** (de E para C e de volta) para E e C acenderem de novo à vista. Copiar a ronda dela, com ou
+  sem um braseiro no lugar do lampião, com ou sem eco, nunca dá C, A, E, C (a melhor cópia, E com o eco no lugar do lampião, dá C, A, C: E já
+  ardia).
+- **Custo de chutar:** a Casa julga a anotação inteira: 9331 anotações diferentes se alcançam até cinco riscos (p1 = 1 em 9331); chutando, ~57 h; o
+  testador que sabe a regra e não usa a ronda dela, ~7 h (21 vezes o pensar, ~20 min); o copiador que refaz a ronda com variações, ~4,5 h. O elo mais
+  fraco: quem entendeu tudo e acha que a Casa viu B tenta B, C, A, E, C, é recusado, e acerta na 2ª (~1,4 min a mais).
+- **Palavras:** nenhuma exigida. A porta diz «EU VER»; o dado, ao ver a 1ª chama dela, diz `eu ver voce acender conf` (a 1ª mentira dele;
+  pensamento: «Ele não estava lá.»).
+
+### Sala 57 (cap. 3, s13) — No Fundo — FAIXA 4 (a conversa com os ecos, um mente; sem o dado; `tools/verify_c3_nofundo.mjs`; `rooms/c3nofundo.ts`; `scene/nofundoConta.js`; DESIGN.md §213)
+- **A sala:** o fundo da fenda (por cima, aberta, as galerias acesas lá no alto). Na parede do fundo, uma **parede de nove nichos** em três por três,
+  emoldurada como uma casa de pontos grande; cada nicho é fechado por uma **tampa** que é uma casa de pontos (as nove covinhas). A tampa do nicho
+  **de baixo, no meio**, está quebrada: lá dentro se veem **duas pedras**. Diante da parede, **três estelas baixas** (A à esquerda, B no meio, C à
+  direita de quem entra), cada uma com duas casas (a da esquerda, onde se escreve; a da direita, onde ele responde) e, ao lado, um **eco mudo** de pé
+  olhando a parede. A porta, no canto à esquerda do fundo, não tem frase.
+- **A conversa:** escreva uma palavra a giz na casa de um eco e pare de escrever: ele vem, lê (só os **pontos**, como o de Arrepio), ergue a cabeça
+  para a parede um instante e responde na casa ao lado, em **pontos de luz**, **quantas pedras há nos nichos que ficam onde ficam os pontos** que você
+  escreveu (o nicho i é a covinha i): UM a CINCO, o anel do ZERO, ou **MAIS** a partir de seis. Pontos que não são de palavra nenhuma: ele abaixa a
+  cabeça. Conversar não é julgado e não custa nada; para perguntar de novo, apague e escreva outra.
+- **O julgamento:** **«Tentar abrir»** a porta. A Casa lê as oito tampas: em branco (ou o anel) é nenhuma pedra; UM a CINCO, o número. Abre se cada
+  tampa diz quantas pedras o nicho guarda; senão, recusa (o escuro; o giz das tampas e das casas sai, os ecos voltam ao lugar).
+- **Solução:**
+  1. Descubra o que eles respondem: **EU** (o ponto de baixo, no meio) volta **DOIS**, as duas pedras que se veem no nicho aberto. (Os números
+     enganam: UM volta UM, DOIS volta DOIS, até CINCO, e MAIS volta MAIS, como um eco que só repete; fora dos números a ilusão cai.)
+  2. Os pontos sozinhos: **UM** (o meio) → UM; **ALGUÉM** (o de cima) → UM; **ANTES** (o da esquerda) → UM; **DEPOIS** (o da direita) → UM; **EU** →
+     DOIS. A coluna do meio e a linha do meio estão resolvidas.
+  3. Os cantos: **DOIS** (os cantos de cima à esquerda e de baixo à direita) → DOIS; **QUATRO** (os quatro cantos) → QUATRO, logo os outros dois cantos
+     somam dois; **PLACA** (o meio e os dois de baixo) → TRÊS, logo os dois cantos de baixo somam dois (PEGAR e ORDEM dão o mesmo para os de cima). Até
+     aqui sobram três paredes: os cantos podem pender para a direita, para a esquerda, ou ficar iguais.
+  4. **A pergunta que separa a esquerda da direita:** uma palavra com mais pontos de um lado, **PENA** (o canto de cima à esquerda e os dois de baixo)
+     ou **DIZER** (o canto de cima à direita, o meio, a direita e o canto de baixo à direita). Faça-a **aos três**: A e C respondem PENA → **DOIS** e
+     DIZER → **MAIS**; **B responde PENA → QUATRO e DIZER → DOIS**. B mente (os outros dois concordam): ele conta a parede **espelhada**, e só nessas
+     palavras isso aparece (em todas as simétricas, e nos números, ele diz o mesmo que os outros).
+  5. Com A e C: PENA = DOIS diz que o canto de cima à esquerda e o de baixo à esquerda estão **vazios**. A parede é, de cima para baixo e da esquerda
+     para a direita: **0 1 2 / 1 1 1 / 0 [2] 2**.
+  6. Nas tampas: de cima, (nada) **UM DOIS**; do meio, **UM UM UM**; de baixo, (nada) [a quebrada] **DOIS**. E **tente abrir**.
+- **A ideia:** a palavra vira pergunta pelo **desenho**, não pelo sentido (QUATRO, IGUAL, MESA e TEMPO perguntam a mesma coisa): o caderno vira caixa
+  de ferramentas, e escolher O QUE perguntar é o puzzle. O mentiroso é coerente e concorda em tudo o que é igual dos dois lados: comparar os três com
+  as perguntas que se fazem primeiro não acha ninguém; a mentira só aparece cruzando as respostas à pergunta que separa os lados, que é justamente a
+  que falta para fechar a conta. Quem conversa só com B (o do meio, o mais à mão) monta a parede espelhada (2 1 0 / 1 1 1 / 2 [2] 0) e é recusado.
+- **Custo de chutar:** quem não lê preenche oito tampas: 1 em ~1,7 milhão (só contando os números); cada tentativa ~90 s (escrever as tampas, a porta,
+  o escuro). Quem sabe que há dez pedras e chuta o resto: ~6 mil paredes. O elo mais fraco: quem entendeu a conta e perguntou tudo, menos uma palavra
+  que separe os lados, fica com **três paredes** (a certa, a espelhada e a dos cantos iguais): ~2 a 3 min chutando, depois de ter feito quase todo o
+  pensar (~25 min).
+- **Palavras:** exige os números (UM a CINCO), MAIS e as perguntas que o jogador escolhe pelos pontos (ALGUÉM, ANTES, DEPOIS, EU, PLACA, PENA ou
+  DIZER); nenhuma palavra nova.
+- **A folha em segredo (texto e id do narrador):** o gancho está na sala (`FOLHA`, `PAGE = 'p32'`): no canto noroeste (à direita da entrada), no vão
+  escuro embaixo da laje caída encostada na parede; pega-se de fora. Aparece quando o narrador a escrever em `story/herpages.ts`.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

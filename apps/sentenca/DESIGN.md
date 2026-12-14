@@ -34,6 +34,7 @@ substituir uma antiga.
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
+| o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -10460,3 +10461,186 @@ instantes: o fim da frase, as três marcas do brilho, o corte (`tum`) e o logo.
 nas salas em que piscava, ligado e desligado (`?coplanar=0`), e as salas olhadas lado a lado (a Lousa, o Claustro): iguais, sem fresta.
 Capturas: pasta de rascunho, `flicker/`. **Não testado:** num celular de verdade (o tempo do carregamento a mais).
 
+## 212. Cinzas: a s12 do capítulo 3, o eco do passado (enigmista, 14/12)
+
+**O pedido.** A s12 «Cinzas» (o fundo da fenda, -44, 18 × 15,5 m, teto -36; entra e sai a -44, de 11 para 13, para o sul por baixo da Varanda) na
+planta aprovada, atrás de `?cap3=1` (link `?cap3=1&ir=cinzas`). Tipo **eco do passado** (ideia 19, com o Fogo): o Eco repete o que aconteceu ali, a
+condenada de caderno na mão acendendo braseiros que hoje estão frios; a ordem dela é a pista, mas uma coisa que ela acendeu não está mais lá. E o
+momento de história: **a 1ª mentira do dado** (HISTORIA.md F3). A s13 «No Fundo» foi feita ao mesmo tempo por outro enigmista (§213).
+
+**A sala** (`rooms/c3cinzas.ts`; PUZZLES.md Sala 56; `tools/verify_c3_cinzas.mjs`):
+- **O lugar:** uma caverna baixa (8 m), a rocha da fenda dos lados e a cantaria nas paredes da entrada e da porta. **Seis braseiros de vigília**
+  (`c3kit.ts`), frios. A **porta** fica no fundo de um **alpendre** (duas paredes de 3,2 m que avançam da parede sul, a verga a 4,2 m): **só C e E
+  iluminam a porta**; os outros quatro ficam atrás das paredes do alpendre (o verificador confere pela vista, ponto a ponto da porta). Na frente do
+  alpendre pendia um **lampião de madeira**: hoje a corrente cortada no teto, a cinza no chão, o aro de ferro e os tocos de carvão (a fuligem dele
+  em cima da verga).
+- **Ela, o eco do passado:** uma condenada antiga, em pontos de luz (`ecos.ts`, o caderno na mão esquerda, o dado de pontos na direita, o andar do
+  `ecoWalker`), repete a ronda dela num laço de ~59 s: acende **B**, **atira fogo no lampião** (ele aparece em pontos, pendurado, e fica aceso
+  sozinho até ela sair), acende **C**, **A**, **E** e **C de novo** (em cada cesta: alcança, a chama de pontos sobe, escreve no caderno, pega o dado
+  de volta) e entra pela porta, desfazendo-se. As chamas dela são memória (pontos, na cor dos ecos): os braseiros de verdade ficam frios.
+- **A regra (não escrita): a Casa conta o que VÊ.** Um braseiro **acende** quando passa de apagado a alimentado (depois de `acender` = 0,2 s sem
+  ninguém na cesta: o eco que nasce no lugar do dado não acende nada). A Casa o **anota**, um risco de luz na porta (riscos de cinco), se a porta
+  **já** estava iluminada no quadro de antes (um braseiro que a vê, alimentado). O que acende no escuro ela não vê: a porta acende com ele, sem
+  risco. A porta só diz «EU VER», e só à luz (como os riscos).
+- **O julgamento:** «Tentar abrir» a porta (o gesto da s11). A Casa compara a anotação inteira com a dela; igual, abre; senão, `ctx.recusa()` (o
+  escuro; braseiros apagados, o eco desfeito, a anotação a zero, o dado à mão; o jogador fica onde está).
+- **A resposta:** o que a Casa anotou dela, **C, A, E, C** (B ela acendeu antes do lampião, no escuro).
+- **A solução:** E no escuro (sem risco); DE NOVO em E (o eco ilumina a porta); C (1); DE NOVO em C (o eco passa para C, E apaga); A (2); recolher;
+  E (3); DE NOVO em E (o eco volta, C apaga); C (4); tentar abrir. São 9 ações com o dado.
+
+**A ideia (o que cai):**
+1. **«Fazer o que ela fez.»** O lampião que queimou era a luz que deixava a Casa ver; hoje a única luz que fica sem o dado é a de um eco. Copiar a
+   ronda (com ou sem um braseiro no lugar do lampião, com ou sem eco ali) nunca dá C, A, E, C: sem nada, a Casa não vê nada; com C e o eco, «A, E»;
+   com E e o eco (a melhor cópia), «C, A, C» (E já ardia).
+2. **«O fogo que ilumina a porta conta a si mesmo.»** Quem acredita nisso começa por C (C e o eco, A, E e o eco, C) e a Casa anota «A, E, C»: os
+   riscos mostram que o 1º fogo, aceso no escuro, não foi visto.
+3. **«O eco é um segundo fogo parado.»** C e E, os únicos que iluminam a porta, estão os dois na anotação. A luz tem de vir do **último** da
+   lista, aceso no escuro primeiro, e o eco tem de passar de E para C (com o dado em C) e de volta, para cada um acender de novo à vista. Provado:
+   todos os 35 planos até 12 ações acendem E no escuro primeiro, deixam o eco nele e passam o eco para C antes de E acender de novo.
+- **Não repete:** a s2 (o eco mantém o fogo; a escrita acesa pela luz de um braseiro) usa a luz como chave fixa; aqui a luz é a TESTEMUNHA, e
+  quem ilumina também tem de ser visto. A s3 (as testemunhas que só aparecem à luz) conta o que os ecos veem; aqui é a Casa que vê. As ordens do
+  cap. 1 julgavam a ordem que o jogador fez; aqui a Casa julga só o que viu, e a ordem vem de um eco do passado, filtrada pela luz que ela tinha.
+
+**A prova** (`node tools/verify_c3_cinzas.mjs`: OK, ~25 s): a vista (C e E veem 100 % da porta; A, B, D, F 0 %; o lampião, a porta inteira, por baixo
+da verga); a resposta e que sem o lampião ela não teria sido vista nenhuma vez; todos os estados de hoje (379 459; 9330 anotações de 1 a 5 riscos
+se alcançam); o plano mais curto (9 ações) e a estrutura de todos; os hábitos; a sorte.
+
+**Na régua:** I 3 · O 2 (a ronda está à vista, a regra não; o lampião é peça; «EU VER» diz pela metade) · M 2 (o eco é a luz e muda de braseiro;
+o dado acende e ilumina) · Inf 2 (a ronda no tempo, ~1 min; a vista do alpendre, por experiência; o lampião atrás da cinza) · F 3 → **nota 12, faixa
+3**. **L1:** p1 = 1 em 9331; T acaso ~57 h; o testador ideal (sabe a regra, vê os riscos, não usa a ronda) ~7 h, 21 vezes o pensar (~20 min); o
+copiador (624 variações da ronda, a 1ª que abre é a 352ª) ~4,5 h. **O elo fraco:** quem entendeu a regra e o plano e acha que a Casa viu B tenta
+«B, C, A, E, C», é recusado e acerta na 2ª (~1,4 min); registrado (é um chute de quem já fez quase toda a dedução, §91). **L2:** os riscos são o
+estado da máquina (a Casa anotou), só à luz, sem dizer qual nem se está certo; as gemas da porta não contam passos. **L3:** «Tentar abrir»; volta
+tudo.
+
+**A 1ª mentira do dado (HISTORIA.md F3):** na 1ª chama dela que o jogador vê (na sala há 2 s, o dado na mão, a menos de 13 m), o dado diz
+`eu ver voce acender conf` e, depois do balão, o pensamento «Ele não estava lá.» (o texto aprovado da bíblia, nos três idiomas). A fala do dado
+repete o «EU VER» da porta e acrescenta o CONFIRMADO: o boato é eco (o tema do capítulo). Uma vez por sessão de jogo. Nada do puzzle (não diz qual nem
+quando). Força da escada do Escrivão: 0 (a condenada não aponta para ele). **O gancho da pergunta q17 (MENTIRA):** no corredor 12→13
+(`story/quiz.ts`, `when: { room: 'Cinzas', at: 'after' }`), quando o narrador e o enigmista a fecharem; não entrou. (Fechada pelo narrador: abaixo.)
+
+**Os textos (narrador, 14/12).** Nenhuma regra, posição, tempo ou arte mudou.
+- **A legenda:** «Cinza velha no chão.» (provisória) → **«Frio de lareira apagada.» · «The chill of a dead hearth.» · «Frío de hogar apagado.»** A
+  provisória repetia o nome (Cinzas) e apontava o chão onde o lampião caiu, que é uma peça do puzzle (Inf 2: o lampião atrás da cinza). A nova é o
+  clima, o fogo que já foi: conversa com o nome sem repeti-lo e não diz o que fazer nem onde olhar (os braseiros frios estão à vista de qualquer
+  jeito). No espanhol, «hogar» é a lareira e a casa.
+- **A porta: «EU VER» fica, sem marca.** As duas palavras estão ensinadas (EU no cap. 2, VER no achado da s3). A regra de que frase de porta termina
+  numa marca vale para ordens e afirmações fechadas; esta é aberta de propósito: a Casa diz «eu vejo» e o que ela viu são os riscos embaixo (a
+  fileira completa a frase). E a falta do CONFIRMADO é o contraste da cena: a Casa, que vê, não confirma nada; o dado, que não viu, copia o «EU VER»
+  e põe o CONFIRMADO no fim (HISTORIA.md A4: o dado mente usando a marca).
+- **A fala do dado fica: `eu ver voce acender conf`** (5 símbolos, todos ensinados: EU, VER, VOCÊ, ACENDER, CONFIRMADO). Gramática de gente: o
+  sujeito primeiro (EU), o verbo (VER), o que viu (VOCÊ ACENDER, como «EU ESPERAR VOCÊ») e a marca. Sem BRASEIRO de propósito: assim ela ecoa a
+  porta («EU VER ...») e a linha 1 da acusação («VOCÊ ACENDER CASA BOATO»): o boato que vira confirmado, o tema do capítulo.
+- **O pensamento fica: «Ele não estava lá.» · «It wasn't there.» · «No estaba ahí.»** (o da bíblia). O jogador ataca a testemunha, como as salas do
+  capítulo ensinaram (quem «viu» só repete). Verdade de autor, que o jogo não diz: o dado estava lá, na mão dela (o dado de pontos do eco); a
+  mentira é o VOCÊ. O pensamento é a leitura errada do jogador, que se paga depois da nota (cap. 5). Não sobe a força (E3): fala do dado, não do
+  Escrivão.
+- **Nenhum pensamento nos restos do lampião** (o pedido dizia «se couber»): ligar a cinza ao lampião que ela acende na ronda é a metade da dedução
+  (o que não está mais lá); um pensamento que não liga não diz nada. A sala já tem a fala e o pensamento dela; o silêncio narra.
+- **A pergunta q17: MENTIR, não MENTIRA** (`story/quiz.ts`, `when: { room: 'Cinzas', at: 'after' }`; as opções: mentir · dizer · boato · ver;
+  `MEAN` ganhou «mentir» e «dizer» nos três idiomas). O conceito MENTIRA (léxico: cap. 3, palavra de história) não aparece em lugar nenhum do jogo,
+  e a pergunta só sai com a palavra já vista (`seen`); o verbo MENTIR tem dois achados (a estela dos Banhos Secos, «CONTÁVEIS MENTIR BOATO», com a
+  figura do cochicho; a tábua do Arquivo Alto, «CRIME IGUAL MENTIR CONFIRMADO»). O dado pergunta pela palavra do que acabou de fazer, sem admitir
+  nada (é a pergunta de sempre, «VOCÊ SABER ?»). As erradas: as duas metades do composto (DIZER + BOATO) e VER, o que o dado disse que fez. **O
+  conceito MENTIRA fica sem achado** (pendente; proposta: na s13, onde um eco mente, ou na s17, o tribunal dos ecos; o desenho dele é o BOATO na
+  moldura ⊓, como VERDADE é o CONFIRMADO, e se deduz pelo par).
+
+**No jogo:** `planta_cap3.py` (`JOGO3['12']`: giro S, origem (83; 90), caixa −9..9 × −13,5..2, a porta no fundo em x = 0, a entrada em x = 0) e o
+`planta_cap3.json` regravado; `constants.ts` (depois da s11); `roomnames.ts` (Cinzas · Ashes · Cenizas, de `docs/NOMES_SALAS.md`);
+`verify_c3_vocabulario` (a s12 não exige palavra). Com a s12 na planta, o portão do fundo da s11 abre quando ela é resolvida (`seguinte`); andado
+de dentro da s11 resolvida até dentro da s12. Sem a s13 na planta, a porta aceita não abre de verdade (`seguinte`).
+
+**Conferido:** `verify_c3_cinzas` (novo), `verify_c3_vocabulario`, `verify_i18n`, `planta_cap3.py --checar`, `npx tsc`, `npm run verificar` sem
+`--tudo`, a colisão da sala como se encontra e resolvida (`verify_colisao --cap3 --sala 56 [--resolvidas]`: nenhum buraco; o dado só passa pela
+porta aberta pelo vão em arco). No navegador (`?cap3=1&ir=cinzas`, PC 1280 × 720 e celular 844 × 390 com toque): o erro principal (copiar a ronda:
+nada anotado, a recusa, tudo de volta) e a solução inteira (os quatro riscos, a porta aceita), a ronda dela, a fala do dado e o pensamento; a luz
+de um braseiro escondido (F, A) não acende a escrita da porta, a de C sim. Sem erro no console.
+
+**Para o cenógrafo:** a caverna (hoje caixas: a rocha da fenda, o teto; a fenda que sobe por cima, se quiser uma fresta de escuro com as luzes das
+galerias), o alpendre e a porta (a leitura de quem a ilumina tem de ser clara: a luz quente dentro do alpendre só com C ou E), os restos do
+lampião (a corrente, a cinza, o aro; a fuligem), as seis lareiras, o desenho dela (de longe ela é pequena: talvez mais pontos, ou a chama de pontos
+maior), o lampião de pontos. Os riscos e «EU VER» (o tamanho foi medido para o celular a ~4,5 m).
+**Para o narrador:** a legenda (provisória: «Cinza velha no chão.» · «Old ash on the floor.» · «Ceniza vieja en el suelo.»); a frase da porta
+(provisória: «EU VER»; o enigmista recomenda que fique: é o eco que o dado repete); a fala do dado e o pensamento (os da bíblia); a q17.
+**Para o sonoplasta:** o risco da Casa na porta (hoje `giz`), a ronda dela (passos em eco, o caderno, o arremesso e o lampião acendendo em
+memória), a porta.
+
+**A arte (cenógrafo, 14/12; `rooms/c3cinzas.ts`, `SALA` intocado):** a caixa virou caverna (folhas de rocha nos lados, no fundo, na entrada e no
+teto em bolsões; penedos nos cantos; faixas de colisão de 0,55 m), com a obra lavrada (portal, lajeado e o alpendre, que para em 5 m e segura a rocha
+em cima); a leitura da porta é a de antes, sem luz nova perto dela; o lampião caído (corrente cortada que balança, aro, correntinhas, ripas
+carbonizadas, chapéu, cinza; nada brilha); ela com 440 pontos e brilho ×1,45; três gotas com poças e duas luzes frias fracas no alto (não chegam à porta).
+
+## 213. No Fundo: a s13 do capítulo 3, os ecos que contam e o que mente (enigmista, 14/12)
+
+**O pedido.** A s13 da planta aprovada (`docs/cap3/planta.md`: fundo da fenda, chão -44, 18 × 10, entra e sai a -44, da s12 «Cinzas» para a s14
+«Sempre Embaixo da Luz»), atrás de `?cap3=1`: **a conversa com os ecos, um mente** (ideias 20 e 10), sem o dado. Tinha de ser uma ideia nova em
+relação à s6 (as testemunhas: frases talhadas, a verdade do lugar de quem fala) e à s7 (a conversa pelo giz: o eco responde a palavra seguinte da
+frase dele). A s12 foi feita ao mesmo tempo por outro enigmista (§212); combinamos pela planta e pela fila (s12 antes, s13 depois).
+
+**A planta no jogo:** `planta_cap3.py` (`JOGO3['13']`: giro S, origem (83; 109), caixa −9..9 × −8..2, a porta B em x = −5, a entrada F em 0) e o
+`planta_cap3.json` regravado por ela («batem com a planta»). A sala anda para o sul; x local é o oeste do mundo. Em `constants.ts` ela entra depois
+de Cinzas; o nome na tela em `roomnames.ts` (No Fundo · Deep Down · En el Fondo, de `docs/NOMES_SALAS.md`). O corredor 12→13 do motor liga as duas
+(conferido no navegador). Link: `?cap3=1&ir=nofundo`.
+
+**A sala** (`rooms/c3nofundo.ts`; PUZZLES.md Sala 57; `tools/verify_c3_nofundo.mjs`; a conta em `scene/nofundoConta.js`, JS puro, a mesma no jogo e
+no verificador, como a casa de pontos de §201):
+- **O lugar:** o fundo da fenda; a abóbada baixa dos dois lados e, no meio, a fenda aberta até o alto, com as bordas das galerias e as lanternas lá em
+  cima (o «de baixo se veem as galerias acesas» da planta; o avesso da legenda de Pendurada: «Lá em cima, as luzes.», provisória). Na parede sul,
+  **a parede dos nove nichos**: uma casa de pontos em grande (três por três, emoldurada), cada nicho fechado por uma tampa que é uma casa de pontos;
+  a tampa do nicho de baixo, no meio, quebrada, com duas pedras à vista. Diante dela, três estelas baixas (A, B, C) com duas casas cada, e um eco
+  mudo ao lado de cada uma, olhando a parede. A porta (canto sudeste) sem frase; o quente da sala é uma lanterna de gaiola junto dela.
+- **A conversa:** o eco lê só os PONTOS do que se escreve (B4, como o de Arrepio); se forem os de alguma palavra do léxico, ele olha a parede e
+  responde em pontos de luz quantas pedras há nos nichos desses pontos (o nicho i é a covinha i): UM a CINCO, o anel do ZERO, MAIS a partir de seis
+  (ele conta uma mão). Pontos que não são de palavra: abaixa a cabeça. Conversa livre, não julgada.
+- **O mentiroso:** B, o do meio (o mais à mão), conta a parede **espelhada**. É coerente (as respostas dele fecham uma parede só, a espelhada) e
+  concorda com os outros em tudo o que é igual dos dois lados.
+- **O julgamento:** «Tentar abrir» a porta lê as oito tampas (em branco ou o anel = 0; UM a CINCO) e abre com a parede certa; senão, a recusa (o
+  giz das tampas e das casas sai; os ecos voltam ao lugar; `__mdd.recusas().difere` = false no navegador).
+- **A parede:** 0 1 2 / 1 1 1 / 0 [2] 2 (de cima para baixo, da esquerda para a direita de quem a olha). Foi escolhida por busca (os rascunhos da
+  busca ficaram fora do repositório) com quatro exigências: uma parede só com as palavras ensinadas; o mentiroso coerente; a mentira escondida em
+  poucas palavras ensinadas (aqui duas, PENA e DIZER, das 28 formas que o jogador sabe fazer); e **os números «voltam iguais»** (UM dá UM ... CINCO
+  dá CINCO, e MAIS dá MAIS, para os três ecos), a ilusão de que o eco só repete, que cai na 1ª palavra que não é número (EU volta DOIS).
+
+**A ideia (a suposição a largar):** até aqui escrever era dizer uma palavra; aqui a palavra é uma **pergunta pelo desenho**, e o sentido não importa
+(QUATRO, IGUAL, MESA e TEMPO perguntam o mesmo): o caderno vira caixa de ferramentas, e escolher O QUE perguntar é o puzzle (a ideia que a planta
+pedia). A mentira não se acha comparando: os três concordam em tudo o que se pergunta primeiro (os números, os pontos sozinhos, as palavras
+simétricas); ela só aparece **cruzando as respostas à pergunta que separa a esquerda da direita**, que é exatamente a que falta para fechar a conta.
+Não repete a s6 (nada de ponto de vista: os três olham a mesma parede) nem a s7 (lá o eco dizia uma frase; aqui ele mede).
+
+**Pela régua** (`docs/DIFICULDADE.md`): I 3 (a palavra como pergunta pelos pontos; a mentira coerente que só a pergunta certa mostra) · O 3 (é preciso
+descobrir o que a sala é: a parede é uma casa, o eco conta; a ilusão dos números engana) · M 2 (o que se escreve muda o que o eco faz; o mentiroso
+muda o que a conta dá) · Inf 2 (a parede está tampada; a informação só sai da conversa e de cruzar três vozes) · F 3 → nota 13 → **faixa 4** (a mais
+alta que a sala cumpre; a curva só sobe). L1: quem não lê, 1 em ~1,7 milhão (oito tampas, só os números), c ≈ 90 s, T ideal ≈ 2,4 anos; T pensar
+~25 min; o perguntador guloso (que já sabe as respostas) precisa de 7 perguntas. **O elo mais fraco (registrado):** quem entendeu a conta e perguntou
+tudo, menos uma palavra que separe os lados, fica com três paredes (a certa, a espelhada, a dos cantos iguais): ~2 a 3 min chutando, depois de quase
+todo o pensar. É estrutural (a única dúvida que as perguntas simétricas deixam é «para que lado»), e com a ilusão dos números ela não passa de três.
+Se o Pedro achar pouco, a subida natural é trocar a parede por uma em que os cantos somem mais (a dúvida passa a 6 a 10 paredes), perdendo a ilusão
+dos números.
+
+**L2 e L3:** o julgamento só diz sim ou não; nenhuma tampa certa se mostra; o eco não aponta nicho nenhum (só olha a parede). O reset devolve a sala
+ao começo (as tampas e as casas em branco, os ecos parados).
+
+**Conferido:** `verify_c3_nofundo` (novo: o leitor das tampas e o anel, a conversa, a parede única, o mentiroso coerente e onde ele difere, as pistas
+necessárias, as armadilhas, a L1, o caminho curto), `verify_c3_vocabulario` (a s13 exige os números, MAIS e as perguntas do caminho curto; nenhuma
+palavra nova), `verify_i18n`, `planta_cap3.py --checar`, `npx tsc`, `npm run build`, `npm run verificar` sem `--tudo` (tudo certo) e a colisão da
+sala como se encontra e resolvida (`verify_colisao --cap3 --sala 57 [--resolvidas]`: nenhum buraco; a laje caída e o tampo das estelas ganharam a caixa
+toda). No navegador (`?cap3=1&ir=nofundo`, PC 1280 × 720 e celular 844 × 390): B UM → UM; A EU → DOIS; **B PENA → QUATRO e A PENA → DOIS**; C DIZER →
+MAIS e B DIZER → DOIS; um canto sozinho → ele abaixa a cabeça; a parede espelhada nas tampas → recusa (as tampas limpas, o estado do começo); a
+certa → a porta abre.
+
+**Para o cenógrafo:** a parede dos nichos (a pedra, as tampas, a quebrada e os cacos, a luz que a faz ler da entrada por cima das estelas), as
+estelas e os três ecos (o «olhar a parede» de quem conta, hoje só a cabeça erguida), a fenda por cima e as galerias acesas lá no alto (hoje bordas
+lisas e seis lanternas pintadas; talvez `views` da Varanda e de Do Lado de Lá), o chão do fundo (o que caiu lá de cima), a laje caída do canto
+noroeste e o vão escuro da folha. **Para o narrador:** a legenda (provisória: «Lá em cima, as luzes.»), a folha em segredo (o gancho `PAGE = 'p32'`
+e `FOLHA`; o id é dele), e, se quiser, um pensamento na 1ª resposta (o gancho `pensou`, sem texto). **Para o sonoplasta:** o giz dos ecos (o raspar
+seco de Arrepio), o «olhar a parede» (silêncio, ou a pedra estalando), o pó da resposta caindo, o eco abaixando a cabeça, a lanterna, a porta.
+
+**A arte (cenógrafo, 14/12;** `rooms/c3nofundo.ts`, sem mexer no bloco `SALA`, nas tampas, nas casas, nas pedras, nas respostas, nos tempos nem na
+solução**).** A obra cede para a rocha: cantaria só na entrada e na parede do fundo, rocha nos lados e na abóbada baixa, e a fenda subindo até as
+duas galerias ACESAS no lugar e na altura da planta (a arcada da Varanda a oeste, a colunata de Do Lado de Lá a leste; o morno assado na pedra de
+dentro, lanternas de gaiola e um véu morno na rocha embaixo de cada uma); a parede dos nichos com a moldura quadrada da casa de pontos e o degrau
+gasto; a tampa quebrada em recorte de pedra partida (as duas pedras à vista) e cacos com o talhe dela; o eco faz o gesto de quem conta (corre as três
+fileiras com a cabeça, a mão no peito; igual para toda pergunta: não aponta nada, L2/L3); embaixo do trecho partido da balaustrada da Varanda (o
+remendo de ferro, lá em cima), o que caiu dela; a laje do canto noroeste é um abrigo (calçada, um toco de vela na boca do vão: a dica discreta da
+folha, que não mudou de lugar); gotas e poças embaixo das galerias. Conferido: `tsc`, `verify_c3_nofundo`, `verify_colisao --cap3 --sala 57` (com e sem
+`--resolvidas`: nenhum buraco), `npm run verificar`, `verify_i18n`, e no navegador (PC e celular) a solução inteira e o caminho a pé.

@@ -483,6 +483,8 @@ JOGO3 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '9': ('Pela Metade', 'W', (85.5, 50.0), (-8.0, 12.0, -8.5, 2.0), ('B', 2.0), ('F', 0.0)),  # (enigmista, §204: o vão; anda-se para o oeste, a -28, sobre a fenda)
     '10': ('Fique à Vontade', 'S', (67.5, 42.0), (-6.0, 6.0, -24.0, 2.0), ('L', -20.0), ('L', -6.0)),  # (cenógrafo, §206: o respiro do Contador; entrada e porta na parede leste)
     '11': ('Pendurada', 'S', (82.75, 62.0), (-3.25, 3.25, -22.0, 2.0), ('B', -0.25), ('R', 0.0)),  # (enigmista, §205: a cabine; entra-se no alto, pela parede oeste, e sai-se no fundo)
+    '12': ('Cinzas', 'S', (83.0, 90.0), (-9.0, 9.0, -13.5, 2.0), ('B', 0.0), ('F', 0.0)),  # (enigmista, §212: o eco do passado; a porta num alpendre na parede sul)
+    '13': ('No Fundo', 'S', (83.0, 109.0), (-9.0, 9.0, -8.0, 2.0), ('B', -5.0), ('F', 0.0)),  # (enigmista, §213: a parede dos nove nichos e os três ecos que contam; a porta no canto sudeste)
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO3.items():
     r = C3[k]

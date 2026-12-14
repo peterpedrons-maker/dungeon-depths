@@ -169,6 +169,19 @@ som (sonoplasta), o Pedro andar nela.
 do poço do contrapeso, aberto por baixo (o marco `alcapao`), os degraus de mão na torre e num nicho do poço até o corredor, e a ligação vertical
 no motor (`links` com `vertical`, `faixaY`, `ritmo`). Puzzle do contrapeso intocado. **Falta:** o aviso e os sons (narrador, sonoplasta), o Pedro andar.
 
+**Feito (14/12, DESIGN §212): a s12 «Cinzas», o eco do passado, só com `?cap3=1`** (`rooms/c3cinzas.ts`; PUZZLES.md Sala 56; `verify_c3_cinzas`;
+link `?cap3=1&ir=cinzas`). Uma condenada antiga, em pontos de luz, repete a ronda dela (B, o lampião de madeira, C, A, E, C, a porta); o lampião
+queimou (a cinza no chão). A Casa só conta o que VÊ: risca na porta o braseiro que acende com ela já iluminada, e só C e E a iluminam (o alpendre).
+A porta pede o que a Casa viu dela (C, A, E, C): E aceso no escuro primeiro, o eco nele, e o eco passa para C e volta. A 1ª mentira do dado
+(«eu ver voce acender conf» / «Ele não estava lá.»). Faixa 3, 1 em 9331; colisão sem buraco; o portão da s11 abre para ela. **Falta:** a arte
+(cenógrafo), a legenda e a frase da porta (narrador), os sons (sonoplasta), a q17 MENTIRA no corredor 12→13, o Pedro andar nela.
+
+**Feito (14/12, DESIGN §213): a s13 «No Fundo», os ecos que contam e o que mente, só com `?cap3=1`** (`rooms/c3nofundo.ts`; PUZZLES.md Sala 57;
+`verify_c3_nofundo`; link `?cap3=1&ir=nofundo`). Uma parede de nove nichos tampados (a casa de pontos em grande) e três ecos: cada um lê os PONTOS
+do que se escreve e responde quantas pedras há nos nichos desses pontos; o do meio conta a parede espelhada, e só se trai nas palavras que separam a
+esquerda da direita (PENA, DIZER), cruzando as respostas. As oito tampas pedem a conta. Faixa 4, sem o dado; colisão sem buraco; o corredor da s12
+chega nela. **Falta:** a arte (cenógrafo), a legenda e a folha em segredo `p32` (narrador), os sons (sonoplasta), o Pedro andar nas duas (s12 e s13).
+
 **Feito (13/12, DESIGN §202): a arte das s6, s7 e s8 do cap. 3, o começo e o fim do painel de cravos e o andar dos ecos** (cenógrafo): as três no
 azul frio do capítulo (as tochas de decoração saíram); s6 com as lajes claras e a fuligem que lê pelas janelas e as lamparinas que se apagam com
 fumaça; s7 com as casas de pontos talhadas, a resposta que se junta e desmancha em pó e as quatro pedras em seixos claros; s8 com a casa rebocada
