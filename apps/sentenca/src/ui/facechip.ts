@@ -179,3 +179,137 @@ export function haloImage(n: number, S: number): string {
   haloCache.set(key, url);
   return url;
 }
+
+// O SÍMBOLO DA TROCA (DESIGN.md §218, o aviso embaixo, pedido do Pedro): o glifo da face, SÓ ele (sem a pedra da plaquinha), com o mesmo
+// traço e o mesmo material da plaquinha (a mesma máscara de S x S: o ACENDER em brasa, o IGUAL em ouro fosco e afundado, o DE NOVO com a cópia
+// apagada), contornado de tinta de um pixel para ler em cima de qualquer fundo. A imagem tem `GLYPH_P` pixels de folga em volta, a mesma do
+// brilho (`glowImage`), para as duas se sobreporem exatas.
+export const GLYPH_P = 7;
+function markMask(n: number, S: number): { m: Uint8Array; dim: boolean } {
+  const m = glyphMask(n, S);
+  if (m) return { m, dim: false };
+  // sem palavra vista: o losango apagado do dado (como na plaquinha), aqui com o traço de dois pixels
+  const d = new Uint8Array(S * S);
+  const c = Math.floor(S / 2);
+  const r = Math.round(S * 0.3);
+  for (let t = -r; t <= r; t++) {
+    const h = r - Math.abs(t);
+    for (const yy of [c - h, c + h])
+      for (const [ox, oy] of [[0, 0], [1, 0], [0, 1]]) {
+        const x = c + t + ox;
+        const y = yy + oy;
+        if (x >= 0 && y >= 0 && x < S && y < S) d[y * S + x] = 1;
+      }
+  }
+  return { m: d, dim: true };
+}
+const glyphCache = new Map<string, string>();
+export function glyphImage(n: number, S: number): string {
+  const f = FACES[n - 1];
+  const { m, dim } = markMask(n, S);
+  const kind = dim ? 'base' : n === 3 ? 'fire' : n === 2 ? 'weight' : n === 1 ? 'echo' : 'base';
+  const key = `${n}|${S}|${f?.color}|${dim ? 'b' : 'g'}`;
+  const hit = glyphCache.get(key);
+  if (hit) return hit;
+  const P = GLYPH_P;
+  const W = S + 2 * P;
+  const at = (x: number, y: number) => {
+    const u = x - P;
+    const v = y - P;
+    return u >= 0 && v >= 0 && u < S && v < S && m[v * S + u] === 1;
+  };
+  const ghost = (x: number, y: number) => kind === 'echo' && at(x + 3, y + 3) && !at(x, y);
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = W;
+  const ctx = cv.getContext('2d')!;
+  const px = (x: number, y: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x, y, 1, 1);
+  };
+  const col = hex(f?.color ?? '#ffffff');
+  // 1) o contorno de tinta (um pixel em volta do traço e da cópia do eco) e a sombra do sulco (o Peso afunda mais: dois pixels)
+  const solid = (x: number, y: number) => at(x, y) || ghost(x, y);
+  for (let y = 0; y < W; y++)
+    for (let x = 0; x < W; x++) {
+      if (solid(x, y)) continue;
+      let near = false;
+      for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (solid(x + dx, y + dy)) near = true;
+      const deep = kind === 'weight' ? 2 : 1;
+      for (let d = 1; d <= deep && !near; d++) if (at(x - d, y - d)) near = true;
+      if (near) px(x, y, INK);
+    }
+  // 2) a cópia apagada do eco e o halo pontilhado do Fogo (os mesmos da plaquinha)
+  for (let y = 0; y < W; y++)
+    for (let x = 0; x < W; x++) {
+      if (ghost(x, y)) px(x, y, (x + y) % 2 === 0 ? css(col, 0.5) : css(BODY, 0.9));
+      else if (kind === 'fire' && !at(x, y) && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) && (x + y) % 2 === 0) px(x, y, css(col, 0.55));
+    }
+  // 3) o traço
+  for (let y = 0; y < W; y++)
+    for (let x = 0; x < W; x++) {
+      if (!at(x, y)) continue;
+      let c: string;
+      if (dim) c = css(col, 0.72);
+      else if (kind === 'fire') c = !at(x, y - 1) || !at(x - 1, y) ? 'rgb(255,222,130)' : css(col, 1.05);
+      else if (kind === 'weight') c = at(x, y - 1) ? css(col, 0.78) : css(col, 1.02);
+      else c = css(col, 1);
+      px(x, y, c);
+    }
+  const url = cv.toDataURL();
+  glyphCache.set(key, url);
+  return url;
+}
+// o BRILHO do símbolo: luz pontilhada na cor da face, colada ao traço e sumindo para fora (Bayer 4 x 4), no mesmo quadro do `glyphImage`
+const glowCache = new Map<string, string>();
+export function glowImage(n: number, S: number): string {
+  const f = FACES[n - 1];
+  const { m, dim } = markMask(n, S);
+  const key = `${n}|${S}|${f?.color}|${dim ? 'b' : 'g'}`;
+  const hit = glowCache.get(key);
+  if (hit) return hit;
+  const P = GLYPH_P;
+  const W = S + 2 * P;
+  // a distância (em pixels, de quadra em quadra) de cada pixel até o traço
+  const dist = new Float32Array(W * W).fill(1e9);
+  const q: number[] = [];
+  for (let v = 0; v < S; v++)
+    for (let u = 0; u < S; u++)
+      if (m[v * S + u]) {
+        const i = (v + P) * W + u + P;
+        dist[i] = 0;
+        q.push(i);
+      }
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h];
+    const x = i % W;
+    const y = (i / W) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const xx = x + dx;
+      const yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= W || yy >= W) continue;
+      const j = yy * W + xx;
+      const nd = dist[i] + (dx && dy ? 1.41 : 1);
+      if (nd < dist[j] - 0.01) {
+        dist[j] = nd;
+        q.push(j);
+      }
+    }
+  }
+  const col = hex(f?.color ?? '#ffffff');
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = W;
+  const ctx = cv.getContext('2d')!;
+  const R = P - 0.5;
+  for (let y = 0; y < W; y++)
+    for (let x = 0; x < W; x++) {
+      const d = dist[y * W + x];
+      if (d < 1.5 || d > R) continue;
+      const k = 1 - (d - 1.5) / (R - 1.5);
+      if (bay(x, y) > Math.pow(k, 1.4) * 0.95) continue;
+      ctx.fillStyle = css(col, 0.75 + 0.55 * k);
+      ctx.fillRect(x, y, 1, 1);
+    }
+  const url = cv.toDataURL();
+  glowCache.set(key, url);
+  return url;
+}

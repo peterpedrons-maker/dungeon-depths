@@ -274,3 +274,35 @@
 .facechip.still .fc-ring { display: none; }
 .facechip.calm .fc-main.go .fc-halo { filter: opacity(0.5); }
 .facechip.calm .fc-main.go.k-weight .fc-halo { filter: saturate(0.55) brightness(0.8) opacity(0.5); }
+
+/* ── O SÍMBOLO DA TROCA (DESIGN.md §218; ui/FaceCall.tsx): o glifo da face nova, grande, centralizado embaixo, por ~1 s. --fg = 1 pixel da arte
+   (o glifo da plaquinha, 26 pixels, com 7 de folga para o brilho). Fica acima do aviso de ação e do lugar da caixa de conversa; no celular, mais
+   alto quando há aviso (lift). ── */
+.facecall { --fg: 4px; position: absolute; left: 50%; bottom: 23%; z-index: 11; width: calc(var(--fg) * 40); height: calc(var(--fg) * 40);
+  margin: 0 0 calc(var(--fg) * -7) calc(var(--fg) * -20); pointer-events: none; animation: fcl-life 1.1s linear both; }
+@media (max-height: 520px) { .facecall { --fg: 3px; } }
+@media (pointer: coarse) { .facecall { bottom: 24%; } .facecall.lift { bottom: calc(22% + 46px); } }
+.facecall img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; user-select: none; }
+.fcl-glyph { filter: drop-shadow(var(--fg) var(--fg) 0 rgba(5, 4, 10, 0.55)); animation: fcl-in 0.15s steps(3) both; }
+.fcl-glow { animation: fcl-glow 1.1s steps(8) both; }
+@keyframes fcl-life { 0% { opacity: 0; } 7% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fcl-in { 0% { transform: scale(1.35); filter: brightness(1.7) drop-shadow(var(--fg) var(--fg) 0 rgba(5, 4, 10, 0.55)); } 100% { transform: none; } }
+@keyframes fcl-glow { 0% { opacity: 1; } 35% { opacity: 0.75; } 100% { opacity: 0.2; } }
+/* a assinatura de cada face, a mesma da plaquinha: o Fogo tremula, o Peso cai e bate, o Eco pulsa duas vezes */
+.facecall.k-fire .fcl-glow { animation: fcl-fire 1.1s linear both; }
+@keyframes fcl-fire { 0% { opacity: 1; } 10% { opacity: 0.5; } 18% { opacity: 1; } 30% { opacity: 0.6; } 40% { opacity: 0.95; } 55% { opacity: 0.45; } 66% { opacity: 0.75; } 100% { opacity: 0.25; } }
+.facecall.k-weight .fcl-glyph { animation: fcl-thud 0.32s linear both; }
+.facecall.k-weight .fcl-glow { animation: fcl-thud-glow 1.1s steps(8) both; filter: saturate(0.55) brightness(0.8); }
+@keyframes fcl-thud { 0% { transform: translateY(calc(var(--fg) * -5)) scale(1.18); filter: brightness(1.5) drop-shadow(var(--fg) var(--fg) 0 rgba(5, 4, 10, 0.55)); }
+  38% { transform: translateY(calc(var(--fg) * 0.5)) scale(1.06, 0.96); } 55%, 100% { transform: none; } }
+@keyframes fcl-thud-glow { 0%, 20% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0.2; } }
+.facecall.k-echo .fcl-glow { animation: fcl-echo 1.1s steps(11) both; }
+@keyframes fcl-echo { 0% { opacity: 1; } 25% { opacity: 0.1; } 38% { opacity: 0.8; } 62% { opacity: 0.1; } 100% { opacity: 0.25; } }
+/* «Reduzir o movimento»: nada salta nem cai (só aparece e some); «Reduzir clarões»: o brilho fica baixo e parado, sem o clarão da entrada */
+.facecall.still .fcl-glyph { animation: none; }
+.facecall.calm .fcl-glow { animation: none; opacity: 0.4; }
+.facecall.calm .fcl-glyph { animation-name: fcl-in-calm; }
+.facecall.calm.k-weight .fcl-glyph { animation-name: fcl-thud-calm; }
+.facecall.calm.still .fcl-glyph { animation: none; }
+@keyframes fcl-in-calm { 0% { transform: scale(1.35); } 100% { transform: none; } }
+@keyframes fcl-thud-calm { 0% { transform: translateY(calc(var(--fg) * -5)) scale(1.18); } 38% { transform: translateY(calc(var(--fg) * 0.5)) scale(1.06, 0.96); } 55%, 100% { transform: none; } }
