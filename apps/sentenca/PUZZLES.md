@@ -1970,7 +1970,7 @@ num dos três pratos.
 - **Palavras:** exige os números (UM a CINCO), MAIS e as perguntas que o jogador escolhe pelos pontos (ALGUÉM, ANTES, DEPOIS, EU, PLACA, PENA ou
   DIZER); nenhuma palavra nova.
 - **A folha em segredo (texto e id do narrador):** o gancho está na sala (`FOLHA`, `PAGE = 'p32'`): no canto noroeste (à direita da entrada), no vão
-  escuro embaixo da laje caída encostada na parede; pega-se de fora. Aparece quando o narrador a escrever em `story/herpages.ts`.
+  escuro embaixo da laje caída encostada na parede; pega-se de fora, pelo lado oeste da laje. É a **p32** (`story/herpages.ts`, narrador, 14/12; DESIGN.md §213).
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

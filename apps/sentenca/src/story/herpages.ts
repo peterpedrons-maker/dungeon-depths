@@ -502,6 +502,22 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p32',
+    where: 'No Fundo (cap. 3, s13; o segredo do enigmista, DESIGN.md §213): no vão escuro embaixo da laje caída do canto noroeste, o abrigo dela, com o toco de vela na boca (`FOLHA` e `PAGE` em c3nofundo.ts)',
+    // (força 0, E2: não fala do Escrivão. É daqui que vem o nome da sala, «No Fundo»: o chão da fenda e o «no fundo» do peito, nos três (Deep Down /
+    // En el Fondo, docs/NOMES_SALAS.md). O fio do capítulo (p28 a p31, a dona de casa e o lá fora indo embora): ela «arruma um canto», como quem
+    // arruma a casa, e ainda espera alguém de fora. A vela: o toco com a cera escorrida está na boca do vão; ela tinha medo de acordar no escuro (a
+    // Casa apaga tudo: o relato, a p5). Verdade de autor, que o jogo nunca diz: alguém vem, e é quem lê a folha (a resposta do jogador a solta,
+    // HISTORIA.md B3). Nada do puzzle: nem eco, nem nicho, nem pedra contada, nem mentira. Medida: 12 / 13 / 13 linhas de 16 letras)
+    body: CAP3
+      ? [
+          T('Arrumei um canto embaixo da pedra caída.', 'I made myself a corner under the fallen stone.', 'Me armé un rincón debajo de la piedra caída.'),
+          T('Deixo a vela acesa para não acordar no escuro.', "I leave the candle lit so I don't wake in the dark.", 'Dejo la vela encendida para no despertar a oscuras.'),
+          T('No fundo, ainda acho que alguém vem me buscar.', "Deep down, I still think someone's coming for me.", 'En el fondo, todavía creo que alguien vendrá a buscarme.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

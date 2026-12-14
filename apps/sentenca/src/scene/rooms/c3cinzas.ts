@@ -27,7 +27,7 @@ import { Batch, chainGeometry } from '../peso';
 import { ecoJoints, ecoWalker, makeEco, type EcoOpts, type EcoPose } from '../ecos';
 import { planDoors } from '../plan';
 import { c3Mats, vigilBrazier, type Vigil } from './c3kit';
-import { gotas, pixTex } from './c3miudos';
+import { gotas, gotasBatem, pixTex } from './c3miudos';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -335,6 +335,8 @@ export function buildC3Cinzas(ctx: Ctx): Room {
 
   // ══ A ÁGUA: três gotas que se soltam do teto (onde a rocha sua) e as poças embaixo, longe dos braseiros e da porta ══
   gotas(kit, GOTAS.map(([x, z]) => [x, H + 0.02, z] as [number, number, number]), 0, { period: 6.5, perFonte: 1 });
+  // (o som de cada uma batendo na poça, no quadro em que ela bate: a mesma conta; sonoplasta, §212)
+  const gotasSom = gotasBatem(GOTAS.map(([x, z]) => [x, H + 0.02, z] as [number, number, number]), 0, { period: 6.5, perFonte: 1 });
   GOTAS.forEach(([x, z], i) => kit.puddle(x + (x > 0 ? -0.25 : 0.25), z, 1.1, i * 1.7));
   // e, por onde a água entra, um fio de luz fria lá do alto da fenda (as galerias): dá forma à rocha dos lados; longe do alpendre (o alcance não
   // chega à porta: quem ilumina a porta continua sendo só o fogo)
@@ -645,6 +647,32 @@ export function buildC3Cinzas(ctx: Ctx): Room {
       lampP.mat.opacity = 0.85 * lk;
     } else lampP.mat.opacity = 0;
   };
+  // O SOM DA RONDA (sonoplasta, §212): tudo como lembrança (audio.ts, 'memoria'), do lado e na distância dela: os passos (a cada meia passada do
+  // andar dela), a chama de pontos subindo em cada cesta e o lápis no caderno, o arremesso e o lampião pegando. Só com o jogador na sala
+  const EV: { t: number; k: string; at: THREE.Vector3 }[] = [];
+  for (const s of segs)
+    if (s.kind === 'para' && s.alvo && s.alvo !== 'porta') {
+      const d = s.t1 - s.t0;
+      const b = BR[s.alvo];
+      if (s.alvo === 'L') EV.push({ t: s.t0 + 0.35 * d, k: 'atira', at: V(s.a[0], 1.6, s.a[1]) }, { t: T_LAMP_ON, k: 'lampiao', at: V(LP.x, LP.y, LP.z) });
+      else EV.push({ t: s.t0 + 0.28 * d, k: 'brasa', at: V(b.x, 1.15, b.z) }, { t: s.t0 + 0.42 * d, k: 'escreve', at: V(s.a[0], 1.3, s.a[1]) });
+    }
+  const perto = (x: number, z: number, r: number) => Math.max(0, 1 - Math.hypot(ctx.player.pos.x - x, ctx.player.pos.z - z) / r);
+  let somT = -1;
+  let somPe = -1;
+  const somRonda = (t: number) => {
+    const tl = ((t % T_LACO) + T_LACO) % T_LACO;
+    const pe = anda.k > 0.5 ? Math.floor(anda.phase * 2) : -1;
+    if (ctx.here() && somT >= 0 && tl >= somT) {
+      for (const e of EV) if (e.t > somT && e.t <= tl) ctx.sfx('memoria', e.k, e.at, 0.35 + 0.65 * perto(e.at.x, e.at.z, 14));
+      if (pe >= 0 && somPe >= 0 && pe !== somPe) {
+        const q = ela.points.position;
+        ctx.sfx('memoria', 'passo', V(q.x, 0.1, q.z), 0.35 + 0.65 * perto(q.x, q.z, 14));
+      }
+    }
+    somT = tl;
+    somPe = pe;
+  };
   // a mão direita dela (o mundo da sala) numa pose, de pé em (x, z), virada para `yawAgora`
   function mao(x: number, z: number, pose: EcoPose, out: THREE.Vector3) {
     const J = ecoJoints(pose);
@@ -671,7 +699,7 @@ export function buildC3Cinzas(ctx: Ctx): Room {
       if (f && !alim[b.id] && semNinguem[b.id] >= SALA.acender) {
         if (portaIluminada) {
           anot.push(b.id);
-          ctx.sfx('giz', 'risco', V(0, 3.3, PZ));
+          ctx.sfx('casaRisco', undefined, V(0, 3.3, PZ)); // (a Casa riscando a pedra, não o giz da mão; o mesmo para todo braseiro: §212)
         }
       }
       if (f) semNinguem[b.id] = 0;
@@ -753,6 +781,11 @@ export function buildC3Cinzas(ctx: Ctx): Room {
       if (ctx.here()) tempoAqui += dt;
       else tempoAqui = 0;
       ronda(t, dt);
+      somRonda(t);
+      gotasSom(t, (x, z) => {
+        const k = perto(x, z, 12);
+        if (ctx.here() && k > 0.03) ctx.sfx('gota', 'poca', V(x, 0.1, z), Math.pow(k, 1.5));
+      });
       if (falaPend > 0 && !ctx.paused()) {
         falaPend -= dt;
         if (falaPend <= 0) ctx.say([{ who: 'thought', text: T('Ele não estava lá.', "It wasn't there.", 'No estaba ahí.') }], { block: false });

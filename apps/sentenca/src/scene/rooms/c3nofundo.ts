@@ -17,8 +17,7 @@
 // A SOLUÇÃO (PUZZLES.md Sala 57): nas tampas, de cima para baixo e da esquerda para a direita: (nada) UM DOIS / UM UM UM / (nada) [aberto] DOIS.
 // A ARTE (cenógrafo, 14/12; DESIGN.md §213): a cantaria cede para a rocha, as galerias acesas lá no alto, a moldura da casa, a tampa partida, o gesto
 // de quem conta, o que caiu da balaustrada da Varanda e o abrigo da laje; nada disso mexe no puzzle. A FOLHA EM SEGREDO (texto do `narrador`): o
-// gancho `FOLHA`/`PAGE`, atrás da laje caída no canto noroeste (no escuro); ela aparece quando o narrador a escrever em story/herpages.ts, com o id
-// de `PAGE`.
+// gancho `FOLHA`/`PAGE`, atrás da laje caída no canto noroeste (no escuro): a p32 de story/herpages.ts (narrador, §213).
 // COORDENADAS: x para a direita de quem entra (o OESTE do mundo), z +2 na parede da entrada (o norte) e -8 no fundo (o sul); y 0 = o chão (-44).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
@@ -31,7 +30,7 @@ import { ehAnel, formasDoEco, numeroDaTampa, responde, resposta } from '../nofun
 import { WORDS } from '../../story/lexicon';
 import { planDoors } from '../plan';
 import { c3Mats } from './c3kit';
-import { casaPontosTexture, dith, gizPoTexture, gotas, lanterna, pixTex } from './c3miudos';
+import { casaPontosTexture, dith, gizPoTexture, gotas, gotasBatem, lanterna, pixTex } from './c3miudos';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { diary, diaryStore } from '../../story/diary';
@@ -65,7 +64,7 @@ const PW = SALA.parede;
 const FENDA = 5; // (a fenda aberta por cima: |x| < 5, do teto da sala até as galerias)
 const ALTO = 24; // (o alto da fenda, onde ela se fecha em rocha)
 const GAL = 16; // (a altura das galerias acesas, lá em cima: o chão delas fica a -28)
-const PAGE = 'p32'; // (a folha em segredo: o texto e o id são do narrador; ela só aparece quando existir em story/herpages.ts)
+const PAGE = 'p32'; // (a folha em segredo, do narrador: story/herpages.ts, «No fundo, ainda acho que alguém vem me buscar.»; só com ?cap3=1)
 const FOLHA = { x: 8.45, z: 1.3 }; // (no canto noroeste, atrás da laje caída encostada na parede oeste: no escuro, fora do puzzle)
 const NIC = (i: number) => ({ x: PW.x + ((i % 3) - 1) * PW.passo, y: PW.y[Math.floor(i / 3)] });
 
@@ -468,6 +467,8 @@ export function buildC3NoFundo(ctx: Ctx): Room {
   // importa.)
   kit.light(0, GAL + 1.2, -3, 0xd08a58, 30).range = 10;
   gotas(kit, [[4.66, GAL - 0.72, -5.5], [-4.62, GAL - 0.64, 0.85]], 0.03, { period: 6.5, perFonte: 2 });
+  // (o som de cada uma batendo na poça, 16 m abaixo, no quadro em que ela bate: a mesma conta; sonoplasta, §213)
+  const gotasSom = gotasBatem([[4.66, GAL - 0.72, -5.5], [-4.62, GAL - 0.64, 0.85]], 0.03, { period: 6.5, perFonte: 2 });
   kit.puddle(4.66, -5.5, 1.3, 0.6);
   kit.puddle(-4.62, 0.85, 1.1, 2.1);
   kit.damp(-7.6, 0.7, Z0, 0, 1, 1.6);
@@ -489,7 +490,7 @@ export function buildC3NoFundo(ctx: Ctx): Room {
       kit.group.add(leaf);
       interactables.push({
         pos: leaf.position.clone(),
-        r: 1.3,
+        r: 1.55, // (alcança da boca sul do abrigo, junto da vela: o corpo para a ~1,35 m)
         label: T('Pegar a folha', 'Take the page', 'Tomar la hoja'),
         enabled: () => !taken,
         use: () => {
@@ -594,6 +595,12 @@ export function buildC3NoFundo(ctx: Ctx): Room {
   });
 
   const sm = (k: number) => k * k * (3 - 2 * k);
+  // O SOM (sonoplasta, §213): o eco fala sempre do mesmo jeito, qualquer que seja a resposta (audio.ts, 'ecoFala'); do lado dele e na distância
+  const perto = (x: number, z: number, r: number) => Math.max(0, 1 - Math.hypot(ctx.player.pos.x - x, ctx.player.pos.z - z) / r);
+  const somEco = (k: string, at: THREE.Vector3) => {
+    if (ctx.here()) ctx.sfx('ecoFala', k, at, 0.4 + 0.6 * perto(at.x, at.z, 12));
+  };
+  let ventoEm = 6; // (o ar na fresta do sul: uma rajada de vez em quando)
   const angMix = (a: number, b: number, k: number) => {
     let d = (b - a) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2;
@@ -644,8 +651,10 @@ export function buildC3NoFundo(ctx: Ctx): Room {
         if (st.ft > 1.5) {
           const n = responde(SALA.nichos, st.pedido, st.espelho, FORMAS);
           st.ft = 0;
-          if (n === null) st.fase = 'nao';
-          else {
+          if (n === null) {
+            st.fase = 'nao';
+            somEco('nao', V(st.ER.x, 1.6, st.ER.z));
+          } else {
             const r = resposta(n);
             st.resposta = r.anel ? [9] : r.pontos;
             st.fase = 'conta';
@@ -694,6 +703,7 @@ export function buildC3NoFundo(ctx: Ctx): Room {
         yaw = angMix(yParede, yResp, sm(Math.min(1, st.ft / 0.4)));
         // um ponto a cada 0,4 s: a mão vai até a covinha e o tufo acende (o anel, de uma vez)
         const i = Math.floor(st.ft / 0.4);
+        if (i > Math.floor((st.ft - dt) / 0.4) && i >= 1 && i <= st.resposta.length) somEco(st.resposta[i - 1] === 9 ? 'anel' : 'ponto', st.resp.c);
         for (let k = 0; k < st.resposta.length; k++) {
           const tf = st.tufos[st.resposta[k]];
           tf.visible = k < i;
@@ -711,7 +721,11 @@ export function buildC3NoFundo(ctx: Ctx): Room {
         if (i > st.resposta.length) {
           st.fase = 'mostra';
           st.ft = 0;
-          if (!pensou && ctx.here()) pensou = true;
+          if (!pensou && ctx.here()) {
+            pensou = true;
+            // (narrador, §213: a 1ª resposta. Responde ao «Sem Resposta» da s3 e ao «Uma resposta.» da s7; não diz o que ele conta nem se é verdade)
+            ctx.say([{ who: 'thought', text: T('Pelo menos alguém responde.', 'At least someone answers.', 'Al menos alguien responde.') }], { block: false });
+          }
         }
         break;
       }
@@ -722,6 +736,7 @@ export function buildC3NoFundo(ctx: Ctx): Room {
         if (st.ft > 9) {
           st.fase = 'apaga';
           st.ft = 0;
+          somEco('po', st.resp.c);
         }
         break;
       }
@@ -765,6 +780,14 @@ export function buildC3NoFundo(ctx: Ctx): Room {
       mudou = t;
     }
     for (const st of estacoes) passo(st, dt, t);
+    gotasSom(t, (x, z) => {
+      const k = perto(x, z, 14);
+      if (ctx.here() && k > 0.03) ctx.sfx('gota', 'fundo', V(x, 0.1, z), Math.pow(k, 1.3));
+    });
+    if (t > ventoEm) {
+      ventoEm = t + 10 + Math.random() * 14;
+      if (ctx.here()) ctx.sfx('vento', 'fresta', V(0.35, 9, Z0 - 0.8), 0.45 + 0.55 * perto(0.35, Z0, 10));
+    }
     if (solved && doorK < 1) {
       doorK = Math.min(1, doorK + dt / 1.4);
       door.setOpen(doorK);
@@ -775,7 +798,7 @@ export function buildC3NoFundo(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'No Fundo', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Lá em cima, as luzes.', 'Up above, the lights.', 'Allá arriba, las luces.'), // (provisória, para o narrador: o avesso da de Pendurada; nada dos ecos nem da conta)
+    subtitle: T('Lá em cima, as luzes.', 'Up above, the lights.', 'Allá arriba, las luces.'), // (narrador, §213: fica. O avesso da de Pendurada, «Lá embaixo, umas luzes.»: as luzes de lá agora são as galerias por onde ele passou. Nada dos ecos nem da conta)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -791,7 +814,13 @@ export function buildC3NoFundo(ctx: Ctx): Room {
     fog: { color: '#0c111a', near: 10, far: 46 }, // (cenógrafo: mais longe que o de antes, para as galerias lerem lá do fundo, a 17 m)
     ambient: { color: 0x3a4a6c, intensity: 0.8 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.85, wind: (x) => (Math.abs(x) < FENDA ? 0.25 : 0.1) },
+    // (o som do lugar, sonoplasta §213: debaixo da fenda o salão é alto, embaixo da abóbada é baixo; o ar sobe da fresta do sul; e o QUARTO de fundo
+    // de fenda: o eco do alto, 24 m acima, volta abafado e repete baixo)
+    ambience: {
+      size: (x) => (Math.abs(x) < FENDA ? 1 : 0.72),
+      wind: (x, z) => Math.max(Math.abs(x) < FENDA ? 0.25 : 0.1, 0.5 * Math.max(0, 1 - Math.hypot(x - 0.35, z - Z0) / 7)),
+      quarto: { shaft: 0.3, shaftT: 0.14 },
+    },
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.85)],
     clampDie(p, vel, e, R) {
       const b = (axis: 'x' | 'z', v: number, sgn: 1 | -1) => {

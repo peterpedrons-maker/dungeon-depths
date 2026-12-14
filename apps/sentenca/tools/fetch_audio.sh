@@ -23,6 +23,10 @@
 # 9ª leva (os sinos de «Domingo», cap. 3, DESIGN.md §200): três downloads novos, todos CC0: Cast iron clangs e Metal clang sounds (bart) e 27
 # Metal Audio Samples (blacklodgegames); as notas dos sinos tubulares do FluidR3_GM (Lá 2, Dó 3, Mi 3, Lá 3) o build_audio.py baixa sozinho para
 # <pasta>/sf. Para refazer só os sinos:  python3 -I tools/build_audio.py <pasta> public/audio sino sino_preso sino_rachado
+# 10ª leva (as salas 12 e 13 do cap. 3, DESIGN.md §212 e §213): dois arrastos novos do mesmo pacote Scrapes (AntumDeluge, CC0), scrape-3 e
+# scrape-6, para o risco da Casa na porta de «Cinzas»; o resto (a pedra rachando e os grãos do rubberduck, o pedregulho de themightyglider) já vem
+# da 2ª leva. Os outros sons das duas salas são misturas, no motor, de arquivos que já estão em public/audio. Para refazer só ele:
+#   python3 -I tools/build_audio.py <pasta> public/audio casa_risco
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
@@ -31,7 +35,7 @@ get() { [ -s "$2" ] || curl -sfL -o "$2" "$B/$1"; }
 # 1ª leva: Kenney, rubberduck, botas em concreto, giz, porta, arrastos, vapor, bola rolando
 for f in RPGsounds_Kenney.zip stone_door.ogg 100-CC0-SFX_0.zip sfx_100_v2.zip metal_steps.ogg \
          chalk_drawing_01.mp3 chalk_drawing_02.mp3 pencil_erase.ogg steam_hisses.zip \
-         qubodup-bowling-roll.7z scrape-1.ogg scrape-2.ogg scrape-5.ogg; do get "$f" "$f"; done
+         qubodup-bowling-roll.7z scrape-1.ogg scrape-2.ogg scrape-5.ogg scrape-3.ogg scrape-6.ogg; do get "$f" "$f"; done
 # 2ª leva (DESIGN.md §60): passos de pedra (Fantozzi), fogo de verdade (LEGIT Audio), estalos (AntumDeluge), vento (Storm Arwen),
 # gotas num porão (qubodup), pedras caindo (rubberduck), pedregulho (themightyglider), tambor de tronco ao longe (NenadSimic)
 get Fantozzi-footsteps.7z Fantozzi-footsteps.7z

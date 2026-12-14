@@ -115,14 +115,16 @@ export function createRoomCtx(cx: RoomCtxCtx) {
     const ctx: Ctx = {
       caption: (a, b, c) => cx.caption(a, b, c),
       chain: (lv) => cx.sfx.chainHold(lv), // (a corrente das rodas andando, §180)
-      sfx: (n, key, at) => {
+      sfx: (n, key, at, vol) => {
         if (n === 'spread') {
           cx.sfx.play('ignite', 0.45);
           return;
         }
-        solveWatch[idx] = performance.now() + 1200; // (a porta do Vestíbulo só conta como aberta ~0,3 s depois do som)
+        // (os sons de AMBIENTE de uma sala, gotas, a ronda, o vento, a fala do eco, não contam como «a sala acabou de soar»: senão carregar um jogo logo depois
+        // de uma gota tocaria o resolvido; §212)
+        if (n !== 'gota' && n !== 'memoria' && n !== 'vento' && n !== 'ecoFala') solveWatch[idx] = performance.now() + 1200; // (a porta do Vestíbulo só conta como aberta ~0,3 s depois do som)
         if (n === 'piece') cx.heldPiece.push(idx);
-        else cx.sfx.play(n, 1, key, at ? (pl.toWorld(at, gp), cx.panOf(gp.x, gp.z)) : 0);
+        else cx.sfx.play(n, vol ?? 1, key, at ? (pl.toWorld(at, gp), cx.panOf(gp.x, gp.z)) : 0);
         // acender com o dado: ele queima. 1,5 s na 1ª vez de cada braseiro; depois só um instante (0,3 s)
         if (n === 'ignite') {
           // as fagulhas de quando o fogo pega (no dado, que está encostado no que acendeu)

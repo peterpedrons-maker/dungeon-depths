@@ -138,6 +138,17 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     do Escrivão, o eco do dado e o braseiro de vigília apagando) são misturas, no
     motor, de gravações que já estavam aqui (rubberduck, Kenney, bonebrah, bart,
     bmaczero, NenadSimic, LEGIT Audio, o giz e o toque do Eco).
+  As salas 12 e 13 do capítulo 3, «Cinzas» e «No Fundo» (DESIGN.md §212 e §213):
+  - O risco da Casa na porta de «Cinzas» (casa_risco.mp3): dois arrastos de pedra
+    do pacote Scrapes de AntumDeluge (CC0, https://opengameart.org/content/scrapes:
+    scrape-3 e scrape-6, mais lentos), a pedra rachando e os grãos caindo do 75 CC0
+    breaking/falling/hit (rubberduck) e o grave do pedregulho de themightyglider.
+  - A ronda da condenada em «Cinzas» (os passos, a chama de pontos, o lápis no
+    caderno, o arremesso e o lampião), as gotas nas poças das duas salas, o giz e o
+    pó da resposta dos ecos de «No Fundo», a cabeça que abaixa e o vento na fresta
+    são misturas, no motor, de gravações que já estavam aqui (Fantozzi, LEGIT Audio,
+    AntumDeluge, Kenney, Independent.nu/qubodup, ceoxblackj, o giz, a borracha, o
+    toque do Eco do rubberduck e o vento de Tsorthan Grove).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

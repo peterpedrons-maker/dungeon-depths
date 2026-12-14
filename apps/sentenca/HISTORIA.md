@@ -530,7 +530,9 @@ folhas muda.
   No jogo (narrador, 14/12; `DESIGN.md` §212): a porta da s12 diz «EU VER», sem marca (a Casa vê e não confirma); o dado copia e põe o
   CONFIRMADO. **Verdade de autor:** o dado estava lá, na mão dela (o dado de pontos do eco); a mentira é o VOCÊ, e «Ele não estava lá.» é a leitura
   errada do jogador (paga-se depois da nota). No corredor 12→13, a pergunta do dado é sobre **MENTIR** (o verbo, com os achados dos caps. 1 e 2),
-  não sobre o conceito MENTIRA, que ainda não tem achado (proposta: s13 ou s17).
+  não sobre o conceito MENTIRA, que ainda não tem achado. **Na s13 não entra** (narrador, 14/12, `DESIGN.md` §213: na sala do eco que mente, a
+  palavra avisaria que alguém mente, e isso é metade do puzzle); **fica para a s17**: no altar, «CONFIRMADO» ao lado de «VERDADE» e «BOATO» ao
+  lado de «MENTIRA», o par que se deduz pela moldura ⊓.
 - **s14, respiro 3, um poço de eco:** a voz do Escrivão chega antes dele (`voce ler perg` em eco), e ele passa lá em cima.
 - **s15 a s16:** puzzles. Segredo: o eco de um Contável **antes da pergunta**, lançando um dado num pocinho, com o glifo LANÇAR na borda (1ª
   aparição de LANÇAR, por demonstração; G4).
@@ -570,6 +572,16 @@ folhas muda.
   | pt | en | es |
   |---|---|---|
   | Fiquei pendurada no escuro, nem sei quanto tempo. / As luzes lá de baixo pareciam uma cidade de noite. / Procurei a minha rua. | I was left dangling in the dark. I don't know how long. / The lights down below looked like a city at night. / I looked for my street. | Me quedé colgada en la oscuridad, no sé cuánto tiempo. / Las luces de allá abajo parecían una ciudad de noche. / Busqué mi calle. |
+
+  A 4ª em segredo, **p32** (s13 «No Fundo», no vão embaixo da laje caída do canto noroeste, o abrigo dela com o toco de vela; narrador, 14/12,
+  `DESIGN.md` §213; força 0, não fala do Escrivão). É dela que vem o nome da sala: «no fundo», o chão da fenda e o do peito (Deep Down, En el
+  Fondo). O fio: a dona de casa arruma um canto e ainda espera alguém de fora. Verdade de autor, que o jogo nunca diz: alguém vem, e é quem lê
+  (a resposta do jogador a solta, B3). Nada do puzzle. Medida: 12 / 13 / 13. Na mesma sala: legenda «Lá em cima, as luzes.» (o avesso da s11) e o
+  pensamento na 1ª resposta de um eco, «Pelo menos alguém responde.» (o fio de «Sem Resposta» e «Uma resposta.»; a ironia, um deles mente, só depois).
+
+  | pt | en | es |
+  |---|---|---|
+  | Arrumei um canto embaixo da pedra caída. / Deixo a vela acesa para não acordar no escuro. / No fundo, ainda acho que alguém vem me buscar. | I made myself a corner under the fallen stone. / I leave the candle lit so I don't wake in the dark. / Deep down, I still think someone's coming for me. | Me armé un rincón debajo de la piedra caída. / Dejo la vela encendida para no despertar a oscuras. / En el fondo, todavía creo que alguien vendrá a buscarme. |
 
   **Os textos das salas 9 a 11 (narrador, 13/12; `DESIGN.md` §208):** legendas «Nem cá, nem lá.» (s9), «Deixaram a luz acesa.» (s10), «Lá
   embaixo, umas luzes.» (s11); pensamentos «Acaba no meio. Como as frases dela.» (s9, na ponta do pilar, diante do vão), «Parece contente de me

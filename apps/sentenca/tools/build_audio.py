@@ -786,6 +786,22 @@ if want('sino_rachado'):
     buzz = fade(trim(rd(MB('rattle1'), af=rate(1.1, 'highpass=f=1200,lowpass=f=7000'))), 0, 0.2)[:int(0.45 * SR)]
     wr(cut(mix((nrm(iron), 0, 0), (nrm(body), 0, -5), (nrm(buzz), 0.01, -17)), 1.4, 0.6), 'sino_rachado', peak=-3)
 
+# 10ª leva (cap. 3, «Cinzas», DESIGN.md §212): O RISCO DA CASA na porta (~0,85 s). A Casa anota o que viu riscando a PEDRA, e não é o giz da mão
+# (o giz é leve, de sopro e pó): a ponta morde a pedra (o estalo de pedra rachando, curto e agudo, rubberduck), raspa um traço áspero (os arrastos
+# de AntumDeluge, scrape-3 e scrape-6, mais lentos: pedra contra pedra) e levanta; por baixo, o peso surdo da parede (o pedregulho de
+# themightyglider, só o grave) e uns grãos que caem do sulco. É sempre o MESMO risco, qualquer que seja o braseiro anotado (não dá dica)
+if want('casa_risco'):
+    bite = fade(atk(rd(f'{BF}/bfh1_rock_breaking_03.ogg', af=rate(0.9, 'highpass=f=500,lowpass=f=7000')), 0.002), 0, 0.04)[:int(0.08 * SR)]
+    sa = rd(p('scrape-3.ogg'), 0.45, 0.5, rate(0.75, 'highpass=f=280,lowpass=f=6500'))
+    sb = rd(p('scrape-6.ogg'), 0.3, 0.5, rate(0.6, 'highpass=f=200,lowpass=f=4000'))
+    n = min(len(sa), len(sb))
+    stroke = nrm(sa[:n]) + 0.6 * nrm(sb[:n])
+    # o traço entra de uma vez (a ponta já mordeu), segura e vai soltando (a mão que levanta)
+    stroke = (stroke * np.interp(np.arange(n) / SR, [0, 0.012, 0.28, n / SR], [0, 1, 0.75, 0])).astype(np.float32)
+    mass = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=260')), 0.003, 0.2)[:int(0.35 * SR)]
+    grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_04.ogg', af=rate(1.5, 'highpass=f=900,lowpass=f=7000'))), 0, 0.1)
+    wr(cut(mix((nrm(stroke), 0.008, 0), (nrm(bite), 0, -3), (nrm(mass), 0, -14), (nrm(grit), 0.42, -20)), 0.85, 0.25), 'casa_risco', peak=-3)
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 60),          # C2..C4  graves longos

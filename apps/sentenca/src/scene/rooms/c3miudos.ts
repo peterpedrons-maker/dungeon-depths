@@ -185,6 +185,36 @@ export function gotas(kit: Kit, fontes: [number, number, number][], y1: number, 
   return pts;
 }
 
+// O SOM DAS GOTAS (sonoplasta, §212 e §213): a MESMA conta do shader de `gotas` (as mesmas fontes, `y1`, `period` e `perFonte`; o relógio é o `t`
+// da sala, o mesmo que o `Kit.tick` põe no `fxClock`), feita no processador só para saber QUANDO cada gota chega ao chão: devolve uma função que,
+// chamada a cada quadro com o `t`, chama `bate(x, z)` no quadro em que uma gota bate na poça (a que se vê). Só a conta: quem toca é a sala.
+export function gotasBatem(fontes: [number, number, number][], y1: number, o: { period?: number; perFonte?: number } = {}) {
+  const per = o.perFonte ?? 2;
+  const fr = (v: number) => v - Math.floor(v);
+  const gs: { x: number; z: number; P: number; f: number; tq: number; ult: number }[] = [];
+  fontes.forEach(([x, y, z], i) => {
+    for (let k = 0; k < per; k++) {
+      const s = (i * 7.31 + k * 3.17) % 10;
+      const P = (o.period ?? 5.5) * (0.7 + 0.6 * fr(s * 0.37));
+      const tq = 0.55 * P + Math.sqrt(Math.max(0, y - y1) / 4.9); // (forma-se parada 55 % do ciclo; então cai: y = y0 - 4,9 t²)
+      if (tq < P) gs.push({ x, z, P, f: fr(s * 0.61), tq, ult: NaN });
+    }
+  });
+  return (t: number, bate: (x: number, z: number) => void) => {
+    for (const g of gs) {
+      const c = t / g.P + g.f;
+      const n = Math.floor(c);
+      const tt = (c - n) * g.P;
+      const ja = tt >= g.tq ? n : n - 1; // (o último ciclo em que ela já bateu)
+      if (Number.isNaN(g.ult)) g.ult = ja; // (ao começar a ouvir: nada do que já caiu)
+      else if (ja > g.ult) {
+        g.ult = ja;
+        if (ja === n && tt - g.tq < 0.25) bate(g.x, g.z); // (um salto grande no tempo, uma pausa: não toca o atrasado)
+      }
+    }
+  };
+}
+
 // A CASA DE PONTOS TALHADA (§207; a de Arrepio, §202): a pedra lisa, as nove covinhas a ponteiro (a borda de cima na sombra, o lábio de baixo pegando
 // luz: lê como buraco, não como ponto pintado) e o quadrado da moldura riscado de leve. `F`: a meia largura da moldura; `S`: o passo da grade.
 const casaTexs = new Map<string, THREE.CanvasTexture>();

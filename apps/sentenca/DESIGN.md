@@ -10569,6 +10569,11 @@ memória), a porta.
 teto em bolsões; penedos nos cantos; faixas de colisão de 0,55 m), com a obra lavrada (portal, lajeado e o alpendre, que para em 5 m e segura a rocha
 em cima); a leitura da porta é a de antes, sem luz nova perto dela; o lampião caído (corrente cortada que balança, aro, correntinhas, ripas
 carbonizadas, chapéu, cinza; nada brilha); ela com 440 pontos e brilho ×1,45; três gotas com poças e duas luzes frias fracas no alto (não chegam à porta).
+**O som (sonoplasta, 14/12):** o risco da Casa na porta virou pedra riscada (`casaRisco`, o arquivo novo `casa_risco.mp3`: dois arrastos de pedra do
+Scrapes de AntumDeluge, CC0, com o estalo da ponta e o grave da parede; o mesmo para todo braseiro, distinto do giz da mão); a ronda dela soa como
+lembrança (`memoria`: passos alternados, a chama de pontos, o lápis no caderno, o arremesso e o lampião, abafados em cima e embaixo, mais lentos e
+quase só cauda longa, do lado e na distância dela); as três gotas batem na poça no instante em que se veem bater (`gota` 'poca', `gotasBatem` em
+`c3miudos.ts`, a mesma conta do shader); a porta é a de sempre (`door`).
 
 ## 213. No Fundo: a s13 do capítulo 3, os ecos que contam e o que mente (enigmista, 14/12)
 
@@ -10644,3 +10649,36 @@ fileiras com a cabeça, a mão no peito; igual para toda pergunta: não aponta n
 remendo de ferro, lá em cima), o que caiu dela; a laje do canto noroeste é um abrigo (calçada, um toco de vela na boca do vão: a dica discreta da
 folha, que não mudou de lugar); gotas e poças embaixo das galerias. Conferido: `tsc`, `verify_c3_nofundo`, `verify_colisao --cap3 --sala 57` (com e sem
 `--resolvidas`: nenhum buraco), `npm run verificar`, `verify_i18n`, e no navegador (PC e celular) a solução inteira e o caminho a pé.
+
+**O som (sonoplasta, 14/12):** o eco fala igual para qualquer resposta (`ecoFala`: o giz seco de cada ponto que ele põe, o anel do ZERO num traço, o
+pó escorrendo quando a resposta se desfaz, e a cabeça que abaixa com o toque do Eco descendo e se apagando); as gotas caem 16 m e batem na poça no
+instante em que se veem bater (`gota` 'fundo': a gota grande e a cauda da fenda); o ar sobe da fresta do sul (o vento cresce perto da parede dos
+nichos, e uma rajada grave e abafada vem de lá de vez em quando, `vento` 'fresta'); o quarto é de fundo de fenda (`ambience`: o salão alto debaixo da
+fenda e baixo embaixo da abóbada, e o eco do alto, `quarto.shaft` 0,3 em 0,14 s); a porta é a de sempre; sem arquivo novo.
+
+**Os textos (narrador, 14/12).** Nenhuma regra, posição, tempo ou arte mudou.
+- **A legenda fica: «Lá em cima, as luzes.» · «Up above, the lights.» · «Allá arriba, las luces.»** É o avesso da de Pendurada («Lá embaixo, umas
+  luzes.»): o «umas» vira «as», porque agora ele sabe de quem são (as galerias por onde passou). Só o lugar e o clima; nada dos ecos, da parede nem
+  da conta. Não repete o nome (No Fundo) e conversa com a s14 («Sempre Embaixo da Luz»).
+- **A folha em segredo, p32** (`story/herpages.ts`; força 0, não fala do Escrivão; é dela que vem o nome da sala, como p28 a p31):
+  «Arrumei um canto embaixo da pedra caída. / Deixo a vela acesa para não acordar no escuro. / No fundo, ainda acho que alguém vem me buscar.» ·
+  «I made myself a corner under the fallen stone. / I leave the candle lit so I don't wake in the dark. / Deep down, I still think someone's coming
+  for me.» · «Me armé un rincón debajo de la piedra caída. / Dejo la vela encendida para no despertar a oscuras. / En el fondo, todavía creo que
+  alguien vendrá a buscarme.» O fio do capítulo (a dona de casa, o lá fora indo embora): ela arruma um canto e ainda espera alguém de fora. A vela é
+  o toco do abrigo; o escuro é o da Casa que apaga tudo (relato, p5). «No fundo» é o chão da fenda e o do peito (Deep Down, En el Fondo: o nome da
+  sala nos três). Verdade de autor, que o jogo nunca diz: alguém vem, quem lê a folha (B3). Nada do puzzle. Medida: 12 / 13 / 13 linhas.
+  **Conferido no navegador** (`?cap3=1&ir=nofundo`, PC): a folha está lá, «Pegar a folha» aparece do lado oeste da laje (a ~1,15 m), pega-se, some, e
+  a página aparece no caderno (a 36). **Para o cenógrafo/enigmista (não mexi):** da boca do sul, onde está a vela, o aviso não chega: o corpo para em
+  z ≈ -0,05 e a folha fica a ~1,35 m (o alcance é 1,3). Quem procura pela vela não acha a folha ali; só dando a volta. Se a dica da vela é para levar
+  à folha, subir o `r` para 1,5 (ou a folha uns 15 cm para o sul) resolve.
+- **O pensamento na 1ª resposta (gancho `pensou`): «Pelo menos alguém responde.» · «At least someone answers.» · «Al menos alguien responde.»** O fio
+  dos ecos do capítulo (a s3 «Sem Resposta», «Calado, como eu.»; a s7, «Uma resposta.»), com o humor seco dele. Não diz o que o eco conta nem se é
+  verdade; a ironia (um deles mente) só se vê depois. Uma vez por sala, sem parar o jogo.
+- **O achado do conceito MENTIRA não entra aqui.** Pus na balança e ele ameaça o puzzle: a palavra talhada na sala do eco que mente avisa «aqui
+  alguém mente», e descobrir que há um mentiroso é metade do O 3 (a ilusão dos números, o mentiroso coerente que concorda em tudo o que se pergunta
+  primeiro). Com a q17 (MENTIR) logo antes, no corredor 12→13, a sala já chega temperada; uma palavra a mais vira dica. Também não serve escondida
+  no abrigo (continua dentro da sala) nem no corredor 13→14 (os corredores são do motor, sem inscrição: não é texto). **Fica para a s17** (o altar
+  da Troca, a linha 3 «VOCÊ ACENDER DE NOVO BOATO», onde o BOATO é lido): a proposta é um par de tábuas gêmeas no altar, «CONFIRMADO» ao lado de
+  «VERDADE» e «BOATO» ao lado de «MENTIRA» (o mesmo desenho, só a moldura ⊓ de diferença), o canal `deducao` (o par se deduz pelo par). Lá ela não
+  aponta ninguém, e chega no fecho do capítulo do boato. MENTIRA tem os pontos de BOATO (1, 3, 5, simétricos): quem a escrever para um eco daqui
+  recebe a mesma resposta dos três (TRÊS), então mesmo que alguém a copie do caderno depois, ela não separa o mentiroso.

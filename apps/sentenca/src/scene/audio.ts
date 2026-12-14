@@ -108,7 +108,21 @@ export type SfxName =
   // O GIZ DO ESCRIVÃO na Varanda (cap. 3, s5; §200): `key` = 'l' + k (o risco k dele, lá longe, do outro lado da fenda: baixo, abafado e com a
   // cauda longa) ou 'p' + k (o MESMO risco voltando na parede de cá, 1,7 s depois: mais perto, mais seco, mais claro; é ele que faz virar a
   // cabeça para o pilar). O mesmo trecho da mesma gravação nos dois (o risco k é sempre o mesmo); o 5º de cada grupo, o que corta, é mais longo
-  | 'giz';
+  | 'giz'
+  // AS SALAS 12 E 13 DO CAPÍTULO 3 (sonoplasta, DESIGN.md §212 e §213). `v` = o volume (a sala o dá pela distância), `pan` = de que lado:
+  //  · 'casaRisco' a CASA anota (Cinzas): a ponta riscando a pedra da porta (casa_risco.mp3), sempre o mesmo, o que quer que ela anote;
+  //  · 'memoria' a RONDA dela (Cinzas), tudo como lembrança (abafado em cima e embaixo, mais lento, quase só a cauda longa: um pouco «fora» da
+  //    sala): `key` 'passo' (os pés alternam sozinhos), 'brasa' (a chama de pontos sobe numa cesta), 'escreve' (o lápis no caderno), 'atira' (o
+  //    arremesso do fogo) e 'lampiao' (o lampião pegando fogo);
+  //  · 'gota' uma gota que cai numa poça: `key` 'poca' (do teto da caverna, 8 m) ou 'fundo' (16 m, do alto da fenda: a gota grande e a cauda dela);
+  //  · 'ecoFala' o eco de No Fundo: `key` 'ponto' (o giz seco de um ponto da resposta), 'anel' (o anel do ZERO, um traço só), 'po' (a resposta se
+  //    desfaz e o pó cai) e 'nao' (não é palavra: ele abaixa a cabeça; o toque do Eco, descendo e se apagando). Igual para qualquer resposta;
+  //  · 'vento' o ar passando numa fresta (`key` 'fresta': a fresta do sul de No Fundo), uma rajada grave e abafada, do lado dela
+  | 'casaRisco'
+  | 'memoria'
+  | 'gota'
+  | 'ecoFala'
+  | 'vento';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -133,11 +147,14 @@ export interface AmbientState {
   quarto?: Partial<ChapterRoom>; // o que ESTA sala muda no quarto do capítulo (Room.ambience.quarto; o salão de 28 m da Balança Grande)
 }
 
+// (a lembrança, `memory`: o atraso, o trecho, o passa-alta e o passa-baixa, e quanto vai para o eco dos efeitos)
+type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number };
+
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 14;
+const AUDIO_VERSION = 15;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -158,6 +175,8 @@ const SFX_FILES = [
   'gate_sill', 'pan_move', 'pan_stop', 'stone_fall', 'rope_snap', 'latch_shut', 'latch_open',
   // os sinos de «Domingo» (DESIGN.md §200): o sino de bronze (Lá 3; os outros três são ele mais depressa), o preso e o quinto, rachado
   'sino', 'sino_preso', 'sino_rachado',
+  // o risco da Casa na porta de «Cinzas» (DESIGN.md §212)
+  'casa_risco',
 ];
 // a altura de cada sino de «Domingo» (DESIGN.md §200): o 1 é o maior (Lá 3, a gravação como está), o 2 Dó, o 3 Mi, o 4 Sol. Terças empilhadas
 // (Lá menor com sétima, o tom da música do capítulo): nenhum par fica a menos de uma terça, e o tamanho de cada sino na viga pede quase isso
@@ -1415,6 +1434,35 @@ export class Sfx {
         else this.sample(file, 0.1 * v, 0.92, 0, 0.9, p * 0.6, 2300, off, dur, true);
         break;
       }
+      // AS SALAS 12 E 13 DO CAPÍTULO 3 (§212, §213; ver a lista no tipo SfxName)
+      case 'casaRisco': {
+        // a Casa riscando a pedra da porta: seco e perto do lado da porta, com a sala da caverna; o ambiente abre um instante para ele
+        const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+        this.duckUntil = Math.max(this.duckUntil, now + 0.9);
+        this.sample('casa_risco', 0.62 * v, 1, 0, 0.4, p, 7000);
+        break;
+      }
+      case 'memoria':
+        this.memoria(key ?? '', v, pan);
+        break;
+      case 'gota': {
+        const p = Math.max(-1, Math.min(1, pan)) * 0.7;
+        if (key === 'fundo') {
+          // 16 m de queda: a gota grande batendo na poça, e a cauda da fenda (longa, abafada) por cima
+          this.sample('drip2', 0.44 * v, rand(0.86, 0.96), 0, 0.55, p, 3800, pick(DRIPS2), 0.62);
+          this.sample('drip2', 0.16 * v, rand(0.8, 0.86), 0.02, 1.1, p * 0.5, 1500, pick(DRIPS2), 0.62, true);
+        } else this.sample('drip', 0.3 * v, rand(0.92, 1.04), 0, 0.5, p, 5200, pick(DRIPS), 0.55);
+        break;
+      }
+      case 'ecoFala':
+        this.ecoFala(key ?? '', v, pan);
+        break;
+      case 'vento': {
+        // a fresta: o ar passando apertado, uma rajada mais grave e abafada que as de céu aberto, do lado dela, quase toda na cauda longa
+        const p = Math.max(-1, Math.min(1, pan)) * 0.75;
+        this.sample('gust', 0.2 * v, rand(0.68, 0.8), 0, 0.9, p, 1300, 0, 0, true);
+        break;
+      }
       // A PONTE LEVADIÇA (a Vertigem, cap. 3): a trava solta e a corrente corre na roldana enquanto o tabuleiro deita (~1,3 s), a madeira rangendo
       // no eixo; deitada, o tabuleiro bate na borda de pedra do outro lado (a madeira grossa, o grave e um pouco de pedrisco que cai na fenda).
       // De volta: a corrente puxa (~1,1 s) e a ponte encosta de pé no batente de madeira
@@ -1713,6 +1761,105 @@ export class Sfx {
   echoGone() {
     if (!this.ac || this.mode === 2) return;
     this.sample('face_echo', 0.08, 0.62, 0, 1, 0, 1200, 0, 0, true);
+  }
+
+  // A LEMBRANÇA (sonoplasta, §212): uma gravação tocada como MEMÓRIA. Sem o grave e sem o agudo (passa-alta e passa-baixa: como de longe, através
+  // de alguma coisa), baixa no seco e quase toda na cauda longa (`verbSend`), e com um pouco do eco dos efeitos se `echo`: soa na sala, mas um
+  // pouco «fora» dela. `off`/`dur` = só um trecho (entra e sai suave)
+  private memory(name: string, vol: number, rate: number, pan: number, o: MemOpts = {}) {
+    const ac = this.ac;
+    const b = this.buf.get(name);
+    if (!ac || !b) return;
+    this.dbg(`mem_${name}`);
+    const t = ac.currentTime + (o.delay ?? 0);
+    const s = ac.createBufferSource();
+    s.buffer = b;
+    s.playbackRate.value = rate;
+    const hp = ac.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = o.hp ?? 260;
+    hp.Q.value = 0.5;
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = o.lp ?? 1900;
+    lp.Q.value = 0.5;
+    const g = ac.createGain();
+    if (o.dur) {
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.04, o.dur * 0.2));
+      g.gain.setValueAtTime(vol, t + o.dur * 0.55);
+      g.gain.linearRampToValueAtTime(0, t + o.dur);
+    } else g.gain.value = vol;
+    s.connect(hp).connect(lp).connect(g);
+    let out: AudioNode = g;
+    if (pan !== 0 && ac.createStereoPanner) {
+      const pn = ac.createStereoPanner();
+      pn.pan.value = Math.max(-1, Math.min(1, pan));
+      g.connect(pn);
+      out = pn;
+    }
+    const send = (to: AudioNode, k: number) => {
+      const w = ac.createGain();
+      w.gain.value = k;
+      out.connect(w).connect(to);
+    };
+    send(this.bus, 0.55);
+    send(this.verbSend, 0.9);
+    if (o.echo) send(this.echoSend, o.echo);
+    if (o.dur) s.start(t, o.off ?? 0, o.dur * rate + 0.02);
+    else s.start(t, o.off ?? 0);
+  }
+
+  // A RONDA DE «CINZAS» (§212): o que a condenada antiga fez, ouvido como lembrança (`memory`): os passos de pedra (os pés alternam sempre na mesma
+  // ordem, como os do jogador), a chama de pontos subindo numa cesta, o lápis no caderno, o arremesso do fogo e o lampião pegando. Mais lentos e
+  // mais baixos que os de verdade. `v` = o volume (a sala o dá pela distância), `pan` = de que lado
+  private memFoot = 0;
+  private memoria(key: string, v: number, pan: number) {
+    const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+    const m = (name: string, vol: number, rate: number, o: MemOpts = {}) => this.memory(name, vol * v, rate, p, o);
+    switch (key) {
+      case 'passo':
+        this.memFoot ^= 1;
+        m(this.memFoot ? 'step_stone_l' : 'step_stone_r', 0.34, 0.86, { hp: 300, lp: 1700 });
+        break;
+      case 'brasa':
+        m('ignite_small', 0.42, 0.82, { lp: 2200, echo: 0.18 });
+        m('crackle', 0.12, 0.9, { delay: 0.3, off: 1.5, dur: 1.4, lp: 2400 });
+        break;
+      case 'escreve':
+        m('erase', 0.22, 1.05, { off: 0.08, dur: 0.75, hp: 700, lp: 3400 });
+        break;
+      case 'atira':
+        m('throw1', 0.36, 0.82, { lp: 2600 });
+        break;
+      case 'lampiao':
+        m('ignite', 0.4, 0.8, { lp: 2000, echo: 0.22 });
+        m('crackle', 0.15, 0.85, { delay: 0.5, off: 0.4, dur: 2.2, lp: 2200 });
+        break;
+    }
+  }
+
+  // O ECO DE «NO FUNDO» (§213), o mesmo para qualquer resposta (não dá dica: o que diz é o que se vê): o giz SECO de cada ponto que ele põe (o
+  // mesmo pedaço da mesma gravação, sempre), o anel do ZERO num traço só, o pó da resposta escorrendo da casa quando ela se desfaz (fino, ~1,4 s,
+  // e uns grãos no peitoril) e, quando não é palavra, a cabeça que abaixa: o toque do Eco (o da troca de face) descendo e se apagando, abafado
+  private ecoFala(key: string, v: number, pan: number) {
+    const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+    switch (key) {
+      case 'ponto':
+        this.sample('chalk1', 0.34 * v, 0.9, 0, 0.16, p, 5200, 0.3, 0.085);
+        break;
+      case 'anel':
+        this.sample('chalk2', 0.3 * v, 0.92, 0, 0.16, p, 5200, 0.02, 0.36);
+        break;
+      case 'po':
+        this.memory('erase', 0.12 * v, 0.72, p, { off: 0.05, dur: 1.4, hp: 900, lp: 4200 });
+        this.sample('step_rubble_l', 0.05 * v, 2.1, 0.7, 0.3, p, 5000);
+        break;
+      case 'nao':
+        this.memory('face_echo', 0.32 * v, 0.7, p, { hp: 180, lp: 1500 });
+        this.memory('face_echo', 0.17 * v, 0.6, p, { delay: 0.42, hp: 150, lp: 1000 });
+        break;
+    }
   }
 
   // A CORRENTE DAS RODAS andando (§180; pesoRoda.ts, a cada quadro em que a roda anda; 0..1 = a velocidade dela): o laço da corrente correndo,
