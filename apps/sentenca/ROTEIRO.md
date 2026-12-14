@@ -187,6 +187,7 @@ leitura e a janela da bandeja (§207, «Riscos»), os sons (sonoplasta), o Pedro
 jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+- **Trailer v5 APROVADO pelo Pedro (14/12):** só o jogo de verdade, música e sons do jogo (`tools/trailer/v5/`, `docs/TRAILER_ROTEIRO.md` «Versão 5»). O MP4 não fica no repositório (81 MB); refazer pelos scripts.
 - **Trailer: PARADO (13/12, pedido do Pedro).** Quatro versões feitas, nenhuma ficou boa (a v4, pelo roteiro dele, foi «a pior»). Retomar só quando ele pedir. Roteiros, decisões e scripts em `docs/TRAILER_ROTEIRO.md` e `tools/trailer/`, `tools/trailer_audio*.`. Ideia para a volta: só com o que JÁ EXISTE no jogo (as cenas inventadas para o trailer — vitrines, frase falsa, luz pintada na montagem — destoaram, na leitura do Pedro); gravar jogando de verdade (o Pedro, com gravador de tela) e montar com edição humana, em vez de câmera automática.
 - **A sala do Juiz para o trailer novo (14/12, `DESIGN.md` §210):** `?ir=juiz`, fora da planta e sem salvar: o corredor que se desfaz, o branco, o escuro com o dado na mão, o tremor e a revelação do Juiz inteiro (o contorno que acende, o sopro, a fala talhada); ganchos de gravação em `__juizSala`. Falta: a linha dele (narrador) e o som da revelação (sonoplasta).
 - **Proteger as soluções e a história (conversado com o Pedro em 11/12; fazer depois, quando ele pedir).** O repositório é público (o GitHub Pages
