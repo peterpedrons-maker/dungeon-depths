@@ -1,0 +1,182 @@
+{
+ "A1": {
+  "sala": "Sala 1 · O Poço (a abertura de verdade, ?titulo=0)",
+  "mostra": "a câmera da queda da abertura (a mesma conta do opening.ts, fase 8): de baixo, o dado cai pelo círculo de céu na direção da câmera; o Escrivão escondido só na gravação (gancho __mdd.semEscrivao, só em desenvolvimento)",
+  "trecho_util": [
+   0.5,
+   3.5
+  ],
+  "corte": "3,50 s (quadro 84): o dado enche a tela, 2 quadros antes do baque (o som do baque em 3,583 s); o corte para o preto é aqui",
+  "obs": "0,0–0,5 s: o dado parado lá em cima, na mão invisível dele (sobra). Em 3,0 s o jogo cortaria para o olhar do jogador; aqui a mesma conta da câmera segue até o chão (presa a 35 cm do piso). Depois do baque (3,58 s) é sobra: a câmera colada no dado quicando, não usar"
+ },
+ "A1_lento": {
+  "sala": "Sala 1 · O Poço (a abertura de verdade)",
+  "mostra": "o mesmo A1 com o relógio do jogo a 0,75 durante a queda (a queda dura ~4 s, como no roteiro)",
+  "trecho_util": [
+   0.5,
+   4.45
+  ],
+  "corte": "4,45 s: o dado enche a tela; o baque cai em 4,708 s",
+  "obs": "sem som do jogo (a queda em câmera lenta); usar os tempos do A1 esticados por 1/0,75 a partir de 0,5 s"
+ },
+ "A2": {
+  "sala": "Sala 1 · O Poço (a abertura de verdade)",
+  "mostra": "a 1ª conversa do dado, como no jogo: o olhar desce do céu até o dado caído (zoom do jogo, 42°), ele abre os olhos, se assusta, olha para os lados e para o jogador, e fala; o balão com os glifos (EU CAIR · VOCÊ AJUDAR EU ?) fica, o resto da interface some (as faixas de cinema também)",
+  "trecho_util": [
+   1.0,
+   7.2
+  ],
+  "corte": "≈6 s: de 1,0 s (o olhar chegando ao dado) a 7,2 s (a 1ª frase escrita inteira, EU CAIR); a 2ª frase vai de 8,47 s a 13,9 s, se quiser mais",
+  "obs": "0–1,6 s: o olhar descendo do céu (o Escrivão já não está lá). Acorda em 2,54 s (o pulinho e o som de pousar). Glifos: EU 4,61–5,51 · CAIR 5,73–6,63 · VOCÊ 8,65–9,55 · AJUDAR 9,77–11,57 · EU 11,84–12,74 · ? 12,98–13,88 (o balão aparece em 4,42 e 8,47)"
+ },
+ "B1": {
+  "sala": "Sala 2 · O Vestíbulo",
+  "mostra": "o dado de Fogo arremessado num braseiro (um dos três; a sala pede dois): ele acende, o dado queima na cesta e volta para a mão",
+  "trecho_util": [
+   0.4,
+   2.6
+  ],
+  "corte": "do arremesso (0,58 s) ao dado de volta na mão (~2,3 s)",
+  "obs": ""
+ },
+ "B2": {
+  "sala": "Sala 20 · O Fogo que Corre",
+  "mostra": "o fogo no braseiro da frente (o 7) e, quando a cena do dado queimando acaba, o fogo correndo pela canaleta até o canto 8, que acende (a ordem não é a da solução, que começa pelo centro)",
+  "trecho_util": [
+   2.0,
+   4.0
+  ],
+  "corte": "a corrida pela canaleta: de ~2,3 s (o fogo sai do braseiro) a ~3,4 s (o canto acende); o arremesso em 0,5 s, se quiser mostrar",
+  "obs": "a canaleta do 7 para o centro (3 s) também corre, ao fundo"
+ },
+ "B3": {
+  "sala": "Sala 26 · A Placa (o corredor)",
+  "mostra": "o dado de Peso posto pelo postigo da grade na placa: a placa afunda, a corrente corre e a grade sobe (o 1º passo do corredor, o que ensina o Peso)",
+  "trecho_util": [
+   0.4,
+   2.9
+  ],
+  "corte": "do posicionar (0,5 s) à grade no alto (~2,5 s)",
+  "obs": ""
+ },
+ "B4": {
+  "sala": "Sala 27 · Os Quatro Pratos",
+  "mostra": "o dado de Peso no prato leve da balança A (no alto, na altura dos olhos): o prato desce e o do outro lado sobe do fosso até nivelar (vira ponte)",
+  "trecho_util": [
+   0.4,
+   2.6
+  ],
+  "corte": "do posicionar (0,5 s) ao prato parando (~2,0 s)",
+  "obs": "os pratos andam de ~1,1 s a ~2,0 s"
+ },
+ "B5": {
+  "sala": "Sala 33 · As Pontes Levadiças",
+  "mostra": "o dado de Fogo na pedra de cima da cadeia da laje X: ela queima, a corda arrebenta e as duas pedras despencam no poço; a laje sobe (uma isca: passa do ponto)",
+  "trecho_util": [
+   2.4,
+   4.6
+  ],
+  "corte": "a corda arrebentando (3,0 s) e as pedras caindo (batem no fundo ~3,7 s), a laje subindo; o arremesso em 0,5 s, se quiser",
+  "obs": "a corda só arrebenta quando a cena do dado queimando termina (1,5 s depois de o fogo pegar)"
+ },
+ "B6": {
+  "sala": "Sala 37 · A Lacuna",
+  "mostra": "a mão com o giz escreve um glifo (IGUAL, que não é nome de pedra nenhuma) na 1ª casa da frase; troca para o dado de Fogo e o põe na cuba do soquete; a frase acende e a luz corre pelo PEGAR PEDRA e pelas partes seguintes; o clipe acaba antes do fim da frase (no jogo a Casa recusaria e o giz sairia)",
+  "trecho_util": [
+   0.4,
+   9.0
+  ],
+  "corte": "dois pedaços: (a) a escrita, 0,5–2,8 s (dois traços: 0,58–1,42 s e 1,83–2,67 s); (b) a luz correndo, 5,9–8,6 s (cada símbolo acende em 6,08 · 6,33 · 7,13 · 7,38 · 8,17 · 8,42 s)",
+  "obs": "o traço do giz entra pelo gancho de teste (__mdd.stroke, só em desenvolvimento), na casa de verdade; a mão do giz anima como no jogo (__handDraw). O som do giz riscando foi anotado à mão nos quadros dos traços"
+ },
+ "B7": {
+  "sala": "Sala 48 · Domingo",
+  "mostra": "o dado de Peso na placa do sino UM (o grande): a corda puxa, o sino bate uma vez (o anel do som sai da boca dele) e a lanterna em cima acende quente; o jogador olha para cima e recua um passo",
+  "trecho_util": [
+   0.4,
+   3.0
+  ],
+  "corte": "do posicionar (0,5 s) ao anel se abrindo e a lanterna acesa (~1,1–2,4 s)",
+  "obs": "com a placa afundada o sino fica preso: balança pouco (é a regra da sala)"
+ },
+ "B8": {
+  "sala": "Sala 55 · Pendurada",
+  "mostra": "do passadiço: a roda girando no alto e a cabine vazia descendo pelo poço (a tecla ZERO); o olhar desce com ela",
+  "trecho_util": [
+   0.4,
+   4.6
+  ],
+  "corte": "da tecla (0,5 s) até a cabine sumindo para baixo",
+  "obs": "a tecla foi apertada pelo gancho de teste (__pendurada.tecla): no jogo o painel fica dentro da cabine; a cabine vazia anda assim quando a Casa recusa e a manda de volta. A cabine anda a 0,6 m/s"
+ },
+ "B9": {
+  "sala": "Sala 45 · Vertigem",
+  "mostra": "o dado de Peso na placa B do balcão; a face DE NOVO na mão; recolher: o dado volta voando e o eco de pontos de luz fica na placa (a laje da porta continua meio aberta)",
+  "trecho_util": [
+   2.4,
+   4.6
+  ],
+  "corte": "do recolher (2,92 s) ao eco parado na placa (~4,4 s)",
+  "obs": "0,4–1,0 s o dado vai à placa; 1,92 s a troca de face (o dado vira na placa)"
+ },
+ "B10": {
+  "sala": "Sala 2 · O Vestíbulo",
+  "mostra": "a porta de pedra subindo (o 2º braseiro aceso fora do quadro) e travando no alto; o dado volta para a mão no fim",
+  "trecho_util": [
+   0.3,
+   2.0
+  ],
+  "corte": "de 0,5 s (a gema do aro acende e a laje começa a subir) a ~1,5 s (aberta)",
+  "obs": "a mão está vazia no começo (o dado está no 2º braseiro, posto pelo gancho de teste fora do quadro, sem se ver); ele volta para a mão em 2,04 s"
+ },
+ "C1": {
+  "sala": "a ponte 5→6, saindo do corredor da porta da Varanda (c3ponte.ts)",
+  "mostra": "refeito: do corredor escuro, a boca do poço se abre de uma vez; o jogador entra na ponte e o olhar vira para o norte: a fenda inteira fugindo, a arcada acesa da Varanda de um lado, as galerias da margem leste do outro, o vão embaixo",
+  "trecho_util": [
+   0.9,
+   5.8
+  ],
+  "corte": "≈4,8 s, de 0,9 s a 5,7 s (a virada para o norte de ~1,1 s a 4,0 s)",
+  "obs": "a Vertigem não rende a fenda inteira: lá ela é uma parede de rocha escura com o fio de luz, sem fundura que se leia (testado do balcão, da boca e da ponte dela). Aqui o Escrivão, no nicho da margem leste, longe, foi escondido na gravação (o rig dele some; ele não entra no quadro). Na montagem: gama 1,3 (o lugar é escuro)"
+ },
+ "C2": {
+  "sala": "a ponte 5→6 (o corredor da Varanda para a sala 50, c3ponte.ts)",
+  "mostra": "atravessando a ponte sobre a boca do poço: a coluna de luz do furo caindo ao lado; no fim, encostado no parapeito, o olhar desce com a luz para o escuro",
+  "trecho_util": [
+   0.5,
+   4.5
+  ],
+  "corte": "≈4 s, de 0,5 s a 4,5 s",
+  "obs": ""
+ },
+ "F1": {
+  "sala": "a sala do Juiz (?ir=juiz, juizsala.ts)",
+  "mostra": "andando pelo corredor que se desfaz em glifos (os blocos viram símbolos e voam para o fundo), a luz do fundo crescendo, até tudo ficar branco",
+  "trecho_util": [
+   0.3,
+   5.3
+  ],
+  "corte": "de ~0,8 s a 5,3 s (branco inteiro em 5,0 s)",
+  "obs": "o passo do jogo (o analógico no fundo; a sala freia o passo no corredor)"
+ },
+ "F2": {
+  "sala": "a sala do Juiz",
+  "mostra": "o branco e, de repente, o escuro total: só o dado na mão e os passos; o tremor (a tela treme, o dado se encolhe para o canto, o jogador para e o olhar vai sozinho para a frente)",
+  "trecho_util": [
+   0.4,
+   6.7
+  ],
+  "corte": "branco 0,4–1,275 s; escuro 1,275–4,275 s; tremor 4,275–6,675 s",
+  "obs": "no escuro o jogador é levado para perto do lugar do tremor sem se ver (em 3,0 s do clipe): o escuro do jogo é mais longo"
+ },
+ "F3": {
+  "sala": "a sala do Juiz",
+  "mostra": "a revelação inteira com o Juiz inteiro no quadro: a linha de luz sobe pelas quinas da cátedra, os ecos de cabeça baixa, o assento enche de marfim e esvazia, a luz do poço chega, o losango acende e talha a linha, símbolo a símbolo",
+  "trecho_util": [
+   0.6,
+   14.3
+  ],
+  "corte": "do contorno (0,675 s) ao fim da linha (13,83 s)",
+  "obs": "o olhar é o do jogo (o controle travado pelo tremor); a mão desce para o canto"
+ }
+}

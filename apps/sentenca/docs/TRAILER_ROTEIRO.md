@@ -222,3 +222,23 @@ linha talhada em ouro vivo. A frase do giz que acende tem 4 símbolos (EU, LER e
 Ajuste final do Juiz (13/12): a câmera recuou para perto da entrada (a ~21 m da cátedra, lente aberta): degraus inteiros com chão à frente,
 o losango e a linha no terço de cima e a estela subindo até sumir no escuro. A luz dourada que sobe acende só as BORDAS da pedra (os contornos
 dos degraus, dos braços e da estela, achados na imagem), sem linha reta atravessando a tela; o que ela já passou fica aceso, de leve.
+
+## Versão 5 (14/12): os planos gravados só no jogo de verdade, pelos olhos do jogador
+
+As versões 1 a 4 inventavam lugares e usavam câmera de demonstração. Na 5, cada plano é gravado numa sala real (pelo `?cap3=1&ir=<sala>`), com a
+câmera do jogador (a mão com o dado, como no jogo), o olhar levado por uma mola de ~1 Hz com um tremor leve (sem trilho), o andar pelo analógico
+do jogo (o balanço e os passos de verdade) e os gestos do jogo (arremessar, posicionar, recolher, trocar de face, o giz). Nenhum plano resolve
+uma sala. Sem interface; só o balão do dado no A2. 1920 × 1080, 24 qps, um clipe por plano, com 0,5 s de sobra antes e depois.
+- **Scripts** (`tools/trailer/v5/`, servidor `npx vite --config vite.nohmr.config.ts --port 5402`; `TRAILER_OUT` aponta a pasta de saída):
+  `abertura5.mjs [lento]` (A1 e A2: a abertura de verdade; A1 é a conta da câmera da queda do `opening.ts`, com o Escrivão escondido;
+  `lento` a 0,75), `jogo5.mjs <plano> [probe]` com os planos em `planos5.mjs` (B1–B10, C1, C2), `som5.mjs` (o som do jogo de cada clipe: as
+  chamadas que o jogo fez ao motor de som durante a gravação, refeitas num OfflineAudioContext, sem a música) e `planos_json.py` (o
+  `clips/planos.json`: arquivo, duração, eventos de som em s desde o começo do clipe, o trecho útil e o corte; as notas em `notas5.json`).
+- **Ganchos novos, só em desenvolvimento** (`engine/debug.ts`): `__mdd.stick(x, y)` (o analógico), `__mdd.semEscrivao(on)` (o corpo dele
+  some na abertura; o dado na mão fica) e `__mdd.pocoMundo()` (a mão dele, a boca do poço e o furo no mundo). Usados também: `__noDieHand`
+  (B10, a mão vazia enquanto o dado está no braseiro), `__handDraw` e `__mdd.stroke` (B6, o giz) e `__pendurada.tecla` (B8).
+- **O fim e a montagem (14/12, 2ª etapa):** `juiz5.mjs` grava numa tomada só, na sala do Juiz (`?ir=juiz`), o corredor que se desfaz, o branco, o
+  escuro (com um salto invisível no escuro para perto do tremor) e a revelação inteira; `cortes_f.py` corta F1, F2 e F3 e anota os instantes
+  (o contorno, a luz do assento, os ecos, a luz do poço, o losango, cada símbolo talhado). O C1 foi refeito na ponte 5→6, olhando para o norte
+  (na Vertigem a fenda é uma parede escura com o fio de luz, sem fundura que se leia). `logo5.mjs` grava o logo a 24 qps. `montar5.py` monta só a
+  imagem (75,5 s, 1920 × 1080, 24 qps, sem barras, fades só no preto) e escreve `edl.json` com cada corte e os pontos de sincronia em s do trailer.
