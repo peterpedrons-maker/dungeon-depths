@@ -9,6 +9,7 @@ import { puddleTexture } from '../textures';
 import { CORRIDOR, DW } from '../kit';
 import { Place, QUARTER } from '../place';
 import { setPatinaFloor } from '../patina';
+import { fixCoplanar, type CoplanarStats } from '../coplanar';
 import { buildConnector, corridorEnd, route, type Connector, type XZ } from '../connector';
 import { PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace } from '../plan';
 import { shortRoom, type MapLink, type MapRoom, type World } from '../../story/worldmap';
@@ -29,6 +30,9 @@ export interface WorldCtx {
   readonly wtmp: THREE.Vector3;
 }
 
+// (DESIGN.md §211; `?coplanar=0` desliga, só para comparar nos testes)
+const COPLANAR = new URLSearchParams(location.search).get('coplanar') !== '0';
+export const copStats: CoplanarStats[] = [];
 export function createWorld(cx: WorldCtx) {
   // a caixa de cada sala nas coordenadas DELA (para saber em que sala está um ponto: `roomAt`; e o mapa do caderno)
   const bounds: THREE.Box3[] = [];
@@ -127,6 +131,7 @@ export function createWorld(cx: WorldCtx) {
       }
       pl.apply(room.group);
       setPatinaFloor(room.group, pl.pos.y); // (o pé das paredes ganha a faixa suja, DESIGN.md §188)
+      if (COPLANAR) copStats[i] = fixCoplanar(room.group); // (as faces coplanares ganham dono: sem z-fighting, DESIGN.md §211)
       if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
       cx.scene.add(room.group);
       cx.rooms.push(room);
@@ -226,6 +231,7 @@ export function createWorld(cx: WorldCtx) {
         const see = pn.ver.map((nm) => cx.rooms.findIndex((r) => bare(r.name) === nm)).filter((k) => k >= 0);
         const c = buildConnector(i, i + 1, pts, pa.pos.y + (a.exitDy ?? 0), a.theme ?? 'crypt', { open, openW: pn.largura, see });
         applyShadowFlags(c.group);
+        if (COPLANAR) fixCoplanar(c.group);
         cx.scene.add(c.group);
         connectors.push(c);
         portals[portals.length - 1].box.union(new THREE.Box3().setFromObject(c.group));
@@ -237,6 +243,7 @@ export function createWorld(cx: WorldCtx) {
       const dress = a.dressCorridor?.(pts, pa.pos.y + (a.exitDy ?? 0), (v) => pa.toLocal(v.clone()));
       const c = buildConnector(i, i + 1, pts, pa.pos.y + (a.exitDy ?? 0), a.theme ?? 'crypt', { dress });
       applyShadowFlags(c.group);
+        if (COPLANAR) fixCoplanar(c.group);
       cx.scene.add(c.group);
       connectors.push(c);
       portals[portals.length - 1].box.union(new THREE.Box3().setFromObject(c.group));
@@ -275,6 +282,7 @@ export function createWorld(cx: WorldCtx) {
         const y = cx.places[i].pos.y + la.y;
         const c = buildConnector(i, j, pts, y, a.theme ?? 'crypt', { dress: la.dress?.(pts, y, (v) => cx.places[i].toLocal(v.clone())) });
         applyShadowFlags(c.group);
+        if (COPLANAR) fixCoplanar(c.group);
         cx.scene.add(c.group);
         connectors.push(c);
         const box = new THREE.Box3().setFromObject(c.group).expandByScalar(1.2);

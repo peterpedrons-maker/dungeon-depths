@@ -16,6 +16,9 @@ marcas_tomada = {
     'sopro': [T0 + tp['sopro'][0], T0 + tp['sopro'][1]], 'fala_losango': T0 + tp['fala'], 'linha': [T0 + tp['linha'][0], T0 + tp['linha'][1]],
     'simbolos': sim, 'apaga': T0 + tp['apaga'],
 }
+# (v6, DESIGN.md §211) o brilho do fim: começa, chega à última letra, assentou
+if 'brilho' in tp:
+    marcas_tomada['brilho'] = [T0 + x for x in tp['brilho']]
 # os trechos da tomada (s): com ~0,5 s de sobra
 CORTES = {'F1': (0.0, 5.8), 'F2': (4.6, 11.8), 'F3': (11.4, d['quadros'] / FPS)}
 def shift(v, a):

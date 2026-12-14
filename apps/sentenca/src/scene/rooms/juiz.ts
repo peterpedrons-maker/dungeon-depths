@@ -547,6 +547,24 @@ export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
   chips.u.uGrav.value = 2.6;
   chips.u.uRate.value = 1.3;
   kit.group.add(chips.pts);
+  // (DESIGN.md §211) O BRILHO DO FIM: quando ele termina de talhar, um clarão dourado corre pela linha talhada, da primeira letra à última, e
+  // a linha fica acesa um pouco mais forte, assentando (a sentença dita está completa). Dois véus de luz (aditivos) por cima da linha: a cabeça
+  // que corre e o rastro que ela deixa, e uma luz da sala que anda com a cabeça
+  const glowMat = (color: number) => new THREE.MeshBasicMaterial({ map: softCapsule(), color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+  const gx0 = voice.start.x - 0.35; // de onde o rastro começa (um pouco antes da 1ª letra)
+  const gx1 = voice.end.x + 0.35;
+  const trail = new THREE.Mesh(new THREE.PlaneGeometry(1, LSIZE * 1.05).translate(0.5, 0, 0), glowMat(0xffc860));
+  trail.position.set(gx0, lineY, zB + 0.02);
+  trail.renderOrder = 5;
+  trail.visible = false;
+  kit.group.add(trail);
+  const head = new THREE.Mesh(new THREE.PlaneGeometry(LSIZE * 2.2, LSIZE * 1.2), glowMat(0xfff0c8));
+  head.position.set(gx0, lineY, zB + 0.03);
+  head.renderOrder = 6;
+  head.visible = false;
+  kit.group.add(head);
+  const sweepL = kit.light(gx0, lineY, zB + 1.4, 0xffc870, 0);
+  sweepL.range = 9;
   // o sopro: o pó que sobe da borda do assento vazio no fim de cada respiração
   const puff = makeStream(50, 0xe6e0cf, 4051);
   puff.u.uO.value.set(0, SEAT.top + 0.05, SEAT.lip - 0.25);
@@ -704,6 +722,10 @@ export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
   const lineEnd = T_RULE + totalUnits * GLYPH_S;
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__juizLinha = { rule: T_RULE, end: lineEnd }; // (o trailer casa o cinzel com o som)
   const T_FADE = lineEnd + (o.hold ?? 5); // a luz apaga
+  // (§211) o brilho: começa logo depois do último símbolo acender inteiro, corre a linha em SWEEP s e assenta em SETTLE s (antes de a luz apagar)
+  const SWEEP = 0.7;
+  const SETTLE = 0.9;
+  const T_GLOW = lineEnd + 0.3;
   const T_CLOSE = T_FADE + 2; // a pedra se fecha
   const SPEECH = T_FADE + 4;
   let lineE = -1; // até onde a frase acesa já foi levada
@@ -767,6 +789,23 @@ export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
     (tip.material as THREE.SpriteMaterial).opacity = writing ? 0.85 + 0.15 * Math.sin(t * 23) : 0;
     chips.u.uO.value.set(tipPos.x, lineY - LSIZE * 0.35, zB + 0.05);
     chips.u.uOn.value = writing ? 1 : 0;
+    // (§211) o brilho do fim: a cabeça corre a linha; o rastro fica forte atrás dela e assenta num brilho leve, que apaga junto com a voz
+    {
+      const u = (E - T_GLOW) / SWEEP;
+      const on = E >= T_GLOW && E < T_FADE + 1.2;
+      const hx = gx0 + (gx1 - gx0) * ss(u, 0, 1);
+      const hk = on ? ss(u, 0, 0.12) * (1 - ss(u, 0.8, 1.08)) : 0;
+      const settle = u <= 1 ? 1 : 1 - 0.75 * ss(E, T_GLOW + SWEEP, T_GLOW + SWEEP + SETTLE);
+      const tk = on ? ss(u, 0, 0.1) * settle * (E < T_FADE ? 1 : 1 - ss(E, T_FADE, T_FADE + 1.2)) : 0;
+      head.visible = hk > 0.003;
+      head.position.x = hx;
+      (head.material as THREE.MeshBasicMaterial).opacity = 0.95 * hk;
+      trail.visible = tk > 0.003;
+      trail.scale.x = Math.max(0.001, hx - gx0);
+      (trail.material as THREE.MeshBasicMaterial).opacity = 0.6 * tk;
+      sweepL.pos.x = hx;
+      sweepL.intensity = (14 * hk + 4 * tk) * L;
+    }
     // os ecos: no silêncio, cabeça baixa; quando ele fala, erguem a cabeça (cada um no seu tempo)
     const EK = q.ecos ?? 1;
     for (const e of ecos) {
@@ -786,7 +825,7 @@ export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
   return {
     update,
     rects,
-    tempos: { rule: T_RULE, lineEnd, fade: T_FADE, close: T_CLOSE, speech: SPEECH, silent: SILENT, glyphs: Math.round(totalUnits - WORD_GAP * (WORDS.length - 1)) },
+    tempos: { rule: T_RULE, lineEnd, glow: [T_GLOW, T_GLOW + SWEEP, T_GLOW + SWEEP + SETTLE], fade: T_FADE, close: T_CLOSE, speech: SPEECH, silent: SILENT, glyphs: Math.round(totalUnits - WORD_GAP * (WORDS.length - 1)) },
     mouth: new THREE.Vector3(0, MOUTH.y, zB),
   };
 }

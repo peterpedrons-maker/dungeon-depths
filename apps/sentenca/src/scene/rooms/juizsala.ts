@@ -511,6 +511,8 @@ export function buildJuizSala(ctx: Ctx): Room {
         luzDoPoco: [TL.luz, TL.luz + 3],
         fala: TL.speak,
         linha: [TL.speak + tempos.rule, TL.speak + tempos.lineEnd],
+        // (§211) o brilho do fim: começa, chega à última letra, assentou
+        brilho: tempos.glow.map((x) => TL.speak + x),
         simbolos: tempos.glyphs,
         apaga: TL.speak + tempos.fade,
         controle: T_CONTROL,

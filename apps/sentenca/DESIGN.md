@@ -23,7 +23,7 @@ substituir uma antiga.
 | o escuro da Casa e a cal | §49 | |
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73 | |
-| arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151 | |
+| arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211** | |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
@@ -10394,3 +10394,69 @@ rascunho, `juizsala/`. **Não testado:** o desempenho num celular de verdade (a 
   cap. 1; não entrega a pergunta dele nem o final secreto); e o nome da sala.
 - **[sonoplasta]** o som da revelação (hoje o `altarGlow`) e um cinzel na pedra para cada símbolo (hoje a nota da escrita que acende).
 - A vinheta da tela (CSS) escurece os cantos do branco; o trailer pode tirá-la na gravação (`.vignette`).
+
+## 211. O que pisca: as faces coplanares (z-fighting), a luz sem vaga e o brilho do fim do Juiz (cenógrafo, 14/12)
+
+Pedido do Pedro, depois do trailer v5b: partes do cenário e dos puzzles **tremem, piscam e se distorcem de vez em quando**; no trailer fica mais
+explícito. Era do JOGO, não da gravação.
+
+**Como se achou (com prova, não chute).** (1) A medição: o pixel do jogo (480 × 270 no PC) quadro a quadro, contando os pixels que vão e voltam
+(A → B → A: muda e volta no quadro seguinte), com a câmera parada no lugar de um plano do trailer e o mesmo tremor leve de olhar dele; as
+MANCHAS são células de 30 × 30 pixels do jogo em que mais de um quarto pisca junto. (2) O culpado de cada mancha: raios da câmera por uma grade
+da tela; onde o raio acerta DUAS superfícies no mesmo ponto (distância igual, normais iguais), as duas brigam pela profundidade. (3) Na
+geometria, sala por sala, sem depender do ponto de vista: todo par de triângulos no mesmo plano (até 1,5 mm) que se sobrepõe.
+
+**A causa principal: z-fighting em TODAS as 55 salas.** Duas faces no mesmo plano, uma por cima da outra, não têm dono: a placa de vídeo decide
+pixel a pixel por arredondamento, e a decisão muda a cada passo da câmera (e com o pontilhado, a mancha "chia"). Os casos do trailer:
+- **A Placa** (B3): a ombreira lavrada da grade GC (`M.dressed`, a face de dentro em x = ±0,9) e a ponta do muro dela (`M.wall`), no mesmo plano:
+  ~7 % da tela no plano do postigo; eram as duas manchas que tremiam nas paredes de baixo, dos dois lados.
+- **O Fogo que Corre** (B2): o tampo de pedra do altar e o leito escuro da canaleta na mesma altura: o tampo inteiro alternava entre claro e
+  escuro de um quadro para o outro.
+- **Os Quatro Pratos** (B4) e, em menor grau, a Vertigem, o Domingo, o Claustro: muros que se encostam, tampos rentes ao chão, o topo do muro e o
+  teto de dupla face, decalques rentes sem `polygonOffset`. A soma dá ~1.700 m² de sobreposição no jogo (muita coisa escondida dentro de muros,
+  mas muita à vista).
+
+**A correção, no motor (uma vez por sala, no carregamento): `src/scene/coplanar.ts`, chamada em `engine/world.ts` para cada sala e cada corredor.**
+Acha as faces coplanares que se sobrepõem e dá um dono a cada uma, sem mudar o desenho: a superfície MENOR (a peça de detalhe posta ali de
+propósito: a ombreira, a laje, a canaleta) fica onde está, e a maior recua **2,5 mm para dentro** (um nível por peça quando são três ou mais;
+recua o "retalho" inteiro, as duas metades da face, para não abrir fresta na diagonal). Decalques transparentes rentes a uma superfície ganham o
+`polygonOffset` dos outros decalques. A geometria é mexida no lugar (quem guarda a referência dela continua mexendo nela); a que é usada por
+mais de uma malha, ou já foi mexida por outra sala (cache), ganha uma cópia. Nada que o jogador alcança muda: colisão, mira e puzzles têm
+geometria própria, e 2,5 mm não se veem (um pixel do jogo a 2 m tem ~1 cm). Custo: ~1,1 a 1,4 s no carregamento das 55 salas nesta máquina de
+teste (Chromium sem placa de vídeo), dentro da tela de carregamento. `?coplanar=0` desliga (só para comparar).
+
+**A outra causa (achada lendo o motor de luz, `engine/lights.ts`).** Quando uma chama entrava no topo das luzes COM sombra e a vaga ainda estava
+apagando a anterior, ela ficava uns quadros SEM luz nenhuma (nem comum), e voltava: a chama "piscava" quando o jogador andava e a ordem das
+chamas mudava. Agora ela fica com uma luz comum até a vaga abrir. (Esta não apareceu nas medições dos planos do trailer; é rara e de causa
+provada no código.)
+
+**O que fica, de propósito (não é defeito):** o pontilhado e a paleta presos à tela "chiam" um pouco quando a câmera anda (é o estilo; os
+pixels que piscam isolados, não em mancha); a luz das tochas que oscila (§100) faz um ladrilho inteiro trocar de cor de vez em quando quando a
+luz dele está no limite entre duas cores da paleta; o ar quente em cima dos braseiros (§100) treme de propósito; o corredor de glifos do Juiz
+(§210) é movimento, não pisca.
+
+**A medição, antes e depois** (a mesma câmera, o mesmo tremor de olhar do trailer, 48 quadros; pixels A-B-A por quadro e manchas):
+| onde | antes | depois |
+|---|---|---|
+| A Placa, PC | 674 px, 10 manchas | 342 px, 1 mancha |
+| A Placa, celular 844 × 390 (toque) | 686 px, máx. 3.747 | 195 px, máx. 367 |
+| O Fogo que Corre (o tampo) | 850 px, 48 manchas | 156 px, 0 |
+| Os Quatro Pratos | 798 px, 45 manchas | 253 px, 0 |
+| Vertigem (nada coplanar à vista) | 219 px, 0 | 207 px, 0 |
+Nos planos do trailer regravados (v6, com o movimento e a compressão), as manchas: B4 69 → 11, B9 77 → 15, B2 23 → 14, B8 7 → 2, B3 75 → 64 (o
+resto ali parece ser a grade subindo depressa, que a medida também conta), os outros iguais.
+
+**O brilho do fim do Juiz (pedido do Pedro, no jogo: `rooms/juiz.ts`).** Quando ele termina de talhar a linha inteira, 0,3 s depois, um clarão
+dourado sai da primeira letra e CORRE a linha até a última (0,7 s: uma cabeça de luz com uma luz da sala que anda com ela), deixando um rastro
+forte que ASSENTA num brilho leve em 0,9 s; a linha fica acesa assim até a voz apagar (o `hold` de sempre). Os tempos vão em
+`__juizSala.tempos.brilho` (começa, chega ao fim, assentou; segundos desde o tremor: 16,66 / 17,36 / 18,26).
+
+**O trailer v6** (`tools/trailer/v5/montar6.py`; `cortes_f.py` anota o brilho): todos os planos regravados com o jogo corrigido (`juiz5.mjs`
+com `z0=31 v=4.2`, os tempos da v5), a mesma ordem e os mesmos cortes da v5; o final novo: a frase inteira, o brilho correndo e assentando,
+0,5 s segurando, CORTE seco para o preto (o "tum", do sonoplasta), 1 s de preto e o logo com «Coming soon». 78,6 s. O `edl_v6.json` traz os
+instantes: o fim da frase, as três marcas do brilho, o corte (`tum`) e o logo.
+
+**Testes.** `npx tsc`, `npm run verificar -- --tudo`, `verify_i18n`; no navegador (PC 960 × 540 e 1920 × 1080, celular 844 × 390 com toque)
+nas salas em que piscava, ligado e desligado (`?coplanar=0`), e as salas olhadas lado a lado (a Lousa, o Claustro): iguais, sem fresta.
+Capturas: pasta de rascunho, `flicker/`. **Não testado:** num celular de verdade (o tempo do carregamento a mais).
+

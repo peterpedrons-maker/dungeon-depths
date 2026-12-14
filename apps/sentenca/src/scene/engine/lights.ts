@@ -125,7 +125,9 @@ export function createLights(cx: LightsCtx) {
           free.fresh = true;
         }
       }
-      const top = cand.filter((c) => !shadowTop.includes(c)).slice(0, POOL);
+      // (DESIGN.md §211) quem entrou no topo das sombras mas ainda não achou luz com sombra (a que sai ainda está apagando) fica com uma luz
+      // comum até lá: antes ela ficava sem luz nenhuma por uns quadros, e a chama "piscava" quando o jogador andava e a ordem mudava
+      const top = cand.filter((c) => !cx.sslots.some((sl) => sl.em === c.e && !sl.leaving)).slice(0, POOL);
       cx.slots.forEach((sl) => {
         if (sl.em && !top.some((c) => c.e === sl.em)) sl.leaving = true; // saiu do top: apaga aos poucos
       });
