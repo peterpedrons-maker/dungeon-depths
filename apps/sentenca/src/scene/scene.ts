@@ -907,7 +907,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
 
   // ── marcos da história ──
   const onMilestone = (f: Flag) => {
-    void f; // (por enquanto os marcos só mudam a luz e a cal; faces novas chegam bem depois)
+    // (por enquanto os marcos só mudam a luz e a cal; faces novas chegam bem depois)
+    // (§209) o alçapão do atalho aberto: o mapa do caderno ganha a ligação
+    if (f === 'alcapao' && PLANTA_ON && new URLSearchParams(location.search).get('demo') !== 'mapa') setWorld(realWorld());
   };
 
   // ── dado queimando (acender com o Fogo): ~1,5 s, câmera parada, qualquer toque pula o resto ──

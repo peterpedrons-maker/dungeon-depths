@@ -1858,16 +1858,18 @@ num dos três pratos.
     do chão). O lado mais pesado desce e o outro sobe; nunca dá igual (a cabine pesa ímpar, o cesto par). Com ZERO, a cabine desce até o fundo;
     com UM, DOIS ou TRÊS, sobe até o alto. Os dois se **cruzam no meio do poço**.
   - **O chão da cabine é uma grade:** o jogador anda nela; o dado posto ali **cai pelo vão** até o fosso e volta. Do lado da cabine, nada pesa.
-  - **O cesto:** com o cesto passando perto (a cabine entre ~5,8 e ~7,9 m, onde eles se cruzam), o dado se **posiciona na bandeja**, por cima do
-    guarda-corpo do leste. O dado no cesto pesa 2: o cesto desce e a cabine sobe.
+  - **O cesto:** com o cesto passando perto (a cabine entre ~5,4 e ~8,7 m, onde eles se cruzam: ~5,5 s descendo), o dado se **posiciona no
+    cesto**, de dentro da cabine, do lado do guarda-corpo do leste: mirando qualquer parte dele (a bandeja de cima, a borda, o lado ou o fundo
+    visto de baixo), o dado vai para o meio da bandeja. O dado no cesto pesa 2: o cesto desce e a cabine sobe. (DESIGN.md §205.2)
   - **Os nichos:** na parede do poço, **A** (um banco) e **B** (uma placa). A grade de cada nicho **só abre com a cabine parada na frente dele**.
   - **A placa T** fica no passadiço, junto da porta da cabine. As correntes de **T** e de **B** descem pela rocha até o **portão do fundo**.
 - **O julgamento:** «Tentar abrir» o portão, no fundo. Abre com **T e B afundadas** ao mesmo tempo; se não, **a Casa recusa** (o escuro, a cabine
   volta ao alto, o cesto volta a DOIS, o eco se desfaz, o dado volta à mão e o jogador ao passadiço).
 - **Solução:**
   1. Entre na cabine, no alto. No painel, aperte **ZERO**: o cesto fica vazio, a cabine desce e o cesto sobe.
-  2. Quando a cabine e o cesto se cruzarem (o nicho B passando, o cesto ao lado do guarda-corpo do leste), com a face de **Peso**, **posicione o dado
-     na bandeja do cesto**. O cesto fica pesado: a cabine para de descer e volta a subir.
+  2. Quando a cabine e o cesto se cruzarem (o cesto ao lado do guarda-corpo do leste, acima ou abaixo dos olhos), com a face de **Peso**,
+     **posicione o dado no cesto**, com a cabine já no nicho B ou abaixo dele (posto mais acima, ela volta a subir sem passar por B: recolha, ela
+     desce de novo, e repita). O cesto fica pesado: a cabine para de descer e volta a subir.
   3. Quando a cabine passar de novo pelo **nicho B**, subindo, escolha **DE NOVO** e **recolha**: o eco fica no trilho do cesto, no ar, onde a
      bandeja estava. O cesto, vazio, sobe até ele, encosta e para: a cabine fica **pendurada diante do nicho B**, e a grade dele abre.
      (Se o dado foi para o cesto com a cabine já diante de B, recolha com o DE NOVO logo: ela pendura ali mesmo.)
@@ -1885,7 +1887,7 @@ num dos três pratos.
   vazio, porque os dois pesos ficam nas placas.
 - **Custo de chutar:** o portão aceita um estado só (o dado em T, o eco em B, ZERO no painel, a cabine no fundo). O plano ao acaso do tamanho da
   solução não abre nem 1 vez em 10²⁰; o andarilho cego passa de ~300 h (mais de 700 vezes o pensar, ~25 min); o explorador que vê todos os estados
-  ~3,3 h (8 vezes). Sem o eco, sem pôr o dado no cesto ou sem o ZERO, não há saída.
+  ~3,7 h (9 vezes). Sem o eco, sem pôr o dado no cesto ou sem o ZERO, não há saída.
 - **Palavras:** os números do painel, ZERO e UM exigidos (do cap. 1; o efeito mostra o que querem dizer: as pedras no cesto).
 - **A folha em segredo (p31, quando o narrador a escrever):** numa **fresta** da cantaria do poço, entre o nicho A e o nicho B (a 8,75 m), onde
   parada nenhuma chega. Pendure a cabine ali (o mesmo eco no trilho do cesto, feito com a cabine passando pela fresta, subindo) e pegue a folha.

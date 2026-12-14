@@ -67,31 +67,86 @@ const dBw = Math.max(reach(SALA.placaB.x, SALA.placaB.z, SALA.tol), reach(SALA.p
 check(dBw < RANGE - 0.2, `a placa B se alcança de dentro da cabine parada no nicho B: ${dB.toFixed(2)} m (até ${dBw.toFixed(2)} m com a cabine ${SALA.tol} m fora do nível; o alcance é ${RANGE} m)`);
 const dT = reach(SALA.placaT.x, SALA.placaT.z, 0);
 check(dT < RANGE - 0.2, `a placa T se alcança de dentro da cabine no alto (${dT.toFixed(2)} m) e a pé, no passadiço`);
-// O CESTO: de onde, no poço, o dado entra nele (posicionar: o olho de quem está encostado no guarda-corpo do leste, o ponto em que o dado pousa no
-// cesto vazio, o alcance, e a linha de visada por cima do guarda-corpo ou por baixo do teto da cabine)
-const cestoX = (CE.x0 + CE.x1) / 2;
-const olhoX = cx0;
-const alcanca = (y) => {
-  const b = SOMA - y;
-  const alvoY = b + CE.piso + R;
-  const olhoY = y + EYE;
-  const d = Math.hypot(cestoX - olhoX, alvoY - olhoY);
-  if (d > RANGE - 0.15) return false;
-  // a linha passa pela borda do guarda-corpo (x = CAB.x0) acima dele e abaixo do teto
-  const t = (CAB.x0 - olhoX) / (cestoX - olhoX);
-  const yy = olhoY + t * (alvoY - olhoY);
-  return yy > y + CAB.trilho + 0.08 && yy < y + CAB.alta - 0.12;
-};
-let fLo = null;
-let fHi = null;
-for (let y = 0; y <= ALTO + 1e-9; y += 0.01) {
-  const yy = +y.toFixed(2);
-  if (alcanca(yy)) {
-    if (fLo === null) fLo = yy;
-    fHi = yy;
+// O CESTO (§205.2): de onde, no poço, o dado entra nele. O modelo é o do jogo: o posicionar (`engine/die.ts`) lança o raio do olho até
+// PLACE_RANGE e o dado vai para o soquete da superfície acertada; a do cesto é a CAIXA de mira em volta dele (`SALA.cesto.mira`: do fundo da
+// bandeja à alça, um dedo para fora da borda), que se acerta de cima, de lado e de baixo. O olho: o jogador dentro da cabine (o círculo dele,
+// raio PR, contra os retângulos da cabine), na altura EYE. A linha não pode passar pela tábua do painel nem pelos ferros do trilho do cesto
+// (superfícies do posicionar). O guarda-corpo e o teto da cabine são de barras (não são superfície: a mira passa entre elas, e a vista também).
+// A JANELA DE EXECUÇÃO: a cabine descendo a CAB.v com ZERO, o tempo em que o cesto está ao alcance. Mínimo: o previsto em §205 (3,5 s).
+const MOVE = src('engine/movement.ts');
+const FRAME = src('engine/frame.ts');
+const PR = num(MOVE, 'PR');
+const T_POSIC = +(FRAME.match(/dieState === 'placing'[\s\S]{0,120}?animT \+= dt \/ ([\d.]+);/) ?? [])[1];
+const JANELA_MIN_S = 3.5;
+const MI = CE.mira;
+const CMX = (CE.x0 + CE.x1) / 2;
+const CMZ = (CE.z0 + CE.z1) / 2;
+const MW = (CE.x1 - CE.x0 - 0.1) / 2 + MI.folga; // (a meia largura da caixa: a bandeja tem a borda 0,05 para dentro do trilho, `CW_`)
+const MD = (CE.z1 - CE.z0 - 0.1) / 2 + MI.folga;
+const PN = { x: CAB.x0 + 0.1, y: 1.2, z: CAB.z1 - 0.5 }; // (a tábua do painel, na cabine: 0,06 × 0,5 × 0,86)
+const olhoMin = { x: CAB.x0 + 0.05 + PR, z0: CAB.z0 + 0.06 + PR, z1: CAB.z1 - 0.06 - PR }; // (o retângulo do leste da cabine vai até x0 + 0,05)
+const segBox = (a, b, mn, mx) => {
+  // o segmento a→b corta a caixa [mn, mx]? (as lajes, eixo a eixo)
+  let t0 = 0;
+  let t1 = 1;
+  for (const k of ['x', 'y', 'z']) {
+    const d = b[k] - a[k];
+    if (Math.abs(d) < 1e-9) {
+      if (a[k] < mn[k] || a[k] > mx[k]) return false;
+      continue;
+    }
+    let u = (mn[k] - a[k]) / d;
+    let v = (mx[k] - a[k]) / d;
+    if (u > v) [u, v] = [v, u];
+    t0 = Math.max(t0, u);
+    t1 = Math.min(t1, v);
+    if (t0 > t1) return false;
   }
-}
-check(fLo !== null && fHi - fLo > 1.5, `o dado entra no cesto (posicionado de dentro da cabine, por cima do guarda-corpo) só com a cabine entre ${fLo} e ${fHi} m, onde os dois se cruzam (no alto e no fundo, o cesto está na outra ponta do poço: longe)`);
+  return true;
+};
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// com a cabine em y: o cesto se alcança? (o ponto da caixa mais perto do olho mais perto, com uma folga de 0,15 m no alcance para não pedir mira
+// de quina; e a linha até ele livre do painel e dos ferros do trilho)
+const alcanca = (y, { plano = false } = {}) => {
+  const b = SOMA - y;
+  const ex = olhoMin.x;
+  const ez = clamp(CMZ, olhoMin.z0, olhoMin.z1);
+  const e = { x: ex, y: y + EYE, z: ez };
+  let p;
+  if (plano) {
+    // (ANTES de §205.2) o plano da bandeja, de um lado só (virado para cima): só se acerta de cima, com a bandeja abaixo dos olhos
+    const top = b + 0.005;
+    if (top > e.y - 0.05) return false;
+    p = { x: clamp(e.x, CMX - (MW - MI.folga), CMX + (MW - MI.folga)), y: top, z: clamp(e.z, CMZ - (MD - MI.folga), CMZ + (MD - MI.folga)) };
+  } else p = { x: clamp(e.x, CMX - MW, CMX + MW), y: clamp(e.y, b + MI.baixo, b + MI.alto), z: clamp(e.z, CMZ - MD, CMZ + MD) };
+  if (Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z) > RANGE - 0.15) return false;
+  const tampo = segBox(e, p, { x: PN.x - 0.06, y: y + PN.y - 0.25, z: PN.z - 0.43 }, { x: PN.x, y: y + PN.y + 0.25, z: PN.z + 0.43 });
+  const ferros = [CE.x0, CE.x1].some((fx) => [CE.z0, CE.z1].some((fz) => segBox(e, p, { x: fx - 0.04, y: -1, z: fz - 0.04 }, { x: fx + 0.04, y: ALTO + 3.4, z: fz + 0.04 })));
+  return !tampo && !ferros;
+};
+const faixa = (o) => {
+  let lo = null;
+  let hi = null;
+  let furo = false;
+  for (let y = 0; y <= ALTO + 1e-9; y += 0.01) {
+    const yy = +y.toFixed(2);
+    if (alcanca(yy, o)) {
+      if (hi !== null && yy - hi > 0.011) furo = true;
+      if (lo === null) lo = yy;
+      hi = yy;
+    }
+  }
+  return { lo, hi, furo, s: lo === null ? 0 : (hi - lo) / CAB.v };
+};
+const F0 = faixa({ plano: true });
+const F1 = faixa();
+const fLo = F1.lo;
+const fHi = F1.hi;
+check(Number.isFinite(PR) && Number.isFinite(T_POSIC), `as medidas do jogador e do posicionar: o raio do corpo ${PR} m, o voo do dado posicionado ${T_POSIC} s`);
+check(/userData\.socket = sockCesto/.test(ROOM) && /new THREE\.BoxGeometry\(CW_ \+ 2 \* MIRA\.folga/.test(ROOM) && !/bandejaSurf[^\n]*PlaneGeometry/.test(ROOM), 'a mira do cesto é a caixa em volta dele, com o soquete no meio da bandeja (não um plano de um lado só): acerta-se de cima, de lado e de baixo');
+check(new RegExp(`const POSICIONAR_S = ${T_POSIC};`).test(ROOM) && /sockCesto\.y = b \+ \(mov === -1 \? CAB\.v \* POSICIONAR_S : 0\)/.test(ROOM), `o soquete vai à frente do cesto que sobe (${(CAB.v * T_POSIC).toFixed(2)} m, o voo do dado): o dado pousa na bandeja, não nasce dentro dela`);
+check(fLo !== null && !F1.furo && F1.s >= JANELA_MIN_S, `a JANELA de pôr o dado no cesto (de dentro da cabine, o cesto ao alcance): a cabine de ${fLo} a ${fHi} m = ${(fHi - fLo).toFixed(2)} m de curso, ${F1.s.toFixed(1)} s descendo a ${CAB.v} m/s, sem furo (o mínimo é ${JANELA_MIN_S} s, o de §205). Antes de §205.2 (o plano de um lado só): de ${F0.lo} a ${F0.hi} m, ${F0.s.toFixed(1)} s na beira, e menos longe dela`);
+check(fLo > 3 && fHi < ALTO - 3, `o cesto só se alcança no meio do poço, onde os dois se cruzam (no alto e no fundo, a cabine fica a ${(ALTO - fHi).toFixed(1)} m e ${fLo.toFixed(1)} m da faixa: o cesto está na outra ponta)`);
 const FAIXA = [fLo, fHi];
 const PEND = (yCab) => +(SOMA - yCab).toFixed(2); // a altura do cesto com a cabine em yCab
 check(PAR.B.y >= fLo && PAR.B.y <= fHi, `o nicho B (${PAR.B.y} m) fica dentro da faixa do cesto: a cabine passa por ele cruzando com o cesto (o cesto a ${PEND(PAR.B.y)} m)`);

@@ -264,7 +264,16 @@ export interface Room {
   // andares). `id` junta as duas pontas; `at` = onde a geometria da sala acaba (local; dx, dz = para fora dela); `y` = o chão ali (local); a
   // ponta com `own` é a dona do corredor de ligação. O motor faz o corredor, a passagem para desenhar uma sala da outra e o caminho no mapa
   // (§136.1) `dress`: a ponta dona veste o corredor de ligação, como `dressCorridor` (o Arquivo Alto: o corredor da porta alta)
-  links?: { id: string; at: Opening; y: number; own?: boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
+  // (DESIGN.md §209) `vertical`: a ligação é um ALÇAPÃO (uma sala em cima da outra, o atalho da s10 do capítulo 3 ao poço do contrapeso da s9 do
+  // capítulo 2): sem corredor; o motor faz só a passagem (a caixa entre os dois `y`, para desenhar uma sala da outra) e o ponto no mapa, e o
+  // mapa só o mostra quando `aberta()` diz que sim (a ponta dona decide)
+  links?: { id: string; at: Opening; y: number; own?: boolean; vertical?: boolean; aberta?: () => boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
+  // (DESIGN.md §209) a faixa de altura (local, dos pés) em que esta sala vale para o motor saber onde está o jogador (`roomAt`): duas salas uma
+  // em cima da outra, ligadas por um alçapão, dividem a coluna dele no plano do piso (abaixo, a de baixo; acima, a de cima)
+  faixaY?: { min?: number; max?: number };
+  // (DESIGN.md §209) a velocidade do passo do jogador neste ponto (local; `feet` = os pés, local), 1 = a de sempre: os degraus de mão (uma subida
+  // íngreme de verdade, como uma rampa) sobem devagar
+  ritmo?(x: number, z: number, feet: number): number;
   // (DESIGN.md §136.1) UMA SALA VISTA DE OUTRA por uma abertura que não é passagem (a grade no chão do Arquivo Alto, por onde se vê a Balança do
   // capítulo 1 lá embaixo): `room` = o nome da outra (sem «Sala N ·»), `box` = a caixa da abertura (local: x0, y0, z0, x1, y1, z1). O motor
   // desenha a outra sala só quando essa caixa está à vista, como as vizinhas

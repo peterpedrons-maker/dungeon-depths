@@ -68,6 +68,8 @@ export function createWorld(cx: WorldCtx) {
   // AS PASSAGENS ENTRE SALAS VIZINHAS (DESIGN.md §106): a porta de saída de uma sala, o corredor e a entrada da seguinte, numa caixa. A sala
   // vizinha só se vê por ela; se a caixa está fora do campo de visão (ou além da névoa), a sala vizinha não é desenhada naquele quadro
   const portals: { a: number; b: number; box: THREE.Box3 }[] = [];
+  // (§209) as ligações por alçapão (sem corredor): para o mapa
+  const alcapoes: { a: number; b: number; pts: XZ[]; ya: number; yb: number; aberta?: () => boolean }[] = [];
   // o corredor de ligação em que está um ponto (`y` = a altura dele: pés, ou o ponto da mira)
   const connectorAt = (p: THREE.Vector3, y = p.y): Connector | null => {
     for (const c of connectors) {
@@ -90,6 +92,7 @@ export function createWorld(cx: WorldCtx) {
     });
     connectors.length = 0;
     portals.length = 0;
+    alcapoes.length = 0;
     const bare = (n: string) => n.replace(/^Sala \d+ · /, '');
     const p0 = PLANTA_ON ? PLAN_ORIGIN : undefined;
     BUILDERS.forEach((build, i) => {
@@ -253,6 +256,16 @@ export function createWorld(cx: WorldCtx) {
         const lb = cx.rooms[j].links!.find((l) => l.id === la.id)!;
         const s = cx.places[i].xz(la.at.x, la.at.z);
         const e = cx.places[j].xz(lb.at.x, lb.at.z);
+        if (la.vertical) {
+          // (§209) O ALÇAPÃO: sem corredor. A passagem é a caixa da boca dele, do chão de baixo até 3 m acima do chão de cima; no mapa, um ponto
+          // em cada andar (quando a dona diz que está aberto)
+          const ya = cx.places[i].pos.y + la.y;
+          const yb = cx.places[j].pos.y + lb.y;
+          const box = new THREE.Box3(new THREE.Vector3(Math.min(s[0], e[0]) - 1.4, Math.min(ya, yb) - 0.2, Math.min(s[1], e[1]) - 1.4), new THREE.Vector3(Math.max(s[0], e[0]) + 1.4, Math.max(ya, yb) + 3, Math.max(s[1], e[1]) + 1.4));
+          portals.push({ a: i, b: j, box });
+          alcapoes.push({ a: i, b: j, pts: [s, e], ya, yb, aberta: la.aberta });
+          continue;
+        }
         const da = cx.places[i].dirToWorld(new THREE.Vector3(la.at.dx, 0, la.at.dz));
         const db = cx.places[j].dirToWorld(new THREE.Vector3(-lb.at.dx, 0, -lb.at.dz));
         const dA: XZ = [Math.round(da.x), Math.round(da.z)];
@@ -311,6 +324,8 @@ export function createWorld(cx: WorldCtx) {
       paths.push({ a: i, b: i + 1, pts: c ? [door, ...c.pts] : [door, ent], y: cx.places[i].pos.y + (cx.rooms[i].exitDy ?? 0) });
     }
     for (const c of connectors) if (Math.abs(c.to - c.from) !== 1) paths.push({ a: c.from, b: c.to, pts: c.pts, y: c.y }); // (as ligações fora da fila, §135)
+    // (§209) o alçapão: um ponto no andar de cada ponta, depois de aberto
+    for (const v of alcapoes) if (!v.aberta || v.aberta()) for (const [p, y] of [[v.pts[0], v.ya], [v.pts[1], v.yb]] as [XZ, number][]) paths.push({ a: v.a, b: v.b, pts: [p, p], y });
     let u0 = Infinity;
     let u1 = -Infinity;
     let v0 = Infinity;
@@ -419,6 +434,8 @@ export function createWorld(cx: WorldCtx) {
       const b = bounds[i];
       const fy = feet - cx.places[i].pos.y;
       if (fy < b.min.y - 2 || fy > b.max.y + 1) continue;
+      // (§209: duas salas ligadas por um alçapão dividem a coluna dele no plano do piso)
+      if (r.faixaY && ((r.faixaY.min !== undefined && fy < r.faixaY.min) || (r.faixaY.max !== undefined && fy > r.faixaY.max))) continue;
       // o corredor da porta (em qualquer parede) é da sala
       if (inExitCorridor(r, rA)) {
         if (hit < 0 || near(i) > near(hit)) hit = i;

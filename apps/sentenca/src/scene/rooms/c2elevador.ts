@@ -14,6 +14,8 @@
 // com 2 e a gaiola desce; subir, entrar, e de dentro o dado de Peso no cesto: 4 contra 3, ela sobe com o jogador. Queimar o GRANDE também a traz,
 // mas o dado dá 3 contra 3: IGUAL, não sobe.
 // Os dois sentidos depois: dentro da gaiola, recolher o dado a traz de volta ao patamar (ou o dado no piso dela, lá do alto), ou a manivela.
+// O ATALHO DO CAPÍTULO 3 (só com ?cap3=1, DESIGN.md §209): o alçapão no fundo do poço do contrapeso, aberto por baixo, e o nicho dos degraus de mão
+// para sair do poço (ver ATALHO); sem ?cap3=1 a sala é a publicada.
 // A ARTE (cenógrafo, DESIGN.md §134.1): o poço de carga do Arquivo, visto do fundo. As cintas de pedra marcam os andares (o patamar, o alto, a
 // coroa); os trilhos-guia da gaiola sobem pela parede do fundo até ela, e um lampião pendurado embaixo dela é a única luz quente lá no alto (o
 // objetivo, e a luz nos pesos dela); a borda do poço do contrapeso tem capa clara e cantoneira, e dois lampiões baixos acendem por igual as duas
@@ -25,7 +27,7 @@ import { floorPlane, ST, stoneBox } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
 import { Batch, chainGeometry, corbel, perMeter, pesoMats, seep, tideLine, wetPatch } from '../peso';
 import { arcOver, makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
-import { PLANTA_ON, planDoors } from '../plan';
+import { CAP3, PLANTA_ON, planDoors } from '../plan';
 import { shotGate } from './shell';
 import { traces } from './dress';
 import { bat } from '../critters';
@@ -83,6 +85,18 @@ const RAIL_Z = GA.z0 - 0.17;
 const LAMP_Z = GA.z1 - 0.12;
 const LAMP_DY = 1.02; // (a chama do lampião da gaiola, abaixo do piso dela: pende um pouco abaixo dos pesos e acende a cara de baixo deles)
 const POCO_LAMP = { z: PO.z1 - 0.1, y: -1.55 };
+// (cenógrafo, DESIGN.md §209) O ATALHO DO CAPÍTULO 3, só com ?cap3=1 (sem ele, a sala é a publicada, sem mudar nada): no fundo do poço do
+// contrapeso, longe do cesto, um ALÇAPÃO de ferro que só se abre por baixo (da torre da escada da s10 «Fique à Vontade»: o marco `alcapao`);
+// aberto, o fundo do poço vira lugar de pisar. Para sair do poço: um NICHO cavado na parede da esquerda, com DEGRAUS DE MÃO até um patamarzinho
+// no chão da entrada (o cesto, as pedras e as cordas tomam a frente do poço inteira: só por dentro da parede se passa por eles). Os números do
+// alçapão são os de c3fiqueavontade.ts (`alcapao`) trazidos para cá: (x, z) de lá = (x, z) daqui + (3; -7,5), y de lá = y daqui + 22
+const ATALHO = CAP3 && PLANTA_ON;
+const ALC = { x0: -1.85, x1: -0.65, z0: -12.9, z1: -11.7, fundo: PO.y - 2.3 }; // (`fundo` = o patamar do alto da torre, lá embaixo)
+const ALC_SUB = { x0: ALC.x0 + 0.3, x1: ALC.x1 - 0.3, z0: ALC.z0 + 0.3, z1: ALC.z1 - 0.3 }; // (a descida pelos degraus de lá: o centro do jogador, sem raspar a boca)
+// o nicho: de x0 até a parede (X0), de z0 a z1; o patamarzinho no chão da entrada (y 0) de `borda` a z1; a subida (o centro do jogador, rente ao
+// fundo do nicho, `sx1` para dentro) de `s0` a `s1`; `h` = o teto do nicho
+const NICHO = { x0: -3.4, sx1: X0 - TW, z0: -11.0, z1: -7.9, borda: -9.6, s0: -10.4, s1: -9.9, h: 2.4 };
+const RITMO = 0.09; // (o passo nos degraus de mão do nicho: ~2 m/s para cima, como os da torre)
 
 export function buildC2Elevador(ctx: Ctx): Room {
   const kit = new Kit('umida');
@@ -93,6 +107,8 @@ export function buildC2Elevador(ctx: Ctx): Room {
   const rects: Rect[] = [];
   const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const R = ctx.die.R;
+  // (§209) o alçapão está aberto (o marco `alcapao`, aberto por baixo, da torre da s10 do capítulo 3)
+  const aberto = () => ATALHO && ctx.flag('alcapao');
   // um bloco de pedra parado: a malha, a caixa do dado e (com `top`) o retângulo do jogador (`foot`: só barra quem está desta altura para cima)
   const block = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, rect: false | { foot?: number; top?: number } = {}, mat: THREE.Material = M.wall) => {
     B.stone(x1 - x0, y1 - y0 - 0.01, z1 - z0, mat, (x0 + x1) / 2, (y0 + y1 - 0.01) / 2, (z0 + z1) / 2);
@@ -161,8 +177,18 @@ export function buildC2Elevador(ctx: Ctx): Room {
   if (import.meta.env.DEV && PLANTA_ON && (PD.exit.side !== 'R' || PD.entry.side !== 'F')) console.warn('A Volta à Biblioteca: a planta não põe a porta na direita e a entrada na frente', PD); // i18n-ok
 
   // ══ AS PAREDES, O TETO, A ENTRADA (embaixo) E A PORTA (no alto, na parede da direita: para o 2º andar da Biblioteca) ══
-  block(X0 - TW, X0, Z0 - TW, Z1 + TW, PO.y, RH, false);
-  rects.push([X0 - TW, Z0 - TW, X0, Z1 + TW]);
+  if (!ATALHO) {
+    block(X0 - TW, X0, Z0 - TW, Z1 + TW, PO.y, RH, false);
+    rects.push([X0 - TW, Z0 - TW, X0, Z1 + TW]);
+  } else {
+    // (§209) a parede da esquerda com o NICHO dos degraus de mão: a boca embaixo (no poço, de z0 à borda), o vão do patamarzinho em cima (da beira
+    // do poço a z1, no chão da entrada); em cima da boca, a verga e o pilar do lampião do poço, até o teto do nicho; a parede inteira acima dele
+    block(X0 - TW, X0, Z0 - TW, NICHO.z0, PO.y, RH, false);
+    block(X0 - TW, X0, NICHO.z1, Z1 + TW, PO.y, RH, false);
+    block(X0 - TW, X0, NICHO.z0, NICHO.z1, NICHO.h, RH, false);
+    block(X0 - TW, X0, NICHO.z0, PO.z1, 0, NICHO.h, false);
+    rects.push([X0 - TW, Z0 - TW, X0, NICHO.z0], [X0 - TW, NICHO.z1, X0, Z1 + TW], [X0 - TW, NICHO.z0, X0, PO.z1, NICHO.h, -1.3]); // (a verga barra quem está nos degraus: a cabeça)
+  }
   // (a parede da direita até o alto; a da porta vem dela. No patamar, o VÃO DA PORTA NOVA da Biblioteca, o térreo dela (DESIGN.md §135): a
   // passagem de 1,9 × 2,65 m na espessura da parede, com a verga de pedra lavrada; o corredor de ligação até a porta nova é do motor, `links`)
   {
@@ -191,7 +217,14 @@ export function buildC2Elevador(ctx: Ctx): Room {
   // ══ O CHÃO DE BAIXO, O POÇO DO CONTRAPESO, A ESCADA E O MACIÇO DO PATAMAR ══
   block(X0, X1, PO.z1, Z1, PO.y, 0, false); // (o chão da entrada, com a borda do poço)
   floor(X0, X1, PO.z1, Z1, 0);
-  floor(PO.x0, PO.x1, Z0, PO.z1, PO.y); // o fundo do poço
+  if (!ATALHO) floor(PO.x0, PO.x1, Z0, PO.z1, PO.y); // o fundo do poço
+  else {
+    // (§209) o fundo do poço, com a boca do alçapão
+    floor(PO.x0, ALC.x0, Z0, PO.z1, PO.y);
+    floor(ALC.x1, PO.x1, Z0, PO.z1, PO.y);
+    floor(ALC.x0, ALC.x1, Z0, ALC.z0, PO.y);
+    floor(ALC.x0, ALC.x1, ALC.z1, PO.z1, PO.y);
+  }
   // a escada: degraus de ALTO × piso, de parede a parede da faixa da direita (o motor sobe sozinho). Quem está embaixo e mais de 1 m abaixo de um
   // degrau não entra nele (o retângulo); quem está na escada não cai para a esquerda (o parapeito, uma parede que sobe com os degraus)
   for (let i = 0; i < ES.n; i++) {
@@ -594,8 +627,14 @@ export function buildC2Elevador(ctx: Ctx): Room {
   seep(kit, X0, RH - 0.3, 0.6, 1, 0, 3.6, 0.5);
   seep(kit, X1, RH - 0.3, -2.4, -1, 0, 4.4, 0.55);
   seep(kit, -0.9, RH - 0.3, Z0, 0, 1, 6.2, 0.6);
-  tideLine(kit, X0, Z1 - 0.4, X0, PO.z1, 0, 1, 0, 0.7);
-  tideLine(kit, X0, PO.z1, X0, Z0, PO.y, 1, 0, 0.8);
+  tideLine(kit, X0, Z1 - 0.4, X0, ATALHO ? NICHO.z1 : PO.z1, 0, 1, 0, 0.7);
+  if (!ATALHO) tideLine(kit, X0, PO.z1, X0, Z0, PO.y, 1, 0, 0.8);
+  else {
+    // (§209: a boca do nicho interrompe a linha d'água; dentro dele, no fundo e nos lados, ela continua)
+    tideLine(kit, X0, PO.z1, X0, NICHO.borda, PO.y, 1, 0, 0.8);
+    tideLine(kit, X0, NICHO.z0, X0, Z0, PO.y, 1, 0, 0.8);
+    tideLine(kit, NICHO.x0, NICHO.borda, NICHO.x0, NICHO.z0, PO.y, 1, 0, 0.8);
+  }
   tideLine(kit, PO.x1, PO.z1, PO.x1, Z0, PO.y, -1, 0, 0.8);
   tideLine(kit, X0, Z0, PO.x1, Z0, PO.y, 0, 1, 0.8);
   tideLine(kit, X0, PO.z1, PO.x1, PO.z1, PO.y, 0, -1, 0.8);
@@ -609,6 +648,90 @@ export function buildC2Elevador(ctx: Ctx): Room {
   traces(kit, 1, X0 + 0.38, Z1 - 0.55, { x: X0, z: Z1 - 0.7, nx: 1, nz: 0 }, 9);
   // um morcego cruza o alto do poço, embaixo da coroa (DESIGN.md §100: os bichos longe, sem som, de vez em quando)
   kit.fxUpd.push(bat(kit, V3(-1.3, 19.4, 1.0), V3(1.2, 18.6, -6.6), 75));
+  // ══ (§209) O ATALHO DO CAPÍTULO 3: o nicho dos degraus de mão e o alçapão no fundo do poço (só com ?cap3=1) ══
+  const tampa = new THREE.Group(); // (a tampa do alçapão: gira na dobradiça de trás; o ferrolho embaixo dela)
+  const ferrolho = new THREE.Group();
+  const tampaBox: Box = { min: V3(0, -99, 0), max: V3(0, -99, 0) }; // (a tampa em pé, para o dado; fechada, some)
+  const ACX = (ALC.x0 + ALC.x1) / 2;
+  const ACZ = (ALC.z0 + ALC.z1) / 2;
+  if (ATALHO) {
+    const N = NICHO;
+    const NW = 0.4;
+    // O NICHO: cavado na parede, de pedra como ela; o fundo, os dois lados e o teto; embaixo do patamarzinho, o maciço (a cara dele, virada para
+    // o fundo do nicho, é a dos degraus de mão)
+    // (o fundo é fino: atrás dele, a 10 cm, fica a caixa da Ponte de Madeira do capítulo 1, embaixo da galeria dela, por trás da parede do fosso)
+    block(N.x0 - 0.05, N.x0, N.z0 - NW, N.z1 + NW, PO.y, N.h + NW, false);
+    block(N.x0, N.sx1, N.z0 - NW, N.z0, PO.y, N.h + NW, false);
+    block(N.x0, N.sx1, N.z1, N.z1 + NW, PO.y, N.h + NW, false);
+    block(N.x0, N.sx1, N.z0, N.z1, N.h, N.h + NW, false);
+    block(N.x0, X0, N.borda, N.z1, PO.y, 0, false, M.dressed);
+    floor(N.x0, X0, N.z0, N.borda, PO.y);
+    floor(N.x0, X0, N.borda, N.z1, 0);
+    rects.push([N.x0 - 0.05, N.z0 - NW, N.x0, N.z1 + NW], [N.x0, N.z0 - NW, N.sx1, N.z0], [N.x0, N.z1, N.sx1, N.z1 + NW], [N.x0, N.borda, X0, N.z1, 0]);
+    // a capa clara na beira do patamarzinho (como a da borda do poço: «aqui acaba o chão») e os DEGRAUS DE MÃO na cara do maciço: dois montantes
+    // que passam 0,95 m do patamarzinho (onde se segura para sair) e os degraus de ferro, a cada 30 cm
+    kit.add(floorPlane(N.x0, N.sx1, N.borda, N.borda + 0.3, 0.003, copeM, ST));
+    const xr = (N.x0 + N.sx1) / 2;
+    const zr = N.borda - 0.1;
+    // (a escada é para se entrar nela: as peças ficam fora da colisão do jogador; o dado tem a caixa dela)
+    const worn = new THREE.MeshLambertMaterial({ color: 0x8a8e8c, emissive: 0x16181a }); // (os degraus claros, gastos de mão: leem no escuro)
+    const lad = new Map<THREE.Material, THREE.BufferGeometry[]>([[worn, []], [ironM, []], [darkM, []]]);
+    const lb = (m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number) => lad.get(m)!.push(new THREE.BoxGeometry(w, h, d).translate(x, y, z));
+    for (let y = PO.y + 0.3; y < -0.05; y += 0.3) {
+      lb(worn, 0.46, 0.035, 0.04, xr, y, zr);
+      for (const sd of [-1, 1]) lb(ironM, 0.03, 0.03, 0.1, xr + sd * 0.21, y, N.borda - 0.05);
+    }
+    for (const sd of [-1, 1]) {
+      lb(darkM, 0.05, 0.95 - PO.y, 0.05, xr + sd * 0.25, (PO.y + 0.95) / 2, zr);
+      lb(darkM, 0.05, 0.05, 0.16, xr + sd * 0.25, 0.95, zr + 0.06); // (a ponta dobrada para o patamarzinho)
+    }
+    lad.forEach((gs, m) => {
+      const mesh = new THREE.Mesh(mergeGeometries(gs)!, m);
+      mesh.userData.noCollide = true;
+      kit.add(mesh, false);
+    });
+    boxes.push({ min: V3(N.x0, PO.y, zr - 0.05), max: V3(N.sx1, 1, N.borda) });
+    // o chão gasto de quem usou o atalho: do alçapão ao nicho, e do patamarzinho ao corredor
+    kit.wear([[ALC.x1 + 0.35, ACZ], [ALC.x1 + 0.35, -10.75], [xr, -10.75]], 0.6, PO.y);
+    kit.wear([[xr, N.borda + 0.3], [xr, -8.4], [X0 + 0.6, -8.4]], 0.6, 0);
+    // O ALÇAPÃO: o aro (cantoneira de ferro rente ao piso, em volta da boca) e a TAMPA, com as frestas em volta (3 cm). Em cima, só ferro: a chapa,
+    // duas cintas e a dobradiça; nada de argola (não se abre daqui). Embaixo, as travessas e o FERROLHO, que corre para o batente da torre
+    {
+      const aro: THREE.BufferGeometry[] = [];
+      const w = ALC.x1 - ALC.x0;
+      const d = ALC.z1 - ALC.z0;
+      aro.push(new THREE.BoxGeometry(w + 0.16, 0.02, 0.08).translate(ACX, PO.y + 0.01, ALC.z0 - 0.04));
+      aro.push(new THREE.BoxGeometry(w + 0.16, 0.02, 0.08).translate(ACX, PO.y + 0.01, ALC.z1 + 0.04));
+      aro.push(new THREE.BoxGeometry(0.08, 0.02, d).translate(ALC.x0 - 0.04, PO.y + 0.01, ACZ));
+      aro.push(new THREE.BoxGeometry(0.08, 0.02, d).translate(ALC.x1 + 0.04, PO.y + 0.01, ACZ));
+      const am = new THREE.Mesh(mergeGeometries(aro)!, ironM);
+      am.userData.noCollide = true; // (2 cm no chão: o jogador e o dado passam por cima)
+      kit.add(am, false);
+      tampa.position.set(ACX, PO.y, ALC.z0 + 0.03);
+      const P = new Parts();
+      const lw = w - 0.06;
+      const ld = d - 0.06;
+      P.box(lw, 0.05, ld, darkM, 0, -0.025, ld / 2); // a chapa (o alto rente ao piso)
+      for (const sx of [-0.3, 0.3]) P.box(0.08, 0.016, ld - 0.04, ironM, sx, 0.008, ld / 2); // as cintas
+      for (const sx of [-0.38, 0.38]) P.box(0.12, 0.05, 0.06, ironM, sx, 0, -0.01); // a dobradiça
+      for (const zz of [0.2, ld - 0.2]) P.box(lw - 0.1, 0.04, 0.06, ironM, 0, -0.07, zz); // as travessas (embaixo)
+      const FX = -lw / 2 + 0.12; // (o ferrolho corrido: passa 6 cm da beira da tampa, no batente da torre)
+      for (const xx of [FX - 0.06, FX + 0.12]) P.box(0.05, 0.035, 0.09, ironM, xx, -0.075, ld / 2); // as guias do ferrolho
+      P.bake(tampa, kit.surfaces);
+      const F = new Parts();
+      F.box(0.36, 0.035, 0.045, ironM, 0, 0, 0);
+      F.box(0.03, 0.08, 0.03, ironM, 0.16, -0.03, 0); // (a manopla, para baixo: é por baixo que se corre)
+      F.bake(ferrolho, null);
+      ferrolho.position.set(FX, -0.08, ld / 2);
+      ferrolho.userData.x0 = FX;
+      tampa.add(ferrolho);
+      tampa.traverse((o) => (o.userData.noCollide = true)); // (fechada, é o piso; aberta, a caixa `tampaBox` e o retângulo dela)
+      kit.group.add(tampa);
+      // as paredes da boca, para o dado que cai nela (até o patamar do alto da torre, lá embaixo)
+      for (const [x0, x1, z0, z1] of [[ALC.x0 - 0.3, ALC.x0, ALC.z0 - 0.3, ALC.z1 + 0.3], [ALC.x1, ALC.x1 + 0.3, ALC.z0 - 0.3, ALC.z1 + 0.3], [ALC.x0, ALC.x1, ALC.z0 - 0.3, ALC.z0], [ALC.x0, ALC.x1, ALC.z1, ALC.z1 + 0.3]])
+        boxes.push({ min: V3(x0, ALC.fundo, z0), max: V3(x1, PO.y - 0.02, z1) });
+    }
+  }
   B.flush(kit);
 
   // ══ O ESTADO ══
@@ -624,6 +747,19 @@ export function buildC2Elevador(ctx: Ctx): Room {
   let crankTo = 0; // aonde a manivela leva a gaiola (o k da roda: 0 = no alto, 1 = no patamar)
   let standY = 0; // a altura em que o jogador estava de pé por último (para ver uma queda)
   let gateK = 0; // a grade da porta da gaiola (0 = em cima, aberta; 1 = embaixo, fechada)
+  // (§209) a tampa do alçapão: o tempo desde que se abriu (-1 = fechada; quem carrega o jogo com ela aberta já a acha em pé)
+  let tampaT = aberto() ? 2 : -1;
+  let tampaBateu = tampaT >= 2;
+  const poseTampa = () => {
+    const kb = Math.min(1, Math.max(0, tampaT) / 0.35);
+    ferrolho.position.x = (ferrolho.userData.x0 ?? 0) + 0.2 * kb;
+    const kl = Math.max(0, Math.min(1, (tampaT - 0.45) / 1.1));
+    tampa.rotation.x = -1.63 * (1 - (1 - kl) ** 3);
+    const up = kl > 0.5;
+    tampaBox.min.set(ALC.x0, up ? PO.y : -99, ALC.z0 - 0.1);
+    tampaBox.max.set(ALC.x1, up ? PO.y + ALC.z1 - ALC.z0 - 0.04 : -99, ALC.z0 + 0.12);
+  };
+  if (ATALHO) poseTampa();
   const gate = shotGate(ctx.die);
   const lit = (p: { fire?: number }, on: boolean, dt: number) => (p.fire = (p.fire ?? 0) + ((on ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 6));
   const atStop = (y: number) => Math.abs(gaiolaY - y) < 0.03 && !roda.moving && !cranking;
@@ -693,11 +829,26 @@ export function buildC2Elevador(ctx: Ctx): Room {
   let touch = -1;
   const inGaiola = (x: number, z: number, feet: number) => inR({ x0: GA.x0 + 0.05, x1: GA.x1 - 0.02, z0: GA.z0 + 0.05, z1: GA.z1 - 0.05 }, x, z) && Math.abs(feet - gaiolaY) < 0.45;
 
+  // (§209) o chão no nicho dos degraus de mão: o fundo do poço na boca e embaixo dos degraus; a subida (rente ao fundo do nicho, `sx1` para
+  // dentro), de s0 a s1; o patamarzinho no chão da entrada. A subida só pega quem já está nela (até 60 cm abaixo, como um degrau): quem chega
+  // de lado, no fundo do poço, fica no fundo do poço
+  const nicho = (x: number, z: number, feet: number): { h: number; k: string } => {
+    const N = NICHO;
+    if (x <= N.sx1 && z > N.s0) {
+      const h = z >= N.s1 ? 0 : PO.y + ((0 - PO.y) * (z - N.s0)) / (N.s1 - N.s0);
+      if (h <= feet + 0.6) return { h, k: 'degraus' };
+      return { h: PO.y, k: 'nicho' };
+    }
+    if (x > N.sx1 && z >= PO.z1) return { h: 0, k: 'nicho' }; // (o vão do patamarzinho, na espessura da parede)
+    if (x > N.sx1 && z >= N.borda - 0.3) return { h: feet > -0.5 ? 0 : PO.y, k: 'nicho' };
+    return { h: PO.y, k: 'nicho' };
+  };
   // o chão de cada ponto, com as peças onde estão agora; `feet` escolhe o andar (embaixo, no patamar, no alto, na gaiola)
   const floorAt = (x: number, z: number, feet: number): { h: number; k: string } => {
     if (z > Z1) return { h: 0, k: 'fora' };
     if (x > X1 && Math.abs(z - SALA.portaNova.z) < 0.95 && feet > PA.y - 0.6 && feet < PA.y + 2) return { h: PA.y, k: 'fora' }; // (o vão da porta nova, §135)
     if (x > X1) return { h: feet > PA.y + 2 ? TO.y : 0, k: 'fora' };
+    if (ATALHO && x < X0 && z > NICHO.z0 && z < NICHO.z1) return nicho(x, z, feet); // (§209: o nicho dos degraus de mão, na parede da esquerda)
     x = Math.min(X1, Math.max(X0, x));
     z = Math.max(Z0, z);
     const g = inR(GAI, x, z);
@@ -720,6 +871,12 @@ export function buildC2Elevador(ctx: Ctx): Room {
       if (inR(FRENTE, x, z) || inR(MURETA_MEIO, x, z)) return { h: PA.y + PA.guarda, k: 'mureta' };
       if (inR(CASA_TRAS, x, z) || inR(CASA_ESQ, x, z)) return { h: PA.y + 1.2, k: 'casa' };
       return { h: PA.y, k: 'patamar' };
+    }
+    // (§209) a boca do alçapão aberto: a descida pelos degraus de mão da torre, lá embaixo (do lado do núcleo, o x1, até o patamar do alto dela)
+    if (ATALHO && feet < PA.y - 0.6 && inR(ALC, x, z) && aberto()) {
+      if (x >= ALC_SUB.x1 || z < ALC_SUB.z0 || z > ALC_SUB.z1) return { h: PO.y, k: 'alcapao' }; // (na beira: o pé ainda no piso)
+      if (x < ALC_SUB.x0) return { h: ALC.fundo, k: 'alcapao' }; // (longe dos degraus: cai-se no patamar lá embaixo)
+      return { h: ALC.fundo + ((PO.y - ALC.fundo) * (x - ALC_SUB.x0)) / (ALC_SUB.x1 - ALC_SUB.x0), k: 'alcapao' };
     }
     // embaixo: o corredor da entrada e o poço do contrapeso (de borda aberta)
     if (z <= PO.z1) {
@@ -763,6 +920,16 @@ export function buildC2Elevador(ctx: Ctx): Room {
 
   const update = (dt: number, t: number) => {
     clock += dt;
+    // (§209) a tampa do alçapão: o ferrolho corre (por baixo) e ela sobe até ficar em pé, encostada na dobradiça
+    if (ATALHO && tampaT < 0 && aberto()) tampaT = 0;
+    if (tampaT >= 0 && tampaT < 2) {
+      tampaT += dt;
+      poseTampa();
+      if (tampaT >= 1.55 && !tampaBateu) {
+        tampaBateu = true;
+        ctx.sfx('gateSill', undefined, V3(ACX, PO.y, ALC.z0));
+      }
+    }
     // (cenógrafo) as chamas dos lampiões
     for (const l of lamps) {
       l.flame.material.map = kit.frame(t * 8 + l.ph * 3);
@@ -859,6 +1026,9 @@ export function buildC2Elevador(ctx: Ctx): Room {
       // (na gaiola que desce, o piso já andou neste quadro e os pés só o alcançam no `vertical` do motor: a 1,2 m/s da manivela, com o quadro
       // lento, a diferença passa de 5 cm, e quem descia dentro dela «caía». Quem está na gaiola, até 30 cm acima do piso dela, está de pé)
       if (Math.abs(feet - f.h) < 0.05 || (f.k === 'gaiola' && feet - f.h > -0.05 && feet - f.h < 0.3)) standY = feet;
+      // (§209) nos degraus de mão da boca do alçapão não se cai: desce-se (e quem desce passa para a torre, a outra sala). Cair do chão da entrada
+      // no poço continua sendo o escuro e a volta à entrada, com o alçapão aberto ou não (a frente do poço é o cesto: ninguém pisa ali)
+      if (f.k === 'alcapao') standY = feet;
       if (feet < standY - 1.2 || (f.k === 'cesto' && feet < f.h + 0.15)) {
         falling = true;
         ctx.blackout(2.5, () => {
@@ -919,18 +1089,31 @@ export function buildC2Elevador(ctx: Ctx): Room {
     links: [
       { id: 'bib-terreo', at: { x: X1 + TW, z: SALA.portaNova.z, dx: 1, dz: 0 }, y: PA.y, own: true },
       { id: 'bib-alto', at: { x: X1 + CORRIDOR, z: SALA.porta.z, dx: 1, dz: 0 }, y: TO.y, own: true },
+      // (§209) o atalho do capítulo 3: o alçapão no fundo do poço do contrapeso (a dona é a s10, lá embaixo)
+      ...(ATALHO ? [{ id: 'atalho-bib', at: { x: ACX, z: ACZ, dx: 0, dz: 0 }, y: PO.y, vertical: true }] : []),
     ],
+    // (§209) a coluna do alçapão: abaixo do piso do poço, a torre da s10
+    faixaY: ATALHO ? { min: PO.y - 0.05 } : undefined,
+    // (§209) os degraus de mão (o nicho e a boca do alçapão) sobem e descem devagar
+    ritmo: ATALHO
+      ? (x, z, feet) => {
+          if (x < X0 && x > NICHO.x0 && x <= NICHO.sx1 && z > NICHO.s0 - 0.05 && z < NICHO.s1 + 0.05) return RITMO;
+          if (feet < PA.y - 0.6 && aberto() && inR(ALC_SUB, x, z)) return 0.13;
+          return 1;
+        }
+      : undefined,
     entry: entrance.entry,
     exitDy: TO.y,
     start: new THREE.Vector3(0, 0, 1.2),
     startYaw: 0,
     fog: { color: '#080b0b', near: 8, far: 34 },
     ambient: { color: 0x5c7c76, intensity: 0.95 },
-    boxes: [...boxes, ...kit.boxes, ...gaiolaBoxes.map((g) => g.b), ...cestoBoxes.map((c) => c.b), ...pend.map((q) => q.box)],
+    boxes: [...boxes, ...kit.boxes, ...gaiolaBoxes.map((g) => g.b), ...cestoBoxes.map((c) => c.b), ...pend.map((q) => q.box), ...(ATALHO ? [tampaBox] : [])],
     sockets: [],
     interactables,
     // (as gotas: uma no fundo do poço, embaixo do patamar; a outra cai lá do alto, 15 m, perto da borda, no chão molhado)
-    ambience: { size: 0.9, drips: [{ x: -1.2, y: PO.y, z: -12.6 }, { x: -1.45, y: 0, z: -7.5 }] },
+    // (§209: com o atalho, a gota do fundo pinga atrás da tampa do alçapão, não em cima da boca)
+    ambience: { size: 0.9, drips: [ATALHO ? { x: -1.25, y: PO.y, z: -13.3 } : { x: -1.2, y: PO.y, z: -12.6 }, { x: -1.45, y: 0, z: -7.5 }] },
     rects: () => {
       // (as paredes do corredor da porta do alto só barram lá em cima: embaixo delas, no patamar, fica o vão da porta nova, §135)
       const out: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true).map((r): Rect => [r[0], r[1], r[2], r[3], r[4], TO.y])];
@@ -944,6 +1127,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
       // o cesto, os braços e as pedras (penduradas ou caídas no fundo), do fundo do poço para cima: quem chegasse ali já caiu (o escuro); no
       // patamar, a guarda os separa do caminho
       out.push([PEDRAS_X0, CESTO_R.z0, PEDRAS_X1, CESTO_R.z1, cestoY + B0, PO.y]);
+      if (ATALHO && tampaT > 0.9) out.push([ALC.x0, ALC.z0 - 0.12, ALC.x1, ALC.z0 + 0.14, PO.y + 1.2, PO.y]); // (§209: a tampa aberta, em pé)
       return out;
     },
     // a mira de Fogo: sobre uma corda ainda presa (o raio passa a menos de 20 cm dela, na altura dela)
@@ -1021,7 +1205,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
     },
     groundY,
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
-    dieFloor: (x, z) => floorAt(x, z, dieY() + 0.1).h,
+    dieFloor: (x, z) => (aberto() && inR(ALC, x, z) ? ALC.fundo : floorAt(x, z, dieY() + 0.1).h), // (§209: o dado cai pela boca até o patamar da torre)
     holdsDie: () => onGaiola() || onCesto(),
     // (a porta do alto leva ao 2º andar da Biblioteca, §135; o fim da demonstração é a porta do Arquivo Alto, a s10, §136)
     update(dt, t) {

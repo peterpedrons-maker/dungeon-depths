@@ -5,8 +5,9 @@
 // e no canto noroeste o ÁBACO dele. Entra-se por cima (o patamar a 2 m, a porta da s9) e desce-se uma escada de pedra virada para a parede do
 // Contador. No canto sudoeste, a TORRE DA ESCADA DE SERVIÇO: uma escada de ferro de quatro lanços por volta em volta de um núcleo de pedra, que sobe
 // 16,8 m, atravessa o teto e acaba num alçapão de ferro no fundo do poço do contrapeso do elevador do capítulo 2 (a Volta à Biblioteca): o ATALHO.
-// O alçapão tem o ferrolho deste lado (abre por baixo); a ligação de verdade com a Biblioteca pede uma mudança na sala do capítulo 2 (DESIGN.md
-// §206: o que falta). Hoje ele fica fechado, e uma luz quente escapa pelas frestas (as lamparinas do poço lá em cima).
+// O alçapão tem o ferrolho deste lado (abre por baixo: «Abrir o alçapão», um marco salvo, `alcapao`); os degraus de mão sobem pela face do núcleo
+// até ele, e com ele aberto sobe-se por eles até o fundo do poço do contrapeso (a tampa é da sala de lá; DESIGN.md §209). Fechado, uma luz quente
+// escapa pelas frestas (as lamparinas do poço lá em cima).
 // O CONTADOR (DIRECAO_DE_ARTE.md §10.1; HISTORIA.md F3; o de `?vitrine=contador`, aprovado pelo Pedro, como peça: `makeContadorVivo`): o giz velho
 // que mora na parede oeste e no chão diante dela. Ele anda o laço dele (o chão, a subida à parede, a parada, a corrida pela parede, a descida). A
 // CABEÇA é o número que ele está dizendo: ele CONTA OS PASSOS do jogador (um passo a cada 1,7 m, o mesmo passo do som; a cabeça mostra a unidade,
@@ -20,6 +21,7 @@
 // na parede norte e -24 na sul; y 0 = o chão (-30 no mundo). A entrada e a porta ficam as duas na parede da ESQUERDA (o leste, x = -6): a entrada
 // em z = -6, 2 m acima (-28, o patamar), a porta em z = -20, no chão (-30).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, DH, doorFrame, DW, entryFrame, Kit, type Emitter } from '../kit';
 import { floorPlane, ST, stoneBox } from '../arch';
 import { Batch } from '../peso';
@@ -29,7 +31,7 @@ import { c3Mats } from './c3kit';
 import { timberMat } from './c3torre';
 import { pixTex } from './c3miudos';
 import { makeContadorVivo, toothFromBumps, type HeadDraw } from './contador';
-import type { Box, Ctx, Rect, Room, Surface } from '../types';
+import type { Box, Ctx, Interactable, Rect, Room, Surface } from '../types';
 import { T } from '../../i18n';
 
 // ── A SALA (medidas; o `enigmista` lê `abaco` para a gema) ──
@@ -40,7 +42,7 @@ export const SALA = {
   "escada": { "x0": -3.4, "x1": -0.4, "z0": -7.1, "z1": -4.9, "n": 10 },
   "contador": { "x": 6, "z": -6, "parada": 1.6 },
   "torre": { "x0": 0.5, "z1": -15.6, "parede": 0.45, "passo": 1.4, "topo": 16.8, "teto": 19.1 },
-  "alcapao": { "x0": 1.15, "x1": 2.05, "z0": -20.25, "z1": -19.35 },
+  "alcapao": { "x0": 1.15, "x1": 2.35, "z0": -20.4, "z1": -19.2, "laje": 0.35 },
   "balcao": { "x0": 1.6, "z0": -12.45, "z1": -11.75, "h": 1.0 },
   "abaco": { "x": 4.6, "z": 1.62, "w": 1.5, "varetas": 4, "contas": 5, "y0": 0.42, "dy": 0.2 }
 }; // fim da SALA
@@ -75,6 +77,18 @@ const RISE = TW.topo / N_ALL;
 const TREAD_EW = RUN_EW / N_EW;
 const TOP_Z1 = CZ1 - N_E3 * TREAD_EW; // o patamar do alto: de TOP_Z1 a TOP_Z0, no lado leste, embaixo do alçapão
 const TOP_Z0 = SALA.alcapao.z0 - 0.4;
+// (DESIGN.md §209) O ALÇAPÃO: a boca na laje do teto do poço (a laje tem `laje` de espessura e a face de cima rente ao fundo do poço do
+// contrapeso, TW.teto). Aberto, os DEGRAUS DE MÃO (na face oeste do núcleo, embaixo da boca) viram uma subida: andando para eles, devagar
+// (`ritmo`), o jogador sobe do patamar do alto ao fundo do poço de lá; na linha do piso de lá, a sala de lá assume (a `faixaY` divide a coluna).
+// Os mesmos números, do lado de lá, em c2elevador.ts (ALC): (x, z) daqui = (x, z) de lá + (3; -7,5), y daqui = y de lá + 22
+const AL = SALA.alcapao;
+const LAJE_IN = TW.teto - AL.laje; // (a face de baixo da laje: o forro do poço)
+const SUB = { x0: AL.x0 + 0.3, x1: AL.x1 - 0.3, z0: AL.z0 + 0.3, z1: AL.z1 - 0.3 }; // (o centro do jogador: do pé dos degraus até encostar no núcleo, sem raspar a boca)
+export const RITMO_DEGRAUS = 0.13; // (a velocidade do passo nos degraus de mão: ~2 m/s para cima)
+function subida(x: number, z: number): number | null {
+  if (x < SUB.x0 || x > SUB.x1 + 0.3 || z < SUB.z0 || z > SUB.z1) return null;
+  return TW.topo + (TW.teto - TW.topo) * Math.min(1, (x - SUB.x0) / (SUB.x1 - SUB.x0));
+}
 // em que trecho do anel fica um ponto e quantos degraus da volta já ficaram para trás ali (null = fora do anel)
 type Seg = 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW' | 'N';
 function ringAt(x: number, z: number): { seg: Seg; k: number; p: number } | null {
@@ -251,8 +265,13 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
       return Math.ceil(u * ES.n - 1e-6) * (GAL / ES.n);
     }
     if (inTower(x, z)) {
-      const lv = ringLevels(x, z);
       const f = feetY ?? 0;
+      // (§209) o alçapão aberto: os degraus de mão sobem até o poço de lá
+      if (f >= TW.topo - 0.6 && ctx.flag('alcapao')) {
+        const h = subida(x, z);
+        if (h !== null && h <= f + 0.6) return h; // (só pega quem já está nos degraus: de lado, embaixo da boca, fica no patamar)
+      }
+      const lv = ringLevels(x, z);
       let best = 0;
       for (const h of lv) if (h <= f + 0.6 && h > best) best = h;
       return best;
@@ -261,6 +280,9 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
   };
 
   // ══ A TORRE DA ESCADA DE SERVIÇO (o atalho para a Biblioteca) ══
+  let frestas: THREE.Group; // (§209) as frestas quentes da tampa fechada, a luz que vem de lá e o «Abrir»
+  let leak: Emitter;
+  let abrir: Interactable;
   {
     const T1 = TW.teto;
     // as paredes da torre: cantaria até o teto da sala, rocha daí para cima (o poço cavado); o núcleo de cantaria até o alto
@@ -278,13 +300,20 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     BI.stone(X1 - TW.x0 + 0.45, T1 - H, TW.z1 - TZ1, M.rockDark, (TW.x0 + X1 + 0.45) / 2, (H + T1) / 2, (TZ1 + TW.z1) / 2);
     BI.stone(0.45, T1 - H, TZ1 - Z0 + 0.45, M.rockDark, X1 + 0.225, (H + T1) / 2, (Z0 - 0.45 + TZ1) / 2);
     BI.stone(X1 - TW.x0 + 0.45, T1 - H, 0.45, M.rockDark, (TW.x0 + X1 + 0.45) / 2, (H + T1) / 2, Z0 - 0.225);
-    BI.stone(X1 - TW.x0 + 0.45, 0.4, TW.z1 - Z0 + 0.45, M.rockDark, (TW.x0 + X1 + 0.45) / 2, T1 + 0.2, (Z0 - 0.45 + TW.z1) / 2); // o teto do poço
-    boxes.push(box(TW.x0, H, Z0 - 0.45, TX0 + 0.1, T1 + 0.4, TW.z1), box(TW.x0, H, TZ1 - 0.1, X1 + 0.45, T1 + 0.4, TW.z1));
+    // o teto do poço: a LAJE, com a boca do alçapão (§209: a face de cima 5 cm abaixo do piso do poço de lá, que a cobre; nada daqui sobe para dentro
+    // do poço do contrapeso)
+    {
+      const y0 = LAJE_IN;
+      const y1 = T1 - 0.05;
+      const [lx0, lx1, lz0, lz1] = [TW.x0, X1 + 0.45, Z0 - 0.45, TW.z1];
+      for (const [a, b, c, d] of [[lx0, AL.x0, lz0, lz1], [AL.x1, lx1, lz0, lz1], [AL.x0, AL.x1, lz0, AL.z0], [AL.x0, AL.x1, AL.z1, lz1]]) BI.stone(b - a, y1 - y0, d - c, M.rockDark, (a + b) / 2, (y0 + y1) / 2, (c + d) / 2);
+    }
+    boxes.push(box(TW.x0, H, Z0 - 0.45, TX0 + 0.1, T1, TW.z1), box(TW.x0, H, TZ1 - 0.1, X1 + 0.45, T1, TW.z1));
     // (as paredes de dentro um pouco mais gordas para o dado: cobrem os degraus de ferro dos degraus de mão e as mísulas)
     boxes.push(box(TX0, 0, Z0, TX0 + 0.22, T1, TZ1), box(TX1 - 0.22, 0, Z0, TX1, T1, TZ1), box(TX0, 0, Z0, TX1, T1, Z0 + 0.1));
     // o núcleo
-    solid(BI, CX0, 0, CZ0, CX1, T1, CZ1, M.wall, [CX0, CZ0, CX1, CZ1]);
-    boxes.push(box(CX0 - 0.09, 0, CZ0 - 0.09, CX1 + 0.09, T1, CZ1 + 0.09)); // (o corrimão de ferro no núcleo)
+    solid(BI, CX0, 0, CZ0, CX1, LAJE_IN, CZ1, M.wall, [CX0, CZ0, CX1, CZ1, T1]); // (§209: quem sai pelo alçapão pisa no poço de lá, por cima dele)
+    boxes.push(box(CX0 - 0.09, 0, CZ0 - 0.09, CX1 + 0.09, LAJE_IN, CZ1 + 0.09)); // (o corrimão de ferro no núcleo)
     // OS DEGRAUS DE FERRO: chapas engastadas na parede e no núcleo; os cantos, patamares de chapa
     const TH = 0.05;
     const tread = (x0: number, x1: number, z0: number, z1: number, top: number) => {
@@ -340,30 +369,77 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
       rail(CX1 + o, CZ0, h(N_EW + N_NS), CX1 + o, CZ1, h(2 * N_EW + N_NS));
       rail(CX1, CZ1 + o, h(2 * N_EW + N_NS), CX0, CZ1 + o, h(LAP));
     }
-    // O ALÇAPÃO DE FERRO no teto do poço, em cima do patamar do alto: fechado, o ferrolho deste lado; a luz quente escapa pelas frestas
-    const A = SALA.alcapao;
-    BI.stone(A.x1 - A.x0 + 0.16, 0.05, A.z1 - A.z0 + 0.16, ironM, (A.x0 + A.x1) / 2, T1 - 0.025, (A.z0 + A.z1) / 2); // (o aro)
-    BI.stone(A.x1 - A.x0, 0.06, A.z1 - A.z0, plateM, (A.x0 + A.x1) / 2, T1 - 0.07, (A.z0 + A.z1) / 2); // (a tampa)
-    for (const zz of [A.z0 + 0.18, A.z1 - 0.18]) BI.stone(A.x1 - A.x0 - 0.1, 0.04, 0.06, ironM, (A.x0 + A.x1) / 2, T1 - 0.12, zz); // (as travessas)
-    BI.stone(0.38, 0.05, 0.07, ironM, A.x0 + 0.3, T1 - 0.15, (A.z0 + A.z1) / 2); // (o ferrolho, corrido)
-    BI.stone(0.08, 0.08, 0.1, ironM, A.x0 + 0.08, T1 - 0.15, (A.z0 + A.z1) / 2); // (a argola do ferrolho)
+    // O ALÇAPÃO DE FERRO no teto do poço, em cima do patamar do alto (§209). A TAMPA é da sala de lá (o piso do poço do contrapeso; as travessas e
+    // o FERROLHO estão na cara de baixo dela, e ela gira com eles); daqui são a boca forrada de ferro, o aro embaixo da laje, o batente onde o
+    // ferrolho entra (do lado do patamar, à mão) e as frestas quentes enquanto ela está fechada
+    const A = AL;
+    const ACX = (A.x0 + A.x1) / 2;
+    const ACZ = (A.z0 + A.z1) / 2;
     {
-      // as frestas: um fio de luz quente em volta da tampa (só quatro riscos de pixel: a luz lá de cima, não fogo)
-      const leakM = new THREE.MeshBasicMaterial({ color: 0xc89048, fog: false });
-      const g: THREE.BufferGeometry[] = [];
-      const y = T1 - 0.1;
-      g.push(new THREE.BoxGeometry(A.x1 - A.x0, 0.01, 0.012).translate((A.x0 + A.x1) / 2, y, A.z0 - 0.006));
-      g.push(new THREE.BoxGeometry(A.x1 - A.x0, 0.01, 0.012).translate((A.x0 + A.x1) / 2, y, A.z1 + 0.006));
-      g.push(new THREE.BoxGeometry(0.012, 0.01, A.z1 - A.z0).translate(A.x1 + 0.006, y, (A.z0 + A.z1) / 2));
-      for (const gg of g) BI.add(new THREE.Mesh(gg, leakM));
-      boxes.push(box(A.x0 - 0.1, T1 - 0.22, A.z0 - 0.1, A.x1 + 0.1, T1, A.z1 + 0.1));
-      const l = kit.light((A.x0 + A.x1) / 2, T1 - 0.5, (A.z0 + A.z1) / 2, 0xd09850, 5);
-      l.range = 7;
+      const ly = (LAJE_IN + T1 - 0.05) / 2;
+      const lh = T1 - 0.05 - LAJE_IN;
+      BI.stone(A.x1 - A.x0, lh, 0.03, ironM, ACX, ly, A.z0 + 0.015); // (o forro da boca)
+      BI.stone(A.x1 - A.x0, lh, 0.03, ironM, ACX, ly, A.z1 - 0.015);
+      BI.stone(0.03, lh, A.z1 - A.z0, ironM, A.x0 + 0.015, ly, ACZ);
+      BI.stone(0.03, lh, A.z1 - A.z0, ironM, A.x1 - 0.015, ly, ACZ);
+      const ay = LAJE_IN - 0.025;
+      BI.stone(A.x1 - A.x0 + 0.24, 0.05, 0.12, ironM, ACX, ay, A.z0 - 0.06); // (o aro, embaixo da laje)
+      BI.stone(A.x1 - A.x0 + 0.24, 0.05, 0.12, ironM, ACX, ay, A.z1 + 0.06);
+      BI.stone(0.12, 0.05, A.z1 - A.z0, ironM, A.x0 - 0.06, ay, ACZ);
+      BI.stone(0.12, 0.05, A.z1 - A.z0, ironM, A.x1 + 0.06, ay, ACZ);
+      BI.stone(0.1, 0.1, 0.14, ironM, A.x0 - 0.04, LAJE_IN + 0.04, ACZ); // (o batente do ferrolho, chumbado na boca)
     }
-    // os degraus de mão na parede leste, do patamar até o alçapão
-    for (let y = TW.topo + 0.3; y < T1 - 0.2; y += 0.3) BI.stone(0.06, 0.035, 0.5, ironM, TX0 + 0.08, y, (A.z0 + A.z1) / 2);
-    BI.stone(0.06, T1 - TW.topo - 0.2, 0.04, ironM, TX0 + 0.05, (TW.topo + T1 - 0.2) / 2 + 0.1, (A.z0 + A.z1) / 2 - 0.27);
-    BI.stone(0.06, T1 - TW.topo - 0.2, 0.04, ironM, TX0 + 0.05, (TW.topo + T1 - 0.2) / 2 + 0.1, (A.z0 + A.z1) / 2 + 0.27);
+    // as frestas: um fio de luz quente em volta da tampa fechada (só três riscos de pixel: a luz lá de cima, não fogo)
+    const leakM = new THREE.MeshBasicMaterial({ color: 0xc89048, fog: false });
+    frestas = new THREE.Group();
+    {
+      const y = T1 - 0.075;
+      for (const g of [
+        new THREE.BoxGeometry(A.x1 - A.x0 - 0.08, 0.01, 0.014).translate(ACX, y, A.z0 + 0.04),
+        new THREE.BoxGeometry(A.x1 - A.x0 - 0.08, 0.01, 0.014).translate(ACX, y, A.z1 - 0.04),
+        new THREE.BoxGeometry(0.014, 0.01, A.z1 - A.z0 - 0.08).translate(A.x1 - 0.04, y, ACZ),
+      ]) {
+        const m = new THREE.Mesh(g, leakM);
+        m.userData.noCollide = true;
+        frestas.add(m);
+      }
+    }
+    kit.group.add(frestas);
+    boxes.push(box(A.x0 - 0.12, LAJE_IN - 0.06, A.z0 - 0.12, A.x1 + 0.12, LAJE_IN, A.z1 + 0.12));
+    leak = kit.light(ACX, LAJE_IN - 0.4, ACZ, 0xd09850, 5);
+    leak.range = 7;
+    // OS DEGRAUS DE MÃO na face oeste do núcleo, embaixo da boca: dois montantes e os degraus de ferro, do patamar do alto até o aro (os degraus
+    // claros, gastos de mão: leem no escuro)
+    {
+      const top = LAJE_IN - 0.06;
+      const xr = CX0 - 0.11;
+      const worn = new THREE.MeshLambertMaterial({ color: 0x8a8e8c, emissive: 0x16181a });
+      // (a escada é para se entrar nela: as peças ficam fora da colisão do jogador; para o dado, a caixa do corrimão do núcleo já as cobre)
+      const lad = new Map<THREE.Material, THREE.BufferGeometry[]>([[worn, []], [ironM, []]]);
+      const lb = (m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number) => lad.get(m)!.push(new THREE.BoxGeometry(w, h, d).translate(x, y, z));
+      for (let y = TW.topo + 0.3; y < top - 0.1; y += 0.3) {
+        lb(worn, 0.04, 0.035, 0.46, xr, y, ACZ);
+        for (const s of [-1, 1]) lb(ironM, 0.11, 0.03, 0.03, CX0 - 0.055, y, ACZ + s * 0.21);
+      }
+      for (const s of [-1, 1]) lb(ironM, 0.05, top - TW.topo, 0.05, xr, (TW.topo + top) / 2, ACZ + s * 0.25);
+      lad.forEach((gs, m) => {
+        const mesh = new THREE.Mesh(mergeGeometries(gs)!, m);
+        mesh.userData.noCollide = true;
+        kit.add(mesh, false);
+      });
+    }
+    // ABRIR (por baixo: o ferrolho fica deste lado). Do patamar do alto, embaixo da boca; abrir é um marco salvo (`alcapao`); a tampa sobe lá
+    // em cima (a sala de lá a gira). (narrador: o aviso pode mudar; é o nome da ação, como «Rodar a manivela»)
+    abrir = {
+      pos: V(ACX, LAJE_IN - 0.2, ACZ),
+      r: 1.6,
+      label: T('Abrir o alçapão', 'Open the hatch', 'Abrir la trampilla'),
+      enabled: () => !ctx.flag('alcapao') && ctx.here() && Math.abs(ctx.feetY() - TW.topo) < 0.5,
+      use: () => {
+        if (!ctx.milestone('alcapao')) return;
+        ctx.sfx('latchOpen');
+      },
+    };
     // a luz de dentro: uma lamparina de parede no pé (vista pela porta) e uma na volta do meio (fria: de óleo velho, quase no fim)
     const lampa = (x: number, y: number, z: number, nx: number, nz: number, color: number, k: number) => {
       BI.stone(0.16, 0.22, 0.16, ironM, x + nx * 0.1, y, z + nz * 0.1);
@@ -401,7 +477,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     // embaixo da escada, no chão (só o canto do pé e o começo do lanço leste se pisam do chão): bloqueia quem está a menos de 20 cm do chão
     rects.push([CX0, CZ1, TX1, TZ1, 0.5], [CX1, TZ0, TX1, CZ1, 0.5], [TX0, TZ0, CX1, CZ0, 0.5], [TX0, CZ0, CX0, CZ1 - 2.0, 0.5]);
     // o alto: além do patamar (para o sul, no lado leste) não há degrau nesta volta; e junto da parede dos degraus de mão
-    rects.push([TX0, TZ0, CX0, TOP_Z0, undefined, TW.topo - 0.5], [TX0, A.z0 - 0.35, TX0 + 0.22, A.z1 + 0.35, undefined, TW.topo - 0.3]);
+    rects.push([TX0, TZ0, CX0, TOP_Z0, undefined, TW.topo - 0.5]);
   }
 
   // ══ O CONTADOR: a parede oeste entre as duas pilastras, e o chão diante dela ══
@@ -653,6 +729,12 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     ambient: { color: 0x4a6090, intensity: 1.6 },
     boxes: [...boxes, ...kit.boxes],
     ambience: { size: 0.75, quiet: true, quarto: { shaft: 0.35, shaftT: 0.25 } },
+    // (§209) o ATALHO: o alçapão para o fundo do poço do contrapeso da Volta à Biblioteca (capítulo 2). Esta ponta é a dona; no mapa, só depois de
+    // aberto. A coluna do alçapão é dividida no piso de lá: acima dele, a sala de lá
+    links: [{ id: 'atalho-bib', at: { x: (AL.x0 + AL.x1) / 2, z: (AL.z0 + AL.z1) / 2, dx: 0, dz: 0 }, y: TW.topo, own: true, vertical: true, aberta: () => ctx.flag('alcapao') }],
+    faixaY: { max: TW.teto - 0.05 },
+    interactables: [abrir],
+    ritmo: (x, z, feet) => (feet >= TW.topo - 0.6 && ctx.flag('alcapao') && subida(x, z) !== null ? RITMO_DEGRAUS : 1),
     seguinte(t) {
       fechada = !t;
       door.setOpen(fechada ? 0 : 1);
@@ -669,7 +751,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
         p[axis] = v;
         if (sgn * vel[axis] < 0) vel[axis] = -vel[axis] * e;
       };
-      const top = inTower(p.x, p.z) ? TW.teto : H;
+      const top = inTower(p.x, p.z) ? LAJE_IN : H;
       if (p.y > top - R) b('y', top - R, -1);
       if (p.x > X1 - R) b('x', X1 - R, -1);
       if (p.z > Z1 - R) b('z', Z1 - R, -1);
@@ -705,6 +787,12 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
       }
       tNow = t;
       kit.tick(dt, t);
+      // (§209) a tampa aberta: as frestas somem e a luz das lamparinas de lá desce pela boca
+      const aberto = ctx.flag('alcapao');
+      frestas.visible = !aberto;
+      // (aberta, a luz sobe para dentro da boca: vem de cima, acende o forro e faz uma poça no patamar do alto)
+      leak.intensity += ((aberto ? 10 : 5) - leak.intensity) * Math.min(1, dt * 2);
+      leak.pos.y += ((aberto ? TW.teto + 0.35 : LAJE_IN - 0.4) - leak.pos.y) * Math.min(1, dt * 2);
       // a chama do lampião respira
       lampLight.intensity = 22 * (0.9 + 0.06 * Math.sin(t * 7.1) + 0.04 * Math.sin(t * 13.7 + 1.3));
       const here = ctx.here();

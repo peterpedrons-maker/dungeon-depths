@@ -46,7 +46,8 @@ import { T } from '../../i18n';
 // altura do guarda-corpo; `pesos`: o dado de Peso e cada pedra do cesto; `painel`: as teclas (quantas pedras) e o número do começo; `paradas`: os
 // nichos (o chão de cada um); `nicho`: a caixa deles na rocha; as placas T (no passadiço) e B (no nicho B); `fresta`: a folha em segredo (a altura
 // da cabine pendurada para pegá-la); `tol`: o quanto a cabine pode ficar fora do nível de um nicho para a grade abrir; `cesto`: o trilho dele (y0 =
-// a bandeja com a cabine no alto; `lastro` = a gaiola das pedras, pendurada embaixo da bandeja); `portao`: as placas que o portão pede.
+// a bandeja com a cabine no alto; `lastro` = a gaiola das pedras, pendurada embaixo da bandeja; `mira` = a caixa invisível do posicionar em volta
+// do cesto, do fundo da bandeja à alça, e a folga dela para fora da borda, §205.2); `portao`: as placas que o portão pede.
 const SALA = {
   "caixa": { "X0": -3.25, "X1": 3.25, "Z0": -22, "Z1": 2, "H": 24, "entrada": 0, "porta": -0.25 },
   "alto": 14,
@@ -65,7 +66,7 @@ const SALA = {
   "placaB": { "x": 2.45, "z": -14.1, "meia": 0.55 },
   "fresta": { "y": 8.75, "x": 1.75, "z": -14.55 },
   "tol": 0.45,
-  "cesto": { "x0": -1.75, "x1": -0.85, "z0": -15.15, "z1": -14.25, "y0": 1.4, "piso": 0, "lastro": 1.2 },
+  "cesto": { "x0": -1.75, "x1": -0.85, "z0": -15.15, "z1": -14.25, "y0": 1.4, "piso": 0, "lastro": 1.2, "mira": { "baixo": -0.09, "alto": 0.75, "folga": 0.06 } },
   "portao": { "placas": ["T", "B"] }
 }; // fim da SALA
 
@@ -93,6 +94,7 @@ const POCO_FUNDO = -0.6; // (o fosso embaixo da cabine: o dado que cai pela grad
 const CANGA = 0.5; // (§207: o olhal da canga, acima do teto da gaiola: as quatro hastes do teto sobem até ele)
 const FRW = 0.12; // (§207: a meia largura e a meia altura do recesso da fresta, na cantaria do poço)
 const FRH = 0.5;
+const POSICIONAR_S = 0.36; // (§205.2: quanto dura o voo do dado posicionado, da mão ao ponto; `engine/frame.ts`, o estado 'placing')
 
 export function buildC3Pendurada(ctx: Ctx): Room {
   const M = c3Mats();
@@ -575,10 +577,20 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     cesto.add(g);
     return g;
   });
-  const bandejaSurf = new THREE.Mesh(new THREE.PlaneGeometry(CW_, CD_), new THREE.MeshBasicMaterial({ visible: false }));
-  bandejaSurf.rotation.x = -Math.PI / 2;
-  bandejaSurf.position.y = 0.005;
+  // (§205.2) a MIRA do cesto: uma caixa invisível em volta dele (do fundo da bandeja até a alça, um dedo para fora da borda), só do posicionar, que
+  // anda com ele. A mira em qualquer parte do cesto (a bandeja vista de cima, a borda, o lado, o fundo visto de baixo, a alça) leva o dado ao
+  // meio da bandeja (o soquete, como nos cestos do capítulo 2). Era um plano de um lado só, virado para cima: só se acertava com a bandeja abaixo
+  // dos olhos, e a janela de pôr o dado no cesto caía para ~1,5 m de curso (≈2,5 s, e menos fora da beira da cabine); agora vale o alcance
+  // (`verify_c3_pendurada`, seção 1). Nada da regra, das alturas nem da solução mudou
+  const MIRA = CE.mira;
+  const sockCesto = { x: KX, y: CE.y0, z: KZ, r: 1, face: 2 as const };
+  const bandejaSurf = new THREE.Mesh(new THREE.BoxGeometry(CW_ + 2 * MIRA.folga, MIRA.alto - MIRA.baixo, CD_ + 2 * MIRA.folga), new THREE.MeshBasicMaterial());
+  bandejaSurf.visible = false;
+  bandejaSurf.position.y = (MIRA.alto + MIRA.baixo) / 2;
+  bandejaSurf.userData.aimOnly = true;
+  bandejaSurf.userData.noCollide = true; // (o cesto tem as caixas dele)
   bandejaSurf.userData.noPlan = true;
+  bandejaSurf.userData.socket = sockCesto;
   cesto.add(bandejaSurf);
   kit.surfaces.push(bandejaSurf);
   fundir(cesto, (o) => o === bandejaSurf);
@@ -776,6 +788,9 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     }
     const b = bandeja();
     cesto.position.set(KX, b - dyB, KZ);
+    // (§205.2) o soquete da mira: o meio da bandeja; com o cesto subindo, onde ela vai estar quando o dado chegar (o posicionar leva 0,36 s,
+    // `frame.ts`): o dado pousa na bandeja em vez de nascer dentro dela. Descendo ou parado, a bandeja de agora (o dado chega um nada acima e cai)
+    sockCesto.y = b + (mov === -1 ? CAB.v * POSICIONAR_S : 0);
     for (const c of cestoBoxes) {
       c.b.min.y = b + c.y0;
       c.b.max.y = b + c.y1;

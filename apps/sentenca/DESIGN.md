@@ -10048,6 +10048,33 @@ para fazer a gema junto com a s11; fica a ficha para a próxima rodada (o verifi
   já diz números), o número das contagens (o cenógrafo marca qual banco), o verificador (base 6, a leitura espelhada se entrar) e a gema `c10` em
   `story/gems.ts`.
 
+### 205.2 A janela do cesto, alargada (enigmista, 14/12)
+
+**O achado** (cenógrafo, §207): a mira do cesto era um plano de um lado só, virado para cima (`bandejaSurf`); só se acertava com a bandeja ABAIXO
+dos olhos. A janela de pôr o dado no cesto, descendo com ZERO, caía para a cabine entre **6,9 e 8,4 m na beira da cabine (2,5 s)**, e ~1,7 s do
+meio dela, contra 5,8 a 7,9 m (3,5 s) previstos aqui. Era janela de reflexo, não de ideia (a L0 proíbe: erro de mão não pode parecer erro de ideia).
+O modelo antigo do verificador também errava para o outro lado: pedia a linha por cima do guarda-corpo e abaixo do teto, que no jogo não barram a
+mira (são barras).
+
+**A mudança** (só a mira; a regra, as alturas, a ordem e a solução não mudaram): a mira do cesto é uma **caixa invisível em volta dele** (do fundo
+da bandeja até a alça, 6 cm para fora da borda; `SALA.cesto.mira`), com o **soquete** no meio da bandeja, como os cestos que andam do capítulo 2
+(`c2cestos`, `c2elevador`): mirar a bandeja de cima, a borda, o lado ou o fundo visto de baixo leva o dado ao meio da bandeja. Com o cesto subindo,
+o soquete vai 0,22 m à frente (o voo do dado posicionado, 0,36 s, `frame.ts`): o dado pousa na bandeja em vez de nascer dentro dela.
+
+**A prova.** `verify_c3_pendurada` seção 1 mede a janela com o modelo do jogo (o alcance de 3,2 m com 0,15 de folga, o olho dentro da cabine com o
+corpo de 0,3 m contra os retângulos dela, a linha livre da tábua do painel e dos ferros do trilho) e **falha abaixo de 3,5 s** (o mínimo de §205); e
+confere o soquete, a dianteira e que o cesto só se alcança no meio do poço. **Antes 6,93–8,38 m (2,4 s) → depois 5,37–8,76 m (3,39 m, 5,6 s)**,
+sem furo. No navegador (porta 5402, `?cap3=1&ir=pendurada`), a mira de verdade (`aimProbe`, 144 pontos do cesto por altura, a cabine descendo):
+antes 6,91–8,41 m; depois 5,31–8,83 m no PC e 5,32–8,82 no celular, sem furo. A solução inteira com o posicionar de verdade, no PC (o dado no cesto a
+5,5 m, com o cesto acima dos olhos) e no celular com toque (o botão POSICIONAR a 8,6 m e a 5,9 m, RECOLHER com o DE NOVO): resolvida, sem erro no
+console. A sala como jogo continua única (o portão aceita um estado só; 9 ações); com a faixa maior, 3.596 estados, o explorador ~3,7 h (9 vezes o
+pensar), o andarilho ~300 h.
+
+**Na régua:** nada muda (nota 12, faixa 3); «o cesto só ao alcance no meio do poço» continua (3,4 m dos 14, a 5 m do alto e do fundo). O que a
+janela maior NÃO dá: dizer que o cesto é a outra metade da balança, nem onde fazer o eco (a janela do eco diante de B continua ±0,45 m, 1,5 s, com o
+nicho à vista). Observado, sem mudar: do passadiço, com a cabine no fundo, o cesto no alto também se alcança (já era assim com o plano); é a saída de
+quem caiu de um nicho com a cabine lá embaixo, e não encurta a solução (ela continua pedindo a cabine pendurada em B).
+
 ## 206. Fique à Vontade: a s10 do capítulo 3, o 2º respiro e o Contador (cenógrafo, 13/12)
 
 **O pedido.** A s10 «Fique à Vontade» na planta aprovada (`docs/cap3/planta.md` §2, §4 e §6): um RESPIRO sem trava, o lugar onde o **Contador**
@@ -10102,7 +10129,7 @@ lamparinas do poço de lá). Duas seteiras na face leste mostram de fora a escad
   contrapeso, do lado de lá, fechado até ser aberto por baixo (um marco salvo); (2) hoje cair naquele poço é «o escuro e a volta à entrada»: com
   o alçapão aberto, o fundo do poço vira lugar de pisar, e é preciso um jeito de sair dele para o chão da entrada (2,9 m acima: uns degraus de mão
   na parede do poço); (3) as duas pontas como ligação fora da fila (`links`, §135), para o motor fazer a passagem, desenhar uma sala da outra e o
-  caminho no mapa. Até lá o alçapão fica fechado e não age (nenhum texto nem ação).
+  caminho no mapa. Até lá o alçapão fica fechado e não age (nenhum texto nem ação). **Feito em §209.**
 
 **O gancho da gema (o ábaco; o projeto é do `enigmista` da s11).** No canto noroeste, encostado na parede norte, um **ábaco** de madeira em pé:
 quatro varetas de ferro com **cinco contas** cada (a base 6: 0 a 5), todas encostadas à esquerda de quem olha (zero), na altura da mão (0,42 a
@@ -10213,7 +10240,7 @@ celular (844 × 390, com toque), de vários pontos.
 - **[enigmista] Achado, sem mexer:** a bandeja do cesto (`bandejaSurf`) é um plano de um lado só, virado para cima: a mira só acerta a bandeja com
   ela ABAIXO dos olhos (a cabine a partir de ~6,9 m). Na prática a janela de pôr o dado no cesto é ~6,9 a ~7,9 m (≈1,7 s descendo), não ~5,8 a
   ~7,9 como em §205; dá para resolver (fiz no navegador), mas a régua de execução (L0) deveria contar com essa janela, ou a bandeja virar de dois
-  lados (é com o enigmista).
+  lados (é com o enigmista). **Resolvido em §205.2** (a caixa de mira em volta do cesto: 5,4 a 8,7 m, ~5,5 s).
 - **[sonoplasta]** o tambor da s9 (gira com a laje), as gotas que caem na névoa (um pingo longe, de vez em quando), as lanternas do fundo da s11.
 - A névoa do fundo da s9 são sprites (`mistBank`): de muito perto do parapeito, olhando reto para baixo, um véu pode parecer chapado.
 
@@ -10270,3 +10297,45 @@ medidas com o `wrap` do caderno).
 
 **Conferido:** `npx tsc`, `verify_i18n` (641 textos), `verify_c3_pelametade`, `verify_c3_pendurada` e `npm run verificar` sem `--tudo` (tudo certo).
 No navegador não foi andado.
+
+## 209. O atalho da s10 do capítulo 3 até a Biblioteca: o alçapão no poço do contrapeso (cenógrafo, 14/12)
+
+**O pedido** (aprovado pelo Pedro): ligar de verdade o atalho de §206, mexendo na Volta à Biblioteca do capítulo 2 (`rooms/c2elevador.ts`). **Sem
+`?cap3=1` a sala é a publicada, igual** (tudo atrás de `ATALHO = CAP3 && PLANTA_ON`; conferido: colisão sem buraco como antes, `verify_c2_elevador`
+OK, a queda no poço é o escuro e a volta à entrada como antes). O puzzle do contrapeso não mudou: nada no caminho do cesto, das pedras, das cordas
+nem das linhas de arremesso da borda; a borda continua aberta; o bloco `SALA` é o mesmo.
+
+**O que se fez (com `?cap3=1`):**
+- **O alçapão** no fundo do poço do contrapeso, atrás do cesto (1,2 × 1,2 m, em (-1,25; -12,3) local, 1,7 m do cesto): o aro de ferro rente ao piso e a
+  TAMPA, que é desta sala. Em cima, só ferro: a chapa, duas cintas, a dobradiça, as frestas de 3 cm; nenhuma argola, nenhuma ação, nenhum texto.
+  Embaixo, as travessas e o FERROLHO. Abre-se **por baixo**, do patamar do alto da torre da s10: «Abrir o alçapão» (`T(...)` nos três idiomas; o
+  narrador pode trocar) grava o marco **`alcapao`** (`story/progress.ts`, salvo como os outros); o ferrolho corre, a tampa sobe e fica em pé na
+  dobradiça (com caixa para o dado e retângulo para o jogador). Quem carrega o jogo com ela aberta já a acha em pé.
+- **Do lado da s10** (`rooms/c3fiqueavontade.ts`): a boca mudou de lugar 30 cm e cresceu (a borda do lado do núcleo rente à face dele); a laje do
+  teto do poço agora fica **embaixo** do piso de lá (antes subia 40 cm para dentro do poço do contrapeso) e tem a boca; os degraus de mão saíram da
+  parede leste para a **face oeste do núcleo** (quem sobe olha o núcleo e, no alto, sai para a frente, por cima dele); degraus claros, gastos de
+  mão. Fechada, as frestas quentes; aberta, as frestas somem e a luz desce pela boca (o emissor sobe para dentro dela).
+- **Subir e descer:** os degraus de mão são uma subida íngreme no `groundY` (andar para eles, com W ou o polegar), devagar (`Room.ritmo`, novo:
+  ~2 m/s para cima). A subida só pega quem já está nela (até 60 cm abaixo), como um degrau. A coluna do alçapão é dividida no plano do piso:
+  `Room.faixaY` (novo; a s10 vale até o piso de lá, a sala de lá de lá para cima), e o motor troca de sala ali. Descer: andar para a boca do
+  lado do núcleo (ou cair nela: 2,3 m até o patamar, sem escuro).
+- **Sair do poço** (a frente do poço inteira é o cesto, as pedras e as cordas: ninguém passa por ali): um **NICHO** cavado na parede da esquerda,
+  com a boca embaixo (no poço, atrás do cesto), **degraus de mão** na cara do maciço e um **patamarzinho** no chão da entrada, que dá no corredor
+  logo antes da borda (vão de 1 m; a capa clara na beira). O lampião da esquerda do poço continua onde estava (no pilar do nicho): a luz das duas
+  pedras é a mesma. O fundo do nicho é fino de propósito: 10 cm atrás dele fica a caixa da Ponte de Madeira (embaixo da galeria dela, atrás da
+  parede do fosso; nada se vê de lá). Os degraus do nicho funcionam com o alçapão fechado também (descer e subir; não é queda); **cair** do
+  corredor no poço continua sendo o escuro e a volta à entrada, aberto ou fechado (a frente do poço é o cesto).
+- **A ligação** (`links`, §135): `{ id: 'atalho-bib', vertical: true }` nas duas pontas (a s10 é a dona). O motor ganhou o caso VERTICAL
+  (`engine/world.ts`): sem corredor, só a passagem (a caixa da boca entre os dois chãos: uma sala se desenha da outra) e, no mapa do caderno, um
+  ponto em cada andar, só depois de aberto (`aberta()`; o mapa se refaz quando o marco chega, `scene.ts`).
+
+**Testes.** `npx tsc`, `npm run verificar` sem `--tudo` (tudo certo), `verify_i18n`, `verify_c2_elevador` (OK), `planta_cap3.py --checar` (nenhum
+problema), `verify_colisao --sala 34` sem o capítulo 3 e `--cap3 --sala 34` e `--sala 54` (nenhum buraco), e a colisão das duas com o alçapão
+aberto (nenhum buraco); nenhuma peça nova entra em sala vizinha (`__mdd.intrusions`). No navegador (PC 1280 × 720 e celular 844 × 390 com toque,
+o AGIR e o polegar): subir a torre até o patamar do alto, abrir o alçapão, subir pelos degraus até o poço, ir ao nicho e subir até o corredor;
+voltar descendo pelo nicho e pela boca até a torre; cair do corredor no poço (com o cesto embaixo): o escuro e a volta à entrada, como antes.
+
+**Para depois.**
+- **[narrador]** o aviso «Abrir o alçapão» é provisório; se quiser, um pensamento ao sair no poço (de onde ele já conhece).
+- **[sonoplasta]** o ferrolho (hoje `latchOpen`) e a tampa batendo em pé (hoje `gateSill`); os passos nos degraus de ferro.
+- O mapa do caderno mostra a ligação como um ponto pequeno nos dois andares; uma marca de escada (como as `stairs` do mapa antigo) leria melhor.

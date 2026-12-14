@@ -162,8 +162,12 @@ em furinhos apontados para o meio da laje, só dali VER (norte) e DE NOVO (sul),
 `?cap3=1&ir=fiqueavontade`; cenógrafo). A contadoria: o patamar e a escada virada para a parede do **Contador** (o da vitrine, agora peça:
 `makeContadorVivo`), que conta os passos do jogador na base 6 e, parado na parede, diz o número; na chegada diz o dele, `n1 n0 n0 n0`, contente.
 A torre da escada de serviço sobe 16,8 m até o alçapão do poço do contrapeso (o atalho; fechado até mexer na `c2elevador.ts`, §206). O ábaco no
-canto é o gancho da gema. Colisão sem buraco. **Falta:** ligar o atalho no cap. 2, a gema do ábaco (enigmista), a legenda (narrador), o giz no
+canto é o gancho da gema. Colisão sem buraco. **Falta:** a gema do ábaco (enigmista), a legenda (narrador), o giz no
 som (sonoplasta), o Pedro andar nela.
+
+**Feito (14/12, DESIGN §209): o atalho da s10 até a Biblioteca ligado** (cenógrafo; só com `?cap3=1`, o cap. 2 publicado igual): o alçapão no fundo
+do poço do contrapeso, aberto por baixo (o marco `alcapao`), os degraus de mão na torre e num nicho do poço até o corredor, e a ligação vertical
+no motor (`links` com `vertical`, `faixaY`, `ritmo`). Puzzle do contrapeso intocado. **Falta:** o aviso e os sons (narrador, sonoplasta), o Pedro andar.
 
 **Feito (13/12, DESIGN §202): a arte das s6, s7 e s8 do cap. 3, o começo e o fim do painel de cravos e o andar dos ecos** (cenógrafo): as três no
 azul frio do capítulo (as tochas de decoração saíram); s6 com as lajes claras e a fuligem que lê pelas janelas e as lamparinas que se apagam com

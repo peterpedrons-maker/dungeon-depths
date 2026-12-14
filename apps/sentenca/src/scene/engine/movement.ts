@@ -138,7 +138,10 @@ export function createMovement(cx: MovementCtx) {
       fwd /= len;
       str /= len;
     }
-    const run = (cx.keys.has('shift') ? SPRINT : 1) * cx.walkK * (cx.shakeT > 0 ? 1 - cx.shakeHold : 1); // (o chão tremendo pode prender o passo: ctx.shake)
+    // (§209) a sala pode pedir um passo mais lento num ponto (os degraus de mão)
+    const rr = cx.rooms[cx.curRoom];
+    const rit = rr.ritmo ? (cx.toL(cx.curRoom, cx.pos, lcl), rr.ritmo(lcl.x, lcl.z, cx.feetY - cx.places[cx.curRoom].pos.y)) : 1;
+    const run = (cx.keys.has('shift') && rit === 1 ? SPRINT : 1) * cx.walkK * rit * (cx.shakeT > 0 ? 1 - cx.shakeHold : 1); // (o chão tremendo pode prender o passo: ctx.shake)
     // A inércia é calculada NO REFERENCIAL DA CÂMERA (f = pra frente, s = pra direita). Antes era no
     // mundo: ao girar andando, a velocidade demorava a acompanhar e o personagem "escorregava".
     const cyw = Math.cos(cx.yaw);
