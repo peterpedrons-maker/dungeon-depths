@@ -485,6 +485,9 @@ JOGO3 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '11': ('Pendurada', 'S', (82.75, 62.0), (-3.25, 3.25, -22.0, 2.0), ('B', -0.25), ('R', 0.0)),  # (enigmista, §205: a cabine; entra-se no alto, pela parede oeste, e sai-se no fundo)
     '12': ('Cinzas', 'S', (83.0, 90.0), (-9.0, 9.0, -13.5, 2.0), ('B', 0.0), ('F', 0.0)),  # (enigmista, §212: o eco do passado; a porta num alpendre na parede sul)
     '13': ('No Fundo', 'S', (83.0, 109.0), (-9.0, 9.0, -8.0, 2.0), ('B', -5.0), ('F', 0.0)),  # (enigmista, §213: a parede dos nove nichos e os três ecos que contam; a porta no canto sudeste)
+    '14': ('Sempre Embaixo da Luz', 'S', (88.0, 124.0), (-5.5, 5.5, -9.0, 2.0), ('L', -4.0), ('F', 0.0)),  # (cenógrafo, §214: o fundo do poço; entra-se e sai-se a -44, o chão a -46)
+    '15': ('Sozinha', 'S', (99.0, 136.5), (-3.5, 14.0, -9.0, 2.0), ('R', -3.5), ('F', 0.0)),  # (enigmista, §216: a máquina de espelhos; entra-se pelo norte, perto do furo, e sai-se pela parede oeste, na fileira dele)
+    '16': ('Encharcada', 'W', (77.5, 140.0), (-5.5, 5.5, -17.5, 2.0), ('R', -11.5), ('F', 0.0)),  # (enigmista, §215: a cisterna; entra-se pelo leste, embaixo do furo, e sai-se pela parede norte, para a s17)
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO3.items():
     r = C3[k]

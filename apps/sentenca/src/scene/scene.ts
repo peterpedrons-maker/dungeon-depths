@@ -1494,7 +1494,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     installDebugHooks(cx);
 
   return {
-    playUi: (name, v = 1) => sfx.play(name, v),
+    playUi: (name, v = 1, key) => sfx.play(name, v, key),
     action,
     place,
     rotate: () => cycleFace(1),

@@ -8,6 +8,8 @@ export interface Line {
   who: Speaker;
   glyphs?: string[]; // ids de palavras (lexicon)
   text?: Text; // pensamentos: nos três idiomas (src/i18n.ts)
+  // (o som, DESIGN.md §214) a fala chegando de longe num poço: o giz da escrita soa abafado e com o eco do poço ('longe'), ou é a volta dela ('volta')
+  voz?: 'longe' | 'volta';
 }
 
 export interface Conversation {

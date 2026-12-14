@@ -46,7 +46,9 @@ export const PONTE = {
   roof: 6, // o teto da boca (o do poço: -22 no mundo)
   bottom: -18, // o fundo do poço (-46 no mundo: 18 m abaixo da ponte)
 };
-export const POCO = { x: -17, z: -47.5, r: 5.5, hole: 1.2 }; // o poço redondo da s14 e o furo do meio da face 5 (provisório aqui)
+export const POCO = { x: -17, z: -47.5, r: 5.5, hole: 1.2, base: 8.5 }; // o poço redondo da s14 e o furo do meio da face 5 (provisório aqui)
+// (`base`, DESIGN.md §214: com a s14 na planta, o fundo da boca até 8,5 m acima do chão do poço é o tambor de cantaria e o enchimento dela,
+// rooms/c3sempreembaixo.ts; a rocha da boca, daqui, começa ali: embaixo ela cruzava o corredor que chega da s13)
 const P = PONTE;
 const XC = (P.xa + P.xb) / 2;
 const SPAN = P.xa - P.xb;
@@ -126,19 +128,20 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
   // ══ A BOCA: as faces de rocha do recorte (do fundo ao teto), com o vão dos portais ══
   const yb = P.bottom;
   const yt = P.roof;
+  const yf = o.comPoco ? yb + POCO.base : yb; // (com a s14, embaixo disto é a cantaria dela)
   // a face de cá (x = xa, virada para o leste: -x) e a de lá (x = xb, virada para o oeste: +x), cada uma em volta da moldura do portal
   for (const [fx, d, zn, sd] of [[P.xa, -1, P.nW, 5201], [P.xb, 1, P.nE, 5205]] as const) {
-    face(fx, P.sZ, fx, Z - PORTAL.w, yb, yt, d, 0, sd);
-    face(fx, Z + PORTAL.w, fx, zn, yb, yt, d, 0, sd + 1);
+    face(fx, P.sZ, fx, Z - PORTAL.w, yf, yt, d, 0, sd);
+    face(fx, Z + PORTAL.w, fx, zn, yf, yt, d, 0, sd + 1);
     face(fx, Z - PORTAL.w, fx, Z + PORTAL.w, PORTAL.top, yt, d, 0, sd + 2, 0.5);
-    face(fx, Z - PORTAL.w, fx, Z + PORTAL.w, yb, -0.62, d, 0, sd + 3);
+    face(fx, Z - PORTAL.w, fx, Z + PORTAL.w, yf, -0.62, d, 0, sd + 3);
   }
   // as paredes norte (viradas para o sul), dos dois lados da abertura para a fenda; e o degrau entre o fundo da fenda e o do poço, na abertura
-  face(P.xa, P.nW, P.opW, P.nW, yb, yt, 0, -1, 5210);
-  face(P.opE, P.nE, P.xb, P.nE, yb, yt, 0, -1, 5211);
-  face(P.opW, P.nE + 0.05, P.opE, P.nE + 0.05, yb, -15.6, 0, -1, 5212);
+  face(P.xa, P.nW, P.opW, P.nW, yf, yt, 0, -1, 5210);
+  face(P.opE, P.nE, P.xb, P.nE, yf, yt, 0, -1, 5211);
+  if (!o.comPoco) face(P.opW, P.nE + 0.05, P.opE, P.nE + 0.05, yb, -15.6, 0, -1, 5212);
   // (entre as duas paredes norte, de cá, a ponta da parede do fim da fenda: a quina de rocha que a abertura deixa ver)
-  face(P.opW, P.nW, P.opW, P.nE - 0.02, yb, 8.2, -1, 0, 5213, 0.4, 0.12);
+  face(P.opW, P.nW, P.opW, P.nE - 0.02, yf, 8.2, -1, 0, 5213, 0.4, 0.12);
   // o teto da boca (a 6 m: o mesmo do poço), uma abóbada rasa de rocha
   {
     const x0 = P.xa + 0.3;

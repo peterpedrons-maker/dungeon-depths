@@ -38,7 +38,7 @@ export interface SceneOptions {
 }
 
 export interface SceneApi {
-  playUi(name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write' | 'uiflip', v?: number): void; // sons da interface (conversa e diário)
+  playUi(name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write' | 'uiflip' | 'voz', v?: number, key?: string): void; // sons da interface (conversa e diário; 'voz' = a fala de longe num poço, §214)
   action(): void; // arremessa ou recolhe
   place(): void; // posiciona o dado com cuidado onde a mira aponta
   rotate(): void; // próxima face

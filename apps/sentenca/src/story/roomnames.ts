@@ -69,6 +69,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Pendurada': T('Pendurada', 'Dangling', 'Colgada'), // (s11; DESIGN.md §205; docs/NOMES_SALAS.md)
   'Cinzas': T('Cinzas', 'Ashes', 'Cenizas'), // (s12; DESIGN.md §212; docs/NOMES_SALAS.md)
   'No Fundo': T('No Fundo', 'Deep Down', 'En el Fondo'), // (s13; DESIGN.md §213; docs/NOMES_SALAS.md)
+  'Sempre Embaixo da Luz': T('Sempre Embaixo da Luz', 'Always Under the Light', 'Siempre Debajo de la Luz'), // (s14; DESIGN.md §214; docs/NOMES_SALAS.md: a mesma tradução do relato, rima com o Poço)
+  'Sozinha': T('Sozinha', 'Alone', 'Sola'), // (s15; DESIGN.md §216; docs/NOMES_SALAS.md)
+  'Encharcada': T('Encharcada', 'Soaked', 'Empapada'), // (s16; DESIGN.md §215; docs/NOMES_SALAS.md)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

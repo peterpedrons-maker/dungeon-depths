@@ -118,11 +118,27 @@ export type SfxName =
   //  · 'ecoFala' o eco de No Fundo: `key` 'ponto' (o giz seco de um ponto da resposta), 'anel' (o anel do ZERO, um traço só), 'po' (a resposta se
   //    desfaz e o pó cai) e 'nao' (não é palavra: ele abaixa a cabeça; o toque do Eco, descendo e se apagando). Igual para qualquer resposta;
   //  · 'vento' o ar passando numa fresta (`key` 'fresta': a fresta do sul de No Fundo), uma rajada grave e abafada, do lado dela
+  // A SALA 14, «Sempre Embaixo da Luz» (sonoplasta, DESIGN.md §214); 'gota' e 'vento' também levam `key` 'furo' (o furo do poço, 24 m acima):
+  //  · 'voz' a fala do Escrivão chegando NUM POÇO (a caixa de fala a toca no lugar dos risquinhos de giz, quando a linha tem `voz`): `key` 'longe' (a
+  //    fala, de cima e de longe) ou 'volta' (a volta dela no poço: os mesmos riscos, mais baixos e mais escuros);
+  //  · 'escrivao' ele lá em cima, na ponte: `key` 'passo' (a bota no tabuleiro, os pés alternando sempre na mesma ordem), 'olha' (ele se inclina
+  //    sobre o vão: a alça do lampião range) e 'grao' (um grão da borda partida cai os 18 m e bate no chão)
   | 'casaRisco'
   | 'memoria'
   | 'gota'
   | 'ecoFala'
-  | 'vento';
+  | 'vento'
+  | 'voz'
+  | 'escrivao'
+  // A SALA 15, «Sozinha» (sonoplasta, DESIGN.md §216): a MÁQUINA DE ESPELHOS, `key` = 'tecla' (MAIS ou MENOS), 'abrir' (a tecla ABRIR: a mesma
+  // pedra, um pouco mais grave; igual aceito ou recusado), 'giro' (o eixo anda um dente, 45°), 'afunda' e 'sobe' (um pilar com o Peso),
+  // 'tampaFecha' e 'tampaAbre' (a tampa do furo), 'b' + k (a luz chega ao espelho k da rota, depois do ABRIR aceito; 0 = o receptor) e 'disco'
+  | 'maquina'
+  // A SALA 16, «Encharcada» (sonoplasta, DESIGN.md §215): a CISTERNA, `key` = 'comportaSobe' e 'comportaDesce' (a laje cintada de ferro), 'ralo' e
+  // 'raloFecha' (a tampa de ferro do ralo, puxada pela corrente; e caindo de volta quando a bacia seca), 'afoga' (a água chega na cesta e afoga o
+  // fogo do DADO: o do eco não se molha e não soa), 'boia' (o braço de uma boia começa a andar) e 'pocinho' (o segredo: o dado do Contável cai no
+  // pocinho e LANÇAR acende). A água correndo é um laço (`aguaHold`), não um efeito
+  | 'cisterna';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -154,7 +170,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 15;
+const AUDIO_VERSION = 18;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -177,6 +193,12 @@ const SFX_FILES = [
   'sino', 'sino_preso', 'sino_rachado',
   // o risco da Casa na porta de «Cinzas» (DESIGN.md §212)
   'casa_risco',
+  // a bota do Escrivão no tabuleiro da ponte, ouvida do fundo do poço (DESIGN.md §214)
+  'esc_passo',
+  // a máquina de espelhos de «Sozinha» (DESIGN.md §216): o eixo, a tecla, a tampa do furo
+  'maq_giro', 'maq_tecla', 'maq_tampa',
+  // a cisterna de «Encharcada» (DESIGN.md §215): a água correndo (laço) e o fogo do dado se afogando
+  'agua_corre', 'afoga',
 ];
 // a altura de cada sino de «Domingo» (DESIGN.md §200): o 1 é o maior (Lá 3, a gravação como está), o 2 Dó, o 3 Mi, o 4 Sol. Terças empilhadas
 // (Lá menor com sétima, o tom da música do capítulo): nenhum par fica a menos de uma terça, e o tamanho de cada sino na viga pede quase isso
@@ -870,6 +892,9 @@ export class Sfx {
     this.qTrickle = lazy('c2_trickle', { lp: 1800, pan: true, verb: [this.space, 0.35] });
     this.qChain = lazy('chain_run', { lp: 6000, pan: true, verb: [this.space, 0.4] });
     this.qLift = lazy('lift_run', { lp: 2600, verb: [this.space, 0.4] });
+    // (§215) a água correndo pela comporta e pelo ralo: o mesmo laço, o do ralo mais grave e abafado
+    this.qAgua = lazy('agua_corre', { lp: 4200, pan: true, verb: [this.space, 0.4] });
+    this.qRalo = lazy('agua_corre', { lp: 1400, pan: true, verb: [this.space, 0.45] });
   }
 
   // ── tocar gravações ─────────────────────────────────────────────────────
@@ -1447,7 +1472,16 @@ export class Sfx {
         break;
       case 'gota': {
         const p = Math.max(-1, Math.min(1, pan)) * 0.7;
-        if (key === 'fundo') {
+        if (key === 'furo') {
+          // (§214) 24 m de queda, do furo do poço: a gota grande estala na poça rasa (o corpo da gota pequena por baixo) e o poço devolve (o eco do
+          // poço da sala, `quarto.shaft`, e a cauda longa). Em rodízio (sem sorteio): quatro gotas, cada uma com a sua altura
+          this.gotaK = (this.gotaK + 1) % 4;
+          const k = this.gotaK;
+          const r = [0.92, 0.87, 0.95, 0.89][k];
+          this.sample('drip2', 0.42 * v, r, 0, 0.8, p, 4200, DRIPS2[k], 0.62);
+          this.sample('drip', 0.12 * v, r * 0.86, 0.004, 0.6, p, 2600, DRIPS[(k * 2 + 1) % DRIPS.length], 0.5);
+          this.sample('drip2', 0.13 * v, r * 0.9, 0.02, 1.2, p * 0.4, 1400, DRIPS2[(k + 2) % 4], 0.62, true);
+        } else if (key === 'fundo') {
           // 16 m de queda: a gota grande batendo na poça, e a cauda da fenda (longa, abafada) por cima
           this.sample('drip2', 0.44 * v, rand(0.86, 0.96), 0, 0.55, p, 3800, pick(DRIPS2), 0.62);
           this.sample('drip2', 0.16 * v, rand(0.8, 0.86), 0.02, 1.1, p * 0.5, 1500, pick(DRIPS2), 0.62, true);
@@ -1458,9 +1492,46 @@ export class Sfx {
         this.ecoFala(key ?? '', v, pan);
         break;
       case 'vento': {
-        // a fresta: o ar passando apertado, uma rajada mais grave e abafada que as de céu aberto, do lado dela, quase toda na cauda longa
         const p = Math.max(-1, Math.min(1, pan)) * 0.75;
-        this.sample('gust', 0.2 * v, rand(0.68, 0.8), 0, 0.9, p, 1300, 0, 0, true);
+        if (key === 'furo') {
+          // (§214) o vento lá no alto, passando na boca do furo (36 m acima do chão): a rajada longe, grave e abafada, quase toda sala, de cima (sem
+          // lado); e o tubo de 12 m soa baixinho com ela, a garrafa soprada da música «O Poço» (o ar na boca do poço), sempre a MESMA nota (um tubo
+          // tem uma altura só: Mi, a quinta do Lá do capítulo), crescendo depois da rajada e sumindo devagar
+          this.sample('gust', 0.12 * v, 0.62, 0, 1.0, p * 0.25, 850, 0, 0, true);
+          this.note('blown_bottle', 52, now + 0.8, 0.035 * v, { fadeIn: 1.3, hold: 0.7, fadeOut: 1.9, verb: 0.9, toMusic: false });
+        } else {
+          // a fresta: o ar passando apertado, uma rajada mais grave e abafada que as de céu aberto, do lado dela, quase toda na cauda longa
+          this.sample('gust', 0.2 * v, rand(0.68, 0.8), 0, 0.9, p, 1300, 0, 0, true);
+        }
+        break;
+      }
+      case 'voz':
+        this.vozPoco(key ?? 'longe');
+        break;
+      case 'maquina':
+        this.maquina(key ?? '', v, pan);
+        break;
+      case 'cisterna':
+        this.cisterna(key ?? '', v, pan);
+        break;
+      case 'escrivao': {
+        const p = Math.max(-1, Math.min(1, pan)) * 0.7;
+        if (key === 'passo') {
+          // a bota dele no tabuleiro, 18 m acima: abafada pela pedra e pela distância, quase só o baque, e o poço devolvendo. Os pés alternam
+          // sempre na mesma ordem (o esquerdo primeiro, como os do jogador); a gravação é OUTRA (esc_passo: bota em concreto, não o sapato em pedra
+          // do jogador e da ronda de «Cinzas»: HISTORIA.md E2)
+          if (now - this.escAt > 2.5) this.escFoot = 0;
+          this.escAt = now;
+          this.sample('esc_passo', 0.14 * v, 0.88, 0, 1.15, p, 820, this.escFoot ? 0.5 : 0, 0.3);
+          this.escFoot ^= 1;
+        } else if (key === 'olha') {
+          // ele se inclina sobre o vão: a alça do lampião balança e range, um fio de ferro (a dobradiça de qubodup, perto da altura dela). Quase nada
+          this.sample('c2_iron', 0.05 * v, 2.3, 0, 1.2, p, 2400, 2.7, 0.32);
+        } else if (key === 'grao') {
+          // um grão da borda partida cai os 18 m e bate no chão, perto dos pedaços que já caíram: um tique de pedra e um quique menor
+          this.sample('bounce2', 0.07 * v, 1.7, 0, 0.9, p, 5000);
+          this.sample('bounce4', 0.035 * v, 2.1, 0.16, 0.9, p * 0.8, 4500);
+        }
         break;
       }
       // A PONTE LEVADIÇA (a Vertigem, cap. 3): a trava solta e a corrente corre na roldana enquanto o tabuleiro deita (~1,3 s), a madeira rangendo
@@ -1809,6 +1880,161 @@ export class Sfx {
     if (o.dur) s.start(t, o.off ?? 0, o.dur * rate + 0.02);
     else s.start(t, o.off ?? 0);
   }
+
+  // A VOZ DO ESCRIVÃO NUM POÇO («Sempre Embaixo da Luz», §214). A fala dele é, como em toda parte, o giz da caixa de fala (os risquinhos de
+  // `scribble`); aqui ela chega de longe e de cima, como o giz dele lá longe na Varanda (`giz` 'l'): abafada, baixa e quase toda na sala, que no
+  // poço é o eco do poço (`quarto.shaft`) e a cauda longa. 'longe' = a fala; 'volta' = a volta dela no poço (a 2ª linha): OS MESMOS riscos, na
+  // mesma ordem (o risco k é sempre o mesmo trecho da mesma gravação), mais baixos, mais escuros e com mais sala. A caixa chama a cada 0,15 s;
+  // aqui sai um risco a cada ~0,3 s (de longe o giz não se ouve em pedacinhos). A música e o ambiente abrem um pouco enquanto ela fala
+  private vozK = 0;
+  private vozKind = '';
+  private vozAt = -9;
+  private vozPoco(key: string) {
+    const ac = this.ac;
+    if (!ac) return;
+    const now = ac.currentTime;
+    if (now - this.vozAt < 0.27) return;
+    if (key !== this.vozKind || now - this.vozAt > 1.6) this.vozK = 0; // (uma linha nova: do 1º risco)
+    this.vozKind = key;
+    this.vozAt = now;
+    const k = this.vozK++;
+    const file = k % 2 ? 'chalk2' : 'chalk1';
+    const dur = 0.24 + 0.03 * (k % 3);
+    const off = 0.05 + ((k * 0.173) % 0.26);
+    if (k === 0) this.duckMusic(0.6, 4, 2);
+    if (key === 'volta') this.sample(file, 0.035, 0.9, 0, 1.1, 0, 1000, off, dur);
+    else {
+      this.duckUntil = Math.max(this.duckUntil, now + 0.6);
+      this.sample(file, 0.1, 0.9, 0, 1.2, 0, 1700, off, dur);
+    }
+  }
+  // A MÁQUINA DE ESPELHOS DE «SOZINHA» (§216). Só ferro, pedra e engrenagem; nada diz o que a Casa vai decidir: a tecla é a mesma pedra para as
+  // três (o ABRIR só um pouco mais grave, aceito ou recusado), o giro é o mesmo quantos pilares girem, o pilar afunda igual com o dado e com o eco.
+  // Depois do ABRIR aceito, a luz anda: em cada espelho uma nota de harpa, bem baixa (com um fio de cordas), subindo o arpejo de Lá menor; no
+  // disco, o bronze esquenta e soa (o sino de bronze de «Domingo», grave, sem o golpe, crescendo) e o Lá maior fecha (o violoncelo e a harpa: a
+  // mesma luz do «resolvido», bem pouco; nada de celesta nem coro)
+  private maquina(key: string, v: number, pan: number) {
+    const ac = this.ac;
+    if (!ac) return;
+    const now = ac.currentTime;
+    const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+    switch (key) {
+      case 'tecla':
+      case 'abrir':
+        this.sample('maq_tecla', 0.55 * v, key === 'abrir' ? 0.86 : 1, 0, 0.25, p, 6000);
+        break;
+      case 'giro':
+        this.duckUntil = Math.max(this.duckUntil, now + 0.8);
+        this.sample('maq_giro', 0.62 * v, 1, 0, 0.35, p * 0.5);
+        break;
+      case 'afunda':
+        // o pilar desce 0,9 m (a placa do Peso, a de sempre) e a coroa desengata do eixo
+        if (now - this.plateDownAt < 0.05) break;
+        this.plateDownAt = now;
+        this.sample('plate_down', 0.7 * v, 1.05, 0, 0.35, p);
+        this.sample('latch', 0.16 * v, 0.72, 0.03, 0.3, p, 3500);
+        break;
+      case 'sobe':
+        this.sample('plate_up', 0.55 * v, 1, 0, 0.3, p);
+        this.sample('latch', 0.14 * v, 0.85, 0.36, 0.3, p, 3500); // (lá em cima a coroa engata de novo)
+        break;
+      case 'tampaFecha':
+        this.sample('maq_tampa', 0.5 * v, 1.25, 0, 0.35, p * 0.5, 4500, 0.38, 0.62);
+        break;
+      case 'tampaAbre':
+        this.sample('maq_tampa', 0.5 * v, 1, 0, 0.35, p * 0.5, 4500);
+        break;
+      case 'disco': {
+        this.duckMusic(0.5, 3, 2.5);
+        const r = this.sample('sino', 0.24 * v, 0.5, 0, 0.8, p, 1600, 0.3, 3.6);
+        if (r) {
+          // (sem o golpe: o bronze cresce devagar e some)
+          r.g.gain.cancelScheduledValues(now);
+          r.g.gain.setValueAtTime(0, now);
+          r.g.gain.linearRampToValueAtTime(0.24 * v, now + 0.7);
+          r.g.gain.linearRampToValueAtTime(0, now + 3.6);
+        }
+        this.note('cello', 45, now + 0.1, 0.08 * v, { fadeIn: 0.5, hold: 0.8, fadeOut: 1.6, verb: 0.8, toMusic: false });
+        this.note('orchestral_harp', 73, now + 0.45, 0.05 * v, { fadeIn: 0.004, fadeOut: 1.2, verb: 0.7, echo: 0.15, pan: p, toMusic: false });
+        break;
+      }
+      default:
+        if (key.startsWith('b')) {
+          const k = Math.max(0, Number(key.slice(1)) || 0);
+          const m = [57, 60, 64, 69, 72, 76, 81][Math.min(6, k)];
+          this.note('orchestral_harp', m, now, 0.065 * v, { fadeIn: 0.004, fadeOut: 1.1, verb: 0.7, echo: 0.12, pan: p, toMusic: false });
+          this.note('string_ensemble_1', m, now + 0.03, 0.025 * v, { fadeIn: 0.25, hold: 0.15, fadeOut: 1.0, verb: 0.8, pan: p, toMusic: false });
+        }
+    }
+  }
+  // A CISTERNA DE «ENCHARCADA» (§215). Nada diz o nível nem o resultado: a água correndo é o mesmo laço para qualquer nível (não sobe de tom
+  // enchendo), a boia range quando começa a andar (não a cada marca), e o fogo do eco debaixo da água não tem som próprio (não chia, não afoga)
+  private cisterna(key: string, v: number, pan: number) {
+    const ac = this.ac;
+    if (!ac) return;
+    const now = ac.currentTime;
+    const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+    switch (key) {
+      case 'comportaSobe':
+        // a laje de pedra sobe na guia (a porta de pedra, o curso de meia laje) e a cinta de ferro bate na argola
+        this.duckUntil = Math.max(this.duckUntil, now + 1.0);
+        this.sample('door_open', 0.75 * v, 1.05, 0, 0.35, p, 0, 0.1, 0.8);
+        this.sample('latch_open', 0.22 * v, 0.8, 0.05, 0.3, p, 4000);
+        break;
+      case 'comportaDesce':
+        this.sample('door_shut', 0.7 * v, 1.05, 0, 0.35, p, 0, 0.2, 0.8);
+        this.sample('latch_shut', 0.25 * v, 0.85, 0.55, 0.3, p, 4000);
+        break;
+      case 'ralo':
+        // a corrente corre no parapeito e arranca a tampa de ferro do fundo (o ferro descolando da pedra molhada)
+        this.sample('chain_run', 0.45 * v, 1.0, 0, 0.35, p, 5000, 0.2, 0.7);
+        this.sample('latch_open', 0.3 * v, 0.7, 0.35, 0.35, p, 3000);
+        break;
+      case 'raloFecha':
+        // C secou: a boia da tampa desce e a tampa cai de volta no assento (ferro na pedra, molhado)
+        this.sample('gate_sill', 0.45 * v, 1.1, 0, 0.35, p, 3500);
+        break;
+      case 'afoga':
+        this.sample('afoga', 0.6 * v, 1, 0, 0.35, p);
+        break;
+      case 'boia':
+        // o braço da boia range na haste (a dobradiça de qubodup, perto da altura dela, curta e baixa)
+        this.sample('c2_iron', 0.05 * v, 1.9, 0, 0.3, p, 2600, 0.3, 0.35);
+        break;
+      case 'pocinho': {
+        // o dado do Contável cai no pocinho (a gota grande, bem mais grave: um corpo pequeno entrando em água funda) e bate no fundo, abafado
+        // pela água; LANÇAR acende com uma nota de harpa e um fio de cordas, como a escrita que acende, só que de longe (é um eco de antes)
+        this.sample('drip2', 0.4 * v, 0.62, 0, 0.6, p, 2600, DRIPS2[1], 0.62);
+        this.sample('bounce2', 0.12 * v, 0.7, 0.09, 0.5, p, 700);
+        this.note('orchestral_harp', 64, now + 0.25, 0.04 * v, { fadeIn: 0.004, fadeOut: 1.4, verb: 0.9, echo: 0.2, pan: p, toMusic: false });
+        this.note('string_ensemble_1', 69, now + 0.3, 0.018 * v, { fadeIn: 0.5, hold: 0.3, fadeOut: 1.4, verb: 0.9, pan: p, toMusic: false });
+        break;
+      }
+    }
+  }
+  // A ÁGUA CORRENDO (§215): a sala chama a cada quadro em que a água anda (`ctx.agua`): 'comporta' (de uma bacia para a outra) ou 'ralo' (a bacia
+  // esvaziando pelo fundo: o mesmo laço, mais grave e abafado). Parou de chamar, o laço some em ~0,5 s
+  private aguaAt = { comporta: -9, ralo: -9 };
+  private aguaPan = { comporta: 0, ralo: 0 };
+  private qAgua: LazyLoop | null = null;
+  private qRalo: LazyLoop | null = null;
+  aguaHold(kind: 'comporta' | 'ralo', pan = 0) {
+    if (!this.ac) return;
+    this.aguaAt[kind] = this.ac.currentTime;
+    this.aguaPan[kind] = Math.max(-1, Math.min(1, pan)) * 0.6;
+  }
+  private aguaTick(now: number) {
+    const off = this.mode === 2 || this.amb.paused || this.loaded === 0;
+    for (const [k, q, vol, rate] of [['comporta', this.qAgua, 0.32, 1], ['ralo', this.qRalo, 0.3, 0.72]] as const) {
+      if (!q) continue;
+      const on = !off && now - this.aguaAt[k] < 0.25;
+      q.set(on ? vol : 0, now, on ? 0.25 : 0.18, rate);
+      if (q.playing) q.pan?.pan.setTargetAtTime(this.aguaPan[k], now, 0.2);
+    }
+  }
+  private gotaK = 0; // (o rodízio das gotas do furo)
+  private escFoot = 0; // (o pé do Escrivão na ponte, e quando foi o último passo)
+  private escAt = -9;
 
   // A RONDA DE «CINZAS» (§212): o que a condenada antiga fez, ouvido como lembrança (`memory`): os passos de pedra (os pés alternam sempre na mesma
   // ordem, como os do jogador), a chama de pontos subindo numa cesta, o lápis no caderno, o arremesso do fogo e o lampião pegando. Mais lentos e
@@ -2164,6 +2390,7 @@ export class Sfx {
         this.qTrickle.pan?.pan.setTargetAtTime(a.dripPan * 0.6 * a.drip, now, 0.5);
       }
       this.mechTick(now);
+      this.aguaTick(now);
       const fl = this.fireLevel;
       if (this.fireG) this.fireG.gain.setTargetAtTime(this.mode === 2 ? 0 : fl * 0.95 * duck * Math.sqrt(boost), now, 0.1);
       if (this.fireLP) this.fireLP.frequency.setTargetAtTime(900 + 6000 * fl * fl, now, 0.15);

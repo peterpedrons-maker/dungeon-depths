@@ -41,6 +41,9 @@ import { buildC3FiqueAVontade } from '../rooms/c3fiqueavontade';
 import { buildC3Pendurada } from '../rooms/c3pendurada';
 import { buildC3Cinzas } from '../rooms/c3cinzas';
 import { buildC3NoFundo } from '../rooms/c3nofundo';
+import { buildC3SempreEmbaixo } from '../rooms/c3sempreembaixo';
+import { buildC3Sozinha } from '../rooms/c3sozinha';
+import { buildC3Encharcada } from '../rooms/c3encharcada';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
@@ -150,6 +153,9 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP3 ? [buildC3Pendurada] : []), // FAIXA 3. PENDURADA (Peso + Eco; máquina, a cabine): a cabine e o cesto do contrapeso são os dois pratos de uma balança; o painel (ZERO a TRÊS) diz quantas pedras o cesto leva; o chão da cabine é grade (o dado cai); o dado no cesto, quando os dois se cruzam, e o eco dele no trilho do cesto penduram a cabine na altura espelhada (o nicho B); o portão do fundo pede as placas T e B (DESIGN.md §205)
     ...(CAP3 ? [buildC3Cinzas] : []), // FAIXA 3. CINZAS (Fogo + Eco; o eco do passado): a ronda de uma condenada antiga (os braseiros e o LAMPIÃO de madeira que queimou); a Casa só conta o que VÊ (o braseiro que acende com a porta já iluminada); só C e E iluminam a porta, e os dois estão na anotação dela: E aceso no escuro primeiro, o eco nele, e o eco passa para C (DESIGN.md §212)
     ...(CAP3 ? [buildC3NoFundo] : []), // FAIXA 4. NO FUNDO (a conversa com os ecos, um mente; sem o dado): a parede dos nove nichos é uma casa de pontos grande; cada eco lê os PONTOS do que se escreve na casa dele e responde quantas pedras há nos nichos desses pontos (MAIS a partir de seis); o do meio conta a parede espelhada (só se trai nas palavras que separam a esquerda da direita: PENA, DIZER); as oito tampas pedem a conta (DESIGN.md §213)
+    ...(CAP3 ? [buildC3SempreEmbaixo] : []), // RESPIRO 3 do capítulo 3 (sem puzzle). SEMPRE EMBAIXO DA LUZ: o fundo do poço do eco, o tambor de cantaria e a coluna do furo do meio da face 5; a voz do Escrivão chega antes, em eco (VOCÊ LER ?), e ele atravessa a ponte lá em cima; a folha no caminho (DESIGN.md §214)
+    ...(CAP3 ? [buildC3Sozinha] : []), // FAIXA 4. SOZINHA (Peso + Eco; máquina, a luz do furo: a ideia 1 do Pedro): oito pilares de espelho numa grade e o console MAIS, MENOS, ABRIR; o console gira tudo o que está em pé (o receptor sempre), o Peso no telhado afunda o pilar (não gira, a luz passa por cima); o dado no telhado barra a luz, o eco não; ABRIR: a Casa só abre o céu para a luz que chega ao disco da porta (DESIGN.md §216)
+    ...(CAP3 ? [buildC3Encharcada] : []), // FAIXA 4. ENCHARCADA (Fogo + Peso + Eco; máquina, a água; DEPOIS da s15 «Sozinha», que entra ANTES desta linha): a cisterna de três bacias; as comportas IGUAL só se abrem à luz do braseiro delas, no fundo; o fogo do dado se afoga (mede), o do eco não; o ralo de Peso leva a água que não volta; o Peso em J julga as três boias (DESIGN.md §215)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).

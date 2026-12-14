@@ -21,6 +21,8 @@ export type RenderOp =
   | [number, 'iron']
   // (DESIGN.md §180) a corrente de uma roda andando, a cada passo, por s segundos (como pesoRoda.ts chama `chainHold` a cada quadro)
   | [number, 'hold', number, number]
+  // (§215) a água correndo por s segundos ('comporta' ou 'ralo'), de um lado
+  | [number, 'agua', 'comporta' | 'ralo', number, number?]
   | [number, 'old', 'piece' | 'door' | 'error']
   // (o fim do capítulo 2, DESIGN.md §162) o 1º eco dos passos; a assinatura de uma face na troca
   | [number, 'echo', Parameters<Sfx['echoSteps']>[0]?]
@@ -59,8 +61,10 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
   list.sort((a, b) => a[0] - b[0]);
   let k = 0;
   let hold = { lv: 0, until: -1 };
+  const aguas: { k: 'comporta' | 'ralo'; until: number; pan: number }[] = [];
   const run = (t: number) => {
     if (t < hold.until) s.chainHold(hold.lv);
+    for (const a of aguas) if (t < a.until) s.aguaHold(a.k, a.pan);
     while (k < list.length && list[k][0] <= t + 1e-6) {
       const o = list[k++];
       switch (o[1]) {
@@ -111,6 +115,9 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'iron':
           p.nextIron = p.ac.currentTime;
+          break;
+        case 'agua':
+          aguas.push({ k: o[2], until: o[0] + o[3], pan: o[4] ?? 0 });
           break;
         case 'hold':
           hold = { lv: o[2], until: o[0] + o[3] };

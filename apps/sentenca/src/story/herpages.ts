@@ -518,6 +518,41 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p33',
+    where: 'Sempre Embaixo da Luz (cap. 3, s14; a 2ª folha NO CAMINHO, F3): em cima do banco de pedra ao sul, de frente para a luz (`FOLHA` e `PAGE` em c3sempreembaixo.ts)',
+    // (força 1, E2; HISTORIA.md F3 e E3. As duas primeiras linhas são as da bíblia (F3, «Uma voz repetiu...»); a 3ª diz O QUE ela disse, um bom
+    // dia, e por isso a folha não cola na fala que o jogador acabou de ouvir no poço (`voce ler perg`): sem ela, «uma coisa que eu disse» ao lado
+    // da voz do Escrivão viraria «ele repete as palavras dela» (força 2). A explicação fácil é o eco do poço (é o capítulo do eco: quem ouviu só
+    // repete); relida depois da nota, a voz que repete a dela pode ser a dela. O fio do capítulo: o «Dei bom dia» da p28 (às visitas que não
+    // respondem) volta aqui, devolvido, e só repetido; o humor seco de «Era só um bom dia». Nada do Escrivão por nome, nada da ponte. Medida:
+    // 10 / 9 / 8 linhas de 16 letras)
+    body: CAP3
+      ? [
+          T('Uma voz repetiu uma coisa que eu disse.', 'A voice repeated something I said.', 'Una voz repitió algo que dije.'),
+          T('Eu estava sozinha quando disse.', 'I was alone when I said it.', 'Estaba sola cuando lo dije.'),
+          T('Era só um bom dia.', 'All I said was good morning.', 'Era solo un buenos días.'),
+        ]
+      : [],
+  },
+  {
+    id: 'p34',
+    where: 'Encharcada (cap. 3, s16; o segredo do LANÇAR, DESIGN.md §215): no nicho alto e seco da gruta embaixo do passadiço sul, onde o eco do Contável lança o dado no pocinho (`PAGE` em c3encharcada.ts)',
+    // (força 0, E2: não fala do Escrivão. A folha do segredo do LANÇAR (HISTORIA.md G4, a 1ª das três aparições): ela conta o que viu, sem a palavra
+    // (LANÇAR se aprende pela demonstração, a borda do pocinho acendendo). É daqui que vem o nome da sala: «Saí encharcada» (Soaked / Empapada,
+    // docs/NOMES_SALAS.md); ela entrou na água para ver, como quem acha a folha. «Lá fora, moeda no poço era pedido» tem a forma da p29 («Lá fora,
+    // sino era domingo»): o lá fora dela lendo a Casa. ERRO PLANTADO, de leve: ela lê um poço dos desejos; é a lei de antes da pergunta (julgar era
+    // lançar, G4), o eco de um julgamento, que se repete («Olha. Joga outra vez.»: quem viu só repete). Relida no fim, a ironia de autor: o pedido dela
+    // (sair) é mesmo o que o lance faz (LANÇAR CASA solta todos); o jogo nunca diz, e a folha não empurra o final (não fala do dado dela nem de lançar
+    // nada). Nada do puzzle: nem comporta, nem nível, nem água que sobe. «Pocinho», o diminutivo dela (risquinho, pontinhos). Medida: 12 / 13 / 13)
+    body: CAP3
+      ? [
+          T('Um deles joga um dado num pocinho. Olha. Joga outra vez.', 'One of them throws a die into a little well. Looks. Throws again.', 'Uno de ellos tira un dado a un pocito. Mira. Vuelve a tirar.'),
+          T('Lá fora, moeda no poço era pedido.', 'Out there, a coin in a well was a wish.', 'Allá afuera, una moneda en el pozo era un deseo.'),
+          T('Fui ver de perto. Saí encharcada.', 'I went to look closer. Came out soaked.', 'Fui a mirar de cerca. Salí empapada.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

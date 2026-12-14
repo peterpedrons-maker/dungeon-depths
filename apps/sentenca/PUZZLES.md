@@ -1972,6 +1972,94 @@ num dos três pratos.
 - **A folha em segredo (texto e id do narrador):** o gancho está na sala (`FOLHA`, `PAGE = 'p32'`): no canto noroeste (à direita da entrada), no vão
   escuro embaixo da laje caída encostada na parede; pega-se de fora, pelo lado oeste da laje. É a **p32** (`story/herpages.ts`, narrador, 14/12; DESIGN.md §213).
 
+### Sala 60 (cap. 3, s16) — Encharcada — FAIXA 4 (Fogo, Peso e Eco; a máquina da água; `tools/verify_c3_encharcada.mjs`; `rooms/c3encharcada.ts`; `scene/encharcadaAgua.js`; DESIGN.md §215)
+- **A sala:** uma **cisterna**. Do patamar da entrada (embaixo do furo de luz), três **bacias** iguais, cavadas 2,5 m abaixo do passadiço, uma atrás
+  da outra: **C** (a mais perto), **B** (a do meio) e **A** (a do fundo). A água se mede em **marcas** de meio metro (sulcos nas paredes das bacias).
+  No começo: **A com 4 marcas, B vazia, C com 2**. O passadiço da **direita** leva à porta e à placa **J**, diante dela; o da **esquerda**, à placa do
+  ralo e, no fim, a uma escada que desce para dentro da água. No parapeito da direita, um **marco de pedra** por bacia: a boia da bacia sobe e desce um
+  ponteiro de ferro nas cinco marcas, e cada marco tem um **entalhe**: **A 2, B 2, C 1** (o que a porta pede).
+  - **As comportas IGUAL:** na parede entre A e B (**X**) e na parede entre B e C (**Y**), uma comporta no pé e, em cima, uma verga de pedra com
+    **IGUAL** talhado. A verga só se lê à luz do **braseiro de vigília** dela, no fundo da bacia de baixo (o de X no fundo de **B**; o de Y no fundo de
+    **C**), com a cesta na **marca UM**. Com a palavra acesa, a Casa a cumpre: a comporta sobe e a água passa da bacia mais cheia para a mais vazia
+    até as duas ficarem iguais.
+  - **O ralo (MENOS):** a placa de Peso no passadiço da esquerda (MENOS na parede atrás dela) levanta, por uma corrente, a tampa do ralo de **C**.
+    Aberta, a tampa só fecha quando C seca: **a água que o ralo leva não volta** (não há outra água na sala).
+- **As regras (nenhuma está escrita):**
+  - o **fogo do dado se afoga**: com a água na cesta, a chama some, a palavra apaga e a comporta fecha (no meio do caminho, se for o caso). O dado
+    de Fogo numa cesta debaixo da água não acende nada;
+  - o **fogo do eco não se afoga**: o eco não sente o mundo (não cai, não é sólido, não se molha). Recolhido com o DE NOVO numa cesta debaixo da
+    água, o eco ARDE lá embaixo e a comporta abre;
+  - por isso **o dado mede**: com a cesta seca, a água entra até cobri-la (a marca UM) e a comporta fecha ali.
+- **O julgamento:** o dado de **Peso na placa J**, com a água parada. Os três ponteiros nos entalhes: a porta abre. Senão, **a Casa recusa** (o
+  escuro; as bacias voltam a 4, 0 e 2, o eco se desfaz, o dado volta à mão).
+- **Solução** (a água: A / B / C, em marcas):
+  1. Com o **Fogo**, atire o dado na cesta de **Y** (no fundo de C, debaixo da água): nada acende. (4 / 0 / 2)
+  2. Escolha **DE NOVO** e **recolha**: o eco arde debaixo da água, IGUAL acende, B e C ficam iguais. (4 / 1 / 1)
+  3. Com o **Fogo**, atire o dado na cesta de **X** (no fundo de B: a água de B já a cobre): nada acende.
+  4. Escolha **DE NOVO** e **recolha**: o eco passa para X (Y fecha); A e B ficam iguais. (2,5 / 2,5 / 1)
+  5. Com o **Peso**, ponha o dado na **placa do ralo**: C seca. (2,5 / 2,5 / 0) **Recolha.**
+  6. Com o **Fogo**, atire o dado na cesta de **Y** (agora seca): IGUAL acende e a água passa de B para C até afogar a cesta (a marca UM); com o eco
+     segurando X aberta, A e B descem juntas. (**2 / 2 / 1**) **Recolha.**
+  7. Com o **Peso**, ponha o dado em **J**: a porta abre.
+- **Como se pensa:** há 6 marcas de água e a porta pede 5: o ralo tem de levar **exatamente uma**, e ele leva tudo o que C tem. Então C precisa ficar
+  com uma marca antes do ralo, passando a outra para B, e isso só se faz abrindo Y com a cesta de C debaixo da água: só o eco. Depois, B e A têm de se
+  igualar (X, com B já cobrindo a cesta de X: o eco de novo), e no fim C precisa de uma marca outra vez: a cesta seca de Y, com o DADO, mede
+  exatamente uma; com o eco ainda em X, a marca sai de A e de B juntas.
+- **A ideia:** o jogador supõe que a água apaga o fogo (e esvazia C para chegar ao braseiro afogado: a água perdida não volta) e que IGUAL deixa
+  sempre igual. As duas caem: o fogo do eco arde debaixo da água, e o do dado mede. A ordem importa (Y antes de X; o ralo no meio; a medida por último,
+  com o eco ainda segurando X).
+- **Custo de chutar:** o plano mais curto é **único** (9 ações); dos 7457 estados da sala, só 379 ainda chegam à porta: esvaziar C primeiro, acender
+  X com o dado primeiro ou igualar A e B primeiro já não têm volta (só a recusa recomeça). O plano ao acaso de 9 ações: 1 em ~459 mil; o andarilho cego,
+  ~34 h; quem sabe as regras e só tenta, ~18 h (36 vezes o pensar, ~30 min). O elo mais fraco: quem chegou a 2,5 / 2,5 / 0 com o eco em X e não sabe que
+  o dado mede ainda leva ~20 min tentando.
+- **Palavras:** nenhuma exigida (IGUAL e MENOS se aprendem pelo que fazem).
+- **O SEGREDO (o pocinho e LANÇAR; HISTORIA.md G4):** no fim do passadiço da esquerda, a escada desce para dentro da água: a água de A entra por
+  um arco no pé da parede e enche a escada e a gruta embaixo do passadiço. Com A na **marca UM** ou abaixo, dá pé: lá embaixo, o **eco de um
+  Contável** lança um dado num **pocinho**, e **LANÇAR** (IR + DADO), talhado na pedra da boca do poço, acende quando o dado cai na água. Para baixar
+  A: Fogo em X (B seca: mede uma marca), DE NOVO (o eco iguala A e B), Fogo em Y, DE NOVO (o eco passa para Y), Peso no ralo (C, e com ela B, escoam),
+  recolher, Fogo em X, recolher (A cai na marca UM). Num nicho alto e seco da gruta, **a folha dela** (`PAGE = 'p34'`; o texto é do narrador). Quem
+  desce gasta a água de A: depois, a recusa (o Peso em J) recomeça a sala; o segredo achado fica. Se a água de A subir com o jogador lá embaixo, a
+  Casa o devolve à entrada.
+
+### Sala 59 (cap. 3, s15) — Sozinha — FAIXA 4 (máquina: a luz do furo, a ideia 1 do Pedro; Peso e Eco; `tools/verify_c3_sozinha.mjs`; `rooms/c3sozinha.ts`; `scene/sozinhaLuz.js`; DESIGN.md §216)
+- **A sala:** entra-se pelo norte. Logo à frente, um pouco à esquerda, cai a luz do **furo** (o canto sudeste da face 5) num **receptor**: um espelho
+  inclinado num pilar sem telhado, que deita a luz na altura dos olhos. A porta fica na parede da direita, no meio, com um **disco de bronze**, na
+  mesma fileira do furo. Pela sala, **oito pilares de espelho** numa grade de 2,25 m (as juntas do chão desenham a grade): cada um tem um espelho de
+  duas caras entre duas hastes e, em cima, um **telhado** de pedra com um friso de bronze na linha do espelho. No meio da fileira do furo, um
+  **estrado** com escada pelo norte e, nele, o **console**: três teclas com os glifos **MAIS**, **MENOS** e, separada, **ABRIR**. A coluna do console
+  fica bem na linha entre o furo e a porta.
+- **Os pilares, de quem entra (o furo à frente-esquerda):** P1 entre o receptor e o estrado, na fileira do furo; P2 logo ao sul de P1; P3 logo ao
+  sul do receptor; P4 ao sul de P3, perto da parede do fundo; P5 na fileira sul, logo depois do estrado; P6 no fim dessa fileira; P7 ao norte de P6,
+  na fileira do furo, entre o estrado e a porta; P8 lá no canto norte, perto da porta. (No jogo eles não têm nome.)
+- **O que se aprende fazendo:** no começo o céu está aberto e a luz mostra a lei do espelho: o receptor manda a luz para o fundo da sala, P3 a vira
+  para a porta, P2 a vira de novo para o fundo e ela bate na parede (uma mancha queimada). **MAIS e MENOS giram 45° tudo o que está em pé**, o
+  receptor junto (ele não tem telhado: gira sempre). O **dado de Peso no telhado** de um pilar o **afunda**: ele desengata (não gira mais) e desce
+  abaixo da luz. Qualquer mudança na máquina **fecha a tampa do furo**: a luz some.
+- **O julgamento:** **ABRIR**. A Casa só abre o céu se a luz, como a máquina está, chegaria ao disco; senão, recusa (o escuro; os espelhos voltam ao
+  começo, o dado à mão, o eco se desfaz, e o céu reabre com a luz do começo).
+- **Solução:**
+  1. O caminho: a coluna do console barra a linha reta. A luz tem de sair do receptor para a porta, bater em **P1** («\», vira para o fundo), em
+     **P2** («\», vira para a porta), correr a fileira sul **por cima de P5** (afundado), bater em **P6** («/», vira para o norte) e em **P7** («/», vira
+     para a porta) e chegar ao disco.
+  2. **O giro:** o receptor está virado para o fundo e precisa de dois MAIS (ou seis MENOS). Todos os espelhos começam em «\»: P1 e P2 já estão certos;
+     P6 e P7 precisam virar «/», que é exatamente o que dois MAIS fazem com eles. Então P1 e P2 têm de ficar **seguros** durante o giro.
+  3. O **dado de Peso no telhado de P1**; com a face **DE NOVO** na mão, **recolher**: o **eco** fica em P1 e o segura afundado.
+  4. O **dado de Peso no telhado de P2**.
+  5. Subir ao estrado e apertar **MAIS** duas vezes (o receptor aponta a porta; P6, P7 e os outros viram; P1 e P2 não).
+  6. **Recolher** o dado (P2 sobe).
+  7. Do estrado (o canto sudeste alcança), o **dado de Peso no telhado de P5**; com o DE NOVO na mão, **recolher**: o eco passa para P5 (P1 sobe,
+     já no giro certo) e o dado volta à mão.
+  8. **ABRIR**: o céu abre, a luz corre o caminho e acende o disco; a porta sobe.
+- **A ideia:** (1) o console não escolhe pilar: **o peso é o que escolhe**, segurando o que não deve girar (e o receptor não se segura); (2) **o dado
+  barra a luz, o eco não**: o telhado afundado põe o dado bem na altura da luz, e o eco, que é de pontos de luz, deixa passar. A luz do começo já
+  corre pela fileira de P2: «afundar P2 e P5» parece o caminho e pede dois afundados, o dado e o eco; com o dado barrando, ele não existe (e, com os
+  dois barrando, não haveria caminho nenhum: o eco não é sólido é a pista que fecha a conta). O eco faz duas coisas, uma depois da outra: segura P1 no
+  giro e deixa a luz passar por P5.
+- **Custo de chutar:** 1 em ~37 mil configurações (o giro do receptor, de cada espelho, e onde estão o dado e o eco); ~60 s por tentativa (as
+  caminhadas, os pesos, os giros, o escuro). Quem não traça a luz e prova as combinações retas: ~51 h. O elo mais fraco: quem achou os dois
+  caminhos e não pensou que o dado barra monta a tentadora (os dois jeitos) e a certa com o dado em P5: ~3 a 6 min, depois de ter feito quase tudo.
+- **Palavras:** MAIS, MENOS e ABRIR (do cap. 1), talhadas em cima das teclas; o efeito mostra o que querem dizer. Nenhuma palavra nova.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

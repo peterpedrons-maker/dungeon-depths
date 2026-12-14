@@ -182,6 +182,25 @@ do que se escreve e responde quantas pedras há nos nichos desses pontos; o do m
 esquerda da direita (PENA, DIZER), cruzando as respostas. As oito tampas pedem a conta. Faixa 4, sem o dado; colisão sem buraco; o corredor da s12
 chega nela. **Falta:** a arte (cenógrafo), a legenda e a folha em segredo `p32` (narrador), os sons (sonoplasta), o Pedro andar nas duas (s12 e s13).
 
+**Feito (14/12, DESIGN §214): a s14 «Sempre Embaixo da Luz», o 3º respiro do cap. 3, só com `?cap3=1`** (`rooms/c3sempreembaixo.ts`; link
+`?cap3=1&ir=sempreembaixo`; cenógrafo). O fundo do poço do eco: o tambor de cantaria, a rocha até o teto e a coluna de luz do furo do meio da face 5;
+a entrada e a saída a -44, com escadas até o chão (-46); o banco de frente para a luz com a folha `p33` (provisória); a voz do Escrivão em eco
+(`voce ler perg`) e ele atravessando a ponte lá em cima, em contraluz; a escada de serviço até a ponte (a grade fechada: o atalho fica para
+depois). Colisão sem buraco. **Falta:** o texto da folha e a legenda (narrador), a voz em eco e os passos dele (sonoplasta), ligar o atalho, o Pedro andar nela.
+
+**Feito (14/12, DESIGN §216): a s15 «Sozinha», a máquina de espelhos (a ideia 1 do Pedro), só com `?cap3=1`** (`rooms/c3sozinha.ts`; PUZZLES.md
+Sala 59; `verify_c3_sozinha`; link `?cap3=1&ir=sozinha`). A luz do furo (o canto sudeste da face 5) cai no receptor; oito pilares de espelho numa grade
+e o console MAIS, MENOS, ABRIR: o console gira tudo o que está em pé, o Peso no telhado afunda o pilar (não gira; a luz passa por cima), o dado
+no telhado barra a luz e o eco não; ABRIR: a Casa só abre o céu para a luz que chega ao disco. Faixa 4, 1 em ~37 mil; colisão sem buraco.
+**Falta:** a arte (cenógrafo: o frio, a rocha, a tampa do furo, a luz que anda), a legenda (narrador), os sons (sonoplasta), o Pedro andar nela.
+
+**Feito (14/12, DESIGN §215): a s16 «Encharcada», a cisterna, só com `?cap3=1`** (`rooms/c3encharcada.ts`; PUZZLES.md Sala 60;
+`verify_c3_encharcada`; a água em `scene/encharcadaAgua.js`; link `?cap3=1&ir=encharcada`). Três bacias (4, 0, 2 marcas); as comportas IGUAL só se
+abrem à luz do braseiro delas, no fundo das bacias; o fogo do dado se afoga (e por isso mede), o do eco não (arde debaixo da água); o ralo de Peso leva
+a água que não volta; o Peso em J julga as três boias (2, 2, 1). Plano único de 9 ações; faixa 4 (nota 13). O segredo do LANÇAR: com A baixa, a
+escada desce à gruta, onde o eco de um Contável lança um dado no pocinho e LANÇAR acende; a folha `p34`. Colisão sem buraco (também com a gruta).
+**Falta:** a arte (cenógrafo), a legenda e a folha `p34` (narrador), a água e o fogo afogado no som (sonoplasta), o Pedro andar nela.
+
 **Feito (13/12, DESIGN §202): a arte das s6, s7 e s8 do cap. 3, o começo e o fim do painel de cravos e o andar dos ecos** (cenógrafo): as três no
 azul frio do capítulo (as tochas de decoração saíram); s6 com as lajes claras e a fuligem que lê pelas janelas e as lamparinas que se apagam com
 fumaça; s7 com as casas de pontos talhadas, a resposta que se junta e desmancha em pó e as quatro pedras em seixos claros; s8 com a casa rebocada

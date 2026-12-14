@@ -381,6 +381,7 @@ folha da chave do Museu (cap. 2); a chave no cinto fica.
 | 3 (5) | a galeria longa de eco (A Varanda) | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco. Pensamento do jogador: «Ele de novo.» (só o reconhece de antes; força 0, não sobe a cena) | | 1 |
 | 3 (7) | Arrepio, a folha p30 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Achei a minha letra numa parede. Não lembro de ter escrito.»: relida depois da nota, a letra dela que ela não lembra de ter escrito, e o Escrivão que escreve a giz nas paredes; antes, a explicação fácil é a 1ª passagem dela («de novo», o relato). A legenda da sala, «Corrente de ar.», desfaz o arrepio a seco | | 1 |
 | 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
+| 3 (14) | Sempre Embaixo da Luz, a folha p33 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. Era só um bom dia.»: sozinha, o eco do poço; o «bom dia» a separa da fala dele que acabou de ecoar ali (sem ele, seria força 2). Relida depois da nota, a voz que repete a dela pode ser a dela. O pensamento «Nem parou.», quando ele some, não sobe a cena | | 1 |
 | 4 (12) | o Arquivo na rocha | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; a chave à vista; o dado olha muito tempo e fica quieto quando ele vai | | 3 |
 | 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
 | 5 (8) | numa porta | espera; não some quando ele chega perto. O dado: `eu lembrar ele` | | depois da nota |
@@ -583,6 +584,30 @@ folhas muda.
   |---|---|---|
   | Arrumei um canto embaixo da pedra caída. / Deixo a vela acesa para não acordar no escuro. / No fundo, ainda acho que alguém vem me buscar. | I made myself a corner under the fallen stone. / I leave the candle lit so I don't wake in the dark. / Deep down, I still think someone's coming for me. | Me armé un rincón debajo de la piedra caída. / Dejo la vela encendida para no despertar a oscuras. / En el fondo, todavía creo que alguien vendrá a buscarme. |
 
+  A 2ª folha **no caminho**, **p33** (s14 «Sempre Embaixo da Luz», em cima do banco, de frente para a luz; narrador, 14/12, `DESIGN.md` §214;
+  **força 1**, na tabela E3). As duas primeiras linhas são as da bíblia (acima); a 3ª diz o que ela disse, um bom dia, para a folha não colar na
+  fala que o jogador acabou de ouvir no poço (`voce ler perg`): sem ela, «uma coisa que eu disse» ao lado da voz do Escrivão viraria «ele repete as
+  palavras dela» (força 2). A explicação fácil é o eco do poço; relida depois da nota, a voz que repete a dela pode ser a dela. O «Dei bom dia» da
+  p28 volta, devolvido e só repetido. É dela que vem o nome da s15, «Sozinha». Medida: 10 / 9 / 8.
+
+  | pt | en | es |
+  |---|---|---|
+  | Uma voz repetiu uma coisa que eu disse. / Eu estava sozinha quando disse. / Era só um bom dia. | A voice repeated something I said. / I was alone when I said it. / All I said was good morning. | Una voz repitió algo que dije. / Estaba sola cuando lo dije. / Era solo un buenos días. |
+
+  A 5ª em segredo, **p34** (s16 «Encharcada», no nicho alto e seco da gruta do segredo do LANÇAR, G4; narrador, 14/12, `DESIGN.md` §215; força 0).
+  Ela conta o que viu sem a palavra (LANÇAR se aprende pela demonstração). É dela que vem o nome da sala («Saí encharcada»). A forma da p29 («Lá
+  fora, sino era domingo»). **Erro plantado, de leve:** ela lê um poço dos desejos; é o eco de um julgamento da lei de antes da pergunta (julgar era
+  lançar), que se repete. Verdade de autor, que o jogo nunca diz: o pedido dela, sair, é o que o lance faz (LANÇAR CASA). A folha não empurra o final
+  (nada do dado dela, nada de lançar nada). Medida: 12 / 13 / 13.
+
+  | pt | en | es |
+  |---|---|---|
+  | Um deles joga um dado num pocinho. Olha. Joga outra vez. / Lá fora, moeda no poço era pedido. / Fui ver de perto. Saí encharcada. | One of them throws a die into a little well. Looks. Throws again. / Out there, a coin in a well was a wish. / I went to look closer. Came out soaked. | Uno de ellos tira un dado a un pocito. Mira. Vuelve a tirar. / Allá afuera, una moneda en el pozo era un deseo. / Fui a mirar de cerca. Salí empapada. |
+
+  **Os textos das salas 14 a 16 (narrador, 14/12; `DESIGN.md` §214 a §216):** legendas «Tudo acaba aqui embaixo.» (s14: a água, a luz, os pedaços
+  da ponte e ele), «Ninguém em casa.» (s15: o fio da casa do capítulo, conversa com o nome) e «Úmido até os ossos.» (s16: o clima no corpo, como o
+  nome); pensamentos «Nem parou.» (s14, quando o Escrivão some na ponte, se o jogador olhou para ele; força 0: nada do que ele é) e «Desta vez, a luz
+  veio.» (s15, quando a porta sobe, depois de aceito: o fio da luz, «Luz, lá no fim. Longe demais.» e «Agora a luz está perto. O chão, não.»).
   **Os textos das salas 9 a 11 (narrador, 13/12; `DESIGN.md` §208):** legendas «Nem cá, nem lá.» (s9), «Deixaram a luz acesa.» (s10), «Lá
   embaixo, umas luzes.» (s11); pensamentos «Acaba no meio. Como as frases dela.» (s9, na ponta do pilar, diante do vão), «Parece contente de me
   ver.» (s10, quando o Contador acaba de dizer o número dele: a leitura errada do jogador, ele fica contente com a conta) e «O estômago ficou lá em

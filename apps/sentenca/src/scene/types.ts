@@ -94,10 +94,12 @@ export interface Ctx {
   // 'altarCrack' / 'altarPush' = a pedra do altar do Tribunal racha / é empurrada (DESIGN.md §77)
   // `at` (opcional, local da sala) = de onde vem o som: ele sai do lado dele (os sinos de «Domingo», a ponte, a laje; §200)
   // `vol` (opcional, 1 = o de sempre) = o volume: a sala o dá pela distância nos sons pequenos de ambiente (as gotas, a ronda de «Cinzas»; §212)
-  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino' | 'drawbridge' | 'slab' | 'giz' | 'altarGlow' | 'casaRisco' | 'memoria' | 'gota' | 'ecoFala' | 'vento', key?: string, at?: THREE.Vector3, vol?: number): void;
+  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino' | 'drawbridge' | 'slab' | 'giz' | 'altarGlow' | 'casaRisco' | 'memoria' | 'gota' | 'ecoFala' | 'vento' | 'escrivao' | 'maquina' | 'cisterna', key?: string, at?: THREE.Vector3, vol?: number): void;
   // (DESIGN.md §180) a corrente de uma RODA correndo (pesoRoda.ts): chamar a cada quadro em que ela anda, com a velocidade (0..1); parar de chamar
   // ao parar. Várias rodas no mesmo quadro: vale a mais depressa (é um laço só)
   chain?(level: number): void;
+  // (§215) a água correndo neste quadro (chamar a cada quadro em que ela anda): por uma comporta ou pelo ralo; `at` = de onde (o lado)
+  agua?(kind: 'comporta' | 'ralo', at?: THREE.Vector3): void;
   // a luz que escreve uma frase acesa passou pelo símbolo i de n (`at` = onde ele está, local da sala): a nota que acompanha a onda (§60)
   glyphLight?(i: number, n: number, at: THREE.Vector3): void;
   // pegou a gema `id` (story/gems.ts) que estava em `at` (local da sala): toca a cena da gema e ela vai para o fundo do caderno; `cap` = a

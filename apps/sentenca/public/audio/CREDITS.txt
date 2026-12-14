@@ -46,7 +46,7 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     (metal_hit 01, 03, 04, 05), o grampo solto caindo (metal_falling_02), a
     pedra rachando (rock_breaking_02) e o baque fundo (hit_02) das lajes
     batendo no fundo do fosso.
-  - Metal footsteps on concrete: o peso do passo no degrau (bota em concreto).
+  - Metal footsteps on concrete — Thimras: o peso do passo no degrau (bota em concreto).
   - Fantozzi's Footsteps (Grass/Sand & Stone) — Fantozzi, recortados por
     qubodup: os passos em pedra, degrau e entulho (sapato em pedra).
   - Drawing with chalk: giz riscando pedra.
@@ -149,6 +149,43 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     são misturas, no motor, de gravações que já estavam aqui (Fantozzi, LEGIT Audio,
     AntumDeluge, Kenney, Independent.nu/qubodup, ceoxblackj, o giz, a borracha, o
     toque do Eco do rubberduck e o vento de Tsorthan Grove).
+  A sala 14 do capítulo 3, «Sempre Embaixo da Luz» (DESIGN.md §214):
+  - Os passos do Escrivão no tabuleiro da ponte, lá em cima (esc_passo.mp3): dois
+    passos de bota em concreto do Metal footsteps on concrete (Thimras, CC0,
+    https://opengameart.org/content/metal-footsteps-on-concrete; o 4º e o 5º passos
+    da gravação), um pouco mais graves.
+  - A fala dele chegando de longe e a volta dela no poço (o giz de sempre, abafado
+    e no eco do poço), as gotas de 24 m, o vento no furo e o tubo soando (a garrafa
+    soprada do FluidR3_GM), a alça do lampião rangendo (as dobradiças de qubodup) e
+    o grão que cai da ponte (as pedras do rubberduck) são misturas, no motor, de
+    gravações que já estavam aqui.
+  A sala 15 do capítulo 3, «Sozinha» (DESIGN.md §216), a máquina de espelhos, só de
+  pacotes CC0 que já estavam aqui:
+  - O eixo andando um dente (maq_giro.mp3): a catraca da garagem de bart (68 Workshop
+    Sounds, ratchet2, mais lenta), o pedregulho arrastado de themightyglider (Moving
+    Boulder), as travas de bmaczero (Mechanical Sounds: lightclunk1, clank1) e o grave do
+    pedregulho de themightyglider.
+  - A tecla de pedra do console (maq_tecla.mp3): a trava de bmaczero (lightclunk2) e o
+    golpe surdo da garagem de bart (clink thud).
+  - A tampa do furo correndo (maq_tampa.mp3): o arrasto de pedra de AntumDeluge
+    (scrape-2), a porta de pedra de bonebrah, o ferro arrastado da garagem de bart (a
+    cinta), a trava de bmaczero e o pedregulho de themightyglider.
+  - O pilar afundando e subindo (a placa do Peso e o trinco da Kenney), a luz chegando
+    a cada espelho (a harpa e as cordas do FluidR3_GM) e o disco acendendo (o sino de
+    bronze de «Domingo», grave e sem o golpe, o violoncelo e a harpa do FluidR3_GM) são
+    misturas, no motor.
+  A sala 16 do capítulo 3, «Encharcada» (DESIGN.md §215), a cisterna, só de pacotes CC0
+  que já estavam aqui:
+  - A água correndo pela comporta e pelo ralo (agua_corre.mp3, laço): os laços de água
+    1 e 3 do 100 CC0 SFX #2 (rubberduck), mais lentos.
+  - O fogo do dado se afogando (afoga.mp3): o passo molhado do rubberduck (a água
+    entrando na cesta), três chiados do Steam Release Sounds (o vapor) e a lufada do
+    Fire Staff da LEGIT Audio ao contrário (a chama sugada).
+  - A comporta subindo e descendo (a porta de pedra de bonebrah e as linguetas de
+    bmaczero), a tampa do ralo (o guincho de corrente de bart, a lingueta e a sapata de
+    ferro), as boias (as dobradiças de qubodup), as gotas e o dado do Contável caindo no
+    pocinho (as gotas grandes de ceoxblackj, as pedras do rubberduck, a harpa e as cordas
+    do FluidR3_GM) são misturas, no motor.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

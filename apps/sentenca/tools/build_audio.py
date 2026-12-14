@@ -802,6 +802,61 @@ if want('casa_risco'):
     grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_04.ogg', af=rate(1.5, 'highpass=f=900,lowpass=f=7000'))), 0, 0.1)
     wr(cut(mix((nrm(stroke), 0.008, 0), (nrm(bite), 0, -3), (nrm(mass), 0, -14), (nrm(grit), 0.42, -20)), 0.85, 0.25), 'casa_risco', peak=-3)
 
+# 11ª leva (cap. 3, «Sempre Embaixo da Luz», DESIGN.md §214): O PASSO DO ESCRIVÃO no tabuleiro da ponte, 18 m acima (~0,95 s: o pé esquerdo em 0,
+# o direito em 0,5). Bota em concreto (Metal footsteps on concrete, Thimras, CC0: os passos 4 e 5 da gravação, não o que vai no degrau do
+# jogador), um pouco mais grave e sem o agudo; NÃO é o sapato de couro em pedra (Fantozzi) do jogador nem o da ronda dela em «Cinzas»
+# (HISTORIA.md E2: nada no som dele lembra a que veio antes). O motor abafa mais, põe longe e no eco do poço
+if want('esc_passo'):
+    # (os passos da gravação vêm a cada ~0,32 s: cada um é cortado em 0,28 s, antes do ataque do seguinte)
+    st = [fade(trim(rd(MS, t0, 0.42, rate(0.9, 'highpass=f=60,lowpass=f=3000')))[:int(0.28 * SR)], 0.002, 0.1) for t0 in (0.89, 1.22)]
+    wr(mix((nrm(st[0]), 0, 0), (nrm(st[1]), 0.5, -1)), 'esc_passo', peak=-3, br='48k')
+
+# 12ª leva (cap. 3, «Sozinha», DESIGN.md §216): A MÁQUINA DE ESPELHOS. Só ferro, pedra e engrenagem (das gravações da 1ª, 2ª e 5ª levas: a catraca
+# e a garagem de bart, os mecanismos de bmaczero, os arrastos de AntumDeluge, a porta de pedra de bonebrah, o pedregulho de themightyglider).
+# O GIRO (~0,9 s): MAIS ou MENOS, o eixo embaixo do chão anda um dente (45°): a trava solta, a catraca corre (mais lenta: dentes grandes), o tambor
+# de pedra raspa embaixo (o pedregulho arrastado de themightyglider) e o dente assenta com o grave da máquina inteira. Sempre o mesmo, quantos pilares girem (não dá dica)
+if want('maq_giro'):
+    rat = fade(rd(wsh('ratchet2'), 0.58, 0.38, rate(0.72, 'highpass=f=120,lowpass=f=5000')), 0.01, 0.12)
+    grind = fade(rd(p('move_boulder.ogg'), 0, 0.46, rate(0.7, 'highpass=f=60,lowpass=f=1500')), 0.04, 0.2)
+    catch = fade(atk(rd(MB('lightclunk1'), af=rate(0.8, 'lowpass=f=4000'))), 0, 0.08)
+    seat = fade(atk(rd(MB('clank1'), af=rate(0.75, 'highpass=f=70,lowpass=f=3000'))), 0, 0.25)
+    body = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=220')), 0.003, 0.25)[:int(0.4 * SR)]
+    wr(cut(mix((nrm(catch), 0, -8), (nrm(rat), 0.04, 0), (nrm(grind), 0.02, -9), (nrm(seat), 0.5, -3), (nrm(body), 0.5, -12)), 0.95, 0.3), 'maq_giro', peak=-3)
+# A TECLA (~0,35 s): o bloco de pedra afunda no console de ferro e a lingueta de baixo estala. Igual para MAIS, MENOS e ABRIR (o motor só deixa o
+# ABRIR um pouco mais grave: ninguém sabe, pela tecla, o que a Casa vai dizer)
+if want('maq_tecla'):
+    clk = fade(atk(rd(MB('lightclunk2'), af=rate(0.9, 'highpass=f=150,lowpass=f=5500'))), 0, 0.1)
+    thd = fade(atk(rd(wsh('clink thud'), af=rate(0.8, 'highpass=f=80,lowpass=f=3000')))[:int(0.19 * SR)], 0, 0.08)  # (só o 1º golpe)
+    wr(cut(mix((nrm(clk), 0, 0), (nrm(thd), 0.012, -7)), 0.38, 0.12), 'maq_tecla', peak=-3)
+# A TAMPA DO FURO (~1,1 s): a laje cintada de ferro corre dentro do tubo (o arrasto de pedra, a porta de pedra por baixo, a cinta de ferro raspando)
+# e encosta (o mecanismo e o grave). O motor a toca mais depressa para fechar (0,5 s) e como está para abrir (0,9 s)
+if want('maq_tampa'):
+    scr = fade(rd(p('scrape-2.ogg'), 0.1, 0.85, rate(0.8, 'highpass=f=90,lowpass=f=3500')), 0.06, 0.2)
+    door = fade(rd(p('stone_door.ogg'), 0.25, 0.85, rate(0.85, 'highpass=f=50,lowpass=f=2200')), 0.08, 0.2)
+    band = fade(rd(wsh('dragging metal'), 4.1, 0.7, rate(0.8, 'highpass=f=300,lowpass=f=4500')), 0.08, 0.2)
+    stop = fade(atk(rd(MB('lightclunk1'), af=rate(0.7, 'lowpass=f=3000'))), 0, 0.1)
+    body = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=260')), 0.003, 0.25)[:int(0.4 * SR)]
+    wr(cut(mix((nrm(scr), 0, -2), (nrm(door), 0.03, -4), (nrm(band), 0.05, -13), (nrm(stop), 0.86, -4), (nrm(body), 0.86, -9)), 1.15, 0.25), 'maq_tampa', peak=-3)
+
+# 13ª leva (cap. 3, «Encharcada», DESIGN.md §215): A CISTERNA. A ÁGUA CORRENDO pela comporta aberta, de uma bacia para a outra (laço de 12 s): os dois
+# laços de água que ainda não estavam no jogo e o que já dá o escorrer do capítulo 2 (100 CC0 SFX #2, rubberduck), um pouco mais lentos (a água
+# mais funda e mais pesada), sem o agudo. O motor toca o mesmo laço, mais grave e abafado, no ralo. O mesmo som para qualquer nível (não dá dica)
+if want('agua_corre'):
+    a = rd(C2 + '/sfx100v2_loop_water_01.ogg', 0, None, rate(0.85, 'highpass=f=120,lowpass=f=4500'))
+    b = rd(C2 + '/sfx100v2_loop_water_03.ogg', 0, None, rate(0.85, 'highpass=f=120,lowpass=f=4500'))
+    wr(loop(xcat([rmsn(a), rmsn(b)], 0.8), 12, 1.5), 'agua_corre', peak=-3, br='48k')
+# O FOGO DO DADO SE AFOGANDO (~1,6 s): a água entra na cesta (o passo molhado do rubberduck, mais grave), a brasa chia e vira vapor (os chiados de
+# vapor, o 1º, mais grave) e a chama é sugada (a lufada do Fire Staff da LEGIT Audio ao contrário, como o `burnout`). Só o fogo do DADO: o do eco não
+# se molha, e a sala não o toca
+if want('afoga'):
+    slap = fade(trim(rd(f'{C2}/sfx100v2_footstep_wet_01.ogg', af=rate(0.8, 'highpass=f=250,lowpass=f=6000'))), 0, 0.15)[:int(0.35 * SR)]
+    sh = lambda m, r, lp: trim(rd(p('x', 'steam_hisses', f'steam hisses - Marker #{m}.wav'), 0.0, 0.95, rate(r, f'highpass=f=600,lowpass={lp}')))
+    hiss = fade(sh(1, 1.0, 'f=9000'), 0.01, 0.3)
+    tail = fade(sh(2, 0.75, 'f=6000'), 0.05, 0.6)  # (o vapor continua saindo, mais baixo)
+    last = fade(sh(4, 0.6, 'f=4500'), 0.1, 0.7)
+    suck = fade(rd(fst(11), 0, 0.6, 'highpass=f=80')[::-1].copy(), 0.2, 0.02)
+    wr(cut(mix((nrm(slap), 0, -6), (nrm(hiss), 0.02, 0), (nrm(tail), 0.3, -6), (nrm(last), 0.7, -12), (nrm(suck), 0.05, -10)), 2.0, 0.5), 'afoga', peak=-3)
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 60),          # C2..C4  graves longos

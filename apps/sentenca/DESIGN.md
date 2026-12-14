@@ -34,7 +34,7 @@ substituir uma antiga.
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
-| o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)** | |
+| o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -10682,3 +10682,276 @@ fenda e baixo embaixo da abóbada, e o eco do alto, `quarto.shaft` 0,3 em 0,14 s
   «VERDADE» e «BOATO» ao lado de «MENTIRA» (o mesmo desenho, só a moldura ⊓ de diferença), o canal `deducao` (o par se deduz pelo par). Lá ela não
   aponta ninguém, e chega no fecho do capítulo do boato. MENTIRA tem os pontos de BOATO (1, 3, 5, simétricos): quem a escrever para um eco daqui
   recebe a mesma resposta dos três (TRÊS), então mesmo que alguém a copie do caderno depois, ela não separa o mentiroso.
+
+## 214. Sempre Embaixo da Luz: a s14 do capítulo 3, o fundo do poço (cenógrafo, 14/12)
+
+O 3º respiro do capítulo, sem puzzle, só com `?cap3=1` (`rooms/c3sempreembaixo.ts`; link de teste `?cap3=1&ir=sempreembaixo`). Na planta aprovada
+(`docs/cap3/planta.md`, linha 14): o fundo do poço do eco, a caixa (82,5; 122) a (93,5; 133), o chão a -46, entra-se a -44 pelo norte (do corredor da
+s13) e sai-se a -44 pelo leste (para a s15); o furo do meio da face 5 em (88; 127,5), 24 m acima do chão; a ponte 5→6 corta o alto, 18 m acima.
+`JOGO3['14']` em `planta_cap3.py` (origem (88; 124), giro S, porta `L -4`, entrada `F 0`); `planta_cap3 --checar` sem problema, os 16 do jogo
+batendo com a planta.
+
+**A intenção.** O lugar de parar e olhar para cima (planta §5, item 6), a rima do Poço do começo («Embaixo da Luz»): lá ele acorda embaixo da luz
+e o Escrivão olha da mureta; aqui ele chega ao fundo de outro poço, a luz cai do furo do meio, e o Escrivão passa lá em cima, na ponte por onde ele
+passou. Clima: frio, alto, silencioso; o ponto focal é a coluna de luz; o segundo, a ponte.
+
+**O lugar (o que foi feito).**
+- **O tambor de cantaria** (8,5 m, de -46 a -37,5): a obra assentou o fundo do poço; 40 gomos com a textura correndo pelo arco, rodapé, uma fiada
+  no meio (parte os 8,5 m) e a cornija onde a obra acaba. Daí para cima, **a rocha** até o teto (o ressalto de 20 cm com a cornija: «a obra cede
+  para a rocha»). Na boca (o retângulo da ponte, x -5,5 a 6,8 e z -1 a 3), o tambor é cheio de cantaria até o alto dele (três fatias, com o vão do
+  corredor da s13 no meio).
+- **A entrada**: a parede reta no vão norte, o patamar (y 2) e a **escada do oeste**, onze degraus encostados no tambor (mais largos embaixo), com
+  parapeito e mureta de capa inclinada; o pé dela (2,7 m da parede, virado para o sul) dá na luz.
+- **A saída**: o vão reto na parede leste (a porta em z -4, -44), o patamar e a **escada do leste** (sobe do chão para o leste, muretas dos dois
+  lados). Fechada sem a s15 na planta; aberta com ela (`seguinte`).
+- **A escada de serviço** (planta §6): 66 consolas, uma volta inteira na parede, do patamar da porta (y 2) ao patamar do portão da ponte (y 17,8,
+  o de `c3ponte.ts`); embaixo, os degraus assentam num pé de cantaria; em cima, consolas de pedra lavrada com mísula. **A grade do pé fica
+  fechada** (corrente e cadeado): o atalho não está ligado (ver «Riscos»).
+- **O furo**: o aro de pedra lavrada (o mesmo de todos), r 0,5 como os do capítulo, num funil raso do teto; o tubo de 12 m e a moeda de céu.
+- **O banco** de pedra lavrada ao sul, de frente para a luz e para a ponte (a rima dos bancos da Varanda, de onde se olhava o vazio); **a folha**
+  em cima dele (`PAGE = 'p33'`, id provisório; o texto é do narrador: «Uma voz repetiu uma coisa que eu disse...», HISTORIA.md F3). Da entrada, o
+  banco fica atrás da coluna de luz: o caminho vai pela luz até ele. Sem o texto em `story/herpages.ts`, a folha aparece e some ao pegar, e nada
+  entra no caderno.
+- **O que conta história** (pouco): a água que cai pelo furo (as gotas descem a coluna pegando a luz, de 7,5 em 7,5 s, e batem na poça, com o som
+  `gota`; a poça espelha); o que caiu da ponte (três balaústres e um pedaço da borda do tabuleiro, embaixo do vão remendado lá em cima); a umidade
+  no pé do tambor, mais ao sul; o gasto do caminho, de um pé de escada ao outro pela borda da luz.
+
+**A luz.** A coluna (`lightShaft`, fina no furo e abrindo até 1,45 m no chão) e a poeira dentro dela são a grande luz; uma luz de verdade embaixo,
+com sombra, e uma no alto. **Três achados da paleta do capítulo** (`PALETTE_CAP3`): a pedra neutra escurecida ou somada cai nos marrons da pedra
+acesa pelo fogo. Por isso saíram o musgo (virava ferrugem), as manchas escuras em volta da poça, a poça de luz somada e o gasto no meio da luz (o
+chão aceso pelo frio virava ocre, a cor do fogo); o chão embaixo do furo fica frio. **E o alto do poço**: a 20 m do jogador, o motor esmaece as luzes
+de verdade (§64), e o alto ficava preto; a rocha do meio para cima e o teto levam o frio do céu assado no material (como o morno das galerias de
+No Fundo, §213), e o poço lê inteiro, com a moeda de céu no topo.
+
+**O Escrivão (HISTORIA.md E3, força 0).** Quando o jogador passa da luz a caminho do banco (ou 16 s depois de chegar ao chão), a voz dele chega
+antes, em eco: a fala `voce ler perg` duas vezes (a 2ª é a volta dela no poço; `ctx.say`, sem travar). Ele sai do portal da Varanda quando o jogador
+olha para o alto (ou em 8 s) e atravessa a ponte de oeste para leste, pelo caminho que o jogador fez, a 0,78 m/s, sem parar; sobre o vão
+remendado (de onde o jogador olhou para baixo) ele abaixa a cabeça um instante para o lado do poço e segue; some no portal de lá. O dado olha para
+ele uma vez, como olha para tudo (E4). Uma vez por visita. **O que se vê de baixo**: o tabuleiro esconde quem anda nele (a borda corta a linha do
+olhar a 60-70°); ele anda junto do parapeito do lado da luz, e do banco a parte de cima dele aparece entre os balaústres e, no vão remendado,
+quase inteiro. A 18 m a luz do lampião dele se apaga (§64): **o brilho morno vai atrás dele** (um brilho somado que o corpo e os balaústres tapam), e
+ele lê em contraluz, um vulto pequeno com uma luz, atravessando a coluna. É pequeno de propósito (a planta: «uma figura pequena»).
+
+**A ponte** (`c3ponte.ts`, mudança pequena): com a s14 na planta, a rocha da boca começa no alto do tambor (`POCO.base`, 8,5 m); embaixo, a face
+norte cruzava o corredor que chega da s13. O poço provisório da ponte já saía sozinho com a s14 (`comPoco`).
+
+**O som (ganchos para o sonoplasta).** `ambience`: o quarto do poço (`shaft` 0,85, `shaftT` 0,14: 24 m até o teto), o ar que desce pelo furo (mais
+forte embaixo dele), `quiet`; as gotas na poça (`gota`, pela conta de `gotasBatem`) e o vento no tubo de vez em quando (`vento`). Falta: a voz em eco
+(hoje é o risquinho de giz da caixa de fala), os passos dele no tabuleiro lá em cima (o lugar está marcado no código), a grade.
+
+**Testes.** `tsc`; `npm run build`; `npm run verificar` (sem `--tudo`: tudo passa; na rodada, o `verify_i18n` acusava `sozinhaLuz.d.ts`, da s15, do
+enigmista, e no fim já passava: 668 textos nos três idiomas); `verify_colisao --cap3 --sala 58` sem buraco (5.998 casas alcançadas; o rodapé e as capas das muretas acertados);
+`planta_cap3 --checar`. No navegador (PC 1280 × 720 e celular 844 × 390 com toque): a chegada, a cena inteira sem atalho (o jogador no banco, a voz,
+a travessia, «foi»), a saída aberta com a s15, a ponte vista da Varanda (o poço desenhado embaixo). **Desempenho** (`verify_desempenho`, Pixel 7
+emulado, CPU 4x): 293 chamadas de desenho (a Varanda entra junto, pela vista da ponte), 40 mil triângulos, uma luz com sombra; o trabalho do quadro
+passou do orçamento (p95 ~83 a 110 ms) **numa máquina carregada pelos outros agentes**: na mesma rodada a s12 e a s13, que já estão no jogo, também
+passaram (p95 87 e 64). O Escrivão não anima fora da travessia (o pano dele pesava). Falta medir com a máquina livre e no celular do Pedro.
+
+**Riscos e o que ficou de fora.**
+- **O atalho da escada de serviço** (planta §6: «abre por dentro, depois da s14, e liga o fundo às bordas») não está ligado: a escada existe e a
+  grade do pé está fechada. Ligar pede subir a espiral (o chão dela), o portão da ponte abrindo por dentro e a passagem entre esta sala e a
+  Varanda no motor; e decidir quando abre (proposta: a grade de baixo abre ao passar pela porta de saída, por dentro, e o portão lá de cima com ela).
+- **No link de teste** (`ir=sempreembaixo`) o Escrivão da Varanda ainda está esperando para escrever e anima (a Varanda fica ativa daqui, pela vista
+  da ponte); no jogo de verdade ele já foi embora quando o jogador chega aqui.
+- Os textos são provisórios: a legenda «O fundo do poço.» (`Rock bottom.` / `El fondo del pozo.`) e a folha `p33` (narrador). A pergunta q18 da
+  planta (SEMPRE/NUNCA) tem o lugar calmo pronto, diante do banco (`calm`).
+
+**Os textos (narrador, 14/12; HISTORIA.md F3 e E3).** Legenda «Tudo acaba aqui embaixo.» · «It all ends up down here.» · «Todo acaba aquí abajo.» (era «O fundo do poço.»); a folha **p33** no banco («Uma voz repetiu uma coisa que eu disse. / Eu estava sozinha quando disse. / Era só um bom dia.», nos três em `story/herpages.ts`; força 1, na tabela E3; entra no caderno ao ser pega, o gancho já existia); o pensamento «Nem parou.» · «Didn't even stop.» · «Ni se detuvo.» quando ele some no portal, só se o jogador olhou para o alto durante a travessia (a bandeira `viu`, o único gancho novo). As falas dele (`voce ler perg` duas vezes) não mudaram.
+
+**O som (sonoplasta, 14/12).** O quarto do poço (`quarto`: o eco do poço do cenógrafo, mais a cauda mais longa do capítulo, `sizeK` 1,15, o eco um pouco mais escuro, `verbLP` 6000, o ar um fio acima do da fenda, `windTone` 1,3, e as gotas de fundo raras e quase sempre longe); a fala dele é o giz da caixa de fala de sempre, mas chegando de longe e de cima (a linha ganha `voz: 'longe'`, e a caixa toca `voz` no lugar dos risquinhos secos: abafado, um risco a cada ~0,3 s, quase todo no eco do poço) e a 2ª linha é a volta (`voz: 'volta'`: OS MESMOS riscos, na mesma ordem, mais baixos e escuros); os passos dele no tabuleiro, a cada 0,72 m (`escrivao` 'passo', do lado em que ele está; gravação nova `esc_passo.mp3`, bota em concreto de Thimras, CC0, de propósito outra que o sapato em pedra do jogador e da ronda dela em «Cinzas», HISTORIA.md E2: força 0); no meio do vão remendado a alça do lampião range (`olha`) e um grão da borda cai os 18 m e bate no chão ~1,9 s depois, perto dos balaústres caídos (`grao`); as gotas do furo (`gota` 'furo': 24 m, em rodízio de quatro, sem sorteio) e o vento no furo (`vento` 'furo': a rajada lá no alto e o tubo soando baixinho, a garrafa soprada da música «O Poço», sempre o Mi). Nada disso dá dica (a sala não tem puzzle); a grade fechada fica muda.
+
+## 215. Encharcada: a s16 do capítulo 3, a cisterna, o fogo que se afoga e o que não (enigmista, 14/12)
+
+**O pedido.** A s16 «Encharcada» da planta aprovada (`docs/cap3/planta.md`: o fundo, chão -44, 19,5 × 11 m, teto -36; vem da s15 «Sozinha», segue
+para a s17, o altar da Troca), atrás de `?cap3=1` (link `?cap3=1&ir=encharcada`). Tipo **máquina** (a ideia 2 de `docs/IDEIAS_PUZZLES.md`: a água, as
+comportas em glifos; o nível boia, apaga e pesa), cruzando a água com o Fogo, o Peso e o Eco; a ordem das comportas importa; uma suposição sobre a
+água tem de cair. Também aqui: o furo da face 5 (sudoeste) longe das comportas e **o segredo do LANÇAR** (HISTORIA.md F3 e G4). As s14 e s15 foram
+feitas ao mesmo tempo por outros agentes (§214 e §216); combinamos pela planta e pela fila.
+
+**A sala** (`rooms/c3encharcada.ts`; PUZZLES.md Sala 60; `tools/verify_c3_encharcada.mjs`; a água em `scene/encharcadaAgua.js`, JS puro, o MESMO passo
+no jogo e no verificador, como `nofundoConta.js`):
+- **O lugar:** uma cisterna. Três **bacias** iguais (A, B, C, de oeste para leste), cavadas 2,5 m abaixo do passadiço (o chão da planta, -44; a
+  cisterna desce até -46,5, embaixo de nada); a água em **marcas** de 0,5 m (sulcos nas paredes; a unidade do motor é 1/4 de marca). Começa em **4, 0,
+  2**. O passadiço norte (à direita de quem entra) leva à porta (parede norte, para a s17) e à placa **J**; o sul, à placa do ralo e à escada do segredo.
+  O patamar da entrada fica embaixo do furo (a 3,9 m da peça mais perto).
+- **As comportas IGUAL (a língua como interface):** X (parede A|B) e Y (parede B|C), com IGUAL talhado na verga. A verga só se lê à luz do
+  **braseiro de vigília** dela, no fundo da bacia de baixo (o de X em B, o de Y em C), com a cesta na **marca UM** (a lei do cap. 1: a escrita só
+  aparece à luz, e a frase acesa se cumpre). Aberta, a água passa da mais cheia para a mais vazia até as duas ficarem iguais.
+- **O ralo (MENOS):** a placa de Peso no passadiço sul levanta, por uma corrente, a tampa do ralo de C; uma vez aberta, a boia da tampa a segura até C
+  secar (assim não se esvazia «um pouco», pelo tempo). A água que sai não volta: a sala não tem outra água.
+- **As regras novas (nenhuma escrita):** o fogo do **dado se afoga** (a água na cesta apaga a chama na hora; a palavra some; a comporta fecha); o fogo
+  do **eco não** (o eco não sente o mundo: não cai, não é sólido, não se mexe e não se molha; §192, regra 3). Daí: o dado **mede** (com a cesta seca,
+  a comporta fecha quando a água chega nela); o eco abre a comporta com a cesta debaixo da água. Recolhido o dado de uma cesta seca, a chama encolhe
+  ~1,6 s e a comporta segue aberta enquanto ela dura (mais que qualquer derrame do dado, ≤ 0,5 s: recolher no meio não mede nada pelo tempo).
+- **O julgamento:** o dado de **Peso em J** (o gesto do capítulo), com a água parada. Os três **marcos** do parapeito norte (a boia de cada bacia sobe
+  um ponteiro de ferro nas cinco marcas; o **entalhe** é o que a porta pede: **A 2, B 2, C 1**, o estado final, nunca a receita): alinhados, a porta
+  abre; senão, `ctx.recusa()` (o escuro; 4, 0, 2; o eco se desfaz; o dado à mão; quem está embaixo do passadiço volta à entrada).
+- **A solução (9 ações):** Fogo em Y (afogada: nada); DE NOVO (o eco: 4, 1, 1); Fogo em X (B cobre a cesta: nada); DE NOVO (o eco passa para X: 2,5,
+  2,5, 1); Peso no ralo (C seca); recolher; Fogo em Y (seca: mede UMA marca, e com o eco segurando X, A e B descem juntas: **2, 2, 1**); recolher; Peso
+  em J.
+
+**A ideia (o que cai):** (1) «a água apaga o fogo» (o eco arde debaixo dela); (2) «IGUAL deixa igual» (com o dado, IGUAL para na cesta: mede); (3)
+«esvaziar para chegar ao braseiro afogado» (a água perdida não volta: há 6 marcas e a porta pede 5, então o ralo leva exatamente a marca que C
+tem quando ele abre). E a ordem: Y antes de X, o ralo no meio, a medida por último com o eco ainda em X. **Não repete:** a s2 e a s12 usam o braseiro de
+vigília como luz da porta (quem a vê); aqui o fogo é comando de máquina e o que conta é quem se afoga. A s9 e a s11 usam o eco que fica no ar como
+batente; aqui o eco não toca em nada que se mexe (não há boia com eco). A s4 e a s11 são máquinas de painel; aqui o painel é a própria água e as
+vergas que se leem à luz.
+
+**A prova** (`node tools/verify_c3_encharcada.mjs`: OK, ~5 s): o que cada comporta faz do começo; 7457 estados, 224 níveis julgáveis, **379** estados
+de onde a porta ainda se alcança; o plano mais curto **único** (9 ações) e que todos os planos de até 11 fazem o eco em Y antes do ralo, o eco em X e
+a medida com o dado em Y com o eco em X; as duas regras necessárias (com o eco que se afoga, ou com o dado que não se afoga, o alvo não se alcança);
+os hábitos sem volta (esvaziar C primeiro, acender X com o dado primeiro, igualar A e B primeiro, o eco do Peso no ralo, o ralo com o eco em Y); a L1;
+o segredo; o lugar e o contrato.
+
+**Na régua** (`docs/DIFICULDADE.md`): I 3 (duas ideias: o eco que não se afoga e o dado que mede; e a água contada) · O 2 (o alvo se lê nos entalhes,
+o como não; as peças não se usam como parecem: o braseiro seco e o ralo são armadilhas, IGUAL nem sempre iguala) · M 3 (um laço: a água afoga o fogo
+que abre a água) · Inf 2 (as palavras só à luz do braseiro delas; as cestas debaixo da água) · F 3 → **nota 13, faixa 4** (a sala antes do altar;
+a curva só sobe; a s13 também é 13). **L1** (sala de espaço, como a s11): o plano ao acaso de 9 ações abre 1 vez em ~459 mil; o andarilho cego ~34 h
+(68 vezes o pensar, ~30 min); quem SABE as regras, vê os níveis e só tenta (sem ação inútil, recomeçando quando falta água) ~18 h (36 vezes). **O elo
+fraco (registrado):** quem chegou a 2,5 / 2,5 / 0 com o eco em X e não sabe que o dado mede ainda leva ~20 min tentando (é o último passo, depois de
+quase todo o pensar). **L2:** a Casa só diz sim ou não; os ponteiros e a água são o estado da máquina, à vista; nada pisca. **L3:** o Peso em J com a
+água parada; volta tudo.
+
+**O segredo do LANÇAR (HISTORIA.md G4, a 1ª das três aparições; a planta o põe aqui, na s16):** no fim do passadiço sul, uma escada desce para dentro
+da água e vira para baixo do passadiço, numa **gruta** que se abre para A por um **arco** no pé da parede: a água de A enche a escada. Com A na
+**marca UM** ou abaixo (8 ações para baixar, usando as mesmas regras), dá pé; acima disso, a água tampa a escada a ~0,9 m de fundo, e se ela subir com
+o jogador lá embaixo, a Casa o devolve à entrada. Lá embaixo, **o eco de um Contável** (380 pontos, mais ralo que os mudos: o mais antigo) lança um
+dado de pontos num **pocinho** (um bocal de pedra com a água escura), num laço de 8,5 s, e **LANÇAR** (IR + DADO), talhado na pedra da boca do poço,
+acende (o brilho dourado das palavras acesas) quando o dado cai na água: a demonstração, canal forte (`verify_c3_vocabulario`: `demo`). Num nicho
+alto e seco, **a folha dela** (`PAGE = 'p34'`, aparece quando o texto existir em `story/herpages.ts`). O segredo não é caminho (o alvo pede A = 2):
+quem desce recomeça a sala pela recusa depois; o achado fica (`bonus()`). Força na escada do Escrivão: 0 (nada dela com ele).
+
+**No jogo:** `planta_cap3.py` (`JOGO3['16']`: giro W, origem (77,5; 140), caixa −5,5..5,5 × −17,5..2, a porta na parede da direita (o norte) em
+z = −11,5, a entrada em 0) e o `planta_cap3.json` regravado («batem com a planta»; `--checar`: nenhum problema); `constants.ts` (depois da s15);
+`roomnames.ts` (Encharcada · Soaked · Empapada, de `docs/NOMES_SALAS.md`); `verify_c3_vocabulario` (a s16 não exige palavra; IGUAL pelo efeito,
+MENOS pelo rótulo, LANÇAR pela demonstração). As cestas ficam a mais de 3,2 m do olho (não se posiciona lá): a **mira de Fogo** (`fireAim`, a ajuda de
+execução das frases acendíveis) leva o arremesso até a cesta, e a cesta segura o dado que cai nela; as placas (o ralo, J) se posicionam do passadiço.
+Sem a s17 na planta, a porta aceita não abre de verdade (`seguinte`).
+
+**Conferido:** `verify_c3_encharcada` (novo), `verify_c3_vocabulario`, `verify_i18n`, `planta_cap3.py --checar`, `npx tsc`, `npm run verificar` sem
+`--tudo` (tudo certo), a colisão da sala como se encontra, resolvida e com A baixa (a gruta alcançada, os pés até -2,5): nenhum buraco. No navegador
+(`?cap3=1&ir=encharcada`, PC 1280 × 720 e celular 844 × 390 com toque): o erro principal (esvaziar C e julgar: a recusa, a sala de volta ao estado do
+começo, `difere` = false) e a solução inteira (2, 2, 1, a porta aceita), com arremessos de verdade pela mira de Fogo nas duas cestas afogadas, o eco
+ardendo debaixo da água e o Peso posicionado na placa do ralo; a escada tampada pela água cheia, a gruta com A na marca UM, o Contável e LANÇAR
+acendendo, e a volta à entrada quando a água sobe. **Desempenho** (`verify_desempenho`, Pixel 7 emulado, CPU 4×, com a máquina carregada por outras
+sessões): trabalho p50 ~45 ms, p95 ~113–131 ms (as vizinhas no mesmo momento: No Fundo 66–95, Sempre Embaixo 102, Sozinha 110, Cinzas 99), 236
+chamadas, 17 mil triângulos; os espelhos d'água são quatro planos; o Contável só anda com o jogador perto da escada. Medir de novo numa máquina livre.
+
+**Para o cenógrafo:** a cisterna (hoje caixas lavradas): as bacias e as marcas, a leitura da água (o espelho com a linha d'água clara já lê o nível de
+cima; talvez reflexo, gotas, a mancha molhada acima do nível que baixou), as vergas e as comportas, o braseiro afogado e o eco ardendo debaixo da
+água (a chama de pontos sob o espelho), a corrente do ralo e a tampa, os marcos e as boias (o ponteiro e o entalhe precisam ler de longe no celular:
+hoje leem de perto), a escada que entra na água, a gruta, o pocinho, o Contável (hoje um vulto de pontos genérico), a luz (as três lanternas são o
+quente da sala). **Para o narrador:** a legenda (provisória: «Cheiro de pedra molhada.» · «It smells of wet stone.» · «Huele a piedra mojada.»: só o clima; nada que diga que a água se conta), a folha
+`p34` do segredo (o nicho alto e seco da gruta; a dica para quem desce: «ela sabia que a água sobe»?) e, se quiser, uma frase na porta (hoje nenhuma).
+**Para o sonoplasta:** a água correndo pela comporta e pelo ralo, a tampa, o chiado do fogo afogado (hoje `burnout` com a chave `afoga`), a comporta
+subindo (hoje `slab`), o passo na água da escada (`surfaceAt` = 'water'), o Contável e o dado caindo no pocinho (hoje `gota`).
+
+**Os textos (narrador, 14/12; HISTORIA.md F3).** Legenda «Úmido até os ossos.» · «Damp to the bone.» · «Humedad hasta los huesos.» (era «Cheiro de pedra molhada.»); a folha **p34** do segredo («Um deles joga um dado num pocinho. Olha. Joga outra vez. / Lá fora, moeda no poço era pedido. / Fui ver de perto. Saí encharcada.», nos três em `story/herpages.ts`; força 0; o nome da sala vem dela; erro plantado: ela lê um poço dos desejos). Sem frase na porta (uma frase lá seria dica).
+
+**A arte (cenógrafo, 14/12; só desenho, o puzzle intocado: `verify_c3_encharcada` OK, a solução inteira e a recusa no navegador).** A cisterna é cantaria até uma **cornija** a 4,4 m e, acima dela, a **rocha** em que foi cavada (inclinada para dentro); dois **arcos** lavrados sobre as paredes X e Y, de mísulas na cornija (cada bacia um vão, tudo acima de 3,8 m e sem colisão); a **marca da água de antes** (uma crosta clara logo abaixo do passadiço, acima da marca 4: a cisterna já esteve cheia); a **pedra molhada** que seca devagar acima do nível que baixou e o chão molhado da bacia que secou (só nas paredes compridas); o **halo quente** na superfície por cima da cesta em que o eco arde debaixo da água (a chama se vê sob o espelho) e o **vapor** quando a água afoga o fogo do dado (o do eco não solta: não se molha); cintas e argola nas comportas; os **marcos** para o celular (o entalhe é um rasgo que dá a volta na pedra, escuro, com o fio do cinzel; a ranhura e riscos mais grossos; o ponteiro mais alto, claro, saindo pelos lados; a boia com braço e haste visíveis até o parapeito); gotas da cornija, escorridos, umidade, musgo na luz do furo e o passadiço gasto. A **gruta** é mais velha que a cisterna: a alvenaria acaba na laje e as paredes viram rocha escura, cavada; a luz fria baixa, longe da pedra; o **reflexo da água** tremendo no teto; o nicho com fundo escuro e ombreira; o dado do **Contável** são as arestas de um cubo de pontos, girando no voo. A laje sobre a gruta ganhou a borda rebaixada (a cabeça de quem desce roçava a quina) e a pedra de LANÇAR, o retângulo que faltava. **Corrigido (defeito de antes):** a folha p34 não se pegava (o pocinho fecha a gruta e a câmera não chega a menos de ~1,9 m do nicho); o raio dela passou de 1,6 para 2,1 m e ela fica encostada de pé no nicho, com a borda à vista de baixo. Colisão da sala (encontrada, resolvida e com A baixa): nenhum buraco; 243 chamadas na entrada (eram 236).
+
+**O som (sonoplasta, 14/12).** A água correndo é um laço (`ctx.agua('comporta' | 'ralo', at)`, a cada quadro em que ela anda; `agua_corre.mp3`, o do ralo mais grave e abafado), do lado da comporta ou do ralo, e o MESMO em qualquer nível (não sobe de tom enchendo, não marca as marcas, nada quando o nível do alvo chega: o som não diz o nível certo nem o resultado antes do julgamento); a boia range quando a bacia COMEÇA a andar, nunca a cada marca; a comporta sobe e desce com a laje de pedra e a cinta de ferro (`cisterna` 'comportaSobe'/'comportaDesce'; antes o `slab` tocava a subida também na descida); a tampa do ralo arrancada pela corrente e caindo de volta quando C seca; a água afoga o fogo do DADO com o chiado e o vapor (`afoga.mp3`), e o fogo do eco debaixo da água não tem som nenhum além do fogo de sempre (ele some com o eco, sem chiar: o que a imagem já mostra); as gotas da cornija batem no passadiço no tempo das gotas que se veem (`gotasBatem`; saíram dos `drips` do motor, que as tocava ao acaso); o segredo: o dado do Contável cai no pocinho (a gota grande, bem grave, e o dado batendo no fundo, abafado) e LANÇAR acende com uma nota de harpa e um fio de cordas, de longe. O quarto: pedra molhada (o eco abafado, mais reflexão de perto, a água escorrendo baixinho, gotas por toda parte, às vezes grandes), um fio de ar embaixo do furo. No recomeço da recusa (no escuro) a tampa do ralo volta calada.
+
+## 216. Sozinha: a s15 do capítulo 3, a máquina de espelhos (enigmista, 14/12)
+
+**O pedido.** A s15 «Sozinha» na planta aprovada (`docs/cap3/planta.md`: o fundo, chão a -44, 17,5 × 11 m, teto a -36; «máquina, a ideia 1 do Pedro:
+espelhos em pilares e um console de glifos levam a luz do furo até o disco da porta»; a exceção do §10 item 5: aqui o furo, o canto sudeste da face 5,
+é a peça), atrás de `?cap3=1` (link `?cap3=1&ir=sozinha`). Ao mesmo tempo, o cenógrafo fez a s14 (§214) e outro enigmista a s16 (§215).
+
+**A sala** (`rooms/c3sozinha.ts`; PUZZLES.md Sala 59; `tools/verify_c3_sozinha.mjs`; a regra da luz em `scene/sozinhaLuz.js`, JS puro, a mesma no jogo
+e no verificador, como a conta de «No Fundo»):
+- **O furo e o receptor.** O furo fica onde a planta manda, (100,5; 140) no plano (o verificador confere), a 2 m da parede: a luz cai no **receptor**,
+  um espelho inclinado num pilar sem telhado (gira com o eixo, sempre), que a deita na altura dos olhos (1,7 m). Uma **tampa** de pedra corre dentro
+  do tubo: aberto, o furo é igual aos outros (o aro, o tubo, o céu, a luz e a poeira).
+- **Os oito pilares de espelho**, numa grade de 2,25 m (as juntas do chão desenham a grade): o espelho de duas caras gira de 45° em 45°; em cima, o
+  **telhado** (a placa do Peso), com um friso de bronze na linha do espelho, para o giro se ler do estrado. A luz deitada só vira em espelho
+  diagonal («/» ou «\»); em «—» ou «|» ela bate no fio ou volta.
+- **O estrado e o console**, no meio da fileira do furo e da porta (a coluna dele barra a linha reta): **MAIS** e **MENOS** giram 45° **tudo o que está
+  em pé** (um eixo só embaixo do chão); **ABRIR** é o julgamento.
+- **O Peso no telhado afunda o pilar** 0,9 m: desengata do eixo (não gira) e desce abaixo da luz (ela passa por cima). O telhado afundado põe o dado
+  bem na altura da luz: **o dado barra**. O eco do Peso também afunda o pilar e **não barra** (§192, regra 3: o eco não é sólido).
+- **O céu:** aberto no começo (a demonstração: o receptor → P3 → P2 → a parede do fundo, a mancha queimada); qualquer mudança na máquina (um giro, um
+  pilar que afunda ou sobe) fecha a tampa. **ABRIR:** a Casa só abre o céu para a luz que chega ao disco; senão, `ctx.recusa()` (o escuro; os espelhos
+  voltam ao começo, o dado à mão, o eco se desfaz; o céu reabre com a luz do começo). Aceito: a tampa corre, a luz anda espelho a espelho (14 m/s),
+  o disco acende e a porta sobe (com o disco).
+- **A solução:** o dado em P1; recolher com o DE NOVO (o eco segura P1); o dado em P2; MAIS, MAIS; recolher; o dado em P5 (do estrado); recolher com o
+  DE NOVO (o eco passa para P5, P1 sobe); ABRIR. A luz: o receptor → P1 «\» → P2 «\» → por cima de P5 → P6 «/» → P7 «/» → o disco.
+
+**A ideia (o que cai):**
+1. **«O console é um controle remoto.»** Ele não escolhe pilar: gira tudo. Quem escolhe é o **Peso**, segurando o que não deve girar; e o receptor,
+   que não se segura, manda no número de giros. Todos os espelhos começam paralelos («\»): dois MAIS acertam o receptor e P6/P7 e estragam P1/P2;
+   então P1 e P2 ficam seguros no giro, e são dois: o dado e o eco ao mesmo tempo («sozinha, a mão não basta»).
+2. **«Afundar o que está no caminho.»** A luz do começo já corre pela fileira de P2: afundar P2 e P5 parece o caminho (a tentadora: o receptor como
+   está, P3, por cima de P2 e P5, P6, P7) e pede dois afundados, o dado e o eco. O dado barra; ela não existe. Com os dois barrando não haveria
+   caminho nenhum: «o eco não é sólido» é a pista que fecha a conta (o verificador mede os três modelos).
+3. **O eco faz duas coisas, uma depois da outra:** segura P1 no giro e deixa a luz passar por P5.
+- **Não repete:** a s1 (o eco segura a placa) e a s2 (um eco por vez) estão aqui como ferramentas, não como a ideia; a s9 e a s11 usavam o eco parado
+  no ar; aqui ele é **transparente**, a 1ª vez que a regra 3 do motor é peça. A s4 e a s11 eram máquinas de painel; aqui o painel não diz o que
+  mexe: tudo gira, e o mundo (o peso) escolhe.
+
+**A prova** (`node tools/verify_c3_sozinha.mjs`: OK, ~25 s): (1) a geometria: a grade a 1 m das paredes; o furo no receptor e no lugar da planta; o
+estrado e a escada não cortam linha de luz (só a coluna); o espelho em pé cobre a faixa da luz (1,35 a 2,05 m); afundado, ele e o telhado ficam
+abaixo dela e o dado no telhado fica 0,39 m dentro; P5 se alcança do estrado (2,3 m); o disco na fileira do furo. (2) **Todas as 38.273.024
+configurações** que a Casa julga (8 giros do receptor × 4^8 espelhos × 73 jeitos do dado e do eco nos telhados), uma por uma: **uma rota só**
+(1.024 configurações, que só diferem no que a luz não toca); uma busca escolha por escolha dá o mesmo e mede os modelos errados. (3) As pistas: se
+o dado deixasse passar, 2 rotas (a tentadora); se o eco barrasse, nenhuma; sem passar por cima, nenhuma; sem P5, 2 rotas; a diagonal nunca chega.
+(4) O giro (busca em largura no estado do receptor, dos quatro espelhos da rota, do dado e do eco): o plano mais curto tem 8 ações (o de cima) e
+gira com dois seguros; **sem segurar, o alvo não se alcança**; todos os 2.048 giros se alcançam e voltam (ninguém fica preso). (5) A demonstração
+vira duas vezes e passa pela fileira da tentadora.
+
+**Na régua** (`docs/DIFICULDADE.md`): I 3 (duas suposições caem: o console escolhe; afundar o que está no caminho; e o eco transparente, a regra 3 como
+peça) · O 3 (o objetivo se lê, o que a sala É não: o peso é o seletor e a passagem; a luz do começo convida à rota que não existe) · M 3 (um laço: o
+peso decide o que gira e por onde a luz passa; o eco segura no giro e depois é a passagem; o dado não pode ser) · Inf 2 (a luz só se vê com o céu
+aberto, no começo e no fim; o giro de cada espelho, do estrado) · F 3 → **nota 14, faixa 4**. **L1:** p1 = 1 em 37.376; c ≈ 60 s; T acaso ≈ 620 h;
+o testador ideal que não traça a luz (as 23.552 combinações retas, menos afundados primeiro) acha na 3.076ª, ≈ 51 h, 123 vezes o pensar (~25 min).
+**O elo fraco (registrado):** quem achou os dois caminhos e não pensou que o dado barra monta a tentadora (dos dois jeitos) e a certa com o dado em
+P5: ~3 a 6 min, depois de quase toda a dedução (§91: chutar uma dedução, não só sorte). **L2:** ABRIR só abre ou recusa; a luz errada nunca aparece
+(a Casa não abre o céu para ela). **L3:** o recomeço volta ao começo (no navegador, `__mdd.recusas().difere` = false).
+
+**No jogo:** `planta_cap3.py` (`JOGO3['15']`: giro S, origem (99; 136,5), caixa −3,5..14 × −9..2, a porta na parede da direita (o oeste) em z = −3,5,
+a entrada em x = 0) e o `planta_cap3.json` regravado («batem com a planta»); `constants.ts` (entre a s14 e a s16); `roomnames.ts` (Sozinha · Alone ·
+Sola, de `docs/NOMES_SALAS.md`); `verify_c3_vocabulario` (a s15 exige MAIS, MENOS e ABRIR, do cap. 1, talhadas nas teclas e ensinadas pelo efeito).
+
+**Conferido:** `verify_c3_sozinha` (novo), `verify_c3_vocabulario`, `verify_i18n`, `planta_cap3.py --checar`, `npx tsc`, `npm run verificar` sem
+`--tudo` (tudo certo) e a colisão (`verify_colisao --cap3 --sala 59`, como se encontra e `--resolvidas`: nenhum buraco). No navegador
+(`?cap3=1&ir=sozinha`): no PC (960 × 540), a solução com a entrada de verdade (o posicionar nos telhados, do chão e do estrado; o DE NOVO; o console
+pela lousa-painel, MAIS duas vezes e ABRIR com o mouse): o céu abre, o disco acende, a porta sobe; o erro (ABRIR no começo): a recusa e tudo de volta.
+No celular (844 × 390, toque): o console com toques, o posicionar e o eco em P5 do estrado, e a recusa de uma montagem errada. Sem erro no console.
+
+**Para o cenógrafo:** a sala está funcional (pilares de bronze, espelhos claros, telhados de pedra, o estrado de pedra lavrada, o console de ferro,
+tochas). O que falta: o frio do capítulo (as tochas leem quente e marrom; as outras salas do fundo trocaram por lanternas, §207); a rocha (a obra
+cede para a rocha, §212); os pilares com cara de máquina velha (a coroa dentada no tambor, o eixo embaixo do chão, as juntas da grade); a tampa no
+tubo do furo (de baixo, o aro de luz em volta dela fechada); a luz que anda (o feixe, o brilho em cada espelho, a mancha na parede); o disco de bronze
+e a porta. **Não mexer:** as posições da grade, as alturas (`SALA.faixa`, `SALA.pilar`), o estrado, o alcance de P5 do estrado, o friso do telhado (é
+como se lê o giro), a coluna do console na linha do furo.
+**Para o narrador:** a legenda (provisória, só o clima: «O céu, de longe.» · «The sky, from far away.» · «El cielo, de lejos.»); se quiser, um
+pensamento quando o céu fecha pela 1ª vez (sem dizer por quê). Nenhum texto de parede: o console são só as três palavras.
+**Para o sonoplasta:** o eixo girando (hoje `liftStart`/`liftStop` com a chave `eixo`), a tecla (`piece` 'tecla'), a tampa do furo (`stoneSlide`), o
+pilar afundando e subindo (`plateDown`/`plateUp`), o disco acendendo (`altarGlow`) e a porta.
+
+**Os textos (narrador, 14/12; HISTORIA.md F3).** Legenda «Ninguém em casa.» · «Nobody home.» · «No hay nadie en casa.» (era «O céu, de longe.», perto demais da «O céu, longe demais.» do cap. 1; o nome «Sozinha» vem da p33); o pensamento «Desta vez, a luz veio.» · «This time, the light came.» · «Esta vez, la luz vino.» quando a porta começa a subir (depois de aceito: nada da solução).
+
+**A arte (cenógrafo, 14/12; só `rooms/c3sozinha.ts`, nada do bloco `SALA`, da grade, das alturas, do friso, das regras nem dos tempos).** Saíram as
+tochas (frio alto sobre a grade; o quente é a lanterna sobre o console e o disco); cantaria até a cornija de 5 m, rocha acima e no teto, em funil até
+o aro; espelhos de metal polido em molduras de aço, coroas dentadas que giram com cada espelho, calhas rebitadas do eixo no chão, console com plinto e
+moldura; a tampa cintada com o aro de céu quando fechada; o feixe com halo macio, poeira, brilho que estoura em cada espelho e a frente com luz de
+verdade; o disco de bronze sulcado que acende. (O bronze apagado e o gasto morno caem nos marrons da paleta no frio: engrenagens de ferro, gasto frio.)
+
+**Três ajustes depois da arte (enigmista, 14/12; pedido do coordenador; nada da regra, do julgamento nem da solução mudou):** o furo com o **raio
+do capítulo, 0,5 m** (`SALA.furo.r`; o aro, o tubo, a tampa, o aro de luz, a coluna e a poeira seguem o raio; o espelho do receptor, até 0,40 m do meio
+em qualquer giro, cabe inteiro na coluna: o verificador confere; `planta_cap3 --checar`: a face 5 continua o quadrado de 25 m com o ponto no meio);
+o **feixe a 8 m/s com uma pausa de 0,28 s em cada espelho** (~3,6 s até o disco: só apresentação, depois do ABRIR aceito; a recusa vem antes e sem
+feixe); a **runa vermelha da porta escondida só nesta sala** (o material da runa sai de cena logo depois do `buildDoor`; o disco de bronze é o selo;
+as outras portas não mudam). Conferido: `verify_c3_sozinha`, `npm run verificar` sem `--tudo`, a colisão `--cap3 --sala 59` e `--resolvidas` (nenhum
+buraco) e, no navegador, o disco sem a runa, o furo novo e a solução até a porta subir.
+
+
+**O som (sonoplasta, 14/12).** Só ferro, pedra e engrenagem (`ctx.sfx('maquina', ...)`, três arquivos novos das levas que já estavam: `maq_tecla`,
+`maq_giro`, `maq_tampa`): a tecla de pedra é a MESMA para MAIS, MENOS e ABRIR (o ABRIR só um pouco mais grave), aceito ou recusado; quem diz é a Casa,
+depois (o resolvido de sempre, ou a recusa de sempre); cada toque de MAIS/MENOS é um dente do eixo (a catraca corre, o dente assenta), igual quantos
+pilares girem; o pilar afunda e sobe com a placa do Peso e a coroa desengatando/engatando, igual com o dado e com o eco; a tampa corre quando o céu
+muda de rumo (fecha no 1º mexer, abre no ABRIR aceito; no recomeço, no escuro da recusa, a sala volta calada); depois do aceito, a luz chega ao
+receptor e a cada espelho com uma nota de harpa bem baixa (e um fio de cordas), subindo o arpejo de Lá menor, e o disco acende com o bronze crescendo
+(o sino de «Domingo», grave, sem o golpe) e o Lá maior do violoncelo e da harpa (saiu o `altarGlow`: coro, sinos e celesta, «mágico» demais). O
+quarto: cantaria fria e alta (o eco claro, mais reflexão de perto, o chão-teto devolvendo de leve) e, com o céu aberto, um fio de vento embaixo do
+furo. Saíram o `piece` da tecla (o «passo certo», que tocava a cada toque), o `liftStart`/`liftStop` do eixo e o `stoneSlide` da tampa.

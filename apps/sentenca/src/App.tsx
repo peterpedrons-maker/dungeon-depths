@@ -208,7 +208,7 @@ export default function App() {
   // as teclas de pedra do HUD (o kit da interface, DESIGN.md §155): pintadas uma vez, no tamanho delas
   const pauseKey = useHudKey('pausa');
   const diaryKey = useHudKey('diario');
-  const sound = useCallback((name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write' | 'uiflip', v?: number) => sceneRef.current?.playUi(name, v), []);
+  const sound = useCallback((name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write' | 'uiflip' | 'voz', v?: number, key?: string) => sceneRef.current?.playUi(name, v, key), []);
   const hasBookRef = useRef(hasBook);
   hasBookRef.current = hasBook;
   const toggleDiary = useCallback(() => {

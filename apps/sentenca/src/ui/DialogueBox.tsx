@@ -16,7 +16,7 @@ const NAME_INK = '#9a2c18';
 
 // Janela de conversa estilo RPG clássico, no rodapé. O mundo fala em glifos (aparecem um a um);
 // os pensamentos do jogador vêm em português, letra a letra.
-export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' | 'write', v?: number) => void }) {
+export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' | 'write' | 'voz', v?: number, key?: string) => void }) {
   const c = useStore(dialogueStore);
   const k = useUiScale();
   const line = c ? c.lines[c.i] : null;
@@ -54,7 +54,8 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
     const t = window.setTimeout(
       () => {
         setShown(shown + 1);
-        if (line.glyphs) scribbleFor(wordMs(line.glyphs[shown]), onSound); // risquinhos de giz enquanto o símbolo é escrito
+        // risquinhos de giz enquanto o símbolo é escrito (a fala que chega de longe num poço, `voz`, soa de longe: §214)
+        if (line.glyphs) scribbleFor(wordMs(line.glyphs[shown]), line.voz ? (_n, v) => onSound?.('voz', v, line.voz) : onSound);
         else if (shown % 3 === 0 && /\S/.test(text?.[shown] ?? '')) onSound?.('write', 1); // letras: um risquinho a cada poucas letras, sem espaços
       },
       line.glyphs ? (shown === 0 ? 200 : wordMs(line.glyphs[shown - 1])) : 32, // cada símbolo só começa quando o anterior terminou de ser escrito

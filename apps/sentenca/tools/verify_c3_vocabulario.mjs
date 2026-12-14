@@ -64,6 +64,15 @@ const CAP3 = [
   // aberto. As perguntas do caminho curto (verify_c3_nofundo.mjs) usam UM, DOIS, QUATRO, ALGUÉM, ANTES, DEPOIS, EU, PLACA e a decisiva, PENA (ou
   // DIZER): o jogador as escolhe pelo desenho dos pontos, no caderno
   { sala: 's13 No Fundo', mostra: [...m('demo', 'n2')], exige: ['n1', 'n2', 'n3', 'n4', 'n5', 'mais', 'alguem', 'antes', 'depois', 'eu', 'placa', 'pena', 'dizer'] },
+  // s15 Sozinha (DESIGN.md §216): o console tem três teclas, MAIS, MENOS e ABRIR (do cap. 1), talhadas em cima de cada uma; apertar mostra o que
+  // querem dizer (o EFEITO: MAIS e MENOS giram para um lado e para o outro tudo o que está em pé; ABRIR pede o céu, e a Casa recusa ou abre). A
+  // solução exige ler as três
+  { sala: 's15 Sozinha', mostra: [...m('efeito', 'mais', 'menos', 'abrir'), ...m('rotulo', 'mais', 'menos', 'abrir')], exige: ['mais', 'menos', 'abrir'] },
+  // s16 Encharcada (DESIGN.md §215): IGUAL na verga de cada comporta, que só aparece à luz do braseiro dela, e a Casa a cumpre (o EFEITO: as duas
+  // bacias ficam iguais); MENOS na pedra da tampa do ralo (o rótulo; pesar nela tira a água de C). Nenhuma é exigida: o que se vê fazer ensina.
+  // O SEGREDO: LANÇAR (léxico: cap. 3, IR + DADO), talhado na boca do pocinho, acende quando o eco do Contável lança o dado na água (a demonstração;
+  // HISTORIA.md G4, a 1ª das três)
+  { sala: 's16 Encharcada', mostra: [...m('efeito', 'igual'), ...m('frase', 'igual'), ...m('rotulo', 'menos'), ...m('demo', 'lancar')], exige: [] },
 ];
 let ok = true;
 const vistos = new Map();

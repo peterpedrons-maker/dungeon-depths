@@ -27,6 +27,15 @@
 # scrape-6, para o risco da Casa na porta de «Cinzas»; o resto (a pedra rachando e os grãos do rubberduck, o pedregulho de themightyglider) já vem
 # da 2ª leva. Os outros sons das duas salas são misturas, no motor, de arquivos que já estão em public/audio. Para refazer só ele:
 #   python3 -I tools/build_audio.py <pasta> public/audio casa_risco
+# 11ª leva (a sala 14 do cap. 3, «Sempre Embaixo da Luz», DESIGN.md §214): nada novo para baixar. O passo do Escrivão na ponte (esc_passo) sai do
+# metal_steps.ogg da 1ª leva (Metal footsteps on concrete, Thimras, CC0); o resto são misturas, no motor, de arquivos que já estão em public/audio:
+#   python3 -I tools/build_audio.py <pasta> public/audio esc_passo
+# 12ª leva (a sala 15 do cap. 3, «Sozinha», DESIGN.md §216): nada novo para baixar. O eixo, a tecla e a tampa saem da 1ª, 2ª e 5ª levas (a catraca e a
+# garagem de bart, as travas de bmaczero, o arrasto de AntumDeluge, o pedregulho arrastado de themightyglider, a porta de pedra de bonebrah, o pedregulho de themightyglider):
+#   python3 -I tools/build_audio.py <pasta> public/audio maq_giro maq_tecla maq_tampa
+# 13ª leva (a sala 16 do cap. 3, «Encharcada», DESIGN.md §215): nada novo para baixar. A água correndo e o fogo afogado saem da 1ª e da 2ª levas (os
+# laços de água e o passo molhado do rubberduck, os chiados de vapor, o Fire Staff da LEGIT Audio):
+#   python3 -I tools/build_audio.py <pasta> public/audio agua_corre afoga
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
