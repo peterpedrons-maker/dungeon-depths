@@ -194,8 +194,12 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     (rubberduck) e o pedregulho de themightyglider (Moving Boulder).
   - A chama de pontos erguendo (trib_chama.mp3): o Fire Staff 2 da LEGIT Audio (a chama
     parada, sem o golpe de acender) e dois estalos de lareira de fire-1.wav.
-  - O aceite (o grave surdo e a pedra assentando que o jogo já tinha, e o contrabaixo do
-    FluidR3_GM) e a porta oeste (a porta de pedra de sempre) são misturas, no motor.
+  - O aceite (o grave surdo e a pedra assentando que o jogo já tinha, o contrabaixo e o
+    coro de bocas fechadas, "voice oohs", do FluidR3_GM), a porta oeste (a porta de pedra
+    de sempre com os passos em entulho de Fantozzi e os grãos e a pedra assentando do
+    rubberduck) e
+    a luz do altar da Troca (os sinos tubulares e a celesta do FluidR3_GM, em outra ordem)
+    são misturas, no motor, de arquivos que já estavam aqui.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

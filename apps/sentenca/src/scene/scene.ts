@@ -862,7 +862,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     once('shutHit', AL.shutHit, () => sfx.play('altarShut'));
     once('glow', AL.glow, () => {
       progress.set(a.flag); // a face nova (story/progress.ts): o dado lá dentro já volta com ela
-      sfx.play('altarGlow');
+      sfx.play('altarGlow', 1, `f${a.face}`); // (a face: o altar da Troca troca a ordem dos sinos, §217)
       a.on('glow');
     });
     once('open', AL.open, () => {

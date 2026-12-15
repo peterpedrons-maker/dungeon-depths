@@ -664,7 +664,7 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
       const at = V(tt.x, 0.5, tt.z);
       if (!alvoJogador && longe && (!tt.mov || goal !== tt.goalSom) && ctx.here()) ctx.sfx('tribunal', `g${j}:${Math.round((Math.abs(d) / SALA.giro) * 100)}`, at, perto(tt.x, tt.z));
       tt.a = Math.abs(d) <= passo ? goal : tt.a + Math.sign(d) * passo;
-      const chegou = longe && Math.abs(d) <= passo;
+      const chegou = longe && Math.abs(d) - passo <= 0.03; // (chegou neste quadro: a 3 centésimos do alvo, como o olhar conta)
       if (chegou && !(alvoJogador && tt.virou) && ctx.here()) ctx.sfx('tribunal', `a${j}`, at, perto(tt.x, tt.z) * (alvoJogador ? 0.8 : 1));
       if (chegou && alvoJogador) tt.virou = true;
       tt.mov = longe && !chegou;
@@ -751,7 +751,9 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
     if (ab && pares[0].hidden) mostraPares(true);
     // a porta abre quando o dado diz PORTA (ou o jogo carregou com a Troca)
     if (solved && altar.placa() && eK < 1) {
-      if (eK === 0 && ctx.here()) ctx.sfx('door'); // (sonoplasta, §217: a laje da porta oeste subindo, a porta de sempre)
+      // (sonoplasta, §217: a laje da porta oeste subindo, a porta de sempre, do lado dela, com os grãos da boca de rocha; continua sendo `door`: o
+      // pó da verga, o olhar e o salvamento do motor vêm com ele)
+      if (eK === 0 && ctx.here()) ctx.sfx('door', 'rocha', V(X0, 1.2, PORTA), Math.max(0.85, perto(X0, PORTA)));
       setE(Math.min(1, eK + dt / 1.6));
     }
   });

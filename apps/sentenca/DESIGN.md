@@ -11061,6 +11061,18 @@ da cena é o BOATO da linha 3, ao lado dos pares); as falas do dado no altar, o 
 fechos 1 e 2). Força 0 em tudo. HISTORIA.md F3.
 **Para o sonoplasta:** a cadeira girando (hoje `maquina`/`giro`), a chama erguida (hoje `ecoFala`/`ponto`), o aceite (hoje `casaRisco`), o boato
 correndo de uma para outra; o altar e o fecho já usam os sons do altar do Eco e da passagem.
+**O som (sonoplasta, 15/12):** `ctx.sfx('tribunal', ...)` e dois arquivos novos das levas que já estavam (`trib_cadeira`, `trib_chama`). A cadeira gira
+pedra sobre pedra no disco (arrastos lentos e graves, o peso da porta de pedra por baixo), cortada no tempo do giro dela (0,6 a 2 s; muda de rumo se a
+placa solta no meio) e para com um baque surdo; a chama de pontos erguendo é o sopro de uma chama parada, sem golpe de acender, baixo e quase todo na
+sala (cauda longa), do lugar da testemunha e mais baixo de longe: o MESMO para quem VIU e para quem REPETIU, e o boato é esse sopro passando de uma
+testemunha à outra no tempo da imagem (nada diz qual viu nem se a sala está certa); o aceite: o resolvido de sempre e, junto, as sete se virando para
+o jogador (sete giros lentos e baixos, que somam como uma pedra grande, cada um do seu lado, cada uma assentando quando chega), o grave surdo e a
+rocha assentando, o contrabaixo num Lá grave sob o violoncelo do resolvido e, quando elas chegam, o coro de bocas fechadas na quinta vazia (saiu o
+`casaRisco`); o altar da Troca é o MESMO ritual sonoro dos do Peso e do Eco (racha, empurra, desliza, fecha, luz, abre), só com os sinos e a celesta
+da luz trocando de ordem (`altarGlow` com `key` 'f4'); a porta oeste é a porta de sempre, do lado dela, com os grãos da boca de rocha (`door`
+'rocha'); o quarto: alto e de rocha seca (`quarto`: o eco claro e longo, o teto a 9,5 m
+devolvendo baixinho, o ar quieto, gota de fundo rara e longe; a do canto nordeste é a de `gotasBatem`). Saíram o `maquina`/`giro`, o
+`ecoFala`/`ponto` e o `casaRisco` desta sala.
 **A arte (cenógrafo, 15/12):** acima da cornija a ROCHA (as quatro paredes avançando ~0,5 m conforme sobem e o teto bruto, 1,3 m mais baixo junto das
 paredes compridas; a rocha da sala um tom acima, e uma luz fria fraca no alto, sem fonte, a primeira que o celular deixa de fora); no fundo, o
 ESTRADO com a CADEIRA DO JUIZ, vazia, de pedra lavrada contra a rocha viva entre dois pilares, com a teia e a lanterna fria do meio da parede agora

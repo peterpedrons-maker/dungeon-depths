@@ -142,7 +142,8 @@ export type SfxName =
   // A SALA 17, «Todos Contra Mim» (sonoplasta, DESIGN.md §217): O TRIBUNAL DOS ECOS, `key` = 'g' + i + ':' + cs (a cadeira i começa a girar no disco
   // e gira por cs centésimos: pedra sobre pedra), 'v' + i + ':' + cs (no aceite, a cadeira i se vira para o jogador: o mesmo giro, mais lento e
   // grave), 'a' + i (a cadeira i para: o baque surdo), 'chama' (uma testemunha ergue a chama de pontos: o MESMO som para quem viu e para quem
-  // repetiu, a cascata do boato é o mesmo som de testemunha em testemunha) e 'aceite' (a Casa aceitou: o peso da sala inteira por baixo das sete)
+  // repetiu, a cascata do boato é o mesmo som de testemunha em testemunha) e 'aceite' (a Casa aceitou: o peso da sala inteira por baixo das sete, e
+  // o coro de bocas fechadas quando elas chegam). A porta oeste é o `door` com `key` 'rocha'; o altar da Troca, o `altarGlow` com `key` 'f4'
   | 'tribunal';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
@@ -1304,14 +1305,19 @@ export class Sfx {
         this.sample('door_shut', 0.9, 1.05, 0, 0.4);
         this.sample('boom', 0.35, 0.9, 0.02, 0.6, 0, 500);
         break;
-      case 'altarGlow':
+      case 'altarGlow': {
+        // (15/12, a s17) os três altares RIMAM: o mesmo coro, o mesmo violoncelo, os mesmos três sinos e a mesma celesta (o Peso, o Eco e a Troca:
+        // o jogador reconhece o ritual). No da TROCA (`key` 'f4', a face 4), as notas trocam de lugar: o 1º e o 2º sino (Mi antes do Lá) e as duas
+        // do meio da celesta; as mesmas notas, na outra ordem. Nos outros altares, como sempre foi
+        const troca = key === 'f4';
         this.duckMusic(0.4, 3, 2.5);
         this.fxNote('choir_aahs', 57, 0.22, 0, 0.9);
         this.fxNote('choir_aahs', 64, 0.16, 0.25, 0.9);
         this.fxNote('cello', 33, 0.4, 0, 0.9);
-        [69, 76, 81].forEach((m, i) => this.fxNote('tubular_bells', m, 0.26, 0.5 + i * 0.3, 0.9));
-        [84, 88, 91, 96].forEach((m, i) => this.fxNote('celesta', m, 0.18, 1.2 + i * 0.1, 0.8, 0.3));
+        (troca ? [76, 69, 81] : [69, 76, 81]).forEach((m, i) => this.fxNote('tubular_bells', m, 0.26, 0.5 + i * 0.3, 0.9));
+        (troca ? [84, 91, 88, 96] : [84, 88, 91, 96]).forEach((m, i) => this.fxNote('celesta', m, 0.18, 1.2 + i * 0.1, 0.8, 0.3));
         break;
+      }
       case 'altarOpen':
         this.sample('door_open', 0.85, 1.15, 0, 0.35);
         break;
@@ -1595,6 +1601,18 @@ export class Sfx {
       // "resolvido", quem fala pela Casa é ele: a porta fica só com a pedra
       case 'door':
         this.duckMusic(0.65, 1.2, 1.6);
+        if (key === 'rocha') {
+          // (§217) a porta oeste de «Todos Contra Mim», a saída do capítulo 3: a mesma porta (a laje e o violoncelo), do lado dela (`v` = pela
+          // distância), e a BOCA DE ROCHA em volta: os grãos que a laje solta da rocha baixa e torta, escorrendo, e a rocha assentando quando ela trava
+          const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+          this.duckUntil = Math.max(this.duckUntil, now + 2.0);
+          this.sample('door_open', v, 0.95, 0, 0.4, p);
+          this.fxNote('cello', 36, 0.42, 0.1, 0.8);
+          this.sample('step_rubble_l', 0.12 * v, 1.25, 0.35, 0.45, p * 0.8, 3600);
+          this.sample('step_rubble_r', 0.09 * v, 1.45, 0.75, 0.45, p, 3600);
+          this.sample('settle', 0.2 * v, 0.9, 1.45, 0.55, p, 2400);
+          break;
+        }
         this.sample('door_open', 1, 0.95, 0, 0.35);
         this.fxNote('cello', 36, 0.42, 0.1, 0.8); // (a porta, aprovada pelo Pedro: a pedra e o violoncelo grave, sempre)
         break;
@@ -2030,7 +2048,8 @@ export class Sfx {
   // (um giro novo, a placa solta no meio, toma o lugar do que ela ainda soava); o baque de parar é a 2ª parte do mesmo arquivo (TRIB_SEAT).
   // O ACEITE: as sete se viram para o jogador ao mesmo tempo (os sete giros, mais lentos e graves, cada um do lado da sua cadeira, e cada uma
   // assentando quando chega), e por baixo o peso da sala (o grave surdo lá no fundo, a rocha assentando) e o contrabaixo num Lá bem grave, a oitava
-  // de baixo do violoncelo do «resolvido» que toca junto: o mais forte do capítulo, só com pedra e uma nota
+  // de baixo do violoncelo do «resolvido» que toca junto; quando as cadeiras chegam, o coro de bocas fechadas na quinta vazia (15/12): o mais forte do
+  // capítulo, só com pedra, uma nota e as sete «vozes» mudas
   private tribV: ({ s: AudioBufferSourceNode; g: GainNode } | null)[] = [];
   private tribChamaAt = -9;
   private tribunal(key: string, v: number, pan: number) {
@@ -2054,20 +2073,26 @@ export class Sfx {
     if (key === 'chama') {
       if (now - this.tribChamaAt < 0.07) return; // (várias no mesmo instante: um sopro só)
       this.tribChamaAt = now;
-      this.sample('trib_chama', 0.3 * v, 1, 0, 0.6, p, 3600, 0, 0, true);
+      this.sample('trib_chama', 0.24 * v, 1, 0, 0.6, p, 3600, 0, 0, true);
     } else if (key === 'aceite') {
       this.duckMusic(0.3, 3.5, 2.5);
       this.duckUntil = Math.max(this.duckUntil, now + 3.5);
       this.sample('boom', 0.42 * v, 0.6, 0.1, 0.8, 0, 240, 0, 0, true);
       this.sample('settle', 0.26 * v, 0.62, 0.9, 0.6, 0, 1300);
       this.note('contrabass', 33, now + 0.3, 0.1 * v, { fadeIn: 0.9, hold: 0.6, fadeOut: 1.8, verb: 0.8, toMusic: false });
+      // (15/12) quando as cadeiras chegam (~1,8 s), as sete «olham»: um coro de bocas fechadas, Lá e Mi soltos (a quinta vazia, sem a terça: nem
+      // festa nem ameaça), quase só sala, de um lado e do outro, crescendo devagar e indo embora com a cauda. Só depois do julgamento (nunca é dica)
+      this.note('voice_oohs', 57, now + 1.5, 0.034 * v, { fadeIn: 1.1, hold: 0.5, fadeOut: 2.4, verb: 0.95, pan: -0.35, toMusic: false });
+      this.note('voice_oohs', 64, now + 1.75, 0.026 * v, { fadeIn: 1.1, hold: 0.4, fadeOut: 2.4, verb: 0.95, pan: 0.35, toMusic: false });
     } else if (kind === 'g' || kind === 'v') {
       const [i, cs] = key.slice(1).split(':').map(Number);
       if (!(i >= 0)) return;
       const lento = kind === 'v';
       const dur = Math.max(0.3, Math.min(lento ? 2.6 : 2.3, (cs || 60) / 100));
       corta(i, 0.06);
-      const vol = (lento ? 0.4 : 0.5) * v;
+      // (15/12) no aceite as SETE giram juntas (e o «resolvido» toca por cima): cada uma bem mais baixa, para as sete somarem como uma pedra grande
+      // e não estourarem (medido: a 0,4 as sete davam −12,6 dB RMS, a porta inteira, e com o resolvido passavam de 0 dBFS)
+      const vol = (lento ? 0.17 : 0.5) * v;
       const r = this.sample('trib_cadeira', vol, lento ? 0.86 : 1, 0, 0.4, p, lento ? 1700 : 2600);
       if (!r) return;
       holdParam(r.g.gain, now);
