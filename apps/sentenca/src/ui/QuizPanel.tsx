@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { IDK, optLabel, quiz, quizStore } from '../story/quiz';
 import { useStore } from '../story/store';
 import { WordGlyph } from './Glyph';
 import { useUiScale } from './scale';
 import { T, tx, useLang } from '../i18n';
+import { useSlab } from './uikit';
 
 // A PERGUNTA DO DADO: o glifo grande ao lado do dado (escrito traço a traço) e, embaixo, as 5 opções em português
 // (4 significados embaralhados + "não sei"). No PC: clique ou teclas 1 a 5. Quem diz se acertou é o DADO, não este painel.
@@ -32,29 +33,58 @@ export function QuizPanel({ onSound }: { onSound?: (name: 'uiblip', v?: number) 
   return (
     <div className="quiz">
       {/* o glifo perguntado; se o jogador acertou, só a marca CONFIRMADO, brilhando */}
-      <div className={`quiz-glyph${ok ? ' ok' : ''}${q.result === 'bad' ? ' gone' : ''}`} key={ok ? 'ok' : 'q'} aria-hidden="true">
+      <GlyphPlate key={ok ? 'ok' : 'q'} className={`quiz-glyph${ok ? ' ok' : ''}${q.result === 'bad' ? ' gone' : ''}`}>
         <WordGlyph id={ok ? 'conf' : q.def.word} size={Math.round(84 * k)} color={ok ? '#ffe9a8' : '#f2e6c9'} draw={ok ? 500 : 1150} />
-      </div>
+      </GlyphPlate>
       {q.phase !== 'glyph' && (
         <div className={`quiz-opts${q.phase === 'done' ? ' answered' : ''}`} role="group" aria-label={tx(T('O que este símbolo quer dizer?', 'What does this symbol mean?', '¿Qué quiere decir este símbolo?'))}>
           {q.options.map((label, i) => (
-            <button
+            <QuizKey
               key={label}
+              n={i}
               className={`${label === IDK ? 'idk' : ''}${q.picked === i ? ' picked' : ''}`}
               disabled={!asking}
-              onPointerDown={(e) => {
-                e.preventDefault();
+              onPick={() => {
                 if (!asking) return;
                 onSound?.('uiblip', 1);
                 quiz.answer(i);
               }}
             >
               <i className="hint-pc">{i + 1}</i>
-              <span>{optLabel(label)}</span>
-            </button>
+              <span className="gt">
+                {optLabel(label)}
+                <i className="groove" aria-hidden="true" />
+              </span>
+            </QuizKey>
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+// (DESIGN.md §221) a plaquinha de pedra do glifo perguntado e as 5 teclas de pedra (as mesmas teclas pintadas dos menus; "não sei" é a lisa)
+function GlyphPlate({ className, children }: { className: string; children: ReactNode }) {
+  const paint = useSlab<HTMLDivElement>('plate', 'pergunta');
+  return (
+    <div ref={paint} className={className} aria-hidden="true">
+      {children}
+    </div>
+  );
+}
+function QuizKey({ n, className, disabled, onPick, children }: { n: number; className: string; disabled: boolean; onPick: () => void; children: ReactNode }) {
+  const paint = useSlab<HTMLButtonElement>('key', `pergunta-${n}`);
+  return (
+    <button
+      ref={paint}
+      className={className}
+      disabled={disabled}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        onPick();
+      }}
+    >
+      {children}
+    </button>
   );
 }

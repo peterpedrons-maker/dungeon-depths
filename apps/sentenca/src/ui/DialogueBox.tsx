@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { diary, diaryStore } from '../story/diary';
 import { dialogue, dialogueStore, SPEAKER_WORD } from '../story/dialogue';
 import { useStore } from '../story/store';
@@ -8,11 +8,14 @@ import { useUiScale } from './scale';
 import { PART_MS, scribbleFor, wordMs } from '../story/writing';
 import { configStore } from '../story/config';
 import { readTalk, shortNote } from '../story/reading';
+import { useSlab } from './uikit';
 import './story.css';
 
-// (DESIGN.md §112) a fala é uma tira de papel: os glifos em tinta do caderno, o nome de quem fala em vermelho (a rubrica)
+// (DESIGN.md §112, §221) a fala é uma tira de PAPEL do caderno (a mesma folha pintada dos espaços de jogo): os glifos em tinta, e o nome de
+// quem fala numa orelha do mesmo papel, cada um com a sua tinta (o detalhe pequeno que diz quem fala): ela em vermelho (a rubrica), o dado em
+// ouro velho (o filete dele), os ecos em cinza-azulado. O pensamento não tem orelha: é a letra do jogador.
 const INK = '#2e1c10';
-const NAME_INK = '#9a2c18';
+const NAME_INK: Record<'boato' | 'escrivao' | 'eco', string> = { escrivao: '#9a2c18', boato: '#7a5418', eco: '#3f4c5c' };
 
 // Janela de conversa estilo RPG clássico, no rodapé. O mundo fala em glifos (aparecem um a um);
 // os pensamentos do jogador vêm em português, letra a letra.
@@ -152,12 +155,8 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
   if (!c || !line) return null;
   const thought = line.who === 'thought';
   return (
-    <div key={c.id} className={`dlg ${thought ? 'thought' : `world who-${line.who}`}${block ? '' : ' free'}`} role="dialog" aria-live="polite">
-      {!thought && (
-        <div className="dlg-plate">
-          <WordGlyph id={SPEAKER_WORD[line.who as Exclude<typeof line.who, 'thought'>]} size={Math.round(32 * k)} color={NAME_INK} />
-        </div>
-      )}
+    <Strip key={c.id} className={`dlg ${thought ? 'thought' : `world who-${line.who}`}${block ? '' : ' free'}`}>
+      {!thought && <NameTab who={line.who as Exclude<typeof line.who, 'thought'>} size={Math.round(32 * k)} />}
       <div className="dlg-body">
         {line.glyphs ? (
           <div className="dlg-glyphs" ref={rowRef}>
@@ -180,6 +179,24 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
         )}
       </div>
       {block && done && <span className="dlg-next" aria-hidden="true" />}
+    </Strip>
+  );
+}
+
+// a tira de papel (pintada pelo kit; a mesma folha sempre) e a orelha com o nome
+function Strip({ className, children }: { className: string; children: ReactNode }) {
+  const paint = useSlab<HTMLDivElement>('paper', 'fala');
+  return (
+    <div ref={paint} className={className} role="dialog" aria-live="polite">
+      {children}
+    </div>
+  );
+}
+function NameTab({ who, size }: { who: 'boato' | 'escrivao' | 'eco'; size: number }) {
+  const paint = useSlab<HTMLDivElement>('paper', 'fala-nome');
+  return (
+    <div ref={paint} className="dlg-plate">
+      <WordGlyph id={SPEAKER_WORD[who]} size={size} color={NAME_INK[who]} />
     </div>
   );
 }

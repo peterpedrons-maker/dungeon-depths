@@ -19,6 +19,10 @@ const apply = () => {
   const c = configStore.get();
   document.documentElement.dataset.contrast = c.highContrast ? '1' : '0';
   document.documentElement.dataset.cross = c.crosshair ? '1' : '0';
+  // (DESIGN.md §221) «Reduzir o movimento» e «Reduzir clarões» valem para TODA a interface (ui/hud.css): as peças só aparecem, sem deslizar,
+  // e nada pisca nem respira
+  document.documentElement.dataset.still = c.reduceMotion ? '1' : '0';
+  document.documentElement.dataset.calm = c.reduceFlash ? '1' : '0';
   st.setProperty('--fm', `${10 * kitPx(f)}px`);
   st.setProperty('--kp', `${kitPx(f)}px`);
   st.setProperty('--fl', `${10 * Math.max(2, Math.round(1.8 * f))}px`);

@@ -1,0 +1,152 @@
+/* ── O SISTEMA DA INTERFACE (DESIGN.md §221; pedido do Pedro, 15/12: «para não ficar tantas cores diferentes») ─────────────────────────────
+   Este arquivo vem DEPOIS do CSS dos componentes (App.tsx o importa por último) e vale sobre ele. A regra é pequena:
+   · DUAS SUPERFÍCIES, as duas pintadas pelo kit dos menus (ui/uikit.ts, §155; componente ui/Plate.tsx):
+       PEDRA  = o jogo e a Casa falando com o jogador (o aviso de ação, o anotado, os tutoriais, o pular, a pergunta do dado, a recusa, os menus);
+       PAPEL  = o que alguém escreveu (toda fala: pensamento, dado, ela, os ecos; o nome da sala na letra dela; as folhas dos espaços; as notas).
+     O papel é o MESMO das páginas do caderno 3D (#e3bb84); a pedra é a mesma da pausa. Nada de molduras de CSS, bandas translúcidas nem a
+     moldura de 9 pedaços antiga (ela fica só no teste de desempenho e nos botões de toque do celular).
+   · POUCAS CORES: na pedra, o marfim (texto), o ouro (o que acende: a tecla, o destaque, a chamada) e o ouro velho (títulos); um cinza-areia
+     para o que é secundário. No papel, a tinta (a fala), a tinta clara (o secundário) e as tintas de quem fala (a rubrica dela etc.).
+   · UMA ESCALA DE LETRA: --fl (título e chamada), --fm (texto), --fs (nota). UM GRÃO: --kp, o pixel do kit (= o pixel da letra dos menus);
+     todo espaçamento é múltiplo dele.
+   · UM JEITO DE ENTRAR: a peça ASSENTA (desce 6 pixels do kit, passa 1 e volta, em degraus, 0,3 s), como a tábua da pausa. Some de uma vez.
+     «Reduzir o movimento»: só aparece. «Reduzir clarões»: nada respira nem pisca. */
+:root {
+  --paper: #e3bb84; /* as páginas do caderno (book/pages.ts) */
+  --paper-edge: #b98c55;
+  --ink: #3a2214;
+  --ink-soft: #6a4a32;
+  --her: #7a4a28; /* a tinta sépia dela (o nome da sala) */
+  --marfim: #e9dcbc;
+  --soft: #b9ad94; /* o secundário na pedra */
+  --gold: #ffd36b;
+  --gold-old: #c9a35a;
+  --shade: #05040a;
+  --tsh: var(--kp, 2px) var(--kp, 2px) 0 var(--shade); /* a sombra dura do texto na pedra */
+}
+@keyframes ui-in { 0% { opacity: 0; transform: translateY(calc(var(--kp) * -6)); } 60% { opacity: 1; transform: translateY(var(--kp)); } 100% { opacity: 1; transform: none; } }
+@keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── as duas superfícies ── (o fundo é a imagem pintada; a sombra e as lascas já estão nela) */
+.ui-plate, .ui-paper { background-color: transparent; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated;
+  border: 0; border-image: none; box-shadow: none; box-sizing: border-box; }
+.kit:is(.ui-plate, .ui-paper, .skipintro, .quiz-glyph, .boato, .dlg, .keycap-hud, .caption, .book-keyhint, .eco-tut) { background-color: transparent; border: 0;
+  border-image: none; box-shadow: none; background-clip: border-box; }
+.ui-plate { color: var(--marfim); text-shadow: var(--tsh); }
+.ui-paper { color: var(--ink); text-shadow: none; }
+/* (sem o kit, se a pintura não vier: a cor lisa da superfície) */
+.ui-plate:not(.kit) { background-color: #221d28; }
+.ui-paper:not(.kit) { background-color: var(--paper); }
+
+/* a TECLA do HUD: a mesma tecla de pedra dos menus, pequena */
+.keycap-hud.kit { min-width: 1.2em; border: 0; box-shadow: none; background-color: transparent; color: #fff6dc; text-shadow: var(--tsh);
+  padding: calc(var(--kp) * 1) calc(var(--kp) * 5) calc(var(--kp) * 3) calc(var(--kp) * 4); line-height: 1.2; text-align: center; font-size: var(--fm); }
+
+/* ── A FALA: a tira de papel do caderno ── */
+.dlg, .dlg.world, .dlg.thought { left: 0; right: 0; margin: 0 auto; transform: none; width: min(calc(var(--kp) * 400), 92vw); filter: none;
+  padding: calc(var(--kp) * 8) calc(var(--kp) * 16) calc(var(--kp) * 9) calc(var(--kp) * 14); gap: calc(var(--kp) * 6); animation: ui-in 0.3s steps(5) both; }
+.dlg.world::before, .dlg.thought::before { content: none; }
+.dlg-body { min-height: calc(var(--kp) * 24); }
+.dlg.thought p { font-size: var(--fm); line-height: 1.5; color: var(--ink); }
+/* a orelha com o nome de quem fala (o único detalhe que muda de um falante para outro: a tinta do nome) */
+.dlg.world .dlg-plate { left: calc(var(--kp) * 12); bottom: calc(100% - var(--kp) * 3); clip-path: none; background-color: transparent;
+  padding: calc(var(--kp) * 3) calc(var(--kp) * 9) calc(var(--kp) * 5) calc(var(--kp) * 8); }
+.dlg.world .gnote { color: var(--ink-soft); }
+.dlg .dlg-next { right: calc(var(--kp) * 10); bottom: calc(var(--kp) * 6); border-top-color: var(--ink-soft); }
+.stage.book-out .dlg { top: 1%; bottom: auto; width: min(calc(var(--kp) * 380), 80vw); padding-top: calc(var(--kp) * 4); padding-bottom: calc(var(--kp) * 5); }
+.stage.book-out .dlg.world { top: calc(1% + var(--kp) * 18); }
+.stage.book-out .dlg.thought p { font-size: var(--fm); line-height: 1.35; }
+@media (pointer: coarse) { .dlg, .dlg.world, .dlg.thought { width: calc(100vw - 270px); } }
+@media (max-height: 520px) { .dlg, .dlg.world, .dlg.thought { padding: calc(var(--kp) * 5) calc(var(--kp) * 12) calc(var(--kp) * 6) calc(var(--kp) * 10); } .dlg-body { min-height: 40px; } }
+
+/* o balão do dado: um pedaço do mesmo papel, com a ponta para o dado */
+.boato { border: 0; background-color: transparent; padding: calc(var(--kp) * 4) calc(var(--kp) * 7) calc(var(--kp) * 5) calc(var(--kp) * 6); }
+.boato::after { width: calc(var(--kp) * 7); height: calc(var(--kp) * 7); bottom: calc(var(--kp) * -1); background: var(--paper); border: 0;
+  box-shadow: var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.6); }
+.boato .gnote { color: var(--ink-soft); }
+
+/* as notas a lápis (o símbolo apontado, a palavra sob a mira, a tira de leitura): o mesmo papel, liso (são pequenas e mudam a toda hora) */
+.gtag, .aimnote, .readstrip { background: var(--paper); color: var(--ink); border: 0; box-shadow: inset 0 0 0 var(--kp) var(--paper-edge), var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75); }
+
+/* ── as plaquinhas de PEDRA do HUD ── */
+/* o aviso de ação: embaixo, perto do centro */
+.prompt { left: 0; right: 0; margin: 0 auto; width: fit-content; transform: none; gap: calc(var(--kp) * 4); font-size: var(--fm); color: var(--marfim);
+  padding: calc(var(--kp) * 4) calc(var(--kp) * 9) calc(var(--kp) * 5) calc(var(--kp) * 5); animation: ui-in 0.3s steps(5) both; }
+/* o «anotado no caderno»: no canto de cima, some sozinho */
+.toast { padding: calc(var(--kp) * 3) calc(var(--kp) * 9) calc(var(--kp) * 4) calc(var(--kp) * 5); gap: calc(var(--kp) * 4); font-size: var(--fm); color: var(--marfim);
+  animation-name: toast3; }
+@keyframes toast3 { 0% { opacity: 0; transform: translateY(calc(var(--kp) * -6)); } 6% { opacity: 1; transform: translateY(var(--kp)); } 9%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+/* as CHAMADAS (o «Aperte J», o tutorial do Eco): a mesma pedra, a letra de título em ouro, e o ouro respira devagar */
+.book-keyhint, .eco-tut { color: var(--gold); font-size: var(--fl); text-shadow: var(--tsh); background-color: transparent;
+  padding: calc(var(--kp) * 7) calc(var(--kp) * 14) calc(var(--kp) * 8) calc(var(--kp) * 12); gap: calc(var(--kp) * 3) calc(var(--kp) * 6);
+  animation: ui-in 0.3s steps(5) both, call-breathe 2.2s ease-in-out 0.3s infinite; }
+.book-keyhint { top: 0; bottom: 0; left: 0; right: 0; margin: auto; width: fit-content; height: fit-content; transform: none; }
+.eco-tut { left: 0; right: 0; margin: 0 auto; width: fit-content; transform: none; }
+.eco-tut-line { gap: calc(var(--kp) * 6); }
+.eco-tut small { font-size: var(--fm); color: var(--soft); }
+.book-keyhint .keycap-hud.kit, .eco-tut .keycap-hud.kit { font-size: var(--fl); color: #fff6dc; }
+@keyframes call-breathe { 50% { color: #fff3cc; filter: drop-shadow(0 0 calc(var(--kp) * 4) rgba(255, 176, 72, 0.4)); } }
+/* o que o recolher faz agora (ao lado da plaquinha da face) */
+.eco-recall { gap: calc(var(--kp) * 4); padding: calc(var(--kp) * 3) calc(var(--kp) * 9) calc(var(--kp) * 4) calc(var(--kp) * 4); color: var(--marfim); font-size: var(--fm);
+  animation: ui-in 0.3s steps(5) both; }
+/* a dica da lousa-painel */
+.painel-hud { padding: calc(var(--kp) * 3) calc(var(--kp) * 10) calc(var(--kp) * 4) calc(var(--kp) * 9); color: var(--marfim); font-size: var(--fm); animation: ui-in 0.3s steps(5) both; }
+@media (pointer: coarse) { .painel-hud { font-size: var(--fs); } }
+/* a dica dos controles no começo */
+.hint { left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 86vw; padding: calc(var(--kp) * 5) calc(var(--kp) * 12) calc(var(--kp) * 6) calc(var(--kp) * 11);
+  color: var(--marfim); font-size: var(--fm); }
+/* «Clique para jogar» */
+.clicktoplay { padding: calc(var(--kp) * 7) calc(var(--kp) * 14) calc(var(--kp) * 8) calc(var(--kp) * 12); gap: calc(var(--kp) * 2); background-color: transparent;
+  animation: ui-in 0.3s steps(5) both; }
+.clicktoplay b { color: var(--gold); font-weight: normal; }
+.clicktoplay span { color: var(--soft); opacity: 1; }
+/* segurar para pular: a faixa de ouro enche por dentro da pedra */
+.skipintro { padding: calc(var(--kp) * 3) calc(var(--kp) * 9) calc(var(--kp) * 4) calc(var(--kp) * 4); gap: calc(var(--kp) * 4); color: var(--soft); opacity: 0.88; }
+.skipintro.holding { color: var(--marfim); opacity: 1; }
+.skipintro .keycap-hud.kit { font-size: var(--fs); padding: var(--kp) calc(var(--kp) * 4) calc(var(--kp) * 3) calc(var(--kp) * 3); }
+.skipintro-bar { left: calc(var(--kp) * 3); right: calc(var(--kp) * 4); bottom: calc(var(--kp) * 4); height: var(--kp); }
+/* o dado salvando: só o dado e a palavra, sem caixa (a sombra dura basta) */
+.saving { background: none; padding: 0; }
+
+/* a legenda: o NOME DA SALA é papel (a letra dela); o resto (a recusa da Casa, «longe demais») é pedra */
+.caption { padding: calc(var(--kp) * 5) calc(var(--kp) * 14) calc(var(--kp) * 6) calc(var(--kp) * 12); gap: var(--kp); border: 0; background-image: none; box-shadow: none; }
+.caption.ui-plate b { color: var(--accent); }
+.caption.ui-plate span { color: var(--soft); opacity: 1; }
+.caption.hers { padding: calc(var(--kp) * 5) calc(var(--kp) * 16) calc(var(--kp) * 7) calc(var(--kp) * 14); box-shadow: none; }
+.caption.hers b { color: var(--her); }
+.caption.hers span { color: var(--ink-soft); opacity: 1; }
+@keyframes cap3 { 0% { opacity: 0; transform: translateY(calc(var(--kp) * -6)); } 5% { opacity: 1; transform: translateY(var(--kp)); } 8%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.caption { animation-name: cap3; }
+
+/* ── a PERGUNTA do dado: o glifo numa plaquinha de pedra e as cinco teclas de pedra dos menus ── */
+.quiz-glyph { border: 0; border-image: none; box-shadow: none; padding: calc(var(--kp) * 6) calc(var(--kp) * 8) calc(var(--kp) * 7) calc(var(--kp) * 7); }
+.quiz-glyph.ok { animation: quizok3 1.1s ease-in-out infinite; }
+@keyframes quizok3 { 0%, 100% { filter: drop-shadow(0 0 calc(var(--kp) * 3) rgba(255, 211, 107, 0.45)); } 50% { filter: drop-shadow(0 0 calc(var(--kp) * 9) rgba(255, 211, 107, 0.9)); } }
+.quiz-opts { left: 0; right: 0; margin: 0 auto; transform: none; gap: calc(var(--kp) * 3); animation: ui-in 0.3s steps(5) both; }
+.quiz-opts button.kit { border: 0; box-shadow: none; clip-path: none; background-color: transparent; color: var(--marfim); text-shadow: var(--tsh);
+  gap: calc(var(--kp) * 4); padding: calc(var(--kp) * 3) calc(var(--kp) * 6) calc(var(--kp) * 6) calc(var(--kp) * 5); }
+.quiz-opts button.kit i { color: var(--gold-old); }
+.quiz-opts button.kit:hover:not(:disabled), .quiz-opts.answered button.kit.picked { color: var(--gold); text-shadow: var(--lit); }
+.quiz-opts button.kit:hover:not(:disabled) .groove::after, .quiz-opts.answered button.kit.picked .groove::after { transform: scaleX(1); }
+.quiz-opts button.kit:active:not(:disabled) { transform: none; box-shadow: none; }
+.quiz-opts button.kit:active:not(:disabled) .gt { transform: translateY(var(--kp)); }
+.quiz-opts button.kit.idk { color: var(--soft); }
+.quiz-opts button.kit.idk .groove { visibility: hidden; }
+
+/* ── os textos por cima da imagem, sem caixa (o cartão de capítulo): as mesmas cores ── */
+.chcard-title { color: var(--marfim); }
+.chcard-note { color: var(--soft); }
+.done button:not(.kit) { border-color: var(--gold-old); }
+
+/* ── «Reduzir o movimento»: as peças só aparecem (sem deslizar nem assentar) ── */
+:root[data-still='1'] :is(.dlg, .prompt, .book-keyhint, .eco-tut, .eco-recall, .painel-hud, .clicktoplay, .quiz-opts, .board, .board.kit, .slot-col, .quiz-glyph) { animation-name: ui-fade; }
+:root[data-still='1'] .book-keyhint, :root[data-still='1'] .eco-tut { animation: ui-fade 0.3s steps(5) both; }
+:root[data-still='1'] .toast { animation-name: ui-fade-hold; }
+:root[data-still='1'] .caption { animation-name: ui-fade-hold; }
+:root[data-still='1'] .boato { animation-name: ui-fade; transform: translate(-50%, calc(-100% - var(--die-up, 19vh))); }
+@keyframes ui-fade-hold { 0% { opacity: 0; } 6%, 82% { opacity: 1; } 100% { opacity: 0; } }
+/* ── «Reduzir clarões»: nada respira, pisca nem brilha pulsando ── */
+:root[data-calm='1'] .book-keyhint, :root[data-calm='1'] .eco-tut { animation: ui-in 0.3s steps(5) both; }
+:root[data-still='1'][data-calm='1'] .book-keyhint, :root[data-still='1'][data-calm='1'] .eco-tut { animation: ui-fade 0.3s steps(5) both; }
+:root[data-calm='1'] .clicktoplay b, :root[data-calm='1'] .dlg-next, :root[data-calm='1'] .loadgo { animation: none; }
+:root[data-calm='1'] .quiz-glyph.ok { animation: none; filter: drop-shadow(0 0 calc(var(--kp) * 4) rgba(255, 211, 107, 0.6)); }

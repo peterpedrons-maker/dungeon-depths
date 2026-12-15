@@ -33,8 +33,14 @@ export const ROOM_AUTOS: Record<string, string> = {
   'O Claustro do Vento': 'eco',
   'A Memória da Casa': 'memoria',
   'O Tribunal dos Rumores': 'julgar',
-  // capítulo 2 (HISTORIA.md D3, F2; a sugestão do enigmista em docs/cap2/puzzles.md, «Os títulos dos autos»). A Placa, Os Quatro Pratos e O
-  // Contrapeso esperam (PLACA, IGUAL, PENA); A Casa das Máquinas é respiro.
+  // capítulo 2 (HISTORIA.md D3, F2; a sugestão do enigmista em docs/cap2/puzzles.md, «Os títulos dos autos»). A Casa das Máquinas é respiro.
+  // (as três primeiras, revisão de continuidade, DESIGN.md §220: PLACA e IGUAL repetiriam a frase e a máquina da sala, e PENA já é da Balança do
+  // cap. 1. ABAIXO e ACIMA abrem o capítulo do Peso como um par, o que desce e o que sobe, e só se leem no cap. 5, quando já não ajudam; COISA, o
+  // que vai nos pratos, lê-se desde o rótulo do Museu, s9, e não diz prato, peso nem lado. Força 0 na escada E2: falam da sala)
+  'A Placa': 'abaixo', // (quase bate: ela nomeou o porão)
+  'Os Quatro Pratos': 'coisa', // (não bate: ela viu uma mesa; os autos, o que se põe nela)
+  'O Contrapeso': 'acima', // (não bate: ela viu o moinho; os autos, o lado que sobe)
+  // (PEDRA, aqui e no Pano do cap. 1, é a ÚNICA repetição dos autos, aceita na revisão de §220: é aqui que a palavra passa a se ler)
   'A Lousa de Pedra': 'pedra', // (bate: ela entendeu; e é aqui que o PEDRA do Pano, no cap. 1, passa a se ler, pelo rótulo do pedestal)
   // (não bate: ela nomeou a máquina; os autos, o ato. Desde a sala refeita (07/12, DESIGN.md §174 e §174.2) a porta pede DIZER e o título deixou
   // de repetir a porta: a porta pede DIZER, os autos registram FAZER. «Dizer era fazer» (HISTORIA.md A), sem ninguém dizer; os dois glifos
@@ -108,3 +114,26 @@ export const ROOM_AUTOS: Record<string, string> = {
   // coisa, não diz corda nem prato. Narrador, 06/12. Força 0 na escada E2: fala do momento, não de quem escreve)
   'A Balança Grande': 'agora',
 };
+
+// OS AUTOS DO CAPÍTULO 3 (revisão de continuidade, DESIGN.md §220; HISTORIA.md D3). Uma palavra por sala de puzzle; os respiros (A Varanda, Fique à
+// Vontade, Sempre Embaixo da Luz) e a descida (Até a Rocha) não têm. Critério de sempre: nenhuma repete outro título, nenhuma é palavra de final
+// (DE NOVO, CONFIRMADO, NÃO, LANÇAR), nenhuma diz o que a sala pede, e todas são força 0 na escada E2 (de fora ficaram NÓS, sobre os ecos mudos,
+// que são os Escrivães 2 a 4, e ESQUECER, sobre a letra que ela não lembra de ter escrito: as duas subiriam a pista). Quase todas se leem só mais
+// tarde, quando já não ajudam. FORA do friso da Biblioteca (friso.ts): o friso continua com os capítulos 1 e 2.
+export const AUTOS_CAP3: Record<string, string> = {
+  Vertigem: 'medo', // (quase bate: a vertigem; lê-se no cap. 4)
+  'Temos Visita': 'quem', // (não bate: ela recebeu visitas; os autos perguntam quem são)
+  'Sem Resposta': 'silencio', // (bate com a legenda, «Silêncio de tribunal.»; não diz quem fala nem quanto)
+  Domingo: 'dia', // (quase bate: o dia que ela escolheu, p29)
+  'Do Lado de Lá': 'longe', // (quase bate: o lado de lá; não diz janela nem linha; lê-se no cap. 5)
+  Arrepio: 'frio', // (bate com o arrepio e com a legenda, «Corrente de ar.»)
+  'Ninguém em Casa': 'sempre', // (não bate: ela viu a rua vazia; os autos, os vizinhos que fazem o mesmo para sempre)
+  'Pela Metade': 'ponte', // (não bate: ela viu a metade; os autos, a ponte inteira; lê-se no cap. 5)
+  Pendurada: 'noite', // (não bate: ela viu a cidade de noite, p31)
+  Cinzas: 'velho', // (não bate: ela viu as cinzas; os autos, o que é antigo)
+  'No Fundo': 'esperanca', // (bate com a p32, «ainda acho que alguém vem me buscar»; lê-se no cap. 6)
+  Sozinha: 'ninguem', // (bate com o nome e com a legenda, «Saíram todos.»)
+  Encharcada: 'agua', // (quase bate; lê-se no cap. 6)
+  'Todos Contra Mim': 'lei', // (não bate: ela viu todos contra ela; os autos, a lei que os senta ali; lê-se no cap. 7)
+};
+Object.assign(ROOM_AUTOS, AUTOS_CAP3);

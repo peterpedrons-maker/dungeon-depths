@@ -90,11 +90,13 @@ de pegar o caderno).
 | Quem fala | Caixa | Detalhe |
 |---|---|---|
 | o mundo (Escrivão, inscrições lidas, NPCs) | **tábua de pedra** com borda talhada e cantos lascados (moldura em 9 pedaços, estica sem deformar) | placa do nome em pedra; a do Escrivão com a borda dourada do manto dele |
-| o **dado** | **balão com a cara do dado**: fundo escuro, filete de ouro, as cantoneiras | já sai do dado; mantém |
+| o **dado** | **balão de papel** (o mesmo da fala), com a ponta para o dado; os glifos em tinta | `DESIGN.md` §221 (era escuro com filete de ouro) |
 | o **jogador** (pensamentos) | **tira de papel** com a letra do diário | tinta do jogador |
 | **pergunta do dado** (§2e das propostas) | o dado grande no centro e **5 plaquinhas de pedra**; "não sei" numa plaquinha lisa, sem talho | uma linha cada |
 | avisos (avistado, gema, salvando) | plaquinha pequena de pedra no canto de cima | some sozinha; um de cada vez (regra da §30) |
 Texto do mundo sempre em glifos; texto da interface sempre na **fonte em pixel do diário** (nada de fonte do navegador).
+**Hoje (`DESIGN.md` §221):** toda fala é a mesma tira do papel do caderno (a orelha com o nome muda só a tinta: ela em vermelho, o dado em ouro
+velho, os ecos em cinza-azulado; o pensamento sem orelha); todo aviso é a plaquinha de pedra pintada do kit, a mesma pedra da pausa.
 
 ---
 

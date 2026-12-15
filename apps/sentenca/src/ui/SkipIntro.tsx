@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { T, tx, type Tx } from '../i18n';
 import { keyName } from '../story/config';
+import { useSlab } from './uikit';
+import { HudKey } from './Plate';
 
 const SKIP = T('Segure para pular a introdução', 'Hold to skip the intro', 'Mantén pulsado para saltar la introducción');
 // a mesma plaquinha nas passagens entre capítulos (DESIGN.md §122)
@@ -13,6 +15,7 @@ const HOLD_MS = 1000;
 
 export function SkipIntro({ onSkip, coarse, label = SKIP }: { onSkip: () => void; coarse: boolean; label?: Tx }) {
   const [k, setK] = useState(0);
+  const paint = useSlab<HTMLDivElement>('plate', 'pular'); // (DESIGN.md §221: a plaquinha de pedra do kit)
   const key = useRef(false);
   const ptr = useRef(false);
   const t0 = useRef(0);
@@ -70,6 +73,7 @@ export function SkipIntro({ onSkip, coarse, label = SKIP }: { onSkip: () => void
   };
   return (
     <div
+      ref={paint}
       className={`skipintro${k > 0 ? ' holding' : ''}`}
       role="button"
       aria-label={tx(label)}
@@ -87,7 +91,7 @@ export function SkipIntro({ onSkip, coarse, label = SKIP }: { onSkip: () => void
       onPointerCancel={release}
       onLostPointerCapture={release}
     >
-      {!coarse && <span className="keycap-hud">{keyName(' ')}</span>}
+      {!coarse && <HudKey>{keyName(' ')}</HudKey>}
       <span className="skipintro-t">{tx(label)}</span>
       <i className="skipintro-bar" style={{ transform: `scaleX(${k})` }} />
     </div>

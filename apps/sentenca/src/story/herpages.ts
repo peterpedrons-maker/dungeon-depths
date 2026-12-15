@@ -564,4 +564,7 @@ export const HER_NOTES: Record<string, { text: Tx; doodle?: 'brasa' }> = {
   // (docs/cap2/textos.md §1, item 14 aprovado: ela lê PENA como peso, erro pela metade. O caderno nunca corrige; a pergunta q13, sim, com
   // "peso" entre as erradas)
   pena: { text: T('o que pesa?', 'what weighs?', '¿lo que pesa?') },
+  // (HISTORIA.md G4, a 3ª das aparições de LANÇAR: meio errada, como ela; lançar é mesmo o dado indo. Entra já com o capítulo 3, onde o glifo
+  // aparece pela 1ª vez (s16, Encharcada): as anotações dela são de antes do jogador. Revisão de continuidade, DESIGN.md §220)
+  lancar: { text: T('o dado vai embora?', 'the die leaves?', '¿el dado se va?') },
 };

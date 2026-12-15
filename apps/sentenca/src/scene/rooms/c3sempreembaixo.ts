@@ -530,7 +530,6 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
   let ft = 0;
   let tChao = -1; // quando ele pisou no chão do poço pela 1ª vez
   let olhou = false; // o dado já olhou para ele
-  let viu = false; // o jogador olhou para o alto enquanto ele atravessava (só então o pensamento, quando ele some)
   let ventoEm = 6;
   // (sonoplasta, §214) os passos dele na ponte (onde foi o último, em x), o inclinar sobre o vão já soou, e quando o grão que soltou bate no chão
   const PASSADA = 0.72; // (m: a 0,78 m/s, um passo a cada ~0,92 s, devagar e igual)
@@ -544,7 +543,6 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     ft = 0;
     tChao = -1;
     olhou = false;
-    viu = false;
     passoX = ESC.xIn;
     olhaSom = false;
     graoEm = -1;
@@ -625,7 +623,6 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
         olhou = true;
         ctx.dieLook(V(x - 2, DECK.y + 1.2, ESC.z), 3);
       }
-      if (!viu && here && a > 0.5 && ctx.aim().d.y > 0.45) viu = true;
       // (sonoplasta, §214) os passos dele no tabuleiro, lá em cima, a cada passada (mais baixos dentro do escuro dos portais); no meio do vão
       // remendado, quando a cabeça está mais baixa, a alça do lampião range, e um grão da borda partida cai os 18 m (~1,9 s) e bate no chão
       if (passoX - x >= PASSADA) {
@@ -643,8 +640,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
         lantern.visible = false;
         contra.visible = false;
         lantLight.intensity = 0;
-        // (narrador, §214: o único pensamento da sala, se ele viu passar; nada do que ele é. A cabeça abaixou no vão e o passo seguiu)
-        if (viu && here) ctx.say([{ who: 'thought', text: T('Nem parou.', "Didn't even stop.", 'Ni se detuvo.') }], { block: false });
+        // (narrador, §214, havia aqui «Nem parou.»; saiu na revisão de continuidade, §220: a sala fica sem pensamento, o passo dele diz sozinho)
       }
     }
     if (graoEm > 0 && t >= graoEm) {

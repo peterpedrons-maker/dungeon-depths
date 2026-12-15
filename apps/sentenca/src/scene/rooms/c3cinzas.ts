@@ -788,7 +788,7 @@ export function buildC3Cinzas(ctx: Ctx): Room {
       });
       if (falaPend > 0 && !ctx.paused()) {
         falaPend -= dt;
-        if (falaPend <= 0) ctx.say([{ who: 'thought', text: T('Ele não estava lá.', "It wasn't there.", 'No estaba ahí.') }], { block: false });
+        if (falaPend <= 0) ctx.say([{ who: 'thought', text: T('Ele não estava lá.', "It wasn't there.", 'Él no estaba ahí.') }], { block: false });
       }
     },
     seguinte(tem) {

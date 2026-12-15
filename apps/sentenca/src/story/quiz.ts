@@ -83,7 +83,9 @@ const MEAN: Record<string, Tx> = {
   boato: T('boato', 'rumor', 'rumor'),
   pergunta: T('pergunta', 'question', 'pregunta'),
   fim: T('fim', 'end', 'fin'),
-  mentira: T('mentira', 'lie', 'mentira'),
+  // (o substantivo e o verbo: em pt e es são palavras diferentes; em inglês os dois eram «lie», e a armadilha da q12 (CRIME, com MENTIR na tábua)
+  // virava a resposta certa da q17. «falsehood», como no léxico; revisão de continuidade, 15/12)
+  mentira: T('mentira', 'falsehood', 'mentira'),
   mentir: T('mentir', 'lie', 'mentir'), // (o verbo; nunca aparece junto da «mentira» nas opções)
   dizer: T('dizer', 'say', 'decir'),
   pano: T('pano', 'cloth', 'paño'),

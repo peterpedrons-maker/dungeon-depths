@@ -155,7 +155,8 @@ export function createWorld(cx: WorldCtx) {
         const hit = rc.intersectObjects(meshes, false)[0]; // (só malhas: sprites e pontos não são teto)
         return hit ? ly + hit.distance : Infinity;
       };
-      const AUTOS_SIDE: Record<string, number> = { 'A Lousa': 1.5 }; // metros para o lado, ao longo da parede da entrada
+      // (A Placa e Os Quatro Pratos, cenógrafo 15/12: em cima do arco há a mancha de luz do lampião da entrada, que cobria o giz; o título vai para o lado)
+      const AUTOS_SIDE: Record<string, number> = { 'A Lousa': 1.5, 'A Placa': 1.0, 'Os Quatro Pratos': 1.0 }; // metros para o lado, ao longo da parede da entrada
       cx.rooms.forEach((room, i) => {
         const word = ROOM_AUTOS[bare(room.name)];
         if (!word || !room.inscriptions) return;

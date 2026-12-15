@@ -57,7 +57,8 @@ trás trancada; acordar numa cela.)
 1. Tela preta, um baque surdo, poeira. A luz entra. Ele acorda **sem nada**.
 2. A porta está trancada. Um barulho no poço; ele vai até lá e vê, no alto, o **Escrivão**, que diz `VOCÊ VIVER ?` · `EU DAR DADO` · `VOCÊ LER` e
    solta o dado lá de cima.
-3. O dado, pego, fala: `VOCÊ · CONDENADO · BOATO` ("dizem que você está condenado"). O jogador **não entende nada**, mas os símbolos vão para o
+3. O dado, pego, fala: `VOCÊ · CONDENADO · BOATO` ("dizem que você está condenado"). (Caído, antes de ser pego, ele só acorda e diz `EU CAIR` ·
+   `VOCÊ AJUDAR EU ?`, `DESIGN.md` §33: a "primeira frase" de K1 é a primeira na mão.) O jogador **não entende nada**, mas os símbolos vão para o
    caderno.
 - Essas frases são ilegíveis de propósito (`LINGUA.md`). «VOCÊ VIVER ?» se lê no cap. 6, quando se aprende VIDA; relida no fim, a frase do dado
   diz que ele foi acusado e que ninguém nunca confirmou.
@@ -177,7 +178,9 @@ O sexto é o número que a língua não escreve num glifo só (p15: "acho que aq
   as escrevia ("se alguém achar isto"). Tirou a chave do Museu (B10). A sentença dela tinha CONFIRMADO em todas as linhas (falsificado), e ela
   acreditou ("o que está talhado não mente", p4). Na parede lisa escreveu **DE NOVO**. Foi honesto e não adiantou: relançou a mesma sentença falsa.
 - **2ª passagem:** "A Casa apagou tudo de novo. Acordei embaixo da luz. Sempre embaixo da luz." O relato é desta volta. Ela já lia melhor e viu os
-  próprios erros: "não acredite em tudo o que eu". Deixou o caderno no Vestíbulo e seguiu sem ele. Na parede lisa, sem o caderno, diante de linhas
+  próprios erros: "não acredite em tudo o que eu". Deixou o caderno no Poço (até a §183 do `DESIGN.md`, no Vestíbulo) e seguiu sem ele, mas antes
+  arrancou algumas folhas em branco e as levou: nelas escreveu as folhas da 2ª passagem (a p30, cap. 3) e, por último, a nota, «na folha seguinte»
+  (revisão de continuidade, `DESIGN.md` §220; nenhum texto do jogo muda). Na parede lisa, sem o caderno, diante de linhas
   que não conseguia negar e de um crime de que não se lembrava, **perguntou**. Continuou a frase do relato na folha seguinte enquanto a língua ia
   embora: a **nota** (E5).
 - **O erro dela não é nenhum dos finais. É não ter escolhido.** Repetir é escolher lançar de novo; perguntar é pedir que outro escolha.
@@ -229,7 +232,8 @@ O sexto é o número que a língua não escreve num glifo só (p15: "acho que aq
 - A Galeria (camas, mesas, "marcas de giz, centenas"): onde viveram os que cumpriram. As tábuas de pedra do Arquivo são as sentenças deles.
 - «CONDENADO CRIME ?» na Ala das Pedras: nem a Casa sabe o crime.
 - A legenda do Tribunal, "Todas as frases falam de alguém.": ALGUÉM é a palavra do boato original. (No Tribunal duro, `?duro=1`, a legenda é
-  "Alguém foi julgado aqui.": o mesmo ALGUÉM, que nunca foi julgado, foi trocado por VOCÊ; `DESIGN.md` §163.2.)
+  "Alguém foi julgado aqui.": o mesmo ALGUÉM, que nunca foi julgado, foi trocado por VOCÊ; `DESIGN.md` §163.2. O Tribunal duro é o padrão desde
+  08/12, §182: a legenda antiga só aparece com `?cap2=0`.)
 - "Leram algo comprido para mim" e a voz que o jogador lembra: o Escrivão da vez lendo a sentença enquanto a escreve.
 - A porta do Poço, "Trancada.": a primeira porta. Nenhuma porta da Casa abre com chave; todas abrem com frases.
 
@@ -337,6 +341,14 @@ A Estreia (AGORA), e Dezesseis Casas (PEDRA) deixou de bater; os outros, não. O
 MEMÓRIA · JULGAR. Os capítulos 2 a 6 seguem a mesma regra (uma palavra por sala de puzzle, os respiros sem título); as listas se fazem quando as salas
 existirem.
 
+**Os autos dos capítulos 2 e 3 (completos na revisão de 15/12, `DESIGN.md` §220; `src/story/autos.ts`).** Capítulo 2: ABAIXO (A Placa) · COISA (Os
+Quatro Pratos) · ACIMA (O Contrapeso) · PEDRA (A Lousa de Pedra: a única repetição dos autos, aceita, com O Pano; é aqui que a palavra passa a se ler)
+· FAZER · ACENDER · VOLTAR · POÇO · CRIME · NOME · MENOS · MAIS · DIZER · ESCREVER · ANTES · AGORA. Capítulo 3: MEDO (Vertigem) · QUEM (Temos Visita) ·
+SILÊNCIO (Sem Resposta) · DIA (Domingo) · LONGE (Do Lado de Lá) · FRIO (Arrepio) · SEMPRE (Ninguém em Casa) · PONTE (Pela Metade) · NOITE (Pendurada) ·
+VELHO (Cinzas) · ESPERANÇA (No Fundo) · NINGUÉM (Sozinha) · ÁGUA (Encharcada) · LEI (Todos Contra Mim); os respiros e a descida sem título. Todos força
+0; de fora ficaram NÓS (sobre os ecos mudos, os Escrivães 2 a 4) e ESQUECER (sobre a letra que ela não lembra de ter escrito), que subiriam a pista.
+Os do capítulo 3 ficam nas salas e no mapa do caderno, fora do friso da Biblioteca (que continua com os capítulos 1 e 2).
+
 ---
 
 ## Parte E. O Escrivão ao longo do jogo
@@ -368,6 +380,14 @@ Força de uma pista sobre quem é o Escrivão:
 arte, som, animação e puzzle: toda pista nova entra na tabela E3, com a força, antes de ir para o jogo. Se nos testes adivinharem, sai primeiro a
 folha da chave do Museu (cap. 2); a chave no cinto fica.
 
+**A soma (revisão de continuidade, 15/12, `DESIGN.md` §220).** Os **riscos de cinco** são a única **força 2 acumulada** antes da nota, aceita: o
+Escrivão contando em riscos de cinco (o 5º risco fresco na Galeria, cap. 1; a parede que repete os riscos dele na Varanda, cap. 3) e as contagens
+dela (o banco do Ensaio, que para antes do 5º; os riscos ao lado da vela no Fio Pesado; «Conto tudo», p18, p23) somam «um hábito dela repetido pelo
+Escrivão». Fica porque contar em riscos de cinco é coisa de todo preso (a explicação fácil). **Restrição:** nenhum risco de cinco (nem contagem a giz)
+perto do Escrivão no capítulo 4; o teto dele é gasto pela cena do Arquivo (força 3). Com as seis pistas de força 1 dos caps. 1 a 3 (Galeria, a s15 do
+cap. 2, p26, Varanda, p30, p33), o capítulo 4 não soma nenhuma força 1 nova perto dele. Se nos testes adivinharem, a primeira a sair é a da Varanda
+(a parede repete outro traço dele, um glifo dos autos).
+
 ### E3. A linha do tempo
 | cap. (sala aprox.) | onde | o que se vê | fala (glifos) | força |
 |---|---|---|---|---|
@@ -381,7 +401,7 @@ folha da chave do Museu (cap. 2); a chave no cinto fica.
 | 3 (5) | a galeria longa de eco (A Varanda) | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco. Pensamento do jogador: «Ele de novo.» (só o reconhece de antes; força 0, não sobe a cena) | | 1 |
 | 3 (7) | Arrepio, a folha p30 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Achei a minha letra numa parede. Não lembro de ter escrito.»: relida depois da nota, a letra dela que ela não lembra de ter escrito, e o Escrivão que escreve a giz nas paredes; antes, a explicação fácil é a 1ª passagem dela («de novo», o relato). A legenda da sala, «Corrente de ar.», desfaz o arrepio a seco | | 1 |
 | 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
-| 3 (14) | Sempre Embaixo da Luz, a folha p33 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. Era só um bom dia.»: sozinha, o eco do poço; o «bom dia» a separa da fala dele que acabou de ecoar ali (sem ele, seria força 2). Relida depois da nota, a voz que repete a dela pode ser a dela. O pensamento «Nem parou.», quando ele some, não sobe a cena | | 1 |
+| 3 (14) | Sempre Embaixo da Luz, a folha p33 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. Era só um bom dia.»: sozinha, o eco do poço; o «bom dia» a separa da fala dele que acabou de ecoar ali (sem ele, seria força 2). Relida depois da nota, a voz que repete a dela pode ser a dela. O pensamento «Nem parou.», quando ele some, saiu na revisão de 15/12 (§220): a sala fica sem pensamento | | 1 |
 | 4 (12) | o Arquivo na rocha | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; a chave à vista; o dado olha muito tempo e fica quieto quando ele vai | | 3 |
 | 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
 | 5 (8) | numa porta | espera; não some quando ele chega perto. O dado: `eu lembrar ele` | | depois da nota |
@@ -494,7 +514,7 @@ folhas muda.
 
   | | pt | en | es |
   |---|---|---|---|
-  | o giz (desorienta; p25, s13, A Lousa de Giz) | O de capuz me deu um giz. Escrevi o meu nome na parede. / No outro dia, só o nome tinha sumido. | The hooded one gave me a chalk. I wrote my name on the wall. / The next day, only the name was gone. | El de capucha me dio una tiza. Escribí mi nombre en la pared. / Al otro día, solo el nombre ya no estaba. |
+  | o giz (desorienta; p25, s13, A Lousa de Giz) | O de capuz me deu um giz. Escrevi o meu nome na parede. / No outro dia, só o nome tinha sumido. | The hooded one gave me chalk. I wrote my name on the wall. / The next day, only the name was gone. | El de capucha me dio una tiza. Escribí mi nombre en la pared. / Al otro día, solo el nombre ya no estaba. |
   | a chave (recompensa do Museu) | O museu pesa as coisas com o nome delas. Deu igual em todas. / Menos na chave. A chave está comigo. | The museum weighs things with their names. All came out equal. / Except the key. The key is with me. | El museo pesa las cosas con su nombre. Dio igual en todas. / Menos la llave. La llave la tengo yo. |
 - **Gemas 3, furos 4** (a face 4).
 
@@ -525,9 +545,9 @@ folhas muda.
 
   | pt | en | es |
   |---|---|---|
-  | Ele não estava lá. | It wasn't there. | No estaba ahí. |
+  | Ele não estava lá. | It wasn't there. | Él no estaba ahí. |
 
-  **[TRAD]** "it" para o dado.
+  **[TRAD]** "it" para o dado; em espanhol, «Él» (sem o pronome, «No estaba ahí» se lia «eu não estava lá»; revisão de 15/12).
   No jogo (narrador, 14/12; `DESIGN.md` §212): a porta da s12 diz «EU VER», sem marca (a Casa vê e não confirma); o dado copia e põe o
   CONFIRMADO. **Verdade de autor:** o dado estava lá, na mão dela (o dado de pontos do eco); a mentira é o VOCÊ, e «Ele não estava lá.» é a leitura
   errada do jogador (paga-se depois da nota). No corredor 12→13, a pergunta do dado é sobre **MENTIR** (o verbo, com os achados dos caps. 1 e 2),
@@ -616,15 +636,16 @@ folhas muda.
   | Um deles joga um dado num pocinho. Olha. Joga outra vez. / Lá fora, moeda no poço era pedido. / Fui ver de perto. Saí encharcada. | One of them throws a die into a little well. Looks. Throws again. / Out there, a coin in a well was a wish. / I went to look closer. Came out soaked. | Uno de ellos tira un dado a un pocito. Mira. Vuelve a tirar. / Allá afuera, una moneda en el pozo era un deseo. / Fui a mirar de cerca. Salí empapada. |
 
   **Os textos das salas 14 a 16 (narrador, 14/12; `DESIGN.md` §214 a §216):** legendas «Tudo acaba aqui embaixo.» (s14: a água, a luz, os pedaços
-  da ponte e ele), «Ninguém em casa.» (s15: o fio da casa do capítulo, conversa com o nome) e «Úmido até os ossos.» (s16: o clima no corpo, como o
-  nome); pensamentos «Nem parou.» (s14, quando o Escrivão some na ponte, se o jogador olhou para ele; força 0: nada do que ele é) e «Desta vez, a luz
+  da ponte e ele), «Saíram todos.» (s15: o fio da casa do capítulo, conversa com o nome; era «Ninguém em casa.», o nome da s8 na tela, trocada na revisão de
+  15/12) e «Úmido até os ossos.» (s16: o clima no corpo, como o
+  nome); pensamentos «Nem parou.» (s14; saiu na revisão de 15/12, §220: o «Nem…» já tinha aparecido demais no capítulo) e «Desta vez, a luz
   veio.» (s15, quando a porta sobe, depois de aceito: o fio da luz, «Luz, lá no fim. Longe demais.» e «Agora a luz está perto. O chão, não.»).
   **Os textos das salas 9 a 11 (narrador, 13/12; `DESIGN.md` §208):** legendas «Nem cá, nem lá.» (s9), «Deixaram a luz acesa.» (s10), «Lá
   embaixo, umas luzes.» (s11); pensamentos «Acaba no meio. Como as frases dela.» (s9, na ponta do pilar, diante do vão), «Parece contente de me
   ver.» (s10, quando o Contador acaba de dizer o número dele: a leitura errada do jogador, ele fica contente com a conta) e «O estômago ficou lá em
   cima.» (s11, a 1ª descida da cabine com ele dentro). Nenhum pensamento no passo-chave de um puzzle (o eco no ar, a cabine pendurada): seria dica.
   **Os textos das salas 1 a 5 (narrador, 13/12; `DESIGN.md` §196):** legendas «O vento vem de baixo.», «Uma sala de espera.», «Silêncio de
-  tribunal.», «Sinos sem igreja.», «Vista para o escuro.»; pensamentos «Luz, lá no fim. Longe demais.» (s1), «Nem me olham.» (s2, perto dos
+  tribunal.», «Sinos sem igreja.», «Vista para o escuro.»; pensamentos «Luz, lá no fim. Longe demais.» (s1) e «Ficou uma cópia.» (s1, quando nasce o 1º eco, com o tutorial guiado; `DESIGN.md` §219), «Nem me olham.» (s2, perto dos
   bancos), «Calado, como eu.» (s3, a 1ª testemunha que a luz mostra: mudas como ele, B8), «Ele de novo.» (s5, com o Escrivão já riscando do outro
   lado; força 0, não muda a força 1 da cena) e «Daria para ficar aqui.» (s5, no banco da frente, diante do vão: os que ficaram, B4; o jogo nunca diz).
 - **Gemas 3, furos 5.**
@@ -846,7 +867,8 @@ discreto.)
     Contador, UM ZERO; e é o número dela, B5).
   - p17, "um boato é igual à verdade": ela lê o UM de «UM BOATO IGUAL VERDADE» como artigo; é o número (exatamente um boato é verdade, como a câmara
     onde a folha está acabou de mostrar). Somado ao erro da p4, ela conclui que o que leram para ela é verdade, e para no meio da frase.
-- **O relato** (as duas páginas do começo) é da 2ª passagem e a última coisa que ela escreveu no caderno, depois que "a Casa apagou tudo de novo": por
+- **O relato** (as duas páginas do começo) é da 2ª passagem e a última coisa que ela escreveu no caderno ainda preso (depois, só nas folhas em
+  branco que arrancou e levou: as da 2ª passagem e a nota, B6), depois que "a Casa apagou tudo de novo": por
   isso ali ela volta a "contar tudo", depois de ter parado na p18. **A nota**, que o continua, é a última coisa que ela escreveu em português (até o
   final secreto). O buraco da nota fica logo depois do relato, vazio até o cap. 5.
 

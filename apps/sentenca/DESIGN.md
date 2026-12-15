@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211** | |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162 | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
@@ -11150,3 +11150,74 @@ PARADO lá fora e o DE NOVO na mão, o botão de recolher do celular ganha a 2ª
 «[E] Recolher (deixa o eco)» aparece ao lado da plaquinha da face. Nenhuma regra, solução ou tempo mudou. Textos nos três idiomas (o DE NOVO é
 AGAIN em inglês, como no léxico, e DE NUEVO em espanhol). Conferido: tsc, build, `npm run verificar` (sem `--tudo`), `verify_i18n`,
 `verify_c3_vertigem`; no navegador, PC 1280 × 720 e celular 844 × 390 com toque, os três passos, o eco, o pensamento e o aviso que não volta.
+
+## 220. Revisão de continuidade da história, capítulos 1 a 3 (narrador, 15/12)
+
+Pedido do Pedro, antes do capítulo 4: ler de ponta a ponta (só texto) a sentença, as folhas dela (relato, p1 a p34, a nota), os pensamentos, as
+falas do dado e do Escrivão, as legendas, os nomes, os textos de parede, as perguntas e o caderno, procurando contradições, pistas fora da escada
+E2, repetições, mudança de tom, glifos e diferenças entre os três idiomas. **O relatório inteiro: `docs/REVISAO_HISTORIA_CAP1-3.md`.**
+**Corrigido (só texto, sem mexer em puzzle, tempo ou layout):** em espanhol, «Su letra» / «Otra hoja suya» viraram «La letra de ella» / «Otra hoja
+de ella» (o pensamento da folha achada, `App.tsx`; a regra [TRAD] de E5); «Ella también despertó **debajo de** la luz» (o caderno guiado, a mesma
+forma do relato e do nome do Poço); «**Él** no estaba ahí» (Cinzas: sem o pronome, lia-se «eu não estava lá»); em inglês, MENTIRA no quiz é
+«falsehood», como no léxico (os dois eram «lie», e a armadilha da q12 virava a resposta da q17); a legenda da s15 «Sozinha» é «Saíram todos.» ·
+«Everyone's gone out.» · «Salieron todos.» (era «Ninguém em casa.», o nome da s8 na tela nos três idiomas); a da descida «Até a Rocha» é «Mais frio
+a cada degrau.» · «Colder with every step.» · «Más frío en cada escalón.» (era «O calor ficou lá em cima.», a forma do «O estômago ficou lá em
+cima.» da s11). Na `HISTORIA.md`: o caderno no Poço (B6), o Tribunal duro como padrão (B11), as primeiras falas do dado caído (A6), a p25 em
+inglês (F2), as linhas novas de F3. Conferido: `npm run verificar` (sem `--tudo`) e `verify_i18n`.
+**Aplicado em seguida (regra das decisões de detalhe; o relatório, §1b):** P1 registrado em `HISTORIA.md` E2 (os riscos de cinco, a única força 2
+acumulada; no cap. 4, nenhum risco de cinco nem força 1 nova perto do Escrivão); P2 em B6 e H3 (as folhas em branco que ela levou); saiu «Nem
+parou.» (s14); a legenda da Biblioteca é «Mais livros do que paredes.» · «More books than walls.» · «Más libros que paredes.»; o tutorial da
+Vertigem diz «Gire o dado até o Eco» · «Turn the die to Echo» · «Gira el dado hasta el Eco»; a anotação dela em LANÇAR («o dado vai embora?» · «the
+die leaves?» · «¿el dado se va?») entra já com o capítulo 3; os autos que faltavam (`autos.ts`, `HISTORIA.md` D3): cap. 2, ABAIXO, COISA e ACIMA; cap.
+3, MEDO, QUEM, SILÊNCIO, DIA, LONGE, FRIO, SEMPRE, PONTE, NOITE, VELHO, ESPERANÇA, NINGUÉM, ÁGUA e LEI, fora do friso da Biblioteca (`friso.ts`).
+**Para o cenógrafo:** conferir no navegador que nenhum título novo, posto sozinho no alto da entrada, caiu sobre outra escrita, e o friso da cena do
+giz com três palavras a mais. Conferido: `npm run verificar` (sem `--tudo`), `verify_i18n`, `verify_c2_vocabulario`, `verify_c3_vocabulario`.
+
+## 221. O sistema da interface: pedra e papel, poucas cores, uma escala (cenógrafo, 15/12)
+
+**O pedido (Pedro):** uma passada de consistência na interface antes do capítulo 4, «às vezes trocar até mesmo aquela caixa de diálogo do pensamento
+para a mesma que fica no menu, ou vice-versa, para não ficar tantas cores diferentes». Foco no PC; o celular só não pode quebrar.
+**O levantamento (antes):** convivam SETE jeitos de fazer caixa: a tira de papel da fala (cor lisa #e6d8b0 com pontinhos de CSS, recorte rasgado,
+94 % da largura, a letra grande), a tira de papel lisa do nome da sala, a banda translúcida com filete (a recusa), a moldura de pedra de 9 pedaços
+antiga (aviso de ação, anotado, glifo da pergunta, pular, recolher-eco), a mesma em ouro (o «Aperte J», o tutorial do Eco), bordas de CSS sobre
+escuro translúcido (o balão do dado, o «Clique para jogar») e a pedra PINTADA do kit (§155: pausa, configurações, espaços, idioma, fim). As teclas
+eram três (a de pedra do kit, a de bordas de CSS do HUD, as plaquinhas de CSS da pergunta). Cores de texto: uns dez tons soltos (o azul-claro antigo
+do pensamento, #ffe8a0, #d8c8a8, #cfc6b4, #a8a398...). A letra (a única fonte) já seguia --fs/--fm/--fl, mas sem regra de quem usa qual (a fala e
+os avisos em --fl, os menus em --fm). Entradas: seis animações parecidas e diferentes (subir 14 px, descer 10 px, assentar, aparecer...).
+**O sistema escolhido** (`src/ui/hud.css`, importado por último no `App.tsx`; o componente `src/ui/Plate.tsx`):
+- **Duas superfícies, as duas pintadas pelo kit** (`uikit.ts`): **pedra** = o jogo e a Casa falando com o jogador (o aviso de ação, o anotado, o
+  «Aperte J», o tutorial do Eco, o recolher-eco, a dica da lousa-painel, a dica dos controles, o «Clique para jogar», o pular, a pergunta do dado, a
+  recusa e as outras legendas, e os menus de sempre); **papel** = o que alguém escreveu (toda fala: o pensamento, o dado, ela, os ecos; o balão do
+  dado; o nome da sala na letra dela; as folhas dos espaços; as notas a lápis). A peça nova do kit é a **plaquinha** (`'plate'`): a pedra da pausa
+  no tamanho do HUD (lascas e mossas menores, chanfro fino, o sulco por dentro só quando cabe). As teclas do HUD viram a **tecla de pedra pintada**
+  dos menus (`HudKey`), e as cinco respostas da pergunta do dado também (com o sulco que acende ao passar o mouse; «não sei» é a lisa).
+- **A troca que o Pedro sugeriu:** a fala ficou com a MESMA folha que já está no menu (os espaços de jogo), que é a cor das páginas do caderno 3D
+  (#e3bb84): antes ela era o único papel que não era o do caderno. Não virei a fala em pedra: «papel é o jogador» (INTERFACE.md §1) e a tira clara
+  no pé da tela é o que separa o que se lê do que se faz. Ela ficou mais estreita (400 pixels do kit, ~62 % da tela) e na letra de texto.
+- **Quem fala, por um detalhe só:** o pensamento não tem orelha; os outros têm a orelha do mesmo papel com o nome em glifo, cada um na sua tinta:
+  ela (e o Escrivão) em vermelho de rubrica, o dado em ouro velho (o filete dele), os ecos em cinza-azulado. O balão do dado é um pedaço do mesmo
+  papel, com a ponta para ele, e os glifos em tinta (era escuro com borda dourada).
+- **Poucas cores** (tokens no topo de `hud.css`): na pedra, marfim (texto), ouro (o que acende: a chamada, a tecla, o destaque), ouro velho
+  (títulos) e um cinza-areia (o secundário); no papel, a tinta, a tinta clara e as tintas dos nomes. Saíram o azul-claro, o ciano e os tons soltos.
+- **Uma escala de letra:** --fl = título e chamada (o nome da sala, a recusa, o «Aperte J», o tutorial do Eco, os títulos das tábuas); --fm = texto
+  (a fala, o aviso de ação, o anotado, os menus); --fs = nota. **Um grão:** todo espaçamento das peças é múltiplo de --kp (o pixel do kit).
+- **Um jeito de entrar:** toda peça ASSENTA como a tábua da pausa (desce 6 pixels do kit, passa 1 e volta, em degraus, 0,3 s) e some de uma vez; as
+  que vivem pouco (o anotado, a legenda) assentam e somem no fim. As chamadas respiram devagar no ouro. **«Reduzir o movimento»** (agora vale para
+  toda a interface: `data-still` na raiz, `scale.ts`) = só aparecem; **«Reduzir clarões»** (`data-calm`) = nada respira nem pisca (o «Clique
+  para jogar», o triângulo de continuar, o brilho do glifo certo da pergunta).
+- **Ficaram de fora de propósito:** os botões de toque do celular e os da pedra-sabão (a moldura antiga; o celular fica como está), a plaquinha
+  da face (é o dado, §218), o cartão de capítulo (letras sobre a imagem, sem caixa; só as cores entraram nos tokens), a abertura da editora e a tela
+  de carregamento (arte própria). Nenhum texto, regra, puzzle, controle ou tempo de jogo mudou; nenhuma sobra de teste visível foi achada.
+- **Conferido:** tsc, `npm run verificar` (sem `--tudo`), `verify_i18n`; no navegador, PC 1280 × 720, as 21 peças antes e depois (a mesma ordem), e o
+  celular 844 × 390 com toque (fala, aviso de ação sem a tecla, anotado, pergunta, pausa, tutorial do Eco); «Reduzir o movimento» e «Reduzir
+  clarões» trocam as animações como descrito.
+
+**Os títulos dos autos e o friso (pedido do coordenador, junto):** os títulos novos (§220) foram olhados de dentro de cada sala, de frente para a
+entrada. Em **A Placa** e **Os Quatro Pratos** o giz caía bem em cima de uma mancha laranja de luz por cima do arco (não é malha: o raio da mira não a
+pega; ela balança como o lampião), e sumia nela: os dois
+foram 1 m para o lado (`AUTOS_SIDE` em `engine/world.ts`, como a Lousa). Os outros (O Contrapeso e os do capítulo 3) ficam livres, acima do arco.
+**Pendurada** não ganha título: não há altura acima do arco (a regra de sempre, a sala fica sem); se o narrador quiser o NOITE ali, é preciso escolher
+outro lugar. O friso da Biblioteca: as palavras continuam a 1,74 m uma da outra, nenhuma caiu nos vãos (o aro, o trecho liso, a porta do Arquivo, as
+lamparinas); ABAIXO, COISA e ACIMA ficam na parede da frente e a 1ª palavra (VOCÊ) passou para a parede do fundo, antes do trecho escuro. Ganchos de
+teste: `__mdd.inscriptions()` devolve também o centro, a normal e se é título dos autos; `__mdd.place(x, z, giro, inclinação, pés)` aceita a altura dos pés.
+

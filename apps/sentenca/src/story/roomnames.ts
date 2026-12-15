@@ -53,7 +53,6 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'O Fio Pesado': T('A Cozinha', 'The Kitchen', 'La Cocina'),
   'O Ensaio': T('O Ensaio', 'The Rehearsal', 'El Ensayo'), // (fica: a palavra de teatro dela; agora tem par, A Estreia)
   'A Balança Grande': T('A Estreia', 'Opening Night', 'El Estreno'),
-  // (o capítulo 3 ainda não existe no jogo: os nomes dele estão em docs/NOMES_SALAS.md e docs/cap3/planta.md, e entram aqui com as salas)
   // capítulo 3 (só com ?cap3=1; DESIGN.md §191)
   'Até a Rocha': T('Até a Rocha', 'Down to the Rock', 'Hasta la Roca'), // (a descida D, a passagem 2→3; docs/NOMES_SALAS.md)
   'Vertigem': T('Vertigem', 'Vertigo', 'Vértigo'), // (s1; DESIGN.md §192)

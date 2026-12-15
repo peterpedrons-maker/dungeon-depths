@@ -854,7 +854,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   return {
     skyHoles: SKY,
     name: 'A Biblioteca',
-    subtitle: Tr('O Arquivo das Sentenças.', 'The Archive of Sentences.', 'El Archivo de las Sentencias.'),
+    subtitle: Tr('Mais livros do que paredes.', 'More books than walls.', 'Más libros que paredes.'), // (revisão de continuidade, DESIGN.md §220: era «O Arquivo das Sentenças.», que dizia o que o lugar é na voz de quem não lê; o título dos autos, SENTENÇA, continua dizendo)
     group: kit.group,
     surfaces: kit.surfaces,
     emitters: kit.emitters,

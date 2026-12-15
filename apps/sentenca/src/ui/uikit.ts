@@ -12,11 +12,13 @@ import { kitPx, uiScaleStore } from './scale';
 //  · folha (o que é do jogador: os espaços de jogo): o papel do caderno (§150), beirada desfiada, amarelada, pintas de mofo, às vezes a
 //    orelha dobrada.
 //  · rebaixo (o painel das opções, os sulcos das escolhas): a pedra cavada, sombra em cima e um lábio claro embaixo.
+//  · plaquinha (DESIGN.md §221: os avisos do HUD, o aviso de ação, os tutoriais, a pergunta do dado): a MESMA pedra da tábua, no tamanho de
+//    uma plaquinha: lascas e mossas menores, o chanfro mais fino e o sulco por dentro só quando cabe.
 //  · fio (o divisor dos títulos): o fio do caderno talhado na pedra, com o rabicho de pena nas pontas e, no meio, uma brasa numa tigelinha
 //    (nunca o losango do caderno: na pedra ele seria a palavra VER).
 // Nada aqui é ponto em grade nem reta ligando pontos (seria glifo, INTERFACE.md §6): as trincas andam tortas, os sulcos são gastos.
 
-export type SlabKind = 'board' | 'stele' | 'key' | 'recess' | 'paper' | 'rule';
+export type SlabKind = 'board' | 'stele' | 'key' | 'plate' | 'recess' | 'paper' | 'rule';
 
 const cache = new Map<string, string>();
 
@@ -143,14 +145,17 @@ function distance(W: number, H: number, inside: Uint8Array, max: number) {
 }
 
 // ── PEDRA: tábua, estela, tecla ──
-function stone(kind: 'board' | 'stele' | 'key', w: number, h: number, seed: number): string {
+function stone(kind: 'board' | 'stele' | 'key' | 'plate', w: number, h: number, seed: number): string {
   const r = rngf(seed);
   const key = kind === 'key';
-  const sh = key ? 1 : 3;
+  const plate = kind === 'plate';
+  const sh = key ? 1 : plate ? 2 : 3;
   const W = w - sh;
   const H = h - sh;
   const im = new Img(w, h);
-  const { inside, chipped } = silhouette(W, H, r, key ? 2 : 8, key ? (r() < 0.5 ? 1 : 0) : 3 + Math.floor(r() * 2), key ? 1 : 3);
+  const { inside, chipped } = plate
+    ? silhouette(W, H, r, H < 22 ? 2 : 3, 1 + (r() < 0.5 ? 1 : 0), 1)
+    : silhouette(W, H, r, key ? 2 : 8, key ? (r() < 0.5 ? 1 : 0) : 3 + Math.floor(r() * 2), key ? 1 : 3);
   if (kind === 'stele') {
     // a ESTELA tem forma de estela: o topo em dois degraus (um capitel mais estreito) e um pé mais largo, de pedra lavrada (o corpo é recuado)
     for (let y = 0; y < H; y++)
@@ -196,8 +201,8 @@ function stone(kind: 'board' | 'stele' | 'key', w: number, h: number, seed: numb
       const lit = (up || left) && !(down || right);
       const dark = (down || right) && !(up || left);
       // largura do chanfro: talhado à mão, varia ao longo da borda
-      const bwLit = key ? 1 : 3 + (bevN(x, y) > 0.6 ? 1 : 0);
-      const bwDark = key ? 2 + (H > 18 ? 1 : 0) : 3 + (bevN(x + 40, y) > 0.6 ? 1 : 0);
+      const bwLit = key ? 1 : plate ? 2 : 3 + (bevN(x, y) > 0.6 ? 1 : 0);
+      const bwDark = key ? 2 + (H > 18 ? 1 : 0) : plate ? 2 + (bevN(x + 40, y) > 0.7 ? 1 : 0) : 3 + (bevN(x + 40, y) > 0.6 ? 1 : 0);
       let nearChip = 0;
       for (let q = 1; q <= (key ? 2 : 3) && !nearChip; q++) nearChip = chipped[i - q] || chipped[i + q] || chipped[i - q * W] || chipped[i + q * W] || 0;
       if (dd - 1 <= bwLit && (lit || (!dark && (up || left)))) {
@@ -216,9 +221,9 @@ function stone(kind: 'board' | 'stele' | 'key', w: number, h: number, seed: numb
       }
       im.set(x, y, face(x, y));
     }
-  if (!key) {
-    // o sulco talhado por dentro (cantos chanfrados), gasto em trechos
-    const m = kind === 'stele' ? 10 : 6;
+  if (!key && !(plate && (H < 20 || W < 30))) {
+    // o sulco talhado por dentro (cantos chanfrados), gasto em trechos (na plaquinha, mais perto da borda)
+    const m = kind === 'stele' ? 10 : plate ? 4 : 6;
     const gap = noise(seed + 5, 11, 11);
     const carve = (x: number, y: number) => {
       if (!isIn(x, y) || d[y * W + x] < 5 || gap(x, y) > 0.86) return;
@@ -246,21 +251,21 @@ function stone(kind: 'board' | 'stele' | 'key', w: number, h: number, seed: numb
     // nos quatro cantos do sulco, o rabicho de pena (o mesmo do fio dos títulos), voltado para dentro
     const curl: [number, number][] = [[0, 0], [1, 0], [2, 1], [2, 2], [1, 3], [0, 3], [-1, 2], [-1, 1]];
     const o0 = m + ch + 2;
-    for (const [cx, cy] of curl) {
+    if (!plate || H >= 34) for (const [cx, cy] of curl) {
       carve(o0 + cx, o0 + cy);
       carve(W - 1 - o0 - cx, o0 + cy);
       carve(o0 + cx, H - 1 - o0 - cy);
       carve(W - 1 - o0 - cx, H - 1 - o0 - cy);
     }
     // trincas: nascem da borda e entram tortas (nunca retas: não podem parecer traço de glifo)
-    const nC = 1 + Math.floor(r() * 2);
+    const nC = plate ? (r() < 0.6 ? 1 : 0) : 1 + Math.floor(r() * 2);
     for (let n = 0; n < nC; n++) {
       const side = Math.floor(r() * 4);
       let x = side < 2 ? 8 + r() * (W - 16) : side === 2 ? 2 : W - 3;
       let y = side === 0 ? 2 : side === 1 ? H - 3 : 8 + r() * (H - 16);
       const dx0 = side === 2 ? 1 : side === 3 ? -1 : (r() - 0.5) * 0.8;
       const dy0 = side === 0 ? 1 : side === 1 ? -1 : (r() - 0.5) * 0.8;
-      const len = 6 + Math.floor(r() * 9);
+      const len = plate ? 3 + Math.floor(r() * 4) : 6 + Math.floor(r() * 9);
       let a = Math.atan2(dy0, dx0);
       for (let s = 0; s < len; s++) {
         a += (r() - 0.5) * 0.9;

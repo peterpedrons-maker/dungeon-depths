@@ -442,7 +442,7 @@ export function createDiaryBook(env: BookEnv) {
   const STOPS: Record<Part, Stop[]> = {
     dela: [
       // (é LENDO o relato que ele descobre de quem é o caderno: daí em diante o índice diz "Dela")
-      { at: (l) => l.herAt, say: [Tr('A letra não é minha.', "The handwriting isn't mine.", 'La letra no es mía.'), Tr('É de uma mulher. Condenada.', "A woman's. Condemned.", 'Es de una mujer. Condenada.'), Tr('Ela também acordou embaixo da luz.', 'She also woke up under the light.', 'Ella también despertó bajo la luz.'), Tr('E parou no meio.', 'And she stopped halfway.', 'Y se detuvo a la mitad.')], after: () => diary.knowHer() },
+      { at: (l) => l.herAt, say: [Tr('A letra não é minha.', "The handwriting isn't mine.", 'La letra no es mía.'), Tr('É de uma mulher. Condenada.', "A woman's. Condemned.", 'Es de una mujer. Condenada.'), Tr('Ela também acordou embaixo da luz.', 'She also woke up under the light.', 'Ella también despertó debajo de la luz.'), Tr('E parou no meio.', 'And she stopped halfway.', 'Y se detuvo a la mitad.')], after: () => diary.knowHer() },
       { at: (l) => l.herAt + 1, say: [Tr('Faltam folhas. Arrancadas.', 'Pages are missing. Torn out.', 'Faltan hojas. Arrancadas.'), Tr('Se eu achar alguma, ponho de volta no lugar.', "If I find any, I'll put it back in its place.", 'Si encuentro alguna, la pongo de vuelta en su lugar.')] },
     ],
     simbolos: [

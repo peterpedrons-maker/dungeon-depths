@@ -1034,7 +1034,7 @@ export function buildC3Sozinha(ctx: Ctx): Room {
     chapter: 3,
     eco: true,
     name: 'Sozinha',
-    subtitle: T('Ninguém em casa.', 'Nobody home.', 'No hay nadie en casa.'), // (narrador, §216: o lugar vazio, com o humor seco do fio do capítulo (a visita, a vizinhança, a rua); conversa com o nome, «Sozinha», que vem da p33. Nada de espelho, luz nem de quantos são precisos)
+    subtitle: T('Saíram todos.', "Everyone's gone out.", 'Salieron todos.'), // (narrador, §216: o lugar vazio, com o humor seco do fio do capítulo (a visita, a vizinhança, a rua); conversa com o nome, «Sozinha», que vem da p33. Nada de espelho, luz nem de quantos são precisos. Revisão de continuidade, 15/12: era «Ninguém em casa.», o nome da s8 na tela nos três idiomas; docs/REVISAO_HISTORIA_CAP1-3.md)
     theme: 'eco',
     group: kit.group,
     surfaces: kit.surfaces,

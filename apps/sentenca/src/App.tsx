@@ -26,6 +26,7 @@ import { SKIP_PASSAGE, SkipIntro } from './ui/SkipIntro';
 import { FaceChip } from './ui/FaceChip';
 import { ChapterCard } from './ui/ChapterCard';
 import { AimNote, ReadingStrip } from './ui/NoteTags';
+import { HudKey, Plate } from './ui/Plate';
 import { Bench } from './ui/Bench';
 import { saves } from './story/save';
 import { config, configStore, keyName } from './story/config';
@@ -33,6 +34,8 @@ import type { IconName } from './ui/PixelIcon';
 import { T, tx, useLang } from './i18n';
 import { stats } from './story/stats';
 import { players } from './story/players';
+// (DESIGN.md §221) o sistema da interface: os tokens e as duas superfícies (pedra e papel); vem DEPOIS do CSS dos componentes, para valer sobre eles
+import './ui/hud.css';
 
 // o ícone de cada aviso de ação (pelo verbo do texto)
 // (o aviso já chega no idioma escolhido: os verbos dos três idiomas)
@@ -85,7 +88,7 @@ const A = {
   toTitle: T('Voltar à tela inicial', 'Back to the title screen', 'Volver a la pantalla de inicio'),
   // (DESIGN.md §219) o TUTORIAL GUIADO do Eco, na Vertigem, até o 1º eco (um passo de cada vez; o motor escolhe o passo pelo estado do dado)
   tutA: T('Ponha o dado de Peso numa placa', 'Place the Weight die on a plate', 'Pon el dado de Peso en una placa'),
-  tutB: T('Gire o dado até o DE NOVO', 'Turn the die to AGAIN', 'Gira el dado hasta DE NUEVO'),
+  tutB: T('Gire o dado até o Eco', 'Turn the die to Echo', 'Gira el dado hasta el Eco'),
   tutC: T('Recolha o dado', 'Recall the die', 'Recoge el dado'),
   tutBWheel: T('ou a roda do mouse', 'or the mouse wheel', 'o la rueda del ratón'),
   tutATouch: T('botão POSICIONAR', 'PLACE button', 'botón COLOCAR'),
@@ -288,7 +291,7 @@ export default function App() {
     if (!np) return;
     const n = (dry.pages ?? []).length;
     const known = dry.herKnown ?? !!(dry.notes?.brasa ?? '').trim();
-    const lines = !known ? [T('Uma folha arrancada. A mesma letra do caderno.', 'A torn-out page. The same handwriting as the notebook.', 'Una hoja arrancada. La misma letra del cuaderno.')] : n <= 1 ? [T('Uma folha arrancada. A letra dela.', 'A torn-out page. Her handwriting.', 'Una hoja arrancada. Su letra.')] : [[T('Outra folha dela.', 'Another page of hers.', 'Otra hoja suya.'), T('Mais uma folha dela.', 'One more page of hers.', 'Una hoja más de ella.'), T('A letra dela de novo.', 'Her handwriting again.', 'Su letra otra vez.')][n % 3]];
+    const lines = !known ? [T('Uma folha arrancada. A mesma letra do caderno.', 'A torn-out page. The same handwriting as the notebook.', 'Una hoja arrancada. La misma letra del cuaderno.')] : n <= 1 ? [T('Uma folha arrancada. A letra dela.', 'A torn-out page. Her handwriting.', 'Una hoja arrancada. La letra de ella.')] : [[T('Outra folha dela.', 'Another page of hers.', 'Otra hoja de ella.'), T('Mais uma folha dela.', 'One more page of hers.', 'Una hoja más de ella.'), T('A letra dela de novo.', 'Her handwriting again.', 'La letra de ella otra vez.')][n % 3]];
     window.setTimeout(() => dialogue.say(lines.map((text) => ({ who: 'thought' as const, text })), { block: false }), 450);
   }, [dry.newPage, dry.pages, dry.herKnown, dry.notes]);
 
@@ -485,23 +488,23 @@ export default function App() {
       {/* (DESIGN.md §183) no PC (sem cursor na tela cheia) o atalho, grande, no meio da tela, junto com o ícone pulsando; some ao abrir o caderno.
           No toque não aparece: lá o jogador toca no ícone */}
       {!coarse && hasBook && uis.bookCall && !uis.bookOut && !inMenu && (
-        <div className="book-keyhint" role="status">
+        <Plate name="aviso-caderno" className="book-keyhint" role="status">
           <span>{tx(A.bookKeyA)}</span>
-          <span className="keycap-hud">{keyName(cfg.keys.diario)}</span>
+          <HudKey>{keyName(cfg.keys.diario)}</HudKey>
           <span>{tx(A.bookKeyB)}</span>
-        </div>
+        </Plate>
       )}
 
       {/* (DESIGN.md §219) O TUTORIAL GUIADO DO ECO: um passo de cada vez, grande, no alto (a mira fica livre); a tecla no PC, o botão no celular */}
       {ecoTut && (
-        <div key={ecoTut} className="eco-tut" role="status">
+        <Plate key={ecoTut} name="tutorial" className="eco-tut" role="status">
           <span className="eco-tut-line">
             <span>{tx(ecoTut === 'a' ? A.tutA : ecoTut === 'b' ? A.tutB : A.tutC)}</span>
-            <span className="keycap-hud hint-pc">{ecoTut === 'a' ? keyName(cfg.keys.posicionar) : ecoTut === 'b' ? '1' : keyName(cfg.keys.agir)}</span>
+            <HudKey className="hint-pc">{ecoTut === 'a' ? keyName(cfg.keys.posicionar) : ecoTut === 'b' ? '1' : keyName(cfg.keys.agir)}</HudKey>
           </span>
           {ecoTut === 'b' && <small className="hint-pc">{tx(A.tutBWheel)}</small>}
           <small className="hint-touch">{tx(ecoTut === 'a' ? A.tutATouch : ecoTut === 'b' ? A.tutBTouch : A.tutCTouch)}</small>
-        </div>
+        </Plate>
       )}
       {introSkip && !inMenu && !uis.bookOut && <SkipIntro coarse={coarse} label={skipKind === 'passage' ? SKIP_PASSAGE : undefined} onSkip={() => sceneRef.current?.skipIntro()} />}
       {/* NADA FIXO NO PC (INTERFACE.md §4). No celular, só a pausa; o diário ganha um botão depois do caderno. No PC o botão do diário só aparece
@@ -513,7 +516,7 @@ export default function App() {
               <PixelIcon name="diario" size={32} />
               {dry.unread > 0 && !uis.bookCall && <span className="badge">{dry.unread > 9 ? '9+' : dry.unread}</span>}
               {/* (no PC, que não tem botão fixo: a folha nova ou a face nova (§149) faz o botão aparecer pulsando, com a tecla do caderno embaixo) */}
-              {(dry.newPage || dry.newFace) && !uis.bookCall && <span className="keycap-hud hint-pc book-key">{keyName(cfg.keys.diario)}</span>}
+              {(dry.newPage || dry.newFace) && !uis.bookCall && <HudKey className="hint-pc book-key">{keyName(cfg.keys.diario)}</HudKey>}
             </button>
           )}
           {coarse && !uis.bookOut && (
@@ -529,46 +532,46 @@ export default function App() {
       </div>
 
       {caption && ((!speaking && !toast) || caption.kind === 'recusa') && !uis.bookOut && !inMenu && (
-        <div key={caption.id} className={`caption${caption.kind === 'room' ? ' hers' : ''}`} style={{ '--accent': caption.color } as CSSProperties}>
+        <Plate key={caption.id} name={caption.kind === 'room' ? 'nome-sala' : 'legenda'} paper={caption.kind === 'room'} className={`caption${caption.kind === 'room' ? ' hers' : ''}`} style={{ '--accent': caption.color } as CSSProperties}>
           <b>{caption.title}</b>
           {caption.sub && <span>{caption.sub}</span>}
-        </div>
+        </Plate>
       )}
 
       {toast && !speaking && !uis.bookOut && (
-        <div key={toast.n} className="toast">
+        <Plate key={toast.n} name="anotado" className="toast">
           <WordGlyph id={toast.id} size={Math.round(30 * uiK)} />
           <span>{tx(A.noted)}</span>
-        </div>
+        </Plate>
       )}
 
       {/* AVISO DE AÇÃO (INTERFACE.md §4): a TECLA (de pedra, com a letra na fonte do jogo) + o ÍCONE da ação + o texto curto */}
       {prompt && !speaking && !inMenu && (
-        <div className="prompt">
-          <span className="keycap-hud hint-pc">{keyName(cfg.keys.agir)}</span>
+        <Plate name="aviso-acao" className="prompt">
+          <HudKey className="hint-pc">{keyName(cfg.keys.agir)}</HudKey>
           <PixelIcon name={actionIcon(prompt)} size={32} />
           <span>{prompt}</span>
-        </div>
+        </Plate>
       )}
       {/* (DESIGN.md §218) a PLAQUINHA DA FACE no PC: a face escolhida (e a do dado lá fora), no canto de baixo, perto da mão. Com uma face só não
           há o que mostrar; some nas cenas, nos menus, com o caderno ou o giz na mão e enquanto a caixa de conversa está aberta */}
       {!oneFace && !complete && !inMenu && inv.die && tool === 'die' && !cine && !uis.bars && !uis.bookOut && !talking && <FaceChip where="pc" call={ecoTut === 'b'} />}
       {/* (§219) no PC não há botão de recolher: com o DE NOVO na mão e o dado parado numa sala que ecoa, a plaquinha diz o que o recolher faz agora */}
       {ecoRecall && !oneFace && !complete && !inMenu && tool === 'die' && !cine && !uis.bars && !uis.bookOut && !speaking && !prompt && (
-        <div className="eco-recall hint-pc" aria-hidden="true">
-          <span className="keycap-hud">{keyName(cfg.keys.agir)}</span>
+        <Plate name="recolher-eco" className="eco-recall hint-pc" hidden>
+          <HudKey>{keyName(cfg.keys.agir)}</HudKey>
           <span>{tx(A.recallEco)}</span>
-        </div>
+        </Plate>
       )}
       <BoatoBubble onSound={sound} />
       {/* (DESIGN.md §184, ?painel=1) a LOUSA-PAINEL: no PC, a dica pequena embaixo (clique numa casa · Esc sai); no celular, Voltar e Girar */}
       {painel && !inMenu && !complete && !uis.bookOut && (
-        <div className="painel-hud">
+        <Plate name="painel-dica" className="painel-hud">
           <span className="hint-pc">
             {tx(painelDica?.pc ?? A.painelClique)} · {tx(A.painelSair)}
           </span>
           <span className="hint-touch">{tx(painelDica?.toque ?? A.painelToque)}</span>
-        </div>
+        </Plate>
       )}
       {painel && !inMenu && !complete && !uis.bookOut && (
         <div className="touchbtns">
@@ -601,7 +604,7 @@ export default function App() {
       )}
 
       {hintShown && (
-        <div className="hint">
+        <Plate name="dica-controles" className="hint">
           <span className="hint-pc">
             {tx(A.hintPc1)}
             <br />
@@ -612,7 +615,7 @@ export default function App() {
             <br />
             {tx(oneFace ? A.hintT2One : A.hintT2)}
           </span>
-        </div>
+        </Plate>
       )}
 
       {!complete && !inMenu && !inv.die && prompt && !speaking && (
@@ -725,10 +728,10 @@ export default function App() {
 
       {/* (DESIGN.md §183: com o caderno chamando, o aviso da tecla J fica sozinho no meio da tela) */}
       {!coarse && look === 'free' && !painel && !complete && !inMenu && !diaryOpen && !uis.bookOut && !uis.bookCall && !speaking && (
-        <div className="clicktoplay" aria-hidden="true">
+        <Plate name="clicar" className="clicktoplay" hidden>
           <b>{tx(A.clickPlay)}</b>
           <span>{tx(A.clickHelp)}</span>
-        </div>
+        </Plate>
       )}
 
       <DialogueBox onSound={sound} />

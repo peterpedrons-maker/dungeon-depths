@@ -400,8 +400,10 @@ export function buildC3Descida(ctx: Ctx): Room {
       plug.visible = fechado;
     },
     name: 'Até a Rocha', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    // (a legenda: narrador, 13/12. Ela entra no pé da escada, depois do cartão, de frente para o túnel frio e de costas para a tocha lá em cima)
-    subtitle: T('O calor ficou lá em cima.', 'The warmth stayed up there.', 'El calor se quedó allá arriba.'),
+    // (a legenda: narrador, 13/12. Ela entra no pé da escada, depois do cartão, de frente para o túnel frio e de costas para a tocha lá em cima.
+    // Revisão de continuidade, 15/12: era «O calor ficou lá em cima.», a mesma forma do pensamento da s11, «O estômago ficou lá em cima.»;
+    // docs/REVISAO_HISTORIA_CAP1-3.md)
+    subtitle: T('Mais frio a cada degrau.', 'Colder with every step.', 'Más frío en cada escalón.'),
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,

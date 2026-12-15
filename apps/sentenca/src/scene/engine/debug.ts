@@ -337,7 +337,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       newPage: () => diaryStore.get().newPage ?? null,
       newFace: () => diaryStore.get().newFace ?? null, // (testes) a face nova que faz o caderno pulsar (§149)
       setNewFace: (n: number) => diary.setNewFace(n), // (testes) o que o altar faz quando o balão do dado some (§149): o caderno pulsa e abre nas faces
-      inscriptions: () => cx.rooms.map((r) => (r.inscriptions ?? []).map((i) => ({ w: i.words.join('+'), read: i.read }))),
+      inscriptions: () => cx.rooms.map((r) => (r.inscriptions ?? []).map((i) => ({ w: i.words.join('+'), read: i.read, autos: !!(i as { autos?: boolean }).autos, h: i.hidden, c: i.center.toArray().map((v) => +v.toFixed(2)), n: i.normal.toArray().map((v) => +v.toFixed(2)) }))), // (c, n: o centro e a normal, locais da sala; autos: o título dos autos)
       progressReset: () => progress.reset(),
       sketch: (w = 'brasa') => cx.showSketch(w, true),
       dieSay: (g: string[], pic?: string) => cx.saySay(g, { pic }),
@@ -486,7 +486,8 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         cx.yaw = y;
         cx.pitch = p;
       },
-      place: (x: number, z: number, y: number, p: number) => {
+      place: (x: number, z: number, y: number, p: number, feet?: number) => {
+        if (feet !== undefined) cx.feetY = feet; // (testes, capturas: os pés numa altura do mundo, num andar de cima)
         cx.pos.set(x, cx.feetY + cx.EYE, z);
         cx.yaw = y;
         cx.pitch = p;
