@@ -53,6 +53,12 @@ muito neste capítulo; o enigmista mantém a tabela «o que cada sala traz de no
 s18; em 06/12 as três viraram ideias diferentes: a s15 lê a roda e amarra a corda, §166; a s17 pesa duas vezes, §165; a s18 assenta duas vigas, §160).
 
 ## Próximos passos (em ordem)
+
+> **Estado real em 15/12 (vale mais que os «Falta:» antigos abaixo, que ficaram do dia em que cada sala foi feita):** as 17 salas do
+> capítulo 3 estão feitas, com puzzle, arte, textos e sons, atrás de `?cap3=1`; falta o Pedro jogar e aprovar para tirar a chave. As
+> pendências que ainda existem de verdade: os sons próprios de algumas salas do meio do capítulo (s6 a s11, o alçapão do atalho, as
+> lanternas da s13); a gema do ábaco na s10; e, opcionais (ideias dos agentes, não defeitos), a ondulação da água onde caem as gotas e o
+> arco da gruta na s16. Depois disso, a planta do capítulo 4.
 **A dificuldade (Pedro, 05 e 06/12: «justo e muito difícil»):** a régua nova está em `docs/DIFICULDADE.md` (`DESIGN.md` §158): a sorte ínfima é lei
 (no máximo 1 em 1000 por tentativa; testar à força 5 vezes o pensar, 8 no fim), nenhuma dica de mecânica, o erro reseta a sala. O Pedro aprova a
 lista antes de qualquer sala mudar: o motor comum das leis primeiro (as ajudas saem, o reset entra, nos dois capítulos); no cap. 2 ficam só a C7, a
@@ -156,7 +162,7 @@ arte da casa, dos armários e dos ecos (cenógrafo), os sons (sonoplasta), o Ped
 pilar com Q, lá no norte da galeria. O eco não se mexe: refeito na língua, ele desfaz o de Q, a língua recolhe e ele fica NO AR; a laje que sobe
 encosta nele: a ponte inteira. Cair no vão é a recusa. Nota 13 (faixa 4 pela conta), 1 em ~518 mil. A gema `c9` (a constelação da fenda): luzes
 em furinhos apontados para o meio da laje, só dali VER (norte) e DE NOVO (sul), escritos a giz nas casas do nicho oeste. Colisão sem buraco.
-**Falta:** a arte (cenógrafo), a legenda (narrador), os sons (sonoplasta), o Pedro andar nela.
+**Feito depois:** a arte e a legenda (§204). Faltam os sons próprios (sonoplasta).
 
 **Feito (13/12, DESIGN §206): a s10 «Fique à Vontade», o 2º respiro do cap. 3, só com `?cap3=1`** (`rooms/c3fiqueavontade.ts`; link
 `?cap3=1&ir=fiqueavontade`; cenógrafo). A contadoria: o patamar e a escada virada para a parede do **Contador** (o da vitrine, agora peça:
@@ -192,7 +198,7 @@ depois). Colisão sem buraco. **Falta:** o texto da folha e a legenda (narrador)
 Sala 59; `verify_c3_sozinha`; link `?cap3=1&ir=sozinha`). A luz do furo (o canto sudeste da face 5) cai no receptor; oito pilares de espelho numa grade
 e o console MAIS, MENOS, ABRIR: o console gira tudo o que está em pé, o Peso no telhado afunda o pilar (não gira; a luz passa por cima), o dado
 no telhado barra a luz e o eco não; ABRIR: a Casa só abre o céu para a luz que chega ao disco. Faixa 4, 1 em ~37 mil; colisão sem buraco.
-**Falta:** a arte (cenógrafo: o frio, a rocha, a tampa do furo, a luz que anda), a legenda (narrador), os sons (sonoplasta), o Pedro andar nela.
+**Feito depois (14–15/12):** a arte, a legenda, o pensamento e os sons (§216). Falta só o Pedro andar nela.
 
 **Feito (14/12, DESIGN §217): a s17 «Todos Contra Mim», o fim do capítulo 3, só com `?cap3=1`** (`rooms/c3todoscontramim.ts`; PUZZLES.md Sala 61;
 `verify_c3_todoscontramim`; link `?cap3=1&ir=todoscontramim`). O tribunal dos ecos: sete testemunhas em cadeiras que giram com o Peso na placa;
@@ -209,7 +215,7 @@ os sons das cadeiras, das chamas e do boato (sonoplasta), o Pedro andar nela.
 abrem à luz do braseiro delas, no fundo das bacias; o fogo do dado se afoga (e por isso mede), o do eco não (arde debaixo da água); o ralo de Peso leva
 a água que não volta; o Peso em J julga as três boias (2, 2, 1). Plano único de 9 ações; faixa 4 (nota 13). O segredo do LANÇAR: com A baixa, a
 escada desce à gruta, onde o eco de um Contável lança um dado no pocinho e LANÇAR acende; a folha `p34`. Colisão sem buraco (também com a gruta).
-**Falta:** a arte (cenógrafo), a legenda e a folha `p34` (narrador), a água e o fogo afogado no som (sonoplasta), o Pedro andar nela.
+**Feito depois (14–15/12):** a arte, a legenda, a folha `p34` e os sons (§215). Falta só o Pedro andar nela.
 
 **Feito (13/12, DESIGN §202): a arte das s6, s7 e s8 do cap. 3, o começo e o fim do painel de cravos e o andar dos ecos** (cenógrafo): as três no
 azul frio do capítulo (as tochas de decoração saíram); s6 com as lajes claras e a fuligem que lê pelas janelas e as lamparinas que se apagam com
