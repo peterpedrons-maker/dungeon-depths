@@ -59,6 +59,21 @@ O porquê (Pedro): um trabalho de cada vez, sem refazer sala depois; e, pensando
 cada coisa, o trajeto do jogador, onde ele desce e sobe), as salas nascem do mapa e ficam mais elaboradas (uma vê a outra de cima, um poço liga dois
 andares, uma janela mostra o objetivo), em vez de puzzles soltos ligados depois. As duas salas do capítulo 2 feitas antes da planta ficam como estão.
 
+## NÃO ESQUECER NADA DO CAPÍTULO (sentenca): o orçamento entra na planta e é conferido antes de fechar
+
+Pedido do Pedro (15/12), depois de o capítulo 3 ficar com 1 de 3 gemas: **«não pode esquecer mais daqui pra frente, senão tem que ficar
+voltando pra refazer coisas»**. Por isso, em todo capítulo:
+1. **a planta já traz o orçamento inteiro, sala por sala**, segundo `docs/CAPITULOS_4-7.md` e `HISTORIA.md` F0: as gemas (3, 3, 3, 4, 4, 4;
+   `src/story/gems.ts`), a constelação do capítulo, os furos da face dele, as folhas dela, as aparições e pistas do Escrivão (com a força), as
+   perguntas do dado, os achados de palavra (LANÇAR incluído), os segredos de volta (atalhos e o que só uma face nova abre num capítulo velho),
+   os ecos espalhados e os momentos de história. Nada «decidir depois» fica sem dono e sem sala;
+2. **cada sala, ao ser entregue, diz o que do orçamento ela já cumpriu** (e o `ROTEIRO.md` mantém a conta);
+3. **antes de tirar a chave de teste de um capítulo**, conferir a conta inteira (`node tools/verify_orcamento.mjs` quando existir) e dizer ao
+   Pedro o que está feito e o que falta, sem esconder nada.
+
+**Os ecos daqui em diante (Pedro, 15/12):** ficam espalhados pelo mundo, não num lugar só: andando, parados, sentados, nos puzzles e nos
+respiros (um respiro pode ser um lugar cheio deles, como uma pequena cidade de ecos). A conversa pelo giz vale onde houver eco.
+
 ## Decisões de detalhe (sentenca)
 
 Pedido do Pedro (30/11): nas decisões de detalhe que os agentes levantam (nomes, subtítulos, títulos dos autos, um texto de parede, um ajuste de
