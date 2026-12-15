@@ -1869,7 +1869,7 @@ num dos três pratos.
 ### Sala 54.1 (cap. 3, s10) — Fique à Vontade: o ÁBACO DO CONTADOR (a gema `abaco`, opcional; o respiro não tem trava) — FAIXA 3 (segredo; `tools/verify_c3_abaco.mjs`; a regra em `src/scene/abacoConta.js`; DESIGN.md §223)
 - **O que se vê:** o Contador conta os passos do jogador (um a cada 1,7 m) e mostra a unidade na cabeça, na base 6 da língua (0 a 5; o zero é o
   anel); de pé na parede, diz o número inteiro, algarismo por algarismo. Na chegada ele diz o número DELE, **UM ZERO ZERO ZERO** (216), contente.
-  No canto noroeste, o **ábaco**: quatro varetas de cinco contas; a de **baixo** é a unidade, a de cima vale 216. Tocar uma conta (E, AGIR) leva junto
+  No canto noroeste, o **ábaco**: quatro varetas de cinco contas; a de **baixo** é a unidade, a de cima vale 216. Tocar uma conta (o ábaco é uma lousa-painel: «Mexer nas contas», depois clique, toque ou o direcional e A) leva junto
   as que estão entre ela e o vão, como num ábaco de verdade; as encostadas na ponta da esquerda são o zero.
 - **A regra (descobre-se olhando):** ele **conta a partir do ábaco**: na parada da parede diz o número do ábaco mais os passos desde a última parada
   (ou desde o último toque), e recomeça. Fica **contente** só quando **conta** até uma conta redonda (10, 100, 1000), nunca quando lê o ábaco parado.

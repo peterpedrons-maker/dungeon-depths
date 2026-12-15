@@ -964,7 +964,7 @@ export function createFrame(cx: FrameCtx) {
       cx.dieLow += (want * want * (3 - 2 * want) - cx.dieLow) * Math.min(1, hdt * 6);
     }
     // (§184, ?painel=1) na lousa-painel o dado da mão desce para o canto (ele tapava as casas da direita); (§210) e quando a sala pede (o Juiz)
-    const pk = Math.max(cx.painel.kNow(), cx.rooms[cx.curRoom]?.maoNoCanto?.() ?? 0);
+    const pk = Math.max(cx.painel.maoK(), cx.rooms[cx.curRoom]?.maoNoCanto?.() ?? 0); // (§223: `maoFora`, para fora da tela)
     dieGroup.position.set(
       pk * 0.13 + ((cx.handX + (-cx.handX - cx.handX) * du) + lo.dx + Math.sin(cx.t * 71) * 0.011 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn), // na cena: exatamente no centro da tela
       (cx.dieBaseY - pk * 0.17 - (cx.dieLow * dieGroup.scale.y) / 3 - faceFlash.sink() * 0.09 * dieGroup.scale.y + Math.sin(cx.t * 1.6) * 0.012 + (moving ? Math.sin(cx.bob + 1) * 0.012 : 0) + Math.sin(Math.PI * du) * 0.05 + lo.dy + Math.sin(cx.t * 93) * 0.008 * cx.quizShake * (cx.calmFx ? 0.25 : 1)) * (1 - cn) + (cx.cineHop * 0.11 - cx.cineDroop * 0.05) * cn,

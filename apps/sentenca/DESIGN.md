@@ -30,7 +30,7 @@ substituir uma antiga.
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
-| publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148 | |
+| publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148; **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224** | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
@@ -11358,6 +11358,8 @@ nicho abre, a gema pega), no PC e no celular. Sem erro no console.
 
 **A arte (cenógrafo, 15/12; sem mexer em posição, furo, cova, regra nem colisão).** O ábaco virou pedra lavrada e ferro velho (montantes com pé, travessões, cabeças de ferro nas varetas, varetas mais grossas) com **contas de osso** em bicone de seis faces sobre um **fundo de ardósia**: as cinco de cada vareta se contam de longe; a mesa ganhou o aro de ferro, calços de pedra, plaquinhas de ferro rebitado com a brasa por dentro (textura de brilho), a **brasa nas frestas**, fagulhas poucas, o brilho redondo (antes um quadrado aditivo), a laje lavrada mais larga que a cama, as covas como bacias de borda talhada e as **manchas de miolo nítido (o mesmo raio) com halo e um feixe do furo até o chão** (lê do Átrio e no celular). Os nichos das gemas ficaram os de sempre (a mesma gramática no jogo todo). Menos faces coplanares que antes nas duas salas.
 
+**O ábaco vira painel (cenógrafo, 15/12; pedido do Pedro: «o puzzle pode ser difícil, a mecânica nunca»).** Mexer nas contas pela mira (a menos de 5 cm da conta, a até 2,6 m) era chato no PC e pior no controle: agora o ábaco é uma **lousa-painel** (`engine/painel.ts`): perto dele, «Mexer nas contas» (E, AGIR, A), a câmera chega de frente, a mira e o dado da mão somem; o clique ou o toque em qualquer ponto da faixa de uma vareta move a conta mais perto dela, o direcional do controle anda de conta em conta (lados na vareta, cima/baixo a mesma conta na vizinha; o anel do §222) e A move; E, o botão direito, B ou Voltar saem. O ábaco ficou um pouco maior (1,7 m, contas 15% maiores, passo de 10 cm; a 63 px uma da outra no PC e 36 no celular, antes ~25). O motor ganhou quatro opções do painel (`largura`, `escolhe`, `nav`, `maoFora`; no celular a peça larga fica fora da coluna de botões). A regra, o Contador, o nicho e a gema não mudaram (`verify_c3_abaco` OK; colisão da s10 OK; resolvido no navegador com mouse, toque e controle simulado). Sem o painel (`?painel=0`), vale o jeito antigo. sw v315.
+
 **Para depois.**
 - **[cenógrafo, feito acima]** a arte das duas (hoje funcional): o ábaco (as contas, o toque que corre), o nicho dele na parede norte; a mesa (a cama de ferro, as
   plaquinhas, o lábio de pedra que engole o furo, as covas e as manchas de luz, a brasa); conferir de longe e do celular a leitura das manchas
@@ -11366,3 +11368,38 @@ nicho abre, a gema pega), no PC e no celular. Sem erro no console.
   (nunca no passo-chave).
 - **[sonoplasta]** as contas do ábaco (hoje `piece`), a plaquinha que afunda (`plate`), a brasa da mesa (`spread`/`burnout`).
 - **[Pedro]** jogar as duas. A mesa só aparece depois do Eco: não muda o capítulo 1 de ninguém que ainda não chegou lá.
+
+## 224. A versão demo: só o capítulo 1, do mesmo projeto, num link neutro do Vercel (15/12)
+
+Pedido do Pedro: uma **demo para mostrar em grupos de Discord**, num endereço que não é o do github.io, construída do mesmo projeto (nada de
+cópia do jogo). O passo a passo para publicar: `docs/DEMO_VERCEL.md`.
+
+- **O modo de build `demo`** (`npm run build:demo` = `tsc --noEmit && vite build --mode demo`, saída em `dist-demo/`). `src/demo.ts`:
+  `DEMO = import.meta.env.MODE === 'demo'`. Na demo: só as 24 salas do capítulo 1, na versão dura (`plan.ts`: `CAP2 = CAP3 = JUIZ = false`,
+  `DURO = true`, `IR = null`, `PLANTA_ON = true`); nenhuma chave da URL abre outra coisa (`?cap2`, `?cap3`, `?ir`, `?duro`, `?vitrine`,
+  `?lab`, `?demo`, `?bench`, `?admin`, `?quarto` não valem; o `?lang` vale, e os de teste `?intro=0`/`?titulo=0`/`?splash=0` também, que não
+  abrem conteúdo). O fim é o do Tribunal com `?cap2=0` (a passagem de fecho 1, o cartão e a tábua de fim), com o título **«Obrigado por jogar a
+  demo de SENTENÇA»** (pt/en/es; o nome não se traduz), a linha das gemas, os créditos e o voltar à tela inicial.
+- **Nada sai da demo:** `statsOn` é `false` (nem GoatCounter, nem a linha do aparelho no Supabase, nem os relatórios de erro; nem com
+  `mdd-stats-force`). **O salvamento num espaço próprio:** na demo, toda chave do `localStorage` ganha o prefixo `demo:` (um ajuste do
+  `Storage.prototype` no começo de `main.tsx`, antes de qualquer leitura), para não misturar com o jogo completo no mesmo endereço (em
+  endereços diferentes já não mistura).
+- **O que fica fora do pacote:** as salas dos capítulos 2 e 3, as salas fora do jogo (lab, vitrines, quadros de estilo, o Contador de teste, a
+  sala do Juiz), as plantas dos capítulos 2 e 3, a tela de administrador e a pré-visualização do mapa. O corte precisa da condição **escrita
+  por extenso** (`import.meta.env.MODE === 'demo'`) no arquivo que importa (`constants.ts`, `boot.tsx`, `App.tsx`, `plan.ts`): uma constante
+  importada (`DEMO`, `CAP2`) só é dobrada depois que o Rollup já decidiu o que entra. No `vite.config.ts` da demo, `inlineConst` e os
+  arquivos de fora marcados sem efeito ao carregar. **O que NÃO sai sem refatorar:** os textos e tabelas dos outros capítulos que moram em
+  arquivos comuns (`roomnames.ts`, `herpages.ts`, `quiz.ts`, `autos.ts`, `gems.ts`, `chapters.ts`, o léxico) e os ramos de motor do Peso e do
+  Eco dentro de arquivos do capítulo 1 e do motor (poucas dezenas de KB). Um curioso que abre o `.js` acha nomes de salas futuras nessas
+  tabelas, mas nenhuma sala, planta ou puzzle delas. Os arquivos de `public/` (sons, modelos) vão todos, mas só baixam quando pedidos.
+- **Tamanho:** o `.js` da demo tem 1,94 MB (621 KB gzip), o do jogo normal 3,10 MB (1,06 MB gzip). A pasta toda: 11 MB contra 12 MB.
+- **O jogo normal não muda:** o build de produção comparado byte a byte com o de antes desta seção é o mesmo, fora o texto novo na tabela da
+  interface (sem uso fora da demo). O `deploy.yml` não foi tocado; o `base` do github.io continua; o `dist/` é só do jogo normal.
+- **O Vercel:** `vercel.json` em `apps/sentenca/` (Root Directory = `apps/sentenca`): `npm ci`, `npm run build:demo`, saída `dist-demo`,
+  `sw.js` sem cache e `assets/` imutáveis. `base: '/'` (a raiz); o service worker e o manifest já usam caminhos relativos e funcionam na raiz.
+  O cartão do link: no Vercel, `og:url` e `og:image` com o endereço do próprio projeto (`VERCEL_PROJECT_PRODUCTION_URL`, que o Vercel dá no
+  build; o Discord quer a imagem com o endereço inteiro); fora dele, a imagem relativa e sem `og:url`. O `noindex` continua.
+- **Conferido:** a demo servida na raiz abriu (o carregamento, o idioma, a tela inicial, o Novo jogo, o Poço com «Dói tudo.»), o service worker
+  registrado em `/`, as chaves gravadas com `demo:`, nenhum pedido para fora do site; `?cap3=1&ir=vertigem` mostra a tela inicial (não entra
+  na sala) e `?admin=1` mostra o jogo. No servidor de desenvolvimento em modo demo: 24 salas (do Poço ao Tribunal), e andar pela porta do
+  Tribunal resolvido leva à tábua «Obrigado por jogar a demo de SENTENÇA» nos três idiomas. `npm run build` e `npm run verificar` OK.

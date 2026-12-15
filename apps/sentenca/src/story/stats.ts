@@ -6,12 +6,15 @@
 // - Um pedido de imagem por evento (o mesmo que o script do GoatCounter faz), sem carregar script de fora. Offline, simplesmente não conta.
 // - Os nomes abaixo só aparecem no painel do Pedro: não são texto do jogo (por isso este arquivo fica fora do verify_i18n).
 
+import { DEMO } from '../demo';
+
 const ENDPOINT = 'https://sentenca.goatcounter.com/count';
 const OFF_KEY = 'mdd-stats-off';
 const SEEN_KEY = 'mdd-stats-salas-v1';
 
 // (testes: localStorage['mdd-stats-force'] = '1' liga mesmo fora do jogo publicado, para conferir a gravação de verdade)
 export const statsOn = (() => {
+  if (DEMO) return false; // (a VERSÃO DEMO, DESIGN.md §224: nada sai da demo; nem estatística, nem jogadores, nem relatórios de erro)
   try {
     if (localStorage.getItem('mdd-stats-force') === '1') return true;
     if (import.meta.env.DEV) return false;

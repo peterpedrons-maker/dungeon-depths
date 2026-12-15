@@ -10,7 +10,7 @@ import { forceFullscreen } from './fullscreen';
 import { startGamepad } from './input/gamepad';
 
 // ?admin=1: a TELA DE ADMINISTRADOR do Pedro (ui/Admin.tsx, DESIGN.md §108) no lugar do jogo; nada de motor, nada contado
-const ADMIN = new URLSearchParams(location.search).has('admin');
+const ADMIN = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).has('admin'); // (na demo, §224, não existe: a condição por extenso, para o Vite a cortar no próprio arquivo)
 createRoot(document.getElementById('root')!).render(ADMIN ? <Admin /> : <App />);
 if (!ADMIN) {
   stats.view(); // abriu o jogo (as estatísticas do Pedro, DESIGN.md §107: só no jogo publicado)

@@ -32,6 +32,7 @@ export const PAINEL_CFG = {
   entra: 0.5, // s: a câmera deslizando até a lousa
   sai: 0.35,
   margem: 1.18, // a lousa ocupa ~85% da altura da tela
+  colunaToque: 0.15, // (§223) no celular, a fração da largura da tela que a coluna de botões da direita ocupa (só nas peças largas, `largura`)
 };
 
 export interface PainelCtx {
@@ -275,9 +276,13 @@ export function createPainel(cx: PainelCtx) {
     // a distância que enquadra a lousa (a altura e a largura da tela)
     const tanV = Math.tan((cx.camera.fov * Math.PI) / 360);
     const tanH = tanV * cx.camera.aspect;
-    const dist = (p.span * PAINEL_CFG.margem) / Math.min(tanV, tanH);
-    const cam = V().copy(ctr).addScaledVector(nW, dist);
+    // (§223) a peça larga e baixa (o ábaco): enquadra-se pela medida que pedir mais; no celular, fora da coluna de botões da direita (`res` da
+    // largura da tela): a câmera anda para o lado e a peça fica no meio do que sobra
+    const res = p.largura !== undefined && cx.coarse ? PAINEL_CFG.colunaToque : 0;
+    const dist = p.largura !== undefined ? PAINEL_CFG.margem * Math.max(p.span / tanV, p.largura / (tanH * (1 - res))) : (p.span * PAINEL_CFG.margem) / Math.min(tanV, tanH);
     const dir = V().copy(nW).negate();
+    const cam = V().copy(ctr).addScaledVector(nW, dist);
+    if (res > 0) cam.addScaledVector(V().crossVectors(dir, V().set(0, 1, 0)).normalize(), res * tanH * dist);
     let yaw1 = Math.atan2(-dir.x, -dir.z);
     yaw1 = cx.yaw + Math.atan2(Math.sin(yaw1 - cx.yaw), Math.cos(yaw1 - cx.yaw)); // (o caminho mais curto)
     const pitch1 = Math.atan2(dir.y, Math.hypot(dir.x, dir.z));
@@ -337,6 +342,12 @@ export function createPainel(cx: PainelCtx) {
     const n = cur.p.alvos().length;
     if (padFocus < 0 || padFocus >= n || !scr(padFocus, s0)) {
       padFocus = centerCell();
+      return;
+    }
+    // (§223) a sala sabe a vizinha (o ábaco: a vareta de cima/baixo, a conta ao lado)
+    if (cur.p.nav) {
+      const k = cur.p.nav(padFocus, dx, dy);
+      if (k >= 0 && k < n) padFocus = k;
       return;
     }
     // a vizinha naquela direção: a distância, com o desvio para o lado pesando o dobro
@@ -447,6 +458,11 @@ export function createPainel(cx: PainelCtx) {
     cx.places[cur.room].dirToWorld(nW.copy(cur.p.normal)).normalize();
     plane.setFromNormalAndCoplanarPoint(nW, ctr);
     if (!cx.ray.ray.intersectPlane(plane, hitP)) return null;
+    if (cur.p.escolhe) {
+      // (§223) a sala escolhe pelo ponto (o ábaco: a vareta mais perto, a conta mais perto nela)
+      const k = cur.p.escolhe(cx.toL(cur.room, tw.copy(hitP)));
+      return k >= 0 ? (cur.p.alvos()[k] ?? null) : null;
+    }
     let best: PainelAlvo | null = null;
     let bd = cur.p.pick;
     for (const a of cur.p.alvos()) {
@@ -545,6 +561,8 @@ export function createPainel(cx: PainelCtx) {
   });
   // quanto a câmera já deslizou para a lousa (0..1, suavizado): o dado e o giz da mão descem para fora da lousa (frame.ts)
   const kNow = () => (cur ? ease(cur.k) : 0);
-  return { kNow, scanMagnet, suppress, aimMagnet, magnetSocket, aimDir, candidate, enter, exit, frame, tap, hover, padNav, padPick, painelOn, painelAny, dispose, debug };
+  // (§223) quanto o dado da mão desce para o canto: o de sempre, ou para fora da tela (`maoFora`)
+  const maoK = () => kNow() * (cur?.p.maoFora ? 2.6 : 1);
+  return { kNow, maoK, scanMagnet, suppress, aimMagnet, magnetSocket, aimDir, candidate, enter, exit, frame, tap, hover, padNav, padPick, painelOn, painelAny, dispose, debug };
 }
 export type PainelApi = ReturnType<typeof createPainel>;

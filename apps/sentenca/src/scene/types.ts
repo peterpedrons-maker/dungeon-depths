@@ -70,12 +70,18 @@ export interface Painel {
   center(out: THREE.Vector3): THREE.Vector3; // o meio do que se enquadra
   normal: THREE.Vector3; // de onde se olha (a câmera fica do lado de `normal`, olhando para `-normal`)
   span: number; // meia altura (e meia largura) a enquadrar, m
+  largura?: number; // (§223, o ábaco) a meia largura, quando ela não é a `span` (uma peça larga e baixa: enquadra-se pela que pedir mais)
   pick: number; // m: o toque vale para a casa mais perto, até esta distância
   alvos(): PainelAlvo[];
   ativo(): boolean; // false = não se entra agora (a lousa adormecida, escondida)
   // (DESIGN.md §199, a porta-puzzle de «Ninguém em Casa») um painel de LIGAR PONTOS: o toque é da sala (o dado não vai até a casa); `i` = o
   // índice do alvo tocado em `alvos()`. E o aviso para entrar nele (sem ele, «Tocar a lousa»)
   toque?(i: number): void;
+  // (§223, o ábaco) a sala escolhe o alvo do clique/toque pelo ponto do plano (LOCAL da sala; -1 = nada), em vez de «o alvo mais perto até `pick`»
+  escolhe?(local: THREE.Vector3): number;
+  // (§223) o direcional do controle: a sala diz o alvo vizinho de `i` naquela direção (dx, dy na tela: -1/0/1; -1 = fica), em vez de «o mais perto na tela»
+  nav?(i: number, dx: number, dy: number): number;
+  maoFora?: boolean; // (§223) o dado da mão sai de vez da tela no painel (o ábaco ocupa a largura toda; no canto, o dado tapava as contas de baixo)
   rotulo?: Text;
   // (DESIGN.md §203) a dica pequena de dentro do painel (sem ela, «Clique numa casa» / «Toque numa casa»): a porta de «Ninguém em Casa» se toca nos cravos
   dica?: PainelDica;

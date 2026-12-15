@@ -2,6 +2,31 @@
 // o jogo recarrega a página para começar e continuar (save.ts `play`), e recarregar a página de cima tiraria a tela cheia; recarregando só o
 // iframe, ela fica (src/fullscreen.ts). Sem moldura: dentro do iframe, no app instalado, no ?admin=1, no ?bench=1, nos testes automáticos e
 // onde não há tela cheia (iPhone).
+import { DEMO } from './demo';
+
+// (A VERSÃO DEMO, DESIGN.md §224) o salvamento da demo num espaço próprio do aparelho: toda chave do localStorage ganha o prefixo `demo:`
+// (os espaços, o caderno, as configurações...), para não misturar com o jogo completo de quem tiver os dois no mesmo endereço. Antes de
+// qualquer outro arquivo do jogo ler o armazenamento (a entrada só carrega o resto depois daqui).
+if (DEMO) {
+  try {
+    const ls = window.localStorage;
+    const P = Storage.prototype;
+    const { getItem, setItem, removeItem } = P;
+    const k = (s: Storage, key: string) => (s === ls ? `demo:${key}` : key);
+    P.getItem = function (this: Storage, key: string) {
+      return getItem.call(this, k(this, String(key)));
+    };
+    P.setItem = function (this: Storage, key: string, v: string) {
+      setItem.call(this, k(this, String(key)), v);
+    };
+    P.removeItem = function (this: Storage, key: string) {
+      removeItem.call(this, k(this, String(key)));
+    };
+  } catch {
+    /* sem armazenamento: o jogo segue sem salvar */
+  }
+}
+
 const q = new URLSearchParams(location.search);
 const d = document as Document & { webkitFullscreenEnabled?: boolean };
 const shell =

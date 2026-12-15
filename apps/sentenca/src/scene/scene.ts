@@ -15,6 +15,7 @@ import { Chalk } from './chalk';
 import { Sfx } from './audio';
 import { Place } from './place';
 import { CAP2, IR, JUIZ, PLANTA_ON } from './plan';
+import { DEMO } from '../demo';
 import { irFlags, irStart } from './engine/ir';
 import { createDiaryBook } from '../book/book3d';
 import { diary } from '../story/diary';
@@ -909,7 +910,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const onMilestone = (f: Flag) => {
     // (por enquanto os marcos só mudam a luz e a cal; faces novas chegam bem depois)
     // (§209) o alçapão do atalho aberto: o mapa do caderno ganha a ligação
-    if (f === 'alcapao' && PLANTA_ON && new URLSearchParams(location.search).get('demo') !== 'mapa') setWorld(realWorld());
+    if (f === 'alcapao' && PLANTA_ON && (DEMO || new URLSearchParams(location.search).get('demo') !== 'mapa')) setWorld(realWorld());
   };
 
   // ── dado queimando (acender com o Fogo): ~1,5 s, câmera parada, qualquer toque pula o resto ──
@@ -1214,13 +1215,14 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   buildWorld();
   scene.updateMatrixWorld(true); // (todas as salas com a posição certa uma vez; depois só as ativas: `updateWorld`)
   scene.matrixWorldAutoUpdate = false;
-  if (new URLSearchParams(location.search).get('demo') !== 'mapa') setWorld(PLANTA_ON ? realWorld() : layoutWorld(rooms.map((r) => r.name)));
+  if (DEMO || new URLSearchParams(location.search).get('demo') !== 'mapa') setWorld(PLANTA_ON ? realWorld() : layoutWorld(rooms.map((r) => r.name)));
   scene.fog = new THREE.Fog(rooms[0].fog.color, rooms[0].fog.near, rooms[0].fog.far);
   ambient.color.setHex(rooms[0].ambient.color);
   ambient.intensity = rooms[0].ambient.intensity;
   {
     // pré-visualizações (?demo) não mexem no progresso salvo; ?intro=0 pula a cena de acordar (testes)
     const q = new URLSearchParams(location.search);
+    if (DEMO) for (const k of ['demo', 'lab', 'vitrine']) q.delete(k); // (a VERSÃO DEMO, DESIGN.md §224: as pré-visualizações não valem)
     // (?intro=poco: pula o acordar, mas sem o dado: para testar a cena do poço, que começa ao tentar abrir a porta)
     if (q.has('demo') || q.has('lab') || q.has('vitrine') || q.get('intro') === '0' || q.get('intro') === 'poco' || BENCH || IR || JUIZ) saves.noSave(); // (testes e pré-visualizações não gravam no espaço)
     if (JUIZ) {

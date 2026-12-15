@@ -37,6 +37,7 @@ import type { IconName } from './ui/PixelIcon';
 import { T, tx, useLang } from './i18n';
 import { stats } from './story/stats';
 import { players } from './story/players';
+import { DEMO } from './demo';
 // (DESIGN.md §221) o sistema da interface: os tokens e as duas superfícies (pedra e papel); vem DEPOIS do CSS dos componentes, para valer sobre eles
 import './ui/hud.css';
 
@@ -85,6 +86,7 @@ const A = {
   clickPlay: T('Clique para jogar', 'Click to play', 'Haz clic para jugar'),
   clickHelp: T('WASD anda · Shift corre · mouse olha · Esc solta o mouse', 'WASD moves · Shift runs · mouse looks · Esc frees the mouse', 'WASD mueve · Shift corre · ratón mira · Esc suelta el ratón'),
   demoEnd: T('Fim da demonstração', 'End of the demo', 'Fin de la demostración'),
+  demoThanks: T('Obrigado por jogar a demo de SENTENÇA', 'Thank you for playing the SENTENÇA demo', 'Gracias por jugar la demo de SENTENÇA'), // (a VERSÃO DEMO, DESIGN.md §224; o nome do jogo não se traduz)
   gemFound: T('Você achou todas as gemas escondidas.', 'You found every hidden gem.', 'Encontraste todas las gemas escondidas.'), // (só quando achou todas as do capítulo; narrador, DESIGN.md §161)
   gemsLeft: T('Ainda havia gemas escondidas pelo caminho.', 'There were still gems hidden along the way.', 'Aún quedaban gemas escondidas por el camino.'),
   credits: T('Créditos', 'Credits', 'Créditos'),
@@ -154,10 +156,11 @@ const mark = (k: string) => {
   }
 };
 // O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102): sem tela inicial, sem interface do jogo, nada gravado
-const BENCH = Q.has('bench');
+const BENCH = !DEMO && Q.has('bench');
 // (?cap3=1&ir=...: o link de teste do capítulo 3 entra direto no lugar, sem a tela inicial; DESIGN.md §191, engine/ir.ts)
 // (?ir=juiz: a sala do Juiz, DESIGN.md §210, também entra direto)
-const SHOW_TITLE = !PLAY_NOW && !BENCH && !Q.has('demo') && !Q.has('lab') && Q.get('intro') !== '0' && Q.get('titulo') !== '0' && !(Q.get('cap3') !== '0' && Q.has('ir')) && Q.get('ir') !== 'juiz';
+// (a VERSÃO DEMO, DESIGN.md §224: nenhuma dessas chaves de teste vale)
+const SHOW_TITLE = !PLAY_NOW && !BENCH && (DEMO || (!Q.has('demo') && !Q.has('lab'))) && Q.get('intro') !== '0' && Q.get('titulo') !== '0' && (DEMO || (!(Q.get('cap3') !== '0' && Q.has('ir')) && Q.get('ir') !== 'juiz'));
 // O IDIOMA (src/i18n.ts): ?lang=pt|en|es escolhe direto (testes, links); senão, na 1ª vez que o jogo abre, uma tela pergunta (antes da abertura)
 {
   const l = Q.get('lang');
@@ -246,7 +249,7 @@ export default function App() {
   // (pedido do Pedro) com uma face só (o capítulo 1 é só o Fogo) não há para onde girar: o botão GIRAR e a dica de trocar a face só aparecem
   // quando outra face chega (o Peso, no altar do Tribunal). `prog` refaz a tela quando um marco muda as faces (story/progress.ts)
   const oneFace = FACES.filter((f) => f.unlocked).length < 2;
-  const hasBook = !!prog.flags.caderno || /[?&](demo|lab)=/.test(location.search);
+  const hasBook = !!prog.flags.caderno || (!DEMO && /[?&](demo|lab)=/.test(location.search));
   // REGRA: nada se sobrepõe na tela. Enquanto alguém fala (caixa de conversa, balão do dado) ou há cena (faixas), avisos, legendas, dicas e botões esperam ou somem.
   const speaking = talking || dieTalking || uis.bars;
   const diaryOpen = uis.diaryOpen;
@@ -345,6 +348,7 @@ export default function App() {
 
   // ?demo=1: pré-visualização do diário e da conversa (não grava nada no aparelho)
   useEffect(() => {
+    if (import.meta.env.MODE === 'demo') return; // (não na demo, §224; por extenso, para o Vite cortar a sala de teste do pacote)
     const q = new URLSearchParams(location.search);
     if (q.has('lab')) diary.lab(LAB_WORDS); // sala de teste: as palavras da sala já estão no diário
     if (!q.has('demo')) return;
@@ -819,7 +823,7 @@ export default function App() {
         <div className={chCard ? 'done over-card' : 'done'}>
           {/* a tábua de pedra do kit (DESIGN.md §155) */}
           <DemoEnd
-            title={tx(A.demoEnd)}
+            title={tx(DEMO ? A.demoThanks : A.demoEnd)}
             text={complete.gem ? tx(A.gemFound) : tx(A.gemsLeft)}
             credits={tx(A.credits)}
             toTitle={tx(A.toTitle)}

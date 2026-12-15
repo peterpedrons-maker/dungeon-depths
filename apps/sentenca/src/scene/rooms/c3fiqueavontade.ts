@@ -35,7 +35,8 @@ import { pixTex } from './c3miudos';
 import { makeContadorVivo, toothFromBumps, type HeadDraw } from './contador';
 import { makeGemNiche } from '../firegrid';
 import { CONTAS, VARETAS, digitos, fala as falaAbaco, naDireita, redondo, toque, valor } from '../abacoConta';
-import type { Box, Ctx, Interactable, Rect, Room, Surface } from '../types';
+import type { Box, Ctx, Interactable, Painel, PainelAlvo, Rect, Room, Surface } from '../types';
+import { PAINEL } from '../engine/painel';
 import { T } from '../../i18n';
 
 // ── A SALA (medidas; o `enigmista` lê `abaco` para a gema) ──
@@ -48,7 +49,7 @@ export const SALA = {
   "torre": { "x0": 0.5, "z1": -15.6, "parede": 0.45, "passo": 1.4, "topo": 16.8, "teto": 19.1 },
   "alcapao": { "x0": 1.15, "x1": 2.35, "z0": -20.4, "z1": -19.2, "laje": 0.35 },
   "balcao": { "x0": 1.6, "z0": -12.45, "z1": -11.75, "h": 1.0 },
-  "abaco": { "x": 4.6, "z": 1.62, "w": 1.5, "varetas": 4, "contas": 5, "y0": 0.42, "dy": 0.2, "passo": 0.08, "nicho": { "x": 3.0, "y": 1.25, "z": 2, "nx": 0, "nz": -1 } }
+  "abaco": { "x": 4.7, "z": 1.62, "w": 1.7, "varetas": 4, "contas": 5, "y0": 0.42, "dy": 0.2, "passo": 0.1, "nicho": { "x": 3.0, "y": 1.25, "z": 2, "nx": 0, "nz": -1 } }
 }; // fim da SALA
 
 const { X0, X1, Z0, Z1, H } = SALA.caixa;
@@ -498,7 +499,8 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
   const beadX = new Float32Array(AB.varetas * AB.contas);
   let beads: THREE.InstancedMesh;
   // a conta j (0 = a da ponta esquerda de quem olha, a do zero) numa vareta com o algarismo d: na pilha da esquerda (+x) ou na da direita (−x)
-  const contaX = (d: number, j: number) => (naDireita(d, j) ? AB.x - AB.w / 2 + 0.08 + (AB.contas - 1 - j) * AB.passo : AB.x + AB.w / 2 - 0.08 - j * AB.passo);
+  const PONTA = 0.085; // (o centro da conta encostada no montante: meia conta e uma folga)
+  const contaX = (d: number, j: number) => (naDireita(d, j) ? AB.x - AB.w / 2 + PONTA + (AB.contas - 1 - j) * AB.passo : AB.x + AB.w / 2 - PONTA - j * AB.passo);
   const bm = new THREE.Matrix4();
   const pintaContas = () => {
     for (let i = 0; i < AB.varetas; i++) for (let j = 0; j < AB.contas; j++) beads.setMatrixAt(i * AB.contas + j, bm.makeTranslation(beadX[i * AB.contas + j], AB.y0 + i * AB.dy, AB.z));
@@ -526,18 +528,59 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     return best < 0 ? null : { i, j: best };
   };
   let tocou = () => {}; // (o estado do Contador, mais abaixo: o toque recomeça a conta dos passos)
+  const mexe = (i: number, j: number) => {
+    dig[i] = toque(dig[i], j);
+    ctx.sfx('piece', undefined, V(AB.x, AB.y0 + i * AB.dy, AB.z), 0.5);
+    tocou();
+  };
+  // (só com `?painel=0`, o jeito antigo: a mira numa conta e E)
   const abacoIt: Interactable = {
     pos: V(AB.x, AB.y0 + 0.3, AB.z - 0.3),
     r: 2.2,
     label: T('Mover a conta', 'Move the bead', 'Mover la cuenta'),
-    enabled: () => ctx.here() && contaMirada() !== null,
+    enabled: () => !PAINEL && ctx.here() && contaMirada() !== null,
     use: () => {
       const m = contaMirada();
-      if (!m) return;
-      dig[m.i] = toque(dig[m.i], m.j);
-      ctx.sfx('piece', undefined, V(AB.x, AB.y0 + m.i * AB.dy, AB.z), 0.5);
-      tocou();
+      if (m) mexe(m.i, m.j);
     },
+  };
+  // (§223, pedido do Pedro: «o jogador quer fazer alguma coisa e consegue») O ÁBACO É UM PAINEL, como as lousas (engine/painel.ts): perto dele,
+  // «Mexer nas contas» (E, AGIR, A); a câmera chega de frente, a mira some, e o clique/toque em qualquer ponto de uma vareta move a conta mais
+  // perto do ponto nela (a faixa de cada vareta vai até a metade do caminho para a vizinha); no controle, o direcional anda de conta em conta (os
+  // lados na mesma vareta, cima/baixo a mesma conta na vareta vizinha) e A move. E, o botão direito ou B saem. A regra não muda
+  const alvosAb: PainelAlvo[] = [];
+  for (let i = 0; i < AB.varetas; i++) for (let j = 0; j < AB.contas; j++) alvosAb.push({ p: V(0, AB.y0 + i * AB.dy, AB.z - 0.07), n: V(0, 0, -1) });
+  const painelAb: Painel = {
+    center: (out) => out.set(AB.x, AB.y0 + (AB.dy * (AB.varetas - 1)) / 2 - 0.05, AB.z), // (um pouco abaixo do meio: o ábaco sobe na tela, longe da dica de baixo)
+    normal: V(0, 0, -1),
+    span: (AB.dy * (AB.varetas - 1)) / 2 + 0.1, // (as contas de cima e de baixo inteiras; os travessões ficam meio de fora)
+    largura: AB.w / 2 + 0.07,
+    pick: 0.12,
+    // (os alvos ficam onde as contas VÃO ficar: o realce do controle não corre atrás da conta que ainda desliza)
+    alvos: () => {
+      for (let i = 0; i < AB.varetas; i++) for (let j = 0; j < AB.contas; j++) alvosAb[i * AB.contas + j].p.x = contaX(dig[i], j);
+      return alvosAb;
+    },
+    ativo: () => ctx.here(),
+    toque: (k) => {
+      if (k >= 0) mexe(Math.floor(k / AB.contas), k % AB.contas);
+    },
+    escolhe: (q) => {
+      const i = Math.round((q.y - AB.y0) / AB.dy);
+      if (i < 0 || i >= AB.varetas || Math.abs(q.y - (AB.y0 + i * AB.dy)) > AB.dy / 2 + 0.02 || Math.abs(q.x - AB.x) > AB.w / 2 + 0.04) return -1;
+      let best = 0;
+      for (let j = 1; j < AB.contas; j++) if (Math.abs(q.x - contaX(dig[i], j)) < Math.abs(q.x - contaX(dig[i], best))) best = j;
+      return i * AB.contas + best;
+    },
+    // (a conta 0 é a da ponta esquerda de quem olha, a 4 a da direita, em qualquer algarismo: «para a direita» é j + 1; «para cima», a vareta de cima)
+    nav: (k, dx, dy) => {
+      const i = Math.floor(k / AB.contas) - dy;
+      const j = (k % AB.contas) + dx;
+      return i < 0 || i >= AB.varetas || j < 0 || j >= AB.contas ? k : i * AB.contas + j;
+    },
+    maoFora: true,
+    rotulo: T('Mexer nas contas', 'Move the beads', 'Mover las cuentas'),
+    dica: { pc: T('Clique numa conta', 'Click a bead', 'Haz clic en una cuenta'), toque: T('Toque numa conta', 'Tap a bead', 'Toca una cuenta') },
   };
   const AN = AB.nicho;
   const nicho = makeGemNiche(kit, ctx, AN.x, AN.y, AN.z, AN.nx, AN.nz, undefined, 'abaco');
@@ -565,13 +608,24 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     // as varetas (ferro velho, grossas o bastante para não sumirem na tela) e as contas: cinco em cada, todas encostadas à esquerda de quem olha (zero)
     for (let i = 0; i < AB.varetas; i++) B.stone(AB.w - 0.06, 0.026, 0.026, ironM, AB.x, AB.y0 + i * AB.dy, AB.z);
     // a conta: um bicone de seis faces (o recorte entre duas contas encostadas deixa contar cada uma), deitado ao longo da vareta
-    const beadG = new THREE.LatheGeometry([new THREE.Vector2(0.016, -0.036), new THREE.Vector2(0.03, -0.034), new THREE.Vector2(0.06, 0), new THREE.Vector2(0.03, 0.034), new THREE.Vector2(0.016, 0.036)], 6).rotateZ(Math.PI / 2);
+    // (§223: 15% maior que a primeira, com a vareta mais comprida e o passo de 10 cm: cada conta se acerta no painel, até no celular)
+    const beadG = new THREE.LatheGeometry([new THREE.Vector2(0.018, -0.041), new THREE.Vector2(0.034, -0.039), new THREE.Vector2(0.069, 0), new THREE.Vector2(0.034, 0.039), new THREE.Vector2(0.018, 0.041)], 6).rotateZ(Math.PI / 2);
     beads = new THREE.InstancedMesh(beadG, new THREE.MeshLambertMaterial({ color: 0xc9c0aa, flatShading: true }), AB.varetas * AB.contas);
     beads.name = 'contas';
     // (quem olha o ábaco está ao sul dele, olhando o norte: a esquerda dele é o oeste, +x... a direita da imagem é −x)
     for (let i = 0; i < AB.varetas; i++) for (let j = 0; j < AB.contas; j++) beadX[i * AB.contas + j] = contaX(0, j);
     pintaContas();
     abaco.add(beads);
+    // o alvo do painel: um plano invisível na frente das contas, do tamanho do ábaco (a mira acha o painel nele; o dado não passa da caixa do ábaco)
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(AB.w + 0.1, top - AB.y0 + 0.3), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    hit.position.set(AB.x, (top + AB.y0 - 0.3) / 2 + 0.05, AB.z - 0.09);
+    hit.visible = false;
+    hit.userData.aimOnly = true;
+    hit.userData.noCollide = true;
+    hit.userData.noPlan = true;
+    hit.userData.painel = painelAb;
+    abaco.add(hit);
+    kit.surfaces.push(hit);
     kit.group.add(abaco);
     kit.solid(new THREE.Box3(V(AB.x - hw - 0.06, 0, AB.z - 0.22), V(AB.x + hw + 0.06, top + 0.04, AB.z + 0.12)));
   }

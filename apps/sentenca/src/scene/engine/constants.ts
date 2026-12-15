@@ -1,6 +1,7 @@
 // Constantes do motor (fora do createScene): as chaves da URL, a lista das salas (a ordem do jogo) e as faces do dado.
 // (Saiu do scene.ts: DESIGN.md §145.)
 import { CAP2, CAP3, DURO, JUIZ } from '../plan';
+import { DEMO } from '../../demo';
 import type { RoomBuilder } from '../types';
 import { buildVestibulo } from '../rooms/vestibulo';
 import { buildFireRoom } from '../rooms/fire';
@@ -71,13 +72,13 @@ import { buildBalanca } from '../rooms/balanca';
 export const FOG = '#0b0912';
 // O Vestíbulo (3 salas) abre o jogo; depois vêm a Entrada, a Lacuna e as salas antigas.
 // ?lab=1: sala de teste isolada (só a sala nova, com todas as ferramentas e nada salvo no aparelho)
-export const LAB = new URLSearchParams(location.search).has('lab');
+export const LAB = !DEMO && new URLSearchParams(location.search).has('lab'); // (na demo, §224, nenhuma chave de teste vale)
 // ?vitrine=1: a vitrine dos objetos em modelo 3D (rooms/vitrine.ts), também isolada e sem salvar
-export const VITRINE = new URLSearchParams(location.search).has('vitrine');
+export const VITRINE = !DEMO && new URLSearchParams(location.search).has('vitrine');
 // O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102): a câmera passeia sozinha por salas pesadas; nada é gravado no aparelho
-export const BENCH = new URLSearchParams(location.search).has('bench');
+export const BENCH = !DEMO && new URLSearchParams(location.search).has('bench');
 // (som) `?quarto=N`: o ambiente do capítulo N em qualquer sala, para ouvir antes de as salas existirem (docs/cap2/som.md)
-export const QUARTO = Number(new URLSearchParams(location.search).get('quarto')) || 0;
+export const QUARTO = DEMO ? 0 : Number(new URLSearchParams(location.search).get('quarto')) || 0;
 // (?vitrine=cap3, cap4: as SALAS-QUADRO DE ESTILO dos capítulos 3 e 4, rooms/cap3estilo.ts e cap4estilo.ts; docs/cap3/arte.md, docs/cap4/arte.md)
 // (?vitrine=contador: o CONTADOR, quadro de teste no cenário do capítulo 3, rooms/contador.ts; docs/cap3/arte.md)
 // (?vitrine=trailerfrase: a frase completada a giz do TRAILER, rooms/trailerfrase.ts; docs/TRAILER_ROTEIRO.md, «Versão 4»)
@@ -88,13 +89,15 @@ const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4:
 // (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
 // (?vitrine=cap5, cap6, cap7, casafrase: as dos capítulos fundos, rooms/estilosFundo.ts; docs/cap5/arte.md e seguintes, docs/casa_frase.md)
 // (?ir=juiz: A SALA DO JUIZ, rooms/juizsala.ts; DESIGN.md §210: uma sala só, fora da planta e sem salvar)
-export const BUILDERS: RoomBuilder[] = JUIZ ? [buildJuizSala] : VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
+// (A DEMO, §224: só a lista do jogo, e nela só o capítulo 1; as salas de teste, as vitrines e os outros capítulos ficam fora do pacote)
+// (a condição escrita por extenso, e não `DEMO`: o Vite a troca por `true`/`false` no próprio arquivo, antes de o Rollup decidir o que entra)
+export const BUILDERS: RoomBuilder[] = import.meta.env.MODE === 'demo' ? MAIN_BUILDERS() : JUIZ ? [buildJuizSala] : VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
 // o mundo montado pela PLANTA NOVA do capítulo 1 (DESIGN.md §73; plan.ts), o padrão: cada sala no seu lugar e com o seu giro, ligadas por
 // corredores com curvas. ?planta=0: a fila antiga (para comparar).
 function MAIN_BUILDERS(): RoomBuilder[] {
   // Capítulo 1 (só Fogo), curva da sessão de projeto de puzzles (PUZZLES_PROPOSTAS.md §2): da sala 3 em diante só sobe. Níveis: 1, 1, 2, 3, 3, 4, 5, 5, 6, 6 ... 10.
   // Faltam (propostas ainda sem detalhe): A Sombra, O Escuro, A Lei Pequena, O Fogo que Corre, Os Que Dizem o Mesmo, A Memória da Casa.
-  return [
+  const cap1: RoomBuilder[] = [
     (c) => buildVestibulo(c, 1), // O Poço
     (c) => buildVestibulo(c, 2), // O Vestíbulo: o número é exato
     buildLousa, // NÍVEL 2. A LOUSA: acender em grade é escrever; os números são as faces do dado (porta = QUATRO)
@@ -119,6 +122,11 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     buildRespiro5, // RESPIRO R5 A ANTECÂMARA FRIA (sem puzzle): o soquete frio traz o escuro e a cal na moldura; a porta abre (ensina a sala seguinte)
     (c) => buildFireRoom(c, DURO ? FIRE_MEMORIA_DURO : FIRE_MEMORIA), // (a Memória dura, a memória do último fogo, DESIGN.md §163: o padrão desde §182; a antiga só com ?cap2=0) NÍVEL 9. A MEMÓRIA DA CASA: hub + três anexos; a confirmada escondida no quadro vazio (soquete frio → escuro)
     buildTribunal, // NÍVEL 10. O TRIBUNAL DOS RUMORES: o fim do capítulo 1
+  ];
+  // (A VERSÃO DEMO, DESIGN.md §224: só o capítulo 1; as salas dos outros capítulos ficam fora do pacote)
+  if (import.meta.env.MODE === 'demo') return cap1;
+  return [
+    ...cap1,
     // ── CAPÍTULO 2 · PESO (DESIGN.md §123; publicado desde 08/12, §182: fora só com ?cap2=0, o jogo antigo para teste) ──
     ...(CAP2 ? [buildC2Descida] : []), // O POÇO DE CARGA (sem puzzle): a descida do capítulo 1 para o 2, o cenário da passagem (DESIGN.md §123.1)
     ...(CAP2 ? [buildC2Placa] : []), // NÍVEL 2. A PLACA: o Peso segura; as correntes cruzam (só o Peso)

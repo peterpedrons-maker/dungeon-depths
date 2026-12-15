@@ -5,27 +5,29 @@ import PLANTA from './planta.json';
 import PLANTA2 from './planta_cap2.json';
 import PLANTA3 from './planta_cap3.json'; // (§192: a do capítulo 3, por `planta_cap3.py`, só com ?cap3=1)
 import type { DoorSide, EntrySide } from './kit';
+import { DEMO } from '../demo';
 
 const Q = new URLSearchParams(location.search);
 // o mundo pela planta nova (o padrão desde o passo 3 do §73); ?planta=0 volta à fila antiga (para comparar)
 // O CAPÍTULO 2 (DESIGN.md §123): as salas dele vêm depois do Tribunal. PUBLICADO desde 08/12 (DESIGN.md §182): é o padrão, sem chave na URL
 // (antes só com ?cap2=1, que continua valendo e não muda nada). Só para teste, ?cap2=0 volta ao jogo antigo: o fim no capítulo 1, sem o duro.
-export const CAP2 = Q.get('cap2') !== '0';
+// (A VERSÃO DEMO, DESIGN.md §224: `npm run build:demo`; só o capítulo 1, na versão dura, e nenhuma chave da URL abre outra coisa)
+export const CAP2 = DEMO ? false : Q.get('cap2') !== '0';
 // (DESIGN.md §159) AS LEIS L2 E L3 da régua nova (docs/DIFICULDADE.md): nenhuma dica de mecânica, e o erro reseta a sala (`ctx.recusa`); com
 // elas, o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal, §163). O PADRÃO desde 08/12 (§182), junto com o capítulo 2; com ?cap2=0
 // (o jogo antigo, só para teste) desliga, menos se vier também ?duro=1.
-export const DURO = CAP2 || Q.has('duro');
+export const DURO = DEMO ? true : CAP2 || Q.has('duro');
 // O CAPÍTULO 3 (DESIGN.md §191; a planta em docs/cap3/planta.md): PUBLICADO desde 15/12 (pedido do Pedro): é o padrão, sem chave na URL (antes só
 // com ?cap3=1, que continua valendo e não muda nada). A porta da Balança Grande leva à descida «Até a Rocha» e às salas do capítulo. Só para teste,
 // ?cap3=0 volta ao jogo de antes: o capítulo 2 acabando na tela de fim da demonstração.
-export const CAP3 = CAP2 && Q.get('cap3') !== '0';
+export const CAP3 = DEMO ? false : CAP2 && Q.get('cap3') !== '0';
 // (o LINK DE TESTE do capítulo 3, engine/ir.ts: ?cap3=1&ir=rocha começa na Balança Grande resolvida, diante da porta; ?cap3=1&ir=<a sala> começa
 // numa sala. Um jogo de teste que não grava nada no aparelho)
 // (DESIGN.md §210) A SALA DO JUIZ (?ir=juiz, rooms/juizsala.ts): o corredor que se desfaz, o branco, o escuro e a revelação do Juiz, numa sala só,
 // FORA da planta (o capítulo 7 ainda não tem mapa: CLAUDE.md, «o mapa vem antes»). Um jogo de teste: nada gravado, nenhum furo, gema ou salvo
-export const JUIZ = Q.get('ir') === 'juiz';
-export const IR = CAP3 && !JUIZ ? (Q.get('ir') ?? '').trim().toLowerCase() || null : null;
-export const PLANTA_ON = !Q.has('lab') && !Q.has('vitrine') && !JUIZ && Q.get('planta') !== '0';
+export const JUIZ = DEMO ? false : Q.get('ir') === 'juiz';
+export const IR = DEMO ? null : CAP3 && !JUIZ ? (Q.get('ir') ?? '').trim().toLowerCase() || null : null;
+export const PLANTA_ON = DEMO ? true : !Q.has('lab') && !Q.has('vitrine') && !JUIZ && Q.get('planta') !== '0';
 
 interface Entry {
   n: string;
@@ -38,7 +40,8 @@ interface Entry {
   y?: number; // (§192, a planta do capítulo 3) a altura do chão da sala; sem ela, a da porta da sala anterior na fila
 }
 // (a planta do capítulo 2 foi aprovada pelo Pedro, DESIGN.md §125; fora só com ?cap2=0, o jogo antigo para teste)
-const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : []), ...(CAP3 ? (PLANTA3 as { salas: Entry[] }).salas : [])];
+// (na demo, §224, as plantas dos capítulos 2 e 3 nem entram no pacote: a condição por extenso, que o Vite troca por `false` neste arquivo)
+const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(import.meta.env.MODE !== 'demo' && CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP3 ? (PLANTA3 as { salas: Entry[] }).salas : [])];
 // PONTES: caminhos especiais entre duas salas, que passam por dentro de uma terceira (a Escadaria sai na passarela alta da Biblioteca e uma
 // ponte leva às salas do claustro). `via` = pontos do caminho depois da porta (plano); `aberto` = trechos [i, i+1] que são de outra sala (a
 // passarela: sem paredes, com parapeito); `ver` = as salas que ficam desenhadas enquanto o jogador está no caminho; `largura` do trecho aberto.
