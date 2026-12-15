@@ -15,9 +15,10 @@ export const CAP2 = Q.get('cap2') !== '0';
 // elas, o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal, §163). O PADRÃO desde 08/12 (§182), junto com o capítulo 2; com ?cap2=0
 // (o jogo antigo, só para teste) desliga, menos se vier também ?duro=1.
 export const DURO = CAP2 || Q.has('duro');
-// O CAPÍTULO 3 (DESIGN.md §191; a planta em docs/cap3/planta.md): só com ?cap3=1 enquanto não está publicado. Com ele, a porta da Balança Grande leva
-// à descida «Até a Rocha» e às salas do capítulo; sem ele, o capítulo 2 continua acabando na tela de fim da demonstração.
-export const CAP3 = CAP2 && Q.get('cap3') === '1';
+// O CAPÍTULO 3 (DESIGN.md §191; a planta em docs/cap3/planta.md): PUBLICADO desde 15/12 (pedido do Pedro): é o padrão, sem chave na URL (antes só
+// com ?cap3=1, que continua valendo e não muda nada). A porta da Balança Grande leva à descida «Até a Rocha» e às salas do capítulo. Só para teste,
+// ?cap3=0 volta ao jogo de antes: o capítulo 2 acabando na tela de fim da demonstração.
+export const CAP3 = CAP2 && Q.get('cap3') !== '0';
 // (o LINK DE TESTE do capítulo 3, engine/ir.ts: ?cap3=1&ir=rocha começa na Balança Grande resolvida, diante da porta; ?cap3=1&ir=<a sala> começa
 // numa sala. Um jogo de teste que não grava nada no aparelho)
 // (DESIGN.md §210) A SALA DO JUIZ (?ir=juiz, rooms/juizsala.ts): o corredor que se desfaz, o branco, o escuro e a revelação do Juiz, numa sala só,

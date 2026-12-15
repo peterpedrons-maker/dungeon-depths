@@ -23,7 +23,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
 - `apps/sentenca/` — **«Sentença»**: puzzle de masmorra 3D em primeira pessoa, pixel art (Three.js + React + TypeScript, PWA, três idiomas).
   O jogador, condenado por uma sentença escrita numa língua inventada (os Contáveis), aprende a lê-la; o dado na mão é o companheiro e cada face
   é uma mecânica; na ordem dos capítulos: Fogo, Peso, Eco, Troca, Deslizar, Atravessar (no dado são as faces 3, 2, 1, 4, 5 e 6); sem combate; mundo ligado estilo Metroidvania; 7 capítulos, ~110 salas.
-  Capítulos 1 e 2 publicados (https://peterpedrons-maker.github.io/dungeon-depths/sentenca/), sem chave na URL: o capítulo 1 na versão dura (as leis L2/L3 e as três últimas salas duras) é o padrão, e o capítulo 2 vai até o altar do Eco e o fecho 2→3 (`DESIGN.md` §182; `?cap2=0` volta ao jogo antigo, só para teste).
+  Capítulos 1, 2 e 3 publicados (https://peterpedrons-maker.github.io/dungeon-depths/sentenca/), sem chave na URL (o 3 desde 15/12; `?cap3=0` volta ao jogo de antes, só para teste): o capítulo 1 na versão dura (as leis L2/L3 e as três últimas salas duras) é o padrão, e o capítulo 2 vai até o altar do Eco e o fecho 2→3 (`DESIGN.md` §182; `?cap2=0` volta ao jogo antigo, só para teste).
   Onde está cada coisa:
   - **estado e próximos passos:** `apps/sentenca/ROTEIRO.md` (comece por aqui);
   - **o catálogo completo do que existe no jogo** (salas, motor, interface, som, arte, abertura, caderno, testes, publicação):
