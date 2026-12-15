@@ -545,30 +545,28 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
   abaco.name = 'abaco';
   abaco.userData.abaco = true;
   {
+    // (a arte, cenógrafo, §223) o ÁBACO dos Contáveis: pedra lavrada e ferro velho, as contas de osso (o mesmo branco-giz de que ele é feito),
+    // sobre um fundo de ardósia escura entre os montantes, para que cada conta se conte de longe. Tudo dentro da caixa de sempre (x ± (w/2 + 0,06),
+    // do chão a 4 cm acima do travessão, de 22 cm à frente a 12 cm atrás da linha das varetas)
     const top = AB.y0 + AB.dy * (AB.varetas - 1) + 0.2;
     const hw = AB.w / 2;
-    const frame: THREE.Mesh[] = [];
-    const piece = (w: number, h: number, d: number, x: number, y: number, z: number) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood);
-      m.position.set(x, y, z);
-      frame.push(m);
-    };
+    const slateM = new THREE.MeshLambertMaterial({ color: 0x262a33 });
     for (const sx of [-1, 1]) {
-      piece(0.08, top + 0.05, 0.08, AB.x + sx * hw, (top + 0.05) / 2, AB.z);
-      piece(0.08, 0.05, 0.34, AB.x + sx * hw, 0.025, AB.z - 0.05); // (os pés)
+      const ux = AB.x + sx * (hw + 0.01); // (o montante: a face de dentro a 4 mm da ponta das contas encostadas)
+      B.stone(0.1, top - 0.02 - 0.08, 0.12, M.dressed, ux, 0.08 + (top - 0.1) / 2, AB.z);
+      // o pé de pedra (fundo para não tombar; a face de fora 5 mm para dentro da do montante)
+      B.stone(0.14, 0.097, 0.32, M.dressed, AB.x + sx * (hw - 0.015), 0.0515, AB.z - 0.06);
+      // a cabeça de ferro onde cada vareta atravessa o montante
+      for (let i = 0; i < AB.varetas; i++) B.stone(0.104, 0.05, 0.05, ironM, ux, AB.y0 + i * AB.dy, AB.z - 0.04);
     }
-    piece(AB.w + 0.12, 0.07, 0.1, AB.x, top, AB.z);
-    piece(AB.w + 0.12, 0.07, 0.1, AB.x, AB.y0 - 0.14, AB.z);
-    for (const m of frame) B.add(m);
-    // as varetas (ferro) e as contas: cinco em cada, todas encostadas à esquerda de quem olha (zero)
-    const rod = new THREE.Mesh(new THREE.BoxGeometry(AB.w, 0.018, 0.018), ironM);
-    for (let i = 0; i < AB.varetas; i++) {
-      const r = rod.clone();
-      r.position.set(AB.x, AB.y0 + i * AB.dy, AB.z);
-      B.add(r);
-    }
-    const beadG = new THREE.CylinderGeometry(0.055, 0.055, 0.075, 8).rotateZ(Math.PI / 2);
-    beads = new THREE.InstancedMesh(beadG, new THREE.MeshLambertMaterial({ color: 0x6b4a34 }), AB.varetas * AB.contas);
+    B.stone(AB.w + 0.12, 0.08, 0.14, M.dressed, AB.x, top, AB.z); // (o travessão de cima)
+    B.stone(AB.w - 0.04, 0.08, 0.1, M.dressed, AB.x, AB.y0 - 0.16, AB.z); // (o de baixo, encaixado nos montantes)
+    B.stone(AB.w - 0.06, top - 0.04 - (AB.y0 - 0.13), 0.02, slateM, AB.x, (top - 0.04 + AB.y0 - 0.13) / 2, AB.z + 0.09); // (o fundo de ardósia)
+    // as varetas (ferro velho, grossas o bastante para não sumirem na tela) e as contas: cinco em cada, todas encostadas à esquerda de quem olha (zero)
+    for (let i = 0; i < AB.varetas; i++) B.stone(AB.w - 0.06, 0.026, 0.026, ironM, AB.x, AB.y0 + i * AB.dy, AB.z);
+    // a conta: um bicone de seis faces (o recorte entre duas contas encostadas deixa contar cada uma), deitado ao longo da vareta
+    const beadG = new THREE.LatheGeometry([new THREE.Vector2(0.016, -0.036), new THREE.Vector2(0.03, -0.034), new THREE.Vector2(0.06, 0), new THREE.Vector2(0.03, 0.034), new THREE.Vector2(0.016, 0.036)], 6).rotateZ(Math.PI / 2);
+    beads = new THREE.InstancedMesh(beadG, new THREE.MeshLambertMaterial({ color: 0xc9c0aa, flatShading: true }), AB.varetas * AB.contas);
     beads.name = 'contas';
     // (quem olha o ábaco está ao sul dele, olhando o norte: a esquerda dele é o oeste, +x... a direita da imagem é −x)
     for (let i = 0; i < AB.varetas; i++) for (let j = 0; j < AB.contas; j++) beadX[i * AB.contas + j] = contaX(0, j);

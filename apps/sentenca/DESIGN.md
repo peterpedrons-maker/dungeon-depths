@@ -11356,8 +11356,10 @@ Biblioteca sem o Eco (nada da mesa, nenhum encaixe), com o Eco o hábito (o eco 
 e a solução (a luz nas três covas, o nicho abre, a gema pega); a s10 com 1000 no ábaco (ele lê, calmo), 555 e um passo (ele conta 1000, contente, o
 nicho abre, a gema pega), no PC e no celular. Sem erro no console.
 
+**A arte (cenógrafo, 15/12; sem mexer em posição, furo, cova, regra nem colisão).** O ábaco virou pedra lavrada e ferro velho (montantes com pé, travessões, cabeças de ferro nas varetas, varetas mais grossas) com **contas de osso** em bicone de seis faces sobre um **fundo de ardósia**: as cinco de cada vareta se contam de longe; a mesa ganhou o aro de ferro, calços de pedra, plaquinhas de ferro rebitado com a brasa por dentro (textura de brilho), a **brasa nas frestas**, fagulhas poucas, o brilho redondo (antes um quadrado aditivo), a laje lavrada mais larga que a cama, as covas como bacias de borda talhada e as **manchas de miolo nítido (o mesmo raio) com halo e um feixe do furo até o chão** (lê do Átrio e no celular). Os nichos das gemas ficaram os de sempre (a mesma gramática no jogo todo). Menos faces coplanares que antes nas duas salas.
+
 **Para depois.**
-- **[cenógrafo]** a arte das duas (hoje funcional): o ábaco (as contas, o toque que corre), o nicho dele na parede norte; a mesa (a cama de ferro, as
+- **[cenógrafo, feito acima]** a arte das duas (hoje funcional): o ábaco (as contas, o toque que corre), o nicho dele na parede norte; a mesa (a cama de ferro, as
   plaquinhas, o lábio de pedra que engole o furo, as covas e as manchas de luz, a brasa); conferir de longe e do celular a leitura das manchas
   embaixo da mesa (hoje lê bem da passagem do Átrio).
 - **[narrador]** nenhum texto novo além do aviso «Mover a conta» (provisório, nos três idiomas). Se quiser, a legenda da gema e um pensamento

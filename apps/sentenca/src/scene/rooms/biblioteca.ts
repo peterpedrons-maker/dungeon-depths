@@ -16,7 +16,8 @@
 //  · (capítulo 3, DESIGN.md §223) A MESA DE LUZ, na Ala das Pedras: a gema da volta (`volta`). Só com o capítulo 3 E depois de o dado ganhar o Eco
 //    (o marco `eco`): antes disso a ala é a de sempre, nada dela existe (nem a mesa, nem as covas, nem o nicho). A regra: ../mesaLuz.js.
 import * as THREE from 'three';
-import { floorTexture } from '../textures';
+import { flameGlowTexture, floorTexture, mesaPlateTextures, mesaSpotTexture } from '../textures';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ARCH_TOP, buildDoor, buildEntrance, CORRIDOR, DH, DW, Kit, LAMP_OFF, lambert, T } from '../kit';
 import { makeCloth, makeGemNiche, makeTorch, makeWallBoard, type Torch } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
@@ -26,7 +27,7 @@ import { glyphsOf } from '../../story/lexicon';
 import { drawGlyph } from '../../book/font';
 import { diaryStore } from '../../story/diary';
 import { constellation } from './chapter1';
-import type { FireExtraApi } from './fire';
+import { emberTexture, type FireExtraApi } from './fire';
 import { mkBox, shotGate, Z1 } from './shell';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { windNear } from '../ambience';
@@ -414,6 +415,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     const c = casa % COLUNAS;
     return [ML.x + (r - 1) * ML.cel, ML.z + (2 - c) * ML.cel];
   };
+  let mesaTampa: THREE.Mesh | null = null;
   const mesaG = new THREE.Group();
   mesaG.name = 'mesaLuz';
   mesaG.visible = false;
@@ -427,32 +429,60 @@ export function buildBiblioteca(ctx: Ctx): Room {
   let mesaGlow: THREE.Sprite | null = null;
   let mesaLight: ReturnType<typeof kit.light> | null = null;
   let voltaNiche: ReturnType<typeof makeGemNiche> | null = null;
-  const plateM = new THREE.MeshLambertMaterial({ color: 0x3a3634, emissive: 0xff6a20, emissiveIntensity: 0 });
-  const spotM = new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  // (a arte, cenógrafo, §223: a cama é de ferro batido com as plaquinhas rebitadas; as frestas entre elas guardam a brasa, que só aparece acesa)
+  const plateTex = MESA ? mesaPlateTextures() : null;
+  const plateM = new THREE.MeshLambertMaterial({ color: 0xffffff, map: plateTex?.map ?? null, emissive: 0xffffff, emissiveMap: plateTex?.glow ?? null, emissiveIntensity: 0 });
+  const seamM = new THREE.MeshLambertMaterial({ color: 0x1c1614, emissive: 0xff4a14, emissiveIntensity: 0 }); // (a brasa nas frestas)
+  // a mancha: o disco nítido do furo e um halo curto (o miolo tem o raio de sempre, 0,11 m); o feixe que desce do furo até ela
+  const spotM = new THREE.MeshBasicMaterial({ color: 0xffc070, map: MESA ? mesaSpotTexture() : null, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const shaftM = new THREE.MeshBasicMaterial({ color: 0xffa850, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
+  let sparks: THREE.Points | null = null;
+  const sparkP: { x: number; z: number; y: number; v: number }[] = [];
   if (MESA) {
     const ironM = lambert(null, 0x24232a);
+    const footM = lambert(null, 0x5a5650); // (os calços de pedra dos pés)
     const piece = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => {
       const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
       o.position.set(x, y, z);
       mesaG.add(o);
       return o;
     };
+    // o que não se mexe vai junto, um desenho por material
+    const still = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    const fixo = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
+      geo.translate(x, y, z);
+      still.set(m, [...(still.get(m) ?? []), geo]);
+    };
+    const bx = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => fixo(new THREE.BoxGeometry(w, h, d), m, x, y, z);
     const hx = 1.5 * ML.cel + 0.06;
     const hz = 2.5 * ML.cel + 0.06;
-    // a cama: o aro de ferro e a grelha (as plaquinhas ficam por cima), em quatro pés
-    piece(2 * hx, 0.08, 2 * hz, ironM, ML.x, ML.top - 0.07, ML.z);
+    // a cama: o aro de ferro (as duas longarinas e as duas cabeceiras, encaixadas nelas) e as barras da grelha debaixo das frestas, em quatro pés
+    // com calço de pedra. Tudo dentro da caixa de colisão de sempre (do alto da cama a 12 cm abaixo dele)
+    for (const s of [-1, 1]) {
+      bx(0.06, 0.13, 2 * hz, ironM, ML.x + s * (hx - 0.03), ML.top - 0.055, ML.z);
+      bx(2 * hx - 0.1, 0.12, 0.054, ironM, ML.x, ML.top - 0.055, ML.z + s * (hz - 0.031));
+    }
+    for (const s of [-1, 1]) bx(0.05, 0.02, 2 * hz - 0.14, seamM, ML.x + s * ML.cel / 2, ML.top - 0.04, ML.z); // (as frestas entre as fileiras)
+    for (const s of [-1.5, -0.5, 0.5, 1.5]) bx(2 * hx - 0.14, 0.02, 0.05, seamM, ML.x, ML.top - 0.035, ML.z + s * ML.cel); // (e entre as casas)
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
       const lx = ML.x + sx * (hx - 0.05);
       const lz = ML.z + sz * (hz - 0.05);
-      piece(0.08, ML.top - 0.1, 0.08, ironM, lx, (ML.top - 0.1) / 2, lz);
+      bx(0.08, ML.top - 0.16, 0.08, ironM, lx, 0.06 + (ML.top - 0.16) / 2, lz);
       const lb = { min: new THREE.Vector3(lx - 0.04, 0, lz - 0.04), max: new THREE.Vector3(lx + 0.04, ML.top - 0.1, lz + 0.04) }; // (o dado bate nos pés)
       mesaBoxes.push({ b: lb, min: lb.min.clone(), max: lb.max.clone() });
+      // o calço (pedra, rente à quina de fora da cama)
+      const fx = ML.x + sx * (hx - 0.06);
+      const fz = ML.z + sz * (hz - 0.06);
+      bx(0.12, 0.1, 0.12, footM, fx, 0.06, fz);
+      const fb = { min: new THREE.Vector3(fx - 0.06, 0, fz - 0.06), max: new THREE.Vector3(fx + 0.06, 0.11, fz + 0.06) };
+      mesaBoxes.push({ b: fb, min: fb.min.clone(), max: fb.max.clone() });
     }
     const b = { min: new THREE.Vector3(ML.x - hx, ML.top - 0.12, ML.z - hz), max: new THREE.Vector3(ML.x + hx, ML.top, ML.z + hz) };
     mesaBoxes.push({ b, min: b.min.clone(), max: b.max.clone() });
     mesaRects.push([ML.x - hx, ML.z - hz, ML.x + hx, ML.z + hz]);
     // as plaquinhas (uma por casa) e os furos da cruz
     const holeM = new THREE.MeshBasicMaterial({ color: 0x050405 });
+    const shaftH = ML.top - 0.06 - 0.03; // (o feixe: do fundo da grelha até a mancha)
     for (let casa = 0; casa < CASAS; casa++) {
       const [x, z] = casaXZ(casa);
       const pl = piece(ML.cel - 0.05, 0.04, ML.cel - 0.05, plateM, x, ML.top + 0.0, z);
@@ -465,35 +495,61 @@ export function buildBiblioteca(ctx: Ctx): Room {
         h.position.set(x, ML.top + 0.021, z);
         mesaG.add(h);
         holes.set(casa, h);
-        // a mancha no chão, embaixo do furo
-        const sp = new THREE.Mesh(new THREE.CircleGeometry(0.11, 14), spotM);
+        // a mancha no chão, embaixo do furo (o miolo nítido tem os 0,11 m de raio de sempre; o plano de 0,32 m leva o halo)
+        const sp = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.32), spotM);
         sp.rotation.x = -Math.PI / 2;
         sp.position.set(x, 0.03, z); // (por cima da cova)
         sp.renderOrder = 2;
+        // o feixe: um cone fino de luz do furo até a mancha (filho dela: aparece e some junto com ela; o eixo local z da mancha é o alto do mundo)
+        const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, shaftH, 10, 1, true).rotateX(Math.PI / 2), shaftM);
+        sh.position.set(0, 0, shaftH / 2);
+        sh.renderOrder = 3;
+        sp.add(sh);
         mesaG.add(sp);
         spots.set(g, sp);
       }
     }
-    // a laje do chão, mais clara, com as três covas (o desenho de MENOS) embaixo dos furos do meio
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(2 * hx - 0.1, 0.02, 2 * hz - 0.1), lambert(null, 0x6a6660));
-    slab.position.set(ML.x, 0.01, ML.z);
-    mesaG.add(slab);
-    const covaM = new THREE.MeshLambertMaterial({ color: 0x2c2a28 });
+    // a laje do chão (pedra lavrada, mais larga que a cama: a mesa se assenta nela), com as três covas (o desenho de MENOS) embaixo dos furos do
+    // meio: cada cova é uma bacia rasa, o fundo escuro e a borda talhada mais clara
+    bx(2 * hx + 0.3, 0.022, 2 * hz + 0.3, lambert(null, 0x5e5a54), ML.x, 0.003 + 0.011, ML.z);
+    const covaM = new THREE.MeshLambertMaterial({ color: 0x24221f });
+    const rimM = new THREE.MeshLambertMaterial({ color: 0x8a847a });
     for (let casa = 0; casa < CASAS; casa++) {
       const g = grade(casa);
       if (!COVAS.includes(g)) continue;
       const [x, z] = casaXZ(casa);
-      const cv = new THREE.Mesh(new THREE.CircleGeometry(0.12, 14), covaM);
-      cv.rotation.x = -Math.PI / 2;
-      cv.position.set(x, 0.0205, z);
-      mesaG.add(cv);
+      fixo(new THREE.CircleGeometry(0.12, 14).rotateX(-Math.PI / 2), covaM, x, 0.0275, z);
+      fixo(new THREE.RingGeometry(0.12, 0.15, 14).rotateX(-Math.PI / 2), rimM, x, 0.027, z);
+    }
+    still.forEach((geos, m) => {
+      const merged = mergeGeometries(geos.map((g) => (g.index ? g.toNonIndexed() : g)));
+      if (merged) {
+        const mm = new THREE.Mesh(merged, m);
+        mm.name = 'mesaLuz-fixo';
+        mesaG.add(mm);
+      }
+    });
+    // as fagulhas que sobem da cama acesa (poucas, um desenho só)
+    {
+      const N = 10;
+      const pos = new Float32Array(N * 3);
+      let s = 4417;
+      const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+      for (let k = 0; k < N; k++) sparkP.push({ x: ML.x + (rnd() - 0.5) * 1.4, z: ML.z + (rnd() - 0.5) * 2.4, y: rnd(), v: 0.35 + rnd() * 0.35 });
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      sparks = new THREE.Points(geo, new THREE.PointsMaterial({ map: emberTexture(), color: 0xffd090, size: 0.08, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      sparks.frustumCulled = false;
+      sparks.visible = false;
+      sparks.userData.noCollide = true; // (fagulhas: luz)
+      mesaG.add(sparks);
     }
     // a chama (em cima de quem arde) e a luz da brasa
     mesaFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
     mesaFlame.scale.set(0.34, 0.34, 1);
     mesaFlame.visible = false;
     mesaG.add(mesaFlame);
-    mesaGlow = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffa040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    mesaGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameGlowTexture(), color: 0xffa040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     mesaGlow.scale.set(1.6, 1.6, 1);
     mesaGlow.position.set(ML.x, ML.top + 0.3, ML.z);
     mesaG.add(mesaGlow);
@@ -510,6 +566,16 @@ export function buildBiblioteca(ctx: Ctx): Room {
     interactables.push(voltaNiche.interactable);
     for (const mb of mesaBoxes) boxes.push(mb.b);
     kit.group.add(mesaG);
+    // A TAMPA DA MIRA (§223): o Posicionar (G) só põe o dado numa SUPERFÍCIE da sala (`surfaces`); o tampo da mesa é uma, invisível, rente às
+    // plaquinhas, e o dado assenta na casa mais perto (os encaixes). Sem a mesa (antes do Eco), ela fica longe: a mira nunca para numa mesa que não
+    // existe. (Fica na lista de sempre e só muda de lugar: a lista de superfícies perto do jogador é montada pelo motor quando a sala entra.)
+    mesaTampa = new THREE.Mesh(new THREE.PlaneGeometry(2 * hx, 2 * hz), new THREE.MeshBasicMaterial({ visible: false }));
+    mesaTampa.rotation.x = -Math.PI / 2;
+    mesaTampa.position.set(ML.x, -1000, ML.z);
+    mesaTampa.userData.noCollide = true;
+    mesaTampa.userData.noPlan = true;
+    kit.group.add(mesaTampa);
+    kit.surfaces.push(mesaTampa);
   }
   const LONGE = new THREE.Vector3(1e5, 1e5, 1e5);
   let mesaOn: boolean | null = null;
@@ -517,6 +583,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
     if (on === mesaOn) return;
     mesaOn = on;
     mesaG.visible = on;
+    if (mesaTampa) {
+      mesaTampa.position.y = on ? ML.top + 0.022 : -1000;
+      mesaTampa.updateMatrixWorld();
+    }
     for (const mb of mesaBoxes) {
       mb.b.min.copy(on ? mb.min : LONGE);
       mb.b.max.copy(on ? mb.max : LONGE);
@@ -562,12 +632,28 @@ export function buildBiblioteca(ctx: Ctx): Room {
       const h = holes.get(c);
       if (h) h.visible = !down;
     }
-    plateM.emissiveIntensity = 0.55 * mesaK * (0.85 + 0.15 * Math.sin(t * 9.3));
+    plateM.emissiveIntensity = 0.5 * mesaK * (0.85 + 0.15 * Math.sin(t * 9.3));
+    seamM.emissiveIntensity = 1.3 * mesaK * (0.8 + 0.2 * Math.sin(t * 6.1 + 1.3));
+    // as fagulhas: sobem da cama enquanto ela arde, e somem com a brasa
+    if (sparks) {
+      sparks.visible = mesaK > 0.02;
+      if (sparks.visible) {
+        const pa = sparks.geometry.attributes.position as THREE.BufferAttribute;
+        sparkP.forEach((q, k) => {
+          q.y += dt * q.v;
+          if (q.y > 1) q.y -= 1;
+          pa.setXYZ(k, q.x + Math.sin(t * 2 + k) * 0.04, ML.top + 0.06 + q.y * 0.9, q.z);
+        });
+        pa.needsUpdate = true;
+        (sparks.material as THREE.PointsMaterial).opacity = mesaK;
+      }
+    }
     // a luz desce pelos furos abertos: o mesmo cálculo da regra (com a brasa morrendo, a última luz que havia)
     const lit = luz(dado, eco);
     for (const [g, sp] of spots) sp.visible = mesaK > 0.02 && (lit.includes(g) || (!arde && lastLit.includes(g)));
     if (arde) lastLit = lit;
-    spotM.opacity = 0.75 * mesaK;
+    spotM.opacity = 0.9 * mesaK;
+    shaftM.opacity = 0.14 * mesaK;
     // a chama, em cima de quem arde (o dado ou o eco do Fogo)
     const src = dado?.face === FOGO ? dado : eco?.face === FOGO ? eco : lastSrc;
     if (arde) lastSrc = src;

@@ -1733,6 +1733,55 @@ export function sootTexture() {
   return toTexture(c, undefined, false, false);
 }
 
+// A MANCHA DA MESA DE LUZ (a Ala das Pedras, DESIGN.md §223): um disco de luz de borda NÍTIDA (o furo redondo projetado; o miolo tem o mesmo raio
+// da mancha de antes, 11 de 16 px = 0,11 m num plano de 0,32 m) e um halo curto em degraus pontilhados em volta (lê de longe e no celular)
+export function mesaSpotTexture() {
+  const { c, ctx } = canvas(32);
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      const r = Math.hypot(x - 15.5, y - 15.5);
+      if (r <= 11) {
+        const hot = r < 7 ? 1 : 0.86;
+        ctx.fillStyle = `rgba(255,${Math.round(214 + 34 * hot)},${Math.round(150 + 70 * hot)},1)`;
+        ctx.fillRect(x, y, 1, 1);
+        continue;
+      }
+      if (r >= 16) continue;
+      const k = 1 - (r - 11) / 5;
+      const lvl = Math.floor(k * k * 3 + dith(x, y)) / 3;
+      if (lvl <= 0) continue;
+      ctx.fillStyle = `rgba(255,170,90,${(0.4 * lvl).toFixed(3)})`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  return toTexture(c, undefined, false, false);
+}
+// AS PLAQUINHAS DA MESA DE LUZ: ferro batido com quatro rebites (`map`) e a brasa por dentro (`glow`, o mapa do brilho: manchada, com uma
+// rachadura mais quente; a borda fica fria). Uma textura só para as quinze (16 × 16 px numa plaquinha de 45 cm)
+export function mesaPlateTextures() {
+  const R = rng(2231);
+  const a = canvas(16);
+  const b = canvas(16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const edge = x === 0 || y === 0 || x === 15 || y === 15;
+      const lit = x === 0 || y === 0 ? 1.25 : x === 15 || y === 15 ? 0.7 : 1;
+      const v = (52 + R() * 12) * lit;
+      a.ctx.fillStyle = `rgb(${Math.round(v + 4)},${Math.round(v)},${Math.round(v - 3)})`;
+      a.ctx.fillRect(x, y, 1, 1);
+      const d = Math.hypot(x - 7.5, y - 7.5) / 8;
+      const g = edge ? 0.12 : Math.max(0.25, 1 - d * 0.7) * (0.7 + R() * 0.45);
+      b.ctx.fillStyle = `rgb(${Math.round(150 + 105 * Math.min(1, g))},${Math.round(40 + 70 * g * g)},${Math.round(12 + 20 * g * g)})`;
+      b.ctx.fillRect(x, y, 1, 1);
+    }
+  a.ctx.fillStyle = '#6a625a';
+  for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) a.ctx.fillRect(x, y, 1, 1);
+  b.ctx.fillStyle = 'rgb(240,150,70)';
+  for (const [x, y] of [[4, 9], [5, 8], [6, 8], [7, 7], [8, 7], [9, 6], [10, 6], [11, 5]]) b.ctx.fillRect(x, y, 1, 1);
+  b.ctx.fillStyle = 'rgb(60,14,6)';
+  for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) b.ctx.fillRect(x, y, 1, 1);
+  return { map: toTexture(a.c, undefined, false, false), glow: toTexture(b.c, undefined, false, false) };
+}
+
 // POÇA DE LUZ: o chão clareado embaixo de uma chama (aditivo): forte no meio, some rápido, em degraus pontilhados
 export function lightPoolTexture() {
   const { c, ctx } = canvas(32);
