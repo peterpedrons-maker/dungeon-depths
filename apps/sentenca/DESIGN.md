@@ -11469,6 +11469,11 @@ Carga e na Placa igual ao de antes (os mesmos materiais na chegada, menos placa)
 verificadores, a colisão de todas as salas, a gema, os relatórios, a auto-mira) menos o `verify_recusa` nas salas 50 a 61 do capítulo 3 (o escuro
 e a mensagem da recusa não aparecem para o vigia do teste; o reset acontece) — **a mesma falha no código de antes desta seção** (rodado à
 parte no commit anterior): não é desta mudança, fica para quem cuida do teste da recusa.
+**Resolvido (enigmista, 15/12): era o teste, não o jogo.** Saltando de sala em sala, o verificador deixava perguntas do dado devidas (§42), e a
+chegada calma da s50 abria uma; com «VOCÊ SABER ?» na tela (o jogador parado, `holds`) o escuro espera o balão, como espera toda conversa, e a
+recusa pedida pelo teste ficava na fila para sempre (o «volta ao começo sim» era o da sala anterior). Jogando, nada do jogador erra com a
+pergunta aberta, e depois da resposta o escuro e a mensagem vêm. O `verify_recusa` agora responde «não sei» a uma pergunta aberta antes de pedir
+a recusa e diz se a recusa foi feita; passa inteiro (47 salas).
 
 **O que fica para depois (o próximo passo, se o celular ainda cair):** o mundo inteiro continua montado (as ~70 salas no JavaScript, as malhas
 na placa, ~195 MB de pixels de canvas). Montar só a sala atual e as vizinhas e descartar as longe de verdade daria mais uns 300 a 400 MB, mas

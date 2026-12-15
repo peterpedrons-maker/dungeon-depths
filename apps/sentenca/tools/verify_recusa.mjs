@@ -62,6 +62,15 @@ async function open(q) {
     n++;
     await ev((i) => window.__mdd.goto(i), i);
     await page.waitForTimeout(2500); // (as falas da 1ª visita: o escuro espera a conversa)
+    // (a pergunta do dado, DESIGN.md §42: o salto de sala em sala deixa perguntas devidas, e a chegada calma de uma sala do capítulo 3 a
+    // faz; com ela na tela o jogador está parado (`holds`) e o balão «VOCÊ SABER ?» fica até a resposta; o escuro espera o balão, como
+    // espera toda conversa. Jogando, nada do jogador erra com a pergunta aberta: aqui ela é respondida com «não sei» antes de pedir a recusa)
+    for (let k = 0; k < 100; k++) {
+      const q = await ev(() => { const d = window.__mdd.quiz(); return { ph: d.ph, live: d.live && { phase: d.live.phase, n: d.live.options.length }, chatter: d.why.chatter }; });
+      if (q.ph === 'idle' && !q.chatter) break;
+      if (q.live?.phase === 'ask') await ev((n) => window.__mdd.quizAnswer(n - 1), q.live.n);
+      await page.waitForTimeout(200);
+    }
     await ev(() => (window.__vig = { msg: 0, dark: 0 }));
     const r0 = (await ev(() => window.__mdd.recusas())).n;
     await ev((i) => window.__mdd.recusa(i), i);
@@ -74,7 +83,7 @@ async function open(q) {
     const v = await ev(() => window.__vig);
     const st = await ev(() => window.__mdd.state());
     const ok = r.n === r0 + 1 && r.sala === i && !r.difere && v.dark > 0 && v.msg > 0 && st.dieState === 'hand';
-    check(ok, `${rooms[i]}: escuro ${v.dark > 0 ? 'sim' : 'NÃO'}, mensagem ${v.msg > 0 ? 'sim' : 'NÃO'}, volta ao começo ${r.difere ? 'NÃO' : 'sim'}, dado na mão ${st.dieState === 'hand' ? 'sim' : 'NÃO'}`);
+    check(ok, `${rooms[i]}: recusa ${r.n === r0 + 1 && r.sala === i ? 'feita' : 'NÃO FEITA (o escuro ficou esperando?)'}, escuro ${v.dark > 0 ? 'sim' : 'NÃO'}, mensagem ${v.msg > 0 ? 'sim' : 'NÃO'}, volta ao começo ${r.difere ? 'NÃO' : 'sim'}, dado na mão ${st.dieState === 'hand' ? 'sim' : 'NÃO'}`);
     if (r.difere) console.log(`    antes ${r.antes}\n    depois ${r.depois}`);
   }
   check(n >= 25, `${n} salas declaram o estado do puzzle (as de puzzle dos dois capítulos)`);
