@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 14/12.
+Última atualização: 15/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -64,7 +64,7 @@ s18; em 06/12 as três viraram ideias diferentes: a s15 lê a roda e amarra a co
 > **Estado real em 15/12 (vale mais que os «Falta:» antigos abaixo, que ficaram do dia em que cada sala foi feita):** as 17 salas do
 > capítulo 3 estão feitas, com puzzle, arte, textos e sons, atrás de `?cap3=1`; falta o Pedro jogar e aprovar para tirar a chave. As
 > pendências que ainda existem de verdade: os sons próprios de algumas salas do meio do capítulo (s6 a s11, o alçapão do atalho, as
-> lanternas da s13); a gema do ábaco na s10; e, opcionais (ideias dos agentes, não defeitos), a ondulação da água onde caem as gotas e o
+> lanternas da s13); ~~a gema do ábaco na s10~~ (feita, com a gema da volta na Biblioteca: o capítulo 3 tem as 3 gemas, §223); e, opcionais (ideias dos agentes, não defeitos), a ondulação da água onde caem as gotas e o
 > arco da gruta na s16. Depois disso, a planta do capítulo 4.
 **A dificuldade (Pedro, 05 e 06/12: «justo e muito difícil»):** a régua nova está em `docs/DIFICULDADE.md` (`DESIGN.md` §158): a sorte ínfima é lei
 (no máximo 1 em 1000 por tentativa; testar à força 5 vezes o pensar, 8 no fim), nenhuma dica de mecânica, o erro reseta a sala. O Pedro aprova a
@@ -181,6 +181,13 @@ som (sonoplasta), o Pedro andar nela.
 **Feito (14/12, DESIGN §209): o atalho da s10 até a Biblioteca ligado** (cenógrafo; só com `?cap3=1`, o cap. 2 publicado igual): o alçapão no fundo
 do poço do contrapeso, aberto por baixo (o marco `alcapao`), os degraus de mão na torre e num nicho do poço até o corredor, e a ligação vertical
 no motor (`links` com `vertical`, `faixaY`, `ritmo`). Puzzle do contrapeso intocado. **Falta:** o aviso e os sons (narrador, sonoplasta), o Pedro andar.
+
+**Feito (15/12, DESIGN §223): as duas gemas que faltavam no capítulo 3 (enigmista); agora são 3 de 3** (`c9`, `abaco`, `volta`). **O ábaco do
+Contador** (s10, `abaco`; PUZZLES.md Sala 54.1; `verify_c3_abaco`): ele conta a partir do ábaco e só fica contente CONTANDO; 555 no ábaco e um passo,
+e ele conta até o número dele, 1000 (faixa 3; 1 em 1.322). **A mesa de luz** (a gema da volta, na Ala das Pedras da Biblioteca, só depois do Eco;
+`volta`; PUZZLES.md Sala 11.1; `verify_bib_volta`): a cruz de MAIS furada numa cama de brasas, as covas de MENOS no chão; o eco do Peso numa ponta
+da cruz, o dado de Fogo na outra (faixa 3; 1 em 1.058). Antes do Eco a Biblioteca é a de sempre. Colisão sem buraco (s10; Biblioteca sem e com o Eco).
+**Falta:** a arte das duas (cenógrafo), os sons das contas e da mesa (sonoplasta), o Pedro jogar.
 
 **Feito (14/12, DESIGN §212): a s12 «Cinzas», o eco do passado, só com `?cap3=1`** (`rooms/c3cinzas.ts`; PUZZLES.md Sala 56; `verify_c3_cinzas`;
 link `?cap3=1&ir=cinzas`). Uma condenada antiga, em pontos de luz, repete a ronda dela (B, o lampião de madeira, C, A, E, C, a porta); o lampião

@@ -16,6 +16,9 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'c8', chapter: 2, room: 'O Mirante dos Pesos', where: 'a constelação C8 (cap. 2, s11): a lona que queima, a capa polida do parapeito que o giz mostra, as placas que travam; CONTAR, o braseiro que sobe' },
   { id: 'esc', chapter: 2, room: 'A Balança que Fala', where: 'a borda alta do Escrivão (cap. 2, s15): a laje em contrapeso sobe com quem pisa nela e põe o dado no cesto' },
   { id: 'c9', chapter: 3, room: 'Pela Metade', where: 'a constelação da fenda C9 (cap. 3, s9): do meio da laje do vão, as luzes das paredes escrevem VER (norte) e DE NOVO (sul); a giz nas duas casas do nicho da margem oeste, o nicho abre' },
+  // (DESIGN.md §223) as outras duas do capítulo 3: o ábaco do Contador e a gema da volta, na Biblioteca (só depois do Eco)
+  { id: 'abaco', chapter: 3, room: 'Fique à Vontade', where: 'o ábaco do Contador (cap. 3, s10): ele conta a partir do ábaco e só fica contente CONTANDO; 555 no ábaco e um passo, e ele conta até o número dele, 1000' },
+  { id: 'volta', chapter: 3, room: 'A Biblioteca', where: 'a mesa de luz da Ala das Pedras (cap. 1, a volta pelo atalho; só depois do Eco): a cruz de MAIS furada, as covas de MENOS no chão; o eco do Peso numa ponta da cruz, o dado de Fogo na outra' },
 ];
 
 // quantas faces estão completas com n gemas

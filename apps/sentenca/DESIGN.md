@@ -22,7 +22,7 @@ substituir uma antiga.
 | puzzles: régua, dedução, o enigmista | **a régua nova: §158 e `docs/DIFICULDADE.md`; o motor das leis L2 e L3 (a recusa da Casa, `?duro=1` no cap. 1): §159** (as leis: a sorte ínfima com números, nenhuma dica de mecânica, o erro reseta a sala; as medidas e as faixas; o inventário das ajudas; a auditoria dos caps. 1 e 2); §18, §94 | a régua do §17 (e os números 1 a 10) |
 | o escuro da Casa e a cal | §49 | |
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
-| os furos de luz e as gemas | §69, §72, §73 | |
+| os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211** | |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
@@ -35,7 +35,7 @@ substituir uma antiga.
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
-| o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)** | |
+| o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -11305,3 +11305,62 @@ DOIS, B sai); a pergunta do dado (o direcional escolhe, A responde); o caderno (
 fecha); **o caderno guiado inteiro só com o controle** (os pensamentos, o índice, a anotação de BRASEIRO pelo teclado do controle, o risco no
 mapa, até o fim); a pausa (Menu abre, o direcional anda, A abre as configurações, RB troca a aba, → muda a sensibilidade, B volta, B continua);
 o aviso de ação com o botão A e a volta às teclas com uma tecla de verdade; segurar A pula a introdução. Sem erros na página.
+
+## 223. As duas gemas que faltavam no capítulo 3: o ábaco do Contador e a mesa de luz da Biblioteca (enigmista, 15/12)
+
+**O pedido.** O capítulo 3 tinha 1 de 3 gemas (a `c9`, a constelação da fenda). A planta (`docs/cap3/planta.md`, «gemas») pedia mais duas: **o ábaco
+do Contador** (s10 «Fique à Vontade», opcional) e **a gema da volta** (na Biblioteca, um segredo que só o Eco abre, achado na volta pelo atalho da
+s10; decisão do Pedro). Regras do pedido: solução única provada, custo de chute medido, nenhuma dica de mecânica; na Biblioteca, nada do que os
+capítulos 1 e 2 pedem ou mostram muda para quem ainda não tem o Eco, e tudo fica atrás da constante `CAP3` (o capítulo 3 foi publicado no meio do
+trabalho: `?cap3=0` desliga). Nenhuma das duas toca o Escrivão (tabela E de `HISTORIA.md`: força 0, nada novo): o ábaco é do Contador, a mesa é das
+pedras; nenhum risco de cinco novo.
+
+### 223.1 O ábaco do Contador (gema `abaco`; s10; `src/scene/abacoConta.js`; `tools/verify_c3_abaco.mjs`; PUZZLES.md Sala 54.1)
+- **A ideia (ideias 8 e 14):** «fazê-lo chegar a um número». O Contador **conta a partir do ábaco**: na parada da parede, ele diz o número do ábaco
+  MAIS os passos do jogador desde a última parada (ou desde o último toque nas contas) e recomeça. Fica **contente só quando CONTA** até uma conta
+  redonda (10, 100, 1000), nunca quando lê o ábaco parado. A gema sai quando ele **conta até o número dele**, UM ZERO ZERO ZERO (216, o que diz na
+  chegada). Solução: as três varetas de baixo cheias (**555**, um a menos) e **um passo**; na parada, «1 0 0 0», contente, e o nicho abre.
+- **A suposição que cai:** «fazê-lo dizer o número dele» (o óbvio: 1000 no ábaco) só dá a leitura, calma. Contar e ler se distinguem pelo que o mundo
+  já mostra: andando seis passos ele diz «UM ZERO» contente; o ábaco em 10, ele diz «UM ZERO» sem se mexer. A base 6 é a dele (cada leitura, algarismo
+  por algarismo, a ensina); o ábaco tem quatro casas, e 5555 mais um passo volta a 0 (o «tudo cheio» não chega).
+- **O que mudou na sala** (`rooms/c3fiqueavontade.ts`): o ábaco ficou interativo («Mover a conta» · «Move the bead» · «Mover la cuenta»: a mira na
+  conta; a tocada leva as de dentro junto, e as contas correm até o lugar); a conta dos passos passou a ser **por volta** (antes era a soma desde que
+  se entrou, e aos 216 passos ele dizia 1000: daria a gema a quem só anda); a cabeça mostra a unidade do ábaco mais os passos, ao vivo; o nicho da
+  gema na parede norte, entre a contagem do banco e o ábaco (`SALA.abaco.nicho`). A chegada (o 1000 dele, contente) e o pensamento «Parece contente
+  de me ver.» não mudaram. Ganchos de teste: `__fiqueavontade()` ganhou `abaco`, `dito` e `gema`.
+- **A régua:** I 2 · O 2 · M 2 · Inf 2 · F 3 → nota 11, **faixa 3** (segredo). O chute (um ábaco e os passos ao acaso numa volta): 1 em 1.322 (~8,9 h);
+  quem não entendeu e testa ábaco por ábaco: ~5,6 h (28 vezes o pensar, ~12 min). O elo mais fraco: quem já sabe o alvo («fazê-lo contar até 1000»)
+  e não usa a base 6 acha um ábaco que cabe no 91º (~37 min, 3 vezes o pensar); ele já tem o principal, e cada leitura do Contador ensina o resto.
+
+### 223.2 A mesa de luz (gema `volta`; a Ala das Pedras da Biblioteca; `src/scene/mesaLuz.js`; `tools/verify_bib_volta.mjs`; PUZZLES.md Sala 11.1)
+- **Quando existe:** com `CAP3` e o marco `eco` (o dado já com a face do Eco). Antes disso a ala é a de sempre: nada aparece, nada colide, nenhum
+  encaixe para o dado, nenhum nicho. É a recompensa de quem volta à Biblioteca com o Eco (pelo atalho da s10 ou a pé).
+- **A mecânica:** uma cama de brasas de ferro de pé (3 fileiras × 5 casas; as do meio formam a grade dos glifos, furada no desenho de **MAIS**); no chão,
+  debaixo dela, três **covas** no desenho de **MENOS**. A cama arde com o dado de Fogo (ou o eco dele) numa casa (a vigília do capítulo 3); a luz desce
+  pelos furos abertos e faz manchas no chão. O **dado tapa** o furo em que está (o corpo); o **Peso afunda** a plaquinha e o furo passa para baixo do
+  lábio de pedra; o **eco não tem corpo**: o do Fogo não tapa nada, o do Peso pesa e fecha. O nicho da parede norte da ala abre quando a luz cai só
+  nas covas. Solução: o **eco do Peso** numa ponta da cruz (a do fundo ou a da frente) e o **dado de Fogo** na outra.
+- **A suposição que cai:** no capítulo 3 o eco mantém o FOGO (a vigília); aqui ele tem de segurar o PESO, e o dado é o fogo e a tampa ao mesmo tempo.
+  Antes do Eco é impossível por construção: um dado só é o fogo E fecha no máximo um furo (o verificador prova os 46 estados).
+- **O que mudou na sala** (`rooms/biblioteca.ts`): a Biblioteca **ecoa com `CAP3`** (`eco: CAP3`; só a mesa lê o eco); o dado parado numa casa da mesa
+  não volta sozinho (`holdsDie`); os encaixes da mesa (sem auto-mira: é segredo) só existem com ela; as caixas e os retângulos dela vão para longe
+  enquanto ela não existe. Gancho de teste: `__mesaLuz`. `verify_colisao` ganhou `--eco` (o marco `eco` no progresso de teste).
+- **A régua:** I 2 · O 2 · M 3 · Inf 2 · F 3 → nota 12, **faixa 3**. O chute (o dado e o eco ao acaso na cama, 46 × 46): 1 em 1.058 (~8,8 h); quem
+  testa estado por estado começando pelo hábito (o eco do Fogo): ~8,3 h; pensar ~12 min. O elo mais fraco: quem já sabe que as duas pontas têm de
+  fechar tenta o eco de cada face (3 tentativas); aí já entendeu a ideia.
+
+**Testes.** `node tools/verify_c3_abaco.mjs` e `node tools/verify_bib_volta.mjs` (OK), `verify_c3_vocabulario` (as duas gemas entraram: o ábaco exige
+UM, ZERO e CINCO, do cap. 1; a mesa mostra MAIS e MENOS por figura), `verify_i18n`, `npx tsc`, `npm run verificar` sem `--tudo`; a colisão da s10
+(`--sala 54`) e da Biblioteca sem e com o Eco (`--sala 11`, `--sala 11 --eco`): nenhum buraco. No navegador (PC 1280 × 720 e celular 844 × 390): a
+Biblioteca sem o Eco (nada da mesa, nenhum encaixe), com o Eco o hábito (o eco do Fogo numa ponta e o dado de Fogo na outra: a luz em quatro lugares)
+e a solução (a luz nas três covas, o nicho abre, a gema pega); a s10 com 1000 no ábaco (ele lê, calmo), 555 e um passo (ele conta 1000, contente, o
+nicho abre, a gema pega), no PC e no celular. Sem erro no console.
+
+**Para depois.**
+- **[cenógrafo]** a arte das duas (hoje funcional): o ábaco (as contas, o toque que corre), o nicho dele na parede norte; a mesa (a cama de ferro, as
+  plaquinhas, o lábio de pedra que engole o furo, as covas e as manchas de luz, a brasa); conferir de longe e do celular a leitura das manchas
+  embaixo da mesa (hoje lê bem da passagem do Átrio).
+- **[narrador]** nenhum texto novo além do aviso «Mover a conta» (provisório, nos três idiomas). Se quiser, a legenda da gema e um pensamento
+  (nunca no passo-chave).
+- **[sonoplasta]** as contas do ábaco (hoje `piece`), a plaquinha que afunda (`plate`), a brasa da mesa (`spread`/`burnout`).
+- **[Pedro]** jogar as duas. A mesa só aparece depois do Eco: não muda o capítulo 1 de ninguém que ainda não chegou lá.

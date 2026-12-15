@@ -15,8 +15,10 @@
 // de novo, um por vez: «UM ZERO» depois de seis passos). Na chegada ele diz o número DELE, `n1 n0 n0 n0` («UM ZERO ZERO ZERO», 216: seis vezes seis
 // vezes seis) e fica CONTENTE (o desenho agitado, o braço para cima); fica contente de novo com toda conta redonda (6, 36, 216). Ninguém diz o que
 // é o número. Estranho e manso: ele nunca vem atrás do jogador, nunca sai da parede dele. Nada aqui é dica de puzzle.
-// O GANCHO DA GEMA (o ábaco, a gema opcional do capítulo; o projeto é do `enigmista`): `SALA.abaco` e o grupo `abaco` (as quatro varetas, cinco
-// contas cada, todas encostadas à esquerda: zero). Sem lógica nenhuma por ora.
+// A GEMA DO ÁBACO (o `enigmista`, DESIGN.md §223; a regra em ../abacoConta.js; tools/verify_c3_abaco.mjs; PUZZLES.md Sala 54.1): o ábaco é dele
+// (quatro varetas de cinco contas, a base 6; a de baixo é a unidade) e ele CONTA A PARTIR DO ÁBACO: na parada da parede diz o número do ábaco mais
+// os passos do jogador desde a última parada (ou o último toque nas contas), e recomeça. Fica contente só quando CONTA até uma conta redonda (lendo
+// o ábaco parado, nunca). Quando conta até o número DELE (1000, o da chegada), o nicho da parede norte, ao lado do ábaco, abre: a gema `abaco`.
 // COORDENADAS (locais; a planta: origem (67,5; 42) no plano, a sala anda para o SUL): x para a direita de quem olha o sul (o OESTE do mundo), z +2
 // na parede norte e -24 na sul; y 0 = o chão (-30 no mundo). A entrada e a porta ficam as duas na parede da ESQUERDA (o leste, x = -6): a entrada
 // em z = -6, 2 m acima (-28, o patamar), a porta em z = -20, no chão (-30).
@@ -31,6 +33,8 @@ import { c3Mats } from './c3kit';
 import { timberMat } from './c3torre';
 import { pixTex } from './c3miudos';
 import { makeContadorVivo, toothFromBumps, type HeadDraw } from './contador';
+import { makeGemNiche } from '../firegrid';
+import { CONTAS, VARETAS, digitos, fala as falaAbaco, naDireita, redondo, toque, valor } from '../abacoConta';
 import type { Box, Ctx, Interactable, Rect, Room, Surface } from '../types';
 import { T } from '../../i18n';
 
@@ -44,7 +48,7 @@ export const SALA = {
   "torre": { "x0": 0.5, "z1": -15.6, "parede": 0.45, "passo": 1.4, "topo": 16.8, "teto": 19.1 },
   "alcapao": { "x0": 1.15, "x1": 2.35, "z0": -20.4, "z1": -19.2, "laje": 0.35 },
   "balcao": { "x0": 1.6, "z0": -12.45, "z1": -11.75, "h": 1.0 },
-  "abaco": { "x": 4.6, "z": 1.62, "w": 1.5, "varetas": 4, "contas": 5, "y0": 0.42, "dy": 0.2 }
+  "abaco": { "x": 4.6, "z": 1.62, "w": 1.5, "varetas": 4, "contas": 5, "y0": 0.42, "dy": 0.2, "passo": 0.08, "nicho": { "x": 3.0, "y": 1.25, "z": 2, "nx": 0, "nz": -1 } }
 }; // fim da SALA
 
 const { X0, X1, Z0, Z1, H } = SALA.caixa;
@@ -141,9 +145,6 @@ function ringLevels(x: number, z: number): number[] {
 }
 const inTower = (x: number, z: number) => x > TW.x0 && z < TW.z1;
 
-// o número na base 6 da língua, algarismo por algarismo (216 = UM ZERO ZERO ZERO)
-const base6 = (n: number) => (n <= 0 ? [0] : n.toString(6).split('').map(Number));
-const redondo = (d: number[]) => d.length > 1 && d[0] === 1 && d.slice(1).every((v) => v === 0);
 
 export function buildC3FiqueAVontade(ctx: Ctx): Room {
   const M = c3Mats();
@@ -490,8 +491,56 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
   contador.mesh.userData.noPlan = true;
   kit.group.add(contador.mesh);
 
-  // ══ O CANTO DELE: O ÁBACO (o gancho da gema opcional; o enigmista faz a lógica) ══
+  // ══ O CANTO DELE: O ÁBACO (a gema opcional, DESIGN.md §223) ══
   const AB = SALA.abaco;
+  // as varetas (a de baixo é a unidade) e onde cada conta está (x), que corre até o lugar novo quando se toca
+  const dig = [0, 0, 0, 0];
+  const beadX = new Float32Array(AB.varetas * AB.contas);
+  let beads: THREE.InstancedMesh;
+  // a conta j (0 = a da ponta esquerda de quem olha, a do zero) numa vareta com o algarismo d: na pilha da esquerda (+x) ou na da direita (−x)
+  const contaX = (d: number, j: number) => (naDireita(d, j) ? AB.x - AB.w / 2 + 0.08 + (AB.contas - 1 - j) * AB.passo : AB.x + AB.w / 2 - 0.08 - j * AB.passo);
+  const bm = new THREE.Matrix4();
+  const pintaContas = () => {
+    for (let i = 0; i < AB.varetas; i++) for (let j = 0; j < AB.contas; j++) beads.setMatrixAt(i * AB.contas + j, bm.makeTranslation(beadX[i * AB.contas + j], AB.y0 + i * AB.dy, AB.z));
+    beads.instanceMatrix.needsUpdate = true;
+  };
+  // A MIRA NUMA CONTA: o raio da mira até o plano do ábaco (quem toca está ao sul, olhando o norte); a vareta mais perto e a conta mais perto nela
+  const contaMirada = (): { i: number; j: number } | null => {
+    const { o, d } = ctx.aim();
+    if (d.z < 0.05) return null;
+    const t = (AB.z - 0.06 - o.z) / d.z;
+    if (t <= 0 || t > 2.6) return null;
+    const hx = o.x + d.x * t;
+    const hy = o.y + d.y * t;
+    const i = Math.round((hy - AB.y0) / AB.dy);
+    if (i < 0 || i >= AB.varetas || Math.abs(hy - (AB.y0 + i * AB.dy)) > 0.08) return null;
+    let best = -1;
+    let bd = 0.05;
+    for (let j = 0; j < AB.contas; j++) {
+      const dx = Math.abs(hx - contaX(dig[i], j));
+      if (dx < bd) {
+        bd = dx;
+        best = j;
+      }
+    }
+    return best < 0 ? null : { i, j: best };
+  };
+  let tocou = () => {}; // (o estado do Contador, mais abaixo: o toque recomeça a conta dos passos)
+  const abacoIt: Interactable = {
+    pos: V(AB.x, AB.y0 + 0.3, AB.z - 0.3),
+    r: 2.2,
+    label: T('Mover a conta', 'Move the bead', 'Mover la cuenta'),
+    enabled: () => ctx.here() && contaMirada() !== null,
+    use: () => {
+      const m = contaMirada();
+      if (!m) return;
+      dig[m.i] = toque(dig[m.i], m.j);
+      ctx.sfx('piece', undefined, V(AB.x, AB.y0 + m.i * AB.dy, AB.z), 0.5);
+      tocou();
+    },
+  };
+  const AN = AB.nicho;
+  const nicho = makeGemNiche(kit, ctx, AN.x, AN.y, AN.z, AN.nx, AN.nz, undefined, 'abaco');
   const abaco = new THREE.Group();
   abaco.name = 'abaco';
   abaco.userData.abaco = true;
@@ -519,13 +568,11 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
       B.add(r);
     }
     const beadG = new THREE.CylinderGeometry(0.055, 0.055, 0.075, 8).rotateZ(Math.PI / 2);
-    const beads = new THREE.InstancedMesh(beadG, new THREE.MeshLambertMaterial({ color: 0x6b4a34 }), AB.varetas * AB.contas);
+    beads = new THREE.InstancedMesh(beadG, new THREE.MeshLambertMaterial({ color: 0x6b4a34 }), AB.varetas * AB.contas);
     beads.name = 'contas';
-    const mtx = new THREE.Matrix4();
     // (quem olha o ábaco está ao sul dele, olhando o norte: a esquerda dele é o oeste, +x... a direita da imagem é −x)
-    for (let i = 0; i < AB.varetas; i++)
-      for (let j = 0; j < AB.contas; j++) beads.setMatrixAt(i * AB.contas + j, mtx.makeTranslation(AB.x + hw - 0.08 - j * 0.08, AB.y0 + i * AB.dy, AB.z));
-    beads.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < AB.varetas; i++) for (let j = 0; j < AB.contas; j++) beadX[i * AB.contas + j] = contaX(0, j);
+    pintaContas();
     abaco.add(beads);
     kit.group.add(abaco);
     kit.solid(new THREE.Box3(V(AB.x - hw - 0.06, 0, AB.z - 0.22), V(AB.x + hw + 0.06, top + 0.04, AB.z + 0.12)));
@@ -662,12 +709,13 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
   let lt = HOLD_FREEZE;
   let started = false;
   let tStart = 0;
-  let passos = 0;
+  let passos = 0; // (os passos desde a última parada dele na parede, ou desde o último toque no ábaco: §223)
   let acc = 0;
+  let ditoN = -1; // (o último número que ele disse)
+  let mexeu = false; // (tocaram no ábaco desde a última parada: ele lê, mesmo que dê o número de antes)
   let lastP: THREE.Vector3 | null = null;
   let pend: number[] | null = null; // (o que ele vai dizer na próxima parada)
-  let fala: { d: number[]; t0: number } | null = null;
-  let ditoPassos = 0;
+  let fala: { d: number[]; t0: number; contente: boolean; gema: boolean } | null = null;
   let chegou = false; // (ele já disse o número dele)
   let feliz = false;
   let pensouContente = false; // (narrador, §208: o pensamento depois da 1ª conta redonda dele, uma vez)
@@ -689,15 +737,21 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     lastP = null;
     pend = null;
     fala = null;
-    ditoPassos = 0;
+    ditoN = -1;
     chegou = false;
+    dig.fill(0);
     feliz = false;
     head.n = 0;
     head.prev = -1;
     head.since = -10;
     lastKey = '';
   };
-  const estado = () => ({ passos, cabeca: head.n, falando: fala ? fala.d.join('') : '', feliz, laco: +lt.toFixed(2), comecou: started });
+  const estado = () => ({ passos, cabeca: head.n, falando: fala ? fala.d.join('') : '', feliz, laco: +lt.toFixed(2), comecou: started, abaco: [...dig].reverse().join(''), dito: ditoN, gema: nicho.taken });
+  tocou = () => {
+    passos = 0; // (ele recomeça a contar a partir do ábaco)
+    acc = 0;
+    mexeu = true;
+  };
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__fiqueavontade = estado;
 
   const surfaceAt = (x: number, z: number): Surface => {
@@ -733,7 +787,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     // aberto. A coluna do alçapão é dividida no piso de lá: acima dele, a sala de lá
     links: [{ id: 'atalho-bib', at: { x: (AL.x0 + AL.x1) / 2, z: (AL.z0 + AL.z1) / 2, dx: 0, dz: 0 }, y: TW.topo, own: true, vertical: true, aberta: () => ctx.flag('alcapao') }],
     faixaY: { max: TW.teto - 0.05 },
-    interactables: [abrir],
+    interactables: [abrir, abacoIt, nicho.interactable],
     ritmo: (x, z, feet) => (feet >= TW.topo - 0.6 && ctx.flag('alcapao') && subida(x, z) !== null ? RITMO_DEGRAUS : 1),
     seguinte(t) {
       fechada = !t;
@@ -787,6 +841,22 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
       }
       tNow = t;
       kit.tick(dt, t);
+      nicho.update(dt, t);
+      // as contas correm até o lugar novo (um toque leva as de dentro junto)
+      {
+        let mexeu = false;
+        for (let i = 0; i < VARETAS; i++)
+          for (let j = 0; j < CONTAS; j++) {
+            const k = i * CONTAS + j;
+            const alvo = contaX(dig[i], j);
+            const dx = alvo - beadX[k];
+            if (Math.abs(dx) > 1e-4) {
+              beadX[k] += Math.sign(dx) * Math.min(Math.abs(dx), dt * 2.4);
+              mexeu = true;
+            }
+          }
+        if (mexeu) pintaContas();
+      }
       // (§209) a tampa aberta: as frestas somem e a luz das lamparinas de lá desce pela boca
       const aberto = ctx.flag('alcapao');
       frestas.visible = !aberto;
@@ -811,15 +881,13 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
         while (acc >= PASSO) {
           acc -= PASSO;
           passos++;
-          // (depois de 216 passos, a conta redonda dele: diz na próxima parada, contente)
-          if (passos === 216) pend = base6(216);
         }
       } else lastP = null;
       // a chegada: um instante depois de o jogador entrar, ele diz o número DELE
       if (started && tStart >= 0 && t - tStart > 0.9) {
         if (!chegou) {
           chegou = true;
-          pend = base6(216);
+          pend = digitos(216);
         }
         tStart = -1;
       }
@@ -827,14 +895,26 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
       if (started && tStart < 0) {
         // (começa a dizer o que tem para dizer: o número dele na chegada, ou os passos, se mudaram e já passam de cinco; o relógio para na
         // parede enquanto ele fala)
+        // (§223) na parada: o número dele é o do ÁBACO mais os passos contados desde a última parada; ele diz se contou alguma coisa (um passo)
+        // ou se o número mudou, e recomeça a contar. A chegada (o número DELE) e o `__fiqueDiz` dos testes vêm prontos em `pend`
         const diz = () => {
           feliz = false;
-          if (!pend && passos >= 6 && passos !== ditoPassos) pend = base6(passos);
-          if (!pend) return;
-          fala = { d: pend, t0: t };
-          if (pend.length > 1 && (pend.join('') !== '1000' || passos >= 216)) ditoPassos = passos;
-          pend = null;
-          lt = Math.min(lt, HOLD_FREEZE);
+          if (pend) {
+            fala = { d: pend, t0: t, contente: redondo(Number.parseInt(pend.join(''), 6)), gema: false };
+            ditoN = Number.parseInt(pend.join(''), 6);
+            pend = null;
+          } else {
+            const r = falaAbaco(valor(dig), passos);
+            const contou = passos >= 1;
+            passos = 0;
+            const leu = mexeu;
+            mexeu = false;
+            if (r.N > 0 && (contou || leu || r.N !== ditoN)) {
+              fala = { d: r.digitos, t0: t, contente: r.contente, gema: r.gema };
+              ditoN = r.N;
+            }
+          }
+          if (fala) lt = Math.min(lt, HOLD_FREEZE);
         };
         if (fala) {
           // FALANDO: cada algarismo por DIGITO segundos (um zero depois de outro se desfaz e se bate de novo)
@@ -843,14 +923,16 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
           if (i < fala.d.length) {
             if (a < dt + 1e-6 || i !== Math.floor((a - dt) / DIGITO)) setHead(fala.d[i], t, true);
           } else if (a > fala.d.length * DIGITO + 0.5) {
-            feliz = redondo(fala.d);
+            feliz = fala.contente;
+            // (§223) ele contou até o número dele: o nicho ao lado do ábaco abre (e fica)
+            if (fala.gema) nicho.open();
             fala = null;
             // (narrador, §208) a leitura errada do jogador: ele fica contente com a conta, não com quem chegou. Não diz o número nem o que ele conta
             if (feliz && here && !pensouContente) {
               pensouContente = true;
               ctx.say([{ who: 'thought', text: T('Parece contente de me ver.', 'Looks happy to see me.', 'Parece contento de verme.') }], { block: false });
             }
-            setHead(passos % 6, t);
+            setHead((valor(dig) + passos) % 6, t);
           }
           lt = Math.min(lt + dt, HOLD_FREEZE);
         } else if (pend && lt >= contador.hold[0] && lt <= HOLD_FREEZE + 1e-6) diz(); // (a chegada: ele já está parado na parede)
@@ -863,7 +945,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
           if (lt >= contador.loop) lt -= contador.loop;
           if (cruzou) diz();
         }
-        if (!fala) setHead(passos % 6, t);
+        if (!fala) setHead((valor(dig) + passos) % 6, t);
       }
       // a pintura (24 desenhos por segundo, no máximo; só com o jogador por perto)
       head.now = t;
@@ -878,6 +960,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     },
     reset() {
       poeInicio();
+      nicho.reset();
       ctx.eco.clear();
     },
     recomecar() {},

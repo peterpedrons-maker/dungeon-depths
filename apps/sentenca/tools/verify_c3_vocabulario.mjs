@@ -50,6 +50,12 @@ const CAP3 = [
   // s10 Fique à Vontade (respiro, DESIGN.md §206): o CONTADOR mostra os números da língua na cabeça (os pontos de n1 a n5, o anel do n0) contando
   // os passos do jogador e dizendo o número dele, UM ZERO ZERO ZERO (a base 6). Nada é exigido: é um respiro
   { sala: 's10 Fique à Vontade', mostra: [...m('figura', 'n0', 'n1', 'n2', 'n3', 'n4', 'n5')], exige: [] },
+  // a GEMA do ábaco (opcional, DESIGN.md §223): ele lê o ábaco em voz alta, algarismo por algarismo (o EFEITO: o número que se pôs, na cabeça
+  // dele); para fazê-lo contar até 1000 é preciso ler o UM, o ZERO e o CINCO (cap. 1) e a base 6 que ele mesmo ensina
+  { sala: 's10 · a gema do ábaco (opcional)', mostra: [...m('efeito', 'n0', 'n1', 'n2', 'n3', 'n4', 'n5')], exige: ['n0', 'n1', 'n5'] },
+  // a GEMA DA VOLTA na Biblioteca (depois do Eco, pelo atalho da s10; §223): a cruz de MAIS furada na mesa e as covas de MENOS no chão (as figuras
+  // da Sala de Aula, cap. 1); casar a luz com as covas não pede ler a palavra
+  { sala: 'A Biblioteca · a mesa de luz (a volta, opcional)', mostra: [...m('figura', 'mais', 'menos')], exige: [] },
   // s11 Pendurada (DESIGN.md §205): o painel da cabine tem ZERO, UM, DOIS e TRÊS, talhados em cima das teclas; apertar mostra o que o número
   // quer dizer (o EFEITO: tantas pedras GRANDE caem no cesto do contrapeso, à vista). A solução exige ler ZERO e UM (o cesto vazio deixa a cabine
   // descer; UM a sobe); os números são do cap. 1

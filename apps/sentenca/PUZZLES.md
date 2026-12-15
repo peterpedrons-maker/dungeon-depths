@@ -183,6 +183,25 @@ escadas desabaram) e **nove mesas de leitura** em grade, cada uma com uma lampar
   «CONDENADO CRIME ?» (nem a Casa sabe qual foi o crime).
 - **O Escrivão (3ª aparição):** no escritório, de costas, escrevendo; quando o jogador chega junto da grade, a lamparina apaga e ele não está mais.
 
+### Sala 11.1 — A Biblioteca, na volta: a MESA DE LUZ (a gema da volta, `volta`; só com o capítulo 3 e depois do Eco) — FAIXA 3 (segredo; Fogo, Peso e Eco; `tools/verify_bib_volta.mjs`; a regra em `src/scene/mesaLuz.js`; DESIGN.md §223)
+- **Quando existe:** só depois que o dado ganhou o Eco (o fim do capítulo 2) e com o capítulo 3 no jogo. Antes disso a Ala das Pedras é a de sempre:
+  a mesa, as covas e o nicho não existem (nada do capítulo 1 muda para quem ainda não tem o Eco). Quem volta pelo atalho da s10 do capítulo 3 (o
+  alçapão até o poço do contrapeso e a Volta à Biblioteca) a acha no meio da Ala das Pedras.
+- **A mesa:** uma cama de brasas de ferro, de pé, com 3 fileiras de 5 casas (cada casa cabe o dado). As três casas do meio de cada fileira formam a
+  grade dos glifos, e cinco delas têm um **furo** no desenho de **MAIS** (a cruz). No chão, debaixo da mesa, uma laje clara com três **covas** no
+  desenho de **MENOS** (a fileira do meio da cruz). A cama arde enquanto o dado de Fogo (ou o eco dele) está numa casa; acesa, a luz desce por todo
+  furo aberto e faz uma mancha no chão. O **dado** tapa o furo em que está (o corpo dele); o **Peso** afunda a plaquinha da casa e o furo some debaixo
+  de um lábio de pedra; o **eco não tem corpo**: o eco do Fogo não tapa nada, o eco do Peso pesa (como em toda placa) e fecha.
+- **A solução** (as covas pedem a luz só nas três do meio; a cruz tem cinco furos: é preciso fechar as duas pontas, a do fundo e a da frente, e ter
+  fogo; o dado sozinho é o fogo E fecha uma só):
+  1. o dado de **Peso** na casa da **ponta do fundo** da cruz (a do meio da fileira de trás, vista de quem chega do Átrio); a plaquinha afunda;
+  2. com o dado parado lá, a face **DE NOVO** na mão, **recolher**: fica o **eco do Peso**, e a plaquinha continua afundada;
+  3. o dado de **Fogo** na casa da **ponta da frente** (a do meio da fileira de cá): a cama acende, o dado tapa o furo dele, e a luz cai nas três covas;
+  4. o nicho da parede norte da ala (a do índice) abre com a gema. (As pontas trocadas dão o mesmo: o eco do Peso na da frente e o Fogo na do fundo.)
+- **O hábito que falha:** o eco do Fogo (a vigília do capítulo 3) mantém a brasa, mas não tapa furo nenhum; com o dado de Fogo numa ponta, a luz cai em
+  quatro lugares. Fechar a esquerda e a direita da cruz deixa a luz em pé (três manchas fora das covas): o erro se vê no chão.
+- **A sorte:** o dado e o eco ao acaso na cama, 1 em 1.058 (~8,8 h); quem testa começando pelo hábito, ~8,3 h; pensar ~12 min.
+
 ## Sala 12 — A Balança  (DOIS · PEQUENO · IGUAL · GRANDE · CONFIRMADO)  — NÍVEL 6, em ROTUNDA (`tools/verify_balanca.mjs`; DESIGN.md §93)
 A mesma sala **redonda** de Os Apelidos (que foi para a reserva). No meio, uma **balança** de pedra e bronze: o poste, o travessão e dois pratos.
 Sobre os pratos, **pesos de pedra** pendurados por cordas numa viga do teto. O **tamanho é o peso**: pequeno = 1, médio = 1,5, grande = 2. Cada peso
@@ -1846,6 +1865,25 @@ num dos três pratos.
   No nicho da margem oeste há duas **casas de pontos** (como as de Arrepio): na parede **norte** do nicho, escreva a giz **VER**; na parede
   **sul**, **DE NOVO**, com as linhas, como as luzes mostram. A Casa lê as duas, e o nicho do fundo, à esquerda da porta, abre com a gema. Quem chuta
   palavras do léxico: 1 em 11.664 (~3 dias de tentativas); pensar ~5 min (achar o ponto). A recusa não fecha o nicho aberto.
+
+### Sala 54.1 (cap. 3, s10) — Fique à Vontade: o ÁBACO DO CONTADOR (a gema `abaco`, opcional; o respiro não tem trava) — FAIXA 3 (segredo; `tools/verify_c3_abaco.mjs`; a regra em `src/scene/abacoConta.js`; DESIGN.md §223)
+- **O que se vê:** o Contador conta os passos do jogador (um a cada 1,7 m) e mostra a unidade na cabeça, na base 6 da língua (0 a 5; o zero é o
+  anel); de pé na parede, diz o número inteiro, algarismo por algarismo. Na chegada ele diz o número DELE, **UM ZERO ZERO ZERO** (216), contente.
+  No canto noroeste, o **ábaco**: quatro varetas de cinco contas; a de **baixo** é a unidade, a de cima vale 216. Tocar uma conta (E, AGIR) leva junto
+  as que estão entre ela e o vão, como num ábaco de verdade; as encostadas na ponta da esquerda são o zero.
+- **A regra (descobre-se olhando):** ele **conta a partir do ábaco**: na parada da parede diz o número do ábaco mais os passos desde a última parada
+  (ou desde o último toque), e recomeça. Fica **contente** só quando **conta** até uma conta redonda (10, 100, 1000), nunca quando lê o ábaco parado.
+  O ábaco tem quatro casas: passar de 5555 volta a 0.
+- **A solução:**
+  1. as três varetas de **baixo** cheias (toque na conta da ponta esquerda de cada uma): o ábaco mostra **555** (215), um a menos que o número dele;
+  2. a cabeça dele mostra 5; dar **um passo** (andar ~2 m): a cabeça vai para o **0**, e parar;
+  3. na parada da parede ele diz **1 0 0 0**, contando, e fica contente; o nicho da parede norte, ao lado do ábaco, abre com a gema.
+  (Qualquer ábaco de 434 a 555 com os passos que faltam para 1000 numa volta dele dá o mesmo; passou do 1000, espera a volta seguinte: a conta
+  recomeça do ábaco.)
+- **As armadilhas:** pôr **1000** no ábaco: ele lê, calmo, e nada (lido não é contado); **5555** e andar: volta a 0; o **andarilho** (sem tocar no
+  ábaco): no máximo ~50 passos numa volta, nunca 1000; as varetas lidas ao contrário (555 nas de cima) ou a base 10 (215 com os algarismos 2, 1, 5).
+- **A sorte:** 1 em 1.322 ao acaso (~8,9 h); quem não entendeu e testa ábaco por ábaco, ~5,6 h; quem já sabe o alvo e não usa a base 6, ~37 min (o
+  elo mais fraco; cada leitura dele ensina a base 6); pensar ~12 min.
 
 ### Sala 55 (cap. 3, s11) — Pendurada (a sala 54 é Fique à Vontade, o respiro) — FAIXA 3 (Peso e Eco; a máquina, a cabine; `tools/verify_c3_pendurada.mjs`; `rooms/c3pendurada.ts`; DESIGN.md §205)
 - **A sala:** a parede oeste da fenda, de -30 a -44. Entra-se no alto, por um túnel na rocha, num **passadiço** com o vazio ao lado e as luzes do

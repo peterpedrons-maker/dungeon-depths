@@ -7,6 +7,7 @@
 //   --sala N      só a sala N (1 = O Poço)
 //   --resolvidas  confere também com cada sala resolvida (pilares de pé, portas abertas, pontes no lugar)
 //   --grao G      o tamanho do montinho (padrão 0,5 m; menor separa objetos encostados uns nos outros)
+//   --eco         com o dado já com o Eco (o marco `eco`): o que só existe depois dele (a mesa de luz da Biblioteca, DESIGN.md §223)
 // Sai com erro se alguma sala tiver buraco.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -21,6 +22,7 @@ const SOLVED = args.includes('--resolvidas');
 const ONLY = opt('--sala') ? +opt('--sala') : null;
 const G = opt('--grao') ? +opt('--grao') : undefined; // (o tamanho do montinho, m: menor separa objetos encostados)
 const URL0 = opt('--url') ?? process.env.COLISAO_URL ?? 'http://127.0.0.1:5313/';
+const ECO = args.includes('--eco'); // (§223) o marco `eco`: a mesa de luz da Biblioteca só existe depois dele
 const CAP3 = args.includes('--cap3'); // (§192) com as salas do capítulo 3 (só com ?cap3=1 enquanto não está publicado)
 let chromium;
 try {
@@ -32,10 +34,10 @@ const exe = process.env.CHROME ?? '/opt/pw-browsers/chromium-1243/chrome-linux64
 const browser = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
 const page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
 page.on('pageerror', (e) => console.log('ERRO', e.message));
-await page.addInitScript(() => {
+await page.addInitScript((ECO_FLAG) => {
   localStorage.clear();
-  localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true }, burned: {} }));
-});
+  localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true, ...(ECO_FLAG ? { peso: true, eco: true } : {}) }, burned: {} }));
+}, ECO);
 await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__mdd, null, { timeout: 180000 });
 await page.waitForTimeout(6000); // (os modelos 3D chegam depois)

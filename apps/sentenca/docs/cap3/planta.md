@@ -151,7 +151,7 @@ precisam ver a margem de lá: é a declaração de vista que a s17 do capítulo 
 | salas | 17 | 17 (mais a descida D, uma passagem como o Poço de Carga) |
 | respiros | 3 | s5 (a galeria de eco), s10 (o Contador), s14 (o poço de eco): os três de F3 |
 | folhas dela | 7 (2 no caminho) | **no caminho:** s7 («Achei a minha letra numa parede...», F3) e s14 («Uma voz repetiu...», que é deste lugar). **Em segredos:** s2, s4, s11, s13 e s16 (a do LANÇAR) |
-| gemas | 3 | (a) **a constelação** do capítulo, na s9 (Pela Metade); (b) **o ábaco do Contador** (s10, opcional); (c) **a gema da volta**: na Biblioteca, um segredo que só o Eco abre (o jogador volta pelo atalho). **[DECIDIR 4]** |
+| gemas | 3 | (a) **a constelação** do capítulo, na s9 (Pela Metade); (b) **o ábaco do Contador** (s10, opcional); (c) **a gema da volta**: na Biblioteca, um segredo que só o Eco abre (o jogador volta pelo atalho). **Feitas as três (15/12, `DESIGN.md` §223):** `c9`; `abaco` (o Contador conta até o número dele a partir do ábaco); `volta` (a mesa de luz da Ala das Pedras, só depois do Eco) |
 | furos | 5 | s5, s6, s14, s15 e s16: a face 5 (seção 8) |
 | Escrivão | 2 | s5 (do outro lado, escrevendo: força 1, já na E3) e s14 (a voz, e ele passa na ponte: força 0, já na E3). Nada novo na tabela |
 | momentos de história no caminho | 4 em F3 | a galeria de eco (s5), o Contador (s10), a mentira do dado (s12), a linha 3 (s17) |

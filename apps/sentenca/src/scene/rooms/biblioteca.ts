@@ -13,6 +13,8 @@
 //    conhecer IGUAL, na Lei Pequena): QUATRO. O MURAL DE ENCAIXE: trocar blocos (E num e depois noutro) até cada desenho ter o seu nome.
 //  · O ESCRITÓRIO do Escrivão (trancado; visto por uma grade, ao fundo à direita): a mesa, a página, o toco de giz, a lamparina. Ele está lá, escrevendo,
 //    de costas; quando o jogador chega perto da grade, a lamparina apaga e ele não está mais (3ª aparição).
+//  · (capítulo 3, DESIGN.md §223) A MESA DE LUZ, na Ala das Pedras: a gema da volta (`volta`). Só com o capítulo 3 E depois de o dado ganhar o Eco
+//    (o marco `eco`): antes disso a ala é a de sempre, nada dela existe (nem a mesa, nem as covas, nem o nicho). A regra: ../mesaLuz.js.
 import * as THREE from 'three';
 import { floorTexture } from '../textures';
 import { ARCH_TOP, buildDoor, buildEntrance, CORRIDOR, DH, DW, Kit, LAMP_OFF, lambert, T } from '../kit';
@@ -30,7 +32,8 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { windNear } from '../ambience';
 import { bakeProps, loadPack, placeProp } from '../props';
 import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
-import { CAP2, ponteThrough } from '../plan';
+import { CAP2, CAP3, ponteThrough } from '../plan';
+import { COLUNAS, CASAS, COVAS, FUROS, FOGO, PESO, abre, afunda, grade, luz, type NaCama } from '../mesaLuz';
 import { cenaDoGiz } from './bibGiz';
 import { T as Tr } from '../../i18n';
 import { bat } from '../critters';
@@ -396,6 +399,199 @@ export function buildBiblioteca(ctx: Ctx): Room {
       kit.contact(ex, z, 0.9, 2.2);
     }
   }
+
+  // ── (capítulo 3, DESIGN.md §223) A MESA DE LUZ: a gema da volta (`volta`), só com o capítulo 3 e depois do Eco ──
+  // Uma cama de brasas de ferro de pé, 3 fileiras × 5 casas (cada casa cabe um dado); as três casas do meio de cada fileira são a grade 3 × 3 dos
+  // glifos, e cinco delas têm FURO, no desenho de MAIS. No chão, debaixo dela, uma laje com três COVAS no desenho de MENOS. A cama arde enquanto o
+  // dado de Fogo (ou o eco dele) está numa casa (a vigília do capítulo 3: sem ninguém, a brasa morre em ~1,6 s); acesa, a luz desce por todo furo
+  // aberto e faz uma mancha no chão. O dado tapa o furo em que está (o corpo); o Peso afunda a plaquinha da casa e o furo passa para baixo do lábio
+  // de pedra (o eco do Peso pesa e fecha; o eco do Fogo não tem corpo e não tapa). A luz só nas covas: o nicho da parede norte da ala abre.
+  // Quem olha de quem chega do Átrio (para o oeste): a fileira de cima do glifo é a do fundo (−x) e a esquerda é o norte (+z).
+  const MESA = CAP3;
+  const ML = { x: -9.2, z: -7.0, cel: 0.5, top: 0.95 };
+  const casaXZ = (casa: number): [number, number] => {
+    const r = Math.floor(casa / COLUNAS);
+    const c = casa % COLUNAS;
+    return [ML.x + (r - 1) * ML.cel, ML.z + (2 - c) * ML.cel];
+  };
+  const mesaG = new THREE.Group();
+  mesaG.name = 'mesaLuz';
+  mesaG.visible = false;
+  const mesaBoxes: { b: Box; min: THREE.Vector3; max: THREE.Vector3 }[] = [];
+  const mesaRects: Rect[] = [];
+  const mesaSocks: { x: number; y: number; z: number; r: number; autoAim: boolean }[] = [];
+  const plates: THREE.Mesh[] = [];
+  const holes = new Map<number, THREE.Mesh>(); // (a casa → o disco escuro do furo, em cima da plaquinha)
+  const spots = new Map<number, THREE.Mesh>(); // (a casa da grade → a mancha de luz no chão)
+  let mesaFlame: THREE.Sprite | null = null;
+  let mesaGlow: THREE.Sprite | null = null;
+  let mesaLight: ReturnType<typeof kit.light> | null = null;
+  let voltaNiche: ReturnType<typeof makeGemNiche> | null = null;
+  const plateM = new THREE.MeshLambertMaterial({ color: 0x3a3634, emissive: 0xff6a20, emissiveIntensity: 0 });
+  const spotM = new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  if (MESA) {
+    const ironM = lambert(null, 0x24232a);
+    const piece = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      o.position.set(x, y, z);
+      mesaG.add(o);
+      return o;
+    };
+    const hx = 1.5 * ML.cel + 0.06;
+    const hz = 2.5 * ML.cel + 0.06;
+    // a cama: o aro de ferro e a grelha (as plaquinhas ficam por cima), em quatro pés
+    piece(2 * hx, 0.08, 2 * hz, ironM, ML.x, ML.top - 0.07, ML.z);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const lx = ML.x + sx * (hx - 0.05);
+      const lz = ML.z + sz * (hz - 0.05);
+      piece(0.08, ML.top - 0.1, 0.08, ironM, lx, (ML.top - 0.1) / 2, lz);
+      const lb = { min: new THREE.Vector3(lx - 0.04, 0, lz - 0.04), max: new THREE.Vector3(lx + 0.04, ML.top - 0.1, lz + 0.04) }; // (o dado bate nos pés)
+      mesaBoxes.push({ b: lb, min: lb.min.clone(), max: lb.max.clone() });
+    }
+    const b = { min: new THREE.Vector3(ML.x - hx, ML.top - 0.12, ML.z - hz), max: new THREE.Vector3(ML.x + hx, ML.top, ML.z + hz) };
+    mesaBoxes.push({ b, min: b.min.clone(), max: b.max.clone() });
+    mesaRects.push([ML.x - hx, ML.z - hz, ML.x + hx, ML.z + hz]);
+    // as plaquinhas (uma por casa) e os furos da cruz
+    const holeM = new THREE.MeshBasicMaterial({ color: 0x050405 });
+    for (let casa = 0; casa < CASAS; casa++) {
+      const [x, z] = casaXZ(casa);
+      const pl = piece(ML.cel - 0.05, 0.04, ML.cel - 0.05, plateM, x, ML.top + 0.0, z);
+      plates.push(pl);
+      mesaSocks.push({ x, y: ML.top + 0.02, z, r: ML.cel / 2 - 0.02, autoAim: false });
+      const g = grade(casa);
+      if (g >= 0 && FUROS.includes(g)) {
+        const h = new THREE.Mesh(new THREE.CircleGeometry(0.075, 10), holeM);
+        h.rotation.x = -Math.PI / 2;
+        h.position.set(x, ML.top + 0.021, z);
+        mesaG.add(h);
+        holes.set(casa, h);
+        // a mancha no chão, embaixo do furo
+        const sp = new THREE.Mesh(new THREE.CircleGeometry(0.11, 14), spotM);
+        sp.rotation.x = -Math.PI / 2;
+        sp.position.set(x, 0.03, z); // (por cima da cova)
+        sp.renderOrder = 2;
+        mesaG.add(sp);
+        spots.set(g, sp);
+      }
+    }
+    // a laje do chão, mais clara, com as três covas (o desenho de MENOS) embaixo dos furos do meio
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(2 * hx - 0.1, 0.02, 2 * hz - 0.1), lambert(null, 0x6a6660));
+    slab.position.set(ML.x, 0.01, ML.z);
+    mesaG.add(slab);
+    const covaM = new THREE.MeshLambertMaterial({ color: 0x2c2a28 });
+    for (let casa = 0; casa < CASAS; casa++) {
+      const g = grade(casa);
+      if (!COVAS.includes(g)) continue;
+      const [x, z] = casaXZ(casa);
+      const cv = new THREE.Mesh(new THREE.CircleGeometry(0.12, 14), covaM);
+      cv.rotation.x = -Math.PI / 2;
+      cv.position.set(x, 0.0205, z);
+      mesaG.add(cv);
+    }
+    // a chama (em cima de quem arde) e a luz da brasa
+    mesaFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+    mesaFlame.scale.set(0.34, 0.34, 1);
+    mesaFlame.visible = false;
+    mesaG.add(mesaFlame);
+    mesaGlow = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffa040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    mesaGlow.scale.set(1.6, 1.6, 1);
+    mesaGlow.position.set(ML.x, ML.top + 0.3, ML.z);
+    mesaG.add(mesaGlow);
+    mesaLight = kit.light(ML.x, ML.top + 0.6, ML.z, 0xff9a48, 0);
+    mesaLight.range = 4;
+    // o nicho da gema, na parede norte da ala (a do índice), longe das tábuas: só aparece com a mesa
+    const nKids = kit.group.children.length;
+    const nRects = kit.rects.length;
+    const nBoxes = kit.boxes.length;
+    voltaNiche = makeGemNiche(kit, ctx, -10.4, 1.25, WINGS.pedras[1], 0, -1, undefined, 'volta');
+    for (const c of kit.group.children.slice(nKids)) mesaG.add(c);
+    mesaRects.push(...(kit.rects.splice(nRects) as Rect[]));
+    for (const nb of kit.boxes.splice(nBoxes)) mesaBoxes.push({ b: nb, min: nb.min.clone(), max: nb.max.clone() });
+    interactables.push(voltaNiche.interactable);
+    for (const mb of mesaBoxes) boxes.push(mb.b);
+    kit.group.add(mesaG);
+  }
+  const LONGE = new THREE.Vector3(1e5, 1e5, 1e5);
+  let mesaOn: boolean | null = null;
+  const ligaMesa = (on: boolean) => {
+    if (on === mesaOn) return;
+    mesaOn = on;
+    mesaG.visible = on;
+    for (const mb of mesaBoxes) {
+      mb.b.min.copy(on ? mb.min : LONGE);
+      mb.b.max.copy(on ? mb.max : LONGE);
+    }
+  };
+  const mesaVisivel = () => MESA && ctx.flag('eco');
+  ligaMesa(mesaVisivel());
+  // quem está na cama: o dado parado (qualquer face) ou o eco, e em que casa
+  const casaDe = (p: THREE.Vector3): number => {
+    if (Math.abs(p.y - (ML.top + ctx.die.R)) > 0.3) return -1;
+    const r = Math.round((p.x - ML.x) / ML.cel + 1);
+    const c = Math.round(2 - (p.z - ML.z) / ML.cel);
+    if (r < 0 || r > 2 || c < 0 || c >= COLUNAS) return -1;
+    return r * COLUNAS + c;
+  };
+  let mesaK = 0; // (a brasa: 1 = acesa .. 0 = apagada; morre em ~1,6 s sem ninguém)
+  let mesaArde = false;
+  let voltaAberta = false;
+  let pesoAntes = '';
+  const mesaUpdate = (dt: number, t: number) => {
+    if (!MESA) return;
+    ligaMesa(mesaVisivel());
+    if (!mesaOn) return;
+    voltaNiche?.update(dt, t);
+    const dc = ctx.die.state === 'rest' ? casaDe(ctx.die.pos) : -1;
+    const ec = ctx.eco.here ? casaDe(ctx.eco.pos) : -1;
+    const dado: NaCama | null = dc >= 0 ? { casa: dc, face: ctx.die.face } : null;
+    const eco: NaCama | null = ec >= 0 ? { casa: ec, face: ctx.eco.face } : null;
+    const arde = (dado?.face === FOGO) || (eco?.face === FOGO);
+    if (arde && !mesaArde && mesaK < 0.02) ctx.sfx('spread');
+    if (!arde && mesaArde) ctx.sfx('burnout', 'mesaLuz', new THREE.Vector3(ML.x, ML.top, ML.z));
+    mesaArde = arde;
+    mesaK = arde ? Math.min(1, mesaK + dt / 0.3) : Math.max(0, mesaK - dt / 1.6);
+    // as plaquinhas que o Peso afunda (o furo some debaixo do lábio)
+    const pesos = Array.from({ length: CASAS }, (_, c) => afunda(c, dado, eco)).map((v) => (v ? 1 : 0)).join('');
+    if (pesos !== pesoAntes) {
+      if (pesoAntes && pesos.includes('1') && pesos > pesoAntes) ctx.sfx('plate');
+      pesoAntes = pesos;
+    }
+    for (let c = 0; c < CASAS; c++) {
+      const down = pesos[c] === '1';
+      plates[c].position.y = ML.top - (down ? 0.035 : 0);
+      const h = holes.get(c);
+      if (h) h.visible = !down;
+    }
+    plateM.emissiveIntensity = 0.55 * mesaK * (0.85 + 0.15 * Math.sin(t * 9.3));
+    // a luz desce pelos furos abertos: o mesmo cálculo da regra (com a brasa morrendo, a última luz que havia)
+    const lit = luz(dado, eco);
+    for (const [g, sp] of spots) sp.visible = mesaK > 0.02 && (lit.includes(g) || (!arde && lastLit.includes(g)));
+    if (arde) lastLit = lit;
+    spotM.opacity = 0.75 * mesaK;
+    // a chama, em cima de quem arde (o dado ou o eco do Fogo)
+    const src = dado?.face === FOGO ? dado : eco?.face === FOGO ? eco : lastSrc;
+    if (arde) lastSrc = src;
+    if (mesaFlame && mesaGlow && mesaLight) {
+      mesaFlame.visible = mesaK > 0.02 && !!src;
+      if (src) {
+        const [fx, fz] = casaXZ(src.casa);
+        mesaFlame.position.set(fx, ML.top + 0.55 + 0.1 * mesaK, fz);
+        mesaFlame.scale.set(0.34 * Math.max(0.3, mesaK), 0.34 * Math.max(0.3, mesaK), 1);
+      }
+      mesaFlame.material.map = kit.frame(t * 8);
+      mesaGlow.material.opacity = 0.25 * mesaK;
+      mesaLight.intensity = 10 * mesaK * (0.9 + 0.1 * Math.sin(t * 7.3));
+    }
+    // A GEMA: a luz só nas covas, com a brasa inteira
+    if (!voltaAberta && mesaK > 0.95 && abre(dado, eco)) {
+      voltaAberta = true;
+      voltaNiche?.open();
+    }
+    if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__mesaLuz = { on: mesaOn, dado, eco, luz: lit, k: +mesaK.toFixed(2), aberta: voltaAberta, pega: !!voltaNiche?.taken };
+  };
+  let lastLit: number[] = [];
+  let lastSrc: NaCama | null = null;
+  void PESO;
 
   // ── A ALA DO PAPEL: os livros que mentem ──
   let paperGem = false;
@@ -870,8 +1066,13 @@ export function buildBiblioteca(ctx: Ctx): Room {
     ambient: { color: 0x7a7cb0, intensity: 1.85 },
     boxes: [...boxes, ...kit.boxes],
     bonus: () => C.bonus() || paperGem || aulaGem,
+    // (§223) com o capítulo 3 a Biblioteca ecoa (o atalho da s10 traz o jogador de volta com o Eco); só a mesa de luz lê o eco
+    eco: CAP3,
+    get sockets() {
+      return mesaVisivel() ? mesaSocks : [];
+    },
     rects() {
-      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...novaRects()];
+      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...novaRects(), ...(mesaVisivel() ? (ligaMesa(true), mesaRects) : [])];
     },
     clampDie(p, vel, e, R) {
       const w = inWing(p.x, p.z);
@@ -915,7 +1116,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
     // o som do lugar (§60): um ar leve desce pelo furo do Átrio (§73, passo 4: era um por furo, nos dois de antes)
     ambience: { wind: windNear(SKY.map(([x, z]) => ({ x, z, r: 4.5, k: 0.18 }))), quiet: true }, // (área livre: menos música, §79)
     dieFloor: (x, z) => floorOf(x, z, ctx.die.state === 'hand' ? ctx.feetY() : ctx.die.pos.y - ctx.die.R + 0.1),
-    holdsDie: () => false,
+    // (§223) o dado parado numa casa da mesa de luz fica (é a brasa, ou tapa o furo); fora dela, volta sozinho como sempre
+    holdsDie: () => mesaVisivel() && ctx.die.state === 'rest' && casaDe(ctx.die.pos) >= 0,
     ...(CAP2
       ? {
           // (DESIGN.md §135) as passagens para a s9: o corredor da porta nova (térreo) e o vão alto (passarela de cima); (§136) e a porta alta do
@@ -942,6 +1144,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       }
       gate.tick();
       C.update(dt, t);
+      mesaUpdate(dt, t);
       paperNiche.update(dt, t);
       aulaNiche.update(dt, t);
       // ── os livros que mentem ──
@@ -1000,6 +1203,11 @@ export function buildBiblioteca(ctx: Ctx): Room {
     isSolved: () => true,
     reset() {
       C.reset();
+      if (MESA) {
+        voltaNiche?.reset();
+        voltaAberta = false;
+        ctx.eco.clear();
+      }
       for (const b of books) b.cloth?.restore();
       aula.forEach((a) => {
         a.done = false;
