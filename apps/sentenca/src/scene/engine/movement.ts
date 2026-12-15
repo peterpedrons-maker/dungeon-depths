@@ -5,6 +5,7 @@ import type { Connector } from '../connector';
 import { Sfx } from '../audio';
 import { Place } from '../place';
 import type { DieState, Rect, Room } from '../types';
+import { pad, padGame } from '../../input/gamepad';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface MovementCtx {
@@ -131,8 +132,10 @@ export function createMovement(cx: MovementCtx) {
     // analógico: zona morta pequena e resposta suave (empurrar pouco = andar devagar)
     const sl = Math.hypot(cx.stickX, cx.stickY);
     const sk = sl < 0.12 ? 0 : Math.min(1, (sl - 0.12) / 0.78) ** 1.2 / sl;
-    let fwd = kf - cx.stickY * sk;
-    let str = ks + cx.stickX * sk;
+    // (§222) o analógico esquerdo do controle (a zona morta e a curva já vêm de input/gamepad.ts), só quando o controle manda no jogo
+    const [plx, ply] = pad.context() === 'game' ? pad.left() : [0, 0];
+    let fwd = kf - cx.stickY * sk - ply;
+    let str = ks + cx.stickX * sk + plx;
     const len = Math.hypot(fwd, str);
     if (len > 1) {
       fwd /= len;
@@ -141,7 +144,7 @@ export function createMovement(cx: MovementCtx) {
     // (§209) a sala pode pedir um passo mais lento num ponto (os degraus de mão)
     const rr = cx.rooms[cx.curRoom];
     const rit = rr.ritmo ? (cx.toL(cx.curRoom, cx.pos, lcl), rr.ritmo(lcl.x, lcl.z, cx.feetY - cx.places[cx.curRoom].pos.y)) : 1;
-    const run = (cx.keys.has('shift') && rit === 1 ? SPRINT : 1) * cx.walkK * rit * (cx.shakeT > 0 ? 1 - cx.shakeHold : 1); // (o chão tremendo pode prender o passo: ctx.shake)
+    const run = ((cx.keys.has('shift') || padGame.run) && rit === 1 ? SPRINT : 1) * cx.walkK * rit * (cx.shakeT > 0 ? 1 - cx.shakeHold : 1); // (o chão tremendo pode prender o passo: ctx.shake)
     // A inércia é calculada NO REFERENCIAL DA CÂMERA (f = pra frente, s = pra direita). Antes era no
     // mundo: ao girar andando, a velocidade demorava a acompanhar e o personagem "escorregava".
     const cyw = Math.cos(cx.yaw);

@@ -7,6 +7,7 @@ import { Admin } from './ui/Admin';
 import './index.css';
 import './ui/frames.css';
 import { forceFullscreen } from './fullscreen';
+import { startGamepad } from './input/gamepad';
 
 // ?admin=1: a TELA DE ADMINISTRADOR do Pedro (ui/Admin.tsx, DESIGN.md §108) no lugar do jogo; nada de motor, nada contado
 const ADMIN = new URLSearchParams(location.search).has('admin');
@@ -16,6 +17,7 @@ if (!ADMIN) {
   players.session(); // (e a linha deste aparelho no Supabase, §108)
   reports.start(); // (e os relatórios de erro automáticos, §148: só no jogo publicado)
   forceFullscreen(); // (§168) a tela cheia forçada: o próximo gesto a pede de novo se ela caiu
+  startGamepad(); // (§222) o controle
 }
 
 // PWA: registra o service worker (só no build) e entrega a ele a lista do que já carregou,

@@ -60,7 +60,7 @@ antes, com confirmação) · **Sair do jogo** (PC). Nada de recomeçar.
 |---|---|
 | **Áudio** | volume geral, música, efeitos (substitui o botão ♫/♪/∅) |
 | **Imagem** | modo de tela (janela / tela cheia; substitui o botão de tela cheia), qualidade (baixa/média/alta), tamanho do pixel, brilho, campo de visão, limitar quadros |
-| **Controles** | sensibilidade da mira (mouse, controle e toque separados), inverter eixo Y, vibração, **remapear teclas e botões**, tamanho e posição dos botões de toque |
+| **Controles** | sensibilidade da mira (mouse, controle e toque separados), inverter eixo Y, vibração, **remapear teclas e botões**, tamanho e posição dos botões de toque. **Hoje (`DESIGN.md` §222):** mouse, toque, inverter Y (mouse e toque), vibração (celular), a seção **Controle** (sensibilidade do analógico, inverter o Y do analógico, vibração do controle e a lista dos botões) e as teclas remapeáveis; os botões não se remapeiam (cada um aperta a tecla escolhida) |
 | **Acessibilidade** | tamanho do texto e da interface (hoje `--ui`), velocidade do texto, reduzir tremores e clarões, reduzir movimento da câmera, alto contraste nos glifos, mira sempre visível |
 | **Idioma** | português, inglês (só diário, pensamentos e interface; os glifos não mudam) |
 - **Créditos** (os sons CC0 e o soundfont CC BY exigem crédito; hoje estão no ⓘ): na tela inicial e no fim do jogo.
@@ -79,6 +79,22 @@ Três tábuas lado a lado, cada uma com miniatura, capítulo, tempo, gemas, data
 - o **dado na mão** e, com duas faces ou mais, a **plaquinha da face** no canto de baixo à direita (a face escolhida, e a do dado lá fora ao
   lado; `DESIGN.md` §218: o dado da mão mostra a face de lado e some quando é arremessado);
 - as **falas** (caixa de pedra, balão do dado, pensamentos em papel) e os **avisos** (glifo avistado, gema achada, salvando).
+
+**Com o controle (`DESIGN.md` §222)** os avisos mostram o botão no lugar da tecla (volta à tecla com uma tecla, o mouse ou o toque). O mapa:
+| botão | no jogo | nos menus, no caderno e na lousa-painel |
+|---|---|---|
+| analógico esquerdo (apertar: correr) | andar | o direcional; no caderno, o cursor |
+| analógico direito | olhar | — |
+| A (✕) | agir / recolher; passa a fala; segurar pula a abertura | escolher (no caderno: o clique; segurado, risca o mapa) |
+| B | — | voltar; fecha o caderno; sai da lousa |
+| X | dado ↔ giz | — |
+| Y ou View | o caderno | guarda o caderno |
+| RT | arremessar / recolher (giz: riscar) | (caderno: vira a folha) |
+| LT | posicionar (giz: apagar) | (caderno: volta a folha) |
+| LB / RB | girar a face | abas das configurações; folhas do caderno |
+| direcional | ←/→ giram a face; ↓ com o giz apaga tudo | escolher |
+| Menu/Start | pausa | voltar |
+Para escrever no caderno com o controle, um teclado de letras na tela (A escreve, B apaga, Y espaço, Menu termina).
 
 **No celular (horizontal), além disso:** o joystick à esquerda; à direita os botões de ação que **só aparecem quando servem** (já é assim:
 agir, arremessar, posicionar, girar a face, com a plaquinha da face em cima do girar); e **um único botão fixo**: pausa (o diário se abre pela pausa ou por um botão que só aparece depois
@@ -109,7 +125,7 @@ velho, os ecos em cinza-azulado; o pensamento sem orelha); todo aviso é a plaqu
 | **Menus** | pausa · diário · mapa (aba do diário) · configurações (engrenagem feita de pontos) · voltar · fechar · confirmar · cancelar |
 | **Configurações** | áudio · imagem · controles · acessibilidade · idioma |
 | **Estado** | salvando (dadinho girando) · gema · página arrancada · glifo avistado |
-| **Teclas e botões** | tecla de pedra em branco (a letra vem por cima, na fonte do jogo) · os botões do controle conectado (A/B/X/Y e os de PlayStation, no estilo do jogo, não as imagens oficiais) · toque (dedo) |
+| **Teclas e botões** | tecla de pedra em branco (a letra vem por cima, na fonte do jogo) · os botões do controle conectado (A/B/X/Y e os de PlayStation, no estilo do jogo, não as imagens oficiais) · toque (dedo). **Feitos (`DESIGN.md` §222, `ui/padicons.ts`):** A/B/X/Y pela posição (as letras num disco de pedra), ombros, gatilhos, direcional, analógicos, View e Menu; os símbolos do PlayStation ficaram de fora (o ✕ é EM VEZ DE, o △ é ACENDER) |
 | **Marca** | logo «SENTENÇA» (§7) · ícone do app (§7) |
 
 ### Saem (temporários de hoje)

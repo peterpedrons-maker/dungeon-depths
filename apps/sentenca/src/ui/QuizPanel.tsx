@@ -1,10 +1,12 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IDK, optLabel, quiz, quizStore } from '../story/quiz';
 import { useStore } from '../story/store';
 import { WordGlyph } from './Glyph';
 import { useUiScale } from './scale';
 import { T, tx, useLang } from '../i18n';
 import { useSlab } from './uikit';
+import { padRoute } from '../input/gamepad';
+import { usePad } from './PadGlyph';
 
 // A PERGUNTA DO DADO: o glifo grande ao lado do dado (escrito traço a traço) e, embaixo, as 5 opções em português
 // (4 significados embaralhados + "não sei"). No PC: clique ou teclas 1 a 5. Quem diz se acertou é o DADO, não este painel.
@@ -14,6 +16,31 @@ export function QuizPanel({ onSound }: { onSound?: (name: 'uiblip', v?: number) 
   const k = useUiScale();
   const asking = q?.phase === 'ask';
 
+  // (DESIGN.md §222) com o CONTROLE: o direcional (ou o analógico) escolhe a resposta, com o mesmo realce do mouse por cima; A responde
+  const onPad = usePad();
+  const [foc, setFoc] = useState(0);
+  const focRef = useRef(0);
+  focRef.current = foc;
+  const n = q?.options.length ?? 0;
+  useEffect(() => {
+    if (!asking) return;
+    setFoc(0);
+    return padRoute.add({
+      id: 'quiz',
+      prio: 30,
+      active: () => true,
+      stickNav: true,
+      button: (b, down) => {
+        if (!down) return;
+        if (b === 'left' || b === 'up') setFoc((f) => Math.max(0, f - 1));
+        else if (b === 'right' || b === 'down') setFoc((f) => Math.min(n - 1, f + 1));
+        else if (b === 'a') {
+          onSound?.('uiblip', 1);
+          quiz.answer(focRef.current);
+        }
+      },
+    });
+  }, [asking, n, onSound]);
   useEffect(() => {
     if (!asking) return;
     const kd = (e: KeyboardEvent) => {
@@ -42,7 +69,7 @@ export function QuizPanel({ onSound }: { onSound?: (name: 'uiblip', v?: number) 
             <QuizKey
               key={label}
               n={i}
-              className={`${label === IDK ? 'idk' : ''}${q.picked === i ? ' picked' : ''}`}
+              className={`${label === IDK ? 'idk' : ''}${q.picked === i ? ' picked' : ''}${onPad && asking && foc === i ? ' padfocus' : ''}`}
               disabled={!asking}
               onPick={() => {
                 if (!asking) return;
@@ -50,7 +77,7 @@ export function QuizPanel({ onSound }: { onSound?: (name: 'uiblip', v?: number) 
                 quiz.answer(i);
               }}
             >
-              <i className="hint-pc">{i + 1}</i>
+              {!onPad && <i className="hint-pc">{i + 1}</i>}
               <span className="gt">
                 {optLabel(label)}
                 <i className="groove" aria-hidden="true" />

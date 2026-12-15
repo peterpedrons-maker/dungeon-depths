@@ -26,7 +26,10 @@ import { SKIP_PASSAGE, SkipIntro } from './ui/SkipIntro';
 import { FaceChip } from './ui/FaceChip';
 import { ChapterCard } from './ui/ChapterCard';
 import { AimNote, ReadingStrip } from './ui/NoteTags';
-import { HudKey, Plate } from './ui/Plate';
+import { Plate } from './ui/Plate';
+import { KeyHint, PadGlyph, usePad } from './ui/PadGlyph';
+import { PadKeyboard } from './ui/PadKeyboard';
+import type { PadIcon } from './ui/padicons';
 import { Bench } from './ui/Bench';
 import { saves } from './story/save';
 import { config, configStore, keyName } from './story/config';
@@ -99,7 +102,34 @@ const A = {
   recallEcoDie: T('Recolher o dado (deixa o eco)', 'Recall the die (leaves the echo)', 'Recoger el dado (deja el eco)'),
   recallEcoLine: T('DEIXA O ECO', 'LEAVES AN ECHO', 'DEJA EL ECO'),
   rotate: T('Gire o celular para o modo horizontal', 'Turn your phone to landscape', 'Gira el móvil a horizontal'),
+  // (DESIGN.md §222) com o CONTROLE: as dicas com os botões no lugar das teclas
+  padWalk: T('andar', 'walk', 'andar'),
+  padThrow: T('arremessar', 'throw', 'lanzar'),
+  padPlace: T('posicionar', 'place', 'colocar'),
+  padFace: T('girar a face', 'turn the face', 'girar la cara'),
+  padAct: T('agir', 'act', 'actuar'),
+  padBook: T('caderno', 'notebook', 'cuaderno'),
+  painelPadPick: T('escolher', 'choose', 'elegir'),
+  painelPadTap: T('tocar', 'touch', 'tocar'),
+  painelPadOut: T('sair', 'leave', 'salir'),
 };
+
+// (§222) uma linha de dica com os botões do controle: [botão] palavra · [botão] palavra
+function PadLine({ items }: { items: [PadIcon[], string][] }) {
+  return (
+    <span className="padline">
+      {items.map(([bs, w], i) => (
+        <span key={i} className="padline-i">
+          {i > 0 && <span className="padline-sep">·</span>}
+          {bs.map((b) => (
+            <PadGlyph key={b} b={b} />
+          ))}
+          <span>{w}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 // TELA INICIAL ao abrir a página (INTERFACE.md §3.1); não aparece logo depois de escolher um espaço (a página recarrega já no jogo)
 // nem nas pré-visualizações e testes (?demo, ?lab, ?intro=0, ?titulo=0)
@@ -211,6 +241,7 @@ export default function App() {
   const uis = useStore(uiStore);
   const prog = useStore(progressStore);
   const dface = useStore(dieFaceStore); // (§219) o recolher que deixa o eco e o passo do tutorial guiado do Eco
+  const onPad = usePad(); // (§222) o controle é o último aparelho usado: as dicas mostram os botões dele
   // o diário só existe depois que o jogador acha o caderno (no Poço, desde §183; antes, na sala 2); a demonstração e a sala de teste já começam com ele
   // (pedido do Pedro) com uma face só (o capítulo 1 é só o Fogo) não há para onde girar: o botão GIRAR e a dica de trocar a face só aparecem
   // quando outra face chega (o Peso, no altar do Tribunal). `prog` refaz a tela quando um marco muda as faces (story/progress.ts)
@@ -487,10 +518,10 @@ export default function App() {
       <div className={`book-call${uis.bookCall && !uis.bookOut ? ' on' : ''}`} aria-hidden="true" />
       {/* (DESIGN.md §183) no PC (sem cursor na tela cheia) o atalho, grande, no meio da tela, junto com o ícone pulsando; some ao abrir o caderno.
           No toque não aparece: lá o jogador toca no ícone */}
-      {!coarse && hasBook && uis.bookCall && !uis.bookOut && !inMenu && (
+      {(!coarse || onPad) && hasBook && uis.bookCall && !uis.bookOut && !inMenu && (
         <Plate name="aviso-caderno" className="book-keyhint" role="status">
           <span>{tx(A.bookKeyA)}</span>
-          <HudKey>{keyName(cfg.keys.diario)}</HudKey>
+          <KeyHint k={keyName(cfg.keys.diario)} pad="y" />
           <span>{tx(A.bookKeyB)}</span>
         </Plate>
       )}
@@ -500,9 +531,9 @@ export default function App() {
         <Plate key={ecoTut} name="tutorial" className="eco-tut" role="status">
           <span className="eco-tut-line">
             <span>{tx(ecoTut === 'a' ? A.tutA : ecoTut === 'b' ? A.tutB : A.tutC)}</span>
-            <HudKey className="hint-pc">{ecoTut === 'a' ? keyName(cfg.keys.posicionar) : ecoTut === 'b' ? '1' : keyName(cfg.keys.agir)}</HudKey>
+            <KeyHint className="hint-pc" k={ecoTut === 'a' ? keyName(cfg.keys.posicionar) : ecoTut === 'b' ? '1' : keyName(cfg.keys.agir)} pad={ecoTut === 'a' ? 'lt' : ecoTut === 'b' ? ['lb', 'rb'] : 'a'} />
           </span>
-          {ecoTut === 'b' && <small className="hint-pc">{tx(A.tutBWheel)}</small>}
+          {ecoTut === 'b' && !onPad && <small className="hint-pc">{tx(A.tutBWheel)}</small>}
           <small className="hint-touch">{tx(ecoTut === 'a' ? A.tutATouch : ecoTut === 'b' ? A.tutBTouch : A.tutCTouch)}</small>
         </Plate>
       )}
@@ -516,7 +547,7 @@ export default function App() {
               <PixelIcon name="diario" size={32} />
               {dry.unread > 0 && !uis.bookCall && <span className="badge">{dry.unread > 9 ? '9+' : dry.unread}</span>}
               {/* (no PC, que não tem botão fixo: a folha nova ou a face nova (§149) faz o botão aparecer pulsando, com a tecla do caderno embaixo) */}
-              {(dry.newPage || dry.newFace) && !uis.bookCall && <HudKey className="hint-pc book-key">{keyName(cfg.keys.diario)}</HudKey>}
+              {(dry.newPage || dry.newFace) && !uis.bookCall && <KeyHint className="hint-pc book-key" k={keyName(cfg.keys.diario)} pad="y" />}
             </button>
           )}
           {coarse && !uis.bookOut && (
@@ -548,7 +579,7 @@ export default function App() {
       {/* AVISO DE AÇÃO (INTERFACE.md §4): a TECLA (de pedra, com a letra na fonte do jogo) + o ÍCONE da ação + o texto curto */}
       {prompt && !speaking && !inMenu && (
         <Plate name="aviso-acao" className="prompt">
-          <HudKey className="hint-pc">{keyName(cfg.keys.agir)}</HudKey>
+          <KeyHint className="hint-pc" k={keyName(cfg.keys.agir)} pad="a" />
           <PixelIcon name={actionIcon(prompt)} size={32} />
           <span>{prompt}</span>
         </Plate>
@@ -559,7 +590,7 @@ export default function App() {
       {/* (§219) no PC não há botão de recolher: com o DE NOVO na mão e o dado parado numa sala que ecoa, a plaquinha diz o que o recolher faz agora */}
       {ecoRecall && !oneFace && !complete && !inMenu && tool === 'die' && !cine && !uis.bars && !uis.bookOut && !speaking && !prompt && (
         <Plate name="recolher-eco" className="eco-recall hint-pc" hidden>
-          <HudKey>{keyName(cfg.keys.agir)}</HudKey>
+          <KeyHint k={keyName(cfg.keys.agir)} pad="a" />
           <span>{tx(A.recallEco)}</span>
         </Plate>
       )}
@@ -567,9 +598,13 @@ export default function App() {
       {/* (DESIGN.md §184, ?painel=1) a LOUSA-PAINEL: no PC, a dica pequena embaixo (clique numa casa · Esc sai); no celular, Voltar e Girar */}
       {painel && !inMenu && !complete && !uis.bookOut && (
         <Plate name="painel-dica" className="painel-hud">
-          <span className="hint-pc">
-            {tx(painelDica?.pc ?? A.painelClique)} · {tx(A.painelSair)}
-          </span>
+          {onPad ? (
+            <PadLine items={[[['dpad'], tx(A.painelPadPick)], [['a'], tx(A.painelPadTap)], [['b'], tx(A.painelPadOut)]]} />
+          ) : (
+            <span className="hint-pc">
+              {tx(painelDica?.pc ?? A.painelClique)} · {tx(A.painelSair)}
+            </span>
+          )}
           <span className="hint-touch">{tx(painelDica?.toque ?? A.painelToque)}</span>
         </Plate>
       )}
@@ -605,11 +640,19 @@ export default function App() {
 
       {hintShown && (
         <Plate name="dica-controles" className="hint">
-          <span className="hint-pc">
-            {tx(A.hintPc1)}
-            <br />
-            {tx(oneFace ? A.hintPc2One : A.hintPc2)}
-          </span>
+          {onPad ? (
+            <span className="hint-pc">
+              <PadLine items={[[['ls'], tx(A.padWalk)], [['rt'], tx(A.padThrow)], [['lt'], tx(A.padPlace)]]} />
+              <br />
+              <PadLine items={[...(oneFace ? [] : [[['lb', 'rb'], tx(A.padFace)] as [PadIcon[], string]]), [['a'], tx(A.padAct)], [['y'], tx(A.padBook)]]} />
+            </span>
+          ) : (
+            <span className="hint-pc">
+              {tx(A.hintPc1)}
+              <br />
+              {tx(oneFace ? A.hintPc2One : A.hintPc2)}
+            </span>
+          )}
           <span className="hint-touch">
             {tx(A.hintT1)}
             <br />
@@ -727,13 +770,15 @@ export default function App() {
       )}
 
       {/* (DESIGN.md §183: com o caderno chamando, o aviso da tecla J fica sozinho no meio da tela) */}
-      {!coarse && look === 'free' && !painel && !complete && !inMenu && !diaryOpen && !uis.bookOut && !uis.bookCall && !speaking && (
+      {!coarse && !onPad && look === 'free' && !painel && !complete && !inMenu && !diaryOpen && !uis.bookOut && !uis.bookCall && !speaking && (
         <Plate name="clicar" className="clicktoplay" hidden>
           <b>{tx(A.clickPlay)}</b>
           <span>{tx(A.clickHelp)}</span>
         </Plate>
       )}
 
+      {/* (§222) o teclado do controle, para anotar no caderno sem teclado */}
+      <PadKeyboard />
       <DialogueBox onSound={sound} />
       <QuizPanel onSound={sound} />
 

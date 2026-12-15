@@ -18,7 +18,7 @@ if (shell) {
   const f = document.createElement('iframe');
   f.src = location.href;
   f.title = document.title;
-  f.allow = 'fullscreen; autoplay; screen-wake-lock';
+  f.allow = 'fullscreen; autoplay; screen-wake-lock; gamepad'; // (gamepad: o controle, DESIGN.md §222)
   f.setAttribute('allowfullscreen', '');
   f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#000';
   document.documentElement.style.cssText = 'background:#000;overflow:hidden';

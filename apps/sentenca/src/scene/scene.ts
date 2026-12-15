@@ -174,7 +174,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get scene() { return scene; }, get SCRIBE_AT() { return SCRIBE_AT; }, get SCRIBE_FROM() { return SCRIBE_FROM; },
     get scribeDie() { return scribeDie; }, set scribeDie(v) { scribeDie = v; }, get scribeDrop() { return scribeDrop; },
     set scribeDrop(v) { scribeDrop = v; }, get scribeHand() { return scribeHand; }, get scribeLook() { return scribeLook; },
-    get selectFace() { return selectFace; }, get sensMouse() { return sensMouse; }, set sensMouse(v) { sensMouse = v; },
+    get selectFace() { return selectFace; }, get skippable() { return skippable; }, get sensMouse() { return sensMouse; }, set sensMouse(v) { sensMouse = v; },
     get sensTouch() { return sensTouch; }, set sensTouch(v) { sensTouch = v; }, get setCulled() { return setCulled; },
     get setTool() { return setTool; }, get sfx() { return sfx; }, get shadowCfg() { return shadowCfg; }, set shadowCfg(v) { shadowCfg = v; },
     get shadowsDirty() { return shadowsDirty; }, set shadowsDirty(v) { shadowsDirty = v; }, get shadowsOn() { return shadowsOn; },
@@ -1109,7 +1109,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // ── A ENTRADA (engine/input.ts) ──
   let stickX = 0;
   let stickY = 0;
-  const { keys, onKeyDown, onKeyUp, onWheel, locked, onLockError, onLockChange, requestLock, onDown, onMove, onUp, onContext } = createInput(cx);
+  const { keys, onKeyDown, onKeyUp, onWheel, locked, onLockError, onLockChange, requestLock, onDown, onMove, onUp, onContext, padDispose } = createInput(cx);
 
   // ── O MOVIMENTO DO JOGADOR (engine/movement.ts) ──
   const { lcl, MAX_SPEED, STRIDE, move, vertical } = createMovement(cx);
@@ -1124,6 +1124,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const INTRO_GLYPHS = ['voce', 'viver', 'perg', 'eu', 'dar', 'dado', 'ler', 'cair', 'ajudar', 'condenado', 'boato', 'acender', 'brasa'];
   // (até o dado estar na mão, e também enquanto ele explica, no centro da tela, logo depois de ser pego: a explicação é parte da abertura)
   const introSkippable = () => mode === 'play' && curRoom === 0 && !LAB && !VITRINE && !complete && !progress.has('fogo') && (!hasDie || dieCineTarget > 0.5);
+  // (§222) segurar o A do controle pula como o Espaço: a abertura, a passagem ou a cena da sala
+  const skippable = () => introSkippable() || passageSkippable() || roomSkippable();
   const skipIntro = () => {
     if (passageSkippable()) return skipPassage();
     if (roomSkippable()) {
@@ -1581,6 +1583,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     benchReady: () => warmState === 'done' && (texQueue.length === 0 || performance.now() - warmT0 > 25000),
     dispose() {
       painel.dispose();
+      padDispose(); // (§222: o controle deixa de mandar no jogo)
       disposed = true;
       reports.attach(null);
       cancelAnimationFrame(raf);

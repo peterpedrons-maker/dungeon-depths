@@ -26,6 +26,7 @@ substituir uma antiga.
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211** | |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
@@ -11221,3 +11222,86 @@ outro lugar. O friso da Biblioteca: as palavras continuam a 1,74 m uma da outra,
 lamparinas); ABAIXO, COISA e ACIMA ficam na parede da frente e a 1ª palavra (VOCÊ) passou para a parede do fundo, antes do trecho escuro. Ganchos de
 teste: `__mdd.inscriptions()` devolve também o centro, a normal e se é título dos autos; `__mdd.place(x, z, giro, inclinação, pés)` aceita a altura dos pés.
 
+
+## 222. O controle: suporte completo a gamepad (Xbox/PlayStation pelo Gamepad API; 15/12)
+
+**O pedido (Pedro, antes do capítulo 4):** o jogo inteiro jogável só com controle (ele mesmo joga só assim), sem mudar regra, puzzle nem tempo.
+**Como funciona** (`src/input/gamepad.ts`): o controle é lido a cada quadro (o "standard mapping" do navegador: Xbox e PlayStation no Chrome,
+Edge e Firefox; o botão de baixo é o A, o ✕ no PlayStation). Quem recebe os botões é o **contexto** de prioridade mais alta que estiver ativo:
+o teclado do controle (70) > os menus (50) > o caderno (40) > a pergunta do dado (30) > o jogo e a lousa-painel (10) > o resto (0: a abertura da
+editora, o aviso de salvamento e a tela de carregamento, que passam com qualquer tecla: A, B e Menu viram o Enter). Quase tudo já tinha
+teclado, então o controle **reusa o caminho do teclado**: o botão vira a TECLA da ação (a que o jogador escolheu nas configurações; um evento
+sintético no body, nunca no window, senão o J que abre o caderno o fechava na mesma hora). A fala que passa com Espaço, o segurar para pular, a
+pausa no Esc, o recolher que deixa o eco (§192/§219), o «apagar tudo» com a confirmação, o «qualquer tecla» das aberturas: tudo igual ao
+teclado. O que só o controle tem fica em cada contexto: os analógicos, o giz segurado, o foco da lousa-painel, o cursor do caderno, a pergunta.
+
+**O mapa de botões (no jogo):**
+| botão | ação | a tecla que ele aperta |
+|---|---|---|
+| analógico esquerdo | andar (a mesma zona morta e curva do bastão do celular) | WASD |
+| apertar o analógico esquerdo (L3) | correr, até soltar o analógico | Shift |
+| analógico direito | olhar (sensibilidade e inverter Y próprios; a curva é o quadrado do quanto se empurra, fino de perto) | o mouse |
+| A (✕) | agir: usar o que está à frente, ou recolher o dado; com a fala que segura, passa a fala; com a abertura/passagem/cena pulável, **segurar pula** | E (ou Espaço) |
+| RT | arremessar / recolher o dado (usa o que está à frente antes, como o clique); **com o giz: segurar risca na mira** | clique / Espaço |
+| LT | posicionar o dado (ou recolher); **com o giz: segurar apaga** | G / botão direito |
+| LB / RB (e o direcional ←/→) | girar a face para trás / para a frente | a roda |
+| X | dado ↔ giz | Tab |
+| direcional ↓ (com o giz) | apagar tudo (a confirmação de sempre: duas vezes) | X |
+| Y ou View/Select | o caderno | J |
+| Menu/Start | a pausa | Esc |
+| B | nada no jogo (voltar nos menus, sair da lousa) | Esc |
+Não existe pular nem agachar no jogo (nada a mapear). **Reiniciar a sala** fica na pausa (como no celular).
+**O giz com o controle:** como o mouse preso, risca na MIRA: RT segurado e o analógico direito leva o traço (o olhar fica a 40 % da velocidade
+enquanto risca, para escrever com precisão). Vale nas casas de pontos (§201) e em toda parede.
+**A mira e a auto-mira (§184):** continuam iguais; com o controle em uso, o cone da auto-mira é o do toque (9°, o que já vale no celular), porque
+o analógico mira menos fino que o mouse. O alcance, os alvos, a regra «a mira exata ganha» e o resto ficam como estão (`verify_automira` OK).
+**A lousa-painel:** A («Tocar a lousa») abre; o direcional ou o analógico esquerdo anda de casa em casa (a vizinha mais perto naquela direção, na
+tela) e um **anel de ouro em degraus** marca a casa (o lugar da mãozinha do mouse; começa na casa do meio da tela); A ou RT tocam (o mesmo
+toque do clique: a sala vê o mesmo posicionar, inclusive nos painéis de ligar pontos, `toque`); B ou Menu saem; LB/RB giram a face.
+**Os menus** (tela inicial, idioma, espaços, confirmações, pausa, configurações, créditos, fim): o direcional ou o analógico esquerdo viram as
+setas, **A aperta a opção em foco** (o mesmo realce do teclado e do mouse por cima: a brasa e o sulco aceso; com o controle, o foco aparece
+também nos chips, nas abas e nos ajustes, que antes só acendiam com o `:focus-visible` do teclado), B e Menu voltam, **LB/RB trocam a aba** das
+configurações, ←/→ num ajuste mudam o valor. A tela aberta por último manda. Esperando a tecla de uma ação (remapear), um botão só cancela.
+**A pergunta do dado:** o direcional escolhe a resposta (o mesmo realce do mouse por cima), A responde; os números 1-5 das teclas somem.
+**O caderno** (`book/book3d.ts`): um **cursor** (o anel da mira, que acende sobre o que se toca) que o analógico esquerdo leva pela página; o
+direcional pula para a parte tocável mais perto naquela direção (as linhas do índice, os símbolos, as canetas, as setas); **A é o clique** (o
+cursor manda os MESMOS eventos do mouse: tudo o que o mouse faz no caderno, o controle faz), e **A segurado com o analógico risca o mapa** (a
+escrita livre no mapa funciona com o controle, mais devagar enquanto risca); LB/RB (e os gatilhos) viram a folha; B fecha; Y ou View guardam.
+No caderno guiado (a 1ª vez, §183), o cursor vai sozinho até a parte que pisca.
+**O teclado do controle** (`ui/PadKeyboard.tsx`, `input/padtext.ts`): quando o caderno pede um texto (a anotação de um símbolo, que o caderno
+guiado EXIGE para fechar, e as folhas em branco) e o jogador está com o controle, uma plaquinha de pedra com as letras em grade (com acentos,
+ç e ñ): o direcional anda, A escreve, B apaga, Y põe espaço, Menu termina. O texto entra pelo MESMO campo do teclado de verdade. Fica do lado que
+não cobre o campo (a anotação é na página da direita: teclado à esquerda; as notas livres começam na esquerda: teclado à direita). Sem ele, o
+caderno guiado travava quem só tem controle.
+**Os ícones de tecla** (`ui/PadGlyph.tsx`, os desenhos em `ui/padicons.ts`): com o controle como último aparelho usado (`deviceStore`; o atributo
+`data-pad` na raiz), o aviso de ação, o «Aperte J» do caderno achado, o botão do caderno que pulsa, o tutorial do Eco (LT, LB/RB, A; sem «ou a
+roda do mouse»), o «[E] Recolher (deixa o eco)», a dica da lousa-painel («[direcional] escolher · [A] tocar · [B] sair»), a dica dos controles
+do começo e o «Segure para pular» mostram o BOTÃO; uma tecla, o mouse ou o toque de verdade trazem as teclas de volta (os eventos do controle
+são sintéticos e não contam). O «Clique para jogar» não aparece com o controle (o olhar dele não depende de prender o mouse). No celular com
+controle, as dicas são as do controle. Os botões são pixel art de 16 × 16 na paleta e na sombra talhada dos ícones do HUD, desenhados em 16
+pixels do kit (o mesmo grão da pedra e da letra, §221): A/B/X/Y como letras num disco de pedra com aro de ouro velho, ombros e gatilhos como
+peças genéricas com a ponta do dedo acesa em brasa, o direcional como uma cruz CHEIA de pedra (um objeto, não a cruz de traços JULGAR) com o
+braço da vez aceso, os analógicos com o anel côncavo, View e Menu em pastilhas. **Sem logos de marca, e sem os símbolos do PlayStation**: o ✕ de
+duas diagonais é EM VEZ DE e o triângulo é ACENDER (INTERFACE.md §6, as formas proibidas); as letras valem pela POSIÇÃO (A = o de baixo). Os nomes
+dos botões, para leitor de tela e para a lista das configurações, estão nos três idiomas.
+**A vibração** (opcional, desligável): leve, só nos momentos já marcados e só com o controle em uso: o dado batendo (55 ms, fraca, pela força da
+pancada; os quiques seguidos não viram zumbido), a porta que abre (e o pilar que sobe), a recusa da Casa (meio segundo, a mais forte). Pelo
+`vibrationActuator` do navegador (Chrome/Edge); onde não há, não vibra. A vibração do celular no erro (§159) continua como era.
+**As configurações** (aba Controles, seção **«Controle»**; no PC sempre, no celular quando um controle já apareceu): sensibilidade do analógico
+(1 a 10), inverter o eixo Y do analógico (separado do mouse), vibração do controle, e a lista do que cada botão faz, com os desenhos.
+**Ficou de fora:** remapear os botões (as teclas continuam remapeáveis; um botão aperta a tecla escolhida, então remapear a tecla muda o botão
+junto); os símbolos próprios do PlayStation (pelo motivo acima). **Limite do navegador, não do jogo:** o navegador só deixa a tela cheia, o mouse
+preso e o primeiro som começarem com um gesto de mouse, teclado ou toque; um botão do controle não conta. Quem joga só com controle no
+navegador precisa de um clique (ou uma tecla) no começo para o som e a tela cheia; na versão da Steam isso não existe.
+**Código:** `input/gamepad.ts` (leitura, contextos, eventos sintéticos, vibração), `engine/input.ts` (o jogo: botões, olhar, giz), `engine/movement.ts`
+(o analógico esquerdo e o correr), `engine/painel.ts` (o foco e o anel; o cone da auto-mira), `book/book3d.ts` (o cursor e o teclado do controle),
+`ui/Menus.tsx` (`useMenuKeys` e a seção Controle), `ui/QuizPanel.tsx`, `ui/SkipIntro.tsx`, `App.tsx` (as dicas), `ui/hud.css` (o fim do arquivo),
+`story/config.ts` (`padSens`, `padInvertY`, `padVibration`), `main.tsx` (o `gamepad` liberado no iframe da moldura).
+**Conferido:** tsc, build, `npm run verificar` (sem `--tudo`), `verify_i18n`, `verify_colisao --sala 1`, `verify_automira`; no navegador
+(Playwright, PC 1280 × 720) com um Gamepad API FALSO (um `navigator.getGamepads` que o teste mexe): andar, olhar, correr; arremessar e recolher
+(RT), posicionar (LT) e recolher (A); girar a face (RB/LB); a vibração do dado batendo; o giz (X, RT segurado riscando com o analógico, ↓ duas
+vezes apaga, X volta); a lousa-painel da Lousa resolvida pelo controle (A abre, o direcional leva o anel às casas 0 e 8, A toca, a sala aceita o
+DOIS, B sai); a pergunta do dado (o direcional escolhe, A responde); o caderno (Y abre, RB/LB viram, o cursor anda e pula, A toca o índice, B
+fecha); **o caderno guiado inteiro só com o controle** (os pensamentos, o índice, a anotação de BRASEIRO pelo teclado do controle, o risco no
+mapa, até o fim); a pausa (Menu abre, o direcional anda, A abre as configurações, RB troca a aba, → muda a sensibilidade, B volta, B continua);
+o aviso de ação com o botão A e a volta às teclas com uma tecla de verdade; segurar A pula a introdução. Sem erros na página.

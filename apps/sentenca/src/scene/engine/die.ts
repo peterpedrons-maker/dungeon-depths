@@ -15,6 +15,7 @@ import type { Connector } from '../connector';
 import type { Tool } from './api';
 import { PAINEL, type PainelApi } from './painel';
 import { ecoAoRecolher } from './eco';
+import { rumble } from '../../input/gamepad';
 import { dieFaceHud, faceKindOf } from '../../story/dieface';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
@@ -124,6 +125,7 @@ export function createDie(cx: DieCtx) {
     }
     const imp = Math.hypot(dieV.x - vx0, dieV.y - vy0, dieV.z - vz0);
     sfx.bounce(imp);
+    if (imp > 1.4) rumble('die', Math.min(1, (imp - 1.4) / 5)); // (§222: o dado batendo, leve, no controle)
     // a pancada levanta poeira (DESIGN.md §100): no ponto do toque, espalhando rente à superfície. A normal é a direção do tranco
     if (imp > 1.7) {
       puffN.set(dieV.x - vx0, dieV.y - vy0, dieV.z - vz0).divideScalar(imp);

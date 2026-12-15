@@ -14,6 +14,7 @@ import type { DieState, Painel, PainelAlvo, PainelDica, Room } from '../types';
 import type { Place } from '../place';
 import type { Tool } from './api';
 import { ecoAoRecolher } from './eco';
+import { padNow } from '../../input/gamepad';
 
 // (pedido do Pedro, 09/12: vira o PADRÃO para todos; `?painel=0` desliga, só para teste)
 export const PAINEL = typeof location !== 'undefined' && new URLSearchParams(location.search).get('painel') !== '0';
@@ -173,7 +174,7 @@ export function createPainel(cx: PainelCtx) {
     scanT = 0.05;
     const cfg = typeof r.autoAim === 'object' ? r.autoAim : {};
     const raio = cfg.raio ?? AUTOMIRA.raio;
-    const ang = ((cfg.ang ?? (cx.coarse ? AUTOMIRA.angToque : AUTOMIRA.ang)) * Math.PI) / 180;
+    const ang = ((cfg.ang ?? (cx.coarse || padNow() ? AUTOMIRA.angToque : AUTOMIRA.ang)) * Math.PI) / 180; // (§222: com o controle, o cone do toque: o analógico mira menos fino que o mouse)
     eye.copy(cx.camera.position);
     cx.camera.getWorldDirection(look);
     pts.length = 0;
@@ -290,14 +291,109 @@ export function createPainel(cx: PainelCtx) {
     if (!cur || cur.dir === -1) return;
     cur.dir = -1;
     cur.pend = null;
+    padFocus = -1;
     cx.canvas.style.cursor = '';
     cx.onPainel?.(false);
+  };
+
+  // ── O CONTROLE NA LOUSA-PAINEL (DESIGN.md §222): o direcional anda de casa em casa (a vizinha mais perto naquela direção, na tela), A toca a
+  // casa escolhida (o mesmo toque do clique) e um anel de ouro em degraus marca a casa (o mesmo papel da mãozinha do mouse). Só com o controle.
+  let padFocus = -1;
+  const ring = document.createElement('div');
+  ring.className = 'painel-foco';
+  ring.setAttribute('aria-hidden', 'true');
+  ring.style.display = 'none';
+  cx.canvas.parentElement?.appendChild(ring);
+  const scr = (i: number, out: THREE.Vector2): boolean => {
+    if (!cur) return false;
+    const a = cur.p.alvos()[i];
+    if (!a) return false;
+    const q = cx.toW(cur.room, tw.copy(a.p)).project(cx.camera);
+    const r = cx.canvas.getBoundingClientRect();
+    out.set(r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height);
+    return q.z < 1;
+  };
+  const s0 = new THREE.Vector2();
+  const s1 = new THREE.Vector2();
+  // a casa mais perto do meio da tela (a 1ª escolhida)
+  const centerCell = () => {
+    if (!cur) return -1;
+    const r = cx.canvas.getBoundingClientRect();
+    let best = -1;
+    let bd = Infinity;
+    const n = cur.p.alvos().length;
+    for (let i = 0; i < n; i++) {
+      if (!scr(i, s1)) continue;
+      const d = Math.hypot(s1.x - (r.left + r.width / 2), s1.y - (r.top + r.height / 2));
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    return best;
+  };
+  const padNav = (dx: number, dy: number) => {
+    if (!cur || cur.dir !== 1 || cur.k < 0.9) return;
+    const n = cur.p.alvos().length;
+    if (padFocus < 0 || padFocus >= n || !scr(padFocus, s0)) {
+      padFocus = centerCell();
+      return;
+    }
+    // a vizinha naquela direção: a distância, com o desvio para o lado pesando o dobro
+    let best = -1;
+    let bs = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (i === padFocus || !scr(i, s1)) continue;
+      const vx = s1.x - s0.x;
+      const vy = s1.y - s0.y;
+      const along = vx * dx + vy * dy;
+      if (along < 4) continue;
+      const side = Math.abs(vx * dy - vy * dx);
+      const sc = along + side * 2;
+      if (sc < bs) {
+        bs = sc;
+        best = i;
+      }
+    }
+    if (best >= 0) padFocus = best;
+  };
+  const padPick = () => {
+    if (!cur || cur.dir !== 1 || cur.k < 0.9) return;
+    if (padFocus < 0 || padFocus >= cur.p.alvos().length) {
+      padFocus = centerCell();
+      return;
+    }
+    const a = cur.p.alvos()[padFocus];
+    if (cur.p.toque) {
+      cur.p.toque(padFocus);
+      return;
+    }
+    cur.pend = a;
+    cur.handFrames = 0;
+  };
+  const ringTick = () => {
+    const show = !!cur && cur.dir === 1 && cur.k >= 0.9 && padNow();
+    if (show && padFocus < 0) padFocus = centerCell();
+    if (!show || padFocus < 0 || !scr(padFocus, s0)) {
+      if (ring.style.display !== 'none') ring.style.display = 'none';
+      return;
+    }
+    // o tamanho: um pouco menos que a distância até a casa vizinha mais perto
+    let nd = Infinity;
+    const n = cur!.p.alvos().length;
+    for (let i = 0; i < n; i++) if (i !== padFocus && scr(i, s1)) nd = Math.min(nd, s0.distanceTo(s1));
+    const pr = cx.canvas.parentElement!.getBoundingClientRect();
+    const sz = Math.round(Math.max(28, Math.min(140, (nd === Infinity ? 90 : nd) * 0.66)));
+    ring.style.display = 'block';
+    ring.style.width = ring.style.height = `${sz}px`;
+    ring.style.transform = `translate(${Math.round(s0.x - pr.left - sz / 2)}px, ${Math.round(s0.y - pr.top - sz / 2)}px)`;
   };
 
   const ease = (u: number) => u * u * (3 - 2 * u);
   const camPos = V();
   // a cada quadro, DEPOIS de a câmera ter sido posta no olhar do jogador (frame.ts): desliza para a lousa (ou de volta)
   const frame = (dt: number) => {
+    ringTick();
     if (!cur) return;
     const c = cur;
     // sai sozinho: uma cena, o caderno, a conversa que segura, o jogador levado para outro lugar (a recusa da Casa), a lousa que sumiu
@@ -386,7 +482,10 @@ export function createPainel(cx: PainelCtx) {
     exit();
   };
   if (PAINEL) window.addEventListener('keydown', onKey, true);
-  const dispose = () => window.removeEventListener('keydown', onKey, true);
+  const dispose = () => {
+    window.removeEventListener('keydown', onKey, true);
+    ring.remove();
+  };
 
   // (testes) o estado: o painel (a sala, quanto já deslizou, a casa esperando) e o alvo grudado (mundo)
   const debug = () => ({
@@ -394,6 +493,7 @@ export function createPainel(cx: PainelCtx) {
     k: cur ? +cur.k.toFixed(2) : 0,
     room: cur?.room ?? -1,
     pend: !!cur?.pend,
+    foco: padFocus, // (§222) a casa escolhida pelo controle
     magnet: magnetOn ? magnet.toArray().map((v) => +v.toFixed(2)) : null,
     cand: !!candidate(),
     // (verify_automira) todos os alvos possíveis da sala i, ligados ou não: [x, y, z (mundo), face, ligado]
@@ -445,6 +545,6 @@ export function createPainel(cx: PainelCtx) {
   });
   // quanto a câmera já deslizou para a lousa (0..1, suavizado): o dado e o giz da mão descem para fora da lousa (frame.ts)
   const kNow = () => (cur ? ease(cur.k) : 0);
-  return { kNow, scanMagnet, suppress, aimMagnet, magnetSocket, aimDir, candidate, enter, exit, frame, tap, hover, painelOn, painelAny, dispose, debug };
+  return { kNow, scanMagnet, suppress, aimMagnet, magnetSocket, aimDir, candidate, enter, exit, frame, tap, hover, padNav, padPick, painelOn, painelAny, dispose, debug };
 }
 export type PainelApi = ReturnType<typeof createPainel>;

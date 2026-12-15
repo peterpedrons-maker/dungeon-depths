@@ -52,6 +52,10 @@ export interface Config {
   touchSens: number;
   invertY: boolean;
   vibration: boolean;
+  // (DESIGN.md §222) o CONTROLE: a sensibilidade do analógico direito (1 a 10), inverter o eixo Y dele e a vibração leve
+  padSens: number;
+  padInvertY: boolean;
+  padVibration: boolean;
   keys: Record<Action, string>;
   // acessibilidade
   uiSize: number; // 80 a 160 (%)
@@ -89,6 +93,9 @@ export const DEFAULT_CONFIG: Config = {
   touchSens: 5,
   invertY: false,
   vibration: true,
+  padSens: 5,
+  padInvertY: false,
+  padVibration: true,
   keys: { ...DEFAULT_KEYS },
   uiSize: 100,
   textSpeed: 'normal',

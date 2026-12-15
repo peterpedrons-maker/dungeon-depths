@@ -51,7 +51,8 @@ button, input, textarea { font-family: inherit; font-synthesis: none; }
 .hint { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-size: var(--fm); line-height: 1.5; pointer-events: none;
   text-shadow: 2px 2px 0 #05040a; animation: hint 9s forwards; padding: 0 100px; }
 .hint-touch { display: none; }
-@media (pointer: coarse) { .hint-pc { display: none; } .hint-touch { display: inline; } }
+/* (DESIGN.md §222: com um controle em uso no celular, as dicas são as do controle, não as do toque) */
+@media (pointer: coarse) { :root:not([data-pad='1']) .hint-pc { display: none; } :root:not([data-pad='1']) .hint-touch { display: inline; } }
 @keyframes hint { 0%, 80% { opacity: 0.8; } 100% { opacity: 0; } }
 
 .done { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;

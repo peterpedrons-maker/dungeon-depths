@@ -57,6 +57,9 @@ s18; em 06/12 as três viraram ideias diferentes: a s15 lê a roda e amarra a co
 > **Decisões do Pedro (15/12):** o lançamento é na **Steam, no PC**; o celular fica como está (não quebrar, mas não otimizar). **O jogo vai
 > ter suporte a controle (gamepad)**, que entra antes do capítulo 4, para as salas novas já nascerem pensadas para ele. Antes do capítulo 4:
 > a revisão de continuidade da história (narrador, `docs/REVISAO_HISTORIA_CAP1-3.md`) e a passada de consistência da interface (cenógrafo).
+> **Feito (15/12, `DESIGN.md` §222): o suporte completo a controle.** Jogo, menus, caderno (com cursor e um teclado do controle para as
+> anotações), pergunta do dado, lousa-painel, pular a abertura, os ícones dos botões e a vibração leve; seção «Controle» nas configurações.
+> Testado com um controle simulado. **Falta:** o Pedro jogar com o controle de verdade.
 
 > **Estado real em 15/12 (vale mais que os «Falta:» antigos abaixo, que ficaram do dia em que cada sala foi feita):** as 17 salas do
 > capítulo 3 estão feitas, com puzzle, arte, textos e sons, atrás de `?cap3=1`; falta o Pedro jogar e aprovar para tirar a chave. As

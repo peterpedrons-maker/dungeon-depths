@@ -17,6 +17,7 @@ import type { Ctx, DieState, Room } from '../types';
 import { makeGemScene } from '../gemscene';
 import type { SceneOptions } from './api';
 import { RECUSA_COR, RECUSA_SUB, RECUSA_TITULO } from '../../story/recusa';
+import { rumble } from '../../input/gamepad';
 import { ecoEm, ecoLimpar } from './eco';
 
 // (L3, DESIGN.md §159) o ESTADO DO COMEÇO de cada sala que declara `estado()` (gravado por world.ts logo depois de montá-la) e a conta das
@@ -142,6 +143,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           cx.life.mood('placa');
           cx.chatFn('plate');
         } else if (n === 'door' || n === 'rise') {
+          rumble('door'); // (§222: a porta que abre, no controle)
           // a porta que abre solta o pó da verga (DESIGN.md §100)
           if (n === 'door' && cx.rooms[idx]) {
             const e = cx.exitOf(cx.rooms[idx]);
@@ -309,6 +311,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         }
         recusando.add(idx);
         ctx.sfx('error');
+        rumble('recusa'); // (§222: o controle treme com a recusa da Casa, se a vibração estiver ligada)
         cx.life.mood('recusa'); // (a cara do susto, mais longa: atravessa o escuro, dieexpr.ts)
         cx.darkQ = {
           secs: o.secs ?? 2.5,

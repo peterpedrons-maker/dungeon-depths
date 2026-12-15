@@ -10,6 +10,8 @@ import { blankPaper, copyCells, currentFloor, drawInkCard, drawQCard, ERASER_PEN
 import { T as Tr, tx, type Text } from '../i18n';
 import { wordStrokes, type InkPlan } from './font';
 import { faceWord } from '../story/faceglyph';
+import { padNow, padRoute, pad as padIn, synthKey, synthPointer } from '../input/gamepad';
+import { padTextStore } from '../input/padtext';
 
 // O diário: um livro de verdade, no HUD. Duas metades presas ao lombo, folhas que viram, e as páginas
 // (desenhadas em pixels no próprio papel) que se escolhem pelo índice da contracapa.
@@ -599,6 +601,7 @@ export function createDiaryBook(env: BookEnv) {
   ta.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;border:0;padding:0;resize:none;z-index:-1;';
   document.body.appendChild(ta);
   const stopEdit = () => {
+    padTextStore.set(null);
     if (!view.editing) return;
     view.editing = null;
     if (document.activeElement === ta) ta.blur();
@@ -617,6 +620,31 @@ export function createDiaryBook(env: BookEnv) {
     caretT = 0;
     view.caret = true;
     refresh();
+    if (padNow()) openPadText(); // (§222) com o controle, o teclado na tela
+  };
+  // (DESIGN.md §222) o TECLADO DO CONTROLE escreve pelo mesmo campo (o mesmo `input` que o teclado de verdade dispara)
+  const openPadText = () => {
+    if (!view.editing) return;
+    padTextStore.set({
+      kind: view.editing,
+      type: (str) => {
+        const a = ta.selectionStart ?? ta.value.length;
+        const b = ta.selectionEnd ?? a;
+        if (ta.value.length - (b - a) + str.length > ta.maxLength) return;
+        ta.setRangeText(str, a, b, 'end');
+        ta.dispatchEvent(new Event('input'));
+        caretT = 0;
+      },
+      back: () => {
+        const a = ta.selectionStart ?? ta.value.length;
+        const b = ta.selectionEnd ?? a;
+        if (a === b && a === 0) return;
+        ta.setRangeText('', a === b ? a - 1 : a, b, 'end');
+        ta.dispatchEvent(new Event('input'));
+        caretT = 0;
+      },
+      done: () => stopEdit(),
+    });
   };
   ta.addEventListener('input', () => {
     // (as quebras de linha FICAM: a resposta à pergunta do dado entra numa linha nova, e a última linha é o que ele acha agora, a que aparece
@@ -626,6 +654,7 @@ export function createDiaryBook(env: BookEnv) {
     if (ui.guided()) ui.setGuidedNote(guidedOk());
   });
   ta.addEventListener('blur', () => {
+    padTextStore.set(null);
     if (view.editing) {
       view.editing = null;
       refresh();
@@ -903,6 +932,117 @@ export function createDiaryBook(env: BookEnv) {
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('wheel', onWheel, { capture: true, passive: false });
 
+  // ── O CONTROLE NO CADERNO (DESIGN.md §222) ──
+  // Um CURSOR (o anel de ouro da mira) que o analógico esquerdo leva pela página; o direcional pula para a parte tocável mais perto naquela
+  // direção (as linhas do índice, os símbolos, as canetas, as setas); A é o clique (segurado e andando com o analógico, risca o mapa); LB/RB
+  // (e os gatilhos) viram a folha; B fecha (o Esc); Y ou View guardam (o J). O cursor manda os MESMOS eventos do mouse: tudo o que o mouse faz
+  // no caderno, o controle faz. Com o tutorial piscando uma parte, o cursor vai até ela.
+  const cur = document.createElement('div');
+  cur.className = 'pad-cursor';
+  cur.setAttribute('aria-hidden', 'true');
+  cur.style.display = 'none';
+  env.dom.parentElement?.appendChild(cur);
+  const cp = { x: -1, y: -1 };
+  let cpGuide: string | null = null;
+  let cpDown = false;
+  const regionScreen = (side: 'L' | 'R', r: Region) => {
+    const m = side === 'L' ? meshL : meshR;
+    const u = (r.x + r.w / 2) / PW;
+    const v = 1 - (r.y + r.h / 2) / PH;
+    const x = side === 'L' ? -(GAP + PWD) + u * PWD : GAP + u * PWD;
+    const p = new THREE.Vector3(x, -PHD / 2 + v * PHD, curve((Math.abs(x) - GAP) / PWD));
+    m.updateMatrixWorld(true);
+    m.localToWorld(p).project(env.cam);
+    const rc = env.dom.getBoundingClientRect();
+    return { id: r.id, x: rc.left + ((p.x + 1) / 2) * rc.width, y: rc.top + ((1 - p.y) / 2) * rc.height };
+  };
+  // (o mapa inteiro é uma parte só, grande: o direcional não pula para o meio dele; o tutorial do mapa leva o cursor até lá)
+  const regionsOnScreen = (withMap = false) => [...regL.map((r) => regionScreen('L', r)), ...regR.map((r) => regionScreen('R', r))].filter((r) => withMap || r.id !== 'map');
+  const moveCursor = (x: number, y: number) => {
+    const rc = env.dom.getBoundingClientRect();
+    cp.x = Math.max(rc.left + 2, Math.min(rc.right - 2, x));
+    cp.y = Math.max(rc.top + 2, Math.min(rc.bottom - 2, y));
+    synthPointer('pointermove', cp.x, cp.y, env.dom);
+  };
+  const snapTo = (id: string) => {
+    const r = regionsOnScreen(true).find((g) => g.id === id);
+    if (r) moveCursor(r.x, r.y);
+  };
+  const snapDir = (dx: number, dy: number) => {
+    let best: { x: number; y: number } | null = null;
+    let bs = Infinity;
+    for (const r of regionsOnScreen()) {
+      const vx = r.x - cp.x;
+      const vy = r.y - cp.y;
+      const along = vx * dx + vy * dy;
+      if (along < 6) continue;
+      const sc = along + Math.abs(vx * dy - vy * dx) * 2;
+      if (sc < bs) {
+        bs = sc;
+        best = r;
+      }
+    }
+    if (best) moveCursor(best.x, best.y);
+  };
+  const padBook = padRoute.add({
+    id: 'caderno',
+    prio: 40,
+    active: () => ui.diaryOpen() && T > 0.5,
+    frame: (dt) => {
+      const rc = env.dom.getBoundingClientRect();
+      if (cp.x < 0) {
+        cp.x = rc.left + rc.width / 2;
+        cp.y = rc.top + rc.height * 0.62;
+      }
+      // o tutorial piscou outra parte: o cursor vai até ela
+      if (view.guide && view.guide !== cpGuide && ready() && !flip) {
+        cpGuide = view.guide;
+        snapTo(view.guide);
+      } else if (!view.guide) cpGuide = null;
+      // o texto pedido com o controle na mão: o teclado na tela
+      if (view.editing && !padTextStore.get() && padNow()) openPadText();
+      const [lx, ly] = padIn.left();
+      const m = Math.hypot(lx, ly);
+      if (m > 0) {
+        const sp = 760 * (rc.height / 720) * m ** 0.6 * (cpDown ? 0.55 : 1); // (riscando, mais devagar)
+        moveCursor(cp.x + lx * sp * dt, cp.y + ly * sp * dt);
+      }
+    },
+    button: (b, down, rep) => {
+      if (b === 'a') {
+        if (cp.x < 0) return;
+        if (down && !rep) {
+          cpDown = true;
+          synthPointer('pointerdown', cp.x, cp.y, env.dom);
+        } else if (!down && cpDown) {
+          cpDown = false;
+          synthPointer('pointerup', cp.x, cp.y, env.dom);
+        }
+        return;
+      }
+      if (!down) return;
+      if (b === 'up' || b === 'down' || b === 'left' || b === 'right') snapDir(b === 'left' ? -1 : b === 'right' ? 1 : 0, b === 'up' ? -1 : b === 'down' ? 1 : 0);
+      if (rep) return;
+      if (b === 'lb' || b === 'lt') synthKey('ArrowLeft', 'keydown', document.body);
+      else if (b === 'rb' || b === 'rt') synthKey('ArrowRight', 'keydown', document.body);
+      else if (b === 'b' || b === 'menu') synthKey('Escape', 'keydown', document.body);
+      else if (b === 'y' || b === 'view') synthKey(configStore.get().keys.diario, 'keydown', document.body);
+    },
+  });
+  // o anel aparece só com o controle em uso e o caderno na mão
+  const cursorTick = () => {
+    const show = ui.diaryOpen() && T > 0.5 && padNow() && cp.x >= 0 && !padTextStore.get();
+    if (!show) {
+      if (cur.style.display !== 'none') cur.style.display = 'none';
+      if (!ui.diaryOpen()) cp.x = -1;
+      return;
+    }
+    const pr = env.dom.parentElement!.getBoundingClientRect();
+    cur.style.display = 'block';
+    cur.style.transform = `translate(${Math.round(cp.x - pr.left)}px, ${Math.round(cp.y - pr.top)}px)`;
+    cur.classList.toggle('on', !!view.hover || cpDown);
+  };
+
   // ── a cada quadro ──
   const sock = new THREE.Vector3();
   return {
@@ -937,6 +1077,7 @@ export function createDiaryBook(env: BookEnv) {
     ink: () => (ink ? Math.round(ink.t * 1000) / 1000 : null), // (testes) a face nova entrando a tinta: o instante (s), ou null
     tut: () => ({ phase: tut.phase, part: TOUR[tut.i] ?? null, stop: tut.stop, want: tut.phase === 'pick' ? `goto:${ROW[TOUR[tut.i]](layout(dState()))}` : null, spread: view.spread, guide: view.guide ?? null, editing: view.editing }),
     update(dt: number, t: number) {
+      cursorTick();
       const want = ui.diaryOpen() || presenting ? 1 : 0;
       if (want !== lastWant) {
         lastWant = want;
@@ -1218,6 +1359,9 @@ export function createDiaryBook(env: BookEnv) {
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('wheel', onWheel, true);
+      padBook();
+      cur.remove();
+      padTextStore.set(null);
       ta.remove();
       env.scene.remove(root);
     },

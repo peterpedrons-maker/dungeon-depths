@@ -10,6 +10,9 @@ import { PixelIcon, type IconName } from './PixelIcon';
 import { LOGO } from './logo';
 import { kitPx, uiScaleStore } from './scale';
 import { useSlab, type SlabKind } from './uikit';
+import { menuNav, padRoute, padSeenStore, synthKey, type Btn } from '../input/gamepad';
+import { PadGlyph } from './PadGlyph';
+import type { PadIcon } from './padicons';
 import type React from 'react';
 import './menus.css';
 
@@ -48,9 +51,47 @@ function moveEmber(root: HTMLElement, el: HTMLElement) {
 }
 
 // ── navegação pelo teclado: setas andam entre os itens da tela de cima; Esc volta ──
+// (DESIGN.md §222) e pelo CONTROLE: o direcional ou o analógico esquerdo viram as setas, A aperta a opção escolhida (o mesmo foco do teclado e do
+// mouse por cima: a brasa e o sulco aceso), B e Menu voltam (o Esc), LB/RB trocam a aba das configurações. A tela aberta por último manda.
+let menuSeq = 0;
 function useMenuKeys(active: boolean, root: React.RefObject<HTMLElement | null>, onBack: (() => void) | null, snd: UiSound) {
   const back = useRef(onBack);
   back.current = onBack;
+  const on = useRef(active);
+  on.current = active;
+  useEffect(() => {
+    const offNav = menuNav.open();
+    const offPad = padRoute.add({
+      id: 'menu',
+      prio: 50 + ++menuSeq * 1e-6,
+      active: () => on.current,
+      stickNav: true,
+      button: (b: Btn, down: boolean) => {
+        if (!down) return;
+        const el = document.activeElement as HTMLElement | null;
+        const inside = !!el && !!root.current?.contains(el);
+        if (b === 'up' || b === 'down' || b === 'left' || b === 'right') synthKey(b === 'up' ? 'ArrowUp' : b === 'down' ? 'ArrowDown' : b === 'left' ? 'ArrowLeft' : 'ArrowRight', 'keydown', inside ? el : document.body);
+        else if (b === 'a') {
+          if (inside && el instanceof HTMLButtonElement && !el.disabled) el.click();
+          else if (!inside) root.current?.querySelector<HTMLElement>('[data-nav]:not(:disabled)')?.focus();
+        } else if (b === 'b' || b === 'menu') synthKey('Escape', 'keydown', document.body);
+        else if (b === 'lb' || b === 'rb') {
+          // as abas das configurações (sem dar a volta)
+          const tabs = [...(root.current?.querySelectorAll<HTMLButtonElement>('.tabs [role=tab]') ?? [])];
+          const i = tabs.findIndex((t) => t.classList.contains('on'));
+          const next = tabs[i + (b === 'rb' ? 1 : -1)];
+          if (i >= 0 && next) {
+            next.click();
+            next.focus();
+          }
+        }
+      },
+    });
+    return () => {
+      offNav();
+      offPad();
+    };
+  }, [root]);
   useEffect(() => {
     if (!active) return;
     const opened = performance.now();
@@ -329,6 +370,23 @@ const M = {
   invert: T('Inverter o eixo Y', 'Invert Y axis', 'Invertir el eje Y'),
   vibration: T('Vibração', 'Vibration', 'Vibración'),
   keys: T('Teclas', 'Keys', 'Teclas'),
+  // (DESIGN.md §222) o controle
+  pad: T('Controle', 'Controller', 'Mando'),
+  padSens: T('Sensibilidade do analógico', 'Stick sensitivity', 'Sensibilidad del stick'),
+  padInvert: T('Inverter o eixo Y do analógico', 'Invert the stick Y axis', 'Invertir el eje Y del stick'),
+  padVibration: T('Vibração do controle', 'Controller vibration', 'Vibración del mando'),
+  padNote: T('Os botões (a posição vale para Xbox e PlayStation: A é o botão de baixo, o ✕):', 'The buttons (by position, for Xbox and PlayStation: A is the bottom button, ✕):', 'Los botones (por posición, para Xbox y PlayStation: A es el botón de abajo, el ✕):'),
+  pmWalk: T('Andar (apertar: correr)', 'Walk (click: run)', 'Andar (pulsar: correr)'),
+  pmLook: T('Olhar', 'Look', 'Mirar'),
+  pmAct: T('Agir / passar a fala', 'Act / next line', 'Actuar / pasar el diálogo'),
+  pmThrow: T('Arremessar ou recolher o dado (giz: desenhar)', 'Throw or recall the die (chalk: draw)', 'Lanzar o recoger el dado (tiza: dibujar)'),
+  pmPlace: T('Posicionar o dado (giz: apagar)', 'Place the die (chalk: erase)', 'Colocar el dado (tiza: borrar)'),
+  pmTurn: T('Girar a face', 'Turn the face', 'Girar la cara'),
+  pmSwap: T('Dado ou giz', 'Die or chalk', 'Dado o tiza'),
+  pmBook: T('Abrir o caderno', 'Open the notebook', 'Abrir el cuaderno'),
+  pmPause: T('Pausa', 'Pause', 'Pausa'),
+  pmBack: T('Voltar / sair da lousa', 'Back / leave the board', 'Volver / salir de la pizarra'),
+  pmMenus: T('Menus, caderno e lousas: escolher', 'Menus, notebook and boards: choose', 'Menús, cuaderno y pizarras: elegir'),
   pressKey: T('Aperte uma tecla', 'Press a key', 'Pulsa una tecla'),
   resetKeys: T('Voltar às teclas padrão', 'Restore default keys', 'Restaurar las teclas'),
   uiSize: T('Tamanho da interface', 'Interface size', 'Tamaño de la interfaz'),
@@ -615,6 +673,21 @@ const yesNo = () => [
   { v: false, label: tx(M.no) },
 ];
 
+// (§222) o que cada botão do controle faz (a lista das configurações)
+const PAD_MAP: [PadIcon[], typeof M.pmWalk][] = [
+  [['ls'], M.pmWalk],
+  [['rs'], M.pmLook],
+  [['a'], M.pmAct],
+  [['rt'], M.pmThrow],
+  [['lt'], M.pmPlace],
+  [['lb', 'rb'], M.pmTurn],
+  [['x'], M.pmSwap],
+  [['y', 'view'], M.pmBook],
+  [['menu'], M.pmPause],
+  [['b'], M.pmBack],
+  [['dpad', 'a'], M.pmMenus],
+];
+
 type Tab = 'audio' | 'imagem' | 'controles' | 'acess' | 'idioma';
 const TABS: [Tab, typeof M.tAudio, 'audio' | 'imagem' | 'controles' | 'acess' | 'idioma'][] = [
   ['audio', M.tAudio, 'audio'],
@@ -653,6 +726,12 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   useMenuKeys(!wait, ref, onBack, snd);
   useScrollCue(ref);
+  const padSeen = useStore(padSeenStore);
+  // (§222) esperando a tecla de uma ação: um botão do controle só cancela (os botões não se remapeiam)
+  useEffect(() => {
+    if (!wait) return;
+    return padRoute.add({ id: 'menu-tecla', prio: 59, active: () => true, button: (_b, down) => down && setWait(null) });
+  }, [wait]);
   // remapear: a próxima tecla apertada vira a da ação (Esc cancela)
   useEffect(() => {
     if (!wait) return;
@@ -772,6 +851,26 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
                 <Adjust label={tx(M.touch)} value={c.touchSens} min={1} max={10} onChange={set('touchSens')} snd={snd} />
                 <Choice label={tx(M.invert)} value={c.invertY} options={yesNo()} onChange={set('invertY')} snd={snd} />
                 {coarse && <Choice label={tx(M.vibration)} value={c.vibration} options={yesNo()} onChange={set('vibration')} snd={snd} />}
+                {/* (DESIGN.md §222) o CONTROLE: no PC sempre; no celular, quando um controle já apareceu */}
+                {(!coarse || padSeen) && (
+                  <>
+                    <p className="opt-h">{tx(M.pad)}</p>
+                    <Adjust label={tx(M.padSens)} value={c.padSens} min={1} max={10} onChange={set('padSens')} snd={snd} />
+                    <Choice label={tx(M.padInvert)} value={c.padInvertY} options={yesNo()} onChange={set('padInvertY')} snd={snd} />
+                    <Choice label={tx(M.padVibration)} value={c.padVibration} options={yesNo()} onChange={set('padVibration')} snd={snd} />
+                    <p className="opt-note">{tx(M.padNote)}</p>
+                    {PAD_MAP.map(([icons, label]) => (
+                      <div key={label.pt} className="opt padmap">
+                        <span className="opt-l">{tx(label)}</span>
+                        <span className="padmap-b">
+                          {icons.map((b) => (
+                            <PadGlyph key={b} b={b} />
+                          ))}
+                        </span>
+                      </div>
+                    ))}
+                  </>
+                )}
                 {!coarse && (
                   <>
                     <p className="opt-h">{tx(M.keys)}</p>

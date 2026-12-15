@@ -7,6 +7,8 @@ import { ui } from '../../story/ui';
 import { config } from '../../story/config';
 import type { ChalkMode, SceneOptions, Tool } from './api';
 import { ecoAoRecolher } from './eco';
+import { dialogue } from '../../story/dialogue';
+import { pad, padGame, padRoute, synthHold, type Btn } from '../../input/gamepad';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface InputCtx {
@@ -38,6 +40,7 @@ export interface InputCtx {
   readonly reset: () => void;
   readonly selectFace: (n: number) => void;
   readonly sensMouse: number;
+  readonly skippable: () => boolean; // (§222) a abertura, a passagem ou a cena da sala podem ser puladas agora (segurar o Espaço / o A)
   readonly sensTouch: number;
   stickX: number;
   stickY: number;
@@ -306,6 +309,122 @@ export function createInput(cx: InputCtx) {
   cx.canvas.addEventListener('pointermove', onMove);
   cx.canvas.addEventListener('pointerup', onUp);
   cx.canvas.addEventListener('pointercancel', onUp);
-  return { keys, onKeyDown, onKeyUp, onWheel, locked, onLockError, onLockChange, requestLock, onDown, onMove, onUp, onContext };
+
+  // ── O CONTROLE NO JOGO (DESIGN.md §222) ─────────────────────────────────
+  // Os analógicos (andar em engine/movement.ts; olhar aqui) e o giz segurado são do controle; o resto vira a TECLA da ação (a que o jogador
+  // escolheu), pelo mesmo caminho do teclado (input/gamepad.ts): A = agir (E: usar o que está à frente ou recolher o dado), RT = o clique/Espaço
+  // (arremessar ou recolher; passa a fala; segurado pula a abertura), LT = posicionar (G), LB/RB e o direcional ←/→ = girar a face (a roda),
+  // X = dado/giz (Tab), ↓ com o giz = apagar tudo (X), Y ou View = o caderno (J), Menu = a pausa (Esc), apertar o analógico esquerdo = correr.
+  // Com o giz na mão: RT segurado desenha e LT segurado apaga, na mira (como o mouse preso); o olhar fica mais lento enquanto risca.
+  // Na lousa-painel: o direcional (ou o analógico esquerdo) escolhe a casa, A (ou RT) toca, B sai.
+  const keyOf = (a: 'agir' | 'posicionar' | 'diario') => config.get().keys[a];
+  const padHeld = new Map<Btn, string>(); // a tecla que cada botão segura (solta a mesma, mesmo que a escolha mude no meio)
+  const hold = (b: Btn, key: string) => {
+    padHeld.set(b, key);
+    synthHold(key, true, document.body);
+  };
+  let padBrush = false;
+  const PAD_BRUSH = -77;
+  const brushPad = (erase: boolean, down: boolean) => {
+    if (down) {
+      if (cx.busy() || cx.brush.active) return;
+      cx.brush.active = true;
+      cx.brush.erase = erase;
+      cx.brush.id = PAD_BRUSH;
+      cx.brush.mouse = true;
+      cx.brush.ndc.set(0, 0); // (a mira: como o mouse preso)
+      cx.chalk.beginStroke();
+      padBrush = true;
+    } else if (padBrush && cx.brush.id === PAD_BRUSH && cx.brush.erase === erase) {
+      cx.brush.active = false;
+      cx.chalk.beginStroke();
+      padBrush = false;
+    }
+  };
+  const turn = (dir: number) => {
+    if (cx.busy()) return;
+    if (cx.hasDie) cx.cycleFace(dir);
+  };
+  const padButton = (b: Btn, down: boolean, rep: boolean) => {
+    if (cx.painel.painelAny()) {
+      if (!down) return;
+      if (b === 'up' || b === 'down' || b === 'left' || b === 'right') cx.painel.padNav(b === 'left' ? -1 : b === 'right' ? 1 : 0, b === 'up' ? -1 : b === 'down' ? 1 : 0);
+      else if (rep) return;
+      else if (b === 'a' || b === 'rt') cx.painel.padPick();
+      else if (b === 'b' || b === 'menu') cx.painel.exit();
+      else if (b === 'lb') turn(-1);
+      else if (b === 'rb') turn(1);
+      return;
+    }
+    if (!down) {
+      const k = padHeld.get(b);
+      if (k !== undefined) {
+        padHeld.delete(b);
+        synthHold(k, false, document.body);
+      }
+      if (b === 'rt') brushPad(false, false);
+      if (b === 'lt') brushPad(true, false);
+      return;
+    }
+    if (rep) return;
+    switch (b) {
+      case 'a':
+        // (o A passa a fala e, segurado, pula a abertura, como o Espaço; fora disso é o «agir» de sempre)
+        hold(b, cx.skippable() || dialogue.blocking ? ' ' : keyOf('agir'));
+        break;
+      case 'rt':
+        if (cx.tool === 'chalk' && !ui.blocked()) brushPad(false, true);
+        else hold(b, ' ');
+        break;
+      case 'lt':
+        if (cx.tool === 'chalk' && !ui.blocked()) brushPad(true, true);
+        else hold(b, keyOf('posicionar'));
+        break;
+      case 'lb':
+      case 'left':
+        turn(-1);
+        break;
+      case 'rb':
+      case 'right':
+        turn(1);
+        break;
+      case 'x':
+        hold(b, 'tab');
+        break;
+      case 'down':
+        if (cx.tool === 'chalk') hold(b, 'x');
+        break;
+      case 'y':
+      case 'view':
+        hold(b, keyOf('diario'));
+        break;
+      case 'menu':
+        hold(b, 'Escape');
+        break;
+      case 'l3':
+        padGame.run = !padGame.run;
+        break;
+    }
+  };
+  const padFrame = (dt: number) => {
+    if (cx.mode !== 'play') return;
+    const [lx, ly] = pad.left();
+    if (Math.hypot(lx, ly) < 0.2) padGame.run = false; // (o correr dura enquanto o analógico está empurrado)
+    if (cx.painel.painelAny() || cx.lookLocked()) return;
+    const [rx, ry] = pad.right();
+    if (!rx && !ry) return;
+    const c = config.get();
+    // a curva: pouco = devagar e preciso (a velocidade cresce com o quadrado do quanto se empurra); a sensibilidade 5 dá ~2,4 rad/s de lado
+    const m = Math.hypot(rx, ry);
+    const rate = (0.7 + c.padSens * 0.34) * (padBrush ? 0.4 : 1); // (riscando com o giz, mais devagar)
+    cx.yaw -= rx * m * rate * dt;
+    cx.pitch = cx.clamp(cx.pitch - ry * m * rate * 0.72 * dt * (c.padInvertY ? -1 : 1), -1.2, 1.5);
+  };
+  const padOff = padRoute.add({ id: 'game', prio: 10, active: () => cx.mode === 'play', button: padButton, frame: padFrame, stickNav: () => cx.painel.painelAny() });
+  const padDispose = () => {
+    padOff();
+    padGame.run = false;
+  };
+  return { keys, onKeyDown, onKeyUp, onWheel, locked, onLockError, onLockChange, requestLock, onDown, onMove, onUp, onContext, padDispose };
 
 }
