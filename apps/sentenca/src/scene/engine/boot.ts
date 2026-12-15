@@ -355,6 +355,21 @@ export function createBoot(cx: BootCtx) {
     const t0 = performance.now();
     const culled: THREE.Object3D[] = [];
     const prevRt = cx.renderer.getRenderTarget();
+    // (celular, DESIGN.md §225) o quadro de tudo subia para a placa as texturas de TODAS as salas (~150 MB com os três capítulos) e só no 1º
+    // quadro de jogo as das salas longe saíam: na tela inicial e no carregamento a placa ficava no pico. Agora as texturas das salas longe
+    // ficam de fora deste quadro (a versão 0 diz ao three «ainda sem imagem»: ele desenha sem subir nada); os materiais, as malhas e as
+    // sombras se preparam igual, e as texturas sobem pela fila quando a sala fica perto, como já era
+    const held: [THREE.Texture, number][] = [];
+    if (VRAM) {
+      vramIndex();
+      const near = vramNear(cx.curRoom, VRAM.keep);
+      texOwners.forEach((own, tx) => {
+        if (!own.some((i) => near[i]) && !onCard(tx) && tx.version > 0) {
+          held.push([tx, tx.version]);
+          tx.version = 0;
+        }
+      });
+    }
     try {
       showAll(cx.scene, () => {
         cx.scene.traverse((o) => {
@@ -388,6 +403,7 @@ export function createBoot(cx: BootCtx) {
       if (import.meta.env.DEV) console.warn('[placa de vídeo] o quadro de tudo falhou (cada coisa se prepara na primeira vez):', e);
     } finally {
       for (const o of culled) o.frustumCulled = true;
+      for (const [tx, v] of held) tx.version = v;
       cx.renderer.setRenderTarget(prevRt);
       cx.shadowsDirty = true;
     }

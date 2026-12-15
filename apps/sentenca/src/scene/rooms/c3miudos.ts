@@ -3,6 +3,7 @@
 // de gaiola (a mesma da porta de Ninguém em Casa), as GOTAS que caem no vazio, a casa de pontos talhada e a pedra aferida dos pesos. Nada aqui é
 // puzzle.
 import * as THREE from 'three';
+import { settle } from '../firefx';
 import { lambert, type Kit } from '../kit';
 import type { Batch } from '../peso';
 import type { Box } from '../types';
@@ -21,7 +22,7 @@ export function pixTex(w: number, h: number, seed: number, draw: (g: CanvasRende
   let s = seed >>> 0 || 7;
   const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
   draw(g, rnd);
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.CanvasTexture(settle(c)); // (§225: os mesmos pixels num canvas sem a lista do que se desenhou)
   t.magFilter = THREE.NearestFilter;
   t.minFilter = THREE.NearestFilter;
   t.colorSpace = THREE.SRGBColorSpace;

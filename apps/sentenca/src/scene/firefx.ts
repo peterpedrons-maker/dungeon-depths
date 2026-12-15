@@ -78,6 +78,16 @@ export function glowStrokeMaterial(tex: THREE.Texture, uT: { value: number }, ph
   };
   return mat;
 }
+// A MEMÓRIA DO CELULAR (DESIGN.md §225): o navegador guarda em cada canvas 2D a lista de tudo o que se desenhou nele, para sempre. Um canvas
+// pronto e que não muda mais (o clarão, a pedra da frase acesa) passa para um canvas novo com UMA operação (os mesmos pixels), e o cheio de
+// traços vai embora
+export function settle(c: HTMLCanvasElement): HTMLCanvasElement {
+  const n = document.createElement('canvas');
+  n.width = c.width;
+  n.height = c.height;
+  n.getContext('2d')!.drawImage(c, 0, 0);
+  return n;
+}
 export function canvasTexture(c: HTMLCanvasElement) {
   const t = new THREE.CanvasTexture(c);
   t.magFilter = THREE.NearestFilter;
@@ -101,7 +111,8 @@ const f1 = (v: number) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
 // o CLARÃO: uma camada de luz no formato exato dos traços (só um pouco mais larga e macia que eles), somada por cima. Desenhada uma vez por
 // palavra; o shader acende cada ponto quando a luz passa por ele: `uRunV` = quantos símbolos a luz já percorreu desde que começou a escrever
 // (continua contando depois do fim, para o clarão do último símbolo assentar), `base` = em que símbolo esta palavra começa.
-export function makeFlashMesh(geo: THREE.PlaneGeometry, defs: GlyphDef[], W: number, H: number, uRunV: { value: number }, base: number) {
+// (§225: numa função à parte, para o canvas cheio de traços não ficar preso nas funções que o material guarda, `onBeforeCompile`)
+function flashCanvas(defs: GlyphDef[], W: number, H: number) {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -114,7 +125,10 @@ export function makeFlashMesh(geo: THREE.PlaneGeometry, defs: GlyphDef[], W: num
     drawGlyphPart(g, def, cx, cy, GLYPH_SIZE, 'rgba(255,236,190,0.55)', 1, 7);
     drawGlyphPart(g, def, cx, cy, GLYPH_SIZE, 'rgba(255,250,232,0.9)', 1, 3);
   });
-  const mat = new THREE.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+  return settle(c);
+}
+export function makeFlashMesh(geo: THREE.PlaneGeometry, defs: GlyphDef[], W: number, H: number, uRunV: { value: number }, base: number) {
+  const mat = new THREE.MeshBasicMaterial({ map: canvasTexture(flashCanvas(defs, W, H)), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   const parts = Math.max(1, defs.length);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uRunV = uRunV;

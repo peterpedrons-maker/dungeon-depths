@@ -220,6 +220,8 @@ const DRIPS = [0, 0.6, 1.2, 1.8, 2.4, 3.0];
 // o baque da cadeira parando, no trib_cadeira.mp3 (o giro vai de 0 a 2,45 s)
 const TRIB_SEAT = 2.6;
 // a ordem é a de carregar: primeiro o que a tela inicial usa (ela pode ser a 1ª coisa que se ouve), depois o resto do jogo
+// (DESIGN.md §225) os que só a música do capítulo 2 usa: decodificados só quando ela vai tocar
+const CH2_INST = new Set(['bassoon', 'french_horn', 'pizzicato_strings']);
 const INSTRUMENTS = ['orchestral_harp', 'celesta', 'voice_oohs', 'contrabass', 'cello', 'string_ensemble_1', 'choir_aahs', 'tubular_bells', 'glockenspiel', 'flute', 'timpani', 'blown_bottle', 'bassoon', 'french_horn', 'pizzicato_strings']; // (os três últimos: a música do capítulo 2, music2.ts)
 
 
@@ -384,6 +386,12 @@ export class Sfx {
   private mode: AudioMode = 0;
   private buf = new Map<string, AudioBuffer>();
   private inst: Record<string, Inst> = {};
+  // A MEMÓRIA DO CELULAR (DESIGN.md §225): os três instrumentos que só a música do capítulo 2 usa (music2.ts) ficam guardados COMPRIMIDOS (os
+  // bytes do mp3, ~0,6 MB) e só são decodificados quando a música do capítulo 2 vai tocar; fora dele, saem da memória (decodificados eram
+  // ~16 MB de som cru). No contexto offline (as faixas de demonstração) tudo é decodificado no começo, como antes
+  private rawInst = new Map<string, Map<number, ArrayBuffer>>();
+  private ch2Want = false;
+  private ch2Gen = 0;
   // laços contínuos
   private rollSrc: AudioBufferSourceNode | null = null;
   private rollG: GainNode | null = null;
@@ -514,6 +522,7 @@ export class Sfx {
       gameChords: this.chordIdx,
       phraseCh: this.phraseCh, // o capítulo da frase (2 = «O Contrapeso», music2.ts)
       list2: this.l2 ? `${this.l2i}/${this.l2.length}` : null, // quantas notas da frase do capítulo 2 já foram agendadas
+      ch2Inst: [...this.rawInst.keys()].filter((n) => this.inst[n]).length, // (§225) quantos dos instrumentos do capítulo 2 estão decodificados agora
       st: this.gm.st,
       chordsLeft: this.gm.left,
       untilIn: +(this.gm.until - now).toFixed(1),
@@ -818,6 +827,24 @@ export class Sfx {
       this.filesTotal = SFX_FILES.length + INSTRUMENTS.reduce((a, n) => a + (man[n]?.length ?? 0), 0);
       for (const name of INSTRUMENTS) {
         const notes = man[name] ?? [];
+        if (this.real && CH2_INST.has(name)) {
+          const raw = new Map<number, ArrayBuffer>();
+          await Promise.all(
+            notes.map(async (m) => {
+              try {
+                const r = await fetch(`${base}inst/${name}/${m}.mp3?v=${AUDIO_VERSION}`);
+                if (r.ok) raw.set(m, await r.arrayBuffer());
+              } catch {
+                /* sem esta nota */
+              }
+              this.filesDone++;
+            }),
+          );
+          this.rawInst.set(name, raw);
+          this.loaded++;
+          if (this.ch2Want) void this.ch2Decode(name, this.ch2Gen); // (a música do capítulo 2 já pediu antes de os bytes chegarem)
+          continue;
+        }
         const inst: Inst = { notes, bufs: new Map() };
         await Promise.all(
           notes.map(async (m) => {
@@ -833,6 +860,34 @@ export class Sfx {
       /* sem instrumentos: só os efeitos tocam */
     }
     this.filesDone = this.filesTotal; // (o que falhou não vai chegar: a barra não fica esperando)
+  }
+
+  // (§225) os instrumentos do capítulo 2: decodificados quando a música dele vai tocar, soltos quando não
+  private ch2Inst(want: boolean) {
+    if (want === this.ch2Want) return;
+    this.ch2Want = want;
+    const gen = ++this.ch2Gen;
+    if (want) for (const name of this.rawInst.keys()) void this.ch2Decode(name, gen);
+    else for (const name of this.rawInst.keys()) delete this.inst[name]; // (as notas que ainda soam seguram o som delas até o fim)
+  }
+  private async ch2Decode(name: string, gen: number) {
+    const raw = this.rawInst.get(name);
+    if (!raw || this.inst[name]) return;
+    const inst: Inst = { notes: [...raw.keys()].sort((a, b) => a - b), bufs: new Map() };
+    await Promise.all(
+      [...raw].map(async ([m, bytes]) => {
+        try {
+          inst.bufs.set(m, await this.ctx!.decodeAudioData(bytes.slice(0))); // (uma cópia: decodificar consome o buffer, e o original fica para a próxima vez)
+        } catch {
+          /* sem esta nota */
+        }
+      }),
+    );
+    if (gen === this.ch2Gen && this.ch2Want) this.inst[name] = inst; // (só entra inteiro, e só se ainda for querido)
+  }
+  private ch2Ready() {
+    for (const name of this.rawInst.keys()) if (!this.inst[name]) return false;
+    return true;
   }
 
   // tamanho da sala (0..1): quanto vai para a sala curta e quanto para a longa
@@ -2598,10 +2653,13 @@ export class Sfx {
   // silêncio de 45 s a 2 min (nas áreas livres, mais longo) em que o ambiente fica na frente; e a música volta devagar. Um puzzle resolvido
   // encerra a frase na hora (o resolvido respira) e o silêncio que vem é mais curto.
   private gameMusic(now: number) {
+    // (§225) os instrumentos do capítulo 2 ficam decodificados só enquanto a música dele pode tocar
+    if (this.real) this.ch2Inst(this.musicScene === 'game' && ((this.amb.chapter ?? 1) === 2 || this.l2 !== null));
     if (this.musicScene !== 'game' || !this.inst.cello || this.inst.cello.bufs.size === 0) return;
     const g = this.gm;
     if (g.st === 'rest') {
       if (now < g.until) return;
+      if (this.real && (this.amb.chapter ?? 1) === 2 && !this.ch2Ready()) return; // (a frase espera os instrumentos dela: menos de 1 s)
       this.startPhrase(now);
     }
     if (g.st === 'fade') {

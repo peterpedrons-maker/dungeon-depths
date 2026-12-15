@@ -24,6 +24,7 @@
 // A FOLHA p19 (ficha 3.5): o píer embaixo, o túnel de serviço com a escadinha que sobe à entrada por uma grade no chão, que só abre por dentro, e o
 // nicho no pé da parede, junto da boca do túnel, com a folha (`HER_PAGES`, story/herpages.ts; só com ?cap2=1) [p19].
 import * as THREE from 'three';
+import { settle } from '../firefx';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert } from '../kit';
 import { floorPlane, ST, stoneBox } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
@@ -1088,7 +1089,7 @@ function paleMat() {
       g.fillStyle = v < 0.015 ? '#7a847c' : v < 0.2 ? '#a0aaa2' : v < 0.85 ? '#aab4ac' : v < 0.985 ? '#b4beb6' : '#c2ccc4';
       g.fillRect(x, y, 1, 1);
     }
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.CanvasTexture(settle(c)); // (§225: os mesmos pixels num canvas sem a lista do que se desenhou)
   t.magFilter = THREE.NearestFilter;
   t.minFilter = THREE.NearestMipmapNearestFilter;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;

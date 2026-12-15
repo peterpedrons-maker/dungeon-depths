@@ -29,7 +29,7 @@ substituir uma antiga.
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
-| desempenho | §102, §104, §106 | |
+| desempenho | §102, §104, §106; **a memória do celular (a aba que fecha sozinha): o que pesava, medido, e o que mudou: §225** | |
 | publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148; **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224** | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
@@ -11403,3 +11403,76 @@ cópia do jogo). O passo a passo para publicar: `docs/DEMO_VERCEL.md`.
   registrado em `/`, as chaves gravadas com `demo:`, nenhum pedido para fora do site; `?cap3=1&ir=vertigem` mostra a tela inicial (não entra
   na sala) e `?admin=1` mostra o jogo. No servidor de desenvolvimento em modo demo: 24 salas (do Poço ao Tribunal), e andar pela porta do
   Tribunal resolvido leva à tábua «Obrigado por jogar a demo de SENTENÇA» nos três idiomas. `npm run build` e `npm run verificar` OK.
+
+## 225. A memória do celular: a aba que fechava sozinha (15/12)
+
+**O problema (Pedro):** no celular o jogo «quebra e fecha sozinho» (a aba do navegador cai), e piorou com o capítulo 3 publicado. Aba que cai
+sozinha é quase sempre MEMÓRIA, então antes de mexer em nada foi MEDIDO: Pixel 7 emulado (toque, CPU 4x), o jogo empacotado como no site
+(`vite build`, com os ganchos de teste), em quatro pontos (o Poço, A Placa no capítulo 2, Vertigem e Sozinha no capítulo 3). Medido com o
+`renderer.info`, contadores na placa (texturas e malhas por contexto), a soma dos `AudioBuffer`, os canvas 2D vivos e, principalmente, o
+retrato de memória do próprio Chromium (memory-infra: quanto cada parte ocupa no processo da página e no da placa) e a memória de verdade
+dos processos (PSS).
+
+**O que pesava** (antes; o processo da página tinha ~1,6 GB):
+| o quê | antes | nota |
+|---|---|---|
+| **memória nativa (malloc) do processo da página** | **~1 515 MB** | o vilão: ver abaixo |
+| pixels dos canvas 2D (as texturas feitas no código) | ~198 MB, 4 990 canvas | |
+| heap do JavaScript | ~170 MB | as ~70 salas montadas, 18,8 mil objetos |
+| som decodificado (`AudioBuffer`) | ~110 MB (44,1 kHz; ~120 MB num celular a 48 kHz) | efeitos ~37, instrumentos ~73 |
+| malhas no JavaScript e na placa | ~73 MB cada lado, 13 166 geometrias | |
+| texturas na placa | 149 MB no começo (o quadro de tudo subia todas), 32 a 94 MB jogando | 1 466 texturas |
+| imagens do pós-processo, sombras, caderno | 280×138 px, 1 sombra de 256, o caderno ~6 MB | pequeno: nada a fazer |
+
+- **A causa principal: o navegador guarda, em cada canvas 2D, a lista de TUDO o que se desenhou nele, para sempre** (medido à parte: 200
+  canvas de 128 px com 3 000 retângulos cada prendem ~160 MB; nem ler os pixels, nem limpar, nem redimensionar soltam; só soltar o canvas).
+  As palavras talhadas são desenhadas pixel a pixel e o traço é engordado 49 vezes: **~1 000 palavras no mundo = 7,4 milhões de operações
+  guardadas, ~1,2 GB** (a maior parte do malloc). Com o capítulo 3 o mundo passou de ~1 GB nisso, e um celular (muitos com o Chrome de 32 bits)
+  não aguenta.
+- Os 16 quadros da chama eram refeitos em cada `Kit` (~240 vezes: ~1 900 canvas iguais), e as manchas, o gasto do chão, a sombra redonda, a
+  poça de luz, a fuligem, a runa e o brilho da chama, a cada sala.
+- O quadro de tudo da tela de carregamento (§144.1) subia para a placa as texturas de TODAS as salas, e no celular as longe só saíam no 1º
+  quadro de jogo: a tela inicial e o carregamento ficavam no pico.
+- Os ~55 objetos com `frustumCulled = false`: o maior é o traço do giz (96 mil vértices, mas desenha só o que foi riscado), o resto é o
+  Escrivão com esqueleto (precisa) e peças pequenas. Nada grande sem motivo.
+
+**O que mudou** (nada que se veja; nenhum puzzle tocado):
+1. **As palavras talhadas** (`inscription.ts`): desenhadas num canvas de RASCUNHO só (reaproveitado) e a imagem pronta vai para um canvas
+   novo com UMA operação (`putImageData`, os mesmos pixels). O mesmo (`settle`, em `firefx.ts`) para o clarão e a pedra das frases acesas, e
+   para três texturas de sala com milhares de pontos (`c3miudos.pixTex`, o chão de ardósia da Lousa de Giz, a pedra pálida do Contrapeso). O
+   clarão foi para uma função à parte: o material guardava, sem querer, o canvas cheio de traços (as funções de uma mesma chamada dividem as
+   variáveis no JavaScript).
+2. **As texturas que saem sempre iguais são feitas uma vez e divididas** (`textures.ts`, `memo`): os quadros da chama, as manchas, o gasto, a
+   sombra redonda, a poça de luz, a fuligem, a runa, o brilho da chama (todas sem sorteio: o mesmo desenho). 4 990 → 2 600 canvas; 1 466 →
+   813 texturas na placa no Poço.
+3. **O quadro de tudo no celular** (`boot.ts`, `fullWarm`) não sobe mais as texturas das salas longe (`version = 0` só durante aquele quadro:
+   o three desenha sem subir a imagem; os materiais, as malhas e as sombras se preparam igual); elas sobem pela fila quando a sala fica perto,
+   como já era. Texturas na placa ao abrir: 149 → 81 MB.
+4. **O som** (`audio.ts`): os três instrumentos que só a música do capítulo 2 usa (fagote, trompa, pizzicato) ficam comprimidos (~0,6 MB) e
+   só são decodificados quando a música do capítulo 2 vai tocar (a frase espera, menos de 1 s); fora do capítulo 2 saem. ~110 → ~95 MB fora
+   dele (−16 MB num celular a 48 kHz). O resto do som é usado o tempo todo (passos, o dado, as frases, a música dos capítulos 1 e 3) e fica.
+   As faixas de demonstração (contexto offline) decodificam tudo, como antes. `__mdd.audio().music.ch2Inst` diz quantos estão prontos.
+
+**O antes e o depois** (Pixel 7 emulado, o jogo empacotado; processo da página, em MB):
+| | malloc | canvas 2D | heap JS | som | texturas na placa | processo da página (PSS) |
+|---|---|---|---|---|---|---|
+| Poço (cap. 1) | 1 521 → 432 | 198 → 195 | 168 → 167 | 110 → 95 | 149 → 81 | **1 620 → 862** |
+| A Placa (cap. 2) | 1 511 → 422 | 198 → 195 | 170 → 168 | 110 → 108 (com a música do cap. 2 tocando) | 93 → 84 | **1 619 → 860** |
+| Vertigem (cap. 3) | 1 510 → 422 | 198 → 195 | 169 → 167 | 110 → 95 | 94 → 72 | **1 618 → 860** |
+| Sozinha (cap. 3) | 1 509 → 423 | 198 → 195 | 169 → 167 | 110 → 95 | 32 → 31 | **1 618 → 861** |
+O processo da placa (aqui o SwiftShader, na CPU) caiu de ~870 para ~655 MB, quase tudo pelas texturas repetidas que sumiram.
+
+**Conferido:** os pixels de TODAS as 12 600 texturas de canvas da cena, antes e depois, iguais (as duas diferenças são o quadro da chama
+animada no instante da foto); salvar e carregar no meio do capítulo 2 (Os Quatro Pratos) e do 3 (Domingo): a mesma sala, posição, giro e face,
+as salas de antes resolvidas; a música do capítulo 2 entra com os instrumentos dela e eles saem no capítulo 3; o `verify_desempenho` no Poço de
+Carga e na Placa igual ao de antes (os mesmos materiais na chegada, menos placa); `npm run verificar -- --tudo`: tudo OK (o tsc, o build, os
+verificadores, a colisão de todas as salas, a gema, os relatórios, a auto-mira) menos o `verify_recusa` nas salas 50 a 61 do capítulo 3 (o escuro
+e a mensagem da recusa não aparecem para o vigia do teste; o reset acontece) — **a mesma falha no código de antes desta seção** (rodado à
+parte no commit anterior): não é desta mudança, fica para quem cuida do teste da recusa.
+
+**O que fica para depois (o próximo passo, se o celular ainda cair):** o mundo inteiro continua montado (as ~70 salas no JavaScript, as malhas
+na placa, ~195 MB de pixels de canvas). Montar só a sala atual e as vizinhas e descartar as longe de verdade daria mais uns 300 a 400 MB, mas
+cada sala guarda o estado do puzzle dentro dela (o salvamento só guarda «resolvida ou não»), os ecos ficam no lugar, há atalhos de volta e o
+motor guarda referências a cada sala em muitos lugares (a leitura, o mapa, as passagens, a recusa da Casa, a fila da placa): é um trabalho
+grande e arriscado, que precisa de um plano próprio (remontar com o estado, sem engasgo perto da porta). Mais barato, se precisar: tirar da
+placa as malhas das salas longe, como já se faz com as texturas (~73 → ~15 MB).

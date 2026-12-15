@@ -19,6 +19,7 @@
 // Na parede do fundo, à direita da porta, o quadro; à esquerda, o relevo de JULGAR (o achado da palavra, `achados.ts`).
 // A ARTE (cenógrafo): DESIGN.md §140.1 e §175.1 (as pedras da grade com a altura do GRANDE, uma viga por fileira, os cestos de fundo em grelha).
 import * as THREE from 'three';
+import { settle } from '../firefx';
 import { buildDoor, buildEntrance, doorFrame, Kit, lambert, type Emitter } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
@@ -161,7 +162,7 @@ function slateFloorTexture() {
     g.fillStyle = '#36423f';
     g.fillRect(0, y0 + 1, N, 1);
   }
-  slateFloorT = new THREE.CanvasTexture(c);
+  slateFloorT = new THREE.CanvasTexture(settle(c)); // (§225: os mesmos pixels num canvas sem a lista do que se desenhou)
   slateFloorT.magFilter = THREE.NearestFilter;
   slateFloorT.minFilter = THREE.NearestMipmapNearestFilter;
   slateFloorT.wrapS = slateFloorT.wrapT = THREE.RepeatWrapping;

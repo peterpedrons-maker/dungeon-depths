@@ -66,6 +66,25 @@ function rng(seed: number) {
   };
 }
 
+// A MEMÓRIA DO CELULAR (DESIGN.md §225): o navegador guarda, em cada canvas 2D, a lista de tudo o que se desenhou nele (e não a solta nem
+// quando a imagem fica pronta). Uma palavra talhada são milhares de retângulos (o traço engordado 49 vezes, pixel a pixel), e as ~1000
+// palavras do mundo prendiam ~1,2 GB assim. Agora a palavra é desenhada num canvas de rascunho só (reaproveitado) e a imagem pronta vai para
+// um canvas novo com UMA operação (`putImageData`, os mesmos pixels): o canvas da textura nasce leve
+let scratchC: HTMLCanvasElement | null = null;
+function scratch(w: number, h: number): HTMLCanvasElement {
+  scratchC ??= document.createElement('canvas');
+  scratchC.width = w; // (mudar o tamanho limpa tudo e volta o estado do contexto ao começo, como um canvas novo)
+  scratchC.height = h;
+  return scratchC;
+}
+function settled(img: ImageData): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  c.getContext('2d', { willReadFrequently: true })!.putImageData(img, 0, 0); // (como o canvas de antes: na memória do aparelho, não na placa)
+  return c;
+}
+
 function tex(c: HTMLCanvasElement): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
   t.magFilter = THREE.NearestFilter;
@@ -84,9 +103,7 @@ const CHALK = '#dfe8f2';
 function chalkCanvas(id: string, seed: number): { c: HTMLCanvasElement; parts: number } {
   const glyphs = glyphsOf(id);
   const parts = Math.max(1, glyphs.length);
-  const c = document.createElement('canvas');
-  c.width = parts * CELL + PAD * 2;
-  c.height = CELL + PAD * 2;
+  const c = scratch(parts * CELL + PAD * 2, CELL + PAD * 2);
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   const r = rng(seed);
   // (o traço engordado como a cal das talhadas, para ler a 5 m, mas sem o sulco: cada passada um pouco fora do lugar)
@@ -112,16 +129,13 @@ function chalkCanvas(id: string, seed: number): { c: HTMLCanvasElement; parts: n
       else if (rr < 0.4) d[o + 3] = 150;
     }
   }
-  ctx.putImageData(img, 0, 0);
-  return { c, parts };
+  return { c: settled(img), parts };
 }
 
 function wordCanvas(id: string, age: number, seed: number, frame = false): { c: HTMLCanvasElement; parts: number } {
   const glyphs = glyphsOf(id);
   const parts = Math.max(1, glyphs.length);
-  const c = document.createElement('canvas');
-  c.width = parts * CELL + PAD * 2;
-  c.height = CELL + PAD * 2;
+  const c = scratch(parts * CELL + PAD * 2, CELL + PAD * 2);
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   const size = GLYPH_SIZE;
   const draw = (dx: number, dy: number, color: string) =>
@@ -173,8 +187,7 @@ function wordCanvas(id: string, age: number, seed: number, frame = false): { c: 
       }
     }
   }
-  ctx.putImageData(img, 0, 0);
-  return { c, parts };
+  return { c: settled(img), parts };
 }
 
 // ornamento de abertura: losango talhado com um ponto no meio (sulco escuro + cal), como um "início" da frase

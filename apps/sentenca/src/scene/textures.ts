@@ -30,6 +30,15 @@ function shade(c: RGB, k: number): string {
   return `rgb(${f(c[0])},${f(c[1])},${f(c[2])})`;
 }
 
+// A MEMÓRIA DO CELULAR (DESIGN.md §225): as texturas que saem sempre iguais (sem sorteio) e eram feitas de novo a cada sala (os 16 quadros da
+// chama em cada Kit, ~240 vezes; as manchas, o gasto do chão, a sombra redonda, a poça de luz, a fuligem) agora são feitas UMA vez e
+// divididas: cada canvas a menos são dezenas de KB a menos no navegador, e uma textura a menos na placa
+const MEMO = new Map<string, unknown>();
+function memo<T>(k: string, make: () => T): T {
+  if (!MEMO.has(k)) MEMO.set(k, make());
+  return MEMO.get(k) as T;
+}
+
 function canvas(w: number, h = w) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -609,6 +618,9 @@ export function crackTexture() {
 }
 
 export function runeTexture() {
+  return memo('rune', runeTextureNew);
+}
+function runeTextureNew() {
   const { c, ctx } = canvas(24);
   const col = '#ff4d6d';
   for (let a = 0; a < 360; a += 8) {
@@ -656,6 +668,9 @@ export function sparkTexture() {
 export const FLAME_W = 12;
 export const FLAME_H = 18;
 export function flameFrames(W = 12, H = 10): THREE.CanvasTexture[] {
+  return memo(`flame:${W}x${H}`, () => flameFramesNew(W, H));
+}
+function flameFramesNew(W: number, H: number): THREE.CanvasTexture[] {
   const N = 8;
   const out: THREE.CanvasTexture[] = [];
   for (let k = 0; k < N; k++) {
@@ -695,6 +710,9 @@ export function flameFrames(W = 12, H = 10): THREE.CanvasTexture[] {
 
 // o BRILHO no ar em volta de uma chama (não na parede): um disco quente e macio, em degraus pontilhados, somado por cima (DESIGN.md §99)
 export function flameGlowTexture() {
+  return memo('flameGlow', flameGlowTextureNew);
+}
+function flameGlowTextureNew() {
   const { c, ctx } = canvas(24);
   for (let y = 0; y < 24; y++)
     for (let x = 0; x < 24; x++) {
@@ -1477,6 +1495,9 @@ export function bannerTexture(main: string, emblem: string) {
 
 // manchas de umidade/musgo (decalque com transparência)
 export function stainTexture(kind: 'moss' | 'damp') {
+  return memo(`stain:${kind}`, () => stainTextureNew(kind));
+}
+function stainTextureNew(kind: 'moss' | 'damp') {
   const { c, ctx } = canvas(32);
   const r = rng(kind === 'moss' ? 405 : 406);
   const base = kind === 'moss' ? hex('#3a7a42') : hex('#14131c');
@@ -1592,6 +1613,9 @@ export function aoStripTexture() {
 // SOMBRA DE CONTATO (DIRECAO_DE_ARTE.md §4.2): disco escuro PONTILHADO embaixo de tudo que toca o chão. O miolo é cheio; para fora, os pixels
 // rareiam num pontilhado ordenado (Bayer 4×4), sem degradê suave: combina com o pixel do jogo e "pousa" as coisas no chão.
 export function blobShadowTexture() {
+  return memo('blob', blobShadowTextureNew);
+}
+function blobShadowTextureNew() {
   const { c, ctx } = canvas(32);
   const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   for (let y = 0; y < 32; y++) {
@@ -1716,6 +1740,9 @@ const dith = (x: number, y: number) => (BAYER4[(y % 4) * 4 + (x % 4)] + 0.5) / 1
 
 // FULIGEM: a fumaça de uma chama sobe e enegrece a parede acima dela (mais escura embaixo, rala e larga em cima), pontilhada
 export function sootTexture() {
+  return memo('soot', sootTextureNew);
+}
+function sootTextureNew() {
   const { c, ctx } = canvas(32, 48);
   const r = rng(43);
   for (let y = 0; y < 48; y++) {
@@ -1784,6 +1811,9 @@ export function mesaPlateTextures() {
 
 // POÇA DE LUZ: o chão clareado embaixo de uma chama (aditivo): forte no meio, some rápido, em degraus pontilhados
 export function lightPoolTexture() {
+  return memo('pool', lightPoolTextureNew);
+}
+function lightPoolTextureNew() {
   const { c, ctx } = canvas(32);
   for (let y = 0; y < 32; y++)
     for (let x = 0; x < 32; x++) {
@@ -1800,6 +1830,9 @@ export function lightPoolTexture() {
 
 // DESGASTE: o caminho de quem anda da entrada até a porta, mais liso e claro; as bordas se desfazem em pontilhado
 export function wearTexture() {
+  return memo('wear', wearTextureNew);
+}
+function wearTextureNew() {
   // sem pontilhado próprio (o pós-processo já pontilha): um véu claro e suave, aditivo, mais forte no meio do caminho
   const { c, ctx } = canvas(16, 64);
   for (let y = 0; y < 64; y++)
