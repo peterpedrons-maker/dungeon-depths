@@ -658,6 +658,54 @@ def _(g):
     ], 0, 19)
 
 
+# ── INSTALAR O JOGO (DESIGN.md §226): o convite do celular ──
+# o aparelho DEITADO (cantos redondos), com a brasa acesa na tela: «o jogo no aparelho, de tela cheia»
+@icon24('instalar')
+def _(g):
+    g.draw([
+        '..oooooooooooooooooooo..',
+        '.o....................o.',
+        'o..bbbbbbbbbbbbbbbbbb..o',
+        'o.b..................b.o',
+        'o.b.........r........b.o',
+        'o.b........r.r.......bbo',
+        'o.b.......r...r......bbo',
+        'o.b.......r.o.r......bbo',
+        'o.b........roor......b.o',
+        'o.b..................b.o',
+        'o..bbbbbbbbbbbbbbbbbb..o',
+        '.o....................o.',
+        '..oooooooooooooooooooo..',
+    ], 0, 5)
+
+
+# o botão COMPARTILHAR do Safari, no jeito do jogo (sem a imagem da marca): a bandeja aberta, de cantos redondos, e a seta que sai dela para
+# cima com a ponta em ARCO (seta reta para cima é a palavra IR; setas só curvas, INTERFACE.md §6)
+@icon24('partilhar')
+def _(g):
+    g.draw([
+        '..........oo..........',
+        '........oo..oo........',
+        '......oo..ob..oo......',
+        '.....o....ob....o.....',
+        '..........ob..........',
+        '..........ob..........',
+        '..........ob..........',
+        '..........ob..........',
+        '..........ob..........',
+        '..ooo.....ob.....ooo..',
+        '.o........ob........o.',
+        '.o........ob........o.',
+        '.o........ob........o.',
+        '.o........rr........o.',
+        '.o........rr........o.',
+        '.o..................o.',
+        '.o..................o.',
+        '..o................o..',
+        '...oooooooooooooooo...',
+    ], 1, 2)
+
+
 def png(w, h, pix):
     raw = b''.join(b'\x00' + b''.join(bytes(pix.get((x, y), (11, 9, 18, 255))) for x in range(w)) for y in range(h))
 

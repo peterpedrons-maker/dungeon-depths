@@ -1,4 +1,5 @@
 import { fsEnabled, setWantFull, standalone } from '../fullscreen';
+import { inviteDue, installable, installWay, markShown, onInstallChange, runPrompt, snooze } from '../install';
 import { SaveBadge } from './SaveDie';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SLOTS, occupied, readMeta, saveStore, saves, type SlotMeta } from '../story/save';
@@ -416,6 +417,21 @@ const M = {
   askTitle: T('Voltar à tela inicial?', 'Back to the title screen?', '¿Volver a la pantalla de inicio?'),
   saved: T('O jogo é salvo antes.', 'The game is saved first.', 'El juego se guarda antes.'),
   stay: T('Ficar', 'Stay', 'Quedarse'),
+  // (§226) instalar o jogo, no celular (o nome SENTENÇA não se traduz)
+  instTitle: T('Instalar o jogo', 'Install the game', 'Instalar el juego'),
+  instWhy: T(
+    'Instalado, SENTENÇA abre em tela cheia de verdade, deitado, sem a barra do navegador, e carrega mais rápido.',
+    'Installed, SENTENÇA opens truly fullscreen, in landscape, without the browser bar, and loads faster.',
+    'Instalado, SENTENÇA se abre en pantalla completa de verdad, en horizontal, sin la barra del navegador, y carga más rápido.',
+  ),
+  instIos1: T('Toque em Compartilhar, na barra do navegador.', 'Tap Share, in the browser bar.', 'Toca Compartir, en la barra del navegador.'),
+  instIos2: T('Depois, em «Adicionar à Tela de Início».', 'Then tap «Add to Home Screen».', 'Luego, en «Añadir a pantalla de inicio».'),
+  instMenu1: T('Abra o menu do navegador (os três pontinhos).', 'Open the browser menu (the three dots).', 'Abre el menú del navegador (los tres puntitos).'),
+  instMenu2: T('Toque em «Instalar app» ou «Adicionar à tela inicial».', 'Tap «Install app» or «Add to Home screen».', 'Toca «Instalar aplicación» o «Añadir a pantalla de inicio».'),
+  instGo: T('Instalar', 'Install', 'Instalar'),
+  instOk: T('Entendi', 'Got it', 'Entendido'),
+  instLater: T('Agora não', 'Not now', 'Ahora no'),
+  instShow: T('Ver como', 'Show me', 'Ver cómo'),
   // créditos
   cInst: T('Instrumentos', 'Instruments', 'Instrumentos'),
   cInstSrc: T('Amostras reais do soundfont FluidR3_GM, de Frank Wen (CC BY 3.0)', 'Real samples from the FluidR3_GM soundfont, by Frank Wen (CC BY 3.0)', 'Muestras reales del soundfont FluidR3_GM, de Frank Wen (CC BY 3.0)'),
@@ -454,6 +470,69 @@ function Confirm({ text, sub, yes, no = tx(M.cancel), onYes, onNo, snd }: { text
           </Plaque>
           <Plaque onClick={onYes} tone="danger" snd={snd} k="sim">
             {yes}
+          </Plaque>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── INSTALAR O JOGO (DESIGN.md §226): a tábua de pedra que convida a instalar, no celular. Com o evento do navegador (Android/Chrome), o
+// «Instalar» abre a janela dele; sem ele, os dois passos do menu do navegador; no iPhone/iPad, os do Compartilhar do Safari. `auto` = veio
+// sozinha na tela inicial: «Agora não» e «Entendi» calam o convite por uns dias (das Configurações, só fecha) ──
+export function InstallInvite({ auto, onClose, snd }: { auto: boolean; onClose: () => void; snd: UiSound }) {
+  useLang();
+  const ref = useRef<HTMLDivElement>(null);
+  const board = useBoard('board', 'instalar', ref);
+  const [, bump] = useState(0);
+  const kp = kitPx();
+  useStore(uiScaleStore);
+  useEffect(() => onInstallChange(() => bump((n) => n + 1)), []);
+  const way = installWay();
+  const later = () => {
+    if (auto) snooze();
+    onClose();
+  };
+  useMenuKeys(true, ref, later, snd);
+  useEffect(() => {
+    if (!installable()) onClose(); // (instalou com a tábua aberta)
+  });
+  const ok = () => {
+    if (way === 'prompt') void runPrompt().finally(onClose);
+    else {
+      if (auto) snooze();
+      onClose();
+    }
+  };
+  const steps = way === 'ios' ? [M.instIos1, M.instIos2] : way === 'menu' ? [M.instMenu1, M.instMenu2] : [];
+  return (
+    <div className="mnu-veil top inst-veil">
+      <div ref={board} className="board board-s board-q-b inst-b" role="dialog" aria-label={tx(M.instTitle)}>
+        <Heading name="instalar" icon="instalar">
+          {tx(M.instTitle)}
+        </Heading>
+        <p className="board-sub">{tx(M.instWhy)}</p>
+        {steps.length > 0 && (
+          <ol className="inst-steps">
+            {steps.map((t, i) => (
+              <li key={i}>
+                <span className="inst-n">{i + 1}</span>
+                <span className="inst-t">{tx(t)}</span>
+                {way === 'ios' && i === 0 && (
+                  <span className="inst-ico">
+                    <PixelIcon name="partilhar" size={24 * kp} />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        <div className="row-btns">
+          <Plaque onClick={later} snd={snd} k="inst-nao">
+            {tx(M.instLater)}
+          </Plaque>
+          <Plaque onClick={ok} tone="gold" snd={snd} k="inst-sim">
+            {tx(way === 'prompt' ? M.instGo : M.instOk)}
           </Plaque>
         </div>
       </div>
@@ -723,8 +802,9 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
   const c = useStore(configStore);
   const [tab, setTab] = useState<Tab>('audio');
   const [wait, setWait] = useState<Action | null>(null); // remapeando: esperando a tecla
+  const [invite, setInvite] = useState(false); // (§226) a tábua do instalar, aberta daqui
   const coarse = window.matchMedia('(pointer: coarse)').matches;
-  useMenuKeys(!wait, ref, onBack, snd);
+  useMenuKeys(!wait && !invite, ref, onBack, snd);
   useScrollCue(ref);
   const padSeen = useStore(padSeenStore);
   // (§222) esperando a tecla de uma ação: um botão do controle só cancela (os botões não se remapeiam)
@@ -784,6 +864,15 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
             )}
             {tab === 'imagem' && (
               <>
+                {/* (§226) no celular, no navegador: ver de novo o convite para instalar */}
+                {installable() && (
+                  <div className="opt">
+                    <span className="opt-l">{tx(M.instTitle)}</span>
+                    <Plaque small onClick={() => setInvite(true)} snd={snd} k="inst-ver">
+                      {tx(M.instShow)}
+                    </Plaque>
+                  </div>
+                )}
                 {fsEnabled() && !standalone() && (
                   <Choice
                     label={tx(M.screenMode)}
@@ -944,6 +1033,7 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
           </Plaque>
         </div>
       </div>
+      {invite && <InstallInvite auto={false} onClose={() => setInvite(false)} snd={snd} />}
     </div>
   );
 }
@@ -1045,13 +1135,26 @@ export interface TitleApi {
   newGame(slot: number): void; // o dado pisca, a câmera sobe pelo feixe até o branco
   play(slot: number): void; // o dado pula para fora e a imagem se desfaz em pontilhado
 }
-export function TitleScreen({ api, snd }: { api: TitleApi; snd: UiSound }) {
+export function TitleScreen({ api, snd, calm = true }: { api: TitleApi; snd: UiSound; calm?: boolean }) {
   useLang();
   const ref = useRef<HTMLDivElement>(null);
   const [sub, setSub] = useState<Sub>('main');
   const [leaving, setLeaving] = useState(false);
+  const [invite, setInvite] = useState(false);
   const cont = continueSlot();
-  useMenuKeys(sub === 'main' && !leaving, ref, null, snd);
+  useMenuKeys(sub === 'main' && !leaving && !invite, ref, null, snd);
+  // (DESIGN.md §226) o convite para instalar: no celular, no navegador, um instante depois de a tela inicial assentar (só com ela parada no
+  // menu principal, sem outra tábua aberta), uma vez por visita e não de novo nos dias do «Agora não»
+  const canInvite = calm && sub === 'main' && !leaving && !invite;
+  useEffect(() => {
+    if (!canInvite || !inviteDue()) return;
+    const t = window.setTimeout(() => {
+      if (!inviteDue()) return;
+      markShown();
+      setInvite(true);
+    }, 2200);
+    return () => window.clearTimeout(t);
+  }, [canInvite]);
   useEffect(() => api.credits(sub === 'credits'), [sub, api]);
   const go = (slot: number) => {
     setLeaving(true);
@@ -1105,6 +1208,7 @@ export function TitleScreen({ api, snd }: { api: TitleApi; snd: UiSound }) {
       {(sub === 'load' || sub === 'new') && <Slots purpose={sub} onBack={() => setSub('main')} onPlay={go} onNew={fresh} snd={snd} />}
       {sub === 'settings' && <Settings onBack={() => setSub('main')} snd={snd} />}
       {sub === 'credits' && <Credits roll onBack={() => setSub('main')} snd={snd} />}
+      {invite && sub === 'main' && !leaving && <InstallInvite auto onClose={() => setInvite(false)} snd={snd} />}
     </div>
   );
 }

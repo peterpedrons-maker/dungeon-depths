@@ -427,3 +427,20 @@
 .done.over-card { padding-bottom: 3vh; }
 .done.over-card .done-b { padding-top: calc(var(--kp) * 8); padding-bottom: calc(var(--kp) * 9); }
 .done.over-card .done-b h2.kit-h { font-size: var(--fm); margin-bottom: calc(var(--kp) * 3); }
+
+/* ── INSTALAR O JOGO (DESIGN.md §226): a tábua do convite, no celular. Os passos talhados na pedra: o número em ouro velho, o texto em marfim
+   e, no Compartilhar do Safari, o ícone do botão (desenhado no jeito dos ícones do jogo). Por cima da tela inicial e das configurações. */
+.mnu-veil.inst-veil { z-index: 46; background: rgba(5, 4, 10, 0.72); }
+.inst-b .board-sub { margin-bottom: calc(var(--kp) * 4); }
+.inst-steps { list-style: none; margin: 0 auto calc(var(--kp) * 2); padding: 0; display: flex; flex-direction: column; gap: calc(var(--kp) * 3);
+  width: fit-content; max-width: 100%; text-align: left; }
+.inst-steps li { display: flex; align-items: center; gap: calc(var(--kp) * 4); font-size: var(--fm); color: var(--marfim); text-shadow: var(--carve); line-height: 1.3; }
+.inst-n { flex: none; width: calc(var(--kp) * 9); text-align: right; color: var(--gold-old); }
+.inst-ico { flex: none; display: inline-flex; padding: calc(var(--kp) * 2); background: rgba(5, 4, 10, 0.35);
+  box-shadow: inset var(--kp) var(--kp) 0 #05040a, inset calc(var(--kp) * -1) calc(var(--kp) * -1) 0 #3e3a38; }
+.inst-ico svg { width: calc(var(--kp) * 12); height: calc(var(--kp) * 12); }
+@media (max-height: 520px) {
+  .inst-b .board-sub { font-size: var(--fs); }
+  .inst-steps li { font-size: var(--fs); }
+  .inst-b .row-btns { margin-top: calc(var(--kp) * 4); }
+}

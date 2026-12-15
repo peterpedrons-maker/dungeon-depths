@@ -30,7 +30,7 @@ substituir uma antiga.
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106; **a memória do celular (a aba que fecha sozinha): o que pesava, medido, e o que mudou: §225** | |
-| publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148; **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224** | |
+| publicação e estatísticas | §89, §103, §107, §108; os relatórios de erro §148; **a versão demo (só o capítulo 1, no Vercel, `npm run build:demo`) §224**; **o convite para instalar o jogo no celular (Android e iPhone) §226** | |
 | a história (a bíblia) | `HISTORIA.md`; §109, §111 | §2 (o resumo inicial) |
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
@@ -11481,3 +11481,39 @@ cada sala guarda o estado do puzzle dentro dela (o salvamento só guarda «resol
 motor guarda referências a cada sala em muitos lugares (a leitura, o mapa, as passagens, a recusa da Casa, a fila da placa): é um trabalho
 grande e arriscado, que precisa de um plano próprio (remontar com o estado, sem engasgo perto da porta). Mais barato, se precisar: tirar da
 placa as malhas das salas longe, como já se faz com as texturas (~73 → ~15 MB).
+
+## 226. O convite para instalar o jogo, no celular (15/12)
+
+Pedido do Pedro: no CELULAR, uma tábua no visual do jogo que convide a INSTALAR (tela cheia de verdade, deitado, sem a barra do navegador,
+abre mais rápido).
+
+- **Quando aparece:** só em aparelho de toque, só no navegador (nunca no app instalado: `display-mode` standalone/fullscreen ou o
+  `navigator.standalone` do iOS), fora das telas de teste (`?admin`, `?bench`, `?demo`, `?lab`, `?vitrine`, `?ir`; `?instalar=0` cala, para
+  testes). Sozinha, só na TELA INICIAL parada no menu principal (sem o aviso do salvamento, sem outra tábua aberta, sem estar saindo), ~2 s
+  depois de ela assentar, uma vez por visita (o «já apareceu» mora na moldura, que vive entre os recarregamentos do jogo). Nunca no meio do
+  jogo, de cena, conversa ou caderno. **«Agora não»** (e o «Entendi» das instruções) calam o convite por 5 dias (`mdd-instalar` no
+  `localStorage`, com try/catch; na demo vira `demo:mdd-instalar`); instalado (o evento `appinstalled` ou o «aceito» da janela do navegador),
+  `nunca` mais. **Nas Configurações → Imagem**, no celular e no navegador, a linha «Instalar o jogo» com a tecla «Ver como» abre a mesma tábua
+  (de lá, fechar não cala nada).
+- **A tábua** (`InstallInvite` em `ui/Menus.tsx`; `menus.css`, «INSTALAR O JOGO»): a tábua de pedra das confirmações, com o título e o ícone
+  novo `instalar` (o aparelho deitado com a chama na tela), a frase do porquê e as duas teclas. Três jeitos (`src/install.ts`, `installWay`):
+  1. **Android/Chrome e afins com o evento:** `beforeinstallprompt` é guardado com `preventDefault` (sem a faixa do próprio navegador) e a
+     tecla «Instalar» chama o `prompt()` dele.
+  2. **Sem o evento (outro navegador, ou ele não veio):** os dois passos do menu do navegador («os três pontinhos» → «Instalar app» ou
+     «Adicionar à tela inicial»; a fonte do jogo não tem ⋮ nem seta, e os pontos em fila seriam número) e a tecla «Entendi».
+  3. **iPhone/iPad (Safari, sem API):** «Toque em Compartilhar» com o ícone novo `partilhar` (a bandeja aberta e a seta saindo dela; a ponta
+     da seta é um ARCO, porque seta reta para cima é a palavra IR; sem a imagem da marca) e «Adicionar à Tela de Início»; «Entendi».
+  Os textos nos três idiomas (SENTENÇA não se traduz). «Reduzir o movimento»: a tábua é `.board.kit`, que já só aparece (hud.css).
+- **A moldura:** no navegador o jogo roda num iframe (§168) e o navegador dá `beforeinstallprompt` e `appinstalled` à página de CIMA, às vezes
+  antes de o jogo carregar. `installCapture()` roda no começo do `main.tsx` (na página de cima e sem moldura) e guarda tudo em
+  `window.__sentencaInstalar` da janela de cima (mesma origem), que o jogo no iframe lê. `install.ts` não importa nada do jogo nem lê o
+  armazenamento ao carregar (ele carrega antes do prefixo `demo:` da demo).
+- **O manifest** (`public/manifest.webmanifest`) já servia para os dois: `start_url`, `scope`, `id` e os ícones são relativos ao próprio
+  manifest (o link dele no `index.html` ganha o `base` no build): no github.io, `/dungeon-depths/sentenca/`; na demo do Vercel, a raiz (outro
+  endereço, outro app). Ícones 192 e 512 (`any`) e o 512 `maskable`, `display: fullscreen`, `orientation: landscape`, o service worker com
+  `fetch`: instalável. Não mudou (mudar o `id` faria quem já instalou ver o jogo como outro app).
+- **Conferido** (Playwright, a demo servida na raiz, com a moldura de verdade): Pixel 7 deitado com um `beforeinstallprompt` falso na página
+  de cima: o evento é cancelado e guardado, a tábua aparece com «Instalar», que chama o `prompt()`, grava `nunca` e fecha; Pixel 7 sem o
+  evento: os passos do menu, «Agora não» grava os 5 dias e, recarregando, não volta; a linha das Configurações abre a tábua; iPhone 14 (o
+  user agent do Safari): os passos do Compartilhar com o ícone; PC: não aparece (nem com o evento); `display-mode: standalone` simulado: sem
+  moldura e sem tábua. `npm run verificar`, `verify_i18n` e `npm run build:demo` OK. Cache do `sw.js`: v318.

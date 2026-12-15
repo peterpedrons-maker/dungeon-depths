@@ -786,7 +786,7 @@ export default function App() {
       <DialogueBox onSound={sound} />
       <QuizPanel onSound={sound} />
 
-      {uis.menu === 'title' && titleShown && <TitleScreen api={titleApi} snd={sound} />}
+      {uis.menu === 'title' && titleShown && <TitleScreen api={titleApi} snd={sound} calm={!noticeOn} />}
       {uis.menu === 'loading' && <LoadingScreen onGo={() => sceneRef.current?.loadGo()} />}
       {booting && <LoadingScreen auto onGo={() => sceneRef.current?.bootGo()} />}
       {whiteIn && <div className="white-in" onAnimationEnd={() => setWhiteIn(false)} />}

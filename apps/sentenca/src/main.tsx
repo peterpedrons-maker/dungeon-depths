@@ -3,6 +3,7 @@
 // iframe, ela fica (src/fullscreen.ts). Sem moldura: dentro do iframe, no app instalado, no ?admin=1, no ?bench=1, nos testes automáticos e
 // onde não há tela cheia (iPhone).
 import { DEMO } from './demo';
+import { installCapture } from './install';
 
 // (A VERSÃO DEMO, DESIGN.md §224) o salvamento da demo num espaço próprio do aparelho: toda chave do localStorage ganha o prefixo `demo:`
 // (os espaços, o caderno, as configurações...), para não misturar com o jogo completo de quem tiver os dois no mesmo endereço. Antes de
@@ -26,6 +27,9 @@ if (DEMO) {
     /* sem armazenamento: o jogo segue sem salvar */
   }
 }
+
+// (DESIGN.md §226) o convite para instalar: o evento do navegador chega à página de CIMA (a moldura), às vezes antes de o jogo carregar
+installCapture();
 
 const q = new URLSearchParams(location.search);
 const d = document as Document & { webkitFullscreenEnabled?: boolean };
