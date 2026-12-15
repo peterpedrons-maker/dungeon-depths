@@ -88,7 +88,7 @@ export const DEFAULT_CONFIG: Config = {
   brightness: 0,
   fov: 95,
   fpsCap: 0,
-  fullscreen: !COARSE_DEV,
+  fullscreen: true, // (Pedro, 15/12: também no celular; o 1º toque pede a tela cheia e, no Android, trava deitado)
   mouseSens: 5,
   touchSens: 5,
   invertY: false,
