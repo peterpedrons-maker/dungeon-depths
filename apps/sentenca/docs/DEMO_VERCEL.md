@@ -29,7 +29,12 @@ tem: `DESIGN.md` §224.
    - **Framework Preset:** deve aparecer **Vite** sozinho. Os comandos de build já vêm do `vercel.json`: não precisa mexer em
      **Build and Output Settings** (se mostrar algo diferente, o `vercel.json` vale por cima).
    - **Environment Variables:** nenhuma.
-4. Clique em **Deploy**. Leva um ou dois minutos. No fim aparece uma tela de parabéns com a miniatura do jogo.
+4. Clique em **Deploy**. **Este primeiro deploy vai FALHAR, e é normal:** o Vercel monta a branch principal do GitHub (`main`), e o jogo
+   mora na branch de trabalho `claude/criar-algo-9inrfg` (a `main` ainda só tem os jogos antigos).
+5. **O passo que conserta:** no projeto, abra **Settings → Environments → Production → Branch Tracking** (em versões antigas do painel:
+   **Settings → Git → Production Branch**), troque `main` por **`claude/criar-algo-9inrfg`** e salve.
+6. Vá em **Deployments → Create Deployment** (ou faça **Redeploy**) escolhendo a branch `claude/criar-algo-9inrfg`. Agora leva um ou dois
+   minutos e aparece a tela de parabéns com a miniatura do jogo.
 
 ## 3. O que aparece
 
@@ -57,7 +62,7 @@ lista em **Domains**.)
 
 ## 5. Atualizar a demo
 
-Não precisa fazer nada: **a cada push na branch principal**, o Vercel monta a demo de novo sozinho (com o capítulo 1 como estiver no
+Não precisa fazer nada: **a cada push na branch `claude/criar-algo-9inrfg`**, o Vercel monta a demo de novo sozinho (com o capítulo 1 como estiver no
 código). Se quiser que ele só monte quando o jogo mudar, em **Settings → Git** ligue a opção de pular quando nada mudou na pasta
 («Ignored Build Step»: escolha **Only build if there are changes in a folder** com `apps/sentenca`).
 
