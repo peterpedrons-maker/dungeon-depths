@@ -23,7 +23,6 @@ import { AutosaveNotice } from './ui/AutosaveNotice';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { SKIP_PASSAGE, SkipIntro } from './ui/SkipIntro';
 import { FaceChip } from './ui/FaceChip';
-import { FaceCall } from './ui/FaceCall';
 import { ChapterCard } from './ui/ChapterCard';
 import { AimNote, ReadingStrip } from './ui/NoteTags';
 import { Bench } from './ui/Bench';
@@ -342,7 +341,7 @@ export default function App() {
       },
       onComplete: (c) => {
         if (!completeRef.current) {
-          stats.event(c.cap === 2 ? 'fim-capitulo-2' : 'fim-capitulo-1');
+          stats.event(c.cap === 3 ? 'fim-capitulo-3' : c.cap === 2 ? 'fim-capitulo-2' : 'fim-capitulo-1');
           players.done();
         }
         completeRef.current = true;
@@ -525,11 +524,6 @@ export default function App() {
       {/* (DESIGN.md §218) a PLAQUINHA DA FACE no PC: a face escolhida (e a do dado lá fora), no canto de baixo, perto da mão. Com uma face só não
           há o que mostrar; some nas cenas, nos menus, com o caderno ou o giz na mão e enquanto a caixa de conversa está aberta */}
       {!oneFace && !complete && !inMenu && inv.die && tool === 'die' && !cine && !uis.bars && !uis.bookOut && !talking && <FaceChip where="pc" />}
-      {/* (§218) o SÍMBOLO DA TROCA: a cada troca, o glifo da face nova grande, embaixo no centro (com o dado na mão ou lá fora), onde a plaquinha
-          aparece (e na lousa-painel, que também gira o dado) */}
-      {!oneFace && !complete && !inMenu && !cine && !uis.bars && !uis.bookOut && !talking && ((inv.die && tool === 'die') || painel) && (
-        <FaceCall lift={!!prompt && !speaking} />
-      )}
       <BoatoBubble onSound={sound} />
       {/* (DESIGN.md §184, ?painel=1) a LOUSA-PAINEL: no PC, a dica pequena embaixo (clique numa casa · Esc sai); no celular, Voltar e Girar */}
       {painel && !inMenu && !complete && !uis.bookOut && (
