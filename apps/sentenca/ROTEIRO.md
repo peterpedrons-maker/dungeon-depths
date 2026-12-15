@@ -54,6 +54,10 @@ s18; em 06/12 as três viraram ideias diferentes: a s15 lê a roda e amarra a co
 
 ## Próximos passos (em ordem)
 
+> **Decisões do Pedro (15/12):** o lançamento é na **Steam, no PC**; o celular fica como está (não quebrar, mas não otimizar). **O jogo vai
+> ter suporte a controle (gamepad)**, que entra antes do capítulo 4, para as salas novas já nascerem pensadas para ele. Antes do capítulo 4:
+> a revisão de continuidade da história (narrador, `docs/REVISAO_HISTORIA_CAP1-3.md`) e a passada de consistência da interface (cenógrafo).
+
 > **Estado real em 15/12 (vale mais que os «Falta:» antigos abaixo, que ficaram do dia em que cada sala foi feita):** as 17 salas do
 > capítulo 3 estão feitas, com puzzle, arte, textos e sons, atrás de `?cap3=1`; falta o Pedro jogar e aprovar para tirar a chave. As
 > pendências que ainda existem de verdade: os sons próprios de algumas salas do meio do capítulo (s6 a s11, o alçapão do atalho, as
