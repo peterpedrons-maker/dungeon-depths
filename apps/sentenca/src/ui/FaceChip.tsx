@@ -16,7 +16,8 @@ import type { CSSProperties } from 'react';
 const S_MAIN = 26; // pixels de arte (x --kp na tela)
 const S_OUT = 20;
 
-export function FaceChip({ where }: { where: 'pc' | 'touch' }) {
+// `call` (DESIGN.md §219): o tutorial guiado do Eco pede para girar até o DE NOVO: a plaquinha pulsa enquanto o passo está ativo
+export function FaceChip({ where, call = false }: { where: 'pc' | 'touch'; call?: boolean }) {
   const st = useStore(dieFaceStore);
   useStore(diaryStore); // (a palavra de uma face foi vista: o glifo aparece)
   useStore(progressStore); // (uma face foi liberada)
@@ -39,7 +40,7 @@ export function FaceChip({ where }: { where: 'pc' | 'touch' }) {
   }, [st.out]);
   const out = st.out || gone;
   return (
-    <div className={`facechip ${where}${cfg.reduceMotion ? ' still' : ''}${cfg.reduceFlash ? ' calm' : ''}`} aria-hidden="true">
+    <div className={`facechip ${where}${cfg.reduceMotion ? ' still' : ''}${cfg.reduceFlash ? ' calm' : ''}${call ? ' call' : ''}`} aria-hidden="true">
       {out > 0 && (
         <div key={`o${out}`} className={`fc-out${st.out ? '' : ' back'}`}>
           <img src={chipImage(out, S_OUT)} alt="" draggable={false} />

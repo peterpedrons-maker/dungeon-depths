@@ -30,7 +30,8 @@ import type { PassPhase } from './kinds';
 import type { ScribePose } from '../scribe';
 import type { SketchKind } from '../sketch';
 import type { dieSketchBlend } from '../dietex';
-import { dieFaceHud } from '../../story/dieface';
+import { dieFaceHud, type EcoTut } from '../../story/dieface';
+import { ECO_FACE } from './eco';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface FrameCtx {
@@ -331,6 +332,7 @@ export function createFrame(cx: FrameCtx) {
   } = cx;
   let lastRev = 0;
   let emittedDie: DieState | null = null;
+  let ecoTutStep: EcoTut = null; // (§219) o passo do tutorial guiado do Eco
   let aimTick = 0;
   let aimCache: ReturnType<typeof cx.aimPoint> = null;
   // O quadro seguinte é pedido ANTES de desenhar este: um erro no meio de um quadro (de qualquer parte do jogo) não pode mais parar o jogo
@@ -762,6 +764,22 @@ export function createFrame(cx: FrameCtx) {
     }
     // (§218) a plaquinha da face: a face do dado que está lá fora (0 = na mão, ou já voltando para ela)
     dieFaceHud.out(cx.hasDie && cx.dieState !== 'hand' && cx.dieState !== 'returning' ? cx.thrownFace : 0);
+    // (§219) o dado PARADO lá fora numa sala que ecoa (com o DE NOVO na mão, recolher deixa o eco: o rótulo do recolher diz isso)
+    dieFaceHud.ecoRest(cx.hasDie && cx.dieState === 'rest' && !!rooms[cx.dieRoom]?.eco);
+    // (§219) O TUTORIAL GUIADO DO ECO (a Vertigem, `Room.ecoTut`, até o marco `ecoTut`): o passo segue o estado real do dado. Com o dado na mão (ou
+    // parado fora de uma placa, ou lá fora com outra face que não o Peso): pôr o dado de Peso numa placa; o Peso parado numa placa: girar até o
+    // DE NOVO; o DE NOVO já na mão: recolher. Em voo, posicionando ou voltando, fica o passo de antes (nada pisca). O marco vem da sala, quando o
+    // 1º eco nasce nela (c3vertigem.ts)
+    {
+      const tr = rooms[cx.curRoom];
+      if (!tr?.ecoTut || cx.mode !== 'play' || !cx.hasDie || progress.has('ecoTut')) ecoTutStep = null;
+      else if (cx.dieState === 'hand' || ecoTutStep === null) ecoTutStep = 'a';
+      if (ecoTutStep !== null && cx.dieState === 'rest') {
+        const onPlate = cx.dieRoom === cx.curRoom && cx.thrownFace === 2 && tr.holdsDie();
+        ecoTutStep = !onPlate ? 'a' : cx.face === ECO_FACE ? 'c' : 'b';
+      }
+      dieFaceHud.tut(ecoTutStep);
+    }
     if (cx.dieState !== emittedDie) {
       emittedDie = cx.dieState;
       opts.onDie?.(cx.dieState === 'returning' || cx.dieState === 'placing' ? 'flying' : cx.dieState);

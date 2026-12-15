@@ -5,6 +5,7 @@ import { startMapDemo } from './book/mapdemo';
 import { LAB_WORDS } from './scene/rooms/lab';
 import { diary, diaryStore } from './story/diary';
 import { progressStore } from './story/progress';
+import { dieFaceStore } from './story/dieface';
 import { FACES } from './faces';
 import { dialogue, dialogueStore } from './story/dialogue';
 import { chatterStore } from './story/chatter';
@@ -82,6 +83,18 @@ const A = {
   gemsLeft: T('Ainda havia gemas escondidas pelo caminho.', 'There were still gems hidden along the way.', 'Aún quedaban gemas escondidas por el camino.'),
   credits: T('Créditos', 'Credits', 'Créditos'),
   toTitle: T('Voltar à tela inicial', 'Back to the title screen', 'Volver a la pantalla de inicio'),
+  // (DESIGN.md §219) o TUTORIAL GUIADO do Eco, na Vertigem, até o 1º eco (um passo de cada vez; o motor escolhe o passo pelo estado do dado)
+  tutA: T('Ponha o dado de Peso numa placa', 'Place the Weight die on a plate', 'Pon el dado de Peso en una placa'),
+  tutB: T('Gire o dado até o DE NOVO', 'Turn the die to AGAIN', 'Gira el dado hasta DE NUEVO'),
+  tutC: T('Recolha o dado', 'Recall the die', 'Recoge el dado'),
+  tutBWheel: T('ou a roda do mouse', 'or the mouse wheel', 'o la rueda del ratón'),
+  tutATouch: T('botão POSICIONAR', 'PLACE button', 'botón COLOCAR'),
+  tutBTouch: T('botão GIRAR', 'TURN button', 'botón GIRAR'),
+  tutCTouch: T('botão RECOLHER', 'RECALL button', 'botón RECOGER'),
+  // (§219) o recolher com o DE NOVO na mão e o dado parado numa sala que ecoa: ele deixa o eco (em qualquer sala, sempre)
+  recallEco: T('Recolher (deixa o eco)', 'Recall (leaves the echo)', 'Recoger (deja el eco)'),
+  recallEcoDie: T('Recolher o dado (deixa o eco)', 'Recall the die (leaves the echo)', 'Recoger el dado (deja el eco)'),
+  recallEcoLine: T('DEIXA O ECO', 'LEAVES AN ECHO', 'DEJA EL ECO'),
   rotate: T('Gire o celular para o modo horizontal', 'Turn your phone to landscape', 'Gira el móvil a horizontal'),
 };
 
@@ -194,6 +207,7 @@ export default function App() {
   const dieTalking = useStore(chatterStore) !== null; // o balão do dado
   const uis = useStore(uiStore);
   const prog = useStore(progressStore);
+  const dface = useStore(dieFaceStore); // (§219) o recolher que deixa o eco e o passo do tutorial guiado do Eco
   // o diário só existe depois que o jogador acha o caderno (no Poço, desde §183; antes, na sala 2); a demonstração e a sala de teste já começam com ele
   // (pedido do Pedro) com uma face só (o capítulo 1 é só o Fogo) não há para onde girar: o botão GIRAR e a dica de trocar a face só aparecem
   // quando outra face chega (o Peso, no altar do Tribunal). `prog` refaz a tela quando um marco muda as faces (story/progress.ts)
@@ -402,6 +416,10 @@ export default function App() {
   };
 
   const inMenu = uis.menu !== null;
+  // (§219) recolher agora deixa o eco: o dado parado lá fora numa sala que ecoa e o DE NOVO na mão
+  const ecoRecall = dieOut && dface.ecoRest && dface.face === 1;
+  // (§219) o passo do tutorial guiado do Eco: nunca por cima de cena, conversa, caderno, menu, legenda da sala ou da lousa-painel
+  const ecoTut = !oneFace && inv.die && tool === 'die' && !inMenu && !cine && !uis.bars && !uis.bookOut && !uis.bookCall && !speaking && !diaryOpen && !complete && !painel && !caption ? dface.tut : null;
   const titleNow = uis.menu === 'title' && sceneReady && !splashOn && !noticeOn && !langAsk && !booting;
   useEffect(() => {
     if (titleNow && !titleShown) {
@@ -474,6 +492,17 @@ export default function App() {
         </div>
       )}
 
+      {/* (DESIGN.md §219) O TUTORIAL GUIADO DO ECO: um passo de cada vez, grande, no alto (a mira fica livre); a tecla no PC, o botão no celular */}
+      {ecoTut && (
+        <div key={ecoTut} className="eco-tut" role="status">
+          <span className="eco-tut-line">
+            <span>{tx(ecoTut === 'a' ? A.tutA : ecoTut === 'b' ? A.tutB : A.tutC)}</span>
+            <span className="keycap-hud hint-pc">{ecoTut === 'a' ? keyName(cfg.keys.posicionar) : ecoTut === 'b' ? '1' : keyName(cfg.keys.agir)}</span>
+          </span>
+          {ecoTut === 'b' && <small className="hint-pc">{tx(A.tutBWheel)}</small>}
+          <small className="hint-touch">{tx(ecoTut === 'a' ? A.tutATouch : ecoTut === 'b' ? A.tutBTouch : A.tutCTouch)}</small>
+        </div>
+      )}
       {introSkip && !inMenu && !uis.bookOut && <SkipIntro coarse={coarse} label={skipKind === 'passage' ? SKIP_PASSAGE : undefined} onSkip={() => sceneRef.current?.skipIntro()} />}
       {/* NADA FIXO NO PC (INTERFACE.md §4). No celular, só a pausa; o diário ganha um botão depois do caderno. No PC o botão do diário só aparece
           no momento em que o caderno é achado (a tela escurece e ele pulsa) */}
@@ -523,7 +552,14 @@ export default function App() {
       )}
       {/* (DESIGN.md §218) a PLAQUINHA DA FACE no PC: a face escolhida (e a do dado lá fora), no canto de baixo, perto da mão. Com uma face só não
           há o que mostrar; some nas cenas, nos menus, com o caderno ou o giz na mão e enquanto a caixa de conversa está aberta */}
-      {!oneFace && !complete && !inMenu && inv.die && tool === 'die' && !cine && !uis.bars && !uis.bookOut && !talking && <FaceChip where="pc" />}
+      {!oneFace && !complete && !inMenu && inv.die && tool === 'die' && !cine && !uis.bars && !uis.bookOut && !talking && <FaceChip where="pc" call={ecoTut === 'b'} />}
+      {/* (§219) no PC não há botão de recolher: com o DE NOVO na mão e o dado parado numa sala que ecoa, a plaquinha diz o que o recolher faz agora */}
+      {ecoRecall && !oneFace && !complete && !inMenu && tool === 'die' && !cine && !uis.bars && !uis.bookOut && !speaking && !prompt && (
+        <div className="eco-recall hint-pc" aria-hidden="true">
+          <span className="keycap-hud">{keyName(cfg.keys.agir)}</span>
+          <span>{tx(A.recallEco)}</span>
+        </div>
+      )}
       <BoatoBubble onSound={sound} />
       {/* (DESIGN.md §184, ?painel=1) a LOUSA-PAINEL: no PC, a dica pequena embaixo (clique numa casa · Esc sai); no celular, Voltar e Girar */}
       {painel && !inMenu && !complete && !uis.bookOut && (
@@ -590,7 +626,7 @@ export default function App() {
 
       {!complete && !inMenu && inv.die && tool === 'die' && !uis.bars && !uis.bookOut && !cine && ( // (com o caderno na mão ou numa cena, os botões do dado somem: nada deles funciona ali e eles tapavam a página)
         <div className="touchbtns">
-          {!oneFace && <FaceChip where="touch" />}
+          {!oneFace && <FaceChip where="touch" call={ecoTut === 'b'} />}
           {!oneFace && (<button
             className="btn-rotate"
             onPointerDown={(e) => {
@@ -621,10 +657,11 @@ export default function App() {
               e.preventDefault();
               sceneRef.current?.action();
             }}
-            aria-label={dieOut ? tx(A.recallDie) : tx(A.throwDie)}
+            aria-label={dieOut ? tx(ecoRecall ? A.recallEcoDie : A.recallDie) : tx(A.throwDie)}
           >
             <span className="ico">{prompt ? <PixelIcon name={actionIcon(prompt)} size={32} /> : <PixelIcon name={dieOut ? 'recolher' : 'arremessar'} size={48} grid={24} />}</span>
-            <span>{prompt ? tx(A.act) : dieOut ? tx(A.recall) : tx(A.throw)}</span>
+            {/* (§219) com o DE NOVO na mão e o dado parado numa sala que ecoa: «RECOLHER» e, embaixo, «DEIXA O ECO» */}
+            <span className={!prompt && ecoRecall ? 'two' : undefined}>{prompt ? tx(A.act) : dieOut ? tx(A.recall) : tx(A.throw)}{!prompt && ecoRecall && (<><br />{tx(A.recallEcoLine)}</>)}</span>
           </button>
         </div>
       )}

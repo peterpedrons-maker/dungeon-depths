@@ -243,6 +243,9 @@ export interface Room {
   sockets?: Socket[]; // pontos de encaixe ao posicionar o dado
   // (DESIGN.md §192) esta sala ECOA: recolher o dado parado com a face DE NOVO na mão deixa o eco (engine/eco.ts). As salas do capítulo 3 em diante
   eco?: boolean;
+  // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
+  // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala
+  ecoTut?: boolean;
   // (DESIGN.md §184, só com ?painel=1) AUTO-MIRA: false = desligada na sala inteira; ou os parâmetros dela aqui (raio em m, ângulo em graus).
   // Alvos: os `sockets` com r > 0 e sem `autoAim: false`, os objetos com `userData.alvos` (casas de lousa, placas) e estes `alvos()` (locais)
   autoAim?: false | { raio?: number; ang?: number };

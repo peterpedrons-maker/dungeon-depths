@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211** | |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162 | |
-| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
+| interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
 | os três idiomas | §98 | |
 | desempenho | §102, §104, §106 | |
@@ -11134,3 +11134,19 @@ lá fora (justo o momento do Eco: escolher o DE NOVO com o dado numa placa), a m
   o dado na mão (Peso → DE NOVO → Fogo seguido) e lá fora (DE NOVO, Fogo).
 
 **Pedido do Pedro (15/12): o símbolo grande embaixo SAIU.** Era redundante com a plaquinha do canto; fica só a plaquinha (a face na mão e, menor, a do dado lá fora). Saíram `ui/FaceCall.tsx`, o CSS `.facecall` e o `glyphImage`/`glowImage` de `facechip.ts`.
+
+## 219. O tutorial guiado do Eco na Vertigem e o recolher que diz «deixa o eco» (15/12)
+
+Pedido do Pedro (tarefa pequena, sem mexer em puzzle): na Vertigem (a 1ª sala do capítulo 3), **só até o 1º eco do jogador**, uma plaquinha
+dourada grande no alto da tela (o estilo do aviso «Aperte J», §183; a mira e o alvo ficam livres) guia um passo de cada vez, seguindo o estado
+REAL do dado (`frame.ts`, `Room.ecoTut`; a passagem fica em `dieFaceStore.tut`): **a)** dado na mão, ou parado fora de uma placa, ou lá fora com
+outra face: «Ponha o dado de Peso numa placa» (tecla de posicionar no PC; «botão POSICIONAR» no celular); **b)** o Peso parado numa placa e outra
+face na mão: «Gire o dado até o DE NOVO» (a tecla 1 ou a roda do mouse; «botão GIRAR»), e a plaquinha da face pulsa; **c)** o DE NOVO na mão:
+«Recolha o dado» (E; «botão RECOLHER»). Em voo, posicionando ou voltando, fica o passo de antes (nada pisca). Quando o 1º eco nasce na sala, o
+marco `ecoTut` vai para o salvamento (`progress.ts`), o aviso some para sempre e o jogador pensa «Ficou uma cópia.» (`ctx.say`). Fora de ordem
+ou já sabendo, ele só acompanha; não bloqueia nada e some em cena, conversa, caderno, menu, lousa-painel e na legenda da sala. No link de teste
+(`?cap3=1&ir=vertigem`) os marcos ficam só na memória, então o tutorial aparece toda vez. **Reforço em qualquer sala que ecoa:** com o dado
+PARADO lá fora e o DE NOVO na mão, o botão de recolher do celular ganha a 2ª linha «DEIXA O ECO» e, no PC (que não tem botão), uma plaquinha
+«[E] Recolher (deixa o eco)» aparece ao lado da plaquinha da face. Nenhuma regra, solução ou tempo mudou. Textos nos três idiomas (o DE NOVO é
+AGAIN em inglês, como no léxico, e DE NUEVO em espanhol). Conferido: tsc, build, `npm run verificar` (sem `--tudo`), `verify_i18n`,
+`verify_c3_vertigem`; no navegador, PC 1280 × 720 e celular 844 × 390 com toque, os três passos, o eco, o pensamento e o aviso que não volta.

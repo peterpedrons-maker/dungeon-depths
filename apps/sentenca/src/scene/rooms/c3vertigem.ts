@@ -511,6 +511,7 @@ export function buildC3Vertigem(ctx: Ctx): Room {
   return {
     chapter: 3,
     eco: true,
+    ecoTut: true, // (§219) o tutorial guiado do Eco: os passos na tela até o 1º eco (frame.ts)
     name: 'Vertigem',
     subtitle: T('O vento vem de baixo.', 'The wind comes from below.', 'El viento viene de abajo.'), // (narrador, 13/12: o clima da borda; nada do que fazer)
     theme: 'eco',
@@ -614,6 +615,8 @@ export function buildC3Vertigem(ctx: Ctx): Room {
           olhou = true;
           ctx.say([{ who: 'thought', text: T('Luz, lá no fim. Longe demais.', 'Light, at the far end. Too far.', 'Luz, allá al fondo. Demasiado lejos.') }], { block: false });
         }
+        // (§219) O 1º ECO DO JOGO nasceu aqui: o tutorial guiado acaba (o marco fica no salvamento; o aviso não volta) e o jogador pensa
+        if (ctx.eco.here && ctx.milestone('ecoTut')) ctx.say([{ who: 'thought', text: T('Ficou uma cópia.', 'A copy stayed behind.', 'Se quedó una copia.') }], { block: false });
         // passou pela porta (no corredor dela): a sala está resolvida; a porta e a ponte ficam (a volta pelo capítulo)
         if (!solved && doorK > 0.85 && p.x > X1 + 0.3 && Math.abs(p.z - ex.at) < 1.2) {
           solved = true;
