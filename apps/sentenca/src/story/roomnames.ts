@@ -72,6 +72,7 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Sempre Embaixo da Luz': T('Sempre Embaixo da Luz', 'Always Under the Light', 'Siempre Debajo de la Luz'), // (s14; DESIGN.md §214; docs/NOMES_SALAS.md: a mesma tradução do relato, rima com o Poço)
   'Sozinha': T('Sozinha', 'Alone', 'Sola'), // (s15; DESIGN.md §216; docs/NOMES_SALAS.md)
   'Encharcada': T('Encharcada', 'Soaked', 'Empapada'), // (s16; DESIGN.md §215; docs/NOMES_SALAS.md)
+  'Todos Contra Mim': T('Todos Contra Mim', 'All Against Me', 'Todos Contra Mí'), // (s17, o fim do capítulo 3 e o altar da Troca; DESIGN.md §217; docs/NOMES_SALAS.md)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

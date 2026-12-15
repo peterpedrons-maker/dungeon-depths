@@ -194,6 +194,16 @@ e o console MAIS, MENOS, ABRIR: o console gira tudo o que está em pé, o Peso n
 no telhado barra a luz e o eco não; ABRIR: a Casa só abre o céu para a luz que chega ao disco. Faixa 4, 1 em ~37 mil; colisão sem buraco.
 **Falta:** a arte (cenógrafo: o frio, a rocha, a tampa do furo, a luz que anda), a legenda (narrador), os sons (sonoplasta), o Pedro andar nela.
 
+**Feito (14/12, DESIGN §217): a s17 «Todos Contra Mim», o fim do capítulo 3, só com `?cap3=1`** (`rooms/c3todoscontramim.ts`; PUZZLES.md Sala 61;
+`verify_c3_todoscontramim`; link `?cap3=1&ir=todoscontramim`). O tribunal dos ecos: sete testemunhas em cadeiras que giram com o Peso na placa;
+cada uma ergue a chama quando VÊ ACONTECER o que olha (o braseiro pegar fogo: viu; outra testemunha erguer: repetiu, o boato); a porta pede
+«TODOS VER VOCÊ ACENDER BRASEIRO ▢» com o nome a giz. O eco segura a cadeira e o dado acende de novo, cinco vezes, na ordem de quem olha quem
+(C, F, B, A, G; o braseiro QUATRO). Faixa 4 (nota 14), 1 em ~47,8 milhões ao acaso. Depois, **o altar da Troca** (o altar do Eco com opções:
+a linha 3 a giz, o EM VEZ DE no nicho, os pares CONFIRMADO · VERDADE e BOATO · MENTIRA; o marco `troca`, a face 4) e **o fecho do capítulo 3**
+(a porta oeste: «TRÊS · As Testemunhas» com a linha 3 por cima da imagem e a tela de fim; o capítulo 4 ainda não existe). **Falta:** a arte
+(cenógrafo: o tribunal, a cadeira do juiz, os fios do olhar, o corredor oeste), a legenda, a frase da porta e um pensamento no altar (narrador),
+os sons das cadeiras, das chamas e do boato (sonoplasta), o Pedro andar nela.
+
 **Feito (14/12, DESIGN §215): a s16 «Encharcada», a cisterna, só com `?cap3=1`** (`rooms/c3encharcada.ts`; PUZZLES.md Sala 60;
 `verify_c3_encharcada`; a água em `scene/encharcadaAgua.js`; link `?cap3=1&ir=encharcada`). Três bacias (4, 0, 2 marcas); as comportas IGUAL só se
 abrem à luz do braseiro delas, no fundo das bacias; o fogo do dado se afoga (e por isso mede), o do eco não (arde debaixo da água); o ralo de Peso leva

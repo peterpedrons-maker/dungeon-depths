@@ -16,7 +16,8 @@ import { Kit, worldBoxUV } from '../kit';
 import { makeInscription } from '../inscription';
 import { LINGER_MS } from '../../story/writing';
 import type { Box, Ctx, Interactable, Rect } from '../types';
-import { T } from '../../i18n';
+import type { Flag } from '../../story/progress';
+import { T, type Tx } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { ui } from '../../story/ui';
 import { tabuaMat } from './c2salao';
@@ -146,6 +147,15 @@ export interface AltarEcoOpts {
   h: number; // a altura do bloco (o tampo fica em h + 0,1)
   mat: THREE.Material;
   plate: THREE.Vector3; // a placa da porta (local, no chão): para onde o dado olha ao dizer «PLACA»
+  // (DESIGN.md §217) O MESMO RITUAL PARA OUTRA FACE: o altar da Troca, no fim do capítulo 3 («Todos Contra Mim», `c3todoscontramim.ts`), usa este
+  // altar com as opções abaixo. Sem elas, é o altar do Eco da Balança Grande, como sempre foi.
+  linha?: string[]; // a linha da acusação a giz no tampo (padrão: a linha 2)
+  glifo?: string; // o glifo da face nova, talhado no fundo do nicho (padrão: DE NOVO)
+  flag?: Flag; // o marco que libera a face (padrão: `eco`)
+  face?: number; // a face nova (padrão: 1, o Eco)
+  pensa?: Tx | null; // o pensamento depois de ler a linha (padrão: «Que crime?»; null = nenhum)
+  depois?: string; // o que o dado diz depois do caderno, olhando para `plate` (padrão: PLACA)
+  seed?: number; // (as sementes da escrita: outro altar, outra mão)
 }
 export type AltarEcoSt = 'sealed' | 'cracked' | 'pushing' | 'open' | 'ritual' | 'done';
 // a linha 2 da acusação (HISTORIA.md, parte C; chapters.ts): o cartão de fecho do capítulo 2 escreve a mesma
@@ -153,6 +163,13 @@ export const LINHA2 = ['pena', 'igual', 'crime', 'boato']; // i18n-ok (ids do l�
 
 export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   const { x0: X0, z: AZ, w: W, d: D, h: H, mat } = o;
+  const LINHA = o.linha ?? LINHA2;
+  const GLIFO = o.glifo ?? 'denovo'; // i18n-ok (id do léxico)
+  const FLAG: Flag = o.flag ?? 'eco';
+  const FACE = o.face ?? 1;
+  const PENSA = o.pensa === undefined ? T('Que crime?', 'What crime?', '¿Qué crimen?') : o.pensa;
+  const DEPOIS = o.depois ?? 'placa'; // i18n-ok (id do léxico)
+  const SEED = o.seed ?? 0;
   const XF = X0 + D; // a frente do bloco
   const ZA = AZ - W / 2;
   const ZB = AZ + W / 2;
@@ -222,7 +239,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   lineG.position.set(X0 + D / 2 + 0.06, TOP + 0.003, AZ);
   lineG.rotation.set(-Math.PI / 2, Math.PI / 2, 0, 'YXZ');
   kit.group.add(lineG);
-  const line = makeInscription(lineG, { words: LINHA2, x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.2, age: 0.08, seed: 2771, hidden: true, chalk: true }, []);
+  const line = makeInscription(lineG, { words: LINHA, x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.2, age: 0.08, seed: 2771 + SEED, hidden: true, chalk: true }, []);
   line.center.set(X0 + D / 2 + 0.06, TOP + 0.01, AZ);
   line.normal.set(1, 0, 0);
   line.chalk = true;
@@ -241,7 +258,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   dnG.position.set(DNX, OY0 + 0.004, AZ);
   dnG.rotation.set(-Math.PI / 2, Math.PI / 2, 0, 'YXZ');
   kit.group.add(dnG);
-  const denovo = makeInscription(dnG, { words: ['denovo'], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.22, age: 0.1, seed: 2781, hidden: true, frame: true }, []);
+  const denovo = makeInscription(dnG, { words: [GLIFO], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.22, age: 0.1, seed: 2781 + SEED, hidden: true, frame: true }, []);
   denovo.center.set(DNX, OY0 + 0.01, AZ);
   denovo.normal.set(0, 1, 0);
   kit.inscriptions.push(denovo);
@@ -370,7 +387,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   const sayPlate = (delay: number) => {
     call = 'idle';
     placaDita = true;
-    ctx.dieTalk([{ glyphs: ['placa'] }], { delay });
+    ctx.dieTalk([{ glyphs: [DEPOIS] }], { delay });
     ctx.dieLook(o.plate, 4);
     if (ctx.here()) ctx.lookAt(o.plate.clone().setY(0.4), 1.2);
     nudge = 22;
@@ -408,7 +425,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   // `solved`: a balança já foi aceita (num jogo carregado: o `skip` da sala). Com o Eco já ganho, o altar está aberto e vazio
   const begin = (solved: boolean) => {
     toSealed();
-    if (ctx.flag('eco')) {
+    if (ctx.flag(FLAG)) {
       toDone();
       placaDita = true; // (jogo carregado com o Eco: nada de fala nem de caderno; a placa já está em cima)
     } else if (solved) toCracked();
@@ -438,8 +455,8 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
       ctx.altar({
         at: NICHE_AT,
         n: new THREE.Vector3(1, 0, 0),
-        flag: 'eco',
-        face: 1,
+        flag: FLAG,
+        face: FACE,
         onPhase(p) {
           if (p === 'in') {
             st = 'ritual';
@@ -450,7 +467,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
             glowTo = 1;
             shake = 1.4;
             puff(16);
-            ctx.seen('denovo'); // (o glifo da face: §147; o marco `eco` já liberou a face neste instante)
+            ctx.seen(GLIFO); // (o glifo da face: §147; o marco `eco` já liberou a face neste instante)
           } else if (p === 'open') {
             slabTo = 0;
             glowTo = 0.5;
@@ -459,10 +476,10 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
             toDone();
             // o dado comemora a face nova e pede o caderno, como no Tribunal (§149); quando o balão termina, o botão do caderno pulsa
             call = 'talk';
-            const ms = ctx.dieTalk([{ glyphs: ['denovo'], joy: true }, { glyphs: ['denovo'] }, { glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }], { delay: 0.4, quiet: true });
+            const ms = ctx.dieTalk([{ glyphs: [GLIFO], joy: true }, { glyphs: [GLIFO] }, { glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }], { delay: 0.4, quiet: true });
             window.setTimeout(() => {
               if (call !== 'talk') return;
-              diary.setNewFace(1);
+              diary.setNewFace(FACE);
               call = 'wait';
               callT = 0;
             }, ms + 400);
@@ -557,7 +574,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
     // «Que crime?» (textos.md §5): a linha 2 lida, uma vez, sem travar, fora da cena e depois de o dado terminar de falar
     if (pensar && !pensou && line.read && st !== 'ritual' && !ctx.paused() && performance.now() > readyAt + 400) {
       pensou = true;
-      ctx.say([{ who: 'thought', text: T('Que crime?', 'What crime?', '¿Qué crimen?') }], { block: false });
+      if (PENSA) ctx.say([{ who: 'thought', text: PENSA }], { block: false });
     }
     // o caderno (§149): abriu na face nova → ao guardar, a PLACA; não abriu em ~10 s → a PLACA assim mesmo, uma vez só
     if (call === 'wait') {

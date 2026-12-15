@@ -488,6 +488,7 @@ JOGO3 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '14': ('Sempre Embaixo da Luz', 'S', (88.0, 124.0), (-5.5, 5.5, -9.0, 2.0), ('L', -4.0), ('F', 0.0)),  # (cenógrafo, §214: o fundo do poço; entra-se e sai-se a -44, o chão a -46)
     '15': ('Sozinha', 'S', (99.0, 136.5), (-3.5, 14.0, -9.0, 2.0), ('R', -3.5), ('F', 0.0)),  # (enigmista, §216: a máquina de espelhos; entra-se pelo norte, perto do furo, e sai-se pela parede oeste, na fileira dele)
     '16': ('Encharcada', 'W', (77.5, 140.0), (-5.5, 5.5, -17.5, 2.0), ('R', -11.5), ('F', 0.0)),  # (enigmista, §215: a cisterna; entra-se pelo leste, embaixo do furo, e sai-se pela parede norte, para a s17)
+    '17': ('Todos Contra Mim', 'N', (65.0, 129.0), (-7.0, 7.0, -23.0, 2.0), ('L', -17.0), ('F', 1.0)),  # (enigmista, §217: o tribunal dos ecos e o altar da Troca; entra-se pelo sul, da s16, e sai-se pela parede oeste, para o capítulo 4)
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO3.items():
     r = C3[k]

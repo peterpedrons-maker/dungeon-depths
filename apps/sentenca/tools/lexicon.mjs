@@ -56,7 +56,7 @@ W('lugar', 'lugar de', 'place of', 'mod', 4, { s: 1, l: [[5, 8], [8, 7]] });
 W('acender', 'acender', 'ignite', 'verbo', 1, { l: [[1, 6], [6, 8], [8, 1]] });
 W('igual', 'igual / pesar', 'equal / weigh', 'verbo', 1, { l: [[0, 2], [6, 8]] });
 W('denovo', 'de novo', 'again', 'verbo', 2, { l: [[0, 2], [2, 6], [6, 8]] });
-W('trocar', 'em vez de', 'instead of', 'verbo', 4, { l: [[0, 8], [2, 6]] });
+W('trocar', 'em vez de', 'instead of', 'verbo', 3, { l: [[0, 8], [2, 6]] }); // (o achado: o glifo da face da Troca, talhado no fundo do nicho do altar do fim do capítulo 3, «Todos Contra Mim»; DESIGN.md §217)
 W('seguir', 'então / seguir', 'then / follow', 'verbo', 5, { l: [[3, 5], [5, 1], [5, 7]] });
 W('atravessar', 'atravessar / não', 'cross / not', 'verbo', 6, { l: [[1, 7], [6, 2]] });
 // ── verbos gerais ──────────────────────────────────────────────────────

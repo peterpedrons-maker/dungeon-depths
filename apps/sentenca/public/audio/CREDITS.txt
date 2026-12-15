@@ -186,6 +186,16 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     ferro), as boias (as dobradiças de qubodup), as gotas e o dado do Contável caindo no
     pocinho (as gotas grandes de ceoxblackj, as pedras do rubberduck, a harpa e as cordas
     do FluidR3_GM) são misturas, no motor.
+  A sala 17 do capítulo 3, «Todos Contra Mim» (DESIGN.md §217), o tribunal dos ecos, só de
+  pacotes CC0 que já estavam aqui:
+  - A cadeira de pedra girando no disco e parando (trib_cadeira.mp3): os arrastos de
+    AntumDeluge (Scrapes: scrape-1 e scrape-2, bem mais lentos), a porta de pedra de
+    bonebrah (só o grave), a pancada grave e os grãos do 75 CC0 breaking/falling/hit
+    (rubberduck) e o pedregulho de themightyglider (Moving Boulder).
+  - A chama de pontos erguendo (trib_chama.mp3): o Fire Staff 2 da LEGIT Audio (a chama
+    parada, sem o golpe de acender) e dois estalos de lareira de fire-1.wav.
+  - O aceite (o grave surdo e a pedra assentando que o jogo já tinha, e o contrabaixo do
+    FluidR3_GM) e a porta oeste (a porta de pedra de sempre) são misturas, no motor.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

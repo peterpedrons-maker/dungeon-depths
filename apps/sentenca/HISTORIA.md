@@ -537,7 +537,18 @@ folhas muda.
 - **s14, respiro 3, um poço de eco:** a voz do Escrivão chega antes dele (`voce ler perg` em eco), e ele passa lá em cima.
 - **s15 a s16:** puzzles. Segredo: o eco de um Contável **antes da pergunta**, lançando um dado num pocinho, com o glifo LANÇAR na borda (1ª
   aparição de LANÇAR, por demonstração; G4).
-- **s17, o altar da Troca:** a linha 3.
+- **s17, o altar da Troca:** a linha 3. **Os textos (narrador, 14/12; `DESIGN.md` §217):** legenda «Todos sentados. Menos eu.» (o de pé num
+  tribunal); no aceite, quando as sete se viram e apontam, «Agora me olham.» (o avesso do «Nem me olham.» da s2); ao ler a linha 3, **«Nem lembro da
+  primeira vez.»** (a afirmação que responde ao «Que crime?» da linha 2; a leitura dele erra: ninguém acendeu a Casa antes do boato, B9, e a
+  «primeira vez» foi o capítulo 1, à vista); no caderno, a face 4: «Agora são quatro. / Outra pedra, outro símbolo.». A frase da porta, «TODOS VER
+  VOCÊ ACENDER BRASEIRO ▢», fica sem marca, como o «EU VER» da s12 (a Casa não confirma testemunho; o BOATO vem no altar). Força 0 (nada do Escrivão).
+
+  | pt | en | es |
+  |---|---|---|
+  | Todos sentados. Menos eu. | Everyone seated. Except me. | Todos sentados. Menos yo. |
+  | Agora me olham. | Now they look at me. | Ahora me miran. |
+  | Nem lembro da primeira vez. | I don't even remember the first time. | Ni me acuerdo de la primera vez. |
+  | Agora são quatro. / Outra pedra, outro símbolo. | Now there are four. / Another stone, another symbol. | Ahora son cuatro. / Otra piedra, otro símbolo. |
 - **Folhas (7):** 2 no caminho; 5 em segredos. Uma delas:
 
   | pt | en | es |

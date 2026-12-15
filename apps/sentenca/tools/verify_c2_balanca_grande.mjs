@@ -537,7 +537,10 @@ console.log('  (7) o fim do capítulo (o altar do Eco, a linha 2, a placa, a pas
   const ac = code(alt);
   const sc = code(src);
   // o altar
-  check(/ctx\.altar\(\{[\s\S]*?flag: 'eco',[\s\S]*?face: 1,/.test(ac) && /p === 'glow'[\s\S]*?ctx\.seen\('denovo'\)/.test(ac), 'o altar dá a face 1 (o marco `eco`, a cena do motor `ctx.altar`) e, no brilho, o DE NOVO entra no diário (o glifo da face)');
+  // (§217: o altar ganhou opções para o da Troca, no fim do capítulo 3; os padrões são os do Eco, e a Balança Grande não passa nenhuma delas)
+  const chamada = sc.slice(sc.indexOf('makeAltarEco(kit, ctx, {'), sc.indexOf('});', sc.indexOf('makeAltarEco(kit, ctx, {')));
+  const padrao = /const FLAG: Flag = o\.flag \?\? 'eco';/.test(ac) && /const FACE = o\.face \?\? 1;/.test(ac) && /const GLIFO = o\.glifo \?\? 'denovo';/.test(ac) && /const LINHA = o\.linha \?\? LINHA2;/.test(ac) && !/\b(flag|face|glifo|linha|pensa|depois):/.test(chamada);
+  check(padrao && /ctx\.altar\(\{[\s\S]*?flag: FLAG,[\s\S]*?face: FACE,/.test(ac) && /p === 'glow'[\s\S]*?ctx\.seen\(GLIFO\)/.test(ac), 'o altar dá a face 1 (o marco `eco`, a cena do motor `ctx.altar`) e, no brilho, o DE NOVO entra no diário (o glifo da face; os padrões do altar, que a Balança Grande não muda)');
   const fg = rd('../src/story/faceglyph.ts');
   const lex = JSON.parse(rd('../src/story/lexicon.json'));
   const LX = Array.isArray(lex) ? lex : Object.values(lex);
@@ -546,8 +549,8 @@ console.log('  (7) o fim do capítulo (o altar do Eco, a linha 2, a placa, a pas
   const l2 = ch.match(/\{ n: 2,[^}]*line: \[([^\]]*)\]/)?.[1].replace(/['\s]/g, '').split(',');
   const la = alt.match(/export const LINHA2 = \[([^\]]*)\]/)?.[1].replace(/['\s]/g, '').split(',');
   check(!!l2 && !!la && l2.join(' ') === la.join(' ') && la.join(' ') === 'pena igual crime boato', `a linha 2 do altar é a do cartão do capítulo 2 («${(la ?? []).join(' ').toUpperCase()}»)`);
-  check(/words: LINHA2,[^)]*hidden: true[^)]*chalk: true/.test(ac) && (ac.match(/showLine\(true\)/g) ?? []).length === 2 && /const toDone = \(\) => \{[\s\S]*?showLine\(true\)/.test(ac), 'a linha 2 é a giz e fica escondida até a pedra descer (ou o Eco já ganho): nunca se mistura com as frases do puzzle');
-  check(/makeInscription\(dnG, \{ words: \['denovo'\][^)]*hidden: true/.test(ac), 'o DE NOVO do nicho fica escondido atrás da pedra (a leitura não o pega através dela)');
+  check(/words: LINHA,[^)]*hidden: true[^)]*chalk: true/.test(ac) && (ac.match(/showLine\(true\)/g) ?? []).length === 2 && /const toDone = \(\) => \{[\s\S]*?showLine\(true\)/.test(ac), 'a linha 2 é a giz e fica escondida até a pedra descer (ou o Eco já ganho): nunca se mistura com as frases do puzzle');
+  check(/makeInscription\(dnG, \{ words: \[GLIFO\][^)]*hidden: true/.test(ac), 'o DE NOVO do nicho fica escondido atrás da pedra (a leitura não o pega através dela)');
   // o DE NOVO se vê DE PÉ: deitado no chão do nicho, entre a frente e o ponto em que o raio do olho (1,6 m), passando rente à borda de cima da boca,
   // bate no chão; quem está a 0,6 e a 1,3 m da frente (onde se age) vê o glifo inteiro
   {
@@ -555,7 +558,7 @@ console.log('  (7) o fim do capítulo (o altar do Eco, a linha 2, a placa, a pas
     const OW = num(/const OW = ([\d.]+);/);
     const OY0 = num(/const OY0 = ([\d.]+);/);
     const dn = num(/const DNX = X0 \+ ([\d.]+);/);
-    const sz = num(/words: \['denovo'\][^}]*size: ([\d.]+)/);
+    const sz = num(/words: \[GLIFO\][^}]*size: ([\d.]+)/);
     const D = SALA.altar.d;
     const OY1 = OY0 + OW;
     const half = (sz * (96 + 2 * 14)) / 96 / 2; // (o painel do glifo: a célula de 96 px e a margem de 14, glyphcell.ts)
@@ -570,13 +573,13 @@ console.log('  (7) o fim do capítulo (o altar do Eco, a linha 2, a placa, a pas
   check(!/door|sfx\('door'\)|doorK|plateOpen/.test(certo) && /doorK \+= \(\(plateOpen \? 1 : 0\) - doorK\)/.test(sc), 'a Casa aceitar a balança NÃO abre a porta (a frase dela acende, só): a porta segue `plateOpen`');
   check(/if \(!plateOpen && solved && altar\.done\(\)\) \{\s*plateOpen = true;/.test(sc) && /d\.face === 2 && onPlate\(\)/.test(sc) && /solved && altar\.done\(\) && altar\.placa\(\)/.test(sc), 'a porta abre com o dado de Peso parado na placa, e só com o Eco já ganho; a placa sobe do chão quando o dado diz «PLACA» (antes, escondida: não é peça do puzzle)');
   check(/exitReached: \(\) => solved && plateOpen && entrou/.test(sc) && /fecho: \{/.test(sc), 'a saída do capítulo pede a balança aceita e a porta aberta pela placa; a sala declara o `fecho` (o olhar e a balança que pende)');
-  check(/altar\.begin\(true\)/.test(sc.slice(sc.indexOf('skip() {'))) && /if \(ctx\.flag\('eco'\)\) \{\s*toDone\(\);/.test(ac) && /else if \(solved\) toCracked\(\)/.test(ac), 'o salvo guarda o meio: balança aceita sem o Eco = a pedra rachada à espera; com o Eco = o nicho aberto, a placa em cima, a porta aberta');
+  check(/altar\.begin\(true\)/.test(sc.slice(sc.indexOf('skip() {'))) && /if \(ctx\.flag\(FLAG\)\) \{\s*toDone\(\);/.test(ac) && /else if \(solved\) toCracked\(\)/.test(ac), 'o salvo guarda o meio: balança aceita sem o Eco = a pedra rachada à espera; com o Eco = o nicho aberto, a placa em cima, a porta aberta');
   // a passagem
   const fr = code(rd('../src/scene/engine/frame.ts'));
   const ps = code(rd('../src/scene/engine/passage.ts'));
   // (§191: o cartão por cima da imagem, `showCard`; sem a descida do capítulo 3 depois, ele fica e a tela de fim vem por cima; com ?cap3=1 a passagem
   // continua andando pela descida «Até a Rocha»)
-  check(/if \(fim2\) startPassage\('fim', 2\)/.test(fr) && /showCard\(n, 'close', stay\)/.test(ps) && /const stay = p\.mode === 'fim' && p\.cont < 0/.test(ps) && /fecho\?\.pende\?\.\(\)/.test(ps), 'pela porta, a passagem de fecho: a Casa pende, a balança oscila e volta ao IGUAL, o cartão «DOIS · A Medida» com a linha 2 por cima da imagem, e a tela de fim (sem o ?cap3=1; com ele, a descida do capítulo 3)');
+  check(/const fimCap = rooms\[cx\.curRoom\]\?\.fecho \? \(rooms\[cx\.curRoom\]\.chapter \?\? 2\) : 0;/.test(fr) && /if \(fim2\) startPassage\('fim', fimCap\)/.test(fr) && /chapter: 2,/.test(sc) && /showCard\(n, 'close', stay\)/.test(ps) && /const stay = p\.mode === 'fim' && p\.cont < 0/.test(ps) && /fecho\?\.pende\?\.\(\)/.test(ps), 'pela porta, a passagem de fecho: a Casa pende, a balança oscila e volta ao IGUAL, o cartão «DOIS · A Medida» com a linha 2 por cima da imagem, e a tela de fim (sem o ?cap3=1; com ele, a descida do capítulo 3)');
   // a geometria do altar e da placa
   const AL = SALA.altar;
   const S = SALA.sala;

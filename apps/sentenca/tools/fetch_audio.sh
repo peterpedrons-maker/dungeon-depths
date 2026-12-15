@@ -36,6 +36,10 @@
 # 13ª leva (a sala 16 do cap. 3, «Encharcada», DESIGN.md §215): nada novo para baixar. A água correndo e o fogo afogado saem da 1ª e da 2ª levas (os
 # laços de água e o passo molhado do rubberduck, os chiados de vapor, o Fire Staff da LEGIT Audio):
 #   python3 -I tools/build_audio.py <pasta> public/audio agua_corre afoga
+# 14ª leva (a sala 17 do cap. 3, «Todos Contra Mim», DESIGN.md §217): nada novo para baixar. A cadeira de pedra girando e parando e a chama de
+# pontos erguendo saem da 1ª e da 2ª levas (os arrastos de AntumDeluge, a porta de pedra de bonebrah, o pedregulho de themightyglider, as pancadas e
+# os grãos do rubberduck, o Fire Staff da LEGIT Audio, os estalos de fire-1.wav):
+#   python3 -I tools/build_audio.py <pasta> public/audio trib_cadeira trib_chama
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"

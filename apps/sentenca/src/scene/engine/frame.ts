@@ -810,13 +810,16 @@ export function createFrame(cx: FrameCtx) {
     if (!cx.complete && !cx.passage && (fimSala || cr?.demoEnd?.())) {
       cx.complete = true;
       // (com o capítulo 2 no jogo, a última sala é a Balança Grande: o fecho do capítulo 2, DESIGN.md §161; a Biblioteca, `demoEnd`, é só o fim)
-      const fim2 = CAP2 && !!rooms[cx.curRoom]?.fecho;
-      cx.gems = (diaryStore.get().gems ?? []).filter((g) => GEMS.some((x) => x.id === g && x.chapter === (fim2 ? 2 : 1))).length;
+      // (§217) o capítulo que fecha é o da sala do fecho: a Balança Grande fecha o 2; «Todos Contra Mim» (com ?cap3=1), o 3
+      const fimCap = rooms[cx.curRoom]?.fecho ? (rooms[cx.curRoom].chapter ?? 2) : 0;
+      const fim2 = CAP2 && fimCap >= 2;
+      cx.gems = (diaryStore.get().gems ?? []).filter((g) => GEMS.some((x) => x.id === g && x.chapter === (fim2 ? fimCap : 1))).length;
       progress.set('cap1'); // fim do capítulo 1: a tela inicial passa a mostrar o último lugar salvo
       if (fim2) progress.set('cap2');
+      if (fimCap >= 3) progress.set('cap3');
       cx.saveIn = 0.5;
       // (com o capítulo 2 no jogo, a passagem 1→2 já foi dada na entrada dele; no fim dele, a passagem de fecho 2→3, até o cartão e a tela de fim)
-      if (fim2) startPassage('fim', 2);
+      if (fim2) startPassage('fim', fimCap);
       else if (CAP2) opts.onComplete?.({ gem: cx.gems >= GEMS.filter((x) => x.chapter === 1).length, cap: 1 });
       else startPassage();
     }

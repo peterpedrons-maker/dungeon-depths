@@ -138,7 +138,12 @@ export type SfxName =
   // 'raloFecha' (a tampa de ferro do ralo, puxada pela corrente; e caindo de volta quando a bacia seca), 'afoga' (a água chega na cesta e afoga o
   // fogo do DADO: o do eco não se molha e não soa), 'boia' (o braço de uma boia começa a andar) e 'pocinho' (o segredo: o dado do Contável cai no
   // pocinho e LANÇAR acende). A água correndo é um laço (`aguaHold`), não um efeito
-  | 'cisterna';
+  | 'cisterna'
+  // A SALA 17, «Todos Contra Mim» (sonoplasta, DESIGN.md §217): O TRIBUNAL DOS ECOS, `key` = 'g' + i + ':' + cs (a cadeira i começa a girar no disco
+  // e gira por cs centésimos: pedra sobre pedra), 'v' + i + ':' + cs (no aceite, a cadeira i se vira para o jogador: o mesmo giro, mais lento e
+  // grave), 'a' + i (a cadeira i para: o baque surdo), 'chama' (uma testemunha ergue a chama de pontos: o MESMO som para quem viu e para quem
+  // repetiu, a cascata do boato é o mesmo som de testemunha em testemunha) e 'aceite' (a Casa aceitou: o peso da sala inteira por baixo das sete)
+  | 'tribunal';
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -170,7 +175,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 18;
+const AUDIO_VERSION = 19;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -199,6 +204,8 @@ const SFX_FILES = [
   'maq_giro', 'maq_tecla', 'maq_tampa',
   // a cisterna de «Encharcada» (DESIGN.md §215): a água correndo (laço) e o fogo do dado se afogando
   'agua_corre', 'afoga',
+  // o tribunal de «Todos Contra Mim» (DESIGN.md §217): a cadeira de pedra girando (e parando) e a chama de pontos erguendo
+  'trib_cadeira', 'trib_chama',
 ];
 // a altura de cada sino de «Domingo» (DESIGN.md §200): o 1 é o maior (Lá 3, a gravação como está), o 2 Dó, o 3 Mi, o 4 Sol. Terças empilhadas
 // (Lá menor com sétima, o tom da música do capítulo): nenhum par fica a menos de uma terça, e o tamanho de cada sino na viga pede quase isso
@@ -209,6 +216,8 @@ const DRIPS2 = [0, 0.7, 1.4, 2.1];
 const IRONS: [number, number][] = [[0, 1.5], [2.6, 1.0]];
 // as gotas do arquivo drip.mp3 (início em s; cada uma dura ~0,55 s)
 const DRIPS = [0, 0.6, 1.2, 1.8, 2.4, 3.0];
+// o baque da cadeira parando, no trib_cadeira.mp3 (o giro vai de 0 a 2,45 s)
+const TRIB_SEAT = 2.6;
 // a ordem é a de carregar: primeiro o que a tela inicial usa (ela pode ser a 1ª coisa que se ouve), depois o resto do jogo
 const INSTRUMENTS = ['orchestral_harp', 'celesta', 'voice_oohs', 'contrabass', 'cello', 'string_ensemble_1', 'choir_aahs', 'tubular_bells', 'glockenspiel', 'flute', 'timpani', 'blown_bottle', 'bassoon', 'french_horn', 'pizzicato_strings']; // (os três últimos: a música do capítulo 2, music2.ts)
 
@@ -1514,6 +1523,9 @@ export class Sfx {
       case 'cisterna':
         this.cisterna(key ?? '', v, pan);
         break;
+      case 'tribunal':
+        this.tribunal(key ?? '', v, pan);
+        break;
       case 'escrivao': {
         const p = Math.max(-1, Math.min(1, pan)) * 0.7;
         if (key === 'passo') {
@@ -2010,6 +2022,66 @@ export class Sfx {
         this.note('string_ensemble_1', 69, now + 0.3, 0.018 * v, { fadeIn: 0.5, hold: 0.3, fadeOut: 1.4, verb: 0.9, pan: p, toMusic: false });
         break;
       }
+    }
+  }
+  // O TRIBUNAL DE «TODOS CONTRA MIM» (§217). Nada diz se uma testemunha VIU ou REPETIU, nem se a sala está certa antes de a Casa julgar: a chama
+  // erguida é o mesmo sopro para as duas causas (e a cascata do boato é esse mesmo sopro passando de uma testemunha à outra, cada uma do lugar dela,
+  // de longe, quase só sala); a cadeira gira igual para onde quer que vá. O giro é cortado no tempo dele (a sala diz quanto), uma voz por cadeira
+  // (um giro novo, a placa solta no meio, toma o lugar do que ela ainda soava); o baque de parar é a 2ª parte do mesmo arquivo (TRIB_SEAT).
+  // O ACEITE: as sete se viram para o jogador ao mesmo tempo (os sete giros, mais lentos e graves, cada um do lado da sua cadeira, e cada uma
+  // assentando quando chega), e por baixo o peso da sala (o grave surdo lá no fundo, a rocha assentando) e o contrabaixo num Lá bem grave, a oitava
+  // de baixo do violoncelo do «resolvido» que toca junto: o mais forte do capítulo, só com pedra e uma nota
+  private tribV: ({ s: AudioBufferSourceNode; g: GainNode } | null)[] = [];
+  private tribChamaAt = -9;
+  private tribunal(key: string, v: number, pan: number) {
+    const ac = this.ac;
+    if (!ac) return;
+    const now = ac.currentTime;
+    const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+    const corta = (i: number, t: number) => {
+      const o = this.tribV[i];
+      if (!o) return;
+      holdParam(o.g.gain, now);
+      o.g.gain.linearRampToValueAtTime(0, now + t);
+      try {
+        o.s.stop(now + t + 0.02);
+      } catch {
+        /* (já tinha acabado) */
+      }
+      this.tribV[i] = null;
+    };
+    const kind = key.charAt(0);
+    if (key === 'chama') {
+      if (now - this.tribChamaAt < 0.07) return; // (várias no mesmo instante: um sopro só)
+      this.tribChamaAt = now;
+      this.sample('trib_chama', 0.3 * v, 1, 0, 0.6, p, 3600, 0, 0, true);
+    } else if (key === 'aceite') {
+      this.duckMusic(0.3, 3.5, 2.5);
+      this.duckUntil = Math.max(this.duckUntil, now + 3.5);
+      this.sample('boom', 0.42 * v, 0.6, 0.1, 0.8, 0, 240, 0, 0, true);
+      this.sample('settle', 0.26 * v, 0.62, 0.9, 0.6, 0, 1300);
+      this.note('contrabass', 33, now + 0.3, 0.1 * v, { fadeIn: 0.9, hold: 0.6, fadeOut: 1.8, verb: 0.8, toMusic: false });
+    } else if (kind === 'g' || kind === 'v') {
+      const [i, cs] = key.slice(1).split(':').map(Number);
+      if (!(i >= 0)) return;
+      const lento = kind === 'v';
+      const dur = Math.max(0.3, Math.min(lento ? 2.6 : 2.3, (cs || 60) / 100));
+      corta(i, 0.06);
+      const vol = (lento ? 0.4 : 0.5) * v;
+      const r = this.sample('trib_cadeira', vol, lento ? 0.86 : 1, 0, 0.4, p, lento ? 1700 : 2600);
+      if (!r) return;
+      holdParam(r.g.gain, now);
+      r.g.gain.setValueAtTime(vol, now + Math.max(0.1, dur - 0.18));
+      r.g.gain.linearRampToValueAtTime(0, now + dur + 0.05);
+      r.s.stop(now + dur + 0.08);
+      this.tribV[i] = r;
+      r.s.onended = () => {
+        if (this.tribV[i]?.s === r.s) this.tribV[i] = null;
+      };
+    } else if (kind === 'a') {
+      const i = Number(key.slice(1)) || 0;
+      corta(i, 0.05);
+      this.sample('trib_cadeira', 0.6 * v, 1, 0, 0.4, p, 0, TRIB_SEAT, 0.5);
     }
   }
   // A ÁGUA CORRENDO (§215): a sala chama a cada quadro em que a água anda (`ctx.agua`): 'comporta' (de uma bacia para a outra) ou 'ralo' (a bacia

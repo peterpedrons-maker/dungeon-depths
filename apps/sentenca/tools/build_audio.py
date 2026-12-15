@@ -857,6 +857,37 @@ if want('afoga'):
     suck = fade(rd(fst(11), 0, 0.6, 'highpass=f=80')[::-1].copy(), 0.2, 0.02)
     wr(cut(mix((nrm(slap), 0, -6), (nrm(hiss), 0.02, 0), (nrm(tail), 0.3, -6), (nrm(last), 0.7, -12), (nrm(suck), 0.05, -10)), 2.0, 0.5), 'afoga', peak=-3)
 
+# 14ª leva (cap. 3, «Todos Contra Mim», DESIGN.md §217): O TRIBUNAL DOS ECOS. Nada novo para baixar: pedra e fogo das levas 1 e 2 (os arrastos de
+# AntumDeluge, a porta de pedra de bonebrah, o pedregulho de themightyglider, as pancadas e os grãos do rubberduck, o Fire Staff da LEGIT Audio, os
+# estalos de lareira de fire-1.wav).
+# A CADEIRA DE PEDRA GIRANDO NO DISCO (um arquivo, duas partes): em 0 o GIRO (~2,45 s, o motor corta no tempo do giro, de 0,6 a 2 s): pedra sobre
+# pedra, o disco raspando no aro (dois arrastos de AntumDeluge, bem mais lentos e sem o agudo, emendados) com o peso da cadeira por baixo (a porta
+# de pedra de bonebrah, só o grave) e a aspereza da volta (o arrasto pulsa devagar, as irregularidades do disco); em 2,6 s o ASSENTA (~0,5 s): a
+# cadeira para, um baque surdo de pedra (a pancada grave do rubberduck, mais lenta), o grave do pedregulho e uns grãos
+if want('trib_cadeira'):
+    sa = rmsn(rd(p('scrape-1.ogg'), 0.12, 0.9, rate(0.62, 'highpass=f=60,lowpass=f=2000')))
+    sb = rmsn(rd(p('scrape-2.ogg'), 0.18, 0.85, rate(0.6, 'highpass=f=60,lowpass=f=1800')))
+    scr = level(xcat([sa, sb], 0.35), 0.4, 0.6)
+    scr = tremolo(scr, 2.6, 0.3)
+    mass = rmsn(rd(p('stone_door.ogg'), 0.15, 1.25, rate(0.68, 'highpass=f=35,lowpass=f=520')))
+    mass = level(mass, 0.4, 0.7)
+    G = 2.45
+    grind = mix((nrm(scr), 0, 0), (nrm(mass), 0.02, -5))[:int(G * SR)]
+    grind = fade(grind, 0.06, 0.3)
+    thud = fade(atk(rd(f'{BF}/bfh1_hit_02.ogg', af=rate(0.78, 'highpass=f=45,lowpass=f=1300'))), 0, 0.25)[:int(0.5 * SR)]
+    body = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=280')), 0.003, 0.2)[:int(0.35 * SR)]
+    grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_04.ogg', af=rate(1.3, 'highpass=f=900,lowpass=f=6000'))), 0, 0.1)[:int(0.3 * SR)]
+    seat = cut(mix((nrm(thud), 0, 0), (nrm(body), 0, -7), (nrm(grit), 0.05, -24)), 0.5, 0.2)
+    wr(mix((nrm(grind), 0, -1), (nrm(seat), 2.6, 0)), 'trib_cadeira', peak=-3)
+# A CHAMA DE PONTOS ERGUENDO (~1,1 s): a mão da testemunha sobe e a língua de fogo dela cresce: o sopro de uma chama parada (o Fire Staff 2 da
+# LEGIT Audio, que cresce devagar, sem o golpe de acender), sem o grave e o agudo, entrando de mansinho e indo embora; dois estalos pequenos de
+# lareira. O MESMO som para quem VIU e para quem REPETIU (o boato): o som não diz qual
+if want('trib_chama'):
+    breath = level(rd(fst(2), 0.25, 1.15, rate(0.92, 'highpass=f=220,lowpass=f=3800')), 0.15, 0.5)  # (a chama tremula menos: ela sobe, não sopra)
+    breath = (breath * np.interp(np.arange(len(breath)) / SR, [0, 0.28, 0.6, len(breath) / SR], [0, 1, 0.8, 0])).astype(np.float32)
+    snap = lambda t0: fade(rd(p('fire-1.wav'), t0 - 0.006, 0.07, 'highpass=f=1200,lowpass=f=7000'), 0.002, 0.04)
+    wr(cut(mix((nrm(breath), 0, 0), (nrm(snap(0.509)), 0.3, -17), (nrm(snap(0.798)), 0.62, -20)), 1.1, 0.3), 'trib_chama', peak=-3)
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 60),          # C2..C4  graves longos

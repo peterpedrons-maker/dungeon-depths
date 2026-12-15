@@ -73,6 +73,11 @@ const CAP3 = [
   // O SEGREDO: LANÇAR (léxico: cap. 3, IR + DADO), talhado na boca do pocinho, acende quando o eco do Contável lança o dado na água (a demonstração;
   // HISTORIA.md G4, a 1ª das três)
   { sala: 's16 Encharcada', mostra: [...m('efeito', 'igual'), ...m('frase', 'igual'), ...m('rotulo', 'menos'), ...m('demo', 'lancar')], exige: [] },
+  // s17 Todos Contra Mim (DESIGN.md §217): a frase da porta «TODOS VER VOCÊ ACENDER BRASEIRO ▢» é EXIGIDA (ela diz o que a Casa pede: as sete VIRAM o
+  // braseiro nomeado pegar fogo), e o nome a giz é um dos números talhados nos marcos dos braseiros (DOIS, QUATRO, CINCO: rótulos). Depois do aceite,
+  // no altar, os ACHADOS (não exigidos): a linha 3 a giz, o EM VEZ DE no fundo do nicho (a face nova, o efeito do altar) e os pares CONFIRMADO ·
+  // VERDADE e BOATO · MENTIRA (a moldura ⊓ em volta da marca: MENTIRA se deduz do par; HISTORIA.md F3)
+  { sala: 's17 Todos Contra Mim', mostra: [...m('frase', 'todos', 'ver', 'voce', 'acender', 'brasa'), ...m('rotulo', 'n2', 'n4', 'n5'), ...m('frase', 'voce', 'acender', 'denovo', 'boato'), ...m('efeito', 'trocar'), ...m('deducao', 'mentira'), ...m('frase', 'conf', 'verdade', 'boato')], exige: ['todos', 'ver', 'voce', 'acender', 'brasa', 'n2', 'n4', 'n5'] },
 ];
 let ok = true;
 const vistos = new Map();

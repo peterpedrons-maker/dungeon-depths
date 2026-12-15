@@ -476,6 +476,9 @@ export function createDiaryBook(env: BookEnv) {
     // (o Eco, no altar da Balança Grande, DESIGN.md §161; narrador, 06/12: a 2ª linha repete a forma da do Peso, um eco da frase, e liga o glifo
     // novo ao único lugar onde o jogador o viu, o chão do nicho que a pedra escondia; docs/cap2/textos.md §5)
     1: [Tr('Agora são três.', 'Now there are three.', 'Ahora son tres.'), Tr('O símbolo que acendeu atrás da pedra.', 'The symbol that lit up behind the stone.', 'El símbolo que se encendió detrás de la piedra.')],
+    // (a Troca, no altar de «Todos Contra Mim», DESIGN.md §217; narrador, 14/12: conta, como as outras; a 2ª linha volta ao lugar da do Eco e só
+    // constata que é outro, sem traduzir o EM VEZ DE nem dizer o que a face faz)
+    4: [Tr('Agora são quatro.', 'Now there are four.', 'Ahora son cuatro.'), Tr('Outra pedra, outro símbolo.', 'Another stone, another symbol.', 'Otra piedra, otro símbolo.')],
   };
   let faceThink: { n: number; wait: number } | null = null; // abriu na face nova: o pensamento sai ~0,6 s depois de a página assentar
   // fase: idle (sem tutorial) · intro · pick (no índice, esperando o toque na parte) · go (indo até a folha) · say (pensando) · task · back (voltando

@@ -44,6 +44,7 @@ import { buildC3NoFundo } from '../rooms/c3nofundo';
 import { buildC3SempreEmbaixo } from '../rooms/c3sempreembaixo';
 import { buildC3Sozinha } from '../rooms/c3sozinha';
 import { buildC3Encharcada } from '../rooms/c3encharcada';
+import { buildC3TodosContraMim } from '../rooms/c3todoscontramim';
 import { buildC2Descida } from '../rooms/c2descida';
 import { buildLab } from '../rooms/lab';
 import { buildVitrine } from '../rooms/vitrine';
@@ -156,6 +157,7 @@ function MAIN_BUILDERS(): RoomBuilder[] {
     ...(CAP3 ? [buildC3SempreEmbaixo] : []), // RESPIRO 3 do capítulo 3 (sem puzzle). SEMPRE EMBAIXO DA LUZ: o fundo do poço do eco, o tambor de cantaria e a coluna do furo do meio da face 5; a voz do Escrivão chega antes, em eco (VOCÊ LER ?), e ele atravessa a ponte lá em cima; a folha no caminho (DESIGN.md §214)
     ...(CAP3 ? [buildC3Sozinha] : []), // FAIXA 4. SOZINHA (Peso + Eco; máquina, a luz do furo: a ideia 1 do Pedro): oito pilares de espelho numa grade e o console MAIS, MENOS, ABRIR; o console gira tudo o que está em pé (o receptor sempre), o Peso no telhado afunda o pilar (não gira, a luz passa por cima); o dado no telhado barra a luz, o eco não; ABRIR: a Casa só abre o céu para a luz que chega ao disco da porta (DESIGN.md §216)
     ...(CAP3 ? [buildC3Encharcada] : []), // FAIXA 4. ENCHARCADA (Fogo + Peso + Eco; máquina, a água; DEPOIS da s15 «Sozinha», que entra ANTES desta linha): a cisterna de três bacias; as comportas IGUAL só se abrem à luz do braseiro delas, no fundo; o fogo do dado se afoga (mede), o do eco não; o ralo de Peso leva a água que não volta; o Peso em J julga as três boias (DESIGN.md §215)
+    ...(CAP3 ? [buildC3TodosContraMim] : []), // FIM DO CAPÍTULO 3 (faixa 4). TODOS CONTRA MIM (Fogo + Peso + Eco + giz; a porta-puzzle e o tribunal dos ecos): sete testemunhas em cadeiras que giram com o Peso na placa; cada uma ergue a chama quando VÊ ACONTECER o que olha (o braseiro pegar fogo: viu; outra testemunha erguer: repetiu, o boato); a porta pede «TODOS VER VOCÊ ACENDER BRASEIRO ▢» com o nome a giz; o eco segura a cadeira e o dado acende de novo, na ordem de quem olha quem; depois, o altar da Troca e a linha 3 (DESIGN.md §217)
     // Reserva (fora do jogo por ora): vestibulo.ts v3 (Os Quatro) e FIRE_ORDEM (A Ordem), que as novas 3 e 5 substituem; room1.ts (A Entrada, cena do
     // Escrivão que dá o giz), vestibulo.ts v4 (A Lacuna), room2.ts (O Selo), room3.ts (O Salão das Brasas), room4.ts (O Mirante); FIRE_SEGREDO
     // (A Confirmação, Mastermind) em fireRooms.ts; lab.ts (A Placa que Julga). Usam Peso e giz, que só chegam no capítulo 2 (o Peso no fim do 1, no Tribunal; o giz no meio do 2).

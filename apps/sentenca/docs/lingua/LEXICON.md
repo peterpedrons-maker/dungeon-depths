@@ -44,7 +44,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | acender | acender | ignite | 1 | puzzle | símbolo próprio |
 | igual | igual / pesar | equal / weigh | 1 | puzzle | símbolo próprio |
 | denovo | de novo | again | 2 | puzzle | símbolo próprio |
-| trocar | em vez de | instead of | 4 | puzzle | símbolo próprio |
+| trocar | em vez de | instead of | 3 | puzzle | símbolo próprio |
 | seguir | então / seguir | then / follow | 5 | puzzle | símbolo próprio |
 | atravessar | atravessar / não | cross / not | 6 | puzzle | símbolo próprio |
 | ver | ver | see | 3 | puzzle | símbolo próprio |

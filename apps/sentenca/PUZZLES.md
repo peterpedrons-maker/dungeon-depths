@@ -2059,6 +2059,58 @@ num dos três pratos.
   caminhadas, os pesos, os giros, o escuro). Quem não traça a luz e prova as combinações retas: ~51 h. O elo mais fraco: quem achou os dois
   caminhos e não pensou que o dado barra monta a tentadora (os dois jeitos) e a certa com o dado em P5: ~3 a 6 min, depois de ter feito quase tudo.
 - **Palavras:** MAIS, MENOS e ABRIR (do cap. 1), talhadas em cima das teclas; o efeito mostra o que querem dizer. Nenhuma palavra nova.
+### Sala 61 (cap. 3, s17) — Todos Contra Mim — FIM DO CAPÍTULO 3, faixa 4 (a porta-puzzle e o tribunal dos ecos; Fogo, Peso, Eco e giz; `tools/verify_c3_todoscontramim.mjs`; `rooms/c3todoscontramim.ts`; o altar em `rooms/c2altareco.ts`; DESIGN.md §217)
+- **A sala:** o tribunal do fundo, embaixo da Varanda. **Sete testemunhas** (ecos mudos) sentadas em **cadeiras de pedra que giram** num disco. Cada
+  uma olha e aponta para uma coisa (um fio de pontos sai dos olhos dela até ela): um braseiro ou outra testemunha. Ao lado de cada cadeira, uma
+  **placa**: com o Peso nela (o dado ou o eco dele) a cadeira gira e a testemunha passa a olhar outra coisa. **Três braseiros** de vigília (ardem
+  enquanto o dado de Fogo, ou o eco dele, está na cesta), cada um com o nome talhado num marco baixo: **QUATRO** (perto do fundo, à esquerda),
+  **DOIS** (logo depois da entrada) e **CINCO** (à direita, na frente). Na parede da esquerda, ao sul da porta, a frase da porta: **«TODOS VER VOCÊ
+  ACENDER BRASEIRO ▢»**; a última casa é uma casa de pontos, para o giz. No fundo à esquerda, depois da porta, um altar de pedra escura.
+- **As testemunhas** (de quem entra; o que olha parada → o que olha com a placa pesada):
+  - **a da frente, no meio** (E): QUATRO → DOIS;
+  - **a da frente à esquerda** (D): QUATRO → a da frente (E);
+  - **a da esquerda** (G): CINCO → QUATRO;
+  - **a do meio** (A): a da esquerda (G) → QUATRO;
+  - **a da direita** (B): a do meio (A) → QUATRO;
+  - **a do fundo, no meio** (F): a da direita (B) → QUATRO;
+  - **a do fundo à direita** (C): a da frente à esquerda (D) → QUATRO.
+- **As regras (nenhuma escrita; tudo se vê acontecer):**
+  - quando o que uma testemunha olha **pega fogo** (o dado de Fogo entra na cesta de um braseiro apagado), ela **viu**: ergue uma chama de pontos e
+    fica com ela erguida;
+  - quando a testemunha que ela olha **ergue a chama**, ela **repete** (o boato): ergue também, e o boato corre de uma para a outra;
+  - o que já está aceso, ou já erguido, ela **não vê acontecer**: virar a cadeira para um fogo que já arde não faz nada. O eco nascendo num braseiro
+    aceso não acende nada.
+- **O julgamento:** **«Tentar abrir»** a porta. A Casa lê o nome escrito na casa e as sete: abre se **todas viram** o braseiro do nome pegar fogo
+  (nenhuma só repetiu, nenhuma viu outro); senão, **a Casa recusa** (o escuro; as chamas apagam, as cadeiras voltam, o giz da casa sai, o eco se
+  desfaz).
+- **Como se pensa:**
+  1. A porta pede que todas **vejam** o mesmo braseiro. As placas mostram para onde cada cadeira gira: cinco giram para o QUATRO; a da frente olha
+     o QUATRO parada e a da frente à esquerda também. O DOIS só a da frente o olha (virada); o CINCO, só a da esquerda (parada). **Só o QUATRO** é
+     olhado por todas, numa das duas posições.
+  2. O dado é quem acende; enquanto ele está na cesta, só o **eco** pode segurar uma placa. Então cada acendimento vira **uma** cadeira, e o fogo
+     tem de **apagar e pegar de novo** para a próxima (o eco no braseiro não serve: o que já arde ninguém vê acontecer).
+  3. A ordem é a do boato, ao contrário: **quem olha outra testemunha tem de ver antes dela erguer**. A do fundo à direita (C) olha a da frente à
+     esquerda (D), que vê o QUATRO parada: C tem de estar virada já no **primeiro** fogo. A do fundo no meio (F) olha a da direita (B), que olha a
+     do meio (A), que olha a da esquerda (G): **F, depois B, depois A, depois G**.
+- **Solução:**
+  1. Com o **Peso**, ponha o dado na placa de **C** (a do fundo à direita); escolha **DE NOVO** e **recolha**: o eco segura a cadeira virada para o
+     QUATRO.
+  2. Com o **Fogo**, ponha o dado no **QUATRO**: C, D e E veem. **Recolha** (com o Fogo na mão): o QUATRO apaga.
+  3. **Peso** na placa de **F**, **DE NOVO** e recolher (o eco passa para F; C volta); **Fogo** no QUATRO: F vê. Recolha.
+  4. O mesmo com **B**; depois com **A**; depois com **G** (cada vez: Peso na placa, DE NOVO e recolher, Fogo no QUATRO, recolher).
+  5. Escreva **QUATRO** (os quatro cantos) na casa da frase da porta e **tente abrir**.
+- **A ideia:** «quem ergueu viu» cai: acender o CINCO e o QUATRO, sem virar ninguém, ergue as sete chamas (todos contra mim), mas só duas viram o
+  QUATRO, e a Casa recusa. «A testemunha vê o que arde» cai: o hábito do capítulo (o eco mantém o fogo, o dado faz o resto) não ergue ninguém. O
+  eco segura a cadeira, e o dado **acende de novo**, cinco vezes, na ordem de quem olha quem.
+- **Custo de chutar:** a Casa pode ser perguntada sobre 170 estados das sete × 6 escritas na casa (1 em 1020); um programa ao acaso de cinco
+  acendimentos é aceito 1 vez em ~47,8 milhões; o testador ideal que não lê, ~1,2 milhão de horas. O elo mais fraco: quem entendeu as três regras e
+  o braseiro, mas não pensa a ordem, acha por tentativa em ~12 tentativas (~20 min), depois de ter feito o grosso do pensar (~40 min).
+- **Palavras:** exige TODOS, VER, VOCÊ, ACENDER, BRASEIRO e os números DOIS, QUATRO e CINCO (todos de antes; os números são os nomes nos marcos).
+- **O altar da Troca (depois do aceite):** a porta não abre; as sete se viram para o jogador e apontam, e a pedra do altar racha. **Empurrar a
+  pedra**: no tampo, a giz, a **linha 3** («VOCÊ ACENDER DE NOVO BOATO»); no fundo do nicho, o glifo da face nova (**EM VEZ DE**); na parede, em cima
+  do altar, **CONFIRMADO · VERDADE** e **BOATO · MENTIRA** (o achado de MENTIRA). **Pôr o dado**: ele volta com a **face 4, a Troca**, e diz
+  «PORTA»: a porta abre. Passando por ela, o fecho do capítulo 3 («TRÊS · As Testemunhas», com a linha 3) e a tela de fim (o capítulo 4 ainda não
+  existe).
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

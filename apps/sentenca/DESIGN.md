@@ -34,7 +34,7 @@ substituir uma antiga.
 | o capítulo 1 (a lista e a curva) | §52, §91, §93, §121; **o fim do capítulo 1 duro (o Claustro, a Memória e o Tribunal com `?duro=1`): §163; a arte delas: §163.1** | §21, §38 |
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
-| o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)** | |
+| o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -10958,6 +10958,121 @@ furo. Saíram o `piece` da tecla (o «passo certo», que tocava a cada toque), o
 
 **Decisão do Pedro (14/12), sons das salas 14 a 16:** ficam os três detalhes que o sonoplasta propôs: a nota do tubo no vento da s14, o grão que cai quando o Escrivão se inclina sobre o vão (s14) e as notas de harpa quando a luz passa pelos espelhos da s15.
 
+## 217. Todos Contra Mim: a s17 do capítulo 3, o tribunal dos ecos, o altar da Troca e o fecho do capítulo (enigmista, 14/12)
+
+**O pedido.** A s17 «Todos Contra Mim», a última do capítulo 3, na planta aprovada (`docs/cap3/planta.md`: o fundo, chão a -44, 14 × 25 m, teto a
+-34,5; «porta-puzzle e o tribunal dos ecos», as ideias 18 e 19 de `docs/IDEIAS_PUZZLES.md`, com todas as faces; a sala mais difícil do capítulo; a
+entrada da s16 pelo sul, a saída para o capítulo 4 pela parede oeste, a -44), com o altar da Troca e a linha 3 (HISTORIA.md F3), e o MENTIRA no
+altar junto de VERDADE. Atrás de `?cap3=1` (link `?cap3=1&ir=todoscontramim`).
+
+**A sala** (`rooms/c3todoscontramim.ts`; PUZZLES.md Sala 61; `tools/verify_c3_todoscontramim.mjs`):
+- **Sete testemunhas** (ecos mudos) sentadas em **cadeiras de pedra que giram** num disco; cada uma olha (e aponta) para uma coisa, um braseiro ou
+  outra testemunha, e um **fio de pontos** corre dos olhos dela até o que ela olha (só com a cadeira parada). Ao lado de cada cadeira, uma
+  **placa** ligada ao disco por uma barra de ferro: com o Peso nela (o dado ou o eco), a cadeira gira e a testemunha olha outra coisa.
+- **Três braseiros de vigília** com o nome num marco baixo (QUATRO, DOIS, CINCO). Na parede oeste, ao sul da porta, a frase da porta **«TODOS VER
+  VOCÊ ACENDER BRASEIRO ▢»**; a casa é de pontos (o giz escreve o nome: o número depois da coisa é nome, LINGUA.md).
+- **A regra (nenhuma escrita):** quando o que uma testemunha olha **pega fogo** (o dado de Fogo entra na cesta apagada), ela **VIU** e ergue uma
+  chama de pontos; quando a testemunha que ela olha **ergue**, ela **REPETE** (o boato), em cascata. O que já arde, ou já está erguido, ela **não vê
+  acontecer**. A conta é feita no instante do acontecimento, com as cadeiras como estão (`pegouFogo`); só a imagem vem depois (0,55 s para quem viu,
+  0,85 s a cada passo do boato), para ninguém «correr na frente do boato» com a mão.
+- **O julgamento:** «Tentar abrir» a porta. Abre se a casa diz o nome de um braseiro e as sete VIRAM esse braseiro pegar fogo; senão, `ctx.recusa()`
+  (as chamas apagam, as cadeiras voltam, os braseiros apagam, o giz da casa sai, o eco se desfaz).
+- **A solução:** QUATRO na casa; cinco acendimentos do QUATRO, cada um com o **eco segurando uma placa** e o dado acendendo: C (no primeiro), F, B, A,
+  G (as letras do bloco `SALA`; PUZZLES.md as nomeia pelo lugar). Entre um e outro o dado sai (o fogo apaga) e o eco passa para a placa seguinte.
+
+**A ideia (o que cai):**
+1. **«Quem ergueu viu.»** O primeiro gesto natural (acender braseiros) faz o boato correr: acender o CINCO e o QUATRO, sem virar ninguém, ergue as sete
+   chamas (todos contra mim), e a Casa recusa: só duas viram o QUATRO. A frase da porta diz VER; quem repetiu olhava outra testemunha.
+2. **«A testemunha vê o que arde.»** O hábito do capítulo (s2, s3, s12, s16: o eco mantém o fogo e o dado faz o resto) não ergue ninguém: virar a
+   cadeira para um fogo aceso não é ver acontecer. O eco passa a segurar a **cadeira**, e o dado **acende de novo** (cinco vezes: a linha 3, «VOCÊ
+   ACENDER DE NOVO», feita com as mãos; o jogo não diz).
+3. **A ordem do boato, ao contrário:** quem olha uma testemunha tem de ver antes de ela erguer. C olha D, que vê o QUATRO parada: C virada já no
+   primeiro fogo (o eco na placa ANTES de o dado acender). F olha B, que olha A, que olha G: F, B, A, G.
+- **Não repete:** a s3 e a s6 eram testemunhas que contam ou afirmam o que veem (o jogador confere); aqui elas **reagem** ao que o jogador faz, e o
+  boato é a peça. A s8 era a porta-painel de ligar pontos; aqui a porta é uma frase que a sala tem de tornar verdade. A s12 contava o que a Casa vê
+  (a porta iluminada); aqui é o que cada testemunha vê, e o que ela vê a outra fazer.
+
+**A prova** (`node tools/verify_c3_todoscontramim.mjs`: OK, < 1 s): (1) a leitura: nada a menos de 1,23 m de um fio de olhar, nenhum outro objeto a
+menos de 14,5° do alvo visto da testemunha, toda cadeira gira 49° ou mais, as placas fora dos fios (1,03 m), a frase, o altar e a porta com a frente
+livre. (2) O modelo no nível das ações (o dado, o eco, as placas, os três braseiros; 519 estados): com o nome QUATRO, o plano mais curto tem 19 ações
+e é **um só**; com DOIS ou CINCO, **nenhum** plano é aceito (a sala inteira); a ordem dos acendimentos é **uma só** (CDE · F · B · A · G). (3) As
+ideias: CINCO e QUATRO sem virar ninguém ergue as sete, só duas viram; o eco no fogo não ergue ninguém novo; com o eco só nos braseiros, nenhum
+plano; acender o QUATRO primeiro, sem nada virado, já estraga (C repete); a ordem ao contrário estraga; sem o boato haveria 720 ordens (é ele que
+fixa a ordem); cada testemunha olha o QUATRO numa das duas posições, e o DOIS e o CINCO não são olhados por seis delas.
+
+**Na régua** (`docs/DIFICULDADE.md`): I 3 (duas suposições caem, «quem ergueu viu» e «a testemunha vê o que arde», e o eco muda de papel) · O 3 (o
+objetivo se lê na porta, o que a sala é não: cadeiras, placas, quem olha quem e o boato) · M 3 (um laço: o eco segura a cadeira enquanto o dado
+acende, e cada acendimento obriga o eco a mudar; o boato faz um acendimento mexer no seguinte; o giz nomeia) · Inf 2 (para onde cada cadeira gira
+só se vê com o peso nela; a regra só se vê acontecer) · F 3 → **nota 14, faixa 4**. **L1:** a Casa pode ser perguntada sobre 170 estados × 6
+escritas (p1 = 1 em 1020); um programa ao acaso de cinco acendimentos é aceito 1 vez em ~47,8 milhões; o testador ideal que não lê, ~1,2 milhão de
+horas; pensar ~40 min. **O elo fraco (registrado):** quem entendeu as três regras e o braseiro, mas não pensa a ordem, acha por tentativa (ele vê
+na hora quem repetiu) em ~12 tentativas, ~20 min, depois de ter feito o grosso do pensar. **L2:** «Tentar abrir» só abre ou recusa; as chamas e as
+cadeiras são a resposta do mundo ao que o jogador fez, nunca ao julgamento. **L3:** o recomeço volta ao começo (no navegador, `recusas().difere` =
+false).
+
+**O altar da Troca e o fecho do capítulo 3 (o padrão do altar do Eco, §161):**
+- `rooms/c2altareco.ts` ganhou opções (`linha`, `glifo`, `flag`, `face`, `pensa`, `depois`, `seed`); sem elas é o altar da Balança Grande como era. Na
+  s17 o altar fica na parede oeste, ao norte da porta: no aceite, a porta NÃO abre; as sete se viram para o jogador e apontam (os fios do olhar vêm
+  todos para ele), e a pedra racha. Empurrada: a **linha 3 a giz** no tampo («VOCÊ ACENDER DE NOVO BOATO»), o **EM VEZ DE** no fundo do nicho e, na
+  parede em cima, **CONFIRMADO · VERDADE** e **BOATO · MENTIRA** (a moldura ⊓ em volta da marca: o achado de MENTIRA, como ficou combinado em F3;
+  escondidos até a pedra abrir). «Pôr o dado»: o ritual do motor com o marco **`troca`** e a **face 4**; o dado comemora (EM VEZ DE · EM VEZ DE ·
+  VOCÊ ABRIR LIVRO), o caderno abre nas faces e, ao fechar, ele diz **PORTA** olhando para ela: a porta abre.
+- **O motor:** `story/progress.ts` (os marcos `troca` e `cap3`; a face 4 liberada pelo `troca`); `story/faceglyph.ts` (a face 4 mostra EM VEZ DE);
+  `tools/lexicon.mjs` (TROCAR passa para o capítulo 3, o do achado, como o DE NOVO ficou no 2); `engine/frame.ts` (a sala do fecho diz o capítulo que
+  fecha: a Balança Grande o 2, «Todos Contra Mim» o 3; marca `cap3`); `engine/passage.ts` (no fecho do 3, a face da Troca na mão).
+- **A porta oeste (o capítulo 4 não existe):** como a porta do fim do capítulo 2 antes do 3: o corredor curto atrás dela acaba na luz (`connected:
+  false`); um passo dentro dele e vem o **fecho** (a forma `'fim'` de `engine/passage.ts`, sem tela preta, §191): o olhar volta para o tribunal, a
+  Casa pende (as chamas balançam), «TRÊS · As Testemunhas» com a linha 3 a giz por cima da imagem, e a tela de fim por cima dele. Quando o capítulo
+  4 existir, a descida dele entra depois desta sala, como a «Até a Rocha» entrou depois da Balança Grande.
+- A face 4 ainda não faz nada (como o Eco no fim do capítulo 2): o dado com ela é um dado comum até o capítulo 4.
+
+**No jogo:** `planta_cap3.py` (`JOGO3['17']`: giro N, origem (65; 129), caixa −7..7 × −23..2, a porta na parede da esquerda em z = −17, a entrada em
+x = 1) e o `planta_cap3.json` regravado («batem com a planta»); `constants.ts` (depois da s16); `roomnames.ts` (Todos Contra Mim · All Against Me ·
+Todos Contra Mí, de `docs/NOMES_SALAS.md`); `verify_c3_vocabulario` (a s17 exige TODOS, VER, VOCÊ, ACENDER, BRASEIRO e os números dos marcos; os
+achados do altar).
+
+**Conferido:** `verify_c3_todoscontramim` (novo), `verify_c3_vocabulario`, `verify_c2_balanca_grande` (as checagens do altar passaram a ler as opções e
+conferem que a Balança Grande usa os padrões; a do fecho lê o capítulo da sala), `verify_i18n`, `planta_cap3.py --checar`, `npx tsc`, `npm run
+verificar` sem `--tudo` (tudo certo) e a colisão (`verify_colisao --cap3 --sala 61`, como se encontra e `--resolvidas`: nenhum buraco; o rodapé das
+paredes compridas ganhou caixa). No navegador (`?cap3=1&ir=todoscontramim`), no PC (960 × 540) e no celular (844 × 390, toque), com os ganchos de
+teste: o hábito (CINCO e QUATRO acesos, as sete erguem, QUATRO a giz na casa, «Tentar abrir»: a recusa, tudo de volta, `recusas().difere` = false);
+o eco no fogo e o dado virando a cadeira (ninguém ergue); a solução (C, F, B, A, G, cada um com o eco na placa e o dado no QUATRO; as sete VIRAM);
+o aceite (as sete se viram e apontam, a pedra racha); o altar (empurrar, a linha 3 no tampo, o EM VEZ DE no nicho, os pares na parede; pôr o dado: o
+marco `troca` e a face 4 na mão); o caderno aberto e fechado, «PORTA» e a porta abrindo; um passo no corredor: o fecho, o cartão «TRÊS · As
+Testemunhas» com a linha 3 por cima da imagem, a tela de fim e o marco `cap3`. Sem erro no console. (Com o link `?ir=`, uma pergunta do dado das salas
+puladas pode vir na primeira calma depois do altar e segurar o «PORTA» até ser respondida: é do link de teste, não da sala.) Um gancho só de
+desenvolvimento, `__todosAceita()`, põe a sala no aceite (para testar o altar e o fecho sem refazer o puzzle). As estatísticas ganharam
+`fim-capitulo-3` (`story/stats.ts`, `App.tsx`).
+
+**Para o cenógrafo:** a sala está funcional (cadeiras de pedra num disco com a seta de ferro, aros, placas e barras, braseiros de vigília com marcos,
+a frase com a faixa lavrada, a cornija, teto de rocha, quatro lanternas frias). O que falta: a obra cedendo para a rocha acima da cornija; o tribunal
+(a cadeira vazia do juiz na parede norte, o desgaste em volta das cadeiras, o pó de quem olhou muito tempo); os fios do olhar (hoje pontos que correm,
+`opacity` 0,42; legíveis de qualquer lugar; de longe, da entrada, os sete somam numa linha clara); a chama de pontos erguida; o corredor da porta oeste (hoje a luz do
+`connected: false`: a rocha das cavernas do capítulo 4, sem tela preta). **Não mexer:** o bloco `SALA` (as posições: o verificador mede a leitura de
+cada olhar), o giro das cadeiras, a regra e os tempos.
+**Para o narrador:** a legenda (provisória: «Sete cadeiras. Ninguém de pé.» · «Seven chairs. Nobody standing.» · «Siete sillas. Nadie de pie.»); a
+frase da porta (`TODOS VER VOCÊ ACENDER BRASEIRO ▢`); o pensamento depois da linha 3 no altar (hoje nenhum, `pensa: null`); se quiser, um pensamento
+quando as sete se viram para ele (sem dizer por quê). Conferir a força 0 da cena (ninguém ali é o Escrivão; nada de «era ela»).
+**Feito (narrador, 14/12):** legenda «Todos sentados. Menos eu.» · «Everyone seated. Except me.» · «Todos sentados. Menos yo.»; no aceite, 0,8 s depois,
+«Agora me olham.» · «Now they look at me.» · «Ahora me miran.» (o avesso do «Nem me olham.» da s2); na linha 3 (`pensa`), «Nem lembro da primeira
+vez.» · «I don't even remember the first time.» · «Ni me acuerdo de la primera vez.»; no caderno, na face 4 (`FACE_THOUGHT[4]`), «Agora são quatro.» ·
+«Outra pedra, outro símbolo.» (e en/es). A frase da porta fica como está, sem marca (como o «EU VER» da s12: a Casa não confirma testemunho; a marca
+da cena é o BOATO da linha 3, ao lado dos pares); as falas do dado no altar, o cartão «TRÊS · As Testemunhas» e a tela de fim ficam (o padrão dos
+fechos 1 e 2). Força 0 em tudo. HISTORIA.md F3.
+**Para o sonoplasta:** a cadeira girando (hoje `maquina`/`giro`), a chama erguida (hoje `ecoFala`/`ponto`), o aceite (hoje `casaRisco`), o boato
+correndo de uma para outra; o altar e o fecho já usam os sons do altar do Eco e da passagem.
+**A arte (cenógrafo, 15/12):** acima da cornija a ROCHA (as quatro paredes avançando ~0,5 m conforme sobem e o teto bruto, 1,3 m mais baixo junto das
+paredes compridas; a rocha da sala um tom acima, e uma luz fria fraca no alto, sem fonte, a primeira que o celular deixa de fora); no fundo, o
+ESTRADO com a CADEIRA DO JUIZ, vazia, de pedra lavrada contra a rocha viva entre dois pilares, com a teia e a lanterna fria do meio da parede agora
+pendurada em cima dela; na entrada, a BARRA do julgado (parapeito de balaústres com o vão de 4 m do caminho); no canto nordeste a rocha desceu sobre
+a cornija (os dois pedaços caídos, o entulho, a gota e a poça, com o som pela conta de `gotasBatem`); o gasto do chão no tom frio; a porta oeste
+acaba numa BOCA DE ROCHA baixa e torta (a luz do fim entra por ela; sem forma redonda nem ponta, que liam como um vulto). Os FIOS DO OLHAR: um ponto
+parado a cada ~20 cm, somados, e um pulso que corre dos olhos para o alvo (lê como linha e diz quem olha quem; de longe os sete somam numa linha
+clara, sem estourar em branco); a CHAMA DE PONTOS com 34 pontos e 0,44 m (pé morno, ponta palha, nunca dourada). Nada perto de um olhar (tudo a 2,5 m
+ou mais de cadeiras, braseiros e placas) e o bloco `SALA` intocado: `verify_c3_todoscontramim` OK, colisão da sala 61 (como se encontra e
+`--resolvidas`) sem buraco. O fim com o caderno fechado: o «PORTA» vem sozinho ~10 s de calma depois do «VOCÊ ABRIR LIVRO» e a porta abre; com o
+link `?ir=` uma pergunta do dado de sala pulada chega ~1 s depois e segura o relógio até ser respondida (respondida, o «PORTA» vem ~9 s depois).
+
 ## 218. A face escolhida sempre à vista: a plaquinha da face e a troca mais clara (cenógrafo, 14/12)
 
 **O pedido (Pedro):** ao girar o dado (sair do Fogo para o Peso, e daí para o DE NOVO), o jogo tem de deixar claro qual face está na mão, sobretudo
@@ -10994,4 +11109,16 @@ lá fora (justo o momento do Eco: escolher o DE NOVO com o dado numa placa), a m
   mas no dado 3D eles se confundem de longe. Uma cor mais pesada para o Peso (um bronze acinzentado) ajudaria, e mexe no dado inteiro. (2) uma
   marca pequena do eco que existe (pontos de luz ao lado da plaquinha) ajudaria a lembrar «tenho um eco segurando aquela placa», mas mostra o
   estado do puzzle fora da sala; ficou de fora.
+- **O símbolo da troca, embaixo (pedido do Pedro, 14/12):** além da plaquinha do canto, a cada troca de face o **glifo da face nova aparece grande,
+  centralizado na parte de baixo da tela** (`ui/FaceCall.tsx`; a pintura em `glyphImage`/`glowImage` de `ui/facechip.ts`; estilos `.facecall` no fim
+  de `ui/story.css`), com o dado na mão ou lá fora. É o MESMO glifo da plaquinha (a mesma máscara de 26 pixels e o mesmo material de cada face),
+  só que sem a pedra, contornado de tinta e com um brilho pontilhado na cor da face colado ao traço; 4 px de tela por pixel da arte no PC (~90 px de
+  glifo), 3 px no celular. Fica acima do aviso de ação e do lugar da caixa de conversa (PC a 23 % da altura; celular a 24 %, e acima do aviso
+  quando há um), longe dos botões. Entra em 0,15 s (com a assinatura da face: o Fogo tremula no brilho, o Peso cai e bate, o Eco pulsa duas vezes),
+  fica até ~0,8 s e some até 1,1 s; uma troca seguida o substitui na hora. A face selada não chama nada (só o tremor da plaquinha). Aparece onde a
+  plaquinha aparece (também na lousa-painel); nunca em cenas, menus, caderno, giz na mão ou conversa. «Reduzir o movimento» tira o salto e a
+  queda (só aparece e some); «Reduzir clarões» deixa o brilho baixo e parado, sem o clarão da entrada. Nenhum texto novo, nenhuma regra mudou.
+  Conferido: tsc, build, `npm run verificar` (sem `--tudo`); no navegador, PC 1280 × 720 e celular 844 × 390 com toque, em Vertigem, trocando com
+  o dado na mão (Peso → DE NOVO → Fogo seguido) e lá fora (DE NOVO, Fogo).
 
+**Pedido do Pedro (15/12): o símbolo grande embaixo SAIU.** Era redundante com a plaquinha do canto; fica só a plaquinha (a face na mão e, menor, a do dado lá fora). Saíram `ui/FaceCall.tsx`, o CSS `.facecall` e o `glyphImage`/`glowImage` de `facechip.ts`.

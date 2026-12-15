@@ -245,7 +245,7 @@ export function createPassage(cx: PassageCtx) {
     };
     // a face do Peso na mão (sem legenda: a cena é muda); no fecho do capítulo 2, a do Eco (a face do capítulo que vem)
     once('face', 0.6, () => {
-      const f = p.mode === 'fim' && fimN === 2 ? 1 : 2;
+      const f = p.mode !== 'fim' ? 2 : fimN === 2 ? 1 : fimN === 3 ? 4 : 2; // (§217: no fecho do capítulo 3, a da Troca)
       if (cx.hasDie && FACES[f - 1]?.unlocked && cx.face !== f) cx.applyFace(f);
     });
     if (p.mode === 'fim') {

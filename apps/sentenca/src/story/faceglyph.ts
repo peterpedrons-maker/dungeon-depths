@@ -5,7 +5,7 @@
 import { FACES } from '../faces';
 import type { DiaryState } from './diary';
 
-export const FACE_WORD: Record<number, string> = { 3: 'acender', 2: 'igual', 1: 'denovo' }; // i18n-ok (ids do léxico)
+export const FACE_WORD: Record<number, string> = { 3: 'acender', 2: 'igual', 1: 'denovo', 4: 'trocar' }; // i18n-ok (ids do léxico) (a Troca, EM VEZ DE: o glifo talhado no altar do fim do capítulo 3, DESIGN.md §217)
 
 // a palavra (id do léxico) que a face n mostra agora, ou null (face selada, sem palavra, ou palavra ainda não vista)
 export function faceWord(n: number, d: DiaryState): string | null {
