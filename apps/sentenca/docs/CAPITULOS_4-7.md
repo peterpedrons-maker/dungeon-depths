@@ -410,6 +410,21 @@ Total continua 174; nenhuma palavra nova. Cada achado novo entra num `verify_c4_
 
 ## 6. Decisões para o Pedro
 
+**Decisões do Pedro (16/12, respostas a D1, D4 e D5):**
+- **D1, a cidade dos ecos: APROVADA.** Os moradores são os outros condenados, que cumpriram e ficaram; cada eco repete o último dia dele. É o
+  respiro do capítulo 4.
+- **D4, nada se fecha: APROVADA, e com uma estrutura de HUBS.** Até o jogador chegar ao Juiz e decidir, qualquer parte do jogo continua
+  acessível. Mas nada de ligar tudo direto à Biblioteca (ficaria forçado). Dois centros:
+  - a **Biblioteca** é o centro dos capítulos 1, 2 e 3 (como já é: o térreo no meio do cap. 1, o contrapeso no cap. 2, o alçapão do cap. 3);
+  - a **cidade dos ecos** é o centro dos capítulos 4, 5 e 6: fica perto de uma entrada do cap. 4 e tem um acesso à Biblioteca (um elevador ou
+    parecido, a decidir na planta do cap. 4); os capítulos 5 e 6 ligam de volta à cidade, não à Biblioteca.
+  As plantas dos capítulos 4, 5 e 6 nascem com essas ligações.
+- **D5, a luz do capítulo 7 pelo furo do UM: o Pedro aponta o problema** — o chão do Poço é sólido, a luz não passaria. A saída que ele propõe: o
+  chão do Poço ter uma **GRADE** (um ralo de ferro, «como um esgoto») por onde a luz desce até lá embaixo. Proposta do coordenador: uma grade
+  redonda no meio do chão do Poço, embaixo do disco de luz, com a pedra em volta; o jogador acorda ao lado dela; no capítulo 7, de baixo, a coluna
+  de luz atravessa a grade até a sala do Juiz. Feita já agora, ela vira um prenúncio desde o primeiro minuto. **Aguarda o «pode» do Pedro** (muda a
+  sala de abertura, a tela inicial e a cena do dado caindo).
+
 - **D1. A cidade dos que ficaram** (cap. 4, s10): os Contáveis chamados que cumpriram e ficaram, repetindo o dia a dia em ecos, com a mesa de lance
   vazia sob um furo. É material novo de história (quem são aqueles ecos).
 - **D2. A folha da chave (p22).** Recomendo: o Museu dos Nomes, na Biblioteca, com o Peso, achável pela volta da s10 do cap. 3, antes do Arquivo do
