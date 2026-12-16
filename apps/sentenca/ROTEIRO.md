@@ -259,6 +259,12 @@ jogando e os relatórios de erro do aparelho dele.
 - **A ÁGUA (Pedro, 16/12; não feita ainda):** hoje há água parada (cisterna, poças, chão encharcado, escorridos, gotas) e a água que sobe e desce
   da s16 «Encharcada». FALTA: pisar na água (o passo que espirra, o som e o anel na superfície) e água CORRENTE (um córrego/canal). Proposta: o
   canal que atravessa a cidade dos ecos (os carregadores de água entre os ecos) e os passos na água onde houver poça.
+- **O CAMINHO DA ÁGUA no capítulo 4 (Pedro aprovou, 16/12; entra na planta do cap. 4):** a água tem origem e destino. (1) A chuva dos furos se
+  infiltra na rocha (no cap. 2 já é a poça sob o furo); (2) num ABISMO, ela sai por uma fenda alta e cai: a sala de passagem cinematográfica,
+  o jogador atravessa uma PONTE com a cachoeira de um lado e o rio embaixo, a névoa subindo e um feixe de furo atravessando o vapor; (3) o rio
+  vira o CANAL da cidade dos ecos (a cidade nasceu junto da água; ecos carregando água); (4) depois da cidade, a água desce para o escuro, rumo
+  ao cap. 5 (o som da queda lá embaixo diz quanto falta). O som guia: ouve-se a cachoeira antes de vê-la. No motor: planos com a textura
+  correndo, poucas partículas de névoa, som em laço; cuidado com camadas transparentes no celular.
 - **O MUNDO EM DUAS METADES (Pedro, 16/12; regra no CLAUDE.md):** capítulos 1–3 e 4–7; só se monta a metade do jogador; cruzar só pela
   passagem 3→4 e pelo elevador cidade dos ecos ↔ Biblioteca; o carregamento é a própria viagem, nunca uma tela de load. Entra na planta do
   capítulo 4 e o motor é feito antes da 1ª sala do capítulo 4.
