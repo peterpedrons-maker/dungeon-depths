@@ -309,8 +309,8 @@ jogando e os relatórios de erro do aparelho dele.
   UMA POR TRECHO DE FALA, com o quadro tirado no momento exato daquelas falas (no Poço: o Escrivão lá em cima com as falas dele; o dado no chão
   com as dele). Momento sem fala (o dado caindo) não vira página. Quadros carregam só ao abrir a página.
   O protótipo da 1ª história (`?vitrine=conto`, 16/12): quatro quadros riscados (a cidade; a Casa; o lance; o pouso), legenda «VIVER TODOS
-  CONTÁVEIS MEMÓRIA · CONTÁVEIS FAZER UM GRANDE CASA MEMÓRIA · LANÇAR ALGUÉM MEMÓRIA · UM DOIS TRÊS POUSAR CONFIRMADO» (texto final é do
-  narrador). Cuidado (HISTORIA G3): desenhar a Casa com as faces de um dado entrega o final secreto; decidir com o Pedro.
+  CONTÁVEIS MEMÓRIA · CONTÁVEIS FAZER UM GRANDE CASA MEMÓRIA · CASA JULGAR ALGUÉM MEMÓRIA · CASA DIZER VERDADE CONFIRMADO» (sem LANÇAR, o segredo; texto final é do
+  narrador). A Casa desenhada como dado FICA (Pedro, 16/12: quem descobre o segredo aqui procurou e merece). No jogo: anotações grandes e o desenho mais lento.
   **AS HISTÓRIAS EM ORDEM (proposta do coordenador sobre a ideia do Pedro, 16/12; aguarda o Pedro):** seis, como as faces; todas feitas no
   motor (ecos encenando, o Contador contando números), sem texto corrido:
   1. cap. 4, 1ª chegada (sem sino): a cidade no dia a dia, cada eco no seu ofício — como era a vida dos Contáveis;

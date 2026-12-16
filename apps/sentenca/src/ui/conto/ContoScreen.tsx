@@ -182,7 +182,7 @@ export default function ContoScreen() {
           const s = typeof n === 'string' ? n : tx(n);
           if (!w.said || !s) return null;
           return (
-            <span key={`${i}-${w.id}`} className="gnote" style={{ position: 'absolute', left: `${w.x * 100}%`, top: `${w.y * 100}%`, transform: 'translateX(-50%)', marginTop: 4, maxWidth: `calc(${w.span * 100}vw - 6px)`, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, animation: 'tagin 0.25s steps(3) both', textShadow: '2px 2px 0 #05040a' }}>
+            <span key={`${i}-${w.id}`} className="gnote" style={{ fontSize: 'clamp(15px, 1.9vw, 28px)', position: 'absolute', left: `${w.x * 100}%`, top: `${w.y * 100}%`, transform: 'translateX(-50%)', marginTop: 4, maxWidth: `calc(${w.span * 100}vw - 6px)`, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, animation: 'tagin 0.25s steps(3) both', textShadow: '2px 2px 0 #05040a' }}>
               {s}
             </span>
           );

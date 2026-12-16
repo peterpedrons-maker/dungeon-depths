@@ -495,10 +495,10 @@ const Q4: CItem[] = [
 
 // as legendas (o que o Contador diz: números e poucas palavras; ids do léxico). Texto final do narrador
 export const FRAMES: CFrame[] = [
-  { items: Q1, line: ['viver', 'todos', 'contaveis', 'mem'], draw: 8.5 }, // VIVER TODOS CONTÁVEIS MEMÓRIA: «todos os Contáveis viviam»
-  { items: Q2, line: ['contaveis', 'fazer', 'n1', 'grande', 'casa', 'mem'], draw: 6.5 }, // CONTÁVEIS FAZER UM GRANDE CASA MEMÓRIA: «os Contáveis fizeram uma Casa grande»
-  { items: Q3, line: ['lancar', 'alguem', 'mem'], draw: 6.5 }, // LANÇAR ALGUÉM MEMÓRIA: «lançavam alguém»
-  { items: Q4, line: ['n1', 'n2', 'n3', 'pousar', 'conf'], draw: 6 }, // UM DOIS TRÊS POUSAR CONFIRMADO: «um, dois, três: pousou, confirmado»
+  { items: Q1, line: ['viver', 'todos', 'contaveis', 'mem'], draw: 14 }, // VIVER TODOS CONTÁVEIS MEMÓRIA: «todos os Contáveis viviam»
+  { items: Q2, line: ['contaveis', 'fazer', 'n1', 'grande', 'casa', 'mem'], draw: 11 }, // CONTÁVEIS FAZER UM GRANDE CASA MEMÓRIA: «os Contáveis fizeram uma Casa grande»
+  { items: Q3, line: ['casa', 'julgar', 'alguem', 'mem'], draw: 11 }, // CASA JULGAR ALGUÉM MEMÓRIA: «a Casa julgava alguém» (LANÇAR não: é o segredo do cap. 3)
+  { items: Q4, line: ['casa', 'dizer', 'verdade', 'conf'], draw: 10 }, // CASA DIZER VERDADE CONFIRMADO: «a Casa dizia a verdade» (só palavras dos caps. 1 a 3)
 ];
 
 // ── O QUE O JOGADOR SABE (simulado; no jogo seriam as anotações DELE no caderno, `diary.notes`, DESIGN.md §101). O jogo nunca traduz: embaixo
@@ -522,20 +522,20 @@ const CERTAS: Record<string, Tx | string> = {
   n3: '3', // i18n-ok
   grande: T('grande', 'big', 'grande'),
   casa: T('casa', 'house', 'casa'),
-  lancar: T('lançar', 'throw', 'lanzar'),
+  julgar: T('julgar', 'judge', 'juzgar'),
   alguem: T('alguém', 'someone', 'alguien'),
-  pousar: T('pousar', 'land', 'posarse'),
+  dizer: T('dizer', 'say', 'decir'),
+  verdade: T('verdade', 'truth', 'verdad'),
   conf: T('confirmado', 'confirmed', 'confirmado'),
 };
 // o jogador no fim do capítulo 3: as palavras do léxico até o capítulo 3 (VIVER é do 6: fica sem nada), uma ou outra com a dúvida dele;
-// LANÇAR é o segredo da s15 do capítulo 3: quem achou anotou do jeito que entendeu
+// (LANÇAR, o segredo do capítulo 3, não entra no conto: Pedro, 16/12)
 const CAP3: Record<string, Tx | string> = {
   ...CERTAS,
   viver: '',
   contaveis: T('eles (o povo?)', 'them (the people?)', 'ellos (¿el pueblo?)'),
   mem: T('antes', 'before', 'antes'),
-  lancar: T('jogar o dado?', 'throw the die?', '¿tirar el dado?'),
-  pousar: T('parar? cair?', 'stop? fall?', '¿parar? ¿caer?'),
+  julgar: T('julgar? pesar?', 'judge? weigh?', '¿juzgar? ¿pesar?'),
 };
 // quem sabe pouco: só os números e o que o capítulo 1 ensina nos puzzles
 const POUCO: Record<string, Tx | string> = {
@@ -545,6 +545,7 @@ const POUCO: Record<string, Tx | string> = {
   n3: '3', // i18n-ok
   grande: T('grande', 'big', 'grande'),
   conf: T('certo', 'true', 'cierto'),
+  dizer: T('falar?', 'speak?', '¿hablar?'),
   casa: T('sala + muitos?', 'room + many?', '¿sala + muchos?'),
 };
 export const NOTES: Record<Saber, Record<string, Tx | string>> = { cap3: CAP3, tudo: CERTAS, pouco: POUCO };

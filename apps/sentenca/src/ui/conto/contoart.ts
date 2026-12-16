@@ -80,7 +80,7 @@ interface WordLay {
   cx: number; // o meio da palavra (px)
   t0: number; // quando o Contador a diz
 }
-const HOLD = 3.2; // segundos parado com o quadro inteiro
+const HOLD = 4.5; // segundos parado com o quadro inteiro
 const WIPE = 1.0; // a dissolução
 const WORD_T = 0.45; // o tempo de escrever uma palavra da legenda
 
