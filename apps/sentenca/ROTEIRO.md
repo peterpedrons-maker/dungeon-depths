@@ -255,6 +255,13 @@ jogando e os relatórios de erro do aparelho dele.
   (o Juiz diante da Casa, a pergunta, a Casa trocando ALGUÉM por VOCÊ, um Escrivão virando eco, o próximo pegando o giz). Cada história vista vira
   um desenho no caderno («o que o Contador mostrou»). Liberam conforme o jogador avança; a última, perto do fim, sem entregar a nota do cap. 5.
   É o lugar para quem quer a lore inteira; quem só quer os puzzles não é obrigado a ver.
+  **O SINO (Pedro, 16/12):** para ninguém perder as histórias sem saber que existem. Na praça da cidade há um sino grande; na 1ª visita ele está
+  MUDO (sem badalo, o Contador sentado embaixo, contando) — a coisa diferente que se vê e não se entende. Quando uma história fica pronta, o sino
+  toca, ouvido de qualquer lugar dos caps. 4 a 6, de longe, pela rocha, sempre num momento calmo depois de um puzzle (nunca no meio de um, nunca
+  em sala com tempo). Na 1ª vez, uma cena curta: o jogador para e olha em volta, o dado vira os olhos para o lado de onde vem o som, um pensamento
+  («Um sino? Aqui embaixo?»), talvez uma fala do dado. Das vezes seguintes, só o som e o olhar do dado. O mapa do caderno marca um sininho sobre a
+  cidade enquanto houver história esperando (navegação de história, não dica de puzzle). Pode haver também, na praça, algo que parece puzzle e só
+  se resolve depois (o Pedro achou que puzzle no centro não precisa; fica opcional).
 - **Os desenhos nas paredes no nível da tela de carregamento** (Pedro, 16/12; fazer depois, com o cenógrafo): os murais das paredes (por exemplo
   na sala da primeira gema do capítulo 1, a Cisterna) estão bem abaixo dos desenhos da tela de carregamento, que são mais detalhados e têm cara de
   desenho tribal de verdade. Refazer TODOS os desenhos de parede do jogo nesse padrão, e os novos já nascerem nele.
