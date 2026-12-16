@@ -410,6 +410,14 @@ Total continua 174; nenhuma palavra nova. Cada achado novo entra num `verify_c4_
 
 ## 6. Decisões para o Pedro
 
+**Decisões do Pedro (16/12, D2 e D3, e as regras 1 e 2 das faces):** tudo como recomendado.
+- **D2, a folha da chave (p22): FICA**, no Museu dos Nomes (achável com o Peso pela volta da s10 do cap. 3, antes do Arquivo do cap. 4). O Pedro
+  perguntou se a chave tinha razão de existir; tem (B10, G2): é a prova física que liga o Escrivão a ela (o pedestal vazio no cap. 1, «A chave
+  está comigo.» no cap. 2, a chave no cinto do Escrivão de perto no cap. 4, a revelação no cap. 5) e fecha cada final (volta ao pedestal no
+  Cumprir, cai do manto vazio no Absolver, no cinto dela na mureta no Repetir, no chão ao lado dele no último plano do secreto). Sem a p22, a
+  chave do cinto não aponta para ninguém.
+- **D3, o mural da estrela que caiu: ENTRA** no cap. 4 (com a folha que lê errado, «o incêndio»).
+
 **Decisões do Pedro (16/12, respostas a D1, D4 e D5):**
 - **D1, a cidade dos ecos: APROVADA.** Os moradores são os outros condenados, que cumpriram e ficaram; cada eco repete o último dia dele. É o
   respiro do capítulo 4.
