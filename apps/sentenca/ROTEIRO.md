@@ -289,6 +289,16 @@ jogando e os relatórios de erro do aparelho dele.
   ficam só em glifo. Cada história fica no caderno e pode ser revista: quem aprender palavras novas depois entende mais da mesma história (um
   motivo para voltar). Na parede da praça, o desenho fica riscado depois. Vantagens: mais detalhe que a encenação com ecos em 3D, mais barato de
   fazer, e o mesmo padrão dos murais refeitos (a outra decisão de 16/12).
+  **Embaixo do glifo vai a ANOTAÇÃO DO JOGADOR** (a lápis, como na Cópia do caderno), nunca uma tradução oficial: o jogo nunca traduz.
+  **COMO O JOGADOR ENTENDE A HISTÓRIA (Pedro, 16/12):** a meta é o CONTEXTO, não o vocabulário inteiro. Quem procurou saber tem de entender o
+  contexto de cada história (não precisa saber o nome «juiz» ou «contador»; pode achar que é um rei, tudo bem); o que NÃO pode é ficar totalmente
+  perdido. Não é preciso responder tudo (como The Witness). Por isso: (1) o DESENHO conta o enredo sozinho; (2) a legenda usa sobretudo palavras
+  já ensinadas, e pode trazer MAIS DE UMA palavra nova por história (sem a regra de uma só, que limitaria demais); (3) nomes difíceis podem ser
+  compostos de glifos conhecidos (ex.: JUIZ = ALGUÉM + JULGAR, «alguém que julga»; a decidir com o narrador); (4) antes de entrar no jogo, cada
+  história passa pela LEITURA ÀS CEGAS: um agente que só conhece as palavras ensinadas até ali lê os glifos e a descrição dos desenhos e diz o
+  que entendeu; se não pegou o contexto, reescreve. Exemplo da 1ª (tudo com palavras dos caps. 1 a 3): OS CONTÁVEIS MUITOS MEMÓRIA · ALGUÉM
+  DIZER BOATO MEMÓRIA · CASA JULGAR MEMÓRIA · DADO DIZER VERDADE CONFIRMADO. O resto do método (páginas de desenho que confirmam palavras em
+  grupo, releitura dos textos antigos, verificador do «leitor curioso») fica como proposta, para decidir junto com o plano de ensino das 174.
   **AS HISTÓRIAS EM ORDEM (proposta do coordenador sobre a ideia do Pedro, 16/12; aguarda o Pedro):** seis, como as faces; todas feitas no
   motor (ecos encenando, o Contador contando números), sem texto corrido:
   1. cap. 4, 1ª chegada (sem sino): a cidade no dia a dia, cada eco no seu ofício — como era a vida dos Contáveis;
