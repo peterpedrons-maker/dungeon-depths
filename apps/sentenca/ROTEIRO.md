@@ -282,6 +282,13 @@ jogando e os relatórios de erro do aparelho dele.
   5 (cap. 6) o ciclo: os Escrivães um depois do outro, cada um virando eco, até a sexta (junto da confirmação do Contador no cap. 6);
   6 (cap. 7, no alto da descida, a última) o Juiz e o Contador: quem o Contador foi; ele termina de contar e para.
   Cada história vira um desenho no caderno, no estilo dos murais da tela de carregamento.
+  **COMO SE CONTA (Pedro, 16/12; substitui a encenação em 3D):** ao chegar, os ecos estão reunidos perto do sino, com o Contador. Perto dele,
+  «Ouvir» (como com o Escrivão). Ele começa a riscar na parede e a cena passa para uma TELA DE DESENHO no estilo da tela de carregamento (o
+  desenho tribal, traço a traço, animado), quadro a quadro: a cidade vivendo, os ecos, a estrela caindo... Embaixo, a LEGENDA EM GLIFOS (o que o
+  Contador diz: números e poucas palavras); as palavras que o jogador já conhece aparecem traduzidas embaixo de cada glifo, as que não conhece
+  ficam só em glifo. Cada história fica no caderno e pode ser revista: quem aprender palavras novas depois entende mais da mesma história (um
+  motivo para voltar). Na parede da praça, o desenho fica riscado depois. Vantagens: mais detalhe que a encenação com ecos em 3D, mais barato de
+  fazer, e o mesmo padrão dos murais refeitos (a outra decisão de 16/12).
   **AS HISTÓRIAS EM ORDEM (proposta do coordenador sobre a ideia do Pedro, 16/12; aguarda o Pedro):** seis, como as faces; todas feitas no
   motor (ecos encenando, o Contador contando números), sem texto corrido:
   1. cap. 4, 1ª chegada (sem sino): a cidade no dia a dia, cada eco no seu ofício — como era a vida dos Contáveis;
