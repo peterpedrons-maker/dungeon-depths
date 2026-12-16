@@ -74,6 +74,19 @@ voltando pra refazer coisas»**. Por isso, em todo capítulo:
 **Os ecos daqui em diante (Pedro, 15/12):** ficam espalhados pelo mundo, não num lugar só: andando, parados, sentados, nos puzzles e nos
 respiros (um respiro pode ser um lugar cheio deles, como uma pequena cidade de ecos). A conversa pelo giz vale onde houver eco.
 
+## O MUNDO EM DUAS METADES (sentenca): a divisa entre os capítulos 3 e 4
+
+Decisão do Pedro (16/12): para o jogo não pesar mais a cada capítulo, o mundo se divide em **duas metades** (capítulos 1 a 3 e capítulos
+4 a 7), e o jogo monta **só a metade em que o jogador está**. Regras:
+1. **Só dois pontos de cruzamento**: a **passagem 3→4** (uma descida/elevador) e o **elevador entre a cidade dos ecos e a Biblioteca**. Nenhum
+   outro caminho cruza a divisa; a planta do capítulo 4 já nasce com isso.
+2. **O carregamento é a viagem** (como os elevadores de Metroid Prime): nunca uma tela de «carregando». Durante a viagem, a metade de trás é
+   solta e a da frente é montada aos poucos (primeiro as salas perto da chegada), com a imagem lisa; se o aparelho for lento, o elevador
+   para no meio (tranco, correntes, máquina) e segue quando estiver pronto. O cartão do capítulo pode vir durante a descida.
+3. **O motor** (antes de a 1ª sala do capítulo 4 entrar no jogo): montar uma metade só; guardar por NOME de sala o que foi resolvido na
+   outra; o mapa do caderno mostra as duas metades sem elas estarem montadas. Dentro de cada metade, as salas longe continuam dormindo no
+   celular (`DESIGN.md` §227).
+
 ## Decisões de detalhe (sentenca)
 
 Pedido do Pedro (30/11): nas decisões de detalhe que os agentes levantam (nomes, subtítulos, títulos dos autos, um texto de parede, um ajuste de

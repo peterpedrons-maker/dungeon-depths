@@ -249,6 +249,9 @@ leitura e a janela da bandeja (§207, «Riscos»), os sons (sonoplasta), o Pedro
 jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+- **O MUNDO EM DUAS METADES (Pedro, 16/12; regra no CLAUDE.md):** capítulos 1–3 e 4–7; só se monta a metade do jogador; cruzar só pela
+  passagem 3→4 e pelo elevador cidade dos ecos ↔ Biblioteca; o carregamento é a própria viagem, nunca uma tela de load. Entra na planta do
+  capítulo 4 e o motor é feito antes da 1ª sala do capítulo 4.
 - **O Contador conta histórias** (proposta aprovada pelo Pedro, 16/12; fazer depois, com o narrador no `docs/ROTEIRO_CENAS_4-7.md`): «contador» é
   quem conta números e quem conta histórias (es: igual; en: *teller*). Na cidade dos ecos (o centro dos caps. 4 a 6), a cada volta do jogador ele
   «conta» um pedaço da história antiga SEM texto corrido: só números e as poucas palavras dele, e os ecos da cidade encenam como um teatro de luz
