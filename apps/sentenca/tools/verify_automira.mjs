@@ -5,7 +5,7 @@
 //  (2) O ESCURO: no Escuro (sala 17), com o painel aberto, a recusa da Casa solta a câmera antes de a luz cair (e o painel não abre no escuro);
 //  (3) SEGREDOS E ESCONDIDOS: em TODAS as salas, nenhum alvo marcado `autoAim: false` (ou encaixe com r = 0) gruda, olhando direto para ele
 //      de 2 m com a face dele na mão (a C8 sob a lona, p21, p25, p23, p27, a placa do vão do Contrapeso, as placas das lousas de chão...);
-//  (4) as lousas-painel são só as marcadas: a da Casa Escreve não é painel (0), a Lousa tem 3 (a S1 fria fica fora), o Fio 3, o Escuro 3;
+//  (4) as lousas-painel são só as marcadas: a da Casa Escreve não é painel (0), a Lousa tem 4 (a S1 fria também, sem auto-mira; Pedro, 16/12), o Fio 3, o Escuro 3;
 //  (5) o ENCAIXE GRUDADO passa pelos testes do posicionar: grudado num ponto além da porta (no corredor) ou além do alcance, o posicionar não o usa;
 //      grudado num ponto válido, usa;
 //  (6) o painel: a Lousa (sala 3) resolvida pelo painel (as casas 0 e 8: a grade sobe), Esc sai, e a câmera do painel fica dentro da sala.
@@ -120,7 +120,7 @@ if (SWEEP) {
 // ── (4) as lousas-painel são só as marcadas ──
 if (!ONLY) {
   const want = [
-    [/A Lousa$/, 3],
+    [/A Lousa$/, 4],
     [/A Casa Escreve$/, 0],
     [/O Fio de Fogo$/, 3],
     [/O Escuro$/, 3],
@@ -239,6 +239,39 @@ if (!ONLY) {
   await page.waitForTimeout(600);
   const out = await ev(() => ({ p: window.__mdd.painel(), menu: !!document.querySelector('.menu') }));
   check(!out.p.on && out.p.k === 0, '(6) Esc sai do painel (a câmera volta)');
+  // (Pedro, 16/12) a lousa secreta do CINCO também abre em painel e se escreve tocando as casas 0, 2, 4, 6 e 8
+  let s1 = false;
+  for (let k = 0; k < 4 && !s1; k++) {
+    const f = await ev(([i, k]) => window.__mdd.painel().frente(i, k, 1.6), [i, k]);
+    if (!f) continue;
+    await ev((f) => {
+      window.__mdd.place(f[0], f[1], f[2], 0);
+      window.__mdd.face(3);
+    }, f);
+    await page.waitForTimeout(300);
+    await ev(() => window.__mdd.interact());
+    await page.waitForTimeout(900);
+    if (!(await ev(() => window.__mdd.painel().on))) continue;
+    const near = await ev(([i]) => {
+      const c = window.__mdd.painel().cam();
+      const sb = window.__lousa().cells(3)[4];
+      const w = window.__mdd.worldToLocal(i, c[0], c[1], c[2]);
+      return Math.hypot(w[0] - sb[0], w[2] - sb[2]) < 2.5;
+    }, [i]);
+    if (near) {
+      for (const c of [0, 2, 4, 6, 8]) {
+        const xy = await ev((c) => window.__mdd.painel().tela(c), c);
+        await page.mouse.click(xy[0], xy[1]);
+        await page.waitForTimeout(400);
+        await page.waitForFunction(() => window.__mdd.state().dieState === 'hand' && !window.__mdd.cine().burn, null, { timeout: 30000 });
+      }
+      await page.waitForTimeout(1500);
+      s1 = (await ev(() => window.__lousa())).s1;
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(600);
+  }
+  check(s1, '(6) A Lousa: a lousa secreta do CINCO abre em painel e tocar 0, 2, 4, 6, 8 abre o nicho');
 }
 
 check(erros.length === 0, `sem erros na página${erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''}`);

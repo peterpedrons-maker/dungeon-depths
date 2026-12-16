@@ -376,9 +376,10 @@ export function makeWallBoard(kit: Kit, ctx: Ctx, o: WallBoardOpts): WallBoard {
     kit.solid(new THREE.Box3(a.clone().min(b), a.max(b)));
   }
   // (DESIGN.md §184, só com ?painel=1) A LOUSA-PAINEL e a AUTO-MIRA: a laje se registra (o motor acha pelo `userData`); as casas são o ponto
-  // da face da laje em frente a cada lampião (o mesmo que a mira do posicionar acha mirando a casa). Nunca na lousa secreta (`cold`)
+  // da face da laje em frente a cada lampião (o mesmo que a mira do posicionar acha mirando a casa). A lousa secreta (`cold`) só vira painel
+  // quando a sala pede (`painel: true`), e nunca entra na auto-mira (não pode se revelar sozinha); Pedro, 16/12: «a mecânica nunca é difícil»
   const FRONT = OUT + 0.012; // (a face da laje, à frente da parede)
-  if (!o.cold && o.painel === true) {
+  if (o.painel === true) {
     const painel: Painel = {
       center: (out) => out.set(o.x, o.y + board.lift, o.z).addScaledVector(n, FRONT),
       normal: n.clone(),

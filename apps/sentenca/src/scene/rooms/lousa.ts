@@ -256,7 +256,7 @@ export function buildLousa(ctx: Ctx): Room {
 
   // a lousa secreta (S1): parede esquerda, atrás da coluna; soquete frio, um dado de cinco pontos talhado acima
   const SZ = -3.95;
-  const SB = makeWallBoard(kit, ctx, { x: X0 + 0.02, y: 1.35, z: SZ, nx: 1, nz: 0, cold: true, key: 'lousaS' });
+  const SB = makeWallBoard(kit, ctx, { x: X0 + 0.02, y: 1.35, z: SZ, nx: 1, nz: 0, cold: true, key: 'lousaS', painel: true }); // (painel como as outras, sem auto-mira)
   boards.push(SB);
   kit.inscribe({ words: ['n5'], x: X0 + 0.025, y: 2.35, z: SZ, nx: 1, nz: 0, size: 0.34, age: 0.4, frame: true, seed: 71 });
   kit.box(0.14, 0.26, 0.22, kit.stone, X0 + 0.07, 1.35, SZ + 1.0, false); // o soquete frio: pedra sem brasa
