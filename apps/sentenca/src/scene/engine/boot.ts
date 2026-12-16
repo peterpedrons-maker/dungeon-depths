@@ -315,14 +315,43 @@ export function createBoot(cx: BootCtx) {
   // A LÓGICA da sala (o puzzle, o estado, o que já foi resolvido) não muda nada: a sala continua montada, só a parte pesada dorme.
   const geoOwners = new Map<THREE.BufferGeometry, number[]>();
   const geoOut = new Set<THREE.BufferGeometry>();
-  const cvOwners = new Map<HTMLCanvasElement, { tex: THREE.Texture[]; own: Set<number>; ver: number[] }>();
+  // (16/12, bug do Pedro: «partes do cenário faltando») quem usa cada imagem é contado DE NOVO a cada troca de sala, varrendo a cena inteira (e
+  // a do dado e a do caderno): um objeto criado depois da abertura (um pano, uma marca, uma coisa que a sala monta na hora) com a mesma imagem
+  // de uma sala longe fazia a imagem dormir debaixo dele, e ele aparecia preto ou sumia
+  type CvInfo = { tex: Set<THREE.Texture>; own: Set<number>; ver: Map<THREE.Texture, number> };
+  const cvOwners = new Map<HTMLCanvasElement, CvInfo>();
+  const isCanvas = (v: unknown): v is HTMLCanvasElement => typeof HTMLCanvasElement !== 'undefined' && v instanceof HTMLCanvasElement;
+  const scanCanvases = () => {
+    for (const e of cvOwners.values()) e.own.clear();
+    const tset = new Set<THREE.Texture>();
+    const add = (o: THREE.Object3D, i: number) => {
+      tset.clear();
+      texOf(o, tset);
+      tset.forEach((tx) => {
+        const cv = tx.image;
+        if (!isCanvas(cv)) return;
+        let e = cvOwners.get(cv);
+        if (!e) cvOwners.set(cv, (e = { tex: new Set(), own: new Set(), ver: new Map() }));
+        e.tex.add(tx);
+        if (!e.ver.has(tx)) e.ver.set(tx, tx.version);
+        e.own.add(i);
+      });
+    };
+    const roomGroups = new Set<THREE.Object3D>(cx.rooms.map((r) => r.group));
+    cx.rooms.forEach((r, i) => r.group.traverse((o) => add(o, i)));
+    cx.scene.children.forEach((c) => !roomGroups.has(c) && c.traverse((o) => add(o, -1)));
+    cx.dieScene.traverse((o) => add(o, -1));
+    cx.bookScene.traverse((o) => add(o, -1));
+  };
   type Sleep = { w: number; h: number; blob: Blob | null; cancel: boolean; waking: boolean };
   const asleep = new Map<HTMLCanvasElement, Sleep>();
   let waking = 0;
   let activeSig = -1;
-  const sleepCanvas = (cv: HTMLCanvasElement, e: { tex: THREE.Texture[]; ver: number[] }) => {
+  let lastWatch = 0;
+  const changed = (e: CvInfo) => [...e.tex].some((tx) => tx.version !== e.ver.get(tx));
+  const sleepCanvas = (cv: HTMLCanvasElement, e: CvInfo) => {
     if (asleep.has(cv) || cv.width * cv.height < 32 * 32) return;
-    if (e.tex.some((tx, k) => tx.version !== e.ver[k])) return; // (alguém redesenhou: fica acordada)
+    if (changed(e)) return; // (alguém redesenhou: fica acordada)
     const z: Sleep = { w: cv.width, h: cv.height, blob: null, cancel: false, waking: false };
     asleep.set(cv, z);
     try {
@@ -331,7 +360,7 @@ export function createBoot(cx: BootCtx) {
           asleep.delete(cv);
           return;
         }
-        if (e.tex.some((tx, k) => tx.version !== e.ver[k])) {
+        if (changed(e)) {
           asleep.delete(cv); // (redesenhada enquanto o PNG se fazia: fica acordada)
           return;
         }
@@ -346,7 +375,7 @@ export function createBoot(cx: BootCtx) {
       asleep.delete(cv);
     }
   };
-  const wakeCanvas = (cv: HTMLCanvasElement, e: { tex: THREE.Texture[]; ver: number[] }) => {
+  const wakeCanvas = (cv: HTMLCanvasElement, e: CvInfo) => {
     const z = asleep.get(cv);
     if (!z || z.waking) return;
     if (!z.blob) {
@@ -366,8 +395,10 @@ export function createBoot(cx: BootCtx) {
         cv.height = z.h;
         cv.getContext('2d')?.drawImage(bmp, 0, 0);
         bmp.close?.();
-        for (const tx of e.tex) tx.needsUpdate = true;
-        e.ver = e.tex.map((tx) => tx.version); // (a nova versão é a «parada» daqui em diante)
+        for (const tx of e.tex) {
+          tx.needsUpdate = true;
+          e.ver.set(tx, tx.version); // (a nova versão é a «parada» daqui em diante)
+        }
         vramStats.woke++;
         vramStats.sleepMB -= (z.w * z.h * 4) / 1048576;
       })
@@ -420,15 +451,6 @@ export function createBoot(cx: BootCtx) {
       const own = texOwners.get(tx);
       if (own) own.push(-1);
     });
-    texOwners.forEach((own, tx) => {
-      const cv = tx.image as HTMLCanvasElement | undefined;
-      if (!cv || typeof HTMLCanvasElement === 'undefined' || !(cv instanceof HTMLCanvasElement)) return;
-      const e = cvOwners.get(cv) ?? { tex: [], own: new Set<number>(), ver: [] };
-      e.tex.push(tx);
-      e.ver.push(tx.version);
-      own.forEach((i) => e.own.add(i));
-      cvOwners.set(cv, e);
-    });
   };
   // perto (`r` = keep) ou não-longe (`r` = drop) da sala atual
   const vramNear = (cur: number, r: number) => {
@@ -443,7 +465,8 @@ export function createBoot(cx: BootCtx) {
     const near = vramNear(cx.curRoom, VRAM!.keep);
     const notFar = vramNear(cx.curRoom, VRAM!.drop);
     const want: THREE.Texture[] = [];
-    // as imagens: as das salas perto acordam; as só de salas longe dormem
+    // as imagens: as das salas perto acordam; as só de salas longe dormem (quem usa cada uma é contado agora, na cena inteira)
+    scanCanvases();
     cvOwners.forEach((e, cv) => {
       const own = [...e.own];
       if (own.some((i) => near[i])) wakeCanvas(cv, e);
@@ -663,6 +686,28 @@ export function createBoot(cx: BootCtx) {
       if (cx.vramRoom !== cx.curRoom || sig !== activeSig) {
         activeSig = sig;
         vramMove();
+      } else if (asleep.size && performance.now() - lastWatch > 1000) {
+        // a vigia: uma vez por segundo, o que está nas salas ativas (e fora de sala) e usa uma imagem dormindo a acorda na hora
+        lastWatch = performance.now();
+        const tset = new Set<THREE.Texture>();
+        const look = (o: THREE.Object3D) => {
+          tset.clear();
+          texOf(o, tset);
+          tset.forEach((tx) => {
+            const cv = tx.image;
+            if (isCanvas(cv) && asleep.has(cv)) {
+              const e = cvOwners.get(cv);
+              if (e) {
+                e.tex.add(tx);
+                if (!e.ver.has(tx)) e.ver.set(tx, tx.version);
+                wakeCanvas(cv, e);
+              }
+            }
+          });
+        };
+        const roomGroups = new Set<THREE.Object3D>(cx.rooms.map((r) => r.group));
+        cx.activeRooms.forEach((i) => cx.rooms[i]?.group.traverse(look));
+        cx.scene.children.forEach((c) => !roomGroups.has(c) && c.traverse(look));
       }
     }
     if (!texQueue.length) return;

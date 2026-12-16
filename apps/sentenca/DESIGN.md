@@ -11537,3 +11537,7 @@ O que se achou e o que mudou, medido num celular simulado (Pixel 7):
    - na abertura, as salas longe nem entram no «quadro de tudo»; a tela de carregamento espera as imagens das salas perto voltarem.
    Medido: com as 61 salas, de ~1,7 GB (página + placa) para ~1,2 GB, e o custo deixa de crescer com as salas longe (capítulos 4 a 7).
    Conferido: as imagens que dormiram voltam idênticas pixel a pixel; continuar um salvo nos capítulos 2 e 3 funciona.
+   **Correção (16/12, Pedro: «partes do cenário faltando» depois de continuar na sala da piscina):** quem usa cada imagem passou a ser contado
+   a cada troca de sala varrendo a cena inteira (e as do dado e do caderno), não só o que existia na abertura: um objeto montado depois com a
+   imagem de uma sala longe a fazia dormir debaixo dele. E uma vigia, uma vez por segundo, acorda na hora qualquer imagem dormindo que apareça
+   nas salas ativas. Testado: um objeto novo com uma imagem dormindo a acorda em menos de 3 s; as que dormem voltam idênticas.
