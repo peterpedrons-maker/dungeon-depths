@@ -265,12 +265,17 @@ jogando e os relatórios de erro do aparelho dele.
   vira o CANAL da cidade dos ecos (a cidade nasceu junto da água; ecos carregando água); (4) depois da cidade, a água desce para o escuro, rumo
   ao cap. 5 (o som da queda lá embaixo diz quanto falta). O som guia: ouve-se a cachoeira antes de vê-la. No motor: planos com a textura
   correndo, poucas partículas de névoa, som em laço; cuidado com camadas transparentes no celular.
-- **MAIS VIDA NO AMBIENTE (proposta, 16/12; o Pedro gostou, a confirmar quais):** (1) o CAMPO DOS DADOS DE PEDRA, uma vista do cap. 4 (dados
-  gigantes dos julgamentos antigos, rachados e meio enterrados, vistos de uma passarela); (2) o LÍQUEN de brilho frio que substitui o céu, nascendo
-  onde a água passa (já há o limo na luz do furo no cap. 2; cresce conforme se desce); (3) MARIPOSAS em volta do fogo e seguindo o dado de Fogo,
-  DESDE O CAP. 1; (4) CINZA caindo pelos furos nos capítulos fundos (liga à abertura e à estrela/incêndio); (5) CORRENTES DE AR (a fumaça e os
-  panos inclinam para a saída), DESDE O CAP. 1; (6) a MÁQUINA DA CASA vista por frestas, rara e ambígua, caps. 6 ou 7 (o narrador decide o
-  quanto mostra: é pista do final secreto). Nos caps. 1 a 3, só (3) e (5), sem mexer em puzzle: o cenógrafo confere que não viram dica.
+- **AS RUÍNAS DO TEMPLO ANTIGO (Pedro aprovou, 16/12; entra na planta do cap. 4):** quanto mais fundo, mais ANTIGO: no cap. 4 a caverna engoliu
+  o templo antigo dos Contáveis (onde se lançava antes de a Casa crescer por cima). Colunatas e arcos enormes (blocos maiores e mais gastos que
+  o resto do jogo), paredes com pedras faltando quebradas em DEGRAUS (o pixel art), colunas meio enterradas na rocha, escadaria que acaba na
+  pedra, abóbadas desabadas com entulho e a luz de um furo pelo teto aberto, relevos gastos (o lugar dos murais no nível da tela de carregamento).
+  Junta com o resto: a cachoeira cai por cima de uma parede quebrada; a ponte pode ser uma coluna tombada sobre o abismo; a cidade dos ecos mora
+  nas ruínas (panos e mesas nas arcadas). No jogo: um buraco na parede mostra outra sala, entulho vira caminho, parede desabada esconde segredo.
+  No motor: poucas peças repetidas (coluna inteira/quebrada, arco inteiro/partido, parede com blocos faltando, coluna tombada, entulho).
+- **O AMBIENTE, a lista enxuta (Pedro, 16/12):** NECESSÁRIO: o LÍQUEN de luz fria que substitui o céu depois do cap. 4, nascendo onde a água
+  passa (o limo do cap. 2 é a semente). DEPOIS: o CAMPO DOS DADOS DE PEDRA (dados gigantes dos julgamentos antigos, vistos de uma passarela) no
+  cap. 5 ou 6, que ainda não têm o seu momento (o 4 já tem a cachoeira e a cidade). SE O PEDRO QUISER: mariposas em volta do fogo (desde o cap. 1,
+  o cenógrafo confere que não viram dica). FORA: correntes de ar, cinza pelos furos, a máquina da Casa pelas frestas.
 - **O MUNDO EM DUAS METADES (Pedro, 16/12; regra no CLAUDE.md):** capítulos 1–3 e 4–7; só se monta a metade do jogador; cruzar só pela
   passagem 3→4 e pelo elevador cidade dos ecos ↔ Biblioteca; o carregamento é a própria viagem, nunca uma tela de load. Entra na planta do
   capítulo 4 e o motor é feito antes da 1ª sala do capítulo 4.

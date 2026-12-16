@@ -51,8 +51,8 @@
 - **Pagam-se aqui:** «Que crime?» (cap. 2) e «Nem lembro da primeira vez.» (cap. 3) com «Nenhuma linha minha tem a marca.» · «Só dizem.» (F4).
 
 ### O lugar
-- **Caverna com obra solta** (quadro `?vitrine=cap4`): rocha bruta, veios e cristais verde-cobre, trechos construídos sozinhos no meio do nada (um
-  tablado, um arco). Só o fogo que o jogador acende e o brilho mineral; e os seis furos da face 6, poços compridos com um céu pequeno.
+- **As ruínas do templo antigo, engolidas pela caverna** (Pedro, 16/12; troca a «caverna com obra solta» do quadro `?vitrine=cap4`; detalhe no
+  `ROTEIRO.md`): rocha bruta, veios e cristais verde-cobre, e o templo antigo dos Contáveis quebrado dentro dela (colunatas, arcos partidos). Só o fogo que o jogador acende e o brilho mineral; e os seis furos da face 6, poços compridos com um céu pequeno.
 - **Lugares de parar e olhar:** (1) **a pedra de origem** (s9), vista de longe pelo arco, com o braseiro ao lado; (2) **a cidade dos que ficaram**
   (s10, abaixo), vista de cima antes de descer até ela, com a praça e a mesa de lance vazia embaixo de um furo; (3) **o Arquivo na rocha** (s12),
   paredes de nichos subindo no escuro até onde a luz não chega; (4) o altar da virada (s17).
