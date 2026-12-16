@@ -249,6 +249,15 @@ leitura e a janela da bandeja (§207, «Riscos»), os sons (sonoplasta), o Pedro
 jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+- **O Contador conta histórias** (proposta aprovada pelo Pedro, 16/12; fazer depois, com o narrador no `docs/ROTEIRO_CENAS_4-7.md`): «contador» é
+  quem conta números e quem conta histórias (es: igual; en: *teller*). Na cidade dos ecos (o centro dos caps. 4 a 6), a cada volta do jogador ele
+  «conta» um pedaço da história antiga SEM texto corrido: só números e as poucas palavras dele, e os ecos da cidade encenam como um teatro de luz
+  (o Juiz diante da Casa, a pergunta, a Casa trocando ALGUÉM por VOCÊ, um Escrivão virando eco, o próximo pegando o giz). Cada história vista vira
+  um desenho no caderno («o que o Contador mostrou»). Liberam conforme o jogador avança; a última, perto do fim, sem entregar a nota do cap. 5.
+  É o lugar para quem quer a lore inteira; quem só quer os puzzles não é obrigado a ver.
+- **Os desenhos nas paredes no nível da tela de carregamento** (Pedro, 16/12; fazer depois, com o cenógrafo): os murais das paredes (por exemplo
+  na sala da primeira gema do capítulo 1, a Cisterna) estão bem abaixo dos desenhos da tela de carregamento, que são mais detalhados e têm cara de
+  desenho tribal de verdade. Refazer TODOS os desenhos de parede do jogo nesse padrão, e os novos já nascerem nele.
 - **A grade no chão do Poço** (Pedro, 16/12; só guardada, não fazer agora): um ralo de ferro redondo no meio do chão do Poço, embaixo do disco de luz, para a luz do furo do UM descer até a sala do Juiz no capítulo 7 (`docs/CAPITULOS_4-7.md` §6, D5).
 - **O jogador reage por pensamento às cenas de personagem** (Pedro, 16/12): o jogo não tem voz, então o pensamento dele cria a conexão («O que será que ele quer?», «Ele disse… ou foi impressão minha?», «Eu lembro dele. Era ele no poço.»). Vale do capítulo 4 em diante (`docs/ROTEIRO_CENAS_4-7.md`); **depois**, passar pelas cenas do Escrivão dos capítulos 1 a 3 e acrescentar as reações (a lista está no fim do roteiro de cenas).
 - **O site está fora dos buscadores** (`<meta name="robots" content="noindex…">` no `index.html`, pedido do Pedro, 15/12): tirar a linha quando for divulgar o link do jogo.
