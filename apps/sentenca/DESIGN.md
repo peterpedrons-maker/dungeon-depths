@@ -11517,3 +11517,23 @@ abre mais rápido).
   evento: os passos do menu, «Agora não» grava os 5 dias e, recarregando, não volta; a linha das Configurações abre a tábua; iPhone 14 (o
   user agent do Safari): os passos do Compartilhar com o ícone; PC: não aparece (nem com o evento); `display-mode: standalone` simulado: sem
   moldura e sem tábua. `npm run verificar`, `verify_i18n` e `npm run build:demo` OK. Cache do `sw.js`: v318.
+
+## 227. O celular congelando: o rosto do dado, a abertura segura e as salas longe que dormem (16/12)
+
+Pedido do Pedro: o jogo congelava no celular (parado na sala da piscina vazia; e uma vez na primeira tela, até apagar o salvo).
+O que se achou e o que mudou, medido num celular simulado (Pixel 7):
+1. **O rosto do dado** (`engine/diehud.ts`): o dado da mão balança sozinho e as faces de lado ficavam sempre a meio caminho; cada uma refazia o
+   rosto e reenviava duas imagens à placa a cada quadro (~330 envios por segundo, ~6,5 MB/s de lixo; parado numa sala, a memória subia
+   ~150 MB em 30 s). Agora a passagem vai em 8 degraus e só refaz ao mudar de degrau (< 1 MB/s).
+2. **O salvo estranho não trava mais** (`engine/boot.ts`): campo faltando vira o padrão, o erro de uma sala ao ser pulada fica só nela, e se
+   o carregar falhar o jogo abre no começo da sala salva. Os erros vão para os relatórios do `?admin`.
+3. **A abertura segura** (`story/bootguard.ts`): se a abertura anterior não terminou (travou, fechou), a próxima abre na tela inicial em vez de
+   entrar no salvo, em qualidade baixa e sem sombras só nessa vez (nada gravado), e avisa o `?admin`. `?seguro=1` força; `?seguro=0` desliga.
+4. **As salas longe dormem** (`engine/boot.ts`, junto da memória da placa do §144/§225; só no celular, `?vram=perto` liga no PC, `?vram=tudo`
+   volta ao de antes). A lógica das salas não muda (continuam montadas, com o estado e o puzzle); só a parte pesada dorme:
+   - as **malhas** das salas longe saem da placa (o three as sobe de novo sozinho quando a sala volta a ser desenhada);
+   - as **imagens** desenhadas (canvases) que ninguém redesenhou desde o começo vão para um PNG compacto e o canvas encolhe para 0×0; quando
+     a sala fica perto (15 m, a vizinha da lista, ou uma sala que se vê dali), o PNG volta (fora do quadro) e a textura sobe de novo;
+   - na abertura, as salas longe nem entram no «quadro de tudo»; a tela de carregamento espera as imagens das salas perto voltarem.
+   Medido: com as 61 salas, de ~1,7 GB (página + placa) para ~1,2 GB, e o custo deixa de crescer com as salas longe (capítulos 4 a 7).
+   Conferido: as imagens que dormiram voltam idênticas pixel a pixel; continuar um salvo nos capítulos 2 e 3 funciona.

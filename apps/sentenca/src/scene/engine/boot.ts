@@ -27,6 +27,7 @@ import type { SceneOptions } from './api';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface BootCtx {
+  readonly activeRooms: Set<number>;
   readonly announced: Set<number>;
   readonly applyFace: (n: number) => void;
   readonly blendAtmosphere: (dt: number, snap?: boolean) => void;
@@ -299,10 +300,80 @@ export function createBoot(cx: BootCtx) {
   // caixa da sala a menos de 15 m da caixa da sala atual, ou a anterior e a seguinte na lista), e as das salas LONGE (mais de 35 m e fora
   // da vizinhança da lista) saem da placa quando ele muda de sala. Uma textura usada por qualquer sala perto, ou por nada de sala (o HUD, o
   // corredor), fica. Se uma sala longe aparecer, o motor sobe as dela na hora, como antes do §104. `?vram=tudo` volta ao de antes.
-  const VRAM = cx.COARSE && new URLSearchParams(location.search).get('vram') !== 'tudo' ? { keep: 15, drop: 35 } : null;
+  // (`?vram=perto` liga o mesmo no PC, para testar)
+  const VRAM_Q = new URLSearchParams(location.search).get('vram');
+  const VRAM = (cx.COARSE || VRAM_Q === 'perto') && VRAM_Q !== 'tudo' ? { keep: 15, drop: 35 } : null;
   const roomBoxes: THREE.Box3[] = [];
   const texOwners = new Map<THREE.Texture, number[]>();
-  const vramStats = { dropped: 0, kept: 0, queued: 0 };
+  const vramStats = { dropped: 0, kept: 0, queued: 0, geoOut: 0, asleep: 0, woke: 0, sleepMB: 0 };
+  // AS SALAS LONGE DORMEM (Pedro, 16/12: «carregar só as salas próximas»; o celular congelava com ~1,7 GB). Além das texturas na placa (acima),
+  // no celular as salas longe também soltam:
+  //  · as MALHAS na placa de vídeo (a forma fica na memória do jogo; o three a sobe de novo sozinho quando a sala volta a ser desenhada);
+  //  · a IMAGEM das texturas desenhadas (os canvases): ela vai para um PNG compacto e o canvas encolhe para 0×0; quando a sala fica perto, o PNG
+  //    volta para o canvas (alguns ms, fora do quadro) e a textura sobe de novo. Só as imagens PARADAS (que ninguém redesenhou desde o começo:
+  //    `version` igual à de quando o índice foi feito) dormem; as que a sala redesenha (lousas, giz, o que se acende) ficam acordadas.
+  // A LÓGICA da sala (o puzzle, o estado, o que já foi resolvido) não muda nada: a sala continua montada, só a parte pesada dorme.
+  const geoOwners = new Map<THREE.BufferGeometry, number[]>();
+  const geoOut = new Set<THREE.BufferGeometry>();
+  const cvOwners = new Map<HTMLCanvasElement, { tex: THREE.Texture[]; own: Set<number>; ver: number[] }>();
+  type Sleep = { w: number; h: number; blob: Blob | null; cancel: boolean; waking: boolean };
+  const asleep = new Map<HTMLCanvasElement, Sleep>();
+  let waking = 0;
+  let activeSig = -1;
+  const sleepCanvas = (cv: HTMLCanvasElement, e: { tex: THREE.Texture[]; ver: number[] }) => {
+    if (asleep.has(cv) || cv.width * cv.height < 32 * 32) return;
+    if (e.tex.some((tx, k) => tx.version !== e.ver[k])) return; // (alguém redesenhou: fica acordada)
+    const z: Sleep = { w: cv.width, h: cv.height, blob: null, cancel: false, waking: false };
+    asleep.set(cv, z);
+    try {
+      cv.toBlob((b) => {
+        if (z.cancel || !b) {
+          asleep.delete(cv);
+          return;
+        }
+        if (e.tex.some((tx, k) => tx.version !== e.ver[k])) {
+          asleep.delete(cv); // (redesenhada enquanto o PNG se fazia: fica acordada)
+          return;
+        }
+        z.blob = b;
+        for (const tx of e.tex) tx.dispose();
+        cv.width = 0;
+        cv.height = 0;
+        vramStats.asleep++;
+        vramStats.sleepMB += (z.w * z.h * 4) / 1048576;
+      }, 'image/png');
+    } catch {
+      asleep.delete(cv);
+    }
+  };
+  const wakeCanvas = (cv: HTMLCanvasElement, e: { tex: THREE.Texture[]; ver: number[] }) => {
+    const z = asleep.get(cv);
+    if (!z || z.waking) return;
+    if (!z.blob) {
+      z.cancel = true; // (o PNG ainda nem ficou pronto: ela nem chegou a dormir)
+      asleep.delete(cv);
+      return;
+    }
+    z.waking = true;
+    waking++;
+    const done = () => {
+      waking--;
+      asleep.delete(cv);
+    };
+    createImageBitmap(z.blob)
+      .then((bmp) => {
+        cv.width = z.w;
+        cv.height = z.h;
+        cv.getContext('2d')?.drawImage(bmp, 0, 0);
+        bmp.close?.();
+        for (const tx of e.tex) tx.needsUpdate = true;
+        e.ver = e.tex.map((tx) => tx.version); // (a nova versão é a «parada» daqui em diante)
+        vramStats.woke++;
+        vramStats.sleepMB -= (z.w * z.h * 4) / 1048576;
+      })
+      .catch((err) => reports.error(err, 'salas longe: acordar imagem')) // i18n-ok
+      .finally(done);
+  };
   const boxGap = (a: THREE.Box3, b: THREE.Box3) => {
     if (a.isEmpty() || b.isEmpty()) return Infinity;
     const dx = Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x);
@@ -322,18 +393,47 @@ export function createBoot(cx: BootCtx) {
         else texOwners.set(tx, [i]);
       });
     });
+    // as malhas e as imagens (canvases) de cada sala
+    cx.rooms.forEach((r, i) =>
+      r.group.traverse((o) => {
+        const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+        if (g?.isBufferGeometry) {
+          const own = geoOwners.get(g);
+          if (own) own.push(i);
+          else geoOwners.set(g, [i]);
+        }
+      }),
+    );
     // o que não é de sala nenhuma (corredores, HUD, efeitos soltos na cena) conta como sempre perto (-1)
     const roomGroups = new Set<THREE.Object3D>(cx.rooms.map((r) => r.group));
+    cx.scene.children.forEach(
+      (c) =>
+        !roomGroups.has(c) &&
+        c.traverse((o) => {
+          const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+          if (g?.isBufferGeometry) geoOwners.get(g)?.push(-1);
+        }),
+    );
     const loose = new Set<THREE.Texture>();
     cx.scene.children.forEach((c) => !roomGroups.has(c) && c.traverse((o) => texOf(o, loose)));
     loose.forEach((tx) => {
       const own = texOwners.get(tx);
       if (own) own.push(-1);
     });
+    texOwners.forEach((own, tx) => {
+      const cv = tx.image as HTMLCanvasElement | undefined;
+      if (!cv || typeof HTMLCanvasElement === 'undefined' || !(cv instanceof HTMLCanvasElement)) return;
+      const e = cvOwners.get(cv) ?? { tex: [], own: new Set<number>(), ver: [] };
+      e.tex.push(tx);
+      e.ver.push(tx.version);
+      own.forEach((i) => e.own.add(i));
+      cvOwners.set(cv, e);
+    });
   };
   // perto (`r` = keep) ou não-longe (`r` = drop) da sala atual
   const vramNear = (cur: number, r: number) => {
-    const n = cx.rooms.map((_, i) => Math.abs(i - cur) <= 1 || boxGap(roomBoxes[i], roomBoxes[cur]) < r);
+    // (e as salas ATIVAS, as que se veem de onde ele está: a Biblioteca vista da passarela, as ligadas por passagem fora da fila)
+    const n = cx.rooms.map((_, i) => Math.abs(i - cur) <= 1 || cx.activeRooms.has(i) || boxGap(roomBoxes[i], roomBoxes[cur]) < r);
     return Object.assign(n, { [-1]: true }) as boolean[];
   };
   const onCard = (tx: THREE.Texture) => (cx.renderer.properties.get(tx) as { __webglInit?: boolean }).__webglInit === true;
@@ -343,12 +443,29 @@ export function createBoot(cx: BootCtx) {
     const near = vramNear(cx.curRoom, VRAM!.keep);
     const notFar = vramNear(cx.curRoom, VRAM!.drop);
     const want: THREE.Texture[] = [];
+    // as imagens: as das salas perto acordam; as só de salas longe dormem
+    cvOwners.forEach((e, cv) => {
+      const own = [...e.own];
+      if (own.some((i) => near[i])) wakeCanvas(cv, e);
+      else if (!own.some((i) => notFar[i])) sleepCanvas(cv, e);
+    });
     texOwners.forEach((own, tx) => {
+      const cv = tx.image as HTMLCanvasElement | undefined;
+      if (cv && asleep.has(cv)) return; // (dormindo ou acordando: sobe quando a imagem voltar)
       if (own.some((i) => near[i])) {
         if (!onCard(tx)) want.push(tx);
       } else if (!own.some((i) => notFar[i]) && onCard(tx)) {
         tx.dispose(); // (sai da placa; a imagem fica na memória e sobe de novo se a sala voltar a ficar perto)
         vramStats.dropped++;
+      }
+    });
+    // as malhas só de salas longe saem da placa (voltam sozinhas quando a sala é desenhada de novo)
+    geoOwners.forEach((own, g) => {
+      if (own.some((i) => notFar[i])) geoOut.delete(g);
+      else if (!geoOut.has(g)) {
+        g.dispose();
+        geoOut.add(g);
+        vramStats.geoOut++;
       }
     });
     // a fila passa a ser só a das salas perto, as da sala atual por último (pop tira do fim)
@@ -395,9 +512,19 @@ export function createBoot(cx: BootCtx) {
     // ficam de fora deste quadro (a versão 0 diz ao three «ainda sem imagem»: ele desenha sem subir nada); os materiais, as malhas e as
     // sombras se preparam igual, e as texturas sobem pela fila quando a sala fica perto, como já era
     const held: [THREE.Texture, number][] = [];
+    // (Pedro, 16/12) e as salas longe nem entram neste quadro: as malhas delas não sobem para a placa na abertura (o pico que travava o celular)
+    // (fora da cena durante o quadro: o `showAll` abaixo acende tudo o que está escondido, então esconder não bastava)
+    const farHidden: THREE.Object3D[] = [];
+    const sceneOrder = cx.scene.children.slice();
     if (VRAM) {
       vramIndex();
       const near = vramNear(cx.curRoom, VRAM.keep);
+      cx.rooms.forEach((r, i) => {
+        if (!near[i] && r.group.parent === cx.scene) {
+          cx.scene.remove(r.group);
+          farHidden.push(r.group);
+        }
+      });
       texOwners.forEach((own, tx) => {
         if (!own.some((i) => near[i]) && !onCard(tx) && tx.version > 0) {
           held.push([tx, tx.version]);
@@ -439,6 +566,10 @@ export function createBoot(cx: BootCtx) {
     } finally {
       for (const o of culled) o.frustumCulled = true;
       for (const [tx, v] of held) tx.version = v;
+      if (farHidden.length) {
+        for (const g of farHidden) cx.scene.add(g);
+        cx.scene.children.splice(0, cx.scene.children.length, ...sceneOrder); // (a ordem de antes)
+      }
       cx.renderer.setRenderTarget(prevRt);
       cx.shadowsDirty = true;
     }
@@ -525,7 +656,15 @@ export function createBoot(cx: BootCtx) {
     }
   };
   const warmTex = () => {
-    if (VRAM && cx.warmState === 'done' && cx.vramRoom !== cx.curRoom && cx.mode === 'play') vramMove();
+    // (também na tela inicial: as salas longe já dormem ali; e de novo quando muda o conjunto das salas ativas, que pode vir um quadro depois)
+    if (VRAM && cx.warmState === 'done') {
+      let sig = cx.activeRooms.size;
+      cx.activeRooms.forEach((i) => (sig = sig * 31 + i + 1));
+      if (cx.vramRoom !== cx.curRoom || sig !== activeSig) {
+        activeSig = sig;
+        vramMove();
+      }
+    }
     if (!texQueue.length) return;
     // (§144: nada sobe para a placa no meio da cena da gema nem com o caderno na mão)
     if (cx.gemFx.active() || cx.book.isOut()) return;
@@ -562,7 +701,7 @@ export function createBoot(cx: BootCtx) {
       const a = cx.sfx.progress;
       const p = 0.2 * Math.min(1, cx.drawn / 6) + 0.3 * models + 0.5 * a;
       barShown = Math.min(p, barShown + dt / 1.4); // (no mínimo ~1,4 s de barra: dá tempo de ver o fogo correr)
-      const ready = (barShown >= 0.999 && cx.drawn >= 6 && fonts && loadArt.allDone() && cx.warmState === 'done') || (cx.booting ? bootT : cx.loadT) > 15; // (pronto: a frase inteira acesa e a placa de vídeo preparada)
+      const ready = (barShown >= 0.999 && cx.drawn >= 6 && fonts && loadArt.allDone() && cx.warmState === 'done' && waking === 0) || (cx.booting ? bootT : cx.loadT) > 15; // (waking: as imagens das salas perto ainda voltando) // (pronto: a frase inteira acesa e a placa de vídeo preparada)
       loading.set(ready ? 1 : barShown, ready, cx.sfx.unlocked);
     }
   };
