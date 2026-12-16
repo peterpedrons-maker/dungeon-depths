@@ -272,6 +272,16 @@ jogando e os relatórios de erro do aparelho dele.
   **A CHEGADA DEPOIS DO SINO (Pedro, 16/12):** cada vez que o sino tocou e o jogador volta à praça, ao entrar começa uma cena (as faixas pretas
   em cima e embaixo, como nas outras cenas do jogo): os ecos já estão REUNIDOS, parados em posições diferentes do dia a dia, arrumados de um jeito
   específico para a história. O jogador reage por pensamento («Parece que está acontecendo alguma coisa.»), e então o Contador conta.
+  **AS HISTÓRIAS EM ORDEM (proposta do coordenador sobre a ideia do Pedro, 16/12; aguarda o Pedro):** seis, como as faces; todas feitas no
+  motor (ecos encenando, o Contador contando números), sem texto corrido:
+  1. cap. 4, 1ª chegada (sem sino): a cidade no dia a dia, cada eco no seu ofício — como era a vida dos Contáveis;
+  2. cap. 4, 1º sino: a praça reunida em volta de um dado: um julgamento antigo, o dado LANÇADO e pousando (a lei de antes);
+  3. cap. 5, 2º sino (antes da nota): a estrela que cai sobre a Casa e a incendeia; o povo acha o fogo e nasce o boato «ALGUÉM ACENDER CASA»;
+  4. cap. 5, 3º sino (depois da nota): o Juiz diante da Casa PERGUNTA em vez de lançar; a Casa troca ALGUÉM por VOCÊ;
+  5. cap. 6, 4º sino: o ciclo — quem pergunta vira Escrivão, o anterior vira eco; a fila de Escrivães contada até CINCO (para antes do seis, que
+     é a cena da s8 com ela);
+  6. cap. 7, 1ª sala, no alto da descida, uma ou duas salas antes do Juiz (sem sino: ele está ali): a última — o Juiz e o próprio Contador
+     (o que o Juiz era para ele, a vez dele de escrever); no fim, ele apaga a própria conta e para de contar.
 - **Os desenhos nas paredes no nível da tela de carregamento** (Pedro, 16/12; fazer depois, com o cenógrafo): os murais das paredes (por exemplo
   na sala da primeira gema do capítulo 1, a Cisterna) estão bem abaixo dos desenhos da tela de carregamento, que são mais detalhados e têm cara de
   desenho tribal de verdade. Refazer TODOS os desenhos de parede do jogo nesse padrão, e os novos já nascerem nele.
