@@ -249,6 +249,16 @@ leitura e a janela da bandeja (§207, «Riscos»), os sons (sonoplasta), o Pedro
 jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+- **A CIDADE DOS ECOS, a direção de arte (Pedro aprovou, 16/12; fazer na planta do cap. 4):** a cidade é feita da PRÓPRIA CASA (os condenados
+  que ficaram moram nela, adaptando nichos, arcadas, panos, mesas e braseiros; mesma pedra e luz do resto do jogo). Uma cidade NAS PAREDES: um
+  salão enorme e alto, fachadas talhadas na rocha em 3 ou 4 andares de terraços com escadas e pontes (Petra, Capadócia, Mesa Verde), 3 ou 4
+  peças de fachada repetidas com variação, a maioria escura por dentro, poucas janelas acesas (luz pintada, não luz real). Embaixo, a praça: o
+  sino, a parede das histórias do Contador e a mesa de lance vazia sob um furo de luz alto e estreito. 8 a 12 ecos à vista, cada um no último
+  dia dele. O elevador (a gaiola de ferro) num canto; os portões dos caps. 5 e 6 nos terraços altos. Antes da planta: uma sala de estilo
+  (`?vitrine=cidade`) para o Pedro ver e para medir o celular.
+- **A ÁGUA (Pedro, 16/12; não feita ainda):** hoje há água parada (cisterna, poças, chão encharcado, escorridos, gotas) e a água que sobe e desce
+  da s16 «Encharcada». FALTA: pisar na água (o passo que espirra, o som e o anel na superfície) e água CORRENTE (um córrego/canal). Proposta: o
+  canal que atravessa a cidade dos ecos (os carregadores de água entre os ecos) e os passos na água onde houver poça.
 - **O MUNDO EM DUAS METADES (Pedro, 16/12; regra no CLAUDE.md):** capítulos 1–3 e 4–7; só se monta a metade do jogador; cruzar só pela
   passagem 3→4 e pelo elevador cidade dos ecos ↔ Biblioteca; o carregamento é a própria viagem, nunca uma tela de load. Entra na planta do
   capítulo 4 e o motor é feito antes da 1ª sala do capítulo 4.
