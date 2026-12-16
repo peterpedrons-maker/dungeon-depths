@@ -1,3 +1,4 @@
+import { reports } from './story/relatorios';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createScene, type ChalkMode, type SceneApi, type StickState, type Tool } from './scene/scene';
 import type { PainelDica } from './scene/types';
@@ -434,6 +435,7 @@ export default function App() {
     });
     } catch (e) {
       console.error('[sentença] sem desenho 3D:', e);
+      reports.error(e, 'createScene'); // (o erro pego aqui não chega aos ouvidos globais: vai à mão para os relatórios do ?admin)
       setGfxFail(true);
       return;
     }

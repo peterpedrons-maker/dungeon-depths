@@ -1,6 +1,7 @@
 // O CARREGAMENTO (DESIGN.md §80, §105, §144): begin, as telas de carregamento (abertura e Novo jogo), o aquecimento da placa de vídeo
 // (materiais e texturas pagos antes de o jogo começar) e as texturas das salas longe saindo da placa (VRAM, celular).
 // Saiu do scene.ts (DESIGN.md §145); o estado compartilhado chega pelo contexto (cx).
+import { reports } from '../../story/relatorios';
 import * as THREE from 'three';
 import type { Text } from '../../i18n';
 import { roomTitle } from '../../story/roomnames';
@@ -116,38 +117,71 @@ export function createBoot(cx: BootCtx) {
     // chão), então o jogador começa na ENTRADA dela. O resto vale como sempre: a sala resolvida continua resolvida (quem terminou o capítulo 1
     // segue do Tribunal para o capítulo 2), e a não resolvida já começa limpa (o salvo não guarda o meio de um puzzle).
     let stale = false;
+    // (Pedro, 16/12: o jogo travava na primeira tela até apagar o salvo) UM SALVO ESTRANHO NUNCA PARA O JOGO: qualquer campo faltando ou de
+    // outro tipo vira o valor de sempre, e um erro de uma sala ao ser pulada fica só naquela sala (o resto do carregar segue)
+    if (m) {
+      m.room = Number.isFinite(m.room) ? Math.floor(m.room) : -1;
+      m.x = Number.isFinite(m.x) ? m.x : NaN;
+      m.z = Number.isFinite(m.z) ? m.z : NaN;
+      m.feet = Number.isFinite(m.feet) ? m.feet : 0;
+      m.yaw = Number.isFinite(m.yaw) ? m.yaw : 0;
+      if (!Array.isArray(m.done)) m.done = [];
+    }
+    const skipSafe = (i: number) => {
+      try {
+        cx.rooms[i].skip?.();
+      } catch (e) {
+        console.error('[salvo] a sala não pulou:', cx.rooms[i].name, e); // i18n-ok
+        reports.error(e, `salvo: pular ${cx.rooms[i].name}`); // i18n-ok (vai para os relatórios do ?admin)
+      }
+    };
     if (m) {
       // a lista de salas pode ter mudado (uma sala nova no meio): procura a sala salva pelo NOME
-      const bare = (n: string) => n.replace(/^Sala \d+ · /, '');
+      const bare = (n: unknown) => String(n ?? '').replace(/^Sala \d+ · /, '');
       if (cx.rooms[m.room] && bare(cx.rooms[m.room].name) !== bare(m.roomName)) {
         const k = cx.rooms.findIndex((r) => bare(r.name) === bare(m.roomName));
         if (k >= 0) m.room = k;
       }
       stale = (m.duro ?? false) !== DURO && DURO_ROOMS.includes(bare(m.roomName)); // i18n-ok
     }
-    if (m && progress.has('intro') && m.room >= 0 && m.room < cx.rooms.length && saves.saving()) {
-      for (let i = 0; i < m.room; i++) cx.rooms[i].skip?.();
-      if (m.solvedHere) cx.rooms[m.room].skip?.();
-      // (DESIGN.md §182) e as salas adiante que já estavam resolvidas (salvo numa sala de antes, no caminho de volta do capítulo 2)
-      const ahead = new Set(m.done ?? []);
-      for (let i = m.room + 1; i < cx.rooms.length; i++) if (ahead.has(cx.rooms[i].name.replace(/^Sala \d+ · /, ''))) cx.rooms[i].skip?.();
-      cx.spawnIn(m.room);
-      const r = cx.rooms[m.room];
-      const gy = r.groundY(m.x, m.z, m.feet);
-      // a posição salva só vale se ainda há chão ali (senão, o começo da sala)
-      if (!stale && Number.isFinite(gy) && Math.abs(gy - m.feet) < 1.2) {
-        cx.toW(m.room, cx.pos.set(m.x, gy, m.z));
-        cx.feetY = cx.pos.y;
-        cx.pos.y = cx.feetY + cx.EYE;
-        cx.yaw = m.yaw + cx.places[m.room].yaw;
+    try {
+      if (m && progress.has('intro') && m.room >= 0 && m.room < cx.rooms.length && saves.saving()) {
+        for (let i = 0; i < m.room; i++) skipSafe(i);
+        if (m.solvedHere) skipSafe(m.room);
+        // (DESIGN.md §182) e as salas adiante que já estavam resolvidas (salvo numa sala de antes, no caminho de volta do capítulo 2)
+        const ahead = new Set(m.done ?? []);
+        for (let i = m.room + 1; i < cx.rooms.length; i++) if (ahead.has(cx.rooms[i].name.replace(/^Sala \d+ · /, ''))) skipSafe(i);
+        cx.spawnIn(m.room);
+        const r = cx.rooms[m.room];
+        let gy = NaN;
+        try {
+          gy = r.groundY(m.x, m.z, m.feet);
+        } catch {
+          /* sem chão ali: o começo da sala */
+        }
+        // a posição salva só vale se ainda há chão ali (senão, o começo da sala)
+        if (!stale && Number.isFinite(gy) && Math.abs(gy - m.feet) < 1.2) {
+          cx.toW(m.room, cx.pos.set(m.x, gy, m.z));
+          cx.feetY = cx.pos.y;
+          cx.pos.y = cx.feetY + cx.EYE;
+          cx.yaw = m.yaw + cx.places[m.room].yaw;
+        }
+        for (let i = 0; i <= m.room; i++) cx.announced.add(i);
+        diary.visitRoom(r.name);
+        goPending = { cap: () => cx.caption(roomTitle(r.name), r.subtitle, '#ffd36b', 'room'), intro: false };
+      } else {
+        cx.spawnIn(0);
+        cx.announced.add(0);
+        diary.visitRoom(cx.rooms[0].name);
+        goPending = { cap: null, intro: !progress.has('intro') };
       }
-      for (let i = 0; i <= m.room; i++) cx.announced.add(i);
-      diary.visitRoom(r.name);
-      goPending = { cap: () => cx.caption(roomTitle(r.name), r.subtitle, '#ffd36b', 'room'), intro: false };
-    } else {
-      cx.spawnIn(0);
-      cx.announced.add(0);
-      diary.visitRoom(cx.rooms[0].name);
+    } catch (e) {
+      // (Pedro, 16/12) a última rede: se mesmo assim o salvo não carregar, o jogo abre no começo da sala salva (ou na 1ª), nunca parado
+      console.error('[salvo] não carregou; o jogo segue do começo da sala:', e); // i18n-ok
+      reports.error(e, 'salvo: carregar'); // i18n-ok
+      const k = m && m.room >= 0 && m.room < cx.rooms.length ? m.room : 0;
+      cx.spawnIn(k);
+      cx.announced.add(k);
       goPending = { cap: null, intro: !progress.has('intro') };
     }
     // (DESIGN.md §185) a face que estava na mão quando salvou, se o jogador ainda a tem (o marco dela: peso, eco...); sem o campo, o Fogo
