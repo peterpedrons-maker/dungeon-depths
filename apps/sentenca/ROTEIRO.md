@@ -249,6 +249,7 @@ leitura e a janela da bandeja (§207, «Riscos»), os sons (sonoplasta), o Pedro
 jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+- **A grade no chão do Poço** (Pedro, 16/12; só guardada, não fazer agora): um ralo de ferro redondo no meio do chão do Poço, embaixo do disco de luz, para a luz do furo do UM descer até a sala do Juiz no capítulo 7 (`docs/CAPITULOS_4-7.md` §6, D5).
 - **O jogador reage por pensamento às cenas de personagem** (Pedro, 16/12): o jogo não tem voz, então o pensamento dele cria a conexão («O que será que ele quer?», «Ele disse… ou foi impressão minha?», «Eu lembro dele. Era ele no poço.»). Vale do capítulo 4 em diante (`docs/ROTEIRO_CENAS_4-7.md`); **depois**, passar pelas cenas do Escrivão dos capítulos 1 a 3 e acrescentar as reações (a lista está no fim do roteiro de cenas).
 - **O site está fora dos buscadores** (`<meta name="robots" content="noindex…">` no `index.html`, pedido do Pedro, 15/12): tirar a linha quando for divulgar o link do jogo.
 - **Trailer v6 APROVADO pelo Pedro (14/12) — é o trailer final por enquanto.** Sem o pisca (§211), final: o Juiz termina a frase, brilho dourado com harpa/celesta/coro, «tum» no corte para o preto, 1 s de preto, logo com sopro grave e «Coming soon». Refazer: `tools/trailer/v5/montar6.py` + `trilha5.py --v6` (o MP4 não fica no repo).
