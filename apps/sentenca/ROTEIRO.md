@@ -267,8 +267,11 @@ jogando e os relatórios de erro do aparelho dele.
   deles), olham para o jogador e voltam ao que faziam. Nada ensina isso e nada pede: a praça é aberta, sem porta, com a saída à vista, para ficar
   claro que é opcional. Quando o Contador tem uma história, a cena mostra ELE entrando na parede (ele anda por dentro das superfícies) e ficando
   em cima da placa: o sino badala muitas vezes seguidas (5, 6) e é assim que ele REÚNE os ecos para contar. O jogador já conhece a placa e o
-  sino, e entende sozinho. Na história, o sino é o «chamado» (cada eco repete o último dia até ser chamado). Possível bônus, só se couber:
-  muito mais tarde, uma face nova deixa o jogador segurar a placa da parede como o Contador (um segredo para quem lembrar).
+  sino, e entende sozinho. Na história, o sino é o «chamado» (cada eco repete o último dia até ser chamado). **Sem bônus de face nova** para
+  segurar a placa (Pedro: complexidade a mais, só para um lugar).
+  **A CHEGADA DEPOIS DO SINO (Pedro, 16/12):** cada vez que o sino tocou e o jogador volta à praça, ao entrar começa uma cena (as faixas pretas
+  em cima e embaixo, como nas outras cenas do jogo): os ecos já estão REUNIDOS, parados em posições diferentes do dia a dia, arrumados de um jeito
+  específico para a história. O jogador reage por pensamento («Parece que está acontecendo alguma coisa.»), e então o Contador conta.
 - **Os desenhos nas paredes no nível da tela de carregamento** (Pedro, 16/12; fazer depois, com o cenógrafo): os murais das paredes (por exemplo
   na sala da primeira gema do capítulo 1, a Cisterna) estão bem abaixo dos desenhos da tela de carregamento, que são mais detalhados e têm cara de
   desenho tribal de verdade. Refazer TODOS os desenhos de parede do jogo nesse padrão, e os novos já nascerem nele.
