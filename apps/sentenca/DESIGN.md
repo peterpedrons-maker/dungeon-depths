@@ -11541,3 +11541,8 @@ O que se achou e o que mudou, medido num celular simulado (Pixel 7):
    a cada troca de sala varrendo a cena inteira (e as do dado e do caderno), não só o que existia na abertura: um objeto montado depois com a
    imagem de uma sala longe a fazia dormir debaixo dele. E uma vigia, uma vez por segundo, acorda na hora qualquer imagem dormindo que apareça
    nas salas ativas. Testado: um objeto novo com uma imagem dormindo a acorda em menos de 3 s; as que dormem voltam idênticas.
+   **Desligado (16/12, Pedro: paredes pretas na Balança):** com o dormir das IMAGENS, as paredes e o chão de salas acordadas ficavam pretos
+   (reproduzido no celular simulado, andando três salas até a Balança). As imagens das paredes voltavam certas, reenviá-las não resolvia, e
+   não eram as sombras: a causa exata ainda não foi achada. O dormir das imagens fica DESLIGADO (`?vramimg=1` liga para testar); continuam as
+   malhas fora da placa e as salas longe fora do «quadro de tudo» da abertura (conferido: a Balança fica normal). Suspeita a conferir: uma
+   corrida entre «dormir» e «acordar» (um PNG ainda sendo feito quando a sala volta) e algo que a cena usa por fora dos materiais.

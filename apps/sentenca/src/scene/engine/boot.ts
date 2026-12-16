@@ -313,6 +313,13 @@ export function createBoot(cx: BootCtx) {
   //    volta para o canvas (alguns ms, fora do quadro) e a textura sobe de novo. Só as imagens PARADAS (que ninguém redesenhou desde o começo:
   //    `version` igual à de quando o índice foi feito) dormem; as que a sala redesenha (lousas, giz, o que se acende) ficam acordadas.
   // A LÓGICA da sala (o puzzle, o estado, o que já foi resolvido) não muda nada: a sala continua montada, só a parte pesada dorme.
+  // (testes) `?vramgeo=0` deixa as malhas na placa; `?vramimg=0` não deixa as imagens dormirem; `?vramwarm=0` põe as salas longe no quadro de tudo
+  const VQ = new URLSearchParams(location.search);
+  const V_GEO = VQ.get('vramgeo') !== '0';
+  // (16/12, bug do Pedro: paredes pretas na Balança e cenário faltando na sala da piscina) o dormir das IMAGENS fica DESLIGADO até a causa ser
+  // achada; `?vramimg=1` liga para testar. As malhas fora da placa e as salas longe fora do quadro de tudo continuam
+  const V_IMG = VQ.get('vramimg') === '1';
+  const V_WARM = VQ.get('vramwarm') !== '0';
   const geoOwners = new Map<THREE.BufferGeometry, number[]>();
   const geoOut = new Set<THREE.BufferGeometry>();
   // (16/12, bug do Pedro: «partes do cenário faltando») quem usa cada imagem é contado DE NOVO a cada troca de sala, varrendo a cena inteira (e
@@ -346,10 +353,12 @@ export function createBoot(cx: BootCtx) {
   type Sleep = { w: number; h: number; blob: Blob | null; cancel: boolean; waking: boolean };
   const asleep = new Map<HTMLCanvasElement, Sleep>();
   let waking = 0;
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__vramDbg = { asleep, cvOwners: () => cvOwners, wake: (cv: HTMLCanvasElement) => { const e = cvOwners.get(cv); if (e) wakeCanvas(cv, e); } }; // (testes)
   let activeSig = -1;
   let lastWatch = 0;
   const changed = (e: CvInfo) => [...e.tex].some((tx) => tx.version !== e.ver.get(tx));
   const sleepCanvas = (cv: HTMLCanvasElement, e: CvInfo) => {
+    if (!V_IMG) return;
     if (asleep.has(cv) || cv.width * cv.height < 32 * 32) return;
     if (changed(e)) return; // (alguém redesenhou: fica acordada)
     const z: Sleep = { w: cv.width, h: cv.height, blob: null, cancel: false, waking: false };
@@ -485,7 +494,7 @@ export function createBoot(cx: BootCtx) {
     // as malhas só de salas longe saem da placa (voltam sozinhas quando a sala é desenhada de novo)
     geoOwners.forEach((own, g) => {
       if (own.some((i) => notFar[i])) geoOut.delete(g);
-      else if (!geoOut.has(g)) {
+      else if (V_GEO && !geoOut.has(g)) {
         g.dispose();
         geoOut.add(g);
         vramStats.geoOut++;
@@ -543,7 +552,7 @@ export function createBoot(cx: BootCtx) {
       vramIndex();
       const near = vramNear(cx.curRoom, VRAM.keep);
       cx.rooms.forEach((r, i) => {
-        if (!near[i] && r.group.parent === cx.scene) {
+        if (V_WARM && !near[i] && r.group.parent === cx.scene) {
           cx.scene.remove(r.group);
           farHidden.push(r.group);
         }
