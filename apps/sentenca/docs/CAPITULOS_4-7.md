@@ -6,6 +6,9 @@
 > **De onde vem:** `HISTORIA.md` (C, E, F0, F4 a F7, G, H, K2), `docs/REVISAO_HISTORIA_CAP1-3.md` §3 (as pontas), `docs/IDEIAS_PUZZLES.md`,
 > `src/story/gems.ts`, `docs/cap3/planta.md` (o formato do orçamento), as notas de arte (`docs/cap4..7/arte.md`, `docs/casa_frase.md`) e
 > `docs/mundo/MUNDO.md`.
+> **Atualizado em 16/12** pelas decisões do Pedro (o encontro com o Escrivão no cap. 4, o Contador em todos os capítulos, as aparições dela
+> depois da nota, os pensamentos de reação nas cenas de personagem, os furos fundos do cap. 4): o roteiro cena por cena e o destino das decisões
+> D1 a D8 estão em `docs/ROTEIRO_CENAS_4-7.md`; onde este documento diz outra coisa, vale o roteiro.
 > **Marcas:** **[PEDRO]** muda história já decidida, a planta ou o rumo, e espera o Pedro (lista no fim). **[ENIGMISTA]** vai para
 > `docs/REGRAS_FACES.md` ou para o projeto da sala. O resto é recomendação de detalhe (vale, pela regra de 30/11, e fica registrada aqui).
 > **As regras da face não estão aqui.** Cada capítulo tem um campo «regras da face» que só diz o que a história **precisa** que a face permita (e
@@ -120,7 +123,8 @@ Peso, e deveria ser achável **antes** do Arquivo (pela escada da s10 do cap. 3)
 como peça (dois ecos trocados de lugar trocam de frase: a frase muda de dono) [ENIGMISTA]. **Nenhum eco no Arquivo nem perto da pedra de origem**
 (quem escreveu o boato nunca é revelado, MUNDO §24). Na Biblioteca, um eco a mais por capítulo (IDEIAS 20), cada um lendo mais; nenhum fala dela.
 
-**4.9 O Contador.** Não aparece (fica para o cap. 6, onde pesa).
+**4.9 O Contador.** ~~Não aparece~~ **Atualizado (Pedro, 16/12):** na cidade (s10), conta os moradores e nunca fecha a conta, até contar a si
+mesmo (`docs/ROTEIRO_CENAS_4-7.md` C4.5).
 
 **4.10 Pontas da revisão que caem aqui.** 4 (a virada paga «Que crime?» e «Nem lembro da primeira vez.», s17); 9 (MENTIRA, s1→s2); 10 (o pronome:
 pouco); 11 (só a cena do Arquivo, força 3); 1 (a p22 e o Museu, D2).
@@ -201,7 +205,7 @@ sépia; os títulos à direita, em glifo), de todas as salas já visitadas. Sem 
 dela** (o vulto de Cinzas, de caderno na mão) passa de novo, ao fundo de uma sala de puzzle (s11, nunca peça), **com o dado na mão**; o dado do
 jogador olha e fica quieto. Pensamento: «Ele estava lá.» · «It was there.» · «Él estaba ahí.» (paga «Ele não estava lá.», ponta 3).
 
-**5.9 O Contador.** Não aparece.
+**5.9 O Contador.** ~~Não aparece.~~ **Atualizado (Pedro, 16/12):** conta os passos dela, atrás dela (s8 e s13; roteiro C5.5 e C5.10).
 
 **5.10 Pontas da revisão que caem aqui.** 3 (a mentira do dado: «EU LEMBRAR ELE» na s8 e «Ele estava lá.» na s11); 5 (o fio do nome: a nota,
 «Perco uma letra por»); 8 (a folha «Autos»); 10 (sem pronome); **2 (a lembrança da voz):** na s10, quando ela escreve a resposta e murmura junto do
@@ -311,7 +315,7 @@ Nada construído e nada escavado; a concha lisa (quadros `?vitrine=cap7`, `?vitr
   PERGUNTA (G4), e para que **o giz dela caia e quebre** se ele escrever LANÇAR: uma mureta logo acima da parede, ao alcance do braço (encenação para o
   `cenografo`; a bíblia dizia as duas coisas sem dizer onde ela está).
 - **Ecos:** os três da sala do Juiz (quadro do cenógrafo) são **os três mudos de Temos Visita**, os Escrivães 2 a 4, de volta ao primeiro deles
-  **[PEDRO] D6** (fecha em parte a L1). O Contador não aparece.
+  **[PEDRO] D6** (fecha em parte a L1). ~~O Contador não aparece.~~ O Contador para de contar no alto da descida (Pedro, 16/12; roteiro C7.1).
 - **Pensamentos:** no máximo 3 no capítulo (o da s2 acima; os dos finais, com a cena de cada um).
 - **Pontas:** 2 (a voz, paga na s2); 12 (o domingo da p29 e o «alguém vem me buscar» da p32 ecoam nos finais: quem vem é quem lê); 13 (os mudos).
 - **Regras (enigmista):** a gramática da parede (`LINGUA.md`: um verbo no lugar da marca vale para a frase inteira; «LANÇAR CASA» é frase nova,

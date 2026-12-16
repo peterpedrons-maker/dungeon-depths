@@ -42,11 +42,12 @@ não lê. Para sair, é preciso aprender a ler essa frase até o fim e **escreve
 ### A5. Os personagens
 | quem | quando aparece | como o jogador o conhece |
 |---|---|---|
-| **O Escrivão** | de longe no cap. 1 (4 vezes: o Poço, a janela dos Nichos, o escritório da Biblioteca, a Galeria); de perto no meio do cap. 2, quando deixa o giz; cada vez mais perto no cap. 5, depois da nota; frente a frente no cap. 6; na mureta no cap. 7 | Escreve a giz. Ensina **fazendo**: escreve uma frase e a sala a obedece. Fala em glifos, com o tique VOCÊ ... PERGUNTA. Escreveu a sentença do jogador e **deixou de fora a marca de confirmação**. |
+| **O Escrivão** | de longe no cap. 1 (4 vezes: o Poço, a janela dos Nichos, o escritório da Biblioteca, a Galeria); de perto no meio do cap. 2, quando deixa o giz; no cap. 4, no Arquivo, encara o jogador e pede o dado (o encontro, 16/12); cada vez mais perto no cap. 5, depois da nota; frente a frente no cap. 6; na mureta no cap. 7 | Escreve a giz. Ensina **fazendo**: escreve uma frase e a sala a obedece. Fala em glifos, com o tique VOCÊ ... PERGUNTA. Escreveu a sentença do jogador e **deixou de fora a marca de confirmação**. |
 | **A que veio antes** | as folhas dela pelo caminho, em português; a nota, no cap. 5 | Outra condenada. Errou o final. Suas folhas são as dicas: às vezes certas, às vezes não. |
-| **O Contador** | cap. 3 (um respiro) e cap. 6 | Um eco que só fala em números. Ensina a base 6. Humor seco. |
+| **O Contador** | cap. 3 (um respiro) e, desde 16/12, uma pequena história em cada capítulo: conta a cidade dos ecos (4), conta os passos dela (5), fala sem número (6), para de contar (7) | Um eco que só fala em números. Ensina a base 6. Humor seco. |
 | **O Juiz** | cap. 7 | Sem corpo: só as marcas CONFIRMADO e BOATO acesas na parede do centro. |
-| **Os ecos mudos** | cap. 3 | Vultos de pontos de luz que repetem um gesto antigo. |
+| **Os ecos mudos** | cap. 3; os três de Temos Visita voltam na sala do Juiz (cap. 7) | Vultos de pontos de luz que repetem um gesto antigo. |
+| **Os ecos** (Pedro, 15/12) | espalhados do cap. 3 em diante: andando, parados, sentados, nos puzzles, nos respiros (a cidade do cap. 4) | Leem o giz e respondem com pontos, gesto ou apontando. Nunca falam do Escrivão. |
 
 Quem eles são de verdade está na parte B (B4 e B5).
 
@@ -188,6 +189,10 @@ O sexto é o número que a língua não escreve num glifo só (p15: "acho que aq
   honesta pode ser respondida, a única coisa que a solta. O jogo nunca diz qual das duas pesa mais.
 - O que faz como Escrivão: escreve a giz (não talha nada), deixa os autos dele em cima das portas, apaga com a manga os CONFIRMADO falsos das
   sentenças antigas, conta os condenados em riscos de cinco. Carrega a chave do Museu e a página que não lê mais.
+- **A palavra que escapa (16/12):** a mão ainda lembra uma palavra que a cabeça já não segura. No meio dos glifos, sem querer, escreve
+  «cuidado» / «careful» / «cuidado», no idioma de quem lê (cap. 4, no encontro; ela apaga com a manga); no cap. 5, a mesma palavra sem a última
+  letra, que ela já não reconhece; no cap. 6, só uma curva que vira ponto; no cap. 7, nada. A folha de letra firme do final secreto fecha o arco
+  (`docs/ROTEIRO_CENAS_4-7.md` 0.1).
 - **Nunca dizer "era ela"**, em pensamento, legenda ou folha. "A dela tem a marca." (cap. 6) é o mais perto que o jogador chega. O título fica
   "o Escrivão" / "the Scribe" / "el Escribano"; a revelação não usa gramática (a folha cabe no buraco do caderno).
 
@@ -402,19 +407,24 @@ cap. 2, p26, Varanda, p30, p33), o capítulo 4 não soma nenhuma força 1 nova p
 | 3 (7) | Arrepio, a folha p30 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Achei a minha letra numa parede. Não lembro de ter escrito.»: relida depois da nota, a letra dela que ela não lembra de ter escrito, e o Escrivão que escreve a giz nas paredes; antes, a explicação fácil é a 1ª passagem dela («de novo», o relato). A legenda da sala, «Corrente de ar.», desfaz o arrepio a seco | | 1 |
 | 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
 | 3 (14) | Sempre Embaixo da Luz, a folha p33 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. Era só um bom dia.»: sozinha, o eco do poço; o «bom dia» a separa da fala dele que acabou de ecoar ali (sem ele, seria força 2). Relida depois da nota, a voz que repete a dela pode ser a dela. O pensamento «Nem parou.», quando ele some, saiu na revisão de 15/12 (§220): a sala fica sem pensamento | | 1 |
-| 4 (12) | o Arquivo na rocha | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; a chave à vista; o dado olha muito tempo e fica quieto quando ele vai | | 3 |
+| 4 (10) | a cidade (não é o Escrivão; o Contador, pela decisão de 16/12) | o Contador conta os moradores; um eco é chamado e ele recomeça; conta a si mesmo e fecha a conta. Nada dela | (cabeça) `n5 n5` · `n1 n0 n0` | 0 |
+| 4 (12) | o Arquivo na rocha: **o encontro** (16/12; `docs/ROTEIRO_CENAS_4-7.md` C4.6) | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; senta e **encara** o jogador; a chave à vista; o dado olha muito tempo e fica quieto. «Ouvir»: ela estende a mão e pede o dado. **Entregou:** segura o dado, olha uma face lisa, o põe no degrau (não na mão dele), vai à frente pelo caminho. **Não entregou:** baixa a mão, some entre os nichos. Nas duas, escapa «cuidado» no idioma do jogador, e ela apaga. Pensamentos de reação, força 0 («O que será que ele quer?», «A mesma mão que soltou o dado, lá no poço.», «Essa eu li. Ou achei que li.») | `voce dar dado perg` · (entregou) `eu escrever antes` · `eu esperar voce depois` + «cuidado» · (não) `eu esperar` + «cuidado» | **3** (o teto; nenhuma outra pista perto dela no capítulo) |
 | 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
-| 5 (8) | numa porta | espera; não some quando ele chega perto. O dado: `eu lembrar ele` | | depois da nota |
-| 5 (10) | respiro | primeira conversa a giz (F5) | | |
-| 5 (13) | um tobogã de pedra | vai na frente pelo caminho principal; ele segue. Não é dica de puzzle: ela só desce | | |
+| 5 (8) | numa porta | espera; não some quando ele chega perto. O dado: `eu lembrar ele`. Ela vai; o Contador conta os passos dela pela parede (para em `n2 n2`, nunca em `n1 n0`) | | depois da nota |
+| 5 (10) | respiro | primeira conversa a giz (F5); «Eu conheço essa voz.»; a mão escreve «cuidad» e ela não reconhece | | depois da nota |
+| 5 (11) | uma sala de puzzle | o eco dela com um dado na mão; «Ele estava lá.» | | depois da nota |
+| 5 (13) | um tobogã de pedra | vai na frente pelo caminho principal; ele segue. Não é dica de puzzle: ela só desce. O Contador atrás dela: escorregar não tem passo (`n0`) | | depois da nota |
 | 6 (4) | a sentença dela | ela não está; está a tábua dela | | |
-| 6 (8) | o Contador | `eu escrivao mem` · `n1 n2 n3 n4 n5` · `n1 n0` (aponta para ela, ao fundo) | | confirmação |
+| 6 (8) | o Contador; ela ao fundo | `eu escrivao mem` · `n1 n2 n3 n4 n5` (no cinco, toca o próprio peito) · `n1 n0` (aponta para ela, ao fundo); a 2ª e última conversa a giz; a mão dela faz uma curva que vira ponto | | confirmação |
 | 6 (14) | o limiar liso | frente a frente; escreve e sai do caminho | `voce escolher perg` | |
-| 7 (1) | a boca de cima | na mureta, olhando para baixo, como na abertura; não escreve | | espelho |
+| 7 (1) | a boca de cima | na mureta, olhando para baixo, como na abertura; não escreve. O Contador, no alto da descida, para de contar e apaga a própria cabeça | | espelho |
+| 7 (3) | a parede lisa | na mureta logo acima da parede: a mão no giz (PERGUNTA), o giz que cai (LANÇAR) | | os finais |
 
 ### E4. O dado reage a ela (ideia do Pedro)
 - **Antes da nota:** só reações pequenas que pareçam curiosidade. O dado vivo já olha para o que interessa (braseiros, portas); para o Escrivão olha do
-  mesmo jeito, nada mais (força 1). No cap. 4, no Arquivo, um olhar mais longo e um silêncio quando ela vai (força 3). Nunca fala dela.
+  mesmo jeito, nada mais (força 1). No cap. 4, no Arquivo, um olhar mais longo e um silêncio quando ela vai (força 3); se o jogador o entrega
+  (o encontro, 16/12), na mão dela ele olha para o rosto dela e fica quieto: não pula para ela, não se esconde, não muda de cara (no máximo
+  curioso). Nunca fala dela.
 - **Depois da nota:** no cap. 5 (s8), uma vez só, `eu lembrar ele` («EU LEMBRAR ELE»). Mais à frente, **sempre que o Escrivão aparece de perto**, uma
   reação animada: o olhar fixo nela, recuar um pouco na mão, ficar quieto (sem balão, sem cochilo, sem vaguear o olhar) enquanto ela estiver perto.
 - **[TRAD]** ELE é ele/ela no glifo; não se traduz e não tem gênero.
@@ -462,10 +472,10 @@ Escrivão depois da nota.
 | 1 | Fogo | 24 (feito) | 5 + Biblioteca | 18 | 3 | 6 | 4 (de longe) | (novos) a linha 1 no altar; os títulos a giz |
 | 2 | Peso | 18 | 2 + a volta à Biblioteca | 9 | 3 | 4 | 2 | o giz e a premissa (s9); o Arquivo alto (s10); a linha 2 (s18) |
 | 3 | Eco | 17 | 3 | 7 | 3 | 5 | 2 | a galeria de eco (s5); o Contador (s10); a mentira do dado (s12); a linha 3 (s17) |
-| 4 | Troca | 17 | 3 | 6 | 4 | 6 | 1 (de perto) | a pedra de origem (s9); o Arquivo na rocha (s12); a virada (s17) |
-| 5 | Deslizar | 16 | 2 | 4 + a nota | 4 | 0 | 4 (cada vez mais perto) | os autos já escritos (s4); **a nota (s6)**; ela espera (s8); ela vai na frente (s13); a linha 5 (s16) |
-| 6 | Atravessar | 15 | 3 | 2 | 4 | 0 | 2 | a sentença dela (s4); o Contador (s8); «VOCÊ ESCOLHER ?» (s14); a linha 6 (s15) |
-| 7 | veredito | 3 | 0 | 0 | | | 1 | a descida; o Juiz; a parede |
+| 4 | Troca | 17 | 3 | 6 | 4 | 6 | 1 (de perto: o Arquivo e o encontro) | a pedra de origem (s9); a cidade e o Contador (s10); o Arquivo e o encontro (s12); a virada (s17) |
+| 5 | Deslizar | 16 | 2 | 4 + a nota | 4 | 0 | 4 (cada vez mais perto) | os autos já escritos (s4); **a nota (s6)**; ela espera e o Contador conta os passos dela (s8); a conversa a giz (s10); ela vai na frente (s13); a linha 5 (s16) |
+| 6 | Atravessar | 15 | 3 | 2 | 4 | 0 | 2 | a sentença dela (s4); o Contador e a 2ª conversa (s8); «VOCÊ ESCOLHER ?» (s14); a linha 6 (s15) |
+| 7 | veredito | 3 | 0 | 0 | | | 2 | a descida (o Contador para de contar; ela na mureta); o Juiz; a parede |
 | | | **~110** | | **46 + relato + nota** | **21** | **21** | | |
 
 - **Ritmo de cada capítulo:** começo (3 a 4 salas que ensinam a face nova, sem história), um respiro com uma folha dela, o meio (o encontro do
@@ -662,10 +672,19 @@ folhas muda.
 - **s9, a pedra de origem:** numa ruína isolada na rocha, a pedra mais velha da Casa: `alguem acender casa perg`. A Troca deixa pôr VOCÊ no lugar de
   ALGUÉM: a frase vira a dele. Segredo atrás dela: a lei perdida, `julgar igual lancar conf` («JULGAR IGUAL LANÇAR CONFIRMADO»), a 2ª aparição de
   LANÇAR, e a folha dela que a descreve (G4).
-- **s10, respiro 2.**
+- **s10, respiro 2: a cidade dos que ficaram** (a ideia do Pedro, «um respiro pode ser uma pequena cidade de ecos»): ecos de Contáveis repetindo o
+  dia a dia, a mesa de lance vazia embaixo de um furo, os achados de ELE e de FAZER. **O Contador conta os moradores** (decisão do Pedro, 16/12):
+  nunca fecha a conta, porque um eco é chamado e some; até que conta a si mesmo (`n5 n5` → `n1 n0 n0`). Quem são os moradores (os Contáveis
+  chamados que cumpriram e ficaram) é **proposta para o Pedro** (D1). Roteiro: `docs/ROTEIRO_CENAS_4-7.md` C4.5.
 - **s11 a s13:** em s12, **o Arquivo na rocha:** centenas de tábuas «... VOCÊ CONDENADO CONFIRMADO» (os que cumpriram), algumas com DE NOVO, umas
   poucas que terminam em **pergunta**. O Escrivão está lá apagando com a manga os CONFIRMADO das linhas antigas. A chave no cinto. O dado olha muito
   tempo (força 3, o teto do capítulo).
+  **O encontro (decisão do Pedro, 16/12; roteiro C4.6), no mesmo lugar, para a força 3 ficar numa cena só:** ela para, senta ao pé da parede de
+  nichos e encara o jogador; perto, a ação «Ouvir»; ela estende a mão e pede o dado (`voce dar dado perg`: o avesso do `eu dar dado` do Poço). Ele
+  escolhe entregar ou não. **Entregando**, ela segura o dado, gira, encosta o dedo numa face ainda lisa, diz `eu escrever antes`, põe o dado no
+  degrau (nunca na mão dele: o único toque dela é o da pergunta proibida, G4), diz `eu esperar voce depois` e vai à frente pelo caminho. **Não
+  entregando**, baixa a mão, diz só `eu esperar` e some entre os nichos. Nas duas, a mão escreve «cuidado» no idioma do jogador, e ela apaga com a
+  manga. Nada do caminho principal depende da escolha.
 - **s14, respiro 3.**
 - **s15 a s16:** puzzles.
 - **s17, o altar do Deslizar:** a linha 4. Com as quatro linhas juntas, a virada. Pensamentos:
@@ -674,8 +693,10 @@ folhas muda.
   |---|---|---|
   | Nenhuma linha minha tem a marca. | None of my lines has the mark. | Ninguna de mis líneas tiene la marca. |
   | Só dizem. | They only say it. | Solo lo dicen. |
-- **Folhas (6):** 2 no caminho; 4 em segredos.
-- **Gemas 4, furos 6.**
+- **Folhas (6):** 2 no caminho; 4 em segredos. Os textos de p35 a p40 estão no roteiro (C4.2 a C4.7).
+- **Gemas 4, furos 6.** **Os seis furos parecem muito fundos** (decisão do Pedro, 16/12): tubos bem mais longos que os do cap. 3, um disco de céu
+  pequeno e frio, luz fina que não ilumina a sala, cada um mais fundo que o anterior no caminho. É a despedida do céu: depois deles, só a luz do
+  Poço vista do fundo, no cap. 7. Direção para a planta e o cenógrafo: roteiro, 0.7.
 
 ### F5. Capítulo 5 · Deslizar · «SENTENÇA SEGUIR FOGO BOATO» (a ordem) · A NOTA · 16 salas
 - **Tema:** o que vem antes. A palavra veio antes do ato. E ela veio antes do Escrivão.
@@ -691,7 +712,11 @@ folhas muda.
 - **Depois da nota (s7 a s16), o que muda:**
   - **O Escrivão para de sumir.** Em s8 ela espera numa porta e deixa ele chegar perto. Em s13 vai na frente por um tobogã de pedra, pelo caminho
     principal (nunca mostra solução). Ela é vista mais vezes neste trecho do que no jogo inteiro até aqui. O manto pode começar a soltar pó de giz,
-    de leve (B4).
+    de leve (B4). **Mas não vira companheira** (Pedro, 16/12): aparece em lugares fixos (s6, s8, s10, s13; no cap. 6, s8 e s14; no cap. 7, s1 e
+    s3) e some entre eles; não segue o jogador. Nem no altar do NÃO (s16): a presença dela ali leria como empurrão para o Absolver.
+  - **O Contador atrás dela** (Pedro, 16/12): na s8, desenhado na parede, conta os passos dela até onde a parede acaba (num número qualquer, nunca
+    `n1 n0`, o número dela no cap. 6); na s13, ela escorrega pelo tobogã, e escorregar não tem passo: a cabeça dele cai para `n0`, e ele desce a
+    calha atrás dela.
   - **O dado a reconhece** (E4): em s8, `eu lembrar ele`, uma vez só; dali em diante, a reação animada sempre que ela está perto.
   - **O caderno ganha as duas colunas:** uma folha "Autos" nova, sem título explicativo, com os nomes dela em sépia à esquerda e os títulos em glifo
     à direita, das salas já visitadas. Reler o jogo vira coisa que se faz.
@@ -706,7 +731,9 @@ folhas muda.
     | `eu ajudar voce` | nada; fica um pouco mais |
     | qualquer coisa que não seja glifo (letras, desenho) | olha muito tempo; encosta a mão no giz; não lê |
 
-    A última é a inversão do jogo inteiro: agora é ela quem lê sem entender. **Nenhuma resposta empurra um final.**
+    A última é a inversão do jogo inteiro: agora é ela quem lê sem entender. **Nenhuma resposta empurra um final.** No fim da conversa da s10, a mão
+    dela escreve «cuidad» / «carefu» / «cuidad» (a palavra do cap. 4 sem a última letra) e ela não a reconhece; na 2ª conversa (cap. 6, s8), só
+    uma curva que vira ponto (B6, «A palavra que escapa»).
   - **A folha do capuz** (segredo, só depois da nota; antes seria fantasma, depois é presságio):
 
     | pt | en | es |
@@ -716,7 +743,7 @@ folhas muda.
     contagem na Galeria, a chave, "Leram algo comprido para mim", a p14.
 - **s11 a s15:** puzzles.
 - **s16, o altar do Atravessar:** a linha 5. O dado volta com NÃO.
-- **Folhas (4 + a nota):** a nota (caminho), a do capuz (segredo), mais duas.
+- **Folhas (4 + a nota):** a nota (caminho), a do capuz (segredo), mais duas. (São quatro e a nota: p41 a p44; textos no roteiro, C5.2 a C5.11.)
 - **Gemas 4, furos 0.**
 
 ### F6. Capítulo 6 · Atravessar · «VOCÊ NÃO DIZER NÃO BOATO» (o silêncio) · 15 salas
@@ -732,7 +759,8 @@ folhas muda.
 - **s5, respiro 1:** VIDA no caminho (a palavra; o puzzle é do `enigmista`). Com ela, «VOCÊ VIVER ?» se lê.
 - **s6 a s7:** puzzles.
 - **s8, respiro 2, o Contador uma última vez:** `eu escrivao mem` («EU ESCRIVÃO MEMÓRIA»: "fui Escrivão; não sou mais"), a única frase sem número
-  que ele diz no jogo. Depois conta nos dedos, UM a CINCO, e aponta para o fundo: `n1 n0`. Lá está ela.
+  que ele diz no jogo (a cabeça dele vira glifo: todo glifo cabe na grade 3 × 3 dos pontos). Depois conta nos dedos, UM a CINCO, toca o próprio
+  peito no cinco, e aponta para o fundo: `n1 n0`. Lá está ela, sentada, escrevendo. Ali fica a 2ª e última conversa a giz.
 - **s9 a s12:** puzzles. Segredo em s11: **a mesa dela** (onde ela escreve agora, perto do centro): folhas em que tentou escrever "escrevi" muitas
   vezes, cada uma mais quebrada, as últimas já virando glifo. Sem texto novo: é o desenho da palavra da nota se desfazendo (arte). **[TRAD]** a
   palavra desenhada segue o idioma do jogo: "escrevi", "wrote", "escribí".
@@ -748,8 +776,11 @@ folhas muda.
 
 ### F7. Capítulo 7 · O veredito · 3 salas
 - **A descida:** ele chega por cima, sob a luz. No alto, na mureta, ela olhando para baixo: a primeira imagem do jogo ao contrário. Ele agora lê.
+  **O Contador para de contar** (Pedro, 16/12): no alto da descida, conta os primeiros passos do jogador, como no cap. 3; onde a Casa começa a se
+  desfazer em frase, para e apaga a própria cabeça com a mão de cinco riscos. Fica, sem número. A Casa que vira frase (D7): prenúncio nos estratos
+  do cap. 6, a transformação aqui.
 - **O Juiz:** um eco sem corpo, só as duas marcas acesas na parede do centro (B4). As sete linhas passam diante dele, uma a uma: o "algo comprido"
-  da lembrança dele, legível.
+  da lembrança dele, legível. O Juiz não talha frase nenhuma (D8, 16/12). Na sala, os três mudos de Temos Visita, os Escrivães 2 a 4 (D6, 16/12).
 - **A parede lisa:** sem ajuda. CONFIRMADO, NÃO ou DE NOVO no quadro; ou «LANÇAR CASA» embaixo. O Juiz responde com o que tem: CONFIRMADO
   (Cumprir), BOATO (Absolver), silêncio (Repetir). No secreto, ele se cala para sempre.
 
@@ -957,6 +988,42 @@ A história nunca trava um puzzle.
 5. ~~O que muda na volta do epílogo?~~ **A boca do poço vazia**, agora no final secreto. ~~A ordem do epílogo com a queda do Repetir~~ deixou de
    existir: o secreto é um final próprio.
 
+### K4. Os capítulos 4 a 7 (Pedro, 16/12; o roteiro inteiro em `docs/ROTEIRO_CENAS_4-7.md`)
+**Do Pedro:**
+- **A revelação continua no cap. 5** (a nota, E5).
+- **O encontro do cap. 4**, no caminho: o Escrivão encara o jogador, estende a mão e pede o dado; entregar ou não, na pedra; se entregar, ela fala
+  mais; se não, menos, e nada do caminho se perde. Uma palavra na língua do jogador escapa no meio dos glifos, involuntária, e o escape diminui nos
+  capítulos seguintes (ela está perdendo a língua). Entregar o dado rima com a abertura (foi ela quem o soltou no Poço).
+- **Depois da revelação, ela não vira companheira:** aparece mais vezes (portas, esperas, conversas a giz, o tobogã), em lugares fixos, e some entre
+  eles (o roteiro, 0.2).
+- **O Contador em cada capítulo, com uma pequena história:** conta os moradores da cidade (4), conta os passos dela, atrás dela (5), conta os
+  Escrivães até UM ZERO (6), para de contar (7).
+- **Os quatro finais (G) ficam como estão.**
+- **Os furos do cap. 4 parecem muito fundos:** tubos longos, um disco de céu pequeno, luz fina e fria; a despedida do céu.
+- **O jogador reage por pensamento nas cenas com personagens** (o jogo não tem vozes; a reação cria conexão): o Escrivão, o Contador, os ecos que
+  conversam e o dado diante dela. Um a três pensamentos curtos por cena de personagem; os de enchimento (lugar, clima) diminuem, e fora dessas cenas
+  continua valendo cerca de um a cada duas salas (P4 da revisão de 15/12). **A força continua mandando:** antes da nota, a reação só reconhece a
+  figura (força 0: «O que será que ele quer?», «A mesma mão que soltou o dado, lá no poço.»), nunca «é ela»; depois da nota, sem pronome para
+  ela. As cenas já existentes dos caps. 1 a 3 onde uma reação caberia estão listadas no roteiro, seção 10, **para depois** (o jogo não mudou).
+
+**Detalhe, pela regra de 30/11 (recomendação do narrador, aplicada):**
+- O encontro acontece **dentro do Arquivo** (s12), como a 2ª metade da cena que já estava prevista: uma aparição só no capítulo e a força 3 numa
+  cena só. Fora do espaço do puzzle.
+- **A palavra que escapa é «cuidado» · «careful» · «cuidado»** (alternativas guardadas: «finalmente» / «at last» / «por fin»; «devagar» /
+  «slow down» / «despacio»). Descartadas: «bom dia» (p28, p33), «desculpa» (p12), «nome» (p25, p26, p35), «escrevi» (completa o relato),
+  «respira» (o apelido «Onde Dá para Respirar»), «obrigada» (gênero). O arco: inteira no cap. 4 (ela apaga), sem a última letra no cap. 5 (ela não
+  reconhece), uma curva que vira ponto no cap. 6, nada no cap. 7; a folha de letra firme do final secreto fecha. Na tela, na tinta dos glifos dela,
+  **nunca na letra sépia do caderno** nem na do jogador.
+- **A ação se chama «Ouvir» · «Listen» · «Escuchar»** (e não «Conversar»: o jogador nunca fala em voz alta, B8; a voz dela é o som do giz).
+- O dado entregue vai para a palma dela e volta **no degrau de pedra**, nunca na mão dele (o único toque dela é o da pergunta proibida, G4).
+- O Contador fala por glifo uma vez só (cap. 6), com a cabeça; a conta dos passos dela no cap. 5 nunca para em `n1 n0`.
+- As decisões D1 a D8 de `docs/CAPITULOS_4-7.md`: aplicadas D2 (a p22 no Museu, antes do Arquivo), D3 (o mural da estrela e a p39, no segredo da
+  s8 do cap. 4; o mural já era aprovado, MUNDO §25), D6 (os três mudos no Juiz), D7 (prenúncio no cap. 6, a Casa vira frase na descida do 7), D8 (o
+  Juiz só tem as duas marcas). **Propostas para o Pedro:** D1 (quem são os da cidade: os Contáveis chamados que cumpriram e ficaram, cada eco
+  repetindo o último dia lá fora até o chamado), D4 (nada se fecha até a parede lisa) e D5 (a luz do cap. 7 é o furo do UM; a sala do Juiz embaixo
+  do Poço).
+- Os textos das folhas p37 a p41 e p43 a p45 (medidos), os pensamentos novos e as perguntas do dado q19 a q26 (roteiro, seções 1 a 5).
+
 ## Parte L. Decisões em aberto
 1. **Os ecos mudos e o Juiz na escada das formas.** Os mudos (2º a 4º) são mais novos que o Juiz e já não falam; o Juiz, mais antigo, ainda tem as duas
    marcas. Proposta para os autores: as marcas ficaram com ele porque foram as primeiras palavras do povo dele e a mentira que ele talhou (B2); a
@@ -1005,3 +1072,6 @@ prioridade:
 16. **Documentos que ainda falam do plano antigo** (fora desta revisão): `DESIGN.md` linha ~848 e `PUZZLES.md` (Museu, "o objeto está em outra parte
     da Biblioteca: fica para o capítulo 2"), o comentário do pedestal vazio em `biblioteca.ts`, e o `CLAUDE.md` ("com as 21, um epílogo depois de
     qualquer final"): trocar pelo pedestal que fica vazio e pelo final secreto.
+17. **Os capítulos 4 a 7** (16/12): o que a interface e o motor precisam para as cenas do roteiro está em `docs/ROTEIRO_CENAS_4-7.md` §8 (o
+    encontro do cap. 4: a ação «Ouvir», a escolha na pedra, o dado que sai da mão e volta pelo degrau, a palavra que escapa dentro do balão; a cabeça
+    do Contador com glifos; a palavra gasta na parede; a conversa a giz; as folhas e os pensamentos novos).
