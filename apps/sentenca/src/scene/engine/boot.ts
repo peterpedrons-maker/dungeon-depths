@@ -2,6 +2,7 @@
 // (materiais e texturas pagos antes de o jogo começar) e as texturas das salas longe saindo da placa (VRAM, celular).
 // Saiu do scene.ts (DESIGN.md §145); o estado compartilhado chega pelo contexto (cx).
 import { reports } from '../../story/relatorios';
+import { bootGuard } from '../../story/bootguard';
 import * as THREE from 'three';
 import type { Text } from '../../i18n';
 import { roomTitle } from '../../story/roomnames';
@@ -540,8 +541,15 @@ export function createBoot(cx: BootCtx) {
     } while (texQueue.length && performance.now() - t0 < budget);
     if (import.meta.env.DEV && !texQueue.length) console.info(`[placa de vídeo] texturas de todas as salas na placa em ${Math.round(performance.now() - cx.warmT0)} ms`);
   };
+  let guardT = 0;
+  if (bootGuard.safe) reports.stuck(`a abertura anterior não terminou (${bootGuard.fails} seguida(s)); esta abre em modo seguro`); // i18n-ok
   const readyTick = (dt: number) => {
     readyT += dt;
+    // (story/bootguard.ts) a abertura deu certo: 20 s jogando, ou 20 s na tela inicial já pronta
+    if (cx.mode === 'play' || (cx.mode === 'title' && !cx.booting && cx.readySent)) {
+      guardT += dt;
+      if (guardT > 20) bootGuard.ok();
+    }
     const models = loading.models();
     const fonts = loading.fonts();
     if (cx.warmState === 'no' && models >= 1 && cx.drawn >= 2) warmUp();

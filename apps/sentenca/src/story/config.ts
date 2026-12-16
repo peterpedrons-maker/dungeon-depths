@@ -1,5 +1,6 @@
 // CONFIGURAÇÕES (INTERFACE.md §3.3): valem para o APARELHO, fora dos espaços de jogo. Lidas pelo motor e pela interface.
 import { createStore } from './store';
+import { bootGuard } from './bootguard';
 import { guessLang, T, type Lang, type Tx } from '../lang';
 
 const KEY = 'mdd-config-v1';
@@ -144,11 +145,13 @@ function load(): Config {
   return { ...DEFAULT_CONFIG, keys: { ...DEFAULT_KEYS } };
 }
 
-export const configStore = createStore<Config>(load());
+// (story/bootguard.ts) a abertura anterior não terminou: esta vez em qualidade baixa e sem sombras, sem gravar nada
+const firstConfig = (c: Config): Config => (bootGuard.safe ? { ...c, quality: 'baixa', shadows: 'desligadas' } : c);
+export const configStore = createStore<Config>(firstConfig(load()));
 // (o teste de desempenho, ?bench=1, troca a qualidade sozinho: nada disso fica gravado no aparelho)
 const BENCH = typeof location !== 'undefined' && new URLSearchParams(location.search).has('bench');
 configStore.subscribe(() => {
-  if (BENCH) return;
+  if (BENCH || bootGuard.safe) return; // (o modo seguro não grava a qualidade baixa por cima da do jogador)
   try {
     localStorage.setItem(KEY, JSON.stringify(configStore.get()));
   } catch {

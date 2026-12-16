@@ -1,4 +1,5 @@
 import { reports } from './story/relatorios';
+import { bootGuard } from './story/bootguard';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createScene, type ChalkMode, type SceneApi, type StickState, type Tool } from './scene/scene';
 import type { PainelDica } from './scene/types';
@@ -141,7 +142,7 @@ function PadLine({ items }: { items: [PadIcon[], string][] }) {
 // TELA INICIAL ao abrir a página (INTERFACE.md §3.1); não aparece logo depois de escolher um espaço (a página recarrega já no jogo)
 // nem nas pré-visualizações e testes (?demo, ?lab, ?intro=0, ?titulo=0)
 const Q = new URLSearchParams(location.search);
-const PLAY_NOW = saves.consumePlay();
+const PLAY_NOW = saves.consumePlay() && !bootGuard.safe; // (story/bootguard.ts: no modo seguro, a tela inicial primeiro)
 // as transições que atravessam o recarregar: jogo novo (o branco do feixe vira o preto) e outro espaço (aparece em pontilhado do preto)
 const take = (k: string) => {
   try {
