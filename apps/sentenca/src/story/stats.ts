@@ -14,7 +14,6 @@ const SEEN_KEY = 'mdd-stats-salas-v1';
 
 // (testes: localStorage['mdd-stats-force'] = '1' liga mesmo fora do jogo publicado, para conferir a gravação de verdade)
 export const statsOn = (() => {
-  if (DEMO) return false; // (a VERSÃO DEMO, DESIGN.md §224: nada sai da demo; nem estatística, nem jogadores, nem relatórios de erro)
   try {
     if (localStorage.getItem('mdd-stats-force') === '1') return true;
     if (import.meta.env.DEV) return false;
@@ -23,7 +22,9 @@ export const statsOn = (() => {
     if (q === '0') localStorage.setItem(OFF_KEY, '1');
     if (q === '1') localStorage.removeItem(OFF_KEY);
     if (navigator.webdriver) return false;
-    if (!/\.github\.io$/.test(location.hostname)) return false;
+    // (Pedro, 16/12: «não está mostrando as pessoas que jogaram pela demonstração») a demo conta também, no endereço dela (vercel.app), e tudo
+    // o que ela manda vai marcado DEMO (o caminho no GoatCounter, o aparelho no ?admin; DESIGN.md §224)
+    if (!(DEMO ? /\.vercel\.app$/ : /\.github\.io$/).test(location.hostname)) return false;
     return localStorage.getItem(OFF_KEY) !== '1';
   } catch {
     return false;
@@ -34,7 +35,7 @@ const send = (path: string, title: string, event: boolean) => {
   if (!statsOn) return;
   try {
     const q = new URLSearchParams({
-      p: path,
+      p: DEMO ? `/demo${path}` : path,
       t: title,
       s: `${screen.width},${screen.height},${window.devicePixelRatio || 1}`,
       rnd: Math.random().toString(36).slice(2),

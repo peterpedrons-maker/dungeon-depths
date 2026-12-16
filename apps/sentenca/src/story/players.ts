@@ -5,6 +5,7 @@
 //   deixa os números crescerem. Ler a tabela, só o administrador logado.
 // - Mesmas regras das estatísticas (`stats.ts`): só no jogo publicado, nunca em testes automáticos; `?stats=0` desliga no aparelho.
 // - Nada disto pode atrapalhar o jogo: todo erro é engolido, e offline o pedido só não chega.
+import { DEMO } from '../demo';
 import { configStore } from './config';
 import { diaryStore } from './diary';
 import { statsOn } from './stats';
@@ -108,7 +109,7 @@ const send = (extra: Record<string, unknown> = {}, keepalive = false) => {
     sinceSend = 0;
     const p = {
       id: deviceId(),
-      aparelho: (ls.get('mdd-stats-force') === '1' ? 'TESTE · ' : '') + deviceLabel(), // (testes forçados ficam marcados e a tela de administrador os esconde)
+      aparelho: (ls.get('mdd-stats-force') === '1' ? 'TESTE · ' : '') + (DEMO ? 'DEMO · ' : '') + deviceLabel(), // i18n-ok // (testes forçados ficam marcados e a tela de administrador os esconde)
       idioma: configStore.get().lang,
       sala: far?.n ?? 0,
       sala_nome: far?.name ?? null,

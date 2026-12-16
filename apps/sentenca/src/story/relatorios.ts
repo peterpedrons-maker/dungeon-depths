@@ -12,6 +12,7 @@
 //   O servidor tem o próprio freio (20 por aparelho por dia).
 // - Nada disto pode atrapalhar o jogo: todo erro é engolido; a conta por quadro (`frameTick`) não aloca nada.
 // - Os nomes abaixo só aparecem no painel do Pedro: não são texto do jogo (por isso este arquivo fica fora do verify_i18n).
+import { DEMO } from '../demo';
 import { configStore } from './config';
 import { SUPA_KEY, SUPA_URL, deviceId, newId } from './players';
 import { statsOn } from './stats';
@@ -246,7 +247,7 @@ function report(tipo: ReportKind, mensagem: string, pilha = '', ms = 0) {
         dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100,
         idioma: configStore.get().lang,
       },
-      navegador: uaSummary(),
+      navegador: (DEMO ? 'DEMO · ' : '') + uaSummary(), // i18n-ok (a demo do Vercel, DESIGN.md §224)
       aparelho: deviceId(),
       quando: new Date().toISOString(),
       ...(FORCED ? { teste: true } : {}),

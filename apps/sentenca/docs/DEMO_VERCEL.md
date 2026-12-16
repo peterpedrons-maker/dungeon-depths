@@ -41,8 +41,10 @@ tem: `DESIGN.md` §224.
 - O link fica em **Domains** no painel do projeto, algo como `https://sentenca-demo.vercel.app`. É esse que você manda no Discord.
 - Abrindo o link: o carregamento, a escolha do idioma (na 1ª vez), a abertura da editora, a tela inicial e o Poço, como no jogo de sempre.
   No fim do Tribunal aparece **«Obrigado por jogar a demo de SENTENÇA»**, com as gemas, os créditos e o voltar à tela inicial.
-- Na demo, nenhuma chave de teste do endereço abre os outros capítulos (`?cap3=1`, `?ir=...`, `?admin=1` etc. não fazem nada), nada é
-  contado nas estatísticas nem na tela de administrador, e o salvamento fica separado do jogo completo.
+- Na demo, nenhuma chave de teste do endereço abre os outros capítulos (`?cap3=1`, `?ir=...`, `?admin=1` etc. não fazem nada), e o salvamento fica separado do jogo completo.
+- **Desde 16/12 (Pedro: «não está mostrando as pessoas que jogaram pela demonstração») a demo CONTA**, só no endereço `*.vercel.app`: os
+  jogadores e os relatórios de erro aparecem no `?admin=1` do jogo completo com **«DEMO ·»** na frente do aparelho/navegador, e no
+  GoatCounter os caminhos começam com **`/demo`**. Para o Pedro não contar a si mesmo na demo: abrir uma vez com `?stats=0`.
 - O cartão do link no Discord mostra o título, a frase e a imagem do dado no poço (a mesma do jogo completo), com o endereço da demo.
 - O site continua fora dos buscadores (o `noindex` do jogo), como o github.io.
 
