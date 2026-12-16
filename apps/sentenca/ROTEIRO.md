@@ -299,6 +299,12 @@ jogando e os relatórios de erro do aparelho dele.
   que entendeu; se não pegou o contexto, reescreve. Exemplo da 1ª (tudo com palavras dos caps. 1 a 3): OS CONTÁVEIS MUITOS MEMÓRIA · ALGUÉM
   DIZER BOATO MEMÓRIA · CASA JULGAR MEMÓRIA · DADO DIZER VERDADE CONFIRMADO. O resto do método (páginas de desenho que confirmam palavras em
   grupo, releitura dos textos antigos, verificador do «leitor curioso») fica como proposta, para decidir junto com o plano de ensino das 174.
+  (Pedro, 16/12: as páginas de desenho que confirmam palavras NÃO entram; o verificador fica para depois.)
+  **A RELEITURA: AS CONVERSAS NO CADERNO (ideia do Pedro, 16/12):** cada cena ou conversa vira uma página no caderno: no topo, um quadro da cena
+  (ex.: o Escrivão na boca do poço), e embaixo o diálogo inteiro, na ordem, fala por fala, com a anotação do jogador embaixo de cada glifo (a lápis,
+  a atual, então a página «melhora» sozinha conforme ele aprende). Rever a cena animada não (pesado demais); a página basta. Proposta do
+  coordenador: quadro pré-capturado por cena (uma imagem pequena no estilo do jogo, sem gravar nada no aparelho), tocar num glifo anota ali (como
+  a Cópia), e as histórias do Contador entram na mesma seção com os desenhos dela.
   **AS HISTÓRIAS EM ORDEM (proposta do coordenador sobre a ideia do Pedro, 16/12; aguarda o Pedro):** seis, como as faces; todas feitas no
   motor (ecos encenando, o Contador contando números), sem texto corrido:
   1. cap. 4, 1ª chegada (sem sino): a cidade no dia a dia, cada eco no seu ofício — como era a vida dos Contáveis;
