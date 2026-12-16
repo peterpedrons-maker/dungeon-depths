@@ -272,6 +272,16 @@ jogando e os relatórios de erro do aparelho dele.
   **A CHEGADA DEPOIS DO SINO (Pedro, 16/12):** cada vez que o sino tocou e o jogador volta à praça, ao entrar começa uma cena (as faixas pretas
   em cima e embaixo, como nas outras cenas do jogo): os ecos já estão REUNIDOS, parados em posições diferentes do dia a dia, arrumados de um jeito
   específico para a história. O jogador reage por pensamento («Parece que está acontecendo alguma coisa.»), e então o Contador conta.
+  **A CIDADE COMO LIVRO DE HISTÓRIA (Pedro, 16/12; proposta em discussão, o número e a ordem a aprovar):** a 1ª visita mostra a sociedade como
+  era (os ecos no dia a dia, cada um no seu ofício); depois, as histórias do Contador, encenadas pelos ecos, até a última, 1 ou 2 salas antes do
+  Juiz, sobre o Juiz e o Contador. Proposta: 6 histórias (uma por face do dado; o sino badala o número da história):
+  1 (cap. 4, meio) a Casa e a lei antiga: um julgamento que funcionava (lançado, atravessa, o dado pousa);
+  2 (cap. 4, fim) a noite da estrela que caiu: a luz no céu, o fogo na Casa (a cena do meteoro);
+  3 (cap. 5, antes da nota) o boato: a praça reunida em volta do dado, «ALGUÉM ACENDER CASA» passando de boca em boca;
+  4 (cap. 5, depois da nota) o Juiz pergunta em vez de lançar; a Casa pega um VOCÊ (a pista do final secreto para quem assiste tudo);
+  5 (cap. 6) o ciclo: os Escrivães um depois do outro, cada um virando eco, até a sexta (junto da confirmação do Contador no cap. 6);
+  6 (cap. 7, no alto da descida, a última) o Juiz e o Contador: quem o Contador foi; ele termina de contar e para.
+  Cada história vira um desenho no caderno, no estilo dos murais da tela de carregamento.
   **AS HISTÓRIAS EM ORDEM (proposta do coordenador sobre a ideia do Pedro, 16/12; aguarda o Pedro):** seis, como as faces; todas feitas no
   motor (ecos encenando, o Contador contando números), sem texto corrido:
   1. cap. 4, 1ª chegada (sem sino): a cidade no dia a dia, cada eco no seu ofício — como era a vida dos Contáveis;
