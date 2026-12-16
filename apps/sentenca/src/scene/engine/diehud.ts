@@ -567,9 +567,13 @@ export function createDieHud(cx: DieHudCtx) {
           rostoLookUsed = true;
         }
       }
-      if (Math.abs(rostoP[i] - rostoLast[i]) > 0.03 || (rostoP[i] < 0.005 && rostoLast[i] > 0) || (rostoP[i] > 0.995 && rostoLast[i] < 1)) {
-        if (!(cx.sketchOn && cx.sketchOn.i === i)) rostos[i]?.set(rostoP[i]);
-        rostoLast[i] = rostoP[i];
+      // (Pedro, 16/12: o celular congelava parado numa sala) o dado da mão balança sozinho, e as faces de lado ficavam sempre a meio caminho:
+      // cada uma recompunha o rosto e reenviava DUAS imagens à placa de vídeo a cada quadro (~330 envios por segundo, ~6,5 MB/s de lixo que o
+      // celular não dava conta de limpar). Agora a passagem vai em 8 degraus (o pontilhado já é em degraus): só refaz quando muda de degrau
+      const qp = rostoP[i] < 0.005 ? 0 : rostoP[i] > 0.995 ? 1 : Math.round(rostoP[i] * 8) / 8;
+      if (qp !== rostoLast[i]) {
+        if (!(cx.sketchOn && cx.sketchOn.i === i)) rostos[i]?.set(qp);
+        rostoLast[i] = qp;
       }
     });
     if (rostoLookUsed) rostoLookT = 0;
