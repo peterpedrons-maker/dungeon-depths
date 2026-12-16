@@ -2,7 +2,8 @@
 // depois de 20 s jogando (ou na tela inicial pronta), a marca sai. Se a página abrir e a marca ainda estiver lá, a abertura anterior não
 // terminou (travou, fechou sozinha, o celular ficou sem memória): esta abre em MODO SEGURO, sem precisar apagar nada:
 //  - qualidade baixa e sem sombras SÓ nesta vez (nada é gravado nas configurações);
-//  - a tela inicial, em vez de entrar direto no salvo (o «Continuar» está lá);
+//  - (até 16/12 também abria a tela inicial em vez de entrar direto no jogo; saiu: um jogador da demo ficava preso voltando ao menu
+//    toda vez que o jogo recarregava para entrar. App.tsx `PLAY_NOW`; a escolha na tela inicial também tira a marca antes de recarregar);
 //  - um relatório 'congelou' vai para o ?admin, com quantas aberturas seguidas falharam.
 // Os testes (?lab, ?vitrine, ?bench, ?admin, ?ir) não entram na conta.
 const K = 'mdd-bootguard';

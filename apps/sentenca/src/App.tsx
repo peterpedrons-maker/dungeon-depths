@@ -142,7 +142,10 @@ function PadLine({ items }: { items: [PadIcon[], string][] }) {
 // TELA INICIAL ao abrir a página (INTERFACE.md §3.1); não aparece logo depois de escolher um espaço (a página recarrega já no jogo)
 // nem nas pré-visualizações e testes (?demo, ?lab, ?intro=0, ?titulo=0)
 const Q = new URLSearchParams(location.search);
-const PLAY_NOW = saves.consumePlay() && !bootGuard.safe; // (story/bootguard.ts: no modo seguro, a tela inicial primeiro)
+// (Pedro, 16/12, um jogador da demo: «na hora de entrar ele volta para o menu inicial») o modo seguro NÃO segura mais a entrada direta no
+// jogo: recarregar para entrar (Novo jogo, outro espaço, a volta depois de a placa de vídeo cair) em menos de 20 s contava como abertura que
+// falhou e mandava para a tela inicial, de novo e de novo. O modo seguro agora só baixa a qualidade nesta vez (story/bootguard.ts)
+const PLAY_NOW = saves.consumePlay();
 // as transições que atravessam o recarregar: jogo novo (o branco do feixe vira o preto) e outro espaço (aparece em pontilhado do preto)
 const take = (k: string) => {
   try {
@@ -482,11 +485,16 @@ export default function App() {
       newGame: (slot) =>
         sceneRef.current?.titleNew(() => {
           mark('mdd-white');
+          bootGuard.ok(); // (a tela inicial funcionou: o recarregar escolhido pelo jogador não conta como abertura que falhou)
           saves.newGame(slot);
         }),
       play: (slot) => {
         if (slot === saves.active()) sceneRef.current?.titleGo();
-        else sceneRef.current?.titleGo(() => saves.play(slot), true);
+        else
+          sceneRef.current?.titleGo(() => {
+            bootGuard.ok();
+            saves.play(slot);
+          }, true);
       },
     }),
     [],
