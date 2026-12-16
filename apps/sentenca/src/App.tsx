@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createScene, type ChalkMode, type SceneApi, type StickState, type Tool } from './scene/scene';
 import type { PainelDica } from './scene/types';
 import { startMapDemo } from './book/mapdemo';
@@ -40,6 +40,10 @@ import { players } from './story/players';
 import { DEMO } from './demo';
 // (DESIGN.md §221) o sistema da interface: os tokens e as duas superfícies (pedra e papel); vem DEPOIS do CSS dos componentes, para valer sobre eles
 import './ui/hud.css';
+
+// (?vitrine=conto: o PROTÓTIPO da tela do conto do Contador, ui/conto/; fora do jogo e da demo, carregado só nessa vitrine)
+const CONTO = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).get('vitrine') === 'conto';
+const ContoScreen = lazy(() => import('./ui/conto/ContoScreen'));
 
 // o ícone de cada aviso de ação (pelo verbo do texto)
 // (o aviso já chega no idioma escolhido: os verbos dos três idiomas)
@@ -502,6 +506,11 @@ export default function App() {
         </div>
       )}
       <div className="vignette" />
+      {CONTO && (
+        <Suspense fallback={null}>
+          <ContoScreen />
+        </Suspense>
+      )}
       <div className={`bars${uis.bars ? ' on' : ''}`} aria-hidden="true">
         <i />
         <i />
