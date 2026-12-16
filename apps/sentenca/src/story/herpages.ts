@@ -7,7 +7,8 @@ import { CAP2, CAP3 } from '../scene/plan';
 // (cada folha: no máximo 13 linhas de 16 letras na página, NOS TRÊS IDIOMAS; o que passa disso é cortado. Se não couber, enxugar a tradução, nunca o português)
 export interface HerPage {
   id: string;
-  where: string; // onde se acha (para o autor; o jogo não mostra)
+  // (onde se acha cada folha fica num COMENTÁRIO `// onde:` acima dela, para o autor: como texto, ia para o pacote do jogo e da demo, e
+  // quem lesse o código achava onde estão as folhas secretas; Pedro, 16/12)
   body: Tx[];
 }
 
@@ -50,7 +51,7 @@ export const HER_PAGES: HerPage[] = [
   // [TRAD] a costura com o relato: "o que eu / escrevi.", "everything I / wrote.", "todo lo que yo / escribí."; "risquinho/little line/rayita" como na p3.
   {
     id: 'nota',
-    where: 'cap. 5 (sala ~6 de 16): cai do Escrivão e escorrega pela pedra polida até o jogador (HISTORIA.md, E5)',
+    // onde: 'cap. 5 (sala ~6 de 16): cai do Escrivão e escorrega pela pedra polida até o jogador (HISTORIA.md, E5)'
     body: [
       T('escrevi.', 'wrote.', 'escribí.'),
       T(
@@ -67,7 +68,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p8',
-    where: 'A Lousa (sala 3; o nicho atrás da coluna esquerda, depois de escrever CINCO no soquete frio sob o dado de cinco pontos)',
+    // onde: 'A Lousa (sala 3; o nicho atrás da coluna esquerda, depois de escrever CINCO no soquete frio sob o dado de cinco pontos)'
     body: [
       T('Tem luz entrando pelo teto aqui também.', "There's light coming in through the ceiling here too.", 'Aquí también entra luz por el techo.'),
       T(
@@ -79,7 +80,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p9',
-    where: 'O Fio de Fogo (sala 4; o nicho sob o balcão, o segredo FAZER)',
+    // onde: 'O Fio de Fogo (sala 4; o nicho sob o balcão, o segredo FAZER)'
     body: [
       T('Escrevi no chão com fogo e uma parede se abriu.', 'I wrote on the floor with fire and a wall opened.', 'Escribí en el suelo con fuego y se abrió una pared.'),
       T(
@@ -91,7 +92,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p1',
-    where: 'Corredor dos Nichos (o nicho vazio, depois de escrever QUATRO)',
+    // onde: 'Corredor dos Nichos (o nicho vazio, depois de escrever QUATRO)'
     // ("pena": dó e castigo, nos dois sentidos; o espanhol guarda os dois, o inglês fica com "pity" e põe o castigo no "keeping score")
     body: [
       T(
@@ -108,7 +109,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p2',
-    where: 'Pátio da Cisterna (numa câmara lateral)',
+    // onde: 'Pátio da Cisterna (numa câmara lateral)'
     body: [
       T(
         'Os pontos são números. Eu já sabia disso antes de cair aqui?',
@@ -124,7 +125,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p10',
-    where: 'A Casa Escreve (sala 6; a constelação C1: o nicho da parede esquerda, perto da entrada)',
+    // onde: 'A Casa Escreve (sala 6; a constelação C1: o nicho da parede esquerda, perto da entrada)'
     body: [
       T('Achei uma pedra que brilha sozinha. Guardei.', 'I found a stone that glows on its own. I kept it.', 'Encontré una piedra que brilla sola. La guardé.'),
       T('Não serve em porta nenhuma. Não sei onde pôr.', "It doesn't fit any door. I don't know where to put it.", 'No sirve en ninguna puerta. No sé dónde ponerla.'),
@@ -132,7 +133,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p3',
-    where: 'O Que a Casa Confirma (junto da grade)',
+    // onde: 'O Que a Casa Confirma (junto da grade)'
     body: [
       T(
         'Quase a mesma frase, duas vezes. A Casa fez uma e apagou a outra.',
@@ -148,7 +149,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p4',
-    where: 'Os Banhos Secos (num banco da câmara de banho do oeste)',
+    // onde: 'Os Banhos Secos (num banco da câmara de banho do oeste)'
     // (ERRO PLANTADO, decidido: ela está enganada; A Ponte de Frases e o Tribunal mostram que o talhado também pode ser boato)
     body: [
       T(
@@ -165,7 +166,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p11',
-    where: 'Os Banhos Secos (sala 9; sobe do ralo da piscina mais funda, com exatamente DOIS braseiros acesos)',
+    // onde: 'Os Banhos Secos (sala 9; sobe do ralo da piscina mais funda, com exatamente DOIS braseiros acesos)'
     body: [
       T('Desci na piscina funda. Seca há muito tempo.', 'I went down into the deep pool. Dry for a long time.', 'Bajé a la piscina honda. Seca hace mucho tiempo.'),
       T(
@@ -177,7 +178,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p12',
-    where: 'Os Banhos Secos (sala 9; o nicho atrás do estandarte de BOATO bordado, depois que ele queima)',
+    // onde: 'Os Banhos Secos (sala 9; o nicho atrás do estandarte de BOATO bordado, depois que ele queima)'
     // (ERRO PLANTADO, de pavio longo: o dado PODE mentir, HISTORIA.md "O dado: o Boato"; quando ele mentir pela 1ª vez, esta folha vira o engano dela)
     // (é o mesmo dado que o jogador carrega: o dado era o dela, HISTORIA.md B7; a mentira chega no cap. 3)
     // (em inglês, "to see if it would die" faria trocadilho com "die", o dado; fica "to see if I could kill it", que leva bem ao "I said sorry")
@@ -192,7 +193,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p13',
-    where: 'O Pano (sala 10; a constelação C2, os frisos do teto: o nicho da parede direita, perto da entrada)',
+    // onde: 'O Pano (sala 10; a constelação C2, os frisos do teto: o nicho da parede direita, perto da entrada)'
     body: [
       T(
         'Dormi perto de um braseiro. Sonhei que estava dentro de uma mão fechada. Ela me sacudia.',
@@ -204,7 +205,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p14',
-    where: 'A Biblioteca (sala 11; a constelação C-Bib, a página da mesa do Escrivão: o nicho do Átrio, parede do fundo, à esquerda da porta)',
+    // onde: 'A Biblioteca (sala 11; a constelação C-Bib, a página da mesa do Escrivão: o nicho do Átrio, parede do fundo, à esquerda da porta)'
     // (o "de capuz" é o Escrivão ANTERIOR, o 5º, que escrevia a sentença DELA; hoje é o Contador (HISTORIA.md B5). "Dele"/"his" certos: era um
     // homem. O texto não muda; para o jogador, continua parecendo o Escrivão de sempre, e isso segura o palpite cedo demais)
     body: [
@@ -218,7 +219,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p15',
-    where: 'A Biblioteca (sala 11; o nicho da Sala de Aula, aberto por uma das três lousas)',
+    // onde: 'A Biblioteca (sala 11; o nicho da Sala de Aula, aberto por uma das três lousas)'
     // (ERRO PLANTADO: nenhuma parede escreve o seis num glifo só, mas ele existe: é a portinha dos seis pontos da Escadaria e, na base 6 do Contador, UM ZERO)
     body: [
       T(
@@ -235,7 +236,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p16',
-    where: 'A Ponte de Madeira (sala 13; a constelação C3, as tochas da boca do fosso: a câmara no patamar da rampa)',
+    // onde: 'A Ponte de Madeira (sala 13; a constelação C3, as tochas da boca do fosso: a câmara no patamar da rampa)'
     body: [
       T(
         'Na beira do fosso, lembrei de cair. Não daqui. De muito mais alto.',
@@ -247,7 +248,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p5',
-    where: 'A Galeria dos Condenados (no banco do fundo; a pista da sala do Escuro)',
+    // onde: 'A Galeria dos Condenados (no banco do fundo; a pista da sala do Escuro)'
     body: [
       T('Quando eu erro, a Casa apaga tudo.', "When I'm wrong, the House blacks it all out.", 'Cuando me equivoco, la Casa apaga todo.'),
       T(
@@ -259,7 +260,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p6',
-    where: 'A Galeria dos Condenados (perto do desenho a giz do braseiro grande e do pequeno)',
+    // onde: 'A Galeria dos Condenados (perto do desenho a giz do braseiro grande e do pequeno)'
     // (ela erra de novo: o glifo é PEQUENO; quem fez A Balança sabe)
     body: [
       T(
@@ -272,7 +273,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p17',
-    where: 'A Galeria dos Condenados (sala 15; o nicho da câmara lateral, depois da ordem da lei: DOIS, TRÊS, UM)',
+    // onde: 'A Galeria dos Condenados (sala 15; o nicho da câmara lateral, depois da ordem da lei: DOIS, TRÊS, UM)'
     // (ERRO PLANTADO: ela lê o UM de «UM BOATO IGUAL VERDADE» como artigo, "um boato é igual à verdade"; é o número: EXATAMENTE UM boato é verdade,
     // como a própria câmara acabou de mostrar. Somado ao erro da p4, "o talhado não mente", ela conclui que o que leram para ela é verdade, e para)
     // (o espanhol tem o mesmo "un" de artigo e de número; em inglês ela escreve "a rumor" onde a pedra diz UM, e o engano fica à vista de quem já lê o UM)
@@ -287,7 +288,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p7',
-    where: 'A Escadaria (no meio da subida)',
+    // onde: 'A Escadaria (no meio da subida)'
     body: [
       T(
         'Contei tudo aqui. Os cantos, os degraus, as luzes lá em cima.',
@@ -303,7 +304,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p18',
-    where: 'O Fogo que Corre (sala 20; a constelação C5, MENOS em cal no teto: o nicho da parede direita, perto da porta)',
+    // onde: 'O Fogo que Corre (sala 20; a constelação C5, MENOS em cal no teto: o nicho da parede direita, perto da porta)'
     // (a última folha arrancada do capítulo 1; o relato, escrito depois que "a Casa apagou tudo de novo", mostra que ela voltou a contar)
     body: [
       T('Parei de contar. Cada vez dava outro número.', 'I stopped counting. Every time it came out a different number.', 'Dejé de contar. Cada vez daba otro número.'),
@@ -314,7 +315,7 @@ export const HER_PAGES: HerPage[] = [
   // mostra o buraco nem conta a folha (pages.ts), e o jogo antigo (?cap2=0) continua com as 18 do capítulo 1.
   {
     id: 'p19',
-    where: 'O Contrapeso (cap. 2, s3; ficha 3.5): o vão no pé da parede da entrada, junto da ponta oeste do píer lá embaixo, descendo junto com o píer e o dado aos pés',
+    // onde: 'O Contrapeso (cap. 2, s3; ficha 3.5): o vão no pé da parede da entrada, junto da ponta oeste do píer lá embaixo, descendo junto com o píer e o dado aos pés'
     // (força 0. A Casa não pesa gente, puzzles.md 1.4: ela pisa e nada, o dado pesa e a pedra desce, e ela vai junto, como o jogador acabou de ir.
     // "a pedra", não "a placa" do rascunho: aqui é o píer, e ela não sabe o nome; "comigo" é a carona. "Sou eu que carrego": o Peso visto por quem
     // o leva, a semente da p20, "pesa mais quando eu durmo")
@@ -327,7 +328,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p20',
-    where: 'A Casa das Máquinas (cap. 2, s4, respiro 1; NO CAMINHO): o nicho de pedra lavrada na parede norte do descanso, no meio da descida, com o toco de vela no peitoril e a coberta enrolada ao lado, encostada na parede oeste',
+    // onde: 'A Casa das Máquinas (cap. 2, s4, respiro 1; NO CAMINHO): o nicho de pedra lavrada na parede norte do descanso, no meio da descida, com o toco de vela no peitoril e a coberta enrolada ao lado, encostada na parede oeste'
     // (força 0, E3. Ela dormiu no meio da descida: a coberta ao lado é a prova, e a folha não precisa dizer onde. "Pesa mais quando eu durmo": o Peso
     // visto por quem dorme com ele, o fio da p19 ("sou eu que carrego"). "A marca dele": os pontos na pele, e a palavra que o jogo usa para
     // CONFIRMADO/BOATO, de propósito. "its" no inglês: o dado é "it", como na p12; "su marca" no espanhol é a do dado, sujeito da frase anterior.
@@ -342,7 +343,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p21',
-    where: 'A Balança Acesa (cap. 2, s7; ficha 3.5): o nicho fechado num canto longe da balança, em cima das duas placas juntas; numa, o dado de pedra, frio e sem rosto; o dado de Peso na placa vazia, do lado dele, abre o nicho',
+    // onde: 'A Balança Acesa (cap. 2, s7; ficha 3.5): o nicho fechado num canto longe da balança, em cima das duas placas juntas; numa, o dado de pedra, frio e sem rosto; o dado de Peso na placa vazia, do lado dele, abre o nicho'
     // (força 0, E2: não fala do Escrivão. "Outro": ela já tinha visto o da Lousa e o do Museu (os dados que pousaram, HISTORIA.md B11). O dado que
     // fica quieto perto do que pousou é o dado querendo pousar (B7); e dá outra explicação ao olhar longo e quieto do cap. 4 (força 3), o que ajuda a
     // segurar o palpite. Achada DEPOIS do gesto ("pus o meu do lado"): não entrega o segredo, conta o que o jogador acabou de fazer.
@@ -357,7 +358,7 @@ export const HER_PAGES: HerPage[] = [
   // (a p22, a da chave, entra AQUI quando o Museu do cap. 2 existir: o caderno segue a ordem do caminho)
   {
     id: 'p23',
-    where: 'O Arquivo Alto (cap. 2, s10): a ala escura no canto do fundo à esquerda; o dado de Fogo no soquete frio da ponta da estante acende a lamparina e mostra a única vaga vazia entre as tábuas, com a folha nela',
+    // onde: 'O Arquivo Alto (cap. 2, s10): a ala escura no canto do fundo à esquerda; o dado de Fogo no soquete frio da ponta da estante acende a lamparina e mostra a única vaga vazia entre as tábuas, com a folha nela'
     // (força 0, E2: não fala do Escrivão. Ela tinha parado de contar na p18 e volta, contra a promessa: a mania que o relato confirma ("Conto
     // tudo"). "Duzentas e poucas": o Contador chega a 216 no cap. 3, e ninguém liga uma coisa à outra; "e poucas" porque as de cima não se alcançam.
     // "Cabe mais uma": a próxima sentença, a dela ou a de quem achar a folha; ela não diz de quem. A folha está na própria vaga: ela a deixou onde
@@ -372,7 +373,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p24',
-    where: 'O Mirante dos Pesos (cap. 2, s11, respiro 2; NO CAMINHO): o nicho da parede sul do terraço, perto do mural da Balança grande, com a vela gasta',
+    // onde: 'O Mirante dos Pesos (cap. 2, s11, respiro 2; NO CAMINHO): o nicho da parede sul do terraço, perto do mural da Balança grande, com a vela gasta'
     // (força 0, E2: não fala do Escrivão. O que ela viu lá embaixo é o que o jogador vê: a Balança Grande, com pratos onde cabe gente (o rascunho
     // dizia "pesos do tamanho de gente", que a sala não tem). ERRO PLANTADO, de leve: ela acha que no prato vai "o que a gente fez", e não sabe o
     // outro. O mural a um passo responde e a corrige sem dizer: no prato do vulto curvado está PENA, no outro, CRIME. O caderno não corrige; a
@@ -391,7 +392,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p25',
-    where: 'A Lousa de Giz (cap. 2, s13; ficha 3.5): na galeria da entrada, na parede oeste, à esquerda do batente, a frase pequena «PEGAR PEDRA ▢ CONFIRMADO» com a casa manchada de giz velho e, ao lado, a pedra pequena UM no pedestal e o nicho da folha',
+    // onde: 'A Lousa de Giz (cap. 2, s13; ficha 3.5): na galeria da entrada, na parede oeste, à esquerda do batente, a frase pequena «PEGAR PEDRA ▢ CONFIRMADO» com a casa manchada de giz velho e, ao lado, a pedra pequena UM no pedestal e o nicho da folha'
     // (A FOLHA DO GIZ, de F2. Desorienta (força 0): "o de capuz" é o 5º Escrivão, que deu o giz a ela. O nome que some: o VOCÊ não leva nomes,
     // B6. Vem DEPOIS da cena do giz, na sala seguinte à Lacuna, com o pó ainda fresco. Texto do narrador, docs/cap2/textos.md §1. O segredo:
     // escrever UM (ou PEQUENO: é a única pedra da frase) na casa e acender; a Casa ergue a pedra, a placa sobe e o nicho abre. 8 / 8 / 9 linhas)
@@ -404,7 +405,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p26',
-    where: 'O Fio Pesado (cap. 2, s16; ficha 3.5): perto da entrada, no canto da vela dela e dos riscos na parede esquerda; no escuro de um erro, a cal contorna uma laje que parece chão; o dado de Peso nela abre o nicho fechado da parede ao lado',
+    // onde: 'O Fio Pesado (cap. 2, s16; ficha 3.5): perto da entrada, no canto da vela dela e dos riscos na parede esquerda; no escuro de um erro, a cal contorna uma laje que parece chão; o dado de Peso nela abre o nicho fechado da parede ao lado'
     // (O FIO DO NOME, o 3º e o último do capítulo: p22 (a chave, o nome que pesa), p25 (o nome que some da parede), p26 (o nome que ela mesma
     // perde). Força 1, E3 (aprovada, textos.md §7 item 12): sozinha, é só o VOCÊ sem nome, como o jogador (B6); relida depois da nota ("Perco uma
     // letra por"), é o português indo embora. Para no meio da frase, como o relato e a p17. "Em voz alta": o jogador nunca fala (B8), ela ainda
@@ -420,7 +421,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p27',
-    where: 'O Ensaio (cap. 2, s17; ficha 3.5): no desvio do canto do fundo à direita, antes da grade do salão; a tábua lisa com o soquete frio, esfregada com o giz, mostra «ABRIR PEDRA CONFIRMADO»; acesa com o Fogo, a pedra do nicho ao lado corre; em cima do nicho, talhada, «CONDENADO CRIME ?»',
+    // onde: 'O Ensaio (cap. 2, s17; ficha 3.5): no desvio do canto do fundo à direita, antes da grade do salão; a tábua lisa com o soquete frio, esfregada com o giz, mostra «ABRIR PEDRA CONFIRMADO»; acesa com o Fogo, a pedra do nicho ao lado corre; em cima do nicho, talhada, «CONDENADO CRIME ?»'
     // (força 0, E2: não fala do Escrivão. A medida da linha 2 sem dizê-la: se a pena é igual ao crime, quem não sabe o crime não sabe a pena. "A
     // pedra pergunta": a tábua «CONDENADO CRIME ?» talhada em cima do nicho, a mesma da Ala das Pedras do cap. 1 (nem a Casa sabe o crime, B11). "It"
     // para a pedra. Texto do narrador, docs/cap2/textos.md §1, posto no jogo pelo enigmista (05/12) como está lá. CONFERIDA no lugar (narrador,
@@ -438,7 +439,7 @@ export const HER_PAGES: HerPage[] = [
   // sem corpo, o caderno não mostra o buraco nem conta a folha, e o jogo publicado continua com as do capítulo 2.
   {
     id: 'p28',
-    where: 'Temos Visita (cap. 3, s2; o segredo do enigmista, DESIGN.md §192): embaixo do banco do fundo, no canto (`FOLHA` em c3visita.ts), na ponta onde ela sentou',
+    // onde: 'Temos Visita (cap. 3, s2; o segredo do enigmista, DESIGN.md §192): embaixo do banco do fundo, no canto (`FOLHA` em c3visita.ts), na ponta onde ela sentou'
     // (força 0, E2: não fala do Escrivão. É daqui que vem o nome da sala, «Temos Visita»: a 1ª linha (os nomes são dela, docs/cap3/planta.md §4).
     // Os três ecos mudos dos bancos (são três: os Escrivães 2 a 4, B5; [cenógrafo] a sala tem de manter TRÊS sentados). «Pontinhos» é o diminutivo
     // dela, como o «risquinho» da p3. «Não sei se era dia» rima com o relato («Não sei mais que dia é»). ERRO PLANTADO, de leve: ela acha que
@@ -455,7 +456,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p29',
-    where: 'Domingo (cap. 3, s4; o segredo do enigmista, DESIGN.md §195): dentro do quinto sino, o rachado, caído no canto do fundo à direita (`FOLHA` e `PAGE` em c3domingo.ts)',
+    // onde: 'Domingo (cap. 3, s4; o segredo do enigmista, DESIGN.md §195): dentro do quinto sino, o rachado, caído no canto do fundo à direita (`FOLHA` e `PAGE` em c3domingo.ts)'
     // (força 0, E2: não fala do Escrivão. É daqui que vem o nome da sala, «Domingo»: sino, lá fora, era domingo. Ela conta («cinco»: os quatro da
     // viga e o caído, onde a folha está). «Decidi que hoje é domingo» responde ao relato («Não sei mais que dia é») e à p28 («Não sei se era dia»):
     // sem calendário, ela escolhe o dia. Relida no fim, a ironia de autor (B6): ela escolhe o dia e não escolhe a sentença; o jogo nunca diz.
@@ -471,7 +472,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p30',
-    where: 'Arrepio (cap. 3, s7; a folha NO CAMINHO, F3): no chão, junto da parede leste, logo depois da entrada (`FOLHA` e `PAGE` em c3arrepio.ts)',
+    // onde: 'Arrepio (cap. 3, s7; a folha NO CAMINHO, F3): no chão, junto da parede leste, logo depois da entrada (`FOLHA` e `PAGE` em c3arrepio.ts)'
     // (força 1, E2; HISTORIA.md F3 e E3. Da 2ª passagem: a letra é da 1ª, que a Casa apagou dela («A Casa apagou tudo de novo», o relato); ela
     // escrevia a giz desde que o de capuz lhe deu um (cap. 2). É daqui que vem o nome da sala: o arrepio. A frase da parede para no meio, como as
     // dela, e o «não acenda» rima com a linha do capítulo (VOCÊ ACENDER DE NOVO): ela se avisou e acendeu de novo. O jogo nunca diz. ERRO ao alcance
@@ -487,7 +488,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p31',
-    where: 'Pendurada (cap. 3, s11; o segredo do enigmista, DESIGN.md §205): no fundo da fresta da cantaria entre o nicho A e o nicho B, que só se alcança com a cabine pendurada ali (`FRESTA` e `PAGE` em c3pendurada.ts)',
+    // onde: 'Pendurada (cap. 3, s11; o segredo do enigmista, DESIGN.md §205): no fundo da fresta da cantaria entre o nicho A e o nicho B, que só se alcança com a cabine pendurada ali (`FRESTA` e `PAGE` em c3pendurada.ts)'
     // (força 0, E2: não fala do Escrivão. É daqui que vem o nome da sala, «Pendurada»: a 1ª linha (nos três: Pendurada, Dangling, Colgada). As luzes
     // do fundo são as que a legenda do jogador já viu ao entrar («Lá embaixo, umas luzes.»): ela viu primeiro, e leu outra coisa. ERRO PLANTADO, de
     // leve: não é cidade nenhuma, é o fundo da fenda (os braseiros das salas de baixo, aonde a cabine leva). «Procurei a minha rua» responde ao
@@ -504,7 +505,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p32',
-    where: 'No Fundo (cap. 3, s13; o segredo do enigmista, DESIGN.md §213): no vão escuro embaixo da laje caída do canto noroeste, o abrigo dela, com o toco de vela na boca (`FOLHA` e `PAGE` em c3nofundo.ts)',
+    // onde: 'No Fundo (cap. 3, s13; o segredo do enigmista, DESIGN.md §213): no vão escuro embaixo da laje caída do canto noroeste, o abrigo dela, com o toco de vela na boca (`FOLHA` e `PAGE` em c3nofundo.ts)'
     // (força 0, E2: não fala do Escrivão. É daqui que vem o nome da sala, «No Fundo»: o chão da fenda e o «no fundo» do peito, nos três (Deep Down /
     // En el Fondo, docs/NOMES_SALAS.md). O fio do capítulo (p28 a p31, a dona de casa e o lá fora indo embora): ela «arruma um canto», como quem
     // arruma a casa, e ainda espera alguém de fora. A vela: o toco com a cera escorrida está na boca do vão; ela tinha medo de acordar no escuro (a
@@ -520,7 +521,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p33',
-    where: 'Sempre Embaixo da Luz (cap. 3, s14; a 2ª folha NO CAMINHO, F3): em cima do banco de pedra ao sul, de frente para a luz (`FOLHA` e `PAGE` em c3sempreembaixo.ts)',
+    // onde: 'Sempre Embaixo da Luz (cap. 3, s14; a 2ª folha NO CAMINHO, F3): em cima do banco de pedra ao sul, de frente para a luz (`FOLHA` e `PAGE` em c3sempreembaixo.ts)'
     // (força 1, E2; HISTORIA.md F3 e E3. As duas primeiras linhas são as da bíblia (F3, «Uma voz repetiu...»); a 3ª diz O QUE ela disse, um bom
     // dia, e por isso a folha não cola na fala que o jogador acabou de ouvir no poço (`voce ler perg`): sem ela, «uma coisa que eu disse» ao lado
     // da voz do Escrivão viraria «ele repete as palavras dela» (força 2). A explicação fácil é o eco do poço (é o capítulo do eco: quem ouviu só
@@ -537,7 +538,7 @@ export const HER_PAGES: HerPage[] = [
   },
   {
     id: 'p34',
-    where: 'Encharcada (cap. 3, s16; o segredo do LANÇAR, DESIGN.md §215): no nicho alto e seco da gruta embaixo do passadiço sul, onde o eco do Contável lança o dado no pocinho (`PAGE` em c3encharcada.ts)',
+    // onde: 'Encharcada (cap. 3, s16; o segredo do LANÇAR, DESIGN.md §215): no nicho alto e seco da gruta embaixo do passadiço sul, onde o eco do Contável lança o dado no pocinho (`PAGE` em c3encharcada.ts)'
     // (força 0, E2: não fala do Escrivão. A folha do segredo do LANÇAR (HISTORIA.md G4, a 1ª das três aparições): ela conta o que viu, sem a palavra
     // (LANÇAR se aprende pela demonstração, a borda do pocinho acendendo). É daqui que vem o nome da sala: «Saí encharcada» (Soaked / Empapada,
     // docs/NOMES_SALAS.md); ela entrou na água para ver, como quem acha a folha. «Lá fora, moeda no poço era pedido» tem a forma da p29 («Lá fora,
