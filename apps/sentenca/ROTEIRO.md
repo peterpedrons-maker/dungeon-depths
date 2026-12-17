@@ -61,6 +61,13 @@ s18; em 06/12 as três viraram ideias diferentes: a s15 lê a roda e amarra a co
 > anotações), pergunta do dado, lousa-painel, pular a abertura, os ícones dos botões e a vibração leve; seção «Controle» nas configurações.
 > Testado com um controle simulado. **Falta:** o Pedro jogar com o controle de verdade.
 
+> **PRIMEIRA COISA NA VOLTA, ANTES DE MEXER NO CAPÍTULO 4 (Pedro, 17/12): refazer TODOS os murais do jogo no estilo do mural do Contador.**
+> Os desenhos de parede de hoje (a Cisterna, a primeira gema do capítulo 1, e todos os outros, dos capítulos 1 a 3) estão bem menos
+> detalhados que o mural novo da primeira história do Contador (o protótipo `?vitrine=conto`: `src/ui/conto/contoart.ts`, `historia1.ts`) e
+> que os desenhos da tela de carregamento: traço de desenho tribal, figuras com detalhe, o mesmo acabamento. O cenógrafo levanta a lista de
+> todos os murais e desenhos de parede (sala por sala), refaz um por um nesse padrão sem mudar o que cada um ENSINA ou MOSTRA ao puzzle (o
+> enigmista confere os que fazem parte de puzzle) e mostra ao Pedro antes de seguir. Os murais do capítulo 4 em diante já nascem nesse padrão.
+
 > **Estado real em 15/12 (vale mais que os «Falta:» antigos abaixo, que ficaram do dia em que cada sala foi feita):** as 17 salas do
 > capítulo 3 estão feitas, com puzzle, arte, textos e sons, atrás de `?cap3=1`; falta o Pedro jogar e aprovar para tirar a chave. As
 > pendências que ainda existem de verdade: os sons próprios de algumas salas do meio do capítulo (s6 a s11, o alçapão do atalho, as
@@ -351,7 +358,7 @@ jogando e os relatórios de erro do aparelho dele.
      é a cena da s8 com ela);
   6. cap. 7, 1ª sala, no alto da descida, uma ou duas salas antes do Juiz (sem sino: ele está ali): a última — o Juiz e o próprio Contador
      (o que o Juiz era para ele, a vez dele de escrever); no fim, ele apaga a própria conta e para de contar.
-- **Os desenhos nas paredes no nível da tela de carregamento** (Pedro, 16/12; fazer depois, com o cenógrafo): os murais das paredes (por exemplo
+- **Os desenhos nas paredes no nível da tela de carregamento** (Pedro, 16/12; **17/12: virou a primeira tarefa antes do capítulo 4, ver «Próximos passos»; o modelo é o mural do Contador, `?vitrine=conto`**): os murais das paredes (por exemplo
   na sala da primeira gema do capítulo 1, a Cisterna) estão bem abaixo dos desenhos da tela de carregamento, que são mais detalhados e têm cara de
   desenho tribal de verdade. Refazer TODOS os desenhos de parede do jogo nesse padrão, e os novos já nascerem nele.
 - **A grade no chão do Poço** (Pedro, 16/12; só guardada, não fazer agora): um ralo de ferro redondo no meio do chão do Poço, embaixo do disco de luz, para a luz do furo do UM descer até a sala do Juiz no capítulo 7 (`docs/CAPITULOS_4-7.md` §6, D5).
