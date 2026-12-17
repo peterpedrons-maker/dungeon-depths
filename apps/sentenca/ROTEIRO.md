@@ -256,6 +256,22 @@ leitura e a janela da bandeja (§207, «Riscos»), os sons (sonoplasta), o Pedro
 jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
+
+- **ANTES DO LANÇAMENTO NA STEAM (Pedro, 17/12; fazer com o jogo completo, nesta ordem):**
+  1. **O save em arquivo** (no computador, fora do navegador) e o **Steam Cloud**; o instalável com o **Electron** (Windows e Linux/Steam Deck).
+  2. **A bateria de testes interna, massiva** (a exceção pedida pelo Pedro à regra de «nada de passadas inteiras»): jogar o jogo inteiro várias
+     vezes por automação, de ponta a ponta e fora da ordem; abrir, salvar, fechar no meio e continuar em todas as salas; trocar de capítulo, de
+     espaço, de idioma e de qualidade no meio; horas seguidas ligado, medindo se a memória cresce (vazamento); controle, teclado e mouse; tela
+     cheia, janela e resoluções diferentes; desligar a rede. Todo erro e todo «congelou» vai para o `?admin`. O que mais gera avaliação negativa é
+     travar, fechar sozinho, perder o save e não abrir; isso tem prioridade sobre qualquer coisa nova.
+  3. **O teste de desempenho da comunidade:** o `?bench=1` mandando ao `?admin` a placa de vídeo, o processador, a memória e os quadros por sala;
+     o link vai para o Discord; daí saem os **requisitos mínimos e recomendados** da página (o mínimo medido num notebook com vídeo integrado).
+     Uma rodada antes (capítulos 1 a 3) para achar cedo as salas pesadas.
+  4. **Um beta fechado** com jogadores de fora (as chaves de teste da Steam), antes de abrir as vendas.
+  5. A página da Steam (capas nos tamanhos pedidos, 5+ capturas, o trailer novo dirigido: o roteiro plano a plano, o Pedro grava jogando com o
+     OBS e o controle, a montagem por aqui; mudo também, com frases curtas nos três idiomas), as **conquistas** (rascunho de ~40 na conversa de
+     17/12: o começo, as seis faces, os sete capítulos, gemas, folhas dela, a língua, os finais e o epílogo, e as ocultas) e a lista de desejos
+     aberta bem antes do lançamento.
 - **A CIDADE DOS ECOS, a direção de arte (Pedro aprovou, 16/12; fazer na planta do cap. 4):** a cidade é feita da PRÓPRIA CASA (os condenados
   que ficaram moram nela, adaptando nichos, arcadas, panos, mesas e braseiros; mesma pedra e luz do resto do jogo). Uma cidade NAS PAREDES: um
   salão enorme e alto, fachadas talhadas na rocha em 3 ou 4 andares de terraços com escadas e pontes (Petra, Capadócia, Mesa Verde), 3 ou 4
