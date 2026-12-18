@@ -16,7 +16,7 @@
 //  · (capítulo 3, DESIGN.md §223) A MESA DE LUZ, na Ala das Pedras: a gema da volta (`volta`). Só com o capítulo 3 E depois de o dado ganhar o Eco
 //    (o marco `eco`): antes disso a ala é a de sempre, nada dela existe (nem a mesa, nem as covas, nem o nicho). A regra: ../mesaLuz.js.
 import * as THREE from 'three';
-import { flameGlowTexture, floorTexture, mesaPlateTextures, mesaSpotTexture } from '../textures';
+import { flameGlowTexture, floorTexture, mesaPlateTextures, mesaSpotTexture, soapSideTexture, soapTipTexture } from '../textures';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ARCH_TOP, buildDoor, buildEntrance, CORRIDOR, DH, DW, Kit, LAMP_OFF, lambert, T } from '../kit';
 import { makeCloth, makeGemNiche, makeTorch, makeWallBoard, type Torch } from '../firegrid';
@@ -715,16 +715,137 @@ export function buildBiblioteca(ctx: Ctx): Room {
   // ── O MUSEU DOS NOMES ──
   {
     const W = wing(1, WINGS.museu[0], WINGS.museu[1], 91);
+    // (Pedro, 18/12: «não dá para entender o que é»; antes eram caixas e um cone) AS PEÇAS NO TAMANHO DE MUSEU, feitas com o que o jogo já
+    // mostra pelo caminho, para a palavra ligar à coisa que o jogador vê em outro lugar: o GIZ é o bastão de pedra-sabão da mão dele (as
+    // mesmas texturas, com o pó branco na ponta), sobre uma lousinha; o DADO, de pedra com os pontos fundos, como o da Lousa; o SINO, o sino de
+    // mão (o perfil dos sinos do capítulo 3), com o badalo; a CHAVE, de ferro grande, numa almofada; a PORTA, de tábuas com ferragens e
+    // aldrava, no batente de pedra; o LIVRO, grosso, com lombada, miolo e fita; a MESA, com tampo, saia e pernas torneadas.
     const wood = lambert(null, 0x6a4a2e);
-    const metal = lambert(null, 0xb08a4a);
-    const objs: [string, (x: number, y: number, z: number) => void][] = [
-      ['porta', (x, y, z) => { kit.box(0.4, 0.6, 0.06, wood, x, y + 0.3, z, false); kit.box(0.04, 0.04, 0.04, metal, x + 0.12, y + 0.3, z + 0.04, false); }],
-      ['chave', (x, y, z) => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.025, 6, 12), metal); r.position.set(x - 0.12, y + 0.1, z); r.rotation.x = Math.PI / 2; kit.group.add(r); kit.box(0.24, 0.03, 0.03, metal, x + 0.05, y + 0.1, z, false); }],
-      ['livro', (x, y, z) => { kit.box(0.34, 0.08, 0.26, lambert(null, 0x6a2a2a), x, y + 0.04, z, false); kit.box(0.32, 0.05, 0.24, lambert(null, 0xe0d0b0), x, y + 0.1, z, false); }],
-      ['mesa', (x, y, z) => { kit.box(0.44, 0.04, 0.3, wood, x, y + 0.26, z, false); for (const [dx, dz] of [[-0.18, -0.12], [0.18, -0.12], [-0.18, 0.12], [0.18, 0.12]]) kit.box(0.03, 0.24, 0.03, wood, x + dx, y + 0.12, z + dz, false); }],
-      ['sino', (x, y, z) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 0.22, 10), metal); b.position.set(x, y + 0.13, z); kit.group.add(b); }],
-      ['giz', (x, y, z) => kit.box(0.16, 0.06, 0.06, lambert(null, 0xe8e4d8), x, y + 0.03, z, false)],
-      ['dado', (x, y, z) => kit.box(0.18, 0.18, 0.18, lambert(null, 0x1a1a2a), x, y + 0.09, z, false)],
+    const woodDk = lambert(null, 0x4a3220);
+    const iron = lambert(null, 0x55555e);
+    const frame = lambert(null, 0x6a645c); // (o batente da porta, pedra mais escura que a do dado)
+    const bronze = new THREE.MeshLambertMaterial({ color: 0xb0803e, side: THREE.DoubleSide });
+    const stone = lambert(null, 0xb8b2ac);
+    const pipM = new THREE.MeshBasicMaterial({ color: 0x0a0808, fog: true });
+    const lipM = new THREE.MeshBasicMaterial({ color: 0x7c766c, fog: true });
+    const put = (m: THREE.Object3D, x: number, y: number, z: number) => {
+      m.position.set(x, y, z);
+      kit.group.add(m);
+      return m;
+    };
+    const bell = (r: number, h: number) =>
+      [[0.001, 0], [0.5, -0.02], [0.56, -0.12], [0.6, -0.42], [0.66, -0.66], [0.8, -0.84], [0.96, -0.95], [1.0, -1.0], [0.9, -0.99]].map(([u, v]) => new THREE.Vector2(u * r, v * h));
+    const objs: [string, (x: number, y: number, z: number, f: number) => void][] = [
+      ['porta', (x, y, z) => {
+        kit.box(0.62, 0.04, 0.16, frame, x, y + 0.02, z, false); // a soleira
+        for (const dx of [-0.27, 0.27]) kit.box(0.08, 0.8, 0.12, frame, x + dx, y + 0.44, z, false); // o batente
+        kit.box(0.7, 0.1, 0.14, frame, x, y + 0.89, z, false); // a verga
+        kit.box(0.1, 0.07, 0.15, lambert(null, 0x6e6860), x, y + 0.9, z, false); // a pedra do meio
+        for (let i = 0; i < 3; i++) kit.box(0.148, 0.76, 0.05, i === 1 ? wood : woodDk, x - 0.152 + i * 0.152, y + 0.42, z, false); // as tábuas
+        for (const yy of [0.2, 0.64]) kit.box(0.44, 0.04, 0.07, iron, x, y + yy, z, false); // as ferragens
+        for (const sz of [-1, 1]) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 6, 14), iron); // a aldrava, dos dois lados
+          put(ring, x + 0.12, y + 0.4, z + sz * 0.045);
+          kit.box(0.03, 0.03, 0.02, iron, x + 0.12, y + 0.45, z + sz * 0.035, false);
+        }
+      }],
+      ['chave', (x, y, z) => {
+        kit.box(0.5, 0.07, 0.3, lambert(null, 0x6e2230), x, y + 0.035, z, false); // a almofada
+        const k = new THREE.Group();
+        const bow = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.022, 6, 16), iron); // o anel
+        bow.rotation.x = Math.PI / 2;
+        bow.position.x = -0.15;
+        k.add(bow);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.3, 8), iron); // a haste
+        shaft.rotation.z = Math.PI / 2;
+        shaft.position.x = 0.07;
+        k.add(shaft);
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.03, 8), iron);
+        collar.rotation.z = Math.PI / 2;
+        collar.position.x = -0.055;
+        k.add(collar);
+        for (const [dx, w] of [[0.17, 0.035], [0.205, 0.028]] as [number, number][]) {
+          const t = new THREE.Mesh(new THREE.BoxGeometry(w, 0.022, 0.085), iron); // os dentes
+          t.position.set(dx, 0, 0.05);
+          k.add(t);
+        }
+        k.rotation.y = 0.35;
+        put(k, x + 0.02, y + 0.095, z);
+      }],
+      ['livro', (x, y, z) => {
+        const b = new THREE.Group();
+        const cover = lambert(null, 0x6a2a2a);
+        const pages = lambert(null, 0xe0d0b0);
+        const box = (w: number, h: number, d: number, m: THREE.Material, px: number, py: number, pz: number) => {
+          const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+          o.position.set(px, py, pz);
+          b.add(o);
+        };
+        box(0.38, 0.025, 0.28, cover, 0, 0.0125, 0); // a capa de baixo
+        box(0.36, 0.08, 0.26, pages, 0.01, 0.065, 0); // o miolo
+        box(0.38, 0.025, 0.28, cover, 0, 0.1175, 0); // a capa de cima
+        box(0.03, 0.13, 0.28, lambert(null, 0x4e1c1c), -0.19, 0.065, 0); // a lombada
+        for (const dz of [-0.09, 0.09]) box(0.035, 0.135, 0.022, lambert(null, 0x8a6a3a), -0.19, 0.065, dz); // os nervos da lombada
+        box(0.02, 0.003, 0.1, lambert(null, 0xb0303a), 0.08, 0.131, 0.1); // a fita
+        b.rotation.y = -0.3;
+        put(b, x, y, z);
+      }],
+      ['mesa', (x, y, z) => {
+        kit.box(0.56, 0.035, 0.38, wood, x, y + 0.4, z, false); // o tampo
+        for (const dz of [0.15, -0.15]) kit.box(0.48, 0.07, 0.02, woodDk, x, y + 0.35, z + dz, false); // a saia
+        for (const dx of [-0.22, 0.22]) kit.box(0.02, 0.07, 0.28, woodDk, x + dx, y + 0.35, z, false);
+        for (const [dx, dz] of [[-0.22, -0.15], [0.22, -0.15], [-0.22, 0.15], [0.22, 0.15]]) {
+          put(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.015, 0.36, 7), woodDk), x + dx, y + 0.18, z + dz); // as pernas torneadas
+          put(new THREE.Mesh(new THREE.SphereGeometry(0.026, 7, 5), woodDk), x + dx, y + 0.26, z + dz);
+        }
+      }],
+      ['sino', (x, y, z) => {
+        put(new THREE.Mesh(new THREE.LatheGeometry(bell(0.15, 0.24), 14), bronze), x, y + 0.24, z);
+        const lip = new THREE.Mesh(new THREE.TorusGeometry(0.146, 0.012, 5, 16), bronze); // a boca
+        lip.rotation.x = Math.PI / 2;
+        put(lip, x, y + 0.004, z);
+        put(new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), iron), x, y + 0.04, z); // o badalo
+        put(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.026, 0.15, 8), wood), x, y + 0.31, z); // o cabo
+        put(new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), wood), x, y + 0.4, z);
+      }],
+      ['giz', (x, y, z) => {
+        kit.box(0.44, 0.03, 0.3, lambert(null, 0x24282c), x, y + 0.017, z, false); // a lousinha
+        kit.box(0.48, 0.02, 0.34, wood, x, y + 0.01, z, false); // a moldura dela
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.012), new THREE.MeshBasicMaterial({ color: 0xdcd8cc, fog: true })); // um risco
+        line.rotation.set(-Math.PI / 2, 0, 0.4);
+        put(line, x - 0.07, y + 0.0335, z + 0.05);
+        const mats = [soapSideTexture(true), soapSideTexture(true), soapSideTexture(false), soapSideTexture(false), soapTipTexture(true), soapTipTexture(false)].map(
+          (map) => new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.3 }),
+        );
+        const stick = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.38), mats); // o bastão de pedra-sabão, deitado na diagonal, a ponta de
+        stick.rotation.set(0.18, 0.7, 0); // escrever (com o pó branco) erguida para quem olha
+        put(stick, x + 0.03, y + 0.1, z - 0.01);
+      }],
+      ['dado', (x, y, z) => {
+        const d = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), stone);
+        const pip = (n: THREE.Vector3, u: THREE.Vector3, v: THREE.Vector3, cells: number[]) => {
+          for (const c of cells) {
+            const at = n.clone().multiplyScalar(0.151).addScaledVector(u, ((c % 3) - 1) * 0.085).addScaledVector(v, (1 - Math.floor(c / 3)) * 0.085);
+            for (const [r, m, kk] of [[0.03, lipM, 0], [0.022, pipM, 0.002]] as [number, THREE.Material, number][]) {
+              const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 12), m);
+              disc.position.copy(at).addScaledVector(n, kk);
+              disc.lookAt(at.clone().add(n));
+              d.add(disc);
+            }
+          }
+        };
+        const X = new THREE.Vector3(1, 0, 0);
+        const Y = new THREE.Vector3(0, 1, 0);
+        const Z = new THREE.Vector3(0, 0, 1);
+        pip(Y, X, Z.clone().negate(), [0, 4, 8]); // TRÊS em cima
+        pip(Y.clone().negate(), X, Z, [0, 2, 3, 5, 6, 8]); // (SEIS embaixo)
+        pip(Z, X, Y, [4]); // UM de um lado
+        pip(Z.clone().negate(), X, Y, [0, 2, 4, 6, 8]); // CINCO do outro
+        pip(X, Z.clone().negate(), Y, [0, 8]); // DOIS
+        pip(X.clone().negate(), Z, Y, [0, 2, 6, 8]); // QUATRO
+        d.rotation.set(0, 0.4, 0);
+        put(d, x, y + 0.15, z);
+      }],
       ['', () => {}], // o pedestal vazio: fica vazio o jogo todo (a outra CHAVE é a dela; HISTORIA.md, o Museu)
     ];
     objs.forEach(([name, place], k) => {
@@ -735,11 +856,12 @@ export function buildBiblioteca(ctx: Ctx): Room {
       boxes.push(mkBox(x - 0.3, 0, z - 0.3, x + 0.3, 0.9, z + 0.3));
       rects.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3]);
       const n0 = kit.group.children.length;
-      place(x, 0.9, z);
+      place(x, 0.9, z, row === 0 ? 1 : -1);
       // (a peça exposta segura o dado: a caixa dela, em cima do pedestal; §124)
       const pb = new THREE.Box3();
       for (const c of kit.group.children.slice(n0)) pb.union(new THREE.Box3().setFromObject(c));
       if (!pb.isEmpty()) kit.solid(pb, { rect: false });
+      if (name) kit.lightPool(x, z, 0.5, 0.905, 0xffc070); // (o pedestal com a peça ganha uma poça de luz quente; depois da caixa: a poça não é sólida)
       const label = name || 'sino';
       if (name) kit.inscribe({ words: [label], x, y: 0.5, z: z + (row === 0 ? 0.305 : -0.305), nx: 0, nz: row === 0 ? 1 : -1, size: 0.26, age: 0.12, seed: 331 + k, frame: true });
       else kit.inscribe({ words: ['chave'], x, y: 0.5, z: z - 0.305, nx: 0, nz: -1, size: 0.26, age: 0.5, seed: 339, frame: true }); // só o nome, sem o objeto

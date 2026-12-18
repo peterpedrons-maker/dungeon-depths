@@ -11546,3 +11546,17 @@ O que se achou e o que mudou, medido num celular simulado (Pixel 7):
    não eram as sombras: a causa exata ainda não foi achada. O dormir das imagens fica DESLIGADO (`?vramimg=1` liga para testar); continuam as
    malhas fora da placa e as salas longe fora do «quadro de tudo» da abertura (conferido: a Balança fica normal). Suspeita a conferir: uma
    corrida entre «dormir» e «acordar» (um PNG ainda sendo feito quando a sala volta) e algo que a cena usa por fora dos materiais.
+
+## 228. O Museu dos Nomes legível (18/12)
+
+Pedido do Pedro, jogando: na Ala do Museu da Biblioteca «não dá para entender o que é» cada peça (o sino parecia um chapéu; o giz, uma caixinha;
+o dado, um cubo preto liso). As peças eram formas mínimas, em tamanho real (o giz tinha 16 cm). Agora, em `rooms/biblioteca.ts` (o Museu):
+- **o tamanho de museu**, e cada uma feita com o que o jogo mostra pelo caminho, para a palavra ligar à coisa: o **GIZ** é o bastão de
+  pedra-sabão da mão do jogador (as mesmas texturas, com o pó branco na ponta de escrever erguida), deitado numa lousinha com um risco; o
+  **DADO**, de pedra com os pontos fundos (como o da Lousa), as seis faces certas; o **SINO**, o sino de mão (o perfil dos sinos do capítulo 3),
+  com a boca, o badalo e o cabo; a **CHAVE**, grande, de ferro (anel, colar, haste, dois dentes) numa almofada vermelha; a **PORTA**, de três
+  tábuas com duas ferragens e a aldrava, num batente de pedra com soleira e verga; o **LIVRO**, grosso, com lombada, nervos, miolo e fita; a
+  **MESA**, com tampo, saia e pernas torneadas;
+- cada pedestal com peça ganha uma **poça de luz quente** no tampo (fora da caixa sólida da peça).
+Nada muda no jogo: os nomes talhados, o pedestal vazio da CHAVE dela, as caixas que seguram o dado (§124; a colisão da sala conferida, sem
+buraco) e o achado de VOCÊ ficam como eram.
