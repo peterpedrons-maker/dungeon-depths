@@ -93,3 +93,14 @@ língua, portas-puzzle, os ecos e o Contador como peças, lugares cinematográfi
       braço tem pontos (opção nova `limbs` em `ecos.ts`: os braços pesam 3× na conta, o tronco fica mais ralo; os outros ecos não mudam) e
       quando ele está contra o escuro ou a 3 a 4 m; de perto (2 m) vira nuvem. A resposta em luz lê bem do lado do giz (o giz é mais
       grosso e mais claro: a voz do jogador "grita", a do eco "sussurra", o que parece certo).
+
+## A frase de várias mecânicas (Pedro, 18/12) — para o capítulo 4 (a Troca)
+Uma frase na parede em que cada lacuna se resolve de um jeito diferente, para provar que o jogador LÊ a língua:
+- **casas vazias** que ele escreve **a giz**;
+- **blocos que giram**, cada um com **6 faces = 6 glifos** (um dado de pedra na frase: girar o bloco é escolher a palavra), vários na mesma frase;
+- e, já que o capítulo é o da **Troca**, sugestão daqui: **blocos que trocam de lugar** (a ordem muda o sentido: verbo primeiro é ordem,
+  pergunta no fim, `LINGUA.md`), feitos com a face nova.
+A frase só fecha com tudo certo ao mesmo tempo (giz + giros + trocas), julgada de uma vez (o erro reseta a sala). Testar à força custa caro
+(4 blocos já são 6⁴ = 1.296 frases, sem contar o giz e a ordem). A mecânica fácil: os blocos e as casas pela lousa-painel (o zoom do §184),
+girar com um toque, nunca mira fina. O `enigmista` projeta e prova (solução única, custo de chutar); a sala entra na planta do capítulo 4 antes
+de existir (`CLAUDE.md`, «o mapa vem antes»).
