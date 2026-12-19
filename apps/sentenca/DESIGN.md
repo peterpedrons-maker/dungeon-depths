@@ -11768,3 +11768,49 @@ lado); a legenda do quadro 3 é o boato de origem inteiro.
 **Para depois.** O som (o giz riscando, e a sugestão do narrador de ele continuar no preto até o baque da abertura: sonoplasta). O fim «só o
 círculo fica» do roteiro: hoje o véu cobre a parede inteira (a moldura também é `keep`). Parar de desenhar o mundo por baixo enquanto o
 prólogo toca (num aparelho fraco, o mundo no preto ainda custa quadros).
+
+## 234. O motor das duas metades: o desenho (19/12; ainda NÃO feito, só o plano)
+
+A regra é do Pedro (`CLAUDE.md`, «O MUNDO EM DUAS METADES»): o jogo monta só a metade em que o jogador está (capítulos 1 a 3, ou 4 a 7); só
+dois pontos cruzam a divisa (a passagem 3→4 e o elevador entre a cidade dos ecos e a Biblioteca); o carregamento é a viagem, nunca uma tela.
+Este é o plano de como fazer, tirado da leitura do motor (`engine/world.ts`, `boot.ts`, `save.ts`). Fica aqui para quem for implementar.
+
+**O que o motor faz hoje.** `buildWorld()` roda uma vez, na criação da cena: chama os 61 construtores de `BUILDERS` em ordem, põe cada sala no
+lugar (pela planta), e depois liga tudo (títulos dos autos, corredores, ligações fora da fila, vistas). Quase tudo no motor guarda o ÍNDICE da
+sala (`curRoom`, `dieRoom`, `announced`, o `bonus` do salvamento, `dripUpd`, `places`, `bounds`, as luzes). O salvamento já acha a sala pelo
+NOME ao carregar e já guarda por nome as salas resolvidas adiante (`done`).
+
+**A decisão: índices GLOBAIS que não mudam, e salas-fantasma.** A lista de salas continua uma só (as da metade A e, depois, as da B). A sala da
+metade que não está montada é um FANTASMA: um objeto `Room` vazio (grupo sem malha, sem luz, sem colisão, `isSolved` pelo nome guardado), no
+mesmo índice. Assim nada que guarda índice quebra, e trocar de metade é trocar fantasmas por salas de verdade e vice-versa. Foi descartado:
+(a) uma lista por metade com índices locais (tudo que guarda índice teria de ser refeito na troca); (b) recarregar a página na viagem, como o
+«Continuar» faz hoje (limpa a memória de verdade e é simples, mas o navegador solta o mouse preso e cala o som até um clique: a viagem deixaria
+de ser contínua).
+
+**As peças.**
+1. `engine/constants.ts`: `METADES` (as duas listas de construtores) e `mundo.metade`. Com a chave de teste `?metades=teste`, a metade B tem a
+   sala de estilo do capítulo 4, só para exercitar a troca enquanto o capítulo 4 não existe.
+2. `engine/world.ts`: `buildWorld` vira três funções: `montaSala(i)` (o corpo de hoje por construtor, mais o título dos autos da sala, que sai
+   do laço de ligação para não duplicar), `desmontaSala(i)` (tira da cena, `dispose`, põe o fantasma, esvazia `bounds[i]` e `dripUpd[i]`) e
+   `ligaTudo()` (solta todos os corredores e passagens e refaz: corredores, `links`, `views`; pula pares com fantasma). `buildWorld()` =
+   montar a metade de `mundo.metade` + `ligaTudo()`.
+3. A TROCA em passos (`trocaMetade(k, perto)`): um passo por quadro: desmonta as salas da metade velha (várias por quadro, é barato), monta as
+   da nova uma por quadro, das mais perto da chegada para as mais longe, `ligaTudo()`, acerta as matrizes, o mapa, as salas ativas e esquenta a
+   placa de vídeo (materiais e texturas das salas perto, a fila que o carregamento já usa).
+4. `engine/viagem.ts` (novo): a viagem. Os dois cruzamentos são VERTICAIS na planta (uma descida, um elevador), então a cabine anda de verdade
+   do ponto de partida ao de chegada. A cabine é do MOTOR (uma fábrica comum, para a sala de partida e a de chegada mostrarem a mesma e ela
+   sobreviver à sala que some). Sequência: o jogador parado (`cx.holds`); a névoa fecha no preto enquanto a cabine parte; a troca roda no
+   escuro; a cabine anda num tempo-alvo (uns 8 s) e, se a troca não terminou a 70% do caminho, PARA no meio (tranco, correntes, máquina: som)
+   e segue quando estiver pronto; chega, a névoa abre, a sala de chegada assume (`Room.chegou?.()`). O cartão do capítulo pode vir na descida.
+5. O salvamento (`story/save.ts`, `engine/save.ts`, `boot.ts`): `metade` no resumo do espaço (o motor monta essa metade ANTES de procurar a
+   sala salva) e `feitas`, os nomes de TODAS as salas resolvidas, das duas metades (ao salvar: as da metade montada pelo `isSolved`, as da outra
+   como estavam). Ao montar uma metade, toda sala cujo nome está em `feitas` é pulada (`skip`), além da regra de hoje (as de antes da atual).
+6. A tela inicial usa o Poço (metade A). Quem tem o jogo salvo na metade B abre a tela inicial com a A montada e, ao continuar, troca para a B
+   na tela de carregamento (melhoria para depois: montar só o Poço para a tela inicial quando o último salvo é da B).
+7. O mapa do caderno (`realWorld()` → `setWorld`): o desenho de cada metade é guardado quando ela é montada (por espaço de jogo) e somado ao da
+   metade montada; o mapa mostra as duas sem as duas estarem montadas.
+8. Testes: `tools/verify_metades.mjs` (com servidor): monta A, viaja para B (a sala de teste), confere que as salas de A viraram fantasmas (a
+   memória da placa cai), volta para A, confere pelo nome o que estava resolvido, salva e recarrega em cada metade, e o mapa com as duas.
+
+**O que depende da planta do capítulo 4** (e por isso fica para depois dela): o lugar exato dos dois cruzamentos, o desenho da cabine e do
+poço da viagem (cenógrafo), o som do tranco e da máquina (sonoplasta), e o cartão do capítulo 4 durante a descida.
