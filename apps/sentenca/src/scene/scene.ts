@@ -27,6 +27,7 @@ import { quiz, type QuizDef } from '../story/quiz';
 import { reports } from '../story/relatorios';
 import { configStore } from '../story/config';
 import { saves } from '../story/save';
+import { createMetades } from './engine/metades';
 import { layoutWorld, setWorld } from '../story/worldmap';
 import type { SketchKind } from './sketch';
 import type { LifeTarget } from './dielife';
@@ -72,6 +73,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get activeRooms() { return activeRooms; }, get aimPoint() { return aimPoint; }, get altar() { return altar; },
     get altarTick() { return altarTick; }, get ambient() { return ambient; }, get ambientSound() { return ambientSound; },
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
+    get realWorld() { return realWorld; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
+    get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get trocaAgora() { return metades.agora; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
     get benchCam() { return benchCam; }, get blendAtmosphere() { return blendAtmosphere; }, get bob() { return bob; }, set bob(v) { bob = v; },
@@ -658,8 +661,39 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // ── O MUNDO (engine/world.ts) ──
   const {
     bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld,
-    culledRooms, setCulled, applyActive, nearSurfaces,
+    culledRooms, setCulled, applyActive, nearSurfaces, montaSala, desmontaSala, ligaTudo, ehFantasma,
   } = createWorld(cx);
+  // ── AS DUAS METADES DO MUNDO: a troca em passos (engine/metades.ts; DESIGN.md §234) ──
+  const metades = createMetades(cx);
+  // (só para os testes, enquanto a 1ª passagem entre as metades não existe: tools/verify_metades.mjs) troca de metade no preto e põe o jogador
+  // na sala `sala` (pelo nome; sem nome, a 1ª sala da metade). A viagem de verdade (a cabine, a névoa, o tranco) é do engine/viagem.ts
+  const viajarTeste = (para: number, sala?: string) => {
+    const fora = foraDaMetade; // (o que estava resolvido LÁ, guardado quando o jogador saiu de lá)
+    const daqui = metades.feitasAqui();
+    holds++;
+    veil = 1;
+    veilGo = false;
+    veilQuad = true;
+    resetDie();
+    return metades.comeca(para, {
+      fora,
+      aoFim: () => {
+        let k = sala ? metades.indiceDe(sala) : -1;
+        if (k < 0 || ehFantasma(rooms[k])) k = rooms.findIndex((r) => !ehFantasma(r));
+        spawnIn(k);
+        announced.add(k);
+        diary.visitRoom(rooms[k].name);
+        blendAtmosphere(0, true);
+        foraDaMetade = daqui; // (o que ficou resolvido na metade de trás: vai para o salvamento)
+        memNaChegada = { geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; // (testes: a placa logo depois da troca)
+        holds = Math.max(0, holds - 1);
+        veilGo = true;
+        saveIn = 0.25;
+      },
+    });
+  };
+  let foraDaMetade: string[] = saves.meta()?.fora ?? [];
+  let memNaChegada: { geo: number; tex: number } | null = null;
 
   // ── O MOTOR DE LUZ (engine/lights.ts) ──
   let budget = BUDGET.alta;
@@ -1303,6 +1337,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let warmT0 = 0;
   let vramRoom = -1;
   const { begin, bootTick, bootGo, loadGo, finishGo, texQueue, VRAM, vramStats, readyTick, loadBackTick, loadTarget } = createBoot(cx);
+  // (§234, a troca de metade) a fila das texturas é da metade montada: esvazia ao sair, e a placa esquenta de novo ao chegar (o `readyTick`
+  // vê o `warmState` em 'no' e refaz a lista: as salas perto do jogador primeiro)
+  const filaDaPlaca = (esquenta: boolean) => {
+    texQueue.length = 0;
+    if (esquenta) warmState = 'no';
+  };
   applyConfig();
   if (opts.title) enterTitle();
   else begin(!!opts.load);

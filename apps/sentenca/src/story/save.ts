@@ -66,6 +66,10 @@ export interface SlotMeta {
   yaw: number;
   solvedHere: boolean; // a sala já estava resolvida quando salvou
   bonus: number[]; // salas cujo segredo (gema) já foi achado
+  // AS DUAS METADES DO MUNDO (DESIGN.md §234): em que metade o jogador está (0 = capítulos 1 a 3; 1 = 4 a 7; sem o campo, a 0) e os nomes
+  // das salas já resolvidas na OUTRA metade (a que não está montada): ao montá-la de novo, o motor as pula
+  metade?: number;
+  fora?: string[];
   gems?: number; // gemas no fundo do caderno (DESIGN.md §69)
   time: number; // segundos de jogo
   chapter: number;

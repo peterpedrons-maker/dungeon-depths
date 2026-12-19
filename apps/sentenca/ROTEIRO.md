@@ -271,8 +271,9 @@ jogando e os relatórios de erro do aparelho dele.
   (§232). O achado de FAZER saiu do capítulo 4 e veio para o 2 (o relevo no alto do elevador, s9): na praça da cidade o lema vira eco. TAMBÉM FEITOS (19/12, à noite): a grade no chão do Poço, os murais dos capítulos 1 e 2 no traço do Contador (o capítulo 3 não tem mural de
   figura), a passada de legibilidade (as pegadas do VOCÊ, CASA e SALA, os livros de «Ninguém em Casa») e o relevo de FAZER (§229); e O PRÓLOGO
   EM MURAL (§233; `docs/PROLOGO_MURAL.md`: «o céu lido · a luz · o boato · a queda», ~40 s, antes da abertura, com pular; no caderno, o
-  capítulo ZERO das Conversas, «Antes da Luz»). FALTAM: o motor das duas metades (o DESENHO está pronto e escrito, `DESIGN.md` §234: índices globais com salas-fantasma, a troca em
-  passos, a viagem com a cabine do motor, `metade` e `feitas` no salvamento; falta implementar) e a planta do capítulo 4. Do prólogo, para depois: o som
+  capítulo ZERO das Conversas, «Antes da Luz»). O MOTOR DAS DUAS METADES está feito até onde não depende da planta (`DESIGN.md` §234: as salas-fantasma, a troca em passos, o salvamento
+  com a metade, o verificador; na troca a placa de vídeo solta 13 276 → 34 geometrias). FALTAM, com a planta do capítulo 4: a VIAGEM (a
+  cabine, a névoa, a parada no meio, o som), os dois cruzamentos, o mapa do caderno com as duas metades; e a própria PLANTA do capítulo 4. Do prólogo, para depois: o som
   (sonoplasta) e o fim «só o círculo fica». Aviso do narrador para a 3ª história do Contador: a estrela NÃO incendeia a Casa (só o clarão),
   senão contradiz o prólogo.
   A conferir com o enigmista quando ele passar pelo capítulo 3: o toque de giz do Contador a cada passo contado (s10; ajuda a contar, uma

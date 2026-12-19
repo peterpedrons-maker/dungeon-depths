@@ -11,7 +11,9 @@ import type { Place } from '../place';
 import type { Room } from '../types';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
+import { mundo } from './constants';
 export interface SaveCtx {
+  readonly foraDaMetade: string[];
   readonly canvas: HTMLCanvasElement;
   readonly curRoom: number;
   readonly face: number;
@@ -32,6 +34,7 @@ export interface SaveCtx {
 }
 
 export function createSave(cx: SaveCtx) {
+  // (§234: as duas metades do mundo; `foraDaMetade` = os nomes das salas resolvidas na metade que não está montada)
   // as constantes do createScene declaradas antes desta fábrica, lidas uma vez (no caminho quente, sem passar pelo getter a cada uso)
   const { canvas, places, pos, rooms, toL } = cx;
   // ── ESPAÇOS DE JOGO E SALVAMENTO (INTERFACE.md §2, story/save.ts) ──
@@ -68,6 +71,8 @@ export function createSave(cx: SaveCtx) {
       chapter: progress.has('passagem1') ? 2 : 1, // (o capítulo em que o jogador está, para a tela de espaços: depois da passagem 1→2, o 2)
       duro: DURO, // (DESIGN.md §182: o salvo sabe com que versão do fim do capítulo 1 foi feito)
       done: doneAhead(),
+      metade: mundo.metade, // (§234)
+      fora: cx.foraDaMetade,
       face: cx.face, // (DESIGN.md §185: a face na mão volta para a mão ao carregar)
       at: Date.now(),
       thumb: thumb ?? saves.meta()?.thumb,

@@ -98,6 +98,8 @@ export interface FrameCtx {
   readonly computeTarget: (n: number, spin: number) => THREE.Quaternion;
   readonly connectorAt: (p: THREE.Vector3, y?: number) => Connector | null;
   readonly connectors: Connector[];
+  readonly trocaPasso: (ms?: number) => boolean;
+  readonly trocando: () => boolean;
   readonly cullOn: boolean;
   readonly curQ: THREE.Quaternion;
   curRoom: number;
@@ -408,6 +410,7 @@ export function createFrame(cx: FrameCtx) {
     reports.frameTick(now, cx.mode === 'play' && !cx.booting);
     const f0 = performance.now();
     try {
+      cx.trocaPasso(); // (§234: a troca de metade anda um passo por quadro, durante a viagem)
       frame(now);
     } catch (e) {
       loopError(e, tx(T('quadro', 'frame', 'fotograma')));
@@ -516,7 +519,7 @@ export function createFrame(cx: FrameCtx) {
     const moving = move(dt);
     vertical(dt);
     const ri = roomAt(pos, cx.feetY);
-    if (ri !== cx.curRoom && cx.mode === 'play') {
+    if (ri !== cx.curRoom && cx.mode === 'play' && !cx.trocando()) {
       cx.curRoom = ri;
       cx.saveIn = Math.min(cx.saveIn, 0.25); // entrou numa sala: salva
       const pa = performance.now();

@@ -104,7 +104,7 @@ export function createWorld(cx: WorldCtx) {
       boxes: [],
       rects: () => [],
       clampDie: () => {},
-      groundY: () => NaN,
+      groundY: (_x, _z, feet) => feet ?? 0, // (o jogador parado numa viagem não cai)
       dieFloor: () => 0,
       update: () => {},
       holdsDie: () => false,
@@ -220,6 +220,23 @@ export function createWorld(cx: WorldCtx) {
     culledRooms.delete(i);
     activeRooms.delete(i);
     r.dispose();
+    // (as salas nunca soltaram nada: o `dispose` delas é vazio) a memória da PLACA DE VÍDEO: as geometrias e as texturas da sala saem da placa.
+    // Os MATERIAIS ficam (soltá-los faria a placa remontar os programas de quem os divide com a metade montada: um tranco). O que é dividido
+    // com uma sala montada volta para a placa sozinho na próxima vez que for desenhado (a viagem esquenta isso antes de chegar)
+    const geos = new Set<THREE.BufferGeometry>();
+    const texs = new Set<THREE.Texture>();
+    r.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.geometry) geos.add(m.geometry);
+      const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
+      for (const mt of mats) {
+        for (const v of Object.values(mt as unknown as Record<string, unknown>)) if ((v as THREE.Texture)?.isTexture) texs.add(v as THREE.Texture);
+        const u = (mt as THREE.ShaderMaterial).uniforms;
+        if (u) for (const k in u) if ((u[k]?.value as THREE.Texture)?.isTexture) texs.add(u[k].value as THREE.Texture);
+      }
+    });
+    geos.forEach((g) => g.dispose());
+    texs.forEach((t) => !(t as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture && t.dispose());
     poeFantasma(i);
   };
   // LIGAR TUDO: solta os corredores e as passagens que houver e refaz os das salas montadas (os corredores da fila, as ligações fora da fila,
@@ -371,7 +388,9 @@ export function createWorld(cx: WorldCtx) {
     const KEYS = ['T', 'S', 'F', '2'];
     const HIGH = [3, 0, 1, 2]; // (a ordem das abas, de cima para baixo no prédio)
     const flOf = (y: number) => (y >= 5 ? 3 : y >= -3.5 ? 0 : y >= -11 ? 1 : 2);
-    const rects = cx.rooms.map((_, i) => {
+    // (§234) só as salas MONTADAS entram no mapa: os fantasmas da outra metade ficam de fora
+    const rects = cx.rooms.map((r, i) => {
+      if (ehFantasma(r)) return null;
       const b = bounds[i];
       const [ax, az] = cx.places[i].xz(b.min.x, b.min.z);
       const [bx, bz] = cx.places[i].xz(b.max.x, b.max.z);
@@ -379,6 +398,7 @@ export function createWorld(cx: WorldCtx) {
     });
     const paths: { a: number; b: number; pts: XZ[]; y: number }[] = [];
     for (let i = 0; i + 1 < cx.rooms.length; i++) {
+      if (ehFantasma(cx.rooms[i]) || ehFantasma(cx.rooms[i + 1])) continue;
       if (cx.rooms[i + 1].linkedEntry) continue; // (§136: o caminho até ela é o da ligação, que entra abaixo)
       const ex = exitOf(cx.rooms[i]);
       const en = entryOf(cx.rooms[i + 1]);
@@ -394,7 +414,9 @@ export function createWorld(cx: WorldCtx) {
     let u1 = -Infinity;
     let v0 = Infinity;
     let v1 = -Infinity;
-    for (const [x0, z0, x1, z1] of rects) {
+    for (const rc of rects) {
+      if (!rc) continue;
+      const [x0, z0, x1, z1] = rc;
       u0 = Math.min(u0, -z1);
       u1 = Math.max(u1, -z0);
       v0 = Math.min(v0, x0);
@@ -403,8 +425,10 @@ export function createWorld(cx: WorldCtx) {
     const s = Math.min((MAP_AREA.w - 8) / (u1 - u0), (MAP_AREA.h - 6) / (v1 - v0));
     const U = (z: number) => (-z - u0) * s;
     const V = (x: number) => (x - v0) * s;
-    const mrooms: MapRoom[] = cx.rooms.map((r, i) => {
-      const [x0, z0, x1, z1] = rects[i];
+    const mrooms: MapRoom[] = cx.rooms.flatMap((r, i) => {
+      const rc = rects[i];
+      if (!rc) return [];
+      const [x0, z0, x1, z1] = rc;
       const y = cx.places[i].pos.y;
       const fl = [...new Set([y, y + (r.entranceY ?? 0), y + (r.exitDy ?? 0)].map(flOf))].sort();
       // a forma de verdade (salas que não são um retângulo): cada retângulo da sala, no mundo e no mapa
@@ -418,7 +442,7 @@ export function createWorld(cx: WorldCtx) {
         const [wx, wz] = cx.places[i].xz(hx, hz);
         return { x: U(wz), y: V(wx) };
       });
-      return { key: shortRoom(r.name), floor: fl[0], floors: fl.length > 1 ? fl : undefined, x: U(z1), y: V(x0), w: (z1 - z0) * s, h: (x1 - x0) * s, parts, holes };
+      return [{ key: shortRoom(r.name), floor: fl[0], floors: fl.length > 1 ? fl : undefined, x: U(z1), y: V(x0), w: (z1 - z0) * s, h: (x1 - x0) * s, parts, holes }];
     });
     const links: MapLink[] = paths.map((p) => ({ a: shortRoom(cx.rooms[p.a].name), b: shortRoom(cx.rooms[p.b].name), path: [], floor: flOf(p.y), pts: p.pts.map(([x, z]) => [U(z), V(x)] as [number, number]) }));
     const used = new Set(mrooms.flatMap((r) => r.floors ?? [r.floor]));

@@ -24,6 +24,7 @@ import { DieLife, type LifeTarget } from '../dielife';
 import { layout as bookLayout, mapPreview } from '../../book/pages';
 import { configStore } from '../../story/config';
 import type { AltarPhase, Ctx, DieState, Rect, Room } from '../types';
+import { mundo } from './constants';
 import type { ScribePose } from '../scribe';
 import { makeScribeRig } from '../scribeRig';
 import { makeGemScene } from '../gemscene';
@@ -37,6 +38,10 @@ export interface installDebugHooksCtx {
   dieCineTarget: number;
   readonly action: () => void;
   readonly activeRooms: Set<number>;
+  readonly ehFantasma: (r: Room | undefined) => boolean;
+  readonly trocando: () => boolean;
+  readonly memNaChegada: { geo: number; tex: number } | null;
+  readonly viajarTeste: (para: number, sala?: string) => boolean;
   readonly altar: null | {
     t: number;
     room: number;
@@ -250,6 +255,9 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       visit: (name: string) => diary.visitRoom(name),
       autosRead: (name: string) => diary.markAutos(name),
       bookClick: (id: string) => cx.book.click(id),
+      // (§234, tools/verify_metades.mjs) as duas metades: qual está montada, quantas salas são de verdade, e a troca de teste
+      metade: () => ({ metade: mundo.metade, montadas: cx.rooms.filter((r) => !cx.ehFantasma(r)).length, fantasmas: cx.rooms.filter((r) => cx.ehFantasma(r)).length, trocando: cx.trocando(), placa: cx.warmState, naChegada: cx.memNaChegada, geo: cx.renderer.info.memory.geometries, tex: cx.renderer.info.memory.textures }),
+      viajar: (para: number, sala?: string) => cx.viajarTeste(para, sala),
       // (testes) o tutorial do caderno: abre como na 1ª vez; o estado dele; um risco no mapa
       bookTutorial: () => {
         progress.set('caderno');

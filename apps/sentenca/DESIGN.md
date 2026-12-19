@@ -11769,7 +11769,7 @@ lado); a legenda do quadro 3 é o boato de origem inteiro.
 círculo fica» do roteiro: hoje o véu cobre a parede inteira (a moldura também é `keep`). Parar de desenhar o mundo por baixo enquanto o
 prólogo toca (num aparelho fraco, o mundo no preto ainda custa quadros).
 
-## 234. O motor das duas metades: o desenho (19/12; ainda NÃO feito, só o plano)
+## 234. O motor das duas metades: o desenho e o que já está feito (19/12)
 
 A regra é do Pedro (`CLAUDE.md`, «O MUNDO EM DUAS METADES»): o jogo monta só a metade em que o jogador está (capítulos 1 a 3, ou 4 a 7); só
 dois pontos cruzam a divisa (a passagem 3→4 e o elevador entre a cidade dos ecos e a Biblioteca); o carregamento é a viagem, nunca uma tela.
@@ -11814,3 +11814,22 @@ de ser contínua).
 
 **O que depende da planta do capítulo 4** (e por isso fica para depois dela): o lugar exato dos dois cruzamentos, o desenho da cabine e do
 poço da viagem (cenógrafo), o som do tranco e da máquina (sonoplasta), e o cartão do capítulo 4 durante a descida.
+
+**Feito em 19/12 (as peças 1, 2, 3, 5 e 8; a troca já funciona, sem a viagem):**
+- `engine/constants.ts`: `METADES`, `SALAS`, `metadeDe(i)`, `mundo.metade`; `?metades=teste` põe a sala de estilo do capítulo 4 na metade B.
+- `engine/world.ts`: `montaSala(i)`, `desmontaSala(i)`, `ligaTudo()` e as salas-fantasma. Desmontar uma sala também tira da placa de vídeo as
+  geometrias e as texturas dela (o `dispose` das salas é vazio: elas nunca tinham sido soltas); os materiais ficam, para a placa não remontar
+  programas. O mapa (`realWorld`) só olha as salas montadas.
+- `engine/metades.ts`: a troca em passos (`comeca`, `passo`, `agora`), um passo por quadro pelo laço do jogo (`engine/frame.ts`); monta na
+  ORDEM DOS ÍNDICES (uma sala fora da planta se encosta na anterior da fila; «as mais perto primeiro» ficou de fora, porque a viagem espera
+  tudo). Enquanto troca, o jogo não muda a sala do jogador nem esquenta a placa; ao chegar, a fila de texturas é refeita para a metade nova.
+- O salvamento: `metade` e `fora` (os nomes das salas resolvidas na metade que NÃO está montada) no resumo do espaço; ao carregar um jogo
+  salvo da outra metade, o motor troca na tela de carregamento antes de procurar a sala.
+- `tools/verify_metades.mjs` (no `npm run verificar -- --tudo`): abre na A, viaja para a B de teste, volta. Medido: na troca a placa vai de
+  13 276 para 34 geometrias e de 2 447 para 170 texturas; na volta, as 57 salas de antes da atual continuam resolvidas, sem erro na página.
+- Para teste: `__mdd.viajar(metade, sala?)` (a troca no preto, sem cena) e `__mdd.metade()`.
+
+**Falta (com a planta do capítulo 4):** a VIAGEM (`engine/viagem.ts`: a cabine do motor, a névoa, o tempo-alvo e a parada no meio, o som), os
+dois cruzamentos nas salas, o mapa do caderno com as duas metades, a tela inicial montando só o Poço quando o último jogo salvo é da metade B,
+e conferir no celular.
+

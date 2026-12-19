@@ -13,6 +13,7 @@ import { diary } from '../../story/diary';
 import { ui } from '../../story/ui';
 import { progress } from '../../story/progress';
 import { prologo } from '../../story/prologo';
+import { mundo } from './constants';
 import { saves } from '../../story/save';
 import { DURO } from '../plan';
 import { FACES } from '../../faces';
@@ -70,6 +71,8 @@ export interface BootCtx {
   readonly scene: THREE.Scene<THREE.Object3DEventMap>;
   readonly sfx: Sfx;
   shadowsDirty: boolean;
+  readonly trocaAgora: (para: number, fora?: string[]) => boolean;
+  readonly trocando: () => boolean;
   holds: number; // (quantas cenas seguram o jogador parado: o prólogo em mural segura uma, §233)
   readonly spawnIn: (i: number) => void;
   readonly startIntro: () => void;
@@ -131,6 +134,9 @@ export function createBoot(cx: BootCtx) {
       m.yaw = Number.isFinite(m.yaw) ? m.yaw : 0;
       if (!Array.isArray(m.done)) m.done = [];
     }
+    // (DESIGN.md §234) o jogo salvo é da OUTRA metade do mundo: o motor troca de metade aqui, na tela de carregamento, antes de procurar a
+    // sala salva (a tela inicial sempre abre com a metade do Poço)
+    if (m && Number.isFinite(m.metade) && (m.metade ?? 0) !== mundo.metade) cx.trocaAgora(m.metade ?? 0);
     const skipSafe = (i: number) => {
       try {
         cx.rooms[i].skip?.();
@@ -764,7 +770,7 @@ export function createBoot(cx: BootCtx) {
     }
     const models = loading.models();
     const fonts = loading.fonts();
-    if (cx.warmState === 'no' && models >= 1 && cx.drawn >= 2) warmUp();
+    if (cx.warmState === 'no' && models >= 1 && cx.drawn >= 2 && !cx.trocando()) warmUp(); // (§234: no meio de uma troca de metade, espera a metade nova)
     else if (cx.warmState !== 'no') warmTex();
     if (!cx.readySent && ((cx.drawn >= 4 && models >= 1 && fonts) || readyT > 10)) {
       cx.readySent = true;
