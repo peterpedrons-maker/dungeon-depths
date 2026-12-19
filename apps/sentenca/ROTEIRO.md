@@ -257,6 +257,24 @@ jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
 
+- **A LEVA DE ANTES DO CAPÍTULO 4 (Pedro, 19/12: «pode fazer tudo que está marcado como para agora e antes do capítulo 4, junto com a grade»),
+  nesta ordem:** (1) a câmera lenta em PC fraco (o tempo do jogo desacelerava abaixo de 20 quadros por segundo: `engine/frame.ts`, o `dt`
+  preso em 0,05); (2) as pequenas: o jogador reage por pensamento nas cenas do Escrivão dos caps. 1 a 3, o achado de FAZER no cap. 2, os sons
+  que faltam no cap. 3; (3) a grade no chão do Poço (já, como pista plantada desde o 1º minuto; a tela inicial fica com ela e depois se vê se
+  o enquadramento muda); (4) os murais refeitos no estilo do Contador, junto com a passada de LEGIBILIDADE dos objetos que ensinam palavra
+  (o Museu dos Nomes foi o primeiro, `DESIGN.md` §228: «dá para saber o que é só de olhar?»); (5) o prólogo em mural e a seção Conversas no
+  caderno; (6) o motor das duas metades; (7) a planta do capítulo 4.
+- **O PRÓLOGO EM MURAL e OS MURAIS DOS FINAIS (Pedro gostou, 18/12):** um prólogo curto (30 a 45 s), mudo, só em glifos, no sistema de desenho
+  do Contador, antes do poço: ninguém lê no começo; revisto no caderno depois de aprender a língua, o jogador vê que o jogo contou tudo desde
+  o 1º minuto; antecipa imagens que o Contador desenha inteiras depois; pode ser pulado. E, depois do Juiz, uma sequência de mural para cada
+  final (os três da gramática, o secreto) e o epílogo das 21 gemas, com os créditos por cima do último (fazer com o capítulo 7).
+- **O SITE DE UMA PÁGINA e O DISCORD OFICIAL (conversa de 17/12):** os dois no dia em que a página da Steam abrir, apontando para a lista de
+  desejos. O site: logo, trailer, 4 ou 5 imagens, um parágrafo sem spoiler, os botões e o KIT DE IMPRENSA; domínio próprio, no Vercel, nunca
+  no endereço do GitHub Pages (que leva ao repositório). O Discord: #anúncios, #geral, #bugs, #spoilers por capítulo, #capturas.
+- **PERGUNTAR AOS TESTADORES (no beta):** «do que o personagem foi acusado?» (a sentença está abstrata na dose certa? se ninguém chegar perto
+  de «pôr fogo na Casa», uma âncora pequena: um pensamento no Tribunal) e «qual sala foi difícil demais?».
+- **O SOM DAS HISTÓRIAS DO CONTADOR:** o giz riscando, a música, o sino; o sonoplasta entra antes de elas irem para o jogo (cap. 4).
+
 - **ANTES DO LANÇAMENTO NA STEAM (Pedro, 17/12; fazer com o jogo completo, nesta ordem):**
   1. **O save em arquivo** (no computador, fora do navegador) e o **Steam Cloud**; o instalável com o **Electron** (Windows e Linux/Steam Deck).
   2. **A bateria de testes interna, massiva** (a exceção pedida pelo Pedro à regra de «nada de passadas inteiras»): jogar o jogo inteiro várias
