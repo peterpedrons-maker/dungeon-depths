@@ -93,6 +93,16 @@ const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4:
 // (A DEMO, §224: só a lista do jogo, e nela só o capítulo 1; as salas de teste, as vitrines e os outros capítulos ficam fora do pacote)
 // (a condição escrita por extenso, e não `DEMO`: o Vite a troca por `true`/`false` no próprio arquivo, antes de o Rollup decidir o que entra)
 export const BUILDERS: RoomBuilder[] = import.meta.env.MODE === 'demo' ? MAIN_BUILDERS() : JUIZ ? [buildJuizSala] : VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
+// AS DUAS METADES DO MUNDO (DESIGN.md §234; a regra é do Pedro, CLAUDE.md «O MUNDO EM DUAS METADES»): os capítulos 1 a 3 e os capítulos 4 a 7.
+// O motor monta só a metade em que o jogador está; as salas da outra ficam como FANTASMAS (objetos vazios, no mesmo índice: nada que guarda o
+// índice de uma sala muda). `SALAS` é a lista inteira, na ordem dos índices; `metadeDe(i)` diz de que metade é a sala i; `mundo.metade` é a
+// que está montada. A metade B ainda não tem sala (o capítulo 4 começa pela planta); `?metades=teste` põe nela a sala de estilo do capítulo 4,
+// só para exercitar a troca (tools/verify_metades.mjs).
+const METADE_TESTE = import.meta.env.MODE !== 'demo' && !JUIZ && !VITRINE && new URLSearchParams(location.search).get('metades') === 'teste';
+export const METADES: RoomBuilder[][] = [BUILDERS, METADE_TESTE ? [buildCap4Estilo] : []];
+export const SALAS: RoomBuilder[] = METADES.flat();
+export const metadeDe = (i: number) => (i < METADES[0].length ? 0 : 1);
+export const mundo = { metade: 0 };
 // o mundo montado pela PLANTA NOVA do capítulo 1 (DESIGN.md §73; plan.ts), o padrão: cada sala no seu lugar e com o seu giro, ligadas por
 // corredores com curvas. ?planta=0: a fila antiga (para comparar).
 function MAIN_BUILDERS(): RoomBuilder[] {

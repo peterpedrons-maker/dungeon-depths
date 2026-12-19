@@ -15,7 +15,7 @@ import { PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace } from '../plan';
 import { shortRoom, type MapLink, type MapRoom, type World } from '../../story/worldmap';
 import { MAP_AREA } from '../../book/pages';
 import type { Ctx, Room } from '../types';
-import { BUILDERS } from './constants';
+import { metadeDe, mundo, SALAS } from './constants';
 import { marcaEstado0 } from './roomctx';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
@@ -82,14 +82,149 @@ export function createWorld(cx: WorldCtx) {
     }
     return null;
   };
-  const buildWorld = () => {
-    cx.rooms.forEach((r) => {
-      cx.scene.remove(r.group);
-      r.dispose();
+  const bare = (n: string) => n.replace(/^Sala \d+ · /, '');
+  const p0 = PLANTA_ON ? PLAN_ORIGIN : undefined;
+  // ── AS DUAS METADES (DESIGN.md §234): a sala da metade que não está montada é um FANTASMA (vazia, no mesmo índice) ──
+  const ehFantasma = (r: Room | undefined) => !!r && (r as Room & { fantasma?: boolean }).fantasma === true;
+  const LONGE = 1e9;
+  const poeFantasma = (i: number) => {
+    const r: Room & { fantasma: boolean } = {
+      fantasma: true,
+      name: '',
+      subtitle: { pt: '', en: '', es: '' },
+      group: new THREE.Group(),
+      surfaces: [],
+      emitters: [],
+      doorZ: 0,
+      entranceZ: 0,
+      start: new THREE.Vector3(),
+      startYaw: 0,
+      fog: { color: '#000000', near: 1, far: 30 },
+      ambient: { color: 0x000000, intensity: 0 },
+      boxes: [],
+      rects: () => [],
+      clampDie: () => {},
+      groundY: () => NaN,
+      dieFloor: () => 0,
+      update: () => {},
+      holdsDie: () => false,
+      reset: () => {},
+      dispose: () => {},
+    };
+    cx.places[i] = new Place();
+    cx.rooms[i] = r;
+    dripUpd[i] = [];
+    bounds[i] = new THREE.Box3(new THREE.Vector3(LONGE, LONGE, LONGE), new THREE.Vector3(LONGE + 1, LONGE + 1, LONGE + 1)); // (nenhum ponto do jogo cai nela: `roomAt`)
+  };
+  // OS TÍTULOS DOS AUTOS (HISTORIA.md, parte D; story/autos.ts): uma palavra a giz no alto da entrada de cada sala de puzzle, pelo lado de
+  // dentro, em cima do arco. Vai para o caderno quando o jogador a lê, como toda escrita. Numa sala baixa demais (o teto logo acima do arco),
+  // a palavra desce até onde couber; se não couber nada, a sala fica sem. O Poço não tem entrada: o dele fica no teto, ao lado do furo.
+  const rc = new THREE.Raycaster();
+  const up = new THREE.Vector3(0, 1, 0);
+  const ceilAt = (room: Room, lx: number, ly: number, lz: number) => {
+    room.group.updateMatrixWorld(true);
+    rc.set(room.group.localToWorld(new THREE.Vector3(lx, ly, lz)), up);
+    rc.far = 30;
+    const meshes: THREE.Object3D[] = [];
+    room.group.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && !(o as THREE.Mesh & { isSprite?: boolean }).isSprite && o.visible) meshes.push(o);
     });
-    cx.rooms.length = 0;
-    cx.places.length = 0;
-    bounds.length = 0;
+    const hit = rc.intersectObjects(meshes, false)[0]; // (só malhas: sprites e pontos não são teto)
+    return hit ? ly + hit.distance : Infinity;
+  };
+  // (A Placa e Os Quatro Pratos, cenógrafo 15/12: em cima do arco há a mancha de luz do lampião da entrada, que cobria o giz; o título vai para o lado)
+  const AUTOS_SIDE: Record<string, number> = { 'A Lousa': 1.5, 'A Placa': 1.0, 'Os Quatro Pratos': 1.0 }; // metros para o lado, ao longo da parede da entrada
+
+  const autosDa = (room: Room, i: number) => {
+    const word = ROOM_AUTOS[bare(room.name)];
+    if (!word || !room.inscriptions) return;
+    if (i === 0 || !(room.entry || room.entranceZ !== undefined)) {
+      // no teto, ao lado do primeiro furo, virado para baixo (lido de pé, olhando para cima)
+      const hole = room.skyHoles?.[0];
+      if (!hole) return;
+      const [hx, hz] = [hole[0], hole[1] - 1.9];
+      const cy = ceilAt(room, hx, 1.6, hz);
+      if (!Number.isFinite(cy)) return;
+      const g = new THREE.Group();
+      g.position.set(hx, cy - 0.015, hz);
+      g.rotation.set(Math.PI / 2, 0, 0);
+      room.group.add(g);
+      const ins = makeInscription(g, { words: [word], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.34, age: 0.2, seed: 901, chalk: true }, []);
+      ins.center.set(hx, cy, hz);
+      ins.chalk = ins.autos = true;
+      room.inscriptions.push(ins);
+      return;
+    }
+    const e0 = entryOf(room);
+    // (a Lousa tem o nicho alto do 4º braseiro bem em cima do arco: o título vai para o lado, para não ficar atrás dele)
+    const side = AUTOS_SIDE[bare(room.name)] ?? 0;
+    const en = { ...e0, x: e0.x + e0.dz * side, z: e0.z - e0.dx * side };
+    const y0 = room.entranceY ?? 0;
+    const cy = ceilAt(room, en.x + en.dx * 0.6, y0 + 2.2, en.z + en.dz * 0.6);
+    // (o arco da entrada acaba em ~2,95 m; a palavra fica logo acima, do tamanho que couber até o teto, no máximo 0,5 m)
+    const size = Math.min(0.5, cy - 0.06 - (y0 + 3.0));
+    if (size < 0.22) return; // (sem lugar em cima do arco)
+    const y = y0 + 3.0 + size / 2;
+    const ins = makeInscription(room.group, { words: [word], x: en.x + en.dx * 0.025, y, z: en.z + en.dz * 0.025, nx: en.dx, nz: en.dz, size, age: 0.2, seed: 900 + i, chalk: true }, []);
+    ins.chalk = ins.autos = true;
+    room.inscriptions.push(ins);
+  };
+  // MONTAR UMA SALA no índice dela (o construtor, o lugar pela planta, as gotas, a caixa, as sombras, o título dos autos)
+  const montaSala = (i: number) => {
+    const build = SALAS[i];
+    const pl = new Place();
+    cx.places[i] = pl;
+    if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__salaMontando = i; // (testes: de que sala é cada tocha movida)
+    const room = build(cx.makeCtx(i));
+    room.name = `Sala ${i + 1} · ${room.name.replace(/^Sala \d+ · /, '')}`; // numeração automática // i18n-ok (o nome da sala é o identificador dela; a tela traduz com roomTitle)
+    dripUpd[i] = makeDrips(room);
+    bounds[i] = footprint(room); // (a sala ainda está na origem, sem giro)
+    // em fila: o corredor da porta de uma desemboca na entrada da próxima; salas que descem (fosso, banhos): a seguinte começa no nível
+    // da porta de saída (também na planta: o andar de cada sala sai da anterior)
+    if (i > 0 && !ehFantasma(cx.rooms[i - 1])) {
+      const pv = cx.places[i - 1];
+      pl.set(0, 0, pv.pos.y + (cx.rooms[i - 1].exitDy ?? 0) - (room.entranceY ?? 0), pv.pos.z + cx.rooms[i - 1].doorZ - CORRIDOR - room.entranceZ);
+    }
+    const e = planPlace(bare(room.name));
+    // (§192: a planta do capítulo 3 também diz a ALTURA do chão, `y`: a sala fica nela mesmo que a anterior na fila ainda não exista)
+    if (e && p0) pl.set(QUARTER[e.d] ?? 0, e.x - p0.x, e.y ?? pl.pos.y, e.z - p0.z); // (o Poço fica na origem: a abertura e a tela inicial contam com isso)
+    else if (p0 && i > 0 && !ehFantasma(cx.rooms[i - 1])) {
+      // FORA DA PLANTA (as salas do capítulo 2, até a planta dele existir: DESIGN.md §123): a sala segue reta a porta da anterior, com o mesmo
+      // giro, a um corredor de distância (a porta da anterior, a direção dela, e a entrada desta no meio da parede da frente)
+      const pv = cx.places[i - 1];
+      const ex = exitOf(cx.rooms[i - 1]);
+      const dW = pv.dirToWorld(new THREE.Vector3(ex.dx, 0, ex.dz));
+      const q = (Math.round(Math.atan2(-dW.x, -dW.z) / (Math.PI / 2)) + 4) % 4; // (o giro em que o -z da sala nova aponta para fora da porta)
+      const doorW = pv.toWorld(new THREE.Vector3(ex.x, 0, ex.z));
+      const en = entryOf(room);
+      const tmpP = new Place().set(q, 0, 0, 0);
+      const enW = tmpP.toWorld(new THREE.Vector3(en.x, 0, en.z));
+      pl.set(q, doorW.x + dW.x * CORRIDOR - enW.x, pl.pos.y, doorW.z + dW.z * CORRIDOR - enW.z);
+    }
+    pl.apply(room.group);
+    setPatinaFloor(room.group, pl.pos.y); // (o pé das paredes ganha a faixa suja, DESIGN.md §188)
+    if (COPLANAR) copStats[i] = fixCoplanar(room.group); // (as faces coplanares ganham dono: sem z-fighting, DESIGN.md §211)
+    if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
+    cx.scene.add(room.group);
+    cx.rooms[i] = room;
+    marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa
+    cx.lutFor(room.chapter ?? 1); // (a paleta do capítulo já fica pronta no carregamento: nada de engasgo ao cruzar de um capítulo para o outro)
+    autosDa(room, i);
+  };
+  // DESMONTAR UMA SALA: sai da cena, solta o que é dela e deixa o fantasma no lugar
+  const desmontaSala = (i: number) => {
+    const r = cx.rooms[i];
+    if (!r || ehFantasma(r)) return;
+    cx.scene.remove(r.group);
+    idleGroups.delete(r.group);
+    culledRooms.delete(i);
+    activeRooms.delete(i);
+    r.dispose();
+    poeFantasma(i);
+  };
+  // LIGAR TUDO: solta os corredores e as passagens que houver e refaz os das salas montadas (os corredores da fila, as ligações fora da fila,
+  // as vistas). Roda ao montar o mundo e de novo depois de trocar de metade
+  const ligaTudo = () => {
     connectors.forEach((c) => {
       cx.scene.remove(c.group);
       c.dispose();
@@ -97,105 +232,11 @@ export function createWorld(cx: WorldCtx) {
     connectors.length = 0;
     portals.length = 0;
     alcapoes.length = 0;
-    const bare = (n: string) => n.replace(/^Sala \d+ · /, '');
-    const p0 = PLANTA_ON ? PLAN_ORIGIN : undefined;
-    BUILDERS.forEach((build, i) => {
-      const pl = new Place();
-      cx.places.push(pl);
-      if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__salaMontando = i; // (testes: de que sala é cada tocha movida)
-      const room = build(cx.makeCtx(i));
-      room.name = `Sala ${i + 1} · ${room.name.replace(/^Sala \d+ · /, '')}`; // numeração automática // i18n-ok (o nome da sala é o identificador dela; a tela traduz com roomTitle)
-      dripUpd[i] = makeDrips(room);
-      bounds.push(footprint(room)); // (a sala ainda está na origem, sem giro)
-      // em fila: o corredor da porta de uma desemboca na entrada da próxima; salas que descem (fosso, banhos): a seguinte começa no nível
-      // da porta de saída (também na planta: o andar de cada sala sai da anterior)
-      if (i > 0) {
-        const pv = cx.places[i - 1];
-        pl.set(0, 0, pv.pos.y + (cx.rooms[i - 1].exitDy ?? 0) - (room.entranceY ?? 0), pv.pos.z + cx.rooms[i - 1].doorZ - CORRIDOR - room.entranceZ);
-      }
-      const e = planPlace(bare(room.name));
-      // (§192: a planta do capítulo 3 também diz a ALTURA do chão, `y`: a sala fica nela mesmo que a anterior na fila ainda não exista)
-      if (e && p0) pl.set(QUARTER[e.d] ?? 0, e.x - p0.x, e.y ?? pl.pos.y, e.z - p0.z); // (o Poço fica na origem: a abertura e a tela inicial contam com isso)
-      else if (p0 && i > 0) {
-        // FORA DA PLANTA (as salas do capítulo 2, até a planta dele existir: DESIGN.md §123): a sala segue reta a porta da anterior, com o mesmo
-        // giro, a um corredor de distância (a porta da anterior, a direção dela, e a entrada desta no meio da parede da frente)
-        const pv = cx.places[i - 1];
-        const ex = exitOf(cx.rooms[i - 1]);
-        const dW = pv.dirToWorld(new THREE.Vector3(ex.dx, 0, ex.dz));
-        const q = (Math.round(Math.atan2(-dW.x, -dW.z) / (Math.PI / 2)) + 4) % 4; // (o giro em que o -z da sala nova aponta para fora da porta)
-        const doorW = pv.toWorld(new THREE.Vector3(ex.x, 0, ex.z));
-        const en = entryOf(room);
-        const tmpP = new Place().set(q, 0, 0, 0);
-        const enW = tmpP.toWorld(new THREE.Vector3(en.x, 0, en.z));
-        pl.set(q, doorW.x + dW.x * CORRIDOR - enW.x, pl.pos.y, doorW.z + dW.z * CORRIDOR - enW.z);
-      }
-      pl.apply(room.group);
-      setPatinaFloor(room.group, pl.pos.y); // (o pé das paredes ganha a faixa suja, DESIGN.md §188)
-      if (COPLANAR) copStats[i] = fixCoplanar(room.group); // (as faces coplanares ganham dono: sem z-fighting, DESIGN.md §211)
-      if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
-      cx.scene.add(room.group);
-      cx.rooms.push(room);
-      marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa
-      cx.lutFor(room.chapter ?? 1); // (a paleta do capítulo já fica pronta no carregamento: nada de engasgo ao cruzar de um capítulo para o outro)
-    });
-    // OS TÍTULOS DOS AUTOS (HISTORIA.md, parte D; story/autos.ts): uma palavra a giz no alto da entrada de cada sala de puzzle, pelo lado de
-    // dentro, em cima do arco. Vai para o caderno quando o jogador a lê, como toda escrita. Numa sala baixa demais (o teto logo acima do arco),
-    // a palavra desce até onde couber; se não couber nada, a sala fica sem. O Poço não tem entrada: o dele fica no teto, ao lado do furo.
-    {
-      const rc = new THREE.Raycaster();
-      const up = new THREE.Vector3(0, 1, 0);
-      const ceilAt = (room: Room, lx: number, ly: number, lz: number) => {
-        room.group.updateMatrixWorld(true);
-        rc.set(room.group.localToWorld(new THREE.Vector3(lx, ly, lz)), up);
-        rc.far = 30;
-        const meshes: THREE.Object3D[] = [];
-        room.group.traverse((o) => {
-          if ((o as THREE.Mesh).isMesh && !(o as THREE.Mesh & { isSprite?: boolean }).isSprite && o.visible) meshes.push(o);
-        });
-        const hit = rc.intersectObjects(meshes, false)[0]; // (só malhas: sprites e pontos não são teto)
-        return hit ? ly + hit.distance : Infinity;
-      };
-      // (A Placa e Os Quatro Pratos, cenógrafo 15/12: em cima do arco há a mancha de luz do lampião da entrada, que cobria o giz; o título vai para o lado)
-      const AUTOS_SIDE: Record<string, number> = { 'A Lousa': 1.5, 'A Placa': 1.0, 'Os Quatro Pratos': 1.0 }; // metros para o lado, ao longo da parede da entrada
-      cx.rooms.forEach((room, i) => {
-        const word = ROOM_AUTOS[bare(room.name)];
-        if (!word || !room.inscriptions) return;
-        if (i === 0 || !(room.entry || room.entranceZ !== undefined)) {
-          // no teto, ao lado do primeiro furo, virado para baixo (lido de pé, olhando para cima)
-          const hole = room.skyHoles?.[0];
-          if (!hole) return;
-          const [hx, hz] = [hole[0], hole[1] - 1.9];
-          const cy = ceilAt(room, hx, 1.6, hz);
-          if (!Number.isFinite(cy)) return;
-          const g = new THREE.Group();
-          g.position.set(hx, cy - 0.015, hz);
-          g.rotation.set(Math.PI / 2, 0, 0);
-          room.group.add(g);
-          const ins = makeInscription(g, { words: [word], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.34, age: 0.2, seed: 901, chalk: true }, []);
-          ins.center.set(hx, cy, hz);
-          ins.chalk = ins.autos = true;
-          room.inscriptions.push(ins);
-          return;
-        }
-        const e0 = entryOf(room);
-        // (a Lousa tem o nicho alto do 4º braseiro bem em cima do arco: o título vai para o lado, para não ficar atrás dele)
-        const side = AUTOS_SIDE[bare(room.name)] ?? 0;
-        const en = { ...e0, x: e0.x + e0.dz * side, z: e0.z - e0.dx * side };
-        const y0 = room.entranceY ?? 0;
-        const cy = ceilAt(room, en.x + en.dx * 0.6, y0 + 2.2, en.z + en.dz * 0.6);
-        // (o arco da entrada acaba em ~2,95 m; a palavra fica logo acima, do tamanho que couber até o teto, no máximo 0,5 m)
-        const size = Math.min(0.5, cy - 0.06 - (y0 + 3.0));
-        if (size < 0.22) return; // (sem lugar em cima do arco)
-        const y = y0 + 3.0 + size / 2;
-        const ins = makeInscription(room.group, { words: [word], x: en.x + en.dx * 0.025, y, z: en.z + en.dz * 0.025, nx: en.dx, nz: en.dz, size, age: 0.2, seed: 900 + i, chalk: true }, []);
-        ins.chalk = ins.autos = true;
-        room.inscriptions.push(ins);
-      });
-    }
     // os corredores de ligação: da ponta do corredor da porta de cada sala até a entrada da seguinte (em fila, as duas coincidem e não há nada)
     for (let i = 0; i + 1 < cx.rooms.length; i++) {
       const a = cx.rooms[i];
       const b = cx.rooms[i + 1];
+      if (ehFantasma(a) || ehFantasma(b)) continue; // (§234: a divisa entre as metades não tem corredor da fila)
       if (b.linkedEntry) continue; // (a entrada dela vem por uma ligação fora da fila, §136: o corredor é o da ligação, mais abaixo)
       const pa = cx.places[i];
       const pb = cx.places[i + 1];
@@ -252,7 +293,7 @@ export function createWorld(cx: WorldCtx) {
     // (§191) cada sala fica sabendo se há outra depois dela (a descida do capítulo 3 tampa a boca do túnel enquanto a s1 não existe)
     // (§199: a seguinte da fila que entra por outra ligação, ou que espera uma sala que ainda não existe, `linkedEntry`, não conta: a Varanda fica
     // tampada enquanto a s6 e a s7 não existem, mesmo com a s8 «Ninguém em Casa» na fila)
-    cx.rooms.forEach((r, i) => r.seguinte?.(i + 1 < cx.rooms.length && !cx.rooms[i + 1].linkedEntry));
+    cx.rooms.forEach((r, i) => r.seguinte?.(i + 1 < cx.rooms.length && !ehFantasma(cx.rooms[i + 1]) && !cx.rooms[i + 1].linkedEntry));
     // AS LIGAÇÕES FORA DA FILA (DESIGN.md §135; `Room.links`): a s9 e a Biblioteca se ligam nos dois andares (do patamar à porta nova do térreo, do
     // alto ao vão da passarela de cima). A ponta `own` é a dona do corredor; o corredor sai reto de onde a geometria de cada sala acaba (com até
     // 10 cm de desvio de lado, que a planta arredonda) e vira uma passagem (o motor desenha uma sala vista da outra e junta as paredes das duas)
@@ -306,6 +347,20 @@ export function createWorld(cx: WorldCtx) {
         portals.push({ a: i, b: j, box });
       }
     });
+  };
+  const buildWorld = () => {
+    cx.rooms.forEach((r) => {
+      cx.scene.remove(r.group);
+      r.dispose();
+    });
+    cx.rooms.length = 0;
+    cx.places.length = 0;
+    bounds.length = 0;
+    for (let i = 0; i < SALAS.length; i++) {
+      if (metadeDe(i) === mundo.metade) montaSala(i);
+      else poeFantasma(i);
+    }
+    ligaTudo();
   };
   // O MAPA DO CADERNO SAI DO 3D (DESIGN.md §73): cada sala é a caixa dela, no lugar dela; cada corredor, o caminho dele (da porta até a
   // entrada da próxima). Deitado nas duas páginas: o norte do mundo (-z) fica para a direita e o oeste (-x) em cima. QUATRO andares (a planta
@@ -525,6 +580,6 @@ export function createWorld(cx: WorldCtx) {
     connectors.forEach((c) => !(activeRooms.has(c.from) || activeRooms.has(c.to)) && idleGroups.add(c.group));
   };
   const nearSurfaces = () => surfCache;
-  return { bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, culledRooms, setCulled, applyActive, nearSurfaces };
+  return { bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, culledRooms, setCulled, applyActive, montaSala, desmontaSala, ligaTudo, ehFantasma, nearSurfaces };
 
 }
