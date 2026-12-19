@@ -568,4 +568,7 @@ export const HER_NOTES: Record<string, { text: Tx; doodle?: 'brasa' }> = {
   // (HISTORIA.md G4, a 3ª das aparições de LANÇAR: meio errada, como ela; lançar é mesmo o dado indo. Entra já com o capítulo 3, onde o glifo
   // aparece pela 1ª vez (s16, Encharcada): as anotações dela são de antes do jogador. Revisão de continuidade, DESIGN.md §220)
   lancar: { text: T('o dado vai embora?', 'the die leaves?', '¿el dado se va?') },
+  // (narrador, 19/12: meio errada, como as outras; ela leu o glifo como um DIZER diferente e, sem saber, disse o lema. Não dá a solução do
+  // segredo do Fio, só o palpite dela)
+  fazer: { text: T('dizer com a mão?', 'say it by hand?', '¿decir a mano?') },
 };

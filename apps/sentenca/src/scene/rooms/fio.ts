@@ -348,7 +348,7 @@ export function buildFio(ctx: Ctx): Room {
               sockFlame.visible = false;
               niche.open();
               ctx.sfx('piece');
-              ctx.caption(T('Algo se abriu sob o balcão', 'Something opened under the balcony', 'Algo se abrió bajo el balcón'), T('Dizer é fazer.', 'Saying is doing.', 'Decir es hacer.'), '#7ad8ff');
+              ctx.caption(T('Algo se abriu sob o balcão', 'Something opened under the balcony', 'Algo se abrió bajo el balcón'), T('O fogo escreveu alguma coisa.', 'The fire wrote something.', 'El fuego escribió algo.'), '#7ad8ff');
               used = 0;
               stopT = 0;
               floor.clear();

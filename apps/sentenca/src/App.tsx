@@ -12,6 +12,7 @@ import { FACES } from './faces';
 import { dialogue, dialogueStore } from './story/dialogue';
 import { chatterStore } from './story/chatter';
 import { useStore } from './story/store';
+import { prologoStore } from './story/prologo';
 import { ui, uiStore } from './story/ui';
 import { PixelIcon } from './ui/PixelIcon';
 import { BoatoBubble } from './ui/BoatoBubble';
@@ -44,8 +45,9 @@ import { DEMO } from './demo';
 import './ui/hud.css';
 
 // (?vitrine=conto: o PROTÓTIPO da tela do conto do Contador, ui/conto/; fora do jogo e da demo, carregado só nessa vitrine)
-const CONTO = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).get('vitrine') === 'conto';
+const CONTO = import.meta.env.MODE !== 'demo' && ['conto', 'prologo'].includes(new URLSearchParams(location.search).get('vitrine') ?? ''); // (`prologo`: os quadros do prólogo em mural, na mesma tela)
 const ContoScreen = lazy(() => import('./ui/conto/ContoScreen'));
+const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
 
 // o ícone de cada aviso de ação (pelo verbo do texto)
 // (o aviso já chega no idioma escolhido: os verbos dos três idiomas)
@@ -249,6 +251,7 @@ export default function App() {
   const openPauseRef = useRef<() => void>(() => {});
   const dry = useStore(diaryStore);
   const talking = useStore(dialogueStore) !== null;
+  const prologoOn = useStore(prologoStore) !== null; // (o prólogo em mural está tocando: §233)
   const dieTalking = useStore(chatterStore) !== null; // o balão do dado
   const uis = useStore(uiStore);
   const prog = useStore(progressStore);
@@ -520,6 +523,11 @@ export default function App() {
       {CONTO && (
         <Suspense fallback={null}>
           <ContoScreen />
+        </Suspense>
+      )}
+      {prologoOn && (
+        <Suspense fallback={null}>
+          <PrologoScreen />
         </Suspense>
       )}
       <div className={`bars${uis.bars ? ' on' : ''}`} aria-hidden="true">

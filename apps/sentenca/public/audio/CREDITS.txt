@@ -200,6 +200,37 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     rubberduck) e
     a luz do altar da Troca (os sinos tubulares e a celesta do FluidR3_GM, em outra ordem)
     são misturas, no motor, de arquivos que já estavam aqui.
+  Os sons que faltavam no capítulo 3 (DESIGN.md §230): as salas 6 a 11, o alçapão do atalho e a
+  lanterna de «No Fundo», só de pacotes CC0 que já estavam aqui:
+  - A porta de madeira da casa de «Ninguém em Casa» (porta_casa.mp3): as duas portas que rangem
+    do 100 CC0 SFX (rubberduck: door_01 e door_02, mais lentas), o trinco e a porta do RPG Sound
+    Pack (Kenney: metalLatch, doorOpen_1) e a madeira fechando do 100 CC0 metal and wood
+    (rubberduck: wood_close_01).
+  - A portinha de um armário dos vizinhos (armario.mp3, abrindo e fechando): o rangido da Kenney
+    (creak2) e, do 100 CC0 metal and wood (rubberduck), o rangido de madeira, a madeira fechando
+    e uma pancada de madeira (wood_squeak_02, wood_close_02, wood_hit_08).
+  - A língua de ferro de «Pela Metade» (ferro_lingua.mp3, correndo e parando): as raspagens e o
+    ferro arrastado da garagem de bart (68 Workshop Sounds: scrape3, quiet scrape, dragging
+    metal), a trava de bmaczero (Mechanical Sounds: clank1), um ferro batido do rubberduck
+    (metal_hit_03) e o pedregulho de themightyglider (Moving Boulder).
+  - Uma conta do ábaco de «Fique à Vontade» (conta.mp3): dois toques de madeira do 100 CC0 metal
+    and wood (rubberduck: wood_hit_03, wood_hit_06) e um fio da raspagem baixa de bart.
+  - O alçapão do atalho (alcapao.mp3: o ferrolho e a tampa subindo; a tampa batendo em pé): o
+    ferrolho, a lingueta e as ferragens de bmaczero (squeakyclick2, lightclunk2, rattle1), o
+    ferro abrindo e a pancada de ferro do rubberduck (metal_open_01, metal_slam_01), a dobradiça
+    pesada de qubodup (Door Open, Door Close Set: DoorOpen07, quase uma oitava abaixo), a porta
+    de ferro de themightyglider (Iron Door), o metal longo de bart (Metal clang sounds, o 6º), o
+    metal surdo de blacklodgegames (27 Metal Audio Samples: dull_metal_collision_11), o
+    pedregulho de themightyglider e os grãos do 75 CC0 breaking/falling/hit (rubberduck).
+  - O resto são misturas, no motor, de arquivos que já estavam aqui: a lamparina apagada com a
+    mão em «Do Lado de Lá» (a chama sugada e o chiado da brasa), o eco de «Arrepio» (o giz, a
+    borracha e o toque do Eco, como em «No Fundo»), a linha de giz e o sino da porta de «Ninguém
+    em Casa» (o giz, a borracha, o trinco da Kenney; o sino de bronze de «Domingo», três vezes
+    mais depressa: um sino pequeno), a laje de «Pela Metade» parando (a sapata da grade, o prato
+    grande, a corrente de bart, o baque do Peso, a pedra que cai), o giz do Contador, a tecla, o
+    cesto, a cabine e as grades de «Pendurada» (a tecla da máquina de espelhos, a pedra que cai e
+    a que assenta, o elevador de pedra, o prato andando, as dobradiças de qubodup) e a lanterna
+    de «No Fundo» (as dobradiças de qubodup e o fogo aceso da LEGIT Audio).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

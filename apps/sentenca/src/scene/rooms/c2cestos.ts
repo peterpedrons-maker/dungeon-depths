@@ -1134,7 +1134,11 @@ export function buildC2Cestos(ctx: Ctx): Room {
         scribe.group.rotation.y = Math.PI - (k * Math.PI) / 2; // (vira para a direita, para o arco)
         scribe.group.position.z = ESC.z + 0.3 * k; // (um passo para trás: passa na frente do nicho sem raspar nele)
         scribe.animate(dt, t, { walk: 0.3, lean: 0, write: 0, headPitch: 0 });
-        if (k >= 1) escFase = 'anda';
+        if (k >= 1) {
+          escFase = 'anda';
+          // (narrador, 19/12) só com o jogador na sala (restaurada já sem ele, não diz); não fala de cesto, corda nem conta
+          if (here) ctx.say([{ who: 'thought', text: T('Sempre um passo na frente.', 'Always a step ahead.', 'Siempre un paso por delante.') }], { block: false });
+        }
       } else if (escFase === 'anda') {
         const x = Math.min(ESC.sai, scribe.group.position.x + TQ.anda * dt);
         scribe.group.position.x = x;

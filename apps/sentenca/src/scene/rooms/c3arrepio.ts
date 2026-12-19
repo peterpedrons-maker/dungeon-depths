@@ -421,6 +421,10 @@ export function buildC3Arrepio(ctx: Ctx): Room {
     },
   });
 
+  // O SOM (sonoplasta, §230): o eco fala como os de «No Fundo» (audio.ts, 'ecoFala'), sempre igual, qualquer que seja a resposta; do lado dele e na distância
+  const somEco = (k: string, at: THREE.Vector3) => {
+    if (ctx.here()) ctx.sfx('ecoFala', k, at, 0.4 + 0.6 * Math.max(0, 1 - Math.hypot(ctx.player.pos.x - at.x, ctx.player.pos.z - at.z) / 12));
+  };
   const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
   const sm = (k: number) => k * k * (3 - 2 * k);
   const angMix = (a: number, b: number, k: number) => {
@@ -485,7 +489,10 @@ export function buildC3Arrepio(ctx: Ctx): Room {
           if (rr) {
             resposta = rr;
             fase = 'escreve';
-          } else fase = 'nao';
+          } else {
+            fase = 'nao';
+            somEco('nao', V(ER.x, 1.6, ER.z));
+          }
         }
         break;
       }
@@ -506,6 +513,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
         yaw = YR;
         // um ponto a cada 0,4 s: a mão vai até a covinha e o tufo acende
         const i = Math.floor(ft / 0.4);
+        if (i > Math.floor((ft - dt) / 0.4) && i >= 1 && i <= resposta.length) somEco('ponto', resp.c);
         for (let k = 0; k < resposta.length; k++) {
           const tf = tufos[resposta[k]];
           tf.visible = k < i;
@@ -539,6 +547,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
         if (ft > 9) {
           fase = 'apaga';
           ft = 0;
+          somEco('po', resp.c);
         }
         break;
       }

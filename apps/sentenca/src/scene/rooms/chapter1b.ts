@@ -14,6 +14,7 @@ import { windNear } from '../ambience';
 import { descendingFog, NEBLINA_OFF } from '../neblina';
 import { T } from '../../i18n';
 import { DURO } from '../plan';
+import { muralSize, muralTex } from '../murais';
 import DURO_CAP1 from './duro_cap1.json';
 
 const mkBox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({
@@ -385,38 +386,6 @@ void lambert;
 const LEI = { hx: 6, z0: -15, h: 7.5, level: 3.0, mze: -9.5, rx0: 3.7, rLow: 0 };
 const leiRampY = (z: number) => LEI.level * Math.min(1, Math.max(0, (LEI.rLow - z) / (LEI.rLow - LEI.mze)));
 const leiFloor = (x: number, z: number) => (z < LEI.mze ? LEI.level : x > LEI.rx0 && z <= LEI.rLow ? leiRampY(z) : 0);
-function balanceTexture() {
-  return canvasTex(160, 112, (g) => {
-    g.clearRect(0, 0, 160, 112);
-    const line = (pts: [number, number][], w = 3) => {
-      for (const [col, lw, d] of [['#15110f', w + 2, 1], ['#e9e1cc', w, 0]] as [string, number, number][]) {
-        g.strokeStyle = col;
-        g.lineWidth = lw;
-        g.beginPath();
-        pts.forEach(([x, y], i) => (i ? g.lineTo(x + d, y + d) : g.moveTo(x + d, y + d)));
-        g.stroke();
-      }
-    };
-    line([[80, 18], [80, 98]]); // o poste
-    line([[56, 98], [104, 98]]); // a base
-    line([[22, 30], [138, 30]]); // o travessão (reto: equilíbrio)
-    line([[30, 30], [22, 62]], 2);
-    line([[30, 30], [38, 62]], 2);
-    line([[130, 30], [122, 62]], 2);
-    line([[130, 30], [138, 62]], 2);
-    line([[14, 62], [46, 62]]); // os pratos
-    line([[114, 62], [146, 62]]);
-    // DOIS em cada prato (dois braseirinhos)
-    for (const cx of [22, 38, 122, 138]) {
-      g.fillStyle = '#15110f';
-      g.fillRect(cx - 5, 50, 11, 11);
-      g.fillStyle = '#e9e1cc';
-      g.fillRect(cx - 4, 51, 9, 9);
-      g.fillStyle = '#ff9a40';
-      g.fillRect(cx - 2, 45, 5, 6);
-    }
-  });
-}
 function leiExtra(api: FireExtraApi): FireExtra {
   const { kit, X0, X1, Z0, H, boxes } = api;
   const { level: LV, mze: MZE, rx0: RX } = LEI;
@@ -437,7 +406,8 @@ function leiExtra(api: FireExtraApi): FireExtra {
   // térreo: as confirmadas, na FRENTE do mezanino (quem está em cima não as vê) e o mural da balança na parede esquerda
   kit.inscribe({ words: ['n4', 'depois', 'n1', 'conf'], x: -3.2, y: 1.7, z: MZE + 0.025, nx: 0, nz: 1, size: 0.34, age: 0.15, seed: 151, plaque: true });
   kit.inscribe({ words: ['n2', 'antes', 'n3', 'conf'], x: 0.9, y: 1.7, z: MZE + 0.025, nx: 0, nz: 1, size: 0.34, age: 0.15, seed: 153, plaque: true });
-  const mural = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.12), new THREE.MeshLambertMaterial({ map: balanceTexture(), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  // (§229: refeito no traço do mural do Contador, `murais.ts`: a mesma balança em equilíbrio, DOIS braseirinhos acesos em cada prato, numa laje)
+  const mural = new THREE.Mesh(new THREE.PlaneGeometry(...muralSize('balanca2')), new THREE.MeshLambertMaterial({ map: muralTex('balanca2'), color: 0xcccccc, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
   mural.position.set(X0 + 0.02, 2.45, -4.2);
   mural.rotation.y = Math.PI / 2;
   kit.group.add(mural);

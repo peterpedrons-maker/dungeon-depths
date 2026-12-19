@@ -737,7 +737,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     if (i < 0 || mov !== 0 || ctx.dark() > 0) return;
     const n = TECLAS[i];
     if (n === undefined) return;
-    ctx.sfx('piece', 'tecla', V(PN.x, cabY + PN.y, PN.z));
+    ctx.sfx('maquina', 'tecla', V(PN.x, cabY + PN.y, PN.z)); // (sonoplasta, §230: a tecla de pedra dos painéis do capítulo, a da s15; era o `piece`, o som de «um passo certo»)
     if (n === K) return;
     pedido = n;
     pedidoT = 0.35;
@@ -778,6 +778,8 @@ export function buildC3Pendurada(ctx: Ctx): Room {
 
   // ══ DESENHAR ══
   let doorK = 0;
+  let somAlto = -1; // (sonoplasta, §230: como estavam as grades do alto e do fundo do poço no quadro anterior; -1 = ainda não se sabe)
+  let somFundo = -1;
   const desenha = (dt: number, t: number) => {
     if (bob > 0) bob = Math.max(0, bob - dt * 0.09);
     const dyB = bob > 0 ? Math.sin((t - bobT) * 9) * bob : 0;
@@ -824,6 +826,11 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     boxAlto.max.y = gradeAlto.position.y + 2.3;
     const aFundo = noFundo() && parada > 0.3 ? 1 : 0;
     gradeFundo.position.y = aFundo * 2.25;
+    // (sonoplasta, §230) as grades do alto e do fundo do poço soam como as dos nichos, subindo e descendo (menos no escuro da recusa)
+    if (somAlto >= 0 && aAlto !== somAlto && ctx.here() && ctx.dark() === 0) ctx.sfx(aAlto ? 'latchOpen' : 'latchShut', 'grade', V(CX, ALTO + 1, CZ));
+    if (somFundo >= 0 && aFundo !== somFundo && ctx.here() && ctx.dark() === 0) ctx.sfx(aFundo ? 'latchOpen' : 'latchShut', 'grade', V(CX, 1, CZ));
+    somAlto = aAlto;
+    somFundo = aFundo;
     boxFundo.min.y = gradeFundo.position.y;
     boxFundo.max.y = gradeFundo.position.y + 2.3;
     correnteT.set(ptsT, placaT.k * 0.5);
@@ -877,7 +884,8 @@ export function buildC3Pendurada(ctx: Ctx): Room {
         pensouDesce = true;
         ctx.say([{ who: 'thought', text: T('O estômago ficou lá em cima.', 'My stomach stayed up top.', 'El estómago se quedó arriba.') }], { block: false });
       }
-      if (nm === 0 && mov !== 0) ctx.sfx('liftStop', 'cabine', V(CX, cabY + 1, CZ));
+      // (sonoplasta, §230: parada no meio do poço ela está pendurada, o cesto encostou no eco do outro lado da roda: o baque surdo e o balanço)
+      if (nm === 0 && mov !== 0) ctx.sfx('liftStop', cabY > 0.02 && cabY < ALTO - 0.02 ? 'cabineEco' : 'cabine', V(CX, cabY + 1, CZ));
       if (nm !== 0) ctx.chain?.(0.55);
     }
     parada = nm === 0 ? parada + dt : 0;

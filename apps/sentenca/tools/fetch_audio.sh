@@ -40,6 +40,11 @@
 # pontos erguendo saem da 1ª e da 2ª levas (os arrastos de AntumDeluge, a porta de pedra de bonebrah, o pedregulho de themightyglider, as pancadas e
 # os grãos do rubberduck, o Fire Staff da LEGIT Audio, os estalos de fire-1.wav):
 #   python3 -I tools/build_audio.py <pasta> public/audio trib_cadeira trib_chama
+# 15ª leva (os sons que faltavam no cap. 3: as salas 6 a 11 e o alçapão do atalho, DESIGN.md §230): nada novo para baixar. A porta de madeira
+# da casa, a portinha do armário, a língua de ferro, a conta do ábaco e o alçapão saem da 1ª, 5ª e 9ª levas (as portas que rangem e a madeira
+# do rubberduck, o trinco e os rangidos da Kenney, a garagem de bart, as travas de bmaczero, as dobradiças de qubodup, a porta de ferro e o
+# pedregulho de themightyglider, o metal longo de bart, o metal surdo de blacklodgegames):
+#   python3 -I tools/build_audio.py <pasta> public/audio porta_casa armario ferro_lingua conta alcapao
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"

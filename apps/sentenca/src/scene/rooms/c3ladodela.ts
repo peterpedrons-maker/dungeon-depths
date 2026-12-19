@@ -315,7 +315,7 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
       enabled: () => t.acesa && !solved,
       use: () => {
         t.acesa = false;
-        ctx.sfx('burnout');
+        ctx.sfx('burnout', 'lamparina', V(L.x, 1.2, L.z)); // (sonoplasta, §230: a chama miúda e o pavio, do lado dela; não o braseiro que se apaga)
         fumo.start(tNow);
       },
     });

@@ -15,6 +15,7 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
 import { bat } from '../critters';
 import { mistBank } from '../fx';
+import { muralSize, muralTex } from '../murais';
 
 const X0 = -4;
 const X1 = 4;
@@ -126,38 +127,11 @@ const VIEWS: Record<string, (g: CanvasRenderingContext2D, w: number, h: number) 
 // talhados com cal, como os murais da Biblioteca (a figura em cima, a palavra embaixo): uma sala sozinha, com a sua porta (SALA), e muitas salas
 // empilhadas em andares, ligadas por uma escada em zigue-zague (CASA = SALA + MUITOS: como esta Escadaria, que se vê da janela). A linha 1 da
 // acusação, no altar do Tribunal, usa CASA.
-function reliefTex(kind: 'sala' | 'casa') {
-  return paint(96, 96, (g) => {
-    g.clearRect(0, 0, 96, 96);
-    const line = (pts: number[][], w = 2) => {
-      for (const [col, lw, d] of [['#15110f', w + 2, 1], ['#e9e1cc', w, 0]] as [string, number, number][]) {
-        g.strokeStyle = col;
-        g.lineWidth = lw;
-        g.beginPath();
-        pts.forEach(([x, y], i) => (i ? g.lineTo(x + d, y + d) : g.moveTo(x + d, y + d)));
-        g.stroke();
-      }
-    };
-    // uma sala: o quadrado, e a porta em arco embaixo
-    const room = (x: number, y: number, w: number, h: number, door = true) => {
-      line([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]);
-      if (door) line([[x + w / 2 - w * 0.12, y + h], [x + w / 2 - w * 0.12, y + h * 0.7], [x + w / 2 + w * 0.12, y + h * 0.7], [x + w / 2 + w * 0.12, y + h]], 1);
-    };
-    if (kind === 'sala') room(24, 26, 48, 46);
-    else {
-      // três andares de salas, de tamanhos diferentes, e a escada que sobe entre eles
-      for (const [x, y, w, h] of [[10, 60, 24, 24], [36, 60, 24, 24], [62, 60, 24, 24], [16, 34, 26, 22], [48, 34, 30, 22], [28, 10, 40, 20]]) room(x, y, w, h);
-      line([[60, 84], [60, 80], [64, 80], [64, 76]], 1);
-      line([[44, 56], [44, 52], [48, 52], [48, 48]], 1);
-    }
-  });
-}
+// (§229: refeitos no traço do mural do Contador, `murais.ts`, e maiores, 1,1 m, cada um numa laje com a faixa de dente de serra: a sala sozinha,
+// com a porta e alguém dentro; e as seis salas empilhadas em três andares, com as escadas de mão)
 function reliefAt(kit: Kit, kind: 'sala' | 'casa', x: number, z: number, seed: number) {
-  const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.85, 0.85),
-    new THREE.MeshLambertMaterial({ map: reliefTex(kind), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
-  );
-  m.position.set(x, 2.25, z);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(...muralSize(kind)), new THREE.MeshLambertMaterial({ map: muralTex(kind), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  m.position.set(x, 2.4, z);
   m.rotation.y = Math.PI / 2;
   kit.group.add(m);
   kit.inscribe({ words: [kind], x: x + 0.005, y: 1.5, z, nx: 1, nz: 0, size: 0.3, age: 0.12, seed, frame: true });
@@ -272,8 +246,9 @@ export function buildRespiro4(ctx: Ctx): Room {
   windowAt(kit, 'ponte', 1.2, L1 + 1.75, Z0 + 0.02, 0, 1);
   windowAt(kit, 'pano', X1 - 0.02, hC(-4) + 1.75, -4, -1, 0);
   // o achado de SALA e CASA: na parede esquerda, no chão, logo à esquerda de quem entra (antes de começar a subir)
-  reliefAt(kit, 'sala', X0 + 0.02, 0.2, 431);
-  reliefAt(kit, 'casa', X0 + 0.02, 1.5, 433);
+  // (§229: as duas lajes têm 1,1 m; 15 cm mais afastadas uma da outra, para caberem lado a lado)
+  reliefAt(kit, 'sala', X0 + 0.02, 0.1, 431);
+  reliefAt(kit, 'casa', X0 + 0.02, 1.38, 433);
   // a porta dos SEIS pontos, ao lado da porta, no patamar alto (fechada)
   {
     const g = new THREE.Group();

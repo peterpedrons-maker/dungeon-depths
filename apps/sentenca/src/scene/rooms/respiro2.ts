@@ -21,6 +21,7 @@ import { mkBox, slopedWall, stairs, wedge } from './shell';
 import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
+import { muralTex } from '../murais';
 
 const HALL = 1.2; // o chão do salão
 const EY = 2.7; // o patamar da entrada
@@ -78,28 +79,6 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-// relevo talhado (sulco escuro + cal) de um desenho em traços
-function carve(g: CanvasRenderingContext2D, paths: [number, number][][], w = 2) {
-  for (const [color, lw, dx] of [['#15110f', w + 2, 1], ['#e9e1cc', w, 0]] as [string, number, number][]) {
-    g.strokeStyle = color;
-    g.lineWidth = lw;
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    for (const p of paths) {
-      g.beginPath();
-      p.forEach(([x, y], i) => (i ? g.lineTo(x + dx, y + dx) : g.moveTo(x + dx, y + dx)));
-      g.stroke();
-    }
-  }
-}
-// uma pessoa em traços: cabeça, corpo, pernas e um braço para o lado `sgn`
-const person = (x: number, sgn: number, lean = 0): [number, number][][] => [
-  [[x - 3, 12], [x + 3, 12], [x + 3, 18], [x - 3, 18], [x - 3, 12]],
-  [[x + lean, 18], [x, 38]],
-  [[x, 38], [x - 5, 50]],
-  [[x, 38], [x + 5, 50]],
-  [[x + lean * 0.5, 24], [x + sgn * 10, 21]],
-];
 
 export function buildRespiro2(ctx: Ctx): Room {
   const kit = new Kit('ruin');
@@ -296,30 +275,18 @@ export function buildRespiro2(ctx: Ctx): Room {
 
   // ── as inscrições do mundo, cada uma numa estela com relevo ──
   // 1) na beira da piscina rasa: «CONTÁVEIS DIZER CONFIRMADO»: alguém falando, e um DADO pousado (de pedra, de verdade, numa prateleira)
-  const stele = (cx: number, z: number, seed: number, draw: (g: CanvasRenderingContext2D) => void) => {
+  const stele = (cx: number, z: number, seed: number, mural: 'dizer' | 'mentir') => {
     solidBox(cx - 1.45, HALL, z - 0.2, cx + 1.45, HALL + 2.25, z + 0.2, kit.brick([1, 1], 1.0, seed));
     kit.contact(cx, z + 0.25, 3.4, 1.0, HALL);
     kit.box(3.1, 0.14, 0.52, kit.stone, cx, HALL + 2.32, z, false);
     boxes.push(mkBox(cx - 1.55, HALL + 2.25, z - 0.26, cx + 1.55, HALL + 2.39, z + 0.26)); // (a capa, mais larga: §124)
-    const t = canvasTex(128, 56, (g) => {
-      g.fillStyle = '#7a7470';
-      g.fillRect(0, 0, 128, 56);
-      g.fillStyle = '#6a6460';
-      for (let i = 0; i < 60; i++) g.fillRect((i * 37) % 128, (i * 23) % 56, 2, 1);
-      g.strokeStyle = '#15110f';
-      g.lineWidth = 2;
-      g.strokeRect(2, 2, 124, 52);
-      draw(g);
-    });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.1), new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    // (§229: o relevo refeito no traço do mural do Contador, `murais.ts`; o mesmo painel de 2,5 × 1,1 m, no mesmo lugar)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.1), new THREE.MeshLambertMaterial({ map: muralTex(mural), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
     m.position.set(cx, HALL + 1.6, z + 0.21);
     kit.group.add(m);
   };
   const S1 = { x: -5.2, z: -12.05 };
-  stele(S1.x, S1.z, 101, (g) => {
-    carve(g, [...person(34, 1), [[50, 18], [58, 15]], [[50, 22], [60, 22]], [[50, 26], [58, 29]]]); // a figura fala (traços saindo da boca)
-    carve(g, [[[78, 44], [116, 44]]]); // a prateleira (o dado de verdade fica na frente dela)
-  });
+  stele(S1.x, S1.z, 101, 'dizer'); // (alguém fala para o nicho do dado; o dado de verdade fica na frente do nicho desenhado)
   const confIns = kit.inscribe({ words: ['contaveis', 'dizer', 'conf'], x: S1.x, y: HALL + 0.62, z: S1.z + 0.225, nx: 0, nz: 1, size: 0.32, age: 0.3, seed: 103, lead: true });
   // o dado de pedra pousado
   const diePos = new THREE.Vector3(S1.x + 0.78, HALL + 1.42, S1.z + 0.42);
@@ -345,10 +312,7 @@ export function buildRespiro2(ctx: Ctx): Room {
   }
   // 2) na beira da piscina média, gasta: «CONTÁVEIS MENTIR BOATO»: alguém cochichando no ouvido de outro
   const S2 = { x: -5.2, z: -14.95 };
-  stele(S2.x, S2.z, 111, (g) => {
-    carve(g, [...person(52, 1, 5), ...person(74, -1)]);
-    carve(g, [[[60, 16], [66, 15]]], 1);
-  });
+  stele(S2.x, S2.z, 111, 'mentir');
   kit.inscribe({ words: ['contaveis', 'mentir', 'boato'], x: S2.x, y: HALL + 0.62, z: S2.z + 0.225, nx: 0, nz: 1, size: 0.3, age: 0.72, seed: 113, lead: true });
 
   // ── o puzzle opcional, na piscina mais funda: quatro braseiros e duas frases ──

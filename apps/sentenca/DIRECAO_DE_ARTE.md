@@ -79,6 +79,19 @@ Por cima do procedural, **colocados à mão, sala por sala**, com motivo:
 - **entulho pequeno** nos cantos, não no caminho.
 Regra: **cada decalque tem um porquê.** Se não dá para dizer por que está ali, sai.
 
+### 4.4b Os murais e os relevos com figura (o traço do Contador)
+Todo desenho de parede com figura (o que ensina uma palavra, o que conta uma história) usa **o traço do mural do Contador** (`DESIGN.md` §229;
+`src/scene/muralgiz.ts`, `src/scene/murais.ts`, `src/scene/achados.ts`), o mesmo da tela de carregamento:
+- **gente com pose**: o boneco de ampulheta (dois triângulos, cabeça redonda, braços e pernas de dois riscos), nunca o palito de cabeça quadrada;
+- **as coisas da Casa com o desenho delas**: o braseiro (o pé, a haste com o nó, a bacia com a faixa riscada, as três línguas de fogo; apagado,
+  só os carvões), o livro, a chave, o sino, a porta, a tábua de escrita;
+- **a faixa de dente de serra** em cima e embaixo do painel (nunca uma moldura em volta de uma palavra: essa é a marca de CONFIRMADO);
+- **o giz feito à mão** (quadradinhos, tremor, ponta que afina), numa laje lisa e escura; os relevos continuam talhados (o sulco embaixo do traço);
+- **o tom**: 0,74 nas paredes (perto de uma tocha a cal inteira lê como escrita acesa); **o tamanho**: 120 px por metro, o traço comum com
+  3 px; uma figura de pé tem 0,6 m ou mais; o que fica alto ou longe ganha um painel maior, não um traço mais fino.
+O que cada desenho MOSTRA (as figuras, as contagens, a ordem, as posições que a sala usa para os rótulos) é do puzzle e do narrador: muda o
+desenho, não o conteúdo. Mural novo (capítulo 4 em diante) já nasce aqui.
+
 ### 4.5 Arquitetura (um kit de peças)
 Montar as salas com um kit modular, para todas parecerem **construídas**:
 - rodapé e cornija em toda parede;

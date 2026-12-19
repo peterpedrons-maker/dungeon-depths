@@ -1,3 +1,4 @@
+import { convsFromRooms, partsHeard } from './conversas';
 import { LEX } from './lexicon';
 import { slotKey } from './save';
 import { createStore } from './store';
@@ -49,6 +50,8 @@ export interface DiaryState {
   last: { id: string; n: number } | null; // o último símbolo avistado (para o aviso na tela)
   // a CÓPIA (DESIGN.md §101): a última frase que o jogador copiou para o caderno (abrindo-o enquanto lia), com o lugar de onde veio
   copy?: { lines: string[][]; from: 'parede' | 'conversa'; room: string; chalk?: boolean } | null; // (DESIGN.md §101; '' = lacuna)
+  // as CONVERSAS (DESIGN.md §232): os trechos de fala já ouvidos (ids de story/conversas.ts), para a seção «Conversas» do caderno
+  convs?: string[];
 }
 
 const empty: DiaryState = { seen: {}, order: [], notes: {}, free: '', texts: [], pages: [], gems: [], rooms: [], strokes: [], stamps: [], here: '', unread: 0, last: null };
@@ -56,7 +59,12 @@ const empty: DiaryState = { seen: {}, order: [], notes: {}, free: '', texts: [],
 function load(): DiaryState {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...empty, ...JSON.parse(raw), last: null };
+    if (raw) {
+      const d: DiaryState = { ...empty, ...JSON.parse(raw), last: null };
+      // (saves de antes da seção «Conversas», §232) o que ele com certeza já ouviu, pelas salas por onde passou
+      if (!d.convs) d.convs = convsFromRooms(d.rooms ?? []);
+      return d;
+    }
   } catch {
     /* sem armazenamento ou dado corrompido: começa vazio */
   }
@@ -93,6 +101,18 @@ export const diary = {
   setCopy(c: { lines: string[][]; from: 'parede' | 'conversa'; room: string; chalk?: boolean }) {
     for (const l of c.lines) for (const id of l) if (id) diary.markSeen(id, c.room);
     diaryStore.set((s) => ({ ...s, copy: c }));
+  },
+  // uma fala em glifos terminou de aparecer (o Escrivão, o dado): o trecho dela entra na seção «Conversas» do caderno (§232)
+  hearTalk(words: string[], room?: string) {
+    const s0 = diaryStore.get();
+    const novo = partsHeard(words, room ?? s0.here).filter((id) => !(s0.convs ?? []).includes(id));
+    if (novo.length) diaryStore.set((s) => ({ ...s, convs: [...(s.convs ?? []), ...novo] }));
+  },
+  // trechos que entram no caderno sem passar por uma fala (o prólogo em mural, DESIGN.md §233)
+  hearParts(ids: string[]) {
+    const s0 = diaryStore.get();
+    const novo = ids.filter((id) => !(s0.convs ?? []).includes(id));
+    if (novo.length) diaryStore.set((s) => ({ ...s, convs: [...(s.convs ?? []), ...novo] }));
   },
   setFree(text: string) {
     diaryStore.set((s) => ({ ...s, free: text }));

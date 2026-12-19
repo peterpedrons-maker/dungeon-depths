@@ -439,7 +439,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
       enabled: () => !ctx.flag('alcapao') && ctx.here() && Math.abs(ctx.feetY() - TW.topo) < 0.5,
       use: () => {
         if (!ctx.milestone('alcapao')) return;
-        ctx.sfx('latchOpen');
+        ctx.sfx('latchOpen', 'alcapao', V(ACX, LAJE_IN - 0.2, ACZ)); // (sonoplasta, §230: o ferrolho corre e a tampa de ferro sobe; a batida em pé é da sala de cima)
       },
     };
     // a luz de dentro: uma lamparina de parede no pé (vista pela porta) e uma na volta do meio (fria: de óleo velho, quase no fim)
@@ -530,7 +530,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
   let tocou = () => {}; // (o estado do Contador, mais abaixo: o toque recomeça a conta dos passos)
   const mexe = (i: number, j: number) => {
     dig[i] = toque(dig[i], j);
-    ctx.sfx('piece', undefined, V(AB.x, AB.y0 + i * AB.dy, AB.z), 0.5);
+    ctx.sfx('maquina', `conta${i}`, V(AB.x, AB.y0 + i * AB.dy, AB.z)); // (sonoplasta, §230: a conta de madeira na vareta de ferro; era o `piece`, o som de «um passo certo»)
     tocou();
   };
   // (só com `?painel=0`, o jeito antigo: a mira numa conta e E)
@@ -777,6 +777,9 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     head.prev = head.n;
     head.n = n;
     head.since = now;
+    // (sonoplasta, §230) o giz dele: contando, um toque seco a cada passo; dizendo um número na parede, os pontos do algarismo batidos um por um
+    // (o que se ouve é o que se vê na cabeça dele). Baixo, do lado da parede dele, e pela distância
+    if (ctx.here()) ctx.sfx('ecoFala', force ? `diz${n}` : 'bate', V(CT.x, 1.5, CT.z), 0.35 + 0.65 * Math.max(0, 1 - Math.hypot(ctx.player.pos.x - CT.x, ctx.player.pos.z - CT.z) / 14));
   };
   let lastKey = '';
   let tNow = 0;

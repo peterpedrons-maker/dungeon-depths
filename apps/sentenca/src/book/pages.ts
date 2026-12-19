@@ -6,6 +6,8 @@ import { CELL_H, CELL_W, getWorld, onFloor, shortRoom, type MapRoom } from '../s
 import { T, tx } from '../i18n';
 import { roomTitle } from '../story/roomnames';
 import { faceWord } from '../story/faceglyph';
+import { heardParts, quadro, type Conv } from '../story/conversas';
+import { chapter } from '../story/chapters';
 
 // o que o caderno escreve por conta própria (títulos, índice) e a letra DELA nas páginas vazias, nos três idiomas (src/i18n.ts). As páginas são
 // estreitas (16 letras por linha): as traduções foram medidas para caber
@@ -26,6 +28,9 @@ const P = {
   map: T('Mapa', 'Map', 'Mapa'),
   notes: T('Notas', 'Notes', 'Notas'),
   gems: T('Gemas', 'Gems', 'Gemas'),
+  // as CONVERSAS (DESIGN.md §232): o que o Escrivão e o dado disseram, lugar por lugar
+  talks: T('Conversas', 'Talks', 'Charlas'),
+  TALKS: T('CONVERSAS', 'TALKS', 'CHARLAS'),
   // a CÓPIA a lápis da frase que ele estava lendo (DESIGN.md §101)
   copy: T('Cópia', 'Copy', 'Copia'),
   COPY: T('CÓPIA', 'COPY', 'COPIA'),
@@ -120,6 +125,7 @@ export interface View {
   guide?: string | null; // o tutorial do caderno: a região (id) que pisca em ouro, mostrando onde tocar (DESIGN.md §75)
   blink?: boolean;
   hereOff?: boolean; // o "aqui" do mapa pisca devagar: na fase apagada ele não é pintado
+  convSel?: { s: number; i: number } | null; // numa CONVERSA (§232): o símbolo tocado (a folha e o índice na fala); a direita vira o lugar de anotar
   copySel?: number | null; // na CÓPIA: o símbolo tocado (índice na frase copiada); a página da direita vira o lugar de anotar ele
   inkCard?: number | null; // a face nova que está entrando a tinta (DESIGN.md §149): a página sai SEM o cartão dela (quem o desenha é o book3d)
 }
@@ -154,6 +160,9 @@ export interface Layout {
   notesAt: number;
   gemsAt: number; // o FIM do caderno: a guarda solta à esquerda e, à direita, a parte dura da capa de trás com o dado aberto (as gemas)
   copyAt: number; // a CÓPIA (a última frase copiada, DESIGN.md §101), logo depois do índice; -1 = ainda nenhuma
+  convAt: number; // as CONVERSAS (§232), depois dos textos: a lista dos lugares (`convListN` folhas) e uma folha por trecho de fala; -1 = nenhuma ouvida
+  convListN: number;
+  convN: number; // quantas folhas a seção ocupa (a lista + os trechos)
 }
 
 export function layout(d: DiaryState): Layout {
@@ -167,10 +176,15 @@ export function layout(d: DiaryState): Layout {
   const facesAt = dictAt + dictN;
   const textsAt = facesAt + 1;
   const textsN = Math.max(1, d.texts.length);
-  const mapAt = textsAt + textsN;
+  // as CONVERSAS (§232) entram depois dos textos, e só quando há alguma ouvida (o caderno de antes da 1ª fala não tem a seção)
+  const nParts = heardParts(d.convs).length;
+  const convListN = nParts ? Math.max(1, Math.ceil(convRows(d).length / (CONV_LIST_L + CONV_LIST_R))) : 0;
+  const convN = nParts ? convListN + nParts : 0;
+  const convAt = nParts ? textsAt + textsN : -1;
+  const mapAt = textsAt + textsN + convN;
   const notesAt = mapAt + 1;
   const gemsAt = notesAt + 1;
-  return { total: gemsAt + 1, dictN, dictAt, facesAt, textsAt, textsN, herAt, herN, mapAt, notesAt, gemsAt, copyAt };
+  return { total: gemsAt + 1, dictN, dictAt, facesAt, textsAt, textsN, herAt, herN, mapAt, notesAt, gemsAt, copyAt, convAt, convListN, convN };
 }
 // em que folha (spread) do dicionário fica um símbolo
 export function symbolSpread(id: string, d: DiaryState): number {
@@ -705,6 +719,10 @@ function indexIcon(ctx: CanvasRenderingContext2D, i: number, x: number, y: numbe
     P([[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [0, 2], [6, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [1, 4], [5, 4], [2, 5], [4, 5], [3, 6]]);
     ctx.fillStyle = '#2a7a9a';
     P([[2, 2], [3, 4], [3, 5]]);
+  } else if (i === 7) {
+    // balão de fala (as conversas)
+    for (let k = 1; k < 6; k++) P([[k, 1], [k, 5]]);
+    P([[0, 2], [0, 3], [0, 4], [6, 2], [6, 3], [6, 4], [2, 6], [1, 7], [2, 3], [4, 3]]);
   } else {
     // pena
     for (let k = 0; k < 7; k++) P([[6 - k, 1 + k]]);
@@ -855,6 +873,40 @@ function noteEditor(ctx: CanvasRenderingContext2D, x0: number, cur: string, d: D
   regions.push({ x: x0 - 2, y: by - 2, w: CW + 4, h: nl * LINE + 4, id: 'edit:note' });
 }
 
+// as casas de uma frase copiada (a Cópia e as Conversas): o símbolo, a anotação dele embaixo (a última linha, cortada no que cabe; nada anotado
+// = um pontilhado esperando) e a região de toque (`csel:` na Cópia, `vsel:` nas Conversas)
+function phraseCells(ctx: CanvasRenderingContext2D, side: 'L' | 'R', x0: number, cells: { id: string; side: 'L' | 'R'; row: number; col: number }[], sel: number | null, d: DiaryState, regions: Region[], tag: string) {
+  cells.forEach((c, i) => {
+    if (c.side !== side) return;
+    const cx = x0 + c.col * 52;
+    const cy = c.row;
+    if (!c.id) {
+      // a LACUNA da escrita: um quadrado vazio, como na pedra (nunca preenchido com o que estiver aceso)
+      ctx.fillStyle = INK;
+      ctx.fillRect(cx + 16, cy + 1, 16, 1);
+      ctx.fillRect(cx + 16, cy + 16, 16, 1);
+      ctx.fillRect(cx + 16, cy + 1, 1, 16);
+      ctx.fillRect(cx + 31, cy + 1, 1, 16);
+      return;
+    }
+    if (sel === i) {
+      ctx.fillStyle = HILITE;
+      ctx.fillRect(cx - 1, cy - 1, 50, 34);
+    }
+    drawWord(ctx, c.id, cx + 3, cy, 42, 20, INK);
+    // a anotação dele, a lápis, cortada no que cabe (8 letras)
+    const raw = (d.notes[c.id] ?? '').split('\n').map((l) => l.trim()).filter(Boolean).pop() ?? '';
+    if (raw) {
+      const t = raw.length > 8 ? `${raw.slice(0, 7).trimEnd()}…` : raw;
+      drawCentered(ctx, t, cx + 24, cy + 22, INK);
+    } else {
+      ctx.fillStyle = INK2;
+      for (let px = cx + 10; px < cx + 39; px += 3) ctx.fillRect(px, cy + 29, 1, 1);
+    }
+    regions.push({ x: cx - 1, y: cy - 1, w: 50, h: 34, id: `${tag}:${i}` });
+  });
+}
+
 // A CÓPIA (DESIGN.md §101): a frase que o jogador estava lendo quando abriu o caderno (ou as falas da última conversa), copiada a lápis, com a
 // anotação DELE embaixo de cada símbolo (a última linha; nada anotado = um pontilhado esperando). Cada frase começa numa fileira nova, dois
 // símbolos por fileira: três fileiras na página da esquerda e quatro na da direita. Tocar num símbolo faz a página da direita virar o lugar
@@ -889,36 +941,121 @@ function renderCopy(ctx: CanvasRenderingContext2D, side: 'L' | 'R', x0: number, 
     noteEditor(ctx, x0, cells[sel].id, d, view, regions);
     return;
   }
-  cells.forEach((c, i) => {
-    if (c.side !== side) return;
-    const cx = x0 + c.col * 52;
-    const cy = c.row;
-    if (!c.id) {
-      // a LACUNA da escrita: um quadrado vazio, como na pedra (nunca preenchido com o que estiver aceso)
-      ctx.fillStyle = INK;
-      ctx.fillRect(cx + 16, cy + 1, 16, 1);
-      ctx.fillRect(cx + 16, cy + 16, 16, 1);
-      ctx.fillRect(cx + 16, cy + 1, 1, 16);
-      ctx.fillRect(cx + 31, cy + 1, 1, 16);
-      return;
-    }
-    if (sel === i) {
-      ctx.fillStyle = HILITE;
-      ctx.fillRect(cx - 1, cy - 1, 50, 34);
-    }
-    drawWord(ctx, c.id, cx + 3, cy, 42, 20, INK);
-    // a anotação dele, a lápis, cortada no que cabe (8 letras)
-    const raw = (d.notes[c.id] ?? '').split('\n').map((l) => l.trim()).filter(Boolean).pop() ?? '';
-    if (raw) {
-      const t = raw.length > 8 ? `${raw.slice(0, 7).trimEnd()}…` : raw;
-      drawCentered(ctx, t, cx + 24, cy + 22, INK);
-    } else {
-      ctx.fillStyle = INK2;
-      for (let px = cx + 10; px < cx + 39; px += 3) ctx.fillRect(px, cy + 29, 1, 1);
-    }
-    regions.push({ x: cx - 1, y: cy - 1, w: 50, h: 34, id: `csel:${i}` });
-  });
+  phraseCells(ctx, side, x0, cells, sel, d, regions, 'csel');
   // (cópia curta: a página da direita fica livre, com um lembrete a lápis de que dá para anotar ali)
+  if (side === 'R' && sel === null && !cells.some((c) => c.side === 'R')) {
+    drawCentered(ctx, tx(P.tapSym), x0 + CW / 2, 70, INK2);
+    drawCentered(ctx, tx(P.toNote), x0 + CW / 2, 80, INK2);
+  }
+}
+
+// AS CONVERSAS (DESIGN.md §232; story/conversas.ts). A LISTA: os lugares, por capítulo (o número do capítulo em glifo e o nome dele), cada linha
+// leva à 1ª folha daquela conversa. Cada TRECHO DE FALA numa folha dupla: à esquerda o nome do lugar, o QUADRO do momento (colado como uma
+// gravura, em tons de tinta) e as duas primeiras fileiras das falas; à direita, o resto. Embaixo de cada símbolo, a anotação DELE (a de agora:
+// a folha «melhora» sozinha conforme ele aprende); tocar num símbolo faz a página da direita virar o lugar de anotar ele, como na Cópia.
+const CONV_LIST_L = 10; // linhas da lista na página da esquerda (embaixo do título) e na da direita
+const CONV_LIST_R = 11;
+const CONV_ROWS_L = [81, 115];
+const CONV_ROWS_R = [16, 52, 88, 124];
+const QUADRO = { y: 25, w: 100, h: 50 };
+// o título de uma conversa: o nome da sala (como a tela o mostra) ou o título próprio dela (o prólogo)
+const convTitle = (c: Conv) => (c.titulo ? tx(c.titulo) : shortRoom(roomTitle(c.lugar)));
+// as linhas da lista: um separador por capítulo (to = -1) e uma linha por conversa (to = quantas folhas até a 1ª dela, contadas dos trechos)
+function convRows(d: DiaryState): { cap: number; lugar: string; n: number; to: number }[] {
+  const out: { cap: number; lugar: string; n: number; to: number }[] = [];
+  let cap = 0;
+  heardParts(d.convs).forEach((h, k) => {
+    if (h.conv.cap !== cap) out.push({ cap: (cap = h.conv.cap), lugar: '', n: 0, to: -1 });
+    if (h.first) out.push({ cap, lugar: convTitle(h.conv), n: 1, to: k });
+    else out[out.length - 1].n++;
+  });
+  return out;
+}
+// as casas (símbolo a símbolo) de um trecho: cada fala começa numa fileira nova, dois símbolos por fileira
+export function convCells(falas: string[][]): { id: string; side: 'L' | 'R'; row: number; col: number }[] {
+  const out: { id: string; side: 'L' | 'R'; row: number; col: number }[] = [];
+  let r = 0;
+  const cap = CONV_ROWS_L.length + CONV_ROWS_R.length;
+  for (const line of falas) {
+    for (let k = 0; k < line.length && r < cap; k += 2, r++) {
+      for (let c = 0; c < 2 && k + c < line.length; c++) {
+        const L = r < CONV_ROWS_L.length;
+        out.push({ id: line[k + c], side: L ? 'L' : 'R', row: L ? CONV_ROWS_L[r] : CONV_ROWS_R[r - CONV_ROWS_L.length], col: c });
+      }
+    }
+  }
+  return out;
+}
+// o trecho de fala de uma folha da seção (null = é uma folha da lista)
+export function convPartAt(spread: number, d: DiaryState, lay: Layout) {
+  const k = spread - lay.convAt - lay.convListN;
+  return lay.convAt > 0 && k >= 0 ? (heardParts(d.convs)[k] ?? null) : null;
+}
+function renderConv(ctx: CanvasRenderingContext2D, side: 'L' | 'R', x0: number, d: DiaryState, view: View, lay: Layout, regions: Region[]) {
+  const s = view.spread;
+  const heard = heardParts(d.convs);
+  if (s < lay.convAt + lay.convListN) {
+    // ── a lista dos lugares ──
+    const pg = s - lay.convAt;
+    const per = CONV_LIST_L + CONV_LIST_R;
+    const rows = convRows(d).slice(pg * per, pg * per + per);
+    const mine = side === 'L' ? rows.slice(0, CONV_LIST_L) : rows.slice(CONV_LIST_L);
+    if (side === 'L') heading(ctx, tx(P.TALKS), side);
+    mine.forEach((r, i) => {
+      const y = (side === 'L' ? 34 : 18) + i * 12;
+      if (r.to < 0) {
+        // o capítulo: o número em glifo e o nome
+        const def = chapter(r.cap);
+        let gx = x0 + 1;
+        (def?.num ?? (r.cap === 0 ? ['n0'] : [])).forEach((g) => {
+          drawWord(ctx, g, gx, y - 1, 9, 10, INK2);
+          gx += 10;
+        });
+        if (def) drawText(ctx, tx(def.title), gx + 3, y, INK2);
+        ctx.fillStyle = INK2;
+        const a = gx + 3 + textWidth(def ? tx(def.title) : '') + 4;
+        if (a < x0 + CW - 2) ctx.fillRect(a, y + 5, x0 + CW - 2 - a, 1);
+        return;
+      }
+      const label = r.lugar.length > 13 ? `${r.lugar.slice(0, 12).trimEnd()}…` : r.lugar;
+      const n = String(r.n);
+      drawText(ctx, label, x0 + 6, y, INK);
+      drawText(ctx, n, x0 + CW - textWidth(n) - 2, y, INK2);
+      ctx.fillStyle = INK2;
+      for (let px = x0 + 6 + textWidth(label) + 4; px < x0 + CW - textWidth(n) - 6; px += 3) ctx.fillRect(px, y + 9, 1, 1);
+      regions.push({ x: x0 - 2, y: y - 2, w: CW + 4, h: 12, id: `goto:${lay.convAt + lay.convListN + r.to}` });
+    });
+    return;
+  }
+  // ── um trecho de fala ──
+  const k = s - lay.convAt - lay.convListN;
+  const h = heard[k];
+  if (!h) return;
+  const cells = convCells(h.part.falas);
+  const sel = view.convSel && view.convSel.s === s && cells[view.convSel.i] ? view.convSel.i : null;
+  if (side === 'L') {
+    const full = convTitle(h.conv);
+    drawCentered(ctx, full.length > 16 ? `${full.slice(0, 15).trimEnd()}…` : full, x0 + CW / 2, 12, INK2);
+    // o quadro: uma gravura colada (a sombra do papel embaixo e à direita, o fio de tinta em volta)
+    const img = quadro(h.part.id);
+    if (heard[k + 1]) quadro(heard[k + 1].part.id); // (a da folha seguinte já vem vindo)
+    ctx.fillStyle = 'rgba(90,50,20,0.22)';
+    ctx.fillRect(x0 + 1, QUADRO.y + QUADRO.h + 1, QUADRO.w + 1, 1);
+    ctx.fillRect(x0 + QUADRO.w + 1, QUADRO.y + 1, 1, QUADRO.h + 1);
+    ctx.fillStyle = 'rgba(90,50,20,0.14)';
+    ctx.fillRect(x0, QUADRO.y, QUADRO.w, QUADRO.h);
+    if (img) ctx.drawImage(img, x0, QUADRO.y, QUADRO.w, QUADRO.h);
+    ctx.fillStyle = INK2;
+    ctx.fillRect(x0 - 1, QUADRO.y - 1, QUADRO.w + 2, 1);
+    ctx.fillRect(x0 - 1, QUADRO.y + QUADRO.h, QUADRO.w + 2, 1);
+    ctx.fillRect(x0 - 1, QUADRO.y - 1, 1, QUADRO.h + 2);
+    ctx.fillRect(x0 + QUADRO.w, QUADRO.y - 1, 1, QUADRO.h + 2);
+  }
+  if (side === 'R' && sel !== null) {
+    noteEditor(ctx, x0, cells[sel].id, d, view, regions);
+    return;
+  }
+  phraseCells(ctx, side, x0, cells, sel, d, regions, 'vsel');
   if (side === 'R' && sel === null && !cells.some((c) => c.side === 'R')) {
     drawCentered(ctx, tx(P.tapSym), x0 + CW / 2, 70, INK2);
     drawCentered(ctx, tx(P.toNote), x0 + CW / 2, 80, INK2);
@@ -973,12 +1110,13 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
         [tx(P.symbols), `${d.order.length}`, lay.dictAt, 0],
         [tx(P.faces), `${FACES.filter((f) => f.unlocked).length}/6`, lay.facesAt, 1],
         [tx(P.texts), `${d.texts.length}`, lay.textsAt, 2],
+        ...(lay.convAt > 0 ? ([[tx(P.talks), `${convRows(d).filter((r) => r.to >= 0).length}`, lay.convAt, 7]] as [string, string, number, number][]) : []),
         [tx(P.map), `${d.rooms.length}`, lay.mapAt, 4],
         [tx(P.notes), '', lay.notesAt, 5],
         [tx(P.gems), `${(d.gems ?? []).length}/21`, lay.gemsAt, 6],
       ];
       if (lay.copyAt > 0) rows.unshift([tx(P.copy), '', lay.copyAt, 2]);
-      const step = rows.length > 7 ? 11 : 12;
+      const step = rows.length > 8 ? 10 : rows.length > 7 ? 11 : 12;
       rows.forEach(([label, n, to, ico], i) => {
         const y = 46 + i * step;
         indexIcon(ctx, ico, x0 + 1, y);
@@ -1035,6 +1173,8 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
     }
   } else if (s === lay.copyAt && d.copy) {
     renderCopy(ctx, side, x0, d, view, regions);
+  } else if (lay.convAt > 0 && s >= lay.convAt && s < lay.convAt + lay.convN) {
+    renderConv(ctx, side, x0, d, view, lay, regions);
   } else if (s === lay.facesAt) {
     // as faces (DESIGN.md §147), sem número nem nome: todas começam numa interrogação; a face que o dado ganhou (e cuja palavra ele já viu)
     // vira o GLIFO dela, a tinta, e ao lado vai o que ELE anotou para essa palavra no dicionário (a última linha: as respostas às perguntas

@@ -17,6 +17,7 @@ import { diary } from '../../story/diary';
 import { ui } from '../../story/ui';
 import type { Box, Ctx, Room } from '../types';
 import { beamMotes, column, drip, flagstones, floorPlane, groinVault, masonry, reliefMat, ST, stoneBox, torchSmoke, transverseArch } from '../arch';
+import { lightShaft } from '../fx';
 import { windNear } from '../ambience';
 import { T as Tr } from '../../i18n';
 import type { Text } from '../../i18n';
@@ -50,6 +51,35 @@ const mkBox = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: n
   max: new THREE.Vector3(x1, y1, z1),
 });
 
+// O RALO DO POÇO (DESIGN.md §229; docs/CAPITULOS_4-7.md §6, D5): um ralo redondo de ferro velho no meio do chão, bem embaixo do furo do UM. A luz
+// do furo desce por ele (até a sala do Juiz, no capítulo 7): uma pista plantada desde o primeiro minuto, discreta. `r` = o raio do vão; `aro` = o
+// aro de ferro; `colar` = o colar de pedra lavrada em volta (o mesmo aro dos furos do teto, deitado no chão); `fundo` = até onde o poço desce.
+// Rente ao chão: nada aqui é sólido (o jogador anda por cima e o dado pousa nas barras, no chão de sempre, y = 0).
+const RALO = { r: 0.46, aro: 0.06, colar: 0.13, fundo: 5, barra: 0.045, passo: 0.15 };
+// o chão com o vão redondo do ralo: o mesmo plano de antes (mesma textura, mesmos UV), só que furado
+function drainFloor(x0: number, x1: number, z0: number, z1: number, hx: number, hz: number, hr: number, mat: THREE.Material) {
+  const W = x1 - x0;
+  const L = z1 - z0;
+  const zm = (z0 + z1) / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(x0, -L / 2);
+  shape.lineTo(x1, -L / 2);
+  shape.lineTo(x1, L / 2);
+  shape.lineTo(x0, L / 2);
+  shape.closePath();
+  const hole = new THREE.Path();
+  hole.absarc(hx, zm - hz, hr, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geo = new THREE.ShapeGeometry(shape, 28);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - x0) / W, (pos.getY(i) + L / 2) / L); // (os UV do plano inteiro de antes)
+  const m = new THREE.Mesh(geo, mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(0, 0, zm);
+  return m;
+}
+
 export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
   const D = DIMS[v];
   const X0 = -D.hx;
@@ -80,6 +110,7 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
   const DOORH = 3.4;
   const wallM = A2 ? reliefMat(masonry({ rows: [16, 24], blocks: [26, 60], seed: 301, theme: D.theme }), 4.5) : null;
   if (A2) kit.add(floorPlane(X0, X1, Z0, Z1, 0, reliefMat(flagstones(303, D.theme), 4.5), 2 * ST));
+  else if (v === 1) kit.add(drainFloor(X0, X1, Z0, Z1, SHAFT.x, SHAFT.z, RALO.r + RALO.aro * 0.5, lambert(floorTexture([W / T, L / T], D.theme)))); // (o chão do Poço, com o vão do ralo: DESIGN.md §229)
   else kit.plane(W, L, lambert(floorTexture([W / T, L / T], D.theme)), 0, 0, zm, -Math.PI / 2);
   // teto (o primeiro tem o poço)
   if (v === 1) {
@@ -266,13 +297,84 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
     }
     // (as torres escuras da Casa contra o céu saíram, DESIGN.md §99: lá fora não se sabe o que existe)
     // a mancha de luz no chão (a coluna de luz agora é o FEIXE do `beamDust`, DESIGN.md §100: antes era um tubo de cor chapada)
+    // (um anel, e não um disco: a mancha não clareia o escuro do vão do ralo, DESIGN.md §229)
     const pool = new THREE.Mesh(
-      new THREE.CircleGeometry(1.6, 24),
+      new THREE.RingGeometry(RALO.r, 1.6, 24, 1),
       new THREE.MeshBasicMaterial({ color: 0xcfd8f0, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(SHAFT.x, 0.02, SHAFT.z);
     kit.group.add(pool);
+    // ── O RALO (DESIGN.md §229): o colar de pedra, o aro e as barras de ferro, e embaixo o poço fundo onde a luz se perde ──
+    {
+      const { r: R, aro, colar, fundo, barra, passo } = RALO;
+      const flat = (g: THREE.BufferGeometry, y: number) => g.rotateX(-Math.PI / 2).translate(SHAFT.x, y, SHAFT.z);
+      const iron = new THREE.MeshLambertMaterial({ color: 0x34333c });
+      const rust = new THREE.MeshLambertMaterial({ color: 0x383236 }); // (ferro velho: umas barras mais comidas de ferrugem; quase a mesma cor, sem laranja)
+      const part = (g: THREE.BufferGeometry, m: THREE.Material) => {
+        const o = new THREE.Mesh(g, m);
+        o.userData.noPlan = true; // (não entra na planta da sala nem no mapa)
+        o.userData.noCollide = o.userData.noShadow = true; // (rente ao chão ou abaixo dele: o chão de sempre segura o jogador e o dado, §124)
+        if (m === iron || m === rust) o.userData.merge = true; // (o ferro num desenho por material: `kit.bake`)
+        kit.group.add(o);
+        return o;
+      };
+      // o colar de pedra lavrada, rente ao chão (a textura em metros, como o resto da pedra)
+      const colG = flat(new THREE.RingGeometry(R + aro - 0.01, R + aro + colar, 28, 1), 0.004);
+      {
+        const p = colG.attributes.position;
+        const u = colG.attributes.uv;
+        for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / 1.2, p.getZ(i) / 1.2);
+      }
+      // (a pedra lavrada de sempre, mais escura: bem embaixo do furo ela pegava a luz toda e virava a coisa mais clara da sala)
+      const colM = kit.slab.clone();
+      colM.color.multiplyScalar(0.5);
+      part(colG, colM);
+      // a junta escura entre o colar e o chão (o colar foi assentado depois: um fio de sombra em volta)
+      part(flat(new THREE.RingGeometry(R + aro + colar, R + aro + colar + 0.022, 28, 1), 0.003), new THREE.MeshBasicMaterial({ color: 0x0c0b10 }));
+      // o aro de ferro: a face de cima e a borda de dentro, que desce um dedo
+      part(flat(new THREE.RingGeometry(R, R + aro, 28, 1), 0.006), iron);
+      const lip = new THREE.MeshLambertMaterial({ color: 0x24232a, side: THREE.BackSide });
+      part(new THREE.CylinderGeometry(R, R, 0.06, 28, 1, true).translate(SHAFT.x, -0.024, SHAFT.z), lip);
+      // os cravos do aro (quatro, fora de esquadro: foi posto à mão)
+      for (const a of [0.5, 2.2, 3.5, 5.3]) part(new THREE.BoxGeometry(0.035, 0.012, 0.035).translate(SHAFT.x + Math.cos(a) * (R + aro / 2), 0.01, SHAFT.z + Math.sin(a) * (R + aro / 2)), rust);
+      // as barras (ao comprido da sala: de quem entra e de quem sai, o olho corre por elas e vê o escuro entre uma e outra); o topo rente ao chão
+      for (let k = -2; k <= 2; k++) {
+        const bx = k * passo + (k === 1 ? 0.012 : 0); // (uma saiu do lugar)
+        const hl = Math.sqrt(R * R - bx * bx);
+        part(new THREE.BoxGeometry(barra, 0.04, 2 * hl).translate(SHAFT.x + bx, -0.018, SHAFT.z), k === -1 || k === 2 ? rust : iron);
+      }
+      // as duas travessas, por baixo
+      for (const bz of [-0.2, 0.22]) {
+        const hl = Math.sqrt(R * R - bz * bz);
+        part(new THREE.BoxGeometry(2 * hl, 0.03, 0.05).translate(SHAFT.x, -0.055, SHAFT.z + bz), iron);
+      }
+      // o poço embaixo: a alvenaria pega a luz só na boca e some no preto (a cor de cada carreira desce com a fundura)
+      const pitG = new THREE.CylinderGeometry(R + 0.03, R + 0.03, fundo, 20, 12, true).translate(SHAFT.x, -fundo / 2 - 0.05, SHAFT.z);
+      {
+        const p = pitG.attributes.position;
+        const col = new Float32Array(p.count * 3);
+        for (let i = 0; i < p.count; i++) {
+          const d = Math.max(0, -p.getY(i) - 0.05);
+          const k = 0.85 * Math.max(0, 1 - d / 2.4) ** 2;
+          col.set([k * 0.86, k * 0.9, k], i * 3); // (a luz do furo é fria)
+        }
+        pitG.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      }
+      const pitM = lambert(brickTexture([4, fundo / T], 0.75, 43, D.theme));
+      pitM.side = THREE.BackSide;
+      pitM.vertexColors = true;
+      part(pitG, pitM);
+      const dark = part(new THREE.CircleGeometry(R + 0.03, 20).rotateX(-Math.PI / 2).translate(SHAFT.x, -fundo - 0.05, SHAFT.z), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
+      dark.userData.noShadow = true;
+      // a luz do furo continua descendo pelo vão, fraca, e se perde lá dentro
+      lightShaft(kit.group, new THREE.Vector3(SHAFT.x, -0.07, SHAFT.z), new THREE.Vector3(SHAFT.x, -3.4, SHAFT.z), R * 0.82, R * 0.6, 0xcfdcff, 0.06);
+      // A TAMPA DA MIRA: o vão é chão para a mira e para o que se lê (o Posicionar põe o dado nas barras, y = 0); invisível, e o giz não risca nela
+      const lid = new THREE.Mesh(new THREE.CircleGeometry(R + aro, 20).rotateX(-Math.PI / 2).translate(SHAFT.x, 0.001, SHAFT.z), new THREE.MeshBasicMaterial({ visible: false }));
+      lid.userData.aimOnly = true;
+      lid.userData.noPlan = true;
+      kit.add(lid);
+    }
     kit.light(SHAFT.x, H - 0.3, SHAFT.z, 0xcfdcff, 70);
     kit.beamDust(SHAFT.x, SHAFT.z, SHAFT.r * 1.0, 0.1, H, 44, 0xe8eeff, 0.15); // o feixe do poço e a poeira fina dentro dele (o mais forte do jogo: é o furo do UM)
   } else if (A2) {

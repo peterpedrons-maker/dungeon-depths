@@ -42,6 +42,10 @@ export const QUIZ: QuizDef[] = [
   { id: 'q12', word: 'crime', right: 'crime', wrong: ['mentira', 'pena', 'nome'], when: { room: 'A Lacuna', at: 'after' } },
   // a 13ª, PENA, no corredor depois do Móbile: «peso» é o erro dela (a anotação «o que pesa?»)
   { id: 'q13', word: 'pena', right: 'pena', wrong: ['peso', 'crime', 'pedra'], when: { room: 'O Móbile', at: 'after' } },
+  // FAZER, no corredor depois da Lousa de Giz (narrador, 19/12, docs/PENSAMENTOS_CAP1-3.md §4): o achado é o relevo do alto do elevador (s9);
+  // até aqui ele já viu a Casa fazer o que o giz diz (a Lacuna). «dizer» é o glifo vizinho (um traço de diferença) e a outra metade do lema;
+  // «acender» é o que os dois vultos do relevo fazem; «escrever» é o outro verbo da mão (o giz). (q18 a q26 estão reservadas: caps. 3 a 6)
+  { id: 'q27', word: 'fazer', right: 'fazer', wrong: ['dizer', 'acender', 'escrever'], when: { room: 'A Lousa de Giz', at: 'after' } },
   // a 14ª, ESPERAR, no corredor depois do Fio Pesado (achado: a cena do giz, «EU ESPERAR VOCÊ»; o dado murmura «EU ESPERAR» desde o cap. 1).
   // «ficar» é a metade do composto (FICAR + DEPOIS); «ver» lê «EU ESPERAR VOCÊ» como «eu ver você»; «pousar» é o outro murmúrio do dado parado
   // («EU QUERER POUSAR»), no lugar de «voltar», que nenhuma cena deixava confundir com ESPERAR (DESIGN.md §181)
@@ -88,6 +92,8 @@ const MEAN: Record<string, Tx> = {
   mentira: T('mentira', 'falsehood', 'mentira'),
   mentir: T('mentir', 'lie', 'mentir'), // (o verbo; nunca aparece junto da «mentira» nas opções)
   dizer: T('dizer', 'say', 'decir'),
+  fazer: T('fazer', 'do', 'hacer'), // («do», não «make»: o sentido do lema)
+  escrever: T('escrever', 'write', 'escribir'),
   pano: T('pano', 'cloth', 'paño'),
   longe: T('longe', 'far', 'lejos'),
   pequeno: T('pequeno', 'small', 'pequeño'),

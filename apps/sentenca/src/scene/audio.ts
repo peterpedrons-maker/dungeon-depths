@@ -145,6 +145,20 @@ export type SfxName =
   // repetiu, a cascata do boato é o mesmo som de testemunha em testemunha) e 'aceite' (a Casa aceitou: o peso da sala inteira por baixo das sete, e
   // o coro de bocas fechadas quando elas chegam). A porta oeste é o `door` com `key` 'rocha'; o altar da Troca, o `altarGlow` com `key` 'f4'
   | 'tribunal';
+// OS SONS QUE FALTAVAM NO CAPÍTULO 3 (sonoplasta, DESIGN.md §230): as salas 6 a 11, o alçapão do atalho e a lanterna de «No Fundo». Nenhum nome
+// novo: são CHAVES novas (`key`) nos nomes que as salas já chamavam. Nenhuma diz o que falta fazer nem se está certo: cada uma soa o que se VÊ.
+//  · 'burnout' 'lamparina' (s6): a lamparina de uma testemunha apagada com a mão, um sopro pequeno e o pavio chiando;
+//  · 'ecoFala' 'armAbre' e 'armFecha' (s8): a portinha do armário de um vizinho; 'bate' (s10): o Contador bate um ponto na cabeça (um passo
+//    contado); 'diz' + n (s10): ele DIZ o algarismo n, ponto a ponto (0 = o anel);
+//  · 'sino' 'p' (s8): o sino da porta da casa, puxado pelo visitante (o bronze de «Domingo» num sino pequeno, duas batidas do balanço);
+//  · 'maquina' 'linha' e 'linhaVolta' (s8): a linha de giz na porta estica e encolhe; 'portaCasa' (s8): a folha de madeira abre; 'linguaSai',
+//    'linguaVolta' e 'linguaPara' (s9): a barra de ferro na boca do pilar; 'conta' + i (s10): uma conta do ábaco, na vareta i;
+//  · 'liftStart' 'laje' (s9) e 'cabine' (s11); 'liftStop' 'lajeAlto', 'lajeBaixo' e 'lajePeso' (s9: a laje no alto do pórtico, no fim das
+//    correntes, ou encostada num peso parado: um baque surdo, sem ferro), 'cabine' e 'cabineEco' (s11: a gaiola no fim do curso, ou pendurada);
+//  · 'weightDown' e 'weightUp' 'cesto' (s11): as pedras entrando no cesto do contrapeso e saindo dele;
+//  · 'latchOpen' e 'latchShut' 'grade' (s11): uma grade de ferro subindo e descendo na guia;
+//  · 'latchOpen' 'alcapao' (a torre da s10): o ferrolho corre e a tampa de ferro sobe; 'gateSill' 'alcapao' (a sala de cima): ela bate em pé;
+//  · 'vento' 'lanterna' (s13): a lanterna de gaiola balança no pino quando o ar da fresta passa
 
 // 0 = tudo ligado, 1 = só efeitos, 2 = mudo
 export type AudioMode = 0 | 1 | 2;
@@ -176,7 +190,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 19;
+const AUDIO_VERSION = 20;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -207,7 +221,17 @@ const SFX_FILES = [
   'agua_corre', 'afoga',
   // o tribunal de «Todos Contra Mim» (DESIGN.md §217): a cadeira de pedra girando (e parando) e a chama de pontos erguendo
   'trib_cadeira', 'trib_chama',
+  // os sons que faltavam no capítulo 3 (DESIGN.md §230): a porta de madeira da casa e a portinha de um armário (s8), a língua de ferro (s9), uma
+  // conta do ábaco (s10) e o alçapão do atalho (o ferrolho e a tampa subindo; a tampa batendo em pé)
+  'porta_casa', 'armario', 'ferro_lingua', 'conta', 'alcapao',
 ];
+// (§230) os arquivos de duas partes: onde começa a 2ª (s) — a portinha fechando, a língua parando, a tampa do alçapão batendo em pé
+const ARM_CLOSE = 0.9;
+const LINGUA_STOP = 1.2;
+const ALCAPAO_BANG = 1.9;
+// o sino da porta de «Ninguém em Casa» (§230): a boca de 26 cm pede Mi 5 (o menor de «Domingo», de 42 cm, é Sol 4); a mesma gravação, três vezes
+// mais depressa (mais agudo E mais curto, como o sino pequeno)
+const SINETA_RATE = 3;
 // a altura de cada sino de «Domingo» (DESIGN.md §200): o 1 é o maior (Lá 3, a gravação como está), o 2 Dó, o 3 Mi, o 4 Sol. Terças empilhadas
 // (Lá menor com sétima, o tom da música do capítulo): nenhum par fica a menos de uma terça, e o tamanho de cada sino na viga pede quase isso
 // (as bocas de 0,72, 0,60, 0,50 e 0,42 m dão 0, 3,2, 6,3 e 9,3 semitons). Mais depressa = mais agudo E mais curto, como o sino menor
@@ -1008,6 +1032,19 @@ export class Sfx {
     else s.start(t);
     return { s, g };
   }
+  // (§230) um TRECHO INTEIRO de um arquivo de várias partes: como `sample` com `off`/`dur`, mas o som fica cheio até o fim e só some nos últimos
+  // 60 ms (o `dur` de `sample` some nos últimos 40 %: bom para um golpe que morre, ruim para um arrasto ou uma dobradiça que vão até o fim)
+  private trecho(name: string, vol: number, rate: number, delay: number, verb: number, pan: number, lp: number, off: number, dur: number) {
+    const r = this.sample(name, vol, rate, delay, verb, pan, lp, off, dur);
+    if (!r || !this.ac) return r;
+    const t = this.ac.currentTime + delay;
+    r.g.gain.cancelScheduledValues(0);
+    r.g.gain.setValueAtTime(0, t);
+    r.g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    r.g.gain.setValueAtTime(vol, t + Math.max(0.01, dur - 0.06));
+    r.g.gain.linearRampToValueAtTime(0, t + dur);
+    return r;
+  }
 
   // uma nota de instrumento real: usa a gravação mais próxima e ajusta a altura (rate). `lane` = a faixa da música (jogo ou tela inicial);
   // `toMusic: false` = é um EFEITO (canal dos efeitos)
@@ -1431,11 +1468,31 @@ export class Sfx {
       // pouso): pedra e ferro, com o grave do poço. (Até o §180 o arquivo tinha antes 2,2 s da corrente correndo, e o baque chegava atrasado;
       // a corrente é o `chainRun`, que as salas tocam quando a peça arranca.) E o contrapeso sobe (a catraca, a trava lá em cima)
       case 'weightDown':
+        if (key === 'cesto') {
+          // (§230) as pedras GRANDE entrando no cesto do contrapeso de «Pendurada»: pedra em cima de pedra (a 2ª tomada da pedra que cai, duas
+          // vezes, a 2ª menor) dentro da gaiola de ferro, que estremece. O mesmo som para uma, duas ou três (o número é o da tecla, e se vê)
+          const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+          this.duckMusic(0.7, 0.9, 1.2);
+          this.sample('stone_fall', 1.5 * v, 1.08, 0, 0.35, p, 3200, 1.0, 0.55);
+          this.sample('stone_fall', 0.9 * v, 1.2, 0.13, 0.35, p, 3000, 1.0, 0.5);
+          this.sample('gate_sill', 0.2 * v, 1.05, 0.02, 0.35, p, 4000);
+          break;
+        }
         this.duckMusic(0.6, 1.4, 1.6);
         this.sample('weight_down', 1.0 * v, 1, 0, 0.45);
         this.sample('boom', 0.26 * v, 0.9, 0, 0.6, 0, 380);
         break;
       case 'weightUp':
+        if (key === 'cesto') {
+          // (§230) o cesto fica vazio: as pedras escorregam para fora (a pedra assentando, três quedas em cascata, e o entulho) e a gaiola
+          // estremece, mais leve
+          const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+          this.duckMusic(0.75, 0.9, 1.2);
+          this.sample('settle', 0.8 * v, 1.1, 0, 0.35, p, 3600);
+          this.sample('step_rubble_l', 0.22 * v, 0.9, 0.08, 0.3, p, 3200);
+          this.sample('gate_sill', 0.14 * v, 1.2, 0.05, 0.35, p, 4000);
+          break;
+        }
         this.duckMusic(0.7, 2.4, 1.4);
         this.sample('weight_up', 0.9 * v, 1, 0, 0.4);
         break;
@@ -1447,10 +1504,23 @@ export class Sfx {
       // o elevador parte (o freio de ferro solta, o tranco, a corrente estica) e chega (a corrente freia, a plataforma assenta aos 0,82 s com
       // o grave do poço, a lingueta cai e a corrente frouxa chacoalha); no meio, `lift(nível)`
       case 'liftStart':
+        if (key === 'laje' || key === 'cabine') {
+          // (§230) o que está PENDURADO arranca: a laje de «Pela Metade» nas correntes do pórtico (mais grave: pedra), a cabine de «Pendurada»
+          // (mais clara, e as barras da gaiola estremecem). O mesmo tranco do elevador, do lado da peça; o contínuo é a corrente (`ctx.chain`)
+          const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+          this.duckMusic(0.7, 1.4, 1.4);
+          this.sample('lift_start', (key === 'laje' ? 0.6 : 0.66) * v, key === 'laje' ? 0.94 : 1.06, 0, 0.45, p);
+          if (key === 'cabine') this.sample('gate_sill', 0.12 * v, 1.2, 0.1, 0.4, p, 4500);
+          break;
+        }
         this.duckMusic(0.6, 2.0, 1.6);
         this.sample('lift_start', 0.8 * v, 1, 0, 0.45); // (abaixo da porta: a chegada é que pesa)
         break;
       case 'liftStop':
+        if (key && (key.startsWith('laje') || key.startsWith('cabine'))) {
+          this.pendurado(key, v, pan);
+          break;
+        }
         this.duckMusic(0.55, 2.2, 1.8);
         this.sample('lift_stop', 1.15 * v, 1, 0, 0.5);
         this.sample('boom', 0.26 * v, 0.85, 0.82, 0.6, 0, 350);
@@ -1467,6 +1537,15 @@ export class Sfx {
       // a sapata de ferro da grade bate na soleira de ferro do chão (a s1, o par das soleiras cruzadas): ferro em ferro, curto, por cima do baque
       // da grade (`weightDown`), e a chapa afunda no caixilho (a soleira foi pisada)
       case 'gateSill':
+        if (key === 'alcapao') {
+          // (§230; §209) a tampa de ferro do alçapão do atalho BATE EM PÉ na dobradiça (a 2ª parte do arquivo): a chapa grossa no batente, as
+          // ferragens, o pó; e o poço do contrapeso, por cima dela, responde (o grave surdo, longe)
+          const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+          this.duckUntil = Math.max(this.duckUntil, now + 1.4);
+          this.trecho('alcapao', 1.0 * v, 1, 0, 0.55, p, 0, ALCAPAO_BANG, 0.94);
+          this.sample('boom', 0.2 * v, 0.9, 0, 0.7, p, 320, 0, 0, true);
+          break;
+        }
         this.sample('gate_sill', 0.75 * v, 1, 0, 0.35);
         break;
       // o prato grande da balança de ponte (a s2) começa a andar: o travessão geme no pino, a coluna corre na guia, as correntes; some sozinho
@@ -1500,10 +1579,28 @@ export class Sfx {
           const p = Math.max(-1, Math.min(1, pan)) * 0.6;
           this.sample('latch', 0.24 * v, 1.35, 0.01, 0.2, p, 7000);
           this.sample('latch_open', 0.1 * v, 1.5, 0.03, 0.15, p, 6000, 0, 0.12);
+        } else if (key === 'grade') {
+          // (§230) uma GRADE de ferro de «Pendurada» desce na guia (o ferro raspando, curto) e a sapata bate na soleira
+          const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+          this.sample('pan_move', 0.22 * v, 1.7, 0, 0.3, p, 3200, 0.1, 0.28);
+          this.sample('gate_sill', 0.42 * v, 1.05, 0.2, 0.35, p);
         } else this.sample('latch_shut', 0.75 * v, 1, 0, 0.35);
         break;
       case 'latchOpen':
-        this.sample('latch_open', 0.6 * v, 1, 0, 0.3);
+        if (key === 'grade') {
+          // (§230) a lingueta solta e a grade sobe na guia (~0,5 s) até o batente de cima
+          const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+          this.sample('latch_open', 0.4 * v, 1.05, 0, 0.3, p, 5000);
+          this.sample('pan_move', 0.26 * v, 1.6, 0.12, 0.3, p, 3400, 0.1, 0.42);
+          this.sample('latch', 0.1 * v, 0.8, 0.5, 0.25, p, 4000);
+        } else if (key === 'alcapao') {
+          // (§230; §209) O ALÇAPÃO DO ATALHO, aberto por baixo: o ferrolho enferrujado corre (0 a 0,35 s) e a tampa de ferro sobe na dobradiça
+          // (0,45 a 1,55 s, depressa e cada vez mais devagar: os tempos da tampa em c2elevador.ts). A batida em pé é o `gateSill` 'alcapao'
+          const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+          this.duckMusic(0.6, 2.2, 1.6);
+          this.duckUntil = Math.max(this.duckUntil, now + 2.6);
+          this.trecho('alcapao', 0.9 * v, 1, 0, 0.45, p, 0, 0, 1.72);
+        } else this.sample('latch_open', 0.6 * v, 1, 0, 0.3);
         break;
       // a calha de pedra da gangorra (s6, s16) começa a virar (0,5 s: a pedra raspa no eixo) e bate no batente (pedra em pedra, seco e curto)
       case 'troughTip':
@@ -1569,6 +1666,13 @@ export class Sfx {
           // tem uma altura só: Mi, a quinta do Lá do capítulo), crescendo depois da rajada e sumindo devagar
           this.sample('gust', 0.12 * v, 0.62, 0, 1.0, p * 0.25, 850, 0, 0, true);
           this.note('blown_bottle', 52, now + 0.8, 0.035 * v, { fadeIn: 1.3, hold: 0.7, fadeOut: 1.9, verb: 0.9, toMusic: false });
+        } else if (key === 'lanterna') {
+          // (§230) a LANTERNA de gaiola de «No Fundo», no braço de ferro junto da porta: o ar da fresta chega nela um instante depois da rajada, a
+          // gaiola balança no pino (o ferro range, vai e volta, cada vez menos: a dobradiça de qubodup perto da altura dela, o 1º rangido do
+          // arquivo; não é o da alça do lampião do Escrivão, que usa o 2º) e a chama deita atrás do vidro (um trecho do fogo aceso, abafado)
+          this.sample('c2_iron', 0.07 * v, 2.7, 0.7, 0.5, p, 3000, 0.25, 0.26);
+          this.sample('c2_iron', 0.045 * v, 2.9, 1.15, 0.5, p, 2600, 0.3, 0.2);
+          this.sample('fire', 0.6 * v, 1.25, 0.6, 0.15, p, 2200, 3.1, 0.9);
         } else {
           // a fresta: o ar passando apertado, uma rajada mais grave e abafada que as de céu aberto, do lado dela, quase toda na cauda longa
           this.sample('gust', 0.2 * v, rand(0.68, 0.8), 0, 0.9, p, 1300, 0, 0, true);
@@ -1579,7 +1683,7 @@ export class Sfx {
         this.vozPoco(key ?? 'longe');
         break;
       case 'maquina':
-        this.maquina(key ?? '', v, pan);
+        if (!this.meio3(key ?? '', v, pan)) this.maquina(key ?? '', v, pan); // (§230: as chaves das salas 8 a 10; o resto é a máquina da s15)
         break;
       case 'cisterna':
         this.cisterna(key ?? '', v, pan);
@@ -1720,7 +1824,13 @@ export class Sfx {
       case 'burnout':
         // (§200) o braseiro de vigília do cap. 3: sem o dado, a chama encolhe em ~1,6 s (a gravação mais lenta, mais baixa e abafada, do lado dele)
         if (key === 'vigilia') this.sample('burnout', 0.3 * v, 0.82, 0, 0.3, Math.max(-1, Math.min(1, pan)) * 0.6, 2400);
-        else this.sample('burnout', 0.6 * v, 1, 0, 0.2);
+        else if (key === 'lamparina') {
+          // (§230) a LAMPARINA de uma testemunha de «Do Lado de Lá», apagada com a mão: a chama pequena some num sopro curto (o fim da chama
+          // sugada, mais agudo: a chama é miúda) e o pavio chia um instante (o chiado da brasa). Bem menor que um braseiro, do lado dela
+          const p = Math.max(-1, Math.min(1, pan)) * 0.5;
+          this.sample('burnout', 0.36 * v, 1.5, 0, 0.15, p, 4500, 0.32, 0.3);
+          this.sample('burnout', 0.95 * v, 1.3, 0.13, 0.2, p, 6000, 0.68, 0.5);
+        } else this.sample('burnout', 0.6 * v, 1, 0, 0.2);
         break;
       // a escrita (letras e símbolos aparecendo): um pedaço curto e suave de uma gravação de giz, a cada vez em outro ponto, volume e altura
       case 'write':
@@ -1831,6 +1941,15 @@ export class Sfx {
     const now = ac.currentTime;
     const kind = key.charAt(0);
     const p = Math.max(-1, Math.min(1, pan));
+    if (kind === 'p') {
+      // (§230) O SINO DA PORTA de «Ninguém em Casa» (era a nota «devolvida» do sino 4, de longe e sem golpe): o MESMO bronze num sino de 26 cm
+      // (Mi 5: SINETA_RATE), com o golpe do badalo, perto e do lado dele. O visitante puxa a corda: o sino balança e o badalo bate nas duas
+      // voltas do balanço (a 2ª mais fraca e abafada). Baixo (`v` = pela distância): ele toca a cada 16 s enquanto o jogador pensa na porta ao
+      // lado, e ninguém atende; não abre espaço na música nem no ambiente
+      this.sample('sino', 0.34 * v, SINETA_RATE, 0.3, 0.55, p * 0.6, 6000);
+      this.sample('sino', 0.14 * v, SINETA_RATE, 1.12, 0.6, p * 0.6, 4500);
+      return;
+    }
     if (kind === 'r' || kind === 's') {
       const soft = kind === 's';
       if (soft && now - this.crackedAt < 1.2) return;
@@ -2221,6 +2340,7 @@ export class Sfx {
   // mesmo pedaço da mesma gravação, sempre), o anel do ZERO num traço só, o pó da resposta escorrendo da casa quando ela se desfaz (fino, ~1,4 s,
   // e uns grãos no peitoril) e, quando não é palavra, a cabeça que abaixa: o toque do Eco (o da troca de face) descendo e se apagando, abafado
   private ecoFala(key: string, v: number, pan: number) {
+    if (v < 0.02) return; // (§230: longe demais para se ouvir; a sala dá o volume pela distância: nada é criado para tocar em silêncio)
     const p = Math.max(-1, Math.min(1, pan)) * 0.6;
     switch (key) {
       case 'ponto':
@@ -2237,7 +2357,134 @@ export class Sfx {
         this.memory('face_echo', 0.32 * v, 0.7, p, { hp: 180, lp: 1500 });
         this.memory('face_echo', 0.17 * v, 0.6, p, { delay: 0.42, hp: 150, lp: 1000 });
         break;
+      // (§230) O QUE OS ECOS FAZEM nas salas 8 e 10 (som de ambiente: não conta como «a sala acabou de soar»).
+      // Um VIZINHO de «Ninguém em Casa» abre a portinha do armário dele (a dobradiça pequena range) e fecha (madeira em madeira). Eles fazem isso
+      // o dia inteiro, de 4 em 4 s: baixo, do lado do armário, e a sala o dá pela distância
+      case 'armAbre':
+        this.trecho('armario', 0.3 * v, 1, 0, 0.3, p, 4200, 0, 0.76);
+        break;
+      case 'armFecha':
+        this.sample('armario', 0.4 * v, 1, 0, 0.3, p, 3200, ARM_CLOSE, 0.3);
+        break;
+      // O CONTADOR de «Fique à Vontade» é giz velho: a cada passo contado ele bate UM ponto na cabeça (o giz seco dos ecos, mais grave e mais
+      // baixo: toca a cada passo do jogador e não pode cansar)
+      case 'bate':
+        this.sample('chalk1', 0.22 * v, 0.84, 0.1, 0.2, p, 4200, 0.3, 0.085);
+        break;
+      default:
+        // e, parado na parede, ele DIZ um algarismo: os pontos dele batidos um por um, no ritmo em que se desenham (o 1º aos 0,12 s, um a cada
+        // 0,15 s: contador.ts, PIP_S); o ZERO é o anel, num traço só. O que se ouve é o que se vê na cabeça dele
+        if (key.startsWith('diz')) {
+          const n = Math.max(0, Math.min(5, Number(key.slice(3)) || 0));
+          if (n === 0) this.sample('chalk2', 0.2 * v, 0.86, 0.12, 0.2, p, 4200, 0.02, 0.4);
+          for (let k = 0; k < n; k++) this.sample('chalk1', 0.24 * v, 0.84, 0.12 + k * 0.15, 0.2, p, 4200, 0.3, 0.085);
+        }
     }
+  }
+  // (§230) O QUE ESTÁ PENDURADO PARA (a laje de «Pela Metade», a cabine de «Pendurada»). As salas chamavam o `liftStop` do elevador de pedra, que
+  // freia a corrente por 0,8 s ANTES do baque: aqui a peça já parou quando a sala avisa, e o som começa no golpe. Cada parada soa o que se vê:
+  //  · 'lajeAlto' a laje encosta no alto do pórtico: ferro em ferro, e as correntes esticadas tilintam;
+  //  · 'lajeBaixo' ela cai até o fim das correntes: o tranco (o ferro com todo o peso, o grave do vão, as correntes chacoalhando);
+  //  · 'lajePeso' ela encosta num PESO PARADO (o eco do Peso, ou o dado de Peso em cima da língua): um baque surdo, sem ferro nenhum (o baque do
+  //    Peso na troca de face, mais grave, e pedra em pedra, abafada). Igual a qualquer altura: não diz se é a altura certa;
+  //  · 'cabine' a gaiola chega ao alto ou ao fundo e assenta (o `lift_stop` do baque em diante), as barras estremecem;
+  //  · 'cabineEco' ela para no MEIO, pendurada (do outro lado da roda o cesto encostou no eco): o mesmo baque surdo, a corrente dá o tranco, a
+  //    gaiola balança e range no gancho e a lanterna dela tilinta
+  private pendurado(key: string, v: number, pan: number) {
+    const now = this.ac!.currentTime;
+    const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+    switch (key) {
+      case 'lajeAlto':
+        this.duckMusic(0.7, 1.0, 1.4);
+        this.sample('gate_sill', 0.7 * v, 0.88, 0, 0.45, p);
+        this.sample('scale_settle', 0.22 * v, 0.9, 0.05, 0.4, p, 4500, 0.62, 0.7);
+        break;
+      case 'lajeBaixo':
+        this.duckMusic(0.6, 1.2, 1.6);
+        this.sample('pan_stop', 1.0 * v, 0.9, 0, 0.5, p);
+        this.sample('boom', 0.22 * v, 0.9, 0, 0.7, p, 340, 0, 0, true);
+        this.sample('chain_run', 0.3 * v, 1.1, 0.12, 0.45, p, 5000, 4.2, 0.7);
+        break;
+      case 'lajePeso':
+        this.sample('face_weight', 0.5 * v, 0.78, 0, 0.25, p, 900);
+        this.sample('stone_fall', 0.9 * v, 0.9, 0, 0.3, p, 800, 1.0, 0.5);
+        break;
+      case 'cabine':
+        this.duckMusic(0.6, 1.4, 1.6);
+        this.trecho('lift_stop', 0.9 * v, 1, 0, 0.5, p, 0, 0.8, 1.45);
+        this.sample('boom', 0.2 * v, 0.85, 0.02, 0.6, p, 350);
+        this.sample('gate_sill', 0.16 * v, 1.15, 0.03, 0.4, p, 4500);
+        break;
+      case 'cabineEco':
+        this.duckUntil = Math.max(this.duckUntil, now + 1.2);
+        this.sample('face_weight', 0.36 * v, 0.78, 0, 0.45, p, 800);
+        this.sample('chain_run', 0.34 * v, 1.15, 0.03, 0.45, p, 5000, 4.2, 0.5);
+        this.sample('c2_iron', 0.09 * v, 1.5, 0.12, 0.45, p, 2400, 0.3, 0.6);
+        this.sample('latch', 0.05 * v, 1.1, 0.16, 0.3, p, 5000);
+        break;
+    }
+  }
+  // (§230) AS SALAS DO MEIO DO CAPÍTULO 3, as chaves de `maquina` que não são da máquina de espelhos (devolve se a chave era daqui):
+  //  · 'linha' (s8, «Ninguém em Casa»): a linha de giz estica até o cravo tocado: um traço de giz na madeira (quatro trechos das duas gravações,
+  //    em rodízio, sem sorteio) e o toque no cravo de ferro; 'linhaVolta': ela encolhe (a borracha, curta). Igual para qualquer cravo: era o
+  //    `piece`, o som de «um passo certo», e aqui ninguém sabe o que é certo antes de a linha chegar à saída;
+  //  · 'portaCasa' (s8): a folha de madeira da casa abre para dentro (1,6 s), a única porta de madeira do jogo;
+  //  · 'linguaSai' / 'linguaVolta' / 'linguaPara' (s9, «Pela Metade»): a barra de ferro corre na boca do pilar (1 s para fora; de volta, a mesma
+  //    gravação mais depressa, 0,8 s) e para; uma voz só (parar, ou correr de novo, corta o que ela ainda soava);
+  //  · 'conta' + i (s10, «Fique à Vontade»): uma conta do ábaco corre na vareta i e bate nas vizinhas (cada vareta um nada mais aguda que a de
+  //    baixo, sempre igual). Era o `piece`
+  private linhaK = 0;
+  private linguaV: { s: AudioBufferSourceNode; g: GainNode } | null = null;
+  private meio3(key: string, v: number, pan: number): boolean {
+    const ac = this.ac;
+    if (!ac) return false;
+    const now = ac.currentTime;
+    const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+    const calaLingua = () => {
+      const o = this.linguaV;
+      if (!o) return;
+      holdParam(o.g.gain, now);
+      o.g.gain.linearRampToValueAtTime(0, now + 0.05);
+      try {
+        o.s.stop(now + 0.07);
+      } catch {
+        /* (já tinha acabado) */
+      }
+      this.linguaV = null;
+    };
+    switch (key) {
+      case 'linha': {
+        const k = this.linhaK++ % 4;
+        this.sample(k % 2 ? 'chalk2' : 'chalk1', 0.5 * v, k === 2 ? 0.9 : 0.95, 0, 0.1, p, 6000, [0.24, 0.04, 0.27, 0.2][k], 0.26); // (os trechos cheios das duas gravações, no mesmo volume)
+        this.sample('latch', 0.08 * v, 1.25, 0.2, 0.1, p, 5000);
+        return true;
+      }
+      case 'linhaVolta':
+        this.sample('erase', 0.6 * v, 1.1, 0, 0.1, p, 5000, 0.12, 0.3);
+        return true;
+      case 'portaCasa':
+        this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+        this.sample('porta_casa', 0.62 * v, 1, 0, 0.3, p);
+        return true;
+      case 'linguaSai':
+      case 'linguaVolta': {
+        const r = key === 'linguaVolta' ? 1.25 : 1;
+        calaLingua();
+        this.linguaV = this.trecho('ferro_lingua', 0.6 * v, r, 0, 0.35, p, 0, 0, 1.06 / r);
+        return true;
+      }
+      case 'linguaPara':
+        calaLingua();
+        this.sample('ferro_lingua', 0.55 * v, 1, 0, 0.35, p, 0, LINGUA_STOP, 0.4);
+        return true;
+      default:
+        if (key.startsWith('conta')) {
+          const i = Math.max(0, Math.min(5, Number(key.slice(5)) || 0));
+          this.sample('conta', 0.5 * v, 1 + 0.035 * i, 0, 0.15, p);
+          return true;
+        }
+    }
+    return false;
   }
 
   // A CORRENTE DAS RODAS andando (§180; pesoRoda.ts, a cada quadro em que a roda anda; 0..1 = a velocidade dela): o laço da corrente correndo,

@@ -77,6 +77,32 @@ const EST = 4.3; // o x em que os vizinhos ficam de pé, diante do armário
 const ARM = { x: 4.95, w: 1.0, y0: 1.0, y1: 1.9, prof: 0.8 }; // o armário: a frente em x, a largura e a altura do vão, a fundura
 
 // a forma de um sino (do topo à boca), para o torno
+// (§229, a passada de legibilidade) UM LIVRO QUE SE LÊ COMO LIVRO: antes era uma caixa de cor chapada. Agora tem as duas capas, a lombada com os
+// dois nervos claros, e o miolo de folhas, claro, aparecendo em cima e no corte da frente. O mesmo tamanho e o mesmo lugar de antes (a conta
+// dos livros é do puzzle: não muda). `w` = da lombada ao corte; `h` = a altura; `d` = a grossura; `lomb` = para que lado (x) a lombada olha.
+// Devolve as peças já no lugar (`pos`, `rot`), para o lote da sala.
+const livroMats = new Map<number, THREE.MeshLambertMaterial>();
+const livroMat = (c: number) => livroMats.get(c) ?? (livroMats.set(c, new THREE.MeshLambertMaterial({ color: c })), livroMats.get(c)!);
+function livroPeca(w: number, h: number, d: number, cor: number, lomb: 1 | -1, pos: THREE.Vector3, rot?: THREE.Euler): THREE.Mesh[] {
+  const capa = livroMat(cor);
+  const folhas = livroMat(0xb9ac8c);
+  const nervo = livroMat(0xa89468);
+  const T = Math.min(0.016, d * 0.18); // a grossura da capa
+  const parts: [THREE.BufferGeometry, THREE.Material][] = [
+    [new THREE.BoxGeometry(T * 1.6, h, d).translate(lomb * (w / 2 - T * 0.8), 0, 0), capa], // a lombada
+    [new THREE.BoxGeometry(w, h, T).translate(0, 0, d / 2 - T / 2), capa],
+    [new THREE.BoxGeometry(w, h, T).translate(0, 0, -(d / 2 - T / 2)), capa],
+    [new THREE.BoxGeometry(w - T * 3.2, h - T * 2.4, d - T * 2).translate(-lomb * T * 0.6, 0, 0), folhas], // o miolo
+    [new THREE.BoxGeometry(T * 1.8, h * 0.07, d + 0.006).translate(lomb * (w / 2 - T * 0.8), h * 0.26, 0), nervo],
+    [new THREE.BoxGeometry(T * 1.8, h * 0.07, d + 0.006).translate(lomb * (w / 2 - T * 0.8), -h * 0.26, 0), nervo],
+  ];
+  return parts.map(([g, m]) => {
+    const o = new THREE.Mesh(g, m);
+    o.position.copy(pos);
+    if (rot) o.rotation.copy(rot);
+    return o;
+  });
+}
 const bellProfile = (r: number, h: number) =>
   [[0.001, 0], [0.5, -0.02], [0.56, -0.12], [0.6, -0.42], [0.66, -0.66], [0.8, -0.84], [0.96, -0.95], [1.0, -1.0], [0.9, -0.99]].map(([a, b]) => new THREE.Vector2(a * r, b * h));
 
@@ -495,10 +521,8 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     const cores = [0x9a3a2a, 0x3f6a43, 0x8a6a3a, 0x4a4170, 0x8a7a4a];
     for (let i = 0; i < CS.dentro.livro; i++) {
       // (§202) um palmo mais altos, mais grossos e com um vão entre eles: contra o reboco claro, três silhuetas que se contam pela janela
-      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.38, 0.1), lambert(null, cores[i % cores.length]));
-      bk.position.set(X0 + 0.16, 1.22 + 0.19, sz - 0.4 + i * 0.22);
-      bk.rotation.x = i === CS.dentro.livro - 1 ? 0.18 : 0;
-      B.add(bk);
+      // (§229: o livro com lombada, nervos e miolo, a lombada para a janela; o mesmo tamanho e o mesmo lugar)
+      for (const bk of livroPeca(0.22, 0.38, 0.1, cores[i % cores.length], 1, V(X0 + 0.16, 1.22 + 0.19, sz - 0.4 + i * 0.22), new THREE.Euler(i === CS.dentro.livro - 1 ? 0.18 : 0, 0, 0))) B.add(bk);
     }
     // o 2º sino: o sino da casa, num braço de ferro na parede de trás, diante da 2ª janela (com a corda)
     const j2 = CS.janelas[1];
@@ -635,14 +659,16 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     const fora = d.fora as Record<string, number>;
     const cores = [0x6a2a22, 0x2f4a33, 0x5a4a2a];
     for (let i = 0; i < (din.livro ?? 0); i++) {
-      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.28, 0.07), lambert(null, cores[i % 3]));
-      bk.position.set(x0 + 0.45, ARM.y0 + 0.14, z - 0.12 + i * 0.16);
-      B.add(bk);
+      for (const bk of livroPeca(0.2, 0.28, 0.07, cores[i % 3], -1, V(x0 + 0.45, ARM.y0 + 0.14, z - 0.12 + i * 0.16))) B.add(bk); // (§229: a lombada para quem abre o armário)
     }
     for (let i = 0; i < (din.sino ?? 0); i++) {
       const sb = new THREE.Mesh(new THREE.LatheGeometry(bellProfile(0.1, 0.15), 10), bronze);
       sb.position.set(x0 + 0.42, ARM.y0 + 0.16, z + i * 0.25);
       B.add(sb);
+      // (§229: com o cabo de madeira, como o sino de mão da mesa da casa e o do Museu: sem ele, de frente, lia como um pote)
+      const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.1, 6), woodM);
+      cabo.position.set(x0 + 0.42, ARM.y0 + 0.16 + 0.045, z + i * 0.25);
+      B.add(cabo);
     }
     if (!din.livro && !din.sino) {
       // (o 1º: um pote de barro e um pano dobrado: nada que tenha nome numa casa do painel)
@@ -661,10 +687,8 @@ export function buildC3Ninguem(ctx: Ctx): Room {
       boxes.push({ min: V(sx - 0.21, 0, sz - 0.21), max: V(sx + 0.21, 0.53 + 0.06 * fora.livro, sz + 0.21) });
       rects.push([sx - 0.21, sz - 0.21, sx + 0.21, sz + 0.21, 0.53]);
       for (let i = 0; i < fora.livro; i++) {
-        const bk = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.27), lambert(null, 0x3a3150));
-        bk.position.set(sx, 0.56 + i * 0.06, sz);
-        bk.rotation.y = 0.4;
-        B.add(bk);
+        // (§229: deitado, a capa para cima e o miolo claro aparecendo nos três cortes; o mesmo tamanho e o mesmo lugar)
+        for (const bk of livroPeca(0.2, 0.27, 0.06, 0x6a5a9c, -1, V(sx, 0.56 + i * 0.06, sz), new THREE.Euler(Math.PI / 2, 0.4, 0, 'YXZ'))) B.add(bk); // (a capa mais clara: a roxa escura sumia no banquinho escuro)
       }
     }
     // a lanterna do vizinho, num braço de ferro em cima do armário, do lado da dobradiça: a luz cai na porta (o painel precisa ler de longe)
@@ -812,6 +836,9 @@ export function buildC3Ninguem(ctx: Ctx): Room {
   let pensouCasa = false; // (narrador, §203: o pensamento diante da janela)
   let openK = 0;
   let eK = 0;
+  // (sonoplasta, §230) o som das portinhas: como cada uma estava no quadro anterior; e quão perto o jogador está de um ponto (0 longe .. 1 junto)
+  const armAb = new Map<object, number>();
+  const pertoSom = (at: THREE.Vector3, r: number) => Math.max(0, 1 - Math.hypot(ctx.player.pos.x - at.x, ctx.player.pos.z - at.z) / r) ** 2;
   const dentroDaCasa = (p: THREE.Vector3) => p.x > X0 && p.x < FI - 0.05 && p.z > CS.z0 && p.z < HZI && p.y < TETO;
   // os dados DENTRO da casa agora: o dado parado lá e o eco dele (o eco é um dado parado ali, para a sala: DESIGN.md §192)
   const dadosDentro = () => (ctx.die.state === 'rest' && dentroDaCasa(ctx.die.pos) ? 1 : 0) + (ctx.eco.here && dentroDaCasa(ctx.eco.pos) ? 1 : 0);
@@ -858,7 +885,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
       if (k < path.length - 1) {
         path = path.slice(0, k + 1);
         PG.linha(path);
-        ctx.sfx('piece');
+        ctx.sfx('maquina', 'linhaVolta', PG.no(n)); // (sonoplasta, §230: a linha de giz encolhe; era o `piece`, o som de «um passo certo»)
       }
       return;
     }
@@ -878,7 +905,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     }
     path = [...path, ...run];
     PG.linha(path);
-    ctx.sfx('piece');
+    ctx.sfx('maquina', 'linha', PG.no(n)); // (sonoplasta, §230: o traço de giz até o cravo, igual para qualquer cravo)
     if (path[path.length - 1] === EN) julgar();
   };
   const alvos: PainelAlvo[] = [];
@@ -941,7 +968,9 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     ambient: { color: 0x44587e, intensity: 0.85 },
     boxes: [...boxes, ...kit.boxes],
     sockets: vigs.map((v) => v.b.socket),
-    ambience: { size: 0.8 },
+    // (sonoplasta, §230: a rua é um salão; dentro da casa, com o teto de madeira a 3,3 m, o som abafa. «Vizinhança tranquila»: nesta sala não
+    // pinga e não se ouve máquina de outra sala; o que soa é o sino da porta e as portinhas dos vizinhos)
+    ambience: { size: (x, z) => (x < FI && z > CS.z0 && z < HZI ? 0.35 : 0.8), quarto: { dripBase: 0, iron: null } },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(eK > 0.85)];
       // a porta da casa: fechada, barra o vão; aberta, a folha fica deitada para dentro, junto da parede norte do vão
@@ -995,6 +1024,10 @@ export function buildC3Ninguem(ctx: Ctx): Room {
         z.grade.ecoLinha.geometry.setDrawRange(0, Math.round(total * grow));
         (z.grade.ecoLinha.material as THREE.PointsMaterial).opacity = grow > 0 ? Math.min(1, 1 - sm(0.86, 0.94)) : 0;
         const ab = sm(0.48, 0.58) * (1 - sm(0.8, 0.9));
+        // (sonoplasta, §230) a portinha range ao abrir e bate de leve ao fechar, do lado do armário e pela distância (som de ambiente)
+        const ab0 = armAb.get(z) ?? ab;
+        armAb.set(z, ab);
+        if ((ab0 <= 0.02) !== (ab <= 0.02) && ctx.here()) ctx.sfx('ecoFala', ab > 0.02 ? 'armAbre' : 'armFecha', z.pivot.position, pertoSom(z.pivot.position, 9));
         z.pivot.rotation.y = -1.75 * ab;
         for (const g of z.grade.glifos) g.hidden = ab > 0.02;
       }
@@ -1010,10 +1043,13 @@ export function buildC3Ninguem(ctx: Ctx): Room {
         visitante.update(t);
         const u = f - 0.14;
         doorbell.rotation.x = u > 0 && u < 0.2 ? 0.35 * Math.exp(-u * 18) * Math.sin(u * 60) : 0;
-        if (u > 0 && u < dt / VIS.periodo + 1e-4 && ctx.here()) ctx.sfx('sino', 'e4', doorbell.position);
+        if (u > 0 && u < dt / VIS.periodo + 1e-4 && ctx.here()) ctx.sfx('sino', 'p', doorbell.position, 0.35 + 0.65 * pertoSom(doorbell.position, 12)); // (sonoplasta, §230: o sino pequeno dele, com o golpe; era o `e4` de «Domingo»)
       }
       // a porta da casa: aceita, a linha brilha, e ela abre para dentro; a de trás (a saída) abre junto
-      if (solved && t - tSolved > 0.9) openK = Math.min(1, openK + dt / 1.6);
+      if (solved && t - tSolved > 0.9) {
+        if (openK === 0 && ctx.here()) ctx.sfx('maquina', 'portaCasa', V(FX, 1.2, DOORZ)); // (sonoplasta, §230: a folha de madeira gira nas dobradiças)
+        openK = Math.min(1, openK + dt / 1.6);
+      }
       leafG.rotation.y = -1.55 * (openK * openK * (3 - 2 * openK));
       for (const g of PG.glifos) g.hidden = openK > 0.02;
       if (solved && openK > 0.3 && eK < 1) {

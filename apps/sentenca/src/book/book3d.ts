@@ -6,10 +6,11 @@ import { HER_PAGES, HER_RELATO } from '../story/herpages';
 import { dialogue, dialogueStore } from '../story/dialogue';
 import { BOARD_H, BOARD_W, diaryCoverArt, diaryEdgeArt, diaryLeatherArt, diarySpineArt, drawGemBoard, gemSocketPx } from './bookart';
 import { readingStore, TALK_COPY_MS } from '../story/reading';
-import { blankPaper, copyCells, currentFloor, drawInkCard, drawQCard, ERASER_PEN, FACE_CARD, faceCardRect, FREE_MAX, INK_DUR, layout, MAP_AREA, NOTE_MAX, PH, PW, renderPage, stampBox, stampChoice, STAMP_PEN, symbolSpread, TRAY_N, trayStart, warmPaper, type Region, type View } from './pages';
+import { blankPaper, convCells, convPartAt, copyCells, currentFloor, drawInkCard, drawQCard, ERASER_PEN, FACE_CARD, faceCardRect, FREE_MAX, INK_DUR, layout, MAP_AREA, NOTE_MAX, PH, PW, renderPage, stampBox, stampChoice, STAMP_PEN, symbolSpread, TRAY_N, trayStart, warmPaper, type Region, type View } from './pages';
 import { T as Tr, tx, type Text } from '../i18n';
 import { wordStrokes, type InkPlan } from './font';
 import { faceWord } from '../story/faceglyph';
+import { onQuadro } from '../story/conversas';
 import { padNow, padRoute, pad as padIn, synthKey, synthPointer } from '../input/gamepad';
 import { padTextStore } from '../input/padtext';
 
@@ -571,6 +572,7 @@ export function createDiaryBook(env: BookEnv) {
       inkFrame();
     }
   };
+  onQuadro(() => T > 0.01 && refresh()); // (o quadro de uma conversa chegou: a página dela se redesenha)
   const unsub = diaryStore.subscribe(() => {
     if (T > 0.01) refresh();
   });
@@ -752,6 +754,18 @@ export function createDiaryBook(env: BookEnv) {
       if (!cell || view.copySel === i) view.copySel = null;
       else {
         view.copySel = i;
+        view.sel = cell.id;
+      }
+      refresh();
+    } else if (id.startsWith('vsel:')) {
+      // uma CONVERSA (DESIGN.md §232): como na Cópia, tocar num símbolo abre o lugar de anotar ele na página da direita; de novo, volta
+      const i = Number(id.slice(5));
+      const part = convPartAt(view.spread, d, lay);
+      const cell = part ? convCells(part.part.falas)[i] : null;
+      stopEdit();
+      if (!cell || (view.convSel && view.convSel.s === view.spread && view.convSel.i === i)) view.convSel = null;
+      else {
+        view.convSel = { s: view.spread, i };
         view.sel = cell.id;
       }
       refresh();
@@ -1352,6 +1366,7 @@ export function createDiaryBook(env: BookEnv) {
     },
     dispose() {
       unsub();
+      onQuadro(null);
       unsubLang();
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerup', endDraw, true);

@@ -150,7 +150,9 @@ export function makeConto(frames: CFrame[]) {
       } else mk(pts);
     };
     for (const it of f.items) {
-      if (fi > 0 && 'p' in it && it.keep) continue; // (a moldura já está na parede)
+      // (a moldura, `keep`, é do 1º quadro e já está na parede. Um `keep` de um quadro seguinte, que o 1º não tem, é riscado na vez dele e
+      // fica: a boca de luz do fim do prólogo, ui/conto/prologo.ts)
+      if (fi > 0 && 'p' in it && it.keep && frames[0].items.includes(it)) continue;
       add(it);
     }
     // o tempo: proporcional ao comprimento, mais o levantar do giz entre um traço e outro; tudo encaixado em `draw` segundos

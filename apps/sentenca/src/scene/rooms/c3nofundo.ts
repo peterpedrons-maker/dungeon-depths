@@ -787,6 +787,8 @@ export function buildC3NoFundo(ctx: Ctx): Room {
     if (t > ventoEm) {
       ventoEm = t + 10 + Math.random() * 14;
       if (ctx.here()) ctx.sfx('vento', 'fresta', V(0.35, 9, Z0 - 0.8), 0.45 + 0.55 * perto(0.35, Z0, 10));
+      // (sonoplasta, §230) o ar da fresta chega na lanterna da porta um instante depois: a gaiola range no pino e a chama deita (só de perto)
+      if (ctx.here() && perto(ex.at + 1.05, Z0 + 0.4, 9) > 0.05) ctx.sfx('vento', 'lanterna', V(ex.at + 1.05, 2.45, Z0 + 0.4), perto(ex.at + 1.05, Z0 + 0.4, 9));
     }
     if (solved && doorK < 1) {
       doorK = Math.min(1, doorK + dt / 1.4);

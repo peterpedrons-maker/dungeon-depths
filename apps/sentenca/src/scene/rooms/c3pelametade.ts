@@ -574,6 +574,7 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
   let caindo = false;
   let pensouMeio = false; // (narrador, §208: o pensamento na ponta do pilar, uma vez)
   let lajeSom = 0;
+  let linguaSom = 0; // (sonoplasta, §230: a língua estava correndo no quadro anterior)
   const R = ctx.die.R;
   const naLaje = (x: number, z: number, m = 0) => x > VAO.x0 - m && x < VAO.x1 + m && z > VAO.z0 - m && z < VAO.z1 + m;
   const pontaLingua = () => LG.boca - LG.comp * kZ;
@@ -695,7 +696,9 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
     fog: { color: '#0e131d', near: 12, far: 40 },
     ambient: { color: 0x44587e, intensity: 1.0 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 1.0, wind: (x, z) => (firme(x, z) && z > GAL.z0 ? 0.25 : 0.55) },
+    // (sonoplasta, §230: as gotas que caem na névoa não têm onde bater à vista; o que se ouve é um pingo lá no fundo, de vez em quando, mais
+    // vezes que no resto do capítulo e quase sempre longe)
+    ambience: { size: 1.0, wind: (x, z) => (firme(x, z) && z > GAL.z0 ? 0.25 : 0.55), quarto: { dripBase: 0.16, dripFar: 0.85, dripEvery: [3.5, 9] } },
     rects: (feet) => {
       const r: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true)];
       // a laje acima do chão é uma parede para quem está no pilar ou na margem oeste
@@ -727,6 +730,13 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
       for (const p of Object.values(plates)) p.update(dt);
       // a língua: sai com Q afundada (1,0 s), volta sem ela (0,8 s). O eco que estiver nela fica onde está: ele não vai junto
       const lt = plates.Q.down ? 1 : 0;
+      // (sonoplasta, §230) a barra de ferro corre na boca do pilar e para: o som é o que se vê, do lado do pilar (nada soa no escuro da recusa)
+      const lAnda = lt !== kZ;
+      if (ctx.here() && ctx.dark() === 0) {
+        if (lAnda && !linguaSom) ctx.sfx('maquina', lt ? 'linguaSai' : 'linguaVolta', V(LG.x, 0, LG.boca));
+        if (!lAnda && linguaSom) ctx.sfx('maquina', 'linguaPara', V(LG.x, 0, LG.boca));
+      }
+      linguaSom = lAnda ? 1 : 0;
       if (lt !== kZ) setLingua(lt > kZ ? Math.min(1, kZ + dt / 1.0) : Math.max(0, kZ - dt / 0.8));
       // a laje
       dadoNaLajeAntes = dadoNaLaje();
@@ -736,8 +746,10 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
       const anda = Math.abs(lajeY - y0) > 1e-5;
       if (ctx.here()) {
         if (anda) ctx.chain?.(Math.min(1, Math.abs(lajeY - y0) / dt / LJ.desce));
-        if (anda && !lajeSom) ctx.sfx('liftStart', undefined, V(1, lajeY, -5.15));
-        if (!anda && lajeSom) ctx.sfx('liftStop', undefined, V(1, lajeY, -5.15));
+        // (sonoplasta, §230) a laje pendurada arranca e para: no alto do pórtico (ferro), no fim das correntes (o tranco) ou encostada num peso
+        // parado (um baque surdo, sem ferro, igual a qualquer altura)
+        if (anda && !lajeSom) ctx.sfx('liftStart', 'laje', V(1, lajeY, -5.15));
+        if (!anda && lajeSom && ctx.dark() === 0) ctx.sfx('liftStop', lajeY > LJ.alto - 0.02 ? 'lajeAlto' : lajeY < LJ.baixo + 0.02 ? 'lajeBaixo' : 'lajePeso', V(1, lajeY, -5.15));
       }
       lajeSom = anda ? 1 : 0;
       // A GEMA: a Casa lê as duas casas quando o giz muda; com VER na do norte e DE NOVO na do sul, o nicho abre (e fica)

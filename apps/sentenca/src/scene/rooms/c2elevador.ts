@@ -26,6 +26,7 @@ import { buildDoor, buildEntrance, CORRIDOR, doorFrame, Kit, lambert } from '../
 import { floorPlane, ST, stoneBox } from '../arch';
 import { ceilingWithHoles } from '../skyhole';
 import { Batch, chainGeometry, corbel, perMeter, pesoMats, seep, tideLine, wetPatch } from '../peso';
+import { achadoRelief } from '../achados';
 import { arcOver, makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
 import { CAP3, PLANTA_ON, planDoors } from '../plan';
 import { shotGate } from './shell';
@@ -280,6 +281,24 @@ export function buildC2Elevador(ctx: Ctx): Room {
     block(GA.x1, GA.x1 + 0.1, Z0, GA.z0, TO.y, TO.y + g, { foot: TO.y }, M.dressed);
     block(GA.x1, GA.x1 + 0.1, GA.z1, TO.z0, TO.y, TO.y + g, { foot: TO.y }, M.dressed); // (a quina da faixa, entre a gaiola e a galeria)
     rects.push([X0, TO.z1 - 0.15, X1, TO.z1 + 0.05, TO.y + 1.2, TO.y], [X0, TO.z0 - 0.05, GA.x1, TO.z0 + 0.15, TO.y + 1.2, TO.y], [GA.x1 - 0.05, Z0, GA.x1 + 0.15, GA.z0, TO.y + 1.2, TO.y], [GA.x1 - 0.05, GA.z1, GA.x1 + 0.15, TO.z0, TO.y + 1.2, TO.y]);
+  }
+
+  // ══ O RELEVO DE FAZER (o achado da palavra, docs/PENSAMENTOS_CAP1-3.md §4; DESIGN.md §229): no alto, na parede leste da faixa, bem em frente à
+  // porta da gaiola (o que se vê de frente quando ela chega e a grade abre). A tábua da série dos achados (`achados.ts`, como o mural da PENA do
+  // Mirante: sem marca, sem moldura), com os rótulos talhados embaixo de cada parte: DIZER embaixo do vulto que fala (o da esquerda de quem
+  // olha para o leste, o norte, -z), IGUAL embaixo do braseiro, FAZER embaixo do que estende o braço. Só o achado da palavra: longe do cesto, das
+  // cordas, da roda e da manivela (não é pista do caminho); a tábua sai 12 cm da parede e sobram 1,26 m de passagem na faixa ══
+  {
+    const FZ = { z: GZ, y: TO.y + 1.55, w: 1.2 };
+    const SZ = 0.2;
+    const r = achadoRelief(kit, B, M, 'fazer', { x: X1, y: FZ.y, z: FZ.z, nx: -1, nz: 0, w: FZ.w, words: ['igual'], wordSize: SZ, tone: 0.46, age: 0.3, seed: 931 });
+    boxes.push(r.box);
+    rects.push([...r.rect, r.box.max.y, TO.y]); // (só neste andar: embaixo dele, a parede do patamar fica livre)
+    const h = (FZ.w * 100) / 160;
+    const ly = FZ.y - h / 2 - 0.1 - SZ / 2;
+    const off = (FZ.w * 50) / 160; // (os vultos ficam a 50 px do meio, num desenho de 160)
+    kit.inscribe({ words: ['dizer'], x: X1 - 0.125, y: ly, z: FZ.z - off, nx: -1, nz: 0, size: SZ, age: 0.3, seed: 932 });
+    kit.inscribe({ words: ['fazer'], x: X1 - 0.125, y: ly, z: FZ.z + off, nx: -1, nz: 0, size: SZ, age: 0.3, seed: 933 });
   }
 
   // ══ AS PEÇAS QUE ANDAM: a GAIOLA (com os pesos embaixo e a cartela do IGUAL dentro) e o CESTO (com as pedras penduradas) ══
@@ -546,7 +565,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
     [1.65, PA.y + 2.5, Z0 + 0.05, 0, 1],
     [X0 + 0.05, PA.y + 3.4, -9.6, 1, 0],
     [X0 + 0.05, TO.y + 2.1, -8.4, 1, 0],
-    [X1 - 0.05, TO.y + 2.1, -12.4, -1, 0],
+    [X1 - 0.05, TO.y + 2.9, -12.4, -1, 0], // (§229: subiu 0,8 m, para cima da tábua do FAZER: a 1,9 m dos rótulos e acima deles)
   ] as const) {
     kit.torch(x, y, z, nx, nz, x * 0.7 + z * 0.3 + y);
     kit.soot(x, y + 0.35, z, nx, nz, 0.7, 1.0);
@@ -927,7 +946,7 @@ export function buildC2Elevador(ctx: Ctx): Room {
       poseTampa();
       if (tampaT >= 1.55 && !tampaBateu) {
         tampaBateu = true;
-        ctx.sfx('gateSill', undefined, V3(ACX, PO.y, ALC.z0));
+        ctx.sfx('gateSill', 'alcapao', V3(ACX, PO.y, ALC.z0)); // (sonoplasta, §230: a chapa de ferro grossa batendo em pé; era a sapata da grade)
       }
     }
     // (cenógrafo) as chamas dos lampiões

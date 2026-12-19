@@ -46,7 +46,7 @@ const CAP2 = [
   { sala: 's8 As Pontes Levadiças', mostra: [...m('efeito', 'igual', 'placa', 'abrir', 'porta'), ...m('frase', 'igual', 'todos', 'conf')], exige: ['igual', 'todos', 'conf'] },
   // s9: a cena do giz (EU e ESPERAR por demonstração; textos.md §2), o elevador (IGUAL na roda) e o Museu (opcional): NOME e COISA rotulados nos
   // dois pratos de cada pedestal, e a frase do lintel «NOME IGUAL COISA CONFIRMADO» com os pedestais em equilíbrio embaixo (demonstração)
-  { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },
+  { sala: 's9 A Volta à Biblioteca (o elevador, a cena do giz, o Museu)', mostra: [...m('demo', 'eu', 'esperar', 'igual'), ...m('efeito', 'igual'), ...m('figura', 'fazer', 'dizer'), ...m('rotulo', 'dizer', 'igual', 'fazer'), ...m('dado', 'escrever'), ...m('rotulo', 'nome', 'coisa'), ...m('frase', 'escrever', 'sentenca', 'ler', 'voce', 'nome', 'igual', 'coisa', 'conf')], exige: [] },
   // s10 (4ª rodada, 06/12, no jogo: rooms/c2arquivo.ts, DESIGN.md §167): a tábua mais velha (o achado de CRIME, relevo + frase); as tábuas da estante
   // com a linha 1 e a 2 (VOCÊ ACENDER CASA CONFIRMADO · PENA IGUAL CRIME CONFIRMADO); o rótulo CRIME na pedra da bacia; a lisa que o giz lê («CRIME
   // IGUAL DOIS GRANDE CONFIRMADO»); as doze tábuas de madeira (os boatos: «ACENDER n GRANDE/PEQUENO» e «CRIME IGUAL ...», com DADO numa delas); a lei;
@@ -64,7 +64,7 @@ const CAP2 = [
   // achado da palavra; textos.md §4 o punha na s18, que fica como reforço); o modelo JULGAR no quadro é COPIADO (um desenho, como o DIZER da s6:
   // não se exige o sentido); o IGUAL de cada uma das duas rodas acende quando ela segura (efeito). Sem «ACENDER DOIS» desde o §175 (07/12): a sala
   // não pede palavra nenhuma além do desenho. A p25 (opcional): «PEGAR PEDRA ▢ CONFIRMADO» e a pedra com UM talhado (rótulo)
-  { sala: 's13 A Lousa de Giz', mostra: [...m('figura', 'julgar'), ...m('efeito', 'igual'), ...m('rotulo', 'n1'), ...m('frase', 'pegar', 'pedra', 'conf')], exige: [] },
+  { sala: 's13 A Lousa de Giz', mostra: [...m('pergunta', 'fazer'), ...m('figura', 'julgar'), ...m('efeito', 'igual'), ...m('rotulo', 'n1'), ...m('frase', 'pegar', 'pedra', 'conf')], exige: [] },
   // s14 (no jogo: rooms/c2movel.ts; subida em 07/12, DESIGN.md §176): a demonstração ao pé da escada, «COLOCAR [UM] PEQUENO CONFIRMADO» com o UM a
   // giz velho e brasa no soquete, sobre um prato vazio (acesa, cai UM: COLOCAR e a quantidade; escrever outro número e acender mostra outra
   // quantidade, de graça); as DUAS ordens «COLOCAR ▢ PEQUENO CONFIRMADO» (a estela e a laje da trave) pedem um número cada (DOIS e QUATRO; a casa
@@ -115,7 +115,7 @@ passa(FIM_CAP1, false);
 console.log(`(o capítulo 1 lido de verify_vocabulario.mjs: ${CAP1.length} salas)`);
 CAP2.forEach((s) => passa(s, true));
 // as palavras da história do capítulo (HISTORIA.md K2: achado por canal forte antes de ser lida)
-const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 'a q14 (depois da s16)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu']];
+const HIST = [['pena', 's11', 's18 (a linha 2)'], ['crime', 's10', 's18'], ['julgar', 's13', 'o título do Tribunal no mapa'], ['eu', 's9', 'q11'], ['esperar', 's9', 'a q14 (depois da s16)'], ['nome', 's9', 'o Museu'], ['coisa', 's9', 'o Museu'], ['fazer', 's9', 'a pergunta depois da s13 e os autos']];
 for (const [w, onde, uso] of HIST) {
   const v = vistos.get(w) || [];
   const f = v.find((x) => FORTES.has(x.canal));

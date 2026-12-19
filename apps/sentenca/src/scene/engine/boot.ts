@@ -12,6 +12,7 @@ import { createDiaryBook } from '../../book/book3d';
 import { diary } from '../../story/diary';
 import { ui } from '../../story/ui';
 import { progress } from '../../story/progress';
+import { prologo } from '../../story/prologo';
 import { saves } from '../../story/save';
 import { DURO } from '../plan';
 import { FACES } from '../../faces';
@@ -69,6 +70,7 @@ export interface BootCtx {
   readonly scene: THREE.Scene<THREE.Object3DEventMap>;
   readonly sfx: Sfx;
   shadowsDirty: boolean;
+  holds: number; // (quantas cenas seguram o jogador parado: o prólogo em mural segura uma, §233)
   readonly spawnIn: (i: number) => void;
   readonly startIntro: () => void;
   readonly titleDieHome: () => void;
@@ -259,10 +261,27 @@ export function createBoot(cx: BootCtx) {
     stats.event(g.intro ? 'novo-jogo' : 'continuou'); // (as estatísticas do Pedro, DESIGN.md §107)
     if (g.intro) players.newGame(); // (os jogadores no Supabase, §108)
     if (g.intro) {
-      cx.veil = 0;
-      cx.veilGo = false;
-      cx.veilQuad = false;
-      cx.startIntro(); // a cena de acordar começa no preto e abre sozinha (toma o plano preto para si)
+      const acorda = () => {
+        cx.veil = 0;
+        cx.veilGo = false;
+        cx.veilQuad = false;
+        cx.startIntro(); // a cena de acordar começa no preto e abre sozinha (toma o plano preto para si)
+      };
+      // (DESIGN.md §233) O PRÓLOGO EM MURAL, na 1ª vez: o mundo fica no preto e parado enquanto a tela dele risca os quatro quadros; no fim
+      // (ou pulado), a cena de acordar começa como sempre
+      cx.holds++;
+      const tocou = prologo.play(() => {
+        cx.holds = Math.max(0, cx.holds - 1);
+        acorda();
+      });
+      if (tocou) {
+        cx.veil = 1;
+        cx.veilGo = false;
+        cx.veilQuad = true;
+      } else {
+        cx.holds = Math.max(0, cx.holds - 1);
+        acorda();
+      }
     } else if (cx.veil > 0) {
       cx.veilGo = true;
       window.setTimeout(() => g.cap?.(), 700);

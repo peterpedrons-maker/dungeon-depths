@@ -264,6 +264,18 @@ jogando e os relatórios de erro do aparelho dele.
   o enquadramento muda); (4) os murais refeitos no estilo do Contador, junto com a passada de LEGIBILIDADE dos objetos que ensinam palavra
   (o Museu dos Nomes foi o primeiro, `DESIGN.md` §228: «dá para saber o que é só de olhar?»); (5) o prólogo em mural e a seção Conversas no
   caderno; (6) o motor das duas metades; (7) a planta do capítulo 4.
+  **Andamento (19/12):** FEITOS: (1) a câmera lenta (`DESIGN.md` §231: a 5 quadros por segundo o jogo andava a um quarto da velocidade, agora
+  anda na velocidade certa); (2) os seis pensamentos nas cenas do Escrivão (`docs/PENSAMENTOS_CAP1-3.md`: «Era comigo.», «O de lá de cima.»,
+  «Sabia que eu vinha.», «Não gosta que cheguem perto.», «Sempre um passo na frente.», «Não esperou.»), a pergunta do dado de FAZER (q27,
+  depois da Lousa de Giz), a anotação dela («dizer com a mão?») e os sons que faltavam no capítulo 3 (§230); a seção CONVERSAS do caderno
+  (§232). O achado de FAZER saiu do capítulo 4 e veio para o 2 (o relevo no alto do elevador, s9): na praça da cidade o lema vira eco. TAMBÉM FEITOS (19/12, à noite): a grade no chão do Poço, os murais dos capítulos 1 e 2 no traço do Contador (o capítulo 3 não tem mural de
+  figura), a passada de legibilidade (as pegadas do VOCÊ, CASA e SALA, os livros de «Ninguém em Casa») e o relevo de FAZER (§229); e O PRÓLOGO
+  EM MURAL (§233; `docs/PROLOGO_MURAL.md`: «o céu lido · a luz · o boato · a queda», ~40 s, antes da abertura, com pular; no caderno, o
+  capítulo ZERO das Conversas, «Antes da Luz»). FALTAM: o motor das duas metades e a planta do capítulo 4. Do prólogo, para depois: o som
+  (sonoplasta) e o fim «só o círculo fica». Aviso do narrador para a 3ª história do Contador: a estrela NÃO incendeia a Casa (só o clarão),
+  senão contradiz o prólogo.
+  A conferir com o enigmista quando ele passar pelo capítulo 3: o toque de giz do Contador a cada passo contado (s10; ajuda a contar, uma
+  linha em `setHead`); e, do som novo, o dado não comemora mais a cada cravo, conta ou tecla (não era passo certo).
 - **O PRÓLOGO EM MURAL e OS MURAIS DOS FINAIS (Pedro gostou, 18/12):** um prólogo curto (30 a 45 s), mudo, só em glifos, no sistema de desenho
   do Contador, antes do poço: ninguém lê no começo; revisto no caderno depois de aprender a língua, o jogador vê que o jogo contou tudo desde
   o 1º minuto; antecipa imagens que o Contador desenha inteiras depois; pode ser pulado. E, depois do Juiz, uma sequência de mural para cada

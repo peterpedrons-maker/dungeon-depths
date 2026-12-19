@@ -451,11 +451,31 @@ export function createFrame(cx: FrameCtx) {
   let stillPitch = 0;
   const PROBE = import.meta.env.DEV ? ((globalThis as Record<string, unknown>).__probe = (globalThis as Record<string, unknown>).__probe ?? []) as Record<string, number | string>[] : null;
   let pf: Record<string, number | string> = {};
+  // O JOGO NA VELOCIDADE DO RELÓGIO EM MÁQUINA FRACA (DESIGN.md §231). O passo de tempo de um quadro é cortado em 50 ms (para a colisão e as
+  // contas não darem saltos); com isso, abaixo de 20 quadros por segundo o jogo inteiro andava em CÂMERA LENTA (a 8 quadros por segundo, a
+  // 40% da velocidade: o andar, as janelas de tempo dos puzzles, as cenas). Agora, quando um quadro demora mais que 50 ms, a simulação dá
+  // VÁRIOS passos de até 50 ms (no máximo `SUB_MAX`, isto é, velocidade certa até 5 quadros por segundo) e só o último é desenhado. Os passos
+  // a mais só custam as contas do jogo, não o desenho; se as contas sozinhas já comem um terço do quadro, param de alcançar (antes devagar
+  // que travado). Na pausa e na tela de carregamento não há o que alcançar. (`__noCatchUp`, só em desenvolvimento, desliga.)
+  const SUB_MAX = 4;
+  let shadowOwed = false;
   const frame = (now: number) => {
     if (cx.fpsCap > 0 && now - cx.lastDraw < 1000 / cx.fpsCap - 2) return; // limitar quadros (configurações)
+    cx.lastDraw = now;
+    const gap = now - cx.last;
+    if (gap > 50 && cx.last > 0 && cx.mode !== 'load' && ui.menu() !== 'pause' && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__noCatchUp)) {
+      const n = Math.min(SUB_MAX, Math.ceil(gap / 50));
+      const s0 = performance.now();
+      for (let k = n - 1; k >= 1; k--) {
+        step(now - k * 50, false);
+        if (performance.now() - s0 > gap * 0.33) break;
+      }
+    }
+    step(now, true);
+  };
+  const step = (now: number, draw: boolean) => {
     const p0 = performance.now();
     if (PROBE) pf = { room: cx.curRoom };
-    cx.lastDraw = now;
     // pausa e tela de carregamento: o mundo pára (fogo, tempo), só a imagem continua; na tela de carregamento o dado do canto vive (rdt)
     const paused = ui.menu() === 'pause' || cx.mode === 'load';
     const rdt = Math.max(0, Math.min(0.05, (now - cx.last) / 1000));
@@ -1047,11 +1067,15 @@ export function createFrame(cx: FrameCtx) {
         rsDie.copy(worldDie.position);
       }
     }
-    renderer.shadowMap.needsUpdate = roomShadow || cx.shadowsDirty;
+    // (§231) num passo sem desenho, o pedido de refazer sombra fica guardado para o passo que desenha
+    shadowOwed = shadowOwed || roomShadow || cx.shadowsDirty;
+    renderer.shadowMap.needsUpdate = shadowOwed;
+    if (draw) shadowOwed = false;
     if (PROBE) pf.rs = roomShadow ? 1 : 0;
     fxEye.copy(camera.position);
     updateHot(cx.t);
     updateGrade(dt);
+    if (!draw) return; // (§231) um passo a mais de simulação: nada de desenho, de caderno nem de miniatura
     cullNeighbors();
     updateWorld();
     // (bug do Pedro, DESIGN.md §117: tela preta ao abrir o caderno no celular) com o caderno TODO aberto, cobrindo a tela, o mundo atrás só é

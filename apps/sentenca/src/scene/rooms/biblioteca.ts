@@ -22,7 +22,7 @@ import { ARCH_TOP, buildDoor, buildEntrance, CORRIDOR, DH, DW, Kit, LAMP_OFF, la
 import { makeCloth, makeGemNiche, makeTorch, makeWallBoard, type Torch } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
 import { adoptLayers } from '../models';
-import { sketchCanvas } from '../sketch';
+import { muralSize, muralTex, type MuralKind } from '../murais';
 import { glyphsOf } from '../../story/lexicon';
 import { drawGlyph } from '../../book/font';
 import { diaryStore } from '../../story/diary';
@@ -85,37 +85,6 @@ function glyphLine(g: CanvasRenderingContext2D, words: string[], x: number, y: n
     cx += size * 0.5;
   }
 }
-// relevo talhado de uma figura (traço escuro + cal)
-function relief(kind: 'escrivao' | 'sentenca' | 'ler') {
-  return canvasTex(96, 96, (g) => {
-    g.clearRect(0, 0, 96, 96);
-    const line = (pts: number[][], w = 2) => {
-      for (const [col, lw, d] of [['#15110f', w + 2, 1], ['#e9e1cc', w, 0]] as [string, number, number][]) {
-        g.strokeStyle = col;
-        g.lineWidth = lw;
-        g.beginPath();
-        pts.forEach(([x, y], i) => (i ? g.lineTo(x + d, y + d) : g.moveTo(x + d, y + d)));
-        g.stroke();
-      }
-    };
-    if (kind === 'escrivao') {
-      line([[48, 10], [34, 40], [30, 86], [66, 86], [62, 40], [48, 10]]); // o capuz pontudo e o manto
-      line([[42, 34], [44, 34]], 3);
-      line([[52, 34], [54, 34]], 3);
-      line([[62, 56], [80, 66]]); // o braço com a pena
-      line([[80, 66], [86, 58]]);
-    } else if (kind === 'sentenca') {
-      line([[22, 14], [74, 14], [74, 82], [22, 82], [22, 14]]); // o pergaminho
-      for (const y of [28, 40, 52]) line([[30, y], [66, y]], 1);
-      line([[56, 64], [68, 64], [68, 76], [56, 76], [56, 64]]); // o lugar da marca
-    } else {
-      line([[18, 70], [48, 60], [78, 70], [78, 30], [48, 20], [18, 30], [18, 70]]); // um livro aberto
-      line([[48, 20], [48, 60]]);
-      line([[36, 82], [48, 72], [60, 82]]); // dois olhos lendo (o nariz)
-    }
-  });
-}
-
 export function buildBiblioteca(ctx: Ctx): Room {
   const kit = new Kit('crypt');
   const boxes: Box[] = [];
@@ -376,16 +345,18 @@ export function buildBiblioteca(ctx: Ctx): Room {
     // a tábua do índice: «CONDENADO CRIME ?» (nem a Casa sabe qual foi o crime)
     kit.inscribe({ words: ['condenado', 'crime', 'perg'], x: W.cx, y: 2.0, z: W.z1 - 0.025, nx: 0, nz: -1, size: 0.34, age: 0.15, seed: 305, plaque: true });
     // murais com figura: ESCREVER, LER, ESCRIVÃO, SENTENÇA (a figura em cima, a palavra embaixo)
-    const murals: [string, () => THREE.Texture, number][] = [
+    // (§229: refeitos no traço do mural do Contador, `murais.ts`, cada um numa laje de 1,1 m com a faixa de dente de serra; as mesmas quatro
+    // figuras, nos mesmos lugares)
+    const murals: [MuralKind, number][] = [
       // (dois de cada lado da tocha da ala, a 1,6 m ou mais dela: antes a tocha ficava em cima do mural do Escrivão)
-      ['escrever', () => { const c = sketchCanvas('escrever', 8, 40); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; return t; }, -10.0],
-      ['ler', () => relief('ler'), -8.6],
-      ['escrivao', () => relief('escrivao'), -5.4],
-      ['sentenca', () => relief('sentenca'), -4.0],
+      ['escrever', -10.0],
+      ['ler', -8.6],
+      ['escrivao', -5.4],
+      ['sentenca', -4.0],
     ];
-    for (const [word, texFn, z] of murals) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshLambertMaterial({ map: texFn(), transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-      m.position.set(-WX + 0.02, 2.4, z);
+    for (const [word, z] of murals) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(...muralSize(word)), new THREE.MeshLambertMaterial({ map: muralTex(word), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+      m.position.set(-WX + 0.02, 2.5, z);
       m.rotation.y = Math.PI / 2;
       kit.group.add(m);
       kit.inscribe({ words: [word], x: -WX + 0.025, y: 1.6, z, nx: 1, nz: 0, size: 0.32, age: 0.12, seed: 311 + Math.round(z * 3), frame: true });
@@ -875,31 +846,54 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const YOU = { x: 10.3, z: -7 };
   let youSaid = false;
   {
-    const feet = canvasTex(64, 64, (g) => {
-      g.clearRect(0, 0, 64, 64);
-      // duas pegadas de pé descalço, apontando para cima (o Átrio, depois de girada a laje): sola, calcanhar e cinco dedos, em sulco escuro
-      const foot = (cx: number, flip: number) => {
-        g.fillStyle = 'rgba(20, 14, 12, 0.8)';
-        g.beginPath();
-        g.ellipse(cx, 36, 6, 11, flip * 0.08, 0, Math.PI * 2);
-        g.fill();
-        g.beginPath();
-        g.ellipse(cx + flip * 0.5, 50, 5, 6, 0, 0, Math.PI * 2);
-        g.fill();
-        [[-4, 22, 2.2], [-1, 20, 2], [2, 20.5, 1.8], [4.6, 22, 1.6], [6.6, 24.5, 1.4]].forEach(([dx, y, r]) => {
+    // (§229, a passada de legibilidade: as pegadas eram duas manchas escuras de 20 cm numa laje fina. Agora têm o tamanho de museu (36 cm), a
+    // forma de pé (o calcanhar, o arco de dentro, a planta larga, os cinco dedos soltos), o talho com a beira de baixo pegando luz, a pedra
+    // polida e mais clara em volta, de tanto pisarem, e uma poça de luz quente como a dos pedestais. O lugar e o gatilho não mudam.)
+    const feet = canvasTex(96, 96, (g) => {
+      g.clearRect(0, 0, 96, 96);
+      // a pedra gasta em volta das pegadas (pontilhada, mais densa no meio)
+      for (let y = 0; y < 96; y++)
+        for (let x = 0; x < 96; x++) {
+          const d = Math.hypot((x - 48) / 40, (y - 50) / 44);
+          if (d < 1 && ((x * 7 + y * 13) % 11) / 11 > d * d * 1.15) {
+            g.fillStyle = 'rgba(216, 204, 184, 0.16)';
+            g.fillRect(x, y, 1, 1);
+          }
+        }
+      // uma pegada de pé descalço, os dedos para cima (o Átrio, depois de girada a laje); `flip` = -1 o pé esquerdo
+      const foot = (cx: number, flip: number, dy: number) => {
+        const shape = (ox: number, oy: number) => {
           g.beginPath();
-          g.arc(cx + dx * flip, y, r, 0, Math.PI * 2);
+          g.ellipse(cx + ox, 74 + dy + oy, 7, 9, 0, 0, Math.PI * 2); // o calcanhar
           g.fill();
-        });
+          g.beginPath();
+          g.ellipse(cx + flip * 2.2 + ox, 58 + dy + oy, 5.4, 10, flip * -0.1, 0, Math.PI * 2); // o meio do pé (estreito: o arco fica do lado de dentro)
+          g.fill();
+          g.beginPath();
+          g.ellipse(cx + flip * 0.8 + ox, 43 + dy + oy, 9.4, 8.6, flip * 0.12, 0, Math.PI * 2); // a planta
+          g.fill();
+          // os dedos: o dedão do lado de dentro, grande; os outros diminuem para fora
+          [[-6.6, 30, 4.3, 5.2], [0.2, 27.6, 3, 3.6], [5.2, 29.4, 2.7, 3.2], [9.2, 32.6, 2.4, 2.8], [12, 37, 2.1, 2.4]].forEach(([dx, y, rx, ry]) => {
+            g.beginPath();
+            g.ellipse(cx + dx * flip + ox, y + dy + oy, rx, ry, 0, 0, Math.PI * 2);
+            g.fill();
+          });
+        };
+        g.fillStyle = 'rgba(236, 226, 204, 0.55)'; // a beira de baixo do talho, que pega a luz
+        shape(0.8, 1.6);
+        g.fillStyle = 'rgba(16, 12, 11, 0.9)'; // o fundo do talho
+        shape(0, 0);
       };
-      foot(24, -1);
-      foot(40, 1);
+      foot(32, -1, 1);
+      foot(64, 1, -1);
     });
-    kit.box(0.9, 0.03, 0.9, kit.slab, YOU.x, 0.015, YOU.z, false);
-    const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshLambertMaterial({ map: feet, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    feet.generateMipmaps = false;
+    kit.box(1.04, 0.04, 1.04, kit.slab, YOU.x, 0.02, YOU.z, false);
+    const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.96), new THREE.MeshLambertMaterial({ map: feet, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     fm.rotation.set(-Math.PI / 2, 0, Math.PI / 2); // (os dedos para -x: quem pisa olha o Átrio)
-    fm.position.set(YOU.x, 0.032, YOU.z);
+    fm.position.set(YOU.x, 0.042, YOU.z);
     kit.group.add(fm);
+    kit.lightPool(YOU.x, YOU.z, 0.62, 0.045, 0xffc070).opacity = 0.2; // (a luz de peça de museu, como nos pedestais)
     // o nome, talhado no chão na frente da laje, de pé para quem chega do Átrio (o alto da palavra aponta para a laje)
     const g = new THREE.Group();
     g.position.set(YOU.x - 0.75, 0.012, YOU.z);
@@ -925,35 +919,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       boxes.push(mkBox(7, 0, z - 0.25, 10.2, 0.45, z + 0.25));
       rects.push([7, z - 0.25, 10.2, z + 0.25, 0.45]);
     }
-    const muralTex = (kind: number) =>
-      canvasTex(96, 64, (g) => {
-        g.clearRect(0, 0, 96, 64);
-        const br = (x: number, y: number, s = 1) => {
-          g.fillStyle = '#e9e1cc';
-          g.fillRect(x - 6 * s, y, 12 * s, 3 * s);
-          g.fillRect(x - 2 * s, y + 3 * s, 4 * s, 6 * s);
-          g.fillStyle = '#ff9a40';
-          g.fillRect(x - 3 * s, y - 6 * s, 6 * s, 6 * s);
-        };
-        if (kind === 0) for (const x of [18, 38, 58, 78]) br(x, 30); // quatro braseiros
-        if (kind === 1) {
-          // uma mão acende o 2, depois o 1 (o 2 com dois pontos, o 1 com um)
-          br(30, 30);
-          br(66, 30);
-          g.fillStyle = '#e9e1cc';
-          g.fillRect(26, 50, 3, 3);
-          g.fillRect(33, 50, 3, 3);
-          g.fillRect(64, 50, 3, 3);
-          g.fillRect(44, 34, 10, 2);
-          g.fillRect(52, 31, 2, 8);
-        }
-        if (kind === 2) {
-          // um braseiro pequeno com o número QUATRO
-          br(48, 34, 0.7);
-          g.fillStyle = '#e9e1cc';
-          for (const [dx, dy] of [[-8, 0], [8, 0], [-8, 12], [8, 12]]) g.fillRect(48 + dx, 46 + dy, 3, 3);
-        }
-      });
+    // (§229: os três desenhos refeitos no traço do mural do Contador, `murais.ts`, `aula0`..`aula2`: as mesmas contagens e a mesma ordem)
     const exercises: [string[], string, () => boolean][] = [
       [['acender', null as unknown as string, 'brasa'], 'n4', () => false],
       [[null as unknown as string, 'antes', 'n1'], 'n2', () => false],
@@ -961,9 +927,9 @@ export function buildBiblioteca(ctx: Ctx): Room {
     ];
     exercises.forEach(([words, want, locked], k) => {
       const z = -19.6 + k * 2.6;
-      const mat = new THREE.MeshLambertMaterial({ map: muralTex(k), transparent: true, alphaTest: 0.05, emissive: 0xffffff, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-      const mm = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.8), mat);
-      mm.position.set(WX - 0.02, 2.9, z);
+      const mat = new THREE.MeshLambertMaterial({ map: muralTex((['aula0', 'aula1', 'aula2'] as const)[k]), transparent: true, alphaTest: 0.05, emissive: 0xffffff, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      const mm = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.0), mat); // (§229: de 1,2 × 0,8 para 1,5 × 1,0 m, com a mesma beirada de baixo: lá no alto, o desenho pequeno não se lia)
+      mm.position.set(WX - 0.02, 3.0, z);
       mm.rotation.y = -Math.PI / 2;
       kit.group.add(mm);
       kit.inscribe({ words: words.map((w) => w ?? null) as string[], x: WX - 0.025, y: 2.25, z, nx: -1, nz: 0, size: 0.22, age: 0.15, seed: 351 + k });
@@ -982,45 +948,12 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const BZ = WINGS.aula[1] - 0.02;
   kit.solid(new THREE.Box3(new THREE.Vector3(6.9, 1.45, BZ - 0.3), new THREE.Vector3(10.95, 1.85, BZ + 0.02))); // (os blocos trocáveis, puxados ou não: §124)
   {
-    const sk: Record<string, 'porta' | 'livro' | 'escrever' | 'abrir'> = { porta: 'porta', livro: 'livro', chave: 'abrir', sino: 'escrever' };
     SLOT_WORDS.forEach((w, k) => {
       const x = 7.2 + k * 1.15;
-      let tex: THREE.Texture;
-      if (w === 'chave' || w === 'sino')
-        tex = canvasTex(40, 40, (g) => {
-          g.strokeStyle = '#e9e1cc';
-          g.lineWidth = 2;
-          if (w === 'chave') {
-            g.beginPath();
-            g.arc(12, 20, 6, 0, Math.PI * 2);
-            g.moveTo(18, 20);
-            g.lineTo(34, 20);
-            g.moveTo(28, 20);
-            g.lineTo(28, 26);
-            g.moveTo(33, 20);
-            g.lineTo(33, 25);
-            g.stroke();
-          } else {
-            g.beginPath();
-            g.moveTo(20, 6);
-            g.lineTo(20, 10);
-            g.moveTo(10, 30);
-            g.quadraticCurveTo(12, 10, 20, 10);
-            g.quadraticCurveTo(28, 10, 30, 30);
-            g.lineTo(10, 30);
-            g.moveTo(18, 34);
-            g.lineTo(22, 34);
-            g.stroke();
-          }
-        });
-      else {
-        const t = new THREE.CanvasTexture(sketchCanvas(sk[w], 8, 40));
-        t.magFilter = THREE.NearestFilter;
-        t.minFilter = THREE.NearestFilter;
-        tex = t;
-      }
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.05 }));
-      m.position.set(x, 2.6, BZ);
+      // (§229: os quatro desenhos refeitos no traço do mural do Contador, `murais.ts`: a porta, o livro, a chave e o sino, como as peças do Museu)
+      const tex = muralTex(w as MuralKind);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.05 })); // (§229: de 0,7 para 0,9 m)
+      m.position.set(x, 2.65, BZ);
       m.rotation.y = Math.PI;
       kit.group.add(m);
       // o bloco embaixo do desenho (pedra com o glifo; trocável)
@@ -1155,6 +1088,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   scribe.group.scale.setScalar(0.92);
   kit.group.add(scribe.group);
   let scribeGone = false;
+  let scribeThink = 0; // (o pensamento de quando ele some: conta meio segundo)
   // ══ (capítulo 2) A CENA DO GIZ, no 2º andar (DESIGN.md §135, `bibGiz.ts`) ══
   const giz = CAP2
     ? cenaDoGiz(kit, ctx, {
@@ -1404,8 +1338,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
           lampFlame.visible = false;
           lampLight.intensity = 0;
           ctx.sfx('burnout');
+          scribeThink = 0.5; // (narrador, 19/12) meio segundo depois, com o escuro já assentado; só aqui, nunca no sumiço da cena do giz
         }
       }
+      if (scribeThink > 0 && (scribeThink -= dt) <= 0) ctx.say([{ who: 'thought', text: Tr('Sabia que eu vinha.', 'He knew I was coming.', 'Él sabía que yo venía.') }], { block: false });
     },
     skip() {},
     isSolved: () => true,

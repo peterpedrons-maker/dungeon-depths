@@ -396,17 +396,17 @@ cap. 2, p26, Varanda, p30, p33), o capítulo 4 não soma nenhuma força 1 nova p
 ### E3. A linha do tempo
 | cap. (sala aprox.) | onde | o que se vê | fala (glifos) | força |
 |---|---|---|---|---|
-| 1 (1) | O Poço (existe) | na mureta, de baixo; solta o dado | `voce viver perg` · `eu dar dado` · `voce ler` | 0 |
-| 1 (5) | janela dos Nichos (existe) | anda na galeria do outro lado; vira o capuz um instante | | 0 |
-| 1 (11) | escritório da Biblioteca (existe) | escreve de costas, como a p14; a lamparina apaga | | 0 (desorienta) |
-| 1 (15) | Galeria (existe) | sentado, escreve; some; deixa uma marca de giz fresca: o 5º risco de um grupo de cinco | | 1 |
+| 1 (1) | O Poço (existe) | na mureta, de baixo; solta o dado. Pensamento, depois das três falas: «Era comigo.» (força 0; `docs/PENSAMENTOS_CAP1-3.md`) | `voce viver perg` · `eu dar dado` · `voce ler` | 0 |
+| 1 (5) | janela dos Nichos (existe) | anda na galeria do outro lado; vira o capuz um instante. Pensamento, antes de o capuz virar: «O de lá de cima.» (só o reconhece; força 0) | | 0 |
+| 1 (11) | escritório da Biblioteca (existe) | escreve de costas, como a p14; a lamparina apaga. Pensamento, quando a lamparina apaga: «Sabia que eu vinha.» (força 0; desorienta junto com a p14) | | 0 (desorienta) |
+| 1 (15) | Galeria (existe) | de pé, debruçado no banco do fundo, escreve; some; deixa uma marca de giz fresca: o 5º risco de um grupo de cinco. Pensamento, quando ele some: «Não gosta que cheguem perto.» (fala dele, não do banco nem do risco; força 0, não sobe a cena) | | 1 |
 | 2 (9) | 2º andar da Biblioteca | **de perto**; escreve a premissa e dá o giz | `eu escrever sentenca` · `voce ler sentenca perg` · `eu esperar voce` | 0 (promessa de reencontro) |
-| 2 (15) | um salão de pesos, do alto (A Balança que Fala, na borda alta) | escreve um título a giz (ESCREVER) em cima de uma porta à frente e vai; a legenda da sala, ao mesmo tempo, é «Iguais por fora.» (dos cestos; relida depois da nota, do manto; conferida com a máquina nova da s15, as cordas cruzadas, em 06/12: continua 1, DESIGN.md §166.2) | | 1 |
+| 2 (15) | um salão de pesos, do alto (A Balança que Fala, na borda alta) | escreve um título a giz (ESCREVER) em cima de uma porta à frente e vai; a legenda da sala, ao mesmo tempo, é «Iguais por fora.» (dos cestos; relida depois da nota, do manto; conferida com a máquina nova da s15, as cordas cruzadas, em 06/12: continua 1, DESIGN.md §166.2). Pensamento, quando ele termina o título e vai: «Sempre um passo na frente.» (fala do caminho, não do que ele escreve; força 0, não sobe a cena) | | 1 |
 | 2 (16) | O Fio Pesado, segredo perto da entrada (longe da borda do Escrivão, que é da s15) | a folha p26, «Digo o meu nome em voz alta quando acordo, para não perder. / Sei que começava com»: sozinha, o VOCÊ sem nome, como o jogador; relida depois da nota («Perco uma letra por»), o português indo embora. Nada dela junto do Escrivão (no jogo, 05/12) | | 1 |
 | 3 (5) | a galeria longa de eco (A Varanda) | do outro lado, escrevendo; o Eco repete o último traço: riscos de cinco. Pensamento do jogador: «Ele de novo.» (só o reconhece de antes; força 0, não sobe a cena) | | 1 |
 | 3 (7) | Arrepio, a folha p30 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Achei a minha letra numa parede. Não lembro de ter escrito.»: relida depois da nota, a letra dela que ela não lembra de ter escrito, e o Escrivão que escreve a giz nas paredes; antes, a explicação fácil é a 1ª passagem dela («de novo», o relato). A legenda da sala, «Corrente de ar.», desfaz o arrepio a seco | | 1 |
-| 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima | | 0 |
-| 3 (14) | Sempre Embaixo da Luz, a folha p33 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. Era só um bom dia.»: sozinha, o eco do poço; o «bom dia» a separa da fala dele que acabou de ecoar ali (sem ele, seria força 2). Relida depois da nota, a voz que repete a dela pode ser a dela. O pensamento «Nem parou.», quando ele some, saiu na revisão de 15/12 (§220): a sala fica sem pensamento | | 1 |
+| 3 (14) | um poço de eco | só a voz: o eco de uma fala dele chega antes dele (`voce ler perg`), e ele passa lá em cima. Pensamento, quando ele some no portal (só se o jogador olhou para a ponte): «Não esperou.» (força 0; não fala da voz, para não encostar na p33) | | 0 |
+| 3 (14) | Sempre Embaixo da Luz, a folha p33 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. Era só um bom dia.»: sozinha, o eco do poço; o «bom dia» a separa da fala dele que acabou de ecoar ali (sem ele, seria força 2). Relida depois da nota, a voz que repete a dela pode ser a dela. O pensamento «Nem parou.», quando ele some, saiu na revisão de 15/12 (§220); desde 19/12 o lugar dele é de «Não esperou.» (a linha de cima), que não fala de voz nem de som, de propósito | | 1 |
 | 4 (10) | a cidade (não é o Escrivão; o Contador, pela decisão de 16/12) | o Contador conta os moradores; um eco é chamado e ele recomeça; conta a si mesmo e fecha a conta. Nada dela | (cabeça) `n5 n5` · `n1 n0 n0` | 0 |
 | 4 (12) | o Arquivo na rocha: **o encontro** (16/12; `docs/ROTEIRO_CENAS_4-7.md` C4.6) | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; senta e **encara** o jogador; a chave à vista; o dado olha muito tempo e fica quieto. «Ouvir»: ela estende a mão e pede o dado. **Entregou:** segura o dado, olha uma face lisa, o põe no degrau (não na mão dele), vai à frente pelo caminho. **Não entregou:** baixa a mão, some entre os nichos. Nas duas, escapa «cuidado» no idioma do jogador, e ela apaga. Pensamentos de reação, força 0 («O que será que ele quer?», «A mesma mão que soltou o dado, lá no poço.», «Essa eu li. Ou achei que li.») | `voce dar dado perg` · (entregou) `eu escrever antes` · `eu esperar voce depois` + «cuidado» · (não) `eu esperar` + «cuidado» | **3** (o teto; nenhuma outra pista perto dela no capítulo) |
 | 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
@@ -648,7 +648,8 @@ folhas muda.
   **Os textos das salas 14 a 16 (narrador, 14/12; `DESIGN.md` §214 a §216):** legendas «Tudo acaba aqui embaixo.» (s14: a água, a luz, os pedaços
   da ponte e ele), «Saíram todos.» (s15: o fio da casa do capítulo, conversa com o nome; era «Ninguém em casa.», o nome da s8 na tela, trocada na revisão de
   15/12) e «Úmido até os ossos.» (s16: o clima no corpo, como o
-  nome); pensamentos «Nem parou.» (s14; saiu na revisão de 15/12, §220: o «Nem…» já tinha aparecido demais no capítulo) e «Desta vez, a luz
+  nome); pensamentos «Nem parou.» (s14; saiu na revisão de 15/12, §220: o «Nem…» já tinha aparecido demais no capítulo; desde 19/12, no mesmo
+  ponto, «Não esperou.», a reação pedida pela regra de 16/12: E3 e `docs/PENSAMENTOS_CAP1-3.md`) e «Desta vez, a luz
   veio.» (s15, quando a porta sobe, depois de aceito: o fio da luz, «Luz, lá no fim. Longe demais.» e «Agora a luz está perto. O chão, não.»).
   **Os textos das salas 9 a 11 (narrador, 13/12; `DESIGN.md` §208):** legendas «Nem cá, nem lá.» (s9), «Deixaram a luz acesa.» (s10), «Lá
   embaixo, umas luzes.» (s11); pensamentos «Acaba no meio. Como as frases dela.» (s9, na ponta do pilar, diante do vão), «Parece contente de me
@@ -673,7 +674,8 @@ folhas muda.
   ALGUÉM: a frase vira a dele. Segredo atrás dela: a lei perdida, `julgar igual lancar conf` («JULGAR IGUAL LANÇAR CONFIRMADO»), a 2ª aparição de
   LANÇAR, e a folha dela que a descreve (G4).
 - **s10, respiro 2: a cidade dos que ficaram** (a ideia do Pedro, «um respiro pode ser uma pequena cidade de ecos»): ecos de Contáveis repetindo o
-  dia a dia, a mesa de lance vazia embaixo de um furo, os achados de ELE e de FAZER. **O Contador conta os moradores** (decisão do Pedro, 16/12):
+  dia a dia, a mesa de lance vazia embaixo de um furo, o achado de ELE e o lema `dizer igual fazer` no muro da praça (eco: FAZER já foi ensinado no
+  cap. 2, s9; K2). **O Contador conta os moradores** (decisão do Pedro, 16/12):
   nunca fecha a conta, porque um eco é chamado e some; até que conta a si mesmo (`n5 n5` → `n1 n0 n0`). Quem são os moradores (os Contáveis
   chamados que cumpriram e ficaram) é **proposta para o Pedro** (D1). Roteiro: `docs/ROTEIRO_CENAS_4-7.md` C4.5.
 - **s11 a s13:** em s12, **o Arquivo na rocha:** centenas de tábuas «... VOCÊ CONDENADO CONFIRMADO» (os que cumpriram), algumas com DE NOVO, umas
@@ -976,7 +978,7 @@ A história nunca trava um puzzle.
   | JULGAR | título do Tribunal (cap. 1, "depois"); a lei perdida (cap. 4) | no cap. 2 ou 3: um mural com a balança e o dado | 7 → 2 ou 3 |
   | LANÇAR (= IR + DADO) | os segredos dos caps. 3 e 4; o final secreto | as três demonstrações já previstas (F7) | 2 → 3 (o capítulo em que se vê pela 1ª vez) |
   | VIDA | «VOCÊ VIVER ?» se lê no cap. 6 | o achado no caminho do cap. 6 (já previsto) | 6 (fica) |
-  | FAZER | título das Gangorras (cap. 2, s6; "depois": a porta agora pede DIZER, `DESIGN.md` §174.2) | hoje só o segredo do Fio (cap. 1, opcional); falta um achado forte antes do cap. 5 (o lema «DIZER IGUAL FAZER» de uma folha, já previsto no segredo do Fio) | 2 → o do achado |
+  | FAZER | título das Gangorras (cap. 2, s6; "depois": a porta agora pede DIZER, `DESIGN.md` §174.2) | **o relevo `dizer` · `igual` · `fazer` no alto do elevador (cap. 2, s9, A Volta à Biblioteca)**, da série dos relevos do capítulo: um braseiro aceso no meio, o vulto que fala de um lado, o que estende o braço do outro; rótulos sem marca e sem moldura, como o mural da PENA. Reforço: a pergunta do dado `q27`, no corredor depois da s13. Não é folha (canal fraco, e o orçamento do cap. 2 está cheio). O segredo do Fio (cap. 1, opcional) continua mostrando o glifo antes; o lema no muro da praça e a p37 (cap. 4) são o eco, não o ensino (19/12, `docs/PENSAMENTOS_CAP1-3.md` §4) | 2 (fica) |
 
   Quem decide o lugar exato de cada achado é o `enigmista` (e o `narrador` escreve os papéis), conferindo com `tools/verify_vocabulario.mjs`.
 

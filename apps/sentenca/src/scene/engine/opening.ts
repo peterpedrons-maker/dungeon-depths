@@ -315,6 +315,8 @@ export function createOpening(cx: OpeningCtx) {
               { who: 'escrivao', glyphs: ['voce', 'viver', 'perg'] },
               { who: 'escrivao', glyphs: ['eu', 'dar', 'dado'] },
               { who: 'escrivao', glyphs: ['voce', 'ler'] },
+              // (narrador, 19/12, docs/PENSAMENTOS_CAP1-3.md) a 1ª ligação com quem escreve: ele não entende o que foi dito, só para quem foi
+              { who: 'thought', text: T('Era comigo.', 'That was meant for me.', 'Era conmigo.') },
             ],
             { block: true, onEnd: () => go(6) },
           );

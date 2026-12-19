@@ -888,6 +888,90 @@ if want('trib_chama'):
     snap = lambda t0: fade(rd(p('fire-1.wav'), t0 - 0.006, 0.07, 'highpass=f=1200,lowpass=f=7000'), 0.002, 0.04)
     wr(cut(mix((nrm(breath), 0, 0), (nrm(snap(0.509)), 0.3, -17), (nrm(snap(0.798)), 0.62, -20)), 1.1, 0.3), 'trib_chama', peak=-3)
 
+# ══ 15ª leva: OS SONS QUE FALTAVAM NO CAPÍTULO 3 (as salas 6 a 11 e o alçapão do atalho; DESIGN.md §230) ═══════════════════════════════
+# Nada novo para baixar: madeira, ferro e pedra das levas 1, 2, 5 e 9 (rubberduck, Kenney, qubodup, bart, bmaczero, blacklodgegames,
+# themightyglider). Cinco arquivos; o resto do que faltava nas salas são misturas, no motor, de arquivos que já estavam em public/audio.
+# Os de DUAS PARTES (armario, ferro_lingua, alcapao) trazem a 2ª parte mais adiante no mesmo arquivo: o motor toca cada trecho na hora dele.
+def shape(x, pts):
+    """um envelope desenhado à mão: pts = [(t em s, ganho)], em linha reta de um ponto ao outro"""
+    return (x * np.interp(np.arange(len(x)) / SR, [a for a, _ in pts], [b for _, b in pts])).astype(np.float32)
+
+
+# A PORTA DA CASA (s8, «Ninguém em Casa»; ~2 s): a folha de madeira com cravos gira para dentro em 1,6 s (devagar, depressa, devagar, como na
+# sala). O trinco levanta (Kenney), a madeira cede no batente (a porta da Kenney, só o grave), as dobradiças rangem do começo ao fim (as duas
+# portas que rangem do 100 CC0 SFX do rubberduck, mais lentas: uma porta pesada), seguindo a velocidade da folha, e ela encosta na parede de
+# dentro (madeira em pedra, baixo). É a única porta de madeira do jogo: não pode soar como a laje de pedra
+if want('porta_casa'):
+    T, U = 0.1, 1.6
+    lift = fade(trim(rd(K + '/metalLatch.ogg', af=rate(0.62, 'lowpass=f=5000')), -25), 0, 0.08)
+    give = fade(trim(rd(K + '/doorOpen_1.ogg', af=rate(0.8, 'lowpass=f=1800,highpass=f=50')), -25), 0, 0.2)[:int(0.45 * SR)]
+    n = int((U - T) * SR)
+    u = np.linspace(0, 1, n)
+    speed = np.maximum((6 * u * (1 - u)) ** 0.7, 0.1) * np.interp(u, [0, 0.05, 0.93, 1], [0, 1, 1, 0])
+    cr1 = rmsn(rd(C1 + '/door_01.ogg', 0.5, None, rate(0.78, 'highpass=f=120,lowpass=f=4200'))[:n]) * speed
+    cr2 = rmsn(rd(C1 + '/door_02.ogg', 0.4, None, rate(0.66, 'highpass=f=100,lowpass=f=3000'))[:n]) * speed
+    bump = fade(atk(rd(WM + '/wood_close_01.ogg', af=rate(0.7, 'lowpass=f=1100,highpass=f=50'))), 0, 0.15)
+    wr(cut(mix((nrm(lift), 0, -9), (nrm(give), 0.01, -7), (nrm(cr1), T, 0), (nrm(cr2), T, -7), (nrm(bump), U + 0.02, -10)), 2.05, 0.3),
+       'porta_casa', peak=-3)
+# A PORTINHA DE UM ARMÁRIO (s8; duas partes): em 0, ela ABRE (~0,7 s): a dobradiça pequena range (o rangido da Kenney e o da madeira do
+# rubberduck); em 0,9 s, ela FECHA (~0,3 s): madeira em madeira, um toque seco e baixo. Os vizinhos a abrem e fecham o dia inteiro: curta e mansa
+if want('armario'):
+    cr = fade(trim(rd(K + '/creak2.ogg', af=rate(0.85, 'highpass=f=250,lowpass=f=5000')), -30), 0.01, 0.2)[:int(0.7 * SR)]
+    sq = fade(trim(rd(WM + '/wood_squeak_02.ogg', af=rate(0.8, 'highpass=f=300,lowpass=f=5000')), -30), 0.02, 0.15)
+    opn = cut(mix((nrm(cr), 0, 0), (nrm(sq), 0.3, -10)), 0.75, 0.2)
+    tap = fade(atk(rd(WM + '/wood_close_02.ogg', af=rate(1.05, 'lowpass=f=3200,highpass=f=90'))), 0, 0.12)[:int(0.3 * SR)]
+    knock = fade(atk(rd(WM + '/wood_hit_08.ogg', af=rate(0.9, 'lowpass=f=2000'))), 0, 0.1)[:int(0.25 * SR)]
+    cls = cut(mix((nrm(tap), 0, 0), (nrm(knock), 0.004, -8)), 0.32, 0.12)
+    wr(mix((nrm(opn), 0, -2), (nrm(cls), 0.9, 0)), 'armario', peak=-3)
+# A LÍNGUA DE FERRO (s9, «Pela Metade»; duas partes): em 0, a barra CORRE na boca do pilar (~1 s: o motor a toca um pouco mais depressa na
+# volta, 0,8 s): ferro raspando em ferro e em pedra (as raspagens da garagem de bart, mais lentas e sem o agudo) com o peso da barra por baixo
+# (o ferro arrastado, só o grave); em 1,2 s, ela PARA (~0,4 s): a trava de bmaczero, um ferro batido curto do rubberduck e o grave do pilar
+if want('ferro_lingua'):
+    L = 1.0
+    n = int(L * SR)
+    bar = level(rd(wsh('scrape3'), 0.3, None, rate(0.66, 'highpass=f=140,lowpass=f=3200'))[:n], 0.3, 0.6)
+    gd = rd(wsh('quiet scrape'), 1.0, 1.2, rate(0.6, 'highpass=f=100,lowpass=f=2400'))[:n]
+    mass = rd(wsh('dragging metal'), 4.0, 1.0, rate(0.6, 'lowpass=f=800,highpass=f=35'))[:n]
+    e = [(0, 0), (0.05, 1), (0.8, 0.85), (L, 0)]
+    slide = mix((shape(nrm(bar), e), 0, 0), (shape(nrm(gd), e), 0, -5), (shape(nrm(mass), e), 0, -5))
+    clk = fade(atk(rd(MB('clank1'), af=rate(0.78, 'highpass=f=90,lowpass=f=5000'))), 0, 0.2)
+    rng = fade(atk(rd(WM + '/metal_hit_03.ogg', af=rate(0.7, 'highpass=f=200,lowpass=f=3500'))), 0, 0.25)
+    body = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=300')), 0.003, 0.2)[:int(0.3 * SR)]
+    stop = cut(mix((nrm(clk), 0, 0), (nrm(rng), 0.004, -9), (nrm(body), 0, -12)), 0.4, 0.2)
+    wr(mix((nrm(slide), 0, -3), (nrm(stop), 1.2, 0)), 'ferro_lingua', peak=-3)
+# UMA CONTA DO ÁBACO (s10, «Fique à Vontade»; ~0,3 s): a conta de madeira corre na vareta de ferro (um fio de raspagem, quase nada) e bate nas
+# vizinhas (dois toques de madeira dura do rubberduck, mais agudos: contas pequenas). Igual para qualquer conta
+if want('conta'):
+    run = fade(rd(wsh('quiet scrape'), 2.0, 0.12, rate(1.5, 'highpass=f=1200,lowpass=f=7000')), 0.01, 0.03)
+    tok = fade(atk(rd(WM + '/wood_hit_03.ogg', af=rate(1.2, 'highpass=f=300,lowpass=f=6000')), 0.002), 0, 0.12)[:int(0.22 * SR)]
+    tok2 = fade(atk(rd(WM + '/wood_hit_06.ogg', af=rate(1.3, 'highpass=f=300,lowpass=f=5000')), 0.002), 0, 0.1)[:int(0.18 * SR)]
+    wr(cut(mix((nrm(run), 0, -16), (nrm(tok), 0.07, 0), (nrm(tok2), 0.105, -7)), 0.32, 0.1), 'conta', peak=-3)
+# O ALÇAPÃO DO ATALHO (a torre da s10 → o poço do contrapeso da Volta à Biblioteca; duas partes, nos tempos da tampa em c2elevador.ts). Em 0, o
+# FERROLHO corre (0 a 0,35 s: o ferrolho enferrujado de bmaczero, o ferro abrindo do rubberduck, o fim do curso) e a TAMPA SOBE (0,45 a 1,55 s,
+# depressa no começo e cada vez mais devagar: a dobradiça pesada de qubodup, quase uma oitava abaixo, e a porta de ferro de themightyglider, só
+# o grave; uns grãos caem da beira). Em 1,9 s, a tampa BATE EM PÉ (~1 s): a chapa de ferro grossa no batente (a pancada de ferro do rubberduck,
+# mais grave; o metal longo de bart, que morre depressa; o metal surdo de blacklodgegames), o peso, as ferragens estremecendo e o pó
+if want('alcapao'):
+    bolt = fade(trim(rd(MB('squeakyclick2'), af=rate(0.72, 'highpass=f=120,lowpass=f=5000')), -30), 0.01, 0.12)[:int(0.4 * SR)]
+    rasp = fade(rd(WM + '/metal_open_01.ogg', 0, 0.3, rate(0.75, 'highpass=f=150,lowpass=f=4000')), 0.005, 0.15)
+    home = fade(atk(rd(MB('lightclunk2'), af=rate(0.75, 'lowpass=f=3500,highpass=f=100'))), 0, 0.1)
+    n = int(1.1 * SR)
+    u = np.linspace(0, 1, n)
+    sp = np.maximum((1 - u) ** 1.2, 0.1) * np.interp(u, [0, 0.06, 0.94, 1], [0, 1, 1, 0])
+    groan = rmsn(rd(f'{DSET}/qubodup-DoorOpen07.ogg', 0.0, None, rate(0.52, 'highpass=f=70,lowpass=f=2600'))[:n]) * sp
+    iron = rmsn(np.resize(rd(p('iron_door_0.ogg'), 0, None, rate(0.6, 'highpass=f=50,lowpass=f=1500')), n)) * sp
+    grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_06.ogg', af='highpass=f=500,lowpass=f=6000')), 0, 0.12)
+    A = cut(mix((nrm(bolt), 0, 2), (nrm(rasp), 0.02, -4), (nrm(home), 0.3, -3), (nrm(groan), 0.45, -2), (nrm(iron), 0.45, -8), (nrm(grit), 0.8, -24)), 1.7, 0.15)
+    ring = atk(rd(CL(6), af=rate(0.72, 'highpass=f=80,lowpass=f=2600')), 0.003)[:int(0.95 * SR)]
+    ring = (ring * np.exp(-np.arange(len(ring)) / SR / 0.3)).astype(np.float32)
+    slam = fade(atk(rd(WM + '/metal_slam_01.ogg', af=rate(0.6, 'lowpass=f=2400,highpass=f=40'))), 0, 0.3)
+    dull = fade(atk(rd(M27('dull_metal_collision_11'), af=rate(0.7, 'lowpass=f=3000,highpass=f=80')))[:int(0.8 * SR)], 0, 0.4)
+    mass = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=420'))[:int(0.3 * SR)], 0, 0.15)
+    bars = fade(trim(rd(MB('rattle1'), af=rate(0.75, 'highpass=f=250,lowpass=f=4500')))[:int(0.5 * SR)], 0, 0.25)
+    dust = fade(trim(rd(f'{BF}/bfh1_rock_falling_04.ogg', af='highpass=f=500,lowpass=f=6000')), 0, 0.2)
+    Bt = cut(mix((nrm(slam), 0, 0), (nrm(ring), 0, -5), (nrm(dull), 0.003, -6), (nrm(mass), 0, -7), (nrm(bars), 0.03, -17), (nrm(dust), 0.12, -24)), 1.0, 0.4)
+    wr(mix((nrm(A), 0, -4), (nrm(Bt), 1.9, 0)), 'alcapao', peak=-3)
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 60),          # C2..C4  graves longos

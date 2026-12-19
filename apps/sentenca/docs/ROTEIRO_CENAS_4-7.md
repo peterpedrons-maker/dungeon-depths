@@ -229,11 +229,12 @@ do Poço, vista do fundo: D5). Têm de parecer **muito fundos**:
   último dia comum lá fora, até o chamado: o sumiço é a hora em que o VOCÊ o alcançou.
 - **O jogador:** anda, olha, escreve a giz perto de um eco: escrevendo NOME ou QUEM, o eco mostra os pontos do braço dele (o nome de um Contável é o
   padrão dele). Um eco lê o que ele escreve e o leva a um canto escondido: a **gema 3** (eco e giz) **[ENIGMISTA]**.
-- **Os achados de palavra aqui:**
+- **O achado de palavra aqui, e um eco:**
   - **ELE**: na mesa da família de uma das casas, o padrão de um ao lado do padrão do outro, com uma figura que aponta (MUNDO §12). Léxico 3 → 4.
     Precisa estar lido antes do «EU LEMBRAR ELE» (cap. 5, s8).
-  - **FAZER**: num muro da praça, o lema `dizer igual fazer`, com a figura (uma mão escreve, a outra faz). Léxico 2 → 4 (K2: o achado forte que
-    faltava).
+  - **O lema, como eco** (19/12): num muro da praça, `dizer igual fazer`, com a figura (uma mão escreve, a outra faz). **Não é mais o achado de
+    FAZER:** a palavra é ensinada no cap. 2 (o relevo do alto do elevador, s9; `docs/PENSAMENTOS_CAP1-3.md` §4) e fica no capítulo 2 do léxico.
+    Quem chega à praça já lê o lema, e vê os ecos fazendo o dia inteiro.
 - **O Contador (decisão 4):** desenhado no muro claro de uma casa virada para a praça. Conta os moradores: a cabeça sobe de um em um enquanto ele
   olha a cidade. Quando chega a `n5 n5` (trinta e cinco), um eco some no meio do gesto; a cabeça cai para `n5 n4`, o desenho se agita (um risco
   borrado de irritação), ele recomeça. Depois de umas voltas, para em `n5 n5`, olha em volta, baixa a cabeça para o próprio peito (os grupos de
@@ -256,14 +257,15 @@ do Poço, vista do fundo: D5). Têm de parecer **muito fundos**:
 
   Nenhum pensamento quando um eco some (o silêncio narra).
 - **As folhas da cidade (segredos):**
-  - **p37** (perto da s10, num beco atrás do muro do lema; o achado de FAZER, dela; ela lê pela metade):
+  - **p37** (perto da s10, num beco atrás do muro do lema; ela lê o lema pela metade. O texto não muda; desde 19/12 o jogador já lê FAZER
+    quando a acha, e por isso vê onde ela erra):
 
     | pt | en | es |
     |---|---|---|
     | Numa parede, três símbolos e um desenho: uma mão escreve, a outra faz. / O do meio eu sei, é o da balança. / Os outros dois, acho que são a mesma coisa. | On a wall, three symbols and a drawing: one hand writes, the other does. / The middle one I know. The scale. / The other two, I think they're the same thing. | En una pared, tres símbolos y un dibujo: una mano escribe, la otra hace. / El del medio lo sé, el de la balanza. / Los otros dos, creo que son lo mismo. |
 
     Medida: 13 / 12 / 13. **Erro plantado, de leve:** DIZER e FAZER são símbolos diferentes; a intuição dela, que são a mesma coisa, é o que o lema
-    diz. Força 0.
+    diz. Força 0. Combina com a anotação dela no dicionário, em FAZER: «dizer com a mão?» (`HER_NOTES`, 19/12).
   - **p38** (dentro de uma das casas, embaixo da mesa da família):
 
     | pt | en | es |
@@ -271,7 +273,7 @@ do Poço, vista do fundo: D5). Têm de parecer **muito fundos**:
     | Os daqui têm pontinhos no braço, cada um de um jeito. / Acho que é o nome. / Olhei os meus braços. Só pintas. Nome nenhum. | The ones here have dots on their arms, each one different. / I think it's the name. / I checked my arms. Just freckles. No name. | Los de aquí tienen puntitos en el brazo, cada uno distinto. / Creo que es el nombre. / Miré mis brazos. Solo lunares. Ningún nombre. |
 
     Medida: 12 / 12 / 12. Certa (MUNDO §4). O fio do nome, sem tocar no Escrivão. Força 0.
-- **Força da sala:** 0. **Prepara:** ELE (cap. 5); FAZER; o Cumprir (os que ficaram), sem empurrar (a cidade é bonita e é um laço que não acaba).
+- **Força da sala:** 0. **Prepara:** ELE (cap. 5); o Cumprir (os que ficaram), sem empurrar (a cidade é bonita e é um laço que não acaba).
 
 ### C4.6 · s12 · o Arquivo na rocha e o encontro · caminho · **a cena do capítulo**
 **Recomendação:** o encontro pedido pelo Pedro acontece **no próprio Arquivo**, como a 2ª metade da cena que já estava prevista. Assim o capítulo
@@ -782,7 +784,8 @@ Medida: 9 / 11 / 10. O dado quer pousar (B7); relê a p12. Não diz qual fim, n�
 
 ## 5. As perguntas do dado (caps. 4 a 6)
 Na numeração livre seguinte (a q18, SEMPRE/NUNCA do cap. 3, continua reservada). As opções vão no idioma do jogo, sem explicação (K1). **Nunca
-uma pergunta sobre LANÇAR.**
+uma pergunta sobre LANÇAR.** (A **q27** já tem dono e é do capítulo 2: FAZER, no corredor depois da Lousa de Giz, `docs/PENSAMENTOS_CAP1-3.md`
+§4.5; a próxima livre daqui é a q28.)
 
 | id | palavra | quando | certa | erradas (pt) | en | es |
 |---|---|---|---|---|---|---|
@@ -887,7 +890,7 @@ Os pensamentos de reação do jogador nessas cenas (0.6) são todos força 0 ant
 
 ## 9. Pendências
 - **Léxico** (nenhuma palavra nova; só capítulos que mudam com os achados): DAR 4 (o achado é o gesto da s12, ou um anterior do `enigmista`); ELE 3
-  → 4 e FAZER 2 → 4 (a cidade); FOGO 1 → 5; IR 5; CONDENADO 7 → 6; VIDA 6. ABAIXO não foi usada no encontro (ficaria uma 2ª palavra nova na cena).
+  → 4 (a cidade); FAZER fica no 2 (19/12: o achado passou para o cap. 2, s9); FOGO 1 → 5; IR 5; CONDENADO 7 → 6; VIDA 6. ABAIXO não foi usada no encontro (ficaria uma 2ª palavra nova na cena).
   Cada capítulo ganha o seu `verify_c4_vocabulario` (e seguintes) quando for ao código.
 - **[ENIGMISTA]:** o lugar exato da cena do Arquivo fora do puzzle; os achados de DAR (se vier antes da s12), ESCOLHER, FOGO, IR, CONDENADO e VIDA; as
   gemas (C10, C11, C12 e as outras); os ecos como peça.
@@ -900,21 +903,26 @@ Os pensamentos de reação do jogador nessas cenas (0.6) são todos força 0 ant
 
 ---
 
-## 10. Para depois: reações nas cenas do Escrivão já existentes (capítulos 1 a 3)
-**Só a lista; nada mudou no jogo** (o Pedro disse que fica para depois). A regra de 16/12 (0.6) aplicada às cenas que já existem: onde cabe um
-pensamento de reação, qual, e por que não sobe a força. Antes da nota, todas só reconhecem a figura (força 0). Ao fazer, conferir o tempo de tela
-de cada cena (§30) e que nenhum pensamento novo caia no passo-chave de um puzzle.
+## 10. As reações nas cenas do Escrivão já existentes (capítulos 1 a 3): FEITO (19/12)
+**No jogo desde 19/12. O documento delas é `docs/PENSAMENTOS_CAP1-3.md`** (a cena, o arquivo, o momento, a condição e o porquê de cada linha). A
+lista que estava aqui (16/12) foi conferida cena a cena no código, e quatro das seis propostas mudaram; ficam só as linhas finais. Todas são
+força 0 (reconhecem a figura, não juntam o Escrivão com as folhas dela) e nenhuma cai no passo-chave de um puzzle.
 
-| cap. (sala) | a cena | o que já tem | o pensamento proposto (pt · en · es) | quando | por quê / força |
-|---|---|---|---|---|---|
-| 1 (1) | O Poço: ela na mureta, `voce viver perg` · `eu dar dado` · `voce ler`, solta o dado | «…Tem alguém aí?» (antes) e «Sumiu.» (depois) | «Não entendi nada. Mas era comigo.» · «I didn't understand a thing. But it was for me.» · «No entendí nada. Pero era para mí.» | depois das três falas, antes de o dado cair | a primeira ligação com quem escreve: ele não lê, mas sabe que é com ele. 0 |
-| 1 (5) | a janela dos Nichos: anda na galeria do outro lado, vira o capuz um instante | nada | «Olhou para cá.» · «He looked over here.» · «Miró hacia acá.» | quando o capuz vira | só a figura do Poço de novo. 0 |
-| 1 (11) | o escritório da Biblioteca: escreve de costas; a lamparina apaga | nada | «De costas, escrevendo.» · «Back turned, writing.» · «De espaldas, escribiendo.» | ao ver, antes de a lamparina apagar | constata o que a p14 dirá («o de capuz escreve de costas»): reforça o engano de um Escrivão só, antigo. 0 (desorienta) |
-| 1 (15) | a Galeria: sentado, escreve, some; fica o 5º risco fresco | nada | «Estava sentado bem aqui.» · «He was sitting right here.» · «Estaba sentado aquí mismo.» | quando ele chega ao banco vazio | fala do lugar, **não da marca**: um pensamento sobre o risco chamaria atenção para os riscos de cinco (P1, a única força 2 acumulada). 0 |
-| 2 (9) | o 2º andar da Biblioteca: a premissa e o giz | «Desta vez, perto.», «Deixou para mim.», «A Casa inteira é uma frase…» | **nada a acrescentar**: a cena já tem três reações (é o modelo da regra) | | qualquer outro traduziria `eu esperar voce` (ESPERAR só se lê na s16) |
-| 2 (15) | A Balança que Fala, do alto: escreve um título em cima de uma porta à frente | nada | «Sempre um passo na frente.» · «Always a step ahead.» · «Siempre un paso por delante.» | quando ele termina o título e vai | prepara «Já está escrito.» (cap. 5) sem dizer o que ele escreve. 1 continua 1 (o pensamento não sobe a cena) |
-| 3 (5) | A Varanda: do outro lado, escrevendo; a parede repete o traço dele | «Ele de novo.» | **nada a acrescentar** | | já é a reação; um segundo pensamento cairia em cima dos riscos de cinco (P1) |
-| 3 (14) | a ponte sobre o poço de eco (Sempre Embaixo da Luz): a fala dele chega em eco antes dele (`voce ler perg`), e ele passa lá em cima | nada (o «Nem parou.» saiu na revisão de 15/12) | «Ouvi antes de ver.» · «Heard it before I saw.» · «Lo oí antes de verlo.» | quando ele aparece lá em cima | evita a palavra «voz», guardada para «Eu conheço essa voz.» (cap. 5) e «Era isto que a voz lia.» (cap. 7). 0 |
+| cap. (sala) | a cena | o pensamento (pt · en · es) | quando | o que mudou da lista de 16/12 |
+|---|---|---|---|---|
+| 1 (1) | O Poço | «Era comigo.» · «That was meant for me.» · «Era conmigo.» | depois das três falas, antes de o braço sair com o dado | era «Não entendi nada. Mas era comigo.»: a 1ª metade repetia a tela |
+| 1 (5) | a janela dos Nichos | «O de lá de cima.» · «The one from up there.» · «El de allá arriba.» | com ele inteiro à vista, antes de o capuz virar | era «Olhou para cá.»: o capuz virando já se vê; faltava o reconhecimento |
+| 1 (11) | o escritório da Biblioteca | «Sabia que eu vinha.» · «He knew I was coming.» · «Él sabía que yo venía.» | quando a lamparina apaga | era «De costas, escrevendo.»: descrevia a tela |
+| 1 (15) | a Galeria | «Não gosta que cheguem perto.» · «Doesn't like anyone getting close.» · «No le gusta que se acerquen.» | quando ele some | era «Estava sentado bem aqui.»: ele escreve de pé, debruçado, e a frase levava o olho ao banco do 5º risco (P1) |
+| 2 (9) | o 2º andar da Biblioteca | **nada a acrescentar** («Desta vez, perto.», «A Casa inteira é uma frase…», «Deixou para mim.») | | igual |
+| 2 (15) | A Balança que Fala | «Sempre um passo na frente.» · «Always a step ahead.» · «Siempre un paso por delante.» | quando ele termina o título e vai | igual |
+| 3 (5) | A Varanda | **nada a acrescentar** («Ele de novo.») | | igual |
+| 3 (14) | Sempre Embaixo da Luz | «Não esperou.» · «Didn't wait.» · «No esperó.» | quando ele some no portal, só se o jogador olhou para a ponte | era «Ouvi antes de ver.»: falava do som, colada na p33, e a subiria de 1 para 2 |
+
+**As formas que estas linhas gastam, e não voltam nos caps. 4 a 7:** «Era comigo.», «Sabia que…», «Sempre um passo…», «Não esperou.». O que
+elas deixam para os caps. 4 e 5: «Não gosta que cheguem perto.» e «Não esperou.» (a cobrança de `eu esperar voce`) pagam-se na s8 do cap. 5, onde
+ela espera numa porta e deixa ele chegar («Desta vez não sumiu.»); «O de lá de cima.» guarda a palavra «poço» para o cap. 4 («A mesma mão que
+soltou o dado, lá no poço.»).
 
 **Os ecos que conversam no cap. 3** (Arrepio, s7, e os outros com giz) já têm «Uma resposta.» e «Pelo menos alguém responde.»; não precisam de
 mais. **O Contador** (s10) já tem «Parece contente de me ver.».

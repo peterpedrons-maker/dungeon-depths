@@ -527,6 +527,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
   // ══ O ESTADO ══
   type Fase = 'espera' | 'voz' | 'atravessa' | 'foi';
   let fase: Fase = 'espera';
+  let viuTravessia = false; // (o jogador olhou para a ponte durante a travessia: só então o pensamento do fim)
   let ft = 0;
   let tChao = -1; // quando ele pisou no chão do poço pela 1ª vez
   let olhou = false; // o dado já olhou para ele
@@ -618,6 +619,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       contra.material.opacity = 0.78 * a * (0.94 + 0.06 * Math.sin(t * 7.3));
       lantLight.pos.set(hand.x, hand.y + 0.3, hand.z);
       lantLight.intensity = 28 * a * (0.93 + 0.05 * Math.sin(t * 7.3) + 0.03 * Math.sin(t * 12.9));
+      if (here && a > 0.5 && ctx.aim().d.y > 0.4) viuTravessia = true; // (o jogador olhou para cima com ele à vista)
       // (o dado olha para ele como olha para tudo que se mexe: uma vez, curioso; HISTORIA.md E4)
       if (!olhou && here && a > 0.9) {
         olhou = true;
@@ -640,7 +642,9 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
         lantern.visible = false;
         contra.visible = false;
         lantLight.intensity = 0;
-        // (narrador, §214, havia aqui «Nem parou.»; saiu na revisão de continuidade, §220: a sala fica sem pensamento, o passo dele diz sozinho)
+        // (narrador, §214, havia aqui «Nem parou.»; saiu na revisão de continuidade, §220. 19/12, a regra de reação nas cenas de personagem: volta
+        // um pensamento, só para quem OLHOU a travessia; sem ter olhado, a sala fica calada)
+        if (here && viuTravessia) ctx.say([{ who: 'thought', text: T('Não esperou.', "Didn't wait.", 'No esperó.') }], { block: false });
       }
     }
     if (graoEm > 0 && t >= graoEm) {

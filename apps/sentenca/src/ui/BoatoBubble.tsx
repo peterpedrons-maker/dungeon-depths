@@ -58,6 +58,7 @@ export function BoatoBubble({ onSound }: { onSound?: (name: 'write', v?: number)
     const here = diaryStore.get().here;
     const said = c.glyphs.slice(0, Math.max(0, shown - (c.pic ? 1 : 0)));
     said.forEach((id) => diary.markSeen(id, here));
+    if (said.length === c.glyphs.length && said.length) diary.hearTalk(c.glyphs, here); // (a seção «Conversas» do caderno, §232)
     if (said.length === c.glyphs.length && said.length && !c.glyphs.includes('perg')) readTalk(c.glyphs, here, `dado:${c.id}`); // (abrir o caderno logo depois copia a fala; a PERGUNTA dele, não)
   }, [c, shown]);
 

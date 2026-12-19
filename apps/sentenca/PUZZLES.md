@@ -79,7 +79,7 @@ A sala tem dois níveis: entra-se embaixo e **sobe-se a escada** junto da parede
 - **Solução: fogo no canto do FUNDO À DIREITA e no canto da FRENTE À ESQUERDA.** Do fundo-direita o fogo desce ao centro e dali aos cantos fundo-esquerda e frente-direita; o frente-esquerda não recebe fogo de dentro do glifo, então precisa da 2ª ignição. Resultado: os quatro cantos e o centro = CINCO.
 - **A primeira impressão engana:** a lição da lousa 2 foi "comece pelo meio", mas aqui o meio acende só três e sobra uma ignição para dois cantos. Começar pelas casas do meio das bordas acende uma casa fora do glifo.
 - **Errar:** quando as duas ignições acabaram e o fogo para sem escrever CINCO, em ~3 s a Casa apaga tudo e os braseiros ficam **frios por 4 s**.
-- **Segredo S10 (para voltar depois):** no parapeito do balcão (à esquerda) há uma plaquinha «**DIZER IGUAL ▢**» · «**ACENDER UM**» com um **soquete frio**. Só se entende com o lema dos Contáveis, «DIZER IGUAL FAZER», de um diário que ainda não existe no jogo. Solução: **acenda o soquete frio** (o chão passa a aceitar só **uma** ignição e espera FAZER) e ponha fogo **só no canto do fundo à direita**: o fogo desce ao centro e dali aos cantos fundo-esquerda e frente-direita, e as canaletas queimadas desenham as três linhas de **FAZER**. Abre-se um nicho **sob o balcão** (do lado do chão) com uma **folha dela, a p9**. (Quem resolveu a porta acendendo o fundo-direita primeiro **já escreveu FAZER** sem saber.)
+- **Segredo S10 (para voltar depois):** no parapeito do balcão (à esquerda) há uma plaquinha «**DIZER IGUAL ▢**» · «**ACENDER UM**» com um **soquete frio**. Só se entende com o lema dos Contáveis, «DIZER IGUAL FAZER», que o jogador lê no relevo do alto do elevador (capítulo 2, s9: `dizer` · `igual` · `fazer`, o achado de FAZER; `DESIGN.md` §229): é um segredo para voltar depois. Solução: **acenda o soquete frio** (o chão passa a aceitar só **uma** ignição e espera FAZER) e ponha fogo **só no canto do fundo à direita**: o fogo desce ao centro e dali aos cantos fundo-esquerda e frente-direita, e as canaletas queimadas desenham as três linhas de **FAZER**. Abre-se um nicho **sob o balcão** (do lado do chão) com uma **folha dela, a p9**. (Quem resolveu a porta acendendo o fundo-direita primeiro **já escreveu FAZER** sem saber.)
 - **Por que é única** (`node tools/verify_fio.mjs`): lousa 2, só o centro escreve TRÊS; porta, dos 36 pares só {fundo-direita, frente-esquerda} escreve CINCO, com uma ignição é impossível e nenhum par com o centro serve; com uma ignição o chão só escreve FAZER (fundo-direita) e TRÊS (centro).
 - **Palavras novas:** UM, CINCO. **Dificuldade: 3 de 10.**
 
@@ -2309,3 +2309,12 @@ e que nenhuma pista é descartável.
    braseiros ficam **frios por 6 s**: chutar não compensa. Para recomeçar, recolha o dado (`E`).
 
 > **Convenção de escrita (atualizada):** as frases das portas das salas 1 a 6 mostram **só as palavras que a sala ensina** (uma nova por sala; ver `DESIGN.md` §24); a marca final (CONFIRMADO) volta a fechar as frases do Tribunal e da sala de teste. Os glifos **brilham** quando o que eles dizem acontece. As soluções não mudam.
+
+## O achado de FAZER (capítulo 2, s9; 19/12)
+
+Não é puzzle: é o ensino de uma palavra. No alto do elevador de «A Volta à Biblioteca», na parede em frente à porta da gaiola, um relevo no
+traço do Contador: um braseiro aceso no meio, um vulto de cada lado; o da esquerda FALA, o da direita estende o braço para o fogo. Embaixo,
+talhados sem marca nem moldura: `dizer` · `igual` · `fazer`. O jogador já lê DIZER e IGUAL; a palavra que sobra fica embaixo de quem usa a
+mão. O dado pergunta por ela no corredor depois de «A Lousa de Giz» (q27: fazer / dizer / acender / escrever). Não muda nenhuma solução: a
+porta da s6 continua pedindo DIZER, e o segredo do Fio (cap. 1) continua pedindo o soquete frio e a ignição única (o relevo só dá o lema).
+

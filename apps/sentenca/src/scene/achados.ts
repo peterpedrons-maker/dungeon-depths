@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { drawGlyph } from '../book/font';
 import { glyphsOf } from '../story/lexicon';
 import type { Kit } from './kit';
+import { braseiro, fala, ground, hatch, muralCanvas, person, tabua, type CItem } from './muralgiz';
 import type { Batch, PesoMats } from './peso';
 import type { Box } from './types';
 
@@ -31,176 +32,144 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   return t;
 }
 
-// o talho: o sulco escuro (deslocado um pixel para baixo e para a direita: a sombra do corte) e a cal por cima
-function carve(g: CanvasRenderingContext2D, paths: Pt[][], w = 2) {
-  for (const [color, lw, d] of [[SULCO, w + 2, 1], [CAL, w, 0]] as [string, number, number][]) {
-    g.strokeStyle = color;
-    g.lineWidth = lw;
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    for (const p of paths) {
-      g.beginPath();
-      p.forEach(([x, y], i) => (i ? g.lineTo(x + d, y + d) : g.moveTo(x + d, y + d)));
-      g.stroke();
-    }
-  }
-}
-// um BLOCO talhado (uma pedra carregada): o fundo rebaixado, escuro, e a borda de cal
-function block(g: CanvasRenderingContext2D, pts: Pt[]) {
-  g.beginPath();
-  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.closePath();
-  g.fillStyle = '#3a3630';
-  g.fill();
-  carve(g, [[...pts, pts[0]]], 2);
-}
-// pontos talhados (o Contável é feito de pontos, como os ecos e o Contador: DIRECAO_DE_ARTE.md §10)
-function dots(g: CanvasRenderingContext2D, pts: Pt[], s = 2) {
-  for (const [color, d, e] of [[SULCO, 1, 1], [CAL, 0, 0]] as [string, number, number][]) {
-    g.fillStyle = color;
-    for (const [x, y] of pts) g.fillRect(Math.round(x - s / 2) + d, Math.round(y - s / 2) + d, s + e, s + e);
-  }
-}
-// um glifo da língua talhado no relevo (a marca BOATO em cima da fala): o sulco e a cal, pequeno
+// ── OS DESENHOS (DESIGN.md §229): refeitos no traço do mural do Contador (`muralgiz.ts`: o boneco de ampulheta com pose, o braseiro da Casa, a
+// tábua de escrita), talhados e caiados como antes (o sulco embaixo do traço; a pedra da tábua aparece entre os traços). Cada um mostra O MESMO
+// de antes, nas MESMAS posições: as salas talham os rótulos e o E por cima, medindo pelo desenho de 160 × 100 (os pratos a 50/160 do meio).
+// A caixa é de 64 × 40 unidades (0,4 unidade por px do desenho antigo), a 3 px por unidade: 192 × 120 px, a mesma proporção. ──
+const BW = 64;
+const BH = 40;
+const PPU = 3;
+// um glifo da língua talhado no relevo (a marca BOATO em cima da fala): o sulco e a cal, pequeno; (cx, cy) e o tamanho em unidades da caixa
 function carveGlyph(g: CanvasRenderingContext2D, id: string, cx: number, cy: number, size: number) {
   const def = glyphsOf(id)[0];
   if (!def) return;
-  drawGlyph(g, def, cx + 1, cy + 1, size, SULCO);
-  drawGlyph(g, def, cx, cy, size, CAL);
+  drawGlyph(g, def, cx * PPU + 1, cy * PPU + 1, size * PPU, SULCO);
+  drawGlyph(g, def, cx * PPU, cy * PPU, size * PPU, CAL);
+}
+// a cena do CRIME (um vulto fala, a marca BOATO em cima da fala, os outros dois apontam para ele), de pé em `foot`, com o do meio em `cx` e
+// `h` de altura; devolve também onde vai a marca BOATO (talhada por cima, depois do giz)
+function crimeScene(cx: number, foot: number, h: number, spread: number): { items: CItem[]; boato: [number, number, number] } {
+  const mouthY = foot - h * 0.9;
+  return {
+    items: [
+      ...person(cx, foot, h, { la: [16, 6], ra: [46, 70] }),
+      ...fala(cx + h * 0.13, mouthY, 1, h / 24),
+      // os que apontam, um de cada lado, o braço esticado para ele
+      ...person(cx - spread, foot, h * 0.87, { la: [14, 6], ra: [82, 84], skirt: true }),
+      ...person(cx + spread * 1.12, foot, h * 0.87, { la: [84, 80], ra: [14, 6] }),
+    ],
+    boato: [cx + h * 0.38, mouthY - h * 0.25, h * 0.56],
+  };
 }
 
-// O VULTO (o condenado da série): de pé em (x, pé), escala s (1 = 38 px de altura, como nos murais do capítulo 1). `arm`: para onde vai a mão,
-// relativa ao ombro (pode ser mais de um braço); `lean`: o tronco inclinado (px no ombro)
-function vulto(x: number, foot: number, s = 1, o: { arm?: Pt[]; lean?: number } = {}): Pt[][] {
-  const k = (v: number) => v * s;
-  const head = foot - k(38);
-  const lean = o.lean ?? 0;
-  const sh: Pt = [x + lean * 0.7, foot - k(31)];
-  const hip: Pt = [x, foot - k(12)];
-  const hs = k(3);
-  const hx = x + lean;
-  const out: Pt[][] = [
-    [[hx - hs, head], [hx + hs, head], [hx + hs, head + 2 * hs], [hx - hs, head + 2 * hs], [hx - hs, head]],
-    [[hx, head + 2 * hs], hip],
-    [hip, [x - k(5), foot]],
-    [hip, [x + k(5), foot]],
-  ];
-  for (const [ax, ay] of o.arm ?? []) out.push([sh, [sh[0] + k(ax), sh[1] + k(ay)]]);
-  return out;
-}
-// a fala: três traços curtos que saem da boca para o lado `dir`
-const fala = (x: number, y: number, dir: number, s = 1): Pt[][] => [
-  [[x, y - 3 * s], [x + dir * 7 * s, y - 6 * s]],
-  [[x, y], [x + dir * 8 * s, y]],
-  [[x, y + 3 * s], [x + dir * 7 * s, y + 6 * s]],
-];
-// a cena do CRIME (um vulto fala, a marca BOATO em cima da fala, os outros apontam para ele), num retângulo (x0, y0)-(x1, y1) do desenho
-function crimeScene(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, w = 2) {
-  const W = x1 - x0;
-  const H = y1 - y0;
-  const s = H / 60;
-  const foot = y1 - 2 * s;
-  const cx = x0 + W * 0.44;
-  carve(g, vulto(cx, foot, s * 1.15, { arm: [[7, 4]] }), w);
-  const mouthY = foot - 38 * s * 1.15 + 4 * s;
-  carve(g, fala(cx + 5 * s, mouthY, 1, s), Math.max(1, w - 1));
-  carveGlyph(g, 'boato', cx + 15 * s, mouthY - 13 * s, 30 * s);
-  // os que apontam (um de cada lado; o da direita, mais perto, aponta por cima da fala)
-  carve(g, vulto(x0 + W * 0.12, foot, s, { arm: [[13, 3]] }), w);
-  carve(g, vulto(x0 + W * 0.86, foot, s, { arm: [[-14, 1]] }), w);
-}
+// uma figura miúda: tudo no traço fino (no traço comum, um vulto de 12 unidades vira borrão)
+const fino = (items: CItem[]): CItem[] => items.map((it) => ('p' in it ? { ...it, w: 1 as const } : it));
 
-// um BRASEIRO talhado (o do relevo do E, s4): o pé, a haste, a bacia e a borda; aceso, três línguas de fogo saem da borda (o traço é cal fosca,
-// como todo o relevo: nada de dourado, que é a gramática da escrita acesa); apagado, só os carvões na bacia, sem fumaça (fumaça leria como aceso)
-function brazierCarving(g: CanvasRenderingContext2D, cx: number, base: number, lit: boolean, s = 1) {
-  const k = (v: number) => v * s;
-  carve(g, [
-    [[cx - k(8), base], [cx + k(8), base]],
-    [[cx, base], [cx, base - k(7)]],
-    [[cx - k(12), base - k(15)], [cx - k(7), base - k(7)], [cx + k(7), base - k(7)], [cx + k(12), base - k(15)]],
-    [[cx - k(13), base - k(15)], [cx + k(13), base - k(15)]],
-  ]);
-  if (lit) {
-    carve(g, [
-      [[cx - k(7), base - k(16)], [cx - k(9), base - k(21)], [cx - k(5), base - k(26)]],
-      [[cx, base - k(16)], [cx - k(2), base - k(23)], [cx + k(1), base - k(31)]],
-      [[cx + k(7), base - k(16)], [cx + k(9), base - k(21)], [cx + k(5), base - k(25)]],
-    ]);
-  } else dots(g, [[cx - k(6), base - k(17)], [cx - k(1), base - k(18)], [cx + k(4), base - k(17)], [cx + k(8), base - k(17)]], 2);
-}
-
-export type AchadoKind = 'crime' | 'pena' | 'julgar' | 'e';
+export type AchadoKind = 'crime' | 'pena' | 'julgar' | 'e' | 'fazer';
 const AW = 160;
 const AH = 100;
 const cache = new Map<string, THREE.CanvasTexture>();
-// o desenho de um achado (160 × 100 px, fundo transparente: a pedra da tábua aparece entre os traços)
+// o desenho de um achado (192 × 120 px, na proporção 160 × 100 de sempre; fundo transparente: a pedra da tábua aparece entre os traços)
 export function achadoTexture(kind: AchadoKind) {
   const hit = cache.get(kind);
   if (hit) return hit;
-  const t = canvasTex(AW, AH, (g) => {
-    g.clearRect(0, 0, AW, AH);
-    if (kind === 'crime') {
-      // A TÁBUA MAIS VELHA (s10): a cena grande, e a rachadura que a atravessa (só o sulco, sem cal: é a pedra que partiu)
-      crimeScene(g, 14, 8, 150, 94, 2);
+  let items: CItem[] = [];
+  let after: (g: CanvasRenderingContext2D) => void = () => {};
+  if (kind === 'crime') {
+    // A TÁBUA MAIS VELHA (s10): a cena grande, e a rachadura que a atravessa (só o sulco, sem cal: é a pedra que partiu)
+    const sc = crimeScene(29.5, 36.6, 25, 17.5);
+    items = [...ground(5, 59, 36.6), ...sc.items];
+    after = (g) => {
+      carveGlyph(g, 'boato', ...sc.boato);
       g.fillStyle = SULCO;
-      let x = 118;
-      for (let y = 0; y < AH; y++) {
+      let x = Math.round(118 * 1.2);
+      for (let y = 0; y < BH * PPU; y++) {
         if ((y * 7) % 5 === 0) x += (y * 13) % 3 === 0 ? -1 : 1;
-        g.fillRect(x, y, y < 60 ? 2 : 1, 1);
+        g.fillRect(x, y, y < 72 ? 2 : 1, 1);
       }
-    } else if (kind === 'pena') {
-      // A BALANÇA GRANDE (s11): pratos nivelados em cima do travessão. No da esquerda, o vulto curvado com a pedra nas costas (PENA); no da
-      // direita, a tábua do CRIME, pequena, de pé no prato
-      carve(g, [[[66, 96], [94, 96]], [[80, 96], [80, 66]], [[74, 66], [86, 66], [80, 59], [74, 66]], [[14, 60], [146, 60]]], 3);
-      for (const px of [30, 130]) carve(g, [[[px, 60], [px, 55]], [[px - 19, 48], [px - 15, 55], [px + 15, 55], [px + 19, 48]]], 2);
-      // o que paga: curvado para a esquerda, os joelhos dobrados, a PEDRA nas costas (um bloco cheio, escuro, de borda talhada: a massa é o
-      // que se lê de longe; só o contorno virava uma letra) e a mão segurando a quina dela
-      block(g, [[21, 19], [41, 15], [44, 33], [24, 36]]);
-      carve(g, [
-        [[18, 36], [34, 41]],
-        [[12, 33], [18, 33], [18, 39], [12, 39], [12, 33]],
-        [[34, 41], [38, 47], [35, 53]],
-        [[34, 41], [29, 47], [27, 53]],
-        [[22, 37], [21, 30], [23, 27]],
-      ]);
+    };
+  } else if (kind === 'pena') {
+    // A BALANÇA GRANDE (s11): os pratos nivelados em cima do travessão. No da esquerda, o vulto curvado com a PEDRA nas costas (PENA); no da
+    // direita, a tábua do CRIME, pequena, de pé no prato. (Os pratos a 12 e a 52: a sala talha `pena` e `crime` embaixo deles, e `igual` no meio)
+    const pedra: number[][] = [[5.6, 9.4], [13.6, 6.6], [16.2, 13.4], [8.2, 16.2]];
+    const mini = crimeScene(51.4, 20.8, 8.4, 4.1);
+    items = [
+      { p: [[26.4, 38.6], [29.8, 37.4], [34.2, 37.4], [37.6, 38.6]], w: 3 }, // a base
+      { p: [[32, 37.4], [32, 26.4]], w: 3 }, // o poste
+      { p: [[29.6, 26.6], [32, 23], [34.4, 26.6], [29.6, 26.6]] }, // o fiel
+      { p: [[5.6, 24], [58.4, 24]], w: 3 }, // o travessão, nivelado
+      { dot: [5.6, 24, 0.7] },
+      { dot: [58.4, 24, 0.7] },
+      ...[12, 52].flatMap((px): CItem[] => [{ p: [[px, 24], [px, 22.4]] }, { p: [[px - 8, 19.4], [px - 6.2, 22.2], [px + 6.2, 22.2], [px + 8, 19.4]], c: true, w: 3 }]),
+      // o que paga: curvado para a esquerda, os joelhos dobrados, a pedra nas costas (um bloco riscado: a massa é o que se lê de longe)
+      ...fino(person(13.2, 21.6, 13, { lean: -34, la: [70, 150], ra: [20, 30], ll: [34, -20], rl: [30, -24] })),
+      { p: [...pedra, pedra[0]], w: 3 },
+      ...hatch(pedra, 2.3, 58, 0.6),
       // a tábua do crime, de pé no prato
-      carve(g, [[[115, 15], [145, 15], [145, 52], [115, 52], [115, 15]]], 2);
-      crimeScene(g, 117, 20, 143, 50, 1);
-    } else if (kind === 'e') {
-      // O E (s4, a Casa das Máquinas; puzzles.md §s4): em cima, DOIS braseiros acesos, e entre eles o lugar do glifo E (a sala o talha por
-      // cima, com `kit.inscribe`, para ele ir ao caderno quando o jogador olha); embaixo, separados por um friso, DOIS PARES menores, cada um
-      // com o meio liso, sem o E: à esquerda um aceso e um apagado, à direita dois apagados. Lido de cima para baixo: os dois acesos = E; um só,
-      // não; e dois IGUAIS também não (o par apagado mata a leitura «E = mesmo estado», que abria uma 2ª resposta na s7). Os dois braseiros de
-      // cada par têm o mesmo tamanho de propósito: tamanho diferente puxaria GRANDE/PEQUENO, e a fileira de cima (iguais) passaria a ler como
-      // «E = mesmo tamanho».
-      carve(g, [[[10, 51], [150, 51]]], 1);
-      brazierCarving(g, 30, 45, true);
-      brazierCarving(g, 130, 45, true);
-      // (0,78: o maior que cabe; de longe, da entrada do patamar, o que separa aceso de apagado são as línguas de fogo, e elas somem antes do resto)
-      const S = 0.78;
-      const PAR = 15; // (cada braseiro a 15 px do meio do par: ~10 px de pedra lisa entre os dois e ~34 px entre os pares; os pares em x 38 e 122)
-      for (const [mx, a, b] of [[38, true, false], [122, false, false]] as [number, boolean, boolean][]) {
-        brazierCarving(g, mx - PAR, 92, a, S);
-        brazierCarving(g, mx + PAR, 92, b, S);
-      }
-    } else {
-      // JULGAR (s18): a balança cujo poste e travessão SÃO o glifo (a cruz com um ponto em cada ponta). Num prato, um vulto de pé; no outro,
-      // uma tábua de sentença (riscos de escrita). Atrás, um Contável feito de pontos, com a mão no poste
-      carve(g, [[[80, 12], [80, 90]], [[28, 50], [132, 50]], [[68, 94], [92, 94]]], 3);
-      dots(g, [[80, 10], [26, 50], [134, 50], [80, 92]], 5);
-      for (const px of [40, 120]) carve(g, [[[px, 50], [px, 46]], [[px - 15, 40], [px - 12, 46], [px + 12, 46], [px + 15, 40]]], 2);
-      carve(g, vulto(40, 44, 0.78, { arm: [[-6, 9], [6, 9]] }));
-      carve(g, [[[110, 14], [130, 14], [130, 44], [110, 44], [110, 14]]], 2);
-      carve(g, [[[114, 21], [126, 21]], [[114, 27], [126, 27]], [[114, 33], [123, 33]]], 1);
+      { p: [[44.6, 21.8], [44.6, 6.6], [46, 5.2], [57.6, 5.2], [59, 6.6], [59, 21.8]], w: 3 },
+      ...fino(mini.items),
+    ];
+    after = (g) => carveGlyph(g, 'boato', mini.boato[0] + 0.6, mini.boato[1] + 0.4, mini.boato[2]);
+  } else if (kind === 'e') {
+    // O E (s4, a Casa das Máquinas; puzzles.md §s4): em cima, DOIS braseiros acesos, e entre eles o lugar do glifo E (a sala o talha por
+    // cima, com `kit.inscribe`, para ele ir ao caderno quando o jogador olha); embaixo, separados por um friso, DOIS PARES menores, cada um
+    // com o meio liso, sem o E: à esquerda um aceso e um apagado, à direita dois apagados. Lido de cima para baixo: os dois acesos = E; um só,
+    // não; e dois IGUAIS também não (o par apagado mata a leitura «E = mesmo estado», que abria uma 2ª resposta na s7). Os dois braseiros de
+    // cada par têm o mesmo tamanho de propósito: tamanho diferente puxaria GRANDE/PEQUENO, e a fileira de cima (iguais) passaria a ler como
+    // «E = mesmo tamanho». De longe, o que separa aceso de apagado são as línguas de fogo (o apagado tem só os carvões, sem fumaça).
+    items = [
+      { p: [[4, 20.4], [60, 20.4]] }, // o friso
+      ...braseiro(12, 18.6, 9.2, 6.6),
+      ...braseiro(52, 18.6, 9.2, 6.6),
+      // (os pares em 15,2 e 48,8; cada braseiro a 6 do meio do par)
+      ...braseiro(15.2 - 6, 37.4, 7.6, 6.2),
+      ...braseiro(15.2 + 6, 37.4, 7.6, 0),
+      ...braseiro(48.8 - 6, 37.4, 7.6, 0),
+      ...braseiro(48.8 + 6, 37.4, 7.6, 0),
+    ];
+  } else if (kind === 'fazer') {
+    // FAZER (s9, o alto do elevador; docs/PENSAMENTOS_CAP1-3.md §4): um braseiro aceso no meio e um vulto de cada lado, virados para ele. O da
+    // esquerda FALA (os três riscos da boca, o desenho da estela dos Banhos Secos e da tábua do CRIME; os braços caídos); o da direita FAZ (a
+    // boca fechada, o braço estendido para o fogo, como os do relevo do pátio dos Nichos). Um fogo só para os dois. (Os vultos a 12 e a 52: a
+    // sala talha `dizer` e `fazer` embaixo deles, e `igual` no meio)
+    items = [
+      ...ground(3, 61, 37.6),
+      ...braseiro(32, 37.6, 12, 11.5),
+      ...person(12, 37.6, 25, { la: [14, 6], ra: [16, 6] }),
+      ...fala(15.6, 15, 1, 1.25),
+      ...person(52, 37.6, 25, { lean: -6, la: [70, 86], ra: [14, 6] }),
+    ];
+  } else {
+    // JULGAR (s18): a balança cujo poste e travessão SÃO o glifo (a cruz com um ponto em cada ponta). Num prato, um vulto de pé; no outro,
+    // uma tábua de sentença (riscos de escrita). Atrás, um Contável feito de pontos, com a mão no poste
+    const C: Pt[] = [];
+    for (const [x, y] of [[100, 58], [104, 58], [100, 62], [104, 62]] as Pt[]) C.push([x, y]);
+    for (let y = 67; y <= 79; y += 4) C.push([102, y]);
+    for (const [x, y] of [[99, 83], [96, 87], [93, 91], [105, 83], [108, 87], [111, 91]] as Pt[]) C.push([x, y]);
+    for (const [x, y] of [[98, 69], [94, 70], [90, 71], [86, 72]] as Pt[]) C.push([x, y]);
+    items = [
+      { p: [[32, 4.8], [32, 36]], w: 3 }, // o poste
+      { p: [[11.2, 20], [52.8, 20]], w: 3 }, // o travessão
+      { p: [[27.2, 37.6], [36.8, 37.6]], w: 3 }, // a base
+      // os quatro pontos das pontas da cruz
+      { dot: [32, 4, 1.05] },
+      { dot: [10.4, 20, 1.05] },
+      { dot: [53.6, 20, 1.05] },
+      { dot: [32, 36.8, 1.05] },
+      ...[16, 48].flatMap((px): CItem[] => [{ p: [[px, 20], [px, 18.4]] }, { p: [[px - 6.2, 15.8], [px - 4.8, 18.4], [px + 4.8, 18.4], [px + 6.2, 15.8]], c: true, w: 3 }]),
+      ...fino(person(16, 17.8, 12.6, { la: [24, 10], ra: [24, 10] })),
+      ...tabua(43.8, 52.2, 17.8, 12.6, 3),
       // o Contável, atrás do poste (à direita, mais baixo, meio encoberto pelo travessão): cabeça, tronco, pernas e o braço até o poste
-      const C: Pt[] = [];
-      for (const [x, y] of [[100, 58], [104, 58], [100, 62], [104, 62]] as Pt[]) C.push([x, y]);
-      for (let y = 67; y <= 79; y += 4) C.push([102, y]);
-      for (const [x, y] of [[99, 83], [96, 87], [93, 91], [105, 83], [108, 87], [111, 91]] as Pt[]) C.push([x, y]);
-      for (const [x, y] of [[98, 69], [94, 70], [90, 71], [86, 72]] as Pt[]) C.push([x, y]);
-      dots(g, C, 2);
-    }
-  });
+      ...C.map(([x, y]): CItem => ({ dot: [x * 0.4, y * 0.4, 0.42] })),
+    ];
+  }
+  const cv = muralCanvas(items, { w: BW, h: BH, ppu: PPU, seed: 31 + kind.length * 7 + kind.charCodeAt(0), fundo: 'nada', sulco: true, tone: 1, traco: 3 });
+  after(cv.getContext('2d')!);
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
   cache.set(kind, t);
   return t;
 }

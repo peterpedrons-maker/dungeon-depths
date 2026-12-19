@@ -307,7 +307,7 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 |---|---|---|---|
 | nome (o apelido dela; fica, §164) | As Gangorras | The Seesaws | Los Balancines |
 | legenda | Esse chão eu conheço. | I know this floor. | Este suelo lo conozco. |
-| título dos autos | FAZER (`fazer`; não bate; lê-se com os outros títulos, no cap. 5) | | |
+| título dos autos | FAZER (`fazer`; não bate; lê-se desde o relevo do alto do elevador, s9, três salas depois: §4) | | |
 | erro (a recusa de sempre, L3, `story/recusa.ts`; era «O fogo escreveu outra coisa.») | A Casa recusou · Tudo voltou ao lugar. | The House refused · Everything is back in place. | La Casa lo rechazó · Todo volvió a su lugar. |
 
 - **A legenda fica.** É o chão do Fio de Fogo de novo: ele reconhece, não explica. Não diz calha, óleo, ordem nem gasto; lembra o chão, não a
@@ -316,6 +316,10 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
   seria a dica que a régua proíbe.
 - **O título dos autos fica FAZER**, com outro porquê: antes repetia a porta; agora a porta pede DIZER e os autos registram FAZER («dizer era
   fazer», sem ninguém dizer; os dois glifos diferem por uma linha). DIZER já é da s15. Não ajuda no puzzle. **Força: 0.**
+- **O achado de FAZER (19/12): o relevo `dizer` · `igual` · `fazer` no alto do elevador da s9** (§4; `docs/PENSAMENTOS_CAP1-3.md` §4). Com a
+  porta em DIZER a palavra tinha ficado sem lugar que a ensinasse neste capítulo (`DESIGN.md` §174.2). O relevo fica **depois** desta sala de
+  propósito: lido antes, o lema daria um motivo para copiar o FAZER a giz da entrada em vez do DIZER da porta, e mexeria numa armadilha que foi
+  conferida como justa sem esse empurrão. Nada muda aqui dentro.
 
 ### A Balança Acesa (s7; no jogo, `rooms/c2balancaacesa.ts`; conferida com o puzzle refeito em 06/12: DESIGN.md §169 e §169.2)
 | o quê | pt | en | es |
@@ -440,7 +444,11 @@ ficam para o Arquivo na rocha, cap. 4: **nenhuma** aqui.)
 - **Sem pensamento**, também diante da roda. Qualquer frase sobre as alturas ("Esse ficou lá em cima.", "Os dois no meio.") seria a dica de
   mecânica que a régua proíbe; uma mais vaga só repetiria a legenda. As alturas já estão à vista desde a galeria, e o segredo do canto da entrada (a
   laje e o cesto aberto, na mesma roda) mostra a regra com o corpo do jogador.
-- **Sem pensamento no Escrivão** (E3, sem fala; o "O giz ainda solta pó." do §6 fica de fora: o pó se vê).
+- **Um pensamento no Escrivão (19/12; era «sem pensamento», 30/11):** quando ele termina o título, vira e vai, «Sempre um passo na frente.» ·
+  «Always a step ahead.» · «Siempre un paso por delante.» (`c2cestos.ts`, não para o jogo; só com o jogador na sala). É a reação pedida pela
+  regra de 16/12 (o jogo não tem voz: o pensamento cria a ligação com o personagem). Fala do caminho, não do que ele escreve nem dos cestos;
+  sai uns seis segundos depois da entrada, antes de qualquer gesto. **Força 0, não sobe a cena** (que continua 1, pela legenda). O "O giz ainda
+  solta pó." do §6 continua de fora: o pó se vê. Todas as reações dos caps. 1 a 3: `docs/PENSAMENTOS_CAP1-3.md`.
 - **As frases ficam** (os glifos e a prova são do enigmista; conferidas contra o LINGUA.md em 06/12): no cesto do CRIME, «CRIME IGUAL DOIS E DOIS
   CONFIRMADO» (6); na moldura, «QUATRO IGUAL PEQUENO E UM CONFIRMADO» (6), «DOIS E UM IGUAL QUATRO GRANDE CONFIRMADO» (7) e «TRÊS E DOIS IGUAL QUATRO
   GRANDE CONFIRMADO» (7). Todas as palavras lidas antes, nenhuma desconhecida; o CINCO aparece só como nome de cesto (não se exige). O número antes da
@@ -581,11 +589,20 @@ A regra de K2: cada palavra que a história usa tem um achado de canal forte ANT
 | **CRIME** | s10, o Arquivo alto (caminho principal) | **A tábua mais velha**, de antes de todas as sentenças iguais: um relevo de um vulto falando, com o traço da fala saindo da boca e a marca BOATO em cima dela (o mesmo desenho do mural DIZER/MENTIR dos Banhos Secos, cap. 1), e outros vultos em volta apontando para ele. Embaixo, talhado: | `crime igual mentir conf` | figura (a do MENTIR já é conhecida); CRIME é a única desconhecida | da linha 2 (s18) |
 | **PENA** | s11, respiro 2 (caminho), na parede do mirante sobre o salão de pesos | **A Balança grande** (já prevista em F2): um relevo de balança com os pratos nivelados. No prato da esquerda, um vulto curvado carregando uma pedra grande nas costas, com o rótulo PENA; no da direita, o mesmo relevo da tábua do CRIME, pequeno, com o rótulo CRIME; IGUAL talhado no fiel. Lido da esquerda para a direita: | rótulos `pena` · `igual` · `crime` (sem marca) | figura + rótulo; PENA é a única desconhecida (CRIME vem da s10, IGUAL do cap. 1) | da linha 2 (s18) |
 | **JULGAR** | s18, na parede acima do altar do Eco | Um relevo: uma balança cuja haste e travessão desenham o próprio glifo JULGAR (o glifo é uma cruz, `[[1,7],[3,5]]`: o poste e o travessão). Num prato, um vulto de pé; no outro, uma tábua de sentença. Atrás, um Contável (o vulto de pontos do mural CONTÁVEIS dos Nichos, cap. 1) com a mão no poste. Embaixo, talhado: | rótulo `julgar` | figura + rótulo (a forma do glifo É a balança) | do título JULGAR do Tribunal, que fica legível no mapa do caderno, e da lei perdida do cap. 4 |
+| **FAZER** (19/12; `docs/PENSAMENTOS_CAP1-3.md` §4) | s9, A Volta à Biblioteca (caminho principal): o alto do elevador, na parede leste, em frente à porta da gaiola | Um relevo: **um braseiro aceso no meio e um vulto de cada lado**. O da esquerda fala (os três traços saindo da boca, o desenho da estela dos Banhos Secos e da tábua do CRIME); o da direita estende o braço para o fogo (o gesto do relevo dos Nichos, «CONTÁVEIS ACENDER BRASEIRO»). Um fogo só para os dois. Lido da esquerda para a direita: | rótulos `dizer` · `igual` · `fazer` (sem marca, sem moldura) | figura + rótulo; FAZER é a única desconhecida (DIZER vem dos Banhos Secos e da porta da s6, IGUAL do cap. 1). Reforço: a pergunta `q27`, no corredor depois da s13 | do título FAZER da s6 no mapa do caderno, do lema na praça (cap. 4) e dos autos (cap. 5) |
 
 **[DECIDIR]** item 7 (CRIME = MENTIR é lore: o crime dos Contáveis era dizer sem confirmar; o Juiz e os Escrivães que talham CONFIRMADO falso
 cometem o crime da própria lei, um pavio para o cap. 4). **[DECIDIR]** item 8 (o mural de PENA só com rótulos, ou com a frase inteira
 `pena igual crime conf`). **[DECIDIR]** item 9 (JULGAR no cap. 2 ou no 3; um dado na mão do Contável do relevo, sem lançar, como semente da
 lei perdida). Os três ficam longe de braseiros e placas e não são parte de puzzle nenhum **[enigmista]** confere.
+
+**O de FAZER (19/12)** entra na mesma série, e não numa folha: folha é canal fraco (sem desenho, e ela erra), e as nove do capítulo já têm dono
+(oito no jogo e a p22 reservada). Fica **depois da s6** (para não mexer na armadilha DIZER/FAZER de lá) e **fora do Mirante e do Arquivo** (o
+Mirante já tem a PENA, a p24 e a C8; no Arquivo, outra tábua «X IGUAL Y» viraria peça do puzzle). No alto do elevador ele é a última coisa lida
+antes da cena do giz: o Escrivão diz a giz e a Casa faz; duas salas depois, na Lacuna, é o jogador quem diz e a Casa quem faz. O relevo não tem
+balança, pedra, corda nem cesto, e o IGUAL dele não tem moldura nem acende: não lê como pista do caminho sem a manivela **[enigmista]** confere.
+Junto, a anotação dela no dicionário, em FAZER: «dizer com a mão?» · «say it by hand?» · «¿decir a mano?» (`HER_NOTES`; meio errada, como «o
+que pesa?»).
 
 **O Eco no altar (s18):** como o IGUAL da lei acendeu no altar do Tribunal, um **DE NOVO talhado no fundo do nicho** do altar acende quando o dado
 volta com a face nova (canal `efeito`): é o que faz a face mostrar o glifo DE NOVO depois (Pedro, 02/12: a face do Eco mostra DE NOVO, não ECO) (`CLAUDE.md`, faces com o glifo do efeito) **[cenógrafo]**.
@@ -602,12 +619,14 @@ Nenhuma palavra nova é necessária. Mudanças de capítulo (a do achado), para 
 | `mentir` | 7 | **1** | já tem figura nos Banhos Secos (cap. 1); a tábua do CRIME depende dela |
 | `denovo` | 3 | **2** | se o DE NOVO acender no altar do fim do cap. 2 (acima) |
 | `crime`, `pena`, `julgar` | 2 | 2 (fica) | os achados acima |
+| `fazer` | 2 | 2 (fica) | o relevo da s9 (19/12); o roteiro de 16/12 previa 2 → 4 (a praça do cap. 4), que agora é só o eco |
 | `nome` | 2 | 2 (fica) | o Museu que pesa nomes; se o `enigmista` puser uma frase na entrada do Museu (sugestão: `nome igual coisa conf`, ensinada pela demonstração dos pedestais), NOME e COISA precisam de ensino antes ou ali **[enigmista]** |
 | `pedra` | 2 | 2 (fica) | só se a fala `eu pedra` do dado entrar (seção 6); PEDRA é o título do Pano, "depois (2)": precisa de um rótulo no cap. 2 **[enigmista]** |
 
 Entradas novas sugeridas para o `verify_vocabulario` (o bloco do cap. 2): s9 `demo: eu, esperar` + `frase: escrever, sentenca, ler, voce`;
 s10 `figura: crime` + `frase: voce, acender, casa, conf`; s11 `figura: pena` + `rotulo: pena, crime, igual`; s18 `figura: julgar` +
-`efeito: eco` + `frase: pena, igual, crime, boato`.
+`efeito: eco` + `frase: pena, igual, crime, boato`. (19/12) s9 `figura: fazer, dizer` + `rotulo: dizer, igual, fazer`; `pergunta: fazer`
+depois da s13; em `HIST`, o achado de FAZER na s9.
 
 ---
 

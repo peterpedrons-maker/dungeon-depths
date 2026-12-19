@@ -9,6 +9,10 @@ import { useEffect, useRef, useState } from 'react';
 import { T, tx, useLang } from '../../i18n';
 import { FRAMES, NOTES, SABER_NOME, SABER_ORDEM, type Saber } from './historia1';
 import { makeConto } from './contoart';
+import { PROLOGO } from './prologo';
+
+// (`?vitrine=prologo`: os quatro quadros do PRÓLOGO em mural, ui/conto/prologo.ts, na mesma tela; `?vitrine=conto`: a 1ª história do Contador)
+const QUADROS = new URLSearchParams(location.search).get('vitrine') === 'prologo' ? PROLOGO : FRAMES;
 
 const A = {
   ouvir: T('Ouvir', 'Listen', 'Escuchar'),
@@ -34,7 +38,7 @@ export default function ContoScreen() {
   const [phase, setPhase] = useState<Phase>(quadro ? 'story' : 'idle');
   const [words, setWords] = useState<{ id: string; x: number; y: number; span: number; said: boolean }[]>([]);
   const ref = useRef<HTMLCanvasElement>(null);
-  const contoRef = useRef(makeConto(FRAMES));
+  const contoRef = useRef(makeConto(QUADROS));
   const phaseRef = useRef<{ p: Phase; t: number }>({ p: phase, t: 0 });
   const go = (p: Phase) => {
     phaseRef.current = { p, t: 0 };

@@ -32,6 +32,11 @@ Seguindo a regra do Pedro (detalhe: vale a recomendação do agente, registrada)
 - **P2:** registrado em B6 e H3: ela arrancou folhas em branco antes de deixar o caderno; nelas, as da 2ª passagem e a nota.
 - **P3:** mantido. **P9:** mantido.
 - **P4:** saiu «Nem parou.» (`c3sempreembaixo.ts`, com o estado que só servia a ele); a s14 fica sem pensamento.
+  **Depois (19/12):** a s14 voltou a ter um, «Não esperou.» · «Didn't wait.» · «No esperó.», no mesmo ponto (quando ele some no portal, só se
+  o jogador olhou para a ponte). O motivo é a regra de 16/12, que veio depois desta revisão: o jogo não tem voz, e é o pensamento que cria a
+  ligação com o personagem, então as cenas do Escrivão dos caps. 1 a 3 ganharam reação (`docs/PENSAMENTOS_CAP1-3.md`). A linha nova não tem o
+  tique «Nem…», não descreve a tela (cobra o `eu esperar voce` do giz) e não fala de voz, para não encostar na p33. O resto da P4 continua
+  valendo fora das cenas de personagem: cerca de um pensamento a cada duas salas.
 - **P5:** a legenda da Biblioteca é «Mais livros do que paredes.» · «More books than walls.» · «Más libros que paredes.» (`biblioteca.ts`).
 - **P6:** o tutorial da Vertigem diz «Gire o dado até o Eco» · «Turn the die to Echo» · «Gira el dado hasta el Eco» (`App.tsx`, só a string).
 - **P8:** a anotação dela em LANÇAR já está no caderno: «o dado vai embora?» · «the die leaves?» · «¿el dado se va?» (`herpages.ts`, `HER_NOTES`).

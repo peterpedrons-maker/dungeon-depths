@@ -24,7 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211** | |
-| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162 | |
+| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
@@ -11560,3 +11560,211 @@ o dado, um cubo preto liso). As peças eram formas mínimas, em tamanho real (o 
 - cada pedestal com peça ganha uma **poça de luz quente** no tampo (fora da caixa sólida da peça).
 Nada muda no jogo: os nomes talhados, o pedestal vazio da CHAVE dela, as caixas que seguram o dado (§124; a colisão da sala conferida, sem
 buraco) e o achado de VOCÊ ficam como eram.
+
+## 229. A grade no chão do Poço e os murais no traço do Contador (cenógrafo, 19/12)
+
+**A grade (sala 1, `rooms/vestibulo.ts`, `RALO`).** Pedido do Pedro (16/12, feito na leva de antes do capítulo 4): um ralo redondo de ferro velho
+no meio do chão do Poço, bem embaixo do furo do UM, por onde a luz do furo desce até a sala do Juiz no capítulo 7 (`docs/CAPITULOS_4-7.md` §6,
+D5). Uma pista plantada desde o primeiro minuto, discreta:
+- **o que se vê:** um vão de 92 cm com cinco barras ao comprido da sala e duas travessas por baixo, um aro de ferro com quatro cravos fora de
+  esquadro, e em volta um colar de pedra lavrada rente ao chão (o mesmo aro dos furos do teto, deitado: o de cima e o de baixo se respondem).
+  Embaixo, um poço de alvenaria que pega a luz só na boca e some no preto, e o feixe do furo continua descendo por ele, fraco, até se perder;
+- **o colar é escuro de propósito** (a pedra lavrada a meia luz): bem embaixo do furo, a pedra clara virava a coisa mais clara da sala e
+  disputava com a porta e com a frase; e a mancha de luz do chão virou um anel, para não clarear o escuro do vão;
+- **nada é sólido:** o chão de sempre (`groundY`, `dieFloor` = 0) segura o jogador e o dado; o vão é só desenho (o chão ganhou um furo, com os
+  mesmos UV do plano de antes), e uma tampa invisível nas `surfaces` faz dele chão para a mira (o Posicionar põe o dado em cima das barras) e
+  não leva giz (`aimOnly`). As peças são `noCollide`, `noShadow` e `noPlan` (o poço de 5 m não entra na caixa da sala nem no mapa);
+- **a tela inicial e a abertura:** o dado da tela inicial fica a 1,05 m do meio (o `dieLie`) e o da abertura pousa a ~1,5 m, sempre fora do ralo
+  (o colar acaba a 0,65 m); na tela inicial o ralo aparece como um fio escuro atrás do dado, sem mudar a composição.
+Conferido: a colisão da sala (sem buraco), o Posicionar no ralo (o dado a 0,22 m, em cima das barras), andar por cima, a cena do poço inteira
+(`?intro=poco`) e a tela inicial, no PC e no celular. Nada de puzzle mudou.
+
+**Os murais (pedido do Pedro, 17/12: «refazer TODOS os murais no estilo do mural do Contador»).** Os desenhos de parede dos capítulos 1 a 3
+eram traços retos de 2 px (o vulto de cabeça quadrada), bem abaixo do mural da 1ª história do Contador (`?vitrine=conto`) e dos desenhos da
+tela de carregamento. Agora:
+- **um módulo comum, `src/scene/muralgiz.ts`:** as FORMAS do conto (o boneco de ampulheta com pose, as casas, o cubo com o lado riscado, o
+  sombreado) saíram de `ui/conto/historia1.ts`, que passou a importá-las (o conto não mudou: o mesmo quadro, conferido lado a lado), mais as
+  formas das salas (o braseiro da Casa com a bacia riscada e as línguas de fogo, o Escrivão dos condenados, a porta, o livro, a chave, o sino,
+  a tábua de escrita, a balança, a faixa de dente de serra) e um PINTOR parado (`muralCanvas`): o mesmo giz em quadradinhos de `chalkdraw.ts`
+  (o tremor de mão, a ponta que afina, o traço repassado), numa LAJE lisa e escura com a quina clara em cima, ou solto na parede;
+- **talhado, como antes:** os relevos continuam relevos (`sulco`: a sombra de um pixel embaixo e à direita do traço), só que com a mão do
+  Contador. O tom do giz é 0,74 (perto do 0,7 dos desenhos a giz das paredes): com a cal inteira, ao lado de uma tocha, o traço pegava o
+  laranja e o brilho do pós-processo e lia como escrita ACESA, que é gramática de puzzle;
+- **a régua de tamanho:** 40 unidades por metro, 3 px por unidade (120 px/m), o traço comum com 3 px (2,5 cm) e o fino com 2: de 2 a 4 m o
+  traço tem de 1,5 a 2,5 px na tela do jogo. Com 2 px o desenho ficava mais bonito de perto e sumia de longe (a 1ª tentativa);
+- **as definições, `src/scene/murais.ts`** (`muralTex(nome)`, `muralSize(nome)`), e os relevos do capítulo 2 em `src/scene/achados.ts`.
+
+A LISTA (o que cada um mostra não mudou; **P** = faz parte de puzzle ou de pista: o `enigmista` confere):
+| Sala | Desenho | O que mostra (e não pode mudar) | Estado |
+|---|---|---|---|
+| s5 Os Nichos | ANTES · AGORA · DEPOIS (`tempo`) | três quadros na ordem: braseiro frio; a mão que acende, a 1ª chama; a chama alta. As palavras embaixo, a 1,2 m uma da outra | refeito (a mesma pessoa nos três quadros) |
+| s5 a Cisterna | CONTÁVEIS ACENDER BRASEIRO (`contaveis`) | quatro, dois de cada lado de UM braseiro aceso, o braço para o fogo | refeito |
+| s9 Banhos Secos | a estela de DIZER (`dizer`) | alguém fala; o DADO de pedra, de verdade, na prateleira (agora dentro de um nicho desenhado) | refeito |
+| s9 Banhos Secos | a estela de MENTIR (`mentir`) | um cochicha no ouvido do outro; gasta (boato) | refeito |
+| s11 Biblioteca, Ala das Pedras | ESCREVER, LER, ESCRIVÃO, SENTENÇA | a figura em cima, a palavra embaixo. ESCRIVÃO: capuz, túnica, dois olhos, a pena (nada além do que os condenados já desenham nos corredores) | refeitos, em lajes de 1,1 m (eram 0,9 m; o ESCREVER era o rabisco do dado) |
+| s11 Biblioteca, Sala de Aula **P** | os três exercícios (`aula0`..`aula2`) | (a) QUATRO braseiros acesos; (b) dois braseiros, DOIS pontos embaixo do da esquerda, UM do da direita, a seta do DOIS para o UM; (c) UM braseiro pequeno e QUATRO pontos em quadrado | refeitos, de 1,2 × 0,8 para 1,5 × 1,0 m (a mesma beirada de baixo) |
+| s11 Biblioteca, mural de encaixe **P** | porta, livro, chave, sino | cada desenho tem de se reconhecer sozinho (o livro agora é o aberto, com a fita) | refeitos, de 0,7 para 0,9 m |
+| s18 A Lei Pequena **P** | a balança (`balanca2`) | em equilíbrio, DOIS braseirinhos acesos em cada prato | refeito, numa laje |
+| s19 A Escadaria | SALA e CASA | uma sala com a porta; SEIS salas em três andares (3, 2, 1) com escadas | refeitos, de 0,85 para 1,1 m (e 15 cm mais afastados) |
+| s15 Galeria dos Condenados | o rosto, a porta, os tamanhos (GRANDE/PEQUENO), as contagens | | **deixados**: já são o giz de `chalkdraw.ts`, o mesmo da tela de carregamento |
+| corredores (caps. 1 e 2) | porta, mão, poço, figura, dado, braseiro | | **deixados** (idem) |
+| c2 s4 e s5 **P** | o relevo do E (`e`) | em cima DOIS acesos (o E entre eles, talhado pela sala); embaixo dois pares: um aceso e um apagado; dois apagados. Os dois de cada par do mesmo tamanho | refeito, nas mesmas posições |
+| c2 s10 | a tábua do CRIME (`crime`) | um vulto fala, a marca BOATO (o glifo, intocado) em cima da fala, dois apontam; a rachadura | refeito |
+| c2 s11 | o mural da PENA (`pena`) | a balança nivelada; no prato da esquerda o vulto curvado com a pedra; no da direita a tábua do crime. Os pratos a 50/160 do meio (os rótulos da sala) | refeito |
+| c2 s13 e s18 | o relevo de JULGAR (`julgar`) | o poste e o travessão são o glifo (a cruz com um ponto em cada ponta); o vulto num prato, a tábua no outro; o Contável de pontos com a mão no poste | refeito, nas mesmas coordenadas |
+| c2 s9 | **novo:** o relevo de FAZER (`fazer`) | um braseiro aceso; à esquerda o vulto que FALA, à direita o que estende o braço; rótulos `dizer` · `igual` · `fazer` | feito (abaixo) |
+| capítulo 3 | (nenhum mural de figura) | só escritas, painéis de puzzle, o Contador e os riscos do Escrivão | nada a refazer |
+
+**O relevo de FAZER (c2 s9, `rooms/c2elevador.ts`; decisão do narrador, `docs/PENSAMENTOS_CAP1-3.md` §4).** A tábua da série dos achados no alto
+do elevador, na parede leste, em frente à porta da gaiola (1,2 m de largura, o meio a 1,55 m), com `dizer` · `igual` · `fazer` talhados
+embaixo, sem marca e sem moldura, como o mural da PENA. A tocha daquela parede subiu 0,8 m, para cima da tábua (a 1,9 m dos rótulos). Só no
+andar de cima (o retângulo de colisão tem chão: a parede do patamar, embaixo, fica livre); sobram 1,26 m de passagem na faixa.
+
+**A passada de legibilidade («dá para saber o que é só de olhar?», como o Museu, §228):**
+- **as pegadas do VOCÊ** (Biblioteca): eram duas manchas escuras de 20 cm numa laje fina. Agora têm 36 cm, forma de pé (o calcanhar, o arco, a
+  planta, os cinco dedos soltos), o talho com a beira que pega luz, a pedra polida em volta e uma poça de luz como a dos pedestais. O lugar e
+  o gatilho não mudam;
+- **o achado de CASA** (Escadaria): maior e refeito (acima);
+- **os livros de «Ninguém em Casa»** (c3 s8: os três da estante, os dois do armário, o do banquinho): eram caixas de cor chapada. Agora têm
+  capas, lombada com dois nervos claros e o miolo de folhas; o do banquinho ganhou uma capa mais clara (a roxa escura sumia). O sino do
+  armário ganhou o cabo de madeira. As contas e os lugares (o puzzle) não mudam.
+Ficaram como estavam, e por quê: o sino de mão e o sino da parede da casa, e o braseiro frio (são os modelos do jogo; o da parede é pequeno
+de longe, mas aumentá-lo mexe na caixa de colisão: fica como proposta); a pedra de amostra do PEDRA, os bancos de ALGUÉM/NINGUÉM e o de VER.
+
+Conferido: tsc, `verify_i18n`, `verify_lei`, `verify_vocabulario`, `verify_bib_volta`, `verify_c2_elevador`, `verify_c2_arquivo`,
+`verify_c2_lousa_pedra`, `verify_c2_lousa_giz`, `verify_c2_vocabulario`, `verify_c3_ninguem`; a colisão das salas 1, 5, 9, 11, 18, 19, 34
+(também resolvida) e 52, sem buraco. Capturas antes e depois (PC) de cada um. Não conferido: o build, o `--tudo` e o celular (só a grade).
+
+**O prólogo em mural, só o desenho (`src/ui/conto/prologo.ts`; roteiro do narrador, `docs/PROLOGO_MURAL.md` §1).** Os quatro quadros (o céu
+lido; a luz; o boato; a queda) no formato do conto (`PROLOGO: CFrame[]`, 9, 9, 10 e 9 s de traço, as legendas em ids do léxico), com as formas
+de `muralgiz.ts` (novas: `estrelaCadente`, o ponto com o rabo tracejado, e `clarao`, os riscos retos onde ela encosta; sem fogo). A boca de luz
+do 4º quadro é `keep`: o pintor (`contoart.ts`) passou a riscar um `keep` de um quadro seguinte na vez dele (antes só a moldura do 1º ficava;
+a 1ª história do Contador não tem outro `keep`, e não mudou). Para ver: `?vitrine=prologo` (`&quadro=1..4`), a mesma tela do `?vitrine=conto`.
+Tocar antes da abertura, pular, o fim (o círculo sozinho, que encolhe) e o caderno são do motor, e ainda não estão ligados.
+
+## 230. Os sons que faltavam no capítulo 3: as salas 6 a 11, o alçapão do atalho e a lanterna de «No Fundo» (sonoplasta, 19/12)
+
+**O pedido** (a pendência do `ROTEIRO.md`, «Estado real em 15/12»; os ganchos «para o sonoplasta» de §199, §201, §204, §205, §206, §207, §209 e
+§213): os sons próprios das salas do meio do capítulo, que saíam mudos ou com som emprestado. Só gravações reais; nenhuma regra, tempo ou
+puzzle mudou (os verificadores das salas continuam passando); nas salas só mudaram as linhas de chamada de som.
+
+**A regra que valeu para todos:** o som confirma o que se VÊ acontecer, nunca o que falta nem se está certo antes do julgamento. Por isso saiu o
+`piece` (o som de «um passo certo», com a harpa e a alegria do dado) de três lugares onde ninguém sabe ainda o que é certo: cada cravo da porta
+(s8), cada conta do ábaco (s10) e cada tecla do painel da cabine (s11).
+
+**O levantamento e o que foi feito** (`audio.ts`; nenhum nome novo em `Ctx.sfx`: são CHAVES novas nos nomes que as salas já chamavam):
+- **s6 «Do Lado de Lá».** A lamparina apagada com a mão soava como um braseiro morrendo. Agora `burnout` 'lamparina': a chama miúda some num
+  sopro curto e o pavio chia, do lado dela (~7 dB abaixo do braseiro). A laje do muro continua com a porta de pedra de sempre.
+- **s7 «Arrepio».** O eco escrevia, apagava e abaixava a cabeça em silêncio. Ganhou a fala dos ecos de «No Fundo» (`ecoFala` 'ponto', 'po' e
+  'nao'), igual para qualquer resposta.
+- **s8 «Ninguém em Casa».** A linha na porta era o `piece`: agora um traço de giz por toque (`maquina` 'linha': quatro trechos das duas
+  gravações, em rodízio, nivelados) e a borracha quando encolhe ('linhaVolta'). O sino da porta era a nota «devolvida» do sino 4 de «Domingo»
+  (de longe, sem golpe): agora `sino` 'p', o mesmo bronze num sino de 26 cm (Mi 5: a gravação três vezes mais depressa), com o golpe e as duas
+  batidas do balanço, baixo e pela distância. As portinhas dos armários eram mudas: rangem ao abrir e batem de leve ao fechar (`ecoFala`
+  'armAbre' e 'armFecha', só de perto: são seis sons a cada 12 s). A folha da casa abria muda: `maquina` 'portaCasa', a única porta de madeira
+  do jogo, 0,9 s depois da porta de pedra do aceite. **O quarto:** dentro da casa (o teto de madeira a 3,3 m) o som abafa; e nesta sala não
+  pinga nem se ouve máquina de outra sala («Vizinhança tranquila»).
+- **s9 «Pela Metade».** A língua de ferro corria muda: `maquina` 'linguaSai', 'linguaVolta' (a mesma gravação mais depressa, 0,8 s) e
+  'linguaPara'. A laje usava o elevador de pedra, cujo baque chega 0,8 s depois de a peça parar: agora `liftStart` 'laje' e três paradas, no
+  golpe: 'lajeAlto' (ferro em ferro e as correntes), 'lajeBaixo' (o tranco no fim das correntes) e 'lajePeso' (encostou num peso parado: um
+  baque surdo, sem ferro, igual a qualquer altura). **O quarto:** as gotas que caem na névoa não têm onde bater à vista; a sala pede ao
+  quarto do capítulo um pingo lá no fundo, mais vezes e quase sempre longe.
+- **s10 «Fique à Vontade».** As contas do ábaco eram o `piece`: agora `maquina` 'conta' + a vareta (madeira na vareta de ferro, cada vareta um
+  nada mais aguda). O Contador era mudo: `ecoFala` 'bate' (um toque seco de giz a cada passo contado, ~6 dB abaixo do passo) e 'diz' + n
+  (parado na parede, o algarismo batido ponto a ponto, no ritmo do desenho; o ZERO é o anel).
+- **O alçapão do atalho.** Era a lingueta da lousa e, na sala de cima, a sapata da grade. Agora `latchOpen` 'alcapao' (o ferrolho corre e a
+  tampa de ferro sobe na dobradiça, nos tempos da tampa em `c2elevador.ts`) e `gateSill` 'alcapao' (ela bate em pé, e o poço responde).
+- **s11 «Pendurada».** A tecla era o `piece`: agora a tecla de pedra da s15 (`maquina` 'tecla'). O cesto usava o contrapeso: `weightDown`
+  'cesto' (pedra em cima de pedra na gaiola) e `weightUp` 'cesto' (as pedras escorrem para fora). A cabine: `liftStart` 'cabine', e duas
+  paradas, no golpe: 'cabine' (assenta no alto ou no fundo) e 'cabineEco' (pendurada no meio: o baque surdo, o tranco da corrente, a gaiola
+  rangendo). As grades: `latchOpen`/`latchShut` 'grade' (o ferro correndo na guia e a sapata); as do alto e do fundo do poço, que eram mudas,
+  soam igual.
+- **s13 «No Fundo».** A lanterna de gaiola da porta: `vento` 'lanterna', um instante depois de cada rajada da fresta a gaiola range no pino e a
+  chama deita atrás do vidro (só de perto). O rangido não é o da alça do lampião do Escrivão (outro trecho, outra altura).
+
+**Os arquivos novos** (`build_audio.py`, 15ª leva; 67 KB os cinco; nada novo para baixar: só pacotes CC0 já creditados, licença conferida na
+página de cada um): `porta_casa` (as portas que rangem do rubberduck, o trinco da Kenney), `armario` (abrir e fechar), `ferro_lingua` (correr e
+parar: a garagem de bart, a trava de bmaczero), `conta` (dois toques de madeira) e `alcapao` (o ferrolho e a tampa subindo; a batida em pé: a
+dobradiça de qubodup, a porta de ferro de themightyglider, o metal longo de bart, o metal surdo de blacklodgegames). O resto são misturas, no
+motor, do que já estava em `public/audio`. `AUDIO_VERSION` 20; o áudio foi de 4,42 para 4,49 MB.
+
+**Testes.** `npx tsc`; `verify_i18n`; os verificadores das oito salas tocadas. O volume de cada som medido numa gravação do próprio motor (sem
+abrir o jogo: `audioRender`), contra a porta, o passo e o giz do jogador. No jogo (`?cap3=1`, pelo registro de gravações tocadas): a lamparina;
+os armários, o sino, a linha e o quarto de dentro da casa; a língua e as três paradas da laje (a solução inteira até o eco no ar); o giz do
+Contador e o alçapão com a batida da sala de cima; a tecla, o cesto, a cabine no fundo e pendurada, as grades do poço; a rajada e a lanterna.
+**Não conferido no jogo:** a fala do eco de «Arrepio» (pede escrever a giz no painel; é o código de «No Fundo»), a folha da casa no instante
+do aceite e a conta do ábaco pelo painel (os dois sons conferidos pelo motor). Não ouvi (não há como): o Pedro ouve a faixa.
+
+**Para depois.** Os passos nos degraus de ferro da torre (hoje o passo da placa): pede 'metal' no tipo `Surface` (`types.ts`), que não era
+arquivo desta passada. Um nome próprio em `Ctx.sfx` para as salas do meio (hoje vão como chaves de `maquina` e `ecoFala`). O Contador contente
+não ganhou som (o desenho já diz; um som faria a pista valer de costas). Se o sino da porta cansar a 1 m do painel, baixar o `0.34` em `bell`.
+
+## 231. O jogo na velocidade do relógio em máquina fraca (19/12)
+
+**O problema.** O passo de tempo de um quadro é cortado em 50 ms (para a colisão e as contas não darem saltos). Com isso, abaixo de 20 quadros
+por segundo o jogo inteiro andava em CÂMERA LENTA: a 8 quadros por segundo, a 40% da velocidade (o andar, as janelas de tempo dos puzzles, as
+cenas). Num PC fraco isso parecia o jogo «pesado» em tudo, e deixava os puzzles de tempo mais fáceis do que deviam.
+
+**O conserto** (`engine/frame.ts`). Quando um quadro demora mais que 50 ms, a simulação dá VÁRIOS passos de até 50 ms (no máximo quatro: a
+velocidade fica certa até 5 quadros por segundo) e só o último é desenhado. Os passos a mais só custam as contas do jogo, não o desenho; se as
+contas sozinhas já comem um terço do quadro, o jogo para de alcançar (antes devagar que travado). Na pausa e na tela de carregamento não há o
+que alcançar. O pedido de refazer sombra feito num passo sem desenho fica guardado para o passo que desenha. A cena da gema e o caderno já
+andavam no relógio (§144) e continuam. `__noCatchUp` (só em desenvolvimento) desliga, para comparar.
+
+**Medido** (a Escadaria, andando para a frente e para trás, com os quadros freados de propósito, numa cópia fixa do jogo): a ~5 quadros por
+segundo, 1,0 m/s antes do conserto (um quarto da velocidade) e 3,9 m/s depois (a velocidade cheia é 3,9 a 4,0 m/s); a ~2,5 a 3 quadros por
+segundo, 1,4 a 2,3 m/s. Abaixo de 5 quadros por segundo o jogo volta a desacelerar aos poucos (de propósito: com menos que isso, alcançar tudo
+de uma vez faria o jogador atravessar o que não vê).
+
+## 232. As Conversas no caderno (19/12)
+
+**A ideia (Pedro, 16/12).** Cada cena em que alguém FALA com o jogador em glifos fica guardada no caderno, para reler depois de aprender mais
+palavras. O jogo nunca traduz: embaixo de cada glifo vai a anotação DELE, a de agora, então a mesma página «melhora» sozinha.
+
+**Como ficou.**
+- **O registro** (`src/story/conversas.ts`): as conversas por lugar e capítulo, cada uma em TRECHOS DE FALA. Capítulos 1 a 3: o Poço (três
+  trechos: ele na boca do poço; a mão com o dado; o dado no chão), o Vestíbulo (dois), o altar do Tribunal, a Biblioteca (a cena do giz em
+  três trechos e o VOCÊ do Museu, opcional), o altar do Eco, Cinzas, a voz no poço de eco e o altar da Troca. Ficam de fora os PEDIDOS do dado
+  («BRASEIRO ONDE ?», «VOCÊ ABRIR LIVRO») e as perguntas dele: são interface, não conversa. As histórias do Contador entram aqui a partir do
+  capítulo 4, com os desenhos dele.
+- **Ouvir marca** (`diary.hearTalk`, chamado onde uma fala em glifos termina de aparecer: `ui/DialogueBox.tsx` e `ui/BoatoBubble.tsx`): o
+  trecho é reconhecido pela própria fala; a sala só desempata falas iguais (os três altares dizem «EU DENTRO · VOCÊ ESPERAR»). Salvo em
+  `diary.convs`. Um jogo salvo de antes ganha o que com certeza já ouviu, pelas salas por onde passou (`convsFromRooms`).
+- **No caderno** (`book/pages.ts`): uma linha nova no índice («Conversas», só depois da 1ª fala ouvida), depois dos Textos. A 1ª folha é a
+  LISTA dos lugares, por capítulo (o número do capítulo em glifo e o nome dele). Cada trecho é uma folha dupla: à esquerda o nome do lugar, o
+  QUADRO do momento e as duas primeiras fileiras das falas; à direita, o resto (até 12 glifos por trecho). Tocar num glifo faz a página da
+  direita virar o lugar de anotar ele, como na Cópia (as duas usam o mesmo desenho de casas, `phraseCells`).
+- **Os quadros** (`public/conversas/<id>.png`, 100×50, ~1 KB cada): tirados do jogo no momento exato das falas por
+  `tools/conversas_quadros.mjs` (a abertura e a cena do giz são jogadas de verdade; as outras, a sala com a câmera posta) e passados para
+  seis tons de tinta do caderno, com meio pontilhado: uma gravura colada, não uma fotografia. Só carregam quando a folha é aberta (a da folha
+  seguinte já vem vindo).
+
+**Decisões de detalhe.** Uma folha DUPLA por trecho (e não uma página): com o quadro, as falas e a anotação em letra do tamanho da Cópia (o
+Pedro pediu a anotação grande), numa página só cabiam quatro glifos. Sem tradução, sem «quem falou» por escrito: o quadro mostra quem fala.
+Rever a cena animada, não (pesado demais): a página basta.
+
+## 233. O prólogo em mural, antes do poço (19/12)
+
+**A ideia (Pedro, 18/12).** Antes da abertura, na 1ª vez que um jogo começa, quatro quadros riscados a giz no sistema de desenho do Contador:
+mudos, só com a legenda em glifos. Ninguém lê no começo; relido no caderno depois de aprender a língua, o jogador vê que o jogo contou tudo
+desde o primeiro minuto. O roteiro é do narrador (`docs/PROLOGO_MURAL.md`): «o céu lido · a luz · o boato · a queda», ~40 s, legendas
+`contaveis ler escuro mem` · `todos ver casa mem` · `alguem acender casa boato` · `voce agora` (a última sem marca, de propósito). O Pedro
+decidiu em 19/12: a ESTRELA entra (só o clarão, sem fogo e sem palavra); a Casa é desenhada como DADO (UM em cima, DOIS na frente, TRÊS no
+lado); a legenda do quadro 3 é o boato de origem inteiro.
+
+**Como ficou.**
+- **Os desenhos** (cenógrafo): `src/ui/conto/prologo.ts` (`PROLOGO: CFrame[]`), com as formas de `scene/muralgiz.ts` (novas: `estrelaCadente`,
+  `clarao`). Para ver sozinho: `?vitrine=prologo` (`&quadro=1..4`).
+- **A tela** (`src/ui/conto/PrologoScreen.tsx`): o mesmo pintor do conto (`contoart.ts`), por cima do jogo. O véu pontilhado descobre a parede,
+  os quadros são riscados um a um, o véu volta. Sem anotação embaixo dos glifos (na 1ª vez ele não tem nenhuma). Espaço, Enter ou um toque
+  passam para o quadro seguinte; Esc (ou o botão «pular», no toque) pula tudo. O relógio do desenho anda no tempo de verdade.
+- **O motor** (`engine/boot.ts`, `story/prologo.ts`): no «novo jogo», antes da cena de acordar, o motor pede o prólogo, fica no preto com o
+  jogador parado (`cx.holds`) e só começa a abertura quando a tela avisa que acabou. Uma vez por jogo salvo (o marco `prologo`). Nos testes
+  (`?titulo=0`, `?ir=`, vitrines) não toca, a não ser com `?prologo=1`; `?prologo=0` desliga.
+- **No caderno:** visto ou pulado, os quatro trechos entram na seção «Conversas» (§232) como capítulo ZERO, «Antes da Luz», com o quadro de
+  cada um em gravura (`public/conversas/pro-1..4.png`, feitos das capturas da vitrine pela opção `--de` de `tools/conversas_quadros.mjs`). Quem
+  já tinha um jogo salvo também ganha as quatro folhas.
+
+**Para depois.** O som (o giz riscando, e a sugestão do narrador de ele continuar no preto até o baque da abertura: sonoplasta). O fim «só o
+círculo fica» do roteiro: hoje o véu cobre a parede inteira (a moldura também é `keep`). Parar de desenhar o mundo por baixo enquanto o
+prólogo toca (num aparelho fraco, o mundo no preto ainda custa quadros).

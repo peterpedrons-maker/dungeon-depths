@@ -28,6 +28,7 @@ import { makePointAsk } from '../pointask';
 import { windNear } from '../ambience';
 import type { Inscription } from '../inscription';
 import { T as Tr } from '../../i18n';
+import { muralTex } from '../murais';
 
 const Z1 = 2;
 const Z0 = -26; // a porta (parede do fundo do pátio)
@@ -67,28 +68,6 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-// relevo talhado (sulco escuro + cal) de um desenho em traços
-function carve(g: CanvasRenderingContext2D, paths: [number, number][][], w = 2) {
-  for (const [color, lw, dx] of [['#15110f', w + 2, 1], ['#e9e1cc', w, 0]] as [string, number, number][]) {
-    g.strokeStyle = color;
-    g.lineWidth = lw;
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    for (const p of paths) {
-      g.beginPath();
-      p.forEach(([x, y], i) => (i ? g.lineTo(x + dx, y + dx) : g.moveTo(x + dx, y + dx)));
-      g.stroke();
-    }
-  }
-}
-// um braseiro desenhado (para os murais); `lit` = com chamas
-const brazierPaths = (x: number, y: number, s: number, lit: boolean): [number, number][][] => {
-  const P = (pts: [number, number][]) => pts.map(([a, b]) => [x + a * s, y + b * s] as [number, number]);
-  const out = [P([[-6, 14], [-5, 4], [5, 4], [6, 14]]), P([[-10, -2], [-6, 4], [6, 4], [10, -2], [-10, -2]])];
-  if (lit) out.push(P([[-5, -2], [-4, -9], [-1, -5], [0, -14], [2, -6], [4, -10], [5, -2]]));
-  return out;
-};
-
 export function buildRespiro1(ctx: Ctx): Room {
   const kit = new Kit('ruin');
   const boxes: Box[] = [];
@@ -255,20 +234,8 @@ export function buildRespiro1(ctx: Ctx): Room {
 
   // trecho D (vira à direita), parede norte (z = -8): o MURAL de ANTES · AGORA · DEPOIS
   {
-    const t = canvasTex(192, 64, (g) => {
-      g.fillStyle = '#7a7470';
-      g.fillRect(0, 0, 192, 64);
-      g.fillStyle = '#15110f';
-      g.fillRect(0, 0, 192, 3);
-      g.fillRect(0, 61, 192, 3);
-      g.fillRect(63, 0, 2, 64);
-      g.fillRect(127, 0, 2, 64);
-      carve(g, brazierPaths(32, 34, 1.6, false));
-      // a mão acendendo: dedos, e uma chaminha saindo do braseiro
-      carve(g, brazierPaths(96, 38, 1.4, false));
-      carve(g, [[[110, 12], [104, 20], [100, 24]], [[118, 16], [108, 24]], [[100, 24], [98, 30]], [[92, 30], [96, 26], [100, 30], [98, 34]]]);
-      carve(g, brazierPaths(160, 38, 1.4, true));
-    });
+    // (§229: refeito no traço do mural do Contador, `murais.ts`: os mesmos três quadros, na mesma ordem e no mesmo lugar)
+    const t = muralTex('tempo');
     const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.2), new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
     m.position.set(cx(-0.5), 1.85, -8 - 0.02);
     m.rotation.y = Math.PI; // olha para -z (para dentro do corredor D)
@@ -312,6 +279,7 @@ export function buildRespiro1(ctx: Ctx): Room {
   // Escrivão passando; depois ele segue. Das outras vezes o Escrivão só passa (se o jogador estiver por perto).
   let scribeSeen = false;
   let scribeCine = -1; // tempo dentro da mini cena (-1 = sem cena)
+  let scribeThought = false; // (o pensamento da mini cena já foi dito)
   let scribeLook = 0;
   const scribeHead = new THREE.Vector3();
 
@@ -397,15 +365,8 @@ export function buildRespiro1(ctx: Ctx): Room {
 
   // o relevo (parede do bloco oeste, olhando para o pátio): gente em volta de um braseiro, e «CONTÁVEIS ACENDER BRASEIRO»
   {
-    const t = canvasTex(160, 56, (g) => {
-      g.fillStyle = '#7a7470';
-      g.fillRect(0, 0, 160, 56);
-      carve(g, brazierPaths(80, 30, 1.5, true));
-      for (const [x, sgn] of [[22, 1], [44, 1], [116, -1], [138, -1]] as [number, number][]) {
-        // uma figura: cabeça, corpo e o braço estendido para o fogo
-        carve(g, [[[x - 3, 14], [x + 3, 14], [x + 3, 20], [x - 3, 20], [x - 3, 14]], [[x, 20], [x, 40]], [[x, 40], [x - 5, 52]], [[x, 40], [x + 5, 52]], [[x, 26], [x + sgn * 12, 22]]]);
-      }
-    });
+    // (§229: refeito no traço do mural do Contador, `murais.ts`: os mesmos quatro, dois de cada lado do braseiro aceso)
+    const t = muralTex('contaveis');
     const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.2), new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
     m.position.set(-5 + 0.02, 1.9, -16);
     m.rotation.y = Math.PI / 2;
@@ -642,6 +603,11 @@ export function buildRespiro1(ctx: Ctx): Room {
       // a mini cena: a câmera e o dado acompanham o capuz dele pela janela, e o jogador fica parado até ele passar do meio
       if (scribeCine >= 0) {
         scribeCine += dt;
+        // (narrador, 19/12) o reconhecimento, uma vez, com ele já inteiro à vista e antes de o capuz virar
+        if (!scribeThought && scribeCine > 1.2) {
+          scribeThought = true;
+          ctx.say([{ who: 'thought', text: Tr('O de lá de cima.', 'The one from up there.', 'El de allá arriba.') }], { block: false });
+        }
         scribeHead.set(scribe.group.position.x, scribe.group.position.y + 1.6, scribe.group.position.z);
         scribeLook -= dt;
         if (scribeLook <= 0) {

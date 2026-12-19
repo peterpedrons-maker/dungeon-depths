@@ -517,6 +517,8 @@ export function buildRespiro3(ctx: Ctx): Room {
             chalkMark.visible = true;
             moon.shadow.needsUpdate = true;
             ctx.sfx('burnout');
+            // (narrador, 19/12) o padrão percebido, de longe: fala dele, não do banco (onde fica o 5º risco)
+            ctx.say([{ who: 'thought', text: T('Não gosta que cheguem perto.', "Doesn't like anyone getting close.", 'No le gusta que se acerquen.') }], { block: false });
           }
         }
       }

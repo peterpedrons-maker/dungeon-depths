@@ -78,7 +78,10 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
   const block = !!c?.block;
   // a fala inteira escrita vai para a LEITURA: abrir o caderno logo depois copia a conversa (DESIGN.md §101)
   useEffect(() => {
-    if (c && line?.glyphs && done) readTalk(line.glyphs, diaryStore.get().here, String(c.id));
+    if (c && line?.glyphs && done) {
+      readTalk(line.glyphs, diaryStore.get().here, String(c.id));
+      diary.hearTalk(line.glyphs, diaryStore.get().here); // (a seção «Conversas» do caderno, §232)
+    }
   }, [c, line, done]);
   // PC (o mouse está preso no jogo, sem cursor): com a fala parada, mover o mouse anda por cima dos símbolos, e o de baixo mostra a anotação
   useEffect(() => {
