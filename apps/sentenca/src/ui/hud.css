@@ -56,6 +56,11 @@
 .stage.book-out .dlg { top: 1%; bottom: auto; width: min(calc(var(--kp) * 380), 80vw); padding-top: calc(var(--kp) * 4); padding-bottom: calc(var(--kp) * 5); }
 .stage.book-out .dlg.world { top: calc(1% + var(--kp) * 18); }
 .stage.book-out .dlg.thought p { font-size: var(--fm); line-height: 1.35; }
+/* (bug do Pedro, 20/12: a fala por cima do caderno saía cortada à esquerda, no celular e no PC) o story.css troca a animação dela por
+   `dlgin-top`, que termina em translate(-50%) — feita para a tira centrada pelo `left: 50%` antigo; aqui a tira se centra com margem, e o
+   `both` desta folha prendia o deslocamento de meia largura para fora da tela. A animação volta a ser a desta folha */
+.stage.book-out :is(.dlg, .dlg.world, .dlg.thought) { animation-name: ui-in; }
+:root[data-still='1'] .stage.book-out :is(.dlg, .dlg.world, .dlg.thought) { animation-name: ui-fade; }
 @media (pointer: coarse) { .dlg, .dlg.world, .dlg.thought { width: calc(100vw - 270px); } }
 @media (max-height: 520px) { .dlg, .dlg.world, .dlg.thought { padding: calc(var(--kp) * 5) calc(var(--kp) * 12) calc(var(--kp) * 6) calc(var(--kp) * 10); } .dlg-body { min-height: 40px; } }
 
