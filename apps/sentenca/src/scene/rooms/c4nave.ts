@@ -20,7 +20,9 @@ import { Batch, pesoMats } from '../peso';
 import { makeScale } from '../pesoFisica';
 import { stairs } from './shell';
 import { fixedChain } from './c3kit';
-import { c4Mats, colarChao, pedraQuadrada, pilastra, solido } from './c4kit';
+import { c4Mats, colarChao, entulho, pedraQuadrada, pilastra, solido } from './c4kit';
+import { criaLiquen } from '../liquen';
+import { gotejo, type Superficie } from '../agua';
 import type { Box, Casa, Ctx, Interactable, Rect, Room, Socket } from '../types';
 import { T } from '../../i18n';
 import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
@@ -154,16 +156,117 @@ export function buildC4Nave(ctx: Ctx): Room {
   );
 
   // A COLUNATA: duas fileiras de colunas de 10 m (sem o par da cruz, onde a balança alta pende)
+  // (cenógrafo, 20/12, §246) a coluna inteira, a mais alta da 1ª metade: o soco e o toro da base, o fuste em tambores que afina um palmo até em cima,
+  // o capitel (equino e ábaco) a 7,2 m; do ábaco nascem as ARCADAS das duas fileiras (o muro com os arcos, até a abóbada) e os ARCOS que cruzam a
+  // nave; no vão da cruz (onde falta o par de colunas) os dois arcos em diagonal se encontram no FECHO da abóbada, e é do fecho que a balança
+  // alta pende. A caixa do dado continua a coluna inteira até o teto (a de antes)
+  // (o que fica no alto e nunca é alvo nem obstáculo da mira: os tambores, os capitéis, as arcadas, os arcos e o fecho vão num lote à parte,
+  // fora das superfícies: a mira e a leitura não os varrem a cada quadro)
+  const BA = new Batch();
+  const CAP = 7.2; // (onde o fuste acaba e o capitel começa)
+  const ABACO = CAP + 0.52; // (o alto do ábaco: onde os arcos nascem)
   for (const x of SALA.colunata.x)
     for (const z of SALA.colunata.z) {
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, H, 12), M.dressed);
-      c.position.set(x, H / 2, z);
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.43, CAP - 0.47, 14), M.dressed);
+      c.position.set(x, 0.47 + (CAP - 0.47) / 2, z);
       B.add(c);
-      B.stone(1.1, 0.35, 1.1, M.dressed, x, 0.175, z);
-      B.stone(1.1, 0.3, 1.1, M.dressed, x, H - 0.15, z);
-      boxes.push({ min: V(x - 0.45, 0, z - 0.45), max: V(x + 0.45, H, z + 0.45) }, { min: V(x - 0.55, 0, z - 0.55), max: V(x + 0.55, 0.35, z + 0.55) }, { min: V(x - 0.55, H - 0.3, z - 0.55), max: V(x + 0.55, H, z + 0.55) });
-      rects.push([x - 0.55, z - 0.55, x + 0.55, z + 0.55]);
+      for (let y = 1.9; y < CAP - 0.6; y += 1.75) {
+        const k = (y - 0.47) / (CAP - 0.47);
+        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.43 - 0.045 * k + 0.012, 0.43 - 0.045 * k + 0.012, 0.035, 14), M.dressed);
+        r.position.set(x, y, z);
+        BA.add(r);
+      }
+      B.stone(1.12, 0.3, 1.12, M.dressed, x, 0.15, z); // o soco
+      const toro = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.54, 0.17, 14), M.dressed);
+      toro.position.set(x, 0.385, z);
+      B.add(toro);
+      const eq = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.39, 0.3, 14), M.dressed); // o equino
+      eq.position.set(x, CAP + 0.15, z);
+      BA.add(eq);
+      BA.stone(1.3, 0.22, 1.3, M.dressed, x, CAP + 0.41, z); // o ábaco
+      BA.stone(0.7, H - ABACO, 0.7, M.dressed, x, (H + ABACO) / 2, z); // (o pé do arco, em cima do ábaco)
+      boxes.push({ min: V(x - 0.45, 0, z - 0.45), max: V(x + 0.45, H, z + 0.45) }, { min: V(x - 0.56, 0, z - 0.56), max: V(x + 0.56, 0.47, z + 0.56) }, { min: V(x - 0.65, CAP, z - 0.65), max: V(x + 0.65, H, z + 0.65) });
+      rects.push([x - 0.56, z - 0.56, x + 0.56, z + 0.56]);
     }
+  {
+    // AS ARCADAS (o muro de arcos em cima de cada fileira, do ábaco à abóbada) e os ARCOS que cruzam a nave. Um arco: o contorno de um vão de
+    // `u0` a `u1` (ao longo do muro), nascendo em `y0` e subindo `sobe` (abatido quando o vão é largo), com o muro até `y1` em cima
+    const extr = (sh: THREE.Shape, d: number) => new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 14 });
+    const arcoDe = (u0: number, u1: number, y0: number, sobe: number) => {
+      const meia = (u1 - u0) / 2;
+      const h = Math.min(meia, sobe);
+      const r = (meia * meia + h * h) / (2 * h);
+      const uc = (u0 + u1) / 2;
+      const yc = y0 + h - r;
+      const a0 = Math.atan2(y0 - yc, meia);
+      return { uc, yc, r, a0, a1: Math.PI - a0 };
+    };
+    const muroDeArcos = (vaos: [number, number][], y0: number, y1: number, sobe: number) => {
+      // os vãos [u0, u1] (u0 < u1) ao longo do muro, em ordem; entre um vão e o outro, o pé do arco (em cima do ábaco)
+      const sh = new THREE.Shape();
+      sh.moveTo(vaos[0][0], y1);
+      sh.lineTo(vaos[0][0], y0);
+      vaos.forEach(([u0, u1], i) => {
+        const a = arcoDe(u0, u1, y0, sobe);
+        sh.absarc(a.uc, a.yc, a.r, a.a1, a.a0, true);
+        if (i + 1 < vaos.length) sh.lineTo(vaos[i + 1][0], y0);
+      });
+      sh.lineTo(vaos[vaos.length - 1][1], y1);
+      sh.closePath();
+      return sh;
+    };
+    // as arcadas das duas fileiras: os vãos entre os ábacos (e as paredes do norte e do sul), em z (do norte para o sul)
+    const zs = [...SALA.colunata.z].sort((a, b) => a - b); // (-21, -17, -9, -5)
+    const vaos: [number, number][] = [];
+    let u = Z0 + 0.02;
+    for (const z of zs) {
+      vaos.push([u, z - 0.65]);
+      u = z + 0.65;
+    }
+    vaos.push([u, Z1 - 0.02]);
+    for (const x of SALA.colunata.x) {
+      // (o giro: o u do contorno vira o z do mundo; a espessura, 0,5 m em x)
+      const m = new THREE.Mesh(extr(muroDeArcos(vaos, ABACO, H, 1.85), 0.5), M.dressed);
+      m.rotation.y = -Math.PI / 2;
+      m.position.set(x + 0.25, 0, 0);
+      BA.add(m);
+    }
+    // os arcos que cruzam a nave, de coluna a coluna (fora o par da cruz): uma faixa de pedra de 40 cm
+    const faixa = (half: number, y0: number, sobe: number, t: number) => {
+      const a = arcoDe(-half, half, y0, sobe);
+      const sh = new THREE.Shape();
+      const ro = a.r + t;
+      sh.moveTo(-half - 0.05, y0);
+      sh.absarc(a.uc, a.yc, a.r, a.a1, a.a0, true);
+      sh.lineTo(half + 0.05, y0);
+      sh.lineTo(half + 0.05, Math.min(H - 0.02, a.yc + ro * Math.sin(a.a0) + t));
+      sh.absarc(a.uc, a.yc, ro, a.a0 + 0.04, a.a1 - 0.04, false);
+      sh.lineTo(-half - 0.05, Math.min(H - 0.02, a.yc + ro * Math.sin(a.a0) + t));
+      sh.closePath();
+      return sh;
+    };
+    for (const z of SALA.colunata.z) {
+      const g = extr(faixa(5 - 0.65, ABACO, 1.85, 0.38), 0.44);
+      g.translate(0, 0, -0.22);
+      const m = new THREE.Mesh(g, M.dressed);
+      m.position.set(0, 0, z);
+      BA.add(m);
+    }
+    // o vão da cruz: os dois arcos em diagonal, de ábaco a ábaco, e o FECHO no meio (de onde a balança alta pende)
+    for (const [xa, za, xb, zb] of [[-5, -9, 5, -17], [5, -9, -5, -17]] as const) {
+      const dx = xb - xa;
+      const dz = zb - za;
+      const L = Math.hypot(dx, dz);
+      const g = extr(faixa(L / 2 - 0.75, ABACO, 2.0, 0.3), 0.36);
+      g.translate(0, 0, -0.18);
+      const m = new THREE.Mesh(g, M.dressed);
+      m.rotation.y = Math.atan2(-dz, dx);
+      m.position.set((xa + xb) / 2, 0, (za + zb) / 2);
+      BA.add(m);
+    }
+    BA.stone(0.8, 0.42, 0.8, M.dressed, 0, H - 0.21, -13); // o fecho
+    BA.stone(0.56, 0.16, 0.56, M.dressed, 0, H - 0.5, -13);
+  }
   for (const z of [-7, -15, -19.5]) {
     pilastra(B, M, X0, z, 1, 0, H - 1, { boxes });
     rects.push([X0, z - 0.45, X0 + 0.32, z + 0.45]);
@@ -196,10 +299,23 @@ export function buildC4Nave(ctx: Ctx): Room {
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) fixedChain(kit, PM.ironDark, [V(HW[0] + dx * (tw - 0.05), HW[1], HW[2] + dz * (tw - 0.05)), V(HW[0], AE[1] - 0.15, HW[2])]);
     // (o gancho fica EMBAIXO do prato, preso no meio do fundo dele: só se vê e só se toca de baixo)
     B.stone(0.08, 0.1, 0.08, PM.iron, HW[0], HW[1] - 0.13, HW[2]);
+    // (cenógrafo, §246) a SAIA do prato (a borda que desce um palmo: de baixo, ele se lê como prato, não como tábua) e, em volta do pé do gancho,
+    // a roseta de pedra clara (o colar da argola, como a mísula dos ganchos de parede): de baixo, o gancho tem onde se ler
+    const saia = (x: number, y: number, z: number, t: number) => {
+      for (const [dx, dz, w, d] of [[0, -t, 2 * t + 0.06, 0.05], [0, t, 2 * t + 0.06, 0.05], [-t, 0, 0.05, 2 * t], [t, 0, 0.05, 2 * t]] as const) B.stone(w, 0.13, d, PM.ironDark, x + dx, y - 0.08 - 0.065, z + dz);
+      boxes.push({ min: V(x - t - 0.03, y - 0.21, z - t - 0.03), max: V(x + t + 0.03, y - 0.08, z + t + 0.03) });
+    };
+    saia(HW[0], HW[1], HW[2], tw);
+    {
+      const ro = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.05, 8), M.collar);
+      ro.position.set(HW[0], HW[1] - 0.105, HW[2]);
+      B.add(ro);
+    }
     // o prato leste: PEQUENO (o berço o enche)
     const te = 0.45;
     B.stone(2 * te, 0.08, 2 * te, PM.ironDark, HE[0], HE[1] - 0.04, HE[2]);
     boxes.push({ min: V(HE[0] - te, HE[1] - 0.08, HE[2] - te), max: V(HE[0] + te, HE[1], HE[2] + te) });
+    saia(HE[0], HE[1], HE[2], te);
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) fixedChain(kit, PM.ironDark, [V(HE[0] + dx * (te - 0.04), HE[1], HE[2] + dz * (te - 0.04)), V(HE[0], AE[1] - 0.15, HE[2])]);
     colar(HE[0], HE[2], HE[1]);
   }
@@ -262,11 +378,20 @@ export function buildC4Nave(ctx: Ctx): Room {
         // (o braço que sai da coluna ou da parede, e a curva)
         const [nx, nz] = l.n;
         const len = 0.32;
-        B.stone(Math.abs(nx) * len + 0.06, 0.06, Math.abs(nz) * len + 0.06, PM.iron, l.a.x - nx * len / 2, l.a.y + 0.05, l.a.z - nz * len / 2);
+        B.stone(Math.abs(nx) * len + 0.075, 0.075, Math.abs(nz) * len + 0.075, PM.iron, l.a.x - nx * len / 2, l.a.y + 0.05, l.a.z - nz * len / 2);
         B.stone(0.16 + Math.abs(nz) * 0.1, 0.24, 0.16 + Math.abs(nx) * 0.1, PM.iron, l.a.x - nx * len, l.a.y + 0.05, l.a.z - nz * len);
+        // (cenógrafo, §246) a mísula de pedra clara atrás da chapa (o colar da argola; a mesma de todo gancho do capítulo, `ganchoMalha`)
+        B.stone(Math.abs(nz) * 0.3 + 0.1 * Math.abs(nx), 0.4, Math.abs(nx) * 0.3 + 0.1 * Math.abs(nz), M.collar, l.a.x - nx * (len + 0.02), l.a.y + 0.04, l.a.z - nz * (len + 0.02));
+        B.stone(Math.abs(nz) * 0.2 + 0.14 * Math.abs(nx), 0.08, Math.abs(nx) * 0.2 + 0.14 * Math.abs(nz), M.collar, l.a.x - nx * (len - 0.01), l.a.y - 0.2, l.a.z - nz * (len - 0.01));
+        {
+          // (a caixa do dado da mísula, rente à parede ou à coluna: atrás da pedra que pende, não muda o alvo do gancho)
+          const cx = l.a.x - nx * (len + 0.02);
+          const cz = l.a.z - nz * (len + 0.02);
+          boxes.push({ min: V(cx - 0.1 * Math.abs(nx) - 0.16 * Math.abs(nz), l.a.y - 0.25, cz - 0.1 * Math.abs(nz) - 0.16 * Math.abs(nx)), max: V(cx + 0.1 * Math.abs(nx) + 0.16 * Math.abs(nz), l.a.y - 0.08, cz + 0.1 * Math.abs(nz) + 0.16 * Math.abs(nx)) });
+        }
         boxes.push({ min: V(Math.min(l.a.x, l.a.x - nx * len) - 0.14, l.a.y - 0.08, Math.min(l.a.z, l.a.z - nz * len) - 0.14), max: V(Math.max(l.a.x, l.a.x - nx * len) + 0.14, l.a.y + 0.18, Math.max(l.a.z, l.a.z - nz * len) + 0.14) }); // (o braço e a chapa)
       }
-      const c = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 4, 8, Math.PI * 1.3), PM.iron);
+      const c = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.026, 5, 10, Math.PI * 1.3), PM.iron);
       c.position.set(l.a.x, l.a.y, l.a.z);
       c.rotation.set(0, l.n ? Math.atan2(l.n[0], l.n[1]) + Math.PI / 2 : 0, Math.PI * 0.85);
       c.userData.noCollide = true; // (a curva do gancho, 14 cm: o dado que chega nela entra no alvo da casa; o braço tem caixa)
@@ -363,16 +488,68 @@ export function buildC4Nave(ctx: Ctx): Room {
     };
   });
 
-  // ══ A ARTE MÍNIMA: a luz fria do capítulo no alto, uma quente na porta ══
-  kit.light(0, 7.5, -13, 0x5fb8a0, 22); // (a balança alta)
-  kit.light(6.6, 6.6, -14, 0x6fc8b0, 12); // (a galeria)
-  kit.light(-5.5, 3.0, -9, 0x4fb89c, 10);
-  kit.light(0, 3.0, -21.5, 0xffb060, 14); // (a balança da porta e a porta)
-  kit.light(3.6, 3.5, -3.0, 0x6fc8b0, 9); // (o patamar)
+  // ══ A ARTE (cenógrafo, 20/12; DESIGN.md §246) ═══════════════════════════════════════════════════════════════════════════════════════════
+  // O LUGAR: a nave do templo, inteira, a mais alta da 1ª metade: o lugar de PARAR E OLHAR. Do patamar (no escuro, a mureta para se apoiar) a
+  // colunata corre até a porta, que é o único fogo da sala; a balança alta pende do fecho da abóbada, no vão da cruz. A água desce pela abóbada
+  // seguindo a pedra: escorre pelos fustes (fios de líquen que sobem até o escuro, e é por eles que o olho sobe), vaza pela parede da galeria
+  // (onde mora a ÚNICA luz fria: ela acende o prato alto, o gancho mais alto e a galeria) e pinga pela borda da galeria na nave lateral. O líquen
+  // fica a 1,3 m ou mais de toda casa (o ✕ é do mesmo verde), longe da balança da porta e do caminho dela.
+  const longe: [number, number, number, number][] = SALA.casas.map((c) => [c.p[0], c.p[1], c.p[2], 1.4]);
+  const lq = criaLiquen({ seed: 4491, longe });
+  const gotas: { x: number; z: number; yTop: number; yBot: number; period: number; phase: number }[] = [];
+  {
+    // os FIOS nos fustes (do capitel ao pé, na face que olha para a nave), só nas colunas longe das casas
+    const fios: [number, number, number][] = [[-5, -17, 0.15], [-5, -21, -0.1], [5, -9, 0.1], [5, -17, -0.12], [5, -21, 0.05]];
+    for (const [x, z, dz] of fios) {
+      const sx = x < 0 ? 1 : -1; // (a face que olha para a nave)
+      const raio = (y: number) => 0.43 - (0.045 * (y - 0.47)) / (CAP - 0.47) + 0.01;
+      lq.escorrido(V(x + sx * raio(CAP - 0.1), CAP - 0.1, z + dz), V(x + sx * raio(0.6), 0.6, z + dz * 0.4), V(sx, 0, 0), 44, 0.05);
+      // (o pé molhado: a água junta no soco)
+      for (let i = 0; i < 5; i++) lq.mancha(V(x + sx * (0.57 + i * 0.05), 0.004, z + dz * 0.4 + (i - 2) * 0.13), V(0, 1, 0), 0.03, 2);
+      kit.damp(x + sx * 0.7, 0.02, z, 0, 0, 0.1);
+    }
+    // a PAREDE DA GALERIA: a água vaza pela abóbada e desce a parede leste até o chão da galeria (o líquen grosso ali), e pinga pela borda da
+    // galeria na nave lateral de baixo (a poça e o pé molhado da parede embaixo)
+    const nE = V(-1, 0, 0);
+    lq.escorrido(V(X1 - 0.012, H - 0.3, -14.3), V(X1 - 0.012, GAL.y + 0.1, -14.75), nE, 30, 0.055);
+    lq.escorrido(V(X1 - 0.012, H - 0.6, -15.1), V(X1 - 0.012, GAL.y + 0.1, -15.0), nE, 18, 0.04);
+    for (let i = 0; i < 14; i++) lq.mancha(V(X1 - 0.15 - ((i * 7) % 9) * 0.1, GAL.y + 0.004, -14.2 - ((i * 5) % 11) * 0.11), V(0, 1, 0), 0.03 + (i % 3) * 0.01, 2);
+    lq.escorrido(V(X1 - 0.012, GAL.y - 0.5, -14.8), V(X1 - 0.012, 0.1, -14.9), nE, 14, 0.045);
+    kit.damp(X1, 0.05, -14.9, -1, 0, 1.6);
+    kit.puddle(6.9, -14.9, 1.2, 0.3);
+    for (let i = 0; i < 10; i++) lq.mancha(V(6.4 + ((i * 7) % 11) * 0.12, 0.004, -15.5 + ((i * 3) % 7) * 0.18), V(0, 1, 0), 0.03, 2);
+    gotas.push({ x: 6.9, z: -14.9, yTop: GAL.y - LAJE - 0.02, yBot: 0.02, period: 2.9, phase: 0.3 });
+    gotas.push({ x: 7.4, z: -14.6, yTop: H - 0.5, yBot: GAL.y + 0.02, period: 4.4, phase: 1.7 });
+    // A ÚNICA LUZ FRIA: na galeria, junto da parede molhada (o prato alto a 3 m dela, o gancho mais alto em cima)
+    kit.light(7.1, 6.1, -14.6, 0x5fc4a8, 18);
+    // a parede oeste também bebe: um fio d'água do alto até o chão, e o pé molhado (sem luz: só o líquen)
+    lq.escorrido(V(X0 + 0.012, H - 0.4, -11.3), V(X0 + 0.012, 0.1, -11.7), V(1, 0, 0), 26, 0.05);
+    kit.damp(X0, 0.05, -11.7, 1, 0, 1.6);
+    kit.puddle(-7.2, -11.6, 1.0, 0.8);
+  }
+  // A MURETA do patamar (o lado da queda, a oeste): é dali que se para e olha a nave inteira
+  B.stone(0.24, 0.5, -PAT.z0 - 0.02, M.dressed, PAT.x0 + 0.12, PAT.y + 0.25, PAT.z0 / 2);
+  B.stone(0.32, 0.07, -PAT.z0, M.dressed, PAT.x0 + 0.12, PAT.y + 0.535, PAT.z0 / 2);
+  boxes.push({ min: V(PAT.x0, PAT.y, PAT.z0), max: V(PAT.x0 + 0.28, PAT.y + 0.57, Z1) });
+  rects.push([PAT.x0 - 0.04, PAT.z0, PAT.x0 + 0.28, Z1]);
+  // a sombra no pé de cada coluna, o entulho dos cantos (longe do caminho e das casas) e o fogo da porta
+  for (const x of SALA.colunata.x) for (const z of SALA.colunata.z) kit.contact(x, z, 1.6);
+  entulho(B, M.dressed, 4493, -7.7, -23.7, -6.6, -22.9, 6);
+  entulho(B, M.dressed, 4494, 6.5, -23.7, 7.7, -22.8, 6);
+  entulho(B, M.dressed, 4495, -7.7, -3.2, -6.9, -1.0, 5);
+  for (const [x0, z0, x1, z1] of [[-7.7, -23.7, -6.6, -22.9], [6.5, -23.7, 7.7, -22.8], [-7.7, -3.2, -6.9, -1.0]]) boxes.push({ min: V(x0 - 0.2, 0, z0 - 0.2), max: V(x1 + 0.2, 0.24, z1 + 0.2) });
+  kit.light(0, 3.0, -21.5, 0xffb060, 14); // (a porta: o fogo das lâmpadas dela; a balança da porta no quente)
   kit.wear([[DESCE.x0 + 1, -5.6], [0, -12], [-3.2, -21.8], [-0.5, -23.2]], 1.2);
 
   B.flush(kit);
+  BA.flush(kit, false);
   kit.bake();
+  {
+    const m = lq.malha();
+    if (m) kit.group.add(m);
+  }
+  const semAnel = { anel() {}, update() {}, dispose() {}, mesh: null } as unknown as Superficie;
+  const gotejos = gotejo(kit, semAnel, gotas);
 
   // ══ O ESTADO ══
   let solved = false;
@@ -466,7 +643,7 @@ export function buildC4Nave(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, PAT.y, Z1 - 1.0),
     startYaw: 0.25,
     fog: { color: '#050505', near: 11, far: 38 },
-    ambient: { color: 0x343a38, intensity: 0.9 },
+    ambient: { color: 0x343a38, intensity: 1.0 }, // (cenógrafo, §246: um tico acima das outras: a nave é o lugar de olhar, e a arcada tem de se ler no escuro)
     boxes: [...boxes, ...baixa.boxes, ...Object.values(caixa), ...kit.boxes],
     sockets,
     interactables,
@@ -503,6 +680,7 @@ export function buildC4Nave(ctx: Ctx): Room {
     holdsDie: () => ctx.die.state === 'rest' && (baixa.dieSide() !== 0 || naBandejaAlta(ctx.die.pos)),
     update(dt, t) {
       kit.tick(dt, t);
+      gotejos.update(t);
       baixa.update(dt);
       // o «sim»: os ferrolhos correm (as balanças ficam no meio), a porta abre e, depois, a Casa trava as duas no meio de novo (a volta)
       if (tSim >= 0) {

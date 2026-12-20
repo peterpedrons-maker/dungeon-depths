@@ -19,11 +19,14 @@
 // plintos); as frases são as do enigmista, conferidas pelo `narrador` sem mudança (docs/cap4/textos.md §7).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { floorPlane, masonry, reliefMat, ST } from '../arch';
 import { Batch } from '../peso';
 import { trocaPalavras, type Inscription } from '../inscription';
 import { stairs } from './shell';
-import { c4Mats, entulho, pilastra, solido } from './c4kit';
+import { c4Mats, entulho, estalactite, pilastra, solido } from './c4kit';
+import { mergeInto } from '../rocha';
+import { criaLiquen } from '../liquen';
+import { gotejo, type Superficie } from '../agua';
 import { LEX } from '../../story/lexicon';
 import type { Box, Casa, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -78,13 +81,16 @@ const T_B = T_X.clone().add(T_X.clone().sub(T_A).normalize().multiplyScalar(0.55
 const U_X = T_A.clone().lerp(T_X, 0.3).add(V(0, 2 * R_FUSTE, 0)); // (U em cima de T: a cruz do meio do monte)
 const U_A = V(-4.9, R_FUSTE, -13.3);
 const U_B = U_X.clone().add(U_X.clone().sub(U_A).normalize().multiplyScalar(0.7));
-const Q_A = V(-5.4, 2.2, -16.25);
-const Q_B = V(0.0, 2.2, -18.65);
-const FUSTES: { id: string; a: THREE.Vector3; b: THREE.Vector3; sobe: number }[] = [
-  { id: 'Q', a: Q_A, b: Q_B, sobe: 4.0 },
-  { id: 'U', a: U_A, b: U_B, sobe: 4.0 },
-  { id: 'T', a: T_A, b: T_B, sobe: 3.6 },
-  { id: 'K', a: K_A, b: K_B, sobe: 2.4 },
+// (cenógrafo, 20/12, §246) Q deita sobre U mais ao SUL (perto da quebra de U, a 2,5 m da cruz do meio): antes ele cruzava U a meio metro da cruz
+// U sobre T, por cima dela, e tapava a cruz justamente de quem olha do alto da escada. A cruz Q sobre U continua na borda do monte (do chão)
+const Q_A = V(-5.6, 1.61, -14.3);
+const Q_B = V(0.2, 1.61, -17.4);
+// (`us`: onde as duas correntes de cada fuste o seguram, ao longo dele; cenógrafo, §246: longe das cruzes, para nenhuma corrente cair em cima delas)
+const FUSTES: { id: string; a: THREE.Vector3; b: THREE.Vector3; sobe: number; us: [number, number] }[] = [
+  { id: 'Q', a: Q_A, b: Q_B, sobe: 4.0, us: [0.3, 0.9] },
+  { id: 'U', a: U_A, b: U_B, sobe: 4.0, us: [0.22, 0.6] },
+  { id: 'T', a: T_A, b: T_B, sobe: 3.6, us: [0.55, 0.88] },
+  { id: 'K', a: K_A, b: K_B, sobe: 2.4, us: [0.14, 0.7] },
 ];
 const SOBE_S = 1.1; // cada fuste sobe em ~1,1 s, um depois do outro
 // a solução (o `skip()`, a sala resolvida de quem volta): os números da escada, o nome de K e o que sobra no boato
@@ -92,6 +98,9 @@ const RESOLVIDA: Record<string, string> = { f2: 'n4', f5: 'n1', f8: 'n3', f11: '
 
 export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   const M = c4Mats();
+  // (cenógrafo, §246) a pedra dos FUSTES: um tom acima da cantaria (a coluna era a pedra fina do templo), em tambores, sem juntas verticais; contra
+  // o entulho escuro em volta, quem está sobre quem se lê pelo contorno. Não é o claro das coisas das casas (`stone`)
+  const fusteMat = reliefMat(masonry({ rows: [110, 110], blocks: [128, 128], vjoint: false, seed: 4480, theme: 'troca', tint: 1.2, cracks: 0.45 }), 2.5);
   const kit = new Kit('troca');
   kit.lively = true;
   const B = new Batch();
@@ -156,36 +165,75 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   // ══ O BOATO (parede sul, a oeste da entrada): talhado num pano de parede mais à frente, gasto ══
   const BO = SALA.boato.p;
   const BOZ = -0.2; // (a face do pano: 20 cm à frente da parede; o posicionar não vale encostado na entrada)
-  B.stone(6.8, 1.0, -BOZ, M.dressed, BO[0], BO[1], BOZ / 2);
-  boxes.push({ min: V(BO[0] - 3.4, BO[1] - 0.5, BOZ), max: V(BO[0] + 3.4, BO[1] + 0.5, 0) });
+  // (cenógrafo, §246) o pano é uma LAJE ALTA que caiu de pé contra a parede (do chão a 2,35 m; a quina de cima lascada em degrau): a face lisa dela
+  // foi onde alguém, sem ferramenta de pedreiro, riscou o boato com outra pedra. TALHADO RASO (`raso`: sulco fino, sem cal, a ponta pulando), um
+  // pouco torto, palavra por palavra: nem a escrita da Casa (cal, sulco fundo, reta) nem o giz dela (branco frio, sem sulco)
+  B.stone(6.8, 2.12, -BOZ, M.dressed, BO[0], 1.06, BOZ / 2);
+  B.stone(4.6, 0.23, -BOZ, M.dressed, BO[0] - 1.1, 2.235, BOZ / 2);
+  B.stone(1.5, 0.12, -BOZ * 0.7, M.dressed, BO[0] + 1.6, 2.18, BOZ * 0.35);
+  boxes.push({ min: V(BO[0] - 3.4, 0, BOZ), max: V(BO[0] + 3.4, BO[1] + 0.5, 0) }, { min: V(BO[0] - 3.4, BO[1] + 0.5, BOZ), max: V(BO[0] + 1.2, 2.35, 0) });
   rects.push([BO[0] - 3.4, BOZ, BO[0] + 3.4, 0]);
-  const boato = kit.inscribe({ words: SALA.boato.palavras, x: BO[0], y: BO[1], z: BOZ - 0.012, nx: 0, nz: -1, size: 0.26, age: 0.55, seed: 4430 });
+  kit.contact(BO[0], BOZ - 0.1, 7.0, 0.35);
+  entulho(B, M.dressed, 4437, BO[0] - 3.1, BOZ - 0.45, BO[0] - 2.0, BOZ - 0.12, 4);
+  const boato = kit.inscribe({ words: SALA.boato.palavras, x: BO[0], y: BO[1], z: BOZ - 0.012, nx: 0, nz: -1, size: 0.26, age: 0.6, seed: 4430, raso: true });
+  {
+    // (a mão: cada palavra um tico fora da linha e da reta; o painel e a casa leem a posição depois disto)
+    let s = 4433;
+    const r = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+    boato.panels.forEach((p, k) => {
+      p.mesh.position.y += (r() - 0.5) * 0.05 - k * 0.004;
+      p.mesh.rotation.z = (r() - 0.5) * 0.07;
+    });
+  }
 
   // ══ OS PLINTOS: a fileira oeste (U, Q, K, T) e o de S, com o nome de cada coluna (o de K, de pedra crua, remendado, sem a marca) ══
   const nomes: Record<string, Inscription> = {};
+  let kNome = 0;
   for (const c of SALA.colunas) {
     const [px, pz] = c.plinto;
     const leste = px < 0; // (a fileira oeste olha para o leste; S, para o oeste)
     const nx = leste ? 1 : -1;
-    const mat = c.confirmado ? M.dressed : M.rock;
-    solido(B, mat, boxes, rects, px - 0.5, 0, pz - 0.5, px + 0.5, 0.8, pz + 0.5);
+    // (cenógrafo, §246) os plintos do templo: pedra lavrada, com a moldura de cima (o ábaco) e a de baixo (o soco), e o nome no meio da face.
+    // O de K é um REMENDO de quem veio depois: pedra crua em três fiadas tortas, sem moldura nenhuma, e onde os outros têm a marca há só a pedra
+    // bruta saindo da face (a falta se vê ao comparar, de longe: o mesmo desenho, menos a moldura e a marca)
+    if (c.confirmado) {
+      solido(B, M.dressed, boxes, rects, px - 0.5, 0, pz - 0.5, px + 0.5, 0.8, pz + 0.5);
+      B.stone(1.12, 0.09, 1.12, M.dressed, px, 0.755, pz); // (o ábaco)
+      B.stone(1.1, 0.12, 1.1, M.dressed, px, 0.06, pz); // (o soco)
+      boxes.push({ min: V(px - 0.56, 0, pz - 0.56), max: V(px + 0.56, 0.8, pz + 0.56) });
+      rects.push([px - 0.56, pz - 0.56, px + 0.56, pz + 0.56, 0.8]);
+    } else {
+      solido(B, M.rock, boxes, rects, px - 0.5, 0, pz - 0.5, px + 0.5, 0.8, pz + 0.5);
+      // as fiadas tortas do remendo, cada pedra saindo um pouco; a face fica rente onde está o nome (o dado chega nele como nos outros) e, do
+      // lado da marca que falta, sai a pedra mais bruta (a rocha com o veio)
+      const lado = (dz: number, w: number, y: number, h: number, sai: number, mat: THREE.Material) => B.stone(0.04 + sai, h, w, mat, px + (0.5 + sai / 2 - 0.02) * nx, y, pz + dz);
+      lado(0.22, 0.46, 0.11, 0.2, 0.02, M.rock);
+      lado(-0.24, 0.42, 0.12, 0.22, 0.04, M.rock);
+      lado(-0.27, 0.36, 0.42, 0.3, 0.06, M.rockVein); // (onde os outros têm a marca: o bruto)
+      lado(0.2, 0.5, 0.71, 0.16, 0.015, M.rock);
+      lado(-0.22, 0.44, 0.69, 0.2, 0.03, M.rock);
+      boxes.push({ min: V(Math.min(px + 0.5 * nx, px + 0.56 * nx), 0, pz - 0.5), max: V(Math.max(px + 0.5 * nx, px + 0.56 * nx), 0.8, pz - 0.04) });
+      rects.push([Math.min(px + 0.5 * nx, px + 0.56 * nx), pz - 0.5, Math.max(px + 0.5 * nx, px + 0.56 * nx), pz - 0.04, 0.8]);
+    }
     // o toco do fuste que ficou (quebrado em degrau)
     solido(B, M.dressed, boxes, rects, px - 0.36, 0.8, pz - 0.36, px + 0.36, 1.35, pz + 0.36);
     B.stone(0.36, 0.3, 0.72, M.dressed, px - 0.18 * nx, 1.5, pz);
     boxes.push({ min: V(Math.min(px, px - 0.36 * nx), 1.35, pz - 0.36), max: V(Math.max(px, px - 0.36 * nx), 1.65, pz + 0.36) });
-    if (!c.confirmado) {
-      // (o remendo: blocos de rocha crua desencontrados por cima da face do plinto)
-      B.stone(0.06, 0.34, 0.5, M.rockVein, px + 0.52 * nx, 0.66, pz + 0.18);
-      B.stone(0.06, 0.22, 0.36, M.rockVein, px + 0.52 * nx, 0.13, pz - 0.26);
-    }
     const words = c.confirmado ? [c.rotulo, 'conf'] : [c.rotulo];
-    nomes[c.id] = kit.inscribe({ words, x: px + 0.5 * nx + 0.012 * nx, y: 0.42, z: pz, nx, nz: 0, size: 0.2, age: c.confirmado ? 0.2 : 0.35, seed: 4450 + c.plinto[1] * 3 });
+    // (o nome de K fica onde os outros têm o NÚMERO, não no meio: a falta da marca se lê no lugar dela; `zK` é o deslocamento do 1º glifo de
+    // uma face confirmada, (vão + marca) / 2, medido no rótulo da coluna anterior)
+    const zK = c.confirmado ? 0 : nx * kNome;
+    nomes[c.id] = kit.inscribe({ words, x: px + 0.5 * nx + 0.012 * nx, y: 0.42, z: pz + zK, nx, nz: 0, size: 0.2, age: c.confirmado ? 0.2 : 0.35, seed: 4450 + c.plinto[1] * 3 });
+    if (c.confirmado && !kNome) {
+      const p = nomes[c.id].panels;
+      kNome = (p[1].mesh.position.clone().sub(p[0].mesh.position).length()) / 2;
+    }
   }
   // A coluna S caída embaixo do lance alto da escada, escorando-o (graybox: o fuste deitado contra a face oeste da escada)
   {
     const a = V(4.5, R_FUSTE, -10.0);
     const b = V(5.62, 2.3, -13.3);
-    const m = fuste(M.dressed, a, b);
+    const m = fuste(fusteMat, a, b);
     kit.group.add(m);
     segBoxes(a, b, boxes, rects);
   }
@@ -195,14 +243,14 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   const corrM = M.chain;
   for (const f of FUSTES) {
     const g = new THREE.Group();
-    g.add(fuste(M.dressed, f.a, f.b, true));
+    g.add(fuste(fusteMat, f.a, f.b, true));
     kit.group.add(g);
     const bx: Box[] = [];
     const rc: Rect[] = [];
     segBoxes(f.a, f.b, bx, rc);
     const correntes: THREE.Mesh[] = [];
     const topos: THREE.Vector3[] = [];
-    for (const u of [0.3, 0.72]) {
+    for (const u of f.us) {
       const p = f.a.clone().lerp(f.b, u).add(V(0, R_FUSTE, 0));
       topos.push(p);
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1, 0.06), corrM);
@@ -235,25 +283,54 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   for (const [x, z, w, d, h] of [
     [-4.9, -21.25, 0.7, 0.7, 0.82],
     [1.0, -21.25, 0.7, 0.7, 0.82],
-    [-0.1, -18.65, 0.8, 0.8, 1.82],
+    [0.05, -17.3, 0.8, 0.8, 1.23],
   ] as const) {
     B.stone(w, h, d, M.dressed, x, h / 2, z);
     boxes.push({ min: V(x - w / 2, 0, z - d / 2), max: V(x + w / 2, h, z + d / 2) });
     rects.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, h]);
   }
   {
-    // o anel de entulho em volta da cruz U sobre T: alto do lado do chão (oeste, sul, norte), mais baixo do lado da escada (leste)
+    // o anel de entulho em volta da cruz U sobre T: alto do lado do chão (oeste, sul, norte), um palmo mais baixo do lado da escada (leste)
     const cx0 = U_X.x;
     const cz0 = U_X.z;
     const anel: [number, number, number, number, number][] = [
       [cx0 - 1.35, cz0 - 1.1, cx0 - 1.0, cz0 + 1.1, 1.75],
       [cx0 - 1.0, cz0 + 1.0, cx0 + 0.9, cz0 + 1.35, 1.75],
       [cx0 - 1.0, cz0 - 1.35, cx0 + 0.9, cz0 - 1.0, 1.75],
-      [cx0 + 1.0, cz0 - 1.0, cx0 + 1.3, cz0 + 1.0, 1.3],
+      // (cenógrafo, §246: o leste subiu de 1,3 para 1,7 e fecha as quinas, que tinham frestas de 10 cm: do chão do leste via-se T dentro do anel;
+      // do alto da escada, o olho passa por cima dele com folga)
+      [cx0 + 0.9, cz0 - 1.0, cx0 + 1.3, cz0 + 1.0, 1.7],
     ];
+    // (cenógrafo, §246) o anel não é muro: é o ENTABLAMENTO que caiu junto com as colunas, em blocos de cantaria partidos, empilhados como caíram
+    // em volta da cruz do meio. Cada trecho, uma fileira de blocos desencontrados (alturas e recuos diferentes, uns tortos), o topo em DEGRAUS que
+    // nunca desce abaixo da altura do anel (do chão a cruz continua escondida) e nunca passa dela mais que um palmo (do alto ela continua clara).
+    // A colisão continua a do anel (as caixas e os obstáculos de antes)
+    let sa = 4462;
+    const ra = () => ((sa = (sa * 16807) % 2147483647) & 0xffff) / 0x10000;
     for (const [x0, z0, x1, z1, h] of anel) {
-      B.stone(x1 - x0, h, z1 - z0, M.dressed, (x0 + x1) / 2, h / 2, (z0 + z1) / 2);
-      boxes.push({ min: V(x0, 0, z0), max: V(x1, h, z1) });
+      const emX = x1 - x0 > z1 - z0;
+      const L = emX ? x1 - x0 : z1 - z0;
+      const prof = emX ? z1 - z0 : x1 - x0;
+      let a = 0;
+      while (a < L - 0.05) {
+        const w = Math.min(L - a, 0.42 + ra() * 0.4);
+        const c = a + w / 2;
+        const hb = h * (0.5 + ra() * 0.12);
+        const ht = h > 1.72 ? h - hb + (ra() - 0.1) * 0.12 : h - hb - ra() * 0.08; // (o leste nunca passa da altura dele: é por cima dele que o alto vê)
+        const pos = (along: number, y: number) => (emX ? [x0 + along, y, (z0 + z1) / 2] : [(x0 + x1) / 2, y, z0 + along]) as [number, number, number];
+        const blk = (ww: number, hh: number, dd: number, p: [number, number, number], ry: number, rz: number) => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(emX ? ww : dd, hh, emX ? dd : ww), M.dressed);
+          m.position.set(...p);
+          m.rotation.set(0, ry, rz);
+          B.add(m);
+        };
+        blk(w - 0.03, hb, prof, pos(c, hb / 2), (ra() - 0.5) * 0.08, 0);
+        blk(w - 0.02, Math.max(0.12, ht), prof * (0.85 + ra() * 0.12), pos(c, hb + Math.max(0.12, ht) / 2 - 0.01), (ra() - 0.5) * 0.06, (ra() - 0.5) * 0.04);
+        // (uma lasca por cima, de um lado: o topo em degrau)
+        if (h > 1.72 && ra() < 0.55) blk(w * 0.42, 0.09 + ra() * 0.1, prof * 0.7, pos(c + (ra() < 0.5 ? -1 : 1) * w * 0.25, hb + ht + 0.05), (ra() - 0.5) * 0.3, 0);
+        a += w;
+      }
+      boxes.push({ min: V(x0, 0, z0), max: V(x1, h > 1.72 ? h + 0.28 : h, z1) }); // (com as lascas de cima)
       rects.push([x0, z0, x1, z1, h]);
     }
     entulho(B, M.dressed, 4461, cx0 - 1.3, cz0 - 1.3, cx0 + 1.3, cz0 + 1.3, 10, 0);
@@ -269,14 +346,106 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     rects.push([X1 - 0.32, z - 0.45, X1, z + 0.45]);
   }
   kit.wear([[PST.x0 + 1, -3.4], [3, -8], [0, -14], [-1, -20.4]], 1.1);
-  kit.light(-3.5, 4.2, -17.5, 0x4fb89c, 16); // (sobre o monte)
-  kit.light(5.0, 3.6, -7.0, 0x6fc8b0, 14); // (a escada)
-  kit.light(-4.5, 2.6, -1.6, 0x6fc8b0, 10); // (o boato)
-  kit.light(-5.2, 2.0, -9.0, 0x5fb8a0, 10); // (os plintos)
-  kit.light(-2.0, 2.6, -20.4, 0xffb060, 9); // (a porta)
 
+  // ══ A ARTE (cenógrafo, 20/12; DESIGN.md §246) ═══════════════════════════════════════════════════════════════════════════════════════════
+  // O LUGAR: a nave lateral de um templo em que a fileira oeste caiu de uma vez, e o teto rachou junto (ninguém varreu: o entablamento partido
+  // ainda está em volta da cruz do meio, as correntes com que alguém tentou erguer os fustes ainda pendem do teto). Pela racha do teto, em cima do
+  // monte, a água entra: pinga numa poça ao pé dele, e o líquen cresce ali e na racha. É o FOCO da sala e a ÚNICA luz fria (DIRECAO §4.2b): o
+  // monte se lê de cima, do alto da escada, contra ela. A escada acaba na rocha (os degraus do lance de cima ficaram presos nela; dois caíram
+  // ao pé). O boato está numa laje caída de pé contra a parede sul. Nada claro (o claro é das casas), nada redondo solto, nada pendurado além das
+  // correntes (que são da Casa). O líquen fica a 1,5 m ou mais de toda palavra (todas são casas).
+  const lq = criaLiquen({ seed: 4471, longe: [] });
+  const rochas: THREE.BufferGeometry[] = [];
+  const gotas: { x: number; z: number; yTop: number; yBot: number; period: number; phase: number }[] = [];
+  {
+    // A RACHA DO TETO bem em cima da cruz do meio: a água pinga DENTRO do anel de entulho (no fuste de T, junto de onde U deita sobre ele), junta
+    // no chão do anel e o líquen cresce lá dentro (o chão, o pé dos blocos, os lados de T). Do chão ninguém vê o fundo do anel (só o brilho
+    // por cima dele); do alto da escada, o olho cai justamente ali: a cruz é o lugar mais claro do monte, e por causa da água, não de um enfeite
+    const RX = U_X.x + 0.45;
+    const RZ = U_X.z - 0.5;
+    rochas.push(estalactite(RX + 0.5, RZ - 0.3, H, 1.1, 4472, 0.5), estalactite(RX - 0.9, RZ + 0.6, H, 0.7, 4473, 0.4), estalactite(-0.2, -19.8, H, 1.0, 4474, 0.5), estalactite(2.6, -5.0, H, 0.9, 4475, 0.45));
+    const nUp = V(0, 1, 0);
+    const nDn = V(0, -1, 0);
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2;
+      const d = 0.25 + ((i * 7919) % 13) / 13 * 1.1;
+      lq.mancha(V(RX + Math.cos(a) * d * 1.3, H - 0.01, RZ + Math.sin(a) * d * 0.7), nDn, 0.04 + (d < 0.6 ? 0.05 : 0.02), 3);
+    }
+    // o chão do anel (molhado, com o líquen) e o pé de dentro dos blocos
+    const cx0 = U_X.x;
+    const cz0 = U_X.z;
+    for (let i = 0; i < 30; i++) {
+      const x = cx0 - 0.95 + (((i * 7) % 19) / 19) * 1.85;
+      const z = cz0 - 0.95 + (((i * 11) % 17) / 17) * 1.9;
+      lq.mancha(V(x, 0.004, z), nUp, 0.03 + ((i * 13) % 5) * 0.01, 2);
+    }
+    for (let i = 0; i < 10; i++) {
+      const t = i / 10;
+      lq.mancha(V(cx0 - 0.98, 0.15 + (i % 3) * 0.18, cz0 - 0.9 + t * 1.8), V(1, 0, 0), 0.03, 3);
+      lq.mancha(V(cx0 - 0.9 + t * 1.75, 0.15 + ((i + 1) % 3) * 0.18, cz0 - 0.98), V(0, 0, 1), 0.03, 3);
+    }
+    kit.damp(cx0, 0.03, cz0, 0, 0, 0.1);
+    gotas.push({ x: RX, z: RZ, yTop: H - 0.9, yBot: 1.4, period: 3.7, phase: 0.4 });
+    // a única luz fria: na linha da gota, em cima da cruz
+    kit.light(RX - 0.15, 4.4, RZ + 0.25, 0x5fc4a8, 22);
+  }
+  // as argolas do teto, onde as correntes se prendem (ferro)
+  for (const f of FUSTES) for (const u of f.us) {
+    const p = f.a.clone().lerp(f.b, u);
+    B.stone(0.2, 0.08, 0.2, M.iron, p.x, H - 0.04, p.z);
+  }
+  {
+    // O FIM DA ESCADA: os dois degraus do lance de cima presos na rocha (no alto, saindo dela, cortados), e dois que caíram ao pé da rocha
+    for (let k = 0; k < 2; k++) {
+      const y = ESC.y + 1.25 + k * ESP * 1.0;
+      const d = 0.3 - k * 0.12;
+      B.stone(ESC.x1 - ESC.x0 - 0.35 - k * 0.5, ESP, d, M.dressed, ESC.x1 - (ESC.x1 - ESC.x0 - 0.35 - k * 0.5) / 2, y, TOPO[1] + d / 2 - 0.05);
+    }
+    boxes.push({ min: V(ESC.x0 + 0.35, ESC.y + 1.1, TOPO[1]), max: V(ESC.x1, ESC.y + 1.25 + 2 * ESP, TOPO[1] + 0.25) });
+    rects.push([ESC.x0 + 0.35, TOPO[1], ESC.x1, TOPO[1] + 0.25, undefined, ESC.y]);
+    for (const [x, z, ry, rz] of [[5.6, -17.75, 0.35, 0.12], [6.9, -18.35, -0.5, -0.2]] as const) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, ESP, DEG + 0.05), M.dressed);
+      m.position.set(x, ESP / 2 + 0.03, z);
+      m.rotation.set(0, ry, rz);
+      B.add(m);
+      kit.contact(x, z, 1.7, 0.8);
+    }
+    boxes.push({ min: V(4.8, 0, -19.1), max: V(7.7, 0.5, -17.2) });
+    rects.push([4.8, -19.1, 7.7, -17.2, 0.5]);
+    entulho(B, M.dressed, 4476, 4.9, -18.9, 7.6, -17.2, 7);
+    // um escorrido na rocha que fechou o lance (a água acha a racha), embaixo, longe das palavras da escada
+    lq.escorrido(V(5.0, 3.4, TOPO[1] - 1.5 - 0.012), V(5.2, 0.1, TOPO[1] - 1.5 - 0.012), V(0, 0, -1), 12, 0.04);
+  }
+  // o CAPITEL de Q, caído ao pé do plinto dela (fora do caminho), e o entulho dos cantos
+  {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.95), M.dressed);
+    m.position.set(-7.25, 0.2, -2.15);
+    m.rotation.set(0.12, 0.5, 0.05);
+    B.add(m);
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.24, 0.7), M.dressed);
+    e.position.set(-7.25, 0.52, -2.15);
+    e.rotation.set(0.12, 0.5, 0.05);
+    B.add(e);
+    boxes.push({ min: V(-7.95, 0, -2.85), max: V(-6.55, 0.7, -1.45) });
+    rects.push([-7.95, -2.85, -6.55, -1.45, 0.7]);
+    kit.contact(-7.25, -2.15, 1.4);
+    entulho(B, M.dressed, 4477, -7.8, -3.4, -6.6, -2.9, 4);
+    entulho(B, M.dressed, 4478, 1.9, -21.8, 3.6, -20.9, 5);
+    entulho(B, M.dressed, 4479, -7.8, -21.7, -6.4, -20.6, 6);
+    for (const [x0, z0, x1, z1] of [[-7.8, -3.4, -6.6, -2.9], [1.9, -21.8, 3.6, -20.9], [-7.8, -21.7, -6.4, -20.6]]) boxes.push({ min: V(x0 - 0.2, 0, z0 - 0.2), max: V(x1 + 0.2, 0.26, z1 + 0.2) });
+    kit.contact(2.7, -21.35, 1.8, 0.8);
+  }
+  kit.light(-2.0, 2.6, -20.4, 0xffb060, 9); // (a porta: o fogo da lâmpada dela)
+
+  kit.add(mergeInto(rochas, M.rockVein));
   B.flush(kit);
   kit.bake();
+  {
+    const m = lq.malha();
+    if (m) kit.group.add(m);
+  }
+  const semAnel = { anel() {}, update() {}, dispose() {}, mesh: null } as unknown as Superficie;
+  const gotejos = gotejo(kit, semAnel, gotas);
 
   // ══ AS CASAS DE PALAVRA (docs/cap4/puzzles.md §3.2 e §M.2): as 15 da escada, as 10 do boato (a marca BOATO quica), o nome de K; os nomes
   // confirmados e as marcas têm forma de casa e quicam (`nunca`) ══
@@ -447,7 +616,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   ];
 
   const estado = () => ({ palavras: Object.fromEntries(casas.filter((c) => !c.nunca).map((c) => [c.id, palavra(c.id)])), resolvida: solved });
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__colunasdeitadas = { estado, julga, ordem: () => fila.slice() };
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__colunasdeitadas = { estado, julga, ordem: () => fila.slice(), group: kit.group, fustes: FUSTES, R: R_FUSTE, nomeK: () => nomes.K.panels[0].mesh.position.toArray() }; // (group, fustes, nomeK: o teste de vista da cruz e o arremesso no nome de K, §246)
 
   // o chão: 0; o patamar da entrada a 1 m e a escadinha; a escadaria e o patamar do alto
   const groundY = (x: number, z: number) => {
@@ -509,6 +678,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
+      gotejos.update(t);
       // o «sim»: os fustes sobem pelas correntes, um por um, na ordem da frase; depois, a porta
       if (tSim >= 0 && doorK < 1) {
         const t0 = tSim;

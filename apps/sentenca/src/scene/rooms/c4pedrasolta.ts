@@ -311,9 +311,55 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     vao.absarc(0, DH, DW, Math.PI, 0, true);
     vao.lineTo(DW, 0);
     vao.closePath();
-    const tm = new THREE.Mesh(new THREE.ExtrudeGeometry(vao, { depth: 0.1, bevelEnabled: false, curveSegments: 12 }), M.rock);
+    // (cenógrafo, §246) o fundo do vão é a ARGAMASSA velha (mais clara que a pedra): entre as pedras brutas, ela desenha as juntas
+    const argamassa = new THREE.MeshLambertMaterial({ color: 0x57524b });
+    const tm = new THREE.Mesh(new THREE.ExtrudeGeometry(vao, { depth: 0.1, bevelEnabled: false, curveSegments: 12 }), argamassa);
     tm.position.set(ax, 0, FZ_T);
     kit.add(tm);
+    // A PORTA EMPAREDADA, a arte fina (cenógrafo, 20/12, §246): quem tapou não era pedreiro do templo. Pedra BRUTA, em fiadas tortas, de tamanhos
+    // desencontrados, cada uma saindo um pouco da argamassa; a fiada de baixo mais grossa, as de cima menores (a mão já cansada), e o arco tapado
+    // com lascas. Ficou o que diz que ali era porta: os dois GONZOS de ferro na ombreira oeste (a folha foi arrancada; a ferrugem escorreu), a
+    // SOLEIRA gasta no pé, e a argamassa que pingou ao pé do muro.
+    {
+      let s = 4171;
+      const r = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+      const z0 = FZ_T + 0.1; // (a face do fundo)
+      const meia = (y: number) => (y <= DH ? DW : Math.sqrt(Math.max(0, DW * DW - (y - DH) * (y - DH)))); // a meia largura do vão na altura y
+      let y = 0.06;
+      let fiada = 0;
+      while (y < ARCH_TOP - 0.12) {
+        const h = Math.max(0.16, (fiada === 0 ? 0.36 : 0.3 - Math.min(0.12, fiada * 0.015)) + (r() - 0.5) * 0.06);
+        const yt = Math.min(ARCH_TOP - 0.04, y + h);
+        const hw = Math.min(meia(yt), meia(y)) - 0.03;
+        if (hw < 0.12) break;
+        let x = -hw;
+        while (x < hw - 0.06) {
+          const w = Math.min(hw - x, 0.24 + r() * 0.32);
+          const sai = 0.03 + r() * 0.05;
+          const hh = yt - y - 0.035 - r() * 0.03;
+          B.stone(w - 0.035, hh, sai + 0.02, M.rock, ax + x + w / 2, y + hh / 2 + 0.01, z0 + sai / 2 - 0.01);
+          x += w;
+        }
+        y = yt;
+        fiada++;
+      }
+      // a soleira gasta, embaixo do muro
+      B.stone(2 * DW, 0.05, 0.2, M.dressed, ax, 0.025, FZ_T + 0.2);
+      // os gonzos (a folha foi arrancada): o pino, a ponta da ferragem partida, e a ferrugem que escorreu na ombreira
+      const ferrugem = new THREE.MeshLambertMaterial({ color: 0x3b2a20 });
+      for (const gy of [0.55, 2.05]) {
+        B.stone(0.07, 0.16, 0.07, M.iron, ax - DW + 0.03, gy, FZ_T + 0.2);
+        B.stone(0.1, 0.05, 0.03, M.iron, ax - DW + 0.1, gy + 0.03, FZ_T + 0.2);
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.42), ferrugem);
+        f.position.set(ax - DW - 0.004, gy - 0.27, FZ_T + 0.2);
+        f.rotation.y = Math.PI / 2;
+        f.userData.noCollide = true;
+        f.userData.noPlan = true;
+        kit.add(f);
+      }
+      // a argamassa que pingou ao pé (uns montinhos), rente ao muro
+      for (const [dx, w] of [[-0.55, 0.22], [0.1, 0.16], [0.62, 0.26]] as const) B.stone(w, 0.04, 0.07, argamassa, ax + dx, 0.07, z0 + 0.1);
+    }
     B.stone(0.4, 0.38, 0.34, M.dressed, ax, ARCH_TOP + 0.15, FZ_T + 0.17);
     B.stone(1.9, 0.5, 0.06, M.dressed, ax, ENSINO.fraseY, FZ_T - 0.02);
     rects.push([ax - R2, FZ_T, ax + R2, FZ_T + 0.3]);
@@ -324,7 +370,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
   const fraseL: Record<string, Inscription> = {};
   ENSINO.casas.forEach((c, k) => {
     const [nx, nz] = c.n;
-    const g = ganchoMalha(M.iron);
+    const g = ganchoMalha(M.iron, M.collar);
     const [hx, hz] = [c.p[0] - nx * 0.15, c.p[2] - nz * 0.15];
     g.position.set(hx, c.p[1], hz);
     g.rotation.y = Math.atan2(nx, nz);

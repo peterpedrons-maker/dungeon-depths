@@ -12585,3 +12585,73 @@ outro raio mudou. Nenhum puzzle, solução, casa ou linha de visão mudou.
 **O pensamento de ensino (o gancho):** na 1ª porta que julga do capítulo 3 (Do Lado de Lá, a 7ª sala do capítulo na ordem de `constants.ts`),
 a 1ª vez que o jogador chega a 3 m da laje com a sala em paz, ele pensa «Uma argola. Esta não abre sozinha: a Casa quer que eu bata.» (nos três
 idiomas; **provisório, TODO do narrador** em `argola.ts`, `argolaEnsina`). Uma vez no save: o marco novo `argola` (`story/progress.ts`).
+
+## 246. A arte das salas 3 e 4 do capítulo 4 e os ganchos vazios no escuro (cenógrafo, 20/12)
+
+Pedido: dar vida a «Colunas Deitadas» e «A Nave» (graybox do §243) sem mexer no puzzle (casas, alvos, blocos SALA, verificadores), mais três
+pedidos: a cruz U sobre T escondida do chão e clara do alto da escada; o plinto de K sem a marca bem legível; o boato talhado raso. Na s4: o prato
+alto e o gancho alto do oeste visíveis de baixo, a colunata imponente, o momento de parar e olhar. E, nas s1 e s2, os ganchos vazios que quase não
+apareciam no escuro, com a arte fina da porta emparedada do ensino (s1, bloco ENSINO).
+
+### 246.1 Os ganchos (s1, s2, s4): a MÍSULA clara
+Todo gancho do capítulo (cheio ou vazio, do puzzle ou do ensino) ganhou, atrás da chapa, uma **mísula de pedra clara** (o tom dos colares: é o colar
+da argola) com um pé em degrau, e o ferro ficou mais grosso (braço 7,5 cm, curva de 8,5 cm com tubo de 2,6 cm). Como é igual em todos, não aponta
+nenhum (o vazio da porta emparedada e o do lintel do átrio passam a se ler no escuro, como os outros). `ganchoMalha(ferro, claro)` em
+`c4obraparada.ts` (s1 e s2); na s4, os ganchos de parede e de coluna levam a mesma mísula, e o gancho de baixo do prato oeste da alta, uma roseta
+clara. Sem colisão nova onde não precisa (rente à parede); na s4 a mísula de coluna ganhou uma caixa atrás da pedra que pende (o alvo do gancho não
+mudou). Os pontos das casas e as caixas dos ganchos são os mesmos.
+
+### 246.2 s1: a porta emparedada (o ensino)
+Quem tapou não era pedreiro do templo: **pedra bruta em fiadas tortas** (a de baixo mais grossa, as de cima menores), cada pedra saindo um pouco da
+**argamassa velha**, que fica mais clara e desenha as juntas; o arco tapado com lascas; os **dois gonzos** de ferro na ombreira oeste (a folha foi
+arrancada) com a ferrugem que escorreu; a **soleira** gasta; a argamassa que pingou ao pé. A verga, o gancho L2 e a frase escondida não mudaram.
+
+### 246.3 s3 «Colunas Deitadas»
+**O lugar:** a nave lateral de um templo em que a fileira oeste caiu de uma vez e o teto rachou junto; ninguém varreu.
+- **A cruz U sobre T (escondida do chão, clara do alto).** O graybox fazia o contrário: Q cruzava U a meio metro da cruz do meio, por cima dela, e a
+  tapava justamente de quem olha do alto da escada; do chão do leste via-se T dentro do anel (o lado leste tinha 1,3 m e as quinas, frestas de 10 cm).
+  Agora: **Q deita sobre U mais ao sul** (perto da quebra de U, a 2,5 m da cruz; a cruz Q sobre U continua na borda do monte, à vista do chão), o
+  apoio da ponta leste de Q baixou para 1,23 m, o lado leste do anel subiu para **1,7 m** e fecha as quinas (os outros três, 1,75). **Prova** (raios
+  do olho até o alto de T dos dois lados de U e até o topo de U na cruz, no jogo): de nenhum ponto do chão (olho a 1,6 m, de 2,6 a 9 m da cruz, em
+  volta toda) nem do patamar da entrada se vê T junto da cruz; do alto da escada, de pé junto do meio-fio (x 5,2 a 6), vê-se T saindo de baixo de U
+  e o topo de U. As relações da pilha (Q/U/T/K), a ordem, as quebras e os pontos do bloco SALA não mudaram (`verify_c4_colunasdeitadas` OK).
+- **O anel** deixou de ser muro: é o **entablamento partido**, blocos desencontrados em duas camadas com o topo em degrau (nunca abaixo da altura do
+  anel; o leste nunca acima dela), a colisão é a mesma. **A racha do teto** fica bem em cima da cruz: a gota pinga em T, dentro do anel, o chão do
+  anel é molhado e o **líquen** cresce lá dentro e na racha; a **única luz fria** fica na linha da gota. Do chão, só o brilho por cima do anel; do
+  alto, o olho cai na cruz, e por causa da água. As correntes de cada fuste saíram de cima das cruzes (`us` por fuste) e ganharam a argola no teto.
+  Os fustes têm uma pedra um tom mais clara que a cantaria (nunca o claro das coisas das casas).
+- **Os plintos:** os do templo, de pedra lavrada com ábaco e soco; o de **K, um remendo de pedra crua** em fiadas tortas, sem moldura, e **o nome
+  dele fica onde os outros têm o número** (antes ficava no meio): onde os outros têm CONFIRMADO, há a pedra bruta saindo da face. A face fica rente
+  onde está o nome (o dado chega nele como nos outros).
+- **O boato** está numa **laje alta caída de pé** contra a parede sul (a mesma caixa e o mesmo pano), **talhado raso**: a opção nova `raso` do
+  `kit.inscribe` (`inscription.ts`): sulco fino, sem cal, o traço na cor da pedra raspada (nem o branco frio do giz dela, nem o marfim das frases
+  acendíveis), a ponta pulando; cada palavra um tico torta e fora da linha. A palavra trocada leva a textura dela (a do boato vai rasa para a escada).
+- **O fim da escada:** os dois degraus do lance de cima presos na rocha (saindo dela, cortados) e dois caídos ao pé; um escorrido na rocha. O
+  capitel de Q caído no canto sudoeste; entulho nos cantos; pontas de rocha no teto. A s3 ficou com 1 luz fria e a quente da porta (eram 4 + 1).
+
+### 246.4 s4 «A Nave»
+**O lugar:** a nave inteira do templo, o lugar de parar e olhar.
+- **A colunata:** soco e toro, o fuste em tambores que afina até o **capitel** (equino e ábaco) a 7,2 m; do ábaco nascem as **arcadas** das duas
+  fileiras (o muro de arcos até a abóbada), os **arcos** que cruzam a nave de coluna a coluna e, no vão da cruz (onde falta o par de colunas), os
+  **dois arcos em diagonal** que se encontram no **fecho**, de onde a balança alta pende. O que fica no alto (tambores, capitéis, arcadas, arcos,
+  fecho) vai num lote fora das superfícies (a mira e a leitura não o varrem) e sem caixa do dado (fica acima do alcance; o teto já segura o dado).
+- **A água e a luz:** a água desce pela pedra: **fios de líquen nos fustes** (do capitel ao pé, na face da nave; são eles que levam o olho para cima,
+  até o escuro), a parede da **galeria** molhada (onde fica a **única luz fria**: acende o prato alto, o gancho mais alto e a galeria), a gota pela
+  borda da galeria na nave lateral (poça) e um fio na parede oeste. O fogo da porta é a única luz quente; a balança da porta fica nele. Eram 4 luzes
+  frias e 1 quente no graybox. O ambiente subiu um tico (0,9 → 1,0): a arcada tem de se ler no escuro.
+- **Os pratos de baixo:** os dois pratos da alta ganharam a **saia** (a borda que desce um palmo: de baixo, prato e não tábua); o gancho do oeste,
+  a roseta clara em volta do pé (§246.1). O prato alto continua pequeno, a 1 m do parapeito.
+- **O patamar:** a **mureta** do lado da queda (oeste, 50 cm, com o capeamento), para se apoiar e olhar; nada no caminho dos arremessos para Q1/Q3.
+
+### 246.5 O que não mudou (de propósito)
+Nenhuma casa, alvo, ponto de casa, peso, frase, regra ou bloco SALA; a escada, os degraus, os painéis da lousa, a porta e o julgamento das duas salas;
+as balanças, as bandejas, as presas e a galeria; o ensino da lanterna (s1) e o lintel da s2.
+
+### 246.6 Conferido
+`npm run verificar` (sem `--tudo`): tudo certo; `verify_c4_colunasdeitadas`, `verify_c4_nave`, `verify_troca`, `verify_c4_pedrasolta` e
+`verify_c4_obraparada`: OK; `verify_colisao --cap3 --cap4`, inicial e `--resolvidas`: nenhum buraco. No navegador (PC): **as duas salas resolvidas
+de ponta a ponta** (s3: o erro típico e a recusa, subir a escada, o arremesso no nome de K, os painéis da escada, a Casa erguendo Q, U, T e K e a
+porta abrindo, o corredor até a s4; s4: o erro «a alta já está quase» e a recusa, os seis passos da ficha e a porta abrindo). Capturas em PC e
+celular (844 × 390). **Desempenho** (Pixel 7 emulado, sem freio, SwiftShader, média de quatro vistas): a s3 foi de ~3,9 para ~4,5 ms de trabalho
+por quadro; a s4, de ~3,2 para ~4,0 ms (as chamadas de desenho +12 e +14); s1 e s2 iguais. Vale medir num celular de verdade. **Não testado:** as
+s1 e s2 resolvidas no navegador depois da mísula (só os verificadores e a colisão; a mísula não tem caixa nem muda alvo); a passada a pé longa.

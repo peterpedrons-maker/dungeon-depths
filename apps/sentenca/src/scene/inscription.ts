@@ -29,6 +29,7 @@ export interface InscribeOpts {
   plaque?: boolean; // moldura talhada em volta da FRASE inteira (tablete confirmado)
   chalk?: boolean; // escrita A GIZ, à mão (os títulos dos autos, a acusação do altar): sem sulco, sem cal e sem brilho; branco frio e falhado
   lead?: boolean; // ornamento de ABERTURA: um losango talhado antes da 1ª palavra (marca onde a frase começa; não é palavra)
+  raso?: boolean; // (cenógrafo, §246) TALHADO RASO, à mão, sem cal: o risco de quem não era pedreiro (o boato riscado na pedra). Sulco fino, o traço na cor da pedra raspada, falhado
 }
 
 export interface InscriptionPanel {
@@ -220,6 +221,46 @@ function wordCanvas(id: string, age: number, seed: number, frame = false): { c: 
   return { c: settled(img), parts };
 }
 
+// (cenógrafo, 20/12, §246) uma palavra TALHADA RASO, à mão (o boato que alguém riscou na pedra com outra pedra): o sulco é fino, o traço não tem
+// cal (é a pedra raspada, um cinza-pedra claro, nem o branco frio do giz nem o marfim das frases acendíveis), e a ponta pulou na pedra (falhas em
+// riscos curtos na direção da mão). Lê-se como escrita (a forma do glifo é a mesma), mas não como a da Casa nem como o giz dela
+const RISCO = '#a8a092';
+function rasoCanvas(id: string, age: number, seed: number): { c: HTMLCanvasElement; parts: number } {
+  const glyphs = glyphsOf(id);
+  const parts = Math.max(1, glyphs.length);
+  const c = scratch(parts * CELL + PAD * 2, CELL + PAD * 2);
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  const r = rng(seed);
+  const draw = (dx: number, dy: number, color: string) =>
+    glyphs.forEach((g, i) => drawGlyph(ctx, g, Math.round(PAD + CELL * (i + 0.5) + dx), Math.round(PAD + CELL / 2 + dy), GLYPH_SIZE, color));
+  // o sulco fino (raso: uma passada só da ponta), um pouco fora do lugar a cada volta (a mão)
+  for (let a = 0; a < 12; a++) draw(Math.round(Math.cos((a / 12) * Math.PI * 2) * 3.5 + (r() - 0.5)), Math.round(Math.sin((a / 12) * Math.PI * 2) * 3.5 + (r() - 0.5)), SULCO);
+  for (let a = 0; a < 8; a++) draw(Math.round(Math.cos((a / 8) * Math.PI * 2) * 1.5), Math.round(Math.sin((a / 8) * Math.PI * 2) * 1.5), RISCO);
+  draw(0, 0, RISCO);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  for (let y = 0; y < c.height; y++) {
+    for (let x = 0; x < c.width; x++) {
+      const o = (y * c.width + x) * 4;
+      if (d[o + 3] === 0 || d[o] < 100) continue; // (só o traço claro)
+      const rr = r();
+      // a ponta pulou: falhas em riscos curtos inclinados, e o pó que encheu o sulco em manchas (a idade)
+      const pulo = Math.sin((x * 0.8 - y * 0.45) * 0.7 + seed) > 0.8;
+      const po = Math.sin(x * 0.21 + seed) * Math.sin(y * 0.27 - seed * 0.5) > 0.6 - age * 0.45;
+      if ((pulo && rr < 0.6) || (po && rr < 0.5)) {
+        d[o] = 30;
+        d[o + 1] = 26;
+        d[o + 2] = 22;
+      } else if (rr < 0.3) {
+        d[o] = 138;
+        d[o + 1] = 131;
+        d[o + 2] = 119;
+      }
+    }
+  }
+  return { c: settled(img), parts };
+}
+
 // ornamento de abertura: losango talhado com um ponto no meio (sulco escuro + cal), como um "início" da frase
 function leadCanvas(): HTMLCanvasElement {
   const n = 64;
@@ -267,7 +308,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     c: HTMLCanvasElement;
   }
   const leadW = o.lead ? size * 0.85 : 0;
-  const items: Item[] = o.words.map((w, i) => (w ? { id: w, c: o.chalk ? chalkCanvas(w, seed + i * 31).c : wordCanvas(w, age, seed + i * 31, !!o.frame).c } : { id: null, c: gapCanvas() }));
+  const items: Item[] = o.words.map((w, i) => (w ? { id: w, c: o.chalk ? chalkCanvas(w, seed + i * 31).c : o.raso ? rasoCanvas(w, age, seed + i * 31).c : wordCanvas(w, age, seed + i * 31, !!o.frame).c } : { id: null, c: gapCanvas() }));
   const widths = items.map((it) => it.c.width * pxm);
   const total = widths.reduce((a, b) => a + b, 0) + GAP * (items.length - 1) + (o.lead ? leadW + GAP : 0);
   const h = (CELL + PAD * 2) * pxm;

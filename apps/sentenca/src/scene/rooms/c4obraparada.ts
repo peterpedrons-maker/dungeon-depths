@@ -117,18 +117,32 @@ export const ECO_OBRA_PENSA = T('Ainda está construindo.', 'Still building.', '
 // (enigmista, 20/12) O GANCHO e a LANTERNA da obra, desenhados num lugar só: a s1 usa os mesmos na porta de saída dela (o ENSINO da lanterna em cima
 // da porta, c4pedrasolta.ts), para a s2 ser a 2ª vez que o jogador vê os dois juntos.
 // O gancho: o braço que sai da parede e a curva (a argola da coisa encaixa nela); o grupo olha para +z (gire-o com a parede); o pé fica em z 0
-export function ganchoMalha(mat: THREE.Material) {
+// (cenógrafo, 20/12, §246) o gancho vazio sumia no escuro (a 4,4 m, uma curva de 14 cm de ferro escuro na pedra escura). Agora: o ferro mais grosso
+// (o braço, a curva) e, atrás da chapa, a MÍSULA de pedra clara (o tom dos colares, `pale`): o colar da argola, igual em TODO gancho do capítulo
+// (cheio ou vazio, do puzzle ou do ensino), por isso não aponta nenhum. Sem colisão (rente à parede; o braço tem a caixa da sala)
+export function ganchoMalha(mat: THREE.Material, pale?: THREE.Material) {
   const g = new THREE.Group();
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.3), mat);
-  arm.position.set(0, 0.08, 0.15);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.25), mat);
+  arm.position.set(0, 0.08, 0.175);
   g.add(arm);
-  const curve = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 4, 8, Math.PI * 1.3), mat);
+  const curve = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.026, 5, 10, Math.PI * 1.3), mat);
   curve.position.set(0, 0.02, 0.29);
   curve.rotation.set(0, Math.PI / 2, Math.PI * 0.85);
   g.add(curve);
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.03), mat);
-  plate.position.set(0, 0.08, 0.015);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.24, 0.03), mat);
+  plate.position.set(0, 0.08, pale ? 0.06 : 0.015);
   g.add(plate);
+  if (pale) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.045), pale);
+    m.position.set(0, 0.07, 0.0225);
+    m.userData.noCollide = true;
+    g.add(m);
+    // (o pé da mísula, em degrau: uma pedra de apoio, como as cachorradas das ruínas)
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.08), pale);
+    p.position.set(0, -0.17, 0.04);
+    p.userData.noCollide = true;
+    g.add(p);
+  }
   return g;
 }
 // a lanterna (ferro e vidro, acesa e fechada): a argola em y 0, o vidro 0,33 m abaixo
@@ -295,7 +309,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   const hookMat = M.iron;
   for (const c of SALA.casas) {
     const [nx, nz] = NORMAL[c.id];
-    const g = ganchoMalha(hookMat);
+    const g = ganchoMalha(hookMat, M.collar);
     const [hx, hz] = [c.p[0] - nx * 0.15, c.p[2] - nz * 0.15]; // (o pé do gancho, na parede)
     g.position.set(hx, c.p[1], hz);
     g.rotation.y = Math.atan2(nx, nz);
