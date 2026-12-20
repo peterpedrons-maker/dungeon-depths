@@ -11778,6 +11778,15 @@ vez (um susto de claridade), o da direita pega logo atrás, e a luz mostra o pai
 prólogo todo. (A 1ª tentativa, braseiros de ferro desenhados «na frente» da parede, saiu: o giz é mais coerente com os murais.) Só no prólogo
 (`makeConto(..., { braseiros: true })`, `conto.fogo(a, b)` e a camada `bgTone` em `contoart.ts`); o Contador conta na luz fria da praça.
 
+**A chama calma, o fim com o vento e a legenda legível (Pedro, 20/12).** (1) *A chama:* o tremor rápido (ondas de 13 a 41 por segundo,
+±15%) virava um «acende e apaga» no celular; agora a luz RESPIRA (ondas de 2 a 3 por segundo, ±4%, uma lambida um pouco maior de vez em
+quando) e a cor fica a mesma; a forma da chama muda sem saltos (ruído suave no tempo). (2) *O fim:* quando o conto acaba, vem um VENTO (5 s):
+uma rajada leve, as chamas se deitam e encolhem e voltam; outra, forte, e elas lutam um instante e apagam (a da esquerda, logo a da direita),
+fica só a brasa, e tudo preto; 1,5 s de preto e a cena de acordar começa (ele abre o olho no chão do poço). O vento só apaga o fogo: o giz
+fica (Pedro). Pular (Esc) continua indo direto. (3) *A legenda:* os glifos estavam finos, com buracos de grão e claros sobre pedra clara;
+agora são um pouco maiores (8,2% → 9,2% da altura), de traço grosso, giz cheio e mais claro, com uma BORDA ESCURA de 1 px em volta (lê em
+qualquer pedra). Vale também para as histórias do Contador (o mesmo desenho). No prólogo a legenda fica no meio, longe dos braseiros.
+
 **Os botões do celular e o aviso de salvamento (Pedro, 20/12: «estão muito grandes»).** Os botões de arremessar, posicionar e girar seguem
 a ALTURA da tela (`--tb: clamp(54px, 16vh, 84px)` em `index.css`): num celular deitado (360 px) cada um tem 76×58 em vez de 92×78, e a
 coluna caiu de 85% para 68% da altura; em tablet e PC ficam como eram. O dado do «salvando» num toque de tela baixa vai a 0,55 (139×48 com o

@@ -14,7 +14,12 @@ const A = {
   pularToque: T('pular', 'skip', 'saltar'),
 };
 const IN = 0.9; // o véu descobre a parede
-const OUT = 1.1; // o véu cobre de volta
+const OUT = 1.1; // o véu cobre de volta (quando o jogador pula)
+// (Pedro, 20/12) O FIM: um VENTO. Uma rajada leve, o fogo quase apaga e volta; outra, forte, e ele apaga de vez (o da esquerda, logo o da
+// direita, a brasa some); tudo preto, 1,5 s de preto, e a cena de acordar começa (ele abre o olho no chão do poço)
+const VENTO = 5.0;
+const ESCURO = 1.5;
+const sino = (t: number, a: number, b: number) => (t > a && t < b ? Math.sin(((t - a) / (b - a)) * Math.PI) : 0);
 // (Pedro, 20/12) O ACHADO: antes do 1º risco, no escuro, o fogo tenta pegar no braseiro a giz da esquerda (faísca, chaminha que morre), pega
 // de vez, o da direita pega atrás, e a luz deles mostra a parede lisa enquanto a câmera recua até ela inteira (contoart.ts, `braseiros`)
 // E o conto um pouco mais depressa (o traço, a pausa com o quadro inteiro e a passagem de um quadro para o outro)
@@ -26,11 +31,11 @@ const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coa
 export default function PrologoScreen() {
   useLang();
   const ref = useRef<HTMLCanvasElement>(null);
-  const st = useRef<{ p: 'achado' | 'story' | 'out' | 'fim'; t: number }>({ p: 'achado', t: 0 });
+  const st = useRef<{ p: 'achado' | 'story' | 'vento' | 'escuro' | 'out' | 'fim'; t: number }>({ p: 'achado', t: 0 });
   const contoRef = useRef<ReturnType<typeof makeConto> | null>(null);
   const [hint, setHint] = useState(false);
   const sair = () => {
-    if (st.current.p === 'achado' || st.current.p === 'story') st.current = { p: 'out', t: 0 };
+    if (st.current.p === 'achado' || st.current.p === 'story' || st.current.p === 'vento') st.current = { p: 'out', t: 0 };
   };
 
   useEffect(() => {
@@ -61,6 +66,7 @@ export default function PrologoScreen() {
       }
       const s = st.current;
       s.t += dt;
+      if (import.meta.env.DEV) (window as unknown as { __prologoFase?: string }).__prologoFase = s.p; // (para as capturas)
       let veil = 0;
       let run = false;
       let achado = -1; // (0..1 durante a chegada)
@@ -77,7 +83,24 @@ export default function PrologoScreen() {
         conto.fogo(esq, pega(2.15));
       } else if (s.p === 'story') {
         run = true;
-        if (conto.finished()) st.current = { p: 'out', t: 0 };
+        if (conto.finished()) st.current = { p: 'vento', t: 0 };
+      } else if (s.p === 'vento') {
+        const t = s.t;
+        const r1 = 0.55 * sino(t, 0.3, 2.3); // a rajada leve
+        const r2 = t > 2.9 ? Math.min(1, (t - 2.9) / 0.5) : 0; // a forte, que fica
+        conto.vento(Math.max(r1, r2));
+        // o fogo: encolhe com a 1ª e volta; com a 2ª luta um pouco e apaga, primeiro o da esquerda; um instante só de brasa; nada
+        const morre = (a: number) => (t < a ? 1 - 0.55 * r2 : t < a + 0.4 ? 0.45 * (1 - (t - a) / 0.4) + 0.04 : t < a + 0.8 ? 0.04 * (1 - (t - a - 0.4) / 0.4) : 0);
+        const luta = 1 - 0.9 * r1 + 0.08 * Math.sin(t * 6) * r2;
+        conto.fogo(Math.min(luta, morre(3.55)), Math.min(luta, morre(3.85)));
+        veil = Math.max(0, Math.min(1, (t - 4.5) / 0.4));
+        if (t >= VENTO) st.current = { p: 'escuro', t: 0 };
+      } else if (s.p === 'escuro') {
+        veil = 1;
+        if (s.t >= ESCURO) {
+          st.current = { p: 'fim', t: 0 };
+          prologo.end();
+        }
       } else if (s.p === 'out') {
         veil = Math.min(1, s.t / OUT);
         if (s.t >= OUT) {
@@ -85,8 +108,8 @@ export default function PrologoScreen() {
           prologo.end();
         }
       } else veil = 1;
-      if (achado < 0) conto.fogo(1, 1);
-      conto.paint(s.p === 'story' ? dt * VEL : dt, veil, true, run);
+      if (s.p === 'story') conto.fogo(1, 1);
+      conto.paint(s.p === 'story' ? dt * VEL : dt, veil, s.p !== 'escuro', run);
       if (cv.width !== conto.canvas.width || cv.height !== conto.canvas.height) {
         cv.width = conto.canvas.width;
         cv.height = conto.canvas.height;
