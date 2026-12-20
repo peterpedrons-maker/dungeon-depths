@@ -18,7 +18,7 @@ import type { Inscription } from '../inscription';
 import { ganchoMalha, lanternaMalha } from './c4obraparada';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
-import { aguaDeitada, c4Mats, colarChao, colarNicho, colarRedondo, entulho, estalactite, pedraQuadrada, pilastra, rochaComNicho, solido, tambor, topoPartido } from './c4kit';
+import { aguaDeitada, c4Mats, caixaM, colarChao, colarNicho, colarRedondo, entulho, estalactite, pedraQuadrada, pilastra, rochaComNicho, solido, tambor, topoPartido } from './c4kit';
 import { mergeInto, rockMass } from '../rocha';
 import { criaLiquen } from '../liquen';
 import { gotejo, superficie, type Superficie } from '../agua';
@@ -448,11 +448,13 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     rects.push([bx0 - 0.3, -0.13, bx0, 0.4], [bx1, -0.13, bx1 + 0.17, 0.4]);
     // o escorrido do oeste (a água que desce do poço pela rocha) e a umidade no pé
     lq.escorrido(V(ROCHA.n.x0 + 0.012, 4.6, -2.3), V(ROCHA.n.x0 + 0.012, 0.15, -2.55), nW, 22, 0.05);
+    lq.faixa(V(ROCHA.n.x0 + 0.012, 0, -2.0), V(ROCHA.n.x0 + 0.012, 0, -3.1), nW, { alto: 0.7, falhas: 0 });
     kit.damp(ROCHA.n.x0, 0.05, -2.55, 1, 0, 1.4);
     // a tigela (barro escuro, lascada) com um dedo de água, e a gota que cai nela; um toco de vela apagado ao lado
     const tg = V(ROCHA.n.x0 + 0.32, 0, -2.55);
     // (tudo no lote da sala: o barro no material da madeira, que tem a mesma cor; a água no fundo escuro dos nichos; a cera no tom do colar)
-    const tig = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.085, 0.09, 9, 1, false), M.wood);
+    const barro = new THREE.MeshLambertMaterial({ color: 0x4a3a2c }); // (o barro escuro da tigela: a madeira da obra ganhou veio, §247)
+    const tig = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.085, 0.09, 9, 1, false), barro);
     tig.position.set(tg.x, 0.045, tg.z);
     B.add(tig);
     const ag = new THREE.Mesh(new THREE.CircleGeometry(0.115, 9), M.dark);
@@ -479,7 +481,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
   {
     // as lajes caídas (cada uma partida em duas, tortas, meio afundadas), embaixo dos buracos
     const laje = (x: number, z: number, w: number, d: number, rx: number, rz: number, ry: number) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, d), M.dressed);
+      const m = new THREE.Mesh(caixaM(w, 0.22, d, x * 13 + z), M.dressed);
       m.position.set(x, FOSSO.fundo + 0.1, z);
       m.rotation.set(rx, ry, rz);
       B.add(m);
@@ -491,31 +493,29 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     // (no fundo do fosso só se cai: o escuro leva de volta; mesmo assim as lajes caídas são sólidas)
     rects.push([-0.75, -11.0, 0.75, -8.5, FOSSO.fundo + 0.42]);
     boxes.push({ min: V(-0.75, FOSSO.fundo, -11.0), max: V(0.75, FOSSO.fundo + 0.42, -8.5) });
-    // o líquen: nas duas paredes do fosso, da linha da água até um metro e meio acima, mais denso embaixo e perto das gotas
-    for (let i = 0; i < 95; i++) {
+    // o líquen: a FAIXA da linha d'água nas duas paredes do fosso e na do oeste (densa rente à água, rareando para cima), umas colônias mais
+    // acima (menos quanto mais alto) e o pé de cada pilar do apoio (§247: antes, ~130 manchas soltas espalhadas por igual)
+    lq.faixa(V(X0 + 0.3, AGUA_Y, FOSSO.z1), V(X1 - 0.3, AGUA_Y, FOSSO.z1), nS, { falhas: 0.12 });
+    lq.faixa(V(X0 + 0.3, AGUA_Y, FOSSO.z0), V(X1 - 0.3, AGUA_Y, FOSSO.z0), nN, { falhas: 0.12 });
+    lq.faixa(V(X0, AGUA_Y, FOSSO.z0 + 0.2), V(X0, AGUA_Y, FOSSO.z1 - 0.2), nW, { falhas: 0.1 });
+    for (let i = 0; i < 22; i++) {
       const sul = rr() < 0.55;
-      const x = X0 + 0.3 + rr() * (X1 - X0 - 0.6);
-      const y = AGUA_Y + 0.05 + Math.pow(rr(), 2.2) * 1.7;
-      lq.mancha(V(x, y, sul ? FOSSO.z1 : FOSSO.z0), sul ? nS : nN, 0.04 + rr() * 0.07, 3 + Math.floor(rr() * 4));
+      const x = X0 + 0.5 + rr() * (X1 - X0 - 1.0);
+      const y = AGUA_Y + 0.5 + Math.pow(rr(), 2.4) * 1.5;
+      lq.mancha(V(x, y, sul ? FOSSO.z1 : FOSSO.z0), sul ? nS : nN, y < AGUA_Y + 0.9 ? 0.09 : 0.05);
     }
-    // (a parede oeste do fosso, embaixo da porta)
-    for (let i = 0; i < 14; i++) lq.mancha(V(X0, AGUA_Y + 0.05 + Math.pow(rr(), 2) * 1.4, FOSSO.z0 + 0.2 + rr() * 2.1), nW, 0.04 + rr() * 0.05, 3);
-    // os pilares do apoio da passarela: o pé molhado
-    for (const z of [-8.75, -9.75, -10.75]) for (const s of [-1, 1]) for (let k = 0; k < 2; k++) lq.mancha(V(s * 0.42 + s * 0.101, AGUA_Y + 0.1 + rr() * 0.5, z + (rr() - 0.5) * 0.12), V(s, 0, 0), 0.03, 3);
+    for (const z of [-8.75, -9.75, -10.75]) for (const s of [-1, 1]) lq.mancha(V(s * 0.42 + s * 0.101, AGUA_Y + 0.22, z), V(s, 0, 0), 0.05);
     // as gotas do teto na água (cada uma com a sua ponta de rocha)
     gotas.push({ x: 5.3, z: -9.4, yTop: H - 1.1, yBot: AGUA_Y, period: 3.3, phase: 0.2, anel: true }, { x: -4.7, z: -10.2, yTop: H - 0.9, yBot: AGUA_Y, period: 5.2, phase: 2.1, anel: true });
     rochas.push(estalactite(5.3, -9.4, H, 1.3, 4141), estalactite(-4.7, -10.2, H, 1.1, 4142, 0.5));
   }
   // A ÚNICA LUZ FRIA da sala: embaixo da passarela, perto da água e do líquen mais denso (a passarela e os buracos em silhueta contra ela)
-  kit.light(-0.9, AGUA_Y + 1.0, -9.75, 0x4fb89c, 16);
+  kit.light(-1.8, AGUA_Y + 1.1, -9.75, 0x4fb89c, 16); // (§247: um metro para o oeste: colada nas lajes caídas, ela as estourava em verde-claro)
 
   // ── O CHÃO DE ROCHA: o pé molhado das paredes (o líquen sobe pouco), o entulho nos cantos, nunca no caminho nem perto de um berço ──
   {
-    // a beira do fosso, do lado do chão de rocha: a umidade sobe da água
-    for (let i = 0; i < 18; i++) {
-      const x = X0 + 0.4 + rr() * (X1 - X0 - 0.8);
-      lq.mancha(V(x, 0.003, FOSSO.z1 + 0.06 + rr() * 0.3), nUp, 0.03 + rr() * 0.04, 2);
-    }
+    // a beira do fosso, do lado do chão de rocha: a umidade sobe da água (umas colônias só, onde a beira é mais baixa)
+    for (const x of [-6.2, -4.9, -2.3, 2.6, 4.1, 6.7]) lq.mancha(V(x + rr() * 0.4, 0.003, FOSSO.z1 + 0.18 + rr() * 0.2), nUp, rr() < 0.4 ? 0.09 : 0.05);
     // um escorrido no penedo (a face oeste, à vista de quem sai da fenda) e outro na parede leste ao norte do penedo
     lq.escorrido(V(PENEDO.x0 - 0.02, 5.5, -2.0), V(PENEDO.x0 - 0.02, 0.1, -2.6), nE, 16, 0.05);
     lq.escorrido(V(X1 - 0.012, 4.8, -4.9), V(X1 - 0.012, 0.1, -5.2), nE, 12, 0.045);
@@ -544,7 +544,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
       rects.push([x - 0.4, FZ, x + 0.4, FZ + 0.34]);
     }
     entulho(B, M.dressed, 4154, 1.2, FZ + 0.3, 3.0, FZ + 1.1, 8);
-    { const m = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.55, 0.2), M.dressed); m.position.set(2.6, 0.12, FZ + 0.9); m.rotation.set(1.45, 0.5, 0.1); B.add(m); }
+    { const m = new THREE.Mesh(caixaM(0.62, 0.55, 0.2, 5), M.dressed); m.position.set(2.6, 0.12, FZ + 0.9); m.rotation.set(1.45, 0.5, 0.1); B.add(m); }
     entulho(B, M.dressed, 4155, 4.2, FZ + 0.3, 7.6, FZ + 0.9, 7);
     // (o pedaço da pilastra e o entulho dela: o jogador contorna, o dado bate)
     rects.push([1.0, FZ + 0.15, 3.15, FZ + 1.25, 0.4]);
@@ -558,6 +558,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     }
     // a água que vaza pela parede do fundo (no oeste, onde as fiadas sobem mais), o pé molhado, a poça e a gota
     lq.escorrido(V(-4.0, 5.6, FZ + 0.012), V(-4.1, 0.15, FZ + 0.012), nN, 24, 0.055);
+    lq.faixa(V(-4.9, 0, FZ + 0.012), V(-3.3, 0, FZ + 0.012), nN, { alto: 0.75, falhas: 0 });
     kit.damp(-4.1, 0.05, FZ, 0, 1, 1.6);
     kit.puddle(-4.05, FZ + 0.75, 1.1, 0.4);
     gotas.push({ x: -4.05, z: FZ + 0.7, yTop: H - 0.4, yBot: 0.02, period: 6.3, phase: 3.3, anel: false });
@@ -568,7 +569,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     kit.damp(5.4, -2.3, FOSSO.z0, 0, 1, 1.6);
   }
   // (a mesma beira do lado do tablado)
-  for (let i = 0; i < 12; i++) lq.mancha(V(X0 + 0.4 + rr() * (X1 - X0 - 0.8), 0.003, FOSSO.z0 - 0.06 - rr() * 0.25), nUp, 0.03 + rr() * 0.03, 2);
+  for (const x of [-5.6, -2.0, 1.7, 5.2]) lq.mancha(V(x + rr() * 0.5, 0.003, FOSSO.z0 - 0.2 - rr() * 0.15), nUp, 0.05);
 
   kit.add(mergeInto(rochas, M.rockVein));
   B.flush(kit);

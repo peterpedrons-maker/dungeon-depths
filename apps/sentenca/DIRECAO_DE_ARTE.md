@@ -80,12 +80,25 @@ A mudança acontece na descida 3→4 (a cabine do poço) e vale para toda sala d
   dele (frio, azulado, pontilhado) não se confunde com o verde-limão chapado da cal: se uma sala precisar de cal, o líquen sai de perto.
 - **Desgaste com causa:** líquen só onde há água (nunca na pedra seca do alto), mais denso quanto mais fundo; a cantaria do templo é molhada
   e gasta; a umidade sobe do chão.
+- **O desenho do líquen** (`DESIGN.md` §247; `src/scene/liquen.ts`): pixel art desenhado num atlas, nunca pontos soltos nem quadrados
+  pontilhados. Colônias em roseta (borda pontilhada, anel mais claro), faixas na linha d'água e no pé molhado, fios de escorrido (musgo escuro
+  que falha no seco, o verde aceso só onde a água para), pintas. Ele nasce em LUGARES (a linha d'água, a beira da poça, o pé da parede, o fio que
+  desce da racha), nunca em dezenas de manchas aleatórias espalhadas por igual. O claro é pouco (contas); o resto é verde-cobre baixo e musgo. Em
+  superfície curva, o líquen segue a curva (`fioColuna`).
 
 ### 4.3 Texturas e escala de pixel
 - **Densidade constante:** um mesmo número de pixels de textura por metro em tudo (sugestão: **32 px por metro**). Parede, braseiro, porta, dado e mão, todos na mesma régua. Medir e corrigir o que destoa.
 - **Pelo menos 3 materiais de pedra por sala**: o bloco da parede, a pedra lisa do chão e a pedra trabalhada (batentes, colunas, molduras da escrita). Nunca o mesmo tijolo em parede, teto e chão.
 - **Teto próprio:** abóbada, vigas ou pedra grossa irregular, mais escuro que a parede.
 - **Variação por bloco:** cada bloco com leve variação de tom e de borda (gasta, lascada). A repetição a cada metro é o que mais denuncia o procedural.
+- **Objetos soltos na mesma régua** (`DESIGN.md` §247): pedras, lascas, blocos caídos, tambores, fustes e colunas têm o UV em METROS como as
+  paredes (`caixaM`, `uvMetros`, `uvCilindro` no `c4kit.ts`), nunca o ladrilho inteiro numa face de 20 cm nem esticado num cilindro de 7 m. As
+  coisas que se pegam e se trocam são BLOCOS com as arestas chanfradas e uma quina lascada (`blocoGeo`), na textura própria delas (sem junta), nunca
+  uma caixa lisa; a madeira tem veio e o veio segue a peça (deitada ou em pé).
+- **Nada se atravessa** (§247): corda, corrente ou vara nunca passa por dentro de uma pedra; o que pende de um gancho pende de uma argola presa num
+  grampo, embaixo do gancho, num vão livre (num prato de balança com coisa pendurada no meio, o ESTRIBO, não as quatro varas); pedra assenta no
+  berço ou no prato, peça encosta na parede sem entrar nela; corrente que sobe com uma coisa CORRE (não estica). Antes de entregar uma sala, uma
+  captura de perto de cada balança, de cada gancho e de cada casa com a coisa dentro, nos estados de começo e resolvido.
 
 ### 4.4 Decalques à mão (a camada que tira a cara de gerado)
 Por cima do procedural, **colocados à mão, sala por sala**, com motivo:

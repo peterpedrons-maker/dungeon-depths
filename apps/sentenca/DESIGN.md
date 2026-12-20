@@ -12655,3 +12655,64 @@ porta abrindo, o corredor até a s4; s4: o erro «a alta já está quase» e a r
 celular (844 × 390). **Desempenho** (Pixel 7 emulado, sem freio, SwiftShader, média de quatro vistas): a s3 foi de ~3,9 para ~4,5 ms de trabalho
 por quadro; a s4, de ~3,2 para ~4,0 ms (as chamadas de desenho +12 e +14); s1 e s2 iguais. Vale medir num celular de verdade. **Não testado:** as
 s1 e s2 resolvidas no navegador depois da mísula (só os verificadores e a colisão; a mísula não tem caixa nem muda alvo); a passada a pé longa.
+
+## 247. O acabamento das salas 1 a 4 do capítulo 4: o líquen desenhado, as coisas em metros e sem nada se atravessando (cenógrafo, 20/12)
+
+Retorno do Pedro: «as salas estão ficando legais, mas a qualidade visual não tão legal: o líquen de luz, as texturas dos objetos, coisas se
+sobrepondo (as pedras na balança com as cordas)». Uma passada de acabamento nas quatro salas, sem mexer em casa, alvo, bloco SALA, regra nem no que se
+vê de onde (a cruz U/T da s3 ficou como estava).
+
+### 247.1 O líquen (`src/scene/liquen.ts`, refeito)
+Antes, cada mancha era um quadrado pontilhado (o halo) com 12 a 18 pontinhos soltos por cima, espalhados por igual: de perto, confete ou tinta
+fosforescente; numa coluna, os pontos de um plano tangente ficavam no ar. Agora é **pixel art desenhado**: um atlas de 128 px (feito uma vez) com
+**colônias** em roseta (lóbulos tortos, a borda pontilhada pelo Bayer, o anel mais claro, umas contas claras), **faixas** de linha d'água (rosetas
+encavaladas, grossas rente à água e rareando para cima), **fios** de escorrido (a pedra molhada em musgo escuro, falhando no seco, o verde aceso só
+aqui e ali, onde a água para e engrossa uma conta) e **pintas**. Cada pedaço é um quad recortado (opaco, com o polygonOffset e um degrau de
+profundidade entre pedaços: nada pisca), todos na mesma densidade (~70 px/m). Quatro tons (musgo escuro, verde-cobre baixo, médio, claro); só o claro
+respira. API: `mancha` (colônia, com satélites se grande), `escorrido`, **`faixa`** (linha d'água, pé molhado, beira de poça) e **`fioColuna`** (o fio
+que segue a pedra curva de um fuste). As salas passaram a usar faixa e colônias onde a água junta, em vez de dezenas de manchas aleatórias (o fosso
+da s1 tinha ~130). Menos quads: de 8 a 11 mil triângulos a menos por sala. A regra de distância (casas 1,3 a 1,4 m, frases 1,5 m+) é a mesma.
+
+### 247.2 As texturas das coisas (`c4kit.ts`)
+- **A pedra das coisas** (`stone`): textura própria, a face de um bloco lavrado e gasto sem junta nenhuma (manchas de tom chapadas com o pontilhado,
+  as marcas do ponteiro, poros, trincas finas, veios), sem a pátina do pé da parede (a mesma pedra se lê igual em qualquer casa).
+- **`blocoGeo`**: o bloco CHANFRADO (as doze arestas, ~3 cm; uma ou duas arestas em pé lascadas), UV em metros. `pedraQuadrada` (s1 e s4) e as presas
+  das balanças usam ele (saíram as quatro «tampinhas» escuras das quinas).
+- **`pedraArgola`**: o bloco chanfrado com o **grampo** de ferro chumbado em cima (chapa e pés) e a **argola** passada nele, de través da curva do
+  gancho (s2 e s4); antes a argola só encostava numa caixa lisa.
+- **`tambor`**: perfil torneado (bordas chanfradas, o assento do tambor de cima), UV em metros.
+- **`caixaM`, `uvMetros`, `uvCilindro`**: toda peça solta usa a régua das paredes (2,4 m por ladrilho). Antes a BoxGeometry levava o ladrilho
+  inteiro em cada face (numa lasca de 20 cm, a cantaria dez vezes menor: ruído) e os cilindros esticavam (o fuste deitado de 7 m, três vezes; as
+  colunas da nave, quase três). Entraram: o entulho, as lajes caídas do fosso, o pedaço da pilastra, o monte de cantaria da s2, o entablamento
+  partido, o capitel e os degraus caídos da s3, os fustes (tambores de 1,2 m, alinhados com os anéis) e as colunas da nave.
+- **A madeira da obra** (`wood`, `woodV`): tábuas com veio, nós, a fresta entre tábuas; `woodV` com o veio em pé para os postes do andaime e a
+  escora. A tigela da s1 ganhou o barro dela (usava a madeira).
+
+### 247.3 O que se atravessava (e como ficou)
+- **s4, a balança da porta**: as quatro varas da bandeja se juntavam no meio, onde a pedra do gancho pende, e a atravessavam. A `makeScale` ganhou
+  a opção **`estribo`** (só a s4 usa; as balanças do capítulo 2 não mudam): dois montantes no meio da frente e de trás da bandeja e a travessa em
+  cima, presa ao travessão; o gancho pende da travessa e a pedra fica no vão livre. As **presas** do prato leste saíram do meio de trás (o montante
+  passa ali) para x 1,16 e 2,12, e a **cinta** que flutuava em cima da pequena virou a **sapata** de ferro no pé de cada uma.
+- **s4, a balança alta**: as correntes dos dois pratos prendem em **orelhas** um dedo para fora das quinas (raspavam nas presas e passavam por dentro
+  do colar do berço).
+- **s4, os berços Q1 e Q3**: o pedestal entrava 4 a 16 cm no soco e no toro da coluna. Agora a coluna nasce de um **plinto alto** (0,4 m) que vai até
+  o berço (o berço «na base da coluna», como diz a casa); o fuste sai do plinto, sem o toro. (Na Q3 o colar encosta na coluna, junta de pedra.)
+- **s4 e s2, as pedras dos ganchos**: a argola agora passa no grampo e fica de través da curva.
+- **s2, o gancho K**: o ponto da casa fica NA face da fachada (z −11,4) e o gancho recuava 0,15 m como os outros: a mísula, a chapa e as costas da
+  pedra DOIS ficavam 6 cm dentro da cantaria. O gancho K não recua (`RECUO`): a pedra pende 15 cm mais para fora (a caixa dela e o alvo andam juntos;
+  o ponto e as faces do bloco SALA são os mesmos). Conferido com um arremesso de verdade na face 4: a marca cai no K.
+- **s3, as correntes dos fustes**: eram barras esticadas (`scale.y`). Agora são **elos de pixel** (uma textura recortada, um elo de frente e um de
+  lado a cada 0,22 m) no comprimento de quando o fuste está no alto: a corrente CORRE com o fuste (o que passa do teto some atrás dele), não estica.
+- **Luzes que estouravam**: a fria do fosso (s1) colada nas lajes caídas as pintava de verde-claro (1 m para o oeste); a quente da porta da s3, a
+  1,7 m do fuste de K, o estourava em branco (mais alta e à frente).
+- Procurados e sem problema: pedras nos nichos e berços (assentadas; o chanfro não muda as caixas), entulho contra paredes, as colunas tombadas umas
+  sobre as outras (tangentes por desenho, §246), ganchos e lanternas nos lintéis, decalques e líquen (sem z-fighting).
+
+### 247.4 Conferido
+`npm run verificar` (sem `--tudo`); `verify_c4_pedrasolta`, `verify_c4_obraparada`, `verify_c4_colunasdeitadas`, `verify_c4_nave`, `verify_troca`:
+OK; `verify_colisao --cap3 --cap4`, inicial e `--resolvidas`: nenhum buraco. No navegador: arremessos de verdade (face 4) no gancho K da s2, no gancho
+LE1 da balança da porta e no HW1 da balança alta da s4: a marca cai na casa certa. Capturas antes e depois dos mesmos enquadramentos (PC 1280 × 720 ×2,
+inicial e resolvida; e celular 844 × 390), nas quatro salas, com as balanças, os ganchos e as casas de perto. **Desempenho** (Pixel 7 emulado, sem
+freio, SwiftShader, o trabalho médio do quadro em 2 a 4 vistas): s1 4,25 → 4,2–4,8; s2 4,17 → 4,08; s3 4,44 → 4,7; s4 4,08 → 4,05 ms (o ruído desta
+máquina é de ±0,5 ms); as chamadas de desenho iguais ou menos; triângulos −4 a −11 mil por sala. **Não testado**: as salas resolvidas de ponta a ponta
+no navegador depois desta passada (os verificadores e a colisão passaram; o que mudou foi malha, textura e o recuo do gancho K) e num celular de verdade.

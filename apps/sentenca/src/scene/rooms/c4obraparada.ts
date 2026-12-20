@@ -24,7 +24,7 @@ import { makeEco } from '../ecos';
 import { makeInscription, type Inscription } from '../inscription';
 import { stairsX } from './shell';
 import { fixedChain, sheave } from './c3kit';
-import { aguaPoca, c4Mats, entulho, estalactite, pilastra, solido, topoPartido } from './c4kit';
+import { aguaPoca, c4Mats, caixaM, entulho, estalactite, pedraArgola, pilastra, solido, topoPartido } from './c4kit';
 import { mergeInto } from '../rocha';
 import { criaLiquen } from '../liquen';
 import { gotejo, superficie } from '../agua';
@@ -106,6 +106,10 @@ const PATIO = SALA.zonas.Y.toca;
 const ATRIO = SALA.zonas.D.toca;
 // a parede de cada gancho (para onde ela olha): o gancho sai dela, a coisa pende 0,27 m para fora
 const NORMAL: Record<string, [number, number]> = { K: [0, 1], Y1: [0, 1], Y2: [1, 0], Y3: [-1, 0], H: [0, 1], Q: [-1, 0], C1: [1, 0] };
+// (cenógrafo, §247) de quanto o PÉ do gancho fica atrás do ponto da casa: a face da parede. Em quase todos o ponto fica 0,15 m à frente dela; o K
+// mora na face da fachada (z −11,4): com o recuo de 0,15, a mísula, a chapa e as costas da pedra DOIS ficavam dentro da cantaria
+const RECUO: Record<string, number> = { K: 0 };
+const recuo = (id: string) => RECUO[id] ?? 0.15;
 const PESO: Record<string, number> = Object.fromEntries(SALA.coisas.map((c) => [c.id, c.peso]));
 const NOME: Record<string, string | null> = Object.fromEntries(SALA.coisas.map((c) => [c.id, c.nome]));
 
@@ -253,12 +257,12 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     for (let x = mx0; x < mx1 - 0.05; x += 0.75) {
       const ponta = x >= LESTE - 0.01;
       const h = ponta ? 0.85 : 0.9 + rnd() * 0.5;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.72, h, mz1 - mz0), M.dressed);
+      const m = new THREE.Mesh(caixaM(0.72, h, mz1 - mz0, x * 7), M.dressed);
       m.position.set(x + 0.37, h / 2, (mz0 + mz1) / 2);
       m.rotation.y = (rnd() - 0.5) * 0.06;
       B.add(m);
       if (rnd() > 0.4 || ponta) {
-        const c = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.33, mz1 - mz0 - 0.06), M.dressed);
+        const c = new THREE.Mesh(caixaM(0.5, 0.33, mz1 - mz0 - 0.06, x * 11 + 1), M.dressed);
         c.position.set(ponta ? x + 0.4 : x + 0.3 + rnd() * 0.2, h + 0.165, (mz0 + mz1) / 2);
         c.rotation.set(0, (rnd() - 0.5) * 0.3, ponta ? 0 : (rnd() - 0.5) * 0.12);
         B.add(c);
@@ -310,7 +314,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   for (const c of SALA.casas) {
     const [nx, nz] = NORMAL[c.id];
     const g = ganchoMalha(hookMat, M.collar);
-    const [hx, hz] = [c.p[0] - nx * 0.15, c.p[2] - nz * 0.15]; // (o pé do gancho, na parede)
+    const [hx, hz] = [c.p[0] - nx * recuo(c.id), c.p[2] - nz * recuo(c.id)]; // (o pé do gancho, na parede)
     g.position.set(hx, c.p[1], hz);
     g.rotation.y = Math.atan2(nx, nz);
     kit.group.add(g);
@@ -323,9 +327,9 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   // o poste do andaime (Y1) e as tábuas do andaime em volta: a obra parada
   {
     const y1 = CP('Y1');
-    solido(B, M.wood, boxes, rects, y1.p[0] - 0.1, 0, y1.p[2] - 0.32, y1.p[0] + 0.1, 3.3, y1.p[2] - 0.12);
+    solido(B, M.woodV, boxes, rects, y1.p[0] - 0.1, 0, y1.p[2] - 0.32, y1.p[0] + 0.1, 3.3, y1.p[2] - 0.12);
     B.stone(1.8, 0.08, 0.32, M.wood, y1.p[0] - 0.7, 3.1, y1.p[2] - 0.22);
-    solido(B, M.wood, boxes, rects, y1.p[0] - 1.6, 0, y1.p[2] - 0.32, y1.p[0] - 1.4, 3.3, y1.p[2] - 0.12);
+    solido(B, M.woodV, boxes, rects, y1.p[0] - 1.6, 0, y1.p[2] - 0.32, y1.p[0] - 1.4, 3.3, y1.p[2] - 0.12);
     // (cenógrafo) o travessão de baixo, a escora em diagonal e as amarras: o andaime parado no meio do pátio (só a malha: o dado passa pelo vão;
     // o jogador não passa entre os postes)
     const zc = y1.p[2] - 0.22;
@@ -334,7 +338,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     {
       const a = V(y1.p[0] - 1.42, 0.25, zc - 0.12);
       const b = V(y1.p[0] - 0.12, 2.95, zc - 0.12);
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, a.distanceTo(b), 0.08), M.wood);
+      const m = new THREE.Mesh(caixaM(0.08, a.distanceTo(b), 0.08, 3), M.woodV);
       m.position.copy(a).add(b).multiplyScalar(0.5);
       m.rotation.z = -Math.atan2(b.x - a.x, b.y - a.y);
       B.add(m);
@@ -363,13 +367,8 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   const lampLight = kit.light(0, 0, 0, 0xffb060, 26);
   obj.LANTERNA = lanternaMalha(M.iron);
   const pedra = (id: string, w: number, h: number, d: number, nome: string, size: number) => {
-    const g = new THREE.Group();
-    const s = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.stone);
-    s.position.y = -0.1 - h / 2;
-    g.add(s);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 4, 8), M.iron);
-    ring.position.y = -0.04;
-    g.add(ring);
+    // (§247) o bloco chanfrado com o grampo de ferro chumbado em cima e a argola passada nele (antes, uma caixa lisa com a argola encostada)
+    const g = pedraArgola(M, M.iron, w, h, d, 4210 + size * 10 + w);
     const off = V(0, -0.1 - h / 2, d / 2 + 0.006);
     const ins = makeInscription(g, { words: [nome], x: off.x, y: off.y, z: off.z, nx: 0, nz: 1, size, age: 0.25, seed: 4200 + size * 10 }, []);
     kit.inscriptions.push(ins);
@@ -491,15 +490,17 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     opacidade: 0.7,
   });
   {
-    // o líquen: na beira da poça, no pé e na parede do oeste e do fundo, subindo por onde a água vaza; mais denso embaixo
-    for (let i = 0; i < 26; i++) {
-      const a = rr() * Math.PI * 2;
-      const k = 1.0 + rr() * 0.45;
-      lq.mancha(V(POCA.x + Math.cos(a) * POCA.rx * k, 0.004, POCA.z + Math.sin(a) * POCA.rz * k), V(0, 1, 0), 0.03 + rr() * 0.05, 3);
+    // o líquen: em colônias na beira da poça (do lado da parede, onde a água não seca), subindo pela parede por onde a água vaza, e a faixa do
+    // pé molhado da parede oeste (§247: antes, 44 manchas soltas espalhadas por igual)
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (0.45 + rr() * 1.25);
+      const k = 1.0 + rr() * 0.25;
+      lq.mancha(V(POCA.x + Math.cos(a) * POCA.rx * k, 0.004, POCA.z + Math.sin(a) * POCA.rz * k), V(0, 1, 0), i < 4 ? 0.09 : 0.05);
     }
     lq.escorrido(V(X0 + 0.012, 6.0, -20.6), V(X0 + 0.012, 0.1, -19.9), V(1, 0, 0), 34, 0.065);
     lq.escorrido(V(-6.9, 5.4, Z0 + 0.012), V(-6.7, 0.1, Z0 + 0.012), V(0, 0, 1), 22, 0.055);
-    for (let i = 0; i < 18; i++) lq.mancha(V(X0 + 0.012, 0.1 + Math.pow(rr(), 2) * 1.2, -18.6 - rr() * 3.2), V(1, 0, 0), 0.04 + rr() * 0.05, 3);
+    lq.faixa(V(X0 + 0.012, 0, -18.4), V(X0 + 0.012, 0, -21.8), V(1, 0, 0), { alto: 0.9, falhas: 0.1 });
+    lq.faixa(V(-7.8, 0, Z0 + 0.012), V(-5.6, 0, Z0 + 0.012), V(0, 0, 1), { alto: 0.8 });
     kit.damp(X0, 0.05, -20.0, 1, 0, 2.0);
     kit.damp(-6.8, 0.05, Z0, 0, 1, 1.6);
     rochas.push(estalactite(POCA.x + 0.2, POCA.z - 0.3, H, 1.3, 4246, 0.6));
@@ -596,7 +597,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   const ondeFica = (casa: string) => {
     const c = CP(casa);
     const [nx, nz] = NORMAL[casa];
-    return { x: c.p[0] - nx * 0.15 + nx * 0.29, y: c.p[1], z: c.p[2] - nz * 0.15 + nz * 0.29, ry: Math.atan2(nx, nz), nx, nz };
+    return { x: c.p[0] - nx * recuo(casa) + nx * 0.29, y: c.p[1], z: c.p[2] - nz * recuo(casa) + nz * 0.29, ry: Math.atan2(nx, nz), nx, nz };
   };
   const ry = new THREE.Vector3();
   const aplica = () => {

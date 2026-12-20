@@ -23,7 +23,7 @@ import { floorPlane, masonry, reliefMat, ST } from '../arch';
 import { Batch } from '../peso';
 import { trocaPalavras, type Inscription } from '../inscription';
 import { stairs } from './shell';
-import { c4Mats, entulho, estalactite, pilastra, solido } from './c4kit';
+import { c4Mats, caixaM, entulho, estalactite, pilastra, solido, uvCilindro } from './c4kit';
 import { mergeInto } from '../rocha';
 import { criaLiquen } from '../liquen';
 import { gotejo, type Superficie } from '../agua';
@@ -100,7 +100,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   const M = c4Mats();
   // (cenógrafo, §246) a pedra dos FUSTES: um tom acima da cantaria (a coluna era a pedra fina do templo), em tambores, sem juntas verticais; contra
   // o entulho escuro em volta, quem está sobre quem se lê pelo contorno. Não é o claro das coisas das casas (`stone`)
-  const fusteMat = reliefMat(masonry({ rows: [110, 110], blocks: [128, 128], vjoint: false, seed: 4480, theme: 'troca', tint: 1.2, cracks: 0.45 }), 2.5);
+  const fusteMat = reliefMat(masonry({ rows: [64, 64], blocks: [128, 128], vjoint: false, seed: 4480, theme: 'troca', tint: 1.2, cracks: 0.45 }), 2.5); // (§247: tambores de 1,2 m, os mesmos dos anéis do fuste)
   const kit = new Kit('troca');
   kit.lively = true;
   const B = new Batch();
@@ -240,7 +240,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
 
   // ══ O MONTE: os quatro fustes da fileira oeste, uns sobre os outros; as correntes da colunata penduradas em cima de cada um ══
   const fg: Record<string, { g: THREE.Group; boxes: Box[]; rects: Rect[]; base: number[]; correntes: THREE.Mesh[]; topos: THREE.Vector3[]; k: number }> = {};
-  const corrM = M.chain;
+  const corrM = corrente();
   for (const f of FUSTES) {
     const g = new THREE.Group();
     g.add(fuste(fusteMat, f.a, f.b, true));
@@ -253,7 +253,14 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     for (const u of f.us) {
       const p = f.a.clone().lerp(f.b, u).add(V(0, R_FUSTE, 0));
       topos.push(p);
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1, 0.06), corrM);
+      // (§247) a corrente em ELOS de pixel (a textura recortada, um elo de frente e um de lado a cada 0,22 m), no comprimento de quando o fuste
+      // está no alto: ela não estica, CORRE (sobe com o fuste; o que passa do teto some atrás dele)
+      const Lc = H + f.sobe - p.y;
+      const cg = new THREE.BoxGeometry(0.075, Lc, 0.075);
+      const cuv = cg.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < cuv.count; i++) cuv.setY(i, (cuv.getY(i) * Lc) / 0.22);
+      const m = new THREE.Mesh(cg, corrM);
+      m.userData.comp = Lc;
       m.userData.noCollide = true;
       m.userData.noPlan = true;
       kit.group.add(m);
@@ -274,8 +281,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     });
     s.correntes.forEach((m, i) => {
       const y0 = s.topos[i].y + dy;
-      m.scale.y = Math.max(0.05, H - y0);
-      m.position.set(s.topos[i].x, (y0 + H) / 2, s.topos[i].z);
+      m.position.set(s.topos[i].x, y0 + (m.userData.comp as number) / 2, s.topos[i].z);
     });
   };
   for (const f of FUSTES) poeFuste(f.id, 0);
@@ -319,7 +325,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
         const ht = h > 1.72 ? h - hb + (ra() - 0.1) * 0.12 : h - hb - ra() * 0.08; // (o leste nunca passa da altura dele: é por cima dele que o alto vê)
         const pos = (along: number, y: number) => (emX ? [x0 + along, y, (z0 + z1) / 2] : [(x0 + x1) / 2, y, z0 + along]) as [number, number, number];
         const blk = (ww: number, hh: number, dd: number, p: [number, number, number], ry: number, rz: number) => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(emX ? ww : dd, hh, emX ? dd : ww), M.dressed);
+          const m = new THREE.Mesh(caixaM(emX ? ww : dd, hh, emX ? dd : ww, p[0] * 7 + p[2] * 3 + p[1]), M.dressed);
           m.position.set(...p);
           m.rotation.set(0, ry, rz);
           B.add(m);
@@ -366,24 +372,18 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     rochas.push(estalactite(RX + 0.5, RZ - 0.3, H, 1.1, 4472, 0.5), estalactite(RX - 0.9, RZ + 0.6, H, 0.7, 4473, 0.4), estalactite(-0.2, -19.8, H, 1.0, 4474, 0.5), estalactite(2.6, -5.0, H, 0.9, 4475, 0.45));
     const nUp = V(0, 1, 0);
     const nDn = V(0, -1, 0);
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * Math.PI * 2;
-      const d = 0.25 + ((i * 7919) % 13) / 13 * 1.1;
-      lq.mancha(V(RX + Math.cos(a) * d * 1.3, H - 0.01, RZ + Math.sin(a) * d * 0.7), nDn, 0.04 + (d < 0.6 ? 0.05 : 0.02), 3);
+    // (§247) a racha do teto: umas colônias em volta dela, mais juntas no lado de onde a água vem; o chão do anel: colônias na poça e a faixa no
+    // pé de dentro dos blocos (antes, 76 manchas soltas espalhadas por igual)
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.3;
+      const d = 0.2 + (i % 3) * 0.3;
+      lq.mancha(V(RX + Math.cos(a) * d * 1.3, H - 0.01, RZ + Math.sin(a) * d * 0.7), nDn, d < 0.5 ? 0.09 : 0.05);
     }
-    // o chão do anel (molhado, com o líquen) e o pé de dentro dos blocos
     const cx0 = U_X.x;
     const cz0 = U_X.z;
-    for (let i = 0; i < 30; i++) {
-      const x = cx0 - 0.95 + (((i * 7) % 19) / 19) * 1.85;
-      const z = cz0 - 0.95 + (((i * 11) % 17) / 17) * 1.9;
-      lq.mancha(V(x, 0.004, z), nUp, 0.03 + ((i * 13) % 5) * 0.01, 2);
-    }
-    for (let i = 0; i < 10; i++) {
-      const t = i / 10;
-      lq.mancha(V(cx0 - 0.98, 0.15 + (i % 3) * 0.18, cz0 - 0.9 + t * 1.8), V(1, 0, 0), 0.03, 3);
-      lq.mancha(V(cx0 - 0.9 + t * 1.75, 0.15 + ((i + 1) % 3) * 0.18, cz0 - 0.98), V(0, 0, 1), 0.03, 3);
-    }
+    for (const [dx, dz] of [[-0.5, -0.4], [0.3, -0.6], [-0.6, 0.5], [0.5, 0.45], [0, 0.05]]) lq.mancha(V(cx0 + dx, 0.004, cz0 + dz), nUp, 0.09);
+    lq.faixa(V(cx0 - 0.98, 0, cz0 - 0.9), V(cx0 - 0.98, 0, cz0 + 0.9), V(1, 0, 0), { alto: 0.7, falhas: 0 });
+    lq.faixa(V(cx0 - 0.9, 0, cz0 - 0.98), V(cx0 + 0.85, 0, cz0 - 0.98), V(0, 0, 1), { alto: 0.7, falhas: 0 });
     kit.damp(cx0, 0.03, cz0, 0, 0, 0.1);
     gotas.push({ x: RX, z: RZ, yTop: H - 0.9, yBot: 1.4, period: 3.7, phase: 0.4 });
     // a única luz fria: na linha da gota, em cima da cruz
@@ -404,7 +404,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     boxes.push({ min: V(ESC.x0 + 0.35, ESC.y + 1.1, TOPO[1]), max: V(ESC.x1, ESC.y + 1.25 + 2 * ESP, TOPO[1] + 0.25) });
     rects.push([ESC.x0 + 0.35, TOPO[1], ESC.x1, TOPO[1] + 0.25, undefined, ESC.y]);
     for (const [x, z, ry, rz] of [[5.6, -17.75, 0.35, 0.12], [6.9, -18.35, -0.5, -0.2]] as const) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, ESP, DEG + 0.05), M.dressed);
+      const m = new THREE.Mesh(caixaM(1.5, ESP, DEG + 0.05, x), M.dressed);
       m.position.set(x, ESP / 2 + 0.03, z);
       m.rotation.set(0, ry, rz);
       B.add(m);
@@ -418,11 +418,11 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   }
   // o CAPITEL de Q, caído ao pé do plinto dela (fora do caminho), e o entulho dos cantos
   {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.95), M.dressed);
+    const m = new THREE.Mesh(caixaM(0.95, 0.42, 0.95, 2), M.dressed);
     m.position.set(-7.25, 0.2, -2.15);
     m.rotation.set(0.12, 0.5, 0.05);
     B.add(m);
-    const e = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.24, 0.7), M.dressed);
+    const e = new THREE.Mesh(caixaM(0.7, 0.24, 0.7, 3), M.dressed);
     e.position.set(-7.25, 0.52, -2.15);
     e.rotation.set(0.12, 0.5, 0.05);
     B.add(e);
@@ -435,7 +435,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     for (const [x0, z0, x1, z1] of [[-7.8, -3.4, -6.6, -2.9], [1.9, -21.8, 3.6, -20.9], [-7.8, -21.7, -6.4, -20.6]]) boxes.push({ min: V(x0 - 0.2, 0, z0 - 0.2), max: V(x1 + 0.2, 0.26, z1 + 0.2) });
     kit.contact(2.7, -21.35, 1.8, 0.8);
   }
-  kit.light(-2.0, 2.6, -20.4, 0xffb060, 9); // (a porta: o fogo da lâmpada dela)
+  kit.light(-2.0, 3.3, -19.6, 0xffb060, 9); // (a porta: o fogo da lâmpada dela; §247: mais alto e à frente, para não estourar em branco o fuste de K, que passa a 1,7 m dela)
 
   kit.add(mergeInto(rochas, M.rockVein));
   B.flush(kit);
@@ -726,13 +726,13 @@ function fuste(mat: THREE.Material, a: THREE.Vector3, b: THREE.Vector3, quebra =
   const d = b.clone().sub(a);
   const L = d.length();
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(R_FUSTE, R_FUSTE, L, 12), mat);
+  const c = new THREE.Mesh(uvCilindro(new THREE.CylinderGeometry(R_FUSTE, R_FUSTE, L, 12), R_FUSTE, L), mat);
   c.position.copy(a).addScaledVector(d, 0.5);
   c.quaternion.copy(q);
   c.castShadow = true;
   g.add(c);
   // os tambores: um anel a cada ~1,4 m
-  for (let u = 1.4; u < L - 0.3; u += 1.4) {
+  for (let u = 1.2; u < L - 0.3; u += 1.2) {
     const r = new THREE.Mesh(new THREE.CylinderGeometry(R_FUSTE + 0.015, R_FUSTE + 0.015, 0.05, 12), mat);
     r.position.copy(a).addScaledVector(d, u / L);
     r.quaternion.copy(q);
@@ -757,4 +757,33 @@ function segBoxes(a: THREE.Vector3, b: THREE.Vector3, boxes: Box[], rects: Rect[
     boxes.push({ min: new THREE.Vector3(p.x - r, p.y - r, p.z - r), max: new THREE.Vector3(p.x + r, p.y + r, p.z + r) });
     rects.push([p.x - r, p.z - r, p.x + r, p.z + r, p.y + r]);
   }
+}
+
+// (§247) a CORRENTE em pixel: um elo de frente (o anel) e um de lado (a barra), recortados (o resto da caixa é vazio); o v repete a cada elo
+let corrMat: THREE.MeshLambertMaterial | null = null;
+function corrente() {
+  if (corrMat) return corrMat;
+  const cv = document.createElement('canvas');
+  cv.width = 8;
+  cv.height = 16;
+  const g = cv.getContext('2d')!;
+  const px = (x: number, y: number, c: string) => {
+    g.fillStyle = c;
+    g.fillRect(x, y, 1, 1);
+  };
+  // o elo de frente (y 0..8): o anel, claro em cima e escuro embaixo
+  for (const [x, y] of [[3, 0], [4, 0], [2, 1], [5, 1], [1, 2], [6, 2], [1, 3], [6, 3], [1, 4], [6, 4], [1, 5], [6, 5], [2, 6], [5, 6], [3, 7], [4, 7]]) px(x, y, y < 3 ? '#8a8276' : y < 6 ? '#625a50' : '#3a352f');
+  // o elo de lado (y 8..16): a barra no meio, com o brilho de um lado
+  for (let y = 7; y < 17; y++) {
+    px(3, y & 15, '#6e665a');
+    px(4, y & 15, '#3e3832');
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  corrMat = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide });
+  return corrMat;
 }

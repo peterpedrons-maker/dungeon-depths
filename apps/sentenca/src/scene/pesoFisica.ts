@@ -379,7 +379,7 @@ const part = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: numb
 // nas casas dela, que a Troca leva e traz; as presas continuam em `left`/`right`); `prof`: a meia profundidade da bandeja (padrão 0,46 m: a
 // bandeja da porta da Nave leva o gancho, o berço e o lugar do dado). E o ECO DO PESO parado na bandeja pesa 2, como o dado (a placa já contava;
 // só há eco nas salas que ecoam, e nenhuma balança dos capítulos 2 e 3 está numa delas)
-export function makeScale(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x: number; z: number; y?: number; left: Mass[]; right: Mass[]; locked?: boolean; bolt?: boolean; seed?: number; size?: number; carga?: (sd: -1 | 1) => number; prof?: number }): Scale {
+export function makeScale(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x: number; z: number; y?: number; left: Mass[]; right: Mass[]; locked?: boolean; bolt?: boolean; seed?: number; size?: number; carga?: (sd: -1 | 1) => number; prof?: number; estribo?: boolean }): Scale {
   const s0 = o.size ?? 1; // (as balancinhas da 1ª metade são um pouco menores)
   const A = 0.55 * s0; // meia largura do travessão
   const TW = 0.33 * s0; // meia largura da bandeja (x)
@@ -486,7 +486,19 @@ export function makeScale(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x: num
     // o cabide: quatro varas dos cantos da bandeja até o gancho da ponta do travessão
     const rods: THREE.Mesh[] = [];
     const apex = new THREE.Vector3(0, PIV - PAN_Y - 0.08, 0);
-    for (const [cx, cz] of [[TW - 0.04, TD - 0.04], [-TW + 0.04, TD - 0.04], [TW - 0.04, -TD + 0.04], [-TW + 0.04, -TD + 0.04]]) {
+    // (cenógrafo, §247) o ESTRIBO: nos pratos em que uma coisa PENDE de um gancho no meio (o capítulo 4), as quatro varas que se juntam no meio
+    // atravessavam a pedra pendurada. O estribo são dois montantes de ferro, no meio da frente e no meio de trás da bandeja, e a travessa em cima,
+    // presa à ponta do travessão: por dentro dele fica o vão livre onde a pedra pende
+    if (o.estribo) {
+      const zb = TD - 0.035;
+      for (const sz of [-1, 1]) {
+        rods.push(part(new THREE.BoxGeometry(0.035, apex.y + 0.01, 0.025), M.ironDark, 0, apex.y / 2 + 0.005, sz * zb));
+        rods.push(part(new THREE.BoxGeometry(0.06, 0.03, 0.05), M.iron, 0, 0.015, sz * zb)); // (o pé do montante, rebitado na borda)
+      }
+      rods.push(part(new THREE.BoxGeometry(0.045, 0.035, 2 * zb + 0.035), M.ironDark, 0, apex.y + 0.01, 0)); // a travessa
+      rods.push(part(new THREE.BoxGeometry(0.03, 0.06, 0.03), M.iron, 0, apex.y + 0.045, 0)); // (o elo até a argola do travessão)
+    }
+    for (const [cx, cz] of o.estribo ? [] : [[TW - 0.04, TD - 0.04], [-TW + 0.04, TD - 0.04], [TW - 0.04, -TD + 0.04], [-TW + 0.04, -TD + 0.04]]) {
       const a = new THREE.Vector3(cx, 0.02, cz);
       const d = apex.clone().sub(a);
       const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, d.length(), 4), M.ironDark);

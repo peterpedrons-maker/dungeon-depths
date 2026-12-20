@@ -4,9 +4,10 @@
 // É o graybox legível das salas 1 e 2 (DESIGN.md §240): o fino é do `cenografo` (o colar se lendo de longe é regra: o colar diz o que cabe).
 import * as THREE from 'three';
 import { THEMES } from '../textures';
-import { flagstones, masonry, reliefMat } from '../arch';
+import { flagstones, masonry, reliefMat, ST } from '../arch';
 import { rockMass, rockMat, rockTexture } from '../rocha';
 import type { Batch } from '../peso';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Box, Rect } from '../types';
 
 export interface C4Mats {
@@ -19,7 +20,8 @@ export interface C4Mats {
   collar: THREE.MeshLambertMaterial; // o colar dos encaixes (a pedra clara e gasta do templo)
   iron: THREE.MeshLambertMaterial;
   chain: THREE.MeshLambertMaterial;
-  wood: THREE.MeshLambertMaterial;
+  wood: THREE.MeshLambertMaterial; // (o veio ao longo de u: tábuas e travessas deitadas em x ou z)
+  woodV: THREE.MeshLambertMaterial; // (o veio ao longo de v: postes em pé)
   dark: THREE.MeshBasicMaterial; // o fundo escuro de um vão (o fundo do nicho vazio, o buraco)
 }
 let mats: C4Mats | null = null;
@@ -42,11 +44,15 @@ export function c4Mats(): C4Mats {
     rockFloor: rockMat(floorT, { bump: 4 }),
     dressed: reliefMat(masonry({ rows: [22, 32], blocks: [40, 76], seed: 4103, theme: 'troca', tint: 1.0, cracks: 0.35 }), 3),
     slabs: reliefMat(flagstones(4104, 'troca'), 4),
-    stone: reliefMat(masonry({ rows: [128, 128], blocks: [128, 128], vjoint: false, seed: 4105, theme: 'troca', tint: 1.25, cracks: 0.5 }), 2.5),
+    // (cenógrafo, §247) a pedra das COISAS: a face de um bloco lavrado e gasto, SEM juntas (cada pedra é um bloco), em metros como as paredes
+    // (`blocoGeo`, `caixaM`), sem a pátina do pé da parede (a mesma pedra tem de se ler igual em qualquer casa, no chão ou a 7 m)
+    stone: pedraMat(),
     collar: reliefMat(masonry({ rows: [24, 32], blocks: [48, 64], seed: 4106, theme: 'troca', tint: 1.45, cracks: 0.2 }), 2),
     iron: new THREE.MeshLambertMaterial({ color: 0x3e3a36 }),
     chain: new THREE.MeshLambertMaterial({ color: 0x5e5850 }),
-    wood: new THREE.MeshLambertMaterial({ color: 0x4a3a2c }),
+    // (§247) a madeira da obra com o veio: `wood` com o veio ao longo de u (tábuas, travessas deitadas), `woodV` ao longo de v (postes em pé)
+    wood: madeiraMat(false),
+    woodV: madeiraMat(true),
     dark: new THREE.MeshBasicMaterial({ color: 0x050504 }),
   };
   return mats;
@@ -133,23 +139,119 @@ export function colarRedondo(g: THREE.Group, M: C4Mats, x: number, z: number, r:
   return [ring, top];
 }
 
-// A PEDRA QUADRADA solta (a coisa de uma casa de colar quadrado): um cubo de pedra lavrada gasta, com as quinas lascadas, de lado `L`. O meio
-// do grupo é o meio da pedra
+// A PEDRA QUADRADA solta (a coisa de uma casa de colar quadrado): um bloco de pedra lavrada gasta, de lado `L`, com as arestas chanfradas e uma
+// ou duas quinas lascadas (§247: antes, um cubo liso com quatro tampinhas escuras nas quinas de cima). O meio do grupo é o meio da pedra
 export function pedraQuadrada(M: C4Mats, L: number, seed: number) {
   const g = new THREE.Group();
-  const core = new THREE.Mesh(new THREE.BoxGeometry(L, L, L), M.stone);
+  const core = new THREE.Mesh(blocoGeo(L, L, L, seed), M.stone);
+  core.castShadow = true;
   g.add(core);
-  // as faces gastas: uma faixa mais escura em volta de cada aresta de baixo (o pé sujo da pedra)
-  const r = (k: number) => Math.abs(Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
-  for (let k = 0; k < 4; k++) {
-    // (as lascas das quinas de cima, um dedo para fora da face: nunca além da caixa da pedra + 1 cm)
-    const wx = 0.16 + r(k) * 0.1;
-    const wz = 0.16 + r(k + 4) * 0.1;
-    const chip = new THREE.Mesh(new THREE.BoxGeometry(wx, 0.12, wz), M.dressed);
-    chip.position.set((k & 1 ? 1 : -1) * (L / 2 + 0.01 - wx / 2), L / 2 - 0.05, (k & 2 ? 1 : -1) * (L / 2 + 0.01 - wz / 2));
-    g.add(chip);
-  }
   return g;
+}
+
+// A PEDRA DE ARGOLA (a coisa que pende de um gancho, §247): o bloco chanfrado e, no alto, o GRAMPO de ferro chumbado na pedra (a chapa e os dois
+// pés) com a ARGOLA passada nele; a argola fica no plano xy do grupo (o gancho entra nela de frente). A pedra pende 0,1 m abaixo do ponto da
+// argola (y 0), como antes: as caixas das salas não mudam. `w, h, d` = o bloco
+export function pedraArgola(M: C4Mats, iron: THREE.Material, w: number, h: number, d: number, seed: number) {
+  const g = new THREE.Group();
+  const s = new THREE.Mesh(blocoGeo(w, h, d, seed), M.stone);
+  s.position.y = -0.1 - h / 2;
+  s.castShadow = true;
+  g.add(s);
+  const ferro: THREE.BufferGeometry[] = [];
+  // o grampo: a chapa deitada no alto da pedra e os dois pés que entram nela (o chumbo)
+  ferro.push(new THREE.BoxGeometry(0.17, 0.022, 0.09).translate(0, -0.089, 0));
+  for (const sx of [-1, 1]) ferro.push(new THREE.BoxGeometry(0.03, 0.05, 0.05).translate(sx * 0.07, -0.1, 0));
+  // a argola: passa pelo grampo (a metade de baixo entra na chapa)
+  ferro.push(new THREE.TorusGeometry(0.062, 0.017, 5, 10).translate(0, -0.045, 0));
+  const m = new THREE.Mesh(junta(ferro), iron);
+  m.castShadow = true;
+  g.add(m);
+  return g;
+}
+const junta = (gs: THREE.BufferGeometry[]) => {
+  const n = gs.map((x) => {
+    const y = x.index ? x.toNonIndexed() : x;
+    for (const k of Object.keys(y.attributes)) if (!['position', 'normal', 'uv'].includes(k)) y.deleteAttribute(k);
+    return y;
+  });
+  const out = mergeGeometries(n)!;
+  gs.forEach((x) => x.dispose());
+  return out;
+};
+
+// ══ AS SUPERFÍCIES EM METROS (cenógrafo, §247) ══
+// Toda peça solta (pedras, lascas, blocos caídos, tambores, fustes) usa a mesma régua das paredes: a textura repete a cada `ST` (2,4 m, 128 px).
+// Antes, a BoxGeometry e o cilindro levavam o ladrilho inteiro em cada face: numa lasca de 20 cm a cantaria ficava dez vezes menor (ruído) e num
+// fuste deitado de 7 m, esticada três vezes.
+
+// uma CAIXA com o UV em metros (cada face pela posição dela no bloco; `seed` desloca o desenho, para duas lascas não serem a mesma)
+export function caixaM(w: number, h: number, d: number, seed = 0) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  uvMetros(geo, seed);
+  return geo;
+}
+// o UV em metros de qualquer geometria de faces planas (pela normal de cada vértice: a face olha em x, y ou z)
+export function uvMetros(geo: THREE.BufferGeometry, seed = 0) {
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  const n = geo.attributes.normal as THREE.BufferAttribute;
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  const ou = ((seed * 0.6180339) % 1) * 7;
+  const ov = ((seed * 0.4142135) % 1) * 7;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const y = p.getY(i);
+    const z = p.getZ(i);
+    const ax = Math.abs(n.getX(i));
+    const ay = Math.abs(n.getY(i));
+    const az = Math.abs(n.getZ(i));
+    let u: number;
+    let v: number;
+    if (ay >= ax && ay >= az) [u, v] = [x, -z];
+    else if (ax >= az) [u, v] = [n.getX(i) > 0 ? -z : z, y];
+    else [u, v] = [n.getZ(i) > 0 ? x : -x, y];
+    uv.setXY(i, u / ST + ou, v / ST + ov);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+// o UV em metros de um CILINDRO (ou cone) de raio médio `r` e comprimento `len`: u ao redor (o ladrilho inteiro dá a volta, para não ter
+// costura), v ao longo
+export function uvCilindro(geo: THREE.BufferGeometry, r: number, len: number, seed = 0) {
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  const voltas = Math.max(1, Math.round((2 * Math.PI * r) / ST));
+  const ov = ((seed * 0.4142135) % 1) * 7;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * voltas, (uv.getY(i) * len) / ST + ov);
+  uv.needsUpdate = true;
+  return geo;
+}
+// UM BLOCO CHANFRADO (w × h × d, o meio na origem): as doze arestas com um chanfro de ~3 cm (a luz pega a quina: a pedra se lê como bloco, não
+// como caixa), uma ou duas arestas em pé mais lascadas; o UV em metros
+export function blocoGeo(w: number, h: number, d: number, seed = 0) {
+  const b = Math.min(0.035, Math.min(w, h, d) * 0.1);
+  const r = (k: number) => Math.abs(Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
+  // (a seção é a planta do bloco, w × d; a extrusão é a altura h, depois de girada: as quinas lascadas ficam nas arestas em pé)
+  const hw = w / 2 - b;
+  const hh = d / 2 - b;
+  // as quinas da seção (as arestas em pé): o chanfro comum, e uma lascada (maior) de vez em quando
+  const c = [0, 1, 2, 3].map((k) => (r(k) < 0.3 ? Math.min(hw, hh) * (0.25 + r(k + 9) * 0.2) : b * 0.9));
+  const sh = new THREE.Shape();
+  sh.moveTo(-hw + c[0], -hh);
+  sh.lineTo(hw - c[1], -hh);
+  sh.lineTo(hw, -hh + c[1]);
+  sh.lineTo(hw, hh - c[2]);
+  sh.lineTo(hw - c[2], hh);
+  sh.lineTo(-hw + c[3], hh);
+  sh.lineTo(-hw, hh - c[3]);
+  sh.lineTo(-hw, -hh + c[0]);
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.001, h - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 1, curveSegments: 1 });
+  geo.translate(0, 0, -(h - 2 * b) / 2);
+  geo.rotateX(Math.PI / 2);
+  const g2 = geo.index ? geo.toNonIndexed() : geo;
+  if (g2 !== geo) geo.dispose();
+  g2.computeVertexNormals();
+  return uvMetros(g2, seed);
 }
 
 // ══ AS PEÇAS DA RUÍNA (cenógrafo, 20/12; DESIGN.md §241): o templo antigo engolido pela caverna. Tudo na pedra lavrada ESCURA (`dressed`) ou na
@@ -196,7 +298,7 @@ export function entulho(B: Batch, mat: THREE.Material, seed: number, x0: number,
     const w = 0.14 + r() * 0.26;
     const h = 0.08 + r() * 0.16;
     const d = 0.12 + r() * 0.22;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const m = new THREE.Mesh(caixaM(w, h, d, seed + i), mat);
     m.position.set(x0 + r() * (x1 - x0), y + h * 0.3, z0 + r() * (z1 - z0));
     m.rotation.set((r() - 0.5) * 0.5, r() * Math.PI, (r() - 0.5) * 0.5);
     B.add(m);
@@ -276,13 +378,189 @@ export function estalactite(x: number, z: number, topo: number, h: number, seed:
   return rockMass({ x, y: topo - h / 2 + 0.1, z, w, h, d: w * 0.9, seed, amp: 0.08, round: 0.65, cell: 0.22 });
 }
 
-// O TAMBOR de coluna (a coisa redonda): um cilindro de pedra com as caneluras rasas
+// O TAMBOR de coluna (a coisa redonda): o perfil torneado (as bordas chanfradas, o anel de cima um dedo para dentro: o assento do tambor
+// seguinte), na pedra das coisas, o UV em metros (§247: antes, um cilindro liso com a cantaria esticada)
 export function tambor(M: C4Mats, r: number, h: number) {
   const g = new THREE.Group();
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), M.stone);
+  const b = 0.035;
+  const pf = [
+    new THREE.Vector2(0.001, -h / 2),
+    new THREE.Vector2(r - b, -h / 2),
+    new THREE.Vector2(r, -h / 2 + b),
+    new THREE.Vector2(r, h / 2 - 0.1),
+    new THREE.Vector2(r - 0.02, h / 2 - 0.08),
+    new THREE.Vector2(r - 0.02, h / 2 - b),
+    new THREE.Vector2(r - 0.02 - b, h / 2),
+    new THREE.Vector2(0.001, h / 2),
+  ];
+  const geo = new THREE.LatheGeometry(pf, 16);
+  const c = new THREE.Mesh(uvCilindro(geo, r, h + 2 * r), M.stone);
+  c.castShadow = true;
   g.add(c);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.02, r + 0.02, 0.06, 16), M.dressed);
-  band.position.y = h / 2 - 0.08;
-  g.add(band);
   return g;
+}
+
+// ══ AS TEXTURAS DAS COISAS (cenógrafo, §247) ══
+const rngK = (seed: number) => {
+  let s = seed >>> 0 || 1;
+  return () => ((s = (s * 16807) % 2147483647) & 0xffffff) / 0x1000000;
+};
+const BAY4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+// um par cor + relevo (128 px = `ST`), desenhado pixel a pixel por `px(x, y) => [r, g, b, altura]`
+function texPar(px: (x: number, y: number) => [number, number, number, number]) {
+  const S = 128;
+  const c = new Uint8ClampedArray(S * S * 4);
+  const hb = new Uint8ClampedArray(S * S * 4);
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const [r, g, b, h] = px(x, y);
+      const i = (y * S + x) * 4;
+      c[i] = r;
+      c[i + 1] = g;
+      c[i + 2] = b;
+      c[i + 3] = 255;
+      hb[i] = hb[i + 1] = hb[i + 2] = Math.round(Math.max(0, Math.min(1, h)) * 255);
+      hb[i + 3] = 255;
+    }
+  const mk = (d: Uint8ClampedArray, srgb: boolean) => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    cv.getContext('2d')!.putImageData(new ImageData(d as unknown as Uint8ClampedArray<ArrayBuffer>, S, S), 0, 0);
+    const t = new THREE.CanvasTexture(cv);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestMipmapNearestFilter;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  return { map: mk(c, true), bump: mk(hb, false) };
+}
+// ruído de valor periódico (128 px), suave
+function ruido(r: () => number, n: number) {
+  const g = Array.from({ length: n * n }, () => r());
+  const at = (i: number, j: number) => g[((j + n) % n) * n + ((i + n) % n)];
+  return (x: number, y: number) => {
+    const fx = (x / 128) * n;
+    const fy = (y / 128) * n;
+    const i = Math.floor(fx);
+    const j = Math.floor(fy);
+    const u = fx - i;
+    const v = fy - j;
+    const su = u * u * (3 - 2 * u);
+    const sv = v * v * (3 - 2 * v);
+    return (at(i, j) * (1 - su) + at(i + 1, j) * su) * (1 - sv) + (at(i, j + 1) * (1 - su) + at(i + 1, j + 1) * su) * sv;
+  };
+}
+// A PEDRA DAS COISAS: a face lavrada e gasta de um bloco claro (o tom das pedras do capítulo, um degrau acima da cantaria). Manchas de tom
+// chapadas com o pontilhado ordenado entre elas (o pintor, não o ruído), as marcas do ponteiro em fileiras tortas, os poros, duas ou três
+// trincas finas e uns veios mais claros. Sem junta nenhuma
+function pedraMat() {
+  const r = rngK(4105);
+  const larga = ruido(r, 4);
+  const media = ruido(r, 9);
+  const base: [number, number, number] = [122, 114, 101];
+  const H = new Float32Array(128 * 128);
+  const K = new Float32Array(128 * 128).fill(1);
+  // as marcas do ponteiro: risquinhos curtos em diagonal, em fileiras
+  for (let row = 0; row < 128; row += 5) {
+    for (let x = (row * 7) % 6; x < 128; x += 4 + Math.floor(r() * 4)) {
+      if (r() < 0.45) continue;
+      const y = row + Math.floor(r() * 3);
+      for (let k = 0; k < 2; k++) {
+        const i = ((y + k) & 127) * 128 + ((x + k) & 127);
+        K[i] *= 0.9;
+        H[i] -= 0.08;
+      }
+    }
+  }
+  // os poros e as lascas pequenas
+  for (let k = 0; k < 140; k++) {
+    const x = Math.floor(r() * 128);
+    const y = Math.floor(r() * 128);
+    const big = r() < 0.15;
+    for (let dy = 0; dy < (big ? 2 : 1); dy++)
+      for (let dx = 0; dx < (big ? 2 : 1); dx++) {
+        const i = ((y + dy) & 127) * 128 + ((x + dx) & 127);
+        K[i] *= 0.74;
+        H[i] -= 0.18;
+      }
+  }
+  // as trincas finas (andam e tremem)
+  for (let k = 0; k < 3; k++) {
+    let x = r() * 128;
+    let y = r() * 128;
+    const a = r() * Math.PI;
+    for (let i = 0; i < 18 + r() * 26; i++) {
+      const j = (Math.round(y) & 127) * 128 + (Math.round(x) & 127);
+      K[j] *= 0.62;
+      H[j] -= 0.3;
+      x += Math.cos(a) + (r() - 0.5) * 0.8;
+      y += Math.sin(a) + (r() - 0.5) * 0.8;
+    }
+  }
+  // os veios claros (a pedra de outra camada)
+  for (let k = 0; k < 2; k++) {
+    let y = r() * 128;
+    for (let x = 0; x < 128; x++) {
+      y += (r() - 0.5) * 0.9 + 0.15;
+      if (r() < 0.25) continue;
+      const j = (Math.round(y) & 127) * 128 + x;
+      K[j] *= 1.12;
+    }
+  }
+  const t = texPar((x, y) => {
+    const i = y * 128 + x;
+    // o tom em degraus: a mancha larga (outra cor da pedra) e a média (o gasto), quantizadas com o pontilhado
+    const m = larga(x, y) * 0.65 + media(x, y) * 0.35;
+    const k0 = 0.84 + m * 0.3;
+    const q = Math.floor(k0 / 0.055 + BAY4[(y & 3) * 4 + (x & 3)]) * 0.055;
+    const k = q * K[i] * (0.98 + r() * 0.04);
+    return [base[0] * k, base[1] * k, base[2] * k * 0.98, 0.7 + (m - 0.5) * 0.25 + H[i]];
+  });
+  const m = new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 2.2 });
+  return m;
+}
+// A MADEIRA DA OBRA: tábuas velhas de pinho escuro, o veio em fios ondulados, um nó aqui e ali, as bordas das tábuas mais escuras (a terra e a
+// mão), a cal que respingou. `vertical`: o veio ao longo de v (postes)
+function madeiraMat(vertical: boolean) {
+  const r = rngK(vertical ? 4207 : 4206);
+  const tons: [number, number, number][] = [[78, 60, 44], [70, 53, 38], [86, 66, 47], [64, 49, 36]];
+  const larg = 16; // (a tábua: 16 px = 0,3 m)
+  const nos = Array.from({ length: 5 }, () => ({ x: r() * 128, y: r() * 128, r: 1.5 + r() * 2 }));
+  const fase = Array.from({ length: 8 }, () => r() * 6);
+  const t = texPar((x0, y0) => {
+    // (u ao longo do veio, w de través)
+    const [u, w] = vertical ? [y0, x0] : [x0, y0];
+    const tab = Math.floor(w / larg);
+    const ww = w % larg;
+    const c = tons[tab % tons.length];
+    let k = 1;
+    // o veio: fios que ondulam ao longo da tábua
+    const v = Math.sin((ww + 2.2 * Math.sin(u * 0.07 + fase[tab % 8])) * 1.4 + fase[(tab + 3) % 8]);
+    if (v > 0.72) k *= 0.82;
+    else if (v < -0.85) k *= 1.08;
+    // os nós
+    for (const n of nos) {
+      const dx = (vertical ? x0 : x0) - n.x;
+      const dy = y0 - n.y;
+      const d = Math.hypot(dx, dy * 0.6);
+      if (d < n.r) k *= 0.62;
+      else if (d < n.r + 1.2) k *= 0.85;
+    }
+    let h = 0.65 + (v > 0.72 ? -0.06 : 0);
+    // a borda da tábua (a fresta entre uma e outra)
+    if (ww === 0) {
+      k *= 0.45;
+      h = 0.2;
+    } else if (ww === 1 || ww === larg - 1) k *= 0.82;
+    // a ponta da tábua (cada uma termina num lugar)
+    if ((u + tab * 37) % 96 === 0) {
+      k *= 0.5;
+      h = 0.25;
+    }
+    k *= 0.96 + r() * 0.06;
+    const q = Math.floor(k / 0.06 + BAY4[(y0 & 3) * 4 + (x0 & 3)]) * 0.06;
+    return [c[0] * q, c[1] * q, c[2] * q, h];
+  });
+  return new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 1.6 });
 }
