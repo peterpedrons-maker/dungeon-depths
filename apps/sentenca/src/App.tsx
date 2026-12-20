@@ -467,6 +467,21 @@ export default function App() {
   };
 
   const inMenu = uis.menu !== null;
+  // (pedido do Pedro, 20/12) o «Clique para jogar» só quando o jogador está mesmo jogando com o mouse solto: nunca em carregamento, abertura,
+  // prólogo, cena, cartão de capítulo ou transição; e só depois de o mouse ficar solto por um instante (as trocas de tela soltam e prendem o
+  // mouse sozinhas, e o aviso piscava antes e depois de cada carregamento)
+  const clickWant =
+    !coarse && !onPad && look === 'free' && !painel && !complete && !inMenu && !diaryOpen && !uis.bookOut && !uis.bookCall && !speaking &&
+    !cine && !prologoOn && !booting && !splashOn && !langAsk && !chCard && !introSkip;
+  const [clickAsk, setClickAsk] = useState(false);
+  useEffect(() => {
+    if (!clickWant) {
+      setClickAsk(false);
+      return;
+    }
+    const t = window.setTimeout(() => setClickAsk(true), 900);
+    return () => window.clearTimeout(t);
+  }, [clickWant]);
   // (§219) recolher agora deixa o eco: o dado parado lá fora numa sala que ecoa e o DE NOVO na mão
   const ecoRecall = dieOut && dface.ecoRest && dface.face === 1;
   // (§219) o passo do tutorial guiado do Eco: nunca por cima de cena, conversa, caderno, menu, legenda da sala ou da lousa-painel
@@ -802,7 +817,7 @@ export default function App() {
       )}
 
       {/* (DESIGN.md §183: com o caderno chamando, o aviso da tecla J fica sozinho no meio da tela) */}
-      {!coarse && !onPad && look === 'free' && !painel && !complete && !inMenu && !diaryOpen && !uis.bookOut && !uis.bookCall && !speaking && (
+      {clickAsk && (
         <Plate name="clicar" className="clicktoplay" hidden>
           <b>{tx(A.clickPlay)}</b>
           <span>{tx(A.clickHelp)}</span>
