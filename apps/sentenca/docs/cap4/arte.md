@@ -19,3 +19,7 @@ cinco tons mornos para a pedra perto da chama; cinco verdes-cobre (do veio apaga
 cal e o branco de sempre. A direção pedia ~30; os mornos a mais são os mesmos do cap. 3 (sem eles o brilho da chama vira xadrez vermelho).
 **[DECIDIR]** se este é o clima do capítulo; e se as estelas com VOCÊ/ALGUÉM entregam cedo demais a pedra de origem (dá para tirar as palavras e
 deixar só as marcas trocadas).
+
+**Atualização (20/12, `DESIGN.md` §239.2):** a paleta saiu da sala-quadro e foi registrada para o capítulo (`src/scene/palettes.ts`,
+`PALETTE_CAP4`, 43 cores): esta, mais os quatro tons da água (da sala de teste da água) e o claro da pedra gasta do templo. O verde-cobre é
+também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do capítulo 4 em diante está em `DIRECAO_DE_ARTE.md` §4.2b.

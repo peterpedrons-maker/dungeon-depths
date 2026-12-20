@@ -20,8 +20,6 @@ import { column, flagstones, floorPlane, masonry, reliefMat, ST, stoneBox } from
 import { THEMES } from '../textures';
 import { Batch, wetPatch } from '../peso';
 import { mergeInto, rockMass, rockMat, rockSheet, rockTexture } from '../rocha';
-import { PALETTES } from '../palettes';
-import { PALETTE_CAP4 } from './cap4estilo';
 import { fineDust, lightShaft } from '../fx';
 import { borrifo, cachoeira, gotejo, passosNaAgua, respingos, superficie, vapor } from '../agua';
 import type { Ctx, Rect, Room, Surface } from '../types';
@@ -60,10 +58,8 @@ export function buildAguaEstilo(ctx: Ctx): Room {
     floor: [[82, 77, 68], [92, 86, 76], [74, 70, 62]],
     floorGap: '#0c0b09',
   };
-  // (PROPOSTA, só nesta sala de teste) a paleta do capítulo 4 com QUATRO TONS DA ÁGUA: um cinza-esverdeado frio, do fundo à espuma. Sem eles a
-  // água caía no verde-cobre dos cristais (saturado demais: lia como cristal) ou no marfim da pedra (lia como areia). São mais frios e mais
-  // apagados que o cobre, para os dois não se confundirem
-  PALETTES[4] = [...PALETTE_CAP4, ...AGUA_TONS];
+  // (os QUATRO TONS DA ÁGUA, um cinza-esverdeado frio do fundo à espuma, entraram na paleta do capítulo 4, `palettes.ts`, DESIGN.md §239: sem
+  // eles a água caía no verde-cobre dos cristais, saturado demais, ou no marfim da pedra; são mais frios e mais apagados que o cobre)
   const kit = new Kit('troca');
   kit.lively = true;
   const B = new Batch();

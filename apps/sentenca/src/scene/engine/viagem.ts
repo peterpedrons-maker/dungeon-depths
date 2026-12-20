@@ -170,8 +170,18 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
     v.alinhou = true;
   };
 
+  // (§239) as luzes do poço e da cabine entram no rodízio das luzes do motor (engine/lights.ts); na descida fechada, só elas
+  const luzes = () => (arte ? { luzes: arte.luzes, so: fechada() } : null);
+  let ocioso = 0; // (o relógio do poço depois da chegada: a chama da lanterna continua viva lá atrás)
+
   const tick = (dt: number) => {
+    if (!v && arte) {
+      ocioso += dt;
+      arte.tick(dt, ocioso, { y: arte.cabine.position.y, vel: 0, k: 1, parada: false });
+      return;
+    }
     if (!v || !arte) return;
+    ocioso = v.tt;
     v.t += dt;
     v.tt += dt;
     const cab = arte.cabine;
@@ -307,7 +317,7 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
           cx.holds = Math.max(0, cx.holds - 1);
           ui.setBars(false);
           cx.saveIn = 0.25;
-          cx.sfx.scene('game', { wait: 4 });
+          cx.sfx.scene('game', { wait: 10 }); // (a música volta depois de a caverna e a sala nova soarem sozinhas um pouco, como nas passagens)
           v = null;
           return;
         }
@@ -321,9 +331,11 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
       cx.pos.y = cx.feetY + cx.EYE;
     }
     arte.tick(dt, v?.tt ?? 0, { y: cab.position.y, vel, k: Math.max(0, Math.min(1, -cab.position.y / QUEDA)), parada: v?.fase === 'parada' });
+    // (o som segue a altura e a velocidade da cabine: 1 = a maior velocidade da descida, no meio da curva)
+    cx.sfx.viagemCena?.(Math.max(0, Math.min(1, -cab.position.y / QUEDA)), (Math.abs(vel) * DESCE_S) / (1.5 * QUEDA));
   };
 
   // (testes) o estado da viagem
   const estado = () => (v ? { fase: v.fase, s: +v.s.toFixed(2), y: +(arte?.cabine.position.y ?? 0).toFixed(2), trocou: v.trocou, alinhou: v.alinhou, parou: v.parou, chegada: v.chegada } : null);
-  return { parte, tick, ativa, chao, solta, estado, fechada };
+  return { parte, tick, ativa, chao, solta, estado, fechada, luzes };
 }

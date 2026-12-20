@@ -16,29 +16,13 @@ import { makeBrazier } from '../brazier';
 import { THEMES } from '../textures';
 import { Batch } from '../peso';
 import { mergeInto, rockDome, rockMass, rockMat, rockSheet, rockTexture } from '../rocha';
-import { PALETTES } from '../palettes';
+import { PALETTE_CAP4 } from '../palettes';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
-// A PALETA PROPOSTA (38 cores; registrada só quando esta sala é montada: nenhuma sala do jogo muda sem a chave). "Abaixo do meio; cavernas
-// com trechos construídos isolados; rocha bruta, veios minerais, o verde-cobre; só o fogo que o jogador acende e os brilhos minerais." A rocha
-// é um cinza-terra quase sem cor; a única cor do lugar é o VERDE-COBRE dos cristais (do veio apagado ao cristal aceso). Sai do cap. 3: o azul do
-// vazio, o cinza da cantaria (o pouco que foi construído usa os tons da rocha clara), o branco dos ecos, o céu (aqui não há furo de céu à vista).
-export const PALETTE_CAP4 = [
-  // os pretos e a ROCHA (cinza-terra), do fundo ao claro
-  '#000000', '#0a0a0b', '#141413', '#1f1e1c', '#2d2b28', '#3e3b36', '#55504a', '#726a60',
-  // a pedra ACESA pela chama (morna; os marrons queimados seguram o brilho da chama no ar)
-  '#2a180e', '#3a2214', '#5e4a3a', '#8a7056', '#b09878',
-  // o VERDE-COBRE dos cristais (do veio no escuro ao cristal aceso)
-  '#0e2624', '#17443e', '#2a7466', '#4fb89c', '#a6f0d6',
-  // o FOGO, o DOURADO da escrita acesa, o MARFIM das frases apagadas (nunca saem)
-  '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#fff3a8', '#d89a5c', '#f0c890',
-  '#6a4a1a', '#a87a28', '#d4ac4e', '#f0d880',
-  '#d6cbb0',
-  // ELA (nunca saem), a CAL e o branco (a cal das escritas comuns)
-  '#4a3a7a', '#7a5ab0', '#b18cff', '#4a1020', '#a02840', '#ff4d6d',
-  '#7fffb0', '#ffffff',
-];
+// A PALETA do capítulo 4 mora em `palettes.ts` (registrada desde a viagem 3→4, DESIGN.md §239): a desta sala-quadro, com os tons da água e
+// o claro da pedra gasta do templo. (Reexportada aqui para quem ainda a importa desta sala.)
+export { PALETTE_CAP4 };
 
 const ISL = { x0: -3.0, x1: 3.0, z0: -10.6, z1: -3.6, y: 0.18 }; // o tablado de lajes
 const ARCH = { z: -6.0, half: 1.25, spring: 2.5, pier: 0.62 };
@@ -57,7 +41,6 @@ export function buildCap4Estilo(ctx: Ctx): Room {
     floor: [[82, 77, 68], [92, 86, 76], [74, 70, 62]],
     floorGap: '#0c0b09',
   };
-  PALETTES[4] = PALETTE_CAP4;
   const kit = new Kit('troca');
   kit.lively = true;
   const B = new Batch();

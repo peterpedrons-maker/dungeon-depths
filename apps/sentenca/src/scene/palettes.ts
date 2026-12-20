@@ -35,4 +35,30 @@ export const PALETTE_CAP2 = [
   '#2c4a34', '#7fffb0',
 ];
 
-export const PALETTES: Record<number, string[]> = { 2: PALETTE_CAP2 };
+// CAPÍTULO 4 · TROCA (43 cores; DESIGN.md §239, «A arte da viagem e a luz do capítulo 4»). "Abaixo do meio; cavernas com trechos construídos
+// isolados; o templo antigo engolido pela rocha." A base é a do quadro de estilo (`?vitrine=cap4`, docs/cap4/arte.md): a rocha cinza-terra quase
+// sem cor e o VERDE-COBRE, que aqui é também o LÍQUEN de luz fria (a luz que substitui o céu: nasce onde a água passa). Entram, sobre ela: os
+// quatro tons da ÁGUA (cinza-esverdeado frio, do fundo à espuma; aprovados na sala de teste da água, `?vitrine=agua`), que servem também à pedra
+// na luz fria do líquen (sem eles a pedra fria saltava do cinza-terra para o verde-cobre saturado e lia como cristal); e o claro da PEDRA
+// GASTA DO TEMPLO (o bloco velho, a soleira polida pelos pés). Ficam os laranjas do fogo (o fogo do dado é a ÚNICA luz quente daqui em diante),
+// o dourado, o marfim, as cores dela e a cal. Sai do capítulo 3: o azul do vazio, o cinza da cantaria, o branco-palha dos ecos e o céu.
+export const PALETTE_CAP4 = [
+  // os pretos e a ROCHA (cinza-terra), do fundo ao claro, e o claro da pedra gasta do templo
+  '#000000', '#0a0a0b', '#141413', '#1f1e1c', '#2d2b28', '#3e3b36', '#55504a', '#726a60', '#8e887c',
+  // a pedra ACESA pela chama (morna; os marrons queimados seguram o brilho da chama no ar)
+  '#2a180e', '#3a2214', '#5e4a3a', '#8a7056', '#b09878',
+  // o VERDE-COBRE e o LÍQUEN (do veio apagado no escuro ao ponto aceso)
+  '#0e2624', '#17443e', '#2a7466', '#4fb89c', '#a6f0d6',
+  // a ÁGUA e a pedra na luz fria do líquen (do fundo à espuma)
+  '#1c2e30', '#3a5654', '#7a9692', '#c4dad4',
+  // o FOGO, o DOURADO da escrita acesa, o MARFIM das frases apagadas (nunca saem)
+  '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#fff3a8', '#d89a5c', '#f0c890',
+  '#6a4a1a', '#a87a28', '#d4ac4e', '#f0d880',
+  '#d6cbb0',
+  // ELA (nunca saem), a CAL e o branco (a cal das escritas comuns)
+  '#4a3a7a', '#7a5ab0', '#b18cff', '#4a1020', '#a02840', '#ff4d6d',
+  '#7fffb0', '#ffffff',
+];
+
+// (a do capítulo 3 continua com a sala dela: `rooms/cap3estilo.ts`, registrada pelo kit das salas do capítulo, `rooms/c3kit.ts`)
+export const PALETTES: Record<number, string[]> = { 2: PALETTE_CAP2, 4: PALETTE_CAP4 };

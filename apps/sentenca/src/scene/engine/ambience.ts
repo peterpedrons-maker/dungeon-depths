@@ -102,6 +102,9 @@ export function createAmbience(cx: AmbienceCtx) {
     1: [GRADE_A, GRADE_B],
     2: [new THREE.Vector3(0.97, 1.01, 1.0), new THREE.Vector3(1.04, 1.0, 0.95)],
     3: [new THREE.Vector3(0.94, 0.98, 1.08), new THREE.Vector3(0.98, 0.99, 1.04)],
+    // (o capítulo 4, §239: a luz fria do líquen manda, verde-azulada, do começo ao fim; sem esta linha ele caía no banho do capítulo 1, que
+    // termina no âmbar do Tribunal)
+    4: [new THREE.Vector3(0.94, 1.01, 1.03), new THREE.Vector3(0.96, 1.01, 1.01)],
   };
   let lutCh = 1;
   let lutMixOn = false;

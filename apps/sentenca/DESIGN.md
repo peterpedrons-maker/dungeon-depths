@@ -12142,3 +12142,103 @@ metade de cima solta (61 salas → 1 montada); com `__viagemLenta`, a parada no 
 
 **Falta:** a arte de verdade do poço e da cabine e a luz/paleta do capítulo 4 (cenógrafo), os sons (sonoplasta: a grade, o tranco, a máquina e
 as correntes, a parada), a subida de volta (do capítulo 4 para o 3) e o elevador da cidade à Biblioteca (o mesmo motor, com a planta das salas).
+
+### 239.1 Os sons da viagem (sonoplasta, 20/12)
+
+Pedido: a grade, o tranco, a máquina e as correntes, a parada, e a TRANSIÇÃO DE CENÁRIO no som (em cima a Casa, no meio a água, embaixo a
+caverna do templo), seguindo a altura da cabine. Só gravações reais CC0 (`tools/build_audio.py`, 17ª leva; `CREDITS.txt`).
+
+**A ligação:** `sfx.viagem(ev)` nos eventos do motor (como já estava) e `sfx.viagemCena(k, vel)` a cada quadro (uma linha em `engine/viagem.ts`,
+junto do `arte.tick`): k = quanto a cabine desceu (0..1) e vel = a velocidade dela (1 = a maior da descida). Quem decide o som é o `audio.ts`
+(`vgTick`, chamado pelo ambiente); nada é decodificado na hora: os sete laços da viagem nascem na partida e morrem ~9 s depois da chegada.
+
+**Os eventos:** 'parte': a música cala (~3 s) e espera, e lá na frente a gaiola range uma vez no gancho; 'grade' (a 1ª): a trava solta, a grade
+corre pesada e BATE na soleira quando a arte fecha (~1,1 s); 'tranco': o freio lá em cima, a folga, a corrente esticando, o ferro gemendo e o poço
+respondendo grave; 'para': o freio morde, o tranco forte, as correntes balançando a cada ~0,65 s, e a máquina FORÇANDO até 'segue' (a cada ~1,2 s
+o tambor tenta, mais lento e mais alto um instante, e o ferro geme lá em cima); 'segue': o tranco, mais leve; 'chega': a cabine assenta nos
+batentes e balança curto (dois rangidos, a corrente frouxa, a lingueta), e a caverna devolve o baque; 'grade' (a 2ª): o ferrolho, a corrente puxa,
+a grade sobe e encosta em cima.
+
+**A descida, pela altura:** a MÁQUINA (tambor, engrenagem dente a dente, roldana que geme a cada volta de 2 s, corrente) só anda com a cabine, no
+passo dela (mais lenta e grave devagar), e fica cada vez mais longe (mais baixa e abafada); as sapatas raspando na guia e o ar do poço crescem com
+a velocidade; a gaiola range de leve SEMPRE nos mesmos pontos do caminho (seis, em rodízio). Em cima, o ambiente da sala de onde saiu continua (o
+quarto seco da Casa) e dá lugar ao da viagem até 1/5 da descida. A ÁGUA é ouvida antes de vista: de 10% a 40% ela sobe abafada (atrás da rocha) e
+abre o agudo, de um lado; um filete corre na parede do outro, no meio; as gotas começam com a rocha molhada e caem com o eco do poço. Da metade
+para baixo entra o rio grande lá no fundo (só o grave) e, de 55% em diante, a CAVERNA (o vento grave e as gotas de um lugar enorme). A SALA também
+muda: a cabine fechada no poço (curta, com o eco das paredes), a rocha molhada (a cauda abafada) e o fundo (a cauda longa, escura).
+
+**A chegada:** depois que a grade sobe, o ambiente da sala de chegada assume em ~4 s; a caverna fica mais um pouco (some em ~8 s). A música
+volta 10 s depois de ele ter o controle (era 4: como nas passagens, a sala nova soa sozinha antes; a única linha mudada no motor além da ligação).
+
+**Volumes:** tudo pelo canal dos efeitos (o volume de efeitos das Configurações, o modo mudo, a pausa abaixa). Medido na faixa: o leito da descida
+fica ~−28 dB RMS, a grade e os trancos ~12 dB acima; a faixa inteira −26,4 LUFS (o nível do jogo).
+
+**Arquivos novos** (225 KB; o áudio foi de 4,53 MB para 4,76 MB): `vg_grade` (duas partes: desce em 0, sobe em 2,3 s), `vg_tranco`, `vg_para`,
+`vg_chega`, `vg_maquina` (laço de 8 s) e `vg_caverna` (laço de 15 s). Fontes novas: a porta de elevador velho de sinny e o ambiente de caverna de
+jaggedstone (os dois CC0); o resto dos pacotes de sempre. `AUDIO_VERSION` 22. Teste: `__mdd.audio().amb.viagem` (a fase, a altura e o volume de
+cada laço); a faixa de demonstração sai de `__mdd.renderAudio` com as operações novas `viagem` e `vgRota` (`audioRender.ts`).
+
+### 239.2 A arte da viagem e a luz do capítulo 4 (cenógrafo, 20/12)
+
+Pedido do Pedro: «faça esse elevador de forma legal, faça uma TRANSIÇÃO DE CENÁRIO que seja boa, e não se esqueça que a ILUMINAÇÃO começa a
+alterar nesse capítulo». `scene/viagemArte.ts` foi reescrito (o contrato com o motor é o mesmo, mais as `luzes`).
+
+**O que o jogador vê.** De dentro da cabine, com o olhar preso na porta (+Z), só a parede +Z do poço entra no quadro (as dos lados, só nas
+quinas): ela é um ROLO que passa pela grade de cima a baixo e conta a passagem. Por isso tudo o que importa mora nela, e no meio do quadro (as
+mãos com o giz e o dado tapam os dois cantos de baixo):
+- **a Casa (0 a -5 m):** a cantaria cinza do capítulo 3 (o mesmo tema das salas de cima), com escorridos; a boca de cima com ombreiras, verga e
+  a SOLEIRA gasta (a última olhada no corredor e na porta redonda da sala, por baixo da grade); a TOCHA VELHA apagada no suporte, com a fuligem
+  antiga em cima (a última luz da Casa ficou lá); uma argola de puxar; a ÚLTIMA FIADA, uma cinta de pedra lavrada em volta do poço, e embaixo
+  dela os blocos acabam em degraus (a obra parou ali);
+- **a rocha (-5 a -12 m):** rocha bruta em lascas (`rockSheet`), as RAÍZES DE PEDRA (o calcário claro que a água deixou, em cordas que descem
+  pela parede), a ÁGUA do kit (`agua.ts`, a cachoeira em escala de filete): sai de uma trinca, corre num sulco, pula de uma laje e cai na boca
+  preta de uma FENDA que a engole; e a 1ª JANELA: uma fresta à esquerda por onde, por um instante, se vê o vazio, a névoa fria e o líquen
+  muito longe (o cartão «QUATRO · O Nome» aparece aqui);
+- **o templo antigo (-12 a -18 m):** blocos enormes e gastos (o alto partido em degraus: a rocha engoliu o templo), a cantaria molhada onde a
+  água volta a escorrer, e a porta de baixo virou o PORTAL do templo: uma COLUNA meio enterrada de um lado (o capitel quebrado lá em cima, na
+  rocha), um pilar do outro, a VERGA inteiriça com um friso gasto (degraus, não texto) e, em cima dela, o ARCO DE DESCARGA PARTIDO: o enchimento
+  caiu (o entulho ficou em cima da verga) e pelo buraco se vê a 2ª JANELA, a caverna do capítulo 4 (névoa embaixo, colunas de pé ao longe, uma
+  com o pedaço de arquitrave, e o líquen como estrelas). Quando a grade sobe, a boca emoldura a sala de chegada entre a coluna e o pilar.
+- **as janelas não são salas:** cada uma é um quadrado só, atrás do buraco, com a vista pintada no shader em camadas a distâncias diferentes
+  (o fundo a 24–34 m, a colunata a 12 m, o entulho e o teto a 4,5 m): ela anda com o olho como se fosse longe. O poço continua fechado para o
+  motor (as salas escondidas na descida, §239).
+
+**A cabine.** Uma gaiola de ferro velho (textura própria: ferro escuro com a ferrugem marrom que escorre, nunca no vermelho do fogo):
+cantoneiras em L nos cantos, a chapa de baixo rebitada, barras e cintas com os rebites nos cruzamentos, os X dos lados, o piso de oito tábuas
+com o caminho gasto no meio (onde todos ficaram de pé, virados para a porta) e a sujeira nos cantos; o teto fechado com as vigas, a forquilha e
+a roldana das correntes; os patins que correm nos trilhos de ferro das paredes do lado; a ALAVANCA do freio perto da porta (pula no tranco);
+a GRADE sobe pelas guias, puxada por dois CONTRAPESOS que descem ao lado da porta quando ela abre (embaixo, eles chegam à vista). A LANTERNA
+pende da viga no canto de trás: gaiola, chapéu, alça e a chama baixa de verdade (a dos lampiões), com o brilho no ar; balança como pêndulo curto
+com o tremor da descida e é jogada nos trancos (a partida, a parada, a volta, a chegada), quando cai um pó do teto. Entrando (de frente para o
+fundo), a lanterna é a última luz quente da Casa e joga a sombra das barras na cantaria; na descida, ela fica atrás do jogador e a sombra da
+grade varre a parede que passa.
+
+**A luz (sem luz nova na cena).** As duas chamas do poço (a lanterna, com sombra, e a do líquen) são `Emitter` e entram no MESMO rodízio de
+luzes das salas (`engine/lights.ts`): o número de luzes da cena não muda e nenhum programa recompila na partida (o rascunho punha duas
+`PointLight` novas na cena, o que recompilava tudo o que estava à vista na hora de entrar). Dentro do poço fechado só elas contam (as tochas
+das salas lá em cima não vazam mais pela rocha). A lanterna perde 60% da força e um pouco do alcance conforme desce; a luz fria sobe de baixo a
+partir de 42% da descida e manda no templo; o líquen e as janelas «acordam» junto. A cor vai do capítulo 3 ao 4 pela altura (`palMix`, §239).
+
+**A paleta do capítulo 4** (`palettes.ts`, `PALETTE_CAP4`, 43 cores; registrada em `PALETTES[4]` desde já: antes, sem ela, a mistura 3→4 ia para
+a paleta do capítulo 1): a do quadro de estilo (`docs/cap4/arte.md`), mais os quatro tons da ÁGUA aprovados na sala de teste da água (que também
+dão a pedra na luz fria do líquen) e o claro da pedra gasta do templo. O verde-cobre é também o LÍQUEN. Ficam o laranja do fogo, o dourado, o
+marfim, as cores dela e a cal. O quadro de estilo (`cap4estilo.ts`) e a sala da água (`aguaestilo.ts`) deixaram de registrar paleta própria
+(usam esta). O banho de cor do capítulo (`engine/ambience.ts`, `GRADES[4]`) ficou frio, verde-azulado (sem ele o capítulo 4 caía no banho do
+1, que termina no âmbar do Tribunal). A do capítulo 3 não mudou (a de `cap3estilo.ts`, registrada pelo kit do capítulo).
+
+**A regra de luz do capítulo 4 em diante** está em `DIRECAO_DE_ARTE.md` §4.2b.
+
+**Os ganchos no motor (pequenos):** `ViagemArte.luzes`; `engine/lights.ts` (`luzesViagem`: as luzes da viagem, no mundo, entram como
+candidatas, sala -1; com o poço fechado, só elas); `scene.ts` (o getter); `engine/viagem.ts` (`luzes()`, e o poço continua com a chama viva
+depois da chegada: o `tick` da arte segue com um relógio próprio). A arte também anda o relógio dos efeitos (`fxClock`) quando nenhuma sala o
+andou no quadro (no meio da troca das metades a água congelava).
+
+**Custo medido** (Chromium sem placa de vídeo, 1280×720, qualidade alta, na rocha): ~45 desenhos por quadro com o poço fechado (~75 nos
+quadros em que o mapa de sombra da lanterna é refeito; o motor já faz isso para toda chama com sombra), 23 mil triângulos; nenhuma
+`PointLight` nova; uma coisa só somada por cima (o brilho da lanterna); as janelas e o líquen são opacos (o «brilho» do líquen é um halo
+pontilhado preso ao pixel da tela). Qualidade média/celular: 70% do líquen e do pó; baixa: 40% e a água sem os fios; «reduzir movimento»: a
+lanterna quase não balança, o líquen não respira, a vista não anda, o pó não cai.
+
+**Teste:** `?ir=todoscontramim&metades=teste&splash=0&titulo=0&intro=0`, `__mdd.viagem()`; para capturas, `__timeScale` (0 congela) e
+`__mdd.look(yaw, pitch)` no meio da descida. **Falta:** a subida de volta (o mesmo poço, de baixo para cima) e o elevador da cidade à
+Biblioteca (90 m: o mesmo kit, com outra ordem de faixas).

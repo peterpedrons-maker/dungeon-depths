@@ -274,7 +274,12 @@ jogando e os relatórios de erro do aparelho dele.
   capítulo ZERO das Conversas, «Antes da Luz»). O MOTOR DAS DUAS METADES está feito até onde não depende da planta (`DESIGN.md` §234: as salas-fantasma, a troca em passos, o salvamento
   com a metade, o verificador; na troca a placa de vídeo solta 13 276 → 34 geometrias). A PLANTA DO CAPÍTULO 4 foi APROVADA pelo Pedro em 20/12 (`docs/cap4/planta.md`, «APROVADA»: 17 salas, a cidade grande com furo na praça,
   a porta nova da Biblioteca para o elevador, a história da estrela no capítulo 5). FALTAM, agora com a planta: a VIAGEM (a
-  cabine, a névoa, a parada no meio, o som), os dois cruzamentos, o mapa do caderno com as duas metades; e as SALAS do capítulo 4. Do prólogo: FEITOS em 20/12 os braseiros a giz com fogo de verdade, a chegada «como um isqueiro», a chama que respira, o FIM
+  cabine, a névoa, a parada no meio, o som), os dois cruzamentos, o mapa do caderno com as duas metades; e as SALAS do capítulo 4. FEITO em
+  20/12 o SOM DA VIAGEM (sonoplasta, §239.1): a grade, o tranco, a máquina lá em cima no passo da cabine, a parada com a máquina forçando, a
+  chegada, e a passagem Casa → água → caverna pela altura (6 arquivos CC0, 225 KB; a música volta 10 s depois da chegada). FEITA em 20/12 a ARTE DA VIAGEM e a LUZ DO CAPÍTULO 4 (cenógrafo, §239.2): a cabine de
+  ferro com a lanterna (a última luz quente) e a grade com contrapesos; a parede do poço como rolo, Casa → rocha com a água e a 1ª janela →
+  templo com o líquen, o portal (coluna, verga, arco de descarga partido com a 2ª janela para a caverna); a paleta do capítulo 4 registrada
+  (`palettes.ts`) e a regra de luz do 4 em diante (`DIRECAO_DE_ARTE.md` §4.2b). Do prólogo: FEITOS em 20/12 os braseiros a giz com fogo de verdade, a chegada «como um isqueiro», a chama que respira, o FIM
   COM O VENTO (substitui o «só o círculo fica»: o vento só apaga o fogo, 1,5 s de preto, ele acorda) e a legenda legível (§233); e o SOM
   (20/12, sonoplasta, §238): a música própria do prólogo, «Antes da Luz» (o tema do jogo contado uma vez por quadro, em Ré menor, por eventos),
   o isqueiro, o giz que segue a ponta, o crepitar dos braseiros, o vento e o fogo apagando; o poço e a música do jogo só entram depois dele. Aviso do narrador para a 3ª história do Contador: a estrela NÃO incendeia a Casa (só o clarão),

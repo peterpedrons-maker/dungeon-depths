@@ -63,6 +63,24 @@
 - **Poça de luz no chão** embaixo de cada tocha e braseiro (decalque aditivo suave), mais forte perto e sumindo rápido.
 - **A escrita recebe luz.** Toda frase de puzzle tem uma fonte de luz que a ilumina de leve, mesmo quando a sala é escura.
 
+### 4.2b A luz do capítulo 4 em diante (o céu some, o líquen manda; `DESIGN.md` §239.2)
+A mudança acontece na descida 3→4 (a cabine do poço) e vale para toda sala do capítulo 4 em diante:
+- **O céu dos furos deixa de ser a luz do lugar.** No capítulo 4 só os seis furos da face 6 trazem céu, e cada um é um poço comprido com uma
+  mancha pequena embaixo (nunca a luz principal de uma sala de puzzle); do capítulo 5 em diante não há furo nenhum. Nada de luz de fora
+  «de enfeite» (frestas, janelas para fora, pátios): lá embaixo não há fora.
+- **A luz fria do LÍQUEN manda.** O líquen (verde-azulado, os tons do verde-cobre da paleta) nasce onde a água passa: nas trincas molhadas, nos
+  escorridos, no pé das paredes, em volta das poças e dos canais. Ele é a luz-ambiente do capítulo: fraco, frio, pontilhado, mais denso perto
+  da água. Uma sala tem no máximo UMA luz fria de verdade (uma `kit.light` verde-azulada perto do líquen mais denso, alcance 6 a 8 m); o resto
+  é o próprio líquen aceso (emissivo, opaco, com o halo pontilhado, nunca uma mancha transparente) e o banho frio do capítulo.
+- **O fogo é a ÚNICA luz quente.** Braseiros, tochas, o fogo do dado e a lanterna de quem passa. A pedra perto do fogo vai para os mornos da
+  paleta; longe dele, tudo é cinza-terra e verde-frio. Por isso o fogo que o jogador acende pesa mais aqui do que em cima: uma sala do
+  capítulo 4 começa escura e fria, e esquenta só onde ele acendeu.
+- **Gramática intacta:** a brasa nos soquetes, o dourado da escrita acesa, o marfim das frases apagadas e a cal verde-limão não mudam. O líquen
+  nunca fica perto de uma escrita, de uma lousa ou de um soquete (a 1,5 m ou mais), nunca pisca nem acompanha o caminho do puzzle, e o verde
+  dele (frio, azulado, pontilhado) não se confunde com o verde-limão chapado da cal: se uma sala precisar de cal, o líquen sai de perto.
+- **Desgaste com causa:** líquen só onde há água (nunca na pedra seca do alto), mais denso quanto mais fundo; a cantaria do templo é molhada
+  e gasta; a umidade sobe do chão.
+
 ### 4.3 Texturas e escala de pixel
 - **Densidade constante:** um mesmo número de pixels de textura por metro em tudo (sugestão: **32 px por metro**). Parede, braseiro, porta, dado e mão, todos na mesma régua. Medir e corrigir o que destoa.
 - **Pelo menos 3 materiais de pedra por sala**: o bloco da parede, a pedra lisa do chão e a pedra trabalhada (batentes, colunas, molduras da escrita). Nunca o mesmo tijolo em parede, teto e chão.

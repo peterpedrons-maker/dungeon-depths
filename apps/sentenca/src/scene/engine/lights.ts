@@ -42,6 +42,9 @@ export interface LightsCtx {
   sslots: (Slot & { fresh: boolean; lastBody: THREE.Vector3; lastDie: THREE.Vector3 })[];
   readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
   readonly worldDie: THREE.Group<THREE.Object3DEventMap>;
+  // (§239) as luzes da VIAGEM (a lanterna da cabine e o líquen do poço; posição no MUNDO): entram no mesmo rodízio das chamas das salas, sem
+  // luz nova na cena (o número de luzes não muda, os programas não recompilam). `so`: a cabine dentro do poço fechado, só elas contam
+  readonly luzesViagem: () => { luzes: readonly Emitter[]; so: boolean } | null;
 }
 
 export function createLights(cx: LightsCtx) {
@@ -92,18 +95,24 @@ export function createLights(cx: LightsCtx) {
   let shadowTurn = 0;
   let lightTick = 0;
   const wp = new THREE.Vector3();
+  // (a sala -1 é a viagem, §239: a posição já está no mundo)
+  const posW = (room: number, v: THREE.Vector3, out: THREE.Vector3) => (room < 0 ? out.copy(v) : cx.toW(room, v, out));
   const updateLights = (dt: number) => {
     lightTick -= dt;
     if (lightTick <= 0) {
       lightTick = 0.1;
       const cand: { e: Emitter; room: number; score: number }[] = [];
-      cx.activeRooms.forEach((i) => {
-        for (const e of cx.rooms[i].emitters) {
-          if (e.intensity < 0.5) continue;
-          cx.toW(i, e.pos, wp);
-          cand.push({ e, room: i, score: e.intensity / (1 + wp.distanceToSquared(cx.camera.position)) });
-        }
-      });
+      const lv = cx.luzesViagem();
+      if (!lv?.so)
+        cx.activeRooms.forEach((i) => {
+          for (const e of cx.rooms[i].emitters) {
+            if (e.intensity < 0.5) continue;
+            cx.toW(i, e.pos, wp);
+            cand.push({ e, room: i, score: e.intensity / (1 + wp.distanceToSquared(cx.camera.position)) });
+          }
+        });
+      // (§239: as da viagem, já no mundo; `room` -1)
+      if (lv) for (const e of lv.luzes) if (e.intensity >= 0.5) cand.push({ e, room: -1, score: e.intensity / (1 + e.pos.distanceToSquared(cx.camera.position)) });
       cand.sort((p, q) => q.score - p.score);
       // as chamas marcadas mais fortes vão para as luzes com sombra; as outras (e todas, sem sombras) para o pool comum
       const shadowTop = SHADOW_POOL > 0 ? cand.filter((c) => c.e.shadow).slice(0, SHADOW_POOL) : [];
@@ -173,7 +182,7 @@ export function createLights(cx: LightsCtx) {
         continue;
       }
       sl.w = Math.min(1, sl.w);
-      cx.toW(sl.room, wp.copy(sl.em.pos).add(sl.em.jit), sl.light.position);
+      posW(sl.room, wp.copy(sl.em.pos).add(sl.em.jit), sl.light.position);
       sl.light.color.setHex(sl.em.color);
       sl.light.distance = sl.em.range;
       sl.light.intensity = sl.em.intensity * sl.w * cx.lightScale();
@@ -199,7 +208,7 @@ export function createLights(cx: LightsCtx) {
       }
       sl.w = Math.min(1, sl.w);
       // o mapa da sombra só é refeito quando precisa: luz recém-chegada, ou o jogador/o dado se mexeram perto dela (parado, custo zero)
-      cx.toW(sl.room, sl.em.pos, sl.light.position);
+      posW(sl.room, sl.em.pos, sl.light.position);
       const near = sl.light.position.distanceToSquared(cx.body.position) < 100 || sl.light.position.distanceToSquared(cx.worldDie.position) < 100;
       const moved = near && (sl.lastBody.distanceToSquared(cx.body.position) > 0.0025 || sl.lastDie.distanceToSquared(cx.worldDie.position) > 0.0025);
       if (sl.fresh || (moved && (k - turn0 + SHADOW_POOL) % SHADOW_POOL < cx.shadowCfg.perFrame)) {
