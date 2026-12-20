@@ -36,7 +36,7 @@ substituir uma antiga.
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
-| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243** | |
+| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -12716,3 +12716,89 @@ inicial e resolvida; e celular 844 × 390), nas quatro salas, com as balanças, 
 freio, SwiftShader, o trabalho médio do quadro em 2 a 4 vistas): s1 4,25 → 4,2–4,8; s2 4,17 → 4,08; s3 4,44 → 4,7; s4 4,08 → 4,05 ms (o ruído desta
 máquina é de ±0,5 ms); as chamadas de desenho iguais ou menos; triângulos −4 a −11 mil por sala. **Não testado**: as salas resolvidas de ponta a ponta
 no navegador depois desta passada (os verificadores e a colisão passaram; o que mudou foi malha, textura e o recuo do gancho K) e num celular de verdade.
+
+## 248. A luz fria vira LÍQUIDO + CRISTAL, o lampião novo e a rocha de verdade nos tetos e paredes (cenógrafo, 20/12)
+
+Retorno do Pedro sobre §247 («melhorou bastante mesmo») com três pedidos: a luz fria deixa de ser líquen e vira **um líquido que brilha e
+cristal** («dá para colocar em lugares mais altos, que faça mais sentido, mas não precisa ser sempre um pontinho solto»; a verdade de autor é a
+luz da estrela, `HISTORIA.md` B12, `docs/cap4/textos.md` §10, que o jogo nunca diz); **o lampião** (vai aparecer mais vezes) merece um modelo
+melhor; **a rocha dos tetos e das paredes** estava fraca (o teto da Nave «ficou estranho»). Sem mexer em casa, alvo, bloco SALA, regra, colisão
+nem no que se vê de onde. A regra de arte em `DIRECAO_DE_ARTE.md` §4.2b (a luz fria) e §4.2c (a rocha).
+
+### 248.1 O líquido e o cristal (`src/scene/luzfria.ts`, no lugar do `liquen.ts`, que saiu)
+- **O líquido** escorre de verdade: `fio` (na parede) e `fioColuna` (seguindo a pedra curva de um fuste) são faixas de 15 a 18 cm com o shader
+  em pixel (a grade de 64 px por metro): por fora a pedra molhada quase preta, de borda pontilhada; por dentro a película, que brilha pouco onde é
+  fina e muito onde é grossa (os trechos mudam pelo caminho); as CONTAS paradas onde ela junta; os BOLOS de luz que descem devagar (0,3 a 0,45
+  m/s: é grosso). O caminho serpenteia e dá um ou dois degraus (onde bate numa camada que sai). O alto do fio, onde a pedra seca, é fino e falha.
+  `poca` é a poça pequena no chão (a beirada mais clara, a superfície que respira, uns brilhos parados); as poças grandes (a do átrio da s2) são a
+  `superficie` da água (`agua.ts`, a que o Pedro aprovou) com as cores dele (`pocaQueBrilha`), e as gotas que caem nelas abrem o anel; as gotas
+  são o `gotejo` com a cor dele (`gotejo` ganhou o parâmetro `cor`). A água parada do fosso da s1 ganhou um fundo verde-cobre (o líquido desce
+  nela).
+- **O cristal**: `cacho` (o cacho numa superfície: um cristal maior e os menores abrindo em volta, uns miúdos no pé) e `crosta` (a fileira miúda
+  onde ele secou). Cada cristal é um prisma BRUTO de cinco ou seis faces tortas, um pouco mais fino em cima, a ponta fora do eixo (um em cinco,
+  quebrado), uns 30 triângulos. O shader pinta em **tons chapados**, os quatro verdes do verde-cobre da paleta: a face pelo lado para que olha, um
+  degrau a mais no pé (onde ele bebe o líquido e brilha mais) e nas arestas, a ponta no claro (a 1ª versão misturava as cores e caía nos cinzas da
+  água). O pulso é muito lento e fraco (0,05 em ~22 s); nunca pisca. As regras do narrador (B12): verde-cobre e não ciano (a paleta do capítulo
+  puxou um tico para o verde: `palettes.ts`, a rampa do verde-cobre a 148° em vez de 165-175°), bruto, em cachos, não se pega, nunca acende nada.
+- **Onde** (sempre com motivo: a racha de onde o líquido sai, o lugar onde ele para): **s1** a racha alta da rocha da chegada (o cacho na boca, o
+  fio até a poça no pé), a TIGELA que alguém deixou embaixo da gota agora junta o líquido (quem esperou ali juntou luz) com o cacho miúdo no teto
+  em cima dela, a crosta na linha d'água que baixou no fosso, quatro fios da beira até a água, o CACHO GRANDE que sai da água ao lado das lajes
+  caídas (a fonte da luz fria, que ficou onde estava), os cachos nas pontas de rocha de onde a gota cai, a racha alta da parede leste, a quebra do
+  topo da cantaria do tablado (o fio até a poça no pé) e a crosta em cima da cornija; **s2** duas rachas altas no pátio (cacho e fio), a crosta
+  em cima da cornija da fachada, e o canto do átrio: o CACHO GRANDE no alto do canto, dois fios até a POÇA, que agora é do líquido, a crosta na
+  beira dela; **s3** o CACHO GRANDE pendurado na racha do teto em cima da cruz (a ponta dele é de onde a gota cai) e dois menores, a POÇA no chão
+  do anel (o brilho que se vê por cima dele; do chão, nada mais se vê de dentro), a crosta no pé de dentro dos blocos, o cacho e o fio na rocha
+  que fechou a escada; **s4** um cacho em cada CAPITEL de onde desce o fio do fuste (até a poça no pé), a racha alta da galeria (o cacho grande
+  junto da única luz fria, dois fios até a poça do chão da galeria, o cacho miúdo embaixo da laje de onde a gota cai na nave lateral, a poça lá),
+  a racha alta da parede oeste (fio e poça), e na rocha onde a abóbada caiu o **cacho maior do capítulo até aqui** (1,35 m, pendurado em cima do
+  vão da cruz, a 2,5 m do fecho e do tirante da balança) e dois menores. As luzes frias são as mesmas (uma por sala, nos mesmos lugares), com a cor
+  puxada para o verde-cobre.
+- **Distâncias**: o `longe` de cada sala (as casas, 1,3 a 1,4 m; na s1 também os ganchos e as frases do ensino da lanterna, 1,6 m; na s2 a
+  frase do lintel, 2,6 m); na s3 tudo à mão, a 1,5 m ou mais das palavras. Nada no caminho dos arremessos (conferido com arremessos de verdade da
+  face 4 na lanterna da s2 e no gancho L1 da s1: a marca cai na casa). A cruz U/T da s3 continua escondida do chão e clara do alto (as mesmas
+  capturas de antes: a mesma composição).
+- **Custo**: dois desenhos por sala (o cristal; o líquido), opacos, sem luz nova; as poças grandes são uma `superficie` cada (a da s2 já era).
+
+### 248.2 O lampião (`lanternaMalha`, `c4obraparada.ts`; a s1 e a s2 usam o mesmo)
+Antes, uma caixa acesa com quatro barras: de perto, um bloco amarelo chapado. Agora a lanterna de quatro vidros: a ALÇA em arco (é ela que passa
+no gancho) com as orelhas, a chaminé com o chapéu, o TELHADO em pirâmide com a aba, o aro de cima e o de baixo, as QUINAS e a barra do meio de cada
+lado, o pé em tronco de pirâmide; tudo no FERRO do capítulo 2 (a textura dele, `ironTexture`, agora exportada de `peso.ts`, em metros pela face),
+num desenho só e SEM receber luz (a chama está a um palmo: lit, o ferro estourava em branco; contra o vidro aceso ele é a silhueta escura com a
+textura, como uma lanterna de verdade vista de perto). Os VIDROS âmbar meio claros (a chama aparece por eles), a FULIGEM no alto e o REFLEXO em
+diagonal (16 × 20 px). Dentro, o bico de latão e a CHAMA do jogo (a chama alta das tochas, `kit.frame`, animada, um tico tremida) e o brilho no
+ar em volta. O tamanho e a caixa são os mesmos (0,17 × 0,56 × 0,17 m; a argola em y 0). A luz dela foi para 0,4 m da parede (era 0,2: estourava a
+pedra em volta em branco).
+
+### 248.3 A rocha das paredes e dos tetos (`rocha.ts`: `rochaEstratos`, `rochaMacro`; `c4kit.ts`: `tetoRocha`, `malhaTeto`)
+- **A textura**: a rocha sedimentar em ESTRATOS (camadas de 6 a 42 px de espessuras diferentes, a borda de cada uma ondulando e com degraus;
+  cada uma com o seu tom e o seu grão; as duras saem e fazem SALIÊNCIA com a beirada clara e a sombra embaixo, as moles recuam), as JUNTAS em pé
+  (tortas, desencontradas, às vezes só até a metade da camada) que partem as camadas em BLOCOS, as quinas lascadas, quatro FRATURAS longas, a
+  UMIDADE que escorre das juntas (mais escura, a borda pontilhada) com o SAL claro em cima, o grão em Bayer entre dois tons vizinhos, os poros. 256
+  px num ladrilho de 4,8 m (a régua de ~53 px/m de sempre: o `repeat` 0,5 deixa a UV das paredes como estava) e, por cima, a VARIAÇÃO GRANDE no
+  shader (`rochaMacro`: o tom sobe e desce em manchas de 4 a 10 m pela posição no mundo): a repetição não se vê. Paredes e tetos das quatro salas
+  (`M.rock`), as massas soltas (`M.rockVein`, com o veio agora verde-cobre) e o POÇO DA VIAGEM (`viagemArte.ts`, as duas rochas dele).
+- **O teto**: antes um plano liso com a textura INTEIRA esticada nele (um ladrilho de 2,4 m cobria 16 m: os riscos viravam faixas; era isso o
+  «estranho» da Nave). Agora `tetoRocha`: uma folha em metros que SOBE do teto da sala (1,1 a 1,2 m nas salas 1 a 3, 2,4 m na Nave) em saliências
+  em degrau (os planos de acamamento vistos de baixo), presa na altura do teto rente às paredes, aos blocos que vão até o teto e aos pontos onde
+  algo pende (as pontas de rocha, as argolas das correntes da s3, a racha, o fecho da Nave). **Nunca desce abaixo do teto**: o plano de antes
+  continua lá, invisível (a mira e a colisão não mudam). Lá em cima a luz da sala não chega e só o ambiente (igual para toda face) apagava o
+  relevo: a malha leva a luz pintada (a face pela inclinação, o fundo das cavidades mais escuro, `rockTeto` com as cores dos vértices) e o
+  «rebate» fraco (a luz que volta do chão, somada como brilho próprio no tom da pedra; apaga no ESCURO da Casa). No celular e nas qualidades
+  média e baixa, a malha é 1,4 × mais larga (metade dos triângulos).
+- **A Nave**: o teto do TEMPLO ainda está em cima das duas baias da entrada (a laje de cantaria a 9,6 m, em que os arcos e as arcadas entram); a
+  uns 7 a 9 m da entrada ela acaba QUEBRADA em dente (os blocos da beirada, um ou outro solto e pendendo torto), e dali para o norte a abóbada
+  caiu: a rocha da caverna em cima dos arcos, presa nas arcadas, nas paredes e no fecho, e os arcos de pé contra o escuro, como nervuras. Do
+  patamar, o olho vê a abóbada virar rocha onde a ruína acaba, e o cacho maior pendurado nela.
+
+### 248.4 O que não mudou (de propósito)
+Nenhuma casa, alvo, ponto de casa, peso, frase, regra ou bloco SALA; as caixas do dado e os obstáculos (as malhas novas são `noCollide`, fora da
+mira); as luzes (o mesmo número e os mesmos lugares; só a cor fria e o afastamento da luz da lanterna); a composição das vistas que o puzzle pede.
+
+### 248.5 Conferido
+`npm run verificar` (sem `--tudo`); `verify_c4_pedrasolta`, `verify_c4_obraparada`, `verify_c4_colunasdeitadas`, `verify_c4_nave`, `verify_troca`:
+OK; `verify_colisao --cap3 --cap4`, inicial e `--resolvidas`: nenhum buraco. No navegador: arremessos de verdade da face 4 na lanterna (Y1, s2) e
+no gancho L1 (s1): a marca cai na casa; a vista do alto da escada da s3 igual à de antes. Capturas antes e depois (PC 1280 × 720 × 2) e celular
+(844 × 390) das quatro salas e da descida. **Desempenho** (Pixel 7 emulado, SwiftShader, o trabalho médio do quadro em 2 a 4 vistas; o ruído desta
+máquina é de ±0,5 ms; com a malha do teto mais larga do celular): s1 5,6 → 4,7; s2 5,1 → 4,4; s3 4,7 → 4,3; s4 3,7 → 3,3 ms; as chamadas de
+desenho iguais (+0 a +2); triângulos +6 a +8 mil por sala (o teto; no PC, com a malha fina, +7 a +12 mil). Vale medir num celular de verdade. **Não testado**: as salas resolvidas de ponta a ponta no navegador depois desta
+passada (os verificadores e a colisão passaram; o que mudou é malha, textura e cor); a descida de antes para comparar (só a de depois foi vista).

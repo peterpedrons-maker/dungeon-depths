@@ -66,7 +66,7 @@ function wet(t: Tex2, bump: number, shininess: number, spec: number, color = 0xf
   return patina(new THREE.MeshPhongMaterial({ map: t.map, bumpMap: t.bump, bumpScale: bump, specular: spec, shininess, color }), 0.8); // (§188)
 }
 let ironTex: THREE.CanvasTexture | null = null;
-function ironTexture() {
+export function ironTexture() {
   if (ironTex) return ironTex;
   const r = rng(907);
   ironTex = canvasTex(

@@ -5,13 +5,15 @@
 import * as THREE from 'three';
 import { THEMES } from '../textures';
 import { flagstones, masonry, reliefMat, ST } from '../arch';
-import { rockMass, rockMat, rockTexture } from '../rocha';
+import { facetada, noise3, rochaEstratos, rochaMacro, rockMass, rockMat, rockTexture } from '../rocha';
 import type { Batch } from '../peso';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Box, Rect } from '../types';
+import { configStore } from '../../story/config';
 
 export interface C4Mats {
   rock: THREE.MeshLambertMaterial; // a rocha da caverna (as paredes e o teto: sem o veio, que repetido a cada 2,4 m numa parede inteira virava chuva riscada)
+  rockTeto: THREE.MeshLambertMaterial; // (§248) a do teto: a mesma rocha, com a luz da malha (`tetoRocha`: as cores dos vértices)
   rockVein: THREE.MeshLambertMaterial; // a rocha com o veio de cobre que brilha um pouco no escuro (as massas soltas: o penedo, as pontas do teto)
   rockFloor: THREE.MeshLambertMaterial;
   dressed: THREE.MeshLambertMaterial; // a pedra lavrada do templo
@@ -35,12 +37,16 @@ export function c4Mats(): C4Mats {
     floorGap: '#0c0b09',
   };
   if (mats) return mats;
-  const rockT = rockTexture({ seed: 4101, base: ['#1c1a17', '#23211d', '#2b2823', '#34302a', '#3d3831'], crack: '#050403', cells: 18, strata: 0.8, cracks: 5, vein: { color: '#2a6a5c', glow: '#5fd0b0', n: 1 } });
-  const bareT = rockTexture({ seed: 4107, base: ['#1c1a17', '#23211d', '#2b2823', '#34302a', '#3d3831'], crack: '#050403', cells: 18, strata: 0.8, cracks: 5 });
+  // (cenógrafo, §248) a rocha das paredes e dos tetos: os ESTRATOS (rocha.ts, `rochaEstratos`), com a variação grande no shader (`rochaMacro`); a
+  // das massas soltas (o penedo, as pontas do teto) com o veio verde-cobre (o mesmo tom do cristal, mais apagado)
+  const TOM_ROCHA = ['#191714', '#201e1a', '#282520', '#302c26', '#39342d', '#433d35'];
+  const rockT = rochaEstratos({ seed: 4101, base: TOM_ROCHA, umido: 4, veio: { color: '#2a5a44', glow: '#5cbc88', n: 1 } });
+  const bareT = rochaEstratos({ seed: 4107, base: TOM_ROCHA, umido: 5 });
   const floorT = rockTexture({ seed: 4102, base: ['#22201c', '#292620', '#302c26', '#37332c'], crack: '#060504', cells: 22, strata: 0.3, cracks: 3 });
   mats = {
-    rock: rockMat(bareT, { bump: 6 }),
-    rockVein: rockMat(rockT, { bump: 6, glowK: 0.35 }),
+    rock: rochaMacro(rockMat(bareT, { bump: 7 }), 0.32),
+    rockTeto: rochaMacro(Object.assign(rockMat(bareT, { bump: 7 }), { vertexColors: true }), 0.32, 0.55),
+    rockVein: rochaMacro(rockMat(rockT, { bump: 7, glowK: 0.3 }), 0.28, 0.2),
     rockFloor: rockMat(floorT, { bump: 4 }),
     dressed: reliefMat(masonry({ rows: [22, 32], blocks: [40, 76], seed: 4103, theme: 'troca', tint: 1.0, cracks: 0.35 }), 3),
     slabs: reliefMat(flagstones(4104, 'troca'), 4),
@@ -563,4 +569,124 @@ function madeiraMat(vertical: boolean) {
     return [c[0] * q, c[1] * q, c[2] * q, h];
   });
   return new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 1.6 });
+}
+
+// ══ O TETO DE ROCHA (cenógrafo, 20/12, DESIGN.md §248; pedido do Pedro: «os tetos não são mais de tijolo, são ROCHA; o teto da Nave ficou
+// estranho») ══
+// Antes, um plano liso com a textura esticada inteira nele (um ladrilho de 2,4 m virava 16 m: os riscos viravam faixas). Agora a rocha que a
+// caverna deixou: uma folha em metros que SOBE a partir do teto da sala (nunca desce abaixo dele: nada muda para o dado, a mira e o que se vê de
+// onde), em SALIÊNCIAS em degrau (os planos de acamamento da rocha, vistos de baixo: o ruído em patamares), presa na altura do teto rente às
+// paredes, aos blocos que vão até o teto (`cheios`) e aos pontos onde algo se prende ou pende (`fixos`: as pontas de rocha, as argolas das
+// correntes). `y(x, z)`: a altura dela em cada ponto (para pôr um cacho de cristal numa racha). Faces chapadas (as lascas leem no pixel), a UV em
+// metros pela face. Só a malha: a colisão e a mira continuam o plano de antes (o teto da sala)
+export interface TetoRocha {
+  geo: THREE.BufferGeometry;
+  y(x: number, z: number): number;
+}
+export function tetoRocha(o: {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  y: number;
+  seed: number;
+  sobe: number; // o quanto ele sobe no máximo (m)
+  borda?: number; // a distância (m) em que ele sai da altura do teto, a partir das paredes e dos cheios
+  cheios?: [number, number, number, number][]; // x0, z0, x1, z1: onde a rocha vai até o teto (o teto fica preso neles)
+  fixos?: [number, number, number][]; // x, z, raio: onde ele fica na altura do teto
+  quanto?: (x: number, z: number) => number; // 0..1: o quanto ele pode subir ali (a nave: só onde a abóbada caiu)
+  cell?: number;
+}): TetoRocha {
+  const borda = o.borda ?? 1.3;
+  // (no celular e nas qualidades média e baixa, a malha mais larga: metade dos triângulos, o mesmo desenho)
+  const cfgQ = configStore.get().quality;
+  const grosso = cfgQ !== 'alta' || (typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches);
+  const cell = (o.cell ?? 0.42) * (grosso ? 1.4 : 1);
+  const ss = (a: number, b: number, x: number) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const solto = (x: number, z: number) => {
+    let e = ss(0, borda, Math.min(x - o.x0, o.x1 - x, z - o.z0, o.z1 - z));
+    for (const [a0, b0, a1, b1] of o.cheios ?? []) {
+      const dx = Math.max(a0 - x, 0, x - a1);
+      const dz = Math.max(b0 - z, 0, z - b1);
+      e *= ss(0, borda * 0.8, Math.hypot(dx, dz));
+    }
+    for (const [fx, fz, fr] of o.fixos ?? []) e *= ss(fr * 0.35, fr, Math.hypot(x - fx, z - fz));
+    if (o.quanto) e *= Math.max(0, Math.min(1, o.quanto(x, z)));
+    return e;
+  };
+  const alto = (x: number, z: number) => {
+    const e = solto(x, z);
+    if (e <= 0) return 0;
+    // as saliências: o ruído largo em patamares (5 degraus), um pouco do miúdo por cima
+    const n = 0.5 + 0.5 * (0.7 * noise3(x * 0.32, 0.3, z * 0.32, o.seed) + 0.3 * noise3(x * 0.85, 1.7, z * 0.85, o.seed + 1));
+    const q = Math.floor(n * 5) / 5;
+    const t = 0.55 * q + 0.45 * n;
+    return o.sobe * e * (0.18 + 0.82 * t);
+  };
+  const X0 = o.x0 - 0.6;
+  const Z0 = o.z0 - 0.6;
+  const nu = Math.max(2, Math.round((o.x1 - o.x0 + 1.2) / cell));
+  const nv = Math.max(2, Math.round((o.z1 - o.z0 + 1.2) / cell));
+  const du = (o.x1 - o.x0 + 1.2) / nu;
+  const dv = (o.z1 - o.z0 + 1.2) / nv;
+  const P: THREE.Vector3[] = [];
+  for (let j = 0; j <= nv; j++)
+    for (let i = 0; i <= nu; i++) {
+      let x = X0 + i * du;
+      let z = Z0 + j * dv;
+      const e = solto(x, z);
+      // (o tremido na horizontal, só longe das bordas: a malha não lê como grade)
+      if (i > 0 && i < nu && j > 0 && j < nv) {
+        x += noise3(x * 1.7, 4.1, z * 1.7, o.seed + 2) * 0.12 * e;
+        z += noise3(x * 1.7, 7.3, z * 1.7, o.seed + 3) * 0.12 * e;
+      }
+      P.push(new THREE.Vector3(x, o.y + alto(x, z) + Math.abs(noise3(x * 2.3, 2.2, z * 2.3, o.seed + 4)) * 0.07 * e, z));
+    }
+  const pos: number[] = [];
+  const id = (i: number, j: number) => j * (nu + 1) + i;
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  for (let j = 0; j < nv; j++)
+    for (let i = 0; i < nu; i++) {
+      const a = P[id(i, j)];
+      const b = P[id(i + 1, j)];
+      const c = P[id(i + 1, j + 1)];
+      const d = P[id(i, j + 1)];
+      // (a diagonal alterna; as faces olham para baixo)
+      if ((i + j) % 2) {
+        tri(a, b, c);
+        tri(a, c, d);
+      } else {
+        tri(a, b, d);
+        tri(b, c, d);
+      }
+    }
+  const g0 = new THREE.BufferGeometry();
+  g0.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const g = facetada(g0);
+  // (a luz do teto, pintada na malha: lá em cima nenhuma luz da sala chega com força, e só o ambiente, igual para toda face, apagava o relevo. Cada
+  // face ganha o tom da sua inclinação (uma luz de baixo e de lado: as quinas das saliências claras, os lados escuros) e o fundo das cavidades
+  // escurece (o mais alto, mais escuro))
+  const nrm = g.attributes.normal as THREE.BufferAttribute;
+  const ps = g.attributes.position as THREE.BufferAttribute;
+  const cor = new Float32Array(ps.count * 3);
+  const Ld = new THREE.Vector3(0.45, -0.75, 0.5).normalize();
+  for (let i = 0; i < ps.count; i += 3) {
+    const nd = nrm.getX(i) * Ld.x + nrm.getY(i) * Ld.y + nrm.getZ(i) * Ld.z;
+    const yy = (ps.getY(i) + ps.getY(i + 1) + ps.getY(i + 2)) / 3 - o.y;
+    const k = (0.32 + 1.5 * Math.max(0, nd) ** 2) * (1 - 0.45 * Math.min(1, yy / Math.max(0.3, o.sobe)));
+    for (let q = 0; q < 3; q++) cor.set([k, k, k], (i + q) * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+  return { geo: g, y: (x, z) => o.y + alto(x, z) };
+}
+// a malha do teto, fora da mira e da leitura (o plano de antes continua lá, invisível: a colisão e o que se vê de onde não mudam)
+export function malhaTeto(t: TetoRocha, mat: THREE.Material) {
+  const m = new THREE.Mesh(t.geo, mat);
+  m.userData.noPlan = true;
+  m.userData.noCollide = true;
+  m.receiveShadow = true;
+  return m;
 }

@@ -23,9 +23,9 @@ import { floorPlane, masonry, reliefMat, ST } from '../arch';
 import { Batch } from '../peso';
 import { trocaPalavras, type Inscription } from '../inscription';
 import { stairs } from './shell';
-import { c4Mats, caixaM, entulho, estalactite, pilastra, solido, uvCilindro } from './c4kit';
+import { c4Mats, caixaM, entulho, estalactite, malhaTeto, pilastra, solido, tetoRocha, uvCilindro } from './c4kit';
 import { mergeInto } from '../rocha';
-import { criaLiquen } from '../liquen';
+import { corLiquido, criaLuzFria } from '../luzfria';
 import { gotejo, type Superficie } from '../agua';
 import { LEX } from '../../story/lexicon';
 import type { Box, Casa, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
@@ -113,6 +113,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rock);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
+    c.visible = false; // (§248: a mira e a colisão continuam neste plano; o que se vê é o teto de rocha, `tetoRocha`, no fim da arte)
     kit.add(c);
   }
   solido(B, M.rock, boxes, rects, X0 - 0.6, 0, Z0, X0, H, Z1); // o oeste
@@ -360,34 +361,35 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   // monte se lê de cima, do alto da escada, contra ela. A escada acaba na rocha (os degraus do lance de cima ficaram presos nela; dois caíram
   // ao pé). O boato está numa laje caída de pé contra a parede sul. Nada claro (o claro é das casas), nada redondo solto, nada pendurado além das
   // correntes (que são da Casa). O líquen fica a 1,5 m ou mais de toda palavra (todas são casas).
-  const lq = criaLiquen({ seed: 4471, longe: [] });
+  // (§248) a LUZ FRIA: o líquido que brilha e o cristal (luzfria.ts), no lugar do líquen (cada coisa posta à mão, a 1,5 m ou mais das palavras)
+  const lf = criaLuzFria({ seed: 4471, longe: [] });
+  const RXZ = [U_X.x + 0.45, U_X.z - 0.5] as const; // (a racha do teto)
   const rochas: THREE.BufferGeometry[] = [];
   const gotas: { x: number; z: number; yTop: number; yBot: number; period: number; phase: number }[] = [];
   {
     // A RACHA DO TETO bem em cima da cruz do meio: a água pinga DENTRO do anel de entulho (no fuste de T, junto de onde U deita sobre ele), junta
     // no chão do anel e o líquen cresce lá dentro (o chão, o pé dos blocos, os lados de T). Do chão ninguém vê o fundo do anel (só o brilho
     // por cima dele); do alto da escada, o olho cai justamente ali: a cruz é o lugar mais claro do monte, e por causa da água, não de um enfeite
-    const RX = U_X.x + 0.45;
-    const RZ = U_X.z - 0.5;
+    const RX = RXZ[0];
+    const RZ = RXZ[1];
     rochas.push(estalactite(RX + 0.5, RZ - 0.3, H, 1.1, 4472, 0.5), estalactite(RX - 0.9, RZ + 0.6, H, 0.7, 4473, 0.4), estalactite(-0.2, -19.8, H, 1.0, 4474, 0.5), estalactite(2.6, -5.0, H, 0.9, 4475, 0.45));
-    const nUp = V(0, 1, 0);
     const nDn = V(0, -1, 0);
     // (§247) a racha do teto: umas colônias em volta dela, mais juntas no lado de onde a água vem; o chão do anel: colônias na poça e a faixa no
     // pé de dentro dos blocos (antes, 76 manchas soltas espalhadas por igual)
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.3;
-      const d = 0.2 + (i % 3) * 0.3;
-      lq.mancha(V(RX + Math.cos(a) * d * 1.3, H - 0.01, RZ + Math.sin(a) * d * 0.7), nDn, d < 0.5 ? 0.09 : 0.05);
-    }
+    // (§248) a RACHA do teto é a boca de onde o líquido vem: o CACHO GRANDE pendurado nela (a ponta dele é de onde a gota cai) e dois menores em
+    // volta; no chão do anel, a POÇA do líquido que juntou (é o brilho que se vê por cima do anel) e a crosta no pé de dentro dos blocos
+    lf.cacho(V(RX, H, RZ), nDn, 0.9, { quantos: 6, abre: 0.55 });
+    lf.cacho(V(RX - 0.5, H, RZ - 0.55), nDn, 0.45, { quantos: 3 });
+    lf.cacho(V(RX + 0.55, H, RZ + 0.55), nDn, 0.35, { quantos: 3 });
     const cx0 = U_X.x;
     const cz0 = U_X.z;
-    for (const [dx, dz] of [[-0.5, -0.4], [0.3, -0.6], [-0.6, 0.5], [0.5, 0.45], [0, 0.05]]) lq.mancha(V(cx0 + dx, 0.004, cz0 + dz), nUp, 0.09);
-    lq.faixa(V(cx0 - 0.98, 0, cz0 - 0.9), V(cx0 - 0.98, 0, cz0 + 0.9), V(1, 0, 0), { alto: 0.7, falhas: 0 });
-    lq.faixa(V(cx0 - 0.9, 0, cz0 - 0.98), V(cx0 + 0.85, 0, cz0 - 0.98), V(0, 0, 1), { alto: 0.7, falhas: 0 });
+    lf.poca(cx0 + 0.05, 0.006, cz0 + 0.05, 0.72);
+    lf.crosta(V(cx0 - 0.98, 0, cz0 - 0.85), V(cx0 - 0.98, 0, cz0 + 0.85), V(1, 0, 0.0001), { tam: 0.14, passo: 0.25, falhas: 0.25 });
+    lf.crosta(V(cx0 - 0.85, 0, cz0 - 0.98), V(cx0 + 0.8, 0, cz0 - 0.98), V(0.0001, 0, 1), { tam: 0.14, passo: 0.25, falhas: 0.25 });
     kit.damp(cx0, 0.03, cz0, 0, 0, 0.1);
     gotas.push({ x: RX, z: RZ, yTop: H - 0.9, yBot: 1.4, period: 3.7, phase: 0.4 });
     // a única luz fria: na linha da gota, em cima da cruz
-    kit.light(RX - 0.15, 4.4, RZ + 0.25, 0x5fc4a8, 22);
+    kit.light(RX - 0.15, 4.4, RZ + 0.25, 0x58ba8a, 22);
   }
   // as argolas do teto, onde as correntes se prendem (ferro)
   for (const f of FUSTES) for (const u of f.us) {
@@ -414,7 +416,8 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     rects.push([4.8, -19.1, 7.7, -17.2, 0.5]);
     entulho(B, M.dressed, 4476, 4.9, -18.9, 7.6, -17.2, 7);
     // um escorrido na rocha que fechou o lance (a água acha a racha), embaixo, longe das palavras da escada
-    lq.escorrido(V(5.0, 3.4, TOPO[1] - 1.5 - 0.012), V(5.2, 0.1, TOPO[1] - 1.5 - 0.012), V(0, 0, -1), 12, 0.04);
+    lf.cacho(V(5.0, 3.6, TOPO[1] - 1.5), V(0, 0, -1), 0.4, { deitado: 0.3, quantos: 4 });
+    lf.fio(V(5.0, 3.45, TOPO[1] - 1.5), V(5.2, 0.06, TOPO[1] - 1.5), V(0, 0, -1), { w: 0.13, poca: 0.2, chao: 0.004 });
   }
   // o CAPITEL de Q, caído ao pé do plinto dela (fora do caminho), e o entulho dos cantos
   {
@@ -440,12 +443,21 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
   kit.add(mergeInto(rochas, M.rockVein));
   B.flush(kit);
   kit.bake();
-  {
-    const m = lq.malha();
-    if (m) kit.group.add(m);
-  }
+  // (§248) os cachos miúdos nas pontas de rocha do teto longe da racha
+  lf.cacho(V(-0.2, H - 0.88, -19.8), V(0, -1, 0), 0.22, { quantos: 3 });
+  lf.cacho(V(2.6, H - 0.83, -5.0), V(0, -1, 0), 0.2, { quantos: 3 });
+  for (const m of lf.malhas()) kit.group.add(m);
   const semAnel = { anel() {}, update() {}, dispose() {}, mesh: null } as unknown as Superficie;
-  const gotejos = gotejo(kit, semAnel, gotas);
+  const gotejos = gotejo(kit, semAnel, gotas, undefined, corLiquido.gota);
+  // (§248) O TETO DE ROCHA: sobe até ~1,1 m; preso no alto da rocha que fechou a escada, nas argolas das correntes, nas pontas de rocha e na racha
+  {
+    const fixos: [number, number, number][] = [[-0.2, -19.8, 1.0], [2.6, -5.0, 1.0], [RXZ[0], RXZ[1], 1.3]];
+    for (const f of FUSTES) for (const u of f.us) {
+      const p = f.a.clone().lerp(f.b, u);
+      fixos.push([p.x, p.z, 0.9]);
+    }
+    kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 4481, sobe: 1.1, cheios: [[TOPO[0] - 0.4, TOPO[1] - 1.5, X1, TOPO[1]]], fixos }), M.rockTeto));
+  }
 
   // ══ AS CASAS DE PALAVRA (docs/cap4/puzzles.md §3.2 e §M.2): as 15 da escada, as 10 do boato (a marca BOATO quica), o nome de K; os nomes
   // confirmados e as marcas têm forma de casa e quicam (`nunca`) ══

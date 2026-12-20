@@ -48,7 +48,7 @@ export const PALETTE_CAP4 = [
   // a pedra ACESA pela chama (morna; os marrons queimados seguram o brilho da chama no ar)
   '#2a180e', '#3a2214', '#5e4a3a', '#8a7056', '#b09878',
   // o VERDE-COBRE e o LÍQUEN (do veio apagado no escuro ao ponto aceso)
-  '#0e2624', '#17443e', '#2a7466', '#4fb89c', '#a6f0d6',
+  '#0e2619', '#17442c', '#2a744d', '#4fb880', '#a6f0c9', // (cenógrafo, §248: um tico para o verde, o verde do cobre velho: não se confunde com o ciano das gemas, HISTORIA.md B12)
   // a ÁGUA e a pedra na luz fria do líquen (do fundo à espuma)
   '#1c2e30', '#3a5654', '#7a9692', '#c4dad4',
   // o FOGO, o DOURADO da escrita acesa, o MARFIM das frases apagadas (nunca saem)

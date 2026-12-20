@@ -35,7 +35,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { masonry, reliefMat, ST, stoneBox, type Tex2 } from './arch';
-import { rockField, rockMass, rockMat, rockSheet, rockTexture } from './rocha';
+import { rochaEstratos, rockField, rockMass, rockMat, rockSheet, rockTexture } from './rocha';
 import { THEMES, flameFrames, flameGlowTexture, sootTexture } from './textures';
 import { Emitter, type Kit } from './kit';
 import { cachoeira } from './agua';
@@ -371,11 +371,12 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
   mCasa2.onBeforeCompile = mCasa.onBeforeCompile;
   mCasa2.customProgramCacheKey = mCasa.customProgramCacheKey;
   const mCasaLav = reliefMat(tex2(masonry({ rows: [24, 34], blocks: [44, 80], seed: 9512, theme: 'eco', tint: 1.12, cracks: 0.18 })), 3);
-  const rochaT = rockTexture({ seed: 9513, base: ['#2a2c31', '#323338', '#3b3b3d', '#45433f', '#504c46'], crack: '#060607', cells: 16, strata: 0.8, cracks: 5 });
+  // (cenógrafo, §248) a rocha do poço: os ESTRATOS (a mesma rocha das salas do capítulo 4, no cinza da Casa), em vez das lascas soltas
+  const rochaT = rochaEstratos({ seed: 9513, base: ['#26282d', '#2d2f34', '#35363a', '#3e3d3c', '#484541', '#524e48'], umido: 4 });
   texs.push(rochaT.map, rochaT.bump);
   const mRocha = rockMat(rochaT, { bump: 6 });
   // a rocha onde a água passa: mais escura e com os VEIOS frios (o líquen começa como fio nas trincas molhadas)
-  const rochaMT = rockTexture({ seed: 9514, base: ['#1c2222', '#232a29', '#2b3230', '#333a37'], crack: '#030404', cells: 18, strata: 0.5, cracks: 5, vein: { color: '#1e4a42', glow: '#4fb89c', n: 2 } });
+  const rochaMT = rochaEstratos({ seed: 9514, base: ['#1a201f', '#1f2625', '#252d2b', '#2c3431', '#333b37'], umido: 7, veio: { color: '#1e4a36', glow: '#5cbc88', n: 2 } });
   texs.push(rochaMT.map, rochaMT.bump);
   if (rochaMT.glow) texs.push(rochaMT.glow);
   const mRochaM = rockMat(rochaMT, { bump: 5, glowK: 0.0 });

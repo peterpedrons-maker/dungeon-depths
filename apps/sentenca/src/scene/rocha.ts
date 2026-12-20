@@ -8,6 +8,7 @@
 //    projetada em metros pela face (nada esticado).
 import * as THREE from 'three';
 import type { Tex2 } from './arch';
+import { fxDim } from './fx';
 
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -418,3 +419,310 @@ export function mergeInto(geos: THREE.BufferGeometry[], mat: THREE.Material) {
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   return new THREE.Mesh(geo, mat);
 }
+
+// ══ A ROCHA EM ESTRATOS (cenógrafo, 20/12, DESIGN.md §248; pedido do Pedro: «a textura de rocha está fraca, o teto da Nave ficou estranho») ══
+// A rocha do capítulo 4 (paredes e tetos) de VERDADE, em pixel art: em vez das lascas de Voronoi (que liam como manchas soltas, iguais em todo
+// lugar), a rocha SEDIMENTAR que a caverna corta: ESTRATOS de espessuras diferentes (cada camada o seu tom e o seu grão; as duras saem um dedo e
+// fazem SALIÊNCIA, com a beirada clara em cima e a sombra embaixo; as moles recuam), cortados por JUNTAS em pé (uma camada parte em BLOCOS, as
+// juntas desencontradas de uma camada para a outra, algumas tortas), as quinas dos blocos lascadas, umas FRATURAS longas que atravessam várias
+// camadas, a UMIDADE que escorre das juntas (mais escura, com o sal branco que a água deixa em cima) e o grão pontilhado (Bayer, nunca ruído).
+// 256 px num ladrilho de 4,8 m (a mesma régua de ~53 px por metro das paredes: o `repeat` 0,5 deixa a UV de sempre, em ladrilhos de 2,4 m) e,
+// por cima, a VARIAÇÃO GRANDE (`rochaMacro`): o tom muda devagar pelo mundo (no shader), e a repetição de 4,8 m não se vê.
+function perN(x: number, y: number, S: number, f: number, s: number) {
+  const u = x / S;
+  const v = y / S;
+  const b = (xx: number, yy: number) => noise3((xx / S) * f, (yy / S) * f, 0.5, s);
+  return (b(x, y) * (1 - u) + b(x - S, y) * u) * (1 - v) + (b(x, y - S) * (1 - u) + b(x - S, y - S) * u) * v;
+}
+const BAYER_R = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+export interface EstratosOpts {
+  seed: number;
+  base: string[]; // os tons, do escuro ao claro
+  junta?: string; // o fundo das juntas e das fraturas
+  umido?: number; // quantos escorridos de umidade (0..)
+  sal?: string; // o sal que a água deixa (o claro em cima do escorrido)
+  veio?: { color: string; glow: string; n: number }; // o veio mineral (o brilho vai para o `emissiveMap`)
+}
+export function rochaEstratos(o: EstratosOpts): RockTex {
+  const S = 256;
+  const r = rng(o.seed);
+  const col = new Float32Array(S * S * 3);
+  const hgt = new Float32Array(S * S);
+  const shade = new Float32Array(S * S).fill(1);
+  const glow = o.veio ? new Uint8ClampedArray(S * S * 4) : null;
+  const base = o.base.map(hex);
+  const junta = hex(o.junta ?? '#070605');
+  const sal = hex(o.sal ?? '#5c5850');
+  const W = (v: number) => ((v % S) + S) % S;
+  const at = (x: number, y: number) => W(y) * S + W(x);
+  // ── os estratos: espessuras de 6 a 42 px (a maioria entre 10 e 24), que fecham o ladrilho ──
+  interface Banda { y0: number; h: number; tom: number; dura: boolean; grao: number; off: Float32Array; juntas: { x: number; s: number; anda: Float32Array; parte: number }[]; blocos: { tom: number; tx: number; ty: number }[] }
+  const bandas: Banda[] = [];
+  let y = 0;
+  while (y < S - 6) {
+    let h = Math.round(r() < 0.18 ? 6 + r() * 6 : r() < 0.25 ? 28 + r() * 14 : 11 + r() * 14);
+    if (S - (y + h) < 8) h = S - y;
+    const b: Banda = { y0: y, h, tom: r(), dura: r() < 0.42, grao: 0.6 + r() * 0.7, off: new Float32Array(S), juntas: [], blocos: [] };
+    // a borda de cima ondula devagar (periódica no ladrilho) e às vezes se inclina um pouco
+    const fa = 2 + Math.floor(r() * 3);
+    const sa = o.seed * 7 + bandas.length * 13;
+    const amp = 2 + r() * 5;
+    const sk = Math.floor(r() * 3) - 1;
+    let tr = 0;
+    for (let x = 0; x < S; x++) {
+      // (a onda larga, o recorte miúdo e uns degraus de 1 a 2 px: a borda de uma camada de pedra, nunca a régua de um tijolo)
+      if (r() < 0.12) tr = Math.max(-2, Math.min(2, tr + (r() < 0.5 ? -1 : 1)));
+      b.off[x] = Math.round(perN(x, y, S, fa, sa) * amp + perN(x, y, S, 12, sa + 5) * 2.2 + Math.sin((x / S) * Math.PI * 2 * (sk || 1)) * (sk ? 2.5 : 0) + tr * (x > 6 && x < S - 6 ? 1 : 0));
+    }
+    // as juntas em pé (as camadas finas partem mais, as grossas menos)
+    const passo = h < 12 ? [14, 40] : h > 26 ? [34, 90] : [20, 64];
+    const xj0 = r() * 40;
+    for (let x = xj0; x < xj0 + S - passo[0] * 0.7; x += passo[0] + r() * (passo[1] - passo[0])) {
+      // (a junta anda torta, às vezes só corta parte da camada: de cima ou de baixo)
+      const anda = new Float32Array(48);
+      let a = 0;
+      for (let q = 0; q < 48; q++) anda[q] = a += r() < 0.3 ? (r() < 0.5 ? -1 : 1) : 0;
+      const parte = r() < 0.3 ? (r() < 0.5 ? 1 : -1) * (0.35 + r() * 0.4) : 0;
+      b.juntas.push({ x, s: (r() - 0.5) * (r() < 0.25 ? 1.0 : 0.35), anda, parte });
+    }
+    for (let k = 0; k < Math.max(1, b.juntas.length); k++) b.blocos.push({ tom: r(), tx: (r() - 0.5) * 0.9, ty: (r() - 0.5) * 0.7 });
+    bandas.push(b);
+    y += h;
+  }
+  const NB = bandas.length;
+  // ── cada pixel: a camada, o bloco, a distância à junta, a distância às bordas da camada ──
+  const bandaDe = new Int16Array(S * S);
+  const vDe = new Float32Array(S * S); // (a distância à borda de cima da camada)
+  for (let x = 0; x < S; x++) {
+    const ini = bandas.map((b) => b.y0 + b.off[x]);
+    for (let bi = 0; bi < NB; bi++) {
+      const a = ini[bi];
+      const z = bi + 1 < NB ? ini[bi + 1] : ini[0] + S;
+      for (let yy = a; yy < z; yy++) {
+        const i = at(x, yy);
+        bandaDe[i] = bi;
+        vDe[i] = yy - a;
+      }
+    }
+  }
+  const n1s = o.seed + 3;
+  for (let yy = 0; yy < S; yy++)
+    for (let x = 0; x < S; x++) {
+      const i = yy * S + x;
+      const b = bandas[bandaDe[i]];
+      const v = vDe[i];
+      const hb = Math.max(4, b.h);
+      // a junta mais perto (com a inclinação dela e um tremido), e o bloco em que o pixel cai
+      let dj = 1e9;
+      let lado = 0;
+      let bk = 0;
+      const J = b.juntas.length;
+      const j0 = J ? b.juntas[0].x + b.juntas[0].s * v : 0;
+      const xr = W(x - j0);
+      for (let k = 0; k < J; k++) {
+        const jk = b.juntas[k];
+        if (jk.parte > 0 ? v > hb * jk.parte : jk.parte < 0 && v < hb * (1 + jk.parte)) continue;
+        const jx = jk.x + jk.s * v + jk.anda[Math.min(47, Math.floor(v))];
+        let d = x - jx;
+        d -= Math.round(d / S) * S;
+        if (Math.abs(d) < Math.abs(dj)) dj = d;
+        if (jx - j0 <= xr) bk = k;
+      }
+      lado = Math.sign(dj);
+      const adj = Math.abs(dj);
+      const bl = b.blocos[bk % b.blocos.length];
+      const n1 = perN(x, yy, S, 16, n1s);
+      const n2 = perN(x, yy, S, 48, n1s + 1);
+      const n0 = perN(x, yy, S, 5, n1s + 2); // (as manchas grandes: a mesma camada muda de tom pelo caminho)
+      // a altura: a camada dura sai, a mole recua; cada bloco inclinado um pouco (a quina pega a luz); o grão
+      let h = 0.55 + (b.dura ? 0.12 : -0.05) + (bl.tx * dj) / 60 + (bl.ty * (v - hb / 2)) / 40 + n1 * 0.05 + n2 * 0.03 * b.grao;
+      let k = 0.9 + n1 * 0.1;
+      // a borda de cima da camada: na dura, a BEIRADA clara (a saliência que pega a luz de cima); a de baixo, a sombra do plano de acamamento
+      if (v < 1) {
+        if (b.dura) {
+          k *= 1.22;
+          h += 0.05;
+        } else {
+          k *= 0.82;
+          h -= 0.08;
+        }
+      } else if (v < 2 && b.dura) k *= 1.08;
+      if (v > hb - 1.5) {
+        k *= b.dura ? 0.55 : 0.82;
+        h -= b.dura ? 0.25 : 0.08;
+      } else if (v > hb - 3 && b.dura) k *= 0.8;
+      // as juntas: o risco escuro, a quina da esquerda clara, a da direita na sombra
+      let ehJunta = false;
+      if (J && adj < 0.9) {
+        ehJunta = true;
+        h -= 0.38;
+      } else if (J && adj < 2.2) {
+        k *= lado < 0 ? 0.8 : 1.1;
+        h -= 0.08;
+      }
+      // as quinas lascadas (onde a junta encontra a borda da camada)
+      if (J && adj < 4 && (v < 3 || v > hb - 4) && ((x * 31 + yy * 17 + o.seed) % 7) < 3) {
+        k *= 0.72;
+        h -= 0.15;
+      }
+      // o tom: o da camada, o do bloco e o grão, em degraus da paleta, pontilhado (Bayer) entre dois tons vizinhos
+      const t = Math.max(0, Math.min(0.999, b.tom * 0.4 + bl.tom * 0.2 + (n0 * 0.5 + 0.5) * 0.3 + (n1 * 0.5 + 0.5) * 0.1 + n2 * 0.12 * b.grao));
+      const f = t * (base.length - 1);
+      let ti = Math.floor(f);
+      if (f - ti > BAYER_R[(yy & 3) * 4 + (x & 3)]) ti = Math.min(base.length - 1, ti + 1);
+      // os poros e os grãos claros (poucos)
+      const g = r();
+      if (g < 0.025) {
+        k *= 0.7;
+        h -= 0.08;
+      } else if (g > 0.992) k *= 1.18;
+      const c = ehJunta ? junta : base[ti];
+      col[i * 3] = c[0];
+      col[i * 3 + 1] = c[1];
+      col[i * 3 + 2] = c[2];
+      shade[i] = ehJunta ? 1 : k;
+      hgt[i] = h;
+    }
+  // ── as FRATURAS longas (atravessam várias camadas, quase em pé, com a beirada de cima clara) ──
+  for (let c = 0; c < 4; c++) {
+    let x = r() * S;
+    let yy = r() * S;
+    const len = 50 + r() * 110;
+    const dx0 = (r() - 0.5) * 0.9;
+    for (let s = 0; s < len; s++) {
+      const grossa = Math.sin(s * 0.07 + c) > 0.3 ? 2 : 1;
+      for (let q = 0; q < grossa; q++) {
+        const i = at(Math.round(x) + q, Math.round(yy));
+        col[i * 3] = junta[0];
+        col[i * 3 + 1] = junta[1];
+        col[i * 3 + 2] = junta[2];
+        shade[i] = 1;
+        hgt[i] = Math.max(0, hgt[i] - 0.4);
+      }
+      const i2 = at(Math.round(x) - 1, Math.round(yy));
+      shade[i2] *= 1.15;
+      x += dx0 + (r() - 0.5) * 1.1;
+      yy += 0.9 + r() * 0.3;
+    }
+  }
+  // ── a UMIDADE: escorridos que descem das juntas (mais escuros, a borda pontilhada), o sal claro onde a água sai ──
+  for (let c = 0; c < (o.umido ?? 3); c++) {
+    const b = bandas[Math.floor(r() * NB)];
+    const jj = b.juntas.length ? b.juntas[Math.floor(r() * b.juntas.length)] : { x: r() * S };
+    let x = jj.x + 1;
+    const y0 = b.y0 + b.h - 1;
+    const len = 30 + r() * 90;
+    let w = 2 + r() * 4;
+    for (let s = 0; s < len; s++) {
+      const yy = y0 + s;
+      const fade = 1 - s / len;
+      for (let q = -Math.ceil(w); q <= Math.ceil(w); q++) {
+        const e = 1 - Math.abs(q) / (w + 0.5);
+        if (e * fade < BAYER_R[(W(yy) & 3) * 4 + (W(x + q) & 3)] * 0.9) continue;
+        const i = at(Math.round(x + q), yy);
+        shade[i] *= 0.74;
+        col[i * 3 + 2] = Math.min(255, col[i * 3 + 2] * 1.06);
+      }
+      if (s < 3)
+        for (let q = -2; q <= 2; q++) {
+          if (r() < 0.5) continue;
+          const i = at(Math.round(x + q), yy - 1);
+          col[i * 3] = sal[0];
+          col[i * 3 + 1] = sal[1];
+          col[i * 3 + 2] = sal[2];
+          shade[i] = 1;
+        }
+      x += (r() - 0.5) * 0.7;
+      w = Math.max(1, Math.min(6, w + (r() - 0.5) * 0.6));
+    }
+  }
+  // ── o VEIO mineral (corre ao longo dos estratos, numa camada mole) ──
+  if (o.veio && glow) {
+    const vc = hex(o.veio.color);
+    const vg = hex(o.veio.glow);
+    for (let v = 0; v < o.veio.n; v++) {
+      const b = bandas.filter((q) => !q.dura && q.h > 8)[v] ?? bandas[0];
+      let x = r() * S;
+      let yy = b.y0 + b.h * (0.3 + r() * 0.4);
+      const len = 60 + r() * 120;
+      for (let s = 0; s < len; s++) {
+        const i = at(Math.round(x), Math.round(yy));
+        col[i * 3] = vc[0];
+        col[i * 3 + 1] = vc[1];
+        col[i * 3 + 2] = vc[2];
+        shade[i] = 0.9 + r() * 0.25;
+        if (r() < 0.2) {
+          glow[i * 4] = vg[0];
+          glow[i * 4 + 1] = vg[1];
+          glow[i * 4 + 2] = vg[2];
+        } else if (r() < 0.4) {
+          glow[i * 4] = vg[0] * 0.35;
+          glow[i * 4 + 1] = vg[1] * 0.35;
+          glow[i * 4 + 2] = vg[2] * 0.35;
+        }
+        x += 1;
+        yy += (r() - 0.5) * 0.9;
+      }
+    }
+    for (let i = 3; i < glow.length; i += 4) glow[i] = 255;
+  }
+  const mk = (data: Uint8ClampedArray, srgb: boolean) => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    cv.getContext('2d')!.putImageData(new ImageData(data as unknown as Uint8ClampedArray<ArrayBuffer>, S, S), 0, 0);
+    const t = new THREE.CanvasTexture(cv);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestMipmapNearestFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = 4;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(0.5, 0.5); // (4,8 m por ladrilho: a UV continua em ladrilhos de 2,4 m)
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  const cb = new Uint8ClampedArray(S * S * 4);
+  const hb = new Uint8ClampedArray(S * S * 4);
+  for (let i = 0; i < S * S; i++) {
+    cb[i * 4] = col[i * 3] * shade[i];
+    cb[i * 4 + 1] = col[i * 3 + 1] * shade[i];
+    cb[i * 4 + 2] = col[i * 3 + 2] * shade[i];
+    cb[i * 4 + 3] = 255;
+    hb[i * 4] = hb[i * 4 + 1] = hb[i * 4 + 2] = Math.round(Math.max(0, Math.min(1, hgt[i])) * 255);
+    hb[i * 4 + 3] = 255;
+  }
+  return { map: mk(cb, true), bump: mk(hb, false), glow: glow ? mk(glow, true) : undefined };
+}
+
+// A VARIAÇÃO GRANDE da rocha (no shader, pela posição no mundo): o tom sobe e desce devagar, em manchas de 4 a 10 m, e a repetição do ladrilho
+// some. Barato (um ruído de valor por pixel), sem textura nova
+// (`rebate`: a luz que volta do chão e das paredes e chega fraca a um teto alto, somada por cima como brilho próprio, no tom da própria pedra:
+// sem ela, o teto de rocha a 7 ou 10 m ficava preto, e o relevo não se lia; apaga no ESCURO da Casa)
+export function rochaMacro<M extends THREE.MeshLambertMaterial>(m: M, k = 0.3, rebate = 0): M {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uRebate = { value: rebate };
+    sh.uniforms.uDimR = fxDim;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMacroW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvMacroW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vMacroW; uniform float uRebate; uniform float uDimR;
+        float hMac(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+        float nMac(vec3 p){ vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(hMac(i), hMac(i + vec3(1,0,0)), f.x), mix(hMac(i + vec3(0,1,0)), hMac(i + vec3(1,1,0)), f.x), f.y),
+                     mix(mix(hMac(i + vec3(0,0,1)), hMac(i + vec3(1,0,1)), f.x), mix(hMac(i + vec3(0,1,1)), hMac(i + vec3(1,1,1)), f.x), f.y), f.z); }`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        { float mm = 0.62 * nMac(vMacroW * 0.17) + 0.38 * nMac(vMacroW * 0.47 + 7.3);
+          diffuseColor.rgb *= ${(1 - k).toFixed(3)} + ${(2 * k).toFixed(3)} * mm; }`,
+      )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uRebate * uDimR;');
+  };
+  m.customProgramCacheKey = () => `rochaMacro${k}|${rebate > 0 ? 1 : 0}`;
+  return m;
+}
+export { faceted as facetada };

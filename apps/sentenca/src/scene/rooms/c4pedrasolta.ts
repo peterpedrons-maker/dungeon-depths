@@ -18,9 +18,9 @@ import type { Inscription } from '../inscription';
 import { ganchoMalha, lanternaMalha } from './c4obraparada';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
-import { aguaDeitada, c4Mats, caixaM, colarChao, colarNicho, colarRedondo, entulho, estalactite, pedraQuadrada, pilastra, rochaComNicho, solido, tambor, topoPartido } from './c4kit';
+import { aguaDeitada, c4Mats, caixaM, malhaTeto, tetoRocha, colarChao, colarNicho, colarRedondo, entulho, estalactite, pedraQuadrada, pilastra, rochaComNicho, solido, tambor, topoPartido } from './c4kit';
 import { mergeInto, rockMass } from '../rocha';
-import { criaLiquen } from '../liquen';
+import { criaLuzFria, corLiquido } from '../luzfria';
 import { gotejo, superficie, type Superficie } from '../agua';
 import type { Box, Casa, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -185,6 +185,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rock);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
+    c.visible = false; // (§248: a mira e a colisão continuam neste plano; o que se vê é o teto de rocha, `tetoRocha`, mais abaixo)
     kit.add(c);
   }
   // as paredes do fosso: a beira do chão de rocha (a sul) e a frente do tablado (a norte), e o oeste embaixo da parede da porta
@@ -381,7 +382,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     const words = (ENSINO.frases as Record<string, string[]>)[c.id];
     fraseL[c.id] = kit.inscribe({ words, x: c.p[0] - nx * 0.17, y: ENSINO.fraseY, z: c.p[2] - nz * 0.17, nx, nz, size: 0.3, hidden: true, plaque: true, age: 0.35, seed: 4160 + k });
   });
-  const lanterna = lanternaMalha(M.iron);
+  const lanterna = lanternaMalha(M.iron, kit);
   kit.group.add(lanterna);
   const luzL = kit.light(0, 0, 0, 0xffb060, 26);
   const caixaL: Box = { min: V(0, -99, 0), max: V(0, -99, 0) }; // (a caixa da lanterna, para o dado; anda com ela)
@@ -401,7 +402,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     lanterna.rotation.y = Math.atan2(nx, nz);
     caixaL.min.set(w.x - 0.17, w.y - 0.56, w.z - 0.17);
     caixaL.max.set(w.x + 0.17, w.y + 0.02, w.z + 0.17);
-    luzL.pos.set(w.x + nx * 0.2, w.y - 0.33, w.z + nz * 0.2);
+    luzL.pos.set(w.x + nx * 0.4, w.y - 0.33, w.z + nz * 0.4); // (§248: um palmo mais longe da parede: colada nela, a estourava em branco)
   };
   const setLidoL = (id: string, k: number) => {
     lidoL[id] = k;
@@ -423,15 +424,20 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
   // o outro molhado; um bruto, o outro feito. O FOCO de cada trecho é o do puzzle: na chegada, a pedra clara na fenda e o berço vazio; no chão de
   // rocha, os dois buracos da passarela contra o brilho do fosso; no tablado, a pedra no berço da beira. Nada de decoração no caminho dos
   // arremessos, nada claro (o claro é das coisas e dos colares), nada redondo solto, nada pendurado.
-  // (o que o líquen evita: as casas, 1,3 m em volta do meio de cada uma: o ✕ é do mesmo verde)
-  const lq = criaLiquen({ seed: 4121, longe: SALA.casas.map((c) => [c.p[0], c.p[1], c.p[2], 1.3] as [number, number, number, number]) });
+  // (§248) a LUZ FRIA: o líquido que brilha e o cristal (luzfria.ts), no lugar do líquen. O que ela evita: as casas (1,3 m: o ✕ é verde), os
+  // ganchos e as frases do ensino da lanterna (1,6 m)
+  const lf = criaLuzFria({
+    seed: 4121,
+    longe: [
+      ...SALA.casas.map((c) => [c.p[0], c.p[1], c.p[2], 1.3] as [number, number, number, number]),
+      ...ENSINO.casas.flatMap((c) => [[c.p[0], c.p[1], c.p[2], 1.6], [c.p[0], ENSINO.fraseY, c.p[2], 1.6]] as [number, number, number, number][]),
+    ],
+  });
   const nW = V(1, 0, 0);
   const nE = V(-1, 0, 0);
   const nN = V(0, 0, 1); // (a parede do norte de um trecho: olha para o sul)
   const nS = V(0, 0, -1);
   const nUp = V(0, 1, 0);
-  let sd = 4131;
-  const rr = () => ((sd = (sd * 16807) % 2147483647) & 0xffff) / 0x10000;
 
   // ── A CHEGADA: a boca da cabine é um portal do templo (o poço da viagem acaba em cantaria: viagemArte.ts), com as ombreiras gastas e a verga;
   // a água do poço escorre pela rocha do oeste até o chão, e alguém que esperou aqui deixou uma tigela embaixo da gota ──
@@ -447,8 +453,9 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     boxes.push({ min: V(bx0 - 0.3, 0, -0.13), max: V(bx0, BOCA.h, 0) }, { min: V(bx1, 0, -0.13), max: V(bx1 + 0.17, BOCA.h, 0) }, { min: V(BOCA.x - 0.07 - (BOCA.w + 0.62) / 2, BOCA.h, -0.16), max: V(BOCA.x - 0.07 + (BOCA.w + 0.62) / 2, BOCA.h + 0.42, 0) });
     rects.push([bx0 - 0.3, -0.13, bx0, 0.4], [bx1, -0.13, bx1 + 0.17, 0.4]);
     // o escorrido do oeste (a água que desce do poço pela rocha) e a umidade no pé
-    lq.escorrido(V(ROCHA.n.x0 + 0.012, 4.6, -2.3), V(ROCHA.n.x0 + 0.012, 0.15, -2.55), nW, 22, 0.05);
-    lq.faixa(V(ROCHA.n.x0 + 0.012, 0, -2.0), V(ROCHA.n.x0 + 0.012, 0, -3.1), nW, { alto: 0.7, falhas: 0 });
+    // (§248) a racha alta na rocha do oeste: o cacho de cristal na boca dela, e o líquido que sai embaixo dele e desce até o chão (a poça no pé)
+    lf.cacho(V(ROCHA.n.x0, 4.75, -2.3), nW, 0.55, { deitado: 0.3 });
+    lf.fio(V(ROCHA.n.x0, 4.6, -2.3), V(ROCHA.n.x0, 0.06, -2.75), nW, { poca: 0.2, chao: 0.004 });
     kit.damp(ROCHA.n.x0, 0.05, -2.55, 1, 0, 1.4);
     // a tigela (barro escuro, lascada) com um dedo de água, e a gota que cai nela; um toco de vela apagado ao lado
     const tg = V(ROCHA.n.x0 + 0.32, 0, -2.55);
@@ -459,8 +466,11 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     B.add(tig);
     const ag = new THREE.Mesh(new THREE.CircleGeometry(0.115, 9), M.dark);
     ag.rotation.x = -Math.PI / 2;
-    ag.position.set(tg.x, 0.092, tg.z);
+    ag.position.set(tg.x, 0.088, tg.z);
     B.add(ag);
+    // (§248) o que pinga na tigela é o líquido que brilha (a gota sai de um cacho miúdo no teto, em cima dela): quem esperou aqui juntou luz
+    lf.poca(tg.x, 0.086, tg.z, 0.105);
+    lf.cacho(V(tg.x, H, tg.z), V(0, -1, 0), 0.32, { quantos: 3 });
     B.stone(0.05, 0.07, 0.05, M.collar, tg.x + 0.2, 0.035, tg.z - 0.16); // (o toco de vela: cera velha)
     kit.contact(tg.x, tg.z, 0.5);
     gotas.push({ x: tg.x, z: tg.z, yTop: H - 0.3, yBot: 0.07, period: 4.1, phase: 0.6, anel: false });
@@ -473,9 +483,9 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     flow: [0, 0],
     turb: 0.08,
     scale: 1.6,
-    deep: 0x040707,
-    lit: 0x12302c,
-    env: 0x1c3a34,
+    deep: 0x040807,
+    lit: 0x143a2a, // (§248: o líquido que brilha desce pelas paredes e se mistura na água parada: ela tem um fundo verde-cobre)
+    env: 0x1c3e30,
     f0: 0.3,
   });
   {
@@ -495,30 +505,33 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     boxes.push({ min: V(-0.75, FOSSO.fundo, -11.0), max: V(0.75, FOSSO.fundo + 0.42, -8.5) });
     // o líquen: a FAIXA da linha d'água nas duas paredes do fosso e na do oeste (densa rente à água, rareando para cima), umas colônias mais
     // acima (menos quanto mais alto) e o pé de cada pilar do apoio (§247: antes, ~130 manchas soltas espalhadas por igual)
-    lq.faixa(V(X0 + 0.3, AGUA_Y, FOSSO.z1), V(X1 - 0.3, AGUA_Y, FOSSO.z1), nS, { falhas: 0.12 });
-    lq.faixa(V(X0 + 0.3, AGUA_Y, FOSSO.z0), V(X1 - 0.3, AGUA_Y, FOSSO.z0), nN, { falhas: 0.12 });
-    lq.faixa(V(X0, AGUA_Y, FOSSO.z0 + 0.2), V(X0, AGUA_Y, FOSSO.z1 - 0.2), nW, { falhas: 0.1 });
-    for (let i = 0; i < 22; i++) {
-      const sul = rr() < 0.55;
-      const x = X0 + 0.5 + rr() * (X1 - X0 - 1.0);
-      const y = AGUA_Y + 0.5 + Math.pow(rr(), 2.4) * 1.5;
-      lq.mancha(V(x, y, sul ? FOSSO.z1 : FOSSO.z0), sul ? nS : nN, y < AGUA_Y + 0.9 ? 0.09 : 0.05);
-    }
-    for (const z of [-8.75, -9.75, -10.75]) for (const s of [-1, 1]) lq.mancha(V(s * 0.42 + s * 0.101, AGUA_Y + 0.22, z), V(s, 0, 0), 0.05);
+    // (§248) a LUZ FRIA do fosso: a CROSTA de cristal miúdo na linha d'água de antes (a água baixou e o líquido secou na pedra, um palmo acima
+    // dela), os FIOS que descem da beira até a água, e o CACHO GRANDE que sai da água ao lado das lajes caídas (é a fonte da luz fria da sala)
+    lf.crosta(V(X0 + 0.3, AGUA_Y + 0.3, FOSSO.z1), V(X1 - 0.3, AGUA_Y + 0.3, FOSSO.z1), nS, { tam: 0.22, passo: 0.6, falhas: 0.4 });
+    lf.crosta(V(X0 + 0.3, AGUA_Y + 0.3, FOSSO.z0), V(X1 - 0.3, AGUA_Y + 0.3, FOSSO.z0), nN, { tam: 0.22, passo: 0.6, falhas: 0.4 });
+    lf.crosta(V(X0, AGUA_Y + 0.3, FOSSO.z0 + 0.2), V(X0, AGUA_Y + 0.3, FOSSO.z1 - 0.2), nW, { tam: 0.22, passo: 0.6, falhas: 0.3 });
+    for (const [x, sul] of [[-5.3, true], [3.8, true], [-2.9, false], [5.6, false]] as const) lf.fio(V(x, -0.1, sul ? FOSSO.z1 : FOSSO.z0), V(x + 0.15, AGUA_Y + 0.02, sul ? FOSSO.z1 : FOSSO.z0), sul ? nS : nN, { w: 0.12 });
+    lf.cacho(V(-2.35, AGUA_Y - 0.05, -9.95), nUp, 1.0, { quantos: 6, abre: 0.7 });
+    lf.cacho(V(2.7, AGUA_Y - 0.05, -10.4), nUp, 0.55, { quantos: 4 });
     // as gotas do teto na água (cada uma com a sua ponta de rocha)
     gotas.push({ x: 5.3, z: -9.4, yTop: H - 1.1, yBot: AGUA_Y, period: 3.3, phase: 0.2, anel: true }, { x: -4.7, z: -10.2, yTop: H - 0.9, yBot: AGUA_Y, period: 5.2, phase: 2.1, anel: true });
+    // (os cachos miúdos na ponta de cada ponta de rocha: é de lá que a gota se solta)
+    lf.cacho(V(5.3, H - 1.08, -9.4), V(0, -1, 0), 0.26, { quantos: 3 });
+    lf.cacho(V(-4.7, H - 0.88, -10.2), V(0, -1, 0), 0.24, { quantos: 3 });
     rochas.push(estalactite(5.3, -9.4, H, 1.3, 4141), estalactite(-4.7, -10.2, H, 1.1, 4142, 0.5));
   }
   // A ÚNICA LUZ FRIA da sala: embaixo da passarela, perto da água e do líquen mais denso (a passarela e os buracos em silhueta contra ela)
-  kit.light(-1.8, AGUA_Y + 1.1, -9.75, 0x4fb89c, 16); // (§247: um metro para o oeste: colada nas lajes caídas, ela as estourava em verde-claro)
+  kit.light(-1.8, AGUA_Y + 1.1, -9.75, 0x56b884, 16); // (§247: um metro para o oeste: colada nas lajes caídas, ela as estourava em verde-claro)
 
   // ── O CHÃO DE ROCHA: o pé molhado das paredes (o líquen sobe pouco), o entulho nos cantos, nunca no caminho nem perto de um berço ──
   {
     // a beira do fosso, do lado do chão de rocha: a umidade sobe da água (umas colônias só, onde a beira é mais baixa)
-    for (const x of [-6.2, -4.9, -2.3, 2.6, 4.1, 6.7]) lq.mancha(V(x + rr() * 0.4, 0.003, FOSSO.z1 + 0.18 + rr() * 0.2), nUp, rr() < 0.4 ? 0.09 : 0.05);
-    // um escorrido no penedo (a face oeste, à vista de quem sai da fenda) e outro na parede leste ao norte do penedo
-    lq.escorrido(V(PENEDO.x0 - 0.02, 5.5, -2.0), V(PENEDO.x0 - 0.02, 0.1, -2.6), nE, 16, 0.05);
-    lq.escorrido(V(X1 - 0.012, 4.8, -4.9), V(X1 - 0.012, 0.1, -5.2), nE, 12, 0.045);
+    // (§248) a crosta miúda na beira do fosso, só nos cantos (longe do caminho); o líquido que desce a parede leste ao norte do penedo, saindo
+    // de um cacho numa racha alta
+    lf.crosta(V(-7.7, 0.0, FOSSO.z1 + 0.25), V(-5.8, 0.0, FOSSO.z1 + 0.25), nUp, { tam: 0.16, passo: 0.45, falhas: 0.35 });
+    lf.cacho(V(X1, 5.0, -4.9), nE, 0.5, { deitado: 0.3 });
+    lf.fio(V(X1, 4.85, -4.9), V(X1, 0.06, -5.25), nE, { w: 0.13, poca: 0.18, chao: 0.004 });
+    lf.cacho(V(-3.6, H - 1.42, -7.3), V(0, -1, 0), 0.36, { quantos: 4 });
     kit.damp(PENEDO.x0, 0.05, -2.6, -1, 0, 1.3);
     entulho(B, M.dressed, 4151, 6.4, -5.5, 7.8, -4.35, 7);
     entulho(B, M.dressed, 4152, -7.8, -6.5, -6.6, -6.0, 5);
@@ -557,10 +570,14 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
       rects.push([X0, z - 0.35, X0 + 0.32, z + 0.35]);
     }
     // a água que vaza pela parede do fundo (no oeste, onde as fiadas sobem mais), o pé molhado, a poça e a gota
-    lq.escorrido(V(-4.0, 5.6, FZ + 0.012), V(-4.1, 0.15, FZ + 0.012), nN, 24, 0.055);
-    lq.faixa(V(-4.9, 0, FZ + 0.012), V(-3.3, 0, FZ + 0.012), nN, { alto: 0.75, falhas: 0 });
+    // (§248) o cacho na quebra do topo, onde a rocha encontra a cantaria; o líquido desce a parede e junta numa poça no pé; e a crosta em
+    // cima da cornija do oeste (onde ele escorreu um dia e secou)
+    lf.cacho(V(-4.0, 5.68, FZ), nN, 0.6, { deitado: 0.3 });
+    lf.fio(V(-4.0, 5.5, FZ), V(-4.1, 0.06, FZ), nN, { w: 0.15 });
     kit.damp(-4.1, 0.05, FZ, 0, 1, 1.6);
-    kit.puddle(-4.05, FZ + 0.75, 1.1, 0.4);
+    lf.poca(-4.1, 0.004, FZ + 0.55, 0.5);
+    lf.cacho(V(-4.05, H, FZ + 0.7), V(0, -1, 0), 0.3, { quantos: 3 });
+    lf.crosta(V(-7.4, 3.42, FZ + 0.12), V(-5.4, 3.42, FZ + 0.12), nUp, { tam: 0.24, passo: 0.4, falhas: 0.2 });
     gotas.push({ x: -4.05, z: FZ + 0.7, yTop: H - 0.4, yBot: 0.02, period: 6.3, phase: 3.3, anel: false });
     // o caminho gasto: da passarela à porta
     kit.wear([[0, FOSSO.z0 - 0.3], [-2.6, -12.6], [-5.6, -13.7], [X0 + 0.6, SALA.mundo.saida.z]], 1.0);
@@ -569,19 +586,31 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     kit.damp(5.4, -2.3, FOSSO.z0, 0, 1, 1.6);
   }
   // (a mesma beira do lado do tablado)
-  for (const x of [-5.6, -2.0, 1.7, 5.2]) lq.mancha(V(x + rr() * 0.5, 0.003, FOSSO.z0 - 0.2 - rr() * 0.15), nUp, 0.05);
 
   kit.add(mergeInto(rochas, M.rockVein));
   B.flush(kit);
   kit.bake();
+  for (const m of lf.malhas()) kit.group.add(m);
+  // (§248) O TETO DE ROCHA: sobe até ~1,1 m entre os blocos de rocha (que vão até o teto e o seguram), preso nas pontas de rocha e nas gotas
   {
-    const m = lq.malha();
-    if (m) kit.group.add(m);
+    const R = (b: { x0: number; z0: number; x1: number; z1: number }) => [b.x0, b.z0, b.x1, b.z1] as [number, number, number, number];
+    const teto = tetoRocha({
+      x0: X0,
+      x1: X1,
+      z0: Z0,
+      z1: Z1,
+      y: H,
+      seed: 4171,
+      sobe: 1.1,
+      cheios: [R(ROCHA.sw), R(ROCHA.n), R(ROCHA.e1), R(ROCHA.e2), R(PENEDO)],
+      fixos: [[5.3, -9.4, 1.0], [-4.7, -10.2, 0.9], [-3.6, -7.3, 1.2], [3.2, -6.8, 0.9], [4.5, -1.0, 0.9], [ROCHA.n.x0 + 0.32, -2.55, 0.8], [-4.05, Z0 + 0.95, 0.8]],
+    });
+    kit.group.add(malhaTeto(teto, M.rockTeto));
   }
   // as gotas: as do fosso fazem anel na água; as outras caem na tigela e na poça (só o pingo)
   const semAnel = { anel() {}, update() {}, dispose() {}, mesh: null } as unknown as Superficie;
-  const gFosso = gotejo(kit, agua, gotas.filter((g) => g.anel));
-  const gSeco = gotejo(kit, semAnel, gotas.filter((g) => !g.anel));
+  const gFosso = gotejo(kit, agua, gotas.filter((g) => g.anel), undefined, corLiquido.gota); // (§248: as gotas são do líquido que brilha)
+  const gSeco = gotejo(kit, semAnel, gotas.filter((g) => !g.anel), undefined, corLiquido.gota);
 
   // ══ O ESTADO: o que há em cada casa ══
   const em: Record<string, string | null> = {};

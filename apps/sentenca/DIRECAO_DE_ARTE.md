@@ -63,28 +63,46 @@
 - **Poça de luz no chão** embaixo de cada tocha e braseiro (decalque aditivo suave), mais forte perto e sumindo rápido.
 - **A escrita recebe luz.** Toda frase de puzzle tem uma fonte de luz que a ilumina de leve, mesmo quando a sala é escura.
 
-### 4.2b A luz do capítulo 4 em diante (o céu some, o líquen manda; `DESIGN.md` §239.2)
+### 4.2b A luz do capítulo 4 em diante (o céu some, a luz fria é LÍQUIDO + CRISTAL; `DESIGN.md` §239.2 e §248)
 A mudança acontece na descida 3→4 (a cabine do poço) e vale para toda sala do capítulo 4 em diante:
 - **O céu dos furos deixa de ser a luz do lugar.** No capítulo 4 só os seis furos da face 6 trazem céu, e cada um é um poço comprido com uma
   mancha pequena embaixo (nunca a luz principal de uma sala de puzzle); do capítulo 5 em diante não há furo nenhum. Nada de luz de fora
   «de enfeite» (frestas, janelas para fora, pátios): lá embaixo não há fora.
-- **A luz fria do LÍQUEN manda.** O líquen (verde-azulado, os tons do verde-cobre da paleta) nasce onde a água passa: nas trincas molhadas, nos
-  escorridos, no pé das paredes, em volta das poças e dos canais. Ele é a luz-ambiente do capítulo: fraco, frio, pontilhado, mais denso perto
-  da água. Uma sala tem no máximo UMA luz fria de verdade (uma `kit.light` verde-azulada perto do líquen mais denso, alcance 6 a 8 m); o resto
-  é o próprio líquen aceso (emissivo, opaco, com o halo pontilhado, nunca uma mancha transparente) e o banho frio do capítulo.
+- **A luz fria é o LÍQUIDO QUE BRILHA e o CRISTAL** (pedido do Pedro, 20/12; a verdade de autor em `HISTORIA.md` B12, que o jogo nunca diz: é a
+  luz da estrela que caiu, que desce com a água). **Líquido embaixo, cristal em cima:** o líquido sai das rachas e ESCORRE de verdade pela pedra
+  (o fio que corre devagar, os bolos de luz descendo nele, as contas paradas onde ele junta), pinga das pontas e JUNTA em poças (a poça respira
+  devagar, a beirada mais clara); onde ele pinga do alto ou secou, cresce o CRISTAL: cachos de cristal bruto nas rachas do teto, nos capitéis,
+  nas cornijas, na boca de uma racha alta, e uma crosta miúda na linha d'água que baixou. Sempre em LUGARES com motivo (de onde a água vem, onde
+  ela para), nunca pontos soltos espalhados. Uma sala tem no máximo UMA luz fria de verdade (uma `kit.light` verde-cobre junto do cacho maior ou
+  da poça, alcance 6 a 8 m); o resto é brilho próprio (opaco, sem luz) e o banho frio do capítulo.
+- **O cristal não é gema** (`docs/cap4/textos.md` §10): VERDE-COBRE (os quatro tons do verde da paleta do capítulo, chapados: misturado, ele
+  cai nos cinzas da água), BRUTO (prismas de cinco ou seis faces tortas, a ponta fora do eixo, uns quebrados; nunca lapidado), em CACHOS (um
+  maior e os menores em volta, nunca um sozinho), nasce da rocha, não se pega, NUNCA pisca (no máximo um pulso muito lento e fraco). A gema é
+  ciano, lapidada, pisca, sozinha num nicho. O maior cristal do capítulo fica para a s14 («a que vaga»); nenhum cristal no Arquivo (s12).
 - **O fogo é a ÚNICA luz quente.** Braseiros, tochas, o fogo do dado e a lanterna de quem passa. A pedra perto do fogo vai para os mornos da
   paleta; longe dele, tudo é cinza-terra e verde-frio. Por isso o fogo que o jogador acende pesa mais aqui do que em cima: uma sala do
   capítulo 4 começa escura e fria, e esquenta só onde ele acendeu.
-- **Gramática intacta:** a brasa nos soquetes, o dourado da escrita acesa, o marfim das frases apagadas e a cal verde-limão não mudam. O líquen
-  nunca fica perto de uma escrita, de uma lousa ou de um soquete (a 1,5 m ou mais), nunca pisca nem acompanha o caminho do puzzle, e o verde
-  dele (frio, azulado, pontilhado) não se confunde com o verde-limão chapado da cal: se uma sala precisar de cal, o líquen sai de perto.
-- **Desgaste com causa:** líquen só onde há água (nunca na pedra seca do alto), mais denso quanto mais fundo; a cantaria do templo é molhada
-  e gasta; a umidade sobe do chão.
-- **O desenho do líquen** (`DESIGN.md` §247; `src/scene/liquen.ts`): pixel art desenhado num atlas, nunca pontos soltos nem quadrados
-  pontilhados. Colônias em roseta (borda pontilhada, anel mais claro), faixas na linha d'água e no pé molhado, fios de escorrido (musgo escuro
-  que falha no seco, o verde aceso só onde a água para), pintas. Ele nasce em LUGARES (a linha d'água, a beira da poça, o pé da parede, o fio que
-  desce da racha), nunca em dezenas de manchas aleatórias espalhadas por igual. O claro é pouco (contas); o resto é verde-cobre baixo e musgo. Em
-  superfície curva, o líquen segue a curva (`fioColuna`).
+- **Gramática intacta:** a brasa nos soquetes, o dourado da escrita acesa, o marfim das frases apagadas e a cal verde-limão não mudam. A luz fria
+  NUNCA ACENDE NADA (nem fogo, nem frase, nem soquete); fica a 1,3 a 1,5 m ou mais de toda casa (o ✕ da Troca é verde), escrita, lousa ou soquete,
+  nunca no caminho dos arremessos nem acompanhando o caminho do puzzle, nunca tapando o que se vê de onde; o verde dela (frio, chapado em degraus)
+  não se confunde com o verde-limão da cal: se uma sala precisar de cal, ela sai de perto. No ESCURO da Casa ela apaga junto.
+- **Desgaste com causa:** líquido e cristal só onde há água (o líquido nunca na pedra seca do alto; o cristal no alto só onde a água pinga ou
+  secou), mais denso quanto mais fundo; a cantaria do templo é molhada e gasta; a umidade sobe do chão.
+- **O desenho** (`src/scene/luzfria.ts`, `DESIGN.md` §248): `cacho` (o cacho de cristal numa superfície), `crosta` (a fileira miúda de onde
+  ele secou), `fio` e `fioColuna` (o líquido que escorre, na parede ou seguindo a pedra curva de um fuste), `poca` (a poça pequena); as poças
+  grandes são a `superficie` da água (`agua.ts`) com as cores dele (`pocaQueBrilha`), e as gotas o `gotejo` com a cor dele (`corLiquido.gota`).
+  Dois desenhos por sala, pixel art no shader (a grade de 64 px por metro no líquido; os tons chapados no cristal).
+
+### 4.2c A rocha do capítulo 4 (paredes e tetos; `DESIGN.md` §248)
+- **A rocha é sedimentar, em ESTRATOS** (`rochaEstratos`, `rocha.ts`): camadas de espessuras diferentes, cada uma o seu tom e o seu grão; as duras
+  saem e fazem saliência (a beirada clara em cima, a sombra embaixo), as moles recuam; as JUNTAS em pé partem cada camada em blocos (desencontradas
+  de uma camada para a outra, tortas, às vezes só até a metade), as quinas lascadas, umas fraturas longas, a umidade que escorre das juntas com o
+  sal claro em cima. 256 px por 4,8 m (a régua de sempre, ~53 px/m) e a VARIAÇÃO GRANDE no shader (`rochaMacro`): a repetição não se vê.
+- **O teto não é plano** (`tetoRocha`, `c4kit.ts`): a rocha sobe do teto da sala em saliências em degrau (os planos de acamamento vistos de
+  baixo), presa rente às paredes, aos blocos que vão até o teto e aos pontos onde algo pende; NUNCA desce abaixo do teto da sala (a colisão, a
+  mira e o que se vê de onde não mudam). Lá em cima a luz da sala não chega: a malha leva a luz pintada (a face pela inclinação, o fundo das
+  cavidades mais escuro) e o «rebate» fraco (a luz que volta do chão), que apaga no escuro da Casa. Na nave, o teto do TEMPLO (a laje de
+  cantaria em cima dos arcos) acaba quebrado em dente, e dali a abóbada caiu: a rocha em cima dos arcos, que ficam de pé como nervuras.
 
 ### 4.3 Texturas e escala de pixel
 - **Densidade constante:** um mesmo número de pixels de textura por metro em tudo (sugestão: **32 px por metro**). Parede, braseiro, porta, dado e mão, todos na mesma régua. Medir e corrigir o que destoa.

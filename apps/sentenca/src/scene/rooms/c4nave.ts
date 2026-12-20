@@ -20,8 +20,9 @@ import { Batch, pesoMats } from '../peso';
 import { makeScale } from '../pesoFisica';
 import { stairs } from './shell';
 import { fixedChain } from './c3kit';
-import { blocoGeo, c4Mats, colarChao, entulho, pedraArgola, pedraQuadrada, pilastra, solido, uvCilindro } from './c4kit';
-import { criaLiquen } from '../liquen';
+import { blocoGeo, c4Mats, caixaM, colarChao, entulho, malhaTeto, pedraArgola, pedraQuadrada, pilastra, solido, tetoRocha, uvCilindro } from './c4kit';
+import { corLiquido, criaLuzFria } from '../luzfria';
+import { noise3 } from '../rocha';
 import { gotejo, type Superficie } from '../agua';
 import type { Box, Casa, Ctx, Interactable, Rect, Room, Socket } from '../types';
 import { T } from '../../i18n';
@@ -108,6 +109,7 @@ export function buildC4Nave(ctx: Ctx): Room {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rock);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
+    c.visible = false; // (§248: a mira e a colisão continuam neste plano; o que se vê é a abóbada e a rocha, mais abaixo)
     kit.add(c);
   }
   solido(B, M.dressed, boxes, rects, X0 - 0.6, 0, Z0, X0, H, Z1); // o oeste
@@ -512,42 +514,105 @@ export function buildC4Nave(ctx: Ctx): Room {
   // seguindo a pedra: escorre pelos fustes (fios de líquen que sobem até o escuro, e é por eles que o olho sobe), vaza pela parede da galeria
   // (onde mora a ÚNICA luz fria: ela acende o prato alto, o gancho mais alto e a galeria) e pinga pela borda da galeria na nave lateral. O líquen
   // fica a 1,3 m ou mais de toda casa (o ✕ é do mesmo verde), longe da balança da porta e do caminho dela.
+  // (§248) a LUZ FRIA: o líquido que brilha e o cristal (luzfria.ts), no lugar do líquen. A água desce pela pedra: dos CAPITÉIS (onde ela entra
+  // pela abóbada, o cristal cresce no ábaco) pelos fustes até o pé; da racha alta da galeria (o cacho que é a fonte da única luz fria) pela
+  // parede até a poça do chão da galeria, e dela pinga na nave lateral; um fio na parede oeste. E lá em cima, na rocha onde a abóbada caiu, o
+  // CACHO MAIOR do capítulo até aqui, pendurado no escuro (não acende nada, não aponta nada: o olho sobe por ele e vê o teto)
   const longe: [number, number, number, number][] = SALA.casas.map((c) => [c.p[0], c.p[1], c.p[2], 1.4]);
-  const lq = criaLiquen({ seed: 4491, longe });
+  const lf = criaLuzFria({ seed: 4491, longe });
   const gotas: { x: number; z: number; yTop: number; yBot: number; period: number; phase: number }[] = [];
   {
-    // os FIOS nos fustes (do capitel ao pé, na face que olha para a nave), só nas colunas longe das casas; §247: o fio segue a pedra curva
-    // (antes eram pontos num plano tangente, e na borda da coluna ficavam no ar)
+    // os FIOS nos fustes (do capitel ao pé, na face que olha para a nave), só nas colunas longe das casas; o cacho no canto do ábaco, em cima
     const fios: [number, number, number][] = [[-5, -17, 0.15], [-5, -21, -0.1], [5, -9, 0.1], [5, -17, -0.12], [5, -21, 0.05]];
     for (const [x, z, dz] of fios) {
       const sx = x < 0 ? 1 : -1; // (a face que olha para a nave)
       const raio = (y: number) => 0.43 - (0.045 * (y - 0.47)) / (CAP - 0.47);
-      lq.fioColuna(x, z, raio, 0.55, CAP - 0.1, Math.atan2(dz * 0.6, sx));
-      // (o pé molhado: a água junta no soco e escorre para a laje)
-      lq.mancha(V(x + sx * 0.75, 0.004, z + dz), V(0, 1, 0), 0.08);
+      lf.fioColuna(x, z, raio, 0.5, CAP - 0.05, Math.atan2(dz * 0.6, sx), { poca: 0.3 });
+      lf.cacho(V(x + sx * 0.62, CAP + 0.3, z + dz * 0.6), V(sx, -0.55, dz), 0.58, { quantos: 4, deitado: 0.2 });
       kit.damp(x + sx * 0.7, 0.02, z, 0, 0, 0.1);
     }
-    // a PAREDE DA GALERIA: a água vaza pela abóbada e desce a parede leste até o chão da galeria (o líquen grosso ali), e pinga pela borda da
-    // galeria na nave lateral de baixo (a poça e o pé molhado da parede embaixo)
+    // a PAREDE DA GALERIA: a racha alta (o cacho grande), os fios que descem até o chão da galeria, a poça ali, a gota que atravessa a laje e cai
+    // na nave lateral (a poça de baixo), o pé molhado
     const nE = V(-1, 0, 0);
-    lq.escorrido(V(X1 - 0.012, H - 0.3, -14.3), V(X1 - 0.012, GAL.y + 0.1, -14.75), nE, 30, 0.055);
-    lq.escorrido(V(X1 - 0.012, H - 0.6, -15.3), V(X1 - 0.012, GAL.y + 0.1, -15.1), nE, 18, 0.04);
-    lq.faixa(V(X1 - 0.012, GAL.y, -13.9), V(X1 - 0.012, GAL.y, -15.8), nE, { alto: 0.8 });
-    lq.faixa(V(X1 - 0.3, GAL.y + 0.004, -14.0), V(X1 - 0.3, GAL.y + 0.004, -15.6), V(0, 1, 0), { para: V(-1, 0, 0), alto: 0.7 });
-    lq.escorrido(V(X1 - 0.012, GAL.y - 0.5, -14.8), V(X1 - 0.012, 0.1, -14.9), nE, 14, 0.045);
-    lq.faixa(V(X1 - 0.012, 0, -14.2), V(X1 - 0.012, 0, -15.7), nE, { alto: 0.75 });
+    lf.cacho(V(X1, 8.5, -14.6), nE, 0.75, { quantos: 6, abre: 0.7, deitado: 0.25 });
+    lf.cacho(V(X1, 9.2, -15.5), nE, 0.35, { quantos: 3 });
+    lf.fio(V(X1, 8.3, -14.5), V(X1, GAL.y + 0.05, -14.8), nE, { w: 0.17, poca: 0.45, chao: GAL.y + 0.004 });
+    lf.fio(V(X1, 9.0, -15.4), V(X1, GAL.y + 0.05, -15.15), nE, { w: 0.12 });
+    lf.cacho(V(6.9, GAL.y - LAJE, -14.9), V(0, -1, 0), 0.2, { quantos: 3 });
+    lf.fio(V(X1, GAL.y - 0.5, -14.8), V(X1, 0.06, -14.9), nE, { w: 0.13 });
     kit.damp(X1, 0.05, -14.9, -1, 0, 1.6);
-    kit.puddle(6.9, -14.9, 1.2, 0.3);
-    for (const [x, z] of [[6.4, -15.3], [7.2, -15.6], [6.6, -14.4]]) lq.mancha(V(x, 0.004, z), V(0, 1, 0), 0.08);
-    gotas.push({ x: 6.9, z: -14.9, yTop: GAL.y - LAJE - 0.02, yBot: 0.02, period: 2.9, phase: 0.3 });
+    lf.poca(6.9, 0.004, -14.9, 0.55);
+    gotas.push({ x: 6.9, z: -14.9, yTop: GAL.y - LAJE - 0.2, yBot: 0.02, period: 2.9, phase: 0.3 });
     gotas.push({ x: 7.4, z: -14.6, yTop: H - 0.5, yBot: GAL.y + 0.02, period: 4.4, phase: 1.7 });
-    // A ÚNICA LUZ FRIA: na galeria, junto da parede molhada (o prato alto a 3 m dela, o gancho mais alto em cima)
-    kit.light(7.1, 6.1, -14.6, 0x5fc4a8, 18);
-    // a parede oeste também bebe: um fio d'água do alto até o chão, e o pé molhado (sem luz: só o líquen)
-    lq.escorrido(V(X0 + 0.012, H - 0.4, -11.3), V(X0 + 0.012, 0.1, -11.7), V(1, 0, 0), 26, 0.05);
-    lq.faixa(V(X0 + 0.012, 0, -10.9), V(X0 + 0.012, 0, -12.5), V(1, 0, 0), { alto: 0.75 });
+    // A ÚNICA LUZ FRIA: na galeria, junto do cacho e da parede molhada (o prato alto a 3 m dela, o gancho mais alto em cima)
+    kit.light(7.1, 6.1, -14.6, 0x58ba8a, 18);
+    // a parede oeste também bebe: um cacho numa racha alta, o fio até o chão e a poça no pé (sem luz: só o brilho dele)
+    lf.cacho(V(X0, H - 0.9, -11.3), V(1, 0, 0), 0.45, { deitado: 0.3 });
+    lf.fio(V(X0, H - 1.05, -11.3), V(X0, 0.06, -11.7), V(1, 0, 0), { w: 0.15, poca: 0.4, chao: 0.004 });
     kit.damp(X0, 0.05, -11.7, 1, 0, 1.6);
-    kit.puddle(-7.2, -11.6, 1.0, 0.8);
+  }
+  // A ABÓBADA E A ROCHA (§248; pedido do Pedro: «o teto da Nave ficou estranho»). Do lado da entrada, o TETO DO TEMPLO ainda está lá: a laje de
+  // cantaria em cima dos arcos (os arcos e as arcadas entram nela); a uns 7 a 9 m da entrada ela acaba QUEBRADA (a borda em dente, os blocos da
+  // beirada soltos, um ou outro pendendo torto), e dali para o norte a abóbada caiu: em cima dos arcos, a ROCHA da caverna, em saliências, subindo
+  // até 2,4 m acima do topo dos arcos, presa em cima das arcadas, das paredes e do fecho (os arcos ficam de pé contra o escuro, como nervuras)
+  {
+    const borda = (x: number) => -7.6 + 0.8 * noise3(x * 0.55, 0.5, 0.5, 4497) + 0.35 * Math.sin(x * 2.3);
+    const LJ = 0.42; // (a espessura da laje)
+    // a laje: o contorno com a borda em dente (do norte), para o sul até a parede da entrada
+    const pts: [number, number][] = [];
+    for (let x = X0; x <= X1 + 1e-6; x += 0.5) pts.push([x, borda(x)]);
+    pts.push([X1, Z1], [X0, Z1]);
+    const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)));
+    const g = new THREE.ShapeGeometry(sh);
+    const pa = g.attributes.position as THREE.BufferAttribute;
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i);
+      const z = pa.getY(i);
+      pa.setXYZ(i, x, H - LJ, z);
+      uv.setXY(i, x / ST, z / ST);
+    }
+    // (as faces olham para baixo)
+    const ix = g.index!;
+    for (let i = 0; i < ix.count; i += 3) {
+      const a = ix.getX(i + 1);
+      ix.setX(i + 1, ix.getX(i + 2));
+      ix.setX(i + 2, a);
+    }
+    g.computeVertexNormals();
+    const laje = new THREE.Mesh(g, M.dressed);
+    laje.userData.noCollide = true;
+    BA.add(laje);
+    // a beirada: os blocos da laje que sobraram, de lado, em dente (um aqui e ali solto e pendendo torto)
+    let sd = 4498;
+    const rr = () => ((sd = (sd * 16807) % 2147483647) & 0xffff) / 0x10000;
+    for (let x = X0 + 0.3; x < X1 - 0.2; x += 0.55 + rr() * 0.4) {
+      const w = 0.5 + rr() * 0.45;
+      const z = borda(x) + 0.12;
+      const m = new THREE.Mesh(caixaM(w, LJ, 0.5 + rr() * 0.3, x * 7), M.dressed);
+      const solto = rr() < 0.22 && Math.abs(x) < 4.2;
+      m.position.set(x, H - LJ / 2 - (solto ? 0.18 + rr() * 0.2 : 0), z - (solto ? 0.15 : 0));
+      m.rotation.set(solto ? -0.25 - rr() * 0.3 : (rr() - 0.5) * 0.06, (rr() - 0.5) * 0.15, solto ? (rr() - 0.5) * 0.3 : 0);
+      BA.add(m);
+    }
+    // a rocha: sobe só onde a abóbada caiu (ao norte da borda), presa nas arcadas, nos pilares de cima das colunas, no fecho e nas paredes
+    const teto = tetoRocha({
+      x0: X0,
+      x1: X1,
+      z0: Z0,
+      z1: Z1,
+      y: H,
+      seed: 4499,
+      sobe: 2.4,
+      borda: 1.6,
+      cell: 0.45,
+      cheios: SALA.colunata.x.map((x) => [x - 0.25, Z0, x + 0.25, Z1] as [number, number, number, number]),
+      fixos: [[0, -13, 1.3]],
+      quanto: (x, z) => Math.min(1, Math.max(0, (borda(x) - 0.4 - z) / 1.2)),
+    });
+    kit.group.add(malhaTeto(teto, M.rockTeto));
+    // O CACHO MAIOR, pendurado na rocha em cima do vão da cruz (longe do fecho e do tirante da balança), e dois menores pela rocha
+    for (const [x, z, tam, q] of [[-2.6, -11.2, 1.35, 8], [2.9, -19.4, 0.65, 4], [-1.6, -21.6, 0.5, 4]] as const) lf.cacho(V(x, teto.y(x, z) + 0.05, z), V(0, -1, 0), tam, { quantos: q, abre: 0.6 });
   }
   // A MURETA do patamar (o lado da queda, a oeste): é dali que se para e olha a nave inteira
   B.stone(0.24, 0.5, -PAT.z0 - 0.02, M.dressed, PAT.x0 + 0.12, PAT.y + 0.25, PAT.z0 / 2);
@@ -566,12 +631,9 @@ export function buildC4Nave(ctx: Ctx): Room {
   B.flush(kit);
   BA.flush(kit, false);
   kit.bake();
-  {
-    const m = lq.malha();
-    if (m) kit.group.add(m);
-  }
+  for (const m of lf.malhas()) kit.group.add(m);
   const semAnel = { anel() {}, update() {}, dispose() {}, mesh: null } as unknown as Superficie;
-  const gotejos = gotejo(kit, semAnel, gotas);
+  const gotejos = gotejo(kit, semAnel, gotas, undefined, corLiquido.gota);
 
   // ══ O ESTADO ══
   let solved = false;

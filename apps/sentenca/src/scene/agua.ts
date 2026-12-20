@@ -1140,11 +1140,11 @@ export function borrifo(kit: Kit, o: { x: number; y: number; z: number; r: numbe
 
 // ── AS GOTAS DO TETO: cada uma cresce presa na pedra, cai e abre o anel na superfície embaixo (e espirra um pouco: `respingos`). Pontos no
 // processador (poucas), um desenho só ──
-export function gotejo(kit: Kit, surf: Superficie, drips: { x: number; z: number; yTop: number; yBot: number; period: number; phase?: number }[], spl?: ReturnType<typeof respingos>) {
+export function gotejo(kit: Kit, surf: Superficie, drips: { x: number; z: number; yTop: number; yBot: number; period: number; phase?: number }[], spl?: ReturnType<typeof respingos>, cor: THREE.ColorRepresentation = 0xb8ccc8) {
   const n = drips.length;
   const arr = new Float32Array(n * 3);
   const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  const mat = new THREE.PointsMaterial({ color: 0xb8ccc8, size: 2, sizeAttenuation: false, fog: true });
+  const mat = new THREE.PointsMaterial({ color: cor, size: 2, sizeAttenuation: false, fog: true }); // (`cor`: a gota do líquido que brilha, luzfria.ts)
   const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
   pts.userData.noPlan = true;

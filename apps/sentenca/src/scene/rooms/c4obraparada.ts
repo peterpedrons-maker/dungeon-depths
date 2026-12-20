@@ -19,14 +19,17 @@
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
-import { Batch } from '../peso';
+import { Batch, ironTexture } from '../peso';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { flameFrames, flameGlowTexture, FLAME_H, FLAME_W } from '../textures';
+import { fxDim } from '../fx';
 import { makeEco } from '../ecos';
 import { makeInscription, type Inscription } from '../inscription';
 import { stairsX } from './shell';
 import { fixedChain, sheave } from './c3kit';
-import { aguaPoca, c4Mats, caixaM, entulho, estalactite, pedraArgola, pilastra, solido, topoPartido } from './c4kit';
+import { aguaPoca, c4Mats, caixaM, malhaTeto, tetoRocha, entulho, estalactite, pedraArgola, pilastra, solido, topoPartido } from './c4kit';
 import { mergeInto } from '../rocha';
-import { criaLiquen } from '../liquen';
+import { corLiquido, criaLuzFria, pocaQueBrilha } from '../luzfria';
 import { gotejo, superficie } from '../agua';
 import type { Box, Casa, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -149,23 +152,131 @@ export function ganchoMalha(mat: THREE.Material, pale?: THREE.Material) {
   }
   return g;
 }
-// a lanterna (ferro e vidro, acesa e fechada): a argola em y 0, o vidro 0,33 m abaixo
-export function lanternaMalha(iron: THREE.Material) {
-  const g = new THREE.Group();
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.24), new THREE.MeshBasicMaterial({ color: 0xffc070 }));
-  glass.position.y = -0.33;
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.12, 4), iron);
-  cap.position.y = -0.08;
-  cap.rotation.y = Math.PI / 4;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 4, 8), iron);
-  ring.position.y = 0.0;
-  // (as barras da gaiola por cima do vidro)
-  for (const [bx, bz] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]]) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.44, 0.025), iron);
-    b.position.set(bx, -0.33, bz);
-    g.add(b);
+// A LANTERNA DA OBRA (ferro e vidro, acesa e fechada): a argola em y 0, o vidro 0,2 a 0,47 m abaixo, o pé a 0,56 (a caixa de sempre: 0,17 × 0,56 ×
+// 0,17). (cenógrafo, 20/12, DESIGN.md §248; pedido do Pedro: «ela vai aparecer mais vezes; merece um modelo melhor») Antes, uma caixa acesa com
+// quatro barras: de perto, um bloco amarelo chapado. Agora a lanterna de quatro vidros: a ALÇA (o arco que pende do gancho), a chaminé e o
+// TELHADO em pirâmide com a aba, o aro de cima e o de baixo, as QUINAS de ferro e a barra do meio de cada lado (a gaiola), o pé; tudo no FERRO
+// do capítulo 2 (o azul-cinza batido com a ferrugem marrom, a textura em metros), num desenho só. Os VIDROS âmbar e meio claros (a chama
+// aparece por eles), com a FULIGEM no alto e o REFLEXO em diagonal; dentro, o bico de latão e a CHAMA do jogo (a chama alta das tochas,
+// `kit.frame`, animada), e o brilho no ar em volta dela. Sem `kit`, a chama fica parada no 1º quadro
+let vidroTex: THREE.CanvasTexture | null = null;
+function vidroLanterna() {
+  if (vidroTex) return vidroTex;
+  const W = 16;
+  const H = 20;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d')!;
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      // o âmbar (mais forte embaixo, onde a chama está perto), a fuligem no alto (pontilhada na borda), a beirada um tom mais escura
+      let c = `rgba(255,${170 + Math.round((y / H) * 30)},${90 + Math.round((y / H) * 30)},${(0.2 + 0.14 * (y / H)).toFixed(3)})`;
+      const fu = y < 3 ? 1 : y < 6 ? (6 - y) / 4 : 0;
+      if (fu > BY[(y & 3) * 4 + (x & 3)] / 16) c = 'rgba(26,18,12,0.82)';
+      else if (x === 0 || x === W - 1 || y === H - 1) c = 'rgba(120,80,40,0.45)';
+      g.fillStyle = c;
+      g.fillRect(x, y, 1, 1);
+    }
+  // o reflexo: uma faixa clara em diagonal e uma fina ao lado
+  g.fillStyle = 'rgba(255,244,214,0.88)';
+  for (let k = 0; k < 11; k++) g.fillRect(3 + Math.floor(k * 0.55), 17 - k, 2, 1);
+  g.fillStyle = 'rgba(255,236,200,0.6)';
+  for (let k = 0; k < 6; k++) g.fillRect(8 + Math.floor(k * 0.55), 15 - k, 1, 1);
+  vidroTex = new THREE.CanvasTexture(cv);
+  vidroTex.magFilter = THREE.NearestFilter;
+  vidroTex.minFilter = THREE.NearestFilter;
+  vidroTex.generateMipmaps = false;
+  vidroTex.colorSpace = THREE.SRGBColorSpace;
+  return vidroTex;
+}
+let ferroLant: THREE.MeshBasicMaterial | null = null;
+let vidroLant: THREE.MeshBasicMaterial | null = null;
+let lataoLant: THREE.MeshLambertMaterial | null = null;
+// o UV em metros (pela face: x, y ou z), 0,5 m por ladrilho da textura do ferro (64 px: ~128 px por metro, um tico mais fino que a pedra: o
+// ferro é peça miúda e de perto)
+function uvFerro(geo: THREE.BufferGeometry) {
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  geo.computeVertexNormals();
+  const n = geo.attributes.normal as THREE.BufferAttribute;
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i));
+    const ay = Math.abs(n.getY(i));
+    const az = Math.abs(n.getZ(i));
+    const [u, v] = ay >= ax && ay >= az ? [p.getX(i), p.getZ(i)] : ax >= az ? [p.getZ(i), p.getY(i)] : [p.getX(i), p.getY(i)];
+    uv[i * 2] = u / 0.5;
+    uv[i * 2 + 1] = v / 0.5;
   }
-  g.add(glass, cap, ring);
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return geo;
+}
+export function lanternaMalha(_iron: THREE.Material, kit?: Kit) {
+  // (o ferro não recebe luz: a chama dele está a um palmo, e a luz da lanterna o estourava em branco; contra o vidro aceso, ele é a SILHUETA
+  // escura com a textura do ferro, como uma lanterna de verdade vista de perto)
+  ferroLant ??= new THREE.MeshBasicMaterial({ map: ironTexture(), color: 0xa49686 });
+  vidroLant ??= new THREE.MeshBasicMaterial({ map: vidroLanterna(), transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  lataoLant ??= new THREE.MeshLambertMaterial({ color: 0x8a6a34 });
+  const g = new THREE.Group();
+  const gs: THREE.BufferGeometry[] = [];
+  const put = (geo: THREE.BufferGeometry, x: number, y: number, z: number) => gs.push((geo.index ? geo.toNonIndexed() : geo).translate(x, y, z));
+  // a ALÇA (o arco de cima: é ela que passa no gancho) e as duas orelhas em que ela gira
+  put(new THREE.TorusGeometry(0.06, 0.011, 4, 10, Math.PI), 0, -0.055, 0);
+  for (const sx of [-1, 1]) put(new THREE.BoxGeometry(0.02, 0.04, 0.02), sx * 0.06, -0.07, 0);
+  // a chaminé (com o chapéu dela) e o TELHADO em pirâmide com a aba
+  put(new THREE.CylinderGeometry(0.026, 0.03, 0.05, 6), 0, -0.1, 0);
+  put(new THREE.ConeGeometry(0.045, 0.025, 6), 0, -0.07, 0);
+  put(new THREE.ConeGeometry(0.175, 0.085, 4).rotateY(Math.PI / 4), 0, -0.16, 0);
+  put(new THREE.BoxGeometry(0.27, 0.02, 0.27), 0, -0.2, 0);
+  // o aro de cima e o de baixo (a moldura dos vidros), as QUINAS e a barra do meio de cada lado
+  const L = 0.115;
+  for (const y of [-0.215, -0.465])
+    for (const [w, d, x, z] of [[2 * L + 0.03, 0.022, 0, L], [2 * L + 0.03, 0.022, 0, -L], [0.022, 2 * L, L, 0], [0.022, 2 * L, -L, 0]] as const) put(new THREE.BoxGeometry(w, 0.025, d), x, y, z);
+  for (const [x, z] of [[L, L], [-L, L], [L, -L], [-L, -L]]) put(new THREE.BoxGeometry(0.026, 0.27, 0.026), x, -0.34, z);
+  for (const [w, d, x, z] of [[2 * L, 0.012, 0, L + 0.006], [2 * L, 0.012, 0, -L - 0.006], [0.012, 2 * L, L + 0.006, 0], [0.012, 2 * L, -L - 0.006, 0]] as const) put(new THREE.BoxGeometry(w, 0.012, d), x, -0.345, z);
+  // o pé: a base e o fundo em tronco de pirâmide
+  put(new THREE.BoxGeometry(0.26, 0.03, 0.26), 0, -0.49, 0);
+  put(new THREE.CylinderGeometry(0.15, 0.11, 0.05, 4).rotateY(Math.PI / 4), 0, -0.53, 0);
+  const ferro = new THREE.Mesh(uvFerro(mergeGeometries(gs)!), ferroLant);
+  gs.forEach((q) => q.dispose());
+  ferro.castShadow = true;
+  g.add(ferro);
+  // os quatro VIDROS (um desenho: dois planos cruzados não; quatro faces da caixa, sem tampa)
+  const vs: THREE.BufferGeometry[] = [];
+  const VH = 0.24;
+  for (const [ry, x, z] of [[0, 0, L], [Math.PI, 0, -L], [Math.PI / 2, L, 0], [-Math.PI / 2, -L, 0]] as const) vs.push(new THREE.PlaneGeometry(2 * L, VH).rotateY(ry).translate(x, -0.34, z));
+  const vidro = new THREE.Mesh(mergeGeometries(vs)!, vidroLant);
+  vs.forEach((q) => q.dispose());
+  vidro.renderOrder = 2;
+  vidro.userData.noShadow = true;
+  // dentro: o bico de latão (o depósito do óleo e o pavio) e a CHAMA
+  const bico = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.05, 6), lataoLant);
+  bico.position.set(0, -0.445, 0);
+  g.add(bico);
+  const chama = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit ? kit.frame(0, true) : flameFrames(FLAME_W, FLAME_H)[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+  chama.scale.set(0.085, (0.085 * FLAME_H) / FLAME_W, 1);
+  chama.center.set(0.5, 0.08);
+  chama.position.set(0, -0.425, 0);
+  chama.raycast = () => {};
+  chama.renderOrder = 1;
+  g.add(chama);
+  const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameGlowTexture(), color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0.3 }));
+  brilho.scale.set(0.8, 0.8, 1);
+  brilho.position.set(0, -0.35, 0);
+  brilho.raycast = () => {};
+  brilho.renderOrder = 3;
+  g.add(vidro, brilho);
+  if (kit) {
+    const ph = Math.random() * 9;
+    kit.fxUpd.push((_dt, t) => {
+      if (!g.visible) return;
+      chama.material.map = kit.frame(t * 9 + ph, true);
+      const f = 1 + 0.06 * Math.sin(t * 7.3 + ph) + 0.04 * Math.sin(t * 13.1 + ph * 2);
+      chama.scale.y = ((0.085 * FLAME_H) / FLAME_W) * (0.95 + 0.05 * f);
+      brilho.material.opacity = 0.3 * f * fxDim.value;
+    });
+  }
   return g;
 }
 
@@ -190,6 +301,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rock);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
+    c.visible = false; // (§248: a mira e a colisão continuam neste plano; o que se vê é o teto de rocha, `tetoRocha`, no fim da arte)
     kit.add(c);
   }
   solido(B, M.rock, boxes, rects, X0 - 0.6, 0, Z0, X0, H, Z1); // o oeste
@@ -365,7 +477,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   const obj: Record<string, THREE.Group> = {};
   const nomeIns: { coisa: string; ins: Inscription; off: THREE.Vector3 }[] = [];
   const lampLight = kit.light(0, 0, 0, 0xffb060, 26);
-  obj.LANTERNA = lanternaMalha(M.iron);
+  obj.LANTERNA = lanternaMalha(M.iron, kit);
   const pedra = (id: string, w: number, h: number, d: number, nome: string, size: number) => {
     // (§247) o bloco chanfrado com o grampo de ferro chumbado em cima e a argola passada nele (antes, uma caixa lisa com a argola encostada)
     const g = pedraArgola(M, M.iron, w, h, d, 4210 + size * 10 + w);
@@ -402,12 +514,11 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   // cal, o muro baixo que o eco assenta e que nunca sobe). Atrás da grade, o átrio: o templo por dentro, lajes, pilastras, o fundo com a porta
   // e a frase, e a água que vaza no canto oeste (o único líquen grosso da sala e a única luz fria). O FOCO: do pátio, a lanterna (a única luz
   // quente) e, pela grade, a porta; a corrente do contrapeso desenha o caminho do peso até a grade. Nada pende além das coisas dos ganchos.
-  const lq = criaLiquen({
+  // (§248) a LUZ FRIA: o líquido que brilha e o cristal (luzfria.ts), no lugar do líquen; longe das casas (1,4 m) e da frase do lintel (2,6 m)
+  const lf = criaLuzFria({
     seed: 4221,
     longe: [...SALA.casas.map((c) => [c.p[0], c.p[1] - 0.3, c.p[2], 1.4] as [number, number, number, number]), [FR.x, FR.y, FR.z, 2.6]],
   });
-  let sd = 4231;
-  const rr = () => ((sd = (sd * 16807) % 2147483647) & 0xffff) / 0x10000;
   const rochas: THREE.BufferGeometry[] = [];
 
   // ── A FACHADA: as pilastras dos dois lados, a cornija e as fiadas que sobraram em cima dela, em degraus, contra a rocha ──
@@ -461,8 +572,13 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   }
 
   // ── O PÁTIO: a água que escorre pela rocha do oeste e do sul (o líquen nasce ali, pouco: o pátio é seco), o desgaste da entrada ao andaime ──
-  lq.escorrido(V(X0 + 0.012, 5.8, -9.4), V(X0 + 0.012, 0.1, -9.6), V(1, 0, 0), 20, 0.05);
-  lq.escorrido(V(-6.2, 6.2, Z1 - 0.012), V(-6.5, 0.1, Z1 - 0.012), V(0, 0, -1), 16, 0.05);
+  // (§248) duas rachas altas na rocha, cada uma com o seu cacho na boca e o fio que desce dela; em cima da cornija, do lado do pátio, a crosta
+  // onde o líquido que vaza do topo partido secou
+  lf.cacho(V(X0, 5.9, -9.4), V(1, 0, 0), 0.5, { deitado: 0.3 });
+  lf.fio(V(X0, 5.75, -9.4), V(X0, 0.06, -9.65), V(1, 0, 0), { poca: 0.22, chao: 0.004 });
+  lf.cacho(V(-6.2, 6.25, Z1), V(0, 0, -1), 0.45, { deitado: 0.3 });
+  lf.fio(V(-6.2, 6.1, Z1), V(-6.5, 0.06, Z1), V(0, 0, -1), { w: 0.13 });
+  lf.crosta(V(-4.2, CORN + 0.24, FA.z1 + 0.15), V(-2.9, CORN + 0.24, FA.z1 + 0.15), V(0, 1, 0), { tam: 0.22, passo: 0.35, falhas: 0.15 });
   kit.damp(X0, 0.05, -9.6, 1, 0, 1.4);
   kit.damp(-6.5, 0.05, Z1, 0, -1, 1.3);
   kit.wear([[ESCADA.xLow - 0.2, (ESCADA.z0 + ESCADA.z1) / 2], [1.0, -4.0], [-2.0, -7.6], [0, -10.9]], 1.1);
@@ -480,33 +596,32 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   const POCA = { x: -6.4, z: -19.6, rx: 1.05, rz: 1.25 };
   const poca = superficie(kit, {
     geo: aguaPoca(POCA.x, POCA.z, POCA.rx, POCA.rz, 0.018, 4.2),
-    flow: [0, 0],
+    // (§248) a poça é do LÍQUIDO que brilha (luzfria.ts): ele vaza do canto, desce as paredes e junta aqui
+    ...pocaQueBrilha,
     turb: 0.07,
     scale: 1.7,
-    deep: 0x050706,
-    lit: 0x10221f,
-    env: 0x1a302c,
-    f0: 0.24,
-    opacidade: 0.7,
+    opacidade: 0.9,
   });
   {
-    // o líquen: em colônias na beira da poça (do lado da parede, onde a água não seca), subindo pela parede por onde a água vaza, e a faixa do
-    // pé molhado da parede oeste (§247: antes, 44 manchas soltas espalhadas por igual)
-    for (let i = 0; i < 9; i++) {
-      const a = Math.PI * (0.45 + rr() * 1.25);
-      const k = 1.0 + rr() * 0.25;
-      lq.mancha(V(POCA.x + Math.cos(a) * POCA.rx * k, 0.004, POCA.z + Math.sin(a) * POCA.rz * k), V(0, 1, 0), i < 4 ? 0.09 : 0.05);
+    // (§248) o CACHO GRANDE no canto, no alto (é dele que vem a luz fria da sala), os fios que descem as duas paredes até a poça, a crosta
+    // na beira da poça do lado da parede (onde ela secou quando baixou), o cacho miúdo na ponta de rocha de onde a gota cai
+    lf.cacho(V(X0 + 0.05, 5.8, Z0 + 0.05), V(1, -0.25, 1), 0.75, { quantos: 6, abre: 0.7 });
+    lf.cacho(V(X0, 4.9, Z0 + 0.9), V(1, 0, 0), 0.35, { quantos: 3 });
+    lf.fio(V(X0, 5.6, -20.6), V(X0, 0.06, -19.9), V(1, 0, 0), { w: 0.17 });
+    lf.fio(V(-6.9, 5.5, Z0), V(-6.7, 0.06, Z0), V(0, 0, 1), { w: 0.15 });
+    for (let i = 0; i < 3; i++) {
+      const a0 = Math.PI * (0.55 + i * 0.35);
+      const a1 = a0 + 0.3;
+      const em = (a: number) => V(POCA.x + Math.cos(a) * POCA.rx * 1.05, 0.0, POCA.z + Math.sin(a) * POCA.rz * 1.05);
+      lf.crosta(em(a0), em(a1), V(0, 1, 0), { tam: 0.16, passo: 0.2, falhas: 0.2 });
     }
-    lq.escorrido(V(X0 + 0.012, 6.0, -20.6), V(X0 + 0.012, 0.1, -19.9), V(1, 0, 0), 34, 0.065);
-    lq.escorrido(V(-6.9, 5.4, Z0 + 0.012), V(-6.7, 0.1, Z0 + 0.012), V(0, 0, 1), 22, 0.055);
-    lq.faixa(V(X0 + 0.012, 0, -18.4), V(X0 + 0.012, 0, -21.8), V(1, 0, 0), { alto: 0.9, falhas: 0.1 });
-    lq.faixa(V(-7.8, 0, Z0 + 0.012), V(-5.6, 0, Z0 + 0.012), V(0, 0, 1), { alto: 0.8 });
+    lf.cacho(V(POCA.x + 0.2, H - 1.15, POCA.z - 0.3), V(0, -1, 0), 0.24, { quantos: 3 });
     kit.damp(X0, 0.05, -20.0, 1, 0, 2.0);
     kit.damp(-6.8, 0.05, Z0, 0, 1, 1.6);
     rochas.push(estalactite(POCA.x + 0.2, POCA.z - 0.3, H, 1.3, 4246, 0.6));
   }
   // A ÚNICA LUZ FRIA: no canto da poça, baixa (a frase, do outro lado do átrio, continua no escuro até a lanterna chegar)
-  kit.light(-6.6, 1.1, -19.9, 0x4fb89c, 8);
+  kit.light(-6.6, 1.1, -19.9, 0x56b884, 8);
 
   // ── A TRAVA DA GRADE (enigmista, 20/12): a catraca no eixo do guincho, em cima do vão, dos dois lados da fachada, e a LINGUETA de ferro que fica
   // erguida enquanto a grade obedece ao contrapeso. Aceito o julgamento, quando a grade chega em cima, a lingueta CAI nos dentes (o estalo): a Casa
@@ -573,11 +688,15 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   kit.add(mergeInto(rochas, M.rockVein));
   B.flush(kit);
   kit.bake();
-  {
-    const m = lq.malha();
-    if (m) kit.group.add(m);
-  }
-  const gota = gotejo(kit, poca, [{ x: POCA.x + 0.2, z: POCA.z - 0.3, yTop: H - 1.2, yBot: 0.018, period: 3.9, phase: 1.3 }]);
+  for (const m of lf.malhas()) kit.group.add(m);
+  const gota = gotejo(kit, poca, [{ x: POCA.x + 0.2, z: POCA.z - 0.3, yTop: H - 1.2, yBot: 0.018, period: 3.9, phase: 1.3 }], undefined, corLiquido.gota);
+  // (§248) O TETO DE ROCHA: sobe até ~1,2 m; preso em cima da fachada (a rocha desce até ela) e nas pontas de rocha
+  kit.group.add(
+    malhaTeto(
+      tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 4271, sobe: 1.2, cheios: [[X0, FA.z0, X1, FA.z1]], fixos: [[-6.0, -1.2, 1.0], [-7.4, -9.6, 0.9], [5.0, -5.5, 1.1], [POCA.x + 0.2, POCA.z - 0.3, 1.0]] }),
+      M.rockTeto,
+    ),
+  );
 
   // ══ O ESTADO: o que há em cada gancho ══
   const em: Record<string, string | null> = {};
@@ -629,7 +748,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
         n.ins.normal.set(w.nx, 0, w.nz);
       }
       // a luz vai com a lanterna
-      if (coisa === 'LANTERNA') lampLight.pos.set(w.x + w.nx * 0.2, w.y - 0.33, w.z + w.nz * 0.2);
+      if (coisa === 'LANTERNA') lampLight.pos.set(w.x + w.nx * 0.4, w.y - 0.33, w.z + w.nz * 0.4); // (§248: um palmo mais longe da parede: colada nela, a estourava em branco)
     }
   };
   const setRead = (k: number) => {
