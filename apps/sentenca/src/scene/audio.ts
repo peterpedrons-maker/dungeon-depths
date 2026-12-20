@@ -2819,6 +2819,8 @@ export class Sfx {
   // (musicPrologo.ts) toca na faixa dela ('pro', no canal da música: segue o volume de música e o modo «só efeitos»), e os efeitos dele saem por
   // uma saída própria (`proOut`, no volume dos efeitos). Os eventos são guardados mesmo com o som ainda preso: se o 1º gesto vier no meio do
   // prólogo, a música entra na seção de agora (`proLate`).
+  // (Pedro, 20/12: «a música ficou muito boa»; os efeitos mais baixos, sobretudo o giz, para não atrapalhar a música: o giz a ~38%, o fogo,
+  // o isqueiro e o vento a ~70%)
   prologo(ev: ProEvento, n = 0) {
     this.dbg(`pro:${ev}${ev === 'quadro' || ev === 'faisca' || ev === 'pega' || ev === 'apaga' ? n : ''}`);
     const ac = this.ac;
@@ -2869,20 +2871,20 @@ export class Sfx {
       // o isqueiro: a pederneira raspando e as faíscas (a 2ª e a 3ª com um sopro de chama que morre)
       case 'faisca': {
         const [o, d] = PRO_RISCA[Math.max(0, Math.min(2, n))];
-        this.sample('pro_risca', [0.5, 0.56, 0.62][Math.max(0, Math.min(2, n))], 1, 0, 0.25, fxPan(0), 0, o, d, false, true);
+        this.sample('pro_risca', [0.36, 0.4, 0.45][Math.max(0, Math.min(2, n))], 1, 0, 0.25, fxPan(0), 0, o, d, false, true);
         break;
       }
       // pegou de vez: o «fff» com o corpo grave (o 1º com um susto: a mesma lufada, mais lenta e abafada, por baixo) e as primeiras faíscas;
       // a música pega junto (o grave; o 2º braseiro traz a quinta)
       case 'pega':
         if (n === 0) {
-          this.sample('ignite', 0.9, 0.97, 0, 0.35, fxPan(0), 0, 0, 0, false, true);
-          this.sample('ignite', 0.5, 0.7, 0, 0.3, fxPan(0) * 0.7, 900, 0, 0, false, true);
-          this.sample('crackle', 0.3, 1, 0.2, 0.2, fxPan(0), 0, rand(0, 4.5), 0.5, false, true);
+          this.sample('ignite', 0.63, 0.97, 0, 0.35, fxPan(0), 0, 0, 0, false, true);
+          this.sample('ignite', 0.35, 0.7, 0, 0.3, fxPan(0) * 0.7, 900, 0, 0, false, true);
+          this.sample('crackle', 0.21, 1, 0.2, 0.2, fxPan(0), 0, rand(0, 4.5), 0.5, false, true);
           this.proSec('pega0', 0.3);
         } else {
-          this.sample('ignite', 0.6, 1.08, 0, 0.3, fxPan(1), 0, 0, 0, false, true);
-          this.sample('crackle', 0.22, 1.05, 0.2, 0.2, fxPan(1), 0, rand(0, 4.5), 0.45, false, true);
+          this.sample('ignite', 0.42, 1.08, 0, 0.3, fxPan(1), 0, 0, 0, false, true);
+          this.sample('crackle', 0.154, 1.05, 0.2, 0.2, fxPan(1), 0, rand(0, 4.5), 0.45, false, true);
           this.proSec('pega1', 0, true);
         }
         break;
@@ -2890,21 +2892,21 @@ export class Sfx {
       case 'quadro':
         if (n === 0 && !this.proPegou) {
           this.proPegou = true;
-          this.sample('ignite', 0.7, 1, 0, 0.3, fxPan(0), 0, 0, 0, false, true);
-          this.sample('ignite', 0.5, 1.06, 0.12, 0.3, fxPan(1), 0, 0, 0, false, true);
+          this.sample('ignite', 0.49, 1, 0, 0.3, fxPan(0), 0, 0, 0, false, true);
+          this.sample('ignite', 0.35, 1.06, 0.12, 0.3, fxPan(1), 0, 0, 0, false, true);
         }
         this.proSec(`q${Math.max(0, Math.min(3, n))}` as ProSecao, 0.8);
         break;
       // o vento: a rajada leve (a chama deita e volta) e a forte, que fica (o laço do vento segue o desenho em `prologoCena`)
       case 'vento':
-        this.sample('gust', 0.3, 1.25, 0, 0.2, -0.3, 2400, 0, 0, false, true);
-        this.sample('gust', 0.42, 1, 2.0, 0.25, 0.25, 6500, 0, 0, false, true);
+        this.sample('gust', 0.21, 1.25, 0, 0.2, -0.3, 2400, 0, 0, false, true);
+        this.sample('gust', 0.294, 1, 2.0, 0.25, 0.25, 6500, 0, 0, false, true);
         this.proSec('vento', 1.2);
         break;
       // o fogo apagou: a chama sugada e o chiado da brasa, e uma brasa que ainda estala
       case 'apaga':
-        this.sample('burnout', 0.72, 1, 0, 0.3, fxPan(n), 0, 0, 0, false, true);
-        this.sample('crackle', 0.1, 0.85, 0.55, 0.15, fxPan(n), 2500, rand(0, 4.5), 0.12, false, true);
+        this.sample('burnout', 0.504, 1, 0, 0.3, fxPan(n), 0, 0, 0, false, true);
+        this.sample('crackle', 0.07, 0.85, 0.55, 0.15, fxPan(n), 2500, rand(0, 4.5), 0.12, false, true);
         break;
       // o preto: tudo cala (o que ainda soava some em ~1 s); no preto, silêncio
       case 'escuro':
@@ -2936,7 +2938,7 @@ export class Sfx {
       const L = this.proFire[k];
       // (baixo: o crepitar fica atrás do giz e da música; no susto do «pega», acima de 1, ruge um instante)
       if (L && par) {
-        L.set(0.4 * Math.pow(Math.min(1.4, lv), 1.3), now, 0.05);
+        L.set(0.27 * Math.pow(Math.min(1.4, lv), 1.3), now, 0.05);
         L.lp.frequency.setTargetAtTime(900 + 3200 * Math.min(1, lv), now, 0.08);
       }
       if (lv > 0.15 && now >= this.proCrk[k]) {
@@ -2944,14 +2946,14 @@ export class Sfx {
         const l1 = Math.min(1, lv);
         if (crk) {
           const dur = rand(0.05, 0.16);
-          this.sample('crackle', 0.11 * l1 * rand(0.5, 1), rand(0.9, 1.2), 0, 0.12, k ? 0.72 : -0.72, 2000 + 5000 * l1, rand(0, crk.duration - dur - 0.02), dur, false, true);
+          this.sample('crackle', 0.07 * l1 * rand(0.5, 1), rand(0.9, 1.2), 0, 0.12, k ? 0.72 : -0.72, 2000 + 5000 * l1, rand(0, crk.duration - dur - 0.02), dur, false, true);
         }
         this.proCrk[k] = now + rand(0.25, 0.9) / Math.max(0.3, l1);
       }
     }
     if (this.proWind && par) {
       const v = Math.max(0, Math.min(1, c.vento));
-      this.proWind.set(0.38 * Math.pow(v, 1.2), now, 0.12);
+      this.proWind.set(0.28 * Math.pow(v, 1.2), now, 0.12);
       this.proWind.lp.frequency.setTargetAtTime(450 + 4200 * v * v, now, 0.15);
     }
     this.proGizTick(c.giz, now);
@@ -2978,7 +2980,7 @@ export class Sfx {
         const dy = same && last ? (g.y - last.y) * 0.56 : 0; // (a tela é mais larga que alta)
         const m = Math.abs(dx) + Math.abs(dy);
         if (m > 1e-4) this.proGizRate += (0.9 + 0.2 * (Math.abs(dy) / m) - this.proGizRate) * 0.25;
-        L.set(0.36, now, 0.015, this.proGizRate);
+        L.set(0.13, now, 0.015, this.proGizRate);
         L.pan?.pan.setTargetAtTime(Math.max(-0.8, Math.min(0.8, (g.x - 0.5) * 1.3)), now, 0.05);
       } else L.set(0, now, 0.025);
     }
@@ -2993,16 +2995,16 @@ export class Sfx {
     const dn = g.n - last.n;
     if (dd > 0 && dd <= 3) {
       // a estrela: o giz bate na pedra
-      grain(0.38, 0.045, pan, rand(0.95, 1.1));
-      this.sample('bounce4', 0.08, 1.8, 0, 0.1, pan, 4000, 0, 0, false, true);
+      grain(0.14, 0.045, pan, rand(0.95, 1.1));
+      this.sample('bounce4', 0.035, 1.8, 0, 0.1, pan, 4000, 0, 0, false, true);
       this.proGizAt = now;
     } else if (dn > 0 && dn <= 3 && g.on && now - this.proGizAt > 0.09) {
-      grain(0.18, 0.07, pan, rand(0.95, 1.08));
+      grain(0.07, 0.07, pan, rand(0.95, 1.08));
       this.proGizAt = now;
     }
     const dl = g.leg - last.leg;
-    if (dl > 0 && dl <= 3) grain(0.16, 0.06, Math.max(-0.7, Math.min(0.7, (g.legX - 0.5) * 1.2)), rand(1.05, 1.2));
-    if (g.wipe && !last.wipe) this.sample('erase', 0.14, 0.8, 0, 0.2, 0, 2600, 0, 0.75, false, true);
+    if (dl > 0 && dl <= 3) grain(0.06, 0.06, Math.max(-0.7, Math.min(0.7, (g.legX - 0.5) * 1.2)), rand(1.05, 1.2));
+    if (g.wipe && !last.wipe) this.sample('erase', 0.06, 0.8, 0, 0.2, 0, 2600, 0, 0.75, false, true);
   }
 
   // os laços do prólogo: nascem quando ele começa (com as gravações já decodificadas) e morrem no fim (`kill`)

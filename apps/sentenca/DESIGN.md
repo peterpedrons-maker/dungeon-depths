@@ -12088,3 +12088,7 @@ fogo dos dois braseiros, o vento e a ponta do giz: `conto.pen()`, novo em `conto
 ficou de fora: o fim agora é o vento e o pedido foi silêncio no preto; e um giz no escuro antes do poço pode lembrar o Escrivão (que também
 escreve a giz) cedo demais (`HISTORIA.md` E2/E3). (2) A música não foi ouvida por ouvido humano: foi medida (volume por segundo, picos) e
 conferida nota a nota contra os acordes.
+
+**Os efeitos mais baixos (Pedro, 20/12: «a música ficou muito boa»; baixar os efeitos, sobretudo o giz, para não atrapalhar a música).** O giz
+ficou a ~38% do volume de antes (o laço, os grãos, a legenda e a borracha); o fogo, o isqueiro, os estalos, o vento e o fogo apagando, a ~70%.
+A música não mudou.
