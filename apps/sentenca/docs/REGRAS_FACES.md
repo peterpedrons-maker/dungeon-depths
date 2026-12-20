@@ -100,6 +100,11 @@ de cada face (quantas coisas ela pede) e onde ela entra na frase.
    estiver no julgamento. **A Troca não tem eco**: o dado não para numa casa.
 6. **O que a sala vê:** `ctx.troca` (cada troca: as duas casas e o que há em cada uma agora); a sala aplica (a ordem nova, o peso novo, o fogo novo).
 
+**Decisões do Pedro (20/12):** (a) **sem teletransporte**: a Troca não troca o jogador com o dado nem com nada (a ideia das «pegadas
+talhadas» saiu); o movimento fica com o Atravessar (face 6). (b) Confirmado o que já estava na regra 1: a marca **não tem tempo** (fica até o 2º
+toque, até ser desfeita, até a recusa ou até ele sair da sala) e **não atravessa salas** (as duas casas são da mesma sala); os segredos de volta
+com a Troca são casas das salas antigas (o Museu dos Nomes), não marcas levadas de uma sala para outra.
+
 ### 2.2 Com as outras faces
 - **Fogo:** o fogo vai aonde o dado não chega (a casa de fogo); trocar o fogo para baixo de uma escrita a acende (a lei do cap. 1: a escrita só aparece
   à luz). Um braseiro aceso por troca é aceso de verdade (conta numa lei que conta braseiros).
