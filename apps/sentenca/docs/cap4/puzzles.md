@@ -1,4 +1,19 @@
-# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada» e o motor da Troca
+# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave» e o motor da Troca
+
+> **20/12, por último: PROJETO das salas 3 e 4 (nada no jogo; seções 3 e 4).** A s3 «Colunas Deitadas» (só língua: a ordem da escada, a pilha
+> lida de cima e o nome sem a marca; `tools/verify_c4_colunasdeitadas.mjs`, faixa 3, nota 11, 1 em 869.040) e a s4 «A Nave» (Troca + Peso + Eco:
+> as duas balanças, o dado sobre o próprio eco; `tools/verify_c4_nave.mjs`, nota 13, entra como faixa 3, 1 em 2.128). Os dois verificadores dão
+> OK e leem os blocos SALA daqui até as salas existirem. O que cada uma pede de motor: §3.10 (a casa de palavra e a lousa-painel nas inscrições) e
+> §4.10 (a balança que lê o peso das casas e o eco do Peso). Nada muda na planta.
+
+| | s3 · Colunas Deitadas (-64 · 16 × 22) | s4 · A Nave (-66 · 16 × 24, pé-direito 10) |
+|---|---|---|
+| a planta pede | só língua: trocar palavras de uma frase talhada | Troca + Peso + Eco, já difícil |
+| o tipo | a ordem que a Casa cumpre (casas de palavra) | máquina: duas balanças travadas |
+| a hipótese que cai | «o nome é da coisa» (a s2); «o número do boato é quantidade»; a ordem é a da pilha, lida de cima | «a balança alta já está quase»; «o eco é o dado em outro lugar» (o cap. 3): aqui o dado vai sobre o próprio eco |
+| julgamento | «Tentar abrir»: a Casa faz a ordem da escada inteira ou nada | «Tentar abrir»: as duas balanças soltas, as duas no meio |
+| a sorte | 1 em 869.040; o testador que não lê ~17 h (67 ×); o elo fraco ~3 min | 1 em 2.128; o testador que não lê ~25 h (83 ×); o elo fraco 2,5 × |
+| a régua | I 3 · O 2 · M 1 · Inf 2 · F 3 = **11** | I 3 · O 2 · M 3 · Inf 2 · F 3 = **13** |
 
 > **20/12, depois: NO JOGO (só com `?cap4=1`; DESIGN.md §240).** O motor da Troca (`src/scene/engine/troca.ts`, a regra do toque em
 > `src/scene/trocaRegra.js`, conferida contra `tools/troca_modelo.mjs` por `tools/verify_troca.mjs`) e as duas salas (`rooms/c4pedrasolta.ts`,
@@ -457,6 +472,368 @@ palavra nova. Para o `tools/verify_c4_vocabulario.mjs`: `{ sala: 's2 A Obra Para
   "porta": {"frase": ["pedra", "n2", "abrir", "porta", "conf"], "luz": "H", "gancho": "Q", "nome": "n2"},
   "inicio": {"zona": "Y", "em": {"K": "DOIS", "Y1": "LANTERNA", "Y2": "TRES", "Q": "UM"}},
   "custo": {"toque": 3, "tentar": 5, "recusa": 6, "pensar": 9}
+}
+```
+
+---
+
+## 3. s3 · «Colunas Deitadas» · só língua: a frase da escada · `tools/verify_c4_colunasdeitadas.mjs`
+
+> **20/12, PROJETO (nada no jogo).** A 1ª sala difícil do capítulo e a 1ª com **casas de palavra**. O dado entra só como a mão da Troca, pela
+> lousa-painel: nada de física, peso, fogo ou eco (a planta: «o dado fica de fora da 3»). Prova: `node tools/verify_c4_colunasdeitadas.mjs` (OK).
+
+### 3.1 A ideia
+A fileira oeste da colunata caiu. Os quatro fustes ficaram **uns sobre os outros**, num monte junto da porta de saída, e o de baixo, **K**, atravessa
+o vão da porta. Cada plinto, ainda no lugar, tem o **nome** da coluna talhado nele, um número. Uma **escadaria** sobe pela parede leste e **acaba na
+rocha**; nos espelhos dos 15 degraus está talhada uma ordem, sem marca, de baixo para cima:
+
+> «PEGAR PEDRA TRÊS E PEDRA DOIS E PEDRA UM E PEDRA CINCO E ABRIR PORTA»
+
+É a ordem da porta: quem tenta a porta pede à Casa que a faça (a Casa ergue as pedras nomeadas pelas correntes da colunata, **na ordem da frase,
+inteira ou nada**: a regra da Lacuna, cap. 2) e, se der, abre. Do jeito que está talhada, não dá. A sala pede três coisas que a frase não diz:
+
+1. **A ordem é a da pilha, de cima para baixo.** A Casa não ergue um fuste que tem outro deitado em cima. Quem está sobre quem se lê melhor **do alto
+   da escada** (uma das cruzes fica no meio do monte, embaixo de outro fuste: do chão não se lê). A escada que acaba na pedra não leva a lugar
+   nenhum: leva a **olhar**.
+2. **O nome do fuste da porta não serve.** O plinto de K diz DOIS, e o da coluna que caiu para baixo da escada, **S**, também diz DOIS, com a marca:
+   «DOIS CONFIRMADO». PEDRA DOIS nomeia duas, a Casa não sabe qual e não faz nada (a Lacuna). O nome de S quica (confirmado); o de K **não tem a
+   marca** (o plinto dele é um remendo de pedra crua): **é uma palavra, e se troca**. Cai a hipótese da s2 («o nome é da coisa»): lá, o nome
+   talhado na pedra ia com ela; aqui o nome está talhado na arquitetura, e a Troca o leva embora.
+3. **As palavras que faltam estão num boato.** Na parede sul, um rabisco antigo: «EU CONTAR CINCO PEDRA E QUATRO PORTA E ZERO SINO BOATO». Ele não
+   manda nada (é boato), mas as palavras dele são casas. O QUATRO que a escada precisa e o 2º CINCO estão ali como **quantidade** («cinco pedras»);
+   levados para a escada, depois de PEDRA, viram **nome** («a pedra CINCO»). O único nome livre com duas cópias é o CINCO (ZERO há um só): K passa
+   a se chamar CINCO.
+
+A frase que a Casa faz: «**PEGAR PEDRA QUATRO E PEDRA UM E PEDRA TRÊS E PEDRA CINCO E ABRIR PORTA**», com o plinto de K dizendo **CINCO**.
+
+### 3.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 22 + x e y = 66 + z). A **entrada** é o arco da parede sul em x 5 (vem da s2;
+entra-se a -63, num **patamar** 1 m acima do chão, com degraus); a **saída**, a porta da parede norte em x -2. Teto a 7 m.
+- **A fileira oeste** (x -6,6): os plintos de **U** (UM CONFIRMADO, z -4), **Q** (QUATRO CONFIRMADO, z -7,5), **K** (DOIS, sem a marca, z -11; pedra
+  crua, remendo) e **T** (TRÊS CONFIRMADO, z -14,5). Os quatro fustes caíram para o nordeste, cada um com a quebra apontando para o seu plinto, e
+  formam **a pilha** (x -5,6 a 1,6; z -13 a -21,7): **Q sobre U, U sobre T, T sobre K**; K, o de baixo, atravessa o vão da porta, à altura do peito.
+  A cruz **U sobre T** fica no meio do monte, embaixo do fuste de Q: do chão não se lê qual está em cima; do alto da escada, sim.
+- **A coluna da escada, S** (plinto em x 4, z -9,5, DOIS CONFIRMADO): o fuste dela caiu para baixo do lance alto da escada e o escora.
+- **A escadaria** (x 6 a 8, de z -3,5 a -13,5): 15 degraus até um patamar a 4,5 m (z -13,5 a -15,5), onde ela acaba na rocha (o lance de cima caiu
+  e a rocha fechou o resto). Os 15 espelhos têm a frase, uma palavra por degrau, de baixo para cima. Do patamar do alto, a pilha fica a 9 m e
+  30° abaixo do olho.
+- **O boato** (parede sul, a oeste da entrada, à altura do olho): «EU CONTAR CINCO PEDRA E QUATRO PORTA E ZERO SINO BOATO», a giz velho talhado.
+- **A porta** (x -2, parede norte): a única PORTA da sala (a entrada é um arco sem porta: «ABRIR PORTA» só pode ser esta).
+
+**As casas** (todas **de palavra**; a família é a moldura do glifo, `lexicon.json`; o dado vai até elas pela lousa-painel):
+
+| onde | casas | quicam (`nunca`) |
+|---|---|---|
+| a escada | as 15 palavras: 2 verbos (PEGAR, ABRIR), 5 coisas (PEDRA ×4, PORTA), 4 números (TRÊS, DOIS, UM, CINCO), 4 ligações (E) | nenhuma (a ordem não tem marca) |
+| o boato | EU, CONTAR, CINCO, PEDRA, E, QUATRO, PORTA, E, ZERO, SINO | a marca BOATO |
+| os plintos | o nome de K (DOIS) | os nomes de U, Q, T e S e a marca deles (CONFIRMADO) |
+
+As trocas que mudam algo: os **números** entre os 4 degraus, o plinto de K e os 3 do boato; as **coisas** (PEDRA, PORTA, SINO); os **verbos**
+(PEGAR, ABRIR, CONTAR). EU não tem com quem trocar (o único ser): quica sempre. As E são iguais. **O que não é casa:** os fustes, os plintos (só o
+nome de K é casa), a escada, as correntes, a porta.
+
+### 3.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Suba a escada até onde ela acaba e olhe o monte de fustes junto da porta: de cima, **Q está sobre U, U sobre T, T sobre K**, e K atravessa a
+   porta. A Casa só ergue o que não tem nada em cima: a ordem é **Q, U, T, K**, isto é, QUATRO, UM, TRÊS e o nome de K.
+2. O nome de K é DOIS, e o de S (a coluna caída embaixo da escada) também: DOIS nomeia duas. O de S tem CONFIRMADO (quica); o de K, não. Com a face
+   **EM VEZ DE**, toque o **CINCO do boato** da parede sul e o **DOIS do plinto de K**: K passa a se chamar CINCO.
+3. Na escada (pela lousa-painel), deixe os números dos degraus em **QUATRO, UM, TRÊS, CINCO**: por exemplo, toque o TRÊS e o DOIS (trocam), o DOIS
+   (agora no 1º número) e o QUATRO do boato, e o TRÊS e o UM.
+4. Diante da porta, **tente abrir**: a Casa ergue Q, U, T e K, nessa ordem, e a porta abre.
+(São 4 trocas no mínimo, 8 toques. A ordem das trocas é livre; o que a Casa lê é a frase e o nome de K na hora de tentar.)
+
+### 3.4 Por que é dedução, e o erro (a recusa)
+- **Resposta única** (o verificador prova): das **869.040** frases que a Troca pode montar (os números, as coisas e os verbos, cada um só com a
+  própria família), a Casa faz **uma**.
+- **Cada pista é necessária:** sem a pilha, 24 ordens serviriam; sem a irmã confirmada (se S tivesse outro nome), K não precisaria mudar de nome
+  (2 respostas); sem o boato, não há resposta (o QUATRO e o 2º CINCO vêm dele); se o plinto de K também tivesse a marca, não haveria saída.
+- **As armadilhas fecham, cada uma com o porquê no mundo** (nunca na tela): o fuste da porta primeiro (tem outro em cima); a ordem da fileira dos
+  plintos, de um lado ou do outro; a ordem já talhada; a pilha lida do chão (as 5 ordens da leitura errada da cruz escondida); ficar com DOIS em K
+  (nomeia duas); chamar a irmã S (a escada desaba); CONTAR no lugar de PEGAR, ou ABRIR e PEGAR trocados; SINO ou PORTA no lugar de uma PEDRA.
+- **A recusa:** «Tentar abrir» a porta (olhando para ela). Se a Casa não pode fazer a ordem inteira, **nada se mexe**: o escuro, as palavras voltam
+  ao lugar do começo (a escada, o boato e o plinto de K), a marca some, o dado na mão (`ctx.recusa()`). Nenhum fuste sobe antes do «sim» (L2: a
+  Casa não mostra até onde conseguiu).
+- **Ninguém fica preso:** do começo se alcançam os 10.080 arranjos dos números (toda troca se desfaz com ela mesma), e a recusa volta ao começo.
+- **Quem pensa pela metade:** quem entende a ordem e o nome mas não sobe para olhar a pilha fica com as 6 ordens que a vista do chão permite: 1 em 6,
+  ~3 min (**o elo mais fraco**, registrado: esse jogador já fez a parte difícil, a do nome); sem a pilha nenhuma, 24 ordens, ~12 min; quem lê a
+  pilha e não vê o nome de K, ou vê o nome e não vê que o número do boato vira nome na escada, fica preso (nenhuma frase serve).
+
+### 3.5 O custo de testar à força (o verificador mede; T pensar estimado ~15 min)
+- **p1 = 1 em 869.040**; a montagem inteira ~59 s (4 trocas, o julgamento e o escuro). Ao acaso, ~14 mil horas.
+- **O testador ideal que não lê** (guarda o desenho talhado, que já está certo, e só permuta os números, sem repetir): ~16,7 h, **67 vezes o pensar**.
+
+### 3.6 Palavras
+**Exige** PEGAR (o achado é a Lacuna, cap. 2: a demonstração e o efeito), PEDRA, E, ABRIR, PORTA, UM, DOIS, TRÊS, QUATRO, CINCO e CONFIRMADO (caps. 1
+e 2). Do boato só se lê: EU, CONTAR, ZERO, SINO e BOATO (todas ensinadas). O verificador confere que as 16 palavras da sala já foram ensinadas por
+um canal forte nos capítulos 1 a 3 (lendo as listas dos verificadores de vocabulário deles). **Nenhuma palavra nova.** A sala firma, sem dizer, que
+o número antes da coisa é quantidade e depois é nome (`LINGUA.md`): os do boato mudam de papel ao subir a escada. Para o
+`tools/verify_c4_vocabulario.mjs`, quando existir: `{ sala: 's3 Colunas Deitadas', mostra: [...m('frase', 'pegar', 'pedra', 'n3', 'e', 'n2', 'n1',
+'n5', 'abrir', 'porta'), ...m('rotulo', 'n1', 'n4', 'n2', 'n3', 'conf'), ...m('frase', 'eu', 'contar', 'n5', 'pedra', 'e', 'n4', 'porta', 'n0',
+'sino', 'boato'), ...m('efeito', 'pegar')], exige: ['pegar', 'pedra', 'e', 'abrir', 'porta', 'n1', 'n2', 'n3', 'n4', 'n5', 'conf'] }`.
+**As frases são propostas; o `narrador` revisa** (a da escada tem de continuar sendo a lista da Lacuna, «PEGAR PEDRA ▢ E PEDRA ▢ …», terminando em
+«E ABRIR PORTA»; o boato tem de ter os números ANTES das coisas, como quantidade, e terminar em BOATO).
+
+### 3.7 O que se vê de onde
+- **Do patamar da entrada:** a sala inteira de lado: a escada à direita (as palavras dos degraus), a fileira dos plintos à esquerda, o monte junto da
+  porta ao fundo, o fuste de K no vão dela. O boato fica na parede atrás de quem entra (vira-se para lê-lo).
+- **Do chão:** os nomes dos cinco plintos (a marca nos quatro, a falta dela no de K), a escada, o monte de perto (as cruzes da borda, Q sobre U e T
+  sobre K; a do meio, não).
+- **Do alto da escada:** o monte de cima: as três cruzes, quem está sobre quem. E o vazio da rocha onde a escada deveria continuar.
+
+### 3.8 O orçamento (planta §7)
+A s3 não tem gema, furo, folha, eco nem Escrivão (força 0). **No corredor s3 → s4** (o da x 20 do mundo): **a pergunta q20, EM VEZ DE (a face)**
+(`story/quiz.ts`; as opções do roteiro: em vez de · igual, de novo, depois; o texto é do `narrador`). Ela vem depois da 1ª sala em que a Troca mexe
+em palavras: bom lugar para o glifo da face ser perguntado.
+
+### 3.9 A ficha da régua
+- **Tipo:** sala de puzzle (só língua; a 1ª difícil do capítulo).
+- **A ideia (I = 3):** cai «o nome é da coisa» (a s2): o nome talhado no plinto é palavra da arquitetura e a Troca o leva; e cai «o número do boato
+  é quantidade»: depois de PEDRA ele vira nome. E a ordem é a da pilha (lida de cima).
+- **Obviedade (O = 2):** (a) papel: não (a ordem depende da pilha e do nome); (b) toda peça como parece: não (o fuste da porta é o último; o número
+  que falta está numa frase que não manda nada); (c) regra escrita: não; (d) «qual combinação?»: em parte (uma ordem e um nome).
+- **Interação (M = 1)** (uma mecânica, a Troca nas palavras, e a ordem que a Casa cumpre) · **Informação (Inf = 2)** (a pilha só se lê do alto da
+  escada; o nome sem a marca se nota comparando os cinco plintos).
+- **A sorte (L1):** N = 869.040, p1 = 1 em 869.040, c ~59 s; T acaso ~14 mil h; T ideal ~16,7 h (67 ×); o elo mais fraco ~3 min (sem subir).
+- **L2:** só «sim» (os fustes sobem e a porta abre) ou «não» (o escuro); **L3:** «Tentar abrir»; voltam as palavras da escada, do boato e do plinto.
+- **T pensar:** ~15 min · **nota 11** (I 3 · O 2 · M 1 · Inf 2 · F 3) → **faixa 3**.
+
+### 3.10 Para os outros
+- **O motor (o mínimo):**
+  1. **A casa de palavra** (o «[depois]» do §M.2 e do §M.7): uma inscrição sem CONFIRMADO declara cada palavra como `Casa` de espécie `palavra`, com
+     a família lida de `lexicon.json` (a regra já a aceita: `trocaRegra.js`, `familia`); as palavras de frase com CONFIRMADO e as marcas são `nunca`.
+     Um rótulo de uma palavra só (o nome do plinto de K) é uma inscrição de uma palavra.
+  2. **`inscription.ts`:** trocar os glifos de dois painéis (cada palavra já é um painel com textura própria) e avisar a sala; a animação do §M.4
+     (afundam na pedra e sobem trocadas); o caderno relê a frase como ela está.
+  3. **A lousa-painel nas inscrições** (§184): as palavras de uma frase longa (a escada tem 15; o boato, 11) viram alvos do painel, com o direcional
+     andando de palavra em palavra; o toque no painel é o toque da Troca na casa. Palavras juntas: nunca mira fina de longe (CLAUDE.md, 15/12).
+  4. Nada mais: a ordem, a pilha, as correntes e a porta são da sala.
+- **A sala (quem constrói):** a Casa julga em «Tentar abrir» (olhando a porta): monta a ordem pelas posições (verbo, coisa, número…), ergue os fustes
+  na ordem da frase, inteira ou nada, e só então mexe em algo (os fustes sobem pelas correntes, um por um, e a porta abre); recusa sem mostrar nada.
+  O `estado()` é o que há em cada casa. O `skip()`: os fustes erguidos e a porta aberta. **Depois do «sim», a volta fica livre** (a porta aberta, os
+  fustes em cima), como a s2.
+- **Cenógrafo:** as quebras dos fustes apontando para os plintos (é assim que se sabe de quem é cada fuste); a cruz U sobre T **escondida do chão e
+  clara do alto**; o fuste de K no vão da porta à altura do peito (ninguém passa); o plinto de K remendado, de pedra crua, e o nome dele **sem a
+  marca**, enquanto os outros quatro a têm (a diferença tem de se notar ao comparar, não piscar); as correntes da colunata penduradas sobre o monte
+  (de onde a Casa ergue); o fuste de S sob o lance alto da escada, escorando-o; o boato a giz velho, à altura do olho. Sem braseiro (no capítulo 4,
+  todo braseiro fixo é casa de fogo).
+- **Narrador:** as duas frases (a da escada e o boato), a legenda e o subtítulo da sala, os autos, e o texto da q20.
+
+
+### 3.11 O bloco SALA
+<!-- SALA:c4colunasdeitadas -->
+```json
+{
+  "sala": "Colunas Deitadas",
+  "planta": {"nivel": -64, "largura": 16, "comprimento": 22, "teto": 7},
+  "caixa": {"X0": -8, "X1": 8, "Z0": -22, "Z1": 0},
+  "mundo": {"origem": [22.0, 66.0], "nota": "x do mundo = 22 + x; y do mundo = 66 + z (planta_cap4.py: a sala 3 em x 14 a 30, y 44 a 66)", "entrada": {"parede": "S", "x": 5.0, "de": "a s2 (o corredor da x 27 do mundo); entra-se a -63, 1 m acima do chão: o patamar"}, "saida": {"parede": "N", "x": -2.0, "para": "a s4 (x 20 do mundo); no corredor, a pergunta q20"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "patamar": {"rect": [3.0, -1.6, 7.0, 0.0], "y": 1.0},
+  "escada": {"rect": [6.0, -13.5, 8.0, -3.5], "degraus": 15, "pe": [7.0, -3.5], "topo": {"rect": [5.0, -15.5, 8.0, -13.5], "y": 4.5}, "acaba": "na rocha: o lance de cima caiu e a rocha fechou o resto"},
+  "pilha": {"rect": [-5.6, -21.7, 1.6, -13.0], "nota": "os quatro fustes da fileira oeste caídos uns sobre os outros, junto da porta; o de K atravessa o vão dela"},
+  "colunas": [
+    {"id": "U", "rotulo": "n1", "confirmado": true, "plinto": [-6.6, -4.0], "sobre": ["T"], "o_que_e": "a 1ª da fileira oeste (do sul): o fuste dela está deitado sobre o de T"},
+    {"id": "Q", "rotulo": "n4", "confirmado": true, "plinto": [-6.6, -7.5], "sobre": ["U"], "o_que_e": "a 2ª: o fuste dela é o de cima da pilha, sobre o de U"},
+    {"id": "K", "rotulo": "n2", "confirmado": false, "plinto": [-6.6, -11.0], "sobre": [], "na_porta": true, "o_que_e": "a 3ª: o plinto é de pedra crua, remendado, e o nome não tem a marca; o fuste é o de baixo da pilha e atravessa a porta"},
+    {"id": "T", "rotulo": "n3", "confirmado": true, "plinto": [-6.6, -14.5], "sobre": ["K"], "o_que_e": "a 4ª: o fuste dela está deitado sobre o de K"},
+    {"id": "S", "rotulo": "n2", "confirmado": true, "plinto": [4.0, -9.5], "sobre": [], "escora": "a escada", "o_que_e": "a da fileira leste: o fuste caiu para baixo do lance alto da escada e o segura"}
+  ],
+  "so_de_cima": [["U", "T"]],
+  "frase": {"onde": "nos espelhos dos 15 degraus, de baixo (sul) para cima (norte)", "palavras": ["pegar", "pedra", "n3", "e", "pedra", "n2", "e", "pedra", "n1", "e", "pedra", "n5", "e", "abrir", "porta"]},
+  "boato": {"onde": "na parede sul, a oeste da entrada, à altura do olho", "p": [-4.5, 1.7, -0.1], "palavras": ["eu", "contar", "n5", "pedra", "e", "n4", "porta", "e", "n0", "sino", "boato"]},
+  "porta": {"x": -2.0, "unica": true, "nota": "a única PORTA da sala é a de saída; a entrada é um arco sem porta"},
+  "custo": {"toque": 3, "andar": 6, "tentar": 5, "recusa": 6, "pensar": 15}
+}
+```
+
+---
+
+## 4. s4 · «A Nave» · Troca + Peso + Eco: as duas balanças · `tools/verify_c4_nave.mjs`
+
+> **20/12, PROJETO (nada no jogo).** As três faces juntas pela 1ª vez, já difícil. Prova: `node tools/verify_c4_nave.mjs` (OK; ~13 s, o grafo
+> inteiro tem 345 mil estados).
+
+### 4.1 A ideia
+A nave do templo, inteira: duas fileiras de colunas de 10 m e, por cima da nave lateral do leste, uma **galeria**. Duas balanças, as duas
+**travadas** (o ferrolho do cap. 2) até alguém tentar a porta:
+- **a balança alta**, pendurada da abóbada entre as colunas: o prato do **oeste** pende sobre a nave lateral, a 4,4 m, com **duas GRANDES presas** e
+  um **gancho** (que só se toca de baixo); o do **leste** fica rente ao parapeito da galeria, a 5 m, e é pequeno: um **berço** só, que o enche;
+- **a balança da porta**, no chão, diante da saída: cada prato com um **gancho** e um **berço**; no leste, uma GRANDE e uma PEQUENA presas (3).
+
+«Tentar abrir» a porta solta as duas: **abre se as duas ficam no meio.** As pedras andam só pela Troca (colares argola e quadrado); o dado de Peso e o
+eco dele pesam 2 cada. No começo a balança alta **parece quase pronta**: as duas GRANDES soltas estão nela (6 contra 2), e quem leu o capítulo 3 vê
+logo o dado e o eco fechando a diferença. **É a armadilha.** A sala pede três coisas:
+
+1. **Na nave, todo gancho tem pedra** (cinco ganchos de argola, cinco pedras de argola): o gancho alto do oeste nunca se esvazia, e o prato oeste da
+   alta pesa sempre 5 ou 6. O prato leste, com um berço só, dá no máximo 2: **ele pede o dado de Peso E o eco dele, juntos, no mesmo prato**. Cai a
+   hipótese do capítulo 3 («o eco é o dado em outro lugar»): aqui o dado vai **sobre o próprio eco**, e os dois pesam 4.
+2. **A balança da porta manda nas GRANDES.** O leste dela começa em 4 (3 presas e o gancho, que sempre tem pedra); o oeste só chega a 4 com as duas
+   GRANDES (a de argola no gancho, a quadrada no berço). As GRANDES **descem**; as PEQUENAS **sobem** (uma ao gancho alto, outra ao berço da galeria).
+   A alta fecha com 5 contra 5. As trocas entre as duas balanças mexem nas duas **no mesmo quadro**: ninguém carrega nada, e nenhuma pende no meio.
+3. **O eco segura o berço em que está.** O prato alto é tão pequeno que o dado posto nele fica dentro do berço: o dado e o eco ali o **seguram** (a
+   Troca quica). Então a PEQUENA tem de chegar ao berço **antes** do dado. Quem faz o eco cedo paga: tem de fazê-lo nascer noutro lugar e voltar.
+
+E a altura: o dado de Peso não sobe (o arco dele vai a ~2 m); o prato alto só se alcança **da galeria**, de onde se põe o dado nele.
+
+### 4.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 16 + x e y = 38 + z). A **entrada** é a porta da parede sul em x 4, num
+**patamar** a +2 (entra-se a -64, o chão a -66), com uma escada que desce à nave e outra que sobe à galeria; a **saída**, a porta da parede norte em
+x -0,5, no chão (depois dela, o corredor de 12 m para a s5, onde a água já se ouve). Pé-direito 10.
+- **A colunata:** duas fileiras de cinco colunas em x ±5 (z -5, -9, -13, -17, -21).
+- **A galeria leste** (x 5,4 a 8, z -8 a -20,5, a +4,5), com parapeito; dela se toca o berço do prato alto, o gancho mais alto da nave e um berço no
+  parapeito, e se põe o dado de Peso no prato alto. Embaixo dela, a nave lateral do leste (coberta: de lá não se arremessa para cima).
+- **A balança alta:** o eixo em (0; 9; -13). Prato **HW** (-4,4; 4,4): fixo 4 (duas GRANDES presas por uma cinta) e o gancho **HW1**. Prato **HE**
+  (4,4; 5,0), a 1 m do parapeito: o berço **HE1** e, dentro do alvo dele, a bandeja do dado (**THE**).
+- **A balança da porta:** o eixo em (0; 1,7; -20,5), o ferrolho dela e o da alta presos à porta. Prato **LW** (-1,6): o gancho **LW1**, o berço
+  **LW2** e a bandeja **TLW**; prato **LE** (1,6): fixo 3 (uma GRANDE e uma PEQUENA presas), o gancho **LE1**, o berço **LE2** e a bandeja **TLE**.
+
+**As casas** (todas de **coisa**; a pedra leva o peso; as presas não são casas):
+
+| casa | colar | onde | no começo | de onde se toca |
+|---|---|---|---|---|
+| HW1 | argola | o gancho do prato oeste da alta (4,7 m) | GRANDE | só do chão, embaixo dele |
+| HE1 | quadrado | o berço do prato leste da alta (5,2 m) | GRANDE | só da galeria |
+| LW1 · LE1 | argola | os ganchos da balança da porta | PEQUENA · GRANDE | do chão e da galeria |
+| LW2 · LE2 | quadrado | os berços da balança da porta | vazio · PEQUENA | do chão e da galeria |
+| A1 | argola | um gancho numa coluna do oeste | PEQUENA | do chão |
+| Z1 | argola | o gancho mais alto da nave (7,6 m, parede leste) | PEQUENA | só da galeria |
+| Q1 · Q3 | quadrado | berços nas bases de duas colunas | PEQUENA · vazio | do chão e do patamar |
+| Q2 | quadrado | um berço no parapeito da galeria | vazio | só da galeria |
+
+**As pedras:** de argola, 2 GRANDES e 3 PEQUENAS (os 5 ganchos, sem nenhum vazio); quadradas, 1 GRANDE e 2 PEQUENAS (6 berços, 3 vazios). GRANDE
+pesa 2, PEQUENA 1 (cap. 2). **As bandejas** (onde o dado de Peso pára e o eco nasce): TLW e TLE (do chão) e THE (da galeria; segura HE1).
+
+### 4.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Desça à nave. Com a face **EM VEZ DE**: toque o **gancho alto do oeste** (a GRANDE dele) e o **gancho oeste da balança da porta** (a PEQUENA): a
+   GRANDE desce, a PEQUENA sobe.
+2. Toque o **berço oeste da balança da porta** (vazio) e o **berço leste** (a PEQUENA): a PEQUENA vai para o oeste. Toque de novo o **berço oeste**
+   (agora com a PEQUENA): o ✕ fica nele.
+3. Suba à galeria. Toque o **berço do prato alto** (a GRANDE quadrada): ela desce para o berço oeste da porta e a PEQUENA sobe para o prato alto.
+4. Ainda da galeria, toque o **gancho mais alto** (uma PEQUENA) e o **gancho leste da balança da porta** (a GRANDE de argola): a GRANDE vai para o
+   alto da parede, a PEQUENA para a porta.
+5. Com a face de **Peso**, ponha o dado no **prato alto** (da galeria). Mude para **DE NOVO** e recolha: o eco fica ali. Ponha o dado de Peso **de
+   novo no mesmo prato**, sobre o eco.
+6. Desça à nave e **tente abrir**: a alta, 4 + 1 contra 1 + 2 + 2; a da porta, 2 + 2 contra 3 + 1. As duas ficam no meio e a porta abre.
+(17 ações no mínimo. As trocas em qualquer ordem, desde que a do berço alto venha antes do dado nele; os passos 1 e 2 também se fazem da galeria.)
+
+### 4.4 Por que é dedução, e o erro (a recusa)
+- **Resposta única** (o verificador prova): dos **2.128** estados que a Casa pesa (o que há nos 6 pratos, o dado e o eco), **um** fica no meio nas
+  duas: HW1 = PEQUENA, HE1 = PEQUENA, LW1 = GRANDE, LW2 = GRANDE, LE1 = PEQUENA, LE2 vazio, o dado e o eco no prato alto.
+- **A conta, passo a passo (o que o jogador deduz):** a da porta: o leste ≥ 3 + 1; o oeste ≤ 2 + 2 → os dois em 4, as duas GRANDES no oeste, uma
+  PEQUENA no gancho leste e o berço leste vazio. Com a GRANDE quadrada lá embaixo, o berço alto só pode ter uma PEQUENA (ou nada); o gancho alto do
+  oeste, com as GRANDES de argola ocupadas, também PEQUENA: a alta pede 5 no leste = 1 + o dado + o eco.
+- **Cada pista é necessária:** se o eco e o dado no mesmo prato contassem uma vez só, não haveria saída; sem a galeria (o dado de Peso longe do
+  prato alto), não haveria saída; com um gancho de argola vazio na sala, a alta fecharia sem o eco (6 jeitos): é o gancho sempre cheio que obriga
+  o dado e o eco juntos. Todos os caminhos mínimos trocam o berço alto antes do dado e cruzam as duas balanças pelo menos uma vez.
+- **As armadilhas, cada uma com o porquê no mundo:**
+  - **«a alta já está quase»** (as GRANDES em cima, o dado e o eco no prato alto: 6 = 6): a da porta não fecha nunca (o oeste até 3, o leste desde 4);
+  - **o dado sozinho, o eco sozinho, ou os dois em pratos diferentes** (o hábito do capítulo 3): nenhuma resposta;
+  - **o eco antes da troca:** o berço alto quica (o eco o segura); é preciso refazer o eco noutro lugar e voltar (20 ações em vez de 17);
+  - **esvaziar o gancho alto:** não há gancho de argola vazio para onde mandar a pedra.
+- **A recusa:** «Tentar abrir» a porta (no chão, olhando para ela). Errado: as balanças **não pendem** (L2); o escuro; as pedras de volta aos
+  lugares do começo, o eco desfeito, o dado na mão, o jogador no patamar (`ctx.recusa({ entrada: true })`).
+- **Ninguém fica preso:** dos 345.601 estados, todos levam à porta (do chão, «Tentar abrir» está sempre à mão; o dado se recolhe de qualquer lugar e
+  o eco se refaz).
+- **Quem pensa pela metade:** quem fecha a alta com as GRANDES em cima fica preso (contradição na da porta); quem faz a conta e esquece a ordem paga
+  ~1 min; **quem acerta a balança da porta e chuta a alta** tem 64 estados, ~45 min de montagens (**o elo mais fraco, 2,5 vezes o pensar**); quem
+  não pensa no eco somando com o dado fica preso.
+
+### 4.5 O custo de testar à força (o verificador mede; T pensar estimado ~18 min)
+- **p1 = 1 em 2.128**; a montagem inteira ~84 s (o caminho de 17 ações, com a subida à galeria, e o escuro). O plano ao acaso de 17 ações chega à
+  porta 1 vez em ~272 bilhões.
+- T acaso ~50 h; **o testador ideal que não lê** (sem repetir estado) ~25 h, **83 vezes o pensar**.
+
+### 4.6 Palavras
+**Nenhuma exigida.** Se o cenógrafo quiser, o IGUAL na cartela do poste de cada balança (o desenho do cap. 2, rótulo, não exigido). Para o
+`tools/verify_c4_vocabulario.mjs`: `{ sala: 's4 A Nave', mostra: [], exige: [] }` (ou `mostra: [...m('rotulo', 'igual')]` com a cartela).
+
+### 4.7 O que se vê de onde
+- **Do patamar da entrada:** a nave inteira de cima (+2): as duas balanças travadas, as GRANDES no alto, a galeria à direita, a porta ao fundo.
+- **Do chão:** a balança da porta de perto; o prato oeste da alta e o gancho dele por baixo; o prato leste da alta, de longe, contra o parapeito (vê-se
+  que há uma pedra nele, não se alcança). Da nave lateral do leste, embaixo da galeria, não se vê nem se arremessa para cima.
+- **Da galeria:** o prato alto ao lado (o berço, a bandeja), o gancho mais alto acima, a balança da porta lá embaixo, ao norte.
+
+### 4.8 O orçamento (planta §7)
+A planta não põe nada na s4: sem gema, furo, folha, eco de cenário, pergunta nem Escrivão (força 0). **É o lugar de parar e olhar** da 1ª metade (a
+colunata inteira, a mais alta), e a saída leva ao corredor de 12 m com a água se ouvindo antes de se ver (a s5). A q20 é do corredor de antes (s3 → s4).
+
+### 4.9 A ficha da régua
+- **Tipo:** sala de puzzle (a 1ª com as três faces; «já difícil»).
+- **A ideia (I = 3):** cai «a balança alta já está quase» (as GRANDES descem, as PEQUENAS sobem); cai «o eco é o dado em outro lugar» (o cap. 3):
+  aqui o dado vai sobre o próprio eco; e a ordem: o eco segura o berço.
+- **Obviedade (O = 2):** (a) papel: não (a conta só fecha com o que a sala não diz: o gancho sempre cheio, o eco somando); (b) toda peça como parece:
+  não (a balança que parece certa é a que muda); (c) regra escrita: não; (d) «qual combinação?»: em parte.
+- **Interação (M = 3)** (um laço: a Troca muda as duas balanças no mesmo quadro; o Peso e o Eco somam num prato; o eco segura o berço que a Troca
+  precisa) · **Informação (Inf = 2)** (o prato alto só se alcança e se vê de perto da galeria; o gancho alto do oeste, só de baixo).
+- **A sorte (L1):** N = 2.128, p1 = 1 em 2.128, c ~84 s; T acaso ~50 h; T ideal ~25 h (83 ×); o elo mais fraco 2,5 × (quem acerta a da porta).
+- **L2:** só «sim» (a porta abre) ou «não» (o escuro; travadas, as balanças não pendem); **L3:** «Tentar abrir»; voltam as pedras, o eco, o dado.
+- **T pensar:** ~18 min · **nota 13** (I 3 · O 2 · M 3 · Inf 2 · F 3): faixa 4 pela conta; entra como faixa 3 (não é fim de capítulo).
+
+### 4.10 Para os outros
+- **O motor (o mínimo):** quase nada. A Troca, o Peso e o Eco já existem; a sala é a dona do estado (§M.1).
+  1. **A balança de casas:** a `makeScale` de hoje (`pesoFisica.ts`) desenha pedras fixas e soma só o dado de Peso. Para esta sala: as pedras soltas
+     ficam nas casas (a sala as desenha e as troca), e a balança precisa ler o peso de fora: um `carga?(lado)` (o peso das casas dela, que a sala
+     calcula) e **o eco do Peso numa bandeja** (como a placa já conta, `pesoFisica.ts` linha ~95). As presas continuam como hoje (`left`/`right`).
+     Travada até «Tentar abrir»; solta, pende ou fica no meio (como as do cap. 2).
+  2. **O dado parado e o eco seguram a casa em cujo alvo estão** (já é a regra 2 do §M.3, `presa` em `troca.ts`): o alvo do berço HE1 é a caixa do
+     prato alto inteiro (o dado posto ali fica dentro dela). Conferir no jogo que o dado e o eco na bandeja THE seguram HE1 e não seguram nada mais.
+  3. **O dado de Peso pousado sobre o eco** (o eco não é sólido): conferir que o dado posto na mesma bandeja pousa nela (e não em cima do eco) e que a
+     balança soma os dois. Nada mais de motor.
+- **A sala (quem constrói):** o julgamento é «Tentar abrir» (no chão, olhando para a porta): solta os dois ferrolhos; as duas no meio abrem; senão,
+  `ctx.recusa({ entrada: true })`. Antes disso, as balanças não se mexem (L2). O `estado()` é o conteúdo das 11 casas, o dado e o eco. O `skip()`:
+  as duas no meio e a porta aberta. **A volta:** depois do «sim», a porta fica aberta e as balanças travadas no meio.
+- **Cenógrafo:** a altura é a sala: o prato alto rente ao parapeito da galeria, a 5 m, longe de tudo o que é chão; o gancho alto do oeste visível de
+  baixo; as presas com a cinta de ferro (o cap. 2); GRANDE e PEQUENA bem diferentes; os colares (argola e quadrado) legíveis de longe; o prato alto
+  **pequeno** (o berço o enche: é por isso que o dado ali o segura); as casas a mais de 2 alvos umas das outras (os ganchos de uma balança ficam a
+  ~0,7 m do berço do mesmo prato: alvos de caixa, a auto-mira pega cada um; conferir no jogo). A colunata de 10 m é o momento de olhar da 1ª
+  metade.
+- **Narrador:** a legenda e o subtítulo da sala, os autos. Nenhum texto no puzzle.
+
+### 4.11 O bloco SALA
+<!-- SALA:c4nave -->
+```json
+{
+  "sala": "A Nave",
+  "planta": {"nivel": -66, "largura": 16, "comprimento": 24, "teto": 10},
+  "caixa": {"X0": -8, "X1": 8, "Z0": -24, "Z1": 0},
+  "mundo": {"origem": [16.0, 38.0], "nota": "x do mundo = 16 + x; y do mundo = 38 + z (planta_cap4.py: a sala 4 em x 8 a 24, y 14 a 38)", "entrada": {"parede": "S", "x": 4.0, "de": "a s3 (o corredor da x 20 do mundo, a pergunta q20 no meio); entra-se a -64, 2 m acima do chão: o patamar"}, "saida": {"parede": "N", "x": -0.5, "para": "a s5 (o corredor de 12 m na x 15,5 do mundo: a água já se ouve)"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "peso_alcance": {"posicionar": 3.2, "fisica2": {"speed": 6.5, "up": 0.1, "g": 30}, "nota": "o dado de Peso se põe a até 3,2 m do olho; arremessado (PHYS[2] do scene.ts: cai e fica), sobe ~0,7 m acima da mão e vai ~1,4 m"},
+  "mao": 1.34,
+  "zonas": {
+    "L": {"nome": "o patamar da entrada", "rect": [2.0, -2.5, 6.0, 0.0], "y": 2.0, "toca": ["Q1", "Q3"], "poe": []},
+    "F": {"nome": "o chão da nave", "rect": [-8.0, -24.0, 8.0, -2.5], "y": 0.0, "toca": ["HW1", "LW1", "LW2", "LE1", "LE2", "A1", "Q1", "Q3"], "poe": ["TLW", "TLE"]},
+    "G": {"nome": "a galeria leste (+4,5; pela escada do patamar)", "rect": [5.4, -20.5, 8.0, -8.0], "y": 4.5, "toca": ["HE1", "Z1", "Q2", "LW1", "LW2", "LE1", "LE2", "Q3"], "poe": ["THE"]}
+  },
+  "andar": [["L", "F"], ["L", "G"]],
+  "colunata": {"x": [-5.0, 5.0], "z": [-5.0, -9.0, -13.0, -17.0, -21.0], "nota": "duas fileiras de cinco colunas de 10 m; a galeria leste corre por cima da nave lateral do leste"},
+  "balancas": {
+    "alta": {"nome": "a balança alta (a do templo)", "eixo": [0.0, 9.0, -13.0], "pratos": {"HW": {"p": [-4.4, 4.4, -13.0], "fixo": 4, "nota": "duas GRANDES presas por uma cinta (4)"}, "HE": {"p": [4.4, 5.0, -13.0], "fixo": 0, "nota": "rente ao parapeito da galeria, a 1 m dele"}}},
+    "baixa": {"nome": "a balança da porta", "eixo": [0.0, 1.7, -20.5], "pratos": {"LW": {"p": [-1.6, 0.8, -20.5], "fixo": 0}, "LE": {"p": [1.6, 0.8, -20.5], "fixo": 3, "nota": "uma GRANDE e uma PEQUENA presas (3)"}}}
+  },
+  "casas": [
+    {"id": "HW1", "colar": "argola", "prato": "HW", "p": [-4.4, 4.7, -13.0], "o_que_e": "o gancho do prato oeste da balança alta (pende sobre a nave lateral do oeste: só se toca de baixo)"},
+    {"id": "HE1", "colar": "quadrado", "prato": "HE", "p": [4.4, 5.2, -13.0], "o_que_e": "o berço do prato leste da balança alta; o prato é pequeno: o berço o enche, e o dado que se põe nele fica dentro do alvo do berço"},
+    {"id": "LW1", "colar": "argola", "prato": "LW", "p": [-1.6, 1.6, -20.5], "o_que_e": "o gancho do prato oeste da balança da porta"},
+    {"id": "LW2", "colar": "quadrado", "prato": "LW", "p": [-1.6, 0.9, -20.9], "o_que_e": "o berço do prato oeste da balança da porta (atrás da bandeja do dado)"},
+    {"id": "LE1", "colar": "argola", "prato": "LE", "p": [1.6, 1.6, -20.5], "o_que_e": "o gancho do prato leste da balança da porta"},
+    {"id": "LE2", "colar": "quadrado", "prato": "LE", "p": [1.6, 0.9, -20.9], "o_que_e": "o berço do prato leste da balança da porta"},
+    {"id": "A1", "colar": "argola", "prato": null, "p": [-5.0, 2.0, -9.0], "o_que_e": "um gancho numa coluna do oeste, virado para a nave"},
+    {"id": "Z1", "colar": "argola", "prato": null, "p": [7.9, 7.6, -17.0], "o_que_e": "o gancho mais alto da nave, na parede leste, acima da galeria"},
+    {"id": "Q1", "colar": "quadrado", "prato": null, "p": [-5.6, 0.6, -5.0], "o_que_e": "um berço na base de uma coluna do oeste"},
+    {"id": "Q2", "colar": "quadrado", "prato": null, "p": [7.6, 5.0, -11.0], "o_que_e": "um berço no parapeito da galeria"},
+    {"id": "Q3", "colar": "quadrado", "prato": null, "p": [5.0, 0.6, -5.0], "o_que_e": "um berço na base da 1ª coluna do leste, embaixo do patamar"}
+  ],
+  "bandejas": [
+    {"id": "TLW", "prato": "LW", "p": [-1.6, 0.8, -20.2], "segura": []},
+    {"id": "TLE", "prato": "LE", "p": [1.6, 0.8, -20.2], "segura": []},
+    {"id": "THE", "prato": "HE", "p": [4.4, 5.2, -13.0], "segura": ["HE1"]}
+  ],
+  "pedras": {"Ga": {"colar": "argola", "peso": 2}, "Pa": {"colar": "argola", "peso": 1}, "Gq": {"colar": "quadrado", "peso": 2}, "Pq": {"colar": "quadrado", "peso": 1}},
+  "inicio": {"zona": "L", "em": {"HW1": "Ga", "LW1": "Pa", "LE1": "Ga", "A1": "Pa", "Z1": "Pa", "HE1": "Gq", "LE2": "Pq", "Q1": "Pq"}},
+  "porta": {"julgamento": "Tentar abrir (no chão, olhando para a porta): as duas balanças se soltam; abre se as duas ficam no meio"},
+  "custo": {"toque": 3, "andar": 8, "dado": 3, "tentar": 5, "recusa": 6, "pensar": 18}
 }
 ```
 

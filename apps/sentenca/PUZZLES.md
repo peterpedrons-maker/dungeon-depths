@@ -2208,6 +2208,55 @@ num dos três pratos.
   pensa no lado tem 1 chance em 2 (o elo fraco).
 - **Palavras:** exige PEDRA, DOIS, ABRIR, PORTA e CONFIRMADO (caps. 1 e 2); os nomes nas pedras são rótulos. A frase é proposta (o narrador revisa).
 
+### Sala 64 (cap. 4, s3) — Colunas Deitadas — PROJETO (ainda não está no jogo) · só língua · faixa 3 (`tools/verify_c4_colunasdeitadas.mjs`; `docs/cap4/puzzles.md` §3)
+- **A sala:** a fileira oeste da colunata caiu: os quatro fustes ficaram uns sobre os outros num monte junto da porta de saída, e o de baixo, **K**,
+  atravessa o vão dela. Cada plinto, no lugar, tem o nome talhado: UM, QUATRO e TRÊS com CONFIRMADO; o de K, um remendo de pedra crua, só «DOIS», sem
+  a marca. A coluna da fileira leste, **S** («DOIS CONFIRMADO»), caiu para baixo da escada e a escora. A **escada** sobe pela parede leste e acaba na
+  rocha; nos 15 degraus, de baixo para cima, a ordem da porta: «PEGAR PEDRA TRÊS E PEDRA DOIS E PEDRA UM E PEDRA CINCO E ABRIR PORTA». Na parede sul,
+  um boato: «EU CONTAR CINCO PEDRA E QUATRO PORTA E ZERO SINO BOATO». As palavras sem CONFIRMADO são casas da Troca (palavra com palavra da mesma
+  família, pela lousa-painel).
+- **O julgamento:** «Tentar abrir» a porta: a Casa faz a ordem da escada, **na ordem e inteira ou nada** (a regra da Lacuna): ergue cada pedra
+  nomeada pelas correntes da colunata (o nome tem de nomear uma só, e ela não pode ter outro fuste em cima) e abre a porta. Errado: nada se mexe; o
+  escuro, as palavras voltam ao começo.
+- **Solução:**
+  1. Suba a escada até onde ela acaba e olhe o monte de cima: **Q** (QUATRO) está sobre **U** (UM), U sobre **T** (TRÊS), T sobre **K**. A ordem
+     é Q, U, T, K.
+  2. O nome de K é DOIS, o mesmo de S: a Casa não saberia qual. O de S tem a marca (quica); o de K, não. Com a face **EM VEZ DE**, toque o
+     **CINCO do boato** e o **DOIS do plinto de K**: K passa a se chamar CINCO.
+  3. Deixe os números da escada em **QUATRO, UM, TRÊS, CINCO**: toque o TRÊS e o DOIS dos degraus; depois o DOIS (agora o 1º) e o **QUATRO do
+     boato**; depois o TRÊS e o UM.
+  4. **Tente abrir:** «PEGAR PEDRA QUATRO E PEDRA UM E PEDRA TRÊS E PEDRA CINCO E ABRIR PORTA». Os fustes sobem, um por um, e a porta abre.
+- **A ideia:** o nome talhado no plinto (na arquitetura, não na coisa, como na s2) é uma palavra e se troca; o número do boato, que lá é
+  quantidade («cinco pedras»), vira nome na escada («a pedra CINCO»); e a ordem é a da pilha, que só se lê do alto da escada que não leva a lugar
+  nenhum.
+- **Custo de chutar:** uma frase entre 869.040 que a Troca pode montar; o testador que não lê ~17 h (67 vezes o pensar, ~15 min). O elo fraco: quem
+  já entendeu o nome e não sobe para olhar a pilha tem 6 ordens (~3 min).
+- **Palavras:** exige PEGAR (a Lacuna), PEDRA, E, ABRIR, PORTA, UM a CINCO e CONFIRMADO. As frases são propostas (o narrador revisa). Depois dela, no
+  corredor, a pergunta q20 (EM VEZ DE).
+
+### Sala 65 (cap. 4, s4) — A Nave — PROJETO (ainda não está no jogo) · Troca + Peso + Eco · faixa 3 (`tools/verify_c4_nave.mjs`; `docs/cap4/puzzles.md` §4)
+- **A sala:** a nave do templo, com duas fileiras de colunas de 10 m e uma galeria por cima da nave lateral do leste. Duas balanças **travadas**:
+  a **alta**, pendurada da abóbada (o prato oeste, a 4,4 m, com duas GRANDES presas e um gancho que só se toca de baixo; o prato leste, rente ao
+  parapeito da galeria, pequeno, com um berço só) e a **da porta**, no chão (cada prato com um gancho e um berço; no leste, 3 presas). Pedras soltas
+  de argola (para ganchos) e quadradas (para berços), GRANDES (2) e PEQUENAS (1); **todo gancho de argola da sala tem pedra**. No começo, as GRANDES
+  soltas estão na balança alta. O dado de Peso não sobe até o prato alto: só se põe nele da galeria.
+- **O julgamento:** «Tentar abrir» a porta solta as duas balanças; abre se as duas ficam no meio. Errado: elas não pendem; o escuro, tudo volta
+  (as pedras, o eco, o dado), o jogador ao patamar da entrada.
+- **Solução:**
+  1. Do chão, com a face **EM VEZ DE**: toque o **gancho alto do oeste** e o **gancho oeste da balança da porta**: a GRANDE desce, a PEQUENA sobe.
+  2. Toque o **berço oeste** da balança da porta (vazio) e o **berço leste** (a PEQUENA): ela vai para o oeste. Toque o berço oeste de novo.
+  3. Suba à galeria e toque o **berço do prato alto**: a GRANDE quadrada desce, a PEQUENA sobe.
+  4. Da galeria, toque o **gancho mais alto da nave** (uma PEQUENA) e o **gancho leste da balança da porta** (a GRANDE): a PEQUENA vai para a porta.
+  5. Com o **Peso**, ponha o dado no **prato alto**; mude para **DE NOVO** e recolha (o eco fica); ponha o dado de Peso **de novo no mesmo prato**.
+  6. Desça e **tente abrir**: a alta, 4 + 1 contra 1 + 2 + 2; a da porta, 2 + 2 contra 3 + 1.
+  (O berço alto tem de ser trocado antes do dado: o dado e o eco ali o seguram, e a Troca quica.)
+- **A ideia:** a balança que parece quase pronta é a armadilha (com as GRANDES em cima, a da porta não fecha nunca); o gancho sempre cheio deixa o
+  prato oeste da alta em 5 ou 6, e o leste, com um berço só, pede o dado e o eco **juntos, no mesmo prato** (no capítulo 3 o eco era o dado em
+  outro lugar); as trocas entre as duas balanças mexem nas duas de uma vez; e o eco segura o berço em que está.
+- **Custo de chutar:** um estado entre 2.128 que a Casa pesa; o testador que não lê ~25 h (83 vezes o pensar, ~18 min); o plano ao acaso de 17
+  ações, 1 em ~272 bilhões. O elo fraco: quem acerta a balança da porta e chuta a alta, ~45 min (2,5 vezes o pensar).
+- **Palavras:** nenhuma.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
