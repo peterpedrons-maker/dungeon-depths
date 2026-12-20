@@ -11769,11 +11769,14 @@ lado); a legenda do quadro 3 é o boato de origem inteiro.
 câmera vem do escuro, perto e um pouco abaixo do meio da parede, e recua até ela inteira enquanto a névoa (nuvens grandes, pontilhadas só na
 borda, como a luz do jogo) se abre do meio para as bordas; só então o giz começa. O conto anda 1,4 vez mais depressa (o traço, a pausa com o
 quadro inteiro e a passagem). O prólogo inteiro passou de ~58 s para ~47 s. Espaço/Enter na chegada vai direto para o 1º quadro.
-**Os braseiros (Pedro, 20/12, no lugar da névoa e depois da «luz que acha a parede»).** A parede do prólogo ganhou DOIS BRASEIROS de ferro
-desenhados em pixel nos cantos de baixo (três pés, a bacia, a brasa, a chama que treme e solta fagulhas), e a luz do quadro inteiro vem
-deles: quente, tremendo cada uma no seu ritmo, mais forte embaixo e alcançando o alto do painel. Na chegada (3,6 s), no escuro, o da
-esquerda pega fogo (com um susto de claridade), depois o da direita, e a câmera recua até a parede inteira; eles ficam acesos o prólogo todo.
-Só no prólogo (`makeConto(..., { braseiros: true })`, `conto.fogo(a, b)` em `contoart.ts`); as histórias do Contador continuam na luz fria da praça.
+**Os braseiros (Pedro, 20/12, no lugar da névoa).** A parede do prólogo tem DOIS BRASEIROS RISCADOS A GIZ nos cantos de baixo (o braseiro
+da Casa dos murais, `muralgiz.braseiro`, já na parede antes do conto, em giz velho), e deles sai FOGO DE VERDADE em pixels (a brasa na boca
+da bacia, a chama que treme, as fagulhas): o desenho e o fogo de verdade juntos, como nos murais. A luz do quadro inteiro vem desse fogo
+(quente, cada chama no seu ritmo, mais forte embaixo, alcançando o alto do painel); sem fogo, a parede é quase preta. **A chegada (4 s), como
+quem risca um isqueiro:** no escuro, uma faísca no braseiro da esquerda, apaga; uma chaminha, treme e morre; outra, quase; e de repente pega de
+vez (um susto de claridade), o da direita pega logo atrás, e a luz mostra o painel inteiro enquanto a câmera recua; os dois ficam acesos o
+prólogo todo. (A 1ª tentativa, braseiros de ferro desenhados «na frente» da parede, saiu: o giz é mais coerente com os murais.) Só no prólogo
+(`makeConto(..., { braseiros: true })`, `conto.fogo(a, b)` e a camada `bgTone` em `contoart.ts`); o Contador conta na luz fria da praça.
 
 **Os botões do celular e o aviso de salvamento (Pedro, 20/12: «estão muito grandes»).** Os botões de arremessar, posicionar e girar seguem
 a ALTURA da tela (`--tb: clamp(54px, 16vh, 84px)` em `index.css`): num celular deitado (360 px) cada um tem 76×58 em vez de 92×78, e a

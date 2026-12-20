@@ -15,10 +15,10 @@ const A = {
 };
 const IN = 0.9; // o véu descobre a parede
 const OUT = 1.1; // o véu cobre de volta
-// (Pedro, 20/12) O ACHADO: antes do 1º risco, no escuro, os dois braseiros da parede pegam fogo (um, depois o outro) e a luz deles mostra a
-// parede lisa enquanto a câmera recua até ela inteira (contoart.ts, `braseiros`)
+// (Pedro, 20/12) O ACHADO: antes do 1º risco, no escuro, o fogo tenta pegar no braseiro a giz da esquerda (faísca, chaminha que morre), pega
+// de vez, o da direita pega atrás, e a luz deles mostra a parede lisa enquanto a câmera recua até ela inteira (contoart.ts, `braseiros`)
 // E o conto um pouco mais depressa (o traço, a pausa com o quadro inteiro e a passagem de um quadro para o outro)
-const ACHADO = 3.6; // segundos da chegada (os braseiros acendem, a câmera para na parede)
+const ACHADO = 4.0; // segundos da chegada (os braseiros acendem, a câmera para na parede)
 const VEL = 1.4;
 const ZOOM0 = 1.2; // o quanto a câmera começa perto do meio da parede (e recua até o quadro inteiro)
 const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
@@ -68,9 +68,13 @@ export default function PrologoScreen() {
         achado = Math.min(1, s.t / ACHADO);
         veil = 1 - Math.min(1, s.t / IN); // (sai do preto do jogo)
         if (s.t >= ACHADO) st.current = { p: 'story', t: 0 };
-        // os braseiros pegam fogo: o da esquerda, depois o da direita (com um susto de claridade quando a chama pega)
-        const pega = (a: number) => { const k = Math.max(0, Math.min(1, (s.t - a) / 0.9)); return k * k * (3 - 2 * k) + Math.max(0, 0.25 * Math.sin(Math.min(1, (s.t - a) / 0.5) * Math.PI)) * (s.t > a ? 1 : 0); };
-        conto.fogo(pega(0.55), pega(1.45));
+        // (Pedro, 20/12) o fogo TENTA pegar, como quem risca um isqueiro: uma faísca, apaga; uma chaminha, treme e morre; outra, quase; e de
+        // repente pega de vez (com um susto de claridade) e o outro braseiro pega logo atrás, e a luz mostra a parede toda
+        const t = s.t;
+        const tenta = (a: number, d: number, k: number) => (t >= a && t < a + d ? k * Math.sin(((t - a) / d) * Math.PI) * (0.75 + 0.25 * Math.sin(t * 60)) : 0);
+        const pega = (a: number) => { if (t < a) return 0; const q = Math.min(1, (t - a) / 0.7); return q * q * (3 - 2 * q) + 0.3 * Math.sin(Math.min(1, (t - a) / 0.45) * Math.PI); };
+        const esq = Math.max(tenta(0.5, 0.12, 0.22), tenta(0.85, 0.22, 0.32), tenta(1.25, 0.38, 0.42), pega(1.85));
+        conto.fogo(esq, pega(2.15));
       } else if (s.p === 'story') {
         run = true;
         if (conto.finished()) st.current = { p: 'out', t: 0 };
