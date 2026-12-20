@@ -42,6 +42,8 @@ export interface installDebugHooksCtx {
   readonly trocando: () => boolean;
   readonly memNaChegada: { geo: number; tex: number } | null;
   readonly viajarTeste: (para: number, sala?: string) => boolean;
+  readonly viagemParte: (de: number, para: number) => boolean;
+  readonly viagemEstado: () => unknown;
   readonly altar: null | {
     t: number;
     room: number;
@@ -258,6 +260,9 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       // (§234, tools/verify_metades.mjs) as duas metades: qual está montada, quantas salas são de verdade, e a troca de teste
       metade: () => ({ metade: mundo.metade, montadas: cx.rooms.filter((r) => !cx.ehFantasma(r)).length, fantasmas: cx.rooms.filter((r) => cx.ehFantasma(r)).length, trocando: cx.trocando(), placa: cx.warmState, naChegada: cx.memNaChegada, geo: cx.renderer.info.memory.geometries, tex: cx.renderer.info.memory.textures }),
       viajar: (para: number, sala?: string) => cx.viajarTeste(para, sala),
+      // (§239) a VIAGEM de verdade, da sala de agora (a cabine, a descida, a troca, a chegada) e o estado dela
+      viagem: (para = 1) => cx.viagemParte(cx.curRoom, para),
+      viagemEstado: () => cx.viagemEstado(),
       // (testes) o tutorial do caderno: abre como na 1ª vez; o estado dele; um risco no mapa
       bookTutorial: () => {
         progress.set('caderno');

@@ -2924,6 +2924,12 @@ export class Sfx {
   }
 
   // o mural a cada quadro: o fogo dos dois braseiros (o laço da chama e os estalos de cada um, do lado dele), o vento e o giz
+  // (§239) A VIAGEM entre as metades do mundo (engine/viagem.ts): 'parte' (entra no corredor do poço), 'grade' (a grade da cabine desce ou
+  // sobe), 'tranco' (a cabine pega o peso), 'desce' (a descida começa: o laço da máquina e das correntes), 'para' (o aparelho lento: a cabine
+  // para no meio, a máquina força), 'segue', 'chega' (o fundo). Por enquanto só marca (o sonoplasta faz os sons)
+  viagem(ev: string) {
+    this.dbg(`viagem:${ev}`);
+  }
   prologoCena(c: ProCena) {
     const ac = this.ac;
     if (!this.proOn || !ac || this.mode === 2 || this.proFase === 'escuro' || this.proFase === 'pular') return;

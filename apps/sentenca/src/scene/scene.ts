@@ -28,6 +28,7 @@ import { reports } from '../story/relatorios';
 import { configStore } from '../story/config';
 import { saves } from '../story/save';
 import { createMetades } from './engine/metades';
+import { createViagem } from './engine/viagem';
 import { layoutWorld, setWorld } from '../story/worldmap';
 import type { SketchKind } from './sketch';
 import type { LifeTarget } from './dielife';
@@ -74,6 +75,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get altarTick() { return altarTick; }, get ambient() { return ambient; }, get ambientSound() { return ambientSound; },
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
     get realWorld() { return realWorld; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
+    get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; },
     get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get trocaAgora() { return metades.agora; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
@@ -923,7 +925,19 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let palMix: PalMix | null = null; // (§191) a cor no caminho, enquanto a passagem manda nela
   let passRoll = 0;
   let lateAnnounce = -1; // (a sala cuja tira do nome ficou para depois da passagem)
-  const { startPassage, passageTick, passageSkippable, skipPassage, dropCard } = createPassage(cx);
+  const { startPassage, passageTick, passageSkippable, skipPassage, dropCard, showCard } = createPassage(cx);
+  // ── A VIAGEM entre as metades do mundo (engine/viagem.ts; DESIGN.md §239): a cabine, a descida, a troca, a chegada ──
+  const viagem = createViagem(cx, {
+    comeca: metades.comeca,
+    trocando: metades.trocando,
+    feitasAqui: metades.feitasAqui,
+    fora: () => foraDaMetade,
+    setFora: (f) => {
+      foraDaMetade = f;
+    },
+    cartao: (n) => showCard(n, 'open'),
+    visita: (n) => diary.visitRoom(n),
+  });
   // nas CENAS o jogador não olha em volta (a câmera é da cena) e a mira some: abertura, o dado falando no centro, cenas travadas, o caderno achado
   const lookLocked = () => pinned || holds > 0 || intro !== null || camTween !== null || dieCine > 0.5 || ui.bookCall() || gemFx.active() || altar !== null || passage !== null;
   let cineWas: boolean | null = null; // (null: avisa a interface já no 1º quadro)

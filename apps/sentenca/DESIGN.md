@@ -12114,3 +12114,31 @@ conferida nota a nota contra os acordes.
 **Os efeitos mais baixos (Pedro, 20/12: «a música ficou muito boa»; baixar os efeitos, sobretudo o giz, para não atrapalhar a música).** O giz
 ficou a ~38% do volume de antes (o laço, os grãos, a legenda e a borracha); o fogo, o isqueiro, os estalos, o vento e o fogo apagando, a ~70%.
 A música não mudou.
+
+## 239. A viagem entre as metades: a cabine do poço (20/12)
+
+Pedido do Pedro: «faça esse elevador de forma legal, faça uma transição de cenário que seja boa, e não se esqueça que a iluminação começa a
+alterar nesse capítulo». A peça 4 do §234: **`engine/viagem.ts`** (o motor) e **`scene/viagemArte.ts`** (o desenho do poço e da cabine, com um
+contrato pequeno para o cenógrafo vestir sem mexer no motor).
+
+**A sequência (a descida 3→4, o cruzamento P):** no fim do fecho do capítulo 3 («TRÊS · As Testemunhas»), em vez da tela de fim, ele atravessa a
+boca de rocha no fim do corredor da porta oeste e entra na CABINE (a gaiola de ferro, a lanterna quente); vira para a porta (a última olhada
+para a luz do capítulo 3); a grade desce; um tranco; a cabine desce 18 m em ~11 s (devagar no começo e no fim). A parede do poço conta a
+passagem: a cantaria da Casa em cima, a rocha bruta com água escorrendo no meio, os blocos gastos do templo antigo embaixo, com o LÍQUEN de
+luz fria acordando conforme desce; a cor vai do capítulo 3 para o 4 pela altura (`palMix` 3→4); no meio, «QUATRO · O Nome». No fundo, um
+balanço curto, a grade sobe, ele dá um passo na sala de chegada e o controle volta (o marco `passagem3`; salva).
+
+**A troca das metades vai junto:** começa quando o alto do poço já saiu da vista (3 m abaixo) e roda um passo por quadro; dentro do poço
+fechado nenhuma sala é desenhada (`viagemFechada`: as salas vão para a camada escondida, a placa trabalha pouco). Se a troca não acabou a 70%
+do caminho, a cabine PARA (o tranco, as correntes balançando) e segue quando acabar (o aparelho lento; testado com `__viagemLenta`).
+
+**A cabine acha a sala de chegada:** como de dentro do poço só se vê o poço, o motor leva o poço inteiro, com a cabine e o jogador, para
+debaixo da entrada da sala de chegada no meio da descida (girar e transladar tudo junto não muda nada do que se vê). Assim a viagem vale para
+qualquer planta, e já funciona agora com a sala de teste do capítulo 4 (`?metades=teste`). Sem a metade de baixo (o jogo publicado), o fecho
+do capítulo 3 continua com a tela de fim.
+
+**Teste:** `?ir=todoscontramim&metades=teste`, `__mdd.viagem()` e `__mdd.viagemEstado()`. Medido no teste: da partida à chegada sem erro; a
+metade de cima solta (61 salas → 1 montada); com `__viagemLenta`, a parada no meio e a volta.
+
+**Falta:** a arte de verdade do poço e da cabine e a luz/paleta do capítulo 4 (cenógrafo), os sons (sonoplasta: a grade, o tranco, a máquina e
+as correntes, a parada), a subida de volta (do capítulo 4 para o 3) e o elevador da cidade à Biblioteca (o mesmo motor, com a planta das salas).

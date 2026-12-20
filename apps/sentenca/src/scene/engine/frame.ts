@@ -194,6 +194,8 @@ export interface FrameCtx {
   readonly passage: null | { t: number; fired: Set<string>; end: number; mode: 'fim' | 'desce'; ph: PassPhase; t0: number; room: number; i: number; iMeio: number };
   readonly passageSkippable: () => boolean;
   readonly passageTick: (dt: number) => void;
+  readonly viagemTick: (dt: number) => void; // (§239)
+  readonly viagemFechada: () => boolean; // (§239) a cabine dentro do poço fechado: nenhuma sala precisa ser desenhada
   readonly passRoll: number;
   pickup: (() => void) | null;
   pitch: number;
@@ -435,6 +437,12 @@ export function createFrame(cx: FrameCtx) {
     const far = ((scene.fog as THREE.Fog | null)?.far ?? 60) + 2;
     const seeing = new Set<number>();
     for (const c of connectors) if (c.from === cx.curRoom) for (const k of c.see) seeing.add(k);
+    // (§239) dentro do poço da viagem só o poço aparece: as salas (a de partida saindo, a de chegada entrando) ficam fora da vista, e a placa
+    // desenha pouco enquanto a troca trabalha
+    if (cx.viagemFechada()) {
+      activeRooms.forEach((i) => setCulled(i, true));
+      return;
+    }
     activeRooms.forEach((i) => {
       if (!cx.cullOn || i === cx.curRoom || seeing.has(i) || cx.mode !== 'play') {
         setCulled(i, false);
@@ -874,6 +882,7 @@ export function createFrame(cx: FrameCtx) {
       startPassage('desce');
     }
     passageTick(dt); // (§191: a cada quadro, com ou sem passagem; o cartão de capítulo segue o relógio do jogo)
+    cx.viagemTick(dt); // (§239: a viagem entre as metades)
 
     // ── giz ──
     cx.eraseArmed = Math.max(0, cx.eraseArmed - dt);

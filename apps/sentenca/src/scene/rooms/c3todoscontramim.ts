@@ -803,6 +803,8 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
     dieFloor: () => 0,
     holdsDie: () => tes.some((t) => t.plate.holds()) || Object.values(vig).some((v) => v.holds()),
     // (o fim do capítulo 3: passando pela porta, o fecho; DESIGN.md §217)
+    // (§239) a VIAGEM para o capítulo 4 sai daqui: a boca do poço é a boca de rocha no fim do corredor da porta oeste (a 0,45 + 2,5 m da porta)
+    viagem: { boca: 2.95 },
     exitReached: () => solved && eK > 0.9 && ctx.player.pos.x < X0 - 1.0 && Math.abs(ctx.player.pos.z - PORTA) < 1.3,
     fecho: {
       olhar: V(0.6, 1.3, -11.5),

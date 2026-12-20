@@ -18,10 +18,12 @@ import { progress } from '../../story/progress';
 import type { PalMix, PassageState } from './kinds';
 import type { Opening } from '../kit';
 import type { SceneOptions } from './api';
+import { METADES } from './constants';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface PassageCtx {
   readonly applyFace: (n: number) => void;
+  readonly viagemParte: (de: number, para: number) => boolean; // (§239)
   autoWalk: null | { x: number; z: number; speed: number; pitch?: number };
   camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
   readonly caption: (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => void | undefined;
@@ -255,6 +257,15 @@ export function createPassage(cx: PassageCtx) {
         if (fimN === 2) once('eco', PS.quake + 6.2, () => cx.sfx.echoSteps()); // (6,2 s: depois do último baque do tremor, a laje longe)
         if (!p.end) return;
         if (p.cont < 0) {
+          // (§239) o fecho do capítulo 3 com a metade de baixo montável: no fim do cartão, a VIAGEM (a cabine no fim do corredor da porta)
+          if (fimN === 3 && METADES[1].length > 0 && t >= p.end - 0.4) {
+            const de = p.room;
+            dropCard();
+            releasePassage();
+            progress.set('cap3');
+            cx.viagemParte(de, 1);
+            return;
+          }
           // sem a sala seguinte, a passagem para no cartão de fecho e a tela de fim aparece por cima dele (e da imagem)
           if (t >= p.end) {
             cx.passage = null;
@@ -450,5 +461,5 @@ export function createPassage(cx: PassageCtx) {
     cx.sfx.scene('game', { wait: 8 });
     releasePassage();
   };
-  return { startPassage, passageTick, passageSkippable, skipPassage, dropCard };
+  return { startPassage, passageTick, passageSkippable, skipPassage, dropCard, showCard };
 }

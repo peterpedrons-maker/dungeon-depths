@@ -315,6 +315,9 @@ export interface Room {
   // (DESIGN.md §161) A SALA DO FIM DE UM CAPÍTULO SEM A SALA SEGUINTE (a Balança Grande, o fim do capítulo 2): na passagem de fecho (`'fim'`), o
   // olhar volta para `olhar` (local) e, no tremor da Casa, `pende()` (as balanças oscilam e voltam ao IGUAL)
   fecho?: { olhar: THREE.Vector3; pende?(): void };
+  // (§239) a sala de onde sai a VIAGEM entre as metades do mundo (engine/viagem.ts): a boca do poço fica a `boca` m da porta de saída (no fim
+  // do corredor; sem ela, no fim do corredor do motor), com o chão de cima a `y` do chão da sala
+  viagem?: { boca?: number; y?: number };
   // O CORREDOR VESTIDO (DESIGN.md §126.1): a sala veste o corredor de ligação que sai da porta dela (`pts` e `y` do MUNDO; `toRoom` leva um
   // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.
   dressCorridor?(pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3): CorridorDress | undefined;
