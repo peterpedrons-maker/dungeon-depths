@@ -9,7 +9,8 @@
 //   3. as pistas necessárias e as armadilhas: sem a marca que espera, sem a casa vazia, sem a pedra do tablado, nenhuma saída; o tambor não serve
 //      (o colar); a pedra que fechava a fenda é a que falta na ponte;
 //   4. a sorte (L1): o plano ao acaso, o andarilho cego, o «um por um», o explorador que mapeia os estados;
-//   5. a ficha da régua.
+//   5. a ficha da régua;
+//   6. o ENSINO da lanterna em cima da porta (o bloco ENSINO da sala, fora do puzzle): isolado pelo colar, no tablado, sem nada da s2.
 // Uso: node tools/verify_c4_pedrasolta.mjs
 import { lerSala, plantaSala, portaLocal, alcance, livre, pontosDe, criaJogo, maisCurto, caminhosMinimos, distAteFim, alcancaveis, pPlano, andarilho, umPorUm, explorador, sorteio } from './troca_modelo.mjs';
 
@@ -221,5 +222,40 @@ check(SALA.custo.julgamento === null, 'sala de espaço, sem julgamento e sem rec
   check(F >= 2, `F = ${F} (o explorador ${r.toFixed(1)} vezes o pensar; p1 = 1 em ${Math.round(1 / p1).toLocaleString('pt-BR')}): a introdução pede F ≥ 2`);
   note(`Ficha: introdução da face (a 1ª da Troca) · I 2 (caem «as duas casas têm de estar à vista ao mesmo tempo» e «trocar pede duas coisas»: a casa vazia vale, e a marca espera o jogador atravessar; e a pedra que FECHAVA o caminho é a que FAZ a ponte) · O 2 ((a) o papel: não, não há texto; (b) as peças como parecem: não, o obstáculo da chegada é a pedra que falta; (c) a regra escrita: nenhuma; (d) «qual combinação?»: não, é um caminho) · M 1 (uma mecânica, um recurso para dois usos) · Inf 2 (de nenhum ponto se veem juntas a pedra da chegada e a passarela) · F ${F} · nota ${nota} → faixa ${nota >= 10 && F === 3 ? '3 pela conta (é uma introdução: entra como a 1ª das duas)' : 2}`);
 }
+// ══ 6. O ENSINO DA LANTERNA EM CIMA DA PORTA (fora do puzzle; docs/cap4/puzzles.md §1.12) ══
+// O bloco ENSINO da sala: a porta de saída com a lanterna no gancho de cima e a frase acesa; a porta emparedada com o gancho vazio e o lintel no
+// escuro. Prova que ele NÃO MEXE no puzzle (o colar o isola: o espaço de estados da sala é o de cima vezes o dele, e nada daqui abre ou fecha
+// passagem), que ele ensina o que a s2 pede sem entregar a s2 (as palavras dele são ensinadas e nenhuma é das pedras da s2), e que a marca dele não
+// atravessa para a s2 (a regra do motor: a marca não atravessa salas).
+console.log('\n6. O ensino da lanterna em cima da porta (fora do puzzle)');
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/scene/rooms/c4pedrasolta.ts', import.meta.url), 'utf8');
+  const a = src.indexOf('\nconst ENSINO = ');
+  const b = src.indexOf('; // fim do ENSINO', a);
+  check(a >= 0 && b > a, 'a sala tem o bloco ENSINO');
+  const E = JSON.parse(src.slice(a + '\nconst ENSINO = '.length, b));
+  const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url), 'utf8'));
+  const CAP = Object.fromEntries((Array.isArray(LEX) ? LEX : Object.values(LEX)).map((w) => [w.id, w.cap]));
+  const coloresSala = new Set([...SALA.casas.map((c) => c.colar), ...SALA.coisas.map((c) => c.colar)]);
+  const coloresEns = new Set([...E.casas.map((c) => c.colar), ...E.coisas.map((c) => c.colar)]);
+  check([...coloresEns].every((k) => !coloresSala.has(k)), `o colar do ensino (${[...coloresEns].join(', ')}) não é de nenhuma casa nem coisa da sala (${[...coloresSala].join(', ')}): toda troca entre os dois quica, e o puzzle (seções 2 a 4) é o mesmo`);
+  check(E.casas.every((c) => !SALA.casas.some((s) => s.id === c.id)) && E.casas.every((c) => c.p[1] >= 2.0), 'as casas do ensino são outras (ids próprios) e ficam no alto (o gancho a 4,4 m: nem a cabeça nem a passagem esbarram nelas)');
+  check(!(SALA.passagens ?? []).some((p) => [...(p.vazias ?? []), ...(p.cheias ?? [])].some((id) => E.casas.some((c) => c.id === id))), 'nenhuma passagem da sala depende de uma casa do ensino (a saída fica aberta com a frase acesa ou não)');
+  const T = E.casas.map((c) => c.p);
+  check(T.every((p) => p[0] > X0 && p[0] < X1 && p[2] > SALA.zonas.T.rects[0][1] && p[2] < SALA.zonas.T.rects[0][3]), 'os dois ganchos ficam no tablado (depois da ponte: quem os vê já resolveu a sala)');
+  const comLanterna = Object.entries(E.inicio).filter(([, v]) => v === 'LANTERNA').map(([k]) => k);
+  const saida = E.casas.find((c) => c.porta === 'saida');
+  check(comLanterna.length === 1 && saida && comLanterna[0] === saida.id && E.casas.length === 2, 'no começo a lanterna está no gancho da porta de saída (a frase acesa) e o outro gancho, o da emparedada, está vazio (o lintel no escuro): a diferença à vista é só a lanterna');
+  check(Math.abs(saida.p[0] - X0) < 0.3 && Math.abs(saida.p[2] - SALA.mundo.saida.z) < 1e-6, `o gancho da saída fica em cima da porta oeste (z ${SALA.mundo.saida.z})`);
+  const palavras = Object.values(E.frases).flat();
+  check(palavras.every((w) => CAP[w] !== undefined && CAP[w] <= 1), `as frases dos lintéis usam só palavras do capítulo 1 (${[...new Set(palavras)].join(', ')})`);
+  const s2 = lerSala('c4obraparada', 'c4obraparada.ts').SALA;
+  const daS2 = new Set([...s2.coisas.map((c) => c.nome).filter(Boolean), 'pedra']);
+  check(palavras.every((w) => !daS2.has(w)) && Object.values(E.frases).every((f) => f.join(' ') !== s2.porta.frase.join(' ')), `nada da s2 está nas frases: nem a frase da porta dela, nem a pedra, nem os nomes das pedras (${[...daS2].join(', ')})`);
+  check(E.coisas.length === 1 && E.coisas[0].id === s2.coisas.find((c) => c.acesa)?.id && E.coisas[0].colar === s2.coisas.find((c) => c.acesa)?.colar, 'a coisa do ensino é a lanterna da s2 (o mesmo desenho e o mesmo colar de argola dos ganchos dela)');
+  note('a marca não atravessa salas (engine/troca.ts: «até o jogador SAIR DA SALA»; verify_troca): a lanterna da s1 não vai para a s2; o ensino não abre atalho na s2 e não muda a dedução dela (o bloco SALA da s2 não muda)');
+}
+
 console.log(fail ? '\nFALHOU' : '\nOK: Pedra Solta: a chegada ensina os dois toques (a pedra sai da fenda para um nicho); a ponte pede a mesma pedra, que dali não se vê: a marca espera o jogador atravessar. Sem a marca que espera, sem a casa vazia ou sem uma das duas pedras, não há saída; ninguém fica preso.');
 process.exit(fail ? 1 : 0);

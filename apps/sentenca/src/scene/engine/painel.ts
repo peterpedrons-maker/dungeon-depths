@@ -454,6 +454,25 @@ export function createPainel(cx: PainelCtx) {
   const pick = (x: number, y: number): PainelAlvo | null => {
     if (!cur || cur.dir !== 1 || cur.k < 0.9) return null;
     const r = cx.canvas.getBoundingClientRect();
+    if (cur.p.naTela) {
+      // (§243) as casas não estão num plano (as palavras nos espelhos dos degraus): vale a casa mais perto do toque NA TELA, até ~60% da
+      // distância dela à vizinha mais perto (o alvo é o maior possível sem ficar ambíguo)
+      const n = cur.p.alvos().length;
+      let best = -1;
+      let bd = Infinity;
+      for (let i = 0; i < n; i++) {
+        if (!scr(i, s1)) continue;
+        const d = Math.hypot(s1.x - x, s1.y - y);
+        if (d < bd) {
+          bd = d;
+          best = i;
+        }
+      }
+      if (best < 0 || !scr(best, s0)) return null;
+      let nd = 140;
+      for (let i = 0; i < n; i++) if (i !== best && scr(i, s1)) nd = Math.min(nd, s0.distanceTo(s1));
+      return bd <= nd * 0.6 ? cur.p.alvos()[best] : null;
+    }
     ndc.set(((x - r.left) / r.width) * 2 - 1, -(((y - r.top) / r.height) * 2 - 1));
     cx.camera.updateMatrixWorld();
     cx.ray.setFromCamera(ndc, cx.camera);

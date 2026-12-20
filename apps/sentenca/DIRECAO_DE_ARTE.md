@@ -121,6 +121,16 @@ Montar as salas com um kit modular, para todas parecerem **construídas**:
 - **desníveis**: degraus, plataformas, rampas.
 E quebrar a caixa: alcovas, salas em L, rotunda, fosso, claustro (as formas já combinadas em `PUZZLES_PROPOSTAS.md` §2).
 
+### 4.5b A argola = a porta que JULGA (Pedro, 20/12; `DESIGN.md` §245)
+- **Toda porta em que a Casa julga** (o jogador tem de «Tentar abrir»; se errou, a Casa recusa e a sala volta ao começo) leva **a argola**: a
+  aldrava de ferro (roseta pregada, argola pendurada, batedor embaixo), uma peça só e igual em todas (`src/scene/argola.ts`). **Porta que abre
+  sozinha** quando o puzzle está resolvido **nunca** leva argola, e a argola nunca vira enfeite em outra parede, grade ou móvel.
+- O arco de baixo da argola e o ponto do batedor são **ferro polido pela mão** (muitos bateram ali antes): um claro frio e fosco, com um fio de
+  luz própria para ler na penumbra (o escuro do capítulo 4 e o escuro da Casa). Não é o dourado da escrita acesa nem a brasa do acendível.
+- Nas portas do `buildDoor`, ela pende do pé do medalhão de ferro da laje (a runa vermelha fica onde está); numa folha clara (a laje de pedra
+  lavrada de um muro) vai com a **chapa** escura atrás; numa porta-painel, fora do painel (embaixo e do lado da fechadura), para não ler como
+  peça dele. Ela se move com a folha (sobe, desce, gira).
+
 ### 4.6 Marco e composição
 - **Cada sala tem um marco**: uma coisa única que a identifica de longe e na lembrança (a tela de pedra furada da sala 12, a cisterna, a viga do claustro, as nove colunas da sala 5).
 - **Ao entrar, o olho vai primeiro para o puzzle.** Linhas da arquitetura e a luz levam à escrita ou ao elemento principal.

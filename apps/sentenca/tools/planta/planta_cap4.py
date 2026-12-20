@@ -410,6 +410,8 @@ def rot4(d, lx, lz):
 JOGO4 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x0 x1 z0 z1, a porta, a entrada)
     '1': ('Pedra Solta', 'N', (47.0, 106.0), (-8.0, 8.0, -18.0, 0.0), ('L', -14.0), ('F', 0.25)),  # (a chegada; a porta oeste do tablado, para a s2)
     '2': ('A Obra Parada', 'N', (27.0, 94.0), (-8.0, 8.0, -22.0, 0.0), ('B', 0.0), ('R', -2.0)),  # (entra-se pelo leste, no pátio; sai-se pelo norte, no átrio)
+    '3': ('Colunas Deitadas', 'N', (22.0, 66.0), (-8.0, 8.0, -22.0, 0.0), ('B', -2.0), ('F', 5.0)),  # (§243: entra-se pelo sul, no patamar a +1; sai-se pela porta norte)
+    '4': ('A Nave', 'N', (16.0, 38.0), (-8.0, 8.0, -24.0, 0.0), ('B', -0.5), ('F', 4.0)),  # (§243: entra-se pelo sul, no patamar a +2; sai-se pela porta norte, no chão)
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.items():
     r = C4[k]

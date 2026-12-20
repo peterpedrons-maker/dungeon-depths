@@ -21,6 +21,7 @@
 // COORDENADAS: x para a direita de quem entra (o OESTE do mundo), z +2 na parede da entrada (o norte) e -8 no fundo (o sul); y 0 = o chão (-44).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
+import { argolaNaPorta } from '../argola';
 import { floorPlane, ST, stoneBox } from '../arch';
 import { patina } from '../patina';
 import { Batch } from '../peso';
@@ -102,6 +103,7 @@ export function buildC3NoFundo(ctx: Ctx): Room {
   kit.add(floorPlane(X0, X1, Z0, Z1, 0, M.floor, 2 * ST));
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: H, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: entryFrame(en.side, en.at, X0, X1, Z0, Z1) });
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: true, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: doorFrame(ex.side, ex.at, X0, X1, Z0, Z1) });
+  argolaNaPorta(door); // (§245) a argola: esta porta julga («Tentar abrir»)
   // as paredes dos lados: a colisão de sempre (a caixa atrás da rocha) e, na frente, a rocha
   for (const [x0, x1] of [[X1, X1 + 0.45], [X0 - 0.45, X0]] as const) {
     boxes.push({ min: V(x0, 0, Z0 - 0.45), max: V(x1, H, Z1 + 0.45) });

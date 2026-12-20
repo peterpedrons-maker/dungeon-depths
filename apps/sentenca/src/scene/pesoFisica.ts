@@ -375,11 +375,15 @@ const part = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: numb
   m.position.set(x, y, z);
   return m;
 };
-export function makeScale(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x: number; z: number; y?: number; left: Mass[]; right: Mass[]; locked?: boolean; bolt?: boolean; seed?: number; size?: number }): Scale {
+// (DESIGN.md §243, a s4 «A Nave» do capítulo 4) `carga(lado)`: o peso de FORA que está naquele prato agora, que a sala calcula (as pedras soltas
+// nas casas dela, que a Troca leva e traz; as presas continuam em `left`/`right`); `prof`: a meia profundidade da bandeja (padrão 0,46 m: a
+// bandeja da porta da Nave leva o gancho, o berço e o lugar do dado). E o ECO DO PESO parado na bandeja pesa 2, como o dado (a placa já contava;
+// só há eco nas salas que ecoam, e nenhuma balança dos capítulos 2 e 3 está numa delas)
+export function makeScale(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x: number; z: number; y?: number; left: Mass[]; right: Mass[]; locked?: boolean; bolt?: boolean; seed?: number; size?: number; carga?: (sd: -1 | 1) => number; prof?: number }): Scale {
   const s0 = o.size ?? 1; // (as balancinhas da 1ª metade são um pouco menores)
   const A = 0.55 * s0; // meia largura do travessão
   const TW = 0.33 * s0; // meia largura da bandeja (x)
-  const TD = 0.46; // meia profundidade da bandeja (z): o dado (0,44 m) cabe na metade da frente
+  const TD = o.prof ?? 0.46; // meia profundidade da bandeja (z): o dado (0,44 m) cabe na metade da frente
   const PAN_Y = 0.82; // o alto da bandeja com o travessão no meio
   const PIV = 1.62; // o eixo
   const THMAX = 0.24; // o quanto ele pende (o prato anda ~13 cm)
@@ -544,7 +548,18 @@ export function makeScale(kit: Kit, ctx: Ctx, B: Batch, M: PesoMats, o: { x: num
     return p.x > b.min.x - 0.1 && p.x < b.max.x + 0.1 && p.z > b.min.z - 0.1 && p.z < b.max.z + 0.1 && p.y < b.max.y + R + 0.32 && p.y > b.max.y - 0.12;
   };
   const dieSide = (): -1 | 0 | 1 => (onPan(-1) ? -1 : onPan(1) ? 1 : 0);
-  const mass = (sd: -1 | 1) => massOf(sd < 0 ? o.left : o.right) + (dieSide() === sd && ctx.die.state === 'rest' && ctx.die.face === 2 ? 2 : 0);
+  // (§243) o eco do Peso parado numa bandeja (o mesmo teste do dado, no ponto do eco)
+  const ecoSide = (): -1 | 0 | 1 => {
+    const e = ctx.eco;
+    if (!e.here || e.face !== 2) return 0;
+    for (const sd of [-1, 1] as const) {
+      const b = panBoxes[sd < 0 ? 0 : 1];
+      const p = e.pos;
+      if (p.x > b.min.x - 0.1 && p.x < b.max.x + 0.1 && p.z > b.min.z - 0.1 && p.z < b.max.z + 0.1 && p.y < b.max.y + R + 0.32 && p.y > b.max.y - 0.12) return sd;
+    }
+    return 0;
+  };
+  const mass = (sd: -1 | 1) => massOf(sd < 0 ? o.left : o.right) + (dieSide() === sd && ctx.die.state === 'rest' && ctx.die.face === 2 ? 2 : 0) + (ecoSide() === sd ? 2 : 0) + (o.carga?.(sd) ?? 0);
   const target = (): -1 | 0 | 1 => Math.sign(mass(1) - mass(-1)) as -1 | 0 | 1;
   const sockets = [{ x: o.x + A, y: y + PAN_Y, z: o.z + TD / 2, r: TW + 0.05, face: 2 as const }]; // (§184: prato, de Peso)
   const place = () => {

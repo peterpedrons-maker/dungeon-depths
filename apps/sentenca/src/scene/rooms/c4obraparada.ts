@@ -30,6 +30,7 @@ import { criaLiquen } from '../liquen';
 import { gotejo, superficie } from '../agua';
 import type { Box, Casa, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
+import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §2.2): x para o leste, z negativo para o norte, a origem no meio da parede sul; no mundo,
@@ -113,6 +114,43 @@ const NOME: Record<string, string | null> = Object.fromEntries(SALA.coisas.map((
 // com `ctx.here()`. AINDA SEM GANCHO: a conversa precisa do motor (o roteiro do gesto em textos.md §3). Fora do puzzle; força 0
 export const ECO_OBRA_PENSA = T('Ainda está construindo.', 'Still building.', 'Sigue construyendo.');
 
+// (enigmista, 20/12) O GANCHO e a LANTERNA da obra, desenhados num lugar só: a s1 usa os mesmos na porta de saída dela (o ENSINO da lanterna em cima
+// da porta, c4pedrasolta.ts), para a s2 ser a 2ª vez que o jogador vê os dois juntos.
+// O gancho: o braço que sai da parede e a curva (a argola da coisa encaixa nela); o grupo olha para +z (gire-o com a parede); o pé fica em z 0
+export function ganchoMalha(mat: THREE.Material) {
+  const g = new THREE.Group();
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.3), mat);
+  arm.position.set(0, 0.08, 0.15);
+  g.add(arm);
+  const curve = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 4, 8, Math.PI * 1.3), mat);
+  curve.position.set(0, 0.02, 0.29);
+  curve.rotation.set(0, Math.PI / 2, Math.PI * 0.85);
+  g.add(curve);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.03), mat);
+  plate.position.set(0, 0.08, 0.015);
+  g.add(plate);
+  return g;
+}
+// a lanterna (ferro e vidro, acesa e fechada): a argola em y 0, o vidro 0,33 m abaixo
+export function lanternaMalha(iron: THREE.Material) {
+  const g = new THREE.Group();
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.24), new THREE.MeshBasicMaterial({ color: 0xffc070 }));
+  glass.position.y = -0.33;
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.12, 4), iron);
+  cap.position.y = -0.08;
+  cap.rotation.y = Math.PI / 4;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 4, 8), iron);
+  ring.position.y = 0.0;
+  // (as barras da gaiola por cima do vidro)
+  for (const [bx, bz] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.44, 0.025), iron);
+    b.position.set(bx, -0.33, bz);
+    g.add(b);
+  }
+  g.add(glass, cap, ring);
+  return g;
+}
+
 export function buildC4ObraParada(ctx: Ctx): Room {
   const M = c4Mats();
   const cal = new THREE.MeshLambertMaterial({ color: 0x9c968a }); // (a argamassa fresca: cinza claro fosco, nunca o branco da escrita)
@@ -141,7 +179,8 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   solido(B, M.rock, boxes, rects, X1, 0, Z0, X1 + 0.45, PATAMAR.y, Z1, { rect: false }); // (o pé da parede leste, abaixo da entrada)
   // a ENTRADA (leste, 1 m acima do chão: o patamar) e a PORTA (norte, no átrio; o lintel com a frase)
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PATAMAR.y, h: H - PATAMAR.y, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: false, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: true, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
+  argolaNaPorta(door); // (§245) a argola: esta porta julga («Tentar abrir»)
   // O PATAMAR e a escada até o pátio
   solido(B, M.dressed, boxes, [], PATAMAR.x0, 0, PATAMAR.z0, X1, PATAMAR.y, PATAMAR.z1);
   rects.push([PATAMAR.x0, PATAMAR.z0, X1, ESCADA.z0, PATAMAR.y], [PATAMAR.x0, ESCADA.z1, X1, PATAMAR.z1, PATAMAR.y]);
@@ -256,21 +295,10 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   const hookMat = M.iron;
   for (const c of SALA.casas) {
     const [nx, nz] = NORMAL[c.id];
-    const g = new THREE.Group();
+    const g = ganchoMalha(hookMat);
     const [hx, hz] = [c.p[0] - nx * 0.15, c.p[2] - nz * 0.15]; // (o pé do gancho, na parede)
     g.position.set(hx, c.p[1], hz);
     g.rotation.y = Math.atan2(nx, nz);
-    // o braço que sai da parede e a curva do gancho (a argola da coisa encaixa nela)
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.3), hookMat);
-    arm.position.set(0, 0.08, 0.15);
-    g.add(arm);
-    const curve = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 4, 8, Math.PI * 1.3), hookMat);
-    curve.position.set(0, 0.02, 0.29);
-    curve.rotation.set(0, Math.PI / 2, Math.PI * 0.85);
-    g.add(curve);
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.03), hookMat);
-    plate.position.set(0, 0.08, 0.015);
-    g.add(plate);
     kit.group.add(g);
     hookObj[c.id] = [g];
     // (o braço do gancho, para o dado)
@@ -319,24 +347,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   const obj: Record<string, THREE.Group> = {};
   const nomeIns: { coisa: string; ins: Inscription; off: THREE.Vector3 }[] = [];
   const lampLight = kit.light(0, 0, 0, 0xffb060, 26);
-  {
-    const g = new THREE.Group();
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.24), new THREE.MeshBasicMaterial({ color: 0xffc070 }));
-    glass.position.y = -0.33;
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.12, 4), M.iron);
-    cap.position.y = -0.08;
-    cap.rotation.y = Math.PI / 4;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 4, 8), M.iron);
-    ring.position.y = 0.0;
-    // (as barras da gaiola por cima do vidro)
-    for (const [bx, bz] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]]) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.44, 0.025), M.iron);
-      b.position.set(bx, -0.33, bz);
-      g.add(b);
-    }
-    g.add(glass, cap, ring);
-    obj.LANTERNA = g;
-  }
+  obj.LANTERNA = lanternaMalha(M.iron);
   const pedra = (id: string, w: number, h: number, d: number, nome: string, size: number) => {
     const g = new THREE.Group();
     const s = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.stone);
@@ -715,8 +726,9 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.85)];
       r.push(...entrance.rects());
-      // as coisas que pendem dos ganchos (a cabeça bate nelas)
-      for (const b of Object.values(caixaDe)) if (b.min.y > -50) r.push([b.min.x, b.min.z, b.max.x, b.max.z]);
+      // as coisas que pendem dos ganchos (a cabeça bate nelas; §243: só as baixas: a lanterna no gancho do lintel, a 3,8 m, não barra mais a porta,
+      // que agora leva ao corredor da s3)
+      for (const b of Object.values(caixaDe)) if (b.min.y > -50 && b.min.y < 2.0) r.push([b.min.x, b.min.z, b.max.x, b.max.z]);
       // a grade em baixo: o plano dela (fino: quem estava no vão sai para o lado em que estava)
       if (gk < 0.6) r.push([VAO.x0, VAO.z - 0.05, VAO.x1, VAO.z + 0.05]);
       return r;

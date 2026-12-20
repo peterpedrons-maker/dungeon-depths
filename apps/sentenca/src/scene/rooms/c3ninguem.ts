@@ -24,6 +24,7 @@ import { planDoors, planPlace } from '../plan';
 import { mergeInto, rockMass } from '../rocha';
 import { ecoWalker, keyPose, makeEco, type Eco, type EcoOpts, type EcoPose } from '../ecos';
 import { makeInscription } from '../inscription';
+import { argola } from '../argola';
 import { c3Mats, vigilBrazier, type Vigil } from './c3kit';
 import { dith, pixTex } from './c3miudos';
 import { boardMat, bronzeTexture, timberMat } from './c3torre';
@@ -618,6 +619,9 @@ export function buildC3Ninguem(ctx: Ctx): Room {
       band.position.set(FX - 0.012, y, DOORZ);
       leafIn.add(band);
     }
+    // (§245) a argola: esta porta julga (a linha que chega à saída). Embaixo do painel e do lado da fechadura (longe da dobradiça e do cravo
+    // grande do começo, para não ler como peça do painel); gira junto com a folha
+    argola(leafIn, FX - 0.02, 0.665, DOORZ + 0.42, Math.PI / 2);
   }
   const folhaPorta = folha(leafG, { x0: -0.04, x1: 0.075, z0: 0.02, z1: CS.porta.w - 0.02, y0: 0, y1: CS.porta.h });
   const PG = grade(leafIn, kit.inscriptions, { W: PT.W, H: PT.H, passo: PT.passo, x: FX - 0.008, y: PT.y, z: DOORZ, nx: 1, S: PT.S as [number, number], E: PT.E as [number, number], numeros: PT.numeros, coisas: PT.coisas, seed: 830, size: 0.14 });

@@ -25,10 +25,7 @@ do corpo, uma piada contra o medo), nunca o que a sala pede nem a peça da virad
 - **Cheiro de cal fresca.** O clima. A obra parou há séculos e a cal ainda está fresca; o eco, que continua assentando, explica sem ninguém dizer.
   Nada da lanterna, da grade nem da porta.
 
-**Autos a giz (proposta; não aplicada):** s1 PRENDER (`prender`, lê-se no cap. 7; bate com «Emparedada»); s2 NOVO (`novo`, quase bate: a obra
-nova que não nasce). As duas são força 0, nenhuma é palavra de final nem diz o que fazer. Fica para quando o cenógrafo fechar as entradas e a lista
-do capítulo inteiro for feita de uma vez (para não repetir título; `CAPITULOS_4-7.md` §0 item 6). Com uma entrada em `ROOM_AUTOS`, o motor desenha
-sozinho o título em cima da entrada (`engine/world.ts`, `autosDa`).
+**Autos a giz:** aplicados com os das s3 e s4 (seção 9).
 
 ## 2. A frase do lintel da s2 · conferida, sem mudança
 
@@ -80,3 +77,73 @@ ela espera o próximo lugar calmo, como as outras.
 O roteiro (C4.0) e a ficha da s1 (`puzzles.md` §1.10) não pedem: as salas 1 a 4 ensinam a Troca sem história (F0), e o cartão «QUATRO · O Nome»
 já abre o capítulo na viagem. O «mundo novo e mais antigo» vai na legenda da s1 (seção 1), que some sozinha. O único pensamento das duas salas é o
 do eco (seção 3). **A conta:** 1 pensamento escrito, de até 9 no capítulo.
+
+## 6. Os nomes e as legendas (s3, s4) · 20/12
+
+Mesmo critério da seção 1. As chaves (`Colunas Deitadas`, `A Nave`) não mudam.
+
+| chave | nome pt | en | es | legenda pt | en | es |
+|---|---|---|---|---|---|---|
+| Colunas Deitadas (s3) | **Dominó** | Dominoes | Dominó | Ninguém varreu. | Nobody swept up. | Nadie barrió. |
+| A Nave (s4) | **Torcicolo** | Stiff Neck | Tortícolis | O teto some no escuro. | The ceiling fades into the dark. | El techo se pierde en la oscuridad. |
+
+- **Dominó:** a fileira que caiu, vista por ela como brinquedo (o fio da casa e dos brinquedos: O Parquinho, O Móbile). Lê a queda **em fila**, que
+  é uma das armadilhas da sala (a ordem da fileira dos plintos); a pilha é que manda. Como «Emparedada», o nome não ajuda e paga depois de
+  resolvida. Nada da escada, do alto, da pilha nem do nome de K. «Pega-Varetas» ficou de fora: diria a regra (tira-se o de cima primeiro). «Escada
+  para Nada» também: apontaria a escada, que é a peça.
+- **Ninguém varreu.** A voz dele, seca: o entulho deixado como caiu. Conversa com «Desculpe o Transtorno» (a obra largada). A legenda provisória
+  («Pó de pedra, ainda no ar.») repetia a ideia de coisa fresca da s2 («Cheiro de cal fresca.»).
+- **Torcicolo:** o corpo dela, de tanto olhar para cima na colunata de 10 m, o lugar de parar e olhar da 1ª metade. Não diz galeria, prato alto
+  nem eco: olhar para cima ali é inevitável.
+- **O teto some no escuro.** A provisória fica: embaixo de «Torcicolo», a causa debaixo do efeito, sem repetir.
+
+## 7. As duas frases da s3 · conferidas, sem mudança
+
+**A escada** (os 15 espelhos, de baixo para cima): `pegar pedra n3 e pedra n2 e pedra n1 e pedra n5 e abrir porta`
+· «PEGAR PEDRA TRÊS E PEDRA DOIS E PEDRA UM E PEDRA CINCO E ABRIR PORTA».
+- **Forma:** ordem, então o verbo primeiro. É a lista da Lacuna (cap. 2, «PEGAR PEDRA ▢ E PEDRA ▢ …») com «E ABRIR PORTA» no fim. Os números vêm
+  **depois** de PEDRA: são **nomes** (qual pedra), como no lintel da s2.
+- **Sem marca, de propósito** (a exceção à regra «frase de porta depois da sala 8 termina numa marca»): no capítulo da Troca, a falta da marca é a
+  mecânica (o que tem CONFIRMADO quica; o que não tem se troca), e a sala ensina isso comparando os plintos. Prepara, sem dizer, a virada do
+  altar (s17: «Nenhuma linha minha tem a marca.»). Força 0: fala de frases, não de quem escreve. Fica registrado para as próximas salas: uma ordem
+  sem marca no capítulo 4 é uma ordem que se pode trocar.
+- **Comprimento:** 15 símbolos, acima dos ~6; é a lista (uma palavra por degrau), como a da Lacuna. Nenhuma palavra desconhecida.
+
+**O boato** (parede sul): `eu contar n5 pedra e n4 porta e n0 sino boato` · «EU CONTAR CINCO PEDRA E QUATRO PORTA E ZERO SINO BOATO» (eu contei
+cinco pedras, quatro portas e nenhum sino; dizem).
+- **Forma:** fala de gente, então o sujeito primeiro (EU); os números **antes** da coisa são **quantidade**; termina na marca BOATO (não manda
+  nada). Levados para a escada, depois de PEDRA, os mesmos números viram nome: a lição de `LINGUA.md` paga sem ninguém dizer.
+- **A voz:** alguém que passou e contou tudo, a mania de contar dos condenados (as contas dela nas folhas). E erra, como boato: a sala tem uma porta
+  só, não quatro. O ZERO SINO prepara o sino mudo da cidade (s10) sem explicar.
+- **Força 0** na escada E2: um EU anônimo, velho, talhado (não a giz fresco, não na letra dela). **Para o cenógrafo:** que não pareça o giz do
+  Escrivão nem a sépia dela (se for giz, giz velho e gasto; o melhor é talhado e raso, como está).
+- **Palavras** (as duas frases e os plintos): PEGAR, PEDRA, E, ABRIR, PORTA, UM a CINCO, ZERO, CONFIRMADO, EU, CONTAR, SINO, BOATO; todas ensinadas por
+  canal forte nos caps. 1 a 3 (o verificador confere). Nenhuma nova.
+
+## 8. A pergunta q20 (EM VEZ DE, a face) · as opções do roteiro, agora definitivas
+
+Corredor s3 → s4. O glifo `trocar`; certa **em vez de** · instead of · en vez de; erradas **igual, de novo, depois** · equal, again, after · igual,
+otra vez, después (o `MEAN` já tinha as quatro).
+- **igual** e **de novo:** os glifos das faces de antes, no mesmo dado; a pergunta vira «qual face é esta?».
+- **depois:** o erro de quem viu palavras mudando de lugar numa fila e leu sequência em vez de substituição. Faz par com a q22 (SEGUIR, cap. 5),
+  onde «em vez de» é a errada.
+- De fora: **acender** (a q1, fácil de descartar) e **trocar / swap** (é o id do glifo: a armadilha seria injusta).
+
+## 9. Os autos a giz (s1 a s4) · aplicados
+
+`src/story/autos.ts`, `AUTOS_CAP4` (fora do friso da Biblioteca, como os do cap. 3: `src/story/friso.ts`). O motor desenha o título no alto da
+entrada, por dentro (`engine/world.ts`, `autosDa`).
+
+| sala | nome dela | autos | id | bate? | lê-se |
+|---|---|---|---|---|---|
+| s1 Pedra Solta | Emparedada | PRENDER | `prender` | bate | cap. 7 |
+| s2 A Obra Parada | Desculpe o Transtorno | NOVO | `novo` | quase (a obra nova que não nasce) | cap. 3 |
+| s3 Colunas Deitadas | Dominó | QUEBRAR | `quebrar` | não (ela viu um brinquedo; os autos, o que se quebrou) | cap. 6 |
+| s4 A Nave | Torcicolo | OS CONTÁVEIS | `contaveis` | não (ela sentiu o pescoço; os autos dizem de quem era o templo) | cap. 1 |
+
+Nenhum repete título do jogo (conferido contra os caps. 1 a 3), nenhum é palavra de final (NÃO, CONFIRMADO, DE NOVO, LANÇAR, PERGUNTA) nem NÓS ou
+ESQUECER, nenhum diz o que a sala pede, todos força 0. **De fora:** ÚLTIMO e PRIMEIRO (s3: entregariam a pilha, o fuste da porta é o último),
+PALAVRA (s3: diria que as peças são as palavras), GRANDE e IGUAL (s4: as pedras e as balanças), ALTAR (é da s17). Os títulos das salas 6 a 17
+entram com elas, sem repetir estes quatro.
+
+**A conta de pensamentos do capítulo:** continua 1 (o do eco da s2). As s3 e s4 não têm pensamento.

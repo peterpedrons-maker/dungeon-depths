@@ -20,6 +20,7 @@
 // A ARTE é básica e legível (o `cenografo` faz a fina): as cadeiras, os discos, as placas e as barras de ferro, os fios do olhar, as chamas de pontos.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
+import { argolaNaPorta } from '../argola';
 import { floorPlane, ST, stoneBox } from '../arch';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
@@ -156,6 +157,7 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: H, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: entryFrame(en.side, en.at, X0, X1, Z0, Z1) });
   // (a porta leva ao capítulo 4, que ainda não existe: o corredor curto atrás dela acaba na luz, como a porta do fim do capítulo 2 antes do 3; §217)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: false, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: doorFrame(ex.side, ex.at, X0, X1, Z0, Z1) });
+  argolaNaPorta(door); // (§245) a argola: esta porta julga («Tentar abrir»)
   solid(X1, 0, Z0 - 0.45, X1 + 0.45, H, Z1); // a direita (o leste)
   solid(X0 - 0.45, 0, Z0 - 0.45, X1 + 0.45, H, Z0); // a do fundo (o norte)
   // a cornija das quatro paredes (a obra; dali para cima, a rocha: o cenógrafo veste)

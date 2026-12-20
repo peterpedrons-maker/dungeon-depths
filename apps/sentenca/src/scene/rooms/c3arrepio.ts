@@ -21,6 +21,7 @@
 // COORDENADAS: x para a direita de quem entra (o LESTE do mundo), z +2 na parede da entrada (o sul) e -18 no fundo (o norte); y 0 = o chão (-28).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
+import { argolaNaPorta } from '../argola';
 import { floorPlane, ST } from '../arch';
 import { Batch, perMeter } from '../peso';
 import { makeBrazier } from '../brazier';
@@ -179,6 +180,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
   }
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: H, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: entryFrame(en.side, en.at, X0, X1, Z0, Z1) });
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: true, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: doorFrame(ex.side, ex.at, X0, X1, Z0, Z1) });
+  argolaNaPorta(door); // (§245) a argola: esta porta julga («Tentar abrir»)
   solid(X1, 0, Z0 - 0.45, X1 + 0.45, H, Z1); // a parede leste
   // a parede OESTE é a borda da fenda: o parapeito e os pilares até o teto, aberto entre eles (do outro lado, a Varanda)
   solid(X0 - 0.4, 0, Z0, X0, 1.05, Z1, M.dressed);

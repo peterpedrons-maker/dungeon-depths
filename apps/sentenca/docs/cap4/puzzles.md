@@ -6,6 +6,20 @@
 > OK e leem os blocos SALA daqui até as salas existirem. O que cada uma pede de motor: §3.10 (a casa de palavra e a lousa-painel nas inscrições) e
 > §4.10 (a balança que lê o peso das casas e o eco do Peso). Nada muda na planta.
 
+> **20/12, por último: o ENSINO da lanterna em cima da porta, na s1 (pedido do Pedro, jogando a s2: «difícil de entender» que a lanterna vai em
+> cima da porta).** No tablado da Pedra Solta: a porta de saída com a lanterna da obra num gancho em cima e a frase do lintel acesa, e uma porta
+> emparedada com o gancho vazio e o lintel no escuro; os dois ganchos são casas de argola (§1.12). Fora do puzzle (o colar o isola), sem nada da s2;
+> a solução, a sorte e a régua das duas salas não mudam. `verify_c4_pedrasolta` (seção 6) e `verify_c4_obraparada` (seção 4b) conferem.
+
+| > **20/12, depois: as duas NO JOGO (só com `?cap4=1`; DESIGN.md §243).** `rooms/c4colunasdeitadas.ts` e `rooms/c4nave.ts`, graybox com colisão,
+> ligadas à s2 e entre si (a q20 no corredor). Os blocos SALA moram agora nas salas, e os verificadores leem de lá (os dois dão OK). **Uma mudança
+> no bloco da s4:** a colunata sem o par da cruz (z -13), onde a balança alta pende (os pratos dela ficavam dentro das colunas; o verificador não
+> usa a colunata). Do resto, só desenho (nenhum ponto de casa mudou no bloco; §243.3): na s4, as casas da balança da porta lado a lado (o gancho
+> no meio, o berço por fora, o dado por dentro: atrás do gancho, o berço sumia da vista do chão) e o gancho do prato oeste da alta embaixo dele; na
+> s3, a escada em três painéis de cinco degraus, com o toque escolhido na tela (as palavras não estão num plano). O motor: `trocaPalavras`
+> (inscription.ts), o `naTela` da lousa-painel, a `makeScale` com `carga` e o eco do Peso na bandeja. Testadas no navegador: as duas soluções e o
+> erro típico de cada uma.
+
 | | s3 · Colunas Deitadas (-64 · 16 × 22) | s4 · A Nave (-66 · 16 × 24, pé-direito 10) |
 |---|---|---|
 | a planta pede | só língua: trocar palavras de uma frase talhada | Troca + Peso + Eco, já difícil |
@@ -166,16 +180,18 @@ mais curto tem 8 ações; os 16 caminhos mínimos têm a mesma ideia.)
 - o explorador que mapeia os estados (o melhor testador que não lê) ~1.600 ações, **~1,5 h (15 vezes)**.
 
 ### 1.6 Palavras
-Nenhuma exigida, nenhuma frase. O glifo EM VEZ DE da face acende quando a 1ª troca acontece (o ensino de glifo do motor, como o DE NOVO no 1º
-eco). Para o `tools/verify_c4_vocabulario.mjs`, quando o capítulo 4 tiver salas: `{ sala: 's1 Pedra Solta', mostra: [...m('efeito', 'trocar')],
-exige: [] }`.
+Nenhuma exigida. O glifo EM VEZ DE da face acende quando a 1ª troca acontece (o ensino de glifo do motor, como o DE NOVO no 1º
+eco). As duas frases do ensino (§1.12), fora do puzzle e nunca exigidas: «PORTA ABRIR CONFIRMADO» (a saída) e «PORTA ESCURO» (a emparedada, só
+com a lanterna em cima), palavras do capítulo 1. Para o `tools/verify_c4_vocabulario.mjs`, quando o capítulo 4 tiver salas: `{ sala: 's1 Pedra
+Solta', mostra: [...m('efeito', 'trocar'), ...m('frase', 'porta', 'abrir', 'conf', 'escuro')], exige: [] }`.
 
 ### 1.7 O que se vê de onde
 - **Da chegada:** a pedra na fenda, os dois berços vazios (o colar à vista), a cabine atrás. Com a fenda aberta, só o penedo (de propósito).
 - **Do chão de rocha:** o fosso de parede a parede, os dois buracos da passarela (o colar quadrado), o tablado, a pedra no berço da beira, o
   tambor na base de coluna, os berços vazios (a1, a2) e o encaixe redondo vazio (r2), a porta do oeste lá no fundo. **Não** a chegada.
 - **Da passarela e do tablado:** o mesmo, e o chão de rocha de volta (do tablado se alcançam todas as pedras: quem desfizer a ponte depois de
-  passar a refaz dali).
+  passar a refaz dali). **E o ensino (§1.12):** de quem pisa no tablado, à esquerda, a porta de saída com a lanterna em cima e a frase acesa (a
+  única luz quente do tablado, que chama para a saída); em frente, a porta emparedada, o mesmo arco, o gancho vazio, o lintel no escuro.
 
 ### 1.8 O orçamento (planta §7)
 A s1 não tem gema, furo, folha, eco nem pergunta: é a chegada (a viagem e o cartão «QUATRO · O Nome» são da passagem P, do motor). **Força 0**
@@ -186,8 +202,8 @@ para o Escrivão. **No corredor s1 → s2** (os 4 m da y 92 do mundo, da porta o
 - **Tipo:** introdução da face (a 1ª da Troca).
 - **A ideia (I = 2):** caem «as duas casas têm de estar à vista ao mesmo tempo» e «trocar pede duas coisas»; o uso novo: a pedra que fechava o
   caminho é a que faz a ponte.
-- **Obviedade (O = 2):** (a) papel: não (não há texto); (b) toda peça como parece: não (o obstáculo da chegada é a pedra que falta); (c) regra
-  escrita: nenhuma; (d) «qual combinação?»: não, é um caminho.
+- **Obviedade (O = 2):** (a) papel: não (o puzzle não tem texto; as frases do ensino ficam no tablado, depois da ponte, e não falam da sala);
+  (b) toda peça como parece: não (o obstáculo da chegada é a pedra que falta); (c) regra escrita: nenhuma; (d) «qual combinação?»: não, é um caminho.
 - **Interação (M = 1)** (uma mecânica, um recurso para dois usos) · **Informação (Inf = 2)** (de nenhum ponto se veem juntas a pedra da chegada e
   a passarela).
 - **A sorte (L1):** sala de espaço; p1 (o plano de 8) 1 em ~285 mil; T ideal (o explorador) ~1,5 h.
@@ -275,6 +291,41 @@ para o Escrivão. **No corredor s1 → s2** (os 4 m da y 92 do mundo, da porta o
   "rocha": "a rocha bruta enche o canto sudoeste (x -8 a -1,6, z 0 a -5,8) e os esporões em volta da chegada (até z -5,8); o penedo fica no chão de rocha, na boca leste da fenda"
 }
 ```
+
+
+### 1.12 O ensino da lanterna em cima da porta (para a s2; fora do puzzle desta sala) · o bloco `ENSINO` da sala
+**Por quê** (Pedro, 20/12, jogando a s2): «me pareceu difícil de entender» que a lanterna vai para o gancho em cima da porta; «o jogo tem que exibir
+algo que dê essa ideia ao jogador, uma porta anterior com uma luz dessas acima». É ensino do mundo, como os glifos: mostra o arranjo, não a s2.
+
+**Onde e por quê ali:** no tablado da s1, a última coisa antes da s2 e a primeira coisa que se vê depois de resolver a sala (quem chega ao tablado
+já resolveu: o ensino não pesa no puzzle dela). Não no corredor (é do motor e tem a q19) nem no pátio da s2 (qualquer 2ª lanterna ou gancho lá
+mudaria o puzzle dela).
+
+**As peças (o mínimo):**
+- a **porta de saída** (oeste, z -14): o gancho **L1** em cima (4,4 m; o mesmo gancho da s2) com a **lanterna da obra** (a mesma da s2, com a
+  mesma luz) e, embaixo dela, a frase do lintel **acesa**: «PORTA ABRIR CONFIRMADO» (a porta está aberta: é verdade);
+- a **porta emparedada** (no meio da parede norte do tablado, de frente para quem sai da passarela): o mesmo arco das portas, o vão tapado de pedra
+  bruta, a verga, o gancho **L2** vazio em cima, e o lintel **no escuro** (a frase está talhada e não se vê, como a do átrio da s2): «PORTA
+  ESCURO», que só aparece com a lanterna em cima.
+- Os dois ganchos são **casas de argola** (no capítulo 4, todo gancho é casa): quem troca a lanterna de gancho vê, à vista, a frase da saída
+  apagar e a da emparedada aparecer (~0,5 s, como na s2). Não é preciso fazer: a diferença à vista já é a lição (mesma porta, mesma frase talhada;
+  com a lanterna, lê-se; sem, não).
+
+**O que ele NÃO faz** (o verificador confere, `verify_c4_pedrasolta` seção 6 e `verify_c4_obraparada` seção 4b): não mexe no puzzle da s1 (nenhuma
+casa nem coisa do bloco SALA é de argola: toda troca entre os dois quica, e a marca, se ficar no gancho, desfaz-se tocando-o de novo); a saída fica
+aberta com a frase acesa ou não (nenhuma passagem depende dele); não leva nada para a s2 (a marca não atravessa salas); não entrega a s2 (nenhuma
+palavra das pedras dela, nem a frase da porta dela; só palavras do capítulo 1). O que ele tira da s2 é só «onde a lanterna vai»; a frase lida, a
+DOIS que é o contrapeso, o peso que vai junto, o lado da troca e a luz primeiro continuam sendo da s2.
+
+**Para os outros:** o `cenografo` (a arte fina da emparedada; o gancho vazio tem de se ler no escuro, aqui e no átrio da s2: hoje, do pé do
+tablado, ele quase não se vê); o `narrador` (as duas frases são propostas: têm de continuar curtas, verdadeiras, com palavras do capítulo 1 e sem
+nada da s2; a da saída não pode prometer que a frase abre a porta, porque a saída fica aberta sempre).
+
+```json
+{"casas": [{"id": "L1", "colar": "argola", "p": [-7.8, 4.4, -14.0], "porta": "saida"}, {"id": "L2", "colar": "argola", "p": [0.0, 4.4, -17.55], "porta": "emparedada"}],
+ "coisas": [{"id": "LANTERNA", "colar": "argola"}], "inicio": {"L1": "LANTERNA"}, "frases": {"L1": ["porta", "abrir", "conf"], "L2": ["porta", "escuro"]}}
+```
+(resumo; o bloco que vale é o `const ENSINO` de `src/scene/rooms/c4pedrasolta.ts`)
 
 ---
 
@@ -386,6 +437,9 @@ palavra nova. Para o `tools/verify_c4_vocabulario.mjs`: `{ sala: 's2 A Obra Para
   verificador confere as duas coisas).
 - **Do átrio:** a porta, o gancho H, o gancho da porta com a corrente correndo pela parede até ela (a pedra UM nele), o gancho C1; pela grade do
   anteparo, o vão e o monte. **Não** o contrapeso (ele fica na face do pátio da fachada).
+- **Antes da sala (o ensino, §1.12; 20/12, pedido do Pedro):** no tablado da s1, o jogador já viu o mesmo arranjo do lintel daqui: uma porta com a
+  lanterna da obra num gancho em cima e a frase acesa, e outra com o gancho vazio e o lintel no escuro. Daqui do pátio, o lintel escuro e o gancho
+  vazio do átrio, com a lanterna no andaime, são o arranjo que ele reconhece.
 
 ### 2.8 O orçamento (planta §7)
 - **O eco da obra parada (C4.1)**, no pátio, como cenário (força 0; nunca fala do Escrivão). A conversa pelo giz vale: escrever perto dele, ele lê e
@@ -400,6 +454,8 @@ palavra nova. Para o `tools/verify_c4_vocabulario.mjs`: `{ sala: 's2 A Obra Para
 - **Obviedade (O = 2):** (a) papel: não (a frase diz QUAL pedra, não como); (b) toda peça como parece: não (a pedra que a porta pede é a que segura
   a grade); (c) regra escrita: não; (d) «qual combinação?»: não, é uma ordem e um lado.
 - **Interação (M = 2)** (a Troca muda o Peso, a grade, e a luz, a frase) · **Informação (Inf = 2)** (a frase só se lê com a lanterna no lintel).
+- **Com o ensino da s1 (§1.12):** «onde a lanterna vai» passa a ser ensinado antes (o mundo mostra o arranjo, como um glifo); a nota fica a mesma:
+  a ideia que sobra (I 3) é a do peso que vai com a pedra e a do lado da troca, e a ordem (a luz antes da DOIS) continua sendo deduzida aqui.
 - **A sorte (L1):** p1 (o plano de 8) 1 em ~324 mil; T ideal (o explorador) ~9 h.
 - **L2:** só «sim» ou «não» na porta; o mundo mostra o resto (a grade cai, a frase acende). **L3:** «Tentar abrir»; volta tudo (as quatro coisas
   nos ganchos, a marca), e o jogador volta ao pátio.

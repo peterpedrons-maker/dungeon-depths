@@ -2183,7 +2183,13 @@ num dos três pratos.
   toca a pedra (de perto da cabine, ele batia na quina e voltava). Resolvida, a passarela fica inteira e a fenda aberta: do tablado se volta à
   chegada e à cabine.
 - **Custo de chutar:** o plano ao acaso de 8 ações sai 1 vez em ~285 mil; o explorador que mapeia os estados ~1,5 h (15 vezes o pensar, ~6 min).
-- **Palavras:** nenhuma.
+- **Palavras:** nenhuma exigida.
+- **O ensino da lanterna em cima da porta** (enigmista, 20/12; pedido do Pedro, que achou difícil entender na s2 que a lanterna vai em cima da
+  porta; fora do puzzle desta sala): no tablado, a **porta de saída** (oeste) tem a lanterna da obra (a mesma da s2) num gancho em cima e, embaixo
+  dela, a frase do lintel **acesa** («PORTA ABRIR CONFIRMADO»); no meio da parede norte, uma **porta emparedada** com o mesmo arco, o gancho
+  **vazio** e o lintel no escuro. Os dois ganchos são casas de argola: quem troca a lanterna de gancho vê a frase da saída apagar e a da
+  emparedada aparecer («PORTA ESCURO»). Não mexe no puzzle (nada da sala é de argola: o colar faz quicar) e a saída fica aberta com a frase acesa
+  ou não; a marca não vai para a s2. As duas frases são propostas (o narrador revisa).
 
 ### Sala 63 (cap. 4, s2) — A Obra Parada — introdução 2 da Troca: o estado vai junto (`tools/verify_c4_obraparada.mjs`; `rooms/c4obraparada.ts`; DESIGN.md §240)
 - **A sala:** o pátio de uma obra parada (o eco que assenta pedras num muro que nunca sobe, no canto) diante da fachada do templo. No vão da fachada,
@@ -2207,14 +2213,19 @@ num dos três pratos.
 - **Custo de chutar:** o plano ao acaso de 8 ações abre 1 vez em ~324 mil; o explorador ~9 h (61 vezes o pensar, ~9 min); quem leu a frase e não
   pensa no lado tem 1 chance em 2 (o elo fraco).
 - **Palavras:** exige PEDRA, DOIS, ABRIR, PORTA e CONFIRMADO (caps. 1 e 2); os nomes nas pedras são rótulos. A frase é proposta (o narrador revisa).
+- **O ensino antes** (enigmista, 20/12): na Pedra Solta (Sala 62), o jogador já viu uma porta com essa lanterna num gancho em cima e a frase do
+  lintel acesa por ela, e outra porta com o gancho vazio e o lintel no escuro. Aqui ele reconhece o arranjo (o lintel escuro, o gancho vazio, a
+  lanterna no pátio). O ensino só diz ONDE a lanterna vai; o resto da sala (a DOIS é o contrapeso, o peso vai com ela, o lado da troca, a luz
+  primeiro) continua sendo daqui. A solução e o custo de chutar não mudam.
 
-### Sala 64 (cap. 4, s3) — Colunas Deitadas — PROJETO (ainda não está no jogo) · só língua · faixa 3 (`tools/verify_c4_colunasdeitadas.mjs`; `docs/cap4/puzzles.md` §3)
+### Sala 64 (cap. 4, s3) — Colunas Deitadas — só língua · faixa 3 (`tools/verify_c4_colunasdeitadas.mjs`; `rooms/c4colunasdeitadas.ts`; `docs/cap4/puzzles.md` §3; DESIGN.md §243; só com `?cap4=1`)
 - **A sala:** a fileira oeste da colunata caiu: os quatro fustes ficaram uns sobre os outros num monte junto da porta de saída, e o de baixo, **K**,
   atravessa o vão dela. Cada plinto, no lugar, tem o nome talhado: UM, QUATRO e TRÊS com CONFIRMADO; o de K, um remendo de pedra crua, só «DOIS», sem
   a marca. A coluna da fileira leste, **S** («DOIS CONFIRMADO»), caiu para baixo da escada e a escora. A **escada** sobe pela parede leste e acaba na
   rocha; nos 15 degraus, de baixo para cima, a ordem da porta: «PEGAR PEDRA TRÊS E PEDRA DOIS E PEDRA UM E PEDRA CINCO E ABRIR PORTA». Na parede sul,
   um boato: «EU CONTAR CINCO PEDRA E QUATRO PORTA E ZERO SINO BOATO». As palavras sem CONFIRMADO são casas da Troca (palavra com palavra da mesma
-  família, pela lousa-painel).
+  família, pela lousa-painel: «Tocar a frase» diante do boato ou de um trecho de cinco degraus; o toque leva o dado até a palavra, e a marca
+  feita num painel espera o toque noutro).
 - **O julgamento:** «Tentar abrir» a porta: a Casa faz a ordem da escada, **na ordem e inteira ou nada** (a regra da Lacuna): ergue cada pedra
   nomeada pelas correntes da colunata (o nome tem de nomear uma só, e ela não pode ter outro fuste em cima) e abre a porta. Errado: nada se mexe; o
   escuro, as palavras voltam ao começo.
@@ -2234,10 +2245,11 @@ num dos três pratos.
 - **Palavras:** exige PEGAR (a Lacuna), PEDRA, E, ABRIR, PORTA, UM a CINCO e CONFIRMADO. As frases são propostas (o narrador revisa). Depois dela, no
   corredor, a pergunta q20 (EM VEZ DE).
 
-### Sala 65 (cap. 4, s4) — A Nave — PROJETO (ainda não está no jogo) · Troca + Peso + Eco · faixa 3 (`tools/verify_c4_nave.mjs`; `docs/cap4/puzzles.md` §4)
+### Sala 65 (cap. 4, s4) — A Nave — Troca + Peso + Eco · faixa 3 (`tools/verify_c4_nave.mjs`; `rooms/c4nave.ts`; `docs/cap4/puzzles.md` §4; DESIGN.md §243; só com `?cap4=1`)
 - **A sala:** a nave do templo, com duas fileiras de colunas de 10 m e uma galeria por cima da nave lateral do leste. Duas balanças **travadas**:
   a **alta**, pendurada da abóbada (o prato oeste, a 4,4 m, com duas GRANDES presas e um gancho que só se toca de baixo; o prato leste, rente ao
-  parapeito da galeria, pequeno, com um berço só) e a **da porta**, no chão (cada prato com um gancho e um berço; no leste, 3 presas). Pedras soltas
+  parapeito da galeria, pequeno, com um berço só; o gancho do prato oeste fica embaixo dele) e a **da porta**, no chão (cada prato com um gancho
+  no alto, um berço do lado de fora e o lugar do dado do lado de dentro; no leste, 3 presas). Pedras soltas
   de argola (para ganchos) e quadradas (para berços), GRANDES (2) e PEQUENAS (1); **todo gancho de argola da sala tem pedra**. No começo, as GRANDES
   soltas estão na balança alta. O dado de Peso não sobe até o prato alto: só se põe nele da galeria.
 - **O julgamento:** «Tentar abrir» a porta solta as duas balanças; abre se as duas ficam no meio. Errado: elas não pendem; o escuro, tudo volta

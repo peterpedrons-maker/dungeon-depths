@@ -9,10 +9,13 @@
 // A SOLUÇÃO (PUZZLES.md): na chegada, a face EM VEZ DE: tocar a pedra da fenda e um berço vazio (a fenda abre); tocar a pedra no berço (o ✕ fica
 // nela); atravessar a fenda, contornar o penedo; tocar um buraco da passarela (a pedra aparece nele); tocar a pedra do berço da beira do tablado
 // e o outro buraco; atravessar; a porta oeste. Sala de ESPAÇO: sem julgamento nem recusa; cair no fosso volta à chegada com a sala como está.
-// O GRAYBOX: a arte fina é do `cenografo` (o colar tem de se ler de longe); sem texto nenhum (a planta não pede). A luz é o brilho mineral (o
+// O GRAYBOX: a arte fina é do `cenografo` (o colar tem de se ler de longe); o puzzle não tem texto (a planta não pede). No tablado, fora do puzzle,
+// o ENSINO da lanterna em cima da porta para a s2 (o bloco ENSINO; docs/cap4/puzzles.md §1.12): as duas frases de lintel da sala são dele. A luz é o brilho mineral (o
 // verde-cobre do capítulo) e a lanterna da cabine; nada de braseiro (todo braseiro fixo do capítulo 4 é casa de fogo, e a sala não é para isso).
 import * as THREE from 'three';
-import { buildDoor, doorFrame, Kit } from '../kit';
+import { ARCH_TOP, buildDoor, DH, doorFrame, DW, Kit } from '../kit';
+import type { Inscription } from '../inscription';
+import { ganchoMalha, lanternaMalha } from './c4obraparada';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { aguaDeitada, c4Mats, colarChao, colarNicho, colarRedondo, entulho, estalactite, pedraQuadrada, pilastra, rochaComNicho, solido, tambor, topoPartido } from './c4kit';
@@ -94,6 +97,26 @@ const SALA = {
   "mundo": {"origem": [47.0, 106.0], "nota": "x do mundo = 47 + x; y do mundo = 106 + z (planta_cap4.py: a sala 1 em x 39 a 55, y 88 a 106)", "entrada": {"parede": "S", "x": 0.25, "de": "a cabine (o poço P, 4,25 m ao sul)"}, "saida": {"parede": "W", "z": -14.0, "para": "a s2 (y 92 do mundo)"}},
   "rocha": "a rocha bruta enche o canto sudoeste (x -8 a -1,6, z 0 a -5,8) e os esporões em volta da chegada (até z -5,8); o penedo fica no chão de rocha, na boca leste da fenda"
 }; // fim da SALA
+
+// ── O ENSINO DA LANTERNA EM CIMA DA PORTA (enigmista, 20/12; docs/cap4/puzzles.md §1.12; o verificador LÊ este bloco: JSON puro até `; // fim do
+// ENSINO`). Pedido do Pedro (jogando a s2): o jogador tem de ter VISTO, antes da s2, uma porta com a lanterna num gancho em cima e a frase do lintel
+// acesa por ela. No tablado: a PORTA DE SAÍDA (oeste) com a lanterna da obra no gancho e a frase acesa; a PORTA EMPAREDADA (norte, no meio), o mesmo
+// arco, com o gancho vazio e o lintel no escuro (a frase existe e não se vê). Os dois ganchos são casas de ARGOLA (como todo gancho do capítulo): quem
+// troca a lanterna de gancho vê uma frase apagar e a outra aparecer. FORA DO PUZZLE da sala: nenhuma coisa nem casa do bloco SALA é de argola (o
+// colar não deixa trocar com elas), e a saída fica aberta com a frase acesa ou não. A frase da s2 e o que a s2 pede não aparecem aqui.
+// (L1: o gancho em cima da porta de saída, oeste, sobre a frase do lintel; L2: o da porta emparedada, no meio do norte do tablado; a LANTERNA: a da
+// obra, a mesma da s2, acesa e fechada. `n` = para onde a parede olha)
+const ENSINO = {
+  "casas": [
+    {"id": "L1", "especie": "coisa", "colar": "argola", "p": [-7.8, 4.4, -14.0], "n": [1, 0], "porta": "saida"},
+    {"id": "L2", "especie": "coisa", "colar": "argola", "p": [0.0, 4.4, -17.55], "n": [0, 1], "porta": "emparedada"}
+  ],
+  "coisas": [{"id": "LANTERNA", "colar": "argola"}],
+  "inicio": {"L1": "LANTERNA"},
+  "frases": {"L1": ["porta", "abrir", "conf"], "L2": ["porta", "escuro"]},
+  "fraseY": 3.22,
+  "emparedada": {"x": 0.0}
+}; // fim do ENSINO
 
 const { X0, X1, Z0, Z1 } = SALA.caixa;
 const H = 7; // o teto (a planta: o chão a -62, o teto a -55)
@@ -260,6 +283,91 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
   // ══ A PORTA (oeste do tablado, para a s2: sala de espaço, aberta desde o começo) ══
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: true, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: doorFrame('L', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   door.setOpen(1);
+
+  // ══ O ENSINO (fora do puzzle; o bloco ENSINO, acima): a porta de saída com a LANTERNA da obra no gancho de cima e a frase do lintel acesa; a PORTA
+  // EMPAREDADA do tablado, igual, com o gancho vazio e o lintel no escuro. A frase só aparece com a lanterna em cima (como na s2) ══
+  const FZ_T = Z0 + 0.25; // (a face da parede de cantaria do tablado; a mesma da arte, abaixo)
+  {
+    // a porta emparedada: o mesmo arco das portas (o aro de pedra lavrada, a pedra da chave) e o vão tapado de pedra bruta, 0,2 m para dentro; a
+    // verga lisa em cima tapa o trecho em que a cornija caiu (a frase fica nela)
+    const ax = ENSINO.emparedada.x;
+    const R2 = DW + 0.3;
+    const aro = new THREE.Shape();
+    aro.moveTo(-R2, 0);
+    aro.lineTo(-R2, DH);
+    aro.absarc(0, DH, R2, Math.PI, 0, true);
+    aro.lineTo(R2, 0);
+    aro.lineTo(DW, 0);
+    aro.lineTo(DW, DH);
+    aro.absarc(0, DH, DW, 0, Math.PI, false);
+    aro.lineTo(-DW, 0);
+    aro.closePath();
+    const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(aro, { depth: 0.3, bevelEnabled: false, curveSegments: 12 }), M.dressed);
+    rm.position.set(ax, 0, FZ_T);
+    kit.add(rm);
+    const vao = new THREE.Shape();
+    vao.moveTo(-DW, 0);
+    vao.lineTo(-DW, DH);
+    vao.absarc(0, DH, DW, Math.PI, 0, true);
+    vao.lineTo(DW, 0);
+    vao.closePath();
+    const tm = new THREE.Mesh(new THREE.ExtrudeGeometry(vao, { depth: 0.1, bevelEnabled: false, curveSegments: 12 }), M.rock);
+    tm.position.set(ax, 0, FZ_T);
+    kit.add(tm);
+    B.stone(0.4, 0.38, 0.34, M.dressed, ax, ARCH_TOP + 0.15, FZ_T + 0.17);
+    B.stone(1.9, 0.5, 0.06, M.dressed, ax, ENSINO.fraseY, FZ_T - 0.02);
+    rects.push([ax - R2, FZ_T, ax + R2, FZ_T + 0.3]);
+    boxes.push({ min: V(ax - R2, 0, FZ_T), max: V(ax + R2, ARCH_TOP + 0.34, FZ_T + 0.34) });
+  }
+  // os dois ganchos (os da s2), a lanterna (a da s2, com a luz dela) e as duas frases (escondidas: aparecem com a lanterna em cima)
+  const ganchoL: Record<string, THREE.Object3D> = {};
+  const fraseL: Record<string, Inscription> = {};
+  ENSINO.casas.forEach((c, k) => {
+    const [nx, nz] = c.n;
+    const g = ganchoMalha(M.iron);
+    const [hx, hz] = [c.p[0] - nx * 0.15, c.p[2] - nz * 0.15];
+    g.position.set(hx, c.p[1], hz);
+    g.rotation.y = Math.atan2(nx, nz);
+    kit.group.add(g);
+    ganchoL[c.id] = g;
+    const [ex, ez] = [hx + nx * 0.36, hz + nz * 0.36];
+    boxes.push({ min: V(Math.min(hx, ex) - 0.05, c.p[1] - 0.1, Math.min(hz, ez) - 0.05), max: V(Math.max(hx, ex) + 0.05, c.p[1] + 0.2, Math.max(hz, ez) + 0.05) });
+    const words = (ENSINO.frases as Record<string, string[]>)[c.id];
+    fraseL[c.id] = kit.inscribe({ words, x: c.p[0] - nx * 0.17, y: ENSINO.fraseY, z: c.p[2] - nz * 0.17, nx, nz, size: 0.3, hidden: true, plaque: true, age: 0.35, seed: 4160 + k });
+  });
+  const lanterna = lanternaMalha(M.iron);
+  kit.group.add(lanterna);
+  const luzL = kit.light(0, 0, 0, 0xffb060, 26);
+  const caixaL: Box = { min: V(0, -99, 0), max: V(0, -99, 0) }; // (a caixa da lanterna, para o dado; anda com ela)
+  const emL: Record<string, string | null> = {};
+  const lidoL: Record<string, number> = {};
+  const aplicaL = () => {
+    const c = ENSINO.casas.find((q) => emL[q.id] === 'LANTERNA');
+    lanterna.visible = !!c;
+    if (!c) {
+      caixaL.min.set(0, -99, 0);
+      caixaL.max.set(0, -99, 0);
+      return;
+    }
+    const [nx, nz] = c.n;
+    const w = V(c.p[0] + nx * 0.14, c.p[1], c.p[2] + nz * 0.14);
+    lanterna.position.copy(w);
+    lanterna.rotation.y = Math.atan2(nx, nz);
+    caixaL.min.set(w.x - 0.17, w.y - 0.56, w.z - 0.17);
+    caixaL.max.set(w.x + 0.17, w.y + 0.02, w.z + 0.17);
+    luzL.pos.set(w.x + nx * 0.2, w.y - 0.33, w.z + nz * 0.2);
+  };
+  const setLidoL = (id: string, k: number) => {
+    lidoL[id] = k;
+    const f = fraseL[id];
+    f.panels.forEach((_, i) => f.setReveal(i, k));
+    f.hidden = k < 0.5;
+  };
+  const inicioL = () => {
+    for (const c of ENSINO.casas) emL[c.id] = (ENSINO.inicio as Record<string, string>)[c.id] ?? null;
+    aplicaL();
+    for (const c of ENSINO.casas) setLidoL(c.id, emL[c.id] === 'LANTERNA' ? 1 : 0);
+  };
 
   // ══ A ARTE (cenógrafo, 20/12; DESIGN.md §241) ═══════════════════════════════════════════════════════════════════════════════════════════
   // O LUGAR: uma câmara de rocha em que o templo antigo aflora pela primeira vez. A chegada e o chão de rocha são caverna (rocha bruta, seca no
@@ -457,6 +565,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
   const poeInicio = () => {
     for (const c of SALA.casas) em[c.id] = (SALA.inicio.em as Record<string, string>)[c.id] ?? null;
     aplica();
+    inicioL();
     falling = false;
   };
   poeInicio();
@@ -487,6 +596,20 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
       corpo: () => (em[c.id] ? [obj[em[c.id]!]] : []),
     };
   });
+  // (o ensino) os dois ganchos de argola: o alvo é o gancho e a lanterna que pende nele, como na s2
+  for (const c of ENSINO.casas) {
+    const [nx, nz] = c.n;
+    const [wx, wz] = [c.p[0] + nx * 0.14, c.p[2] + nz * 0.14];
+    casas.push({
+      id: c.id,
+      especie: 'coisa',
+      colar: c.colar,
+      ponto: V(wx, c.p[1] - 0.3, wz),
+      caixa: [wx - 0.42, c.p[1] - 0.9, wz - 0.42, wx + 0.42, c.p[1] + 0.22, wz + 0.42],
+      conteudo: () => emL[c.id] ?? null,
+      corpo: () => [ganchoL[c.id], ...(emL[c.id] ? [lanterna] : [])],
+    });
+  }
 
   // o chão: o fosso, menos os buracos da passarela que têm pedra
   const groundY = (x: number, z: number) => {
@@ -497,7 +620,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     return 0;
   };
 
-  const estado = () => ({ em: { ...em }, resolvida: solved });
+  const estado = () => ({ em: { ...em }, ensino: { ...emL }, resolvida: solved });
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__pedrasolta = estado;
 
   return {
@@ -519,12 +642,20 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#040605', near: 9, far: 30 },
     ambient: { color: 0x3c4a46, intensity: 1.0 },
-    boxes: [...boxes, ...Object.values(caixaDe), ...kit.boxes],
+    boxes: [...boxes, ...Object.values(caixaDe), caixaL, ...kit.boxes],
     ambience: { size: 0.8, drips: [{ x: 6.2, y: 0, z: -6.4 }, { x: -4.0, y: 0, z: -16.5 }] },
     // (a auto-mira de longe: o arremesso da Troca alcança longe, e as casas são alvos grandes; o `raio` do motor, 3,2 m, é o do posicionar)
     autoAim: { raio: 6.5 },
     casas: () => casas,
     trocar(a, b) {
+      // (o ensino: só entre os dois ganchos de argola; o colar não deixa uma casa dele trocar com uma do bloco SALA)
+      if (a in emL || b in emL) {
+        const y = emL[a] ?? null;
+        emL[a] = emL[b] ?? null;
+        emL[b] = y;
+        aplicaL();
+        return { a: emL[a] ? [lanterna] : [], b: emL[b] ? [lanterna] : [] };
+      }
       const x = em[a] ?? null;
       em[a] = em[b] ?? null;
       em[b] = x;
@@ -566,6 +697,12 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
       agua.update();
       gFosso.update(t);
       gSeco.update(t);
+      // (o ensino) a frase de cada lintel acende com a lanterna no gancho de cima (~0,5 s) e apaga quando ela sai (como na s2)
+      for (const c of ENSINO.casas) {
+        const alvo = emL[c.id] === 'LANTERNA' ? 1 : 0;
+        const k = lidoL[c.id];
+        if (alvo !== k) setLidoL(c.id, alvo > k ? Math.min(1, k + dt / 0.5) : Math.max(0, k - dt / 0.3));
+      }
       if (!ctx.here()) return;
       const p = ctx.player.pos;
       // A QUEDA no fosso (um passo na passarela incompleta): o escuro e a volta à chegada; a sala fica como está (a marca também: §M.3)
@@ -596,6 +733,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
       em.h2 = 'P2';
       em.r1 = 'TAMBOR';
       aplica();
+      inicioL();
       solved = true;
     },
     isSolved: () => solved,

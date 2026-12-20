@@ -24,6 +24,7 @@ import { Batch, narrowHole, perMeter } from '../peso';
 import { ceilingWithHoles } from '../skyhole';
 import { makeBrazier } from '../brazier';
 import { makeEco, type EcoPose } from '../ecos';
+import { argola, argolaEnsina } from '../argola';
 import { planDoors } from '../plan';
 import { c3Mats } from './c3kit';
 import { dith, pixTex, smokeWisp } from './c3miudos';
@@ -199,6 +200,7 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
   const laje = new THREE.Mesh(new THREE.BoxGeometry(MU.porta.l + 0.04, MU.porta.h, 0.3), lajeM);
   laje.position.set(MU.porta.x, MU.porta.h / 2, MU.z);
   kit.group.add(laje);
+  argola(laje, 0, 1.2 - MU.porta.h / 2, 0.15, 0, { chapa: true }); // (§245) a argola: a laje julga (na face de cá, com a chapa: a pedra é clara; desce junto com ela)
   kit.inscribe({ words: ['porta'], x: MU.porta.x, y: MU.porta.h + 0.42, z: ZCA + 0.012, nx: 0, nz: 1, size: 0.2, frame: true, age: 0.3, seed: 641 });
 
   // ══ DO LADO DE LÁ: os cinco braseiros frios, o número talhado no pé e a laje da fuligem atrás ══
@@ -404,7 +406,7 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
   // O JULGAMENTO: tentar abrir a laje do muro
   interactables.push({
     pos: V(MU.porta.x, 1.2, ZCA + 0.2),
-    r: 1.7,
+    r: 2.2, // (§245: era 1,7; o aviso aparece a ~2,4 m do muro, como nas outras portas que julgam)
     label: T('Tentar abrir', 'Try to open', 'Intentar abrir'),
     enabled: () => !solved,
     use: () => {
@@ -414,6 +416,8 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
       } else ctx.recusa();
     },
   });
+  // (§245) a 1ª porta que julga do capítulo 3: chegando perto da laje pela 1ª vez (uma vez no save), o pensamento de ensino da argola
+  upd.push(argolaEnsina(ctx, V(MU.porta.x, 0, ZCA), 3.0, () => !solved));
 
   upd.push((dt, t) => {
     tNow = t;

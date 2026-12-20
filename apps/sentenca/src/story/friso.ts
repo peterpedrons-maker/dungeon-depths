@@ -5,14 +5,14 @@
 // HOJE cada sala dá o TÍTULO DOS AUTOS dela (`ROOM_AUTOS`): é uma palavra por sala, já do léxico e já escrita no jogo, e a fileira delas é a
 // frase que ele atravessou («A Casa inteira é uma frase.»). [narrador] Se o friso tiver de ser a FRASE DA PORTA de cada sala (textos.md §2), basta
 // trocar `words` de cada entrada aqui: a cena mede o comprimento de cada uma e reparte o friso sozinha.
-import { AUTOS_CAP3, ROOM_AUTOS } from './autos';
+import { AUTOS_CAP3, AUTOS_CAP4, ROOM_AUTOS } from './autos';
 
 export interface FrisoEntry {
   room: string; // o nome da sala em português (a chave de roomnames.ts), sem o «Sala N · »
   words: string[]; // ids do léxico
 }
 
-// (só os capítulos 1 e 2: os autos do capítulo 3 ficam nas salas dele, fora da galeria; DESIGN.md §220)
+// (só os capítulos 1 e 2: os autos dos capítulos 3 e 4 ficam nas salas deles, fora da galeria; DESIGN.md §220)
 export const FRISO: FrisoEntry[] = Object.entries(ROOM_AUTOS)
-  .filter(([room]) => !(room in AUTOS_CAP3))
+  .filter(([room]) => !(room in AUTOS_CAP3) && !(room in AUTOS_CAP4))
   .map(([room, w]) => ({ room, words: [w] }));

@@ -57,6 +57,32 @@ export interface Inscription {
   reveal(): void; // mostra tudo
 }
 
+// A TROCA DE DUAS PALAVRAS (a face 4, EM VEZ DE, nas casas de palavra; docs/cap4/puzzles.md §3.10, DESIGN.md §243): a palavra do painel `i` de `a`
+// e a do painel `j` de `b` trocam de lugar. Vai a palavra talhada inteira (a textura, com o desgaste dela); cada lugar fica com o tamanho dele (o
+// painel muda de largura se as palavras tiverem um número diferente de símbolos). O `id` dos painéis e as `words` das duas inscrições mudam junto:
+// a leitura (o caderno, a cópia, o diário) relê a frase como ela está agora. Não serve para lacuna nem para escrita a giz (o giz não é casa).
+export function trocaPalavras(a: Inscription, i: number, b: Inscription, j: number) {
+  const pa = a.panels[i];
+  const pb = b.panels[j];
+  if (!pa?.id || !pb?.id || (a === b && i === j)) return;
+  const ta = pa.mat.map;
+  const tb = pb.mat.map;
+  const largura = (p: InscriptionPanel, t: THREE.Texture | null) => {
+    const w = (t?.image as { width?: number } | undefined)?.width ?? 0;
+    p.mesh.userData.cw0 ??= ((p === pa ? ta : tb)?.image as { width?: number } | undefined)?.width ?? w;
+    if (w > 0 && p.mesh.userData.cw0 > 0) p.mesh.scale.x = w / p.mesh.userData.cw0;
+  };
+  largura(pa, tb);
+  largura(pb, ta);
+  pa.mat.map = tb;
+  pa.mat.emissiveMap = tb;
+  pb.mat.map = ta;
+  pb.mat.emissiveMap = ta;
+  pa.mat.needsUpdate = pb.mat.needsUpdate = true;
+  [pa.id, pb.id] = [pb.id, pa.id];
+  for (const ins of a === b ? [a] : [a, b]) ins.words = ins.panels.filter((p) => !!p.id).map((p) => p.id!);
+}
+
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => {

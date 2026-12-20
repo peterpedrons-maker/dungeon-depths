@@ -16,7 +16,7 @@ Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termin
 | 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado**; desde 08/12 a versão **dura** (leis L2/L3, as três últimas salas de §163) é o padrão |
 | 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **publicado** (08/12, sem chave na URL, `DESIGN.md` §182); arte, textos e sons de todas as salas feitos; falta o Pedro jogar |
 | 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **PUBLICADO em 15/12 (pedido do Pedro), sem chave na URL; `?cap3=0` volta ao jogo de antes. Faltam as gemas 2 e 3 (em feitura) e o Pedro jogar.** Histórico: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192); s3 «Sem Resposta» e s4 «Domingo» (§195); a s5 «A Varanda», o 1º respiro (§194), e a ponte 5→6 (§198); a s6 «Do Lado de Lá» (só língua) e a s7 «Arrepio» (a conversa com o eco pelo giz) (§201); a s8 «Ninguém em Casa», a porta-puzzle (§199); a s9 «Pela Metade», o eco no ar (§204); a s11 «Pendurada», a cabine e o cesto do contrapeso (o eco do outro lado da roda; §205; `?cap3=1&ir=pendurada`; a ficha do ábaco da s10 em §205.1) |
-| 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | **em construção, só com `?cap4=1`**: a planta APROVADA (20/12, `docs/cap4/planta.md`); a viagem 3→4 (§239); **o motor da Troca e as salas s1 «Pedra Solta» e s2 «A Obra Parada» em graybox (20/12, §240; ver «Capítulo 4 agora»)**; o roteiro das cenas dos caps. 4 a 7: `docs/ROTEIRO_CENAS_4-7.md` |
+| 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | **em construção, só com `?cap4=1`**: a planta APROVADA (20/12, `docs/cap4/planta.md`); a viagem 3→4 (§239); **o motor da Troca e as salas s1 «Pedra Solta» e s2 «A Obra Parada» em graybox (20/12, §240); as s3 «Colunas Deitadas» e s4 «A Nave» em graybox (20/12, §243; ver «Capítulo 4 agora»)**; o roteiro das cenas dos caps. 4 a 7: `docs/ROTEIRO_CENAS_4-7.md` |
 | 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
 | 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
 | 7 | o veredito | a descida, o Juiz, a parede lisa; três finais e o secreto «LANÇAR CASA» | 3 | por fazer |
@@ -54,8 +54,8 @@ s18; em 06/12 as três viraram ideias diferentes: a s15 lê a roda e amarra a co
 
 ## Capítulo 4 agora (Troca · «QUATRO · O Nome» · só com `?cap4=1`)
 A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista (`docs/cap4/puzzles.md`). As salas entram na METADE B do mundo
-(§234) e a viagem do fim do capítulo 3 chega na s1. Links: `?cap4=1&ir=pedrasolta`, `?cap4=1&ir=obraparada`, `?cap4=1&ir=todoscontramim` e
-`__mdd.viagem()`.
+(§234) e a viagem do fim do capítulo 3 chega na s1. Links: `?cap4=1&ir=pedrasolta`, `?cap4=1&ir=obraparada`, `?cap4=1&ir=colunasdeitadas`, `?cap4=1&ir=nave`,
+`?cap4=1&ir=todoscontramim` e `__mdd.viagem()`.
 
 | sala | chave (na tela, o nome dela: `docs/cap4/textos.md`) | estado |
 |---|---|---|
@@ -63,7 +63,10 @@ A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista 
 | s1 | Pedra Solta · na tela «Emparedada» (PUZZLES.md Sala 62) | **graybox no jogo** (20/12, §240.2; `verify_c4_pedrasolta`): a marca espera o jogador atravessar; resolvida no navegador com arremessos de verdade; colisão sem buraco. O nome e a legenda (narrador, 20/12). **A arte** (cenógrafo, 20/12, §241: o portal da cabine, o fosso com água e as lajes caídas, o templo do tablado, o líquen). **Falta:** os sons da Troca (sonoplasta), o Pedro andar |
 | — | o corredor s1 → s2 | **a pergunta q19, MENTIRA, no jogo** (`story/quiz.ts`; as opções confirmadas pelo narrador, 20/12) |
 | s2 | A Obra Parada · na tela «Desculpe o Transtorno» (PUZZLES.md Sala 63) | **graybox no jogo** (20/12, §240.3; `verify_c4_obraparada`): o estado vai junto e o lado da troca decide; a recusa e o «trancado fora» testados; colisão sem buraco. O nome, a legenda e a frase do lintel conferida (narrador, 20/12). **A arte** (cenógrafo, 20/12, §241: a fachada em ruína, a obra, a poça do átrio, o líquen; o monte baixo na ponta leste; a trava da grade com o ferrolho). **Falta:** os sons, **o gancho do motor da conversa pelo giz com o eco** (o texto e o roteiro do gesto prontos: `docs/cap4/textos.md` §3), o Pedro andar |
-| s3 a s17 | | por fazer (de duas em duas, com link de teste, como no capítulo 3) |
+| s3 | Colunas Deitadas · na tela, por ora, o nome da planta (PUZZLES.md Sala 64) | **graybox no jogo** (20/12, §243; `verify_c4_colunasdeitadas`): as casas de PALAVRA (`trocaPalavras`), a escada (três trechos) e o boato como lousas-painel, a Casa que ergue os fustes na ordem da frase, inteira ou nada; a solução e o erro típico (a ordem talhada) testados andando e arremessando; colisão sem buraco. **Falta:** a arte (o monte, a cruz escondida do chão), o nome, a legenda e as duas frases (narrador), os sons, o Pedro andar |
+| — | o corredor s3 → s4 | **a pergunta q20, EM VEZ DE, no jogo** (`story/quiz.ts`; as opções do roteiro de cenas, provisórias até o narrador) |
+| s4 | A Nave · na tela, por ora, o nome da planta (PUZZLES.md Sala 65) | **graybox no jogo** (20/12, §243; `verify_c4_nave`): a balança da porta é a `makeScale` (agora lê o peso das casas e o eco), a alta é da sala, a galeria; o dado e o eco seguram o berço alto e o dado pousa sobre o eco (conferido); a solução e o erro típico («a alta já está quase») testados; colisão sem buraco. **Falta:** a arte, o nome e a legenda (narrador), os sons, o Pedro andar |
+| s5 a s17 | | por fazer (de duas em duas, com link de teste, como no capítulo 3) |
 
 **O motor da Troca** (§240.1): `engine/troca.ts`, a regra do toque em `scene/trocaRegra.js` (conferida contra o modelo por `verify_troca`), a
 auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os sons e o desenho do ✕ são provisórios.
@@ -74,7 +77,10 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
 - **corredor s1 → s2:** a **q19 (MENTIRA)**: feita (1 de 3 perguntas do capítulo).
 - **s2:** o **eco da obra parada (C4.1)**: no jogo como cenário (o muro baixo e o gesto de assentar; 1º eco do capítulo); **o pensamento «Ainda está
   construindo.» escrito (`ECO_OBRA_PENSA`); a conversa pelo giz: FALTA o gancho do motor**; sem gema, furo, folha, pergunta; Escrivão força 0: cumprido.
-- **O capítulo, até aqui:** gemas 0 de 4; furos 0 de 6; folhas 0 de 6; perguntas 1 de 3 (q19); respiros 0 de 3; Escrivão 0 de 1; achados de
+- **s3:** nada na sala (sem gema, furo, folha, eco nem Escrivão; força 0): cumprido. **Corredor s3 → s4:** a **q20 (EM VEZ DE)**: feita, com as
+  opções provisórias (2 de 3 perguntas do capítulo).
+- **s4:** nada (a planta não põe nada nela; é o lugar de parar e olhar da 1ª metade): cumprido.
+- **O capítulo, até aqui:** gemas 0 de 4; furos 0 de 6; folhas 0 de 6; perguntas 2 de 3 (q19, q20); respiros 0 de 3; Escrivão 0 de 1; achados de
   palavra 0 (LANÇAR, ESCOLHER, ELE); ecos: a obra parada (s2); momentos de história 0; pensamentos 0 de até 9 no jogo (o da s2 escrito, à espera do gancho).
 
 ## Próximos passos (em ordem)

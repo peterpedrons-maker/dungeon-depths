@@ -1088,6 +1088,9 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
     zExit: o.z0 - 1.2,
     zEnd,
     exit,
+    // (DESIGN.md §245) a LAJE (o grupo que sobe; a face da frente em z = 0,09 dele): a argola das portas que julgam vai nela (argola.ts,
+    // `argolaNaPorta`) e sobe junto
+    slab: slabG,
     setOpen(v: number) {
       if (DOOR_PEEK.v !== null) v = DOOR_PEEK.v;
       slabG.position.y = v * (ARCH_TOP + 0.2);

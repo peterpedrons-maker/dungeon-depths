@@ -25,6 +25,7 @@
 // 14 (-30). Entra-se pela parede oeste (x = 3,25) no alto, por um túnel na rocha; sai-se pela parede sul, no fundo.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
+import { argolaNaPorta } from '../argola';
 import { floorPlane, ST, stoneBox } from '../arch';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
@@ -346,6 +347,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
 
   // ══ O PORTÃO (a porta da saída, no fundo) ══
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: 6, lamps: 2, connected: true, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: doorFrame(ex.side, ex.at, X0, X1, Z0, Z1) });
+  argolaNaPorta(door); // (§245) a argola: esta porta julga («Tentar abrir»)
   // a parede sul acima do portão, até o teto de rocha (a fenda segue para o sul atrás dela: «Cinzas»)
   B.stone(X1 - X0 + 4, H - 6, 0.45, M.rockDark, (X0 + X1) / 2 - 2, 6 + (H - 6) / 2, Z0 - 0.225);
 

@@ -36,7 +36,7 @@ substituir uma antiga.
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
-| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240** | |
+| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -12478,3 +12478,110 @@ combinado; os do 3 e do 4 só baixam uma vez, como os outros). `AUDIO_VERSION` 2
 Pedra Solta: a frase de cada sala é a do capítulo dela (`phraseCh` 1, 2, 3, 4), os instrumentos decodificados são só os do capítulo, nenhum
 erro. As faixas medidas no mesmo motor: −21,7 LUFS (cap. 1), −21,0 (2), −22,2 (3), −23,8 (4: um pouco abaixo de propósito, mais grave e
 mais rala). **Não ouvido** por ninguém ainda: as faixas de demonstração (uma volta e a coda de cada, ~2 min) estão com o Pedro.
+
+## 243. As salas 3 e 4 do capítulo 4: «Colunas Deitadas» e «A Nave» (graybox, só com `?cap4=1`, 20/12)
+
+Pedido: construir as salas 3 e 4 do capítulo 4 exatamente como o `enigmista` projetou (`docs/cap4/puzzles.md` §3 e §4: as fichas, os blocos SALA e o
+que o motor precisa, §3.10 e §4.10), em graybox funcional com colisão, na planta, ligadas à s2 e entre si, atrás de `?cap4=1`. A arte fina é do
+cenógrafo; os textos (os nomes, as legendas, as duas frases da s3, a q20), do narrador; os sons, do sonoplasta.
+
+**Na planta.** `tools/planta/planta_cap4.py` (o `JOGO4`) ganhou as duas salas e regravou `src/scene/planta_cap4.json` (a s3 com a origem em
+(22; 66), a entrada no sul em x 5, a porta no norte em x -2, o chão a -64; a s4 em (16; 38), a entrada em x 4, a porta em x -0,5, o chão a -66;
+a ferramenta confere caixa, porta e entrada contra a planta aprovada). Elas entram na METADE B (`engine/constants.ts`). O corredor s2 → s3 (6 m) e
+o s3 → s4 (6 m) são os do motor: a porta da s2 agora é `connected` (desemboca na s3). **No corredor s3 → s4, a pergunta q20, EM VEZ DE**
+(`story/quiz.ts`; as opções do roteiro de cenas, `docs/ROTEIRO_CENAS_4-7.md`: em vez de · igual, de novo, depois; PROVISÓRIAS até o narrador; como
+as outras, só vem para quem já viu o glifo). Os links: `?cap4=1&ir=colunasdeitadas`, `?cap4=1&ir=nave`. Os nomes na tela (`roomnames.ts`) são os
+provisórios da planta, nos três idiomas («Colunas Deitadas» / «Fallen Columns» / «Columnas Caídas»; «A Nave» / «The Nave» / «La Nave»), e as
+legendas também («Pó de pedra, ainda no ar.»; «O teto some no escuro.»), à espera do narrador.
+
+### 243.1 O motor para a s3: as casas de PALAVRA e a escada como lousa-painel
+- **A troca de duas palavras** (`inscription.ts`, `trocaPalavras(a, i, b, j)`): a palavra talhada inteira vai (a textura, com o desgaste dela); cada
+  lugar fica com o tamanho dele (o painel muda de largura se o número de símbolos mudar); o `id` dos painéis e as `words` das inscrições mudam junto,
+  e a leitura (o caderno, a cópia, o diário) relê a frase como ela está. A animação é a da troca de coisas (o painel some e se refaz em 0,5 s,
+  com o anel de luz); «afundar e subir» fica para o cenógrafo.
+- **A casa de palavra** já era aceita pela regra (`trocaRegra.js`, a família = o `fam` do léxico). A sala declara cada palavra sem CONFIRMADO como
+  `Casa` `palavra` (a escada: 15; o boato: 10, a marca BOATO quica; o nome de K: 1) e as dos nomes confirmados e as marcas como `nunca` (quicam).
+  EU (o único ser) não tem com quem trocar. A Casa lê pelos `id` dos painéis. O boato é TALHADO (gasto), não a giz: o giz não é casa (§M.2).
+- **A lousa-painel nas frases** (§184): o boato é um painel de 11 palavras (o direcional anda de palavra em palavra, como em toda lousa); a
+  escada são três painéis de cinco degraus (vistos de cima e da frente, a ~48°: os espelhos de pé ainda se leem, e as cinco palavras ficam quase à
+  mesma distância). As palavras da escada **não estão num plano** (cada uma no espelho do seu degrau): o painel ganhou `naTela` (`types.ts`,
+  `painel.ts`): o toque vale para a casa mais perto do toque NA TELA, até 60% da distância dela à vizinha (o maior alvo possível sem ambiguidade;
+  antes, a casa mais perto no plano do painel, que errava as das pontas). O toque leva o dado até a casa (o posicionar de sempre; o toque da Troca
+  acontece lá); a marca de um painel espera o toque noutro (a escada e o boato se trocam). As palavras do espelho ficam rente ao focinho do degrau
+  de cima, que senão as tapava visto de cima. O plano invisível de cada painel entra no `corpo()` das casas dele (a auto-mira não o conta como
+  obstáculo).
+- **A ordem da Casa** (a sala; a regra da Lacuna): «Tentar abrir» a porta julga a frase inteira (o mesmo `julga` do verificador: o 1º verbo PEGAR; cada
+  PEDRA com um número que nomeia uma só coluna deitada, sem outra em cima, nunca a que escora a escada; ABRIR PORTA no fim; K erguido). Feita, os
+  fustes sobem pelas correntes **na ordem da frase**, um por um (~1,1 s cada), e a porta abre; senão `ctx.recusa()` (nada se mexe antes do «sim»).
+  As palavras voltam ao começo por trocas da própria inscrição (`arranja`), família por família. O `skip()`: as palavras da solução, os fustes em
+  cima, a porta aberta.
+
+### 243.2 O motor para a s4: a balança que lê as casas e o eco
+- **`makeScale`** (`pesoFisica.ts`) ganhou `carga(lado)` (o peso de fora naquele prato, que a sala calcula: as pedras soltas das casas, que a Troca
+  leva e traz) e `prof` (a meia profundidade da bandeja), e **o eco do Peso parado na bandeja pesa 2**, como o dado (a placa já contava; nenhuma
+  balança dos capítulos 2 e 3 está numa sala que ecoa). A balança da porta é ela (larga, `size` 2,9; travada; as presas do leste e o peso das casas
+  entram pela `carga`). A balança ALTA é da sala (pendurada da abóbada; os pratos a 4,4 e 5 m): travadas, as duas nunca pendem antes do «sim».
+- **O dado e o eco seguram a casa em cujo alvo estão** (já era a regra 2 do §M.3): o alvo do berço do prato alto é o prato inteiro; conferido no
+  jogo: com o dado e o eco ali, o berço quica. **O dado pousa sobre o eco** (o eco não é sólido): o dado posto de novo no mesmo prato cai no mesmo
+  lugar (em cima da pedra do berço), e a balança soma os dois.
+- **A galeria** (+4,5, pela escada que sobe do patamar), com o parapeito baixo (75 cm: da beira se arremessa por cima dele até a balança da porta).
+  O prato alto fica a 1 m do parapeito; o dado de Peso se põe nele dali (o encaixe do prato acompanha a pedra do berço).
+
+### 243.3 O que mudou do projeto (o mínimo; o verificador roda igual, os dois dão OK)
+1. **s4, a colunata sem o par da cruz** (z -13): os pratos da balança alta, em x ±4,4, ficavam dentro das colunas de x ±5. O bloco SALA diz
+   `colunata.z` sem o -13 (o verificador não usa a colunata).
+2. **s4, as casas da balança da porta lado a lado** (o gancho no meio, no alto das varas; o berço do lado de fora; o lugar do dado do lado de
+   dentro), em vez de berço atrás e bandeja na frente: vistos do chão, o berço ficava atrás da pedra pendurada no gancho e a auto-mira o perdia. O
+   gancho do prato oeste da alta fica **embaixo** do prato («só se toca de baixo»; preso no meio do fundo dele). Os pontos dos blocos não mudaram
+   (o verificador mede o alcance por eles; os de verdade estão a menos de 0,9 m).
+3. **s3, as frases da escada em três painéis de cinco** (e não um de quinze), e o patamar do alto com um meio-fio de 45 cm (de pé junto dele, a
+   vista desce até o monte).
+4. **s2, a lanterna no gancho do lintel não barra mais a porta** (o retângulo do jogador só para o que pende abaixo de 2 m): a porta, que dava em
+   nada, agora dá no corredor da s3.
+
+### 243.4 Conferido
+O tsc; `npm run verificar` (sem `--tudo`); os verificadores do capítulo 4 (`verify_c4_pedrasolta`, `verify_c4_obraparada`,
+`verify_c4_colunasdeitadas` e `verify_c4_nave`, lendo agora o bloco SALA das salas) e o `verify_troca`; `verify_colisao --cap3 --cap4` (inicial e
+`--resolvidas`) e `verify_metades`. No navegador (Chromium, PC), andando e arremessando de verdade:
+- **s3:** da s2 resolvida, pela porta do átrio e pelo corredor até o patamar da s3; o painel do boato só de perto; o CINCO do boato marcado pelo
+  painel e trocado com o nome de K por arremesso (a auto-mira); o nome de T quica; **o erro típico** (a ordem talhada, só mudando o nome de K):
+  «Tentar abrir», a recusa, as palavras de volta, nenhum fuste subiu; **a solução da ficha**: subir até onde a escada acaba e olhar o monte; o
+  CINCO ↔ o DOIS de K; TRÊS ↔ DOIS entre dois painéis da escada; o DOIS ↔ o QUATRO do boato; TRÊS ↔ UM; «Tentar abrir»: Q, U, T e K sobem, nessa
+  ordem, e a porta abre; pela porta e pelo corredor (a q20 aparece para quem já viu o glifo) até a s4.
+- **s4:** **o erro típico** («a alta já está quase»): da galeria, o dado de Peso no prato alto, o eco ali, o dado de novo (6 = 6); o berço quica;
+  «Tentar abrir» do chão: a recusa (a da porta, 1 × 6), o eco desfeito, o jogador no patamar; **a solução da ficha**, os seis passos, os
+  arremessos do chão e da galeria; no fim a alta 5 = 5 e a da porta 4 = 4, e a porta abre.
+
+**Falta:** a arte das duas (cenógrafo: o monte e a cruz escondida do chão e clara do alto, as quebras dos fustes apontando para os plintos, o
+plinto remendado; a nave alta, GRANDE e PEQUENA bem diferentes, os colares de longe), os nomes, as legendas, as duas frases e a q20 (narrador), os
+sons das correntes e das balanças (sonoplasta), o Pedro andar.
+
+## 245. A argola: a marca das portas que julgam (cenógrafo, 20/12)
+
+**O porquê (Pedro, 20/12):** as portas em que a Casa julga («Tentar abrir»: se errou, a recusa e a sala volta ao começo) ficam como estão, mas
+precisam se distinguir das que abrem sozinhas quando o puzzle está resolvido: era preciso clicar nelas e ninguém explicava.
+
+**A marca:** uma ARGOLA de ferro (aldrava) no meio da folha, uma peça só e igual em todas (`src/scene/argola.ts`): a roseta de oito lados pregada
+com quatro cravos, a argola de 42 cm pendurada no pino e o batedor embaixo. O arco de baixo da argola e o ponto do batedor são ferro POLIDO pela mão
+de quem bateu antes (claro, frio, com um fio de luz própria): é o que lê de longe e no escuro (conferido no escuro da recusa). Duas malhas por
+argola (três ou quatro com a chapa), geometria e materiais compartilhados, sem colisão (6 a 10 cm na frente da folha, dentro do vão: a colisão
+da folha fechada já segura o jogador e o dado) e fora da planta. A regra de arte: `DIRECAO_DE_ARTE.md` §4.5b (argola = a porta que julga; nunca
+em porta que abre sozinha, nunca como enfeite).
+
+**Como pôr numa sala (uma linha):** porta do `buildDoor`: `argolaNaPorta(door);` (o `buildDoor` agora devolve `slab`, o grupo da laje que sobe;
+a argola vai nele, pendurada no pé do medalhão de ferro pintado na laje, a roseta a 0,98 m; a runa vermelha não muda). Outra folha:
+`argola(folha, x, y, z, giro, { chapa })` (no quadro da folha; `chapa: true` põe o espelho de ferro escuro atrás, para folha clara).
+
+**Onde está (capítulo 3, as portas que julgam):** Do Lado de Lá (a laje do muro, com a chapa), Arrepio, Ninguém em Casa (a porta da casa, a
+porta-painel: embaixo do painel e do lado da fechadura, longe do cravo grande do começo; o «Tocar a porta» continua igual, a argola não está nas
+superfícies do painel), Pendurada (o portão do fundo), Cinzas, No Fundo e Todos Contra Mim. Os julgamentos dos capítulos 1 e 2 são de placa ou
+de braseiro, não de porta; o «Tentar abrir a porta» do Vestíbulo é só da cena de abertura (não julga). **O capítulo 4 fica para depois** (as salas
+dele estavam sendo editadas por outros agentes): falta `argolaNaPorta(door);` em `c4obraparada.ts`, `c4colunasdeitadas.ts` e `c4nave.ts`.
+
+**O aviso «Tentar abrir»:** é por proximidade (o raio de cada porta, com o olhar a menos de ~70° dela; não depende de mira fina). Conferido no
+navegador em todas: aparece a ~2,4 a 2,8 m da porta. Só Do Lado de Lá estava curto (raio 1,7: o aviso só a 1,9 m do muro) e foi para 2,2; nenhum
+outro raio mudou. Nenhum puzzle, solução, casa ou linha de visão mudou.
+
+**O pensamento de ensino (o gancho):** na 1ª porta que julga do capítulo 3 (Do Lado de Lá, a 7ª sala do capítulo na ordem de `constants.ts`),
+a 1ª vez que o jogador chega a 3 m da laje com a sala em paz, ele pensa «Uma argola. Esta não abre sozinha: a Casa quer que eu bata.» (nos três
+idiomas; **provisório, TODO do narrador** em `argola.ts`, `argolaEnsina`). Uma vez no save: o marco novo `argola` (`story/progress.ts`).

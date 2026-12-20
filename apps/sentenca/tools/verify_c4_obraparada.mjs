@@ -289,6 +289,24 @@ check(wT.t >= 5 * T_PENSAR && U.t >= 5 * T_PENSAR, `o andarilho e o «um por um�
 check(Xp.t >= 3 * T_PENSAR, `o explorador custa ${(Xp.t / T_PENSAR).toFixed(1)} vezes o pensar (uma introdução pede 3)`);
 note('quem pensa pela metade: (a) quem leu a frase e não pensa no lado: 1 chance em 2 de fazer a troca «de dentro» (trancado fora, recusa, e o caminho de novo: ~2 min); (b) quem não pensa na luz primeiro: a DOIS no gancho e a frase no escuro, recusa; (c) quem acha que o gancho decide (a UM já está lá): recusa. Cada erro mostra o porquê no mundo (a grade cai na frente, a frase fica escura), nunca na tela.');
 
+// ══ O ENSINO ANTES DA SALA (enigmista, 20/12; pedido do Pedro, docs/cap4/puzzles.md §1.12 e §2.7): no tablado da s1, a porta de saída com a
+// lanterna da obra no gancho de cima e a frase do lintel acesa, e a porta emparedada com o gancho vazio e o lintel no escuro. Aqui só se confere que
+// o ensino é o MESMO arranjo do lintel desta sala (o colar, a altura do gancho); que ele não entrega nada desta sala está no verify_c4_pedrasolta
+console.log('\n4b. O ensino antes da sala (a s1)');
+{
+  const src = readFileSync(new URL('../src/scene/rooms/c4pedrasolta.ts', import.meta.url), 'utf8');
+  const a = src.indexOf('\nconst ENSINO = ');
+  const b = src.indexOf('; // fim do ENSINO', a);
+  check(a >= 0 && b > a, 'a s1 tem o ensino da lanterna em cima da porta (o bloco ENSINO)');
+  if (a >= 0 && b > a) {
+    const E = JSON.parse(src.slice(a + '\nconst ENSINO = '.length, b));
+    const h = SALA.casas.find((c) => c.id === SALA.porta.luz);
+    const lant = SALA.coisas.find((c) => c.acesa);
+    check(E.casas.every((c) => c.colar === h.colar && Math.abs(c.p[1] - h.p[1]) < 1e-6) && E.coisas.some((c) => c.id === lant.id && c.colar === lant.colar), `o mesmo arranjo do lintel daqui: a ${lant.id.toLowerCase()} de ${lant.colar} num gancho a ${h.p[1]} m em cima da porta, a frase embaixo dela; lá, uma porta com ela (a frase acesa) e outra sem (o lintel no escuro)`);
+    note('o que ele tira desta sala: só o «onde a lanterna vai» (o lintel). Continuam daqui: a frase lida pede a pedra DOIS, que é o contrapeso; o peso vai com a pedra; o lado em que a troca termina; a luz antes da DOIS. A sorte e o custo (seção 4) não mudam: o modelo é o mesmo.');
+  }
+}
+
 // ══ 5. A RÉGUA ══
 console.log('\n5. A régua');
 {

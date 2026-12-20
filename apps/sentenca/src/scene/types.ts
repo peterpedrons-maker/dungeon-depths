@@ -82,6 +82,7 @@ export interface Painel {
   // (§223) o direcional do controle: a sala diz o alvo vizinho de `i` naquela direção (dx, dy na tela: -1/0/1; -1 = fica), em vez de «o mais perto na tela»
   nav?(i: number, dx: number, dy: number): number;
   maoFora?: boolean; // (§223) o dado da mão sai de vez da tela no painel (o ábaco ocupa a largura toda; no canto, o dado tapava as contas de baixo)
+  naTela?: boolean; // (§243) o toque escolhe a casa mais perto NA TELA (as casas fora de um plano: as palavras nos espelhos dos degraus), não no plano do painel
   rotulo?: Text;
   // (DESIGN.md §203) a dica pequena de dentro do painel (sem ela, «Clique numa casa» / «Toque numa casa»): a porta de «Ninguém em Casa» se toca nos cravos
   dica?: PainelDica;

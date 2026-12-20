@@ -137,3 +137,14 @@ export const AUTOS_CAP3: Record<string, string> = {
   'Todos Contra Mim': 'lei', // (não bate: ela viu todos contra ela; os autos, a lei que os senta ali; lê-se no cap. 7)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP3);
+
+// OS AUTOS DO CAPÍTULO 4 (narrador, 20/12; docs/cap4/textos.md §9; HISTORIA.md D3). As chaves são as da planta (docs/cap4/planta.md). Mesmo
+// critério: nenhum repete título do jogo, nenhum é palavra de final, nenhum diz o que a sala pede, todos força 0 na escada E2. Os respiros (s5,
+// s10, s14) não têm. FORA do friso da Biblioteca, como os do capítulo 3. (Só com ?cap4=1: as salas só existem lá; as próximas entram com elas)
+export const AUTOS_CAP4: Record<string, string> = {
+  'Pedra Solta': 'prender', // (bate com «Emparedada»; lê-se no cap. 7)
+  'A Obra Parada': 'novo', // (quase bate: a obra nova que não nasce; o «Desculpe o Transtorno» dela)
+  'Colunas Deitadas': 'quebrar', // (não bate: ela viu um dominó; os autos, o que se quebrou; lê-se no cap. 6. ÚLTIMO e PRIMEIRO entregariam a pilha)
+  'A Nave': 'contaveis', // (não bate: ela sentiu o pescoço; os autos dizem de quem era o templo. Lê-se desde o cap. 1; GRANDE e IGUAL ajudariam)
+};
+Object.assign(ROOM_AUTOS, AUTOS_CAP4);

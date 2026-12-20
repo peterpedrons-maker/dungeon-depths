@@ -69,6 +69,12 @@ export const QUIZ: QuizDef[] = [
   // da parede); «verdade», o vizinho de cima na mesma parede; «dúvida», o outro conceito feito de marca (a PERGUNTA dentro da ⊓). «mentir», o verbo
   // da q17, fica de fora: em inglês as duas seriam «lie» (o MEAN abaixo)
   { id: 'q19', word: 'mentira', right: 'mentira', wrong: ['boato', 'verdade', 'dúvida'], when: { room: 'Pedra Solta', at: 'after' } },
+  // a 20ª, EM VEZ DE (a face da Troca), no corredor entre a s3 «Colunas Deitadas» e a s4 «A Nave» (docs/cap4/planta.md §7; DESIGN.md §243), depois da
+  // 1ª sala em que a Troca mexe em palavras. As opções do roteiro (docs/ROTEIRO_CENAS_4-7.md), DEFINITIVAS (narrador, 20/12; docs/cap4/textos.md §8):
+  // «igual» e «de novo» são as faces de antes (o glifo de cada uma no dado: «qual face é esta?»); «depois» é a ligação de ordem, o erro de quem viu
+  // palavras mudando de lugar numa fila e leu sequência em vez de substituição (e faz par com a q22, onde «em vez de» é a errada). «acender» ficou
+  // de fora (a q1: fácil de descartar); «trocar»/«swap» também (é o id do glifo: a armadilha seria injusta)
+  { id: 'q20', word: 'trocar', right: 'em vez de', wrong: ['igual', 'de novo', 'depois'], when: { room: 'Colunas Deitadas', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -96,6 +102,8 @@ const MEAN: Record<string, Tx> = {
   // (o substantivo e o verbo: em pt e es são palavras diferentes; em inglês os dois eram «lie», e a armadilha da q12 (CRIME, com MENTIR na tábua)
   // virava a resposta certa da q17. «falsehood», como no léxico; revisão de continuidade, 15/12)
   mentira: T('mentira', 'falsehood', 'mentira'),
+  'em vez de': T('em vez de', 'instead of', 'en vez de'), // (q20, a face da Troca)
+  'de novo': T('de novo', 'again', 'otra vez'), // (q20: a face do Eco)
   mentir: T('mentir', 'lie', 'mentir'), // (o verbo; nunca aparece junto da «mentira» nas opções)
   dizer: T('dizer', 'say', 'decir'),
   fazer: T('fazer', 'do', 'hacer'), // («do», não «make»: o sentido do lema)

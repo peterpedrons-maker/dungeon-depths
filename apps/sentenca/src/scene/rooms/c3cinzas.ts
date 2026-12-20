@@ -22,6 +22,7 @@
 // COORDENADAS (locais; a planta: origem (83; 90), a sala anda para o SUL): x para a direita de quem olha o sul (o OESTE do mundo), z +2 na parede da entrada (o norte) e -13,5 na da porta (o sul); y 0 = o chão (-44 no mundo).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, DH, DW, entryFrame, Kit } from '../kit';
+import { argolaNaPorta } from '../argola';
 import { floorPlane, ST } from '../arch';
 import { Batch, chainGeometry } from '../peso';
 import { ecoJoints, ecoWalker, makeEco, type EcoOpts, type EcoPose } from '../ecos';
@@ -132,6 +133,7 @@ export function buildC3Cinzas(ctx: Ctx): Room {
   kit.add(floorPlane(X0, X1, Z0, Z1, 0, M.floor, 2 * ST));
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: H, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: entryFrame(en.side, en.at, X0, X1, Z0, Z1) });
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: true, wallMat: M.wall, uvScale: ST, thick: 0.45, frame: doorFrame(ex.side, ex.at, X0, X1, Z0, Z1) });
+  argolaNaPorta(door); // (§245) a argola: esta porta julga («Tentar abrir»)
   wallBox(X1, 0, Z0, X1 + 0.45, H, Z1, M.rock);
   wallBox(X0 - 0.45, 0, Z0, X0, H, Z1, M.rock);
   const AX = AL.meia + AL.parede;
