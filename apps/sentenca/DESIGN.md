@@ -12020,6 +12020,28 @@ cada) e ~3–4 mil triângulos; o trabalho do quadro ficou dentro do ruído da m
 cima da ponte, nas qualidades alta, média e baixa. **Ainda a ver com o Pedro:** de frente e de perto ela pode ler como uma coluna (o corpo é
 regular demais na largura); se for o caso, o próximo passo é abrir a queda em dois ou três jorros desiguais que se juntam embaixo.
 
+**A cachoeira menos uniforme e o canal na quina (v3, 20/12).** O Pedro: «ficou bem melhor», mas «uma cachoeira é pouco uniforme na queda
+d'água; ela tem bem mais inconsistência»; e o canal tem de se mexer mais quando chega na borda onde cai. Só `agua.ts` e duas linhas da sala:
+- **JORROS desiguais** (`cachoeira({ jorros })`; padrão pela largura: 3 a partir de 1,8 m, 2 a partir de 0,9 m): larguras, espessuras, forças
+  (o quanto se afastam da parede) e alturas de saída diferentes. Na beirada a água é UMA lâmina só, que rola pela quina; logo abaixo ela se
+  abre nos jorros, com FRESTAS por onde aparece a pedra molhada escura; os jorros abrem tarde e se juntam embaixo, e balançam de lado (se
+  tocam e se separam);
+- **BOLOS e PULSOS** (no shader de vértice): a seção de cada jorro engrossa e afina em bolos que descem com a água, e de tempos em tempos
+  um jorro dá um pulso (engrossa por um instante, e o engrossamento desce com ele); os caroços da superfície continuam por cima;
+- **LÍNGUAS**: pedaços grandes da beirada de cada jorro somem e voltam (o recorte muda ao longo da queda); os fios soltos das beiras de fora
+  balançam mais; as gotas das beiras ficaram grandes (3 px de perto);
+- **a BASE ferve**: mais tufos de espuma, maiores e tremendo de tamanho, mais de um lado que do outro, e RESPINGOS grandes que saltam para
+  fora e para os lados e caem de volta (no mesmo desenho das gotas e da espuma);
+- **a BORDA ONDE A ÁGUA CAI** (`superficie({ borda: { x, z, len, desce } })`, para qualquer superfície que termine numa queda): nos últimos
+  `len` metros (2,4 m no canal) a corrente ACELERA (o mesmo desenho anda até 3,6 vezes mais depressa e as faixas esticam), as faixas ficam
+  mais claras, a lâmina encrespa (as ondas crescem) e se ARQUEIA para baixo até a quina (`desce`, 9 cm; a superfície precisa de fileiras ao
+  longo da corrente: o canal ganhou 64), e logo antes da quina aparecem as ONDINHAS DE PÉ (cristas paradas de través, tremendo) com espuma
+  nelas e numa faixa na beirada. A bica é uma `cachoeira()` com a boca na quina (`y` = o nível menos `desce`), um jorro só, mais fina
+  (`espessura: 0,45`) e com pouca crista: a lâmina dobra a borda e cai com corpo. (A seção da queda agora fica de pé ANTES da quina: sem
+  isso, a crista subia num calombo em cima da bica.)
+**O custo** (mesmo método): as chamadas não mudaram desde a v2 (PC média 59–90, alta 70–148; Pixel 7 médio 59–90, a água inteira **+11 a +19
+chamadas**); os triângulos da água subiram para ~5–6 mil (os jorros e a crista); o trabalho do quadro ficou dentro do ruído da medida.
+
 ## 238. A música e os sons do prólogo (sonoplasta, 20/12)
 
 **O pedido (Pedro, 20/12).** O prólogo em mural (§233) não tinha som próprio: por baixo tocava o ambiente do poço e a música do jogo entrava

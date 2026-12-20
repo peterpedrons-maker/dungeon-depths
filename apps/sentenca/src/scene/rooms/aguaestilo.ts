@@ -41,8 +41,9 @@ const GARGANTA = 17; // (x) o fundo da garganta, onde o rio some
 const POCA = { x: -0.55, z: 0.95, rx: 1.25, rz: 1.45 };
 
 // um retângulo deitado com o UV em metros: x = de través (0..largura), y = ao longo (para a espuma da beira e o sentido da corrente)
-function deitado(x0: number, x1: number, z0: number, z1: number, y: number, along: 'x' | 'z') {
-  const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 1, 1);
+// (`filas` = fileiras ao longo de z: a lâmina que se arqueia perto da queda precisa delas)
+function deitado(x0: number, x1: number, z0: number, z1: number, y: number, along: 'x' | 'z', filas = 1) {
+  const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 1, filas);
   g.rotateX(-Math.PI / 2);
   g.translate((x0 + x1) / 2, y, (z0 + z1) / 2);
   const p = g.attributes.position as THREE.BufferAttribute;
@@ -362,7 +363,9 @@ export function buildAguaEstilo(ctx: Ctx): Room {
     rects.push([CANAL.x0 - 0.12, MURO - 1, CANAL.x1 + 0.12, -15.8]);
   }
   const canal = superficie(kit, {
-    geo: deitado(CANAL.x0, CANAL.x1, CANAL.z0, CANAL.z1, CANAL.y, 'z'),
+    geo: deitado(CANAL.x0, CANAL.x1, CANAL.z0, CANAL.z1, CANAL.y, 'z', 64),
+    // (v3) a água sente a queda nos últimos 2,4 m: acelera, estica, encrespa e se arqueia 9 cm até a quina, onde a bica começa
+    borda: { x: (CANAL.x0 + CANAL.x1) / 2, z: CANAL.z1, len: 2.4, desce: 0.09 },
     flow: [0, 1.15],
     turb: 0.55,
     scale: 1.25,
@@ -377,7 +380,8 @@ export function buildAguaEstilo(ctx: Ctx): Room {
     sonda: { at: new THREE.Vector3((CANAL.x0 + CANAL.x1) / 2, 0.35, -22), box: [-7, CANAL.y, MURO, 7, 7, -16], perto: 16 },
   });
   // a bica: o canal cai no abismo (a mesma queda, pequena)
-  const bica = cachoeira(kit, { x: (CANAL.x0 + CANAL.x1) / 2, y: CANAL.y, z: -16.0, nx: 0, nz: 1, w: 1.05, wBot: 1.6, yBot: RIO.y, v0: 1.15, maxOut: 1.3, seed: 9, fios: false });
+  // (a boca da bica é a quina do canal: a lâmina, já arqueada, dobra a borda inteira e cai num jorro só, com corpo)
+  const bica = cachoeira(kit, { x: (CANAL.x0 + CANAL.x1) / 2, y: CANAL.y - 0.09, z: CANAL.z1, nx: 0, nz: 1, w: 1.14, wBot: 1.7, yBot: RIO.y, v0: 1.5, maxOut: 1.5, seed: 9, jorros: 1, crista: 0.18, espessura: 0.45 });
   const br3 = borrifo(kit, { x: bica.pe.x, y: RIO.y + 0.02, z: bica.pe.z, r: 0.5, n: 14, up: 1.8 });
 
   // ══ A POÇA DA GALERIA (o caminho passa por dentro) e as gotas do teto ══
