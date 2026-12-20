@@ -295,3 +295,15 @@ Só o que muda a história, um puzzle aprovado ou o rumo. O resto está decidido
    altar, e a volta à cidade já é a cena). A outra lista do roteiro punha a estrela no capítulo 5; e o prólogo já mostra a estrela e o
    boato. Qual vale?
 6. **Os nomes das salas** são provisórios; os de verdade ficam para o narrador, como no capítulo 3.
+
+## APROVADA pelo Pedro (20/12)
+
+- **A forma geral:** aprovada (o templo em ruínas para o norte, as seis luzes da face 6 no canto noroeste, a cidade em cânion até embaixo
+  da Biblioteca).
+- **A cidade:** fica a grande, com a praça embaixo do furo (76 m de ponta a ponta).
+- **A Biblioteca:** pode ganhar a porta nova na parede oeste do Átrio para o elevador (a única mudança numa sala pronta).
+- **As histórias do Contador:** a da ESTRELA vai para o capítulo 5 (longe do prólogo, que já a mostra). No capítulo 4 fica a 1ª, «a Casa e a
+  lei antiga» (o julgamento que funcionava), depois da s11; o lugar que a planta deu à estrela (depois do altar) fica para o narrador
+  decidir ao escrever as cenas (a cidade no dia a dia na 1ª chegada, sem sino, já está no roteiro).
+- **A pedra de origem:** o furo fica na sala, antes do arco, e não em cima da pedra (como propôs o cenógrafo: não ilumina o puzzle).
+- **Os nomes:** provisórios; os de verdade são do narrador.
