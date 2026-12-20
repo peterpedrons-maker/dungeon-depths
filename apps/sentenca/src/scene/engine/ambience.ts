@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import { dialogueStore } from '../../story/dialogue';
 import { chatterStore } from '../../story/chatter';
 import { QUARTO } from './constants';
-import { lightEnv } from '../kit';
+import { lightEnv, type Emitter } from '../kit';
+import { MOTH_EACH, MOTH_SLOTS, mothSwarm } from '../fx';
+import { configStore } from '../../story/config';
 import type { Sfx } from '../audio';
 import type { Place } from '../place';
 import type { Room } from '../types';
@@ -30,6 +32,7 @@ export interface AmbienceCtx {
   readonly pos: THREE.Vector3;
   readonly postMat: THREE.ShaderMaterial;
   readonly rooms: Room[];
+  readonly scene: THREE.Scene;
   readonly sfx: Sfx;
   readonly solvedRang: Set<number>;
   readonly solvedWas: (boolean | undefined)[];
@@ -184,6 +187,92 @@ export function createAmbience(cx: AmbienceCtx) {
     }
     postMat.uniforms.uTime.value = t % 1000;
     updateHaze();
+    updateMoths(t);
+  };
+  // AS MARIPOSAS («Mais vida», fim do DESIGN.md): um enxame só para o jogo inteiro (um desenho, 12 pontos animados no shader). A cada quadro, os
+  // fogos ACESOS com lugar de mariposa (`Emitter.moth`: tochas de enfeite e braseiros, longe de escrita) nas salas ativas, a menos de 12 m, os
+  // mais perto primeiro, ganham uma vaga; a vaga entra devagar (as mariposas «chegam» ao fogo que pegou) e sai devagar (o fogo apagou, o
+  // jogador se afastou). Qualidade alta: 4 fogos, até 3 cada; média: 3 fogos, até 2; baixa ou «reduzir movimento»: nenhuma.
+  const swarm = mothSwarm();
+  cx.scene.add(swarm.points);
+  const slots: { e: Emitter | null; i: number; w: number }[] = Array.from({ length: MOTH_SLOTS }, () => ({ e: null, i: 0, w: 0 }));
+  // os mais perto (no máximo MOTH_SLOTS), guardados em ordem num quadro de tamanho fixo: nada é criado a cada quadro
+  const best: { e: Emitter | null; i: number; d: number }[] = Array.from({ length: MOTH_SLOTS }, () => ({ e: null, i: 0, d: 0 }));
+  let nBest = 0;
+  const want = new Set<Emitter>();
+  const mW = new THREE.Vector3();
+  const mN = new THREE.Vector3();
+  let mothT = -1;
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__mariposas = () => slots.map((s) => (s.e ? { sala: rooms[s.i]?.name, i: s.i, w: +s.w.toFixed(2), local: s.e.moth?.toArray().map((v) => +v.toFixed(2)), tocha: !!s.e.mothN?.lengthSq() } : null)); // i18n-ok
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__mariposasSala = (i: number) => rooms[i]?.emitters.filter((e) => e.moth).map((e) => [e.moth!.toArray().map((v) => +v.toFixed(2)), Math.round(e.intensity)]);
+  const updateMoths = (t: number) => {
+    const dt = mothT < 0 ? 0 : Math.max(0, Math.min(0.1, t - mothT));
+    mothT = t;
+    const c = configStore.get();
+    const nMax = c.reduceMotion || c.quality === 'baixa' ? 0 : c.quality === 'media' ? 3 : MOTH_SLOTS;
+    swarm.uEach.value = c.quality === 'media' ? 2 : MOTH_EACH;
+    nBest = 0;
+    want.clear();
+    if (nMax && (cx.mode === 'play' || cx.mode === 'title'))
+      for (const i of activeRooms) {
+        for (const e of rooms[i].emitters) {
+          if (!e.moth || e.intensity < 2) continue;
+          toW(i, e.moth, mW);
+          const d = mW.distanceTo(camera.position);
+          if (d >= 12 || (nBest === nMax && d >= best[nBest - 1].d)) continue;
+          // entra no lugar dele, empurrando os mais longe para trás (o último cai fora)
+          let k = Math.min(nBest, nMax - 1);
+          if (nBest < nMax) nBest++;
+          while (k > 0 && best[k - 1].d > d) {
+            best[k].e = best[k - 1].e;
+            best[k].i = best[k - 1].i;
+            best[k].d = best[k - 1].d;
+            k--;
+          }
+          best[k].e = e;
+          best[k].i = i;
+          best[k].d = d;
+        }
+      }
+    for (let k = 0; k < nBest; k++) want.add(best[k].e!);
+    // as vagas: quem continua querido chega (≈3 s), quem não, vai embora (≈1,2 s) e libera a vaga
+    for (const s of slots) {
+      if (!s.e) continue;
+      const on = want.has(s.e);
+      s.w = Math.max(0, Math.min(1, s.w + (on ? dt / 3 : -dt / 1.2)));
+      if (on) want.delete(s.e);
+      else if (s.w <= 0) s.e = null;
+    }
+    for (let b = 0; b < nBest; b++) {
+      const e = best[b].e!;
+      if (!want.has(e)) continue;
+      let s = -1;
+      for (let q = 0; q < MOTH_SLOTS; q++) if (!slots[q].e) { s = q; break; }
+      if (s < 0) break;
+      slots[s].e = e;
+      slots[s].i = best[b].i;
+      slots[s].w = 0;
+    }
+    for (let k = 0; k < MOTH_SLOTS; k++) {
+      const s = slots[k];
+      const C = swarm.C[k];
+      const N = swarm.N[k];
+      if (!s.e || !s.e.moth) {
+        C.w = 0;
+        continue;
+      }
+      const e = s.e;
+      toW(s.i, e.moth!, mW);
+      C.set(mW.x, mW.y, mW.z, s.w * s.w * (3 - 2 * s.w));
+      // a parede atrás, girada como a sala (as salas giram em quartos de volta no mundo)
+      if (e.mothN && e.mothN.lengthSq() > 0) {
+        mN.copy(e.moth!).add(e.mothN);
+        toW(s.i, mN, mN).sub(mW);
+      } else mN.set(0, 0, 0);
+      // quantas mariposas este fogo tem (1 a 3), sempre as mesmas para o mesmo fogo
+      const h = Math.abs(Math.sin(e.moth!.x * 12.9898 + e.moth!.z * 78.233) * 43758.5453) % 1;
+      N.set(mN.x, mN.z, e.mothR, h < 0.25 ? 1 : h < 0.7 ? 2 : 3);
+    }
   };
   // A NÉVOA DO AR (DESIGN.md §154): a primeira sala ativa que tem `haze` manda a caixa, a densidade e as cores para o pós-processo; sem
   // nenhuma, ele não faz a conta (uHazeOn = 0). A caixa corta o raio: de uma sala vizinha, só o trecho visto DENTRO do Claustro fica enevoado

@@ -237,47 +237,72 @@ export function smokePoints(parent: THREE.Object3D, torches: { x: number; y: num
   return pts;
 }
 
-// ── AS MARIPOSAS ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// Um ou dois pontinhos claros voando em volta de uma chama, tortos e rápidos, piscando com o bater das asas. Só perto do fogo (é a luz que
-// as mostra). `at` = o meio do voo (um palmo à frente da chama).
-export function moths(parent: THREE.Object3D, at: THREE.Vector3[], each = 2) {
-  const n = at.length * each;
-  const c = new Float32Array(n * 3);
-  const seed = new Float32Array(n * 2);
-  const box = new THREE.Box3();
-  at.forEach((p, i) => {
-    box.expandByPoint(p);
-    for (let k = 0; k < each; k++) {
-      c.set([p.x, p.y, p.z], (i * each + k) * 3);
-      seed.set([(i * 0.37 + k * 0.61) % 1, ((i * 7 + k * 3) % 5) / 5], (i * each + k) * 2);
+// ── AS MARIPOSAS (DESIGN.md §100; «Mais vida», o fim do DESIGN.md) ─────────────────────────────────────────────────────────────────────────
+// Pontinhos claros voando em volta das chamas acesas, tortos e rápidos, piscando com o bater das asas; de vez em quando uma pousa na parede
+// (a da tocha) e torna a voar. Antes cada sala tinha o seu desenho, em uma tocha de enfeite em cada três; agora é UM enxame do motor inteiro
+// (um desenho só, 12 pontos), que o motor põe a cada quadro em volta dos fogos acesos mais perto do jogador (`engine/ambience.ts`). Cada VAGA
+// (um fogo) recebe por uniforme: o meio do voo e a presença (0 = sem fogo, 1 = chegaram), a parede atrás (x, z; zero num braseiro), o raio do
+// voo e quantas mariposas aquele fogo tem (1 a 3). Tudo o mais é conta no shader, com o relógio comum.
+export const MOTH_SLOTS = 4;
+export const MOTH_EACH = 3;
+export function mothSwarm() {
+  const n = MOTH_SLOTS * MOTH_EACH;
+  const seed = new Float32Array(n * 4);
+  for (let s = 0; s < MOTH_SLOTS; s++)
+    for (let k = 0; k < MOTH_EACH; k++) {
+      const i = s * MOTH_EACH + k;
+      const h = (q: number) => ((Math.sin(i * 12.9898 + q * 78.233) * 43758.5453) % 1 + 1) % 1;
+      seed.set([s, k, h(1) * 10, h(2)], i * 4); // a vaga, a ordem na vaga, a «pessoa» da mariposa, a pressa dela
     }
-  });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  geo.setAttribute('aC', new THREE.BufferAttribute(c, 3));
-  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 2));
-  geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-  geo.boundingSphere.radius += 0.8;
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
+  const C = Array.from({ length: MOTH_SLOTS }, () => new THREE.Vector4());
+  const N = Array.from({ length: MOTH_SLOTS }, () => new THREE.Vector4());
   const mat = share(
     new THREE.ShaderMaterial({
-      uniforms: withFog({ uT: { value: 0 }, uDim: { value: 1 } }),
+      uniforms: withFog({ uT: { value: 0 }, uDim: { value: 1 }, uC: { value: C }, uN: { value: N }, uEach: { value: MOTH_EACH } }),
       vertexShader: `
         ${FOG_PARS}
-        uniform float uT;
-        attribute vec3 aC; attribute vec2 aSeed;
+        uniform float uT; uniform float uEach;
+        uniform vec4 uC[${MOTH_SLOTS}]; uniform vec4 uN[${MOTH_SLOTS}];
+        attribute vec4 aSeed;
         varying float vA;
         void main(){
-          float k = aSeed.x * 10.0;
-          float t = uT * (1.5 + aSeed.y);
-          // de vez em quando pousa (fica quase parada) e torna a voar
-          float rest = smoothstep(0.75, 0.9, sin(uT * 0.21 + k * 3.0));
-          vec3 o = vec3(sin(t * 1.3 + k) * 0.3 + sin(t * 3.1 + k * 2.0) * 0.09, sin(t * 1.9 + k * 3.0) * 0.17 + sin(t * 4.3 + k) * 0.05, cos(t * 1.1 + k * 1.7) * 0.3 + cos(t * 2.7 + k) * 0.09);
-          vec4 mv = modelViewMatrix * vec4(aC + o * (1.0 - 0.85 * rest), 1.0);
+          int s = int(aSeed.x + 0.5);
+          vec4 c = uC[0]; vec4 nn = uN[0];
+          if (s == 1) { c = uC[1]; nn = uN[1]; } else if (s == 2) { c = uC[2]; nn = uN[2]; } else if (s == 3) { c = uC[3]; nn = uN[3]; }
+          float on = step(aSeed.y + 0.5, min(nn.w, uEach)) * c.w; // (esta mariposa existe neste fogo, e o quanto já chegou)
+          float k = aSeed.z;
+          float t = uT * (1.3 + aSeed.w * 0.9);
+          // o voo: uma volta torta (duas frequências por eixo), com arrancos curtos e um tremido rápido de asa
+          float dart = 0.5 + 0.5 * sin(uT * 0.9 + k * 2.3);
+          t += dart * dart * dart * 1.6 * sin(uT * 2.7 + k);
+          float R = nn.z;
+          vec3 o = vec3(
+            sin(t * 1.3 + k) * R + sin(t * 3.1 + k * 2.0) * R * 0.3,
+            sin(t * 1.9 + k * 3.0) * R * 0.55 + sin(t * 4.3 + k) * R * 0.18,
+            cos(t * 1.1 + k * 1.7) * R + cos(t * 2.7 + k) * R * 0.3);
+          o += vec3(sin(uT * 17.0 + k * 5.0), sin(uT * 23.0 + k * 3.0), cos(uT * 19.0 + k * 7.0)) * 0.018;
+          // de vez em quando POUSA (fica quase parada): numa tocha, na parede ao lado da chama; num braseiro, só para no ar perto da cesta
+          float rest = smoothstep(0.8, 0.93, sin(uT * 0.19 + k * 3.0));
+          vec2 wn = nn.xy;
+          float back = dot(o.xz, wn);
+          o.xz -= wn * min(back, 0.0) * 0.8; // (não entra na parede: o lado de trás do voo fica achatado)
+          vec3 perch = vec3(-wn.x * 0.26 + sin(k * 4.1) * 0.22, 0.12 + sin(k * 2.7) * 0.18, -wn.y * 0.26 + cos(k * 4.1) * 0.22);
+          o = mix(o, perch * length(wn) + o * 0.1 * (1.0 - length(wn)), rest);
+          // chegando: vêm de mais longe e mais fracas (o fogo acabou de pegar); saindo: o mesmo, ao contrário
+          o *= 1.0 + (1.0 - c.w) * 2.2;
+          vec4 mv = modelViewMatrix * vec4(c.xyz + o, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = -mv.z < 2.2 ? 2.0 : 1.0;
-          vA = (0.3 + 0.7 * step(0.5, fract(uT * 8.0 + k))) * (1.0 - 0.5 * rest) * ${fogFade('-mv.z')};
+          gl_PointSize = -mv.z < 3.2 ? 2.0 : 1.0;
+          // a luz que as mostra é a do fogo: mais perto do meio do voo, mais claras; a asa bate (pisca) e a pousada fica mais apagada
+          float lit = 1.0 - 0.55 * smoothstep(0.2, 1.4, length(o) / max(R, 0.05));
+          float wing = 0.35 + 0.65 * step(0.45, fract(uT * (7.0 + aSeed.w * 4.0) + k));
+          vA = on * lit * mix(wing, 0.45, rest) * ${fogFade('-mv.z')};
+          if (on < 0.001) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // (fora da tela: a vaga sem fogo não desenha nada)
         }`,
-      fragmentShader: 'uniform float uDim; varying float vA; void main(){ gl_FragColor = vec4(0.95, 0.82, 0.6, vA * 0.8 * uDim); }',
+      fragmentShader: 'uniform float uDim; varying float vA; void main(){ gl_FragColor = vec4(0.97, 0.84, 0.6, vA * 0.85 * uDim); }',
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -285,9 +310,11 @@ export function moths(parent: THREE.Object3D, at: THREE.Vector3[], each = 2) {
     }),
   );
   const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false; // (as posições vêm do shader)
   pts.renderOrder = 5;
-  parent.add(pts);
-  return pts;
+  pts.userData.noPlan = true;
+  // (o `merge` do `withFog` COPIA os valores: o motor escreve nos vetores que ficaram no material, não nos de cima)
+  return { points: pts, C: mat.uniforms.uC.value as THREE.Vector4[], N: mat.uniforms.uN.value as THREE.Vector4[], uEach: mat.uniforms.uEach };
 }
 
 // ── A NÉVOA ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

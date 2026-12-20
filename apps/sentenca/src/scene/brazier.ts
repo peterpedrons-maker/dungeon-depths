@@ -75,6 +75,11 @@ export function makeBrazier(kit: Kit, ctx: Ctx, x: number, z: number, startLit =
   lamp.shadow = true; // braseiro aceso faz sombra de verdade (o motor dá às chamas mais perto)
   lamp.hot = new THREE.Vector3(x, y0 + 1.3 * s, z); // o ar treme em cima da chama (DESIGN.md §100)
   lamp.hotR = 0.3 * s;
+  // as MARIPOSAS em volta da chama acesa («Mais vida», fim do DESIGN.md): o voo à altura da ponta da chama, largo o bastante para não entrar
+  // nela; o `bake` tira as do braseiro que fica perto de escrita (Kit.mothsAwayFromText)
+  lamp.moth = new THREE.Vector3(x, y0 + 1.62 * s, z);
+  lamp.mothN = new THREE.Vector3();
+  lamp.mothR = 0.46 * s;
   const COAL_E = 0x2a0b08;
   const coalMat = new THREE.MeshLambertMaterial({ color: 0x1c1516, emissive: COAL_E });
   for (let i = 0; i < 5; i++) {

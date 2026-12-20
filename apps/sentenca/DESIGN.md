@@ -11851,3 +11851,36 @@ poço da viagem (cenógrafo), o som do tranco e da máquina (sonoplasta), e o ca
 dois cruzamentos nas salas, o mapa do caderno com as duas metades, a tela inicial montando só o Poço quando o último jogo salvo é da metade B,
 e conferir no celular.
 
+
+## 235. Mais vida: mariposas no fogo e pó nos feixes (cenógrafo, 20/12)
+
+Pedido do Pedro: «mais vida no ambiente», barato e sem pesar no celular. Só estes dois itens (nada de reflexo de verdade nem água nova).
+
+**1. As mariposas** (`fx.ts` `mothSwarm`, `engine/ambience.ts` `updateMoths`, `Emitter.moth`/`mothN`/`mothR` em `kit.ts`)
+- Antes (§100) cada sala tinha o seu desenho de mariposas, em uma tocha de enfeite em cada três, sempre ligadas. Agora é UM enxame para o jogo
+  inteiro: uma geometria só (12 pontos), animada no shader com o relógio comum, e o motor só escreve 4 vagas por quadro (o meio do voo e a
+  presença; a parede atrás; o raio; quantas mariposas aquele fogo tem, de 1 a 3, sempre as mesmas para o mesmo fogo).
+- Quem ganha mariposa: as TOCHAS DE ENFEITE (`kit.torch`, marcadas no `bake`) e os BRASEIROS (`makeBrazier`), e só ACESOS. Fogo de frase, tocha
+  de puzzle (`makeTorch`, as das constelações), lamparina, soquete e canaleta não têm. A cada quadro o motor pega os fogos acesos das salas
+  ativas a menos de 12 m e fica com os mais perto (alta: 4 fogos, até 3 cada; média: 3 fogos, até 2; baixa ou «reduzir movimento»: nenhum).
+- O voo: volta torta em duas frequências por eixo, arrancos curtos, tremido de asa (pisca), e de vez em quando uma POUSA na parede ao lado da
+  chama (num braseiro, só para no ar). O lado de trás do voo é achatado contra a parede. Cor clara e quente (marfim-âmbar), mais clara perto da
+  chama; 2 px até 3,2 m, 1 px mais longe; somadas, apagam com a névoa e com o ESCURO da Casa (`fxDim`). Quando o fogo pega, elas CHEGAM em ~3 s
+  (vêm de mais longe e mais fracas); quando ele apaga ou o jogador se afasta, vão embora em ~1,2 s. Nada de luz nova nem de sombra.
+- A gramática visual: nenhuma mariposa perto do que se lê. `Kit.mothsAwayFromText` (no `bake`) tira o fogo cujo voo passaria a menos de 1,5 m de
+  uma escrita na altura dela (os panos bordados contam pelo meio), de uma lousa ou de uma tocha de puzzle (`keepClear` de 1,4 m ou mais). Na
+  Lousa, por exemplo, o braseiro da esquerda (perto das lousas) ficou sem. A tocha de enfeite já ficava a 1,6 m de toda escrita (§67).
+- O custo, medido (servidor de teste, SwiftShader, PC 1280×720, mesmos pontos antes e depois): chamadas de desenho 334 → 333 na Galeria dos
+  Condenados, 297 → 296 de perto da tocha, 325 → 324 no Fio de Fogo (o enxame único substitui os desenhos por sala); o trabalho do quadro
+  ficou dentro do ruído (a conta é um laço pelos emissores das salas ativas, sem criar nada por quadro).
+
+**2. O pó nos feixes** (`fineDust`, o mesmo de §100)
+- Inventário: os 21 furos já tinham (o `skyHole` do cap. 1, o `narrowHole` dos caps. 2 e 3, os próprios do Poço, da Ponte, de «Sempre
+  Embaixo» e de «Sozinha»), e também as frestas e o óculo das salas de fogo (`dress.ts`), a Escadaria, a lua do Vestíbulo e do respiro 3, o
+  Juiz e o Corredor de Carga. O único feixe forte sem pó era a luz do furo do UM que continua descendo pelo vão do poço, embaixo da grade
+  (`vestibulo.ts`): ganhou 70 grãos, mais fracos que os de cima, caindo entre as barras até sumir no escuro (um desenho a mais, só no Poço).
+- Pátios a céu aberto, salas com luz fria de enchimento e as janelas de puzzle (a da Placa, as de «Ninguém») ficaram sem pó de propósito: não
+  são feixe, e a regra continua sendo pó só dentro de feixe.
+
+Para teste (só no modo de desenvolvimento): `__mariposas()` (as 4 vagas: sala, presença, ponto) e `__mariposasSala(i)` (os fogos com mariposa da
+sala i e a força de cada um).

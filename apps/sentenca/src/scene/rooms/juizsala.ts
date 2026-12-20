@@ -163,6 +163,7 @@ export function buildJuizSala(ctx: Ctx): Room {
   for (const e of kitC.emitters) {
     e.pos.z += OZ;
     e.hot?.setZ(e.hot.z + OZ);
+    e.moth?.setZ(e.moth.z + OZ);
   }
   root.add(kitC.group);
   const casaE = kitC.emitters.map((e) => e.intensity);

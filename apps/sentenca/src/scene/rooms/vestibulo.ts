@@ -17,7 +17,7 @@ import { diary } from '../../story/diary';
 import { ui } from '../../story/ui';
 import type { Box, Ctx, Room } from '../types';
 import { beamMotes, column, drip, flagstones, floorPlane, groinVault, masonry, reliefMat, ST, stoneBox, torchSmoke, transverseArch } from '../arch';
-import { lightShaft } from '../fx';
+import { fineDust, lightShaft } from '../fx';
 import { windNear } from '../ambience';
 import { T as Tr } from '../../i18n';
 import type { Text } from '../../i18n';
@@ -369,6 +369,9 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
       dark.userData.noShadow = true;
       // a luz do furo continua descendo pelo vão, fraca, e se perde lá dentro
       lightShaft(kit.group, new THREE.Vector3(SHAFT.x, -0.07, SHAFT.z), new THREE.Vector3(SHAFT.x, -3.4, SHAFT.z), R * 0.82, R * 0.6, 0xcfdcff, 0.06);
+      // («Mais vida», fim do DESIGN.md) e a poeira continua caindo nela, entre as barras, até sumir no escuro (poucos grãos, mais fracos que
+      // os de cima: era o único feixe forte do jogo sem pó)
+      fineDust(kit.group, new THREE.Vector3(SHAFT.x, -0.12, SHAFT.z), new THREE.Vector3(SHAFT.x, -3.0, SHAFT.z), R * 0.74, R * 0.55, 70, 0xdce6f4, 0.6);
       // A TAMPA DA MIRA: o vão é chão para a mira e para o que se lê (o Posicionar põe o dado nas barras, y = 0); invisível, e o giz não risca nela
       const lid = new THREE.Mesh(new THREE.CircleGeometry(R + aro, 20).rotateX(-Math.PI / 2).translate(SHAFT.x, 0.001, SHAFT.z), new THREE.MeshBasicMaterial({ visible: false }));
       lid.userData.aimOnly = true;

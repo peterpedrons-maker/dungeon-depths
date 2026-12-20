@@ -332,6 +332,11 @@ jogando e os relatórios de erro do aparelho dele.
   passa (o limo do cap. 2 é a semente). DEPOIS: o CAMPO DOS DADOS DE PEDRA (dados gigantes dos julgamentos antigos, vistos de uma passarela) no
   cap. 5 ou 6, que ainda não têm o seu momento (o 4 já tem a cachoeira e a cidade). SE O PEDRO QUISER: mariposas em volta do fogo (desde o cap. 1,
   o cenógrafo confere que não viram dica). FORA: correntes de ar, cinza pelos furos, a máquina da Casa pelas frestas.
+- **MAIS VIDA NO AMBIENTE (Pedro, 20/12; barato, sem pesar no celular):**
+  - [x] **mariposas no fogo** (20/12, DESIGN §235): um enxame só do motor, em volta das tochas de enfeite e dos braseiros ACESOS mais perto do
+    jogador (alta 4 fogos, média 3, baixa e «reduzir movimento» nenhum); nenhuma perto de escrita, lousa ou tocha de puzzle; −1 chamada de desenho.
+  - [x] **pó nos feixes** (20/12, DESIGN §235): conferido feixe a feixe; só faltava a luz do furo do UM descendo pelo vão do poço (ganhou o pó).
+  - [ ] reflexo de verdade e água nova: fora deste pedido.
 - **O MUNDO EM DUAS METADES (Pedro, 16/12; regra no CLAUDE.md):** capítulos 1–3 e 4–7; só se monta a metade do jogador; cruzar só pela
   passagem 3→4 e pelo elevador cidade dos ecos ↔ Biblioteca; o carregamento é a própria viagem, nunca uma tela de load. Entra na planta do
   capítulo 4 e o motor é feito antes da 1ª sala do capítulo 4.

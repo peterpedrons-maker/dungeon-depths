@@ -30,7 +30,7 @@ import { makeInscription, type InscribeOpts, type Inscription } from './inscript
 import { patina } from './patina';
 import { wallTorch } from './models';
 import { buildGateSlot, doorSlabTexture, slottedWallGeometry, type DoorKind } from './doorgate';
-import { fineDust, fxClock, fxDim, lightShaft, moths, smokePoints } from './fx';
+import { fineDust, fxClock, fxDim, lightShaft, smokePoints } from './fx';
 import type { Box, Rect, Surface } from './types';
 
 export const T = 1.2; // metros por "tile" de textura
@@ -114,6 +114,11 @@ export class Emitter {
   // o AR QUENTE (DESIGN.md §100): o pé da coluna de ar que treme em cima desta chama (local da sala) e a meia largura dela (m). Só os braseiros
   hot?: THREE.Vector3;
   hotR = 0.3;
+  // as MARIPOSAS («Mais vida», fim do DESIGN.md): o meio do voo delas em volta desta chama (local da sala), a parede atrás (x, z; zero num
+  // braseiro) e o raio do voo. Só as tochas de enfeite e os braseiros têm; o motor escolhe, a cada quadro, os fogos acesos mais perto
+  moth?: THREE.Vector3;
+  mothN?: THREE.Vector3;
+  mothR = 0.3;
   constructor(
     public pos: THREE.Vector3,
     public color: number,
@@ -690,15 +695,17 @@ export class Kit {
 
   bake() {
     this.clearTorches();
-    // a FUMAÇA de todas as tochas de enfeite (um desenho só) e uma mariposa ou duas em volta de uma em cada três (DESIGN.md §100)
+    // a FUMAÇA de todas as tochas de enfeite (um desenho só, DESIGN.md §100) e o lugar das MARIPOSAS em cada uma (o enxame é do motor: ele
+    // escolhe os fogos acesos mais perto do jogador, «Mais vida» no fim do DESIGN.md)
     if (!this.smoked) {
       this.smoked = true;
       const lit = this.torches.filter((tc) => tc.base > 0 && tc.sprite.parent);
-      if (lit.length) {
-        smokePoints(this.group, lit.map((tc) => ({ x: tc.sprite.position.x, y: tc.sprite.position.y + 0.22, z: tc.sprite.position.z, nx: tc.nx, nz: tc.nz })));
-        const mo = lit.filter((_, i) => i % 3 === 1).map((tc) => new THREE.Vector3(tc.sprite.position.x + tc.nx * 0.28, tc.sprite.position.y + 0.12, tc.sprite.position.z + tc.nz * 0.28));
-        if (mo.length) moths(this.group, mo);
+      if (lit.length) smokePoints(this.group, lit.map((tc) => ({ x: tc.sprite.position.x, y: tc.sprite.position.y + 0.22, z: tc.sprite.position.z, nx: tc.nx, nz: tc.nz })));
+      for (const tc of lit) {
+        tc.light.moth = new THREE.Vector3(tc.sprite.position.x + tc.nx * 0.3, tc.sprite.position.y + 0.14, tc.sprite.position.z + tc.nz * 0.3);
+        tc.light.mothN = new THREE.Vector3(tc.nx, 0, tc.nz);
       }
+      this.mothsAwayFromText();
     }
     // (juntam-se as peças do mesmo material e da mesma regra de colisão: o que fica fora dela, `noCollide`/`walkOver`, continua fora, §124)
     const byMat = new Map<string, THREE.Mesh[]>();
@@ -737,6 +744,24 @@ export class Kit {
       });
       geos.forEach((g) => g.dispose());
     });
+  }
+
+  // MARIPOSA NENHUMA PERTO DO QUE SE LÊ (gramática visual, DIRECAO_DE_ARTE.md): o fogo cujo voo passaria a menos de 1,5 m de uma escrita (na
+  // altura dela), de uma lousa ou de uma tocha de puzzle (os `keepClear` de raio 1,4 m ou mais; os dos braseiros, 1,3 m, não contam) fica sem
+  // mariposa. (Uma tocha de enfeite já fica a 1,6 m das escritas; isto pega os braseiros, que ficam onde o puzzle pede.)
+  mothsAwayFromText() {
+    this.group.updateMatrixWorld(true);
+    const inv = this.group.matrixWorld.clone().invert();
+    // (os panos bordados não têm painéis: vale o meio deles)
+    const text = this.inscriptions.flatMap((ins) => (ins.panels.length ? ins.panels.map((p) => p.mesh.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv)) : [ins.center]));
+    for (const e of this.emitters) {
+      const m = e.moth;
+      if (!m) continue;
+      const near =
+        text.some((p) => Math.hypot(p.x - m.x, p.z - m.z) < 1.5 + e.mothR && Math.abs(p.y - m.y) < 1.15) ||
+        this.keepClear.some(([p, r]) => r >= 1.4 && p.distanceTo(m) < r + e.mothR);
+      if (near) e.moth = undefined;
+    }
   }
 
   private buildEmbers() {
