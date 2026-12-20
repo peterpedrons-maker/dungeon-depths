@@ -1000,6 +1000,100 @@ if want('pro_giz'):
     x = xcat(parts, 0.05)
     wr(loop(x, (len(x) / SR) - 0.15, 0.12), 'pro_giz', peak=-3)
 
+# ══ 17ª leva: A VIAGEM ENTRE AS METADES, a cabine do poço (DESIGN.md §239) ═════════════════════════════════════════════════════════
+# A gaiola de ferro pendurada em correntes desce 18 m num poço de rocha, da Casa (cap. 3) ao templo antigo (cap. 4). Só ferro, corrente, pedra,
+# água e ar. Dois downloads novos, os dois CC0 (OpenGameArt): a porta de elevador velho de sinny (old_elevator_door.mp3: a grade correndo e o
+# baque) e o ambiente de caverna de jaggedstone (dungeon_ambient_1_0.ogg: o vento grave e as gotas de uma caverna, o fundo do poço). O resto vem
+# das levas 1, 2, 5 e 8 (bart, qubodup, rubberduck, bmaczero, themightyglider). A água do meio, o vento do poço e as gotas são os arquivos que o
+# jogo já tem (c2_trickle, agua_corre, c2_air, wind, drip, drip2), misturados no motor (audio.ts, `viagem`/`viagemCena`).
+ELEV = p('old_elevator_door.mp3')  # sinny: a porta de um elevador velho correndo e batendo (o baque em ~1,9 s)
+# A GRADE DA CABINE (vg_grade.mp3; duas partes). Em 0, ela DESCE (a porta da cabine fecha: 1,1 s na arte, devagar, depressa, devagar): a trava
+# solta (bmaczero), a grade corre pesada na guia (a porta do elevador velho de sinny, um pouco mais lenta, do meio do curso até o baque, com o
+# trilho raspando por baixo: a raspagem da garagem de bart) e BATE na soleira em ~1,1 s (o baque da porta do elevador, a pancada de ferro do
+# rubberduck mais grave, o peso do pedregulho; as barras estremecem e as correntes da gaiola tilintam). Em 2,3 s, ela SOBE (1,2 s): o ferrolho
+# solta, a corrente puxa (o guincho de bart), a grade corre de volta, sem baque, e encosta no batente de cima com um estalo de trava
+VG_ABRE = 2.3
+if want('vg_grade'):
+    rel = fade(atk(rd(MB('lightclunk2'), af=rate(0.75, 'lowpass=f=3500,highpass=f=100'))), 0, 0.12)
+    sl = rd(ELEV, 0.9, 2.2, rate(0.92, 'highpass=f=45,lowpass=f=6500'))
+    sl = shape(sl, [(0, 0.15), (0.3, 0.8), (0.9, 1), (len(sl) / SR, 1)])
+    rail = rd(wsh('scrape3'), 0.1, 1.2, rate(0.5, 'highpass=f=150,lowpass=f=2400'))
+    rail = shape(rmsn(rail), [(0, 0), (0.25, 0.7), (0.95, 1), (1.12, 0), (len(rail) / SR, 0)])
+    T = 1.09  # (o baque da porta do elevador, na gravação mais lenta)
+    slam = fade(atk(rd(WM + '/metal_slam_01.ogg', af=rate(0.62, 'lowpass=f=2200,highpass=f=40'))), 0, 0.3)
+    mass = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=450'))[:int(0.25 * SR)], 0, 0.12)
+    bars = fade(trim(rd(MB('rattle1'), af=rate(0.8, 'highpass=f=250,lowpass=f=4500')))[:int(0.55 * SR)], 0, 0.3)
+    jing = fade(trim(rd(wsh('jingle3'), af=rate(0.62, 'lowpass=f=4000,highpass=f=300'))), 0, 0.3)
+    A = cut(mix((nrm(rel), 0, -9), (nrm(sl), 0.02, 0), (nrm(rail), 0.02, -12), (nrm(slam), T, -5), (nrm(mass), T, -8), (nrm(bars), T + 0.03, -15),
+                (nrm(jing), T + 0.08, -18)), 2.15, 0.5)
+    bolt = fade(atk(rd(MB('clank1'), af=rate(0.85, 'highpass=f=100,lowpass=f=5000'))), 0, 0.15)
+    pull = fade(rd(win(7), 0.15, 1.2, rate(0.82, 'highpass=f=120,lowpass=f=4000')), 0.1, 0.3)
+    up = rd(ELEV, 0.45, 1.25, rate(1.0, 'highpass=f=60,lowpass=f=6000'))
+    up = shape(up, [(0, 0), (0.2, 0.75), (0.7, 1), (1.05, 0.5), (1.25, 0)])
+    top = fade(atk(rd(MB('lightclunk1'), af=rate(0.8, 'lowpass=f=3500,highpass=f=120'))), 0, 0.12)
+    tink = fade(atk(rd(WM + '/metal_hit_03.ogg', af=rate(0.85, 'highpass=f=200,lowpass=f=4000'))), 0, 0.25)
+    B = cut(mix((nrm(bolt), 0, -6), (nrm(pull), 0.08, -10), (nrm(up), 0.1, 0), (nrm(top), 1.22, -6), (nrm(tink), 1.23, -14)), 1.75, 0.3)
+    wr(mix((nrm(A), 0, 0), (nrm(B), VG_ABRE, -2)), 'vg_grade', peak=-3)
+# O TRANCO (vg_tranco.mp3, ~1,8 s): a cabine PEGA O PESO. Lá em cima o freio de ferro solta (o portão de ferro de themightyglider, abafado: longe),
+# a gaiola cai os centímetros da folga (o pedregulho e o ferro grande do rubberduck, graves), a corrente ESTICA (o guincho de bart, mais lento) e
+# o ferro da gaiola geme no gancho (a dobradiça pesada de qubodup, duas oitavas abaixo); as barras estremecem e as correntes tilintam
+if want('vg_tranco'):
+    brake = fade(atk(rd(p('iron_door_0.ogg'), af=rate(0.66, 'lowpass=f=1800,highpass=f=50'))), 0, 0.25)
+    drop = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=420'))[:int(0.35 * SR)], 0, 0.18)
+    slam = fade(atk(rd(WM + '/metal_slam_01.ogg', af=rate(0.55, 'lowpass=f=1600,highpass=f=40'))), 0, 0.3)
+    taut = fade(rd(win(8), 1.6, 1.3, rate(0.62, 'highpass=f=90,lowpass=f=2800')), 0.25, 0.4)
+    groan = fade(rd(f'{DSET}/qubodup-DoorOpen04.ogg', 0.25, 0.7, rate(0.42, 'highpass=f=60,lowpass=f=1800')), 0.2, 0.45)
+    bars = fade(trim(rd(MB('rattle1'), af=rate(0.72, 'highpass=f=250,lowpass=f=4000')))[:int(0.5 * SR)], 0, 0.3)
+    jing = fade(trim(rd(wsh('jingle4'), af=rate(0.6, 'lowpass=f=3500,highpass=f=250'))), 0, 0.3)
+    wr(cut(mix((nrm(brake), 0, -7), (nrm(drop), 0.12, 0), (nrm(slam), 0.125, -6), (nrm(taut), 0.2, -8), (nrm(groan), 0.3, -6), (nrm(bars), 0.15, -15),
+               (nrm(jing), 0.2, -17)), 1.85, 0.5), 'vg_tranco', peak=-3)
+# A PARADA NO MEIO (vg_para.mp3, ~2,7 s; o aparelho lento): o freio MORDE lá em cima (o portão de ferro, mais grave, e a catraca da garagem de bart
+# travando), a cabine dá o tranco forte (o ferro grande, o pedregulho e o grave do fosso do rubberduck) e fica BALANÇANDO nas correntes: as correntes
+# chacoalham e a gaiola range no gancho a cada ida e volta (~0,65 s), cada vez menos; uns grãos caem da parede
+if want('vg_para'):
+    bite = fade(atk(rd(p('iron_door_0.ogg'), af=rate(0.55, 'lowpass=f=1500,highpass=f=40'))), 0, 0.3)
+    pawl = fade(rd(wsh('ratchet2'), 0.0, 0.5, rate(0.6, 'lowpass=f=4000,highpass=f=200')), 0.005, 0.2)
+    slam = fade(atk(rd(WM + '/metal_slam_01.ogg', af=rate(0.5, 'lowpass=f=1800,highpass=f=35'))), 0, 0.35)
+    drop = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=500'))[:int(0.4 * SR)], 0, 0.2)
+    deep = fade(atk(rd(f'{BF}/bfh1_hit_02.ogg', af='lowpass=f=700')), 0, 0.3)
+    swing = []
+    for i, (src, r, g) in enumerate(((wsh('jingle2'), 0.62, -9), (wsh('jingle'), 0.6, -13), (wsh('jingle5'), 0.58, -17), (wsh('jingle3'), 0.56, -21))):
+        swing.append((nrm(fade(trim(rd(src, af=rate(r, 'lowpass=f=3800,highpass=f=250'))), 0.005, 0.25)[:int(0.6 * SR)]), 0.12 + 0.65 * i, g))
+    cr = lambda n, ss, r: fade(rd(f'{DSET}/qubodup-DoorOpen0{n}.ogg', ss, 0.55, rate(r, 'highpass=f=60,lowpass=f=1900')), 0.12, 0.3)
+    grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_06.ogg', af='highpass=f=500,lowpass=f=6000')), 0, 0.2)
+    wr(cut(mix((nrm(bite), 0, -5), (nrm(pawl), 0.02, -12), (nrm(slam), 0.06, -2), (nrm(drop), 0.06, 0), (nrm(deep), 0.07, -5), *swing,
+               (nrm(cr(3, 0.5, 0.48)), 0.3, -8), (nrm(cr(4, 0.25, 0.45)), 0.95, -13), (nrm(cr(3, 0.5, 0.5)), 1.6, -18), (nrm(grit), 0.25, -22)), 2.7, 0.6),
+       'vg_para', peak=-3)
+# A CHEGADA NO FUNDO (vg_chega.mp3, ~2 s): a cabine assenta nos batentes do fundo (o pedregulho, o ferro grande do rubberduck, mais leve que a
+# parada: ela chega devagar) e BALANÇA curto nas correntes (o balanço da arte: idas e voltas a ~0,35 s, morrendo): a gaiola range duas vezes, a
+# corrente frouxa chacoalha e a lingueta do batente cai
+if want('vg_chega'):
+    seat = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=520'))[:int(0.4 * SR)], 0, 0.2)
+    iron = fade(atk(rd(WM + '/metal_slam_01.ogg', af=rate(0.62, 'lowpass=f=2000,highpass=f=40'))), 0, 0.3)
+    bars = fade(trim(rd(MB('rattle1'), af=rate(0.85, 'highpass=f=250,lowpass=f=4500')))[:int(0.45 * SR)], 0, 0.25)
+    cr = lambda n, ss, r: fade(rd(f'{DSET}/qubodup-DoorOpen0{n}.ogg', ss, 0.45, rate(r, 'highpass=f=60,lowpass=f=2000')), 0.1, 0.25)
+    slack = fade(trim(rd(wsh('jingle3'), af=rate(0.55, 'lowpass=f=3500,highpass=f=200'))), 0, 0.3)
+    pawl = fade(atk(rd(WM + '/lock_open_01.ogg', af=rate(0.7, 'lowpass=f=4000,highpass=f=150'))), 0, 0.12)
+    wr(cut(mix((nrm(seat), 0, 0), (nrm(iron), 0.004, -6), (nrm(bars), 0.02, -15), (nrm(cr(4, 0.25, 0.47)), 0.12, -8), (nrm(slack), 0.2, -15),
+               (nrm(cr(3, 0.5, 0.5)), 0.5, -14), (nrm(pawl), 0.7, -13)), 2.0, 0.5), 'vg_chega', peak=-3)
+# A MÁQUINA LÁ EM CIMA (vg_maquina.mp3, laço de 8 s): o tambor do guincho gira e a corrente corre nele (o guincho de bart, mais lento e grave), a
+# engrenagem bate dente a dente (a catraca da garagem de bart, bem mais lenta: um dente grande a cada ~0,6 s), o ferro do tambor ronca (o ferro
+# arrastado, só o grave) e a ROLDANA geme a cada volta (a dobradiça pesada de qubodup, uma oitava abaixo; uma volta a cada 2 s, sempre igual:
+# é uma máquina). O motor muda a velocidade com a da cabine e abafa com a distância (ela fica lá em cima, cada vez mais longe)
+if want('vg_maquina'):
+    L, X = 8.0, 0.5
+    n = int((L + X) * SR)
+    ch = np.resize(level(vary(chain_bed(), 0.78, 0.78), 0.5, 0.8), n)
+    gear = np.resize(level(rd(wsh('ratchet1'), 0.1, None, rate(0.55, 'lowpass=f=3500,highpass=f=120')), 0.4, 0.5), n)
+    drum = np.resize(level(rd(wsh('dragging metal'), 0.6, 11.8, rate(0.5, 'lowpass=f=600,highpass=f=30')), 0.8, 0.8), n)
+    groan = fade(rd(f'{DSET}/qubodup-DoorOpen07.ogg', 0.0, 0.8, rate(0.5, 'highpass=f=60,lowpass=f=2000')), 0.12, 0.45)
+    bed = mix((rmsn(ch), 0, 0), (rmsn(gear), 0, -9), (rmsn(drum), 0, -3), *[(rmsn(groan), 0.6 + 2.0 * i, -2) for i in range(4)])
+    wr(loop(bed[:n], L, X), 'vg_maquina', peak=-4, br='48k')
+# A CAVERNA DO FUNDO (vg_caverna.mp3, laço de 15 s): o ambiente de caverna de jaggedstone (o vento grave de uma caverna enorme e umas gotas longe),
+# um trecho sem os sopros fortes, emendado sem estalo. É o fundo do poço, o templo antigo do capítulo 4: entra embaixo e fica um pouco na chegada
+if want('vg_caverna'):
+    wr(loop(rd(p('dungeon_ambient_1_0.ogg'), 24.3, 17.2, 'highpass=f=30,lowpass=f=7000'), 15.0, 2.0), 'vg_caverna', peak=-3, br='48k')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 60),          # C2..C4  graves longos

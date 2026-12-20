@@ -214,10 +214,15 @@ export interface AmbientState {
 type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+// a curva suave de a a b (0 antes, 1 depois)
+const sstep = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 21;
+const AUDIO_VERSION = 22;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -253,7 +258,12 @@ const SFX_FILES = [
   'porta_casa', 'armario', 'ferro_lingua', 'conta', 'alcapao',
   // o prólogo em mural (DESIGN.md §238): o isqueiro (três tentativas) e o giz riscando a parede (laço)
   'pro_risca', 'pro_giz',
+  // a viagem entre as metades (DESIGN.md §239): a grade da cabine, o tranco, a parada, a chegada, a máquina lá em cima (laço) e a caverna do fundo (laço)
+  'vg_grade', 'vg_tranco', 'vg_para', 'vg_chega', 'vg_maquina', 'vg_caverna',
 ];
+// (§239) onde começa a 2ª parte do vg_grade.mp3 (a grade SUBINDO, no fundo) e os pontos do caminho (0..1) em que a gaiola range de leve
+const VG_ABRE = 2.3;
+const VG_CREAK = [0.1, 0.27, 0.44, 0.58, 0.76, 0.9];
 // (§238) as três tentativas do isqueiro no pro_risca.mp3 (início, duração)
 const PRO_RISCA: [number, number][] = [[0, 0.4], [0.5, 0.45], [1.1, 0.62]];
 // (§238) o volume da faixa da música do prólogo (rala como a da tela inicial; medido na faixa de demonstração)
@@ -598,7 +608,15 @@ export class Sfx {
   }
   // (testes) o ambiente como o motor de som o vê agora
   debug() {
-    return { chapter: this.amb.chapter ?? 1, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), chainHeld: this.ac && this.ac.currentTime - this.chainHeldAt < 0.15 ? +this.chainHeld.toFixed(2) : 0, lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null };
+    return { chapter: this.amb.chapter ?? 1, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), chainHeld: this.ac && this.ac.currentTime - this.chainHeldAt < 0.15 ? +this.chainHeld.toFixed(2) : 0, lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null, viagem: this.vgInfo() };
+  }
+  // (testes, §239) a viagem como o som a vê: a fase, a altura, quanto tomou do ambiente e o volume de cada laço
+  private vgInfo() {
+    const vg = this.vg;
+    if (!vg) return null;
+    const lv: Record<string, number> = {};
+    for (const [n, L] of Object.entries(this.vgL ?? {})) lv[n] = L?.playing ? +L.g.gain.value.toFixed(3) : 0;
+    return { fase: vg.fase, k: +vg.k.toFixed(2), vel: +this.vgVel.toFixed(2), amb: +this.vgAmb.toFixed(2), creak: vg.creak, lacos: lv };
   }
   // (testes) o estado da música: qual toca, em que fase, quanto falta
   music() {
@@ -2924,11 +2942,239 @@ export class Sfx {
   }
 
   // o mural a cada quadro: o fogo dos dois braseiros (o laço da chama e os estalos de cada um, do lado dele), o vento e o giz
-  // (§239) A VIAGEM entre as metades do mundo (engine/viagem.ts): 'parte' (entra no corredor do poço), 'grade' (a grade da cabine desce ou
-  // sobe), 'tranco' (a cabine pega o peso), 'desce' (a descida começa: o laço da máquina e das correntes), 'para' (o aparelho lento: a cabine
-  // para no meio, a máquina força), 'segue', 'chega' (o fundo). Por enquanto só marca (o sonoplasta faz os sons)
+  // ── A VIAGEM ENTRE AS METADES DO MUNDO (DESIGN.md §239, «Os sons da viagem»; engine/viagem.ts) ─────────────
+  // O motor chama `viagem(evento)` nos momentos da sequência: 'parte' (ele entra no corredor da boca do poço), 'grade' (a grade da cabine: a 1ª
+  // vez DESCE e fecha; a 2ª, no fundo, SOBE), 'tranco' (a cabine pega o peso), 'desce' (a descida começa), 'para' (o aparelho lento: a cabine para
+  // no meio do poço), 'segue' (volta a descer) e 'chega' (o fundo). E `viagemCena(k, vel)` a cada quadro: k = quanto a cabine já desceu (0 = o chão
+  // de cima .. 1 = o fundo) e vel = a velocidade dela (0..1, 1 = a maior da descida). O SOM ACOMPANHA A ALTURA: em cima o quarto seco da Casa (o
+  // ambiente de sempre da sala de onde saiu); no meio a ÁGUA (ouvida antes de vista: primeiro abafada, atrás da rocha, depois aberta: a água
+  // escorrendo, um filete correndo e as gotas com o eco do poço; e, por baixo, o rio grande lá no fundo); embaixo a CAVERNA (o vento grave e a cauda
+  // longa e fria de um lugar enorme: o templo antigo). Por cima disso, a MÁQUINA lá em cima (o tambor, a engrenagem, a roldana, a corrente),
+  // cada vez mais longe e abafada, no passo da cabine; o ar do poço passando (mais forte quanto mais depressa); as sapatas da cabine raspando na
+  // guia e a gaiola rangendo de leve, sempre nos mesmos pontos do caminho. A MÚSICA cala na partida e volta depois da chegada (o motor a chama).
+  // Tudo pelo canal dos efeitos (o volume de efeitos das Configurações); só o ambiente do mundo (o vento, o ar, as gotas da sala) dá lugar ao da
+  // viagem enquanto ela dura e volta na chegada.
+  private vg: null | {
+    fase: 'corredor' | 'fecha' | 'desce' | 'parada' | 'fundo' | 'sai';
+    k: number;
+    vel: number;
+    at: number; // (a última `viagemCena`)
+    grades: number;
+    creak: number; // (o próximo rangido da gaiola, em VG_CREAK)
+    nextDrip: number;
+    dripN: number;
+    nextForce: number;
+    forceN: number;
+    sai: number; // (quando a grade subiu no fundo: o ambiente da chegada assume daqui)
+  } = null;
+  private vgL: Record<'maq' | 'guia' | 'ar' | 'agua' | 'filete' | 'rio' | 'cav', LazyLoop | null> | null = null;
+  private vgAmb = 0; // 0..1: quanto a viagem tomou o lugar do ambiente do mundo
+  private vgVel = 0;
+  private vgParAt = 0;
   viagem(ev: string) {
     this.dbg(`viagem:${ev}`);
+    const ac = this.ac;
+    if (!ac) return;
+    const now = ac.currentTime;
+    if (ev === 'parte') {
+      this.vgEnd();
+      this.vg = { fase: 'corredor', k: 0, vel: 0, at: now, grades: 0, creak: 0, nextDrip: 0, dripN: 0, nextForce: 0, forceN: 0, sai: 0 };
+      this.vgVel = 0;
+      this.vgLoops();
+      // a música cala (some em ~3 s) e espera: quem a chama de volta é o motor, depois da chegada
+      if (this.gm.st === 'play' || this.gm.st === 'fade') this.laneTo('game', 0, 1.0);
+      this.gm.st = 'rest';
+      this.gm.until = Infinity;
+      this.l2 = null;
+      // lá na frente, a cabine pendurada range uma vez no gancho (longe, na boca do poço)
+      if (this.mode !== 2) this.sample('c2_iron', 0.07, 1.15, 0.9, 0.7, 0, 1600, IRONS[1][0], IRONS[1][1], true);
+      return;
+    }
+    const vg = this.vg;
+    if (!vg) return;
+    const on = this.mode !== 2;
+    switch (ev) {
+      case 'grade':
+        vg.grades++;
+        this.duckUntil = Math.max(this.duckUntil, now + 1.8);
+        if (vg.grades === 1) {
+          // a grade DESCE: a trava solta, ela corre pesada na guia e BATE na soleira (~1,1 s, quando a arte fecha)
+          vg.fase = 'fecha';
+          if (on) this.trecho('vg_grade', 0.66, 1, 0, 0.35, 0, 0, 0, 2.15);
+        } else {
+          // no fundo, ela SOBE (a corrente puxa) e encosta no batente de cima; daqui o ambiente da chegada assume
+          vg.fase = 'sai';
+          vg.sai = now;
+          if (on) this.trecho('vg_grade', 0.62, 1, 0, 0.5, 0, 0, VG_ABRE, 1.75);
+        }
+        break;
+      case 'tranco':
+        // a cabine pega o peso: o freio lá em cima, a folga, a corrente esticando, o ferro gemendo; e o poço inteiro responde, grave
+        if (on) {
+          this.sample('vg_tranco', 0.85, 1, 0, 0.4);
+          this.sample('boom', 0.14, 0.9, 0.1, 0.6, 0, 300, 0, 0, true);
+        }
+        break;
+      case 'desce':
+        vg.fase = 'desce';
+        break;
+      case 'para':
+        // o aparelho lento: o freio morde, o tranco forte, as correntes balançando; a máquina fica forçando até 'segue'
+        vg.fase = 'parada';
+        vg.nextForce = now + 1.1;
+        vg.forceN = 0;
+        this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+        if (on) {
+          this.sample('vg_para', 0.95, 1, 0, 0.45);
+          this.sample('boom', 0.2, 0.85, 0.05, 0.7, 0, 320, 0, 0, true);
+        }
+        break;
+      case 'segue':
+        // solta de novo: o mesmo tranco, mais leve
+        vg.fase = 'desce';
+        if (on) this.sample('vg_tranco', 0.55, 1.06, 0, 0.45);
+        break;
+      case 'chega':
+        // o fundo: a cabine assenta nos batentes e balança curto; o eco grande da caverna devolve o baque
+        vg.fase = 'fundo';
+        this.duckUntil = Math.max(this.duckUntil, now + 1.4);
+        if (on) {
+          this.sample('vg_chega', 0.8, 1, 0, 0.55);
+          this.sample('boom', 0.16, 0.95, 0.04, 0.9, 0, 360, 0, 0, true);
+        }
+        break;
+    }
+  }
+  // (a cada quadro, durante a viagem) a altura da cabine (0..1) e a velocidade dela (0..1)
+  viagemCena(k: number, vel: number) {
+    const vg = this.vg;
+    if (!vg || !this.ac) return;
+    vg.k = Math.max(0, Math.min(1, k));
+    vg.vel = Math.max(0, Math.min(1, vel));
+    vg.at = this.ac.currentTime;
+  }
+  // os laços da viagem: nascem na partida (as gravações já decodificadas) e morrem no fim (`vgEnd`); a máquina e a guia vão para a sala do mundo
+  // (o eco do poço), a água e o rio também; a caverna já é o lugar, e vai pouco
+  private vgLoops() {
+    const ac = this.ctx;
+    if (!ac || !this.space) return;
+    const mk = (name: string, o: ConstructorParameters<typeof LazyLoop>[3]) => {
+      const b = this.buf.get(name);
+      return b ? new LazyLoop(ac, b, this.bus, o) : null;
+    };
+    this.vgL = {
+      maq: mk('vg_maquina', { lp: 2600, verb: [this.space, 0.5] }),
+      guia: mk('lift_run', { lp: 1300, verb: [this.space, 0.3] }),
+      ar: mk('wind', { lp: 500, verb: [this.space, 0.2] }),
+      agua: mk('c2_trickle', { lp: 500, pan: true, verb: [this.space, 0.45] }),
+      filete: mk('agua_corre', { lp: 2800, pan: true, verb: [this.space, 0.45] }),
+      rio: mk('c2_air', { lp: 340 }),
+      cav: mk('vg_caverna', { lp: 600, verb: [this.space, 0.15] }),
+    };
+    this.vgL.agua?.pan?.pan.setValueAtTime(-0.4, 0);
+    this.vgL.filete?.pan?.pan.setValueAtTime(0.35, 0);
+  }
+  private vgEnd() {
+    const ac = this.ac;
+    if (ac && this.vgL) for (const L of Object.values(this.vgL)) L?.kill(ac.currentTime, ac.currentTime + 0.6);
+    this.vgL = null;
+    this.vg = null;
+    this.vgAmb = 0;
+  }
+  // a sala do mundo durante a viagem (o tamanho, o eco do poço e o brilho da cauda), pela altura; null = a da sala, como sempre
+  private vgSpace(): null | { size: number; shaft: number; shaftT: number; lp: number } {
+    const vg = this.vg;
+    if (!vg || vg.fase === 'corredor' || vg.fase === 'sai') return null;
+    const k = vg.k;
+    return {
+      size: 0.3 + 0.25 * sstep(0, 0.5, k) + 0.45 * sstep(0.55, 1, k), // (a cabine fechada no poço estreito .. a caverna enorme)
+      shaft: 0.3 * sstep(0.04, 0.3, k) * (1 - 0.6 * sstep(0.7, 1, k)), // (o eco das paredes do poço, curto e abafado)
+      shaftT: 0.07 + 0.05 * k,
+      lp: 7500 - 3700 * sstep(0.15, 0.5, k), // (a rocha molhada abafa o agudo do eco, e a caverna continua escura)
+    };
+  }
+  // (do `ambientTick`) a viagem andando: os laços seguem a altura e a velocidade, os rangidos e as gotas, a máquina forçando na parada, e o fim
+  private vgTick(dt: number, now: number) {
+    const vg = this.vg;
+    if (!vg) return;
+    // (a viagem foi cortada sem chegar: um jogo carregado no meio, por exemplo. Na pausa o relógio do motor para, e o do som não)
+    if (vg.fase !== 'sai' && !this.amb.paused && now - vg.at > 3) {
+      this.vgEnd();
+      return;
+    }
+    const k = vg.k;
+    this.vgVel += (vg.vel - this.vgVel) * Math.min(1, dt * 5);
+    const v = this.vgVel;
+    const sai = vg.fase === 'sai' ? sstep(vg.sai + 0.8, vg.sai + 5, now) : 0; // (0 .. 1: o ambiente da chegada assumindo)
+    // quanto o ambiente do mundo dá lugar: nada no corredor, um pouco com a grade fechando, tudo dali para baixo (a 1/5 da descida)
+    const want = vg.fase === 'corredor' ? 0 : vg.fase === 'fecha' ? 0.3 : vg.fase === 'sai' ? 1 - sai : Math.max(0.3, sstep(0, 0.2, k));
+    this.vgAmb += (want - this.vgAmb) * Math.min(1, dt * 1.5);
+    if (vg.fase === 'sai' && now - vg.sai > 9) {
+      this.vgEnd();
+      return;
+    }
+    const L = this.vgL;
+    const on = this.mode !== 2 && this.loaded > 0;
+    const P = this.amb.paused ? 0.45 : 1;
+    // a MÁQUINA FORÇANDO na parada: a cada ~1,2 s o tambor tenta (o laço mais lento e mais alto um instante) e o ferro geme lá em cima
+    if (vg.fase === 'parada' && now >= vg.nextForce) {
+      vg.forceN++;
+      if (on && L?.maq?.playing) {
+        const r = L.maq;
+        r.set(0.42 * (1 - 0.45 * k) * P, now, 0.15, 0.66);
+        r.set(0.3 * (1 - 0.45 * k) * P, now + 0.55, 0.3, 0.55);
+      }
+      if (on) this.sample('c2_iron', 0.11, vg.forceN % 2 ? 0.92 : 0.82, 0.05, 0.6, vg.forceN % 2 ? 0.2 : -0.2, 1500, IRONS[vg.forceN % 2][0], IRONS[vg.forceN % 2][1], true);
+      vg.nextForce = now + 1.25;
+    }
+    // a gaiola range de leve, sempre nos mesmos pontos do caminho (os dois rangidos de ferro em rodízio, menores e mais perto que os de longe)
+    if ((vg.fase === 'desce' || vg.fase === 'parada') && vg.creak < VG_CREAK.length && k >= VG_CREAK[vg.creak]) {
+      const i = vg.creak++;
+      if (on) this.sample('c2_iron', 0.075, i % 2 ? 1.4 : 1.25, 0, 0.35, i % 2 ? 0.25 : -0.25, 2600, IRONS[i % 2][0], IRONS[i % 2][1]);
+    }
+    // as gotas: da rocha molhada do meio para baixo, espaçadas, com o eco do poço (mais para o fundo, gotas grandes e a cauda longa)
+    const wet = sstep(0.15, 0.4, k) * (1 - 0.5 * sstep(0.85, 1, k)) * (vg.fase === 'sai' ? 1 - sai : 1);
+    if (now >= vg.nextDrip) {
+      if (on && wet > 0.05 && vg.fase !== 'corredor' && vg.fase !== 'fecha') {
+        const big = k > 0.5 && vg.dripN % 3 === 2;
+        vg.dripN++;
+        if (big) this.sample('drip2', 0.2 * wet * P, rand(0.82, 0.98), 0, 0.85, rand(-0.7, 0.7), 0, pick(DRIPS2), 0.66, k > 0.65);
+        else this.sample('drip', 0.24 * wet * P, rand(0.88, 1.08), 0, 0.75, rand(-0.7, 0.7), 0, pick(DRIPS), 0.55, k > 0.65);
+      }
+      vg.nextDrip = now + rand(0.45, 1.5) / Math.max(0.35, wet);
+    }
+    // (os volumes e filtros dos laços mudam ~20 vezes por segundo)
+    if (!L || now < this.vgParAt) return;
+    this.vgParAt = now + 0.05;
+    const g = (x: number) => (on ? x * P : 0);
+    const down = vg.fase === 'desce';
+    const out = 1 - sai; // (na chegada, o poço some)
+    // a máquina: só anda com a cabine; cada vez mais longe (mais baixa e abafada); na parada, quem manda é o «forçando» lá de cima
+    if (L.maq && vg.fase !== 'parada') {
+      L.maq.set(g(down ? 0.3 * (0.3 + 0.7 * v) * (1 - 0.45 * k) : 0), now, down ? 0.12 : 0.25, 0.7 + 0.32 * v);
+      L.maq.lp.frequency.setTargetAtTime(2600 - 1700 * k, now, 0.3);
+    } else if (L.maq) L.maq.lp.frequency.setTargetAtTime(1900 - 1200 * k, now, 0.3);
+    // as sapatas da cabine raspando na guia (o elevador de pedra, abafado): só andando
+    L.guia?.set(g(down ? 0.15 * Math.pow(v, 0.8) : 0), now, 0.12, 0.7 + 0.3 * v);
+    // o ar do poço: um fio parado, que cresce e clareia com a velocidade
+    if (L.ar) {
+      L.ar.set(g((vg.fase === 'corredor' ? 0.03 : 0.04 + 0.2 * Math.pow(v, 1.2)) * out), now, 0.25, 0.8 + 0.15 * v);
+      L.ar.lp.frequency.setTargetAtTime(350 + 1500 * v, now, 0.3);
+    }
+    // a ÁGUA: ouvida antes de vista (atrás da rocha, só o grave) e depois aberta, de um lado; o filete correndo na parede, do outro, no meio do caminho
+    const w = sstep(0.1, 0.4, k) * (1 - sstep(0.72, 0.95, k)) * out;
+    if (L.agua) {
+      L.agua.set(g(0.3 * w), now, 0.4);
+      L.agua.lp.frequency.setTargetAtTime(450 + 4200 * sstep(0.25, 0.5, k), now, 0.4);
+    }
+    L.filete?.set(g(0.2 * sstep(0.3, 0.48, k) * (1 - sstep(0.6, 0.8, k)) * out), now, 0.4);
+    // o rio grande lá no fundo (só o grave) e a CAVERNA: entram de baixo; a caverna fica mais um pouco na chegada
+    L.rio?.set(g(0.14 * sstep(0.4, 1, k) * out), now, 0.8);
+    if (L.cav) {
+      const c = sstep(0.55, 1, k) * (vg.fase === 'sai' ? 1 - sstep(vg.sai + 2, vg.sai + 8, now) : 1);
+      L.cav.set(g(0.34 * c), now, 0.6);
+      L.cav.lp.frequency.setTargetAtTime(500 + 3000 * c, now, 0.6);
+    }
   }
   prologoCena(c: ProCena) {
     const ac = this.ac;
@@ -3123,7 +3369,11 @@ export class Sfx {
     // vento: segue o lugar devagar (não "pula" ao virar uma esquina); perto da abertura, mais forte e mais claro
     this.windLevel += (a.wind - this.windLevel) * Math.min(1, dt * 0.9);
     const w = this.windLevel;
-    this.sizeLevel += (a.size - this.sizeLevel) * Math.min(1, dt * 0.8);
+    // (§239) durante a viagem, o poço manda na sala (o tamanho, o eco, o brilho) e o ambiente do mundo dá lugar ao dela (`vw`: 1 = todo, 0 = nada)
+    this.vgTick(dt, now);
+    const vs = this.vgSpace();
+    const vw = 1 - this.vgAmb;
+    this.sizeLevel += ((vs ? vs.size : a.size) - this.sizeLevel) * Math.min(1, dt * 0.8);
     // o vento respira: um passeio lento entre 70% e 115% (volume e brilho), para o laço de 16 s nunca soar igual
     if (now >= this.windModAt) {
       this.windModTo = rand(0.7, 1.15);
@@ -3147,18 +3397,19 @@ export class Sfx {
     if (now >= this.paramAt) {
       this.paramAt = now + 0.1;
       const wm = this.windMod;
-      if (this.windG) this.windG.gain.setTargetAtTime(on ? 0.38 * Math.pow(w, 1.3) * duck * boost * wm : 0, now, 0.25);
+      if (this.windG) this.windG.gain.setTargetAtTime(on ? 0.38 * Math.pow(w, 1.3) * duck * boost * wm * vw : 0, now, 0.25);
       if (this.windLP) this.windLP.frequency.setTargetAtTime((350 + 4200 * w * w) * (0.8 + 0.3 * wm), now, 0.3);
       // o ar da sala: sempre um fio, um pouco mais presente nas salas grandes e onde venta
-      if (this.toneG) this.toneG.gain.setTargetAtTime(on ? (0.06 + 0.05 * this.sizeLevel + 0.08 * w) * duck * (1 + (boost - 1) * 0.7) * (0.85 + 0.15 * wm) * this.qTone : 0, now, 0.4);
+      if (this.toneG) this.toneG.gain.setTargetAtTime(on ? (0.06 + 0.05 * this.sizeLevel + 0.08 * w) * duck * (1 + (boost - 1) * 0.7) * (0.85 + 0.15 * wm) * this.qTone * vw : 0, now, 0.4);
       this.setSpace(this.sizeLevel);
       // o quarto do capítulo 2: o ar funda (um rio do outro lado da pedra, só o grave; mais presente nas salas grandes) e a água escorrendo
       // (um fio em toda a sala; perto de onde pinga, sobe, abre o agudo e vem do lado da gota). Nem um nem outro abaixa muito no "abrir
       // espaço": são o chão do som, graves ou baixos, e não cobrem porta, erro nem dado
-      const amb = (1 + (boost - 1) * 0.7) * (a.paused ? 0.45 : 1);
-      this.spaceLP?.frequency.setTargetAtTime(Q.verbLP, now, 0.8);
-      this.shaftIn?.gain.setTargetAtTime(on ? (Q.shaft ?? 0) : 0, now, 0.8);
-      if (Q.shaft && this.shaftD) this.shaftD.delayTime.setTargetAtTime(Q.shaftT ?? 0.165, now, 0.5);
+      const amb = (1 + (boost - 1) * 0.7) * (a.paused ? 0.45 : 1) * vw;
+      this.spaceLP?.frequency.setTargetAtTime(vs ? vs.lp : Q.verbLP, now, 0.8);
+      this.shaftIn?.gain.setTargetAtTime(on ? (vs ? vs.shaft : (Q.shaft ?? 0)) : 0, now, 0.8);
+      if (vs && this.shaftD) this.shaftD.delayTime.setTargetAtTime(vs.shaftT, now, 0.5);
+      else if (Q.shaft && this.shaftD) this.shaftD.delayTime.setTargetAtTime(Q.shaftT ?? 0.165, now, 0.5);
       this.qAir?.set(on ? Q.air * (0.75 + 0.45 * this.sizeLevel) * amb * (now < this.duckUntil ? 0.8 : 1) : 0, now, 1.2);
       const near = Q.trickleNear * a.drip;
       this.qTrickle?.set(on ? (Q.trickle + near) * amb * (now < this.duckUntil ? 0.6 : 1) : 0, now, 0.8);
@@ -3182,7 +3433,7 @@ export class Sfx {
     if (!on || a.paused) return;
     // rajadas: só onde venta de verdade, de tempos em tempos, de um lado ou do outro
     if (now >= this.nextGust) {
-      if (w > 0.22) {
+      if (w > 0.22 && vw > 0.7) {
         this.sample('gust', 0.32 * Math.pow(w, 1.2) * boost, rand(0.85, 1.1), 0, 0, rand(-0.6, 0.6), 600 + 4500 * w * w);
         this.nextGust = now + rand(9, 22) / (w + 0.3);
       } else this.nextGust = now + rand(3, 6); // aqui não venta: olha de novo daqui a pouco (ao chegar num lugar aberto, a rajada não demora)
@@ -3193,7 +3444,7 @@ export class Sfx {
     if (now >= this.nextDrip) {
       const here = a.drip >= Q.dripBase; // (uma gota de verdade, de um ponto da sala, ou só a umidade de fundo, de qualquer lado)
       const dl = Math.max(a.drip, Q.dripBase);
-      if (dl > 0.02) {
+      if (dl > 0.02 && vw > 0.5) {
         const far = Math.random() < (here ? Q.dripFar : Q.dripFar + 0.25);
         const big = Math.random() < Q.bigDrips;
         const name = big ? 'drip2' : 'drip';
@@ -3213,7 +3464,7 @@ export class Sfx {
     // roldana em outra sala. Sempre longe (a sala longa, abafado), de um lado, e nunca o mesmo duas vezes seguidas
     if (now >= this.nextIron) {
       if (!Q.iron) this.nextIron = now + rand(12, 30);
-      else if (a.calm && !this.qChain?.playing && !this.qLift?.playing) {
+      else if (a.calm && vw > 0.5 && !this.qChain?.playing && !this.qLift?.playing) {
         this.ironKind = (this.ironKind + 1 + (Math.random() < 0.35 ? 1 : 0)) % 3;
         const pan = rand(-0.8, 0.8);
         if (this.ironKind === 0) this.sample('c2_chain_far', 0.16 * boost, rand(0.85, 1.0), 0, 1, pan, 1500, 0, 0, true);

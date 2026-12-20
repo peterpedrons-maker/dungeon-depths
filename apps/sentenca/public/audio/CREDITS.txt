@@ -243,6 +243,24 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     100 CC0 SFX #2, rubberduck) e o giz esfregado na troca de quadro (a borracha do Pencil sounds). A música do
     prólogo é composta na hora com os instrumentos do FluidR3_GM (contrabaixo, coro «oohs», harpa, celesta,
     flauta, cordas, sino tubular, tímpano e garrafa soprada; ver acima).
+  A viagem entre as metades do mundo, a cabine do poço (DESIGN.md §239). Dois downloads novos, os dois CC0
+  (OpenGameArt.org):
+  - old elevator door — sinny (CC0, https://opengameart.org/content/old-elevator-door): a grade de ferro
+    da cabine correndo na guia e batendo na soleira, e subindo de volta no fundo (vg_grade.mp3, com a trava
+    e a lingueta de bmaczero, o ferrolho e a pancada de ferro do rubberduck, o trilho raspando e as correntes
+    da garagem de bart, o pedregulho de themightyglider e o guincho de bart puxando).
+  - Loopable dungeon ambience — jaggedstone (CC0, https://opengameart.org/content/loopable-dungeon-ambience):
+    o vento grave e as gotas de uma caverna, o fundo do poço e o templo antigo (vg_caverna.mp3, laço de 15 s).
+  - O resto vem de pacotes CC0 que já estavam aqui: o tranco da cabine pegando o peso (vg_tranco.mp3: o
+    portão de ferro de themightyglider, o pedregulho, o ferro grande do rubberduck, o guincho de bart esticando,
+    a dobradiça pesada de qubodup, as grades de bmaczero, as correntes de bart), a parada no meio (vg_para.mp3:
+    os mesmos, com a catraca de bart travando, o grave do fosso do rubberduck e as correntes balançando), a
+    chegada no fundo (vg_chega.mp3: o pedregulho, o ferro, as dobradiças de qubodup, as correntes de bart e a
+    lingueta do rubberduck) e a máquina lá em cima (vg_maquina.mp3, laço de 8 s: o guincho de corrente de bart, a
+    catraca da garagem de bart bem mais lenta, o ferro arrastado e a dobradiça pesada de qubodup). A água do meio
+    do poço, o rio lá embaixo, o ar do poço, as gotas e os rangidos da gaiola são, no motor, os arquivos de antes
+    (os laços de água do rubberduck, o rio Vístula de randommind, o vento de Tsorthan Grove, as gotas de
+    Independent.nu/qubodup e de ceoxblackj, as dobradiças de qubodup).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

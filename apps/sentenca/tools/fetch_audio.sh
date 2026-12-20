@@ -48,6 +48,10 @@
 # 16ª leva (o prólogo em mural, DESIGN.md §238): nada novo para baixar. O isqueiro (pro_risca) e o giz riscando a parede (pro_giz) saem da 1ª e da 2ª
 # levas (o giz, a faca da Kenney, o Fire Staff da LEGIT Audio); o resto do prólogo são misturas, no motor, de arquivos que já estão em public/audio:
 #   python3 -I tools/build_audio.py <pasta> public/audio pro_risca pro_giz
+# 17ª leva (a viagem entre as metades, a cabine do poço, DESIGN.md §239): dois downloads novos, os dois CC0 (OpenGameArt): a porta de elevador
+# velho de sinny (old_elevator_door.mp3: a grade da cabine) e o ambiente de caverna de jaggedstone (dungeon_ambient_1_0.ogg: o fundo do poço); o
+# resto vem da 1ª, 2ª, 5ª e 8ª levas (bart, qubodup, rubberduck, bmaczero, themightyglider). Para refazer só eles:
+#   python3 -I tools/build_audio.py <pasta> public/audio vg_grade vg_tranco vg_para vg_chega vg_maquina vg_caverna
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
@@ -83,6 +87,9 @@ get cast_iron_clangs.7z cast_iron_clangs.7z
 get clangs.zip clangs.zip
 get 27-Metal-Audio-Samples-blacklodgegames.com_.zip metal27.zip
 get "water%20drops.mp3" "water drops.mp3"
+# 17ª leva, A VIAGEM (§239): a grade da cabine (sinny) e a caverna do fundo (jaggedstone)
+get old_elevator_door.mp3 old_elevator_door.mp3
+get dungeon_ambient_1_0.ogg dungeon_ambient_1_0.ogg
 mkdir -p x; cd x
 for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
 python3 -I - <<'PY'

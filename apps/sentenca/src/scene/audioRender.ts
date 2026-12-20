@@ -38,7 +38,12 @@ export type RenderOp =
   | [number, 'pro', ProEvento, number?]
   | [number, 'proCena', ProCena]
   // os volumes da aba Áudio (geral, música, efeitos): para gravar só a música ou só os efeitos
-  | [number, 'vol', number, number, number];
+  | [number, 'vol', number, number, number]
+  // (§239) a viagem entre as metades: um evento do motor ('parte', 'grade', 'tranco', 'desce', 'para', 'segue', 'chega') e o caminho da cabine
+  // (`s` de s0 a s1 em dur segundos, como engine/viagem.ts: a altura é a curva suave de s e a velocidade sai dela); fora do caminho, a cabine
+  // fica parada onde parou, e o som recebe a altura dela a cada passo, como no jogo
+  | [number, 'viagem', string]
+  | [number, 'vgRota', number, number, number];
 
 type Priv = {
   sample(name: string, vol?: number, rate?: number, delay?: number, verb?: number, pan?: number): void;
@@ -67,7 +72,21 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
   let k = 0;
   let hold = { lv: 0, until: -1 };
   const aguas: { k: 'comporta' | 'ralo'; until: number; pan: number }[] = [];
+  let vg: { t0: number; s0: number; s1: number; dur: number } | null = null;
+  let vgS = -1; // (-1 = sem viagem)
+  const vgPasso = (t: number) => {
+    if (vgS < 0) return;
+    let vel = 0;
+    if (vg && t >= vg.t0) {
+      const u = Math.min(1, (t - vg.t0) / vg.dur);
+      vgS = vg.s0 + (vg.s1 - vg.s0) * u;
+      if (u < 1) vel = (6 * vgS * (1 - vgS) * ((vg.s1 - vg.s0) / vg.dur) * 11) / 1.5; // (a derivada da curva suave, como no motor: 11 s, 1,5 = o pico)
+      else vg = null;
+    }
+    s.viagemCena(vgS * vgS * (3 - 2 * vgS), vel);
+  };
   const run = (t: number) => {
+    vgPasso(t);
     if (t < hold.until) s.chainHold(hold.lv);
     for (const a of aguas) if (t < a.until) s.aguaHold(a.k, a.pan);
     while (k < list.length && list[k][0] <= t + 1e-6) {
@@ -142,6 +161,14 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'vol':
           s.setVolumes(o[2], o[3], o[4]);
+          break;
+        case 'viagem':
+          if (o[2] === 'parte') vgS = 0;
+          s.viagem(o[2]);
+          break;
+        case 'vgRota':
+          vg = { t0: o[0], s0: o[2], s1: o[3], dur: o[4] };
+          vgS = o[2];
           break;
         case 'old':
           // os sons de ANTES (para comparar na faixa), com os mesmos parâmetros que tinham
