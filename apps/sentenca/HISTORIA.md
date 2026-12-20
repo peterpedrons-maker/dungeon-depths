@@ -242,6 +242,75 @@ O sexto é o número que a língua não escreve num glifo só (p15: "acho que aq
 - "Leram algo comprido para mim" e a voz que o jogador lembra: o Escrivão da vez lendo a sentença enquanto a escreve.
 - A porta do Poço, "Trancada.": a primeira porta. Nenhuma porta da Casa abre com chave; todas abrem com frases.
 
+### B12. A luz fria: o que sobrou da estrela (**APROVADA pelo Pedro**, 20/12: a verdade, as pistas e gemas e cristal separados)
+Ideia do Pedro (20/12): do capítulo 4 em diante, a luz fria das salas (antes um líquen) vira um **líquido que brilha frio**, que escorre e junta,
+e que **seca em cristal facetado** nos lugares altos; «o cristal em luz faz até sentido… pode colocar algum tipo de lore… que faz parte da
+estrela que caiu». O visual é do `cenografo` (`DIRECAO_DE_ARTE.md` §4.2b). Aqui ficam só a verdade dos autores e onde ela aparece; **o jogo nunca
+a diz**. O que cai em cada sala do capítulo 4: `docs/cap4/textos.md` §10.
+
+**A verdade**
+1. **É a luz da estrela que caiu** (MUNDO §25, §32). Na Noite das Constelações ela bateu no canto de cima da Casa (o clarão do prólogo, quadro 2)
+   e não pôs fogo em nada. A luz dela, que não queima, entrou com a água pelas trincas e foi descendo por dentro da pedra. Nunca parou de descer,
+   como a Casa nunca parou de rolar (B1).
+2. **É fria porque é do céu.** Na Casa há duas luzes: a que alguém acende (o fogo, quente: o verbo ACENDER, o crime) e a que ninguém acendeu (o
+   céu, fria: o disco branco-azulado dos furos, e esta). A estrela brilha e não acende; como as estrelas, se vê e não ilumina o chão. Por isso o
+   fogo continua a única luz quente, e por isso ela é a prova muda de B9: a luz daquela noite era fria. É a mesma ambiguidade de ACENDER (pôr
+   fogo e dar luz são a mesma palavra): a estrela deu luz à Casa e não pôs fogo. Fica como releitura; **na mecânica, a luz fria nunca acende
+   nada** (nenhum braseiro, nenhuma escrita, nenhum soquete), senão o boato viraria verdade ao pé da letra e o Absolver perderia o chão.
+3. **Líquido embaixo, cristal em cima.** Escorre com a água e junta onde a água para (as poças, o canal, o rio do abismo); onde pinga do alto e
+   seca antes de cair (as abóbadas, as bocas das trincas, a borda dos poços dos furos), endurece em cristal. Opcional, para a arte: seca mais
+   depressa onde enxerga o céu, por isso há mais cristal perto dos furos (que nunca ficam sobre puzzle, H2).
+4. **Por que só do capítulo 4 em diante:** ela desce. Em cima passou fina demais para brilhar, e a luz dos furos a apagava; no fundo, no templo
+   antigo, ela se junta. E é ali que o céu dos furos vai sumindo (a despedida do céu): **o céu que some lá em cima é o céu que caiu aqui embaixo.**
+   A «luz que substitui o céu» (`docs/cap4/arte.md`) é céu. Coerência de autor, sem mudar a planta: a estrela bateu do lado noroeste, o único
+   canto do mundo sem nada em cima, onde a água entra pela fenda alta da s5.
+5. **Quem sabe.**
+   - **Os Contáveis** sabiam. Na manhã seguinte acharam a Casa sem fogo nenhum e a luz fria correndo para dentro da pedra (o fim da história 3 do
+     Contador). Para eles uma estrela é sempre alguém: trataram a luz como um morto que caiu. Os chamados pela Casa nunca viraram estrela (MUNDO
+     §31); uma estrela veio até eles. Os que ficaram, sem céu, fizeram com o cristal um céu embaixo (a constelação C10 da s14).
+   - **Ela** não sabe. Lê o mural como incêndio (p39) e não liga a água à estrela. Nenhuma folha dela fala da luz fria.
+   - **O Escrivão:** nada. Nenhum gesto com o líquido ou com o cristal (a força 3 do capítulo 4 é só do Arquivo, que fica sem cristal).
+   - **O Contador** conta, na história 3 (cap. 5). **O dado** olha o cristal como olha um braseiro, nada mais.
+
+**O nome.** Nenhum na tela. Nos documentos, proposta: **«o sereno»** (o orvalho que cai de noite; caiu numa noite, do céu; «sereno» também é
+espanhol; em inglês, «night dew»). Reserva: «a luz caída».
+
+**A palavra.** Nenhuma nova. A estrela não tem palavra no prólogo («fica só no desenho») e continua assim: é o que o povo que aprendeu a escrever
+com o céu não soube escrever (MUNDO §17). Se um dia uma história precisar: **ESTRELA = ALGUÉM + LUZ** (um ser, moldura ⊔, como PAI = ALGUÉM +
+VELHO; MUNDO §32: uma estrela é sempre alguém), palavra de história, capítulo 5, ensinada pelo desenho da história 3. A graça escondida: o boato
+«ALGUÉM ACENDER CASA» começa pela metade da palavra estrela. **Não entra sem o Pedro.**
+
+**Onde o jogador desconfia e onde confirma** (a camada do crime, não a do Escrivão: força 0 na escada E2 em todas as linhas; entram na E3 quando
+aprovadas)
+
+| quando | onde | o que se vê | quanto diz |
+|---|---|---|---|
+| cap. 4, a descida (P) | o poço da cabine | os primeiros fios de luz fria nas trincas, quando a luz muda | nada: ambiente |
+| cap. 4, s5 (respiro 1) | Onde a Água Cai | a cachoeira acesa ao lado do feixe do 1º furo, no vapor: as duas luzes frias no mesmo tom. A estrela ainda caindo, em água | coincidência, para quem repara |
+| cap. 4, s8 (segredo) | o mural da estrela (D3) | a estrela do mural é a única cor do desenho: uma lasca do cristal encravada na cabeça dela (nunca na Casa, sem raios, sem chama). Ao lado, a p39 lê «incêndio» | a ligação, mostrada e não dita, com o erro dela por cima |
+| cap. 4, s14 (respiro 3) | a gruta dos cristais | a C10: os cristais arrumados como estrelas, um «que vaga» fora do lugar (o maior; MUNDO §8) | a ligação, para quem resolve |
+| cap. 5, o 2º sino | a história 3 do Contador | o mesmo clarão do prólogo; no último quadro, de manhã, nenhum fogo, e a luz descendo em pontilhado pela parede da Casa até a água, o povo olhando para baixo | a confirmação, para quem ouve |
+
+- Só a s5 está no caminho obrigatório, e como ambiente. **Nenhum pensamento diz «estrela» nem liga as duas luzes.** A s14 não ganha pensamento
+  (apontaria que os cristais são estrelas: seria dica da C10).
+- Legenda candidata para o último quadro da história 3 (rascunho; a história inteira passa pela leitura às cegas quando for escrita):
+  `frio luz ficar abaixo mem` («a luz fria ficou embaixo»). FRIO (2), LUZ (1), FICAR (3), ABAIXO (5), MEMÓRIA (4): uma só talvez desconhecida.
+  Nada de «nenhum fogo» em palavra: o desenho mostra pela falta, e a p39 continua o contrapeso (nenhum final empurrado).
+
+**As gemas não são o cristal** (risco alto de confusão; juntar as duas é decisão do Pedro, e a recomendação é não juntar)
+- **O risco:** as duas são pedras frias, facetadas, que brilham sozinhas; a p10 («Achei uma pedra que brilha sozinha») fala da gema; e a C10 da
+  s14 põe uma gema no meio dos cristais.
+- **A verdade separa:** a gema é um ponto do dado (B1), da Casa, de antes da estrela; é contada (21) e serve para lançar. O cristal é o céu que
+  caiu, sem conta, e não serve para nada. **O cristal é o que começou a pergunta (o boato); a gema é o que a responde (o lance).** Juntar as duas
+  mudaria B1 e G3.
+- **As regras** (arte e `enigmista`): a gema é ciano (a de hoje, `gemscene.ts`), lapidada (coroa e pavilhão), pisca, é sozinha, fica num nicho
+  de pedra lavrada e se pega; o cristal é verde-cobre, bruto (prismas e cachos), nunca pisca, sempre em grupo, nasce da rocha e nunca se pega.
+  Nenhum cristal na cor ou no corte da gema; nenhuma gema dentro de um cacho nem crescendo dele; nenhum cristal num nicho. Na s14, a gema da C10
+  aparece num nicho lavrado, longe dos cachos: a única pedra lapidada entre as brutas. Nenhum texto chama o cristal de «pedra que brilha».
+
+**Nos finais:** nada muda (K4: os quatro finais ficam como estão); a luz fria continua no fundo em todos. Guardado, **não recomendado agora**: no
+secreto, quando a Casa para no UM, a luz fria do fundo subir pelo furo do UM, como uma estrela que volta (mexeria no G3, já decidido).
+
 ---
 
 ## Parte C. A acusação em sete linhas
@@ -1055,6 +1124,9 @@ A história nunca trava um puzzle.
    cap. 6).
 5. Os puzzles de história que são do `enigmista`: o Museu que pesa nomes (cap. 2), os três segredos de LANÇAR (caps. 3 e 4), a demonstração de que
    NÃO não atravessa o confirmado (cap. 6, s4), a palavra VIDA no caminho do cap. 6, a gramática da parede lisa.
+6. **A luz fria e a estrela (B12, APROVADA pelo Pedro em 20/12: a verdade, as pistas, gemas e cristal separados; resolvido).** Para o Pedro: a verdade (a luz da estrela, fria porque é do céu, desce com a água); a
+   lasca de cristal na estrela do mural da s8; a C10 como o céu que os que ficaram refizeram, com «a que vaga» (com o `enigmista`); o último
+   quadro da história 3; o nome de autor «o sereno»; gemas e cristal separados (recomendado); a palavra ESTRELA fora do jogo (recomendado).
 
 ---
 

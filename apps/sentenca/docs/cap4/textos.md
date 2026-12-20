@@ -147,3 +147,33 @@ PALAVRA (s3: diria que as peças são as palavras), GRANDE e IGUAL (s4: as pedra
 entram com elas, sem repetir estes quatro.
 
 **A conta de pensamentos do capítulo:** continua 1 (o do eco da s2). As s3 e s4 não têm pensamento.
+
+## 10. A luz fria e a estrela · **APROVADA** pelo Pedro, 20/12
+
+A verdade inteira está em `HISTORIA.md` B12: o líquido que brilha frio é **a luz da estrela que caiu**, que não queimou nada e desceu com a água
+por dentro da pedra; junta embaixo e seca em cristal no alto; é fria porque é do céu (o fogo é a luz que alguém acende; esta, ninguém acendeu).
+Aparece do capítulo 4 em diante porque desce: o céu que some dos furos é o céu que caiu. **Nenhum texto novo no jogo**, nenhuma sala ganha
+obrigação, nenhum pensamento a mais (a conta continua 1). O que cada sala recebe, pelo orçamento da planta §7:
+
+| sala | o que entra | dono | quanto diz |
+|---|---|---|---|
+| P, a descida | os primeiros fios de luz fria nas trincas do poço, quando a luz muda | cenógrafo | ambiente |
+| s5 Onde a Água Cai (respiro 1) | a cachoeira acesa ao lado do feixe do 1º furo, no mesmo tom frio; a p35 não muda | cenógrafo | coincidência |
+| s8, o segredo do mural (D3) | a estrela do mural é uma lasca de cristal encravada (a única cor do desenho; nunca na casa, sem raios, sem chama); a p39 não muda e continua lendo «incêndio» | cenógrafo | a ligação, mostrada |
+| s10, a cidade | sugestão, força 0: os ecos contornam a água acesa e nunca pisam nela (para eles, uma estrela é alguém) | cenógrafo, motor | nada dito |
+| s12, o Arquivo | **sem cristal e sem água acesa**: só o fogo e o Escrivão (nada concorre com a força 3) | cenógrafo | - |
+| s14 Verde (respiro 3) | a C10 feita de cristais como estrelas, com «a que vaga» (o maior cristal, fora do lugar): o céu que os que ficaram refizeram embaixo. A gema num nicho lavrado, longe dos cachos. **Nenhum pensamento** (diria a constelação). A p40 não muda | enigmista (a C10), cenógrafo | a ligação, para quem resolve |
+| cap. 5, a história 3 do Contador | o último quadro: de manhã, nenhum fogo, a luz descendo em pontilhado pela parede da Casa até a água; legenda candidata `frio luz ficar abaixo mem` | narrador (quando escrever a história), cenógrafo | a confirmação |
+
+**Regras que valem para o capítulo inteiro** (do B12):
+- A luz fria nunca acende nada (braseiro, escrita, soquete): se acendesse, a estrela («alguém») teria acendido a Casa ao pé da letra.
+- **Gema não é cristal.** Gema: ciano, lapidada, pisca, sozinha, num nicho lavrado, se pega. Cristal: verde-cobre, bruto, nunca pisca, em
+  cachos, nasce da rocha, não se pega. Nenhum na cor, no corte ou no lugar do outro. Nenhum texto chama o cristal de «pedra que brilha» (as
+  palavras da p10 são da gema).
+- O Escrivão não toca nem olha o cristal; nenhuma pista nova perto dele (o teto do capítulo continua só no Arquivo).
+- Nenhum pensamento, folha ou legenda de sala diz «estrela» ou liga as duas luzes frias. Os nomes que ainda faltam (s5 a s17) podem falar do
+  frio, da água e do brilho como clima (ex.: a s14 se chama «Verde» na planta), nunca da origem.
+
+**Para o Pedro:** a verdade (B12, itens 1 a 5); a lasca no mural da s8; a C10 como céu refeito, com «a que vaga» (o `enigmista` decide se cabe no
+puzzle; se não couber, o maior cristal fica na s14 do mesmo jeito, fora da figura); o último quadro da história 3; o nome de autor «o sereno»;
+gemas e cristal separados (recomendado); a palavra ESTRELA (ALGUÉM + LUZ) fora do jogo (recomendado).
