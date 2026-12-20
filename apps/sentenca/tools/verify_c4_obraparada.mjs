@@ -11,7 +11,8 @@
 //   4. a sorte (L1) e o custo de testar com a recusa (L3);
 //   5. a ficha da régua.
 // Uso: node tools/verify_c4_obraparada.mjs
-import { lerSala, plantaSala, portaLocal, alcance, livre, pontosDe, criaJogo, maisCurto, caminhosMinimos, distAteFim, alcancaveis, pPlano, andarilho, umPorUm, explorador, sorteio } from './troca_modelo.mjs';
+import { readFileSync } from 'node:fs';
+import { lerSala,plantaSala, portaLocal, alcance, livre, pontosDe, criaJogo, maisCurto, caminhosMinimos, distAteFim, alcancaveis, pPlano, andarilho, umPorUm, explorador, sorteio } from './troca_modelo.mjs';
 
 let fail = false;
 const check = (c, m) => {
@@ -159,6 +160,18 @@ const tiraDois = (p) => {
   const d2 = distAteFim(semAuto);
   const p2 = alcancaveis(semAuto).filter((s) => d2[s] < 0);
   check(p2.length > 0, `sem a recusa automática «trancado fora», ${p2.length} estados seriam becos (ex.: ${show(semAuto.S[p2[0]])}): ela é necessária`);
+}
+{
+  // A VOLTA (enigmista, 20/12): o mundo é ligado (o poço da s1 é o caminho de volta ao capítulo 3). Em todo estado aceito a grade está em baixo (a
+  // DOIS saiu do contrapeso pelo átrio), e quem passou pela porta não voltaria ao pátio. Por isso, ACEITO o julgamento, a Casa ergue a grade e a
+  // trava em cima (`grade.aceita: "sobe"`). O «sim» é o fim do modelo: nada antes dele muda (a solução, as iscas e a sorte são as mesmas)
+  const aceitos = all.filter((s) => G.A[s].some((a) => a[1] === G.GOAL));
+  const emBaixo = aceitos.every((s) => !gradeAberta(G.S[s], {}));
+  // (com a grade travada em cima, «andar D→Y» volta a existir: é a mesma passagem do modelo com a grade aberta)
+  const volta = aceitos.every((s) => mod({ gradeFixa: true, inicio: G.S[s] }).A[0].some((a) => a[0] === 'andar D→Y'));
+  const src = readFileSync(new URL('../src/scene/rooms/c4obraparada.ts', import.meta.url), 'utf8');
+  const usa = /SALA\.grade\.aceita/.test(src) && /setGrade\(1\);\s*\n\s*setRead\(1\);\s*\n\s*solved = true;/.test(src);
+  check(aceitos.length > 0 && emBaixo && SALA.grade.aceita === 'sobe' && volta && usa, `a volta: nos ${aceitos.length} estados em que a porta abre, a grade está em baixo (sem nada, quem passou não voltaria ao pátio nem à s1); a sala ergue a grade e a trava em cima depois do «sim» (e o skip() a deixa em cima): do átrio se anda de novo ao pátio`);
 }
 
 // ══ 3. AS PISTAS NECESSÁRIAS E AS ARMADILHAS ══

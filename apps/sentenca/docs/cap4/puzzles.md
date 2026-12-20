@@ -6,6 +6,34 @@
 > gancho H subiu de 3,0 para 4,4 m (a frase do lintel cabe entre o arco da porta e a lanterna pendurada, que a ilumina de cima sem tapar); o
 > verificador rodou de novo: de onde se toca não mudou. O que ficou diferente da seção M está no §240.
 
+> **20/12, por último: a CONFERÊNCIA DO ENIGMISTA NO JOGO** (Chromium, arremessando e andando de verdade, com o teclado). Duas correções, as
+> duas fora do raciocínio (a solução, as iscas, a sorte e a régua não mudam; os três verificadores rodam OK):
+> 1. **s2, a volta** (o mundo é ligado; o poço da s1 é o caminho de volta ao capítulo 3): em todos os 80 estados em que a porta abre, a grade
+>    está em baixo, e quem passava pela porta não voltava ao pátio. **Aceito o julgamento, a porta abre e, depois dela (~1,4 s), a Casa ergue a
+>    grade e a trava em cima**, como a porta, que «sobe e fica» (`grade.aceita: "sobe"` no bloco; `travada()` na sala; o `skip()` a deixa em cima).
+>    Antes do «sim» nada muda, por isso nada do puzzle muda. Depois dele, mexer nos ganchos do pátio não a fecha nem tranca ninguém. O
+>    `verify_c4_obraparada` ganhou o item «a volta». (Por que não uma manivela por dentro ou uma passagem: uma manivela que funcionasse antes do
+>    «sim» desfaria o castigo de «a DOIS primeiro»; uma que só funcionasse depois seria a mesma regra, com um objeto a mais e arte nova.)
+> 2. **s1, o 1º arremesso da face nova:** do ponto em que a cabine deixa o jogador (x 0,25; z −1,4), o arremesso na pedra da fenda, com a mira
+>    grudada nela, batia na quina da boca e voltava (a pedra fica 0,6 m recuada; o dado tem raio 0,22, e nem a linha do olho passa a 0,22 m da
+>    quina). **O alvo do encaixe g passou a ser a fenda inteira, de boca a boca (+0,1 m)**: o dado que entra na boca já toca a casa. O ✕
+>    continua lido sobre a pedra. Testado de cinco pontos da chegada: todos marcam.
+>
+> **O que mudou do projeto no motor e nas salas (DESIGN.md §240.4), conferido:** nenhum abre atalho nem muda a dedução. O gancho H a 4,4 m (de
+> onde se toca é o mesmo; alcança-se do pé da porta olhando para cima); o alvo do gancho em caixa ±0,42 m (só fica mais fácil acertar o que se
+> mira; os ganchos ficam a mais de 3 m uns dos outros); a auto-mira até 6,5 m e o voo para a casa mirada (a auto-mira só gruda no que o olho vê, e
+> a fachada inteira esconde o contrapeso do átrio; as casas do átrio ficam a mais de 6,5 m de todo ponto do pátio; o dado continua batendo em
+> tudo: não há toque «pela grade»); a casa em que o dado nasce não conta (só tira toques sem querer, nunca dá um); «Tentar abrir» só olhando para a porta (testado: do pé
+> da porta, olhando para H o aviso apaga e o clique arremessa; olhando a porta, ele acende); a cabine na parede sul (fora do puzzle). **Um resto,
+> para o cenógrafo:** a ponta leste do monte de cantaria (a pedra com capa, topo a 1,74 m, x 2,25 a 2,97) fica na linha de quem arremessa no
+> contrapeso do meio do pátio (de x 0,5 a 1,5; z −8 a −8,6): o dado bate nela de verdade e escorrega. Não é colisão errada (a pedra está lá), mas
+> é o lugar natural de arremessar; baixar essa ponta para ~1,2 m (o monte é só obstáculo no plano para o verificador: a altura não muda a
+> prova). De x 3 ou de x 6,5 pega sempre.
+> **Os erros prováveis, no jogo:** s2, a troca «de dentro» (a frase lida; marcar o gancho da porta, sair, tocar o contrapeso): a grade cai na
+> frente, a Casa recusa sozinha, tudo volta e o jogador fica na entrada; «a DOIS primeiro»: a grade cai atrás, a frase no escuro, a grade barra a
+> volta, «Tentar abrir» recusa e volta tudo. s1, a meia ponte com a pedra do tablado (a única à vista): pisa na 1ª laje, cai no 2º buraco, volta à
+> chegada com a sala como estava; daí a ideia (a pedra da chegada) fecha a ponte, e do tablado se volta à chegada.
+
 > **20/12. Projeto, nada no jogo.** Nenhuma sala, nenhuma linha de `src/` mudou: o motor da Troca ainda não existe, e este documento diz o que
 > ele precisa (seção M). As duas salas nascem da planta aprovada (`docs/cap4/planta.md`, seções 3, 4 e 7; a caixa, a entrada e a saída de cada
 > uma são as de `tools/planta/planta_cap4.py`, e os verificadores conferem). As regras são as de `docs/REGRAS_FACES.md` §2 com as decisões do
@@ -425,7 +453,7 @@ palavra nova. Para o `tools/verify_c4_vocabulario.mjs`: `{ sala: 's2 A Obra Para
     {"id": "UM", "colar": "argola", "peso": 1, "acesa": false, "nome": "n1", "o_que_e": "uma pedra PEQUENA de argola, com UM talhado nela"},
     {"id": "TRES", "colar": "argola", "peso": 1, "acesa": false, "nome": "n3", "o_que_e": "uma pedra PEQUENA de argola, com TRÊS talhado nela"}
   ],
-  "grade": {"casa": "K", "pesoMin": 2, "s": 6},
+  "grade": {"casa": "K", "pesoMin": 2, "s": 6, "aceita": "sobe"},
   "porta": {"frase": ["pedra", "n2", "abrir", "porta", "conf"], "luz": "H", "gancho": "Q", "nome": "n2"},
   "inicio": {"zona": "Y", "em": {"K": "DOIS", "Y1": "LANTERNA", "Y2": "TRES", "Q": "UM"}},
   "custo": {"toque": 3, "tentar": 5, "recusa": 6, "pensar": 9}

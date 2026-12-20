@@ -328,7 +328,11 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     const f = FEITIO[c.id];
     const red = f.tipo === 'redondo';
     const h = red ? TB.r + 0.1 : L / 2 + 0.1;
-    const caixa: [number, number, number, number, number, number] = red ? [c.p[0] - h, 0, c.p[2] - h, c.p[0] + h, TB.h + 0.1, c.p[2] + h] : [c.p[0] - h, c.p[1] - h, c.p[2] - h, c.p[0] + h, c.p[1] + h, c.p[2] + h];
+    // (enigmista, 20/12) o encaixe g é a FENDA INTEIRA, de boca a boca (+0,1 m): a pedra fica 0,6 m recuada dentro dela, e do ponto em que a cabine
+    // deixa o jogador o dado (raio 0,22) batia na quina da boca e voltava, com a mira grudada na pedra. Agora entrar na boca já é tocar a casa
+    const F = SALA.fenda;
+    const caixa: [number, number, number, number, number, number] =
+      c.id === 'g' ? [F.x0 - 0.1, c.p[1] - h, F.z0 - 0.1, F.x1 + 0.1, c.p[1] + h, F.z1 + 0.1] : red ? [c.p[0] - h, 0, c.p[2] - h, c.p[0] + h, TB.h + 0.1, c.p[2] + h] : [c.p[0] - h, c.p[1] - h, c.p[2] - h, c.p[0] + h, c.p[1] + h, c.p[2] + h];
     const pe = red ? TB.r + 0.3 : L / 2 + 0.3; // (o jogador, raio 0,3, encostado na pedra que viria)
     return {
       id: c.id,
@@ -362,7 +366,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     eco: true,
     troca: true,
     name: 'Pedra Solta',
-    subtitle: T('Rocha e o que sobrou de um templo.', 'Rock, and what is left of a temple.', 'Roca, y lo que queda de un templo.'), // (provisório: o narrador revisa; só o lugar)
+    subtitle: T('Tudo aqui é mais antigo.', 'Everything here is older.', 'Aquí todo es más antiguo.'), // (narrador, 20/12, docs/cap4/textos.md §1: a chegada ao mundo de baixo, mais velho que tudo o que ele viu; faz as vezes de pensamento de chegada. Nada da pedra nem da fenda)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,

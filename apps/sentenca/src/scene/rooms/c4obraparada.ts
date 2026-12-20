@@ -11,9 +11,11 @@
 // O JULGAMENTO: «Tentar abrir» a porta (no átrio): a frase do lintel tem de estar acesa (a lanterna em H) e ser verdade (a DOIS no gancho da porta,
 // Q). Errado: a recusa (o escuro, as quatro coisas nos ganchos do começo, a marca apagada, o jogador de volta ao pátio). TRANCADO FORA: o jogador no
 // pátio, a grade em baixo e nada mais que a erga (nenhuma pedra grande num gancho do pátio, nem a marca num gancho do átrio com uma): a Casa
-// recusa sozinha (o par de «trancado dentro» de Temos Visita).
-// O GRAYBOX: a arte fina é do `cenografo`; a frase do lintel é a proposta do enigmista (o `narrador` revisa); o eco da obra parada (C4.1) está
-// aqui como cenário (a conversa pelo giz com ele e o pensamento «Ainda está construindo.» ficam para depois).
+// recusa sozinha (o par de «trancado dentro» de Temos Visita). ACEITO o julgamento, a porta abre e, depois dela, a Casa ergue a grade e a trava em
+// cima (`grade.aceita`): a volta ao pátio, à s1 e ao poço da cabine (o mundo é ligado); antes do «sim», nada muda.
+// O GRAYBOX: a arte fina é do `cenografo`; a frase do lintel é a do enigmista, conferida pelo narrador (20/12, docs/cap4/textos.md §2); o eco da
+// obra parada (C4.1) está aqui como cenário. A conversa pelo giz com ele ainda não está ligada: o texto (`ECO_OBRA_PENSA`) e o roteiro do gesto
+// estão prontos (docs/cap4/textos.md §3), falta o gancho do motor.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -82,7 +84,7 @@ const SALA = {
     {"id": "UM", "colar": "argola", "peso": 1, "acesa": false, "nome": "n1", "o_que_e": "uma pedra PEQUENA de argola, com UM talhado nela"},
     {"id": "TRES", "colar": "argola", "peso": 1, "acesa": false, "nome": "n3", "o_que_e": "uma pedra PEQUENA de argola, com TRÊS talhado nela"}
   ],
-  "grade": {"casa": "K", "pesoMin": 2, "s": 6},
+  "grade": {"casa": "K", "pesoMin": 2, "s": 6, "aceita": "sobe"},
   "porta": {"frase": ["pedra", "n2", "abrir", "porta", "conf"], "luz": "H", "gancho": "Q", "nome": "n2"},
   "inicio": {"zona": "Y", "em": {"K": "DOIS", "Y1": "LANTERNA", "Y2": "TRES", "Q": "UM"}},
   "custo": {"toque": 3, "tentar": 5, "recusa": 6, "pensar": 9}
@@ -102,6 +104,11 @@ const ATRIO = SALA.zonas.D.toca;
 const NORMAL: Record<string, [number, number]> = { K: [0, 1], Y1: [0, 1], Y2: [1, 0], Y3: [-1, 0], H: [0, 1], Q: [-1, 0], C1: [1, 0] };
 const PESO: Record<string, number> = Object.fromEntries(SALA.coisas.map((c) => [c.id, c.peso]));
 const NOME: Record<string, string | null> = Object.fromEntries(SALA.coisas.map((c) => [c.id, c.nome]));
+
+// (narrador, 20/12; docs/ROTEIRO_CENAS_4-7.md C4.1, docs/cap4/textos.md §3) O PENSAMENTO DA CONVERSA PELO GIZ COM O ECO DA OBRA: uma vez, quando o
+// eco, depois de ler o giz, termina o gesto de mostrar e assentar a pedra (e ela some). `ctx.say([{ who: 'thought', text }], { block: false })`, só
+// com `ctx.here()`. AINDA SEM GANCHO: a conversa precisa do motor (o roteiro do gesto em textos.md §3). Fora do puzzle; força 0
+export const ECO_OBRA_PENSA = T('Ainda está construindo.', 'Still building.', 'Sigue construyendo.');
 
 export function buildC4ObraParada(ctx: Ctx): Room {
   const M = c4Mats();
@@ -296,7 +303,8 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   const MEIA: Record<string, [number, number, number]> = { LANTERNA: [0.17, 0.56, 0.17], DOIS: [0.33, 0.76, 0.22], UM: [0.21, 0.52, 0.16], TRES: [0.21, 0.52, 0.16] };
   const caixaDe: Record<string, Box> = Object.fromEntries(Object.keys(obj).map((k) => [k, { min: V(0, -99, 0), max: V(0, -99, 0) }]));
 
-  // ══ A FRASE DO LINTEL (a proposta do enigmista; o narrador revisa): «PEDRA DOIS ABRIR PORTA CONFIRMADO» (a pedra DOIS abre a porta). No escuro não
+  // ══ A FRASE DO LINTEL (do enigmista; conferida pelo narrador, 20/12: afirmação, o sujeito primeiro, o nome depois da coisa, a marca no fim, nenhuma
+  // palavra nova; docs/cap4/textos.md §2): «PEDRA DOIS ABRIR PORTA CONFIRMADO» (a pedra DOIS abre a porta). No escuro não
   // se lê: só aparece com a lanterna no gancho de cima (H), e então é verdade ou não pelo que está no gancho da porta (Q) ══
   const FR = V(SALA.mundo.saida.x, 3.22, Z0 + 0.03);
   const frase = kit.inscribe({ words: SALA.porta.frase, x: FR.x, y: FR.y, z: FR.z, nx: 0, nz: 1, size: 0.3, hidden: true, plaque: true, age: 0.35, seed: 4300 });
@@ -326,6 +334,9 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   let gDir = 0;
   const peso = (id: string) => (em[id] ? PESO[em[id]!] : 0);
   const aberta = () => peso(SALA.grade.casa) >= SALA.grade.pesoMin; // (o peso vai com a pedra: a grade lê o gancho K)
+  // (enigmista, 20/12) DEPOIS DO JULGAMENTO ACEITO, a Casa ergue a grade e a trava em cima (quando a porta acaba de abrir), como a porta, que «sobe e
+  // fica»: o caminho de volta ao pátio, à s1 e ao poço da cabine (o mundo é ligado). Antes do «sim», nada muda: o puzzle é o mesmo
+  const travada = () => solved && SALA.grade.aceita === 'sobe' && doorK >= 1;
   const lida = () => em[SALA.porta.luz] === 'LANTERNA';
   const verdade = () => !!em[SALA.porta.gancho] && NOME[em[SALA.porta.gancho]!] === SALA.porta.nome;
   const ondeFica = (casa: string) => {
@@ -427,7 +438,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     },
   ];
 
-  const estado = () => ({ em: { ...em }, grade: aberta(), lida: lida(), resolvida: solved });
+  const estado = () => ({ em: { ...em }, grade: aberta() || travada(), lida: lida(), resolvida: solved });
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__obraparada = estado;
 
   // o chão: o pátio e o átrio a 0; o patamar da entrada a 1 m e a escada
@@ -443,7 +454,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     eco: true,
     troca: true,
     name: 'A Obra Parada',
-    subtitle: T('Um pátio de obra, parado.', 'A building yard, at a standstill.', 'Un patio de obra, detenido.'), // (provisório: o narrador revisa; só o lugar)
+    subtitle: T('Cheiro de cal fresca.', 'A smell of fresh mortar.', 'Olor a cal fresca.'), // (narrador, 20/12, docs/cap4/textos.md §1: o clima; obra parada há séculos e a cal ainda fresca, que o eco explica sem ninguém dizer. Nada da lanterna, da grade nem da porta)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -497,8 +508,9 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       for (const f of upd) f(dt, t);
-      // a grade: sobe devagar (~1,2 s) quando o peso grande chega ao contrapeso; cai depressa (~0,35 s) quando ele sai
-      const gt = aberta() ? 1 : 0;
+      // a grade: sobe devagar (~1,2 s) quando o peso grande chega ao contrapeso; cai depressa (~0,35 s) quando ele sai; e, aceito o julgamento,
+      // sobe e fica (a volta)
+      const gt = aberta() || travada() ? 1 : 0;
       if (gt !== gk) {
         const k0 = gk;
         setGrade(gt > gk ? Math.min(1, gk + dt / 1.2) : Math.max(0, gk - dt / 0.35));
@@ -540,8 +552,8 @@ export function buildC4ObraParada(ctx: Ctx): Room {
       poeInicio();
     },
     estado,
-    // (salvamento) a sala de trás volta como o jogador a deixou ao sair: a lanterna no lintel, a DOIS no gancho da porta, a UM no contrapeso (a
-    // grade em baixo) e a porta aberta
+    // (salvamento) a sala de trás volta como o jogador a deixou ao sair: a lanterna no lintel, a DOIS no gancho da porta, a UM no contrapeso, a
+    // porta aberta e a grade travada em cima (a volta)
     skip() {
       for (const c of SALA.casas) em[c.id] = null;
       em.K = 'UM';
@@ -549,7 +561,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
       em.H = 'LANTERNA';
       em.Q = 'DOIS';
       aplica();
-      setGrade(0);
+      setGrade(1);
       setRead(1);
       solved = true;
       doorK = 1;

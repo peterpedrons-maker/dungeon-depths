@@ -57,12 +57,12 @@ A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista 
 (§234) e a viagem do fim do capítulo 3 chega na s1. Links: `?cap4=1&ir=pedrasolta`, `?cap4=1&ir=obraparada`, `?cap4=1&ir=todoscontramim` e
 `__mdd.viagem()`.
 
-| sala | nome (provisório) | estado |
+| sala | chave (na tela, o nome dela: `docs/cap4/textos.md`) | estado |
 |---|---|---|
 | P | Mais Fundo (a viagem) | **feita** (§239: a cabine, o poço, o som, o cartão «QUATRO · O Nome»); com `?cap4=1` chega na chegada da s1 |
-| s1 | Pedra Solta (PUZZLES.md Sala 62) | **graybox no jogo** (20/12, §240.2; `verify_c4_pedrasolta`): a marca espera o jogador atravessar; resolvida no navegador com arremessos de verdade; colisão sem buraco. **Falta:** a arte (cenógrafo), o nome e o subtítulo (narrador), os sons da Troca (sonoplasta), o Pedro andar |
-| — | o corredor s1 → s2 | **a pergunta q19, MENTIRA, no jogo** (`story/quiz.ts`; as opções do roteiro do narrador) |
-| s2 | A Obra Parada (PUZZLES.md Sala 63) | **graybox no jogo** (20/12, §240.3; `verify_c4_obraparada`): o estado vai junto e o lado da troca decide; a recusa e o «trancado fora» testados; colisão sem buraco. **Falta:** a arte, o nome, o subtítulo e a revisão da frase do lintel, os sons, a conversa pelo giz com o eco da obra e o pensamento «Ainda está construindo.», o Pedro andar |
+| s1 | Pedra Solta · na tela «Emparedada» (PUZZLES.md Sala 62) | **graybox no jogo** (20/12, §240.2; `verify_c4_pedrasolta`): a marca espera o jogador atravessar; resolvida no navegador com arremessos de verdade; colisão sem buraco. O nome e a legenda (narrador, 20/12). **Falta:** a arte (cenógrafo), os sons da Troca (sonoplasta), o Pedro andar |
+| — | o corredor s1 → s2 | **a pergunta q19, MENTIRA, no jogo** (`story/quiz.ts`; as opções confirmadas pelo narrador, 20/12) |
+| s2 | A Obra Parada · na tela «Desculpe o Transtorno» (PUZZLES.md Sala 63) | **graybox no jogo** (20/12, §240.3; `verify_c4_obraparada`): o estado vai junto e o lado da troca decide; a recusa e o «trancado fora» testados; colisão sem buraco. O nome, a legenda e a frase do lintel conferida (narrador, 20/12). **Falta:** a arte, os sons, **o gancho do motor da conversa pelo giz com o eco** (o texto e o roteiro do gesto prontos: `docs/cap4/textos.md` §3), o Pedro andar |
 | s3 a s17 | | por fazer (de duas em duas, com link de teste, como no capítulo 3) |
 
 **O motor da Troca** (§240.1): `engine/troca.ts`, a regra do toque em `scene/trocaRegra.js` (conferida contra o modelo por `verify_troca`), a
@@ -73,9 +73,9 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
 - **s1:** nada a cumprir além da chegada (sem gema, furo, folha, eco, pergunta; Escrivão força 0): cumprido.
 - **corredor s1 → s2:** a **q19 (MENTIRA)**: feita (1 de 3 perguntas do capítulo).
 - **s2:** o **eco da obra parada (C4.1)**: no jogo como cenário (o muro baixo e o gesto de assentar; 1º eco do capítulo); **o pensamento «Ainda está
-  construindo.» e a conversa pelo giz: FALTAM**; sem gema, furo, folha, pergunta; Escrivão força 0: cumprido.
+  construindo.» escrito (`ECO_OBRA_PENSA`); a conversa pelo giz: FALTA o gancho do motor**; sem gema, furo, folha, pergunta; Escrivão força 0: cumprido.
 - **O capítulo, até aqui:** gemas 0 de 4; furos 0 de 6; folhas 0 de 6; perguntas 1 de 3 (q19); respiros 0 de 3; Escrivão 0 de 1; achados de
-  palavra 0 (LANÇAR, ESCOLHER, ELE); ecos: a obra parada (s2); momentos de história 0; pensamentos 0 de até 9 (o da s2 pendente).
+  palavra 0 (LANÇAR, ESCOLHER, ELE); ecos: a obra parada (s2); momentos de história 0; pensamentos 0 de até 9 no jogo (o da s2 escrito, à espera do gancho).
 
 ## Próximos passos (em ordem)
 

@@ -102,6 +102,11 @@ virou Escrivão (B5), então ela não pode ter dado à sala o nome dele.
 | s16 · As Comportas | (nenhum) | **Encharcada** | Soaked | Empapada | a água do fundo no corpo dela; nada das comportas nem do nível |
 | s17 · O Coro | (nenhum) | **Todos Contra Mim** | All Against Me | Todos Contra Mí | as testemunhas sentadas; responde ao «Contra Mim» do cap. 1 (o fogo dela, agora testemunhado); se o Pedro preferir, «O Coro» também serve |
 
+## Capítulo 4 · Troca (as chaves da planta, `docs/cap4/planta.md`)
+
+Os nomes do capítulo 4 ficam em `docs/cap4/textos.md` §1, sala por sala, com o mesmo critério. Até aqui (20/12): s1 Pedra Solta → **Emparedada**
+(Walled In · Emparedada); s2 A Obra Parada → **Desculpe o Transtorno** (Pardon Our Dust · Disculpen las Molestias).
+
 ---
 
 ## O que muda nos autos (`HISTORIA.md` D3, depois da aprovação)

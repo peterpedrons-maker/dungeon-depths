@@ -72,10 +72,10 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Sozinha': T('Sozinha', 'Alone', 'Sola'), // (s15; DESIGN.md §216; docs/NOMES_SALAS.md)
   'Encharcada': T('Encharcada', 'Soaked', 'Empapada'), // (s16; DESIGN.md §215; docs/NOMES_SALAS.md)
   'Todos Contra Mim': T('Todos Contra Mim', 'All Against Me', 'Todos Contra Mí'), // (s17, o fim do capítulo 3 e o altar da Troca; DESIGN.md §217; docs/NOMES_SALAS.md)
-  // capítulo 4 (só com ?cap4=1; DESIGN.md §240). OS NOMES SÃO PROVISÓRIOS, os da planta (docs/cap4/planta.md: só o lugar e o clima); os de
-  // verdade, na voz dela, são do narrador
-  'Pedra Solta': T('Pedra Solta', 'Loose Stone', 'Piedra Suelta'), // (s1, a chegada da viagem 3→4)
-  'A Obra Parada': T('A Obra Parada', 'The Stalled Works', 'La Obra Parada'), // (s2)
+  // capítulo 4 (só com ?cap4=1; DESIGN.md §240). As CHAVES são as da planta (docs/cap4/planta.md); na tela, o nome na voz dela (narrador, 20/12;
+  // docs/cap4/textos.md §1)
+  'Pedra Solta': T('Emparedada', 'Walled In', 'Emparedada'), // (s1, a chegada da viagem 3→4: o nicho fechado, sentido no corpo dela; nada da pedra que vira ponte)
+  'A Obra Parada': T('Desculpe o Transtorno', 'Pardon Our Dust', 'Disculpen las Molestias'), // (s2: a placa de obra, nos três idiomas a placa de cada um; humor contra o medo; nada do eco, da lanterna nem da grade)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

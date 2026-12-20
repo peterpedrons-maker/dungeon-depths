@@ -63,8 +63,11 @@ export const QUIZ: QuizDef[] = [
   // «CONTÁVEIS MENTIR BOATO», com a figura do cochicho; a tábua mais velha do Arquivo Alto, «CRIME IGUAL MENTIR CONFIRMADO»). «dizer» e «boato» são
   // as duas metades do composto (DIZER + BOATO); «ver» é o que o dado disse que fez
   { id: 'q17', word: 'mentir', right: 'mentir', wrong: ['dizer', 'boato', 'ver'], when: { room: 'Cinzas', at: 'after' } },
-  // CAPÍTULO 4 (só com ?cap4=1: a sala só existe lá; docs/ROTEIRO_CENAS_4-7.md §5, as opções do narrador): a 19ª, MENTIRA, no corredor de 4 m entre a
-  // s1 «Pedra Solta» e a s2 «A Obra Parada» (docs/cap4/planta.md §7). As quatro palavras já têm a tradução aqui embaixo
+  // CAPÍTULO 4 (só com ?cap4=1: a sala só existe lá): a 19ª, MENTIRA (o conceito), no corredor de 4 m entre a s1 «Pedra Solta» e a s2 «A Obra
+  // Parada» (docs/cap4/planta.md §7). O achado é a parede do altar da Troca (cap. 3, s17): «CONFIRMADO VERDADE» em cima de «BOATO MENTIRA». As erradas
+  // são a família da moldura ⊓ (narrador, 20/12, definitivas; docs/cap4/textos.md §4): «boato» é a marca que o glifo repete dentro da moldura (o par
+  // da parede); «verdade», o vizinho de cima na mesma parede; «dúvida», o outro conceito feito de marca (a PERGUNTA dentro da ⊓). «mentir», o verbo
+  // da q17, fica de fora: em inglês as duas seriam «lie» (o MEAN abaixo)
   { id: 'q19', word: 'mentira', right: 'mentira', wrong: ['boato', 'verdade', 'dúvida'], when: { room: 'Pedra Solta', at: 'after' } },
 ];
 

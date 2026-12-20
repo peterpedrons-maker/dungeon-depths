@@ -12319,7 +12319,10 @@ cinco palavras viram casas `nunca` (quicam). **O julgamento:** «Tentar abrir» 
 `entrada`). O aviso só vale olhando para a porta (olhando para o gancho H, em cima dela, o clique é o arremesso: sem isso, quem mirava H do pé da
 porta pedia o julgamento sem querer). **Trancado fora:** o jogador aquém do plano da grade, a grade em baixo, nenhuma pedra grande num gancho do
 pátio nem a marca num gancho do átrio com uma: a recusa sozinha. A entrada (leste) fica 1 m acima do chão, num patamar com escada (a planta: entra-se
-a -62, o chão a -63). O `skip()` deixa a sala como o jogador a deixa ao sair (a grade em baixo: a volta ao pátio fica fechada, como o puzzle quer).
+a -62, o chão a -63). O `skip()` deixa a sala como o jogador a deixa ao sair. **(enigmista, 20/12, a volta)** Aceito o julgamento, a porta abre e, depois dela, a Casa
+ergue a grade e a trava em cima (`grade.aceita`), e o `skip()` a deixa em cima: o mundo é ligado, e o poço da s1 é a volta ao capítulo 3. Antes
+do «sim» nada muda. E o alvo do encaixe g da s1 passou a ser a fenda inteira (da cabine, o dado batia na quina da boca). Ver `docs/cap4/puzzles.md`, no
+começo.
 
 ### 240.4 O que ficou diferente do projeto (o mínimo, e por quê)
 1. **O gancho H subiu de 3,0 para 4,4 m** (no bloco SALA da sala e no do projeto): a frase do lintel não cabia entre o arco da porta (2,65 m, a

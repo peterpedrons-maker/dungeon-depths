@@ -2179,6 +2179,9 @@ num dos três pratos.
   6. Atravesse e saia pela porta do oeste do tablado.
 - **A ideia:** a marca espera o jogador atravessar (as duas casas nunca estão à vista juntas), e a pedra que fechava o caminho é a que falta na
   ponte. O tambor não cabe (o colar). Sala de espaço, sem recusa; a queda no fosso volta à chegada com a sala como estava.
+- **O alvo da fenda** (enigmista, 20/12, conferido no jogo): o encaixe da fenda é a fenda inteira, de boca a boca; o dado que entra na boca já
+  toca a pedra (de perto da cabine, ele batia na quina e voltava). Resolvida, a passarela fica inteira e a fenda aberta: do tablado se volta à
+  chegada e à cabine.
 - **Custo de chutar:** o plano ao acaso de 8 ações sai 1 vez em ~285 mil; o explorador que mapeia os estados ~1,5 h (15 vezes o pensar, ~6 min).
 - **Palavras:** nenhuma.
 
@@ -2199,6 +2202,8 @@ num dos três pratos.
   5. **Tente abrir** a porta.
 - **A ideia:** a coisa leva o que é dela: a lanterna leva a luz, a pedra leva o peso e o nome. A pedra que a porta pede é a que segura a grade:
   ela sai por último, e a troca tem de terminar no átrio (feita «de dentro», a grade cai na frente: trancado fora). A luz tem de entrar antes.
+- **Depois da porta (a volta):** aceito o julgamento, a porta abre e, logo depois dela, a Casa ergue a grade e a trava em cima (como a porta, que
+  sobe e fica): o caminho de volta ao pátio, à Pedra Solta e ao poço da cabine. Antes do «sim» nada muda. Mexer nos ganchos depois não a fecha.
 - **Custo de chutar:** o plano ao acaso de 8 ações abre 1 vez em ~324 mil; o explorador ~9 h (61 vezes o pensar, ~9 min); quem leu a frase e não
   pensa no lado tem 1 chance em 2 (o elo fraco).
 - **Palavras:** exige PEDRA, DOIS, ABRIR, PORTA e CONFIRMADO (caps. 1 e 2); os nomes nas pedras são rótulos. A frase é proposta (o narrador revisa).
