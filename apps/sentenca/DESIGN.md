@@ -24,7 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
-| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238 | |
+| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
@@ -12427,3 +12427,54 @@ na pedra. **Desempenho:** o trabalho do quadro (sem freio, Pixel 7 emulado, a m�
 mexe). O `verify_desempenho` com freio 4x já estourava o orçamento com o graybox nesta máquina (SwiftShader), e continua estourando; vale
 medir num celular de verdade. **Não testado:** a chegada pela viagem (a cabine encostada no portal novo) só foi vista com o `?ir=`; a
 passada a pé pelas duas salas com as teclas.
+
+## 242. As músicas dos capítulos 3 e 4: «De Novo» e «Água na Pedra» (sonoplasta, 20/12)
+
+**Pedido do Pedro:** música própria para o capítulo 3 e para o 4 (até aqui o 3 tocava a do 1, e o 4 também tocaria). Feitas como a do 2
+(§116): uma LISTA de notas por frase (`src/scene/music3.ts`, `phrase3`; `src/scene/music4.ts`, `phrase4`), com instrumentos de verdade do
+FluidR3_GM, as mesmas regras de frase, coda e silêncio do §79, e a faixa de demonstração gravada pelo próprio motor (`audioRender.ts`).
+**O parentesco:** as duas cantam o tema do jogo (lá, ré, mi, FÁ... mi, ré: o da tela inicial e o do fagote do capítulo 2) e cada capítulo
+desce UMA QUINTA: Lá menor (1), Ré menor (2), **Sol menor (3)**, **Dó menor (4)**: a Casa ficando mais funda. O chão continua o contrabaixo,
+o ar o coro e as cordas; o que muda é a cor e o motivo.
+
+- **Capítulo 3, «De Novo» (o ECO).** Seis acordes de 16,8 s (Sol menor, Mi bemol, Si bemol, Fá, Dó menor, Ré maior; ~101 s por volta).
+  - *O relógio:* a **marimba** (madeira batida, as contas do ábaco do Contador) numa figura de três toques num compasso de seis casas
+    (x x . x . ., a casa = 0,7 s). Do outro lado, mais baixa e com mais sala, a **cópia** dela sai de passo **uma casa por acorde** (a ideia da
+    «Clapping Music» de Steve Reich): no 1º acorde as duas batem juntas, no 2º o eco vem uma casa atrasado, no 6º cinco, e na volta seguinte
+    elas se encontram. Seis acordes, seis casas: o dado. A defasagem fica na grade (nunca embaralha), e as notas são as do acorde.
+  - *A voz:* o **clarinete** canta o tema (ré, sol, lá, SI BEMOL... lá, sol) e o eco dele responde um compasso depois (4,2 s), de longe, do
+    outro lado. No Sol menor o eco devolve igual; no Si bemol ele volta **diferente** (a última nota cai no fá: o boato muda a frase ao
+    passar); na volta seguinte é o clarinete que já canta a frase mudada e o eco que devolve a de antes. O que volta nunca é o que foi.
+  - *A testemunha:* no Dó menor a flauta, lá longe, começa o tema e para no meio; o eco repete só o começo.
+  - *Os ecos mudos:* pontos de celesta, cada um com a sua sombra um instante depois, do outro lado. O eco da música (o atraso da faixa) é
+    0,7 s, uma casa.
+- **Capítulo 4, «Água na Pedra» (a TROCA; o templo engolido).** Seis acordes de 18 s (Dó menor, Lá bemol, **Fá maior** (o lá natural do
+  modo dórico: o modo antigo, e a brasa), Dó menor, Si bemol, Sol menor suspenso; 108 s por volta). Sem sensível: nada puxa de volta com
+  pressa. Mais lenta, mais grave (o contrabaixo desce ao Fá 1) e mais rala que as de cima.
+  - *A troca:* o **corne-inglês** canta o tema (sol, dó, ré, MI BEMOL... ré, dó) em cima e à esquerda; o **violoncelo**, embaixo e à
+    direita, uma linha que sobe e volta com ele (mi bemol, fá, SOL, fá, mi bemol). No 2º Dó menor da volta os dois **trocam de lugar levando
+    o que é seu**: o corne-inglês desce uma oitava e vai para a direita com o tema dele; o violoncelo sobe uma oitava e vai para a esquerda
+    com a linha dele, e agora canta por cima. É contraponto inversível à dupla oitava (as décimas e as décimas terceiras viram sextas e
+    terças): os dois jeitos soam certos. Um tímpano grave e um sino muito longe marcam o instante da troca, como a pedra que mudou de lugar;
+    na volta seguinte eles começam onde ficaram e trocam de volta.
+  - *A água:* a harpa no agudo, uma nota de cada vez, sem pulso (gotas que caem quando caem), com muito eco. *O líquen:* o **vibrafone**,
+    frio, duas notas longas por acorde. *O fogo:* no Fá maior a harpa sobe grave e morna. *O templo:* o coro «aahs» nos Dó menor (a quinta
+    aberta embaixo); a garrafa soprada, rara, é o ar da caverna. A coda fica na quinta vazia (sem terça). O eco da música: 0,9 s.
+  - Na chegada pela viagem (§239) nada muda: a música volta 10 s depois, e a 1ª frase já é esta.
+
+**Ligado** (`audio.ts`, edits pequenos): `startPhrase` escolhe a lista pelo capítulo da sala (`musicCh`: 1, 2, 3, e do 4 em diante a do 4
+até os outros terem a deles); a troca entre capítulos é a de sempre (a frase sai em ~1,6 s e, depois de 10 a 16 s de silêncio, a próxima é
+a do capítulo novo); nas áreas livres (`quiet`), uma volta. O 3 entra no jogo publicado; o 4 só existe atrás de `?cap4=1`.
+**A memória do celular (§225), generalizada:** `CH_INST` diz de que capítulo é cada instrumento novo (fagote, trompa, pizzicato: 2;
+clarinete, marimba: 3; corne-inglês, vibrafone: 4). Eles ficam guardados comprimidos e só os do capítulo que toca são decodificados (nunca os
+de dois capítulos juntos; os outros saem da memória). `__mdd.audio().music.chInst` diz de que capítulo são os decodificados agora.
+
+**Os arquivos:** quatro instrumentos novos do FluidR3_GM (CC BY 3.0, `tools/build_audio.py`: `inst:clarinet inst:marimba
+inst:english_horn inst:vibraphone`; a marimba cortada em 1,4 s, que o resto era silêncio) e duas notas a mais no violoncelo (Mi bemol 4 e
+Fá sustenido 4, para ele subir na troca sem a gravação esticar). +0,6 MB: o áudio inteiro foi de 5,2 para 5,8 MB (acima dos ~5 MB do
+combinado; os do 3 e do 4 só baixam uma vez, como os outros). `AUDIO_VERSION` 23.
+
+**Conferido:** o tsc; `npm run verificar`; no navegador (Chromium, `?cap4=1`), em O Poço, A Placa, Vertigem e (pela viagem de teste)
+Pedra Solta: a frase de cada sala é a do capítulo dela (`phraseCh` 1, 2, 3, 4), os instrumentos decodificados são só os do capítulo, nenhum
+erro. As faixas medidas no mesmo motor: −21,7 LUFS (cap. 1), −21,0 (2), −22,2 (3), −23,8 (4: um pouco abaixo de propósito, mais grave e
+mais rala). **Não ouvido** por ninguém ainda: as faixas de demonstração (uma volta e a coda de cada, ~2 min) estão com o Pedro.

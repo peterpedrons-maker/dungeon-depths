@@ -1096,7 +1096,7 @@ if want('vg_caverna'):
 
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
-    'cello': (36, 60),          # C2..C4  graves longos
+    'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)
     'string_ensemble_1': (48, 72),
     'choir_aahs': (48, 72),
     'orchestral_harp': (48, 84),
@@ -1114,7 +1114,16 @@ INST = {
     'bassoon': (36, 60),        # C2..C4
     'french_horn': (45, 69),
     'pizzicato_strings': (36, 60),
+    # a música do CAPÍTULO 3, «De Novo» (DESIGN.md §242): o clarinete canta e o eco dele responde de longe; a marimba conta (o ábaco do
+    # Contador) e a cópia dela sai de passo, uma casa por acorde
+    'clarinet': (55, 76),
+    'marimba': (55, 79),
+    # a música do CAPÍTULO 4, «Água na Pedra» (§242): o corne-inglês troca de lugar com o violoncelo; o vibrafone é o frio do líquen
+    'english_horn': (54, 78),
+    'vibraphone': (55, 79),
 }
+# (a marimba some em menos de 1 s: as gravações de 3,2 s eram quase só silêncio)
+INST_DUR = {'marimba': 1.4}
 # com nomes: só os sfx pedidos; `inst:<nome>` refaz um instrumento (o manifesto é atualizado, os outros ficam como estão)
 ONLY_INST = {n[5:] for n in ONLY if n.startswith('inst:')}
 if ONLY and not ONLY_INST:
@@ -1137,6 +1146,6 @@ for inst, (lo, hi) in INST.items():
             if r.stdout.strip() != '200':
                 print('sem nota', inst, name(m), r.stdout)
                 continue
-        make(raw, f'{OUT}/inst/{inst}/{m}.mp3', peak=-4.0, br='56k', trim_sil=False)
+        make(raw, f'{OUT}/inst/{inst}/{m}.mp3', dur=INST_DUR.get(inst), peak=-4.0, br='56k', trim_sil=False)
 json.dump(manifest, open(f'{OUT}/inst/manifest.json', 'w'))
 print('ok')
