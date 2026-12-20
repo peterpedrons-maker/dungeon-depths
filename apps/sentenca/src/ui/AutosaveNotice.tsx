@@ -47,7 +47,9 @@ export function AutosaveNotice({ onDone }: { onDone: () => void }) {
     const t = window.setTimeout(() => doneRef.current(), 450);
     return () => window.clearTimeout(t);
   }, [out]);
-  const scale = typeof window !== 'undefined' && window.innerHeight >= 380 ? 2 : 1;
+  // (Pedro, 20/12) no celular, o dado do aviso no tamanho de 1 (o de 2 tomava quase metade da tela deitada)
+  const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+  const scale = typeof window !== 'undefined' && window.innerHeight >= (coarse ? 640 : 380) ? 2 : 1;
   return (
     <div className={`autosave${out ? ' out' : ''}`} role="status">
       <SaveBadge scale={scale} />

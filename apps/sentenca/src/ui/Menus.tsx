@@ -304,7 +304,8 @@ export function SaveIndicator({ hidden }: { hidden: boolean }) {
   if (!on || hidden) return null;
   return (
     <div key={on} className="saving" role="status" aria-label={tx(T('Jogo salvo', 'Game saved', 'Juego guardado'))}>
-      <SaveBadge scale={big ? 2 : 1} />
+      {/* (Pedro, 20/12: no celular o aviso cobria muito da tela) numa tela baixa de toque, o dado do salvamento em pouco mais da metade */}
+      <SaveBadge scale={big ? 2 : typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches && window.innerHeight < 560 ? 0.55 : 1} />
     </div>
   );
 }

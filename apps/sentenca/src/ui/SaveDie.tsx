@@ -110,7 +110,7 @@ export function SaveDie({ scale = 1, period = 2.2, className }: { scale?: number
       className={className}
       width={SAVE_DIE_W}
       height={SAVE_DIE_H}
-      style={{ width: SAVE_DIE_W * scale, height: SAVE_DIE_H * scale, imageRendering: 'pixelated', display: 'block' }}
+      style={{ width: Math.round(SAVE_DIE_W * scale), height: Math.round(SAVE_DIE_H * scale), imageRendering: scale < 1 ? 'auto' : 'pixelated', display: 'block' }}
       aria-hidden="true"
     />
   );

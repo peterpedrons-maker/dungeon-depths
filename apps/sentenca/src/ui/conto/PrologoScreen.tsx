@@ -15,13 +15,13 @@ const A = {
 };
 const IN = 0.9; // o véu descobre a parede
 const OUT = 1.1; // o véu cobre de volta
-// (Pedro, 20/12) O ACHADO: antes do 1º risco, a câmera vem chegando pelo escuro e pela névoa até a parede lisa, e a névoa se abre aos poucos.
+// (Pedro, 20/12) O ACHADO: antes do 1º risco, a câmera vem chegando pelo escuro até a parede lisa, e uma luz de chama acha a parede (sem névoa).
 // E o conto um pouco mais depressa (o traço, a pausa com o quadro inteiro e a passagem de um quadro para o outro)
-const ACHADO = 3.6; // segundos da chegada (a névoa some, a câmera para na parede)
+const ACHADO = 3.6; // segundos da chegada (a luz acha a parede, a câmera para nela)
 const VEL = 1.4;
 const ZOOM0 = 1.55; // o quanto a câmera começa perto do meio da parede (e recua até o quadro inteiro)
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-// a névoa: um ruído suave que se repete (64 × 64), amostrado em duas camadas que andam em sentidos diferentes
+// um ruído suave que se repete (64 × 64): o tremor da chama
 const NOISE = (() => {
   const N = 64;
   const g = new Float32Array(16 * 16);
@@ -120,40 +120,50 @@ export default function PrologoScreen() {
         const sy = (H - sh) / 2 + (H - sh) * 0.25 * (1 - e);
         cg.imageSmoothingEnabled = false;
         cg.drawImage(conto.canvas, sx, sy, sw, sh, 0, 0, W, H);
-        // a névoa e o escuro, pontilhados como tudo no jogo: grossos no começo, abrindo do meio para as bordas
+        // (Pedro, 20/12: «a luz que acha a parede») no escuro, uma luz quente e pequena, como a de uma chama levada na mão, vem de baixo à esquerda
+        // varrendo a pedra, acha o painel e se abre até ele inteiro; a borda da luz é pontilhada como a luz do jogo, e alguns grãos de pó brilham
+        // nela. No fim a luz cobre tudo (igual ao conto sem efeito), para o 1º risco começar sem emenda
         const id = cg.getImageData(0, 0, W, H);
         const d = id.data;
         const tt = s.t;
-        const dark = Math.max(0, 1 - achado * 1.8);
+        const sm = (a: number, b: number, x: number) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+        const ea = sm(0, 1, achado);
+        const lx = W * (0.02 + 0.48 * ea) + Math.sin(achado * 5.2) * W * 0.05 * (1 - ea);
+        const ly = H * (0.78 - 0.3 * ea) + Math.cos(achado * 4.1) * H * 0.05 * (1 - ea);
+        const flick = 1 + 0.035 * Math.sin(tt * 17) + 0.025 * Math.sin(tt * 29 + 1.3) + 0.02 * (fogAt(Math.floor(tt * 40), 7) - 0.5);
+        const rad = H * (0.24 + 1.5 * Math.pow(sm(0.15, 1, achado), 1.6)) * flick;
+        const cheio = sm(0.7, 1, achado); // (no fim a luz vira o quadro inteiro)
+        const quente = 1 - sm(0.55, 1, achado); // (o tom de chama passa ao do conto)
         for (let y = 0; y < H; y++)
           for (let x = 0; x < W; x++) {
-            const nx = (x - W / 2) / (W / 2);
-            const ny = (y - H / 2) / (H / 2);
-            const edge = Math.min(1, Math.sqrt(nx * nx * 0.7 + ny * ny) * 0.8);
-            // (nuvens grandes e macias: o ruído amostrado devagar, em duas camadas que andam para lados diferentes)
-            const n = 0.6 * fogAt(Math.floor(x * 0.28 + tt * 5), Math.floor(y * 0.32)) + 0.4 * fogAt(Math.floor(x * 0.55 - tt * 8), Math.floor(y * 0.6 + tt * 2));
-            // (a névoa recua: o limiar sobe com o tempo, e as bordas ficam por último)
-            let dens = Math.max(0, Math.min(1, (n * 0.9 + edge * 0.5 + 0.35 - achado * 1.7) * 1.6));
-            // (só a borda da névoa é pontilhada, como a luz no jogo; o miolo é liso)
+            const dx = x - lx;
+            const dy = (y - ly) * 1.15;
+            const q = Math.sqrt(dx * dx + dy * dy) / rad;
+            let L = Math.max(0, 1 - q * q);
+            L = L * L * (3 - 2 * L);
             const b = BAYER[(y & 3) * 4 + (x & 3)];
-            dens = Math.round(dens * 4 + (b - 0.5)) / 4;
-            const dk = Math.max(0, Math.min(1, dark * (0.55 + edge * 0.6)));
+            L = Math.max(0, Math.min(1, Math.round(L * 5 + (b - 0.5)) / 5));
+            L = L + (1 - L) * cheio;
             const o = (y * W + x) * 4;
-            const l = 0.8 + n * 0.3;
-            const fr = 78 * l;
-            const fg = 82 * l;
-            const fb = 104 * l;
-            const a = Math.max(0, Math.min(0.92, dens));
-            let r = d[o] + (fr - d[o]) * a;
-            let g = d[o + 1] + (fg - d[o + 1]) * a;
-            let bl = d[o + 2] + (fb - d[o + 2]) * a;
-            r *= 1 - dk;
-            g *= 1 - dk;
-            bl *= 1 - dk;
-            d[o] = r;
-            d[o + 1] = g;
-            d[o + 2] = bl;
+            d[o] = Math.min(255, d[o] * L * (1 + 0.22 * quente));
+            d[o + 1] = d[o + 1] * L * (1 - 0.04 * quente);
+            d[o + 2] = d[o + 2] * L * (1 - 0.3 * quente);
           }
+        // os grãos de pó: poucos, só onde a luz já chegou, subindo devagar
+        for (let k = 0; k < 14; k++) {
+          const px = Math.floor(((k * 0.618 + 0.13) % 1) * W + Math.sin(tt * 0.7 + k) * 6);
+          const py = Math.floor((((k * 0.377 + 0.5) % 1) * H - tt * (3 + (k % 4))) % H + H) % H;
+          const dx = px - lx;
+          const dy = (py - ly) * 1.15;
+          const L = 1 - Math.sqrt(dx * dx + dy * dy) / (rad * 0.85);
+          const tw = 0.5 + 0.5 * Math.sin(tt * 3 + k * 2.1);
+          if (L <= 0 || tw < 0.35 || px < 0 || px >= W) continue;
+          const o = (py * W + px) * 4;
+          const a = Math.min(1, L * 1.6) * tw * (1 - cheio);
+          d[o] += (255 - d[o]) * a * 0.8;
+          d[o + 1] += (214 - d[o + 1]) * a * 0.8;
+          d[o + 2] += (150 - d[o + 2]) * a * 0.8;
+        }
         cg.putImageData(id, 0, 0);
       }
     };
