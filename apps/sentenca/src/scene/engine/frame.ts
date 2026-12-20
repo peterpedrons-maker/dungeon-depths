@@ -605,6 +605,7 @@ export function createFrame(cx: FrameCtx) {
         if (kind === 'stone' && Math.abs(cx.feetY - cx.lastStepY) > 0.12) kind = 'stair';
         cx.lastStepY = cx.feetY;
         sfx.step(kind);
+        rooms[sr].onStep?.(kind, lcl.x, lcl.z); // (o pé na água: o respingo e o anel, agua.ts)
       }
     }
     const bobY = dbg.bob ? Math.sin(cx.bob) * 0.026 * cx.bobAmp - cx.landKick * 0.18 : 0;

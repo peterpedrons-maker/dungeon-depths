@@ -972,6 +972,34 @@ if want('alcapao'):
     Bt = cut(mix((nrm(slam), 0, 0), (nrm(ring), 0, -5), (nrm(dull), 0.003, -6), (nrm(mass), 0, -7), (nrm(bars), 0.03, -17), (nrm(dust), 0.12, -24)), 1.0, 0.4)
     wr(mix((nrm(A), 0, -4), (nrm(Bt), 1.9, 0)), 'alcapao', peak=-3)
 
+# ══ 16ª leva: O PRÓLOGO EM MURAL (DESIGN.md §238) ═══════════════════════════════════════════════════════════════════════════════════
+# Nada novo para baixar: o giz (chalk_drawing_01/02), a faca da Kenney raspando (knifeSlice, knifeSlice2) e o Fire Staff da LEGIT Audio (as faíscas
+# do 21, a lufada do 11). Dois arquivos; o resto do prólogo (o fogo pegando, o fogo aceso, os estalos, o vento, as rajadas, o fogo apagando) são
+# os arquivos de sempre, misturados no motor (audio.ts, `prologo`).
+# O ISQUEIRO (pro_risca.mp3, três tentativas em 0, 0,5 e 1,1 s): o fogo do braseiro a giz tenta pegar como quem risca uma pederneira. Cada
+# tentativa é a roda raspando na pedra (o raspar da faca da Kenney, mais depressa e só o agudo: um «tchk» curto) e as faíscas (estalos soltos do
+# bastão de fogo); a 2ª e a 3ª trazem um sopro de chama que morre (a lufada do bastão, curta e abafada), a 3ª um pouco mais longo
+if want('pro_risca'):
+    KS, KS2 = K + '/knifeSlice.ogg', K + '/knifeSlice2.ogg'
+    rasp = lambda src, ss, r: fade(rd(src, ss, 0.15, rate(r, 'highpass=f=1800,lowpass=f=11000')), 0.003, 0.06)
+    spark = lambda t: fade(atk(rd(fst(21), t - 0.012, 0.1, 'highpass=f=1500'), 0.002), 0, 0.05)
+    puff = lambda L: fade(trim(rd(fst(11), 0, L + 0.2, 'highpass=f=150,lowpass=f=3200')), 0.03, L * 0.7)[:int(L * SR)]
+    A = cut(mix((nrm(rasp(KS2, 0.19, 1.4)), 0, 0), (nrm(spark(0.30)), 0.05, -5), (nrm(spark(0.38)), 0.1, -12)), 0.36, 0.12)
+    B = cut(mix((nrm(rasp(KS, 0.2, 1.3)), 0, 0), (nrm(spark(0.50)), 0.04, -7), (nrm(puff(0.32)), 0.04, -9), (nrm(spark(0.70)), 0.17, -14)), 0.42, 0.15)
+    C = cut(mix((nrm(rasp(KS2, 0.2, 1.2)), 0, -1), (nrm(spark(1.14)), 0.05, -6), (nrm(puff(0.5)), 0.04, -6), (nrm(spark(1.48)), 0.22, -13), (nrm(spark(1.72)), 0.36, -16)), 0.6, 0.2)
+    wr(mix((A, 0, -1), (B, 0.5, 0), (C, 1.1, 0)), 'pro_risca', peak=-3)
+# O GIZ RISCANDO O MURAL (pro_giz.mp3, laço de ~3 s): as duas gravações de giz na pedra, só a parte em que o giz anda, cada pedaço no mesmo nível
+# e emendados um no outro (para a frente, de trás para a frente, um pouco mais devagar ou mais depressa: a mão nunca risca igual), e o laço
+# fechado sem estalo. O motor o liga e desliga a cada traço do desenho (a ponta do giz andando) e muda a altura com a direção do traço
+if want('pro_giz'):
+    g1 = active(rd(p('chalk_drawing_01.mp3'), af='highpass=f=250,lowpass=f=9500'), -22)
+    g2 = active(rd(p('chalk_drawing_02.mp3'), af='highpass=f=250,lowpass=f=9500'), -22)
+    sp = lambda x, r: vary(x, r, r)
+    parts = [g1, g2, sp(g1[::-1].copy(), 0.94), sp(g2, 1.06), sp(g1, 0.97), sp(g2[::-1].copy(), 0.95), g1[::-1].copy()]
+    parts = [level(rmsn(x), 0.12, 0.55) for x in parts]
+    x = xcat(parts, 0.05)
+    wr(loop(x, (len(x) / SR) - 0.15, 0.12), 'pro_giz', peak=-3)
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 60),          # C2..C4  graves longos

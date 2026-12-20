@@ -45,6 +45,9 @@
 # do rubberduck, o trinco e os rangidos da Kenney, a garagem de bart, as travas de bmaczero, as dobradiças de qubodup, a porta de ferro e o
 # pedregulho de themightyglider, o metal longo de bart, o metal surdo de blacklodgegames):
 #   python3 -I tools/build_audio.py <pasta> public/audio porta_casa armario ferro_lingua conta alcapao
+# 16ª leva (o prólogo em mural, DESIGN.md §238): nada novo para baixar. O isqueiro (pro_risca) e o giz riscando a parede (pro_giz) saem da 1ª e da 2ª
+# levas (o giz, a faca da Kenney, o Fire Staff da LEGIT Audio); o resto do prólogo são misturas, no motor, de arquivos que já estão em public/audio:
+#   python3 -I tools/build_audio.py <pasta> public/audio pro_risca pro_giz
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"

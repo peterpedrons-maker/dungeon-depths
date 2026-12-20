@@ -267,6 +267,9 @@ export interface Room {
   clampDie(p: THREE.Vector3, v: THREE.Vector3, e: number, R: number): void;
   groundY(x: number, z: number, feetY?: number): number; // chão onde o jogador pisa (`feetY` = pés agora, local: salas com andares sobrepostos escolhem o piso)
   surfaceAt?(x: number, z: number): Surface; // piso nesse ponto (pedra por padrão)
+  // (DESIGN.md §237, «A água: a sala de teste») UM PASSO acabou de soar aqui (local da sala; `kind` = o piso que o motor tocou: 'water', 'wet'...).
+  // A sala mostra o que o pé fez (na água: o respingo e o anel, agua.ts); o som já é do motor (sfx.step)
+  onStep?(kind: string, x: number, z: number): void;
   ambience?: Ambience; // vento, gotas e o tamanho do som da sala (§60)
   dieFloor(x: number, z: number): number; // chão "inclinado" (rampa) para o dado
   update(dt: number, t: number): void;

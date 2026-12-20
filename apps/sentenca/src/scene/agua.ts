@@ -1,0 +1,1149 @@
+// A ÁGUA QUE SE MEXE (pedido do Pedro, 20/12; DESIGN.md §237 «A água: a sala de teste»; ?vitrine=agua, rooms/aguaestilo.ts). O KIT das salas do
+// capítulo 4 (a cachoeira e o rio de «Onde a Água Cai», o canal da cidade dos ecos, a galeria «Embaixo do Rio» que pinga):
+//  · `superficie()`: a água deitada (rio, canal, poça): ondula no sentido da corrente, faz espuma nas pedras e no pé da queda, pega o brilho das
+//    chamas e o reflexo do lugar (de VERDADE, o `Espelho`, só no PC em qualidade alta; nas outras, a SONDA: o lugar fotografado uma vez num
+//    cubo de 64 px, corrigido pela caixa das paredes, mais o brilho das chamas, que treme) e abre ANÉIS onde algo cai nela (a gota, o pé);
+//  · `cachoeira()`: o véu que cai (a textura desce ACELERANDO, como a água de verdade: o desenho anda pelo tempo de queda e não pela altura,
+//    e as faixas esticam ao cair), com uma segunda camada de fios na frente, mais rápida, e a base branca de ar;
+//  · `vapor()`: poucos tufos grandes e lentos que sobem da queda (pontilhados, nunca um véu chapado); `borrifo()`: as gotinhas do pé da queda;
+//  · `gotejo()`: gotas do teto numa superfície (cada uma abre o anel dela); `respingos()`: o pé na água (o passo espirra e abre o anel).
+// Custo (o celular é o público): cada peça é UM desenho; nada de luz nova; nada transparente empilhado (o véu, o vapor e a espuma são opacos ou
+// pontilhados, sem mistura de cor); a conta das gotas e dos respingos é de dezenas de pontos no processador; o resto anda no shader, com o
+// relógio comum (`fxClock`). O reflexo de verdade desenha a sala mais uma vez, pequena (meia resolução da imagem do jogo), só quando a
+// superfície está à vista e perto; a sonda custa seis desenhos pequenos UMA vez (quando o jogador chega perto). As qualidades: alta = tudo;
+// média e celular = a sonda, menos vapor e borrifo; baixa = a sonda, sem os fios da frente do véu, o mínimo de vapor. «Reduzir movimento»: a água continua correndo (é o mundo), mas sem o cintilar e com menos borrifo.
+import * as THREE from 'three';
+import { configStore } from '../story/config';
+import { BAYER4, FOG_PARS, fogFade, fxClock, share, withFog } from './fx';
+import type { Emitter, Kit } from './kit';
+
+const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+export const aguaQual = () => {
+  const c = configStore.get();
+  return { q: c.quality as 'alta' | 'media' | 'baixa', reduce: !!c.reduceMotion, coarse: COARSE };
+};
+// quantos de cada coisa, pela qualidade (n = o número da alta)
+const porQual = (n: number) => {
+  const { q, coarse } = aguaQual();
+  const k = q === 'baixa' ? 0.35 : q === 'media' || coarse ? 0.6 : 1;
+  return Math.max(1, Math.round(n * k));
+};
+
+// ── O RUÍDO (feito uma vez): 64 × 64, que se repete sem emenda; R, G = duas ondulações largas; B = a faixa (para as listras da queda e a
+// espuma); A = o grão fino (o cintilar). Linear e com mipmaps: de longe a água não chuvisca. ──
+let noise: THREE.DataTexture | null = null;
+function noiseTex() {
+  if (noise) return noise;
+  const N = 64;
+  const lat = (seed: number, P: number) => {
+    let s = seed;
+    const r = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+    const g = new Float32Array(P * P);
+    for (let i = 0; i < P * P; i++) g[i] = r();
+    return (x: number, y: number) => {
+      const fx = (x / N) * P;
+      const fy = (y / N) * P;
+      const x0 = Math.floor(fx);
+      const y0 = Math.floor(fy);
+      const tx = fx - x0;
+      const ty = fy - y0;
+      const sx = tx * tx * (3 - 2 * tx);
+      const sy = ty * ty * (3 - 2 * ty);
+      const at = (i: number, j: number) => g[(((j % P) + P) % P) * P + (((i % P) + P) % P)];
+      const a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * sx;
+      const b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * sx;
+      return a + (b - a) * sy;
+    };
+  };
+  const fbm = (seed: number, ps: number[]) => {
+    const ls = ps.map((p, i) => lat(seed + i * 101, p));
+    return (x: number, y: number) => {
+      let v = 0;
+      let w = 0;
+      ls.forEach((l, i) => {
+        const k = 1 / (i + 1.4);
+        v += l(x, y) * k;
+        w += k;
+      });
+      return v / w;
+    };
+  };
+  const R = fbm(11, [4, 8, 16]);
+  const G = fbm(23, [4, 8, 16]);
+  const Bf = fbm(37, [8, 16, 32]);
+  const A = lat(53, 32);
+  const d = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const o = (y * N + x) * 4;
+      // (o fbm junta perto de 0,5: estica para usar a faixa inteira)
+      const st = (v: number) => Math.max(0, Math.min(255, Math.round((0.5 + (v - 0.5) * 2.1) * 255)));
+      d[o] = st(R(x, y));
+      d[o + 1] = st(G(x, y));
+      d[o + 2] = st(Bf(x, y));
+      d[o + 3] = st(A(x, y));
+    }
+  noise = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
+  noise.magFilter = THREE.LinearFilter;
+  noise.minFilter = THREE.LinearMipmapLinearFilter;
+  noise.generateMipmaps = true;
+  noise.colorSpace = THREE.NoColorSpace;
+  noise.needsUpdate = true;
+  return noise;
+}
+
+const col = (c: THREE.ColorRepresentation) => new THREE.Color(c);
+
+let espelhando = false;
+// ── O ESPELHO DE VERDADE (só PC, qualidade alta): a sala desenhada de novo do ponto de vista espelhado na superfície, numa imagem pequena (a
+// metade da imagem do jogo: o reflexo sai pixelado como o resto), a cada quadro em que a superfície aparece. A conta é a do `Reflector` do
+// three.js (a câmera espelhada e o plano de corte oblíquo), sem a malha dele: a nossa superfície só lê a imagem. ──
+class Espelho {
+  rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true });
+  texM = new THREE.Matrix4();
+  on = false; // (a superfície lê o reflexo deste quadro?)
+  private cam = new THREE.PerspectiveCamera();
+  private plane = new THREE.Plane();
+  private n = new THREE.Vector3();
+  private p = new THREE.Vector3();
+  private eye = new THREE.Vector3();
+  private look = new THREE.Vector3();
+  private tgt = new THREE.Vector3();
+  private rot = new THREE.Matrix4();
+  private clip = new THREE.Vector4();
+  private q = new THREE.Vector4();
+  constructor(
+    private mesh: THREE.Mesh,
+    private center: THREE.Vector3, // um ponto da superfície (local)
+    private alcance: number, // (m) mais longe que isto, o reflexo falso basta
+  ) {
+    this.rt.texture.magFilter = THREE.NearestFilter;
+    this.rt.texture.minFilter = THREE.NearestFilter;
+    this.rt.texture.generateMipmaps = false;
+  }
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+    this.on = false;
+    const { q, coarse } = aguaQual();
+    if (q !== 'alta' || coarse) return;
+    const m = this.mesh;
+    this.p.copy(this.center).applyMatrix4(m.matrixWorld);
+    this.eye.setFromMatrixPosition(camera.matrixWorld);
+    if (this.eye.distanceTo(this.p) > this.alcance) return;
+    this.rot.extractRotation(m.matrixWorld);
+    this.n.set(0, 1, 0).applyMatrix4(this.rot);
+    const view = this.eye.clone().sub(this.p);
+    if (view.dot(this.n) < 0) return; // (de baixo da água não há reflexo)
+    // o tamanho: a metade do alvo de agora (a imagem do jogo)
+    const cur = renderer.getRenderTarget();
+    const W = Math.max(64, Math.round((cur?.width ?? 480) / 2));
+    const H = Math.max(36, Math.round((cur?.height ?? 270) / 2));
+    if (this.rt.width !== W || this.rt.height !== H) this.rt.setSize(W, H);
+    const cam = this.cam;
+    const pc = camera as THREE.PerspectiveCamera;
+    view.set(0, 0, 0).subVectors(this.p, this.eye).reflect(this.n).negate().add(this.p);
+    this.rot.extractRotation(camera.matrixWorld);
+    this.look.set(0, 0, -1).applyMatrix4(this.rot).add(this.eye);
+    this.tgt.subVectors(this.p, this.look).reflect(this.n).negate().add(this.p);
+    cam.position.copy(view);
+    cam.up.set(0, 1, 0).applyMatrix4(this.rot).reflect(this.n);
+    cam.lookAt(this.tgt);
+    cam.near = pc.near;
+    cam.far = pc.far;
+    cam.updateMatrixWorld();
+    cam.projectionMatrix.copy(pc.projectionMatrix);
+    cam.projectionMatrix.elements[8] *= -1;
+    cam.projectionMatrix.elements[12] *= -1;
+    this.texM.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+    this.texM.multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(m.matrixWorld);
+    // o plano de corte oblíquo (nada abaixo da água entra no reflexo)
+    this.plane.setFromNormalAndCoplanarPoint(this.n, this.p).applyMatrix4(cam.matrixWorldInverse);
+    this.clip.set(this.plane.normal.x, this.plane.normal.y, this.plane.normal.z, this.plane.constant);
+    const P = cam.projectionMatrix.elements;
+    this.q.set((Math.sign(this.clip.x) + P[8]) / P[0], (Math.sign(this.clip.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]);
+    this.clip.multiplyScalar(2 / this.clip.dot(this.q));
+    P[2] = this.clip.x;
+    P[6] = this.clip.y;
+    P[10] = this.clip.z + 1 - 0.003;
+    P[14] = this.clip.w;
+    m.visible = false;
+    const sh = renderer.shadowMap.autoUpdate;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.setRenderTarget(this.rt);
+    renderer.state.buffers.depth.setMask(true);
+    renderer.clear();
+    renderer.render(scene, cam);
+    renderer.shadowMap.autoUpdate = sh;
+    renderer.setRenderTarget(cur);
+    m.visible = true;
+    this.on = true;
+  }
+  dispose() {
+    this.rt.dispose();
+  }
+}
+
+// ── A SUPERFÍCIE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+export interface SuperficieOpts {
+  geo: THREE.BufferGeometry; // deitada, já no lugar (coordenadas da sala); `uv` em metros: x = de través (0..largura), y = ao longo
+  flow?: [number, number]; // a corrente (m/s, x e z da sala); [0, 0] = parada
+  turb?: number; // quanto ondula (0,15 = poça parada; 0,5 = canal; 1 = rio)
+  scale?: number; // o tamanho das ondas (1 = canal; menor = ondas maiores)
+  foam?: number; // espuma solta na corrente (0..1)
+  edgeFoam?: number; // espuma na beira (usa uv.x e `width`)
+  width?: number;
+  deep?: THREE.ColorRepresentation; // o corpo da água
+  lit?: THREE.ColorRepresentation; // a luz que a ondulação pega
+  env?: THREE.ColorRepresentation; // o que o reflexo falso espelha (o escuro do teto)
+  foamColor?: THREE.ColorRepresentation;
+  flames?: Emitter[]; // até 4 chamas que a água espelha (a luz delas treme com a chama)
+  flameColor?: THREE.ColorRepresentation;
+  beam?: { x: number; z: number; r: number; k: number; color?: THREE.ColorRepresentation }; // onde um feixe bate na água
+  rocks?: [number, number, number][]; // até 6 pedras (x, z, raio): a espuma em volta e a esteira corrente abaixo
+  source?: [number, number, number, number]; // o pé de uma queda (x, z, raio, força): a água branca
+  mirror?: { center: THREE.Vector3; alcance?: number }; // pode ter o reflexo de verdade (PC, qualidade alta)
+  // A SONDA (o reflexo falso de todas as qualidades): o lugar fotografado UMA vez num cubo pequeno (64 px), do ponto `at`, quando o jogador
+  // chega a `perto` metros; a água o espelha corrigido pela caixa `box` (x0, y0, z0, x1, y1, z1, local: as paredes em volta), para o reflexo
+  // não escorregar quando se anda. As chamas continuam tremendo por cima (o brilho delas é conta, não foto)
+  sonda?: { at: THREE.Vector3; box: [number, number, number, number, number, number]; perto?: number; k?: number };
+  f0?: number; // o quanto ela espelha olhando de cima (0,06 = água funda; mais = a lâmina rasa sobre pedra escura, que lê como espelho)
+  opacidade?: number; // < 1: a lâmina rasa deixa ver a pedra embaixo (uma camada só, misturada)
+}
+export interface Superficie {
+  mesh: THREE.Mesh;
+  anel(x: number, z: number, amp?: number): void;
+  update(): void;
+  dispose(): void;
+}
+
+const SURF_VS = `
+  ${FOG_PARS}
+  uniform mat4 uTexM;
+  varying vec3 vL; varying vec3 vE; varying vec4 vR; varying float vFog; varying vec2 vUv;
+  void main(){
+    vL = position;
+    vUv = uv;
+    vE = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+    vR = uTexM * vec4(position, 1.0);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vFog = ${fogFade('-mv.z')};
+    gl_Position = projectionMatrix * mv;
+  }`;
+const SURF_FS = `
+  ${FOG_PARS}
+  uniform vec3 fogColor;
+  uniform float uT; uniform float uDim; uniform sampler2D uNoise;
+  uniform vec2 uFlow; uniform float uTurb; uniform float uScale; uniform float uFoam; uniform float uEdgeFoam; uniform float uW;
+  uniform vec3 uDeep; uniform vec3 uLit; uniform vec3 uEnv; uniform vec3 uFoamC;
+  uniform vec4 uFl[4]; uniform vec3 uFlC;
+  uniform vec4 uBeam; uniform vec3 uBeamC;
+  uniform vec4 uRing[8];
+  uniform vec4 uRock[6];
+  uniform vec4 uSrc;
+  uniform float uReal; uniform sampler2D uRefl; uniform float uGlint; uniform float uF0; uniform float uOpac;
+  uniform samplerCube uCube; uniform float uHasCube; uniform float uCubeK; uniform vec3 uProbe; uniform vec3 uBox0; uniform vec3 uBox1; uniform mat3 uRotW;
+  varying vec3 vL; varying vec3 vE; varying vec4 vR; varying float vFog; varying vec2 vUv;
+  vec2 nz(vec2 p){ return texture2D(uNoise, p).rg - 0.5; }
+  // o raio refletido bate na caixa das paredes: a direção da SONDA até esse ponto (o cubo foi tirado de um ponto só)
+  vec3 naCaixa(vec3 P, vec3 R){
+    vec3 Rs = R + vec3(1e-5);
+    vec3 a = (uBox1 - P) / Rs;
+    vec3 b = (uBox0 - P) / Rs;
+    vec3 m = max(a, b);
+    float d = max(0.0, min(min(m.x, m.y), m.z));
+    return P + R * d - uProbe;
+  }
+  void main(){
+    vec2 p = vL.xz;
+    float t = uT;
+    float s = uScale;
+    vec2 f = uFlow;
+    float sp0 = length(f);
+    vec2 fd = sp0 > 1e-3 ? f / sp0 : vec2(1.0, 0.0);
+    vec2 fs = vec2(-fd.y, fd.x);
+    float an = clamp(sp0 / 1.2, 0.0, 1.0); // 0 = parada (ondas redondas); 1 = corrente (as cristas deitam de través e correm)
+    float tt = t * sp0;
+    // (parada, a água ainda respira: um vaivém lento)
+    vec2 drift = vec2(sin(t * 0.13), cos(t * 0.11)) * 0.06;
+    vec2 q = vec2(dot(p, fd), dot(p, fs) * mix(1.0, 0.5, an));
+    vec2 g = nz((q - vec2(tt, 0.0)) * 0.19 * s + drift) * 1.0
+           + nz((q - vec2(tt * 1.25, 0.0)) * 0.47 * s + vec2(0.37, 0.71) - drift) * 0.8
+           + nz((q - vec2(tt * 1.5, 0.0)) * 1.15 * s + vec2(t * 0.011, -t * 0.017)) * 0.5;
+    g = (fd * g.x + fs * g.y) * uTurb;
+    // os ANÉIS (a gota, o pé): duas cristas que abrem e somem
+    float ringL = 0.0;
+    for (int i = 0; i < 8; i++) {
+      vec4 r = uRing[i];
+      float age = t - r.z;
+      if (r.w <= 0.0 || age < 0.0 || age > 2.0) continue;
+      vec2 d = p - r.xy;
+      float L = length(d) + 1e-4;
+      float fade = 1.0 - age / 2.0;
+      float x1 = L - (0.03 + age * 0.45);
+      float x2 = L - (0.01 + age * 0.26);
+      float e = (exp(-x1 * x1 * 220.0) + 0.6 * exp(-x2 * x2 * 380.0)) * fade * fade * r.w;
+      g += (d / L) * e * 0.7;
+      ringL += e;
+    }
+    vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
+    vec3 V = normalize(vE - vL);
+    float ndv = clamp(dot(N, V), 0.0, 1.0);
+    float F = uF0 + (1.0 - uF0) * pow(1.0 - ndv, 4.0);
+    vec3 R = reflect(-V, N);
+    // o reflexo: o de verdade (o espelho, PC), a sonda (o lugar fotografado) ou, sem nada, o escuro de cima
+    vec3 refl = uEnv * (0.25 + 0.75 * smoothstep(0.75, 0.04, R.y));
+    if (uReal > 0.5) refl = texture2D(uRefl, vR.xy / vR.w + g * 0.07).rgb;
+    else if (uHasCube > 0.5) refl = textureCube(uCube, uRotW * naCaixa(vL, R)).rgb * uCubeK;
+    // as CHAMAS na água: o brilho delas pelo raio refletido (a ondulação estica o brilho numa coluna que treme, como na água de verdade)
+    vec3 glow = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+      vec4 fl = uFl[i];
+      if (fl.w <= 0.0) continue;
+      vec3 Ld = fl.xyz - vL;
+      float dist = length(Ld);
+      float sp = max(dot(R, Ld / dist), 0.0);
+      // (o fio forte da chama e o halo dela; sem sonda, também a parede que ela acende, larga e fraca)
+      glow += uFlC * (pow(sp, 160.0) * 2.4 + pow(sp, 22.0) * 0.25 + pow(sp, 3.0) * 0.16 * (1.0 - uHasCube)) * fl.w / (1.0 + dist * dist * 0.03);
+    }
+    // a ESPUMA: solta na corrente (em fios, esticada no sentido dela), nas pedras (em volta e na esteira), no pé da queda, na beira
+    float fm = uFoam;
+    for (int i = 0; i < 6; i++) {
+      vec4 rk = uRock[i];
+      if (rk.z <= 0.0) continue;
+      vec2 d = p - rk.xy;
+      float al = dot(d, fd);
+      float ac = abs(dot(d, fs));
+      float ring = smoothstep(rk.z * 1.35, rk.z * 0.95, length(d));
+      float wake = al > 0.0 ? exp(-al / (rk.z * 3.0)) * smoothstep(rk.z * (0.9 + al * 0.12), rk.z * 0.2, ac) : 0.0;
+      fm += max(ring, wake * 0.7) * rk.w;
+    }
+    if (uSrc.w > 0.0 && uSrc.z > 0.0) {
+      vec2 d = p - uSrc.xy;
+      float al = max(dot(d, fd), 0.0);
+      fm += uSrc.w * smoothstep(uSrc.z * (1.0 + al * 0.22), uSrc.z * 0.1, length(d - fd * al * 0.6));
+    }
+    float ed = min(vUv.x, uW - vUv.x);
+    fm += uEdgeFoam * smoothstep(0.16, 0.0, ed);
+    float fa = dot(p, fd) - tt;
+    float fc = dot(p, fs);
+    float fn = texture2D(uNoise, vec2(fa * mix(0.55, 0.16, an), fc * mix(0.55, 0.9, an)) * s).b * 0.62
+             + texture2D(uNoise, vec2(fa * mix(1.6, 0.45, an) * 1.1 + 0.5, fc * mix(1.6, 2.2, an)) * s).b * 0.38;
+    float foam = smoothstep(1.0 - fm * 0.75, 1.06 - fm * 0.75, fn);
+    // o corpo: a cor funda, e a ondulação que pega a luz de leve
+    vec3 body = uDeep + uLit * clamp(0.5 + g.x * 1.4 + g.y * 0.6, 0.0, 1.0);
+    vec3 c = mix(body, refl, F) + glow * (1.0 - 0.55 * uReal);
+    // o FEIXE que bate na água: a mancha clara e o cintilar dentro dela
+    if (uBeam.w > 0.0 && uBeam.z > 0.0) {
+      float bd = length(p - uBeam.xy);
+      float bk = smoothstep(uBeam.z, uBeam.z * 0.25, bd) * uBeam.w;
+      float sp = texture2D(uNoise, p * 2.3 - f * t * 2.0 + vec2(t * 0.05, 0.0)).a;
+      c += uBeamC * bk * (0.35 + 0.65 * clamp(0.5 + g.x * 2.0, 0.0, 1.0));
+      c += uBeamC * bk * smoothstep(0.86, 0.95, sp) * 2.0 * uGlint;
+    }
+    c += uFoamC * ringL * 0.22;
+    c = mix(c, uFoamC * (0.72 + 0.28 * fn), clamp(foam, 0.0, 1.0));
+    c *= uDim;
+    // (a lâmina rasa: a pedra aparece por baixo onde a água não espelha; o reflexo, o brilho e o anel ficam inteiros)
+    float a = uOpac < 1.0 ? clamp(uOpac + F * 1.4 + length(glow) * 0.6 + ringL * 0.5, 0.0, 1.0) : 1.0;
+    gl_FragColor = vec4(mix(fogColor, c, vFog), a);
+  }`;
+
+export function superficie(kit: Kit, o: SuperficieOpts): Superficie {
+  const flames = (o.flames ?? []).slice(0, 4);
+  const base = flames.map((e) => Math.max(1, e.intensity));
+  const rings = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0));
+  let ri = 0;
+  const rocks = Array.from({ length: 6 }, (_, i) => {
+    const r = o.rocks?.[i];
+    return r ? new THREE.Vector4(r[0], r[1], r[2], 1) : new THREE.Vector4(0, 0, 0, 0);
+  });
+  const fl = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)); // (o w é a força: zero = sem chama)
+  const mat = share(
+    new THREE.ShaderMaterial({
+      uniforms: withFog({
+        uT: { value: 0 },
+        uDim: { value: 1 },
+        uNoise: { value: null },
+        uFlow: { value: new THREE.Vector2(...(o.flow ?? [0, 0])) },
+        uTurb: { value: o.turb ?? 0.5 },
+        uScale: { value: o.scale ?? 1 },
+        uFoam: { value: o.foam ?? 0 },
+        uEdgeFoam: { value: o.edgeFoam ?? 0 },
+        uW: { value: o.width ?? 1 },
+        uDeep: { value: col(o.deep ?? 0x0b1a19) },
+        uLit: { value: col(o.lit ?? 0x16302c) },
+        uEnv: { value: col(o.env ?? 0x223634) },
+        uFoamC: { value: col(o.foamColor ?? 0xc4dad4) },
+        uFl: { value: fl },
+        uFlC: { value: col(o.flameColor ?? 0xffa040) },
+        uBeam: { value: o.beam ? new THREE.Vector4(o.beam.x, o.beam.z, o.beam.r, o.beam.k) : new THREE.Vector4(0, 0, 0, 0) },
+        uBeamC: { value: col(o.beam?.color ?? 0xbfd8d6) },
+        uRing: { value: rings },
+        uRock: { value: rocks },
+        uSrc: { value: o.source ? new THREE.Vector4(...o.source) : new THREE.Vector4(0, 0, 0, 0) },
+        uReal: { value: 0 },
+        uRefl: { value: null },
+        uTexM: { value: new THREE.Matrix4() },
+        uGlint: { value: 1 },
+        uF0: { value: o.f0 ?? 0.06 },
+        uOpac: { value: o.opacidade ?? 1 },
+        uCube: { value: null },
+        uHasCube: { value: 0 },
+        uCubeK: { value: o.sonda?.k ?? 1 },
+        uProbe: { value: o.sonda ? o.sonda.at.clone() : new THREE.Vector3() },
+        uBox0: { value: new THREE.Vector3(...(o.sonda?.box.slice(0, 3) ?? [0, 0, 0])) },
+        uBox1: { value: new THREE.Vector3(...(o.sonda?.box.slice(3, 6) ?? [1, 1, 1])) },
+        uRotW: { value: new THREE.Matrix3() },
+      }),
+      vertexShader: SURF_VS,
+      fragmentShader: SURF_FS,
+      fog: true,
+      transparent: (o.opacidade ?? 1) < 1,
+      depthWrite: (o.opacidade ?? 1) >= 1,
+    }),
+  );
+  // (o `withFog` copia os valores: as listas e as texturas voltam a ser as nossas, que o `update`, o `anel` e o espelho mexem)
+  mat.uniforms.uNoise.value = noiseTex();
+  mat.uniforms.uRefl.value = noiseTex(); // (sem espelho, nunca é lida)
+  mat.uniforms.uFl.value = fl;
+  mat.uniforms.uRing.value = rings;
+  mat.uniforms.uRock.value = rocks;
+  const mesh = new THREE.Mesh(o.geo, mat);
+  mesh.userData.noCollide = true;
+  mesh.userData.noShadow = true;
+  mesh.userData.noPlan = true;
+  mesh.renderOrder = 1;
+  kit.group.add(mesh);
+  let esp: Espelho | null = null;
+  if (o.mirror) {
+    esp = new Espelho(mesh, o.mirror.center, o.mirror.alcance ?? 26);
+    mat.uniforms.uRefl.value = esp.rt.texture;
+    mat.uniforms.uTexM.value = esp.texM;
+  }
+  // a sonda: o cubo é feito na 1ª vez que a câmera chega perto (e a sala já está montada há um tempo: as texturas subiram)
+  let cube: THREE.WebGLCubeRenderTarget | null = null;
+  let cubeCam: THREE.CubeCamera | null = null;
+  let pertoDesde = -1;
+  const pw = new THREE.Vector3();
+  const eye = new THREE.Vector3();
+  const sonda = o.sonda;
+  if (sonda) {
+    cube = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.NearestFilter });
+    cubeCam = new THREE.CubeCamera(0.1, 34, cube);
+    mat.uniforms.uCube.value = cube.texture;
+  }
+  if (esp || sonda)
+    mesh.onBeforeRender = (renderer, scene, camera) => {
+      // (dentro do reflexo ou da foto de outra superfície, não: um de cada vez)
+      if (espelhando) return;
+      espelhando = true;
+      try {
+        if (sonda && cube && cubeCam && mat.uniforms.uHasCube.value < 0.5) {
+          pw.copy(sonda.at).applyMatrix4(mesh.matrixWorld);
+          eye.setFromMatrixPosition(camera.matrixWorld);
+          if (eye.distanceTo(pw) < (sonda.perto ?? 14)) {
+            if (pertoDesde < 0) pertoDesde = fxClock.value;
+            else if (fxClock.value - pertoDesde > 0.6) {
+              mesh.visible = false;
+              const cur = renderer.getRenderTarget();
+              cubeCam.position.copy(pw);
+              cubeCam.updateMatrixWorld();
+              cube.clear(renderer, true, true, true);
+              cubeCam.update(renderer, scene);
+              renderer.setRenderTarget(cur);
+              mesh.visible = true;
+              mat.uniforms.uHasCube.value = 1;
+            }
+          }
+        }
+        if (esp) {
+          esp.render(renderer, scene, camera);
+          mat.uniforms.uReal.value = esp.on ? 1 : 0;
+        }
+        mat.uniformsNeedUpdate = true;
+      } finally {
+        espelhando = false;
+      }
+    };
+  return {
+    mesh,
+    anel(x, z, amp = 1) {
+      rings[ri].set(x, z, fxClock.value, amp);
+      ri = (ri + 1) % rings.length;
+    },
+    update() {
+      const { reduce } = aguaQual();
+      mat.uniforms.uGlint.value = reduce ? 0 : 1;
+      (mat.uniforms.uRotW.value as THREE.Matrix3).setFromMatrix4(mesh.matrixWorld);
+      flames.forEach((e, i) => {
+        const k = e.intensity / base[i];
+        fl[i].set(e.pos.x, e.pos.y + 0.1, e.pos.z, k * (1 - 0.6 * (1 - Math.min(1, e.lit + 0.4))));
+      });
+      if (!esp) mat.uniforms.uReal.value = 0;
+    },
+    dispose() {
+      esp?.dispose();
+      cube?.dispose();
+    },
+  };
+}
+// ── A CACHOEIRA ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// (v2, pedido do Pedro, 20/12: «parece uma folha só com um desenho de água, sem volume nenhum») A água agora tem CORPO, de qualquer ângulo:
+//  · a SEÇÃO é curva: um arco largo (mais que meio cilindro) em volta do eixo da queda, que engrossa e se abre ao cair; a frente pega a luz e
+//    os lados escurecem (a curvatura se lê); de lado ela é um fuso grosso, não um fio;
+//  · o LÁBIO: em cima da beirada a água corre deitada, rola pela quina (mais grossa e mais clara, lisa) e começa a cair em arco;
+//  · CAMADAS em profundidade, cada uma no seu ritmo: o NÚCLEO denso; o VÉU por fora, só as faixas claras, mais rápido; e FIOS soltos dos lados
+//    (tubinhos) que se descolam, se abrem e se quebram em gotas; as GOTAS que se soltam das beiras e caem junto;
+//  · embaixo, a ESPUMA com volume: tufos brancos pontilhados que crescem e somem onde ela bate (o borrifo e o vapor ficam com a sala);
+//  · CONTRA A PEDRA: a parede atrás molhada e escura, mais larga que a água (o pontilhado faz a borda), com o brilho úmido escorrendo;
+//  · um brilho de luz que CORRE na face da água (o reflexo de uma luz de cima e da frente, quebrado pelas faixas).
+// O desenho desce pelo TEMPO DE QUEDA (√(2d/g)): acelera ao cair e as faixas esticam. Tudo opaco ou pontilhado (nada de transparência
+// empilhada): três desenhos por queda (a água; as gotas e a espuma; a parede molhada). Qualidade baixa: sem o véu e com um fio de cada lado;
+// menos gotas e espuma na média, no celular e com «reduzir movimento».
+export interface CachoeiraOpts {
+  x: number; // a BOCA (a beirada de onde a água sai), local da sala
+  y: number;
+  z: number;
+  nx: number; // para onde a água sai (horizontal)
+  nz: number;
+  w: number; // a largura na boca (m)
+  wBot?: number; // a largura embaixo
+  yBot: number; // onde ela bate
+  v0?: number; // a velocidade com que sai da boca (m/s): o quanto ela se afasta da parede
+  maxOut?: number; // o quanto ela se afasta, no máximo (m)
+  fios?: boolean; // o véu e os fios soltos (padrão: sim, menos na qualidade baixa)
+  crista?: number; // quanto da água se vê correndo deitada antes da beirada (m; padrão 0,5)
+  parede?: boolean; // a pedra molhada e escura atrás (padrão: sim)
+  espuma?: boolean; // os tufos de espuma onde ela bate (padrão: sim)
+  dark?: THREE.ColorRepresentation;
+  mid?: THREE.ColorRepresentation;
+  foamColor?: THREE.ColorRepresentation;
+  beam?: { from: THREE.Vector3; to: THREE.Vector3; r: number; color?: THREE.ColorRepresentation; k?: number }; // um feixe que a atravessa
+  seed?: number;
+}
+const G = 9.8;
+const CACH_VS = `
+  ${FOG_PARS}
+  uniform float uT; uniform sampler2D uNoise;
+  attribute float aL; attribute float aF; attribute float aT;
+  varying vec2 vUv; varying float vL; varying float vF; varying float vT; varying vec3 vP; varying vec3 vN; varying vec3 vE; varying float vFog;
+  void main(){
+    vUv = uv; vL = aL; vF = aF; vT = aT; vN = normal;
+    // os CAROÇOS que descem com a água: a superfície estufa e afunda pelo tempo de queda (a silhueta fica viva, de qualquer lado), mais
+    // forte embaixo, onde ela já se abriu; nada na quina (lá a água é lisa)
+    float lumpy = smoothstep(0.08, 0.5, uv.y) * (0.04 + 0.3 * aF) * (aL > 1.5 ? 0.5 : 1.0);
+    float y = uv.y - uT * (aL > 0.5 ? 1.25 : 1.0);
+    float bump = texture2D(uNoise, vec2(aT * 0.16 + aL * 0.3, y * 0.55)).r * 0.65 + texture2D(uNoise, vec2(aT * 0.37 + 0.5, y * 1.3)).g * 0.35;
+    vec3 pos = position + normal * (bump - 0.42) * lumpy;
+    vP = pos;
+    vE = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    vFog = ${fogFade('-mv.z')};
+    gl_Position = projectionMatrix * mv;
+  }`;
+const CACH_FS = `
+  ${FOG_PARS}
+  uniform vec3 fogColor;
+  uniform float uT; uniform sampler2D uNoise; uniform float uSeed; uniform float uDim;
+  uniform vec3 uDark; uniform vec3 uMid; uniform vec3 uFoamC; uniform vec3 uL;
+  uniform vec3 uBeamA; uniform vec3 uBeamD; uniform float uBeamR; uniform vec3 uBeamC;
+  varying vec2 vUv; varying float vL; varying float vF; varying float vT; varying vec3 vP; varying vec3 vN; varying vec3 vE; varying float vFog;
+  void main(){
+    float tau = vUv.y;
+    float x = vUv.x + uSeed * 7.0 + vL * 3.1;
+    // cada camada no seu ritmo: o núcleo, o véu (mais rápido), os fios
+    float spd = vL < 0.5 ? 1.0 : (vL < 1.5 ? 1.3 : 1.15);
+    float y = tau - uT * spd;
+    float s1 = texture2D(uNoise, vec2(x * 0.35, y * 0.42)).b;
+    float s2 = texture2D(uNoise, vec2(x * 0.8 + 0.31, y * 0.9 + 0.2)).g;
+    float s3 = texture2D(uNoise, vec2(x * 1.7 + 0.71, y * 1.9)).r;
+    float st = s1 * 0.5 + s2 * 0.3 + s3 * 0.25;
+    // na crista e na quina a água é lâmina lisa; as faixas nascem logo abaixo
+    float lam = smoothstep(-0.05, 0.3, tau);
+    st = mix(0.47, st, 0.25 + 0.75 * lam);
+    float front = max(cos(vT), 0.0);
+    if (vL > 1.5) {
+      // os fios: inteiros em cima, quebram em gotas ao cair
+      if (st < mix(0.3, 0.7, clamp(vF * 1.8, 0.0, 1.0))) discard;
+    } else if (vL > 0.5) {
+      if (st < 0.6 - 0.05 * vF) discard; // o véu: só as faixas claras
+    } else if (abs(vT) > 1.15 && st < (0.2 + 0.4 * smoothstep(1.15, 1.95, abs(vT))) * (0.4 + 0.6 * lam)) discard; // (as beiradas do núcleo, esfiapadas)
+    vec3 c = mix(uDark, uMid, smoothstep(0.34, 0.6, st));
+    c = mix(c, uFoamC, smoothstep(0.62, 0.82, st) * (0.45 + 0.55 * lam));
+    // a curvatura: a frente clara, os lados bem mais escuros (o volume se lê pela luz)
+    c *= 0.2 + 0.8 * pow(front, 1.4);
+    // embaixo a água vira ar e espuma
+    c = mix(c, uFoamC * (0.65 + 0.35 * st) * (0.6 + 0.4 * front), smoothstep(0.72, 1.0, vF) * 0.8);
+    // o lábio: grosso, liso e claro na quina
+    float lip = exp(-pow((tau - 0.05) / 0.14, 2.0));
+    c = mix(c, mix(uMid, uFoamC, 0.6), lip * 0.6 * (0.35 + 0.65 * front));
+    // o brilho que corre na face (a luz de cima e da frente, quebrada pelas faixas)
+    vec3 N = normalize(vN);
+    vec3 V = normalize(vE - vP);
+    float sp = pow(max(dot(reflect(-V, N), uL), 0.0), 9.0);
+    float run = texture2D(uNoise, vec2(x * 0.22 + 0.5, y * 0.28)).r;
+    c += uFoamC * sp * smoothstep(0.45, 0.72, run) * 0.75;
+    // o feixe que a atravessa
+    vec3 w = vP - uBeamA;
+    float al = dot(w, uBeamD);
+    float dd = length(w - uBeamD * al);
+    c += uBeamC * smoothstep(uBeamR, uBeamR * 0.3, dd) * step(0.0, al) * (0.4 + 1.1 * st) * (0.5 + 0.5 * front);
+    c *= uDim;
+    gl_FragColor = vec4(mix(fogColor, c, vFog), 1.0);
+  }`;
+export function cachoeira(kit: Kit, o: CachoeiraOpts) {
+  const H = o.y - o.yBot;
+  const v0 = o.v0 ?? 1.1;
+  const maxOut = o.maxOut ?? 1.4;
+  const wBot = o.wBot ?? o.w * 1.3;
+  const { q, reduce } = aguaQual();
+  const n = new THREE.Vector3(o.nx, 0, o.nz).normalize();
+  const side = new THREE.Vector3(-n.z, 0, n.x);
+  const up = new THREE.Vector3(0, 1, 0);
+  const lip = new THREE.Vector3(o.x, o.y, o.z);
+  const fios = o.fios ?? q !== 'baixa';
+  const crista = o.crista ?? 0.5;
+  const sd = o.seed ?? 1;
+  // as medidas ao longo da queda (d = metros abaixo da boca)
+  const tau = (d: number) => Math.sqrt((2 * Math.max(0, d)) / G);
+  const outD = (d: number) => Math.min(maxOut, v0 * tau(d));
+  const hw = (d: number) => 0.5 * (o.w + (wBot - o.w) * Math.pow(Math.min(1, Math.max(0, d) / H), 1.4));
+  const dep0 = 0.12 * o.w + 0.05;
+  const dep1 = 0.3 * wBot;
+  const dep = (s: number) => (s < 0 ? 0.07 + 0.08 * Math.exp(-((s / 0.25) ** 2)) : dep0 + (dep1 - dep0) * Math.pow(s / H, 0.8) + 0.1 * Math.exp(-((s / 0.4) ** 2)));
+  const vC = Math.max(0.6, v0); // (a velocidade da água deitada na crista)
+
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const uv: number[] = [];
+  const aL: number[] = [];
+  const aF: number[] = [];
+  const aT: number[] = [];
+  const idx: number[] = [];
+  const P = new THREE.Vector3();
+  const N = new THREE.Vector3();
+  // um TUBO (ou arco) ao longo de uma lista de pontos: em cada fileira, o centro, o "para fora" da seção (fN), as meias-larguras (de lado e de
+  // fundo) e o tempo de queda; `th` = o arco da seção (π = tubo inteiro). A seção fica sempre de través à queda (`side`)
+  const tubo = (rows: { c: THREE.Vector3; fN: THREE.Vector3; rx: number; rz: number; tau: number; f: number }[], th: number, segs: number, layer: number) => {
+    const base = pos.length / 3;
+    for (const r of rows) {
+      for (let k = 0; k <= segs; k++) {
+        const t = -th + (2 * th * k) / segs;
+        P.copy(r.c).addScaledVector(side, Math.sin(t) * r.rx).addScaledVector(r.fN, Math.cos(t) * r.rz);
+        N.set(0, 0, 0).addScaledVector(side, Math.sin(t) / r.rx).addScaledVector(r.fN, Math.cos(t) / r.rz).normalize();
+        pos.push(P.x, P.y, P.z);
+        nor.push(N.x, N.y, N.z);
+        uv.push(t * (r.rx + r.rz) * 0.5, r.tau);
+        aL.push(layer);
+        aF.push(r.f);
+        aT.push(t);
+      }
+    }
+    for (let r = 0; r < rows.length - 1; r++)
+      for (let k = 0; k < segs; k++) {
+        const a = base + r * (segs + 1) + k;
+        const b = a + segs + 1;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+  };
+  // as fileiras do corpo: a crista (deitada), a quina (o rolo), a queda (mais juntas no alto)
+  const ss: number[] = [];
+  for (let s = -crista; s < 0; s += 0.12) ss.push(s);
+  for (let d = 0; d < H; d += d < 0.6 ? 0.1 : d < 3 ? 0.35 : d < 8 ? 0.8 : 1.4) ss.push(d);
+  ss.push(H);
+  const fila = (s: number, extraOut: number, kx: number, kz: number, plus: number) => {
+    const k = Math.min(1, Math.max(0, (s + 0.12) / 0.4));
+    const kk = k * k * (3 - 2 * k);
+    const fN = up.clone().multiplyScalar(1 - kk).addScaledVector(n, kk).normalize();
+    const c = lip.clone();
+    if (s < 0) c.addScaledVector(n, s); // (na crista, para trás da beirada)
+    else {
+      c.addScaledVector(n, outD(s) + extraOut);
+      c.y -= s;
+    }
+    return { c, fN, rx: (s < 0 ? hw(0) * 0.96 : hw(s)) * kx + plus, rz: dep(s) * kz + plus, tau: s < 0 ? s / vC : tau(s), f: Math.max(0, s) / H };
+  };
+  const segs = q === 'baixa' ? 8 : 12;
+  // o NÚCLEO: um arco de 0,62 π (passa um pouco da meia-volta: de lado, a água tem fundo)
+  tubo(ss.map((s) => fila(s, 0, 1, 1, 0)), Math.PI * 0.62, segs, 0);
+  if (fios) {
+    // o VÉU por fora, só a frente
+    tubo(ss.filter((s) => s > 0.12).map((s) => fila(s, 0, 1.04, 1, 0.07)), Math.PI * 0.5, segs, 1);
+  }
+  // os FIOS soltos dos lados: tubinhos que se afastam da água ao cair (e quebram em gotas no shader)
+  const nF = fios ? 2 : 1;
+  for (const sg of [-1, 1])
+    for (let k = 0; k < nF; k++) {
+      const len = H * (0.32 + 0.22 * k + 0.08 * Math.sin(sd * 3 + sg + k));
+      const spread = 0.05 + 0.04 * k;
+      const r = (0.06 + 0.03 * ((k + sd) % 2)) * Math.max(0.7, Math.min(1.4, o.w / 2));
+      const rows: Parameters<typeof tubo>[0] = [];
+      for (let d = 0.12 + 0.1 * k; d < len; d += d < 2 ? 0.3 : 0.9) {
+        const c = lip.clone().addScaledVector(n, outD(d) + 0.04 + 0.05 * k).addScaledVector(side, sg * (hw(d) * (0.9 - 0.06 * k) + spread * Math.pow(d, 0.9)));
+        c.y -= d;
+        rows.push({ c, fN: n, rx: r, rz: r, tau: tau(d), f: d / H });
+      }
+      if (rows.length > 1) tubo(rows, Math.PI, 5, 2);
+    }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('aL', new THREE.Float32BufferAttribute(aL, 1));
+  geo.setAttribute('aF', new THREE.Float32BufferAttribute(aF, 1));
+  geo.setAttribute('aT', new THREE.Float32BufferAttribute(aT, 1));
+  geo.setIndex(idx);
+  geo.computeBoundingSphere();
+  const bm = o.beam;
+  const bd = bm ? bm.to.clone().sub(bm.from).normalize() : new THREE.Vector3(0, -1, 0);
+  const mat = share(
+    new THREE.ShaderMaterial({
+      uniforms: withFog({
+        uT: { value: 0 },
+        uDim: { value: 1 },
+        uNoise: { value: null },
+        uSeed: { value: (sd * 0.137) % 1 },
+        uDark: { value: col(o.dark ?? 0x1c2e30) },
+        uMid: { value: col(o.mid ?? 0x3a5654) },
+        uFoamC: { value: col(o.foamColor ?? 0xc4dad4) },
+        uL: { value: n.clone().multiplyScalar(0.55).add(new THREE.Vector3(0, 0.8, 0)).addScaledVector(side, 0.25).normalize() },
+        uBeamA: { value: bm ? bm.from.clone() : new THREE.Vector3(0, -999, 0) },
+        uBeamD: { value: bd },
+        uBeamR: { value: bm?.r ?? 0 },
+        uBeamC: { value: col(bm?.color ?? 0xbfd8d6).multiplyScalar(bm?.k ?? 0.6) },
+      }),
+      vertexShader: CACH_VS,
+      fragmentShader: CACH_FS,
+      fog: true,
+      side: THREE.DoubleSide,
+    }),
+  );
+  mat.uniforms.uNoise.value = noiseTex();
+  const agua = new THREE.Mesh(geo, mat);
+  const grupo = new THREE.Group();
+  grupo.add(agua);
+
+  // ── a PEDRA MOLHADA atrás (mais larga que a água; a borda em pontilhado; o brilho úmido escorrendo devagar) ──
+  if (o.parede !== false) {
+    const wp: number[] = [];
+    const wu: number[] = [];
+    const R = 6;
+    for (let j = 0; j <= R; j++) {
+      const d = -0.25 + ((H + 0.25) * j) / R;
+      const half = (j === 0 ? hw(0) : hw(d)) * 1.75 + 0.15;
+      for (const a of [-1, 0, 1]) {
+        const p = lip.clone().addScaledVector(n, -0.035).addScaledVector(side, a * half);
+        p.y -= d;
+        wp.push(p.x, p.y, p.z);
+        wu.push(a, Math.max(0, d) / H);
+      }
+    }
+    const wi: number[] = [];
+    for (let j = 0; j < R; j++)
+      for (let a = 0; a < 2; a++) {
+        const p0 = j * 3 + a;
+        wi.push(p0, p0 + 3, p0 + 1, p0 + 1, p0 + 3, p0 + 4);
+      }
+    const wg = new THREE.BufferGeometry();
+    wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
+    wg.setAttribute('uv', new THREE.Float32BufferAttribute(wu, 2));
+    wg.setIndex(wi);
+    wg.computeBoundingSphere();
+    const wm = share(
+      new THREE.ShaderMaterial({
+        uniforms: withFog({ uT: { value: 0 }, uDim: { value: 1 }, uNoise: { value: null }, uWet: { value: col(0x050807) }, uSheen: { value: col(0x1c2e30) }, uH: { value: H } }),
+        vertexShader: `
+          ${FOG_PARS}
+          varying vec2 vUv; varying float vFog;
+          void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vFog = ${fogFade('-mv.z')}; gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `
+          ${FOG_PARS}
+          uniform vec3 fogColor; uniform float uT; uniform float uDim; uniform sampler2D uNoise; uniform vec3 uWet; uniform vec3 uSheen; uniform float uH;
+          varying vec2 vUv; varying float vFog;
+          ${BAYER4}
+          void main(){
+            float a = abs(vUv.x);
+            float k = pow(max(0.0, 1.0 - a * a), 1.3) * (0.95 - 0.35 * vUv.y);
+            if (k <= bayer4(gl_FragCoord.xy) * 0.9 + 0.06) discard;
+            float s = texture2D(uNoise, vec2(vUv.x * 1.3, vUv.y * uH * 0.12 - uT * 0.05)).b;
+            vec3 c = uWet + uSheen * smoothstep(0.6, 0.85, s) * 0.55 * (1.0 - a);
+            gl_FragColor = vec4(mix(fogColor, c * uDim, vFog), 1.0);
+          }`,
+        fog: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -2,
+      }),
+    );
+    wm.uniforms.uNoise.value = noiseTex();
+    const wall = new THREE.Mesh(wg, wm);
+    wall.renderOrder = -1;
+    grupo.add(wall);
+  }
+
+  // ── as GOTAS que se soltam das beiras e a ESPUMA onde ela bate (um desenho só: pontos animados no shader) ──
+  const outBot = outD(H);
+  const pe = new THREE.Vector3(o.x, o.yBot, o.z).addScaledVector(n, outBot);
+  const nG = porQual(Math.round(14 * o.w * (reduce ? 0.5 : 1)));
+  const nE = o.espuma === false ? 0 : porQual(Math.round(6 * wBot * (reduce ? 0.6 : 1)));
+  const N2 = nG + nE;
+  const seed = new Float32Array(N2 * 4);
+  const kind = new Float32Array(N2);
+  let rs = Math.round(o.x * 17 + o.z * 31 + sd * 7) >>> 0 || 5;
+  const rnd = () => ((rs = (rs * 16807) % 2147483647) & 0xffffff) / 0x1000000;
+  for (let i = 0; i < N2; i++) {
+    seed.set([rnd(), rnd(), rnd(), rnd()], i * 4);
+    kind[i] = i < nG ? 0 : 1;
+  }
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N2 * 3), 3));
+  pg.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
+  pg.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+  pg.boundingSphere = new THREE.Sphere(new THREE.Vector3(o.x, o.y - H / 2, o.z).addScaledVector(n, outBot / 2), H / 2 + wBot + 3);
+  const pm = share(
+    new THREE.ShaderMaterial({
+      uniforms: withFog({
+        uT: { value: 0 },
+        uH: { value: 270 },
+        uDim: { value: 1 },
+        uLip: { value: lip.clone() },
+        uN: { value: n.clone() },
+        uSide: { value: side.clone() },
+        uM: { value: new THREE.Vector4(o.w, wBot, H, v0) },
+        uMaxOut: { value: maxOut },
+        uPe: { value: pe.clone() },
+        uFoamC: { value: col(o.foamColor ?? 0xc4dad4) },
+      }),
+      vertexShader: `
+        ${FOG_PARS}
+        uniform float uT; uniform float uH; uniform vec3 uLip; uniform vec3 uN; uniform vec3 uSide; uniform vec4 uM; uniform float uMaxOut; uniform vec3 uPe;
+        attribute vec4 aSeed; attribute float aKind;
+        varying float vA; varying float vK;
+        float tauD(float d){ return sqrt(2.0 * max(d, 0.0) / 9.8); }
+        float outD(float d){ return min(uMaxOut, uM.w * tauD(d)); }
+        float hwD(float d){ return 0.5 * (uM.x + (uM.y - uM.x) * pow(clamp(d / uM.z, 0.0, 1.0), 1.4)); }
+        float h1(float a){ return fract(sin(a * 12.9898) * 43758.5453); }
+        void main(){
+          vK = aKind;
+          vec3 p;
+          float sz;
+          if (aKind < 0.5) {
+            // a gota: solta-se de uma beira num ponto da queda e cai junto, afastando-se para o lado e para fora
+            float life = 0.6 + aSeed.w * 0.6;
+            float k = fract(uT / life + aSeed.z);
+            float cyc = floor(uT / life + aSeed.z);
+            float d0 = mix(0.3, uM.z * 0.8, h1(cyc + aSeed.x * 91.0));
+            float t0 = tauD(d0);
+            float tt = k * life;
+            float d = 4.9 * (t0 + tt) * (t0 + tt);
+            float sg = aSeed.y < 0.5 ? -1.0 : 1.0;
+            p = uLip + uN * (outD(d) + 0.05 + tt * (0.2 + 0.4 * aSeed.x)) + uSide * sg * (hwD(d) * 0.97 + tt * (0.3 + 0.7 * aSeed.w));
+            p.y = uLip.y - d;
+            vA = d < uM.z ? 1.0 : 0.0;
+            sz = 0.0;
+          } else {
+            // o tufo de espuma: nasce onde ela bate, cresce, sobe um pouco e some
+            float life = 0.8 + aSeed.w * 0.8;
+            float k = fract(uT / life + aSeed.z);
+            float cyc = floor(uT / life + aSeed.z);
+            float r1 = h1(cyc * 1.7 + aSeed.x * 53.0) * 2.0 - 1.0;
+            float r2 = h1(cyc * 2.3 + aSeed.y * 71.0) * 2.0 - 1.0;
+            p = uPe + uSide * r1 * uM.y * 0.55 + uN * (r2 * 0.6 + k * 0.5);
+            p.y = uPe.y + k * (0.4 + aSeed.x * 1.3);
+            vA = sin(k * 3.14159) * (1.0 - 0.35 * k);
+            sz = mix(0.5, 1.6 + aSeed.y, sqrt(k)) * clamp(uM.y / 3.5, 0.3, 1.2); // (a espuma do tamanho da queda)
+          }
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aKind < 0.5 ? (-mv.z < 5.0 ? 2.0 : 1.0) : clamp(sz * projectionMatrix[1][1] * uH * 0.5 / max(0.3, -mv.z), 1.0, 90.0);
+          vA *= ${fogFade('-mv.z')};
+        }`,
+      fragmentShader: `
+        uniform vec3 uFoamC; uniform float uDim;
+        varying float vA; varying float vK;
+        ${BAYER4}
+        void main(){
+          if (vK < 0.5) { if (vA < 0.5) discard; gl_FragColor = vec4(uFoamC * uDim, 1.0); return; }
+          float d = max(0.0, 1.0 - length(gl_PointCoord - 0.5) / 0.5);
+          if (d * 1.7 * vA <= bayer4(gl_FragCoord.xy) * 0.9 + 0.05) discard;
+          gl_FragColor = vec4(uFoamC * (0.72 + 0.28 * d) * uDim, 1.0);
+        }`,
+      fog: true,
+      depthWrite: false,
+    }),
+  );
+  const pts = new THREE.Points(pg, pm);
+  pts.renderOrder = 2;
+  grupo.add(pts);
+  grupo.traverse((m) => {
+    m.userData.noCollide = true;
+    m.userData.noShadow = true;
+    m.userData.noPlan = true;
+  });
+  kit.group.add(grupo);
+  return {
+    mesh: grupo as THREE.Object3D,
+    pe,
+    width: wBot,
+    update() {},
+  };
+}
+
+// ── O VAPOR: poucos tufos grandes e lentos que sobem da queda, pontilhados (some por menos pontos, não por transparência), mais claros dentro
+// de um feixe. Um desenho só. ──
+export function vapor(
+  kit: Kit,
+  o: { x: number; y: number; z: number; r: number; rise: number; n: number; size?: [number, number]; rate?: number; color?: THREE.ColorRepresentation; k?: number; beam?: { from: THREE.Vector3; to: THREE.Vector3; r: number; color?: THREE.ColorRepresentation } },
+) {
+  const n = porQual(o.n);
+  const seed = new Float32Array(n * 4);
+  let s = Math.round(o.x * 31 + o.z * 17 + 7) >>> 0 || 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffffff) / 0x1000000;
+  for (let i = 0; i < n; i++) seed.set([rnd(), rnd(), i / n + rnd() * 0.3, rnd()], i * 4);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(o.x, o.y + o.rise / 2, o.z), o.rise / 2 + o.r * 2 + 4);
+  const bm = o.beam;
+  const mat = share(
+    new THREE.ShaderMaterial({
+      uniforms: withFog({
+        uT: { value: 0 },
+        uH: { value: 270 },
+        uBase: { value: new THREE.Vector3(o.x, o.y, o.z) },
+        uR: { value: o.r },
+        uRise: { value: o.rise },
+        uRate: { value: o.rate ?? 0.045 },
+        uSize: { value: new THREE.Vector2(...(o.size ?? [2.5, 6])) },
+        uC: { value: col(o.color ?? 0x7a9692) },
+        uK: { value: o.k ?? 0.55 },
+        uBeamA: { value: bm ? bm.from.clone() : new THREE.Vector3(0, -999, 0) },
+        uBeamD: { value: bm ? bm.to.clone().sub(bm.from).normalize() : new THREE.Vector3(0, -1, 0) },
+        uBeamR: { value: bm?.r ?? 0 },
+        uBeamC: { value: col(bm?.color ?? 0xd8ecea) },
+        uDim: { value: 1 },
+      }),
+      vertexShader: `
+        ${FOG_PARS}
+        uniform float uT; uniform float uH; uniform vec3 uBase; uniform float uR; uniform float uRise; uniform float uRate; uniform vec2 uSize;
+        uniform vec3 uBeamA; uniform vec3 uBeamD; uniform float uBeamR;
+        attribute vec4 aSeed;
+        varying float vA; varying float vB;
+        void main(){
+          float k = fract(uT * uRate * (0.75 + 0.5 * aSeed.w) + aSeed.z);
+          float ang = aSeed.x * 6.2832 + k * 0.8;
+          float rad = uR * (0.25 + 0.75 * aSeed.y) * (0.5 + k * 1.1);
+          vec3 p = uBase + vec3(cos(ang) * rad, k * uRise, sin(ang) * rad);
+          p.x += sin(uT * 0.17 + aSeed.w * 6.0) * 0.5 * k;
+          p.z += cos(uT * 0.13 + aSeed.x * 5.0) * 0.5 * k;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          float sz = mix(uSize.x, uSize.y, k);
+          gl_PointSize = clamp(sz * projectionMatrix[1][1] * uH * 0.5 / max(0.4, -mv.z), 1.0, 120.0);
+          vA = sin(k * 3.14159) * (1.0 - 0.45 * k) * ${fogFade('-mv.z')} * smoothstep(0.6, 3.0, -mv.z);
+          vec3 w = p - uBeamA;
+          float al = dot(w, uBeamD);
+          vB = smoothstep(uBeamR * 1.6, uBeamR * 0.3, length(w - uBeamD * al)) * step(0.0, al);
+        }`,
+      fragmentShader: `
+        uniform vec3 uC; uniform vec3 uBeamC; uniform float uK; uniform float uDim;
+        varying float vA; varying float vB;
+        ${BAYER4}
+        void main(){
+          vec2 q = gl_PointCoord - 0.5;
+          float d = max(0.0, 1.0 - length(q) / 0.5);
+          // (o tufo: mais denso no meio, a borda em degraus de pontilhado)
+          if (d * d * vA * uK * (1.0 + vB) <= bayer4(gl_FragCoord.xy) * 0.9 + 0.05) discard;
+          gl_FragColor = vec4(mix(uC, uBeamC, vB) * uDim, 1.0);
+        }`,
+      fog: true,
+      depthWrite: false,
+    }),
+  );
+  const pts = new THREE.Points(geo, mat);
+  pts.renderOrder = 2;
+  pts.userData.noPlan = true;
+  kit.group.add(pts);
+  return {
+    pts,
+    update() {},
+  };
+}
+
+// ── O BORRIFO: as gotinhas que saltam do pé da queda (um pixel cada, sobem e caem de volta), um desenho só ──
+export function borrifo(kit: Kit, o: { x: number; y: number; z: number; r: number; n: number; up?: number; color?: THREE.ColorRepresentation }) {
+  const { reduce } = aguaQual();
+  const n = porQual(reduce ? o.n * 0.5 : o.n);
+  const seed = new Float32Array(n * 4);
+  let s = Math.round(o.x * 13 + o.z * 29 + 3) >>> 0 || 3;
+  const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffffff) / 0x1000000;
+  for (let i = 0; i < n; i++) seed.set([rnd(), rnd(), rnd(), rnd()], i * 4);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(o.x, o.y + 1, o.z), o.r + 3);
+  const mat = share(
+    new THREE.ShaderMaterial({
+      uniforms: withFog({ uT: { value: 0 }, uBase: { value: new THREE.Vector3(o.x, o.y, o.z) }, uR: { value: o.r }, uUp: { value: o.up ?? 3.2 }, uC: { value: col(o.color ?? 0xc4dad4) }, uDim: { value: 1 } }),
+      vertexShader: `
+        ${FOG_PARS}
+        uniform float uT; uniform vec3 uBase; uniform float uR; uniform float uUp;
+        attribute vec4 aSeed;
+        varying float vA;
+        void main(){
+          float life = 0.7 + aSeed.w * 0.6;
+          float k = fract(uT / life + aSeed.z);
+          float tt = k * life;
+          float ang = aSeed.x * 6.2832 + floor(uT / life + aSeed.z) * 2.4;
+          float r0 = uR * sqrt(aSeed.y);
+          vec3 v = vec3(cos(ang), 0.0, sin(ang)) * (0.6 + aSeed.y * 1.4);
+          v.y = uUp * (0.5 + 0.5 * aSeed.w);
+          vec3 p = uBase + vec3(cos(ang) * r0, 0.0, sin(ang) * r0) + v * tt;
+          p.y -= 4.9 * tt * tt;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = -mv.z < 4.0 ? 2.0 : 1.0;
+          vA = (p.y > uBase.y - 0.05 ? 1.0 : 0.0) * ${fogFade('-mv.z')};
+        }`,
+      fragmentShader: `
+        uniform vec3 uC; uniform float uDim;
+        varying float vA;
+        void main(){ if (vA < 0.5) discard; gl_FragColor = vec4(uC * uDim, 1.0); }`,
+      fog: true,
+    }),
+  );
+  const pts = new THREE.Points(geo, mat);
+  pts.userData.noPlan = true;
+  kit.group.add(pts);
+  return {
+    pts,
+    update() {},
+  };
+}
+
+// ── AS GOTAS DO TETO: cada uma cresce presa na pedra, cai e abre o anel na superfície embaixo (e espirra um pouco: `respingos`). Pontos no
+// processador (poucas), um desenho só ──
+export function gotejo(kit: Kit, surf: Superficie, drips: { x: number; z: number; yTop: number; yBot: number; period: number; phase?: number }[], spl?: ReturnType<typeof respingos>) {
+  const n = drips.length;
+  const arr = new Float32Array(n * 3);
+  const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xb8ccc8, size: 2, sizeAttenuation: false, fog: true });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  pts.userData.noPlan = true;
+  kit.group.add(pts);
+  const last = new Float32Array(n).fill(-1);
+  return {
+    pts,
+    update(t: number) {
+      drips.forEach((d, i) => {
+        const fallT = Math.sqrt((2 * (d.yTop - d.yBot)) / G);
+        const k = (t + (d.phase ?? 0)) % d.period;
+        const grow = d.period - fallT - 0.05;
+        let y: number;
+        if (k < grow) y = k > grow * 0.55 ? d.yTop - 0.03 : d.yBot - 5; // (a gota se forma na pedra: aparece na 2ª metade da espera)
+        else {
+          const tt = k - grow;
+          y = d.yTop - 4.9 * tt * tt;
+          if (y <= d.yBot) y = d.yBot - 5;
+        }
+        arr[i * 3] = d.x;
+        arr[i * 3 + 1] = y;
+        arr[i * 3 + 2] = d.z;
+        // bateu: o anel (uma vez por volta)
+        const cyc = Math.floor((t + (d.phase ?? 0)) / d.period);
+        if (k >= grow + fallT && last[i] !== cyc) {
+          last[i] = cyc;
+          surf.anel(d.x, d.z, 0.8);
+          spl?.burst(d.x, d.yBot, d.z, 2, 0.6);
+        }
+      });
+      geo.attributes.position.needsUpdate = true;
+    },
+  };
+}
+
+// ── O PÉ NA ÁGUA: as gotas que espirram do passo (um punhado, no processador; os mortos ficam embaixo do chão) ──
+export function respingos(kit: Kit, N = 40) {
+  const arr = new Float32Array(N * 3).fill(-999);
+  const vel = new Float32Array(N * 3);
+  const life = new Float32Array(N);
+  const floor = new Float32Array(N);
+  const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xc4d4d0, size: 2, sizeAttenuation: false, fog: true }));
+  pts.frustumCulled = false;
+  pts.userData.noPlan = true;
+  kit.group.add(pts);
+  let next = 0;
+  let alive = 0;
+  return {
+    pts,
+    // `n` gotas de (x, y, z); `dir` = para onde o pé ia (as gotas saem mais para a frente); `k` = a força
+    burst(x: number, y: number, z: number, n: number, k = 1, dir?: [number, number]) {
+      for (let j = 0; j < n; j++) {
+        const i = next;
+        next = (next + 1) % N;
+        const a = Math.random() * Math.PI * 2;
+        const h = (0.5 + Math.random() * 0.9) * k;
+        arr[i * 3] = x + Math.cos(a) * 0.08;
+        arr[i * 3 + 1] = y + 0.02;
+        arr[i * 3 + 2] = z + Math.sin(a) * 0.08;
+        vel[i * 3] = Math.cos(a) * h + (dir ? dir[0] * 0.9 * k : 0);
+        vel[i * 3 + 1] = (1.4 + Math.random() * 1.3) * k;
+        vel[i * 3 + 2] = Math.sin(a) * h + (dir ? dir[1] * 0.9 * k : 0);
+        life[i] = 1;
+        floor[i] = y;
+      }
+      alive = N;
+    },
+    update(dt: number) {
+      if (!alive) return;
+      let any = 0;
+      for (let i = 0; i < N; i++) {
+        if (life[i] <= 0) continue;
+        vel[i * 3 + 1] -= G * dt;
+        arr[i * 3] += vel[i * 3] * dt;
+        arr[i * 3 + 1] += vel[i * 3 + 1] * dt;
+        arr[i * 3 + 2] += vel[i * 3 + 2] * dt;
+        if (arr[i * 3 + 1] < floor[i]) {
+          life[i] = 0;
+          arr[i * 3 + 1] = -999;
+        } else any++;
+      }
+      alive = any;
+      geo.attributes.position.needsUpdate = true;
+    },
+  };
+}
+
+// ── O PASSO NA ÁGUA: liga o `onStep` da sala às superfícies (o anel um pouco à frente do pé, alternando os lados, e o respingo). O som é o
+// passo 'water' do motor (o piso que `surfaceAt` diz); um nome de evento próprio fica para o sonoplasta, se ele quiser. ──
+export function passosNaAgua(surfs: { surf: Superficie; y: number; dentro: (x: number, z: number) => boolean }[], spl: ReturnType<typeof respingos>) {
+  let px = NaN;
+  let pz = NaN;
+  let lado = 1;
+  return (kind: string, x: number, z: number) => {
+    const dx = Number.isNaN(px) ? 0 : x - px;
+    const dz = Number.isNaN(pz) ? 0 : z - pz;
+    px = x;
+    pz = z;
+    if (kind !== 'water') return;
+    const L = Math.hypot(dx, dz) || 1;
+    const fx = dx / L;
+    const fz = dz / L;
+    lado = -lado;
+    // (o pé que pousa vai à frente do corpo: ~0,7 m, onde o olhar ainda alcança o chão; o anel abre a partir dali)
+    const ax = x + fx * 0.7 - fz * 0.14 * lado;
+    const az = z + fz * 0.7 + fx * 0.14 * lado;
+    for (const s of surfs)
+      if (s.dentro(x, z) || s.dentro(ax, az)) {
+        // (se o pé da frente já saiu da água, o anel fica onde o corpo está)
+        const [rx, rz] = s.dentro(ax, az) ? [ax, az] : [x, z];
+        s.surf.anel(rx, rz, 1.3);
+        const { q, reduce } = aguaQual();
+        spl.burst(rx, s.y, rz, q === 'baixa' || reduce ? 5 : 10, 1.15, [fx, fz]);
+        break;
+      }
+  };
+}

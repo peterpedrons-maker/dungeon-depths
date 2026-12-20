@@ -4,11 +4,20 @@
 //  · Toca uma vez por jogo salvo (o marco `prologo`); pulado ou visto, os quatro trechos vão para a seção «Conversas» do caderno.
 //  · Nos testes (`?titulo=0`, a entrada sem tela inicial que os verificadores e as capturas usam) não toca, a não ser com `?prologo=1`;
 //    `?prologo=0` desliga sempre.
+import type { ProCena, ProEvento } from '../scene/audio';
 import { diary } from './diary';
 import { progress } from './progress';
 import { createStore } from './store';
 
-export const prologoStore = createStore<{ done: () => void } | null>(null);
+// (§238) o SOM do prólogo: o motor entrega junto com o pedido (`play`) as duas portas do motor de som (audio.ts `prologo` e `prologoCena`); a
+// tela as chama pelos eventos (`som`) e a cada quadro (`cena`). Sem motor (a vitrine), nada soa
+export interface ProSom {
+  ev: (e: ProEvento, n?: number) => void;
+  cena: (c: ProCena) => void;
+  // libera o som (o 1º gesto): a tela do prólogo pega as teclas e os toques antes do jogo, então ela mesma avisa
+  destrava: () => void;
+}
+export const prologoStore = createStore<{ done: () => void; som?: ProSom } | null>(null);
 export const PROLOGO_PARTS = ['pro-1', 'pro-2', 'pro-3', 'pro-4'];
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -20,10 +29,15 @@ const querido = () => {
 
 export const prologo = {
   // true = o prólogo vai tocar e chama `done` no fim; false = não é o caso (já visto neste jogo, teste, desligado): o motor segue direto
-  play(done: () => void): boolean {
+  play(done: () => void, som?: ProSom): boolean {
     if (progress.has('prologo') || !querido()) return false;
-    prologoStore.set({ done });
+    prologoStore.set({ done, som });
+    som?.ev('prepara');
     return true;
+  },
+  // o som do prólogo (null = sem motor de som)
+  som(): ProSom | null {
+    return prologoStore.get()?.som ?? null;
   },
   // a tela acabou (ou o jogador pulou): os quatro trechos entram no caderno e o motor segue
   end() {
@@ -32,6 +46,7 @@ export const prologo = {
     prologoStore.set(null);
     progress.set('prologo');
     diary.hearParts(PROLOGO_PARTS);
+    p.som?.ev('fim'); // (o poço volta e a música do jogo conta a espera dela a partir daqui)
     p.done();
   },
 };

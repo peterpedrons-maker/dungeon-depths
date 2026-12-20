@@ -231,6 +231,18 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     cesto, a cabine e as grades de «Pendurada» (a tecla da máquina de espelhos, a pedra que cai e
     a que assenta, o elevador de pedra, o prato andando, as dobradiças de qubodup) e a lanterna
     de «No Fundo» (as dobradiças de qubodup e o fogo aceso da LEGIT Audio).
+  O prólogo em mural, «Antes da Luz» (DESIGN.md §238), só de pacotes CC0 que já estavam aqui:
+  - O isqueiro, três tentativas (pro_risca.mp3): o raspar da faca do RPG Sound Pack (Kenney: knifeSlice,
+    knifeSlice2, mais depressa e só o agudo: a pederneira), as faíscas do Fire Staff 21 e o sopro de chama do
+    Fire Staff 11 (LEGIT Audio).
+  - O giz riscando a parede (pro_giz.mp3, laço de 3,6 s): as duas gravações do Drawing with chalk, só os trechos
+    em que o giz anda, emendadas para a frente e de trás para a frente.
+  - O resto do prólogo são misturas, no motor, de arquivos que já estavam aqui: o fogo pegando, o fogo aceso dos
+    dois braseiros e os estalos (LEGIT Audio, AntumDeluge), o vento e as duas rajadas (Tsorthan Grove), o fogo
+    apagando (LEGIT Audio e o chiado do Steam Release Sounds), o giz batendo nas estrelas (o giz e uma pancada do
+    100 CC0 SFX #2, rubberduck) e o giz esfregado na troca de quadro (a borracha do Pencil sounds). A música do
+    prólogo é composta na hora com os instrumentos do FluidR3_GM (contrabaixo, coro «oohs», harpa, celesta,
+    flauta, cordas, sino tubular, tímpano e garrafa soprada; ver acima).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

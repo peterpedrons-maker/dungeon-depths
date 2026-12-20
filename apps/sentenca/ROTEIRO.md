@@ -275,8 +275,9 @@ jogando e os relatórios de erro do aparelho dele.
   com a metade, o verificador; na troca a placa de vídeo solta 13 276 → 34 geometrias). A PLANTA DO CAPÍTULO 4 foi APROVADA pelo Pedro em 20/12 (`docs/cap4/planta.md`, «APROVADA»: 17 salas, a cidade grande com furo na praça,
   a porta nova da Biblioteca para o elevador, a história da estrela no capítulo 5). FALTAM, agora com a planta: a VIAGEM (a
   cabine, a névoa, a parada no meio, o som), os dois cruzamentos, o mapa do caderno com as duas metades; e as SALAS do capítulo 4. Do prólogo: FEITOS em 20/12 os braseiros a giz com fogo de verdade, a chegada «como um isqueiro», a chama que respira, o FIM
-  COM O VENTO (substitui o «só o círculo fica»: o vento só apaga o fogo, 1,5 s de preto, ele acorda) e a legenda legível (§233); falta só o
-  som (sonoplasta: o giz, o fogo pegando, o vento, o fogo apagando). Aviso do narrador para a 3ª história do Contador: a estrela NÃO incendeia a Casa (só o clarão),
+  COM O VENTO (substitui o «só o círculo fica»: o vento só apaga o fogo, 1,5 s de preto, ele acorda) e a legenda legível (§233); e o SOM
+  (20/12, sonoplasta, §238): a música própria do prólogo, «Antes da Luz» (o tema do jogo contado uma vez por quadro, em Ré menor, por eventos),
+  o isqueiro, o giz que segue a ponta, o crepitar dos braseiros, o vento e o fogo apagando; o poço e a música do jogo só entram depois dele. Aviso do narrador para a 3ª história do Contador: a estrela NÃO incendeia a Casa (só o clarão),
   senão contradiz o prólogo.
   A conferir com o enigmista quando ele passar pelo capítulo 3: o toque de giz do Contador a cada passo contado (s10; ajuda a contar, uma
   linha em `setHead`); e, do som novo, o dado não comemora mais a cada cravo, conta ou tecla (não era passo certo).
@@ -316,6 +317,9 @@ jogando e os relatórios de erro do aparelho dele.
 - **A ÁGUA (Pedro, 16/12; não feita ainda):** hoje há água parada (cisterna, poças, chão encharcado, escorridos, gotas) e a água que sobe e desce
   da s16 «Encharcada». FALTA: pisar na água (o passo que espirra, o som e o anel na superfície) e água CORRENTE (um córrego/canal). Proposta: o
   canal que atravessa a cidade dos ecos (os carregadores de água entre os ecos) e os passos na água onde houver poça.
+  - [x] **a SALA DE TESTE da água** (20/12, `?vitrine=agua`, DESIGN §237): cachoeira, rio, canal com reflexo (de verdade no PC alto, a sonda
+    no resto), poça que se pisa (anel e respingo, o gancho `Room.onStep`), gotas do teto; o KIT `src/scene/agua.ts` para o capítulo 4.
+    ESPERA O PEDRO: aprovar o visual, os 4 tons da água na paleta do cap. 4 e a lição para a planta da s5 (da ponte larga não se vê o rio).
 - **O CAMINHO DA ÁGUA no capítulo 4 (Pedro aprovou, 16/12; entra na planta do cap. 4):** a água tem origem e destino. (1) A chuva dos furos se
   infiltra na rocha (no cap. 2 já é a poça sob o furo); (2) num ABISMO, ela sai por uma fenda alta e cai: a sala de passagem cinematográfica,
   o jogador atravessa uma PONTE com a cachoeira de um lado e o rio embaixo, a névoa subindo e um feixe de furo atravessando o vapor; (3) o rio

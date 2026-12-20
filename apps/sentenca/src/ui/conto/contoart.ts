@@ -652,6 +652,30 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
     },
     frame: () => fi,
     finished: () => finished,
+    // (o som do prólogo, DESIGN.md §238; audio.ts `ProGiz`) a ponta do giz agora: riscando um traço (`on`; o levantar curto entre um traço e o
+    // seguinte não conta como parar), onde, quantos traços e pontos já começaram, quantos glifos da legenda e onde o último, e a dissolução
+    pen: () => {
+      let n = 0;
+      let dots = 0;
+      let lastP: Plan | null = null;
+      for (const p of plans) {
+        if (p.t0 > ft) break;
+        n++;
+        if (p.dot) dots++;
+        lastP = p;
+      }
+      const on = ft < drawEnd && !!lastP && !lastP.dot && ft < lastP.t1 + 0.06;
+      let leg = 0;
+      let legX = 0.5;
+      for (const w of words) {
+        const k = w.glyphs.length;
+        const c = Math.max(0, Math.min(k, Math.ceil(((ft - w.t0) / WORD_T) * k)));
+        if (c > 0) legX = W ? w.glyphs[c - 1].x / W : 0.5;
+        leg += c;
+      }
+      const wipe = fi < frames.length - 1 && ft > drawEnd + HOLD;
+      return { f: fi, on, x: W && tipX >= 0 ? tipX / W : 0.5, y: H && tipY >= 0 ? tipY / H : 0.5, n, dots, leg, legX, wipe };
+    },
     // pular: termina o desenho de agora; se já estava inteiro, vai para o próximo quadro
     skip: () => {
       if (ft < drawEnd) advanceTo(drawEnd + 0.01);

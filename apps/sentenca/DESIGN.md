@@ -24,7 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
-| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230 | |
+| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
@@ -11938,3 +11938,132 @@ inseto e não como brasa. Continuam poucas (as mesmas vagas e contas do §235); 
 
 Para teste: `__mdd.inscVis(i, k, v)` (mostra/esconde a inscrição k da sala i e devolve onde ela cai na tela); `__mariposas()` agora diz também a
 parede atrás de cada fogo (`n`).
+
+## 237. A água: a sala de teste (cenógrafo, 20/12)
+
+Pedido do Pedro: ver a água em movimento e o reflexo, «bem feito», ANTES de ela entrar nas salas do capítulo 4. Uma sala só, fora do jogo:
+**`?vitrine=agua`** (`src/scene/rooms/aguaestilo.ts`), um ensaio da s5 «Onde a Água Cai» em escala menor (o rio a 20 m, não a 24), que se
+percorre em um minuto: a galeria que pinga numa poça (e o caminho passa por dentro dela) → a borda do abismo, com a cachoeira à esquerda caindo
+por cima de uma parede partida do templo e o feixe de um furo atravessando o vapor → a ponte (uma coluna tombada) com o rio lá embaixo → o
+pátio, com o canal rente ao chão vindo na direção de quem chega e duas tochas na beira. Sem puzzle, sem save, sem furo contado.
+
+**O KIT** (`src/scene/agua.ts`, para as salas do capítulo 4 usarem):
+- `superficie()` — a água deitada (rio, canal, poça): a ondulação corre no sentido da corrente (as cristas deitam de través quando ela corre;
+  parada, a água só respira), a espuma em FIOS esticados na corrente (solta, em volta das pedras e na esteira delas, no pé de uma queda, na
+  beira do canal), o brilho das chamas pelo raio refletido (a ondulação estica a chama numa coluna que treme, como na água de verdade), a mancha
+  e o cintilar onde um feixe bate, e os ANÉIS (até 8 ao mesmo tempo, duas cristas que abrem e somem em 2 s) onde cai uma gota ou um pé.
+  `opacidade < 1` = a lâmina rasa (a pedra aparece por baixo; uma camada só);
+- O REFLEXO, em dois níveis: **de verdade** (`Espelho`, só PC em qualidade alta: a sala desenhada de novo do ponto espelhado, em meia
+  resolução da imagem do jogo, só quando a superfície está à vista e a menos de `alcance` metros; a conta do `Reflector` do three.js, sem a
+  malha dele) e **a SONDA** (todas as qualidades, o celular inclusive): o lugar fotografado UMA vez num cubo de 64 px quando o jogador chega
+  perto, corrigido pela caixa das paredes (o reflexo não escorrega quando se anda), distorcido pela ondulação; as chamas continuam tremendo por
+  cima (o brilho delas é conta, não foto). A sonda foi o que fez o reflexo «falso» do celular ficar bonito: o canal espelha o muro, o bueiro e
+  a tocha; a poça espelha a parede acesa;
+- `cachoeira()` — o véu: o desenho desce pelo TEMPO DE QUEDA (√(2d/g)), não pela altura, e por isso ACELERA ao cair e as faixas esticam, como
+  na água de verdade; três camadas de faixas em ritmos diferentes no mesmo desenho; na boca a água ainda é lâmina lisa; embaixo vira ar e
+  espuma; a borda esfiapada; uma segunda camada de FIOS na frente, mais rápida (não na qualidade baixa); o feixe acende o que passa por ele.
+  Opaco (nada de transparência empilhada), um desenho por queda;
+- `vapor()` — poucos tufos grandes e lentos, PONTILHADOS (somem por menos pontos, como a fumaça das tochas), mais claros dentro do feixe;
+  `borrifo()` — as gotinhas do pé da queda (um pixel cada, sobem e caem); os dois animados no shader, um desenho cada;
+- `gotejo()` — gotas do teto numa superfície: a gota se forma na pedra, cai e abre o anel (e espirra um pouco); `respingos()` +
+  `passosNaAgua()` — o PÉ NA ÁGUA: o anel abre a ~0,7 m à frente (o pé que pousa; alterna os lados) e umas gotas saltam para a frente.
+
+**O passo** (o único toque no motor): `Room.onStep?(kind, x, z)` (`types.ts`), chamado em `engine/frame.ts` logo depois do `sfx.step`. O
+som é o passo `water` que já existia (o piso que `surfaceAt` diz); um som próprio de chapinhar, se o sonoplasta quiser, entra pelo mesmo
+gancho. Nada mudou no `audio.ts`.
+
+**A cor** (PROPOSTA, só nesta sala): a paleta do capítulo 4 ganha QUATRO TONS DA ÁGUA, um cinza-esverdeado frio do fundo à espuma
+(`#1c2e30`, `#3a5654`, `#7a9692`, `#c4dad4`; `AGUA_TONS`). Sem eles a água caía no verde-cobre dos cristais (saturado demais: lia como
+cristal) ou no marfim da pedra (lia como areia). Se o Pedro aprovar, entram no `PALETTE_CAP4`.
+
+**O que a sala ensinou para a s5** (decisão de planta, para o Pedro): num abismo de 24 m com a largura da sala, quem está numa ponte larga
+(a coluna tombada) NÃO vê o rio: a própria coluna tapa o fundo, e o rio só aparece olhando quase reto para baixo. Na vitrine, o abismo virou
+uma **garganta** que segue 10 m para leste e o rio corre por ela, à vista da ponte, até sumir numa boca com um resto de luz quente (a cidade
+fica rio abaixo). Para a s5 de verdade: o rio correr ao longo do lado comprido da sala (a ponte cruza o lado curto), ou a garganta continuar
+além da sala só como vista, ou a coluna ter vãos (tambores que caíram) por onde se vê o fundo.
+
+**O custo medido** (Playwright + SwiftShader; o «trabalho» é o do quadro inteiro no processador e inclui o desenho do SwiftShader, então só
+serve para comparar): PC 1280×720, qualidade média/baixa: 54–84 chamadas de desenho; qualidade ALTA: 66–137 (o espelho desenha a sala de novo
+quando a poça ou o canal estão à vista e perto; a poça a 9 m, o canal a 18 m), trabalho mediano 4–8 ms. Pixel 7 deitado (CPU freada 4×,
+qualidade média): 54–84 chamadas, ~24–31 mil triângulos; a água inteira (as três superfícies, as três quedas, o vapor e o borrifo) custa
+**+7 a +13 chamadas**; trabalho mediano 16–24 ms, na mesma faixa da vitrine do capítulo 4 (19 ms no mesmo aparelho emulado). Nenhuma luz de
+verdade nova além das tochas (as quatro luzes frias são `kit.light`, que o motor empresta como as outras); a sonda: seis desenhos de 64 px
+uma vez por superfície. «Reduzir movimento»: a água continua correndo (é o mundo), sem o cintilar e com metade do borrifo.
+
+**Bom:** a queda (acelera, tem corpo, a borda viva, a base branca), o canal (no PC o reflexo de verdade, no celular a sonda, os dois com a
+tocha tremendo na água e a espuma nas beiras), os anéis das gotas e do pé, o vapor pontilhado. **Ainda fraco:** o rio visto de cima é pequeno
+e escuro (a garganta ajuda, mas as paredes dela somem no escuro); a poça lê como poça de perto, mas de longe ainda parece uma mancha; o feixe
+é uma coluna larga e lisa (o pó dentro dele é o que vale); o respingo do pé é discreto (o pé fica fora da tela; o que se vê é o anel abrindo à
+frente). **Para o som** (sonoplasta, depois do prólogo): a queda em laço, que se ouve antes de se ver; o rio lá embaixo; as gotas da galeria
+já usam o `drips` do ambiente.
+
+Para teste (só em desenvolvimento): `__agua.passo(x, z)` (um passo na água sem andar) e `__agua.ver(false)` (esconde toda a água, para medir).
+
+## 238. A música e os sons do prólogo (sonoplasta, 20/12)
+
+**O pedido (Pedro, 20/12).** O prólogo em mural (§233) não tinha som próprio: por baixo tocava o ambiente do poço e a música do jogo entrava
+sozinha ~22 s depois, por cima dos quadros. Agora ele tem a MÚSICA DELE (exceção à regra do sonoplasta de não mexer em música: aqui a tarefa
+era compor) e os sons do mural, sempre com gravações reais.
+
+**A música, «Antes da Luz»** (`src/scene/musicPrologo.ts`). No mesmo sistema da música do jogo: os instrumentos do FluidR3_GM, composta na
+hora, na faixa própria dela (`'pro'`, no canal da música: segue o volume de música e cala no «só efeitos»). Ré menor, o tom da tela inicial e
+do capítulo 2, e a melodia é o TEMA do jogo (lá, ré, mi, FÁ... mi, RÉ: o de «O Poço» e o do fagote de «O Contrapeso»), contado uma vez por
+quadro. Ela anda por SEÇÕES disparadas pelos EVENTOS da tela, não por um relógio: cada seção é uma lista de notas agendada quando o quadro
+começa, e um quadro adiantado (Espaço/Enter/E) solta o que a seção anterior ainda tinha (as notas que soam somem em ~0,8 s; as agendadas não
+tocam). Só instrumentos que o jogo já carrega (nada do capítulo 2, que é decodificado só lá, §225).
+- **A chegada (o isqueiro):** quase nada. Quando o fogo pega de vez (1,85 s), um grave pega junto: o tímpano e o contrabaixo em ré, o
+  violoncelo uma oitava acima; o 2º braseiro (2,15 s) traz a quinta (lá) e o coro «oohs» respira até o 1º quadro.
+- **1 · o céu lido:** o contrabaixo e o coro em Ré menor; a HARPA conta o tema inteiro, devagar (a celesta dobra as notas longas, como na tela
+  inicial); na pausa o acorde cai em Si bemol e a celesta põe três estrelas lá no alto.
+- **2 · a luz:** Sol menor, Si bemol e, no clarão, o LÁ MAIOR (o acorde da luz da tela inicial); a FLAUTA canta a resposta que sobe até o lá
+  (olhar para cima), o sino tubular e a celesta marcam o clarão, um fio de cordas fica por cima; o fá que cai no mi deixa a luz com uma sombra.
+- **3 · o boato:** a cabeça do tema (lá, ré, mi, fá) passa de boca em boca: a harpa, a celesta uma oitava acima e a flauta já com a frase
+  mudada, em Mi bemol (o boato muda a frase ao passar; o Mi bemol é o 2º grau abaixado, o mesmo peso do capítulo 2); na pausa a harpa grave
+  tenta de novo e para no meio, sobre um Lá vazio.
+- **4 · a queda:** a harpa despenca num arpejo de Ré menor que acelera (a queda), o chão fica vazio (ré e lá, sem terça, o contrabaixo bem
+  grave) e a luz redonda lá em cima é a celesta; na pausa, «você, agora»: só as duas primeiras notas do tema (lá, ré) e nada mais, como a
+  frase sem marca da legenda.
+- **O vento:** a música rareia (o coro e o contrabaixo seguram a quinta vazia, uma nota da harpa) e a GARRAFA SOPRADA (o ar do poço da tela
+  inicial) entra com a rajada forte e morre junto com o último fogo, aos ~4,25 s. **No preto, silêncio.**
+- **Pular (Esc/botão):** a música e os efeitos descem em ~0,8 s, sem corte seco, durante o véu de 1,1 s.
+- **Volume:** a faixa a 1,25 (é rala como a da tela inicial). Medido na faixa de demonstração: a mistura inteira em −24,4 LUFS (a música
+  sozinha −25,7; a do jogo fica em −22,7 e a da tela inicial em −26,7), o pico em −3,2 dBFS.
+
+**Os sons** (gravações CC0; `tools/build_audio.py`, 16ª leva; `CREDITS.txt`). Dois arquivos novos, 43 KB; o resto são os arquivos de sempre
+misturados no motor (`audio.ts`, `prologo`), na saída própria do prólogo (`proOut`, no volume dos efeitos):
+- **o isqueiro** (`pro_risca.mp3`, três tentativas): a pederneira (o raspar da faca da Kenney, mais depressa e só o agudo) e as faíscas (o Fire
+  Staff 21 da LEGIT Audio); a 2ª e a 3ª com um sopro de chama que morre (o Fire Staff 11), do lado do braseiro da esquerda;
+- **o fogo pegando:** o «fff» de sempre (`ignite`) com, no 1º, a mesma lufada mais lenta e abafada por baixo (o susto de claridade) e as
+  primeiras faíscas; o da direita, menor, do outro lado. Se o jogador pular a chegada, os dois pegam no 1º quadro;
+- **o crepitar dos braseiros** durante o conto: dois laços do fogo aceso, um em cada canto, e estalos soltos de cada lado, BAIXOS (atrás do giz
+  e da música); o volume e o brilho seguem o fogo do desenho quadro a quadro (as tentativas, o pega com o susto, o vento deitando a chama);
+- **o giz** (`pro_giz.mp3`, laço de 3,6 s feito das duas gravações de giz, para a frente e de trás para a frente): liga enquanto a ponta do giz
+  anda e cala no levantar, do lado em que ela está, um pouco mais agudo nos traços de pé; cada traço novo é o giz encostando (um grão curto),
+  cada estrela uma batida (o giz e uma pancada de pedra bem baixa: «o giz batendo ponto a ponto é o som da língua», do roteiro do narrador), cada
+  glifo da legenda um toque menor do lado dele, e a dissolução do quadro o giz esfregado (a borracha, bem baixo). Um quadro terminado de uma
+  vez (adiantado) não vira rajada de toques;
+- **o vento:** o laço do vento segue o vento do desenho (a rajada leve e a forte, que fica), mais claro quanto mais forte, com duas rajadas
+  gravadas por cima (a leve, abafada; a forte, aberta); ele já baixa com o véu do fim;
+- **o fogo apagando:** a chama sugada e o chiado da brasa (`burnout`), primeiro na esquerda e logo na direita, e uma brasa que ainda estala.
+
+**A ligação.** `story/prologo.ts` ganhou o SOM no combinado entre o motor e a tela (`ProSom`: `ev`, `cena`, `destrava`), entregue pelo motor no
+`prologo.play` (`engine/boot.ts`). A tela (`PrologoScreen.tsx`) dispara os eventos nos mesmos tempos do desenho (as três faíscas, os dois fogos
+pegando, cada quadro, o vento, os dois fogos apagando, o preto, pular; o fim vem de `prologo.end()`) e manda a cada quadro o estado do mural (o
+fogo dos dois braseiros, o vento e a ponta do giz: `conto.pen()`, novo em `contoart.ts`, só leitura). Nada do desenho nem dos tempos mudou.
+- **O mundo calado:** do pedido do prólogo ao fim dele, o canal do mundo e a reverberação dele ficam em zero (o poço, o vento, as gotas); no fim
+  o poço volta em ~1,5 s. A música do jogo NÃO entra durante o prólogo: ela espera e conta os 22 s dela a partir do fim (como antes contava a
+  partir do começo do jogo novo). Quem não vê o prólogo (continuar, `?titulo=0`, já visto) segue exatamente como antes.
+- **O som preso:** no jogo publicado o prólogo começa depois do clique do fim do carregamento (o som já está liberado). Mas a tela do prólogo pega
+  as teclas e os toques ANTES do jogo (e o jogo é quem libera o som no 1º gesto): sem cuidado, num caminho sem gesto antes (`?titulo=0&prologo=1`)
+  o prólogo ficaria mudo até o fim. Agora a tecla, o toque e o botão «pular» da tela também liberam o som, e o motor guarda a fase e o quadro
+  mesmo mudo: se o som ligar no meio, a música entra na seção de agora. Se os instrumentos ainda estiverem chegando quando um quadro começa, a
+  seção espera e entra assim que eles chegarem.
+- **No celular:** cinco laços só enquanto o prólogo toca (dois fogos, o vento, o giz; nascem no começo e morrem no fim), os volumes mudam ~20
+  vezes por segundo, nada é decodificado durante o prólogo. Áudio total: 4,49 → 4,53 MB.
+- **A faixa de demonstração** foi gravada com o motor de verdade num OfflineAudioContext (`audioRender.ts`: as operações novas `pro`,
+  `proCena` e `vol`), a partir da linha do tempo capturada da tela de verdade (`__proLog`, só em desenvolvimento).
+
+**Para depois / decisão do Pedro.** (1) A sugestão do narrador (`docs/PROLOGO_MURAL.md` §4) de o giz continuar riscando no preto até o baque
+ficou de fora: o fim agora é o vento e o pedido foi silêncio no preto; e um giz no escuro antes do poço pode lembrar o Escrivão (que também
+escreve a giz) cedo demais (`HISTORIA.md` E2/E3). (2) A música não foi ouvida por ouvido humano: foi medida (volume por segundo, picos) e
+conferida nota a nota contra os acordes.

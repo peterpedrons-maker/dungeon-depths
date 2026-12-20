@@ -1,7 +1,7 @@
 // (só em desenvolvimento) Grava o motor de som de verdade num OfflineAudioContext, mais rápido que o tempo real, para as FAIXAS DE
 // DEMONSTRAÇÃO (DESIGN.md §79): a mesma classe Sfx, os mesmos arquivos e a mesma música composta na hora; o tempo anda em passos de ~11 ms
 // (suspend/resume) e, a cada passo, o motor recebe um tick() como no jogo. Devolve um WAV estéreo em base64.
-import { Sfx, type AmbientState, type MusicScene, type SfxName, type StepKind } from './audio';
+import { Sfx, type AmbientState, type MusicScene, type ProCena, type ProEvento, type SfxName, type StepKind } from './audio';
 
 // [tempo (s), operação, ...argumentos]
 export type RenderOp =
@@ -33,7 +33,12 @@ export type RenderOp =
   // (o TRAILER, tools/trailer/) uma nota de um instrumento gravado, com envelope; um efeito gravado qualquer, pelo nome do arquivo
   // [t, 'sample', nome, volume, rate, reverberação, pan]
   | [number, 'note', string, number, number, { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number; echo?: number; pan?: number }?]
-  | [number, 'sample', string, number?, number?, number?, number?];
+  | [number, 'sample', string, number?, number?, number?, number?]
+  // (§238) o prólogo em mural: um evento da tela e o estado do mural num quadro (gravados da tela de verdade: `__proLog`)
+  | [number, 'pro', ProEvento, number?]
+  | [number, 'proCena', ProCena]
+  // os volumes da aba Áudio (geral, música, efeitos): para gravar só a música ou só os efeitos
+  | [number, 'vol', number, number, number];
 
 type Priv = {
   sample(name: string, vol?: number, rate?: number, delay?: number, verb?: number, pan?: number): void;
@@ -128,6 +133,15 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'sample':
           p.sample(o[2], o[3] ?? 1, o[4] ?? 1, 0, o[5] ?? 0.3, o[6] ?? 0);
+          break;
+        case 'pro':
+          s.prologo(o[2], o[3] ?? 0);
+          break;
+        case 'proCena':
+          s.prologoCena(o[2]);
+          break;
+        case 'vol':
+          s.setVolumes(o[2], o[3], o[4]);
           break;
         case 'old':
           // os sons de ANTES (para comparar na faixa), com os mesmos parâmetros que tinham

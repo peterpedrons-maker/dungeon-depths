@@ -5,6 +5,7 @@
 // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
 import { chapterRoom, type ChapterRoom } from './ambience';
 import { phrase2, type Note2 } from './music2';
+import { proPhrase, type ProSecao } from './musicPrologo';
 
 export type SfxName =
   | 'throw'
@@ -169,6 +170,32 @@ export type StepKind = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'stair' 
 // qual música: a da tela inicial (e dos créditos) ou a do jogo
 export type MusicScene = 'title' | 'game';
 
+// O PRÓLOGO EM MURAL (DESIGN.md §238; a tela: ui/conto/PrologoScreen.tsx; o combinado com o motor: story/prologo.ts). Os EVENTOS que a tela
+// dispara, na ordem em que acontecem: 'prepara' (o motor vai mostrar o prólogo: o mundo cala e a música do jogo espera), 'achado' (a tela
+// começou), 'faisca' n (a tentativa n do isqueiro, 0..2), 'pega' n (o braseiro n pegou de vez: 0 = o da esquerda, 1 = o da direita),
+// 'quadro' n (o quadro n começou a ser riscado, 0..3), 'vento' (o vento do fim), 'apaga' n (o fogo n apagou), 'escuro' (o preto), 'pular'
+// (o jogador pulou: tudo desce rápido) e 'fim' (o prólogo acabou: o poço volta e a música do jogo conta os 22 s dela daqui)
+export type ProEvento = 'prepara' | 'achado' | 'faisca' | 'pega' | 'quadro' | 'vento' | 'apaga' | 'escuro' | 'pular' | 'fim';
+// a ponta do giz no quadro de agora (contoart.ts `pen`): f = o quadro; on = riscando um traço; x, y = onde (fração da tela); n = quantos traços
+// já começaram; dots = quantos pontos (as estrelas); leg = quantos glifos da legenda já começaram e legX = onde o último; wipe = a dissolução
+export interface ProGiz {
+  f: number;
+  on: boolean;
+  x: number;
+  y: number;
+  n: number;
+  dots: number;
+  leg: number;
+  legX: number;
+  wipe: boolean;
+}
+// o estado do mural a cada quadro: o fogo dos dois braseiros (0..1, com o susto acima de 1), o vento (0..1) e o giz (só durante o conto)
+export interface ProCena {
+  fogo: [number, number];
+  vento: number;
+  giz: ProGiz | null;
+}
+
 // como está o lugar onde o jogador está (o motor calcula a partir de Room.ambience; DESIGN.md §60)
 export interface AmbientState {
   wind: number; // 0..1 vento aqui (cresce perto das aberturas)
@@ -190,7 +217,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 20;
+const AUDIO_VERSION = 21;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -224,7 +251,15 @@ const SFX_FILES = [
   // os sons que faltavam no capítulo 3 (DESIGN.md §230): a porta de madeira da casa e a portinha de um armário (s8), a língua de ferro (s9), uma
   // conta do ábaco (s10) e o alçapão do atalho (o ferrolho e a tampa subindo; a tampa batendo em pé)
   'porta_casa', 'armario', 'ferro_lingua', 'conta', 'alcapao',
+  // o prólogo em mural (DESIGN.md §238): o isqueiro (três tentativas) e o giz riscando a parede (laço)
+  'pro_risca', 'pro_giz',
 ];
+// (§238) as três tentativas do isqueiro no pro_risca.mp3 (início, duração)
+const PRO_RISCA: [number, number][] = [[0, 0.4], [0.5, 0.45], [1.1, 0.62]];
+// (§238) o volume da faixa da música do prólogo (rala como a da tela inicial; medido na faixa de demonstração)
+const PRO_GAIN = 1.25;
+// (§238) os instrumentos da música do prólogo (uma seção só entra com todos eles prontos)
+const PRO_INST = ['contrabass', 'voice_oohs', 'orchestral_harp', 'celesta', 'flute', 'string_ensemble_1', 'tubular_bells', 'timpani', 'cello', 'blown_bottle'];
 // (§230) os arquivos de duas partes: onde começa a 2ª (s) — a portinha fechando, a língua parando, a tampa do alçapão batendo em pé
 const ARM_CLOSE = 0.9;
 const LINGUA_STOP = 1.2;
@@ -298,7 +333,7 @@ interface Inst {
   bufs: Map<number, AudioBuffer>;
 }
 // as duas músicas têm cada uma a sua "faixa" (seco, reverberação e eco), com volume próprio: uma some enquanto a outra entra
-type LaneName = 'game' | 'title';
+type LaneName = 'game' | 'title' | 'pro'; // ('pro' = o prólogo em mural, §238)
 interface Lane {
   dry: GainNode;
   verb: GainNode;
@@ -379,6 +414,14 @@ class LazyLoop {
     }
     this.g.gain.setTargetAtTime(v, now, tc);
     if (rate > 0 && this.s) this.s.playbackRate.setTargetAtTime(rate, now, 0.12);
+  }
+  // (§238) some em ~0,1 s e a fonte para em `at` (o prólogo acabou: ninguém mais vai chamar `set`)
+  kill(now: number, at: number) {
+    this.g.gain.setTargetAtTime(0, now, 0.04);
+    if (this.s) {
+      this.s.stop(Math.max(now + 0.15, at));
+      this.s = null;
+    }
   }
 }
 
@@ -511,6 +554,28 @@ export class Sfx {
   private nextCelesta = 0;
   private nextFlute = 0;
   private nextTimpani = 0;
+  // (§238) o PRÓLOGO EM MURAL: se está tocando, em que fase e quadro; o mundo calado (`worldK`); a saída própria dele (volume dos efeitos →
+  // `proOut`, a porta que fecha no preto e ao pular); as notas da seção que toca (uma seção nova solta as da anterior); os laços (os dois
+  // braseiros, o vento, o giz) e o que o giz fez no quadro anterior
+  private proOn = false;
+  private proFase: ProEvento | '' = '';
+  private proQ = -1;
+  private proPegou = false;
+  private worldK = 1;
+  private proBus: GainNode | null = null;
+  private proOut: GainNode | null = null;
+  private proVerb: GainNode | null = null;
+  private proNotes: NoteHandle[] = [];
+  private proFire: (LazyLoop | null)[] = [];
+  private proWind: LazyLoop | null = null;
+  private proGiz: LazyLoop | null = null;
+  private proGizRate = 1;
+  private proGizLast: ProGiz | null = null;
+  private proGizAt = 0;
+  private proPend: ProSecao | null = null;
+  private proParamAt = 0;
+  private proGizParAt = 0;
+  private proCrk = [0, 0];
   // música da tela inicial
   private titleOn = false;
   private tAt = 0;
@@ -560,6 +625,7 @@ export class Sfx {
       boost: +this.ambBoost.toFixed(2),
       quiet: !!this.amb.quiet,
       solvedAgo: +(now - this.solvedAt).toFixed(1),
+      pro: this.proOn ? { fase: this.proFase, q: this.proQ, notes: this.proNotes.length, lane: lv('pro'), world: this.worldK } : null, // (§238) o prólogo
     };
   }
   // (testes) encurta as frases (`chords` acordes antes do fim) e os silêncios (`rest` s); `end` termina a frase já
@@ -641,7 +707,9 @@ export class Sfx {
     const t = this.ac.currentTime;
     this.master.gain.setTargetAtTime(this.mode === 2 ? 0 : this.vol.master / 0.8, t, 0.05);
     this.applyMusic(0.4);
-    this.bus.gain.setTargetAtTime(0.85 * (this.vol.sfx / 0.8), t, 0.05);
+    this.bus.gain.setTargetAtTime(0.85 * (this.vol.sfx / 0.8) * this.worldK, t, 0.05);
+    this.space.gain.setTargetAtTime(this.worldK, t, 0.05); // (§238: o mundo calado durante o prólogo, inclusive a cauda da reverberação)
+    this.proBus?.gain.setTargetAtTime(0.85 * (this.vol.sfx / 0.8), t, 0.05);
   }
 
   // cria o contexto de áudio (suspenso) e começa a baixar e decodificar as gravações: não precisa de gesto
@@ -741,7 +809,15 @@ export class Sfx {
       echo.connect(this.mDelay);
       return { dry, verb, echo };
     };
-    this.lanes = { game: lane(), title: lane() };
+    this.lanes = { game: lane(), title: lane(), pro: lane() };
+    // (§238) a saída dos efeitos do prólogo: o volume dos efeitos (`proBus`, como o canal do mundo) e a porta dele (`proOut`)
+    this.proBus = ac.createGain();
+    this.proBus.gain.value = 0.85;
+    this.proBus.connect(this.master);
+    this.proOut = ac.createGain();
+    this.proOut.connect(this.proBus);
+    this.proVerb = ac.createGain(); // (a reverberação dos efeitos do prólogo passa pela mesma porta)
+    this.proVerb.connect(this.verbSend);
 
     // a sala curta (~0,9 s, só processamento como a longa): corredores e câmaras pequenas abafam; salões altos vão para a longa
     const sl = Math.floor(ac.sampleRate * 0.9);
@@ -807,6 +883,9 @@ export class Sfx {
     const w = this.wantScene;
     this.wantScene = null;
     if (w) this.scene(w.s, { wait: w.wait });
+    // (§238) o som ligou no meio do prólogo (o 1º gesto veio depois de ele começar): a música do jogo continua esperando, e a do prólogo entra
+    // na seção de agora
+    if (this.proOn) this.proLate();
   }
 
   suspend(on: boolean) {
@@ -988,8 +1067,9 @@ export class Sfx {
 
   // ── tocar gravações ─────────────────────────────────────────────────────
   // `verb` vai para a reverberação do MUNDO (curta ou longa conforme a sala; `far` = sempre a longa, para o que soa lá longe, como o poço
-  // da abertura); `lp` = abafar (Hz); `off`/`dur` = tocar só um trecho
-  private sample(name: string, vol = 1, rate = 1, delay = 0, verb = 0, pan = 0, lp = 0, off = 0, dur = 0, far = false): { s: AudioBufferSourceNode; g: GainNode } | null {
+  // da abertura); `lp` = abafar (Hz); `off`/`dur` = tocar só um trecho; `pro` = um som do prólogo em mural (sai pela saída dele, §238, e a
+  // reverberação é a longa: o mundo está calado)
+  private sample(name: string, vol = 1, rate = 1, delay = 0, verb = 0, pan = 0, lp = 0, off = 0, dur = 0, far = false, pro = false): { s: AudioBufferSourceNode; g: GainNode } | null {
     const ac = this.ac;
     const b = this.buf.get(name);
     if (!ac || !b) return null;
@@ -1022,11 +1102,11 @@ export class Sfx {
       g.connect(p);
       node = p;
     }
-    node.connect(this.bus);
+    node.connect(pro && this.proOut ? this.proOut : this.bus);
     if (verb > 0) {
       const v = ac.createGain();
       v.gain.value = verb;
-      node.connect(v).connect(far ? this.verbSend : this.space);
+      node.connect(v).connect(pro && this.proVerb ? this.proVerb : far ? this.verbSend : this.space);
     }
     if (dur > 0) s.start(t, off, dur * rate + 0.02);
     else s.start(t);
@@ -1204,6 +1284,7 @@ export class Sfx {
         this.gm.st = 'rest';
         this.gm.until = now + (o.wait ?? 6);
       }
+      if (this.proOn) this.proHold(); // (§238: durante o prólogo a música do jogo não entra; ela conta a espera dela a partir do fim dele)
     }
   }
   // sair da tela inicial: 'new' = jogo novo (a câmera sobe pelo feixe até o branco e a página recarrega: um arpejo sobe para a luz e tudo
@@ -2730,6 +2811,295 @@ export class Sfx {
     this.note('celesta', m, this.ac.currentTime, 0.13, { fadeIn: 0.005, fadeOut: 0.7, verb: 0.55, echo: 0.18, pan: p, toMusic: false });
     this.note('orchestral_harp', m - 12, this.ac.currentTime + 0.01, 0.12, { fadeIn: 0.004, fadeOut: 0.8, verb: 0.5, pan: p, toMusic: false });
     if (i === n - 1) [57, 64, 69].forEach((mm, j) => this.note('orchestral_harp', mm, this.ac!.currentTime + 0.16 + j * 0.07, 0.16, { fadeIn: 0.004, fadeOut: 1.2, verb: 0.7, echo: 0.2, pan: p * 0.5, toMusic: false }));
+  }
+
+  // ── O PRÓLOGO EM MURAL (DESIGN.md §238) ─────────────────────────────────
+  // A tela do prólogo (ui/conto/PrologoScreen.tsx) chama `prologo(evento, n)` nos momentos certos e `prologoCena` a cada quadro. Durante ele o
+  // mundo fica calado (o poço, o vento, as gotas: o canal do mundo e a reverberação dele) e a música do jogo espera; a música do prólogo
+  // (musicPrologo.ts) toca na faixa dela ('pro', no canal da música: segue o volume de música e o modo «só efeitos»), e os efeitos dele saem por
+  // uma saída própria (`proOut`, no volume dos efeitos). Os eventos são guardados mesmo com o som ainda preso: se o 1º gesto vier no meio do
+  // prólogo, a música entra na seção de agora (`proLate`).
+  prologo(ev: ProEvento, n = 0) {
+    this.dbg(`pro:${ev}${ev === 'quadro' || ev === 'faisca' || ev === 'pega' || ev === 'apaga' ? n : ''}`);
+    const ac = this.ac;
+    if (ev === 'prepara' || ev === 'achado') {
+      if (!this.proOn) {
+        this.proOn = true;
+        this.proPegou = false;
+        this.proQ = -1;
+        this.proFase = 'prepara';
+      }
+      if (ev === 'achado') this.proFase = 'achado';
+      this.proHold();
+      this.worldTo(0, 0.12);
+      this.proGate(1, 0.02);
+      if (ac) {
+        this.echoTime(0.62);
+        this.laneTo('pro', PRO_GAIN, 0.05);
+      }
+      return;
+    }
+    if (!this.proOn) return;
+    if (ev === 'fim') {
+      this.proOn = false;
+      this.proFase = '';
+      this.proPend = null;
+      if (ac) {
+        const now = ac.currentTime;
+        this.proGate(0, 0.12);
+        this.laneTo('pro', 0, 0.3);
+        this.proCut(0.4);
+        for (const L of [...this.proFire, this.proWind, this.proGiz]) L?.kill(now, now + 0.6);
+        this.proFire = [];
+        this.proWind = null;
+        this.proGiz = null;
+        this.proGizLast = null;
+      }
+      // o poço volta (o vento, as gotas, o ar) em ~1,5 s; a música do jogo entra 22 s depois daqui, como entrava depois de a pessoa acordar
+      this.worldTo(1, 0.5);
+      if (this.gm.st === 'rest' && this.gm.until === Infinity) this.gm.until = (ac ? ac.currentTime : 0) + 22;
+      return;
+    }
+    if (ev === 'quadro') this.proQ = n;
+    if (ev === 'pega' && n === 0) this.proPegou = true;
+    if (ev !== 'faisca' && ev !== 'pega' && ev !== 'apaga') this.proFase = ev;
+    if (!ac || this.mode === 2) return;
+    const fxPan = (k: number) => (k ? 0.72 : -0.72); // (os braseiros, nos cantos de baixo da parede)
+    switch (ev) {
+      // o isqueiro: a pederneira raspando e as faíscas (a 2ª e a 3ª com um sopro de chama que morre)
+      case 'faisca': {
+        const [o, d] = PRO_RISCA[Math.max(0, Math.min(2, n))];
+        this.sample('pro_risca', [0.5, 0.56, 0.62][Math.max(0, Math.min(2, n))], 1, 0, 0.25, fxPan(0), 0, o, d, false, true);
+        break;
+      }
+      // pegou de vez: o «fff» com o corpo grave (o 1º com um susto: a mesma lufada, mais lenta e abafada, por baixo) e as primeiras faíscas;
+      // a música pega junto (o grave; o 2º braseiro traz a quinta)
+      case 'pega':
+        if (n === 0) {
+          this.sample('ignite', 0.9, 0.97, 0, 0.35, fxPan(0), 0, 0, 0, false, true);
+          this.sample('ignite', 0.5, 0.7, 0, 0.3, fxPan(0) * 0.7, 900, 0, 0, false, true);
+          this.sample('crackle', 0.3, 1, 0.2, 0.2, fxPan(0), 0, rand(0, 4.5), 0.5, false, true);
+          this.proSec('pega0', 0.3);
+        } else {
+          this.sample('ignite', 0.6, 1.08, 0, 0.3, fxPan(1), 0, 0, 0, false, true);
+          this.sample('crackle', 0.22, 1.05, 0.2, 0.2, fxPan(1), 0, rand(0, 4.5), 0.45, false, true);
+          this.proSec('pega1', 0, true);
+        }
+        break;
+      // um quadro começou: a frase dele (a anterior solta o que ainda tinha). Se o jogador pulou a chegada, os dois fogos pegam aqui
+      case 'quadro':
+        if (n === 0 && !this.proPegou) {
+          this.proPegou = true;
+          this.sample('ignite', 0.7, 1, 0, 0.3, fxPan(0), 0, 0, 0, false, true);
+          this.sample('ignite', 0.5, 1.06, 0.12, 0.3, fxPan(1), 0, 0, 0, false, true);
+        }
+        this.proSec(`q${Math.max(0, Math.min(3, n))}` as ProSecao, 0.8);
+        break;
+      // o vento: a rajada leve (a chama deita e volta) e a forte, que fica (o laço do vento segue o desenho em `prologoCena`)
+      case 'vento':
+        this.sample('gust', 0.3, 1.25, 0, 0.2, -0.3, 2400, 0, 0, false, true);
+        this.sample('gust', 0.42, 1, 2.0, 0.25, 0.25, 6500, 0, 0, false, true);
+        this.proSec('vento', 1.2);
+        break;
+      // o fogo apagou: a chama sugada e o chiado da brasa, e uma brasa que ainda estala
+      case 'apaga':
+        this.sample('burnout', 0.72, 1, 0, 0.3, fxPan(n), 0, 0, 0, false, true);
+        this.sample('crackle', 0.1, 0.85, 0.55, 0.15, fxPan(n), 2500, rand(0, 4.5), 0.12, false, true);
+        break;
+      // o preto: tudo cala (o que ainda soava some em ~1 s); no preto, silêncio
+      case 'escuro':
+        this.proGate(0, 0.2);
+        this.laneTo('pro', 0, 0.25);
+        this.proCut(0.6);
+        break;
+      // pulou: desce rápido e limpo (o véu da tela leva 1,1 s)
+      case 'pular':
+        this.proGate(0, 0.22);
+        this.laneTo('pro', 0, 0.25);
+        this.proCut(0.5);
+        break;
+    }
+  }
+
+  // o mural a cada quadro: o fogo dos dois braseiros (o laço da chama e os estalos de cada um, do lado dele), o vento e o giz
+  prologoCena(c: ProCena) {
+    const ac = this.ac;
+    if (!this.proOn || !ac || this.mode === 2 || this.proFase === 'escuro' || this.proFase === 'pular') return;
+    const now = ac.currentTime;
+    this.proLoops();
+    if (this.proPend && PRO_INST.every((n) => this.inst[n])) this.proSec(this.proPend, 0.3, true);
+    // (os volumes e filtros do fogo e do vento mudam ~20 vezes por segundo, não a cada quadro: menos trabalho para o celular)
+    const par = now >= this.proParamAt;
+    if (par) this.proParamAt = now + 0.05;
+    for (let k = 0; k < 2; k++) {
+      const lv = Math.max(0, c.fogo[k] ?? 0);
+      const L = this.proFire[k];
+      // (baixo: o crepitar fica atrás do giz e da música; no susto do «pega», acima de 1, ruge um instante)
+      if (L && par) {
+        L.set(0.4 * Math.pow(Math.min(1.4, lv), 1.3), now, 0.05);
+        L.lp.frequency.setTargetAtTime(900 + 3200 * Math.min(1, lv), now, 0.08);
+      }
+      if (lv > 0.15 && now >= this.proCrk[k]) {
+        const crk = this.buf.get('crackle');
+        const l1 = Math.min(1, lv);
+        if (crk) {
+          const dur = rand(0.05, 0.16);
+          this.sample('crackle', 0.11 * l1 * rand(0.5, 1), rand(0.9, 1.2), 0, 0.12, k ? 0.72 : -0.72, 2000 + 5000 * l1, rand(0, crk.duration - dur - 0.02), dur, false, true);
+        }
+        this.proCrk[k] = now + rand(0.25, 0.9) / Math.max(0.3, l1);
+      }
+    }
+    if (this.proWind && par) {
+      const v = Math.max(0, Math.min(1, c.vento));
+      this.proWind.set(0.38 * Math.pow(v, 1.2), now, 0.12);
+      this.proWind.lp.frequency.setTargetAtTime(450 + 4200 * v * v, now, 0.15);
+    }
+    this.proGizTick(c.giz, now);
+  }
+
+  // o GIZ: um laço de giz na pedra que liga enquanto a ponta anda (e cala no levantar), do lado em que ela está, um pouco mais agudo nos traços
+  // de pé (a mão empurra o giz de outro jeito); cada traço novo é o giz encostando (um grão curto), cada ponto (as estrelas) uma batida; cada
+  // glifo da legenda, um toque menor; a dissolução, o giz esfregado (a borracha, bem baixo). Um pulo (o quadro terminou de uma vez) não vira
+  // rajada de toques
+  private proGizTick(g: ProGiz | null, now: number) {
+    const L = this.proGiz;
+    const last = this.proGizLast;
+    this.proGizLast = g;
+    if (!g) {
+      if (last) L?.set(0, now, 0.03);
+      return;
+    }
+    const same = !!last && last.f === g.f;
+    // (o laço do giz muda quando a ponta para ou volta a andar, e no máximo ~20 vezes por segundo enquanto anda: o lado e a altura)
+    if (L && (g.on !== !!last?.on || now >= this.proGizParAt)) {
+      this.proGizParAt = now + 0.05;
+      if (g.on) {
+        const dx = same && last ? g.x - last.x : 0;
+        const dy = same && last ? (g.y - last.y) * 0.56 : 0; // (a tela é mais larga que alta)
+        const m = Math.abs(dx) + Math.abs(dy);
+        if (m > 1e-4) this.proGizRate += (0.9 + 0.2 * (Math.abs(dy) / m) - this.proGizRate) * 0.25;
+        L.set(0.36, now, 0.015, this.proGizRate);
+        L.pan?.pan.setTargetAtTime(Math.max(-0.8, Math.min(0.8, (g.x - 0.5) * 1.3)), now, 0.05);
+      } else L.set(0, now, 0.025);
+    }
+    if (!same || !last) return;
+    const pan = Math.max(-0.8, Math.min(0.8, (g.x - 0.5) * 1.3));
+    const grain = (vol: number, dur: number, p: number, rate: number) => {
+      const name = Math.random() < 0.5 ? 'chalk1' : 'chalk2';
+      const b = this.buf.get(name);
+      if (b) this.sample(name, vol, rate, 0, 0.12, p, 7000, rand(0.05, Math.max(0.06, b.duration - dur - 0.05)), dur, false, true);
+    };
+    const dd = g.dots - last.dots;
+    const dn = g.n - last.n;
+    if (dd > 0 && dd <= 3) {
+      // a estrela: o giz bate na pedra
+      grain(0.38, 0.045, pan, rand(0.95, 1.1));
+      this.sample('bounce4', 0.08, 1.8, 0, 0.1, pan, 4000, 0, 0, false, true);
+      this.proGizAt = now;
+    } else if (dn > 0 && dn <= 3 && g.on && now - this.proGizAt > 0.09) {
+      grain(0.18, 0.07, pan, rand(0.95, 1.08));
+      this.proGizAt = now;
+    }
+    const dl = g.leg - last.leg;
+    if (dl > 0 && dl <= 3) grain(0.16, 0.06, Math.max(-0.7, Math.min(0.7, (g.legX - 0.5) * 1.2)), rand(1.05, 1.2));
+    if (g.wipe && !last.wipe) this.sample('erase', 0.14, 0.8, 0, 0.2, 0, 2600, 0, 0.75, false, true);
+  }
+
+  // os laços do prólogo: nascem quando ele começa (com as gravações já decodificadas) e morrem no fim (`kill`)
+  private proLoops() {
+    const ac = this.ctx;
+    if (!ac || !this.proOut || !this.proVerb) return;
+    const mk = (name: string, o: ConstructorParameters<typeof LazyLoop>[3]) => {
+      const b = this.buf.get(name);
+      return b ? new LazyLoop(ac, b, this.proOut!, o) : null;
+    };
+    if (this.proFire.length < 2) {
+      const a = mk('fire', { lp: 3000, pan: true, verb: [this.proVerb, 0.15] });
+      const b = mk('fire', { lp: 3000, pan: true, verb: [this.proVerb, 0.15] });
+      if (a && b) {
+        a.pan?.pan.setValueAtTime(-0.72, 0);
+        b.pan?.pan.setValueAtTime(0.72, 0);
+        this.proFire = [a, b];
+      }
+    }
+    if (!this.proWind) this.proWind = mk('wind', { lp: 600, verb: [this.proVerb, 0.2] });
+    if (!this.proGiz) this.proGiz = mk('pro_giz', { lp: 9000, pan: true, verb: [this.proVerb, 0.12] });
+  }
+
+  // uma seção da música do prólogo (musicPrologo.ts): as notas que a anterior ainda tinha somem em `release` s (as que não começaram nem começam);
+  // `keep` = não solta a anterior (o 2º braseiro soma a quinta ao grave do 1º)
+  private proSec(sec: ProSecao, release: number, keep = false) {
+    const ac = this.ac;
+    if (!ac) return;
+    if (!keep) this.proCut(release);
+    // (os instrumentos ainda chegando: a seção espera e entra assim que eles estiverem prontos, `prologoCena`)
+    this.proPend = PRO_INST.every((n) => this.inst[n]) ? null : sec;
+    if (this.proPend) return;
+    const now = ac.currentTime;
+    this.proNotes = this.proNotes.filter((h) => h.t > now - 12);
+    const t0 = now + 0.03;
+    for (const x of proPhrase(sec)) {
+      const h = this.note(x.inst, x.midi, t0 + x.t, x.vol, { ...x.o, lane: 'pro' });
+      if (h) this.proNotes.push(h);
+    }
+  }
+  // solta as notas da música do prólogo: as que já soam somem em `release` s, as agendadas não tocam
+  private proCut(release: number) {
+    const ac = this.ac;
+    if (!ac) return;
+    const now = ac.currentTime;
+    for (const h of this.proNotes) {
+      try {
+        if (h.t > now + 0.005) {
+          h.g.gain.cancelScheduledValues(0);
+          h.g.gain.setValueAtTime(0, 0);
+          h.s.stop(h.t);
+        } else {
+          holdParam(h.g.gain, now);
+          h.g.gain.setTargetAtTime(0.0001, now, Math.max(0.02, release / 3));
+        }
+      } catch {
+        /* (já tinha acabado) */
+      }
+    }
+    this.proNotes = [];
+  }
+  // a porta dos efeitos do prólogo (e da reverberação deles)
+  private proGate(v: number, tc: number) {
+    const ac = this.ac;
+    if (!ac || !this.proOut || !this.proVerb) return;
+    for (const p of [this.proOut.gain, this.proVerb.gain]) {
+      holdParam(p, ac.currentTime);
+      p.setTargetAtTime(v, ac.currentTime, tc);
+    }
+  }
+  // o mundo (o canal dos efeitos do jogo e a reverberação dele): 0 = calado (o prólogo), 1 = como sempre
+  private worldTo(k: number, tc: number) {
+    this.worldK = k;
+    const ac = this.ac;
+    if (!ac || !this.space) return;
+    const t = ac.currentTime;
+    for (const [p, v] of [[this.bus.gain, 0.85 * (this.vol.sfx / 0.8) * k], [this.space.gain, k]] as [AudioParam, number][]) {
+      holdParam(p, t);
+      p.setTargetAtTime(v, t, tc);
+    }
+  }
+  // durante o prólogo a música do jogo não entra (ela espera o fim dele)
+  private proHold() {
+    if (this.gm.st === 'play' || this.gm.st === 'fade') this.laneTo('game', 0, 0.4);
+    this.gm.st = 'rest';
+    this.gm.until = Infinity;
+    this.l2 = null;
+  }
+  // (o som ligou no meio do prólogo) o mundo calado, a faixa aberta e a seção de agora, do começo
+  private proLate() {
+    this.proHold();
+    this.worldTo(0, 0.05);
+    this.proGate(this.proFase === 'escuro' || this.proFase === 'pular' ? 0 : 1, 0.02);
+    if (this.proFase === 'escuro' || this.proFase === 'pular') return;
+    this.echoTime(0.62);
+    this.laneTo('pro', PRO_GAIN, 0.3);
+    if (this.proFase === 'quadro' && this.proQ >= 0) this.proSec(`q${Math.min(3, this.proQ)}` as ProSecao, 0.3);
   }
 
   // ── ambiente: vento, o ar da sala, rajadas, gotas, estalos do fogo e a Casa respirando ──

@@ -276,10 +276,14 @@ export function createBoot(cx: BootCtx) {
       // (DESIGN.md §233) O PRÓLOGO EM MURAL, na 1ª vez: o mundo fica no preto e parado enquanto a tela dele risca os quatro quadros; no fim
       // (ou pulado), a cena de acordar começa como sempre
       cx.holds++;
-      const tocou = prologo.play(() => {
-        cx.holds = Math.max(0, cx.holds - 1);
-        acorda();
-      });
+      const tocou = prologo.play(
+        () => {
+          cx.holds = Math.max(0, cx.holds - 1);
+          acorda();
+        },
+        // (§238) o som do prólogo: a música dele e os efeitos do mural; o mundo cala enquanto ele toca
+        { ev: (e, n) => cx.sfx.prologo(e, n), cena: (c) => cx.sfx.prologoCena(c), destrava: () => cx.sfx.unlock() },
+      );
       if (tocou) {
         cx.veil = 1;
         cx.veilGo = false;
