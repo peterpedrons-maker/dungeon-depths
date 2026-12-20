@@ -319,7 +319,10 @@ jogando e os relatórios de erro do aparelho dele.
   canal que atravessa a cidade dos ecos (os carregadores de água entre os ecos) e os passos na água onde houver poça.
   - [x] **a SALA DE TESTE da água** (20/12, `?vitrine=agua`, DESIGN §237): cachoeira, rio, canal com reflexo (de verdade no PC alto, a sonda
     no resto), poça que se pisa (anel e respingo, o gancho `Room.onStep`), gotas do teto; o KIT `src/scene/agua.ts` para o capítulo 4.
-    ESPERA O PEDRO: aprovar o visual, os 4 tons da água na paleta do cap. 4 e a lição para a planta da s5 (da ponte larga não se vê o rio).
+    **APROVADA pelo Pedro (20/12): «ficou muito bom… o jogo ainda é pixel art»** (a cachoeira v3 em jorros desiguais, o canal que acelera e
+    encrespa na quina). Os 4 tons da água entram na paleta do cap. 4 (recomendação do cenógrafo). FICA PARA O FIM (acabamento, Pedro): mais
+    REFLEXO na água SÓ NO PC (o rio, as poças e o que estiver perto da água; o celular fica com a sonda barata). A decidir com a s5: da ponte
+    larga não se vê o rio (recomendação: a garganta continuar além da sala, só como vista, sem mudar a planta).
 - **O CAMINHO DA ÁGUA no capítulo 4 (Pedro aprovou, 16/12; entra na planta do cap. 4):** a água tem origem e destino. (1) A chuva dos furos se
   infiltra na rocha (no cap. 2 já é a poça sob o furo); (2) num ABISMO, ela sai por uma fenda alta e cai: a sala de passagem cinematográfica,
   o jogador atravessa uma PONTE com a cachoeira de um lado e o rio embaixo, a névoa subindo e um feixe de furo atravessando o vapor; (3) o rio
