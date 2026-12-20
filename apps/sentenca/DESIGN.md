@@ -11959,10 +11959,8 @@ pátio, com o canal rente ao chão vindo na direção de quem chega e duas tocha
   perto, corrigido pela caixa das paredes (o reflexo não escorrega quando se anda), distorcido pela ondulação; as chamas continuam tremendo por
   cima (o brilho delas é conta, não foto). A sonda foi o que fez o reflexo «falso» do celular ficar bonito: o canal espelha o muro, o bueiro e
   a tocha; a poça espelha a parede acesa;
-- `cachoeira()` — o véu: o desenho desce pelo TEMPO DE QUEDA (√(2d/g)), não pela altura, e por isso ACELERA ao cair e as faixas esticam, como
-  na água de verdade; três camadas de faixas em ritmos diferentes no mesmo desenho; na boca a água ainda é lâmina lisa; embaixo vira ar e
-  espuma; a borda esfiapada; uma segunda camada de FIOS na frente, mais rápida (não na qualidade baixa); o feixe acende o que passa por ele.
-  Opaco (nada de transparência empilhada), um desenho por queda;
+- `cachoeira()` — a queda com CORPO (refeita, v2: ver «A cachoeira com volume» abaixo). O desenho desce pelo TEMPO DE QUEDA (√(2d/g)),
+  não pela altura: ACELERA ao cair e as faixas esticam, como na água de verdade;
 - `vapor()` — poucos tufos grandes e lentos, PONTILHADOS (somem por menos pontos, como a fumaça das tochas), mais claros dentro do feixe;
   `borrifo()` — as gotinhas do pé da queda (um pixel cada, sobem e caem); os dois animados no shader, um desenho cada;
 - `gotejo()` — gotas do teto numa superfície: a gota se forma na pedra, cai e abre o anel (e espirra um pouco); `respingos()` +
@@ -11998,6 +11996,29 @@ frente). **Para o som** (sonoplasta, depois do prólogo): a queda em laço, que 
 já usam o `drips` do ambiente.
 
 Para teste (só em desenvolvimento): `__agua.passo(x, z)` (um passo na água sem andar) e `__agua.ver(false)` (esconde toda a água, para medir).
+
+**A cachoeira com volume (v2, 20/12).** O Pedro gostou muito do canal, mas a cachoeira «parece uma folha só com um desenho de água, sem
+volume nenhum»; de lado ela sumia num fio. Refeita só a `cachoeira()` (`agua.ts`), sem mexer no resto da sala:
+- **a seção é CURVA**: um arco de 0,62 π (passa da meia-volta) em volta do eixo da queda, que engrossa (de ~0,12 da largura na boca a ~0,3 da
+  largura embaixo) e se abre ao cair. A luz se lê pela curvatura: a frente clara, os lados bem mais escuros. De lado é um fuso grosso que
+  rola na quina, não um cartão;
+- **os CAROÇOS**: a superfície estufa e afunda pelo tempo de queda (no shader de vértice, pelo ruído): a silhueta fica viva e as bolhas descem
+  com a água, de qualquer ângulo; lisa na quina, mais forte embaixo;
+- **o LÁBIO**: a água corre deitada em cima da beirada (`crista`, 0,5 m), dobra a quina mais grossa, lisa e clara, e começa a cair em arco;
+- **as CAMADAS**, cada uma no seu ritmo: o NÚCLEO denso; o VÉU por fora, só as faixas claras, 30% mais rápido; os FIOS soltos dos lados
+  (tubinhos, dois de cada lado; um na qualidade baixa) que se afastam da água e se quebram em gotas; e as GOTAS que se soltam das beiras e
+  caem junto (pontos no shader); as beiradas do núcleo esfiapam;
+- **na base, a ESPUMA com volume**: tufos brancos pontilhados que nascem onde ela bate, crescem, sobem um pouco e somem (do tamanho da queda);
+  o borrifo e o vapor da sala continuam por cima;
+- **contra a pedra**: a parede atrás molhada e escura, mais larga que a água, a borda em pontilhado, com o brilho úmido escorrendo;
+- **um brilho que corre na face**: o reflexo de uma luz de cima e da frente, quebrado pelas faixas e descendo com elas.
+Tudo opaco ou pontilhado (nada de transparência empilhada); TRÊS desenhos por queda (a água; as gotas e a espuma juntas; a parede molhada),
+em vez de um. Qualidade baixa: sem o véu e com um fio de cada lado; média, celular e «reduzir movimento»: menos gotas e espuma.
+**O custo, de novo** (mesmo método de antes): PC qualidade média 63–90 chamadas, alta 70–150 (o espelho, como antes); Pixel 7 deitado,
+qualidade média: 59–90 chamadas; a água inteira agora custa **+11 a +19 chamadas** (antes +7 a +13: as três quedas ganharam dois desenhos
+cada) e ~3–4 mil triângulos; o trabalho do quadro ficou dentro do ruído da medida (SwiftShader). Testada de frente, a 45°, de lado (90°) e de
+cima da ponte, nas qualidades alta, média e baixa. **Ainda a ver com o Pedro:** de frente e de perto ela pode ler como uma coluna (o corpo é
+regular demais na largura); se for o caso, o próximo passo é abrir a queda em dois ou três jorros desiguais que se juntam embaixo.
 
 ## 238. A música e os sons do prólogo (sonoplasta, 20/12)
 
